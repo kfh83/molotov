@@ -1,3 +1,23 @@
+# Molotov project
+This tree is Molotov: the Firefox 52.9 ESR front end transplanted onto Firefox 153 ESR. `TODO.md` is the plan; read it before starting work and keep its checkboxes current.
+
+- Donor source: `G:/Source/firefox-52.9.0esr`. Read-only: never write to it.
+- Molotov-specific tooling (import ledger and verifier, packaging audit, CSS parse check, interface tables, add-on corpus and scanner, screen capture and comparison, reference captures, run scripts, test profiles) lives in `G:/Source/work`, never in this tree.
+- Nothing from the earlier transplant at `G:/Source/firefox` is reused: no code, scripts, probes or generated data.
+- Where 52 had a behavior, the 52 behavior wins. Modern behavior is kept only where 52 had none or where 52's can't work anymore; every such case goes in the exceptions list at the end of `TODO.md`.
+- Front-end files (XUL, XBL, JS, JSM, CSS, DTD, properties, images, manifests, preprocessor inputs) are copied from the donor byte for byte, at their donor paths and chrome/resource URLs. Do not rewrite them into `.sys.mjs`, custom elements or a side tree.
+- Native widget and control code also starts from the real 52 files (`widget/windows/nsNativeThemeWin.cpp`, `nsUXThemeData.cpp`, `nsLookAndFeel.cpp`, widget frames, UA stylesheets). Only lines calling engine APIs that no longer exist may change, and each such file keeps a reviewed list of its changed lines.
+- Adapt the engine (loader, XPConnect, DOM, layout, widget, services), never the donor files.
+- No per-add-on fixes. An add-on failure is fixed in the platform feature it hit.
+- One owner per profile store, chrome URL and contract ID. Never register two implementations of the same thing.
+- Never use or modify a real user profile; test with isolated profiles under `G:/Source/work`.
+
+## Commits
+- Short subject line, no body.
+- Keep commits small: one feature or one import per commit, never several features in one.
+- A verbatim donor import and its host adaptation are separate commits.
+- Split large imports (a whole donor directory) by subsystem; each commit must build on its own.
+
 # Global instructions
 Limit the amount of comments you put in the code to a strict minimum. You should almost never add comments, except sometimes on non-trivial code, function definitions if the arguments aren't self-explanatory, and class definitions and their members.
 
