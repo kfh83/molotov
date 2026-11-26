@@ -23,13 +23,24 @@ Donor: `G:/Source/firefox-52.9.0esr` (52.9.0). Host: `G:/Source/molotov` (`153.9
 ## Phase 0: groundwork
 
 - [ ] In-tree mozconfig for this product, tests enabled, LF line endings enforced.
-- [ ] Set up `G:/Source/work` (a plain directory, not a git repo) with a README of each tool's inputs and outputs.
-- [ ] Import ledger in `G:/Source/work`: donor path, target path, SHA-256, build condition, owning chrome URL or contract. Its verifier reads `G:/Source/firefox-52.9.0esr` and `G:/Source/molotov` and fails on a changed byte, a missing file or a duplicate owner.
+- [x] Set up `G:/Source/work` (a plain directory, not a git repo) with a README of each tool's inputs and outputs.
+- [x] Import ledger in `G:/Source/work`: donor path, target path, SHA-256, build condition, owning chrome URL or contract. Its verifier reads `G:/Source/firefox-52.9.0esr` and `G:/Source/molotov` and fails on a changed byte, a missing file or a duplicate owner.
 - [ ] Packaging audit tool in `G:/Source/work`: after a molotov build, list every registered chrome URL, resource alias and contract ID with the file that serves it. A donor file that's imported but never loaded counts as missing.
-- [ ] Reference rig: Firefox 52.9.0 ESR (32- and 64-bit) installed in a VM matching the dev machine (Windows version, fonts, locale, DPI, theme). Screen capture and DOM dump tools in `G:/Source/work` that work on both builds; reference captures stored there.
-- [ ] Record the donor's effective runtime config on a fresh profile: e10s on or off (`browser/extensions/e10srollout`), add-on multiprocess state, graphics backend, font backend, APZ, DPI mode.
-- [ ] Inventory every `jar.mn`, `moz.build`, `.manifest` and preprocessor define the 52 Windows package uses. This list is the definition of "front end" for the gate in phase 14.
-- [ ] First slice to prove the pipeline: the 52 default theme item `browser/app/profile/extensions/{972ce4c6-7e08-4474-a285-3208198ce6fd}` (`install.rdf.in`, `classic/1.0`, "Default" / "The default theme." from `browser.properties`). It must be packaged, listed and selected, and the host's `default-theme@mozilla.org` must not install.
+- [x] Reference binaries: official Firefox 52.9.0 ESR win64 and win32 builds unpacked under `G:/Source/work/reference`, run only with isolated profiles under `G:/Source/work`.
+- [ ] Reference VM matching the dev machine (Windows version, fonts, locale, DPI, theme) with the same 52.9 builds, for captures that must not depend on this machine's state. Needs the user to provide the VM.
+- [ ] Screen capture and DOM dump tools in `G:/Source/work` that work on both builds; reference captures stored there. Done for 52.9 (probe add-on DOM dump with XBL anonymous content, screen capture that rejects blank images; first capture `reference/captures/win64/main-window.*`). Still needed: the DOM dump on the molotov side.
+- [x] Record the donor's effective runtime config on a fresh profile: e10s on or off (`browser/extensions/e10srollout`), add-on multiprocess state, graphics backend, font backend, APZ, DPI mode. Results in `G:/Source/work/reference/runtime-config-*.json` and `e10s-plain-win64.json`, summarized under "Recorded 52.9 runtime configuration" below.
+- [x] Inventory every `jar.mn`, `moz.build`, `.manifest` and preprocessor define the 52 Windows package uses. This list is the definition of "front end" for the gate in phase 14. `G:/Source/work/inventory/donor-frontend.json`, checked against the official win64 and win32 packages: all 5205 packaged files are owned by an inventory entry (4179 byte-identical, 131 preprocessed) or one of 10 listed build-generated rules; 0 unexplained.
+- [ ] Pipeline proof without importing anything: the ledger verifier passes on an unchanged fixture import and rejects a changed byte, a missing file and a duplicate owner; the packaging audit runs on the unmodified 153 build and lists its chrome URLs, resource aliases and contracts. The first real donor import belongs to phase 1, and the default theme package waits for the phase 8 gate.
+
+### Recorded 52.9 runtime configuration
+
+Official 52.9.0 ESR win64 and win32 on this machine (Windows build 26100, 96 DPI, AMD RX 6650 XT), fresh profiles:
+
+- **e10s is on by default and switches off for legacy add-ons.** With no add-ons, three runs all got cohort `test` and `browser.tabs.remote.autostart.2 = true` (ESR's rollout threshold is 100% in `browser/extensions/e10srollout/bootstrap.js`). With a restartless add-on marked `multiprocessCompatible=true`, still on (`addons-setesrA-test`). With one marked `false`, the next start has `extensions.e10sBlockedByAddons = true`, cohort `disqualified-test`, `multiprocessBlockPolicy = 7`, and content in the parent process. Molotov must reproduce this switch, not pick one mode.
+- **APZ follows e10s:** on with remote tabs, off without. `apz.allow_zooming = false`.
+- **Graphics:** Direct3D 11 compositor, Direct2D 1.1 content and canvas (`direct2d1.1,skia,cairo`), DirectWrite text (DWrite reports the OS version).
+- **Window:** device pixel ratio 1 at 96 DPI, tabs in titlebar, menubar autohidden, default window 1280x920 on this screen.
 
 ## Phase 1: engine support the front end needs
 
@@ -59,7 +70,7 @@ Donor: `G:/Source/firefox-52.9.0esr` (52.9.0). Host: `G:/Source/molotov` (`153.9
 - [ ] Frame scripts the donor loads: `browser-child.js`, `browser-content.js`, `select-child.js`, `tab-content.js`, `content.js`, `content-sessionStore.js`, `content-UITour.js`, `manifestMessages.js`, `social-content.js`, process script `process-content.js`, PDF.js child bootstrap through `Services.ppmm`.
 - [ ] Remoteness switches during navigation and restore. Late messages from a replaced frame loader must not reach the new one.
 - [ ] Context menu target, page info, view source, find, printing and form fill must act on the clicked frame, including cross-site subframes.
-- [ ] Decide e10s default from the phase 0 recording. Keep Fission-era site isolation underneath if donor-visible behavior doesn't change, otherwise list it as an exception.
+- [ ] Process model as recorded in phase 0: remote tabs by default, and content in the parent process on the next start once an enabled add-on is not `multiprocessCompatible` (`extensions.e10sBlockedByAddons`, `multiprocessBlockPolicy`), with APZ following. Keep Fission-era site isolation underneath remote tabs if donor-visible behavior doesn't change, otherwise list it as an exception.
 
 ### Native widgets, OS styling and text
 
@@ -151,6 +162,7 @@ Donor: `G:/Source/firefox-52.9.0esr` (52.9.0). Host: `G:/Source/molotov` (`153.9
 ## Phase 8: add-ons
 
 - [ ] AddonManager and XPIProvider from 52 (`toolkit/mozapps/extensions/internal/*.jsm`, `extensions.json`), owning every install, ID, update and enabled state, including modern WebExtensions registered through it.
+- [ ] Default theme gate: the 52 `{972ce4c6-7e08-4474-a285-3208198ce6fd}` package (`browser/app/profile/extensions/moz.build`, its `moz.build`, `install.rdf.in`) imported, built to `dist/bin/browser/extensions/{972ce4c6-7e08-4474-a285-3208198ce6fd}/install.rdf`, listed in Add-ons > Appearance as "Default" / "The default theme." from `browser.properties`, selected as `classic/1.0`, and the host's `default-theme@mozilla.org` not installed. Import it together with the 52 AddonManager, not before.
 - [ ] Add-ons Manager UI: `extensions.xul` (extensions, appearance, plugins, languages, services, discover pane), `about.xul`, `update.xul`, `blocklist.xul`, `list.xul`, `eula.xul`, `newaddon.xul`, `xpinstallConfirm.xul`, `gmpPrefs.xul`, `pluginPrefs.xul`, `setting.xml`, `extensions.xml`.
 - [ ] Install paths: install doorhangers, `InstallTrigger`, drag-drop and file-open install, sideloading from profile and app directories, distribution add-ons, system add-ons.
 - [ ] Add-on types 52 supported: overlay (restart-required) XUL extensions with `install.rdf`, `chrome.manifest` and XPT; bootstrapped (restartless) add-ons; Add-on SDK (`addon-sdk/`, CommonJS `require`); embedded WebExtensions in hybrid add-ons; 52 WebExtensions; complete themes; lightweight themes and Personas (`LightweightThemeManager`, `defaultthemes/`); dictionaries; language packs; plugins list; GMP plugins.
