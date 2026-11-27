@@ -848,6 +848,7 @@ nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal* aPrincipal,
                            &denySameSchemeLinks);
   if (NS_FAILED(rv)) return rv;
 
+  uint32_t depth = 0;
   while (currentURI && currentOtherURI) {
     nsAutoCString scheme, otherScheme;
     currentURI->GetScheme(scheme);
@@ -943,6 +944,9 @@ nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal* aPrincipal,
       return NS_ERROR_DOM_BAD_URI;
     }
     // Otherwise, both should be nested and we'll go through the loop again.
+    if (++depth > kMaxNestedURIDepth) {
+      return NS_ERROR_DOM_BAD_URI;
+    }
     nestedURI->GetInnerURI(getter_AddRefs(currentURI));
     nestedOtherURI->GetInnerURI(getter_AddRefs(currentOtherURI));
   }

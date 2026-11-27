@@ -68,7 +68,9 @@ static void PopulateTopLevelInfoFromURI(const bool aIsTopLevelDocument,
   // The URI could be nested (for example view-source:http://example.com), in
   // that case we want to get the innermost URI (http://example.com).
   nsCOMPtr<nsINestedURI> nestedURI;
+  uint32_t depth = 0;
   do {
+    NS_ENSURE_TRUE_VOID(uri && ++depth <= kMaxNestedURIDepth);
     NS_ENSURE_SUCCESS_VOID(uri->GetScheme(scheme));
     nestedURI = do_QueryInterface(uri);
     // We can't just use GetInnermostURI on the nested URI, since that would

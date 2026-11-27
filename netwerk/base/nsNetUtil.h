@@ -791,6 +791,10 @@ nsresult NS_NewNotificationCallbacksAggregation(
  */
 bool NS_IsOffline();
 
+// The deepest nsINestedURI chain followed. Nested URIs can be implemented in
+// script, which could return a cycle.
+constexpr uint32_t kMaxNestedURIDepth = 64;
+
 /**
  * Helper functions for implementing nsINestedURI::innermostURI.
  *

@@ -2356,13 +2356,17 @@ nsresult NS_DoImplGetInnermostURI(nsINestedURI* nestedURI, nsIURI** result) {
   nsCOMPtr<nsIURI> inner;
   nsresult rv = nestedURI->GetInnerURI(getter_AddRefs(inner));
   NS_ENSURE_SUCCESS(rv, rv);
+  NS_ENSURE_TRUE(inner, NS_ERROR_UNEXPECTED);
 
   // We may need to loop here until we reach the innermost
   // URI.
+  uint32_t depth = 1;
   nsCOMPtr<nsINestedURI> nestedInner(do_QueryInterface(inner));
   while (nestedInner) {
+    NS_ENSURE_TRUE(++depth <= kMaxNestedURIDepth, NS_ERROR_UNEXPECTED);
     rv = nestedInner->GetInnerURI(getter_AddRefs(inner));
     NS_ENSURE_SUCCESS(rv, rv);
+    NS_ENSURE_TRUE(inner, NS_ERROR_UNEXPECTED);
     nestedInner = do_QueryInterface(inner);
   }
 
