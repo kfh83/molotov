@@ -205,10 +205,15 @@ class MOZ_STACK_CLASS EntryWrapper final {
   }
 
   /**
-   * Returns the description string for the module this entry belongs to.
-   * Currently always returns "<unknown module>".
+   * Returns the description string for the module this entry belongs to. For
+   * static entries, always returns "<unknown module>".
    */
-  nsCString ModuleDescription() { return "<unknown module>"_ns; }
+  nsCString ModuleDescription() {
+    MATCH(nsCString,
+          return entry->mModule ? entry->mModule->Description()
+                                : "<unknown module>"_ns,
+          return "<unknown module>"_ns);
+  }
 
  private:
   Variant<nsFactoryEntry*, const StaticModule*> mEntry;
@@ -499,6 +504,15 @@ static void AssertNotStackAllocated(T* aPtr) {
 #endif
 }
 
+static void CutExtension(nsCString& aPath) {
+  int32_t dotPos = aPath.RFindChar('.');
+  if (kNotFound == dotPos) {
+    aPath.Truncate();
+  } else {
+    aPath.Cut(0, dotPos + 1);
+  }
+}
+
 static void DoRegisterManifest(NSLocationType aType, FileLocation& aFile,
                                bool aChromeOnly) {
   auto result = URLPreloader::Read(aFile);
@@ -525,6 +539,80 @@ void nsComponentManagerImpl::ManifestManifest(ManifestProcessingContext& aCx,
   RegisterManifest(aCx.mType, f, aCx.mChromeOnly);
 }
 
+void nsComponentManagerImpl::ManifestComponent(ManifestProcessingContext& aCx,
+                                               int aLineNo,
+                                               char* const* aArgv) {
+  mLock.AssertNotCurrentThreadOwns();
+
+  char* id = aArgv[0];
+  char* file = aArgv[1];
+
+  nsID cid;
+  if (!cid.Parse(id)) {
+    LogMessageWithContext(aCx.mFile, aLineNo, "Malformed CID: '%s'.", id);
+    return;
+  }
+
+  // Precompute the hash/file data outside of the lock
+  FileLocation fl(aCx.mFile, nsDependentCString(file));
+  nsCString hash;
+  fl.GetURIString(hash);
+
+  Maybe<MonitorAutoLock> lock(std::in_place, mLock);
+  if (Maybe<EntryWrapper> f = LookupByCID(*lock, cid)) {
+    nsCString existing(f->ModuleDescription());
+
+    lock.reset();
+
+    LogMessageWithContext(
+        aCx.mFile, aLineNo,
+        "Trying to re-register CID '%s' already registered by %s.",
+        AutoIDString(cid).get(), existing.get());
+    return;
+  }
+
+  KnownModule* const km = mKnownModules.GetOrInsertNew(hash, fl);
+
+  void* place = mArena.Allocate(sizeof(nsCID));
+  nsID* permanentCID = static_cast<nsID*>(place);
+  *permanentCID = cid;
+
+  place = mArena.Allocate(sizeof(mozilla::Module::CIDEntry));
+  auto* e = new (KnownNotNull, place) mozilla::Module::CIDEntry();
+  e->cid = permanentCID;
+
+  mFactories.InsertOrUpdate(permanentCID, new nsFactoryEntry(e, km));
+}
+
+void nsComponentManagerImpl::ManifestContract(ManifestProcessingContext& aCx,
+                                              int aLineNo, char* const* aArgv) {
+  mLock.AssertNotCurrentThreadOwns();
+
+  char* contract = aArgv[0];
+  char* id = aArgv[1];
+
+  nsID cid;
+  if (!cid.Parse(id)) {
+    LogMessageWithContext(aCx.mFile, aLineNo, "Malformed CID: '%s'.", id);
+    return;
+  }
+
+  Maybe<MonitorAutoLock> lock(std::in_place, mLock);
+  nsFactoryEntry* f = mFactories.Get(&cid);
+  if (!f) {
+    lock.reset();
+    LogMessageWithContext(aCx.mFile, aLineNo,
+                          "Could not map contract ID '%s' to CID %s because no "
+                          "implementation of the CID is registered.",
+                          contract, id);
+    return;
+  }
+
+  nsDependentCString contractString(contract);
+  StaticComponents::InvalidateContractID(nsDependentCString(contractString));
+  mContractIDs.InsertOrUpdate(contractString, f);
+}
+
 void nsComponentManagerImpl::ManifestCategory(ManifestProcessingContext& aCx,
                                               int aLineNo, char* const* aArgv) {
   char* category = aArgv[0];
@@ -548,6 +636,76 @@ void nsComponentManagerImpl::RereadChromeManifests(bool aChromeOnly) {
   }
 }
 
+bool nsComponentManagerImpl::KnownModule::EnsureLoader() {
+  if (!mLoader) {
+    nsCString extension;
+    mFile.GetURIString(extension);
+    CutExtension(extension);
+    mLoader =
+        nsComponentManagerImpl::gComponentManager->LoaderForExtension(extension);
+  }
+  return !!mLoader;
+}
+
+bool nsComponentManagerImpl::KnownModule::Load() {
+  if (mFailed) {
+    return false;
+  }
+  if (!mModule) {
+    if (!EnsureLoader()) {
+      return false;
+    }
+
+    mModule = mLoader->LoadModule(mFile);
+
+    if (!mModule) {
+      mFailed = true;
+      return false;
+    }
+  }
+  if (!mLoaded) {
+    if (mModule->loadProc) {
+      nsresult rv = mModule->loadProc();
+      if (NS_FAILED(rv)) {
+        mFailed = true;
+        return false;
+      }
+    }
+    mLoaded = true;
+  }
+  return true;
+}
+
+nsCString nsComponentManagerImpl::KnownModule::Description() const {
+  nsCString s;
+  if (mFile) {
+    mFile.GetURIString(s);
+  } else {
+    s = "<static module>";
+  }
+  return s;
+}
+
+already_AddRefed<mozilla::ModuleLoader>
+nsComponentManagerImpl::LoaderForExtension(const nsACString& aExt) {
+  nsCOMPtr<mozilla::ModuleLoader> loader = mLoaderMap.Get(aExt);
+  if (!loader) {
+    nsAutoCString contractID;
+    if (NS_FAILED(nsCategoryManager::GetSingleton()->GetCategoryEntry(
+            "module-loader"_ns, aExt, contractID))) {
+      return nullptr;
+    }
+    loader = do_GetService(contractID.get());
+    if (!loader) {
+      return nullptr;
+    }
+
+    mLoaderMap.InsertOrUpdate(aExt, loader);
+  }
+
+  return loader.forget();
+}
+
 nsresult nsComponentManagerImpl::Shutdown(void) {
   MOZ_ASSERT(NORMAL == mStatus);
 
@@ -562,6 +720,8 @@ nsresult nsComponentManagerImpl::Shutdown(void) {
   // Release all cached factories
   mContractIDs.Clear();
   mFactories.Clear();  // XXX release the objects, don't just clear
+  mLoaderMap.Clear();
+  mKnownModules.Clear();
 
   StaticComponents::Shutdown();
 
@@ -630,7 +790,7 @@ Maybe<EntryWrapper> nsComponentManagerImpl::LookupByContractID(
     // UnregisterFactory might have left a stale nsFactoryEntry in
     // mContractIDs, so we should check to see whether this entry has
     // anything useful.
-    if (entry->mFactory || entry->mServiceObject) {
+    if (entry->mModule || entry->mFactory || entry->mServiceObject) {
       return Some(EntryWrapper(entry));
     }
   }
@@ -1347,6 +1507,11 @@ size_t nsComponentManagerImpl::SizeOfIncludingThis(
     n += sModuleLocations->ShallowSizeOfIncludingThis(aMallocSizeOf);
   }
 
+  n += mLoaderMap.ShallowSizeOfExcludingThis(aMallocSizeOf);
+  n += mKnownModules.ShallowSizeOfExcludingThis(aMallocSizeOf);
+
+  n += mArena.SizeOfExcludingThis(aMallocSizeOf);
+
   n += mPendingServices.ShallowSizeOfExcludingThis(aMallocSizeOf);
 
   // Measurement of the following members may be added later if DMD finds it is
@@ -1361,12 +1526,49 @@ size_t nsComponentManagerImpl::SizeOfIncludingThis(
 // nsFactoryEntry
 ////////////////////////////////////////////////////////////////////////////////
 
+nsFactoryEntry::nsFactoryEntry(const mozilla::Module::CIDEntry* aEntry,
+                               nsComponentManagerImpl::KnownModule* aModule)
+    : mCID(*aEntry->cid), mCIDEntry(aEntry), mModule(aModule) {}
+
 nsFactoryEntry::nsFactoryEntry(const nsCID& aCID, nsIFactory* aFactory)
-    : mCID(aCID), mFactory(aFactory) {}
+    : mCID(aCID), mCIDEntry(nullptr), mModule(nullptr), mFactory(aFactory) {}
 
 already_AddRefed<nsIFactory> nsFactoryEntry::GetFactory() {
   nsComponentManagerImpl::gComponentManager->mLock.AssertNotCurrentThreadOwns();
 
+  if (!mFactory) {
+    // RegisterFactory then UnregisterFactory can leave an entry in mContractIDs
+    // pointing to an unusable nsFactoryEntry.
+    if (!mModule) {
+      return nullptr;
+    }
+
+    if (!mModule->Load()) {
+      return nullptr;
+    }
+
+    // Don't set mFactory directly, it needs to be locked
+    nsCOMPtr<nsIFactory> factory;
+
+    if (mModule->Module()->getFactoryProc) {
+      factory =
+          mModule->Module()->getFactoryProc(*mModule->Module(), *mCIDEntry);
+    } else if (mCIDEntry->getFactoryProc) {
+      factory = mCIDEntry->getFactoryProc(*mModule->Module(), *mCIDEntry);
+    } else {
+      NS_ASSERTION(mCIDEntry->constructorProc, "no getfactory or constructor");
+      factory = new mozilla::GenericFactory(mCIDEntry->constructorProc);
+    }
+    if (!factory) {
+      return nullptr;
+    }
+
+    MonitorAutoLock lock(nsComponentManagerImpl::gComponentManager->mLock);
+    // Threads can race to set mFactory
+    if (!mFactory) {
+      factory.swap(mFactory);
+    }
+  }
   nsCOMPtr<nsIFactory> factory = mFactory;
   return factory.forget();
 }

@@ -23,6 +23,7 @@ EXPORTS += [
 EXPORTS.mozilla += [
     "GenericFactory.h",
     "Module.h",
+    "ModuleLoader.h",
     "ModuleUtils.h",
 ]
 

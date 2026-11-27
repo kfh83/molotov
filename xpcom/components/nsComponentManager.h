@@ -15,6 +15,7 @@
 #include "mozilla/ArenaAllocator.h"
 #include "mozilla/MemoryReporting.h"
 #include "mozilla/Module.h"
+#include "mozilla/ModuleLoader.h"
 #include "mozilla/Monitor.h"
 #include "nsXULAppAPI.h"
 #include "nsIFactory.h"
@@ -125,6 +126,48 @@ class nsComponentManagerImpl final : public nsIComponentManager,
 
   static nsTArray<ComponentLocation>* sModuleLocations;
 
+  class KnownModule {
+   public:
+    explicit KnownModule(mozilla::FileLocation& aFile)
+        : mModule(nullptr),
+          mFile(aFile),
+          mLoader(nullptr),
+          mLoaded(false),
+          mFailed(false) {}
+
+    ~KnownModule() {
+      if (mLoaded && mModule->unloadProc) {
+        mModule->unloadProc();
+      }
+    }
+
+    bool EnsureLoader();
+    bool Load();
+
+    const mozilla::Module* Module() const { return mModule; }
+
+    /**
+     * For error logging, get a description of this module, either the
+     * file path, or <static module>.
+     */
+    nsCString Description() const;
+
+   private:
+    const mozilla::Module* mModule;
+    mozilla::FileLocation mFile;
+    nsCOMPtr<mozilla::ModuleLoader> mLoader;
+    bool mLoaded;
+    bool mFailed;
+  };
+
+  // The key is the URI string of the module
+  nsClassHashtable<nsCStringHashKey, KnownModule> mKnownModules;
+
+  nsInterfaceHashtable<nsCStringHashKey, mozilla::ModuleLoader> mLoaderMap;
+
+  already_AddRefed<mozilla::ModuleLoader> LoaderForExtension(
+      const nsACString& aExt);
+
   // Mutex not held
   void RegisterManifest(NSLocationType aType, mozilla::FileLocation& aFile,
                         bool aChromeOnly);
@@ -143,6 +186,10 @@ class nsComponentManagerImpl final : public nsIComponentManager,
 
   void ManifestManifest(ManifestProcessingContext& aCx, int aLineNo,
                         char* const* aArgv);
+  void ManifestComponent(ManifestProcessingContext& aCx, int aLineNo,
+                         char* const* aArgv);
+  void ManifestContract(ManifestProcessingContext& aCx, int aLineNo,
+                        char* const* aArgv);
   void ManifestCategory(ManifestProcessingContext& aCx, int aLineNo,
                         char* const* aArgv);
 
@@ -155,6 +202,8 @@ class nsComponentManagerImpl final : public nsIComponentManager,
     SHUTDOWN_IN_PROGRESS,
     SHUTDOWN_COMPLETE
   } mStatus;
+
+  mozilla::ArenaAllocator<1024 * 1, 8> mArena;
 
   struct PendingServiceInfo {
     const nsCID* cid;
@@ -186,6 +235,9 @@ class nsComponentManagerImpl final : public nsIComponentManager,
 #define NS_ERROR_IS_DIR NS_ERROR_GENERATE_FAILURE(NS_ERROR_MODULE_XPCOM, 24)
 
 struct nsFactoryEntry {
+  nsFactoryEntry(const mozilla::Module::CIDEntry* aEntry,
+                 nsComponentManagerImpl::KnownModule* aModule);
+
   // nsIComponentRegistrar.registerFactory support
   nsFactoryEntry(const nsCID& aClass, nsIFactory* aFactory);
 
@@ -198,6 +250,9 @@ struct nsFactoryEntry {
   size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf);
 
   const nsCID mCID;
+
+  const mozilla::Module::CIDEntry* mCIDEntry;
+  nsComponentManagerImpl::KnownModule* mModule;
 
   nsCOMPtr<nsIFactory> mFactory;
   nsCOMPtr<nsISupports> mServiceObject;

@@ -59,12 +59,22 @@ struct ManifestDirective {
   void (nsChromeRegistry::*regfunc)(
       nsChromeRegistry::ManifestProcessingContext& aCx, int aLineNo,
       char* const* aArgv, int aFlags);
+
+  bool isContract;
 };
 static const ManifestDirective kParsingTable[] = {
     // clang-format off
   {
     "manifest",         1, true, false,
     &nsComponentManagerImpl::ManifestManifest, nullptr,
+  },
+  {
+    "component",        2, false, false,
+    &nsComponentManagerImpl::ManifestComponent, nullptr,
+  },
+  {
+    "contract",         2, false, false,
+    &nsComponentManagerImpl::ManifestContract, nullptr, true
   },
   {
     "category",         3, false, false,
@@ -475,6 +485,10 @@ void ParseManifest(NSLocationType aType, FileLocation& aFile, char* aBuf,
     process = kMain;
   }
 
+  // Because contracts must be registered after CIDs, we save and process them
+  // at the end.
+  nsTArray<CachedDirective> contracts;
+
   char* token;
   char* newline = aBuf;
   uint32_t line = 0;
@@ -647,8 +661,21 @@ void ParseManifest(NSLocationType aType, FileLocation& aFile, char* aBuf,
       (nsChromeRegistry::gChromeRegistry->*(directive->regfunc))(chromecx, line,
                                                                  argv, flags);
     } else if (directive->ischrome || !aChromeOnly) {
-      (nsComponentManagerImpl::gComponentManager->*(directive->mgrfunc))(
-          mgrcx, line, argv);
+      if (directive->isContract) {
+        CachedDirective* cd = contracts.AppendElement();
+        cd->lineno = line;
+        cd->argv[0] = argv[0];
+        cd->argv[1] = argv[1];
+      } else {
+        (nsComponentManagerImpl::gComponentManager->*(directive->mgrfunc))(
+            mgrcx, line, argv);
+      }
     }
+  }
+
+  for (uint32_t i = 0; i < contracts.Length(); ++i) {
+    CachedDirective& d = contracts[i];
+    nsComponentManagerImpl::gComponentManager->ManifestContract(mgrcx, d.lineno,
+                                                                d.argv);
   }
 }
