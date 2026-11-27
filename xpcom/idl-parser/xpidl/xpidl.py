@@ -598,6 +598,10 @@ class Native:
 
     modifier = None
     specialtype = None
+    # [fnptr]: a function pointer type, passed in one pointer-sized slot on
+    # every ABI, so xptcall decodes it correctly even for script
+    # implementations (Firefox 52 allowed those on the stream interfaces).
+    fnptr = False
 
     # A tuple type here means that a custom value is used for each calltype:
     #   (in, out/inout, array element) respectively.
@@ -629,6 +633,8 @@ class Native:
                 self.specialtype = attr_name
                 if self.specialtypes[attr_name] is not None:
                     self.nativename = self.specialtypes[attr_name]
+            elif attr_name == "fnptr":
+                self.fnptr = True
             else:
                 raise IDLError("Unexpected attribute", aloc)
 
@@ -638,6 +644,7 @@ class Native:
             and self.nativename == other.nativename
             and self.modifier == other.modifier
             and self.specialtype == other.specialtype
+            and self.fnptr == other.fnptr
         )
 
     def resolve(self, parent):
@@ -1281,6 +1288,7 @@ def ensureBuiltinClassIfNeeded(methodOrAttribute):
             inner.kind == "native"
             and inner.specialtype is None
             and inner.modifier is None
+            and not inner.fnptr
         )
 
     if methodOrAttribute.kind == "method":
