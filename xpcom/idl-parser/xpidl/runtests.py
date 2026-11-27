@@ -18,7 +18,7 @@ import unittest
 
 import mozunit
 
-from xpidl import header, typescript, xpidl
+from xpidl import header, jsonxpt, typescript, xpidl
 
 
 class TestParser(unittest.TestCase):
@@ -200,59 +200,32 @@ attribute long bar;
         self.assertIn("by-value custom native parameter", e.exception.args[0])
 
     def testScriptableNotXPCOM(self):
-        # notxpcom method requires builtinclass on the interface
-        i = self.p.parse(
+        # notxpcom/nostdcall members are allowed without builtinclass (Firefox
+        # 52 declared them so), but the typelib marks the interface and its
+        # children builtinclass so XPCWrappedJS can't implement them.
+        for member in (
+            "[notxpcom] void method2();",
+            "[notxpcom] attribute nsISomeInterface attrib;",
+            "[nostdcall] void method3();",
+        ):
+            i = self.p.parse(
+                """
+            interface nsISomeInterface;
+            [scriptable, uuid(aaa)] interface nsISupports {};
+            [scriptable, uuid(abc)] interface nsIScriptableWithNotXPCOM : nsISupports {
+              %s
+            };
+            [scriptable, uuid(def)] interface nsIChild : nsIScriptableWithNotXPCOM {};
+            [scriptable, uuid(fed)] interface nsIPlain : nsISupports {};
             """
-        [scriptable, uuid(aaa)] interface nsISupports {};
-        [scriptable, uuid(abc)] interface nsIScriptableWithNotXPCOM : nsISupports {
-          [notxpcom] void method2();
-        };
-        """,
-            filename="f",
-        )
-        self.assertTrue(isinstance(i, xpidl.IDL))
-        try:
+                % member,
+                filename="f",
+            )
             i.resolve([], self.p, {})
-            self.assertTrue(
-                False,
-                "Resolve should fail for non-builtinclasses with notxpcom methods",
-            )
-        except xpidl.IDLError as e:
-            self.assertEqual(
-                e.args[0],
-                (
-                    "scriptable interface 'nsIScriptableWithNotXPCOM' "
-                    "must be marked [builtinclass] because it contains a [notxpcom] "
-                    "method 'method2'"
-                ),
-            )
-
-        # notxpcom attribute requires builtinclass on the interface
-        i = self.p.parse(
-            """
-        interface nsISomeInterface;
-        [scriptable, uuid(aaa)] interface nsISupports {};
-        [scriptable, uuid(abc)] interface nsIScriptableWithNotXPCOM : nsISupports {
-          [notxpcom] attribute nsISomeInterface attrib;
-        };
-        """,
-            filename="f",
-        )
-        self.assertTrue(isinstance(i, xpidl.IDL))
-        try:
-            i.resolve([], self.p, {})
-            self.assertTrue(
-                False,
-                "Resolve should fail for non-builtinclasses with notxpcom attributes",
-            )
-        except xpidl.IDLError as e:
-            self.assertEqual(
-                e.args[0],
-                (
-                    "scriptable interface 'nsIScriptableWithNotXPCOM' must be marked "
-                    "[builtinclass] because it contains a [notxpcom] attribute 'attrib'"
-                ),
-            )
+            flags = {t["name"]: t["flags"] for t in jsonxpt.build_typelib(i)}
+            self.assertIn("builtinclass", flags["nsIScriptableWithNotXPCOM"])
+            self.assertIn("builtinclass", flags["nsIChild"])
+            self.assertNotIn("builtinclass", flags["nsIPlain"])
 
     def testUndefinedConst(self):
         i = self.p.parse(

@@ -1013,6 +1013,17 @@ class Interface:
             total += realbase.countEntries()
         return total
 
+    def hasNonXPCOMCallingConvention(self):
+        """Whether this interface or a base has [notxpcom] or [nostdcall]
+        members, whose calling convention XPCWrappedJS cannot implement."""
+        for m in self.members:
+            if getattr(m, "notxpcom", False) or getattr(m, "nostdcall", False):
+                return True
+        if self.base is not None:
+            realbase = self.idl.getName(TypeId(self.base), self.location)
+            return realbase.hasNonXPCOMCallingConvention()
+        return False
+
     def tsType(self):
         return self.name
 
@@ -1255,23 +1266,11 @@ def ensureBuiltinClassIfNeeded(methodOrAttribute):
     if iface.name == "nsISupports":
         return
 
-    # notxpcom and nostdcall types change calling conventions, which breaks
-    # xptcall wrappers. We cannot allow XPCWrappedJS to be created for
-    # interfaces with these methods.
-    if methodOrAttribute.notxpcom:
-        raise IDLError(
-            f"scriptable interface '{iface.name}' must be marked "
-            f"[builtinclass] because it contains a [notxpcom] "
-            f"{methodOrAttribute.kind} '{methodOrAttribute.name}'",
-            methodOrAttribute.location,
-        )
-    if methodOrAttribute.nostdcall:
-        raise IDLError(
-            f"scriptable interface '{iface.name}' must be marked "
-            f"[builtinclass] because it contains a [nostdcall] "
-            f"{methodOrAttribute.kind} '{methodOrAttribute.name}'",
-            methodOrAttribute.location,
-        )
+    # notxpcom and nostdcall members change calling conventions, which breaks
+    # xptcall wrappers. Firefox 52 declared such members on interfaces without
+    # [builtinclass] (nsIVariant, the object streams), so instead of rejecting
+    # them here the typelib marks the interface builtinclass (see
+    # Interface.hasNonXPCOMCallingConvention), which keeps XPCWrappedJS away.
 
     # Methods with custom native parameters passed without indirection cannot be
     # safely handled by xptcall (as it cannot know the calling stack/register

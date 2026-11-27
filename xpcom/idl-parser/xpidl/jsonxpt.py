@@ -261,7 +261,11 @@ def build_interface(iface):
         "needs_scriptable": sorted(needs_scriptable),
         "flags": flags(
             ("function", iface.attributes.function),
-            ("builtinclass", iface.attributes.builtinclass),
+            (
+                "builtinclass",
+                iface.attributes.builtinclass
+                or iface.hasNonXPCOMCallingConvention(),
+            ),
             ("main_process_only", iface.attributes.main_process_scriptable_only),
         ),
     }
