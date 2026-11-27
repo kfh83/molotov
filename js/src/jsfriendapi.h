@@ -277,6 +277,26 @@ inline void AssertSameCompartment(JSObject* objA, JSObject* objB) {}
 
 JS_PUBLIC_API void NotifyAnimationActivity(JSObject* obj);
 
+/**
+ * Return the outermost enclosing function (script) of the scripted caller.
+ * This function returns nullptr in several cases:
+ *  - no script is running on the context
+ *  - the caller is in global or eval code
+ * In particular, this function will "stop" its outermost search at eval() and
+ * thus it will really return the outermost enclosing function *since the
+ * innermost eval*.
+ */
+JS_PUBLIC_API JSFunction* GetOutermostEnclosingFunctionOfScriptedCaller(
+    JSContext* cx);
+
+/**
+ * Get the nearest enclosing with environment object for a given function. If
+ * the function is not scripted or is not enclosed by a with scope, returns
+ * the global.
+ */
+extern JS_PUBLIC_API JSObject*
+GetNearestEnclosingWithEnvironmentObjectForFunction(JSFunction* fun);
+
 JS_PUBLIC_API JSFunction* DefineFunctionWithReserved(
     JSContext* cx, JSObject* obj, const char* name, JSNative call,
     unsigned nargs, unsigned attrs);

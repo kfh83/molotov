@@ -367,6 +367,38 @@ JS::NativeStackLimit AutoCheckRecursionLimit::getStackLimit(
   return fc->stackLimit();
 }
 
+JS_PUBLIC_API JSFunction* js::GetOutermostEnclosingFunctionOfScriptedCaller(
+    JSContext* cx) {
+  ScriptFrameIter iter(cx);
+
+  // Skip eval frames.
+  while (!iter.done() && iter.isEvalFrame()) {
+    ++iter;
+  }
+
+  if (iter.done()) {
+    return nullptr;
+  }
+
+  if (!iter.isFunctionFrame()) {
+    return nullptr;
+  }
+
+  if (iter.compartment() != cx->compartment()) {
+    return nullptr;
+  }
+
+  RootedFunction curr(cx, iter.callee(cx));
+  for (ScopeIter si(curr->nonLazyScript()); si; si++) {
+    if (si.kind() == ScopeKind::Function) {
+      curr = si.scope()->as<FunctionScope>().canonicalFunction();
+    }
+  }
+
+  cx->check(curr);
+  return curr;
+}
+
 JS_PUBLIC_API JSFunction* js::DefineFunctionWithReserved(
     JSContext* cx, JSObject* objArg, const char* name, JSNative call,
     unsigned nargs, unsigned attrs) {

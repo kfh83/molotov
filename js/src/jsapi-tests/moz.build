@@ -123,6 +123,7 @@ UNIFIED_SOURCES += [
     "testSABAccounting.cpp",
     "testSameValue.cpp",
     "testSavedStacks.cpp",
+    "testScriptedCallerWithEnvironment.cpp",
     "testScriptInfo.cpp",
     "testScriptObject.cpp",
     "testScriptSourceCompression.cpp",

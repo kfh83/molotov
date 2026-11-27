@@ -6,6 +6,8 @@
 
 #include "mozilla/Maybe.h"
 
+#include "jsfriendapi.h"  // js::GetNearestEnclosingWithEnvironmentObjectForFunction
+
 #include "builtin/Array.h"
 #include "builtin/ModuleObject.h"
 #include "gc/PublicIterators.h"
@@ -4851,3 +4853,22 @@ void EnvironmentObject::dump() { DumpEnvironmentObject(this); }
 
 void DebugEnvironmentProxy::dump() { DumpEnvironmentObject(this); }
 #endif /* defined(DEBUG) || defined(JS_JITSPEW) */
+
+// See declaration and documentation in jsfriendapi.h
+JS_PUBLIC_API JSObject* js::GetNearestEnclosingWithEnvironmentObjectForFunction(
+    JSFunction* fun) {
+  if (!fun->isInterpreted()) {
+    return &fun->global();
+  }
+
+  JSObject* env = fun->environment();
+  while (env && !env->is<WithEnvironmentObject>()) {
+    env = env->enclosingEnvironment();
+  }
+
+  if (!env) {
+    return &fun->global();
+  }
+
+  return &env->as<WithEnvironmentObject>().object();
+}
