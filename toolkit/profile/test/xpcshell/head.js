@@ -219,9 +219,9 @@ function writeCompatibilityIni(
   target.append("compatibility.ini");
 
   let factory = Cc["@mozilla.org/xpcom/ini-parser-factory;1"].getService(
-    Ci.nsIINIParserFactory
+    Ci.nsIINIParserFactory153
   );
-  let ini = factory.createINIParser().QueryInterface(Ci.nsIINIParserWriter);
+  let ini = factory.createINIParser153().QueryInterface(Ci.nsIINIParserWriter);
 
   // The profile service doesn't care about these so just use fixed values
   ini.setString(
@@ -253,9 +253,9 @@ function writeProfilesIni(profileData) {
   target.append("profiles.ini");
 
   let factory = Cc["@mozilla.org/xpcom/ini-parser-factory;1"].getService(
-    Ci.nsIINIParserFactory
+    Ci.nsIINIParserFactory153
   );
-  let ini = factory.createINIParser().QueryInterface(Ci.nsIINIParserWriter);
+  let ini = factory.createINIParser153().QueryInterface(Ci.nsIINIParserWriter);
 
   const {
     options = {},
@@ -447,9 +447,11 @@ function writeInstallsIni(installData) {
   const { installs = {} } = installData;
 
   let factory = Cc["@mozilla.org/xpcom/ini-parser-factory;1"].getService(
-    Ci.nsIINIParserFactory
+    Ci.nsIINIParserFactory153
   );
-  let ini = factory.createINIParser(null).QueryInterface(Ci.nsIINIParserWriter);
+  let ini = factory.createINIParser153(null).QueryInterface(
+    Ci.nsIINIParserWriter
+  );
 
   for (let hash of Object.keys(installs)) {
     ini.setString(hash, "Default", installs[hash].default);

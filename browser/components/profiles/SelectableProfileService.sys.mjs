@@ -2039,8 +2039,8 @@ export class CommandLineHandler {
       let iniData = await IOUtils.readUTF8(iniPath);
 
       let iniParser = Cc["@mozilla.org/xpcom/ini-parser-factory;1"]
-        .getService(Ci.nsIINIParserFactory)
-        .createINIParser(null);
+        .getService(Ci.nsIINIParserFactory153)
+        .createINIParser153(null);
       iniParser.initFromString(iniData);
 
       // loop is guaranteed to exit once it finds a profile section with no path.

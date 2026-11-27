@@ -93,6 +93,8 @@ run-if = [
 
 ["test_nsIConsoleService_52.js"]
 
+["test_nsIINIParser_52.js"]
+
 ["test_nsIMutableArray.js"]
 
 ["test_nsIProcess.js"]

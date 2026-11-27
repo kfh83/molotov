@@ -9,12 +9,14 @@
 
 #define NS_INIPARSERFACTORY_CONTRACTID "@mozilla.org/xpcom/ini-parser-factory;1"
 
-class nsINIParserFactory final : public nsIINIParserFactory {
+class nsINIParserFactory final : public nsIINIParserFactory,
+                                 public nsIINIParserFactory153 {
   ~nsINIParserFactory() = default;
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIINIPARSERFACTORY
+  NS_DECL_NSIINIPARSERFACTORY153
 };
 
 #endif  // nsINIParserImpl_h_

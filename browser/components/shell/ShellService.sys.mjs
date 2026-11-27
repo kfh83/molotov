@@ -43,7 +43,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "iniParserFactory",
   "@mozilla.org/xpcom/ini-parser-factory;1",
-  Ci.nsIINIParserFactory
+  Ci.nsIINIParserFactory153
 );
 
 XPCOMUtils.defineLazyServiceGetter(
@@ -931,8 +931,8 @@ let ShellServiceInternal = {
       );
     }
 
-    let ini = lazy.iniParserFactory.createINIParser();
-    ini.QueryInterface(Ci.nsIINIParserWriter);
+    let ini = lazy.iniParserFactory.createINIParser153();
+    ini.QueryInterface(Ci.nsIINIParserWriter153);
 
     // https://specifications.freedesktop.org/desktop-entry/latest/file-naming
     let isValidSegment = segment =>

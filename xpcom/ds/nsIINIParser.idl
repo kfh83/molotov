@@ -11,6 +11,59 @@ interface nsIFile;
 interface nsIINIParser : nsISupports
 {
   /**
+   * Enumerates the [section]s available in the INI file.
+   */
+  nsIUTF8StringEnumerator getSections();
+
+  /**
+   * Enumerates the keys available within a section.
+   */
+  nsIUTF8StringEnumerator getKeys(in AUTF8String aSection);
+
+  /**
+   * Get the value of a string for a particular section and key.
+   */
+  AUTF8String getString(in AUTF8String aSection, in AUTF8String aKey);
+};
+
+[scriptable, uuid(b67bb24b-31a3-4a6a-a5d9-0485c9af5a04)]
+interface nsIINIParserWriter : nsISupports
+{
+  /**
+   * Windows and the NSIS installer code sometimes expect INI files to be in
+   * UTF-16 encoding. On Windows only, this flag to writeFile can be used to
+   * change the encoding from its default UTF-8.
+   */
+  const unsigned long WRITE_UTF16 = 0x1;
+
+  /**
+   * Set the value of a string for a particular section and key.
+   */
+  void setString(in AUTF8String aSection, in AUTF8String aKey, in AUTF8String aValue);
+
+  /**
+   * Write to the INI file.
+   */
+  void writeFile([optional] in nsIFile aINIFile,
+                 [optional] in unsigned long aFlags);
+};
+
+[scriptable, uuid(ccae7ea5-1218-4b51-aecb-c2d8ecd46af9)]
+interface nsIINIParserFactory : nsISupports
+{
+  /**
+   * Create an iniparser instance from a local file.
+   */
+  nsIINIParser createINIParser(in nsIFile aINIFile);
+};
+
+/**
+ * nsIINIParser as later versions declare it, with initFromString.
+ */
+[scriptable, uuid(309b03aa-6f63-45e7-958e-68440c812062)]
+interface nsIINIParser153 : nsISupports
+{
+  /**
    * Initializes an INI file from string data
    */
   void initFromString(in AUTF8String aData, [optional] out boolean aContainedErrors);
@@ -31,8 +84,11 @@ interface nsIINIParser : nsISupports
   AUTF8String getString(in AUTF8String aSection, in AUTF8String aKey);
 };
 
-[scriptable, uuid(b67bb24b-31a3-4a6a-a5d9-0485c9af5a04)]
-interface nsIINIParserWriter : nsISupports
+/**
+ * nsIINIParserWriter as later versions declare it, with deleteString and writeToString.
+ */
+[scriptable, uuid(6680fb2f-a8ea-4af4-b1d0-13420ae5fb0a)]
+interface nsIINIParserWriter153 : nsISupports
 {
 
   /**
@@ -48,7 +104,7 @@ interface nsIINIParserWriter : nsISupports
   /**
    * Write to the INI file.
    */
-  void writeFile(in nsIFile aINIFile);
+  [binaryname(WriteFile)] void writeFile153(in nsIFile aINIFile);
 
   /**
    * Return the formatted INI file contents
@@ -56,11 +112,14 @@ interface nsIINIParserWriter : nsISupports
   AUTF8String writeToString();
 };
 
-[scriptable, uuid(ccae7ea5-1218-4b51-aecb-c2d8ecd46af9)]
-interface nsIINIParserFactory : nsISupports
+/**
+ * nsIINIParserFactory as later versions declare it, with an optional file and error flag.
+ */
+[scriptable, uuid(e1f83548-8b43-4121-b504-32a3cbfef810)]
+interface nsIINIParserFactory153 : nsISupports
 {
   /**
    * Create an iniparser instance from a local file.
    */
-  nsIINIParser createINIParser([optional] in nsIFile aINIFile, [optional] out boolean aContainedErrors);
+  [binaryname(CreateINIParser)] nsIINIParser153 createINIParser153([optional] in nsIFile aINIFile, [optional] out boolean aContainedErrors);
 };

@@ -18,11 +18,11 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "IniParserFactory",
   "@mozilla.org/xpcom/ini-parser-factory;1",
-  Ci.nsIINIParserFactory
+  Ci.nsIINIParserFactory153
 );
 
 function desktopEntryFromObject(object) {
-  let ini = IniParserFactory.createINIParser().QueryInterface(
+  let ini = IniParserFactory.createINIParser153().QueryInterface(
     Ci.nsIINIParserWriter
   );
 
@@ -34,7 +34,7 @@ function desktopEntryFromObject(object) {
 }
 
 function objectFromDesktopEntry(aINI) {
-  let ini = IniParserFactory.createINIParser();
+  let ini = IniParserFactory.createINIParser153();
   ini.initFromString(aINI);
 
   let sections = ini.getSections();

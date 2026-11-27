@@ -4,32 +4,44 @@
 
 #include "nsINIParserImpl.h"
 
+#include "nsCOMPtr.h"
+#include "nsIFile.h"
 #include "nsINIParser.h"
+#include "nsString.h"
 #include "nsStringEnumerator.h"
 #include "nsTArray.h"
 
-class nsINIParserImpl final : public nsIINIParser, public nsIINIParserWriter {
+class nsINIParserImpl final : public nsIINIParser,
+                              public nsIINIParser153,
+                              public nsIINIParserWriter,
+                              public nsIINIParserWriter153 {
   ~nsINIParserImpl() = default;
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIINIPARSER
-  NS_DECL_NSIINIPARSERWRITER
+  NS_DECL_NSIINIPARSER153
+  NS_DECL_NSIINIPARSERWRITER153
+
+  // nsIINIParserWriter (52)
+  NS_IMETHOD WriteFile(nsIFile* aINIFile, uint32_t aFlags) override;
 
   nsresult Init(nsIFile* aINIFile, bool* aContainedErrors) {
+    mINIFile = aINIFile;
     return mParser.Init(aINIFile, aContainedErrors);
   }
 
  private:
   nsINIParser mParser;
+  nsCOMPtr<nsIFile> mINIFile;
   bool ContainsNull(const nsACString& aStr);
 };
 
-NS_IMPL_ISUPPORTS(nsINIParserFactory, nsIINIParserFactory)
+NS_IMPL_ISUPPORTS(nsINIParserFactory, nsIINIParserFactory,
+                  nsIINIParserFactory153)
 
 NS_IMETHODIMP
 nsINIParserFactory::CreateINIParser(nsIFile* aINIFile, bool* aContainedErrors,
-                                    nsIINIParser** aResult) {
+                                    nsIINIParser153** aResult) {
   *aResult = nullptr;
 
   RefPtr<nsINIParserImpl> p(new nsINIParserImpl());
@@ -45,7 +57,20 @@ nsINIParserFactory::CreateINIParser(nsIFile* aINIFile, bool* aContainedErrors,
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsINIParserImpl, nsIINIParser, nsIINIParserWriter)
+NS_IMETHODIMP
+nsINIParserFactory::CreateINIParser(nsIFile* aINIFile,
+                                    nsIINIParser** aResult) {
+  nsCOMPtr<nsIINIParser153> parser;
+  nsresult rv = CreateINIParser(aINIFile, nullptr, getter_AddRefs(parser));
+  if (NS_FAILED(rv)) {
+    *aResult = nullptr;
+    return rv;
+  }
+  return CallQueryInterface(parser, aResult);
+}
+
+NS_IMPL_ISUPPORTS(nsINIParserImpl, nsIINIParser, nsIINIParser153,
+                  nsIINIParserWriter, nsIINIParserWriter153)
 
 bool nsINIParserImpl::ContainsNull(const nsACString& aStr) {
   return aStr.CountChar('\0') > 0;
@@ -141,6 +166,33 @@ nsINIParserImpl::SetString(const nsACString& aSection, const nsACString& aKey,
 NS_IMETHODIMP
 nsINIParserImpl::WriteFile(nsIFile* aINIFile) {
   return mParser.WriteToFile(aINIFile);
+}
+
+NS_IMETHODIMP
+nsINIParserImpl::WriteFile(nsIFile* aINIFile, uint32_t aFlags) {
+  nsIFile* file = aINIFile ? aINIFile : mINIFile.get();
+  NS_ENSURE_ARG(file);
+
+#ifdef XP_WIN
+  if (aFlags == nsIINIParserWriter::WRITE_UTF16) {
+    nsAutoCString utf8;
+    mParser.WriteToString(utf8);
+    NS_ConvertUTF8toUTF16 utf16(utf8);
+
+    FILE* fd;
+    nsresult rv = file->OpenANSIFileDesc("wb", &fd);
+    NS_ENSURE_SUCCESS(rv, rv);
+
+    const char16_t bom = 0xFEFF;
+    bool ok = fwrite(&bom, sizeof(bom), 1, fd) == 1 &&
+              fwrite(utf16.get(), sizeof(char16_t), utf16.Length(), fd) ==
+                  utf16.Length();
+    fclose(fd);
+    return ok ? NS_OK : NS_ERROR_UNEXPECTED;
+  }
+#endif
+
+  return mParser.WriteToFile(file);
 }
 
 NS_IMETHODIMP

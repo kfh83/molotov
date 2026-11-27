@@ -62,8 +62,8 @@ const gDirectoryServiceProvider = {
  */
 async function parseINI(path) {
   let parser = Cc["@mozilla.org/xpcom/ini-parser-factory;1"]
-    .getService(Ci.nsIINIParserFactory)
-    .createINIParser();
+    .getService(Ci.nsIINIParserFactory153)
+    .createINIParser153();
 
   // The file should be UTF-8, so use IOUtils to make sure that's the case.
   parser.initFromString(await IOUtils.readUTF8(path));

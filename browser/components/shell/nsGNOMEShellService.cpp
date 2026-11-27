@@ -599,13 +599,15 @@ NS_IMETHODIMP nsGNOMEShellService::RequestInstallDynamicLauncher(
 
   nsCOMPtr<nsIINIParser> entryINI(do_QueryInterface(aDesktopEntry));
   NS_ENSURE_ARG(entryINI);
+  nsCOMPtr<nsIINIParserWriter153> entryWriter(do_QueryInterface(aDesktopEntry));
+  NS_ENSURE_ARG(entryWriter);
 
   nsCString entryName;
   nsCString entryIcon;
   nsCString entryContent;
   MOZ_TRY(entryINI->GetString("Desktop Entry"_ns, "Name"_ns, entryName));
   MOZ_TRY(entryINI->GetString("Desktop Entry"_ns, "Icon"_ns, entryIcon));
-  MOZ_TRY(aDesktopEntry->WriteToString(entryContent));
+  MOZ_TRY(entryWriter->WriteToString(entryContent));
 
   auto* target = GetCurrentSerialEventTarget();
 

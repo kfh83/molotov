@@ -7,7 +7,7 @@ function parserForFile(filename, expectErrors) {
     let file = do_get_file(filename);
     Assert.ok(!!file);
     let containedErrors = { value: false };
-    parser = factory.createINIParser(file, containedErrors);
+    parser = factory.createINIParser153(file, containedErrors);
     Assert.ok(!!parser);
     Assert.equal(expectErrors, containedErrors.value);
   } catch (e) {
@@ -265,7 +265,7 @@ function run_test() {
 
     /* ========== 0 ========== */
     factory = Cc["@mozilla.org/xpcom/ini-parser-factory;1"].getService(
-      Ci.nsIINIParserFactory
+      Ci.nsIINIParserFactory153
     );
     Assert.ok(!!factory);
 
@@ -296,9 +296,9 @@ function run_test() {
       newfile.remove(false);
 
       // ensure that `writeString` works correctly
-      Assert.ok(parser instanceof Ci.nsIINIParserWriter);
+      Assert.ok(parser instanceof Ci.nsIINIParserWriter153);
       let formatted = parser.writeToString();
-      parser = factory.createINIParser(null);
+      parser = factory.createINIParser153(null);
       // re-parsing the formatted string is the easiest
       // way to verify correctness...
       parser.initFromString(formatted);
@@ -316,7 +316,7 @@ function run_test() {
     Assert.ok(!newfile.exists());
 
     try {
-      var parser = factory.createINIParser(newfile);
+      var parser = factory.createINIParser153(newfile);
       Assert.ok(false, "Should have thrown an exception");
     } catch (e) {
       Assert.equal(
@@ -325,7 +325,7 @@ function run_test() {
         "Caught a file not found exception"
       );
     }
-    parser = factory.createINIParser();
+    parser = factory.createINIParser153();
     Assert.ok(!!parser);
     Assert.ok(parser instanceof Ci.nsIINIParserWriter);
     checkParserOutput(parser, {});
