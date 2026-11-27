@@ -261,7 +261,7 @@ def build_interface(iface):
             (
                 "builtinclass",
                 iface.attributes.builtinclass
-                or iface.hasNonXPCOMCallingConvention(),
+                or iface.hasXPTCallUnsafeMembers(),
             ),
             ("main_process_only", iface.attributes.main_process_scriptable_only),
         ),

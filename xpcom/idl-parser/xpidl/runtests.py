@@ -183,7 +183,9 @@ attribute long bar;
             )
 
     def testPtrsizedNativeOnScriptable(self):
-        # By-value custom natives need builtinclass unless marked [ptrsized].
+        # By-value custom natives make the typelib mark the interface
+        # builtinclass (xptcall can't stub them for script), unless the native
+        # is [ptrsized]; Firefox 52 declared both without builtinclass.
         source = """
         [scriptable, uuid(aaa)] interface nsISupports {};
         %s native fun(fun);
@@ -191,13 +193,11 @@ attribute long bar;
           [noscript] void m(in fun f);
         };
         """
-        i = self.p.parse(source % "[ptrsized]", filename="f")
-        i.resolve([], self.p, {})
-
-        i = self.p.parse(source % "", filename="f")
-        with self.assertRaises(xpidl.IDLError) as e:
+        for marker, builtin in (("[ptrsized]", False), ("", True)):
+            i = self.p.parse(source % marker, filename="f")
             i.resolve([], self.p, {})
-        self.assertIn("by-value custom native parameter", e.exception.args[0])
+            flags = {t["name"]: t["flags"] for t in jsonxpt.build_typelib(i)}
+            self.assertEqual("builtinclass" in flags["foo"], builtin)
 
     def testScriptableNotXPCOM(self):
         # notxpcom/nostdcall members are allowed without builtinclass (Firefox

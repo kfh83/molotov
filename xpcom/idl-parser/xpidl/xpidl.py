@@ -1025,19 +1025,30 @@ class Interface:
             total += realbase.countEntries()
         return total
 
-    def hasNonXPCOMCallingConvention(self):
+    def hasXPTCallUnsafeMembers(self):
         """Whether this interface or a base other than nsISupports (whose
-        AddRef/Release XPConnect implements itself) has [notxpcom] or
-        [nostdcall] members, whose calling convention XPCWrappedJS cannot
-        implement."""
+        AddRef/Release XPConnect implements itself) has members xptcall cannot
+        stub for a script implementation: [notxpcom]/[nostdcall] members, or
+        "in" parameters and writable attributes of a by-value custom native
+        type that isn't [ptrsized]. Firefox 52 declared such members without
+        [builtinclass]; the typelib marks these interfaces builtinclass so
+        XPCWrappedJS is never created for them."""
         if self.name == "nsISupports":
             return False
         for m in self.members:
             if getattr(m, "notxpcom", False) or getattr(m, "nostdcall", False):
                 return True
+            if m.kind == "method" and any(
+                p.paramtype == "in" and isByValueNative(p.realtype)
+                for p in m.params
+            ):
+                return True
+            if m.kind == "attribute" and not m.readonly:
+                if isByValueNative(m.realtype):
+                    return True
         if self.base is not None:
             realbase = self.idl.getName(TypeId(self.base), self.location)
-            return realbase.hasNonXPCOMCallingConvention()
+            return realbase.hasXPTCallUnsafeMembers()
         return False
 
     def hasCppVirtuals(self):
@@ -1279,58 +1290,18 @@ def ensureInfallibleIsSound(methodOrAttribute):
         )
 
 
-# An interface cannot be implemented by JS if it has a notxpcom or nostdcall
-# method or attribute, or uses a by-value native type, so it must be marked as
-# builtinclass.
-def ensureBuiltinClassIfNeeded(methodOrAttribute):
-    iface = methodOrAttribute.iface
-    if not iface.attributes.scriptable or iface.attributes.builtinclass:
-        return
-    if iface.name == "nsISupports":
-        return
-
-    # notxpcom and nostdcall members change calling conventions, which breaks
-    # xptcall wrappers. Firefox 52 declared such members on interfaces without
-    # [builtinclass] (nsIVariant, the object streams), so instead of rejecting
-    # them here the typelib marks the interface builtinclass (see
-    # Interface.hasNonXPCOMCallingConvention), which keeps XPCWrappedJS away.
-
-    # Methods with custom native parameters passed without indirection cannot be
-    # safely handled by xptcall (as it cannot know the calling stack/register
-    # layout), so require the interface to be builtinclass.
-    #
-    # Only "in" parameters and writable attributes are checked, as other
-    # parameters are always passed indirectly, so do not impact calling
-    # conventions.
-    def typeNeedsBuiltinclass(type):
-        inner = type
-        while inner.kind == "typedef":
-            inner = inner.realtype
-        return (
-            inner.kind == "native"
-            and inner.specialtype is None
-            and inner.modifier is None
-            and not inner.ptrsized
-        )
-
-    if methodOrAttribute.kind == "method":
-        for p in methodOrAttribute.params:
-            if p.paramtype == "in" and typeNeedsBuiltinclass(p.realtype):
-                raise IDLError(
-                    f"scriptable interface '{iface.name}' must be marked "
-                    f"[builtinclass] because it contains method "
-                    f"'{methodOrAttribute.name}' with a by-value custom native "
-                    f"parameter '{p.name}'",
-                    methodOrAttribute.location,
-                )
-    elif methodOrAttribute.kind == "attribute" and not methodOrAttribute.readonly:
-        if typeNeedsBuiltinclass(methodOrAttribute.realtype):
-            raise IDLError(
-                f"scriptable interface '{iface.name}' must be marked "
-                f"[builtinclass] because it contains writable attribute "
-                f"'{methodOrAttribute.name}' with a by-value custom native type",
-                methodOrAttribute.location,
-            )
+def isByValueNative(type):
+    """A custom native passed by value, whose stack/register layout xptcall
+    cannot know."""
+    inner = type
+    while inner.kind == "typedef":
+        inner = inner.realtype
+    return (
+        inner.kind == "native"
+        and inner.specialtype is None
+        and inner.modifier is None
+        and not inner.ptrsized
+    )
 
 
 # Scriptable members with native or non-scriptable interface types are
@@ -1424,7 +1395,6 @@ class Attribute:
         self.realtype = iface.idl.getName(self.type, self.location)
 
         ensureInfallibleIsSound(self)
-        ensureBuiltinClassIfNeeded(self)
 
     def toIDL(self):
         attribs = attlistToIDL(self.attlist)
@@ -1548,7 +1518,6 @@ class Method:
                     )
 
         ensureInfallibleIsSound(self)
-        ensureBuiltinClassIfNeeded(self)
 
     def isScriptable(self):
         if not self.iface.attributes.scriptable:
