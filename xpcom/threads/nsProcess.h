@@ -27,10 +27,12 @@
 
 class nsIFile;
 
-class nsProcess final : public nsIProcess, public nsIObserver {
+class nsProcess final : public nsIProcess,
+                        public nsIProcess153,
+                        public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROCESS
+  NS_DECL_NSIPROCESS153
   NS_DECL_NSIOBSERVER
 
   nsProcess();

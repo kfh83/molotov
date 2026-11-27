@@ -101,6 +101,8 @@ skip-if = [
   "os == 'win'", # Bug 1325609
 ]
 
+["test_nsIProcess_52.js"]
+
 ["test_nsIProcess_stress.js"]
 skip-if = [
   "ccov", # bug 1394989

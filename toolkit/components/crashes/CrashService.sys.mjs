@@ -62,7 +62,7 @@ function runMinidumpAnalyzer(minidumpPath, allThreads) {
       let exe = getCrashReporterPath();
       let args = ["--analyze", minidumpPath];
       let process = Cc["@mozilla.org/process/util;1"].createInstance(
-        Ci.nsIProcess
+        Ci.nsIProcess153
       );
       process.init(exe);
       process.startHidden = true;

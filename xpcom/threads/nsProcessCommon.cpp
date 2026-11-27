@@ -50,7 +50,7 @@ using namespace mozilla;
 //-------------------------------------------------------------------//
 // nsIProcess implementation
 //-------------------------------------------------------------------//
-NS_IMPL_ISUPPORTS(nsProcess, nsIProcess, nsIObserver)
+NS_IMPL_ISUPPORTS(nsProcess, nsIProcess, nsIProcess153, nsIObserver)
 
 // Constructor
 nsProcess::nsProcess()

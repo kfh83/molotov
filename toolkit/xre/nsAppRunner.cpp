@@ -3493,7 +3493,7 @@ static void SubmitDowngradeTelemetry(const nsCString& aLastVersion,
 #  endif
   args[1] = filePath.get();
 
-  nsCOMPtr<nsIProcess> process =
+  nsCOMPtr<nsIProcess153> process =
       do_CreateInstance("@mozilla.org/process/util;1");
   NS_ENSURE_TRUE_VOID(process);
   process->Init(pingSender);

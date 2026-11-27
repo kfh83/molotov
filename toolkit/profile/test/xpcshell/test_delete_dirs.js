@@ -32,7 +32,9 @@ function runDeletionTask(rootDir, localDir, timeout) {
     AppConstants.MOZ_BUILD_APP == "browser" ? "firefox" : "thunderbird"
   );
 
-  let process = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+  let process = Cc["@mozilla.org/process/util;1"].createInstance(
+    Ci.nsIProcess153
+  );
 
   process.init(binary);
   process.noShell = true;

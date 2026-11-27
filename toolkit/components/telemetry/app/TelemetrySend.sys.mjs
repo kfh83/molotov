@@ -1727,7 +1727,7 @@ export var TelemetrySendImpl = {
 
     params.push(...pings.flatMap(ping => [ping.url, ping.path]));
     let process = Cc["@mozilla.org/process/util;1"].createInstance(
-      Ci.nsIProcess
+      Ci.nsIProcess153
     );
     process.init(exe);
     process.startHidden = true;

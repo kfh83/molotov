@@ -102,7 +102,7 @@ class AdbProcess extends EventEmitter {
 
     this._didRunInitially = true;
     const process = Cc["@mozilla.org/process/util;1"].createInstance(
-      Ci.nsIProcess
+      Ci.nsIProcess153
     );
 
     // FIXME: Bug 1481691 - We should avoid extracting files every time.
