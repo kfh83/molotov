@@ -94,6 +94,7 @@ support-files = [
   "component_legacy.js",
   "component_legacy.manifest",
   "component_legacy_no_factory.js",
+  "legacy_syntax.jsm",
 ]
 
 ["test_Cu_reportError_column.js"]
@@ -295,6 +296,8 @@ skip-if = [
 ["test_js_weak_references.js"]
 
 ["test_json_parse_with_source.js"]
+
+["test_legacy_chrome_syntax.js"]
 
 ["test_legacy_js_component.js"]
 
