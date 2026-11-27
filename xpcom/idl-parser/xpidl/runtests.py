@@ -211,7 +211,9 @@ attribute long bar;
             i = self.p.parse(
                 """
             interface nsISomeInterface;
-            [scriptable, uuid(aaa)] interface nsISupports {};
+            [scriptable, uuid(aaa)] interface nsISupports {
+              [notxpcom, nostdcall] unsigned long AddRef();
+            };
             [scriptable, uuid(abc)] interface nsIScriptableWithNotXPCOM : nsISupports {
               %s
             };

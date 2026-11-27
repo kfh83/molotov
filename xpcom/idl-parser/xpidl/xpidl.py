@@ -1014,8 +1014,12 @@ class Interface:
         return total
 
     def hasNonXPCOMCallingConvention(self):
-        """Whether this interface or a base has [notxpcom] or [nostdcall]
-        members, whose calling convention XPCWrappedJS cannot implement."""
+        """Whether this interface or a base other than nsISupports (whose
+        AddRef/Release XPConnect implements itself) has [notxpcom] or
+        [nostdcall] members, whose calling convention XPCWrappedJS cannot
+        implement."""
+        if self.name == "nsISupports":
+            return False
         for m in self.members:
             if getattr(m, "notxpcom", False) or getattr(m, "nostdcall", False):
                 return True
