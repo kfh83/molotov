@@ -85,6 +85,12 @@ support-files = [
   "import_attributes_data.txt",
   "import_attributes_text.mjs",
   "import_attributes_worker.js",
+  "bogus_element_type.jsm",
+  "bogus_exports_type.jsm",
+  "importer.jsm",
+  "recursive_importA.jsm",
+  "recursive_importB.jsm",
+  "syntax_error.jsm",
 ]
 
 ["test_Cu_reportError_column.js"]
@@ -108,6 +114,10 @@ support-files = [
 ["test_attributes.js"]
 
 ["test_blob2.js"]
+
+["test_bogus_files.js"]
+
+["test_bug408412.js"]
 
 ["test_bug267645.js"]
 
@@ -268,6 +278,8 @@ skip-if = [
   "os == 'android' && os_version == '14' && arch == 'x86_64'",
 ]
 
+["test_import_fail.js"]
+
 ["test_import_stack.js"]
 skip-if = [
   "!nightly_build",
@@ -323,6 +335,8 @@ head = "head_ongc.js"
 ["test_private_field_xrays.js"]
 
 ["test_promise.js"]
+
+["test_recursive_import.js"]
 
 ["test_reflect_parse.js"]
 
