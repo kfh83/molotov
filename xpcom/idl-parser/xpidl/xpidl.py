@@ -760,6 +760,10 @@ class Native:
             if self.specialtype == "nsid":
                 if "element" in calltype:
                     if self.isPtr(calltype):
+                        # Legacy [array] out-params hold raw element
+                        # pointers (52's nsIClassInfo.getInterfaces).
+                        if calltype == "legacyelement":
+                            return "*mut " + self.nativename
                         raise IDLError(
                             "Array<nsIDPtr> not yet supported. "
                             "File an XPConnect bug if you need it.",
