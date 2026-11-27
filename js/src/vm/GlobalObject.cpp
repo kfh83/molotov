@@ -64,7 +64,6 @@
 #include "vm/EnvironmentObject.h"
 #include "vm/ErrorObject.h"
 #include "vm/GeneratorObject.h"
-#include "vm/JSAtomUtils.h"  // js::Atomize
 #include "vm/JSContext.h"
 #include "vm/NumberObject.h"
 #include "vm/PlainObject.h"
@@ -521,6 +520,32 @@ bool GlobalObject::maybeResolveGlobalThis(JSContext* cx,
   return true;
 }
 
+// Firefox 52 chrome code refers to the StopIteration global, which 52 resolved
+// lazily like a standard class.
+/* static */
+bool GlobalObject::maybeResolveStopIteration(JSContext* cx,
+                                             Handle<GlobalObject*> global,
+                                             bool* resolved) {
+  if (!global->realm()->creationOptions().legacyChromeSyntax() ||
+      global->data().stopIterationResolved) {
+    return true;
+  }
+
+  JSObject* stopIteration = getOrCreateStopIteration(cx, global);
+  if (!stopIteration) {
+    return false;
+  }
+  RootedValue v(cx, ObjectValue(*stopIteration));
+  if (!DefineDataProperty(cx, global, cx->names().StopIteration, v,
+                          JSPROP_RESOLVING)) {
+    return false;
+  }
+
+  *resolved = true;
+  global->data().stopIterationResolved = true;
+  return true;
+}
+
 /* static */
 JSObject* GlobalObject::createBuiltinProto(JSContext* cx,
                                            Handle<GlobalObject*> global,
@@ -701,25 +726,6 @@ GlobalObject* GlobalObject::new_(JSContext* cx, const JSClass* clasp,
     // leave a valid object in the heap.
     if (!createPlainObjectShapeWithDefaultProto(cx, gc::AllocKind::OBJECT0)) {
       return nullptr;
-    }
-
-    // Firefox 52 chrome code refers to the StopIteration global.
-    if (creationOptions.legacyChromeSyntax()) {
-      Rooted<JSObject*> stopIteration(cx,
-                                      getOrCreateStopIteration(cx, global));
-      if (!stopIteration) {
-        return nullptr;
-      }
-      Rooted<JSAtom*> name(
-          cx, Atomize(cx, "StopIteration", strlen("StopIteration")));
-      if (!name) {
-        return nullptr;
-      }
-      Rooted<PropertyKey> id(cx, AtomToId(name));
-      Rooted<Value> value(cx, ObjectValue(*stopIteration));
-      if (!DefineDataProperty(cx, global, id, value, 0)) {
-        return nullptr;
-      }
     }
 
     realm->clearInitializingGlobal();

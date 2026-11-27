@@ -471,6 +471,7 @@
   MACRO_(static_, "static")                                                    \
   MACRO_(status, "status")                                                     \
   MACRO_(sticky, "sticky")                                                     \
+  MACRO_(StopIteration, "StopIteration")                                       \
   MACRO_(String_Iterator_, "String Iterator")                                  \
   MACRO_(strings, "strings")                                                   \
   MACRO_(style, "style")                                                       \

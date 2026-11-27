@@ -236,6 +236,9 @@ class GlobalObjectData {
   // Whether the |globalThis| property has been resolved on the global object.
   bool globalThisResolved = false;
 
+  // Whether |StopIteration| has been resolved on a legacyChromeSyntax global.
+  bool stopIterationResolved = false;
+
   void trace(JSTracer* trc, GlobalObject* global);
   void addSizeOfIncludingThis(mozilla::MallocSizeOf mallocSizeOf,
                               JS::ClassInfo* info) const;
@@ -410,6 +413,9 @@ class GlobalObject : public NativeObject {
   static bool maybeResolveGlobalThis(JSContext* cx,
                                      Handle<GlobalObject*> global,
                                      bool* resolved);
+  static bool maybeResolveStopIteration(JSContext* cx,
+                                        Handle<GlobalObject*> global,
+                                        bool* resolved);
 
   void setConstructor(JSProtoKey key, JSObject* obj) {
     MOZ_ASSERT(obj);

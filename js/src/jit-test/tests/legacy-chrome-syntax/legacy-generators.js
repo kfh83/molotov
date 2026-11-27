@@ -12,6 +12,16 @@ assertEq(typeof g.StopIteration, "object");
 assertEq(String(g.StopIteration), "[object StopIteration]");
 assertEq(Object.isFrozen(g.StopIteration), true);
 
+// Resolved lazily like a 52 standard class: writable, configurable, not
+// enumerable, listed by getOwnPropertyNames, and gone for good once deleted.
+const lazy = newGlobal({ legacyChromeSyntax: true });
+assertEq(Object.getOwnPropertyNames(lazy).includes("StopIteration"), true);
+const desc = Object.getOwnPropertyDescriptor(lazy, "StopIteration");
+assertEq(desc.writable && desc.configurable && !desc.enumerable, true);
+assertEq(delete lazy.StopIteration, true);
+assertEq("StopIteration" in lazy, false);
+assertEq(lazy.eval("typeof StopIteration"), "undefined");
+
 g.eval(`
 function counter(n) {
   for (var i = 0; i < n; i++) {

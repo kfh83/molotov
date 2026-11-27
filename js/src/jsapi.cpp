@@ -941,6 +941,10 @@ JS_PUBLIC_API bool JS_ResolveStandardClass(JSContext* cx, HandleObject obj,
     return GlobalObject::maybeResolveGlobalThis(cx, global, resolved);
   }
 
+  if (idAtom == cx->names().StopIteration) {
+    return GlobalObject::maybeResolveStopIteration(cx, global, resolved);
+  }
+
   // Try for class constructors/prototypes named by well-known atoms.
   const JSStdName* stdnm =
       LookupStdName(cx->names(), idAtom, standard_class_names);
@@ -997,6 +1001,7 @@ JS_PUBLIC_API bool JS_MayResolveStandardClass(const JSAtomState& names, jsid id,
   // better, we need a JSContext here; it's fine as it is.)
 
   return atom == names.undefined || atom == names.globalThis ||
+         atom == names.StopIteration ||
          LookupStdName(names, atom, standard_class_names) ||
          LookupStdName(names, atom, builtin_property_names);
 }
@@ -1078,6 +1083,18 @@ static bool EnumerateStandardClasses(JSContext* cx, JS::HandleObject obj,
   if (resolved || includeResolved) {
     if (!properties.append(NameToId(cx->names().globalThis))) {
       return false;
+    }
+  }
+
+  if (global->realm()->creationOptions().legacyChromeSyntax()) {
+    resolved = false;
+    if (!GlobalObject::maybeResolveStopIteration(cx, global, &resolved)) {
+      return false;
+    }
+    if (resolved || includeResolved) {
+      if (!properties.append(NameToId(cx->names().StopIteration))) {
+        return false;
+      }
     }
   }
 
