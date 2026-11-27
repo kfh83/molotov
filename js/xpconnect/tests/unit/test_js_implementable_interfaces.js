@@ -37,6 +37,13 @@ const INTERFACES = [
   "nsISupportsFloat",
   "nsISupportsDouble",
   "nsISupportsInterfacePointer",
+  "nsICommandManager",
+  "nsIZipEntry",
+  "nsIDOMWindow",
+  "nsIUUIDGenerator",
+  "nsINestedURI",
+  "nsINetAddr",
+  "nsIFileMetadata",
 ];
 
 function run_test() {
