@@ -1014,6 +1014,7 @@ bool BFCacheInParent() {
  * singleton.
  */
 class nsXULAppInfo : public nsIXULAppInfo,
+                     public nsIXULAppInfo153,
 #ifdef XP_WIN
                      public nsIWinAppHelper,
 #endif
@@ -1026,7 +1027,7 @@ class nsXULAppInfo : public nsIXULAppInfo,
   constexpr nsXULAppInfo() = default;
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIPLATFORMINFO
-  NS_DECL_NSIXULAPPINFO
+  NS_DECL_NSIXULAPPINFO153
   NS_DECL_NSIXULRUNTIME
   NS_DECL_NSICRASHREPORTER
   NS_DECL_NSIFINISHDUMPINGCALLBACK
@@ -1043,8 +1044,10 @@ NS_INTERFACE_MAP_BEGIN(nsXULAppInfo)
 #endif
   NS_INTERFACE_MAP_ENTRY(nsICrashReporter)
   NS_INTERFACE_MAP_ENTRY(nsIFinishDumpingCallback)
-  NS_INTERFACE_MAP_ENTRY(nsIPlatformInfo)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIPlatformInfo, nsIXULAppInfo)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIXULAppInfo,
+                                     gAppData || XRE_IsContentProcess())
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIXULAppInfo153,
                                      gAppData || XRE_IsContentProcess())
 NS_INTERFACE_MAP_END
 

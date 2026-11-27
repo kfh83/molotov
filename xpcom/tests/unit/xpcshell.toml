@@ -115,6 +115,11 @@ skip-if = [
 
 ["test_nsIProperties_52.js"]
 
+["test_nsIXULAppInfo_52.js"]
+skip-if = [
+  "os == 'android'",
+]
+
 ["test_pipe.js"]
 
 ["test_process_directives.js"]

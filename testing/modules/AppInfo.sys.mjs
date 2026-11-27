@@ -69,6 +69,7 @@ export var newAppInfo = function (options = {}) {
 
   let interfaces = [
     Ci.nsIXULAppInfo,
+    Ci.nsIXULAppInfo153,
     Ci.nsIPlatformInfo,
     Ci.nsIXULRuntime,
     Ci.nsICrashReporter,

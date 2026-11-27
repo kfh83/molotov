@@ -3358,7 +3358,7 @@ static PreRecordedMetaInformation PreRecordMetaInformation(
     (void)runtime->GetWidgetToolkit(info.mRuntimeToolkit);
   }
 
-  if (nsCOMPtr<nsIXULAppInfo> appInfo =
+  if (nsCOMPtr<nsIXULAppInfo153> appInfo =
           do_GetService("@mozilla.org/xre/app-info;1");
       appInfo) {
     (void)appInfo->GetName(info.mAppInfoProduct);
