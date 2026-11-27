@@ -655,6 +655,11 @@ void NS_CreateServicesFromCategory(const char* aCategory, nsISupports* aOrigin,
     nsAutoCString contractID;
     categoryEntry->GetValue(contractID);
 
+    // 52's app-startup notifier accepted "service,<contract>" values.
+    if (StringBeginsWith(contractID, "service,"_ns)) {
+      contractID.Cut(0, 8);
+    }
+
     nsCOMPtr<nsISupports> instance = do_GetService(contractID.get());
     if (!instance) {
       LogMessage(
