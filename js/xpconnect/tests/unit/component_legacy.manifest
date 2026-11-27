@@ -1,0 +1,7 @@
+contract @mozilla.org/tests/legacy-component;1 {2f1d4b5e-6c3a-4e8b-9d7f-1a2b3c4d5e6f}
+component {2f1d4b5e-6c3a-4e8b-9d7f-1a2b3c4d5e6f} component_legacy.js
+category legacy-component-test legacy-entry @mozilla.org/tests/legacy-component;1
+component {2f1d4b5e-6c3a-4e8b-9d7f-1a2b3c4d5e70} component_legacy.js
+contract @mozilla.org/tests/legacy-component;2 {2f1d4b5e-6c3a-4e8b-9d7f-1a2b3c4d5e70}
+component {2f1d4b5e-6c3a-4e8b-9d7f-1a2b3c4d5e71} component_legacy_no_factory.js
+contract @mozilla.org/tests/legacy-component;3 {2f1d4b5e-6c3a-4e8b-9d7f-1a2b3c4d5e71}

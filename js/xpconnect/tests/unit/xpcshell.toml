@@ -91,6 +91,9 @@ support-files = [
   "recursive_importA.jsm",
   "recursive_importB.jsm",
   "syntax_error.jsm",
+  "component_legacy.js",
+  "component_legacy.manifest",
+  "component_legacy_no_factory.js",
 ]
 
 ["test_Cu_reportError_column.js"]
@@ -292,6 +295,8 @@ skip-if = [
 ["test_js_weak_references.js"]
 
 ["test_json_parse_with_source.js"]
+
+["test_legacy_js_component.js"]
 
 ["test_loadedESModules.js"]
 
