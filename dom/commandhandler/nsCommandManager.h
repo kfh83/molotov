@@ -55,12 +55,4 @@ class nsCommandManager final : public nsICommandManager,
   mozIDOMWindowProxy* mWindow;  // weak ptr. The window should always outlive us
 };
 
-nsCommandManager* nsICommandManager::AsCommandManager() {
-  return static_cast<nsCommandManager*>(this);
-}
-
-const nsCommandManager* nsICommandManager::AsCommandManager() const {
-  return static_cast<const nsCommandManager*>(this);
-}
-
 #endif  // nsCommandManager_h_

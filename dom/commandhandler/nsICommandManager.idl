@@ -23,7 +23,7 @@ class nsCommandManager;
  */
 
 
-[scriptable, builtinclass, uuid(bb5a1730-d83b-4fa2-831b-35b9d5842e84)]
+[scriptable, uuid(bb5a1730-d83b-4fa2-831b-35b9d5842e84)]
 interface nsICommandManager : nsISupports
 {
   /*
@@ -95,15 +95,6 @@ interface nsICommandManager : nsISupports
   void        doCommand(in string aCommandName,
                         in nsICommandParams aCommandParams,
                         in mozIDOMWindowProxy aTargetWindow);
-
-%{C++
-  /**
-   * In order to avoid circular dependency issues, these methods are defined
-   * in nsCommandManager.h.  Consumers need to #include that header.
-   */
-  inline nsCommandManager* AsCommandManager();
-  inline const nsCommandManager* AsCommandManager() const;
-%}
 };
 
 
