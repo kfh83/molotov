@@ -111,6 +111,7 @@ DIRS += [
     "origin-trials",
     "webscheduling",
     "navigation",
+    "plugins/base",
 ]
 
 
