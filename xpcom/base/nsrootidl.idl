@@ -27,6 +27,20 @@ class Promise;
 } // namespace dom
 } // namespace mozilla
 
+/*
+ * Start commenting out the C++ versions of the below in the output header
+ */
+#if 0
+%}
+
+// IDL type name Firefox 52's interfaces use; C++ already has it.
+typedef boolean             bool   ;
+
+%{C++
+/*
+ * End commenting out the C++ versions of the above in the output header
+ */
+#endif
 %}
 
 typedef long long PRTime;

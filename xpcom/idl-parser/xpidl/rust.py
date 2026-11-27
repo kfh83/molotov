@@ -358,11 +358,15 @@ def print_rust_bindings(idl, fd, relpath):
 
         if p.kind == "typedef":
             try:
+                rust_ty = p.realtype.rustType("in")
+                # `typedef boolean bool` (kept for Firefox 52 IDL) would
+                # shadow the primitive with a cyclic alias.
+                if p.name == rust_ty:
+                    continue
                 if printdoccomments:
                     ty = p.realtype.nativeType("in")
                     fd.write(f"/// `typedef {ty} {p.name};`\n///\n")
                     fd.write(doccomments(p.doccomments))
-                rust_ty = p.realtype.rustType("in")
                 fd.write(f"pub type {p.name} = {rust_ty};\n\n")
             except xpidl.RustNoncompat as reason:
                 fd.write(
