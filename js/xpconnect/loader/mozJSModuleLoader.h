@@ -84,6 +84,12 @@ class mozJSModuleLoader final {
   nsresult ImportESModule(JSContext* aCx, const nsACString& aResourceURI,
                           JS::MutableHandleObject aModuleNamespace);
 
+  nsresult Import(const nsACString& aResourceURI, JS::HandleValue aTargetObj,
+                  JSContext* aCx, uint8_t aOptionalArgc,
+                  JS::MutableHandleValue aRetval);
+  nsresult IsModuleLoaded(const nsACString& aResourceURI, bool* aRetval);
+  nsresult Unload(const nsACString& aResourceURI);
+
 #ifdef STARTUP_RECORDER_ENABLED
   void RecordImportStack(JSContext* aCx,
                          JS::loader::ModuleLoadRequest* aRequest);
@@ -155,6 +161,21 @@ class mozJSModuleLoader final {
 
   static void SetModuleOptions(JS::CompileOptions& aOptions);
 
+  nsresult ReallyInit();
+
+  JSObject* PrepareObjectForLocation(JSContext* aCx, nsIFile* aComponentFile,
+                                     nsIURI* aComponent,
+                                     bool aReuseLoaderGlobal, bool* aRealFile);
+
+  nsresult ObjectForLocation(ModuleLoaderInfo& aInfo, nsIFile* aComponentFile,
+                             JS::MutableHandleObject aObject,
+                             JS::MutableHandleScript aTableScript,
+                             char** location, bool aCatchException,
+                             JS::MutableHandleValue aException);
+
+  nsresult ImportInto(const nsACString& aLocation, JS::HandleObject targetObj,
+                      JSContext* callercx, JS::MutableHandleObject vp);
+
   // Get the script for a given location, either from a cached stencil or by
   // compiling it from source.
   static nsresult GetScriptForLocation(JSContext* aCx, ModuleLoaderInfo& aInfo,
@@ -201,6 +222,13 @@ class mozJSModuleLoader final {
     nsCString resolvedURL;
   };
 
+  nsClassHashtable<nsCStringHashKey, ModuleEntry> mImports;
+  nsTHashMap<nsCStringHashKey, ModuleEntry*> mInProgressImports;
+
+  // The shared global for JSMs when jsloader.reuseGlobal is set.
+  JS::PersistentRooted<JSObject*> mReuseLoaderGlobalObj;
+  bool mJSMInitialized = false;
+  bool mReuseLoaderGlobal = false;
 #ifdef STARTUP_RECORDER_ENABLED
   nsTHashMap<nsCStringHashKey, nsCString> mImportStacks;
 #endif
