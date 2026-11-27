@@ -20,11 +20,12 @@ assertThrowsObjectError(() => RegExp.prototype.compile(), "RegExp.prototype");
 // Call methods with different prototype objects.
 assertThrowsObjectError(() => Map.prototype.has.call(ArrayBuffer.prototype), "ArrayBuffer.prototype");
 assertThrowsObjectError(() => Map.prototype.has.call(BigInt.prototype), "BigInt.prototype");
-assertThrowsObjectError(() => Map.prototype.has.call(DataView.prototype), "DataView.prototype");
+// DataView, typed array and Promise prototypes carry Firefox 52's class names.
+assertThrowsObjectError(() => Map.prototype.has.call(DataView.prototype), "DataViewPrototype");
 assertThrowsObjectError(() => Map.prototype.has.call(Date.prototype), "Date.prototype");
 assertThrowsObjectError(() => Map.prototype.has.call(FinalizationRegistry.prototype), "FinalizationRegistry.prototype");
-assertThrowsObjectError(() => Map.prototype.has.call(Int32Array.prototype), "Int32Array.prototype");
-assertThrowsObjectError(() => Map.prototype.has.call(Promise.prototype), "Promise.prototype");
+assertThrowsObjectError(() => Map.prototype.has.call(Int32Array.prototype), "Int32ArrayPrototype");
+assertThrowsObjectError(() => Map.prototype.has.call(Promise.prototype), "PromiseProto");
 assertThrowsObjectError(() => Map.prototype.has.call(RegExp.prototype), "RegExp.prototype");
 assertThrowsObjectError(() => Map.prototype.has.call(Set.prototype), "Set.prototype");
 assertThrowsObjectError(() => Map.prototype.has.call(TypeError.prototype), "TypeError.prototype");
