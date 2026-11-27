@@ -22,10 +22,26 @@ function run_test() {
   Assert.equal(a.cid, cid1);
   Assert.ok(a.componentURI.endsWith("/component_legacy.js"));
 
-  let b = Components.manager.QueryInterface(Ci.nsIComponentManager)
+  const compMgr = Components.manager.QueryInterface(Ci.nsIComponentManager);
+  let b = compMgr
     .getClassObject(Components.ID(cid2), Ci.nsIFactory)
-    .createInstance(Ci.nsISupports).wrappedJSObject;
+    .createInstance(null, Ci.nsISupports).wrappedJSObject;
   Assert.equal(b.cid, cid2);
+
+  Assert.equal(
+    compMgr.createInstance(Components.ID(cid1), null, Ci.nsISupports)
+      .wrappedJSObject.cid,
+    cid1
+  );
+  Assert.equal(
+    compMgr.createInstanceByContractID(contract2, null, Ci.nsISupports)
+      .wrappedJSObject.cid,
+    cid2
+  );
+  Assert.throws(
+    () => compMgr.createInstance(Components.ID(cid1), {}, Ci.nsISupports),
+    /NS_ERROR_NO_AGGREGATION/
+  );
 
   // Both CIDs come from one file, which is evaluated once.
   Assert.equal(a.loadCount, 1);

@@ -19,12 +19,13 @@ LegacyComponent.prototype = {
   },
 };
 
-// The IID is the last argument; nsIFactory.createInstance took a leading
-// aOuter argument in 52.
 function makeFactory(aCID) {
   return {
-    createInstance(...aArgs) {
-      return new LegacyComponent(aCID).QueryInterface(aArgs[aArgs.length - 1]);
+    createInstance(outer, iid) {
+      if (outer) {
+        throw Components.results.NS_ERROR_NO_AGGREGATION;
+      }
+      return new LegacyComponent(aCID).QueryInterface(iid);
     },
     QueryInterface(aIID) {
       if (aIID.equals(Components.interfaces.nsIFactory) ||

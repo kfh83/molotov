@@ -21,12 +21,19 @@ add_test(function test_register() {
     platformBuildID: "local id",
     QueryInterface: ChromeUtils.generateQI(["nsIPlatformInfo"]),
   };
+  const realVersion = Cc["@mozilla.org/xre/app-info;1"].getService(
+    Ci.nsIPlatformInfo
+  ).platformVersion;
 
   MockRegistrar.register("@mozilla.org/xre/app-info;1", localPlatformInfo);
+  let instance = Cc["@mozilla.org/xre/app-info;1"].createInstance(
+    Ci.nsIPlatformInfo
+  );
+  Assert.equal(instance.platformVersion, "local version");
   Assert.equal(
-    Cc["@mozilla.org/xre/app-info;1"].createInstance(Ci.nsIPlatformInfo)
+    localPlatformInfo._genuine.QueryInterface(Ci.nsIPlatformInfo)
       .platformVersion,
-    "local version"
+    realVersion
   );
   run_next_test();
 });
