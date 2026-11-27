@@ -1290,7 +1290,7 @@ def ensureBuiltinClassIfNeeded(methodOrAttribute):
                     f"scriptable interface '{iface.name}' must be marked "
                     f"[builtinclass] because it contains method "
                     f"'{methodOrAttribute.name}' with a by-value custom native "
-                    f"parameter '{p.names}'",
+                    f"parameter '{p.name}'",
                     methodOrAttribute.location,
                 )
     elif methodOrAttribute.kind == "attribute" and not methodOrAttribute.readonly:
