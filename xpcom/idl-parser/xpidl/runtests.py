@@ -182,8 +182,8 @@ attribute long bar;
                 "interface 'bar' is not builtinclass but derives from builtinclass 'foo'",
             )
 
-    def testFnptrNativeOnScriptable(self):
-        # By-value custom natives need builtinclass unless marked [fnptr].
+    def testPtrsizedNativeOnScriptable(self):
+        # By-value custom natives need builtinclass unless marked [ptrsized].
         source = """
         [scriptable, uuid(aaa)] interface nsISupports {};
         %s native fun(fun);
@@ -191,7 +191,7 @@ attribute long bar;
           [noscript] void m(in fun f);
         };
         """
-        i = self.p.parse(source % "[fnptr]", filename="f")
+        i = self.p.parse(source % "[ptrsized]", filename="f")
         i.resolve([], self.p, {})
 
         i = self.p.parse(source % "", filename="f")
