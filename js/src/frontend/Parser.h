@@ -1069,6 +1069,17 @@ class MOZ_STACK_CLASS GeneralParser : public PerHandlerParser<ParseHandler> {
   TernaryNodeResult tryStatement(YieldHandling yieldHandling);
   LexicalScopeNodeResult catchBlockStatement(
       YieldHandling yieldHandling, ParseContext::Scope& catchParamScope);
+  // Firefox 52 guarded catch clauses, `catch (e if guard) {...}`, accepted
+  // under CompileOptions::legacyChromeSyntax. Called after `if`; parses the
+  // guard, the body and every clause after it into
+  // `if (guard) {...} else <next clause or throw e>`.
+  NodeResult legacyGuardedCatch(YieldHandling yieldHandling,
+                                ParseContext::Scope& catchParamScope,
+                                TaggedParserAtomIndex name, uint32_t begin);
+  // Called after the `catch` that follows a guarded clause binding `name`.
+  NodeResult legacyCatchClause(YieldHandling yieldHandling,
+                               ParseContext::Scope& catchParamScope,
+                               TaggedParserAtomIndex name);
   DebuggerStatementResult debuggerStatement();
 
   DeclarationListNodeResult variableStatement(YieldHandling yieldHandling);

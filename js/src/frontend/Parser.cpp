@@ -7444,6 +7444,7 @@ GeneralParser<ParseHandler, Unit>::tryStatement(YieldHandling yieldHandling) {
     }
 
     Node catchName;
+    TaggedParserAtomIndex guardedName;
     if (omittedBinding) {
       catchName = null();
     } else {
@@ -7467,23 +7468,41 @@ GeneralParser<ParseHandler, Unit>::tryStatement(YieldHandling yieldHandling) {
             return errorResult();
           }
 
+          TaggedParserAtomIndex name = anyChars.currentName();
           catchName = MOZ_TRY(bindingIdentifier(
               DeclarationKind::SimpleCatchParameter, yieldHandling));
+
+          if (options().legacyChromeSyntax()) {
+            bool guarded;
+            if (!tokenStream.matchToken(&guarded, TokenKind::If)) {
+              return errorResult();
+            }
+            if (guarded) {
+              guardedName = name;
+            }
+          }
           break;
         }
       }
 
-      if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_AFTER_CATCH)) {
-        return errorResult();
-      }
+      if (!guardedName) {
+        if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_AFTER_CATCH)) {
+          return errorResult();
+        }
 
-      if (!mustMatchToken(TokenKind::LeftCurly, JSMSG_CURLY_BEFORE_CATCH)) {
-        return errorResult();
+        if (!mustMatchToken(TokenKind::LeftCurly, JSMSG_CURLY_BEFORE_CATCH)) {
+          return errorResult();
+        }
       }
     }
 
-    LexicalScopeNodeType catchBody =
-        MOZ_TRY(catchBlockStatement(yieldHandling, scope));
+    Node catchBody;
+    if (guardedName) {
+      catchBody = MOZ_TRY(
+          legacyGuardedCatch(yieldHandling, scope, guardedName, pos().begin));
+    } else {
+      catchBody = MOZ_TRY(catchBlockStatement(yieldHandling, scope));
+    }
 
     catchScope = MOZ_TRY(finishLexicalScope(scope, catchBody));
 
@@ -7571,6 +7590,148 @@ GeneralParser<ParseHandler, Unit>::catchBlockStatement(
   // them before generating bindings.
   scope.removeCatchParameters(pc_, catchParamScope);
   return finishLexicalScope(scope, list);
+}
+
+template <class ParseHandler, typename Unit>
+typename ParseHandler::NodeResult
+GeneralParser<ParseHandler, Unit>::legacyGuardedCatch(
+    YieldHandling yieldHandling, ParseContext::Scope& catchParamScope,
+    TaggedParserAtomIndex name, uint32_t begin) {
+  Node guard = MOZ_TRY(expr(InAllowed, yieldHandling, TripledotProhibited));
+
+  if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_AFTER_CATCH)) {
+    return errorResult();
+  }
+  if (!mustMatchToken(TokenKind::LeftCurly, JSMSG_CURLY_BEFORE_CATCH)) {
+    return errorResult();
+  }
+
+  Node body = MOZ_TRY(catchBlockStatement(yieldHandling, catchParamScope));
+  TokenPos end(pos().end, pos().end);
+
+  TokenKind tt;
+  if (!tokenStream.getToken(&tt, TokenStream::SlashIsRegExp)) {
+    return errorResult();
+  }
+
+  Node rest;
+  if (tt == TokenKind::Catch) {
+    rest = MOZ_TRY(legacyCatchClause(yieldHandling, catchParamScope, name));
+  } else {
+    anyChars.ungetToken();
+
+    // No clause matched: rethrow the exception.
+    NameNodeType exception = MOZ_TRY(newName(name, end));
+    if (!noteUsedName(name)) {
+      return errorResult();
+    }
+    rest = MOZ_TRY(handler_.newThrowStatement(exception, end));
+  }
+
+  Node ifStatement =
+      MOZ_TRY(handler_.newIfStatement(begin, guard, body, rest));
+  return ifStatement;
+}
+
+template <class ParseHandler, typename Unit>
+typename ParseHandler::NodeResult
+GeneralParser<ParseHandler, Unit>::legacyCatchClause(
+    YieldHandling yieldHandling, ParseContext::Scope& catchParamScope,
+    TaggedParserAtomIndex name) {
+  uint32_t begin = pos().begin;
+
+  if (!mustMatchToken(TokenKind::LeftParen, JSMSG_PAREN_BEFORE_CATCH)) {
+    return errorResult();
+  }
+
+  TokenKind tt;
+  if (!tokenStream.getToken(&tt)) {
+    return errorResult();
+  }
+  if (!TokenKindIsPossibleIdentifierName(tt)) {
+    error(JSMSG_CATCH_IDENTIFIER);
+    return errorResult();
+  }
+
+  TaggedParserAtomIndex nextName = anyChars.currentName();
+  if (nextName == name) {
+    bool guarded;
+    if (!tokenStream.matchToken(&guarded, TokenKind::If)) {
+      return errorResult();
+    }
+    if (guarded) {
+      return legacyGuardedCatch(yieldHandling, catchParamScope, name,
+                                pos().begin);
+    }
+    if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_AFTER_CATCH)) {
+      return errorResult();
+    }
+    if (!mustMatchToken(TokenKind::LeftCurly, JSMSG_CURLY_BEFORE_CATCH)) {
+      return errorResult();
+    }
+    Node body = MOZ_TRY(catchBlockStatement(yieldHandling, catchParamScope));
+    return body;
+  }
+
+  // A clause with another binding name gets its own catch parameter:
+  // `try { throw name; } catch (nextName ...) ...`.
+  TokenPos namePos = pos();
+  Node tryBlock;
+  {
+    ParseContext::Statement stmt(pc_, StatementKind::Try);
+    ParseContext::Scope scope(this);
+    if (!scope.init(pc_)) {
+      return errorResult();
+    }
+
+    ListNodeType list = MOZ_TRY(handler_.newStatementList(namePos));
+    NameNodeType exception = MOZ_TRY(newName(name, namePos));
+    if (!noteUsedName(name)) {
+      return errorResult();
+    }
+    Node throwStatement =
+        MOZ_TRY(handler_.newThrowStatement(exception, namePos));
+    handler_.addStatementToList(list, throwStatement);
+    tryBlock = MOZ_TRY(finishLexicalScope(scope, list));
+  }
+
+  ParseContext::Statement stmt(pc_, StatementKind::Catch);
+  ParseContext::Scope scope(this);
+  if (!scope.init(pc_)) {
+    return errorResult();
+  }
+
+  Node catchName = MOZ_TRY(
+      bindingIdentifier(DeclarationKind::SimpleCatchParameter, yieldHandling));
+
+  bool guarded;
+  if (!tokenStream.matchToken(&guarded, TokenKind::If)) {
+    return errorResult();
+  }
+
+  Node body;
+  if (guarded) {
+    body = MOZ_TRY(
+        legacyGuardedCatch(yieldHandling, scope, nextName, pos().begin));
+  } else {
+    if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_AFTER_CATCH)) {
+      return errorResult();
+    }
+    if (!mustMatchToken(TokenKind::LeftCurly, JSMSG_CURLY_BEFORE_CATCH)) {
+      return errorResult();
+    }
+    body = MOZ_TRY(catchBlockStatement(yieldHandling, scope));
+  }
+
+  LexicalScopeNodeType catchScope = MOZ_TRY(finishLexicalScope(scope, body));
+  if (!handler_.setupCatchScope(catchScope, catchName, body)) {
+    return errorResult();
+  }
+  handler_.setEndPosition(catchScope, pos().end);
+
+  Node tryStatement =
+      MOZ_TRY(handler_.newTryStatement(begin, tryBlock, catchScope, null()));
+  return tryStatement;
 }
 
 template <class ParseHandler, typename Unit>
