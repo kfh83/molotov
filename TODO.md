@@ -46,8 +46,9 @@ Official 52.9.0 ESR win64 and win32 on this machine (Windows build 26100, 96 DPI
 
 ### JavaScript and XPCOM
 
-- [ ] `Cu.import` of `.jsm` with `EXPORTED_SYMBOLS`, one shared instance per URL, for all privileged callers. Modern `.sys.mjs` keeps working beside it.
+- [ ] `Cu.import` of `.jsm` with `EXPORTED_SYMBOLS`, one shared instance per URL, for all privileged callers. Modern `.sys.mjs` keeps working beside it. Ported from 52's `mozJSComponentLoader` into `mozJSModuleLoader`: per-module globals by default, `jsloader.reuseGlobal` with `FakeBackstagePass` scope objects; `Cu.isModuleLoaded`, `Cu.unload`. Gate: donor `js/xpconnect/tests/unit` import tests and jsapi-test `testScriptedCallerWithEnvironment`.
 - [ ] JS syntax 52 accepted in privileged code that later engines dropped: `for each`, legacy (non-`function*`) generators, expression closures, array and generator comprehensions, `__iterator__`, `Iterator()`, `StopIteration`. E4X, sharp variables and `let` blocks were already gone before 52 and are not restored. Measure each against what donor chrome and the add-on corpus actually use, and restore those in SpiderMonkey for privileged scripts only.
+- [ ] `Object.prototype.toString` falls back to the JSClass name for objects without a builtin tag (52 behavior, removed in bug 1277801): `[object BackstagePass]` module globals, `[object FakeBackstagePass]` under `jsloader.reuseGlobal`.
 - [ ] JS component loading as in 52: `.manifest` `component`/`contract`/`category` lines, `NSGetFactory`, `XPCOMUtils.generateNSGetFactory`, `XPCOMUtils.defineLazy*`, startup categories (`app-startup`, `profile-after-change`).
 - [ ] `loadSubScript` scopes and charset handling, `Cu.Sandbox` options, `Cu.evalInSandbox`, `Components.utils.*` members that 52 chrome calls.
 - [ ] Interfaces: build a table of every interface, IID and method signature in 52's XPT data. Diff against 153: identical, changed signature, removed. Removed ones that 52 chrome or add-ons call come back as real XPIDL with their 52 IIDs. Changed ones get the 52 name and signature back and the modern one is renamed.
