@@ -36,7 +36,7 @@ function run_test() {
   let factory = {
     QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),
 
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       return testObject.QueryInterface(iid);
     },
   };

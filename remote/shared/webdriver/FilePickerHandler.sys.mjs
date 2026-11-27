@@ -80,7 +80,7 @@ class FilePickerHandlerClass {
     }
 
     this.#registeredFactory = {
-      createInstance(iid) {
+      createInstance(aOuter, iid) {
         const filePickerProxy = {
           init() {},
           open: openCallback => {

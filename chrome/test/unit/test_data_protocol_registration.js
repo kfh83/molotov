@@ -23,7 +23,7 @@ function run_test() {
     CID: uuidGenerator.generateUUID(),
     scheme: "XULAppInfo",
     contractID: XULAPPINFO_CONTRACTID,
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       return XULAppInfo.QueryInterface(iid);
     },
   };

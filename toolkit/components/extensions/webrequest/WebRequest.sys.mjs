@@ -439,7 +439,7 @@ var ChannelEventSink = {
   },
 
   // nsIFactory implementation
-  createInstance(iid) {
+  createInstance(aOuter, iid) {
     return this.QueryInterface(iid);
   },
 };

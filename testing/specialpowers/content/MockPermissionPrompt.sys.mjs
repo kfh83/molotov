@@ -10,7 +10,7 @@ var registrar = Cm.QueryInterface(Ci.nsIComponentRegistrar);
 var oldClassID, oldFactory;
 var newClassID = Services.uuid.generateUUID();
 var newFactory = {
-  createInstance(aIID) {
+  createInstance(aOuter, aIID) {
     return new MockPermissionPromptInstance().QueryInterface(aIID);
   },
   QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),

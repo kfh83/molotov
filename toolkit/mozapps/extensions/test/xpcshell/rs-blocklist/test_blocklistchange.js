@@ -334,7 +334,7 @@ var InstallConfirm = {
 };
 
 var InstallConfirmFactory = {
-  createInstance: function createInstance(iid) {
+  createInstance: function createInstance(aOuter, iid) {
     return InstallConfirm.QueryInterface(iid);
   },
 };

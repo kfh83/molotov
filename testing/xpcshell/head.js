@@ -306,7 +306,7 @@ var _fakeIdleService = {
 
   factory: {
     // nsIFactory
-    createInstance(aIID) {
+    createInstance(aOuter, aIID) {
       return _fakeIdleService.QueryInterface(aIID);
     },
     QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),

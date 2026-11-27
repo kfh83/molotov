@@ -215,7 +215,7 @@ export let WebsiteFilter = {
     "nsIObserver",
     "nsISupportsWeakReference",
   ]),
-  createInstance(iid) {
+  createInstance(aOuter, iid) {
     return this.QueryInterface(iid);
   },
   isAllowed(url) {

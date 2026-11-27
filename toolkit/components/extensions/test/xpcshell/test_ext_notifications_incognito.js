@@ -16,7 +16,7 @@ const mockAlertsService = {
 
   QueryInterface: ChromeUtils.generateQI(["nsIAlertsService"]),
 
-  createInstance(iid) {
+  createInstance(aOuter, iid) {
     return this.QueryInterface(iid);
   },
 };

@@ -72,7 +72,7 @@ AutoCompleteSearch.prototype = {
     "nsIFactory",
     "nsIAutoCompleteSearch",
   ]),
-  createInstance(iid) {
+  createInstance(aOuter, iid) {
     return this.QueryInterface(iid);
   },
 };

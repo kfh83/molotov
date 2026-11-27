@@ -47,7 +47,7 @@ TestProtocolHandler.prototype = {
 
 function TestProtocolHandlerFactory() {}
 TestProtocolHandlerFactory.prototype = {
-  createInstance(iid) {
+  createInstance(aOuter, iid) {
     return new TestProtocolHandler().QueryInterface(iid);
   },
 };

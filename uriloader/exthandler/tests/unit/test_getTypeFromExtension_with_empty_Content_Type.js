@@ -175,7 +175,7 @@ function registerMockWindowsRegKeyFactory() {
     Ci.nsIWindowsRegKey
   );
   let mockWindowsRegKeyFactory = {
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       info("Create a mock wrapper around RegKey");
       var key = new MockWindowsRegKey(originalRegKey);
       return key.QueryInterface(iid);

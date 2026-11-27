@@ -16,7 +16,7 @@ const kPromptServiceFactory = Cm.getClassObject(
 );
 
 var fakePromptServiceFactory = {
-  createInstance(aIid) {
+  createInstance(aOuter, aIid) {
     return promptService.QueryInterface(aIid);
   },
 };

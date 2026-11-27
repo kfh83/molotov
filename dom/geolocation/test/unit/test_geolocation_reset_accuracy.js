@@ -8,7 +8,7 @@ var provider = {
     "nsIFactory",
     "nsIGeolocationProvider",
   ]),
-  createInstance: function eventsink_ci(iid) {
+  createInstance: function eventsink_ci(aOuter, iid) {
     return this.QueryInterface(iid);
   },
   startup() {},

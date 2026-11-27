@@ -74,7 +74,7 @@ export var MockRegistrar = Object.freeze({
     let cid = Services.uuid.generateUUID();
 
     let factory = {
-      createInstance(iid) {
+      createInstance(outer, iid) {
         let wrappedMock;
         if (mock.prototype && mock.prototype.constructor) {
           wrappedMock = Object.create(mock.prototype);
@@ -87,7 +87,7 @@ export var MockRegistrar = Object.freeze({
 
         if (originalFactory && options.shouldCreateInstance) {
           try {
-            let genuine = originalFactory.createInstance(iid);
+            let genuine = originalFactory.createInstance(outer, iid);
             wrappedMock._genuine = genuine;
           } catch (ex) {
             console.error(

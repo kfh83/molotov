@@ -126,7 +126,7 @@ export var updateAppInfo = function (options) {
   } catch (ex) {}
 
   let factory = {
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       return currentAppInfo.QueryInterface(iid);
     },
   };

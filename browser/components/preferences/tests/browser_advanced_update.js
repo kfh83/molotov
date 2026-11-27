@@ -16,7 +16,7 @@ const mockUpdateManager = {
 
   QueryInterface: ChromeUtils.generateQI(["nsIUpdateManager"]),
 
-  createInstance(iiD) {
+  createInstance(aOuter, iiD) {
     return this.QueryInterface(iiD);
   },
 

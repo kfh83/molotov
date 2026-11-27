@@ -22,7 +22,7 @@ export var ComponentUtils = {
   generateSingletonFactory(aServiceConstructor) {
     return {
       _instance: null,
-      createInstance(aIID) {
+      createInstance(aOuter, aIID) {
         if (this._instance === null) {
           this._instance = new aServiceConstructor();
         }

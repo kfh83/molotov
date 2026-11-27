@@ -49,7 +49,7 @@ const ShellService = {
     let registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
 
     let factory = {
-      createInstance(iid) {
+      createInstance(aOuter, iid) {
         return ShellService.QueryInterface(iid);
       },
     };

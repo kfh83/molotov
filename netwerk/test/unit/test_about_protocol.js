@@ -18,7 +18,7 @@ var unsafeAboutModule = {
 };
 
 var factory = {
-  createInstance(aIID) {
+  createInstance(aOuter, aIID) {
     return unsafeAboutModule.QueryInterface(aIID);
   },
   QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),

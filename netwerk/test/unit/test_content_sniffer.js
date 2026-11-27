@@ -23,7 +23,7 @@ var isNosniff = false;
  */
 var sniffer = {
   QueryInterface: ChromeUtils.generateQI(["nsIFactory", "nsIContentSniffer"]),
-  createInstance: function sniffer_ci(iid) {
+  createInstance: function sniffer_ci(aOuter, iid) {
     return this.QueryInterface(iid);
   },
 

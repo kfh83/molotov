@@ -24,7 +24,7 @@ function createAppInfo(ID, name, version, platformVersion = "1.0") {
   });
 
   let XULAppInfoFactory = {
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       return gAppInfo.QueryInterface(iid);
     },
   };

@@ -151,7 +151,7 @@ const gTest0TimerCallback = {
 };
 
 const gTest0Factory = {
-  createInstance: function T0F_createInstance(aIID) {
+  createInstance: function T0F_createInstance(aOuter, aIID) {
     return gTest0TimerCallback.QueryInterface(aIID);
   },
 };
@@ -166,7 +166,7 @@ const gTest1TimerCallback = {
 };
 
 const gTest1Factory = {
-  createInstance: function T1F_createInstance(aIID) {
+  createInstance: function T1F_createInstance(aOuter, aIID) {
     return gTest1TimerCallback.QueryInterface(aIID);
   },
 };
@@ -181,7 +181,7 @@ const gTest2TimerCallback = {
 };
 
 const gTest2Factory = {
-  createInstance: function T2F_createInstance(aIID) {
+  createInstance: function T2F_createInstance(aOuter, aIID) {
     return gTest2TimerCallback.QueryInterface(aIID);
   },
 };
@@ -191,7 +191,7 @@ const gTest3TimerCallback = {
 };
 
 const gTest3Factory = {
-  createInstance: function T3F_createInstance(aIID) {
+  createInstance: function T3F_createInstance(aOuter, aIID) {
     return gTest3TimerCallback.QueryInterface(aIID);
   },
 };
@@ -210,7 +210,7 @@ const gTest4TimerCallback = {
 };
 
 const gTest4Factory = {
-  createInstance: function T4F_createInstance(aIID) {
+  createInstance: function T4F_createInstance(aOuter, aIID) {
     return gTest4TimerCallback.QueryInterface(aIID);
   },
 };
@@ -229,7 +229,7 @@ const gTest5TimerCallback = {
 };
 
 const gTest5Factory = {
-  createInstance: function T5F_createInstance(aIID) {
+  createInstance: function T5F_createInstance(aOuter, aIID) {
     return gTest5TimerCallback.QueryInterface(aIID);
   },
 };
@@ -248,7 +248,7 @@ const gTest6TimerCallback = {
 };
 
 const gTest6Factory = {
-  createInstance: function T6F_createInstance(aIID) {
+  createInstance: function T6F_createInstance(aOuter, aIID) {
     return gTest6TimerCallback.QueryInterface(aIID);
   },
 };
@@ -267,7 +267,7 @@ const gTest7TimerCallback = {
 };
 
 const gTest7Factory = {
-  createInstance: function T7F_createInstance(aIID) {
+  createInstance: function T7F_createInstance(aOuter, aIID) {
     return gTest7TimerCallback.QueryInterface(aIID);
   },
 };
@@ -284,7 +284,7 @@ const gTest8TimerCallback = {
 };
 
 const gTest8Factory = {
-  createInstance: function T8F_createInstance(aIID) {
+  createInstance: function T8F_createInstance(aOuter, aIID) {
     return gTest8TimerCallback.QueryInterface(aIID);
   },
 };
@@ -310,7 +310,7 @@ const gTest10TimerCallback = {
 };
 
 const gTest9Factory = {
-  createInstance: function T9F_createInstance(aIID) {
+  createInstance: function T9F_createInstance(aOuter, aIID) {
     return gTest9TimerCallback.QueryInterface(aIID);
   },
 };

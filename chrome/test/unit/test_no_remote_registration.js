@@ -63,7 +63,7 @@ function run_test() {
     CID: uuidGenerator.generateUUID(),
     scheme: "XULAppInfo",
     contractID: "@mozilla.org/xre/app-info;1",
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       return XULAppInfo.QueryInterface(iid);
     },
   };

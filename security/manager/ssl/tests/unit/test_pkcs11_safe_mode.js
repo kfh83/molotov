@@ -23,7 +23,7 @@ add_task(async function run_test() {
   };
 
   let xulRuntimeFactory = {
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       return xulRuntime.QueryInterface(iid);
     },
   };

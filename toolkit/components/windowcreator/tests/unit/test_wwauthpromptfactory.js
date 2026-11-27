@@ -11,7 +11,7 @@ const tPFContract = "@mozilla.org/passwordmanager/authpromptfactory;1";
 var TestPromptFactory = {
   QueryInterface: ChromeUtils.generateQI(["nsIFactory", "nsIPromptFactory"]),
 
-  createInstance: function tPF_ci(iid) {
+  createInstance: function tPF_ci(aOuter, iid) {
     return this.QueryInterface(iid);
   },
 

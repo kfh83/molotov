@@ -27,7 +27,7 @@ add_task(function () {
     instance.classDescription,
     instance.contractID,
     {
-      createInstance(iid) {
+      createInstance(aOuter, iid) {
         return instance.QueryInterface(iid);
       },
     }

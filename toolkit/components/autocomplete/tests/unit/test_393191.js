@@ -148,7 +148,7 @@ AutoCompleteSearch.prototype = {
   ]),
 
   // nsIFactory implementation
-  createInstance(iid) {
+  createInstance(aOuter, iid) {
     return this.QueryInterface(iid);
   },
 };

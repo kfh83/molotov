@@ -60,7 +60,7 @@ AboutModule.prototype = {
 };
 
 var AboutModuleFactory = {
-  createInstance(aIID) {
+  createInstance(aOuter, aIID) {
     return new AboutModule().QueryInterface(aIID);
   },
 

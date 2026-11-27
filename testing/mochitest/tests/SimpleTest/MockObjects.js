@@ -41,7 +41,7 @@ MockObjectRegisterer.prototype = {
     var isChrome = location.protocol == "chrome:";
     var providedConstructor = this._replacementCtor;
     this._mockFactory = {
-      createInstance: function MF_createInstance(aIid) {
+      createInstance: function MF_createInstance(aOuter, aIid) {
         var inst = new providedConstructor().QueryInterface(aIid);
         if (!isChrome) {
           inst = SpecialPowers.wrapCallbackObject(inst);

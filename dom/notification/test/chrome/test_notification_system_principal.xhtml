@@ -32,7 +32,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=874090
 
     QueryInterface: ChromeUtils.generateQI(["nsIAlertsService"]),
 
-    createInstance(aIID) {
+    createInstance(aOuter, aIID) {
       return this.QueryInterface(aIID);
     }
   };

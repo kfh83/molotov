@@ -21,7 +21,7 @@ var mockNetworkStatusService = {
 
   QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
 
-  createInstance(iiD) {
+  createInstance(aOuter, iiD) {
     return this.QueryInterface(iiD);
   },
 

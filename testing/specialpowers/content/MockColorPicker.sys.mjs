@@ -19,7 +19,7 @@ var oldClassID = "";
 var newClassID = Services.uuid.generateUUID();
 var newFactory = function (window) {
   return {
-    createInstance(aIID) {
+    createInstance(aOuter, aIID) {
       return new MockColorPickerInstance(window).QueryInterface(aIID);
     },
     QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),

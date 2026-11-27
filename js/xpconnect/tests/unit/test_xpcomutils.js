@@ -134,7 +134,7 @@ add_test(function test_categoryRegistration()
     platformVersion: "",
   });
   let XULAppInfoFactory = {
-    createInstance: function (iid) {
+    createInstance: function (aOuter, iid) {
       return XULAppInfo.QueryInterface(iid);
     }
   };

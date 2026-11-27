@@ -128,7 +128,7 @@ class HelperAppDialogHandlerClass {
     }
 
     this.#registeredFactory = {
-      createInstance(iid) {
+      createInstance(aOuter, iid) {
         const proxy = {
           show(aLauncher, _aContext, _aReason) {
             aLauncher.promptForSaveDestination();

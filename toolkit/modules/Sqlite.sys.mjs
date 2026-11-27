@@ -282,7 +282,7 @@ var registeredVacuumParticipants = new Map();
 function registerVacuumParticipant(connectionData) {
   let contractId = VACUUM_CONTRACTID + connectionData._identifier;
   let factory = {
-    createInstance(iid) {
+    createInstance(aOuter, iid) {
       return connectionData.QueryInterface(iid);
     },
     QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),

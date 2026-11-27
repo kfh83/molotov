@@ -24,7 +24,7 @@ var oldClassID;
 var newClassID = Services.uuid.generateUUID();
 var newFactory = function () {
   return {
-    createInstance(aIID) {
+    createInstance(aOuter, aIID) {
       return new MockFilePickerInstance().QueryInterface(aIID);
     },
     QueryInterface: ChromeUtils.generateQI(["nsIFactory"]),
