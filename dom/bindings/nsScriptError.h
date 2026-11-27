@@ -39,11 +39,16 @@ class nsScriptErrorNote final : public nsIScriptErrorNote {
 };
 
 // Definition of nsScriptError..
-class nsScriptErrorBase : public nsIScriptError {
+class nsScriptErrorBase : public nsIScriptError, public nsIConsoleMessage153 {
  public:
   nsScriptErrorBase();
 
-  NS_DECL_NSICONSOLEMESSAGE
+  NS_IMETHOD QueryInterface(REFNSIID aIID, void** aInstancePtr) override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) AddRef() override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) Release() override = 0;
+
+  NS_DECL_NSICONSOLEMESSAGE153
+  NS_IMETHOD GetMessageMoz(char16_t** aMessage) override;
   NS_DECL_NSISCRIPTERROR
 
   void AddNote(nsIScriptErrorNote* note);
@@ -101,7 +106,8 @@ class nsScriptErrorWithStack : public nsScriptErrorBase {
                          JS::Handle<JSObject*> aStackGlobal);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS(nsScriptErrorWithStack)
+  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(nsScriptErrorWithStack,
+                                                         nsIScriptError)
 
   NS_IMETHOD GetHasException(bool*) override;
   NS_IMETHOD GetException(JS::MutableHandle<JS::Value>) override;
@@ -129,6 +135,10 @@ class nsScriptErrorWithStack : public nsScriptErrorBase {
   // Global object that must be same-compartment with mStack.
   JS::Heap<JSObject*> mStackGlobal;
 };
+
+inline nsISupports* ToSupports(nsScriptErrorBase* aScriptError) {
+  return static_cast<nsIScriptError*>(aScriptError);
+}
 
 // Creates either nsScriptErrorWithStack or nsScriptError,
 // depending on whether |aStack| or |aException| is passed.

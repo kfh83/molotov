@@ -99,6 +99,7 @@ class CSSMessageWatcher extends nsIConsoleListenerWatcher {
       columnNumber = stack[0].columnNumber;
     }
 
+    const error153 = error.QueryInterface(Ci.nsIConsoleMessage153);
     const pageError = {
       errorMessage: createStringGrip(targetActor, error.errorMessage),
       sourceName,
@@ -107,7 +108,7 @@ class CSSMessageWatcher extends nsIConsoleListenerWatcher {
       columnNumber,
       category: error.category,
       innerWindowID: error.innerWindowID,
-      timeStamp: error.microSecondTimeStamp / 1000,
+      timeStamp: error153.microSecondTimeStamp / 1000,
       warning: !!(error.flags & error.warningFlag),
       error: !(error.flags & (error.warningFlag | error.infoFlag)),
       info: !!(error.flags & error.infoFlag),
@@ -115,7 +116,7 @@ class CSSMessageWatcher extends nsIConsoleListenerWatcher {
       stacktrace: stack,
       notes: notesArray,
       chromeContext: error.isFromChromeContext,
-      isForwardedFromContentProcess: error.isForwardedFromContentProcess,
+      isForwardedFromContentProcess: error153.isForwardedFromContentProcess,
     };
 
     return {

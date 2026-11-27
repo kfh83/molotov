@@ -32,7 +32,10 @@ class PlatformMessageWatcher extends nsIConsoleListenerWatcher {
 
     // Ignore message that were forwarded from the content process to the parent process,
     // since we're getting those directly from the content process.
-    if (message.isForwardedFromContentProcess) {
+    if (
+      message.QueryInterface(Ci.nsIConsoleMessage153)
+        .isForwardedFromContentProcess
+    ) {
       return false;
     }
 
@@ -48,7 +51,9 @@ class PlatformMessageWatcher extends nsIConsoleListenerWatcher {
   buildResource(targetActor, message) {
     return {
       message: createStringGrip(targetActor, message.message),
-      timeStamp: message.microSecondTimeStamp / 1000,
+      timeStamp:
+        message.QueryInterface(Ci.nsIConsoleMessage153).microSecondTimeStamp /
+        1000,
     };
   }
 }

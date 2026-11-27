@@ -7,8 +7,50 @@
 interface nsIConsoleListener;
 interface nsIConsoleMessage;
 
-[scriptable, builtinclass, uuid(0eb81d20-c37e-42d4-82a8-ca9ae96bdf52)]
+[scriptable, uuid(0eb81d20-c37e-42d4-82a8-ca9ae96bdf52)]
 interface nsIConsoleService : nsISupports
+{
+    void logMessage(in nsIConsoleMessage message);
+
+    /**
+     * Convenience method for logging simple messages.
+     */
+    void logStringMessage(in wstring message);
+
+    /**
+     * Get an array of all the messages logged so far.  If no messages
+     * are logged, this function will return a count of 0, but still
+     * will allocate one word for messages, so as to show up as a
+     * 0-length array when called from script.
+     */
+    void getMessageArray([optional] out uint32_t count,
+                         [retval, array, size_is(count)] out nsIConsoleMessage messages);
+
+    /**
+     * To guard against stack overflows from listeners that could log
+     * messages (it's easy to do this inadvertently from listeners
+     * implemented in JavaScript), we don't call any listeners when
+     * another error is already being logged.
+     */
+    void registerListener(in nsIConsoleListener listener);
+
+    /**
+     * Each registered listener should also be unregistered.
+     */
+    void unregisterListener(in nsIConsoleListener listener);
+
+    /**
+     * Clear the message buffer (e.g. for privacy reasons).
+     */
+    void reset();
+};
+
+/**
+ * nsIConsoleService as later versions declare it, with logMessageWithMode,
+ * resetWindow and getMessageArray153 returning Array.
+ */
+[scriptable, builtinclass, uuid(24031fd0-acb8-47a6-933a-1200314b481c)]
+interface nsIConsoleService153 : nsISupports
 {
     void logMessage(in nsIConsoleMessage message);
 
@@ -20,7 +62,7 @@ interface nsIConsoleService : nsISupports
         OutputToLog
     };
     void logMessageWithMode(in nsIConsoleMessage message,
-                            in nsIConsoleService_OutputMode mode);
+                            in nsIConsoleService153_OutputMode mode);
 
     /**
      * Convenience method for logging simple messages.
@@ -30,7 +72,7 @@ interface nsIConsoleService : nsISupports
     /**
      * Get an array of all the messages logged so far.
      */
-    Array<nsIConsoleMessage> getMessageArray();
+    [binaryname(GetMessageArray)] Array<nsIConsoleMessage> getMessageArray153();
 
     /**
      * To guard against stack overflows from listeners that could log

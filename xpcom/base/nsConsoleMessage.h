@@ -8,13 +8,15 @@
 #include "nsIConsoleMessage.h"
 #include "nsString.h"
 
-class nsConsoleMessage final : public nsIConsoleMessage {
+class nsConsoleMessage final : public nsIConsoleMessage,
+                               public nsIConsoleMessage153 {
  public:
   nsConsoleMessage();
   explicit nsConsoleMessage(const nsAString& aMessage);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICONSOLEMESSAGE
+  NS_DECL_NSICONSOLEMESSAGE153
+  NS_IMETHOD GetMessageMoz(char16_t** aMessage) override;
 
  private:
   ~nsConsoleMessage() = default;

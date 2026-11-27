@@ -4938,12 +4938,12 @@ ContentParent::HandleEvent(GeolocationPositionError* positionError) {
 mozilla::ipc::IPCResult ContentParent::RecvConsoleMessage(
     const nsAString& aMessage) {
   nsresult rv;
-  nsCOMPtr<nsIConsoleService> consoleService =
+  nsCOMPtr<nsIConsoleService153> consoleService =
       do_GetService(NS_CONSOLESERVICE_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
     RefPtr<nsConsoleMessage> msg(new nsConsoleMessage(aMessage));
     msg->SetIsForwardedFromContentProcess(true);
-    consoleService->LogMessageWithMode(msg, nsIConsoleService::SuppressLog);
+    consoleService->LogMessageWithMode(msg, nsIConsoleService153::SuppressLog);
   }
   return IPC_OK();
 }
@@ -4998,13 +4998,13 @@ mozilla::ipc::IPCResult ContentParent::RecvScriptErrorInternal(
     const bool& aIsFromPrivateWindow, const bool& aIsFromChromeContext,
     StructuredCloneData* aStack) {
   nsresult rv;
-  nsCOMPtr<nsIConsoleService> consoleService =
+  nsCOMPtr<nsIConsoleService153> consoleService =
       do_GetService(NS_CONSOLESERVICE_CONTRACTID, &rv);
   if (NS_FAILED(rv)) {
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIScriptError> msg;
+  RefPtr<nsScriptErrorBase> msg;
 
   if (aStack) {
     AutoJSAPI jsapi;
@@ -5038,7 +5038,7 @@ mozilla::ipc::IPCResult ContentParent::RecvScriptErrorInternal(
 
   msg->SetIsForwardedFromContentProcess(true);
 
-  consoleService->LogMessageWithMode(msg, nsIConsoleService::SuppressLog);
+  consoleService->LogMessageWithMode(msg, nsIConsoleService153::SuppressLog);
   return IPC_OK();
 }
 

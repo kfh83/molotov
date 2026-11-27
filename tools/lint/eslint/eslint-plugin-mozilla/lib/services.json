@@ -11,6 +11,7 @@
   "nsIClearDataService": "clearData",
   "nsIClipboard": "clipboard",
   "nsIConsoleService": "console",
+  "nsIConsoleService153": "console",
   "nsICookieBannerService": "cookieBanners",
   "nsICookieManager": "cookies",
   "nsICookieService": "cookies",

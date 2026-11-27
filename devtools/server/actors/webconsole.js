@@ -743,7 +743,9 @@ class WebConsoleActor extends Actor {
 
             messages.push({
               message: this._createStringGrip(cachedMessage.message),
-              timeStamp: cachedMessage.microSecondTimeStamp / 1000,
+              timeStamp:
+                cachedMessage.QueryInterface(Ci.nsIConsoleMessage153)
+                  .microSecondTimeStamp / 1000,
               type: "logMessage",
             });
           }
@@ -1315,7 +1317,9 @@ class WebConsoleActor extends Actor {
     } else {
       this.emit("logMessage", {
         message: this._createStringGrip(message.message),
-        timeStamp: message.microSecondTimeStamp / 1000,
+        timeStamp:
+          message.QueryInterface(Ci.nsIConsoleMessage153).microSecondTimeStamp /
+          1000,
       });
     }
   }
@@ -1397,6 +1401,7 @@ class WebConsoleActor extends Actor {
 
     const isCSSMessage = pageError.category === MESSAGE_CATEGORY.CSS_PARSER;
 
+    const pageError153 = pageError.QueryInterface(Ci.nsIConsoleMessage153);
     const result = {
       errorMessage: this._createStringGrip(pageError.errorMessage),
       errorMessageName: isCSSMessage ? undefined : pageError.errorMessageName,
@@ -1407,7 +1412,7 @@ class WebConsoleActor extends Actor {
       columnNumber,
       category: pageError.category,
       innerWindowID: pageError.innerWindowID,
-      timeStamp: pageError.microSecondTimeStamp / 1000,
+      timeStamp: pageError153.microSecondTimeStamp / 1000,
       warning: !!(pageError.flags & pageError.warningFlag),
       error: !(pageError.flags & (pageError.warningFlag | pageError.infoFlag)),
       info: !!(pageError.flags & pageError.infoFlag),
@@ -1418,7 +1423,7 @@ class WebConsoleActor extends Actor {
       isPromiseRejection: isCSSMessage
         ? undefined
         : pageError.isPromiseRejection,
-      isForwardedFromContentProcess: pageError.isForwardedFromContentProcess,
+      isForwardedFromContentProcess: pageError153.isForwardedFromContentProcess,
       cssSelectors: isCSSMessage ? pageError.cssSelectors : undefined,
     };
 

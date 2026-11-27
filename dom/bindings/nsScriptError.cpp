@@ -19,6 +19,7 @@
 #include "nsIScriptError.h"
 #include "nsNetUtil.h"
 #include "nsPIDOMWindow.h"
+#include "nsReadableUtils.h"
 
 nsScriptErrorBase::nsScriptErrorBase()
     : mSourceId(0),
@@ -74,6 +75,18 @@ nsScriptErrorBase::GetMessageMoz(nsAString& aMessage) {
   }
 
   CopyUTF8toUTF16(message, aMessage);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsScriptErrorBase::GetMessageMoz(char16_t** aMessage) {
+  nsAutoString message;
+  nsresult rv = GetMessageMoz(message);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  *aMessage = ToNewUnicode(message);
   return NS_OK;
 }
 
@@ -454,7 +467,8 @@ bool nsScriptErrorBase::ComputeIsFromChromeContext(
   return winPrincipal->IsSystemPrincipal();
 }
 
-NS_IMPL_ISUPPORTS(nsScriptError, nsIConsoleMessage, nsIScriptError)
+NS_IMPL_ISUPPORTS(nsScriptError, nsIConsoleMessage, nsIConsoleMessage153,
+                  nsIScriptError)
 
 nsScriptErrorNote::nsScriptErrorNote()
     : mSourceId(0), mLineNumber(0), mColumnNumber(0) {}

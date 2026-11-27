@@ -61,7 +61,10 @@ class ErrorMessageWatcher extends nsIConsoleListenerWatcher {
       // the parent process and sets a `isForwardedFromContentProcess` property on them.
       // Ignore these forwarded messages as the original ones will be logged either in a
       // content process target (if window-less message) or frame target (if related to a window)
-      if (message.isForwardedFromContentProcess) {
+      if (
+        message.QueryInterface(Ci.nsIConsoleMessage153)
+          .isForwardedFromContentProcess
+      ) {
         return false;
       }
 
@@ -141,6 +144,7 @@ class ErrorMessageWatcher extends nsIConsoleListenerWatcher {
       columnNumber = stack[0].columnNumber;
     }
 
+    const error153 = error.QueryInterface(Ci.nsIConsoleMessage153);
     const pageError = {
       errorMessage: createStringGrip(targetActor, error.errorMessage),
       errorMessageName: error.errorMessageName,
@@ -151,7 +155,7 @@ class ErrorMessageWatcher extends nsIConsoleListenerWatcher {
       columnNumber,
       category: error.category,
       innerWindowID: error.innerWindowID,
-      timeStamp: error.microSecondTimeStamp / 1000,
+      timeStamp: error153.microSecondTimeStamp / 1000,
       warning: !!(error.flags & error.warningFlag),
       error: !(error.flags & (error.warningFlag | error.infoFlag)),
       info: !!(error.flags & error.infoFlag),
@@ -160,7 +164,7 @@ class ErrorMessageWatcher extends nsIConsoleListenerWatcher {
       notes: notesArray,
       chromeContext: error.isFromChromeContext,
       isPromiseRejection: error.isPromiseRejection,
-      isForwardedFromContentProcess: error.isForwardedFromContentProcess,
+      isForwardedFromContentProcess: error153.isForwardedFromContentProcess,
     };
 
     // If the pageError does have an exception object, we want to return the grip for it,

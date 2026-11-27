@@ -574,7 +574,7 @@ ConsoleListener::Observe(nsIConsoleMessage* aMessage) {
   }
 
   nsString msg;
-  nsresult rv = aMessage->GetMessageMoz(msg);
+  nsresult rv = aMessage->GetMessageMoz(getter_Copies(msg));
   NS_ENSURE_SUCCESS(rv, rv);
   mChild->SendConsoleMessage(msg);
   return NS_OK;

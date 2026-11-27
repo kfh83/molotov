@@ -36,7 +36,8 @@ class nsIConsoleListenerWatcher {
       QueryInterface: ChromeUtils.generateQI(["nsIConsoleListener"]),
       observe: message => {
         if (
-          message.microSecondTimeStamp <= latestRetrievedCachedMessageTimestamp
+          message.QueryInterface(Ci.nsIConsoleMessage153)
+            .microSecondTimeStamp <= latestRetrievedCachedMessageTimestamp
         ) {
           return;
         }
@@ -54,8 +55,9 @@ class nsIConsoleListenerWatcher {
     // were already retrieved in the cache.
     const cachedMessages = Services.console.getMessageArray() || [];
     if (cachedMessages.length) {
-      latestRetrievedCachedMessageTimestamp =
-        cachedMessages.at(-1).microSecondTimeStamp;
+      latestRetrievedCachedMessageTimestamp = cachedMessages
+        .at(-1)
+        .QueryInterface(Ci.nsIConsoleMessage153).microSecondTimeStamp;
     }
 
     Services.console.registerListener(listener);

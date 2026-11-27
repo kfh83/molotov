@@ -8,8 +8,9 @@
 
 #include "nsConsoleMessage.h"
 #include "jsapi.h"
+#include "nsReadableUtils.h"
 
-NS_IMPL_ISUPPORTS(nsConsoleMessage, nsIConsoleMessage)
+NS_IMPL_ISUPPORTS(nsConsoleMessage, nsIConsoleMessage, nsIConsoleMessage153)
 
 nsConsoleMessage::nsConsoleMessage() : mMicroSecondTimeStamp(0) {}
 
@@ -26,8 +27,14 @@ nsConsoleMessage::GetMessageMoz(nsAString& aMessage) {
 }
 
 NS_IMETHODIMP
+nsConsoleMessage::GetMessageMoz(char16_t** aMessage) {
+  *aMessage = ToNewUnicode(mMessage);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsConsoleMessage::GetLogLevel(uint32_t* aLogLevel) {
-  *aLogLevel = nsConsoleMessage::info;
+  *aLogLevel = nsIConsoleMessage::info;
   return NS_OK;
 }
 

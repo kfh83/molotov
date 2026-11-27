@@ -29,13 +29,17 @@
 template <class T>
 class nsCOMArray;
 
-class nsConsoleService final : public nsIConsoleService, public nsIObserver {
+class nsConsoleService final : public nsIConsoleService,
+                               public nsIConsoleService153,
+                               public nsIObserver {
  public:
   nsConsoleService();
   nsresult Init();
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICONSOLESERVICE
+  NS_DECL_NSICONSOLESERVICE153
+  NS_IMETHOD GetMessageArray(uint32_t* aCount,
+                             nsIConsoleMessage*** aMessages) override;
   NS_DECL_NSIOBSERVER
 
   void SetIsDelivering() {

@@ -40,7 +40,8 @@ void WriteConsoleLog() {
                                &file);
   if (NS_FAILED(rv)) return;
 
-  nsCOMPtr<nsIConsoleService> csrv(do_GetService(NS_CONSOLESERVICE_CONTRACTID));
+  nsCOMPtr<nsIConsoleService153> csrv(
+      do_GetService(NS_CONSOLESERVICE_CONTRACTID));
   if (!csrv) {
     PR_Close(file);
     return;
@@ -69,7 +70,7 @@ void WriteConsoleLog() {
   nsAutoCString nativemsg;
 
   for (auto& message : messages) {
-    rv = message->GetMessageMoz(msg);
+    rv = message->GetMessageMoz(getter_Copies(msg));
     if (NS_SUCCEEDED(rv)) {
       NS_CopyUnicodeToNative(msg, nativemsg);
       PR_fprintf(file, "%s" NS_LINEBREAK, nativemsg.get());

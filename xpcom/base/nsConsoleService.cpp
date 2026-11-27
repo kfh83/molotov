@@ -46,8 +46,10 @@ NS_IMPL_RELEASE(nsConsoleService)
 NS_IMPL_CLASSINFO(nsConsoleService, nullptr,
                   nsIClassInfo::THREADSAFE | nsIClassInfo::SINGLETON,
                   NS_CONSOLESERVICE_CID)
-NS_IMPL_QUERY_INTERFACE_CI(nsConsoleService, nsIConsoleService, nsIObserver)
-NS_IMPL_CI_INTERFACE_GETTER(nsConsoleService, nsIConsoleService, nsIObserver)
+NS_IMPL_QUERY_INTERFACE_CI(nsConsoleService, nsIConsoleService,
+                           nsIConsoleService153, nsIObserver)
+NS_IMPL_CI_INTERFACE_GETTER(nsConsoleService, nsIConsoleService,
+                            nsIConsoleService153, nsIObserver)
 
 static const bool gLoggingEnabled = true;
 static const bool gLoggingBuffered = true;
@@ -263,12 +265,12 @@ LogMessageRunnable::Run() {
 // nsIConsoleService methods
 NS_IMETHODIMP
 nsConsoleService::LogMessage(nsIConsoleMessage* aMessage) {
-  return LogMessageWithMode(aMessage, nsIConsoleService::OutputToLog);
+  return LogMessageWithMode(aMessage, nsIConsoleService153::OutputToLog);
 }
 
 // This can be called off the main thread.
 nsresult nsConsoleService::LogMessageWithMode(
-    nsIConsoleMessage* aMessage, nsIConsoleService::OutputMode aOutputMode) {
+    nsIConsoleMessage* aMessage, nsIConsoleService153::OutputMode aOutputMode) {
   if (!aMessage) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -352,7 +354,7 @@ nsresult nsConsoleService::LogMessageWithMode(
 #ifdef XP_WIN
     if (gLoggingToDebugger && IsDebuggerPresent()) {
       nsString msg;
-      aMessage->GetMessageMoz(msg);
+      aMessage->GetMessageMoz(getter_Copies(msg));
       msg.Append('\n');
       OutputDebugStringW(msg.get());
     }
@@ -463,6 +465,27 @@ nsConsoleService::GetMessageArray(
     aMessages.AppendElement(e->Get());
   }
 
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsConsoleService::GetMessageArray(uint32_t* aCount,
+                                  nsIConsoleMessage*** aMessages) {
+  nsTArray<RefPtr<nsIConsoleMessage>> messages;
+  nsresult rv = GetMessageArray(messages);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  // Allocate at least one word so an empty result still reads as an array.
+  nsIConsoleMessage** result = static_cast<nsIConsoleMessage**>(
+      moz_xmalloc(std::max<size_t>(messages.Length(), 1) *
+                  sizeof(nsIConsoleMessage*)));
+  for (uint32_t i = 0; i < messages.Length(); ++i) {
+    result[i] = messages[i].forget().take();
+  }
+  *aCount = messages.Length();
+  *aMessages = result;
   return NS_OK;
 }
 

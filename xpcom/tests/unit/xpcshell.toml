@@ -91,6 +91,8 @@ run-if = [
 
 ["test_notxpcom_scriptable.js"]
 
+["test_nsIConsoleService_52.js"]
+
 ["test_nsIMutableArray.js"]
 
 ["test_nsIProcess.js"]
