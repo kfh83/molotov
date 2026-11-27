@@ -41,7 +41,7 @@ function noRedirectStreamObserver(request, buffer) {
   Assert.equal(buffer, requestBody);
   var chan = make_channel(uri);
   var uploadStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   uploadStream.setByteStringData(requestBody);
   chan
@@ -54,7 +54,7 @@ function noHeaderStreamObserver(request, buffer) {
   Assert.equal(buffer, requestBody);
   var chan = make_channel(uri);
   var uploadStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   var streamBody =
     "Content-Type: text/plain\r\n" +
@@ -84,7 +84,7 @@ function run_test() {
 
   var chan = make_channel(noRedirectURI);
   var uploadStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   uploadStream.setByteStringData(requestBody);
   chan

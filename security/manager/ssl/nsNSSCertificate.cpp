@@ -592,7 +592,11 @@ nsNSSCertificate::Write(nsIObjectOutputStream* aStream) {
   if (NS_FAILED(rv)) {
     return rv;
   }
-  return aStream->WriteBytes(Span(mDER));
+  nsCOMPtr<nsIBinaryOutputStream153> stream = do_QueryInterface(aStream);
+  if (!stream) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  return stream->WriteBytes(Span(mDER));
 }
 
 // NB: Any updates (except disk-only fields) must be kept in sync with
@@ -618,7 +622,11 @@ nsNSSCertificate::Read(nsIObjectInputStream* aStream) {
     return rv;
   }
 
-  rv = aStream->ReadByteArray(len, mDER);
+  nsCOMPtr<nsIBinaryInputStream153> stream = do_QueryInterface(aStream);
+  if (!stream) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  rv = stream->ReadByteArray(len, mDER);
   if (NS_FAILED(rv)) {
     return rv;
   }

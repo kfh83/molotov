@@ -30,6 +30,7 @@
 #include "mozilla/Omnijar.h"
 #include "prenv.h"
 #include "mozilla/glean/StartupcacheMetrics.h"
+#include "nsStreamUtils.h"
 #include "nsThreadUtils.h"
 #include "nsXULAppAPI.h"
 #include "nsIProtocolHandler.h"
@@ -894,7 +895,14 @@ bool StartupCache::StartupWriteComplete() {
 // StartupCacheDebugOutputStream implementation
 #ifdef DEBUG
 NS_IMPL_ISUPPORTS(StartupCacheDebugOutputStream, nsIObjectOutputStream,
-                  nsIBinaryOutputStream, nsIOutputStream)
+                  nsIBinaryOutputStream, nsIOutputStream,
+                  nsIBinaryOutputStream153, nsIOutputStream153)
+
+NS_IMETHODIMP
+StartupCacheDebugOutputStream::StreamStatus() {
+  return !mBinaryStream ? NS_ERROR_NULL_POINTER
+                        : NS_OutputStreamStatus(mBinaryStream);
+}
 
 bool StartupCacheDebugOutputStream::CheckReferences(nsISupports* aObject) {
   nsresult rv;

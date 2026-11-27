@@ -22,7 +22,7 @@ function run_test() {
 
   // Output
   var outStr = storage.getOutputStream(0);
-  var out = new ConverterOutputStream(outStr, "UTF-8");
+  var out = new ConverterOutputStream(outStr, "UTF-8", 0, 0x0000);
   out.writeString("Foo.");
   out.close();
   out.close(); // This line should not crash. It should just do nothing.

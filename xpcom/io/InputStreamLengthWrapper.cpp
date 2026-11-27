@@ -16,12 +16,15 @@ NS_IMPL_RELEASE(InputStreamLengthWrapper);
 
 NS_INTERFACE_MAP_BEGIN(InputStreamLengthWrapper)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICloneableInputStream,
                                      mWeakCloneableInputStream || !mInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(
       nsIIPCSerializableInputStream,
       mWeakIPCSerializableInputStream || !mInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream,
+                                     mWeakSeekableInputStream || !mInputStream)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream153,
                                      mWeakSeekableInputStream || !mInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsITellableStream,
                                      mWeakTellableInputStream || !mInputStream)
@@ -139,7 +142,7 @@ InputStreamLengthWrapper::Available(uint64_t* aLength) {
 NS_IMETHODIMP
 InputStreamLengthWrapper::StreamStatus() {
   NS_ENSURE_STATE(mInputStream);
-  return mInputStream->StreamStatus();
+  return NS_InputStreamStatus(mInputStream);
 }
 
 NS_IMETHODIMP

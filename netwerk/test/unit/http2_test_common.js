@@ -458,7 +458,7 @@ async function test_http2_concurrent_post(
       );
       concurrent_channels[i].loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
       var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-        Ci.nsIStringInputStream
+        Ci.nsIStringInputStream153
       );
       stream.setByteStringData(posts[2]);
       var uchan = concurrent_channels[i].QueryInterface(Ci.nsIUploadChannel);
@@ -588,7 +588,7 @@ async function test_http2_huge_suspended(serverPort, origin = "localhost") {
 // Support for doing a POST
 function do_post(content, chan, listener, method) {
   var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(content);
 

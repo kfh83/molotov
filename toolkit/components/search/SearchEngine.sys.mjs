@@ -411,7 +411,7 @@ export class EngineURL {
       // stream and supply that as POSTDATA.
       let stringStream = Cc[
         "@mozilla.org/io/string-input-stream;1"
-      ].createInstance(Ci.nsIStringInputStream);
+      ].createInstance(Ci.nsIStringInputStream153);
       stringStream.setByteStringData(paramString);
 
       postData = Cc["@mozilla.org/network/mime-input-stream;1"].createInstance(

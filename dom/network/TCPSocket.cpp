@@ -370,7 +370,7 @@ nsresult TCPSocket::EnsureCopying() {
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1", &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIInputStream> stream = do_QueryInterface(multiplexStream);
+  nsCOMPtr<nsIInputStream> stream = multiplexStream;
 
   while (!mPendingData.IsEmpty()) {
     nsCOMPtr<nsIInputStream> stream = mPendingData[0];

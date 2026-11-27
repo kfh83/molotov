@@ -52,6 +52,7 @@
 #include "nsQueryObject.h"
 #include "nsReadableUtils.h"
 #include "nsSandboxFlags.h"
+#include "nsStreamUtils.h"
 #include "nsString.h"
 #include "nsStringStream.h"
 #include "nsTextToSubURI.h"
@@ -63,12 +64,17 @@ using mozilla::dom::AutoEntryScript;
 static NS_DEFINE_CID(kJSURICID, NS_JSURI_CID);
 
 // A stream class used to handle javascript: URLs.
-class JSURLInputStream : public nsIInputStream {
+class JSURLInputStream : public nsIInputStream, public nsIInputStream153 {
  public:
   JSURLInputStream();
 
   NS_DECL_THREADSAFE_ISUPPORTS
+  // mInnerStream is a 52 nsIInputStream, which has no StreamStatus().
   NS_FORWARD_SAFE_NSIINPUTSTREAM(mInnerStream)
+  NS_IMETHOD StreamStatus() override {
+    return !mInnerStream ? NS_ERROR_NULL_POINTER
+                         : NS_InputStreamStatus(mInnerStream);
+  }
 
   nsresult Init(nsIURI* uri);
 
@@ -91,7 +97,7 @@ class JSURLInputStream : public nsIInputStream {
 //
 // nsISupports implementation...
 //
-NS_IMPL_ISUPPORTS(JSURLInputStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(JSURLInputStream, nsIInputStream, nsIInputStream153)
 
 JSURLInputStream::JSURLInputStream() = default;
 

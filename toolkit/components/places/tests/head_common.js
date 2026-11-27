@@ -179,7 +179,7 @@ async function readFileDataAsDataURL(file, mimeType) {
  */
 function base64EncodeString(aString) {
   var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(aString);
   var encoder = Cc["@mozilla.org/scriptablebase64encoder;1"].createInstance(

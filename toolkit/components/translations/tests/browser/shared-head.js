@@ -224,7 +224,7 @@ function serveOnce(html, statusCode = 200) {
     ].createInstance(Ci.nsIBinaryOutputStream);
 
     binaryOutputStream.setOutputStream(response.bodyOutputStream);
-    binaryOutputStream.writeByteArray(htmlUtf8);
+    binaryOutputStream.writeByteArray(htmlUtf8, htmlUtf8.length);
 
     resolve(server.stop());
   });

@@ -11,10 +11,11 @@
 #include "nsIOutputStream.h"
 #include "nsIRequest.h"
 
-class GeckoViewOutputStream : public nsIOutputStream {
+class GeckoViewOutputStream : public nsIOutputStream,
+                              public nsIOutputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   explicit GeckoViewOutputStream(
       mozilla::java::GeckoInputStream::GlobalRef aStream)
       : mStream(aStream) {}

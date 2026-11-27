@@ -190,7 +190,7 @@ export function gzipCompressString(string) {
   listener.init(observer);
   let converter = scs.asyncConvertData("uncompressed", "gzip", listener, null);
   let stringStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stringStream.setByteStringData(string);
   converter.onStartRequest(null, null);
@@ -229,7 +229,7 @@ export function sendStandalonePing(endpoint, payload, extraHeaders = {}) {
 
     let payloadStream = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
 
     const utf8Payload = new TextEncoder().encode(payload);
 
@@ -1367,7 +1367,7 @@ export var TelemetrySendImpl = {
 
     let payloadStream = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
     startTime = Utils.monotonicNow();
     const compressedPing = Policy.gzipCompressString(
       arrayToString(utf8Payload)

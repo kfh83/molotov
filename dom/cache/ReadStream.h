@@ -36,7 +36,7 @@ class PCacheStreamControlParent;
 // stream channel.  For example, Cache.put() can detect that the content
 // script is passing a Cache-originated-stream back into the Cache
 // again.  This enables certain optimizations.
-class ReadStream final : public nsIInputStream {
+class ReadStream final : public nsIInputStream, public nsIInputStream153 {
  public:
   // Interface that lets the StreamControl classes interact with
   // our private inner stream.
@@ -87,7 +87,7 @@ class ReadStream final : public nsIInputStream {
 
   NS_INLINE_DECL_STATIC_IID(NS_DOM_CACHE_READSTREAM_IID);
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 };
 
 }  // namespace dom::cache

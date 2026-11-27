@@ -972,11 +972,13 @@ nsresult nsMultiMixedConv::SendData() {
   uint64_t offset = mTotalSent;
   mTotalSent += mRawDataLength;
 
-  nsCOMPtr<nsIStringInputStream> ss(
+  nsCOMPtr<nsIInputStream> ss(
       do_CreateInstance("@mozilla.org/io/string-input-stream;1", &rv));
   if (NS_FAILED(rv)) return rv;
+  nsCOMPtr<nsIStringInputStream153> stringStream = do_QueryInterface(ss);
+  if (!stringStream) return NS_ERROR_NO_INTERFACE;
 
-  rv = ss->ShareData(rawData, mRawDataLength);
+  rv = stringStream->ShareData(rawData, mRawDataLength);
   mRawData = nullptr;
   if (NS_FAILED(rv)) return rv;
 

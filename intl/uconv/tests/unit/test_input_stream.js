@@ -14,7 +14,7 @@ function test_char(code) {
   dump("test_char(0x" + code.toString(16) + ")\n");
   var original = String.fromCharCode(code);
   var nativeStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   nativeStream.setUTF8Data(original);
   var stream = new SIS(nativeStream);

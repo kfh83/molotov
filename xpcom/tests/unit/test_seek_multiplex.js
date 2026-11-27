@@ -17,7 +17,7 @@ function test_multiplex_streams() {
   var multiplex = new MultiplexStream();
   for (var i = 0; i < count; ++i) {
     let s = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-      Ci.nsIStringInputStream
+      Ci.nsIStringInputStream153
     );
     s.setByteStringData(data);
 
@@ -137,7 +137,7 @@ function test_multiplex_bug797871() {
 
   var multiplex = new MultiplexStream();
   let s = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   s.setByteStringData(data2);
 

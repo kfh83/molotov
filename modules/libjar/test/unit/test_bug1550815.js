@@ -48,7 +48,7 @@ function createNestedJar() {
   var zipW = Cc["@mozilla.org/zipwriter;1"].createInstance(Ci.nsIZipWriter);
   zipW.open(innerZipFile, 0x04 | 0x08 | 0x20);
   var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(DATA);
   zipW.addEntryStream(

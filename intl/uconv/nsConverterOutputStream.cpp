@@ -10,8 +10,16 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsConverterOutputStream, nsIUnicharOutputStream,
-                  nsIConverterOutputStream)
+NS_INTERFACE_MAP_BEGIN(nsConverterOutputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIConverterOutputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIConverterOutputStream153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIUnicharOutputStream,
+                                   nsIConverterOutputStream)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIConverterOutputStream)
+NS_INTERFACE_MAP_END
+
+NS_IMPL_ADDREF(nsConverterOutputStream)
+NS_IMPL_RELEASE(nsConverterOutputStream)
 
 nsConverterOutputStream::~nsConverterOutputStream() { Close(); }
 
@@ -32,9 +40,24 @@ nsConverterOutputStream::Init(nsIOutputStream* aOutStream,
   }
 
   mConverter = encoding->NewEncoder();
+  mStrict = false;
+  mReplacementChar = 0;
 
   mOutStream = aOutStream;
 
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsConverterOutputStream::Init(nsIOutputStream* aOutStream,
+                              const char* aCharset, uint32_t aBufferSize,
+                              char16_t aReplacementCharacter) {
+  nsresult rv = Init(aOutStream, aCharset);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  mStrict = true;
+  mReplacementChar = aReplacementCharacter;
   return NS_OK;
 }
 
@@ -49,22 +72,45 @@ nsConverterOutputStream::Write(uint32_t aCount, const char16_t* aChars,
   uint8_t buffer[4096];
   auto dst = Span(buffer);
   auto src = Span(aChars, aCount);
+  auto writeOut = [&](size_t aWritten) {
+    uint32_t streamWritten;
+    nsresult rv = mOutStream->Write(reinterpret_cast<char*>(dst.Elements()),
+                                    aWritten, &streamWritten);
+    *aSuccess = NS_SUCCEEDED(rv) && aWritten == streamWritten;
+    return rv;
+  };
   for (;;) {
     uint32_t result;
     size_t read;
     size_t written;
-    std::tie(result, read, written, std::ignore) =
-        mConverter->EncodeFromUTF16(src, dst, false);
+    if (mStrict) {
+      std::tie(result, read, written) =
+          mConverter->EncodeFromUTF16WithoutReplacement(src, dst, false);
+    } else {
+      std::tie(result, read, written, std::ignore) =
+          mConverter->EncodeFromUTF16(src, dst, false);
+    }
     src = src.From(read);
-    uint32_t streamWritten;
-    nsresult rv = mOutStream->Write(reinterpret_cast<char*>(dst.Elements()),
-                                    written, &streamWritten);
-    *aSuccess = NS_SUCCEEDED(rv) && written == streamWritten;
+    nsresult rv = writeOut(written);
     if (!(*aSuccess)) {
       return rv;
     }
     if (result == kInputEmpty) {
       return NS_OK;
+    }
+    if (result != kOutputFull) {
+      // Unmappable character in a stream initialized with the 52 init.
+      if (!mReplacementChar) {
+        *aSuccess = false;
+        return NS_ERROR_LOSS_OF_SIGNIFICANT_DATA;
+      }
+      char16_t replacement = mReplacementChar;
+      std::tie(std::ignore, std::ignore, written, std::ignore) =
+          mConverter->EncodeFromUTF16(Span(&replacement, 1), dst, false);
+      rv = writeOut(written);
+      if (!(*aSuccess)) {
+        return rv;
+      }
     }
   }
 }

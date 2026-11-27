@@ -39,7 +39,7 @@ server.registerPathHandler("/big.js", (request, response) => {
     Ci.nsIBinaryOutputStream
   );
   bos.setOutputStream(response.bodyOutputStream);
-  bos.writeByteArray(DEFLATE_BYTES);
+  bos.writeByteArray(DEFLATE_BYTES, DEFLATE_BYTES.length);
 });
 
 server.registerPathHandler("/dummy", (request, response) => {

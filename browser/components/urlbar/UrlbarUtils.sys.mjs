@@ -431,7 +431,7 @@ export var UrlbarUtils = {
     type = "application/x-www-form-urlencoded"
   ) {
     let dataStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-      Ci.nsIStringInputStream
+      Ci.nsIStringInputStream153
     );
     dataStream.setByteStringData(postDataString);
 

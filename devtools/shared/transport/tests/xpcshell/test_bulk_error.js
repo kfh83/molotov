@@ -111,7 +111,7 @@ var test_string_error = async function (transportFactory) {
   const reallyLong = really_long();
 
   const input = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   input.setByteStringData(reallyLong);
 

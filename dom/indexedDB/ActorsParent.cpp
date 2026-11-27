@@ -3990,7 +3990,8 @@ void ObjectStoreAddOrPutRequestOp::StoredFileInfo::Serialize(
 }
 
 class ObjectStoreAddOrPutRequestOp::SCInputStream final
-    : public nsIInputStream {
+    : public nsIInputStream,
+      public nsIInputStream153 {
   const JSStructuredCloneData& mData;
   JSStructuredCloneData::Iterator mIter;
 
@@ -4002,7 +4003,7 @@ class ObjectStoreAddOrPutRequestOp::SCInputStream final
   virtual ~SCInputStream() = default;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 };
 
 class ObjectStoreGetRequestOp final : public NormalTransactionOp {
@@ -19545,7 +19546,8 @@ void ObjectStoreAddOrPutRequestOp::Cleanup() {
   NormalTransactionOp::Cleanup();
 }
 
-NS_IMPL_ISUPPORTS(ObjectStoreAddOrPutRequestOp::SCInputStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(ObjectStoreAddOrPutRequestOp::SCInputStream, nsIInputStream,
+                  nsIInputStream153)
 
 NS_IMETHODIMP
 ObjectStoreAddOrPutRequestOp::SCInputStream::Close() { return NS_OK; }

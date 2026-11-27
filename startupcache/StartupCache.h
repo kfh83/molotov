@@ -26,6 +26,7 @@
 #include "mozilla/Monitor.h"
 #include "mozilla/Mutex.h"
 #include "mozilla/Result.h"
+#include "mozilla/Span.h"
 #include "mozilla/UniquePtr.h"
 #include "mozilla/UniquePtrExtensions.h"
 
@@ -293,7 +294,8 @@ class StartupCache : public nsIMemoryReporter {
 // references to the same object. We only support that if that object
 // is a singleton.
 #ifdef DEBUG
-class StartupCacheDebugOutputStream final : public nsIObjectOutputStream {
+class StartupCacheDebugOutputStream final : public nsIObjectOutputStream,
+                                            public nsIBinaryOutputStream153 {
   ~StartupCacheDebugOutputStream() = default;
 
   NS_DECL_ISUPPORTS
@@ -301,15 +303,39 @@ class StartupCacheDebugOutputStream final : public nsIObjectOutputStream {
 
   StartupCacheDebugOutputStream(nsIObjectOutputStream* binaryStream,
                                 nsTHashSet<nsCOMPtr<nsISupports>>* objectMap)
-      : mBinaryStream(binaryStream), mObjectMap(objectMap) {}
+      : mBinaryStream(binaryStream),
+        mObjectMap(objectMap),
+        mBinaryStream153(do_QueryInterface(binaryStream)) {}
 
+  // The 52 forwards also serve every nsIBinaryOutputStream153 member with the
+  // same signature. mBinaryStream is a 52 stream, which has no StreamStatus().
   NS_FORWARD_SAFE_NSIBINARYOUTPUTSTREAM(mBinaryStream)
   NS_FORWARD_SAFE_NSIOUTPUTSTREAM(mBinaryStream)
+  NS_IMETHOD StreamStatus() override;
+
+  // nsIBinaryOutputStream153-only members, forwarded to mBinaryStream153.
+  [[nodiscard]] NS_IMETHOD WriteBytesFromJS(const char* aString,
+                                            uint32_t aLength) override {
+    return !mBinaryStream153
+               ? NS_ERROR_NO_INTERFACE
+               : mBinaryStream153->WriteBytesFromJS(aString, aLength);
+  }
+  [[nodiscard]] virtual nsresult WriteBytes(
+      mozilla::Span<const uint8_t> aBytes) override {
+    return !mBinaryStream153 ? NS_ERROR_NO_INTERFACE
+                             : mBinaryStream153->WriteBytes(aBytes);
+  }
+  [[nodiscard]] NS_IMETHOD WriteByteArray(
+      const nsTArray<uint8_t>& aBytes) override {
+    return !mBinaryStream153 ? NS_ERROR_NO_INTERFACE
+                             : mBinaryStream153->WriteByteArray(aBytes);
+  }
 
   bool CheckReferences(nsISupports* aObject);
 
   nsCOMPtr<nsIObjectOutputStream> mBinaryStream;
   nsTHashSet<nsCOMPtr<nsISupports>>* mObjectMap;
+  nsCOMPtr<nsIBinaryOutputStream153> mBinaryStream153;
 };
 #endif  // DEBUG
 

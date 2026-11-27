@@ -15,19 +15,25 @@ class nsIOutputStream;
 #define NS_CONVERTEROUTPUTSTREAM_CID \
   {0xff8780a5, 0xbbb1, 0x4bc5, {0x8e, 0xe7, 0x05, 0x7e, 0x7b, 0xc5, 0xc9, 0x25}}
 
-class nsConverterOutputStream final : public nsIConverterOutputStream {
+class nsConverterOutputStream final : public nsIConverterOutputStream,
+                                      public nsIConverterOutputStream153 {
  public:
   nsConverterOutputStream() = default;
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIUNICHAROUTPUTSTREAM
   NS_DECL_NSICONVERTEROUTPUTSTREAM
+  NS_DECL_NSICONVERTEROUTPUTSTREAM153
 
  private:
   ~nsConverterOutputStream();
 
   mozilla::UniquePtr<mozilla::Encoder> mConverter;
   nsCOMPtr<nsIOutputStream> mOutStream;
+  // Set by the 52 init: unmappable characters become mReplacementChar, or
+  // fail with NS_ERROR_LOSS_OF_SIGNIFICANT_DATA when it is 0.
+  bool mStrict = false;
+  char16_t mReplacementChar = 0;
 };
 
 #endif

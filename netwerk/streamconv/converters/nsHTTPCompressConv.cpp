@@ -1050,12 +1050,14 @@ nsresult nsHTTPCompressConv::do_OnDataAvailable(nsIRequest* request,
     return NS_OK;
   }
 
-  if (!mStream) {
-    mStream = do_CreateInstance(NS_STRINGINPUTSTREAM_CONTRACTID);
+  if (!mStringStream) {
+    mStringStream = do_CreateInstance(NS_STRINGINPUTSTREAM_CONTRACTID);
+    NS_ENSURE_STATE(mStringStream);
+    mStream = do_QueryInterface(mStringStream);
     NS_ENSURE_STATE(mStream);
   }
 
-  mStream->ShareData(buffer, count);
+  mStringStream->ShareData(buffer, count);
 
   nsCOMPtr<nsIStreamListener> listener;
   {
@@ -1069,7 +1071,7 @@ nsresult nsHTTPCompressConv::do_OnDataAvailable(nsIRequest* request,
 
   // Make sure the stream no longer references |buffer| in case our listener
   // is crazy enough to try to read from |mStream| after ODA.
-  mStream->ShareData("", 0);
+  mStringStream->ShareData("", 0);
   mDecodedDataLength += count;
 
   return rv;

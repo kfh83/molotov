@@ -18,13 +18,15 @@ namespace net {
 //-----------------------------------------------------------------------------
 
 class ThrottleInputStream final : public nsIAsyncInputStream,
-                                  public nsISeekableStream {
+                                  public nsIInputStream153,
+                                  public nsISeekableStream,
+                                  public nsISeekableStream153 {
  public:
   ThrottleInputStream(nsIInputStream* aStream, ThrottleQueue* aQueue);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSIINPUTSTREAM153
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSIASYNCINPUTSTREAM
 
@@ -42,7 +44,8 @@ class ThrottleInputStream final : public nsIAsyncInputStream,
 };
 
 NS_IMPL_ISUPPORTS(ThrottleInputStream, nsIAsyncInputStream, nsIInputStream,
-                  nsITellableStream, nsISeekableStream)
+                  nsIInputStream153, nsITellableStream, nsISeekableStream,
+                  nsISeekableStream153)
 
 ThrottleInputStream::ThrottleInputStream(nsIInputStream* aStream,
                                          ThrottleQueue* aQueue)
@@ -81,7 +84,7 @@ ThrottleInputStream::StreamStatus() {
     return mClosedStatus;
   }
 
-  return mStream->StreamStatus();
+  return NS_InputStreamStatus(mStream);
 }
 
 NS_IMETHODIMP

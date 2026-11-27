@@ -775,7 +775,7 @@ this.downloads = class extends ExtensionAPIPersistent {
               if (options.body != null) {
                 const stream = Cc[
                   "@mozilla.org/io/string-input-stream;1"
-                ].createInstance(Ci.nsIStringInputStream);
+                ].createInstance(Ci.nsIStringInputStream153);
                 stream.setByteStringData(options.body);
 
                 channel.QueryInterface(Ci.nsIUploadChannel2);

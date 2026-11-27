@@ -7,6 +7,7 @@
 #include "WebTransportLog.h"
 #include "nsProxyRelease.h"
 #include "nsSocketTransportService2.h"
+#include "nsStreamUtils.h"
 
 namespace mozilla::net {
 
@@ -237,7 +238,7 @@ NS_IMETHODIMP WebTransportStreamProxy::SetSendOrder(Maybe<int64_t> aSendOrder) {
 //------------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(WebTransportStreamProxy::AsyncInputStreamWrapper,
-                  nsIInputStream, nsIAsyncInputStream)
+                  nsIInputStream, nsIInputStream153, nsIAsyncInputStream)
 
 WebTransportStreamProxy::AsyncInputStreamWrapper::AsyncInputStreamWrapper(
     nsIAsyncInputStream* aStream, WebTransportStreamBase* aWebTransportStream)
@@ -277,7 +278,7 @@ NS_IMETHODIMP WebTransportStreamProxy::AsyncInputStreamWrapper::Available(
 }
 
 NS_IMETHODIMP WebTransportStreamProxy::AsyncInputStreamWrapper::StreamStatus() {
-  return mStream->StreamStatus();
+  return NS_InputStreamStatus(mStream);
 }
 
 NS_IMETHODIMP WebTransportStreamProxy::AsyncInputStreamWrapper::Read(
@@ -322,7 +323,7 @@ NS_IMETHODIMP WebTransportStreamProxy::AsyncInputStreamWrapper::AsyncWait(
 //------------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(WebTransportStreamProxy::AsyncOutputStreamWrapper,
-                  nsIOutputStream, nsIAsyncOutputStream)
+                  nsIOutputStream, nsIOutputStream153, nsIAsyncOutputStream)
 
 WebTransportStreamProxy::AsyncOutputStreamWrapper::AsyncOutputStreamWrapper(
     nsIAsyncOutputStream* aStream)
@@ -337,7 +338,7 @@ NS_IMETHODIMP WebTransportStreamProxy::AsyncOutputStreamWrapper::Flush() {
 
 NS_IMETHODIMP
 WebTransportStreamProxy::AsyncOutputStreamWrapper::StreamStatus() {
-  return mStream->StreamStatus();
+  return NS_OutputStreamStatus(mStream);
 }
 
 NS_IMETHODIMP WebTransportStreamProxy::AsyncOutputStreamWrapper::Write(

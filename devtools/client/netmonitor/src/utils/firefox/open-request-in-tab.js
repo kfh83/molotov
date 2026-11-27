@@ -48,7 +48,7 @@ function openRequestInTab(url, requestHeaders, requestPostData) {
 function getInputStreamFromString(data) {
   const stringStream = Cc[
     "@mozilla.org/io/string-input-stream;1"
-  ].createInstance(Ci.nsIStringInputStream);
+  ].createInstance(Ci.nsIStringInputStream153);
   stringStream.setByteStringData(data);
   return stringStream;
 }

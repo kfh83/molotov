@@ -16,7 +16,7 @@
  * object returned by calls to nsJAR::GetInputStream(filename) for the
  * purpose of reading a file item out of a JAR file.
  *------------------------------------------------------------------------*/
-class nsJARInputStream final : public nsIInputStream {
+class nsJARInputStream final : public nsIInputStream, public nsIInputStream153 {
  public:
   nsJARInputStream()
       : mOutSize(0),
@@ -30,7 +30,7 @@ class nsJARInputStream final : public nsIInputStream {
   }
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 
   // takes ownership of |fd|, even on failure
   nsresult InitFile(nsZipHandle* aFd, const uint8_t* aData, nsZipItem* item);

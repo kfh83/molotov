@@ -77,11 +77,12 @@ class Http2StreamTunnel : public Http2StreamBase, public nsISocketTransport {
 #define NS_OUTPUTSTREAMTUNNEL_IID \
   {0xf9d10060, 0xf5d4, 0x443e, {0xba, 0x59, 0xf8, 0x4e, 0xa9, 0x75, 0xc5, 0xf0}}
 
-class OutputStreamTunnel : public nsIAsyncOutputStream {
+class OutputStreamTunnel : public nsIAsyncOutputStream,
+                           public nsIOutputStream153 {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_OUTPUTSTREAMTUNNEL_IID)
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_NSIASYNCOUTPUTSTREAM
 
   explicit OutputStreamTunnel(Http2StreamTunnel* aStream);
@@ -99,10 +100,10 @@ class OutputStreamTunnel : public nsIAsyncOutputStream {
   nsresult mCondition{NS_OK};
 };
 
-class InputStreamTunnel : public nsIAsyncInputStream {
+class InputStreamTunnel : public nsIAsyncInputStream, public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 
   explicit InputStreamTunnel(Http2StreamTunnel* aStream);

@@ -1681,11 +1681,13 @@ nsresult PendingLookup::SendRemoteQueryInternal(Reason& aReason) {
   }
 
   // Set the input stream to the serialized protocol buffer
-  nsCOMPtr<nsIStringInputStream> sstream =
+  nsCOMPtr<nsIInputStream> sstream =
       do_CreateInstance("@mozilla.org/io/string-input-stream;1", &rv);
   NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIStringInputStream153> stringStream = do_QueryInterface(sstream);
+  NS_ENSURE_TRUE(stringStream, NS_ERROR_NO_INTERFACE);
 
-  rv = sstream->CopyData(serialized.c_str(), serialized.length());
+  rv = stringStream->CopyData(serialized.c_str(), serialized.length());
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Set up the channel to transmit the request to the service.

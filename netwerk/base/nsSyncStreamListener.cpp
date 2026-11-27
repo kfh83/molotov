@@ -5,6 +5,7 @@
 #include "mozilla/SpinEventLoopUntil.h"
 #include "nsIOService.h"
 #include "nsIPipe.h"
+#include "nsStreamUtils.h"
 #include "nsSyncStreamListener.h"
 #include "nsThreadUtils.h"
 #include <algorithm>
@@ -35,7 +36,7 @@ nsresult nsSyncStreamListener::WaitForData() {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(nsSyncStreamListener, nsIStreamListener, nsIRequestObserver,
-                  nsIInputStream, nsISyncStreamListener)
+                  nsIInputStream, nsIInputStream153, nsISyncStreamListener)
 
 //-----------------------------------------------------------------------------
 // nsSyncStreamListener::nsISyncStreamListener
@@ -130,7 +131,7 @@ nsSyncStreamListener::StreamStatus() {
     return mStatus;
   }
 
-  mStatus = mPipeIn->StreamStatus();
+  mStatus = NS_InputStreamStatus(mPipeIn);
   return mStatus;
 }
 

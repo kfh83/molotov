@@ -68,7 +68,12 @@ class MozillaFileLogger extends MozillaLogger {
       FileUtils.MODE_WRONLY | FileUtils.MODE_CREATE | FileUtils.MODE_APPEND
     );
 
-    this._converter = ConverterOutputStream(this._foStream, "UTF-8");
+    this._converter = ConverterOutputStream(
+      this._foStream,
+      "UTF-8",
+      0,
+      0x0000
+    );
   }
 
   get logCallback() {

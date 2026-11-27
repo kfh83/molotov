@@ -16,7 +16,8 @@
 
 #  include "zlib.h"
 
-class nsIStringInputStream;
+class nsIInputStream;
+class nsIStringInputStream153;
 
 #  define NS_HTTPCOMPRESSCONVERTER_CID          \
     {/* 66230b2b-17fa-4bd3-abf4-07986151022d */ \
@@ -99,7 +100,8 @@ class nsHTTPCompressConv : public nsIStreamConverter,
   UniquePtr<BrotliWrapper> mBrotli;
   UniquePtr<ZstdWrapper> mZstd;
 
-  nsCOMPtr<nsIStringInputStream> mStream;
+  nsCOMPtr<nsIStringInputStream153> mStringStream;
+  nsCOMPtr<nsIInputStream> mStream;  // mStringStream as nsIInputStream
 
   static nsresult BrotliHandler(nsIInputStream* stream, void* closure,
                                 const char* dataIn, uint32_t, uint32_t avail,

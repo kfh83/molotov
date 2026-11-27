@@ -117,7 +117,7 @@ function writeDataToFile(file, data) {
   var os = Cc["@mozilla.org/intl/converter-output-stream;1"].createInstance(
     Ci.nsIConverterOutputStream
   );
-  os.init(fstream, "UTF-8");
+  os.init(fstream, "UTF-8", 0, 0x0000);
   os.writeString(data);
   os.close();
   fstream.close();

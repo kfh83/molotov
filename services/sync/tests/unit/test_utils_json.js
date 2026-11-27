@@ -73,7 +73,7 @@ add_task(async function test_load_logging() {
   let stream = Cc["@mozilla.org/intl/converter-output-stream;1"].createInstance(
     Ci.nsIConverterOutputStream
   );
-  stream.init(fos, "UTF-8");
+  stream.init(fos, "UTF-8", 0, 0x0000);
   stream.writeString("invalid json!");
   stream.close();
 

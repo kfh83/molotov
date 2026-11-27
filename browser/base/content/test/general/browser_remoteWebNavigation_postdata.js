@@ -4,7 +4,7 @@
 
 function makeInputStream(aString) {
   let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(aString);
   return stream; // XPConnect will QI this to nsIInputStream for us.

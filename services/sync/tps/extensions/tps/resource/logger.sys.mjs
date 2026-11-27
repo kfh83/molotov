@@ -45,7 +45,7 @@ export var Logger = {
     this._converter = Cc[
       "@mozilla.org/intl/converter-output-stream;1"
     ].createInstance(Ci.nsIConverterOutputStream);
-    this._converter.init(this._foStream, "UTF-8");
+    this._converter.init(this._foStream, "UTF-8", 0, 0x0000);
   },
 
   write(data) {

@@ -32,10 +32,11 @@
 // to ensure that the pending callback is dispatched when it wants to have its
 // ReadSegments method called again.
 
-class nsBaseContentStream : public nsIAsyncInputStream {
+class nsBaseContentStream : public nsIAsyncInputStream,
+                            public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 
   explicit nsBaseContentStream(bool nonBlocking)

@@ -38,7 +38,8 @@ TEST(CloneInputStream, CloneableInput)
   testing::ConsumeAndValidateStream(clone, inputString);
 }
 
-class NonCloneableInputStream final : public nsIInputStream {
+class NonCloneableInputStream final : public nsIInputStream,
+                                      public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
@@ -50,7 +51,7 @@ class NonCloneableInputStream final : public nsIInputStream {
   Available(uint64_t* aLength) override { return mStream->Available(aLength); }
 
   NS_IMETHOD
-  StreamStatus() override { return mStream->StreamStatus(); }
+  StreamStatus() override { return NS_InputStreamStatus(mStream); }
 
   NS_IMETHOD
   Read(char* aBuffer, uint32_t aCount, uint32_t* aReadCount) override {
@@ -77,7 +78,7 @@ class NonCloneableInputStream final : public nsIInputStream {
   nsCOMPtr<nsIInputStream> mStream;
 };
 
-NS_IMPL_ISUPPORTS(NonCloneableInputStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(NonCloneableInputStream, nsIInputStream, nsIInputStream153)
 
 TEST(CloneInputStream, NonCloneableInput_NoFallback)
 {
@@ -148,7 +149,7 @@ TEST(CloneInputStream, CloneMultiplexStream)
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_TRUE(multiplexStream);
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(stream);
 
   nsTArray<char> inputData;
@@ -190,7 +191,7 @@ TEST(CloneInputStream, CloneMultiplexStreamPartial)
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_TRUE(multiplexStream);
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(stream);
 
   nsTArray<char> inputData;

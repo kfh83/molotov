@@ -45,7 +45,7 @@ function parseDocument(str, path = DEFAULT_PATH) {
     let converter = Cc[
       "@mozilla.org/intl/converter-output-stream;1"
     ].createInstance(Ci.nsIConverterOutputStream);
-    converter.init(response.bodyOutputStream, "utf-8");
+    converter.init(response.bodyOutputStream, "utf-8", 0, 0x0000);
     converter.writeString(str);
   });
 

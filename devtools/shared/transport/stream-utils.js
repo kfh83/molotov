@@ -514,7 +514,7 @@ class ArrayBufferToAsyncStreamCopier {
         // Bug 1962705: writeByteArray does a copy in
         // https://searchfox.org/mozilla-central/rev/3d294b119bf2add880f615a0fc61a5d54bcd6264/js/xpconnect/src/XPCConvert.cpp#1440
         // modify BinaryOutputStream so that it can read directly from the buffer.
-        this.#binaryStream.writeByteArray(subarray);
+        this.#binaryStream.writeByteArray(subarray, subarray.length);
       } catch (e) {
         if (e.result == Cr.NS_BASE_STREAM_WOULD_BLOCK) {
           logger.debug(

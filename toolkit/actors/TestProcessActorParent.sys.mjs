@@ -29,7 +29,7 @@ export class TestProcessActorParent extends JSProcessActorParent {
       }
       case "RequestInputStream": {
         let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-          Ci.nsIStringInputStream
+          Ci.nsIStringInputStream153
         );
         stream.setUTF8Data("Oh boy here we go.");
         return stream;

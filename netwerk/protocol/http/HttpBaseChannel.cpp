@@ -1082,7 +1082,10 @@ static nsresult NormalizeUploadStream(nsIInputStream* aUploadStream,
   // to avoid unnecessary copying.
   if (nsCOMPtr<nsIMultiplexInputStream> multiplex =
           do_QueryInterface(aUploadStream)) {
-    uint32_t count = multiplex->GetCount();
+    nsCOMPtr<nsIMultiplexInputStream153> multiplex153 =
+        do_QueryInterface(multiplex);
+    NS_ENSURE_TRUE(multiplex153, NS_ERROR_NO_INTERFACE);
+    uint32_t count = multiplex153->GetCount();
     nsTArray<nsCOMPtr<nsIInputStream>> streams(count);
     nsTArray<RefPtr<GenericPromise>> promises(count);
     bool replace = false;
@@ -1124,7 +1127,7 @@ static nsresult NormalizeUploadStream(nsIInputStream* aUploadStream,
       NS_ENSURE_SUCCESS(rv, rv);
     }
 
-    MOZ_ALWAYS_SUCCEEDS(CallQueryInterface(replacement, aReplacementStream));
+    nsCOMPtr<nsIInputStream>(replacement).forget(aReplacementStream);
 
     // Wait for all inner promises to settle before resolving the final promise.
     if (!promises.IsEmpty()) {

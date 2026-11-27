@@ -20,6 +20,7 @@ namespace mozilla {
 class RemoteLazyInputStreamChild;
 
 class RemoteLazyInputStream final : public nsIAsyncInputStream,
+                                    public nsIInputStream153,
                                     public nsIInputStreamCallback,
                                     public nsICloneableInputStreamWithRange,
                                     public nsIIPCSerializableInputStream,
@@ -29,7 +30,7 @@ class RemoteLazyInputStream final : public nsIAsyncInputStream,
                                     public mozIRemoteLazyInputStream {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSICLONEABLEINPUTSTREAM

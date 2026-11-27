@@ -112,6 +112,8 @@ run-if = [
 
 ["test_nsIINIParser_52.js"]
 
+["test_nsIInputStream_52.js"]
+
 ["test_nsIMemoryInfoDumper_52.js"]
 
 ["test_nsIMemoryReporterManager_52.js"]

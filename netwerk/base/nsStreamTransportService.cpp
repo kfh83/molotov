@@ -33,11 +33,12 @@ namespace net {
 
 class nsInputStreamTransport : public nsITransport,
                                public nsIAsyncInputStream,
+                               public nsIInputStream153,
                                public nsIInputStreamCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORT
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
   NS_DECL_NSIINPUTSTREAMCALLBACK
 
@@ -78,6 +79,7 @@ NS_IMPL_RELEASE(nsInputStreamTransport);
 NS_INTERFACE_MAP_BEGIN(nsInputStreamTransport)
   NS_INTERFACE_MAP_ENTRY(nsITransport)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAsyncInputStream, !!mAsyncSource)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIInputStreamCallback, !!mAsyncSource)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITransport)
@@ -167,7 +169,7 @@ nsInputStreamTransport::Available(uint64_t* result) {
 }
 
 NS_IMETHODIMP
-nsInputStreamTransport::StreamStatus() { return mSource->StreamStatus(); }
+nsInputStreamTransport::StreamStatus() { return NS_InputStreamStatus(mSource); }
 
 NS_IMETHODIMP
 nsInputStreamTransport::Read(char* buf, uint32_t count, uint32_t* result) {

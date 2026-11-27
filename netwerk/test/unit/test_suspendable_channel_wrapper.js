@@ -236,7 +236,7 @@ add_task(async function test_allow_data() {
 
   const TEST_STRING = "This is a test string!";
   let stringStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stringStream.setByteStringData(TEST_STRING);
 

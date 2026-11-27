@@ -10,6 +10,7 @@
 #include "nsIAsyncOutputStream.h"
 #include "nsIInputStreamLength.h"
 #include "nsString.h"
+#include "nsStreamUtils.h"
 #include "nsStringStream.h"
 #include "nsTArrayForwardDeclare.h"
 #include "nsThreadUtils.h"
@@ -66,12 +67,13 @@ class InputStreamCallback final : public nsIInputStreamCallback {
   NS_DECL_NSIINPUTSTREAMCALLBACK
 };
 
-class AsyncStringStream final : public nsIAsyncInputStream {
+class AsyncStringStream final : public nsIAsyncInputStream,
+                                public nsIInputStream153 {
   nsCOMPtr<nsIInputStream> mStream;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 
   explicit AsyncStringStream(const nsACString& aBuffer);
@@ -88,6 +90,7 @@ class AsyncStringStream final : public nsIAsyncInputStream {
 
 // This class implements a simple nsIInputStreamLength stream.
 class LengthInputStream : public nsIInputStream,
+                          public nsIInputStream153,
                           public nsIInputStreamLength,
                           public nsIAsyncInputStreamLength {
   nsCOMPtr<nsIInputStream> mStream;
@@ -113,7 +116,7 @@ class LengthInputStream : public nsIInputStream,
   Available(uint64_t* aLength) override { return mStream->Available(aLength); }
 
   NS_IMETHOD
-  StreamStatus() override { return mStream->StreamStatus(); }
+  StreamStatus() override { return NS_InputStreamStatus(mStream); }
 
   NS_IMETHOD
   Read(char* aBuffer, uint32_t aCount, uint32_t* aReadCount) override {

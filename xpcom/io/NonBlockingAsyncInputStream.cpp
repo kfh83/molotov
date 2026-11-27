@@ -48,12 +48,15 @@ NonBlockingAsyncInputStream::WaitClosureOnly::WaitClosureOnly(
 
 NS_INTERFACE_MAP_BEGIN(NonBlockingAsyncInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICloneableInputStream,
                                      mWeakCloneableInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIIPCSerializableInputStream,
                                      mWeakIPCSerializableInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream,
+                                     mWeakSeekableInputStream)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream153,
                                      mWeakSeekableInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsITellableStream,
                                      mWeakTellableInputStream)
@@ -195,7 +198,7 @@ NonBlockingAsyncInputStream::Available(uint64_t* aLength) {
 
 NS_IMETHODIMP
 NonBlockingAsyncInputStream::StreamStatus() {
-  return mInputStream->StreamStatus();
+  return NS_InputStreamStatus(mInputStream);
 }
 
 NS_IMETHODIMP

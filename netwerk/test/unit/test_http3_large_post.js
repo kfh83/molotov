@@ -90,7 +90,7 @@ function makeChan(uri, amount) {
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
   let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(generateContent(amount));
   let uchan = chan.QueryInterface(Ci.nsIUploadChannel);
@@ -148,7 +148,7 @@ add_task(async function test_bug1749957_bug1750056() {
     chan.setRequestHeader("content-length", "" + amount, /* aMerge = */ false);
 
     let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-      Ci.nsIStringInputStream
+      Ci.nsIStringInputStream153
     );
     stream.setByteStringData(generateContent(amount));
     let uchan = chan.QueryInterface(Ci.nsIUploadChannel2);

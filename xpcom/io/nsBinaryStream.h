@@ -22,7 +22,8 @@
 
 // Derive from nsIObjectOutputStream so this class can be used as a superclass
 // by nsObjectOutputStream.
-class nsBinaryOutputStream final : public nsIObjectOutputStream {
+class nsBinaryOutputStream final : public nsIObjectOutputStream,
+                                   public nsIBinaryOutputStream153 {
  public:
   nsBinaryOutputStream() = default;
 
@@ -34,10 +35,12 @@ class nsBinaryOutputStream final : public nsIObjectOutputStream {
   NS_DECL_ISUPPORTS
 
   // nsIOutputStream methods
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 
   // nsIBinaryOutputStream methods
-  NS_DECL_NSIBINARYOUTPUTSTREAM
+  NS_DECL_NSIBINARYOUTPUTSTREAM153
+  NS_IMETHOD WriteBytes(const char* aString, uint32_t aLength) override;
+  NS_IMETHOD WriteByteArray(uint8_t* aBytes, uint32_t aLength) override;
 
   // nsIObjectOutputStream methods
   NS_DECL_NSIOBJECTOUTPUTSTREAM
@@ -62,7 +65,8 @@ class nsBinaryOutputStream final : public nsIObjectOutputStream {
 
 #define NS_BINARYINPUTSTREAM_CONTRACTID "@mozilla.org/binaryinputstream;1"
 
-class nsBinaryInputStream final : public nsIObjectInputStream {
+class nsBinaryInputStream final : public nsIObjectInputStream,
+                                  public nsIBinaryInputStream153 {
  public:
   nsBinaryInputStream() = default;
 
@@ -74,10 +78,13 @@ class nsBinaryInputStream final : public nsIObjectInputStream {
   NS_DECL_ISUPPORTS
 
   // nsIInputStream methods
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 
   // nsIBinaryInputStream methods
-  NS_DECL_NSIBINARYINPUTSTREAM
+  NS_DECL_NSIBINARYINPUTSTREAM153
+  NS_IMETHOD ReadByteArray(uint32_t aLength, uint8_t** aBytes) override;
+  NS_IMETHOD ReadArrayBuffer(uint32_t aLength, JS::Handle<JS::Value> aBuffer,
+                             JSContext* aCx, uint32_t* aReadLength) override;
 
   // nsIObjectInputStream methods
   NS_DECL_NSIOBJECTINPUTSTREAM

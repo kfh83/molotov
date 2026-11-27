@@ -22,11 +22,7 @@ const BinaryInputStream = Components.Constructor(
   "setInputStream"
 );
 
-const StringInputStream = Components.Constructor(
-  "@mozilla.org/io/string-input-stream;1",
-  "nsIStringInputStream",
-  "setByteStringData"
-);
+const StringInputStream = Components.Constructor("@mozilla.org/io/string-input-stream;1", "nsIStringInputStream153", "setByteStringData");
 
 const ArrayBufferInputStream = Components.Constructor(
   "@mozilla.org/io/arraybuffer-input-stream;1",

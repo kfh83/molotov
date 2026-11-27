@@ -183,7 +183,7 @@ async function run_one_testcase(testcase) {
     );
     ok(uploadChannel);
     let bodyStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-      Ci.nsIStringInputStream
+      Ci.nsIStringInputStream153
     );
     bodyStream.setByteStringData(testcase.request.content);
     uploadChannel.explicitSetUploadStream(

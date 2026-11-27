@@ -15,6 +15,7 @@
 #include "nsSocketTransportService2.h"
 #include "nsDNSService2.h"
 #include "nsQueryObject.h"
+#include "nsStreamUtils.h"
 #include "nsURLHelper.h"
 #include "mozilla/Components.h"
 #include "mozilla/StaticPrefs_network.h"
@@ -523,7 +524,7 @@ DnsAndConnectSocket::OnOutputStreamReady(nsIAsyncOutputStream* out) {
     return NS_ERROR_UNEXPECTED;
   }
 
-  nsresult socketStatus = out->StreamStatus();
+  nsresult socketStatus = NS_OutputStreamStatus(out);
   if (StaticPrefs::network_http_retry_with_another_half_open() &&
       NS_FAILED(socketStatus) && socketStatus != NS_BASE_STREAM_WOULD_BLOCK) {
     if (isPrimary) {

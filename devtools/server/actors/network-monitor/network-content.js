@@ -124,7 +124,7 @@ class NetworkContentActor extends Actor {
         channel.QueryInterface(Ci.nsIUploadChannel2);
         const bodyStream = Cc[
           "@mozilla.org/io/string-input-stream;1"
-        ].createInstance(Ci.nsIStringInputStream);
+        ].createInstance(Ci.nsIStringInputStream153);
         bodyStream.setByteStringData(body);
         channel.explicitSetUploadStream(bodyStream, null, -1, method, false);
       }

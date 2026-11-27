@@ -1432,7 +1432,8 @@ static nsresult WriteStencil(nsIObjectOutputStream* aStream,
   nsresult rv = aStream->Write32(size);
   if (NS_SUCCEEDED(rv)) {
     // Ideally we could just pass "buffer" here.  See bug 1566574.
-    rv = aStream->WriteBytes(Span(buffer.begin(), size));
+    rv = aStream->WriteBytes(reinterpret_cast<const char*>(buffer.begin()),
+                             uint32_t(size));
   }
 
   return rv;

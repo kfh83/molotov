@@ -22,7 +22,8 @@ already_AddRefed<FileDescriptorOutputStream> FileDescriptorOutputStream::Create(
   return stream.forget();
 }
 
-NS_IMPL_ISUPPORTS(FileDescriptorOutputStream, nsIOutputStream);
+NS_IMPL_ISUPPORTS(FileDescriptorOutputStream, nsIOutputStream,
+                  nsIOutputStream153);
 
 NS_IMETHODIMP
 FileDescriptorOutputStream::Close() {

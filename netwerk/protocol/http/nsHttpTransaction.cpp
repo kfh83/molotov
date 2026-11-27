@@ -350,7 +350,7 @@ nsresult nsHttpTransaction::Init(
 
   if (mHasRequestBody) {
     // wrap the headers and request body in a multiplexed input stream.
-    RefPtr<nsMultiplexInputStream> multi = new nsMultiplexInputStream();
+    nsCOMPtr<nsIMultiplexInputStream> multi = new nsMultiplexInputStream();
 
     rv = multi->AppendStream(headers);
     if (NS_FAILED(rv)) return rv;

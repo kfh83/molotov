@@ -350,7 +350,7 @@ function deserialize_from_escaped_string(str) {
   let pipe = Cc["@mozilla.org/pipe;1"].createInstance(Ci.nsIPipe);
   pipe.init(false, false, 0, 0xffffffff, null);
   objectOutStream.setOutputStream(pipe.outputStream);
-  objectOutStream.writeByteArray(data);
+  objectOutStream.writeByteArray(data, data.length);
   objectOutStream.close();
 
   let objectInStream = Cc["@mozilla.org/binaryinputstream;1"].createInstance(

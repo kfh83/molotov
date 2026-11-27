@@ -124,7 +124,8 @@ static nsresult ByteBufToStream(ByteBuf&& aBuf, nsIInputStream** aStream) {
 
   // stream takes ownership of buf and will free it on destruction.
   // This function cannot fail.
-  rv = stream->AdoptData(reinterpret_cast<char*>(aBuf.mData), aBuf.mLen);
+  rv = stream->AdoptData(reinterpret_cast<char*>(aBuf.mData),
+                         int32_t(aBuf.mLen));
   MOZ_ASSERT(CheckedInt32(aBuf.mLen).isValid(),
              "aBuf.mLen should fit in int32_t");
   aBuf.mData = nullptr;

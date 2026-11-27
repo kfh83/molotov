@@ -600,7 +600,8 @@ function createUpgradeHandlers({ writePayload = "hello" } = {}) {
     onOutputStreamReady(output) {
       try {
         const bos = new BinaryOutputStream(output);
-        bos.writeByteArray(new TextEncoder().encode(writePayload));
+        const payloadBytes = new TextEncoder().encode(writePayload);
+        bos.writeByteArray(payloadBytes, payloadBytes.length);
       } catch (e) {
         Assert.ok(false, `onOutputStreamReady threw: ${e}`);
       }

@@ -28,7 +28,8 @@ class StreamBufferSink;
 // This can be used to replace hand-rolled Read/AsyncWait() loops.  Because you
 // specify the expected size up front, the buffer is pre-allocated so wasteful
 // reallocations can be avoided.
-class FixedBufferOutputStream final : public nsIOutputStream {
+class FixedBufferOutputStream final : public nsIOutputStream,
+                                      public nsIOutputStream153 {
   template <typename T, typename... Args>
   friend RefPtr<T> MakeRefPtr(Args&&... aArgs);
 
@@ -55,7 +56,7 @@ class FixedBufferOutputStream final : public nsIOutputStream {
   nsDependentCSubstring WrittenData();
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 
  private:
   explicit FixedBufferOutputStream(UniquePtr<StreamBufferSink>&& aSink);

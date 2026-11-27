@@ -421,10 +421,11 @@ class nsSocketTransport final : public nsASocketHandler,
   bool mIsTRRConnection = false;
 };
 
-class nsSocketInputStream : public nsIAsyncInputStream {
+class nsSocketInputStream : public nsIAsyncInputStream,
+                            public nsIInputStream153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 
   explicit nsSocketInputStream(nsSocketTransport*);
@@ -461,10 +462,11 @@ class nsSocketInputStream : public nsIAsyncInputStream {
 
 //-----------------------------------------------------------------------------
 
-class nsSocketOutputStream : public nsIAsyncOutputStream {
+class nsSocketOutputStream : public nsIAsyncOutputStream,
+                             public nsIOutputStream153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_NSIASYNCOUTPUTSTREAM
 
   explicit nsSocketOutputStream(nsSocketTransport*);

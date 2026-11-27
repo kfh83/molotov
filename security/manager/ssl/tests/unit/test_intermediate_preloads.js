@@ -26,7 +26,7 @@ function getHashCommon(aStr, useBase64) {
   );
   hasher.init(Ci.nsICryptoHash.SHA256);
   let stringStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stringStream.setByteStringData(aStr);
   hasher.updateFromStream(stringStream, -1);

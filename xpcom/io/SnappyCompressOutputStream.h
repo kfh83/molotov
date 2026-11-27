@@ -14,6 +14,7 @@
 namespace mozilla {
 
 class SnappyCompressOutputStream final : public nsIOutputStream,
+                                         public nsIOutputStream153,
                                          protected detail::SnappyFrameUtils {
  public:
   // Maximum compression block size.
@@ -57,7 +58,7 @@ class SnappyCompressOutputStream final : public nsIOutputStream,
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 };
 
 }  // namespace mozilla

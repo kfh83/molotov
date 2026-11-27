@@ -25,11 +25,11 @@ function handleRequest(request, response) {
   response.processAsync();
 
   var part = bodyBytes.splice(0, 256);
-  bos.writeByteArray(part);
+  bos.writeByteArray(part, part.length);
 
   response.timer1 = new Timer(
     function () {
-      bos.writeByteArray(bodyBytes);
+      bos.writeByteArray(bodyBytes, bodyBytes.length);
     },
     1000,
     Ci.nsITimer.TYPE_ONE_SHOT

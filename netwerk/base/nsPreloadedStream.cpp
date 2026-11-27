@@ -5,14 +5,15 @@
 #include "nsPreloadedStream.h"
 #include "nsIRunnable.h"
 
+#include "nsStreamUtils.h"
 #include "nsThreadUtils.h"
 #include <algorithm>
 
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(nsPreloadedStream, nsIInputStream, nsIAsyncInputStream,
-                  nsIInputStreamCallback)
+NS_IMPL_ISUPPORTS(nsPreloadedStream, nsIInputStream, nsIInputStream153,
+                  nsIAsyncInputStream, nsIInputStreamCallback)
 
 nsPreloadedStream::nsPreloadedStream(nsIAsyncInputStream* aStream,
                                      const char* data, uint32_t datalen)
@@ -43,7 +44,7 @@ nsPreloadedStream::Available(uint64_t* _retval) {
 }
 
 NS_IMETHODIMP
-nsPreloadedStream::StreamStatus() { return mStream->StreamStatus(); }
+nsPreloadedStream::StreamStatus() { return NS_InputStreamStatus(mStream); }
 
 NS_IMETHODIMP
 nsPreloadedStream::Read(char* aBuf, uint32_t aCount, uint32_t* _retval) {

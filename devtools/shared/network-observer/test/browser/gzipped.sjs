@@ -16,7 +16,7 @@ function gzipCompressString(string, obs) {
   );
   const stringStream = Cc[
     "@mozilla.org/io/string-input-stream;1"
-  ].createInstance(Ci.nsIStringInputStream);
+  ].createInstance(Ci.nsIStringInputStream153);
   stringStream.setByteStringData(string);
   converter.onStartRequest(null, null);
   converter.onDataAvailable(null, stringStream, 0, string.length);

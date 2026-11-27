@@ -30,7 +30,7 @@ function generateHash(aString, hashAlg) {
   cryptoHash.init(hashAlg);
   const stringStream = Cc[
     "@mozilla.org/io/string-input-stream;1"
-  ].createInstance(Ci.nsIStringInputStream);
+  ].createInstance(Ci.nsIStringInputStream153);
   stringStream.setByteStringData(aString);
   cryptoHash.updateFromStream(stringStream, -1);
   // base64 allows the '/' char, but we can't use it for filenames.

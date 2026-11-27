@@ -119,11 +119,11 @@ nsresult NS_NewUnicharInputStream(nsIInputStream* aStreamToWrap,
   // Create converter input stream
   RefPtr it = mozilla::MakeRefPtr<nsConverterInputStream>();
   nsresult rv = it->Init(aStreamToWrap, "UTF-8", STRING_BUFFER_SIZE,
-                         nsIConverterInputStream::ERRORS_ARE_FATAL);
+                         nsIConverterInputStream153::ERRORS_ARE_FATAL);
   if (NS_FAILED(rv)) {
     return rv;
   }
 
-  it.forget(aResult);
+  *aResult = static_cast<nsIConverterInputStream*>(it.forget().take());
   return NS_OK;
 }

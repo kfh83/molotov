@@ -559,11 +559,13 @@ nsUrlClassifierStreamUpdater::UpdateError(nsresult result) {
 nsresult nsUrlClassifierStreamUpdater::AddRequestBody(
     const nsACString& aRequestBody) {
   nsresult rv;
-  nsCOMPtr<nsIStringInputStream> strStream =
+  nsCOMPtr<nsIInputStream> strStream =
       do_CreateInstance(NS_STRINGINPUTSTREAM_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIStringInputStream153> stringStream = do_QueryInterface(strStream);
+  NS_ENSURE_TRUE(stringStream, NS_ERROR_NO_INTERFACE);
 
-  rv = strStream->SetByteStringData(aRequestBody);
+  rv = stringStream->SetByteStringData(aRequestBody);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIUploadChannel> uploadChannel = do_QueryInterface(mChannel, &rv);

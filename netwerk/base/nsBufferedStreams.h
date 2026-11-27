@@ -21,10 +21,10 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
-class nsBufferedStream : public nsISeekableStream {
+class nsBufferedStream : public nsISeekableStream, public nsISeekableStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
 
   nsBufferedStream() = default;
@@ -71,6 +71,7 @@ class nsBufferedInputStream final : public nsBufferedStream,
                                     public nsIStreamBufferAccess,
                                     public nsIIPCSerializableInputStream,
                                     public nsIAsyncInputStream,
+                                    public nsIInputStream153,
                                     public nsIInputStreamCallback,
                                     public nsICloneableInputStream,
                                     public nsIInputStreamLength,
@@ -78,7 +79,7 @@ class nsBufferedInputStream final : public nsBufferedStream,
                                     public nsIInputStreamLengthCallback {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIBUFFEREDINPUTSTREAM
   NS_DECL_NSISTREAMBUFFERACCESS
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
@@ -138,10 +139,11 @@ class nsBufferedInputStream final : public nsBufferedStream,
 class nsBufferedOutputStream : public nsBufferedStream,
                                public nsISafeOutputStream,
                                public nsIBufferedOutputStream,
-                               public nsIStreamBufferAccess {
+                               public nsIStreamBufferAccess,
+                               public nsIOutputStream153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_NSISAFEOUTPUTSTREAM
   NS_DECL_NSIBUFFEREDOUTPUTSTREAM
   NS_DECL_NSISTREAMBUFFERACCESS

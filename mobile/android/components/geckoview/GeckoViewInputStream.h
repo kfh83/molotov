@@ -10,9 +10,10 @@
 #include "nsIAndroidContentInputStream.h"
 #include "nsIInputStream.h"
 
-class GeckoViewInputStream : public nsIAndroidContentInputStream {
+class GeckoViewInputStream : public nsIAndroidContentInputStream,
+                             public nsIInputStream153 {
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIANDROIDCONTENTINPUTSTREAM
 
   GeckoViewInputStream() = default;

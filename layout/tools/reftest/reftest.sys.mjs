@@ -254,7 +254,7 @@ function InitAndStartRefTests() {
       g.logFile = Cc[
         "@mozilla.org/intl/converter-output-stream;1"
       ].createInstance(Ci.nsIConverterOutputStream);
-      g.logFile.init(out, null);
+      g.logFile.init(out, null, 0, 0x0000);
     }
   } catch (e) {}
 

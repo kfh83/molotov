@@ -96,7 +96,7 @@ function doHashStream(algo, value, cmp) {
   hash.initWithString(algo);
 
   let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setUTF8Data(value);
   hash.updateFromStream(stream, stream.available());

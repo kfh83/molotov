@@ -14,7 +14,8 @@
 namespace mozilla {
 namespace devtools {
 
-class FileDescriptorOutputStream final : public nsIOutputStream {
+class FileDescriptorOutputStream final : public nsIOutputStream,
+                                         public nsIOutputStream153 {
  private:
   PRFileDesc* fd;
 
@@ -28,7 +29,7 @@ class FileDescriptorOutputStream final : public nsIOutputStream {
   virtual ~FileDescriptorOutputStream() = default;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 };
 
 }  // namespace devtools

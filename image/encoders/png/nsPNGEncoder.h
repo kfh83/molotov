@@ -24,13 +24,13 @@
 // Provides PNG encoding functionality. Use InitFromData() to do the
 // encoding. See that function definition for encoding options.
 
-class nsPNGEncoder final : public imgIEncoder {
+class nsPNGEncoder final : public imgIEncoder, public nsIInputStream153 {
   typedef mozilla::ReentrantMonitor ReentrantMonitor;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_IMGIENCODER
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 
   nsPNGEncoder();

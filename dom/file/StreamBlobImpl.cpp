@@ -191,7 +191,7 @@ void StreamBlobImpl::MaybeRegisterMemoryReporter() {
 
 nsresult StreamBlobImpl::CollectReports(nsIHandleReportCallback* aHandleReport,
                                         nsISupports* aData, bool aAnonymize) {
-  nsCOMPtr<nsIStringInputStream> stringInputStream =
+  nsCOMPtr<nsIStringInputStream153> stringInputStream =
       do_QueryInterface(mInputStream);
   if (!stringInputStream) {
     return NS_OK;
@@ -212,7 +212,7 @@ size_t StreamBlobImpl::GetAllocationSize() const {
   // implementation.
   JS::AutoSuppressGCAnalysis nogc;
 
-  nsCOMPtr<nsIStringInputStream> stringInputStream =
+  nsCOMPtr<nsIStringInputStream153> stringInputStream =
       do_QueryInterface(mInputStream);
   if (!stringInputStream) {
     return 0;

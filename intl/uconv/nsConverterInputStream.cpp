@@ -13,8 +13,17 @@ using namespace mozilla;
 
 #define CONVERTER_BUFFER_SIZE 8192
 
-NS_IMPL_ISUPPORTS(nsConverterInputStream, nsIConverterInputStream,
-                  nsIUnicharInputStream, nsIUnicharLineInputStream)
+NS_INTERFACE_MAP_BEGIN(nsConverterInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIConverterInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIConverterInputStream153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIUnicharInputStream,
+                                   nsIConverterInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIUnicharLineInputStream)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIConverterInputStream)
+NS_INTERFACE_MAP_END
+
+NS_IMPL_ADDREF(nsConverterInputStream)
+NS_IMPL_RELEASE(nsConverterInputStream)
 
 NS_IMETHODIMP
 nsConverterInputStream::Init(nsIInputStream* aStream, const char* aCharset,
@@ -130,7 +139,8 @@ nsConverterInputStream::ReadSegments(nsWriteUnicharSegmentFun aWriter,
 
   while (codeUnitsToWrite) {
     nsresult rv =
-        aWriter(this, aClosure, mUnicharData.Elements() + mUnicharDataOffset,
+        aWriter(static_cast<nsIConverterInputStream*>(this), aClosure,
+                mUnicharData.Elements() + mUnicharDataOffset,
                 totalCodeUnitsWritten, codeUnitsToWrite, &codeUnitsWritten);
     if (NS_FAILED(rv)) {
       // don't propagate errors to the caller

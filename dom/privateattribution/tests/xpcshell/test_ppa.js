@@ -773,7 +773,7 @@ class MockOHTTPBackend {
       Ci.nsIBinaryOutputStream
     );
     bstream.setOutputStream(response.bodyOutputStream);
-    bstream.writeByteArray(encResponse);
+    bstream.writeByteArray(encResponse, encResponse.length);
     response.finish();
   }
 }

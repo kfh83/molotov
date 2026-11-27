@@ -60,7 +60,7 @@ nsDependentCSubstring FixedBufferOutputStream::WrittenData() {
   return mSink->Slice(mOffset);
 }
 
-NS_IMPL_ISUPPORTS(FixedBufferOutputStream, nsIOutputStream)
+NS_IMPL_ISUPPORTS(FixedBufferOutputStream, nsIOutputStream, nsIOutputStream153)
 
 NS_IMETHODIMP
 FixedBufferOutputStream::Close() {

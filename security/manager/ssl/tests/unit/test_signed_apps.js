@@ -76,7 +76,7 @@ function tamper(inFilePath, outFilePath, modifications, newEntries) {
     // Now, append any new entries to the end
     newEntries.forEach(function (newEntry) {
       let sis = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-        Ci.nsIStringInputStream
+        Ci.nsIStringInputStream153
       );
       try {
         sis.setByteStringData(newEntry.content);
@@ -109,7 +109,7 @@ function truncateEntry(entry, entryInput) {
   }
 
   let content = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   content.setByteStringData("");
 

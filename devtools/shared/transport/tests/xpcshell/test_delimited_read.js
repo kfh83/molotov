@@ -4,11 +4,7 @@
 
 const StreamUtils = require("resource://devtools/shared/transport/stream-utils.js");
 
-const StringInputStream = Components.Constructor(
-  "@mozilla.org/io/string-input-stream;1",
-  "nsIStringInputStream",
-  "setByteStringData"
-);
+const StringInputStream = Components.Constructor("@mozilla.org/io/string-input-stream;1", "nsIStringInputStream153", "setByteStringData");
 
 function run_test() {
   add_task(async function () {

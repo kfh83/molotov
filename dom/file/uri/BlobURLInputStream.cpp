@@ -21,6 +21,7 @@ NS_IMPL_RELEASE(BlobURLInputStream);
 
 NS_INTERFACE_MAP_BEGIN(BlobURLInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStreamLength)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncInputStreamLength)
@@ -86,7 +87,7 @@ NS_IMETHODIMP BlobURLInputStream::StreamStatus() {
 
   if (mState == State::READY) {
     MOZ_ASSERT(mAsyncInputStream);
-    return mAsyncInputStream->StreamStatus();
+    return NS_InputStreamStatus(mAsyncInputStream);
   }
 
   return NS_OK;

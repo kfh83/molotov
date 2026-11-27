@@ -18,12 +18,14 @@ class CacheFile;
 class CacheOutputCloseListener;
 
 class CacheFileOutputStream : public nsIAsyncOutputStream,
+                              public nsIOutputStream153,
                               public nsISeekableStream,
+                              public nsISeekableStream153,
                               public CacheFileChunkListener {
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_NSIASYNCOUTPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
 
  public:

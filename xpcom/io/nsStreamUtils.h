@@ -176,6 +176,19 @@ extern bool NS_InputStreamIsBuffered(nsIInputStream* aInputStream);
 extern bool NS_OutputStreamIsBuffered(nsIOutputStream* aOutputStream);
 
 /**
+ * Returns the stream's status as nsIInputStream153::StreamStatus reports it.
+ * Streams that only implement the 52 nsIInputStream report the status of
+ * Available() instead, with NS_BASE_STREAM_WOULD_BLOCK treated as NS_OK.
+ */
+extern nsresult NS_InputStreamStatus(nsIInputStream* aInputStream);
+
+/**
+ * Returns the stream's status as nsIOutputStream153::StreamStatus reports it,
+ * or NS_OK for streams that only implement the 52 nsIOutputStream.
+ */
+extern nsresult NS_OutputStreamStatus(nsIOutputStream* aOutputStream);
+
+/**
  * This function is intended to be passed to nsIInputStream::ReadSegments to
  * copy data from the nsIInputStream into a nsIOutputStream passed as the
  * aClosure parameter to the ReadSegments function.

@@ -210,7 +210,7 @@ function handleRequest(request, response) {
 
   function fontWrite(data) {
     var stream = new BinaryOutputStream(response.bodyOutputStream);
-    stream.writeByteArray(data);
+    stream.writeByteArray(data, data.length);
   }
 
   const nsITimer = Components.interfaces.nsITimer;

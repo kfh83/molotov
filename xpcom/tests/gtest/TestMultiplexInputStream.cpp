@@ -44,7 +44,7 @@ TEST(MultiplexInputStream, Seek_SET)
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_TRUE(multiplexStream);
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(stream);
 
   rv = multiplexStream->AppendStream(inputStream1);
@@ -153,7 +153,7 @@ TEST(MultiplexInputStream, Seek_CUR)
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_TRUE(multiplexStream);
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(stream);
 
   rv = multiplexStream->AppendStream(inputStream1);
@@ -245,7 +245,7 @@ TEST(MultiplexInputStream, Seek_END)
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_TRUE(multiplexStream);
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(stream);
 
   rv = multiplexStream->AppendStream(inputStream1);
@@ -321,7 +321,7 @@ static already_AddRefed<nsIInputStream> CreateStreamHelper() {
   RefPtr inputStream3 = mozilla::MakeRefPtr<testing::AsyncStringStream>(buf3);
   multiplexStream->AppendStream(inputStream3);
 
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   return stream.forget();
 }
 
@@ -348,7 +348,7 @@ TEST(MultiplexInputStream, AsyncWait_withEventTarget)
   ASSERT_TRUE(!!ais);
 
   RefPtr cb = mozilla::MakeRefPtr<testing::InputStreamCallback>();
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   ASSERT_EQ(NS_OK, ais->AsyncWait(cb, 0, 0, thread));
 
@@ -388,7 +388,7 @@ TEST(MultiplexInputStream, AsyncWait_withEventTarget_closureOnly)
   ASSERT_TRUE(!!ais);
 
   RefPtr cb = mozilla::MakeRefPtr<testing::InputStreamCallback>();
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   ASSERT_EQ(NS_OK, ais->AsyncWait(cb, nsIAsyncInputStream::WAIT_CLOSURE_ONLY, 0,
                                   thread));
@@ -404,7 +404,7 @@ TEST(MultiplexInputStream, AsyncWait_withEventTarget_closureOnly)
   ASSERT_TRUE(cb->Called());
 }
 
-class ClosedStream final : public nsIInputStream {
+class ClosedStream final : public nsIInputStream, public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
@@ -441,9 +441,9 @@ class ClosedStream final : public nsIInputStream {
   ~ClosedStream() = default;
 };
 
-NS_IMPL_ISUPPORTS(ClosedStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(ClosedStream, nsIInputStream, nsIInputStream153)
 
-class AsyncStream final : public nsIAsyncInputStream {
+class AsyncStream final : public nsIAsyncInputStream, public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
@@ -504,9 +504,10 @@ class AsyncStream final : public nsIAsyncInputStream {
   uint64_t mSize;
 };
 
-NS_IMPL_ISUPPORTS(AsyncStream, nsIInputStream, nsIAsyncInputStream)
+NS_IMPL_ISUPPORTS(AsyncStream, nsIInputStream, nsIInputStream153,
+                  nsIAsyncInputStream)
 
-class BlockingStream final : public nsIInputStream {
+class BlockingStream final : public nsIInputStream, public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
@@ -544,14 +545,14 @@ class BlockingStream final : public nsIInputStream {
   ~BlockingStream() = default;
 };
 
-NS_IMPL_ISUPPORTS(BlockingStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(BlockingStream, nsIInputStream, nsIInputStream153)
 
 TEST(MultiplexInputStream, Available)
 {
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
 
-  nsCOMPtr<nsIInputStream> s = do_QueryInterface(multiplexStream);
+  nsCOMPtr<nsIInputStream> s = multiplexStream;
   ASSERT_TRUE(!!s);
 
   nsCOMPtr<nsIAsyncInputStream> as = do_QueryInterface(multiplexStream);
@@ -607,7 +608,8 @@ TEST(MultiplexInputStream, Available)
   ASSERT_EQ(buffer.Length(), length);
 }
 
-class NonBufferableStringStream final : public nsIInputStream {
+class NonBufferableStringStream final : public nsIInputStream,
+                                        public nsIInputStream153 {
   nsCOMPtr<nsIInputStream> mStream;
 
  public:
@@ -621,7 +623,7 @@ class NonBufferableStringStream final : public nsIInputStream {
   Available(uint64_t* aLength) override { return mStream->Available(aLength); }
 
   NS_IMETHOD
-  StreamStatus() override { return mStream->StreamStatus(); }
+  StreamStatus() override { return NS_InputStreamStatus(mStream); }
 
   NS_IMETHOD
   Read(char* aBuffer, uint32_t aCount, uint32_t* aReadCount) override {
@@ -646,14 +648,14 @@ class NonBufferableStringStream final : public nsIInputStream {
   ~NonBufferableStringStream() = default;
 };
 
-NS_IMPL_ISUPPORTS(NonBufferableStringStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(NonBufferableStringStream, nsIInputStream, nsIInputStream153)
 
 TEST(MultiplexInputStream, Bufferable)
 {
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
 
-  nsCOMPtr<nsIInputStream> s = do_QueryInterface(multiplexStream);
+  nsCOMPtr<nsIInputStream> s = multiplexStream;
   ASSERT_TRUE(!!s);
 
   nsCString buf1;
@@ -672,7 +674,7 @@ TEST(MultiplexInputStream, Bufferable)
   rv = multiplexStream->AppendStream(inputStream2);
   ASSERT_NS_SUCCEEDED(rv);
 
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(!!stream);
 
   char buf3[1024];
@@ -846,7 +848,7 @@ void TestMultiplexStreamReadWhileWaiting(nsIAsyncInputStream* pipeIn,
   // available when checked in the MultiplexInputStream's callback, and was
   // skipped over.
 
-  nsCOMPtr<nsIThread> mainThread = NS_GetCurrentThread();
+  nsCOMPtr<nsIThread153> mainThread = NS_GetCurrentThread();
 
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
@@ -958,7 +960,7 @@ TEST(MultiplexInputStream, Seek_CUR_Backward_To_Start)
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_TRUE(multiplexStream);
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(stream);
 
   rv = multiplexStream->AppendStream(inputStream1);
@@ -1023,7 +1025,7 @@ TEST(MultiplexInputStream, Seek_SET_To_Start_After_Reading_Available)
   nsCOMPtr<nsIMultiplexInputStream> multiplexStream =
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_TRUE(multiplexStream);
-  nsCOMPtr<nsIInputStream> stream(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> stream(multiplexStream);
   ASSERT_TRUE(stream);
 
   rv = multiplexStream->AppendStream(inputStream1);

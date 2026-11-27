@@ -77,7 +77,7 @@ function async_write_file(aContractId, aDeferOpen) {
   // Finally, we need an input stream to take data from.
   const TEST_DATA = "this is a test string";
   let istream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   istream.setByteStringData(TEST_DATA);
 
@@ -113,7 +113,7 @@ function test_async_copy() {
     if (isBuffered) {
       // String input streams are buffered
       let istream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-        Ci.nsIStringInputStream
+        Ci.nsIStringInputStream153
       );
       istream.setByteStringData(data);
       return istream;
@@ -440,7 +440,7 @@ function test_asyncFetch_with_nsIFile() {
 function test_asyncFetch_with_nsIInputString() {
   const TEST_DATA = "this is a test string";
   let istream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   istream.setByteStringData(TEST_DATA);
 
@@ -665,7 +665,7 @@ function test_readInputStreamToString_no_input_stream() {
 function test_readInputStreamToString_no_bytes_arg() {
   const TEST_DATA = "this is a test string";
   let istream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   istream.setByteStringData(TEST_DATA);
 
@@ -695,7 +695,7 @@ function test_readInputStreamToString_blocking_stream() {
 function test_readInputStreamToString_too_many_bytes() {
   const TEST_DATA = "this is a test string";
   let istream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   istream.setByteStringData(TEST_DATA);
 
@@ -715,7 +715,7 @@ function test_readInputStreamToString_with_charset() {
   const TEST_DATA_SJIS = "\x82\x4f\x82\x50\x82\x51\x82\x52";
 
   let istream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
 
   istream.setByteStringData(TEST_DATA_UTF8);
@@ -742,7 +742,7 @@ function test_readInputStreamToString_invalid_sequence() {
   const TEST_DATA_UTF8 = "\xaa\xaa\xaa\xaa";
 
   let istream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
 
   istream.setByteStringData(TEST_DATA_UTF8);

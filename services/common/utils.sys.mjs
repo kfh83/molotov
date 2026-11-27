@@ -650,7 +650,7 @@ export var CommonUtils = {
     }
 
     let is = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-      Ci.nsIStringInputStream
+      Ci.nsIStringInputStream153
     );
     is.setByteStringData(s);
 

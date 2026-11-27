@@ -16,7 +16,7 @@ using namespace mozilla;
 using namespace mozilla::image;
 
 NS_IMPL_ISUPPORTS(nsICOEncoder, imgIEncoder, nsIInputStream,
-                  nsIAsyncInputStream)
+                  nsIInputStream153, nsIAsyncInputStream)
 
 nsICOEncoder::nsICOEncoder()
     : mICOFileHeader{},

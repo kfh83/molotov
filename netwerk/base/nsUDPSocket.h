@@ -114,10 +114,10 @@ class nsUDPMessage : public nsIUDPMessage {
 
 //-----------------------------------------------------------------------------
 
-class nsUDPOutputStream : public nsIOutputStream {
+class nsUDPOutputStream : public nsIOutputStream, public nsIOutputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 
   nsUDPOutputStream(nsUDPSocket* aSocket, PRNetAddr& aPrClientAddr);
 

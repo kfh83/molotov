@@ -22,7 +22,7 @@ function decodeString(data, charset) {
   // This could be simpler if we assumed the charset is only ever UTF-8.
   // It's unclear to me how willing we are to assume this, though...
   let stringStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stringStream.setByteStringData(data);
 
@@ -324,7 +324,7 @@ RESTRequest.prototype = {
       }
 
       let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-        Ci.nsIStringInputStream
+        Ci.nsIStringInputStream153
       );
       stream.setByteStringData(data);
 

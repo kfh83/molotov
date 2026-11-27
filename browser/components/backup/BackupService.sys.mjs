@@ -592,7 +592,7 @@ export class FileWriterStream {
    *   The bytes to stream to the destination file.
    */
   write(chunk) {
-    this.#binStream.writeByteArray(chunk);
+    this.#binStream.writeByteArray(chunk, chunk.length);
   }
 
   /**

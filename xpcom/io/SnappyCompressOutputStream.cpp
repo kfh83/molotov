@@ -10,7 +10,8 @@
 
 namespace mozilla {
 
-NS_IMPL_ISUPPORTS(SnappyCompressOutputStream, nsIOutputStream);
+NS_IMPL_ISUPPORTS(SnappyCompressOutputStream, nsIOutputStream,
+                  nsIOutputStream153);
 
 // static
 const size_t SnappyCompressOutputStream::kMaxBlockSize = snappy::kBlockSize;
@@ -79,7 +80,7 @@ SnappyCompressOutputStream::StreamStatus() {
   if (!mBaseStream) {
     return NS_BASE_STREAM_CLOSED;
   }
-  return mBaseStream->StreamStatus();
+  return NS_OutputStreamStatus(mBaseStream);
 }
 
 NS_IMETHODIMP

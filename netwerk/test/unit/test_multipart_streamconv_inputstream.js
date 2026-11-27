@@ -29,7 +29,7 @@ add_task(async function test_inputstream() {
   let httpChan = make_channel(uri);
 
   let inputStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
 
   inputStream.setUTF8Data(multipartBody);

@@ -20,7 +20,7 @@ extern "C" {
 using namespace mozilla;
 
 NS_IMPL_ISUPPORTS(nsJPEGEncoder, imgIEncoder, nsIInputStream,
-                  nsIAsyncInputStream)
+                  nsIInputStream153, nsIAsyncInputStream)
 
 class nsJPEGEncoderInternal {
   friend class nsJPEGEncoder;

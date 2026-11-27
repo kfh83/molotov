@@ -16,7 +16,8 @@ using mozilla::SpinEventLoopUntil;
 namespace {
 
 class SeekableLengthInputStream final : public testing::LengthInputStream,
-                                        public nsISeekableStream {
+                                        public nsISeekableStream,
+                                        public nsISeekableStream153 {
  public:
   SeekableLengthInputStream(const nsACString& aBuffer,
                             bool aIsInputStreamLength,
@@ -52,7 +53,8 @@ class SeekableLengthInputStream final : public testing::LengthInputStream,
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(SeekableLengthInputStream,
-                            testing::LengthInputStream, nsISeekableStream)
+                            testing::LengthInputStream, nsISeekableStream,
+                            nsISeekableStream153)
 
 }  // namespace
 

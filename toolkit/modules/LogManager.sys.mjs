@@ -77,7 +77,7 @@ class StorageStreamAppender extends Log.Appender {
           "@mozilla.org/intl/converter-output-stream;1"
         ].createInstance(Ci.nsIConverterOutputStream);
       }
-      this._converterStream.init(this._outputStream, "UTF-8");
+      this._converterStream.init(this._outputStream, "UTF-8", 0, 0x0000);
     }
     return this._converterStream;
   }

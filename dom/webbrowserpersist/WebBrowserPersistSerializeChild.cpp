@@ -13,7 +13,8 @@ namespace mozilla {
 
 NS_IMPL_ISUPPORTS(WebBrowserPersistSerializeChild,
                   nsIWebBrowserPersistWriteCompletion,
-                  nsIWebBrowserPersistURIMap, nsIOutputStream)
+                  nsIWebBrowserPersistURIMap, nsIOutputStream,
+                  nsIOutputStream153)
 
 WebBrowserPersistSerializeChild::WebBrowserPersistSerializeChild(
     const WebBrowserPersistURIMap& aMap)

@@ -84,11 +84,12 @@ class DataPipeReceiver;
 
 // Helper class for streaming data to another process.
 class DataPipeSender final : public nsIAsyncOutputStream,
+                             public nsIOutputStream153,
                              public data_pipe_detail::DataPipeBase {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_DATAPIPESENDER_IID)
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_NSIASYNCOUTPUTSTREAM
 
  private:
@@ -117,12 +118,13 @@ class DataPipeSender final : public nsIAsyncOutputStream,
 
 // Helper class for streaming data from another process.
 class DataPipeReceiver final : public nsIAsyncInputStream,
+                               public nsIInputStream153,
                                public nsIIPCSerializableInputStream,
                                public data_pipe_detail::DataPipeBase {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_DATAPIPERECEIVER_IID)
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
 

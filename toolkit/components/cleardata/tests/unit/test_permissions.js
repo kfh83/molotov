@@ -573,7 +573,7 @@ add_task(async function test_clear_site_permissions_preserves_defaults() {
   let conv = Cc["@mozilla.org/intl/converter-output-stream;1"].createInstance(
     Ci.nsIConverterOutputStream
   );
-  conv.init(ostream, "UTF-8");
+  conv.init(ostream, "UTF-8", 0, 0x0000);
   conv.writeString("host\tuitour\t1\texample.org\n");
   ostream.close();
 

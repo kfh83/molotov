@@ -1411,7 +1411,7 @@ nsresult nsCSPContext::SendReportsToURIs(
     NS_ENSURE_SUCCESS(rv, rv);
 
     // wire in the string input stream to send the report
-    nsCOMPtr<nsIStringInputStream> sis(
+    nsCOMPtr<nsIStringInputStream153> sis(
         do_CreateInstance(NS_STRINGINPUTSTREAM_CONTRACTID));
     NS_ASSERTION(sis,
                  "nsIStringInputStream is needed but not available to send CSP "
@@ -1427,7 +1427,9 @@ nsresult nsCSPContext::SendReportsToURIs(
       continue;
     }
 
-    rv = uploadChannel->SetUploadStream(sis, "application/csp-report"_ns, -1);
+    nsCOMPtr<nsIInputStream> sisStream = do_QueryInterface(sis);
+    rv = uploadChannel->SetUploadStream(sisStream, "application/csp-report"_ns,
+                                        -1);
     NS_ENSURE_SUCCESS(rv, rv);
 
     // if this is an HTTP channel, set the request method to post

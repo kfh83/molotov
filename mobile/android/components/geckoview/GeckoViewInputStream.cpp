@@ -9,7 +9,7 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(GeckoViewInputStream, nsIInputStream,
+NS_IMPL_ISUPPORTS(GeckoViewInputStream, nsIInputStream, nsIInputStream153,
                   nsIAndroidContentInputStream);
 
 NS_IMETHODIMP

@@ -27,6 +27,7 @@
 #include "mozilla/glean/LibjarMetrics.h"
 #include "private/pprio.h"
 #include "nsInputStreamPump.h"
+#include "nsStreamUtils.h"
 #include "nsThreadUtils.h"
 #include "nsJARProtocolHandler.h"
 
@@ -65,10 +66,10 @@ static LazyLogModule gJarProtocolLog("nsJarProtocol");
 // this class allows us to do some extra work on the stream transport thread.
 //-----------------------------------------------------------------------------
 
-class nsJARInputThunk : public nsIInputStream {
+class nsJARInputThunk : public nsIInputStream, public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 
   nsJARInputThunk(nsIZipReader* zipReader, const nsACString& jarEntry,
                   bool usingJarCache)
@@ -93,7 +94,7 @@ class nsJARInputThunk : public nsIInputStream {
   int64_t mContentLength;
 };
 
-NS_IMPL_ISUPPORTS(nsJARInputThunk, nsIInputStream)
+NS_IMPL_ISUPPORTS(nsJARInputThunk, nsIInputStream, nsIInputStream153)
 
 nsresult nsJARInputThunk::Init() {
   if (!mJarReader) {
@@ -134,7 +135,7 @@ nsJARInputThunk::Available(uint64_t* avail) {
 }
 
 NS_IMETHODIMP
-nsJARInputThunk::StreamStatus() { return mJarStream->StreamStatus(); }
+nsJARInputThunk::StreamStatus() { return NS_InputStreamStatus(mJarStream); }
 
 NS_IMETHODIMP
 nsJARInputThunk::Read(char* buf, uint32_t count, uint32_t* countRead) {

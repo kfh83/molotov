@@ -65,7 +65,7 @@ void WebExecutorSupport::CompleteWithError(java::GeckoResult::Param aResult,
   aResult->CompleteExceptionally(error.Cast<jni::Throwable>());
 }
 
-class ByteBufferStream final : public nsIInputStream {
+class ByteBufferStream final : public nsIInputStream, public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
@@ -131,7 +131,7 @@ class ByteBufferStream final : public nsIInputStream {
   bool mClosed;
 };
 
-NS_IMPL_ISUPPORTS(ByteBufferStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(ByteBufferStream, nsIInputStream, nsIInputStream153)
 
 class LoaderListener final : public GeckoViewStreamListener {
  public:

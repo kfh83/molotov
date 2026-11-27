@@ -13,7 +13,7 @@ async function runTest(input, url) {
   await BrowserTestUtils.browserLoaded(browser);
 
   let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(input);
 
@@ -80,7 +80,7 @@ add_task(async function test_broadcast_inputStream_fails() {
     "http://example.com/browser/dom/base/test/empty.html",
     async browser => {
       let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-        Ci.nsIStringInputStream
+        Ci.nsIStringInputStream153
       );
       stream.setByteStringData("hello");
 

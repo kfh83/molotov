@@ -130,7 +130,7 @@ function runTest(win, expectSystem) {
     }
 
     let istream = Cc["@mozilla.org/io/string-input-stream;1"].
-                  createInstance(Ci.nsIStringInputStream);
+                  createInstance(Ci.nsIStringInputStream153);
     for (let charset of [null, "UTF-8"]) {
       istream.setByteStringData(t.input);
       is(serializer.serializeToString(parser.parseFromStream(istream, charset, t.input.length, t.type)),

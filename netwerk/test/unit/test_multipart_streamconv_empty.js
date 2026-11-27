@@ -16,7 +16,7 @@ add_task(async function test_empty() {
   channel.loadInfo = httpChan.loadInfo;
 
   let inputStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   inputStream.setUTF8Data(""); // Pass an empty string
 

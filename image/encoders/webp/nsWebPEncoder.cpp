@@ -16,7 +16,7 @@ using namespace mozilla;
 // static LazyLogModule sWEBPEncoderLog("WEBPEncoder");
 
 NS_IMPL_ISUPPORTS(nsWebPEncoder, imgIEncoder, nsIInputStream,
-                  nsIAsyncInputStream)
+                  nsIInputStream153, nsIAsyncInputStream)
 
 nsWebPEncoder::nsWebPEncoder()
     : mFinished(false),

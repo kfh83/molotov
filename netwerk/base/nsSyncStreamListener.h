@@ -13,13 +13,14 @@
 //-----------------------------------------------------------------------------
 
 class nsSyncStreamListener final : public nsISyncStreamListener,
-                                   public nsIInputStream {
+                                   public nsIInputStream,
+                                   public nsIInputStream153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIREQUESTOBSERVER
   NS_DECL_NSISTREAMLISTENER
   NS_DECL_NSISYNCSTREAMLISTENER
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 
  private:
   // Factory method:

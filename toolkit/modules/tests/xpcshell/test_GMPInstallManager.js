@@ -1726,7 +1726,7 @@ mockRequest.prototype = {
 function createNewZipFile(zipName, data) {
   // Create a zip file which will be used for extracting
   let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(data);
   let zipWriter = Cc["@mozilla.org/zipwriter;1"].createInstance(

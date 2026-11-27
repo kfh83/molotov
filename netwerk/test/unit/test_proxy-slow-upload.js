@@ -68,7 +68,7 @@ add_task(async function test_slow_upload() {
 
         let sstream = Cc[
           "@mozilla.org/io/string-input-stream;1"
-        ].createInstance(Ci.nsIStringInputStream);
+        ].createInstance(Ci.nsIStringInputStream153);
         sstream.setByteStringData(CONTENT);
 
         let mime = Cc[

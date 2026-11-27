@@ -108,7 +108,7 @@ class SetSocketOptionRunnable : public Runnable {
 //-----------------------------------------------------------------------------
 // nsUDPOutputStream impl
 //-----------------------------------------------------------------------------
-NS_IMPL_ISUPPORTS(nsUDPOutputStream, nsIOutputStream)
+NS_IMPL_ISUPPORTS(nsUDPOutputStream, nsIOutputStream, nsIOutputStream153)
 
 nsUDPOutputStream::nsUDPOutputStream(nsUDPSocket* aSocket,
                                      PRNetAddr& aPrClientAddr)

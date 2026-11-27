@@ -14,7 +14,9 @@ NS_IMPL_RELEASE(DecryptingInputStreamBase);
 
 NS_INTERFACE_MAP_BEGIN(DecryptingInputStreamBase)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsISeekableStream)
+  NS_INTERFACE_MAP_ENTRY(nsISeekableStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICloneableInputStream,
                                      mBaseCloneableInputStream || !mBlockSize)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(
@@ -58,7 +60,8 @@ void DecryptingInputStreamBase::Init(
 
 NS_IMETHODIMP DecryptingInputStreamBase::Read(char* aBuf, uint32_t aCount,
                                               uint32_t* aBytesReadOut) {
-  return ReadSegments(NS_CopySegmentToBuffer, aBuf, aCount, aBytesReadOut);
+  return static_cast<nsIInputStream*>(this)->ReadSegments(
+      NS_CopySegmentToBuffer, aBuf, aCount, aBytesReadOut);
 }
 
 NS_IMETHODIMP DecryptingInputStreamBase::IsNonBlocking(bool* aNonBlockingOut) {

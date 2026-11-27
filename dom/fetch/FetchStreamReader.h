@@ -13,6 +13,7 @@
 #include "mozilla/dom/PromiseNativeHandler.h"
 #include "nsIAsyncOutputStream.h"
 #include "nsIGlobalObject.h"
+#include "nsStreamUtils.h"
 
 namespace mozilla::dom {
 
@@ -42,7 +43,7 @@ class OutputStreamHolder final : public nsIOutputStreamCallback {
   nsresult CloseWithStatus(nsresult aStatus) {
     return mOutput->CloseWithStatus(aStatus);
   }
-  nsresult StreamStatus() { return mOutput->StreamStatus(); }
+  nsresult StreamStatus() { return NS_OutputStreamStatus(mOutput); }
 
   nsIAsyncOutputStream* GetOutputStream() { return mOutput; }
 

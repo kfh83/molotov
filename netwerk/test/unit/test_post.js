@@ -61,7 +61,7 @@ var listenerCallback = {
 
 function run_test() {
   var sstream1 = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   sstream1.setByteStringData(teststring1);
 
@@ -76,7 +76,7 @@ function run_test() {
   buffered.init(fstream, BUFFERSIZE);
 
   var sstream2 = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   sstream2.setByteStringData(teststring2);
 

@@ -52,7 +52,8 @@ nsStorageStream::nsStorageStream() {
 
 nsStorageStream::~nsStorageStream() { delete mSegmentedBuffer; }
 
-NS_IMPL_ISUPPORTS(nsStorageStream, nsIStorageStream, nsIOutputStream)
+NS_IMPL_ISUPPORTS(nsStorageStream, nsIStorageStream, nsIOutputStream,
+                  nsIOutputStream153)
 
 NS_IMETHODIMP
 nsStorageStream::Init(uint32_t aSegmentSize, uint32_t aMaxSize) {
@@ -356,7 +357,9 @@ nsresult nsStorageStream::Seek(int32_t aPosition) {
 
 // There can be many nsStorageInputStreams for a single nsStorageStream
 class nsStorageInputStream final : public nsIInputStream,
+                                   public nsIInputStream153,
                                    public nsISeekableStream,
+                                   public nsISeekableStream153,
                                    public nsIIPCSerializableInputStream,
                                    public nsICloneableInputStream {
  public:
@@ -370,8 +373,8 @@ class nsStorageInputStream final : public nsIInputStream,
         mStatus(NS_OK) {}
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSIINPUTSTREAM153
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
   NS_DECL_NSICLONEABLEINPUTSTREAM
@@ -401,9 +404,9 @@ class nsStorageInputStream final : public nsIInputStream,
   }
 };
 
-NS_IMPL_ISUPPORTS(nsStorageInputStream, nsIInputStream, nsISeekableStream,
-                  nsITellableStream, nsIIPCSerializableInputStream,
-                  nsICloneableInputStream)
+NS_IMPL_ISUPPORTS(nsStorageInputStream, nsIInputStream, nsIInputStream153,
+                  nsISeekableStream, nsISeekableStream153, nsITellableStream,
+                  nsIIPCSerializableInputStream, nsICloneableInputStream)
 
 NS_IMETHODIMP
 nsStorageStream::NewInputStream(int32_t aStartingOffset,
@@ -542,12 +545,12 @@ nsStorageInputStream::Seek(int32_t aWhence, int64_t aOffset) {
   int64_t pos = aOffset;
 
   switch (aWhence) {
-    case NS_SEEK_SET:
+    case nsISeekableStream::NS_SEEK_SET:
       break;
-    case NS_SEEK_CUR:
+    case nsISeekableStream::NS_SEEK_CUR:
       pos += mLogicalCursor;
       break;
-    case NS_SEEK_END:
+    case nsISeekableStream::NS_SEEK_END:
       pos += mStorageStream->mLogicalLength;
       break;
     default:
@@ -644,7 +647,7 @@ void nsStorageInputStream::Serialize(InputStreamParams& aParams,
   MOZ_ASSERT(numRead == remaining);
   handle.Finish(numRead, false);
 
-  rv = Seek(NS_SEEK_SET, offset);
+  rv = Seek(nsISeekableStream::NS_SEEK_SET, offset);
   MOZ_ASSERT(NS_SUCCEEDED(rv));
 
   StringInputStreamParams params;

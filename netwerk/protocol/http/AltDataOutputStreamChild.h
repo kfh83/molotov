@@ -12,11 +12,12 @@ namespace mozilla {
 namespace net {
 
 class AltDataOutputStreamChild : public PAltDataOutputStreamChild,
-                                 public nsIAsyncOutputStream {
+                                 public nsIAsyncOutputStream,
+                                 public nsIOutputStream153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIASYNCOUTPUTSTREAM
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   explicit AltDataOutputStreamChild();
 
   void AddIPDLReference();

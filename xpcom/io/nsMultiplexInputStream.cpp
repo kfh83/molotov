@@ -41,8 +41,11 @@ NS_IMPL_CLASSINFO(nsMultiplexInputStream, nullptr, nsIClassInfo::THREADSAFE,
 
 NS_INTERFACE_MAP_BEGIN(nsMultiplexInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIMultiplexInputStream)
-  NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIMultiplexInputStream153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIInputStream, nsIMultiplexInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream, IsSeekable())
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream153, IsSeekable())
   NS_INTERFACE_MAP_ENTRY(nsITellableStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIIPCSerializableInputStream,
                                      IsIPCSerializable())
@@ -59,8 +62,9 @@ NS_INTERFACE_MAP_BEGIN(nsMultiplexInputStream)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CI_INTERFACE_GETTER(nsMultiplexInputStream, nsIMultiplexInputStream,
-                            nsIInputStream, nsISeekableStream,
-                            nsITellableStream)
+                            nsIMultiplexInputStream153, nsIInputStream,
+                            nsIInputStream153, nsISeekableStream,
+                            nsISeekableStream153, nsITellableStream)
 
 static nsresult AvailableMaybeSeek(nsMultiplexInputStream::StreamData& aStream,
                                    uint64_t* aResult) {
@@ -132,6 +136,60 @@ nsMultiplexInputStream::GetStream(uint32_t aIndex, nsIInputStream** aResult) {
   StreamData& streamData = mStreams.ElementAt(aIndex);
   nsCOMPtr<nsIInputStream> stream = streamData.mOriginalStream;
   stream.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsMultiplexInputStream::InsertStream(nsIInputStream* aStream,
+                                     uint32_t aIndex) {
+  MutexAutoLock lock(mLock);
+
+  if (aIndex > mStreams.Length()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  StreamData* streamData = mStreams.InsertElementAt(aIndex, fallible);
+  if (NS_WARN_IF(!streamData)) {
+    return NS_ERROR_OUT_OF_MEMORY;
+  }
+
+  nsresult rv = streamData->Initialize(aStream);
+  if (NS_WARN_IF(NS_FAILED(rv))) {
+    mStreams.RemoveElementAt(aIndex);
+    return rv;
+  }
+
+  UpdateQIMap(*streamData);
+
+  if (mCurrentStream > aIndex ||
+      (mCurrentStream == aIndex && mStartedReadingCurrent)) {
+    ++mCurrentStream;
+  }
+
+  if (mStatus == NS_BASE_STREAM_CLOSED) {
+    // We were closed, but now we have more data to read.
+    mStatus = NS_OK;
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsMultiplexInputStream::RemoveStream(uint32_t aIndex) {
+  MutexAutoLock lock(mLock);
+
+  if (aIndex >= mStreams.Length()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  mStreams.RemoveElementAt(aIndex);
+  if (mCurrentStream > aIndex) {
+    --mCurrentStream;
+  } else if (mCurrentStream == aIndex) {
+    mStartedReadingCurrent = false;
+  }
+
+  RebuildQIMap();
   return NS_OK;
 }
 
@@ -302,7 +360,7 @@ nsMultiplexInputStream::ReadSegments(nsWriteSegmentFun aWriter, void* aClosure,
 
   nsresult rv = NS_OK;
   ReadSegmentsState state;
-  state.mThisStream = this;
+  state.mThisStream = static_cast<nsIMultiplexInputStream*>(this);
   state.mOffset = 0;
   state.mWriter = aWriter;
   state.mClosure = aClosure;
@@ -399,7 +457,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
   uint32_t oldCurrentStream = mCurrentStream;
   bool oldStartedReadingCurrent = mStartedReadingCurrent;
 
-  if (aWhence == NS_SEEK_SET) {
+  if (aWhence == nsISeekableStream::NS_SEEK_SET) {
     int64_t remaining = aOffset;
     if (aOffset == 0) {
       mCurrentStream = 0;
@@ -415,7 +473,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
       if (remaining == 0) {
         if (i < oldCurrentStream ||
             (i == oldCurrentStream && oldStartedReadingCurrent)) {
-          rv = stream->Seek(NS_SEEK_SET, 0);
+          rv = stream->Seek(nsISeekableStream::NS_SEEK_SET, 0);
           if (NS_WARN_IF(NS_FAILED(rv))) {
             return rv;
           }
@@ -438,7 +496,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
 
       // See if we need to seek the current stream forward or backward
       if (remaining < streamPos) {
-        rv = stream->Seek(NS_SEEK_SET, remaining);
+        rv = stream->Seek(nsISeekableStream::NS_SEEK_SET, remaining);
         if (NS_WARN_IF(NS_FAILED(rv))) {
           return rv;
         }
@@ -462,7 +520,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
 
           int64_t newPos = XPCOM_MIN(remaining, streamPos + (int64_t)avail);
 
-          rv = stream->Seek(NS_SEEK_SET, newPos);
+          rv = stream->Seek(nsISeekableStream::NS_SEEK_SET, newPos);
           if (NS_WARN_IF(NS_FAILED(rv))) {
             return rv;
           }
@@ -486,7 +544,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
     return NS_OK;
   }
 
-  if (aWhence == NS_SEEK_CUR && aOffset > 0) {
+  if (aWhence == nsISeekableStream::NS_SEEK_CUR && aOffset > 0) {
     int64_t remaining = aOffset;
     for (uint32_t i = mCurrentStream; remaining && i < mStreams.Length(); ++i) {
       uint64_t avail;
@@ -497,7 +555,8 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
 
       int64_t seek = XPCOM_MIN((int64_t)avail, remaining);
 
-      rv = mStreams[i].mSeekableStream->Seek(NS_SEEK_CUR, seek);
+      rv = mStreams[i].mSeekableStream->Seek(nsISeekableStream::NS_SEEK_CUR,
+                                             seek);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }
@@ -512,14 +571,15 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
     return NS_OK;
   }
 
-  if (aWhence == NS_SEEK_CUR && aOffset < 0) {
+  if (aWhence == nsISeekableStream::NS_SEEK_CUR && aOffset < 0) {
     int64_t remaining = -aOffset;
     for (uint32_t i = mCurrentStream; remaining && i != (uint32_t)-1; --i) {
       int64_t pos = mStreams[i].mCurrentPos;
 
       int64_t seek = XPCOM_MIN(pos, remaining);
 
-      rv = mStreams[i].mSeekableStream->Seek(NS_SEEK_CUR, -seek);
+      rv = mStreams[i].mSeekableStream->Seek(nsISeekableStream::NS_SEEK_CUR,
+                                             -seek);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }
@@ -534,13 +594,13 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
     return NS_OK;
   }
 
-  if (aWhence == NS_SEEK_CUR) {
+  if (aWhence == nsISeekableStream::NS_SEEK_CUR) {
     NS_ASSERTION(aOffset == 0, "Should have handled all non-zero values");
 
     return NS_OK;
   }
 
-  if (aWhence == NS_SEEK_END) {
+  if (aWhence == nsISeekableStream::NS_SEEK_END) {
     if (aOffset > 0) {
       return NS_ERROR_INVALID_ARG;
     }
@@ -560,7 +620,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
 
       // The seek(END) can be completed in the current stream.
       if (streamLength >= Abs(remaining)) {
-        rv = stream->Seek(NS_SEEK_END, remaining);
+        rv = stream->Seek(nsISeekableStream::NS_SEEK_END, remaining);
         if (NS_WARN_IF(NS_FAILED(rv))) {
           return rv;
         }
@@ -572,7 +632,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
       }
 
       // We are at the beginning of this stream.
-      rv = stream->Seek(NS_SEEK_SET, 0);
+      rv = stream->Seek(nsISeekableStream::NS_SEEK_SET, 0);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }
@@ -594,7 +654,7 @@ nsMultiplexInputStream::Seek(int32_t aWhence, int64_t aOffset) {
 
       int64_t streamLength = avail + mStreams[i].mCurrentPos;
 
-      rv = stream->Seek(NS_SEEK_END, 0);
+      rv = stream->Seek(nsISeekableStream::NS_SEEK_END, 0);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }
@@ -925,7 +985,8 @@ void nsMultiplexInputStream::Serialize(InputStreamParams& aParams,
   if (serializeAsPipe) {
     *aSizeUsed = 0;
     MutexAutoUnlock unlock(mLock);
-    InputStreamHelper::SerializeInputStreamAsPipe(this, aParams);
+    InputStreamHelper::SerializeInputStreamAsPipe(
+        static_cast<nsIMultiplexInputStream*>(this), aParams);
     return;
   }
 
@@ -1056,7 +1117,7 @@ nsMultiplexInputStream::Clone(nsIInputStream** aClone) {
     }
   }
 
-  clone.forget(aClone);
+  *aClone = static_cast<nsIMultiplexInputStream*>(clone.forget().take());
   return NS_OK;
 }
 
@@ -1390,6 +1451,22 @@ void nsMultiplexInputStream::UpdateQIMap(StreamData& aStream) {
   }
   MAYBE_UPDATE_BOOL(mIsInputStreamLength, nsIInputStreamLength)
   MAYBE_UPDATE_BOOL(mIsAsyncInputStreamLength, nsIAsyncInputStreamLength)
+}
+
+void nsMultiplexInputStream::RebuildQIMap() {
+  mSeekableStreams = 0;
+  mIPCSerializableStreams = 0;
+  mCloneableStreams = 0;
+  mIsSeekableStream = true;
+  mIsIPCSerializableStream = true;
+  mIsCloneableStream = true;
+  mIsAsyncInputStream = false;
+  mIsInputStreamLength = false;
+  mIsAsyncInputStreamLength = false;
+
+  for (StreamData& stream : mStreams) {
+    UpdateQIMap(stream);
+  }
 }
 
 #undef MAYBE_UPDATE_VALUE

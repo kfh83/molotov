@@ -106,21 +106,23 @@ nsresult nsSimpleURI::ReadPrivate(nsIObjectInputStream* aStream) {
 NS_IMETHODIMP
 nsSimpleURI::Write(nsIObjectOutputStream* aStream) {
   nsresult rv;
+  nsCOMPtr<nsIBinaryOutputStream153> stream = do_QueryInterface(aStream);
+  if (!stream) return NS_ERROR_NO_INTERFACE;
 
   rv = aStream->WriteBoolean(false);  // former mMutable
   if (NS_FAILED(rv)) return rv;
 
-  rv = aStream->WriteCString(Scheme());
+  rv = stream->WriteCString(Scheme());
   if (NS_FAILED(rv)) return rv;
 
-  rv = aStream->WriteCString(Path());
+  rv = stream->WriteCString(Path());
   if (NS_FAILED(rv)) return rv;
 
   rv = aStream->WriteBoolean(IsRefValid());
   if (NS_FAILED(rv)) return rv;
 
   if (IsRefValid()) {
-    rv = aStream->WriteCString(Ref());
+    rv = stream->WriteCString(Ref());
     if (NS_FAILED(rv)) return rv;
   }
 
@@ -128,7 +130,7 @@ nsSimpleURI::Write(nsIObjectOutputStream* aStream) {
   if (NS_FAILED(rv)) return rv;
 
   if (IsQueryValid()) {
-    rv = aStream->WriteCString(Query());
+    rv = stream->WriteCString(Query());
     if (NS_FAILED(rv)) return rv;
   }
 

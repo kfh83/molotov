@@ -18,6 +18,7 @@
 #include "nsIAsyncOutputStream.h"
 #include "nsIRandomGenerator.h"
 #include "nsServiceManagerUtils.h"
+#include "nsStreamUtils.h"
 
 namespace mozilla::dom::quota {
 template <typename CipherStrategy>
@@ -117,7 +118,7 @@ NS_IMETHODIMP EncryptingOutputStream<CipherStrategy>::StreamStatus() {
   if (!mBaseStream) {
     return NS_BASE_STREAM_CLOSED;
   }
-  return (*mBaseStream)->StreamStatus();
+  return NS_OutputStreamStatus(mBaseStream->get());
 }
 
 template <typename CipherStrategy>

@@ -49,9 +49,10 @@ NS_IMPL_ADDREF(nsBufferedStream)
 NS_IMPL_RELEASE(nsBufferedStream)
 
 NS_INTERFACE_MAP_BEGIN(nsBufferedStream)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISeekableStream)
   NS_INTERFACE_MAP_ENTRY(nsITellableStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream, mSeekable)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream153, mSeekable)
 NS_INTERFACE_MAP_END
 
 nsresult nsBufferedStream::Init(nsISupports* aStream, uint32_t bufferSize) {
@@ -287,6 +288,7 @@ NS_INTERFACE_MAP_BEGIN(nsBufferedInputStream)
         static_cast<nsIBufferedInputStream*>(this));
   } else
     NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIBufferedInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIBufferedInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIStreamBufferAccess)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIIPCSerializableInputStream,
@@ -305,7 +307,8 @@ NS_INTERFACE_MAP_BEGIN(nsBufferedInputStream)
 NS_INTERFACE_MAP_END_INHERITING(nsBufferedStream)
 
 NS_IMPL_CI_INTERFACE_GETTER(nsBufferedInputStream, nsIInputStream,
-                            nsIBufferedInputStream, nsISeekableStream,
+                            nsIInputStream153, nsIBufferedInputStream,
+                            nsISeekableStream, nsISeekableStream153,
                             nsITellableStream, nsIStreamBufferAccess)
 
 nsresult nsBufferedInputStream::Create(REFNSIID aIID, void** aResult) {
@@ -409,7 +412,7 @@ nsBufferedInputStream::StreamStatus() {
     return NS_OK;
   }
 
-  return Source()->StreamStatus();
+  return NS_InputStreamStatus(Source());
 }
 
 NS_IMETHODIMP
@@ -853,6 +856,7 @@ NS_IMPL_RELEASE_INHERITED(nsBufferedOutputStream, nsBufferedStream)
 // non-nullness of mSafeStream.
 NS_INTERFACE_MAP_BEGIN(nsBufferedOutputStream)
   NS_INTERFACE_MAP_ENTRY(nsIOutputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIOutputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISafeOutputStream, mSafeStream)
   NS_INTERFACE_MAP_ENTRY(nsIBufferedOutputStream)
   NS_INTERFACE_MAP_ENTRY(nsIStreamBufferAccess)
@@ -915,7 +919,7 @@ nsBufferedOutputStream::Close() {
 
 NS_IMETHODIMP
 nsBufferedOutputStream::StreamStatus() {
-  return mStream ? Sink()->StreamStatus() : NS_BASE_STREAM_CLOSED;
+  return mStream ? NS_OutputStreamStatus(Sink()) : NS_BASE_STREAM_CLOSED;
 }
 
 NS_IMETHODIMP

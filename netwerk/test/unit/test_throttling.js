@@ -28,7 +28,7 @@ function run_test() {
   const size = 4096;
 
   let sstream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   sstream.setByteStringData("x".repeat(size));
 

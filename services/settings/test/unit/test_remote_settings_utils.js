@@ -24,7 +24,7 @@ server.registerPathHandler("/binary.dat", (request, response) => {
   response.setStatusLine(null, 201, "StatusLineHere");
   response.setHeader("headerName", "HeaderValue: HeaderValueEnd");
   let binaryOut = new BinaryOutputStream(response.bodyOutputStream);
-  binaryOut.writeByteArray([0xef, 0xbb, 0xbf, 0xc0]);
+  binaryOut.writeByteArray([0xef, 0xbb, 0xbf, 0xc0], 4);
 });
 
 // HTTPS requests are proxied with CONNECT, but our test server is HTTP,

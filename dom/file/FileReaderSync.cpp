@@ -215,7 +215,7 @@ void FileReaderSync::ReadAsText(Blob& aBlob,
   nsAutoCString charset;
   encoding->Name(charset);
 
-  nsCOMPtr<nsIInputStream> multiplex(do_QueryInterface(multiplexStream));
+  nsCOMPtr<nsIInputStream> multiplex(multiplexStream);
   aRv = ConvertStream(multiplex, charset.get(), aResult);
   if (NS_WARN_IF(aRv.Failed())) {
     return;

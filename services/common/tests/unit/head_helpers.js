@@ -161,7 +161,7 @@ function writeBytesToOutputStream(outputStream, string) {
   let converter = Cc[
     "@mozilla.org/intl/converter-output-stream;1"
   ].createInstance(Ci.nsIConverterOutputStream);
-  converter.init(outputStream, "UTF-8");
+  converter.init(outputStream, "UTF-8", 0, 0x0000);
   converter.writeString(string);
   converter.close();
 }

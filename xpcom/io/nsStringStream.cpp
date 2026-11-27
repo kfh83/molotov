@@ -41,15 +41,18 @@ using mozilla::StreamBufferSource;
 //-----------------------------------------------------------------------------
 
 class nsStringInputStream final : public nsIStringInputStream,
+                                  public nsIStringInputStream153,
                                   public nsISeekableStream,
+                                  public nsISeekableStream153,
                                   public nsISupportsCString,
                                   public nsIIPCSerializableInputStream,
                                   public nsICloneableInputStream {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSISTRINGINPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISTRINGINPUTSTREAM153
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSISUPPORTSPRIMITIVE
   NS_DECL_NSISUPPORTSCSTRING
@@ -105,14 +108,16 @@ NS_IMPL_RELEASE(nsStringInputStream)
 NS_IMPL_CLASSINFO(nsStringInputStream, nullptr, nsIClassInfo::THREADSAFE,
                   NS_STRINGINPUTSTREAM_CID)
 NS_IMPL_QUERY_INTERFACE_CI(nsStringInputStream, nsIStringInputStream,
-                           nsIInputStream, nsISupportsCString,
-                           nsISeekableStream, nsITellableStream,
-                           nsIIPCSerializableInputStream,
+                           nsIStringInputStream153, nsIInputStream,
+                           nsIInputStream153, nsISupportsCString,
+                           nsISeekableStream, nsISeekableStream153,
+                           nsITellableStream, nsIIPCSerializableInputStream,
                            nsICloneableInputStream)
 NS_IMPL_CI_INTERFACE_GETTER(nsStringInputStream, nsIStringInputStream,
-                            nsIInputStream, nsISupportsCString,
-                            nsISeekableStream, nsITellableStream,
-                            nsICloneableInputStream)
+                            nsIStringInputStream153, nsIInputStream,
+                            nsIInputStream153, nsISupportsCString,
+                            nsISeekableStream, nsISeekableStream153,
+                            nsITellableStream, nsICloneableInputStream)
 
 /////////
 // nsISupportsCString implementation
@@ -209,6 +214,30 @@ nsStringInputStream::ShareData(const char* aData, size_t aDataLen) {
 }
 
 NS_IMETHODIMP
+nsStringInputStream::SetData(const char* aData, int32_t aDataLen) {
+  if (NS_WARN_IF(!aData)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return CopyData(aData, aDataLen < 0 ? strlen(aData) : size_t(aDataLen));
+}
+
+NS_IMETHODIMP
+nsStringInputStream::AdoptData(char* aData, int32_t aDataLen) {
+  if (NS_WARN_IF(!aData)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return AdoptData(aData, aDataLen < 0 ? strlen(aData) : size_t(aDataLen));
+}
+
+NS_IMETHODIMP
+nsStringInputStream::ShareData(const char* aData, int32_t aDataLen) {
+  if (NS_WARN_IF(!aData)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return ShareData(aData, aDataLen < 0 ? strlen(aData) : size_t(aDataLen));
+}
+
+NS_IMETHODIMP
 nsStringInputStream::SetDataSource(StreamBufferSource* aSource) {
   ReentrantMonitorAutoEnter lock(mMon);
 
@@ -242,6 +271,11 @@ nsStringInputStream::SizeOfIncludingThisEvenIfShared(
     n += mSource->SizeOfIncludingThisEvenIfShared(aMallocSizeOf);
   }
   return n;
+}
+
+NS_IMETHODIMP_(size_t)
+nsStringInputStream::SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) {
+  return SizeOfIncludingThisIfUnshared(aMallocSizeOf);
 }
 
 /////////
@@ -351,12 +385,12 @@ nsStringInputStream::Seek(int32_t aWhence, int64_t aOffset) {
 
   int64_t newPos = aOffset;
   switch (aWhence) {
-    case NS_SEEK_SET:
+    case nsISeekableStream::NS_SEEK_SET:
       break;
-    case NS_SEEK_CUR:
+    case nsISeekableStream::NS_SEEK_CUR:
       newPos += (int64_t)mOffset;
       break;
-    case NS_SEEK_END:
+    case nsISeekableStream::NS_SEEK_END:
       newPos += (int64_t)Length();
       break;
     default:

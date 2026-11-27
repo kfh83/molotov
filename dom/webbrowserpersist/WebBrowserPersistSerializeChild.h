@@ -17,13 +17,14 @@ class WebBrowserPersistSerializeChild final
     : public PWebBrowserPersistSerializeChild,
       public nsIWebBrowserPersistWriteCompletion,
       public nsIWebBrowserPersistURIMap,
-      public nsIOutputStream {
+      public nsIOutputStream,
+      public nsIOutputStream153 {
  public:
   explicit WebBrowserPersistSerializeChild(const WebBrowserPersistURIMap& aMap);
 
   NS_DECL_NSIWEBBROWSERPERSISTWRITECOMPLETION
   NS_DECL_NSIWEBBROWSERPERSISTURIMAP
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_ISUPPORTS
  private:
   WebBrowserPersistURIMap mMap;

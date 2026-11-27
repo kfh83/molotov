@@ -762,7 +762,7 @@ class HashCompleterRequestV2 extends HashCompleterRequestBase {
     let body = this.buildRequest();
     let inputStream = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
 
     inputStream.setByteStringData(body);
 

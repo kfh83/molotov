@@ -11,7 +11,8 @@
 
 class nsIFile;
 
-class nsDirectoryIndexStream final : public nsIInputStream {
+class nsDirectoryIndexStream final : public nsIInputStream,
+                                     public nsIInputStream153 {
  private:
   nsCString mBuf;
   int32_t mOffset{0};
@@ -37,7 +38,7 @@ class nsDirectoryIndexStream final : public nsIInputStream {
   NS_DECL_THREADSAFE_ISUPPORTS
 
   // nsIInputStream interface
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 };
 
 #endif  // nsDirectoryIndexStream_h_

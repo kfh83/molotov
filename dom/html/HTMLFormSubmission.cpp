@@ -352,7 +352,7 @@ FSMultipartFormData::FSMultipartFormData(nsIURI* aActionURL,
     : EncodingFormSubmission(aActionURL, aTarget, aEncoding, aSubmitter) {
   mPostData = do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
 
-  nsCOMPtr<nsIInputStream> inputStream = do_QueryInterface(mPostData);
+  nsCOMPtr<nsIInputStream> inputStream = mPostData;
   MOZ_ASSERT(SameCOMIdentity(mPostData, inputStream));
   mPostDataStream = inputStream;
 

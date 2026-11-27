@@ -41,10 +41,11 @@ class WebTransportStreamProxy final
  private:
   virtual ~WebTransportStreamProxy();
 
-  class AsyncInputStreamWrapper : public nsIAsyncInputStream {
+  class AsyncInputStreamWrapper : public nsIAsyncInputStream,
+                                  public nsIInputStream153 {
    public:
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIINPUTSTREAM
+    NS_DECL_NSIINPUTSTREAM153
     NS_DECL_NSIASYNCINPUTSTREAM
 
     AsyncInputStreamWrapper(nsIAsyncInputStream* aStream,
@@ -58,10 +59,11 @@ class WebTransportStreamProxy final
     RefPtr<WebTransportStreamBase> mWebTransportStream;
   };
 
-  class AsyncOutputStreamWrapper : public nsIAsyncOutputStream {
+  class AsyncOutputStreamWrapper : public nsIAsyncOutputStream,
+                                   public nsIOutputStream153 {
    public:
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIOUTPUTSTREAM
+    NS_DECL_NSIOUTPUTSTREAM153
     NS_DECL_NSIASYNCOUTPUTSTREAM
 
     explicit AsyncOutputStreamWrapper(nsIAsyncOutputStream* aStream);

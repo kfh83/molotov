@@ -8,14 +8,15 @@
 #include "nsConverterInputStream.h"
 #include "nsIInputStream.h"
 #include "nsISupports.h"
+#include "nsStreamUtils.h"
 #include "nsStringStream.h"
 
 namespace {
 
-class ShortReadWrapper final : public nsIInputStream {
+class ShortReadWrapper final : public nsIInputStream, public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 
   template <size_t N>
   ShortReadWrapper(const uint32_t (&aShortReads)[N],
@@ -35,7 +36,7 @@ class ShortReadWrapper final : public nsIInputStream {
   nsCOMPtr<nsIInputStream> mBaseStream;
 };
 
-NS_IMPL_ISUPPORTS(ShortReadWrapper, nsIInputStream)
+NS_IMPL_ISUPPORTS(ShortReadWrapper, nsIInputStream, nsIInputStream153)
 
 NS_IMETHODIMP
 ShortReadWrapper::Close() { return mBaseStream->Close(); }
@@ -52,7 +53,7 @@ ShortReadWrapper::Available(uint64_t* aAvailable) {
 }
 
 NS_IMETHODIMP
-ShortReadWrapper::StreamStatus() { return mBaseStream->StreamStatus(); }
+ShortReadWrapper::StreamStatus() { return NS_InputStreamStatus(mBaseStream); }
 
 NS_IMETHODIMP
 ShortReadWrapper::Read(char* aBuf, uint32_t aCount, uint32_t* _retval) {
@@ -95,7 +96,7 @@ TEST(ConverterStreamShortRead, ShortRead)
   RefPtr<nsConverterInputStream> unicharStream = new nsConverterInputStream();
   ASSERT_TRUE(NS_SUCCEEDED(
       unicharStream->Init(shortStream, "UTF-16BE", 4096,
-                          nsIConverterInputStream::ERRORS_ARE_FATAL)));
+                          nsIConverterInputStream153::ERRORS_ARE_FATAL)));
 
   uint32_t read;
   nsAutoString result;

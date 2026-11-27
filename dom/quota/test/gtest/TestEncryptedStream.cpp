@@ -46,16 +46,18 @@ namespace mozilla::dom::quota {
 // but this is initialized from a Span on construction, rather than lazily from
 // a JS ArrayBuffer.
 class ArrayBufferInputStream : public nsIInputStream,
+                               public nsIInputStream153,
                                public nsISeekableStream,
+                               public nsISeekableStream153,
                                public nsICloneableInputStream {
  public:
   explicit ArrayBufferInputStream(mozilla::Span<const uint8_t> aData);
   bool SetCloseOnEOF(bool value) { return mCloseOnEOF = value; }
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSITELLABLESTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSICLONEABLEINPUTSTREAM
 
  private:
@@ -73,7 +75,9 @@ NS_IMPL_RELEASE(ArrayBufferInputStream);
 
 NS_INTERFACE_MAP_BEGIN(ArrayBufferInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsISeekableStream)
+  NS_INTERFACE_MAP_ENTRY(nsISeekableStream153)
   NS_INTERFACE_MAP_ENTRY(nsICloneableInputStream)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInputStream)
 NS_INTERFACE_MAP_END
@@ -197,13 +201,13 @@ NS_IMETHODIMP ArrayBufferInputStream::Seek(const int32_t aWhence,
 
   int32_t newPos = mPos;
   switch (aWhence) {
-    case NS_SEEK_SET:
+    case nsISeekableStream::NS_SEEK_SET:
       newPos = aOffset;
       break;
-    case NS_SEEK_CUR:
+    case nsISeekableStream::NS_SEEK_CUR:
       newPos += aOffset;
       break;
-    case NS_SEEK_END:
+    case nsISeekableStream::NS_SEEK_END:
       newPos = mBufferLength;
       newPos += aOffset;
       break;

@@ -300,7 +300,7 @@ void nsSocketInputStream::OnSocketReady(nsresult condition) {
   if (callback) callback->OnInputStreamReady(this);
 }
 
-NS_IMPL_QUERY_INTERFACE(nsSocketInputStream, nsIInputStream,
+NS_IMPL_QUERY_INTERFACE(nsSocketInputStream, nsIInputStream, nsIInputStream153,
                         nsIAsyncInputStream)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
@@ -541,7 +541,7 @@ void nsSocketOutputStream::OnSocketReady(nsresult condition) {
 }
 
 NS_IMPL_QUERY_INTERFACE(nsSocketOutputStream, nsIOutputStream,
-                        nsIAsyncOutputStream)
+                        nsIOutputStream153, nsIAsyncOutputStream)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 nsSocketOutputStream::AddRef() {

@@ -196,15 +196,15 @@ TEST(TestBufferedInputStream, AsyncLengthWait_after_close)
 }
 
 // This stream returns a few bytes on the first read, and error on the second.
-class BrokenInputStream : public nsIInputStream {
+class BrokenInputStream : public nsIInputStream, public nsIInputStream153 {
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
  private:
   virtual ~BrokenInputStream() = default;
   bool mFirst = true;
 };
 
-NS_IMPL_ISUPPORTS(BrokenInputStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(BrokenInputStream, nsIInputStream, nsIInputStream153)
 
 NS_IMETHODIMP BrokenInputStream::Close(void) { return NS_OK; }
 

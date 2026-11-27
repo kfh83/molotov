@@ -27,10 +27,11 @@ namespace mozilla {
 namespace net {
 
 class nsPreloadedStream final : public nsIAsyncInputStream,
+                                public nsIInputStream153,
                                 public nsIInputStreamCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
   NS_DECL_NSIINPUTSTREAMCALLBACK
 

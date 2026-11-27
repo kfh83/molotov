@@ -853,13 +853,15 @@ nsresult NS_NewInputStreamChannelInternal(nsIChannel** outChannel, nsIURI* aUri,
                                           nsILoadInfo* aLoadInfo,
                                           bool aIsSrcdocChannel /* = false */) {
   nsresult rv;
-  nsCOMPtr<nsIStringInputStream> stream;
+  nsCOMPtr<nsIInputStream> stream;
   stream = do_CreateInstance(NS_STRINGINPUTSTREAM_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIStringInputStream153> stringStream = do_QueryInterface(stream);
+  NS_ENSURE_TRUE(stringStream, NS_ERROR_NO_INTERFACE);
 
   uint32_t len;
   char* utf8Bytes = ToNewUTF8String(aData, &len);
-  rv = stream->AdoptData(utf8Bytes, len);
+  rv = stringStream->AdoptData(utf8Bytes, len);
 
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewInputStreamChannelInternal(getter_AddRefs(channel), aUri,

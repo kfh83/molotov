@@ -27,10 +27,12 @@ class FileDescriptor;
 
 ////////////////////////////////////////////////////////////////////////////////
 
-class nsFileStreamBase : public nsISeekableStream, public nsIFileMetadata {
+class nsFileStreamBase : public nsISeekableStream,
+                         public nsISeekableStream153,
+                         public nsIFileMetadata {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSIFILEMETADATA
 
@@ -125,7 +127,8 @@ class nsFileInputStream : public nsFileStreamBase,
                           public nsIFileInputStream,
                           public nsILineInputStream,
                           public nsIIPCSerializableInputStream,
-                          public nsICloneableInputStream {
+                          public nsICloneableInputStream,
+                          public nsIInputStream153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIFILEINPUTSTREAM
@@ -191,11 +194,13 @@ class nsFileInputStream : public nsFileStreamBase,
 
 ////////////////////////////////////////////////////////////////////////////////
 
-class nsFileOutputStream : public nsFileStreamBase, public nsIFileOutputStream {
+class nsFileOutputStream : public nsFileStreamBase,
+                           public nsIFileOutputStream,
+                           public nsIOutputStream153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIFILEOUTPUTSTREAM
-  NS_FORWARD_NSIOUTPUTSTREAM(nsFileStreamBase::)
+  NS_FORWARD_NSIOUTPUTSTREAM153(nsFileStreamBase::)
 
   static nsresult Create(REFNSIID aIID, void** aResult);
   nsresult InitWithFileDescriptor(const mozilla::ipc::FileDescriptor& aFd);
@@ -254,16 +259,18 @@ class nsSafeFileOutputStream : public nsAtomicFileOutputStream {
 class nsFileRandomAccessStream : public nsFileStreamBase,
                                  public nsIFileRandomAccessStream,
                                  public nsIInputStream,
-                                 public nsIOutputStream {
+                                 public nsIInputStream153,
+                                 public nsIOutputStream,
+                                 public nsIOutputStream153 {
  public:
   static nsresult Create(REFNSIID aIID, void** aResult);
 
   NS_DECL_ISUPPORTS_INHERITED
   NS_FORWARD_NSITELLABLESTREAM(nsFileStreamBase::)
-  NS_FORWARD_NSISEEKABLESTREAM(nsFileStreamBase::)
+  NS_FORWARD_NSISEEKABLESTREAM153(nsFileStreamBase::)
   NS_DECL_NSIRANDOMACCESSSTREAM
   NS_DECL_NSIFILERANDOMACCESSSTREAM
-  NS_FORWARD_NSIINPUTSTREAM(nsFileStreamBase::)
+  NS_FORWARD_NSIINPUTSTREAM153(nsFileStreamBase::)
 
   // Can't use NS_FORWARD_NSIOUTPUTSTREAM due to overlapping methods
   // Close() and IsNonBlocking()

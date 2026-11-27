@@ -20,18 +20,20 @@ namespace mozilla {
 // nsIInputStreamLength.
 
 class InputStreamLengthWrapper final : public nsIAsyncInputStream,
+                                       public nsIInputStream153,
                                        public nsICloneableInputStream,
                                        public nsIIPCSerializableInputStream,
                                        public nsISeekableStream,
+                                       public nsISeekableStream153,
                                        public nsIInputStreamCallback,
                                        public nsIInputStreamLength {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
   NS_DECL_NSICLONEABLEINPUTSTREAM
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIINPUTSTREAMLENGTH

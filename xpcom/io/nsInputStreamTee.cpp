@@ -14,6 +14,7 @@
 #include "nsCOMPtr.h"
 #include "nsIEventTarget.h"
 #include "nsThreadUtils.h"
+#include "nsStreamUtils.h"
 
 using namespace mozilla;
 
@@ -24,10 +25,11 @@ using namespace mozilla;
 static LazyLogModule sTeeLog("nsInputStreamTee");
 #define LOG(args) MOZ_LOG(sTeeLog, mozilla::LogLevel::Debug, args)
 
-class nsInputStreamTee final : public nsIInputStreamTee {
+class nsInputStreamTee final : public nsIInputStreamTee,
+                               public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIINPUTSTREAMTEE
 
   nsInputStreamTee();
@@ -193,7 +195,8 @@ nsresult nsInputStreamTee::WriteSegmentFun(nsIInputStream* aIn, void* aClosure,
   return tee->TeeSegment(aFromSegment, *aWriteCount);
 }
 
-NS_IMPL_ISUPPORTS(nsInputStreamTee, nsIInputStreamTee, nsIInputStream)
+NS_IMPL_ISUPPORTS(nsInputStreamTee, nsIInputStreamTee, nsIInputStream,
+                  nsIInputStream153)
 NS_IMETHODIMP
 nsInputStreamTee::Close() {
   if (NS_WARN_IF(!mSource)) {
@@ -218,7 +221,7 @@ nsInputStreamTee::StreamStatus() {
   if (NS_WARN_IF(!mSource)) {
     return NS_ERROR_NOT_INITIALIZED;
   }
-  return mSource->StreamStatus();
+  return NS_InputStreamStatus(mSource);
 }
 
 NS_IMETHODIMP

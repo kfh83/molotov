@@ -53,8 +53,8 @@ nsFileStreamBase::~nsFileStreamBase() {
   Close();
 }
 
-NS_IMPL_ISUPPORTS(nsFileStreamBase, nsISeekableStream, nsITellableStream,
-                  nsIFileMetadata)
+NS_IMPL_ISUPPORTS(nsFileStreamBase, nsISeekableStream, nsISeekableStream153,
+                  nsITellableStream, nsIFileMetadata)
 
 NS_IMETHODIMP
 nsFileStreamBase::Seek(int32_t whence, int64_t offset) {
@@ -431,6 +431,7 @@ NS_IMPL_CLASSINFO(nsFileInputStream, nullptr, nsIClassInfo::THREADSAFE,
 
 NS_INTERFACE_MAP_BEGIN(nsFileInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIFileInputStream)
   NS_INTERFACE_MAP_ENTRY(nsILineInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIIPCSerializableInputStream)
@@ -439,7 +440,8 @@ NS_INTERFACE_MAP_BEGIN(nsFileInputStream)
 NS_INTERFACE_MAP_END_INHERITING(nsFileStreamBase)
 
 NS_IMPL_CI_INTERFACE_GETTER(nsFileInputStream, nsIInputStream,
-                            nsIFileInputStream, nsISeekableStream,
+                            nsIInputStream153, nsIFileInputStream,
+                            nsISeekableStream, nsISeekableStream153,
                             nsITellableStream, nsILineInputStream)
 
 nsresult nsFileInputStream::Create(REFNSIID aIID, void** aResult) {
@@ -554,14 +556,14 @@ nsresult nsFileInputStream::SeekInternal(int32_t aWhence, int64_t aOffset,
       // If the file was closed, and we do a relative seek, use the
       // position we cached when we closed the file to seek to the right
       // location.
-      if (aWhence == NS_SEEK_CUR) {
-        aWhence = NS_SEEK_SET;
+      if (aWhence == nsISeekableStream::NS_SEEK_CUR) {
+        aWhence = nsISeekableStream::NS_SEEK_SET;
         aOffset += mCachedPosition;
       }
       // If we're trying to seek to the start then we're done, so
       // return early to avoid Seek from calling DoPendingOpen and
       // opening the underlying file earlier than necessary.
-      if (aWhence == NS_SEEK_SET && aOffset == 0) {
+      if (aWhence == nsISeekableStream::NS_SEEK_SET && aOffset == 0) {
         return NS_OK;
       }
     } else {
@@ -697,7 +699,8 @@ nsFileInputStream::Clone(nsIInputStream** aResult) {
 // nsFileOutputStream
 
 NS_IMPL_ISUPPORTS_INHERITED(nsFileOutputStream, nsFileStreamBase,
-                            nsIOutputStream, nsIFileOutputStream)
+                            nsIOutputStream, nsIOutputStream153,
+                            nsIFileOutputStream)
 
 nsresult nsFileOutputStream::Create(REFNSIID aIID, void** aResult) {
   RefPtr<nsFileOutputStream> stream = new nsFileOutputStream();
@@ -762,7 +765,7 @@ nsFileOutputStream::Preallocate(int64_t aLength) {
 
 NS_IMPL_ISUPPORTS_INHERITED(nsAtomicFileOutputStream, nsFileOutputStream,
                             nsISafeOutputStream, nsIOutputStream,
-                            nsIFileOutputStream)
+                            nsIOutputStream153, nsIFileOutputStream)
 
 NS_IMETHODIMP
 nsAtomicFileOutputStream::Init(nsIFile* file, int32_t ioFlags, int32_t perm,
@@ -926,7 +929,8 @@ nsresult nsFileRandomAccessStream::Create(REFNSIID aIID, void** aResult) {
 
 NS_IMPL_ISUPPORTS_INHERITED(nsFileRandomAccessStream, nsFileStreamBase,
                             nsIRandomAccessStream, nsIFileRandomAccessStream,
-                            nsIInputStream, nsIOutputStream)
+                            nsIInputStream, nsIInputStream153, nsIOutputStream,
+                            nsIOutputStream153)
 
 NS_IMETHODIMP
 nsFileRandomAccessStream::GetInputStream(nsIInputStream** aInputStream) {

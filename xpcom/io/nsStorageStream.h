@@ -28,13 +28,15 @@
 
 class nsSegmentedBuffer;
 
-class nsStorageStream final : public nsIStorageStream, public nsIOutputStream {
+class nsStorageStream final : public nsIStorageStream,
+                              public nsIOutputStream,
+                              public nsIOutputStream153 {
  public:
   nsStorageStream();
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISTORAGESTREAM
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 
   friend class nsStorageInputStream;
 

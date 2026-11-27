@@ -1381,7 +1381,7 @@ export const GenAI = {
     if (header) {
       options.headers = Cc[
         "@mozilla.org/io/string-input-stream;1"
-      ].createInstance(Ci.nsIStringInputStream);
+      ].createInstance(Ci.nsIStringInputStream153);
       options.headers.setByteStringData(
         `${header}: ${encodeURIComponent(prompt)}\r\n`
       );

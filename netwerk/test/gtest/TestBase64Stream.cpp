@@ -15,7 +15,7 @@ namespace net {
 // An input stream whose ReadSegments method calls aWriter with writes of size
 // aStep from the provided aInput in order to test edge-cases related to small
 // buffers.
-class TestStream final : public nsIInputStream {
+class TestStream final : public nsIInputStream, public nsIInputStream153 {
  public:
   NS_DECL_ISUPPORTS;
 
@@ -75,7 +75,7 @@ class TestStream final : public nsIInputStream {
   uint32_t mPos = 0;
 };
 
-NS_IMPL_ISUPPORTS(TestStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(TestStream, nsIInputStream, nsIInputStream153)
 
 // Test the base64 encoder with writer buffer sizes between 1 byte and the
 // entire length of "Hello World!" in order to exercise various edge cases.

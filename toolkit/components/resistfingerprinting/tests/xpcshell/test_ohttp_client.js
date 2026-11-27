@@ -32,7 +32,10 @@ server.registerPathHandler(
       Ci.nsIBinaryOutputStream
     );
     bstream.setOutputStream(response.bodyOutputStream);
-    bstream.writeByteArray(serverContext.configBody);
+    bstream.writeByteArray(
+      serverContext.configBody,
+      serverContext.configBody.length
+    );
   }
 );
 
@@ -79,7 +82,7 @@ server.registerPathHandler(
       Ci.nsIBinaryOutputStream
     );
     bstream.setOutputStream(response.bodyOutputStream);
-    bstream.writeByteArray(encResponse);
+    bstream.writeByteArray(encResponse, encResponse.length);
     response.finish();
 
     resolveRequest(decodedRequest);

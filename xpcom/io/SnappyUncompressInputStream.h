@@ -14,6 +14,7 @@
 namespace mozilla {
 
 class SnappyUncompressInputStream final : public nsIInputStream,
+                                          public nsIInputStream153,
                                           protected detail::SnappyFrameUtils {
  public:
   // Construct a new blocking stream to uncompress the given base stream.  The
@@ -78,7 +79,7 @@ class SnappyUncompressInputStream final : public nsIInputStream,
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 };
 
 }  // namespace mozilla

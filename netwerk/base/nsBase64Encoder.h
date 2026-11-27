@@ -12,12 +12,12 @@
  * A base64 encoder. Usage: Instantiate class, write to it using
  * Write(), then call Finish() to get the base64-encoded data.
  */
-class nsBase64Encoder final : public nsIOutputStream {
+class nsBase64Encoder final : public nsIOutputStream, public nsIOutputStream153 {
  public:
   nsBase64Encoder() = default;
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 
   nsresult Finish(nsACString& _result);
 

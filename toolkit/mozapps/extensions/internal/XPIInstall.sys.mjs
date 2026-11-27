@@ -1113,7 +1113,8 @@ function writeStringToFile(file, string) {
   try {
     let binStream = new BinaryOutputStream(fileStream);
 
-    binStream.writeByteArray(new TextEncoder().encode(string));
+    let bytes = new TextEncoder().encode(string);
+    binStream.writeByteArray(bytes, bytes.length);
   } finally {
     fileStream.close();
   }

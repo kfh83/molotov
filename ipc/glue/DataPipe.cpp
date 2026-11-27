@@ -526,8 +526,8 @@ bool DataPipeRead(IPC::MessageReader* aReader, RefPtr<T>* aResult) {
 // DataPipeSender
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(DataPipeSender, nsIOutputStream, nsIAsyncOutputStream,
-                  DataPipeSender)
+NS_IMPL_ISUPPORTS(DataPipeSender, nsIOutputStream, nsIOutputStream153,
+                  nsIAsyncOutputStream, DataPipeSender)
 
 // nsIOutputStream
 
@@ -601,8 +601,9 @@ NS_IMETHODIMP DataPipeSender::AsyncWait(nsIOutputStreamCallback* aCallback,
 // DataPipeReceiver
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(DataPipeReceiver, nsIInputStream, nsIAsyncInputStream,
-                  nsIIPCSerializableInputStream, DataPipeReceiver)
+NS_IMPL_ISUPPORTS(DataPipeReceiver, nsIInputStream, nsIInputStream153,
+                  nsIAsyncInputStream, nsIIPCSerializableInputStream,
+                  DataPipeReceiver)
 
 // nsIInputStream
 

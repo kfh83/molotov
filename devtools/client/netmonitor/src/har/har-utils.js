@@ -75,7 +75,7 @@ var HarUtils = {
       const convertor = Cc[
         "@mozilla.org/intl/converter-output-stream;1"
       ].createInstance(Ci.nsIConverterOutputStream);
-      convertor.init(foStream, "UTF-8");
+      convertor.init(foStream, "UTF-8", 0, 0x0000);
 
       // The entire jsonString can be huge so, write the data in chunks.
       const chunkLength = 1024 * 1024;

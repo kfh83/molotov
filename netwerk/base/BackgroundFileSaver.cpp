@@ -857,7 +857,7 @@ nsresult BackgroundFileSaver::ExtractSignatureInfo(const nsAString& filePath) {
 //// BackgroundFileSaverOutputStream
 
 NS_IMPL_ISUPPORTS(BackgroundFileSaverOutputStream, nsIBackgroundFileSaver,
-                  nsIOutputStream, nsIAsyncOutputStream,
+                  nsIOutputStream, nsIOutputStream153, nsIAsyncOutputStream,
                   nsIOutputStreamCallback)
 
 BackgroundFileSaverOutputStream::BackgroundFileSaverOutputStream()
@@ -877,7 +877,7 @@ BackgroundFileSaverOutputStream::Flush() { return mPipeOutputStream->Flush(); }
 
 NS_IMETHODIMP
 BackgroundFileSaverOutputStream::StreamStatus() {
-  return mPipeOutputStream->StreamStatus();
+  return NS_OutputStreamStatus(mPipeOutputStream);
 }
 
 NS_IMETHODIMP
@@ -1072,7 +1072,7 @@ nsresult BackgroundFileSaverStreamListener::NotifySuspendOrResume() {
 
 ////////////////////////////////////////////////////////////////////////////////
 //// DigestOutputStream
-NS_IMPL_ISUPPORTS(DigestOutputStream, nsIOutputStream)
+NS_IMPL_ISUPPORTS(DigestOutputStream, nsIOutputStream, nsIOutputStream153)
 
 DigestOutputStream::DigestOutputStream(nsIOutputStream* aStream,
                                        Digest& aDigest)
@@ -1087,7 +1087,9 @@ NS_IMETHODIMP
 DigestOutputStream::Flush() { return mOutputStream->Flush(); }
 
 NS_IMETHODIMP
-DigestOutputStream::StreamStatus() { return mOutputStream->StreamStatus(); }
+DigestOutputStream::StreamStatus() {
+  return NS_OutputStreamStatus(mOutputStream);
+}
 
 NS_IMETHODIMP
 DigestOutputStream::Write(const char* aBuf, uint32_t aCount, uint32_t* retval) {

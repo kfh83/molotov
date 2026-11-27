@@ -11,7 +11,8 @@
 
 namespace mozilla {
 
-NS_IMPL_ISUPPORTS(SnappyUncompressInputStream, nsIInputStream);
+NS_IMPL_ISUPPORTS(SnappyUncompressInputStream, nsIInputStream,
+                  nsIInputStream153);
 
 // Putting kCompressedBufferLength inside a function avoids a static
 // constructor.
@@ -102,7 +103,7 @@ SnappyUncompressInputStream::StreamStatus() {
   }
 
   // Otherwise we'll need to read from the underlying stream, so check it
-  return mBaseStream->StreamStatus();
+  return NS_InputStreamStatus(mBaseStream);
 }
 
 NS_IMETHODIMP

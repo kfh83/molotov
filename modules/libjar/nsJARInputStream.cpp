@@ -23,7 +23,7 @@
  *  nsISupports implementation
  *--------------------------------------------*/
 
-NS_IMPL_ISUPPORTS(nsJARInputStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(nsJARInputStream, nsIInputStream, nsIInputStream153)
 
 /*----------------------------------------------------------
  * nsJARInputStream implementation

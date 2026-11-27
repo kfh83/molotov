@@ -1532,7 +1532,7 @@ RequestReader.prototype = {
         data.length = count;
 
         var bos = new BinaryOutputStream(this._metadata._bodyOutputStream);
-        bos.writeByteArray(data);
+        bos.writeByteArray(data, data.length);
         this._contentLength -= count;
       }
 
@@ -2937,7 +2937,7 @@ ServerHandler.prototype = {
                 ", expected " +
                 chunkSize
             );
-            output.writeByteArray(data);
+            output.writeByteArray(data, data.length);
             if (count === 0) {
               fis.close();
               response.finish();

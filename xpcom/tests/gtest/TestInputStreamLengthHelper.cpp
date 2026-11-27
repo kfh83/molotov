@@ -34,7 +34,8 @@ TEST(TestInputStreamLengthHelper, NonLengthStream)
 
 class LengthStream final : public nsIInputStreamLength,
                            public nsIAsyncInputStreamLength,
-                           public nsIInputStream {
+                           public nsIInputStream,
+                           public nsIInputStream153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -92,6 +93,7 @@ NS_IMPL_RELEASE(LengthStream);
 
 NS_INTERFACE_MAP_BEGIN(LengthStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIInputStreamLength)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAsyncInputStreamLength, mIsAsyncLength)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInputStream)

@@ -119,7 +119,7 @@ nsresult nsDirectoryIndexStream::Create(nsIFile* aDir,
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsDirectoryIndexStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(nsDirectoryIndexStream, nsIInputStream, nsIInputStream153)
 
 // The below routines are proxied to the UI thread!
 NS_IMETHODIMP

@@ -16,12 +16,14 @@ namespace net {
 class CacheFile;
 
 class CacheFileInputStream : public nsIAsyncInputStream,
+                             public nsIInputStream153,
                              public nsISeekableStream,
+                             public nsISeekableStream153,
                              public CacheFileChunkListener {
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
 
  public:

@@ -102,7 +102,7 @@ void MultipartBlobImpl::CreateInputStream(nsIInputStream** aStream,
     }
   }
 
-  CallQueryInterface(stream, aStream);
+  nsCOMPtr<nsIInputStream>(stream).forget(aStream);
 }
 
 already_AddRefed<BlobImpl> MultipartBlobImpl::CreateSlice(

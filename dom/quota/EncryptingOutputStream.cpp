@@ -9,7 +9,8 @@
 
 namespace mozilla::dom::quota {
 
-NS_IMPL_ISUPPORTS(EncryptingOutputStreamBase, nsIOutputStream);
+NS_IMPL_ISUPPORTS(EncryptingOutputStreamBase, nsIOutputStream,
+                  nsIOutputStream153);
 
 EncryptingOutputStreamBase::EncryptingOutputStreamBase(
     nsCOMPtr<nsIOutputStream> aBaseStream, size_t aBlockSize)
@@ -19,8 +20,8 @@ EncryptingOutputStreamBase::EncryptingOutputStreamBase(
 NS_IMETHODIMP EncryptingOutputStreamBase::Write(const char* aBuf,
                                                 uint32_t aCount,
                                                 uint32_t* aResultOut) {
-  return WriteSegments(NS_CopyBufferToSegment, const_cast<char*>(aBuf), aCount,
-                       aResultOut);
+  return static_cast<nsIOutputStream*>(this)->WriteSegments(
+      NS_CopyBufferToSegment, const_cast<char*>(aBuf), aCount, aResultOut);
 }
 
 NS_IMETHODIMP EncryptingOutputStreamBase::WriteFrom(nsIInputStream*, uint32_t,

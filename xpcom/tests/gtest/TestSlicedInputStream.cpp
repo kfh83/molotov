@@ -44,7 +44,8 @@ NS_IMPL_ISUPPORTS(InputStreamCallback, nsIInputStreamCallback)
  * provide a string stream that doesn't permit seeking, so we can test the
  * logic that emulates seeking in sliced input streams.
  */
-class NonSeekableStringStream final : public nsIAsyncInputStream {
+class NonSeekableStringStream final : public nsIAsyncInputStream,
+                                      public nsIInputStream153 {
   nsCOMPtr<nsIInputStream> mStream;
 
  public:
@@ -61,7 +62,7 @@ class NonSeekableStringStream final : public nsIAsyncInputStream {
   Available(uint64_t* aLength) override { return mStream->Available(aLength); }
 
   NS_IMETHOD
-  StreamStatus() override { return mStream->StreamStatus(); }
+  StreamStatus() override { return NS_InputStreamStatus(mStream); }
 
   NS_IMETHOD
   Read(char* aBuffer, uint32_t aCount, uint32_t* aReadCount) override {
@@ -111,7 +112,8 @@ class NonSeekableStringStream final : public nsIAsyncInputStream {
   ~NonSeekableStringStream() = default;
 };
 
-NS_IMPL_ISUPPORTS(NonSeekableStringStream, nsIInputStream, nsIAsyncInputStream)
+NS_IMPL_ISUPPORTS(NonSeekableStringStream, nsIInputStream, nsIInputStream153,
+                  nsIAsyncInputStream)
 
 // Helper function for creating a seekable nsIInputStream + a SlicedInputStream.
 static RefPtr<SlicedInputStream> CreateSeekableStreams(uint32_t aSize,
@@ -709,7 +711,7 @@ TEST(TestSlicedInputStream, CloneableFollowsWrappedStream)
       do_CreateInstance("@mozilla.org/io/multiplex-input-stream;1");
   ASSERT_NS_SUCCEEDED(multiplex->AppendStream(stream));
 
-  nsCOMPtr<nsIInputStream> wrapped = do_QueryInterface(multiplex);
+  nsCOMPtr<nsIInputStream> wrapped = multiplex;
   ASSERT_TRUE(NS_InputStreamIsCloneable(wrapped));
 
   // nsMultiplexInputStream refuses to clone itself once it has been read from.

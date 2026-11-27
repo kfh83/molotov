@@ -17,5 +17,5 @@ function handleRequest(request, response) {
   );
   bos.setOutputStream(response.bodyOutputStream);
 
-  bos.writeByteArray(bytes);
+  bos.writeByteArray(bytes, bytes.length);
 }

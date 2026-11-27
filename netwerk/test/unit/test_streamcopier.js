@@ -8,7 +8,7 @@ for (var i = 0; i < 10; ++i) {
 function run_test() {
   // Set up our stream to copy
   var inStr = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   inStr.setByteStringData(testStr);
 

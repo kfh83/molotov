@@ -26,7 +26,8 @@ class nsIInputStream;
 class nsIRandomGenerator;
 
 namespace mozilla::dom::quota {
-class EncryptingOutputStreamBase : public nsIOutputStream {
+class EncryptingOutputStreamBase : public nsIOutputStream,
+                                   public nsIOutputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 

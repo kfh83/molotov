@@ -6,7 +6,7 @@
 
 #include "mozilla/Base64.h"
 
-NS_IMPL_ISUPPORTS(nsBase64Encoder, nsIOutputStream)
+NS_IMPL_ISUPPORTS(nsBase64Encoder, nsIOutputStream, nsIOutputStream153)
 
 NS_IMETHODIMP
 nsBase64Encoder::Close() { return NS_OK; }

@@ -11,6 +11,7 @@
 #include "nsQueryObject.h"
 #include "nsSocketProviderService.h"
 #include "nsSocketTransport2.h"
+#include "nsStreamUtils.h"
 
 namespace mozilla::net {
 
@@ -19,7 +20,7 @@ namespace mozilla::net {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_QUERY_INTERFACE(TLSTransportLayer::InputStreamWrapper, nsIInputStream,
-                        nsIAsyncInputStream)
+                        nsIInputStream153, nsIAsyncInputStream)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 TLSTransportLayer::InputStreamWrapper::AddRef() { return mTransport->AddRef(); }
@@ -48,7 +49,7 @@ NS_IMETHODIMP TLSTransportLayer::InputStreamWrapper::Available(
 NS_IMETHODIMP TLSTransportLayer::InputStreamWrapper::StreamStatus() {
   LOG(("TLSTransportLayer::InputStreamWrapper::StreamStatus [this=%p]\n",
        this));
-  return mSocketIn->StreamStatus();
+  return NS_InputStreamStatus(mSocketIn);
 }
 
 nsresult TLSTransportLayer::InputStreamWrapper::ReadDirectly(
@@ -179,7 +180,7 @@ TLSTransportLayer::InputStreamWrapper::AsyncWait(
 //-----------------------------------------------------------------------------
 
 NS_IMPL_QUERY_INTERFACE(TLSTransportLayer::OutputStreamWrapper, nsIOutputStream,
-                        nsIAsyncOutputStream)
+                        nsIOutputStream153, nsIAsyncOutputStream)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 TLSTransportLayer::OutputStreamWrapper::AddRef() {
@@ -210,7 +211,7 @@ TLSTransportLayer::OutputStreamWrapper::Flush() {
 NS_IMETHODIMP
 TLSTransportLayer::OutputStreamWrapper::StreamStatus() {
   LOG(("TLSTransportLayerOutputStream::StreamStatus [this=%p]\n", this));
-  return mSocketOut->StreamStatus();
+  return NS_OutputStreamStatus(mSocketOut);
 }
 
 nsresult TLSTransportLayer::OutputStreamWrapper::WriteDirectly(

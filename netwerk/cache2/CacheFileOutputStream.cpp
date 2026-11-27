@@ -36,8 +36,10 @@ CacheFileOutputStream::Release() {
 
 NS_INTERFACE_MAP_BEGIN(CacheFileOutputStream)
   NS_INTERFACE_MAP_ENTRY(nsIOutputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIOutputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncOutputStream)
   NS_INTERFACE_MAP_ENTRY(nsISeekableStream)
+  NS_INTERFACE_MAP_ENTRY(nsISeekableStream153)
   NS_INTERFACE_MAP_ENTRY(nsITellableStream)
   NS_INTERFACE_MAP_ENTRY(mozilla::net::CacheFileChunkListener)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIOutputStream)
@@ -277,15 +279,15 @@ CacheFileOutputStream::Seek(int32_t whence, int64_t offset) {
 
   int64_t newPos = offset;
   switch (whence) {
-    case NS_SEEK_SET:
+    case nsISeekableStream::NS_SEEK_SET:
       if (mAlternativeData) {
         newPos += mFile->mAltDataOffset;
       }
       break;
-    case NS_SEEK_CUR:
+    case nsISeekableStream::NS_SEEK_CUR:
       newPos += mPos;
       break;
-    case NS_SEEK_END:
+    case nsISeekableStream::NS_SEEK_END:
       if (mAlternativeData) {
         newPos += mFile->mDataSize;
       } else {

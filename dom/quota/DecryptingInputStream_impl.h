@@ -22,6 +22,7 @@
 #include "nsFileStreams.h"
 #include "nsID.h"
 #include "nsIFileStreams.h"
+#include "nsStreamUtils.h"
 
 namespace mozilla::dom::quota {
 
@@ -104,7 +105,8 @@ NS_IMETHODIMP DecryptingInputStream<CipherStrategy>::StreamStatus() {
 template <typename CipherStrategy>
 nsresult DecryptingInputStream<CipherStrategy>::BaseStreamStatus() {
   MutexAutoLock lock(mMutex);
-  return mBaseStream ? (*mBaseStream)->StreamStatus() : NS_BASE_STREAM_CLOSED;
+  return mBaseStream ? NS_InputStreamStatus(mBaseStream->get())
+                     : NS_BASE_STREAM_CLOSED;
 }
 
 template <typename CipherStrategy>
@@ -297,7 +299,7 @@ bool DecryptingInputStream<CipherStrategy>::EnsureBuffers() {
     // Make sure we seek our stream to its start before we do anything.  This is
     // primarily intended to deal with the case of IPC serialization, but this
     // is reasonable in all cases.
-    (*mBaseSeekableStream)->Seek(NS_SEEK_SET, 0);
+    (*mBaseSeekableStream)->Seek(nsISeekableStream::NS_SEEK_SET, 0);
   }
 
   return true;
@@ -320,15 +322,17 @@ nsresult DecryptingInputStream<CipherStrategy>::EnsureDecryptedStreamSize() {
   auto autoRestorePreviousState =
       MakeScopeExit([this, savedBaseCurrent = baseCurrent,
                      &savedPlainBuffer]() MOZ_REQUIRES(mMutex) {
-        nsresult rv =
-            (*mBaseSeekableStream)->Seek(NS_SEEK_SET, savedBaseCurrent);
+        nsresult rv = (*mBaseSeekableStream)
+                          ->Seek(nsISeekableStream::NS_SEEK_SET,
+                                 savedBaseCurrent);
         (void)NS_WARN_IF(NS_FAILED(rv));
         mPlainBuffer = std::move(savedPlainBuffer);
       });
 
   auto decryptedStreamSizeOrErr =
       [this]() MOZ_REQUIRES(mMutex) -> Result<int64_t, nsresult> {
-    nsresult rv = (*mBaseSeekableStream)->Seek(NS_SEEK_SET, 0);
+    nsresult rv =
+        (*mBaseSeekableStream)->Seek(nsISeekableStream::NS_SEEK_SET, 0);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return Err(rv);
     }
@@ -344,7 +348,8 @@ nsresult DecryptingInputStream<CipherStrategy>::EnsureDecryptedStreamSize() {
     }
 
     rv = (*mBaseSeekableStream)
-             ->Seek(NS_SEEK_END, -static_cast<int64_t>(*mBlockSize));
+             ->Seek(nsISeekableStream::NS_SEEK_END,
+                    -static_cast<int64_t>(*mBlockSize));
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return Err(rv);
     }
@@ -436,7 +441,7 @@ NS_IMETHODIMP DecryptingInputStream<CipherStrategy>::Seek(const int32_t aWhence,
     //
     // Requesting any seek in this condition will re-open the file if the flags
     // are set, so try that (but will fail if they are not set).
-    rv = (*mBaseSeekableStream)->Seek(NS_SEEK_CUR, 0);
+    rv = (*mBaseSeekableStream)->Seek(nsISeekableStream::NS_SEEK_CUR, 0);
     // If that succeeded, perform the tell call again.
     if (NS_SUCCEEDED(rv)) {
       rv = (*mBaseSeekableStream)->Tell(&baseCurrent);
@@ -470,14 +475,14 @@ NS_IMETHODIMP DecryptingInputStream<CipherStrategy>::Seek(const int32_t aWhence,
   }
 
   switch (aWhence) {
-    case NS_SEEK_CUR:
+    case nsISeekableStream::NS_SEEK_CUR:
       aOffset += current;
       break;
 
-    case NS_SEEK_SET:
+    case nsISeekableStream::NS_SEEK_SET:
       break;
 
-    case NS_SEEK_END:
+    case nsISeekableStream::NS_SEEK_END:
       aOffset += *mDecryptedStreamSize;
       break;
 
@@ -503,7 +508,8 @@ NS_IMETHODIMP DecryptingInputStream<CipherStrategy>::Seek(const int32_t aWhence,
   auto autoRestorePreviousState =
       MakeScopeExit([baseSeekableStream = *mBaseSeekableStream,
                      savedBaseCurrent = baseCurrent] {
-        nsresult rv = baseSeekableStream->Seek(NS_SEEK_SET, savedBaseCurrent);
+        nsresult rv = baseSeekableStream->Seek(nsISeekableStream::NS_SEEK_SET,
+                                               savedBaseCurrent);
         (void)NS_WARN_IF(NS_FAILED(rv));
       });
 
@@ -512,7 +518,8 @@ NS_IMETHODIMP DecryptingInputStream<CipherStrategy>::Seek(const int32_t aWhence,
   const int64_t nextByteOffset = aOffset % mEncryptedBlock->MaxPayloadLength();
 
   rv =
-      (*mBaseSeekableStream)->Seek(NS_SEEK_SET, baseBlocksOffset * *mBlockSize);
+      (*mBaseSeekableStream)->Seek(nsISeekableStream::NS_SEEK_SET,
+                                   baseBlocksOffset * *mBlockSize);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
@@ -529,7 +536,8 @@ NS_IMETHODIMP DecryptingInputStream<CipherStrategy>::Seek(const int32_t aWhence,
     // Fabricating the counts without decrypting would let a later
     // in-block seek serve uninitialized buffer contents (see bug 2054736).
     rv = (*mBaseSeekableStream)
-             ->Seek(NS_SEEK_SET, (baseBlocksOffset - 1) * *mBlockSize);
+             ->Seek(nsISeekableStream::NS_SEEK_SET,
+                    (baseBlocksOffset - 1) * *mBlockSize);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }

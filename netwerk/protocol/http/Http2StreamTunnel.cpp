@@ -355,7 +355,8 @@ nsresult OutputStreamTunnel::OnSocketReady(nsresult condition) {
   return rv;
 }
 
-NS_IMPL_ISUPPORTS(OutputStreamTunnel, nsIOutputStream, nsIAsyncOutputStream)
+NS_IMPL_ISUPPORTS(OutputStreamTunnel, nsIOutputStream, nsIOutputStream153,
+                  nsIAsyncOutputStream)
 
 NS_IMETHODIMP
 OutputStreamTunnel::Close() { return CloseWithStatus(NS_BASE_STREAM_CLOSED); }
@@ -481,7 +482,8 @@ nsresult InputStreamTunnel::OnSocketReady(nsresult condition) {
   return callback ? callback->OnInputStreamReady(this) : NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(InputStreamTunnel, nsIInputStream, nsIAsyncInputStream)
+NS_IMPL_ISUPPORTS(InputStreamTunnel, nsIInputStream, nsIInputStream153,
+                  nsIAsyncInputStream)
 
 NS_IMETHODIMP
 InputStreamTunnel::Close() { return CloseWithStatus(NS_BASE_STREAM_CLOSED); }

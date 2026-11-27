@@ -34,7 +34,9 @@ class nsCOMPtr;
 namespace mozilla::dom::quota {
 
 class DecryptingInputStreamBase : public nsIInputStream,
+                                  public nsIInputStream153,
                                   public nsISeekableStream,
+                                  public nsISeekableStream153,
                                   public nsICloneableInputStream,
                                   public nsIIPCSerializableInputStream {
  public:

@@ -58,7 +58,8 @@ enum SegmentChangeResult { SegmentNotChanged, SegmentAdvanceBufferRead };
 
 // Prioritizable runnable for async I/O callbacks
 class PipeCallbackRunnable final : public CancelableRunnable,
-                                   public nsIRunnablePriority {
+                                   public nsIRunnablePriority,
+                                   public nsIRunnablePriority153 {
  public:
   PipeCallbackRunnable(const char* aName, std::function<void()>&& aFunc,
                        nsISupports* aCallback, uint32_t aPriority)
@@ -85,11 +86,11 @@ class PipeCallbackRunnable final : public CancelableRunnable,
   ~PipeCallbackRunnable() = default;
 
   std::function<void()> mFunc;
-  uint32_t mPriority = nsIRunnablePriority::PRIORITY_NORMAL;
+  uint32_t mPriority = nsIRunnablePriority153::PRIORITY_NORMAL;
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(PipeCallbackRunnable, CancelableRunnable,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 NS_IMETHODIMP
 PipeCallbackRunnable::GetPriority(uint32_t* aPriority) {
@@ -107,7 +108,7 @@ class CallbackHolder {
   CallbackHolder(nsIAsyncInputStream* aStream,
                  nsIInputStreamCallback* aCallback, uint32_t aFlags,
                  nsIEventTarget* aEventTarget,
-                 uint32_t aPriority = nsIRunnablePriority::PRIORITY_NORMAL)
+                 uint32_t aPriority = nsIRunnablePriority153::PRIORITY_NORMAL)
       : mRunnable(aCallback ? new PipeCallbackRunnable(
                                   "nsPipeInputStream AsyncWait Callback",
                                   [stream = nsCOMPtr{aStream},
@@ -122,7 +123,7 @@ class CallbackHolder {
   CallbackHolder(nsIAsyncOutputStream* aStream,
                  nsIOutputStreamCallback* aCallback, uint32_t aFlags,
                  nsIEventTarget* aEventTarget,
-                 uint32_t aPriority = nsIRunnablePriority::PRIORITY_NORMAL)
+                 uint32_t aPriority = nsIRunnablePriority153::PRIORITY_NORMAL)
       : mRunnable(aCallback ? new PipeCallbackRunnable(
                                   "nsPipeOutputStream AsyncWait Callback",
                                   [stream = nsCOMPtr{aStream},
@@ -158,7 +159,7 @@ class CallbackHolder {
     nsCOMPtr<nsIEventTarget> eventTarget = mEventTarget.forget();
     if (runnable) {
       if (eventTarget) {
-        eventTarget->Dispatch(runnable.forget());
+        eventTarget->Dispatch(runnable.forget(), NS_DISPATCH_NORMAL);
       } else {
         runnable->Run();
       }
@@ -231,18 +232,21 @@ struct nsPipeReadState {
 
 // an input end of a pipe (maintained as a list of refs within the pipe)
 class nsPipeInputStream final : public nsIAsyncInputStream,
+                                public nsIInputStream153,
                                 public nsITellableStream,
                                 public nsICloneableInputStream,
                                 public nsIClassInfo,
+                                public nsIClassInfo153,
                                 public nsIBufferedInputStream,
                                 public nsIInputStreamPriority {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSICLONEABLEINPUTSTREAM
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
   NS_DECL_NSIBUFFEREDINPUTSTREAM
   NS_DECL_NSIINPUTSTREAMPRIORITY
 
@@ -252,7 +256,7 @@ class nsPipeInputStream final : public nsIAsyncInputStream,
         mInputStatus(NS_OK),
         mBlocking(true),
         mBlocked(false),
-        mPriority(nsIRunnablePriority::PRIORITY_NORMAL) {}
+        mPriority(nsIRunnablePriority153::PRIORITY_NORMAL) {}
 
   nsPipeInputStream(const nsPipeInputStream& aOther)
       : mPipe(aOther.mPipe),
@@ -261,7 +265,7 @@ class nsPipeInputStream final : public nsIAsyncInputStream,
         mBlocking(aOther.mBlocking),
         mBlocked(false),
         mReadState(aOther.mReadState),
-        mPriority(nsIRunnablePriority::PRIORITY_NORMAL) {
+        mPriority(nsIRunnablePriority153::PRIORITY_NORMAL) {
     MOZ_ASSERT(!mReadState.mActiveRead);
   }
 
@@ -327,7 +331,10 @@ class nsPipeInputStream final : public nsIAsyncInputStream,
 //-----------------------------------------------------------------------------
 
 // the output end of a pipe (allocated as a member of the pipe).
-class nsPipeOutputStream : public nsIAsyncOutputStream, public nsIClassInfo {
+class nsPipeOutputStream : public nsIAsyncOutputStream,
+                           public nsIOutputStream153,
+                           public nsIClassInfo,
+                           public nsIClassInfo153 {
  public:
   // since this class will be allocated as a member of the pipe, we do not
   // need our own ref count.  instead, we share the lifetime (the ref count)
@@ -336,9 +343,10 @@ class nsPipeOutputStream : public nsIAsyncOutputStream, public nsIClassInfo {
   // we are not inheriting from nsPipe ;-)
   NS_DECL_ISUPPORTS_INHERITED
 
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_NSIASYNCOUTPUTSTREAM
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
   explicit nsPipeOutputStream(nsPipe* aPipe)
       : mPipe(aPipe),
@@ -1237,7 +1245,9 @@ NS_INTERFACE_TABLE_HEAD(nsPipeInputStream)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsICloneableInputStream)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIBufferedInputStream)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIClassInfo)
+    NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIClassInfo153)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIInputStreamPriority)
+    NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIInputStream153)
     NS_INTERFACE_TABLE_ENTRY_AMBIGUOUS(nsPipeInputStream, nsIInputStream,
                                        nsIAsyncInputStream)
     NS_INTERFACE_TABLE_ENTRY_AMBIGUOUS(nsPipeInputStream, nsISupports,
@@ -1246,8 +1256,9 @@ NS_INTERFACE_TABLE_HEAD(nsPipeInputStream)
 NS_INTERFACE_TABLE_TAIL
 
 NS_IMPL_CI_INTERFACE_GETTER(nsPipeInputStream, nsIInputStream,
-                            nsIAsyncInputStream, nsITellableStream,
-                            nsICloneableInputStream, nsIBufferedInputStream)
+                            nsIInputStream153, nsIAsyncInputStream,
+                            nsITellableStream, nsICloneableInputStream,
+                            nsIBufferedInputStream)
 
 NS_IMPL_THREADSAFE_CI(nsPipeInputStream)
 
@@ -1542,10 +1553,11 @@ nsPipeInputStream::~nsPipeInputStream() { Close(); }
 //-----------------------------------------------------------------------------
 
 NS_IMPL_QUERY_INTERFACE(nsPipeOutputStream, nsIOutputStream,
-                        nsIAsyncOutputStream, nsIClassInfo)
+                        nsIOutputStream153, nsIAsyncOutputStream,
+                        nsIClassInfo, nsIClassInfo153)
 
 NS_IMPL_CI_INTERFACE_GETTER(nsPipeOutputStream, nsIOutputStream,
-                            nsIAsyncOutputStream)
+                            nsIOutputStream153, nsIAsyncOutputStream)
 
 NS_IMPL_THREADSAFE_CI(nsPipeOutputStream)
 

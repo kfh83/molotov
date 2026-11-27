@@ -24,11 +24,7 @@ const BackgroundFileSaverStreamListener = Components.Constructor(
   "nsIBackgroundFileSaver"
 );
 
-const StringInputStream = Components.Constructor(
-  "@mozilla.org/io/string-input-stream;1",
-  "nsIStringInputStream",
-  "setByteStringData"
-);
+const StringInputStream = Components.Constructor("@mozilla.org/io/string-input-stream;1", "nsIStringInputStream153", "setByteStringData");
 
 const REQUEST_SUSPEND_AT = 1024 * 1024 * 4;
 const TEST_DATA_SHORT = "This test string is written to the file.";

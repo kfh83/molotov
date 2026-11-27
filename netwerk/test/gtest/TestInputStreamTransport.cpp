@@ -34,7 +34,8 @@ void CreateStream(already_AddRefed<nsIInputStream> aSource,
   asyncStream.forget(aStream);
 }
 
-class BlockingSyncStream final : public nsIInputStream {
+class BlockingSyncStream final : public nsIInputStream,
+                                 public nsIInputStream153 {
   nsCOMPtr<nsIInputStream> mStream;
 
  public:
@@ -48,7 +49,7 @@ class BlockingSyncStream final : public nsIInputStream {
   Available(uint64_t* aLength) override { return mStream->Available(aLength); }
 
   NS_IMETHOD
-  StreamStatus() override { return mStream->StreamStatus(); }
+  StreamStatus() override { return NS_InputStreamStatus(mStream); }
 
   NS_IMETHOD
   Read(char* aBuffer, uint32_t aCount, uint32_t* aReadCount) override {
@@ -74,7 +75,7 @@ class BlockingSyncStream final : public nsIInputStream {
   ~BlockingSyncStream() = default;
 };
 
-NS_IMPL_ISUPPORTS(BlockingSyncStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(BlockingSyncStream, nsIInputStream, nsIInputStream153)
 
 // Testing a simple blocking stream.
 TEST(TestInputStreamTransport, BlockingNotAsync)
@@ -92,7 +93,8 @@ TEST(TestInputStreamTransport, BlockingNotAsync)
   ASSERT_TRUE(data.EqualsLiteral("Hello world"));
 }
 
-class BlockingAsyncStream final : public nsIAsyncInputStream {
+class BlockingAsyncStream final : public nsIAsyncInputStream,
+                                  public nsIInputStream153 {
   nsCOMPtr<nsIInputStream> mStream;
   bool mPending;
 
@@ -116,7 +118,7 @@ class BlockingAsyncStream final : public nsIAsyncInputStream {
   }
 
   NS_IMETHOD
-  StreamStatus() override { return mStream->StreamStatus(); }
+  StreamStatus() override { return NS_InputStreamStatus(mStream); }
 
   NS_IMETHOD
   Read(char* aBuffer, uint32_t aCount, uint32_t* aReadCount) override {
@@ -184,7 +186,8 @@ class BlockingAsyncStream final : public nsIAsyncInputStream {
   ~BlockingAsyncStream() = default;
 };
 
-NS_IMPL_ISUPPORTS(BlockingAsyncStream, nsIInputStream, nsIAsyncInputStream)
+NS_IMPL_ISUPPORTS(BlockingAsyncStream, nsIInputStream, nsIInputStream153,
+                  nsIAsyncInputStream)
 
 // Testing an async blocking stream.
 TEST(TestInputStreamTransport, BlockingAsync)

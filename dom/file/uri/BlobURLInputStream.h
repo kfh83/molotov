@@ -16,13 +16,14 @@ namespace mozilla::dom {
 class BlobURL;
 class BlobURLChannel;
 class BlobURLInputStream final : public nsIAsyncInputStream,
+                                 public nsIInputStream153,
                                  public nsIInputStreamLength,
                                  public nsIAsyncInputStreamLength,
                                  public nsIInputStreamCallback,
                                  public nsIInputStreamLengthCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
   NS_DECL_NSIINPUTSTREAMLENGTH
   NS_DECL_NSIASYNCINPUTSTREAMLENGTH

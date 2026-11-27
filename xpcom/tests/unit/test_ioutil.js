@@ -20,7 +20,7 @@ function run_test() {
   }
 
   var s = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   var body = "This is a test";
   s.setByteStringData(body);

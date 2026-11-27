@@ -31,7 +31,7 @@ function createBrokenAddonModify(file) {
   file.copyTo(brokenFile.parent, brokenFile.leafName);
 
   var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData("FOOBAR");
   var zipW = Cc["@mozilla.org/zipwriter;1"].createInstance(Ci.nsIZipWriter);
@@ -56,7 +56,7 @@ function createBrokenAddonAdd(file) {
   file.copyTo(brokenFile.parent, brokenFile.leafName);
 
   var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData("FOOBAR");
   var zipW = Cc["@mozilla.org/zipwriter;1"].createInstance(Ci.nsIZipWriter);
@@ -80,7 +80,7 @@ function createBrokenAddonRemove(file) {
   file.copyTo(brokenFile.parent, brokenFile.leafName);
 
   var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData("FOOBAR");
   var zipW = Cc["@mozilla.org/zipwriter;1"].createInstance(Ci.nsIZipWriter);

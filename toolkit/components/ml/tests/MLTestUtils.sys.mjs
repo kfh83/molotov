@@ -73,7 +73,8 @@ function createServer(markup, code) {
     binaryOutputStream.writeByteArray(
       /**
        * @type {any} - The type expects a number[], while we are passing a Uint8Array.
-       */ (htmlUtf8)
+       */ (htmlUtf8),
+      htmlUtf8.length
     );
 
     resolve(server.stop());

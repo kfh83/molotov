@@ -361,7 +361,8 @@ void PlatformPipeLink::OnFileCanWriteWithoutBlocking(int fd) {
 // PlatformPipeReader
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(PlatformPipeReader, nsIInputStream, nsIAsyncInputStream)
+NS_IMPL_ISUPPORTS(PlatformPipeReader, nsIInputStream, nsIInputStream153,
+                  nsIAsyncInputStream)
 
 PlatformPipeReader::PlatformPipeReader(UniqueFileHandle aHandle,
                                        uint32_t aBufferSize)

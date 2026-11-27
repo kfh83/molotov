@@ -478,7 +478,8 @@ IntegrityPolicy::Write(nsIObjectOutputStream* aStream) {
 
     MOZ_TRY(aStream->Write32(entry->mEndpoints.Length()));
     for (const auto& endpoint : entry->mEndpoints) {
-      MOZ_TRY(aStream->WriteCString(endpoint));
+      MOZ_TRY(aStream->Write32(endpoint.Length()));
+      MOZ_TRY(aStream->WriteBytes(endpoint.BeginReading(), endpoint.Length()));
     }
   }
 

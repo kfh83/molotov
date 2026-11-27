@@ -9,7 +9,7 @@
  * @See nsIBinaryOutputStream
  */
 
-[scriptable, builtinclass, uuid(92c898ac-5fde-4b99-87b3-5d486422094b)]
+[scriptable, uuid(92c898ac-5fde-4b99-87b3-5d486422094b)]
 interface nsIObjectOutputStream : nsIBinaryOutputStream
 {
     /**
@@ -26,7 +26,6 @@ interface nsIObjectOutputStream : nsIBinaryOutputStream
      * the primary inheritance chain ending in the root nsISupports, you must
      * call writeCompoundObject instead of this method.
      */
-    [must_use]
     void writeObject(in nsISupports aObject, in boolean aIsStrongRef);
 
     /**
@@ -34,7 +33,6 @@ interface nsIObjectOutputStream : nsIBinaryOutputStream
      * or a subclass of its root nsISupports.  There must not be other refs to
      * aObject in memory, or in the serialization.
      */
-    [must_use]
     void writeSingleRefObject(in nsISupports aObject);
 
     /**
@@ -45,22 +43,17 @@ interface nsIObjectOutputStream : nsIBinaryOutputStream
      * inner object in the case of true XPCOM aggregation.  aIID identifies
      * this interface.
      */
-    [must_use]
     void writeCompoundObject(in nsISupports aObject,
                              in nsIIDRef aIID,
                              in boolean aIsStrongRef);
 
-    [must_use]
     void writeID(in nsIDRef aID);
 
     /**
      * Optimized serialization support -- see nsIStreamBufferAccess.idl.
      */
-    [notxpcom, must_use]
-    charPtr getBuffer(in uint32_t aLength, in uint32_t aAlignMask);
-
-    [notxpcom]
-    void putBuffer(in charPtr aBuffer, in uint32_t aLength);
+    [notxpcom] charPtr getBuffer(in uint32_t aLength, in uint32_t aAlignMask);
+    [notxpcom] void    putBuffer(in charPtr aBuffer, in uint32_t aLength);
 };
 
 %{C++

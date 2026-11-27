@@ -13,7 +13,7 @@ const TO_TYPE = "text/css";
 
 function StringStream(string) {
   let stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
 
   stream.setByteStringData(string);

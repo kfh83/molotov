@@ -19,11 +19,7 @@ const BackgroundFileSaverOutputStream = Components.Constructor(
   "nsIBackgroundFileSaver"
 );
 
-const StringInputStream = Components.Constructor(
-  "@mozilla.org/io/string-input-stream;1",
-  "nsIStringInputStream",
-  "setByteStringData"
-);
+const StringInputStream = Components.Constructor("@mozilla.org/io/string-input-stream;1", "nsIStringInputStream153", "setByteStringData");
 
 const TEST_FILE_NAME_1 = "test-backgroundfilesaver-1.txt";
 

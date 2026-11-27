@@ -25,8 +25,60 @@ native Bytes(mozilla::Span<const uint8_t>);
  * @See nsIBinaryInputStream
  */
 
-[scriptable, builtinclass, uuid(204ee610-8765-11d3-90cf-0040056a906e)]
+[scriptable, uuid(204ee610-8765-11d3-90cf-0040056a906e)]
 interface nsIBinaryOutputStream : nsIOutputStream {
+    void setOutputStream(in nsIOutputStream aOutputStream);
+    
+    /**
+     * Write a boolean as an 8-bit char to the stream.
+     */
+    void writeBoolean(in boolean aBoolean);
+
+    void write8(in uint8_t aByte);
+    void write16(in uint16_t a16);
+    void write32(in uint32_t a32);
+    void write64(in uint64_t a64);
+
+    void writeFloat(in float aFloat);
+    void writeDouble(in double aDouble);
+
+    /**
+     * Write an 8-bit pascal style string to the stream.
+     * 32-bit length field, followed by length 8-bit chars.
+     */
+    void writeStringZ(in string aString);
+
+    /**
+     * Write a 16-bit pascal style string to the stream.
+     * 32-bit length field, followed by length PRUnichars.
+     */
+    void writeWStringZ(in wstring aString);
+
+    /**
+     * Write an 8-bit pascal style string (UTF8-encoded) to the stream.
+     * 32-bit length field, followed by length 8-bit chars.
+     */
+    void writeUtf8Z(in wstring aString);
+
+    /**
+     * Write an opaque byte array to the stream.
+     */
+    void writeBytes([size_is(aLength)] in string aString, in uint32_t aLength);
+
+    /**
+     * Write an opaque byte array to the stream.
+     */
+    void writeByteArray([array, size_is(aLength)] in uint8_t aBytes,
+                        in uint32_t aLength);
+
+};
+
+/**
+ * nsIBinaryOutputStream as later versions declare it, with span and array
+ * writes and an optional writeBytes length.
+ */
+[scriptable, builtinclass, uuid(ac59a1d5-3e4a-4623-88c5-896b37ca05fd)]
+interface nsIBinaryOutputStream153 : nsIOutputStream153 {
     void setOutputStream(in nsIOutputStream aOutputStream);
 
     /**
@@ -74,8 +126,8 @@ interface nsIBinaryOutputStream : nsIOutputStream {
      * Write an opaque byte array to the stream.
      */
     [binaryname(WriteBytesFromJS), must_use]
-    void writeBytes([size_is(aLength)] in string aString,
-                    [optional] in uint32_t aLength);
+    void writeBytes153([size_is(aLength)] in string aString,
+                       [optional] in uint32_t aLength);
 
     /**
      * Non-scriptable and saner-signature version of the same.
@@ -86,8 +138,8 @@ interface nsIBinaryOutputStream : nsIOutputStream {
     /**
      * Write an opaque byte array to the stream.
      */
-    [must_use]
-    void writeByteArray(in Array<uint8_t> aBytes);
+    [must_use, binaryname(WriteByteArray)]
+    void writeByteArray153(in Array<uint8_t> aBytes);
 
     %{C++
     /**

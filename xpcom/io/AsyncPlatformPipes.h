@@ -32,10 +32,11 @@ class PlatformPipeLink;
 // aBufferSize controls the size of the internal buffer used to stage data
 // between the caller and the OS.
 
-class PlatformPipeReader final : public nsIAsyncInputStream {
+class PlatformPipeReader final : public nsIAsyncInputStream,
+                                 public nsIInputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 
   PlatformPipeReader(UniqueFileHandle aHandle, uint32_t aBufferSize);

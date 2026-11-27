@@ -307,13 +307,13 @@ export const AboutHomeStartupCacheChild = {
 
     let pageInputStream = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
 
     pageInputStream.setUTF8Data(page);
 
     let scriptInputStream = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
 
     scriptInputStream.setUTF8Data(script);
 

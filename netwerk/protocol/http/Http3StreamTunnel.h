@@ -34,10 +34,11 @@ class Http3TransportLayer final : public nsISocketTransport,
   void OnStreamClosed(nsresult aReason);
 
  private:
-  class InputStreamTunnel : public nsIAsyncInputStream {
+  class InputStreamTunnel : public nsIAsyncInputStream,
+                            public nsIInputStream153 {
    public:
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIINPUTSTREAM
+    NS_DECL_NSIINPUTSTREAM153
     NS_DECL_NSIASYNCINPUTSTREAM
 
     explicit InputStreamTunnel(Http3TransportLayer* aTransport);
@@ -56,10 +57,11 @@ class Http3TransportLayer final : public nsISocketTransport,
     nsCOMPtr<nsIInputStreamCallback> mCallback;
     nsresult mCondition{NS_OK};
   };
-  class OutputStreamTunnel : public nsIAsyncOutputStream {
+  class OutputStreamTunnel : public nsIAsyncOutputStream,
+                             public nsIOutputStream153 {
    public:
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIOUTPUTSTREAM
+    NS_DECL_NSIOUTPUTSTREAM153
     NS_DECL_NSIASYNCOUTPUTSTREAM
 
     explicit OutputStreamTunnel(Http3TransportLayer* aTransport);

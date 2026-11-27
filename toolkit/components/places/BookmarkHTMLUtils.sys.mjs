@@ -870,7 +870,7 @@ BookmarkExporter.prototype = {
           this._converterOut = Cc[
             "@mozilla.org/intl/converter-output-stream;1"
           ].createInstance(Ci.nsIConverterOutputStream);
-          this._converterOut.init(bufferedOut, "utf-8");
+          this._converterOut.init(bufferedOut, "utf-8", 0, 0x0000);
           try {
             this._writeHeader();
             await this._writeContainer(this._root);

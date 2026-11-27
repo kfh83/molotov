@@ -528,7 +528,7 @@ class nsStreamCopierIB final : public nsAStreamCopier {
     *aSourceCondition =
         mSource->ReadSegments(ConsumeInputBuffer, &state, mChunkSize, &n);
     *aSinkCondition = NS_SUCCEEDED(state.mSinkCondition) && n == 0
-                          ? mSink->StreamStatus()
+                          ? NS_OutputStreamStatus(mSink)
                           : state.mSinkCondition;
     return n;
   }
@@ -572,7 +572,7 @@ class nsStreamCopierOB final : public nsAStreamCopier {
     *aSinkCondition =
         mSink->WriteSegments(FillOutputBuffer, &state, mChunkSize, &n);
     *aSourceCondition = NS_SUCCEEDED(state.mSourceCondition) && n == 0
-                            ? mSource->StreamStatus()
+                            ? NS_InputStreamStatus(mSource)
                             : state.mSourceCondition;
     return n;
   }
@@ -749,6 +749,22 @@ bool NS_OutputStreamIsBuffered(nsIOutputStream* aStream) {
   uint32_t n;
   aStream->WriteSegments(TestOutputStream, &result, 1, &n);
   return result;
+}
+
+nsresult NS_InputStreamStatus(nsIInputStream* aStream) {
+  nsCOMPtr<nsIInputStream153> stream = do_QueryInterface(aStream);
+  if (stream) {
+    return stream->StreamStatus();
+  }
+
+  uint64_t avail;
+  nsresult rv = aStream->Available(&avail);
+  return rv == NS_BASE_STREAM_WOULD_BLOCK ? NS_OK : rv;
+}
+
+nsresult NS_OutputStreamStatus(nsIOutputStream* aStream) {
+  nsCOMPtr<nsIOutputStream153> stream = do_QueryInterface(aStream);
+  return stream ? stream->StreamStatus() : NS_OK;
 }
 
 //-----------------------------------------------------------------------------

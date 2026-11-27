@@ -18,12 +18,15 @@ NS_IMPL_RELEASE(SlicedInputStream);
 
 NS_INTERFACE_MAP_BEGIN(SlicedInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICloneableInputStream,
                                      mWeakCloneableInputStream || !mInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(
       nsIIPCSerializableInputStream,
       mWeakIPCSerializableInputStream || !mInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream,
+                                     mWeakSeekableInputStream || !mInputStream)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream153,
                                      mWeakSeekableInputStream || !mInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsITellableStream,
                                      mWeakTellableInputStream || !mInputStream)
@@ -192,7 +195,7 @@ SlicedInputStream::StreamStatus() {
     return NS_BASE_STREAM_CLOSED;
   }
 
-  nsresult rv = mInputStream->StreamStatus();
+  nsresult rv = NS_InputStreamStatus(mInputStream);
   if (rv == NS_BASE_STREAM_CLOSED) {
     mClosed = true;
   }
@@ -539,14 +542,14 @@ SlicedInputStream::Seek(int32_t aWhence, int64_t aOffset) {
   nsresult rv;
 
   switch (aWhence) {
-    case NS_SEEK_SET:
+    case nsISeekableStream::NS_SEEK_SET:
       offset = mStart + aOffset;
       break;
-    case NS_SEEK_CUR:
+    case nsISeekableStream::NS_SEEK_CUR:
       // mCurPos could be lower than mStart if the reading has not started yet.
       offset = XPCOM_MAX(mStart, mCurPos) + aOffset;
       break;
-    case NS_SEEK_END: {
+    case nsISeekableStream::NS_SEEK_END: {
       uint64_t available;
       rv = mInputStream->Available(&available);
       if (rv == NS_BASE_STREAM_CLOSED) {
@@ -569,7 +572,7 @@ SlicedInputStream::Seek(int32_t aWhence, int64_t aOffset) {
     return NS_ERROR_INVALID_ARG;
   }
 
-  rv = mWeakSeekableInputStream->Seek(NS_SEEK_SET, offset);
+  rv = mWeakSeekableInputStream->Seek(nsISeekableStream::NS_SEEK_SET, offset);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }

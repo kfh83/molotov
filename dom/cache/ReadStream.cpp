@@ -11,6 +11,7 @@
 #include "mozilla/ipc/IPCStreamUtils.h"
 #include "nsIAsyncInputStream.h"
 #include "nsIThread.h"
+#include "nsStreamUtils.h"
 #include "nsStringStream.h"
 #include "nsTArray.h"
 
@@ -268,7 +269,7 @@ nsresult ReadStream::Inner::StreamStatus() {
   nsresult rv = NS_OK;
   {
     MutexAutoLock lock(mMutex);
-    rv = EnsureStream()->StreamStatus();
+    rv = NS_InputStreamStatus(EnsureStream());
   }
 
   if (NS_FAILED(rv)) {
@@ -500,7 +501,8 @@ void ReadStream::Inner::OpenStreamFailed() {
 
 // ----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(cache::ReadStream, nsIInputStream, ReadStream);
+NS_IMPL_ISUPPORTS(cache::ReadStream, nsIInputStream, nsIInputStream153,
+                  ReadStream);
 
 // static
 already_AddRefed<ReadStream> ReadStream::Create(

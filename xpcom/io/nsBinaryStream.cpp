@@ -30,6 +30,7 @@
 #include "mozilla/UniquePtr.h"
 
 #include "nsCRT.h"
+#include "nsStreamUtils.h"
 #include "nsString.h"
 #include "nsISerializable.h"
 #include "nsIClassInfo.h"
@@ -74,7 +75,8 @@ already_AddRefed<nsIObjectInputStream> NS_NewObjectInputStream(
 }
 
 NS_IMPL_ISUPPORTS(nsBinaryOutputStream, nsIObjectOutputStream,
-                  nsIBinaryOutputStream, nsIOutputStream)
+                  nsIBinaryOutputStream, nsIBinaryOutputStream153,
+                  nsIOutputStream, nsIOutputStream153)
 
 NS_IMETHODIMP
 nsBinaryOutputStream::Flush() {
@@ -97,7 +99,7 @@ nsBinaryOutputStream::StreamStatus() {
   if (NS_WARN_IF(!mOutputStream)) {
     return NS_ERROR_UNEXPECTED;
   }
-  return mOutputStream->StreamStatus();
+  return NS_OutputStreamStatus(mOutputStream);
 }
 
 NS_IMETHODIMP
@@ -290,6 +292,16 @@ nsBinaryOutputStream::WriteByteArray(const nsTArray<uint8_t>& aByteArray) {
 }
 
 NS_IMETHODIMP
+nsBinaryOutputStream::WriteBytes(const char* aString, uint32_t aLength) {
+  return WriteBytesFromJS(aString, aLength);
+}
+
+NS_IMETHODIMP
+nsBinaryOutputStream::WriteByteArray(uint8_t* aBytes, uint32_t aLength) {
+  return WriteBytes(Span<const uint8_t>(aBytes, aLength));
+}
+
+NS_IMETHODIMP
 nsBinaryOutputStream::WriteObject(nsISupports* aObject, bool aIsStrongRef) {
   return WriteCompoundObject(aObject, NS_GET_IID(nsISupports), aIsStrongRef);
 }
@@ -387,7 +399,8 @@ nsBinaryOutputStream::PutBuffer(char* aBuffer, uint32_t aLength) {
 }
 
 NS_IMPL_ISUPPORTS(nsBinaryInputStream, nsIObjectInputStream,
-                  nsIBinaryInputStream, nsIInputStream)
+                  nsIBinaryInputStream, nsIBinaryInputStream153,
+                  nsIInputStream, nsIInputStream153)
 
 NS_IMETHODIMP
 nsBinaryInputStream::Available(uint64_t* aResult) {
@@ -402,7 +415,7 @@ nsBinaryInputStream::StreamStatus() {
   if (NS_WARN_IF(!mInputStream)) {
     return NS_ERROR_UNEXPECTED;
   }
-  return mInputStream->StreamStatus();
+  return NS_InputStreamStatus(mInputStream);
 }
 
 NS_IMETHODIMP
@@ -819,6 +832,23 @@ nsBinaryInputStream::ReadByteArray(uint32_t aLength,
 }
 
 NS_IMETHODIMP
+nsBinaryInputStream::ReadByteArray(uint32_t aLength, uint8_t** aResult) {
+  uint8_t* s = static_cast<uint8_t*>(malloc(aLength));
+  if (!s) {
+    return NS_ERROR_OUT_OF_MEMORY;
+  }
+
+  nsresult rv = ReadBytesToBuffer(aLength, s);
+  if (NS_FAILED(rv)) {
+    free(s);
+    return rv;
+  }
+
+  *aResult = s;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsBinaryInputStream::ReadArrayBuffer(uint64_t aLength,
                                      JS::Handle<JS::Value> aBuffer,
                                      JSContext* aCx, uint64_t* aReadLength) {
@@ -880,6 +910,16 @@ nsBinaryInputStream::ReadArrayBuffer(uint64_t aLength,
   } while (pos < aLength);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsBinaryInputStream::ReadArrayBuffer(uint32_t aLength,
+                                     JS::Handle<JS::Value> aBuffer,
+                                     JSContext* aCx, uint32_t* aReadLength) {
+  uint64_t readLength = 0;
+  nsresult rv = ReadArrayBuffer(uint64_t(aLength), aBuffer, aCx, &readLength);
+  *aReadLength = uint32_t(readLength);
+  return rv;
 }
 
 NS_IMETHODIMP

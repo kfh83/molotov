@@ -247,9 +247,11 @@ TEST(TestNonBlockingAsyncInputStream, Helper)
 }
 
 class QIInputStream final : public nsIInputStream,
+                            public nsIInputStream153,
                             public nsICloneableInputStream,
                             public nsIIPCSerializableInputStream,
-                            public nsISeekableStream {
+                            public nsISeekableStream,
+                            public nsISeekableStream153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -314,10 +316,12 @@ NS_IMPL_RELEASE(QIInputStream);
 
 NS_INTERFACE_MAP_BEGIN(QIInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICloneableInputStream, mCloneable)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIIPCSerializableInputStream,
                                      mIPCSerializable)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream, mSeekable)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream153, mSeekable)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsITellableStream, mSeekable)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInputStream)
 NS_INTERFACE_MAP_END

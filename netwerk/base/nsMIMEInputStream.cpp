@@ -21,6 +21,7 @@
 #include "nsIInputStreamLength.h"
 #include "nsIMIMEInputStream.h"
 #include "nsISeekableStream.h"
+#include "nsStreamUtils.h"
 #include "nsString.h"
 
 using namespace mozilla::ipc;
@@ -28,22 +29,24 @@ using mozilla::Maybe;
 
 class nsMIMEInputStream : public nsIMIMEInputStream,
                           public nsISeekableStream,
+                          public nsISeekableStream153,
                           public nsIIPCSerializableInputStream,
                           public nsIAsyncInputStream,
                           public nsIInputStreamCallback,
                           public nsIInputStreamLength,
                           public nsIAsyncInputStreamLength,
                           public nsIInputStreamLengthCallback,
-                          public nsICloneableInputStream {
+                          public nsICloneableInputStream,
+                          public nsIInputStream153 {
   virtual ~nsMIMEInputStream() = default;
 
  public:
   nsMIMEInputStream() = default;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIMIMEINPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
   NS_DECL_NSIASYNCINPUTSTREAM
@@ -90,8 +93,11 @@ NS_IMPL_CLASSINFO(nsMIMEInputStream, nullptr, nsIClassInfo::THREADSAFE,
 NS_INTERFACE_MAP_BEGIN(nsMIMEInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIMIMEInputStream)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIInputStream, nsIMIMEInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsITellableStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream, IsSeekableInputStream())
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISeekableStream153,
+                                     IsSeekableInputStream())
   NS_INTERFACE_MAP_ENTRY(nsIIPCSerializableInputStream)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAsyncInputStream, IsAsyncInputStream())
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIInputStreamCallback,
@@ -110,7 +116,8 @@ NS_INTERFACE_MAP_END
 
 NS_IMPL_CI_INTERFACE_GETTER(nsMIMEInputStream, nsIMIMEInputStream,
                             nsIAsyncInputStream, nsIInputStream,
-                            nsISeekableStream, nsITellableStream)
+                            nsIInputStream153, nsISeekableStream,
+                            nsISeekableStream153, nsITellableStream)
 
 NS_IMETHODIMP
 nsMIMEInputStream::AddHeader(const char* aName, const char* aValue) {
@@ -165,7 +172,7 @@ nsMIMEInputStream::Seek(int32_t whence, int64_t offset) {
   nsresult rv;
   nsCOMPtr<nsISeekableStream> stream = do_QueryInterface(mStream);
 
-  if (whence == NS_SEEK_SET && offset == 0) {
+  if (whence == nsISeekableStream::NS_SEEK_SET && offset == 0) {
     rv = stream->Seek(whence, offset);
     if (NS_SUCCEEDED(rv)) mStartedReading = false;
   } else {
@@ -214,7 +221,7 @@ NS_IMETHODIMP nsMIMEInputStream::Available(uint64_t* _retval) {
 }
 NS_IMETHODIMP nsMIMEInputStream::StreamStatus() {
   INITSTREAMS;
-  return mStream->StreamStatus();
+  return NS_InputStreamStatus(mStream);
 }
 NS_IMETHODIMP nsMIMEInputStream::Read(char* buf, uint32_t count,
                                       uint32_t* _retval) {

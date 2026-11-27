@@ -118,7 +118,7 @@ AsyncStringStream::Available(uint64_t* aLength) {
 }
 
 NS_IMETHODIMP
-AsyncStringStream::StreamStatus() { return mStream->StreamStatus(); }
+AsyncStringStream::StreamStatus() { return NS_InputStreamStatus(mStream); }
 
 NS_IMETHODIMP
 AsyncStringStream::Read(char* aBuffer, uint32_t aCount, uint32_t* aReadCount) {
@@ -181,13 +181,15 @@ void AsyncStringStream::MaybeExecCallback(nsIInputStreamCallback* aCallback,
   }
 }
 
-NS_IMPL_ISUPPORTS(AsyncStringStream, nsIAsyncInputStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(AsyncStringStream, nsIAsyncInputStream, nsIInputStream,
+                  nsIInputStream153)
 
 NS_IMPL_ADDREF(LengthInputStream);
 NS_IMPL_RELEASE(LengthInputStream);
 
 NS_INTERFACE_MAP_BEGIN(LengthInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIInputStreamLength, mIsInputStreamLength)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAsyncInputStreamLength,
                                      mIsAsyncInputStreamLength)

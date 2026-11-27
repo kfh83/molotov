@@ -50,7 +50,7 @@ ChromeUtils.defineLazyGetter(this, "tests", function () {
 
 function init_content_length(ch) {
   var content = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   content.setByteStringData(REQUEST_DATA);
 

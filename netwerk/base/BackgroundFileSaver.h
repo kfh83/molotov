@@ -292,10 +292,11 @@ class BackgroundFileSaver : public nsIBackgroundFileSaver {
 
 class BackgroundFileSaverOutputStream : public BackgroundFileSaver,
                                         public nsIAsyncOutputStream,
+                                        public nsIOutputStream153,
                                         public nsIOutputStreamCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   NS_DECL_NSIASYNCOUTPUTSTREAM
   NS_DECL_NSIOUTPUTSTREAMCALLBACK
 
@@ -370,10 +371,10 @@ class BackgroundFileSaverStreamListener final : public BackgroundFileSaver,
 // A wrapper around nsIOutputStream, so that we can compute hashes on the
 // stream without copying and without polluting pristine NSS code with XPCOM
 // interfaces.
-class DigestOutputStream : public nsIOutputStream {
+class DigestOutputStream : public nsIOutputStream, public nsIOutputStream153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
   // Constructor. Neither parameter may be null. The caller owns both.
   DigestOutputStream(nsIOutputStream* aStream, Digest& aDigest);
 

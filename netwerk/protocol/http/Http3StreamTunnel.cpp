@@ -18,7 +18,7 @@ namespace mozilla::net {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_QUERY_INTERFACE(Http3TransportLayer::InputStreamTunnel, nsIInputStream,
-                        nsIAsyncInputStream)
+                        nsIInputStream153, nsIAsyncInputStream)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 Http3TransportLayer::InputStreamTunnel::AddRef() {
@@ -159,7 +159,8 @@ Http3TransportLayer::InputStreamTunnel::AsyncWait(
 //-----------------------------------------------------------------------------
 
 NS_IMPL_QUERY_INTERFACE(Http3TransportLayer::OutputStreamTunnel,
-                        nsIOutputStream, nsIAsyncOutputStream)
+                        nsIOutputStream, nsIOutputStream153,
+                        nsIAsyncOutputStream)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 Http3TransportLayer::OutputStreamTunnel::AddRef() {

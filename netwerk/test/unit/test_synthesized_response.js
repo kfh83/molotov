@@ -61,7 +61,7 @@ function make_channel(url, body, cb) {
       if (body) {
         var synthesized = Cc[
           "@mozilla.org/io/string-input-stream;1"
-        ].createInstance(Ci.nsIStringInputStream);
+        ].createInstance(Ci.nsIStringInputStream153);
         synthesized.setByteStringData(body);
 
         channel.startSynthesizedResponse(synthesized, null, null, "", false);
@@ -159,7 +159,7 @@ add_test(function () {
     do_timeout(100, function () {
       var synthesized = Cc[
         "@mozilla.org/io/string-input-stream;1"
-      ].createInstance(Ci.nsIStringInputStream);
+      ].createInstance(Ci.nsIStringInputStream153);
       synthesized.setByteStringData(NON_REMOTE_BODY);
       channel.synthesizeHeader("Content-Length", NON_REMOTE_BODY.length);
       channel.startSynthesizedResponse(synthesized, null, null, "", false);
@@ -184,7 +184,7 @@ add_test(function () {
   var chan = make_channel(URL + "/body", null, function (intercepted) {
     var synthesized = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
     synthesized.setByteStringData(NON_REMOTE_BODY);
 
     // set the content-type to ensure that the stream converter doesn't hold up notifications
@@ -232,7 +232,7 @@ add_test(function () {
   var chan = make_channel(URL + "/body", null, function (intercepted) {
     var synthesized = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
     synthesized.setByteStringData(NON_REMOTE_BODY);
 
     let channel = intercepted.channel;
@@ -254,7 +254,7 @@ add_test(function () {
   var chan = make_channel(URL + "/body", null, function (intercepted) {
     var synthesized = Cc[
       "@mozilla.org/io/string-input-stream;1"
-    ].createInstance(Ci.nsIStringInputStream);
+    ].createInstance(Ci.nsIStringInputStream153);
     synthesized.setByteStringData(NON_REMOTE_BODY);
 
     intercepted.channel.cancel(Cr.NS_BINDING_ABORTED);

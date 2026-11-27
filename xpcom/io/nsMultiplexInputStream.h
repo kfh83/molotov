@@ -36,7 +36,10 @@ extern nsresult nsMultiplexInputStreamConstructor(REFNSIID aIID,
 
 namespace mozilla {
 class nsMultiplexInputStream final : public nsIMultiplexInputStream,
+                                     public nsIMultiplexInputStream153,
+                                     public nsIInputStream153,
                                      public nsISeekableStream,
+                                     public nsISeekableStream153,
                                      public nsIIPCSerializableInputStream,
                                      public nsICloneableInputStream,
                                      public nsIAsyncInputStream,
@@ -47,9 +50,11 @@ class nsMultiplexInputStream final : public nsIMultiplexInputStream,
   nsMultiplexInputStream();
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
-  NS_DECL_NSIMULTIPLEXINPUTSTREAM
-  NS_DECL_NSISEEKABLESTREAM
+  NS_DECL_NSIINPUTSTREAM153
+  NS_DECL_NSIMULTIPLEXINPUTSTREAM153
+  NS_IMETHOD InsertStream(nsIInputStream* aStream, uint32_t aIndex) override;
+  NS_IMETHOD RemoveStream(uint32_t aIndex) override;
+  NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
   NS_DECL_NSICLONEABLEINPUTSTREAM
@@ -115,6 +120,9 @@ class nsMultiplexInputStream final : public nsIMultiplexInputStream,
   // This method updates mSeekableStreams, mTellableStreams,
   // mIPCSerializableStreams and mCloneableStreams values.
   void UpdateQIMap(StreamData& aStream) MOZ_REQUIRES(mLock);
+
+  // Recomputes the QI map from all streams after one is removed.
+  void RebuildQIMap() MOZ_REQUIRES(mLock);
 
   struct MOZ_STACK_CLASS ReadSegmentsState {
     nsCOMPtr<nsIInputStream> mThisStream;

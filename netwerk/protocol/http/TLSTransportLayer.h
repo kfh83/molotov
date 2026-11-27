@@ -72,10 +72,11 @@ class TLSTransportLayer final : public nsISocketTransport,
   void ReleaseOwner() { mOwner = nullptr; }
 
  private:
-  class InputStreamWrapper : public nsIAsyncInputStream {
+  class InputStreamWrapper : public nsIAsyncInputStream,
+                             public nsIInputStream153 {
    public:
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIINPUTSTREAM
+    NS_DECL_NSIINPUTSTREAM153
     NS_DECL_NSIASYNCINPUTSTREAM
 
     explicit InputStreamWrapper(nsIAsyncInputStream* aInputStream,
@@ -99,10 +100,11 @@ class TLSTransportLayer final : public nsISocketTransport,
     TLSTransportLayer* MOZ_OWNING_REF mTransport;
   };
 
-  class OutputStreamWrapper : public nsIAsyncOutputStream {
+  class OutputStreamWrapper : public nsIAsyncOutputStream,
+                              public nsIOutputStream153 {
    public:
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIOUTPUTSTREAM
+    NS_DECL_NSIOUTPUTSTREAM153
     NS_DECL_NSIASYNCOUTPUTSTREAM
 
     explicit OutputStreamWrapper(nsIAsyncOutputStream* aOutputStream,

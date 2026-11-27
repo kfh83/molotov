@@ -52,7 +52,7 @@ function test_alignment(align_size) {
     zipW.addEntryFile(TESTS[i].name, TESTS[i].compression, source, false);
   }
   var stream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-    Ci.nsIStringInputStream
+    Ci.nsIStringInputStream153
   );
   stream.setByteStringData(DATA);
   zipW.addEntryStream(

@@ -276,11 +276,12 @@ size_t WebrtcTCPSocketTestStream::DataLength() {
 }
 
 class WebrtcTCPSocketTestInputStream : public nsIAsyncInputStream,
+                                       public nsIInputStream153,
                                        public WebrtcTCPSocketTestStream {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIASYNCINPUTSTREAM
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 
   WebrtcTCPSocketTestInputStream()
       : mMaxReadSize(1024 * 1024),
@@ -305,7 +306,7 @@ class WebrtcTCPSocketTestInputStream : public nsIAsyncInputStream,
 };
 
 NS_IMPL_ISUPPORTS(WebrtcTCPSocketTestInputStream, nsIAsyncInputStream,
-                  nsIInputStream)
+                  nsIInputStream, nsIInputStream153)
 
 nsresult WebrtcTCPSocketTestInputStream::AsyncWait(
     nsIInputStreamCallback* aCallback, uint32_t aFlags,
@@ -382,11 +383,12 @@ void WebrtcTCPSocketTestInputStream::DoCallback() {
 }
 
 class WebrtcTCPSocketTestOutputStream : public nsIAsyncOutputStream,
+                                        public nsIOutputStream153,
                                         public WebrtcTCPSocketTestStream {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIASYNCOUTPUTSTREAM
-  NS_DECL_NSIOUTPUTSTREAM
+  NS_DECL_NSIOUTPUTSTREAM153
 
   WebrtcTCPSocketTestOutputStream()
       : mMaxWriteSize(1024 * 1024),
@@ -409,7 +411,7 @@ class WebrtcTCPSocketTestOutputStream : public nsIAsyncOutputStream,
 };
 
 NS_IMPL_ISUPPORTS(WebrtcTCPSocketTestOutputStream, nsIAsyncOutputStream,
-                  nsIOutputStream)
+                  nsIOutputStream, nsIOutputStream153)
 
 nsresult WebrtcTCPSocketTestOutputStream::AsyncWait(
     nsIOutputStreamCallback* aCallback, uint32_t aFlags,

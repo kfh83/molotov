@@ -145,7 +145,7 @@ var Profiler;
 
             let istream = Cc[
               "@mozilla.org/io/string-input-stream;1"
-            ].createInstance(Ci.nsIStringInputStream);
+            ].createInstance(Ci.nsIStringInputStream153);
             istream.setUTF8Data(JSON.stringify(profile));
 
             // The last argument (the callback) is optional.

@@ -335,7 +335,7 @@ nsInputStreamPump::Reset() {
   LOG(("nsInputStreamPump::Reset [this=%p]\n", this));
   mListener = nullptr;
 
-  if (mAsyncStream && NS_SUCCEEDED(mAsyncStream->StreamStatus())) {
+  if (mAsyncStream && NS_SUCCEEDED(NS_InputStreamStatus(mAsyncStream))) {
     mAsyncStream->Close();
     mAsyncStream->AsyncWait(nullptr, 0, 0, nullptr);
   }

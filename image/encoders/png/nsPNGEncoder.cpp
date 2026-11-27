@@ -21,7 +21,7 @@ using namespace mozilla;
 static LazyLogModule sPNGEncoderLog("PNGEncoder");
 
 NS_IMPL_ISUPPORTS(nsPNGEncoder, imgIEncoder, nsIInputStream,
-                  nsIAsyncInputStream)
+                  nsIInputStream153, nsIAsyncInputStream)
 
 static bool IsHDRFormat(uint32_t aFormat) {
   return aFormat == imgIEncoder::INPUT_FORMAT_R10G10B10A2 ||

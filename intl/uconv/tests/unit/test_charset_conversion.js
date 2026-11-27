@@ -71,7 +71,7 @@ const UNICODE_FILES = {
 function test_utf8_1() {
   for (var i = 0; i < UNICODE_STRINGS.length; i++) {
     var pipe = Pipe();
-    var conv = new COS(pipe.outputStream, "UTF-8");
+    var conv = new COS(pipe.outputStream, "UTF-8", 0, 0x0000);
     Assert.ok(conv.writeString(UNICODE_STRINGS[i]));
     conv.close();
 
@@ -95,7 +95,7 @@ function test_cross_conversion() {
     var av;
     while ((av = fin.available()) > 0) {
       var data = fin.readByteArray(av);
-      bos.writeByteArray(data);
+      bos.writeByteArray(data, data.length);
     }
     fin.close();
     bos.close();

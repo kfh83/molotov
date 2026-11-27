@@ -333,7 +333,7 @@ bool UDPSocket::Send(const StringOrBlobOrArrayBufferOrArrayBufferView& aData,
     }
   } else {
     nsresult rv;
-    nsCOMPtr<nsIStringInputStream> strStream =
+    nsCOMPtr<nsIStringInputStream153> strStream =
         do_CreateInstance(NS_STRINGINPUTSTREAM_CONTRACTID, &rv);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       aRv.Throw(rv);
@@ -356,7 +356,7 @@ bool UDPSocket::Send(const StringOrBlobOrArrayBufferOrArrayBufferView& aData,
       return false;
     }
 
-    stream = strStream;
+    stream = do_QueryInterface(strStream);
   }
 
   if (mSocket) {

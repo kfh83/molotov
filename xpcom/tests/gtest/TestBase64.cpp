@@ -82,7 +82,7 @@ MOZ_RUNINIT static Test kTests[] = {
     // Terminator
     Test(nullptr, nullptr)};
 
-class FakeInputStream final : public nsIInputStream {
+class FakeInputStream final : public nsIInputStream, public nsIInputStream153 {
   ~FakeInputStream() = default;
 
  public:
@@ -93,7 +93,7 @@ class FakeInputStream final : public nsIInputStream {
         mClosed(false) {}
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIINPUTSTREAM
+  NS_DECL_NSIINPUTSTREAM153
 
   void Reset();
   bool NextTest();
@@ -107,7 +107,7 @@ class FakeInputStream final : public nsIInputStream {
   bool mClosed;
 };
 
-NS_IMPL_ISUPPORTS(FakeInputStream, nsIInputStream)
+NS_IMPL_ISUPPORTS(FakeInputStream, nsIInputStream, nsIInputStream153)
 
 NS_IMETHODIMP
 FakeInputStream::Close() {

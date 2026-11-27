@@ -120,7 +120,7 @@ function logPrefixedString(prefix, message) {
 
       try {
         let encoded = new TextEncoder().encode(prefix + " " + message + "\n");
-        gLogFileBinaryStream.writeByteArray(encoded);
+        gLogFileBinaryStream.writeByteArray(encoded, encoded.length);
         gLogFileOutputStream.flush();
       } catch (e) {
         dump(

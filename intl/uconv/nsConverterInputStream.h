@@ -22,6 +22,7 @@
   {0x2bc2ad62, 0xad5d, 0x4b7b, {0xa9, 0xdb, 0xf7, 0x4a, 0xe2, 0x3, 0xc5, 0x27}}
 
 class nsConverterInputStream : public nsIConverterInputStream,
+                               public nsIConverterInputStream153,
                                public nsIUnicharLineInputStream {
  public:
   NS_DECL_ISUPPORTS

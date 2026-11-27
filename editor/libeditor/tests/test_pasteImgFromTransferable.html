@@ -50,7 +50,7 @@ add_task(async function() {
   for (const test of TESTS) {
     let bin = window.atob(test.base64);
     let stringStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
-      Ci.nsIStringInputStream
+      Ci.nsIStringInputStream153
     );
     stringStream.setByteStringData(bin);
 

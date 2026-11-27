@@ -119,6 +119,7 @@ NS_IMPL_RELEASE(RemoteLazyInputStream);
 
 NS_INTERFACE_MAP_BEGIN(RemoteLazyInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStreamCallback)
   NS_INTERFACE_MAP_ENTRY(nsICloneableInputStream)
@@ -357,7 +358,7 @@ RemoteLazyInputStream::StreamStatus() {
   }
 
   MOZ_ASSERT(stream);
-  return stream->StreamStatus();
+  return NS_InputStreamStatus(stream);
 }
 
 NS_IMETHODIMP

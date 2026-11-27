@@ -7,7 +7,7 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(GeckoViewOutputStream, nsIOutputStream);
+NS_IMPL_ISUPPORTS(GeckoViewOutputStream, nsIOutputStream, nsIOutputStream153);
 
 NS_IMETHODIMP
 GeckoViewOutputStream::Close() {

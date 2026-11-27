@@ -2352,9 +2352,11 @@ nsUrlClassifierDBService::SendThreatHitReport(nsIChannel* aChannel,
   rv =
       utilsService->MakeThreatHitReport(aChannel, aList, aFullHash, reportBody);
   NS_ENSURE_SUCCESS(rv, rv);
-  nsCOMPtr<nsIStringInputStream> sis(
+  nsCOMPtr<nsIInputStream> sis(
       do_CreateInstance(NS_STRINGINPUTSTREAM_CONTRACTID));
-  rv = sis->SetByteStringData(reportBody);
+  nsCOMPtr<nsIStringInputStream153> stringStream = do_QueryInterface(sis);
+  NS_ENSURE_TRUE(stringStream, NS_ERROR_NO_INTERFACE);
+  rv = stringStream->SetByteStringData(reportBody);
   NS_ENSURE_SUCCESS(rv, rv);
 
   LOG(("Sending the following ThreatHit report to %s about %s: %s",

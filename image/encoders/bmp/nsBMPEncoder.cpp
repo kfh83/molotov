@@ -17,7 +17,7 @@ using namespace mozilla::image;
 using namespace mozilla::image::bmp;
 
 NS_IMPL_ISUPPORTS(nsBMPEncoder, imgIEncoder, nsIInputStream,
-                  nsIAsyncInputStream)
+                  nsIInputStream153, nsIAsyncInputStream)
 
 nsBMPEncoder::nsBMPEncoder()
     : mBMPInfoHeader{},
