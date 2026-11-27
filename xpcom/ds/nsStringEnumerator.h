@@ -10,7 +10,9 @@
 #include "nsTArrayForwardDeclare.h"
 
 class nsStringEnumeratorBase : public nsIStringEnumerator,
-                               public nsIUTF8StringEnumerator {
+                               public nsIUTF8StringEnumerator,
+                               public nsIStringEnumerator153,
+                               public nsIUTF8StringEnumerator153 {
  public:
   NS_DECL_NSISTRINGENUMERATORBASE
 

@@ -66,8 +66,8 @@ export class TaskbarTabsWindowManager {
     }
 
     let args = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
-    args.appendElement(aTab);
-    args.appendElement(extraOptions);
+    args.appendElement(aTab, false);
+    args.appendElement(extraOptions, false);
 
     this.#tabOriginMap.set(tabId, windowId);
     return await this.#openWindow(aTaskbarTab, args, aIcon);
@@ -103,15 +103,18 @@ export class TaskbarTabsWindowManager {
     userContextId.data = aTaskbarTab.userContextId;
 
     let args = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
-    args.appendElement(url);
-    args.appendElement(extraOptions);
-    args.appendElement(null);
-    args.appendElement(null);
-    args.appendElement(undefined);
-    args.appendElement(userContextId);
-    args.appendElement(null);
-    args.appendElement(null);
-    args.appendElement(Services.scriptSecurityManager.getSystemPrincipal());
+    args.appendElement(url, false);
+    args.appendElement(extraOptions, false);
+    args.appendElement(null, false);
+    args.appendElement(null, false);
+    args.appendElement(undefined, false);
+    args.appendElement(userContextId, false);
+    args.appendElement(null, false);
+    args.appendElement(null, false);
+    args.appendElement(
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      false
+    );
 
     return await this.#openWindow(aTaskbarTab, args, aIcon);
   }

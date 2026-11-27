@@ -100,7 +100,7 @@ export var DownloadUIHelper = {
         Ci.nsISupportsString
       );
       strURI.data = fileURI.spec;
-      args.appendElement(strURI);
+      args.appendElement(strURI, false);
       let features = "chrome,dialog=no,all";
       if (isPrivate) {
         features += ",private";

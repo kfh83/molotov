@@ -266,7 +266,7 @@ static already_AddRefed<nsIArray> ConvertArgsToArray(nsISupports* aArguments) {
       do_CreateInstance(NS_ARRAY_CONTRACTID);
   NS_ENSURE_TRUE(singletonArray, nullptr);
 
-  nsresult rv = singletonArray->AppendElement(aArguments);
+  nsresult rv = singletonArray->AppendElement(aArguments, false);
   NS_ENSURE_SUCCESS(rv, nullptr);
 
   return singletonArray.forget();

@@ -80,7 +80,7 @@ function makeMockPermissionRequest(browser) {
     QueryInterface: ChromeUtils.generateQI(["nsIContentPermissionType"]),
   };
   let types = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
-  types.appendElement(type);
+  types.appendElement(type, false);
   let principal = browser.contentPrincipal;
   let result = {
     types,

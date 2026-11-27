@@ -165,7 +165,7 @@ nsresult PaymentDetailsModifier::Create(
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }
-      rv = items->AppendElement(additionalItem);
+      rv = items->AppendElement(additionalItem, false);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }
@@ -317,7 +317,7 @@ nsresult PaymentDetails::Create(const IPCPaymentDetails& aIPCDetails,
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
-    rv = items->AppendElement(item);
+    rv = items->AppendElement(item, false);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
@@ -334,7 +334,7 @@ nsresult PaymentDetails::Create(const IPCPaymentDetails& aIPCDetails,
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
-    rv = options->AppendElement(option);
+    rv = options->AppendElement(option, false);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
@@ -352,7 +352,7 @@ nsresult PaymentDetails::Create(const IPCPaymentDetails& aIPCDetails,
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
-    rv = detailsModifiers->AppendElement(detailsModifier);
+    rv = detailsModifiers->AppendElement(detailsModifier, false);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }

@@ -3238,7 +3238,7 @@ ServiceWorkerManager::GetAllRegistrations(nsIArray** aResult) {
     for (ServiceWorkerRegistrationInfo* reg : info->mInfos.Values()) {
       MOZ_ASSERT(reg);
 
-      array->AppendElement(reg);
+      array->AppendElement(reg, false);
     }
   }
 

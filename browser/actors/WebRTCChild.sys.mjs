@@ -144,7 +144,7 @@ export class WebRTCChild extends JSWindowActorChild {
           Ci.nsIMutableArray
         );
         for (let deviceIndex of aMessage.data.devices) {
-          allowedDevices.appendElement(devices[deviceIndex]);
+          allowedDevices.appendElement(devices[deviceIndex], false);
         }
 
         Services.obs.notifyObservers(

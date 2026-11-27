@@ -225,7 +225,7 @@ nsresult PaymentRequestService::RequestPayment(
         nsCOMPtr<nsIPaymentMethodData> method;
         rv = payments::PaymentMethodData::Create(data, getter_AddRefs(method));
         NS_ENSURE_SUCCESS(rv, rv);
-        rv = methodData->AppendElement(method);
+        rv = methodData->AppendElement(method, false);
         NS_ENSURE_SUCCESS(rv, rv);
       }
       nsCOMPtr<nsIPaymentDetails> details;

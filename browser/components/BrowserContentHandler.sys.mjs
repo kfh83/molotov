@@ -328,7 +328,7 @@ function openBrowserWindow(
         Ci.nsISupportsString
       );
       sstring.data = uri;
-      uriArray.appendElement(sstring);
+      uriArray.appendElement(sstring, false);
     });
     args = [uriArray];
   } else {
@@ -372,7 +372,7 @@ function openBrowserWindow(
     // Smart Window needs args as an nsIMutableArray so handleAIWindowOptions can append its attributes
     if (openAsSmart) {
       let array = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
-      array.appendElement(string);
+      array.appendElement(string, false);
       args = array;
     } else {
       // Single string guaranteed to not contain '|' can simply be wrapped
@@ -390,7 +390,7 @@ function openBrowserWindow(
     }
     let array = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
     args.forEach(a => {
-      array.appendElement(a);
+      array.appendElement(a, false);
     });
     args = array;
   }
@@ -568,7 +568,7 @@ nsBrowserContentHandler.prototype = {
             let argArray = Cc["@mozilla.org/array;1"].createInstance(
               Ci.nsIMutableArray
             );
-            argArray.appendElement(null);
+            argArray.appendElement(null, false);
             Services.ww.openWindow(
               null,
               resolvedURI.spec,

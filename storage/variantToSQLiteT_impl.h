@@ -18,7 +18,8 @@ int variantToSQLiteT(T aObj, nsIVariant* aValue) {
   // Allow to return nullptr not wrapped to nsIVariant for speed.
   if (!aValue) return sqlite3_T_null(aObj);
 
-  uint16_t valueType = aValue->GetDataType();
+  uint16_t valueType = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aValue->GetDataType(&valueType));
   switch (valueType) {
     case nsIDataType::VTYPE_INT8:
     case nsIDataType::VTYPE_INT16:

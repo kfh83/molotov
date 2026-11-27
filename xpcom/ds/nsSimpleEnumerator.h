@@ -7,7 +7,8 @@
 
 #include "nsISimpleEnumerator.h"
 
-class nsSimpleEnumerator : public nsISimpleEnumerator {
+class nsSimpleEnumerator : public nsISimpleEnumerator,
+                           public nsISimpleEnumerator153 {
   NS_DECL_ISUPPORTS
   NS_DECL_NSISIMPLEENUMERATORBASE
 

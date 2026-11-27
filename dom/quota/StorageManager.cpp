@@ -457,7 +457,11 @@ nsresult RequestResolver::GetStorageEstimate(nsIVariant* aResult) {
   MOZ_ASSERT(aResult);
   MOZ_ASSERT(mType == Type::Estimate);
 
-  MOZ_ASSERT(aResult->GetDataType() == nsIDataType::VTYPE_INTERFACE_IS);
+#ifdef DEBUG
+  uint16_t dataType = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aResult->GetDataType(&dataType));
+  MOZ_ASSERT(dataType == nsIDataType::VTYPE_INTERFACE_IS);
+#endif
 
   nsID* iid;
   nsCOMPtr<nsISupports> supports;
@@ -485,7 +489,8 @@ nsresult RequestResolver::GetPersisted(nsIVariant* aResult) {
   MOZ_ASSERT(mType == Type::Persist || mType == Type::Persisted);
 
 #ifdef DEBUG
-  uint16_t dataType = aResult->GetDataType();
+  uint16_t dataType = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aResult->GetDataType(&dataType));
 #endif
 
   if (mType == Type::Persist) {

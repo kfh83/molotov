@@ -330,7 +330,9 @@ class WalkerActor extends Actor {
    *    enumerator of nsIEventListenerChange
    */
   _onEventListenerChange(changesEnum) {
-    for (const current of changesEnum.enumerate(Ci.nsIEventListenerChange)) {
+    for (const current of changesEnum
+      .QueryInterface(Ci.nsIArray153)
+      .enumerate153(Ci.nsIEventListenerChange)) {
       const target = current.target;
 
       if (this._nodeActorsMap.has(target)) {

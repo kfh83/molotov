@@ -65,8 +65,16 @@ export class ProfileSelector extends MozLitElement {
     // Number of new arguments.
     this.#startupParams.SetInt(2, args.length);
 
-    this.#startupParams.objects.insertElementAt(await profile.rootDir, 0);
-    this.#startupParams.objects.insertElementAt(await profile.localDir, 1);
+    this.#startupParams.objects.insertElementAt(
+      await profile.rootDir,
+      0,
+      false
+    );
+    this.#startupParams.objects.insertElementAt(
+      await profile.localDir,
+      1,
+      false
+    );
 
     this.#startupParams.SetNumberStrings(args.length);
     for (let i = 0; i < args.length; i++) {

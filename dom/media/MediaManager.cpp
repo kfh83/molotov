@@ -2826,7 +2826,7 @@ void MediaManager::NotifyAllowed(const nsString& aCallID,
   nsCOMPtr<nsIObserverService> obs = services::GetObserverService();
   nsCOMPtr<nsIMutableArray> devicesCopy = nsArray::Create();
   for (const auto& device : aDevices) {
-    nsresult rv = devicesCopy->AppendElement(device);
+    nsresult rv = devicesCopy->AppendElement(device, false);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       obs->NotifyObservers(nullptr, "getUserMedia:response:deny",
                            aCallID.get());
@@ -4185,7 +4185,7 @@ nsresult MediaManager::GetActiveMediaCaptureWindows(nsIArray** aArray) {
     }
 
     if (winListener->CapturingVideo() || winListener->CapturingAudio()) {
-      array->AppendElement(ToSupports(window));
+      array->AppendElement(ToSupports(window), false);
     }
   }
 

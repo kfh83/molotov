@@ -361,7 +361,7 @@ nsresult nsBaseDragSession::InvokeDragSession(
       trans->SetDataPrincipal(mTriggeringPrincipal);
       trans->SetContentPolicyType(mContentPolicyType);
       trans->SetCookieJarSettings(aCookieJarSettings);
-      mutableArray->AppendElement(trans);
+      mutableArray->AppendElement(trans, false);
     }
   } else {
     for (uint32_t i = 0; i < length; ++i) {

@@ -28,7 +28,9 @@ add_task(async function test_check_defaults_get_added() {
       `Should be able to get protocol handler info for ${protocol}`
     );
     let handlers = Array.from(
-      info.possibleApplicationHandlers.enumerate(Ci.nsIHandlerApp)
+      info.possibleApplicationHandlers
+        .QueryInterface(Ci.nsIArray153)
+        .enumerate153(Ci.nsIHandlerApp)
     );
     handlers = handlers.filter(h => h instanceof Ci.nsIWebHandlerApp);
     Assert.equal(
@@ -108,7 +110,7 @@ add_task(async function test_migrations() {
     );
     app.uriTemplate = uriTemplate;
     app.name = name;
-    handler.possibleApplicationHandlers.appendElement(app);
+    handler.possibleApplicationHandlers.appendElement(app, false);
   }
   gHandlerService.store(handler);
 
@@ -127,7 +129,9 @@ add_task(async function test_migrations() {
   ]);
 
   let possibleApplicationHandlers = Array.from(
-    handler.possibleApplicationHandlers.enumerate(Ci.nsIWebHandlerApp)
+    handler.possibleApplicationHandlers
+      .QueryInterface(Ci.nsIArray153)
+      .enumerate153(Ci.nsIWebHandlerApp)
   );
   // Set iterators are stable to deletion, so this works:
   for (let expected of expectedURIs) {
@@ -192,7 +196,9 @@ add_task(async function invalid_handlers_are_rejected() {
 
   Assert.deepEqual(
     Array.from(
-      handler.possibleApplicationHandlers.enumerate(Ci.nsIWebHandlerApp),
+      handler.possibleApplicationHandlers
+        .QueryInterface(Ci.nsIArray153)
+        .enumerate153(Ci.nsIWebHandlerApp),
       e => e.uriTemplate
     ),
     expectedURIs,

@@ -313,7 +313,7 @@ void EventListenerService::NotifyAboutMainThreadListenerChangeInternal(
   RefPtr<EventListenerChange> changes =
       mPendingListenerChangesSet.LookupOrInsertWith(aTarget, [&] {
         auto c = MakeRefPtr<EventListenerChange>(aTarget);
-        mPendingListenerChanges->AppendElement(c);
+        mPendingListenerChanges->AppendElement(c, false);
         return c;
       });
   changes->AddChangedListenerName(aName);

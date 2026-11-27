@@ -89,7 +89,7 @@ static nsresult AppendArg(nsIMutableArray* aArray, const nsAString& aString) {
       do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID);
   NS_ENSURE_TRUE(s, NS_ERROR_FAILURE);
   s->SetData(aString);
-  return aArray->AppendElement(s);
+  return aArray->AppendElement(s, false);
 }
 
 NS_IMETHODIMP

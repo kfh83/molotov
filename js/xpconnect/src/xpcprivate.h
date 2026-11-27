@@ -1716,9 +1716,11 @@ namespace xpc {
 
 // A wrapper around JS iterators which presents an equivalent
 // nsISimpleEnumerator interface for their contents.
-class XPCWrappedJSIterator final : public nsISimpleEnumerator {
+class XPCWrappedJSIterator final : public nsISimpleEnumerator,
+                                   public nsISimpleEnumerator153 {
  public:
-  NS_DECL_CYCLE_COLLECTION_CLASS(XPCWrappedJSIterator)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(XPCWrappedJSIterator,
+                                           nsISimpleEnumerator)
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_NSISIMPLEENUMERATOR
   NS_DECL_NSISIMPLEENUMERATORBASE
@@ -2071,11 +2073,15 @@ using AutoMarkingWrappedNativeProtoPtr =
 #define XPCVARIANT_CID \
   {0xdc524540, 0x487e, 0x4501, {0x9a, 0xc7, 0xaa, 0xa7, 0x84, 0xb1, 0x7c, 0x1c}}
 
-class XPCVariant : public nsIVariant {
+class XPCVariant : public nsIVariant, public nsIVariant153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSIVARIANT
-  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS(XPCVariant)
+  NS_DECL_NSIVARIANT153
+  // The 52 nsIVariant members whose signatures differ.
+  NS_IMETHOD GetDataType(uint16_t* aDataType) override;
+  NS_IMETHOD GetAsDOMString(nsAString& _retval) override;
+  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(XPCVariant,
+                                                         nsIVariant)
 
   // If this class ever implements nsIWritableVariant, take special care with
   // the case when mJSVal is JSVAL_STRING, since we don't own the data in

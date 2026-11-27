@@ -437,7 +437,7 @@ nsNSSCertificateDB::ImportCertificates(uint8_t* data, uint32_t length,
   for (nsTArray<uint8_t>& certDER : certsArray) {
     nsCOMPtr<nsIX509Cert> cert =
         MakeRefPtr<nsNSSCertificate>(std::move(certDER));
-    nsresult rv = array->AppendElement(cert);
+    nsresult rv = array->AppendElement(cert, false);
     if (NS_FAILED(rv)) {
       return rv;
     }

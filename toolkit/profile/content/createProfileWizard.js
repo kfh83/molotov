@@ -276,7 +276,7 @@ function onFinish(event) {
     var dialogParams = window.arguments[0].QueryInterface(
       I.nsIDialogParamBlock
     );
-    dialogParams.objects.insertElementAt(profileLock, 0);
+    dialogParams.objects.insertElementAt(profileLock, 0, false);
   }
 }
 

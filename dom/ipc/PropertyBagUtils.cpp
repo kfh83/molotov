@@ -22,7 +22,9 @@ void ParamTraits<nsIVariant*>::Write(MessageWriter* aWriter,
                                      nsIVariant* aParam) {
   IDPLVariant variant;
 
-  variant.type() = aParam->GetDataType();
+  uint16_t type = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aParam->GetDataType(&type));
+  variant.type() = type;
 
   switch (variant.type()) {
     case nsIDataType::VTYPE_INT8:

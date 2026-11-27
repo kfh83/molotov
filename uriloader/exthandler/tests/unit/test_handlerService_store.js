@@ -283,8 +283,11 @@ add_task(async function test_store_localHandlerApp_missing() {
 
   let handlerInfo = getKnownHandlerInfo("example/new");
   handlerInfo.preferredApplicationHandler = missingHandlerApp;
-  handlerInfo.possibleApplicationHandlers.appendElement(missingHandlerApp);
-  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp);
+  handlerInfo.possibleApplicationHandlers.appendElement(
+    missingHandlerApp,
+    false
+  );
+  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp, false);
   gHandlerService.store(handlerInfo);
 
   await unloadHandlerStore();
@@ -338,8 +341,11 @@ add_task(
     let handlerInfo = getKnownHandlerInfo("example/new");
     handlerInfo.preferredApplicationHandler = webHandlerApp;
     // The preferred handler is appended after the other one.
-    handlerInfo.possibleApplicationHandlers.appendElement(localHandlerApp);
-    handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp);
+    handlerInfo.possibleApplicationHandlers.appendElement(
+      localHandlerApp,
+      false
+    );
+    handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp, false);
     gHandlerService.store(handlerInfo);
 
     await unloadHandlerStore();
@@ -391,10 +397,10 @@ add_task(async function test_store_no_duplicates() {
 
   let handlerInfo = getKnownHandlerInfo("example/new");
   handlerInfo.preferredApplicationHandler = webHandlerApp;
-  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp);
-  handlerInfo.possibleApplicationHandlers.appendElement(localHandlerApp);
-  handlerInfo.possibleApplicationHandlers.appendElement(localHandlerApp);
-  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp);
+  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp, false);
+  handlerInfo.possibleApplicationHandlers.appendElement(localHandlerApp, false);
+  handlerInfo.possibleApplicationHandlers.appendElement(localHandlerApp, false);
+  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp, false);
   handlerInfo.appendExtension("extension_test1");
   handlerInfo.appendExtension("extension_test2");
   handlerInfo.appendExtension("extension_test1");
@@ -682,8 +688,8 @@ add_task(async function test_store_gioHandlerApp() {
 
   let handlerInfo = getKnownHandlerInfo("example/new");
   handlerInfo.preferredApplicationHandler = handlerApp;
-  handlerInfo.possibleApplicationHandlers.appendElement(handlerApp);
-  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp);
+  handlerInfo.possibleApplicationHandlers.appendElement(handlerApp, false);
+  handlerInfo.possibleApplicationHandlers.appendElement(webHandlerApp, false);
   gHandlerService.store(handlerInfo);
 
   await unloadHandlerStore();

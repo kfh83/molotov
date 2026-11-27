@@ -1151,7 +1151,9 @@ var gBrowserInit = {
           // Transform the nsIArray of nsISupportsString's into a JS Array of
           // JS strings.
           return Array.from(
-            uri.enumerate(Ci.nsISupportsString),
+            uri
+              .QueryInterface(Ci.nsIArray153)
+              .enumerate153(Ci.nsISupportsString),
             supportStr => supportStr.data
           );
         } else if (uri instanceof Ci.nsISupportsString) {

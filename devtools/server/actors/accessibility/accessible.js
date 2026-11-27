@@ -417,7 +417,10 @@ class AccessibleActor extends Actor {
     }
 
     const relations = [
-      ...this.rawAccessible.getRelations().enumerate(Ci.nsIAccessibleRelation),
+      ...this.rawAccessible
+        .getRelations()
+        .QueryInterface(Ci.nsIArray153)
+        .enumerate153(Ci.nsIAccessibleRelation),
     ];
     if (relations.length === 0) {
       return relationObjects;
@@ -436,7 +439,12 @@ class AccessibleActor extends Actor {
       const type = this.walker.a11yService.getStringRelationType(
         relation.relationType
       );
-      const targets = [...relation.getTargets().enumerate(Ci.nsIAccessible)];
+      const targets = [
+        ...relation
+          .getTargets()
+          .QueryInterface(Ci.nsIArray153)
+          .enumerate153(Ci.nsIAccessible),
+      ];
       let relationObject;
       for (const target of targets) {
         let targetAcc;

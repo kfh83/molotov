@@ -24,7 +24,10 @@ function initTestHandlers() {
   ].createInstance(Ci.nsILocalHandlerApp);
   // This is a dir and not executable, but that's enough for here.
   appHandler.executable = Services.dirsvc.get("XCurProcD", Ci.nsIFile);
-  handlerInfoThatAsks.possibleApplicationHandlers.appendElement(appHandler);
+  handlerInfoThatAsks.possibleApplicationHandlers.appendElement(
+    appHandler,
+    false
+  );
   handlerInfoThatAsks.preferredApplicationHandler = appHandler;
   handlerInfoThatAsks.preferredAction = handlerInfoThatAsks.useHelperApp;
   handlerInfoThatAsks.alwaysAskBeforeHandling = false;
@@ -37,7 +40,7 @@ function initTestHandlers() {
   ].createInstance(Ci.nsIWebHandlerApp);
   webHandler.name = "Somesite";
   webHandler.uriTemplate = "https://example.com/handle_url?u=%s";
-  webHandlerInfo.possibleApplicationHandlers.appendElement(webHandler);
+  webHandlerInfo.possibleApplicationHandlers.appendElement(webHandler, false);
   webHandlerInfo.preferredApplicationHandler = webHandler;
   webHandlerInfo.preferredAction = webHandlerInfo.useHelperApp;
   webHandlerInfo.alwaysAskBeforeHandling = false;

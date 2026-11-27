@@ -103,7 +103,8 @@ NS_IMETHODIMP
 Row::GetTypeOfIndex(uint32_t aIndex, int32_t* _type) {
   ENSURE_INDEX_VALUE(aIndex, mNumCols);
 
-  uint16_t type = mData.ObjectAt(aIndex)->GetDataType();
+  uint16_t type = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(mData.ObjectAt(aIndex)->GetDataType(&type));
   switch (type) {
     case nsIDataType::VTYPE_INT32:
     case nsIDataType::VTYPE_INT64:
@@ -180,7 +181,8 @@ Row::GetIsNull(uint32_t aIndex, bool* _isNull) {
   ENSURE_INDEX_VALUE(aIndex, mNumCols);
   NS_ENSURE_ARG_POINTER(_isNull);
 
-  uint16_t type = mData.ObjectAt(aIndex)->GetDataType();
+  uint16_t type = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(mData.ObjectAt(aIndex)->GetDataType(&type));
   *_isNull = type == nsIDataType::VTYPE_EMPTY;
   return NS_OK;
 }

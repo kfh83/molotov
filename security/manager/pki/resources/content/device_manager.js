@@ -404,7 +404,7 @@ function changePassword() {
     Ci.nsIDialogParamBlock
   );
   let objects = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
-  objects.appendElement(selected_slot.getToken());
+  objects.appendElement(selected_slot.getToken(), false);
   params.objects = objects;
   window.browsingContext.topChromeWindow.openDialog(
     "chrome://pippki/content/changepassword.xhtml",

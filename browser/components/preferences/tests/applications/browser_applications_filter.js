@@ -41,7 +41,7 @@ registerCleanupFunction(function () {
   let mailHandlerInfo = HandlerServiceTestUtils.getHandlerInfo("mailto");
   let mailHandlers = mailHandlerInfo.possibleApplicationHandlers;
   for (let h of gOldMailHandlers) {
-    mailHandlers.appendElement(h);
+    mailHandlers.appendElement(h, false);
   }
   removeDummyHandlers(mailHandlers);
   mailHandlerInfo.preferredApplicationHandler = gOriginalPreferredMailHandler;
@@ -89,7 +89,7 @@ add_setup(async function () {
   let mailtoHandlerInfo = HandlerServiceTestUtils.getHandlerInfo("mailto");
   scrubMailtoHandlers(mailtoHandlerInfo);
   gOriginalPreferredMailHandler = mailtoHandlerInfo.preferredApplicationHandler;
-  mailtoHandlerInfo.possibleApplicationHandlers.appendElement(handler1);
+  mailtoHandlerInfo.possibleApplicationHandlers.appendElement(handler1, false);
   gHandlerService.store(mailtoHandlerInfo);
 
   // Now do the same for pdf handler:
@@ -97,7 +97,7 @@ add_setup(async function () {
     HandlerServiceTestUtils.getHandlerInfo("application/pdf");
   // PDF doesn't have built-in web handlers, so no need to scrub.
   gOriginalPreferredPDFHandler = pdfHandlerInfo.preferredApplicationHandler;
-  pdfHandlerInfo.possibleApplicationHandlers.appendElement(handler2);
+  pdfHandlerInfo.possibleApplicationHandlers.appendElement(handler2, false);
   gHandlerService.store(pdfHandlerInfo);
 
   appHandlerInitialized = TestUtils.topicObserved("app-handler-loaded");

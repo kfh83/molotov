@@ -25,7 +25,7 @@ const address = Cc["@mozilla.org/supports-string;1"].createInstance(
   Ci.nsISupportsString
 );
 address.data = "Easton Ave";
-addressLine.appendElement(address);
+addressLine.appendElement(address, false);
 billingAddress.init(
   "USA", // country
   addressLine, // address line
@@ -50,7 +50,7 @@ const specialData = Cc["@mozilla.org/supports-string;1"].createInstance(
   Ci.nsISupportsString
 );
 specialData.data = ":$%@&*";
-specialAddressLine.appendElement(specialData);
+specialAddressLine.appendElement(specialData, false);
 specialAddress.init(
   "USA", // country
   specialAddressLine, // address line

@@ -1081,7 +1081,7 @@ already_AddRefed<nsIArray> DataTransfer::GetTransferables(
   for (uint32_t i = 0; i < count; i++) {
     nsCOMPtr<nsITransferable> transferable = GetTransferable(i, aLoadContext);
     if (transferable) {
-      transArray->AppendElement(transferable);
+      transArray->AppendElement(transferable, false);
     }
   }
 
@@ -1353,7 +1353,8 @@ bool DataTransfer::ConvertFromVariant(nsIVariant* aVariant,
   *aSupports = nullptr;
   *aLength = 0;
 
-  uint16_t type = aVariant->GetDataType();
+  uint16_t type = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aVariant->GetDataType(&type));
   if (type == nsIDataType::VTYPE_INTERFACE ||
       type == nsIDataType::VTYPE_INTERFACE_IS) {
     nsCOMPtr<nsISupports> data;

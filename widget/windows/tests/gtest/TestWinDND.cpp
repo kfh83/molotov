@@ -284,7 +284,7 @@ nsresult Do_CheckOneFile() {
     return rv;
   }
   genericWrapper = do_QueryInterface(transferable);
-  rv = transferableArray->AppendElement(genericWrapper);
+  rv = transferableArray->AppendElement(genericWrapper, false);
   if (NS_FAILED(rv)) {
     fail("Could not append element to transferable array");
     return rv;
@@ -334,7 +334,7 @@ nsresult Do_CheckTwoFiles() {
     return rv;
   }
   genericWrapper = do_QueryInterface(transferable);
-  rv = transferableArray->AppendElement(genericWrapper);
+  rv = transferableArray->AppendElement(genericWrapper, false);
   if (NS_FAILED(rv)) {
     fail("Could not append element to transferable array");
     return rv;
@@ -346,7 +346,7 @@ nsresult Do_CheckTwoFiles() {
     return rv;
   }
   genericWrapper = do_QueryInterface(transferable);
-  rv = transferableArray->AppendElement(genericWrapper);
+  rv = transferableArray->AppendElement(genericWrapper, false);
   if (NS_FAILED(rv)) {
     fail("Could not append element to transferable array");
     return rv;
@@ -396,7 +396,7 @@ nsresult Do_CheckOneString() {
     return rv;
   }
   genericWrapper = do_QueryInterface(transferable);
-  rv = transferableArray->AppendElement(genericWrapper);
+  rv = transferableArray->AppendElement(genericWrapper, false);
   if (NS_FAILED(rv)) {
     fail("Could not append element to transferable array");
     return rv;
@@ -463,7 +463,7 @@ nsresult Do_CheckTwoStrings() {
     return rv;
   }
   genericWrapper = do_QueryInterface(transferable);
-  rv = transferableArray->AppendElement(genericWrapper);
+  rv = transferableArray->AppendElement(genericWrapper, false);
   if (NS_FAILED(rv)) {
     fail("Could not append element to transferable array");
     return rv;
@@ -475,7 +475,7 @@ nsresult Do_CheckTwoStrings() {
     return rv;
   }
   genericWrapper = do_QueryInterface(transferable);
-  rv = transferableArray->AppendElement(genericWrapper);
+  rv = transferableArray->AppendElement(genericWrapper, false);
   if (NS_FAILED(rv)) {
     fail("Could not append element to transferable array");
     return rv;
@@ -542,7 +542,7 @@ nsresult Do_CheckSetArbitraryData(bool aMultiple) {
     return rv;
   }
   genericWrapper = do_QueryInterface(transferable);
-  rv = transferableArray->AppendElement(genericWrapper);
+  rv = transferableArray->AppendElement(genericWrapper, false);
   if (NS_FAILED(rv)) {
     fail("Could not append element to transferable array");
     return rv;
@@ -555,7 +555,7 @@ nsresult Do_CheckSetArbitraryData(bool aMultiple) {
       return rv;
     }
     genericWrapper = do_QueryInterface(transferable);
-    rv = transferableArray->AppendElement(genericWrapper);
+    rv = transferableArray->AppendElement(genericWrapper, false);
     if (NS_FAILED(rv)) {
       fail("Could not append element to transferable array");
       return rv;

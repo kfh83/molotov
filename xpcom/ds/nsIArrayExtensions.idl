@@ -23,8 +23,37 @@
  * itself, possibly getting rid of the Count() method, as it duplicates
  * nsIArray functionality.
  */
-[scriptable, builtinclass, uuid(261d442e-050c-453d-8aaa-b3f23bcc528b)]
+[scriptable, uuid(261d442e-050c-453d-8aaa-b3f23bcc528b)]
 interface nsIArrayExtensions : nsIArray
+{
+  /**
+   * Count()
+   *
+   * Retrieves the length of the array. This is an alias for the
+   * |nsIArray.length| attribute.
+   */
+  uint32_t Count();
+
+  /**
+   * GetElementAt()
+   *
+   * Retrieve a specific element of the array. null is a valid result for
+   * this method.
+   *
+   * Note: If the index is out of bounds null will be returned.
+   *       This differs from the behavior of nsIArray.queryElementAt() which
+   *       will throw if an invalid index is specified.
+   *
+   * @param index position of element
+   */
+  nsISupports GetElementAt(in uint32_t index);
+};
+
+/**
+ * nsIArrayExtensions as later versions declare it, extending nsIArray153.
+ */
+[scriptable, builtinclass, uuid(f00d57b6-58de-4de8-8240-bd1ab0139d13)]
+interface nsIArrayExtensions153 : nsIArray153
 {
   /**
    * Count()

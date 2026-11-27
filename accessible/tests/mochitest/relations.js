@@ -90,7 +90,9 @@ function testRelation(aIdentifier, aRelType, aRelatedIdentifiers) {
   // Check if all given related accessibles are targets of obtained relation.
   for (let idx = 0; idx < targets.length; idx++) {
     var isFound = false;
-    for (let relatedAcc of actualTargets.enumerate(Ci.nsIAccessible)) {
+    for (let relatedAcc of actualTargets
+      .QueryInterface(Ci.nsIArray153)
+      .enumerate153(Ci.nsIAccessible)) {
       if (targets[idx] == relatedAcc) {
         isFound = true;
         break;
@@ -101,7 +103,9 @@ function testRelation(aIdentifier, aRelType, aRelatedIdentifiers) {
   }
 
   // Check if all obtained targets are given related accessibles.
-  for (let relatedAcc of actualTargets.enumerate(Ci.nsIAccessible)) {
+  for (let relatedAcc of actualTargets
+    .QueryInterface(Ci.nsIArray153)
+    .enumerate153(Ci.nsIAccessible)) {
     let idx;
     // eslint-disable-next-line no-empty
     for (idx = 0; idx < targets.length && relatedAcc != targets[idx]; idx++) {}
@@ -159,7 +163,9 @@ function testAbsentRelation(aIdentifier, aRelType, aUnrelatedIdentifiers) {
   // Any found targets that match given accessibles should be called out.
   for (let idx = 0; idx < targets.length; idx++) {
     var notFound = true;
-    for (let relatedAcc of actualTargets.enumerate(Ci.nsIAccessible)) {
+    for (let relatedAcc of actualTargets
+      .QueryInterface(Ci.nsIArray153)
+      .enumerate153(Ci.nsIAccessible)) {
       if (targets[idx] == relatedAcc) {
         notFound = false;
         break;

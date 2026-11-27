@@ -6838,7 +6838,7 @@
 
       // tell a new window to take the "dropped" tab
       let args = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
-      args.appendElement(aTab.splitview ?? aTab);
+      args.appendElement(aTab.splitview ?? aTab, false);
       return BrowserWindowTracker.openWindow({
         private: PrivateBrowsingUtils.isWindowPrivate(window),
         features: Object.entries(aOptions)

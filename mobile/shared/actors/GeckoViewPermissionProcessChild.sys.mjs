@@ -171,7 +171,7 @@ export class GeckoViewPermissionProcessChild extends JSProcessActorChild {
         return null;
       }
       await this.getActor(window).addCameraPermission();
-      allowedDevices.appendElement(video);
+      allowedDevices.appendElement(video, false);
     }
     if (constraints.audio) {
       const audio = devices.find(device => response.audio === device.rawId);
@@ -179,7 +179,7 @@ export class GeckoViewPermissionProcessChild extends JSProcessActorChild {
         console.error("Media device error: invalid audio id");
         return null;
       }
-      allowedDevices.appendElement(audio);
+      allowedDevices.appendElement(audio, false);
     }
     return allowedDevices;
   }

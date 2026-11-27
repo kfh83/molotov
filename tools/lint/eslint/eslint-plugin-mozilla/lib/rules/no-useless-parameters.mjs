@@ -88,17 +88,6 @@ export default {
           });
         }
 
-        if (name === "appendElement" && args.length === 2 && isFalse(args[1])) {
-          context.report({
-            node,
-            fix: fixer => {
-              return fixer.removeRange(getRangeAfterArgToEnd(0, args));
-            },
-            messageId: "obmittedWhenFalse",
-            data: { fnName: name, index: "second" },
-          });
-        }
-
         if (
           name === "notifyObservers" &&
           args.length === 3 &&

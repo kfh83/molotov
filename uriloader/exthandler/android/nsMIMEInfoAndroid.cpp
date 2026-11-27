@@ -257,7 +257,7 @@ nsMIMEInfoAndroid::nsMIMEInfoAndroid(const nsACString& aMIMEType)
   mPrefApp = new nsMIMEInfoAndroid::SystemChooser(this);
   nsresult rv;
   mHandlerApps = do_CreateInstance(NS_ARRAY_CONTRACTID, &rv);
-  mHandlerApps->AppendElement(mPrefApp);
+  mHandlerApps->AppendElement(mPrefApp, false);
 }
 
 #define SYSTEMCHOOSER_NAME u"Android chooser"

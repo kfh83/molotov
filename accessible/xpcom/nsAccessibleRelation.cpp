@@ -17,7 +17,8 @@ nsAccessibleRelation::nsAccessibleRelation(uint32_t aType, Relation* aRel)
   mTargets = do_CreateInstance(NS_ARRAY_CONTRACTID);
   Accessible* targetAcc = nullptr;
   while ((targetAcc = aRel->Next())) {
-    mTargets->AppendElement(static_cast<nsIAccessible*>(ToXPC(targetAcc)));
+    mTargets->AppendElement(static_cast<nsIAccessible*>(ToXPC(targetAcc)),
+                            false);
   }
 }
 

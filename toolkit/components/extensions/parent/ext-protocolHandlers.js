@@ -60,7 +60,7 @@ this.protocolHandlers = class extends ExtensionAPI {
         protoInfo.preferredApplicationHandler = handler;
         protoInfo.alwaysAskBeforeHandling = false;
       }
-      handlers.appendElement(handler);
+      handlers.appendElement(handler, false);
       handlerService.store(protoInfo);
     }
   }

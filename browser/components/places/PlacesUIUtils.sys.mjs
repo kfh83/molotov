@@ -787,9 +787,12 @@ export var PlacesUIUtils = {
         Ci.nsIMutableArray
       );
       urls.forEach(url =>
-        stringsToLoad.appendElement(lazy.PlacesUtils.toISupportsString(url))
+        stringsToLoad.appendElement(
+          lazy.PlacesUtils.toISupportsString(url),
+          false
+        )
       );
-      args.appendElement(stringsToLoad);
+      args.appendElement(stringsToLoad, false);
 
       let features = "chrome,dialog=no,all";
       if (isPrivate) {

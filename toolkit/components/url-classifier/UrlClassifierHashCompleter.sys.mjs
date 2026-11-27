@@ -1025,7 +1025,8 @@ class HashCompleterRequestV4 extends HashCompleterRequestBase {
 
       req.response.matches.forEach(m => {
         matches.appendElement(
-          new FullHashMatch(m.tableName, m.completeHash, m.cacheDuration)
+          new FullHashMatch(m.tableName, m.completeHash, m.cacheDuration),
+          false
         );
       });
 
@@ -1178,7 +1179,8 @@ class HashCompleterRequestV5 extends HashCompleterRequestBase {
 
       req.response.matches.forEach(m => {
         matches.appendElement(
-          new FullHashMatch(m.tableName, m.completeHash, m.cacheDuration)
+          new FullHashMatch(m.tableName, m.completeHash, m.cacheDuration),
+          false
         );
       });
 

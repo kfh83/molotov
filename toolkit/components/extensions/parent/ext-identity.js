@@ -48,7 +48,7 @@ const openOAuthWindow = (details, redirectURI) => {
     "@mozilla.org/supports-string;1"
   ].createInstance(Ci.nsISupportsString);
   supportsStringPrefURL.data = details.url;
-  args.appendElement(supportsStringPrefURL);
+  args.appendElement(supportsStringPrefURL, false);
 
   let window = Services.ww.openWindow(
     null,

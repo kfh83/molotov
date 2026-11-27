@@ -304,7 +304,7 @@ export class TouchBarHelper {
         continue;
       }
       this._inputsNotUpdated.add(inputName);
-      layoutItems.appendElement(input);
+      layoutItems.appendElement(input, false);
     }
 
     return layoutItems;
@@ -644,7 +644,7 @@ export class TouchBarInput {
       Ci.nsIMutableArray
     );
     for (let child of this._children) {
-      children.appendElement(child);
+      children.appendElement(child, false);
     }
     return children;
   }

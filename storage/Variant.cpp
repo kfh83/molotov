@@ -16,7 +16,9 @@ using namespace mozilla::storage;
  * definition, so we need this C function to access it from Rust.
  */
 uint16_t NS_GetDataType(nsIVariant* aVariant) {
-  return aVariant->GetDataType();
+  uint16_t dataType = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aVariant->GetDataType(&dataType));
+  return dataType;
 }
 
 // Convenience functions to create Storage variants from Rust.

@@ -48,7 +48,7 @@ ProxyHandlerInfo::ProxyHandlerInfo(const HandlerInfo& aHandlerInfo)
       mPrefAction(nsIHandlerInfo::alwaysAsk),
       mPossibleApps(do_CreateInstance(NS_ARRAY_CONTRACTID)) {
   for (auto& happ : aHandlerInfo.possibleApplicationHandlers()) {
-    mPossibleApps->AppendElement(new RemoteHandlerApp(happ));
+    mPossibleApps->AppendElement(new RemoteHandlerApp(happ), false);
   }
 }
 

@@ -21,6 +21,7 @@ namespace storage {
 
 inline NS_IMPL_ADDREF(Variant_base) inline NS_IMPL_RELEASE(
     Variant_base) inline NS_IMPL_QUERY_INTERFACE(Variant_base, nsIVariant,
+                                                 nsIVariant153,
                                                  nsIInterfaceRequestor)
 
     ////////////////////////////////////////////////////////////////////////////////
@@ -28,6 +29,15 @@ inline NS_IMPL_ADDREF(Variant_base) inline NS_IMPL_RELEASE(
 
     inline uint16_t Variant_base::GetDataType() {
   return nsIDataType::VTYPE_VOID;
+}
+
+inline NS_IMETHODIMP Variant_base::GetDataType(uint16_t* aDataType) {
+  *aDataType = GetDataType();
+  return NS_OK;
+}
+
+inline NS_IMETHODIMP Variant_base::GetAsDOMString(nsAString& _retval) {
+  return GetAsAString(_retval);
 }
 
 inline NS_IMETHODIMP Variant_base::GetAsInt32(int32_t*) {

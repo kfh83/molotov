@@ -241,18 +241,20 @@ static Result<Ok, nsresult> OpenNewWindow(
 
   nsCOMPtr<nsIMutableArray> args = do_CreateInstance(NS_ARRAY_CONTRACTID);
   // https://searchfox.org/mozilla-central/rev/02d33f4bf984f65bd394bfd2d19d66569ae2cfe1/browser/base/content/browser-init.js#725-735
-  args->AppendElement(nsUriToLoad);               // 0: uriToLoad
-  args->AppendElement(nullptr);                   // 1: extraOptions
-  args->AppendElement(nullptr);                   // 2: referrerInfo
-  args->AppendElement(nullptr);                   // 3: postData
-  args->AppendElement(nsFalse);                   // 4: allowThirdPartyFixup
-  args->AppendElement(userContextId);             // 5: userContextId
-  args->AppendElement(nullptr);                   // 6: originPrincipal
-  args->AppendElement(nullptr);                   // 7: originStoragePrincipal
-  args->AppendElement(aArgsValidated.principal);  // 8: triggeringPrincipal
-  args->AppendElement(nsFalse);                   // 9: allowInheritPrincipal
-  args->AppendElement(aArgsValidated.policyContainer);  // 10: policyContainer
-  args->AppendElement(aOpenWindowInfo);                 // 11: nsOpenWindowInfo
+  args->AppendElement(nsUriToLoad, false);    // 0: uriToLoad
+  args->AppendElement(nullptr, false);        // 1: extraOptions
+  args->AppendElement(nullptr, false);        // 2: referrerInfo
+  args->AppendElement(nullptr, false);        // 3: postData
+  args->AppendElement(nsFalse, false);        // 4: allowThirdPartyFixup
+  args->AppendElement(userContextId, false);  // 5: userContextId
+  args->AppendElement(nullptr, false);        // 6: originPrincipal
+  args->AppendElement(nullptr, false);        // 7: originStoragePrincipal
+  args->AppendElement(aArgsValidated.principal,
+                      false);                 // 8: triggeringPrincipal
+  args->AppendElement(nsFalse, false);        // 9: allowInheritPrincipal
+  args->AppendElement(aArgsValidated.policyContainer,
+                      false);                 // 10: policyContainer
+  args->AppendElement(aOpenWindowInfo, false);  // 11: nsOpenWindowInfo
 
   nsCOMPtr<nsIWindowWatcher> ww = do_GetService(NS_WINDOWWATCHER_CONTRACTID);
   nsCString features = "chrome,all,dialog=no"_ns;

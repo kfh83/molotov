@@ -21,7 +21,7 @@ function setupFakeHandler() {
     "text/x-test-handler",
     null
   );
-  infoToModify.possibleApplicationHandlers.appendElement(handler);
+  infoToModify.possibleApplicationHandlers.appendElement(handler, false);
 
   gHandlerSvc.store(infoToModify);
 }

@@ -554,7 +554,8 @@ class GIOUTF8StringEnumerator final : public nsStringEnumeratorBase {
 };
 
 NS_IMPL_ISUPPORTS(GIOUTF8StringEnumerator, nsIUTF8StringEnumerator,
-                  nsIStringEnumerator)
+                  nsIStringEnumerator, nsIUTF8StringEnumerator153,
+                  nsIStringEnumerator153)
 
 NS_IMETHODIMP
 GIOUTF8StringEnumerator::HasMore(bool* aResult) {
@@ -825,7 +826,7 @@ nsGIOService::GetAppsForURIScheme(const nsACString& aURIScheme,
     while (appInfo) {
       nsCOMPtr<nsIGIOMimeApp> mimeApp =
           new nsGIOMimeApp(dont_AddRef(G_APP_INFO(appInfo->data)));
-      handlersArray->AppendElement(mimeApp);
+      handlersArray->AppendElement(mimeApp, false);
       LOG("  adding %s : %s", g_app_info_get_name(G_APP_INFO(appInfo->data)),
           g_app_info_get_executable(G_APP_INFO(appInfo->data)));
       appInfo = appInfo->next;

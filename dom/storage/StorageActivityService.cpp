@@ -258,7 +258,7 @@ StorageActivityService::GetActiveOrigins(PRTime aFrom, PRTime aTo,
           BasePrincipal::CreateContentPrincipal(activityEntry.GetKey());
       MOZ_ASSERT(principal);
 
-      rv = devices->AppendElement(principal);
+      rv = devices->AppendElement(principal, false);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
       }

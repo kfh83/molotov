@@ -158,7 +158,7 @@ ContentPermissionType::GetOptions(nsIArray** aOptions) {
     rv = isupportsString->SetData(mOptions[i]);
     NS_ENSURE_SUCCESS(rv, rv);
 
-    rv = options->AppendElement(isupportsString);
+    rv = options->AppendElement(isupportsString, false);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
@@ -175,7 +175,7 @@ uint32_t nsContentPermissionUtils::ConvertPermissionRequestToArray(
   for (uint32_t i = 0; i < len; i++) {
     RefPtr<ContentPermissionType> cpt =
         new ContentPermissionType(aSrcArray[i].type(), aSrcArray[i].options());
-    aDesArray->AppendElement(cpt);
+    aDesArray->AppendElement(cpt, false);
   }
   return len;
 }
@@ -234,7 +234,7 @@ nsresult nsContentPermissionUtils::CreatePermissionArray(
   nsCOMPtr<nsIMutableArray> types = do_CreateInstance(NS_ARRAY_CONTRACTID);
   RefPtr<ContentPermissionType> permType =
       new ContentPermissionType(aType, aOptions);
-  types->AppendElement(permType);
+  types->AppendElement(permType, false);
   types.forget(aTypesArray);
 
   return NS_OK;

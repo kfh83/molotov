@@ -30,7 +30,8 @@ xpcAccessibleSelectable::GetSelectedItems(nsIArray** aSelectedItems) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   for (uint32_t idx = 0; idx < itemCount; idx++) {
-    xpcItems->AppendElement(static_cast<nsIAccessible*>(ToXPC(items[idx])));
+    xpcItems->AppendElement(static_cast<nsIAccessible*>(ToXPC(items[idx])),
+                            false);
   }
 
   NS_ADDREF(*aSelectedItems = xpcItems);

@@ -28,7 +28,7 @@ add_setup(async function () {
     ].createInstance(Ci.nsILocalHandlerApp);
     handlerApp.executable = Services.dirsvc.get("TmpD", Ci.nsIFile);
     handlerApp.executable.append("foopydoo.exe");
-    mimeInfo.possibleApplicationHandlers.appendElement(handlerApp);
+    mimeInfo.possibleApplicationHandlers.appendElement(handlerApp, false);
     mimeInfo.preferredApplicationHandler = handlerApp;
   }
 });

@@ -1758,7 +1758,7 @@ export const LoginHelper = {
         Ci.nsIMutableArray
       );
       for (let i = 0; i < data.length; i++) {
-        dataObject.appendElement(data[i]);
+        dataObject.appendElement(data[i], false);
       }
     } else if (typeof data == "string") {
       dataObject = Cc["@mozilla.org/supports-string;1"].createInstance(

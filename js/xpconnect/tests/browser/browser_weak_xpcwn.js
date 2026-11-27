@@ -30,7 +30,7 @@ add_task(async function cc_xpcwn_dead() {
     str.data = "canary123";
 
     // Store the C++ object in the C++ container.
-    container.appendElement(str);
+    container.appendElement(str, false);
     is(container.Count(), 1, "The array should have one element");
 
     // Use the JS reflector as a weak map key.
@@ -74,7 +74,7 @@ add_task(async function cc_xpcwn_live() {
   str.data = "canary345";
 
   // Store the C++ object in the C++ container.
-  container.appendElement(str);
+  container.appendElement(str, false);
   is(container.Count(), 1, "The array should have one element");
 
   // Use the JS reflector as a weak map key.

@@ -149,7 +149,7 @@ static inline void CopyHandlerInfoTonsIHandlerInfo(
   nsCOMPtr<nsIMutableArray> possibleHandlers;
   aHandlerInfo->GetPossibleApplicationHandlers(
       getter_AddRefs(possibleHandlers));
-  possibleHandlers->AppendElement(preferredApp);
+  possibleHandlers->AppendElement(preferredApp, false);
 
   aHandlerInfo->SetPreferredAction(info.preferredAction());
   aHandlerInfo->SetAlwaysAskBeforeHandling(info.alwaysAskBeforeHandling());

@@ -105,6 +105,8 @@ run-if = [
 
 ["test_nsIMutableArray.js"]
 
+["test_nsIMutableArray_52.js"]
+
 ["test_nsIProcess.js"]
 skip-if = [
   "os == 'android'", # Bug 1631671
@@ -122,6 +124,10 @@ skip-if = [
 ]
 
 ["test_nsIProperties_52.js"]
+
+["test_nsISimpleEnumerator_52.js"]
+
+["test_nsIVariant_52.js"]
 
 ["test_nsIXULAppInfo_52.js"]
 skip-if = [

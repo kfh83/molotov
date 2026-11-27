@@ -112,7 +112,7 @@ WindowsMediaFoundationCDMOriginsListService.prototype = {
       log(`Entry name: ${entry.origin}, allowed: ${entry.allowed}`);
       const status = entry.allowed ? ORIGIN_ALLOWED : ORIGIN_BLOCKED;
       const originStatusEntry = new OriginStatusEntry(entry.origin, status);
-      entries.appendElement(originStatusEntry);
+      entries.appendElement(originStatusEntry, false);
     }
     this._originsList = entries;
 

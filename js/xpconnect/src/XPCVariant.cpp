@@ -22,9 +22,10 @@ using namespace xpc;
 
 NS_IMPL_CLASSINFO(XPCVariant, nullptr, 0, XPCVARIANT_CID)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(XPCVariant)
-  NS_INTERFACE_MAP_ENTRY(XPCVariant)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(XPCVariant)
   NS_INTERFACE_MAP_ENTRY(nsIVariant)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIVariant153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIVariant)
   NS_IMPL_QUERY_CLASSINFO(XPCVariant)
 NS_INTERFACE_MAP_END
 NS_IMPL_CI_INTERFACE_GETTER(XPCVariant, XPCVariant, nsIVariant)
@@ -363,7 +364,8 @@ XPCVariant::GetAsJSVal(MutableHandleValue result) {
 bool XPCVariant::VariantDataToJS(JSContext* cx, nsIVariant* variant,
                                  nsresult* pErr, MutableHandleValue pJSVal) {
   // Get the type early because we might need to spoof it below.
-  uint16_t type = variant->GetDataType();
+  uint16_t type = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(variant->GetDataType(&type));
 
   RootedValue realVal(cx);
   nsresult rv = variant->GetAsJSVal(&realVal);
@@ -663,6 +665,11 @@ bool XPCVariant::VariantDataToJS(JSContext* cx, nsIVariant* variant,
 
 uint16_t XPCVariant::GetDataType() { return mData.GetType(); }
 
+NS_IMETHODIMP XPCVariant::GetDataType(uint16_t* aDataType) {
+  *aDataType = GetDataType();
+  return NS_OK;
+}
+
 NS_IMETHODIMP XPCVariant::GetAsInt8(uint8_t* _retval) {
   return mData.ConvertToInt8(_retval);
 }
@@ -721,6 +728,10 @@ NS_IMETHODIMP_(nsresult) XPCVariant::GetAsID(nsID* retval) {
 
 NS_IMETHODIMP XPCVariant::GetAsAString(nsAString& _retval) {
   return mData.ConvertToAString(_retval);
+}
+
+NS_IMETHODIMP XPCVariant::GetAsDOMString(nsAString& _retval) {
+  return GetAsAString(_retval);
 }
 
 NS_IMETHODIMP XPCVariant::GetAsACString(nsACString& _retval) {

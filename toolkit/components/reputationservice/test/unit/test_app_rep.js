@@ -389,13 +389,13 @@ add_test(function test_redirect_on_blocklist() {
     QueryInterface: ChromeUtils.generateQI(["nsIRedirectHistoryEntry"]),
     principal: secman.createContentPrincipal(exampleURI, {}),
   };
-  badRedirects.appendElement(redirect1);
+  badRedirects.appendElement(redirect1, false);
 
   let redirect2 = {
     QueryInterface: ChromeUtils.generateQI(["nsIRedirectHistoryEntry"]),
     principal: secman.createContentPrincipal(blocklistedURI, {}),
   };
-  badRedirects.appendElement(redirect2);
+  badRedirects.appendElement(redirect2, false);
 
   // Add a whitelisted URI that will not be looked up against the
   // whitelist (i.e. it will match NO_LIST).
@@ -403,7 +403,7 @@ add_test(function test_redirect_on_blocklist() {
     QueryInterface: ChromeUtils.generateQI(["nsIRedirectHistoryEntry"]),
     principal: secman.createContentPrincipal(whitelistedURI, {}),
   };
-  badRedirects.appendElement(redirect3);
+  badRedirects.appendElement(redirect3, false);
 
   gAppRep.queryReputation(
     {
@@ -499,7 +499,7 @@ add_test(function test_whitelisted_redirect() {
     QueryInterface: ChromeUtils.generateQI(["nsIRedirectHistoryEntry"]),
     principal: secman.createContentPrincipal(exampleURI, {}),
   };
-  okayRedirects.appendElement(redirect1);
+  okayRedirects.appendElement(redirect1, false);
 
   // Add a whitelisted URI that will not be looked up against the
   // whitelist (i.e. it will match NO_LIST).
@@ -507,7 +507,7 @@ add_test(function test_whitelisted_redirect() {
     QueryInterface: ChromeUtils.generateQI(["nsIRedirectHistoryEntry"]),
     principal: secman.createContentPrincipal(whitelistedURI, {}),
   };
-  okayRedirects.appendElement(redirect2);
+  okayRedirects.appendElement(redirect2, false);
 
   gAppRep.queryReputation(
     {
@@ -544,7 +544,7 @@ add_test(function test_remote_lookup_protocolbuf() {
     QueryInterface: ChromeUtils.generateQI(["nsIRedirectHistoryEntry"]),
     principal: secman.createContentPrincipal(exampleRedirectURI, {}),
   };
-  redirects.appendElement(redirect1);
+  redirects.appendElement(redirect1, false);
 
   // Insert null(\x00) in the middle of the hash to test we won't truncate it.
   let sha256Hash = "abc\x00" + "de".repeat(14);

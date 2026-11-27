@@ -118,7 +118,7 @@ nsHashPropertyBagBase::GetEnumerator(nsISimpleEnumerator** aResult) {
     const nsAString& key = iter.Key();
     nsIVariant* data = iter.UserData();
     nsSimpleProperty* sprop = new nsSimpleProperty(key, data);
-    propertyArray->AppendElement(sprop);
+    propertyArray->AppendElement(sprop, false);
   }
 
   return NS_NewArrayEnumerator(aResult, propertyArray, NS_GET_IID(nsIProperty));

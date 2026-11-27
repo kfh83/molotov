@@ -1128,7 +1128,11 @@ nsresult nsDiscriminatedUnion::SetFromVariant(nsIVariant* aValue) {
 
   Cleanup();
 
-  uint16_t type = aValue->GetDataType();
+  uint16_t type;
+  rv = aValue->GetDataType(&type);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
 
   switch (type) {
     CASE__SET_FROM_VARIANT_VTYPE_CAST(VTYPE_INT8, (uint8_t*), mInt8Value, Int8)
@@ -1460,6 +1464,12 @@ nsVariantBase::nsVariantBase() : mWritable(true) {}
 uint16_t nsVariantBase::GetDataType() { return mData.GetType(); }
 
 NS_IMETHODIMP
+nsVariantBase::GetDataType(uint16_t* aDataType) {
+  *aDataType = GetDataType();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsVariantBase::GetAsInt8(uint8_t* aResult) {
   return mData.ConvertToInt8(aResult);
 }
@@ -1526,6 +1536,11 @@ nsVariantBase::GetAsID(nsID* aResult) { return mData.ConvertToID(aResult); }
 NS_IMETHODIMP
 nsVariantBase::GetAsAString(nsAString& aResult) {
   return mData.ConvertToAString(aResult);
+}
+
+NS_IMETHODIMP
+nsVariantBase::GetAsDOMString(nsAString& aResult) {
+  return GetAsAString(aResult);
 }
 
 NS_IMETHODIMP
@@ -1737,6 +1752,11 @@ nsVariantBase::SetAsAString(const nsAString& aValue) {
 }
 
 NS_IMETHODIMP
+nsVariantBase::SetAsDOMString(const nsAString& aValue) {
+  return SetAsAString(aValue);
+}
+
+NS_IMETHODIMP
 nsVariantBase::SetAsACString(const nsACString& aValue) {
   if (!mWritable) {
     return NS_ERROR_OBJECT_IS_IMMUTABLE;
@@ -1850,13 +1870,16 @@ nsVariantBase::SetFromVariant(nsIVariant* aValue) {
 
 /* nsVariant implementation */
 
-NS_IMPL_ISUPPORTS(nsVariant, nsIVariant, nsIWritableVariant)
+NS_IMPL_ISUPPORTS(nsVariant, nsIVariant, nsIWritableVariant, nsIVariant153,
+                  nsIWritableVariant153)
 
 /* nsVariantCC implementation */
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsVariantCC)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWritableVariant)
   NS_INTERFACE_MAP_ENTRY(nsIVariant)
   NS_INTERFACE_MAP_ENTRY(nsIWritableVariant)
+  NS_INTERFACE_MAP_ENTRY(nsIVariant153)
+  NS_INTERFACE_MAP_ENTRY(nsIWritableVariant153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTION_CLASS(nsVariantCC)

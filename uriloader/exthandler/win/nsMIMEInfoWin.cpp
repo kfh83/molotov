@@ -589,7 +589,7 @@ void nsMIMEInfoWin::ProcessPath(nsCOMPtr<nsIMutableArray>& appList,
   (static_cast<nsLocalHandlerAppWin*>(aApp.get()))->SetAppIdOrName(appIdOrName);
 
   // Save in our main tracking arrays
-  appList->AppendElement(aApp);
+  appList->AppendElement(aApp, false);
   trackList.AppendElement(lower);
 }
 

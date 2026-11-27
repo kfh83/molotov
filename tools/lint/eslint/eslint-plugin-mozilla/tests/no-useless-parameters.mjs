@@ -33,7 +33,7 @@ ruleTester.run("no-useless-parameters", rule, {
     "Services.obs.addObserver(this, 'topic');",
     "Services.prefs.addObserver('branch', this, true);",
     "Services.prefs.addObserver('branch', this);",
-    "array.appendElement(elt);",
+    "array.appendElement(elt, false);",
     "Services.obs.notifyObservers(obj, 'topic', 'data');",
     "Services.obs.notifyObservers(obj, 'topic');",
     "window.getComputedStyle(elt);",
@@ -127,14 +127,6 @@ ruleTester.run("no-useless-parameters", rule, {
       errors: callError("obmittedWhenFalse", {
         fnName: "addObserver",
         index: "third",
-      }),
-    },
-    {
-      code: "array.appendElement(elt, false);",
-      output: "array.appendElement(elt);",
-      errors: callError("obmittedWhenFalse", {
-        fnName: "appendElement",
-        index: "second",
       }),
     },
     {

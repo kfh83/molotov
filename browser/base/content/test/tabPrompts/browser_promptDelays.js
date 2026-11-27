@@ -19,7 +19,7 @@ add_setup(async function () {
   handler.uriTemplate = "https://example.com/foobar?uri=%s";
   handler.name = "Test protocol";
   let handlers = protoInfo.possibleApplicationHandlers;
-  handlers.appendElement(handler);
+  handlers.appendElement(handler, false);
 
   protoInfo.preferredApplicationHandler = handler;
   protoInfo.alwaysAskBeforeHandling = false;

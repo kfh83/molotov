@@ -704,7 +704,8 @@ NS_IMETHODIMP nsNavHistoryQuery::GetTags(nsIVariant** aTags) {
 NS_IMETHODIMP nsNavHistoryQuery::SetTags(nsIVariant* aTags) {
   NS_ENSURE_ARG(aTags);
 
-  uint16_t dataType = aTags->GetDataType();
+  uint16_t dataType = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aTags->GetDataType(&dataType));
 
   // Caller passed in empty array.  Easy -- clear our mTags array and return.
   if (dataType == nsIDataType::VTYPE_EMPTY_ARRAY) {

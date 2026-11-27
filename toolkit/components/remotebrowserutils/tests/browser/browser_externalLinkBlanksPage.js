@@ -25,7 +25,7 @@ function initTestHandlers() {
   ].createInstance(Ci.nsILocalHandlerApp);
   // This is a dir and not executable, but that's enough for here.
   appHandler.executable = Services.dirsvc.get("XCurProcD", Ci.nsIFile);
-  handlerInfo.possibleApplicationHandlers.appendElement(appHandler);
+  handlerInfo.possibleApplicationHandlers.appendElement(appHandler, false);
   handlerInfo.preferredApplicationHandler = appHandler;
   handlerInfo.preferredAction = handlerInfo.useHelperApp;
   handlerInfo.alwaysAskBeforeHandling = false;

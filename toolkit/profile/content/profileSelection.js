@@ -199,8 +199,16 @@ async function acceptDialog() {
     return false;
   }
 
-  gDialogParams.objects.insertElementAt(selectedProfile.profile.rootDir, 0);
-  gDialogParams.objects.insertElementAt(selectedProfile.profile.localDir, 1);
+  gDialogParams.objects.insertElementAt(
+    selectedProfile.profile.rootDir,
+    0,
+    false
+  );
+  gDialogParams.objects.insertElementAt(
+    selectedProfile.profile.localDir,
+    1,
+    false
+  );
 
   if (gProfileService.defaultProfile != selectedProfile.profile) {
     try {

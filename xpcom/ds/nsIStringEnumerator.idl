@@ -22,14 +22,34 @@ interface nsIStringEnumeratorBase : nsISupports
 };
 
 [scriptable, uuid(50d3ef6c-9380-4f06-9fb2-95488f7d141c)]
-interface nsIStringEnumerator : nsIStringEnumeratorBase
+interface nsIStringEnumerator : nsISupports
+{
+    boolean hasMore();
+    AString getNext();
+};
+
+/**
+ * nsIStringEnumerator as later versions declare it, deriving from nsIStringEnumeratorBase.
+ */
+[scriptable, uuid(de9f53e2-05ec-4531-9896-d663ab8d2c8c)]
+interface nsIStringEnumerator153 : nsIStringEnumeratorBase
 {
     boolean hasMore();
     AString getNext();
 };
 
 [scriptable, uuid(9bdf1010-3695-4907-95ed-83d0410ec307)]
-interface nsIUTF8StringEnumerator : nsIStringEnumeratorBase
+interface nsIUTF8StringEnumerator : nsISupports
+{
+    boolean hasMore();
+    AUTF8String getNext();
+};
+
+/**
+ * nsIUTF8StringEnumerator as later versions declare it, deriving from nsIStringEnumeratorBase.
+ */
+[scriptable, uuid(945120e8-c0dc-48df-a78b-1b36f693af44)]
+interface nsIUTF8StringEnumerator153 : nsIStringEnumeratorBase
 {
     boolean hasMore();
     AUTF8String getNext();

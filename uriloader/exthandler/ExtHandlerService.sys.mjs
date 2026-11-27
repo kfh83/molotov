@@ -380,7 +380,7 @@ HandlerService.prototype = {
         type,
         primaryExtension
       );
-      handlers.appendElement(handler);
+      handlers.appendElement(handler, false);
     }
     for (let type of Object.keys(this._store.data.schemes)) {
       // nsIExternalProtocolService.getProtocolHandlerInfo can be expensive
@@ -410,9 +410,11 @@ HandlerService.prototype = {
           },
         }
       );
-      handlers.appendElement(handler);
+      handlers.appendElement(handler, false);
     }
-    return handlers.enumerate(Ci.nsIHandlerInfo);
+    return handlers
+      .QueryInterface(Ci.nsIArray153)
+      .enumerate153(Ci.nsIHandlerInfo);
   },
 
   // nsIHandlerService
@@ -582,7 +584,10 @@ HandlerService.prototype = {
         }
       }
       if (handlerApp) {
-        handlerInfo.possibleApplicationHandlers.appendElement(handlerApp);
+        handlerInfo.possibleApplicationHandlers.appendElement(
+          handlerApp,
+          false
+        );
       }
     }
   },
@@ -726,7 +731,8 @@ HandlerService.prototype = {
       handlerInfo.preferredApplicationHandler = this._mockedHandler;
       handlerInfo.possibleApplicationHandlers.insertElementAt(
         this._mockedHandler,
-        0
+        0,
+        false
       );
     }
   },

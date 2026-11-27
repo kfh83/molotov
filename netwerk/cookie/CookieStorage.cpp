@@ -994,7 +994,7 @@ void CookieStorage::AddCookieToList(const nsACString& aBaseDomain,
 already_AddRefed<nsIArray> CookieStorage::CreatePurgeList(nsICookie* aCookie) {
   nsCOMPtr<nsIMutableArray> removedList =
       do_CreateInstance(NS_ARRAY_CONTRACTID);
-  removedList->AppendElement(aCookie);
+  removedList->AppendElement(aCookie, false);
   return removedList.forget();
 }
 
@@ -1051,7 +1051,7 @@ void CookieStorage::CreateOrUpdatePurgeList(nsCOMPtr<nsIArray>& aPurgedList,
   nsCOMPtr<nsIMutableArray> purgedList = do_QueryInterface(aPurgedList);
   if (purgedList) {
     COOKIE_LOGSTRING(LogLevel::Debug, ("Updating existing purge list"));
-    purgedList->AppendElement(aCookie);
+    purgedList->AppendElement(aCookie, false);
   } else {
     COOKIE_LOGSTRING(LogLevel::Debug, ("Could not QI aPurgedList!"));
   }
@@ -1092,7 +1092,7 @@ already_AddRefed<nsIArray> CookieStorage::PurgeCookiesWithCallbacks(
 
       // check if the cookie has expired
       if (cookie->IsExpired(currentTimeInMSec)) {
-        removedList->AppendElement(cookie);
+        removedList->AppendElement(cookie, false);
         COOKIE_LOGEVICTED(cookie, "Cookie expired");
 
         // remove from list; do not increment our iterator, but stop if we're
@@ -1140,7 +1140,7 @@ already_AddRefed<nsIArray> CookieStorage::PurgeCookiesWithCallbacks(
   purgeList.Sort(CompareCookiesByIndex());
   for (PurgeList::index_type i = purgeList.Length(); i--;) {
     Cookie* cookie = purgeList[i].Cookie();
-    removedList->AppendElement(cookie);
+    removedList->AppendElement(cookie, false);
     COOKIE_LOGEVICTED(cookie, "Cookie too old");
 
     aRemoveCookieCallback(purgeList[i]);

@@ -119,7 +119,7 @@ xpcAccessible::GetChildren(nsIArray** aChildren) {
   uint32_t childCount = IntlGeneric()->ChildCount();
   for (uint32_t childIdx = 0; childIdx < childCount; childIdx++) {
     Accessible* child = IntlGeneric()->ChildAt(childIdx);
-    children->AppendElement(static_cast<nsIAccessible*>(ToXPC(child)));
+    children->AppendElement(static_cast<nsIAccessible*>(ToXPC(child)), false);
   }
 
   children.forget(aChildren);
@@ -464,7 +464,7 @@ xpcAccessible::GetRelations(nsIArray** aRelations) {
     if (NS_SUCCEEDED(rv) && relation) {
       uint32_t targets = 0;
       relation->GetTargetsCount(&targets);
-      if (targets) relations->AppendElement(relation);
+      if (targets) relations->AppendElement(relation, false);
     }
   }
 

@@ -44,10 +44,15 @@ namespace mozilla::storage {
 ////////////////////////////////////////////////////////////////////////////////
 //// Base Class
 
-class Variant_base : public nsIVariant, public nsIInterfaceRequestor {
+class Variant_base : public nsIVariant,
+                     public nsIVariant153,
+                     public nsIInterfaceRequestor {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIVARIANT
+  NS_DECL_NSIVARIANT153
+  // The 52 nsIVariant members whose signatures differ.
+  NS_IMETHOD GetDataType(uint16_t* aDataType) override;
+  NS_IMETHOD GetAsDOMString(nsAString& _retval) override;
   NS_INLINE_DECL_STATIC_IID(VARIANT_BASE_IID)
 
   NS_IMETHOD

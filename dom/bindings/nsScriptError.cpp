@@ -445,7 +445,7 @@ nsScriptErrorBase::GetNotes(nsIArray** aNotes) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   uint32_t len = mNotes.Length();
-  for (uint32_t i = 0; i < len; i++) array->AppendElement(mNotes[i]);
+  for (uint32_t i = 0; i < len; i++) array->AppendElement(mNotes[i], false);
   array.forget(aNotes);
 
   return NS_OK;

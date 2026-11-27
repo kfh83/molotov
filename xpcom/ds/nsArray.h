@@ -15,11 +15,19 @@
   {0x35c66fd1, 0x95e9, 0x4e0a, {0x80, 0xc5, 0xc3, 0xbd, 0x2b, 0x37, 0x54, 0x81}}
 
 // nsArray without any refcounting declarations
-class nsArrayBase : public nsIMutableArray {
+class nsArrayBase : public nsIMutableArray, public nsIMutableArray153 {
  public:
-  NS_DECL_NSIARRAY
-  NS_DECL_NSIARRAYEXTENSIONS
-  NS_DECL_NSIMUTABLEARRAY
+  NS_DECL_NSIARRAY153
+  NS_DECL_NSIARRAYEXTENSIONS153
+  NS_DECL_NSIMUTABLEARRAY153
+
+  // The 52 nsIArray and nsIMutableArray members whose signatures differ.
+  NS_IMETHOD Enumerate(nsISimpleEnumerator** aResult) override;
+  NS_IMETHOD AppendElement(nsISupports* aElement, bool aWeak) override;
+  NS_IMETHOD InsertElementAt(nsISupports* aElement, uint32_t aIndex,
+                             bool aWeak) override;
+  NS_IMETHOD ReplaceElementAt(nsISupports* aElement, uint32_t aIndex,
+                              bool aWeak) override;
 
   /* Both of these factory functions create a cycle-collectable array
      on the main thread and a non-cycle-collectable array on other

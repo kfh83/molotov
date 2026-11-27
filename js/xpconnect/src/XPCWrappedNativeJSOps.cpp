@@ -16,6 +16,8 @@
 #include "js/Printf.h"
 #include "js/PropertyAndElement.h"  // JS_DefineProperty, JS_DefinePropertyById, JS_GetProperty, JS_GetPropertyById
 #include "js/Symbol.h"
+#include "nsISimpleEnumerator.h"
+#include "nsIStringEnumerator.h"
 
 #include <string_view>
 
@@ -276,6 +278,37 @@ static bool XPC_WN_DoubleWrappedGetter(JSContext* cx, unsigned argc,
  * We *never* set toString or toSource as JS_ENUMERATE.
  */
 
+// The 52 enumerator interfaces lack the [symbol] iterator that their 153 twins
+// inherit. Returns the 153 twin of the first 52 enumerator interface in |set|
+// that the wrapped native also implements.
+static already_AddRefed<XPCNativeInterface> FindEnumerator153Twin(
+    JSContext* cx, XPCNativeSet* set, XPCWrappedNative* wrapper) {
+  static const struct {
+    const nsIID* m52;
+    const nsIID* m153;
+  } kTwins[] = {
+      {&NS_GET_IID(nsISimpleEnumerator), &NS_GET_IID(nsISimpleEnumerator153)},
+      {&NS_GET_IID(nsIUTF8StringEnumerator),
+       &NS_GET_IID(nsIUTF8StringEnumerator153)},
+      {&NS_GET_IID(nsIStringEnumerator), &NS_GET_IID(nsIStringEnumerator153)},
+  };
+
+  for (uint16_t i = 0; i < set->GetInterfaceCount(); ++i) {
+    const nsIID* iid = set->GetInterfaceAt(i)->GetIID();
+    for (const auto& twin : kTwins) {
+      if (!iid->Equals(*twin.m52)) {
+        continue;
+      }
+      RefPtr<XPCNativeInterface> iface =
+          XPCNativeInterface::GetNewOrUsed(cx, twin.m153);
+      if (iface && wrapper->FindTearOff(cx, iface)) {
+        return iface.forget();
+      }
+    }
+  }
+  return nullptr;
+}
+
 static bool DefinePropertyIfFound(
     XPCCallContext& ccx, HandleObject obj, HandleId idArg, XPCNativeSet* set,
     XPCNativeInterface* ifaceArg, XPCNativeMember* member,
@@ -299,6 +332,16 @@ static bool DefinePropertyIfFound(
     }
   } else
     found = (nullptr != (member = iface->FindMember(id)));
+
+  if (!found && set && wrapperToReflectInterfaceNames &&
+      id.isWellKnownSymbol(JS::SymbolCode::iterator)) {
+    RefPtr<XPCNativeInterface> twin =
+        FindEnumerator153Twin(ccx, set, wrapperToReflectInterfaceNames);
+    if (twin && (member = twin->FindMember(id))) {
+      iface = twin;
+      found = true;
+    }
+  }
 
   if (!found) {
     if (reflectToStringAndToSource) {

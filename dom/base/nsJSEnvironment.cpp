@@ -2074,7 +2074,7 @@ NS_IMETHODIMP AsyncErrorReporter::Run() {
 // to/from nsISupports.
 // When consumed by non-JS (eg, another script language), conversion is done
 // on-the-fly.
-class nsJSArgArray final : public nsIJSArgArray {
+class nsJSArgArray final : public nsIJSArgArray, public nsIArray153 {
  public:
   nsJSArgArray(JSContext* aContext, uint32_t argc, const JS::Value* argv,
                nsresult* prv);
@@ -2084,8 +2084,9 @@ class nsJSArgArray final : public nsIJSArgArray {
   NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(nsJSArgArray,
                                                          nsIJSArgArray)
 
-  // nsIArray
-  NS_DECL_NSIARRAY
+  // nsIArray, nsIArray153
+  NS_DECL_NSIARRAY153
+  NS_IMETHOD Enumerate(nsISimpleEnumerator** aResult) override;
 
   // nsIJSArgArray
   nsresult GetArgs(uint32_t* argc, void** argv) override;
@@ -2144,6 +2145,7 @@ NS_IMPL_CYCLE_COLLECTION_TRACE_END
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsJSArgArray)
   NS_INTERFACE_MAP_ENTRY(nsIArray)
+  NS_INTERFACE_MAP_ENTRY(nsIArray153)
   NS_INTERFACE_MAP_ENTRY(nsIJSArgArray)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIJSArgArray)
 NS_INTERFACE_MAP_END
@@ -2194,6 +2196,10 @@ NS_IMETHODIMP nsJSArgArray::ScriptedEnumerate(const nsIID& aElemIID,
 
 NS_IMETHODIMP nsJSArgArray::EnumerateImpl(const nsID& aEntryIID,
                                           nsISimpleEnumerator** _retval) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP nsJSArgArray::Enumerate(nsISimpleEnumerator** aResult) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

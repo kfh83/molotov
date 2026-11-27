@@ -164,17 +164,17 @@ function openInWindow(url, params, sourceWindow) {
   ].createInstance(Ci.nsISupportsPRUint32);
   userContextIdSupports.data = userContextId;
 
-  sa.appendElement(wuri);
-  sa.appendElement(extraOptions);
-  sa.appendElement(referrerInfo);
-  sa.appendElement(postData);
-  sa.appendElement(allowThirdPartyFixupSupports);
-  sa.appendElement(userContextIdSupports);
-  sa.appendElement(originPrincipal);
-  sa.appendElement(originStoragePrincipal);
-  sa.appendElement(triggeringPrincipal);
-  sa.appendElement(null); // allowInheritPrincipal
-  sa.appendElement(policyContainer);
+  sa.appendElement(wuri, false);
+  sa.appendElement(extraOptions, false);
+  sa.appendElement(referrerInfo, false);
+  sa.appendElement(postData, false);
+  sa.appendElement(allowThirdPartyFixupSupports, false);
+  sa.appendElement(userContextIdSupports, false);
+  sa.appendElement(originPrincipal, false);
+  sa.appendElement(originStoragePrincipal, false);
+  sa.appendElement(triggeringPrincipal, false);
+  sa.appendElement(null, false); // allowInheritPrincipal
+  sa.appendElement(policyContainer, false);
 
   let win;
 

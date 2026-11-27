@@ -5,11 +5,15 @@
 #include "nsArray.h"
 #include "nsArrayEnumerator.h"
 #include "nsThreadUtils.h"
+#include "nsIWeakReferenceUtils.h"
 
 NS_INTERFACE_MAP_BEGIN(nsArray)
   NS_INTERFACE_MAP_ENTRY(nsIArray)
   NS_INTERFACE_MAP_ENTRY(nsIArrayExtensions)
   NS_INTERFACE_MAP_ENTRY(nsIMutableArray)
+  NS_INTERFACE_MAP_ENTRY(nsIArray153)
+  NS_INTERFACE_MAP_ENTRY(nsIArrayExtensions153)
+  NS_INTERFACE_MAP_ENTRY(nsIMutableArray153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIMutableArray)
 NS_INTERFACE_MAP_END
 
@@ -17,6 +21,9 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsArrayCC)
   NS_INTERFACE_MAP_ENTRY(nsIArray)
   NS_INTERFACE_MAP_ENTRY(nsIArrayExtensions)
   NS_INTERFACE_MAP_ENTRY(nsIMutableArray)
+  NS_INTERFACE_MAP_ENTRY(nsIArray153)
+  NS_INTERFACE_MAP_ENTRY(nsIArrayExtensions153)
+  NS_INTERFACE_MAP_ENTRY(nsIMutableArray153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIMutableArray)
 NS_INTERFACE_MAP_END
 
@@ -84,6 +91,11 @@ nsArrayBase::EnumerateImpl(const nsID& aElemIID,
   return NS_NewArrayEnumerator(aResult, static_cast<nsIArray*>(this), aElemIID);
 }
 
+NS_IMETHODIMP
+nsArrayBase::Enumerate(nsISimpleEnumerator** aResult) {
+  return EnumerateImpl(NS_GET_IID(nsISupports), aResult);
+}
+
 // nsIMutableArray implementation
 
 NS_IMETHODIMP
@@ -108,6 +120,53 @@ NS_IMETHODIMP
 nsArrayBase::ReplaceElementAt(nsISupports* aElement, uint32_t aIndex) {
   mArray.ReplaceObjectAt(aElement, aIndex);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsArrayBase::AppendElement(nsISupports* aElement, bool aWeak) {
+  if (!aWeak) {
+    return AppendElement(aElement);
+  }
+  nsCOMPtr<nsIWeakReference> elementRef = do_GetWeakReference(aElement);
+  NS_ASSERTION(elementRef,
+               "AppendElement: Trying to use weak references on an object "
+               "that doesn't support it");
+  if (!elementRef) {
+    return NS_ERROR_FAILURE;
+  }
+  return AppendElement(elementRef);
+}
+
+NS_IMETHODIMP
+nsArrayBase::InsertElementAt(nsISupports* aElement, uint32_t aIndex,
+                             bool aWeak) {
+  if (!aWeak) {
+    return InsertElementAt(aElement, aIndex);
+  }
+  nsCOMPtr<nsIWeakReference> elementRef = do_GetWeakReference(aElement);
+  NS_ASSERTION(elementRef,
+               "InsertElementAt: Trying to use weak references on an object "
+               "that doesn't support it");
+  if (!elementRef) {
+    return NS_ERROR_FAILURE;
+  }
+  return InsertElementAt(elementRef, aIndex);
+}
+
+NS_IMETHODIMP
+nsArrayBase::ReplaceElementAt(nsISupports* aElement, uint32_t aIndex,
+                              bool aWeak) {
+  if (!aWeak) {
+    return ReplaceElementAt(aElement, aIndex);
+  }
+  nsCOMPtr<nsIWeakReference> elementRef = do_GetWeakReference(aElement);
+  NS_ASSERTION(elementRef,
+               "ReplaceElementAt: Trying to use weak references on an object "
+               "that doesn't support it");
+  if (!elementRef) {
+    return NS_ERROR_FAILURE;
+  }
+  return ReplaceElementAt(elementRef, aIndex);
 }
 
 NS_IMETHODIMP

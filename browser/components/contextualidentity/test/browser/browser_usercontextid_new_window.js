@@ -24,22 +24,31 @@ function openWindowWithUserContextId(userContextId, isPrivate) {
     Ci.nsISupportsString
   );
   urlSupports.data = TEST_URI;
-  args.appendElement(urlSupports);
+  args.appendElement(urlSupports, false);
 
-  args.appendElement(null);
-  args.appendElement(null);
-  args.appendElement(null);
-  args.appendElement(null);
+  args.appendElement(null, false);
+  args.appendElement(null, false);
+  args.appendElement(null, false);
+  args.appendElement(null, false);
 
   let userContextIdSupports = Cc[
     "@mozilla.org/supports-PRUint32;1"
   ].createInstance(Ci.nsISupportsPRUint32);
   userContextIdSupports.data = userContextId;
-  args.appendElement(userContextIdSupports);
+  args.appendElement(userContextIdSupports, false);
 
-  args.appendElement(Services.scriptSecurityManager.getSystemPrincipal());
-  args.appendElement(Services.scriptSecurityManager.getSystemPrincipal());
-  args.appendElement(Services.scriptSecurityManager.getSystemPrincipal());
+  args.appendElement(
+    Services.scriptSecurityManager.getSystemPrincipal(),
+    false
+  );
+  args.appendElement(
+    Services.scriptSecurityManager.getSystemPrincipal(),
+    false
+  );
+  args.appendElement(
+    Services.scriptSecurityManager.getSystemPrincipal(),
+    false
+  );
 
   let windowPromise = BrowserTestUtils.waitForNewWindow({ url: TEST_URI });
   Services.ww.openWindow(

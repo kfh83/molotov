@@ -35,7 +35,7 @@ add_task(async function test_helperapp() {
     "@mozilla.org/uriloader/local-handler-app;1"
   ].createInstance(Ci.nsILocalHandlerApp);
   selfHandlerApp.executable = selfFile;
-  handlerInfo.possibleApplicationHandlers.appendElement(selfHandlerApp);
+  handlerInfo.possibleApplicationHandlers.appendElement(selfHandlerApp, false);
   handlerInfo.preferredApplicationHandler = selfHandlerApp;
   handlerSvc.store(handlerInfo);
 

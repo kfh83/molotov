@@ -2663,7 +2663,7 @@ nsDOMWindowUtils::AudioDevices(uint16_t aSide, nsIArray** aDevices) {
   }
 
   for (const auto& device : *collection) {
-    devices->AppendElement(device);
+    devices->AppendElement(device, false);
   }
 
   devices.forget(aDevices);

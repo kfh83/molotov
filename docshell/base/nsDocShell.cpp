@@ -4965,7 +4965,7 @@ nsDocShell::RefreshURI(nsIURI* aURI, nsIPrincipal* aPrincipal,
     // We don't  want to create the timer right now. Instead queue up the
     // request and trigger the timer in EndPageLoad() or whenever we become
     // active.
-    mRefreshURIList->AppendElement(refreshTimer);
+    mRefreshURIList->AppendElement(refreshTimer, false);
   } else {
     // There is no page loading going on right now.  Create the
     // timer and fire it right away.
@@ -4975,7 +4975,7 @@ nsDocShell::RefreshURI(nsIURI* aURI, nsIPrincipal* aPrincipal,
     nsCOMPtr<nsITimer> timer = MOZ_TRY(
         NS_NewTimerWithCallback(refreshTimer, aDelay, nsITimer::TYPE_ONE_SHOT));
 
-    mRefreshURIList->AppendElement(timer);  // owning timer ref
+    mRefreshURIList->AppendElement(timer, false);  // owning timer ref
   }
   return NS_OK;
 }
@@ -5355,7 +5355,7 @@ void nsDocShell::RefreshURIToQueue() {
 
       timer->Cancel();
 
-      mRefreshURIList->ReplaceElementAt(callback, i);
+      mRefreshURIList->ReplaceElementAt(callback, i, false);
     }
   }
 }
@@ -5419,7 +5419,7 @@ nsresult nsDocShell::RefreshURIFromQueue() {
           // its corresponding timer object, so that in case another
           // load comes through before the timer can go off, the timer will
           // get cancelled in CancelRefreshURITimer()
-          mRefreshURIList->ReplaceElementAt(timer, n);
+          mRefreshURIList->ReplaceElementAt(timer, n, false);
         }
       }
     }

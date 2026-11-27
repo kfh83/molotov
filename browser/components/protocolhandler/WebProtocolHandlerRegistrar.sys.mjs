@@ -405,7 +405,7 @@ WebProtocolHandlerRegistrar.prototype = {
 
     let handlerInfo =
       lazy.ExternalProtocolService.getProtocolHandlerInfo(protocol);
-    handlerInfo.possibleApplicationHandlers.appendElement(handler);
+    handlerInfo.possibleApplicationHandlers.appendElement(handler, false);
 
     let hs = Cc["@mozilla.org/uriloader/handler-service;1"].getService(
       Ci.nsIHandlerService
@@ -488,7 +488,7 @@ WebProtocolHandlerRegistrar.prototype = {
 
         let handlerInfo =
           lazy.ExternalProtocolService.getProtocolHandlerInfo(protocol);
-        handlerInfo.possibleApplicationHandlers.appendElement(handler);
+        handlerInfo.possibleApplicationHandlers.appendElement(handler, false);
 
         // Since the user has agreed to add a new handler, chances are good
         // that the next time they see a handler of this type, they're going

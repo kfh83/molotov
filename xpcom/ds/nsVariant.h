@@ -171,10 +171,15 @@ class nsDiscriminatedUnion {
  *
  * nsIVariant users won't usually need to see this class.
  */
-class nsVariantBase : public nsIWritableVariant {
+class nsVariantBase : public nsIWritableVariant, public nsIWritableVariant153 {
  public:
-  NS_DECL_NSIVARIANT
-  NS_DECL_NSIWRITABLEVARIANT
+  NS_DECL_NSIVARIANT153
+  NS_DECL_NSIWRITABLEVARIANT153
+
+  // The 52 nsIVariant and nsIWritableVariant members that differ.
+  NS_IMETHOD GetDataType(uint16_t* aDataType) override;
+  NS_IMETHOD GetAsDOMString(nsAString& aResult) override;
+  NS_IMETHOD SetAsDOMString(const nsAString& aValue) override;
 
   nsVariantBase();
 
@@ -198,7 +203,7 @@ class nsVariant final : public nsVariantBase {
 class nsVariantCC final : public nsVariantBase {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
-  NS_DECL_CYCLE_COLLECTION_CLASS(nsVariantCC)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsVariantCC, nsIWritableVariant)
 
   nsVariantCC() = default;
 

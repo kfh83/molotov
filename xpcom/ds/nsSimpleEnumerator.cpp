@@ -73,4 +73,4 @@ nsresult nsSimpleEnumerator::Entries(const nsIID& aIface,
 }
 
 NS_IMPL_ISUPPORTS(nsSimpleEnumerator, nsISimpleEnumerator,
-                  nsISimpleEnumeratorBase)
+                  nsISimpleEnumerator153, nsISimpleEnumeratorBase)

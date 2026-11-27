@@ -127,8 +127,8 @@ add_task(async function cc_wwjs() {
       Ci.nsISupportsString
     );
     someString.data = "canary";
-    canary.appendElement(someString);
-    canary.appendElement(someString);
+    canary.appendElement(someString, false);
+    canary.appendElement(someString, false);
     is(canary.Count(), 2, "The canary array should have two elements");
 
     // Create the observer object.

@@ -194,7 +194,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
 
   nsCOMPtr<nsIMutableArray> argsArray = nsArray::Create();
 
-  rv = argsArray->AppendElement(image);
+  rv = argsArray->AppendElement(image, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // create scriptable versions of our strings that we can store in our
@@ -204,7 +204,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   NS_ENSURE_TRUE(scriptableAlertTitle, NS_ERROR_FAILURE);
 
   scriptableAlertTitle->SetData(title);
-  rv = argsArray->AppendElement(scriptableAlertTitle);
+  rv = argsArray->AppendElement(scriptableAlertTitle, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsISupportsString> scriptableAlertText(
@@ -212,7 +212,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   NS_ENSURE_TRUE(scriptableAlertText, NS_ERROR_FAILURE);
 
   scriptableAlertText->SetData(text);
-  rv = argsArray->AppendElement(scriptableAlertText);
+  rv = argsArray->AppendElement(scriptableAlertText, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsISupportsPRBool> scriptableIsClickable(
@@ -220,7 +220,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   NS_ENSURE_TRUE(scriptableIsClickable, NS_ERROR_FAILURE);
 
   scriptableIsClickable->SetData(textClickable);
-  rv = argsArray->AppendElement(scriptableIsClickable);
+  rv = argsArray->AppendElement(scriptableIsClickable, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsISupportsString> scriptableAlertCookie(
@@ -228,7 +228,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   NS_ENSURE_TRUE(scriptableAlertCookie, NS_ERROR_FAILURE);
 
   scriptableAlertCookie->SetData(cookie);
-  rv = argsArray->AppendElement(scriptableAlertCookie);
+  rv = argsArray->AppendElement(scriptableAlertCookie, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsISupportsPRInt32> scriptableOrigin(
@@ -239,7 +239,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
       LookAndFeel::GetInt(LookAndFeel::IntID::AlertNotificationOrigin);
   scriptableOrigin->SetData(origin);
 
-  rv = argsArray->AppendElement(scriptableOrigin);
+  rv = argsArray->AppendElement(scriptableOrigin, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsISupportsString> scriptableBidi(
@@ -247,7 +247,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   NS_ENSURE_TRUE(scriptableBidi, NS_ERROR_FAILURE);
 
   scriptableBidi->SetData(bidi);
-  rv = argsArray->AppendElement(scriptableBidi);
+  rv = argsArray->AppendElement(scriptableBidi, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsISupportsString> scriptableLang(
@@ -255,7 +255,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   NS_ENSURE_TRUE(scriptableLang, NS_ERROR_FAILURE);
 
   scriptableLang->SetData(lang);
-  rv = argsArray->AppendElement(scriptableLang);
+  rv = argsArray->AppendElement(scriptableLang, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsISupportsPRBool> scriptableRequireInteraction(
@@ -263,7 +263,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   NS_ENSURE_TRUE(scriptableRequireInteraction, NS_ERROR_FAILURE);
 
   scriptableRequireInteraction->SetData(requireInteraction);
-  rv = argsArray->AppendElement(scriptableRequireInteraction);
+  rv = argsArray->AppendElement(scriptableRequireInteraction, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Alerts with the same name should replace the old alert in the same
@@ -275,7 +275,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   mozIDOMWindowProxy* previousAlert = mNamedWindows.GetWeak(name);
   replacedWindow->SetData(previousAlert);
   replacedWindow->SetDataIID(&NS_GET_IID(mozIDOMWindowProxy));
-  rv = argsArray->AppendElement(replacedWindow);
+  rv = argsArray->AppendElement(replacedWindow, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (requireInteraction) {
@@ -292,7 +292,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
   nsCOMPtr<nsISupports> iSupports(do_QueryInterface(alertObserver));
   ifptr->SetData(iSupports);
   ifptr->SetDataIID(&NS_GET_IID(nsIObserver));
-  rv = argsArray->AppendElement(ifptr);
+  rv = argsArray->AppendElement(ifptr, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // The source contains the host and port of the site that sent the
@@ -301,7 +301,7 @@ nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
       do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID));
   NS_ENSURE_TRUE(scriptableAlertSource, NS_ERROR_FAILURE);
   scriptableAlertSource->SetData(source);
-  rv = argsArray->AppendElement(scriptableAlertSource);
+  rv = argsArray->AppendElement(scriptableAlertSource, false);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<mozIDOMWindowProxy> newWindow;

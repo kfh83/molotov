@@ -311,7 +311,8 @@ nsresult nsXPCWrappedJS::DelegatedQueryInterface(REFNSIID aIID,
   // If we're asked to QI to nsISimpleEnumerator and the wrapped object does not
   // have a QueryInterface method, assume it is a JS iterator, and wrap it into
   // an equivalent nsISimpleEnumerator.
-  if (aIID.Equals(NS_GET_IID(nsISimpleEnumerator))) {
+  if (aIID.Equals(NS_GET_IID(nsISimpleEnumerator)) ||
+      aIID.Equals(NS_GET_IID(nsISimpleEnumerator153))) {
     bool found;
     XPCJSContext* xpccx = ccx.GetContext();
     if (JS_HasPropertyById(aes.cx(), obj,
@@ -325,9 +326,8 @@ nsresult nsXPCWrappedJS::DelegatedQueryInterface(REFNSIID aIID,
               &NS_GET_IID(nsIJSEnumerator), nullptr, &rv)) {
         return rv;
       }
-      nsCOMPtr<nsISimpleEnumerator> res = new XPCWrappedJSIterator(jsEnum);
-      res.forget(aInstancePtr);
-      return NS_OK;
+      RefPtr<XPCWrappedJSIterator> res = new XPCWrappedJSIterator(jsEnum);
+      return res->QueryInterface(aIID, aInstancePtr);
     }
   }
 

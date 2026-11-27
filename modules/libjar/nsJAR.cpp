@@ -413,7 +413,8 @@ int32_t nsJAR::ReadLine(const char** src) {
   return length;
 }
 
-NS_IMPL_ISUPPORTS(nsJAREnumerator, nsIUTF8StringEnumerator, nsIStringEnumerator)
+NS_IMPL_ISUPPORTS(nsJAREnumerator, nsIUTF8StringEnumerator, nsIStringEnumerator,
+                  nsIUTF8StringEnumerator153, nsIStringEnumerator153)
 
 //----------------------------------------------
 // nsJAREnumerator::HasMore

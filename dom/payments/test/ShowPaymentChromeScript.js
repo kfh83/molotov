@@ -28,7 +28,7 @@ const address = Cc["@mozilla.org/supports-string;1"].createInstance(
   Ci.nsISupportsString
 );
 address.data = "Easton Ave";
-addressLine.appendElement(address);
+addressLine.appendElement(address, false);
 shippingAddress.init(
   "USA", // country
   addressLine, // address line

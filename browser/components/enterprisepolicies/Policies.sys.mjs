@@ -4299,7 +4299,10 @@ function processMIMEInfo(mimeInfo, realMIMEInfo, policyName) {
         if ("name" in handler) {
           handlerApp.name = handler.name;
         }
-        realMIMEInfo.possibleApplicationHandlers.appendElement(handlerApp);
+        realMIMEInfo.possibleApplicationHandlers.appendElement(
+          handlerApp,
+          false
+        );
         if (firstHandler) {
           realMIMEInfo.preferredApplicationHandler = handlerApp;
         }

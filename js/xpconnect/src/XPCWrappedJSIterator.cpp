@@ -20,8 +20,9 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(XPCWrappedJSIterator)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(XPCWrappedJSIterator)
   NS_INTERFACE_MAP_ENTRY(nsISimpleEnumerator)
+  NS_INTERFACE_MAP_ENTRY(nsISimpleEnumerator153)
   NS_INTERFACE_MAP_ENTRY(nsISimpleEnumeratorBase)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, XPCWrappedJSIterator)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISimpleEnumerator)
 NS_INTERFACE_MAP_END
 
 XPCWrappedJSIterator::XPCWrappedJSIterator(nsIJSEnumerator* aEnum)
@@ -57,7 +58,9 @@ nsresult XPCWrappedJSIterator::HasMoreElements(bool* aRetVal) {
           return rv;
         }
       } else {
-        mNext = XPCVariant::newVariant(cx, result.mValue);
+        nsCOMPtr<nsIVariant> variant =
+            XPCVariant::newVariant(cx, result.mValue);
+        mNext = variant.forget();
       }
     }
     mHasNext = Some(!result.mDone);

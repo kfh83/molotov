@@ -89,7 +89,9 @@ nsStringEnumeratorBase::StringIterator(nsIJSEnumerator** aRetVal) {
 
 class nsStringEnumerator final : public nsSimpleEnumerator,
                                  public nsIStringEnumerator,
-                                 public nsIUTF8StringEnumerator {
+                                 public nsIUTF8StringEnumerator,
+                                 public nsIStringEnumerator153,
+                                 public nsIUTF8StringEnumerator153 {
  public:
   nsStringEnumerator(const nsTArray<nsString>* aArray, bool aOwnsArray)
       : mArray(aArray), mIndex(0), mOwnsArray(aOwnsArray), mIsUnicode(true) {}
@@ -162,7 +164,8 @@ class nsStringEnumerator final : public nsSimpleEnumerator,
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(nsStringEnumerator, nsSimpleEnumerator,
-                            nsIStringEnumerator, nsIUTF8StringEnumerator)
+                            nsIStringEnumerator, nsIUTF8StringEnumerator,
+                            nsIStringEnumerator153, nsIUTF8StringEnumerator153)
 
 NS_IMETHODIMP
 nsStringEnumerator::HasMore(bool* aResult) {

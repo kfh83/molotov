@@ -455,7 +455,7 @@ export const AIWindow = {
         initialURL = this.initialStartupURL;
       }
       aiWindowURI.data = initialURL;
-      args.appendElement(aiWindowURI);
+      args.appendElement(aiWindowURI, false);
     } else if (!restoreSessionURL) {
       // args was already populated by the caller (e.g. BrowserContentHandler
       // at startup). Extract the URL so willOpenImmersive can match it.
@@ -481,7 +481,7 @@ export const AIWindow = {
       propBag = Cc["@mozilla.org/hash-property-bag;1"].createInstance(
         Ci.nsIWritablePropertyBag2
       );
-      args.appendElement(propBag);
+      args.appendElement(propBag, false);
     }
 
     propBag.setPropertyAsBool("ai-window", true);

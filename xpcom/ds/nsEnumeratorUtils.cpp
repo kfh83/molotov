@@ -12,7 +12,9 @@
 
 class EmptyEnumeratorImpl : public nsSimpleEnumerator,
                             public nsIUTF8StringEnumerator,
-                            public nsIStringEnumerator {
+                            public nsIStringEnumerator,
+                            public nsIUTF8StringEnumerator153,
+                            public nsIStringEnumerator153 {
  public:
   EmptyEnumeratorImpl() = default;
 
@@ -42,7 +44,9 @@ NS_IMETHODIMP_(MozExternalRefCountType)
 EmptyEnumeratorImpl::Release(void) { return 1; }
 
 NS_IMPL_QUERY_INTERFACE_INHERITED(EmptyEnumeratorImpl, nsSimpleEnumerator,
-                                  nsIUTF8StringEnumerator, nsIStringEnumerator)
+                                  nsIUTF8StringEnumerator, nsIStringEnumerator,
+                                  nsIUTF8StringEnumerator153,
+                                  nsIStringEnumerator153)
 
 // nsISimpleEnumerator interface
 NS_IMETHODIMP

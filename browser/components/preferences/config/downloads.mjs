@@ -582,7 +582,7 @@ export class HandlerInfoWrapper {
         return;
       }
     }
-    this.possibleApplicationHandlers.appendElement(aNewHandler);
+    this.possibleApplicationHandlers.appendElement(aNewHandler, false);
   }
 
   /**
@@ -1183,7 +1183,9 @@ export class ApplicationListItem {
     if (gGIOService) {
       var gioApps = gGIOService.getAppsForURIScheme(handlerInfo.type);
       let possibleHandlers = handlerInfo.possibleApplicationHandlers;
-      for (let handler of gioApps.enumerate(Ci.nsIHandlerApp)) {
+      for (let handler of gioApps
+        .QueryInterface(Ci.nsIArray153)
+        .enumerate153(Ci.nsIHandlerApp)) {
         // OS handler share the same name, it's most likely the same app, skipping...
         if (handler.name == handlerInfo.defaultDescription) {
           continue;

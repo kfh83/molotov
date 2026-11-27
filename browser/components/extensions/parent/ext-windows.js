@@ -304,7 +304,7 @@ this.windows = class extends ExtensionAPIPersistent {
             // instead of just that single tab.
             const tabToAdopt = tab.splitview ?? tab;
             // For tab adoption logic, see getTabToAdopt() in browser-init.js.
-            args.appendElement(tabToAdopt);
+            args.appendElement(tabToAdopt, false);
           } else if (createData.url !== null) {
             if (Array.isArray(createData.url)) {
               let array = Cc["@mozilla.org/array;1"].createInstance(
@@ -318,15 +318,15 @@ this.windows = class extends ExtensionAPIPersistent {
                 if (!context.checkLoadURL(url, { dontReportErrors: true })) {
                   return Promise.reject({ message: `Illegal URL: ${url}` });
                 }
-                array.appendElement(mkstr(url));
+                array.appendElement(mkstr(url), false);
               }
-              args.appendElement(array);
+              args.appendElement(array, false);
               // TODO bug 1780583: support multiple triggeringPrincipals to
               // avoid having to use the system principal here.
               principal = Services.scriptSecurityManager.getSystemPrincipal();
             } else {
               let url = context.uri.resolve(createData.url);
-              args.appendElement(mkstr(url));
+              args.appendElement(mkstr(url), false);
               isOnlyMozExtensionUrl = ExtensionUtils.isExtensionUrl(url);
               if (!context.checkLoadURL(url, { dontReportErrors: true })) {
                 if (isOnlyMozExtensionUrl) {
@@ -345,7 +345,7 @@ this.windows = class extends ExtensionAPIPersistent {
               !PrivateBrowsingUtils.permanentPrivateBrowsing
                 ? "about:privatebrowsing"
                 : HomePage.get().split("|", 1)[0];
-            args.appendElement(mkstr(url));
+            args.appendElement(mkstr(url), false);
             isOnlyMozExtensionUrl = ExtensionUtils.isExtensionUrl(url);
 
             if (!context.checkLoadURL(url, { dontReportErrors: true })) {
@@ -357,10 +357,10 @@ this.windows = class extends ExtensionAPIPersistent {
             }
           }
 
-          args.appendElement(null); // extraOptions
-          args.appendElement(null); // referrerInfo
-          args.appendElement(null); // postData
-          args.appendElement(null); // allowThirdPartyFixup
+          args.appendElement(null, false); // extraOptions
+          args.appendElement(null, false); // referrerInfo
+          args.appendElement(null, false); // postData
+          args.appendElement(null, false); // allowThirdPartyFixup
 
           if (createData.cookieStoreId) {
             let userContextIdSupports = Cc[
@@ -373,21 +373,28 @@ this.windows = class extends ExtensionAPIPersistent {
               createData.incognito
             );
 
-            args.appendElement(userContextIdSupports); // userContextId
+            args.appendElement(userContextIdSupports, false); // userContextId
           } else {
-            args.appendElement(null);
+            args.appendElement(null, false);
           }
 
-          args.appendElement(context.principal); // originPrincipal - not important.
-          args.appendElement(context.principal); // originStoragePrincipal - not important.
-          args.appendElement(principal); // triggeringPrincipal
+          args.appendElement(
+            context.principal,
+            false
+          ); // originPrincipal - not important.
+          args.appendElement(
+            context.principal,
+            false
+          ); // originStoragePrincipal - not important.
+          args.appendElement(principal, false); // triggeringPrincipal
           args.appendElement(
             Cc["@mozilla.org/supports-PRBool;1"].createInstance(
               Ci.nsISupportsPRBool
-            )
+            ),
+            false
           ); // allowInheritPrincipal
           // There is no CSP associated with this extension, hence we explicitly pass null as the CSP argument.
-          args.appendElement(null); // csp
+          args.appendElement(null, false); // csp
 
           let features = ["chrome"];
 

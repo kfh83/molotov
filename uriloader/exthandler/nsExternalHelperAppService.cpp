@@ -2244,7 +2244,7 @@ nsExternalAppHandler::OnSaveComplete(nsIBackgroundFileSaver* aSaver,
       LOG("nsExternalAppHandler: Got %zu redirects\n",
           loadInfo->RedirectChain().Length());
       for (nsIRedirectHistoryEntry* entry : loadInfo->RedirectChain()) {
-        redirectChain->AppendElement(entry);
+        redirectChain->AppendElement(entry, false);
       }
       mRedirects = redirectChain;
     }

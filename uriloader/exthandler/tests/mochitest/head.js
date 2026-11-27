@@ -49,7 +49,8 @@ function createMockedObjects(createHandlerApp) {
     let mockedHandlerApp = createMockedHandlerApp();
     internalMockedMIME.description = mockedHandlerApp.detailedDescription;
     internalMockedMIME.possibleApplicationHandlers.appendElement(
-      mockedHandlerApp
+      mockedHandlerApp,
+      false
     );
     internalMockedMIME.preferredApplicationHandler = mockedHandlerApp;
   }
@@ -296,7 +297,7 @@ function setupMailHandler() {
   );
   dummy.name = "Handler 1";
   dummy.uriTemplate = "https://example.com/first/%s";
-  mailHandlerInfo.possibleApplicationHandlers.appendElement(dummy);
+  mailHandlerInfo.possibleApplicationHandlers.appendElement(dummy, false);
 
   gHandlerSvc.store(mailHandlerInfo);
   registerCleanupFunction(() => {
@@ -311,7 +312,7 @@ function setupMailHandler() {
       } catch (ex) {}
     }
     for (let h of gOldMailHandlers) {
-      mailHandlers.appendElement(h);
+      mailHandlers.appendElement(h, false);
     }
     mailHandlerInfo.alwaysAskBeforeHandling = previousHandling;
     gHandlerSvc.store(mailHandlerInfo);

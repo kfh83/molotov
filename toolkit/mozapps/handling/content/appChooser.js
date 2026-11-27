@@ -202,7 +202,9 @@ let dialog = {
         Ci.nsIGIOService
       );
       var gioApps = gIOSvc.getAppsForURIScheme(this._handlerInfo.type);
-      for (let handler of gioApps.enumerate(Ci.nsIHandlerApp)) {
+      for (let handler of gioApps
+        .QueryInterface(Ci.nsIArray153)
+        .enumerate153(Ci.nsIHandlerApp)) {
         // OS handler share the same name, it's most likely the same app, skipping...
         if (handler.name == this._handlerInfo.defaultDescription) {
           continue;

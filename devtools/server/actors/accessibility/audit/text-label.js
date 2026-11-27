@@ -62,7 +62,12 @@ function getLabels(accessible) {
   const relation = accessible.getRelationByType(
     Ci.nsIAccessibleRelation.RELATION_LABELLED_BY
   );
-  return [...relation.getTargets().enumerate(Ci.nsIAccessible)];
+  return [
+    ...relation
+      .getTargets()
+      .QueryInterface(Ci.nsIArray153)
+      .enumerate153(Ci.nsIAccessible),
+  ];
 }
 
 /**

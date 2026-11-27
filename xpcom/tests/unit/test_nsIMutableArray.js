@@ -10,7 +10,7 @@ function create_n_element_array(n) {
   for (let i = 0; i < n; i++) {
     let str = new SupportsString();
     str.data = "element " + i;
-    arr.appendElement(str);
+    arr.appendElement(str, false);
   }
   return arr;
 }
@@ -18,7 +18,7 @@ function create_n_element_array(n) {
 function test_appending_null_actually_inserts() {
   var arr = new MutableArray();
   Assert.equal(0, arr.length);
-  arr.appendElement(null);
+  arr.appendElement(null, false);
   Assert.equal(1, arr.length);
 }
 
@@ -26,7 +26,7 @@ function test_object_gets_appended() {
   var arr = new MutableArray();
   var str = new SupportsString();
   str.data = "hello";
-  arr.appendElement(str);
+  arr.appendElement(str, false);
   Assert.equal(1, arr.length);
   var obj = arr.queryElementAt(0, Ci.nsISupportsString);
   Assert.equal(str, obj);
@@ -38,7 +38,7 @@ function test_insert_at_beginning() {
   Assert.equal(5, arr.length);
   var str = new SupportsString();
   str.data = "hello";
-  arr.insertElementAt(str, 0);
+  arr.insertElementAt(str, 0, false);
   Assert.equal(6, arr.length);
   var obj = arr.queryElementAt(0, Ci.nsISupportsString);
   Assert.equal(str, obj);
@@ -56,17 +56,17 @@ function test_replace_element() {
   var str = new SupportsString();
   str.data = "hello";
   // replace first element
-  arr.replaceElementAt(str, 0);
+  arr.replaceElementAt(str, 0, false);
   Assert.equal(5, arr.length);
   var obj = arr.queryElementAt(0, Ci.nsISupportsString);
   Assert.equal(str, obj);
   // replace last element
-  arr.replaceElementAt(str, arr.length - 1);
+  arr.replaceElementAt(str, arr.length - 1, false);
   Assert.equal(5, arr.length);
   obj = arr.queryElementAt(arr.length - 1, Ci.nsISupportsString);
   Assert.equal(str, obj);
   // replace after last element, should insert empty elements
-  arr.replaceElementAt(str, 9);
+  arr.replaceElementAt(str, 9, false);
   Assert.equal(10, arr.length);
   obj = arr.queryElementAt(9, Ci.nsISupportsString);
   Assert.equal(str, obj);

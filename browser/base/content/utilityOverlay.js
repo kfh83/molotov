@@ -411,7 +411,7 @@ async function openPreferences(paneID, extraArgs) {
       "@mozilla.org/supports-string;1"
     ].createInstance(Ci.nsISupportsString);
     supportsStringPrefURL.data = "about:preferences" + preferencesURLSuffix;
-    windowArguments.appendElement(supportsStringPrefURL);
+    windowArguments.appendElement(supportsStringPrefURL, false);
 
     win = Services.ww.openWindow(
       null,

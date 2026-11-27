@@ -40,7 +40,7 @@ registerCleanupFunction(function () {
   let mailHandlerInfo = HandlerServiceTestUtils.getHandlerInfo("mailto");
   let mailHandlers = mailHandlerInfo.possibleApplicationHandlers;
   for (let h of gOldMailHandlers) {
-    mailHandlers.appendElement(h);
+    mailHandlers.appendElement(h, false);
   }
   removeDummyHandlers(mailHandlers);
   mailHandlerInfo.preferredApplicationHandler = gOriginalPreferredMailHandler;
@@ -87,8 +87,8 @@ add_setup(async function () {
   function substituteWebHandlers(handlerInfo) {
     // Append the dummy handlers to replace them:
     let handlers = handlerInfo.possibleApplicationHandlers;
-    handlers.appendElement(handler1);
-    handlers.appendElement(handler2);
+    handlers.appendElement(handler1, false);
+    handlers.appendElement(handler2, false);
     gHandlerService.store(handlerInfo);
   }
   // Set up our mailto handler test infrastructure.

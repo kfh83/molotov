@@ -76,7 +76,7 @@ function initTestHandlers() {
     webHandler.uriTemplate = ORIGIN1 + "/?url=%s";
 
     let handlerInfo = HandlerServiceTestUtils.getBlankHandlerInfo(scheme);
-    handlerInfo.possibleApplicationHandlers.appendElement(webHandler);
+    handlerInfo.possibleApplicationHandlers.appendElement(webHandler, false);
     handlerInfo.preferredApplicationHandler = webHandler;
     gHandlerService.store(handlerInfo);
   });

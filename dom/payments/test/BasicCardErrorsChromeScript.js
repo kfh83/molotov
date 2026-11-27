@@ -29,7 +29,7 @@ function makeBillingAddress() {
     Ci.nsISupportsString
   );
   address.data = "Easton Ave";
-  addressLine.appendElement(address);
+  addressLine.appendElement(address, false);
   const addressArgs = [
     "USA", // country
     addressLine, // address line

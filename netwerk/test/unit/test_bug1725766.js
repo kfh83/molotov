@@ -24,7 +24,7 @@ function setup() {
     "@mozilla.org/uriloader/external-protocol-service;1"
   ].getService(Ci.nsIExternalProtocolService);
   handlerInfo = extps.getProtocolHandlerInfo(testScheme);
-  handlerInfo.possibleApplicationHandlers.appendElement(handler);
+  handlerInfo.possibleApplicationHandlers.appendElement(handler, false);
 
   hserv.store(handlerInfo);
   Assert.ok(extps.externalProtocolHandlerExists(testScheme));

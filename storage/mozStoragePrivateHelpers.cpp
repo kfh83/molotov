@@ -182,7 +182,8 @@ already_AddRefed<Variant_base> convertVariantToStorageVariant(
     return MakeAndAddRef<NullVariant>();
   }
 
-  uint16_t dataType = aVariant->GetDataType();
+  uint16_t dataType = nsIDataType::VTYPE_EMPTY;
+  MOZ_ALWAYS_SUCCEEDS(aVariant->GetDataType(&dataType));
 
   switch (dataType) {
     case nsIDataType::VTYPE_BOOL:

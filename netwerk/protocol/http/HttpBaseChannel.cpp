@@ -1777,7 +1777,8 @@ HttpBaseChannel::nsContentEncodings::GetNext(nsACString& aNextEncoding) {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(HttpBaseChannel::nsContentEncodings, nsIUTF8StringEnumerator,
-                  nsIStringEnumerator)
+                  nsIStringEnumerator, nsIUTF8StringEnumerator153,
+                  nsIStringEnumerator153)
 
 //-----------------------------------------------------------------------------
 // HttpBaseChannel::nsContentEncodings <private>
@@ -6530,7 +6531,7 @@ HttpBaseChannel::GetServerTiming(nsIArray** aServerTiming) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   for (const auto& entry : data) {
-    array->AppendElement(entry);
+    array->AppendElement(entry, false);
   }
 
   array.forget(aServerTiming);
