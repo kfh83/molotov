@@ -853,6 +853,8 @@ function info(msg, data) {
   _testLogger.info(msg, data);
 }
 
+var do_print = info;
+
 /**
  * Calls the given function at least the specified number of milliseconds later.
  * The callback will not undershoot the given time, but it might overshoot --
@@ -900,6 +902,8 @@ function executeSoon(callback, aName) {
     },
   });
 }
+
+var do_execute_soon = executeSoon;
 
 /**
  * Shows an error message and the current stack and aborts the test.
@@ -1055,6 +1059,26 @@ function do_report_result(passed, text, stack, todo) {
   }
 }
 
+function _do_check_neq(left, right) {
+  Assert.notEqual(left, right);
+}
+
+function do_check_neq(left, right, stack) {
+  if (!stack) {
+    stack = Components.stack.caller;
+  }
+
+  _do_check_neq(left, right, stack, false);
+}
+
+function todo_check_neq(left, right, stack) {
+  if (!stack) {
+    stack = Components.stack.caller;
+  }
+
+  _do_check_neq(left, right, stack, true);
+}
+
 function _do_check_eq(left, right, stack, todo) {
   if (!stack) {
     stack = Components.stack.caller;
@@ -1065,6 +1089,10 @@ function _do_check_eq(left, right, stack, todo) {
     " == " +
     _wrap_with_quotes_if_necessary(right);
   do_report_result(left == right, text, stack, todo);
+}
+
+function do_check_eq(left, right) {
+  Assert.equal(left, right);
 }
 
 function todo_check_eq(left, right, stack) {
@@ -1083,6 +1111,10 @@ function todo_check_true(condition, stack) {
   todo_check_eq(condition, true, stack);
 }
 
+function do_check_true(condition, stack) {
+  Assert.ok(condition, stack);
+}
+
 function todo_check_false(condition, stack) {
   if (!stack) {
     stack = Components.stack.caller;
@@ -1091,8 +1123,20 @@ function todo_check_false(condition, stack) {
   todo_check_eq(condition, false, stack);
 }
 
+function do_check_false(condition, stack) {
+  Assert.ok(!condition, stack);
+}
+
 function todo_check_null(condition, stack = Components.stack.caller) {
   todo_check_eq(condition, null, stack);
+}
+
+function do_check_null(condition) {
+  Assert.equal(condition, null);
+}
+
+function do_check_matches(pattern, value) {
+  Assert.deepEqual(pattern, value);
 }
 
 // Check that |func| throws an nsIException that has
@@ -1310,6 +1354,8 @@ function do_parse_document(aPath, aType) {
 function registerCleanupFunction(aFunction) {
   _cleanupFunctions.push(aFunction);
 }
+
+var do_register_cleanup = registerCleanupFunction;
 
 /**
  * Returns the directory for a temp dir, which is created by the
