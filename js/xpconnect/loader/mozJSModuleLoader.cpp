@@ -24,6 +24,7 @@
 #include "js/CompileOptions.h"         // JS::CompileOptions
 #include "js/ErrorReport.h"            // JS_ReportErrorUTF8, JSErrorReport
 #include "js/Exception.h"              // JS_ErrorFromException
+#include "js/EnvironmentChain.h"       // JS::EnvironmentChain
 #include "js/friend/JSMEnvironment.h"  // JS::ExecuteInJSMEnvironment, JS::GetJSMEnvironmentOfScriptedCaller, JS::NewJSMEnvironment
 #include "js/friend/ErrorMessages.h"   // JSMSG_*
 #include "js/loader/ModuleLoadRequest.h"
@@ -82,6 +83,11 @@ using namespace JS;
 
 #define JS_CACHE_PREFIX(aScopeType, aCompilationTarget) \
   "jsloader/" aScopeType "/" aCompilationTarget
+
+// This JSClass exists to trick silly code that expects toString()ing the
+// global in a component scope to return something with "BackstagePass" in it
+// to continue working.
+static const JSClass kFakeBackstagePassJSClass = {"FakeBackstagePass"};
 
 // MOZ_LOG=JSModuleLoader:5
 static LazyLogModule gJSCLLog("JSModuleLoader");
@@ -345,6 +351,18 @@ StaticRefPtr<mozJSModuleLoader> mozJSModuleLoader::sDevToolsLoader;
 
 void mozJSModuleLoader::FindTargetObject(JSContext* aCx,
                                          MutableHandleObject aTargetObject) {
+  if (mReuseLoaderGlobal) {
+    JSFunction* fun = js::GetOutermostEnclosingFunctionOfScriptedCaller(aCx);
+    if (fun) {
+      JSObject* funParent =
+          js::GetNearestEnclosingWithEnvironmentObjectForFunction(fun);
+      if (JS::GetClass(funParent) == &kFakeBackstagePassJSClass) {
+        aTargetObject.set(funParent);
+        return;
+      }
+    }
+  }
+
   aTargetObject.set(JS::GetJSMEnvironmentOfScriptedCaller(aCx));
 
   // The above could fail if the scripted caller is not a JSM (it could be a DOM
@@ -1202,7 +1220,7 @@ JSObject* mozJSModuleLoader::PrepareObjectForLocation(JSContext* aCx,
   if (aReuseLoaderGlobal) {
     // If we're reusing the loader global, we don't actually use the
     // global, but rather we use a different object as the 'this' object.
-    obj = JS::NewJSMEnvironment(aCx);
+    obj = JS_NewObject(aCx, &kFakeBackstagePassJSClass);
     NS_ENSURE_TRUE(obj, nullptr);
   }
 
@@ -1282,6 +1300,7 @@ nsresult mozJSModuleLoader::ObjectForLocation(
   JSAutoRealm ar(cx, obj);
 
   RootedScript script(cx);
+  RootedFunction function(cx);
 
   nsAutoCString nativePath;
   rv = aInfo.URI()->GetSpec(nativePath);
@@ -1295,19 +1314,16 @@ nsresult mozJSModuleLoader::ObjectForLocation(
 
   nsAutoCString cachePath;
   scache::ResourceType resourceType;
-  if (!mReuseLoaderGlobal) {
-    rv = PathifyURI(JS_CACHE_PREFIX("global", "script"), aInfo.URI(),
-                    cachePath, &resourceType);
-  } else {
-    rv = PathifyURI(JS_CACHE_PREFIX("non-syntactic", "script"), aInfo.URI(),
-                    cachePath, &resourceType);
-  }
+  rv = PathifyURI(JS_CACHE_PREFIX("global", "script"), aInfo.URI(), cachePath,
+                  &resourceType);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Skip caching for scripts not from omni.ja, so that updated add-on files
-  // are never served stale bytecode.
-  StartupCache* cache = (resourceType == scache::ResourceType::Gre ||
-                         resourceType == scache::ResourceType::App)
+  // are never served stale bytecode. Functions compiled for the reused
+  // loader global have no stencil form to cache.
+  StartupCache* cache = (!mReuseLoaderGlobal &&
+                         (resourceType == scache::ResourceType::Gre ||
+                          resourceType == scache::ResourceType::App))
                             ? StartupCache::GetSingleton()
                             : nullptr;
 
@@ -1337,9 +1353,20 @@ nsresult mozJSModuleLoader::ObjectForLocation(
     options.setNoScriptRval(mReuseLoaderGlobal ? false : true)
         .setFileAndLine(nativePath.get(), 1)
         .setSourceIsLazy(!mReuseLoaderGlobal && !!cache);
-    if (mReuseLoaderGlobal) {
-      options.setNonSyntacticScope(true);
-    }
+
+    // Note: exceptions will get handled further down;
+    // don't early return for them here.
+    auto compile = [&](JS::SourceText<mozilla::Utf8Unit>& srcBuf) {
+      if (!mReuseLoaderGlobal) {
+        stencil = CompileGlobalScriptToStencil(cx, options, srcBuf);
+      } else {
+        JS::EnvironmentChain envChain(cx, JS::SupportUnscopables::No);
+        if (envChain.append(obj)) {
+          function = JS::CompileFunction(cx, envChain, options, nullptr, 0,
+                                         nullptr, srcBuf);
+        }
+      }
+    };
 
     if (realFile) {
       AutoMemMap map;
@@ -1347,14 +1374,12 @@ nsresult mozJSModuleLoader::ObjectForLocation(
         return NS_ERROR_FILE_NOT_FOUND;
       }
 
-      // Note: exceptions will get handled further down;
-      // don't early return for them here.
       auto buf = map.get<char>();
 
       JS::SourceText<mozilla::Utf8Unit> srcBuf;
       if (srcBuf.init(cx, buf.get(), map.size(),
                       JS::SourceOwnership::Borrowed)) {
-        stencil = CompileGlobalScriptToStencil(cx, options, srcBuf);
+        compile(srcBuf);
       }
     } else {
       rv = aInfo.EnsureScriptChannel();
@@ -1391,34 +1416,40 @@ nsresult mozJSModuleLoader::ObjectForLocation(
       JS::SourceText<mozilla::Utf8Unit> srcBuf;
       if (srcBuf.init(cx, buf.get(), bytesRead,
                       JS::SourceOwnership::Borrowed)) {
-        stencil = CompileGlobalScriptToStencil(cx, options, srcBuf);
+        compile(srcBuf);
       }
     }
     // Propagate the exception, if one exists. Also, don't leave the stale
     // exception on this context.
-    if (!stencil && aPropagateExceptions && jsapi.HasException()) {
+    if (!stencil && !function && aPropagateExceptions &&
+        jsapi.HasException()) {
       if (!jsapi.StealException(aException)) {
         return NS_ERROR_OUT_OF_MEMORY;
       }
     }
   }
 
-  if (!stencil) {
-    return NS_ERROR_FAILURE;
-  }
-
-  JS::InstantiateOptions instantiateOptions;
-  script = JS::InstantiateGlobalStencil(cx, instantiateOptions, stencil);
-  if (!script) {
-    if (aPropagateExceptions && jsapi.HasException()) {
+  if (stencil) {
+    JS::InstantiateOptions instantiateOptions;
+    script = JS::InstantiateGlobalStencil(cx, instantiateOptions, stencil);
+    if (!script && aPropagateExceptions && jsapi.HasException()) {
       if (!jsapi.StealException(aException)) {
         return NS_ERROR_OUT_OF_MEMORY;
       }
     }
+  }
+
+  if (!script && !function) {
     return NS_ERROR_FAILURE;
   }
 
-  if (writeToCache) {
+  // We must have a script or a function (but not both!) here.  We have a
+  // script when we're not reusing the loader global, and a function
+  // otherwise.
+  MOZ_ASSERT(!!script != !!function);
+  MOZ_ASSERT(!!script == JS_IsGlobalObject(obj));
+
+  if (writeToCache && script) {
     // We successfully compiled the script, so cache it.
     rv = WriteCachedStencil(cache, cachePath, cx, stencil);
 
@@ -1435,21 +1466,29 @@ nsresult mozJSModuleLoader::ObjectForLocation(
   // See bug 384168.
   aObject.set(obj);
 
-  aTableScript.set(script);
+  RootedScript tableScript(cx, script);
+  if (!tableScript) {
+    tableScript = JS_GetFunctionScript(cx, function);
+    MOZ_ASSERT(tableScript);
+  }
+
+  aTableScript.set(tableScript);
 
   {  // Scope for AutoEntryScript
 
     // We're going to run script via JS_ExecuteScript or
-    // ExecuteInJSMEnvironment, so we need an AutoEntryScript.
+    // JS_CallFunction, so we need an AutoEntryScript.
     // This is Gecko-specific and not in any spec.
     dom::AutoEntryScript aes(CurrentGlobalOrNull(cx),
                              "component loader load module");
     JSContext* aescx = aes.cx();
     bool ok;
-    if (!mReuseLoaderGlobal) {
+    if (script) {
       ok = JS_ExecuteScript(aescx, script);
     } else {
-      ok = JS::ExecuteInJSMEnvironment(aescx, script, obj);
+      RootedValue rval(cx);
+      ok = JS_CallFunction(aescx, obj, function,
+                           JS::HandleValueArray::empty(), &rval);
     }
 
     if (!ok) {
