@@ -89,6 +89,10 @@ typedef long long PRTime;
 [ref, astring] native AStringRef(ignored);
 [ptr, astring] native AStringPtr(ignored);
 
+[ref, astring] native DOMString(ignored);
+[ref, astring] native DOMStringRef(ignored);
+[ptr, astring] native DOMStringPtr(ignored);
+
 [ref, jsval]  native jsval(jsval);
               native jsid(jsid);
 
