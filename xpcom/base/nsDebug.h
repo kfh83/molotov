@@ -239,6 +239,9 @@ inline void MOZ_PretendNoReturn() MOZ_PRETEND_NORETURN_FOR_STATIC_ANALYSIS {}
 
 #define NS_ENSURE_FALSE_VOID(x) NS_ENSURE_TRUE_VOID(!(x))
 
+#define NS_ENSURE_NO_AGGREGATION(outer) \
+  NS_ENSURE_FALSE(outer, NS_ERROR_NO_AGGREGATION)
+
 /******************************************************************************
 ** Macros for checking results
 ******************************************************************************/
