@@ -229,6 +229,33 @@ attribute long bar;
             self.assertIn("builtinclass", flags["nsIChild"])
             self.assertNotIn("builtinclass", flags["nsIPlain"])
 
+    def testCppVirtualMembers(self):
+        # A trailing %{C++ block may declare virtuals (Firefox 52's
+        # nsIWeakReference); anywhere else, or in a base, it would shift slots.
+        base = """
+        [scriptable, uuid(aaa)] interface nsISupports {};
+        [scriptable, uuid(abc)] interface foo : nsISupports {
+          %s
+        };
+        """
+        trailing = "void m();\n%{C++\nvirtual int X() = 0;\n%}"
+        i = self.p.parse(base % trailing, filename="f")
+        i.resolve([], self.p, {})
+
+        leading = "%{C++\nvirtual int X() = 0;\n%}\nvoid m();"
+        i = self.p.parse(base % leading, filename="f")
+        with self.assertRaises(xpidl.IDLError) as e:
+            i.resolve([], self.p, {})
+        self.assertIn("cannot declare a C++ `virtual` member", e.exception.args[0])
+
+        derived = (base % trailing) + (
+            "[scriptable, uuid(def)] interface bar : foo {};"
+        )
+        i = self.p.parse(derived, filename="f")
+        with self.assertRaises(xpidl.IDLError) as e:
+            i.resolve([], self.p, {})
+        self.assertIn("derives from 'foo'", e.exception.args[0])
+
     def testUndefinedConst(self):
         i = self.p.parse(
             """
