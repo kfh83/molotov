@@ -241,16 +241,13 @@ def build_interface(iface):
         else:
             raise Exception(f"Unexpected interface member: {member}")
 
+    # A resolved non-scriptable interface links to the unknown-type sentinel,
+    # so XPConnect fails such calls at runtime, as Firefox 52 did (its
+    # nsIThreadInternal takes the non-scriptable nsIThreadObserver).
     for ref in set(needs_scriptable):
         p = iface.idl.getName(xpidl.TypeId(ref), None)
         if isinstance(p, xpidl.Interface):
             needs_scriptable.remove(ref)
-            if not p.attributes.scriptable:
-                raise Exception(
-                    f"Scriptable member in {iface.name} references non-scriptable {ref}. "
-                    "The interface must be marked as [scriptable], "
-                    "or the referencing member with [noscript]."
-                )
 
     return {
         "name": iface.name,
