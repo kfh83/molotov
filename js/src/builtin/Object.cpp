@@ -520,15 +520,16 @@ JSString* js::ObjectToSource(JSContext* cx, HandleObject obj) {
 }
 
 // Firefox 52 (bug 1277801): objects without a builtin tag or a string
-// @@toStringTag show their class name. Builtin prototypes, which were plain
-// objects in 52, and wasm GC objects, which 52 lacked, stay "[object Object]".
+// @@toStringTag show their class name. Builtin prototypes whose classes are
+// named "X.prototype" were plain objects in 52, and wasm GC objects did not
+// exist; both stay "[object Object]".
 static JSString* ClassNameTag(JSContext* cx, HandleObject obj) {
   JSObject* unwrapped = CheckedUnwrapStatic(obj);
   if (unwrapped && unwrapped->is<WasmGcObject>()) {
     return cx->names().object_Object_;
   }
   std::string_view className = GetObjectClassName(cx, obj);
-  if (className.ends_with(".prototype") || className == "TypedArrayPrototype") {
+  if (className.ends_with(".prototype")) {
     return cx->names().object_Object_;
   }
   StringBuilder sb(cx);

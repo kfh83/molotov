@@ -53,7 +53,7 @@ fails script test262/intl402/Intl/toStringTag/toString.js
 fails script test262/intl402/Locale/prototype/toStringTag/toString-removed-tag.js
 fails script test262/intl402/NumberFormat/prototype/toStringTag/configurable.js
 fails script test262/intl402/PluralRules/prototype/toStringTag/toString-removed-tag.js
-fails script wasm/jsapi/constructor/toStringTag.any.js
+fails script test262/staging/sm/extensions/dataview.js
 
 
 #########################################################################

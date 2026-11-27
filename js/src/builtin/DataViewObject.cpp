@@ -1143,7 +1143,7 @@ const JSClass* const JS::DataView::ImmutableClassPtr =
     &ImmutableDataViewObject::class_;
 
 const JSClass DataViewObject::protoClass_ = {
-    "DataView.prototype",
+    "DataViewPrototype",
     JSCLASS_HAS_CACHED_PROTO(JSProto_DataView),
     JS_NULL_CLASS_OPS,
     &DataViewObject::classSpec_,

@@ -6091,7 +6091,7 @@ static const ClassSpec TypedArrayObjectSharedTypedArrayPrototypeClassSpec = {
 };
 
 /* static */ const JSClass TypedArrayObject::sharedTypedArrayPrototypeClass = {
-    "TypedArrayPrototype",
+    "???",
     JSCLASS_HAS_CACHED_PROTO(JSProto_TypedArray),
     JS_NULL_CLASS_OPS,
     &TypedArrayObjectSharedTypedArrayPrototypeClassSpec,
@@ -6470,7 +6470,7 @@ const JSClass TypedArrayObject::anyClasses[3][Scalar::MaxTypedArrayViewType] = {
 const JSClass TypedArrayObject::protoClasses[Scalar::MaxTypedArrayViewType] = {
 #define IMPL_TYPED_ARRAY_PROTO_CLASS(ExternalType, NativeType, Name) \
   {                                                                  \
-      #Name "Array.prototype",                                       \
+      #Name "ArrayPrototype",                                        \
       JSCLASS_HAS_CACHED_PROTO(JSProto_##Name##Array),               \
       JS_NULL_CLASS_OPS,                                             \
       &TypedArrayObjectClassSpecs[Scalar::Type::Name],               \
