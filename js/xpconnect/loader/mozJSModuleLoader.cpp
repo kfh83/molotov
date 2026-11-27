@@ -209,8 +209,11 @@ static nsresult MOZ_FORMAT_PRINTF(2, 3)
   return NS_OK;
 }
 
+NS_IMPL_ISUPPORTS(mozJSModuleLoader, mozilla::ModuleLoader)
+
 mozJSModuleLoader::mozJSModuleLoader()
-    : mImports(16),
+    : mModules(16),
+      mImports(16),
       mInProgressImports(16),
       mReuseLoaderGlobalObj(dom::RootingCx()),
 #ifdef STARTUP_RECORDER_ENABLED
@@ -348,6 +351,103 @@ mozJSModuleLoader::~mozJSModuleLoader() {
 
 StaticRefPtr<mozJSModuleLoader> mozJSModuleLoader::sSelf;
 StaticRefPtr<mozJSModuleLoader> mozJSModuleLoader::sDevToolsLoader;
+
+/* static */
+already_AddRefed<mozJSModuleLoader> mozJSModuleLoader::GetSingleton() {
+  return do_AddRef(sSelf);
+}
+
+const mozilla::Module* mozJSModuleLoader::LoadModule(FileLocation& aFile) {
+  if (!NS_IsMainThread()) {
+    MOZ_ASSERT(false, "Don't use JS components off the main thread");
+    return nullptr;
+  }
+
+  nsCOMPtr<nsIFile> file = aFile.GetBaseFile();
+
+  nsCString spec;
+  aFile.GetURIString(spec);
+  ModuleLoaderInfo info(spec);
+  nsresult rv = info.EnsureURI();
+  NS_ENSURE_SUCCESS(rv, nullptr);
+
+  if (!mJSMInitialized) {
+    rv = ReallyInit();
+    if (NS_FAILED(rv)) {
+      return nullptr;
+    }
+  }
+
+  ModuleEntry* mod;
+  if (mModules.Get(spec, &mod)) {
+    return mod;
+  }
+
+  dom::AutoJSAPI jsapi;
+  jsapi.Init();
+  JSContext* cx = jsapi.cx();
+
+  auto entry = MakeUnique<ModuleEntry>(RootingContext::get(cx));
+  RootedValue dummy(cx);
+  rv = ObjectForLocation(info, file, &entry->obj, &entry->thisObjectKey,
+                         &entry->location, false, &dummy);
+  if (NS_FAILED(rv)) {
+    return nullptr;
+  }
+
+  JSAutoRealm ar(cx, entry->obj);
+  RootedObject entryObj(cx, entry->obj);
+
+  RootedObject NSGetFactoryHolder(
+      cx, ResolveModuleObjectProperty(cx, entryObj, "NSGetFactory"));
+  RootedValue NSGetFactory_val(cx);
+  if (!NSGetFactoryHolder ||
+      !JS_GetProperty(cx, NSGetFactoryHolder, "NSGetFactory",
+                      &NSGetFactory_val) ||
+      NSGetFactory_val.isUndefined()) {
+    return nullptr;
+  }
+
+  if (JS_TypeOfValue(cx, NSGetFactory_val) != JSTYPE_FUNCTION) {
+    /*
+     * spec's encoding is ASCII unless it's zip file, otherwise it's
+     * random encoding.  Latin1 variant is safe for random encoding.
+     */
+    JS_ReportErrorLatin1(
+        cx, "%s has NSGetFactory property that is not a function", spec.get());
+    return nullptr;
+  }
+
+  RootedObject jsGetFactoryObj(cx);
+  if (!JS_ValueToObject(cx, NSGetFactory_val, &jsGetFactoryObj) ||
+      !jsGetFactoryObj) {
+    /* XXX report error properly */
+    return nullptr;
+  }
+
+  rv = nsXPConnect::XPConnect()->WrapJS(cx, jsGetFactoryObj,
+                                        NS_GET_IID(xpcIJSGetFactory),
+                                        getter_AddRefs(entry->getfactoryobj));
+  if (NS_FAILED(rv)) {
+    /* XXX report error properly */
+#ifdef DEBUG
+    fprintf(stderr, "mJCL: couldn't get nsIModule from jsval\n");
+#endif
+    return nullptr;
+  }
+
+  // Cache this module for later
+  mModules.InsertOrUpdate(spec, entry.get());
+
+  // Set the location information for the new global, so that tools like
+  // about:memory may use that information
+  if (!mReuseLoaderGlobal) {
+    xpc::SetLocationForGlobal(entryObj, spec);
+  }
+
+  // The hash owns the ModuleEntry now, forget about it
+  return entry.release();
+}
 
 void mozJSModuleLoader::FindTargetObject(JSContext* aCx,
                                          MutableHandleObject aTargetObject) {
@@ -491,6 +591,7 @@ static size_t SizeOfTableExcludingThis(
 
 size_t mozJSModuleLoader::SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) {
   size_t n = aMallocSizeOf(this);
+  n += SizeOfTableExcludingThis(mModules, aMallocSizeOf);
   n += SizeOfTableExcludingThis(mImports, aMallocSizeOf);
   n += SizeOfTableExcludingThis(mInProgressImports, aMallocSizeOf);
 #ifdef STARTUP_RECORDER_ENABLED
@@ -1862,6 +1963,11 @@ void mozJSModuleLoader::UnloadModules() {
   mInProgressImports.Clear();
   mImports.Clear();
 
+  for (auto iter = mModules.Iter(); !iter.Done(); iter.Next()) {
+    iter.Data()->Clear();
+    iter.Remove();
+  }
+
 #ifdef STARTUP_RECORDER_ENABLED
   mImportStacks.Clear();
 #endif
@@ -2105,6 +2211,21 @@ size_t mozJSModuleLoader::ModuleEntry::SizeOfIncludingThis(
   n += aMallocSizeOf(location);
 
   return n;
+}
+
+/* static */
+already_AddRefed<nsIFactory> mozJSModuleLoader::ModuleEntry::GetFactory(
+    const mozilla::Module& module, const mozilla::Module::CIDEntry& entry) {
+  const ModuleEntry& self = static_cast<const ModuleEntry&>(module);
+  MOZ_ASSERT(self.getfactoryobj, "Handing out an uninitialized module?");
+
+  nsCOMPtr<nsIFactory> f;
+  nsresult rv = self.getfactoryobj->Get(*entry.cid, getter_AddRefs(f));
+  if (NS_FAILED(rv)) {
+    return nullptr;
+  }
+
+  return f.forget();
 }
 
 //----------------------------------------------------------------------

@@ -10,6 +10,8 @@
 #include "mozilla/dom/ScriptSettings.h"
 #include "mozilla/FileLocation.h"
 #include "mozilla/Maybe.h"   // mozilla::Maybe
+#include "mozilla/Module.h"
+#include "mozilla/ModuleLoader.h"
 #include "mozilla/RefPtr.h"  // RefPtr, mozilla::StaticRefPtr
 #include "mozilla/StaticPtr.h"
 #include "mozilla/ThreadLocal.h"  // MOZ_THREAD_LOCAL
@@ -19,6 +21,7 @@
 #include "js/CompileOptions.h"
 #include "js/experimental/JSStencil.h"
 
+#include "xpcIJSGetFactory.h"
 #include "xpcpublic.h"
 
 class nsIFile;
@@ -42,9 +45,14 @@ class NonSharedGlobalSyncModuleLoaderScope;
 
 }  // namespace mozilla::loader
 
-class mozJSModuleLoader final {
+class mozJSModuleLoader final : public mozilla::ModuleLoader {
  public:
-  NS_INLINE_DECL_REFCOUNTING(mozJSModuleLoader);
+  NS_DECL_ISUPPORTS
+
+  // ModuleLoader
+  const mozilla::Module* LoadModule(mozilla::FileLocation& aFile) override;
+
+  static already_AddRefed<mozJSModuleLoader> GetSingleton();
 
   // Returns the list of all ESMs.
   nsresult GetLoadedESModules(nsTArray<nsCString>& aLoadedModules);
@@ -183,16 +191,29 @@ class mozJSModuleLoader final {
                                        JS::MutableHandle<JSObject*> aModuleOut,
                                        char** aLocationOut = nullptr);
 
-  class ModuleEntry {
+  class ModuleEntry : public mozilla::Module {
    public:
     explicit ModuleEntry(JS::RootingContext* aRootingCx)
-        : obj(aRootingCx), exports(aRootingCx), thisObjectKey(aRootingCx) {
+        : mozilla::Module(),
+          obj(aRootingCx),
+          exports(aRootingCx),
+          thisObjectKey(aRootingCx) {
+      mVersion = mozilla::Module::kVersion;
+      mCIDs = nullptr;
+      mContractIDs = nullptr;
+      mCategoryEntries = nullptr;
+      getFactoryProc = GetFactory;
+      loadProc = nullptr;
+      unloadProc = nullptr;
+
       location = nullptr;
     }
 
     ~ModuleEntry() { Clear(); }
 
     void Clear() {
+      getfactoryobj = nullptr;
+
       if (obj) {
         if (JS_HasExtensibleLexicalEnvironment(obj)) {
           JS::RootedObject lexicalEnv(mozilla::dom::RootingCx(),
@@ -215,12 +236,19 @@ class mozJSModuleLoader final {
 
     size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) const;
 
+    static already_AddRefed<nsIFactory> GetFactory(
+        const mozilla::Module& module, const mozilla::Module::CIDEntry& entry);
+
+    nsCOMPtr<xpcIJSGetFactory> getfactoryobj;
     JS::PersistentRootedObject obj;
     JS::PersistentRootedObject exports;
     JS::PersistentRootedScript thisObjectKey;
     char* location;
     nsCString resolvedURL;
   };
+
+  // Modules are intentionally leaked, but still cleared.
+  nsTHashMap<nsCStringHashKey, ModuleEntry*> mModules;
 
   nsClassHashtable<nsCStringHashKey, ModuleEntry> mImports;
   nsTHashMap<nsCStringHashKey, ModuleEntry*> mInProgressImports;
