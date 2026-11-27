@@ -668,7 +668,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
   if (!argPrimitive) return NS_ERROR_NO_INTERFACE;
 
   uint16_t type;
-  argPrimitive->GetType(&type);
+  nsresult rv = argPrimitive->GetType(&type);
+  NS_ENSURE_SUCCESS(rv, rv);
 
   switch (type) {
     case nsISupportsPrimitive::TYPE_CSTRING: {
@@ -677,7 +678,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       nsAutoCString data;
 
-      p->GetData(data);
+      rv = p->GetData(data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       JSString* str = ::JS_NewStringCopyN(aCx, data.get(), data.Length());
       NS_ENSURE_TRUE(str, NS_ERROR_OUT_OF_MEMORY);
@@ -692,7 +694,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       nsAutoString data;
 
-      p->GetData(data);
+      rv = p->GetData(data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       // cast is probably safe since wchar_t and char16_t are expected
       // to be equivalent; both unsigned 16-bit entities
@@ -708,7 +711,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       bool data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       aArgv->setBoolean(data);
 
@@ -720,7 +724,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       uint8_t data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       aArgv->setInt32(data);
 
@@ -732,7 +737,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       uint16_t data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       aArgv->setInt32(data);
 
@@ -744,7 +750,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       uint32_t data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       aArgv->setInt32(data);
 
@@ -756,7 +763,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       char data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       JSString* str = ::JS_NewStringCopyN(aCx, &data, 1);
       NS_ENSURE_TRUE(str, NS_ERROR_OUT_OF_MEMORY);
@@ -771,7 +779,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       int16_t data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       aArgv->setInt32(data);
 
@@ -783,7 +792,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       int32_t data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       aArgv->setInt32(data);
 
@@ -795,7 +805,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       float data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       *aArgv = ::JS_NumberValue(data);
 
@@ -807,7 +818,8 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
 
       double data;
 
-      p->GetData(&data);
+      rv = p->GetData(&data);
+      NS_ENSURE_SUCCESS(rv, rv);
 
       *aArgv = ::JS_NumberValue(data);
 
@@ -820,8 +832,10 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
       nsCOMPtr<nsISupports> data;
       nsIID* iid = nullptr;
 
-      p->GetData(getter_AddRefs(data));
-      p->GetDataIID(&iid);
+      rv = p->GetData(getter_AddRefs(data));
+      NS_ENSURE_SUCCESS(rv, rv);
+      rv = p->GetDataIID(&iid);
+      NS_ENSURE_SUCCESS(rv, rv);
       NS_ENSURE_TRUE(iid, NS_ERROR_UNEXPECTED);
 
       AutoFree iidGuard(iid);  // Free iid upon destruction.
@@ -829,7 +843,7 @@ nsresult nsJSContext::AddSupportsPrimitiveTojsvals(JSContext* aCx,
       JS::Rooted<JSObject*> scope(aCx, GetWindowProxy());
       JS::Rooted<JS::Value> v(aCx);
       JSAutoRealm ar(aCx, scope);
-      nsresult rv = nsContentUtils::WrapNative(aCx, data, iid, &v);
+      rv = nsContentUtils::WrapNative(aCx, data, iid, &v);
       NS_ENSURE_SUCCESS(rv, rv);
 
       *aArgv = v;
