@@ -23,7 +23,7 @@ interface nsICategoryEntry : nsISupportsCString
   readonly attribute ACString value;
 };
 
-[builtinclass, scriptable, uuid(3275b2cd-af6d-429a-80d7-f0c5120342ac)]
+[scriptable, uuid(3275b2cd-af6d-429a-80d7-f0c5120342ac)]
 interface nsICategoryManager : nsISupports
 {
     /**
@@ -32,7 +32,68 @@ interface nsICategoryManager : nsISupports
      * @param aEntry The entry you're looking for ("http")
      * @return The value.
      */
-    ACString getCategoryEntry(in ACString aCategory, in ACString aEntry);
+    string getCategoryEntry(in string aCategory, in string aEntry);
+    
+    /**
+     * Add an entry to a category.
+     * @param aCategory The name of the category ("protocol")
+     * @param aEntry The entry to be added ("http")
+     * @param aValue The value for the entry ("moz.httprulez.1")
+     * @param aPersist Should this data persist between invocations?
+     * @param aReplace Should we replace an existing entry?
+     * @return Previous entry, if any
+     */
+    string addCategoryEntry(in string aCategory, in string aEntry,
+			    in string aValue, in boolean aPersist,
+			    in boolean aReplace);
+
+    /**
+     * Delete an entry from the category.
+     * @param aCategory The name of the category ("protocol")
+     * @param aEntry The entry to be added ("http")
+     * @param aPersist Delete persistent data from registry, if present?
+     */
+    void deleteCategoryEntry(in string aCategory, in string aEntry,
+                               in boolean aPersist);
+
+    /**
+     * Delete a category and all entries.
+     * @param aCategory The category to be deleted.
+     */
+    void deleteCategory(in string aCategory);
+
+    /**
+     * Enumerate the entries in a category.
+     * @param aCategory The category to be enumerated.
+     * @return a simple enumerator, each result QIs to
+     *         nsISupportsCString.
+     */
+    nsISimpleEnumerator enumerateCategory(in string aCategory);
+
+    /**
+     * Enumerate all existing categories
+     * @param aCategory The category to be enumerated.
+     * @return a simple enumerator, each result QIs to
+     *         nsISupportsCString.
+     */
+    nsISimpleEnumerator enumerateCategories();
+};
+
+/**
+ * nsICategoryManager as later versions declare it, taking ACString with the
+ * members renamed <name>153.
+ */
+[builtinclass, scriptable, uuid(a1bfebc4-cf66-4cf1-bc96-425451df0c28)]
+interface nsICategoryManager153 : nsISupports
+{
+    /**
+     * Get the value for the given category's entry.
+     * @param aCategory The name of the category ("protocol")
+     * @param aEntry The entry you're looking for ("http")
+     * @return The value.
+     */
+    [binaryname(GetCategoryEntry)]
+    ACString getCategoryEntry153(in ACString aCategory, in ACString aEntry);
 
     /**
      * Add an entry to a category.
@@ -43,9 +104,10 @@ interface nsICategoryManager : nsISupports
      * @param aReplace Should we replace an existing entry?
      * @return Previous entry, if any
      */
-    ACString addCategoryEntry(in ACString aCategory, in ACString aEntry,
-                              in ACString aValue, in boolean aPersist,
-                              in boolean aReplace);
+    [binaryname(AddCategoryEntry)]
+    ACString addCategoryEntry153(in ACString aCategory, in ACString aEntry,
+                                 in ACString aValue, in boolean aPersist,
+                                 in boolean aReplace);
 
     /**
      * Delete an entry from the category.
@@ -53,14 +115,16 @@ interface nsICategoryManager : nsISupports
      * @param aEntry The entry to be added ("http")
      * @param aPersist Delete persistent data from registry, if present?
      */
-    void deleteCategoryEntry(in ACString aCategory, in ACString aEntry,
-                             in boolean aPersist);
+    [binaryname(DeleteCategoryEntry)]
+    void deleteCategoryEntry153(in ACString aCategory, in ACString aEntry,
+                                in boolean aPersist);
 
     /**
      * Delete a category and all entries.
      * @param aCategory The category to be deleted.
      */
-    void deleteCategory(in ACString aCategory);
+    [binaryname(DeleteCategory)]
+    void deleteCategory153(in ACString aCategory);
 
     /**
      * Enumerate the entries in a category.
@@ -68,7 +132,8 @@ interface nsICategoryManager : nsISupports
      * @return a simple enumerator, each result QIs to
      *         nsICategoryEntry.
      */
-    nsISimpleEnumerator enumerateCategory(in ACString aCategory);
+    [binaryname(EnumerateCategory)]
+    nsISimpleEnumerator enumerateCategory153(in ACString aCategory);
 
 
     /**

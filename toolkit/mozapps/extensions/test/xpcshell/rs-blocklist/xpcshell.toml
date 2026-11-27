@@ -129,6 +129,8 @@ skip-if = [
 
 ["test_gfxBlocklist_refreshRateStatus_match.js"]
 
+["test_nsIBlocklistService_52.js"]
+
 ["test_softblocked.js"]
 
 ["test_softblocked_v2.js"]

@@ -28,7 +28,7 @@ struct ImageEnablementCookie {
 static void UpdateDocumentViewerRegistration(const char* aPref, void* aData) {
   auto* cookie = static_cast<ImageEnablementCookie*>(aData);
 
-  nsCOMPtr<nsICategoryManager> catMan =
+  nsCOMPtr<nsICategoryManager153> catMan =
       do_GetService(NS_CATEGORYMANAGER_CONTRACTID);
   if (!catMan) {
     return;

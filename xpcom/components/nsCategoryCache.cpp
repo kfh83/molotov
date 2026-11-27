@@ -22,7 +22,7 @@ nsCategoryObserver::nsCategoryObserver(const nsACString& aCategory)
       mObserversRemoved(false) {
   MOZ_ASSERT(NS_IsMainThread());
   // First, enumerate the currently existing entries
-  nsCOMPtr<nsICategoryManager> catMan =
+  nsCOMPtr<nsICategoryManager153> catMan =
       do_GetService(NS_CATEGORYMANAGER_CONTRACTID);
   if (!catMan) {
     return;
@@ -128,7 +128,7 @@ nsCategoryObserver::Observe(nsISupports* aSubject, const char* aTopic,
       return NS_OK;
     }
 
-    nsCOMPtr<nsICategoryManager> catMan =
+    nsCOMPtr<nsICategoryManager153> catMan =
         do_GetService(NS_CATEGORYMANAGER_CONTRACTID);
     if (!catMan) {
       return NS_OK;

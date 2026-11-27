@@ -302,8 +302,8 @@ nsresult JSURLInputStream::EvaluateScript(
   // sandboxed document unless 'allow-scripts' was specified.
   if ((targetDoc && !targetDoc->IsScriptEnabled()) ||
       (loadInfo->GetTriggeringSandboxFlags() & SANDBOXED_SCRIPTS)) {
-    if (nsCOMPtr<nsIObserverService> obs =
-            mozilla::services::GetObserverService()) {
+    if (nsCOMPtr<nsIObserverService153> obs =
+            mozilla::services::GetObserverService153()) {
       obs->NotifyWhenScriptSafe(ToSupports(innerWin),
                                 "javascript-uri-blocked-by-sandbox");
     }

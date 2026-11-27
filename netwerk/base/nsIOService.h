@@ -54,7 +54,8 @@ class nsIOService final : public nsIIOService,
                           public nsISpeculativeConnect,
                           public nsSupportsWeakReference,
                           public nsIIOServiceInternal,
-                          public nsIObserverService {
+                          public nsIObserverService,
+                          public nsIObserverService153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIIOSERVICE
@@ -62,7 +63,8 @@ class nsIOService final : public nsIIOService,
   NS_DECL_NSINETUTIL
   NS_DECL_NSISPECULATIVECONNECT
   NS_DECL_NSIIOSERVICEINTERNAL
-  NS_DECL_NSIOBSERVERSERVICE
+  // Serves nsIObserverService too: its members have the same C++ signatures.
+  NS_DECL_NSIOBSERVERSERVICE153
 
   // Gets the singleton instance of the IO Service, creating it as needed
   // Returns nullptr on out of memory or failure to initialize.

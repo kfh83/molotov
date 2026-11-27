@@ -8265,7 +8265,7 @@ nsContentUtils::FindInternalDocumentViewer(const nsACString& aType,
   }
 
   // one helper factory, please
-  nsCOMPtr<nsICategoryManager> catMan(
+  nsCOMPtr<nsICategoryManager153> catMan(
       do_GetService(NS_CATEGORYMANAGER_CONTRACTID));
   if (!catMan) return nullptr;
 

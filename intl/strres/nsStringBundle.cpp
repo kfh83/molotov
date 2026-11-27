@@ -421,7 +421,8 @@ nsStringBundleBase::CollectReports(nsIHandleReportCallback* aHandleReport,
   return NS_OK;
 }
 
-nsresult nsStringBundleBase::ParseProperties(nsIPersistentProperties** aProps) {
+nsresult nsStringBundleBase::ParseProperties(
+    nsIPersistentProperties153** aProps) {
   // this is different than mLoaded, because we only want to attempt
   // to load once
   // we only want to load once, but if we've tried once and failed,
@@ -525,7 +526,7 @@ nsresult SharedStringBundle::LoadProperties() {
   // with a shared memory file descriptor sent from the parent.
   MOZ_ASSERT(XRE_IsParentProcess());
 
-  nsCOMPtr<nsIPersistentProperties> props;
+  nsCOMPtr<nsIPersistentProperties153> props;
   MOZ_TRY(ParseProperties(getter_AddRefs(props)));
 
   SharedStringMapBuilder builder;

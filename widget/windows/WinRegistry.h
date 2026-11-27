@@ -7,6 +7,7 @@
 
 #include <windows.h>
 #include <functional>
+#include <utility>
 #include "nsCOMPtr.h"
 #include "nsString.h"
 #include "nsTArray.h"
@@ -82,6 +83,8 @@ class Key {
   };
 
   Key() = default;
+  // Takes ownership of an HKEY opened elsewhere.
+  explicit Key(HKEY aKey) : mKey(aKey) {}
   Key(const Key&) = delete;
   Key(Key&& aOther) { std::swap(mKey, aOther.mKey); }
 
@@ -157,6 +160,8 @@ class Key {
   }
 
   HKEY RawKey() const { return mKey; }
+  // Gives up ownership of the HKEY without closing it.
+  HKEY Forget() { return std::exchange(mKey, nullptr); }
 
  private:
   HKEY mKey = nullptr;

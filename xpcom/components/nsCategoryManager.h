@@ -86,11 +86,24 @@ class CategoryNode {
  * This implementation is thread-safe.
  */
 class nsCategoryManager final : public nsICategoryManager,
+                                public nsICategoryManager153,
                                 public nsIMemoryReporter {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICATEGORYMANAGER
+  NS_DECL_NSICATEGORYMANAGER153
   NS_DECL_NSIMEMORYREPORTER
+
+  // nsICategoryManager (52) adapters; EnumerateCategories serves both.
+  NS_IMETHOD GetCategoryEntry(const char* aCategory, const char* aEntry,
+                              char** aResult) override;
+  NS_IMETHOD AddCategoryEntry(const char* aCategory, const char* aEntry,
+                              const char* aValue, bool aPersist,
+                              bool aReplace, char** aResult) override;
+  NS_IMETHOD DeleteCategoryEntry(const char* aCategory, const char* aEntry,
+                                 bool aPersist) override;
+  NS_IMETHOD DeleteCategory(const char* aCategory) override;
+  NS_IMETHOD EnumerateCategory(const char* aCategory,
+                               nsISimpleEnumerator** aResult) override;
 
   /**
    * Suppress or unsuppress notifications of category changes to the

@@ -15,6 +15,7 @@
   {0xd07f5195, 0xe3d1, 0x11d2, {0x8a, 0xcd, 0x0, 0x10, 0x5a, 0x1b, 0x88, 0x60}}
 
 class nsObserverService final : public nsIObserverService,
+                                public nsIObserverService153,
                                 public nsIMemoryReporter {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_OBSERVERSERVICE_CID)
@@ -22,7 +23,8 @@ class nsObserverService final : public nsIObserverService,
   nsObserverService();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIOBSERVERSERVICE
+  // Serves nsIObserverService too: its members have the same C++ signatures.
+  NS_DECL_NSIOBSERVERSERVICE153
   NS_DECL_NSIMEMORYREPORTER
 
   void Shutdown();

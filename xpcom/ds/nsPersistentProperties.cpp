@@ -378,7 +378,7 @@ size_t nsPersistentProperties::SizeOfIncludingThis(
 }
 
 NS_IMPL_ISUPPORTS(nsPersistentProperties, nsIPersistentProperties,
-                  nsIProperties, nsIProperties153)
+                  nsIPersistentProperties153, nsIProperties, nsIProperties153)
 
 NS_IMETHODIMP
 nsPersistentProperties::Load(nsIInputStream* aIn) {

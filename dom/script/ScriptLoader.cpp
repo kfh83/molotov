@@ -1182,7 +1182,8 @@ RequestPriority FetchPriorityToRequestPriority(
 void ScriptLoader::NotifyObserversForCachedScript(
     ScriptLoadRequest* aRequest,
     const Maybe<nsAutoString>& aCharsetForPreload) {
-  nsCOMPtr<nsIObserverService> obsService = services::GetObserverService();
+  nsCOMPtr<nsIObserverService153> obsService =
+      services::GetObserverService153();
 
   if (!obsService->HasObservers("http-on-resource-cache-response")) {
     return;

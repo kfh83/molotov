@@ -57,7 +57,8 @@ class ScriptLoaderTestRunnable : public Runnable {
 void TestingNotifyObserver(JS::loader::ScriptLoadRequest* aRequest,
                            JS::loader::LoadedScript* aLoadedScript,
                            const char* aEvent) {
-  nsCOMPtr<nsIObserverService> obsService = services::GetObserverService();
+  nsCOMPtr<nsIObserverService153> obsService =
+      services::GetObserverService153();
 
   if (!obsService->HasObservers("ScriptLoaderTest")) {
     return;

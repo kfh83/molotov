@@ -20,8 +20,47 @@ interface nsIPropertyElement : nsISupports {
   attribute AString value;
 };
 
-[scriptable, builtinclass, uuid(706867af-0400-4faa-beb1-0dae87308784)]
+[scriptable, uuid(706867af-0400-4faa-beb1-0dae87308784)]
 interface nsIPersistentProperties : nsIProperties
+{
+  /**
+   * load a set of name/value pairs from the input stream
+   * names and values should be in UTF8
+   */
+  void load(in nsIInputStream input);
+
+  /**
+   * output the values to the stream - results will be in UTF8
+   */
+  void save(in nsIOutputStream output, in AUTF8String header);
+
+  /**
+   * get an enumeration of nsIPropertyElement objects,
+   * which are read-only (i.e. setting properties on the element will
+   * not make changes back into the source nsIPersistentProperties
+   */
+  nsISimpleEnumerator enumerate();
+
+  /**
+   * shortcut to nsIProperty's get() which retrieves a string value
+   * directly (and thus faster)
+   */
+  AString getStringProperty(in AUTF8String key);
+
+  /**
+   * shortcut to nsIProperty's set() which sets a string value
+   * directly (and thus faster). If the given property already exists,
+   * then the old value will be returned
+   */
+  AString setStringProperty(in AUTF8String key, in AString value);
+};
+
+/**
+ * nsIPersistentProperties as later versions declare it, on nsIProperties153
+ * and with sizeOfIncludingThis.
+ */
+[scriptable, builtinclass, uuid(1b808063-68f9-48c6-877a-a0dbc8701082)]
+interface nsIPersistentProperties153 : nsIProperties153
 {
   /**
    * load a set of name/value pairs from the input stream

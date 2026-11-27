@@ -14,14 +14,15 @@
 class nsIUnicharInputStream;
 
 class nsPersistentProperties final : public nsIPersistentProperties,
-                                     public nsIProperties153 {
+                                     public nsIPersistentProperties153 {
  public:
   nsPersistentProperties();
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIPROPERTIES153
   NS_IMETHOD GetKeys(uint32_t* aCount, char*** aKeys) override;
-  NS_DECL_NSIPERSISTENTPROPERTIES
+  // Serves nsIPersistentProperties too: its members have the same signatures.
+  NS_DECL_NSIPERSISTENTPROPERTIES153
 
  private:
   ~nsPersistentProperties();

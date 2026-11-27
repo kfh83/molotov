@@ -635,7 +635,8 @@ class GetUserMediaWindowListener {
         mgr->GetWindowListener(mWindowID);
 
     if (!windowListener) {
-      nsCOMPtr<nsIObserverService> obs = services::GetObserverService();
+      nsCOMPtr<nsIObserverService153> obs =
+          services::GetObserverService153();
       auto* globalWindow = nsGlobalWindowInner::GetInnerWindowWithId(mWindowID);
       if (globalWindow) {
         auto req = MakeRefPtr<GetUserMediaRequest>(
@@ -701,7 +702,8 @@ class GetUserMediaWindowListener {
       }
 
       if (revokePermission) {
-        nsCOMPtr<nsIObserverService> obs = services::GetObserverService();
+        nsCOMPtr<nsIObserverService153> obs =
+            services::GetObserverService153();
         auto* window = nsGlobalWindowInner::GetInnerWindowWithId(mWindowID);
         auto req = MakeRefPtr<GetUserMediaRequest>(
             window, removedRawId, removedSourceType,
@@ -3740,7 +3742,7 @@ void MediaManager::RemoveWindowID(uint64_t aWindowId) {
   SprintfLiteral(windowBuffer, "%" PRIu64, outerID);
   nsString data = NS_ConvertUTF8toUTF16(windowBuffer);
 
-  nsCOMPtr<nsIObserverService> obs = services::GetObserverService();
+  nsCOMPtr<nsIObserverService153> obs = services::GetObserverService153();
   obs->NotifyWhenScriptSafe(nullptr, "recording-window-ended", data.get());
   LOG("Sent recording-window-ended for window {} (outer {})", aWindowId,
       outerID);

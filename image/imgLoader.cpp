@@ -1914,7 +1914,8 @@ void imgLoader::NotifyObserversForCachedImage(
     return;
   }
 
-  nsCOMPtr<nsIObserverService> obsService = services::GetObserverService();
+  nsCOMPtr<nsIObserverService153> obsService =
+      services::GetObserverService153();
 
   if (!obsService->HasObservers("http-on-resource-cache-response")) {
     return;

@@ -3027,7 +3027,7 @@ nsExternalHelperAppService::GetTypeFromExtension(const nsACString& aFileExt,
   }
 
   // Let's see if an extension added something
-  nsCOMPtr<nsICategoryManager> catMan(
+  nsCOMPtr<nsICategoryManager153> catMan(
       do_GetService("@mozilla.org/categorymanager;1"));
   if (catMan) {
     // The extension in the category entry is always stored as lowercase

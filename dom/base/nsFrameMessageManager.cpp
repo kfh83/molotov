@@ -683,8 +683,8 @@ void nsFrameMessageManager::SetCallback(MessageManagerCallback* aCallback) {
 
 void nsFrameMessageManager::Close() {
   if (!mClosed) {
-    if (nsCOMPtr<nsIObserverService> obs =
-            mozilla::services::GetObserverService()) {
+    if (nsCOMPtr<nsIObserverService153> obs =
+            mozilla::services::GetObserverService153()) {
       obs->NotifyWhenScriptSafe(this, "message-manager-close", nullptr);
     }
   }
@@ -698,8 +698,8 @@ void nsFrameMessageManager::Disconnect(bool aRemoveFromParent) {
   Close();
 
   if (!mDisconnected) {
-    if (nsCOMPtr<nsIObserverService> obs =
-            mozilla::services::GetObserverService()) {
+    if (nsCOMPtr<nsIObserverService153> obs =
+            mozilla::services::GetObserverService153()) {
       obs->NotifyWhenScriptSafe(this, "message-manager-disconnect", nullptr);
     }
   }

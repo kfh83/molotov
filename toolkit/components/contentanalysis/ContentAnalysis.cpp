@@ -2101,8 +2101,8 @@ nsresult ContentAnalysis::RunAnalyzeRequestTask(
 
   LOGD("Issuing ContentAnalysisRequest for token %s", requestToken.get());
   LogRequest(&pbRequest);
-  nsCOMPtr<nsIObserverService> obsServ =
-      mozilla::services::GetObserverService();
+  nsCOMPtr<nsIObserverService153> obsServ =
+      mozilla::services::GetObserverService153();
   // Avoid serializing the string here if no one is observing this message
   if (obsServ && obsServ->HasObservers("dlp-request-sent-raw")) {
     std::string requestString = pbRequest.SerializeAsString();
@@ -2273,8 +2273,8 @@ void ContentAnalysis::HandleResponseFromAgent(
           return;
         }
 
-        nsCOMPtr<nsIObserverService> obsServ =
-            mozilla::services::GetObserverService();
+        nsCOMPtr<nsIObserverService153> obsServ =
+            mozilla::services::GetObserverService153();
         // This message is only used for testing purposes, so avoid
         // serializing the string here if no one is observing this message.
         // This message is only really useful if we're in a timeout
@@ -4324,8 +4324,8 @@ nsresult ContentAnalysis::RunAcknowledgeTask(
   LOGD("Issuing ContentAnalysisAcknowledgement");
   LogAcknowledgement(&pbAck);
 
-  nsCOMPtr<nsIObserverService> obsServ =
-      mozilla::services::GetObserverService();
+  nsCOMPtr<nsIObserverService153> obsServ =
+      mozilla::services::GetObserverService153();
   // Do an early check here to avoid an extra dispatch to the main
   // thread if no one is observing the message
   bool rawMessageHasObserver = false;

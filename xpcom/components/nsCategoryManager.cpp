@@ -80,7 +80,8 @@ class CategoryEnumerator : public nsSimpleEnumerator,
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(CategoryEnumerator, nsSimpleEnumerator,
-                            nsIUTF8StringEnumerator, nsIStringEnumerator)
+                            nsIUTF8StringEnumerator, nsIStringEnumerator,
+                            nsIUTF8StringEnumerator153, nsIStringEnumerator153)
 
 NS_IMETHODIMP
 CategoryEnumerator::HasMoreElements(bool* aResult) {
@@ -307,7 +308,7 @@ size_t CategoryNode::SizeOfExcludingThis(MallocSizeOf aMallocSizeOf) {
 //
 
 NS_IMPL_QUERY_INTERFACE(nsCategoryManager, nsICategoryManager,
-                        nsIMemoryReporter)
+                        nsICategoryManager153, nsIMemoryReporter)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 nsCategoryManager::AddRef() { return 2; }
@@ -592,6 +593,75 @@ nsCategoryManager::EnumerateCategory(const nsACString& aCategoryName,
 }
 
 NS_IMETHODIMP
+nsCategoryManager::GetCategoryEntry(const char* aCategoryName,
+                                    const char* aEntryName, char** aResult) {
+  if (NS_WARN_IF(!aCategoryName) || NS_WARN_IF(!aEntryName) ||
+      NS_WARN_IF(!aResult)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  nsCString value;
+  nsresult rv = GetCategoryEntry(nsDependentCString(aCategoryName),
+                                 nsDependentCString(aEntryName), value);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *aResult = ToNewCString(value);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCategoryManager::AddCategoryEntry(const char* aCategoryName,
+                                    const char* aEntryName, const char* aValue,
+                                    bool aPersist, bool aReplace,
+                                    char** aResult) {
+  if (NS_WARN_IF(!aCategoryName) || NS_WARN_IF(!aEntryName) ||
+      NS_WARN_IF(!aValue)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  nsCString oldValue;
+  nsresult rv = AddCategoryEntry(
+      nsDependentCString(aCategoryName), nsDependentCString(aEntryName),
+      nsDependentCString(aValue), aPersist, aReplace, oldValue);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (aResult) {
+    *aResult = oldValue.IsVoid() ? nullptr : ToNewCString(oldValue);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCategoryManager::DeleteCategoryEntry(const char* aCategoryName,
+                                       const char* aEntryName,
+                                       bool aDontPersist) {
+  if (NS_WARN_IF(!aCategoryName) || NS_WARN_IF(!aEntryName)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return DeleteCategoryEntry(nsDependentCString(aCategoryName),
+                             nsDependentCString(aEntryName), aDontPersist);
+}
+
+NS_IMETHODIMP
+nsCategoryManager::DeleteCategory(const char* aCategoryName) {
+  if (NS_WARN_IF(!aCategoryName)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return DeleteCategory(nsDependentCString(aCategoryName));
+}
+
+NS_IMETHODIMP
+nsCategoryManager::EnumerateCategory(const char* aCategoryName,
+                                     nsISimpleEnumerator** aResult) {
+  if (NS_WARN_IF(!aCategoryName) || NS_WARN_IF(!aResult)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return EnumerateCategory(nsDependentCString(aCategoryName), aResult);
+}
+
+NS_IMETHODIMP
 nsCategoryManager::EnumerateCategories(nsISimpleEnumerator** aResult) {
   if (NS_WARN_IF(!aResult)) {
     return NS_ERROR_INVALID_ARG;
@@ -633,7 +703,7 @@ void NS_CreateServicesFromCategory(const char* aCategory, nsISupports* aOrigin,
                                    const char16_t* aObserverData) {
   nsresult rv;
 
-  nsCOMPtr<nsICategoryManager> categoryManager =
+  nsCOMPtr<nsICategoryManager153> categoryManager =
       do_GetService("@mozilla.org/categorymanager;1");
   if (!categoryManager) {
     return;

@@ -19,6 +19,9 @@ def service(name, iface, contractid):
 service("ChromeRegistry", "nsIChromeRegistry", "@mozilla.org/chrome/chrome-registry;1")
 service("IOService", "nsIIOService", "@mozilla.org/network/io-service;1")
 service("ObserverService", "nsIObserverService", "@mozilla.org/observer-service;1")
+service(
+    "ObserverService153", "nsIObserverService153", "@mozilla.org/observer-service;1"
+)
 service("PermissionManager", "nsIPermissionManager", "@mozilla.org/permissionmanager;1")
 service(
     "AsyncShutdownService",

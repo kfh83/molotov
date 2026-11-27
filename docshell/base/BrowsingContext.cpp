@@ -881,7 +881,8 @@ void BrowsingContext::SetEmbedderElement(Element* aEmbedder) {
   mEmbedderElement = aEmbedder;
 
   if (mEmbedderElement) {
-    if (nsCOMPtr<nsIObserverService> obs = services::GetObserverService()) {
+    if (nsCOMPtr<nsIObserverService153> obs =
+            services::GetObserverService153()) {
       obs->NotifyWhenScriptSafe(ToSupports(this),
                                 "browsing-context-did-set-embedder", nullptr);
     }
@@ -1097,7 +1098,8 @@ void BrowsingContext::Attach(bool aFromIPC, ContentParent* aOriginProcess) {
     }
   }
 
-  if (nsCOMPtr<nsIObserverService> obs = services::GetObserverService()) {
+  if (nsCOMPtr<nsIObserverService153> obs =
+          services::GetObserverService153()) {
     obs->NotifyWhenScriptSafe(ToSupports(this), "browsing-context-attached",
                               why);
   }

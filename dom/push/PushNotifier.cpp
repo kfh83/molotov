@@ -215,7 +215,7 @@ nsresult PushDispatcher::DoNotifyObservers(nsISupports* aSubject,
     return NS_ERROR_FAILURE;
   }
   // If there's a service for this push category, make sure it is alive.
-  nsCOMPtr<nsICategoryManager> catMan =
+  nsCOMPtr<nsICategoryManager153> catMan =
       do_GetService(NS_CATEGORYMANAGER_CONTRACTID);
   if (catMan) {
     nsCString contractId;

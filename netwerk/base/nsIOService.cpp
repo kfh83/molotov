@@ -818,7 +818,7 @@ nsIOService::SocketProcessTelemetryPing() {
 
 NS_IMPL_ISUPPORTS(nsIOService, nsIIOService, nsINetUtil, nsISpeculativeConnect,
                   nsIObserver, nsIIOServiceInternal, nsISupportsWeakReference,
-                  nsIObserverService)
+                  nsIObserverService153, nsIObserverService)
 
 ////////////////////////////////////////////////////////////////////////////////
 

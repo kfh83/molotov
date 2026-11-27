@@ -468,7 +468,8 @@ nsresult nsDocShell::Initialize(nsIOpenWindowInfo* aOpenWindowInfo,
 
   nsresult rv = CreateInitialDocumentViewer(aOpenWindowInfo, aWindowActor);
 
-  if (nsCOMPtr<nsIObserverService> serv = services::GetObserverService()) {
+  if (nsCOMPtr<nsIObserverService153> serv =
+          services::GetObserverService153()) {
     const char* msg = mItemType == typeContent ? NS_WEBNAVIGATION_CREATE
                                                : NS_CHROME_WEBNAVIGATION_CREATE;
     serv->NotifyWhenScriptSafe(GetAsSupports(this), msg, nullptr);

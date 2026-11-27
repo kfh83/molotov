@@ -9,7 +9,8 @@ use thin_vec::ThinVec;
 use xpcom::{
     get_service, getter_addrefs,
     interfaces::{
-        mozILocaleService, nsICategoryEntry, nsICategoryManager, nsISimpleEnumerator, nsIXULRuntime,
+        mozILocaleService, nsICategoryEntry, nsICategoryManager153, nsISimpleEnumerator,
+        nsIXULRuntime,
     },
     RefPtr, XpCom,
 };
@@ -108,7 +109,7 @@ pub struct CategoryEntry {
 
 pub fn get_category_entries(category: &nsACString) -> Option<Vec<CategoryEntry>> {
     let category_manager =
-        get_service::<nsICategoryManager>(cstr!("@mozilla.org/categorymanager;1"))?;
+        get_service::<nsICategoryManager153>(cstr!("@mozilla.org/categorymanager;1"))?;
 
     let enumerator =
         getter_addrefs(|p| unsafe { category_manager.EnumerateCategory(category, p) }).ok()?;

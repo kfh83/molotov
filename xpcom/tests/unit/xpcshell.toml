@@ -91,6 +91,8 @@ run-if = [
 
 ["test_notxpcom_scriptable.js"]
 
+["test_nsICategoryManager_52.js"]
+
 ["test_nsIConsoleService_52.js"]
 
 ["test_nsICycleCollectorHandler_52.js"]
@@ -106,6 +108,10 @@ run-if = [
 ["test_nsIMutableArray.js"]
 
 ["test_nsIMutableArray_52.js"]
+
+["test_nsIObserverService_52.js"]
+
+["test_nsIPersistentProperties_52.js"]
 
 ["test_nsIProcess.js"]
 skip-if = [
@@ -128,6 +134,11 @@ skip-if = [
 ["test_nsISimpleEnumerator_52.js"]
 
 ["test_nsIVariant_52.js"]
+
+["test_nsIWindowsRegKey_52.js"]
+run-if = [
+  "os == 'win'",
+]
 
 ["test_nsIXULAppInfo_52.js"]
 skip-if = [

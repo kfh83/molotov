@@ -12,13 +12,13 @@
 #include "nsString.h"
 #include "nsCOMArray.h"
 
-class nsIPersistentProperties;
+class nsIPersistentProperties153;
 
 class nsStringBundleBase : public nsIStringBundle, public nsIMemoryReporter {
  public:
   MOZ_DEFINE_MALLOC_SIZE_OF(MallocSizeOf)
 
-  nsresult ParseProperties(nsIPersistentProperties**);
+  nsresult ParseProperties(nsIPersistentProperties153**);
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISTRINGBUNDLE
@@ -66,7 +66,7 @@ class nsStringBundle : public nsStringBundleBase {
  public:
   NS_DECL_ISUPPORTS_INHERITED
 
-  nsCOMPtr<nsIPersistentProperties> mProps;
+  nsCOMPtr<nsIPersistentProperties153> mProps;
 
   nsresult LoadProperties() override;
 

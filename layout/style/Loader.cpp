@@ -2282,7 +2282,8 @@ void Loader::NotifyOfCachedLoad(RefPtr<SheetLoadData> aLoadData) {
 }
 
 void Loader::NotifyObserversForCachedSheet(SheetLoadData& aLoadData) {
-  nsCOMPtr<nsIObserverService> obsService = services::GetObserverService();
+  nsCOMPtr<nsIObserverService153> obsService =
+      services::GetObserverService153();
 
   if (!obsService->HasObservers("http-on-resource-cache-response")) {
     return;

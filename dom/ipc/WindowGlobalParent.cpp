@@ -1462,7 +1462,8 @@ void WindowGlobalParent::NotifySessionStoreUpdatesComplete(Element* aEmbedder) {
     aEmbedder = GetRootOwnerElement();
   }
   if (aEmbedder) {
-    if (nsCOMPtr<nsIObserverService> obs = services::GetObserverService()) {
+    if (nsCOMPtr<nsIObserverService153> obs =
+            services::GetObserverService153()) {
       obs->NotifyWhenScriptSafe(ToSupports(aEmbedder),
                                 "browser-shutdown-tabstate-updated", nullptr);
     }

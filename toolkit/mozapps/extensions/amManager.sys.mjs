@@ -209,6 +209,78 @@ BlocklistService.prototype = {
     return Cu.isESModuleLoaded(BLOCKLIST_SYS_MJS) && lazy.Blocklist.isLoaded;
   },
 
+  // nsIBlocklistService (52) answers synchronously; the blocklist data only
+  // loads asynchronously, so wait for it as 52 waited for its synchronous load.
+  _waitFor(promise) {
+    let done = false;
+    let failed = false;
+    let result, error;
+    promise.then(
+      value => {
+        result = value;
+        done = true;
+      },
+      e => {
+        error = e;
+        failed = true;
+        done = true;
+      }
+    );
+    Services.tm.spinEventLoopUntil(
+      "BlocklistService: synchronous nsIBlocklistService query",
+      () => done
+    );
+    if (failed) {
+      throw error;
+    }
+    return result;
+  },
+
+  isAddonBlocklisted(addon, appVersion, toolkitVersion) {
+    return (
+      this.getAddonBlocklistState(addon, appVersion, toolkitVersion) ==
+      Ci.nsIBlocklistService.STATE_BLOCKED
+    );
+  },
+
+  getAddonBlocklistState(addon, appVersion, toolkitVersion) {
+    return this._waitFor(
+      lazy.Blocklist.getAddonBlocklistState(
+        addon,
+        appVersion || undefined,
+        toolkitVersion || undefined
+      )
+    );
+  },
+
+  getAddonBlocklistURL(addon, appVersion, toolkitVersion) {
+    if (!lazy.Blocklist.isEnabled) {
+      return "";
+    }
+    let entry = this._waitFor(
+      lazy.Blocklist.getAddonBlocklistEntry(
+        addon,
+        appVersion || undefined,
+        toolkitVersion || undefined
+      )
+    );
+    return entry ? entry.url : null;
+  },
+
+  // The blocklist no longer carries plugin entries, so no plugin matches one,
+  // which is what 52 answered for a plugin without an entry.
+  getPluginBlocklistState() {
+    return Ci.nsIBlocklistService.STATE_NOT_BLOCKED;
+  },
+
+  getPluginBlocklistURL() {
+    return null;
+  },
+
+  getPluginInfoURL() {
+    return null;
+  },
+
   observe(...args) {
     return lazy.Blocklist.observe(...args);
   },
@@ -221,6 +293,7 @@ BlocklistService.prototype = {
   QueryInterface: ChromeUtils.generateQI([
     "nsIObserver",
     "nsIBlocklistService",
+    "nsIBlocklistService153",
     "nsITimerCallback",
   ]),
 };

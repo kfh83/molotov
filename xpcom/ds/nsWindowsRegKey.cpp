@@ -12,23 +12,44 @@
 
 using namespace mozilla::widget;
 
-class nsWindowsRegKey final : public nsIWindowsRegKey {
+class nsWindowsRegKey final : public nsIWindowsRegKey,
+                              public nsIWindowsRegKey153 {
  public:
   NS_DECL_ISUPPORTS
+  // Serves nsIWindowsRegKey153 too: its members are a subset with the same
+  // signatures.
   NS_DECL_NSIWINDOWSREGKEY
 
   nsWindowsRegKey() = default;
 
  private:
-  ~nsWindowsRegKey() = default;
+  ~nsWindowsRegKey() { StopWatching(); }
 
   WinRegistry::Key mKey;
+  HANDLE mWatchEvent = nullptr;
+  bool mWatchRecursive = false;
 };
 
-NS_IMPL_ISUPPORTS(nsWindowsRegKey, nsIWindowsRegKey)
+NS_IMPL_ISUPPORTS(nsWindowsRegKey, nsIWindowsRegKey, nsIWindowsRegKey153)
+
+NS_IMETHODIMP
+nsWindowsRegKey::GetKey(HKEY* aKey) {
+  *aKey = mKey.RawKey();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowsRegKey::SetKey(HKEY aKey) {
+  // We do not close the older key.
+  StopWatching();
+  (void)mKey.Forget();
+  mKey = WinRegistry::Key(aKey);
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 nsWindowsRegKey::Close() {
+  StopWatching();
   mKey = WinRegistry::Key();
   return NS_OK;
 }
@@ -36,6 +57,7 @@ nsWindowsRegKey::Close() {
 NS_IMETHODIMP
 nsWindowsRegKey::Open(uint32_t aRootKey, const nsAString& aPath,
                       uint32_t aMode) {
+  StopWatching();
   mKey = WinRegistry::Key((HKEY)(uintptr_t)(aRootKey), PromiseFlatString(aPath),
                           WinRegistry::KeyMode(aMode));
   return mKey ? NS_OK : NS_ERROR_FAILURE;
@@ -44,6 +66,7 @@ nsWindowsRegKey::Open(uint32_t aRootKey, const nsAString& aPath,
 NS_IMETHODIMP
 nsWindowsRegKey::Create(uint32_t aRootKey, const nsAString& aPath,
                         uint32_t aMode) {
+  StopWatching();
   mKey =
       WinRegistry::Key((HKEY)(uintptr_t)(aRootKey), PromiseFlatString(aPath),
                        WinRegistry::KeyMode(aMode), WinRegistry::Key::Create);
@@ -268,6 +291,66 @@ nsWindowsRegKey::WriteBinaryValue(const nsAString& aName,
   return mKey.WriteValueAsBinary(PromiseFlatString(aName), aValue)
              ? NS_OK
              : NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsWindowsRegKey::StartWatching(bool aRecurse) {
+  if (NS_WARN_IF(!mKey)) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+
+  if (mWatchEvent) {
+    return NS_OK;
+  }
+
+  mWatchEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+  if (!mWatchEvent) {
+    return NS_ERROR_OUT_OF_MEMORY;
+  }
+
+  DWORD filter = REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_ATTRIBUTES |
+                 REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_CHANGE_SECURITY;
+
+  LONG rv = RegNotifyChangeKeyValue(mKey.RawKey(), aRecurse, filter,
+                                    mWatchEvent, TRUE);
+  if (rv != ERROR_SUCCESS) {
+    StopWatching();
+    // On older versions of Windows, this call is not implemented, so simply
+    // return NS_OK in those cases and pretend that the watching is happening.
+    return (rv == ERROR_CALL_NOT_IMPLEMENTED) ? NS_OK : NS_ERROR_FAILURE;
+  }
+
+  mWatchRecursive = aRecurse;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowsRegKey::StopWatching() {
+  if (mWatchEvent) {
+    CloseHandle(mWatchEvent);
+    mWatchEvent = nullptr;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowsRegKey::HasChanged(bool* aResult) {
+  if (mWatchEvent && WaitForSingleObject(mWatchEvent, 0) == WAIT_OBJECT_0) {
+    // An event only gets signaled once, then it's done, so we have to set up
+    // another event to watch.
+    StopWatching();
+    StartWatching(mWatchRecursive);
+    *aResult = true;
+  } else {
+    *aResult = false;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowsRegKey::IsWatching(bool* aResult) {
+  *aResult = (mWatchEvent != nullptr);
+  return NS_OK;
 }
 
 //-----------------------------------------------------------------------------

@@ -10,6 +10,7 @@
 #include "nsIObserver.h"
 #include "nsIScriptError.h"
 #include "nsObserverService.h"
+#include "nsIClassInfoImpl.h"
 #include "nsObserverList.h"
 #include "nsServiceManagerUtils.h"
 #include "nsThreadUtils.h"
@@ -127,8 +128,22 @@ nsObserverService::CollectReports(nsIHandleReportCallback* aHandleReport,
 ////////////////////////////////////////////////////////////////////////////////
 // nsObserverService Implementation
 
-NS_IMPL_ISUPPORTS(nsObserverService, nsIObserverService, nsObserverService,
-                  nsIMemoryReporter)
+NS_IMPL_ADDREF(nsObserverService)
+NS_IMPL_RELEASE(nsObserverService)
+// Class info lists nsIObserverService153 first so that wrappers resolve its
+// addObserver/notifyObservers (optional trailing arguments) before the 52 ones.
+NS_IMPL_CLASSINFO(nsObserverService, nullptr, nsIClassInfo::SINGLETON,
+                  NS_OBSERVERSERVICE_CID)
+NS_INTERFACE_MAP_BEGIN(nsObserverService)
+  NS_INTERFACE_MAP_ENTRY(nsIObserverService153)
+  NS_INTERFACE_MAP_ENTRY(nsIObserverService)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(nsObserverService)
+  NS_INTERFACE_MAP_ENTRY(nsIMemoryReporter)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIObserverService)
+  NS_IMPL_QUERY_CLASSINFO(nsObserverService)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsObserverService, nsIObserverService153,
+                            nsIObserverService)
 
 nsObserverService::nsObserverService() : mShuttingDown(false) {}
 
@@ -315,7 +330,8 @@ namespace {
 
 class NotifyWhenScriptSafeRunnable : public mozilla::Runnable {
  public:
-  NotifyWhenScriptSafeRunnable(nsIObserverService* aObs, nsISupports* aSubject,
+  NotifyWhenScriptSafeRunnable(nsIObserverService153* aObs,
+                               nsISupports* aSubject,
                                const char* aTopic, const char16_t* aData)
       : mozilla::Runnable("NotifyWhenScriptSafeRunnable"),
         mObs(aObs),
@@ -334,7 +350,7 @@ class NotifyWhenScriptSafeRunnable : public mozilla::Runnable {
   }
 
  private:
-  nsCOMPtr<nsIObserverService> mObs;
+  nsCOMPtr<nsIObserverService153> mObs;
   nsCOMPtr<nsISupports> mSubject;
   nsCString mTopic;
   nsString mData;
@@ -342,9 +358,9 @@ class NotifyWhenScriptSafeRunnable : public mozilla::Runnable {
 
 }  // namespace
 
-nsresult nsIObserverService::NotifyWhenScriptSafe(nsISupports* aSubject,
-                                                  const char* aTopic,
-                                                  const char16_t* aData) {
+nsresult nsIObserverService153::NotifyWhenScriptSafe(nsISupports* aSubject,
+                                                     const char* aTopic,
+                                                     const char16_t* aData) {
   if (nsContentUtils::IsSafeToRunScript()) {
     return NotifyObservers(aSubject, aTopic, aData);
   }
