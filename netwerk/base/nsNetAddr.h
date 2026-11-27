@@ -24,4 +24,8 @@ class nsNetAddr final : public nsINetAddr {
   /* additional members */
 };
 
+// Converts any nsINetAddr to a NetAddr, including script implementations
+// (allowed as in Firefox 52), which only provide the scriptable attributes.
+nsresult GetNetAddrFrom(nsINetAddr* aAddr, mozilla::net::NetAddr* aResult);
+
 #endif  // !nsNetAddr_h_

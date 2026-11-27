@@ -94,9 +94,11 @@ NS_IMETHODIMP MockNetworkLayerController::AddNetAddrOverride(nsINetAddr* aFrom,
   MOZ_ASSERT(NS_IsMainThread());
 
   NetAddr fromAddr;
-  aFrom->GetNetAddr(&fromAddr);
+  nsresult rv = GetNetAddrFrom(aFrom, &fromAddr);
+  NS_ENSURE_SUCCESS(rv, rv);
   NetAddr toAddr;
-  aTo->GetNetAddr(&toAddr);
+  rv = GetNetAddrFrom(aTo, &toAddr);
+  NS_ENSURE_SUCCESS(rv, rv);
   nsAutoCString addrPort;
   fromAddr.ToAddrPortString(addrPort);
   {
@@ -131,7 +133,8 @@ NS_IMETHODIMP MockNetworkLayerController::BlockTCPConnect(nsINetAddr* aAddr) {
   MOZ_ASSERT(NS_IsMainThread());
 
   NetAddr addr;
-  aAddr->GetNetAddr(&addr);
+  nsresult rv = GetNetAddrFrom(aAddr, &addr);
+  NS_ENSURE_SUCCESS(rv, rv);
   nsAutoCString addrPort;
   addr.ToAddrPortString(addrPort);
   {
@@ -154,7 +157,8 @@ NS_IMETHODIMP MockNetworkLayerController::PauseTCPConnect(nsINetAddr* aAddr) {
   MOZ_ASSERT(NS_IsMainThread());
 
   NetAddr addr;
-  aAddr->GetNetAddr(&addr);
+  nsresult rv = GetNetAddrFrom(aAddr, &addr);
+  NS_ENSURE_SUCCESS(rv, rv);
   nsAutoCString addrPort;
   addr.ToAddrPortString(addrPort);
   {
@@ -177,7 +181,8 @@ NS_IMETHODIMP MockNetworkLayerController::BlockUDPAddrIO(nsINetAddr* aAddr) {
   MOZ_ASSERT(NS_IsMainThread());
 
   NetAddr addr;
-  aAddr->GetNetAddr(&addr);
+  nsresult rv = GetNetAddrFrom(aAddr, &addr);
+  NS_ENSURE_SUCCESS(rv, rv);
   nsAutoCString addrPort;
   addr.ToAddrPortString(addrPort);
   {
@@ -212,7 +217,8 @@ NS_IMETHODIMP MockNetworkLayerController::FailUDPAddrIO(nsINetAddr* aAddr) {
   MOZ_ASSERT(NS_IsMainThread());
 
   NetAddr addr;
-  aAddr->GetNetAddr(&addr);
+  nsresult rv = GetNetAddrFrom(aAddr, &addr);
+  NS_ENSURE_SUCCESS(rv, rv);
   nsAutoCString addrPort;
   addr.ToAddrPortString(addrPort);
   {
@@ -248,7 +254,8 @@ NS_IMETHODIMP MockNetworkLayerController::WouldBlockUDPAddrIO(
   MOZ_ASSERT(NS_IsMainThread());
 
   NetAddr addr;
-  aAddr->GetNetAddr(&addr);
+  nsresult rv = GetNetAddrFrom(aAddr, &addr);
+  NS_ENSURE_SUCCESS(rv, rv);
   nsAutoCString addrPort;
   addr.ToAddrPortString(addrPort);
   {

@@ -86,3 +86,34 @@ add_test(function test_udp_message_zero_length() {
   let written = socket.send("127.0.0.1", socket.port, rawData);
   Assert.equal(written, EMPTY_MESSAGE.length);
 });
+
+add_test(function test_udp_send_with_js_netaddr() {
+  info("sendWithAddr with an nsINetAddr implemented in script, as 52 allowed");
+
+  let socket = Cc["@mozilla.org/network/udp-socket;1"].createInstance(
+    Ci.nsIUDPSocket
+  );
+
+  socket.init(-1, true, Services.scriptSecurityManager.getSystemPrincipal());
+  socket.asyncListen({
+    QueryInterface: ChromeUtils.generateQI(["nsIUDPSocketListener"]),
+    onPacketReceived(aSocket, aMessage) {
+      Assert.equal(aMessage.data, HELLO_WORLD);
+      socket.close();
+      run_next_test();
+    },
+    onStopListening() {},
+  });
+
+  let addr = {
+    QueryInterface: ChromeUtils.generateQI(["nsINetAddr"]),
+    family: Ci.nsINetAddr.FAMILY_INET,
+    address: "127.0.0.1",
+    port: socket.port,
+    flow: 0,
+    scope: 0,
+    isV4Mapped: false,
+  };
+  let rawData = Array.from(HELLO_WORLD, c => c.charCodeAt(0));
+  Assert.equal(socket.sendWithAddr(addr, rawData), HELLO_WORLD.length);
+});

@@ -914,7 +914,9 @@ SocketListenerProxy::OnPacketReceivedRunnable::Run() {
   NetAddr netAddr;
   nsCOMPtr<nsINetAddr> nsAddr;
   mMessage->GetFromAddr(getter_AddRefs(nsAddr));
-  nsAddr->GetNetAddr(&netAddr);
+  if (!nsAddr || NS_FAILED(GetNetAddrFrom(nsAddr, &netAddr))) {
+    return NS_OK;
+  }
 
   nsCOMPtr<nsIOutputStream> outputStream;
   mMessage->GetOutputStream(getter_AddRefs(outputStream));
@@ -1021,7 +1023,9 @@ SocketListenerProxyBackground::OnPacketReceivedRunnable::Run() {
   NetAddr netAddr;
   nsCOMPtr<nsINetAddr> nsAddr;
   mMessage->GetFromAddr(getter_AddRefs(nsAddr));
-  nsAddr->GetNetAddr(&netAddr);
+  if (!nsAddr || NS_FAILED(GetNetAddrFrom(nsAddr, &netAddr))) {
+    return NS_OK;
+  }
 
   nsCOMPtr<nsIOutputStream> outputStream;
   mMessage->GetOutputStream(getter_AddRefs(outputStream));
@@ -1209,7 +1213,8 @@ nsUDPSocket::SendWithAddr(nsINetAddr* aAddr, const nsTArray<uint8_t>& aData,
   NS_ENSURE_ARG_POINTER(_retval);
 
   NetAddr netAddr;
-  aAddr->GetNetAddr(&netAddr);
+  nsresult rv = GetNetAddrFrom(aAddr, &netAddr);
+  NS_ENSURE_SUCCESS(rv, rv);
   return SendWithAddress(&netAddr, aData.Elements(), aData.Length(), _retval);
 }
 

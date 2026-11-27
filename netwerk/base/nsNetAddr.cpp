@@ -116,3 +116,45 @@ NS_IMETHODIMP nsNetAddr::GetNetAddr(NetAddr* aResult) {
   *aResult = mAddr;
   return NS_OK;
 }
+
+nsresult GetNetAddrFrom(nsINetAddr* aAddr, NetAddr* aResult) {
+  if (NS_SUCCEEDED(aAddr->GetNetAddr(aResult))) {
+    return NS_OK;
+  }
+
+  uint16_t family;
+  nsresult rv = aAddr->GetFamily(&family);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (family != nsINetAddr::FAMILY_INET && family != nsINetAddr::FAMILY_INET6) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+
+  nsAutoCString address;
+  rv = aAddr->GetAddress(address);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint16_t port;
+  rv = aAddr->GetPort(&port);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  NetAddr addr;
+  rv = addr.InitFromString(address);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  if (family == nsINetAddr::FAMILY_INET) {
+    NS_ENSURE_TRUE(addr.raw.family == AF_INET, NS_ERROR_INVALID_ARG);
+    addr.inet.port = htons(port);
+  } else {
+    NS_ENSURE_TRUE(addr.raw.family == AF_INET6, NS_ERROR_INVALID_ARG);
+    uint32_t flow, scope;
+    rv = aAddr->GetFlow(&flow);
+    NS_ENSURE_SUCCESS(rv, rv);
+    rv = aAddr->GetScope(&scope);
+    NS_ENSURE_SUCCESS(rv, rv);
+    addr.inet6.port = htons(port);
+    addr.inet6.flowinfo = htonl(flow);
+    addr.inet6.scope_id = htonl(scope);
+  }
+
+  *aResult = addr;
+  return NS_OK;
+}
