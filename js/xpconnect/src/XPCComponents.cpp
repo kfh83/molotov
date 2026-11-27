@@ -1554,6 +1554,35 @@ nsXPCComponents_Utils::SetSandboxTimezoneOverride(HandleValue sandboxVal,
 }
 
 NS_IMETHODIMP
+nsXPCComponents_Utils::Import(const nsACString& registryLocation,
+                              HandleValue targetObj, JSContext* cx,
+                              uint8_t optionalArgc, MutableHandleValue retval) {
+  RefPtr moduleloader = mozJSModuleLoader::Get();
+  MOZ_ASSERT(moduleloader);
+
+  AUTO_PROFILER_LABEL_DYNAMIC_NSCSTRING("nsXPCComponents_Utils::Import", OTHER,
+                                        registryLocation);
+
+  return moduleloader->Import(registryLocation, targetObj, cx, optionalArgc,
+                              retval);
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::IsModuleLoaded(const nsACString& aResourceURI,
+                                      bool* retval) {
+  RefPtr moduleloader = mozJSModuleLoader::Get();
+  MOZ_ASSERT(moduleloader);
+  return moduleloader->IsModuleLoaded(aResourceURI, retval);
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::Unload(const nsACString& registryLocation) {
+  RefPtr moduleloader = mozJSModuleLoader::Get();
+  MOZ_ASSERT(moduleloader);
+  return moduleloader->Unload(registryLocation);
+}
+
+NS_IMETHODIMP
 nsXPCComponents_Utils::IsESModuleLoaded(const nsACString& aResourceURI,
                                         bool* retval) {
   RefPtr moduleloader = mozJSModuleLoader::Get();
