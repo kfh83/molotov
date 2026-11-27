@@ -190,7 +190,7 @@ interface nsIFileRandomAccessStream : nsIRandomAccessStream
  * happen when using RemoteLazyInputStream with an underlying file stream, for
  * example.
  */
-[scriptable, builtinclass, uuid(07f679e4-9601-4bd1-b510-cd3852edb881)]
+[scriptable, uuid(07f679e4-9601-4bd1-b510-cd3852edb881)]
 interface nsIFileMetadata : nsISupports
 {
     /**
