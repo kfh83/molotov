@@ -27,7 +27,7 @@ webidl Element;
 * interface of Components.interfaces
 * (interesting stuff only reflected into JavaScript)
 */
-[scriptable, builtinclass, uuid(b8c31bba-79db-4a1d-930d-4cdd68713f9e)]
+[scriptable, uuid(b8c31bba-79db-4a1d-930d-4cdd68713f9e)]
 interface nsIXPCComponents_Interfaces : nsISupports
 {
 };
@@ -36,7 +36,7 @@ interface nsIXPCComponents_Interfaces : nsISupports
 * interface of Components.classes
 * (interesting stuff only reflected into JavaScript)
 */
-[scriptable, builtinclass, uuid(978ff520-d26c-11d2-9842-006008962422)]
+[scriptable, uuid(978ff520-d26c-11d2-9842-006008962422)]
 interface nsIXPCComponents_Classes : nsISupports
 {
 };
@@ -45,7 +45,7 @@ interface nsIXPCComponents_Classes : nsISupports
 * interface of Components.results
 * (interesting stuff only reflected into JavaScript)
 */
-[scriptable, builtinclass, uuid(2fc229a0-5860-11d3-9899-006008962422)]
+[scriptable, uuid(2fc229a0-5860-11d3-9899-006008962422)]
 interface nsIXPCComponents_Results : nsISupports
 {
 };
@@ -54,7 +54,7 @@ interface nsIXPCComponents_Results : nsISupports
 * interface of Components.ID
 * (interesting stuff only reflected into JavaScript)
 */
-[scriptable, builtinclass, uuid(7994a6e0-e028-11d3-8f5d-0010a4e73d9a)]
+[scriptable, uuid(7994a6e0-e028-11d3-8f5d-0010a4e73d9a)]
 interface nsIXPCComponents_ID : nsISupports
 {
 };
@@ -63,7 +63,7 @@ interface nsIXPCComponents_ID : nsISupports
 * interface of Components.Exception
 * (interesting stuff only reflected into JavaScript)
 */
-[scriptable, builtinclass, uuid(5bf039c0-e028-11d3-8f5d-0010a4e73d9a)]
+[scriptable, uuid(5bf039c0-e028-11d3-8f5d-0010a4e73d9a)]
 interface nsIXPCComponents_Exception : nsISupports
 {
 };
@@ -72,7 +72,7 @@ interface nsIXPCComponents_Exception : nsISupports
 * interface of Components.Constructor
 * (interesting stuff only reflected into JavaScript)
 */
-[scriptable, builtinclass, uuid(88655640-e028-11d3-8f5d-0010a4e73d9a)]
+[scriptable, uuid(88655640-e028-11d3-8f5d-0010a4e73d9a)]
 interface nsIXPCComponents_Constructor : nsISupports
 {
 };
@@ -80,7 +80,7 @@ interface nsIXPCComponents_Constructor : nsISupports
 /**
 * interface of object returned by Components.utils.Sandbox.
 */
-[scriptable, builtinclass, uuid(4f8ae0dc-d266-4a32-875b-6a9de71a8ce9)]
+[scriptable, uuid(4f8ae0dc-d266-4a32-875b-6a9de71a8ce9)]
 interface nsIXPCComponents_utils_Sandbox : nsISupports
 {
 };
