@@ -470,6 +470,50 @@ def infallibleDecl(member):
     )
 
 
+_access_specifier_re = re.compile(r"^\s*(public|protected|private)\s*:", re.M)
+
+
+def vtable_ordered_members(iface):
+    """Members in declaration order, except that a %{C++ block naming a later
+    method or attribute accessor of the same interface (usually an inline
+    overload) is emitted after the last one it names. The Microsoft C++ ABI
+    places a class's virtual overloads at the first declaration of their name,
+    so a leading inline overload (Firefox 52's nsIEventTarget::Dispatch) would
+    otherwise reorder the vtable away from the typelib. Blocks with access
+    specifiers stay put, as moving them would change member access."""
+    members = list(iface.members)
+    names = []
+    for i, m in enumerate(members):
+        if isinstance(m, xpidl.Method):
+            names.append((i, [methodNativeName(m)]))
+        elif isinstance(m, xpidl.Attribute):
+            accessors = [attributeNativeName(m, True)]
+            if not m.readonly:
+                accessors.append(attributeNativeName(m, False))
+            names.append((i, accessors))
+
+    after = {}
+    for c, m in enumerate(members):
+        if not isinstance(m, xpidl.CDATA) or _access_specifier_re.search(m.data):
+            continue
+        hits = [
+            i
+            for i, ns in names
+            if i > c
+            and any(re.search(r"\b%s\s*\(" % re.escape(n), m.data) for n in ns)
+        ]
+        if hits:
+            after.setdefault(max(hits), []).append(c)
+
+    moved = {c for cs in after.values() for c in cs}
+    ordered = []
+    for i, m in enumerate(members):
+        if i not in moved:
+            ordered.append(m)
+        ordered.extend(members[c] for c in after.get(i, []))
+    return ordered
+
+
 def write_interface(iface, fd):
     if iface.namemap is None:
         raise Exception("Interface was not resolved.")
@@ -574,7 +618,7 @@ def write_interface(iface, fd):
     if iface.attributes.scriptable:
         fd.write(iface_scriptable.format(**names))
 
-    for key, group in itertools.groupby(iface.members, key=type):
+    for key, group in itertools.groupby(vtable_ordered_members(iface), key=type):
         if key == xpidl.ConstMember:
             write_const_decls(group)  # iterator of all the consts
         else:
