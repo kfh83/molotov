@@ -94,13 +94,15 @@ static bool JSValIsInterfaceOfType(JSContext* cx, HandleValue v, REFNSIID iid) {
 
 class nsXPCComponents_Interfaces final : public nsIXPCComponents_Interfaces,
                                          public nsIXPCScriptable,
-                                         public nsIClassInfo {
+                                         public nsIClassInfo,
+                                         public nsIClassInfo153 {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCCOMPONENTS_INTERFACES
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
  public:
   nsXPCComponents_Interfaces();
@@ -156,7 +158,7 @@ nsXPCComponents_Interfaces::nsXPCComponents_Interfaces() = default;
 nsXPCComponents_Interfaces::~nsXPCComponents_Interfaces() = default;
 
 NS_IMPL_ISUPPORTS(nsXPCComponents_Interfaces, nsIXPCComponents_Interfaces,
-                  nsIXPCScriptable, nsIClassInfo);
+                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153);
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Interfaces
@@ -244,13 +246,15 @@ nsXPCComponents_Interfaces::Resolve(nsIXPConnectWrappedNative* wrapper,
 
 class nsXPCComponents_Classes final : public nsIXPCComponents_Classes,
                                       public nsIXPCScriptable,
-                                      public nsIClassInfo {
+                                      public nsIClassInfo,
+                                      public nsIClassInfo153 {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCCOMPONENTS_CLASSES
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
  public:
   nsXPCComponents_Classes();
@@ -307,7 +311,7 @@ nsXPCComponents_Classes::nsXPCComponents_Classes() = default;
 nsXPCComponents_Classes::~nsXPCComponents_Classes() = default;
 
 NS_IMPL_ISUPPORTS(nsXPCComponents_Classes, nsIXPCComponents_Classes,
-                  nsIXPCScriptable, nsIClassInfo)
+                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Classes
@@ -322,9 +326,13 @@ nsXPCComponents_Classes::NewEnumerate(nsIXPConnectWrappedNative* wrapper,
                                       JSContext* cx, JSObject* obj,
                                       JS::MutableHandleIdVector properties,
                                       bool enumerableOnly, bool* _retval) {
-  nsCOMPtr<nsIComponentRegistrar> compMgr;
-  if (NS_FAILED(NS_GetComponentRegistrar(getter_AddRefs(compMgr))) ||
-      !compMgr) {
+  nsCOMPtr<nsIComponentRegistrar> registrar;
+  if (NS_FAILED(NS_GetComponentRegistrar(getter_AddRefs(registrar))) ||
+      !registrar) {
+    return NS_ERROR_UNEXPECTED;
+  }
+  nsCOMPtr<nsIComponentRegistrar153> compMgr = do_QueryInterface(registrar);
+  if (!compMgr) {
     return NS_ERROR_UNEXPECTED;
   }
 
@@ -383,13 +391,15 @@ nsXPCComponents_Classes::Resolve(nsIXPConnectWrappedNative* wrapper,
 
 class nsXPCComponents_Results final : public nsIXPCComponents_Results,
                                       public nsIXPCScriptable,
-                                      public nsIClassInfo {
+                                      public nsIClassInfo,
+                                      public nsIClassInfo153 {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCCOMPONENTS_RESULTS
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
  public:
   nsXPCComponents_Results();
@@ -446,7 +456,7 @@ nsXPCComponents_Results::nsXPCComponents_Results() = default;
 nsXPCComponents_Results::~nsXPCComponents_Results() = default;
 
 NS_IMPL_ISUPPORTS(nsXPCComponents_Results, nsIXPCComponents_Results,
-                  nsIXPCScriptable, nsIClassInfo)
+                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Results
@@ -519,13 +529,15 @@ nsXPCComponents_Results::Resolve(nsIXPConnectWrappedNative* wrapper,
 
 class nsXPCComponents_ID final : public nsIXPCComponents_ID,
                                  public nsIXPCScriptable,
-                                 public nsIClassInfo {
+                                 public nsIClassInfo,
+                                 public nsIClassInfo153 {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCCOMPONENTS_ID
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
  public:
   nsXPCComponents_ID();
@@ -585,7 +597,7 @@ nsXPCComponents_ID::nsXPCComponents_ID() = default;
 nsXPCComponents_ID::~nsXPCComponents_ID() = default;
 
 NS_IMPL_ISUPPORTS(nsXPCComponents_ID, nsIXPCComponents_ID, nsIXPCScriptable,
-                  nsIClassInfo)
+                  nsIClassInfo, nsIClassInfo153)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_ID
@@ -668,13 +680,15 @@ nsXPCComponents_ID::HasInstance(nsIXPConnectWrappedNative* wrapper,
 
 class nsXPCComponents_Exception final : public nsIXPCComponents_Exception,
                                         public nsIXPCScriptable,
-                                        public nsIClassInfo {
+                                        public nsIClassInfo,
+                                        public nsIClassInfo153 {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCCOMPONENTS_EXCEPTION
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
  public:
   nsXPCComponents_Exception();
@@ -734,7 +748,7 @@ nsXPCComponents_Exception::nsXPCComponents_Exception() = default;
 nsXPCComponents_Exception::~nsXPCComponents_Exception() = default;
 
 NS_IMPL_ISUPPORTS(nsXPCComponents_Exception, nsIXPCComponents_Exception,
-                  nsIXPCScriptable, nsIClassInfo)
+                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Exception
@@ -772,7 +786,7 @@ struct MOZ_STACK_CLASS ExceptionArgParser {
   // initialized to the appropriate defaults.
   const char* eMsg;
   nsresult eResult;
-  nsCOMPtr<nsIStackFrame> eStack;
+  nsCOMPtr<nsIStackFrame153> eStack;
   nsCOMPtr<nsISupports> eData;
 
   // Parse the constructor arguments into the above |eFoo| parameter values.
@@ -850,7 +864,8 @@ struct MOZ_STACK_CLASS ExceptionArgParser {
     }
 
     RootedObject stackObj(cx, &v.toObject());
-    return NS_SUCCEEDED(xpc->WrapJS(cx, stackObj, NS_GET_IID(nsIStackFrame),
+    return NS_SUCCEEDED(xpc->WrapJS(cx, stackObj,
+                                    NS_GET_IID(nsIStackFrame153),
                                     getter_AddRefs(eStack)));
   }
 
@@ -957,13 +972,15 @@ nsXPCComponents_Exception::HasInstance(nsIXPConnectWrappedNative* wrapper,
 
 class nsXPCComponents_Constructor final : public nsIXPCComponents_Constructor,
                                           public nsIXPCScriptable,
-                                          public nsIClassInfo {
+                                          public nsIClassInfo,
+                                          public nsIClassInfo153 {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCCOMPONENTS_CONSTRUCTOR
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
  public:
   nsXPCComponents_Constructor();
@@ -1025,7 +1042,7 @@ nsXPCComponents_Constructor::nsXPCComponents_Constructor() = default;
 nsXPCComponents_Constructor::~nsXPCComponents_Constructor() = default;
 
 NS_IMPL_ISUPPORTS(nsXPCComponents_Constructor, nsIXPCComponents_Constructor,
-                  nsIXPCScriptable, nsIClassInfo)
+                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Constructor
@@ -1369,7 +1386,7 @@ nsXPCComponents_Utils::ReportError(HandleValue error, HandleValue stack,
         JS_ClearPendingException(cx);
       }
     } else {
-      nsCOMPtr<nsIStackFrame> frame = dom::GetCurrentJSStack();
+      nsCOMPtr<nsIStackFrame153> frame = dom::GetCurrentJSStack();
       if (frame) {
         frame->GetFilename(cx, fileName);
         lineNo = frame->GetLineNumber(cx);
@@ -1449,7 +1466,7 @@ nsXPCComponents_Utils::EvalInSandbox(
     filename.Assign(filenameArg);
   } else {
     // Get the current source info.
-    if (nsCOMPtr<nsIStackFrame> frame = dom::GetCurrentJSStack()) {
+    if (nsCOMPtr<nsIStackFrame153> frame = dom::GetCurrentJSStack()) {
       frame->GetFilename(cx, filename);
       lineNo = frame->GetLineNumber(cx);
     }
@@ -2531,8 +2548,9 @@ nsXPCComponents::IsSuccessCode(nsresult result, bool* out) {
 
 NS_IMETHODIMP
 nsXPCComponents::GetStack(nsIStackFrame** aStack) {
-  nsCOMPtr<nsIStackFrame> frame = dom::GetCurrentJSStack();
-  frame.forget(aStack);
+  nsCOMPtr<nsIStackFrame153> frame = dom::GetCurrentJSStack();
+  nsCOMPtr<nsIStackFrame> frame52 = do_QueryInterface(frame);
+  frame52.forget(aStack);
   return NS_OK;
 }
 

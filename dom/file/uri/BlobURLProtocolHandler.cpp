@@ -333,7 +333,7 @@ class BlobURLsReporter final : public nsIMemoryReporter {
       return;
     }
 
-    nsCOMPtr<nsIStackFrame> frame = dom::GetCurrentJSStack(maxFrames);
+    nsCOMPtr<nsIStackFrame153> frame = dom::GetCurrentJSStack(maxFrames);
 
     nsAutoCString origin;
 

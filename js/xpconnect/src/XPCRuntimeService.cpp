@@ -18,7 +18,8 @@
 using namespace mozilla::dom;
 
 NS_IMPL_ISUPPORTS(SystemGlobal, nsIXPCScriptable, nsIGlobalObject, nsIClassInfo,
-                  nsIScriptObjectPrincipal, nsISupportsWeakReference)
+                  nsIClassInfo153, nsIScriptObjectPrincipal,
+                  nsISupportsWeakReference)
 
 SystemGlobal::SystemGlobal()
     : mAgentClusterId(nsID::GenerateUUID()),

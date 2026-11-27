@@ -179,7 +179,7 @@ already_AddRefed<Exception> CreateException(nsresult aRv,
   return exception.forget();
 }
 
-already_AddRefed<nsIStackFrame> GetCurrentJSStack(int32_t aMaxDepth) {
+already_AddRefed<nsIStackFrame153> GetCurrentJSStack(int32_t aMaxDepth) {
   // is there a current context available?
   JSContext* cx = nsContentUtils::GetCurrentJSContext();
 
@@ -201,11 +201,30 @@ already_AddRefed<nsIStackFrame> GetCurrentJSStack(int32_t aMaxDepth) {
 
 namespace exceptions {
 
-class JSStackFrame final : public nsIStackFrame, public xpc::JSStackFrameBase {
+class JSStackFrame final : public nsIStackFrame,
+                           public nsIStackFrame153,
+                           public xpc::JSStackFrameBase {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS(JSStackFrame)
-  NS_DECL_NSISTACKFRAME
+  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(JSStackFrame,
+                                                         nsIStackFrame153)
+  NS_DECL_NSISTACKFRAME153
+
+  // nsIStackFrame as Firefox 52 declares it.
+  NS_IMETHOD GetLanguage(uint32_t* aLanguage) override;
+  NS_IMETHOD GetLanguageName(nsACString& aLanguageName) override;
+  NS_IMETHOD GetFilename(JSContext* aCx, nsAString& aFilename) override;
+  NS_IMETHOD GetName(JSContext* aCx, nsAString& aName) override;
+  NS_IMETHOD GetLineNumber(JSContext* aCx, int32_t* aLineNumber) override;
+  NS_IMETHOD GetColumnNumber(JSContext* aCx, int32_t* aColumnNumber) override;
+  NS_IMETHOD GetSourceLine(nsACString& aSourceLine) override;
+  NS_IMETHOD GetAsyncCause(JSContext* aCx, nsAString& aAsyncCause) override;
+  NS_IMETHOD GetAsyncCaller(JSContext* aCx,
+                            nsIStackFrame** aAsyncCaller) override;
+  NS_IMETHOD GetCaller(JSContext* aCx, nsIStackFrame** aCaller) override;
+  NS_IMETHOD GetFormattedStack(JSContext* aCx,
+                               nsAString& aFormattedStack) override;
+  NS_IMETHOD ToString(JSContext* aCx, nsACString& _retval) override;
 
   // aStack must not be null.
   explicit JSStackFrame(JS::Handle<JSObject*> aStack);
@@ -222,8 +241,8 @@ class JSStackFrame final : public nsIStackFrame, public xpc::JSStackFrameBase {
   JS::Heap<JSObject*> mStack;
   nsString mFormattedStack;
 
-  nsCOMPtr<nsIStackFrame> mCaller;
-  nsCOMPtr<nsIStackFrame> mAsyncCaller;
+  nsCOMPtr<nsIStackFrame153> mCaller;
+  nsCOMPtr<nsIStackFrame153> mAsyncCaller;
   nsCString mFilename;
   nsString mFunname;
   nsString mAsyncCause;
@@ -241,6 +260,10 @@ class JSStackFrame final : public nsIStackFrame, public xpc::JSStackFrameBase {
   bool mCallerInitialized;
   bool mFormattedStackInitialized;
 };
+
+inline nsISupports* ToSupports(JSStackFrame* aFrame) {
+  return static_cast<nsIStackFrame153*>(aFrame);
+}
 
 JSStackFrame::JSStackFrame(JS::Handle<JSObject*> aStack)
     : mStack(aStack),
@@ -297,7 +320,8 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(JSStackFrame)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(JSStackFrame)
   NS_INTERFACE_MAP_ENTRY(nsIStackFrame)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIStackFrame153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStackFrame153)
 NS_INTERFACE_MAP_END
 
 // Helper method to determine the JSPrincipals* to pass to JS SavedFrame APIs.
@@ -417,12 +441,26 @@ void JSStackFrame::GetFilename(JSContext* aCx, nsACString& aFilename) {
 }
 
 NS_IMETHODIMP
-JSStackFrame::GetNameXPCOM(JSContext* aCx, nsAString& aFunction) {
-  GetName(aCx, aFunction);
+JSStackFrame::GetFilename(JSContext* aCx, nsAString& aFilename) {
+  nsAutoCString filename;
+  GetFilename(aCx, filename);
+  CopyUTF8toUTF16(filename, aFilename);
   return NS_OK;
 }
 
-void JSStackFrame::GetName(JSContext* aCx, nsAString& aFunction) {
+NS_IMETHODIMP
+JSStackFrame::GetNameXPCOM(JSContext* aCx, nsAString& aFunction) {
+  GetNameInfallible(aCx, aFunction);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+JSStackFrame::GetName(JSContext* aCx, nsAString& aFunction) {
+  GetNameInfallible(aCx, aFunction);
+  return NS_OK;
+}
+
+void JSStackFrame::GetNameInfallible(JSContext* aCx, nsAString& aFunction) {
   if (!mStack) {
     aFunction.Truncate();
     return;
@@ -512,6 +550,12 @@ JSStackFrame::GetLineNumberXPCOM(JSContext* aCx, int32_t* aLineNumber) {
   return NS_OK;
 }
 
+NS_IMETHODIMP
+JSStackFrame::GetLineNumber(JSContext* aCx, int32_t* aLineNumber) {
+  *aLineNumber = GetLineNumber(aCx);
+  return NS_OK;
+}
+
 int32_t JSStackFrame::GetColumnNumber(JSContext* aCx) {
   if (!mStack) {
     return 0;
@@ -541,12 +585,40 @@ JSStackFrame::GetColumnNumberXPCOM(JSContext* aCx, int32_t* aColumnNumber) {
 }
 
 NS_IMETHODIMP
-JSStackFrame::GetAsyncCauseXPCOM(JSContext* aCx, nsAString& aAsyncCause) {
-  GetAsyncCause(aCx, aAsyncCause);
+JSStackFrame::GetColumnNumber(JSContext* aCx, int32_t* aColumnNumber) {
+  *aColumnNumber = GetColumnNumber(aCx);
   return NS_OK;
 }
 
-void JSStackFrame::GetAsyncCause(JSContext* aCx, nsAString& aAsyncCause) {
+NS_IMETHODIMP JSStackFrame::GetLanguage(uint32_t* aLanguage) {
+  *aLanguage = 2;  // nsIProgrammingLanguage::JAVASCRIPT
+  return NS_OK;
+}
+
+NS_IMETHODIMP JSStackFrame::GetLanguageName(nsACString& aLanguageName) {
+  aLanguageName.AssignLiteral("JavaScript");
+  return NS_OK;
+}
+
+NS_IMETHODIMP JSStackFrame::GetSourceLine(nsACString& aSourceLine) {
+  aSourceLine.Truncate();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+JSStackFrame::GetAsyncCauseXPCOM(JSContext* aCx, nsAString& aAsyncCause) {
+  GetAsyncCauseInfallible(aCx, aAsyncCause);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+JSStackFrame::GetAsyncCause(JSContext* aCx, nsAString& aAsyncCause) {
+  GetAsyncCauseInfallible(aCx, aAsyncCause);
+  return NS_OK;
+}
+
+void JSStackFrame::GetAsyncCauseInfallible(JSContext* aCx,
+                                           nsAString& aAsyncCause) {
   if (!mStack) {
     aAsyncCause.Truncate();
     return;
@@ -583,12 +655,21 @@ void JSStackFrame::GetAsyncCause(JSContext* aCx, nsAString& aAsyncCause) {
 
 NS_IMETHODIMP
 JSStackFrame::GetAsyncCallerXPCOM(JSContext* aCx,
-                                  nsIStackFrame** aAsyncCaller) {
+                                  nsIStackFrame153** aAsyncCaller) {
   *aAsyncCaller = GetAsyncCaller(aCx).take();
   return NS_OK;
 }
 
-already_AddRefed<nsIStackFrame> JSStackFrame::GetAsyncCaller(JSContext* aCx) {
+NS_IMETHODIMP
+JSStackFrame::GetAsyncCaller(JSContext* aCx, nsIStackFrame** aAsyncCaller) {
+  nsCOMPtr<nsIStackFrame153> asyncCaller153 = GetAsyncCaller(aCx);
+  nsCOMPtr<nsIStackFrame> asyncCaller = do_QueryInterface(asyncCaller153);
+  asyncCaller.forget(aAsyncCaller);
+  return NS_OK;
+}
+
+already_AddRefed<nsIStackFrame153> JSStackFrame::GetAsyncCaller(
+    JSContext* aCx) {
   if (!mStack) {
     return nullptr;
   }
@@ -600,11 +681,11 @@ already_AddRefed<nsIStackFrame> JSStackFrame::GetAsyncCaller(JSContext* aCx) {
                       &asyncCallerObj);
 
   if (useCachedValue) {
-    nsCOMPtr<nsIStackFrame> asyncCaller = mAsyncCaller;
+    nsCOMPtr<nsIStackFrame153> asyncCaller = mAsyncCaller;
     return asyncCaller.forget();
   }
 
-  nsCOMPtr<nsIStackFrame> asyncCaller =
+  nsCOMPtr<nsIStackFrame153> asyncCaller =
       asyncCallerObj ? new JSStackFrame(asyncCallerObj) : nullptr;
 
   if (canCache) {
@@ -616,12 +697,20 @@ already_AddRefed<nsIStackFrame> JSStackFrame::GetAsyncCaller(JSContext* aCx) {
 }
 
 NS_IMETHODIMP
-JSStackFrame::GetCallerXPCOM(JSContext* aCx, nsIStackFrame** aCaller) {
+JSStackFrame::GetCallerXPCOM(JSContext* aCx, nsIStackFrame153** aCaller) {
   *aCaller = GetCaller(aCx).take();
   return NS_OK;
 }
 
-already_AddRefed<nsIStackFrame> JSStackFrame::GetCaller(JSContext* aCx) {
+NS_IMETHODIMP
+JSStackFrame::GetCaller(JSContext* aCx, nsIStackFrame** aCaller) {
+  nsCOMPtr<nsIStackFrame153> caller153 = GetCaller(aCx);
+  nsCOMPtr<nsIStackFrame> caller = do_QueryInterface(caller153);
+  caller.forget(aCaller);
+  return NS_OK;
+}
+
+already_AddRefed<nsIStackFrame153> JSStackFrame::GetCaller(JSContext* aCx) {
   if (!mStack) {
     return nullptr;
   }
@@ -632,11 +721,11 @@ already_AddRefed<nsIStackFrame> JSStackFrame::GetCaller(JSContext* aCx) {
                       &canCache, &useCachedValue, &callerObj);
 
   if (useCachedValue) {
-    nsCOMPtr<nsIStackFrame> caller = mCaller;
+    nsCOMPtr<nsIStackFrame153> caller = mCaller;
     return caller.forget();
   }
 
-  nsCOMPtr<nsIStackFrame> caller =
+  nsCOMPtr<nsIStackFrame153> caller =
       callerObj ? new JSStackFrame(callerObj) : nullptr;
 
   if (canCache) {
@@ -649,11 +738,18 @@ already_AddRefed<nsIStackFrame> JSStackFrame::GetCaller(JSContext* aCx) {
 
 NS_IMETHODIMP
 JSStackFrame::GetFormattedStackXPCOM(JSContext* aCx, nsAString& aStack) {
-  GetFormattedStack(aCx, aStack);
+  GetFormattedStackInfallible(aCx, aStack);
   return NS_OK;
 }
 
-void JSStackFrame::GetFormattedStack(JSContext* aCx, nsAString& aStack) {
+NS_IMETHODIMP
+JSStackFrame::GetFormattedStack(JSContext* aCx, nsAString& aStack) {
+  GetFormattedStackInfallible(aCx, aStack);
+  return NS_OK;
+}
+
+void JSStackFrame::GetFormattedStackInfallible(JSContext* aCx,
+                                               nsAString& aStack) {
   if (!mStack) {
     aStack.Truncate();
     return;
@@ -703,11 +799,17 @@ NS_IMETHODIMP JSStackFrame::GetNativeSavedFrame(
 
 NS_IMETHODIMP
 JSStackFrame::ToStringXPCOM(JSContext* aCx, nsACString& _retval) {
-  ToString(aCx, _retval);
+  ToStringInfallible(aCx, _retval);
   return NS_OK;
 }
 
-void JSStackFrame::ToString(JSContext* aCx, nsACString& _retval) {
+NS_IMETHODIMP
+JSStackFrame::ToString(JSContext* aCx, nsACString& _retval) {
+  ToStringInfallible(aCx, _retval);
+  return NS_OK;
+}
+
+void JSStackFrame::ToStringInfallible(JSContext* aCx, nsACString& _retval) {
   _retval.Truncate();
 
   nsCString filename;
@@ -718,7 +820,7 @@ void JSStackFrame::ToString(JSContext* aCx, nsACString& _retval) {
   }
 
   nsString funname;
-  GetName(aCx, funname);
+  GetNameInfallible(aCx, funname);
 
   if (funname.IsEmpty()) {
     funname.AssignLiteral("<TOP_LEVEL>");
@@ -731,8 +833,8 @@ void JSStackFrame::ToString(JSContext* aCx, nsACString& _retval) {
                        NS_ConvertUTF16toUTF8(funname).get(), lineno);
 }
 
-already_AddRefed<nsIStackFrame> CreateStack(JSContext* aCx,
-                                            JS::StackCapture&& aCaptureMode) {
+already_AddRefed<nsIStackFrame153> CreateStack(
+    JSContext* aCx, JS::StackCapture&& aCaptureMode) {
   JS::Rooted<JSObject*> stack(aCx);
   if (!JS::CaptureCurrentStack(aCx, &stack, std::move(aCaptureMode))) {
     return nullptr;
@@ -741,8 +843,8 @@ already_AddRefed<nsIStackFrame> CreateStack(JSContext* aCx,
   return CreateStack(aCx, stack);
 }
 
-already_AddRefed<nsIStackFrame> CreateStack(JSContext* aCx,
-                                            JS::Handle<JSObject*> aStack) {
+already_AddRefed<nsIStackFrame153> CreateStack(JSContext* aCx,
+                                               JS::Handle<JSObject*> aStack) {
   if (aStack) {
     return MakeAndAddRef<JSStackFrame>(aStack);
   }

@@ -214,7 +214,7 @@ void ChromeUtils::ReleaseAssert(GlobalObject& aGlobal, bool aCondition,
   nsAutoCString filename;
   uint32_t lineNo = 0;
 
-  if (nsCOMPtr<nsIStackFrame> location = GetCurrentJSStack(1)) {
+  if (nsCOMPtr<nsIStackFrame153> location = GetCurrentJSStack(1)) {
     location->GetFilename(aGlobal.Context(), filename);
     lineNo = location->GetLineNumber(aGlobal.Context());
   } else {

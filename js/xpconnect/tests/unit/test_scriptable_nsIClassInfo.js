@@ -5,10 +5,10 @@ add_task(function () {
   class TestClass {
     QueryInterface = ChromeUtils.generateQI([
       "nsIXPCTestInterfaceA",
-      "nsIClassInfo",
+      "nsIClassInfo153",
     ]);
 
-    interfaces = [Ci.nsIXPCTestInterfaceA, Ci.nsIClassInfo, Ci.nsISupports];
+    interfaces = [Ci.nsIXPCTestInterfaceA, Ci.nsIClassInfo153, Ci.nsISupports];
     contractID = "@mozilla.org/test/class;1";
     classDescription = "description";
     classID = Components.ID("{4da556d4-00fa-451a-a280-d2aec7c5f265}");
@@ -19,7 +19,10 @@ add_task(function () {
 
   let instance = new TestClass();
   Assert.ok(instance, "can create an instance");
-  Assert.ok(instance.QueryInterface(Ci.nsIClassInfo), "can QI to nsIClassInfo");
+  Assert.ok(
+    instance.QueryInterface(Ci.nsIClassInfo153),
+    "can QI to nsIClassInfo153"
+  );
 
   let registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
   registrar.registerFactory(

@@ -932,7 +932,8 @@ nsresult XPCWrappedNative::InitTearOff(JSContext* cx,
   }
 
   // Guard against trying to build a tearoff for a shared nsIClassInfo.
-  if (iid->Equals(NS_GET_IID(nsIClassInfo))) {
+  if (iid->Equals(NS_GET_IID(nsIClassInfo)) ||
+      iid->Equals(NS_GET_IID(nsIClassInfo153))) {
     nsCOMPtr<nsISupports> alternate_identity(do_QueryInterface(qiResult));
     if (alternate_identity.get() != identity) {
       aTearOff->SetInterface(nullptr);

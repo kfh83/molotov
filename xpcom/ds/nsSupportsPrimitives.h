@@ -11,6 +11,22 @@
 
 /***************************************************************************/
 
+class nsSupportsID final : public nsISupportsID {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSISUPPORTSPRIMITIVE
+  NS_DECL_NSISUPPORTSID
+
+  nsSupportsID() = default;
+
+ private:
+  ~nsSupportsID() { free(mData); }
+
+  nsID* mData = nullptr;
+};
+
+/***************************************************************************/
+
 class nsSupportsCString final : public nsISupportsCString {
  public:
   NS_DECL_ISUPPORTS

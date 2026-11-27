@@ -8,13 +8,91 @@
 #include "nsISupports.idl"
 
 [ptr] native JSContext(JSContext);
-native StackFrameRef(already_AddRefed<nsIStackFrame>);
+native StackFrameRef(already_AddRefed<nsIStackFrame153>);
 
 [scriptable, builtinclass, uuid(28bfb2a2-5ea6-4738-918b-049dc4d51f0b)]
 interface nsIStackFrame : nsISupports
 {
+    // see nsIProgrammingLanguage for list of language consts
+    readonly attribute uint32_t                language;
+    readonly attribute AUTF8String             languageName;
+    [implicit_jscontext]
+    readonly attribute AString                 filename;
+    [implicit_jscontext]
+    readonly attribute AString                 name;
+    // Valid line numbers begin at '1'. '0' indicates unknown.
+    [implicit_jscontext]
+    readonly attribute int32_t                 lineNumber;
+    [implicit_jscontext]
+    readonly attribute int32_t                 columnNumber;
+    readonly attribute AUTF8String             sourceLine;
+    [implicit_jscontext]
+    readonly attribute AString                 asyncCause;
+    [implicit_jscontext]
+    readonly attribute nsIStackFrame           asyncCaller;
+    [implicit_jscontext]
+    readonly attribute nsIStackFrame           caller;
+
+    // Returns a formatted stack string that looks like the sort of
+    // string that would be returned by .stack on JS Error objects.
+    // Only works on JS-language stack frames.
+    [implicit_jscontext]
+    readonly attribute AString                 formattedStack;
+
+    // Returns the underlying SavedFrame object for native JavaScript stacks,
+    // or null if this is not a native JavaScript stack frame.
+    readonly attribute jsval                   nativeSavedFrame;
+
+    [implicit_jscontext]
+    AUTF8String toString();
+};
+
+[scriptable, builtinclass, uuid(4371b5bf-6845-487f-8d9d-3f1e4a9badd2)]
+interface nsIException : nsISupports
+{
+    // A custom message set by the thrower.
+    [binaryname(MessageMoz)] readonly attribute AUTF8String message;
+    // The nsresult associated with this exception.
+    readonly attribute nsresult                result;
+    // The name of the error code (ie, a string repr of |result|)
+    readonly attribute AUTF8String             name;
+
+    // Filename location.  This is the location that caused the
+    // error, which may or may not be a source file location.
+    // For example, standard language errors would generally have
+    // the same location as their top stack entry.  File
+    // parsers may put the location of the file they were parsing,
+    // etc.
+
+    // null indicates "no data"
+    [implicit_jscontext]
+    readonly attribute AString                 filename;
+    // Valid line numbers begin at '1'. '0' indicates unknown.
+    [implicit_jscontext]
+    readonly attribute uint32_t                lineNumber;
+    // Valid column numbers begin at 0.
+    // We don't have an unambiguous indicator for unknown.
+    readonly attribute uint32_t                columnNumber;
+
+    // A stack trace, if available.
+    readonly attribute nsIStackFrame           location;
+
+    // Arbitary data for the implementation.
+    readonly attribute nsISupports             data;
+
+    // A generic formatter - make it suitable to print, etc.
+    [implicit_jscontext]
+    AUTF8String toString();
+};
+
+/**
+ * nsIStackFrame as later versions declare it, with infallible C++ getters.
+ */
+[scriptable, builtinclass, uuid(8b2eb293-d6a8-4ba2-9b09-157c86b2dd58)]
+interface nsIStackFrame153 : nsISupports
+{
     [implicit_jscontext, binaryname(FilenameXPCOM)]
-    readonly attribute AUTF8String             filename;
+    readonly attribute AUTF8String             filename153;
     [implicit_jscontext, binaryname(NameXPCOM)]
     readonly attribute AString                 name;
     // Unique identifier of the script source for the frame, or zero.
@@ -28,9 +106,9 @@ interface nsIStackFrame : nsISupports
     [implicit_jscontext, binaryname(AsyncCauseXPCOM)]
     readonly attribute AString                 asyncCause;
     [implicit_jscontext, binaryname(AsyncCallerXPCOM)]
-    readonly attribute nsIStackFrame           asyncCaller;
+    readonly attribute nsIStackFrame153        asyncCaller153;
     [implicit_jscontext, binaryname(CallerXPCOM)]
-    readonly attribute nsIStackFrame           caller;
+    readonly attribute nsIStackFrame153        caller153;
 
     // Returns a formatted stack string that looks like the sort of
     // string that would be returned by .stack on JS Error objects.
@@ -48,7 +126,7 @@ interface nsIStackFrame : nsISupports
     // Infallible things to be called from C++.
     [notxpcom, nostdcall]
     void getFilename(in JSContext aCx, out AUTF8String aFilename);
-    [notxpcom, nostdcall]
+    [notxpcom, nostdcall, binaryname(GetNameInfallible)]
     void getName(in JSContext aCx, out AString aName);
     [notxpcom, nostdcall]
     int32_t getSourceId(in JSContext aCx);
@@ -56,23 +134,24 @@ interface nsIStackFrame : nsISupports
     int32_t getLineNumber(in JSContext aCx);
     [notxpcom, nostdcall]
     int32_t getColumnNumber(in JSContext aCx);
-    [notxpcom, nostdcall]
+    [notxpcom, nostdcall, binaryname(GetAsyncCauseInfallible)]
     void getAsyncCause(in JSContext aCx, out AString aAsyncCause);
     [notxpcom, nostdcall]
     StackFrameRef getAsyncCaller(in JSContext aCx);
     [notxpcom, nostdcall]
     StackFrameRef getCaller(in JSContext aCx);
-    [notxpcom, nostdcall]
+    [notxpcom, nostdcall, binaryname(GetFormattedStackInfallible)]
     void getFormattedStack(in JSContext aCx, out AString aFormattedStack);
-    [notxpcom, nostdcall, binaryname(ToString)]
+    [notxpcom, nostdcall]
     void toStringInfallible(in JSContext aCx, out AUTF8String aString);
 };
 
-// This interface only exists because of all the JS consumers doing
-// "instanceof Ci.nsIException".  We should switch them to something else and
-// get rid of it; bug 1435856 tracks that.  C++ code should NOT use this; use
-// mozilla::dom::Exception instead.
-[scriptable, builtinclass, uuid(4371b5bf-6845-487f-8d9d-3f1e4a9badd2)]
-interface nsIException : nsISupports
+/**
+ * nsIException as later versions declare it: empty, only for JS consumers
+ * doing "instanceof". The nsIException pointer answers for it (same vtable
+ * prefix).
+ */
+[scriptable, builtinclass, uuid(094d43b8-3d9d-48de-b936-034aeab3f696)]
+interface nsIException153 : nsISupports
 {
 };

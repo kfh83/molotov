@@ -222,7 +222,7 @@ class ConsoleCallData final {
   //     we're created on main thread.
   Maybe<ConsoleStackEntry> mTopStackFrame MOZ_GUARDED_BY(mMutex);
   Maybe<nsTArray<ConsoleStackEntry>> mReifiedStack MOZ_GUARDED_BY(mMutex);
-  nsCOMPtr<nsIStackFrame> mStack MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIStackFrame153> mStack MOZ_GUARDED_BY(mMutex);
 
  private:
   ~ConsoleCallData() = default;
@@ -1251,7 +1251,7 @@ void Console::CountReset(const GlobalObject& aGlobal, const nsAString& aLabel) {
 
 namespace {
 
-void StackFrameToStackEntry(JSContext* aCx, nsIStackFrame* aStackFrame,
+void StackFrameToStackEntry(JSContext* aCx, nsIStackFrame153* aStackFrame,
                             ConsoleStackEntry& aStackEntry) {
   MOZ_ASSERT(aStackFrame);
 
@@ -1260,24 +1260,24 @@ void StackFrameToStackEntry(JSContext* aCx, nsIStackFrame* aStackFrame,
   aStackEntry.mLineNumber = aStackFrame->GetLineNumber(aCx);
   aStackEntry.mColumnNumber = aStackFrame->GetColumnNumber(aCx);
 
-  aStackFrame->GetName(aCx, aStackEntry.mFunctionName);
+  aStackFrame->GetNameInfallible(aCx, aStackEntry.mFunctionName);
 
   nsString cause;
-  aStackFrame->GetAsyncCause(aCx, cause);
+  aStackFrame->GetAsyncCauseInfallible(aCx, cause);
   if (!cause.IsEmpty()) {
     aStackEntry.mAsyncCause.Construct(cause);
   }
 }
 
-void ReifyStack(JSContext* aCx, nsIStackFrame* aStack,
+void ReifyStack(JSContext* aCx, nsIStackFrame153* aStack,
                 nsTArray<ConsoleStackEntry>& aRefiedStack) {
-  nsCOMPtr<nsIStackFrame> stack(aStack);
+  nsCOMPtr<nsIStackFrame153> stack(aStack);
 
   while (stack) {
     ConsoleStackEntry& data = *aRefiedStack.AppendElement();
     StackFrameToStackEntry(aCx, stack, data);
 
-    nsCOMPtr<nsIStackFrame> caller = stack->GetCaller(aCx);
+    nsCOMPtr<nsIStackFrame153> caller = stack->GetCaller(aCx);
 
     if (!caller) {
       caller = stack->GetAsyncCaller(aCx);
@@ -1391,7 +1391,7 @@ void Console::MethodInternal(JSContext* aCx, MethodName aMethodName,
       ShouldIncludeStackTrace(aMethodName)
           ? JS::StackCapture(JS::MaxFrames(DEFAULT_MAX_STACKTRACE_DEPTH))
           : JS::StackCapture(JS::FirstSubsumedFrame(aCx));
-  nsCOMPtr<nsIStackFrame> stack = CreateStack(aCx, std::move(captureMode));
+  nsCOMPtr<nsIStackFrame153> stack = CreateStack(aCx, std::move(captureMode));
 
   if (stack) {
     callData->mTopStackFrame.emplace();
@@ -1509,7 +1509,7 @@ void Console::MethodInternal(JSContext* aCx, MethodName aMethodName,
       };
 
       uint64_t innerID = 0;
-      nsCOMPtr<nsIStackFrame> frame = callData->mStack;
+      nsCOMPtr<nsIStackFrame153> frame = callData->mStack;
       while (frame) {
         JS::Rooted<JS::Value> savedFrame(aCx);
         frame->GetNativeSavedFrame(&savedFrame);
@@ -1587,8 +1587,8 @@ MainThreadConsoleData* Console::GetOrCreateMainThreadData() {
 // We store information to lazily compute the stack in the reserved slots of
 // LazyStackGetter.  The first slot always stores a JS object: it's either the
 // JS wrapper of the nsIStackFrame or the actual reified stack representation.
-// The second slot is a PrivateValue() holding an nsIStackFrame* when we haven't
-// reified the stack yet, or an UndefinedValue() otherwise.
+// The second slot is a PrivateValue() holding an nsIStackFrame153* when we
+// haven't reified the stack yet, or an UndefinedValue() otherwise.
 enum { SLOT_STACKOBJ, SLOT_RAW_STACK };
 
 bool LazyStackGetter(JSContext* aCx, unsigned aArgc, JS::Value* aVp) {
@@ -1602,7 +1602,7 @@ bool LazyStackGetter(JSContext* aCx, unsigned aArgc, JS::Value* aVp) {
     return true;
   }
 
-  nsIStackFrame* stack = reinterpret_cast<nsIStackFrame*>(v.toPrivate());
+  nsIStackFrame153* stack = reinterpret_cast<nsIStackFrame153*>(v.toPrivate());
   nsTArray<ConsoleStackEntry> reifiedStack;
   ReifyStack(aCx, stack, reifiedStack);
 
@@ -2877,7 +2877,7 @@ void Console::StringifyElement(Element* aElement, nsAString& aOut) {
 void Console::LogToMozLog(JSContext* aCx, MethodName aMethodName,
                           const nsAString& aMethodString,
                           const Sequence<JS::Value>& aData,
-                          nsIStackFrame* aStack,
+                          nsIStackFrame153* aStack,
                           DOMHighResTimeStamp aMonotonicTimer) {
   nsString message = GetDumpMessage(aCx, aMethodName, aMethodString, aData,
                                     aStack, aMonotonicTimer, true);
@@ -2889,7 +2889,7 @@ void Console::LogToMozLog(JSContext* aCx, MethodName aMethodName,
 void Console::MaybeExecuteDumpFunction(JSContext* aCx, MethodName aMethodName,
                                        const nsAString& aMethodString,
                                        const Sequence<JS::Value>& aData,
-                                       nsIStackFrame* aStack,
+                                       nsIStackFrame153* aStack,
                                        DOMHighResTimeStamp aMonotonicTimer) {
   if (!mDumpFunction && !mDumpToStdout) {
     return;
@@ -2903,7 +2903,7 @@ void Console::MaybeExecuteDumpFunction(JSContext* aCx, MethodName aMethodName,
 nsString Console::GetDumpMessage(JSContext* aCx, MethodName aMethodName,
                                  const nsAString& aMethodString,
                                  const Sequence<JS::Value>& aData,
-                                 nsIStackFrame* aStack,
+                                 nsIStackFrame153* aStack,
                                  DOMHighResTimeStamp aMonotonicTimer,
                                  bool aIsForMozLog) {
   nsString message;
@@ -2974,7 +2974,7 @@ nsString Console::GetDumpMessage(JSContext* aCx, MethodName aMethodName,
   // "jsstacks".
   if (!aIsForMozLog || mLogModule->GetLogJSStacks()) {
     // aStack can be null.
-    nsCOMPtr<nsIStackFrame> stack(aStack);
+    nsCOMPtr<nsIStackFrame153> stack(aStack);
 
     while (stack) {
       nsAutoCString filename;
@@ -2987,12 +2987,12 @@ nsString Console::GetDumpMessage(JSContext* aCx, MethodName aMethodName,
       message.AppendLiteral(" ");
 
       nsAutoString functionName;
-      stack->GetName(aCx, functionName);
+      stack->GetNameInfallible(aCx, functionName);
 
       message.Append(functionName);
       message.AppendLiteral("\n");
 
-      nsCOMPtr<nsIStackFrame> caller = stack->GetCaller(aCx);
+      nsCOMPtr<nsIStackFrame153> caller = stack->GetCaller(aCx);
 
       if (!caller) {
         caller = stack->GetAsyncCaller(aCx);

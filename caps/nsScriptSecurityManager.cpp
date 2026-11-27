@@ -1473,7 +1473,7 @@ nsScriptSecurityManager::CanCreateWrapper(JSContext* cx, const nsIID& aIID,
   NS_ConvertUTF8toUTF16 originUTF16(originUTF8);
   nsAutoCString classInfoNameUTF8;
   if (aClassInfo) {
-    aClassInfo->GetClassDescription(classInfoNameUTF8);
+    aClassInfo->GetClassDescription(getter_Copies(classInfoNameUTF8));
   }
   if (classInfoNameUTF8.IsEmpty()) {
     classInfoNameUTF8.AssignLiteral("UnnamedClass");

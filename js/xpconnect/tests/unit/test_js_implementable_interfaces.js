@@ -21,6 +21,7 @@ const INTERFACES = [
   "nsIXPCComponents_utils_Sandbox",
   "xpcIJSWeakReference",
   "nsISupportsPrimitive",
+  "nsISupportsPrimitive153",
   "nsISupportsID",
   "nsISupportsCString",
   "nsISupportsString",

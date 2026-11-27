@@ -2386,7 +2386,8 @@ void nsSocketTransport::IsLocal(bool* aIsLocal) {
 // xpcom api
 
 NS_IMPL_ISUPPORTS(nsSocketTransport, nsISocketTransport, nsITransport,
-                  nsIDNSListener, nsIClassInfo, nsIInterfaceRequestor)
+                  nsIDNSListener, nsIClassInfo, nsIClassInfo153,
+                  nsIInterfaceRequestor)
 NS_IMPL_CI_INTERFACE_GETTER(nsSocketTransport, nsISocketTransport, nsITransport,
                             nsIDNSListener, nsIInterfaceRequestor)
 

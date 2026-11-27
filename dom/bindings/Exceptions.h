@@ -13,7 +13,7 @@
 #include "jspubtd.h"
 #include "nsString.h"
 
-class nsIStackFrame;
+class nsIStackFrame153;
 class nsPIDOMWindowInner;
 template <class T>
 struct already_AddRefed;
@@ -44,18 +44,18 @@ already_AddRefed<Exception> CreateException(nsresult aRv,
 // aMaxDepth can be used to define a maximal depth for the stack trace. If the
 // value is -1, a default maximal depth will be selected.  Will return null if
 // there is no JS stack right now.
-already_AddRefed<nsIStackFrame> GetCurrentJSStack(int32_t aMaxDepth = -1);
+already_AddRefed<nsIStackFrame153> GetCurrentJSStack(int32_t aMaxDepth = -1);
 
 // Internal stuff not intended to be widely used.
 namespace exceptions {
 
-already_AddRefed<nsIStackFrame> CreateStack(JSContext* aCx,
-                                            JS::StackCapture&& aCaptureMode);
+already_AddRefed<nsIStackFrame153> CreateStack(
+    JSContext* aCx, JS::StackCapture&& aCaptureMode);
 
 // Like the above, but creates a JSStackFrame wrapper for an existing
 // JS::SavedFrame object, passed as aStack.
-already_AddRefed<nsIStackFrame> CreateStack(JSContext* aCx,
-                                            JS::Handle<JSObject*> aStack);
+already_AddRefed<nsIStackFrame153> CreateStack(JSContext* aCx,
+                                               JS::Handle<JSObject*> aStack);
 
 }  // namespace exceptions
 }  // namespace mozilla::dom

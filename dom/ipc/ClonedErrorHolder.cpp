@@ -106,7 +106,7 @@ void ClonedErrorHolder::Init(JSContext* aCx, JS::Handle<JSObject*> aError,
 
     mResult = nsresult(exn->Result());
 
-    if (nsCOMPtr<nsIStackFrame> frame = exn->GetLocation()) {
+    if (nsCOMPtr<nsIStackFrame153> frame = exn->GetLocation153()) {
       JS::Rooted<JS::Value> value(aCx);
       frame->GetNativeSavedFrame(&value);
       if (value.isObject()) {
@@ -332,7 +332,7 @@ bool ClonedErrorHolder::ToErrorValue(JSContext* aCx,
     return true;
   }
 
-  nsCOMPtr<nsIStackFrame> frame(exceptions::CreateStack(aCx, stack));
+  nsCOMPtr<nsIStackFrame153> frame(exceptions::CreateStack(aCx, stack));
 
   RefPtr<Exception> exn;
   if (mType == Type::Exception) {

@@ -2075,7 +2075,7 @@ static nsresult AssembleSandboxMemoryReporterName(JSContext* cx,
   NS_ENSURE_TRUE(cc, NS_ERROR_INVALID_ARG);
 
   // Get the current source info from xpc.
-  nsCOMPtr<nsIStackFrame> frame = dom::GetCurrentJSStack();
+  nsCOMPtr<nsIStackFrame153> frame = dom::GetCurrentJSStack();
 
   // Append the caller's location information.
   if (frame) {

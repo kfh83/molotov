@@ -16,7 +16,7 @@ function run_test() {
     Ci.nsIObserverService.number
   );
 
-  const ifaces = Services.obs.QueryInterface(Ci.nsIClassInfo).interfaces;
+  const ifaces = Services.obs.QueryInterface(Ci.nsIClassInfo153).interfaces;
   Assert.equal(ifaces[0].number, Ci.nsIObserverService153.number);
   Assert.equal(ifaces[1].number, Ci.nsIObserverService.number);
 

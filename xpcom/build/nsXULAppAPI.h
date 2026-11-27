@@ -231,13 +231,23 @@ nsresult XRE_GetBinaryPath(nsIFile** aResult);
  *
  * NS_EXTENSION_LOCATION excludes binary XPCOM components but allows other
  * manifest instructions.
+ *
+ * NS_BOOTSTRAPPED_LOCATION is a restartless add-on registered at runtime; it
+ * may only use chrome registration instructions.
  */
 enum NSLocationType {
   NS_APP_LOCATION,
   NS_EXTENSION_LOCATION,
+  NS_BOOTSTRAPPED_LOCATION,
 };
 
 nsresult XRE_AddManifestLocation(NSLocationType aType, nsIFile* aLocation);
+
+/**
+ * Like XRE_AddManifestLocation, except that aLocation must be a zip archive
+ * with a manifest named chrome.manifest at its root.
+ */
+nsresult XRE_AddJarManifestLocation(NSLocationType aType, nsIFile* aLocation);
 
 /**
  * Parse an INI file (application.ini or override.ini) into an existing

@@ -966,7 +966,9 @@ add_task(async function checkAllTheFiles() {
   // Wait for all manifest to be parsed
   await PerfTestHelpers.throttledMapPromises(manifestURIs, parseManifest);
 
-  for (let esModule of Components.manager.getComponentESModules()) {
+  for (let esModule of Components.manager
+    .QueryInterface(Ci.nsIComponentManager153)
+    .getComponentESModules()) {
     gReferencesFromCode.set(esModule, null);
   }
 

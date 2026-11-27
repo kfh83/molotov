@@ -18,7 +18,7 @@
 class nsIConsoleAPIStorage;
 class nsIGlobalObject;
 class nsPIDOMWindowInner;
-class nsIStackFrame;
+class nsIStackFrame153;
 
 namespace mozilla::dom {
 
@@ -361,21 +361,21 @@ class Console final : public nsIObserver, public nsSupportsWeakReference {
   MOZ_CAN_RUN_SCRIPT
   void LogToMozLog(JSContext* aCx, MethodName aMethodName,
                    const nsAString& aMethodString,
-                   const Sequence<JS::Value>& aData, nsIStackFrame* aStack,
+                   const Sequence<JS::Value>& aData, nsIStackFrame153* aStack,
                    DOMHighResTimeStamp aMonotonicTimer);
 
   MOZ_CAN_RUN_SCRIPT
   void MaybeExecuteDumpFunction(JSContext* aCx, MethodName aMethodName,
                                 const nsAString& aMethodString,
                                 const Sequence<JS::Value>& aData,
-                                nsIStackFrame* aStack,
+                                nsIStackFrame153* aStack,
                                 DOMHighResTimeStamp aMonotonicTimer);
 
   MOZ_CAN_RUN_SCRIPT
   nsString GetDumpMessage(JSContext* aCx, MethodName aMethodName,
                           const nsAString& aMethodString,
                           const Sequence<JS::Value>& aData,
-                          nsIStackFrame* aStack,
+                          nsIStackFrame153* aStack,
                           DOMHighResTimeStamp aMonotonicTimer,
                           bool aIsForMozLog);
 

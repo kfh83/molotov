@@ -133,6 +133,10 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(Exception)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(Exception)
   NS_INTERFACE_MAP_ENTRY(nsIException)
+  // nsIException153 is empty, so the nsIException pointer answers for it.
+  if (aIID.Equals(NS_GET_IID(nsIException153))) {
+    foundInterface = static_cast<nsIException*>(this);
+  } else
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 
@@ -144,7 +148,7 @@ NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE_WITH_JS_MEMBERS(Exception,
                                                       (mThrownJSVal))
 
 Exception::Exception(const nsACString& aMessage, nsresult aResult,
-                     const nsACString& aName, nsIStackFrame* aLocation,
+                     const nsACString& aName, nsIStackFrame153* aLocation,
                      nsISupports* aData)
     : mMessage(aMessage),
       mResult(aResult),
@@ -224,7 +228,76 @@ void Exception::GetFilename(JSContext* aCx, nsACString& aFilename) {
   aFilename.Truncate();
 }
 
-void Exception::ToString(JSContext* aCx, nsACString& _retval) {
+NS_IMETHODIMP
+Exception::GetMessageMoz(nsACString& aMessage) {
+  aMessage.Assign(mMessage);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::GetResult(nsresult* aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = mResult;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::GetName(nsACString& aName) {
+  if (!mName.IsEmpty()) {
+    aName.Assign(mName);
+  } else {
+    aName.Truncate();
+
+    const char* name = nullptr;
+    nsXPCException::NameAndFormatForNSResult(mResult, &name, nullptr);
+
+    if (name) {
+      aName.Assign(name);
+    }
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::GetFilename(JSContext* aCx, nsAString& aFilename) {
+  nsAutoCString filename;
+  GetFilename(aCx, filename);
+  CopyUTF8toUTF16(filename, aFilename);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::GetLineNumber(JSContext* aCx, uint32_t* aLineNumber) {
+  NS_ENSURE_ARG_POINTER(aLineNumber);
+  *aLineNumber = LineNumber(aCx);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::GetColumnNumber(uint32_t* aColumnNumber) {
+  NS_ENSURE_ARG_POINTER(aColumnNumber);
+  *aColumnNumber = 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::GetLocation(nsIStackFrame** aLocation) {
+  NS_ENSURE_ARG_POINTER(aLocation);
+  *aLocation = GetLocation().take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::GetData(nsISupports** aData) {
+  NS_ENSURE_ARG_POINTER(aData);
+  nsCOMPtr<nsISupports> data = mData;
+  data.forget(aData);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Exception::ToString(JSContext* aCx, nsACString& _retval) {
   static const char defaultMsg[] = "<no message>";
   static const char defaultLocation[] = "<unknown>";
   static const char format[] = "[Exception... \"%s\"  nsresult: \"0x%" PRIx32
@@ -234,7 +307,7 @@ void Exception::ToString(JSContext* aCx, nsACString& _retval) {
 
   if (mLocation) {
     // we need to free this if it does not fail
-    mLocation->ToString(aCx, location);
+    mLocation->ToStringInfallible(aCx, location);
   }
 
   if (location.IsEmpty()) {
@@ -256,6 +329,7 @@ void Exception::ToString(JSContext* aCx, nsACString& _retval) {
   _retval.Truncate();
   _retval.AppendPrintf(format, msg, static_cast<uint32_t>(mResult), resultName,
                        location.get(), data);
+  return NS_OK;
 }
 
 JSObject* Exception::WrapObject(JSContext* cx,
@@ -294,7 +368,12 @@ uint32_t Exception::ColumnNumber(JSContext* aCx) const {
 }
 
 already_AddRefed<nsIStackFrame> Exception::GetLocation() const {
-  nsCOMPtr<nsIStackFrame> location = mLocation;
+  nsCOMPtr<nsIStackFrame> location = do_QueryInterface(mLocation);
+  return location.forget();
+}
+
+already_AddRefed<nsIStackFrame153> Exception::GetLocation153() const {
+  nsCOMPtr<nsIStackFrame153> location = mLocation;
   return location.forget();
 }
 
@@ -302,7 +381,7 @@ nsISupports* Exception::GetData() const { return mData; }
 
 void Exception::GetStack(JSContext* aCx, nsAString& aStack) const {
   if (mLocation) {
-    mLocation->GetFormattedStack(aCx, aStack);
+    mLocation->GetFormattedStackInfallible(aCx, aStack);
   }
 }
 
@@ -314,13 +393,14 @@ void Exception::Stringify(JSContext* aCx, nsString& retval) {
 
 DOMException::DOMException(nsresult aRv, const nsACString& aMessage,
                            const nsACString& aName, uint16_t aCode,
-                           nsIStackFrame* aLocation)
+                           nsIStackFrame153* aLocation)
     : Exception(aMessage, aRv, aName, aLocation, nullptr), mCode(aCode) {}
 DOMException::DOMException(nsresult aRv, nsCString&& aMessage,
                            nsCString&& aName, uint16_t aCode)
     : Exception(std::move(aMessage), aRv, std::move(aName)), mCode(aCode) {}
 
-void DOMException::ToString(JSContext* aCx, nsACString& aReturn) {
+NS_IMETHODIMP
+DOMException::ToString(JSContext* aCx, nsACString& aReturn) {
   aReturn.Truncate();
 
   static const char defaultMsg[] = "<no message>";
@@ -341,6 +421,7 @@ void DOMException::ToString(JSContext* aCx, nsACString& aReturn) {
 
   aReturn.AppendPrintf(format, msg, mCode, static_cast<uint32_t>(mResult),
                        resultName, location.get());
+  return NS_OK;
 }
 
 void DOMException::GetName(nsString& retval) { CopyUTF8toUTF16(mName, retval); }

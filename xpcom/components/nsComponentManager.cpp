@@ -57,6 +57,9 @@
 #include "mozilla/Logging.h"
 #include "LogModulePrefWatcher.h"
 #include "xpcpublic.h"
+#include "nsArrayEnumerator.h"
+#include "nsIChromeRegistry.h"
+#include "nsStringEnumerator.h"
 
 #ifdef MOZ_MEMORY
 #  include "mozmemory.h"
@@ -519,7 +522,7 @@ static void DoRegisterManifest(NSLocationType aType, FileLocation& aFile,
   if (result.isOk()) {
     nsCString buf(result.unwrap());
     ParseManifest(aType, aFile, buf.BeginWriting(), aChromeOnly);
-  } else {
+  } else if (NS_BOOTSTRAPPED_LOCATION != aType) {
     nsCString uri;
     aFile.GetURIString(uri);
     LogMessage("Could not read chrome manifest '%s'.", uri.get());
@@ -748,7 +751,8 @@ nsComponentManagerImpl::~nsComponentManagerImpl() {
 }
 
 NS_IMPL_ISUPPORTS(nsComponentManagerImpl, nsIComponentManager,
-                  nsIServiceManager, nsIComponentRegistrar,
+                  nsIComponentManager153, nsIServiceManager,
+                  nsIComponentRegistrar, nsIComponentRegistrar153,
                   nsISupportsWeakReference, nsIInterfaceRequestor,
                   nsIMemoryReporter)
 
@@ -1427,6 +1431,27 @@ nsComponentManagerImpl::AutoRegister(nsIFile* aLocation) {
 }
 
 NS_IMETHODIMP
+nsComponentManagerImpl::AutoUnregister(nsIFile* aLocation) {
+  NS_ERROR("AutoUnregister not implemented.");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsComponentManagerImpl::RegisterFactoryLocation(
+    const nsCID& aCID, const char* aClassName, const char* aContractID,
+    nsIFile* aFile, const char* aLoaderStr, const char* aType) {
+  NS_ERROR("RegisterFactoryLocation not implemented.");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsComponentManagerImpl::UnregisterFactoryLocation(const nsCID& aCID,
+                                                  nsIFile* aFile) {
+  NS_ERROR("UnregisterFactoryLocation not implemented.");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
 nsComponentManagerImpl::IsCIDRegistered(const nsCID& aClass, bool* aResult) {
   *aResult = LookupByCID(aClass).isSome();
   return NS_OK;
@@ -1456,6 +1481,54 @@ nsComponentManagerImpl::GetContractIDs(nsTArray<nsCString>& aResult) {
   }
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsComponentManagerImpl::EnumerateCIDs(nsISimpleEnumerator** aEnumerator) {
+  nsTArray<nsID> cids;
+  {
+    MonitorAutoLock lock(mLock);
+    for (const nsID* cid : mFactories.Keys()) {
+      cids.AppendElement(*cid);
+    }
+  }
+  for (const auto& module : gStaticModules) {
+    if (module.Active()) {
+      cids.AppendElement(module.CID());
+    }
+  }
+
+  nsCOMArray<nsISupports> array(cids.Length());
+  for (const nsID& cid : cids) {
+    RefPtr<nsSupportsID> wrapper = new nsSupportsID();
+    wrapper->SetData(&cid);
+    array.AppendObject(wrapper);
+  }
+  return NS_NewArrayEnumerator(aEnumerator, array);
+}
+
+NS_IMETHODIMP
+nsComponentManagerImpl::EnumerateContractIDs(
+    nsISimpleEnumerator** aEnumerator) {
+  auto array = MakeUnique<nsTArray<nsCString>>();
+  nsresult rv = GetContractIDs(*array);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  nsCOMPtr<nsIUTF8StringEnumerator> e;
+  rv = NS_NewAdoptingUTF8StringEnumerator(getter_AddRefs(e), array.release());
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  return CallQueryInterface(e, aEnumerator);
+}
+
+NS_IMETHODIMP
+nsComponentManagerImpl::CIDToContractID(const nsCID& aClass, char** aResult) {
+  NS_ERROR("CIDTOContractID not implemented");
+  return NS_ERROR_FACTORY_NOT_REGISTERED;
 }
 
 NS_IMETHODIMP
@@ -1626,10 +1699,11 @@ nsresult NS_GetComponentRegistrar(nsIComponentRegistrar** aResult) {
 
 NS_IMETHODIMP
 nsComponentManagerImpl::GetComponentESModules(
-    nsIUTF8StringEnumerator** aESModules) {
+    nsIUTF8StringEnumerator153** aESModules) {
   nsCOMPtr<nsIUTF8StringEnumerator> result =
       StaticComponents::GetComponentESModules();
-  result.forget(aESModules);
+  nsCOMPtr<nsIUTF8StringEnumerator153> result153 = do_QueryInterface(result);
+  result153.forget(aESModules);
   return NS_OK;
 }
 
@@ -1660,6 +1734,52 @@ nsComponentManagerImpl::GetManifestLocations(nsIArray** aLocations) {
   return NS_OK;
 }
 
+NS_IMETHODIMP
+nsComponentManagerImpl::AddBootstrappedManifestLocation(nsIFile* aLocation) {
+  nsString path;
+  nsresult rv = aLocation->GetPath(path);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  if (StringEndsWith(path, u".xpi"_ns)) {
+    return XRE_AddJarManifestLocation(NS_BOOTSTRAPPED_LOCATION, aLocation);
+  }
+
+  nsCOMPtr<nsIFile> manifest = CloneAndAppend(aLocation, "chrome.manifest"_ns);
+  return XRE_AddManifestLocation(NS_BOOTSTRAPPED_LOCATION, manifest);
+}
+
+NS_IMETHODIMP
+nsComponentManagerImpl::RemoveBootstrappedManifestLocation(
+    nsIFile* aLocation) {
+  nsCOMPtr<nsIChromeRegistry> cr = mozilla::services::GetChromeRegistry();
+  if (!cr) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsString path;
+  nsresult rv = aLocation->GetPath(path);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  ComponentLocation elem;
+  elem.type = NS_BOOTSTRAPPED_LOCATION;
+
+  if (StringEndsWith(path, u".xpi"_ns)) {
+    elem.location.Init(aLocation, "chrome.manifest"_ns);
+  } else {
+    nsCOMPtr<nsIFile> lf = CloneAndAppend(aLocation, "chrome.manifest"_ns);
+    elem.location.Init(lf);
+  }
+
+  // Remove reference.
+  sModuleLocations->RemoveElement(elem, ComponentLocationComparator());
+
+  return cr->CheckForNewChrome();
+}
+
 EXPORT_XPCOM_API(nsresult)
 XRE_AddManifestLocation(NSLocationType aType, nsIFile* aLocation) {
   nsComponentManagerImpl::InitializeModuleLocations();
@@ -1667,6 +1787,24 @@ XRE_AddManifestLocation(NSLocationType aType, nsIFile* aLocation) {
       nsComponentManagerImpl::sModuleLocations->AppendElement();
   c->type = aType;
   c->location.Init(aLocation);
+
+  if (nsComponentManagerImpl::gComponentManager &&
+      nsComponentManagerImpl::NORMAL ==
+          nsComponentManagerImpl::gComponentManager->mStatus) {
+    nsComponentManagerImpl::gComponentManager->RegisterManifest(
+        aType, c->location, false);
+  }
+
+  return NS_OK;
+}
+
+EXPORT_XPCOM_API(nsresult)
+XRE_AddJarManifestLocation(NSLocationType aType, nsIFile* aLocation) {
+  nsComponentManagerImpl::InitializeModuleLocations();
+  nsComponentManagerImpl::ComponentLocation* c =
+      nsComponentManagerImpl::sModuleLocations->AppendElement();
+  c->type = aType;
+  c->location.Init(aLocation, "chrome.manifest"_ns);
 
   if (nsComponentManagerImpl::gComponentManager &&
       nsComponentManagerImpl::NORMAL ==

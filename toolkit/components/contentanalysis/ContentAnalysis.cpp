@@ -1336,7 +1336,7 @@ ContentAnalysis::UrlFilterResult ContentAnalysis::FilterByUrlLists(
 
 NS_IMPL_ISUPPORTS(ContentAnalysisRequest, nsIContentAnalysisRequest);
 NS_IMPL_ISUPPORTS(ContentAnalysisResponse, nsIContentAnalysisResponse,
-                  nsIContentAnalysisResult, nsIClassInfo);
+                  nsIContentAnalysisResult, nsIClassInfo, nsIClassInfo153);
 NS_IMPL_CI_INTERFACE_GETTER(ContentAnalysisResponse, nsIContentAnalysisResponse,
                             nsIContentAnalysisResult);
 NS_IMPL_THREADSAFE_CI(ContentAnalysisResponse);

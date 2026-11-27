@@ -17,6 +17,82 @@ interface nsIXPCScriptable;
 interface nsIClassInfo : nsISupports
 {
     /**
+     * Get an ordered list of the interface ids that instances of the class 
+     * promise to implement. Note that nsISupports is an implicit member 
+     * of any such list and need not be included. 
+     *
+     * Should set *count = 0 and *array = null and return NS_OK if getting the 
+     * list is not supported.
+     */
+    void getInterfaces(out uint32_t count, 
+                       [array, size_is(count), retval] out nsIIDPtr array);
+
+    /**
+     * Return an object to assist XPConnect in supplying JavaScript-specific
+     * behavior to callers of the instance object, or null if not needed.
+     */
+    nsIXPCScriptable getScriptableHelper();
+
+    /**
+     * A contract ID through which an instance of this class can be created
+     * (or accessed as a service, if |flags & SINGLETON|), or null.
+     */
+    readonly attribute string   contractID;
+
+    /**
+     * A human readable string naming the class, or null.
+     */
+    readonly attribute string   classDescription;
+
+    /**
+     * A class ID through which an instance of this class can be created
+     * (or accessed as a service, if |flags & SINGLETON|), or null.
+     */
+    readonly attribute nsCIDPtr classID;
+
+    /**
+     * Bitflags for 'flags' attribute.
+     */
+    const uint32_t SINGLETON            = 1 << 0;
+    const uint32_t THREADSAFE           = 1 << 1;
+    const uint32_t MAIN_THREAD_ONLY     = 1 << 2;
+    const uint32_t DOM_OBJECT           = 1 << 3;
+    const uint32_t PLUGIN_OBJECT        = 1 << 4;
+    const uint32_t SINGLETON_CLASSINFO  = 1 << 5;
+
+    /**
+     * 'flags' attribute bitflag: whether objects of this type implement
+     * nsIContent.
+     */
+    const uint32_t CONTENT_NODE         = 1 << 6;
+
+    // The high order bit is RESERVED for consumers of these flags. 
+    // No implementor of this interface should ever return flags 
+    // with this bit set.
+    const uint32_t RESERVED             = 1 << 31;
+
+
+    readonly attribute uint32_t flags;
+
+    /**
+     * Also a class ID through which an instance of this class can be created
+     * (or accessed as a service, if |flags & SINGLETON|).  If the class does
+     * not have a CID, it should return NS_ERROR_NOT_AVAILABLE.  This attribute
+     * exists so C++ callers can avoid allocating and freeing a CID, as would
+     * happen if they used classID.
+     */
+    [noscript] readonly attribute nsCID classIDNoAlloc;
+
+};
+
+/**
+ * nsIClassInfo as later versions declare it, with the interfaces as an array
+ * and UTF-8 strings.
+ */
+[scriptable, uuid(2525d004-44a4-4195-9ffb-d92b6398e1ff)]
+interface nsIClassInfo153 : nsISupports
+{
+    /**
      * Returns a list of the interfaces which instances of this class promise
      * to implement. Note that nsISupports is an implicit member of any such
      * list, and need not be included.
@@ -33,12 +109,12 @@ interface nsIClassInfo : nsISupports
      * A contract ID through which an instance of this class can be created
      * (or accessed as a service, if |flags & SINGLETON|), or null/void.
      */
-    readonly attribute AUTF8String contractID;
+    [binaryname(ContractID)] readonly attribute AUTF8String contractID153;
 
     /**
      * A human readable string naming the class, or null/void.
      */
-    readonly attribute AUTF8String classDescription;
+    [binaryname(ClassDescription)] readonly attribute AUTF8String classDescription153;
 
     /**
      * A class ID through which an instance of this class can be created

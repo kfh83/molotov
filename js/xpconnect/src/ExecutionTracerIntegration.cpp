@@ -170,10 +170,10 @@ bool ExecutionTracerIntegration::WriteExceptionSummary(
   uint32_t column = exception->ColumnNumber(aCx);
   aWriter->writeUint32(column);
 
-  nsCOMPtr<nsIStackFrame> stack = exception->GetLocation();
+  nsCOMPtr<nsIStackFrame153> stack = exception->GetLocation153();
   nsAutoString stackString;
   if (stack) {
-    stack->GetFormattedStack(aCx, stackString);
+    stack->GetFormattedStackInfallible(aCx, stackString);
     aWriter->writeTwoByteString(stackString.get());
   } else {
     aWriter->writeTwoByteString(u"");

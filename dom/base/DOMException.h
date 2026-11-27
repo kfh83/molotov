@@ -24,7 +24,7 @@
 #include "nsWrapperCache.h"
 
 class nsIGlobalObject;
-class nsIStackFrame;
+class nsIStackFrame153;
 
 nsresult NS_GetNameAndMessageForDOMNSResult(nsresult aNSResult,
                                             nsACString& aName,
@@ -52,8 +52,6 @@ class Exception : public nsIException, public nsWrapperCache {
 
   const nsCString& GetMessageMoz() const { return mMessage; }
   nsresult GetResult() const { return mResult; }
-  // DOMException wants different ToString behavior, so allow it to override.
-  virtual void ToString(JSContext* aCx, nsACString& aReturn);
 
   // Cruft used by XPConnect for exceptions originating in JS implemented
   // components.
@@ -91,6 +89,8 @@ class Exception : public nsIException, public nsWrapperCache {
 
   already_AddRefed<nsIStackFrame> GetLocation() const;
 
+  already_AddRefed<nsIStackFrame153> GetLocation153() const;
+
   nsISupports* GetData() const;
 
   void GetStack(JSContext* aCx, nsAString& aStack) const;
@@ -98,7 +98,7 @@ class Exception : public nsIException, public nsWrapperCache {
   void Stringify(JSContext* aCx, nsString& retval);
 
   Exception(const nsACString& aMessage, nsresult aResult,
-            const nsACString& aName, nsIStackFrame* aLocation,
+            const nsACString& aName, nsIStackFrame153* aLocation,
             nsISupports* aData);
   Exception(nsCString&& aMessage, nsresult aResult, nsCString&& aName);
 
@@ -123,7 +123,7 @@ class Exception : public nsIException, public nsWrapperCache {
   nsCString mMessage;
   nsresult mResult;
   nsCString mName;
-  nsCOMPtr<nsIStackFrame> mLocation;
+  nsCOMPtr<nsIStackFrame153> mLocation;
   nsCOMPtr<nsISupports> mData;
 
   bool mHoldingJSVal;
@@ -134,7 +134,7 @@ class DOMException : public Exception {
  public:
   DOMException(nsresult aRv, const nsACString& aMessage,
                const nsACString& aName, uint16_t aCode,
-               nsIStackFrame* aLocation = nullptr);
+               nsIStackFrame153* aLocation = nullptr);
   DOMException(nsresult aRv, nsCString&& aMessage, nsCString&& aName,
                uint16_t aCode);
 
@@ -154,7 +154,7 @@ class DOMException : public Exception {
   void GetName(nsString& retval);
 
   // Exception overrides
-  void ToString(JSContext* aCx, nsACString& aReturn) override;
+  NS_IMETHOD ToString(JSContext* aCx, nsACString& aReturn) override;
 
   virtual void GetErrorMessage(nsAString& aRetVal) override {
     // See the comment in Exception::GetErrorMessage.

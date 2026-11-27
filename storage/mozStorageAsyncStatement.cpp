@@ -32,11 +32,12 @@ NS_IMPL_CI_INTERFACE_GETTER(AsyncStatement, mozIStorageAsyncStatement,
                             mozIStorageBaseStatement, mozIStorageBindingParams,
                             mozilla::storage::StorageBaseStatementInternal)
 
-class AsyncStatementClassInfo : public nsIClassInfo {
+class AsyncStatementClassInfo : public nsIClassInfo, public nsIClassInfo153 {
  public:
   constexpr AsyncStatementClassInfo() = default;
 
   NS_DECL_ISUPPORTS_INHERITED
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
   NS_IMETHOD
   GetInterfaces(nsTArray<nsIID>& _array) override {
@@ -84,7 +85,7 @@ NS_IMETHODIMP_(MozExternalRefCountType) AsyncStatementClassInfo::AddRef() {
 NS_IMETHODIMP_(MozExternalRefCountType) AsyncStatementClassInfo::Release() {
   return 1;
 }
-NS_IMPL_QUERY_INTERFACE(AsyncStatementClassInfo, nsIClassInfo)
+NS_IMPL_QUERY_INTERFACE(AsyncStatementClassInfo, nsIClassInfo, nsIClassInfo153)
 
 static AsyncStatementClassInfo sAsyncStatementClassInfo;
 
@@ -230,6 +231,8 @@ NS_INTERFACE_MAP_BEGIN(AsyncStatement)
   NS_INTERFACE_MAP_ENTRY(mozilla::storage::StorageBaseStatementInternal)
   if (aIID.Equals(NS_GET_IID(nsIClassInfo))) {
     foundInterface = static_cast<nsIClassInfo*>(&sAsyncStatementClassInfo);
+  } else if (aIID.Equals(NS_GET_IID(nsIClassInfo153))) {
+    foundInterface = static_cast<nsIClassInfo153*>(&sAsyncStatementClassInfo);
   } else
     NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, mozIStorageAsyncStatement)
 NS_INTERFACE_MAP_END

@@ -10,19 +10,21 @@
 #include "mozilla/DataMutex.h"
 #include "mozilla/Maybe.h"
 #include "nsCOMPtr.h"
-#include "nsIClassInfo.h"
+#include "nsIClassInfoImpl.h"
 #include "nsISerializable.h"
 #include "nsIX509Cert.h"
 #include "nsStringFwd.h"
 
 class nsNSSCertificate final : public nsIX509Cert,
                                public nsISerializable,
-                               public nsIClassInfo {
+                               public nsIClassInfo,
+                               public nsIClassInfo153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIX509CERT
   NS_DECL_NSISERIALIZABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
   nsNSSCertificate();
   explicit nsNSSCertificate(CERTCertificate* cert);

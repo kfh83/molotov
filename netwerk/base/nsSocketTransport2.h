@@ -23,7 +23,7 @@
 #include "nsIAsyncOutputStream.h"
 #include "nsIDNSListener.h"
 #include "nsIDNSRecord.h"
-#include "nsIClassInfo.h"
+#include "nsIClassInfoImpl.h"
 #include "mozilla/glean/NetwerkMetrics.h"
 #include "mozilla/net/DNS.h"
 #include "nsASocketHandler.h"
@@ -56,13 +56,15 @@ class nsSocketTransport final : public nsASocketHandler,
                                 public nsISocketTransport,
                                 public nsIDNSListener,
                                 public nsIClassInfo,
+                                public nsIClassInfo153,
                                 public nsIInterfaceRequestor {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORT
   NS_DECL_NSISOCKETTRANSPORT
   NS_DECL_NSIDNSLISTENER
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
   NS_DECL_NSIINTERFACEREQUESTOR
 
   nsSocketTransport();

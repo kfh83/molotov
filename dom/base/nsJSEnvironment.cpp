@@ -181,7 +181,7 @@ void FindExceptionStackForConsoleReport(
     }
   }
 
-  nsCOMPtr<nsIStackFrame> stack = exception->GetLocation();
+  nsCOMPtr<nsIStackFrame153> stack = exception->GetLocation153();
   if (!stack) {
     return;
   }

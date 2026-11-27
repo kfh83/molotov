@@ -475,25 +475,34 @@ already_AddRefed<XPCNativeSet> XPCNativeSet::GetNewOrUsed(
     return set.forget();
   }
 
-  AutoTArray<nsIID, 4> iids;
-  if (NS_FAILED(classInfo->GetInterfaces(iids))) {
+  nsIID** iidArray = nullptr;
+  uint32_t iidCount = 0;
+  if (NS_FAILED(classInfo->GetInterfaces(&iidCount, &iidArray))) {
     // Note: I'm making it OK for this call to fail so that one can add
     // nsIClassInfo to classes implemented in script without requiring this
     // method to be implemented.
 
     // Make sure these are set correctly...
-    iids.Clear();
+    iidArray = nullptr;
+    iidCount = 0;
   }
 
   // Try to look up each IID's XPCNativeInterface object.
-  nsTArray<RefPtr<XPCNativeInterface>> interfaces(iids.Length());
-  for (auto& iid : iids) {
+  nsTArray<RefPtr<XPCNativeInterface>> interfaces(iidCount);
+  for (uint32_t i = 0; i < iidCount; i++) {
+    nsIID* iid = iidArray[i];
+    if (!iid) {
+      NS_ERROR("Null found in classinfo interface list");
+      continue;
+    }
     RefPtr<XPCNativeInterface> iface =
-        XPCNativeInterface::GetNewOrUsed(cx, &iid);
+        XPCNativeInterface::GetNewOrUsed(cx, iid);
     if (iface) {
       interfaces.AppendElement(iface.forget());
     }
+    free(iid);
   }
+  free(iidArray);
 
   // Build a set from the interfaces specified here.
   if (interfaces.Length() > 0) {

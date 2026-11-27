@@ -3,7 +3,50 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsIClassInfoImpl.h"
+#include "nsReadableUtils.h"
 #include "nsString.h"
+
+nsresult NS_ClassInfo52GetInterfaces(nsIClassInfo153* aInfo, uint32_t* aCount,
+                                     nsIID*** aArray) {
+  *aCount = 0;
+  *aArray = nullptr;
+
+  nsTArray<nsIID> iids;
+  nsresult rv = aInfo->GetInterfaces(iids);
+  if (NS_FAILED(rv) || iids.IsEmpty()) {
+    return rv;
+  }
+
+  auto** array =
+      static_cast<nsIID**>(moz_xmalloc(iids.Length() * sizeof(nsIID*)));
+  for (uint32_t i = 0; i < iids.Length(); ++i) {
+    array[i] = iids[i].Clone();
+  }
+  *aCount = iids.Length();
+  *aArray = array;
+  return NS_OK;
+}
+
+static nsresult ClassInfoStringTo52(nsresult aRv, const nsACString& aString,
+                                    char** aResult) {
+  *aResult = NS_SUCCEEDED(aRv) && !aString.IsVoid() ? ToNewCString(aString)
+                                                     : nullptr;
+  return aRv;
+}
+
+nsresult NS_ClassInfo52GetContractID(nsIClassInfo153* aInfo,
+                                     char** aContractID) {
+  nsAutoCString contractID;
+  nsresult rv = aInfo->GetContractID(contractID);
+  return ClassInfoStringTo52(rv, contractID, aContractID);
+}
+
+nsresult NS_ClassInfo52GetClassDescription(nsIClassInfo153* aInfo,
+                                           char** aClassDescription) {
+  nsAutoCString description;
+  nsresult rv = aInfo->GetClassDescription(description);
+  return ClassInfoStringTo52(rv, description, aClassDescription);
+}
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 GenericClassInfo::AddRef() { return 2; }
@@ -11,7 +54,7 @@ GenericClassInfo::AddRef() { return 2; }
 NS_IMETHODIMP_(MozExternalRefCountType)
 GenericClassInfo::Release() { return 1; }
 
-NS_IMPL_QUERY_INTERFACE(GenericClassInfo, nsIClassInfo)
+NS_IMPL_QUERY_INTERFACE(GenericClassInfo, nsIClassInfo, nsIClassInfo153)
 
 NS_IMETHODIMP
 GenericClassInfo::GetInterfaces(nsTArray<nsIID>& aArray) {

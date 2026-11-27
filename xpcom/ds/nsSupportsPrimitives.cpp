@@ -16,11 +16,64 @@ static char* DataToString(const char* aFormat, T aData) {
   return moz_xstrdup(buf);
 }
 
+// nsISupportsPrimitive153 has the same vtable as nsISupportsPrimitive (it only
+// lacks the TYPE_VOID constant), so the nsISupportsPrimitive pointer answers
+// for it.
+#define NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(_class, _iface)      \
+  NS_IMPL_ADDREF(_class)                                          \
+  NS_IMPL_RELEASE(_class)                                         \
+  NS_INTERFACE_MAP_BEGIN(_class)                                  \
+    NS_INTERFACE_MAP_ENTRY(_iface)                                \
+    NS_INTERFACE_MAP_ENTRY(nsISupportsPrimitive)                  \
+    if (aIID.Equals(NS_GET_IID(nsISupportsPrimitive153))) {       \
+      foundInterface = static_cast<nsISupportsPrimitive*>(this);  \
+    } else                                                        \
+      NS_INTERFACE_MAP_ENTRY(nsISupports)                         \
+  NS_INTERFACE_MAP_END
+
+/*****************************************************************************
+ * nsSupportsID
+ *****************************************************************************/
+
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsID, nsISupportsID)
+
+NS_IMETHODIMP
+nsSupportsID::GetType(uint16_t* aType) {
+  NS_ASSERTION(aType, "Bad pointer");
+  *aType = TYPE_ID;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSupportsID::GetData(nsID** aData) {
+  NS_ASSERTION(aData, "Bad pointer");
+  *aData = mData ? mData->Clone() : nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSupportsID::SetData(const nsID* aData) {
+  free(mData);
+  mData = aData ? aData->Clone() : nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSupportsID::ToString(char** aResult) {
+  NS_ASSERTION(aResult, "Bad pointer");
+  if (mData) {
+    *aResult = moz_xstrdup(mData->ToString().get());
+  } else {
+    *aResult = moz_xstrdup("null");
+  }
+  return NS_OK;
+}
+
 /*****************************************************************************
  * nsSupportsCString
  *****************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsCString, nsISupportsCString, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsCString, nsISupportsCString)
 
 NS_IMETHODIMP
 nsSupportsCString::GetType(uint16_t* aType) {
@@ -59,7 +112,7 @@ nsSupportsCString::SetData(const nsACString& aData) {
  * nsSupportsString
  *****************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsString, nsISupportsString, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsString, nsISupportsString)
 
 NS_IMETHODIMP
 nsSupportsString::GetType(uint16_t* aType) {
@@ -96,7 +149,7 @@ nsSupportsString::SetData(const nsAString& aData) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRBool, nsISupportsPRBool, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRBool, nsISupportsPRBool)
 
 nsSupportsPRBool::nsSupportsPRBool() : mData(false) {}
 
@@ -129,7 +182,7 @@ nsSupportsPRBool::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRUint8, nsISupportsPRUint8, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRUint8, nsISupportsPRUint8)
 
 nsSupportsPRUint8::nsSupportsPRUint8() : mData(0) {}
 
@@ -162,7 +215,7 @@ nsSupportsPRUint8::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRUint16, nsISupportsPRUint16, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRUint16, nsISupportsPRUint16)
 
 nsSupportsPRUint16::nsSupportsPRUint16() : mData(0) {}
 
@@ -195,7 +248,7 @@ nsSupportsPRUint16::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRUint32, nsISupportsPRUint32, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRUint32, nsISupportsPRUint32)
 
 nsSupportsPRUint32::nsSupportsPRUint32() : mData(0) {}
 
@@ -228,7 +281,7 @@ nsSupportsPRUint32::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRUint64, nsISupportsPRUint64, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRUint64, nsISupportsPRUint64)
 
 nsSupportsPRUint64::nsSupportsPRUint64() : mData(0) {}
 
@@ -261,7 +314,7 @@ nsSupportsPRUint64::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRTime, nsISupportsPRTime, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRTime, nsISupportsPRTime)
 
 nsSupportsPRTime::nsSupportsPRTime() : mData(0) {}
 
@@ -294,7 +347,7 @@ nsSupportsPRTime::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsChar, nsISupportsChar, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsChar, nsISupportsChar)
 
 nsSupportsChar::nsSupportsChar() : mData(0) {}
 
@@ -330,7 +383,7 @@ nsSupportsChar::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRInt16, nsISupportsPRInt16, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRInt16, nsISupportsPRInt16)
 
 nsSupportsPRInt16::nsSupportsPRInt16() : mData(0) {}
 
@@ -363,7 +416,7 @@ nsSupportsPRInt16::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRInt32, nsISupportsPRInt32, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRInt32, nsISupportsPRInt32)
 
 nsSupportsPRInt32::nsSupportsPRInt32() : mData(0) {}
 
@@ -396,7 +449,7 @@ nsSupportsPRInt32::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsPRInt64, nsISupportsPRInt64, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsPRInt64, nsISupportsPRInt64)
 
 nsSupportsPRInt64::nsSupportsPRInt64() : mData(0) {}
 
@@ -429,7 +482,7 @@ nsSupportsPRInt64::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsFloat, nsISupportsFloat, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsFloat, nsISupportsFloat)
 
 nsSupportsFloat::nsSupportsFloat() : mData(float(0.0)) {}
 
@@ -462,7 +515,7 @@ nsSupportsFloat::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsDouble, nsISupportsDouble, nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsDouble, nsISupportsDouble)
 
 nsSupportsDouble::nsSupportsDouble() : mData(double(0.0)) {}
 
@@ -495,8 +548,8 @@ nsSupportsDouble::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsInterfacePointer, nsISupportsInterfacePointer,
-                  nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsInterfacePointer,
+                                     nsISupportsInterfacePointer)
 
 nsSupportsInterfacePointer::nsSupportsInterfacePointer() : mIID(nullptr) {}
 
@@ -557,8 +610,8 @@ nsSupportsInterfacePointer::ToString(char** aResult) {
 
 /***************************************************************************/
 
-NS_IMPL_ISUPPORTS(nsSupportsDependentCString, nsISupportsCString,
-                  nsISupportsPrimitive)
+NS_IMPL_SUPPORTS_PRIMITIVE_ISUPPORTS(nsSupportsDependentCString,
+                                     nsISupportsCString)
 
 nsSupportsDependentCString::nsSupportsDependentCString(const char* aStr)
     : mData(aStr) {}

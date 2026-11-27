@@ -51,7 +51,8 @@ using namespace mozilla::psm;
 
 extern LazyLogModule gPIPNSSLog;
 
-NS_IMPL_ISUPPORTS(nsNSSCertificate, nsIX509Cert, nsISerializable, nsIClassInfo)
+NS_IMPL_ISUPPORTS(nsNSSCertificate, nsIX509Cert, nsISerializable, nsIClassInfo,
+                  nsIClassInfo153)
 
 nsNSSCertificate::nsNSSCertificate() : mCert("nsNSSCertificate::mCert") {}
 

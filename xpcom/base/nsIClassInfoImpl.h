@@ -81,7 +81,30 @@
  * as a singleton.
  */
 
-class GenericClassInfo : public nsIClassInfo {
+/**
+ * Classes implementing nsIClassInfo153 directly also inherit nsIClassInfo
+ * (as Firefox 52 declares it) and add NS_DECL_NSICLASSINFO_52_ADAPTERS next to
+ * NS_DECL_NSICLASSINFO153; the adapters convert the later members' results.
+ */
+nsresult NS_ClassInfo52GetInterfaces(nsIClassInfo153* aInfo, uint32_t* aCount,
+                                     nsIID*** aArray);
+nsresult NS_ClassInfo52GetContractID(nsIClassInfo153* aInfo,
+                                     char** aContractID);
+nsresult NS_ClassInfo52GetClassDescription(nsIClassInfo153* aInfo,
+                                           char** aClassDescription);
+
+#define NS_DECL_NSICLASSINFO_52_ADAPTERS                                 \
+  NS_IMETHOD GetInterfaces(uint32_t* aCount, nsIID*** aArray) override { \
+    return NS_ClassInfo52GetInterfaces(this, aCount, aArray);            \
+  }                                                                      \
+  NS_IMETHOD GetContractID(char** aContractID) override {                \
+    return NS_ClassInfo52GetContractID(this, aContractID);               \
+  }                                                                      \
+  NS_IMETHOD GetClassDescription(char** aClassDescription) override {    \
+    return NS_ClassInfo52GetClassDescription(this, aClassDescription);   \
+  }
+
+class GenericClassInfo : public nsIClassInfo, public nsIClassInfo153 {
  public:
   struct ClassInfoData {
     // This function pointer uses NS_CALLBACK_ because it's always set to an
@@ -99,7 +122,8 @@ class GenericClassInfo : public nsIClassInfo {
   };
 
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
   explicit GenericClassInfo(const ClassInfoData* aData) : mData(aData) {}
 
@@ -126,11 +150,17 @@ class GenericClassInfo : public nsIClassInfo {
   nsIClassInfo* NS_CLASSINFO_NAME(_class) = nullptr;
 
 #define NS_IMPL_QUERY_CLASSINFO(_class)                                      \
-  if (aIID.Equals(NS_GET_IID(nsIClassInfo))) {                               \
+  if (aIID.Equals(NS_GET_IID(nsIClassInfo)) ||                               \
+      aIID.Equals(NS_GET_IID(nsIClassInfo153))) {                            \
     if (!NS_CLASSINFO_NAME(_class))                                          \
       NS_CLASSINFO_NAME(_class) = new (k##_class##ClassInfoDataPlace.addr()) \
           GenericClassInfo(&k##_class##ClassInfoData);                       \
-    foundInterface = NS_CLASSINFO_NAME(_class);                              \
+    if (aIID.Equals(NS_GET_IID(nsIClassInfo))) {                             \
+      foundInterface = NS_CLASSINFO_NAME(_class);                            \
+    } else {                                                                 \
+      foundInterface = static_cast<nsIClassInfo153*>(                        \
+          static_cast<GenericClassInfo*>(NS_CLASSINFO_NAME(_class)));        \
+    }                                                                        \
   } else
 
 #define NS_CLASSINFO_HELPER_BEGIN(_class, _c)                    \

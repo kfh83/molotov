@@ -114,19 +114,20 @@ Array<char, nsThread::kRunnableNameBufSize> nsThread::sMainThreadRunnableName;
 // Because we do not have our own nsIFactory, we have to implement nsIClassInfo
 // somewhat manually.
 
-class nsThreadClassInfo : public nsIClassInfo {
+class nsThreadClassInfo : public nsIClassInfo, public nsIClassInfo153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED  // no mRefCnt
-      NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
-      nsThreadClassInfo() = default;
+  nsThreadClassInfo() = default;
 };
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 nsThreadClassInfo::AddRef() { return 2; }
 NS_IMETHODIMP_(MozExternalRefCountType)
 nsThreadClassInfo::Release() { return 1; }
-NS_IMPL_QUERY_INTERFACE(nsThreadClassInfo, nsIClassInfo)
+NS_IMPL_QUERY_INTERFACE(nsThreadClassInfo, nsIClassInfo, nsIClassInfo153)
 
 NS_IMETHODIMP
 nsThreadClassInfo::GetInterfaces(nsTArray<nsIID>& aArray) {
@@ -159,7 +160,7 @@ nsThreadClassInfo::GetClassID(nsCID** aResult) {
 
 NS_IMETHODIMP
 nsThreadClassInfo::GetFlags(uint32_t* aResult) {
-  *aResult = THREADSAFE;
+  *aResult = nsIClassInfo::THREADSAFE;
   return NS_OK;
 }
 
@@ -180,9 +181,14 @@ NS_INTERFACE_MAP_BEGIN(nsThread)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY(nsIDirectTaskDispatcher)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIThread)
-  if (aIID.Equals(NS_GET_IID(nsIClassInfo))) {
+  if (aIID.Equals(NS_GET_IID(nsIClassInfo)) ||
+      aIID.Equals(NS_GET_IID(nsIClassInfo153))) {
     static nsThreadClassInfo sThreadClassInfo;
-    foundInterface = static_cast<nsIClassInfo*>(&sThreadClassInfo);
+    if (aIID.Equals(NS_GET_IID(nsIClassInfo))) {
+      foundInterface = static_cast<nsIClassInfo*>(&sThreadClassInfo);
+    } else {
+      foundInterface = static_cast<nsIClassInfo153*>(&sThreadClassInfo);
+    }
   } else
 NS_INTERFACE_MAP_END
 NS_IMPL_CI_INTERFACE_GETTER(nsThread, nsIThread, nsIThreadInternal,

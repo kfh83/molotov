@@ -37,11 +37,12 @@ NS_IMPL_CI_INTERFACE_GETTER(Statement, mozIStorageStatement,
                             mozIStorageValueArray,
                             mozilla::storage::StorageBaseStatementInternal)
 
-class StatementClassInfo : public nsIClassInfo {
+class StatementClassInfo : public nsIClassInfo, public nsIClassInfo153 {
  public:
   constexpr StatementClassInfo() = default;
 
   NS_DECL_ISUPPORTS_INHERITED
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
   NS_IMETHOD
   GetInterfaces(nsTArray<nsIID>& _array) override {
@@ -89,7 +90,7 @@ NS_IMETHODIMP_(MozExternalRefCountType) StatementClassInfo::AddRef() {
 NS_IMETHODIMP_(MozExternalRefCountType) StatementClassInfo::Release() {
   return 1;
 }
-NS_IMPL_QUERY_INTERFACE(StatementClassInfo, nsIClassInfo)
+NS_IMPL_QUERY_INTERFACE(StatementClassInfo, nsIClassInfo, nsIClassInfo153)
 
 static StatementClassInfo sStatementClassInfo;
 
@@ -274,6 +275,8 @@ NS_INTERFACE_MAP_BEGIN(Statement)
   NS_INTERFACE_MAP_ENTRY(mozilla::storage::StorageBaseStatementInternal)
   if (aIID.Equals(NS_GET_IID(nsIClassInfo))) {
     foundInterface = static_cast<nsIClassInfo*>(&sStatementClassInfo);
+  } else if (aIID.Equals(NS_GET_IID(nsIClassInfo153))) {
+    foundInterface = static_cast<nsIClassInfo153*>(&sStatementClassInfo);
   } else
     NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, mozIStorageStatement)
 NS_INTERFACE_MAP_END

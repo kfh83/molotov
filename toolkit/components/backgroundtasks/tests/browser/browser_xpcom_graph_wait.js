@@ -324,7 +324,9 @@ add_task(async function test_xpcom_graph_wait() {
       /^\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\}$/i;
     if (UUID_PATTERN.test(resource)) {
       let foundContractIDs = [];
-      for (let contractID of Cm.getContractIDs()) {
+      for (let contractID of Cm.QueryInterface(
+        Ci.nsIComponentRegistrar153
+      ).getContractIDs()) {
         try {
           if (resource == Cm.contractIDToCID(contractID).toString()) {
             foundContractIDs.push(contractID);

@@ -62,17 +62,36 @@ bool FastProcessSelectorMatches(Module::ProcessSelector aSelector);
 }  // namespace mozilla
 
 class nsComponentManagerImpl final : public nsIComponentManager,
+                                     public nsIComponentManager153,
                                      public nsIServiceManager,
                                      public nsSupportsWeakReference,
                                      public nsIComponentRegistrar,
+                                     public nsIComponentRegistrar153,
                                      public nsIInterfaceRequestor,
                                      public nsIMemoryReporter {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSICOMPONENTMANAGER
-  NS_DECL_NSICOMPONENTREGISTRAR
+  NS_DECL_NSICOMPONENTMANAGER153
+  NS_DECL_NSICOMPONENTREGISTRAR153
   NS_DECL_NSIMEMORYREPORTER
+
+  // nsIComponentManager members only Firefox 52 declares.
+  NS_IMETHOD AddBootstrappedManifestLocation(nsIFile* aLocation) override;
+  NS_IMETHOD RemoveBootstrappedManifestLocation(nsIFile* aLocation) override;
+
+  // nsIComponentRegistrar members only Firefox 52 declares.
+  NS_IMETHOD AutoUnregister(nsIFile* aSpec) override;
+  NS_IMETHOD RegisterFactoryLocation(const nsCID& aClass,
+                                     const char* aClassName,
+                                     const char* aContractID, nsIFile* aFile,
+                                     const char* aLoaderStr,
+                                     const char* aType) override;
+  NS_IMETHOD UnregisterFactoryLocation(const nsCID& aClass,
+                                       nsIFile* aFile) override;
+  NS_IMETHOD EnumerateCIDs(nsISimpleEnumerator** aEnumerator) override;
+  NS_IMETHOD EnumerateContractIDs(nsISimpleEnumerator** aEnumerator) override;
+  NS_IMETHOD CIDToContractID(const nsCID& aClass, char** aResult) override;
 
   static nsresult Create(REFNSIID aIID, void** aResult);
 
@@ -122,6 +141,14 @@ class nsComponentManagerImpl final : public nsIComponentManager,
   struct ComponentLocation {
     NSLocationType type;
     mozilla::FileLocation location;
+  };
+
+  class ComponentLocationComparator {
+   public:
+    bool Equals(const ComponentLocation& aA,
+                const ComponentLocation& aB) const {
+      return (aA.type == aB.type && aA.location.Equals(aB.location));
+    }
   };
 
   static nsTArray<ComponentLocation>* sModuleLocations;

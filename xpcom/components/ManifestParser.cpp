@@ -540,6 +540,14 @@ void ParseManifest(NSLocationType aType, FileLocation& aFile, char* aBuf,
       continue;
     }
 
+    if (NS_BOOTSTRAPPED_LOCATION == aType && directive->mgrfunc &&
+        directive->mgrfunc != &nsComponentManagerImpl::ManifestManifest) {
+      LogMessageWithContext(
+          aFile, line,
+          "Bootstrapped manifest not allowed to use '%s' directive.", token);
+      continue;
+    }
+
     NS_ASSERTION(directive->argc < 4, "Need to reset argv array length");
     char* argv[4];
     for (int i = 0; i < directive->argc; ++i) {

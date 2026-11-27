@@ -10,6 +10,7 @@
 #include "mozilla/dom/Promise.h"
 #include "mozilla/glean/ContentanalysisMetrics.h"
 #include "mozilla/media/MediaUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "mozilla/WeakPtr.h"
 #include "nsIClipboard.h"
 #include "nsIContentAnalysis.h"
@@ -520,10 +521,12 @@ class ContentAnalysis final : public nsIContentAnalysis,
 };
 
 class ContentAnalysisResponse final : public nsIContentAnalysisResponse,
-                                      public nsIClassInfo {
+                                      public nsIClassInfo,
+                                      public nsIClassInfo153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
   NS_DECL_NSICONTENTANALYSISRESULT
   NS_DECL_NSICONTENTANALYSISRESPONSE
 

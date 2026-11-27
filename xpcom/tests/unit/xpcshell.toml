@@ -93,6 +93,10 @@ run-if = [
 
 ["test_nsICategoryManager_52.js"]
 
+["test_nsIClassInfo_52.js"]
+
+["test_nsIComponentManager_52.js"]
+
 ["test_nsIConsoleService_52.js"]
 
 ["test_nsICycleCollectorHandler_52.js"]
@@ -139,6 +143,8 @@ skip-if = [
 ["test_nsIProperties_52.js"]
 
 ["test_nsISimpleEnumerator_52.js"]
+
+["test_nsIStackFrame_52.js"]
 
 ["test_nsIVariant_52.js"]
 

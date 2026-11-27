@@ -9,6 +9,7 @@
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/SchedulerGroup.h"
 #include "mozilla/StorageAccess.h"
+#include "nsIClassInfoImpl.h"
 #include "nsISupports.h"
 #include "nsWeakReference.h"
 #include "nsIGlobalObject.h"
@@ -26,13 +27,15 @@ class SystemGlobal final : public nsIGlobalObject,
                            public nsIScriptObjectPrincipal,
                            public nsIXPCScriptable,
                            public nsIClassInfo,
+                           public nsIClassInfo153,
                            public nsSupportsWeakReference {
  public:
   SystemGlobal();
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSICLASSINFO
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
 
   using ModuleLoaderBase = JS::loader::ModuleLoaderBase;
 

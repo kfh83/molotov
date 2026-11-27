@@ -12507,7 +12507,7 @@ static Result<Ok, nsresult> ExtractExceptionValuesImpl(
   RefPtr<T> exn;
   MOZ_TRY((UnwrapObject<PrototypeID, NativeType>(aObj, exn, nullptr)));
 
-  if (nsCOMPtr<nsIStackFrame> location = exn->GetLocation()) {
+  if (nsCOMPtr<nsIStackFrame153> location = exn->GetLocation153()) {
     location->GetFilename(aCx, aFilename);
     *aLineOut = location->GetLineNumber(aCx);
     *aColumnOut = location->GetColumnNumber(aCx);

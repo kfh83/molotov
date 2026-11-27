@@ -39,7 +39,7 @@ static void SandboxLogJSStack(void) {
     // which case this will probably crash and definitely not work.
     return;
   }
-  nsCOMPtr<nsIStackFrame> frame = dom::GetCurrentJSStack();
+  nsCOMPtr<nsIStackFrame153> frame = dom::GetCurrentJSStack();
   // If we got a stack, we must have a current JSContext.  This is icky.  :(
   // Would be better if GetCurrentJSStack() handed out the JSContext it ended up
   // using or something.
@@ -54,7 +54,7 @@ static void SandboxLogJSStack(void) {
     frame->GetFilename(cx, fileName);
     lineNumber = frame->GetLineNumber(cx);
     funName.SetIsVoid(true);
-    frame->GetName(cx, funName);
+    frame->GetNameInfallible(cx, funName);
 
     if (!funName.IsVoid() || !fileName.IsVoid()) {
       SANDBOX_LOG("JS frame %d: %s %s line %d", i,

@@ -646,7 +646,8 @@ nsresult nsXPCWrappedJS::CheckForException(XPCCallContext& ccx,
             int32_t lineNumber = 0;
             nsAutoCString sourceName;
 
-            nsCOMPtr<nsIStackFrame> location = xpc_exception->GetLocation();
+            nsCOMPtr<nsIStackFrame153> location =
+                xpc_exception->GetLocation153();
             if (location) {
               // Get line number.
               lineNumber = location->GetLineNumber(cx);
