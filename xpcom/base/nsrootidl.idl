@@ -33,8 +33,9 @@ class Promise;
 #if 0
 %}
 
-// IDL type name Firefox 52's interfaces use; C++ already has it.
+// IDL type names Firefox 52's interfaces use; C++ already has them.
 typedef boolean             bool   ;
+typedef unsigned long       nsrefcnt ;
 
 %{C++
 /*

@@ -99,6 +99,10 @@
       [
         "bool",
         "boolean"
+      ],
+      [
+        "nsrefcnt",
+        "u32"
       ]
     ]
   },
@@ -259,6 +263,10 @@
       [
         "bool",
         "boolean"
+      ],
+      [
+        "nsrefcnt",
+        "u32"
       ]
     ]
   },
@@ -369,6 +377,10 @@
       [
         "bool",
         "boolean"
+      ],
+      [
+        "nsrefcnt",
+        "u32"
       ]
     ]
   },
@@ -426,6 +438,10 @@
       [
         "bool",
         "boolean"
+      ],
+      [
+        "nsrefcnt",
+        "u32"
       ]
     ]
   },
@@ -1211,6 +1227,10 @@
       [
         "bool",
         "boolean"
+      ],
+      [
+        "nsrefcnt",
+        "u32"
       ]
     ]
   },
@@ -1285,6 +1305,10 @@
       [
         "bool",
         "boolean"
+      ],
+      [
+        "nsrefcnt",
+        "u32"
       ]
     ]
   },
@@ -1368,6 +1392,10 @@
       [
         "bool",
         "boolean"
+      ],
+      [
+        "nsrefcnt",
+        "u32"
       ]
     ]
   }
