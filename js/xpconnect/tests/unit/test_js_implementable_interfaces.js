@@ -20,6 +20,23 @@ const INTERFACES = [
   "nsIXPCComponents_Results",
   "nsIXPCComponents_utils_Sandbox",
   "xpcIJSWeakReference",
+  "nsISupportsPrimitive",
+  "nsISupportsID",
+  "nsISupportsCString",
+  "nsISupportsString",
+  "nsISupportsPRBool",
+  "nsISupportsPRUint8",
+  "nsISupportsPRUint16",
+  "nsISupportsPRUint32",
+  "nsISupportsPRUint64",
+  "nsISupportsPRTime",
+  "nsISupportsChar",
+  "nsISupportsPRInt16",
+  "nsISupportsPRInt32",
+  "nsISupportsPRInt64",
+  "nsISupportsFloat",
+  "nsISupportsDouble",
+  "nsISupportsInterfacePointer",
 ];
 
 function run_test() {
