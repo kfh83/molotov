@@ -1333,40 +1333,9 @@ def ensureBuiltinClassIfNeeded(methodOrAttribute):
             )
 
 
-def ensureNoscriptIfNeeded(methodOrAttribute):
-    if not methodOrAttribute.isScriptable():
-        return
-
-    # NOTE: We can't check forward-declared interfaces to see if they're
-    # scriptable, as the information about whether they're scriptable is not
-    # known here.
-    def typeNeedsNoscript(type):
-        if type.kind in ["array", "legacyarray"]:
-            return typeNeedsNoscript(type.type)
-        if type.kind == "typedef":
-            return typeNeedsNoscript(type.realtype)
-        if type.kind == "native":
-            return type.specialtype is None
-        if type.kind == "interface":
-            return not type.attributes.scriptable
-        return False
-
-    if typeNeedsNoscript(methodOrAttribute.realtype):
-        raise IDLError(
-            f"{methodOrAttribute.kind} '{methodOrAttribute.name}' must be "
-            f"marked [noscript] because it has a non-scriptable type",
-            methodOrAttribute.location,
-        )
-    if methodOrAttribute.kind == "method":
-        for p in methodOrAttribute.params:
-            # iid_is arguments have their type ignored, so shouldn't be checked.
-            if not p.iid_is and typeNeedsNoscript(p.realtype):
-                raise IDLError(
-                    f"method '{methodOrAttribute.name}' must be marked "
-                    f"[noscript] because it has a non-scriptable parameter "
-                    f"'{p.name}'",
-                    methodOrAttribute.location,
-                )
+# Scriptable members with native or non-scriptable interface types are
+# accepted, as in Firefox 52: the typelib types them TD_VOID or as an unknown
+# interface, so XPConnect fails such calls at runtime.
 
 
 class Attribute:
@@ -1456,7 +1425,6 @@ class Attribute:
 
         ensureInfallibleIsSound(self)
         ensureBuiltinClassIfNeeded(self)
-        ensureNoscriptIfNeeded(self)
 
     def toIDL(self):
         attribs = attlistToIDL(self.attlist)
@@ -1581,7 +1549,6 @@ class Method:
 
         ensureInfallibleIsSound(self)
         ensureBuiltinClassIfNeeded(self)
-        ensureNoscriptIfNeeded(self)
 
     def isScriptable(self):
         if not self.iface.attributes.scriptable:
