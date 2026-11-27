@@ -95,6 +95,10 @@
       [
         "PRTime",
         "i64"
+      ],
+      [
+        "bool",
+        "boolean"
       ]
     ]
   },
@@ -251,6 +255,10 @@
       [
         "PRTime",
         "i64"
+      ],
+      [
+        "bool",
+        "boolean"
       ]
     ]
   },
@@ -357,6 +365,10 @@
       [
         "PRTime",
         "i64"
+      ],
+      [
+        "bool",
+        "boolean"
       ]
     ]
   },
@@ -410,6 +422,10 @@
       [
         "PRTime",
         "i64"
+      ],
+      [
+        "bool",
+        "boolean"
       ]
     ]
   },
@@ -1191,6 +1207,10 @@
       [
         "PRTime",
         "i64"
+      ],
+      [
+        "bool",
+        "boolean"
       ]
     ]
   },
@@ -1261,6 +1281,10 @@
       [
         "PRTime",
         "i64"
+      ],
+      [
+        "bool",
+        "boolean"
       ]
     ]
   },
@@ -1340,6 +1364,10 @@
       [
         "PRTime",
         "i64"
+      ],
+      [
+        "bool",
+        "boolean"
       ]
     ]
   }
