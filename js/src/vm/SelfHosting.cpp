@@ -837,6 +837,19 @@ static bool intrinsic_GeneratorSetClosed(JSContext* cx, unsigned argc,
   return true;
 }
 
+// Throws this global's Firefox 52 StopIteration object.
+static bool intrinsic_ThrowStopIteration(JSContext* cx, unsigned argc,
+                                         Value* vp) {
+  JSObject* stopIteration =
+      GlobalObject::getOrCreateStopIteration(cx, cx->global());
+  if (!stopIteration) {
+    return false;
+  }
+  RootedValue exception(cx, ObjectValue(*stopIteration));
+  cx->setPendingException(exception, ShouldCaptureStack::Maybe);
+  return false;
+}
+
 static bool intrinsic_IsTypedArrayConstructor(JSContext* cx, unsigned argc,
                                               Value* vp) {
   CallArgs args = CallArgsFromVp(argc, vp);
@@ -1751,6 +1764,7 @@ static const JSFunctionSpec intrinsic_functions[] = {
     JS_FN("ThrowAggregateError", intrinsic_ThrowAggregateError, 4, 0),
     JS_FN("ThrowInternalError", intrinsic_ThrowInternalError, 4, 0),
     JS_FN("ThrowRangeError", intrinsic_ThrowRangeError, 4, 0),
+    JS_FN("ThrowStopIteration", intrinsic_ThrowStopIteration, 0, 0),
     JS_FN("ThrowTypeError", intrinsic_ThrowTypeError, 4, 0),
     JS_INLINABLE_FN("ToInteger", intrinsic_ToInteger, 1, 0, IntrinsicToInteger),
     JS_INLINABLE_FN("ToLength", intrinsic_ToLength, 1, 0, IntrinsicToLength),

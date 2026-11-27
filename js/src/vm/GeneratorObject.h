@@ -208,6 +208,13 @@ class GeneratorObject : public AbstractGeneratorObject {
   static GeneratorObject* create(JSContext* cx, HandleFunction fun);
 };
 
+// Firefox 52's StopIteration, thrown when a legacy generator finishes. One per
+// global; `instanceof StopIteration` accepts any of them, as in 52.
+class StopIterationObject : public NativeObject {
+ public:
+  static const JSClass class_;
+};
+
 bool GeneratorThrowOrReturn(JSContext* cx, AbstractFramePtr frame,
                             Handle<AbstractGeneratorObject*> obj,
                             HandleValue val, GeneratorResumeKind resumeKind);

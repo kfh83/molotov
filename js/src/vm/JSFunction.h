@@ -578,6 +578,12 @@ class JSFunction : public js::NativeObject {
     return generatorKind() == js::GeneratorKind::Generator;
   }
 
+  // A Firefox 52 legacy generator (see CompileOptions::legacyChromeSyntax).
+  // Also isGenerator(); otherwise behaves like a plain function object.
+  bool isLegacyGenerator() const {
+    return hasBaseScript() && baseScript()->isLegacyGenerator();
+  }
+
   js::FunctionAsyncKind asyncKind() const {
     if (hasBaseScript()) {
       return baseScript()->asyncKind();

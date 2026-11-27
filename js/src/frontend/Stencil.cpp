@@ -2167,8 +2167,11 @@ static JSFunction* CreateFunction(JSContext* cx,
                                   const ScriptStencil& script,
                                   const ScriptStencilExtra& scriptExtra,
                                   ScriptIndex functionIndex) {
+  // Firefox 52 legacy generators are plain function objects.
   GeneratorKind generatorKind =
-      scriptExtra.immutableFlags.hasFlag(ImmutableScriptFlagsEnum::IsGenerator)
+      scriptExtra.immutableFlags.hasFlag(ImmutableScriptFlagsEnum::IsGenerator) &&
+              !scriptExtra.immutableFlags.hasFlag(
+                  ImmutableScriptFlagsEnum::IsLegacyGenerator)
           ? GeneratorKind::Generator
           : GeneratorKind::NotGenerator;
   FunctionAsyncKind asyncKind =

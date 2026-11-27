@@ -7175,6 +7175,11 @@ GeneralParser<ParseHandler, Unit>::returnStatement(
       break;
     default: {
       exprNode = MOZ_TRY(expr(InAllowed, yieldHandling, TripledotProhibited));
+      if (pc_->functionBox()->isLegacyGenerator()) {
+        reportLegacyGeneratorReturn(begin);
+        return errorResult();
+      }
+      pc_->lastReturnWithValueOffset = begin;
     }
   }
 
@@ -7233,6 +7238,41 @@ GeneralParser<ParseHandler, Unit>::yieldExpression(InHandling inHandling) {
     return handler_.newYieldStarExpression(begin, exprNode);
   }
   return handler_.newYieldExpression(begin, exprNode);
+}
+
+template <class ParseHandler, typename Unit>
+bool GeneralParser<ParseHandler, Unit>::canBecomeLegacyGenerator() {
+  if (!options().legacyChromeSyntax() || !pc_->isFunctionBox() ||
+      pc_->isGenerator() || pc_->isAsync()) {
+    return false;
+  }
+  return pc_->functionBox()->kind() == FunctionFlags::NormalFunction;
+}
+
+template <class ParseHandler, typename Unit>
+bool GeneralParser<ParseHandler, Unit>::becomeLegacyGenerator() {
+  if (pc_->lastReturnWithValueOffset != ParseContext::NoReturnWithValueOffset) {
+    reportLegacyGeneratorReturn(pc_->lastReturnWithValueOffset);
+    return false;
+  }
+  pc_->functionBox()->setIsLegacyGenerator();
+  return true;
+}
+
+template <class ParseHandler, typename Unit>
+void GeneralParser<ParseHandler, Unit>::reportLegacyGeneratorReturn(
+    uint32_t offset) {
+  TaggedParserAtomIndex name = pc_->functionBox()->explicitName();
+  if (!name) {
+    errorAt(offset, JSMSG_BAD_ANON_GENERATOR_RETURN);
+    return;
+  }
+  UniqueChars bytes = this->parserAtoms().toPrintableString(name);
+  if (!bytes) {
+    ReportOutOfMemory(this->fc_);
+    return;
+  }
+  errorAt(offset, JSMSG_BAD_GENERATOR_RETURN, bytes.get());
 }
 
 template <class ParseHandler, typename Unit>
@@ -9514,7 +9554,7 @@ typename ParseHandler::NodeResult GeneralParser<ParseHandler, Unit>::statement(
       // Don't use a ternary operator here due to obscure linker issues
       // around using static consts in the arms of a ternary.
       Modifier modifier;
-      if (yieldExpressionsSupported()) {
+      if (yieldExpressionsSupported() || canBecomeLegacyGenerator()) {
         modifier = TokenStream::SlashIsRegExp;
       } else {
         modifier = TokenStream::SlashIsDiv;
@@ -9773,7 +9813,7 @@ GeneralParser<ParseHandler, Unit>::statementListItem(
       // Don't use a ternary operator here due to obscure linker issues
       // around using static consts in the arms of a ternary.
       Modifier modifier;
-      if (yieldExpressionsSupported()) {
+      if (yieldExpressionsSupported() || canBecomeLegacyGenerator()) {
         modifier = TokenStream::SlashIsRegExp;
       } else {
         modifier = TokenStream::SlashIsDiv;
@@ -10392,8 +10432,13 @@ typename ParseHandler::NodeResult GeneralParser<ParseHandler, Unit>::assignExpr(
     }
   }
 
-  if (firstToken == TokenKind::Yield && yieldExpressionsSupported()) {
-    return yieldExpression(inHandling);
+  if (firstToken == TokenKind::Yield) {
+    if (canBecomeLegacyGenerator() && !becomeLegacyGenerator()) {
+      return errorResult();
+    }
+    if (yieldExpressionsSupported()) {
+      return yieldExpression(inHandling);
+    }
   }
 
   bool maybeAsyncArrow = false;

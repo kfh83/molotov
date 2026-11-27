@@ -455,6 +455,12 @@ class MOZ_STACK_CLASS ParseContext : public Nestable<ParseContext> {
   static const uint32_t NoAwaitOffset = UINT32_MAX;
   uint32_t lastAwaitOffset;
 
+  // Offset of the last `return value` in this function. A Firefox 52 legacy
+  // generator may not return a value, and a function only becomes one at its
+  // first `yield`.
+  static const uint32_t NoReturnWithValueOffset = UINT32_MAX;
+  uint32_t lastReturnWithValueOffset;
+
  private:
   // Monotonically increasing id.
   uint32_t scriptId_;

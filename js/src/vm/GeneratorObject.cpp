@@ -15,6 +15,7 @@
 #include "vm/AsyncIteration.h"
 #include "vm/FunctionFlags.h"  // js::FunctionFlags
 #include "vm/GlobalObject.h"
+#include "vm/JSAtomUtils.h"  // js::Atomize
 #include "vm/JSObject.h"
 #include "vm/PlainObject.h"  // js::PlainObject
 
@@ -325,6 +326,18 @@ bool AbstractGeneratorObject::resume(JSContext* cx,
 GeneratorObject* GeneratorObject::create(JSContext* cx, HandleFunction fun) {
   MOZ_ASSERT(fun->isGenerator() && !fun->isAsync());
 
+  // Firefox 52 legacy generators all share one prototype per global and
+  // ignore the function's .prototype, as in 52.
+  if (fun->isLegacyGenerator()) {
+    Rooted<JSObject*> legacyProto(
+        cx, GlobalObject::getOrCreateLegacyGeneratorObjectPrototype(
+                cx, cx->global()));
+    if (!legacyProto) {
+      return nullptr;
+    }
+    return NewObjectWithGivenProto<GeneratorObject>(cx, legacyProto);
+  }
+
   // In general, we have to look up the prototype for the instance here
   // (although it would be nice if we could avoid it somehow; see bug 906600.)
   // Self-hosted generators are only used to implement iterator helpers, which
@@ -364,6 +377,75 @@ static const JSFunctionSpec generator_methods[] = {
     JS_SELF_HOSTED_FN("return", "GeneratorReturn", 1, 0),
     JS_FS_END,
 };
+
+static const JSFunctionSpec legacy_generator_methods[] = {
+    JS_SELF_HOSTED_SYM_FN(iterator, "LegacyGeneratorIteratorShim", 0, 0),
+    // "send" is an alias for "next".
+    JS_SELF_HOSTED_FN("next", "LegacyGeneratorNext", 1,
+                      JSPROP_READONLY | JSPROP_PERMANENT),
+    JS_SELF_HOSTED_FN("send", "LegacyGeneratorNext", 1,
+                      JSPROP_READONLY | JSPROP_PERMANENT),
+    JS_SELF_HOSTED_FN("throw", "LegacyGeneratorThrow", 1,
+                      JSPROP_READONLY | JSPROP_PERMANENT),
+    JS_SELF_HOSTED_FN("close", "LegacyGeneratorClose", 0,
+                      JSPROP_READONLY | JSPROP_PERMANENT),
+    JS_FS_END,
+};
+
+/* static */
+bool GlobalObject::initLegacyGeneratorObjectProto(
+    JSContext* cx, Handle<GlobalObject*> global) {
+  Rooted<PlainObject*> proto(
+      cx, GlobalObject::createBlankPrototype<PlainObject>(cx, global));
+  if (!proto ||
+      !DefinePropertiesAndFunctions(cx, proto, nullptr,
+                                    legacy_generator_methods) ||
+      !DefineToStringTag(cx, proto, cx->names().Generator)) {
+    return false;
+  }
+  global->initBuiltinProto(ProtoKind::LegacyGeneratorObjectProto, proto);
+  return true;
+}
+
+const JSClass StopIterationObject::class_ = {
+    "StopIteration",
+    0,
+};
+
+static bool StopIteration_hasInstance(JSContext* cx, unsigned argc,
+                                      Value* vp) {
+  CallArgs args = CallArgsFromVp(argc, vp);
+  args.rval().setBoolean(args.get(0).isObject() &&
+                         args[0].toObject().is<StopIterationObject>());
+  return true;
+}
+
+static const JSFunctionSpec stop_iteration_methods[] = {
+    JS_SYM_FN(hasInstance, StopIteration_hasInstance, 1,
+              JSPROP_READONLY | JSPROP_PERMANENT),
+    JS_FS_END,
+};
+
+/* static */
+bool GlobalObject::initStopIteration(JSContext* cx,
+                                     Handle<GlobalObject*> global) {
+  Rooted<JSObject*> objectProto(cx, &global->getObjectPrototype());
+  Rooted<StopIterationObject*> stopIteration(
+      cx, NewTenuredObjectWithGivenProto<StopIterationObject>(cx, objectProto));
+  if (!stopIteration) {
+    return false;
+  }
+  Rooted<JSAtom*> tag(cx, Atomize(cx, "StopIteration", strlen("StopIteration")));
+  if (!tag ||
+      !DefinePropertiesAndFunctions(cx, stopIteration, nullptr,
+                                    stop_iteration_methods) ||
+      !DefineToStringTag(cx, stopIteration, tag) ||
+      !FreezeObject(cx, stopIteration)) {
+    return false;
+  }
+  global->initBuiltinProto(ProtoKind::StopIterationObject, stopIteration);
+  return true;
+}
 
 JSObject* js::NewTenuredObjectWithFunctionPrototype(
     JSContext* cx, Handle<GlobalObject*> global) {

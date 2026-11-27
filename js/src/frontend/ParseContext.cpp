@@ -370,6 +370,7 @@ ParseContext::ParseContext(FrontendContext* fc, ParseContext*& parent,
       newDirectives(newDirectives),
       lastYieldOffset(NoYieldOffset),
       lastAwaitOffset(NoAwaitOffset),
+      lastReturnWithValueOffset(NoReturnWithValueOffset),
       scriptId_(compilationState.usedNames.nextScriptId()),
       superScopeNeedsHomeObject_(false) {
   if (isFunctionBox()) {

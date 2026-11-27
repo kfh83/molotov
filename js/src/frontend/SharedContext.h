@@ -497,6 +497,18 @@ class FunctionBox : public SuspendableContext {
 
   IMMUTABLE_FLAG_GETTER_SETTER(isAsync, IsAsync)
   IMMUTABLE_FLAG_GETTER_SETTER(isGenerator, IsGenerator)
+  IMMUTABLE_FLAG_GETTER(isLegacyGenerator, IsLegacyGenerator)
+
+  // Turn this function into a Firefox 52 legacy generator after the parser
+  // found `yield` in its body.
+  void setIsLegacyGenerator() {
+    setFlag(ImmutableFlags::IsGenerator);
+    setFlag(ImmutableFlags::IsLegacyGenerator);
+    flags_.clearFlags(FunctionFlags::CONSTRUCTOR);
+    if (isFunctionFieldCopiedToStencil) {
+      copyUpdatedAtomAndFlags();
+    }
+  }
   IMMUTABLE_FLAG_GETTER_SETTER(funHasExtensibleScope, FunHasExtensibleScope)
   IMMUTABLE_FLAG_GETTER_SETTER(functionHasThisBinding, FunctionHasThisBinding)
   IMMUTABLE_FLAG_GETTER_SETTER(functionHasNewTargetBinding,

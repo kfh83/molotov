@@ -355,7 +355,7 @@ static bool ResolveInterpretedFunctionPrototype(JSContext* cx,
   // the function object itself, unless the function is an ES6 generator.  In
   // that case, per the 15 July 2013 ES6 draft, section 15.19.3, its parent is
   // the GeneratorObjectPrototype singleton.
-  bool isGenerator = fun->isGenerator();
+  bool isGenerator = fun->isGenerator() && !fun->isLegacyGenerator();
   Rooted<GlobalObject*> global(cx, &fun->global());
   RootedObject objProto(cx);
   if (isGenerator && fun->isAsync()) {

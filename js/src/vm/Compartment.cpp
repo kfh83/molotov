@@ -24,6 +24,8 @@
 #include "js/WrapperCallbacks.h"
 #include "proxy/DeadObjectProxy.h"
 #include "proxy/DOMProxy.h"
+#include "vm/GeneratorObject.h"  // js::StopIterationObject
+#include "vm/GlobalObject.h"
 #include "vm/JSContext.h"
 #include "vm/WrapperObject.h"
 
@@ -231,6 +233,19 @@ bool Compartment::getNonWrapperObjectForCurrentCompartment(
   obj.set(UncheckedUnwrap(obj, /* stopAtWindowProxy = */ true));
   if (obj->compartment() == this) {
     MOZ_ASSERT(!IsWindow(obj));
+    return true;
+  }
+
+  // As in Firefox 52, StopIteration crosses into a legacy chrome realm as that
+  // realm's own StopIteration, so `instanceof StopIteration` keeps working.
+  if (obj->is<StopIterationObject>() &&
+      cx->realm()->creationOptions().legacyChromeSyntax()) {
+    JSObject* stopIteration =
+        GlobalObject::getOrCreateStopIteration(cx, cx->global());
+    if (!stopIteration) {
+      return false;
+    }
+    obj.set(stopIteration);
     return true;
   }
 

@@ -310,6 +310,7 @@ class MutableScriptFlags : public EnumFlags<MutableScriptFlagsEnum> {
   _(ImmutableFlags, isInlinableLargeFunction, IsInlinableLargeFunction)       \
   _(ImmutableFlags, functionHasNewTargetBinding, FunctionHasNewTargetBinding) \
   _(ImmutableFlags, usesArgumentsIntrinsics, UsesArgumentsIntrinsics)         \
+  _(ImmutableFlags, isLegacyGenerator, IsLegacyGenerator)                     \
                                                                               \
   GeneratorKind generatorKind() const {                                       \
     return isGenerator() ? GeneratorKind::Generator                           \

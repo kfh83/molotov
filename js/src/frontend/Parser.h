@@ -1196,6 +1196,11 @@ class MOZ_STACK_CLASS GeneralParser : public PerHandlerParser<ParseHandler> {
                         InvokedPrediction invoked = PredictUninvoked);
   NodeResult assignExprWithoutYieldOrAwait(YieldHandling yieldHandling);
   UnaryNodeResult yieldExpression(InHandling inHandling);
+  // Under CompileOptions::legacyChromeSyntax, `yield` in a plain function
+  // turns it into a Firefox 52 legacy generator.
+  bool canBecomeLegacyGenerator();
+  bool becomeLegacyGenerator();
+  void reportLegacyGeneratorReturn(uint32_t offset);
   NodeResult condExpr(InHandling inHandling, YieldHandling yieldHandling,
                       TripledotHandling tripledotHandling,
                       PossibleError* possibleError, InvokedPrediction invoked);

@@ -112,3 +112,121 @@ function InterpretGeneratorResume(gen, val, kind) {
   assert(kind === "return", "Invalid resume kind");
   return resumeGenerator(gen, val, "return");
 }
+
+// Firefox 52 legacy generators (CompileOptions::legacyChromeSyntax), ported
+// from 52's builtin/Generator.js. They are GeneratorObjects whose methods
+// return the yielded value itself and throw StopIteration when done.
+function LegacyGeneratorNext(val) {
+  if (!IsObject(this) || !IsGeneratorObject(this)) {
+    return callFunction(
+      CallGeneratorMethodIfWrapped,
+      this,
+      val,
+      "LegacyGeneratorNext"
+    );
+  }
+
+  if (GeneratorObjectIsClosed(this)) {
+    ThrowStopIteration();
+  }
+
+  if (GeneratorIsRunning(this)) {
+    ThrowTypeError(JSMSG_NESTING_GENERATOR);
+  }
+
+  var result;
+  try {
+    result = resumeGenerator(this, val, "next");
+  } catch (e) {
+    if (!GeneratorObjectIsClosed(this)) {
+      GeneratorSetClosed(this);
+    }
+    throw e;
+  }
+  if (result.done) {
+    ThrowStopIteration();
+  }
+  return result.value;
+}
+SetCanonicalName(LegacyGeneratorNext, "next");
+
+function LegacyGeneratorThrow(val) {
+  if (!IsObject(this) || !IsGeneratorObject(this)) {
+    return callFunction(
+      CallGeneratorMethodIfWrapped,
+      this,
+      val,
+      "LegacyGeneratorThrow"
+    );
+  }
+
+  if (GeneratorObjectIsClosed(this)) {
+    throw val;
+  }
+
+  if (GeneratorIsRunning(this)) {
+    ThrowTypeError(JSMSG_NESTING_GENERATOR);
+  }
+
+  var result;
+  try {
+    result = resumeGenerator(this, val, "throw");
+  } catch (e) {
+    if (!GeneratorObjectIsClosed(this)) {
+      GeneratorSetClosed(this);
+    }
+    throw e;
+  }
+  if (result.done) {
+    ThrowStopIteration();
+  }
+  return result.value;
+}
+
+function LegacyGeneratorClose() {
+  if (!IsObject(this) || !IsGeneratorObject(this)) {
+    return callFunction(
+      CallGeneratorMethodIfWrapped,
+      this,
+      "LegacyGeneratorClose"
+    );
+  }
+
+  if (GeneratorObjectIsClosed(this)) {
+    return;
+  }
+
+  if (GeneratorIsRunning(this)) {
+    ThrowTypeError(JSMSG_NESTING_GENERATOR);
+  }
+
+  var result;
+  try {
+    result = resumeGenerator(this, { value: undefined, done: true }, "return");
+  } catch (e) {
+    if (!GeneratorObjectIsClosed(this)) {
+      GeneratorSetClosed(this);
+    }
+    throw e;
+  }
+  if (!result.done) {
+    GeneratorSetClosed(this);
+    ThrowTypeError(JSMSG_BAD_GENERATOR_YIELD, "");
+  }
+}
+
+// for-of over a legacy generator.
+function LegacyGeneratorIteratorShim() {
+  var generator = this;
+  return {
+    next(val) {
+      return callFunction(GeneratorNext, generator, val);
+    },
+    throw(val) {
+      return callFunction(GeneratorThrow, generator, val);
+    },
+    return(val) {
+      return callFunction(GeneratorReturn, generator, val);
+    },
+  };
+}

@@ -133,6 +133,8 @@ class GlobalObjectData {
     StringIteratorProto,
     RegExpStringIteratorProto,
     GeneratorObjectProto,
+    LegacyGeneratorObjectProto,
+    StopIterationObject,
     AsyncIteratorProto,
     AsyncFromSyncIteratorProto,
     AsyncGeneratorProto,
@@ -796,6 +798,21 @@ class GlobalObject : public NativeObject {
     return &global->getBuiltinProto(ProtoKind::GeneratorObjectProto);
   }
 
+  // Firefox 52 legacy generators (see CompileOptions::legacyChromeSyntax).
+  static JSObject* getOrCreateLegacyGeneratorObjectPrototype(
+      JSContext* cx, Handle<GlobalObject*> global) {
+    return getOrCreateBuiltinProto(cx, global,
+                                   ProtoKind::LegacyGeneratorObjectProto,
+                                   initLegacyGeneratorObjectProto);
+  }
+
+  // The StopIteration object that ends a legacy generator.
+  static JSObject* getOrCreateStopIteration(JSContext* cx,
+                                            Handle<GlobalObject*> global) {
+    return getOrCreateBuiltinProto(cx, global, ProtoKind::StopIterationObject,
+                                   initStopIteration);
+  }
+
   static JSObject* getOrCreateGeneratorFunctionPrototype(
       JSContext* cx, Handle<GlobalObject*> global) {
     if (!ensureConstructor(cx, global, JSProto_GeneratorFunction)) {
@@ -1029,6 +1046,11 @@ class GlobalObject : public NativeObject {
                                      Handle<GlobalObject*> global);
   static bool initAsyncFromSyncIteratorProto(JSContext* cx,
                                              Handle<GlobalObject*> global);
+
+  // Implemented in vm/GeneratorObject.cpp.
+  static bool initLegacyGeneratorObjectProto(JSContext* cx,
+                                             Handle<GlobalObject*> global);
+  static bool initStopIteration(JSContext* cx, Handle<GlobalObject*> global);
 
   // Implemented in builtin/MapObject.cpp.
   static bool initMapIteratorProto(JSContext* cx, Handle<GlobalObject*> global);
