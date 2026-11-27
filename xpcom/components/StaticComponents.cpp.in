@@ -195,9 +195,16 @@ private:
 
 NS_IMPL_ISUPPORTS(StaticModuleFactory, nsIFactory)
 
-NS_IMETHODIMP StaticModuleFactory::CreateInstance(const nsIID& aIID,
+NS_IMETHODIMP StaticModuleFactory::CreateInstance(nsISupports* aOuter,
+                                                  const nsIID& aIID,
                                                   void** aResult) {
+  NS_ENSURE_NO_AGGREGATION(aOuter);
   return CreateInstanceImpl(mID, aIID, aResult);
+}
+
+NS_IMETHODIMP StaticModuleFactory::LockFactory(bool aLock) {
+  NS_ERROR("Vestigial method, never called!");
+  return NS_ERROR_FAILURE;
 }
 
 }  // anonymous namespace

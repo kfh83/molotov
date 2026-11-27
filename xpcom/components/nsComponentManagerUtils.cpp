@@ -71,7 +71,7 @@ nsresult CallCreateInstance(const nsCID& aCID, const nsIID& aIID,
   nsCOMPtr<nsIComponentManager> compMgr;
   nsresult status = NS_GetComponentManager(getter_AddRefs(compMgr));
   if (compMgr) {
-    status = compMgr->CreateInstance(aCID, aIID, aResult);
+    status = compMgr->CreateInstance(aCID, nullptr, aIID, aResult);
   }
   return status;
 }
@@ -81,7 +81,8 @@ nsresult CallCreateInstance(const char* aContractID, const nsIID& aIID,
   nsCOMPtr<nsIComponentManager> compMgr;
   nsresult status = NS_GetComponentManager(getter_AddRefs(compMgr));
   if (compMgr)
-    status = compMgr->CreateInstanceByContractID(aContractID, aIID, aResult);
+    status = compMgr->CreateInstanceByContractID(aContractID, nullptr, aIID,
+                                                  aResult);
   return status;
 }
 
@@ -113,7 +114,8 @@ nsresult CallCreateInstance(const nsCID& aCID, const nsIID& aIID,
     return NS_ERROR_NOT_INITIALIZED;
   }
 
-  return compMgr->nsComponentManagerImpl::CreateInstance(aCID, aIID, aResult);
+  return compMgr->nsComponentManagerImpl::CreateInstance(aCID, nullptr, aIID,
+                                                         aResult);
 }
 
 nsresult CallCreateInstance(const char* aContractID, const nsIID& aIID,
@@ -124,7 +126,7 @@ nsresult CallCreateInstance(const char* aContractID, const nsIID& aIID,
   }
 
   return compMgr->nsComponentManagerImpl::CreateInstanceByContractID(
-      aContractID, aIID, aResult);
+      aContractID, nullptr, aIID, aResult);
 }
 
 nsresult CallGetClassObject(const nsCID& aCID, const nsIID& aIID,
@@ -176,7 +178,7 @@ nsresult nsCreateInstanceByContractID::operator()(const nsIID& aIID,
 
 nsresult nsCreateInstanceFromFactory::operator()(const nsIID& aIID,
                                                  void** aInstancePtr) const {
-  nsresult status = mFactory->CreateInstance(aIID, aInstancePtr);
+  nsresult status = mFactory->CreateInstance(nullptr, aIID, aInstancePtr);
   if (NS_FAILED(status)) {
     *aInstancePtr = nullptr;
   }

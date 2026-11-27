@@ -1265,7 +1265,8 @@ nsresult XPCConvert::JSValToXPCException(JSContext* cx, MutableHandleValue s,
       nsCOMPtr<nsIComponentManager> cm;
       if (NS_FAILED(NS_GetComponentManager(getter_AddRefs(cm))) || !cm ||
           NS_FAILED(cm->CreateInstanceByContractID(
-              NS_SUPPORTS_DOUBLE_CONTRACTID, NS_GET_IID(nsISupportsDouble),
+              NS_SUPPORTS_DOUBLE_CONTRACTID, nullptr,
+              NS_GET_IID(nsISupportsDouble),
               getter_AddRefs(data)))) {
         return NS_ERROR_FAILURE;
       }

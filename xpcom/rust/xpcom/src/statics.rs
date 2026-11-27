@@ -39,7 +39,12 @@ pub fn create_instance<T: XpCom>(id: &CStr) -> Option<RefPtr<T>> {
     unsafe {
         let mut ga = GetterAddrefs::<T>::new();
         if component_manager()?
-            .CreateInstanceByContractID(id.as_ptr(), &T::IID, ga.void_ptr())
+            .CreateInstanceByContractID(
+                id.as_ptr(),
+                std::ptr::null(),
+                &T::IID,
+                ga.void_ptr(),
+            )
             .succeeded()
         {
             ga.refptr()

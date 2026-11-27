@@ -45,10 +45,11 @@ interface nsIComponentManager : nsISupports
      * Create an instance of the CID aClass and return the interface aIID.
      *
      * @param aClass : ClassID of object instance requested
+     * @param aDelegate : Used for aggregation
      * @param aIID : IID of interface requested
      */
-    [noscript]
     void createInstance(in nsCIDRef aClass,
+                        in nsISupports aDelegate,
                         in nsIIDRef aIID,
                         [iid_is(aIID),retval] out nsQIResult result);
 
@@ -59,10 +60,11 @@ interface nsIComponentManager : nsISupports
      * interface aIID.
      *
      * @param aContractID : aContractID of object instance requested
+     * @param aDelegate : Used for aggregation
      * @param aIID : IID of interface requested
      */
-    [noscript]
     void createInstanceByContractID(in string aContractID,
+                                    in nsISupports aDelegate,
                                     in nsIIDRef aIID,
                                     [iid_is(aIID),retval] out nsQIResult result);
 

@@ -3511,7 +3511,8 @@ class TrackDestroyShutdownFactory final : public nsIFactory {
   explicit TrackDestroyShutdownFactory(MediaTrack* aTrack)
       : mShutdownSvc(services::GetAsyncShutdownService()), mTrack(aTrack) {}
 
-  NS_IMETHOD CreateInstance(const nsIID& aIID, void** aResult) override {
+  NS_IMETHOD CreateInstance(nsISupports* aOuter, const nsIID& aIID,
+                            void** aResult) override {
     if (!mTrack->IsDestroyed()) {
       // Emulate a track destroyed by an Unlink() during
       // nsCycleCollector::CollectWhite().
@@ -3521,6 +3522,8 @@ class TrackDestroyShutdownFactory final : public nsIFactory {
     *aResult = do_AddRef(mShutdownSvc).take();
     return NS_OK;
   }
+
+  NS_IMETHOD LockFactory(bool aLock) override { return NS_OK; }
 
  private:
   const nsCOMPtr<nsIAsyncShutdownService> mShutdownSvc;
