@@ -874,13 +874,6 @@ class Interface:
     def resolve(self, parent):
         self.idl = parent
 
-        if not self.attributes.scriptable and self.attributes.builtinclass:
-            raise IDLError(
-                f"Non-scriptable interface '{self.name}' doesn't need to be "
-                f"marked builtinclass",
-                self.location,
-            )
-
         # Hack alert: if an identifier is already present, libIDL assigns
         # doc comments incorrectly. This is quirks-mode extraordinaire!
         if parent.hasName(self.name):
