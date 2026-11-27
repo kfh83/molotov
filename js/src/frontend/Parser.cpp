@@ -3567,7 +3567,14 @@ bool GeneralParser<ParseHandler, Unit>::functionFormalParametersAndBody(
   }
   uint32_t openedPos = 0;
   if (tt != TokenKind::LeftCurly) {
-    if (kind != FunctionSyntaxKind::Arrow) {
+    // Firefox 52 expression closures: `function (x) x * 2`.
+    bool legacyExpressionClosure =
+        options().legacyChromeSyntax() && !pc_->isGenerator() &&
+        (kind == FunctionSyntaxKind::Statement ||
+         kind == FunctionSyntaxKind::Expression ||
+         kind == FunctionSyntaxKind::Getter ||
+         kind == FunctionSyntaxKind::Setter);
+    if (kind != FunctionSyntaxKind::Arrow && !legacyExpressionClosure) {
       error(JSMSG_CURLY_BEFORE_BODY);
       return false;
     }
@@ -3643,13 +3650,18 @@ bool GeneralParser<ParseHandler, Unit>::functionFormalParametersAndBody(
 
     setFunctionEndFromCurrentToken(funbox);
   } else {
-    MOZ_ASSERT(kind == FunctionSyntaxKind::Arrow);
+    MOZ_ASSERT(kind == FunctionSyntaxKind::Arrow ||
+               options().legacyChromeSyntax());
 
     if (anyChars.hadError()) {
       return false;
     }
 
     setFunctionEndFromCurrentToken(funbox);
+
+    if (kind == FunctionSyntaxKind::Expression) {
+      anyChars.allowGettingNextTokenWithSlashIsDiv();
+    }
   }
 
   if (IsMethodDefinitionKind(kind) && pc_->superScopeNeedsHomeObject()) {
@@ -7246,7 +7258,8 @@ bool GeneralParser<ParseHandler, Unit>::canBecomeLegacyGenerator() {
       pc_->isGenerator() || pc_->isAsync()) {
     return false;
   }
-  return pc_->functionBox()->kind() == FunctionFlags::NormalFunction;
+  return pc_->functionBox()->kind() == FunctionFlags::NormalFunction &&
+         !pc_->functionBox()->hasExprBody();
 }
 
 template <class ParseHandler, typename Unit>

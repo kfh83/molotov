@@ -221,3 +221,4 @@ Each line: what, why, what replaces it.
 - Legacy generators, conditional catch and array comprehensions are accepted only in system-principal realms; 52 also accepted them in web content. Web pages written for 52 that used them get a syntax error.
 - Legacy generator functions are not constructors; 52 let `new` run them. 153's generator frames cannot be constructing frames, and no donor code calls `new` on one. `new` throws "is not a constructor".
 - Wasm GC objects (which 52 lacked) print `[object Object]` from `Object.prototype.toString` as the spec requires, not their class name.
+- An expression closure cannot be a legacy generator (`function () yield 1` is a syntax error); 153 assumes generator bodies are statement lists. Written with braces it works.

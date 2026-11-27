@@ -560,8 +560,9 @@ class FunctionBox : public SuspendableContext {
   bool isLambda() const { return flags_.isLambda(); }
 
   bool hasExprBody() const { return hasExprBody_; }
+  // Arrows, and Firefox 52 expression closures under legacyChromeSyntax.
   void setHasExprBody() {
-    MOZ_ASSERT(isArrow());
+    MOZ_ASSERT(isArrow() || !isGenerator());
     hasExprBody_ = true;
   }
 

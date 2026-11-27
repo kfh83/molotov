@@ -864,6 +864,17 @@ class TokenStreamAnyChars : public TokenStreamShared {
 #endif
   }
 
+  // The reverse, for a context that next reads the peeked token as SlashIsDiv
+  // after a callee allowed SlashIsRegExp (Firefox 52 expression closures used
+  // as function expressions).
+  void allowGettingNextTokenWithSlashIsDiv() {
+#ifdef DEBUG
+    if (hasLookahead() && nextToken().type != TokenKind::Div) {
+      tokens[nextCursor()].modifier = SlashIsDiv;
+    }
+#endif
+  }
+
 #ifdef DEBUG
   inline bool debugHasNoLookahead() const { return lookahead == 0; }
 #endif
