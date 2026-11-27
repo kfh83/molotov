@@ -1000,6 +1000,9 @@ struct MOZ_STACK_CLASS BytecodeEmitter {
                                    const EmitterScope* headLexicalEmitterScope);
   [[nodiscard]] bool emitForIn(ForNode* forNode,
                                const EmitterScope* headLexicalEmitterScope);
+  [[nodiscard]] bool emitForInVarInitializer(TernaryNode* forInHead);
+  [[nodiscard]] bool emitLegacyForIn(
+      ForNode* forNode, const EmitterScope* headLexicalEmitterScope);
   [[nodiscard]] bool emitForOf(ForNode* forNode,
                                const EmitterScope* headLexicalEmitterScope);
 

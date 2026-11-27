@@ -29,6 +29,7 @@
 #include "js/PropertySpec.h"
 #include "util/DifferentialTesting.h"
 #include "util/Poison.h"
+#include "vm/GeneratorObject.h"  // js::GeneratorObject, js::StopIterationObject
 #include "vm/GlobalObject.h"
 #include "vm/Interpreter.h"
 #include "vm/JSContext.h"
@@ -40,6 +41,7 @@
 #include "vm/Watchtower.h"
 
 #include "gc/StoreBuffer-inl.h"
+#include "vm/JSAtomUtils-inl.h"  // js::PrimitiveValueToId
 #include "vm/NativeObject-inl.h"
 #include "vm/PlainObject-inl.h"  // js::PlainObject::createWithTemplate
 #include "vm/Shape-inl.h"        // js::GetPropertyAttributes
@@ -2165,11 +2167,188 @@ JSObject* GlobalObject::getOrCreateIteratorRangePrototype(
 }
 #endif
 
+const JSClass LegacyIteratorObject::class_ = {
+    "Iterator",
+    JSCLASS_HAS_RESERVED_SLOTS(LegacyIteratorObject::SlotCount),
+};
+
+static bool ThrowLegacyStopIteration(JSContext* cx) {
+  JSObject* stopIteration =
+      GlobalObject::getOrCreateStopIteration(cx, cx->global());
+  if (!stopIteration) {
+    return false;
+  }
+  RootedValue exception(cx, ObjectValue(*stopIteration));
+  cx->setPendingException(exception, ShouldCaptureStack::Maybe);
+  return false;
+}
+
+static bool IsLegacyIterator(HandleValue v) {
+  return v.isObject() && v.toObject().is<LegacyIteratorObject>();
+}
+
+static bool legacy_iterator_next_impl(JSContext* cx, const CallArgs& args) {
+  Rooted<LegacyIteratorObject*> iter(
+      cx, &args.thisv().toObject().as<LegacyIteratorObject>());
+  Rooted<ArrayObject*> keys(
+      cx, &iter->getReservedSlot(LegacyIteratorObject::KeysSlot)
+               .toObject()
+               .as<ArrayObject>());
+  uint32_t index =
+      iter->getReservedSlot(LegacyIteratorObject::IndexSlot).toInt32();
+  if (index >= keys->getDenseInitializedLength()) {
+    return ThrowLegacyStopIteration(cx);
+  }
+  iter->setReservedSlot(LegacyIteratorObject::IndexSlot,
+                        Int32Value(int32_t(index + 1)));
+
+  RootedValue key(cx, keys->getDenseElement(index));
+  if (iter->getReservedSlot(LegacyIteratorObject::KeyOnlySlot).toBoolean()) {
+    args.rval().set(key);
+    return true;
+  }
+
+  RootedObject obj(
+      cx, &iter->getReservedSlot(LegacyIteratorObject::ObjectSlot).toObject());
+  RootedId id(cx);
+  if (!PrimitiveValueToId<CanGC>(cx, key, &id)) {
+    return false;
+  }
+  RootedValue value(cx);
+  if (!GetProperty(cx, obj, obj, id, &value)) {
+    return false;
+  }
+  Value pair[] = {key, value};
+  ArrayObject* result = NewDenseCopiedArray(cx, 2, pair);
+  if (!result) {
+    return false;
+  }
+  args.rval().setObject(*result);
+  return true;
+}
+
+static bool legacy_iterator_next(JSContext* cx, unsigned argc, Value* vp) {
+  CallArgs args = CallArgsFromVp(argc, vp);
+  return CallNonGenericMethod<IsLegacyIterator, legacy_iterator_next_impl>(
+      cx, args);
+}
+
+static const JSFunctionSpec legacy_iterator_methods[] = {
+    JS_SELF_HOSTED_SYM_FN(iterator, "LegacyIteratorShim", 0, 0),
+    JS_FN("next", legacy_iterator_next, 0, 0),
+    JS_FS_END,
+};
+
+/* static */
+bool GlobalObject::initLegacyIteratorProto(JSContext* cx,
+                                           Handle<GlobalObject*> global) {
+  RootedObject iteratorProto(
+      cx, GlobalObject::getOrCreateIteratorPrototype(cx, global));
+  if (!iteratorProto) {
+    return false;
+  }
+  Rooted<PlainObject*> proto(
+      cx, NewPlainObjectWithProto(cx, iteratorProto, TenuredObject));
+  if (!proto ||
+      !DefinePropertiesAndFunctions(cx, proto, nullptr,
+                                    legacy_iterator_methods)) {
+    return false;
+  }
+  global->initBuiltinProto(ProtoKind::LegacyIteratorProto, proto);
+  return true;
+}
+
+// As in Firefox 52's IteratorConstructor and GetIterator: a legacy generator
+// or Iterator object is returned as is, an __iterator__ method supplies the
+// iterator, and otherwise obj's own enumerable keys are snapshotted.
+bool js::LegacyIteratorCall(JSContext* cx, const CallArgs& args) {
+  if (!args.requireAtLeast(cx, "Iterator", 1)) {
+    return false;
+  }
+  bool keyOnly = args.length() >= 2 && ToBoolean(args[1]);
+
+  RootedObject obj(cx, ToObject(cx, args[0]));
+  if (!obj) {
+    return false;
+  }
+  if (obj->is<LegacyIteratorObject>() ||
+      (obj->is<GeneratorObject>() &&
+       obj->as<GeneratorObject>().callee().isLegacyGenerator())) {
+    args.rval().setObject(*obj);
+    return true;
+  }
+
+  RootedValue method(cx);
+  if (!GetProperty(cx, obj, obj, cx->names().dunderIterator, &method)) {
+    return false;
+  }
+  if (method.isObject()) {
+    RootedValue thisv(cx, ObjectValue(*obj));
+    RootedValue arg(cx, BooleanValue(keyOnly));
+    if (!Call(cx, method, thisv, arg, args.rval())) {
+      return false;
+    }
+    if (args.rval().isPrimitive()) {
+      JS_ReportErrorNumberASCII(cx, GetErrorMessage, nullptr,
+                                JSMSG_BAD_ITERATOR_RETURN, "object",
+                                "__iterator__");
+      return false;
+    }
+    return true;
+  }
+
+  RootedIdVector ids(cx);
+  if (!GetPropertyKeys(cx, obj, JSITER_OWNONLY, &ids)) {
+    return false;
+  }
+  RootedValueVector keyValues(cx);
+  if (!keyValues.reserve(ids.length())) {
+    return false;
+  }
+  for (size_t i = 0; i < ids.length(); i++) {
+    JSString* str = IdToString(cx, ids[i]);
+    if (!str) {
+      return false;
+    }
+    keyValues.infallibleAppend(StringValue(str));
+  }
+  Rooted<ArrayObject*> keys(
+      cx, NewDenseCopiedArray(cx, keyValues.length(), keyValues.begin()));
+  if (!keys) {
+    return false;
+  }
+
+  RootedObject proto(cx, GlobalObject::getOrCreateLegacyIteratorPrototype(
+                             cx, cx->global()));
+  if (!proto) {
+    return false;
+  }
+  LegacyIteratorObject* iter =
+      NewObjectWithGivenProto<LegacyIteratorObject>(cx, proto);
+  if (!iter) {
+    return false;
+  }
+  iter->setReservedSlot(LegacyIteratorObject::ObjectSlot, ObjectValue(*obj));
+  iter->setReservedSlot(LegacyIteratorObject::KeysSlot, ObjectValue(*keys));
+  iter->setReservedSlot(LegacyIteratorObject::IndexSlot, Int32Value(0));
+  iter->setReservedSlot(LegacyIteratorObject::KeyOnlySlot,
+                        BooleanValue(keyOnly));
+  args.rval().setObject(*iter);
+  return true;
+}
+
 // Iterator Helper Proposal 2.1.3.1 Iterator()
 // https://tc39.es/proposal-iterator-helpers/#sec-iterator as of revision
 // ed6e15a
 static bool IteratorConstructor(JSContext* cx, unsigned argc, Value* vp) {
   CallArgs args = CallArgsFromVp(argc, vp);
+
+  // Firefox 52's Iterator(obj, keyOnly), called directly or with `new`.
+  if (cx->realm()->creationOptions().legacyChromeSyntax() &&
+      (!args.isConstructing() ||
+       &args.callee() == &args.newTarget().toObject())) {
+    return LegacyIteratorCall(cx, args);
+  }
 
   // Step 1.
   if (!ThrowIfNotConstructing(cx, args, "Iterator")) {

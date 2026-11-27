@@ -406,8 +406,8 @@ JS_PUBLIC_API bool IsObjectInContextCompartment(JSObject* obj,
 /*
  * NB: keep these in sync with the copy in builtin/SelfHostingDefines.h.
  */
-/* 0x1 is no longer used */
-/* 0x2 is no longer used */
+#define JSITER_LEGACY 0x1  /* Firefox 52 for-in/for each (legacyChromeSyntax) */
+#define JSITER_FOREACH 0x2 /* for each (legacyChromeSyntax) */
 #define JSITER_PRIVATE 0x4      /* Include private names in iteration */
 #define JSITER_OWNONLY 0x8      /* iterate over obj's own properties only */
 #define JSITER_HIDDEN 0x10      /* also enumerate non-enumerable properties */

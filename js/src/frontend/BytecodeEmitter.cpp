@@ -5963,51 +5963,62 @@ bool BytecodeEmitter::emitForOf(ForNode* forOfLoop,
   return true;
 }
 
+// Annex B: Evaluate the var-initializer expression if present.
+// |for (var i = initializer in expr) { ... }|
+bool BytecodeEmitter::emitForInVarInitializer(TernaryNode* forInHead) {
+  ParseNode* forInTarget = forInHead->kid1();
+  if (!forInTarget->is<DeclarationListNode>()) {
+    return true;
+  }
+  auto* declarationList = &forInTarget->as<DeclarationListNode>();
+
+  ParseNode* decl = declarationList->singleBinding();
+  if (!decl->isKind(ParseNodeKind::AssignExpr)) {
+    return true;
+  }
+  BinaryNode* assignNode = &decl->as<BinaryNode>();
+  if (!assignNode->left()->is<NameNode>()) {
+    return true;
+  }
+  NameNode* nameNode = &assignNode->left()->as<NameNode>();
+  ParseNode* initializer = assignNode->right();
+  MOZ_ASSERT(forInTarget->isKind(ParseNodeKind::VarStmt),
+             "for-in initializers are only permitted for |var| declarations");
+
+  if (!updateSourceCoordNotes(decl->pn_pos.begin)) {
+    return false;
+  }
+
+  auto nameAtom = nameNode->name();
+  NameOpEmitter noe(this, nameAtom, NameOpEmitter::Kind::Initialize);
+  if (!noe.prepareForRhs()) {
+    return false;
+  }
+  if (!emitInitializer(initializer, nameNode)) {
+    return false;
+  }
+  if (!noe.emitAssignment()) {
+    return false;
+  }
+
+  // Pop the initializer.
+  return emit1(JSOp::Pop);
+}
+
 bool BytecodeEmitter::emitForIn(ForNode* forInLoop,
                                 const EmitterScope* headLexicalEmitterScope) {
   TernaryNode* forInHead = forInLoop->head();
   MOZ_ASSERT(forInHead->isKind(ParseNodeKind::ForIn));
 
+  if (forInLoop->iflags() & JSITER_LEGACY) {
+    return emitLegacyForIn(forInLoop, headLexicalEmitterScope);
+  }
+
   ForInEmitter forIn(this, headLexicalEmitterScope);
 
-  // Annex B: Evaluate the var-initializer expression if present.
-  // |for (var i = initializer in expr) { ... }|
-  ParseNode* forInTarget = forInHead->kid1();
-  if (forInTarget->is<DeclarationListNode>()) {
-    auto* declarationList = &forInTarget->as<DeclarationListNode>();
-
-    ParseNode* decl = declarationList->singleBinding();
-    if (decl->isKind(ParseNodeKind::AssignExpr)) {
-      BinaryNode* assignNode = &decl->as<BinaryNode>();
-      if (assignNode->left()->is<NameNode>()) {
-        NameNode* nameNode = &assignNode->left()->as<NameNode>();
-        ParseNode* initializer = assignNode->right();
-        MOZ_ASSERT(
-            forInTarget->isKind(ParseNodeKind::VarStmt),
-            "for-in initializers are only permitted for |var| declarations");
-
-        if (!updateSourceCoordNotes(decl->pn_pos.begin)) {
-          return false;
-        }
-
-        auto nameAtom = nameNode->name();
-        NameOpEmitter noe(this, nameAtom, NameOpEmitter::Kind::Initialize);
-        if (!noe.prepareForRhs()) {
-          return false;
-        }
-        if (!emitInitializer(initializer, nameNode)) {
-          return false;
-        }
-        if (!noe.emitAssignment()) {
-          return false;
-        }
-
-        // Pop the initializer.
-        if (!emit1(JSOp::Pop)) {
-          return false;
-        }
-      }
-    }
+  [[maybe_unused]] ParseNode* forInTarget = forInHead->kid1();
+  if (!emitForInVarInitializer(forInHead)) {
+    return false;
   }
 
   if (!forIn.emitIterated()) {
@@ -6063,6 +6074,83 @@ bool BytecodeEmitter::emitForIn(ForNode* forInLoop,
   }
 
   return true;
+}
+
+// Firefox 52 for-in and for each in legacyChromeSyntax scripts: a for-of loop
+// over the self-hosted LegacyForIn(obj, forEach) generator, which honors
+// __iterator__ and legacy generators lazily as 52 did.
+bool BytecodeEmitter::emitLegacyForIn(
+    ForNode* forInLoop, const EmitterScope* headLexicalEmitterScope) {
+  TernaryNode* forInHead = forInLoop->head();
+
+  if (!emitForInVarInitializer(forInHead)) {
+    return false;
+  }
+
+  ForOfEmitter forOf(this, headLexicalEmitterScope,
+                     SelfHostedIter::AllowContentWithNext, IteratorKind::Sync
+#ifdef ENABLE_EXPLICIT_RESOURCE_MANAGEMENT
+                     ,
+                     ForOfEmitter::HeadUsingDeclarationKind::None
+#endif
+  );
+  if (!forOf.emitIterated()) {
+    return false;
+  }
+
+  ParseNode* expr = forInHead->kid3();
+  if (!updateSourceCoordNotes(expr->pn_pos.begin)) {
+    return false;
+  }
+  if (!markStepBreakpoint()) {
+    return false;
+  }
+  if (!emitAtomOp(JSOp::GetIntrinsic,
+                  TaggedParserAtomIndex::WellKnown::GeneratorNext())) {
+    //              [stack] NEXT
+    return false;
+  }
+  if (!emitAtomOp(JSOp::GetIntrinsic,
+                  TaggedParserAtomIndex::WellKnown::LegacyForIn())) {
+    //              [stack] NEXT LEGACYFORIN
+    return false;
+  }
+  if (!emit1(JSOp::Undefined)) {
+    //              [stack] NEXT LEGACYFORIN UNDEF
+    return false;
+  }
+  if (!emitTree(expr)) {
+    //              [stack] NEXT LEGACYFORIN UNDEF EXPR
+    return false;
+  }
+  if (!emit1((forInLoop->iflags() & JSITER_FOREACH) ? JSOp::True
+                                                     : JSOp::False)) {
+    //              [stack] NEXT LEGACYFORIN UNDEF EXPR FOREACH
+    return false;
+  }
+  if (!emitCall(JSOp::Call, 2)) {
+    //              [stack] NEXT ITER
+    return false;
+  }
+
+  if (!forOf.emitInitialize(forInHead->pn_pos.begin)) {
+    //              [stack] NEXT ITER VALUE
+    return false;
+  }
+  if (!emitInitializeForInOrOfTarget(forInHead)) {
+    //              [stack] NEXT ITER VALUE
+    return false;
+  }
+  if (!forOf.emitBody()) {
+    //              [stack] NEXT ITER UNDEF
+    return false;
+  }
+  if (!emitTree(forInLoop->body())) {
+    //              [stack] NEXT ITER UNDEF
+    return false;
+  }
+  return forOf.emitEnd(expr->pn_pos.begin);
+  //                [stack]
 }
 
 /* C-style `for (init; cond; update) ...` loop. */

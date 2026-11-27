@@ -135,6 +135,7 @@ class GlobalObjectData {
     GeneratorObjectProto,
     LegacyGeneratorObjectProto,
     StopIterationObject,
+    LegacyIteratorProto,
     AsyncIteratorProto,
     AsyncFromSyncIteratorProto,
     AsyncGeneratorProto,
@@ -819,6 +820,13 @@ class GlobalObject : public NativeObject {
                                    initStopIteration);
   }
 
+  // Prototype of the objects Firefox 52's Iterator() returns.
+  static JSObject* getOrCreateLegacyIteratorPrototype(
+      JSContext* cx, Handle<GlobalObject*> global) {
+    return getOrCreateBuiltinProto(cx, global, ProtoKind::LegacyIteratorProto,
+                                   initLegacyIteratorProto);
+  }
+
   static JSObject* getOrCreateGeneratorFunctionPrototype(
       JSContext* cx, Handle<GlobalObject*> global) {
     if (!ensureConstructor(cx, global, JSProto_GeneratorFunction)) {
@@ -1057,6 +1065,8 @@ class GlobalObject : public NativeObject {
   static bool initLegacyGeneratorObjectProto(JSContext* cx,
                                              Handle<GlobalObject*> global);
   static bool initStopIteration(JSContext* cx, Handle<GlobalObject*> global);
+  static bool initLegacyIteratorProto(JSContext* cx,
+                                      Handle<GlobalObject*> global);
 
   // Implemented in builtin/MapObject.cpp.
   static bool initMapIteratorProto(JSContext* cx, Handle<GlobalObject*> global);

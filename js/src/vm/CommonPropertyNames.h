@@ -140,6 +140,8 @@
   MACRO_(dot_staticFieldKeys_, ".staticFieldKeys")                             \
   MACRO_(dot_staticInitializers_, ".staticInitializers")                       \
   MACRO_(dot_this_, ".this")                                                   \
+  MACRO_(dunderIterator, "__iterator__")                                       \
+  MACRO_(each, "each")                                                         \
   MACRO_(element, "element")                                                   \
   MACRO_(else_, "else")                                                        \
   MACRO0(empty_, "")                                                           \
@@ -196,6 +198,7 @@
   MACRO_(fulfilled, "fulfilled")                                               \
   MACRO_(gcCycleNumber, "gcCycleNumber")                                       \
   MACRO_(Generator, "Generator")                                               \
+  MACRO_(GeneratorNext, "GeneratorNext")                                       \
   MACRO_(get, "get")                                                           \
   IF_DECORATORS(MACRO_(getter, "getter"))                                      \
   MACRO_(GetAggregateError, "GetAggregateError")                               \
@@ -289,6 +292,7 @@
   MACRO_(largestUnit, "largestUnit")                                           \
   MACRO_(lastChunkHandling, "lastChunkHandling")                               \
   MACRO_(lastIndex, "lastIndex")                                               \
+  MACRO_(LegacyForIn, "LegacyForIn")                                           \
   MACRO_(length, "length")                                                     \
   MACRO_(let, "let")                                                           \
   MACRO_(line, "line")                                                         \

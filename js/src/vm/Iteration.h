@@ -766,6 +766,21 @@ class IteratorObject : public NativeObject {
 };
 
 /*
+ * The objects Firefox 52's Iterator(obj, keyOnly) returns in legacyChromeSyntax
+ * realms: a snapshot of obj's own enumerable keys, whose next() returns a key
+ * or a [key, value] pair and throws StopIteration at the end.
+ */
+class LegacyIteratorObject : public NativeObject {
+ public:
+  static const JSClass class_;
+
+  enum { ObjectSlot, KeysSlot, IndexSlot, KeyOnlySlot, SlotCount };
+};
+
+// Firefox 52's Iterator(obj, keyOnly), for legacyChromeSyntax realms.
+[[nodiscard]] bool LegacyIteratorCall(JSContext* cx, const CallArgs& args);
+
+/*
  * Wrapper for iterators created via Iterator.from.
  * Iterator Helpers proposal 2.1.3.3.1.1.
  */

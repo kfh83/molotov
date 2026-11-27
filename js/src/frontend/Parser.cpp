@@ -6843,6 +6843,21 @@ GeneralParser<ParseHandler, Unit>::forStatement(YieldHandling yieldHandling) {
     }
   }
 
+  // Firefox 52 `for each (x in obj)`.
+  if (options().legacyChromeSyntax() && iterKind == IteratorKind::Sync) {
+    bool matched;
+    if (!tokenStream.matchToken(&matched, TokenKind::Name)) {
+      return errorResult();
+    }
+    if (matched) {
+      if (anyChars.currentName() != TaggedParserAtomIndex::WellKnown::each()) {
+        anyChars.ungetToken();
+      } else {
+        iflags |= JSITER_FOREACH;
+      }
+    }
+  }
+
   if (!mustMatchToken(TokenKind::LeftParen, [this](TokenKind actual) {
         this->error((actual == TokenKind::Await && !this->pc_->isAsync())
                         ? JSMSG_FOR_AWAIT_OUTSIDE_ASYNC
@@ -6901,6 +6916,11 @@ GeneralParser<ParseHandler, Unit>::forStatement(YieldHandling yieldHandling) {
     return errorResult();
   }
 
+  if ((iflags & JSITER_FOREACH) && headKind != ParseNodeKind::ForIn) {
+    errorAt(begin, JSMSG_BAD_FOR_EACH_LOOP);
+    return errorResult();
+  }
+
   TernaryNodeType forHead;
   if (headKind == ParseNodeKind::ForHead) {
     Node init = startNode;
@@ -6956,6 +6976,9 @@ GeneralParser<ParseHandler, Unit>::forStatement(YieldHandling yieldHandling) {
     // Parse the rest of the for-in/of head.
     if (headKind == ParseNodeKind::ForIn) {
       stmt.refineForKind(StatementKind::ForInLoop);
+      if (options().legacyChromeSyntax()) {
+        iflags |= JSITER_LEGACY;
+      }
     } else {
       stmt.refineForKind(StatementKind::ForOfLoop);
     }

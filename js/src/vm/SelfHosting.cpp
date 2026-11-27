@@ -850,6 +850,40 @@ static bool intrinsic_ThrowStopIteration(JSContext* cx, unsigned argc,
   return false;
 }
 
+static bool intrinsic_IsLegacyGeneratorObject(JSContext* cx, unsigned argc,
+                                              Value* vp) {
+  CallArgs args = CallArgsFromVp(argc, vp);
+  MOZ_ASSERT(args.length() == 1);
+  JSObject* obj = args[0].isObject() ? &args[0].toObject() : nullptr;
+  args.rval().setBoolean(
+      obj && obj->is<GeneratorObject>() &&
+      obj->as<GeneratorObject>().callee().isLegacyGenerator());
+  return true;
+}
+
+// Whether the value is a StopIteration object, possibly wrapped, as tested by
+// Firefox 52's `instanceof StopIteration`.
+static bool intrinsic_IsStopIteration(JSContext* cx, unsigned argc,
+                                      Value* vp) {
+  CallArgs args = CallArgsFromVp(argc, vp);
+  MOZ_ASSERT(args.length() == 1);
+  bool result = false;
+  if (args[0].isObject()) {
+    JSObject* unwrapped = CheckedUnwrapStatic(&args[0].toObject());
+    result = unwrapped && unwrapped->is<StopIterationObject>();
+  }
+  args.rval().setBoolean(result);
+  return true;
+}
+
+static bool intrinsic_IsProxy(JSContext* cx, unsigned argc, Value* vp) {
+  CallArgs args = CallArgsFromVp(argc, vp);
+  MOZ_ASSERT(args.length() == 1);
+  args.rval().setBoolean(args[0].isObject() &&
+                         args[0].toObject().is<ProxyObject>());
+  return true;
+}
+
 static bool intrinsic_IsTypedArrayConstructor(JSContext* cx, unsigned argc,
                                               Value* vp) {
   CallArgs args = CallArgsFromVp(argc, vp);
@@ -1685,6 +1719,9 @@ static const JSFunctionSpec intrinsic_functions[] = {
                     IntrinsicIsCrossRealmArrayConstructor),
     JS_FN("IsGeneratorObject", intrinsic_IsInstanceOfBuiltin<GeneratorObject>,
           1, 0),
+    JS_FN("IsLegacyGeneratorObject", intrinsic_IsLegacyGeneratorObject, 1, 0),
+    JS_FN("IsLegacyIteratorObject",
+          intrinsic_IsInstanceOfBuiltin<LegacyIteratorObject>, 1, 0),
     JS_INLINABLE_FN("IsObject", intrinsic_IsObject, 1, 0, IntrinsicIsObject),
     JS_INLINABLE_FN("IsOptimizableRegExpObject", IsOptimizableRegExpObject, 1,
                     0, IsOptimizableRegExpObject),
@@ -1697,12 +1734,14 @@ static const JSFunctionSpec intrinsic_functions[] = {
         "IsPossiblyWrappedTypedArray",
         intrinsic_IsPossiblyWrappedInstanceOfBuiltin<TypedArrayObject>, 1, 0,
         IntrinsicIsPossiblyWrappedTypedArray),
+    JS_FN("IsProxy", intrinsic_IsProxy, 1, 0),
     JS_INLINABLE_FN("IsRegExpObject",
                     intrinsic_IsInstanceOfBuiltin<RegExpObject>, 1, 0,
                     IsRegExpObject),
     JS_INLINABLE_FN("IsRegExpPrototypeOptimizable",
                     IsRegExpPrototypeOptimizable, 0, 0,
                     IsRegExpPrototypeOptimizable),
+    JS_FN("IsStopIteration", intrinsic_IsStopIteration, 1, 0),
     JS_INLINABLE_FN("IsSuspendedGenerator", intrinsic_IsSuspendedGenerator, 1,
                     0, IntrinsicIsSuspendedGenerator),
     JS_INLINABLE_FN("IsTypedArray",

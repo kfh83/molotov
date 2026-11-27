@@ -230,3 +230,75 @@ function LegacyGeneratorIteratorShim() {
     },
   };
 }
+
+// Firefox 52 for-in and for each in legacyChromeSyntax scripts; see
+// BytecodeEmitter::emitLegacyForIn. Like 52's GetIterator, a legacy generator
+// is iterated by value and an object's __iterator__ (looked up on proxies only
+// for each) supplies a legacy iterator; both are pulled lazily until
+// StopIteration. Other objects enumerate keys, or values for each.
+function* LegacyForIn(obj, forEach) {
+  if (obj === undefined || obj === null) {
+    return;
+  }
+  obj = ToObject(obj);
+
+  var iter = null;
+  if (IsLegacyGeneratorObject(obj) || IsLegacyIteratorObject(obj)) {
+    iter = obj;
+  } else if (forEach || !IsProxy(obj)) {
+    var iteratorMethod = obj.__iterator__;
+    if (IsObject(iteratorMethod)) {
+      iter = callContentFunction(iteratorMethod, obj, !forEach);
+      if (!IsObject(iter)) {
+        ThrowTypeError(JSMSG_BAD_ITERATOR_RETURN, "object", "__iterator__");
+      }
+    }
+  }
+
+  if (iter === null) {
+    for (var key in obj) {
+      yield forEach ? obj[key] : key;
+    }
+    return;
+  }
+
+  var legacyGenerator = IsLegacyGeneratorObject(iter);
+  try {
+    while (true) {
+      var value;
+      try {
+        value = legacyGenerator
+          ? callFunction(LegacyGeneratorNext, iter)
+          : callContentFunction(iter.next, iter);
+      } catch (e) {
+        if (IsStopIteration(e)) {
+          return;
+        }
+        throw e;
+      }
+      yield value;
+    }
+  } finally {
+    if (legacyGenerator) {
+      callFunction(LegacyGeneratorClose, iter);
+    }
+  }
+}
+
+// for-of over an Iterator() object, as Firefox 52's
+// Iterator.prototype[@@iterator].
+function LegacyIteratorShim() {
+  var iter = ToObject(this);
+  return {
+    next() {
+      try {
+        return { value: callContentFunction(iter.next, iter), done: false };
+      } catch (e) {
+        if (IsStopIteration(e)) {
+          return { value: undefined, done: true };
+        }
+        throw e;
+      }
+    },
+  };
+}
