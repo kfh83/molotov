@@ -17,7 +17,8 @@
 #include "nsURIHashKey.h"
 #include "nsXULPrototypeDocument.h"
 
-class nsIHandleReportCallback;
+class nsIMemoryReporterCallback;
+typedef nsIMemoryReporterCallback nsIHandleReportCallback;
 namespace mozilla {
 class StyleSheet;
 }  // namespace mozilla

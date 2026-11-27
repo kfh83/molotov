@@ -261,7 +261,7 @@ export class BrowserTestUtilsChild extends JSWindowActorChild {
           switch (aMessage.data.crashType) {
             case "CRASH_OOM": {
               let debug = Cc["@mozilla.org/xpcom/debug;1"].getService(
-                Ci.nsIDebug2
+                Ci.nsIDebug2153
               );
               debug.crashWithOOM();
               break;

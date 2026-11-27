@@ -30,7 +30,7 @@ use nserror::{
 use nsstring::{nsACString, nsAString, nsCStr, nsCString, nsString};
 use thin_vec::ThinVec;
 use xpcom::interfaces::{
-    nsIDataStorage, nsIDataStorageItem, nsIFile, nsIHandleReportCallback, nsIMemoryReporter,
+    nsIDataStorage, nsIDataStorageItem, nsIFile, nsIMemoryReporter, nsIMemoryReporterCallback,
     nsIMemoryReporterManager, nsIObserverService, nsIProperties, nsISerialEventTarget, nsISupports,
 };
 use xpcom::{xpcom_method, RefPtr, XpCom};
@@ -693,7 +693,7 @@ impl DataStorageInner {
     fn collect_reports(
         &self,
         ops: &mut MallocSizeOfOps,
-        callback: &nsIHandleReportCallback,
+        callback: &nsIMemoryReporterCallback,
         data: Option<&nsISupports>,
     ) -> Result<(), nsresult> {
         let size = self.size_of(ops);
@@ -839,10 +839,10 @@ impl DataStorage {
         self.indicate_ready()
     }
 
-    xpcom_method!(collect_reports => CollectReports(callback: *const nsIHandleReportCallback, data: *const nsISupports, anonymize: bool));
+    xpcom_method!(collect_reports => CollectReports(callback: *const nsIMemoryReporterCallback, data: *const nsISupports, anonymize: bool));
     fn collect_reports(
         &self,
-        callback: &nsIHandleReportCallback,
+        callback: &nsIMemoryReporterCallback,
         data: Option<&nsISupports>,
         _anonymize: bool,
     ) -> Result<(), nsresult> {

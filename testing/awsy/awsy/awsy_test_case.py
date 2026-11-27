@@ -194,8 +194,8 @@ class AwsyTestCase(MarionetteTestCase):
             let [resolve] = arguments;
             let dumper =
             Cc["@mozilla.org/memory-info-dumper;1"].getService(
-            Ci.nsIMemoryInfoDumper);
-            dumper.dumpMemoryReportsToNamedFile(
+            Ci.nsIMemoryInfoDumper153);
+            dumper.dumpMemoryReportsToNamedFile153(
                 "%s",
                 () => resolve("memory report done!"),
                 null,

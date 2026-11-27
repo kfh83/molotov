@@ -15,12 +15,19 @@
  * dumps memory info upon receiving a signal.  You can activate these listeners
  * by calling Initialize().
  */
-class nsMemoryInfoDumper : public nsIMemoryInfoDumper {
+class nsMemoryInfoDumper : public nsIMemoryInfoDumper,
+                           public nsIMemoryInfoDumper153 {
   virtual ~nsMemoryInfoDumper();
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIMEMORYINFODUMPER
+  NS_DECL_NSIMEMORYINFODUMPER153
+
+  // nsIMemoryInfoDumper's dumpMemoryReportsToNamedFile, without
+  // aMinimizeMemoryUsage.
+  NS_IMETHOD DumpMemoryReportsToNamedFile(
+      const nsAString& aFilename, nsIFinishDumpingCallback* aFinishDumping,
+      nsISupports* aFinishDumpingData, bool aAnonymize) override;
 
   nsMemoryInfoDumper();
 

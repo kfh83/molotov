@@ -102,9 +102,9 @@ MemoryStats.dump = function (
     info(testURL + " | MEMDUMP-START " + dumpfile);
     let md = MemoryStats._getService(
       "@mozilla.org/memory-info-dumper;1",
-      "nsIMemoryInfoDumper"
+      "nsIMemoryInfoDumper153"
     );
-    md.dumpMemoryReportsToNamedFile(
+    md.dumpMemoryReportsToNamedFile153(
       dumpfile,
       function () {
         info("TEST-INFO | " + testURL + " | MEMDUMP-END");

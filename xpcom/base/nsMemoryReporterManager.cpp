@@ -1673,7 +1673,7 @@ NS_IMPL_ISUPPORTS(AndroidMemoryReporter, nsIMemoryReporter)
  **/
 
 NS_IMPL_ISUPPORTS(nsMemoryReporterManager, nsIMemoryReporterManager,
-                  nsIMemoryReporter)
+                  nsIMemoryReporterManager153, nsIMemoryReporter)
 
 NS_IMETHODIMP
 nsMemoryReporterManager::Init() {
@@ -2685,6 +2685,13 @@ nsMemoryReporterManager::GetStorageSQLite(int64_t* aAmount) {
 NS_IMETHODIMP
 nsMemoryReporterManager::GetLowMemoryEventsPhysical(int64_t* aAmount) {
   return GetInfallibleAmount(mAmountFns.mLowMemoryEventsPhysical, aAmount);
+}
+
+NS_IMETHODIMP
+nsMemoryReporterManager::GetLowMemoryEventsVirtual(int64_t* aAmount) {
+  // Low-virtual-memory events are no longer counted.
+  *aAmount = 0;
+  return NS_ERROR_NOT_AVAILABLE;
 }
 
 NS_IMETHODIMP

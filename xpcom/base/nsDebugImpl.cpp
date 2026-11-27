@@ -95,7 +95,7 @@ static const char* sMultiprocessDescription = nullptr;
 
 static Atomic<int32_t> gAssertionCount;
 
-NS_IMPL_QUERY_INTERFACE(nsDebugImpl, nsIDebug2)
+NS_IMPL_QUERY_INTERFACE(nsDebugImpl, nsIDebug2, nsIDebug2153)
 
 NS_IMETHODIMP_(MozExternalRefCountType)
 nsDebugImpl::AddRef() { return 2; }

@@ -3,7 +3,7 @@ add_task(async function run_test() {
   await do_crash(
     function () {
       Cc["@mozilla.org/xpcom/debug;1"]
-        .getService(Ci.nsIDebug2)
+        .getService(Ci.nsIDebug2153)
         .rustPanic("OH NO\nOH NOES!");
     },
     function (mdump, extra) {

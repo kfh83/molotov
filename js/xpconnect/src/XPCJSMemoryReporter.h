@@ -6,7 +6,8 @@
 #define XPCJSMemoryReporter_h
 
 class nsISupports;
-class nsIHandleReportCallback;
+class nsIMemoryReporterCallback;
+typedef nsIMemoryReporterCallback nsIHandleReportCallback;
 
 namespace xpc {
 

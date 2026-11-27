@@ -2662,7 +2662,7 @@ function saveReportsToFile() {
 
   let fpFinish = function (aFile) {
     let dumper = Cc["@mozilla.org/memory-info-dumper;1"].getService(
-      Ci.nsIMemoryInfoDumper
+      Ci.nsIMemoryInfoDumper153
     );
     let finishDumping = () => {
       updateMainAndFooter(
@@ -2671,7 +2671,7 @@ function saveReportsToFile() {
         HIDE_FOOTER
       );
     };
-    dumper.dumpMemoryReportsToNamedFile(
+    dumper.dumpMemoryReportsToNamedFile153(
       aFile.path,
       finishDumping,
       null,

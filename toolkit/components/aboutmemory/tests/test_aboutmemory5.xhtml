@@ -79,10 +79,10 @@
     e.initEvent('change', true, true);
 
     let dumper = Cc["@mozilla.org/memory-info-dumper;1"].
-                    getService(Ci.nsIMemoryInfoDumper);
-    dumper.dumpMemoryReportsToNamedFile(filePath, loadAndCheck, null,
-                                        /* anonymize = */ false,
-                                        /* minimize memory usage = */ false);
+                    getService(Ci.nsIMemoryInfoDumper153);
+    dumper.dumpMemoryReportsToNamedFile153(filePath, loadAndCheck, null,
+                                           /* anonymize = */ false,
+                                           /* minimize memory usage = */ false);
 
     function loadAndCheck() {
       // Load the file.

@@ -24,7 +24,7 @@ interface nsIFile;
 
 /**
  * nsICycleCollectorHandler is the interface JS code should implement to
- * receive the results logged by an nsICycleCollectorListener
+ * receive the results logged by a @mozilla.org/cycle-collector-logger;1
  * instance. Pass an instance of this to the logger's 'processNext' method
  * after the collection has run. This will describe the objects the cycle
  * collector visited, the edges it found, and the conclusions it reached
@@ -35,10 +35,6 @@ interface nsIFile;
  *   - a call is made to either |noteRefCountedObject| or |noteGCedObject|, to
  *     describe the node itself; and
  *   - for each edge starting at that node, a call is made to |noteEdge|.
- *
- * - For each weak map entry, a call is made to |noteWeakMapEntry|. Each of the
- *   values passed to noteWeakMapEntry can be null, which indicates that it is
- *   something that is not part of a garbage cycle.
  *
  * - Then, a series of calls are made to:
  *   - |describeRoot|, for reference-counted nodes that the CC has identified as
@@ -51,6 +47,31 @@ interface nsIFile;
  */
 [scriptable, uuid(7f093367-1492-4b89-87af-c01dbc831246)]
 interface nsICycleCollectorHandler : nsISupports
+{
+    void noteRefCountedObject(in ACString aAddress,
+                              in unsigned long aRefCount,
+                              in ACString aObjectDescription);
+    void noteGCedObject(in ACString aAddress,
+                        in boolean aMarked,
+                        in ACString aObjectDescription,
+                        in ACString aCompartmentAddress);
+    void noteEdge(in ACString aFromAddress,
+                  in ACString aToAddress,
+                  in ACString aEdgeName);
+    void describeRoot(in ACString aAddress,
+                      in unsigned long aKnownEdges);
+    void describeGarbage(in ACString aAddress);
+};
+
+/**
+ * nsICycleCollectorHandler as later versions declare it, with
+ * noteWeakMapEntry. For each weak map entry, a call is made to
+ * |noteWeakMapEntry|. Each of the values passed to noteWeakMapEntry can be
+ * null, which indicates that it is something that is not part of a garbage
+ * cycle.
+ */
+[scriptable, uuid(aa41a5b7-af64-452b-97e8-0be25cad6328)]
+interface nsICycleCollectorHandler153 : nsISupports
 {
     void noteRefCountedObject(in ACString aAddress,
                               in unsigned long aRefCount,

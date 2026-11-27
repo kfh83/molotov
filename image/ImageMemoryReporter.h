@@ -10,7 +10,8 @@
 #include "mozilla/layers/SharedSurfacesMemoryReport.h"
 
 class nsISupports;
-class nsIHandleReportCallback;
+class nsIMemoryReporterCallback;
+typedef nsIMemoryReporterCallback nsIHandleReportCallback;
 
 namespace mozilla {
 namespace image {

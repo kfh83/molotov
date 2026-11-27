@@ -8,6 +8,11 @@ import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
  * Helper class to retrieve CC/GC Logs via nsICycleCollectorListener interface.
  */
 export class CCAnalyzer {
+  QueryInterface = ChromeUtils.generateQI([
+    "nsICycleCollectorHandler",
+    "nsICycleCollectorHandler153",
+  ]);
+
   clear() {
     this.processingCount = 0;
     this.graph = {};

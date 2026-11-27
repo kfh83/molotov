@@ -7,11 +7,11 @@
 
 #include "nsIDebug2.h"
 
-class nsDebugImpl : public nsIDebug2 {
+class nsDebugImpl : public nsIDebug2, public nsIDebug2153 {
  public:
   nsDebugImpl() = default;
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDEBUG2
+  NS_DECL_NSIDEBUG2153
 
   static nsresult Create(const nsIID& aIID, void** aInstancePtr);
 

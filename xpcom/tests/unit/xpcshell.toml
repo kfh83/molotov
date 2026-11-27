@@ -93,7 +93,15 @@ run-if = [
 
 ["test_nsIConsoleService_52.js"]
 
+["test_nsICycleCollectorHandler_52.js"]
+
+["test_nsIDebug2_52.js"]
+
 ["test_nsIINIParser_52.js"]
+
+["test_nsIMemoryInfoDumper_52.js"]
+
+["test_nsIMemoryReporterManager_52.js"]
 
 ["test_nsIMutableArray.js"]
 

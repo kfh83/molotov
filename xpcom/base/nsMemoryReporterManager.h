@@ -34,13 +34,17 @@ class nsIRunnable;
 class nsITimer;
 
 class nsMemoryReporterManager final : public nsIMemoryReporterManager,
+                                      public nsIMemoryReporterManager153,
                                       public nsIMemoryReporter {
   virtual ~nsMemoryReporterManager();
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIMEMORYREPORTERMANAGER
+  NS_DECL_NSIMEMORYREPORTERMANAGER153
   NS_DECL_NSIMEMORYREPORTER
+
+  // nsIMemoryReporterManager members that nsIMemoryReporterManager153 lacks.
+  NS_IMETHOD GetLowMemoryEventsVirtual(int64_t* aAmount) override;
 
   MOZ_DEFINE_MALLOC_SIZE_OF(MallocSizeOf)
 
@@ -61,7 +65,7 @@ class nsMemoryReporterManager final : public nsIMemoryReporterManager,
 
   // Inter-process memory reporting proceeds as follows.
   //
-  // - GetReports() (declared within NS_DECL_NSIMEMORYREPORTERMANAGER)
+  // - GetReports() (declared within NS_DECL_NSIMEMORYREPORTERMANAGER153)
   //   synchronously gets memory reports for the current process, sets up some
   //   state (mPendingProcessesState) for when child processes report back --
   //   including a timer -- and starts telling child processes to get memory

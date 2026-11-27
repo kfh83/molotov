@@ -1978,7 +1978,7 @@ nsXULAppInfo::SaveMemoryReport() {
   nsString path;
   file->GetPath(path);
 
-  nsCOMPtr<nsIMemoryInfoDumper> dumper =
+  nsCOMPtr<nsIMemoryInfoDumper153> dumper =
       do_GetService("@mozilla.org/memory-info-dumper;1");
   if (NS_WARN_IF(!dumper)) {
     return NS_ERROR_UNEXPECTED;

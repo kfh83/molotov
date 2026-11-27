@@ -229,7 +229,8 @@ void OnFifoEnabledChange(const char* /*unused*/, void* /*unused*/) {
 }  // namespace
 #endif  // MOZ_SUPPORTS_FIFO }
 
-NS_IMPL_ISUPPORTS(nsMemoryInfoDumper, nsIMemoryInfoDumper)
+NS_IMPL_ISUPPORTS(nsMemoryInfoDumper, nsIMemoryInfoDumper,
+                  nsIMemoryInfoDumper153)
 
 nsMemoryInfoDumper::nsMemoryInfoDumper() = default;
 
@@ -627,6 +628,15 @@ nsMemoryInfoDumper::DumpMemoryReportsToNamedFile(
   nsString dmdIdent;
   return DumpMemoryInfoToFile(reportsFile, aFinishDumping, aFinishDumpingData,
                               aAnonymize, aMinimizeMemoryUsage, dmdIdent);
+}
+
+NS_IMETHODIMP
+nsMemoryInfoDumper::DumpMemoryReportsToNamedFile(
+    const nsAString& aFilename, nsIFinishDumpingCallback* aFinishDumping,
+    nsISupports* aFinishDumpingData, bool aAnonymize) {
+  return DumpMemoryReportsToNamedFile(aFilename, aFinishDumping,
+                                      aFinishDumpingData, aAnonymize,
+                                      /* aMinimizeMemoryUsage = */ false);
 }
 
 NS_IMETHODIMP

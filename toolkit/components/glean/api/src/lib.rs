@@ -31,7 +31,7 @@ use nserror::{NS_ERROR_UNEXPECTED, NS_OK};
 #[cfg(feature = "with_gecko")]
 use nsstring::{nsACString, nsCStr};
 #[cfg(feature = "with_gecko")]
-use xpcom::interfaces::{nsIHandleReportCallback, nsIMemoryReporter, nsISupports};
+use xpcom::interfaces::{nsIMemoryReporter, nsIMemoryReporterCallback, nsISupports};
 #[cfg(feature = "with_gecko")]
 use xpcom::RefPtr;
 
@@ -54,7 +54,7 @@ macro_rules! moz_collect_report {
 #[cfg(feature = "with_gecko")]
 #[no_mangle]
 unsafe extern "C" fn fog_collect_reports(
-    callback: *const nsIHandleReportCallback,
+    callback: *const nsIMemoryReporterCallback,
     data: *const nsISupports,
     _anonymize: bool,
 ) -> nserror::nsresult {

@@ -6,6 +6,11 @@
 // processing large CC graphs.
 
 export class ShutdownLeakPathFinder {
+  QueryInterface = ChromeUtils.generateQI([
+    "nsICycleCollectorHandler",
+    "nsICycleCollectorHandler153",
+  ]);
+
   constructor() {
     this.addressToIndex = new Map();
     this.addresses = [];

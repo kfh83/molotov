@@ -57,7 +57,7 @@ use storage_variant::VariantType;
 use thin_vec::ThinVec;
 use xpcom::interfaces::{
     nsICRLiteTimestamp, nsICertInfo, nsICertStorage, nsICertStorageCallback, nsIFile,
-    nsIHandleReportCallback, nsIIssuerAndSerialRevocationState, nsIMemoryReporter,
+    nsIIssuerAndSerialRevocationState, nsIMemoryReporter, nsIMemoryReporterCallback,
     nsIMemoryReporterManager, nsIProperties, nsIRevocationState, nsISerialEventTarget,
     nsISubjectAndPubKeyRevocationState, nsISupports,
 };
@@ -1692,7 +1692,7 @@ struct MemoryReporter {
 impl MemoryReporter {
     unsafe fn CollectReports(
         &self,
-        callback: *const nsIHandleReportCallback,
+        callback: *const nsIMemoryReporterCallback,
         data: *const nsISupports,
         _anonymize: bool,
     ) -> nserror::nsresult {

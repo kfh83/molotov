@@ -1968,10 +1968,17 @@ class nsCycleCollectorLogger final : public nsICycleCollectorListener {
         case CCGraphDescriber::eEdge:
           aHandler->NoteEdge(d->mAddress, d->mCompartmentOrToAddress, d->mName);
           break;
-        case CCGraphDescriber::eWeakMapEntry:
-          aHandler->NoteWeakMapEntry(d->mAddress, d->mCompartmentOrToAddress,
-                                     d->mKeyDelegateAddress, d->mValueAddress);
+        case CCGraphDescriber::eWeakMapEntry: {
+          // Only nsICycleCollectorHandler153 handlers receive weak map entries.
+          nsCOMPtr<nsICycleCollectorHandler153> handler =
+              do_QueryInterface(aHandler);
+          if (handler) {
+            handler->NoteWeakMapEntry(d->mAddress, d->mCompartmentOrToAddress,
+                                      d->mKeyDelegateAddress,
+                                      d->mValueAddress);
+          }
           break;
+        }
         case CCGraphDescriber::eRoot:
           aHandler->DescribeRoot(d->mAddress, d->mCnt);
           break;
