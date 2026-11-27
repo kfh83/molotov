@@ -15,7 +15,6 @@
 #include "vm/AsyncIteration.h"
 #include "vm/FunctionFlags.h"  // js::FunctionFlags
 #include "vm/GlobalObject.h"
-#include "vm/JSAtomUtils.h"  // js::Atomize
 #include "vm/JSObject.h"
 #include "vm/PlainObject.h"  // js::PlainObject
 
@@ -399,8 +398,7 @@ bool GlobalObject::initLegacyGeneratorObjectProto(
       cx, GlobalObject::createBlankPrototype<PlainObject>(cx, global));
   if (!proto ||
       !DefinePropertiesAndFunctions(cx, proto, nullptr,
-                                    legacy_generator_methods) ||
-      !DefineToStringTag(cx, proto, cx->names().Generator)) {
+                                    legacy_generator_methods)) {
     return false;
   }
   global->initBuiltinProto(ProtoKind::LegacyGeneratorObjectProto, proto);
@@ -435,11 +433,8 @@ bool GlobalObject::initStopIteration(JSContext* cx,
   if (!stopIteration) {
     return false;
   }
-  Rooted<JSAtom*> tag(cx, Atomize(cx, "StopIteration", strlen("StopIteration")));
-  if (!tag ||
-      !DefinePropertiesAndFunctions(cx, stopIteration, nullptr,
+  if (!DefinePropertiesAndFunctions(cx, stopIteration, nullptr,
                                     stop_iteration_methods) ||
-      !DefineToStringTag(cx, stopIteration, tag) ||
       !FreezeObject(cx, stopIteration)) {
     return false;
   }

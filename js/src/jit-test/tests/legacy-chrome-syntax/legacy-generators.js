@@ -135,6 +135,12 @@ try {
 assertEq(isProxy(caught), true);
 assertEq(caught instanceof otherCompartment.StopIteration, true);
 
+// Object.prototype.toString falls back to the class name, through wrappers too.
+assertEq(isProxy(remote), true);
+assertEq(Object.prototype.toString.call(remote), "[object Generator]");
+assertEq(Object.prototype.toString.call(caught), "[object StopIteration]");
+assertEq(Object.getOwnPropertySymbols(g.StopIteration).length, 1);
+
 // Returning a value is an error, before or after the first yield.
 assertThrowsInstanceOf(
   () => g.eval("(function named() { return 1; yield 2; })"),

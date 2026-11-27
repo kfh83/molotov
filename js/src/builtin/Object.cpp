@@ -22,6 +22,7 @@
 #include "js/friend/StackLimits.h"    // js::AutoCheckRecursionLimit
 #include "js/PropertySpec.h"
 #include "js/UniquePtr.h"
+#include "js/Wrapper.h"  // js::CheckedUnwrapStatic
 #include "util/Identifier.h"  // js::IsIdentifier
 #include "util/StringBuilder.h"
 #include "util/Text.h"
@@ -38,6 +39,7 @@
 #include "vm/StringType.h"
 #include "vm/ToSource.h"  // js::ValueToSource
 #include "vm/Watchtower.h"
+#include "wasm/WasmGcObject.h"
 #include "vm/GeckoProfiler-inl.h"
 #include "vm/JSObject-inl.h"
 #include "vm/NativeObject-inl.h"
@@ -517,44 +519,83 @@ JSString* js::ObjectToSource(JSContext* cx, HandleObject obj) {
   return buf.finishString();
 }
 
-static JSString* GetBuiltinTagSlow(JSContext* cx, HandleObject obj) {
+// Firefox 52 (bug 1277801): objects without a builtin tag or a string
+// @@toStringTag show their class name. Builtin prototypes, which were plain
+// objects in 52, and wasm GC objects, which 52 lacked, stay "[object Object]".
+static JSString* ClassNameTag(JSContext* cx, HandleObject obj) {
+  JSObject* unwrapped = CheckedUnwrapStatic(obj);
+  if (unwrapped && unwrapped->is<WasmGcObject>()) {
+    return cx->names().object_Object_;
+  }
+  std::string_view className = GetObjectClassName(cx, obj);
+  if (className.ends_with(".prototype") || className == "TypedArrayPrototype") {
+    return cx->names().object_Object_;
+  }
+  StringBuilder sb(cx);
+  if (!sb.append("[object ") ||
+      !sb.append(className.data(), className.length()) || !sb.append(']')) {
+    return nullptr;
+  }
+  return sb.finishAtom();
+}
+
+// Sets |tag| to the builtin tag, or to null when the class name is used.
+static bool GetBuiltinTagSlow(JSContext* cx, HandleObject obj,
+                              MutableHandleString tag) {
   // Step 4.
   bool isArray;
   if (!IsArray(cx, obj, &isArray)) {
-    return nullptr;
+    return false;
   }
 
   // Step 5.
   if (isArray) {
-    return cx->names().object_Array_;
+    tag.set(cx->names().object_Array_);
+    return true;
   }
 
   // Steps 6-14.
   ESClass cls;
   if (!JS::GetBuiltinClass(cx, obj, &cls)) {
-    return nullptr;
+    return false;
   }
 
   switch (cls) {
     case ESClass::String:
-      return cx->names().object_String_;
+      tag.set(cx->names().object_String_);
+      return true;
     case ESClass::Arguments:
-      return cx->names().object_Arguments_;
+      tag.set(cx->names().object_Arguments_);
+      return true;
     case ESClass::Error:
-      return cx->names().object_Error_;
+      tag.set(cx->names().object_Error_);
+      return true;
     case ESClass::Boolean:
-      return cx->names().object_Boolean_;
+      tag.set(cx->names().object_Boolean_);
+      return true;
     case ESClass::Number:
-      return cx->names().object_Number_;
+      tag.set(cx->names().object_Number_);
+      return true;
     case ESClass::Date:
-      return cx->names().object_Date_;
+      tag.set(cx->names().object_Date_);
+      return true;
     case ESClass::RegExp:
-      return cx->names().object_RegExp_;
+      tag.set(cx->names().object_RegExp_);
+      return true;
+    case ESClass::Object:
+      tag.set(cx->names().object_Object_);
+      return true;
     default:
       if (obj->isCallable()) {
-        return cx->names().object_Function_;
+        // As in 52, callable DOM objects such as <object> are not Functions.
+        JSObject* unwrapped = CheckedUnwrapStatic(obj);
+        if (!unwrapped || !unwrapped->getClass()->isDOMClass()) {
+          tag.set(cx->names().object_Function_);
+          return true;
+        }
       }
-      return cx->names().object_Object_;
+      tag.set(nullptr);
+      return true;
   }
 }
 
@@ -606,10 +647,10 @@ static MOZ_ALWAYS_INLINE JSString* GetBuiltinTagFast(JSObject* obj,
   }
 
   if (obj->isCallable()) {
-    return cx->names().object_Function_;
+    return clasp->isDOMClass() ? nullptr : cx->names().object_Function_;
   }
 
-  return cx->names().object_Object_;
+  return nullptr;
 }
 
 // For primitive values we try to avoid allocating the object if we can
@@ -688,9 +729,9 @@ bool js::obj_toString(JSContext* cx, unsigned argc, Value* vp) {
 
   // When |obj| is a non-proxy object, compute |builtinTag| only when needed.
   RootedString builtinTag(cx);
-  if (MOZ_UNLIKELY(obj->is<ProxyObject>())) {
-    builtinTag = GetBuiltinTagSlow(cx, obj);
-    if (!builtinTag) {
+  bool isProxy = obj->is<ProxyObject>();
+  if (MOZ_UNLIKELY(isProxy)) {
+    if (!GetBuiltinTagSlow(cx, obj, &builtinTag)) {
       return false;
     }
   }
@@ -704,16 +745,22 @@ bool js::obj_toString(JSContext* cx, unsigned argc, Value* vp) {
 
   // Step 16.
   if (!tag.isString()) {
-    if (!builtinTag) {
+    if (!isProxy) {
       builtinTag = GetBuiltinTagFast(obj, cx);
 #ifdef DEBUG
       // Assert this fast path is correct and matches BuiltinTagSlow.
-      JSString* builtinTagSlow = GetBuiltinTagSlow(cx, obj);
-      if (!builtinTagSlow) {
+      RootedString builtinTagSlow(cx);
+      if (!GetBuiltinTagSlow(cx, obj, &builtinTagSlow)) {
         return false;
       }
       MOZ_ASSERT(builtinTagSlow == builtinTag);
 #endif
+    }
+    if (!builtinTag) {
+      builtinTag = ClassNameTag(cx, obj);
+      if (!builtinTag) {
+        return false;
+      }
     }
 
     args.rval().setString(builtinTag);

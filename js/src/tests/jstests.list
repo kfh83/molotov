@@ -31,6 +31,30 @@ skip script test262/built-ins/Function/prototype/caller/prop-desc.js
 skip script test262/built-ins/Function/prototype/caller-arguments/accessor-properties.js
 skip script test262/built-ins/Function/prototype/arguments/prop-desc.js
 
+# Molotov: Object.prototype.toString falls back to the class name as in
+# Firefox 52 when a builtin's @@toStringTag is removed or not a string.
+fails script non262/Intl/Collator/toStringTag.js
+fails script non262/Intl/DateTimeFormat/toStringTag.js
+fails script non262/Intl/NumberFormat/toStringTag.js
+fails script test262/built-ins/Array/prototype/toString/non-callable-join-string-tag.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-array-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-generators-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-map-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-non-str-bigint.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-non-str-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-promise-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-set-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-string-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-weakmap-builtin.js
+fails script test262/built-ins/Object/prototype/toString/symbol-tag-weakset-builtin.js
+fails script test262/intl402/Collator/prototype/toStringTag/toString-removed-tag.js
+fails script test262/intl402/DateTimeFormat/prototype/toStringTag/toString-removed-tag.js
+fails script test262/intl402/Intl/toStringTag/toString.js
+fails script test262/intl402/Locale/prototype/toStringTag/toString-removed-tag.js
+fails script test262/intl402/NumberFormat/prototype/toStringTag/configurable.js
+fails script test262/intl402/PluralRules/prototype/toStringTag/toString-removed-tag.js
+fails script wasm/jsapi/constructor/toStringTag.any.js
+
 
 #########################################################################
 # Test262 tests disabled when features are only conditionally available #
