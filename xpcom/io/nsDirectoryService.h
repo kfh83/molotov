@@ -17,11 +17,13 @@
 
 class nsDirectoryService final : public nsIDirectoryService,
                                  public nsIProperties,
+                                 public nsIProperties153,
                                  public nsIDirectoryServiceProvider2 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  NS_DECL_NSIPROPERTIES
+  NS_DECL_NSIPROPERTIES153
+  NS_IMETHOD GetKeys(uint32_t* aCount, char*** aKeys) override;
 
   NS_DECL_NSIDIRECTORYSERVICE
 

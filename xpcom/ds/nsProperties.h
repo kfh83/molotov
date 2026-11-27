@@ -12,10 +12,13 @@
 typedef nsInterfaceHashtable<nsCharPtrHashKey, nsISupports>
     nsProperties_HashBase;
 
-class nsProperties final : public nsIProperties, public nsProperties_HashBase {
+class nsProperties final : public nsIProperties,
+                           public nsIProperties153,
+                           public nsProperties_HashBase {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPROPERTIES
+  NS_DECL_NSIPROPERTIES153
+  NS_IMETHOD GetKeys(uint32_t* aCount, char*** aKeys) override;
 
   nsProperties() = default;
 

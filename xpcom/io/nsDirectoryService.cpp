@@ -106,8 +106,9 @@ void nsDirectoryService::RealInit() {
 
 nsDirectoryService::~nsDirectoryService() = default;
 
-NS_IMPL_ISUPPORTS(nsDirectoryService, nsIProperties, nsIDirectoryService,
-                  nsIDirectoryServiceProvider, nsIDirectoryServiceProvider2)
+NS_IMPL_ISUPPORTS(nsDirectoryService, nsIProperties, nsIProperties153,
+                  nsIDirectoryService, nsIDirectoryServiceProvider,
+                  nsIDirectoryServiceProvider2)
 
 NS_IMETHODIMP
 nsDirectoryService::Undefine(const char* aProp) {
@@ -122,6 +123,23 @@ nsDirectoryService::Undefine(const char* aProp) {
 NS_IMETHODIMP
 nsDirectoryService::GetKeys(nsTArray<nsCString>& aKeys) {
   return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsDirectoryService::GetKeys(uint32_t* aCount, char*** aKeys) {
+  nsTArray<nsCString> keys;
+  nsresult rv = GetKeys(keys);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  char** result =
+      static_cast<char**>(moz_xmalloc(keys.Length() * sizeof(char*)));
+  for (uint32_t i = 0; i < keys.Length(); ++i) {
+    result[i] = moz_xstrdup(keys[i].get());
+  }
+  *aCount = keys.Length();
+  *aKeys = result;
+  return NS_OK;
 }
 
 struct MOZ_STACK_CLASS FileData {

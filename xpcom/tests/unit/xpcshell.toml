@@ -109,6 +109,8 @@ skip-if = [
   "os == 'win'", # bug 676412, test isn't needed on windows and runs really slowly
 ]
 
+["test_nsIProperties_52.js"]
+
 ["test_pipe.js"]
 
 ["test_process_directives.js"]

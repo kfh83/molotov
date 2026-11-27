@@ -6,7 +6,7 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
-NS_IMPL_ISUPPORTS(nsProperties, nsIProperties)
+NS_IMPL_ISUPPORTS(nsProperties, nsIProperties, nsIProperties153)
 
 NS_IMETHODIMP
 nsProperties::Get(const char* prop, const nsIID& uuid, void** result) {
@@ -53,6 +53,23 @@ NS_IMETHODIMP
 nsProperties::GetKeys(nsTArray<nsCString>& aKeys) {
   mozilla::AppendToArray(aKeys, this->Keys());
 
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProperties::GetKeys(uint32_t* aCount, char*** aKeys) {
+  nsTArray<nsCString> keys;
+  nsresult rv = GetKeys(keys);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  char** result =
+      static_cast<char**>(moz_xmalloc(keys.Length() * sizeof(char*)));
+  for (uint32_t i = 0; i < keys.Length(); ++i) {
+    result[i] = moz_xstrdup(keys[i].get());
+  }
+  *aCount = keys.Length();
+  *aKeys = result;
   return NS_OK;
 }
 
