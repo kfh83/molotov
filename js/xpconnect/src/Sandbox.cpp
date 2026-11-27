@@ -1324,6 +1324,10 @@ nsresult xpc::CreateSandboxObject(JSContext* cx, MutableHandleValue vp,
     creationOptions.setSecureContext(true);
   }
 
+  if (isSystemPrincipal) {
+    creationOptions.setLegacyChromeSyntax(true);
+  }
+
   xpc::SetPrefableRealmOptions(realmOptions);
   if (!isSystemPrincipal &&
       (!windowOfProto || !windowOfProto->CrossOriginIsolated())) {

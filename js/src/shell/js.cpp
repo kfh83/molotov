@@ -7525,6 +7525,13 @@ static bool NewGlobal(JSContext* cx, unsigned argc, Value* vp) {
       creationOptions.setAlwaysUseFdlibm(v.toBoolean());
     }
 
+    if (!JS_GetProperty(cx, opts, "legacyChromeSyntax", &v)) {
+      return false;
+    }
+    if (v.isBoolean()) {
+      creationOptions.setLegacyChromeSyntax(v.toBoolean());
+    }
+
     if (!JS_GetProperty(cx, opts, "locale", &v)) {
       return false;
     }

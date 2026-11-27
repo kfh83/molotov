@@ -276,6 +276,10 @@ class JS_PUBLIC_API TransitiveCompileOptions {
   // The Realm of this script is configured to use fdlibm math library.
   bool alwaysUseFdlibm_ = false;
 
+  // Accept Firefox 52 chrome syntax (see
+  // RealmCreationOptions::legacyChromeSyntax).
+  bool legacyChromeSyntax_ = false;
+
   // Flag used to bypass the filename validation callback.
   // See also SetFilenameValidationCallback.
   bool skipFilenameValidation_ = false;
@@ -375,6 +379,7 @@ class JS_PUBLIC_API TransitiveCompileOptions {
   // depends on the derived type.
   bool mutedErrors() const { return mutedErrors_; }
   bool alwaysUseFdlibm() const { return alwaysUseFdlibm_; }
+  bool legacyChromeSyntax() const { return legacyChromeSyntax_; }
   bool forceFullParse() const {
     return eagerDelazificationIsOneOf<
         DelazificationOption::ParseEverythingEagerly>();
@@ -444,6 +449,7 @@ class JS_PUBLIC_API TransitiveCompileOptions {
     PrintFields_(mutedErrors_);
     PrintFields_(forceStrictMode_);
     PrintFields_(alwaysUseFdlibm_);
+    PrintFields_(legacyChromeSyntax_);
     PrintFields_(skipFilenameValidation_);
     PrintFields_(hideScriptFromDebugger_);
     PrintFields_(deferDebugMetadata_);
@@ -646,6 +652,11 @@ class MOZ_STACK_CLASS JS_PUBLIC_API CompileOptions final
 
   CompileOptions& setMutedErrors(bool mute) {
     mutedErrors_ = mute;
+    return *this;
+  }
+
+  CompileOptions& setLegacyChromeSyntax(bool flag) {
+    legacyChromeSyntax_ = flag;
     return *this;
   }
 

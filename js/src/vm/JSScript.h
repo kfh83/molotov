@@ -1163,6 +1163,9 @@ class ScriptSource {
   // See: CompileOptions::mutedErrors.
   bool mutedErrors_ = false;
 
+  // See: CompileOptions::legacyChromeSyntax.
+  bool legacyChromeSyntax_ = false;
+
   // Carry the delazification mode per source.
   JS::DelazificationOption delazificationMode_ =
       JS::DelazificationOption::OnDemandOnly;
@@ -1297,6 +1300,7 @@ class ScriptSource {
   const char16_t* sourceMapURL() { return sourceMapURL_.chars(); }
 
   bool mutedErrors() const { return mutedErrors_; }
+  bool legacyChromeSyntax() const { return legacyChromeSyntax_; }
 
   uint32_t startLine() const { return startLine_; }
   JS::LimitedColumnNumberOneOrigin startColumn() const { return startColumn_; }

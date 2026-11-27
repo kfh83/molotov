@@ -534,6 +534,7 @@ void InitGlobalObjectOptions(JS::RealmOptions& aOptions,
   if (aIsSystemPrincipal) {
     // Make toSource functions [ChromeOnly]
     aOptions.creationOptions().setToSourceEnabled(true);
+    aOptions.creationOptions().setLegacyChromeSyntax(true);
     // Make sure [SecureContext] APIs are visible:
     aOptions.creationOptions().setSecureContext(true);
     aOptions.behaviors().setClampAndJitterTime(false);

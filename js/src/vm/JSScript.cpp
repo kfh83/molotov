@@ -1685,6 +1685,7 @@ bool ScriptSource::ExclusiveSourceData::assignSource(
              "source assignment should only occur on fresh ScriptSources");
 
   ss->mutedErrors_ = options.mutedErrors();
+  ss->legacyChromeSyntax_ = options.legacyChromeSyntax();
   ss->delazificationMode_ = options.eagerDelazificationStrategy();
 
   if (options.discardSource) {
@@ -2115,6 +2116,7 @@ bool ScriptSource::initFromOptions(FrontendContext* fc,
   MOZ_ASSERT(!introducerFilename_);
 
   mutedErrors_ = options.mutedErrors();
+  legacyChromeSyntax_ = options.legacyChromeSyntax();
   delazificationMode_ = options.eagerDelazificationStrategy();
 
   startLine_ = options.lineno;

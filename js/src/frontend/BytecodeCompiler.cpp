@@ -1511,6 +1511,7 @@ static bool DelazifyCanonicalScriptedFunctionImpl(
 
   JS::CompileOptions options(cx);
   options.setMutedErrors(lazy->mutedErrors())
+      .setLegacyChromeSyntax(ss->legacyChromeSyntax())
       .setFileAndLine(lazy->filename(), lazy->lineno())
       .setColumn(JS::ColumnNumberOneOrigin(lazy->column()))
       .setScriptSourceOffset(lazy->sourceStart())
@@ -1625,6 +1626,7 @@ static const CompilationStencil* DelazifyCanonicalScriptedFunctionImpl(
 
   JS::CompileOptions options(prefableOptions);
   options.setMutedErrors(ss->mutedErrors())
+      .setLegacyChromeSyntax(ss->legacyChromeSyntax())
       .setFileAndLine(ss->filename(), extra.extent.lineno)
       .setColumn(JS::ColumnNumberOneOrigin(extra.extent.column))
       .setScriptSourceOffset(sourceStart)

@@ -218,6 +218,14 @@ class JS_PUBLIC_API RealmCreationOptions {
     return *this;
   }
 
+  // Accept the JavaScript syntax Firefox 52 chrome used that later engines
+  // dropped (legacy generators, conditional catch, array comprehensions).
+  bool legacyChromeSyntax() const { return legacyChromeSyntax_; }
+  RealmCreationOptions& setLegacyChromeSyntax(bool flag) {
+    legacyChromeSyntax_ = flag;
+    return *this;
+  }
+
   uint64_t profilerRealmID() const { return profilerRealmID_; }
   RealmCreationOptions& setProfilerRealmID(uint64_t id) {
     profilerRealmID_ = id;
@@ -242,6 +250,7 @@ class JS_PUBLIC_API RealmCreationOptions {
   bool secureContext_ = false;
   bool freezeBuiltins_ = false;
   bool alwaysUseFdlibm_ = false;
+  bool legacyChromeSyntax_ = false;
 };
 
 // This is a wrapper for mozilla::RTPCallerType, that can't easily
