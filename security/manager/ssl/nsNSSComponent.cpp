@@ -1168,7 +1168,8 @@ static void SetNSSDatabaseCacheModeAsAppropriate() {
 
   static const char sNSS_SDB_USE_CACHE[] = "NSS_SDB_USE_CACHE";
   static const char sNSS_SDB_USE_CACHE_WITH_VALUE[] = "NSS_SDB_USE_CACHE=yes";
-  auto profilePath = profileFile->NativePath();
+  auto profilePath =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(profileFile))->NativePath();
 
 #  if defined(XP_LINUX) && !defined(ANDROID)
   struct statfs statfs_s;

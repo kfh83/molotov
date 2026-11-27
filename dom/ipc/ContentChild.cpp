@@ -5003,7 +5003,8 @@ void ExpandUnveilPath(nsAutoCString& path) {
     errx(1, "failed getting home directory");
   }
   if (path.FindChar('~') == 0) {
-    nsCString tHome(homeDir->NativePath());
+    nsCString tHome(
+        nsCOMPtr<nsIFile153>(do_QueryInterface(homeDir))->NativePath());
     tHome.Append(Substring(path, 1, path.Length() - 1));
     path = tHome.get();
   }

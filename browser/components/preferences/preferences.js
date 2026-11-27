@@ -87,7 +87,7 @@ if (Cc["@mozilla.org/gio-service;1"]) {
     this,
     "gGIOService",
     "@mozilla.org/gio-service;1",
-    Ci.nsIGIOService
+    Ci.nsIGIOService153
   );
 } else {
   this.gGIOService = null;

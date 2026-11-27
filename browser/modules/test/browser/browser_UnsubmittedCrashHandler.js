@@ -35,7 +35,7 @@ function getPendingCrashReportDir() {
  */
 async function clearPendingCrashReports() {
   let dir = getPendingCrashReportDir();
-  let entries = dir.directoryEntries;
+  let entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
 
   while (entries.hasMoreElements()) {
     let entry = entries.nextFile;

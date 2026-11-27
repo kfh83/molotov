@@ -329,7 +329,8 @@ nsMIMEInfoBase::LaunchWithFile(nsIFile* aFile) {
     nsCOMPtr<nsIGIOHandlerApp> handler =
         do_QueryInterface(mPreferredApplication, &rv);
     if (NS_SUCCEEDED(rv)) {
-      return handler->LaunchFile(aFile->NativePath());
+      return handler->LaunchFile(
+          nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))->NativePath());
     }
 #endif
     // at the moment, we only know how to hand files off to local handlers
@@ -341,7 +342,9 @@ nsMIMEInfoBase::LaunchWithFile(nsIFile* aFile) {
     rv = localHandler->GetExecutable(getter_AddRefs(executable));
     NS_ENSURE_SUCCESS(rv, rv);
 
-    return LaunchWithIProcess(executable, aFile->NativePath());
+    return LaunchWithIProcess(
+        executable,
+        nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))->NativePath());
   }
 
   return NS_ERROR_INVALID_ARG;
@@ -538,7 +541,8 @@ nsresult nsMIMEInfoImpl::LaunchDefaultWithFile(nsIFile* aFile) {
     return NS_ERROR_FILE_NOT_FOUND;
   }
 
-  return LaunchWithIProcess(defaultApp, aFile->NativePath());
+  return LaunchWithIProcess(
+      defaultApp, nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))->NativePath());
 }
 
 NS_IMETHODIMP

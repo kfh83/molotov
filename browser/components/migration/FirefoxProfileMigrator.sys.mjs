@@ -408,7 +408,8 @@ export class FirefoxProfileMigrator extends MigratorBase {
           let toCopy = ["state.json", "session-state.json"];
 
           let dest = createSubDir("datareporting");
-          let enumerator = dataReportingDir.directoryEntries;
+          let enumerator =
+            dataReportingDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
           while (enumerator.hasMoreElements()) {
             let file = enumerator.nextFile;
             if (file.isDirectory() || !toCopy.includes(file.leafName)) {

@@ -187,7 +187,8 @@ OrtApi* GetOrtAPI() {
     return nullptr;
   }
   PRLibSpec lspec;
-  PathString nativePath = libFile->NativePath();
+  PathString nativePath =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(libFile))->NativePath();
 #ifdef XP_WIN
   lspec.type = PR_LibSpec_PathnameU;
   lspec.value.pathname_u = nativePath.get();

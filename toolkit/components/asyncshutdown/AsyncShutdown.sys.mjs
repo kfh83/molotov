@@ -1044,7 +1044,7 @@ Barrier.prototype = Object.freeze({
             );
           }
           if (Services.appinfo.crashReporterEnabled) {
-            Services.appinfo.annotateCrashReport(
+            Services.appinfo.annotateCrashReport153(
               "AsyncShutdownTimeout",
               JSON.stringify(this._gatherCrashReportTimeoutData(topic, state))
             );

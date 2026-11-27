@@ -57,7 +57,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gioService",
   "@mozilla.org/gio-service;1",
-  Ci.nsIGIOService
+  Ci.nsIGIOService153
 );
 
 ChromeUtils.defineLazyGetter(lazy, "log", () => {

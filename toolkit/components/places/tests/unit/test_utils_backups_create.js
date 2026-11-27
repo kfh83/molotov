@@ -50,7 +50,8 @@ async function checkBackups(dates, bookmarksBackupDir) {
     let shouldExist;
     let backupFile;
     if (i > 0) {
-      let files = bookmarksBackupDir.directoryEntries;
+      let files =
+        bookmarksBackupDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
       while (files.hasMoreElements()) {
         let entry = files.nextFile;
         if (PlacesBackups.filenamesRegex.test(entry.leafName)) {
@@ -81,7 +82,7 @@ async function cleanupFiles(bookmarksBackupDir) {
   // Cleanup backups folder.
   // XXX: Can't use bookmarksBackupDir.remove(true) because file lock happens
   // on WIN XP.
-  let files = bookmarksBackupDir.directoryEntries;
+  let files = bookmarksBackupDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (files.hasMoreElements()) {
     let entry = files.nextFile;
     entry.remove(false);

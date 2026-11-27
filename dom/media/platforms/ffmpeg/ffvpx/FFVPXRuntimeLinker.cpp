@@ -39,7 +39,8 @@ FFVPXRuntimeLinker::LinkStatus FFVPXRuntimeLinker::sLinkStatus =
 
 static PRLibrary* MozAVLink(nsIFile* aFile) {
   PRLibSpec lspec;
-  PathString path = aFile->NativePath();
+  nsCOMPtr<nsIFile153> file153 = do_QueryInterface(aFile);
+  PathString path = file153->NativePath();
 #ifdef XP_WIN
   lspec.type = PR_LibSpec_PathnameU;
   lspec.value.pathname_u = path.get();
@@ -64,7 +65,8 @@ static PRLibrary* MozAVLink(nsIFile* aFile) {
   PRLibrary* lib = PR_LoadLibraryWithFlags(lspec, PR_LD_NOW | PR_LD_LOCAL);
 #endif
   if (!lib) {
-    FFMPEGV_LOG("unable to load library {}", aFile->HumanReadablePath().get());
+    FFMPEGV_LOG("unable to load library {}",
+                file153->HumanReadablePath().get());
   }
   return lib;
 }

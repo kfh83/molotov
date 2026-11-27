@@ -16,7 +16,7 @@
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(FileDescriptorFile, nsIFile)
+NS_IMPL_ISUPPORTS(FileDescriptorFile, nsIFile, nsIFile153)
 
 LazyLogModule gFDFileLog("FDFile");
 #undef DBG
@@ -93,7 +93,8 @@ FileDescriptorFile::GetNativeLeafName(nsACString& aLeafName) {
 }
 
 NS_IMETHODIMP FileDescriptorFile::GetDisplayName(nsAString& aLeafName) {
-  return mFile->GetDisplayName(aLeafName);
+  return nsCOMPtr<nsIFile153>(do_QueryInterface(mFile))
+      ->GetDisplayName(aLeafName);
 }
 
 nsresult FileDescriptorFile::GetTarget(nsAString& aRetVal) {
@@ -109,7 +110,19 @@ nsresult FileDescriptorFile::GetPath(nsAString& aRetVal) {
   return mFile->GetPath(aRetVal);
 }
 
-PathString FileDescriptorFile::NativePath() { return mFile->NativePath(); }
+PathString FileDescriptorFile::NativePath() {
+  return nsCOMPtr<nsIFile153>(do_QueryInterface(mFile))->NativePath();
+}
+
+NS_IMETHODIMP
+FileDescriptorFile::GetNativePath(nsACString& aRetVal) {
+  return mFile->GetNativePath(aRetVal);
+}
+
+NS_IMETHODIMP
+FileDescriptorFile::GetFollowLinks(bool* aFollowLinks) {
+  return mFile->GetFollowLinks(aFollowLinks);
+}
 
 NS_IMETHODIMP
 FileDescriptorFile::Equals(nsIFile* aOther, bool* aRetVal) {
@@ -150,6 +163,26 @@ FileDescriptorFile::Normalize() { return NS_ERROR_NOT_IMPLEMENTED; }
 NS_IMETHODIMP
 FileDescriptorFile::Create(uint32_t aType, uint32_t aPermissions,
                            bool aSkipAncestors) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+FileDescriptorFile::Create(uint32_t aType, uint32_t aPermissions) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+FileDescriptorFile::Remove(bool aRecursive) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+FileDescriptorFile::GetDirectoryEntries(nsISimpleEnumerator** aEntries) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+FileDescriptorFile::SetFollowLinks(bool aFollowLinks) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -411,7 +444,8 @@ FileDescriptorFile::CreateUnique(uint32_t aType, uint32_t aAttributes) {
 }
 
 NS_IMETHODIMP
-FileDescriptorFile::GetDirectoryEntriesImpl(nsIDirectoryEnumerator** aEntries) {
+FileDescriptorFile::GetDirectoryEntriesImpl(
+    nsIDirectoryEnumerator153** aEntries) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

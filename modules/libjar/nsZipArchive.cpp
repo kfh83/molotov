@@ -190,7 +190,8 @@ nsresult nsZipHandle::Init(nsIFile* file, nsZipHandle** ret, PRFileDesc** aFd) {
 #if defined(XP_WIN)
   flags |= nsIFile::OS_READAHEAD;
 #endif
-  LOG(("ZipHandle::Init %s", file->HumanReadablePath().get()));
+  LOG(("ZipHandle::Init %s",
+       nsCOMPtr<nsIFile153>(do_QueryInterface(file))->HumanReadablePath().get()));
   nsresult rv = file->OpenNSPRFileDesc(flags, 0000, getter_Transfers(fd));
   if (NS_FAILED(rv)) return rv;
 

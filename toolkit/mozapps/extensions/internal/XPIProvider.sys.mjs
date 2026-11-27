@@ -398,7 +398,7 @@ function maybeResolveURI(uri) {
 function* iterDirectory(aDir) {
   let dirEnum;
   try {
-    dirEnum = aDir.directoryEntries;
+    dirEnum = aDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
     let file;
     while ((file = dirEnum.nextFile)) {
       yield file;
@@ -2799,7 +2799,7 @@ export var XPIProvider = {
           // The `EMCheckCompatibility` annotation represents a boolean, but
           // we've historically set it as a string so keep doing it for the
           // time being.
-          Services.appinfo.annotateCrashReport(
+          Services.appinfo.annotateCrashReport153(
             "EMCheckCompatibility",
             AddonManager.checkCompatibility.toString()
           );
@@ -3100,7 +3100,7 @@ export var XPIProvider = {
     );
 
     try {
-      Services.appinfo.annotateCrashReport("Add-ons", data);
+      Services.appinfo.annotateCrashReport153("Add-ons", data);
     } catch (e) {}
 
     lazy.TelemetrySession.setAddOns(data);

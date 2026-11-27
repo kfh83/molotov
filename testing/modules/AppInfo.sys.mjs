@@ -8,7 +8,7 @@ let origPlatformInfo = Cc["@mozilla.org/xre/app-info;1"].getService(
 
 // eslint-disable-next-line mozilla/use-services
 let origRuntime = Cc["@mozilla.org/xre/app-info;1"].getService(
-  Ci.nsIXULRuntime
+  Ci.nsIXULRuntime153
 );
 
 /**
@@ -41,6 +41,7 @@ export var newAppInfo = function (options = {}) {
 
     // nsIXULRuntime
     ...Ci.nsIXULRuntime,
+    ...Ci.nsIXULRuntime153,
     inSafeMode: false,
     logConsoleErrors: true,
     OS: options.OS ?? "XPCShell",
@@ -72,7 +73,9 @@ export var newAppInfo = function (options = {}) {
     Ci.nsIXULAppInfo153,
     Ci.nsIPlatformInfo,
     Ci.nsIXULRuntime,
+    Ci.nsIXULRuntime153,
     Ci.nsICrashReporter,
+    Ci.nsICrashReporter153,
   ];
   if ("nsIWinAppHelper" in Ci) {
     interfaces.push(Ci.nsIWinAppHelper);
@@ -87,6 +90,7 @@ export var newAppInfo = function (options = {}) {
       throw Components.Exception("", Cr.NS_ERROR_NOT_INITIALIZED);
     }
   };
+  appInfo.annotateCrashReport153 = appInfo.annotateCrashReport;
 
   appInfo.QueryInterface = ChromeUtils.generateQI(interfaces);
 

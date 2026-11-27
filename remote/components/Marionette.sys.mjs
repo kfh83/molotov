@@ -136,7 +136,7 @@ class MarionetteParentProcess {
         if (this.enabled) {
           // Add annotation to crash report to indicate whether
           // Marionette was active.
-          Services.appinfo.annotateCrashReport("Marionette", true);
+          Services.appinfo.annotateCrashReport153("Marionette", true);
 
           // Marionette needs to be initialized before any window is shown.
           Services.obs.addObserver(this, "final-ui-startup");

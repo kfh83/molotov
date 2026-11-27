@@ -28,7 +28,10 @@ TEST_F(InstallationDirLayoutTest, SingleLayoutTest) {
   // Since this is the default, we don't need to access its by path.
   runtimelib_path->Append(u"InstallationDirLayout.dll"_ns);
   HINSTANCE hRuntimeLibrary =
-      LoadLibraryExW(runtimelib_path->NativePath().get(), nullptr, 0);
+      LoadLibraryExW(nsCOMPtr<nsIFile153>(do_QueryInterface(runtimelib_path))
+                         ->NativePath()
+                         .get(),
+                     nullptr, 0);
   ASSERT_NE(hRuntimeLibrary, nullptr);
   FuncType dirLayoutFunc =
       (FuncType)GetProcAddress(hRuntimeLibrary, "GetInstallationDirLayoutType");
@@ -48,7 +51,10 @@ TEST_F(InstallationDirLayoutTest, VersionedLayoutTest) {
   runtimelib_path->Append(u"versioned"_ns);
   runtimelib_path->Append(u"InstallationDirLayout.dll"_ns);
   HINSTANCE hRuntimeLibrary =
-      LoadLibraryExW(runtimelib_path->NativePath().get(), nullptr, 0);
+      LoadLibraryExW(nsCOMPtr<nsIFile153>(do_QueryInterface(runtimelib_path))
+                         ->NativePath()
+                         .get(),
+                     nullptr, 0);
 
   ASSERT_NE(hRuntimeLibrary, nullptr);
   FuncType dirLayoutFunc =

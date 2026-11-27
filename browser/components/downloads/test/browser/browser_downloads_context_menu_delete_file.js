@@ -145,7 +145,7 @@ add_task(async function test_about_downloads_deleteFile_for_history_download() {
   );
   let endTime;
   try {
-    endTime = targetFile.creationTime;
+    endTime = targetFile.QueryInterface(Ci.nsIFile153).creationTime;
   } catch (e) {
     endTime = Date.now();
   }

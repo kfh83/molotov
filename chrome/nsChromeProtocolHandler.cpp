@@ -128,7 +128,9 @@ nsChromeProtocolHandler::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
     file->Exists(&exists);
     if (!exists) {
       printf("Chrome file doesn't exist: %s\n",
-             file->HumanReadablePath().get());
+             nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+                 ->HumanReadablePath()
+                 .get());
     }
   }
 #endif

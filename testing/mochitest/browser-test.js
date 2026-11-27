@@ -1078,7 +1078,7 @@ Tester.prototype = {
         gdir.append("Crash Reports");
         gdir.append("pending");
         if (gdir.exists()) {
-          let entries = gdir.directoryEntries;
+          let entries = gdir.QueryInterface(Ci.nsIFile153).directoryEntries153;
           while (entries.hasMoreElements()) {
             let entry = entries.nextFile;
             if (entry.isFile()) {

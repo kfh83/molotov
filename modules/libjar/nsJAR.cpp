@@ -86,7 +86,10 @@ NS_IMETHODIMP
 nsJAR::Open(nsIFile* zipFile) {
   NS_ENSURE_ARG_POINTER(zipFile);
   RecursiveMutexAutoLock lock(mLock);
-  LOG(("Open[%p] %s", this, zipFile->HumanReadablePath().get()));
+  LOG(("Open[%p] %s", this,
+       nsCOMPtr<nsIFile153>(do_QueryInterface(zipFile))
+           ->HumanReadablePath()
+           .get()));
   if (mZip) return NS_ERROR_FAILURE;  // Already open!
 
   mZipFile = zipFile;

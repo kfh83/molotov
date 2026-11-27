@@ -1488,7 +1488,10 @@ void ChromeUtils::ClearMessagingLayerSecurityStateByPrincipal(
   aRv = file->Remove(/* recursive */ true);
   if (NS_WARN_IF(aRv.Failed())) {
     MOZ_LOG(gMlsLog, LogLevel::Error,
-            ("Failed to remove : %s", file->HumanReadablePath().get()));
+            ("Failed to remove : %s",
+             nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+                 ->HumanReadablePath()
+                 .get()));
     aRv.Throw(NS_ERROR_FAILURE);
     return;
   }
@@ -1562,8 +1565,9 @@ void ChromeUtils::ClearMessagingLayerSecurityStateBySite(
           ("Reversed base domain: %s", targetReversedBaseDomain.get()));
 
   // Enumerate files in the 'mls' directory
-  nsCOMPtr<nsIDirectoryEnumerator> dirEnum;
-  aRv = file->GetDirectoryEntries(getter_AddRefs(dirEnum));
+  nsCOMPtr<nsIDirectoryEnumerator153> dirEnum;
+  aRv = nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+            ->GetDirectoryEntries(getter_AddRefs(dirEnum));
   if (NS_WARN_IF(aRv.Failed())) {
     MOZ_LOG(gMlsLog, LogLevel::Error,
             ("Failed to get directory entries in 'mls' directory"));
@@ -1621,7 +1625,9 @@ void ChromeUtils::ClearMessagingLayerSecurityStateBySite(
     // Check if the entry name starts with the reversed base domain
     if (StringBeginsWith(decodedEntryName, targetReversedBaseDomain)) {
       MOZ_LOG(gMlsLog, LogLevel::Debug,
-              ("Entry file: %s", entry->HumanReadablePath().get()));
+              ("Entry file: %s", nsCOMPtr<nsIFile153>(do_QueryInterface(entry))
+                                     ->HumanReadablePath()
+                                     .get()));
 
       // If there is a valid origin attributes suffix, we remove the entry
       // only if it matches.
@@ -1691,7 +1697,10 @@ void ChromeUtils::ClearMessagingLayerSecurityState(GlobalObject&,
 
   // Log the directory path
   MOZ_LOG(gMlsLog, LogLevel::Debug,
-          ("Deleted MLS directory: %s", file->HumanReadablePath().get()));
+          ("Deleted MLS directory: %s",
+           nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+               ->HumanReadablePath()
+               .get()));
 
   // Recreate the MLS directory
   aRv = file->Create(nsIFile::DIRECTORY_TYPE, 0755);

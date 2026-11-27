@@ -296,7 +296,8 @@ mozilla::ipc::IPCResult RDDParent::RecvFlushFOGData(
 
 mozilla::ipc::IPCResult RDDParent::RecvTestTriggerMetrics(
     TestTriggerMetricsResolver&& aResolve) {
-  mozilla::glean::test_only_ipc::a_counter.Add(nsIXULRuntime::PROCESS_TYPE_RDD);
+  mozilla::glean::test_only_ipc::a_counter.Add(
+      nsIXULRuntime153::PROCESS_TYPE_RDD);
   aResolve(true);
   return IPC_OK();
 }

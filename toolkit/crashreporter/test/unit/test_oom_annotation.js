@@ -9,7 +9,7 @@ add_task(async function run_test() {
   await do_content_crash(
     function () {
       crashType = CrashTestUtils.CRASH_OOM;
-      crashReporter.annotateCrashReport("TestKey", "Yes");
+      crashReporter.annotateCrashReport153("TestKey", "Yes");
     },
     function (mdump, extra) {
       const { AppConstants } = ChromeUtils.importESModule(

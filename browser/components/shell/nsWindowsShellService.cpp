@@ -669,7 +669,9 @@ static nsresult WriteBitmap(nsIFile* aFile, imgIContainer* aImage) {
     if (NS_WARN_IF(NS_FAILED(aFile->Remove(PR_FALSE)))) {
       MOZ_LOG(sLog, LogLevel::Warning,
               ("Failed to remove empty bitmap file : %s",
-               aFile->HumanReadablePath().get()));
+               nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))
+                   ->HumanReadablePath()
+                   .get()));
     }
   }
 
@@ -971,11 +973,12 @@ nsresult CreateShellLinkObject(nsIFile* aBinary,
                                 IID_IShellLinkW, getter_AddRefs(link));
   NS_ENSURE_HRESULT(hr, NS_ERROR_FAILURE);
 
-  nsString path(aBinary->NativePath());
+  nsCOMPtr<nsIFile153> binary153 = do_QueryInterface(aBinary);
+  nsString path(binary153->NativePath());
   link->SetPath(path.get());
 
   wchar_t workingDir[MAX_PATH + 1];
-  wcscpy_s(workingDir, MAX_PATH + 1, aBinary->NativePath().get());
+  wcscpy_s(workingDir, MAX_PATH + 1, binary153->NativePath().get());
   PathRemoveFileSpecW(workingDir);
   link->SetWorkingDirectory(workingDir);
 
@@ -992,7 +995,8 @@ nsresult CreateShellLinkObject(nsIFile* aBinary,
   link->SetArguments(arguments.get());
 
   if (aIconFile) {
-    nsString icon(aIconFile->NativePath());
+    nsString icon(
+        nsCOMPtr<nsIFile153>(do_QueryInterface(aIconFile))->NativePath());
     link->SetIconLocation(icon.get(), aIconIndex);
   }
 
@@ -1054,7 +1058,11 @@ static nsresult CreateShortcutImpl(nsIFile* aBinary,
   HRESULT hr = link->QueryInterface(IID_IPersistFile, getter_AddRefs(persist));
   NS_ENSURE_HRESULT(hr, NS_ERROR_FAILURE);
 
-  hr = persist->Save(location.shortcutFile->NativePath().get(), TRUE);
+  hr = persist->Save(
+      nsCOMPtr<nsIFile153>(do_QueryInterface(location.shortcutFile))
+          ->NativePath()
+          .get(),
+      TRUE);
   NS_ENSURE_HRESULT(hr, NS_ERROR_FAILURE);
 
   return NS_OK;
@@ -1162,7 +1170,9 @@ nsWindowsShellService::CreateShortcut(nsIFile* aBinary,
                   dom::Promise* promise = promiseHolder.get()->get();
 
                   if (NS_SUCCEEDED(rv)) {
-                    promise->MaybeResolve(shortcutFile->NativePath());
+                    promise->MaybeResolve(
+                        nsCOMPtr<nsIFile153>(do_QueryInterface(shortcutFile))
+                            ->NativePath());
                   } else {
                     promise->MaybeReject(rv);
                   }
@@ -1230,7 +1240,9 @@ nsWindowsShellService::DeleteShortcut(const nsAString& aShortcutFolder,
                   dom::Promise* promise = promiseHolder.get()->get();
 
                   if (NS_SUCCEEDED(rv)) {
-                    promise->MaybeResolve(shortcutFile->NativePath());
+                    promise->MaybeResolve(
+                        nsCOMPtr<nsIFile153>(do_QueryInterface(shortcutFile))
+                            ->NativePath());
                   } else {
                     promise->MaybeReject(rv);
                   }
@@ -1792,7 +1804,10 @@ nsWindowsShellService::PinShortcutToTaskbar(
                  promiseHolder = std::move(promiseHolder)] {
                   dom::Promise* promise = promiseHolder.get()->get();
 
-                  auto shortcut_path = location.shortcutFile->NativePath();
+                  auto shortcut_path =
+                      nsCOMPtr<nsIFile153>(
+                          do_QueryInterface(location.shortcutFile))
+                          ->NativePath();
                   if (NS_SUCCEEDED(rv)) {
                     shell_windows_taskbar_pin_app_to_taskbar(
                         &aumid, &shortcut_path, false, promise);
@@ -1813,7 +1828,9 @@ nsWindowsShellService::UnpinShortcutFromTaskbar(
   ShortcutLocations location =
       MOZ_TRY(GetShortcutPaths(aShortcutFolder, aShortcutRelativePath));
 
-  mozilla::PathString path = location.shortcutFile->NativePath();
+  mozilla::PathString path =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(location.shortcutFile))
+          ->NativePath();
   return shell_windows_taskbar_unpin_shortcut_from_taskbar(&path);
 }
 
@@ -1935,7 +1952,9 @@ static Result<nsString, nsresult> EnsurePinnableShortcutExists(
                                IDI_APPICON - 1, aAppUserModelId, aLocation,
                                linkName));
 
-    shortcutPath.Assign(aLocation.shortcutFile->NativePath());
+    shortcutPath.Assign(
+        nsCOMPtr<nsIFile153>(do_QueryInterface(aLocation.shortcutFile))
+            ->NativePath());
   }
 
   MOZ_TRY(EnsureShellAppsFolderShortcut(aAppUserModelId));

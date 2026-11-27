@@ -278,7 +278,7 @@ function promiseStartLegacyDownload(aSourceUrl, aOptions) {
     Assert.notEqual(mimeInfo, null);
 
     let gioHandlerApp = Cc["@mozilla.org/gio-service;1"]
-      .getService(Ci.nsIGIOService)
+      .getService(Ci.nsIGIOService153)
       .createHandlerAppFromAppId(aOptions.launcherId);
 
     mimeInfo.preferredApplicationHandler = gioHandlerApp;

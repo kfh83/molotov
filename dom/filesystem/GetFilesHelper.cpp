@@ -336,8 +336,9 @@ nsresult GetFilesHelperBase::ExploreDirectory(const nsAString& aDOMPath,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDirectoryEnumerator> entries;
-  nsresult rv = aFile->GetDirectoryEntries(getter_AddRefs(entries));
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))
+                    ->GetDirectoryEntries(getter_AddRefs(entries));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }

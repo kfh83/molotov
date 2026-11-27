@@ -135,7 +135,8 @@ static PRTime TimespecToMillis(const struct timespec& aTimeSpec) {
 
 /* directory enumerator */
 class nsDirEnumeratorUnix final : public nsSimpleEnumerator,
-                                  public nsIDirectoryEnumerator {
+                                  public nsIDirectoryEnumerator,
+                                  public nsIDirectoryEnumerator153 {
  public:
   static nsresult Create(nsLocalFile* aParent,
                          RefPtr<nsDirEnumeratorUnix>& aResult);
@@ -167,7 +168,7 @@ class nsDirEnumeratorUnix final : public nsSimpleEnumerator,
 nsDirEnumeratorUnix::~nsDirEnumeratorUnix() { Close(); }
 
 NS_IMPL_ISUPPORTS_INHERITED(nsDirEnumeratorUnix, nsSimpleEnumerator,
-                            nsIDirectoryEnumerator)
+                            nsIDirectoryEnumerator, nsIDirectoryEnumerator153)
 
 nsresult nsDirEnumeratorUnix::Create(nsLocalFile* aParent,
                                      RefPtr<nsDirEnumeratorUnix>& aResult) {
@@ -273,9 +274,9 @@ nsLocalFile::nsLocalFile() = default;
 nsLocalFile::nsLocalFile(const nsLocalFile& aOther) : mPath(aOther.mPath) {}
 
 #ifdef MOZ_WIDGET_COCOA
-NS_IMPL_ISUPPORTS(nsLocalFile, nsILocalFileMac, nsIFile)
+NS_IMPL_ISUPPORTS(nsLocalFile, nsILocalFileMac, nsIFile, nsIFile153)
 #else
-NS_IMPL_ISUPPORTS(nsLocalFile, nsIFile)
+NS_IMPL_ISUPPORTS(nsLocalFile, nsIFile, nsILocalFile, nsIFile153)
 #endif
 
 nsresult nsLocalFile::nsLocalFileConstructor(const nsIID& aIID,
@@ -455,12 +456,12 @@ nsLocalFile::OpenNSPRFileDesc(int32_t aFlags, int32_t aMode,
     return NS_ErrorAccordingToNSPR();
   }
 
-  if (aFlags & DELETE_ON_CLOSE) {
+  if (aFlags & nsIFile::DELETE_ON_CLOSE) {
     PR_Delete(mPath.get());
   }
 
 #if defined(HAVE_POSIX_FADVISE)
-  if (aFlags & OS_READAHEAD) {
+  if (aFlags & nsIFile::OS_READAHEAD) {
     posix_fadvise(PR_FileDesc2NativeHandle(*aResult), 0, 0,
                   POSIX_FADV_SEQUENTIAL);
   }
@@ -501,12 +502,12 @@ nsresult nsLocalFile::CreateAndKeepOpen(uint32_t aType, int aFlags,
     return NS_ERROR_FILE_ACCESS_DENIED;
   }
 
-  if (aType != NORMAL_FILE_TYPE && aType != DIRECTORY_TYPE) {
+  if (aType != nsIFile::NORMAL_FILE_TYPE && aType != nsIFile::DIRECTORY_TYPE) {
     return NS_ERROR_FILE_UNKNOWN_TYPE;
   }
 
   int (*createFunc)(const char*, int, mode_t, PRFileDesc**) =
-      (aType == NORMAL_FILE_TYPE) ? do_create : do_mkdir;
+      (aType == nsIFile::NORMAL_FILE_TYPE) ? do_create : do_mkdir;
 
   int result = createFunc(mPath.get(), aFlags, aPermissions, aResult);
   if (result == -1 && errno == ENOENT && !aSkipAncestors) {
@@ -825,12 +826,18 @@ nsLocalFile::HostPath(JSContext* aCx, dom::Promise** aPromise) {
 
 nsCString nsLocalFile::NativePath() { return mPath; }
 
-nsresult nsIFile::GetNativePath(nsACString& aResult) {
+nsresult nsIFile153::GetNativePath(nsACString& aResult) {
   aResult = NativePath();
   return NS_OK;
 }
 
-nsCString nsIFile::HumanReadablePath() {
+NS_IMETHODIMP
+nsLocalFile::GetNativePath(nsACString& aResult) {
+  aResult = mPath;
+  return NS_OK;
+}
+
+nsCString nsIFile153::HumanReadablePath() {
   nsCString path;
   DebugOnly<nsresult> rv = GetNativePath(path);
   MOZ_ASSERT(NS_SUCCEEDED(rv));
@@ -856,7 +863,7 @@ nsresult nsLocalFile::GetNativeTargetPathName(nsIFile* aNewParent,
     }
 
     if (!targetExists) {
-      rv = aNewParent->Create(DIRECTORY_TYPE, 0755);
+      rv = aNewParent->Create(nsIFile::DIRECTORY_TYPE, 0755);
       if (NS_FAILED(rv)) {
         return rv;
       }
@@ -918,7 +925,7 @@ nsresult nsLocalFile::CopyDirectoryTo(nsIFile* aNewParent) {
     return rv;
   }
   if (!dirCheck) {
-    if (NS_FAILED(rv = aNewParent->Create(DIRECTORY_TYPE, oldPerms))) {
+    if (NS_FAILED(rv = aNewParent->Create(nsIFile::DIRECTORY_TYPE, oldPerms))) {
       return rv;
     }
   } else {  // dir exists lets try to use leaf
@@ -935,13 +942,13 @@ nsresult nsLocalFile::CopyDirectoryTo(nsIFile* aNewParent) {
     if (dirCheck) {
       return NS_ERROR_FILE_ALREADY_EXISTS;  // dest exists
     }
-    if (NS_FAILED(rv = aNewParent->Create(DIRECTORY_TYPE, oldPerms))) {
+    if (NS_FAILED(rv = aNewParent->Create(nsIFile::DIRECTORY_TYPE, oldPerms))) {
       return rv;
     }
   }
 
-  nsCOMPtr<nsIDirectoryEnumerator> dirIterator;
-  if (NS_FAILED(rv = GetDirectoryEntries(getter_AddRefs(dirIterator)))) {
+  nsCOMPtr<nsIDirectoryEnumerator153> dirIterator;
+  if (NS_FAILED(rv = GetDirectoryEntriesImpl(getter_AddRefs(dirIterator)))) {
     return rv;
   }
 
@@ -1068,7 +1075,8 @@ nsLocalFile::CopyToNative(nsIFile* aNewParent, const nsACString& aNewName) {
 
     PRFileDesc* newFD;
     rv = newFile->CreateAndKeepOpen(
-        NORMAL_FILE_TYPE, PR_WRONLY | PR_CREATE_FILE | PR_TRUNCATE, myPerms,
+        nsIFile::NORMAL_FILE_TYPE, PR_WRONLY | PR_CREATE_FILE | PR_TRUNCATE,
+        myPerms,
         /* aSkipAncestors = */ false, &newFD);
     if (NS_FAILED(rv)) {
       return rv;
@@ -1242,7 +1250,7 @@ nsLocalFile::MoveToNative(nsIFile* aNewParent, const nsACString& aNewName) {
     if (errno == EXDEV) {
       rv = CopyToNative(aNewParent, aNewName);
       if (NS_SUCCEEDED(rv)) {
-        rv = Remove(true);
+        rv = Remove(true, nullptr);
       }
     } else {
       rv = NSRESULT_FOR_ERRNO();
@@ -1291,7 +1299,8 @@ nsLocalFile::Remove(bool aRecursive, uint32_t* aRemoveCount) {
 
       nsCOMPtr<nsIFile> file;
       while (NS_SUCCEEDED(dirEnum->GetNextFile(getter_AddRefs(file))) && file) {
-        file->Remove(aRecursive, aRemoveCount);
+        nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+            ->Remove(aRecursive, aRemoveCount);
       }
     }
 
@@ -2276,7 +2285,7 @@ nsLocalFile::GetNativeTarget(nsACString& aResult) {
 }
 
 NS_IMETHODIMP
-nsLocalFile::GetDirectoryEntriesImpl(nsIDirectoryEnumerator** aEntries) {
+nsLocalFile::GetDirectoryEntriesImpl(nsIDirectoryEnumerator153** aEntries) {
   RefPtr<nsDirEnumeratorUnix> dir;
   nsresult rv = nsDirEnumeratorUnix::Create(this, dir);
   if (NS_FAILED(rv)) {
@@ -2328,7 +2337,7 @@ nsLocalFile::Reveal() {
   }
 
 #ifdef MOZ_WIDGET_GTK
-  nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+  nsCOMPtr<nsIGIOService153> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
   if (!giovfs) {
     return NS_ERROR_FAILURE;
   }
@@ -2353,7 +2362,7 @@ nsLocalFile::Launch() {
   }
 
 #ifdef MOZ_WIDGET_GTK
-  nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+  nsCOMPtr<nsIGIOService153> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
   if (!giovfs) {
     return NS_ERROR_FAILURE;
   }

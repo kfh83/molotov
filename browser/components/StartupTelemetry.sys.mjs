@@ -517,7 +517,7 @@ export let StartupTelemetry = {
     // Get it here so it can be mocked out.
     let gioService =
       gioServiceForTestingOnly ??
-      Cc["@mozilla.org/gio-service;1"].getService(Ci.nsIGIOService);
+      Cc["@mozilla.org/gio-service;1"].getService(Ci.nsIGIOService153);
     if (gioService.isRunningUnderFlatpak || gioService.isRunningUnderSnap) {
       Glean.osEnvironment.desktopEntryExists.set("sandboxed");
       return;

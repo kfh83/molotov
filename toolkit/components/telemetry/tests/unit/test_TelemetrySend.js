@@ -1047,8 +1047,11 @@ add_task(async function test_pref_observer() {
       ]);
 
       let crs = {
-        QueryInterface: ChromeUtils.generateQI(["nsICrashReporter"]),
-        annotateCrashReport(key, value) {
+        QueryInterface: ChromeUtils.generateQI([
+          "nsICrashReporter",
+          "nsICrashReporter153",
+        ]),
+        annotateCrashReport153(key, value) {
           let expectedValue = expectedAnyValue ? keys.get(key) : "";
 
           if (!keys.delete(key)) {

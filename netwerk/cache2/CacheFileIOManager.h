@@ -29,7 +29,7 @@
 
 class nsIFile;
 class nsITimer;
-class nsIDirectoryEnumerator;
+class nsIDirectoryEnumerator153;
 class nsILoadContextInfo;
 class nsIRunnable;
 
@@ -517,7 +517,7 @@ class CacheFileIOManager final : public nsITimerCallback, public nsINamed {
   bool mRemovingTrashDirs{false};
   nsCOMPtr<nsITimer> mTrashTimer;
   nsCOMPtr<nsIFile> mTrashDir;
-  nsCOMPtr<nsIDirectoryEnumerator> mTrashDirEnumerator;
+  nsCOMPtr<nsIDirectoryEnumerator153> mTrashDirEnumerator;
   nsTArray<nsCString> mFailedTrashDirs;
   RefPtr<CacheFileContextEvictor> mContextEvictor;
   TimeStamp mLastSmartSizeTime;

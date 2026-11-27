@@ -58,7 +58,8 @@ bool FileExists(nsIFile* aFile) {
 
 DirectoryEnumerator::DirectoryEnumerator(nsIFile* aPath, Mode aMode)
     : mMode(aMode) {
-  aPath->GetDirectoryEntries(getter_AddRefs(mIter));
+  nsCOMPtr<nsIFile153>(do_QueryInterface(aPath))
+      ->GetDirectoryEntries(getter_AddRefs(mIter));
 }
 
 already_AddRefed<nsIFile> DirectoryEnumerator::Next() {

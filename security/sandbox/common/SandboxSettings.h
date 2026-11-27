@@ -40,11 +40,11 @@ bool IsContentSandboxEnabled();
 bool IsGPUSandboxEnabled();
 
 const char* ContentWin32kLockdownStateToString(
-    nsIXULRuntime::ContentWin32kLockdownState aValue);
+    nsIXULRuntime153::ContentWin32kLockdownState aValue);
 
 bool GetContentWin32kLockdownEnabled();
 
-nsIXULRuntime::ContentWin32kLockdownState GetContentWin32kLockdownState();
+nsIXULRuntime153::ContentWin32kLockdownState GetContentWin32kLockdownState();
 
 #if defined(XP_MACOSX)
 int ClampFlashSandboxLevel(const int aLevel);

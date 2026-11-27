@@ -3107,7 +3107,10 @@ nsStandardURL::GetFile(nsIFile** result) {
 
   if (LOG_ENABLED()) {
     LOG(("nsStandardURL::GetFile [this=%p spec=%s resulting_path=%s]\n", this,
-         mSpec.get(), file->HumanReadablePath().get()));
+         mSpec.get(),
+         nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+             ->HumanReadablePath()
+             .get()));
   }
 
   file.forget(result);

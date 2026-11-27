@@ -576,7 +576,7 @@ export const ExperimentAPI = new (class {
       .map(e => `${e.slug}:${e.branch.slug}`)
       .join(",");
 
-    Services.appinfo.annotateCrashReport(
+    Services.appinfo.annotateCrashReport153(
       "NimbusEnrollments",
       activeEnrollments
     );

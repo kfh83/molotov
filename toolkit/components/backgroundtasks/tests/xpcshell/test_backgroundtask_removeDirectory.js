@@ -119,7 +119,7 @@ add_task(
     let file = dir.clone();
     file.append("ro_file");
     file.create(Ci.nsIFile.NORMAL_FILE_TYPE, 0o644);
-    file.QueryInterface(Ci.nsILocalFileWin).readOnly = true;
+    file.QueryInterface(Ci.nsILocalFileWin153).readOnly = true;
 
     // Make sure that we can move with a readonly file in the directory
     dir.moveTo(null, "newName");
@@ -139,7 +139,7 @@ add_task(
 
     // Remove readonly attribute and try again.
     // As a followup we might want to force an old cache dir to be deleted, even if it has readonly files in it.
-    file.QueryInterface(Ci.nsILocalFileWin).readOnly = false;
+    file.QueryInterface(Ci.nsILocalFileWin153).readOnly = false;
     dir.remove(true);
     equal(file.exists(), false);
     equal(dir.exists(), false);

@@ -14,7 +14,7 @@ function run_test() {
     return; // XXX disabled, since this causes intermittent failures on Mac (bug 481369).
     // root.initWithPath("/");
   }
-  var drives = root.directoryEntries;
+  var drives = root.QueryInterface(Ci.nsIFile153).directoryEntries153;
   Assert.ok(drives.hasMoreElements());
   while (drives.hasMoreElements()) {
     var newPath = drives.nextFile.path;

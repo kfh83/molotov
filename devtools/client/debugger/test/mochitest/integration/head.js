@@ -32,7 +32,7 @@ function addIntegrationTask(fun) {
 function _loadAllIntegrationTests() {
   const testsDir = getChromeDir(getResolvedURI(gTestPath));
   testsDir.append("integration-tests");
-  const entries = testsDir.directoryEntries;
+  const entries = testsDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   const urls = [];
   while (entries.hasMoreElements()) {
     const file = entries.nextFile;

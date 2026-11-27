@@ -56,7 +56,7 @@ TestStartupCache::TestStartupCache() {
   mSCFile->AppendNative("test-startupcache.tmp"_ns);
 #ifdef XP_WIN
   nsAutoString env(u"MOZ_STARTUP_CACHE="_ns);
-  env.Append(mSCFile->NativePath());
+  env.Append(nsCOMPtr<nsIFile153>(do_QueryInterface(mSCFile))->NativePath());
   _wputenv(env.get());
 #else
   nsAutoCString path;

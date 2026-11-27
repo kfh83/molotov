@@ -1682,7 +1682,8 @@ function FindUnexpectedCrashDumpFiles() {
     return;
   }
 
-  let entries = g.crashDumpDir.directoryEntries;
+  let entries =
+    g.crashDumpDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   if (!entries) {
     return;
   }
@@ -1721,7 +1722,8 @@ function RemovePendingCrashDumpFiles() {
     return;
   }
 
-  let entries = g.pendingCrashDumpDir.directoryEntries;
+  let entries =
+    g.pendingCrashDumpDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (entries.hasMoreElements()) {
     let file = entries.nextFile;
     if (file.isFile()) {

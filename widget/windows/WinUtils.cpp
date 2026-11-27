@@ -890,8 +890,9 @@ NS_IMETHODIMP AsyncDeleteAllFaviconsFromDisk::Run() {
       nsDependentCString(FaviconHelper::kJumpListCacheDir));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIDirectoryEnumerator> entries;
-  rv = mJumpListCacheDir->GetDirectoryEntries(getter_AddRefs(entries));
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  nsCOMPtr<nsIFile153> cacheDir153 = do_QueryInterface(mJumpListCacheDir);
+  rv = cacheDir153->GetDirectoryEntries(getter_AddRefs(entries));
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Loop through each directory entry and remove all ICO files found

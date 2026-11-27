@@ -10,12 +10,23 @@
 #define NS_GIOSERVICE_CID \
   {0xe3a1f3c9, 0x3ae1, 0x4b40, {0xa5, 0xe0, 0x7b, 0x45, 0x7f, 0xc9, 0xa9, 0xad}}
 
-class nsGIOService final : public nsIGIOService {
+class nsGIOService final : public nsIGIOService, public nsIGIOService153 {
   ~nsGIOService() = default;
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIGIOSERVICE
+  NS_DECL_NSIGIOSERVICE153
+  // nsIGIOService members nsIGIOService153 lacks or declares differently.
+  NS_IMETHOD GetAppForURIScheme(const nsACString& aURIScheme,
+                                nsIGIOMimeApp** aApp) override;
+  NS_IMETHOD GetAppForMimeType(const nsACString& aMimeType,
+                               nsIGIOMimeApp** aApp) override;
+  NS_IMETHOD CreateAppFromCommand(const nsACString& aCmd,
+                                  const nsACString& aAppName,
+                                  nsIGIOMimeApp** aAppInfo) override;
+  NS_IMETHOD ShowURIForInput(const nsACString& aUri) override;
+  NS_IMETHOD OrgFreedesktopFileManager1ShowItems(
+      const nsACString& aPath) override;
 };
 
 #endif

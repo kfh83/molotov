@@ -375,7 +375,8 @@ static PathCharPtr GetShutdownTimeFileName() {
 
     mozFile->AppendNative("Telemetry.ShutdownTime.txt"_ns);
 
-    gRecordedShutdownTimeFileName = NS_xstrdup(mozFile->NativePath().get());
+    gRecordedShutdownTimeFileName = NS_xstrdup(
+        nsCOMPtr<nsIFile153>(do_QueryInterface(mozFile))->NativePath().get());
   }
 
   return gRecordedShutdownTimeFileName;

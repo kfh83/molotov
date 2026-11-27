@@ -89,7 +89,8 @@ void nsApplicationChooser::Done(GtkWidget* chooser, gint response) {
     case GTK_RESPONSE_ACCEPT: {
       RefPtr<GAppInfo> app_info =
           gtk_app_chooser_get_app_info(GTK_APP_CHOOSER(chooser));
-      nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+      nsCOMPtr<nsIGIOService153> giovfs =
+          do_GetService(NS_GIOSERVICE_CONTRACTID);
       if (app_info) {
         giovfs->CreateHandlerAppFromAppId(g_app_info_get_id(app_info),
                                           getter_AddRefs(gioHandler));

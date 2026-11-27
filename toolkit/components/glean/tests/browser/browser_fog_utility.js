@@ -19,13 +19,13 @@ add_task(async () => {
       );
 
       await Services.fog.testTriggerMetrics(
-        Ci.nsIXULRuntime.PROCESS_TYPE_UTILITY
+        Ci.nsIXULRuntime153.PROCESS_TYPE_UTILITY
       );
       await Services.fog.testFlushAllChildren();
 
       is(
         Glean.testOnlyIpc.aCounter.testGetValue(),
-        Ci.nsIXULRuntime.PROCESS_TYPE_UTILITY,
+        Ci.nsIXULRuntime153.PROCESS_TYPE_UTILITY,
         "Ensure the utility-process-set value shows up in the parent process."
       );
     })

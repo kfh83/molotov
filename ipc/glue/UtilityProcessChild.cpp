@@ -265,7 +265,7 @@ mozilla::ipc::IPCResult UtilityProcessChild::RecvFlushFOGData(
 mozilla::ipc::IPCResult UtilityProcessChild::RecvTestTriggerMetrics(
     TestTriggerMetricsResolver&& aResolve) {
   mozilla::glean::test_only_ipc::a_counter.Add(
-      nsIXULRuntime::PROCESS_TYPE_UTILITY);
+      nsIXULRuntime153::PROCESS_TYPE_UTILITY);
   aResolve(true);
   return IPC_OK();
 }

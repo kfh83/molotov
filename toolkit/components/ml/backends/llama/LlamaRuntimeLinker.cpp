@@ -23,7 +23,8 @@ LlamaRuntimeLinker::LinkStatus LlamaRuntimeLinker::sLinkStatus =
 
 static PRLibrary* LoadLlamaLib(nsIFile* aFile) {
   PRLibSpec lspec;
-  PathString path = aFile->NativePath();
+  nsCOMPtr<nsIFile153> file153 = do_QueryInterface(aFile);
+  PathString path = file153->NativePath();
 #ifdef XP_WIN
   lspec.type = PR_LibSpec_PathnameU;
   lspec.value.pathname_u = path.get();
@@ -49,7 +50,7 @@ static PRLibrary* LoadLlamaLib(nsIFile* aFile) {
 #endif
   if (!lib) {
     LOG(LogLevel::Error, "unable to load library %s",
-        aFile->HumanReadablePath().get());
+        file153->HumanReadablePath().get());
   }
   return lib;
 }
@@ -146,7 +147,9 @@ bool LlamaRuntimeLinker::Init() {
   }
 
   LOG(LogLevel::Debug, "Attempting to load library from: %s",
-      libFile->HumanReadablePath().get());
+      nsCOMPtr<nsIFile153>(do_QueryInterface(libFile))
+          ->HumanReadablePath()
+          .get());
 
   sLlamaLib.mLlamaLib = LoadLlamaLib(libFile);
   if (!sLlamaLib.mLlamaLib) {

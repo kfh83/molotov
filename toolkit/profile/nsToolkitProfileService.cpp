@@ -140,9 +140,10 @@ void RemoveProfileRecursion(const nsCOMPtr<nsIFile>& aDirectoryOrFile,
   }
 
   if (isDir) {
-    nsCOMPtr<nsIDirectoryEnumerator> dirEnum;
+    nsCOMPtr<nsIDirectoryEnumerator153> dirEnum;
     NS_ENSURE_SUCCESS_VOID(
-        aDirectoryOrFile->GetDirectoryEntries(getter_AddRefs(dirEnum)));
+        nsCOMPtr<nsIFile153>(do_QueryInterface(aDirectoryOrFile))
+            ->GetDirectoryEntries(getter_AddRefs(dirEnum)));
 
     bool more = false;
     while (NS_SUCCEEDED(dirEnum->HasMoreElements(&more)) && more) {
@@ -843,8 +844,10 @@ bool nsToolkitProfileService::IsProfileForCurrentInstall(
 #ifdef XP_WIN
 #  if defined(MOZ_THUNDERBIRD) || defined(MOZ_SUITE)
   mozilla::PathString lastGreDirPath, currentGreDirPath;
-  lastGreDirPath = lastGreDir->NativePath();
-  currentGreDirPath = currentGreDir->NativePath();
+  lastGreDirPath =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(lastGreDir))->NativePath();
+  currentGreDirPath =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(currentGreDir))->NativePath();
   if (lastGreDirPath.Equals(currentGreDirPath,
                             nsCaseInsensitiveStringComparator)) {
     return true;

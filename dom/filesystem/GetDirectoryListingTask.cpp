@@ -299,8 +299,9 @@ nsresult GetDirectoryListingTaskParent::IOWork() {
     return NS_ERROR_DOM_FILESYSTEM_TYPE_MISMATCH_ERR;
   }
 
-  nsCOMPtr<nsIDirectoryEnumerator> entries;
-  rv = mTargetPath->GetDirectoryEntries(getter_AddRefs(entries));
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  rv = nsCOMPtr<nsIFile153>(do_QueryInterface(mTargetPath))
+           ->GetDirectoryEntries(getter_AddRefs(entries));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }

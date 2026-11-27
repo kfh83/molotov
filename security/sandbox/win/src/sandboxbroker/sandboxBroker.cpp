@@ -1154,7 +1154,7 @@ void SandboxBroker::SetSecurityLevelForContentProcess(int32_t aSandboxLevel,
   MOZ_RELEASE_ASSERT(sandbox::SBOX_ALL_OK == result,
                      "Invalid flags for SetProcessMitigations.");
 
-  nsIXULRuntime::ContentWin32kLockdownState win32kLockdownState =
+  nsIXULRuntime153::ContentWin32kLockdownState win32kLockdownState =
       GetContentWin32kLockdownState();
 
   LOG_W("Win32k Lockdown State: '%s'",

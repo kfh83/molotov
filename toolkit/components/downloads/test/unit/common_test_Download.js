@@ -2582,7 +2582,7 @@ add_task(
       } else {
         // Check the nsIMIMEInfo instance that would have been used for launching.
         let launcher = Cc["@mozilla.org/gio-service;1"]
-          .getService(Ci.nsIGIOService)
+          .getService(Ci.nsIGIOService153)
           .createHandlerAppFromAppId(launcherId);
 
         Assert.equal(result.preferredAction, Ci.nsIMIMEInfo.useHelperApp);
@@ -2774,7 +2774,7 @@ add_task(
         // Check the nsIMIMEInfo instance that would have been used for launching.
         Assert.equal(result.preferredAction, Ci.nsIMIMEInfo.useHelperApp);
         let launcher = Cc["@mozilla.org/gio-service;1"]
-          .getService(Ci.nsIGIOService)
+          .getService(Ci.nsIGIOService153)
           .createHandlerAppFromAppId(launcherId);
         Assert.ok(
           result.preferredApplicationHandler

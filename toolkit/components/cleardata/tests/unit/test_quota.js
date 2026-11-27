@@ -481,7 +481,7 @@ function getRelativeFile(...components) {
 }
 
 function countSubitems(file) {
-  const entriesIterator = file.directoryEntries;
+  const entriesIterator = file.QueryInterface(Ci.nsIFile153).directoryEntries153;
   let count = 0;
   while (entriesIterator.hasMoreElements()) {
     ++count;

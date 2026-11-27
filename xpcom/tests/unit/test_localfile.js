@@ -60,7 +60,7 @@ add_task(async function test_file_modification_time() {
   file.create(Ci.nsIFile.NORMAL_FILE_TYPE, 0o644);
   Assert.ok(file.exists());
 
-  const atime = file.lastAccessedTime;
+  const atime = file.QueryInterface(Ci.nsIFile153).lastAccessedTime;
 
   // Modification time may be out by up to 2 seconds on FAT filesystems. Test
   // with a bit of leeway, close enough probably means it is correct.
@@ -73,7 +73,7 @@ add_task(async function test_file_modification_time() {
   diff = Math.abs(file.lastModifiedTime - yesterday);
   Assert.less(diff, MAX_TIME_DIFFERENCE);
   Assert.equal(
-    file.lastAccessedTime,
+    file.QueryInterface(Ci.nsIFile153).lastAccessedTime,
     atime,
     "Setting lastModifiedTime should not set lastAccessedTime"
   );
@@ -104,6 +104,7 @@ add_task(async function test_file_modification_time() {
 
 add_task(async function test_lastAccessedTime() {
   const file = do_get_profile();
+  const file153 = file.QueryInterface(Ci.nsIFile153);
 
   file.append("test-atime");
   if (file.exists()) {
@@ -122,9 +123,9 @@ add_task(async function test_lastAccessedTime() {
   Assert.less(diff, MAX_TIME_DIFFERENCE);
 
   const yesterday = now - MILLIS_PER_DAY;
-  file.lastAccessedTime = yesterday;
+  file153.lastAccessedTime = yesterday;
 
-  diff = Math.abs(file.lastAccessedTime - yesterday);
+  diff = Math.abs(file153.lastAccessedTime - yesterday);
   Assert.less(diff, MAX_TIME_DIFFERENCE, `${diff} < ${MAX_TIME_DIFFERENCE}`);
   Assert.equal(
     file.lastModifiedTime,
@@ -133,22 +134,22 @@ add_task(async function test_lastAccessedTime() {
   );
 
   const tomorrow = now + MILLIS_PER_DAY;
-  file.lastAccessedTime = tomorrow;
+  file153.lastAccessedTime = tomorrow;
 
-  diff = Math.abs(file.lastAccessedTime - tomorrow);
+  diff = Math.abs(file153.lastAccessedTime - tomorrow);
   Assert.less(diff, MAX_TIME_DIFFERENCE);
 
   const bug377307 = 1172950238000;
-  file.lastAccessedTime = bug377307;
+  file153.lastAccessedTime = bug377307;
 
-  diff = Math.abs(file.lastAccessedTime - bug377307);
+  diff = Math.abs(file153.lastAccessedTime - bug377307);
   Assert.less(diff, MAX_TIME_DIFFERENCE);
 
   await sleep(1000);
 
-  file.lastAccessedTime = 0;
+  file153.lastAccessedTime = 0;
   Assert.greater(
-    file.lastAccessedTime,
+    file153.lastAccessedTime,
     now,
     "Setting lastAccessedTime to 0 should set it to the current date and time"
   );
@@ -209,9 +210,9 @@ add_task(function test_diskSpaceAvailable() {
 
 add_task(function test_diskCapacity() {
   let file = do_get_profile();
-  file.QueryInterface(Ci.nsIFile);
+  const file153 = file.QueryInterface(Ci.nsIFile153);
 
-  const startBytes = file.diskCapacity;
+  const startBytes = file153.diskCapacity;
   Assert.ok(!!startBytes); // Not 0, undefined etc.
 
   file.append("testfile");
@@ -220,7 +221,7 @@ add_task(function test_diskCapacity() {
   }
   file.create(Ci.nsIFile.NORMAL_FILE_TYPE, 0o644);
 
-  const endBytes = file.diskCapacity;
+  const endBytes = file153.diskCapacity;
   Assert.ok(!!endBytes); // Not 0, undefined etc.
   Assert.strictEqual(startBytes, endBytes);
 
@@ -249,13 +250,13 @@ add_task(
     file.create(Ci.nsIFile.NORMAL_FILE_TYPE, 0o644);
     Assert.ok(file.exists());
 
-    const creationTime = file.creationTime;
+    const creationTime = file.QueryInterface(Ci.nsIFile153).creationTime;
     Assert.strictEqual(creationTime, file.lastModifiedTime);
 
     file.lastModifiedTime = now + MILLIS_PER_DAY;
 
     Assert.notStrictEqual(creationTime, file.lastModifiedTime);
-    Assert.strictEqual(creationTime, file.creationTime);
+    Assert.strictEqual(creationTime, file.QueryInterface(Ci.nsIFile153).creationTime);
 
     file.remove(true);
   }
@@ -276,7 +277,7 @@ async function setupCreationTimeLink() {
   target.append("target.txt");
   target.create(Ci.nsIFile.NORMAL_FILE_TYPE, 0o644);
 
-  const targetCreationTime = target.creationTime;
+  const targetCreationTime = target.QueryInterface(Ci.nsIFile153).creationTime;
 
   await sleep(1100);
 
@@ -306,7 +307,10 @@ add_task(
     const { dir, link, targetCreationTime } = await setupCreationTimeLink();
 
     // creationTime should follow the symlink and return the target's time.
-    Assert.strictEqual(link.creationTime, targetCreationTime);
+    Assert.strictEqual(
+      link.QueryInterface(Ci.nsIFile153).creationTime,
+      targetCreationTime
+    );
 
     dir.remove(true);
   }
@@ -321,7 +325,10 @@ add_task(
 
     // creationTimeOfLink should return the symlink's own creation time,
     // which is later than the target's.
-    Assert.greater(link.creationTimeOfLink, targetCreationTime);
+    Assert.greater(
+      link.QueryInterface(Ci.nsIFile153).creationTimeOfLink,
+      targetCreationTime
+    );
 
     dir.remove(true);
   }

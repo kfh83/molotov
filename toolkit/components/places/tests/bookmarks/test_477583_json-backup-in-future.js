@@ -8,7 +8,7 @@ add_task(async function test_json_backup_in_future() {
   let backupFolder = await PlacesBackups.getBackupFolder();
   let bookmarksBackupDir = new FileUtils.File(backupFolder);
   // Remove all files from backups folder.
-  let files = bookmarksBackupDir.directoryEntries;
+  let files = bookmarksBackupDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (files.hasMoreElements()) {
     let entry = files.nextFile;
     entry.remove(false);
@@ -22,7 +22,7 @@ add_task(async function test_json_backup_in_future() {
     name,
     "bookmarks-" + PlacesBackups.toISODateString(dateObj) + ".json"
   );
-  files = bookmarksBackupDir.directoryEntries;
+  files = bookmarksBackupDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (files.hasMoreElements()) {
     let entry = files.nextFile;
     if (PlacesBackups.filenamesRegex.test(entry.leafName)) {

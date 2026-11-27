@@ -26,7 +26,7 @@ add_task(function setup() {
     Services.prefs.clearUserPref("browser.download.folderList");
     Services.prefs.clearUserPref("browser.download.dir");
 
-    let entries = downloadDir.directoryEntries;
+    let entries = downloadDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
     while (entries.hasMoreElements()) {
       let entry = entries.nextFile;
       ok(false, `Leftover file ${entry.path} in download directory`);

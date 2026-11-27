@@ -332,7 +332,9 @@ export class SpecialPowersParent extends JSWindowActorParent {
 
   _findCrashDumpFiles(aToIgnore) {
     var crashDumpDir = this._getCrashDumpDir();
-    var entries = crashDumpDir.exists() && crashDumpDir.directoryEntries;
+    var entries =
+      crashDumpDir.exists() &&
+      crashDumpDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
     if (!entries) {
       return [];
     }
@@ -352,7 +354,8 @@ export class SpecialPowersParent extends JSWindowActorParent {
     var crashDumpDir = this._getPendingCrashDumpDir();
     var removed = false;
     if (crashDumpDir.exists()) {
-      let entries = crashDumpDir.directoryEntries;
+      let entries =
+        crashDumpDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
       while (entries.hasMoreElements()) {
         let file = entries.nextFile;
         if (file.isFile()) {

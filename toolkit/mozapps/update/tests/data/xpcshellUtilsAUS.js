@@ -1968,8 +1968,7 @@ function createUpdateInProgressLockFile(aDir) {
   let file = aDir.clone();
   file.append(FILE_UPDATE_IN_PROGRESS_LOCK);
   file.create(file.NORMAL_FILE_TYPE, 0o444);
-  file.QueryInterface(Ci.nsILocalFileWin);
-  file.readOnly = true;
+  file.QueryInterface(Ci.nsILocalFileWin153).readOnly = true;
   Assert.ok(file.exists(), MSG_SHOULD_EXIST + getMsgPath(file.path));
   Assert.ok(!file.isWritable(), "the lock file should not be writeable");
 }
@@ -1989,8 +1988,7 @@ function removeUpdateInProgressLockFile(aDir) {
 
   let file = aDir.clone();
   file.append(FILE_UPDATE_IN_PROGRESS_LOCK);
-  file.QueryInterface(Ci.nsILocalFileWin);
-  file.readOnly = false;
+  file.QueryInterface(Ci.nsILocalFileWin153).readOnly = false;
   file.remove(false);
   Assert.ok(!file.exists(), MSG_SHOULD_NOT_EXIST + getMsgPath(file.path));
 }
@@ -4318,7 +4316,8 @@ function checkToBeDeletedFileCount(aExpectedCount) {
   // The directory only exists on Windows, and only once the updater had a
   // reason to create it, so a missing directory means no relocated file.
   if (toBeDeletedDir.exists()) {
-    let dirEntries = toBeDeletedDir.directoryEntries;
+    let dirEntries =
+      toBeDeletedDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
     while (dirEntries.hasMoreElements()) {
       let entry = dirEntries.nextFile;
       if (entry.isFile() && entry.leafName.startsWith("moz")) {
@@ -4559,7 +4558,7 @@ function checkFilesInDirRecursive(aDir, aCallback) {
     do_throw("Directory must exist!");
   }
 
-  let dirEntries = aDir.directoryEntries;
+  let dirEntries = aDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (dirEntries.hasMoreElements()) {
     let entry = dirEntries.nextFile;
 

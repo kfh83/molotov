@@ -20,7 +20,7 @@
 
 #include <sys/stat.h>
 
-class nsLocalFile final : public nsILocalFileWin {
+class nsLocalFile final : public nsILocalFileWin, public nsILocalFileWin153 {
  public:
   NS_DEFINE_STATIC_CID_ACCESSOR(NS_LOCAL_FILE_CID)
 
@@ -32,11 +32,29 @@ class nsLocalFile final : public nsILocalFileWin {
   // nsISupports interface
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  // nsIFile interface
-  NS_DECL_NSIFILE
+  // nsIFile153 interface; the methods shared with nsIFile serve both.
+  NS_DECL_NSIFILE153
 
-  // nsILocalFileWin interface
-  NS_DECL_NSILOCALFILEWIN
+  // nsIFile members whose signatures differ from nsIFile153.
+  [[nodiscard]] NS_IMETHOD Create(uint32_t aType,
+                                  uint32_t aPermissions) override;
+  NS_IMETHOD Remove(bool aRecursive) override;
+  NS_IMETHOD GetNativePath(nsACString& aNativePath) override;
+  NS_IMETHOD GetDirectoryEntries(nsISimpleEnumerator** aEntries) override;
+  NS_IMETHOD GetFollowLinks(bool* aFollowLinks) override;
+  NS_IMETHOD SetFollowLinks(bool aFollowLinks) override;
+
+  // nsILocalFileWin153 interface; the methods shared with nsILocalFileWin
+  // serve both.
+  NS_DECL_NSILOCALFILEWIN153
+
+  // nsILocalFileWin members nsILocalFileWin153 lacks.
+  NS_IMETHOD GetNativeCanonicalPath(nsACString& aNativeCanonicalPath) override;
+  NS_IMETHOD GetFileAttributesWin(uint32_t* aFileAttributesWin) override;
+  NS_IMETHOD SetFileAttributesWin(uint32_t aFileAttributesWin) override;
+  NS_IMETHOD SetShortcut(nsIFile* aTargetFile, nsIFile* aWorkingDir,
+                         const char16_t* aArgs, const char16_t* aDescription,
+                         nsIFile* aIconFile, int32_t aIconIndex) override;
 
  public:
   // Removes registry command handler parameters, quotes, and expands
@@ -90,6 +108,7 @@ class nsLocalFile final : public nsILocalFileWin {
   bool mResolveDirty;
 
   bool mUseDOSDevicePathSyntax;
+  bool mFollowLinks;
 
   // this string will always be in native format!
   nsString mWorkingPath;

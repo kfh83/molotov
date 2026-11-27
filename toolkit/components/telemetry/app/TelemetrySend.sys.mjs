@@ -850,7 +850,7 @@ export var TelemetrySendImpl = {
         // replaces the crash reporter service, which we can't access here
         // as Services caches it.
         // eslint-disable-next-line mozilla/use-services
-        const crs = cr.getService(Ci.nsICrashReporter);
+        const crs = cr.getService(Ci.nsICrashReporter153);
 
         let clientId = ClientID.getCachedClientID();
         let profileGroupId = ClientID.getCachedProfileGroupID();
@@ -870,9 +870,9 @@ export var TelemetrySendImpl = {
           crs.removeCrashReportAnnotation("TelemetryProfileGroupId");
           crs.removeCrashReportAnnotation("TelemetryServerURL");
         } else {
-          crs.annotateCrashReport("TelemetryClientId", clientId);
-          crs.annotateCrashReport("TelemetryProfileGroupId", profileGroupId);
-          crs.annotateCrashReport("TelemetryServerURL", server);
+          crs.annotateCrashReport153("TelemetryClientId", clientId);
+          crs.annotateCrashReport153("TelemetryProfileGroupId", profileGroupId);
+          crs.annotateCrashReport153("TelemetryServerURL", server);
         }
       }
     } catch (e) {

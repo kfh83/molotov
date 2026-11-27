@@ -172,7 +172,7 @@ function readDir(path) {
 
   try {
     const file = new FileUtils.File(path);
-    const enumerator = file.directoryEntries;
+    const enumerator = file.QueryInterface(Ci.nsIFile153).directoryEntries153;
 
     while (enumerator.hasMoreElements()) {
       void enumerator.nextFile;

@@ -780,7 +780,7 @@ mozilla::ipc::IPCResult SocketProcessChild::RecvFlushSSLTokensCache(
 mozilla::ipc::IPCResult SocketProcessChild::RecvTestTriggerMetrics(
     TestTriggerMetricsResolver&& aResolve) {
   mozilla::glean::test_only_ipc::a_counter.Add(
-      nsIXULRuntime::PROCESS_TYPE_SOCKET);
+      nsIXULRuntime153::PROCESS_TYPE_SOCKET);
   aResolve(true);
   return IPC_OK();
 }

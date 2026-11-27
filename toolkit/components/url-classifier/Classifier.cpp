@@ -438,8 +438,9 @@ void Classifier::ResetTables(ClearType aType,
 // again in this function to avoid infinite loop.
 void Classifier::DeleteTables(nsIFile* aDirectory,
                               const nsTArray<nsCString>& aTables) {
-  nsCOMPtr<nsIDirectoryEnumerator> entries;
-  nsresult rv = aDirectory->GetDirectoryEntries(getter_AddRefs(entries));
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aDirectory))
+                    ->GetDirectoryEntries(getter_AddRefs(entries));
   NS_ENSURE_SUCCESS_VOID(rv);
 
   nsCOMPtr<nsIFile> file;
@@ -1105,8 +1106,9 @@ nsresult Classifier::AddMozEntries(nsTArray<nsCString>& aTables) {
 nsresult Classifier::ScanStoreDir(nsIFile* aDirectory,
                                   const nsTArray<nsCString>& aExtensions,
                                   nsTArray<nsCString>& aTables) {
-  nsCOMPtr<nsIDirectoryEnumerator> entries;
-  nsresult rv = aDirectory->GetDirectoryEntries(getter_AddRefs(entries));
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aDirectory))
+                    ->GetDirectoryEntries(getter_AddRefs(entries));
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIFile> file;
@@ -1163,8 +1165,9 @@ nsresult Classifier::CleanToDelete() {
  */
 nsresult Classifier::CopyDirectoryInterruptible(nsCOMPtr<nsIFile>& aDestDir,
                                                 nsCOMPtr<nsIFile>& aSourceDir) {
-  nsCOMPtr<nsIDirectoryEnumerator> entries;
-  nsresult rv = aSourceDir->GetDirectoryEntries(getter_AddRefs(entries));
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aSourceDir))
+                    ->GetDirectoryEntries(getter_AddRefs(entries));
   NS_ENSURE_SUCCESS(rv, rv);
   MOZ_ASSERT(entries);
 

@@ -25,7 +25,7 @@
 #include "gtest/MozGtestFriend.h"
 
 class nsIFile;
-class nsIDirectoryEnumerator;
+class nsIDirectoryEnumerator153;
 class nsITimer;
 
 #ifdef DEBUG
@@ -1204,7 +1204,7 @@ class CacheIndex final : public CacheFileIOListener, public nsIRunnable {
   RefPtr<FileOpenHelper> mTmpFileOpener MOZ_GUARDED_BY(sLock);
 
   // Directory enumerator used when building and updating index.
-  nsCOMPtr<nsIDirectoryEnumerator> mDirEnumerator MOZ_GUARDED_BY(sLock);
+  nsCOMPtr<nsIDirectoryEnumerator153> mDirEnumerator MOZ_GUARDED_BY(sLock);
 
   // Main index hashtable.
   nsTHashtable<CacheIndexEntry> mIndex MOZ_GUARDED_BY(sLock);

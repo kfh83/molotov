@@ -22,7 +22,7 @@ function AddToZip(zipWriter, path, file) {
 
   // if it's a dir, continue adding its contents recursively...
   if (file.isDirectory()) {
-    var entries = file.QueryInterface(Ci.nsIFile).directoryEntries;
+    var entries = file.QueryInterface(Ci.nsIFile153).directoryEntries153;
     while (entries.hasMoreElements()) {
       var entry = entries.nextFile;
       AddToZip(zipWriter, currentPath, entry);

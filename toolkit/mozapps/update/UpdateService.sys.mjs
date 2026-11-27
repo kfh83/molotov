@@ -576,7 +576,7 @@ function hasUpdateMutex() {
  * @return true if all descendants are writeable, false otherwise
  */
 function areDirectoryEntriesWriteable(aDir) {
-  let items = aDir.directoryEntries;
+  let items = aDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (items.hasMoreElements()) {
     let item = items.nextFile;
     if (!item.isWritable()) {
@@ -1378,7 +1378,7 @@ function cleanUpReadyUpdateDir(aRemovePatchFiles = true) {
   if (aRemovePatchFiles) {
     let dirEntries;
     try {
-      dirEntries = updateDir.directoryEntries;
+      dirEntries = updateDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
     } catch (ex) {
       // If if doesn't exist, our job is already done.
       if (ex.result == Cr.NS_ERROR_FILE_NOT_FOUND) {
@@ -1420,7 +1420,7 @@ function cleanUpDownloadingUpdateDir() {
 
   let dirEntries;
   try {
-    dirEntries = updateDir.directoryEntries;
+    dirEntries = updateDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   } catch (ex) {
     // If if doesn't exist, our job is already done.
     if (ex.result == Cr.NS_ERROR_FILE_NOT_FOUND) {

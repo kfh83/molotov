@@ -80,7 +80,7 @@ async function crashUtilityProcess(utilityPid) {
     const crash = crashes[0];
     ok(
       crash.isOfType(
-        crashMan.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_UTILITY],
+        crashMan.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_UTILITY],
         crashMan.CRASH_TYPE_CRASH
       ),
       "Record should be a utility process crash"

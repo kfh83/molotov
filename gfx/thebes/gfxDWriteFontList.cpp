@@ -2648,14 +2648,15 @@ class BundledFontFileEnumerator : public IDWriteFontFileEnumerator {
   RefPtr<IDWriteFactory> mFactory;
 
   nsCOMPtr<nsIFile> mFontDir;
-  nsCOMPtr<nsIDirectoryEnumerator> mEntries;
+  nsCOMPtr<nsIDirectoryEnumerator153> mEntries;
   nsCOMPtr<nsISupports> mCurrent;
 };
 
 BundledFontFileEnumerator::BundledFontFileEnumerator(IDWriteFactory* aFactory,
                                                      nsIFile* aFontDir)
     : mFactory(aFactory), mFontDir(aFontDir) {
-  mFontDir->GetDirectoryEntries(getter_AddRefs(mEntries));
+  nsCOMPtr<nsIFile153>(do_QueryInterface(mFontDir))
+      ->GetDirectoryEntries(getter_AddRefs(mEntries));
 }
 
 IFACEMETHODIMP

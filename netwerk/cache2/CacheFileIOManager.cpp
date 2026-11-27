@@ -1483,8 +1483,9 @@ nsresult CacheFileIOManager::OnIdleDaily() {
       NS_NewRunnableFunction(
           "CacheFileIOManager::CheckLeftoverFolders",
           [dir = std::move(parentDir)] {
-            nsCOMPtr<nsIDirectoryEnumerator> directories;
-            nsresult rv = dir->GetDirectoryEntries(getter_AddRefs(directories));
+            nsCOMPtr<nsIDirectoryEnumerator153> directories;
+            nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(dir))
+                              ->GetDirectoryEntries(getter_AddRefs(directories));
             if (NS_FAILED(rv)) {
               return;
             }
@@ -3600,7 +3601,9 @@ void CacheFileIOManager::CacheIndexStateChangedInternal() {
 
 nsresult CacheFileIOManager::TrashDirectory(nsIFile* aFile) {
   LOG(("CacheFileIOManager::TrashDirectory() [file=%s]",
-       aFile->HumanReadablePath().get()));
+       nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))
+           ->HumanReadablePath()
+           .get()));
 
   nsresult rv;
 
@@ -3794,7 +3797,8 @@ nsresult CacheFileIOManager::RemoveTrashInternal() {
       }
       NS_ENSURE_SUCCESS(rv, rv);
 
-      rv = mTrashDir->GetDirectoryEntries(getter_AddRefs(mTrashDirEnumerator));
+      rv = nsCOMPtr<nsIFile153>(do_QueryInterface(mTrashDir))
+               ->GetDirectoryEntries(getter_AddRefs(mTrashDirEnumerator));
       NS_ENSURE_SUCCESS(rv, rv);
 
       continue;  // check elapsed time
@@ -3840,7 +3844,9 @@ nsresult CacheFileIOManager::RemoveTrashInternal() {
              "a trash "
              "directory! It will be removed recursively, but this can block IO "
              "thread for a while! [file=%s]",
-             file->HumanReadablePath().get()));
+             nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+                 ->HumanReadablePath()
+                 .get()));
       }
     }
     file->Remove(isDir);
@@ -3863,8 +3869,9 @@ nsresult CacheFileIOManager::FindTrashDirToRemove() {
   // remove all cache files.
   MOZ_ASSERT(mIOThread->IsCurrentThread() || mShuttingDown);
 
-  nsCOMPtr<nsIDirectoryEnumerator> iter;
-  rv = mCacheDirectory->GetDirectoryEntries(getter_AddRefs(iter));
+  nsCOMPtr<nsIDirectoryEnumerator153> iter;
+  rv = nsCOMPtr<nsIFile153>(do_QueryInterface(mCacheDirectory))
+           ->GetDirectoryEntries(getter_AddRefs(iter));
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIFile> file;
@@ -4124,8 +4131,9 @@ nsresult CacheFileIOManager::IsEmptyDirectory(nsIFile* aFile, bool* _retval) {
 
   nsresult rv;
 
-  nsCOMPtr<nsIDirectoryEnumerator> enumerator;
-  rv = aFile->GetDirectoryEntries(getter_AddRefs(enumerator));
+  nsCOMPtr<nsIDirectoryEnumerator153> enumerator;
+  rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))
+           ->GetDirectoryEntries(getter_AddRefs(enumerator));
   NS_ENSURE_SUCCESS(rv, rv);
 
   bool hasMoreElements = false;
@@ -4359,7 +4367,9 @@ nsresult CacheFileIOManager::SyncRemoveDir(nsIFile* aFile, const char* aDir) {
 
   if (LOG_ENABLED()) {
     LOG(("CacheFileIOManager::SyncRemoveDir() - Removing directory %s",
-         file->HumanReadablePath().get()));
+         nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+             ->HumanReadablePath()
+             .get()));
   }
 
   rv = file->Remove(true);

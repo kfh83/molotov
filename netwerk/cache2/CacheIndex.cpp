@@ -2698,10 +2698,11 @@ nsresult CacheIndex::SetupDirectoryEnumerator() {
   }
 
   // Do not do IO under the lock.
-  nsCOMPtr<nsIDirectoryEnumerator> dirEnumerator;
+  nsCOMPtr<nsIDirectoryEnumerator153> dirEnumerator;
   {
     StaticMutexAutoUnlock unlock(sLock);
-    rv = file->GetDirectoryEntries(getter_AddRefs(dirEnumerator));
+    rv = nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+             ->GetDirectoryEntries(getter_AddRefs(dirEnumerator));
   }
   mDirEnumerator = dirEnumerator.forget();
   NS_ENSURE_SUCCESS(rv, rv);
@@ -2803,7 +2804,7 @@ void CacheIndex::BuildIndex(const StaticMutexAutoLock& aProofOfLock) {
     nsCOMPtr<nsIFile> file;
     {
       // Do not do IO under the lock.
-      nsCOMPtr<nsIDirectoryEnumerator> dirEnumerator(mDirEnumerator);
+      nsCOMPtr<nsIDirectoryEnumerator153> dirEnumerator(mDirEnumerator);
       sLock.AssertCurrentThreadOwns();
       StaticMutexAutoUnlock unlock(sLock);
       rv = dirEnumerator->GetNextFile(getter_AddRefs(file));
@@ -3048,7 +3049,7 @@ void CacheIndex::UpdateIndex(const StaticMutexAutoLock& aProofOfLock) {
     nsCOMPtr<nsIFile> file;
     {
       // Do not do IO under the lock.
-      nsCOMPtr<nsIDirectoryEnumerator> dirEnumerator(mDirEnumerator);
+      nsCOMPtr<nsIDirectoryEnumerator153> dirEnumerator(mDirEnumerator);
       StaticMutexAutoUnlock unlock(sLock);
       rv = dirEnumerator->GetNextFile(getter_AddRefs(file));
 

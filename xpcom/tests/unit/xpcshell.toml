@@ -99,6 +99,13 @@ run-if = [
 
 ["test_nsIDebug2_52.js"]
 
+["test_nsIFile_52.js"]
+
+["test_nsIGIOService_52.js"]
+run-if = [
+  "toolkit == 'gtk'",
+]
+
 ["test_nsIINIParser_52.js"]
 
 ["test_nsIMemoryInfoDumper_52.js"]
@@ -141,6 +148,11 @@ run-if = [
 ]
 
 ["test_nsIXULAppInfo_52.js"]
+skip-if = [
+  "os == 'android'",
+]
+
+["test_nsIXULRuntime_52.js"]
 skip-if = [
   "os == 'android'",
 ]

@@ -463,7 +463,7 @@ export var AddonTestUtils = {
   *iterDirectory(dir) {
     let dirEnum;
     try {
-      dirEnum = dir.directoryEntries;
+      dirEnum = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
       let file;
       while ((file = dirEnum.nextFile)) {
         yield file;

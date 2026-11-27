@@ -44,7 +44,7 @@ async function clearAllCrashFiles() {
     if (!dir.exists() || !dir.isDirectory()) {
       continue;
     }
-    let entries = dir.directoryEntries;
+    let entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
     while (entries.hasMoreElements()) {
       let entry = entries.nextFile;
       if (entry.isFile()) {

@@ -659,7 +659,8 @@ int GfxInfo::FireTestProcess(const nsAString& aBinaryFile, int* aOutPipe,
 #define MAX_ARGS 8
   char* argv[MAX_ARGS + 2];
 
-  argv[0] = strdup(exePath->NativePath().get());
+  argv[0] = strdup(
+      nsCOMPtr<nsIFile153>(do_QueryInterface(exePath))->NativePath().get());
   for (int i = 0; i < MAX_ARGS; i++) {
     if (aStringArgs[i]) {
       argv[i + 1] = strdup(aStringArgs[i]);

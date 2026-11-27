@@ -91,7 +91,7 @@ async function do_crash(setup, callback, canReturnZero) {
 }
 
 function getMinidump() {
-  let en = do_get_tempdir().directoryEntries;
+  let en = do_get_tempdir().QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (en.hasMoreElements()) {
     let f = en.nextFile;
     if (f.leafName.substr(-4) == ".dmp") {

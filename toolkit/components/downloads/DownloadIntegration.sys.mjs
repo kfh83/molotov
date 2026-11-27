@@ -557,7 +557,7 @@ export var DownloadIntegration = {
     try {
       // Try to get a prettier name
       let file = new lazy.FileUtils.File(download.target.path);
-      fileNameForDisplay = file.displayName;
+      fileNameForDisplay = file.QueryInterface(Ci.nsIFile153).displayName;
     } catch (ex) {
       // oh well
     }
@@ -863,7 +863,7 @@ export var DownloadIntegration = {
           );
         }
         localHandlerApp = Cc["@mozilla.org/gio-service;1"]
-          .getService(Ci.nsIGIOService)
+          .getService(Ci.nsIGIOService153)
           .createHandlerAppFromAppId(aDownload.launcherId);
       } else {
         // Custom application chosen

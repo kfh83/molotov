@@ -189,7 +189,7 @@ class MigrationUtils {
       }
 
       let gIOSvc = Cc["@mozilla.org/gio-service;1"].getService(
-        Ci.nsIGIOService
+        Ci.nsIGIOService153
       );
       return gIOSvc.isRunningUnderSnap;
     });

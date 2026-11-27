@@ -20,14 +20,23 @@ namespace net {
  * methods are not implemented and this is not intended to be a general
  * purpose file implementation.
  */
-class FileDescriptorFile final : public nsIFile {
+class FileDescriptorFile final : public nsIFile, public nsIFile153 {
   typedef mozilla::ipc::FileDescriptor FileDescriptor;
 
  public:
   FileDescriptorFile(const FileDescriptor& aFD, nsIFile* aFile);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIFILE
+  NS_DECL_NSIFILE153
+
+  // nsIFile members whose signatures differ from nsIFile153.
+  [[nodiscard]] NS_IMETHOD Create(uint32_t aType,
+                                  uint32_t aPermissions) override;
+  NS_IMETHOD Remove(bool aRecursive) override;
+  NS_IMETHOD GetNativePath(nsACString& aNativePath) override;
+  NS_IMETHOD GetDirectoryEntries(nsISimpleEnumerator** aEntries) override;
+  NS_IMETHOD GetFollowLinks(bool* aFollowLinks) override;
+  NS_IMETHOD SetFollowLinks(bool aFollowLinks) override;
 
  private:
   ~FileDescriptorFile() = default;

@@ -33,7 +33,7 @@ async function testSteps() {
     unknownFileCounter++;
 
     if (recursive) {
-      const entries = dir.directoryEntries;
+      const entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
       while ((file = entries.nextFile)) {
         if (file.isDirectory()) {
           createUnknownFileIn(dirRelativePath + "/" + file.leafName);

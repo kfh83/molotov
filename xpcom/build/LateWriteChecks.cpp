@@ -217,7 +217,8 @@ void InitLateWriteChecks() {
   nsCOMPtr<nsIFile> mozFile;
   NS_GetSpecialDirectory(NS_APP_USER_PROFILE_50_DIR, getter_AddRefs(mozFile));
   if (mozFile) {
-    PathString nativePath = mozFile->NativePath();
+    PathString nativePath =
+        nsCOMPtr<nsIFile153>(do_QueryInterface(mozFile))->NativePath();
     if (nativePath.get()) {
       sLateWriteObserver = new LateWriteObserver(nativePath.get());
     }

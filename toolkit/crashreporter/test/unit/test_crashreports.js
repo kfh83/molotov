@@ -71,7 +71,7 @@ function create_ignored_files(id, mtime = Date.now()) {
 function clear_crash_dirs() {
   for (let dir of [CrashReports.submittedDir, CrashReports.pendingDir]) {
     if (dir.exists() && dir.isDirectory()) {
-      let entries = dir.directoryEntries;
+      let entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
       while (entries.hasMoreElements()) {
         let file = entries.nextFile;
         file.remove(false);
@@ -90,7 +90,7 @@ function clear_reports_dir() {
   if (!dir.exists() || !dir.isDirectory()) {
     return;
   }
-  let entries = dir.directoryEntries;
+  let entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (entries.hasMoreElements()) {
     let entry = entries.nextFile;
     if (entry.isFile()) {

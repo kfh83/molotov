@@ -445,7 +445,7 @@ class RemoteAgentParentProcess {
         if (this.#enabled) {
           // Add annotation to crash report to indicate whether the
           // Remote Agent was active.
-          Services.appinfo.annotateCrashReport("RemoteAgent", true);
+          Services.appinfo.annotateCrashReport153("RemoteAgent", true);
 
           Services.obs.addObserver(this, "final-ui-startup");
           Services.obs.addObserver(this, "before-cancel-download-prompt");

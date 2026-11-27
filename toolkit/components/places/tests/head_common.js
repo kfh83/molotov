@@ -433,7 +433,7 @@ function check_JSON_backup(aIsAutomaticBackup) {
   if (aIsAutomaticBackup) {
     let bookmarksBackupDir = gProfD.clone();
     bookmarksBackupDir.append("bookmarkbackups");
-    let files = bookmarksBackupDir.directoryEntries;
+    let files = bookmarksBackupDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
     while (files.hasMoreElements()) {
       let entry = files.nextFile;
       if (PlacesBackups.filenamesRegex.test(entry.leafName)) {

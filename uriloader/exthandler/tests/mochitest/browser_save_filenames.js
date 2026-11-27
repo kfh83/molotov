@@ -235,7 +235,7 @@ async function getItems(parentid) {
 
 function getDirectoryEntries(dir) {
   let files = [];
-  let entries = dir.directoryEntries;
+  let entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (true) {
     let file = entries.nextFile;
     if (!file) {

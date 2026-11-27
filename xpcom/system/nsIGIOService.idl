@@ -23,8 +23,30 @@ interface nsIGIOHandlerApp : nsIHandlerApp
    with nsIGIOService::GetAppForMimeType. */
 // 66009894-9877-405b-9321-bf30420e34e6 prev uuid
 
-[scriptable, uuid(ca6bad0c-8a48-48ac-82c7-27bb8f510fbe)]
-interface nsIGIOMimeApp : nsIHandlerApp
+[scriptable, uuid(ca6bad0c-8a48-48ac-82c7-27bb8f510fbe)] 
+interface nsIGIOMimeApp : nsISupports
+{
+  const long EXPECTS_URIS  = 0;
+  const long EXPECTS_PATHS = 1;
+  const long EXPECTS_URIS_FOR_NON_FILES = 2;
+
+  readonly attribute AUTF8String         id;
+  readonly attribute AUTF8String         name;
+  readonly attribute AUTF8String         command;
+  readonly attribute long                expectsURIs;  // see constants above
+  readonly attribute nsIUTF8StringEnumerator supportedURISchemes;
+
+  void launch(in AUTF8String uri);
+  void setAsDefaultForMimeType(in AUTF8String mimeType);
+  void setAsDefaultForFileExtensions(in AUTF8String extensions);
+  void setAsDefaultForURIScheme(in AUTF8String uriScheme);
+};
+
+/**
+ * nsIGIOMimeApp as later versions declare it, extending nsIHandlerApp.
+ */
+[scriptable, uuid(5c9eb06d-b0ac-4feb-a18a-b6badad1edd0)]
+interface nsIGIOMimeApp153 : nsIHandlerApp
 {
   const long EXPECTS_URIS  = 0;
   const long EXPECTS_PATHS = 1;
@@ -53,7 +75,7 @@ interface nsIGIOMimeApp : nsIHandlerApp
  */
 
 // prev id eda22a30-84e1-4e16-9ca0-cd1553c2b34a
-[scriptable, builtinclass, uuid(51583703-cafc-4769-9ff1-edb349151930)]
+[scriptable, uuid(eda22a30-84e1-4e16-9ca0-cd1553c2b34a)]
 interface nsIGIOService : nsISupports
 {
 
@@ -64,23 +86,63 @@ interface nsIGIOService : nsISupports
   AUTF8String        getMimeTypeFromExtension(in AUTF8String extension);
 
   /* Obtain the preferred application for opening a given URI scheme */
-  nsIHandlerApp      getAppForURIScheme(in AUTF8String aURIScheme);
+  nsIGIOMimeApp      getAppForURIScheme(in AUTF8String aURIScheme);
+
+  /* Obtain the preferred application for opening a given MIME type */
+  nsIGIOMimeApp      getAppForMimeType(in AUTF8String mimeType);
+
+  /* Obtain the preferred application for opening a given MIME type */
+  nsIGIOMimeApp      createAppFromCommand(in AUTF8String cmd, 
+                                          in AUTF8String appName);
+
+  /* Obtain a description for the given MIME type */
+  AUTF8String        getDescriptionForMimeType(in AUTF8String mimeType);
+
+  /*** Misc. methods ***/
+
+  /* Open the given URI in the default application */
+  void               showURI(in nsIURI uri);
+  [noscript] void    showURIForInput(in ACString uri);
+
+  /* Open path in file manager using org.freedesktop.FileManager1 interface */
+  [noscript] void    orgFreedesktopFileManager1ShowItems(in ACString path);
+};
+
+/**
+ * nsIGIOService as later versions declare it, with nsIHandlerApp results
+ * (getAppForURIScheme153, getAppForMimeType153, createAppFromCommand153).
+ */
+[scriptable, builtinclass, uuid(08ad7c0c-1045-4393-91f6-dafb8e222d70)]
+interface nsIGIOService153 : nsISupports
+{
+
+  /*** MIME registry methods ***/
+
+  /* Obtain the MIME type registered for an extension.  The extension
+     should not include a leading dot. */
+  AUTF8String        getMimeTypeFromExtension(in AUTF8String extension);
+
+  /* Obtain the preferred application for opening a given URI scheme */
+  [binaryname(GetAppForURIScheme)]
+  nsIHandlerApp      getAppForURIScheme153(in AUTF8String aURIScheme);
 
   /* Obtain list of application capable of opening given URI scheme */
   nsIMutableArray    getAppsForURIScheme(in AUTF8String aURIScheme);
 
   /* Obtain the preferred application for opening a given MIME type */
-  nsIHandlerApp      getAppForMimeType(in AUTF8String mimeType);
+  [binaryname(GetAppForMimeType)]
+  nsIHandlerApp      getAppForMimeType153(in AUTF8String mimeType);
 
   /* Create application info from given application desktop filename */
   nsIGIOHandlerApp   createHandlerAppFromAppId(in string appId);
 
   /* Create application info for given command and name */
-  nsIGIOMimeApp      createAppFromCommand(in AUTF8String cmd,
-                                          in AUTF8String appName);
+  [binaryname(CreateAppFromCommand)]
+  nsIGIOMimeApp153   createAppFromCommand153(in AUTF8String cmd,
+                                             in AUTF8String appName);
 
   /* Find the application info by given command */
-  nsIGIOMimeApp      findAppFromCommand(in AUTF8String cmd);
+  nsIGIOMimeApp153   findAppFromCommand(in AUTF8String cmd);
 
   /* Obtain a description for the given MIME type */
   AUTF8String        getDescriptionForMimeType(in AUTF8String mimeType);

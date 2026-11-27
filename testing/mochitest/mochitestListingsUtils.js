@@ -165,7 +165,7 @@ function makeTags() {
  * an nsIFile directory.
  */
 function* dirIter(dir) {
-  var en = dir.directoryEntries;
+  var en = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (en.hasMoreElements()) {
     yield en.nextFile;
   }

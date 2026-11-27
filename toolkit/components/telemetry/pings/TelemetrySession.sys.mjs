@@ -89,7 +89,7 @@ function getPingType(aPayload) {
  */
 function annotateCrashReport(sessionId) {
   try {
-    Services.appinfo.annotateCrashReport("TelemetrySessionId", sessionId);
+    Services.appinfo.annotateCrashReport153("TelemetrySessionId", sessionId);
   } catch (e) {
     // Ignore errors when crash reporting is disabled
   }

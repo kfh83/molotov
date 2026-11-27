@@ -192,7 +192,8 @@ static nsresult SetAndTestFileZone(const FileTestData& aData) {
   // Cleanup.  Skip the file-doesn't-exist rows -- we never created the file.
   if (aData.mExpectedZone) {
     uint32_t dummy;
-    CheckSuccess(tmp->Remove(false, &dummy));
+    CheckSuccess(nsCOMPtr<nsIFile153>(do_QueryInterface(tmp))
+                     ->Remove(false, &dummy));
   }
   return NS_OK;
 }

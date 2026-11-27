@@ -6,6 +6,7 @@
 #include "nsString.h"
 #include "nsIURI.h"
 #include "nsIFile.h"
+#include "nsXPCOM.h"
 #include "nsTArray.h"
 #include "nsStringEnumerator.h"
 #include "nsIMIMEInfo.h"
@@ -319,11 +320,14 @@ nsGIOHandlerApp::GetMozIconURL(nsACString& _retval) {
   return NS_OK;
 }
 
-class nsGIOMimeApp final : public nsIGIOMimeApp {
+class nsGIOMimeApp final : public nsIGIOMimeApp, public nsIGIOMimeApp153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIHANDLERAPP
-  NS_DECL_NSIGIOMIMEAPP
+  NS_DECL_NSIGIOMIMEAPP153
+  // nsIGIOMimeApp members nsIGIOMimeApp153 lacks.
+  NS_IMETHOD GetName(nsACString& aName) override;
+  NS_IMETHOD Launch(const nsACString& aUri) override;
 
   explicit nsGIOMimeApp(already_AddRefed<GAppInfo> aApp) : mApp(aApp) {}
 
@@ -333,7 +337,7 @@ class nsGIOMimeApp final : public nsIGIOMimeApp {
   RefPtr<GAppInfo> mApp;
 };
 
-NS_IMPL_ISUPPORTS(nsGIOMimeApp, nsIGIOMimeApp, nsIHandlerApp)
+NS_IMPL_ISUPPORTS(nsGIOMimeApp, nsIGIOMimeApp, nsIGIOMimeApp153, nsIHandlerApp)
 
 NS_IMETHODIMP
 nsGIOMimeApp::GetId(nsACString& aId) {
@@ -344,6 +348,12 @@ nsGIOMimeApp::GetId(nsACString& aId) {
 NS_IMETHODIMP
 nsGIOMimeApp::GetName(nsAString& aName) {
   aName.Assign(NS_ConvertUTF8toUTF16(g_app_info_get_name(mApp)));
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsGIOMimeApp::GetName(nsACString& aName) {
+  aName.Assign(g_app_info_get_name(mApp));
   return NS_OK;
 }
 
@@ -538,6 +548,22 @@ nsGIOMimeApp::LaunchWithURI(nsIURI* aUri,
   return NS_OK;
 }
 
+NS_IMETHODIMP
+nsGIOMimeApp::Launch(const nsACString& aUri) {
+  GList uris = {nullptr};
+  PromiseFlatCString flatUri(aUri);
+  uris.data = const_cast<char*>(flatUri.get());
+
+  GUniquePtr<GError> error;
+  gboolean result = g_app_info_launch_uris(
+      mApp, &uris, GetLaunchContext().get(), getter_Transfers(error));
+  if (!result) {
+    g_warning("Cannot launch application: %s", error->message);
+    return NS_ERROR_FAILURE;
+  }
+  return NS_OK;
+}
+
 class GIOUTF8StringEnumerator final : public nsStringEnumeratorBase {
   ~GIOUTF8StringEnumerator() = default;
 
@@ -680,7 +706,7 @@ nsGIOMimeApp::SetAsDefaultForURIScheme(nsACString const& aURIScheme) {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsGIOService, nsIGIOService)
+NS_IMPL_ISUPPORTS(nsGIOService, nsIGIOService, nsIGIOService153)
 
 NS_IMETHODIMP
 nsGIOService::GetMimeTypeFromExtension(const nsACString& aExtension,
@@ -800,6 +826,15 @@ nsGIOService::GetAppForURIScheme(const nsACString& aURIScheme,
 }
 
 NS_IMETHODIMP
+nsGIOService::GetAppForURIScheme(const nsACString& aURIScheme,
+                                 nsIGIOMimeApp** aApp) {
+  *aApp = nullptr;
+  nsCOMPtr<nsIHandlerApp> app;
+  MOZ_TRY(GetAppForURIScheme(aURIScheme, getter_AddRefs(app)));
+  return CallQueryInterface(app, aApp);
+}
+
+NS_IMETHODIMP
 nsGIOService::GetAppsForURIScheme(const nsACString& aURIScheme,
                                   nsIMutableArray** aResult) {
   // We don't need to return the nsFlatpakHandlerApp here because
@@ -897,6 +932,15 @@ nsGIOService::GetAppForMimeType(const nsACString& aMimeType,
   RefPtr<nsGIOMimeApp> mozApp = new nsGIOMimeApp(app_info.forget());
   mozApp.forget(aApp);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsGIOService::GetAppForMimeType(const nsACString& aMimeType,
+                                nsIGIOMimeApp** aApp) {
+  *aApp = nullptr;
+  nsCOMPtr<nsIHandlerApp> app;
+  MOZ_TRY(GetAppForMimeType(aMimeType, getter_AddRefs(app)));
+  return CallQueryInterface(app, aApp);
 }
 
 NS_IMETHODIMP
@@ -1007,6 +1051,11 @@ static nsresult LaunchPath(const nsACString& aPath) {
 
 nsresult nsGIOService::LaunchFile(const nsACString& aPath) {
   return LaunchPath(aPath);
+}
+
+NS_IMETHODIMP
+nsGIOService::ShowURIForInput(const nsACString& aUri) {
+  return LaunchPath(aUri);
 }
 
 nsresult nsGIOService::GetIsRunningUnderFlatpak(bool* aResult) {
@@ -1178,6 +1227,18 @@ nsresult nsGIOService::RevealFile(nsIFile* aFile) {
 #endif
 }
 
+NS_IMETHODIMP
+nsGIOService::OrgFreedesktopFileManager1ShowItems(const nsACString& aPath) {
+#ifdef MOZ_ENABLE_DBUS
+  nsCOMPtr<nsIFile> file;
+  MOZ_TRY(NS_NewNativeLocalFile(aPath, getter_AddRefs(file)));
+  RevealFileViaDBusClassic(file);
+  return NS_OK;
+#else
+  return NS_ERROR_FAILURE;
+#endif
+}
+
 /**
  * Find GIO Mime App from given commandline.
  * This is different from CreateAppFromCommand because instead of creating the
@@ -1188,7 +1249,7 @@ nsresult nsGIOService::RevealFile(nsIFile* aFile) {
  */
 NS_IMETHODIMP
 nsGIOService::FindAppFromCommand(nsACString const& aCmd,
-                                 nsIGIOMimeApp** aAppInfo) {
+                                 nsIGIOMimeApp153** aAppInfo) {
   RefPtr<GAppInfo> app_info;
 
   LOG("nsGIOService::FindAppFromCommand() %s", PromiseFlatCString(aCmd).get());
@@ -1264,7 +1325,7 @@ nsGIOService::CreateHandlerAppFromAppId(const char* aAppId,
 NS_IMETHODIMP
 nsGIOService::CreateAppFromCommand(nsACString const& cmd,
                                    nsACString const& appName,
-                                   nsIGIOMimeApp** appInfo) {
+                                   nsIGIOMimeApp153** appInfo) {
   *appInfo = nullptr;
 
   LOG("nsGIOService::CreateAppFromCommand() %s : %s",
@@ -1298,4 +1359,14 @@ nsGIOService::CreateAppFromCommand(nsACString const& cmd,
   RefPtr<nsGIOMimeApp> mozApp = new nsGIOMimeApp(app_info.forget());
   mozApp.forget(appInfo);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsGIOService::CreateAppFromCommand(nsACString const& aCmd,
+                                   nsACString const& aAppName,
+                                   nsIGIOMimeApp** aAppInfo) {
+  *aAppInfo = nullptr;
+  nsCOMPtr<nsIGIOMimeApp153> app;
+  MOZ_TRY(CreateAppFromCommand(aCmd, aAppName, getter_AddRefs(app)));
+  return CallQueryInterface(app, aAppInfo);
 }

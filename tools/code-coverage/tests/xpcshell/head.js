@@ -17,7 +17,7 @@ function getFiles() {
 
   let files = [];
 
-  let entries = jsCoverageDir.directoryEntries;
+  let entries = jsCoverageDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (entries.hasMoreElements()) {
     files.push(entries.nextFile);
   }

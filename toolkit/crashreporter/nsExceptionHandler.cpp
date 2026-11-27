@@ -1965,7 +1965,7 @@ static nsresult LocateExecutable(nsIFile* aXREDirectory, const nsAString& aName,
 #  endif
 
   exePath->Append(aName);
-  aPath = exePath->NativePath();
+  aPath = nsCOMPtr<nsIFile153>(do_QueryInterface(exePath))->NativePath();
   return NS_OK;
 }
 

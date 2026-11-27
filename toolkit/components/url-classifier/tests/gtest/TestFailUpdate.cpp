@@ -30,11 +30,12 @@ static void CheckFileExist(const nsCString& aTable, const T (&aFiles)[N],
     bool exists;
     file->Exists(&exists);
 
+    nsCOMPtr<nsIFile153> file153 = do_QueryInterface(file);
     if (aMsg) {
       ASSERT_EQ(aExpectExists, exists)
-          << file->HumanReadablePath().get() << " " << aMsg;
+          << file153->HumanReadablePath().get() << " " << aMsg;
     } else {
-      ASSERT_EQ(aExpectExists, exists) << file->HumanReadablePath().get();
+      ASSERT_EQ(aExpectExists, exists) << file153->HumanReadablePath().get();
     }
   }
 }

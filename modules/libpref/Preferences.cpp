@@ -4949,11 +4949,12 @@ static nsresult pref_LoadPrefsInDir(nsIFile* aDir) {
 
   nsresult rv, rv2;
 
-  nsCOMPtr<nsIDirectoryEnumerator> dirIterator;
+  nsCOMPtr<nsIDirectoryEnumerator153> dirIterator;
+  nsCOMPtr<nsIFile153> dir153 = do_QueryInterface(aDir);
 
   // This may fail in some normal cases, such as embedders who do not use a
   // GRE.
-  rv = aDir->GetDirectoryEntries(getter_AddRefs(dirIterator));
+  rv = dir153->GetDirectoryEntries(getter_AddRefs(dirIterator));
   if (NS_FAILED(rv)) {
     // If the directory doesn't exist, then we have no reason to complain. We
     // loaded everything (and nothing) successfully.

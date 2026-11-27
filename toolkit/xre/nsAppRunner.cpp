@@ -611,13 +611,13 @@ static bool gWin32kInitialized = false;
 // Win32k Lockdown for the current session is determined once, at startup,
 // and then remains the same for the duration of the session.
 
-static nsIXULRuntime::ContentWin32kLockdownState gWin32kStatus;
+static nsIXULRuntime153::ContentWin32kLockdownState gWin32kStatus;
 
 // The status of the win32k experiment. It is determined once, at startup,
 // and then remains the same for the duration of the session.
 
-static nsIXULRuntime::ExperimentStatus gWin32kExperimentStatus =
-    nsIXULRuntime::eExperimentStatusUnenrolled;
+static nsIXULRuntime153::ExperimentStatus gWin32kExperimentStatus =
+    nsIXULRuntime153::eExperimentStatusUnenrolled;
 
 #ifdef XP_WIN
 // The states for win32k lockdown can be generalized to:
@@ -675,35 +675,37 @@ namespace mozilla {
 
 bool Win32kExperimentEnrolled() {
   MOZ_ASSERT(XRE_IsParentProcess());
-  return gWin32kExperimentStatus == nsIXULRuntime::eExperimentStatusControl ||
-         gWin32kExperimentStatus == nsIXULRuntime::eExperimentStatusTreatment;
+  return gWin32kExperimentStatus ==
+             nsIXULRuntime153::eExperimentStatusControl ||
+         gWin32kExperimentStatus ==
+             nsIXULRuntime153::eExperimentStatusTreatment;
 }
 
 }  // namespace mozilla
 
 static bool Win32kRequirementsUnsatisfied(
-    nsIXULRuntime::ContentWin32kLockdownState aStatus) {
-  return aStatus == nsIXULRuntime::ContentWin32kLockdownState::
+    nsIXULRuntime153::ContentWin32kLockdownState aStatus) {
+  return aStatus == nsIXULRuntime153::ContentWin32kLockdownState::
                         OperatingSystemNotSupported ||
          aStatus ==
-             nsIXULRuntime::ContentWin32kLockdownState::MissingWebRender ||
+             nsIXULRuntime153::ContentWin32kLockdownState::MissingWebRender ||
          aStatus ==
-             nsIXULRuntime::ContentWin32kLockdownState::DecodersArentRemote;
+             nsIXULRuntime153::ContentWin32kLockdownState::DecodersArentRemote;
 }
 
 static void Win32kExperimentDisqualify() {
   MOZ_ASSERT(XRE_IsParentProcess());
   Preferences::SetUint(kPrefWin32kExperimentEnrollmentStatus,
-                       nsIXULRuntime::eExperimentStatusDisqualified);
+                       nsIXULRuntime153::eExperimentStatusDisqualified);
 }
 
 static void OnWin32kEnrollmentStatusChanged(const char* aPref, void* aData) {
   auto newStatusInt =
       Preferences::GetUint(kPrefWin32kExperimentEnrollmentStatus,
-                           nsIXULRuntime::eExperimentStatusUnenrolled);
-  auto newStatus = newStatusInt < nsIXULRuntime::eExperimentStatusCount
-                       ? nsIXULRuntime::ExperimentStatus(newStatusInt)
-                       : nsIXULRuntime::eExperimentStatusDisqualified;
+                           nsIXULRuntime153::eExperimentStatusUnenrolled);
+  auto newStatus = newStatusInt < nsIXULRuntime153::eExperimentStatusCount
+                       ? nsIXULRuntime153::ExperimentStatus(newStatusInt)
+                       : nsIXULRuntime153::eExperimentStatusDisqualified;
 
   // Set the startup pref for next browser start [D]
   Preferences::SetUint(kPrefWin32kExperimentStartupEnrollmentStatus, newStatus);
@@ -745,7 +747,7 @@ namespace mozilla {
 void EnsureWin32kInitialized();
 }
 
-nsIXULRuntime::ContentWin32kLockdownState GetLiveWin32kLockdownState() {
+nsIXULRuntime153::ContentWin32kLockdownState GetLiveWin32kLockdownState() {
 #ifdef XP_WIN
 
   // HasUserValue The Pref functions can only be called on main thread
@@ -754,7 +756,7 @@ nsIXULRuntime::ContentWin32kLockdownState GetLiveWin32kLockdownState() {
 #  ifdef MOZ_BACKGROUNDTASKS
   if (BackgroundTasks::IsBackgroundTaskMode()) {
     // Let's bail out before loading all the graphics libs.
-    return nsIXULRuntime::ContentWin32kLockdownState::DisabledByDefault;
+    return nsIXULRuntime153::ContentWin32kLockdownState::DisabledByDefault;
   }
 #  endif
 
@@ -762,24 +764,24 @@ nsIXULRuntime::ContentWin32kLockdownState GetLiveWin32kLockdownState() {
   gfxPlatform::GetPlatform();
 
   if (EnvHasValue("MOZ_ENABLE_WIN32K")) {
-    return nsIXULRuntime::ContentWin32kLockdownState::DisabledByEnvVar;
+    return nsIXULRuntime153::ContentWin32kLockdownState::DisabledByEnvVar;
   }
 
   if (!mozilla::BrowserTabsRemoteAutostart()) {
-    return nsIXULRuntime::ContentWin32kLockdownState::DisabledByE10S;
+    return nsIXULRuntime153::ContentWin32kLockdownState::DisabledByE10S;
   }
 
   // Win32k lockdown is available on Win8+, but we are initially limiting it to
   // Windows 10 v1709 (build 16299) or later. Before this COM initialization
   // currently fails if user32.dll has loaded before it is called.
   if (!IsWin10FallCreatorsUpdateOrLater()) {
-    return nsIXULRuntime::ContentWin32kLockdownState::
+    return nsIXULRuntime153::ContentWin32kLockdownState::
         OperatingSystemNotSupported;
   }
 
   // Some (not sure exactly which) decoders are not compatible
   if (!PDMFactory::AllDecodersAreRemote()) {
-    return nsIXULRuntime::ContentWin32kLockdownState::DecodersArentRemote;
+    return nsIXULRuntime153::ContentWin32kLockdownState::DecodersArentRemote;
   }
 
   bool prefSetByUser =
@@ -791,29 +793,32 @@ nsIXULRuntime::ContentWin32kLockdownState GetLiveWin32kLockdownState() {
 
   if (prefSetByUser) {
     if (prefValue) {
-      return nsIXULRuntime::ContentWin32kLockdownState::EnabledByUserPref;
+      return nsIXULRuntime153::ContentWin32kLockdownState::EnabledByUserPref;
     } else {
-      return nsIXULRuntime::ContentWin32kLockdownState::DisabledByUserPref;
+      return nsIXULRuntime153::ContentWin32kLockdownState::DisabledByUserPref;
     }
   }
 
   if (gWin32kExperimentStatus ==
-      nsIXULRuntime::ExperimentStatus::eExperimentStatusControl) {
-    return nsIXULRuntime::ContentWin32kLockdownState::DisabledByControlGroup;
+      nsIXULRuntime153::ExperimentStatus::eExperimentStatusControl) {
+    return nsIXULRuntime153::ContentWin32kLockdownState::
+        DisabledByControlGroup;
   } else if (gWin32kExperimentStatus ==
-             nsIXULRuntime::ExperimentStatus::eExperimentStatusTreatment) {
-    return nsIXULRuntime::ContentWin32kLockdownState::EnabledByTreatmentGroup;
+             nsIXULRuntime153::ExperimentStatus::eExperimentStatusTreatment) {
+    return nsIXULRuntime153::ContentWin32kLockdownState::
+        EnabledByTreatmentGroup;
   }
 
   if (defaultValue) {
-    return nsIXULRuntime::ContentWin32kLockdownState::EnabledByDefault;
+    return nsIXULRuntime153::ContentWin32kLockdownState::EnabledByDefault;
   } else {
-    return nsIXULRuntime::ContentWin32kLockdownState::DisabledByDefault;
+    return nsIXULRuntime153::ContentWin32kLockdownState::DisabledByDefault;
   }
 
 #else
 
-  return nsIXULRuntime::ContentWin32kLockdownState::OperatingSystemNotSupported;
+  return nsIXULRuntime153::ContentWin32kLockdownState::
+      OperatingSystemNotSupported;
 
 #endif
 }
@@ -834,11 +839,11 @@ void EnsureWin32kInitialized() {
   // safemode session.
   uint32_t experimentRaw =
       Preferences::GetUint(kPrefWin32kExperimentStartupEnrollmentStatus,
-                           nsIXULRuntime::eExperimentStatusUnenrolled);
+                           nsIXULRuntime153::eExperimentStatusUnenrolled);
   gWin32kExperimentStatus =
-      experimentRaw < nsIXULRuntime::eExperimentStatusCount
-          ? nsIXULRuntime::ExperimentStatus(experimentRaw)
-          : nsIXULRuntime::eExperimentStatusDisqualified;
+      experimentRaw < nsIXULRuntime153::eExperimentStatusCount
+          ? nsIXULRuntime153::ExperimentStatus(experimentRaw)
+          : nsIXULRuntime153::eExperimentStatusDisqualified;
 
   // Watch the experiment enrollment status pref to detect experiment
   // disqualification, and ensure it is propagated for the next restart.
@@ -857,7 +862,7 @@ void EnsureWin32kInitialized() {
   auto tmpStatus = GetLiveWin32kLockdownState();
   if (Win32kExperimentEnrolled() && Win32kRequirementsUnsatisfied(tmpStatus)) {
     Win32kExperimentDisqualify();
-    gWin32kExperimentStatus = nsIXULRuntime::eExperimentStatusDisqualified;
+    gWin32kExperimentStatus = nsIXULRuntime153::eExperimentStatusDisqualified;
   }
 
   // If the user has overridden an active experiment by setting a user value for
@@ -865,7 +870,7 @@ void EnsureWin32kInitialized() {
   // experiment. [A] [F]
   if (Preferences::HasUserValue(kPrefWin32k) && Win32kExperimentEnrolled()) {
     Win32kExperimentDisqualify();
-    gWin32kExperimentStatus = nsIXULRuntime::eExperimentStatusDisqualified;
+    gWin32kExperimentStatus = nsIXULRuntime153::eExperimentStatusDisqualified;
   }
 
   // Unlike Fission, we do not configure the default branch based on experiment
@@ -879,13 +884,13 @@ void EnsureWin32kInitialized() {
 
 #else
   gWin32kStatus =
-      nsIXULRuntime::ContentWin32kLockdownState::OperatingSystemNotSupported;
-  gWin32kExperimentStatus = nsIXULRuntime::eExperimentStatusUnenrolled;
+      nsIXULRuntime153::ContentWin32kLockdownState::OperatingSystemNotSupported;
+  gWin32kExperimentStatus = nsIXULRuntime153::eExperimentStatusUnenrolled;
 
 #endif  // XP_WIN
 }
 
-nsIXULRuntime::ContentWin32kLockdownState GetWin32kLockdownState() {
+nsIXULRuntime153::ContentWin32kLockdownState GetWin32kLockdownState() {
 #ifdef XP_WIN
 
   mozilla::EnsureWin32kInitialized();
@@ -893,7 +898,8 @@ nsIXULRuntime::ContentWin32kLockdownState GetWin32kLockdownState() {
 
 #else
 
-  return nsIXULRuntime::ContentWin32kLockdownState::OperatingSystemNotSupported;
+  return nsIXULRuntime153::ContentWin32kLockdownState::
+      OperatingSystemNotSupported;
 
 #endif
 }
@@ -931,7 +937,7 @@ static const char kPrefFissionAutostartSession[] = "fission.autostart.session";
 
 static bool gFissionAutostart = false;
 static bool gFissionAutostartInitialized = false;
-static nsIXULRuntime::FissionDecisionStatus gFissionDecisionStatus;
+static nsIXULRuntime153::FissionDecisionStatus gFissionDecisionStatus;
 static void EnsureFissionAutostartInitialized() {
   if (gFissionAutostartInitialized) {
     return;
@@ -948,28 +954,28 @@ static void EnsureFissionAutostartInitialized() {
   if (!BrowserTabsRemoteAutostart()) {
     gFissionAutostart = false;
     if (gBrowserTabsRemoteStatus == kE10sForceDisabled) {
-      gFissionDecisionStatus = nsIXULRuntime::eFissionDisabledByE10sEnv;
+      gFissionDecisionStatus = nsIXULRuntime153::eFissionDisabledByE10sEnv;
     } else {
-      gFissionDecisionStatus = nsIXULRuntime::eFissionDisabledByE10sOther;
+      gFissionDecisionStatus = nsIXULRuntime153::eFissionDisabledByE10sOther;
     }
   } else if (EnvHasValue("MOZ_FORCE_ENABLE_FISSION")) {
     gFissionAutostart = true;
-    gFissionDecisionStatus = nsIXULRuntime::eFissionEnabledByEnv;
+    gFissionDecisionStatus = nsIXULRuntime153::eFissionEnabledByEnv;
   } else if (EnvHasValue("MOZ_FORCE_DISABLE_FISSION")) {
     gFissionAutostart = false;
-    gFissionDecisionStatus = nsIXULRuntime::eFissionDisabledByEnv;
+    gFissionDecisionStatus = nsIXULRuntime153::eFissionDisabledByEnv;
   } else {
     // NOTE: This will take into account changes to the default due to
     // `InitializeFissionExperimentStatus`.
     gFissionAutostart = Preferences::GetBool(kPrefFissionAutostart, false);
     if (Preferences::HasUserValue(kPrefFissionAutostart)) {
       gFissionDecisionStatus = gFissionAutostart
-                                   ? nsIXULRuntime::eFissionEnabledByUserPref
-                                   : nsIXULRuntime::eFissionDisabledByUserPref;
+                                   ? nsIXULRuntime153::eFissionEnabledByUserPref
+                                   : nsIXULRuntime153::eFissionDisabledByUserPref;
     } else {
       gFissionDecisionStatus = gFissionAutostart
-                                   ? nsIXULRuntime::eFissionEnabledByDefault
-                                   : nsIXULRuntime::eFissionDisabledByDefault;
+                                   ? nsIXULRuntime153::eFissionEnabledByDefault
+                                   : nsIXULRuntime153::eFissionDisabledByDefault;
     }
   }
 
@@ -1019,8 +1025,10 @@ class nsXULAppInfo : public nsIXULAppInfo,
                      public nsIWinAppHelper,
 #endif
                      public nsICrashReporter,
+                     public nsICrashReporter153,
                      public nsIFinishDumpingCallback,
-                     public nsIXULRuntime
+                     public nsIXULRuntime,
+                     public nsIXULRuntime153
 
 {
  public:
@@ -1028,8 +1036,20 @@ class nsXULAppInfo : public nsIXULAppInfo,
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIPLATFORMINFO
   NS_DECL_NSIXULAPPINFO153
-  NS_DECL_NSIXULRUNTIME
-  NS_DECL_NSICRASHREPORTER
+  NS_DECL_NSIXULRUNTIME153
+  // nsIXULRuntime members nsIXULRuntime153 lacks.
+  NS_IMETHOD GetMultiprocessBlockPolicy(uint32_t* aResult) override;
+  NS_IMETHOD EnsureContentProcess() override;
+  NS_IMETHOD GetLastRunCrashID(nsAString& aLastRunCrashID) override;
+  NS_IMETHOD GetIsReleaseOrBeta(bool* aResult) override;
+  NS_IMETHOD GetIsOfficialBranding(bool* aResult) override;
+  NS_IMETHOD GetIsOfficial(bool* aResult) override;
+  NS_DECL_NSICRASHREPORTER153
+  // nsICrashReporter members nsICrashReporter153 lacks or declares differently.
+  NS_IMETHOD GetEnabled(bool* aEnabled) override;
+  NS_IMETHOD AnnotateCrashReport(const nsACString& aKey,
+                                 const nsACString& aData) override;
+  NS_IMETHOD SetTelemetrySessionId(const nsACString& aId) override;
   NS_DECL_NSIFINISHDUMPINGCALLBACK
 #ifdef XP_WIN
   NS_DECL_NSIWINAPPHELPER
@@ -1039,10 +1059,12 @@ class nsXULAppInfo : public nsIXULAppInfo,
 NS_INTERFACE_MAP_BEGIN(nsXULAppInfo)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIXULRuntime)
   NS_INTERFACE_MAP_ENTRY(nsIXULRuntime)
+  NS_INTERFACE_MAP_ENTRY(nsIXULRuntime153)
 #ifdef XP_WIN
   NS_INTERFACE_MAP_ENTRY(nsIWinAppHelper)
 #endif
   NS_INTERFACE_MAP_ENTRY(nsICrashReporter)
+  NS_INTERFACE_MAP_ENTRY(nsICrashReporter153)
   NS_INTERFACE_MAP_ENTRY(nsIFinishDumpingCallback)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIPlatformInfo, nsIXULAppInfo)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIXULAppInfo,
@@ -1232,7 +1254,7 @@ nsXULAppInfo::GetWidgetToolkit(nsACString& aResult) {
 #define GECKO_PROCESS_TYPE(enum_value, enum_name, string_name, proc_typename, \
                            process_bin_type, procinfo_typename,               \
                            webidl_typename, allcaps_name)                     \
-  static_assert(nsIXULRuntime::PROCESS_TYPE_##allcaps_name ==                 \
+  static_assert(nsIXULRuntime153::PROCESS_TYPE_##allcaps_name ==              \
                     static_cast<int>(GeckoProcessType_##enum_name),           \
                 "GeckoProcessType in nsXULAppAPI.h not synchronized with "    \
                 "nsIXULRuntime.idl");
@@ -1339,7 +1361,7 @@ nsXULAppInfo::GetWin32kExperimentStatus(ExperimentStatus* aResult) {
 
 NS_IMETHODIMP
 nsXULAppInfo::GetWin32kLiveStatusTestingOnly(
-    nsIXULRuntime::ContentWin32kLockdownState* aResult) {
+    nsIXULRuntime153::ContentWin32kLockdownState* aResult) {
   if (!XRE_IsParentProcess()) {
     return NS_ERROR_NOT_AVAILABLE;
   }
@@ -1351,7 +1373,7 @@ nsXULAppInfo::GetWin32kLiveStatusTestingOnly(
 
 NS_IMETHODIMP
 nsXULAppInfo::GetWin32kSessionStatus(
-    nsIXULRuntime::ContentWin32kLockdownState* aResult) {
+    nsIXULRuntime153::ContentWin32kLockdownState* aResult) {
   if (!XRE_IsParentProcess()) {
     return NS_ERROR_NOT_AVAILABLE;
   }
@@ -1421,6 +1443,62 @@ nsXULAppInfo::GetSessionStorePlatformCollection(bool* aResult) {
 NS_IMETHODIMP
 nsXULAppInfo::GetBrowserTabsRemoteAutostart(bool* aResult) {
   *aResult = BrowserTabsRemoteAutostart();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::GetMultiprocessBlockPolicy(uint32_t* aResult) {
+  // Multiprocess is no longer blocked by add-ons or accessibility.
+  *aResult = 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::EnsureContentProcess() {
+  if (!XRE_IsParentProcess()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  (void)ContentParent::GetNewOrUsedLaunchingBrowserProcess(
+      DEFAULT_REMOTE_TYPE);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::GetLastRunCrashID(nsAString& aLastRunCrashID) {
+  // The crash reporter client now files main process crashes itself, so no
+  // crash from the previous run is left for the browser to report.
+  aLastRunCrashID.Truncate();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::GetIsReleaseOrBeta(bool* aResult) {
+#ifdef RELEASE_OR_BETA
+  *aResult = true;
+#else
+  *aResult = false;
+#endif
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::GetIsOfficialBranding(bool* aResult) {
+#ifdef MOZ_OFFICIAL_BRANDING
+  *aResult = true;
+#else
+  *aResult = false;
+#endif
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::GetIsOfficial(bool* aResult) {
+#ifdef MOZILLA_OFFICIAL
+  *aResult = true;
+#else
+  *aResult = false;
+#endif
   return NS_OK;
 }
 
@@ -1756,6 +1834,55 @@ NS_IMETHODIMP
 nsXULAppInfo::GetCrashReporterEnabled(bool* aEnabled) {
   *aEnabled = CrashReporter::GetEnabled();
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::GetEnabled(bool* aEnabled) {
+  *aEnabled = CrashReporter::GetEnabled();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::AnnotateCrashReport(const nsACString& aKey,
+                                  const nsACString& aData) {
+  // Firefox 52 callers may use keys the annotation list lacks; reject them
+  // without the debug assertion GetCrashAnnotation makes.
+  Maybe<CrashReporter::Annotation> maybeAnnotation =
+      CrashReporter::AnnotationFromString(aKey);
+  NS_ENSURE_TRUE(maybeAnnotation.isSome(), NS_ERROR_INVALID_ARG);
+  CrashReporter::Annotation annotation = *maybeAnnotation;
+  nsresult rv = NS_OK;
+  switch (CrashReporter::TypeOfAnnotation(annotation)) {
+    case CrashReporter::AnnotationType::String:
+      return CrashReporter::RecordAnnotationNSCString(annotation, aData);
+    case CrashReporter::AnnotationType::Boolean:
+      return CrashReporter::RecordAnnotationBool(
+          annotation, aData.EqualsLiteral("1") || aData.EqualsLiteral("true"));
+    case CrashReporter::AnnotationType::U32: {
+      uint32_t value = aData.ToUnsignedInteger(&rv);
+      NS_ENSURE_SUCCESS(rv, NS_ERROR_INVALID_ARG);
+      return CrashReporter::RecordAnnotationU32(annotation, value);
+    }
+    case CrashReporter::AnnotationType::U64: {
+      uint64_t value = aData.ToUnsignedInteger64(&rv);
+      NS_ENSURE_SUCCESS(rv, NS_ERROR_INVALID_ARG);
+      return CrashReporter::RecordAnnotationU64(annotation, value);
+    }
+    case CrashReporter::AnnotationType::USize: {
+      uint64_t value = aData.ToUnsignedInteger64(&rv);
+      NS_ENSURE_SUCCESS(rv, NS_ERROR_INVALID_ARG);
+      return CrashReporter::RecordAnnotationUSize(annotation,
+                                                  static_cast<size_t>(value));
+    }
+    default:
+      return NS_ERROR_INVALID_ARG;
+  }
+}
+
+NS_IMETHODIMP
+nsXULAppInfo::SetTelemetrySessionId(const nsACString& aId) {
+  return CrashReporter::RecordAnnotationNSCString(
+      CrashReporter::Annotation::TelemetrySessionId, aId);
 }
 
 NS_IMETHODIMP
@@ -3486,7 +3613,8 @@ static void SubmitDowngradeTelemetry(const nsCString& aLastVersion,
 
   fclose(file);
 
-  PathString filePath = pingFile->NativePath();
+  PathString filePath =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(pingFile))->NativePath();
   const filesystem::Path::value_type* args[2];
 #  ifdef XP_WIN
   nsString urlw = NS_ConvertUTF8toUTF16(url);
@@ -6770,7 +6898,7 @@ uint32_t GetMaxWebProcessCount() {
   // multiOptOut is in int to allow us to run multiple experiments without
   // introducing multiple prefs a la the autostart.N prefs.
   if (Preferences::GetInt("dom.ipc.multiOptOut", 0) >=
-      nsIXULRuntime::E10S_MULTI_EXPERIMENT) {
+      nsIXULRuntime153::E10S_MULTI_EXPERIMENT) {
     return 1;
   }
 

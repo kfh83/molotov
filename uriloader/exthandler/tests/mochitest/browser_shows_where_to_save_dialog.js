@@ -277,7 +277,7 @@ async function setupFilePickerDirectory() {
 
 function assertCorrectFile(saveDir, filename) {
   info("Make sure additional files haven't been created.");
-  let iter = saveDir.directoryEntries;
+  let iter = saveDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   let file = iter.nextFile;
   ok(file.path.includes(filename), "Download has correct filename");
   ok(!iter.nextFile, "Only one file was created.");

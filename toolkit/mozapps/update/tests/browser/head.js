@@ -180,18 +180,17 @@ function lockWriteTestFile() {
   if (AppConstants.platform != "win") {
     throw new Error("Windows only test function called");
   }
-  let file = getUpdateDirFile(FILE_UPDATE_TEST).QueryInterface(
-    Ci.nsILocalFileWin
-  );
+  let file = getUpdateDirFile(FILE_UPDATE_TEST);
+  let winFile = file.QueryInterface(Ci.nsILocalFileWin153);
   // Remove the file if it exists just in case.
   if (file.exists()) {
-    file.readOnly = false;
+    winFile.readOnly = false;
     file.remove(false);
   }
   file.create(file.NORMAL_FILE_TYPE, 0o444);
-  file.readOnly = true;
+  winFile.readOnly = true;
   registerCleanupFunction(() => {
-    file.readOnly = false;
+    winFile.readOnly = false;
     file.remove(false);
   });
 }

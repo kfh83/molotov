@@ -648,7 +648,7 @@ function removeDirRecursive(aDir) {
     logTestInfo("non-fatal error removing directory. Exception: " + e);
   }
 
-  let dirEntries = aDir.directoryEntries;
+  let dirEntries = aDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (dirEntries.hasMoreElements()) {
     let entry = dirEntries.nextFile;
 

@@ -195,9 +195,9 @@ nsGNOMEShellService::IsDefaultBrowser(bool aForAllTypes,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+  nsCOMPtr<nsIGIOService153> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
   nsAutoCString handler;
-  nsCOMPtr<nsIGIOMimeApp> gioApp;
+  nsCOMPtr<nsIGIOMimeApp153> gioApp;
 
   for (auto appProtocol : appProtocols) {
     if (!appProtocol.essential) continue;
@@ -214,8 +214,8 @@ nsGNOMEShellService::IsDefaultBrowser(bool aForAllTypes,
 }
 
 bool nsGNOMEShellService::IsDefaultForSchemeHelper(
-    const nsACString& aScheme, nsIGIOService* giovfs) const {
-  nsCOMPtr<nsIGIOService> gioService;
+    const nsACString& aScheme, nsIGIOService153* giovfs) const {
+  nsCOMPtr<nsIGIOService153> gioService;
   if (!giovfs) {
     gioService = do_GetService(NS_GIOSERVICE_CONTRACTID);
     giovfs = gioService.get();
@@ -225,7 +225,7 @@ bool nsGNOMEShellService::IsDefaultForSchemeHelper(
     return false;
   }
 
-  nsCOMPtr<nsIGIOMimeApp> gioApp;
+  nsCOMPtr<nsIGIOMimeApp153> gioApp;
   nsCOMPtr<nsIHandlerApp> handlerApp;
   giovfs->GetAppForURIScheme(aScheme, getter_AddRefs(handlerApp));
   gioApp = do_QueryInterface(handlerApp);
@@ -264,7 +264,7 @@ nsGNOMEShellService::SetDefaultBrowser(bool aForAllUsers) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+  nsCOMPtr<nsIGIOService153> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
   if (giovfs) {
     nsresult rv;
     nsCOMPtr<nsIStringBundleService> bundleService =
@@ -281,7 +281,7 @@ nsGNOMEShellService::SetDefaultBrowser(bool aForAllUsers) {
 
     // use brandShortName as the application id.
     NS_ConvertUTF16toUTF8 id(brandShortName);
-    nsCOMPtr<nsIGIOMimeApp> appInfo;
+    nsCOMPtr<nsIGIOMimeApp153> appInfo;
     rv = giovfs->FindAppFromCommand(mAppPath, getter_AddRefs(appInfo));
     if (NS_FAILED(rv)) {
       // Application was not found in the list of installed applications

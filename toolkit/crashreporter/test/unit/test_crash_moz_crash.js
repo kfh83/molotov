@@ -3,7 +3,7 @@ add_task(async function run_test() {
   await do_crash(
     function () {
       crashType = CrashTestUtils.CRASH_MOZ_CRASH;
-      crashReporter.annotateCrashReport("TestKey", "TestValue");
+      crashReporter.annotateCrashReport153("TestKey", "TestValue");
     },
     function (mdump, extra) {
       Assert.equal(extra.TestKey, "TestValue");

@@ -45,7 +45,7 @@ add_task(async () => {
 
   await TestUtils.waitForCondition(async () => {
     try {
-      await Services.fog.testTriggerMetrics(Ci.nsIXULRuntime.PROCESS_TYPE_RDD);
+      await Services.fog.testTriggerMetrics(Ci.nsIXULRuntime153.PROCESS_TYPE_RDD);
       return true;
     } catch (e) {
       return false;
@@ -56,7 +56,7 @@ add_task(async () => {
 
   is(
     Glean.testOnlyIpc.aCounter.testGetValue(),
-    Ci.nsIXULRuntime.PROCESS_TYPE_RDD,
+    Ci.nsIXULRuntime153.PROCESS_TYPE_RDD,
     "Ensure the RDD-process-set value shows up in the parent process."
   );
 

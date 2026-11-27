@@ -134,7 +134,8 @@ static nsresult GetFileDisplayName(const nsString& aFilePath,
                                    nsString& aFileDisplayName) {
   nsCOMPtr<nsIFile> file;
   MOZ_TRY(NS_NewLocalFile(aFilePath, getter_AddRefs(file)));
-  return file->GetDisplayName(aFileDisplayName);
+  return nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+      ->GetDisplayName(aFileDisplayName);
 }
 
 nsIContentAnalysisAcknowledgement::FinalAction ConvertResult(
@@ -4036,9 +4037,11 @@ ContentAnalysis::CheckUploadsInBatchMode(
 
   for (auto* file : aFiles) {
 #ifdef XP_WIN
-    nsString pathString(file->NativePath());
+    nsString pathString(
+        nsCOMPtr<nsIFile153>(do_QueryInterface(file))->NativePath());
 #else
-    nsString pathString = NS_ConvertUTF8toUTF16(file->NativePath());
+    nsString pathString = NS_ConvertUTF8toUTF16(
+        nsCOMPtr<nsIFile153>(do_QueryInterface(file))->NativePath());
 #endif
     RefPtr<nsIContentAnalysisRequest> request =
         new mozilla::contentanalysis::ContentAnalysisRequest(

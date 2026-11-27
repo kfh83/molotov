@@ -113,6 +113,11 @@ namespace mozilla {
 static bool IsFileNotFound(nsresult aResult) {
   return aResult == NS_ERROR_FILE_NOT_FOUND;
 }
+
+static nsCString HumanReadablePathOf(nsIFile* aFile) {
+  return nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))->HumanReadablePath();
+}
+
 /**
  * Like |IsFileNotFound|, but checks for known results that suggest a file
  * is not a directory.
@@ -363,7 +368,7 @@ already_AddRefed<Promise> IOUtils::Read(GlobalObject& aGlobal,
                 promise, IOError(NS_ERROR_ILLEGAL_INPUT,
                                  "Could not read `%s': the `maxBytes' and "
                                  "`decompress' options are mutually exclusive",
-                                 file->HumanReadablePath().get()));
+                                 HumanReadablePathOf(file).get()));
             return;
           }
 
@@ -478,7 +483,7 @@ already_AddRefed<Promise> IOUtils::ReadJSON(GlobalObject& aGlobal,
                         IOError(
                             NS_ERROR_DOM_UNKNOWN_ERR,
                             "Could not read `%s': could not initialize JS API",
-                            file->HumanReadablePath().get()));
+                            HumanReadablePathOf(file).get()));
                     return;
                   }
                   JSContext* cx = jsapi.cx();
@@ -492,7 +497,7 @@ already_AddRefed<Promise> IOUtils::ReadJSON(GlobalObject& aGlobal,
                         IOError(
                             NS_ERROR_OUT_OF_MEMORY,
                             "Could not read `%s': failed to allocate buffer",
-                            file->HumanReadablePath().get()));
+                            HumanReadablePathOf(file).get()));
                     return;
                   }
 
@@ -507,7 +512,7 @@ already_AddRefed<Promise> IOUtils::ReadJSON(GlobalObject& aGlobal,
                                       IOError(NS_ERROR_DOM_UNKNOWN_ERR,
                                               "Could not read `%s': ParseJSON "
                                               "threw an uncatchable exception",
-                                              file->HumanReadablePath().get()));
+                                              HumanReadablePathOf(file).get()));
                     }
 
                     return;
@@ -538,7 +543,7 @@ already_AddRefed<Promise> IOUtils::Write(GlobalObject& aGlobal,
         if (buf.isNothing()) {
           promise->MaybeRejectWithOperationError(nsPrintfCString(
               "Could not write to `%s': could not allocate buffer",
-              file->HumanReadablePath().get()));
+              HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -547,7 +552,7 @@ already_AddRefed<Promise> IOUtils::Write(GlobalObject& aGlobal,
           RejectJSPromise(
               promise,
               IOError::WithCause(result.unwrapErr(), "Could not write to `%s'",
-                                 file->HumanReadablePath().get()));
+                                 HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -576,7 +581,7 @@ already_AddRefed<Promise> IOUtils::WriteUTF8(GlobalObject& aGlobal,
           RejectJSPromise(
               promise,
               IOError::WithCause(result.unwrapErr(), "Could not write to `%s'",
-                                 file->HumanReadablePath().get()));
+                                 HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -613,7 +618,7 @@ already_AddRefed<Promise> IOUtils::WriteJSON(GlobalObject& aGlobal,
           RejectJSPromise(
               promise,
               IOError::WithCause(result.unwrapErr(), "Could not write to `%s'",
-                                 file->HumanReadablePath().get()));
+                                 HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -624,7 +629,7 @@ already_AddRefed<Promise> IOUtils::WriteJSON(GlobalObject& aGlobal,
           promise->MaybeRejectWithNotSupportedError(
               nsPrintfCString("Could not write to `%s': IOUtils.writeJSON does "
                               "not support appending to files.",
-                              file->HumanReadablePath().get()));
+                              HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -655,7 +660,7 @@ already_AddRefed<Promise> IOUtils::WriteJSON(GlobalObject& aGlobal,
                 return Err(IOError(
                     NS_ERROR_OUT_OF_MEMORY,
                     "Failed to write to `%s': could not allocate buffer",
-                    file->HumanReadablePath().get()));
+                    HumanReadablePathOf(file).get()));
               }
 
               uint32_t size =
@@ -792,7 +797,7 @@ already_AddRefed<Promise> IOUtils::Copy(GlobalObject& aGlobal,
 already_AddRefed<Promise> IOUtils::SetAccessTime(
     GlobalObject& aGlobal, const nsAString& aPath,
     const Optional<int64_t>& aAccess, ErrorResult& aError) {
-  return SetTime(aGlobal, aPath, aAccess, &nsIFile::SetLastAccessedTime,
+  return SetTime(aGlobal, aPath, aAccess, &nsIFile153::SetLastAccessedTime,
                  "access", aError);
 }
 
@@ -800,7 +805,7 @@ already_AddRefed<Promise> IOUtils::SetAccessTime(
 already_AddRefed<Promise> IOUtils::SetModificationTime(
     GlobalObject& aGlobal, const nsAString& aPath,
     const Optional<int64_t>& aModification, ErrorResult& aError) {
-  return SetTime(aGlobal, aPath, aModification, &nsIFile::SetLastModifiedTime,
+  return SetTime(aGlobal, aPath, aModification, &nsIFile153::SetLastModifiedTime,
                  "modification", aError);
 }
 
@@ -952,7 +957,7 @@ already_AddRefed<Promise> IOUtils::CreateUnique(GlobalObject& aGlobal,
                   "parent `%s'",
                   aFileType == nsIFile::NORMAL_FILE_TYPE ? "file" : "directory",
                   NS_ConvertUTF16toUTF8(aPrefix).get(),
-                  file->HumanReadablePath().get()));
+                  HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -1150,7 +1155,7 @@ already_AddRefed<Promise> IOUtils::SetMacXAttr(GlobalObject& aGlobal,
                                "Could not set extended attribute `%s' on `%s': "
                                "could not allocate buffer",
                                PromiseFlatCString(aAttr).get(),
-                               file->HumanReadablePath().get()));
+                               HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -1205,7 +1210,7 @@ already_AddRefed<Promise> IOUtils::GetFile(
           RejectJSPromise(promise, IOError(rv,
                                            "Could not get nsIFile for `%s': "
                                            "could not get parent directory",
-                                           file->HumanReadablePath().get()));
+                                           HumanReadablePathOf(file).get()));
           return;
         }
 
@@ -1280,7 +1285,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
         IOError(NS_ERROR_ILLEGAL_INPUT,
                 "Could not read `%s': requested offset is too large (%" PRIu64
                 " > %" PRId64 ")",
-                aFile->HumanReadablePath().get(), aOffset, INT64_MAX));
+                HumanReadablePathOf(aFile).get(), aOffset, INT64_MAX));
   }
 
   const int64_t offset = static_cast<int64_t>(aOffset);
@@ -1291,10 +1296,10 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
       NS_FAILED(rv)) {
     if (IsFileNotFound(rv)) {
       return Err(IOError(rv, "Could not open `%s': file does not exist",
-                         aFile->HumanReadablePath().get()));
+                         HumanReadablePathOf(aFile).get()));
     }
     return Err(
-        IOError(rv, "Could not open `%s'", aFile->HumanReadablePath().get()));
+        IOError(rv, "Could not open `%s'", HumanReadablePathOf(aFile).get()));
   }
 
   uint32_t bufSize = 0;
@@ -1309,7 +1314,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
       return Err(
           IOError(NS_ERROR_FILE_ACCESS_DENIED,
                   "Could not open `%s': could not stat file or directory",
-                  aFile->HumanReadablePath().get()));
+                  HumanReadablePathOf(aFile).get()));
     }
     MOZ_RELEASE_ASSERT(rawStreamSize >= 0);
 
@@ -1321,7 +1326,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
         return Err(IOError(NS_ERROR_FILE_TOO_BIG,
                            "Could not read `%s' with offset %" PRIu64
                            ": file is too large (%" PRIu64 " bytes)",
-                           aFile->HumanReadablePath().get(), offset,
+                           HumanReadablePathOf(aFile).get(), offset,
                            streamSize));
       }
 
@@ -1335,7 +1340,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
     if (nsresult rv = stream->Seek(PR_SEEK_SET, offset); NS_FAILED(rv)) {
       return Err(IOError(
           rv, "Could not read `%s': could not seek to position %" PRId64,
-          aFile->HumanReadablePath().get(), offset));
+          HumanReadablePathOf(aFile).get(), offset));
     }
   }
 
@@ -1345,7 +1350,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
     auto result = JsBuffer::Create(aBufferKind, bufSize);
     if (result.isErr()) {
       return Err(IOError::WithCause(result.unwrapErr(), "Could not read `%s'",
-                                    aFile->HumanReadablePath().get()));
+                                    HumanReadablePathOf(aFile).get()));
     }
     buffer = result.unwrap();
     Span<char> toRead = buffer.BeginWriting();
@@ -1363,7 +1368,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
           NS_FAILED(rv)) {
         return Err(
             IOError(rv, "Could not read `%s': encountered an unexpected error",
-                    aFile->HumanReadablePath().get()));
+                    HumanReadablePathOf(aFile).get()));
       }
       if (bytesRead == 0) {
         break;
@@ -1381,7 +1386,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadSync(
         MozLZ4::Decompress(AsBytes(buffer.BeginReading()), aBufferKind);
     if (result.isErr()) {
       return Err(IOError::WithCause(result.unwrapErr(), "Could not read `%s'",
-                                    aFile->HumanReadablePath().get()));
+                                    HumanReadablePathOf(aFile).get()));
     }
     return result;
   }
@@ -1401,7 +1406,7 @@ Result<IOUtils::JsBuffer, IOUtils::IOError> IOUtils::ReadUTF8Sync(
   if (!IsUtf8(buffer.BeginReading())) {
     return Err(IOError(NS_ERROR_FILE_CORRUPTED,
                        "Could not read `%s': file is not UTF-8 encoded",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   return buffer;
@@ -1420,13 +1425,13 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
   IOUTILS_TRY_WITH_CONTEXT(
       aFile->Exists(&exists),
       "Could not write to `%s': could not stat file or directory",
-      aFile->HumanReadablePath().get());
+      HumanReadablePathOf(aFile).get());
 
   if (exists && aOptions.mMode == WriteMode::Create) {
     return Err(IOError(NS_ERROR_FILE_ALREADY_EXISTS,
                        "Could not write to `%s': refusing to overwrite file, "
                        "`mode' is not \"overwrite\"",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   // If backupFile was specified, perform the backup as a move.
@@ -1447,7 +1452,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
       return Err(IOError::WithCause(
           result.unwrapErr(),
           "Could not write to `%s': failed to back up source file",
-          aFile->HumanReadablePath().get()));
+          HumanReadablePathOf(aFile).get()));
     }
   }
 
@@ -1466,7 +1471,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
         return Err(IOError::WithCause(
             result.unwrapErr(),
             "Could not write to `%s': failed to copy for append",
-            aFile->HumanReadablePath().get()));
+            HumanReadablePathOf(aFile).get()));
       }
     }
   } else {
@@ -1512,7 +1517,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
       if (result.isErr()) {
         return Err(IOError::WithCause(result.unwrapErr(),
                                       "Could not write to `%s'",
-                                      writeFile->HumanReadablePath().get()));
+                                      HumanReadablePathOf(writeFile).get()));
       }
       compressed = result.unwrap();
       bytes = Span(reinterpret_cast<const char*>(compressed.Elements()),
@@ -1531,7 +1536,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
       }
       return Err(IOError(
           rv, "Could not write to `%s': failed to open file for writing",
-          writeFile->HumanReadablePath().get()));
+          HumanReadablePathOf(writeFile).get()));
     }
 
     // nsFileRandomAccessStream::Write uses PR_Write under the hood, which
@@ -1551,7 +1556,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
         return Err(IOError(rv,
                            "Could not write to `%s': failed to write chunk; "
                            "the file may be corrupt",
-                           writeFile->HumanReadablePath().get()));
+                           HumanReadablePathOf(writeFile).get()));
       }
       pendingBytes = pendingBytes.From(bytesWritten);
       totalWritten += bytesWritten;
@@ -1576,7 +1581,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
             NS_FAILED(rv) && !IsFileNotFound(rv)) {
           return Err(IOError(
               rv, "Could not write to `%s': could not stat file or directory",
-              aFile->HumanReadablePath().get()));
+              HumanReadablePathOf(aFile).get()));
         }
 
         // If we attempt to write to a directory *without* a temp file, we get a
@@ -1589,7 +1594,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
         if (isDir) {
           return Err(IOError(NS_ERROR_FILE_ACCESS_DENIED,
                              "Could not write to `%s': file is a directory",
-                             aFile->HumanReadablePath().get()));
+                             HumanReadablePathOf(aFile).get()));
         }
       }
 
@@ -1599,7 +1604,7 @@ Result<uint32_t, IOUtils::IOError> IOUtils::WriteSync(
             result.unwrapErr(),
             "Could not write to `%s': could not move overwite with temporary "
             "file",
-            aFile->HumanReadablePath().get()));
+            HumanReadablePathOf(aFile).get()));
       }
     }
   }
@@ -1618,18 +1623,18 @@ Result<Ok, IOUtils::IOError> IOUtils::MoveSync(nsIFile* aSourceFile,
   IOUTILS_TRY_WITH_CONTEXT(
       aSourceFile->Exists(&srcExists),
       "Could not move `%s' to `%s': could not stat source file or directory",
-      aSourceFile->HumanReadablePath().get(),
-      aDestFile->HumanReadablePath().get());
+      HumanReadablePathOf(aSourceFile).get(),
+      HumanReadablePathOf(aDestFile).get());
 
   if (!srcExists) {
     return Err(
         IOError(NS_ERROR_FILE_NOT_FOUND,
                 "Could not move `%s' to `%s': source file does not exist",
-                aSourceFile->HumanReadablePath().get(),
-                aDestFile->HumanReadablePath().get()));
+                HumanReadablePathOf(aSourceFile).get(),
+                HumanReadablePathOf(aDestFile).get()));
   }
 
-  return CopyOrMoveSync(&nsIFile::MoveToFollowingLinks, "move", aSourceFile,
+  return CopyOrMoveSync(&nsIFile153::MoveToFollowingLinks, "move", aSourceFile,
                         aDestFile, aNoOverwrite);
 }
 
@@ -1646,15 +1651,15 @@ Result<Ok, IOUtils::IOError> IOUtils::CopySync(nsIFile* aSourceFile,
   IOUTILS_TRY_WITH_CONTEXT(
       aSourceFile->Exists(&srcExists),
       "Could not copy `%s' to `%s': could not stat source file or directory",
-      aSourceFile->HumanReadablePath().get(),
-      aDestFile->HumanReadablePath().get());
+      HumanReadablePathOf(aSourceFile).get(),
+      HumanReadablePathOf(aDestFile).get());
 
   if (!srcExists) {
     return Err(
         IOError(NS_ERROR_FILE_NOT_FOUND,
                 "Could not copy `%s' to `%s': source file does not exist",
-                aSourceFile->HumanReadablePath().get(),
-                aDestFile->HumanReadablePath().get()));
+                HumanReadablePathOf(aSourceFile).get(),
+                HumanReadablePathOf(aDestFile).get()));
   }
 
   // If source is a directory, fail immediately unless the recursive option is
@@ -1663,18 +1668,18 @@ Result<Ok, IOUtils::IOError> IOUtils::CopySync(nsIFile* aSourceFile,
   IOUTILS_TRY_WITH_CONTEXT(
       aSourceFile->IsDirectory(&srcIsDir),
       "Could not copy `%s' to `%s': could not stat source file or directory",
-      aSourceFile->HumanReadablePath().get(),
-      aDestFile->HumanReadablePath().get());
+      HumanReadablePathOf(aSourceFile).get(),
+      HumanReadablePathOf(aDestFile).get());
 
   if (srcIsDir && !aRecursive) {
     return Err(IOError(NS_ERROR_FILE_COPY_OR_MOVE_FAILED,
                        "Refused to copy directory `%s' to `%s': `recursive' is "
                        "false\n",
-                       aSourceFile->HumanReadablePath().get(),
-                       aDestFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aSourceFile).get(),
+                       HumanReadablePathOf(aDestFile).get()));
   }
 
-  return CopyOrMoveSync(&nsIFile::CopyToFollowingLinks, "copy", aSourceFile,
+  return CopyOrMoveSync(&nsIFile153::CopyToFollowingLinks, "copy", aSourceFile,
                         aDestFile, aNoOverwrite);
 }
 
@@ -1691,13 +1696,14 @@ Result<Ok, IOUtils::IOError> IOUtils::CopyOrMoveSync(CopyOrMoveFn aMethod,
   bool destIsDir = false;
   bool destExists = true;
 
+  nsCOMPtr<nsIFile153> source153 = do_QueryInterface(aSource);
   nsresult rv = aDest->IsDirectory(&destIsDir);
   if (NS_SUCCEEDED(rv) && destIsDir) {
-    rv = (aSource->*aMethod)(aDest, u""_ns);
+    rv = (source153.get()->*aMethod)(aDest, u""_ns);
     if (NS_FAILED(rv)) {
       return Err(IOError(rv, "Could not %s `%s' to `%s'", aMethodName,
-                         aSource->HumanReadablePath().get(),
-                         aDest->HumanReadablePath().get()));
+                         HumanReadablePathOf(aSource).get(),
+                         HumanReadablePathOf(aDest).get()));
     }
     return Ok();
   }
@@ -1707,8 +1713,8 @@ Result<Ok, IOUtils::IOError> IOUtils::CopyOrMoveSync(CopyOrMoveFn aMethod,
       // It's ok if the dest file doesn't exist. Case 2 handles this below.
       // Bail out early for any other kind of error though.
       return Err(IOError(rv, "Could not %s `%s' to `%s'", aMethodName,
-                         aSource->HumanReadablePath().get(),
-                         aDest->HumanReadablePath().get()));
+                         HumanReadablePathOf(aSource).get(),
+                         HumanReadablePathOf(aDest).get()));
     }
     destExists = false;
   }
@@ -1721,8 +1727,8 @@ Result<Ok, IOUtils::IOError> IOUtils::CopyOrMoveSync(CopyOrMoveFn aMethod,
     return Err(IOError(NS_ERROR_FILE_ALREADY_EXISTS,
                        "Could not %s `%s' to `%s': destination file exists and "
                        "`noOverwrite' is true",
-                       aMethodName, aSource->HumanReadablePath().get(),
-                       aDest->HumanReadablePath().get()));
+                       aMethodName, HumanReadablePathOf(aSource).get(),
+                       HumanReadablePathOf(aDest).get()));
   }
   if (destExists && !destIsDir) {
     // If the source file is a directory, but the target is a file, abort early.
@@ -1732,14 +1738,14 @@ Result<Ok, IOUtils::IOError> IOUtils::CopyOrMoveSync(CopyOrMoveFn aMethod,
     IOUTILS_TRY_WITH_CONTEXT(
         aSource->IsDirectory(&srcIsDir),
         "Could not %s `%s' to `%s': could not stat source file or directory",
-        aMethodName, aSource->HumanReadablePath().get(),
-        aDest->HumanReadablePath().get());
+        aMethodName, HumanReadablePathOf(aSource).get(),
+        HumanReadablePathOf(aDest).get());
     if (srcIsDir) {
       return Err(IOError(
           NS_ERROR_FILE_DESTINATION_NOT_DIR,
           "Could not %s directory `%s' to `%s': destination is not a directory",
-          aMethodName, aSource->HumanReadablePath().get(),
-          aDest->HumanReadablePath().get()));
+          aMethodName, HumanReadablePathOf(aSource).get(),
+          HumanReadablePathOf(aDest).get()));
     }
   }
 
@@ -1751,19 +1757,19 @@ Result<Ok, IOUtils::IOError> IOUtils::CopyOrMoveSync(CopyOrMoveFn aMethod,
   IOUTILS_TRY_WITH_CONTEXT(
       aDest->GetParent(getter_AddRefs(destDir)),
       "Could not %s `%s` to `%s': path `%s' does not have a parent",
-      aMethodName, aSource->HumanReadablePath().get(),
-      aDest->HumanReadablePath().get(), aDest->HumanReadablePath().get());
+      aMethodName, HumanReadablePathOf(aSource).get(),
+      HumanReadablePathOf(aDest).get(), HumanReadablePathOf(aDest).get());
 
   // We know `destName` is a file and therefore must have a parent directory.
   MOZ_RELEASE_ASSERT(destDir);
 
   // NB: if destDir doesn't exist, then |CopyToFollowingLinks| or
   // |MoveToFollowingLinks| will create it.
-  rv = (aSource->*aMethod)(destDir, destName);
+  rv = (source153.get()->*aMethod)(destDir, destName);
   if (NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not %s `%s' to `%s'", aMethodName,
-                       aSource->HumanReadablePath().get(),
-                       aDest->HumanReadablePath().get()));
+                       HumanReadablePathOf(aSource).get(),
+                       HumanReadablePathOf(aDest).get()));
   }
   return Ok();
 }
@@ -1785,7 +1791,7 @@ Result<Ok, IOUtils::IOError> IOUtils::RemoveSync(nsIFile* aFile,
   if (NS_FAILED(rv)) {
     if (IsFileNotFound(rv)) {
       return Err(IOError(rv, "Could not remove `%s': file does not exist",
-                         aFile->HumanReadablePath().get()));
+                         HumanReadablePathOf(aFile).get()));
     }
 
 #ifdef XP_WIN
@@ -1799,7 +1805,7 @@ Result<Ok, IOUtils::IOError> IOUtils::RemoveSync(nsIFile* aFile,
         return Err(IOError::WithCause(
             result.unwrapErr(),
             "Could not remove `%s': could not clear readonly attribute",
-            aFile->HumanReadablePath().get()));
+            HumanReadablePathOf(aFile).get()));
       }
       return RemoveSync(aFile, aIgnoreAbsent, aRecursive,
                         /* aRetryReadonly = */ false);
@@ -1809,11 +1815,11 @@ Result<Ok, IOUtils::IOError> IOUtils::RemoveSync(nsIFile* aFile,
     if (rv == NS_ERROR_FILE_DIR_NOT_EMPTY) {
       return Err(IOError(rv,
                          "Could not remove `%s': the directory is not empty",
-                         aFile->HumanReadablePath().get()));
+                         HumanReadablePathOf(aFile).get()));
     }
 
     return Err(
-        IOError(rv, "Could not remove `%s'", aFile->HumanReadablePath().get()));
+        IOError(rv, "Could not remove `%s'", HumanReadablePathOf(aFile).get()));
   }
   return Ok();
 }
@@ -1829,7 +1835,7 @@ Result<Ok, IOUtils::IOError> IOUtils::MakeDirectorySync(nsIFile* aFile,
   IOUTILS_TRY_WITH_CONTEXT(
       aFile->GetParent(getter_AddRefs(parent)),
       "Could not make directory `%s': could not get parent directory",
-      aFile->HumanReadablePath().get());
+      HumanReadablePathOf(aFile).get());
   if (!parent) {
     // If we don't have a parent directory, we were called with a
     // root directory. If the directory doesn't already exist (e.g., asking
@@ -1846,7 +1852,7 @@ Result<Ok, IOUtils::IOError> IOUtils::MakeDirectorySync(nsIFile* aFile,
     IOUTILS_TRY_WITH_CONTEXT(
         aFile->Exists(&exists),
         "Could not make directory `%s': could not stat file or directory",
-        aFile->HumanReadablePath().get());
+        HumanReadablePathOf(aFile).get());
 
     if (exists) {
       return Ok();
@@ -1854,7 +1860,8 @@ Result<Ok, IOUtils::IOError> IOUtils::MakeDirectorySync(nsIFile* aFile,
   }
 
   nsresult rv =
-      aFile->Create(nsIFile::DIRECTORY_TYPE, aMode, !aCreateAncestors);
+      nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))
+          ->Create(nsIFile::DIRECTORY_TYPE, aMode, !aCreateAncestors);
   if (NS_FAILED(rv)) {
     if (rv == NS_ERROR_FILE_ALREADY_EXISTS) {
       // NB: We may report a success only if the target is an existing
@@ -1865,13 +1872,13 @@ Result<Ok, IOUtils::IOError> IOUtils::MakeDirectorySync(nsIFile* aFile,
       IOUTILS_TRY_WITH_CONTEXT(
           aFile->IsDirectory(&isDirectory),
           "Could not make directory `%s': could not stat file or directory",
-          aFile->HumanReadablePath().get());
+          HumanReadablePathOf(aFile).get());
 
       if (!isDirectory) {
         return Err(IOError(NS_ERROR_FILE_NOT_DIRECTORY,
                            "Could not create directory `%s': file exists and "
                            "is not a directory",
-                           aFile->HumanReadablePath().get()));
+                           HumanReadablePathOf(aFile).get()));
       }
       // The directory exists.
       // The caller may suppress this error.
@@ -1881,10 +1888,10 @@ Result<Ok, IOUtils::IOError> IOUtils::MakeDirectorySync(nsIFile* aFile,
       // Otherwise, forward it.
       return Err(IOError(
           rv, "Could not create directory `%s': directory already exists",
-          aFile->HumanReadablePath().get()));
+          HumanReadablePathOf(aFile).get()));
     }
     return Err(IOError(rv, "Could not create directory `%s'",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
   return Ok();
 }
@@ -1904,10 +1911,10 @@ Result<IOUtils::InternalFileInfo, IOUtils::IOError> IOUtils::StatSync(
   if (NS_FAILED(rv)) {
     if (IsFileNotFound(rv)) {
       return Err(IOError(rv, "Could not stat `%s': file does not exist",
-                         aFile->HumanReadablePath().get()));
+                         HumanReadablePathOf(aFile).get()));
     }
     return Err(
-        IOError(rv, "Could not stat `%s'", aFile->HumanReadablePath().get()));
+        IOError(rv, "Could not stat `%s'", HumanReadablePathOf(aFile).get()));
   }
 
   // Now we can populate the info object by querying the file.
@@ -1915,43 +1922,44 @@ Result<IOUtils::InternalFileInfo, IOUtils::IOError> IOUtils::StatSync(
   if (!isRegular) {
     bool isDir = false;
     IOUTILS_TRY_WITH_CONTEXT(aFile->IsDirectory(&isDir), "Could not stat `%s'",
-                             aFile->HumanReadablePath().get());
+                             HumanReadablePathOf(aFile).get());
     info.mType = isDir ? dom::FileType::Directory : dom::FileType::Other;
   }
 
   int64_t size = -1;
   if (info.mType == dom::FileType::Regular) {
     IOUTILS_TRY_WITH_CONTEXT(aFile->GetFileSize(&size), "Could not stat `%s'",
-                             aFile->HumanReadablePath().get());
+                             HumanReadablePathOf(aFile).get());
   }
   info.mSize = size;
 
   PRTime creationTime = 0;
-  if (nsresult rv = aFile->GetCreationTime(&creationTime); NS_SUCCEEDED(rv)) {
+  nsCOMPtr<nsIFile153> file153 = do_QueryInterface(aFile);
+  if (nsresult rv = file153->GetCreationTime(&creationTime); NS_SUCCEEDED(rv)) {
     info.mCreationTime.emplace(static_cast<int64_t>(creationTime));
   } else if (NS_FAILED(rv) && rv != NS_ERROR_NOT_IMPLEMENTED) {
     // This field is only supported on some platforms.
     return Err(
-        IOError(rv, "Could not stat `%s'", aFile->HumanReadablePath().get()));
+        IOError(rv, "Could not stat `%s'", HumanReadablePathOf(aFile).get()));
   }
 
   PRTime lastAccessed = 0;
-  IOUTILS_TRY_WITH_CONTEXT(aFile->GetLastAccessedTime(&lastAccessed),
+  IOUTILS_TRY_WITH_CONTEXT(file153->GetLastAccessedTime(&lastAccessed),
                            "Could not stat `%s'",
-                           aFile->HumanReadablePath().get());
+                           HumanReadablePathOf(aFile).get());
 
   info.mLastAccessed = static_cast<int64_t>(lastAccessed);
 
   PRTime lastModified = 0;
   IOUTILS_TRY_WITH_CONTEXT(aFile->GetLastModifiedTime(&lastModified),
                            "Could not stat `%s'",
-                           aFile->HumanReadablePath().get());
+                           HumanReadablePathOf(aFile).get());
 
   info.mLastModified = static_cast<int64_t>(lastModified);
 
   IOUTILS_TRY_WITH_CONTEXT(aFile->GetPermissions(&info.mPermissions),
                            "Could not stat `%s'",
-                           aFile->HumanReadablePath().get());
+                           HumanReadablePathOf(aFile).get());
 
   return info;
 }
@@ -1973,19 +1981,20 @@ Result<int64_t, IOUtils::IOError> IOUtils::SetTimeSync(
         NS_ERROR_ILLEGAL_VALUE,
         "Refusing to set modification time of `%s' to 0: to use the current "
         "system time, call `setModificationTime' with no arguments",
-        aFile->HumanReadablePath().get()));
+        HumanReadablePathOf(aFile).get()));
   }
 
-  nsresult rv = (aFile->*aSetTimeFn)(aNewTime);
+  nsresult rv =
+      (nsCOMPtr<nsIFile153>(do_QueryInterface(aFile)).get()->*aSetTimeFn)(aNewTime);
 
   if (NS_FAILED(rv)) {
     if (IsFileNotFound(rv)) {
       return Err(IOError(
           rv, "Could not set modification time of `%s': file does not exist",
-          aFile->HumanReadablePath().get()));
+          HumanReadablePathOf(aFile).get()));
     }
     return Err(IOError(rv, "Could not set modification time of `%s'",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
   return aNewTime;
 }
@@ -1995,8 +2004,9 @@ Result<bool, IOUtils::IOError> IOUtils::HasChildrenSync(nsIFile* aFile,
                                                         bool aIgnoreAbsent) {
   MOZ_ASSERT(!NS_IsMainThread());
 
-  nsCOMPtr<nsIDirectoryEnumerator> iter;
-  nsresult rv = aFile->GetDirectoryEntries(getter_AddRefs(iter));
+  nsCOMPtr<nsIDirectoryEnumerator153> iter;
+  nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))
+                    ->GetDirectoryEntries(getter_AddRefs(iter));
   if (aIgnoreAbsent && IsFileNotFound(rv)) {
     return false;
   }
@@ -2004,22 +2014,22 @@ Result<bool, IOUtils::IOError> IOUtils::HasChildrenSync(nsIFile* aFile,
     if (IsFileNotFound(rv)) {
       return Err(IOError(
           rv, "Could not check children of `%s': directory does not exist",
-          aFile->HumanReadablePath().get()));
+          HumanReadablePathOf(aFile).get()));
     }
     if (IsNotDirectory(rv)) {
       return Err(IOError(
           rv, "Could not check children of `%s': file is not a directory",
-          aFile->HumanReadablePath().get()));
+          HumanReadablePathOf(aFile).get()));
     }
     return Err(IOError(rv, "Could not check children of `%s'",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   bool hasMoreElements = false;
   IOUTILS_TRY_WITH_CONTEXT(
       iter->HasMoreElements(&hasMoreElements),
       "Could not check children of `%s': could not iterate children",
-      aFile->HumanReadablePath().get());
+      HumanReadablePathOf(aFile).get());
 
   return hasMoreElements;
 }
@@ -2030,8 +2040,9 @@ Result<nsTArray<nsString>, IOUtils::IOError> IOUtils::GetChildrenSync(
   MOZ_ASSERT(!NS_IsMainThread());
 
   nsTArray<nsString> children;
-  nsCOMPtr<nsIDirectoryEnumerator> iter;
-  nsresult rv = aFile->GetDirectoryEntries(getter_AddRefs(iter));
+  nsCOMPtr<nsIDirectoryEnumerator153> iter;
+  nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aFile))
+                    ->GetDirectoryEntries(getter_AddRefs(iter));
   if (aIgnoreAbsent && IsFileNotFound(rv)) {
     return children;
   }
@@ -2039,29 +2050,29 @@ Result<nsTArray<nsString>, IOUtils::IOError> IOUtils::GetChildrenSync(
     if (IsFileNotFound(rv)) {
       return Err(IOError(
           rv, "Could not get children of `%s': directory does not exist",
-          aFile->HumanReadablePath().get()));
+          HumanReadablePathOf(aFile).get()));
     }
     if (IsNotDirectory(rv)) {
       return Err(
           IOError(rv, "Could not get children of `%s': file is not a directory",
-                  aFile->HumanReadablePath().get()));
+                  HumanReadablePathOf(aFile).get()));
     }
     return Err(IOError(rv, "Could not get children of `%s'",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   bool hasMoreElements = false;
   IOUTILS_TRY_WITH_CONTEXT(
       iter->HasMoreElements(&hasMoreElements),
       "Could not get children of `%s': could not iterate children",
-      aFile->HumanReadablePath().get());
+      HumanReadablePathOf(aFile).get());
 
   while (hasMoreElements) {
     nsCOMPtr<nsIFile> child;
     IOUTILS_TRY_WITH_CONTEXT(
         iter->GetNextFile(getter_AddRefs(child)),
         "Could not get children of `%s': could not retrieve child file",
-        aFile->HumanReadablePath().get());
+        HumanReadablePathOf(aFile).get());
 
     if (child) {
       nsString path;
@@ -2072,7 +2083,7 @@ Result<nsTArray<nsString>, IOUtils::IOError> IOUtils::GetChildrenSync(
     IOUTILS_TRY_WITH_CONTEXT(
         iter->HasMoreElements(&hasMoreElements),
         "Could not get children of `%s': could not iterate children",
-        aFile->HumanReadablePath().get());
+        HumanReadablePathOf(aFile).get());
   }
 
   return children;
@@ -2085,7 +2096,7 @@ Result<Ok, IOUtils::IOError> IOUtils::SetPermissionsSync(
 
   IOUTILS_TRY_WITH_CONTEXT(aFile->SetPermissions(aPermissions),
                            "Could not set permissions on `%s'",
-                           aFile->HumanReadablePath().get());
+                           HumanReadablePathOf(aFile).get());
 
   return Ok{};
 }
@@ -2096,7 +2107,7 @@ Result<bool, IOUtils::IOError> IOUtils::ExistsSync(nsIFile* aFile) {
 
   bool exists = false;
   IOUTILS_TRY_WITH_CONTEXT(aFile->Exists(&exists), "Could not stat `%s'",
-                           aFile->HumanReadablePath().get());
+                           HumanReadablePathOf(aFile).get());
 
   return exists;
 }
@@ -2114,7 +2125,7 @@ Result<nsString, IOUtils::IOError> IOUtils::CreateUniqueSync(
     return Err(
         IOError(rv, "Could not create unique %s in `%s'",
                 aFileType == nsIFile::NORMAL_FILE_TYPE ? "file" : "directory",
-                aParent->HumanReadablePath().get()));
+                HumanReadablePathOf(aParent).get()));
   }
 
   nsString path;
@@ -2151,14 +2162,14 @@ Result<nsCString, IOUtils::IOError> IOUtils::ComputeHexDigestSync(
   Digest digest;
   if (nsresult rv = digest.Begin(alg); NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not hash `%s': could not create digest",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   RefPtr<nsIInputStream> stream;
   if (nsresult rv = NS_NewLocalFileInputStream(getter_AddRefs(stream), aFile);
       NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not hash `%s': could not open for reading",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   char buffer[BUFFER_SIZE];
@@ -2168,7 +2179,7 @@ Result<nsCString, IOUtils::IOError> IOUtils::ComputeHexDigestSync(
       return Err(IOError(rv,
                          "Could not hash `%s': encountered an unexpected error "
                          "while reading file",
-                         aFile->HumanReadablePath().get()));
+                         HumanReadablePathOf(aFile).get()));
     }
     if (read == 0) {
       break;
@@ -2178,21 +2189,21 @@ Result<nsCString, IOUtils::IOError> IOUtils::ComputeHexDigestSync(
             digest.Update(reinterpret_cast<unsigned char*>(buffer), read);
         NS_FAILED(rv)) {
       return Err(IOError(rv, "Could not hash `%s': could not update digest",
-                         aFile->HumanReadablePath().get()));
+                         HumanReadablePathOf(aFile).get()));
     }
   }
 
   AutoTArray<uint8_t, SHA512_LENGTH> rawDigest;
   if (nsresult rv = digest.End(rawDigest); NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not hash `%s': could not compute digest",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   nsCString hexDigest;
   if (!hexDigest.SetCapacity(2 * rawDigest.Length(), fallible)) {
     return Err(IOError(NS_ERROR_OUT_OF_MEMORY,
                        "Could not hash `%s': out of memory",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   const char HEX[] = "0123456789abcdef";
@@ -2212,12 +2223,12 @@ Result<uint32_t, IOUtils::IOError> IOUtils::GetWindowsAttributesSync(
 
   uint32_t attrs = 0;
 
-  nsCOMPtr<nsILocalFileWin> file = do_QueryInterface(aFile);
+  nsCOMPtr<nsILocalFileWin153> file = do_QueryInterface(aFile);
   MOZ_ASSERT(file);
 
   if (nsresult rv = file->GetWindowsFileAttributes(&attrs); NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not get Windows file attributes for `%s'",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
   return attrs;
 }
@@ -2227,14 +2238,14 @@ Result<Ok, IOUtils::IOError> IOUtils::SetWindowsAttributesSync(
     bool aRecursive) {
   MOZ_ASSERT(!NS_IsMainThread());
 
-  nsCOMPtr<nsILocalFileWin> file = do_QueryInterface(aFile);
+  nsCOMPtr<nsILocalFileWin153> file = do_QueryInterface(aFile);
   MOZ_ASSERT(file);
 
   nsresult rv;
   if (rv = file->SetWindowsFileAttributes(aSetAttrs, aClearAttrs);
       NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not set Windows file attributes for `%s'",
-                       aFile->HumanReadablePath().get()));
+                       HumanReadablePathOf(aFile).get()));
   }
 
   if (!aRecursive) {
@@ -2272,7 +2283,7 @@ Result<bool, IOUtils::IOError> IOUtils::HasMacXAttrSync(
   bool hasAttr = false;
   if (nsresult rv = file->HasXAttr(aAttr, &hasAttr); NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not read extended attribute `%s' from `%s'",
-                       aAttr.get(), aFile->HumanReadablePath().get()));
+                       aAttr.get(), HumanReadablePathOf(aFile).get()));
   }
 
   return hasAttr;
@@ -2292,11 +2303,11 @@ Result<nsTArray<uint8_t>, IOUtils::IOError> IOUtils::GetMacXAttrSync(
       return Err(IOError(rv,
                          "Could not get extended attribute `%s' from `%s': the "
                          "file does not have the attribute",
-                         aAttr.get(), aFile->HumanReadablePath().get()));
+                         aAttr.get(), HumanReadablePathOf(aFile).get()));
     }
 
     return Err(IOError(rv, "Could not read extended attribute `%s' from `%s'",
-                       aAttr.get(), aFile->HumanReadablePath().get()));
+                       aAttr.get(), HumanReadablePathOf(aFile).get()));
   }
 
   return value;
@@ -2312,7 +2323,7 @@ Result<Ok, IOUtils::IOError> IOUtils::SetMacXAttrSync(
 
   if (nsresult rv = file->SetXAttr(aAttr, aValue); NS_FAILED(rv)) {
     return Err(IOError(rv, "Could not set extended attribute `%s' on `%s'",
-                       aAttr.get(), aFile->HumanReadablePath().get()));
+                       aAttr.get(), HumanReadablePathOf(aFile).get()));
   }
 
   return Ok{};
@@ -2331,11 +2342,11 @@ Result<Ok, IOUtils::IOError> IOUtils::DelMacXAttrSync(nsIFile* aFile,
       return Err(IOError(rv,
                          "Could not delete extended attribute `%s' from "
                          "`%s': the file does not have the attribute",
-                         aAttr.get(), aFile->HumanReadablePath().get()));
+                         aAttr.get(), HumanReadablePathOf(aFile).get()));
     }
 
     return Err(IOError(rv, "Could not delete extended attribute `%s' from `%s'",
-                       aAttr.get(), aFile->HumanReadablePath().get()));
+                       aAttr.get(), HumanReadablePathOf(aFile).get()));
   }
 
   return Ok{};

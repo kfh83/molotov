@@ -35,8 +35,9 @@ static already_AddRefed<nsIThread> GetGMPThread() {
  */
 template <typename T>
 static nsresult EnumerateDir(nsIFile* aPath, T&& aDirIter) {
-  nsCOMPtr<nsIDirectoryEnumerator> iter;
-  nsresult rv = aPath->GetDirectoryEntries(getter_AddRefs(iter));
+  nsCOMPtr<nsIDirectoryEnumerator153> iter;
+  nsresult rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aPath))
+                    ->GetDirectoryEntries(getter_AddRefs(iter));
   if (NS_FAILED(rv)) {
     return rv;
   }

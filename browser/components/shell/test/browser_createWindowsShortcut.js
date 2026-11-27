@@ -174,7 +174,7 @@ function queryShortcutLog(aShortcutName, aSection) {
   ].createInstance(Ci.nsIINIParserFactory);
 
   const dir = Services.dirsvc.get("UpdRootD", Ci.nsIFile).parent.parent;
-  const enumerator = dir.directoryEntries;
+  const enumerator = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
 
   for (const file of enumerator) {
     // We don't know the user's SID from JS-land, so just look at all of them.

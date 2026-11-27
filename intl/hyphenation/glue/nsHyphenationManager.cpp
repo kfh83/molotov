@@ -273,8 +273,9 @@ void nsHyphenationManager::LoadPatternListFromDir(nsIFile* aDir) {
     return;
   }
 
-  nsCOMPtr<nsIDirectoryEnumerator> files;
-  rv = aDir->GetDirectoryEntries(getter_AddRefs(files));
+  nsCOMPtr<nsIDirectoryEnumerator153> files;
+  nsCOMPtr<nsIFile153> dir153 = do_QueryInterface(aDir);
+  rv = dir153->GetDirectoryEntries(getter_AddRefs(files));
   if (NS_FAILED(rv)) {
     return;
   }

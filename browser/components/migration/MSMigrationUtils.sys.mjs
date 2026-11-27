@@ -275,7 +275,7 @@ function getEdgeLocalDataFolder() {
     }
 
     // Let's try the long way:
-    let dirEntries = packages.directoryEntries;
+    let dirEntries = packages.QueryInterface(Ci.nsIFile153).directoryEntries153;
     while (dirEntries.hasMoreElements()) {
       let subDir = dirEntries.nextFile;
       if (
@@ -404,7 +404,7 @@ Bookmarks.prototype = {
     // HCU\Software\Microsoft\Windows\CurrentVersion\Explorer\MenuOrder\Favorites
     // for IE, and in a similar location for Edge.
     // Until we support it, bookmarks are imported in alphabetical order.
-    let entries = aSourceFolder.directoryEntries;
+    let entries = aSourceFolder.QueryInterface(Ci.nsIFile153).directoryEntries153;
     let rv = [];
     let favicons = [];
     while (entries.hasMoreElements()) {

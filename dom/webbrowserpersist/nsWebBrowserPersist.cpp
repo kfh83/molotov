@@ -1922,17 +1922,18 @@ void nsWebBrowserPersist::CleanupLocalFiles() {
         // recursed through to ensure they are actually empty.
 
         bool isEmptyDirectory = true;
-        nsCOMArray<nsIDirectoryEnumerator> dirStack;
+        nsCOMArray<nsIDirectoryEnumerator153> dirStack;
         int32_t stackSize = 0;
 
         // Push the top level enum onto the stack
-        nsCOMPtr<nsIDirectoryEnumerator> pos;
-        if (NS_SUCCEEDED(file->GetDirectoryEntries(getter_AddRefs(pos))))
+        nsCOMPtr<nsIDirectoryEnumerator153> pos;
+        if (NS_SUCCEEDED(nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+                             ->GetDirectoryEntries(getter_AddRefs(pos))))
           dirStack.AppendObject(pos);
 
         while (isEmptyDirectory && (stackSize = dirStack.Count())) {
           // Pop the last element
-          nsCOMPtr<nsIDirectoryEnumerator> curPos;
+          nsCOMPtr<nsIDirectoryEnumerator153> curPos;
           curPos = dirStack[stackSize - 1];
           dirStack.RemoveObjectAt(stackSize - 1);
 
@@ -1952,8 +1953,9 @@ void nsWebBrowserPersist::CleanupLocalFiles() {
             break;
           }
           // Push parent enumerator followed by child enumerator
-          nsCOMPtr<nsIDirectoryEnumerator> childPos;
-          child->GetDirectoryEntries(getter_AddRefs(childPos));
+          nsCOMPtr<nsIDirectoryEnumerator153> childPos;
+          nsCOMPtr<nsIFile153>(do_QueryInterface(child))
+              ->GetDirectoryEntries(getter_AddRefs(childPos));
           dirStack.AppendObject(curPos);
           if (childPos) dirStack.AppendObject(childPos);
         }
@@ -2381,9 +2383,9 @@ void nsWebBrowserPersist::EndDownloadInternal(nsresult aResult) {
         if (!dataDir.IsEmpty() && dataDir.Last() != '/') {
           dataDir.Append('/');
         }
-        nsCOMPtr<nsIDirectoryEnumerator> entries;
-        if (NS_SUCCEEDED(
-                localDataPath->GetDirectoryEntries(getter_AddRefs(entries)))) {
+        nsCOMPtr<nsIDirectoryEnumerator153> entries;
+        if (NS_SUCCEEDED(nsCOMPtr<nsIFile153>(do_QueryInterface(localDataPath))
+                             ->GetDirectoryEntries(getter_AddRefs(entries)))) {
           // Collect stale entries synchronously, then delete asynchronously to
           // avoid blocking the main thread on I/O. Enumeration must be
           // synchronous so that files created by a concurrent new save (after

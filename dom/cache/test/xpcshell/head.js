@@ -183,7 +183,7 @@ function getRelativeFile(relativePath) {
     .clone();
 
   if (Services.appinfo.OS === osWindowsName) {
-    let winFile = file.QueryInterface(Ci.nsILocalFileWin);
+    let winFile = file.QueryInterface(Ci.nsILocalFileWin153);
     winFile.useDOSDevicePathSyntax = true;
   }
 

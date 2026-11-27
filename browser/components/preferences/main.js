@@ -2761,7 +2761,7 @@ let AppFileHandler = (function () {
         return aHandlerApp.uriTemplate;
       }
 
-      if (aHandlerApp instanceof Ci.nsIGIOMimeApp) {
+      if (aHandlerApp instanceof Ci.nsIGIOMimeApp153) {
         return aHandlerApp.command;
       }
       if (aHandlerApp instanceof Ci.nsIGIOHandlerApp) {

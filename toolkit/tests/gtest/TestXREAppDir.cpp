@@ -98,7 +98,9 @@ class BaseXREAppDir : public ::testing::Test {
 
     nsresult rv = NS_NewLocalFileWithFSRef(&fsRef, getter_AddRefs(dirFileMac));
     EXPECT_NS_SUCCEEDED(rv);
-    retval = dirFileMac->NativePath().get();
+    retval = nsCOMPtr<nsIFile153>(do_QueryInterface(dirFileMac))
+                 ->NativePath()
+                 .get();
 
     return NS_OK;
   }
@@ -131,10 +133,11 @@ class BaseXREAppDir : public ::testing::Test {
   }
 
   nsCString GetPath(nsCOMPtr<nsIFile> aFile) {
+    nsCOMPtr<nsIFile153> file153 = do_QueryInterface(aFile);
 #if defined(XP_WIN)
-    return NS_ConvertUTF16toUTF8(aFile->NativePath());
+    return NS_ConvertUTF16toUTF8(file153->NativePath());
 #else
-    return aFile->NativePath();
+    return file153->NativePath();
 #endif
   }
 
@@ -230,7 +233,8 @@ class BaseXREAppDir : public ::testing::Test {
         getter_AddRefs(mDataDirProfileLocal), getter_AddRefs(mDataDirProfile));
     EXPECT_NS_SUCCEEDED(rv);
 
-    nsCString homedir = mMockedHome->NativePath();
+    nsCString homedir =
+        nsCOMPtr<nsIFile153>(do_QueryInterface(mMockedHome))->NativePath();
     SetEnv("HOME", homedir.get());
     return homedir;
   }

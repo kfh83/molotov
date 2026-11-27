@@ -17,7 +17,7 @@ function enumerate_tree(entryList) {
     var file = entryList[index].file;
 
     if (file.isDirectory()) {
-      var dirList = file.directoryEntries;
+      var dirList = file.QueryInterface(Ci.nsIFile153).directoryEntries153;
       while (dirList.hasMoreElements()) {
         var dirFile = dirList.nextFile;
         entryList.push({ path: path + "/" + dirFile.leafName, file: dirFile });

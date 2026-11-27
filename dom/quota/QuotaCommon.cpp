@@ -146,7 +146,7 @@ Result<nsCOMPtr<nsIFile>, nsresult> QM_NewLocalFile(const nsAString& aPath) {
   if (gUseDOSDevicePathSyntax) {
     QM_TRY_INSPECT(
         const auto& winFile,
-        MOZ_TO_RESULT_GET_TYPED(nsCOMPtr<nsILocalFileWin>,
+        MOZ_TO_RESULT_GET_TYPED(nsCOMPtr<nsILocalFileWin153>,
                                 MOZ_SELECT_OVERLOAD(do_QueryInterface), file));
 
     MOZ_ASSERT(winFile);

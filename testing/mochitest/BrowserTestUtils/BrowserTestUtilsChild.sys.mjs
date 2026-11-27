@@ -253,7 +253,7 @@ export class BrowserTestUtilsChild extends JSWindowActorChild {
           try {
             // Annotate test failure to allow callers to separate intentional
             // crashes from unintentional crashes.
-            Services.appinfo.annotateCrashReport("TestKey", "CrashFrame");
+            Services.appinfo.annotateCrashReport153("TestKey", "CrashFrame");
           } catch (e) {
             dump(`Failed to annotate crash in CrashFrame: ${e}\n`);
           }

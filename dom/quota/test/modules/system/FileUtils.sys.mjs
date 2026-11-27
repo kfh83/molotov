@@ -16,7 +16,7 @@ export const FileUtils = {
     let file = baseFile.clone();
 
     if (Services.appinfo.OS === "WINNT") {
-      const winFile = file.QueryInterface(Ci.nsILocalFileWin);
+      const winFile = file.QueryInterface(Ci.nsILocalFileWin153);
       winFile.useDOSDevicePathSyntax = true;
     }
 

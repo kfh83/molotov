@@ -276,7 +276,8 @@ nsresult CacheFileContextEvictor::PersistEvictionInfoToDisk(
     return rv;
   }
 
-  nsCString path = file->HumanReadablePath();
+  nsCString path =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(file))->HumanReadablePath();
 
   PRFileDesc* fd;
   rv =
@@ -318,7 +319,8 @@ nsresult CacheFileContextEvictor::RemoveEvictInfoFromDisk(
     return rv;
   }
 
-  nsCString path = file->HumanReadablePath();
+  nsCString path =
+      nsCOMPtr<nsIFile153>(do_QueryInterface(file))->HumanReadablePath();
 
   rv = file->Remove(false);
   if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -346,8 +348,9 @@ nsresult CacheFileContextEvictor::LoadEvictInfoFromDisk() {
 
   sDiskAlreadySearched = true;
 
-  nsCOMPtr<nsIDirectoryEnumerator> dirEnum;
-  rv = mCacheDirectory->GetDirectoryEntries(getter_AddRefs(dirEnum));
+  nsCOMPtr<nsIDirectoryEnumerator153> dirEnum;
+  rv = nsCOMPtr<nsIFile153>(do_QueryInterface(mCacheDirectory))
+           ->GetDirectoryEntries(getter_AddRefs(dirEnum));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }

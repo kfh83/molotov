@@ -711,8 +711,12 @@ static void LogExternalResourceError(nsIFile* aExtensionDir,
 
   LOG("Rejecting external unpacked extension resource [%s] from "
       "extension directory [%s]",
-      aRequestedFile->HumanReadablePath().get(),
-      aExtensionDir->HumanReadablePath().get());
+      nsCOMPtr<nsIFile153>(do_QueryInterface(aRequestedFile))
+          ->HumanReadablePath()
+          .get(),
+      nsCOMPtr<nsIFile153>(do_QueryInterface(aExtensionDir))
+          ->HumanReadablePath()
+          .get());
 }
 
 Result<nsCOMPtr<nsIInputStream>, nsresult> ExtensionProtocolHandler::NewStream(

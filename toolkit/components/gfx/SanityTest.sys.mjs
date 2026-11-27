@@ -54,7 +54,7 @@ function reportResult(val) {
 
 function annotateCrashReport() {
   try {
-    Services.appinfo.annotateCrashReport("TestKey", "1");
+    Services.appinfo.annotateCrashReport153("TestKey", "1");
   } catch (e) {}
 }
 

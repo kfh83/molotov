@@ -18,6 +18,7 @@
   "nsICookieManager": "cookies",
   "nsICookieService": "cookies",
   "nsICrashReporter": "appinfo",
+  "nsICrashReporter153": "appinfo",
   "nsIDAPTelemetry": "DAPTelemetry",
   "nsIDNSService": "dns",
   "nsIDOMStorageManager": "domStorageManager",
@@ -62,5 +63,6 @@
   "nsIWindowWatcher": "ww",
   "nsIXULAppInfo": "appinfo",
   "nsIXULRuntime": "appinfo",
+  "nsIXULRuntime153": "appinfo",
   "nsIXULStore": "xulStore"
 }

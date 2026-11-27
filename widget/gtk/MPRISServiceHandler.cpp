@@ -630,7 +630,8 @@ bool MPRISServiceHandler::SetImageToDisplay(const char* aImageData,
   MOZ_ASSERT(mLocalImageFile);
 
   mMPRISMetadata.mArtUrl = nsCString("file://");
-  mMPRISMetadata.mArtUrl.Append(mLocalImageFile->NativePath());
+  mMPRISMetadata.mArtUrl.Append(
+      nsCOMPtr<nsIFile153>(do_QueryInterface(mLocalImageFile))->NativePath());
 
   LOGMPRIS("The image file is created at %s", mMPRISMetadata.mArtUrl.get());
   return EmitMetadataChanged();
@@ -771,7 +772,11 @@ void MPRISServiceHandler::RemoveAllLocalImages() {
   }
 
   LOGMPRIS("Abandon %s",
-           mLocalImageFile ? mLocalImageFile->NativePath().get() : "nothing");
+           mLocalImageFile ? nsCOMPtr<nsIFile153>(
+                                 do_QueryInterface(mLocalImageFile))
+                                 ->NativePath()
+                                 .get()
+                           : "nothing");
   mMPRISMetadata.mArtUrl.Truncate();
   mLocalImageFile = nullptr;
   mLocalImageFolder = nullptr;

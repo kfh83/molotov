@@ -22,12 +22,12 @@ add_task(async () => {
     "Ensure we begin without value."
   );
 
-  await Services.fog.testTriggerMetrics(Ci.nsIXULRuntime.PROCESS_TYPE_SOCKET);
+  await Services.fog.testTriggerMetrics(Ci.nsIXULRuntime153.PROCESS_TYPE_SOCKET);
   await Services.fog.testFlushAllChildren();
 
   is(
     Glean.testOnlyIpc.aCounter.testGetValue(),
-    Ci.nsIXULRuntime.PROCESS_TYPE_SOCKET,
+    Ci.nsIXULRuntime153.PROCESS_TYPE_SOCKET,
     "Ensure the Socket-process-set value shows up in the parent process."
   );
 });

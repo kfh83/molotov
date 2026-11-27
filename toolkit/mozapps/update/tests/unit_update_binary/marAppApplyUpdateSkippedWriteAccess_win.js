@@ -30,8 +30,7 @@ async function run_test() {
     if (!file.exists()) {
       file.create(Ci.nsIFile.NORMAL_FILE_TYPE, 0o444);
     }
-    file.QueryInterface(Ci.nsILocalFileWin);
-    file.readOnly = true;
+    file.QueryInterface(Ci.nsILocalFileWin153).readOnly = true;
     Assert.ok(file.exists(), MSG_SHOULD_EXIST + getMsgPath(file.path));
     Assert.ok(!file.isWritable(), "the file should not be writeable");
   });
@@ -40,8 +39,7 @@ async function run_test() {
     filesToLock.forEach(function (aFileLeafName) {
       let file = getUpdateDirFile(aFileLeafName);
       if (file.exists()) {
-        file.QueryInterface(Ci.nsILocalFileWin);
-        file.readOnly = false;
+        file.QueryInterface(Ci.nsILocalFileWin153).readOnly = false;
         file.remove(false);
       }
     });

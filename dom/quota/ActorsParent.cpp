@@ -1317,10 +1317,11 @@ Result<bool, nsresult> EnsureDirectory(nsIFile& aDirectory) {
   // exists (idempotent usage). QM_OR_ELSE_WARN_IF is not used here since we
   // just want to log NS_ERROR_FILE_ALREADY_EXISTS result and not spam the
   // reports.
+  nsCOMPtr<nsIFile153> directory153 = do_QueryInterface(&aDirectory);
   QM_TRY_INSPECT(const auto& exists,
                  QM_OR_ELSE_LOG_VERBOSE_IF(
                      // Expression.
-                     MOZ_TO_RESULT_INVOKE_MEMBER(aDirectory, Create,
+                     MOZ_TO_RESULT_INVOKE_MEMBER(directory153, Create,
                                                  nsIFile::DIRECTORY_TYPE, 0755,
                                                  /* aSkipAncestors = */ false)
                          .map([](Ok) { return false; }),
@@ -1379,7 +1380,9 @@ Result<uint64_t, nsresult> GetTemporaryStorageLimit(nsIFile& aStorageDir) {
   int64_t diskCapacity = maxAllowedCapacity;
 
   // Log error when default disk capacity is returned due to the error
-  QM_WARNONLY_TRY(MOZ_TO_RESULT(aStorageDir.GetDiskCapacity(&diskCapacity)));
+  QM_WARNONLY_TRY(MOZ_TO_RESULT(
+      nsCOMPtr<nsIFile153>(do_QueryInterface(&aStorageDir))
+          ->GetDiskCapacity(&diskCapacity)));
 
   MOZ_ASSERT(diskCapacity >= 0LL);
 

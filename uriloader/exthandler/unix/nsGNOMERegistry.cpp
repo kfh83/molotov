@@ -9,7 +9,7 @@
 
 /* static */
 bool nsGNOMERegistry::HandlerExists(const char* aProtocolScheme) {
-  nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+  nsCOMPtr<nsIGIOService153> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
   if (!giovfs) {
     return false;
   }
@@ -34,7 +34,7 @@ nsresult nsGNOMERegistry::LoadURL(nsIURI* aURL) {
 /* static */
 void nsGNOMERegistry::GetAppDescForScheme(const nsACString& aScheme,
                                           nsAString& aDesc) {
-  nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+  nsCOMPtr<nsIGIOService153> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
   if (!giovfs) return;
 
   nsCOMPtr<nsIHandlerApp> app;
@@ -76,7 +76,7 @@ already_AddRefed<nsMIMEInfoBase> nsGNOMERegistry::GetFromType(
   nsAutoString name;
   nsAutoCString description;
 
-  nsCOMPtr<nsIGIOService> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
+  nsCOMPtr<nsIGIOService153> giovfs = do_GetService(NS_GIOSERVICE_CONTRACTID);
   if (!giovfs) {
     return nullptr;
   }

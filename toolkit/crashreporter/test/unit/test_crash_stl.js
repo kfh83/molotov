@@ -10,7 +10,7 @@ add_task(async function run_test() {
   await do_crash(
     function () {
       crashType = CrashTestUtils.CRASH_STL_VECTOR_OOB;
-      crashReporter.annotateCrashReport("TestKey", "TestValue");
+      crashReporter.annotateCrashReport153("TestKey", "TestValue");
     },
     async function (mdump, extra, extraFile) {
       runMinidumpAnalyzer(mdump);

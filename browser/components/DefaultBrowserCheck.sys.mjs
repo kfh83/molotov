@@ -144,7 +144,7 @@ export var DefaultBrowserCheck = {
     let runningUnderFlatpak = false;
     if (Cc["@mozilla.org/gio-service;1"]) {
       let gIOSvc = Cc["@mozilla.org/gio-service;1"].getService(
-        Ci.nsIGIOService
+        Ci.nsIGIOService153
       );
       runningUnderFlatpak = gIOSvc.isRunningUnderFlatpak;
     }

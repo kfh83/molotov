@@ -19,7 +19,10 @@ add_task(async function run_test() {
     invalidateCachesOnRestart: function invalidateCachesOnRestart() {
       // Do nothing
     },
-    QueryInterface: ChromeUtils.generateQI(["nsIXULRuntime"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsIXULRuntime",
+      "nsIXULRuntime153",
+    ]),
   };
 
   let xulRuntimeFactory = {

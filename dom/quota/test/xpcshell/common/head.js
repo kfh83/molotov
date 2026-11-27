@@ -506,7 +506,7 @@ function verifyStorage(packageDefinitionRelativePaths, key, sharedKey) {
       };
 
       if (file.isDirectory()) {
-        const enumerator = file.directoryEntries;
+        const enumerator = file.QueryInterface(Ci.nsIFile153).directoryEntries153;
         let nextFile;
         while ((nextFile = enumerator.nextFile)) {
           if (!entry.entries) {

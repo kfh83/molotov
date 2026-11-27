@@ -38,10 +38,10 @@ function run_test() {
     // Check mailto handler from GIO
     // If there isn't one, then we have no mailto handler
     let gIOSvc = Cc["@mozilla.org/gio-service;1"].createInstance(
-      Ci.nsIGIOService
+      Ci.nsIGIOService153
     );
     try {
-      gIOSvc.getAppForURIScheme("mailto");
+      gIOSvc.getAppForURIScheme153("mailto");
       noMailto = false;
     } catch (ex) {
       noMailto = true;

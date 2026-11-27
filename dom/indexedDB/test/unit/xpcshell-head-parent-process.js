@@ -352,7 +352,7 @@ function getChromeFilesDir() {
   idbDir.append("chrome");
   idbDir.append("idb");
 
-  let idbEntries = idbDir.directoryEntries;
+  let idbEntries = idbDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (idbEntries.hasMoreElements()) {
     let file = idbEntries.nextFile;
     if (file.isDirectory()) {

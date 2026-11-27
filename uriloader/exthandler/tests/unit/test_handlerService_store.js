@@ -677,8 +677,8 @@ add_task(async function test_store_gioHandlerApp() {
 
   // Set up an nsIGIOMimeApp instance for testing.
   let handlerApp = Cc["@mozilla.org/gio-service;1"]
-    .getService(Ci.nsIGIOService)
-    .createAppFromCommand(dummyHandlerFile.path, "Dummy GIO handler");
+    .getService(Ci.nsIGIOService153)
+    .createAppFromCommand153(dummyHandlerFile.path, "Dummy GIO handler");
   let expectedGIOMimeHandlerApp = {
     name: handlerApp.name,
     command: handlerApp.command,

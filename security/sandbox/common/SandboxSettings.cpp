@@ -25,54 +25,55 @@ using namespace mozilla;
 namespace mozilla {
 
 const char* ContentWin32kLockdownStateToString(
-    nsIXULRuntime::ContentWin32kLockdownState aValue) {
+    nsIXULRuntime153::ContentWin32kLockdownState aValue) {
   switch (aValue) {
-    case nsIXULRuntime::ContentWin32kLockdownState::LockdownEnabled:
+    case nsIXULRuntime153::ContentWin32kLockdownState::LockdownEnabled:
       return "Win32k Lockdown enabled";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::MissingWebRender:
+    case nsIXULRuntime153::ContentWin32kLockdownState::MissingWebRender:
       return "Win32k Lockdown disabled -- Missing WebRender";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::OperatingSystemNotSupported:
+    case nsIXULRuntime153::ContentWin32kLockdownState::
+        OperatingSystemNotSupported:
       return "Win32k Lockdown disabled -- Operating system not supported";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::PrefNotSet:
+    case nsIXULRuntime153::ContentWin32kLockdownState::PrefNotSet:
       return "Win32k Lockdown disabled -- Preference not set";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::MissingNonNativeTheming:
+    case nsIXULRuntime153::ContentWin32kLockdownState::MissingNonNativeTheming:
       return "Win32k Lockdown disabled -- Missing Non-Native Theming";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::DecodersArentRemote:
+    case nsIXULRuntime153::ContentWin32kLockdownState::DecodersArentRemote:
       return "Win32k Lockdown disabled -- Not all media decoders are remoted "
              "to Utility Process";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::DisabledByEnvVar:
+    case nsIXULRuntime153::ContentWin32kLockdownState::DisabledByEnvVar:
       return "Win32k Lockdown disabled -- MOZ_ENABLE_WIN32K is set";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::DisabledByE10S:
+    case nsIXULRuntime153::ContentWin32kLockdownState::DisabledByE10S:
       return "Win32k Lockdown disabled -- E10S is disabled";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::DisabledByUserPref:
+    case nsIXULRuntime153::ContentWin32kLockdownState::DisabledByUserPref:
       return "Win32k Lockdown disabled -- manually set "
              "security.sandbox.content.win32k-disable to false";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::EnabledByUserPref:
+    case nsIXULRuntime153::ContentWin32kLockdownState::EnabledByUserPref:
       return "Win32k Lockdown enabled -- manually set "
              "security.sandbox.content.win32k-disable to true";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::DisabledByControlGroup:
+    case nsIXULRuntime153::ContentWin32kLockdownState::DisabledByControlGroup:
       return "Win32k Lockdown disabled -- user in Control Group";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::EnabledByTreatmentGroup:
+    case nsIXULRuntime153::ContentWin32kLockdownState::EnabledByTreatmentGroup:
       return "Win32k Lockdown enabled -- user in Treatment Group";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::DisabledByDefault:
+    case nsIXULRuntime153::ContentWin32kLockdownState::DisabledByDefault:
       return "Win32k Lockdown disabled -- default value is false";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::EnabledByDefault:
+    case nsIXULRuntime153::ContentWin32kLockdownState::EnabledByDefault:
       return "Win32k Lockdown enabled -- default value is true";
 
-    case nsIXULRuntime::ContentWin32kLockdownState::
+    case nsIXULRuntime153::ContentWin32kLockdownState::
         IncompatibleMitigationPolicy:
       return "Win32k Lockdown disabled -- Incompatible Windows Exploit "
              "Protection policies enabled";
@@ -84,13 +85,14 @@ const char* ContentWin32kLockdownStateToString(
 bool GetContentWin32kLockdownEnabled() {
   auto state = GetContentWin32kLockdownState();
   return state ==
-             nsIXULRuntime::ContentWin32kLockdownState::EnabledByUserPref ||
-         state == nsIXULRuntime::ContentWin32kLockdownState::
+             nsIXULRuntime153::ContentWin32kLockdownState::EnabledByUserPref ||
+         state == nsIXULRuntime153::ContentWin32kLockdownState::
                       EnabledByTreatmentGroup ||
-         state == nsIXULRuntime::ContentWin32kLockdownState::EnabledByDefault;
+         state ==
+             nsIXULRuntime153::ContentWin32kLockdownState::EnabledByDefault;
 }
 
-nsIXULRuntime::ContentWin32kLockdownState GetContentWin32kLockdownState() {
+nsIXULRuntime153::ContentWin32kLockdownState GetContentWin32kLockdownState() {
 #ifdef XP_WIN
 
   static auto getLockdownState = [] {
@@ -103,12 +105,14 @@ nsIXULRuntime::ContentWin32kLockdownState GetContentWin32kLockdownState() {
     return state;
   };
 
-  static nsIXULRuntime::ContentWin32kLockdownState result = getLockdownState();
+  static nsIXULRuntime153::ContentWin32kLockdownState result =
+      getLockdownState();
   return result;
 
 #else  // XP_WIN
 
-  return nsIXULRuntime::ContentWin32kLockdownState::OperatingSystemNotSupported;
+  return nsIXULRuntime153::ContentWin32kLockdownState::
+      OperatingSystemNotSupported;
 
 #endif  // XP_WIN
 }
@@ -274,7 +278,7 @@ NS_IMETHODIMP SandboxSettings::GetContentWin32kLockdownState(int32_t* aRetVal) {
 
 NS_IMETHODIMP
 SandboxSettings::GetContentWin32kLockdownStateString(nsAString& aString) {
-  nsIXULRuntime::ContentWin32kLockdownState lockdownState =
+  nsIXULRuntime153::ContentWin32kLockdownState lockdownState =
       mozilla::GetContentWin32kLockdownState();
   aString = NS_ConvertASCIItoUTF16(
       mozilla::ContentWin32kLockdownStateToString(lockdownState));

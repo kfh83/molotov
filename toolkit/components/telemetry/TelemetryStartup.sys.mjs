@@ -36,7 +36,7 @@ TelemetryStartup.prototype.observe = function (aSubject, aTopic) {
 function annotateEnvironment() {
   try {
     let env = JSON.stringify(lazy.TelemetryEnvironment.currentEnvironment);
-    Services.appinfo.annotateCrashReport("TelemetryEnvironment", env);
+    Services.appinfo.annotateCrashReport153("TelemetryEnvironment", env);
   } catch (e) {
     // crash reporting not built or disabled? Ignore errors
   }

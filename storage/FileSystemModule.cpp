@@ -32,7 +32,7 @@ struct VirtualTableCursor : public VirtualTableCursorBase {
   nsresult NextFile();
 
  private:
-  nsCOMPtr<nsIDirectoryEnumerator> mEntries;
+  nsCOMPtr<nsIDirectoryEnumerator153> mEntries;
 
   nsString mDirectoryPath;
   nsString mCurrentFileName;
@@ -48,7 +48,8 @@ nsresult VirtualTableCursor::Init(const nsAString& aPath) {
   rv = directory->GetPath(mDirectoryPath);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = directory->GetDirectoryEntries(getter_AddRefs(mEntries));
+  nsCOMPtr<nsIFile153> directory153 = do_QueryInterface(directory);
+  rv = directory153->GetDirectoryEntries(getter_AddRefs(mEntries));
   NS_ENSURE_SUCCESS(rv, rv);
 
   rv = NextFile();

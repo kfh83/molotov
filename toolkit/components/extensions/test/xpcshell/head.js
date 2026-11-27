@@ -531,7 +531,7 @@ function setup_crash_reporter_override_and_cleaner() {
     // Cannot use Services.appinfo because createAppInfo overrides it.
     // eslint-disable-next-line mozilla/use-services
     const appinfo = Cc["@mozilla.org/toolkit/crash-reporter;1"].getService(
-      Ci.nsICrashReporter
+      Ci.nsICrashReporter153
     );
 
     let errorIfCrashDumpsNotFound;

@@ -113,7 +113,7 @@ function testSymLinks(testDir, relative) {
   const spaces = createSpaces(dirs, files, links);
   const bools = { false: " false", true: " true " };
   print(spaces + " dir   file  symlink");
-  var dirEntries = testDir.directoryEntries;
+  var dirEntries = testDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (dirEntries.hasMoreElements()) {
     const file = dirEntries.nextFile;
     const name = file.leafName;

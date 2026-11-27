@@ -9,7 +9,7 @@ add_task(async function run_test() {
   await do_crash(
     function () {
       crashType = CrashTestUtils.CRASH_MOZ_CRASH;
-      crashReporter.annotateCrashReport("TestKey", "Yes");
+      crashReporter.annotateCrashReport153("TestKey", "Yes");
 
       function crashWhileReporting() {
         CrashTestUtils.crash(crashType);

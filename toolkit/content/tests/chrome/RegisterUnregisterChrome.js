@@ -27,7 +27,7 @@ function* dirIter(directory) {
     .newURI(directory)
     .QueryInterface(Ci.nsIFileURL).file;
 
-  let en = testsDir.directoryEntries;
+  let en = testsDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (en.hasMoreElements()) {
     yield en.nextFile;
   }

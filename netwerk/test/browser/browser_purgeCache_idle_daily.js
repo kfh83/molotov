@@ -50,7 +50,7 @@ add_task(async function test_idle_cleanup() {
   // Making folders readonly only works on windows
   if (AppConstants.platform == "win") {
     dir.create(Ci.nsIFile.DIRECTORY_TYPE, 0o744);
-    dir.QueryInterface(Ci.nsILocalFileWin).readOnly = true;
+    dir.QueryInterface(Ci.nsILocalFileWin153).readOnly = true;
 
     Services.obs.notifyObservers(null, "idle-daily");
 
@@ -74,7 +74,7 @@ add_task(async function test_idle_cleanup() {
       1
     );
 
-    dir.QueryInterface(Ci.nsILocalFileWin).readOnly = false;
+    dir.QueryInterface(Ci.nsILocalFileWin153).readOnly = false;
     dir.remove(true);
   }
 

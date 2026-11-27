@@ -569,19 +569,19 @@ add_task(async function test_addCrash() {
     DUMMY_DATE
   );
   await m.addCrash(
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_VR],
+    m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_VR],
     m.CRASH_TYPE_CRASH,
     "vr-crash",
     DUMMY_DATE
   );
   await m.addCrash(
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_RDD],
+    m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_RDD],
     m.CRASH_TYPE_CRASH,
     "rdd-crash",
     DUMMY_DATE
   );
   await m.addCrash(
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_SOCKET],
+    m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_SOCKET],
     m.CRASH_TYPE_CRASH,
     "socket-crash",
     DUMMY_DATE
@@ -704,11 +704,11 @@ add_task(async function test_addCrash() {
   Assert.equal(crash.crashDate, DUMMY_DATE);
   Assert.equal(
     crash.type,
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_VR] + "-" + m.CRASH_TYPE_CRASH
+    m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_VR] + "-" + m.CRASH_TYPE_CRASH
   );
   Assert.ok(
     crash.isOfType(
-      m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_VR],
+      m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_VR],
       m.CRASH_TYPE_CRASH
     )
   );
@@ -718,11 +718,11 @@ add_task(async function test_addCrash() {
   Assert.equal(crash.crashDate, DUMMY_DATE);
   Assert.equal(
     crash.type,
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_RDD] + "-" + m.CRASH_TYPE_CRASH
+    m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_RDD] + "-" + m.CRASH_TYPE_CRASH
   );
   Assert.ok(
     crash.isOfType(
-      m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_RDD],
+      m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_RDD],
       m.CRASH_TYPE_CRASH
     )
   );
@@ -732,13 +732,13 @@ add_task(async function test_addCrash() {
   Assert.equal(crash.crashDate, DUMMY_DATE);
   Assert.equal(
     crash.type,
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_SOCKET] +
+    m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_SOCKET] +
       "-" +
       m.CRASH_TYPE_CRASH
   );
   Assert.ok(
     crash.isOfType(
-      m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_SOCKET],
+      m.processTypes[Ci.nsIXULRuntime153.PROCESS_TYPE_SOCKET],
       m.CRASH_TYPE_CRASH
     )
   );

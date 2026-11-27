@@ -53,7 +53,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1123480
       dir.initWithPath("/dev/fd");
     }
     var count = 0;
-    for (var de = dir.directoryEntries; de.hasMoreElements(); ) {
+    for (var de = dir.QueryInterface(Ci.nsIFile153).directoryEntries153; de.hasMoreElements(); ) {
       var fdFile = de.nextFile;
       var fileSize;
       try {

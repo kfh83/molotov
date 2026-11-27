@@ -378,8 +378,9 @@ nsresult BackgroundTasks::RemoveStaleEphemeralProfileDirectories(
     }
   }
 
-  nsCOMPtr<nsIDirectoryEnumerator> entries;
-  rv = aRoot->GetDirectoryEntries(getter_AddRefs(entries));
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aRoot))
+           ->GetDirectoryEntries(getter_AddRefs(entries));
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIFile> entry;

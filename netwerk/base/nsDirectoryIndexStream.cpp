@@ -72,13 +72,16 @@ nsresult nsDirectoryIndexStream::Init(nsIFile* aDir) {
   if (MOZ_LOG_TEST(gLog, LogLevel::Debug)) {
     MOZ_LOG(gLog, LogLevel::Debug,
             ("nsDirectoryIndexStream[%p]: initialized on %s", this,
-             aDir->HumanReadablePath().get()));
+             nsCOMPtr<nsIFile153>(do_QueryInterface(aDir))
+                 ->HumanReadablePath()
+                 .get()));
   }
 
   // Sigh. We have to allocate on the heap because there are no
   // assignment operators defined.
-  nsCOMPtr<nsIDirectoryEnumerator> iter;
-  rv = aDir->GetDirectoryEntries(getter_AddRefs(iter));
+  nsCOMPtr<nsIDirectoryEnumerator153> iter;
+  rv = nsCOMPtr<nsIFile153>(do_QueryInterface(aDir))
+           ->GetDirectoryEntries(getter_AddRefs(iter));
   if (NS_FAILED(rv)) return rv;
 
   // Now lets sort, because clients expect it that way
@@ -180,7 +183,9 @@ nsDirectoryIndexStream::Read(char* aBuf, uint32_t aCount,
       if (MOZ_LOG_TEST(gLog, LogLevel::Debug)) {
         MOZ_LOG(gLog, LogLevel::Debug,
                 ("nsDirectoryIndexStream[%p]: iterated %s", this,
-                 current->HumanReadablePath().get()));
+                 nsCOMPtr<nsIFile153>(do_QueryInterface(current))
+                     ->HumanReadablePath()
+                     .get()));
       }
 
       // rjc: don't return hidden files/directories!

@@ -37,7 +37,7 @@ async function run_test(path, dirs) {
   let files = [];
   for (let dir of dirs) {
     let entries = new FileUtils.File(getTestFilePath(path + dir))
-      .directoryEntries;
+      .QueryInterface(Ci.nsIFile153).directoryEntries153;
 
     while (entries.hasMoreElements()) {
       let entry = entries.nextFile;

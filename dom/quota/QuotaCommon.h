@@ -1592,9 +1592,10 @@ Result<mozilla::Ok, nsresult> CollectEachFile(nsIFile& aDirectory,
                                               const Body& aBody) {
   GECKO_TRACE_SCOPE("dom::quota", "CollectEachFile");
 
+  nsCOMPtr<nsIFile153> directory153 = do_QueryInterface(&aDirectory);
   QM_TRY_INSPECT(const auto& entries, MOZ_TO_RESULT_INVOKE_MEMBER_TYPED(
-                                          nsCOMPtr<nsIDirectoryEnumerator>,
-                                          aDirectory, GetDirectoryEntries));
+                                          nsCOMPtr<nsIDirectoryEnumerator153>,
+                                          directory153, GetDirectoryEntries));
 
   return CollectEach(
       [&entries, &aCancel]() -> Result<nsCOMPtr<nsIFile>, nsresult> {
@@ -1626,9 +1627,10 @@ template <typename T, typename Body>
 auto ReduceEachFileAtomicCancelable(nsIFile& aDirectory,
                                     const Atomic<bool>& aCanceled, T aInit,
                                     const Body& aBody) -> Result<T, nsresult> {
+  nsCOMPtr<nsIFile153> directory153 = do_QueryInterface(&aDirectory);
   QM_TRY_INSPECT(const auto& entries, MOZ_TO_RESULT_INVOKE_MEMBER_TYPED(
-                                          nsCOMPtr<nsIDirectoryEnumerator>,
-                                          aDirectory, GetDirectoryEntries));
+                                          nsCOMPtr<nsIDirectoryEnumerator153>,
+                                          directory153, GetDirectoryEntries));
 
   return ReduceEach(
       [&entries, &aCanceled]() -> Result<nsCOMPtr<nsIFile>, nsresult> {

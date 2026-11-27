@@ -120,8 +120,9 @@ TEST(TestFilePreferencesUnix, Simple)
   ASSERT_EQ(rv, NS_ERROR_FILE_ACCESS_DENIED);
 
   // Check that we can't enumerate the directory
-  nsCOMPtr<nsIDirectoryEnumerator> dirEnumerator;
-  rv = forbiddenDir->GetDirectoryEntries(getter_AddRefs(dirEnumerator));
+  nsCOMPtr<nsIDirectoryEnumerator153> dirEnumerator;
+  nsCOMPtr<nsIFile153> forbiddenDir153 = do_QueryInterface(forbiddenDir);
+  rv = forbiddenDir153->GetDirectoryEntries(getter_AddRefs(dirEnumerator));
   ASSERT_EQ(rv, NS_ERROR_FILE_ACCESS_DENIED);
 
   nsCOMPtr<nsIFile> newPath;
@@ -169,11 +170,15 @@ TEST(TestFilePreferencesUnix, Simple)
 
   rv = newPath->InitWithNativePath("~"_ns);
   ASSERT_EQ(rv, NS_OK);
-  ASSERT_TRUE(newPath->NativePath().Equals(homePath));
+  ASSERT_TRUE(nsCOMPtr<nsIFile153>(do_QueryInterface(newPath))
+                  ->NativePath()
+                  .Equals(homePath));
 
   rv = newPath->InitWithNativePath("~/foo"_ns);
   ASSERT_EQ(rv, NS_OK);
-  ASSERT_TRUE(newPath->NativePath().Equals(homePath + "/foo"_ns));
+  ASSERT_TRUE(nsCOMPtr<nsIFile153>(do_QueryInterface(newPath))
+                  ->NativePath()
+                  .Equals(homePath + "/foo"_ns));
 
   nsLiteralCString homeBase =
 #  ifdef XP_MACOSX
@@ -184,11 +189,15 @@ TEST(TestFilePreferencesUnix, Simple)
 
   rv = newPath->InitWithNativePath("~foo"_ns);
   ASSERT_EQ(rv, NS_OK);
-  ASSERT_TRUE(newPath->NativePath().Equals(homeBase + "/foo"_ns));
+  ASSERT_TRUE(nsCOMPtr<nsIFile153>(do_QueryInterface(newPath))
+                  ->NativePath()
+                  .Equals(homeBase + "/foo"_ns));
 
   rv = newPath->InitWithNativePath("~foo/bar"_ns);
   ASSERT_EQ(rv, NS_OK);
-  ASSERT_TRUE(newPath->NativePath().Equals(homeBase + "/foo/bar"_ns));
+  ASSERT_TRUE(nsCOMPtr<nsIFile153>(do_QueryInterface(newPath))
+                  ->NativePath()
+                  .Equals(homeBase + "/foo/bar"_ns));
 #endif
 
   nsAutoCString trickyPath(tempPath);
@@ -234,7 +243,7 @@ TEST(TestFilePreferencesUnix, Simple)
   rv = forbiddenDir->Exists(&exists);
   ASSERT_EQ(rv, NS_OK);
 
-  rv = forbiddenDir->GetDirectoryEntries(getter_AddRefs(dirEnumerator));
+  rv = forbiddenDir153->GetDirectoryEntries(getter_AddRefs(dirEnumerator));
   ASSERT_EQ(rv, NS_ERROR_FILE_ACCESS_DENIED);
 }
 #undef kForbidden

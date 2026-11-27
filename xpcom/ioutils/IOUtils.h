@@ -130,10 +130,10 @@ class IOUtils final {
       const dom::Optional<int64_t>& aModification, ErrorResult& aError);
 
  private:
-  using SetTimeFn = decltype(&nsIFile::SetLastAccessedTime);
+  using SetTimeFn = decltype(&nsIFile153::SetLastAccessedTime);
 
   static_assert(
-      std::is_same_v<SetTimeFn, decltype(&nsIFile::SetLastModifiedTime)>);
+      std::is_same_v<SetTimeFn, decltype(&nsIFile153::SetLastModifiedTime)>);
 
   static already_AddRefed<dom::Promise> SetTime(
       dom::GlobalObject& aGlobal, const nsAString& aPath,

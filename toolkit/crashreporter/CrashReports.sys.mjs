@@ -18,7 +18,8 @@ export var CrashReports = {
     } catch (e) {}
 
     if (this.submittedDir.exists() && this.submittedDir.isDirectory()) {
-      let entries = this.submittedDir.directoryEntries;
+      let entries =
+        this.submittedDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
       while (entries.hasMoreElements()) {
         let file = entries.nextFile;
         let leaf = file.leafName;
@@ -37,7 +38,8 @@ export var CrashReports = {
     if (this.pendingDir.exists() && this.pendingDir.isDirectory()) {
       let uuidRegex =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      let entries = this.pendingDir.directoryEntries;
+      let entries =
+        this.pendingDir.QueryInterface(Ci.nsIFile153).directoryEntries153;
       while (entries.hasMoreElements()) {
         let file = entries.nextFile;
         let leaf = file.leafName;

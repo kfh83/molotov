@@ -248,7 +248,7 @@ nsLocalFile::CreateUnique(uint32_t aType, uint32_t aAttributes) {
 
   // If there is no need for truncation see if we can just create the file as is
   if (pathHeadroom >= 0 && leafHeadroom >= 0) {
-    rv = Create(aType, aAttributes);
+    rv = Create(aType, aAttributes, false);
     if (!FailedBecauseExists(rv)) {
       return rv;
     }
@@ -301,7 +301,7 @@ nsLocalFile::CreateUnique(uint32_t aType, uint32_t aAttributes) {
     rootName.SetLength(maxRootLength);
     SetNativeLeafName(rootName + suffix);
 #endif
-    nsresult rvCreate = Create(aType, aAttributes);
+    nsresult rvCreate = Create(aType, aAttributes, false);
     if (!FailedBecauseExists(rvCreate)) {
       return rvCreate;
     }
@@ -315,7 +315,7 @@ nsLocalFile::CreateUnique(uint32_t aType, uint32_t aAttributes) {
 #else
     SetNativeLeafName(rootName + nsPrintfCString("-%d", indx) + suffix);
 #endif
-    rv = Create(aType, aAttributes);
+    rv = Create(aType, aAttributes, false);
     if (NS_SUCCEEDED(rv) || !FailedBecauseExists(rv)) {
       return rv;
     }
@@ -323,6 +323,37 @@ nsLocalFile::CreateUnique(uint32_t aType, uint32_t aAttributes) {
 
   // The disk is full, sort of
   return NS_ERROR_FILE_TOO_BIG;
+}
+
+NS_IMETHODIMP
+nsLocalFile::Create(uint32_t aType, uint32_t aAttributes) {
+  return Create(aType, aAttributes, false);
+}
+
+NS_IMETHODIMP
+nsLocalFile::Remove(bool aRecursive) { return Remove(aRecursive, nullptr); }
+
+NS_IMETHODIMP
+nsLocalFile::GetDirectoryEntries(nsISimpleEnumerator** aEntries) {
+  *aEntries = nullptr;
+  nsCOMPtr<nsIDirectoryEnumerator153> entries;
+  nsresult rv = GetDirectoryEntriesImpl(getter_AddRefs(entries));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return CallQueryInterface(entries, aEntries);
+}
+
+NS_IMETHODIMP
+nsLocalFile::GetFollowLinks(bool* aFollowLinks) {
+  *aFollowLinks = mFollowLinks;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLocalFile::SetFollowLinks(bool aFollowLinks) {
+  mFollowLinks = aFollowLinks;
+  return NS_OK;
 }
 
 #if defined(XP_WIN)

@@ -92,7 +92,7 @@ add_task(async function test() {
       );
 
       for (let dir of dirs) {
-        let entries = dir.directoryEntries;
+        let entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
         while (entries.hasMoreElements()) {
           let file = entries.nextFile;
           let index = existing.indexOf(file.path);

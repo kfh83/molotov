@@ -58,7 +58,7 @@
     var dir = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
     dir.initWithPath("/dev/fd");
     var count = 0;
-    for (var de = dir.directoryEntries; de.hasMoreElements(); ) {
+    for (var de = dir.QueryInterface(Ci.nsIFile153).directoryEntries153; de.hasMoreElements(); ) {
       var fdFile = de.nextFile;
       var fileSize;
       try {

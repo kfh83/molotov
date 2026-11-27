@@ -47,7 +47,7 @@ function run_test() {
 
   // Test annotateCrashReport()
   try {
-    cr.annotateCrashReport(undefined, "");
+    cr.annotateCrashReport153(undefined, "");
     do_throw(
       "Calling annotateCrashReport() with an undefined key should have thrown!"
     );
@@ -55,18 +55,18 @@ function run_test() {
     Assert.equal(ex.result, Cr.NS_ERROR_INVALID_ARG);
   }
   try {
-    cr.annotateCrashReport("foobar", "");
+    cr.annotateCrashReport153("foobar", "");
     do_throw(
       "Calling annotateCrashReport() with a bogus key should have thrown!"
     );
   } catch (ex) {
     Assert.equal(ex.result, Cr.NS_ERROR_INVALID_ARG);
   }
-  cr.annotateCrashReport("TestKey", "testData1");
+  cr.annotateCrashReport153("TestKey", "testData1");
   // Replace previous data.
-  cr.annotateCrashReport("TestKey", "testData2");
+  cr.annotateCrashReport153("TestKey", "testData2");
   // Allow nul chars in annotations.
-  cr.annotateCrashReport("TestKey", "da\0ta");
+  cr.annotateCrashReport153("TestKey", "da\0ta");
 
   cr.appendAppNotesToCrashReport("additional testData3");
   // Add more data.

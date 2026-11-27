@@ -20,7 +20,9 @@ let tmpDir = Services.dirsvc.get("TmpD", Ci.nsIFile);
 tmpDir.append("testsavedir" + Math.floor(Math.random() * 2 ** 32));
 // Create this dir if it doesn't exist (ignores existing dirs)
 try {
-  tmpDir.create(Ci.nsIFile.DIRECTORY_TYPE, 0o777, true);
+  tmpDir
+    .QueryInterface(Ci.nsIFile153)
+    .create153(Ci.nsIFile.DIRECTORY_TYPE, 0o777, true);
 } catch (ex) {
   if (ex.result != Cr.NS_ERROR_FILE_ALREADY_EXISTS) {
     throw ex;

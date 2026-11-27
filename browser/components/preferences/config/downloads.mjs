@@ -40,12 +40,12 @@ Integration.downloads.defineESModuleGetter(
 );
 
 /**
- * @type {nsIGIOService | null}
+ * @type {nsIGIOService153 | null}
  */
 let gGIOService = null;
 
 if (Cc["@mozilla.org/gio-service;1"]) {
-  gGIOService = Cc["@mozilla.org/gio-service;1"].getService(Ci.nsIGIOService);
+  gGIOService = Cc["@mozilla.org/gio-service;1"].getService(Ci.nsIGIOService153);
 }
 
 var { FileUtils } = ChromeUtils.importESModule(
@@ -202,7 +202,7 @@ let DownloadsHelpers = new (class DownloadsHelpers {
         } else if (displayName != this.folderPath) {
           this.folderHostPath = null;
           try {
-            file.hostPath().then(folderHostPath => {
+            file.QueryInterface(Ci.nsIFile153).hostPath().then(folderHostPath => {
               this.folderHostPath = folderHostPath;
               Preferences.getSetting("downloadFolder")?.onChange();
             });
@@ -217,7 +217,7 @@ let DownloadsHelpers = new (class DownloadsHelpers {
         // Either/both of these can throw, so check for failures in both cases
         // so we don't just break display of the download pref:
         try {
-          folderDisplayName = file.displayName;
+          folderDisplayName = file.QueryInterface(Ci.nsIFile153).displayName;
         } catch (ex) {
           /* ignored */
         }
@@ -1791,7 +1791,7 @@ const ApplicationsHandler = (function () {
         return aHandlerApp.uriTemplate;
       }
 
-      if (aHandlerApp instanceof Ci.nsIGIOMimeApp) {
+      if (aHandlerApp instanceof Ci.nsIGIOMimeApp153) {
         return aHandlerApp.command;
       }
       if (aHandlerApp instanceof Ci.nsIGIOHandlerApp) {

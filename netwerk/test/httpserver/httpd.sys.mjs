@@ -2070,7 +2070,7 @@ function defaultIndexHandler(metadata, response) {
   NS_ASSERT(directory && directory.isDirectory());
 
   var fileList = [];
-  var files = directory.directoryEntries;
+  var files = directory.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (files.hasMoreElements()) {
     var f = files.nextFile;
     let name = f.leafName;

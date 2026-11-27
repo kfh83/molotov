@@ -15,6 +15,8 @@
 #include "nsString.h"
 #ifdef MOZ_WIDGET_COCOA
 #  include "nsILocalFileMac.h"
+#else
+#  include "nsILocalFile.h"
 #endif
 
 // stat64 and lstat64 are deprecated on OS X. Normal stat and lstat are
@@ -34,11 +36,11 @@
 
 class nsLocalFile final
 #ifdef MOZ_WIDGET_COCOA
-    : public nsILocalFileMac
+    : public nsILocalFileMac,
 #else
-    : public nsIFile
+    : public nsILocalFile,
 #endif
-{
+      public nsIFile153 {
  public:
   NS_DEFINE_STATIC_CID_ACCESSOR(NS_LOCAL_FILE_CID)
 
@@ -48,7 +50,17 @@ class nsLocalFile final
                                          void** aInstancePtr);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIFILE
+  // nsIFile153 interface; the methods shared with nsIFile serve both.
+  NS_DECL_NSIFILE153
+
+  // nsIFile members whose signatures differ from nsIFile153.
+  [[nodiscard]] NS_IMETHOD Create(uint32_t aType,
+                                  uint32_t aPermissions) override;
+  NS_IMETHOD Remove(bool aRecursive) override;
+  NS_IMETHOD GetNativePath(nsACString& aNativePath) override;
+  NS_IMETHOD GetDirectoryEntries(nsISimpleEnumerator** aEntries) override;
+  NS_IMETHOD GetFollowLinks(bool* aFollowLinks) override;
+  NS_IMETHOD SetFollowLinks(bool aFollowLinks) override;
 #ifdef MOZ_WIDGET_COCOA
   NS_DECL_NSILOCALFILEMAC
 #endif
@@ -56,6 +68,8 @@ class nsLocalFile final
  private:
   nsLocalFile(const nsLocalFile& aOther);
   ~nsLocalFile() = default;
+
+  bool mFollowLinks = false;
 
  protected:
   nsCString mPath;

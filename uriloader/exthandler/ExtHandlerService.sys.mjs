@@ -608,7 +608,7 @@ HandlerService.prototype = {
         name: handler.name,
         uriTemplate: handler.uriTemplate,
       };
-    } else if (handler instanceof Ci.nsIGIOMimeApp) {
+    } else if (handler instanceof Ci.nsIGIOMimeApp153) {
       return {
         name: handler.name,
         command: handler.command,
@@ -652,15 +652,15 @@ HandlerService.prototype = {
     } else if ("command" in handlerObj && "@mozilla.org/gio-service;1" in Cc) {
       try {
         handlerApp = Cc["@mozilla.org/gio-service;1"]
-          .getService(Ci.nsIGIOService)
-          .createAppFromCommand(handlerObj.command, handlerObj.name);
+          .getService(Ci.nsIGIOService153)
+          .createAppFromCommand153(handlerObj.command, handlerObj.name);
       } catch (ex) {
         return null;
       }
     } else if ("id" in handlerObj && "@mozilla.org/gio-service;1" in Cc) {
       try {
         handlerApp = Cc["@mozilla.org/gio-service;1"]
-          .getService(Ci.nsIGIOService)
+          .getService(Ci.nsIGIOService153)
           .createHandlerAppFromAppId(handlerObj.id);
       } catch (ex) {
         return null;

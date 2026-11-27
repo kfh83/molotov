@@ -716,7 +716,9 @@ nsresult nsMemoryInfoDumper::OpenDMDFile(const nsAString& aIdentifier, int aPid,
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "OpenANSIFileDesc failed");
 
   // Print the path, because on some platforms (e.g. Mac) it's not obvious.
-  dmd::StatusMsg("opened %s for writing\n", dmdFile->HumanReadablePath().get());
+  dmd::StatusMsg(
+      "opened %s for writing\n",
+      nsCOMPtr<nsIFile153>(do_QueryInterface(dmdFile))->HumanReadablePath().get());
 
   return rv;
 }

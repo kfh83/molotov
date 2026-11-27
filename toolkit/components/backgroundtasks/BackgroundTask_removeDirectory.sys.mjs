@@ -78,7 +78,7 @@ class Metrics {
 // Returns true if it succeeds, false otherwise.
 function tryRemoveDir(aFile, countObj) {
   try {
-    aFile.remove(true, countObj);
+    aFile.QueryInterface(Ci.nsIFile153).remove153(true, countObj);
   } catch (e) {
     return false;
   }
@@ -173,7 +173,9 @@ async function deleteChildDirectory(
 
   console.error(`started removing ${targetFile.path}`);
   try {
-    targetFile.remove(true, metrics.removalCountObj);
+    targetFile
+      .QueryInterface(Ci.nsIFile153)
+      .remove153(true, metrics.removalCountObj);
   } catch (err) {
     console.error(
       `failed removing ${targetFile.path}. removed ${metrics.removalCountObj.value} entries.`
@@ -203,7 +205,7 @@ async function cleanupOtherDirectories(
   let targetFile = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
   targetFile.initWithPath(parentDirPath);
 
-  let entries = targetFile.directoryEntries;
+  let entries = targetFile.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (entries.hasMoreElements()) {
     let entry = entries.nextFile;
 

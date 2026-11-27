@@ -170,7 +170,7 @@ let dialog = {
             }
           }
         }
-      } else if (!(app instanceof Ci.nsIGIOMimeApp)) {
+      } else if (!(app instanceof Ci.nsIGIOMimeApp153)) {
         // We support GIO application handler, but no action required there
         throw new Error("unknown handler type");
       }
@@ -199,7 +199,7 @@ let dialog = {
     // Add gio handlers
     if (Cc["@mozilla.org/gio-service;1"]) {
       let gIOSvc = Cc["@mozilla.org/gio-service;1"].getService(
-        Ci.nsIGIOService
+        Ci.nsIGIOService153
       );
       var gioApps = gIOSvc.getAppsForURIScheme(this._handlerInfo.type);
       for (let handler of gioApps

@@ -20,7 +20,7 @@
 
 class GMPVideoEncodedFrame;
 class nsIFile;
-class nsIDirectoryEnumerator;
+class nsIDirectoryEnumerator153;
 
 namespace mozilla {
 
@@ -55,7 +55,7 @@ class DirectoryEnumerator {
 
  private:
   Mode mMode;
-  nsCOMPtr<nsIDirectoryEnumerator> mIter;
+  nsCOMPtr<nsIDirectoryEnumerator153> mIter;
 };
 
 class GMPInfoFileParser {

@@ -2332,7 +2332,7 @@ var XULBrowserWindow = {
       }
 
       try {
-        Services.appinfo.annotateCrashReport("URL", uri.spec);
+        Services.appinfo.annotateCrashReport153("URL", uri.spec);
       } catch (ex) {
         // Don't make noise when the crash reporter is built but not enabled.
         if (ex.result != Cr.NS_ERROR_NOT_INITIALIZED) {

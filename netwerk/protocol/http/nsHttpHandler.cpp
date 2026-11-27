@@ -412,7 +412,8 @@ nsresult nsHttpHandler::Init() {
         return EmptyCString();
       }
 
-      return qlogDir->HumanReadablePath();
+      return nsCOMPtr<nsIFile153>(do_QueryInterface(qlogDir))
+          ->HumanReadablePath();
     };
     mHttp3QlogDir = initQLogDir();
 

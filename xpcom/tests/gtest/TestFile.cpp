@@ -42,8 +42,8 @@ static bool VerifyResult(nsresult aRV, const char* aMsg) {
 static void SetUseDOSDevicePathSyntax(nsIFile* aFile) {
   if (gTestWithPrefix_Win) {
     nsresult rv;
-    nsCOMPtr<nsILocalFileWin> winFile = do_QueryInterface(aFile, &rv);
-    VerifyResult(rv, "Querying nsILocalFileWin");
+    nsCOMPtr<nsILocalFileWin153> winFile = do_QueryInterface(aFile, &rv);
+    VerifyResult(rv, "Querying nsILocalFileWin153");
 
     MOZ_RELEASE_ASSERT(winFile);
     winFile->SetUseDOSDevicePathSyntax(true);
@@ -315,7 +315,8 @@ static bool TestRemove(nsIFile* aBase, const char* aName, bool aRecursive,
   }
 
   uint32_t removeCount = 0;
-  rv = file->Remove(aRecursive, &removeCount);
+  nsCOMPtr<nsIFile153> file153 = do_QueryInterface(file);
+  rv = file153->Remove(aRecursive, &removeCount);
   if (!VerifyResult(rv, "Remove")) return false;
   EXPECT_EQ(removeCount, aExpectedRemoveCount) << "Removal count was wrong";
 
@@ -511,8 +512,10 @@ static bool TestContains(nsIFile* aBase) {
 static bool TestNormalizeNativePath(nsIFile* aBase, nsIFile* aStart) {
   nsCOMPtr<nsIFile> file = NewFile(aStart);
   if (!file) return false;
+  nsCOMPtr<nsIFile153> file153 = do_QueryInterface(file);
+  nsCOMPtr<nsIFile153> base153 = do_QueryInterface(aBase);
 
-  auto path = file->NativePath();
+  auto path = file153->NativePath();
 #ifdef XP_WIN
   path.Append(FixName(u"/./.."));
   nsresult rv = file->InitWithPath(path);
@@ -524,14 +527,14 @@ static bool TestNormalizeNativePath(nsIFile* aBase, nsIFile* aStart) {
 #endif
   rv = file->Normalize();
   VerifyResult(rv, "Normalize");
-  path = file->NativePath();
+  path = file153->NativePath();
 
-  auto basePath = aBase->NativePath();
+  auto basePath = base153->NativePath();
   VerifyResult(rv, "GetNativePath (base)");
 
   EXPECT_TRUE(path.Equals(basePath))
-      << "Incorrect normalization: " << file->HumanReadablePath().get() << " - "
-      << aBase->HumanReadablePath().get();
+      << "Incorrect normalization: " << file153->HumanReadablePath().get()
+      << " - " << base153->HumanReadablePath().get();
   if (!path.Equals(basePath)) {
     return false;
   }
@@ -559,7 +562,8 @@ static bool TestDiskCapacity(nsIFile* aBase) {
   if (!file) return false;
 
   int64_t diskCapacity = 0;
-  nsresult rv = file->GetDiskCapacity(&diskCapacity);
+  nsCOMPtr<nsIFile153> file153 = do_QueryInterface(file);
+  nsresult rv = file153->GetDiskCapacity(&diskCapacity);
   VerifyResult(rv, "GetDiskCapacity");
 
   EXPECT_GE(diskCapacity, 0);
@@ -820,13 +824,15 @@ TEST(TestFile, GetRelativePath)
   // and without the prefix must yield the same result.
   nsCOMPtr<nsIFile> prefixedBase;
   ASSERT_NS_SUCCEEDED(base->Clone(getter_AddRefs(prefixedBase)));
-  nsCOMPtr<nsILocalFileWin> winPrefixedBase = do_QueryInterface(prefixedBase);
+  nsCOMPtr<nsILocalFileWin153> winPrefixedBase =
+      do_QueryInterface(prefixedBase);
   ASSERT_TRUE(winPrefixedBase);
   winPrefixedBase->SetUseDOSDevicePathSyntax(true);
 
   nsCOMPtr<nsIFile> prefixedChild;
   ASSERT_NS_SUCCEEDED(child->Clone(getter_AddRefs(prefixedChild)));
-  nsCOMPtr<nsILocalFileWin> winPrefixedChild = do_QueryInterface(prefixedChild);
+  nsCOMPtr<nsILocalFileWin153> winPrefixedChild =
+      do_QueryInterface(prefixedChild);
   ASSERT_TRUE(winPrefixedChild);
   winPrefixedChild->SetUseDOSDevicePathSyntax(true);
 

@@ -22,7 +22,7 @@ add_task(async function test_main_process_crash() {
         );
         TelemetryController.testSetup();
         crashType = CrashTestUtils.CRASH_MOZ_CRASH;
-        crashReporter.annotateCrashReport("ShutdownProgress", "event-test");
+        crashReporter.annotateCrashReport153("ShutdownProgress", "event-test");
       },
       minidump => {
         basename = minidump.leafName;

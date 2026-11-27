@@ -644,13 +644,13 @@ void TestTriggerMetrics(uint32_t aProcessType,
           [promise]() { promise->MaybeResolveWithUndefined(); },
           [promise]() { promise->MaybeRejectWithUndefined(); });
       break;
-    case nsIXULRuntime::PROCESS_TYPE_RDD:
+    case nsIXULRuntime153::PROCESS_TYPE_RDD:
       RDDProcessManager::Get()->TestTriggerMetrics()->Then(
           GetCurrentSerialEventTarget(), __func__,
           [promise]() { promise->MaybeResolveWithUndefined(); },
           [promise]() { promise->MaybeRejectWithUndefined(); });
       break;
-    case nsIXULRuntime::PROCESS_TYPE_SOCKET: {
+    case nsIXULRuntime153::PROCESS_TYPE_SOCKET: {
       RefPtr<net::SocketProcessParent> socketParent(
           net::SocketProcessParent::GetSingleton());
       (void)socketParent->SendTestTriggerMetrics()->Then(
@@ -658,7 +658,7 @@ void TestTriggerMetrics(uint32_t aProcessType,
           [promise]() { promise->MaybeResolveWithUndefined(); },
           [promise]() { promise->MaybeRejectWithUndefined(); });
     } break;
-    case nsIXULRuntime::PROCESS_TYPE_UTILITY:
+    case nsIXULRuntime153::PROCESS_TYPE_UTILITY:
       (void)ipc::UtilityProcessManager::GetSingleton()
           ->GetProcessParent(ipc::SandboxingKind::GENERIC_UTILITY)
           ->SendTestTriggerMetrics()

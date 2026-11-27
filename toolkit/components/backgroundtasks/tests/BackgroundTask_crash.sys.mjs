@@ -37,7 +37,7 @@ export async function runBackgroundTask(commandLine) {
     let key = commandLine.getArgument(i);
     let value = commandLine.getArgument(i + 1);
     i += 2;
-    Services.appinfo.annotateCrashReport(key, value);
+    Services.appinfo.annotateCrashReport153(key, value);
   }
 
   console.log(`Crashing with crash type ${crashType}`);

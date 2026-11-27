@@ -291,7 +291,8 @@ bool nsLocalFile::ChildAclMatchesAclInheritedFromParent(
 }
 
 class nsDriveEnumerator : public nsSimpleEnumerator,
-                          public nsIDirectoryEnumerator {
+                          public nsIDirectoryEnumerator,
+                          public nsIDirectoryEnumerator153 {
  public:
   explicit nsDriveEnumerator(bool aUseDOSDevicePathSyntax);
   NS_DECL_ISUPPORTS_INHERITED
@@ -838,7 +839,8 @@ static nsresult CloseDir(nsDir*& aDir) {
 //-----------------------------------------------------------------------------
 
 class nsDirEnumerator final : public nsSimpleEnumerator,
-                              public nsIDirectoryEnumerator {
+                              public nsIDirectoryEnumerator,
+                              public nsIDirectoryEnumerator153 {
  private:
   ~nsDirEnumerator() { Close(); }
 
@@ -957,14 +959,17 @@ class nsDirEnumerator final : public nsSimpleEnumerator,
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(nsDirEnumerator, nsSimpleEnumerator,
-                            nsIDirectoryEnumerator)
+                            nsIDirectoryEnumerator, nsIDirectoryEnumerator153)
 
 //-----------------------------------------------------------------------------
 // nsLocalFile <public>
 //-----------------------------------------------------------------------------
 
 nsLocalFile::nsLocalFile()
-    : mDirty(true), mResolveDirty(true), mUseDOSDevicePathSyntax(false) {}
+    : mDirty(true),
+      mResolveDirty(true),
+      mUseDOSDevicePathSyntax(false),
+      mFollowLinks(false) {}
 
 nsresult nsLocalFile::nsLocalFileConstructor(const nsIID& aIID,
                                              void** aInstancePtr) {
@@ -985,7 +990,8 @@ nsresult nsLocalFile::nsLocalFileConstructor(const nsIID& aIID,
 // nsLocalFile::nsISupports
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsLocalFile, nsIFile, nsILocalFileWin)
+NS_IMPL_ISUPPORTS(nsLocalFile, nsIFile, nsILocalFile, nsILocalFileWin,
+                  nsIFile153, nsILocalFileWin153)
 
 //-----------------------------------------------------------------------------
 // nsLocalFile <private>
@@ -995,6 +1001,7 @@ nsLocalFile::nsLocalFile(const nsLocalFile& aOther)
     : mDirty(true),
       mResolveDirty(true),
       mUseDOSDevicePathSyntax(aOther.mUseDOSDevicePathSyntax),
+      mFollowLinks(aOther.mFollowLinks),
       mWorkingPath(aOther.mWorkingPath) {}
 
 nsresult nsLocalFile::ResolveSymlink() {
@@ -1337,11 +1344,13 @@ static nsresult do_mkdir(nsIFile*, const nsString& aPath, uint32_t) {
 
 NS_IMETHODIMP
 nsLocalFile::Create(uint32_t aType, uint32_t aAttributes, bool aSkipAncestors) {
-  if (aType != NORMAL_FILE_TYPE && aType != DIRECTORY_TYPE) {
+  if (aType != nsIFile::NORMAL_FILE_TYPE &&
+      aType != nsIFile::DIRECTORY_TYPE) {
     return NS_ERROR_FILE_UNKNOWN_TYPE;
   }
 
-  auto* createFunc = (aType == NORMAL_FILE_TYPE ? do_create : do_mkdir);
+  auto* createFunc =
+      (aType == nsIFile153::NORMAL_FILE_TYPE ? do_create : do_mkdir);
 
   nsresult rv = createFunc(this, mWorkingPath, aAttributes);
 
@@ -1873,7 +1882,7 @@ nsresult nsLocalFile::MoveOrCopyAsSingleFileOrDir(nsIFile* aDestParent,
   bool srcUseDOSDevicePathSyntax;
   GetUseDOSDevicePathSyntax(&srcUseDOSDevicePathSyntax);
 
-  nsCOMPtr<nsILocalFileWin> destWinFile = do_QueryInterface(aDestParent);
+  nsCOMPtr<nsILocalFileWin153> destWinFile = do_QueryInterface(aDestParent);
   MOZ_ASSERT(destWinFile);
 
   bool destUseDOSDevicePathSyntax;
@@ -2018,7 +2027,7 @@ nsresult nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
     }
 
     if (!exists) {
-      rv = newParentDir->Create(DIRECTORY_TYPE,
+      rv = newParentDir->Create(nsIFile::DIRECTORY_TYPE,
                                 0644);  // TODO, what permissions should we use
       if (NS_FAILED(rv)) {
         return rv;
@@ -2144,7 +2153,7 @@ nsresult nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
 
     if (!exists) {
       // if the destination directory cannot be created, return an error
-      rv = target->Create(DIRECTORY_TYPE,
+      rv = target->Create(nsIFile::DIRECTORY_TYPE,
                           0644);  // TODO, what permissions should we use
       if (NS_FAILED(rv)) {
         return rv;
@@ -2161,7 +2170,7 @@ nsresult nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
         return NS_ERROR_FILE_ACCESS_DENIED;
       }
 
-      nsCOMPtr<nsIDirectoryEnumerator> targetIterator;
+      nsCOMPtr<nsISimpleEnumerator> targetIterator;
       rv = target->GetDirectoryEntries(getter_AddRefs(targetIterator));
       if (NS_FAILED(rv)) {
         return rv;
@@ -2224,7 +2233,7 @@ nsresult nsLocalFile::CopyMove(nsIFile* aParentDir, const nsAString& aNewName,
     // we've already moved the children of the current folder
     // to the new location.  nothing should be left in the folder.
     if (move) {
-      rv = Remove(false /* recursive */);
+      rv = Remove(false /* recursive */, nullptr);
       if (NS_FAILED(rv)) {
         return rv;
       }
@@ -2315,7 +2324,7 @@ nsLocalFile::RenameTo(nsIFile* aNewParentDir, const nsAString& aNewName) {
     }
 
     if (!exists) {
-      rv = targetParentDir->Create(DIRECTORY_TYPE, 0644);
+      rv = targetParentDir->Create(nsIFile::DIRECTORY_TYPE, 0644);
       if (NS_FAILED(rv)) {
         return rv;
       }
@@ -2433,7 +2442,8 @@ nsLocalFile::Remove(bool aRecursive, uint32_t* aRemoveCount) {
 
       nsCOMPtr<nsIFile> file;
       while (NS_SUCCEEDED(dirEnum->GetNextFile(getter_AddRefs(file))) && file) {
-        file->Remove(aRecursive, aRemoveCount);
+        nsCOMPtr<nsIFile153>(do_QueryInterface(file))
+            ->Remove(aRecursive, aRemoveCount);
       }
     }
     if (RemoveDirectoryW(mWorkingPath.get()) == 0) {
@@ -2880,7 +2890,8 @@ nsLocalFile::GetDiskCapacity(int64_t* aDiskCapacity) {
     // Since GetDiskFreeSpaceExW works only on directories, use the parent.
     nsCOMPtr<nsIFile> parent;
     if (NS_SUCCEEDED(GetParent(getter_AddRefs(parent))) && parent) {
-      return parent->GetDiskCapacity(aDiskCapacity);
+      return nsCOMPtr<nsIFile153>(do_QueryInterface(parent))
+          ->GetDiskCapacity(aDiskCapacity);
     }
   }
 
@@ -3158,7 +3169,7 @@ nsLocalFile::Equals(nsIFile* aInFile, bool* aResult) {
     return NS_ERROR_INVALID_ARG;
   }
 
-  nsCOMPtr<nsILocalFileWin> lf(do_QueryInterface(aInFile));
+  nsCOMPtr<nsILocalFileWin153> lf(do_QueryInterface(aInFile));
   if (!lf) {
     *aResult = false;
     return NS_OK;
@@ -3265,7 +3276,7 @@ nsLocalFile::GetTarget(nsAString& aResult) {
 }
 
 NS_IMETHODIMP
-nsLocalFile::GetDirectoryEntriesImpl(nsIDirectoryEnumerator** aEntries) {
+nsLocalFile::GetDirectoryEntriesImpl(nsIDirectoryEnumerator153** aEntries) {
   nsresult rv;
 
   *aEntries = nullptr;
@@ -3426,6 +3437,139 @@ nsLocalFile::SetWindowsFileAttributes(uint32_t aSetAttrs,
     return ConvertWinError(GetLastError());
   }
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLocalFile::GetFileAttributesWin(uint32_t* aAttribs) {
+  *aAttribs = 0;
+  DWORD dwAttrs = ::GetFileAttributesW(mWorkingPath.get());
+  if (dwAttrs == INVALID_FILE_ATTRIBUTES) {
+    return NS_ERROR_FILE_INVALID_PATH;
+  }
+
+  if (!(dwAttrs & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED)) {
+    *aAttribs |= WFA_SEARCH_INDEXED;
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLocalFile::SetFileAttributesWin(uint32_t aAttribs) {
+  DWORD dwAttrs = ::GetFileAttributesW(mWorkingPath.get());
+  if (dwAttrs == INVALID_FILE_ATTRIBUTES) {
+    return NS_ERROR_FILE_INVALID_PATH;
+  }
+
+  if (aAttribs & WFA_SEARCH_INDEXED) {
+    dwAttrs &= ~FILE_ATTRIBUTE_NOT_CONTENT_INDEXED;
+  } else {
+    dwAttrs |= FILE_ATTRIBUTE_NOT_CONTENT_INDEXED;
+  }
+
+  if (aAttribs & WFA_READONLY) {
+    dwAttrs |= FILE_ATTRIBUTE_READONLY;
+  } else if ((aAttribs & WFA_READWRITE) &&
+             (dwAttrs & FILE_ATTRIBUTE_READONLY)) {
+    dwAttrs &= ~FILE_ATTRIBUTE_READONLY;
+  }
+
+  if (::SetFileAttributesW(mWorkingPath.get(), dwAttrs) == 0) {
+    return NS_ERROR_FAILURE;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLocalFile::SetShortcut(nsIFile* aTargetFile, nsIFile* aWorkingDir,
+                         const char16_t* aArgs, const char16_t* aDescription,
+                         nsIFile* aIconFile, int32_t aIconIndex) {
+  bool exists;
+  nsresult rv = Exists(&exists);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (!exists && !aTargetFile) {
+    return NS_ERROR_FILE_TARGET_DOES_NOT_EXIST;
+  }
+
+  nsAutoString targetPath;
+  if (aTargetFile) {
+    rv = aTargetFile->GetPath(targetPath);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  nsAutoString workingDirPath;
+  if (aWorkingDir) {
+    rv = aWorkingDir->GetPath(workingDirPath);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  nsAutoString iconPath;
+  if (aIconFile) {
+    rv = aIconFile->GetPath(iconPath);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+
+  RefPtr<IShellLinkW> shellLink;
+  RefPtr<IPersistFile> persistFile;
+  if (FAILED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER,
+                              IID_IShellLinkW, getter_AddRefs(shellLink))) ||
+      FAILED(shellLink->QueryInterface(IID_IPersistFile,
+                                       getter_AddRefs(persistFile)))) {
+    return NS_ERROR_FAILURE;
+  }
+
+  // When updating, unspecified values keep what the shortcut already has.
+  if (exists && FAILED(persistFile->Load(mWorkingPath.get(), STGM_READWRITE))) {
+    return NS_ERROR_FAILURE;
+  }
+  if (aTargetFile && FAILED(shellLink->SetPath(targetPath.get()))) {
+    return NS_ERROR_FAILURE;
+  }
+  if (aWorkingDir &&
+      FAILED(shellLink->SetWorkingDirectory(workingDirPath.get()))) {
+    return NS_ERROR_FAILURE;
+  }
+  if (aArgs && FAILED(shellLink->SetArguments(char16ptr_t(aArgs)))) {
+    return NS_ERROR_FAILURE;
+  }
+  if (aDescription &&
+      FAILED(shellLink->SetDescription(char16ptr_t(aDescription)))) {
+    return NS_ERROR_FAILURE;
+  }
+  if (aIconFile &&
+      FAILED(shellLink->SetIconLocation(iconPath.get(), aIconIndex))) {
+    return NS_ERROR_FAILURE;
+  }
+  if (FAILED(persistFile->Save(mWorkingPath.get(), TRUE))) {
+    return NS_ERROR_FAILURE;
+  }
+
+  if (aTargetFile) {
+    MakeDirty();
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLocalFile::GetNativeCanonicalPath(nsACString& aResult) {
+  EnsureShortPath();
+  return NS_CopyUnicodeToNative(mShortWorkingPath, aResult);
+}
+
+NS_IMETHODIMP
+nsLocalFile::GetNativePath(nsACString& aResult) {
+  nsAutoString tmp;
+  nsresult rv = GetPath(tmp);
+  if (NS_SUCCEEDED(rv)) {
+    rv = NS_CopyUnicodeToNative(tmp, aResult);
+  }
+  return rv;
 }
 
 NS_IMETHODIMP
@@ -3612,7 +3756,7 @@ nsLocalFile::HostPath(JSContext* aCx, dom::Promise** aPromise) {
 
 nsString nsLocalFile::NativePath() { return mWorkingPath; }
 
-nsCString nsIFile::HumanReadablePath() {
+nsCString nsIFile153::HumanReadablePath() {
   nsString path;
   DebugOnly<nsresult> rv = GetPath(path);
   MOZ_ASSERT(NS_SUCCEEDED(rv));
@@ -3734,7 +3878,7 @@ void nsLocalFile::EnsureShortPath() {
 }
 
 NS_IMPL_ISUPPORTS_INHERITED(nsDriveEnumerator, nsSimpleEnumerator,
-                            nsIDirectoryEnumerator)
+                            nsIDirectoryEnumerator, nsIDirectoryEnumerator153)
 
 nsDriveEnumerator::nsDriveEnumerator(bool aUseDOSDevicePathSyntax)
     : mUseDOSDevicePathSyntax(aUseDOSDevicePathSyntax) {}

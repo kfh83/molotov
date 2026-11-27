@@ -53,7 +53,7 @@ function cacheDirContainsMarker(marker) {
 }
 
 function dirContainsMarker(dir, marker) {
-  let entries = dir.directoryEntries;
+  let entries = dir.QueryInterface(Ci.nsIFile153).directoryEntries153;
   while (entries.hasMoreElements()) {
     let file = entries.nextFile;
     if (file.isDirectory()) {

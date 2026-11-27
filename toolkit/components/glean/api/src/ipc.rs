@@ -13,7 +13,10 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 #[cfg(feature = "with_gecko")]
-use {std::convert::TryInto, std::sync::atomic::AtomicU32, xpcom::interfaces::nsIXULRuntime};
+use {
+    std::convert::TryInto, std::sync::atomic::AtomicU32,
+    xpcom::interfaces::{nsIXULRuntime, nsIXULRuntime153},
+};
 
 use super::metrics::__glean_metric_maps;
 
@@ -132,13 +135,13 @@ fn register_process_shutdown(process_type: u32) {
         nsIXULRuntime::PROCESS_TYPE_GPU => {
             // GPU process shutdown is handled in GPUParent::ActorDestroy.
         }
-        nsIXULRuntime::PROCESS_TYPE_RDD => {
+        nsIXULRuntime153::PROCESS_TYPE_RDD => {
             // RDD process shutdown is handled in RDDParent::ActorDestroy.
         }
-        nsIXULRuntime::PROCESS_TYPE_SOCKET => {
+        nsIXULRuntime153::PROCESS_TYPE_SOCKET => {
             // Socket process shutdown is handled in SocketProcessChild::ActorDestroy.
         }
-        nsIXULRuntime::PROCESS_TYPE_UTILITY => {
+        nsIXULRuntime153::PROCESS_TYPE_UTILITY => {
             // Utility process shutdown is handled in UtilityProcessChild::ActorDestroy.
         }
         _ => {
