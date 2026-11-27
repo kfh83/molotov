@@ -36,7 +36,6 @@
 #include "nsIAboutModule.h"
 #include "nsILoadContext.h"
 #include "nsIURI.h"
-#include "nsIUUIDGenerator.h"
 #include "nsIWebNavigation.h"
 #include "nsLiteralString.h"
 #include "nsNetUtil.h"
@@ -630,12 +629,7 @@ nsresult IDBFactory::EnsureBackgroundActor() {
   if (threadLocal && threadLocal->mIndexedDBThreadLocal) {
     idbThreadLocal = threadLocal->mIndexedDBThreadLocal.get();
   } else {
-    nsCOMPtr<nsIUUIDGenerator> uuidGen =
-        do_GetService("@mozilla.org/uuid-generator;1");
-    MOZ_ASSERT(uuidGen);
-
-    nsID id{};
-    MOZ_ALWAYS_SUCCEEDS(uuidGen->GenerateUUIDInPlace(&id));
+    nsID id = nsID::GenerateUUID();
 
     newIDBThreadLocal = WrapUnique(new ThreadLocal(id));
     idbThreadLocal = newIDBThreadLocal.get();
