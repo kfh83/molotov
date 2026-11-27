@@ -1094,6 +1094,9 @@ class InterfaceAttributes:
         "builtinclass": (False, setbuiltinclass),
         "function": (False, setfunction),
         "object": (False, lambda self: True),
+        # Firefox 52 interfaces (nsIForcePendingChannel) say [noscript] for
+        # what an interface without [scriptable] already is.
+        "noscript": (False, lambda self: True),
         "main_process_scriptable_only": (False, setmain_process_scriptable_only),
         "rust_sync": (False, setrust_sync),
     }

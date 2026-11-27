@@ -199,6 +199,19 @@ attribute long bar;
             flags = {t["name"]: t["flags"] for t in jsonxpt.build_typelib(i)}
             self.assertEqual("builtinclass" in flags["foo"], builtin)
 
+    def testNoscriptInterface(self):
+        # Firefox 52's [noscript] on an interface means "not scriptable".
+        i = self.p.parse(
+            """
+        [scriptable, uuid(aaa)] interface nsISupports {};
+        [noscript, uuid(abc)] interface foo : nsISupports { void m(); };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+        names = [t["name"] for t in jsonxpt.build_typelib(i)]
+        self.assertNotIn("foo", names)
+
     def testScriptableNotXPCOM(self):
         # notxpcom/nostdcall members are allowed without builtinclass (Firefox
         # 52 declared them so), but the typelib marks the interface and its
