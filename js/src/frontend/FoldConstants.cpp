@@ -406,6 +406,7 @@ restart:
     case ParseNodeKind::ArrayCompExpr:
     case ParseNodeKind::ArrayPushStmt:
     case ParseNodeKind::ComprehensionForStmt:
+    case ParseNodeKind::GenCompExpr:
     case ParseNodeKind::ObjectExpr:
     case ParseNodeKind::PropertyNameExpr:
     case ParseNodeKind::DotExpr:

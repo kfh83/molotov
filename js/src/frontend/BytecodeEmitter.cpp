@@ -1032,6 +1032,7 @@ restart:
     case ParseNodeKind::ArrayCompExpr:
     case ParseNodeKind::ArrayPushStmt:
     case ParseNodeKind::ComprehensionForStmt:
+    case ParseNodeKind::GenCompExpr:
       *answer = true;
       return true;
 
@@ -13199,6 +13200,25 @@ bool BytecodeEmitter::emitTree(
         return false;
       }
       break;
+
+    case ParseNodeKind::GenCompExpr: {
+      // Firefox 52 generator comprehension: call the generator with the
+      // enclosing `this`.
+      BinaryNode* comp = &pn->as<BinaryNode>();
+      if (!emitTree(comp->left())) {
+        //          [stack] GENFN
+        return false;
+      }
+      if (!emitTree(comp->right())) {
+        //          [stack] GENFN THIS
+        return false;
+      }
+      if (!emitCall(JSOp::Call, 0, comp)) {
+        //          [stack] GENERATOR
+        return false;
+      }
+      break;
+    }
 
     case ParseNodeKind::ObjectExpr:
       if (!emitObject(&pn->as<ListNode>())) {

@@ -85,6 +85,7 @@ class FunctionBox;
   F(ArrayCompExpr, UnaryNode)                                             \
   F(ArrayPushStmt, UnaryNode)                                             \
   F(ComprehensionForStmt, UnaryNode)                                      \
+  F(GenCompExpr, BinaryNode)                                              \
   F(Elision, NullaryNode)                                                 \
   F(StatementList, ListNode)                                              \
   F(LabelStmt, LabeledStatement)                                          \

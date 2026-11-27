@@ -312,6 +312,11 @@ class FullParseHandler {
   }
 
  public:
+  // Firefox 52 generator comprehension: |fun| called with |thisNode|.
+  BinaryNodeResult newGeneratorComprehension(Node fun, Node thisNode) {
+    return newBinary(ParseNodeKind::GenCompExpr, fun, thisNode);
+  }
+
   NodeResult appendOrCreateList(ParseNodeKind kind, Node left, Node right,
                                 ParseContext* pc) {
     return ParseNode::appendOrCreateList(kind, left, right, this, pc);

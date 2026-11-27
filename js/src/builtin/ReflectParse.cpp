@@ -617,7 +617,8 @@ class NodeBuilder {
                                      MutableHandleValue dst);
 
   [[nodiscard]] bool comprehensionExpression(HandleValue body,
-                                             NodeVector& blocks, TokenPos* pos,
+                                             NodeVector& blocks, bool generator,
+                                             TokenPos* pos,
                                              MutableHandleValue dst);
 
   [[nodiscard]] bool templateLiteral(NodeVector& elts, TokenPos* pos,
@@ -1085,7 +1086,7 @@ bool NodeBuilder::comprehensionIf(HandleValue test, TokenPos* pos,
 }
 
 bool NodeBuilder::comprehensionExpression(HandleValue body, NodeVector& blocks,
-                                          TokenPos* pos,
+                                          bool generator, TokenPos* pos,
                                           MutableHandleValue dst) {
   RootedValue array(cx);
   if (!newArray(blocks, &array)) {
@@ -1095,8 +1096,9 @@ bool NodeBuilder::comprehensionExpression(HandleValue body, NodeVector& blocks,
   if (!atomValue("modern", &style)) {
     return false;
   }
-  return newNode(AST_COMP_EXPR, pos, "body", body, "blocks", array, "filter",
-                 NullHandleValue, "style", style, dst);
+  return newNode(generator ? AST_GENERATOR_EXPR : AST_COMP_EXPR, pos, "body",
+                 body, "blocks", array, "filter", NullHandleValue, "style",
+                 style, dst);
 }
 
 bool NodeBuilder::templateLiteral(NodeVector& elts, TokenPos* pos,
@@ -1501,7 +1503,7 @@ class ASTSerializer {
   bool exportSpecifier(BinaryNode* exportSpec, MutableHandleValue dst);
   bool exportNamespaceSpecifier(UnaryNode* exportSpec, MutableHandleValue dst);
   bool classDefinition(ClassNode* pn, bool expr, MutableHandleValue dst);
-  bool comprehension(UnaryNode* comp, MutableHandleValue dst);
+  bool comprehension(ParseNode* comp, MutableHandleValue dst);
   bool importAttributes(ListNode* attributeList, NodeVector& attributes);
 
   bool optStatement(ParseNode* pn, MutableHandleValue dst) {
@@ -2290,9 +2292,18 @@ bool ASTSerializer::forIn(ForNode* loop, ParseNode* iterExpr, HandleValue var,
          builder.forInStatement(var, expr, stmt, &loop->pn_pos, dst);
 }
 
-bool ASTSerializer::comprehension(UnaryNode* comp, MutableHandleValue dst) {
+bool ASTSerializer::comprehension(ParseNode* comp, MutableHandleValue dst) {
+  bool generator = comp->isKind(ParseNodeKind::GenCompExpr);
+  ParseNode* next;
+  if (generator) {
+    // The generator's body: its initial yield, then the comprehension.
+    FunctionNode* fun = &comp->as<BinaryNode>().left()->as<FunctionNode>();
+    ListNode* stmts = &fun->body()->body()->scopeBody()->as<ListNode>();
+    next = stmts->last();
+  } else {
+    next = comp->as<UnaryNode>().kid();
+  }
   NodeVector blocks(cx);
-  ParseNode* next = comp->kid();
   while (true) {
     if (next->isKind(ParseNodeKind::ComprehensionForStmt)) {
       ForNode* loop = &next->as<UnaryNode>()
@@ -2324,10 +2335,20 @@ bool ASTSerializer::comprehension(UnaryNode* comp, MutableHandleValue dst) {
     }
   }
 
-  LOCAL_ASSERT(next->isKind(ParseNodeKind::ArrayPushStmt));
   RootedValue body(cx);
-  return expression(next->as<UnaryNode>().kid(), &body) &&
-         builder.comprehensionExpression(body, blocks, &comp->pn_pos, dst);
+  ParseNode* bodyExpr;
+  if (generator) {
+    LOCAL_ASSERT(next->isKind(ParseNodeKind::ExpressionStmt));
+    ParseNode* yieldExpr = next->as<UnaryNode>().kid();
+    LOCAL_ASSERT(yieldExpr->isKind(ParseNodeKind::YieldExpr));
+    bodyExpr = yieldExpr->as<UnaryNode>().kid();
+  } else {
+    LOCAL_ASSERT(next->isKind(ParseNodeKind::ArrayPushStmt));
+    bodyExpr = next->as<UnaryNode>().kid();
+  }
+  return expression(bodyExpr, &body) &&
+         builder.comprehensionExpression(body, blocks, generator,
+                                         &comp->pn_pos, dst);
 }
 
 bool ASTSerializer::classDefinition(ClassNode* pn, bool expr,
@@ -3219,7 +3240,8 @@ bool ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst) {
     }
 
     case ParseNodeKind::ArrayCompExpr:
-      return comprehension(&pn->as<UnaryNode>(), dst);
+    case ParseNodeKind::GenCompExpr:
+      return comprehension(pn, dst);
 
     case ParseNodeKind::Spread: {
       RootedValue expr(cx);

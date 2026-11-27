@@ -7319,7 +7319,7 @@ GeneralParser<ParseHandler, Unit>::arrayComprehension(
   uint32_t begin = pos().begin;
 
   tokenStream.consumeKnownToken(TokenKind::For, TokenStream::SlashIsRegExp);
-  Node inner = MOZ_TRY(comprehensionFor(yieldHandling));
+  Node inner = MOZ_TRY(comprehensionFor(yieldHandling, false));
 
   if (!mustMatchToken(TokenKind::RightBracket,
                       JSMSG_BRACKET_AFTER_ARRAY_COMPREHENSION)) {
@@ -7332,10 +7332,107 @@ GeneralParser<ParseHandler, Unit>::arrayComprehension(
   return comp;
 }
 
+// As in Firefox 52, an anonymous generator called with the enclosing `this`.
+template <class ParseHandler, typename Unit>
+typename ParseHandler::NodeResult
+GeneralParser<ParseHandler, Unit>::generatorComprehension(uint32_t begin) {
+  MOZ_ASSERT(anyChars.isCurrentTokenType(TokenKind::For));
+
+  if (!abortIfSyntaxParser()) {
+    return errorResult();
+  }
+
+  NameNodeType thisName = null();
+  if (pc_->sc()->hasFunctionThisBinding()) {
+    thisName = MOZ_TRY(newThisName());
+  }
+  Node thisNode = MOZ_TRY(handler_.newThisLiteral(pos(), thisName));
+
+  FunctionSyntaxKind syntaxKind = FunctionSyntaxKind::Expression;
+  GeneratorKind generatorKind = GeneratorKind::Generator;
+  FunctionAsyncKind asyncKind = FunctionAsyncKind::SyncFunction;
+  FunctionFlags flags = InitialFunctionFlags(syntaxKind, generatorKind,
+                                             asyncKind, /* isSelfHosting */ false);
+
+  FunctionNodeType funNode = MOZ_TRY(handler_.newFunction(syntaxKind, pos()));
+  Directives directives(pc_);
+  FunctionBox* funbox =
+      newFunctionBox(funNode, TaggedParserAtomIndex::null(), flags, begin,
+                     directives, generatorKind, asyncKind);
+  if (!funbox) {
+    return errorResult();
+  }
+  funbox->initWithEnclosingParseContext(pc_, syntaxKind);
+  setFunctionStartAtCurrentToken(funbox);
+
+  ParseContext* outerpc = pc_;
+  SourceParseContext funpc(this, funbox, /* newDirectives = */ nullptr);
+  if (!funpc.init()) {
+    return errorResult();
+  }
+  pc_->functionScope().useAsVarScope(pc_);
+
+  uint32_t startYieldOffset = pc_->lastYieldOffset;
+  ListNodeType stmtList = MOZ_TRY(handler_.newStatementList(pos()));
+  Node comp = MOZ_TRY(comprehensionFor(YieldIsKeyword, true));
+  if (pc_->lastYieldOffset != startYieldOffset) {
+    errorAt(pc_->lastYieldOffset, JSMSG_BAD_GENEXP_BODY, "yield");
+    return errorResult();
+  }
+  if (pc_->numberOfArgumentsNames > 0) {
+    error(JSMSG_BAD_GENEXP_BODY, "arguments");
+    return errorResult();
+  }
+  if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_IN_PAREN)) {
+    return errorResult();
+  }
+  handler_.addStatementToList(stmtList, comp);
+
+  if (!pc_->declareDotGeneratorName()) {
+    return errorResult();
+  }
+  NameNodeType generator = MOZ_TRY(newDotGeneratorName());
+  if (!handler_.prependInitialYield(stmtList, generator)) {
+    return errorResult();
+  }
+  bool canSkipLazyClosedOverBindings = handler_.reuseClosedOverBindings();
+  if (!pc_->declareFunctionArgumentsObject(usedNames_,
+                                           canSkipLazyClosedOverBindings) ||
+      !pc_->declareFunctionThis(usedNames_, canSkipLazyClosedOverBindings) ||
+      !pc_->declareNewTarget(usedNames_, canSkipLazyClosedOverBindings)) {
+    return errorResult();
+  }
+  LexicalScopeNodeType body = MOZ_TRY(finishLexicalScope(
+      pc_->varScope(), stmtList, ScopeKind::FunctionLexical));
+
+  TokenPos wholePos(begin, pos().end);
+  ParamsBodyNodeType argsbody = MOZ_TRY(handler_.newParamsBody(wholePos));
+  handler_.setFunctionFormalParametersAndBody(funNode, argsbody);
+  funbox->setArgCount(0);
+  setFunctionEndFromCurrentToken(funbox);
+  handler_.setBeginPosition(funNode, begin);
+  handler_.setEndPosition(body, pos().end);
+  handler_.setEndPosition(funNode, pos().end);
+  handler_.setFunctionBody(funNode, body);
+
+  if (!finishFunction()) {
+    return errorResult();
+  }
+  if (!leaveInnerFunction(outerpc)) {
+    return errorResult();
+  }
+
+  BinaryNodeType call =
+      MOZ_TRY(handler_.newGeneratorComprehension(funNode, thisNode));
+  handler_.setBeginPosition(call, begin);
+  handler_.setEndPosition(call, pos().end);
+  return call;
+}
+
 template <class ParseHandler, typename Unit>
 typename ParseHandler::NodeResult
 GeneralParser<ParseHandler, Unit>::comprehensionFor(
-    YieldHandling yieldHandling) {
+    YieldHandling yieldHandling, bool generator) {
   MOZ_ASSERT(anyChars.isCurrentTokenType(TokenKind::For));
   uint32_t begin = pos().begin;
 
@@ -7396,7 +7493,7 @@ GeneralParser<ParseHandler, Unit>::comprehensionFor(
       MOZ_TRY(handler_.newDeclarationList(ParseNodeKind::LetDecl, namePos));
   handler_.addList(decl, binding);
 
-  Node tail = MOZ_TRY(comprehensionTail(yieldHandling));
+  Node tail = MOZ_TRY(comprehensionTail(yieldHandling, generator));
 
   TernaryNodeType forHead = MOZ_TRY(handler_.newForInOrOfHead(
       ParseNodeKind::ForOf, decl, iterated, headPos));
@@ -7411,7 +7508,7 @@ GeneralParser<ParseHandler, Unit>::comprehensionFor(
 template <class ParseHandler, typename Unit>
 typename ParseHandler::NodeResult
 GeneralParser<ParseHandler, Unit>::comprehensionTail(
-    YieldHandling yieldHandling) {
+    YieldHandling yieldHandling, bool generator) {
   AutoCheckRecursionLimit recursion(this->fc_);
   if (!recursion.check(this->fc_)) {
     return errorResult();
@@ -7423,7 +7520,7 @@ GeneralParser<ParseHandler, Unit>::comprehensionTail(
     return errorResult();
   }
   if (matched) {
-    return comprehensionFor(yieldHandling);
+    return comprehensionFor(yieldHandling, generator);
   }
 
   if (!tokenStream.matchToken(&matched, TokenKind::If,
@@ -7440,7 +7537,7 @@ GeneralParser<ParseHandler, Unit>::comprehensionTail(
     if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_AFTER_COND)) {
       return errorResult();
     }
-    Node then = MOZ_TRY(comprehensionTail(yieldHandling));
+    Node then = MOZ_TRY(comprehensionTail(yieldHandling, generator));
     return handler_.newIfStatement(begin, cond, then, null());
   }
 
@@ -7450,6 +7547,11 @@ GeneralParser<ParseHandler, Unit>::comprehensionTail(
   }
   Node body =
       MOZ_TRY(assignExpr(InAllowed, yieldHandling, TripledotProhibited));
+  if (generator) {
+    UnaryNodeType yieldNode =
+        MOZ_TRY(handler_.newYieldExpression(begin, body));
+    return handler_.newExprStatement(yieldNode, pos().end);
+  }
   return handler_.newUnary(ParseNodeKind::ArrayPushStmt, begin, body);
 }
 
@@ -13052,6 +13154,13 @@ GeneralParser<ParseHandler, Unit>::primaryExpr(
       TokenKind next;
       if (!tokenStream.peekToken(&next, TokenStream::SlashIsRegExp)) {
         return errorResult();
+      }
+
+      if (next == TokenKind::For && options().legacyChromeSyntax()) {
+        uint32_t begin = pos().begin;
+        tokenStream.consumeKnownToken(TokenKind::For,
+                                      TokenStream::SlashIsRegExp);
+        return generatorComprehension(begin);
       }
 
       if (next == TokenKind::RightParen) {

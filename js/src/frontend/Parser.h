@@ -1201,11 +1201,13 @@ class MOZ_STACK_CLASS GeneralParser : public PerHandlerParser<ParseHandler> {
   bool canBecomeLegacyGenerator();
   bool becomeLegacyGenerator();
   void reportLegacyGeneratorReturn(uint32_t offset);
-  // Firefox 52 array comprehensions, `[for (x of y) if (c) e]`, under
-  // CompileOptions::legacyChromeSyntax.
+  // Firefox 52 comprehensions under CompileOptions::legacyChromeSyntax:
+  // `[for (x of y) if (c) e]` and generator comprehensions `(for (x of y) e)`.
+  // |generator| makes the innermost tail `yield e;` instead of an array push.
   UnaryNodeResult arrayComprehension(YieldHandling yieldHandling);
-  NodeResult comprehensionFor(YieldHandling yieldHandling);
-  NodeResult comprehensionTail(YieldHandling yieldHandling);
+  NodeResult generatorComprehension(uint32_t begin);
+  NodeResult comprehensionFor(YieldHandling yieldHandling, bool generator);
+  NodeResult comprehensionTail(YieldHandling yieldHandling, bool generator);
   NodeResult condExpr(InHandling inHandling, YieldHandling yieldHandling,
                       TripledotHandling tripledotHandling,
                       PossibleError* possibleError, InvokedPrediction invoked);

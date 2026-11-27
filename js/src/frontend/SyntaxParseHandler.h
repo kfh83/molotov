@@ -382,6 +382,9 @@ class SyntaxParseHandler {
   BinaryNodeResult newPropertyDefinition(Node key, Node val) {
     return NodeGeneric;
   }
+  BinaryNodeResult newGeneratorComprehension(Node fun, Node thisNode) {
+    return NodeGeneric;
+  }
   void addPropertyDefinition(ListNodeType literal, BinaryNodeType propdef) {}
   [[nodiscard]] bool addPropertyDefinition(ListNodeType literal, Node key,
                                            Node expr) {
