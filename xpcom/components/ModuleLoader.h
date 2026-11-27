@@ -27,7 +27,7 @@ namespace mozilla {
 class ModuleLoader : public nsISupports
 {
 public:
-  NS_DECLARE_STATIC_IID_ACCESSOR(MOZILLA_MODULELOADER_PSEUDO_IID)
+  NS_INLINE_DECL_STATIC_IID(MOZILLA_MODULELOADER_PSEUDO_IID)
 
   /**
    * Return the module for a specified file. The caller should cache
@@ -37,7 +37,6 @@ public:
    */
   virtual const Module* LoadModule(mozilla::FileLocation& aFile) = 0;
 };
-NS_DEFINE_STATIC_IID_ACCESSOR(ModuleLoader, MOZILLA_MODULELOADER_PSEUDO_IID)
 
 } // namespace mozilla
 
