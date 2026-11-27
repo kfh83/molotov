@@ -299,6 +299,8 @@ skip-if = [
 
 ["test_isProxy.js"]
 
+["test_js_implementable_interfaces.js"]
+
 ["test_js_memory_telemetry.js"]
 
 ["test_js_weak_references.js"]
