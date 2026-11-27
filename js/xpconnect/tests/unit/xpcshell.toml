@@ -95,6 +95,7 @@ support-files = [
   "component_legacy.manifest",
   "component_legacy_no_factory.js",
   "legacy_syntax.jsm",
+  "classname_scope.jsm",
 ]
 
 ["test_Cu_reportError_column.js"]
@@ -200,6 +201,13 @@ support-files = [
 ["test_callFunctionWithAsyncStack.js"]
 
 ["test_cenums.js"]
+
+["test_classname_tostring.js"]
+
+["test_classname_tostring_reuse.js"]
+prefs = [
+  "jsloader.reuseGlobal=true",
+]
 
 ["test_compileScript.js"]
 

@@ -31,7 +31,7 @@ SystemGlobal::SystemGlobal()
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME SystemGlobal
-#define XPC_MAP_QUOTED_CLASSNAME "SystemGlobal"
+#define XPC_MAP_QUOTED_CLASSNAME "BackstagePass"
 #define XPC_MAP_FLAGS                                               \
   (XPC_SCRIPTABLE_WANT_RESOLVE | XPC_SCRIPTABLE_WANT_NEWENUMERATE | \
    XPC_SCRIPTABLE_WANT_FINALIZE | XPC_SCRIPTABLE_WANT_PRECREATE |   \
@@ -159,7 +159,7 @@ SystemGlobal::GetContractID(nsACString& aContractID) {
 
 NS_IMETHODIMP
 SystemGlobal::GetClassDescription(nsACString& aClassDescription) {
-  aClassDescription.AssignLiteral("SystemGlobal");
+  aClassDescription.AssignLiteral("BackstagePass");
   return NS_OK;
 }
 
