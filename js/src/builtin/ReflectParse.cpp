@@ -610,6 +610,16 @@ class NodeBuilder {
   [[nodiscard]] bool arrayExpression(NodeVector& elts, TokenPos* pos,
                                      MutableHandleValue dst);
 
+  [[nodiscard]] bool comprehensionBlock(HandleValue patt, HandleValue src,
+                                        TokenPos* pos, MutableHandleValue dst);
+
+  [[nodiscard]] bool comprehensionIf(HandleValue test, TokenPos* pos,
+                                     MutableHandleValue dst);
+
+  [[nodiscard]] bool comprehensionExpression(HandleValue body,
+                                             NodeVector& blocks, TokenPos* pos,
+                                             MutableHandleValue dst);
+
   [[nodiscard]] bool templateLiteral(NodeVector& elts, TokenPos* pos,
                                      MutableHandleValue dst);
 
@@ -1061,6 +1071,34 @@ bool NodeBuilder::taggedTemplate(HandleValue callee, NodeVector& args,
                  dst);
 }
 
+bool NodeBuilder::comprehensionBlock(HandleValue patt, HandleValue src,
+                                     TokenPos* pos, MutableHandleValue dst) {
+  RootedValue isForEach(cx, BooleanValue(false));
+  RootedValue isForOf(cx, BooleanValue(true));
+  return newNode(AST_COMP_BLOCK, pos, "left", patt, "right", src, "each",
+                 isForEach, "of", isForOf, dst);
+}
+
+bool NodeBuilder::comprehensionIf(HandleValue test, TokenPos* pos,
+                                  MutableHandleValue dst) {
+  return newNode(AST_COMP_IF, pos, "test", test, dst);
+}
+
+bool NodeBuilder::comprehensionExpression(HandleValue body, NodeVector& blocks,
+                                          TokenPos* pos,
+                                          MutableHandleValue dst) {
+  RootedValue array(cx);
+  if (!newArray(blocks, &array)) {
+    return false;
+  }
+  RootedValue style(cx);
+  if (!atomValue("modern", &style)) {
+    return false;
+  }
+  return newNode(AST_COMP_EXPR, pos, "body", body, "blocks", array, "filter",
+                 NullHandleValue, "style", style, dst);
+}
+
 bool NodeBuilder::templateLiteral(NodeVector& elts, TokenPos* pos,
                                   MutableHandleValue dst) {
   return listNode(AST_TEMPLATE_LITERAL, "elements", elts, pos, dst);
@@ -1463,6 +1501,7 @@ class ASTSerializer {
   bool exportSpecifier(BinaryNode* exportSpec, MutableHandleValue dst);
   bool exportNamespaceSpecifier(UnaryNode* exportSpec, MutableHandleValue dst);
   bool classDefinition(ClassNode* pn, bool expr, MutableHandleValue dst);
+  bool comprehension(UnaryNode* comp, MutableHandleValue dst);
   bool importAttributes(ListNode* attributeList, NodeVector& attributes);
 
   bool optStatement(ParseNode* pn, MutableHandleValue dst) {
@@ -2249,6 +2288,46 @@ bool ASTSerializer::forIn(ForNode* loop, ParseNode* iterExpr, HandleValue var,
 
   return expression(iterExpr, &expr) &&
          builder.forInStatement(var, expr, stmt, &loop->pn_pos, dst);
+}
+
+bool ASTSerializer::comprehension(UnaryNode* comp, MutableHandleValue dst) {
+  NodeVector blocks(cx);
+  ParseNode* next = comp->kid();
+  while (true) {
+    if (next->isKind(ParseNodeKind::ComprehensionForStmt)) {
+      ForNode* loop = &next->as<UnaryNode>()
+                           .kid()
+                           ->as<LexicalScopeNode>()
+                           .scopeBody()
+                           ->as<ForNode>();
+      TernaryNode* head = loop->head();
+      LOCAL_ASSERT(head->isKind(ParseNodeKind::ForOf));
+      ListNode* decl = &head->kid1()->as<ListNode>();
+      RootedValue patt(cx), src(cx), block(cx);
+      if (!pattern(decl->head(), &patt) || !expression(head->kid3(), &src) ||
+          !builder.comprehensionBlock(patt, src, &head->pn_pos, &block) ||
+          !blocks.append(block)) {
+        return false;
+      }
+      next = loop->body();
+    } else if (next->isKind(ParseNodeKind::IfStmt)) {
+      TernaryNode* ifNode = &next->as<TernaryNode>();
+      RootedValue test(cx), compIf(cx);
+      if (!expression(ifNode->kid1(), &test) ||
+          !builder.comprehensionIf(test, &ifNode->pn_pos, &compIf) ||
+          !blocks.append(compIf)) {
+        return false;
+      }
+      next = ifNode->kid2();
+    } else {
+      break;
+    }
+  }
+
+  LOCAL_ASSERT(next->isKind(ParseNodeKind::ArrayPushStmt));
+  RootedValue body(cx);
+  return expression(next->as<UnaryNode>().kid(), &body) &&
+         builder.comprehensionExpression(body, blocks, &comp->pn_pos, dst);
 }
 
 bool ASTSerializer::classDefinition(ClassNode* pn, bool expr,
@@ -3138,6 +3217,9 @@ bool ASTSerializer::expression(ParseNode* pn, MutableHandleValue dst) {
 
       return builder.arrayExpression(elts, &array->pn_pos, dst);
     }
+
+    case ParseNodeKind::ArrayCompExpr:
+      return comprehension(&pn->as<UnaryNode>(), dst);
 
     case ParseNodeKind::Spread: {
       RootedValue expr(cx);

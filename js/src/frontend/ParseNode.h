@@ -82,6 +82,9 @@ class FunctionBox;
   F(OptionalPrivateMemberExpr, OptionalPrivateMemberAccess)               \
   F(OptionalCallExpr, CallNode)                                           \
   F(ArrayExpr, ListNode)                                                  \
+  F(ArrayCompExpr, UnaryNode)                                             \
+  F(ArrayPushStmt, UnaryNode)                                             \
+  F(ComprehensionForStmt, UnaryNode)                                      \
   F(Elision, NullaryNode)                                                 \
   F(StatementList, ListNode)                                              \
   F(LabelStmt, LabeledStatement)                                          \

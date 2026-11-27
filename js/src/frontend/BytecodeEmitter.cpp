@@ -1029,6 +1029,12 @@ restart:
       *answer = true;
       return true;
 
+    case ParseNodeKind::ArrayCompExpr:
+    case ParseNodeKind::ArrayPushStmt:
+    case ParseNodeKind::ComprehensionForStmt:
+      *answer = true;
+      return true;
+
     case ParseNodeKind::SetThis:
       MOZ_ASSERT(pn->is<BinaryNode>());
       *answer = true;
@@ -11464,6 +11470,111 @@ MOZ_NEVER_INLINE bool BytecodeEmitter::emitObject(ListNode* objNode) {
   return true;
 }
 
+bool BytecodeEmitter::emitArrayComprehension(UnaryNode* comp) {
+  if (!emitUint32Operand(JSOp::NewArray, 0)) {
+    //              [stack] ARR
+    return false;
+  }
+
+  int32_t savedDepth = arrayCompDepth;
+  arrayCompDepth = bytecodeSection().stackDepth() - 1;
+  if (!emitTree(comp->kid())) {
+    //              [stack] ARR
+    return false;
+  }
+  arrayCompDepth = savedDepth;
+  return true;
+}
+
+// Like emitForOf for `for (let x of iterated)`, except that, as in Firefox 52,
+// the iterated expression is evaluated outside the binding's scope.
+bool BytecodeEmitter::emitComprehensionFor(UnaryNode* compFor) {
+  LexicalScopeNode* scopeNode = &compFor->kid()->as<LexicalScopeNode>();
+  ForNode* loop = &scopeNode->scopeBody()->as<ForNode>();
+  TernaryNode* head = loop->head();
+  ParseNode* iterated = head->kid3();
+
+  {
+    TDZCheckCache tdzCache(this);
+    if (!updateSourceCoordNotes(iterated->pn_pos.begin)) {
+      return false;
+    }
+    if (!emitIterable(iterated, SelfHostedIter::Deny)) {
+      //            [stack] ITERABLE
+      return false;
+    }
+  }
+
+  LexicalScopeEmitter lse(this);
+  if (!lse.emitScope(ScopeKind::Lexical, scopeNode->scopeBindings()
+#ifdef ENABLE_EXPLICIT_RESOURCE_MANAGEMENT
+                                             ,
+                     BlockKind::ForOf
+#endif
+                     )) {
+    return false;
+  }
+
+  ForOfEmitter forOf(this, &lse.emitterScope(), SelfHostedIter::Deny,
+                     IteratorKind::Sync
+#ifdef ENABLE_EXPLICIT_RESOURCE_MANAGEMENT
+                     ,
+                     ForOfEmitter::HeadUsingDeclarationKind::None
+#endif
+  );
+  if (!forOf.emitIterated()) {
+    return false;
+  }
+  if (!forOf.emitInitialize(head->pn_pos.begin)) {
+    //              [stack] NEXT ITER VALUE
+    return false;
+  }
+  if (!emitInitializeForInOrOfTarget(head)) {
+    //              [stack] NEXT ITER VALUE
+    return false;
+  }
+  if (!forOf.emitBody()) {
+    //              [stack] NEXT ITER UNDEF
+    return false;
+  }
+  if (!emitTree(loop->body())) {
+    //              [stack] NEXT ITER UNDEF
+    return false;
+  }
+  if (!forOf.emitEnd(iterated->pn_pos.begin)) {
+    //              [stack]
+    return false;
+  }
+  return lse.emitEnd();
+}
+
+bool BytecodeEmitter::emitArrayPush(UnaryNode* push) {
+  MOZ_ASSERT(arrayCompDepth >= 0);
+  if (!emitDupAt(bytecodeSection().stackDepth() - 1 - arrayCompDepth)) {
+    //              [stack] ARR ... ARR
+    return false;
+  }
+  if (!emit1(JSOp::Dup)) {
+    //              [stack] ARR ... ARR ARR
+    return false;
+  }
+  if (!emitAtomOp(JSOp::GetProp,
+                  TaggedParserAtomIndex::WellKnown::length())) {
+    //              [stack] ARR ... ARR LENGTH
+    return false;
+  }
+  if (!emitTree(push->kid())) {
+    //              [stack] ARR ... ARR LENGTH VALUE
+    return false;
+  }
+  if (!emit1(JSOp::InitElemInc)) {
+    //              [stack] ARR ... ARR LENGTH+1
+    return false;
+  }
+  return emitPopN(2);
+  //                [stack] ARR ...
+}
+
 bool BytecodeEmitter::emitArrayLiteral(ListNode* array) {
   // Emit JSOp::Object if the array consists entirely of primitive values and we
   // are in a singleton context.
@@ -12979,6 +13090,24 @@ bool BytecodeEmitter::emitTree(
 
     case ParseNodeKind::ArrayExpr:
       if (!emitArrayLiteral(&pn->as<ListNode>())) {
+        return false;
+      }
+      break;
+
+    case ParseNodeKind::ArrayCompExpr:
+      if (!emitArrayComprehension(&pn->as<UnaryNode>())) {
+        return false;
+      }
+      break;
+
+    case ParseNodeKind::ArrayPushStmt:
+      if (!emitArrayPush(&pn->as<UnaryNode>())) {
+        return false;
+      }
+      break;
+
+    case ParseNodeKind::ComprehensionForStmt:
+      if (!emitComprehensionFor(&pn->as<UnaryNode>())) {
         return false;
       }
       break;

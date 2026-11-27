@@ -246,6 +246,9 @@ struct MOZ_STACK_CLASS BytecodeEmitter {
 
   uint32_t maxFixedSlots = 0; /* maximum number of fixed frame slots so far */
 
+  // Stack slot of the array built by the innermost array comprehension, or -1.
+  int32_t arrayCompDepth = -1;
+
   // Index into scopeList of the body scope.
   GCThingIndex bodyScopeIndex = ScopeNote::NoScopeIndex;
 
@@ -625,6 +628,9 @@ struct MOZ_STACK_CLASS BytecodeEmitter {
   [[nodiscard]] bool emitStringOp(JSOp op, GCThingIndex atomIndex);
 
   [[nodiscard]] bool emitArrayLiteral(ListNode* array);
+  [[nodiscard]] bool emitArrayComprehension(UnaryNode* comp);
+  [[nodiscard]] bool emitComprehensionFor(UnaryNode* compFor);
+  [[nodiscard]] bool emitArrayPush(UnaryNode* push);
   [[nodiscard]] bool emitArray(ListNode* array);
   [[nodiscard]] bool emitSpreadIntoArray(UnaryNode* elem);
 

@@ -403,6 +403,9 @@ restart:
     case ParseNodeKind::PowAssignExpr:
     case ParseNodeKind::CommaExpr:
     case ParseNodeKind::ArrayExpr:
+    case ParseNodeKind::ArrayCompExpr:
+    case ParseNodeKind::ArrayPushStmt:
+    case ParseNodeKind::ComprehensionForStmt:
     case ParseNodeKind::ObjectExpr:
     case ParseNodeKind::PropertyNameExpr:
     case ParseNodeKind::DotExpr:

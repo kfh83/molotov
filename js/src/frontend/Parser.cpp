@@ -7276,6 +7276,148 @@ void GeneralParser<ParseHandler, Unit>::reportLegacyGeneratorReturn(
 }
 
 template <class ParseHandler, typename Unit>
+typename ParseHandler::UnaryNodeResult
+GeneralParser<ParseHandler, Unit>::arrayComprehension(
+    YieldHandling yieldHandling) {
+  MOZ_ASSERT(anyChars.isCurrentTokenType(TokenKind::LeftBracket));
+  uint32_t begin = pos().begin;
+
+  tokenStream.consumeKnownToken(TokenKind::For, TokenStream::SlashIsRegExp);
+  Node inner = MOZ_TRY(comprehensionFor(yieldHandling));
+
+  if (!mustMatchToken(TokenKind::RightBracket,
+                      JSMSG_BRACKET_AFTER_ARRAY_COMPREHENSION)) {
+    return errorResult();
+  }
+
+  UnaryNodeType comp =
+      MOZ_TRY(handler_.newUnary(ParseNodeKind::ArrayCompExpr, begin, inner));
+  handler_.setEndPosition(comp, pos().end);
+  return comp;
+}
+
+template <class ParseHandler, typename Unit>
+typename ParseHandler::NodeResult
+GeneralParser<ParseHandler, Unit>::comprehensionFor(
+    YieldHandling yieldHandling) {
+  MOZ_ASSERT(anyChars.isCurrentTokenType(TokenKind::For));
+  uint32_t begin = pos().begin;
+
+  if (!mustMatchToken(TokenKind::LeftParen, JSMSG_PAREN_AFTER_FOR)) {
+    return errorResult();
+  }
+
+  TokenKind tt;
+  if (!tokenStream.getToken(&tt)) {
+    return errorResult();
+  }
+  if (tt == TokenKind::Let) {
+    error(JSMSG_LET_COMP_BINDING);
+    return errorResult();
+  }
+  if (!TokenKindIsPossibleIdentifier(tt)) {
+    error(JSMSG_NO_VARIABLE_NAME, TokenKindToDesc(tt));
+    return errorResult();
+  }
+  TaggedParserAtomIndex name = bindingIdentifier(yieldHandling);
+  if (!name) {
+    return errorResult();
+  }
+  TokenPos namePos = pos();
+  NameNodeType binding = MOZ_TRY(newName(name));
+
+  bool matched;
+  if (!tokenStream.matchToken(&matched, TokenKind::Of)) {
+    return errorResult();
+  }
+  if (!matched) {
+    error(JSMSG_OF_AFTER_FOR_NAME);
+    return errorResult();
+  }
+
+  Node iterated =
+      MOZ_TRY(assignExpr(InAllowed, yieldHandling, TripledotProhibited));
+
+  if (!mustMatchToken(TokenKind::RightParen,
+                      JSMSG_PAREN_AFTER_FOR_OF_ITERABLE)) {
+    return errorResult();
+  }
+  TokenPos headPos(begin, pos().end);
+
+  ParseContext::Scope scope(this);
+  if (!scope.init(pc_)) {
+    return errorResult();
+  }
+  {
+    ParseContext::Statement forHeadStmt(pc_,
+                                        StatementKind::ForLoopLexicalHead);
+    if (!noteDeclaredName(name, DeclarationKind::Let, namePos)) {
+      return errorResult();
+    }
+  }
+
+  DeclarationListNodeType decl =
+      MOZ_TRY(handler_.newDeclarationList(ParseNodeKind::LetDecl, namePos));
+  handler_.addList(decl, binding);
+
+  Node tail = MOZ_TRY(comprehensionTail(yieldHandling));
+
+  TernaryNodeType forHead = MOZ_TRY(handler_.newForInOrOfHead(
+      ParseNodeKind::ForOf, decl, iterated, headPos));
+  ForNodeType forLoop =
+      MOZ_TRY(handler_.newForStatement(begin, forHead, tail, 0));
+  LexicalScopeNodeType forScope =
+      MOZ_TRY(finishLexicalScope(scope, forLoop));
+  return handler_.newUnary(ParseNodeKind::ComprehensionForStmt, begin,
+                           forScope);
+}
+
+template <class ParseHandler, typename Unit>
+typename ParseHandler::NodeResult
+GeneralParser<ParseHandler, Unit>::comprehensionTail(
+    YieldHandling yieldHandling) {
+  AutoCheckRecursionLimit recursion(this->fc_);
+  if (!recursion.check(this->fc_)) {
+    return errorResult();
+  }
+
+  bool matched;
+  if (!tokenStream.matchToken(&matched, TokenKind::For,
+                              TokenStream::SlashIsRegExp)) {
+    return errorResult();
+  }
+  if (matched) {
+    return comprehensionFor(yieldHandling);
+  }
+
+  if (!tokenStream.matchToken(&matched, TokenKind::If,
+                              TokenStream::SlashIsRegExp)) {
+    return errorResult();
+  }
+  if (matched) {
+    uint32_t begin = pos().begin;
+    if (!mustMatchToken(TokenKind::LeftParen, JSMSG_PAREN_BEFORE_COND)) {
+      return errorResult();
+    }
+    Node cond =
+        MOZ_TRY(assignExpr(InAllowed, yieldHandling, TripledotProhibited));
+    if (!mustMatchToken(TokenKind::RightParen, JSMSG_PAREN_AFTER_COND)) {
+      return errorResult();
+    }
+    Node then = MOZ_TRY(comprehensionTail(yieldHandling));
+    return handler_.newIfStatement(begin, cond, then, null());
+  }
+
+  uint32_t begin;
+  if (!tokenStream.peekOffset(&begin, TokenStream::SlashIsRegExp)) {
+    return errorResult();
+  }
+  Node body =
+      MOZ_TRY(assignExpr(InAllowed, yieldHandling, TripledotProhibited));
+  return handler_.newUnary(ParseNodeKind::ArrayPushStmt, begin, body);
+}
+
+template <class ParseHandler, typename Unit>
 typename ParseHandler::BinaryNodeResult
 GeneralParser<ParseHandler, Unit>::withStatement(YieldHandling yieldHandling) {
   MOZ_ASSERT(anyChars.isCurrentTokenType(TokenKind::With));
@@ -12844,8 +12986,18 @@ GeneralParser<ParseHandler, Unit>::primaryExpr(
     case TokenKind::Class:
       return classDefinition(yieldHandling, ClassExpression, NameRequired);
 
-    case TokenKind::LeftBracket:
+    case TokenKind::LeftBracket: {
+      if (options().legacyChromeSyntax()) {
+        TokenKind next;
+        if (!tokenStream.peekToken(&next, TokenStream::SlashIsRegExp)) {
+          return errorResult();
+        }
+        if (next == TokenKind::For) {
+          return arrayComprehension(yieldHandling);
+        }
+      }
       return arrayInitializer(yieldHandling, possibleError);
+    }
 
     case TokenKind::LeftCurly:
       return objectLiteral(yieldHandling, possibleError);
