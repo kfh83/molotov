@@ -1611,7 +1611,7 @@ already_AddRefed<a11y::LocalAccessible> nsCocoaWindow::GetWindowAccessible() {
 
   // mAccessible might be dead if accessibility was previously disabled and is
   // now being enabled again.
-  if (mAccessible && mAccessible->IsAlive()) {
+  if (WeakReferenceIsAlive(mAccessible)) {
     RefPtr<a11y::LocalAccessible> ret;
     CallQueryReferent(mAccessible.get(), static_cast<a11y::LocalAccessible**>(
                                              getter_AddRefs(ret)));

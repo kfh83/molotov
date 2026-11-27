@@ -46,7 +46,7 @@ native MallocSizeOf(mozilla::MallocSizeOf);
  * @see nsWeakReference
  * @see nsWeakPtr
  */
-[scriptable, builtinclass, uuid(9188bc85-f92e-11d2-81ef-0060083a0bcf)]
+[scriptable, uuid(9188bc85-f92e-11d2-81ef-0060083a0bcf)]
 interface nsIWeakReference : nsISupports
   {
     /**
@@ -55,35 +55,10 @@ interface nsIWeakReference : nsISupports
      * like (a proxied) |QueryInterface|.  Don't hold on to the produced interface permanently;
      * that would defeat the purpose of using a non-owning |nsIWeakReference| in the first place.
      */
-    [binaryname(QueryReferentFromScript)]
     void QueryReferent( in nsIIDRef uuid, [iid_is(uuid), retval] out nsQIResult result );
 
-    [notxpcom, nostdcall] size_t sizeOfOnlyThis(in MallocSizeOf aMallocSizeOf);
 %{C++
-  /**
-   * Returns true if the referring object is alive.  Otherwise, false.
-   */
-  bool IsAlive() const
-  {
-    return !!mObject;
-  }
-
-  nsresult QueryReferent(const nsIID& aIID, void** aInstancePtr);
-
-protected:
-  friend class nsSupportsWeakReference;
-
-  nsIWeakReference(nsISupports* aObject)
-    : mObject(aObject)
-  {
-  }
-
-  nsIWeakReference() = delete;
-
-  MOZ_WEAKREF_DECL_OWNINGTHREAD
-
-  // The object we're holding a weak reference to.
-  nsISupports* MOZ_NON_OWNING_REF mObject;
+    virtual size_t SizeOfOnlyThis(mozilla::MallocSizeOf aMallocSizeOf) const = 0;
 %}
   };
 
@@ -110,4 +85,48 @@ interface nsISupportsWeakReference : nsISupports
      * @see nsCOMPtr
      */
     nsIWeakReference GetWeakReference();
+  };
+
+/**
+ * nsIWeakReference as later versions declare it.
+ */
+[scriptable, builtinclass, uuid(2f07a1a8-8c2a-4944-8fd9-b0b16f45a6af)]
+interface nsIWeakReference153 : nsISupports
+  {
+    /**
+     * |QueryReferent| queries the referent, if it exists, and like |QueryInterface|, produces
+     * an owning reference to the desired interface.  It is designed to look and act exactly
+     * like (a proxied) |QueryInterface|.  Don't hold on to the produced interface permanently;
+     * that would defeat the purpose of using a non-owning |nsIWeakReference| in the first place.
+     */
+    [binaryname(QueryReferentFromScript)]
+    void QueryReferent( in nsIIDRef uuid, [iid_is(uuid), retval] out nsQIResult result );
+
+    [notxpcom, nostdcall] size_t sizeOfOnlyThis(in MallocSizeOf aMallocSizeOf);
+%{C++
+  /**
+   * Returns true if the referring object is alive.  Otherwise, false.
+   */
+  bool IsAlive() const
+  {
+    return !!mObject;
+  }
+
+  nsresult QueryReferent(const nsIID& aIID, void** aInstancePtr);
+
+protected:
+  friend class nsSupportsWeakReference;
+
+  nsIWeakReference153(nsISupports* aObject)
+    : mObject(aObject)
+  {
+  }
+
+  nsIWeakReference153() = delete;
+
+  MOZ_WEAKREF_DECL_OWNINGTHREAD
+
+  // The object we're holding a weak reference to.
+  nsISupports* MOZ_NON_OWNING_REF mObject;
+%}
   };

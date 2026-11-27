@@ -452,8 +452,7 @@ class SessionHistoryEntry : public nsISHEntry, public nsSupportsWeakReference {
                do_QueryReferent(entry->mParent)) {
       entry = parent;
     }
-    return entry->SharedInfo()->mSHistory &&
-           entry->SharedInfo()->mSHistory->IsAlive();
+    return WeakReferenceIsAlive(entry->SharedInfo()->mSHistory);
   }
 
   void ReplaceWith(const SessionHistoryEntry& aSource);

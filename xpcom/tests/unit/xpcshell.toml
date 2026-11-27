@@ -142,6 +142,8 @@ skip-if = [
 
 ["test_nsIVariant_52.js"]
 
+["test_nsIWeakReference_52.js"]
+
 ["test_nsIWindowsRegKey_52.js"]
 run-if = [
   "os == 'win'",

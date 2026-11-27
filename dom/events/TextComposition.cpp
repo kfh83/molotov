@@ -806,7 +806,7 @@ already_AddRefed<EditorBase> TextComposition::GetEditorBase() const {
 }
 
 bool TextComposition::HasEditor() const {
-  return mEditorBaseWeak && mEditorBaseWeak->IsAlive();
+  return WeakReferenceIsAlive(mEditorBaseWeak);
 }
 
 RawRangeBoundary TextComposition::FirstIMESelectionStartRef() const {

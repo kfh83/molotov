@@ -30,6 +30,20 @@ inline const nsQueryReferent do_QueryReferent(nsIWeakReference* aRawPtr,
   return nsQueryReferent(aRawPtr, aError);
 }
 
+// nsIWeakReference may be implemented in JS. Native weak references also
+// implement nsIWeakReference153, whose IsAlive() only reads a field.
+inline bool WeakReferenceIsAlive(nsIWeakReference* aWeakRef) {
+  if (!aWeakRef) {
+    return false;
+  }
+  nsCOMPtr<nsIWeakReference153> native = do_QueryInterface(aWeakRef);
+  if (native) {
+    return native->IsAlive();
+  }
+  nsCOMPtr<nsISupports> referent = do_QueryReferent(aWeakRef);
+  return !!referent;
+}
+
 /**
  * Deprecated, use |do_GetWeakReference| instead.
  */

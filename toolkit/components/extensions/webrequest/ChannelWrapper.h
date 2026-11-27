@@ -67,7 +67,7 @@ struct ChannelHolder {
   explicit ChannelHolder(nsIChannel* aChannel)
       : mChannel(do_GetWeakReference(aChannel)), mWeakChannel(aChannel) {}
 
-  bool HaveChannel() const { return mChannel && mChannel->IsAlive(); }
+  bool HaveChannel() const { return WeakReferenceIsAlive(mChannel); }
 
   void SetChannel(nsIChannel* aChannel) {
     mChannel = do_GetWeakReference(aChannel);

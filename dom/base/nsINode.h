@@ -311,9 +311,10 @@ class nsMutationGuard {
 };
 
 /**
- * A class that implements nsIWeakReference
+ * A class that implements nsIWeakReference and nsIWeakReference153
  */
-class nsNodeWeakReference final : public nsIWeakReference {
+class nsNodeWeakReference final : public nsIWeakReference,
+                                  public nsIWeakReference153 {
  public:
   explicit nsNodeWeakReference(nsINode* aNode);
 
@@ -322,6 +323,10 @@ class nsNodeWeakReference final : public nsIWeakReference {
 
   // nsIWeakReference
   NS_DECL_NSIWEAKREFERENCE
+  size_t SizeOfOnlyThis(mozilla::MallocSizeOf aMallocSizeOf) const override;
+
+  // nsIWeakReference153
+  NS_DECL_NSIWEAKREFERENCE153
 
   void NoticeNodeDestruction() { mObject = nullptr; }
 

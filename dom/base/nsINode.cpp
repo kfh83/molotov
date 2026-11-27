@@ -4566,10 +4566,10 @@ void nsINode::AriaNotify(const nsAString& aAnnouncement,
 #endif
 }
 
-NS_IMPL_ISUPPORTS(nsNodeWeakReference, nsIWeakReference)
+NS_IMPL_ISUPPORTS(nsNodeWeakReference, nsIWeakReference, nsIWeakReference153)
 
 nsNodeWeakReference::nsNodeWeakReference(nsINode* aNode)
-    : nsIWeakReference(aNode) {}
+    : nsIWeakReference153(aNode) {}
 
 nsNodeWeakReference::~nsNodeWeakReference() {
   nsINode* node = static_cast<nsINode*>(mObject);
@@ -4582,12 +4582,23 @@ nsNodeWeakReference::~nsNodeWeakReference() {
 }
 
 NS_IMETHODIMP
+nsNodeWeakReference::QueryReferent(const nsIID& aIID, void** aInstancePtr) {
+  return nsIWeakReference153::QueryReferent(aIID, aInstancePtr);
+}
+
+NS_IMETHODIMP
 nsNodeWeakReference::QueryReferentFromScript(const nsIID& aIID,
                                              void** aInstancePtr) {
-  return QueryReferent(aIID, aInstancePtr);
+  return nsIWeakReference153::QueryReferent(aIID, aInstancePtr);
+}
+
+size_t nsNodeWeakReference::SizeOfOnlyThis(
+    mozilla::MallocSizeOf aMallocSizeOf) const {
+  return aMallocSizeOf(this);
 }
 
 size_t nsNodeWeakReference::SizeOfOnlyThis(
     mozilla::MallocSizeOf aMallocSizeOf) {
-  return aMallocSizeOf(this);
+  return static_cast<const nsNodeWeakReference*>(this)->SizeOfOnlyThis(
+      aMallocSizeOf);
 }

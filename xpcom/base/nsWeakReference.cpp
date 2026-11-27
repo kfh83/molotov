@@ -8,19 +8,24 @@
 #include "nsCOMPtr.h"
 #include "nsDebug.h"
 
-class nsWeakReference final : public nsIWeakReference {
+class nsWeakReference final : public nsIWeakReference,
+                              public nsIWeakReference153 {
  public:
   // nsISupports...
   NS_DECL_ISUPPORTS
 
   // nsIWeakReference...
   NS_DECL_NSIWEAKREFERENCE
+  size_t SizeOfOnlyThis(mozilla::MallocSizeOf aMallocSizeOf) const override;
+
+  // nsIWeakReference153...
+  NS_DECL_NSIWEAKREFERENCE153
 
  private:
   friend class nsSupportsWeakReference;
 
   explicit nsWeakReference(nsSupportsWeakReference* aReferent)
-      : nsIWeakReference(aReferent)
+      : nsIWeakReference153(aReferent)
   // ...I can only be constructed by an |nsSupportsWeakReference|
   {}
 
@@ -116,16 +121,21 @@ nsresult nsSupportsWeakReference::GetWeakReference(
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsWeakReference, nsIWeakReference)
+NS_IMPL_ISUPPORTS(nsWeakReference, nsIWeakReference, nsIWeakReference153)
+
+NS_IMETHODIMP
+nsWeakReference::QueryReferent(const nsIID& aIID, void** aInstancePtr) {
+  return nsIWeakReference153::QueryReferent(aIID, aInstancePtr);
+}
 
 NS_IMETHODIMP
 nsWeakReference::QueryReferentFromScript(const nsIID& aIID,
                                          void** aInstancePtr) {
-  return QueryReferent(aIID, aInstancePtr);
+  return nsIWeakReference153::QueryReferent(aIID, aInstancePtr);
 }
 
-nsresult nsIWeakReference::QueryReferent(const nsIID& aIID,
-                                         void** aInstancePtr) {
+nsresult nsIWeakReference153::QueryReferent(const nsIID& aIID,
+                                            void** aInstancePtr) {
   MOZ_WEAKREF_ASSERT_OWNINGTHREAD;
 
   if (!mObject) {
@@ -135,8 +145,14 @@ nsresult nsIWeakReference::QueryReferent(const nsIID& aIID,
   return mObject->QueryInterface(aIID, aInstancePtr);
 }
 
-size_t nsWeakReference::SizeOfOnlyThis(mozilla::MallocSizeOf aMallocSizeOf) {
+size_t nsWeakReference::SizeOfOnlyThis(
+    mozilla::MallocSizeOf aMallocSizeOf) const {
   return aMallocSizeOf(this);
+}
+
+size_t nsWeakReference::SizeOfOnlyThis(mozilla::MallocSizeOf aMallocSizeOf) {
+  return static_cast<const nsWeakReference*>(this)->SizeOfOnlyThis(
+      aMallocSizeOf);
 }
 
 void nsSupportsWeakReference::ClearWeakReferences() {

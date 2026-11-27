@@ -450,7 +450,7 @@ class nsDocShellLoadState final {
   void SetSourceElement(mozilla::dom::Element* aElement);
   already_AddRefed<mozilla::dom::Element> GetSourceElement() const;
   bool HasSourceElement() const {
-    return mSourceElement && mSourceElement->IsAlive();
+    return WeakReferenceIsAlive(mSourceElement);
   }
 
   // This is used as the parameter for https://html.spec.whatwg.org/#navigate
