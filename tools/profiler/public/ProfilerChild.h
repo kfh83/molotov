@@ -13,7 +13,7 @@
 #include "mozilla/RefPtr.h"
 #include "ProfileAdditionalInformation.h"
 
-class nsIThread;
+class nsIThread153;
 struct PRThread;
 
 namespace mozilla {
@@ -85,7 +85,7 @@ class ProfilerChild final : public PProfilerChild,
 
   static void GatherProfileThreadFunction(void* already_AddRefedParameters);
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   bool mDestroyed;
 
   ProfileBufferControlledChunkManager* mChunkManager = nullptr;

@@ -144,7 +144,7 @@ class StatsCallbackWrapper : public nsIWebTransportStreamStatsCallback {
   }
 
   nsCOMPtr<nsIWebTransportStreamStatsCallback> mCallback;
-  nsCOMPtr<nsIEventTarget> mTarget;
+  nsCOMPtr<nsISerialEventTarget> mTarget;
 };
 
 NS_IMPL_ISUPPORTS(StatsCallbackWrapper, nsIWebTransportStreamStatsCallback)

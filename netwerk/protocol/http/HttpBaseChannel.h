@@ -750,7 +750,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
   nsCOMPtr<nsIStreamListener> mListener;
   // An instance of nsHTTPCompressConv
   nsCOMPtr<nsIStreamListener> mCompressListener;
-  nsCOMPtr<nsIEventTarget> mCurrentThread;
+  nsCOMPtr<nsISerialEventTarget> mCurrentThread;
 
   RefPtr<OpaqueResponseBlocker> mORB;
 

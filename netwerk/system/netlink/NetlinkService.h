@@ -80,7 +80,7 @@ class NetlinkService : public nsIRunnable {
   void CalculateNetworkID();
   void ExtractDNSProperties();
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 
   bool mInitialScanFinished{false};
 

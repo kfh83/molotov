@@ -20,7 +20,7 @@ class VsyncIOThreadHolder final {
 
   bool Start();
 
-  RefPtr<nsIThread> GetThread() const;
+  RefPtr<nsIThread153> GetThread() const;
 
   bool IsOnCurrentThread() const { return mThread->IsOnCurrentThread(); }
 
@@ -32,7 +32,7 @@ class VsyncIOThreadHolder final {
   ~VsyncIOThreadHolder();
 
  private:
-  RefPtr<nsIThread> mThread;
+  RefPtr<nsIThread153> mThread;
 };
 
 }  // namespace gfx

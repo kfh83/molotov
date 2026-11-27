@@ -132,7 +132,7 @@ class Context::QuotaInitRunnable final : public nsIRunnable {
     MOZ_DIAGNOSTIC_ASSERT(mState == STATE_INIT);
 
     mState = STATE_GET_INFO;
-    nsresult rv = NS_DispatchToMainThread(this, nsIThread::DISPATCH_NORMAL);
+    nsresult rv = NS_DispatchToMainThread(this, nsIThread153::DISPATCH_NORMAL);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       mState = STATE_COMPLETE;
       Clear();
@@ -201,7 +201,7 @@ class Context::QuotaInitRunnable final : public nsIRunnable {
 
     mState = STATE_COMPLETING;
     MOZ_ALWAYS_SUCCEEDS(
-        mInitiatingEventTarget->Dispatch(this, nsIThread::DISPATCH_NORMAL));
+        mInitiatingEventTarget->Dispatch(this, nsIThread153::DISPATCH_NORMAL));
   }
 
   void Clear() {
@@ -253,7 +253,7 @@ void Context::QuotaInitRunnable::DirectoryLockAcquired(
   MOZ_DIAGNOSTIC_ASSERT(qm);
 
   mState = STATE_ENSURE_ORIGIN_INITIALIZED;
-  nsresult rv = qm->IOThread()->Dispatch(this, nsIThread::DISPATCH_NORMAL);
+  nsresult rv = qm->IOThread()->Dispatch(this, nsIThread153::DISPATCH_NORMAL);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     Complete(rv);
     return;
@@ -345,7 +345,7 @@ Context::QuotaInitRunnable::Run() {
         mState = STATE_CREATE_QUOTA_MANAGER;
 
         MOZ_ALWAYS_SUCCEEDS(
-            mInitiatingEventTarget->Dispatch(this, nsIThread::DISPATCH_NORMAL));
+            mInitiatingEventTarget->Dispatch(this, nsIThread153::DISPATCH_NORMAL));
 
         return Ok{};
       }();
@@ -423,7 +423,7 @@ Context::QuotaInitRunnable::Run() {
         mState = STATE_RUN_ON_TARGET;
 
         MOZ_ALWAYS_SUCCEEDS(
-            mTarget->Dispatch(this, nsIThread::DISPATCH_NORMAL));
+            mTarget->Dispatch(this, nsIThread153::DISPATCH_NORMAL));
 
         return Ok{};
       }();
@@ -524,7 +524,7 @@ class Context::ActionRunnable final : public nsIRunnable,
     MOZ_DIAGNOSTIC_ASSERT(mState == STATE_INIT);
 
     mState = STATE_RUN_ON_TARGET;
-    nsresult rv = mTarget->Dispatch(this, nsIEventTarget::DISPATCH_NORMAL);
+    nsresult rv = mTarget->Dispatch(this, nsIEventTarget153::DISPATCH_NORMAL);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       mState = STATE_COMPLETE;
       Clear();
@@ -563,7 +563,7 @@ class Context::ActionRunnable final : public nsIRunnable,
 
     // Otherwise we are in an asynchronous resolve.  And must perform a thread
     // bounce to run on the target thread again.
-    MOZ_ALWAYS_SUCCEEDS(mTarget->Dispatch(this, nsIThread::DISPATCH_NORMAL));
+    MOZ_ALWAYS_SUCCEEDS(mTarget->Dispatch(this, nsIThread153::DISPATCH_NORMAL));
   }
 
  private:
@@ -701,7 +701,7 @@ Context::ActionRunnable::Run() {
       // Shutdown must be delayed until all Contexts are destroyed.  Crash
       // for this invariant violation.
       MOZ_ALWAYS_SUCCEEDS(
-          mInitiatingThread->Dispatch(this, nsIThread::DISPATCH_NORMAL));
+          mInitiatingThread->Dispatch(this, nsIThread153::DISPATCH_NORMAL));
       break;
     }
     // -------------------
@@ -735,7 +735,7 @@ void Context::ThreadsafeHandle::AllowToClose() {
       "dom::cache::Context::ThreadsafeHandle::AllowToCloseOnOwningThread", this,
       &ThreadsafeHandle::AllowToCloseOnOwningThread);
   MOZ_ALWAYS_SUCCEEDS(mOwningEventTarget->Dispatch(runnable.forget(),
-                                                   nsIThread::DISPATCH_NORMAL));
+                                                   nsIThread153::DISPATCH_NORMAL));
 }
 
 void Context::ThreadsafeHandle::InvalidateAndAllowToClose() {
@@ -751,7 +751,7 @@ void Context::ThreadsafeHandle::InvalidateAndAllowToClose() {
       "InvalidateAndAllowToCloseOnOwningThread",
       this, &ThreadsafeHandle::InvalidateAndAllowToCloseOnOwningThread);
   MOZ_ALWAYS_SUCCEEDS(mOwningEventTarget->Dispatch(runnable.forget(),
-                                                   nsIThread::DISPATCH_NORMAL));
+                                                   nsIThread153::DISPATCH_NORMAL));
 }
 
 Context::ThreadsafeHandle::ThreadsafeHandle(SafeRefPtr<Context> aContext)

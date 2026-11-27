@@ -153,7 +153,7 @@ void nsFontFaceLoader::LoadTimerCallback(nsITimer* aTimer, void* aClosure) {
           loader->mLoadTimer->InitWithNamedFuncCallback(
               LoadTimerCallback, static_cast<void*>(loader), delay >> 1,
               nsITimer::TYPE_ONE_SHOT,
-              "nsFontFaceLoader::LoadTimerCallback"_ns);
+              "nsFontFaceLoader::LoadTimerCallback");
           updateUserFontSet = false;
           LOG(("userfonts (%p) 75%% done, resetting timer\n", loader));
         }

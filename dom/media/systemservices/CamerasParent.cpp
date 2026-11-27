@@ -107,7 +107,7 @@ static StaticRefPtr<VideoEngineArray> sEngines;
 static int32_t sNumCamerasParents = 0;
 // Video processing thread - where webrtc.org capturer code runs. Outlives the
 // CamerasParent instances. IPC background thread only.
-static StaticRefPtr<nsIThread> sVideoCaptureThread;
+static StaticRefPtr<nsIThread153> sVideoCaptureThread;
 // Main VideoCaptureFactory used to create and manage all capture related
 // objects. Created on IPC background thread, destroyed on main thread on
 // shutdown. Outlives the CamerasParent instances.
@@ -180,12 +180,12 @@ MakeAndAddRefVideoCaptureThreadAndSingletons() {
 
   if (!sVideoCaptureThread) {
     LOG("Spinning up WebRTC Cameras Thread");
-    nsIThreadManager::ThreadCreationOptions options;
+    nsIThreadManager153::ThreadCreationOptions options;
 #ifdef XP_WIN
     // Windows desktop capture needs a UI thread
     options.isUiThread = true;
 #endif
-    nsCOMPtr<nsIThread> videoCaptureThread;
+    nsCOMPtr<nsIThread153> videoCaptureThread;
     if (NS_FAILED(NS_NewNamedThread("VideoCapture",
                                     getter_AddRefs(videoCaptureThread), nullptr,
                                     options))) {
@@ -717,10 +717,13 @@ void AggregateCapturer::OnCaptureEnded() {
       ++it;
     }
     nsIEventTarget* target = parent->GetBackgroundEventTarget();
-    MOZ_ALWAYS_SUCCEEDS(target->Dispatch(NS_NewRunnableFunction(
-        __func__, [parent = RefPtr(parent), ids = std::move(ids)] {
-          (void)parent->SendCaptureEnded(ids);
-        })));
+    MOZ_ALWAYS_SUCCEEDS(target->Dispatch(
+        NS_NewRunnableFunction(
+            __func__,
+            [parent = RefPtr(parent), ids = std::move(ids)] {
+              (void)parent->SendCaptureEnded(ids);
+            }),
+        NS_DISPATCH_NORMAL));
   }
 }
 

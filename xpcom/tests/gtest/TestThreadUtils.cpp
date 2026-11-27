@@ -67,7 +67,7 @@ class TestSuicide : public mozilla::Runnable {
   }
 
  private:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 class nsBar : public nsISupports {
@@ -586,7 +586,7 @@ static void TestNewRunnableMethod(bool aNamed) {
   NS_ProcessPendingEvents(nullptr);
 
   // Now test a suicidal event in NS_New(Named)Thread
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   NS_NewNamedThread("SuicideThread", getter_AddRefs(thread), new TestSuicide());
   ASSERT_TRUE(thread);
 

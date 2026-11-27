@@ -361,7 +361,8 @@ void TaskController::InitializeThreadPool() {
     thread->mThread =
         PR_CreateThread(PR_USER_THREAD, ThreadFuncPoolThread, thread.get(),
                         PR_PRIORITY_NORMAL, PR_GLOBAL_THREAD,
-                        PR_JOINABLE_THREAD, nsIThreadManager::LargeStackSize());
+                        PR_JOINABLE_THREAD,
+                        nsIThreadManager153::LargeStackSize());
     MOZ_RELEASE_ASSERT(thread->mThread,
                        "Failed to create TaskController pool thread");
     mPoolThreads.emplace_back(std::move(thread));
@@ -372,7 +373,7 @@ void TaskController::InitializeThreadPool() {
 
 /* static */
 size_t TaskController::GetThreadStackSize() {
-  return nsIThreadManager::LargeStackSize();
+  return nsIThreadManager153::LargeStackSize();
 }
 
 void TaskController::SetPerformanceCounterState(
@@ -908,7 +909,7 @@ void ScheduleWantsLaterTimer(uint32_t aWantsLaterDelay) {
   if (!sIdleMemoryCleanupWantsLater) {
     auto res = NS_NewTimerWithFuncCallback(
         CheckIdleMemoryCleanupNeeded, (void*)"IdleMemoryCleanupWantsLaterCheck",
-        aWantsLaterDelay, nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
+        aWantsLaterDelay, nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
         "IdleMemoryCleanupWantsLaterCheck"_ns);
     if (res.isOk()) {
       sIdleMemoryCleanupWantsLater = res.unwrap().forget();
@@ -921,8 +922,8 @@ void ScheduleWantsLaterTimer(uint32_t aWantsLaterDelay) {
     }
     timerInitOK = sIdleMemoryCleanupWantsLater->InitWithNamedFuncCallback(
         CheckIdleMemoryCleanupNeeded, (void*)"IdleMemoryCleanupWantsLaterCheck",
-        aWantsLaterDelay, nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
-        "IdleMemoryCleanupWantsLaterCheck"_ns);
+        aWantsLaterDelay, nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
+        "IdleMemoryCleanupWantsLaterCheck");
   }
   if (NS_SUCCEEDED(timerInitOK)) {
     sIdleMemoryCleanupWantsLaterScheduled = true;
@@ -1248,7 +1249,7 @@ bool TaskController::DoExecuteNextTaskOnlyMainThreadInternal(
     const MutexAutoLock& aProofOfLock) MOZ_REQUIRES(mGraphMutex) {
   mGraphMutex.AssertCurrentThreadOwns();
 
-  nsCOMPtr<nsIThread> mainIThread;
+  nsCOMPtr<nsIThread153> mainIThread;
   NS_GetMainThread(getter_AddRefs(mainIThread));
 
   nsThread* mainThread = static_cast<nsThread*>(mainIThread.get());

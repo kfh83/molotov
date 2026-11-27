@@ -80,11 +80,14 @@ void SocketProcessParent::ActorDestroy(ActorDestroyReason aWhy) {
   auto selector =
       java::GeckoProcessManager::Selector::New(procType, OtherPid());
 
-  launcherThread->Dispatch(NS_NewRunnableFunction(
-      "SocketProcessParent::ActorDestroy",
-      [selector = java::GeckoProcessManager::Selector::GlobalRef(selector)]() {
-        java::GeckoProcessManager::ShutdownProcess(selector);
-      }));
+  launcherThread->Dispatch(
+      NS_NewRunnableFunction(
+          "SocketProcessParent::ActorDestroy",
+          [selector =
+               java::GeckoProcessManager::Selector::GlobalRef(selector)]() {
+            java::GeckoProcessManager::ShutdownProcess(selector);
+          }),
+      NS_DISPATCH_NORMAL);
 #endif  // defined(MOZ_WIDGET_ANDROID)
 
   if (aWhy == AbnormalShutdown) {

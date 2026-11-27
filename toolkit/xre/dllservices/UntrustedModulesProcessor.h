@@ -63,7 +63,8 @@ using UnprocessedModuleLoads =
     AutoCleanLinkedList<UnprocessedModuleLoadInfoContainer>;
 
 class UntrustedModulesProcessor final : public nsIObserver,
-                                        public nsIThreadPoolListener {
+                                        public nsIThreadPoolListener,
+                                        public nsIThreadPoolListener153 {
  public:
   static RefPtr<UntrustedModulesProcessor> Create(
       bool aIsReadyForBackgroundProcessing);

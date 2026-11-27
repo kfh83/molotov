@@ -64,7 +64,7 @@ CycleCollectedJSContext::CycleCollectedJSContext()
       mFinalizationRegistryCleanup(this) {
   MOZ_COUNT_CTOR(CycleCollectedJSContext);
 
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
   mOwningThread = thread.forget().downcast<nsThread>().take();
   MOZ_RELEASE_ASSERT(mOwningThread);
 }

@@ -777,9 +777,11 @@ void nsNetworkLinkService::DNSConfigChanged(uint32_t aDelayMs) {
         "nsNetworkLinkService::GetDnsSuffixListInternal"_ns, target));
     mDNSConfigChangedTimers.AppendElement(timer);
   } else {
-    MOZ_ALWAYS_SUCCEEDS(target->Dispatch(NS_NewRunnableFunction(
-        "nsNetworkLinkService::GetDnsSuffixListInternal",
-        [self = RefPtr{this}]() { self->GetDnsSuffixListInternal(); })));
+    MOZ_ALWAYS_SUCCEEDS(target->Dispatch(
+        NS_NewRunnableFunction(
+            "nsNetworkLinkService::GetDnsSuffixListInternal",
+            [self = RefPtr{this}]() { self->GetDnsSuffixListInternal(); }),
+        NS_DISPATCH_NORMAL));
   }
 }
 

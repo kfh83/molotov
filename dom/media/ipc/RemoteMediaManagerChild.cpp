@@ -66,7 +66,7 @@ static EnumeratedArray<RemoteMediaIn, StaticRefPtr<GenericNonExclusivePromise>,
 // Only modified on the main-thread, read on any thread. While it could be read
 // on the main thread directly, for clarity we force access via the DataMutex
 // wrapper.
-constinit static StaticDataMutex<StaticRefPtr<nsIThread>>
+constinit static StaticDataMutex<StaticRefPtr<nsIThread153>>
     sRemoteMediaManagerChildThread("sRemoteMediaManagerChildThread");
 
 // Only accessed from sRemoteMediaManagerChildThread
@@ -115,7 +115,7 @@ void RemoteMediaManagerChild::Init() {
     // runs on it and dispatch synchronous tasks to the manager thread, should
     // more than 4 concurrent videos being instantiated at the same time, we
     // could end up in a deadlock.
-    RefPtr<nsIThread> childThread;
+    RefPtr<nsIThread153> childThread;
     nsresult rv = NS_NewNamedThread(
         "RemVidChild", getter_AddRefs(childThread),
         NS_NewRunnableFunction(
@@ -160,7 +160,7 @@ void RemoteMediaManagerChild::Shutdown() {
     sObserver = nullptr;
   }
 
-  nsCOMPtr<nsIThread> childThread;
+  nsCOMPtr<nsIThread153> childThread;
   {
     auto remoteDecoderManagerThread = sRemoteMediaManagerChildThread.Lock();
     childThread = remoteDecoderManagerThread->forget();

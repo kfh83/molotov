@@ -100,7 +100,7 @@ class SharedSurfacesParent final {
                                      StaticMutex> {
    public:
     explicit MappingTracker(uint32_t aExpirationTimeoutMS,
-                            nsIEventTarget* aEventTarget)
+                            nsIEventTarget153* aEventTarget)
         : ExpirationTrackerImpl<gfx::SourceSurfaceSharedDataWrapper, 4,
                                 StaticMutex>(
               aExpirationTimeoutMS, "SharedMappingTracker"_ns, aEventTarget) {}

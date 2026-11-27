@@ -17,8 +17,8 @@
 #include "nsIObserver.h"
 #include "nsStringFwd.h"
 
-class nsIThread;
-class nsIThreadPool;
+class nsIThread153;
+class nsIThreadPool153;
 
 namespace mozilla {
 namespace image {
@@ -97,7 +97,7 @@ class DecodePool final : public nsIObserver {
 
   // mMutex protects mIOThread.
   Mutex mMutex;
-  nsCOMPtr<nsIThread> mIOThread MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIThread153> mIOThread MOZ_GUARDED_BY(mMutex);
 };
 
 }  // namespace image

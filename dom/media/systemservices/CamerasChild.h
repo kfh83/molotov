@@ -77,7 +77,7 @@ class CamerasSingleton {
     return singleton().mCameras;
   }
 
-  static nsCOMPtr<nsIThread>& Thread() {
+  static nsCOMPtr<nsIThread153>& Thread() {
     Mutex().AssertCurrentThreadOwns();
     return singleton().mCamerasChildThread;
   }
@@ -106,7 +106,7 @@ class CamerasSingleton {
   // any case the object becomes unusable as soon as IPC is tearing down, which
   // will be before actual destruction.
   CamerasChild* mCameras;
-  nsCOMPtr<nsIThread> mCamerasChildThread;
+  nsCOMPtr<nsIThread153> mCamerasChildThread;
 };
 
 // Get a pointer to a CamerasChild object we can use to do IPC with.

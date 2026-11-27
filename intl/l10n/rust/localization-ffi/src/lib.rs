@@ -21,7 +21,7 @@ use std::{borrow::Cow, cell::RefCell};
 use thin_vec::ThinVec;
 use unic_langid::LanguageIdentifier;
 use xpcom::{
-    interfaces::{nsIRunnablePriority},
+    interfaces::{nsIRunnablePriority153},
     RefCounted, RefPtr, Refcnt,
 };
 
@@ -320,7 +320,7 @@ impl LocalizationRc {
                 .collect();
             callback(&strong_promise, &value, &errors);
         })
-        .priority(nsIRunnablePriority::PRIORITY_RENDER_BLOCKING as u32)
+        .priority(nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING as u32)
         .spawn_local()
         .detach();
     }
@@ -365,7 +365,7 @@ impl LocalizationRc {
 
             callback(&strong_promise, &ret_val, &errors);
         })
-        .priority(nsIRunnablePriority::PRIORITY_RENDER_BLOCKING as u32)
+        .priority(nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING as u32)
         .spawn_local()
         .detach();
     }
@@ -419,7 +419,7 @@ impl LocalizationRc {
 
             callback(&strong_promise, &ret_val, &errors);
         })
-        .priority(nsIRunnablePriority::PRIORITY_RENDER_BLOCKING as u32)
+        .priority(nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING as u32)
         .spawn_local()
         .detach();
     }

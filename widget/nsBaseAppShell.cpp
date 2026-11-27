@@ -20,7 +20,8 @@
 // next thread event for at most this many ticks:
 #define THREAD_EVENT_STARVATION_LIMIT PR_MillisecondsToInterval(10)
 
-NS_IMPL_ISUPPORTS(nsBaseAppShell, nsIAppShell, nsIThreadObserver, nsIObserver)
+NS_IMPL_ISUPPORTS(nsBaseAppShell, nsIAppShell, nsIThreadObserver,
+                  nsIThreadObserver153, nsIObserver)
 
 nsBaseAppShell::nsBaseAppShell()
     : mSuspendNativeCount(0),
@@ -41,7 +42,7 @@ nsresult nsBaseAppShell::Init() {
   // Configure ourselves as an observer for the current thread:
 
   if (XRE_UseNativeEventProcessing()) {
-    nsCOMPtr<nsIThreadInternal> threadInt =
+    nsCOMPtr<nsIThreadInternal153> threadInt =
         do_QueryInterface(NS_GetCurrentThread());
     NS_ENSURE_STATE(threadInt);
 
@@ -71,7 +72,7 @@ void nsBaseAppShell::NativeEventCallback() {
   // nsBaseAppShell::Run is not being used to pump events, so this may be
   // our only opportunity to process pending gecko events.
 
-  nsIThread* thread = NS_GetCurrentThread();
+  nsIThread153* thread = NS_GetCurrentThread();
   bool prevBlockNativeEvent = mBlockNativeEvent;
   if (mEventloopNestingState == eEventloopOther) {
     if (!NS_HasPendingEvents(thread)) return;
@@ -146,7 +147,7 @@ nsBaseAppShell::Run(void) {
   NS_ENSURE_STATE(!mRunning);  // should not call Run twice
   mRunning = true;
 
-  nsIThread* thread = NS_GetCurrentThread();
+  nsIThread153* thread = NS_GetCurrentThread();
 
   MessageLoop::current()->Run();
 
@@ -213,7 +214,7 @@ nsBaseAppShell::OnDispatchedEvent() {
 
 // Called from the main thread
 NS_IMETHODIMP
-nsBaseAppShell::OnProcessNextEvent(nsIThreadInternal* thr, bool mayWait) {
+nsBaseAppShell::OnProcessNextEvent(nsIThreadInternal153* thr, bool mayWait) {
   if (mBlockNativeEvent) {
     if (!mayWait) return NS_OK;
     // Hmm, we're in a nested native event loop and would like to get
@@ -282,7 +283,7 @@ nsBaseAppShell::OnProcessNextEvent(nsIThreadInternal* thr, bool mayWait) {
   return NS_OK;
 }
 
-bool nsBaseAppShell::DispatchDummyEvent(nsIThread* aTarget) {
+bool nsBaseAppShell::DispatchDummyEvent(nsIThread153* aTarget) {
   NS_ASSERTION(NS_IsMainThread(), "Wrong thread!");
 
   if (!mDummyEvent) mDummyEvent = new mozilla::Runnable("DummyEvent");
@@ -302,7 +303,7 @@ void nsBaseAppShell::DecrementEventloopNestingLevel() {
 
 // Called from the main thread
 NS_IMETHODIMP
-nsBaseAppShell::AfterProcessNextEvent(nsIThreadInternal* thr,
+nsBaseAppShell::AfterProcessNextEvent(nsIThreadInternal153* thr,
                                       bool eventWasProcessed) {
   return NS_OK;
 }

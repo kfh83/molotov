@@ -133,8 +133,8 @@ struct WindowsEventObject {
 ///////////////////////////////////////////////////////////////////////
 // SpawnNewThread
 //
-nsCOMPtr<nsIThread> SpawnNewThread(const char* name) {
-  nsCOMPtr<nsIThread> thread;
+nsCOMPtr<nsIThread153> SpawnNewThread(const char* name) {
+  nsCOMPtr<nsIThread153> thread;
   MOZ_ALWAYS_SUCCEEDS(
       NS_NewNamedThread(details::MakeTargetName(name), getter_AddRefs(thread)));
   return thread;
@@ -170,7 +170,7 @@ SpinEventLoopUntilRet SpinEventLoopUntil(
     Predicate const& aPredicate,
     mozilla::TimeDuration aDuration = Milliseconds(500)) {
   using Value = SpinEventLoopUntilRet::Value;
-  nsIThread* currentThread = NS_GetCurrentThread();
+  nsIThread153* currentThread = NS_GetCurrentThread();
 
   // Set up timer.
   bool timedOut = false;
@@ -333,7 +333,7 @@ struct ActivationTestSetup {
   HandleWatcher watcher;
 
   std::atomic<bool> run = false;
-  nsCOMPtr<nsIThread> sideThread;
+  nsCOMPtr<nsIThread153> sideThread;
   nsCOMPtr<nsISerialEventTarget> backgroundQueue;
 
  private:
@@ -373,7 +373,8 @@ struct ActivationTestSetup {
         NS_NewRunnableFunction("Reaction", [this] { this->OnSignaled(); }));
 
     MOZ_ALWAYS_SUCCEEDS(GetQueue(from)->Dispatch(
-        NS_NewRunnableFunction("Action", [this] { event.Set(); })));
+        NS_NewRunnableFunction("Action", [this] { event.Set(); }),
+        NS_DISPATCH_NORMAL));
   }
 
   bool Execute() {
@@ -417,7 +418,7 @@ MOZ_HANDLEWATCHER_GTEST_FROM_TO(Background, Background);
 
 // Reentrancy case 1/2: the event target.
 namespace {
-class MockEventTarget final : public nsIEventTarget {
+class MockEventTarget final : public nsIEventTarget153 {
   NS_DECL_THREADSAFE_ISUPPORTS
 
  private:
@@ -466,8 +467,10 @@ class MockEventTarget final : public nsIEventTarget {
   NS_IMETHOD DelayedDispatch(already_AddRefed<nsIRunnable>, uint32_t) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
+
+  NS_DECL_NSIEVENTTARGET52_ADAPTERS
 };
-NS_IMPL_ISUPPORTS(MockEventTarget, nsIEventTarget)
+NS_IMPL_ISUPPORTS(MockEventTarget, nsIEventTarget, nsIEventTarget153)
 }  // anonymous namespace
 
 // Test that a HandleWatcher neither deadlocks nor loses data if it's invoked

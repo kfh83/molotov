@@ -50,7 +50,7 @@ NS_IMETHODIMP FetchParent::FetchParentCSPEventListener::OnCSPViolationEvent(
         }
       });
 
-  MOZ_ALWAYS_SUCCEEDS(mEventTarget->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+  MOZ_ALWAYS_SUCCEEDS(mEventTarget->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   return NS_OK;
 }
 
@@ -289,7 +289,7 @@ IPCResult FetchParent::RecvFetchOp(FetchOpArgs&& aArgs) {
   });
 
   MOZ_ALWAYS_SUCCEEDS(
-      NS_DispatchToMainThread(r.forget(), nsIThread::DISPATCH_NORMAL));
+      NS_DispatchToMainThread(r.forget(), nsIThread153::DISPATCH_NORMAL));
 
   return IPC_OK();
 }
@@ -329,7 +329,7 @@ IPCResult FetchParent::RecvAbortFetchOp(bool aForceAbort) {
       });
 
   MOZ_ALWAYS_SUCCEEDS(
-      NS_DispatchToMainThread(r.forget(), nsIThread::DISPATCH_NORMAL));
+      NS_DispatchToMainThread(r.forget(), nsIThread153::DISPATCH_NORMAL));
 
   return IPC_OK();
 }

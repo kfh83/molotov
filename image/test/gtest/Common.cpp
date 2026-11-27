@@ -117,7 +117,7 @@ void ImageBenchmarkBase::TearDown() {}
   }
 
 void SpinPendingEvents() {
-  nsCOMPtr<nsIThread> mainThread = do_GetMainThread();
+  nsCOMPtr<nsIThread153> mainThread = do_GetMainThread();
   EXPECT_TRUE(mainThread != nullptr);
 
   bool processed;

@@ -42,7 +42,7 @@ namespace TestThreadPoolIdleTimeout {
 template <uint32_t ms, size_t repeats>
 class ScopedTimingChecker {
   double& mDeviationPerc;
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 
  public:
   explicit ScopedTimingChecker(double& aDeviationPerc)
@@ -84,7 +84,8 @@ class ScopedTimingChecker {
   }
 };
 
-class Listener final : public nsIThreadPoolListener {
+class Listener final : public nsIThreadPoolListener,
+                       public nsIThreadPoolListener153 {
   ~Listener() = default;
 
   TimeStamp mExecStart;
@@ -109,7 +110,7 @@ class Listener final : public nsIThreadPoolListener {
         mWaitForNoThreadsAlive(aWaitForMaximum) {}
 };
 
-NS_IMPL_ISUPPORTS(Listener, nsIThreadPoolListener)
+NS_IMPL_ISUPPORTS(Listener, nsIThreadPoolListener, nsIThreadPoolListener153)
 
 NS_IMETHODIMP
 Listener::OnThreadCreated() {
@@ -157,7 +158,7 @@ TEST(ThreadPoolIdleTimeout, Test)
   Atomic<uint32_t> numberOfActivationRunnables(0);
   bool peakReached = false;
 
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   rv = pool->SetThreadLimit(NUMBER_OF_MAX_THREADS);
   ASSERT_NS_SUCCEEDED(rv);

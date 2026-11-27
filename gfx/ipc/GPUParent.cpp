@@ -421,7 +421,7 @@ mozilla::ipc::IPCResult GPUParent::RecvInit(
                       ->SendUpdateMediaCodecsSupported(supported);
                 }));
           }),
-      nsIEventTarget::DISPATCH_NORMAL));
+      nsIEventTarget153::DISPATCH_NORMAL));
 
   glean::gpu_process::initialization_time.AccumulateRawDuration(
       TimeStamp::Now() - mLaunchTime);
@@ -523,7 +523,7 @@ mozilla::ipc::IPCResult GPUParent::RecvUpdateVar(
                   }
                 }));
           }),
-      nsIEventTarget::DISPATCH_NORMAL));
+      nsIEventTarget153::DISPATCH_NORMAL));
   return IPC_OK();
 }
 

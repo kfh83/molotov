@@ -43,7 +43,7 @@ class VsyncParent final : public PVsyncParent, public VsyncObserver {
 
   bool mObservingVsync;
   bool mDestroyed;
-  nsCOMPtr<nsIThread> mInitialThread;
+  nsCOMPtr<nsIThread153> mInitialThread;
   RefPtr<VsyncDispatcher> mVsyncDispatcher;
 };
 

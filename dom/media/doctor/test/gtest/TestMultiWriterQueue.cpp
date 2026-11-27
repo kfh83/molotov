@@ -72,7 +72,7 @@ static void TestMultiWriterQueueMT(int aWriterThreads, int aReaderThreads,
   const int threads = aWriterThreads + aReaderThreads;
   const int loops = aTotalLoops / aWriterThreads;
 
-  nsIThread** array = new nsIThread*[threads];
+  nsIThread153** array = new nsIThread153*[threads];
 
   mozilla::Atomic<int> pushThreadsCompleted{0};
   int pops = 0;
@@ -106,12 +106,12 @@ static void TestMultiWriterQueueMT(int aWriterThreads, int aReaderThreads,
   for (int k = 0; k < threads; k++) {
     // First `aReaderThreads` threads to pop, all others to push.
     if (k < aReaderThreads) {
-      nsCOMPtr<nsIThread> t;
+      nsCOMPtr<nsIThread153> t;
       nsresult rv = NS_NewNamedThread("MWQThread", getter_AddRefs(t));
       EXPECT_NS_SUCCEEDED(rv);
       NS_ADDREF(array[k] = t);
     } else {
-      nsCOMPtr<nsIThread> t;
+      nsCOMPtr<nsIThread153> t;
       nsCOMPtr<nsIRunnable> r = NS_NewRunnableFunction("MWQPusher", [&, k]() {
         // Give a bit of breathing space to construct other threads.
         PR_Sleep(PR_MillisecondsToInterval(100));
@@ -121,7 +121,7 @@ static void TestMultiWriterQueueMT(int aWriterThreads, int aReaderThreads,
             // Run a popper task every time we push the last element of a
             // buffer.
             array[++readerThread % aReaderThreads]->Dispatch(
-                popper, nsIThread::DISPATCH_NORMAL);
+                popper, nsIThread153::DISPATCH_NORMAL);
           }
         }
         ++pushThreadsCompleted;

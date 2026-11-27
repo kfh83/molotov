@@ -714,7 +714,7 @@ class PermissionManager final : public nsIPermissionManager,
   // An array to store the strings identifying the different types.
   Vector<nsCString, 512> mTypeArray MOZ_GUARDED_BY(mMonitor);
 
-  nsCOMPtr<nsIThread> mThread MOZ_GUARDED_BY(mMonitor);
+  nsCOMPtr<nsIThread153> mThread MOZ_GUARDED_BY(mMonitor);
 
   struct ThreadBoundData {
     nsCOMPtr<mozIStorageConnection> mDBConn;

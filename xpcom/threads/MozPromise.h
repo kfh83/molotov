@@ -1333,7 +1333,7 @@ class MozPromise : public MozPromiseBase {
   ResolveOrRejectValue mValue;
   bool mUseSynchronousTaskDispatch = false;
   bool mUseDirectTaskDispatch = false;
-  uint32_t mPriority = nsIRunnablePriority::PRIORITY_NORMAL;
+  uint32_t mPriority = nsIRunnablePriority153::PRIORITY_NORMAL;
 #ifdef PROMISE_DEBUG
   uint32_t mMagic1 = sMagic;
 #endif

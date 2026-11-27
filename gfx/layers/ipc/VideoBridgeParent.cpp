@@ -60,7 +60,7 @@ void VideoBridgeParent::Open(Endpoint<PVideoBridgeParent>&& aEndpoint,
   // so the bridge must only be published while we hold a strong reference.
   parent->RegisterSingleton(aSource);
 
-  nsIThread* thread = CompositorThread();
+  nsIThread153* thread = CompositorThread();
   if (!thread || NS_FAILED(thread->Dispatch(
                      NewRunnableMethod<Endpoint<PVideoBridgeParent>&&>(
                          "gfx::layers::VideoBridgeParent::Bind", parent,

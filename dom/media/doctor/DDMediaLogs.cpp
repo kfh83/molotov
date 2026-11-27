@@ -12,10 +12,10 @@
 namespace mozilla {
 
 /* static */ DDMediaLogs::ConstructionResult DDMediaLogs::New() {
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   nsresult rv =
       NS_NewNamedThread("DDMediaLogs", getter_AddRefs(mThread), nullptr,
-                        {.stackSize = nsIThreadManager::kThreadPoolStackSize});
+                        {.stackSize = nsIThreadManager153::kThreadPoolStackSize});
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return {rv, nullptr};
   }
@@ -23,7 +23,7 @@ namespace mozilla {
   return {rv, new DDMediaLogs(std::move(mThread))};
 }
 
-DDMediaLogs::DDMediaLogs(nsCOMPtr<nsIThread>&& aThread)
+DDMediaLogs::DDMediaLogs(nsCOMPtr<nsIThread153>&& aThread)
     : mMediaLogs(1), mMutex("DDMediaLogs"), mThread(std::move(aThread)) {
   mMediaLogs.SetLength(1);
   mMediaLogs[0].mMediaElement = nullptr;
@@ -39,7 +39,7 @@ DDMediaLogs::~DDMediaLogs() {
 void DDMediaLogs::Panic() { Shutdown(/* aPanic = */ true); }
 
 void DDMediaLogs::Shutdown(bool aPanic) {
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   {
     MutexAutoLock lock(mMutex);
     thread.swap(mThread);

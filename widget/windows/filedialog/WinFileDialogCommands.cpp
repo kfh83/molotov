@@ -429,7 +429,7 @@ RefPtr<Promise<Res>> SpawnFileDialogThread(const char (&where)[N],
         "supplied Action must return Result<T, filedialog::Err>");
   }
 
-  RefPtr<nsIThread> thread;
+  RefPtr<nsIThread153> thread;
   {
     nsresult rv = NS_NewNamedThread(
         "File Dialog", getter_AddRefs(thread), nullptr,

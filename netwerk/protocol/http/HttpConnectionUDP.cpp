@@ -476,7 +476,7 @@ nsresult HttpConnectionUDP::Activate(nsAHttpTransaction* trans, uint32_t caps,
       if (StaticPrefs::network_trr_high_priority_events() && mConnInfo &&
           mConnInfo->GetIsTrrServiceChannel()) {
         event = new PrioritizableRunnable(
-            event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+            event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
       }
 
       NS_DispatchToCurrentThread(event);
@@ -902,7 +902,9 @@ nsresult HttpConnectionUDP::PushBack(const char* data, uint32_t length) {
   return NS_ERROR_UNEXPECTED;
 }
 
-class HttpConnectionUDPForceIO : public Runnable, public nsIRunnablePriority {
+class HttpConnectionUDPForceIO : public Runnable,
+                                 public nsIRunnablePriority,
+                                 public nsIRunnablePriority153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIRUNNABLEPRIORITY
@@ -933,15 +935,15 @@ class HttpConnectionUDPForceIO : public Runnable, public nsIRunnablePriority {
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(HttpConnectionUDPForceIO, Runnable,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 NS_IMETHODIMP
 HttpConnectionUDPForceIO::GetPriority(uint32_t* aPriority) {
   if (StaticPrefs::network_trr_high_priority_events() && mConn->mConnInfo &&
       mConn->mConnInfo->GetIsTrrServiceChannel()) {
-    *aPriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    *aPriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   } else {
-    *aPriority = nsIRunnablePriority::PRIORITY_NORMAL;
+    *aPriority = nsIRunnablePriority153::PRIORITY_NORMAL;
   }
   return NS_OK;
 }
@@ -957,7 +959,7 @@ nsresult HttpConnectionUDP::ResumeSend() {
   if (StaticPrefs::network_trr_high_priority_events() && mConnInfo &&
       mConnInfo->GetIsTrrServiceChannel()) {
     event = new PrioritizableRunnable(event.forget(),
-                                      nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+                                      nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
 
   NS_DispatchToCurrentThread(event);

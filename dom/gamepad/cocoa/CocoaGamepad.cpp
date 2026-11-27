@@ -202,8 +202,8 @@ class DarwinGamepadService {
   Mutex mGamepadsMutex;
   nsTArray<Gamepad> mGamepads MOZ_GUARDED_BY(mGamepadsMutex);
 
-  nsCOMPtr<nsIThread> mMonitorThread;
-  nsCOMPtr<nsIThread> mBackgroundThread;
+  nsCOMPtr<nsIThread153> mMonitorThread;
+  nsCOMPtr<nsIThread153> mBackgroundThread;
   nsCOMPtr<nsITimer> mPollingTimer;
   Atomic<bool> mIsRunning;
 
@@ -537,7 +537,7 @@ void DarwinGamepadService::RunEventLoopOnce() {
   if (mIsRunning) {
     mPollingTimer->InitWithNamedFuncCallback(
         EventLoopOnceCallback, this, kDarwinGamepadPollInterval,
-        nsITimer::TYPE_ONE_SHOT, "EventLoopOnceCallback"_ns);
+        nsITimer::TYPE_ONE_SHOT, "EventLoopOnceCallback");
   } else {
     // We schedule a task shutdown and cleaning up resources to Background
     // thread here to make sure no runloop is running to prevent potential race

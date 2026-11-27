@@ -35,8 +35,8 @@ use storage_variant::VariantType;
 use xpcom::{
     getter_addrefs,
     interfaces::{
-        mozIStorageAsyncConnection, mozIStorageConnection, mozIStorageStatement, nsIEventTarget,
-        nsIThread,
+        mozIStorageAsyncConnection, mozIStorageConnection, mozIStorageStatement, nsIEventTarget153,
+        nsIThread153,
     },
     RefPtr, XpCom,
 };
@@ -83,10 +83,10 @@ impl Conn {
     /// Returns the async thread for this connection. This can be used
     /// with `moz_task` to run synchronous statements on the storage
     /// thread, without blocking the main thread.
-    pub fn thread(&self) -> Result<RefPtr<nsIThread>> {
-        let target = self.handle.get_interface::<nsIEventTarget>();
+    pub fn thread(&self) -> Result<RefPtr<nsIThread153>> {
+        let target = self.handle.get_interface::<nsIEventTarget153>();
         target
-            .and_then(|t| t.query_interface::<nsIThread>())
+            .and_then(|t| t.query_interface::<nsIThread153>())
             .ok_or(Error::NoThread)
     }
 

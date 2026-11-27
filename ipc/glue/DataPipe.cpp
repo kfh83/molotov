@@ -58,7 +58,7 @@ static void DoNotifyOnUnlock(DataPipeAutoLock& aLock,
     aLock.AddUnlockAction(
         [callback = std::move(callback), target = std::move(target)]() mutable {
           if (target) {
-            target->Dispatch(callback.forget());
+            target->Dispatch(callback.forget(), NS_DISPATCH_NORMAL);
           } else {
             NS_DispatchBackgroundTask(callback.forget());
           }

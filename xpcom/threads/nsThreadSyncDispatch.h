@@ -14,7 +14,7 @@
 
 class nsThreadSyncDispatch : public mozilla::Runnable {
  public:
-  nsThreadSyncDispatch(already_AddRefed<nsIEventTarget> aOrigin,
+  nsThreadSyncDispatch(already_AddRefed<nsIEventTarget153> aOrigin,
                        already_AddRefed<nsIRunnable> aTask)
       : Runnable("nsThreadSyncDispatch"),
         mOrigin(aOrigin),
@@ -53,7 +53,7 @@ class nsThreadSyncDispatch : public mozilla::Runnable {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIEventTarget> mOrigin;
+  nsCOMPtr<nsIEventTarget153> mOrigin;
   // The task is leaked by default when Run() is not called, because
   // otherwise we may release it in an incorrect thread.
   mozilla::MaybeLeakRefPtr<nsIRunnable> mSyncTask;

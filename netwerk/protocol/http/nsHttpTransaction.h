@@ -381,7 +381,9 @@ class nsHttpTransaction final : public nsAHttpTransaction,
   }
 
  private:
-  class UpdateSecurityCallbacks : public Runnable, public nsIRunnablePriority {
+  class UpdateSecurityCallbacks : public Runnable,
+                                  public nsIRunnablePriority,
+                                  public nsIRunnablePriority153 {
    public:
     UpdateSecurityCallbacks(nsHttpTransaction* aTrans,
                             nsIInterfaceRequestor* aCallbacks,
@@ -418,7 +420,7 @@ class nsHttpTransaction final : public nsAHttpTransaction,
 
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks MOZ_GUARDED_BY(mLock);
   nsCOMPtr<nsITransportEventSink> mTransportSink;
-  nsCOMPtr<nsIEventTarget> mConsumerTarget;
+  nsCOMPtr<nsISerialEventTarget> mConsumerTarget;
   nsCOMPtr<nsITransportSecurityInfo> mSecurityInfo MOZ_GUARDED_BY(mLock);
   nsCOMPtr<nsIAsyncInputStream> mPipeIn;
   nsCOMPtr<nsIAsyncOutputStream> mPipeOut;

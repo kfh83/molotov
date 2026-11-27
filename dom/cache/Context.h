@@ -18,7 +18,7 @@
 #include "nsTObserverArray.h"
 
 class nsIEventTarget;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla::dom {
 

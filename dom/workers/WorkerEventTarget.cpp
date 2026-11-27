@@ -126,7 +126,8 @@ class WrappedDebuggerRunnable final : public WorkerDebuggerRunnable {
 
 }  // anonymous namespace
 
-NS_IMPL_ISUPPORTS(WorkerEventTarget, nsIEventTarget, nsISerialEventTarget)
+NS_IMPL_ISUPPORTS(WorkerEventTarget, nsIEventTarget, nsIEventTarget153,
+                  nsISerialEventTarget)
 
 WorkerEventTarget::WorkerEventTarget(WorkerPrivate* aWorkerPrivate,
                                      Behavior aBehavior)
@@ -251,7 +252,7 @@ WorkerEventTarget::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mWorkerPrivate->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags WorkerEventTarget::GetFeatures() {
+nsIEventTarget153::FeatureFlags WorkerEventTarget::GetFeatures() {
   return SUPPORTS_SHUTDOWN_TASK_DISPATCH | SUPPORTS_SHUTDOWN_TASKS;
 }
 

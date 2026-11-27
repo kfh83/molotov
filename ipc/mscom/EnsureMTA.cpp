@@ -50,10 +50,10 @@ class BackgroundMTAData {
     }
   }
 
-  nsCOMPtr<nsIThread> GetThread() const { return mThread; }
+  nsCOMPtr<nsIThread153> GetThread() const { return mThread; }
 
  private:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 }  // anonymous namespace
@@ -106,7 +106,7 @@ EnsureMTA::EnsureMTA() {
 }
 
 /* static */
-nsCOMPtr<nsIThread> EnsureMTA::GetPersistentMTAThread() {
+nsCOMPtr<nsIThread153> EnsureMTA::GetPersistentMTAThread() {
   static StaticLocalAutoPtr<BackgroundMTAData> sMTAData(
       []() -> BackgroundMTAData* {
         BackgroundMTAData* bgData = new BackgroundMTAData();
@@ -134,7 +134,7 @@ nsCOMPtr<nsIThread> EnsureMTA::GetPersistentMTAThread() {
 
 /* static */
 void EnsureMTA::SyncDispatchToPersistentThread(nsIRunnable* aRunnable) {
-  nsCOMPtr<nsIThread> thread(GetPersistentMTAThread());
+  nsCOMPtr<nsIThread153> thread(GetPersistentMTAThread());
   MOZ_ASSERT(thread);
   if (!thread) {
     return;

@@ -318,7 +318,7 @@ NonBlockingAsyncInputStream::AsyncWait(nsIInputStreamCallback* aCallback,
   MOZ_ASSERT(runnable);
 
   if (aEventTarget) {
-    return aEventTarget->Dispatch(runnable.forget());
+    return aEventTarget->Dispatch(runnable.forget(), NS_DISPATCH_NORMAL);
   }
 
   return runnable->Run();

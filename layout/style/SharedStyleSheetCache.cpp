@@ -326,8 +326,8 @@ void SharedStyleSheetCache::DoScheduleGC() {
         }
       },
       nullptr, StaticPrefs::layout_css_stylesheet_cache_timeout_ms(),
-      nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
-      "SharedStyleSheetCache::GC timer"_ns));
+      nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
+      "SharedStyleSheetCache::GC timer"));
 }
 
 }  // namespace mozilla

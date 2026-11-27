@@ -85,8 +85,8 @@ void DoArmIPCTimerMainThread(const StaticMutexAutoLock& lock) {
     gIPCTimer->InitWithNamedFuncCallback(
         TelemetryIPCAccumulator::IPCTimerFired, nullptr,
         mozilla::StaticPrefs::toolkit_telemetry_ipcBatchTimeout(),
-        nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
-        "TelemetryIPCAccumulator::IPCTimerFired"_ns);
+        nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
+        "TelemetryIPCAccumulator::IPCTimerFired");
     gIPCTimerArmed = true;
     PROFILER_MARKER_UNTYPED("IPC Accumulator", TELEMETRY,
                             mozilla::MarkerTiming::IntervalStart());

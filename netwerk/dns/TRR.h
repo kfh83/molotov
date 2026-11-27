@@ -27,7 +27,8 @@ class TRRServiceChannel;
 class TRR : public Runnable,
             public nsITimerCallback,
             public nsIStreamListener,
-            public nsIRunnablePriority {
+            public nsIRunnablePriority,
+            public nsIRunnablePriority153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIREQUESTOBSERVER
@@ -47,7 +48,7 @@ class TRR : public Runnable,
   // to verify a domain
   explicit TRR(AHostResolver* aResolver, nsACString& aHost, enum TrrType aType,
                const nsACString& aOriginSuffix, bool aPB,
-               bool aUseFreshConnection, nsIEventTarget* aTarget);
+               bool aUseFreshConnection, nsIEventTarget153* aTarget);
 
   NS_IMETHOD Run() override;
   void Cancel(nsresult aStatus);
@@ -69,7 +70,7 @@ class TRR : public Runnable,
   RequestPurpose Purpose() { return mPurpose; }
   void SetPurpose(RequestPurpose aPurpose) { mPurpose = aPurpose; }
   TRRSkippedReason SkipReason() const { return mTRRSkippedReason; }
-  nsIEventTarget* Target() const { return mTarget; }
+  nsIEventTarget153* Target() const { return mTarget; }
 
  protected:
   virtual ~TRR() = default;
@@ -108,7 +109,7 @@ class TRR : public Runnable,
 
   void StoreIPHintAsDNSRecord(const struct SVCB& aSVCBRecord);
 
-  static already_AddRefed<nsIEventTarget> DefaultTarget();
+  static already_AddRefed<nsIEventTarget153> DefaultTarget();
 
   nsCOMPtr<nsIChannel> mChannel;
   enum TrrType mType { TRRTYPE_A };
@@ -146,7 +147,7 @@ class TRR : public Runnable,
 
   // The thread this request runs on. Chosen at construction so it can be read
   // from any thread without locking.
-  const nsCOMPtr<nsIEventTarget> mTarget;
+  const nsCOMPtr<nsIEventTarget153> mTarget;
 };
 
 }  // namespace net

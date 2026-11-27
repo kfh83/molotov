@@ -21,7 +21,7 @@
 using namespace mozilla;
 
 // static
-nsIThread* nsHtml5Module::sStreamParserThread = nullptr;
+nsIThread153* nsHtml5Module::sStreamParserThread = nullptr;
 
 // static
 void nsHtml5Module::InitializeStatics() {
@@ -77,7 +77,7 @@ nsHtml5Module::GetStreamParserEventTarget() {
     nsCOMPtr<nsISerialEventTarget> target = sStreamParserThread;
     return target.forget();
   }
-  nsCOMPtr<nsIThread> mainThread;
+  nsCOMPtr<nsIThread153> mainThread;
   NS_GetMainThread(getter_AddRefs(mainThread));
   MOZ_RELEASE_ASSERT(mainThread);  // Unrecoverable situation
   nsCOMPtr<nsISerialEventTarget> target = mainThread;

@@ -17,8 +17,19 @@ interface nsIRunnable : nsISupports
     void run();
 };
 
-[scriptable, uuid(e75aa42a-80a9-11e6-afb5-e89d87348e2c)]
+[uuid(e75aa42a-80a9-11e6-afb5-e89d87348e2c)]
 interface nsIRunnablePriority : nsISupports
+{
+    const unsigned short PRIORITY_NORMAL = 0;
+    const unsigned short PRIORITY_HIGH = 1;
+    readonly attribute unsigned long priority;
+};
+
+/**
+ * nsIRunnablePriority as later versions declare it.
+ */
+[scriptable, uuid(215580ac-c7c4-47c8-b7c9-86749ab82c36)]
+interface nsIRunnablePriority153 : nsISupports
 {
     const unsigned long PRIORITY_IDLE = 0;
     const unsigned long PRIORITY_DEFERRED_TIMERS = 1;

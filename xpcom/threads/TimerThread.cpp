@@ -350,9 +350,9 @@ struct TimerMarker : public BaseMarkerType<TimerMarker> {
         return "repeating precise";
       case nsITimer::TYPE_REPEATING_PRECISE_CAN_SKIP:
         return "repeating precise can skip";
-      case nsITimer::TYPE_REPEATING_SLACK_LOW_PRIORITY:
+      case nsITimer153::TYPE_REPEATING_SLACK_LOW_PRIORITY:
         return "repeating slack low priority";
-      case nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY:
+      case nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY:
         return "low priority";
       default:
         return "";
@@ -507,7 +507,7 @@ nsresult TimerThread::Init() {
     // We hold on to mThread to keep the thread alive.
     nsresult rv =
         NS_NewNamedThread("Timer", getter_AddRefs(mThread), this,
-                          {.stackSize = nsIThreadManager::DEFAULT_STACK_SIZE,
+                          {.stackSize = nsIThreadManager153::DEFAULT_STACK_SIZE,
                            .blockDispatch = true});
     if (NS_FAILED(rv)) {
       mThread = nullptr;
@@ -1322,7 +1322,7 @@ void TimerThread::PrintStatistics() const {
  * (nsSupportsWeakReference doesn't support freeing the referee on a thread
  * that isn't the thread that owns the weak reference), so instead the timer
  * name, delay and type are copied to a new object. */
-class nsReadOnlyTimer final : public nsITimer {
+class nsReadOnlyTimer final : public nsITimer153, public nsITimer {
  public:
   explicit nsReadOnlyTimer(const nsACString& aName, uint32_t aDelay,
                            uint32_t aType)
@@ -1394,6 +1394,29 @@ class nsReadOnlyTimer final : public nsITimer {
     return sizeof(*this);
   }
 
+  // nsITimer members that nsITimer153 lacks or declares differently; like the
+  // other initializers, unavailable on a read-only copy.
+  NS_IMETHOD InitWithFuncCallback(nsTimerCallbackFunc aCallback,
+                                  void* aClosure, uint32_t aDelay,
+                                  uint32_t aType) override {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  NS_IMETHOD InitWithNamedFuncCallback(nsTimerCallbackFunc aCallback,
+                                       void* aClosure, uint32_t aDelay,
+                                       uint32_t aType,
+                                       const char* aName) override {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  NS_IMETHOD InitWithNameableFuncCallback(
+      nsTimerCallbackFunc aCallback, void* aClosure, uint32_t aDelay,
+      uint32_t aType, nsTimerNameCallbackFunc aNameCallback) override {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  size_t SizeOfIncludingThis(
+      mozilla::MallocSizeOf aMallocSizeOf) const override {
+    return sizeof(*this);
+  }
+
  private:
   nsCString mName;
   uint32_t mDelay;
@@ -1401,9 +1424,9 @@ class nsReadOnlyTimer final : public nsITimer {
   ~nsReadOnlyTimer() = default;
 };
 
-NS_IMPL_ISUPPORTS(nsReadOnlyTimer, nsITimer)
+NS_IMPL_ISUPPORTS(nsReadOnlyTimer, nsITimer153, nsITimer)
 
-nsresult TimerThread::GetTimers(nsTArray<RefPtr<nsITimer>>& aRetVal) {
+nsresult TimerThread::GetTimers(nsTArray<RefPtr<nsITimer153>>& aRetVal) {
   nsTArray<RefPtr<nsTimerImpl>> timers;
   {
     TimerThreadMonitorAutoLock lock(mMonitor);

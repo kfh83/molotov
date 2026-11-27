@@ -112,8 +112,9 @@ class TaskQueue final : public AbstractThread,
     // in deadlocks.
   }
 
-  // So we can access nsIEventTarget::Dispatch(nsIRunnable*, uint32_t aFlags)
-  using nsIEventTarget::Dispatch;
+  // So we can access nsIEventTarget153::Dispatch(nsIRunnable*, DispatchFlags)
+  using nsIEventTarget153::Dispatch;
+  NS_DECL_NSIEVENTTARGET52_ADAPTERS
 
   NS_IMETHOD RegisterShutdownTask(nsITargetShutdownTask* aTask) override;
   NS_IMETHOD UnregisterShutdownTask(nsITargetShutdownTask* aTask) override;
@@ -163,7 +164,7 @@ class TaskQueue final : public AbstractThread,
   void SetObserver(Observer* aObserver);
 
  private:
-  TaskQueue(already_AddRefed<nsIEventTarget> aTarget, const char* aName,
+  TaskQueue(already_AddRefed<nsIEventTarget153> aTarget, const char* aName,
             bool aSupportsTailDispatch);
 
   virtual ~TaskQueue();
@@ -181,7 +182,7 @@ class TaskQueue final : public AbstractThread,
 
   void MaybeUnregisterTargetShutdownTask() MOZ_REQUIRES(mQueueMonitor);
 
-  nsCOMPtr<nsIEventTarget> mTarget MOZ_GUARDED_BY(mQueueMonitor);
+  nsCOMPtr<nsIEventTarget153> mTarget MOZ_GUARDED_BY(mQueueMonitor);
 
   // Monitor that protects the queue, mIsRunning, mIsShutdown and
   // mShutdownTasks;
@@ -290,7 +291,7 @@ class TaskQueue final : public AbstractThread,
 
   class Runner : public Runnable {
    public:
-    Runner(TaskQueue* aQueue, nsIEventTarget* aTarget, Observer* aObserver,
+    Runner(TaskQueue* aQueue, nsIEventTarget153* aTarget, Observer* aObserver,
            TaskArray&& aTasks)
         : Runnable("TaskQueue::Runner"),
           mQueue(aQueue),
@@ -305,7 +306,7 @@ class TaskQueue final : public AbstractThread,
     // Local cache of mTarget and mObserver in the task runner, so that they can
     // be read without acquiring mQueue->mMonitor. Re-loaded from the TaskQueue
     // every time mTasks is exhausted.
-    nsCOMPtr<nsIEventTarget> mTarget;
+    nsCOMPtr<nsIEventTarget153> mTarget;
     RefPtr<Observer> mObserver;
 
     // List of tasks taken from the TaskQueue and being actively processed.

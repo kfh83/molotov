@@ -685,8 +685,8 @@ TEST(SandboxBrokerMisc, DISABLED_StackLeak)
   // procfs), to detect such bugs with a smaller amount of leakage.
   static constexpr size_t kCycles = 16384;
 
-  if (nsIThreadManager::DEFAULT_STACK_SIZE) {
-    EXPECT_GE(nsIThreadManager::DEFAULT_STACK_SIZE, size_t(256 * 1024));
+  if (nsIThreadManager153::DEFAULT_STACK_SIZE) {
+    EXPECT_GE(nsIThreadManager153::DEFAULT_STACK_SIZE, size_t(256 * 1024));
   }
 
   pid_t pid = getpid();

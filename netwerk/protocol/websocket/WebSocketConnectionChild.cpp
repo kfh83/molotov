@@ -58,7 +58,8 @@ void WebSocketConnectionChild::Init(uint32_t aListenerId) {
       "BindWebSocketConnectionChild",
       [self = RefPtr{this}, endpoint = std::move(childEndpoint)]() mutable {
         endpoint.Bind(self);
-      }));
+      }),
+      NS_DISPATCH_NORMAL);
 }
 
 // nsIHttpUpgradeListener
@@ -112,9 +113,12 @@ WebSocketConnectionChild::OnTransportAvailable(
 NS_IMETHODIMP
 WebSocketConnectionChild::OnUpgradeFailed(nsresult aReason) {
   if (!OnSocketThread()) {
-    return mSocketThread->Dispatch(NewRunnableMethod<nsresult>(
-        "WebSocketConnectionChild::OnUpgradeFailed", this,
-        &WebSocketConnectionChild::OnUpgradeFailed, aReason));
+    return mSocketThread->Dispatch(
+        NewRunnableMethod<nsresult>("WebSocketConnectionChild::OnUpgradeFailed",
+                                    this,
+                                    &WebSocketConnectionChild::OnUpgradeFailed,
+                                    aReason),
+        NS_DISPATCH_NORMAL);
   }
 
   if (CanSend()) {

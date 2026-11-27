@@ -44,7 +44,8 @@ WorkerThreadFriendKey::~WorkerThreadFriendKey() {
   MOZ_COUNT_DTOR(WorkerThreadFriendKey);
 }
 
-class WorkerThread::Observer final : public nsIThreadObserver {
+class WorkerThread::Observer final : public nsIThreadObserver,
+                                     public nsIThreadObserver153 {
   WorkerPrivate* mWorkerPrivate;
 
  public:
@@ -59,14 +60,15 @@ class WorkerThread::Observer final : public nsIThreadObserver {
  private:
   ~Observer() { mWorkerPrivate->AssertIsOnWorkerThread(); }
 
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 };
 
 WorkerThread::WorkerThread(ConstructorKey)
     : nsThread(
           MakeNotNull<ThreadEventQueue*>(MakeUnique<mozilla::EventQueue>()),
           nsThread::NOT_MAIN_THREAD,
-          {.stackSize = nsIThreadManager::LargeStackSize()}),
+          {.stackSize = nsIThreadManager153::LargeStackSize()}),
       mLock("WorkerThread::mLock"),
       mWorkerPrivateCondVar(mLock, "WorkerThread::mWorkerPrivateCondVar"),
       mWorkerPrivate(nullptr),
@@ -115,14 +117,16 @@ void WorkerThread::SetWorker(const WorkerThreadFriendKey& /* aKey */,
   }
 
   mObserver = new Observer(aWorkerPrivate);
-  MOZ_ALWAYS_SUCCEEDS(AddObserver(mObserver));
+  MOZ_ALWAYS_SUCCEEDS(
+      AddObserver(static_cast<nsIThreadObserver153*>(mObserver.get())));
 }
 
 void WorkerThread::ClearEventQueueAndWorker(
     const WorkerThreadFriendKey& /* aKey */) {
   MOZ_ASSERT(PR_GetCurrentThread() == mThread);
 
-  MOZ_ALWAYS_SUCCEEDS(RemoveObserver(mObserver));
+  MOZ_ALWAYS_SUCCEEDS(
+      RemoveObserver(static_cast<nsIThreadObserver153*>(mObserver.get())));
   mObserver = nullptr;
 
   {
@@ -325,7 +329,8 @@ WorkerThread::HasPendingEvents(bool* aResult) {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(WorkerThread::Observer, nsIThreadObserver)
+NS_IMPL_ISUPPORTS(WorkerThread::Observer, nsIThreadObserver,
+                  nsIThreadObserver153)
 
 NS_IMETHODIMP
 WorkerThread::Observer::OnDispatchedEvent() {
@@ -333,7 +338,7 @@ WorkerThread::Observer::OnDispatchedEvent() {
 }
 
 NS_IMETHODIMP
-WorkerThread::Observer::OnProcessNextEvent(nsIThreadInternal* /* aThread */,
+WorkerThread::Observer::OnProcessNextEvent(nsIThreadInternal153* /* aThread */,
                                            bool aMayWait) {
   mWorkerPrivate->AssertIsOnWorkerThread();
 
@@ -354,7 +359,7 @@ WorkerThread::Observer::OnProcessNextEvent(nsIThreadInternal* /* aThread */,
 }
 
 NS_IMETHODIMP
-WorkerThread::Observer::AfterProcessNextEvent(nsIThreadInternal* /* aThread */,
+WorkerThread::Observer::AfterProcessNextEvent(nsIThreadInternal153* /* aThread */,
                                               bool /* aEventWasProcessed */) {
   mWorkerPrivate->AssertIsOnWorkerThread();
 

@@ -874,7 +874,7 @@ RemoteProxyAutoConfig::RemoteProxyAutoConfig() = default;
 
 RemoteProxyAutoConfig::~RemoteProxyAutoConfig() = default;
 
-nsresult RemoteProxyAutoConfig::Init(nsIThread* aPACThread) {
+nsresult RemoteProxyAutoConfig::Init(nsIThread153* aPACThread) {
   MOZ_ASSERT(NS_IsMainThread());
 
   RefPtr<SocketProcessParent> socketProcessParent =

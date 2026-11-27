@@ -9,7 +9,7 @@
 namespace mozilla::net {
 
 NS_IMPL_ISUPPORTS(ExecuteIfOnMainThreadEventTarget, nsIEventTarget,
-                  nsISerialEventTarget)
+                  nsIEventTarget153, nsISerialEventTarget)
 
 NS_IMETHODIMP
 ExecuteIfOnMainThreadEventTarget::Dispatch(
@@ -45,7 +45,7 @@ ExecuteIfOnMainThreadEventTarget::UnregisterShutdownTask(
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-nsIEventTarget::FeatureFlags ExecuteIfOnMainThreadEventTarget::GetFeatures() {
+nsIEventTarget153::FeatureFlags ExecuteIfOnMainThreadEventTarget::GetFeatures() {
   return SUPPORTS_BASE;
 }
 

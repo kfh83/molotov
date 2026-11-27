@@ -26,7 +26,7 @@
 #include "mozilla/WeakPtr.h"
 #include "SurfaceTypes.h"
 
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 namespace gfx {

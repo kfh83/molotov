@@ -139,7 +139,7 @@ class nsAvailableMemoryWatcher final
   static bool IsMemoryLow();
 
   nsCOMPtr<nsITimer> mTimer MOZ_GUARDED_BY(mMutex);
-  nsCOMPtr<nsIThread> mThread MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIThread153> mThread MOZ_GUARDED_BY(mMutex);
 
   bool mPolling MOZ_GUARDED_BY(mMutex);
   bool mUnderMemoryPressure MOZ_GUARDED_BY(mMutex);
@@ -232,7 +232,7 @@ nsresult nsAvailableMemoryWatcher::Init() {
   }
   MutexAutoLock lock(mMutex);
   mTimer = NS_NewTimer();
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   // We have to make our own thread here instead of using the background pool,
   // because some low memory scenarios can cause the background pool to fill.
   rv = NS_NewNamedThread("MemoryPoller", getter_AddRefs(thread));
@@ -301,7 +301,7 @@ bool nsAvailableMemoryWatcher::IsMemoryLow() {
 }
 
 void nsAvailableMemoryWatcher::ShutDown() {
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   {
     MutexAutoLock lock(mMutex);
     if (mTimer) {

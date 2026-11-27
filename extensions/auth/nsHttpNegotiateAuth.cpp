@@ -496,7 +496,7 @@ nsHttpNegotiateAuth::GenerateCredentialsAsync(
       std::move(certDER), sessionState, continuationState, cancelEvent);
 
   nsresult rv = NS_DispatchBackgroundTask(
-      getNextTokenRunnable, nsIEventTarget::DISPATCH_EVENT_MAY_BLOCK);
+      getNextTokenRunnable, nsIEventTarget153::DISPATCH_EVENT_MAY_BLOCK);
   NS_ENSURE_SUCCESS(rv, rv);
 
   RefPtr<GetNextTokenCompleteEvent> cancelable(cancelEvent.get());

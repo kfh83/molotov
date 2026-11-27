@@ -197,7 +197,7 @@ class EncodingRunnable : public Runnable {
       mEncodingCompleteEvent->SetMembers(imgData, imgSize, mType);
     }
     rv = mEncodingCompleteEvent->GetCreationThreadEventTarget()->Dispatch(
-        mEncodingCompleteEvent, nsIThread::DISPATCH_NORMAL);
+        mEncodingCompleteEvent, nsIThread153::DISPATCH_NORMAL);
     if (NS_FAILED(rv)) {
       if (!mEncodingCompleteEvent->CanBeDeletedOnAnyThread()) {
         // Better to leak than to crash.

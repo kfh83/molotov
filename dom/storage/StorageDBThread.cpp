@@ -426,8 +426,8 @@ void StorageDBThread::ThreadFunc() {
 
   // Create an nsIThread for the current PRThread, so we can observe runnables
   // dispatched to it.
-  nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
-  nsCOMPtr<nsIThreadInternal> threadInternal = do_QueryInterface(thread);
+  nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
+  nsCOMPtr<nsIThreadInternal153> threadInternal = do_QueryInterface(thread);
   MOZ_ASSERT(threadInternal);  // Should always succeed.
   threadInternal->SetObserver(mThreadObserver);
 
@@ -484,7 +484,8 @@ void StorageDBThread::ThreadFunc() {
   }
 }
 
-NS_IMPL_ISUPPORTS(StorageDBThread::ThreadObserver, nsIThreadObserver)
+NS_IMPL_ISUPPORTS(StorageDBThread::ThreadObserver, nsIThreadObserver,
+                  nsIThreadObserver153)
 
 NS_IMETHODIMP
 StorageDBThread::ThreadObserver::OnDispatchedEvent() {
@@ -495,14 +496,14 @@ StorageDBThread::ThreadObserver::OnDispatchedEvent() {
 }
 
 NS_IMETHODIMP
-StorageDBThread::ThreadObserver::OnProcessNextEvent(nsIThreadInternal* aThread,
+StorageDBThread::ThreadObserver::OnProcessNextEvent(nsIThreadInternal153* aThread,
                                                     bool mayWait) {
   return NS_OK;
 }
 
 NS_IMETHODIMP
 StorageDBThread::ThreadObserver::AfterProcessNextEvent(
-    nsIThreadInternal* aThread, bool eventWasProcessed) {
+    nsIThreadInternal153* aThread, bool eventWasProcessed) {
   return NS_OK;
 }
 

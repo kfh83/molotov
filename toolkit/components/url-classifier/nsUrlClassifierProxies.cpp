@@ -13,7 +13,7 @@ using namespace mozilla::safebrowsing;
 using mozilla::NewRunnableMethod;
 
 static nsresult DispatchToWorkerThread(nsIRunnable* r) {
-  nsIThread* t = nsUrlClassifierDBService::BackgroundThread();
+  nsIThread153* t = nsUrlClassifierDBService::BackgroundThread();
   if (!t) return NS_ERROR_FAILURE;
 
   return t->Dispatch(r, NS_DISPATCH_NORMAL);

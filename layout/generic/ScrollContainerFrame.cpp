@@ -216,7 +216,7 @@ class ScrollFrameActivityTracker final
   // Wait for 3-4s between scrolls before we remove our layers.
   // That's 4 generations of 1s each.
   enum { TIMEOUT_MS = 1000 };
-  explicit ScrollFrameActivityTracker(nsIEventTarget* aEventTarget)
+  explicit ScrollFrameActivityTracker(nsIEventTarget153* aEventTarget)
       : nsExpirationTracker<ScrollContainerFrame, 4>(
             TIMEOUT_MS, "ScrollFrameActivityTracker"_ns, aEventTarget) {}
   ~ScrollFrameActivityTracker() { AgeAllGenerations(); }
@@ -2812,7 +2812,7 @@ void ScrollContainerFrame::ResetDisplayPortExpiryTimer() {
     mDisplayPortExpiryTimer->InitWithNamedFuncCallback(
         RemoveDisplayPortCallback, this,
         StaticPrefs::apz_displayport_expiry_ms(), nsITimer::TYPE_ONE_SHOT,
-        "ScrollContainerFrame::ResetDisplayPortExpiryTimer"_ns);
+        "ScrollContainerFrame::ResetDisplayPortExpiryTimer");
   }
 }
 
@@ -2972,7 +2972,7 @@ void ScrollContainerFrame::ScheduleSyntheticMouseMove() {
 
   mScrollActivityTimer->InitWithNamedFuncCallback(
       ScrollActivityCallback, this, 100, nsITimer::TYPE_ONE_SHOT,
-      "ScrollContainerFrame::ScheduleSyntheticMouseMove"_ns);
+      "ScrollContainerFrame::ScheduleSyntheticMouseMove");
 }
 
 void ScrollContainerFrame::NotifyApproximateFrameVisibilityUpdate(

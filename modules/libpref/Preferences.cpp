@@ -4820,7 +4820,7 @@ nsresult Preferences::WritePrefFile(
       PreferencesWriter::sPendingWriteCount++;
       rv = mAsyncTarget->Dispatch(
           new PWRunnable(aFile, std::move(prefs), std::move(aPromiseHolder)),
-          nsIEventTarget::DISPATCH_EVENT_MAY_BLOCK);
+          nsIEventTarget153::DISPATCH_EVENT_MAY_BLOCK);
       if (NS_FAILED(rv)) {
         PreferencesWriter::sPendingWriteCount--;
         // The PWRunnable rejected the holder in its destructor.
@@ -4869,7 +4869,7 @@ nsresult Preferences::WritePrefFile(
     if (async) {
       rv = mAsyncTarget->Dispatch(
           new PWRunnable(aFile, std::move(aPromiseHolder)),
-          nsIEventTarget::DISPATCH_EVENT_MAY_BLOCK);
+          nsIEventTarget153::DISPATCH_EVENT_MAY_BLOCK);
     } else {
       rv = SyncRunnable::DispatchToThread(
           mAsyncTarget, new PWRunnable(aFile, std::move(aPromiseHolder)), true);

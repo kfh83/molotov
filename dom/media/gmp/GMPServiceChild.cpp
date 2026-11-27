@@ -389,7 +389,7 @@ GeckoMediaPluginServiceChild::Observe(nsISupports* aSubject, const char* aTopic,
       // be processing RecvBeginShutdown, whose BeginShutdown() calls
       // AssertOnGMPThread() which also takes mMutex in debug builds -
       // holding the mutex across the sync dispatch would deadlock there.
-      nsCOMPtr<nsIThread> gmpThread;
+      nsCOMPtr<nsIThread153> gmpThread;
       nsresult rv = GetThread(getter_AddRefs(gmpThread));
       if (NS_SUCCEEDED(rv) && gmpThread) {
         mozilla::SyncRunnable::DispatchToThread(
@@ -608,7 +608,7 @@ bool GMPServiceChild::Create(Endpoint<PGMPServiceChild>&& aGMPService) {
 
   RefPtr<GMPServiceChild> serviceChild(new GMPServiceChild(gmp));
 
-  nsCOMPtr<nsIThread> gmpThread;
+  nsCOMPtr<nsIThread153> gmpThread;
   nsresult rv = gmp->GetThread(getter_AddRefs(gmpThread));
   NS_ENSURE_SUCCESS(rv, false);
 

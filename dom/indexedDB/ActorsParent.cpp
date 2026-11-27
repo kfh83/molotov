@@ -1437,7 +1437,7 @@ class ConnectionPool final {
   // This mutex guards mDatabases, see below.
   Mutex mDatabasesMutex MOZ_UNANNOTATED;
 
-  nsCOMPtr<nsIThreadPool> mIOTarget;
+  nsCOMPtr<nsIThreadPool153> mIOTarget;
   nsTArray<IdleDatabaseInfo> mIdleDatabases;
   nsTArray<PerformingIdleMaintenanceDatabaseInfo>
       mDatabasesPerformingIdleMaintenance;
@@ -5427,7 +5427,8 @@ class DatabaseMaintenance final : public Runnable {
 
 #ifdef DEBUG
 
-class DEBUGThreadSlower final : public nsIThreadObserver {
+class DEBUGThreadSlower final : public nsIThreadObserver,
+                                public nsIThreadObserver153 {
  public:
   DEBUGThreadSlower() {
     AssertIsOnBackgroundThread();
@@ -5439,7 +5440,8 @@ class DEBUGThreadSlower final : public nsIThreadObserver {
  private:
   ~DEBUGThreadSlower() { AssertIsOnBackgroundThread(); }
 
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 };
 
 #endif  // DEBUG
@@ -6070,7 +6072,7 @@ void IncreaseBusyCount() {
       NS_WARNING(
           "PBackground thread debugging enabled, sleeping after every "
           "event!");
-      nsCOMPtr<nsIThreadInternal> thread =
+      nsCOMPtr<nsIThreadInternal153> thread =
           do_QueryInterface(NS_GetCurrentThread());
       MOZ_ASSERT(thread);
 
@@ -6114,7 +6116,7 @@ void DecreaseBusyCount() {
     if (kDEBUGThreadSleepMS) {
       MOZ_ASSERT(gDEBUGThreadSlower);
 
-      nsCOMPtr<nsIThreadInternal> thread =
+      nsCOMPtr<nsIThreadInternal153> thread =
           do_QueryInterface(NS_GetCurrentThread());
       MOZ_ASSERT(thread);
 
@@ -6794,8 +6796,8 @@ bool IsSome(
   return aMaybeStmt.isSome();
 }
 
-already_AddRefed<nsIThreadPool> MakeConnectionIOTarget() {
-  nsCOMPtr<nsIThreadPool> threadPool = new nsThreadPool();
+already_AddRefed<nsIThreadPool153> MakeConnectionIOTarget() {
+  nsCOMPtr<nsIThreadPool153> threadPool = new nsThreadPool();
 
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetThreadLimit(kMaxConnectionThreadCount));
 
@@ -8202,7 +8204,7 @@ void ConnectionPool::Cleanup() {
     }
 
     // And make sure they get processed.
-    nsIThread* currentThread = NS_GetCurrentThread();
+    nsIThread153* currentThread = NS_GetCurrentThread();
     MOZ_ASSERT(currentThread);
 
     MOZ_ALWAYS_SUCCEEDS(NS_ProcessPendingEvents(currentThread));
@@ -8250,7 +8252,7 @@ void ConnectionPool::AdjustIdleTimer() {
 
     MOZ_ALWAYS_SUCCEEDS(mIdleTimer->InitWithNamedFuncCallback(
         IdleTimerCallback, this, delay, nsITimer::TYPE_ONE_SHOT,
-        "ConnectionPool::IdleTimerCallback"_ns));
+        "ConnectionPool::IdleTimerCallback"));
 
     mTargetIdleTime = newTargetIdleTime;
   }
@@ -12380,7 +12382,7 @@ nsresult QuotaClient::AsyncDeleteFile(DatabaseFileManager* aFileManager,
 
   QM_TRY(MOZ_TO_RESULT(mDeleteTimer->InitWithNamedFuncCallback(
       DeleteTimerCallback, this, kDeleteTimeoutMs, nsITimer::TYPE_ONE_SHOT,
-      "dom::indexeddb::QuotaClient::AsyncDeleteFile"_ns)));
+      "dom::indexeddb::QuotaClient::AsyncDeleteFile")));
 
   mPendingDeleteInfos.GetOrInsertNew(aFileManager)->AppendElement(aFileId);
 
@@ -21642,19 +21644,19 @@ mozilla::ipc::IPCResult Utils::RecvDoMaintenance(
 
 #ifdef DEBUG
 
-NS_IMPL_ISUPPORTS(DEBUGThreadSlower, nsIThreadObserver)
+NS_IMPL_ISUPPORTS(DEBUGThreadSlower, nsIThreadObserver, nsIThreadObserver153)
 
 NS_IMETHODIMP
 DEBUGThreadSlower::OnDispatchedEvent() { MOZ_CRASH("Should never be called!"); }
 
 NS_IMETHODIMP
-DEBUGThreadSlower::OnProcessNextEvent(nsIThreadInternal* /* aThread */,
+DEBUGThreadSlower::OnProcessNextEvent(nsIThreadInternal153* /* aThread */,
                                       bool /* aMayWait */) {
   return NS_OK;
 }
 
 NS_IMETHODIMP
-DEBUGThreadSlower::AfterProcessNextEvent(nsIThreadInternal* /* aThread */,
+DEBUGThreadSlower::AfterProcessNextEvent(nsIThreadInternal153* /* aThread */,
                                          bool /* aEventWasProcessed */) {
   MOZ_ASSERT(kDEBUGThreadSleepMS);
 

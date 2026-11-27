@@ -174,7 +174,7 @@ void RemoteWorkerService::InitializeChild(
 }
 
 /* static */
-nsIThread* RemoteWorkerService::Thread() {
+nsIThread153* RemoteWorkerService::Thread() {
   StaticMutexAutoLock lock(sRemoteWorkerServiceMutex);
   MOZ_ASSERT(sRemoteWorkerService);
   MOZ_ASSERT(sRemoteWorkerService->mThread);

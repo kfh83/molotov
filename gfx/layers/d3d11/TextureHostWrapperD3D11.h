@@ -12,7 +12,7 @@
 #include "mozilla/layers/LayersTypes.h"
 #include "mozilla/layers/TextureHost.h"
 
-class nsIThreadPool;
+class nsIThreadPool153;
 struct ID3D11Texture2D;
 
 namespace mozilla {
@@ -52,7 +52,7 @@ class TextureWrapperD3D11Allocator {
   // Holds TextureUpdate thread.
   // Use the SharedThreadPool to create an nsIThreadPool with a maximum of one
   // thread, which is equivalent to an nsIThread for our purposes.
-  const nsCOMPtr<nsIThreadPool> mThread;
+  const nsCOMPtr<nsIThreadPool153> mThread;
 
  protected:
   ~TextureWrapperD3D11Allocator();

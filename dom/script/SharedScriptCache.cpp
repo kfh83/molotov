@@ -462,7 +462,7 @@ void SharedScriptCache::SetDiskCacheTimer() {
         self->OnDiskCacheTimer();
       },
       this, StaticPrefs::dom_script_loader_disk_cache_delay_ms(),
-      nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
+      nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
       "SharedScriptCache::DiskCacheTimer"_ns);
 
   if (result.isErr()) {

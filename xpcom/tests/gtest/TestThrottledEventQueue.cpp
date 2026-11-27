@@ -34,7 +34,8 @@ namespace TestThrottledEventQueue {
 
 static void Enqueue(nsIEventTarget* target, std::function<void()>&& aCallable) {
   nsresult rv = target->Dispatch(
-      NS_NewRunnableFunction("TEQ GTest", std::move(aCallable)));
+      NS_NewRunnableFunction("TEQ GTest", std::move(aCallable)),
+      NS_DISPATCH_NORMAL);
   MOZ_ALWAYS_TRUE(NS_SUCCEEDED(rv));
 }
 
@@ -216,7 +217,7 @@ TEST(ThrottledEventQueue, AwaitIdle)
     cond.Notify();
   });
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv =
       NS_NewNamedThread("TEQ AwaitIdle", getter_AddRefs(thread), await);
   ASSERT_NS_SUCCEEDED(rv);
@@ -251,7 +252,7 @@ TEST(ThrottledEventQueue, AwaitIdleMixed)
 {
   // Create a separate thread that waits for the queue to become idle, and
   // then takes observable action.
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   ASSERT_TRUE(NS_SUCCEEDED(
       NS_NewNamedThread("AwaitIdleMixed", getter_AddRefs(thread))));
 
@@ -448,7 +449,7 @@ TEST(ThrottledEventQueue, AwaitIdlePaused)
         cond.Notify();
       });
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv =
       NS_NewNamedThread("AwaitIdlePaused", getter_AddRefs(thread), await);
   ASSERT_NS_SUCCEEDED(rv);

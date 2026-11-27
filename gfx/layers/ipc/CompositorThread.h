@@ -11,7 +11,7 @@ namespace mozilla::baseprofiler {
 class BaseProfilerThreadId;
 }
 using ProfilerThreadId = mozilla::baseprofiler::BaseProfilerThreadId;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 namespace layers {
@@ -23,7 +23,7 @@ class CompositorThreadHolder final {
  public:
   CompositorThreadHolder();
 
-  nsIThread* GetCompositorThread() const { return mCompositorThread; }
+  nsIThread153* GetCompositorThread() const { return mCompositorThread; }
 
   /**
    * Returns true if the calling thread is the compositor thread. This works
@@ -37,7 +37,7 @@ class CompositorThreadHolder final {
 
   nsresult Dispatch(
       already_AddRefed<nsIRunnable> event,
-      nsIEventTarget::DispatchFlags flags = nsIEventTarget::DISPATCH_NORMAL) {
+      nsIEventTarget153::DispatchFlags flags = nsIEventTarget153::DISPATCH_NORMAL) {
     return mCompositorThread->Dispatch(std::move(event), flags);
   }
 
@@ -65,14 +65,14 @@ class CompositorThreadHolder final {
  private:
   ~CompositorThreadHolder();
 
-  const nsCOMPtr<nsIThread> mCompositorThread;
+  const nsCOMPtr<nsIThread153> mCompositorThread;
 
-  static already_AddRefed<nsIThread> CreateCompositorThread();
+  static already_AddRefed<nsIThread153> CreateCompositorThread();
 
   friend class CompositorBridgeParent;
 };
 
-nsIThread* CompositorThread();
+nsIThread153* CompositorThread();
 
 }  // namespace layers
 }  // namespace mozilla

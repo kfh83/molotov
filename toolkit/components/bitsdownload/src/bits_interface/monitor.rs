@@ -12,7 +12,7 @@ use moz_task::{get_main_thread, is_main_thread};
 use nserror::{nsresult, NS_ERROR_ABORT, NS_ERROR_FAILURE, NS_OK};
 use nsstring::{nsACString, nsCString};
 use xpcom::{
-    interfaces::{nsIEventTarget, nsIThread},
+    interfaces::{nsIEventTarget153, nsIThread153},
     xpcom, xpcom_method, RefPtr, ThreadBoundRefPtr,
 };
 
@@ -131,8 +131,8 @@ impl MonitorRunnable {
         })
     }
 
-    pub fn dispatch(&self, thread: RefPtr<nsIThread>) -> Result<(), nsresult> {
-        unsafe { thread.DispatchFromScript(self.coerce(), nsIEventTarget::DISPATCH_NORMAL) }
+    pub fn dispatch(&self, thread: RefPtr<nsIThread153>) -> Result<(), nsresult> {
+        unsafe { thread.DispatchFromScript(self.coerce(), nsIEventTarget153::DISPATCH_NORMAL) }
             .to_result()
     }
 
@@ -195,7 +195,7 @@ impl MonitorRunnable {
 
             // This block bounds the scope for request to ensure that it ends
             // before re-storing tb_request.
-            let maybe_next_thread: Option<RefPtr<nsIThread>> = {
+            let maybe_next_thread: Option<RefPtr<nsIThread153>> = {
                 let request = tb_request
                     .get_ref()
                     .ok_or("BitsRequest is on the wrong thread")?;

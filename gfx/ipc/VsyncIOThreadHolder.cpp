@@ -24,7 +24,7 @@ VsyncIOThreadHolder::~VsyncIOThreadHolder() {
     mThread->AsyncShutdown();
   } else {
     SchedulerGroup::Dispatch(NewRunnableMethod(
-        "nsIThread::AsyncShutdown", mThread, &nsIThread::AsyncShutdown));
+        "nsIThread::AsyncShutdown", mThread, &nsIThread153::AsyncShutdown));
   }
 }
 
@@ -40,7 +40,7 @@ bool VsyncIOThreadHolder::Start() {
   return NS_SUCCEEDED(rv);
 }
 
-RefPtr<nsIThread> VsyncIOThreadHolder::GetThread() const { return mThread; }
+RefPtr<nsIThread153> VsyncIOThreadHolder::GetThread() const { return mThread; }
 
 }  // namespace gfx
 }  // namespace mozilla

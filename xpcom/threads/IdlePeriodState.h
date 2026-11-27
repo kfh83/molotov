@@ -20,7 +20,7 @@
 
 #include <stdint.h>
 
-class nsIIdlePeriod;
+class nsIIdlePeriod153;
 
 namespace mozilla {
 class TaskManager;
@@ -30,7 +30,7 @@ class IdleSchedulerChild;
 
 class IdlePeriodState {
  public:
-  explicit IdlePeriodState(already_AddRefed<nsIIdlePeriod> aIdlePeriod);
+  explicit IdlePeriodState(already_AddRefed<nsIIdlePeriod153> aIdlePeriod);
 
   ~IdlePeriodState();
 
@@ -164,7 +164,7 @@ class IdlePeriodState {
   // mIdlePeriod keeps track of the current idle period. Calling
   // mIdlePeriod->GetIdlePeriodHint() will give an estimate of when
   // the current idle period will end.
-  nsCOMPtr<nsIIdlePeriod> mIdlePeriod;
+  nsCOMPtr<nsIIdlePeriod153> mIdlePeriod;
 
   // If non-null, this timestamp represents the end time of the idle period.  An
   // idle period starts when we get the idle token from the parent process and

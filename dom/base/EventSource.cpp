@@ -367,7 +367,7 @@ class EventSourceImpl final : public nsIChannelEventSink,
   // pointer in order not to affect the thread destruction
   // sequence. This pointer must only be compared for equality
   // and must not be dereferenced.
-  nsIThread* mTargetThread;
+  nsIThread153* mTargetThread;
 
   ~EventSourceImpl() {
     if (IsClosed()) {
@@ -381,7 +381,7 @@ class EventSourceImpl final : public nsIChannelEventSink,
 
 NS_IMPL_ISUPPORTS(EventSourceImpl, nsIStreamListener, nsIRequestObserver,
                   nsIChannelEventSink, nsIInterfaceRequestor,
-                  nsISerialEventTarget, nsIEventTarget,
+                  nsISerialEventTarget, nsIEventTarget153, nsIEventTarget,
                   nsIThreadRetargetableStreamListener, nsITimerCallback,
                   nsINamed)
 
@@ -1948,7 +1948,7 @@ EventSourceImpl::UnregisterShutdownTask(nsITargetShutdownTask*) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-nsIEventTarget::FeatureFlags EventSourceImpl::GetFeatures() {
+nsIEventTarget153::FeatureFlags EventSourceImpl::GetFeatures() {
   return SUPPORTS_BASE;
 }
 

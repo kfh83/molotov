@@ -116,7 +116,7 @@ function waitFor(eventType, count) {
 
 function RunAfterProcessedQueuedInputEvents(aCallback) {
   let tm = SpecialPowers.Services.tm;
-  tm.dispatchToMainThread(aCallback, SpecialPowers.Ci.nsIRunnablePriority.PRIORITY_INPUT_HIGH);
+  tm.dispatchToMainThread(aCallback, SpecialPowers.Ci.nsIRunnablePriority153.PRIORITY_INPUT_HIGH);
 }
 
 var scrollerPosition;

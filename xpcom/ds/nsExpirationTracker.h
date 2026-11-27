@@ -120,7 +120,7 @@ class ExpirationTrackerImpl {
 
    */
   ExpirationTrackerImpl(uint32_t aTimerPeriod, const nsACString& aName,
-                        nsIEventTarget* aEventTarget = nullptr)
+                        nsIEventTarget153* aEventTarget = nullptr)
       : mTimerPeriod(aTimerPeriod),
         mNewestGeneration(0),
         mInAgeOneGeneration(false),
@@ -400,7 +400,7 @@ class ExpirationTrackerImpl {
   uint32_t mNewestGeneration;
   bool mInAgeOneGeneration;
   const nsCString mName;  // Used for timer firing profiling.
-  const nsCOMPtr<nsIEventTarget> mEventTarget;
+  const nsCOMPtr<nsIEventTarget153> mEventTarget;
 
  protected:
   /**
@@ -552,7 +552,7 @@ class ExpirationTrackerImpl {
 
     return NS_NewTimerWithCallback(
         getter_AddRefs(mTimer), mObserver, mTimerPeriod,
-        nsITimer::TYPE_REPEATING_SLACK_LOW_PRIORITY, mEventTarget);
+        nsITimer153::TYPE_REPEATING_SLACK_LOW_PRIORITY, mEventTarget);
   }
 };
 
@@ -593,7 +593,7 @@ class nsExpirationTracker
 
  public:
   nsExpirationTracker(uint32_t aTimerPeriod, const nsACString& aName,
-                      nsIEventTarget* aEventTarget = nullptr)
+                      nsIEventTarget153* aEventTarget = nullptr)
       : ::detail::SingleThreadedExpirationTracker<T, K>(aTimerPeriod, aName,
                                                         aEventTarget) {
     this->InitLocked(FakeLock());

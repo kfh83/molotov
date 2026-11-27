@@ -60,7 +60,9 @@ class ThrottledEventQueue::Inner final : public nsISupports {
   // The runnable which is dispatched to the underlying base target.  Since
   // we only execute one event at a time we just re-use a single instance
   // of this class while there are events left in the queue.
-  class Executor final : public Runnable, public nsIRunnablePriority {
+  class Executor final : public Runnable,
+                         public nsIRunnablePriority,
+                         public nsIRunnablePriority153 {
     // The Inner whose runnables we execute. mInner->mExecutor points
     // to this executor, forming a reference loop.
     RefPtr<Inner> mInner;
@@ -370,7 +372,7 @@ class ThrottledEventQueue::Inner final : public nsISupports {
     return mBaseTarget->UnregisterShutdownTask(aTask);
   }
 
-  nsIEventTarget::FeatureFlags GetFeatures() {
+  nsIEventTarget153::FeatureFlags GetFeatures() {
     return mBaseTarget->GetFeatures();
   }
 
@@ -382,10 +384,10 @@ class ThrottledEventQueue::Inner final : public nsISupports {
 NS_IMPL_ISUPPORTS(ThrottledEventQueue::Inner, nsISupports);
 
 NS_IMPL_ISUPPORTS_INHERITED(ThrottledEventQueue::Inner::Executor, Runnable,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 NS_IMPL_ISUPPORTS(ThrottledEventQueue, ThrottledEventQueue, nsIEventTarget,
-                  nsISerialEventTarget);
+                  nsIEventTarget153, nsISerialEventTarget);
 
 ThrottledEventQueue::ThrottledEventQueue(already_AddRefed<Inner> aInner)
     : mInner(aInner) {
@@ -447,7 +449,7 @@ ThrottledEventQueue::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mInner->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags ThrottledEventQueue::GetFeatures() {
+nsIEventTarget153::FeatureFlags ThrottledEventQueue::GetFeatures() {
   return mInner->GetFeatures();
 }
 

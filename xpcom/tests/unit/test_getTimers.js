@@ -75,8 +75,8 @@ add_task(function test_nsITimerManager_getTimers() {
     ["t2", 1500, Ci.nsITimer.TYPE_REPEATING_SLACK],
     ["t3", 2500, Ci.nsITimer.TYPE_REPEATING_PRECISE],
     ["t4", 3500, Ci.nsITimer.TYPE_REPEATING_PRECISE_CAN_SKIP],
-    ["t5", 5500, Ci.nsITimer.TYPE_REPEATING_SLACK_LOW_PRIORITY],
-    ["t6", 7500, Ci.nsITimer.TYPE_ONE_SHOT_LOW_PRIORITY],
+    ["t5", 5500, Ci.nsITimer153.TYPE_REPEATING_SLACK_LOW_PRIORITY],
+    ["t6", 7500, Ci.nsITimer153.TYPE_ONE_SHOT_LOW_PRIORITY],
   ];
 
   info("Add timers one at a time.");

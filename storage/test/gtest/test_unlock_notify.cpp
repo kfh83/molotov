@@ -75,7 +75,7 @@ class DatabaseLocker : public mozilla::Runnable {
   mozilla::ReentrantMonitor monitor MOZ_UNANNOTATED;
 
  protected:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   const char* const mSQL;
   State mState;
   nsCOMPtr<nsIFile> mDBFile;

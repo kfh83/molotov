@@ -172,7 +172,7 @@ void ImageBridgeChild::CancelWaitForNotifyNotUsed(uint64_t aTextureId) {
 // Singleton
 static StaticMutex sImageBridgeSingletonLock MOZ_UNANNOTATED;
 static StaticRefPtr<ImageBridgeChild> sImageBridgeChildSingleton;
-static StaticRefPtr<nsIThread> sImageBridgeChildThread;
+static StaticRefPtr<nsIThread153> sImageBridgeChildThread;
 
 // dispatched function
 void ImageBridgeChild::ShutdownStep1(SynchronousTask* aTask) {
@@ -471,7 +471,7 @@ bool ImageBridgeChild::InitForContent(Endpoint<PImageBridgeChild>&& aEndpoint,
   gfxPlatform::GetPlatform();
 
   if (!sImageBridgeChildThread) {
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = NS_NewNamedThread("ImageBridgeChld", getter_AddRefs(thread));
     MOZ_RELEASE_ASSERT(NS_SUCCEEDED(rv),
                        "Failed to start ImageBridgeChild thread!");
@@ -579,7 +579,7 @@ void ImageBridgeChild::InitSameProcess(uint32_t aNamespace) {
   MOZ_ASSERT(!sImageBridgeChildSingleton);
   MOZ_ASSERT(!sImageBridgeChildThread);
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("ImageBridgeChld", getter_AddRefs(thread));
   MOZ_RELEASE_ASSERT(NS_SUCCEEDED(rv),
                      "Failed to start ImageBridgeChild thread!");
@@ -608,7 +608,7 @@ void ImageBridgeChild::InitWithGPUProcess(
   MOZ_ASSERT(!sImageBridgeChildSingleton);
   MOZ_ASSERT(!sImageBridgeChildThread);
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("ImageBridgeChld", getter_AddRefs(thread));
   MOZ_RELEASE_ASSERT(NS_SUCCEEDED(rv),
                      "Failed to start ImageBridgeChild thread!");

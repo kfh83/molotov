@@ -302,7 +302,7 @@ class nsHostResolver : public nsISupports, public AHostResolver {
       MOZ_GUARDED_BY(mDBLock);
   PRTime mCreationTime;
 
-  RefPtr<nsIThreadPool> mResolverThreads;
+  RefPtr<nsIThreadPool153> mResolverThreads;
   RefPtr<mozilla::net::NetworkConnectivityService>
       mNCS;  // reference to a singleton
   // TODO: mShutdown is set under mQueue.mLock but read without it in a

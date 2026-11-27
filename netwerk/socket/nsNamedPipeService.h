@@ -41,7 +41,7 @@ class NamedPipeService final : public nsINamedPipeService,
   HANDLE mIocp;  // native handle to the I/O completion port.
   Atomic<bool>
       mIsShutdown;  // set to true to stop the event loop running by mThread.
-  nsCOMPtr<nsIThread> mThread;  // worker thread to get I/O events.
+  nsCOMPtr<nsIThread153> mThread;  // worker thread to get I/O events.
 
   /**
    * The observers is maintained in |mObservers| to ensure valid life-cycle.

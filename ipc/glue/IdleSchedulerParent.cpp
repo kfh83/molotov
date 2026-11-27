@@ -65,7 +65,7 @@ IdleSchedulerParent::IdleSchedulerParent() {
     // CollectProcessInfo can be an expensive call, so we dispatch it as a
     // background task and avoid to do so during shutdown.
     if (MOZ_LIKELY(!AppShutdown::IsInOrBeyond(ShutdownPhase::XPCOMShutdown))) {
-      nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+      nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
       nsCOMPtr<nsIRunnable> runnable =
           NS_NewRunnableFunction("cpucount getter", [thread]() {
             ProcessInfo processInfo = {};
@@ -428,7 +428,7 @@ void IdleSchedulerParent::EnsureStarvationTimer() {
     NS_NewTimerWithFuncCallback(
         &sStarvationPreventer, StarvationCallback, nullptr,
         StaticPrefs::page_load_deprioritization_period(),
-        nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY, "StarvationCallback"_ns);
+        nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY, "StarvationCallback"_ns);
   }
 }
 

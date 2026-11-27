@@ -992,7 +992,7 @@ nsPlacesExpiration.prototype = {
     timer.initWithCallback(
       this,
       interval * 1000,
-      Ci.nsITimer.TYPE_REPEATING_SLACK_LOW_PRIORITY
+      Ci.nsITimer153.TYPE_REPEATING_SLACK_LOW_PRIORITY
     );
     if (this._testingMode) {
       Services.obs.notifyObservers(null, TOPIC_TEST_INTERVAL_CHANGED, interval);

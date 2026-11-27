@@ -43,8 +43,18 @@ void nsThreadPool::InitTLS() { gCurrentThreadPool.infallibleInit(); }
 #define DEFAULT_IDLE_THREAD_GRACE_TIMEOUT_MS 100
 #define DEFAULT_IDLE_THREAD_MAX_TIMEOUT_MS 60000
 
-NS_IMPL_ISUPPORTS_INHERITED(nsThreadPool, Runnable, nsIThreadPool,
-                            nsIEventTarget)
+NS_IMPL_ADDREF_INHERITED(nsThreadPool, Runnable)
+NS_IMPL_RELEASE_INHERITED(nsThreadPool, Runnable)
+NS_INTERFACE_MAP_BEGIN(nsThreadPool)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadPool153)
+  if (aIID.Equals(NS_GET_IID(nsIThreadPool))) {
+    RefPtr<ThreadPool52<nsThreadPool>> tearoff =
+        new ThreadPool52<nsThreadPool>(this);
+    return tearoff->QueryInterface(aIID, aInstancePtr);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsIEventTarget153)
+  NS_INTERFACE_MAP_ENTRY(nsIEventTarget)
+NS_INTERFACE_MAP_END_INHERITING(Runnable)
 
 nsThreadPool* nsThreadPool::GetCurrentThreadPool() {
   return gCurrentThreadPool.get();
@@ -59,8 +69,8 @@ nsThreadPool::nsThreadPool()
           TimeDuration::FromMilliseconds(DEFAULT_IDLE_THREAD_GRACE_TIMEOUT_MS)),
       mIdleThreadMaxTimeout(
           TimeDuration::FromMilliseconds(DEFAULT_IDLE_THREAD_MAX_TIMEOUT_MS)),
-      mQoSPriority(nsIThread::QOS_PRIORITY_NORMAL),
-      mStackSize(nsIThreadManager::DEFAULT_STACK_SIZE),
+      mQoSPriority(nsIThread153::QOS_PRIORITY_NORMAL),
+      mStackSize(nsIThreadManager153::DEFAULT_STACK_SIZE),
       mShutdown(false),
       mIsAPoolThreadFree(true) {
   LOG(("THRD-P(%p) constructor!!!\n", this));
@@ -200,7 +210,7 @@ nsresult nsThreadPool::PutEvent(already_AddRefed<nsIRunnable> aEvent,
   // this operation could be quite slow. As NS_NewNamedThread no longer blocks,
   // we no longer bother unlocking here, which greatly simplifies logic around
   // nsThreadPool thread lifetimes.
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread(
       mThreadNaming.GetNextThreadName(mName), getter_AddRefs(thread), this,
       {.stackSize = mStackSize, .blockDispatch = true});
@@ -225,7 +235,7 @@ nsresult nsThreadPool::PutEvent(already_AddRefed<nsIRunnable> aEvent,
   return NS_OK;
 }
 
-void nsThreadPool::ShutdownThread(nsIThread* aThread) {
+void nsThreadPool::ShutdownThread(nsIThread153* aThread) {
   LOG(("THRD-P(%p) shutdown async [%p]\n", this, aThread));
 
   // This is called by a threadpool thread that is out of work and exceeded
@@ -238,12 +248,12 @@ void nsThreadPool::ShutdownThread(nsIThread* aThread) {
   // the nsThread for us.
   SchedulerGroup::Dispatch(
       NewRunnableMethod("nsIThread::AsyncShutdown", aThread,
-                        &nsIThread::AsyncShutdown),
+                        &nsIThread153::AsyncShutdown),
       NS_DISPATCH_FALLIBLE);
 }
 
 NS_IMETHODIMP
-nsThreadPool::SetQoSForThreads(nsIThread::QoSPriority aPriority) {
+nsThreadPool::SetQoSForThreads(nsIThread153::QoSPriority aPriority) {
   MutexAutoLock lock(mMutex);
   mQoSPriority = aPriority;
 
@@ -291,14 +301,14 @@ void nsThreadPool::NotifyChangeToAllIdleThreads() {
 
 NS_IMETHODIMP
 nsThreadPool::Run() {
-  nsCOMPtr<nsIThread> current;
-  nsThreadManager::get().GetCurrentThread(getter_AddRefs(current));
+  nsCOMPtr<nsIThread153> current;
+  nsThreadManager::get().GetCurrentThread153(getter_AddRefs(current));
 
   bool shutdownThreadOnExit = false;
   bool exitThread = false;
   MRUIdleEntry idleEntry(mMutex);
   bool wasIdle = false;
-  nsIThread::QoSPriority threadPriority = nsIThread::QOS_PRIORITY_NORMAL;
+  nsIThread153::QoSPriority threadPriority = nsIThread153::QOS_PRIORITY_NORMAL;
 
   // This thread is an nsThread created below with NS_NewNamedThread()
   static_cast<nsThread*>(current.get())
@@ -509,7 +519,7 @@ nsThreadPool::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mShutdownTasks.RemoveTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags nsThreadPool::GetFeatures() {
+nsIEventTarget153::FeatureFlags nsThreadPool::GetFeatures() {
   return SUPPORTS_SHUTDOWN_TASKS | SUPPORTS_SHUTDOWN_TASK_DISPATCH;
 }
 
@@ -534,7 +544,7 @@ nsThreadPool::Shutdown() { return ShutdownWithTimeout(-1); }
 
 NS_IMETHODIMP
 nsThreadPool::ShutdownWithTimeout(int32_t aTimeoutMs) {
-  nsCOMArray<nsIThread> threads;
+  nsCOMArray<nsIThread153> threads;
   nsCString name;
   {
     MutexAutoLock lock(mMutex);
@@ -722,6 +732,16 @@ nsThreadPool::SetIdleThreadMaximumTimeout(uint32_t aValue) {
     NotifyChangeToAllIdleThreads();
   }
   return NS_OK;
+}
+
+nsresult
+nsThreadPool::GetIdleThreadTimeout(uint32_t* aValue) {
+  return GetIdleThreadMaximumTimeout(aValue);
+}
+
+nsresult
+nsThreadPool::SetIdleThreadTimeout(uint32_t aValue) {
+  return SetIdleThreadMaximumTimeout(aValue);
 }
 
 NS_IMETHODIMP

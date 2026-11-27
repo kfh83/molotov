@@ -83,7 +83,7 @@ TEST(TestBufferedInputStream, AsyncWait_async)
   RefPtr<nsBufferedInputStream> bis = CreateStream(kBufSize, buf);
 
   RefPtr<testing::InputStreamCallback> cb = new testing::InputStreamCallback();
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   ASSERT_EQ(NS_OK, bis->AsyncWait(cb, 0, 0, thread));
 
@@ -125,7 +125,7 @@ TEST(TestBufferedInputStream, AsyncWait_async_closureOnly)
   RefPtr<nsBufferedInputStream> bis = CreateStream(kBufSize, buf);
 
   RefPtr<testing::InputStreamCallback> cb = new testing::InputStreamCallback();
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   ASSERT_EQ(NS_OK, bis->AsyncWait(cb, nsIAsyncInputStream::WAIT_CLOSURE_ONLY, 0,
                                   thread));
@@ -148,7 +148,7 @@ TEST(TestBufferedInputStream, AsyncWait_after_close)
   nsCString buf;
   RefPtr<nsBufferedInputStream> bis = CreateStream(kBufSize, buf);
 
-  nsCOMPtr<nsIThread> eventTarget = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> eventTarget = do_GetCurrentThread();
 
   auto cb = mozilla::MakeRefPtr<testing::InputStreamCallback>();
   ASSERT_EQ(NS_OK, bis->AsyncWait(cb, 0, 0, eventTarget));
@@ -174,7 +174,7 @@ TEST(TestBufferedInputStream, AsyncLengthWait_after_close)
 
   RefPtr<nsBufferedInputStream> bis = CreateStream(kBufSize, buf);
 
-  nsCOMPtr<nsIThread> eventTarget = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> eventTarget = do_GetCurrentThread();
 
   auto cb = mozilla::MakeRefPtr<testing::LengthCallback>();
   ASSERT_EQ(NS_OK, bis->AsyncLengthWait(cb, eventTarget));

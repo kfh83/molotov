@@ -1700,7 +1700,8 @@ void ServiceWorkerPrivate::ResetIdleTimeout(
   nsCOMPtr<nsITimerCallback> cb = new ServiceWorkerPrivateTimerCallback(
       this, &ServiceWorkerPrivate::NoteIdleWorkerCallback);
   // We don't need high resolution but TimeDuration provides better type safety.
-  DebugOnly<nsresult> rv = mIdleWorkerTimer->InitHighResolutionWithCallback(
+  nsCOMPtr<nsITimer153> timer153 = do_QueryInterface(mIdleWorkerTimer);
+  DebugOnly<nsresult> rv = timer153->InitHighResolutionWithCallback(
       cb, mIdleDeadline - now, nsITimer::TYPE_ONE_SHOT);
   MOZ_ASSERT(NS_SUCCEEDED(rv));
 }

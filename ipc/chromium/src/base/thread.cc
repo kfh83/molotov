@@ -144,7 +144,7 @@ void Thread::StopSoon() {
 }
 
 void Thread::ThreadMain() {
-  nsCOMPtr<nsIThread> xpcomThread;
+  nsCOMPtr<nsIThread153> xpcomThread;
   auto loopType = startup_data_->options.message_loop_type;
   if (loopType == MessageLoop::TYPE_MOZILLA_NONMAINTHREAD ||
       loopType == MessageLoop::TYPE_MOZILLA_NONMAINUITHREAD) {

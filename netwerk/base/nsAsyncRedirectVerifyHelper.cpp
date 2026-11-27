@@ -80,7 +80,8 @@ nsresult nsAsyncRedirectVerifyHelper::Init(
   nsCOMPtr<nsIRunnable> runnable = this;
   nsresult rv;
   rv = mainThreadEventTarget
-           ? mainThreadEventTarget->Dispatch(runnable.forget())
+           ? mainThreadEventTarget->Dispatch(runnable.forget(),
+                                             NS_DISPATCH_NORMAL)
            : GetMainThreadSerialEventTarget()->Dispatch(runnable.forget());
   NS_ENSURE_SUCCESS(rv, rv);
 

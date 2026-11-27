@@ -1199,7 +1199,7 @@ CompositorBridgeParent::AllocPWebRenderBridgeParent(
     mOMTASampler->SetWebRenderWindowId(windowId);
   }
 
-  const RefPtr<nsIThread> renderThread = wr::RenderThread::GetRenderThread();
+  const RefPtr<nsIThread153> renderThread = wr::RenderThread::GetRenderThread();
   wr::WebRenderAPI::Create(this, std::move(widget), windowId, aSize,
                            aWindowKind)
       ->Then(

@@ -314,7 +314,7 @@ void XULButtonElement::StartBlinking() {
               self->StopBlinking();
             },
             aClosure, kBlinkDelay, nsITimer::TYPE_ONE_SHOT,
-            "XULButtonElement::ContinueBlinking"_ns);
+            "XULButtonElement::ContinueBlinking");
       },
       this, kBlinkDelay, nsITimer::TYPE_ONE_SHOT,
       "XULButtonElement::StartBlinking"_ns, GetMainThreadSerialEventTarget());

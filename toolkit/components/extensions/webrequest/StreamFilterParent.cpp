@@ -866,7 +866,7 @@ nsresult StreamFilterParent::FlushBufferedData() {
  * Thread helpers
  *****************************************************************************/
 
-nsIEventTarget* StreamFilterParent::ActorThread() {
+nsISerialEventTarget* StreamFilterParent::ActorThread() {
   return net::gSocketTransportService;
 }
 

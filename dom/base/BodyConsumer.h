@@ -11,7 +11,7 @@
 #include "mozilla/dom/MutableBlobStorage.h"
 #include "nsIInputStreamPump.h"
 
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla::dom {
 
@@ -116,7 +116,7 @@ class BodyConsumer final : public AbortFollower,
     MaybeAbortConsumption();
   }
 
-  nsCOMPtr<nsIThread> mTargetThread;
+  nsCOMPtr<nsIThread153> mTargetThread;
   nsCOMPtr<nsISerialEventTarget> mMainThreadEventTarget;
 
   // This is nullified when the consuming of the body starts.

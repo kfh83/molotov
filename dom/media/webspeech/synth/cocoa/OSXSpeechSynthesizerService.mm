@@ -338,7 +338,7 @@ bool OSXSpeechSynthesizerService::Init() {
     return false;
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   if (NS_FAILED(NS_NewNamedThread("SpeechWorker", getter_AddRefs(thread)))) {
     return false;
   }

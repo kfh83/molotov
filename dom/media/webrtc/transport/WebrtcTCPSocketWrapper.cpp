@@ -46,7 +46,8 @@ void WebrtcTCPSocketWrapper::AsyncOpen(
                           const shared_ptr<NrSocketProxyConfig>>(
             "WebrtcTCPSocketWrapper::AsyncOpen", this,
             &WebrtcTCPSocketWrapper::AsyncOpen, aHost, aPort, aLocalAddress,
-            aLocalPort, aUseTls, aConfig)));
+            aLocalPort, aUseTls, aConfig),
+        NS_DISPATCH_NORMAL));
     return;
   }
 
@@ -61,7 +62,8 @@ void WebrtcTCPSocketWrapper::SendWrite(nsTArray<uint8_t>&& aReadData) {
     MOZ_ALWAYS_SUCCEEDS(
         mMainThread->Dispatch(NewRunnableMethod<nsTArray<uint8_t>&&>(
             "WebrtcTCPSocketWrapper::SendWrite", this,
-            &WebrtcTCPSocketWrapper::SendWrite, std::move(aReadData))));
+            &WebrtcTCPSocketWrapper::SendWrite, std::move(aReadData)),
+        NS_DISPATCH_NORMAL));
     return;
   }
 
@@ -73,7 +75,8 @@ void WebrtcTCPSocketWrapper::Close() {
   if (!NS_IsMainThread()) {
     MOZ_ALWAYS_SUCCEEDS(mMainThread->Dispatch(
         NewRunnableMethod("WebrtcTCPSocketWrapper::Close", this,
-                          &WebrtcTCPSocketWrapper::Close)));
+                          &WebrtcTCPSocketWrapper::Close),
+        NS_DISPATCH_NORMAL));
     return;
   }
 
@@ -91,7 +94,8 @@ void WebrtcTCPSocketWrapper::OnClose(nsresult aReason) {
 
   MOZ_ALWAYS_SUCCEEDS(mSocketThread->Dispatch(NewRunnableMethod<nsresult>(
       "WebrtcTCPSocketWrapper::OnClose", mProxyCallbacks,
-      &WebrtcTCPSocketCallback::OnClose, aReason)));
+      &WebrtcTCPSocketCallback::OnClose, aReason),
+      NS_DISPATCH_NORMAL));
 
   NS_ProxyRelease("WebrtcTCPSocketWrapper::CleanUpCallbacks", mSocketThread,
                   mProxyCallbacks.forget());
@@ -104,7 +108,8 @@ void WebrtcTCPSocketWrapper::OnRead(nsTArray<uint8_t>&& aReadData) {
   MOZ_ALWAYS_SUCCEEDS(
       mSocketThread->Dispatch(NewRunnableMethod<nsTArray<uint8_t>&&>(
           "WebrtcTCPSocketWrapper::OnRead", mProxyCallbacks,
-          &WebrtcTCPSocketCallback::OnRead, std::move(aReadData))));
+          &WebrtcTCPSocketCallback::OnRead, std::move(aReadData)),
+      NS_DISPATCH_NORMAL));
 }
 
 void WebrtcTCPSocketWrapper::OnConnected(const nsACString& aProxyType) {
@@ -113,7 +118,8 @@ void WebrtcTCPSocketWrapper::OnConnected(const nsACString& aProxyType) {
 
   MOZ_ALWAYS_SUCCEEDS(mSocketThread->Dispatch(NewRunnableMethod<nsCString>(
       "WebrtcTCPSocketWrapper::OnConnected", mProxyCallbacks,
-      &WebrtcTCPSocketCallback::OnConnected, aProxyType)));
+      &WebrtcTCPSocketCallback::OnConnected, aProxyType),
+      NS_DISPATCH_NORMAL));
 }
 
 }  // namespace mozilla::net

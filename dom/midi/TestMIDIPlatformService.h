@@ -8,7 +8,7 @@
 #include "mozilla/dom/MIDIPlatformService.h"
 #include "mozilla/dom/MIDITypes.h"
 
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla::dom {
 
@@ -47,7 +47,7 @@ class TestMIDIPlatformService : public MIDIPlatformService {
   // Used for testing open() call failures
   MIDIPortInfo mAlwaysClosedTestOutputPort;
   // IO Simulation thread. Runs all instances of ProcessMessages().
-  nsCOMPtr<nsIThread> mClientThread;
+  nsCOMPtr<nsIThread153> mClientThread;
   // When true calling Refresh() will add new ports.
   bool mDoRefresh;
   // True if server has been brought up already.

@@ -185,7 +185,7 @@ IPCResult RDDParent::RecvUpdateVar(const nsTArray<GfxVarUpdate>& aUpdate) {
                   }
                 }));
           }),
-      nsIEventTarget::DISPATCH_NORMAL));
+      nsIEventTarget153::DISPATCH_NORMAL));
   return IPC_OK();
 }
 

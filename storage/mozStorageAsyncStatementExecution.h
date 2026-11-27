@@ -193,7 +193,7 @@ class AsyncExecuteStatements final : public Runnable,
   // the calling thread.  We take a reference when this is created, and
   // release it in the CompletionNotifier::Run() call back to this thread.
   nsCOMPtr<mozIStorageStatementCallback> mCallback;
-  nsCOMPtr<nsIThread> mCallingThread;
+  nsCOMPtr<nsIThread153> mCallingThread;
   RefPtr<ResultSet> mResultSet;
 
   /**

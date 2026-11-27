@@ -1052,8 +1052,8 @@ void nsProfiler::RestartGatheringTimer() {
     if (NS_FAILED(r) || delayMs == 0 ||
         NS_FAILED(mGatheringTimer->InitWithNamedFuncCallback(
             GatheringTimerCallback, this, delayMs,
-            nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
-            "nsProfilerGatheringTimer"_ns))) {
+            nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
+            "nsProfilerGatheringTimer"))) {
       // Can't restart the timer, so we can't wait any longer.
       FinishGathering();
     }
@@ -1293,7 +1293,7 @@ RefPtr<nsProfiler::GatheringPromise> nsProfiler::StartGathering(
     const uint32_t childTimeoutMs = childTimeoutS * PR_MSEC_PER_SEC;
     (void)NS_NewTimerWithFuncCallback(
         getter_AddRefs(mGatheringTimer), GatheringTimerCallback, this,
-        childTimeoutMs, nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
+        childTimeoutMs, nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
         "nsProfilerGatheringTimer"_ns, GetMainThreadSerialEventTarget());
 
     MOZ_ASSERT(mPendingProfiles.capacity() >= profiles.Length());

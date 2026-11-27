@@ -21,7 +21,7 @@ using namespace mozilla;
 template <typename TargetInterface, typename SourcePtr>
 bool TestQITo(SourcePtr& aPtr1) {
   nsCOMPtr<TargetInterface> aPtr2 = do_QueryInterface(
-      static_cast<nsISupports*>(static_cast<nsIEventTarget*>(aPtr1.get())));
+      static_cast<nsISupports*>(static_cast<nsIEventTarget153*>(aPtr1.get())));
   return (bool)aPtr2;
 }
 
@@ -38,7 +38,7 @@ TEST(TestEventTargetQI, ThreadPool)
 
 TEST(TestEventTargetQI, SharedThreadPool)
 {
-  nsCOMPtr<nsIThreadPool> thing = SharedThreadPool::Get("TestPool", 1);
+  nsCOMPtr<nsIThreadPool153> thing = SharedThreadPool::Get("TestPool", 1);
   EXPECT_TRUE(thing);
 
   EXPECT_FALSE(TestQITo<nsISerialEventTarget>(thing));
@@ -48,7 +48,7 @@ TEST(TestEventTargetQI, SharedThreadPool)
 
 TEST(TestEventTargetQI, Thread)
 {
-  nsCOMPtr<nsIThread> thing = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thing = do_GetCurrentThread();
   EXPECT_TRUE(thing);
 
   EXPECT_TRUE(TestQITo<nsISerialEventTarget>(thing));
@@ -58,7 +58,7 @@ TEST(TestEventTargetQI, Thread)
 
 TEST(TestEventTargetQI, ThrottledEventQueue)
 {
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
   RefPtr<ThrottledEventQueue> thing =
       ThrottledEventQueue::Create(thread, "test queue");
   EXPECT_TRUE(thing);

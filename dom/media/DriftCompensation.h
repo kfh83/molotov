@@ -35,7 +35,7 @@ static LazyLogModule gDriftCompensatorLog("DriftCompensator");
  *   clock.
  */
 class DriftCompensator {
-  const RefPtr<nsIEventTarget> mVideoThread;
+  const RefPtr<nsISerialEventTarget> mVideoThread;
   const TrackRate mAudioRate;
 
   // Number of audio samples produced. Any thread.
@@ -56,7 +56,8 @@ class DriftCompensator {
  public:
   NS_INLINE_DECL_THREADSAFE_REFCOUNTING(DriftCompensator)
 
-  DriftCompensator(RefPtr<nsIEventTarget> aVideoThread, TrackRate aAudioRate)
+  DriftCompensator(RefPtr<nsISerialEventTarget> aVideoThread,
+                   TrackRate aAudioRate)
       : mVideoThread(std::move(aVideoThread)), mAudioRate(aAudioRate) {
     MOZ_ASSERT(mAudioRate > 0);
   }

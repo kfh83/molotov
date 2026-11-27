@@ -73,7 +73,7 @@ WebGLMemoryTracker::CollectReports(nsIHandleReportCallback* aHandleReport,
 
 RefPtr<WebGLMemoryTracker::MemoryReportPromise>
 WebGLMemoryTracker::CollectMemoryReport() {
-  nsCOMPtr<nsIThread> canvasThread =
+  nsCOMPtr<nsIThread153> canvasThread =
       gfx::CanvasRenderThread::GetCanvasRenderThread();
   if (!canvasThread) {
     return MemoryReportPromise::CreateAndReject(NS_ERROR_FAILURE, __func__);

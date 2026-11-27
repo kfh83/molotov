@@ -23,7 +23,9 @@ LazyIdleThread::LazyIdleThread(uint32_t aIdleTimeoutMS, StaticString aName,
                                ShutdownMethod aShutdownMethod)
     : mOwningEventTarget(GetCurrentSerialEventTarget()),
       mThreadPool(new nsThreadPool()),
-      mTaskQueue(TaskQueue::Create(do_AddRef(mThreadPool), aName)) {
+      mTaskQueue(TaskQueue::Create(
+          do_AddRef(static_cast<nsIEventTarget153*>(mThreadPool.get())),
+          aName)) {
   // Configure the threadpool to host a single thread. It will be responsible
   // for managing the thread's lifetime.
   MOZ_ALWAYS_SUCCEEDS(mThreadPool->SetThreadLimit(1));
@@ -72,8 +74,8 @@ nsresult LazyIdleThread::SetListener(nsIThreadPoolListener* aListener) {
   return mThreadPool->SetListener(aListener);
 }
 
-NS_IMPL_ISUPPORTS(LazyIdleThread, nsIEventTarget, nsISerialEventTarget,
-                  nsIObserver)
+NS_IMPL_ISUPPORTS(LazyIdleThread, nsIEventTarget, nsIEventTarget153,
+                  nsISerialEventTarget, nsIObserver)
 
 NS_IMETHODIMP
 LazyIdleThread::DispatchFromScript(nsIRunnable* aEvent, DispatchFlags aFlags) {
@@ -101,7 +103,7 @@ LazyIdleThread::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mTaskQueue->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags LazyIdleThread::GetFeatures() {
+nsIEventTarget153::FeatureFlags LazyIdleThread::GetFeatures() {
   return mTaskQueue->GetFeatures();
 }
 

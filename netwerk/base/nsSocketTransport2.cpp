@@ -79,7 +79,9 @@ static NS_DEFINE_CID(kDNSServiceCID, NS_DNSSERVICE_CID);
 namespace mozilla {
 namespace net {
 
-class nsSocketEvent : public Runnable, public nsIRunnablePriority {
+class nsSocketEvent : public Runnable,
+                      public nsIRunnablePriority,
+                      public nsIRunnablePriority153 {
  public:
   nsSocketEvent(nsSocketTransport* transport, uint32_t type,
                 nsresult status = NS_OK, nsISupports* param = nullptr,
@@ -110,14 +112,15 @@ class nsSocketEvent : public Runnable, public nsIRunnablePriority {
   std::function<void()> mTask;
 };
 
-NS_IMPL_ISUPPORTS_INHERITED(nsSocketEvent, Runnable, nsIRunnablePriority)
+NS_IMPL_ISUPPORTS_INHERITED(nsSocketEvent, Runnable, nsIRunnablePriority,
+                            nsIRunnablePriority153)
 
 NS_IMETHODIMP
 nsSocketEvent::GetPriority(uint32_t* aPriority) {
   if (mTransport->IsTRRConnection()) {
-    *aPriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    *aPriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   } else {
-    *aPriority = nsIRunnablePriority::PRIORITY_NORMAL;
+    *aPriority = nsIRunnablePriority153::PRIORITY_NORMAL;
   }
   return NS_OK;
 }
@@ -1012,7 +1015,7 @@ nsresult nsSocketTransport::ResolveHost() {
   auto initTask = [&dns]() { dns = do_GetService(kDNSServiceCID); };
   if (!NS_IsMainThread()) {
     // Forward to the main thread synchronously.
-    RefPtr<nsIThread> mainThread = do_GetMainThread();
+    RefPtr<nsIThread153> mainThread = do_GetMainThread();
     if (!mainThread) {
       return NS_ERROR_FAILURE;
     }

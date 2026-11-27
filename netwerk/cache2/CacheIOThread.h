@@ -26,12 +26,14 @@ namespace detail {
 class NativeThreadHandle;
 }  // namespace detail
 
-class CacheIOThread final : public nsIThreadObserver {
+class CacheIOThread final : public nsIThreadObserver,
+                            public nsIThreadObserver153 {
   virtual ~CacheIOThread();
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
   CacheIOThread();
 
@@ -116,7 +118,7 @@ class CacheIOThread final : public nsIThreadObserver {
   // Only set in Init(), before the thread is started, which reads it but never
   // writes
   UniquePtr<detail::NativeThreadHandle> mNativeThreadHandle;
-  Atomic<nsIThread*> mXPCOMThread{nullptr};
+  Atomic<nsIThread153*> mXPCOMThread{nullptr};
   Atomic<uint32_t, Relaxed> mLowestLevelWaiting{LAST_LEVEL};
   uint32_t mCurrentlyExecutingLevel{0};  // only accessed on CacheIO Thread
 

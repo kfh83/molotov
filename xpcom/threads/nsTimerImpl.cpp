@@ -62,7 +62,7 @@ class TimerThreadWrapper {
   TimeStamp FindNextFireTimeForCurrentThread(TimeStamp aDefault,
                                              uint32_t aSearchBound);
   uint32_t AllowedEarlyFiringMicroseconds();
-  nsresult GetTimers(nsTArray<RefPtr<nsITimer>>& aRetVal);
+  nsresult GetTimers(nsTArray<RefPtr<nsITimer153>>& aRetVal);
 
  private:
   static mozilla::StaticMutex sMutex;
@@ -131,7 +131,8 @@ uint32_t TimerThreadWrapper::AllowedEarlyFiringMicroseconds() {
   return mThread ? mThread->AllowedEarlyFiringMicroseconds() : 0;
 }
 
-nsresult TimerThreadWrapper::GetTimers(nsTArray<RefPtr<nsITimer>>& aRetVal) {
+nsresult TimerThreadWrapper::GetTimers(
+    nsTArray<RefPtr<nsITimer153>>& aRetVal) {
   RefPtr<TimerThread> thread;
   {
     mozilla::StaticMutexAutoLock lock(sMutex);
@@ -355,13 +356,14 @@ static void myNS_MeanAndStdDev(double n, double sumOfValues,
   *stdDevResult = stdDev;
 }
 
-NS_IMPL_QUERY_INTERFACE(nsTimer, nsITimer)
+NS_IMPL_QUERY_INTERFACE(nsTimer, nsITimer153, nsITimer)
 NS_IMPL_ADDREF_INHERITED(nsTimer, mozilla::SupportsThreadSafeWeakPtr<nsTimer>)
 NS_IMPL_RELEASE_INHERITED(nsTimer, mozilla::SupportsThreadSafeWeakPtr<nsTimer>)
 
 NS_IMPL_ISUPPORTS(nsTimerManager, nsITimerManager)
 
-NS_IMETHODIMP nsTimerManager::GetTimers(nsTArray<RefPtr<nsITimer>>& aRetVal) {
+NS_IMETHODIMP nsTimerManager::GetTimers(
+    nsTArray<RefPtr<nsITimer153>>& aRetVal) {
   return gThreadWrapper.GetTimers(aRetVal);
 }
 
@@ -533,7 +535,7 @@ nsresult nsTimerImpl::SetDelay(uint32_t aDelay) {
       return NS_ERROR_NOT_INITIALIZED;
     }
 #ifdef DEBUG
-    bool onTargetThread = mEventTarget && mEventTarget->IsOnCurrentThread();
+    bool onTargetThread = IsOnTargetThread();
     if (!onTargetThread) {
       NS_WARNING(
           "nsITimer->SetDelay() on a ONE_SHOT timer should only be called from "
@@ -719,7 +721,8 @@ void nsTimerImpl::Fire(uint64_t aTimerSeq) {
       [](const UnknownCallback&) {},
       [&](const InterfaceCallback& i) { i->Notify(timer); },
       [&](const ObserverCallback& o) {
-        o->Observe(timer, NS_TIMER_CALLBACK_TOPIC, nullptr);
+        o->Observe(static_cast<nsITimer*>(timer), NS_TIMER_CALLBACK_TOPIC,
+                   nullptr);
       },
       [&](const FuncCallback& f) { f.mFunc(timer, f.mClosure); },
       [&](const ClosureCallback& c) { c(timer); });
@@ -771,13 +774,13 @@ void nsTimerImpl::LogFiring(const Callback& aCallback, uint8_t aType,
     case nsITimer::TYPE_ONE_SHOT:
       typeStr = "ONE_SHOT  ";
       break;
-    case nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY:
+    case nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY:
       typeStr = "ONE_LOW   ";
       break;
     case nsITimer::TYPE_REPEATING_SLACK:
       typeStr = "SLACK     ";
       break;
-    case nsITimer::TYPE_REPEATING_SLACK_LOW_PRIORITY:
+    case nsITimer153::TYPE_REPEATING_SLACK_LOW_PRIORITY:
       typeStr = "SLACK_LOW ";
       break;
     case nsITimer::TYPE_REPEATING_PRECISE: /* fall through */
@@ -813,6 +816,41 @@ nsTimer::~nsTimer() { mImpl->Cancel(); }
 
 size_t nsTimer::SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) {
   return aMallocSizeOf(this);
+}
+
+size_t nsTimer::SizeOfIncludingThis(
+    mozilla::MallocSizeOf aMallocSizeOf) const {
+  return aMallocSizeOf(this);
+}
+
+NS_IMETHODIMP
+nsTimer::InitWithFuncCallback(nsTimerCallbackFunc aCallback, void* aClosure,
+                              uint32_t aDelay, uint32_t aType) {
+  return InitWithNamedFuncCallback(aCallback, aClosure, aDelay, aType,
+                                   "nsITimer::InitWithFuncCallback"_ns);
+}
+
+NS_IMETHODIMP
+nsTimer::InitWithNamedFuncCallback(nsTimerCallbackFunc aCallback,
+                                   void* aClosure, uint32_t aDelay,
+                                   uint32_t aType, const char* aName) {
+  return InitWithNamedFuncCallback(aCallback, aClosure, aDelay, aType,
+                                   nsDependentCString(aName ? aName : ""));
+}
+
+NS_IMETHODIMP
+nsTimer::InitWithNameableFuncCallback(nsTimerCallbackFunc aCallback,
+                                      void* aClosure, uint32_t aDelay,
+                                      uint32_t aType,
+                                      nsTimerNameCallbackFunc aNameCallback) {
+  // Later timers carry a fixed name, so ask the callback for it up front.
+  char name[256] = {};
+  if (aNameCallback) {
+    aNameCallback(static_cast<nsITimer*>(this), aClosure, name, sizeof(name));
+    name[sizeof(name) - 1] = '\0';
+  }
+  return InitWithNamedFuncCallback(aCallback, aClosure, aDelay, aType,
+                                   nsDependentCString(name));
 }
 
 /* static */

@@ -30,7 +30,7 @@ class nsIURI;
 class nsICacheEntryDoomCallback;
 class nsICacheStorageVisitor;
 class nsIRunnable;
-class nsIThread;
+class nsIThread153;
 class nsIEventTarget;
 
 namespace mozilla {

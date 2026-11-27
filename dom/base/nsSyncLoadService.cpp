@@ -215,7 +215,7 @@ nsresult nsSyncLoader::PushAsyncStream(nsIStreamListener* aListener) {
   if (NS_SUCCEEDED(rv)) {
     // process events until we're finished.
     mLoading = true;
-    nsIThread* thread = NS_GetCurrentThread();
+    nsIThread153* thread = NS_GetCurrentThread();
     while (mLoading && NS_SUCCEEDED(rv)) {
       bool processedEvent;
       rv = thread->ProcessNextEvent(true, &processedEvent);

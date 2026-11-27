@@ -81,7 +81,7 @@ class MOZ_RAII AutoProfileRunnable {
   }
   explicit AutoProfileRunnable(nsIRunnable* aRunnable)
       : mStartTime(TimeStamp::Now()), mRunnable(Flow::FromPointer(aRunnable)) {
-    nsCOMPtr<nsIThreadPool> threadPool = do_QueryInterface(aRunnable);
+    nsCOMPtr<nsIThreadPool153> threadPool = do_QueryInterface(aRunnable);
     if (threadPool) {
       // nsThreadPool::Run has its own call to AUTO_PROFILE_FOLLOWING_RUNNABLE,
       // avoid nesting runnable markers.

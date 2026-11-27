@@ -1060,7 +1060,8 @@ bool SelectTLSClientAuthCertParent::Dispatch(
                 std::move(potentialClientCertificateChains),
                 std::move(caNamesArray), continuation, browserId));
         (void)NS_DispatchToMainThread(selectClientAuthCertificate);
-      }));
+      }),
+      NS_DISPATCH_NORMAL);
   return NS_SUCCEEDED(rv);
 }
 

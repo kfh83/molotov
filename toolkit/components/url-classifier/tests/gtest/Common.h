@@ -35,7 +35,7 @@ template <typename Function>
 void RunTestInNewThread(Function&& aFunction) {
   nsCOMPtr<nsIRunnable> r = NS_NewRunnableFunction(
       "RunTestInNewThread", std::forward<Function>(aFunction));
-  nsCOMPtr<nsIThread> testingThread;
+  nsCOMPtr<nsIThread153> testingThread;
   nsresult rv =
       NS_NewNamedThread("Testing Thread", getter_AddRefs(testingThread), r);
   ASSERT_EQ(rv, NS_OK);

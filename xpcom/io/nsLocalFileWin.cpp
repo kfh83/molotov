@@ -3406,7 +3406,7 @@ nsLocalFile::Reveal() {
       });
 
   return NS_DispatchBackgroundTask(task,
-                                   nsIEventTarget::DISPATCH_EVENT_MAY_BLOCK);
+                                   nsIEventTarget153::DISPATCH_EVENT_MAY_BLOCK);
 }
 
 NS_IMETHODIMP

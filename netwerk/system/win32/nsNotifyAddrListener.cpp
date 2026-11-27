@@ -358,10 +358,10 @@ nsresult nsNotifyAddrListener::Init(void) {
   mCheckEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
   NS_ENSURE_TRUE(mCheckEvent, NS_ERROR_OUT_OF_MEMORY);
 
-  nsCOMPtr<nsIThreadPool> threadPool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> threadPool = new nsThreadPool();
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetThreadLimit(1));
   MOZ_ALWAYS_SUCCEEDS(
-      threadPool->SetThreadStackSize(nsIThreadManager::kThreadPoolStackSize));
+      threadPool->SetThreadStackSize(nsIThreadManager153::kThreadPoolStackSize));
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetName("Link Monitor"_ns));
   mThread = threadPool.forget();
 

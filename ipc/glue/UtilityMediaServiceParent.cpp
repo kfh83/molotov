@@ -191,7 +191,7 @@ IPCResult UtilityMediaServiceParent::RecvUpdateVar(
                       GetRemoteMediaInFromKind(self->mKind), supported);
                 }));
           }),
-      nsIEventTarget::DISPATCH_NORMAL));
+      nsIEventTarget153::DISPATCH_NORMAL));
   return IPC_OK();
 }
 

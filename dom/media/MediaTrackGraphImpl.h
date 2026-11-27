@@ -109,6 +109,7 @@ class MediaTrackGraphImpl : public MediaTrackGraph,
                             public nsIMemoryReporter,
                             public nsIObserver,
                             public nsIThreadObserver,
+                            public nsIThreadObserver153,
                             public nsITimerCallback,
                             public nsINamed {
  public:
@@ -117,7 +118,8 @@ class MediaTrackGraphImpl : public MediaTrackGraph,
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIMEMORYREPORTER
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
 

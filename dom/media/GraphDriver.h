@@ -458,7 +458,7 @@ class ThreadedDriver : public GraphDriver {
   friend class MediaTrackGraphInitThreadRunnable;
   TimeDuration IterationDuration() override;
 
-  nsIThread* Thread() const { return mThread; }
+  nsIThread153* Thread() const { return mThread; }
 
   bool OnThread() const override {
     return !mThread || mThread->IsOnCurrentThread();
@@ -479,7 +479,7 @@ class ThreadedDriver : public GraphDriver {
 
   virtual ~ThreadedDriver();
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 
  private:
   // This is true if the thread is running. It is false

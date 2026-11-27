@@ -7,18 +7,18 @@
 
 using namespace mozilla;
 
-void SynchronizedEventQueue::AddObserver(nsIThreadObserver* aObserver) {
+void SynchronizedEventQueue::AddObserver(nsIThreadObserver153* aObserver) {
   MOZ_ASSERT(aObserver);
   MOZ_ASSERT(!mEventObservers.Contains(aObserver));
   mEventObservers.AppendElement(aObserver);
 }
 
-void SynchronizedEventQueue::RemoveObserver(nsIThreadObserver* aObserver) {
+void SynchronizedEventQueue::RemoveObserver(nsIThreadObserver153* aObserver) {
   MOZ_ASSERT(aObserver);
   MOZ_ALWAYS_TRUE(mEventObservers.RemoveElement(aObserver));
 }
 
-const nsTObserverArray<nsCOMPtr<nsIThreadObserver>>&
+const nsTObserverArray<nsCOMPtr<nsIThreadObserver153>>&
 SynchronizedEventQueue::EventObservers() {
   return mEventObservers;
 }

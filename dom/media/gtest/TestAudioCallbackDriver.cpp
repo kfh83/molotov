@@ -67,7 +67,7 @@ void TestSlowStart(const TrackRate aRate) MOZ_CAN_RUN_SCRIPT_BOUNDARY {
   auto graph = MakeRefPtr<NiceMock<MockGraphInterface>>(aRate);
   EXPECT_CALL(*graph, NotifyInputStopped).Times(0);
 
-  nsIThread* mainThread = NS_GetCurrentThread();
+  nsIThread153* mainThread = NS_GetCurrentThread();
   Maybe<int64_t> audioStart;
   Maybe<uint32_t> firstAlreadyBuffered;
   int64_t inputFrameCount = 0;

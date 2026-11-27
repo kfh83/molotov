@@ -1812,7 +1812,7 @@ void RuntimeService::Cleanup() {
     AddAllTopLevelWorkersToArray(workers);
 
     if (!workers.IsEmpty()) {
-      nsIThread* currentThread = NS_GetCurrentThread();
+      nsIThread153* currentThread = NS_GetCurrentThread();
       NS_ASSERTION(currentThread, "This should never be null!");
 
       // If the loop below takes too long, we probably have a problematic

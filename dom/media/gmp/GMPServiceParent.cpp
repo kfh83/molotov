@@ -131,7 +131,7 @@ nsresult GeckoMediaPluginServiceParent::Init() {
   }
 
   // Kick off scanning for plugins
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   rv = GetThread(getter_AddRefs(thread));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -246,7 +246,7 @@ GeckoMediaPluginServiceParent::Observe(nsISupports* aSubject,
         branch->GetBoolPref("media.gmp.plugin.crash", &crashNow);
       }
       if (crashNow) {
-        nsCOMPtr<nsIThread> gmpThread;
+        nsCOMPtr<nsIThread153> gmpThread;
         {
           MutexAutoLock lock(mMutex);
           gmpThread = mGMPThread;
@@ -266,7 +266,7 @@ GeckoMediaPluginServiceParent::Observe(nsISupports* aSubject,
   } else if (!strcmp("profile-change-teardown", aTopic)) {
     mWaitingForPluginsSyncShutdown = true;
 
-    nsCOMPtr<nsIThread> gmpThread;
+    nsCOMPtr<nsIThread153> gmpThread;
     DebugOnly<bool> plugins_empty;
     {
       MutexAutoLock lock(mMutex);
@@ -954,7 +954,7 @@ nsresult GeckoMediaPluginServiceParent::EnsurePluginsOnDiskScanned() {
     // cause an event to be dispatched to which scans for plugins. We
     // dispatch a sync event to the GMP thread here in order to wait until
     // after the GMP thread has scanned any paths in MOZ_GMP_PATH.
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = GetThread(getter_AddRefs(thread));
     NS_ENSURE_SUCCESS(rv, rv);
     rv = NS_DispatchAndSpinEventLoopUntilComplete(
@@ -2062,7 +2062,7 @@ bool GMPServiceParent::Create(Endpoint<PGMPServiceParent>&& aGMPService) {
     return false;
   }
 
-  nsCOMPtr<nsIThread> gmpThread;
+  nsCOMPtr<nsIThread153> gmpThread;
   RefPtr<GMPServiceParent> serviceParent;
   {
     MutexAutoLock lock(gmp->mMutex);

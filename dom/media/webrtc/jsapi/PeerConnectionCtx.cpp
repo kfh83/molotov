@@ -600,7 +600,7 @@ void PeerConnectionCtx::initGMP() {
     return;
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = mGMPService->GetThread(getter_AddRefs(thread));
 
   if (NS_FAILED(rv)) {

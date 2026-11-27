@@ -35,7 +35,8 @@ static NS_DEFINE_CID(kStreamTransportServiceCID, NS_STREAMTRANSPORTSERVICE_CID);
 // instead of Run().
 class nsInputStreamReadyEvent final : public CancelableRunnable,
                                       public nsIInputStreamCallback,
-                                      public nsIRunnablePriority {
+                                      public nsIRunnablePriority,
+                                      public nsIRunnablePriority153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
 
@@ -116,7 +117,8 @@ class nsInputStreamReadyEvent final : public CancelableRunnable,
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(nsInputStreamReadyEvent, CancelableRunnable,
-                            nsIInputStreamCallback, nsIRunnablePriority)
+                            nsIInputStreamCallback, nsIRunnablePriority,
+                            nsIRunnablePriority153)
 
 //-----------------------------------------------------------------------------
 

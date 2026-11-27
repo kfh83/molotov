@@ -495,7 +495,7 @@ void Shutdown(void) {
     // BackgroundChild is closed.
     RefPtr<ShutdownRunnable> runnable = new ShutdownRunnable(
         NewRunnableMethod("nsIThread::Shutdown", CamerasSingleton::Thread(),
-                          &nsIThread::Shutdown));
+                          &nsIThread153::Shutdown));
     CamerasSingleton::Thread()->Dispatch(runnable.forget(), NS_DISPATCH_NORMAL);
   } else {
     LOG("Shutdown called without PBackground thread");

@@ -114,7 +114,7 @@ TEST(AsyncPlatformPipes, ReadAsyncWait)
 {
   auto pipe = CreatePipePair(64);
 
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
   RefPtr callback = mozilla::MakeRefPtr<testing::InputStreamCallback>();
   ASSERT_NS_SUCCEEDED(pipe.mReader->AsyncWait(callback, 0, 0, thread));
 
@@ -136,7 +136,7 @@ TEST(AsyncPlatformPipes, ReadAsyncWaitClosureOnly)
 {
   auto pipe = CreatePipePair(64);
 
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
   RefPtr callback = mozilla::MakeRefPtr<testing::InputStreamCallback>();
   ASSERT_NS_SUCCEEDED(pipe.mReader->AsyncWait(
       callback, nsIAsyncInputStream::WAIT_CLOSURE_ONLY, 0, thread));
@@ -166,7 +166,7 @@ TEST(AsyncPlatformPipes, InputStreamIsBufferedDoesNotStartRead)
   ASSERT_NS_SUCCEEDED(pipe.mReader->Available(&available));
   ASSERT_EQ(available, 0u);
 
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
   RefPtr readCallback = mozilla::MakeRefPtr<testing::InputStreamCallback>();
   ASSERT_NS_SUCCEEDED(pipe.mReader->AsyncWait(readCallback, 0, 0, thread));
   MOZ_ALWAYS_TRUE(SpinEventLoopUntil(
@@ -185,7 +185,7 @@ TEST(AsyncPlatformPipes, LargeDataMultipleCycles)
   // Use a small reader buffer (8 bytes) to force multiple read cycles for a
   // larger payload (1024 bytes).
   auto pipe = CreatePipePair(8);
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   const uint32_t kTotalBytes = 1024;
   nsCString payload;
@@ -230,7 +230,7 @@ TEST(AsyncPlatformPipes, ClosureOnlyCallbackIgnoresData)
 {
   auto pipe = CreatePipePair(64);
 
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
   RefPtr callback = mozilla::MakeRefPtr<testing::InputStreamCallback>();
   ASSERT_NS_SUCCEEDED(pipe.mReader->AsyncWait(
       callback, nsIAsyncInputStream::WAIT_CLOSURE_ONLY, 0, thread));
@@ -264,7 +264,7 @@ TEST(AsyncPlatformPipes, ClosureOnlyCallbackIgnoresData)
 TEST(AsyncPlatformPipes, ReadSegmentsPartialConsume)
 {
   auto pipe = CreatePipePair(64);
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   nsCString payload("abcdefghij"_ns);
   WriteAllRaw(pipe.mWriteHandle, payload.get(), payload.Length());
@@ -301,7 +301,7 @@ TEST(AsyncPlatformPipes, ReadSegmentsPartialConsume)
 TEST(AsyncPlatformPipes, ReadAfterWriteSideClosed)
 {
   auto pipe = CreatePipePair(64);
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   nsCString payload("farewell"_ns);
   WriteAllRaw(pipe.mWriteHandle, payload.get(), payload.Length());
@@ -336,7 +336,7 @@ TEST(AsyncPlatformPipes, ReadAfterWriteSideClosed)
 TEST(AsyncPlatformPipes, CloseWithOutstandingIO)
 {
   auto pipe = CreatePipePair(64);
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   RefPtr callback = mozilla::MakeRefPtr<testing::InputStreamCallback>();
   ASSERT_NS_SUCCEEDED(pipe.mReader->AsyncWait(callback, 0, 0, thread));

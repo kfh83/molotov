@@ -568,7 +568,7 @@ Service::OpenAsyncDatabase(nsIVariant* aDatabaseStore, uint32_t aOpenFlags,
 
   auto asyncInit = MakeRefPtr<AsyncInitDatabase>(
       msc, storageFile, /* growthIncrement */ -1, aCallback);
-  return target->Dispatch(asyncInit, nsIEventTarget::DISPATCH_NORMAL);
+  return target->Dispatch(asyncInit, nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 NS_IMETHODIMP

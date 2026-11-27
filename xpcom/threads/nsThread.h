@@ -143,7 +143,7 @@ class PerformanceCounterState {
 }  // namespace mozilla
 
 // A native thread
-class nsThread : public nsIThreadInternal,
+class nsThread : public nsIThreadInternal153,
                  public nsISupportsPriority,
                  public nsIDirectTaskDispatcher,
                  private mozilla::LinkedListElement<nsThread> {
@@ -153,16 +153,23 @@ class nsThread : public nsIThreadInternal,
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIEVENTTARGET_FULL
-  NS_DECL_NSITHREAD
-  NS_DECL_NSITHREADINTERNAL
+  NS_DECL_NSITHREAD153
+  NS_DECL_NSITHREADINTERNAL153
   NS_DECL_NSISUPPORTSPRIORITY
   NS_DECL_NSIDIRECTTASKDISPATCHER
+
+  // The nsIThread and nsIThreadInternal members that nsIThread153 and
+  // nsIThreadInternal153 lack or declare differently, served to the 52
+  // interfaces through nsThread52.
+  nsresult RegisterIdlePeriod(already_AddRefed<nsIIdlePeriod> aIdlePeriod);
+  nsresult IdleDispatch(already_AddRefed<nsIRunnable> aEvent);
+  NS_DECL_NON_VIRTUAL_NSITHREADINTERNAL
 
   enum MainThreadFlag { MAIN_THREAD, NOT_MAIN_THREAD };
 
   nsThread(NotNull<mozilla::SynchronizedEventQueue*> aQueue,
            MainThreadFlag aMainThread,
-           nsIThreadManager::ThreadCreationOptions aOptions);
+           nsIThreadManager153::ThreadCreationOptions aOptions);
 
  private:
   nsThread();
@@ -244,10 +251,10 @@ class nsThread : public nsIThreadInternal,
   static void ThreadFunc(void* aArg);
 
   // Helper
-  already_AddRefed<nsIThreadObserver> GetObserver() {
-    nsIThreadObserver* obs;
+  already_AddRefed<nsIThreadObserver153> GetObserver() {
+    nsIThreadObserver153* obs;
     nsThread::GetObserver(&obs);
-    return already_AddRefed<nsIThreadObserver>(obs);
+    return already_AddRefed<nsIThreadObserver153>(obs);
   }
 
   already_AddRefed<nsThreadShutdownContext> ShutdownInternal(bool aSync);
@@ -304,6 +311,24 @@ class nsThread : public nsIThreadInternal,
   mozilla::PerformanceCounterState mPerformanceCounterState;
 
   mozilla::SimpleTaskQueue mDirectTasks;
+};
+
+// The 52 nsIThreadInternal (with nsIThread) of an nsThread. A tear-off, since
+// inheriting it next to nsIThreadInternal153 would give nsThread two
+// nsIEventTarget bases.
+class nsThread52 final : public nsIThreadInternal {
+ public:
+  explicit nsThread52(nsThread* aThread) : mThread(aThread) {}
+
+  NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSIEVENTTARGET
+  NS_DECL_NSITHREAD
+  NS_DECL_NSITHREADINTERNAL
+
+ private:
+  ~nsThread52() = default;
+
+  const RefPtr<nsThread> mThread;
 };
 
 class nsThreadShutdownContext final : public nsIThreadShutdown {

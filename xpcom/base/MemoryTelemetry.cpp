@@ -205,7 +205,7 @@ void MemoryTelemetry::Poke() {
     RefPtr<MemoryTelemetry> self(this);
     auto res = NS_NewTimerWithCallback(
         [self](nsITimer* aTimer) { self->GatherReports(); }, delay,
-        nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
+        nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
         "MemoryTelemetry::GatherReports"_ns);
 
     if (res.isOk()) {
@@ -478,7 +478,8 @@ void MemoryTelemetry::GatherTotalMemory() {
             [self, mbTotal, childSizes = std::move(childSizes)] {
               self->FinishGatheringTotalMemory(mbTotal, childSizes);
             }));
-      }));
+      }),
+      NS_DISPATCH_NORMAL);
 }
 
 nsresult MemoryTelemetry::FinishGatheringTotalMemory(

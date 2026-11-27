@@ -946,7 +946,7 @@ static bool StartsWithExplicit(nsACString& s) {
 }
 #endif
 
-PRThread* PRThreadFromThread(nsIThread* aThread) {
+PRThread* PRThreadFromThread(nsIThread153* aThread) {
   MOZ_ASSERT(aThread);
 
   PRThread* result;
@@ -1042,12 +1042,13 @@ class WorkerPrivate::EventTarget final : public nsISerialEventTarget {
   // WorkerPrivate's mutex whenever they must both be held.
   mozilla::Mutex mMutex;
   WorkerPrivate* mWorkerPrivate MOZ_GUARDED_BY(mMutex);
-  nsCOMPtr<nsIEventTarget> mNestedEventTarget MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsISerialEventTarget> mNestedEventTarget MOZ_GUARDED_BY(mMutex);
   bool mDisabled MOZ_GUARDED_BY(mMutex);
   bool mShutdown MOZ_GUARDED_BY(mMutex);
 
  public:
-  EventTarget(WorkerPrivate* aWorkerPrivate, nsIEventTarget* aNestedEventTarget)
+  EventTarget(WorkerPrivate* aWorkerPrivate,
+              nsISerialEventTarget* aNestedEventTarget)
       : mMutex("WorkerPrivate::EventTarget::mMutex"),
         mWorkerPrivate(aWorkerPrivate),
         mNestedEventTarget(aNestedEventTarget),
@@ -1067,7 +1068,7 @@ class WorkerPrivate::EventTarget final : public nsISerialEventTarget {
   }
 
   void Shutdown() {
-    nsCOMPtr<nsIEventTarget> nestedEventTarget;
+    nsCOMPtr<nsISerialEventTarget> nestedEventTarget;
     {
       MutexAutoLock lock(mMutex);
 
@@ -2074,7 +2075,7 @@ nsresult WorkerPrivate::DispatchDebuggerRunnable(
       MOZ_ALWAYS_SUCCEEDS(timer->InitWithNamedFuncCallback(
           DebuggerInterruptTimerCallback, nullptr,
           DEBUGGER_RUNNABLE_INTERRUPT_AFTER_MS, nsITimer::TYPE_ONE_SHOT,
-          "dom:DebuggerInterruptTimer"_ns));
+          "dom:DebuggerInterruptTimer"));
     }
 
     // okay, we have our mutex back now, put the timer in place.
@@ -2169,7 +2170,7 @@ bool WorkerPrivate::Notify(WorkerStatus aStatus) {
     {
       // Fake a thread here just so that our assertions don't go off for no
       // reason.
-      nsIThread* currentThread = NS_GetCurrentThread();
+      nsIThread153* currentThread = NS_GetCurrentThread();
       MOZ_ASSERT(currentThread);
 
       MOZ_ASSERT(!mPRThread);
@@ -3049,7 +3050,7 @@ WorkerPrivate::WorkerPrivate(
       ThrottledEventQueue::Create(target, "Worker queue for messaging");
   mMainThreadEventTarget = ThrottledEventQueue::Create(
       GetMainThreadSerialEventTarget(), "Worker queue",
-      nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+      nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   mMainThreadDebuggeeEventTarget =
       ThrottledEventQueue::Create(target, "Worker debuggee queue");
   if (IsParentWindowPaused() || IsFrozen()) {
@@ -4212,14 +4213,14 @@ nsISerialEventTarget* WorkerPrivate::MainThreadEventTargetForMessaging() {
 }
 
 nsresult WorkerPrivate::DispatchToMainThreadForMessaging(
-    nsIRunnable* aRunnable, nsIEventTarget::DispatchFlags aFlags) {
+    nsIRunnable* aRunnable, nsIEventTarget153::DispatchFlags aFlags) {
   nsCOMPtr<nsIRunnable> r = aRunnable;
   return DispatchToMainThreadForMessaging(r.forget(), aFlags);
 }
 
 nsresult WorkerPrivate::DispatchToMainThreadForMessaging(
     already_AddRefed<nsIRunnable> aRunnable,
-    nsIEventTarget::DispatchFlags aFlags) {
+    nsIEventTarget153::DispatchFlags aFlags) {
   return mMainThreadEventTargetForMessaging->Dispatch(std::move(aRunnable),
                                                       aFlags);
 }
@@ -4229,20 +4230,20 @@ nsISerialEventTarget* WorkerPrivate::MainThreadEventTarget() {
 }
 
 nsresult WorkerPrivate::DispatchToMainThread(
-    nsIRunnable* aRunnable, nsIEventTarget::DispatchFlags aFlags) {
+    nsIRunnable* aRunnable, nsIEventTarget153::DispatchFlags aFlags) {
   nsCOMPtr<nsIRunnable> r = aRunnable;
   return DispatchToMainThread(r.forget(), aFlags);
 }
 
 nsresult WorkerPrivate::DispatchToMainThread(
     already_AddRefed<nsIRunnable> aRunnable,
-    nsIEventTarget::DispatchFlags aFlags) {
+    nsIEventTarget153::DispatchFlags aFlags) {
   return mMainThreadEventTarget->Dispatch(std::move(aRunnable), aFlags);
 }
 
 nsresult WorkerPrivate::DispatchDebuggeeToMainThread(
     already_AddRefed<WorkerRunnable> aRunnable,
-    nsIEventTarget::DispatchFlags aFlags) {
+    nsIEventTarget153::DispatchFlags aFlags) {
   RefPtr<WorkerRunnable> debuggeeRunnable = std::move(aRunnable);
   MOZ_ASSERT_DEBUG_OR_FUZZING(debuggeeRunnable->IsDebuggeeRunnable());
   return mMainThreadDebuggeeEventTarget->Dispatch(debuggeeRunnable.forget(),
@@ -4368,7 +4369,7 @@ void WorkerPrivate::ScheduleTimeSliceExpiration(uint32_t aDelay) {
   // used for control events.
   MOZ_ALWAYS_SUCCEEDS(data->mTSTimer->InitWithNamedFuncCallback(
       [](nsITimer* Timer, void* aClosure) { return; }, nullptr, aDelay,
-      nsITimer::TYPE_ONE_SHOT, "TimeSliceExpirationTimer"_ns));
+      nsITimer::TYPE_ONE_SHOT, "TimeSliceExpirationTimer"));
 }
 
 void WorkerPrivate::CancelTimeSliceExpiration() {
@@ -4496,7 +4497,7 @@ void WorkerPrivate::SetGCTimerMode(GCTimerMode aMode) {
 
   MOZ_ALWAYS_SUCCEEDS(timer->SetTarget(mWorkerControlEventTarget));
   MOZ_ALWAYS_SUCCEEDS(
-      timer->InitWithNamedFuncCallback(callback, this, delay, type, name));
+      timer->InitWithNamedFuncCallback(callback, this, delay, type, name.get()));
 }
 
 void WorkerPrivate::InitializeGlobalReportingEndpoints() {
@@ -4675,7 +4676,7 @@ void WorkerPrivate::ScheduleDeletion(WorkerRanOrNot aRanOrNot) {
 
 #ifdef DEBUG
   if (WorkerRan == aRanOrNot) {
-    nsIThread* currentThread = NS_GetCurrentThread();
+    nsIThread153* currentThread = NS_GetCurrentThread();
     MOZ_ASSERT(currentThread);
     // On the worker thread WorkerRunnable will refuse to run if not nested
     // on top of a WorkerThreadPrimaryRunnable.
@@ -6846,6 +6847,7 @@ NS_IMPL_RELEASE(WorkerPrivate::EventTarget)
 
 NS_INTERFACE_MAP_BEGIN(WorkerPrivate::EventTarget)
   NS_INTERFACE_MAP_ENTRY(nsISerialEventTarget)
+  NS_INTERFACE_MAP_ENTRY(nsIEventTarget153)
   NS_INTERFACE_MAP_ENTRY(nsIEventTarget)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 #ifdef DEBUG
@@ -6919,7 +6921,7 @@ WorkerPrivate::EventTarget::UnregisterShutdownTask(
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-nsIEventTarget::FeatureFlags WorkerPrivate::EventTarget::GetFeatures() {
+nsIEventTarget153::FeatureFlags WorkerPrivate::EventTarget::GetFeatures() {
   return SUPPORTS_BASE;
 }
 

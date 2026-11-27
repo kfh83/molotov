@@ -30,9 +30,10 @@ MOZ_THREAD_LOCAL(AbstractThread*) AbstractThread::sCurrentThreadTLS;
 
 class XPCOMThreadWrapper final : public AbstractThread,
                                  public nsIThreadObserver,
+                                 public nsIThreadObserver153,
                                  public nsIDirectTaskDispatcher {
  public:
-  XPCOMThreadWrapper(nsIThreadInternal* aThread, bool aRequireTailDispatch,
+  XPCOMThreadWrapper(nsIThreadInternal153* aThread, bool aRequireTailDispatch,
                      bool aOnThread)
       : AbstractThread(aRequireTailDispatch),
         mThread(aThread),
@@ -141,14 +142,14 @@ class XPCOMThreadWrapper final : public AbstractThread,
   //-----------------------------------------------------------------------------
   NS_IMETHOD OnDispatchedEvent() override { return NS_OK; }
 
-  NS_IMETHOD AfterProcessNextEvent(nsIThreadInternal* thread,
+  NS_IMETHOD AfterProcessNextEvent(nsIThreadInternal153* thread,
                                    bool eventWasProcessed) override {
     // This is the primary case.
     MaybeFireTailDispatcher();
     return NS_OK;
   }
 
-  NS_IMETHOD OnProcessNextEvent(nsIThreadInternal* thread,
+  NS_IMETHOD OnProcessNextEvent(nsIThreadInternal153* thread,
                                 bool mayWait) override {
     // In general, the tail dispatcher is handled at the end of the current in
     // AfterProcessNextEvent() above. However, if start spinning a nested event
@@ -157,6 +158,8 @@ class XPCOMThreadWrapper final : public AbstractThread,
     MaybeFireTailDispatcher();
     return NS_OK;
   }
+
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
   //-----------------------------------------------------------------------------
   // nsIDirectTaskDispatcher
@@ -175,7 +178,7 @@ class XPCOMThreadWrapper final : public AbstractThread,
   }
 
  private:
-  const RefPtr<nsIThreadInternal> mThread;
+  const RefPtr<nsIThreadInternal153> mThread;
   const nsCOMPtr<nsIDirectTaskDispatcher> mDirectTaskDispatcher;
   std::unique_ptr<AutoTaskDispatcher> mTailDispatcher;
   const bool mOnThread;
@@ -233,8 +236,9 @@ class XPCOMThreadWrapper final : public AbstractThread,
   };
 };
 
-NS_IMPL_ISUPPORTS(XPCOMThreadWrapper, nsIThreadObserver,
-                  nsIDirectTaskDispatcher, nsISerialEventTarget, nsIEventTarget)
+NS_IMPL_ISUPPORTS(XPCOMThreadWrapper, nsIThreadObserver, nsIThreadObserver153,
+                  nsIDirectTaskDispatcher, nsISerialEventTarget,
+                  nsIEventTarget153, nsIEventTarget)
 
 NS_IMETHODIMP_(bool)
 AbstractThread::IsOnCurrentThreadInfallible() { return IsCurrentThreadIn(); }
@@ -313,7 +317,7 @@ void AbstractThread::InitTLS() {
 void AbstractThread::InitMainThread() {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(!sMainThread);
-  nsCOMPtr<nsIThreadInternal> mainThread =
+  nsCOMPtr<nsIThreadInternal153> mainThread =
       do_QueryInterface(nsThreadManager::get().GetMainThreadWeak());
   MOZ_DIAGNOSTIC_ASSERT(mainThread);
 

@@ -6,12 +6,13 @@
 
 interface nsIRunnable;
 interface nsIThreadObserver;
+interface nsIThreadObserver153;
 
 /**
  * The XPCOM thread object implements this interface, which allows a consumer
  * to observe dispatch activity on the thread.
  */
-[rust_sync, uuid(a3a72e5f-71d9-4add-8f30-59a78fb6d5eb)]
+[scriptable, uuid(a3a72e5f-71d9-4add-8f30-59a78fb6d5eb)]
 interface nsIThreadInternal : nsIThread
 {
   /**
@@ -38,6 +39,61 @@ interface nsIThreadInternal : nsIThread
    * observer will never be called again by the thread.
    */
   void removeObserver(in nsIThreadObserver observer);
+
+  /**
+   * This method causes any events currently enqueued on the thread to be
+   * suppressed until PopEventQueue is called, and any event dispatched to this
+   * thread's nsIEventTarget will queue as well. Calls to PushEventQueue may be
+   * nested and must each be paired with a call to PopEventQueue in order to
+   * restore the original state of the thread. The returned nsIEventTarget may
+   * be used to push events onto the nested queue. Dispatching will be disabled
+   * once the event queue is popped. The thread will only ever process pending
+   * events for the innermost event queue. Must only be called on the target
+   * thread.
+   */
+  [noscript] nsIEventTarget pushEventQueue();
+
+  /**
+   * Revert a call to PushEventQueue. When an event queue is popped, any events
+   * remaining in the queue are appended to the elder queue. This also causes
+   * the nsIEventTarget returned from PushEventQueue to stop dispatching events.
+   * Must only be called on the target thread, and with the innermost event
+   * queue.
+   */
+  [noscript] void popEventQueue(in nsIEventTarget aInnermostTarget);
+};
+
+/**
+ * nsIThreadInternal as later versions declare it, observed through
+ * nsIThreadObserver153.
+ */
+[rust_sync, uuid(863edf19-be1d-4ff1-8b75-d96f7f071852)]
+interface nsIThreadInternal153 : nsIThread153
+{
+  /**
+   * Get/set the current thread observer (may be null).  This attribute may be
+   * read from any thread, but must only be set on the thread corresponding to
+   * this thread object.  The observer will be released on the thread
+   * corresponding to this thread object after all other events have been
+   * processed during a call to Shutdown.
+   */
+  attribute nsIThreadObserver153 observer;
+
+  /**
+   * Add an observer that will *only* receive onProcessNextEvent,
+   * beforeProcessNextEvent. and afterProcessNextEvent callbacks. Always called
+   * on the target thread, and the implementation does not have to be
+   * threadsafe. Order of callbacks is not guaranteed (i.e.
+   * afterProcessNextEvent may be called first depending on whether or not the
+   * observer is added in a nested loop). Holds a strong ref.
+   */
+  void addObserver(in nsIThreadObserver153 observer);
+
+  /**
+   * Remove an observer added via the addObserver call. Once removed the
+   * observer will never be called again by the thread.
+   */
+  void removeObserver(in nsIThreadObserver153 observer);
 };
 
 /**
@@ -47,7 +103,7 @@ interface nsIThreadInternal : nsIThread
  *
  *   var NativeQueue;
  *   Observer = {
- *     onDispatchedEvent() {
+ *     onDispatchedEvent(thread) {
  *       NativeQueue.signal();
  *     }
  *     onProcessNextEvent(thread, mayWait) {
@@ -61,7 +117,7 @@ interface nsIThreadInternal : nsIThread
  *   };
  *
  * NOTE: The implementation of this interface must be threadsafe.
- *
+ * 
  * NOTE: It is valid to change the thread's observer during a call to an
  *       observer method.
  *
@@ -74,9 +130,12 @@ interface nsIThreadObserver : nsISupports
 {
   /**
    * This method is called after an event has been dispatched to the thread.
-   * This method may be called from any thread.
+   * This method may be called from any thread. 
+   *
+   * @param thread
+   *   The thread where the event is being dispatched.
    */
-  void onDispatchedEvent();
+  void onDispatchedEvent(in nsIThreadInternal thread);
 
   /**
    * This method is called when nsIThread::ProcessNextEvent is called.  It does
@@ -104,5 +163,71 @@ interface nsIThreadObserver : nsISupports
    *   |mayWait| flag was false when calling nsIThread::ProcessNextEvent().
    */
   void afterProcessNextEvent(in nsIThreadInternal thread,
+                             in bool eventWasProcessed);
+};
+
+/**
+ * nsIThreadObserver as later versions declare it: onDispatchedEvent takes no
+ * thread, and the thread is an nsIThreadInternal153.
+ *
+ * NOTE: The implementation of this interface must be threadsafe.
+ *
+ * NOTE: It is valid to change the thread's observer during a call to an
+ *       observer method.
+ */
+[uuid(ebe0bfce-2c10-434e-ab11-5ed357b2b48d)]
+interface nsIThreadObserver153 : nsISupports
+{
+  /**
+   * This method is called after an event has been dispatched to the thread.
+   * This method may be called from any thread.
+   */
+  void onDispatchedEvent();
+
+  /**
+   * This method is called when nsIThread::ProcessNextEvent is called.  It does
+   * not guarantee that an event is actually going to be processed.  This method
+   * is only called on the target thread.
+   *
+   * @param thread
+   *   The thread being asked to process another event.
+   * @param mayWait
+   *   Indicates whether or not the method is allowed to block the calling
+   *   thread.  For example, this parameter is false during thread shutdown.
+   */
+  void onProcessNextEvent(in nsIThreadInternal153 thread, in boolean mayWait);
+
+  /**
+   * This method is called (from nsIThread::ProcessNextEvent) after an event
+   * is processed.  It does not guarantee that an event was actually processed
+   * (depends on the value of |eventWasProcessed|.  This method is only called
+   * on the target thread.  DO NOT EVER RUN SCRIPT FROM THIS CALLBACK!!!
+   *
+   * @param thread
+   *   The thread that processed another event.
+   * @param eventWasProcessed
+   *   Indicates whether an event was actually processed. May be false if the
+   *   |mayWait| flag was false when calling nsIThread::ProcessNextEvent().
+   */
+  void afterProcessNextEvent(in nsIThreadInternal153 thread,
                              in boolean eventWasProcessed);
 };
+
+%{C++
+// The 52 nsIThreadObserver methods for classes that implement both observer
+// interfaces, forwarding to the nsIThreadObserver153 ones.
+#define NS_DECL_NSITHREADOBSERVER52_ADAPTERS                                 \
+  NS_IMETHOD OnDispatchedEvent(nsIThreadInternal* aThread) override {        \
+    return OnDispatchedEvent();                                              \
+  }                                                                          \
+  NS_IMETHOD OnProcessNextEvent(nsIThreadInternal* aThread, bool aMayWait)   \
+      override {                                                             \
+    nsCOMPtr<nsIThreadInternal153> thread = do_QueryInterface(aThread);      \
+    return OnProcessNextEvent(thread.get(), aMayWait);                       \
+  }                                                                          \
+  NS_IMETHOD AfterProcessNextEvent(nsIThreadInternal* aThread,               \
+                                   bool aEventWasProcessed) override {       \
+    nsCOMPtr<nsIThreadInternal153> thread = do_QueryInterface(aThread);      \
+    return AfterProcessNextEvent(thread.get(), aEventWasProcessed);          \
+  }
+%}

@@ -174,7 +174,7 @@ class BlockingAsyncStream final : public nsIAsyncInputStream,
         [self, callback]() { callback->OnInputStreamReady(self); });
 
     if (aEventTarget) {
-      aEventTarget->Dispatch(r.forget());
+      aEventTarget->Dispatch(r.forget(), NS_DISPATCH_NORMAL);
     } else {
       r->Run();
     }

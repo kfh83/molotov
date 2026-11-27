@@ -909,7 +909,7 @@ nsresult nsProtocolProxyService::AsyncConfigureWPADOrFromPAC(
   }
 
   return NS_DispatchBackgroundTask(req.forget(),
-                                   nsIEventTarget::DISPATCH_NORMAL);
+                                   nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 nsresult nsProtocolProxyService::OnAsyncGetPACURIOrSystemWPADSetting(

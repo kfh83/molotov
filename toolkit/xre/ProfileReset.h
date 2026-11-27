@@ -33,7 +33,7 @@ class ProfileResetCleanupResultTask : public mozilla::Runnable {
   }
 
  private:
-  nsCOMPtr<nsIThread> mWorkerThread;
+  nsCOMPtr<nsIThread153> mWorkerThread;
 };
 
 class ProfileResetCleanupAsyncTask : public mozilla::Runnable {

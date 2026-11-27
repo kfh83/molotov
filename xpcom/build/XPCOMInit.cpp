@@ -567,7 +567,7 @@ nsresult ShutdownXPCOM(nsIServiceManager* aServMgr) {
     // Block it so that the COMPtr will get deleted before we hit
     // servicemanager shutdown
 
-    nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+    nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
     if (NS_WARN_IF(!thread)) {
       return NS_ERROR_UNEXPECTED;
     }

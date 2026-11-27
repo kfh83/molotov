@@ -214,7 +214,7 @@ WebTransportSessionProxy::RetargetTo(nsIEventTarget* aTarget) {
       return NS_ERROR_UNEXPECTED;
     }
 
-    mTarget = aTarget;
+    mTarget = do_QueryInterface(aTarget);
   }
 
   return NS_OK;
@@ -384,7 +384,7 @@ class WebTransportStreamCallbackWrapper final {
   }
 
   nsCOMPtr<nsIWebTransportStreamCallback> mCallback;
-  nsCOMPtr<nsIEventTarget> mTarget;
+  nsCOMPtr<nsISerialEventTarget> mTarget;
   bool mBidi = false;
 };
 

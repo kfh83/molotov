@@ -95,10 +95,10 @@ class ParentImpl final : public BackgroundParentImpl {
   class ShutdownObserver;
 
   struct MOZ_STACK_CLASS TimerCallbackClosure {
-    nsIThread* mThread;
+    nsIThread153* mThread;
     nsTArray<IToplevelProtocol*>* mLiveActors;
 
-    TimerCallbackClosure(nsIThread* aThread,
+    TimerCallbackClosure(nsIThread153* aThread,
                          nsTArray<IToplevelProtocol*>* aLiveActors)
         : mThread(aThread), mLiveActors(aLiveActors) {
       AssertIsInMainProcess();
@@ -114,7 +114,7 @@ class ParentImpl final : public BackgroundParentImpl {
 
   // This is only modified on the main thread. It is null if the thread does not
   // exist or is shutting down.
-  static StaticRefPtr<nsIThread> sBackgroundThread;
+  static StaticRefPtr<nsIThread153> sBackgroundThread;
 
   // This is created and destroyed on the main thread but only modified on the
   // background thread. It is specific to each instance of sBackgroundThread.
@@ -778,7 +778,7 @@ BackgroundChildImpl::GetThreadLocalForCurrentThread() {
 // ParentImpl Static Members
 // -----------------------------------------------------------------------------
 
-StaticRefPtr<nsIThread> ParentImpl::sBackgroundThread;
+StaticRefPtr<nsIThread153> ParentImpl::sBackgroundThread;
 
 nsTArray<IToplevelProtocol*>* ParentImpl::sLiveActorsForBackgroundThread;
 
@@ -942,7 +942,7 @@ bool ParentImpl::CreateBackgroundThread() {
     sShutdownObserverRegistered = true;
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   if (NS_FAILED(NS_NewNamedThread(
           "IPDL Background", getter_AddRefs(thread),
           NS_NewRunnableFunction(
@@ -978,7 +978,7 @@ void ParentImpl::ShutdownBackgroundThread() {
   sShutdownTimer = nullptr;
 
   if (sBackgroundThread) {
-    nsCOMPtr<nsIThread> thread = sBackgroundThread.get();
+    nsCOMPtr<nsIThread153> thread = sBackgroundThread.get();
     sBackgroundThread = nullptr;
 
     UniquePtr<nsTArray<IToplevelProtocol*>> liveActors(
@@ -994,7 +994,7 @@ void ParentImpl::ShutdownBackgroundThread() {
 
       MOZ_ALWAYS_SUCCEEDS(shutdownTimer->InitWithNamedFuncCallback(
           &ShutdownTimerCallback, &closure, kShutdownTimerDelayMS,
-          nsITimer::TYPE_ONE_SHOT, "ParentImpl::ShutdownTimerCallback"_ns));
+          nsITimer::TYPE_ONE_SHOT, "ParentImpl::ShutdownTimerCallback"));
 
       SpinEventLoopUntil("ParentImpl::ShutdownBackgroundThread"_ns,
                          [&]() { return !sLiveActorCount; });

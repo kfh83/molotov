@@ -1182,7 +1182,7 @@ RefPtr<StyleSheetParsePromise> StyleSheet::ParseSheet(
 
   RefPtr<StyleSheetParsePromise> p = mParsePromise.Ensure(__func__);
   if (!aLoadData->get()->ShouldDefer()) {
-    mParsePromise.SetTaskPriority(nsIRunnablePriority::PRIORITY_RENDER_BLOCKING,
+    mParsePromise.SetTaskPriority(nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING,
                                   __func__);
   }
   BlockParsePromise();

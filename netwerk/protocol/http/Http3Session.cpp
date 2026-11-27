@@ -274,7 +274,7 @@ nsresult Http3Session::Init(const nsHttpConnectionInfo* aConnInfo,
         if (StaticPrefs::network_trr_high_priority_events() &&
             mConnInfo->GetIsTrrServiceChannel()) {
           event = new PrioritizableRunnable(
-              event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+              event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
         }
         DebugOnly<nsresult> rv = NS_DispatchToCurrentThread(event);
         NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
@@ -2424,7 +2424,7 @@ void Http3Session::DontReuse() {
     if (StaticPrefs::network_trr_high_priority_events() &&
         mConnInfo->GetIsTrrServiceChannel()) {
       event = new PrioritizableRunnable(
-          event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+          event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
     }
     gSocketTransportService->Dispatch(event, NS_DISPATCH_NORMAL);
     return;
@@ -2462,7 +2462,7 @@ void Http3Session::CloseWebTransportConn() {
   if (StaticPrefs::network_trr_high_priority_events() &&
       mConnInfo->GetIsTrrServiceChannel()) {
     event = new PrioritizableRunnable(event.forget(),
-                                      nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+                                      nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
   gSocketTransportService->Dispatch(event.forget(), NS_DISPATCH_NORMAL);
 }
@@ -2758,7 +2758,7 @@ void Http3Session::Authenticated(int32_t aError,
     if (StaticPrefs::network_trr_high_priority_events() &&
         mConnInfo->GetIsTrrServiceChannel()) {
       event = new PrioritizableRunnable(
-          event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+          event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
     }
     NS_DispatchToCurrentThread(event);
     mUdpConn->ChangeConnectionState(ConnectionState::TRANSFERING);

@@ -20,7 +20,7 @@
 namespace mozilla {
 
 GraphRunner::GraphRunner(MediaTrackGraphImpl* aGraph,
-                         already_AddRefed<nsIThread> aThread)
+                         already_AddRefed<nsIThread153> aThread)
     : Runnable("GraphRunner"),
       mMonitor("GraphRunner::mMonitor"),
       mGraph(aGraph),
@@ -35,8 +35,8 @@ GraphRunner::~GraphRunner() {
 
 /* static */
 already_AddRefed<GraphRunner> GraphRunner::Create(MediaTrackGraphImpl* aGraph) {
-  nsCOMPtr<nsIThread> thread;
-  nsIThreadManager::ThreadCreationOptions options = {
+  nsCOMPtr<nsIThread153> thread;
+  nsIThreadManager153::ThreadCreationOptions options = {
       .stackSize = mozilla::dom::WorkletThread::StackSize()};
   if (NS_WARN_IF(NS_FAILED(NS_NewNamedThread(
           "GraphRunner", getter_AddRefs(thread), nullptr, options)))) {
@@ -127,7 +127,7 @@ NS_IMETHODIMP GraphRunner::Run() {
   PromoteRenderingThreadAndroid();
 #endif  // MOZ_WIDGET_ANDROID
 
-  nsCOMPtr<nsIThreadInternal> threadInternal = do_QueryInterface(mThread);
+  nsCOMPtr<nsIThreadInternal153> threadInternal = do_QueryInterface(mThread);
   threadInternal->SetObserver(mGraph);
 
   MonitorAutoLock lock(mMonitor);

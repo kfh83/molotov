@@ -93,7 +93,7 @@ class EnumerateFontsResult final : public Runnable {
   nsresult mRv;
   UniquePtr<EnumerateFontsPromise> mEnumerateFontsPromise;
   nsTArray<nsString> mFontList;
-  nsCOMPtr<nsIThread> mWorkerThread;
+  nsCOMPtr<nsIThread153> mWorkerThread;
 };
 
 class EnumerateFontsTask final : public Runnable {
@@ -118,7 +118,7 @@ class EnumerateFontsTask final : public Runnable {
                                                           mGeneric, fontList);
     nsCOMPtr<nsIRunnable> runnable = new EnumerateFontsResult(
         rv, std::move(mEnumerateFontsPromise), std::move(fontList));
-    mMainThreadTarget->Dispatch(runnable.forget());
+    mMainThreadTarget->Dispatch(runnable.forget(), NS_DISPATCH_NORMAL);
 
     return NS_OK;
   }
@@ -154,7 +154,7 @@ nsThebesFontEnumerator::EnumerateFontsAsync(
 
   auto enumerateFontsPromise = MakeUnique<EnumerateFontsPromise>(promise);
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("FontEnumThread", getter_AddRefs(thread));
   NS_ENSURE_SUCCESS(rv, rv);
 

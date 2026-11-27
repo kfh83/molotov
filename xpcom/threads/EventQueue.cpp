@@ -20,22 +20,22 @@ void EventQueueInternal<ItemsPerPage>::PutEvent(
     const MutexAutoLock& aProofOfLock, mozilla::TimeDuration* aDelay) {
   nsCOMPtr<nsIRunnable> event(aEvent);
 
-  static_assert(static_cast<uint32_t>(nsIRunnablePriority::PRIORITY_IDLE) ==
+  static_assert(static_cast<uint32_t>(nsIRunnablePriority153::PRIORITY_IDLE) ==
                 static_cast<uint32_t>(EventQueuePriority::Idle));
-  static_assert(static_cast<uint32_t>(nsIRunnablePriority::PRIORITY_NORMAL) ==
+  static_assert(static_cast<uint32_t>(nsIRunnablePriority153::PRIORITY_NORMAL) ==
                 static_cast<uint32_t>(EventQueuePriority::Normal));
   static_assert(
-      static_cast<uint32_t>(nsIRunnablePriority::PRIORITY_MEDIUMHIGH) ==
+      static_cast<uint32_t>(nsIRunnablePriority153::PRIORITY_MEDIUMHIGH) ==
       static_cast<uint32_t>(EventQueuePriority::MediumHigh));
   static_assert(
-      static_cast<uint32_t>(nsIRunnablePriority::PRIORITY_INPUT_HIGH) ==
+      static_cast<uint32_t>(nsIRunnablePriority153::PRIORITY_INPUT_HIGH) ==
       static_cast<uint32_t>(EventQueuePriority::InputHigh));
-  static_assert(static_cast<uint32_t>(nsIRunnablePriority::PRIORITY_VSYNC) ==
+  static_assert(static_cast<uint32_t>(nsIRunnablePriority153::PRIORITY_VSYNC) ==
                 static_cast<uint32_t>(EventQueuePriority::Vsync));
   static_assert(
-      static_cast<uint32_t>(nsIRunnablePriority::PRIORITY_RENDER_BLOCKING) ==
+      static_cast<uint32_t>(nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING) ==
       static_cast<uint32_t>(EventQueuePriority::RenderBlocking));
-  static_assert(static_cast<uint32_t>(nsIRunnablePriority::PRIORITY_CONTROL) ==
+  static_assert(static_cast<uint32_t>(nsIRunnablePriority153::PRIORITY_CONTROL) ==
                 static_cast<uint32_t>(EventQueuePriority::Control));
 
   if (mForwardToTC) {

@@ -102,7 +102,7 @@ class nsProfiler final : public nsIProfiler {
   // These fields are all related to profile gathering.
   mozilla::Vector<ExitProfile> mExitProfiles;
   mozilla::Maybe<mozilla::MozPromiseHolder<GatheringPromise>> mPromiseHolder;
-  nsCOMPtr<nsIThread> mSymbolTableThread;
+  nsCOMPtr<nsIThread153> mSymbolTableThread;
   mozilla::Maybe<mozilla::FailureLatchSource> mFailureLatchSource;
   mozilla::Maybe<SpliceableChunkedJSONWriter> mWriter;
   mozilla::Maybe<mozilla::ProfileGenerationAdditionalInformation>

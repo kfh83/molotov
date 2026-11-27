@@ -974,7 +974,7 @@ class OSXVsyncSource final : public VsyncSource {
         uint32_t delay = 100;
         mTimer->InitWithNamedFuncCallback(
             RetryCreateDisplayLinkAndEnableVsync, this, delay,
-            nsITimer::TYPE_ONE_SHOT, "RetryCreateDisplayLinkAndEnableVsync"_ns);
+            nsITimer::TYPE_ONE_SHOT, "RetryCreateDisplayLinkAndEnableVsync");
       }
     }
   }

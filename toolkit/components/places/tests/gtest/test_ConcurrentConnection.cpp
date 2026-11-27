@@ -61,7 +61,7 @@ class StatementCallback final : public PendingStatementCallback {
   }
 
   uint16_t SpinUntilCompleted() {
-    nsCOMPtr<nsIThread> thread(::do_GetCurrentThread());
+    nsCOMPtr<nsIThread153> thread(::do_GetCurrentThread());
     nsresult rv = NS_OK;
     bool processed = true;
     while (!mCompleted && NS_SUCCEEDED(rv)) {
@@ -103,7 +103,7 @@ class TestRunnable : public Runnable {
   }
 
   bool SpinUntilResult() {
-    nsCOMPtr<nsIThread> thread(::do_GetCurrentThread());
+    nsCOMPtr<nsIThread153> thread(::do_GetCurrentThread());
     nsresult rv = NS_OK;
     bool processed = true;
     while (!mDidRun && NS_SUCCEEDED(rv)) {

@@ -27,7 +27,7 @@ class nsRunner final : public Runnable {
 
  public:
   NS_IMETHOD Run() override {
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = NS_GetCurrentThread(getter_AddRefs(thread));
     EXPECT_NS_SUCCEEDED(rv);
     printf("running %d on thread %p\n", mNum, (void*)thread.get());
@@ -52,11 +52,11 @@ TEST(Threads, Main)
   RefPtr event = MakeRefPtr<nsRunner>(0);
   EXPECT_TRUE(event);
 
-  nsCOMPtr<nsIThread> runner;
+  nsCOMPtr<nsIThread153> runner;
   rv = NS_NewNamedThread("TestThreadsMain", getter_AddRefs(runner), event);
   EXPECT_NS_SUCCEEDED(rv);
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   rv = NS_GetCurrentThread(getter_AddRefs(thread));
   EXPECT_NS_SUCCEEDED(rv);
 
@@ -111,12 +111,12 @@ TEST(Threads, Stress)
     printf("Loop %d of %d\n", i + 1, loops);
 
     int k;
-    nsIThread** array = new nsIThread*[threads];
+    nsIThread153** array = new nsIThread153*[threads];
 
     EXPECT_EQ(nsStressRunner::GetGlobalCount(), 0);
 
     for (k = 0; k < threads; k++) {
-      nsCOMPtr<nsIThread> t;
+      nsCOMPtr<nsIThread153> t;
       nsresult rv = NS_NewNamedThread("StressRunner", getter_AddRefs(t),
                                       MakeAndAddRef<nsStressRunner>(k));
       EXPECT_NS_SUCCEEDED(rv);
@@ -162,7 +162,7 @@ class AsyncShutdownWaiter : public Runnable {
     EXPECT_FALSE(mWasRun);
     mWasRun = true;
 
-    nsCOMPtr<nsIThread> t;
+    nsCOMPtr<nsIThread153> t;
     nsresult rv;
 
     {
@@ -210,7 +210,7 @@ TEST(Threads, AsyncShutdown)
   gAsyncShutdownReadyMonitor = new mozilla::Monitor("gAsyncShutdownReady");
   gBeginAsyncShutdownMonitor = new mozilla::Monitor("gBeginAsyncShutdown");
 
-  nsCOMPtr<nsIThread> t;
+  nsCOMPtr<nsIThread153> t;
   nsresult rv;
 
   {
@@ -273,13 +273,13 @@ TEST(Threads, StressNSPR)
 
 TEST(Threads, GetCurrentSerialEventTarget)
 {
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv =
       NS_NewNamedThread("Testing Thread", getter_AddRefs(thread),
                         NS_NewRunnableFunction("Testing Thread::check", []() {
                           nsCOMPtr<nsISerialEventTarget> serialEventTarget =
                               GetCurrentSerialEventTarget();
-                          nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
+                          nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
                           EXPECT_EQ(thread.get(), serialEventTarget.get());
                         }));
   MOZ_ALWAYS_SUCCEEDS(rv);
@@ -315,7 +315,7 @@ TEST(Threads, ShutdownTask)
   auto shutdownTaskRun = std::make_shared<bool>();
   auto runnableFromShutdownRun = std::make_shared<bool>();
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("Testing Thread", getter_AddRefs(thread));
   MOZ_ALWAYS_SUCCEEDS(rv);
 
@@ -361,7 +361,7 @@ TEST(Threads, ShutdownTask)
 
 TEST(Threads, UnregisteredShutdownTask)
 {
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("Testing Thread", getter_AddRefs(thread));
   MOZ_ALWAYS_SUCCEEDS(rv);
 
@@ -385,8 +385,8 @@ TEST(Threads, OptionsIsUiThread)
   // On Windows, test that the isUiThread flag results in a GUI thread.
   // In non-Windows non-debug builds, test that the isUiThread flag is ignored.
 
-  nsCOMPtr<nsIThread> thread;
-  nsIThreadManager::ThreadCreationOptions options;
+  nsCOMPtr<nsIThread153> thread;
+  nsIThreadManager153::ThreadCreationOptions options;
   options.isUiThread = true;
   MOZ_ALWAYS_SUCCEEDS(NS_NewNamedThread(
       "Testing Thread", getter_AddRefs(thread), nullptr, options));

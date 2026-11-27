@@ -6631,7 +6631,7 @@ Maybe<ProfilerBufferInfo> profiler_get_buffer_info() {
 // In some cases this runnable will lose the race with the next JS interrupt.
 // That's fine; PollJSSamplingForCurrentThread() is immune to redundant calls.
 static void TriggerPollJSSamplingOnMainThread() {
-  nsCOMPtr<nsIThread> mainThread;
+  nsCOMPtr<nsIThread153> mainThread;
   nsresult rv = NS_GetMainThread(getter_AddRefs(mainThread));
   if (NS_SUCCEEDED(rv) && mainThread) {
     nsCOMPtr<nsIRunnable> task =

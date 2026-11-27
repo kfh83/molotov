@@ -9,7 +9,7 @@ use nserror::{nsresult, NS_ERROR_SERVICE_NOT_AVAILABLE, NS_ERROR_UNEXPECTED, NS_
 use nsstring::*;
 use std::cell::RefCell;
 use std::future::Future;
-use xpcom::{interfaces::nsIThreadManager, xpcom, xpcom_method};
+use xpcom::{interfaces::nsIThreadManager153, xpcom, xpcom_method};
 
 #[xpcom(implement(nsINestedEventLoopCondition), nonatomic)]
 struct FutureCompleteCondition<T: 'static> {
@@ -42,7 +42,7 @@ where
     F::Output: 'static,
 {
     let thread_manager =
-        xpcom::get_service::<nsIThreadManager>(cstr!("@mozilla.org/thread-manager;1"))
+        xpcom::get_service::<nsIThreadManager153>(cstr!("@mozilla.org/thread-manager;1"))
             .ok_or(NS_ERROR_SERVICE_NOT_AVAILABLE)?;
 
     let cond = FutureCompleteCondition::<F::Output>::allocate(InitFutureCompleteCondition {

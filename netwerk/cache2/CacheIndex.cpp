@@ -327,7 +327,7 @@ nsresult CacheIndex::PreShutdown() {
 
   // PreShutdownInternal() will be executed before any queued event on INDEX
   // level. That's OK since we don't want to wait for any operation in progess.
-  rv = ioTarget->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+  rv = ioTarget->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
   if (NS_FAILED(rv)) {
     NS_WARNING("CacheIndex::PreShutdown() - Can't dispatch event");
     LOG(("CacheIndex::PreShutdown() - Can't dispatch event"));

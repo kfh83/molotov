@@ -192,7 +192,8 @@ void MediaTimer<T>::ArmTimer(const T& aTarget, const T& aNow) {
   mCurrentTimerTarget.emplace(aTarget);
   TimeDuration duration =
       TimeDuration::FromMicroseconds(delay.ToMicroseconds());
-  MOZ_ALWAYS_SUCCEEDS(mTimer->InitHighResolutionWithNamedFuncCallback(
+  nsCOMPtr<nsITimer153> timer153 = do_QueryInterface(mTimer);
+  MOZ_ALWAYS_SUCCEEDS(timer153->InitHighResolutionWithNamedFuncCallback(
       &TimerCallback, this, duration, nsITimer::TYPE_ONE_SHOT,
       "MediaTimer::TimerCallback"_ns));
 }

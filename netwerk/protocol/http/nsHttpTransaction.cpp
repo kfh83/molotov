@@ -81,7 +81,8 @@ namespace mozilla::net {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS_INHERITED(nsHttpTransaction::UpdateSecurityCallbacks,
-                            Runnable, nsIRunnablePriority)
+                            Runnable, nsIRunnablePriority,
+                            nsIRunnablePriority153)
 
 NS_IMETHODIMP
 nsHttpTransaction::UpdateSecurityCallbacks::GetPriority(uint32_t* aPriority) {
@@ -187,7 +188,7 @@ nsHttpTransaction::~nsHttpTransaction() {
 nsresult nsHttpTransaction::Init(
     uint32_t caps, nsHttpConnectionInfo* cinfo, nsHttpRequestHead* requestHead,
     nsIInputStream* requestBody, uint64_t requestContentLength,
-    bool requestBodyHasHeaders, nsIEventTarget* target,
+    bool requestBodyHasHeaders, nsISerialEventTarget* target,
     nsIInterfaceRequestor* callbacks, nsITransportEventSink* eventsink,
     uint64_t browserId, HttpTrafficCategory trafficCategory,
     nsIRequestContext* requestContext, ClassOfService classOfService,
@@ -525,7 +526,7 @@ void nsHttpTransaction::SetH2WSConnRefTaken() {
                           &nsHttpTransaction::SetH2WSConnRefTaken);
     if (mIsTRRTransaction) {
       event = new PrioritizableRunnable(
-          event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+          event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
     }
     gSocketTransportService->Dispatch(event, NS_DISPATCH_NORMAL);
     return;
@@ -681,9 +682,9 @@ void nsHttpTransaction::SetSecurityCallbacks(
   if (gSocketTransportService) {
     RefPtr<UpdateSecurityCallbacks> event = new UpdateSecurityCallbacks(
         this, aCallbacks,
-        mIsTRRTransaction ? nsIRunnablePriority::PRIORITY_MEDIUMHIGH
-                          : nsIRunnablePriority::PRIORITY_NORMAL);
-    gSocketTransportService->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+        mIsTRRTransaction ? nsIRunnablePriority153::PRIORITY_MEDIUMHIGH
+                          : nsIRunnablePriority153::PRIORITY_NORMAL);
+    gSocketTransportService->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
   }
 }
 
@@ -1022,7 +1023,7 @@ void nsHttpTransaction::DontReuseConnection() {
                           &nsHttpTransaction::DontReuseConnection);
     if (mIsTRRTransaction) {
       event = new PrioritizableRunnable(
-          event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+          event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
     }
     gSocketTransportService->Dispatch(event, NS_DISPATCH_NORMAL);
     return;

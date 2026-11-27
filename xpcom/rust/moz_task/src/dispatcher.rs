@@ -8,12 +8,17 @@ use crate::{
 use nserror::{nsresult, NS_OK};
 use nsstring::nsACString;
 use std::sync::Mutex;
-use xpcom::interfaces::{nsIEventTarget, nsIRunnablePriority};
+use xpcom::interfaces::{nsIEventTarget153, nsIRunnablePriority153};
 use xpcom::xpcom;
 
 /// Basic wrapper to convert a FnOnce callback into a `nsIRunnable` to be
 /// dispatched using XPCOM.
-#[xpcom(implement(nsIRunnable, nsINamed, nsIRunnablePriority), atomic)]
+// Only the 153 priority interface: #[xpcom] can't implement two interfaces
+// that both declare GetPriority, and C++ only queries nsIRunnablePriority153.
+#[xpcom(
+    implement(nsIRunnable, nsINamed, nsIRunnablePriority153),
+    atomic
+)]
 struct RunnableFunction<F: FnOnce() + 'static> {
     name: &'static str,
     priority: u32,
@@ -56,7 +61,7 @@ impl<F> RunnableBuilder<F> {
         RunnableBuilder {
             name,
             function,
-            priority: nsIRunnablePriority::PRIORITY_NORMAL,
+            priority: nsIRunnablePriority153::PRIORITY_NORMAL,
             options: DispatchOptions::default(),
         }
     }
@@ -87,7 +92,7 @@ where
     F: FnOnce() + Send + 'static,
 {
     /// Dispatch this Runnable to the specified EventTarget. The runnable function must be `Send`.
-    pub fn dispatch(self, target: &nsIEventTarget) -> Result<(), nsresult> {
+    pub fn dispatch(self, target: &nsIEventTarget153) -> Result<(), nsresult> {
         let runnable = RunnableFunction::allocate(InitRunnableFunction {
             name: self.name,
             priority: self.priority,
@@ -129,7 +134,7 @@ where
 
 pub fn dispatch_onto<F>(
     name: &'static str,
-    target: &nsIEventTarget,
+    target: &nsIEventTarget153,
     function: F,
 ) -> Result<(), nsresult>
 where

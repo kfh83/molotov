@@ -416,7 +416,7 @@ nsresult nsConsoleService::LogMessageWithMode(
 
   if (r) {
     // avoid failing in XPCShell tests
-    nsCOMPtr<nsIThread> mainThread = do_GetMainThread();
+    nsCOMPtr<nsIThread153> mainThread = do_GetMainThread();
     if (mainThread) {
       SchedulerGroup::Dispatch(r.forget());
     }

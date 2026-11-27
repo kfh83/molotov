@@ -49,7 +49,7 @@ class mozIStorageConnection;
 class nsIEventTarget;
 class nsIFile;
 class nsIRunnable;
-class nsIThread;
+class nsIThread153;
 class nsITimer;
 
 namespace mozilla {
@@ -646,7 +646,7 @@ class QuotaManager final : public BackgroundThreadObject {
     mQuotaMutex.AssertNotCurrentThreadOwns();
   }
 
-  nsIThread* IOThread() { return mIOThread->get(); }
+  nsIThread153* IOThread() { return mIOThread->get(); }
 
   Client* GetClient(Client::Type aClientType);
 
@@ -1106,7 +1106,7 @@ class QuotaManager final : public BackgroundThreadObject {
       Collect&& aCollect, Pred&& aPred);
 
   // Thread on which IO is performed.
-  LazyInitializedOnceNotNull<const nsCOMPtr<nsIThread>> mIOThread;
+  LazyInitializedOnceNotNull<const nsCOMPtr<nsIThread153>> mIOThread;
 
   nsCOMPtr<mozIStorageConnection> mStorageConnection;
 

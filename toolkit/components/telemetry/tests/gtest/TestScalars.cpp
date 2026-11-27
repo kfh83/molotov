@@ -195,7 +195,7 @@ TEST_F(TelemetryTestFixture, NonMainThreadAdd) {
       });
 
   // Spawn the testing thread and run the function.
-  nsCOMPtr<nsIThread> testingThread;
+  nsCOMPtr<nsIThread153> testingThread;
   nsresult rv =
       NS_NewNamedThread("Test thread", getter_AddRefs(testingThread), runnable);
   ASSERT_EQ(rv, NS_OK);

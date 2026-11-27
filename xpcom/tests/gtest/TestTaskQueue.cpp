@@ -414,14 +414,14 @@ namespace {
 
 template <typename ShutdownFn>
 void TestShutdownOnEventTargetShutdown(StaticString aTestName,
-                                       nsCOMPtr<nsIEventTarget>&& aEventTarget,
+                                       nsCOMPtr<nsIEventTarget153>&& aEventTarget,
                                        ShutdownFn&& aShutdownFn) {
   ASSERT_TRUE(aEventTarget);
 
-  nsIEventTarget::FeatureFlags features = aEventTarget->GetFeatures();
+  nsIEventTarget153::FeatureFlags features = aEventTarget->GetFeatures();
   bool expectShutdownTaskToRun =
-      features & nsIEventTarget::SUPPORTS_SHUTDOWN_TASKS &&
-      features & nsIEventTarget::SUPPORTS_SHUTDOWN_TASK_DISPATCH;
+      features & nsIEventTarget153::SUPPORTS_SHUTDOWN_TASKS &&
+      features & nsIEventTarget153::SUPPORTS_SHUTDOWN_TASK_DISPATCH;
 
   RefPtr<TaskQueue> tq = TaskQueue::Create(aEventTarget.forget(), aTestName);
 
@@ -453,7 +453,7 @@ TEST(TaskQueue, ShutdownOnThreadPoolShutdown)
   threadPool->SetName("TaskQueue ThreadPool Shutdown Test"_ns);
   threadPool->SetThreadLimit(4);
 
-  RefPtr<nsIEventTarget> eventTarget(threadPool);
+  RefPtr<nsIEventTarget153> eventTarget(threadPool);
   TestShutdownOnEventTargetShutdown("TaskQueue on ThreadPool",
                                     std::move(eventTarget),
                                     [threadPool] { threadPool->Shutdown(); });
@@ -464,7 +464,7 @@ TEST(TaskQueue, ShutdownOnSharedThreadPoolShutdown)
   RefPtr<SharedThreadPool> sharedThreadPool =
       SharedThreadPool::Get("TaskQueue SharedThreadPool Shutdown Test", 4);
 
-  RefPtr<nsIEventTarget> eventTarget(sharedThreadPool);
+  RefPtr<nsIEventTarget153> eventTarget(sharedThreadPool);
   TestShutdownOnEventTargetShutdown(
       "TaskQueue on SharedThreadPool", std::move(eventTarget),
       [sharedThreadPool] { sharedThreadPool->Shutdown(); });
@@ -472,12 +472,12 @@ TEST(TaskQueue, ShutdownOnSharedThreadPoolShutdown)
 
 TEST(TaskQueue, ShutdownOnNsThreadShutdown)
 {
-  RefPtr<nsIThread> thread;
+  RefPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("TQ nsThread", getter_AddRefs(thread));
   ASSERT_TRUE(NS_SUCCEEDED(rv));
   ASSERT_TRUE(thread);
 
-  RefPtr<nsIEventTarget> eventTarget(thread);
+  RefPtr<nsIEventTarget153> eventTarget(thread);
   TestShutdownOnEventTargetShutdown("TaskQueue on nsThread",
                                     std::move(eventTarget),
                                     [thread] { thread->Shutdown(); });
@@ -485,7 +485,7 @@ TEST(TaskQueue, ShutdownOnNsThreadShutdown)
 
 TEST(TaskQueue, ShutdownOnThrottledEventQueueShutdown)
 {
-  RefPtr<nsIThread> thread;
+  RefPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("TQ nsThread", getter_AddRefs(thread));
   ASSERT_TRUE(NS_SUCCEEDED(rv));
   ASSERT_TRUE(thread);
@@ -495,7 +495,7 @@ TEST(TaskQueue, ShutdownOnThrottledEventQueueShutdown)
       ThrottledEventQueue::Create(baseTarget, "TestThrottledQueue");
   ASSERT_TRUE(throttledQueue);
 
-  RefPtr<nsIEventTarget> eventTarget(throttledQueue);
+  RefPtr<nsIEventTarget153> eventTarget(throttledQueue);
   TestShutdownOnEventTargetShutdown("TaskQueue on ThrottledEventQueue",
                                     std::move(eventTarget),
                                     [thread] { thread->Shutdown(); });
@@ -508,12 +508,12 @@ TEST(TaskQueue, ShutdownOnNestedTaskQueuePoolShutdown)
   threadPool->SetName("TaskQueue Nested Pool Test"_ns);
   threadPool->SetThreadLimit(1);
 
-  RefPtr<nsIEventTarget> poolTarget(threadPool);
+  RefPtr<nsIEventTarget153> poolTarget(threadPool);
   RefPtr<TaskQueue> baseTaskQueue =
       TaskQueue::Create(poolTarget.forget(), "BaseTaskQueue");
   ASSERT_TRUE(baseTaskQueue);
 
-  RefPtr<nsIEventTarget> eventTarget(baseTaskQueue);
+  RefPtr<nsIEventTarget153> eventTarget(baseTaskQueue);
   TestShutdownOnEventTargetShutdown(
       "TaskQueue on TaskQueue (pool shutdown)", std::move(eventTarget),
       [threadPool, baseTaskQueue] { threadPool->Shutdown(); });
@@ -526,12 +526,12 @@ TEST(TaskQueue, ShutdownOnNestedTaskQueueBaseShutdown)
   threadPool->SetName("TaskQueue Nested Base Test"_ns);
   threadPool->SetThreadLimit(1);
 
-  RefPtr<nsIEventTarget> poolTarget(threadPool);
+  RefPtr<nsIEventTarget153> poolTarget(threadPool);
   RefPtr<TaskQueue> baseTaskQueue =
       TaskQueue::Create(poolTarget.forget(), "BaseTaskQueue");
   ASSERT_TRUE(baseTaskQueue);
 
-  RefPtr<nsIEventTarget> eventTarget(baseTaskQueue);
+  RefPtr<nsIEventTarget153> eventTarget(baseTaskQueue);
   TestShutdownOnEventTargetShutdown("TaskQueue on TaskQueue (base shutdown)",
                                     std::move(eventTarget),
                                     [threadPool, baseTaskQueue] {

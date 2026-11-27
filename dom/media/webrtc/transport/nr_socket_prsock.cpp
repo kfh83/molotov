@@ -186,7 +186,7 @@ class SingletonThreadHolder final {
     mParentThread = NS_GetCurrentThread();
   }
 
-  nsIThread* GetThread() { return mThread; }
+  nsIThread153* GetThread() { return mThread; }
 
   /*
    * Keep track of how many instances are using a SingletonThreadHolder.
@@ -226,8 +226,8 @@ class SingletonThreadHolder final {
  private:
   nsCString mName;
   nsAutoRefCnt mUseCount;
-  nsCOMPtr<nsIThread> mParentThread;
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mParentThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 static StaticRefPtr<SingletonThreadHolder> sThread;
@@ -239,7 +239,7 @@ static void ClearSingletonOnShutdown() {
 }
 #endif
 
-static nsIThread* GetIOThreadAndAddUse_s() {
+static nsIThread153* GetIOThreadAndAddUse_s() {
   // Always runs on STS thread!
 #if defined(MOZILLA_INTERNAL_API)
   // We need to safely release this on shutdown to avoid leaks
@@ -251,7 +251,7 @@ static nsIThread* GetIOThreadAndAddUse_s() {
   sThread->AddUse();
   return sThread->GetThread();
 #else
-  static nsCOMPtr<nsIThread> sThread;
+  static nsCOMPtr<nsIThread153> sThread;
   if (!sThread) {
     (void)NS_NewNamedThread("mtransport", getter_AddRefs(sThread));
   }
@@ -1062,7 +1062,8 @@ void NrUdpSocketIpc::Destroy() {
   // down the IO thread before close() runs.
   // We use a NonOwning runnable because our refcount has already gone to 0.
   io_thread_->Dispatch(NewNonOwningRunnableMethod(
-      "NrUdpSocketIpc::Destroy", this, &NrUdpSocketIpc::destroy_i));
+      "NrUdpSocketIpc::Destroy", this, &NrUdpSocketIpc::destroy_i),
+      NS_DISPATCH_NORMAL);
 #endif
 }
 

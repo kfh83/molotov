@@ -315,8 +315,8 @@ WebSocketImplProxy::SendMessage(const nsAString& aMessage) {
 }
 
 NS_IMPL_ISUPPORTS(WebSocketImpl, nsIInterfaceRequestor, nsIWebSocketListener,
-                  nsIRequest, nsIEventTarget, nsISerialEventTarget,
-                  nsIWebSocketImpl)
+                  nsIRequest, nsIEventTarget, nsIEventTarget153,
+                  nsISerialEventTarget, nsIWebSocketImpl)
 
 class CallDispatchConnectionCloseEvents final : public DiscardableRunnable {
  public:
@@ -2855,7 +2855,7 @@ WebSocketImpl::UnregisterShutdownTask(nsITargetShutdownTask*) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-nsIEventTarget::FeatureFlags WebSocketImpl::GetFeatures() {
+nsIEventTarget153::FeatureFlags WebSocketImpl::GetFeatures() {
   // If the worker shuts down, we don't support dispatching to it anymore
   // during CloseConnection.
   return SUPPORTS_BASE;

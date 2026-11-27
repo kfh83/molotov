@@ -314,7 +314,7 @@ class nsUrlClassifierDBServiceWorker;
 // Singleton instance.
 static nsUrlClassifierDBService* sUrlClassifierDBService;
 
-nsIThread* nsUrlClassifierDBService::gDbBackgroundThread = nullptr;
+nsIThread153* nsUrlClassifierDBService::gDbBackgroundThread = nullptr;
 
 // Once we've committed to shutting down, don't do work in the background
 // thread.
@@ -2816,7 +2816,7 @@ nsresult nsUrlClassifierDBService::Shutdown() {
   //    to be done before calling nsIThread.shutdown because it
   //    will cause the pending events on the joining thread to
   //    be processed.
-  nsIThread* backgroundThread = nullptr;
+  nsIThread153* backgroundThread = nullptr;
   std::swap(backgroundThread, gDbBackgroundThread);
 
   // 4. Wait until the worker thread is down.
@@ -2829,7 +2829,7 @@ nsresult nsUrlClassifierDBService::Shutdown() {
   return NS_OK;
 }
 
-nsIThread* nsUrlClassifierDBService::BackgroundThread() {
+nsIThread153* nsUrlClassifierDBService::BackgroundThread() {
   return gDbBackgroundThread;
 }
 

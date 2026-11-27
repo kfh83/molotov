@@ -27,8 +27,8 @@ using namespace mozilla;
 #define IDLE_THREAD_TIMEOUT 3600000
 
 namespace TestThreadPoolListener {
-static nsIThread** gCreatedThreadList = nullptr;
-static nsIThread** gShutDownThreadList = nullptr;
+static nsIThread153** gCreatedThreadList = nullptr;
+static nsIThread153** gShutDownThreadList = nullptr;
 
 static ReentrantMonitor* gReentrantMonitor = nullptr;
 
@@ -36,7 +36,8 @@ static bool gAllRunnablesPosted = false;
 static bool gAllThreadsCreated = false;
 static bool gAllThreadsShutDown = false;
 
-class Listener final : public nsIThreadPoolListener {
+class Listener final : public nsIThreadPoolListener,
+                       public nsIThreadPoolListener153 {
   ~Listener() = default;
 
  public:
@@ -44,11 +45,11 @@ class Listener final : public nsIThreadPoolListener {
   NS_DECL_NSITHREADPOOLLISTENER
 };
 
-NS_IMPL_ISUPPORTS(Listener, nsIThreadPoolListener)
+NS_IMPL_ISUPPORTS(Listener, nsIThreadPoolListener, nsIThreadPoolListener153)
 
 NS_IMETHODIMP
 Listener::OnThreadCreated() {
-  nsCOMPtr<nsIThread> current(do_GetCurrentThread());
+  nsCOMPtr<nsIThread153> current(do_GetCurrentThread());
   EXPECT_TRUE(current) << "Couldn't get current thread!";
 
   ReentrantMonitorAutoEnter mon(*gReentrantMonitor);
@@ -58,7 +59,7 @@ Listener::OnThreadCreated() {
   }
 
   for (uint32_t i = 0; i < NUMBER_OF_THREADS; i++) {
-    nsIThread* thread = gCreatedThreadList[i];
+    nsIThread153* thread = gCreatedThreadList[i];
     EXPECT_NE(thread, current) << "Saw the same thread twice!";
 
     if (!thread) {
@@ -77,13 +78,13 @@ Listener::OnThreadCreated() {
 
 NS_IMETHODIMP
 Listener::OnThreadShuttingDown() {
-  nsCOMPtr<nsIThread> current(do_GetCurrentThread());
+  nsCOMPtr<nsIThread153> current(do_GetCurrentThread());
   EXPECT_TRUE(current) << "Couldn't get current thread!";
 
   ReentrantMonitorAutoEnter mon(*gReentrantMonitor);
 
   for (uint32_t i = 0; i < NUMBER_OF_THREADS; i++) {
-    nsIThread* thread = gShutDownThreadList[i];
+    nsIThread153* thread = gShutDownThreadList[i];
     EXPECT_NE(thread, current) << "Saw the same thread twice!";
 
     if (!thread) {
@@ -121,10 +122,10 @@ class AutoCreateAndDestroyReentrantMonitor {
 
 TEST(ThreadPoolListener, Test)
 {
-  nsIThread* createdThreadList[NUMBER_OF_THREADS] = {nullptr};
+  nsIThread153* createdThreadList[NUMBER_OF_THREADS] = {nullptr};
   gCreatedThreadList = createdThreadList;
 
-  nsIThread* shutDownThreadList[NUMBER_OF_THREADS] = {nullptr};
+  nsIThread153* shutDownThreadList[NUMBER_OF_THREADS] = {nullptr};
   gShutDownThreadList = shutDownThreadList;
 
   AutoCreateAndDestroyReentrantMonitor newMon(&gReentrantMonitor);
@@ -132,7 +133,7 @@ TEST(ThreadPoolListener, Test)
 
   nsresult rv;
 
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   rv = pool->SetThreadLimit(NUMBER_OF_THREADS);
   ASSERT_NS_SUCCEEDED(rv);
@@ -182,12 +183,12 @@ TEST(ThreadPoolListener, Test)
   }
 
   for (uint32_t i = 0; i < NUMBER_OF_THREADS; i++) {
-    nsIThread* created = gCreatedThreadList[i];
+    nsIThread153* created = gCreatedThreadList[i];
     ASSERT_TRUE(created);
 
     bool match = false;
     for (uint32_t j = 0; j < NUMBER_OF_THREADS; j++) {
-      nsIThread* destroyed = gShutDownThreadList[j];
+      nsIThread153* destroyed = gShutDownThreadList[j];
       ASSERT_TRUE(destroyed);
 
       if (destroyed == created) {

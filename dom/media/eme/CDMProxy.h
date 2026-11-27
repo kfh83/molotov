@@ -309,7 +309,7 @@ class CDMProxy {
   // Onwer specified thread. e.g. Gecko Media Plugin thread.
   // All interactions with the out-of-process EME plugin must come from this
   // thread.
-  RefPtr<nsIThread> mOwnerThread;
+  RefPtr<nsIThread153> mOwnerThread;
 
   nsCString mNodeId;
 

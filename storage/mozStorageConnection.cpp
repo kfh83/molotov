@@ -385,7 +385,7 @@ class AsyncCloseConnection final : public Runnable {
 
     // Callback
     if (mCallbackEvent) {
-      nsCOMPtr<nsIThread> thread;
+      nsCOMPtr<nsIThread153> thread;
       (void)NS_GetMainThread(getter_AddRefs(thread));
       (void)thread->Dispatch(mCallbackEvent, NS_DISPATCH_NORMAL);
     }
@@ -450,7 +450,7 @@ class AsyncInitializeClone final : public Runnable {
   }
 
   ~AsyncInitializeClone() override {
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     DebugOnly<nsresult> rv = NS_GetMainThread(getter_AddRefs(thread));
     MOZ_ASSERT(NS_SUCCEEDED(rv));
 
@@ -800,7 +800,7 @@ class AsyncBackupDatabaseFile final : public Runnable, public nsITimerCallback {
 
   ~AsyncBackupDatabaseFile() override {
     nsresult rv;
-    nsCOMPtr<nsIThread> thread =
+    nsCOMPtr<nsIThread153> thread =
         do_QueryInterface(mConnection->eventTargetOpenedOn, &rv);
     MOZ_ASSERT(NS_SUCCEEDED(rv));
 

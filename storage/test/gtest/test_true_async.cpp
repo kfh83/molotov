@@ -69,7 +69,7 @@ TEST(storage_true_async, AsyncCancellation)
   nsCOMPtr<mozIStorageConnection> db(getMemoryDatabase());
 
   // -- wedge the thread
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(db));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(db));
   do_check_true(target);
   RefPtr<ThreadWedger> wedger(new ThreadWedger(target));
 

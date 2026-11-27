@@ -141,7 +141,7 @@ namespace mozilla {
 namespace psm {
 
 // do not use a nsCOMPtr to avoid static initializer/destructor
-nsIThreadPool* gCertVerificationThreadPool = nullptr;
+nsIThreadPool153* gCertVerificationThreadPool = nullptr;
 
 // Called when the socket transport thread starts, to initialize the SSL cert
 // verification thread pool. By tying the thread pool startup/shutdown directly

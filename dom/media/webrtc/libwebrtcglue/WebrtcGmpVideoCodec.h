@@ -282,7 +282,7 @@ class WebrtcGmpVideoEncoder final : public GMPVideoEncoderCallbackProxy,
                      Maybe<double> aFrameRate);
 
   nsCOMPtr<mozIGeckoMediaPluginService> mMPS;
-  nsCOMPtr<nsIThread> mGMPThread;
+  nsCOMPtr<nsIThread153> mGMPThread;
   GMPVideoEncoderProxy* mGMP;
   Maybe<EventTargetCapability<nsISerialEventTarget>> mEncodeQueue;
   // Used to handle a race where Release() is called while init is in progress
@@ -428,7 +428,7 @@ class WebrtcGmpVideoDecoder final : public GMPVideoDecoderCallbackProxy {
   void Decode_g(UniquePtr<GMPDecodeData>&& aDecodeData);
 
   nsCOMPtr<mozIGeckoMediaPluginService> mMPS;
-  nsCOMPtr<nsIThread> mGMPThread;
+  nsCOMPtr<nsIThread153> mGMPThread;
   GMPVideoDecoderProxy* mGMP;  // Addref is held for us
   // Used to handle a race where Release() is called while init is in progress
   bool mInitting;

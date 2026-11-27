@@ -13,7 +13,7 @@
 
 class nsIEventTarget;
 class nsIRunnable;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 
@@ -61,6 +61,7 @@ class AbstractThread : public nsISerialEventTarget {
                                 DispatchFlags flags) override;
   NS_IMETHOD DelayedDispatch(already_AddRefed<nsIRunnable> event,
                              uint32_t delay) override;
+  NS_DECL_NSIEVENTTARGET52_ADAPTERS
 
   enum DispatchReason { NormalDispatch, TailDispatch };
   virtual nsresult Dispatch(already_AddRefed<nsIRunnable> aRunnable,

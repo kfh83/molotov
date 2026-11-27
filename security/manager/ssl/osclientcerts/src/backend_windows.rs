@@ -19,7 +19,7 @@ use winapi::shared::minwindef::{DWORD, PBYTE};
 use winapi::um::errhandlingapi::GetLastError;
 use winapi::um::ncrypt::*;
 use winapi::um::wincrypt::{HCRYPTHASH, HCRYPTPROV, *};
-use xpcom::interfaces::nsIEventTarget;
+use xpcom::interfaces::nsIEventTarget153;
 use xpcom::{RefPtr, XpCom};
 
 // winapi has some support for ncrypt.h, but not for this function.
@@ -427,7 +427,7 @@ impl SignParams {
 /// Helper struct to hold onto OS-specific handles that must only be used on a particular thread.
 struct ThreadSpecificHandles {
     /// The only thread that these handles may be used on.
-    thread: RefPtr<nsIEventTarget>,
+    thread: RefPtr<nsIEventTarget153>,
     /// A handle on the OS mechanism that represents the certificate for a key.
     cert: Option<CertContext>,
     /// A handle on the OS mechanism that represents a key.
@@ -435,7 +435,7 @@ struct ThreadSpecificHandles {
 }
 
 impl ThreadSpecificHandles {
-    fn new(cert: CertContext, thread: &nsIEventTarget) -> ThreadSpecificHandles {
+    fn new(cert: CertContext, thread: &nsIEventTarget153) -> ThreadSpecificHandles {
         ThreadSpecificHandles {
             thread: RefPtr::new(thread),
             cert: Some(cert),
@@ -547,7 +547,7 @@ pub struct Key {
 }
 
 impl Key {
-    fn new(cert_context: PCCERT_CONTEXT, thread: &nsIEventTarget) -> Result<Key, Error> {
+    fn new(cert_context: PCCERT_CONTEXT, thread: &nsIEventTarget153) -> Result<Key, Error> {
         let cert = unsafe { *cert_context };
         let cert_der =
             unsafe { slice::from_raw_parts(cert.pbCertEncoded, cert.cbCertEncoded as usize) };
@@ -696,7 +696,7 @@ fn gather_cert_contexts(cert_chain_context: *const CERT_CHAIN_CONTEXT) -> Vec<*c
 pub struct Backend {
     /// A background thread that all OS API calls will be done on. This is to prevent issues with
     /// modules or implementations using thread-local state.
-    thread: RefPtr<nsIEventTarget>,
+    thread: RefPtr<nsIEventTarget153>,
     /// The last time a call to `find_objects` finished, to avoid searching for objects more than
     /// once every 3 seconds.
     last_scan_finished: Option<Instant>,
@@ -709,7 +709,7 @@ impl Backend {
         })?;
         Ok(Backend {
             thread: thread
-                .query_interface::<nsIEventTarget>()
+                .query_interface::<nsIEventTarget153>()
                 .ok_or(error_here!(ErrorType::LibraryFailure))?,
             last_scan_finished: None,
         })
@@ -770,7 +770,7 @@ impl ClientCertsBackend for Backend {
 
 /// Attempts to enumerate certificates with private keys exposed by the OS. Currently only looks in
 /// the "My" cert store of the current user. In the future this may look in more locations.
-fn find_objects(thread: &nsIEventTarget) -> Result<(Vec<CryptokiCert>, Vec<Key>), Error> {
+fn find_objects(thread: &nsIEventTarget153) -> Result<(Vec<CryptokiCert>, Vec<Key>), Error> {
     let mut certs = Vec::new();
     let mut keys = Vec::new();
     let location_flags =

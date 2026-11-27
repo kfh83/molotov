@@ -16,7 +16,7 @@ namespace mozilla::net {
 
 static bool sThreadLocalSetup = false;
 static uint32_t sThreadLocalIndex = 0xdeadbeef;
-StaticRefPtr<nsIThread> ProxyAutoConfigChild::sPACThread;
+StaticRefPtr<nsIThread153> ProxyAutoConfigChild::sPACThread;
 bool ProxyAutoConfigChild::sShutdownObserverRegistered = false;
 static StaticRefPtr<ProxyAutoConfigChild> sActor;
 
@@ -110,7 +110,7 @@ bool ProxyAutoConfigChild::CreatePACThread() {
     return false;
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   if (NS_FAILED(NS_NewNamedThread("ProxyResolution", getter_AddRefs(thread)))) {
     NS_WARNING("NS_NewNamedThread failed!");
     return false;
@@ -129,7 +129,7 @@ void ProxyAutoConfigChild::ShutdownPACThread() {
     SpinEventLoopUntil("ProxyAutoConfigChild::ShutdownPACThread"_ns,
                        [&]() { return !sActor; });
 
-    nsCOMPtr<nsIThread> thread = sPACThread.get();
+    nsCOMPtr<nsIThread153> thread = sPACThread.get();
     sPACThread = nullptr;
     MOZ_ALWAYS_SUCCEEDS(thread->Shutdown());
   }

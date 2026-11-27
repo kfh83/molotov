@@ -949,7 +949,7 @@ nsAppShell::Exit(void) {
 //
 // public
 NS_IMETHODIMP
-nsAppShell::OnProcessNextEvent(nsIThreadInternal* aThread, bool aMayWait) {
+nsAppShell::OnProcessNextEvent(nsIThreadInternal153* aThread, bool aMayWait) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   NS_ASSERTION(mAutoreleasePools,
@@ -971,7 +971,7 @@ nsAppShell::OnProcessNextEvent(nsIThreadInternal* aThread, bool aMayWait) {
 //
 // public
 NS_IMETHODIMP
-nsAppShell::AfterProcessNextEvent(nsIThreadInternal* aThread,
+nsAppShell::AfterProcessNextEvent(nsIThreadInternal153* aThread,
                                   bool aEventWasProcessed) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 

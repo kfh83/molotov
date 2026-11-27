@@ -30,7 +30,7 @@ class nsIFile;
 class nsIFileURL;
 class nsIEventTarget;
 class nsISerialEventTarget;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla::storage {
 
@@ -433,7 +433,7 @@ class Connection final : public mozIStorageConnection,
    *
    * This must be modified only on the opener thread.
    */
-  nsCOMPtr<nsIThread> mAsyncExecutionThread;
+  nsCOMPtr<nsIThread153> mAsyncExecutionThread;
 
   /**
    * The filename that will be reported to telemetry for this connection. By

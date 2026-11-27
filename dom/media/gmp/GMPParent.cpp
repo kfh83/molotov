@@ -747,7 +747,7 @@ nsCOMPtr<nsISerialEventTarget> GMPParent::GMPEventTarget() {
   }
   // Note: GeckoMediaPluginService::GetThread() is threadsafe, and returns
   // nullptr if the GeckoMediaPluginService has started shutdown.
-  nsCOMPtr<nsIThread> gmpThread;
+  nsCOMPtr<nsIThread153> gmpThread;
   mps->GetThread(getter_AddRefs(gmpThread));
   return gmpThread;
 }

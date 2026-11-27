@@ -20,6 +20,7 @@
 #include "nsITRRSkipReason.h"
 
 class nsIEventTraget;
+class nsISerialEventTarget;
 class nsIInputStream;
 class nsIInterfaceRequestor;
 class nsIRequest;
@@ -88,7 +89,7 @@ class HttpTransactionShell : public nsISupports {
       uint32_t caps, nsHttpConnectionInfo* connInfo,
       nsHttpRequestHead* reqHeaders, nsIInputStream* reqBody,
       uint64_t reqContentLength, bool reqBodyIncludesHeaders,
-      nsIEventTarget* consumerTarget, nsIInterfaceRequestor* callbacks,
+      nsISerialEventTarget* consumerTarget, nsIInterfaceRequestor* callbacks,
       nsITransportEventSink* eventsink, uint64_t browserId,
       HttpTrafficCategory trafficCategory, nsIRequestContext* requestContext,
       ClassOfService classOfService, uint32_t initialRwin,
@@ -195,7 +196,7 @@ class HttpTransactionShell : public nsISupports {
       uint32_t caps, nsHttpConnectionInfo* connInfo,                           \
       nsHttpRequestHead* reqHeaders, nsIInputStream* reqBody,                  \
       uint64_t reqContentLength, bool reqBodyIncludesHeaders,                  \
-      nsIEventTarget* consumerTarget, nsIInterfaceRequestor* callbacks,        \
+      nsISerialEventTarget* consumerTarget, nsIInterfaceRequestor* callbacks,  \
       nsITransportEventSink* eventsink, uint64_t browserId,                    \
       HttpTrafficCategory trafficCategory, nsIRequestContext* requestContext,  \
       ClassOfService classOfService, uint32_t initialRwin,                     \

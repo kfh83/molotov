@@ -177,7 +177,7 @@ void GMPTestRunner::DoTest(
     void (GMPTestRunner::*aTestMethod)(GMPTestMonitor&)) {
   RefPtr<GeckoMediaPluginService> service =
       GeckoMediaPluginService::GetGeckoMediaPluginService();
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   EXPECT_NS_SUCCEEDED(service->GetThread(getter_AddRefs(thread)));
 
   GMPTestMonitor monitor;

@@ -473,6 +473,7 @@ class MessageChannel : HasResultCodes {
   class MessageTask : public CancelableRunnable,
                       public LinkedListElement<RefPtr<MessageTask>>,
                       public nsIRunnablePriority,
+                      public nsIRunnablePriority153,
                       public nsIRunnableIPCMessageType {
    public:
     explicit MessageTask(MessageChannel* aChannel, UniquePtr<Message> aMessage);

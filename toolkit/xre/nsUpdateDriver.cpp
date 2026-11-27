@@ -854,7 +854,7 @@ void nsUpdateProcessor::StartStagedUpdate() {
 
 #ifdef WIN32
   // Set up a HandleWatcher to report to the main thread when we're done.
-  RefPtr<nsIThread> mainThread;
+  RefPtr<nsIThread153> mainThread;
   NS_GetMainThread(getter_AddRefs(mainThread));
   mProcessWatcher.Watch(mUpdaterPID, mainThread,
                         NewRunnableMethod("nsUpdateProcessor::UpdateDone", this,

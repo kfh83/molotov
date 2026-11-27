@@ -53,8 +53,8 @@ namespace mozilla {
 
 template <typename T>
 class MOZ_CAPABILITY("event target") EventTargetCapability final {
-  static_assert(std::is_base_of_v<nsIEventTarget, T>,
-                "T must derive from nsIEventTarget");
+  static_assert(std::is_base_of_v<nsIEventTarget153, T>,
+                "T must derive from nsIEventTarget153");
 
  public:
   explicit EventTargetCapability(T* aTarget) : mTarget(aTarget) {
@@ -81,7 +81,7 @@ class MOZ_CAPABILITY("event target") EventTargetCapability final {
   // Helper to simplify dispatching to mTarget.
   nsresult Dispatch(
       already_AddRefed<nsIRunnable> aRunnable,
-      nsIEventTarget::DispatchFlags aFlags = NS_DISPATCH_NORMAL) const {
+      nsIEventTarget153::DispatchFlags aFlags = NS_DISPATCH_NORMAL) const {
     return mTarget->Dispatch(std::move(aRunnable), aFlags);
   }
 

@@ -34,7 +34,7 @@ typedef nsresult (*TestFuncPtr)();
 class AutoTestThread {
  public:
   AutoTestThread() {
-    nsCOMPtr<nsIThread> newThread;
+    nsCOMPtr<nsIThread153> newThread;
     nsresult rv =
         NS_NewNamedThread("AutoTestThread", getter_AddRefs(newThread));
     if (NS_FAILED(rv)) return;
@@ -44,14 +44,14 @@ class AutoTestThread {
 
   ~AutoTestThread() { mThread->Shutdown(); }
 
-  operator nsIThread*() const { return mThread; }
+  operator nsIThread153*() const { return mThread; }
 
-  nsIThread* operator->() const MOZ_NO_ADDREF_RELEASE_ON_RETURN {
+  nsIThread153* operator->() const MOZ_NO_ADDREF_RELEASE_ON_RETURN {
     return mThread;
   }
 
  private:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 class AutoCreateAndDestroyReentrantMonitor {
@@ -73,12 +73,12 @@ class TimerCallback final : public nsITimerCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  TimerCallback(nsIThread** aThreadPtr, ReentrantMonitor* aReentrantMonitor)
+  TimerCallback(nsIThread153** aThreadPtr, ReentrantMonitor* aReentrantMonitor)
       : mThreadPtr(aThreadPtr), mReentrantMonitor(aReentrantMonitor) {}
 
   NS_IMETHOD Notify(nsITimer* aTimer) override {
     MOZ_RELEASE_ASSERT(mThreadPtr, "Callback was not supposed to be called!");
-    nsCOMPtr<nsIThread> current(do_GetCurrentThread());
+    nsCOMPtr<nsIThread153> current(do_GetCurrentThread());
 
     ReentrantMonitorAutoEnter mon(*mReentrantMonitor);
 
@@ -93,7 +93,7 @@ class TimerCallback final : public nsITimerCallback {
  private:
   ~TimerCallback() = default;
 
-  nsIThread** mThreadPtr;
+  nsIThread153** mThreadPtr;
   ReentrantMonitor* mReentrantMonitor;
 };
 
@@ -101,7 +101,7 @@ NS_IMPL_ISUPPORTS(TimerCallback, nsITimerCallback)
 
 class TimerHelper {
  public:
-  explicit TimerHelper(nsIEventTarget* aTarget)
+  explicit TimerHelper(nsIEventTarget153* aTarget)
       : mStart(TimeStamp::Now()),
         mTimer(NS_NewTimer(aTarget)),
         mMonitor(__func__),
@@ -134,7 +134,7 @@ class TimerHelper {
     mStart = TimeStamp::Now();
     return mTimer->InitWithNamedFuncCallback(ClosureCallback, this, aDelay,
                                              aType,
-                                             "TimerHelper::ClosureCallback"_ns);
+                                             "TimerHelper::ClosureCallback");
   }
 
   Maybe<uint32_t> Wait(uint32_t aLimitMs) {
@@ -177,7 +177,7 @@ class TimerHelper {
   mutable Monitor mMonitor MOZ_UNANNOTATED;
   uint32_t mBlockTime = 0;
   Maybe<uint32_t> mLastDelay;
-  RefPtr<nsIEventTarget> mTarget;
+  RefPtr<nsIEventTarget153> mTarget;
 };
 
 class SimpleTimerTest : public ::testing::Test {
@@ -321,8 +321,9 @@ class FindExpirationTimeState final {
   // Create timers, with aNumLowPriority low priority timers first in the queue
   void InitTimers(uint32_t aNumLowPriority, uint32_t aType) {
     // aType is just for readability.
-    MOZ_RELEASE_ASSERT(aType == nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY);
-    InitTimers(aNumLowPriority, nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY, nullptr);
+    MOZ_RELEASE_ASSERT(aType == nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY);
+    InitTimers(aNumLowPriority, nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
+               nullptr);
   }
 
   // Create timers, with aNumDifferentTarget timers with target aTarget first in
@@ -375,11 +376,11 @@ class FindExpirationTimeState final {
 
         timer->InitWithNamedFuncCallback(
             &UnusedCallbackFunc, nullptr, kTimerOffset + kTimerInterval * i,
-            aType, "FindExpirationTimeState::InitTimers"_ns);
+            aType, "FindExpirationTimeState::InitTimers");
       } else {
         timer->InitWithNamedFuncCallback(
             &UnusedCallbackFunc, nullptr, kTimerOffset + kTimerInterval * i,
-            nsITimer::TYPE_ONE_SHOT, "FindExpirationTimeState::InitTimers"_ns);
+            nsITimer::TYPE_ONE_SHOT, "FindExpirationTimeState::InitTimers");
       }
       mTimers.push_front(timer.get());
     }
@@ -394,7 +395,7 @@ TEST_F(SimpleTimerTest, FindExpirationTime) {
   {
     FindExpirationTimeState state;
     // 0 low priority timers
-    state.InitTimers(0, nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY);
+    state.InitTimers(0, nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY);
     TimeStamp before = state.mBefore;
     TimeStamp middle = state.mMiddle;
 
@@ -423,7 +424,7 @@ TEST_F(SimpleTimerTest, FindExpirationTime) {
   {
     FindExpirationTimeState state;
     // 5 low priority timers
-    state.InitTimers(5, nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY);
+    state.InitTimers(5, nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY);
     TimeStamp before = state.mBefore;
     TimeStamp middle = state.mMiddle;
 
@@ -452,7 +453,7 @@ TEST_F(SimpleTimerTest, FindExpirationTime) {
   {
     FindExpirationTimeState state;
     // 15 low priority timers
-    state.InitTimers(15, nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY);
+    state.InitTimers(15, nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY);
     TimeStamp before = state.mBefore;
     TimeStamp middle = state.mMiddle;
 
@@ -622,7 +623,7 @@ class FuzzTestThreadState final : public nsITimerCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  explicit FuzzTestThreadState(nsIThread* thread)
+  explicit FuzzTestThreadState(nsIThread153* thread)
       : mThread(thread), mStopped(false) {}
 
   class StartRunnable final : public mozilla::Runnable {
@@ -824,7 +825,7 @@ class FuzzTestThreadState final : public nsITimerCallback {
     }
   }
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   // Scheduled timers, indexed by delay between 0-9 ms, in lists
   // with most recently scheduled last.
   std::list<nsCOMPtr<nsITimer>> mOneShotTimersByDelay[FUZZ_MAX_TIMEOUT + 1];
@@ -872,13 +873,13 @@ TEST(Timers, ClosureCallback)
   AutoTestThread testThread;
   ASSERT_TRUE(testThread);
 
-  nsIThread* notifiedThread = nullptr;
+  nsIThread153* notifiedThread = nullptr;
 
   nsCOMPtr<nsITimer> timer;
   nsresult rv = NS_NewTimerWithCallback(
       getter_AddRefs(timer),
       [&](nsITimer*) {
-        nsCOMPtr<nsIThread> current(do_GetCurrentThread());
+        nsCOMPtr<nsIThread153> current(do_GetCurrentThread());
 
         ReentrantMonitorAutoEnter mon(*newMon);
         ASSERT_FALSE(notifiedThread);
@@ -908,16 +909,20 @@ TEST(Timers, HighResFuncCallback)
   nsCOMPtr<nsITimer> t1 = NS_NewTimer(GetCurrentSerialEventTarget());
   nsCOMPtr<nsITimer> t2 = NS_NewTimer(GetCurrentSerialEventTarget());
   nsCOMPtr<nsITimer> t3 = NS_NewTimer(GetCurrentSerialEventTarget());
+  nsCOMPtr<nsITimer153> t1_153 = do_QueryInterface(t1);
+  nsCOMPtr<nsITimer153> t2_153 = do_QueryInterface(t2);
+  nsCOMPtr<nsITimer153> t3_153 = do_QueryInterface(t3);
+  ASSERT_TRUE(t1_153 && t2_153 && t3_153);
 
   // Reverse order, since if the timers are not high-res we'd end up
   // out-of-order.
-  MOZ_ALWAYS_SUCCEEDS(t3->InitHighResolutionWithNamedFuncCallback(
+  MOZ_ALWAYS_SUCCEEDS(t3_153->InitHighResolutionWithNamedFuncCallback(
       &SetTime, &third, TimeDuration::FromMicroseconds(300),
       nsITimer::TYPE_ONE_SHOT, "TestTimers::HighResFuncCallback::third"_ns));
-  MOZ_ALWAYS_SUCCEEDS(t2->InitHighResolutionWithNamedFuncCallback(
+  MOZ_ALWAYS_SUCCEEDS(t2_153->InitHighResolutionWithNamedFuncCallback(
       &SetTime, &second, TimeDuration::FromMicroseconds(200),
       nsITimer::TYPE_ONE_SHOT, "TestTimers::HighResFuncCallback::second"_ns));
-  MOZ_ALWAYS_SUCCEEDS(t1->InitHighResolutionWithNamedFuncCallback(
+  MOZ_ALWAYS_SUCCEEDS(t1_153->InitHighResolutionWithNamedFuncCallback(
       &SetTime, &first, TimeDuration::FromMicroseconds(100),
       nsITimer::TYPE_ONE_SHOT, "TestTimers::HighResFuncCallback::first"_ns));
 

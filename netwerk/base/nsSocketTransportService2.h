@@ -87,6 +87,7 @@ class LinkedRunnableEvent final
 class nsSocketTransportService final : public nsPISocketTransportService,
                                        public nsISerialEventTarget,
                                        public nsIThreadObserver,
+                                       public nsIThreadObserver153,
                                        public nsIRunnable,
                                        public nsIObserver,
                                        public nsINamed,
@@ -97,7 +98,8 @@ class nsSocketTransportService final : public nsPISocketTransportService,
   NS_DECL_NSISOCKETTRANSPORTSERVICE
   NS_DECL_NSIROUTEDSOCKETTRANSPORTSERVICE
   NS_DECL_NSIEVENTTARGET_FULL
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
   NS_DECL_NSIRUNNABLE
   NS_DECL_NSIOBSERVER
   NS_DECL_NSINAMED
@@ -147,17 +149,17 @@ class nsSocketTransportService final : public nsPISocketTransportService,
   // The value is guaranteed to be valid and not dangling while on the socket
   // thread as mThread is only ever reset after it's been shutdown.
   // This member should only ever be read on the socket thread.
-  nsIThread* mRawThread{nullptr};
+  nsIThread153* mRawThread{nullptr};
 
   // Returns mThread in a thread-safe manner.
-  already_AddRefed<nsIThread> GetThreadSafely();
+  already_AddRefed<nsIThread153> GetThreadSafely();
   // Same as above, but return mThread as a nsIDirectTaskDispatcher
   already_AddRefed<nsIDirectTaskDispatcher> GetDirectTaskDispatcherSafely();
 
  public:
   // Public accessor for the socket thread. Returns the socket thread in a
   // thread-safe manner.
-  already_AddRefed<nsIThread> GetSocketThread() { return GetThreadSafely(); }
+  already_AddRefed<nsIThread153> GetSocketThread() { return GetThreadSafely(); }
 
  private:
   //-------------------------------------------------------------------------
@@ -175,7 +177,7 @@ class nsSocketTransportService final : public nsPISocketTransportService,
   // thread. Will be set on Init and set to null after shutdown. You must access
   // mThread and mDirectTaskDispatcher outside the main thread via respectively
   // GetThreadSafely and GetDirectTaskDispatchedSafely().
-  nsCOMPtr<nsIThread> mThread MOZ_GUARDED_BY(mLock);
+  nsCOMPtr<nsIThread153> mThread MOZ_GUARDED_BY(mLock);
   // We store a pointer to mThread as a direct task dispatcher to avoid having
   // to do do_QueryInterface whenever we need to access the interface.
   nsCOMPtr<nsIDirectTaskDispatcher> mDirectTaskDispatcher MOZ_GUARDED_BY(mLock);

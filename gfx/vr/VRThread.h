@@ -24,14 +24,14 @@ class VRThread final {
   void CheckLife(TimeStamp aCheckTimestamp);
   void PostTask(already_AddRefed<Runnable> aTask);
   void PostDelayedTask(already_AddRefed<Runnable> aTask, uint32_t aTime);
-  const nsCOMPtr<nsIThread> GetThread() const;
+  const nsCOMPtr<nsIThread153> GetThread() const;
   bool IsActive();
 
  protected:
   ~VRThread();
 
  private:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   TimeStamp mLastActiveTime;
   nsCString mName;
   uint32_t mLifeTime;

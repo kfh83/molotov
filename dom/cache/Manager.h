@@ -16,7 +16,7 @@
 #include "nsTArray.h"
 
 class nsIInputStream;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 
@@ -237,7 +237,7 @@ class Manager final : public SafeRefCounted<Manager>, public Stringifyable {
   void MaybeAllowContextToClose();
 
   SafeRefPtr<ManagerId> mManagerId;
-  nsCOMPtr<nsIThread> mIOThread;
+  nsCOMPtr<nsIThread153> mIOThread;
 
   // Weak reference cleared by RemoveContext() in Context destructor.
   Context* MOZ_NON_OWNING_REF mContext;
@@ -296,7 +296,7 @@ class Manager final : public SafeRefCounted<Manager>, public Stringifyable {
   void DoStringify(nsACString& aData) override;
 
  public:
-  Manager(SafeRefPtr<ManagerId> aManagerId, nsIThread* aIOThread,
+  Manager(SafeRefPtr<ManagerId> aManagerId, nsIThread153* aIOThread,
           const ConstructorGuard&);
   ~Manager();
 

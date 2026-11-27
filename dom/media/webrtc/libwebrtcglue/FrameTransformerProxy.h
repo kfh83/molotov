@@ -12,7 +12,7 @@
 #include "mozilla/Mutex.h"
 #include "nsISupportsImpl.h"
 
-class nsIEventTarget;
+class nsISerialEventTarget;
 
 namespace webrtc {
 class TransformableFrameInterface;
@@ -95,7 +95,7 @@ class FrameTransformerProxy {
   mutable Mutex mMutex;
   // Written on the worker thread. Read on libwebrtc threads, mainthread, and
   // the worker thread.
-  RefPtr<nsIEventTarget> mWorkerThread MOZ_GUARDED_BY(mMutex);
+  RefPtr<nsISerialEventTarget> mWorkerThread MOZ_GUARDED_BY(mMutex);
   // We need a flag for this in case the ReleaseScriptTransformer call comes
   // _before_ the script transformer is set, to disable SetScriptTransformer.
   // Could be written on main or the worker thread. Read on main, worker, and

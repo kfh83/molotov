@@ -672,7 +672,7 @@ static const char* GetThreadName() {
 
 // Get the thread name, as registered in the PRThread, nullptr on failure.
 static const char* GetPRThreadName() {
-  nsIThread* nsThread = NS_GetCurrentThread();
+  nsIThread153* nsThread = NS_GetCurrentThread();
   if (!nsThread) {
     return nullptr;
   }
@@ -1852,7 +1852,7 @@ TEST(GeckoProfiler, DifferentThreads)
 {
   InactiveFeaturesAndParamsCheck();
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("GeckoProfGTest", getter_AddRefs(thread));
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -4112,7 +4112,7 @@ do_profiler_stream_json_for_this_process(
 TEST(GeckoProfiler, StreamJSONForThisProcessThreaded)
 {
   // Same as the previous test, but calling some things on background threads.
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("GeckoProfGTest", getter_AddRefs(thread));
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -4267,7 +4267,7 @@ class GTestStackCollector final : public ProfilerStackCollector {
 };
 
 void DoSuspendAndSample(ProfilerThreadId aTidToSample,
-                        nsIThread* aSamplingThread) {
+                        nsIThread153* aSamplingThread) {
   NS_DispatchAndSpinEventLoopUntilComplete(
       "GeckoProfiler_SuspendAndSample_Test::TestBody"_ns, aSamplingThread,
       NS_NewRunnableFunction(
@@ -4286,7 +4286,7 @@ void DoSuspendAndSample(ProfilerThreadId aTidToSample,
 
 TEST(GeckoProfiler, SuspendAndSample)
 {
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("GeckoProfGTest", getter_AddRefs(thread));
   ASSERT_NS_SUCCEEDED(rv);
 

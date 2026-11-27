@@ -620,7 +620,7 @@ nsGeolocationRequest::Update(nsIDOMGeoPosition* aPosition) {
         .Add();
   }
   nsCOMPtr<nsIRunnable> ev = new RequestSendLocationEvent(aPosition, this);
-  mMainThreadSerialEventTarget->Dispatch(ev.forget());
+  mMainThreadSerialEventTarget->Dispatch(ev.forget(), NS_DISPATCH_NORMAL);
   return NS_OK;
 }
 

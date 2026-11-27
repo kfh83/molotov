@@ -92,7 +92,7 @@ AsyncStatementSpinner::Complete(nsresult, nsISupports*) {
 }
 
 void AsyncStatementSpinner::SpinUntilCompleted() {
-  nsCOMPtr<nsIThread> thread(::do_GetCurrentThread());
+  nsCOMPtr<nsIThread153> thread(::do_GetCurrentThread());
   nsresult rv = NS_OK;
   bool processed = true;
   while (!mCompleted && NS_SUCCEEDED(rv)) {
@@ -117,7 +117,7 @@ AsyncCompletionSpinner::Complete(nsresult reason, nsISupports* value) {
 }
 
 void AsyncCompletionSpinner::SpinUntilCompleted() {
-  nsCOMPtr<nsIThread> thread(::do_GetCurrentThread());
+  nsCOMPtr<nsIThread153> thread(::do_GetCurrentThread());
   nsresult rv = NS_OK;
   bool processed = true;
   while (!mCompleted && NS_SUCCEEDED(rv)) {
@@ -177,7 +177,7 @@ PRThread* watched_thread = nullptr;
  * When the thread a mutex is invoked on isn't watched_thread we save it to this
  * variable.
  */
-nsIThread* last_non_watched_thread = nullptr;
+nsIThread153* last_non_watched_thread = nullptr;
 
 /**
  * Set a flag if the mutex is used on the thread we are watching, but always
@@ -224,7 +224,8 @@ void watch_for_mutex_use_on_this_thread() {
  * creating a statement and async dispatching we can tell from the mutex who
  * is the async thread, PRThread style.  Then we map that to an nsIThread.
  */
-already_AddRefed<nsIThread> get_conn_async_thread(mozIStorageConnection* db) {
+already_AddRefed<nsIThread153> get_conn_async_thread(
+    mozIStorageConnection* db) {
   // Make sure we are tracking the current thread as the watched thread
   watch_for_mutex_use_on_this_thread();
 
@@ -232,13 +233,13 @@ already_AddRefed<nsIThread> get_conn_async_thread(mozIStorageConnection* db) {
   nsCOMPtr<mozIStorageAsyncStatement> stmt;
   db->CreateAsyncStatement("SELECT 1"_ns, getter_AddRefs(stmt));
   blocking_async_execute(stmt);
-  nsCOMPtr<nsIThread> asyncThread = last_non_watched_thread;
+  nsCOMPtr<nsIThread153> asyncThread = last_non_watched_thread;
   stmt->Finalize();
 
   // Additionally, check that the thread we get as the background thread is the
   // same one as the one we report from getInterface.
   nsCOMPtr<nsIEventTarget> target = do_GetInterface(db);
-  nsCOMPtr<nsIThread> allegedAsyncThread = do_QueryInterface(target);
+  nsCOMPtr<nsIThread153> allegedAsyncThread = do_QueryInterface(target);
   do_check_eq(allegedAsyncThread, asyncThread);
   return asyncThread.forget();
 }

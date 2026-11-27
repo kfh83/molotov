@@ -28,7 +28,7 @@ static Atomic<bool> sFinishedCompositorShutDown(false);
 static mozilla::BackgroundHangMonitor* sBackgroundHangMonitor;
 static ProfilerThreadId sProfilerThreadId;
 
-nsIThread* CompositorThread() {
+nsIThread153* CompositorThread() {
   return sCompositorThreadHolder
              ? sCompositorThreadHolder->GetCompositorThread()
              : nullptr;
@@ -47,7 +47,7 @@ CompositorThreadHolder::~CompositorThreadHolder() {
   sFinishedCompositorShutDown = true;
 }
 
-/* static */ already_AddRefed<nsIThread>
+/* static */ already_AddRefed<nsIThread153>
 CompositorThreadHolder::CreateCompositorThread() {
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -68,7 +68,7 @@ CompositorThreadHolder::CreateCompositorThread() {
   // Intel Vulkan driver initialization in bug 1716120.
   //
   // Note: we only override it if it's limited already.
-  uint32_t stackSize = nsIThreadManager::DEFAULT_STACK_SIZE;
+  uint32_t stackSize = nsIThreadManager153::DEFAULT_STACK_SIZE;
   if (stackSize) {
     stackSize =
         std::max(stackSize, gfx::gfxVars::SupportsThreadsafeGL() &&
@@ -77,7 +77,7 @@ CompositorThreadHolder::CreateCompositorThread() {
                                 : 512U << 10);
   }
 
-  nsCOMPtr<nsIThread> compositorThread;
+  nsCOMPtr<nsIThread153> compositorThread;
   nsresult rv = NS_NewNamedThread(
       "Compositor", getter_AddRefs(compositorThread),
       NS_NewRunnableFunction(
@@ -95,7 +95,7 @@ CompositorThreadHolder::CreateCompositorThread() {
                  * most Compositor hangs seen in the wild, but is short enough
                  * to not miss getting native hang stacks. */
                 2048);
-            nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
+            nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
             static_cast<nsThread*>(thread.get())->SetUseHangMonitor(true);
 #ifdef XP_WIN
             mozilla::ForceToGuiThreadAndFixTebValidateHandlesFlag();
@@ -156,7 +156,7 @@ void CompositorThreadHolder::Shutdown() {
        backgroundHangMonitor = UniquePtr<mozilla::BackgroundHangMonitor>(
            sBackgroundHangMonitor)]() {
         VideoBridgeParent::UnregisterExternalImages();
-        nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
+        nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
         static_cast<nsThread*>(thread.get())->SetUseHangMonitor(false);
       }));
 

@@ -33,7 +33,7 @@ class nsIEventTarget;
  */
 extern already_AddRefed<nsIInputStreamCallback> NS_NewInputStreamReadyEvent(
     const char* aName, nsIInputStreamCallback* aNotify, nsIEventTarget* aTarget,
-    uint32_t aPriority = nsIRunnablePriority::PRIORITY_NORMAL);
+    uint32_t aPriority = nsIRunnablePriority153::PRIORITY_NORMAL);
 
 /**
  * A "one-shot" proxy of the OnOutputStreamReady callback.  The resulting

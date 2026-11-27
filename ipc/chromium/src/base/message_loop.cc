@@ -127,7 +127,7 @@ class MessageLoop::EventTarget : public nsISerialEventTarget,
   MessageLoop* mLoop MOZ_GUARDED_BY(mMutex);
 };
 
-NS_IMPL_ISUPPORTS(MessageLoop::EventTarget, nsIEventTarget,
+NS_IMPL_ISUPPORTS(MessageLoop::EventTarget, nsIEventTarget, nsIEventTarget153,
                   nsISerialEventTarget)
 
 NS_IMETHODIMP_(bool)
@@ -194,7 +194,7 @@ MessageLoop::EventTarget::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mShutdownTasks.RemoveTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags MessageLoop::EventTarget::GetFeatures() {
+nsIEventTarget153::FeatureFlags MessageLoop::EventTarget::GetFeatures() {
   // MessageLoop::EventTarget does not SUPPORTS_SHUTDOWN_TASK_DISPATCH.
   return FeatureFlags::SUPPORTS_SHUTDOWN_TASKS;
 }

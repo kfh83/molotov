@@ -22,7 +22,7 @@ class nsHtml5Module {
 #ifdef DEBUG
   static bool sNsHtml5ModuleInitialized;
 #endif
-  static nsIThread* sStreamParserThread;
+  static nsIThread153* sStreamParserThread;
 };
 
 #endif  // nsHtml5Module_h

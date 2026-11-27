@@ -39,7 +39,7 @@ class WorkerEventTarget final : public nsISerialEventTarget {
   void ForgetWorkerPrivate(WorkerPrivate* aWorkerPrivate);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIEVENTTARGET
+  NS_DECL_NSIEVENTTARGET_FULL
   NS_DECL_NSISERIALEVENTTARGET
 };
 

@@ -116,7 +116,7 @@ bool CreateThread(size_t stack_size, bool joinable,
     pthread_attr_setdetachstate(&attributes, PTHREAD_CREATE_DETACHED);
   }
 
-  if (stack_size == 0) stack_size = nsIThreadManager::DEFAULT_STACK_SIZE;
+  if (stack_size == 0) stack_size = nsIThreadManager153::DEFAULT_STACK_SIZE;
   pthread_attr_setstacksize(&attributes, stack_size);
 
   success = !pthread_create(thread_handle, &attributes, ThreadFunc, delegate);

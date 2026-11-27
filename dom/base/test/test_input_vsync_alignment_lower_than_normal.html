@@ -36,11 +36,11 @@
       SpecialPowers.Services.tm.dispatchToMainThread(function() {
         runOrder.push("InputHigh");
         checkResult();
-      }, SpecialPowers.Ci.nsIRunnablePriority.PRIORITY_INPUT_HIGH);
+      }, SpecialPowers.Ci.nsIRunnablePriority153.PRIORITY_INPUT_HIGH);
       SpecialPowers.Services.tm.dispatchToMainThread(function() {
         runOrder.push("Normal");
         checkResult();
-      }, SpecialPowers.Ci.nsIRunnablePriority.PRIORITY_NORMAL);
+      }, SpecialPowers.Ci.nsIRunnablePriority153.PRIORITY_NORMAL);
     });
   }
 

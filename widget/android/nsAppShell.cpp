@@ -396,7 +396,7 @@ class XPCOMEventTargetWrapper final
   }
 
   static void CreateWrapper(mozilla::jni::String::Param aName,
-                            nsCOMPtr<nsIEventTarget> aTarget) {
+                            nsCOMPtr<nsIEventTarget153> aTarget) {
     auto java = java::XPCOMEventTarget::New();
     auto native = MakeUnique<XPCOMEventTargetWrapper>(aTarget.forget());
     AttachNative(java, std::move(native));
@@ -409,11 +409,11 @@ class XPCOMEventTargetWrapper final
     java::XPCOMEventTarget::ResolveAndDispatch(aName, aRunnable);
   }
 
-  explicit XPCOMEventTargetWrapper(already_AddRefed<nsIEventTarget> aTarget)
+  explicit XPCOMEventTargetWrapper(already_AddRefed<nsIEventTarget153> aTarget)
       : mTarget(aTarget) {}
 
  private:
-  nsCOMPtr<nsIEventTarget> mTarget;
+  nsCOMPtr<nsIEventTarget153> mTarget;
 };
 
 nsAppShell::nsAppShell()

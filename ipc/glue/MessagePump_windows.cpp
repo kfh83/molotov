@@ -8,7 +8,8 @@ using namespace mozilla::ipc;
 
 NS_IMPL_ADDREF_INHERITED(MessagePumpForNonMainUIThreads, MessagePump)
 NS_IMPL_RELEASE_INHERITED(MessagePumpForNonMainUIThreads, MessagePump)
-NS_IMPL_QUERY_INTERFACE(MessagePumpForNonMainUIThreads, nsIThreadObserver)
+NS_IMPL_QUERY_INTERFACE(MessagePumpForNonMainUIThreads, nsIThreadObserver,
+                        nsIThreadObserver153)
 
 #define CHECK_QUIT_STATE       \
   {                            \
@@ -23,12 +24,12 @@ void MessagePumpForNonMainUIThreads::DoRunLoop() {
 
   // If this is a chromium thread and no nsThread is associated
   // with it, this call will create a new nsThread.
-  nsIThread* thread = NS_GetCurrentThread();
+  nsIThread153* thread = NS_GetCurrentThread();
   MOZ_ASSERT(thread);
 
   // Set the main thread observer so we can wake up when
   // xpcom events need to get processed.
-  nsCOMPtr<nsIThreadInternal> ti(do_QueryInterface(thread));
+  nsCOMPtr<nsIThreadInternal153> ti(do_QueryInterface(thread));
   MOZ_ASSERT(ti);
   ti->SetObserver(this);
 
@@ -82,13 +83,13 @@ MessagePumpForNonMainUIThreads::OnDispatchedEvent() {
 }
 
 NS_IMETHODIMP
-MessagePumpForNonMainUIThreads::OnProcessNextEvent(nsIThreadInternal* thread,
+MessagePumpForNonMainUIThreads::OnProcessNextEvent(nsIThreadInternal153* thread,
                                                    bool mayWait) {
   return NS_OK;
 }
 
 NS_IMETHODIMP
-MessagePumpForNonMainUIThreads::AfterProcessNextEvent(nsIThreadInternal* thread,
-                                                      bool eventWasProcessed) {
+MessagePumpForNonMainUIThreads::AfterProcessNextEvent(
+    nsIThreadInternal153* thread, bool eventWasProcessed) {
   return NS_OK;
 }

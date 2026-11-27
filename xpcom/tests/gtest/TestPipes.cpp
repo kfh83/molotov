@@ -95,7 +95,7 @@ static nsresult TestPipe(nsIInputStream* in, nsIOutputStream* out) {
   RefPtr receiver = MakeRefPtr<nsReceiver>(in);
   nsresult rv;
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   rv = NS_NewNamedThread("TestPipe", getter_AddRefs(thread), receiver);
   if (NS_FAILED(rv)) return rv;
 
@@ -204,7 +204,7 @@ static nsresult TestShortWrites(nsIInputStream* in, nsIOutputStream* out) {
   RefPtr receiver = MakeRefPtr<nsShortReader>(in);
   nsresult rv;
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   rv = NS_NewNamedThread("TestShortWrites", getter_AddRefs(thread), receiver);
   if (NS_FAILED(rv)) return rv;
 
@@ -297,14 +297,14 @@ TEST(Pipes, ChainedPipes)
   RefPtr pump = MakeRefPtr<nsPump>(in1, out2);
   if (pump == nullptr) return;
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   rv = NS_NewNamedThread("ChainedPipePump", getter_AddRefs(thread), pump);
   if (NS_FAILED(rv)) return;
 
   RefPtr receiver = MakeRefPtr<nsReceiver>(in2);
   if (receiver == nullptr) return;
 
-  nsCOMPtr<nsIThread> receiverThread;
+  nsCOMPtr<nsIThread153> receiverThread;
   rv = NS_NewNamedThread("ChainedPipeRecv", getter_AddRefs(receiverThread),
                          receiver);
   if (NS_FAILED(rv)) return;

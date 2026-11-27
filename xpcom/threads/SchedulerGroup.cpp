@@ -9,7 +9,7 @@ namespace mozilla {
 
 /* static */
 nsresult SchedulerGroup::Dispatch(already_AddRefed<nsIRunnable> aRunnable,
-                                  nsIEventTarget::DispatchFlags aFlags) {
+                                  nsIEventTarget153::DispatchFlags aFlags) {
   if (NS_IsMainThread()) {
     // NOTE: NS_DispatchToCurrentThread always specifies `NS_DISPATCH_FALLIBLE`.
     // This is done to maintain previous behaviour that all SchedulerGroup

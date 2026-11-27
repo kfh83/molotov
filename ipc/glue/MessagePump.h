@@ -91,10 +91,12 @@ class MessagePumpForNonMainThreads final : public MessagePump {
 #if defined(XP_WIN)
 // Extends the TYPE_UI message pump to process xpcom events.
 class MessagePumpForNonMainUIThreads final : public base::MessagePumpForUI,
-                                             public nsIThreadObserver {
+                                             public nsIThreadObserver,
+                                             public nsIThreadObserver153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
  public:
   explicit MessagePumpForNonMainUIThreads(nsISerialEventTarget* aEventTarget)
@@ -134,10 +136,12 @@ class MessagePumpForNonMainUIThreads final : public base::MessagePumpForUI,
 // MessagePumpNSRunLoop.
 class MessagePumpForNonMainUIThreads final
     : public base::MessagePumpCFRunLoopBase,
-      public nsIThreadObserver {
+      public nsIThreadObserver,
+      public nsIThreadObserver153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
  public:
   explicit MessagePumpForNonMainUIThreads(nsISerialEventTarget* aEventTarget);

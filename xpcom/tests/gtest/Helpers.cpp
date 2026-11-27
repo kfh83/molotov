@@ -175,7 +175,7 @@ void AsyncStringStream::MaybeExecCallback(nsIInputStreamCallback* aCallback,
       "AsyncWait", [callback, self]() { callback->OnInputStreamReady(self); });
 
   if (aEventTarget) {
-    aEventTarget->Dispatch(r.forget());
+    aEventTarget->Dispatch(r.forget(), NS_DISPATCH_NORMAL);
   } else {
     r->Run();
   }
@@ -198,6 +198,7 @@ NS_INTERFACE_MAP_END
 
 NS_IMPL_ISUPPORTS(LengthCallback, nsIInputStreamLengthCallback)
 
-NS_IMPL_ISUPPORTS(RunnableQueue, nsIEventTarget, nsISerialEventTarget)
+NS_IMPL_ISUPPORTS(RunnableQueue, nsIEventTarget, nsIEventTarget153,
+                  nsISerialEventTarget)
 
 }  // namespace testing

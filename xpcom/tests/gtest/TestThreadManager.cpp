@@ -42,7 +42,7 @@ class SpinRunnable final : public Runnable {
       : Runnable("SpinRunnable"), mCondition(aCondition), mResult(NS_OK) {}
 
   NS_IMETHODIMP Run() {
-    nsCOMPtr<nsIThreadManager> threadMan =
+    nsCOMPtr<nsIThreadManager153> threadMan =
         do_GetService("@mozilla.org/thread-manager;1");
 
     mResult = threadMan->SpinEventLoopUntil(
@@ -82,7 +82,7 @@ TEST(ThreadManager, SpinEventLoopUntilSuccess)
   RefPtr condition =
       mozilla::MakeRefPtr<WaitCondition>(count, kRunnablesToDispatch);
   RefPtr spinner = mozilla::MakeRefPtr<SpinRunnable>(condition);
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   rv = NS_NewNamedThread("SpinEventLoop", getter_AddRefs(thread), spinner);
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -129,7 +129,7 @@ TEST(ThreadManager, SpinEventLoopUntilError)
   RefPtr condition =
       mozilla::MakeRefPtr<ErrorCondition>(count, kRunnablesToDispatch);
   RefPtr spinner = mozilla::MakeRefPtr<SpinRunnable>(condition);
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   rv = NS_NewNamedThread("SpinEventLoop", getter_AddRefs(thread), spinner);
   ASSERT_NS_SUCCEEDED(rv);
 

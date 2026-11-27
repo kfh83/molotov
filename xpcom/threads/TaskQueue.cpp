@@ -21,7 +21,15 @@ static LazyLogModule sTaskQueueLog("TaskQueue");
 RefPtr<TaskQueue> TaskQueue::Create(already_AddRefed<nsIEventTarget> aTarget,
                                     StaticString aName,
                                     bool aSupportsTailDispatch) {
-  nsCOMPtr<nsIEventTarget> target(std::move(aTarget));
+  nsCOMPtr<nsIEventTarget> target52(std::move(aTarget));
+  nsCOMPtr<nsIEventTarget153> target = do_QueryInterface(target52);
+  if (!target) {
+    // Only a target implemented solely through the 52 interface (in JS) lacks
+    // nsIEventTarget153; TaskQueue needs its shutdown tasks and features.
+    MOZ_ASSERT_UNREACHABLE("TaskQueue target must implement nsIEventTarget153");
+    NS_WARNING("TaskQueue target doesn't implement nsIEventTarget153");
+    return nullptr;
+  }
   LOG_TQ(LogLevel::Debug,
          "Creating TaskQueue '%s' on target %p (supportsTailDispatch=%d)",
          aName.get(), target.get(), aSupportsTailDispatch);
@@ -32,7 +40,7 @@ RefPtr<TaskQueue> TaskQueue::Create(already_AddRefed<nsIEventTarget> aTarget,
   return queue;
 }
 
-TaskQueue::TaskQueue(already_AddRefed<nsIEventTarget> aTarget,
+TaskQueue::TaskQueue(already_AddRefed<nsIEventTarget153> aTarget,
                      const char* aName, bool aSupportsTailDispatch)
     : AbstractThread(aSupportsTailDispatch),
       mTarget(aTarget),
@@ -57,6 +65,7 @@ NS_IMPL_RELEASE(TaskQueue)
 NS_INTERFACE_MAP_BEGIN(TaskQueue)
   NS_INTERFACE_MAP_ENTRY(nsIDirectTaskDispatcher)
   NS_INTERFACE_MAP_ENTRY(nsISerialEventTarget)
+  NS_INTERFACE_MAP_ENTRY(nsIEventTarget153)
   NS_INTERFACE_MAP_ENTRY(nsIEventTarget)
   NS_INTERFACE_MAP_ENTRY(nsITargetShutdownTask)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(TaskQueue)
@@ -169,9 +178,9 @@ nsresult TaskQueue::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return rv;
 }
 
-nsIEventTarget::FeatureFlags TaskQueue::GetFeatures() {
+nsIEventTarget153::FeatureFlags TaskQueue::GetFeatures() {
   FeatureFlags supports = SUPPORTS_BASE;
-  nsCOMPtr<nsIEventTarget> target;
+  nsCOMPtr<nsIEventTarget153> target;
   {
     MonitorAutoLock mon(mQueueMonitor);
     target = mTarget;

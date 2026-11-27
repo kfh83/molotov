@@ -28,7 +28,7 @@ static mozilla::BackgroundHangMonitor* sBackgroundHangMonitor;
 static bool sCanvasRenderThreadEverStarted = false;
 #endif
 
-CanvasRenderThread::CanvasRenderThread(nsCOMPtr<nsIThread>&& aThread,
+CanvasRenderThread::CanvasRenderThread(nsCOMPtr<nsIThread153>&& aThread,
                                        bool aCreatedThread)
     : mMutex("CanvasRenderThread::mMutex"),
       mThread(std::move(aThread)),
@@ -48,7 +48,7 @@ void CanvasRenderThread::Start() {
   sCanvasRenderThreadEverStarted = true;
 #endif
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   if (!gfxVars::SupportsThreadsafeGL()) {
     thread = wr::RenderThread::GetRenderThread();
     MOZ_ASSERT(thread);
@@ -75,7 +75,7 @@ void CanvasRenderThread::Start() {
   //
   // Note: we only override it if it's limited already.
   const uint32_t stackSize =
-      nsIThreadManager::DEFAULT_STACK_SIZE ? 4096 << 10 : 0;
+      nsIThreadManager153::DEFAULT_STACK_SIZE ? 4096 << 10 : 0;
 
   nsresult rv = NS_NewNamedThread(
       "CanvasRenderer", getter_AddRefs(thread),
@@ -93,7 +93,7 @@ void CanvasRenderThread::Start() {
                  * most Compositor hangs seen in the wild, but is short enough
                  * to not miss getting native hang stacks. */
                 2048);
-            nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
+            nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
             nsThread* nsthread = static_cast<nsThread*>(thread.get());
             nsthread->SetUseHangMonitor(true);
             nsthread->SetPriority(nsISupportsPriority::PRIORITY_HIGH);
@@ -126,7 +126,7 @@ void CanvasRenderThread::Shutdown() {
   layers::CanvasTranslator::Shutdown();
 
   bool createdThread = sCanvasRenderThread->mCreatedThread;
-  nsCOMPtr<nsIThread> oldThread = sCanvasRenderThread->GetCanvasRenderThread();
+  nsCOMPtr<nsIThread153> oldThread = sCanvasRenderThread->GetCanvasRenderThread();
 
   // Ensure that we flush the CanvasRenderThread event queue before clearing our
   // singleton.
@@ -166,8 +166,8 @@ bool CanvasRenderThread::IsInCanvasRenderThread() {
 }
 
 // static
-already_AddRefed<nsIThread> CanvasRenderThread::GetCanvasRenderThread() {
-  nsCOMPtr<nsIThread> thread;
+already_AddRefed<nsIThread153> CanvasRenderThread::GetCanvasRenderThread() {
+  nsCOMPtr<nsIThread153> thread;
   if (sCanvasRenderThread) {
     thread = sCanvasRenderThread->mThread;
   }

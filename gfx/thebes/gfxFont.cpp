@@ -188,7 +188,7 @@ void gfxFontCache::Shutdown() {
 #endif
 }
 
-gfxFontCache::gfxFontCache(nsIEventTarget* aEventTarget)
+gfxFontCache::gfxFontCache(nsIEventTarget153* aEventTarget)
     : ExpirationTrackerImpl<gfxFont, 3, Lock>(FONT_TIMEOUT_SECONDS * 1000,
                                               "gfxFontCache"_ns, aEventTarget) {
   nsCOMPtr<nsIObserverService> obs = GetObserverService();

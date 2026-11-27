@@ -221,7 +221,7 @@ RefPtr<WebRenderAPI::CreatePromise> WebRenderAPI::Create(
       sizeof(size_t) == sizeof(uintptr_t),
       "The FFI bindings assume size_t is the same size as uintptr_t!");
 
-  RefPtr<nsIThread> renderThread = RenderThread::GetRenderThread();
+  RefPtr<nsIThread153> renderThread = RenderThread::GetRenderThread();
   return InvokeAsync(
       renderThread, __func__,
       [aBridge, aWidget, aWindowId, aSize, aWindowKind]() {

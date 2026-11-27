@@ -208,7 +208,7 @@ TEST(RacingServiceManager, Test)
   ASSERT_TRUE(runnable);
 
   // Run the classID test
-  nsCOMPtr<nsIThread> newThread;
+  nsCOMPtr<nsIThread153> newThread;
   rv = NS_NewNamedThread("RacingServMan", getter_AddRefs(newThread), runnable);
   ASSERT_NS_SUCCEEDED(rv);
 

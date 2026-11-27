@@ -21,7 +21,7 @@ using testing::Test;
 namespace mozilla {
 
 struct TestWebrtcGmpVideoEncoder : public Test {
-  nsCOMPtr<nsIThread> mGmpThread;
+  nsCOMPtr<nsIThread153> mGmpThread;
   RefPtr<WebrtcGmpVideoEncoder> mEncoder;
   webrtc::VideoCodec mCodecSettings;
   webrtc::VideoEncoder::Settings mSettings = {

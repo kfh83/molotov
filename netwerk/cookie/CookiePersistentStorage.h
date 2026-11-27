@@ -117,7 +117,7 @@ class CookiePersistentStorage final : public CookieStorage,
 
   UniquePtr<CookieDBWriteQueue> mWriteQueue;
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   nsCOMPtr<mozIStorageService> mStorageService;
   nsCOMPtr<nsIEffectiveTLDService> mTLDService;
   // Created on the main thread in Activate(); used read-only in Read() on the

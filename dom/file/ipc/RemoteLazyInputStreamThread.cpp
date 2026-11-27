@@ -26,7 +26,8 @@ StaticRefPtr<RemoteLazyInputStreamThread> gRemoteLazyThread
 }  // namespace
 
 NS_IMPL_ISUPPORTS(RemoteLazyInputStreamThread, nsIEventTarget,
-                  nsISerialEventTarget, nsIDirectTaskDispatcher)
+                  nsIEventTarget153, nsISerialEventTarget,
+                  nsIDirectTaskDispatcher)
 
 /* static */
 already_AddRefed<RemoteLazyInputStreamThread>
@@ -46,7 +47,7 @@ RemoteLazyInputStreamThread::GetOrCreate() {
   }
 
   if (!gRemoteLazyThread) {
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = NS_NewNamedThread("RemoteLzyStream", getter_AddRefs(thread));
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return nullptr;
@@ -123,7 +124,7 @@ RemoteLazyInputStreamThread::UnregisterShutdownTask(
   return mThread->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags RemoteLazyInputStreamThread::GetFeatures() {
+nsIEventTarget153::FeatureFlags RemoteLazyInputStreamThread::GetFeatures() {
   return mThread->GetFeatures();
 }
 

@@ -32,7 +32,7 @@
 #include "prthread.h"
 
 class MessageLoop;
-class nsIThread;
+class nsIThread153;
 
 //-----------------------------------------------------------------------------
 // These methods are alternatives to the methods on nsIThreadManager, provided
@@ -56,20 +56,20 @@ class nsIThread;
  */
 
 extern nsresult NS_NewNamedThread(
-    const nsACString& aName, nsIThread** aResult,
+    const nsACString& aName, nsIThread153** aResult,
     nsIRunnable* aInitialEvent = nullptr,
-    nsIThreadManager::ThreadCreationOptions aOptions = {});
+    nsIThreadManager153::ThreadCreationOptions aOptions = {});
 
 extern nsresult NS_NewNamedThread(
-    const nsACString& aName, nsIThread** aResult,
+    const nsACString& aName, nsIThread153** aResult,
     already_AddRefed<nsIRunnable> aInitialEvent,
-    nsIThreadManager::ThreadCreationOptions aOptions = {});
+    nsIThreadManager153::ThreadCreationOptions aOptions = {});
 
 template <size_t LEN>
 inline nsresult NS_NewNamedThread(
-    const char (&aName)[LEN], nsIThread** aResult,
+    const char (&aName)[LEN], nsIThread153** aResult,
     already_AddRefed<nsIRunnable> aInitialEvent,
-    nsIThreadManager::ThreadCreationOptions aOptions = {}) {
+    nsIThreadManager153::ThreadCreationOptions aOptions = {}) {
   static_assert(LEN <= 16, "Thread name must be no more than 16 characters");
   return NS_NewNamedThread(nsDependentCString(aName, LEN - 1), aResult,
                            std::move(aInitialEvent), aOptions);
@@ -77,9 +77,9 @@ inline nsresult NS_NewNamedThread(
 
 template <size_t LEN>
 inline nsresult NS_NewNamedThread(
-    const char (&aName)[LEN], nsIThread** aResult,
+    const char (&aName)[LEN], nsIThread153** aResult,
     nsIRunnable* aInitialEvent = nullptr,
-    nsIThreadManager::ThreadCreationOptions aOptions = {}) {
+    nsIThreadManager153::ThreadCreationOptions aOptions = {}) {
   nsCOMPtr<nsIRunnable> event = aInitialEvent;
   static_assert(LEN <= 16, "Thread name must be no more than 16 characters");
   return NS_NewNamedThread(nsDependentCString(aName, LEN - 1), aResult,
@@ -92,7 +92,7 @@ inline nsresult NS_NewNamedThread(
  * @param aResult
  *   The resulting nsIThread object.
  */
-extern nsresult NS_GetCurrentThread(nsIThread** aResult);
+extern nsresult NS_GetCurrentThread(nsIThread153** aResult);
 
 /**
  * Dispatch the given event to the current thread.
@@ -120,10 +120,10 @@ extern nsresult NS_DispatchToCurrentThread(
  */
 extern nsresult NS_DispatchToMainThread(
     nsIRunnable* aEvent,
-    nsIEventTarget::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
+    nsIEventTarget153::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
 extern nsresult NS_DispatchToMainThread(
     already_AddRefed<nsIRunnable> aEvent,
-    nsIEventTarget::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
+    nsIEventTarget153::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
 
 extern nsresult NS_DelayedDispatchToCurrentThread(
     already_AddRefed<nsIRunnable> aEvent, uint32_t aDelayMs);
@@ -196,7 +196,7 @@ extern nsresult NS_DispatchToCurrentThreadQueue(
  *   If the thread is shutting down.
  */
 extern nsresult NS_DispatchToThreadQueue(already_AddRefed<nsIRunnable> aEvent,
-                                         nsIThread* aThread,
+                                         nsIThread153* aThread,
                                          mozilla::EventQueuePriority aQueue);
 
 /**
@@ -225,7 +225,7 @@ extern nsresult NS_DispatchToThreadQueue(already_AddRefed<nsIRunnable> aEvent,
  *   If the thread is shutting down.
  */
 extern nsresult NS_DispatchToThreadQueue(already_AddRefed<nsIRunnable> aEvent,
-                                         uint32_t aTimeout, nsIThread* aThread,
+                                         uint32_t aTimeout, nsIThread153* aThread,
                                          mozilla::EventQueuePriority aQueue);
 
 #ifndef XPCOM_GLUE_AVOID_NSPR
@@ -245,7 +245,7 @@ extern nsresult NS_DispatchToThreadQueue(already_AddRefed<nsIRunnable> aEvent,
  *   Pass PR_INTERVAL_NO_TIMEOUT to specify no timeout.
  */
 extern nsresult NS_ProcessPendingEvents(
-    nsIThread* aThread, PRIntervalTime aTimeout = PR_INTERVAL_NO_TIMEOUT);
+    nsIThread153* aThread, PRIntervalTime aTimeout = PR_INTERVAL_NO_TIMEOUT);
 #endif
 
 /**
@@ -262,7 +262,7 @@ extern nsresult NS_ProcessPendingEvents(
  *   A boolean value that if "true" indicates that there are pending events
  *   in the current thread's event queue.
  */
-extern bool NS_HasPendingEvents(nsIThread* aThread = nullptr);
+extern bool NS_HasPendingEvents(nsIThread153* aThread = nullptr);
 
 /**
  * Shortcut for nsIThread::ProcessNextEvent.
@@ -281,7 +281,7 @@ extern bool NS_HasPendingEvents(nsIThread* aThread = nullptr);
  *   A boolean value that if "true" indicates that an event from the current
  *   thread's event queue was processed.
  */
-extern bool NS_ProcessNextEvent(nsIThread* aThread = nullptr,
+extern bool NS_ProcessNextEvent(nsIThread153* aThread = nullptr,
                                 bool aMayWait = true);
 
 /**
@@ -300,16 +300,16 @@ extern bool NS_IsInVRThread();
 //-----------------------------------------------------------------------------
 // Helpers that work with nsCOMPtr:
 
-inline already_AddRefed<nsIThread> do_GetCurrentThread() {
-  nsIThread* thread = nullptr;
+inline already_AddRefed<nsIThread153> do_GetCurrentThread() {
+  nsIThread153* thread = nullptr;
   NS_GetCurrentThread(&thread);
-  return already_AddRefed<nsIThread>(thread);
+  return already_AddRefed<nsIThread153>(thread);
 }
 
-inline already_AddRefed<nsIThread> do_GetMainThread() {
-  nsIThread* thread = nullptr;
+inline already_AddRefed<nsIThread153> do_GetMainThread() {
+  nsIThread153* thread = nullptr;
   NS_GetMainThread(&thread);
-  return already_AddRefed<nsIThread>(thread);
+  return already_AddRefed<nsIThread153>(thread);
 }
 
 //-----------------------------------------------------------------------------
@@ -319,13 +319,13 @@ inline already_AddRefed<nsIThread> do_GetMainThread() {
 // pointer from some other thread, then you will need to AddRef it.  Otherwise,
 // you should only consider this pointer valid from code running on the current
 // thread.
-extern nsIThread* NS_GetCurrentThread();
+extern nsIThread153* NS_GetCurrentThread();
 
 // Exactly the same as NS_GetCurrentThread, except it will not create an
 // nsThread if one does not exist yet. This is useful in cases where you have
 // code that runs on threads that may or may not not be driven by an nsThread
 // event loop, and wish to avoid inadvertently creating a superfluous nsThread.
-extern nsIThread* NS_GetCurrentThreadNoCreate();
+extern nsIThread153* NS_GetCurrentThreadNoCreate();
 
 /**
  * Set the name of the current thread. Prefer this function over
@@ -344,7 +344,7 @@ extern void NS_SetCurrentThreadName(const char* aName);
 namespace mozilla {
 
 // This class is designed to be subclassed.
-class IdlePeriod : public nsIIdlePeriod {
+class IdlePeriod : public nsIIdlePeriod, public nsIIdlePeriod153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIIDLEPERIOD
@@ -480,7 +480,9 @@ class CancelableIdleRunnable : public CancelableRunnable,
 
 // This class is designed to be a wrapper of a real runnable to support event
 // prioritizable.
-class PrioritizableRunnable : public Runnable, public nsIRunnablePriority {
+class PrioritizableRunnable : public Runnable,
+                              public nsIRunnablePriority,
+                              public nsIRunnablePriority153 {
  public:
   PrioritizableRunnable(already_AddRefed<nsIRunnable> aRunnable,
                         uint32_t aPriority);
@@ -501,7 +503,8 @@ class PrioritizableRunnable : public Runnable, public nsIRunnablePriority {
 };
 
 class PrioritizableCancelableRunnable : public CancelableRunnable,
-                                        public nsIRunnablePriority {
+                                        public nsIRunnablePriority,
+                                        public nsIRunnablePriority153 {
  public:
   PrioritizableCancelableRunnable(uint32_t aPriority, const char* aName)
       : CancelableRunnable(aName), mPriority(aPriority) {}
@@ -1147,7 +1150,7 @@ class RunnableMethodImpl final
       timer->SetTarget(aTarget);
       timer->InitWithNamedFuncCallback(
           TimedOut, this, aDelay, nsITimer::TYPE_ONE_SHOT,
-          "detail::RunnableMethodImpl::SetTimer"_ns);
+          "detail::RunnableMethodImpl::SetTimer");
     }
   }
 };
@@ -1646,10 +1649,10 @@ extern mozilla::TimeStamp NS_GetTimerDeadlineHintOnCurrentThread(
  */
 extern nsresult NS_DispatchBackgroundTask(
     already_AddRefed<nsIRunnable> aEvent,
-    nsIEventTarget::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
+    nsIEventTarget153::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
 extern "C" nsresult NS_DispatchBackgroundTask(
     nsIRunnable* aEvent,
-    nsIEventTarget::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
+    nsIEventTarget153::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
 
 /**
  * Obtain a new serial event target that dispatches runnables to a background

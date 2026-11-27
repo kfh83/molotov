@@ -15,7 +15,7 @@
 
 #include "mozilla/gfx/Point.h"
 
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 

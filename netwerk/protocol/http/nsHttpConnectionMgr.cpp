@@ -162,7 +162,9 @@ class BoolWrapper : public ARefBase {
   virtual ~BoolWrapper() = default;
 };
 
-class ConnEvent : public Runnable, public nsIRunnablePriority {
+class ConnEvent : public Runnable,
+                  public nsIRunnablePriority,
+                  public nsIRunnablePriority153 {
  public:
   ConnEvent(nsHttpConnectionMgr* mgr, nsConnEventHandler handler,
             int32_t iparam, ARefBase* vparam, uint32_t priority)
@@ -191,7 +193,8 @@ class ConnEvent : public Runnable, public nsIRunnablePriority {
   uint32_t mPriority;
 };
 
-NS_IMPL_ISUPPORTS_INHERITED(ConnEvent, Runnable, nsIRunnablePriority)
+NS_IMPL_ISUPPORTS_INHERITED(ConnEvent, Runnable, nsIRunnablePriority,
+                            nsIRunnablePriority153)
 
 NS_IMETHODIMP
 ConnEvent::GetPriority(uint32_t* aPriority) {
@@ -219,7 +222,7 @@ nsresult nsHttpConnectionMgr::Shutdown() {
 
   nsCOMPtr<nsIRunnable> event =
       new ConnEvent(this, &nsHttpConnectionMgr::OnMsgShutdown, 0,
-                    shutdownWrapper, nsIRunnablePriority::PRIORITY_NORMAL);
+                    shutdownWrapper, nsIRunnablePriority153::PRIORITY_NORMAL);
   nsresult rv = target->Dispatch(event, NS_DISPATCH_NORMAL);
 
   if (NS_FAILED(rv)) {
@@ -352,10 +355,10 @@ nsresult nsHttpConnectionMgr::AddTransaction(HttpTransactionShell* trans,
   LOG(("nsHttpConnectionMgr::AddTransaction [trans=%p %d]\n", trans, priority));
   // Make sure a transaction is not in a pending queue.
   CheckTransInPendingQueue(trans->AsHttpTransaction());
-  uint32_t runnablePriority = nsIRunnablePriority::PRIORITY_NORMAL;
+  uint32_t runnablePriority = nsIRunnablePriority153::PRIORITY_NORMAL;
   nsHttpTransaction* httpTrans = trans->AsHttpTransaction();
   if (httpTrans && httpTrans->IsTRRTransaction()) {
-    runnablePriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    runnablePriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   }
   return PostEvent(&nsHttpConnectionMgr::OnMsgNewTransaction, priority,
                    trans->AsHttpTransaction(), runnablePriority);
@@ -392,10 +395,10 @@ nsresult nsHttpConnectionMgr::AddTransactionWithStickyConn(
   RefPtr<NewTransactionData> data =
       new NewTransactionData(trans->AsHttpTransaction(), priority,
                              transWithStickyConn->AsHttpTransaction());
-  uint32_t runnablePriority = nsIRunnablePriority::PRIORITY_NORMAL;
+  uint32_t runnablePriority = nsIRunnablePriority153::PRIORITY_NORMAL;
   nsHttpTransaction* httpTrans = trans->AsHttpTransaction();
   if (httpTrans && httpTrans->IsTRRTransaction()) {
-    runnablePriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    runnablePriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   }
   return PostEvent(&nsHttpConnectionMgr::OnMsgNewTransactionWithStickyConn, 0,
                    data, runnablePriority);
@@ -405,10 +408,10 @@ nsresult nsHttpConnectionMgr::RescheduleTransaction(HttpTransactionShell* trans,
                                                     int32_t priority) {
   LOG(("nsHttpConnectionMgr::RescheduleTransaction [trans=%p %d]\n", trans,
        priority));
-  uint32_t runnablePriority = nsIRunnablePriority::PRIORITY_NORMAL;
+  uint32_t runnablePriority = nsIRunnablePriority153::PRIORITY_NORMAL;
   nsHttpTransaction* httpTrans = trans->AsHttpTransaction();
   if (httpTrans && httpTrans->IsTRRTransaction()) {
-    runnablePriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    runnablePriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   }
   return PostEvent(&nsHttpConnectionMgr::OnMsgReschedTransaction, priority,
                    trans->AsHttpTransaction(), runnablePriority);
@@ -436,12 +439,15 @@ void nsHttpConnectionMgr::UpdateClassOfServiceOnTransaction(
   }
 
   RefPtr<nsHttpConnectionMgr> self(this);
-  (void)target->Dispatch(NS_NewRunnableFunction(
-      "nsHttpConnectionMgr::CallUpdateClassOfServiceOnTransaction",
-      [cos{classOfService}, self{std::move(self)}, trans = RefPtr{trans}]() {
-        self->OnMsgUpdateClassOfServiceOnTransaction(
-            cos, trans->AsHttpTransaction());
-      }));
+  (void)target->Dispatch(
+      NS_NewRunnableFunction(
+          "nsHttpConnectionMgr::CallUpdateClassOfServiceOnTransaction",
+          [cos{classOfService}, self{std::move(self)},
+           trans = RefPtr{trans}]() {
+            self->OnMsgUpdateClassOfServiceOnTransaction(
+                cos, trans->AsHttpTransaction());
+          }),
+      NS_DISPATCH_NORMAL);
 }
 
 nsresult nsHttpConnectionMgr::CancelTransaction(HttpTransactionShell* trans,
@@ -595,11 +601,13 @@ nsresult nsHttpConnectionMgr::ReclaimConnection(HttpConnectionBase* conn) {
 
   RefPtr<HttpConnectionBase> connRef(conn);
   RefPtr<nsHttpConnectionMgr> self(this);
-  return target->Dispatch(NS_NewRunnableFunction(
-      "nsHttpConnectionMgr::CallReclaimConnection",
-      [conn{std::move(connRef)}, self{std::move(self)}]() {
-        self->OnMsgReclaimConnection(conn);
-      }));
+  return target->Dispatch(
+      NS_NewRunnableFunction(
+          "nsHttpConnectionMgr::CallReclaimConnection",
+          [conn{std::move(connRef)}, self{std::move(self)}]() {
+            self->OnMsgReclaimConnection(conn);
+          }),
+      NS_DISPATCH_NORMAL);
 }
 
 // A structure used to marshall 6 pointers across the various necessary
@@ -2304,12 +2312,12 @@ void nsHttpConnectionMgr::OnMsgShutdown(int32_t, ARefBase* param) {
 
   mCoalescingHash.Clear();
 
-  uint32_t priority = nsIRunnablePriority::PRIORITY_NORMAL;
+  uint32_t priority = nsIRunnablePriority153::PRIORITY_NORMAL;
   if (StaticPrefs::network_trr_high_priority_events()) {
     // This doesn't technically need to be under the TRR pref
     // but it's safer to be under some pref in case the reordering
     // causes any regressions. Can be removed after a few months on release.
-    priority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    priority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   }
 
   // signal shutdown complete

@@ -18,7 +18,7 @@ class DidRunTask final : public nsITargetShutdownTask {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  explicit DidRunTask(nsIEventTarget* aTarget) : mTarget(aTarget) {}
+  explicit DidRunTask(nsIEventTarget153* aTarget) : mTarget(aTarget) {}
 
   void TargetShutdown() override {
     mCorrect = mTarget->IsOnCurrentThread();
@@ -40,14 +40,14 @@ class DidRunTask final : public nsITargetShutdownTask {
   Atomic<bool> mCorrect{false};
   Atomic<bool> mDispatched{false};
   Atomic<bool> mDispatchedRan{false};
-  nsCOMPtr<nsIEventTarget> mTarget;
+  nsCOMPtr<nsIEventTarget153> mTarget;
 };
 
 NS_IMPL_ISUPPORTS(DidRunTask, nsITargetShutdownTask)
 
 TEST(TestTargetShutdownTask, Thread)
 {
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("nsIThread", getter_AddRefs(thread));
   EXPECT_EQ(rv, NS_OK);
 
@@ -100,7 +100,7 @@ TEST(TestTargetShutdownTask, LazyIdleThread)
 
 TEST(TestTargetShutdownTask, PoolAndTaskQueue)
 {
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   // Add two tasks, remove one, leave one for shutdown.
   auto poolTask1 = MakeRefPtr<DidRunTask>(pool);

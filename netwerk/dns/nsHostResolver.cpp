@@ -85,7 +85,8 @@ LazyLogModule gHostResolverLog("nsHostResolver");
 
 //----------------------------------------------------------------------------
 
-class DnsThreadListener final : public nsIThreadPoolListener {
+class DnsThreadListener final : public nsIThreadPoolListener,
+                                public nsIThreadPoolListener153 {
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITHREADPOOLLISTENER
  private:
@@ -101,7 +102,8 @@ DnsThreadListener::OnThreadShuttingDown() {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(DnsThreadListener, nsIThreadPoolListener)
+NS_IMPL_ISUPPORTS(DnsThreadListener, nsIThreadPoolListener,
+                  nsIThreadPoolListener153)
 
 //----------------------------------------------------------------------------
 
@@ -180,13 +182,13 @@ nsresult nsHostResolver::Init() MOZ_NO_THREAD_SAFETY_ANALYSIS {
 #endif
   LOG(("Native HTTPS records supported=%d", bool(sNativeHTTPSSupported)));
 
-  nsCOMPtr<nsIThreadPool> threadPool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> threadPool = new nsThreadPool();
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetThreadLimit(MaxResolverThreads()));
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetIdleThreadLimit(8));
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetIdleThreadMaximumTimeout(poolTimeoutMs));
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetIdleThreadGraceTimeout(100));
   MOZ_ALWAYS_SUCCEEDS(
-      threadPool->SetThreadStackSize(nsIThreadManager::kThreadPoolStackSize));
+      threadPool->SetThreadStackSize(nsIThreadManager153::kThreadPoolStackSize));
   MOZ_ALWAYS_SUCCEEDS(threadPool->SetName("DNS Resolver"_ns));
   nsCOMPtr<nsIThreadPoolListener> listener = new DnsThreadListener();
   threadPool->SetListener(listener);
@@ -887,7 +889,7 @@ void nsHostResolver::MaybeDispatchResolveHostTask() {
       mozilla::NewRunnableMethod("nsHostResolver::ResolveHostTask", this,
                                  &nsHostResolver::ResolveHostTask);
   DebugOnly<nsresult> rv =
-      mResolverThreads->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+      mResolverThreads->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "MaybeDispatchResolveHostTask: Dispatch failed");
 }

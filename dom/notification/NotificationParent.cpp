@@ -449,7 +449,7 @@ nsresult NotificationParent::CreateOnMainThread(
     return NS_ERROR_INVALID_ARG;
   }
 
-  nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
 
   NS_DispatchToMainThread(NS_NewRunnableFunction(
       "NotificationParent::BindToMainThread",

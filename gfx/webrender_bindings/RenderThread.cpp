@@ -80,7 +80,7 @@ static bool USE_DEDICATED_GLYPH_RASTER_THREAD = true;
 static bool USE_DEDICATED_GLYPH_RASTER_THREAD = false;
 #endif
 
-RenderThread::RenderThread(RefPtr<nsIThread> aThread)
+RenderThread::RenderThread(RefPtr<nsIThread153> aThread)
     : mThread(std::move(aThread)),
       mThreadPool(false),
       mThreadPoolLP(true),
@@ -128,7 +128,7 @@ void RenderThread::Start(uint32_t aNamespace) {
   // Intel Vulkan driver initialization in bug 1716120.
   //
   // Note: we only override it if it's limited already.
-  uint32_t stackSize = nsIThreadManager::DEFAULT_STACK_SIZE;
+  uint32_t stackSize = nsIThreadManager153::DEFAULT_STACK_SIZE;
   if (stackSize && !gfx::gfxVars::SupportsThreadsafeGL()) {
     stackSize = std::max(stackSize, 4096U << 10);
   }
@@ -138,7 +138,7 @@ void RenderThread::Start(uint32_t aNamespace) {
   stackSize = std::max(stackSize, 4 * 1024 * 1024U);
 #endif
 
-  RefPtr<nsIThread> thread;
+  RefPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread(
       "Renderer", getter_AddRefs(thread),
       NS_NewRunnableFunction(
@@ -155,7 +155,7 @@ void RenderThread::Start(uint32_t aNamespace) {
                  * most Render hangs seen in the wild, but is short enough
                  * to not miss getting native hang stacks. */
                 2048);
-            nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
+            nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
             nsThread* nsthread = static_cast<nsThread*>(thread.get());
             nsthread->SetUseHangMonitor(true);
             nsthread->SetPriority(nsISupportsPriority::PRIORITY_HIGH);
@@ -203,7 +203,7 @@ void RenderThread::ShutDown() {
 
   // This will empty the thread queue and thus run the above runnable while
   // spinning the MT event loop.
-  nsCOMPtr<nsIThread> oldThread = sRenderThread->GetRenderThread();
+  nsCOMPtr<nsIThread153> oldThread = sRenderThread->GetRenderThread();
   oldThread->Shutdown();
 
   layers::SharedSurfacesParent::Shutdown();
@@ -258,8 +258,8 @@ bool RenderThread::IsInRenderThread() {
 }
 
 // static
-already_AddRefed<nsIThread> RenderThread::GetRenderThread() {
-  nsCOMPtr<nsIThread> thread;
+already_AddRefed<nsIThread153> RenderThread::GetRenderThread() {
+  nsCOMPtr<nsIThread153> thread;
   if (sRenderThread) {
     thread = sRenderThread->mThread;
   }

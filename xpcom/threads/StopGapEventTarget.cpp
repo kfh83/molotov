@@ -6,7 +6,8 @@
 #include "nsITargetShutdownTask.h"
 
 namespace mozilla {
-NS_IMPL_ISUPPORTS(StopGapEventTarget, nsISerialEventTarget, nsIEventTarget)
+NS_IMPL_ISUPPORTS(StopGapEventTarget, nsISerialEventTarget, nsIEventTarget153,
+                  nsIEventTarget)
 
 StopGapEventTarget::StopGapEventTarget()
     : mMutex("StopGapEventTarget::mMutex") {}
@@ -34,7 +35,7 @@ NS_IMETHODIMP StopGapEventTarget::IsOnCurrentThread(bool* aRetval) {
 
 NS_IMETHODIMP StopGapEventTarget::Dispatch(
     already_AddRefed<nsIRunnable> aEvent,
-    nsIEventTarget::DispatchFlags aFlags) {
+    nsIEventTarget153::DispatchFlags aFlags) {
   MutexAutoLock lock(mMutex);
   if (mRealEventTarget) {
     return mRealEventTarget->Dispatch(std::move(aEvent), aFlags);
@@ -45,7 +46,7 @@ NS_IMETHODIMP StopGapEventTarget::Dispatch(
 }
 
 NS_IMETHODIMP StopGapEventTarget::DispatchFromScript(
-    nsIRunnable* aEvent, nsIEventTarget::DispatchFlags aFlags) {
+    nsIRunnable* aEvent, nsIEventTarget153::DispatchFlags aFlags) {
   nsCOMPtr<nsIRunnable> event(aEvent);
   return Dispatch(event.forget(), aFlags);
 }
@@ -65,7 +66,7 @@ NS_IMETHODIMP StopGapEventTarget::UnregisterShutdownTask(
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-nsIEventTarget::FeatureFlags StopGapEventTarget::GetFeatures() {
+nsIEventTarget153::FeatureFlags StopGapEventTarget::GetFeatures() {
   return SUPPORTS_BASE;
 }
 

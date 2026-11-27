@@ -1314,7 +1314,7 @@ void CacheStorageService::OnMemoryConsumptionChange(
   nsCOMPtr<nsIRunnable> event = NewRunnableMethod(
       "net::CacheStorageService::SchedulePurgeOverMemoryLimit", this,
       &CacheStorageService::SchedulePurgeOverMemoryLimit);
-  cacheIOTarget->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+  cacheIOTarget->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 bool CacheStorageService::MemoryPool::OnMemoryConsumptionChange(

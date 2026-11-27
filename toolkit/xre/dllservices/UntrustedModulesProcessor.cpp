@@ -266,7 +266,8 @@ RefPtr<UntrustedModulesProcessor> UntrustedModulesProcessor::Create(
   return result.forget();
 }
 
-NS_IMPL_ISUPPORTS(UntrustedModulesProcessor, nsIObserver, nsIThreadPoolListener)
+NS_IMPL_ISUPPORTS(UntrustedModulesProcessor, nsIObserver, nsIThreadPoolListener,
+                  nsIThreadPoolListener153)
 
 static const uint32_t kThreadTimeoutMS = 120000;  // 2 minutes
 

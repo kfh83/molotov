@@ -456,7 +456,7 @@ nsresult BrowsingContextGroup::QueuePostMessageEvent(nsIRunnable* aRunnable) {
     nsCOMPtr<nsISerialEventTarget> target = GetMainThreadSerialEventTarget();
     mPostMessageEventQueue = ThrottledEventQueue::Create(
         target, "PostMessage Queue",
-        nsIRunnablePriority::PRIORITY_DEFERRED_TIMERS);
+        nsIRunnablePriority153::PRIORITY_DEFERRED_TIMERS);
     nsresult rv = mPostMessageEventQueue->SetIsPaused(false);
     MOZ_ALWAYS_SUCCEEDS(rv);
   }

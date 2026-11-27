@@ -13,10 +13,12 @@
 
 using namespace mozilla;
 
-class TestEvent final : public Runnable, nsIRunnablePriority {
+class TestEvent final : public Runnable,
+                        nsIRunnablePriority,
+                        nsIRunnablePriority153 {
  public:
   explicit TestEvent(int* aCounter, std::function<void()>&& aCheck,
-                     uint32_t aPriority = nsIRunnablePriority::PRIORITY_NORMAL)
+                     uint32_t aPriority = nsIRunnablePriority153::PRIORITY_NORMAL)
       : Runnable("TestEvent"),
         mCounter(aCounter),
         mCheck(std::move(aCheck)),
@@ -43,7 +45,8 @@ class TestEvent final : public Runnable, nsIRunnablePriority {
   uint32_t mPriority;
 };
 
-NS_IMPL_ISUPPORTS_INHERITED(TestEvent, Runnable, nsIRunnablePriority)
+NS_IMPL_ISUPPORTS_INHERITED(TestEvent, Runnable, nsIRunnablePriority,
+                            nsIRunnablePriority153)
 
 TEST(EventPriorities, IdleAfterNormal)
 {
@@ -74,7 +77,7 @@ TEST(EventPriorities, HighNormal)
       &normalRan, [&] { ASSERT_TRUE((highRan - normalRan) >= 0); });
   RefPtr evHigh = MakeRefPtr<TestEvent>(
       &highRan, [&] { ASSERT_TRUE((highRan - normalRan) >= 0); },
-      nsIRunnablePriority::PRIORITY_VSYNC);
+      nsIRunnablePriority153::PRIORITY_VSYNC);
 
   NS_DispatchToMainThread(evNormal);
   NS_DispatchToMainThread(evNormal);

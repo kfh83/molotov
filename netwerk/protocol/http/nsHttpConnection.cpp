@@ -1458,7 +1458,9 @@ nsresult nsHttpConnection::PushBack(const char* data, uint32_t length) {
   return NS_OK;
 }
 
-class HttpConnectionForceIO : public Runnable, public nsIRunnablePriority {
+class HttpConnectionForceIO : public Runnable,
+                              public nsIRunnablePriority,
+                              public nsIRunnablePriority153 {
  public:
   HttpConnectionForceIO(nsHttpConnection* aConn, bool doRecv)
       : Runnable("net::HttpConnectionForceIO"), mConn(aConn), mDoRecv(doRecv) {}
@@ -1491,16 +1493,16 @@ class HttpConnectionForceIO : public Runnable, public nsIRunnablePriority {
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(HttpConnectionForceIO, Runnable,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 NS_IMETHODIMP
 HttpConnectionForceIO::GetPriority(uint32_t* aPriority) {
   if (StaticPrefs::network_trr_high_priority_events() &&
       mConn->ConnectionInfo() &&
       mConn->ConnectionInfo()->GetIsTrrServiceChannel()) {
-    *aPriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    *aPriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   } else {
-    *aPriority = nsIRunnablePriority::PRIORITY_NORMAL;
+    *aPriority = nsIRunnablePriority153::PRIORITY_NORMAL;
   }
   return NS_OK;
 }
@@ -2242,7 +2244,7 @@ nsresult nsHttpConnection::StartShortLivedTCPKeepalives() {
     mTCPKeepaliveTransitionTimer->InitWithNamedFuncCallback(
         nsHttpConnection::UpdateTCPKeepalive, this, (uint32_t)time * 1000,
         nsITimer::TYPE_ONE_SHOT,
-        "net::nsHttpConnection::StartShortLivedTCPKeepalives"_ns);
+        "net::nsHttpConnection::StartShortLivedTCPKeepalives");
   } else {
     NS_WARNING(
         "nsHttpConnection::StartShortLivedTCPKeepalives failed to "

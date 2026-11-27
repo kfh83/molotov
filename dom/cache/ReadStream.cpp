@@ -362,7 +362,7 @@ void ReadStream::Inner::NoteClosed() {
 
   nsCOMPtr<nsIRunnable> runnable = new NoteClosedRunnable(SafeRefPtrFromThis());
   MOZ_ALWAYS_SUCCEEDS(mOwningEventTarget->Dispatch(runnable.forget(),
-                                                   nsIThread::DISPATCH_NORMAL));
+                                                   nsIThread153::DISPATCH_NORMAL));
 }
 
 void ReadStream::Inner::Forget() {
@@ -378,7 +378,7 @@ void ReadStream::Inner::Forget() {
 
   nsCOMPtr<nsIRunnable> runnable = new ForgetRunnable(SafeRefPtrFromThis());
   MOZ_ALWAYS_SUCCEEDS(mOwningEventTarget->Dispatch(runnable.forget(),
-                                                   nsIThread::DISPATCH_NORMAL));
+                                                   nsIThread153::DISPATCH_NORMAL));
 }
 
 void ReadStream::Inner::NoteClosedOnOwningThread() {
@@ -430,7 +430,7 @@ nsIInputStream* ReadStream::Inner::EnsureStream() {
       "ReadStream::Inner::AsyncOpenStreamOnOwningThread", this,
       &ReadStream::Inner::AsyncOpenStreamOnOwningThread);
   nsresult rv =
-      mOwningEventTarget->Dispatch(r.forget(), nsIThread::DISPATCH_NORMAL);
+      mOwningEventTarget->Dispatch(r.forget(), nsIThread153::DISPATCH_NORMAL);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     OpenStreamFailed();
     return mSnappyStream;

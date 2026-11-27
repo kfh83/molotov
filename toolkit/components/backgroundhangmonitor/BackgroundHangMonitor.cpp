@@ -81,10 +81,10 @@ class BackgroundHangManager : public nsIObserver {
   LinkedList<BackgroundHangThread> mHangThreads;
 
   // Unwinding and reporting of hangs is despatched to this thread.
-  nsCOMPtr<nsIThread> mHangProcessingThread;
+  nsCOMPtr<nsIThread153> mHangProcessingThread;
 
   // Hang monitor thread
-  nsCOMPtr<nsIThread> mHangMonitorThread;
+  nsCOMPtr<nsIThread153> mHangMonitorThread;
 
   ProfilerThreadId mHangMonitorProfilerThreadId;
 
@@ -189,7 +189,7 @@ class BackgroundHangThread final
   const RefPtr<BackgroundHangManager> mManager;
   // Unique thread ID for identification
   const PRThread* mThreadID;
-  RefPtr<nsITimer> mTimer;
+  nsCOMPtr<nsITimer153> mTimer;
   TimeStamp mExpectedTimerNotification;
 
  public:
@@ -390,7 +390,8 @@ BackgroundHangThread::BackgroundHangThread(
     sTlsKey.set(this);
   }
   if (mManager->mHangMonitorThread) {
-    mTimer = NS_NewTimer(mManager->mHangMonitorThread);
+    nsCOMPtr<nsITimer> timer = NS_NewTimer(mManager->mHangMonitorThread);
+    mTimer = do_QueryInterface(timer);
   }
   // Lock here because LinkedList is not thread-safe
   MonitorAutoLock autoLock(mManager->mLock);

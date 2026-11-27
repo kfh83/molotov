@@ -250,15 +250,15 @@ nsresult nsWifiMonitor::DispatchScanToBackgroundThread(uint64_t aPollingId,
     MOZ_ASSERT(NS_IsMainThread());
 
 #ifndef XP_MACOSX
-    nsIThreadManager::ThreadCreationOptions options = {};
+    nsIThreadManager153::ThreadCreationOptions options = {};
 #else
     // If this ASSERT fails, we've increased our default stack size and
     // may no longer need to special-case the stack size on macOS.
     static_assert(kMacOSWifiMonitorStackSize >
-                  nsIThreadManager::DEFAULT_STACK_SIZE);
+                  nsIThreadManager153::DEFAULT_STACK_SIZE);
 
     // Mac needs a stack size larger than the default for CoreWLAN.
-    nsIThreadManager::ThreadCreationOptions options = {
+    nsIThreadManager153::ThreadCreationOptions options = {
         .stackSize = kMacOSWifiMonitorStackSize};
 #endif
 

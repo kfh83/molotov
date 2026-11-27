@@ -742,7 +742,7 @@ bool CacheEntry::InvokeCallbacks(bool aReadOnly) MOZ_REQUIRES(mLock) {
       rv = mCallbacks[i].mTarget->Dispatch(
           NewRunnableMethod("net::CacheEntry::InvokeCallbacksLock", this,
                             &CacheEntry::InvokeCallbacksLock),
-          nsIEventTarget::DISPATCH_NORMAL);
+          nsIEventTarget153::DISPATCH_NORMAL);
       if (NS_SUCCEEDED(rv)) {
         LOG(("  re-dispatching to target thread"));
         return false;
@@ -944,7 +944,7 @@ void CacheEntry::InvokeAvailableCallback(Callback const& aCallback) {
     RefPtr<AvailableCallbackRunnable> event =
         new AvailableCallbackRunnable(this, aCallback);
 
-    rv = aCallback.mTarget->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+    rv = aCallback.mTarget->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
     LOG(("  redispatched, (rv = 0x%08" PRIx32 ")", static_cast<uint32_t>(rv)));
     return;
   }
@@ -2041,7 +2041,7 @@ void CacheOutputCloseListener::OnOutputClosed() {
     // This may also avoid some unnecessary thread-hops when invoking callbacks,
     // which can require that they be called on the main thread.
 
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = NS_GetMainThread(getter_AddRefs(thread));
     if (NS_SUCCEEDED(rv)) {
       MOZ_ALWAYS_SUCCEEDS(thread->Dispatch(do_AddRef(this)));
@@ -2053,7 +2053,7 @@ void CacheOutputCloseListener::OnOutputClosed() {
       do_GetService(NS_STREAMTRANSPORTSERVICE_CONTRACTID);
   MOZ_DIAGNOSTIC_ASSERT(sts);
   if (sts) {
-    MOZ_ALWAYS_SUCCEEDS(sts->Dispatch(do_AddRef(this)));
+    MOZ_ALWAYS_SUCCEEDS(sts->Dispatch(do_AddRef(this), NS_DISPATCH_NORMAL));
   }
 }
 

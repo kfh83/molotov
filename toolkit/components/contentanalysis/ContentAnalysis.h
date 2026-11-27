@@ -298,7 +298,7 @@ class ContentAnalysis final : public nsIContentAnalysis,
 
   // Thread pool that all agent communications happen on.  Content Analysis
   // occasionally uses other (random) background threads for other purposes.
-  nsCOMPtr<nsIThreadPool> mThreadPool;
+  nsCOMPtr<nsIThreadPool153> mThreadPool;
 
   // Helper function to retry calling the client in case either the client
   // does not exist, or calling the client fails (indicating that the DLP agent

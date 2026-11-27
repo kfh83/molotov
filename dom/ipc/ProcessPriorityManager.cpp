@@ -836,14 +836,14 @@ void ParticularProcessPriorityManager::SetPriorityNow(
             PriorityUsesLowPowerMainThread(oldPriority)) {
       if (PriorityUsesLowPowerMainThread(mPriority) &&
           PrefsUseLowPriorityThreads()) {
-        mContentParent->SetMainThreadQoSPriority(nsIThread::QOS_PRIORITY_LOW);
+        mContentParent->SetMainThreadQoSPriority(nsIThread153::QOS_PRIORITY_LOW);
       } else if (PriorityUsesLowPowerMainThread(oldPriority)) {
         // In the event that the user changes prefs while tabs are in the
         // background, we still want to have the ability to put the main thread
         // back in the foreground to keep tabs from being stuck in the
         // background priority.
         mContentParent->SetMainThreadQoSPriority(
-            nsIThread::QOS_PRIORITY_NORMAL);
+            nsIThread153::QOS_PRIORITY_NORMAL);
       }
     }
 #endif

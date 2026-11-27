@@ -168,7 +168,7 @@ class TRRServiceChannel : public HttpBaseChannel,
   nsCOMPtr<nsIRequest> mTransactionPump;
   RefPtr<HttpTransactionShell> mTransaction;
   DataMutex<nsCOMPtr<nsICancelable>> mProxyRequest;
-  nsCOMPtr<nsIEventTarget> mCurrentEventTarget;
+  nsCOMPtr<nsISerialEventTarget> mCurrentEventTarget;
 
   friend class HttpAsyncAborter<TRRServiceChannel>;
   friend class nsHttpHandler;

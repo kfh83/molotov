@@ -25,7 +25,7 @@
 class nsICookieJarSettings;
 class nsIPrincipal;
 class nsIReferrerInfo;
-class nsIThread;
+class nsIThread153;
 class nsITransferable;
 class CEnumFormatEtc;
 

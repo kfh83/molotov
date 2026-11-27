@@ -220,7 +220,7 @@ void PlatformPipeLink::DispatchNotify() {
     return;
   }
   if (target) {
-    target->Dispatch(callback.forget());
+    target->Dispatch(callback.forget(), NS_DISPATCH_NORMAL);
   } else {
     NS_DispatchBackgroundTask(callback.forget());
   }

@@ -250,7 +250,7 @@ nsInputStreamTransport::OnInputStreamReady(nsIAsyncInputStream* aStream) {
 
 /* static */
 already_AddRefed<nsStreamTransportService> nsStreamTransportService::Create() {
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
   pool->SetName("StreamTrans"_ns);
   // TODO: Make these settings configurable.
   pool->SetThreadLimit(25);
@@ -270,13 +270,13 @@ already_AddRefed<nsStreamTransportService> nsStreamTransportService::Create() {
 }
 
 nsStreamTransportService::nsStreamTransportService(
-    already_AddRefed<nsIThreadPool> aPool)
+    already_AddRefed<nsIThreadPool153> aPool)
     : mPool(aPool) {}
 
 nsStreamTransportService::~nsStreamTransportService() = default;
 
 NS_IMPL_ISUPPORTS(nsStreamTransportService, nsIStreamTransportService,
-                  nsIEventTarget, nsIObserver)
+                  nsIEventTarget, nsIEventTarget153, nsIObserver)
 
 NS_IMETHODIMP
 nsStreamTransportService::DispatchFromScript(nsIRunnable* task,
@@ -306,7 +306,7 @@ nsStreamTransportService::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mPool->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags nsStreamTransportService::GetFeatures() {
+nsIEventTarget153::FeatureFlags nsStreamTransportService::GetFeatures() {
   return mPool->GetFeatures();
 }
 

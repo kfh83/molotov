@@ -34,9 +34,9 @@ static StaticMutex sPoolsMutex;
 static StaticAutoPtr<PoolMap> sPools MOZ_GUARDED_BY(sPoolsMutex);
 static bool sPoolsShutdownStarted MOZ_GUARDED_BY(sPoolsMutex) = false;
 
-static already_AddRefed<nsIThreadPool> CreateThreadPool(const nsCString& aName,
-                                                        uint32_t aThreadLimit) {
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+static already_AddRefed<nsIThreadPool153> CreateThreadPool(
+    const nsCString& aName, uint32_t aThreadLimit) {
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   nsresult rv = pool->SetName(aName);
   NS_ENSURE_SUCCESS(rv, nullptr);
@@ -137,7 +137,7 @@ already_AddRefed<SharedThreadPool> SharedThreadPool::Get(
             return do_AddRef(new SharedThreadPool(nullptr));
           }
 
-          nsCOMPtr<nsIThreadPool> threadPool(
+          nsCOMPtr<nsIThreadPool153> threadPool(
               CreateThreadPool(name, aThreadLimit));
           if (NS_WARN_IF(!threadPool)) {
             return do_AddRef(new SharedThreadPool(nullptr));
@@ -153,9 +153,21 @@ already_AddRefed<SharedThreadPool> SharedThreadPool::Get(
       });
 }
 
-NS_IMPL_ISUPPORTS(SharedThreadPool, nsIThreadPool, nsIEventTarget)
+NS_IMPL_ADDREF(SharedThreadPool)
+NS_IMPL_RELEASE(SharedThreadPool)
+NS_INTERFACE_MAP_BEGIN(SharedThreadPool)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadPool153)
+  if (aIID.Equals(NS_GET_IID(nsIThreadPool))) {
+    RefPtr<ThreadPool52<SharedThreadPool>> tearoff =
+        new ThreadPool52<SharedThreadPool>(this);
+    return tearoff->QueryInterface(aIID, aInstancePtr);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsIEventTarget153)
+  NS_INTERFACE_MAP_ENTRY(nsIEventTarget)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIThreadPool153)
+NS_INTERFACE_MAP_END
 
-SharedThreadPool::SharedThreadPool(nsIThreadPool* aPool) : mPool(aPool) {}
+SharedThreadPool::SharedThreadPool(nsIThreadPool153* aPool) : mPool(aPool) {}
 
 SharedThreadPool::~SharedThreadPool() = default;
 

@@ -407,7 +407,7 @@ void FetchService::FetchInstance::OnResponseEnd(
           }
         });
     MOZ_ALWAYS_SUCCEEDS(
-        GetBackgroundEventTarget()->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+        GetBackgroundEventTarget()->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   }
 
   MOZ_ASSERT(mPromises);
@@ -474,7 +474,7 @@ void FetchService::FetchInstance::OnResponseAvailableInternal(
           }
         });
     MOZ_ALWAYS_SUCCEEDS(
-        GetBackgroundEventTarget()->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+        GetBackgroundEventTarget()->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   }
 
   MOZ_ASSERT(mPromises);
@@ -514,7 +514,7 @@ void FetchService::FetchInstance::OnDataAvailable() {
           }
         });
     MOZ_ALWAYS_SUCCEEDS(
-        GetBackgroundEventTarget()->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+        GetBackgroundEventTarget()->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   }
 }
 
@@ -537,7 +537,7 @@ void FetchService::FetchInstance::FlushConsoleReport() {
           }
         });
     MOZ_ALWAYS_SUCCEEDS(
-        GetBackgroundEventTarget()->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+        GetBackgroundEventTarget()->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   }
 }
 
@@ -574,7 +574,7 @@ void FetchService::FetchInstance::OnReportPerformanceTiming() {
           }
         });
     MOZ_ALWAYS_SUCCEEDS(
-        GetBackgroundEventTarget()->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+        GetBackgroundEventTarget()->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   }
 
   mPromises->ResolveResponseTimingPromise(std::move(timing), __func__);
@@ -603,7 +603,7 @@ void FetchService::FetchInstance::OnNotifyNetworkMonitorAlternateStack(
       });
 
   MOZ_ALWAYS_SUCCEEDS(
-      GetBackgroundEventTarget()->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+      GetBackgroundEventTarget()->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
 }
 
 nsID FetchService::FetchInstance::GetActorID() {
@@ -679,7 +679,7 @@ RefPtr<FetchServicePromises> FetchService::NetworkErrorResponse(
           }
         });
     MOZ_ALWAYS_SUCCEEDS(
-        args.mEventTarget->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+        args.mEventTarget->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   } else if (aArgs.is<MainThreadFetchArgs>()) {
     const MainThreadFetchArgs& args = aArgs.as<MainThreadFetchArgs>();
     nsCOMPtr<nsIRunnable> r = NS_NewRunnableFunction(
@@ -696,7 +696,7 @@ RefPtr<FetchServicePromises> FetchService::NetworkErrorResponse(
           }
         });
     MOZ_ALWAYS_SUCCEEDS(
-        args.mEventTarget->Dispatch(r, nsIThread::DISPATCH_NORMAL));
+        args.mEventTarget->Dispatch(r, nsIThread153::DISPATCH_NORMAL));
   }
 
   RefPtr<FetchServicePromises> promises = MakeRefPtr<FetchServicePromises>();

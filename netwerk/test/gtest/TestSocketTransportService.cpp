@@ -139,7 +139,9 @@ namespace {
 
 // Re-dispatches itself to the socket thread at high priority until its
 // deadline, simulating a continuous stream of prioritized socket thread work.
-class PrioritySpinner final : public nsIRunnable, public nsIRunnablePriority {
+class PrioritySpinner final : public nsIRunnable,
+                              public nsIRunnablePriority,
+                              public nsIRunnablePriority153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIRUNNABLE
@@ -155,10 +157,11 @@ class PrioritySpinner final : public nsIRunnable, public nsIRunnablePriority {
   const TimeStamp mDeadline;
 };
 
-NS_IMPL_ISUPPORTS(PrioritySpinner, nsIRunnable, nsIRunnablePriority)
+NS_IMPL_ISUPPORTS(PrioritySpinner, nsIRunnable, nsIRunnablePriority,
+                  nsIRunnablePriority153)
 
 NS_IMETHODIMP PrioritySpinner::GetPriority(uint32_t* aPriority) {
-  *aPriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+  *aPriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   return NS_OK;
 }
 

@@ -105,7 +105,7 @@ void NativeThreadHandle::CancelBlockingIO(Monitor&) {}
 
 CacheIOThread* CacheIOThread::sSelf = nullptr;
 
-NS_IMPL_ISUPPORTS(CacheIOThread, nsIThreadObserver)
+NS_IMPL_ISUPPORTS(CacheIOThread, nsIThreadObserver, nsIThreadObserver153)
 
 CacheIOThread::CacheIOThread() {
   for (auto& item : mQueueLength) {
@@ -122,7 +122,7 @@ CacheIOThread::~CacheIOThread() {
   }
 
   if (mXPCOMThread) {
-    nsIThread* thread = mXPCOMThread;
+    nsIThread153* thread = mXPCOMThread;
     thread->Release();
   }
 
@@ -321,7 +321,7 @@ void CacheIOThread::ThreadFunc(void* aClosure) {
 
 void CacheIOThread::ThreadFunc() {
   char stackTop;
-  nsCOMPtr<nsIThreadInternal> threadInternal;
+  nsCOMPtr<nsIThreadInternal153> threadInternal;
 
   {
     MonitorAutoLock lock(mMonitor);
@@ -331,7 +331,7 @@ void CacheIOThread::ThreadFunc() {
 
     auto queue =
         MakeRefPtr<ThreadEventQueue>(MakeUnique<mozilla::EventQueue>());
-    nsCOMPtr<nsIThread> xpcomThread =
+    nsCOMPtr<nsIThread153> xpcomThread =
         nsThreadManager::get().CreateCurrentThread(queue);
 
     profiler_register_thread("Cache2 I/O", &stackTop);
@@ -340,7 +340,7 @@ void CacheIOThread::ThreadFunc() {
     if (threadInternal) threadInternal->SetObserver(this);
 
     mXPCOMThread = xpcomThread.forget().take();
-    nsCOMPtr<nsIThread> thread = NS_GetCurrentThread();
+    nsCOMPtr<nsIThread153> thread = NS_GetCurrentThread();
 
     lock.NotifyAll();
 
@@ -486,12 +486,12 @@ NS_IMETHODIMP CacheIOThread::OnDispatchedEvent() {
   return NS_OK;
 }
 
-NS_IMETHODIMP CacheIOThread::OnProcessNextEvent(nsIThreadInternal* thread,
+NS_IMETHODIMP CacheIOThread::OnProcessNextEvent(nsIThreadInternal153* thread,
                                                 bool mayWait) {
   return NS_OK;
 }
 
-NS_IMETHODIMP CacheIOThread::AfterProcessNextEvent(nsIThreadInternal* thread,
+NS_IMETHODIMP CacheIOThread::AfterProcessNextEvent(nsIThreadInternal153* thread,
                                                    bool eventWasProcessed) {
   return NS_OK;
 }

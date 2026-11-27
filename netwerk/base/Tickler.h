@@ -79,7 +79,7 @@ class Tickler final : public SupportsThreadSafeWeakPtr<Tickler> {
   friend class SupportsThreadSafeWeakPtr<Tickler>;
   friend class TicklerTimer;
   Mutex mLock;
-  nsCOMPtr<nsIThread> mThread MOZ_GUARDED_BY(mLock);
+  nsCOMPtr<nsIThread153> mThread MOZ_GUARDED_BY(mLock);
   nsCOMPtr<nsITimer> mTimer MOZ_GUARDED_BY(mLock);
   nsCOMPtr<nsIPrefBranch> mPrefs MOZ_GUARDED_BY(mLock);
 

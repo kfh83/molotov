@@ -61,7 +61,7 @@ TEST(DelayedRunnable, TaskQueueShutdownLeak)
 TEST(DelayedRunnable, nsThreadShutdownLeak)
 {
   Atomic<bool> active{false};
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   ASSERT_EQ(NS_NewNamedThread("Test Thread", getter_AddRefs(thread)), NS_OK);
   thread->DelayedDispatch(
       NS_NewRunnableFunction(__func__, [release = ReleaseDetector(&active)] {}),
@@ -105,11 +105,11 @@ TEST(DelayedRunnable, BackgroundTaskQueueShutdownTask)
  */
 TEST(DelayedRunnable, nsThreadShutdownTask)
 {
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   ASSERT_EQ(NS_NewNamedThread("Test Thread", getter_AddRefs(thread)), NS_OK);
 
   // Leak the thread, so it gets cleaned up by xpcom-shutdown.
-  nsIThread* t = thread.forget().take();
+  nsIThread153* t = thread.forget().take();
   (void)t;
 }
 

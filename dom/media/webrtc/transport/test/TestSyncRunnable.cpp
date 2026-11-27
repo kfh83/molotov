@@ -9,7 +9,7 @@
 
 using namespace mozilla;
 
-nsIThread* gThread = nullptr;
+nsIThread153* gThread = nullptr;
 
 class TestRunnable : public Runnable {
  public:

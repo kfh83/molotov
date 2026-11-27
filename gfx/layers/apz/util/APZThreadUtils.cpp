@@ -57,7 +57,7 @@ void APZThreadUtils::AssertOnControllerThread() {
 
 /*static*/
 void APZThreadUtils::RunOnControllerThread(
-    RefPtr<Runnable>&& aTask, nsIEventTarget::DispatchFlags flags) {
+    RefPtr<Runnable>&& aTask, nsIEventTarget153::DispatchFlags flags) {
   RefPtr<nsISerialEventTarget> thread;
   {
     StaticMutexAutoLock lock(sControllerThreadMutex);

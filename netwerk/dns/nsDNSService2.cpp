@@ -735,7 +735,7 @@ already_AddRefed<nsIDNSService> GetOrInitDNSService() {
   };
   if (!NS_IsMainThread()) {
     // Forward to the main thread synchronously.
-    RefPtr<nsIThread> mainThread = do_GetMainThread();
+    RefPtr<nsIThread153> mainThread = do_GetMainThread();
     if (!mainThread) {
       return nullptr;
     }

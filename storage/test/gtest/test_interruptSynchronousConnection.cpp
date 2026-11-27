@@ -28,7 +28,7 @@ class SynchronousConnectionInterruptionTest : public ::testing::Test {
 
   nsCOMPtr<mozIStorageConnection> mConnection;
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 
   mozilla::Atomic<nsresult> mRv = mozilla::Atomic<nsresult>(NS_ERROR_FAILURE);
 

@@ -17,7 +17,8 @@ namespace TestStopGapEventTarget {
 
 static void Enqueue(nsIEventTarget* target, std::function<void()>&& aCallable) {
   nsresult rv = target->Dispatch(
-      NS_NewRunnableFunction("SGQ GTest", std::move(aCallable)));
+      NS_NewRunnableFunction("SGQ GTest", std::move(aCallable)),
+      NS_DISPATCH_NORMAL);
   MOZ_ALWAYS_TRUE(NS_SUCCEEDED(rv));
 }
 

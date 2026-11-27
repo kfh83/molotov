@@ -15,7 +15,7 @@
 
 class nsIEventTarget;
 class nsISerialEventTarget;
-class nsIThreadObserver;
+class nsIThreadObserver153;
 
 namespace mozilla {
 
@@ -73,13 +73,13 @@ class SynchronizedEventQueue : public ThreadTargetSink {
   // called on the thread that processes events. GetObserver can be called from
   // any thread. GetObserverOnThread must be used from the thread that processes
   // events; it does not acquire a lock.
-  virtual already_AddRefed<nsIThreadObserver> GetObserver() = 0;
-  virtual already_AddRefed<nsIThreadObserver> GetObserverOnThread() = 0;
-  virtual void SetObserver(nsIThreadObserver* aObserver) = 0;
+  virtual already_AddRefed<nsIThreadObserver153> GetObserver() = 0;
+  virtual already_AddRefed<nsIThreadObserver153> GetObserverOnThread() = 0;
+  virtual void SetObserver(nsIThreadObserver153* aObserver) = 0;
 
-  void AddObserver(nsIThreadObserver* aObserver);
-  void RemoveObserver(nsIThreadObserver* aObserver);
-  const nsTObserverArray<nsCOMPtr<nsIThreadObserver>>& EventObservers();
+  void AddObserver(nsIThreadObserver153* aObserver);
+  void RemoveObserver(nsIThreadObserver153* aObserver);
+  const nsTObserverArray<nsCOMPtr<nsIThreadObserver153>>& EventObservers();
 
   size_t SizeOfExcludingThis(mozilla::MallocSizeOf aMallocSizeOf) override {
     // Normally we'd return
@@ -121,7 +121,7 @@ class SynchronizedEventQueue : public ThreadTargetSink {
   virtual ~SynchronizedEventQueue() = default;
 
  private:
-  nsTObserverArray<nsCOMPtr<nsIThreadObserver>> mEventObservers;
+  nsTObserverArray<nsCOMPtr<nsIThreadObserver153>> mEventObservers;
 };
 
 }  // namespace mozilla

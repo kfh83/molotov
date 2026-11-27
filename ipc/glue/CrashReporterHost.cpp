@@ -120,7 +120,7 @@ void CrashReporterHost::RecordCrash(GeckoProcessType aProcessType,
           CrashReporterHost::RecordCrash(aProcessType, aCrashType,
                                          aChildDumpID);
         });
-    RefPtr<nsIThread> mainThread = do_GetMainThread();
+    RefPtr<nsIThread153> mainThread = do_GetMainThread();
     SyncRunnable::DispatchToThread(mainThread, runnable);
     return;
   }

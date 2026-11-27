@@ -86,7 +86,7 @@ ThreadedDriver::ThreadedDriver(GraphInterface* aGraphInterface,
 class MediaTrackGraphShutdownThreadRunnable : public Runnable {
  public:
   explicit MediaTrackGraphShutdownThreadRunnable(
-      already_AddRefed<nsIThread> aThread)
+      already_AddRefed<nsIThread153> aThread)
       : Runnable("MediaTrackGraphShutdownThreadRunnable"), mThread(aThread) {}
   NS_IMETHOD Run() override {
     TRACE("MediaTrackGraphShutdownThreadRunnable");
@@ -99,7 +99,7 @@ class MediaTrackGraphShutdownThreadRunnable : public Runnable {
   }
 
  private:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 ThreadedDriver::~ThreadedDriver() {
@@ -269,8 +269,8 @@ OfflineClockDriver::OfflineClockDriver(GraphInterface* aGraphInterface,
 OfflineClockDriver::~OfflineClockDriver() = default;
 
 void OfflineClockDriver::RunThread() {
-  nsCOMPtr<nsIThreadInternal> threadInternal = do_QueryInterface(mThread);
-  nsCOMPtr<nsIThreadObserver> observer = do_QueryInterface(Graph());
+  nsCOMPtr<nsIThreadInternal153> threadInternal = do_QueryInterface(mThread);
+  nsCOMPtr<nsIThreadObserver153> observer = do_QueryInterface(Graph());
   threadInternal->SetObserver(observer);
 
   ThreadedDriver::RunThread();

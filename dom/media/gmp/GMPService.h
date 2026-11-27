@@ -21,7 +21,7 @@
 class nsIAsyncShutdownClient;
 class nsIRunnable;
 class nsISerialEventTarget;
-class nsIThread;
+class nsIThread153;
 
 template <class>
 struct already_AddRefed;
@@ -61,8 +61,8 @@ class GeckoMediaPluginService : public mozIGeckoMediaPluginService,
 #endif
 
   // mozIGeckoMediaPluginService
-  NS_IMETHOD GetThread(nsIThread** aThread) override MOZ_EXCLUDES(mMutex);
-  nsresult GetThreadLocked(nsIThread** aThread) MOZ_REQUIRES(mMutex);
+  NS_IMETHOD GetThread(nsIThread153** aThread) override MOZ_EXCLUDES(mMutex);
+  nsresult GetThreadLocked(nsIThread153** aThread) MOZ_REQUIRES(mMutex);
   NS_IMETHOD GetGMPVideoDecoder(
       GMPCrashHelper* aHelper, nsTArray<nsCString>* aTags,
       const nsACString& aNodeId,
@@ -100,11 +100,12 @@ class GeckoMediaPluginService : public mozIGeckoMediaPluginService,
       GMPCrashHelper* aHelper, const NodeIdVariant& aNodeIdVariant,
       const nsACString& aAPI, const nsTArray<nsCString>& aTags) = 0;
 
-  nsresult GMPDispatch(nsIRunnable* event, nsIEventTarget::DispatchFlags flags =
-                                               NS_DISPATCH_NORMAL);
+  nsresult GMPDispatch(nsIRunnable* event,
+                       nsIEventTarget153::DispatchFlags flags =
+                           NS_DISPATCH_NORMAL);
   nsresult GMPDispatch(
       already_AddRefed<nsIRunnable> event,
-      nsIEventTarget::DispatchFlags flags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags flags = NS_DISPATCH_NORMAL);
   void ShutdownGMPThread();
 
   static nsCOMPtr<nsIAsyncShutdownClient> GetShutdownBarrier();
@@ -115,7 +116,7 @@ class GeckoMediaPluginService : public mozIGeckoMediaPluginService,
 
   const nsCOMPtr<nsISerialEventTarget> mMainThread;
 
-  nsCOMPtr<nsIThread> mGMPThread MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIThread153> mGMPThread MOZ_GUARDED_BY(mMutex);
   bool mGMPThreadShutdown MOZ_GUARDED_BY(mMutex);
   bool mShuttingDownOnGMPThread;
   Atomic<bool> mXPCOMWillShutdown;

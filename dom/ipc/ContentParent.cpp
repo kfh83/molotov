@@ -1732,7 +1732,7 @@ bool ContentParent::ShutDownProcess(ShutDownMethod aMethod) {
         if (StaticPrefs::threads_use_low_power_enabled() &&
             StaticPrefs::
                 threads_lower_mainthread_priority_in_background_enabled()) {
-          SetMainThreadQoSPriority(nsIThread::QOS_PRIORITY_NORMAL);
+          SetMainThreadQoSPriority(nsIThread153::QOS_PRIORITY_NORMAL);
         }
 
         // Send the shutdown message with normal priority.
@@ -5998,7 +5998,7 @@ void ContentParent::CancelContentJSExecutionIfRunning(
 }
 
 void ContentParent::SetMainThreadQoSPriority(
-    nsIThread::QoSPriority aQoSPriority) {
+    nsIThread153::QoSPriority aQoSPriority) {
   if (!mHangMonitorActor) {
     return;
   }

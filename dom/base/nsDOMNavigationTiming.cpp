@@ -287,7 +287,7 @@ void nsDOMNavigationTiming::TTITimeout(nsITimer* aTimer) {
   MOZ_RELEASE_ASSERT(!mContentfulComposite.IsNull(),
                      "TTI timeout with no contentful-composite?");
 
-  nsCOMPtr<nsIThread> mainThread = do_GetMainThread();
+  nsCOMPtr<nsIThread153> mainThread = do_GetMainThread();
   TimeStamp lastLongTaskEnded;
   mainThread->GetLastLongNonIdleTaskEnd(&lastLongTaskEnded);
   // Window starts at mContentfulComposite; any long task before that is ignored
@@ -310,8 +310,8 @@ void nsDOMNavigationTiming::TTITimeout(nsITimer* aTimer) {
         TTITimeoutCallback, this,
         (TTI_WINDOW_SIZE_MS + 100) -
             delta.ToMilliseconds(),  // slightly after the window ends
-        nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
-        "nsDOMNavigationTiming::TTITimeout"_ns);
+        nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
+        "nsDOMNavigationTiming::TTITimeout");
     return;
   }
 
@@ -446,8 +446,8 @@ void nsDOMNavigationTiming::NotifyContentfulCompositeForRootContentDocument(
   // to FCP).
   mTTITimer->InitWithNamedFuncCallback(TTITimeoutCallback, this,
                                        TTI_WINDOW_SIZE_MS,
-                                       nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY,
-                                       "nsDOMNavigationTiming::TTITimeout"_ns);
+                                       nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY,
+                                       "nsDOMNavigationTiming::TTITimeout");
 
   if (mDocShellHasBeenActiveSinceNavigationStart) {
     glean::performance_time::to_first_contentful_paint.AccumulateRawDuration(

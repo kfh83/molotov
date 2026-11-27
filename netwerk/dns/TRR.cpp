@@ -48,20 +48,20 @@ namespace mozilla {
 namespace net {
 
 NS_IMPL_ISUPPORTS_INHERITED(TRR, Runnable, nsIStreamListener, nsITimerCallback,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 NS_IMETHODIMP
 TRR::GetPriority(uint32_t* aPriority) {
   if (StaticPrefs::network_trr_high_priority_events()) {
-    *aPriority = nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+    *aPriority = nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
   } else {
-    *aPriority = nsIRunnablePriority::PRIORITY_NORMAL;
+    *aPriority = nsIRunnablePriority153::PRIORITY_NORMAL;
   }
   return NS_OK;
 }
 
 // static
-already_AddRefed<nsIEventTarget> TRR::DefaultTarget() {
+already_AddRefed<nsIEventTarget153> TRR::DefaultTarget() {
   if (!TRRService::Get()) {
     return nullptr;
   }
@@ -101,7 +101,7 @@ TRR::TRR(AHostResolver* aResolver, nsHostRecord* aRec, nsCString& aHost,
 // to verify a domain
 TRR::TRR(AHostResolver* aResolver, nsACString& aHost, enum TrrType aType,
          const nsACString& aOriginSuffix, bool aPB, bool aUseFreshConnection,
-         nsIEventTarget* aTarget)
+         nsIEventTarget153* aTarget)
     : mozilla::Runnable("TRR"),
       mHost(aHost),
       mRec(nullptr),

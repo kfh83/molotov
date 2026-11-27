@@ -30,7 +30,7 @@ use std::{cell::Cell, fmt};
 use xpcom::{
     interfaces::{
         nsIBits, nsIBitsCallback, nsILoadGroup, nsIProgressEventSink, nsIRequestObserver,
-        nsISupports, nsIThread, nsLoadFlags,
+        nsISupports, nsIThread153, nsLoadFlags,
     },
     xpcom, xpcom_method, RefPtr, XpCom,
 };
@@ -102,7 +102,7 @@ pub struct BitsRequest {
     // to represent no error, or Some(i32) for BITS HRESULT errors.
     download_status_error_code: Cell<Option<i32>>,
     // This option will be None only after OnStopRequest has been fired.
-    monitor_thread: Cell<Option<RefPtr<nsIThread>>>,
+    monitor_thread: Cell<Option<RefPtr<nsIThread153>>>,
     monitor_timeout_ms: u32,
     observer: RefPtr<nsIRequestObserver>,
     // started indicates whether or not OnStartRequest has been fired.
@@ -179,7 +179,7 @@ impl BitsRequest {
         Ok(request)
     }
 
-    pub fn get_monitor_thread(&self) -> Option<RefPtr<nsIThread>> {
+    pub fn get_monitor_thread(&self) -> Option<RefPtr<nsIThread153>> {
         let monitor_thread = self.monitor_thread.take();
         self.monitor_thread.set(monitor_thread.clone());
         monitor_thread

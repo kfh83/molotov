@@ -74,7 +74,7 @@ class TRRService : public TRRServiceBase,
   bool ParentalControlEnabled() const { return mParentalControlEnabled; }
 
   nsresult DispatchTRRRequest(TRR* aTrrRequest);
-  already_AddRefed<nsIThread> TRRThread();
+  already_AddRefed<nsIThread153> TRRThread();
   bool IsOnTRRThread();
 
   bool IsUsingAutoDetectedURL() { return mURISetByDetection; }
@@ -132,8 +132,9 @@ class TRRService : public TRRServiceBase,
 
   void RebuildSuffixList(nsTArray<nsCString>&& aSuffixList);
 
-  already_AddRefed<nsIThread> TRRThread_locked();
-  already_AddRefed<nsIEventTarget> MainThreadOrTRRTarget(bool aWithLock = true);
+  already_AddRefed<nsIThread153> TRRThread_locked();
+  already_AddRefed<nsIEventTarget153> MainThreadOrTRRTarget(
+      bool aWithLock = true);
 
   // This method will process the URI and try to set mPrivateURI to that value.
   // Will return true if performed the change (if the value was different)

@@ -31,12 +31,12 @@ ChildProfilerController::ChildProfilerController()
 }
 
 void ChildProfilerController::Init(Endpoint<PProfilerChild>&& aEndpoint) {
-  RefPtr<nsIThread> newProfilerChildThread;
+  RefPtr<nsIThread153> newProfilerChildThread;
   if (NS_SUCCEEDED(NS_NewNamedThread("ProfilerChild",
                                      getter_AddRefs(newProfilerChildThread)))) {
     {
       auto lock = mThread.Lock();
-      RefPtr<nsIThread>& lockedmThread = lock.ref();
+      RefPtr<nsIThread153>& lockedmThread = lock.ref();
       MOZ_ASSERT(!lockedmThread, "There is already a ProfilerChild thread");
       // Copy ref'd ptr into mThread. Don't move/swap, so that
       // newProfilerChildThread can be used below.
@@ -67,10 +67,10 @@ void ChildProfilerController::ShutdownAndMaybeGrabShutdownProfileFirst(
   // First, get the owning reference out of mThread, so it cannot be used in
   // ChildProfilerController after this (including re-entrantly during the
   // profilerChildThread->Shutdown() inner event loop below).
-  RefPtr<nsIThread> profilerChildThread;
+  RefPtr<nsIThread153> profilerChildThread;
   {
     auto lock = mThread.Lock();
-    RefPtr<nsIThread>& lockedmThread = lock.ref();
+    RefPtr<nsIThread153>& lockedmThread = lock.ref();
     lockedmThread.swap(profilerChildThread);
   }
   if (profilerChildThread) {
@@ -112,7 +112,7 @@ ChildProfilerController::~ChildProfilerController() {
 #ifdef DEBUG
   {
     auto lock = mThread.Lock();
-    RefPtr<nsIThread>& lockedmThread = lock.ref();
+    RefPtr<nsIThread153>& lockedmThread = lock.ref();
     MOZ_ASSERT(
         !lockedmThread,
         "Please call Shutdown before destroying ChildProfilerController");
@@ -125,7 +125,7 @@ void ChildProfilerController::SetupProfilerChild(
     Endpoint<PProfilerChild>&& aEndpoint) {
   {
     auto lock = mThread.Lock();
-    RefPtr<nsIThread>& lockedmThread = lock.ref();
+    RefPtr<nsIThread153>& lockedmThread = lock.ref();
     // We should be on the ProfilerChild thread. In rare cases, we could already
     // be in shutdown, in which case mThread is null; we still need to continue,
     // so that ShutdownProfilerChild can work on a valid mProfilerChild.

@@ -34,7 +34,7 @@ class StopGapEventTarget final : public nsISerialEventTarget {
   virtual ~StopGapEventTarget();
   typedef struct TaskStruct {
     nsCOMPtr<nsIRunnable> event;
-    nsIEventTarget::DispatchFlags flags;
+    nsIEventTarget153::DispatchFlags flags;
   } TaskStruct;
 
   Mutex mMutex;

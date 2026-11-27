@@ -47,7 +47,7 @@ class APZThreadUtils {
    */
   static void RunOnControllerThread(
       RefPtr<Runnable>&& aTask,
-      nsIEventTarget::DispatchFlags flags = nsIEventTarget::DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags flags = nsIEventTarget153::DISPATCH_NORMAL);
 
   /**
    * Get the controller thread.

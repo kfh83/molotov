@@ -48,7 +48,7 @@ nsresult SyncApplyUpdates(TableUpdateArray& aUpdates) {
     }
   });
 
-  nsCOMPtr<nsIThread> testingThread;
+  nsCOMPtr<nsIThread153> testingThread;
   NS_NewNamedThread("ApplyUpdates", getter_AddRefs(testingThread));
   if (!testingThread) {
     return NS_ERROR_FAILURE;

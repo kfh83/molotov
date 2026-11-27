@@ -22,10 +22,10 @@
 using namespace mozilla;
 using namespace mozilla::gmp;
 
-static already_AddRefed<nsIThread> GetGMPThread() {
+static already_AddRefed<nsIThread153> GetGMPThread() {
   RefPtr<GeckoMediaPluginService> service =
       GeckoMediaPluginService::GetGeckoMediaPluginService();
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   EXPECT_NS_SUCCEEDED(service->GetThread(getter_AddRefs(thread)));
   return thread.forget();
 }
@@ -99,7 +99,7 @@ class GMPShutdownObserver : public nsIRunnable, public nsIObserver {
     EXPECT_TRUE(observerService);
     observerService->AddObserver(this, "gmp-shutdown", false);
 
-    nsCOMPtr<nsIThread> thread(GetGMPThread());
+    nsCOMPtr<nsIThread153> thread(GetGMPThread());
     thread->Dispatch(mShutdownTask, NS_DISPATCH_NORMAL);
     return NS_OK;
   }
@@ -112,7 +112,7 @@ class GMPShutdownObserver : public nsIRunnable, public nsIObserver {
           mozilla::services::GetObserverService();
       EXPECT_TRUE(observerService);
       observerService->RemoveObserver(this, "gmp-shutdown");
-      nsCOMPtr<nsIThread> thread(GetGMPThread());
+      nsCOMPtr<nsIThread153> thread(GetGMPThread());
       thread->Dispatch(mContinuation, NS_DISPATCH_NORMAL);
     }
     return NS_OK;
@@ -146,7 +146,7 @@ class NotifyObserversTask : public Runnable {
 class ClearCDMStorageTask : public nsIRunnable, public nsIObserver {
  public:
   ClearCDMStorageTask(already_AddRefed<nsIRunnable> Continuation,
-                      nsIThread* aTarget, PRTime aSince)
+                      nsIThread153* aTarget, PRTime aSince)
       : mContinuation(Continuation), mTarget(aTarget), mSince(aSince) {}
 
   NS_DECL_THREADSAFE_ISUPPORTS
@@ -183,14 +183,14 @@ class ClearCDMStorageTask : public nsIRunnable, public nsIObserver {
  private:
   virtual ~ClearCDMStorageTask() = default;
   nsCOMPtr<nsIRunnable> mContinuation;
-  nsCOMPtr<nsIThread> mTarget;
+  nsCOMPtr<nsIThread153> mTarget;
   const PRTime mSince;
 };
 
 NS_IMPL_ISUPPORTS(ClearCDMStorageTask, nsIRunnable, nsIObserver)
 
 static void ClearCDMStorage(already_AddRefed<nsIRunnable> aContinuation,
-                            nsIThread* aTarget, PRTime aSince = -1) {
+                            nsIThread153* aTarget, PRTime aSince = -1) {
   RefPtr<ClearCDMStorageTask> task(
       new ClearCDMStorageTask(std::move(aContinuation), aTarget, aSince));
   SchedulerGroup::Dispatch(task.forget());
@@ -200,7 +200,7 @@ static void SimulatePBModeExit() {
   NS_DispatchAndSpinEventLoopUntilComplete(
       "SimulatePBModeExit"_ns, GetMainThreadSerialEventTarget(),
       MakeAndAddRef<NotifyObserversTask>("last-pb-context-exited"));
-  nsCOMPtr<nsIThread> thread(GetGMPThread());
+  nsCOMPtr<nsIThread153> thread(GetGMPThread());
   NS_DispatchAndSpinEventLoopUntilComplete(
       "ClearedPBContext"_ns, thread, NS_NewRunnableFunction(__func__, [] {}));
 }
@@ -289,10 +289,10 @@ static void AssertIsOnGMPThread() {
   RefPtr<GeckoMediaPluginService> service =
       GeckoMediaPluginService::GetGeckoMediaPluginService();
   MOZ_RELEASE_ASSERT(service);
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   service->GetThread(getter_AddRefs(thread));
   MOZ_RELEASE_ASSERT(thread);
-  nsCOMPtr<nsIThread> currentThread;
+  nsCOMPtr<nsIThread153> currentThread;
   nsresult rv = NS_GetCurrentThread(getter_AddRefs(currentThread));
   MOZ_RELEASE_ASSERT(NS_SUCCEEDED(rv));
   MOZ_RELEASE_ASSERT(currentThread == thread);
@@ -303,7 +303,7 @@ class CDMStorageTest {
 
   void DoTest(void (CDMStorageTest::*aTestMethod)()) {
     EnsureNSSInitializedChromeOrContent();
-    nsCOMPtr<nsIThread> thread(GetGMPThread());
+    nsCOMPtr<nsIThread153> thread(GetGMPThread());
     ClearCDMStorage(
         NewRunnableMethod("CDMStorageTest::DoTest", this, aTestMethod), thread);
     AwaitFinished();
@@ -351,7 +351,7 @@ class CDMStorageTest {
     EXPECT_TRUE(!PBnodeId1.Equals(nodeId1));
     EXPECT_TRUE(!PBnodeId2.Equals(nodeId2));
 
-    nsCOMPtr<nsIThread> thread(GetGMPThread());
+    nsCOMPtr<nsIThread153> thread(GetGMPThread());
     ClearCDMStorage(NewRunnableMethod<nsCString>(
                         "CDMStorageTest::TestGetNodeId_Continuation", this,
                         &CDMStorageTest::TestGetNodeId_Continuation, nodeId1),
@@ -517,7 +517,7 @@ class CDMStorageTest {
     service->ForgetThisSiteNative(
         NS_ConvertUTF8toUTF16(aSiteInfo->siteToForget), aSiteInfo->mPattern);
 
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     service->GetThread(getter_AddRefs(thread));
 
     nsCOMPtr<nsIRunnable> r = NewRunnableMethod<UniquePtr<NodeInfo>&&>(
@@ -681,7 +681,7 @@ class CDMStorageTest {
     service->ForgetThisBaseDomain(
         NS_ConvertUTF8toUTF16(aSiteInfo->baseDomainToForget));
 
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     service->GetThread(getter_AddRefs(thread));
 
     nsCOMPtr<nsIRunnable> r =
@@ -848,7 +848,7 @@ class CDMStorageTest {
     nsCOMPtr<nsIRunnable> r = NewRunnableMethod(
         "CDMStorageTest::TestClearRecentHistory_CheckEmpty", this,
         &CDMStorageTest::TestClearRecentHistory_CheckEmpty);
-    nsCOMPtr<nsIThread> t(GetGMPThread());
+    nsCOMPtr<nsIThread153> t(GetGMPThread());
     ClearCDMStorage(r.forget(), t, f.GetResult());
   }
 
@@ -860,7 +860,7 @@ class CDMStorageTest {
     nsCOMPtr<nsIRunnable> r = NewRunnableMethod(
         "CDMStorageTest::TestClearRecentHistory_CheckEmpty", this,
         &CDMStorageTest::TestClearRecentHistory_CheckEmpty);
-    nsCOMPtr<nsIThread> t(GetGMPThread());
+    nsCOMPtr<nsIThread153> t(GetGMPThread());
     ClearCDMStorage(r.forget(), t, f.GetResult());
   }
 
@@ -872,7 +872,7 @@ class CDMStorageTest {
     nsCOMPtr<nsIRunnable> r = NewRunnableMethod(
         "CDMStorageTest::TestClearRecentHistory_CheckNonEmpty", this,
         &CDMStorageTest::TestClearRecentHistory_CheckNonEmpty);
-    nsCOMPtr<nsIThread> t(GetGMPThread());
+    nsCOMPtr<nsIThread153> t(GetGMPThread());
     ClearCDMStorage(r.forget(), t, f.GetResult() + 1);
   }
 

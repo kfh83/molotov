@@ -376,7 +376,8 @@ void WebrtcTCPSocketTestInputStream::DoCallback() {
         NewRunnableMethod<const nsCOMPtr<nsIInputStreamCallback>&>(
             "WebrtcTCPSocketTestInputStream::DoCallback", this,
             &WebrtcTCPSocketTestInputStream::CallCallback,
-            std::move(mCallback)));
+            std::move(mCallback)),
+        NS_DISPATCH_NORMAL);
 
     mCallbackTarget = nullptr;
   }
@@ -481,7 +482,8 @@ void WebrtcTCPSocketTestOutputStream::DoCallback() {
         NewRunnableMethod<const nsCOMPtr<nsIOutputStreamCallback>&>(
             "WebrtcTCPSocketTestOutputStream::CallCallback", this,
             &WebrtcTCPSocketTestOutputStream::CallCallback,
-            std::move(mCallback)));
+            std::move(mCallback)),
+        NS_DISPATCH_NORMAL);
 
     mCallbackTarget = nullptr;
   }
@@ -550,7 +552,7 @@ class WebrtcTCPSocketTest : public MtransportTest {
   std::string ReadDataAsString();
   std::string GetDataLarge();
 
-  nsCOMPtr<nsIEventTarget> mSocketThread;
+  nsCOMPtr<nsIEventTarget153> mSocketThread;
 
   nsCOMPtr<nsISocketTransport> mSocketTransport;
   RefPtr<WebrtcTCPSocketTestInputStream> mInputStream;

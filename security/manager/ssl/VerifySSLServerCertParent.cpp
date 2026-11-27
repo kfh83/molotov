@@ -181,7 +181,8 @@ bool VerifySSLServerCertParent::Dispatch(
                   ("VerifySSLServerCertParent::Dispatch - "
                    "SSLServerCertVerificationJob::Dispatch failed on STS"));
         }
-      }));
+      }),
+      NS_DISPATCH_NORMAL);
   if (NS_FAILED(rv)) {
     MOZ_LOG(
         gPIPNSSLog, LogLevel::Debug,

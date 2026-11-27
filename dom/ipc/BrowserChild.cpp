@@ -251,8 +251,10 @@ bool BrowserChild::UpdateFrame(const RepaintRequest& aRequest) {
   return true;
 }
 
-class BrowserChild::DelayedDeleteRunnable final : public Runnable,
-                                                  public nsIRunnablePriority {
+class BrowserChild::DelayedDeleteRunnable final
+    : public Runnable,
+      public nsIRunnablePriority,
+      public nsIRunnablePriority153 {
   RefPtr<BrowserChild> mBrowserChild;
 
   // In order to try that this runnable runs after everything that could
@@ -276,7 +278,7 @@ class BrowserChild::DelayedDeleteRunnable final : public Runnable,
   }
 
   NS_IMETHOD GetPriority(uint32_t* aPriority) override {
-    *aPriority = nsIRunnablePriority::PRIORITY_NORMAL;
+    *aPriority = nsIRunnablePriority153::PRIORITY_NORMAL;
     return NS_OK;
   }
 
@@ -303,7 +305,7 @@ class BrowserChild::DelayedDeleteRunnable final : public Runnable,
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(BrowserChild::DelayedDeleteRunnable, Runnable,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 namespace {
 std::map<TabId, RefPtr<BrowserChild>>& NestedBrowserChildMap() {

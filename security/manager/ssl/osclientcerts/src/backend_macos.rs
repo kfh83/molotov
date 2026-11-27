@@ -23,7 +23,7 @@ use std::collections::BTreeMap;
 use std::convert::TryInto;
 use std::os::raw::c_void;
 use std::time::{Duration, Instant};
-use xpcom::interfaces::nsIEventTarget;
+use xpcom::interfaces::nsIEventTarget153;
 use xpcom::{RefPtr, XpCom};
 
 // Normally we would generate this with a build script, but macos is
@@ -416,7 +416,7 @@ impl<'a> SignParams<'a> {
 /// Helper struct to hold onto OS-specific handles that must only be used on a particular thread.
 struct ThreadSpecificHandles {
     /// The only thread that these handles may be used on.
-    thread: RefPtr<nsIEventTarget>,
+    thread: RefPtr<nsIEventTarget153>,
     /// OS handle on a certificate and corresponding private key.
     identity: Option<SecIdentity>,
     /// OS handle on a private key.
@@ -424,7 +424,7 @@ struct ThreadSpecificHandles {
 }
 
 impl ThreadSpecificHandles {
-    fn new(identity: SecIdentity, thread: &nsIEventTarget) -> ThreadSpecificHandles {
+    fn new(identity: SecIdentity, thread: &nsIEventTarget153) -> ThreadSpecificHandles {
         ThreadSpecificHandles {
             thread: RefPtr::new(thread),
             identity: Some(identity),
@@ -560,7 +560,7 @@ pub struct Key {
 }
 
 impl Key {
-    fn new(identity: &SecIdentity, thread: &nsIEventTarget) -> Result<Key, Error> {
+    fn new(identity: &SecIdentity, thread: &nsIEventTarget153) -> Result<Key, Error> {
         let certificate = sec_identity_copy_certificate(identity)?;
         let der = sec_certificate_copy_data(&certificate)?;
         let key = SECURITY_FRAMEWORK.sec_certificate_copy_key(&certificate)?;
@@ -704,7 +704,7 @@ fn get_issuers(identity: &SecIdentity) -> Result<Vec<SecCertificate>, Error> {
 pub struct Backend {
     /// A background thread that all OS API calls will be done on. This is to prevent issues with
     /// modules or implementations using thread-local state.
-    thread: RefPtr<nsIEventTarget>,
+    thread: RefPtr<nsIEventTarget153>,
     /// The last time a call to `find_objects` finished, to avoid searching for objects more than
     /// once every 3 seconds.
     last_scan_finished: Option<Instant>,
@@ -717,7 +717,7 @@ impl Backend {
         })?;
         Ok(Backend {
             thread: thread
-                .query_interface::<nsIEventTarget>()
+                .query_interface::<nsIEventTarget153>()
                 .ok_or(error_here!(ErrorType::LibraryFailure))?,
             last_scan_finished: None,
         })
@@ -776,7 +776,7 @@ impl ClientCertsBackend for Backend {
     }
 }
 
-fn find_objects(thread: &nsIEventTarget) -> Result<(Vec<CryptokiCert>, Vec<Key>), Error> {
+fn find_objects(thread: &nsIEventTarget153) -> Result<(Vec<CryptokiCert>, Vec<Key>), Error> {
     let mut certs = Vec::new();
     let mut keys = Vec::new();
     let identities = unsafe {

@@ -13,11 +13,122 @@
 class nsITargetShutdownTask;
 %}
 
-native alreadyAddRefed_nsIRunnable(already_AddRefed<nsIRunnable>);
+[ptrsized] native alreadyAddRefed_nsIRunnable(already_AddRefed<nsIRunnable>);
 [ptr] native nsITargetShutdownTask(nsITargetShutdownTask);
 
-[builtinclass, scriptable, rust_sync, uuid(a03b8b63-af8b-4164-b0e5-c41e8b2b7cfa)]
+[scriptable, uuid(88145945-3278-424e-9f37-d874cbdd9f6f)]
 interface nsIEventTarget : nsISupports
+{
+  /* until we can get rid of all uses, keep the non-alreadyAddRefed<> version */
+%{C++
+    nsresult Dispatch(nsIRunnable* aEvent, uint32_t aFlags) {
+      return Dispatch(nsCOMPtr<nsIRunnable>(aEvent).forget(), aFlags);
+    }
+%}
+
+  /**
+   * This flag specifies the default mode of event dispatch, whereby the event
+   * is simply queued for later processing.  When this flag is specified,
+   * dispatch returns immediately after the event is queued.
+   */
+  const unsigned long DISPATCH_NORMAL = 0;
+
+  /**
+   * This flag specifies the synchronous mode of event dispatch, in which the
+   * dispatch method does not return until the event has been processed.
+   *
+   * NOTE: passing this flag to dispatch may have the side-effect of causing
+   * other events on the current thread to be processed while waiting for the
+   * given event to be processed.
+   */
+  const unsigned long DISPATCH_SYNC = 1;
+
+  /**
+   * This flag specifies that the dispatch is occurring from a running event
+   * that was dispatched to the same event target, and that event is about to
+   * finish.
+   *
+   * A thread pool can use this as an optimization hint to not spin up
+   * another thread, since the current thread is about to become idle.
+   *
+   * These events are always async.
+   */
+  const unsigned long DISPATCH_AT_END = 2;
+
+  /**
+   * Check to see if this event target is associated with the current thread.
+   *
+   * @returns
+   *   A boolean value that if "true" indicates that events dispatched to this
+   *   event target will run on the current thread (i.e., the thread calling
+   *   this method).
+   */
+  boolean isOnCurrentThread();
+
+  /**
+   * Dispatch an event to this event target.  This function may be called from
+   * any thread, and it may be called re-entrantly.
+   *
+   * @param event
+   *   The alreadyAddRefed<> event to dispatch.
+   *   NOTE that the event will be leaked if it fails to dispatch.
+   * @param flags
+   *   The flags modifying event dispatch.  The flags are described in detail
+   *   below.
+   *
+   * @throws NS_ERROR_INVALID_ARG
+   *   Indicates that event is null.
+   * @throws NS_ERROR_UNEXPECTED
+   *   Indicates that the thread is shutting down and has finished processing
+   * events, so this event would never run and has not been dispatched.
+   */
+  [noscript, binaryname(Dispatch)] void dispatchFromC(in alreadyAddRefed_nsIRunnable event, in unsigned long flags);
+  /**
+   * Version of Dispatch to expose to JS, which doesn't require an alreadyAddRefed<>
+   * (it will be converted to that internally)
+   *
+   * @param event
+   *   The (raw) event to dispatch.
+   * @param flags
+   *   The flags modifying event dispatch.  The flags are described in detail
+   *   below.
+   *
+   * @throws NS_ERROR_INVALID_ARG
+   *   Indicates that event is null.
+   * @throws NS_ERROR_UNEXPECTED
+   *   Indicates that the thread is shutting down and has finished processing
+   * events, so this event would never run and has not been dispatched.
+   */
+  [binaryname(DispatchFromScript)] void dispatch(in nsIRunnable event, in unsigned long flags);
+  /**
+   * Dispatch an event to this event target, but do not run it before delay
+   * milliseconds have passed.  This function may be called from any thread.
+   *
+   * @param event
+   *   The alreadyAddrefed<> event to dispatch.
+   * @param delay
+   *   The delay (in ms) before running the event.  If event does not rise to
+   *   the top of the event queue before the delay has passed, it will be set
+   *   aside to execute once the delay has passed.  Otherwise, it will be
+   *   executed immediately.
+   *
+   * @throws NS_ERROR_INVALID_ARG
+   *   Indicates that event is null.
+   * @throws NS_ERROR_UNEXPECTED
+   *   Indicates that the thread is shutting down and has finished processing
+   * events, so this event would never run and has not been dispatched, or
+   * that delay is zero.
+   */
+  [noscript] void delayedDispatch(in alreadyAddRefed_nsIRunnable event, in unsigned long delay);
+};
+
+/**
+ * nsIEventTarget as later versions declare it. It derives from the 52
+ * nsIEventTarget so that every event target still converts to nsIEventTarget*
+ * in C++; isOnCurrentThread and delayedDispatch are inherited from it.
+ */
+[builtinclass, scriptable, rust_sync, uuid(71fac799-efa2-462b-ad62-d0c36771b9e6)]
+interface nsIEventTarget153 : nsIEventTarget
 {
   /**
    * Flags used to customize the behaviour of a `Dispatch` call.
@@ -130,11 +241,13 @@ public:
   // Infallible. Defined in nsThreadUtils.cpp. Delegates to
   // IsOnCurrentThreadInfallible when mThread is null.
   bool IsOnCurrentThread();
+  // Fallible version, declared by nsIEventTarget.
+  using nsIEventTarget::IsOnCurrentThread;
 
 protected:
   mozilla::Atomic<PRThread*> mThread;
 
-  nsIEventTarget() : mThread(nullptr) {}
+  nsIEventTarget153() : mThread(nullptr) {}
   %}
   // Note that this method is protected.  We define it through IDL, rather than
   // in a %{C++ block, to ensure that the correct method indices are recorded
@@ -143,9 +256,6 @@ protected:
   %{C++
 public:
   %}
-
-  // Fallible version of IsOnCurrentThread.
-  boolean isOnCurrentThread();
 
   /* until we can get rid of all uses, keep the non-alreadyAddRefed<> version */
 %{C++
@@ -172,8 +282,8 @@ public:
    *   Indicates that the thread is shutting down and has finished processing
    * events, so this event would never run and has not been dispatched.
    */
-  [noscript, binaryname(Dispatch)] void dispatchFromC(in alreadyAddRefed_nsIRunnable event,
-                                                      [default(DISPATCH_NORMAL)] in nsIEventTarget_DispatchFlags flags);
+  [noscript, binaryname(Dispatch)] void dispatchFromC153(in alreadyAddRefed_nsIRunnable event,
+                                                         [default(DISPATCH_NORMAL)] in nsIEventTarget153_DispatchFlags flags);
 
   /**
    * Version of Dispatch to expose to JS, which doesn't require an alreadyAddRefed<>
@@ -191,28 +301,7 @@ public:
    *   Indicates that the thread is shutting down and has finished processing
    * events, so this event would never run and has not been dispatched.
    */
-  [binaryname(DispatchFromScript)] void dispatch(in nsIRunnable event, in nsIEventTarget_DispatchFlags flags);
-
-  /**
-   * Dispatch an event to this event target, but do not run it before delay
-   * milliseconds have passed.  This function may be called from any thread.
-   *
-   * @param event
-   *   The alreadyAddrefed<> event to dispatch.
-   * @param delay
-   *   The delay (in ms) before running the event.  If event does not rise to
-   *   the top of the event queue before the delay has passed, it will be set
-   *   aside to execute once the delay has passed.  Otherwise, it will be
-   *   executed immediately.
-   *
-   * @throws NS_ERROR_INVALID_ARG
-   *   Indicates that event is null.
-   * @throws NS_ERROR_UNEXPECTED
-   *   Indicates that the thread is shutting down and has finished processing
-   *   events, so this event would never run and has not been dispatched, or
-   *   that delay is zero.
-   */
-  [noscript] void delayedDispatch(in alreadyAddRefed_nsIRunnable event, in unsigned long delay);
+  [binaryname(DispatchFromScript)] void dispatch153(in nsIRunnable event, in nsIEventTarget153_DispatchFlags flags);
 
   /**
    * Register an task to be run on this event target when it begins shutting
@@ -269,26 +358,58 @@ public:
   /**
    * Returns a FeatureFlags bitmask indicating supported features.
    */
-  [noscript, notxpcom] nsIEventTarget_FeatureFlags getFeatures();
+  [noscript, notxpcom] nsIEventTarget153_FeatureFlags getFeatures();
 
 };
 
 %{C++
 // convenient aliases:
-#define NS_DISPATCH_NORMAL nsIEventTarget::DISPATCH_NORMAL
-#define NS_DISPATCH_AT_END nsIEventTarget::DISPATCH_AT_END
-#define NS_DISPATCH_EVENT_MAY_BLOCK nsIEventTarget::DISPATCH_EVENT_MAY_BLOCK
-#define NS_DISPATCH_IGNORE_BLOCK_DISPATCH nsIEventTarget::DISPATCH_IGNORE_BLOCK_DISPATCH
-#define NS_DISPATCH_FALLIBLE nsIEventTarget::DISPATCH_FALLIBLE
+#define NS_DISPATCH_NORMAL nsIEventTarget153::DISPATCH_NORMAL
+#define NS_DISPATCH_SYNC   nsIEventTarget::DISPATCH_SYNC
+#define NS_DISPATCH_AT_END nsIEventTarget153::DISPATCH_AT_END
+#define NS_DISPATCH_EVENT_MAY_BLOCK nsIEventTarget153::DISPATCH_EVENT_MAY_BLOCK
+#define NS_DISPATCH_IGNORE_BLOCK_DISPATCH nsIEventTarget153::DISPATCH_IGNORE_BLOCK_DISPATCH
+#define NS_DISPATCH_FALLIBLE nsIEventTarget153::DISPATCH_FALLIBLE
 
 // Convenience bitwise operators for the flag cenum
-MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(nsIEventTarget::DispatchFlags)
-MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(nsIEventTarget::FeatureFlags)
+MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(nsIEventTarget153::DispatchFlags)
+MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(nsIEventTarget153::FeatureFlags)
 
-// Convenient NS_DECL variant that includes some C++-only methods.
+// The 52 nsIEventTarget dispatch methods, implemented on top of the
+// nsIEventTarget153 ones. DISPATCH_SYNC spins the current thread's event loop
+// until the event has run. Defined in nsThreadUtils.cpp.
+nsresult NS_DispatchEventTarget52(nsIEventTarget153* aTarget,
+                                  already_AddRefed<nsIRunnable>&& aEvent,
+                                  uint32_t aFlags);
+nsresult NS_DispatchFromScriptEventTarget52(nsIEventTarget153* aTarget,
+                                            nsIRunnable* aEvent,
+                                            uint32_t aFlags);
+
+// Adapters for the 52 nsIEventTarget methods whose signatures differ from
+// nsIEventTarget153. The using-declarations keep the DISPATCH_* names
+// unambiguous in classes that also inherit the 52 nsIEventTarget through
+// another 52 interface (nsIThread, nsIThreadPool).
+#define NS_DECL_NSIEVENTTARGET52_ADAPTERS                             \
+    NS_IMETHOD Dispatch(already_AddRefed<nsIRunnable> aEvent,         \
+                        uint32_t aFlags) override {                   \
+      return NS_DispatchEventTarget52(this, std::move(aEvent), aFlags); \
+    }                                                                 \
+    NS_IMETHOD DispatchFromScript(nsIRunnable* aEvent,                \
+                                  uint32_t aFlags) override {         \
+      return NS_DispatchFromScriptEventTarget52(this, aEvent, aFlags); \
+    }                                                                 \
+    using nsIEventTarget153::DISPATCH_NORMAL;                         \
+    using nsIEventTarget153::DISPATCH_AT_END;
+
+// Declares the nsIEventTarget153 methods, the nsIEventTarget methods they
+// share and adapters for the 52 nsIEventTarget methods that differ.
 #define NS_DECL_NSIEVENTTARGET_FULL                                   \
-    NS_DECL_NSIEVENTTARGET                                            \
+    NS_DECL_NSIEVENTTARGET153                                         \
+    NS_IMETHOD IsOnCurrentThread(bool* _retval) override;             \
+    NS_IMETHOD DelayedDispatch(already_AddRefed<nsIRunnable> event,   \
+                               uint32_t delay) override;              \
+    NS_DECL_NSIEVENTTARGET52_ADAPTERS                                 \
     /* Avoid hiding these methods */                                  \
-    using nsIEventTarget::Dispatch;                                   \
-    using nsIEventTarget::IsOnCurrentThread;
+    using nsIEventTarget153::Dispatch;                                \
+    using nsIEventTarget153::IsOnCurrentThread;
 %}

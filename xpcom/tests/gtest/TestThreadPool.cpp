@@ -42,7 +42,7 @@ class TestTask final : public Runnable {
 
 TEST(ThreadPool, Main)
 {
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   Atomic<int> count(0);
 
@@ -59,7 +59,7 @@ TEST(ThreadPool, Main)
 
 TEST(ThreadPool, Parallelism)
 {
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   // Dispatch and sleep to ensure we have an idle thread
   nsCOMPtr<nsIRunnable> r0 = new Runnable("TestRunnable");
@@ -121,7 +121,7 @@ TEST(ThreadPool, Parallelism)
 
 TEST(ThreadPool, ShutdownWithTimeout)
 {
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   Atomic<int> allThreadsCount(0);
   for (int i = 0; i < 4; ++i) {
@@ -170,7 +170,7 @@ TEST(ThreadPool, ShutdownWithTimeout)
 TEST(ThreadPool, ShutdownWithTimeoutThenSleep)
 {
   Atomic<int> count(0);
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
 
   for (int i = 0; i < 3; ++i) {
     nsCOMPtr<nsIRunnable> task = new TestTask(i, count);

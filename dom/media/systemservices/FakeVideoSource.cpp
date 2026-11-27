@@ -89,7 +89,8 @@ int32_t FakeVideoSource::StartCapture(int32_t aWidth, int32_t aHeight,
       })));
 
   // Start timer for subsequent frames
-  mTimer->InitHighResolutionWithNamedFuncCallback(
+  nsCOMPtr<nsITimer153> timer153 = do_QueryInterface(mTimer);
+  timer153->InitHighResolutionWithNamedFuncCallback(
       [](nsITimer* aTimer, void* aClosure) {
         RefPtr<FakeVideoSource> capturer =
             static_cast<FakeVideoSource*>(aClosure);

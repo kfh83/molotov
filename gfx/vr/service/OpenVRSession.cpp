@@ -1380,12 +1380,12 @@ void OpenVRSession::StartHapticTimer() {
   if (!mHapticTimer && mHapticThread) {
     mLastHapticUpdate = TimeStamp();
     mHapticTimer = NS_NewTimer();
-    nsCOMPtr<nsIThread> thread = mHapticThread->GetThread();
+    nsCOMPtr<nsIThread153> thread = mHapticThread->GetThread();
     mHapticTimer->SetTarget(thread);
     mHapticTimer->InitWithNamedFuncCallback(
         HapticTimerCallback, this, kVRHapticUpdateInterval,
         nsITimer::TYPE_REPEATING_PRECISE_CAN_SKIP,
-        "OpenVRSession::HapticTimerCallback"_ns);
+        "OpenVRSession::HapticTimerCallback");
   }
 }
 

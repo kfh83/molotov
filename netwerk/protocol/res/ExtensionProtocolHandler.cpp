@@ -204,7 +204,7 @@ class ExtensionJARFileOpener final : public nsISupports {
         mozilla::NewRunnableMethod("ExtensionJarFileFDResolver", this,
                                    &ExtensionJARFileOpener::SendBackFD);
 
-    rv = NS_DispatchToMainThread(event, nsIEventTarget::DISPATCH_NORMAL);
+    rv = NS_DispatchToMainThread(event, nsIEventTarget153::DISPATCH_NORMAL);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "NS_DispatchToMainThread");
     return NS_OK;
   }
@@ -885,7 +885,7 @@ Result<Ok, nsresult> ExtensionProtocolHandler::NewFD(
   nsCOMPtr<nsIRunnable> event = mozilla::NewRunnableMethod(
       "ExtensionJarFileOpener", fileOpener, &ExtensionJARFileOpener::OpenFile);
 
-  MOZ_TRY(mFileOpenerThread->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL));
+  MOZ_TRY(mFileOpenerThread->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL));
 
   return Ok();
 }

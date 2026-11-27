@@ -46,7 +46,8 @@ void ThreadEventTarget::SetCurrentThread(PRThread* aThread) {
 
 void ThreadEventTarget::ClearCurrentThread() { mThread = nullptr; }
 
-NS_IMPL_ISUPPORTS(ThreadEventTarget, nsIEventTarget, nsISerialEventTarget)
+NS_IMPL_ISUPPORTS(ThreadEventTarget, nsIEventTarget, nsIEventTarget153,
+                  nsISerialEventTarget)
 
 NS_IMETHODIMP
 ThreadEventTarget::DispatchFromScript(nsIRunnable* aRunnable,
@@ -119,7 +120,7 @@ ThreadEventTarget::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mSink->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags ThreadEventTarget::GetFeatures() {
+nsIEventTarget153::FeatureFlags ThreadEventTarget::GetFeatures() {
   // TODO: Check if SUPPORTS_SHUTDOWN_TASK_DISPATCH.
   return SUPPORTS_SHUTDOWN_TASKS;
 }

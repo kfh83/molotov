@@ -10,7 +10,7 @@
 #include "nsIObserver.h"
 #include "nsTArray.h"
 
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 
@@ -26,7 +26,7 @@ class RemoteLazyInputStreamThread final : public nsISerialEventTarget,
   NS_DECL_NSIDIRECTTASKDISPATCHER
 
   explicit RemoteLazyInputStreamThread(
-      MovingNotNull<nsCOMPtr<nsIThread>> aThread)
+      MovingNotNull<nsCOMPtr<nsIThread153>> aThread)
       : mThread(std::move(aThread)) {}
 
   static already_AddRefed<RemoteLazyInputStreamThread> Get();
@@ -38,7 +38,7 @@ class RemoteLazyInputStreamThread final : public nsISerialEventTarget,
 
   // As long as we can access gRemoteLazyThread, mThread remains a valid
   // object. We rely on it failing on late dispatch after its shutdown.
-  const NotNull<nsCOMPtr<nsIThread>> mThread;
+  const NotNull<nsCOMPtr<nsIThread153>> mThread;
 };
 
 bool IsOnDOMFileThread();

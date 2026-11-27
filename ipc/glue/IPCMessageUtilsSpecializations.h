@@ -597,10 +597,10 @@ struct ParamTraits<nsILoadInfo::CrossOriginEmbedderPolicy>
                      CrossOriginEmbedderPolicyValidator> {};
 
 template <>
-struct ParamTraits<nsIThread::QoSPriority>
-    : public ContiguousEnumSerializerInclusive<nsIThread::QoSPriority,
-                                               nsIThread::QOS_PRIORITY_NORMAL,
-                                               nsIThread::QOS_PRIORITY_LOW> {};
+struct ParamTraits<nsIThread153::QoSPriority>
+    : public ContiguousEnumSerializerInclusive<
+          nsIThread153::QoSPriority, nsIThread153::QOS_PRIORITY_NORMAL,
+          nsIThread153::QOS_PRIORITY_LOW> {};
 
 template <size_t N, typename Word>
 struct ParamTraits<mozilla::BitSet<N, Word>> {

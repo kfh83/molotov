@@ -131,7 +131,7 @@ TEST(TestNonBlockingAsyncInputStream, AsyncWait_Simple)
 
   // Testing ::AsyncWait - with EventTarget
   cb = mozilla::MakeRefPtr<testing::InputStreamCallback>();
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   ASSERT_EQ(NS_OK, async->AsyncWait(cb, 0, 0, thread));
   ASSERT_FALSE(cb->Called());
@@ -195,7 +195,7 @@ TEST(TestNonBlockingAsyncInputStream, AsyncWait_ClosureOnly_withEventTarget)
 
   // Testing ::AsyncWait - with EventTarget
   RefPtr cb = mozilla::MakeRefPtr<testing::InputStreamCallback>();
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   ASSERT_EQ(NS_OK, async->AsyncWait(cb, nsIAsyncInputStream::WAIT_CLOSURE_ONLY,
                                     0, thread));

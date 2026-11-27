@@ -67,7 +67,7 @@ RWLockRunnable::Run() {
 
 TEST(RWLock, SmokeTest)
 {
-  nsCOMPtr<nsIThread> threads[sNumThreads];
+  nsCOMPtr<nsIThread153> threads[sNumThreads];
   RWLock rwlock MOZ_UNANNOTATED("test lock");
   mozilla::Atomic<size_t> data(0);
 

@@ -1585,7 +1585,7 @@ class LayerViewSupport final
                              "LayerViewSupport::InvalidateAndRender",
                              mUiCompositorControllerChild,
                              &UiCompositorControllerChild::InvalidateAndRender),
-                         nsIThread::DISPATCH_NORMAL);
+                         nsIThread153::DISPATCH_NORMAL);
     }
   }
 
@@ -1632,7 +1632,7 @@ class LayerViewSupport final
               mUiCompositorControllerChild,
               &UiCompositorControllerChild::ToolbarAnimatorMessageFromUI,
               aMessage),
-          nsIThread::DISPATCH_NORMAL);
+          nsIThread153::DISPATCH_NORMAL);
     }
   }
 

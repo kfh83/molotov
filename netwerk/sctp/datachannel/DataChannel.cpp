@@ -63,7 +63,7 @@ DataChannelConnection::~DataChannelConnection() {
       // Avoid spinning the event thread from here (which if we're mainthread
       // is in the event loop already)
       nsCOMPtr<nsIRunnable> r = WrapRunnable(
-          nsCOMPtr<nsIThread>(mInternalIOThread), &nsIThread::AsyncShutdown);
+          nsCOMPtr<nsIThread153>(mInternalIOThread), &nsIThread153::AsyncShutdown);
       mSTS->Dispatch(r.forget(), NS_DISPATCH_FALLIBLE);
     }
   } else {

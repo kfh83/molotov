@@ -2291,12 +2291,12 @@ nsresult QuotaManager::Init() {
 
   QM_TRY_UNWRAP(do_Init(mIOThread),
                 MOZ_TO_RESULT_INVOKE_TYPED(
-                    nsCOMPtr<nsIThread>, MOZ_SELECT_OVERLOAD(NS_NewNamedThread),
+                    nsCOMPtr<nsIThread153>, MOZ_SELECT_OVERLOAD(NS_NewNamedThread),
                     "QuotaManager IO"));
 
   // XXX This could be eventually moved to nsThreadUtils.h or nsIThread
   // could have an infallible method returning PRThread as return value.
-  auto PRThreadFromThread = [](nsIThread* aThread) {
+  auto PRThreadFromThread = [](nsIThread153* aThread) {
     MOZ_ASSERT(aThread);
 
     PRThread* result;
@@ -2487,7 +2487,7 @@ void QuotaManager::Shutdown() {
       MOZ_ALWAYS_SUCCEEDS(crashBrowserTimer->InitWithNamedFuncCallback(
           crashBrowserTimerCallback, this, SHUTDOWN_CRASH_BROWSER_TIMEOUT_MS,
           nsITimer::TYPE_ONE_SHOT,
-          "quota::QuotaManager::Shutdown::crashBrowserTimer"_ns));
+          "quota::QuotaManager::Shutdown::crashBrowserTimer"));
     }
   };
 
@@ -2537,7 +2537,7 @@ void QuotaManager::Shutdown() {
       MOZ_ALWAYS_SUCCEEDS(killActorsTimer->InitWithNamedFuncCallback(
           killActorsTimerCallback, this, SHUTDOWN_KILL_ACTORS_TIMEOUT_MS,
           nsITimer::TYPE_ONE_SHOT,
-          "quota::QuotaManager::Shutdown::killActorsTimer"_ns));
+          "quota::QuotaManager::Shutdown::killActorsTimer"));
     }
   };
 

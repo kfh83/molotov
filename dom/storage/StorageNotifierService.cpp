@@ -100,7 +100,7 @@ void StorageNotifierService::Broadcast(StorageEvent* aEvent,
     } else {
       nsCOMPtr<nsIEventTarget> et = pinnedObserver->GetEventTarget();
       if (et) {
-        et->Dispatch(r.forget());
+        et->Dispatch(r.forget(), NS_DISPATCH_NORMAL);
       }
     }
   }

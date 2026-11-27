@@ -227,7 +227,7 @@ class LlamaStreamSource final : public UnderlyingSourceAlgorithmsWrapper,
   RefPtr<mozilla::llama::LlamaGenerateTask> mTask;
 
   // Background worker thread
-  nsCOMPtr<nsIThread> mGenerateThread;
+  nsCOMPtr<nsIThread153> mGenerateThread;
 
   // Holds the event queue where PullCallbackImpl is
   // called from

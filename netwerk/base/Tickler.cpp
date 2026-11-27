@@ -69,7 +69,7 @@ nsresult Tickler::Init() {
   opt.value.ip_ttl = 1;
   PR_SetSocketOption(fd, &opt);
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_NewNamedThread("wifi tickler", getter_AddRefs(thread));
   if (NS_FAILED(rv)) {
     PR_Close(fd);

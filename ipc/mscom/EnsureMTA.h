@@ -70,7 +70,7 @@ class MOZ_STACK_CLASS EnsureMTA final {
   }
 
  private:
-  static nsCOMPtr<nsIThread> GetPersistentMTAThread();
+  static nsCOMPtr<nsIThread153> GetPersistentMTAThread();
 
   static void SyncDispatch(nsCOMPtr<nsIRunnable>&& aRunnable, Option aOpt);
   static void SyncDispatchToPersistentThread(nsIRunnable* aRunnable);
@@ -86,7 +86,7 @@ class MOZ_STACK_CLASS EnsureMTA final {
       return;
     }
 
-    nsCOMPtr<nsIThread> thread(GetPersistentMTAThread());
+    nsCOMPtr<nsIThread153> thread(GetPersistentMTAThread());
     MOZ_ASSERT(thread);
     if (!thread) {
       return;

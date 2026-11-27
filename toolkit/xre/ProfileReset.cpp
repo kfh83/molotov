@@ -121,12 +121,12 @@ nsresult ProfileResetCleanup(nsToolkitProfileService* aService,
   if (NS_FAILED(rv)) return rv;
 
   // Create a new thread to do the bulk of profile cleanup to stay responsive.
-  nsCOMPtr<nsIThread> cleanupThread;
+  nsCOMPtr<nsIThread153> cleanupThread;
   rv = NS_NewNamedThread("ResetCleanup", getter_AddRefs(cleanupThread));
   if (NS_SUCCEEDED(rv)) {
     nsCOMPtr<nsIRunnable> runnable = new ProfileResetCleanupAsyncTask(
         profileDir, profileLocalDir, containerDest, leafName);
-    cleanupThread->Dispatch(runnable, nsIThread::DISPATCH_NORMAL);
+    cleanupThread->Dispatch(runnable, nsIThread153::DISPATCH_NORMAL);
     // The result callback will shut down the worker thread.
 
     // Wait for the cleanup thread to complete.

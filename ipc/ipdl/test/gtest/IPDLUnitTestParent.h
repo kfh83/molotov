@@ -35,7 +35,7 @@ class IPDLUnitTestParent : public PIPDLUnitTestParent {
   ~IPDLUnitTestParent();
 
   // Only one of these two will be set depending.
-  nsCOMPtr<nsIThread> mOtherThread;
+  nsCOMPtr<nsIThread153> mOtherThread;
   mozilla::ipc::GeckoChildProcessHost* mSubprocess = nullptr;
 
   // Set to true when the test is complete.

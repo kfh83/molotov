@@ -26,7 +26,7 @@ class NeckoTargetHolder {
   // Otherwise, dispatch the runnable to the main thread.
   nsresult Dispatch(
       already_AddRefed<nsIRunnable> aRunnable,
-      nsIEventTarget::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags aDispatchFlags = NS_DISPATCH_NORMAL);
 
   // EventTarget for labeling networking events.
   nsCOMPtr<nsISerialEventTarget> mNeckoTarget;

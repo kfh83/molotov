@@ -77,32 +77,32 @@ bool ThreadEventQueue::PutEventInternal(RefPtr<nsIRunnable>& aEvent,
   // NOTE: We leave the nsIRunnable's reference with our caller until we've
   // successfully dispatched it, so that our caller can handle leaking the event
   // on error if required.
-  nsCOMPtr<nsIThreadObserver> obs;
+  nsCOMPtr<nsIThreadObserver153> obs;
 
   {
     // Check if the runnable wants to override the passed-in priority.
     // Do this outside the lock, so runnables implemented in JS can QI
     // (and possibly GC) outside of the lock.
     if (mIsMainThread) {
-      if (nsCOMPtr<nsIRunnablePriority> runnablePrio =
+      if (nsCOMPtr<nsIRunnablePriority153> runnablePrio =
               do_QueryInterface(aEvent)) {
-        uint32_t prio = nsIRunnablePriority::PRIORITY_NORMAL;
+        uint32_t prio = nsIRunnablePriority153::PRIORITY_NORMAL;
         runnablePrio->GetPriority(&prio);
-        if (prio == nsIRunnablePriority::PRIORITY_CONTROL) {
+        if (prio == nsIRunnablePriority153::PRIORITY_CONTROL) {
           aPriority = EventQueuePriority::Control;
-        } else if (prio == nsIRunnablePriority::PRIORITY_RENDER_BLOCKING) {
+        } else if (prio == nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING) {
           aPriority = EventQueuePriority::RenderBlocking;
-        } else if (prio == nsIRunnablePriority::PRIORITY_VSYNC) {
+        } else if (prio == nsIRunnablePriority153::PRIORITY_VSYNC) {
           aPriority = EventQueuePriority::Vsync;
-        } else if (prio == nsIRunnablePriority::PRIORITY_INPUT_HIGH) {
+        } else if (prio == nsIRunnablePriority153::PRIORITY_INPUT_HIGH) {
           aPriority = EventQueuePriority::InputHigh;
-        } else if (prio == nsIRunnablePriority::PRIORITY_MEDIUMHIGH) {
+        } else if (prio == nsIRunnablePriority153::PRIORITY_MEDIUMHIGH) {
           aPriority = EventQueuePriority::MediumHigh;
-        } else if (prio == nsIRunnablePriority::PRIORITY_DEFERRED_TIMERS) {
+        } else if (prio == nsIRunnablePriority153::PRIORITY_DEFERRED_TIMERS) {
           aPriority = EventQueuePriority::DeferredTimers;
-        } else if (prio == nsIRunnablePriority::PRIORITY_IDLE) {
+        } else if (prio == nsIRunnablePriority153::PRIORITY_IDLE) {
           aPriority = EventQueuePriority::Idle;
-        } else if (prio == nsIRunnablePriority::PRIORITY_LOW) {
+        } else if (prio == nsIRunnablePriority153::PRIORITY_LOW) {
           aPriority = EventQueuePriority::Low;
         }
       }
@@ -255,20 +255,20 @@ size_t ThreadEventQueue::SizeOfExcludingThis(
   return SynchronizedEventQueue::SizeOfExcludingThis(aMallocSizeOf) + n;
 }
 
-already_AddRefed<nsIThreadObserver> ThreadEventQueue::GetObserver() {
+already_AddRefed<nsIThreadObserver153> ThreadEventQueue::GetObserver() {
   MutexAutoLock lock(mLock);
   return do_AddRef(mObserver);
 }
 
-already_AddRefed<nsIThreadObserver> ThreadEventQueue::GetObserverOnThread()
+already_AddRefed<nsIThreadObserver153> ThreadEventQueue::GetObserverOnThread()
     MOZ_NO_THREAD_SAFETY_ANALYSIS {
   // only written on this thread
   return do_AddRef(mObserver);
 }
 
-void ThreadEventQueue::SetObserver(nsIThreadObserver* aObserver) {
+void ThreadEventQueue::SetObserver(nsIThreadObserver153* aObserver) {
   // Always called from the thread - single writer.
-  nsCOMPtr<nsIThreadObserver> observer = aObserver;
+  nsCOMPtr<nsIThreadObserver153> observer = aObserver;
   {
     MutexAutoLock lock(mLock);
     mObserver.swap(observer);

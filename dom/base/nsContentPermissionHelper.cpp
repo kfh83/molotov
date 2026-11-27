@@ -620,7 +620,7 @@ void ContentPermissionRequestBase::RequestDelayedTask(
       break;
   }
 
-  aTarget->Dispatch(r.forget());
+  aTarget->Dispatch(r.forget(), NS_DISPATCH_NORMAL);
 }
 
 nsresult TranslateChoices(

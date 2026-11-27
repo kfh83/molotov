@@ -15,7 +15,7 @@
 
 class nsIEventTarget;
 class nsISerialEventTarget;
-class nsIThreadObserver;
+class nsIThreadObserver153;
 
 namespace mozilla {
 
@@ -50,9 +50,9 @@ class ThreadEventQueue final : public SynchronizedEventQueue {
   already_AddRefed<nsISerialEventTarget> PushEventQueue() final;
   void PopEventQueue(nsIEventTarget* aTarget) final;
 
-  already_AddRefed<nsIThreadObserver> GetObserver() final;
-  already_AddRefed<nsIThreadObserver> GetObserverOnThread() final;
-  void SetObserver(nsIThreadObserver* aObserver) final;
+  already_AddRefed<nsIThreadObserver153> GetObserver() final;
+  already_AddRefed<nsIThreadObserver153> GetObserverOnThread() final;
+  void SetObserver(nsIThreadObserver153* aObserver) final;
 
   Mutex& MutexRef() { return mLock; }
 
@@ -82,7 +82,7 @@ class ThreadEventQueue final : public SynchronizedEventQueue {
   CondVar mEventsAvailable MOZ_GUARDED_BY(mLock);
 
   bool mEventsAreDoomed MOZ_GUARDED_BY(mLock) = false;
-  nsCOMPtr<nsIThreadObserver> mObserver MOZ_GUARDED_BY(mLock);
+  nsCOMPtr<nsIThreadObserver153> mObserver MOZ_GUARDED_BY(mLock);
   TargetShutdownTaskSet mShutdownTasks MOZ_GUARDED_BY(mLock);
   bool mShutdownTasksRun MOZ_GUARDED_BY(mLock) = false;
 

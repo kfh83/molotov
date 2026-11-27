@@ -301,7 +301,7 @@ class URLPreloader final : public nsIMemoryReporter {
   // AssertNoQueryNeeded checks done by getter_AddRefs happen at a time that
   // violate data access invariants. It's wrapped in a mutex because
   // the reader thread needs to be able to null this out to terminate itself.
-  DataMutex<RefPtr<nsIThread>> mReaderThread{"ReaderThread"};
+  DataMutex<RefPtr<nsIThread153>> mReaderThread{"ReaderThread"};
 
   // A map of URL entries which have were either read this session, or read
   // from the last session's cache file.

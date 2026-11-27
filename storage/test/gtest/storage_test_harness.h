@@ -130,7 +130,7 @@ extern PRThread* watched_thread;
  * When the thread a mutex is invoked on isn't watched_thread we save it to this
  * variable.
  */
-extern nsIThread* last_non_watched_thread;
+extern nsIThread153* last_non_watched_thread;
 
 /**
  * Set a flag if the mutex is used on the thread we are watching, but always
@@ -189,7 +189,7 @@ class ThreadWedger : public mozilla::Runnable {
       : mozilla::Runnable("ThreadWedger"),
         mReentrantMonitor("thread wedger"),
         unwedged(false) {
-    aTarget->Dispatch(this, aTarget->NS_DISPATCH_NORMAL);
+    aTarget->Dispatch(this, NS_DISPATCH_NORMAL);
   }
 
   NS_IMETHOD Run() override {
@@ -219,6 +219,7 @@ class ThreadWedger : public mozilla::Runnable {
  * creating a statement and async dispatching we can tell from the mutex who
  * is the async thread, PRThread style.  Then we map that to an nsIThread.
  */
-already_AddRefed<nsIThread> get_conn_async_thread(mozIStorageConnection* db);
+already_AddRefed<nsIThread153> get_conn_async_thread(
+    mozIStorageConnection* db);
 
 #endif  // storage_test_harness_h_

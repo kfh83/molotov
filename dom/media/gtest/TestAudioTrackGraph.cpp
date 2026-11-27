@@ -2498,7 +2498,7 @@ void TestCrossGraphPort(uint32_t aInputRate, uint32_t aOutputRate,
   DispatchFunction([&] { receiver->RemoveListener(partnerFallbackListener); });
   ProcessEventQueue();
 
-  nsIThread* currentThread = NS_GetCurrentThread();
+  nsIThread153* currentThread = NS_GetCurrentThread();
   cubeb_state inputState = CUBEB_STATE_STARTED;
   MediaEventListener inputStateListener = inputStream->StateEvent().Connect(
       currentThread, [&](cubeb_state aState) { inputState = aState; });
@@ -2675,7 +2675,7 @@ TEST(TestAudioTrackGraph, SecondaryOutputDevice)
   EXPECT_EQ(static_cast<TrackRate>(secondaryStream->SampleRate()),
             secondaryRate);
 
-  nsIThread* currentThread = NS_GetCurrentThread();
+  nsIThread153* currentThread = NS_GetCurrentThread();
   uint32_t audioFrames = 0;  // excludes pre-silence
   MediaEventListener audioListener =
       secondaryStream->FramesVerifiedEvent().Connect(

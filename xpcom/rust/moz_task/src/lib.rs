@@ -27,20 +27,23 @@ use nsstring::{nsACString, nsCString};
 use std::{ffi::CStr, marker::PhantomData, mem, ptr};
 use xpcom::{
     getter_addrefs,
-    interfaces::{nsIEventTarget, nsIRunnable, nsISerialEventTarget, nsISupports, nsIThread},
+    interfaces::{
+        nsIEventTarget, nsIEventTarget153, nsIRunnable, nsISerialEventTarget, nsISupports,
+        nsIThread153,
+    },
     AtomicRefcnt, RefCounted, RefPtr, XpCom,
 };
 
 extern "C" {
-    fn NS_GetCurrentThreadRust(result: *mut *const nsIThread) -> nsresult;
-    fn NS_GetMainThreadRust(result: *mut *const nsIThread) -> nsresult;
+    fn NS_GetCurrentThreadRust(result: *mut *const nsIThread153) -> nsresult;
+    fn NS_GetMainThreadRust(result: *mut *const nsIThread153) -> nsresult;
     fn NS_IsMainThread() -> bool;
     fn NS_NewNamedThreadWithDefaultStackSize(
         name: *const nsACString,
-        result: *mut *const nsIThread,
+        result: *mut *const nsIThread153,
         event: *const nsIRunnable,
     ) -> nsresult;
-    fn NS_IsOnCurrentThread(target: *const nsIEventTarget) -> bool;
+    fn NS_IsOnCurrentThread(target: *const nsIEventTarget153) -> bool;
     fn NS_ProxyReleaseISupports(
         name: *const libc::c_char,
         target: *const nsIEventTarget,
@@ -54,11 +57,11 @@ extern "C" {
     fn NS_DispatchBackgroundTask(event: *const nsIRunnable, flags: u32) -> nsresult;
 }
 
-pub fn get_current_thread() -> Result<RefPtr<nsIThread>, nsresult> {
+pub fn get_current_thread() -> Result<RefPtr<nsIThread153>, nsresult> {
     getter_addrefs(|p| unsafe { NS_GetCurrentThreadRust(p) })
 }
 
-pub fn get_main_thread() -> Result<RefPtr<nsIThread>, nsresult> {
+pub fn get_main_thread() -> Result<RefPtr<nsIThread153>, nsresult> {
     getter_addrefs(|p| unsafe { NS_GetMainThreadRust(p) })
 }
 
@@ -69,13 +72,13 @@ pub fn is_main_thread() -> bool {
 // There's no OS requirement that thread names be static, but dynamic thread
 // names tend to conceal more than they reveal when processing large numbers of
 // crash reports.
-pub fn create_thread(name: &'static str) -> Result<RefPtr<nsIThread>, nsresult> {
+pub fn create_thread(name: &'static str) -> Result<RefPtr<nsIThread153>, nsresult> {
     getter_addrefs(|p| unsafe {
         NS_NewNamedThreadWithDefaultStackSize(&*nsCString::from(name), p, ptr::null())
     })
 }
 
-pub fn is_on_current_thread(target: &nsIEventTarget) -> bool {
+pub fn is_on_current_thread(target: &nsIEventTarget153) -> bool {
     unsafe { NS_IsOnCurrentThread(target) }
 }
 
@@ -99,7 +102,7 @@ pub fn create_background_task_queue(
 /// `nsIEventTarget`.
 pub unsafe fn dispatch_runnable(
     runnable: &nsIRunnable,
-    target: &nsIEventTarget,
+    target: &nsIEventTarget153,
     options: DispatchOptions,
 ) -> Result<(), nsresult> {
     // NOTE: DispatchFromScript performs an AddRef on `runnable` which is
@@ -141,7 +144,7 @@ pub struct DispatchOptions(u32);
 impl Default for DispatchOptions {
     #[inline]
     fn default() -> Self {
-        DispatchOptions(nsIEventTarget::DISPATCH_NORMAL)
+        DispatchOptions(nsIEventTarget153::DISPATCH_NORMAL)
     }
 }
 
@@ -158,7 +161,7 @@ impl DispatchOptions {
     /// dedicated thread pool, leaving the main pool free for CPU-bound tasks.
     #[inline]
     pub fn may_block(self, may_block: bool) -> DispatchOptions {
-        const FLAG: u32 = nsIEventTarget::DISPATCH_EVENT_MAY_BLOCK;
+        const FLAG: u32 = nsIEventTarget153::DISPATCH_EVENT_MAY_BLOCK;
         if may_block {
             DispatchOptions(self.flags() | FLAG)
         } else {
@@ -176,7 +179,7 @@ impl DispatchOptions {
     /// event target when the event is about to finish.
     #[inline]
     pub unsafe fn at_end(self, may_block: bool) -> DispatchOptions {
-        const FLAG: u32 = nsIEventTarget::DISPATCH_AT_END;
+        const FLAG: u32 = nsIEventTarget153::DISPATCH_AT_END;
         if may_block {
             DispatchOptions(self.flags() | FLAG)
         } else {
@@ -194,7 +197,7 @@ impl DispatchOptions {
     /// See the comment on DISPATCH_FALLIBLE in nsIEventTarget.idl for details.
     #[inline]
     pub fn fallible(self, fallible: bool) -> DispatchOptions {
-        const FLAG: u32 = nsIEventTarget::DISPATCH_FALLIBLE;
+        const FLAG: u32 = nsIEventTarget153::DISPATCH_FALLIBLE;
         if fallible {
             DispatchOptions(self.flags() | FLAG)
         } else {
@@ -257,13 +260,13 @@ impl TaskRunnable {
         Ok(TaskRunnable { name, task })
     }
 
-    pub fn dispatch(self, target: &nsIEventTarget) -> Result<(), nsresult> {
+    pub fn dispatch(self, target: &nsIEventTarget153) -> Result<(), nsresult> {
         self.dispatch_with_options(target, DispatchOptions::default())
     }
 
     pub fn dispatch_with_options(
         self,
-        target: &nsIEventTarget,
+        target: &nsIEventTarget153,
         options: DispatchOptions,
     ) -> Result<(), nsresult> {
         // Perform `task.run()` on a background thread.
@@ -318,7 +321,7 @@ pub struct ThreadPtrHolder<T: XpCom + 'static> {
     ptr: *const T,
     marker: PhantomData<T>,
     name: &'static CStr,
-    owning_thread: RefPtr<nsIThread>,
+    owning_thread: RefPtr<nsIThread153>,
     refcnt: AtomicRefcnt,
 }
 
@@ -380,7 +383,7 @@ impl<T: XpCom + 'static> ThreadPtrHolder<T> {
     }
 
     /// Returns the wrapped object's owning thread.
-    pub fn owning_thread(&self) -> &nsIThread {
+    pub fn owning_thread(&self) -> &nsIThread153 {
         &self.owning_thread
     }
 

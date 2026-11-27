@@ -12,7 +12,7 @@
 #include "mozilla/UniquePtr.h"
 #include "nsCOMPtr.h"
 
-class nsIThread;
+class nsIThread153;
 namespace mozilla {
 class BackgroundHangMonitor;
 namespace gfx {
@@ -58,7 +58,7 @@ class VRService {
   VRBrowserState mBrowserState;
 
   UniquePtr<VRSession> mSession;
-  nsCOMPtr<nsIThread> mServiceThread;
+  nsCOMPtr<nsIThread153> mServiceThread;
   // Only ever accessed on the service thread.
   UniquePtr<mozilla::BackgroundHangMonitor> mBackgroundHangMonitor;
 

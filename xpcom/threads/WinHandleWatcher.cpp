@@ -59,7 +59,7 @@ class HandleWatcher::Impl final : public nsITargetShutdownTask {
   struct Data {
     // The watched handle and its callback.
     HANDLE handle;
-    RefPtr<nsIEventTarget> target;
+    nsCOMPtr<nsIEventTarget153> target;
     nsCOMPtr<nsIRunnable> runnable;
 
     // Handle to the threadpool wait-object.
@@ -127,7 +127,14 @@ class HandleWatcher::Impl final : public nsITargetShutdownTask {
     MOZ_ASSERT(aHandle);
     MOZ_ASSERT(aTarget);
 
-    RefPtr<nsIEventTarget> target(aTarget);
+    nsCOMPtr<nsIEventTarget153> target = do_QueryInterface(aTarget);
+    if (!target) {
+      // Only a target implemented solely through the 52 interface (in JS)
+      // lacks nsIEventTarget153, which shutdown tasks need.
+      MOZ_ASSERT_UNREACHABLE(
+          "HandleWatcher target must implement nsIEventTarget153");
+      return false;
+    }
 
     WaitHandlePtr waitHandle{
         ::CreateThreadpoolWait(&WaitCallback, this, nullptr)};
@@ -138,7 +145,7 @@ class HandleWatcher::Impl final : public nsITargetShutdownTask {
     {
       mMutex.Lock();
 
-      nsresult const ret = aTarget->RegisterShutdownTask(this);
+      nsresult const ret = target->RegisterShutdownTask(this);
       if (NS_FAILED(ret)) {
         mMutex.Unlock();
         return false;

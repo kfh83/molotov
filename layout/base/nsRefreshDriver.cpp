@@ -421,7 +421,7 @@ class SimpleTimerBasedRefreshDriverTimer : public RefreshDriverTimer {
     uint32_t delay = static_cast<uint32_t>(mRateMilliseconds);
     mTimer->InitWithNamedFuncCallback(
         TimerTick, this, delay, nsITimer::TYPE_ONE_SHOT,
-        "SimpleTimerBasedRefreshDriverTimer::StartTimer"_ns);
+        "SimpleTimerBasedRefreshDriverTimer::StartTimer");
   }
 
   void StopTimer() override { mTimer->Cancel(); }
@@ -558,8 +558,8 @@ class VsyncRefreshDriverTimer : public RefreshDriverTimer {
               [self = RefPtr{this}]() {
                 self->NotifyVsyncTimerOnMainThread();
               }),
-          useVsyncPriority ? nsIRunnablePriority::PRIORITY_VSYNC
-                           : nsIRunnablePriority::PRIORITY_NORMAL);
+          useVsyncPriority ? nsIRunnablePriority153::PRIORITY_VSYNC
+                           : nsIRunnablePriority153::PRIORITY_NORMAL);
       NS_DispatchToMainThread(vsyncEvent, NS_DISPATCH_FALLIBLE);
     }
 
@@ -1016,7 +1016,7 @@ class StartupRefreshDriverTimer : public SimpleTimerBasedRefreshDriverTimer {
         static_cast<uint32_t>((newTarget - aNowTime).ToMilliseconds());
     mTimer->InitWithNamedFuncCallback(
         TimerTick, this, delay, nsITimer::TYPE_ONE_SHOT,
-        "StartupRefreshDriverTimer::ScheduleNextTick"_ns);
+        "StartupRefreshDriverTimer::ScheduleNextTick");
     mTargetTime = newTarget;
   }
 
@@ -1088,7 +1088,7 @@ class InactiveRefreshDriverTimer final
     uint32_t delay = static_cast<uint32_t>(mRateMilliseconds);
     mTimer->InitWithNamedFuncCallback(
         TimerTickOne, this, delay, nsITimer::TYPE_ONE_SHOT,
-        "InactiveRefreshDriverTimer::StartTimer"_ns);
+        "InactiveRefreshDriverTimer::StartTimer");
     mIsTicking = true;
   }
 
@@ -1116,7 +1116,7 @@ class InactiveRefreshDriverTimer final
     uint32_t delay = static_cast<uint32_t>(mNextTickDuration);
     mTimer->InitWithNamedFuncCallback(
         TimerTickOne, this, delay, nsITimer::TYPE_ONE_SHOT,
-        "InactiveRefreshDriverTimer::ScheduleNextTick"_ns);
+        "InactiveRefreshDriverTimer::ScheduleNextTick");
 
     LOG("[%p] inactive timer next tick in %f ms [index %d/%d]", this,
         mNextTickDuration, mNextDriverIndex, GetRefreshDriverCount());

@@ -978,7 +978,7 @@ void BaseProcessLauncher::GetChildLogName(const char* origLogName,
 // simplicity of implementation.
 
 static mozilla::StaticMutex gIPCLaunchThreadMutex;
-static mozilla::StaticRefPtr<nsIThread> gIPCLaunchThread
+static mozilla::StaticRefPtr<nsIThread153> gIPCLaunchThread
     MOZ_GUARDED_BY(gIPCLaunchThreadMutex);
 
 class IPCLaunchThreadObserver final : public nsIObserver {
@@ -996,7 +996,7 @@ IPCLaunchThreadObserver::Observe(nsISupports* aSubject, const char* aTopic,
                                  const char16_t* aData) {
   MOZ_RELEASE_ASSERT(strcmp(aTopic, "xpcom-shutdown-threads") == 0);
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   {
     StaticMutexAutoLock lock(gIPCLaunchThreadMutex);
     thread = gIPCLaunchThread.forget();
@@ -1010,7 +1010,7 @@ IPCLaunchThreadObserver::Observe(nsISupports* aSubject, const char* aTopic,
 nsCOMPtr<nsISerialEventTarget> GetIPCLauncher() {
   StaticMutexAutoLock lock(gIPCLaunchThreadMutex);
   if (!gIPCLaunchThread) {
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = NS_NewNamedThread("IPC Launch"_ns, getter_AddRefs(thread));
     if (!NS_WARN_IF(NS_FAILED(rv))) {
       NS_DispatchToMainThread(

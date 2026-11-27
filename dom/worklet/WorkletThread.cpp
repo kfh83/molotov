@@ -321,7 +321,7 @@ static bool DispatchToEventLoop(
 
   // See comment at JS::InitDispatchToEventLoop() below for how we know the
   // thread is alive.
-  nsIThread* thread = static_cast<nsIThread*>(aClosure);
+  nsIThread153* thread = static_cast<nsIThread153*>(aClosure);
 
   nsresult rv = thread->Dispatch(
       NS_NewRunnableFunction(

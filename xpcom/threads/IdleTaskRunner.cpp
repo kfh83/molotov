@@ -152,7 +152,8 @@ void IdleTaskRunner::SetMinimumUsefulBudget(int64_t aMinimumUsefulBudget) {
 
 void IdleTaskRunner::SetTimer(TimeDuration aDelay, nsIEventTarget* aTarget) {
   MOZ_ASSERT(NS_IsMainThread());
-  MOZ_ASSERT(aTarget->IsOnCurrentThread());
+  MOZ_ASSERT(nsCOMPtr<nsIEventTarget153>(do_QueryInterface(aTarget))
+                 ->IsOnCurrentThread());
   // aTarget is always the main thread event target provided from
   // NS_DispatchToCurrentThreadQueue(). We ignore aTarget here to ensure that
   // CollectorRunner always run specifically the main thread.
@@ -242,7 +243,7 @@ void IdleTaskRunner::Schedule(bool aAllowIdleDispatch) {
     // for very late shutdown edge cases that should not occur, normally).
     DebugOnly<nsresult> rv = mScheduleTimer->InitWithNamedFuncCallback(
         ScheduleTimedOut, this, waitToSchedule,
-        nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY, mName);
+        nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY, mName.get());
 #ifdef DEBUG
     if (NS_FAILED(rv)) {
       NS_WARNING(nsCString("Failed to set IdleTaskRunner timer for:"_ns + mName)
@@ -290,7 +291,7 @@ void IdleTaskRunner::ResetTimer(TimeDuration aDelay) {
   if (mTimer) {
     nsresult rv = mTimer->InitWithNamedFuncCallback(
         TimedOut, this, aDelay.ToMilliseconds(), nsITimer::TYPE_ONE_SHOT,
-        mName);
+        mName.get());
     if (NS_WARN_IF(NS_FAILED(rv))) {
       if (AppShutdown::IsInOrBeyond(ShutdownPhase::XPCOMShutdownThreads)) {
         Cancel();

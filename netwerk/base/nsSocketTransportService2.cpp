@@ -238,7 +238,7 @@ bool nsSocketTransportService::UpdatePortRemapPreference(
   bool rv = consumePreference();
 
   if (!IsOnCurrentThread()) {
-    nsCOMPtr<nsIThread> thread = GetThreadSafely();
+    nsCOMPtr<nsIThread153> thread = GetThreadSafely();
     if (!thread) {
       // Init hasn't been called yet. Could probably just assert.
       // If shutdown, the dispatch below will just silently fail.
@@ -265,9 +265,9 @@ nsSocketTransportService::~nsSocketTransportService() {
 //-----------------------------------------------------------------------------
 // event queue (any thread)
 
-already_AddRefed<nsIThread> nsSocketTransportService::GetThreadSafely() {
+already_AddRefed<nsIThread153> nsSocketTransportService::GetThreadSafely() {
   MutexAutoLock lock(mLock);
-  nsCOMPtr<nsIThread> result = mThread;
+  nsCOMPtr<nsIThread153> result = mThread;
   return result.forget();
 }
 
@@ -285,7 +285,7 @@ nsSocketTransportService::Dispatch(already_AddRefed<nsIRunnable> event,
   nsCOMPtr<nsIRunnable> event_ref(std::move(event));
   SOCKET_LOG(("STS dispatch [%p]\n", event_ref.get()));
 
-  nsCOMPtr<nsIThread> thread = GetThreadSafely();
+  nsCOMPtr<nsIThread153> thread = GetThreadSafely();
   if (!thread) {
     return NS_ERROR_NOT_INITIALIZED;
   }
@@ -293,10 +293,10 @@ nsSocketTransportService::Dispatch(already_AddRefed<nsIRunnable> event,
   nsresult rv = NS_OK;
   bool isHighPriority = false;
   if (StaticPrefs::network_socket_prioritize_runnables()) {
-    if (nsCOMPtr<nsIRunnablePriority> p = do_QueryInterface(event_ref)) {
-      uint32_t priority = nsIRunnablePriority::PRIORITY_NORMAL;
+    if (nsCOMPtr<nsIRunnablePriority153> p = do_QueryInterface(event_ref)) {
+      uint32_t priority = nsIRunnablePriority153::PRIORITY_NORMAL;
       p->GetPriority(&priority);
-      if (priority > nsIRunnablePriority::PRIORITY_NORMAL) {
+      if (priority > nsIRunnablePriority153::PRIORITY_NORMAL) {
         isHighPriority = true;
       }
     }
@@ -329,19 +329,19 @@ nsSocketTransportService::DelayedDispatch(already_AddRefed<nsIRunnable>,
 
 NS_IMETHODIMP
 nsSocketTransportService::RegisterShutdownTask(nsITargetShutdownTask* task) {
-  nsCOMPtr<nsIThread> thread = GetThreadSafely();
+  nsCOMPtr<nsIThread153> thread = GetThreadSafely();
   return thread ? thread->RegisterShutdownTask(task) : NS_ERROR_UNEXPECTED;
 }
 
 NS_IMETHODIMP
 nsSocketTransportService::UnregisterShutdownTask(nsITargetShutdownTask* task) {
-  nsCOMPtr<nsIThread> thread = GetThreadSafely();
+  nsCOMPtr<nsIThread153> thread = GetThreadSafely();
   return thread ? thread->UnregisterShutdownTask(task) : NS_ERROR_UNEXPECTED;
 }
 
-nsIEventTarget::FeatureFlags nsSocketTransportService::GetFeatures() {
-  nsCOMPtr<nsIThread> thread = GetThreadSafely();
-  nsIEventTarget::FeatureFlags flags = nsIEventTarget::SUPPORTS_BASE;
+nsIEventTarget153::FeatureFlags nsSocketTransportService::GetFeatures() {
+  nsCOMPtr<nsIThread153> thread = GetThreadSafely();
+  nsIEventTarget153::FeatureFlags flags = nsIEventTarget153::SUPPORTS_BASE;
   if (thread) {
     flags = thread->GetFeatures();
   }
@@ -745,7 +745,8 @@ int32_t nsSocketTransportService::Poll(PRIntervalTime ts) {
 
 NS_IMPL_ISUPPORTS(nsSocketTransportService, nsISocketTransportService,
                   nsIRoutedSocketTransportService, nsIEventTarget,
-                  nsISerialEventTarget, nsIThreadObserver, nsIRunnable,
+                  nsIEventTarget153, nsISerialEventTarget, nsIThreadObserver,
+                  nsIThreadObserver153, nsIRunnable,
                   nsPISocketTransportService, nsIObserver, nsINamed,
                   nsIDirectTaskDispatcher)
 
@@ -770,15 +771,15 @@ void nsSocketTransportService::UpdatePrefs(const char* aPref, void* aSelf) {
 static uint32_t GetThreadStackSize() {
 #ifdef XP_WIN
   if (!StaticPrefs::network_allow_large_stack_size_for_socket_thread()) {
-    return nsIThreadManager::DEFAULT_STACK_SIZE;
+    return nsIThreadManager153::DEFAULT_STACK_SIZE;
   }
 
   const uint32_t kWindowsThreadStackSize = 512 * 1024;
   // We can remove this custom stack size when DEFAULT_STACK_SIZE is increased.
-  static_assert(kWindowsThreadStackSize > nsIThreadManager::DEFAULT_STACK_SIZE);
+  static_assert(kWindowsThreadStackSize > nsIThreadManager153::DEFAULT_STACK_SIZE);
   return kWindowsThreadStackSize;
 #else
-  return nsIThreadManager::DEFAULT_STACK_SIZE;
+  return nsIThreadManager153::DEFAULT_STACK_SIZE;
 #endif
 }
 
@@ -798,7 +799,7 @@ nsSocketTransportService::Init() {
     return NS_ERROR_UNEXPECTED;
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
 
   if (!XRE_IsContentProcess() ||
       StaticPrefs::network_allow_raw_sockets_in_content_processes_AtStartup()) {
@@ -813,7 +814,7 @@ nsSocketTransportService::Init() {
     // it.
     nsresult rv =
         NS_NewNamedThread("Socket Thread", getter_AddRefs(thread), nullptr,
-                          {nsIThreadManager::DEFAULT_STACK_SIZE, false, false,
+                          {nsIThreadManager153::DEFAULT_STACK_SIZE, false, false,
                            Some(SOCKET_THREAD_LONGTASK_MS)});
     NS_ENSURE_SUCCESS(rv, rv);
 
@@ -908,7 +909,7 @@ nsresult nsSocketTransportService::ShutdownThread() {
   }
 
   // join with thread
-  nsCOMPtr<nsIThread> thread = GetThreadSafely();
+  nsCOMPtr<nsIThread153> thread = GetThreadSafely();
   thread->Shutdown();
   {
     MutexAutoLock lock(mLock);
@@ -1094,13 +1095,13 @@ nsSocketTransportService::OnDispatchedEvent() {
 }
 
 NS_IMETHODIMP
-nsSocketTransportService::OnProcessNextEvent(nsIThreadInternal* thread,
+nsSocketTransportService::OnProcessNextEvent(nsIThreadInternal153* thread,
                                              bool mayWait) {
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsSocketTransportService::AfterProcessNextEvent(nsIThreadInternal* thread,
+nsSocketTransportService::AfterProcessNextEvent(nsIThreadInternal153* thread,
                                                 bool eventWasProcessed) {
   return NS_OK;
 }
@@ -1166,7 +1167,7 @@ nsSocketTransportService::Run() {
   SerialEventTargetGuard guard(this);
 
   // hook ourselves up to observe event processing for this thread
-  nsCOMPtr<nsIThreadInternal> threadInt = do_QueryInterface(mRawThread);
+  nsCOMPtr<nsIThreadInternal153> threadInt = do_QueryInterface(mRawThread);
   threadInt->SetObserver(this);
 
   // make sure the pseudo random number generator is seeded on this thread
@@ -1246,7 +1247,7 @@ nsSocketTransportService::Run() {
                   "MarkTheLastElementOfPendingQueue",
                   this,
                   &nsSocketTransportService::MarkTheLastElementOfPendingQueue),
-              nsIEventTarget::DISPATCH_NORMAL);
+              nsIEventTarget153::DISPATCH_NORMAL);
           if (NS_FAILED(rv)) {
             NS_WARNING(
                 "Could not dispatch a new event on the "
@@ -1678,7 +1679,7 @@ nsSocketTransportService::Observe(nsISupports* subject, const char* topic,
     nsCOMPtr<nsIRunnable> ev = NewRunnableMethod(
         "net::nsSocketTransportService::ClosePrivateConnections", this,
         &nsSocketTransportService::ClosePrivateConnections);
-    nsresult rv = Dispatch(ev, nsIEventTarget::DISPATCH_NORMAL);
+    nsresult rv = Dispatch(ev, nsIEventTarget153::DISPATCH_NORMAL);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 

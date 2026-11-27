@@ -113,7 +113,7 @@ class ListenerBatch {
  public:
   NS_INLINE_DECL_THREADSAFE_REFCOUNTING(ListenerBatch);
 
-  explicit ListenerBatch(nsCOMPtr<nsIEventTarget>&& aTarget)
+  explicit ListenerBatch(nsCOMPtr<nsIEventTarget153>&& aTarget)
       : mTarget(std::move(aTarget)) {}
 
   bool MaybeAddListener(const RefPtr<Listener>& aListener) {
@@ -179,7 +179,7 @@ class ListenerBatch {
  private:
   ~ListenerBatch() = default;
   nsTArray<RefPtr<Listener>> mListeners;
-  nsCOMPtr<nsIEventTarget> mTarget;
+  nsCOMPtr<nsIEventTarget153> mTarget;
 };
 
 template <ListenerPolicy, typename Listener>
@@ -333,7 +333,7 @@ class ListenerBase : public RevocableToken {
   // CanTakeArgs() returns false.
   virtual void ApplyWithNoArgs() = 0;
 
-  virtual nsCOMPtr<nsIEventTarget> GetTarget() const = 0;
+  virtual nsCOMPtr<nsIEventTarget153> GetTarget() const = 0;
 };
 
 // This is where we handle the fact that listeners will typically have
@@ -381,7 +381,7 @@ class ListenerImpl : public Listener<Policy, As...> {
   using SelfType = ListenerImpl<Policy, Function, As...>;
 
  public:
-  ListenerImpl(nsCOMPtr<nsIEventTarget>&& aTarget, Function&& aFunction)
+  ListenerImpl(nsCOMPtr<nsIEventTarget153>&& aTarget, Function&& aFunction)
       : mData(MakeRefPtr<Data>(std::move(aTarget),
                                std::forward<Function>(aFunction)),
               "MediaEvent ListenerImpl::mData") {}
@@ -391,7 +391,7 @@ class ListenerImpl : public Listener<Policy, As...> {
     MOZ_ASSERT(IsRevoked(), "Must disconnect the listener.");
   }
 
-  nsCOMPtr<nsIEventTarget> GetTarget() const override {
+  nsCOMPtr<nsIEventTarget153> GetTarget() const override {
     auto d = mData.Lock();
     if (d.ref()) {
       return d.ref()->mTarget;
@@ -409,7 +409,7 @@ class ListenerImpl : public Listener<Policy, As...> {
     if (!data) {
       return false;
     }
-    data->mTarget->Dispatch(task.forget());
+    data->mTarget->Dispatch(task.forget(), NS_DISPATCH_NORMAL);
     return true;
   }
 
@@ -477,12 +477,12 @@ class ListenerImpl : public Listener<Policy, As...> {
     virtual ~RefCountedMediaEventListenerData() = default;
   };
   struct Data : public RefCountedMediaEventListenerData {
-    Data(nsCOMPtr<nsIEventTarget>&& aTarget, Function&& aFunction)
+    Data(nsCOMPtr<nsIEventTarget153>&& aTarget, Function&& aFunction)
         : mTarget(std::move(aTarget)),
           mFunction(std::forward<Function>(aFunction)) {
       MOZ_DIAGNOSTIC_ASSERT(mTarget);
     }
-    const nsCOMPtr<nsIEventTarget> mTarget;
+    const nsCOMPtr<nsIEventTarget153> mTarget;
     FunctionStorage mFunction;
   };
 
@@ -502,7 +502,7 @@ class ListenerImplFinal<ListenerPolicy::Exclusive, Function, As...> final
     : public ListenerImpl<ListenerPolicy::Exclusive, Function, As...> {
  public:
   using BaseType = ListenerImpl<ListenerPolicy::Exclusive, Function, As...>;
-  ListenerImplFinal(nsIEventTarget* aTarget, Function&& aFunction)
+  ListenerImplFinal(nsIEventTarget153* aTarget, Function&& aFunction)
       : BaseType(aTarget, std::forward<Function>(aFunction)) {}
 
   void ApplyWithArgsImpl(As&&... aEvents) override {
@@ -516,7 +516,7 @@ class ListenerImplFinal<ListenerPolicy::OneCopyPerThread, Function, As...> final
  public:
   using BaseType =
       ListenerImpl<ListenerPolicy::OneCopyPerThread, Function, As...>;
-  ListenerImplFinal(nsIEventTarget* aTarget, Function&& aFunction)
+  ListenerImplFinal(nsIEventTarget153* aTarget, Function&& aFunction)
       : BaseType(aTarget, std::forward<Function>(aFunction)) {}
 
   void ApplyWithArgsImpl(As&... aEvents) override {
@@ -529,7 +529,7 @@ class ListenerImplFinal<ListenerPolicy::NonExclusive, Function, As...> final
     : public ListenerImpl<ListenerPolicy::NonExclusive, Function, As...> {
  public:
   using BaseType = ListenerImpl<ListenerPolicy::NonExclusive, Function, As...>;
-  ListenerImplFinal(nsIEventTarget* aTarget, Function&& aFunction)
+  ListenerImplFinal(nsIEventTarget153* aTarget, Function&& aFunction)
       : BaseType(aTarget, std::forward<Function>(aFunction)) {}
 
   void ApplyWithArgsImpl(const As&... aEvents) override {
@@ -627,7 +627,7 @@ class MediaEventSourceImpl {
   }
 
   template <typename Function>
-  MediaEventListener ConnectInternal(nsIEventTarget* aTarget,
+  MediaEventListener ConnectInternal(nsIEventTarget153* aTarget,
                                      Function&& aFunction) {
     MutexAutoLock lock(mMutex);
     PruneListeners();
@@ -647,7 +647,7 @@ class MediaEventSourceImpl {
    * @return An object used to disconnect from the event source.
    */
   template <typename Function>
-  MediaEventListener Connect(nsIEventTarget* aTarget, Function&& aFunction) {
+  MediaEventListener Connect(nsIEventTarget153* aTarget, Function&& aFunction) {
     return ConnectInternal(aTarget, std::forward<Function>(aFunction));
   }
 
@@ -663,7 +663,7 @@ class MediaEventSourceImpl {
    * pointers.
    */
   template <typename This, typename Method>
-  MediaEventListener Connect(nsIEventTarget* aTarget, This* aThis,
+  MediaEventListener Connect(nsIEventTarget153* aTarget, This* aThis,
                              Method aMethod) {
     if constexpr (TakeArgs<Method>::value) {
       detail::RawPtr<This> thiz(aThis);
@@ -697,7 +697,7 @@ class MediaEventSourceImpl {
       auto& l = mListeners[i];
       // Remove disconnected listeners.
       // It is not optimal but is simple and works well.
-      nsCOMPtr<nsIEventTarget> target = l->GetTarget();
+      nsCOMPtr<nsIEventTarget153> target = l->GetTarget();
       if (!target) {
         mListeners.RemoveElementAt(i);
         continue;

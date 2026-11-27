@@ -439,7 +439,7 @@ Tester.prototype = {
   _getRepeatingTimers() {
     const kNonRepeatingTimerTypes = [
       Ci.nsITimer.TYPE_ONE_SHOT,
-      Ci.nsITimer.TYPE_ONE_SHOT_LOW_PRIORITY,
+      Ci.nsITimer153.TYPE_ONE_SHOT_LOW_PRIORITY,
     ];
     return Cc["@mozilla.org/timer-manager;1"]
       .getService(Ci.nsITimerManager)

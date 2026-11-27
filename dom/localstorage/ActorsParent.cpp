@@ -1433,7 +1433,7 @@ class Connection::CloseOp final : public ConnectionDatastoreOperationBase {
 class ConnectionThread final {
   friend class Connection;
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   nsRefPtrHashtable<nsCStringHashKey, Connection> mConnections;
 
  public:
@@ -1705,7 +1705,7 @@ class PreparedDatastore {
 
     MOZ_ALWAYS_SUCCEEDS(mTimer->InitWithNamedFuncCallback(
         TimerCallback, this, kPreparedDatastoreTimeoutMs,
-        nsITimer::TYPE_ONE_SHOT, "PreparedDatastore::TimerCallback"_ns));
+        nsITimer::TYPE_ONE_SHOT, "PreparedDatastore::TimerCallback"));
   }
 
   ~PreparedDatastore() {
@@ -1747,7 +1747,7 @@ class PreparedDatastore {
 
       MOZ_ALWAYS_SUCCEEDS(mTimer->InitWithNamedFuncCallback(
           TimerCallback, this, 0, nsITimer::TYPE_ONE_SHOT,
-          "PreparedDatastore::TimerCallback"_ns));
+          "PreparedDatastore::TimerCallback"));
     }
   }
 
@@ -4248,7 +4248,7 @@ void Connection::ScheduleFlush() {
 
   MOZ_ALWAYS_SUCCEEDS(mFlushTimer->InitWithNamedFuncCallback(
       FlushTimerCallback, this, kFlushTimeoutMs, nsITimer::TYPE_ONE_SHOT,
-      "Connection::FlushTimerCallback"_ns));
+      "Connection::FlushTimerCallback"));
 
   mFlushScheduled = true;
 }

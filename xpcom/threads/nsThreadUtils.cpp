@@ -58,7 +58,7 @@ using namespace mozilla;
 
 #ifndef XPCOM_GLUE_AVOID_NSPR
 
-NS_IMPL_ISUPPORTS(IdlePeriod, nsIIdlePeriod)
+NS_IMPL_ISUPPORTS(IdlePeriod, nsIIdlePeriod, nsIIdlePeriod153)
 
 NS_IMETHODIMP
 IdlePeriod::GetIdlePeriodHint(TimeStamp* aIdleDeadline) {
@@ -113,7 +113,7 @@ NS_IMPL_ISUPPORTS_INHERITED(CancelableIdleRunnable, CancelableRunnable,
                             nsIIdleRunnable)
 
 NS_IMPL_ISUPPORTS_INHERITED(PrioritizableRunnable, Runnable,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 PrioritizableRunnable::PrioritizableRunnable(
     already_AddRefed<nsIRunnable> aRunnable, uint32_t aPriority)
@@ -122,7 +122,7 @@ PrioritizableRunnable::PrioritizableRunnable(
       mRunnable(std::move(aRunnable)),
       mPriority(aPriority) {
 #  if DEBUG
-  nsCOMPtr<nsIRunnablePriority> runnablePrio = do_QueryInterface(mRunnable);
+  nsCOMPtr<nsIRunnablePriority153> runnablePrio = do_QueryInterface(mRunnable);
   MOZ_ASSERT(!runnablePrio);
 #  endif
 }
@@ -154,12 +154,12 @@ PrioritizableRunnable::GetPriority(uint32_t* aPriority) {
 already_AddRefed<nsIRunnable> mozilla::CreateRenderBlockingRunnable(
     already_AddRefed<nsIRunnable> aRunnable) {
   nsCOMPtr<nsIRunnable> runnable = new PrioritizableRunnable(
-      std::move(aRunnable), nsIRunnablePriority::PRIORITY_RENDER_BLOCKING);
+      std::move(aRunnable), nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING);
   return runnable.forget();
 }
 
 NS_IMPL_ISUPPORTS_INHERITED(PrioritizableCancelableRunnable, CancelableRunnable,
-                            nsIRunnablePriority)
+                            nsIRunnablePriority, nsIRunnablePriority153)
 
 NS_IMETHODIMP
 PrioritizableCancelableRunnable::GetPriority(uint32_t* aPriority) {
@@ -171,18 +171,18 @@ PrioritizableCancelableRunnable::GetPriority(uint32_t* aPriority) {
 
 //-----------------------------------------------------------------------------
 
-nsresult NS_NewNamedThread(const nsACString& aName, nsIThread** aResult,
+nsresult NS_NewNamedThread(const nsACString& aName, nsIThread153** aResult,
                            nsIRunnable* aInitialEvent,
-                           nsIThreadManager::ThreadCreationOptions aOptions) {
+                           nsIThreadManager153::ThreadCreationOptions aOptions) {
   nsCOMPtr<nsIRunnable> event = aInitialEvent;
   return NS_NewNamedThread(aName, aResult, event.forget(), aOptions);
 }
 
-nsresult NS_NewNamedThread(const nsACString& aName, nsIThread** aResult,
+nsresult NS_NewNamedThread(const nsACString& aName, nsIThread153** aResult,
                            already_AddRefed<nsIRunnable> aInitialEvent,
-                           nsIThreadManager::ThreadCreationOptions aOptions) {
+                           nsIThreadManager153::ThreadCreationOptions aOptions) {
   nsCOMPtr<nsIRunnable> event = std::move(aInitialEvent);
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = nsThreadManager::get().nsThreadManager::NewNamedThread(
       aName, aOptions, getter_AddRefs(thread));
   if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -201,12 +201,12 @@ nsresult NS_NewNamedThread(const nsACString& aName, nsIThread** aResult,
   return NS_OK;
 }
 
-nsresult NS_GetCurrentThread(nsIThread** aResult) {
-  return nsThreadManager::get().nsThreadManager::GetCurrentThread(aResult);
+nsresult NS_GetCurrentThread(nsIThread153** aResult) {
+  return nsThreadManager::get().GetCurrentThread153(aResult);
 }
 
-nsresult NS_GetMainThread(nsIThread** aResult) {
-  return nsThreadManager::get().nsThreadManager::GetMainThread(aResult);
+nsresult NS_GetMainThread(nsIThread153** aResult) {
+  return nsThreadManager::get().GetMainThread153(aResult);
 }
 
 nsresult NS_DispatchToCurrentThread(already_AddRefed<nsIRunnable> aEvent) {
@@ -230,10 +230,10 @@ nsresult NS_DispatchToCurrentThread(nsIRunnable* aEvent) {
 }
 
 nsresult NS_DispatchToMainThread(already_AddRefed<nsIRunnable> aEvent,
-                                 nsIEventTarget::DispatchFlags aDispatchFlags) {
+                                 nsIEventTarget153::DispatchFlags aDispatchFlags) {
   MaybeLeakRefPtr<nsIRunnable> event(std::move(aEvent),
                                      aDispatchFlags & NS_DISPATCH_FALLIBLE);
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_GetMainThread(getter_AddRefs(thread));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     NS_ASSERTION(aDispatchFlags & NS_DISPATCH_FALLIBLE,
@@ -248,7 +248,7 @@ nsresult NS_DispatchToMainThread(already_AddRefed<nsIRunnable> aEvent,
 // runnable is being dispatch to the main thread because it owns main-thread
 // only objects, so it's not safe to release them here.
 nsresult NS_DispatchToMainThread(nsIRunnable* aEvent,
-                                 nsIEventTarget::DispatchFlags aDispatchFlags) {
+                                 nsIEventTarget153::DispatchFlags aDispatchFlags) {
   return NS_DispatchToMainThread(do_AddRef(aEvent), aDispatchFlags);
 }
 
@@ -266,7 +266,7 @@ nsresult NS_DelayedDispatchToCurrentThread(already_AddRefed<nsIRunnable> aEvent,
 }
 
 nsresult NS_DispatchToThreadQueue(already_AddRefed<nsIRunnable> aEvent,
-                                  nsIThread* aThread,
+                                  nsIThread153* aThread,
                                   EventQueuePriority aQueue) {
   nsCOMPtr<nsIRunnable> event(aEvent);
   NS_ENSURE_TRUE(event, NS_ERROR_INVALID_ARG);
@@ -288,7 +288,7 @@ nsresult NS_DispatchToCurrentThreadQueue(already_AddRefed<nsIRunnable> aEvent,
 extern nsresult NS_DispatchToMainThreadQueue(
     already_AddRefed<nsIRunnable> aEvent, EventQueuePriority aQueue) {
   nsCOMPtr<nsIRunnable> event(std::move(aEvent));
-  nsCOMPtr<nsIThread> mainThread;
+  nsCOMPtr<nsIThread153> mainThread;
   nsresult rv = NS_GetMainThread(getter_AddRefs(mainThread));
   if (NS_SUCCEEDED(rv)) {
     return NS_DispatchToThreadQueue(event.forget(), mainThread, aQueue);
@@ -383,7 +383,7 @@ NS_INTERFACE_MAP_BEGIN(IdleRunnableWrapper)
 NS_INTERFACE_MAP_END_INHERITING(Runnable)
 
 extern nsresult NS_DispatchToThreadQueue(already_AddRefed<nsIRunnable> aEvent,
-                                         uint32_t aTimeout, nsIThread* aThread,
+                                         uint32_t aTimeout, nsIThread153* aThread,
                                          EventQueuePriority aQueue) {
   nsCOMPtr<nsIRunnable> event(std::move(aEvent));
   NS_ENSURE_TRUE(event, NS_ERROR_INVALID_ARG);
@@ -421,7 +421,7 @@ extern nsresult NS_DispatchToCurrentThreadQueue(
 }
 
 #ifndef XPCOM_GLUE_AVOID_NSPR
-nsresult NS_ProcessPendingEvents(nsIThread* aThread, PRIntervalTime aTimeout) {
+nsresult NS_ProcessPendingEvents(nsIThread153* aThread, PRIntervalTime aTimeout) {
   nsresult rv = NS_OK;
 
   if (!aThread) {
@@ -446,12 +446,12 @@ nsresult NS_ProcessPendingEvents(nsIThread* aThread, PRIntervalTime aTimeout) {
 }
 #endif  // XPCOM_GLUE_AVOID_NSPR
 
-inline bool hasPendingEvents(nsIThread* aThread) {
+inline bool hasPendingEvents(nsIThread153* aThread) {
   bool val;
   return NS_SUCCEEDED(aThread->HasPendingEvents(&val)) && val;
 }
 
-bool NS_HasPendingEvents(nsIThread* aThread) {
+bool NS_HasPendingEvents(nsIThread153* aThread) {
   if (!aThread) {
     aThread = NS_GetCurrentThread();
     if (NS_WARN_IF(!aThread)) {
@@ -461,7 +461,7 @@ bool NS_HasPendingEvents(nsIThread* aThread) {
   return hasPendingEvents(aThread);
 }
 
-bool NS_ProcessNextEvent(nsIThread* aThread, bool aMayWait) {
+bool NS_ProcessNextEvent(nsIThread153* aThread, bool aMayWait) {
   if (!aThread) {
     aThread = NS_GetCurrentThread();
     if (NS_WARN_IF(!aThread)) {
@@ -486,11 +486,11 @@ void NS_SetCurrentThreadName(const char* aName) {
   }
 }
 
-nsIThread* NS_GetCurrentThread() {
+nsIThread153* NS_GetCurrentThread() {
   return nsThreadManager::get().GetCurrentThread();
 }
 
-nsIThread* NS_GetCurrentThreadNoCreate() {
+nsIThread153* NS_GetCurrentThreadNoCreate() {
   if (nsThreadManager::get().IsNSThread()) {
     return NS_GetCurrentThread();
   }
@@ -507,7 +507,7 @@ nsCString nsThreadPoolNaming::GetNextThreadName(const nsACString& aPoolName) {
 
 nsresult NS_DispatchBackgroundTask(
     already_AddRefed<nsIRunnable> aEvent,
-    nsIEventTarget::DispatchFlags aDispatchFlags) {
+    nsIEventTarget153::DispatchFlags aDispatchFlags) {
   nsCOMPtr<nsIRunnable> event(aEvent);
   return nsThreadManager::get().DispatchToBackgroundThread(event,
                                                            aDispatchFlags);
@@ -565,7 +565,7 @@ nsISerialEventTarget* GetCurrentSerialEventTarget() {
                         "Call to GetCurrentSerialEventTarget() from thread "
                         "pool without an active TaskQueue");
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = NS_GetCurrentThread(getter_AddRefs(thread));
   if (NS_FAILED(rv)) {
     return nullptr;
@@ -695,11 +695,36 @@ void SerialEventTargetGuard::InitTLS() {
 
 }  // namespace mozilla
 
-bool nsIEventTarget::IsOnCurrentThread() {
+bool nsIEventTarget153::IsOnCurrentThread() {
   if (mThread) {
     return mThread == PR_GetCurrentThread();
   }
   return IsOnCurrentThreadInfallible();
+}
+
+nsresult NS_DispatchEventTarget52(nsIEventTarget153* aTarget,
+                                  already_AddRefed<nsIRunnable>&& aEvent,
+                                  uint32_t aFlags) {
+  if (aFlags & nsIEventTarget::DISPATCH_SYNC) {
+    // As in 52, a synchronous dispatch to the calling thread's own target
+    // would wait on itself.
+    MOZ_ASSERT(!aTarget->IsOnCurrentThread(),
+               "DISPATCH_SYNC to the current thread's own event target");
+    return NS_DispatchAndSpinEventLoopUntilComplete(
+        "nsIEventTarget::DISPATCH_SYNC"_ns, aTarget, std::move(aEvent));
+  }
+  return aTarget->Dispatch(
+      std::move(aEvent), static_cast<nsIEventTarget153::DispatchFlags>(aFlags));
+}
+
+nsresult NS_DispatchFromScriptEventTarget52(nsIEventTarget153* aTarget,
+                                            nsIRunnable* aEvent,
+                                            uint32_t aFlags) {
+  if (aFlags & nsIEventTarget::DISPATCH_SYNC) {
+    return NS_DispatchEventTarget52(aTarget, do_AddRef(aEvent), aFlags);
+  }
+  return aTarget->DispatchFromScript(
+      aEvent, static_cast<nsIEventTarget153::DispatchFlags>(aFlags));
 }
 
 extern "C" {
@@ -707,11 +732,11 @@ extern "C" {
 // via the xpcom/rust/moz_task crate, which wraps them in safe Rust functions
 // that enable Rust code to get/create threads and dispatch runnables on them.
 
-nsresult NS_GetCurrentThreadRust(nsIThread** aResult) {
+nsresult NS_GetCurrentThreadRust(nsIThread153** aResult) {
   return NS_GetCurrentThread(aResult);
 }
 
-nsresult NS_GetMainThreadRust(nsIThread** aResult) {
+nsresult NS_GetMainThreadRust(nsIThread153** aResult) {
   return NS_GetMainThread(aResult);
 }
 
@@ -722,17 +747,17 @@ nsresult NS_GetMainThreadRust(nsIThread** aResult) {
 // since it is defined in a %{C++ ... %} block within nsIThreadManager.idl.
 // So we indirect through this function.
 nsresult NS_NewNamedThreadWithDefaultStackSize(const nsACString& aName,
-                                               nsIThread** aResult,
+                                               nsIThread153** aResult,
                                                nsIRunnable* aEvent) {
   return NS_NewNamedThread(aName, aResult, aEvent);
 }
 
-bool NS_IsOnCurrentThread(nsIEventTarget* aTarget) {
+bool NS_IsOnCurrentThread(nsIEventTarget153* aTarget) {
   return aTarget->IsOnCurrentThread();
 }
 
 nsresult NS_DispatchBackgroundTask(
-    nsIRunnable* aEvent, nsIEventTarget::DispatchFlags aDispatchFlags) {
+    nsIRunnable* aEvent, nsIEventTarget153::DispatchFlags aDispatchFlags) {
   return nsThreadManager::get().DispatchToBackgroundThread(aEvent,
                                                            aDispatchFlags);
 }
@@ -758,7 +783,7 @@ nsresult NS_DispatchAndSpinEventLoopUntilComplete(
   // only spin that event target's loop. The reply will specify
   // NS_DISPATCH_IGNORE_BLOCK_DISPATCH to ensure the reply is received even if
   // the caller is a threadpool thread.
-  nsCOMPtr<nsIThread> current = NS_GetCurrentThread();
+  nsCOMPtr<nsIThread153> current = NS_GetCurrentThread();
   if (NS_WARN_IF(!current)) {
     return NS_ERROR_NOT_AVAILABLE;
   }

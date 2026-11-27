@@ -317,7 +317,7 @@ class DataChannelConnection : public net::NeckoTargetHolder {
   uint64_t mMaxMessageSize = WEBRTC_DATACHANNEL_MAX_MESSAGE_SIZE_REMOTE_DEFAULT;
   nsTArray<uint16_t> mStreamIds;
   Maybe<bool> mAllocateEven;
-  nsCOMPtr<nsIThread> mInternalIOThread = nullptr;
+  nsCOMPtr<nsIThread153> mInternalIOThread = nullptr;
   /***********************************************************/
 
   /*********************** STS only **************************/

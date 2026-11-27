@@ -95,7 +95,7 @@ void VRService::Start() {
     memset(&mSystemState, 0, sizeof(mSystemState));
     PushState(mSystemState);
     RefPtr<VRService> self = this;
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = NS_NewNamedThread(
         "VRService", getter_AddRefs(thread),
         NS_NewRunnableFunction("VRService::ServiceThreadStartup", [self]() {

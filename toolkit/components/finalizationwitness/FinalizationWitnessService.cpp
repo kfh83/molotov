@@ -99,7 +99,7 @@ void Finalize(JS::GCContext* gcx, JSObject* objSelf) {
 
   // Notify observers. Since we are executed during garbage-collection,
   // we need to dispatch the notification to the main thread.
-  nsCOMPtr<nsIThread> mainThread = do_GetMainThread();
+  nsCOMPtr<nsIThread153> mainThread = do_GetMainThread();
   if (mainThread) {
     mainThread->Dispatch(event.forget(), NS_DISPATCH_NORMAL);
   }

@@ -9,7 +9,7 @@
 #include "mozilla/ThreadSafety.h"
 #include "nscore.h"
 
-class nsIThread;
+class nsIThread153;
 
 /**
  * Get a reference to the main thread.
@@ -17,7 +17,7 @@ class nsIThread;
  * @param aResult
  *   The resulting nsIThread object.
  */
-extern nsresult NS_GetMainThread(nsIThread** aResult);
+extern nsresult NS_GetMainThread(nsIThread153** aResult);
 
 #ifdef MOZILLA_INTERNAL_API
 bool NS_IsMainThreadTLSInitialized();

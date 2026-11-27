@@ -85,10 +85,10 @@ static Maybe<TimerToStampMutex::AutoLock> GetTimerIdToStartsLock() {
     // In that event we leak. Grab a pointer so we have something to NS_RELEASE
     // in that case.
     nsIRunnable* temp = cleanupFn.get();
-    nsCOMPtr<nsIThread> mainThread;
+    nsCOMPtr<nsIThread153> mainThread;
     if (NS_FAILED(NS_GetMainThread(getter_AddRefs(mainThread))) ||
         NS_FAILED(mainThread->Dispatch(cleanupFn.forget(),
-                                       nsIThread::DISPATCH_NORMAL))) {
+                                       nsIThread153::DISPATCH_NORMAL))) {
       // Failed to dispatch cleanup routine.
       // First, un-leak the runnable (but only if we actually attempted
       // dispatch)
@@ -164,10 +164,10 @@ static Maybe<LabelTimerToStampMutex::AutoLock> GetLabelTimerIdToStartsLock() {
     // In that event we leak. Grab a pointer so we have something to NS_RELEASE
     // in that case.
     nsIRunnable* temp = cleanupFn.get();
-    nsCOMPtr<nsIThread> mainThread;
+    nsCOMPtr<nsIThread153> mainThread;
     if (NS_FAILED(NS_GetMainThread(getter_AddRefs(mainThread))) ||
         NS_FAILED(mainThread->Dispatch(cleanupFn.forget(),
-                                       nsIThread::DISPATCH_NORMAL))) {
+                                       nsIThread153::DISPATCH_NORMAL))) {
       // Failed to dispatch cleanup routine.
       // First, un-leak the runnable (but only if we actually attempted
       // dispatch)

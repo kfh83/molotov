@@ -13,7 +13,7 @@
 #include "nsIObserver.h"
 #include "nsISupportsImpl.h"
 
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla::dom {
 
@@ -78,7 +78,7 @@ class RemoteWorkerService final : public nsIObserver {
       mozilla::ipc::Endpoint<PRemoteWorkerDebuggerManagerChild>
           aDebuggerChildEp);
 
-  static nsIThread* Thread();
+  static nsIThread153* Thread();
   static void RegisterRemoteDebugger(
       RemoteWorkerDebuggerInfo aDebuggerInfo,
       mozilla::ipc::Endpoint<PRemoteWorkerDebuggerParent> aDebuggerParentEp);
@@ -123,7 +123,7 @@ class RemoteWorkerService final : public nsIObserver {
   // removed and it's safe to shutdown the "Worker Launcher" thread.
   void FinishShutdown();
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   RefPtr<RemoteWorkerServiceChild> mActor;
   RefPtr<RemoteWorkerDebuggerManagerChild> mDebuggerManagerChild;
   RefPtr<RemoteWorkerDebuggerManagerParent> mDebuggerManagerParent;

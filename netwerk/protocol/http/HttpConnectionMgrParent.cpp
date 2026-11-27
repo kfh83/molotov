@@ -285,10 +285,13 @@ nsresult HttpConnectionMgrParent::CompleteUpgrade(
         do_GetService(NS_SOCKETTRANSPORTSERVICE_CONTRACTID);
     if (target) {
       nsCOMPtr<nsIHttpUpgradeListener> listener = aUpgradeListener;
-      target->Dispatch(NS_NewRunnableFunction(
-          "HttpConnectionMgrParent::CompleteUpgrade", [listener]() {
-            (void)listener->OnUpgradeFailed(NS_ERROR_NOT_AVAILABLE);
-          }));
+      target->Dispatch(
+          NS_NewRunnableFunction(
+              "HttpConnectionMgrParent::CompleteUpgrade",
+              [listener]() {
+                (void)listener->OnUpgradeFailed(NS_ERROR_NOT_AVAILABLE);
+              }),
+          NS_DISPATCH_NORMAL);
     }
     return NS_OK;
   }

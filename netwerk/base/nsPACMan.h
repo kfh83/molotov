@@ -23,7 +23,7 @@
 
 class nsISystemProxySettings;
 class nsIDHCPClient;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 namespace net {
@@ -259,7 +259,7 @@ class nsPACMan final : public nsIStreamLoaderObserver,
                          bool aSync = false);
 
   UniquePtr<ProxyAutoConfigBase> mPAC;
-  nsCOMPtr<nsIThread> mPACThread;
+  nsCOMPtr<nsIThread153> mPACThread;
   nsCOMPtr<nsISystemProxySettings> mSystemProxySettings;
 
   nsCOMPtr<nsIDHCPClient> mDHCPClient;

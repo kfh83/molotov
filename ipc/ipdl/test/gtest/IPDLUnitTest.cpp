@@ -145,7 +145,7 @@ void IPDLUnitTestParent::KillHard() {
   // shutdown early to avoid hanging.
   if (mOtherThread) {
     Close();
-    nsCOMPtr<nsIThread> otherThread = mOtherThread.forget();
+    nsCOMPtr<nsIThread153> otherThread = mOtherThread.forget();
     otherThread->Shutdown();
   }
 

@@ -54,7 +54,7 @@
 #include "stdint.h"
 
 class nsIContentSecurityPolicy;
-class nsIThreadInternal;
+class nsIThreadInternal153;
 
 namespace JS {
 struct RuntimeStats;
@@ -627,25 +627,25 @@ class WorkerPrivate final
 
   nsresult DispatchToMainThreadForMessaging(
       nsIRunnable* aRunnable,
-      nsIEventTarget::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
 
   nsresult DispatchToMainThreadForMessaging(
       already_AddRefed<nsIRunnable> aRunnable,
-      nsIEventTarget::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
 
   nsISerialEventTarget* MainThreadEventTarget();
 
   nsresult DispatchToMainThread(
       nsIRunnable* aRunnable,
-      nsIEventTarget::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
 
   nsresult DispatchToMainThread(
       already_AddRefed<nsIRunnable> aRunnable,
-      nsIEventTarget::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
 
   nsresult DispatchDebuggeeToMainThread(
       already_AddRefed<WorkerRunnable> aRunnable,
-      nsIEventTarget::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
 
   // Get an event target that will dispatch runnables as control runnables on
   // the worker thread.  Implement nsICancelableRunnable if you wish to take

@@ -640,7 +640,7 @@ class ContentParent final : public PContentParent,
       nsIRemoteTab::NavigationType aNavigationType,
       const CancelContentJSOptions& aCancelContentJSOptions);
 
-  void SetMainThreadQoSPriority(nsIThread::QoSPriority aQoSPriority);
+  void SetMainThreadQoSPriority(nsIThread153::QoSPriority aQoSPriority);
 
   // This is called when we are about to load a document for a content process.
   //
@@ -1637,7 +1637,7 @@ class ContentParent final : public PContentParent,
   bool mIsSignaledImpendingShutdown = false;
   bool mIsNotifiedShutdownSuccess = false;
 
-  nsCOMPtr<nsIThread> mClipboardContentAnalysisThread;
+  nsCOMPtr<nsIThread153> mClipboardContentAnalysisThread;
 
 #ifdef MOZ_WMF_CDM
   RefPtr<nsIOriginsListLoadCallback> mOriginsListCallback;

@@ -43,7 +43,7 @@ static MOZ_THREAD_LOCAL(bool) sTLSIsMainThread;
 
 bool NS_IsMainThreadTLSInitialized() { return sTLSIsMainThread.initialized(); }
 
-class BackgroundEventTarget final : public nsIEventTarget {
+class BackgroundEventTarget final : public nsIEventTarget153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIEVENTTARGET_FULL
@@ -63,7 +63,7 @@ class BackgroundEventTarget final : public nsIEventTarget {
   RefPtr<nsThreadPool> mIOPool;
 };
 
-NS_IMPL_ISUPPORTS(BackgroundEventTarget, nsIEventTarget)
+NS_IMPL_ISUPPORTS(BackgroundEventTarget, nsIEventTarget153, nsIEventTarget)
 
 nsresult BackgroundEventTarget::Init() {
   RefPtr pool = MakeRefPtr<nsThreadPool>();
@@ -72,7 +72,7 @@ nsresult BackgroundEventTarget::Init() {
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Use potentially more conservative stack size.
-  rv = pool->SetThreadStackSize(nsIThreadManager::kThreadPoolStackSize);
+  rv = pool->SetThreadStackSize(nsIThreadManager153::kThreadPoolStackSize);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Thread limit of 2 makes deadlock during synchronous dispatch less likely.
@@ -95,7 +95,7 @@ nsresult BackgroundEventTarget::Init() {
 
   // The io pool spends a lot of its time blocking on io, so we want to offload
   // these jobs on a lower priority if available.
-  rv = ioPool->SetQoSForThreads(nsIThread::QOS_PRIORITY_LOW);
+  rv = ioPool->SetQoSForThreads(nsIThread153::QOS_PRIORITY_LOW);
   NS_ENSURE_SUCCESS(
       rv, rv);  // note: currently infallible, keeping this for brevity.
 
@@ -103,7 +103,7 @@ nsresult BackgroundEventTarget::Init() {
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Use potentially more conservative stack size.
-  rv = ioPool->SetThreadStackSize(nsIThreadManager::kThreadPoolStackSize);
+  rv = ioPool->SetThreadStackSize(nsIThreadManager153::kThreadPoolStackSize);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Thread limit of 4 makes deadlock during synchronous dispatch less likely.
@@ -203,7 +203,7 @@ BackgroundEventTarget::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mPool->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags BackgroundEventTarget::GetFeatures() {
+nsIEventTarget153::FeatureFlags BackgroundEventTarget::GetFeatures() {
   return SUPPORTS_SHUTDOWN_TASKS | SUPPORTS_SHUTDOWN_TASK_DISPATCH;
 }
 
@@ -264,12 +264,16 @@ nsThreadManager::Release() { return 1; }
 NS_IMPL_CLASSINFO(nsThreadManager, nullptr,
                   nsIClassInfo::THREADSAFE | nsIClassInfo::SINGLETON,
                   NS_THREADMANAGER_CID)
-NS_IMPL_QUERY_INTERFACE_CI(nsThreadManager, nsIThreadManager)
-NS_IMPL_CI_INTERFACE_GETTER(nsThreadManager, nsIThreadManager)
+// Class info lists nsIThreadManager153 first so that wrappers resolve its
+// members before the 52 ones.
+NS_IMPL_QUERY_INTERFACE_CI(nsThreadManager, nsIThreadManager153,
+                           nsIThreadManager)
+NS_IMPL_CI_INTERFACE_GETTER(nsThreadManager, nsIThreadManager153,
+                            nsIThreadManager)
 
 //-----------------------------------------------------------------------------
 
-/*static*/ uint32_t nsIThreadManager::LargeStackSize() {
+/*static*/ uint32_t nsIThreadManager153::LargeStackSize() {
   // This is just short of 2MB to avoid the Linux kernel allocating an entire
   // 2MB huge page for the stack on first access.  ASan and TSan builds are
   // given a larger stack size due to extra data and red-zones which consume
@@ -457,7 +461,7 @@ void nsThreadManager::ShutdownMainThread() {
   // Normally thread shutdown clears the observer for the thread, but since the
   // main thread is special we do it manually here after we're sure all events
   // have been processed.
-  mMainThread->SetObserver(nullptr);
+  mMainThread->SetObserver(static_cast<nsIThreadObserver153*>(nullptr));
 
   OffTheBooksMutexAutoLock lock(mMutex);
   mBackgroundEventTarget = nullptr;
@@ -525,7 +529,7 @@ RefPtr<nsThread> nsThreadManager::CreateCurrentThread(
 }
 
 nsresult nsThreadManager::DispatchToBackgroundThread(
-    nsIRunnable* aEvent, nsIEventTarget::DispatchFlags aDispatchFlags) {
+    nsIRunnable* aEvent, nsIEventTarget153::DispatchFlags aDispatchFlags) {
   RefPtr<BackgroundEventTarget> backgroundTarget;
   {
     OffTheBooksMutexAutoLock lock(mMutex);
@@ -599,8 +603,9 @@ bool nsThreadManager::IsNSThread() const {
 
 NS_IMETHODIMP
 nsThreadManager::NewNamedThread(
-    const nsACString& aName, nsIThreadManager::ThreadCreationOptions aOptions,
-    nsIThread** aResult) {
+    const nsACString& aName,
+    nsIThreadManager153::ThreadCreationOptions aOptions,
+    nsIThread153** aResult) {
   // Note: can be called from arbitrary threads
 
   AUTO_PROFILER_MARKER_TEXT("NewThread", OTHER,
@@ -634,6 +639,21 @@ nsThreadManager::NewNamedThread(
 
 NS_IMETHODIMP
 nsThreadManager::GetMainThread(nsIThread** aResult) {
+  nsCOMPtr<nsIThread153> thread;
+  nsresult rv = GetMainThread153(getter_AddRefs(thread));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(thread, aResult);
+}
+
+NS_IMETHODIMP
+nsThreadManager::GetCurrentThread(nsIThread** aResult) {
+  nsCOMPtr<nsIThread153> thread;
+  nsresult rv = GetCurrentThread153(getter_AddRefs(thread));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(thread, aResult);
+}
+
+nsresult nsThreadManager::GetMainThread153(nsIThread153** aResult) {
   // Keep this functioning during Shutdown
   if (!mMainThread) {
     if (!NS_IsMainThread()) {
@@ -647,17 +667,58 @@ nsThreadManager::GetMainThread(nsIThread** aResult) {
   return NS_OK;
 }
 
-NS_IMETHODIMP
-nsThreadManager::GetCurrentThread(nsIThread** aResult) {
+nsresult nsThreadManager::GetCurrentThread153(nsIThread153** aResult) {
   // Keep this functioning during Shutdown
   if (!mMainThread) {
     return NS_ERROR_NOT_INITIALIZED;
   }
-  *aResult = GetCurrentThread();
-  if (!*aResult) {
+  nsThread* thread = GetCurrentThread();
+  if (!thread) {
     return NS_ERROR_OUT_OF_MEMORY;
   }
-  NS_ADDREF(*aResult);
+  NS_ADDREF(*aResult = thread);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsThreadManager::NewThread(uint32_t aCreationFlags, uint32_t aStackSize,
+                           nsIThread** aResult) {
+  // 52 used a zero stack size for the platform default; keep the 153 default.
+  nsIThreadManager153::ThreadCreationOptions options;
+  if (aStackSize) {
+    options.stackSize = aStackSize;
+  }
+  nsCOMPtr<nsIThread153> thread;
+  nsresult rv = NewNamedThread(""_ns, options, getter_AddRefs(thread));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(thread, aResult);
+}
+
+NS_IMETHODIMP
+nsThreadManager::GetThreadFromPRThread(PRThread* aThread,
+                                       nsIThread** aResult) {
+  NS_ENSURE_ARG_POINTER(aThread);
+  *aResult = nullptr;
+
+  RefPtr<nsThread> found;
+  {
+    OffTheBooksMutexAutoLock lock(mMutex);
+    for (nsThread* thread : ThreadList()) {
+      if (thread->GetPRThread() == aThread) {
+        found = thread;
+        break;
+      }
+    }
+  }
+  if (!found) {
+    return NS_OK;
+  }
+  return CallQueryInterface(static_cast<nsIThread153*>(found.get()), aResult);
+}
+
+NS_IMETHODIMP
+nsThreadManager::GetIsMainThread(bool* aResult) {
+  *aResult = NS_IsMainThread();
   return NS_OK;
 }
 
@@ -731,7 +792,7 @@ nsresult nsThreadManager::SpinEventLoopUntilInternal(
 
 NS_IMETHODIMP
 nsThreadManager::SpinEventLoopUntilEmpty() {
-  nsIThread* thread = NS_GetCurrentThread();
+  nsIThread153* thread = NS_GetCurrentThread();
 
   while (NS_HasPendingEvents(thread)) {
     (void)NS_ProcessNextEvent(thread, false);
@@ -759,7 +820,7 @@ nsThreadManager::DispatchToMainThread(nsIRunnable* aEvent, uint32_t aPriority,
   }
   // If aPriority wasn't explicitly passed, that means it should be treated as
   // PRIORITY_NORMAL.
-  if (aArgc > 0 && aPriority != nsIRunnablePriority::PRIORITY_NORMAL) {
+  if (aArgc > 0 && aPriority != nsIRunnablePriority153::PRIORITY_NORMAL) {
     nsCOMPtr<nsIRunnable> event(aEvent);
     return mMainThread->DispatchFromScript(
         new PrioritizableRunnable(event.forget(), aPriority),

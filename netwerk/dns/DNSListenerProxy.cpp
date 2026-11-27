@@ -34,11 +34,12 @@ DNSListenerProxy::OnLookupComplete(nsICancelable* aRequest,
   // true call OnLookupComplete without dispatching.
   // Doing that now causes a deadlock, probably due to a held mutex.
 
-  if (StaticPrefs::network_dns_high_priority_dispatch() &&
-      (mTargetThread->GetFeatures() &
-       nsIEventTarget::SUPPORTS_PRIORITIZATION)) {
+  nsCOMPtr<nsIEventTarget153> target153 = do_QueryInterface(mTargetThread);
+  if (StaticPrefs::network_dns_high_priority_dispatch() && target153 &&
+      (target153->GetFeatures() &
+       nsIEventTarget153::SUPPORTS_PRIORITIZATION)) {
     event = new PrioritizableRunnable(event.forget(),
-                                      nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+                                      nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
   nsresult rv = mTargetThread->Dispatch(event.forget(), NS_DISPATCH_NORMAL);
   if (NS_FAILED(rv)) {

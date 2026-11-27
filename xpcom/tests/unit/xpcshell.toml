@@ -148,6 +148,8 @@ skip-if = [
 
 ["test_nsIStackFrame_52.js"]
 
+["test_nsIThread_52.js"]
+
 ["test_nsIVariant_52.js"]
 
 ["test_nsIWeakReference_52.js"]

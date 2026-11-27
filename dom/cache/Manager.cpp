@@ -280,7 +280,7 @@ class Manager::Factory {
       // TODO: replace this with a thread pool (bug 1119864)
       // XXX Can't use QM_TRY_INSPECT because that causes a clang-plugin
       // error of the NoNewThreadsChecker.
-      nsCOMPtr<nsIThread> ioThread;
+      nsCOMPtr<nsIThread153> ioThread;
       QM_TRY(MOZ_TO_RESULT(
           NS_NewNamedThread("DOMCacheThread", getter_AddRefs(ioThread))));
 
@@ -1117,7 +1117,7 @@ class Manager::CachePutAllAction final : public DBAction {
         "dom::cache::Manager::CachePutAllAction::OnAsyncCopyComplete", this,
         &CachePutAllAction::OnAsyncCopyComplete, aRv);
     MOZ_ALWAYS_SUCCEEDS(
-        mTarget->Dispatch(runnable.forget(), nsIThread::DISPATCH_NORMAL));
+        mTarget->Dispatch(runnable.forget(), nsIThread153::DISPATCH_NORMAL));
   }
 
   void DoResolve(nsresult aRv) {
@@ -2038,7 +2038,7 @@ void Manager::ExecutePutAll(
       aResponseStreamList));
 }
 
-Manager::Manager(SafeRefPtr<ManagerId> aManagerId, nsIThread* aIOThread,
+Manager::Manager(SafeRefPtr<ManagerId> aManagerId, nsIThread153* aIOThread,
                  const ConstructorGuard&)
     : mManagerId(std::move(aManagerId)),
       mIOThread(aIOThread),
@@ -2054,13 +2054,13 @@ Manager::~Manager() {
   MOZ_DIAGNOSTIC_ASSERT(mState == Closing);
   MOZ_DIAGNOSTIC_ASSERT(!mContext);
 
-  nsCOMPtr<nsIThread> ioThread;
+  nsCOMPtr<nsIThread153> ioThread;
   mIOThread.swap(ioThread);
 
   // Don't spin the event loop in the destructor waiting for the thread to
   // shutdown.  Defer this to the main thread, instead.
   MOZ_ALWAYS_SUCCEEDS(NS_DispatchToMainThread(NewRunnableMethod(
-      "nsIThread::AsyncShutdown", ioThread, &nsIThread::AsyncShutdown)));
+      "nsIThread::AsyncShutdown", ioThread, &nsIThread153::AsyncShutdown)));
 }
 
 void Manager::Init(Maybe<Manager&> aOldManager) {

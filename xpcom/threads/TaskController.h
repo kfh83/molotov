@@ -24,7 +24,7 @@
 #include <stack>
 
 class nsIRunnable;
-class nsIThreadObserver;
+class nsIThreadObserver153;
 
 namespace mozilla {
 
@@ -257,7 +257,7 @@ class Task {
 // run during idle periods.
 class IdleTaskManager : public TaskManager {
  public:
-  explicit IdleTaskManager(already_AddRefed<nsIIdlePeriod> aIdlePeriod)
+  explicit IdleTaskManager(already_AddRefed<nsIIdlePeriod153> aIdlePeriod)
       : mIdlePeriodState(std::move(aIdlePeriod)), mProcessedTaskCount(0) {}
 
   IdlePeriodState& State() { return mIdlePeriodState; }
@@ -296,7 +296,7 @@ class TaskController {
 
   static void Initialize();
 
-  void SetThreadObserver(nsIThreadObserver* aObserver) {
+  void SetThreadObserver(nsIThreadObserver153* aObserver) {
     MutexAutoLock lock(mGraphMutex);
     mObserver = aObserver;
   }
@@ -471,7 +471,7 @@ class TaskController {
 
   // XXX - Thread observer to notify when a new event has been dispatched
   // Set immediately, then simply accessed from any thread
-  nsIThreadObserver* mObserver = nullptr;
+  nsIThreadObserver153* mObserver = nullptr;
   // XXX - External condvar to notify when we have received an event
   CondVar* mExternalCondVar = nullptr;
   // Idle task manager so we can properly do idle state stuff.

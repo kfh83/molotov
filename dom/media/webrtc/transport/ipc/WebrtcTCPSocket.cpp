@@ -84,7 +84,7 @@ nsresult WebrtcTCPSocket::Write(nsTArray<uint8_t>&& aWriteData) {
   MOZ_ASSERT(NS_IsMainThread());
   nsresult rv = mSocketThread->Dispatch(NewRunnableMethod<nsTArray<uint8_t>&&>(
       "WebrtcTCPSocket::Write", this, &WebrtcTCPSocket::EnqueueWrite_s,
-      std::move(aWriteData)));
+      std::move(aWriteData)), NS_DISPATCH_NORMAL);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "Failed to dispatch to STS");
 
   return rv;
@@ -111,7 +111,8 @@ void WebrtcTCPSocket::CloseWithReason(nsresult aReason) {
     DebugOnly<nsresult> rv =
         mSocketThread->Dispatch(NewRunnableMethod<nsresult>(
             "WebrtcTCPSocket::CloseWithReason", this,
-            &WebrtcTCPSocket::CloseWithReason, aReason));
+            &WebrtcTCPSocket::CloseWithReason, aReason),
+        NS_DISPATCH_NORMAL);
 
     // This was MOZ_ALWAYS_SUCCEEDS, but that now uses NS_WARNING_ASSERTION.
     // In order to convert this back to MOZ_ALWAYS_SUCCEEDS we would need
@@ -278,7 +279,8 @@ void WebrtcTCPSocket::OpenWithoutHttpProxy(nsIProxyInfo* aSocksProxyInfo) {
     DebugOnly<nsresult> rv =
         mSocketThread->Dispatch(NewRunnableMethod<nsCOMPtr<nsIProxyInfo>>(
             "WebrtcTCPSocket::OpenWithoutHttpProxy", this,
-            &WebrtcTCPSocket::OpenWithoutHttpProxy, aSocksProxyInfo));
+            &WebrtcTCPSocket::OpenWithoutHttpProxy, aSocksProxyInfo),
+        NS_DISPATCH_NORMAL);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "Failed to dispatch to STS");
     return;
   }
@@ -514,7 +516,8 @@ void WebrtcTCPSocket::InvokeOnClose(nsresult aReason) {
   if (!NS_IsMainThread()) {
     MOZ_ALWAYS_SUCCEEDS(mMainThread->Dispatch(
         NewRunnableMethod<nsresult>("WebrtcTCPSocket::InvokeOnClose", this,
-                                    &WebrtcTCPSocket::InvokeOnClose, aReason)));
+                                    &WebrtcTCPSocket::InvokeOnClose, aReason),
+        NS_DISPATCH_NORMAL));
     return;
   }
 
@@ -535,7 +538,8 @@ void WebrtcTCPSocket::InvokeOnConnected() {
   if (!NS_IsMainThread()) {
     MOZ_ALWAYS_SUCCEEDS(mMainThread->Dispatch(
         NewRunnableMethod("WebrtcTCPSocket::InvokeOnConnected", this,
-                          &WebrtcTCPSocket::InvokeOnConnected)));
+                          &WebrtcTCPSocket::InvokeOnConnected),
+        NS_DISPATCH_NORMAL));
     return;
   }
 
@@ -552,7 +556,8 @@ void WebrtcTCPSocket::InvokeOnRead(nsTArray<uint8_t>&& aReadData) {
     MOZ_ALWAYS_SUCCEEDS(
         mMainThread->Dispatch(NewRunnableMethod<nsTArray<uint8_t>&&>(
             "WebrtcTCPSocket::InvokeOnRead", this,
-            &WebrtcTCPSocket::InvokeOnRead, std::move(aReadData))));
+            &WebrtcTCPSocket::InvokeOnRead, std::move(aReadData)),
+        NS_DISPATCH_NORMAL));
     return;
   }
 

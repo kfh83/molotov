@@ -85,10 +85,11 @@ AndroidUiThread::DelayedDispatch(already_AddRefed<nsIRunnable> aEvent,
 
 static void PumpEvents() { NS_ProcessPendingEvents(sThread.get()); }
 
-class ThreadObserver : public nsIThreadObserver {
+class ThreadObserver : public nsIThreadObserver, public nsIThreadObserver153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
   ThreadObserver() {}
 
@@ -96,7 +97,7 @@ class ThreadObserver : public nsIThreadObserver {
   virtual ~ThreadObserver() {}
 };
 
-NS_IMPL_ISUPPORTS(ThreadObserver, nsIThreadObserver)
+NS_IMPL_ISUPPORTS(ThreadObserver, nsIThreadObserver, nsIThreadObserver153)
 
 NS_IMETHODIMP
 ThreadObserver::OnDispatchedEvent() {
@@ -105,12 +106,13 @@ ThreadObserver::OnDispatchedEvent() {
 }
 
 NS_IMETHODIMP
-ThreadObserver::OnProcessNextEvent(nsIThreadInternal* thread, bool mayWait) {
+ThreadObserver::OnProcessNextEvent(nsIThreadInternal153* thread,
+                                   bool mayWait) {
   return NS_OK;
 }
 
 NS_IMETHODIMP
-ThreadObserver::AfterProcessNextEvent(nsIThreadInternal* thread,
+ThreadObserver::AfterProcessNextEvent(nsIThreadInternal153* thread,
                                       bool eventWasProcessed) {
   return NS_OK;
 }
@@ -162,7 +164,8 @@ class CreateOnUiThread : public Runnable {
     MonitorAutoLock lock(*sMessageLoopAccessMonitor);
     sThread = new AndroidUiThread();
     sThread->InitCurrentThread();
-    sThread->SetObserver(new ThreadObserver());
+    sThread->SetObserver(
+        static_cast<nsIThreadObserver153*>(new ThreadObserver()));
     RegisterThreadWithProfiler();
     sMessageLoop =
         new MessageLoop(MessageLoop::TYPE_MOZILLA_ANDROID_UI, sThread.get());

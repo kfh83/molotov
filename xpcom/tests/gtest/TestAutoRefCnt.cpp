@@ -79,7 +79,7 @@ Atomic<uint32_t, Relaxed>
 TEST(AutoRefCnt, ThreadSafeAutoRefCntBalance)
 {
   static const size_t kThreadCount = 4;
-  nsCOMPtr<nsIThread> threads[kThreadCount];
+  nsCOMPtr<nsIThread153> threads[kThreadCount];
   for (auto& thread : threads) {
     nsresult rv = NS_NewNamedThread("AutoRefCnt Test", getter_AddRefs(thread),
                                     new nsThreadSafeAutoRefCntRunner);
@@ -108,7 +108,7 @@ static void RunDecrementWithLimitThreaded(uint32_t aExpectedLimitHits) {
   nsThreadSafeAutoRefCntDecrementWithLimitRunner::sRefCnt = kInitial;
   nsThreadSafeAutoRefCntDecrementWithLimitRunner::sLimitHits = 0;
 
-  nsCOMPtr<nsIThread> threads[kThreadCount];
+  nsCOMPtr<nsIThread153> threads[kThreadCount];
   for (auto& thread : threads) {
     nsresult rv =
         NS_NewNamedThread("AutoRefCnt Test", getter_AddRefs(thread),

@@ -379,7 +379,7 @@ void AppShutdown::AdvanceShutdownPhaseInternal(
   // enough to just do it always.
   SetImpendingShutdown();
 
-  nsCOMPtr<nsIThread> thread = do_GetCurrentThread();
+  nsCOMPtr<nsIThread153> thread = do_GetCurrentThread();
 
   // AppShutdownConfirmed is special in some ways as
   // - we can be called on top of a nested event loop (and it is the phase for

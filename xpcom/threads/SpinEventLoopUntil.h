@@ -14,7 +14,7 @@
 #include "nsThreadUtils.h"
 #include "xpcpublic.h"
 
-class nsIThread;
+class nsIThread153;
 
 // A wrapper for nested event loops.
 //
@@ -152,7 +152,7 @@ template <
     ProcessFailureBehavior Behavior = ProcessFailureBehavior::ReportToCaller,
     typename Pred>
 bool SpinEventLoopUntil(const nsACString& aVeryGoodReasonToDoThis,
-                        Pred&& aPredicate, nsIThread* aThread = nullptr) {
+                        Pred&& aPredicate, nsIThread153* aThread = nullptr) {
   // Prepare the annotations
   AutoNestedEventLoopAnnotation annotation(aVeryGoodReasonToDoThis);
   AUTO_PROFILER_LABEL_DYNAMIC_NSCSTRING_NONSENSITIVE(
@@ -160,7 +160,7 @@ bool SpinEventLoopUntil(const nsACString& aVeryGoodReasonToDoThis,
   AUTO_PROFILER_MARKER_TEXT("SpinEventLoop", OTHER, MarkerStack::Capture(),
                             aVeryGoodReasonToDoThis);
 
-  nsIThread* thread = aThread ? aThread : NS_GetCurrentThread();
+  nsIThread153* thread = aThread ? aThread : NS_GetCurrentThread();
 
   // From a latency perspective, spinning the event loop is like leaving script
   // and returning to the event loop. Tell the watchdog we stopped running

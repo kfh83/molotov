@@ -16,12 +16,15 @@ namespace mozilla::dom::quota {
 
 namespace {
 
-class RunAfterProcessingCurrentEventHelper final : public nsIThreadObserver {
+class RunAfterProcessingCurrentEventHelper final
+    : public nsIThreadObserver,
+      public nsIThreadObserver153 {
  public:
   nsresult Init(std::function<void()>&& aCallback);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
  private:
   ~RunAfterProcessingCurrentEventHelper() = default;
@@ -33,7 +36,8 @@ class RunAfterProcessingCurrentEventHelper final : public nsIThreadObserver {
 
 nsresult RunAfterProcessingCurrentEventHelper::Init(
     std::function<void()>&& aCallback) {
-  nsCOMPtr<nsIThreadInternal> thread = do_QueryInterface(NS_GetCurrentThread());
+  nsCOMPtr<nsIThreadInternal153> thread =
+      do_QueryInterface(NS_GetCurrentThread());
   MOZ_ASSERT(thread);
 
   QM_TRY(MOZ_TO_RESULT(thread->AddObserver(this)));
@@ -43,7 +47,8 @@ nsresult RunAfterProcessingCurrentEventHelper::Init(
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(RunAfterProcessingCurrentEventHelper, nsIThreadObserver)
+NS_IMPL_ISUPPORTS(RunAfterProcessingCurrentEventHelper, nsIThreadObserver,
+                  nsIThreadObserver153)
 
 NS_IMETHODIMP
 RunAfterProcessingCurrentEventHelper::OnDispatchedEvent() {
@@ -52,13 +57,13 @@ RunAfterProcessingCurrentEventHelper::OnDispatchedEvent() {
 
 NS_IMETHODIMP
 RunAfterProcessingCurrentEventHelper::OnProcessNextEvent(
-    nsIThreadInternal* /* aThread */, bool /* aMayWait */) {
+    nsIThreadInternal153* /* aThread */, bool /* aMayWait */) {
   MOZ_CRASH("Should never be called!");
 }
 
 NS_IMETHODIMP
 RunAfterProcessingCurrentEventHelper::AfterProcessNextEvent(
-    nsIThreadInternal* aThread, bool /* aEventWasProcessed */) {
+    nsIThreadInternal153* aThread, bool /* aEventWasProcessed */) {
   MOZ_ASSERT(aThread);
 
   QM_WARNONLY_TRY(MOZ_TO_RESULT(aThread->RemoveObserver(this)));

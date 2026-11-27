@@ -293,7 +293,7 @@ class FinalizeStatementCacheProxy : public Runnable {
  protected:
   mozilla::storage::StatementCache<StatementType>& mStatementCache;
   nsCOMPtr<nsISupports> mOwner;
-  nsCOMPtr<nsIThread> mCallingThread;
+  nsCOMPtr<nsIThread153> mCallingThread;
 };
 
 /**

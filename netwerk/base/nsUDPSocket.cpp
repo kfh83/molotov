@@ -889,7 +889,7 @@ SocketListenerProxy::OnPacketReceived(nsIUDPSocket* aSocket,
   if (StaticPrefs::network_trr_high_priority_events() &&
       aSocket->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
-                                  nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+                                  nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
 
   return mTarget->Dispatch(r, NS_DISPATCH_NORMAL);
@@ -903,7 +903,7 @@ SocketListenerProxy::OnStopListening(nsIUDPSocket* aSocket, nsresult aStatus) {
   if (StaticPrefs::network_trr_high_priority_events() &&
       aSocket->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
-                                  nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+                                  nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
 
   return mTarget->Dispatch(r, NS_DISPATCH_NORMAL);
@@ -997,7 +997,7 @@ SocketListenerProxyBackground::OnPacketReceived(nsIUDPSocket* aSocket,
   if (StaticPrefs::network_trr_high_priority_events() &&
       aSocket->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
-                                  nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+                                  nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
 
   return mTarget->Dispatch(r, NS_DISPATCH_NORMAL);
@@ -1012,7 +1012,7 @@ SocketListenerProxyBackground::OnStopListening(nsIUDPSocket* aSocket,
   if (StaticPrefs::network_trr_high_priority_events() &&
       aSocket->IsTRRServiceChannel()) {
     r = new PrioritizableRunnable(r.forget(),
-                                  nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+                                  nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
   }
 
   return mTarget->Dispatch(r, NS_DISPATCH_NORMAL);

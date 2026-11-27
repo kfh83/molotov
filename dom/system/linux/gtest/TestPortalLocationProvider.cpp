@@ -36,7 +36,7 @@ size_t CountMLSFallbackTimers() {
   if (!manager) {
     return 0;
   }
-  nsTArray<RefPtr<nsITimer>> timers;
+  nsTArray<RefPtr<nsITimer153>> timers;
   if (NS_FAILED(manager->GetTimers(timers))) {
     return 0;
   }

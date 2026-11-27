@@ -12,6 +12,8 @@
 #include "nsIStreamListener.h"
 #include "nsIWebTransport.h"
 
+class nsIEventTarget153;
+
 /*
  * WebTransportSessionProxy is introduced to enable the creation of a
  * Http3WebTransportSession and coordination of actions that are performed on
@@ -193,7 +195,7 @@ class WebTransportSessionProxy final
   nsTArray<std::function<void()>> mPendingEvents MOZ_GUARDED_BY(mMutex);
   nsTArray<std::function<void(nsresult)>> mPendingCreateStreamEvents
       MOZ_GUARDED_BY(mMutex);
-  nsCOMPtr<nsIEventTarget> mTarget MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIEventTarget153> mTarget MOZ_GUARDED_BY(mMutex);
   nsTArray<RefPtr<nsIWebTransportHash>> mServerCertHashes
       MOZ_GUARDED_BY(mMutex);
   bool mDedicatedConnection = false;  // for WebTranport

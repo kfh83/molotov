@@ -154,7 +154,7 @@ class AsyncNotifyRunnable : public Runnable {
 ProgressTracker::RenderBlockingRunnable::RenderBlockingRunnable(
     already_AddRefed<AsyncNotifyRunnable>&& aEvent)
     : PrioritizableRunnable(std::move(aEvent),
-                            nsIRunnablePriority::PRIORITY_RENDER_BLOCKING) {}
+                            nsIRunnablePriority153::PRIORITY_RENDER_BLOCKING) {}
 
 void ProgressTracker::RenderBlockingRunnable::AddObserver(
     IProgressObserver* aObserver) {

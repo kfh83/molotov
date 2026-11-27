@@ -9,7 +9,7 @@
 #include "mozilla/ipc/PIdleSchedulerChild.h"
 #include "mozilla/ipc/SharedMemoryMapping.h"
 
-class nsIIdlePeriod;
+class nsIIdlePeriod153;
 
 namespace mozilla {
 class IdlePeriodState;

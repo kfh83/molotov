@@ -67,7 +67,7 @@ class VRProcessParent final : public mozilla::ipc::GeckoChildProcessHost {
 
   RefPtr<VRChild> mVRChild;
   mozilla::ipc::TaskFactory<VRProcessParent> mTaskFactory;
-  nsCOMPtr<nsIThread> mLaunchThread;
+  nsCOMPtr<nsIThread153> mLaunchThread;
   Listener* mListener;
 
   enum class LaunchPhase { Unlaunched, Waiting, Complete };

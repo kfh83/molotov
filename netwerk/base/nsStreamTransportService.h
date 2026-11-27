@@ -12,13 +12,13 @@
 #include "nsTArray.h"
 #include "nsThreadUtils.h"
 
-class nsIThreadPool;
+class nsIThreadPool153;
 
 namespace mozilla {
 namespace net {
 
 class nsStreamTransportService final : public nsIStreamTransportService,
-                                       public nsIEventTarget,
+                                       public nsIEventTarget153,
                                        public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
@@ -29,10 +29,10 @@ class nsStreamTransportService final : public nsIStreamTransportService,
   static already_AddRefed<nsStreamTransportService> Create();
 
  private:
-  explicit nsStreamTransportService(already_AddRefed<nsIThreadPool> aPool);
+  explicit nsStreamTransportService(already_AddRefed<nsIThreadPool153> aPool);
   ~nsStreamTransportService();
 
-  const nsCOMPtr<nsIThreadPool> mPool;
+  const nsCOMPtr<nsIThreadPool153> mPool;
 };
 
 }  // namespace net

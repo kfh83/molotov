@@ -292,7 +292,7 @@ void GpuProcessD3D11TextureMap::PostUpdateTextureDataTask(
         GpuProcessD3D11TextureMap::Get()->HandleInTextureUpdateThread();
       });
   nsCOMPtr<nsIEventTarget> thread = aAllocator->mThread;
-  thread->Dispatch(runnable.forget());
+  thread->Dispatch(runnable.forget(), NS_DISPATCH_NORMAL);
 }
 
 void GpuProcessD3D11TextureMap::HandleInTextureUpdateThread() {

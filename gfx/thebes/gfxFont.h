@@ -324,7 +324,7 @@ class gfxFontCache final
   };
 
  public:
-  explicit gfxFontCache(nsIEventTarget* aEventTarget);
+  explicit gfxFontCache(nsIEventTarget153* aEventTarget);
   ~gfxFontCache();
 
   enum { SHAPED_WORD_TIMEOUT_SECONDS = 60 };
@@ -372,7 +372,7 @@ class gfxFontCache final
         mWordCacheExpirationTimer->InitWithNamedFuncCallback(
             WordCacheExpirationTimerCallback, this,
             SHAPED_WORD_TIMEOUT_SECONDS * 1000, nsITimer::TYPE_REPEATING_SLACK,
-            "gfxFontCache::WordCacheExpiration"_ns);
+            "gfxFontCache::WordCacheExpiration");
         mTimerRunning = true;
       }
     }

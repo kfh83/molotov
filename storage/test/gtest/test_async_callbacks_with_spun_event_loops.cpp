@@ -14,7 +14,7 @@
  * Spins the events loop for current thread until aCondition is true.
  */
 void spin_events_loop_until_true(const bool* const aCondition) {
-  nsCOMPtr<nsIThread> thread(::do_GetCurrentThread());
+  nsCOMPtr<nsIThread153> thread(::do_GetCurrentThread());
   nsresult rv = NS_OK;
   bool processed = true;
   while (!(*aCondition) && NS_SUCCEEDED(rv)) {

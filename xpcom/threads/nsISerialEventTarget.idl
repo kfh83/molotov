@@ -20,6 +20,6 @@
  *   by putting a TaskQueue in front of it.
  */
 [builtinclass, scriptable, rust_sync, uuid(9f982380-24b4-49f3-88f6-45e2952036c7)]
-interface nsISerialEventTarget : nsIEventTarget
+interface nsISerialEventTarget : nsIEventTarget153
 {
 };

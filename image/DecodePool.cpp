@@ -117,7 +117,7 @@ DecodePool::Observe(nsISupports*, const char* aTopic, const char16_t*) {
 
   mShuttingDown = true;
 
-  nsCOMPtr<nsIThread> ioThread;
+  nsCOMPtr<nsIThread153> ioThread;
 
   {
     MutexAutoLock lock(mMutex);

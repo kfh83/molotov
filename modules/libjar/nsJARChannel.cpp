@@ -427,7 +427,8 @@ nsresult nsJARChannel::OpenLocalFile() {
         self = nullptr;
 
         NS_DispatchToMainThread(target.forget());
-      }));
+                           }),
+                           NS_DISPATCH_NORMAL);
 }
 
 nsresult nsJARChannel::ContinueOpenLocalFile(nsJARInputThunk* aInput,

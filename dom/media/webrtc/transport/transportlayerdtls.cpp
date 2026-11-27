@@ -935,7 +935,7 @@ void TransportLayerDtls::StateChange(TransportLayer* layer, State state) {
         // we don't want the handshake to start until that is sent.
         timer_->InitWithNamedFuncCallback(
             TimerCallback, this, 0, nsITimer::TYPE_ONE_SHOT,
-            "TransportLayerDtls::TimerCallback"_ns);
+            "TransportLayerDtls::TimerCallback");
         TL_SET_STATE(TS_CONNECTING);
       } else {
         // We have already completed DTLS. Can happen if the ICE layer failed
@@ -1017,7 +1017,7 @@ void TransportLayerDtls::Handshake() {
           timer_->SetTarget(target_);
           timer_->InitWithNamedFuncCallback(
               TimerCallback, this, timeout_ms, nsITimer::TYPE_ONE_SHOT,
-              "TransportLayerDtls::TimerCallback"_ns);
+              "TransportLayerDtls::TimerCallback");
         }
         break;
       default:

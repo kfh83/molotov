@@ -10,7 +10,7 @@
 #include "mozilla/dom/MIDITypes.h"
 #include "mozilla/dom/midi/midir_impl_ffi_generated.h"
 
-class nsIThread;
+class nsIThread153;
 struct MidirWrapper;
 
 namespace mozilla::dom {

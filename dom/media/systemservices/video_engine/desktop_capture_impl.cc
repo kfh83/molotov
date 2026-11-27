@@ -154,14 +154,14 @@ static std::unique_ptr<DesktopCapturer> CreateTabCapturer(
 
 static std::unique_ptr<DesktopCapturer> CreateDesktopCapturerAndThread(
     CaptureDeviceType aDeviceType, DesktopCapturer::SourceId aSourceId,
-    nsIThread** aOutThread) {
+    nsIThread153** aOutThread) {
   DesktopCaptureOptions options = CreateDesktopCaptureOptions();
   auto ensureThread = [&]() {
     if (*aOutThread) {
       return *aOutThread;
     }
 
-    nsIThreadManager::ThreadCreationOptions threadOptions;
+    nsIThreadManager153::ThreadCreationOptions threadOptions;
 #if defined(XP_WIN) || defined(XP_MACOSX)
     // Windows desktop capture needs a UI thread.
     // Mac screen capture needs a thread with a CFRunLoop.
@@ -586,7 +586,8 @@ void DesktopCaptureImpl::CaptureFrameOnThread() {
   static_assert(sleepTimeFactor < 100.0);
   const auto sleepTime = duration.MultDouble(sleepTimeFactor);
 
-  mCaptureTimer->InitHighResolutionWithNamedFuncCallback(
+  nsCOMPtr<nsITimer153> timer153 = do_QueryInterface(mCaptureTimer);
+  timer153->InitHighResolutionWithNamedFuncCallback(
       &::CaptureFrameOnThread, this,
       std::max(timeUntilRequestedCapture, sleepTime), nsITimer::TYPE_ONE_SHOT,
       "DesktopCaptureImpl::mCaptureTimer"_ns);

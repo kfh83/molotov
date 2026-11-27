@@ -545,7 +545,7 @@ class ScriptPreloader : public nsIObserver,
   nsCString mContentStartupFinishedTopic;
 
   nsCOMPtr<nsIFile> mProfD;
-  nsCOMPtr<nsIThread> mSaveThread;
+  nsCOMPtr<nsIThread153> mSaveThread;
   nsCOMPtr<nsITimer> mSaveTimer;
 
   // The mmapped cache data from this session's cache file.

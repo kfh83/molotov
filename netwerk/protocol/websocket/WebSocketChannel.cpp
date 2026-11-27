@@ -2544,7 +2544,7 @@ void WebSocketChannel::AbortSession(nsresult reason) {
       mIOThread->Dispatch(
           new OutboundEnqueuer(this,
                                new OutboundMessage(kMsgTypeFin, VoidCString())),
-          nsIEventTarget::DISPATCH_NORMAL);
+          nsIEventTarget153::DISPATCH_NORMAL);
       return;
     }
 
@@ -2981,7 +2981,7 @@ nsresult WebSocketChannel::CallStartWebsocketData() {
     mOpenTimer = nullptr;
   }
 
-  nsCOMPtr<nsIEventTarget> target = GetTargetThread();
+  nsCOMPtr<nsISerialEventTarget> target = GetTargetThread();
   if (target && !target->IsOnCurrentThread()) {
     return target->Dispatch(
         NewRunnableMethod("net::WebSocketChannel::StartWebsocketData", this,
@@ -3699,7 +3699,7 @@ WebSocketChannel::Close(uint16_t code, const nsACString& reason) {
       return mIOThread->Dispatch(
           new OutboundEnqueuer(this,
                                new OutboundMessage(kMsgTypeFin, VoidCString())),
-          nsIEventTarget::DISPATCH_NORMAL);
+          nsIEventTarget153::DISPATCH_NORMAL);
     }
 
     mStopped = true;
@@ -3777,7 +3777,7 @@ nsresult WebSocketChannel::SendMsgCommon(const nsACString& aMsg, bool aIsBinary,
                 this,
                 new OutboundMessage(
                     aIsBinary ? kMsgTypeBinaryString : kMsgTypeString, aMsg)),
-      nsIEventTarget::DISPATCH_NORMAL);
+      nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 // nsIHttpUpgradeListener
@@ -3852,7 +3852,10 @@ WebSocketChannel::OnWebSocketConnectionAvailable(
 
   mConnection = aConnection;
   // Note: mIOThread will be IPDL background thread.
-  mConnection->GetIoTarget(getter_AddRefs(mIOThread));
+  nsCOMPtr<nsIEventTarget> ioTarget;
+  mConnection->GetIoTarget(getter_AddRefs(ioTarget));
+  mIOThread = do_QueryInterface(ioTarget);
+  MOZ_ASSERT(mIOThread, "the IO target is a serial event target");
   return OnTransportAvailableInternal();
 }
 

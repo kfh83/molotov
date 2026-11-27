@@ -2109,7 +2109,7 @@ nsresult CreateImageBitmapFromBlob::StartMimeTypeAndDecodeAndCropBlob() {
           }
         });
 
-    return mMainThreadEventTarget->Dispatch(r.forget());
+    return mMainThreadEventTarget->Dispatch(r.forget(), NS_DISPATCH_NORMAL);
   }
 
   // Main-thread.

@@ -29,7 +29,7 @@ class ActiveResourceTracker final
     : public nsExpirationTracker<ActiveResource, 3> {
  public:
   ActiveResourceTracker(uint32_t aExpirationCycle, const nsACString& aName,
-                        nsIEventTarget* aEventTarget)
+                        nsIEventTarget153* aEventTarget)
       : nsExpirationTracker(aExpirationCycle, aName, aEventTarget) {}
 
   void NotifyExpired(ActiveResource* aResource) override {

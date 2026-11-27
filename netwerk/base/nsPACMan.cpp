@@ -144,7 +144,7 @@ class ExecuteCallback final : public Runnable {
 
 class ShutdownThread final : public Runnable {
  public:
-  explicit ShutdownThread(nsIThread* thread)
+  explicit ShutdownThread(nsIThread153* thread)
       : Runnable("net::ShutdownThread"), mThread(thread) {}
 
   NS_IMETHOD Run() override {
@@ -154,7 +154,7 @@ class ShutdownThread final : public Runnable {
   }
 
  private:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 // Dispatch this to wait until the PAC thread shuts down.

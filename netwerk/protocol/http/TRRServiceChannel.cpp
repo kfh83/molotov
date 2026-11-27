@@ -325,7 +325,7 @@ TRRServiceChannel::OnProxyAvailable(nsICancelable* request, nsIChannel* channel,
         });
     if (StaticPrefs::network_trr_high_priority_events()) {
       event = new PrioritizableRunnable(
-          event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+          event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
     }
     return mCurrentEventTarget->Dispatch(event.forget(), NS_DISPATCH_NORMAL);
   }
@@ -556,8 +556,8 @@ nsresult TRRServiceChannel::ContinueOnBeforeConnect() {
         .Add(1);
     nsresult rv = gHttpHandler->ConnMgr()->DoSingleConnectionCleanup(
         mConnectionInfo, StaticPrefs::network_trr_high_priority_events()
-                             ? nsIRunnablePriority::PRIORITY_MEDIUMHIGH
-                             : nsIRunnablePriority::PRIORITY_NORMAL);
+                             ? nsIRunnablePriority153::PRIORITY_MEDIUMHIGH
+                             : nsIRunnablePriority153::PRIORITY_NORMAL);
     LOG(
         ("TRRServiceChannel::BeginConnect "
          "DoSingleConnectionCleanup succeeded=%d %08x [this=%p]",
@@ -851,7 +851,7 @@ void TRRServiceChannel::AfterApplyContentConversions(
         });
     if (StaticPrefs::network_trr_high_priority_events()) {
       event = new PrioritizableRunnable(
-          event.forget(), nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+          event.forget(), nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
     }
     self->mCurrentEventTarget->Dispatch(event.forget(), NS_DISPATCH_NORMAL);
     return;

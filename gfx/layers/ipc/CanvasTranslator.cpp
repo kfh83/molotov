@@ -1072,7 +1072,7 @@ void CanvasTranslator::CacheSnapshotShmem(
     if (auto shmemHandle = webgl->TakeShmemHandle()) {
       // Lock the DT so that it doesn't get removed while shmem is in transit.
       AddTextureKeepAlive(aTextureOwnerId);
-      nsCOMPtr<nsIThread> thread =
+      nsCOMPtr<nsIThread153> thread =
           gfx::CanvasRenderThread::GetCanvasRenderThread();
       RefPtr<CanvasTranslator> translator = this;
       SendSnapshotShmem(aTextureOwnerId, std::move(shmemHandle))

@@ -174,7 +174,7 @@ void PrincipalVerifier::DispatchToInitiatingThread(nsresult aRv) {
   // shutdown completes and the browser goes away.  This is as graceful as
   // we can get here.
   QM_WARNONLY_TRY(QM_TO_RESULT(
-      mInitiatingEventTarget->Dispatch(this, nsIThread::DISPATCH_NORMAL)));
+      mInitiatingEventTarget->Dispatch(this, nsIThread153::DISPATCH_NORMAL)));
 }
 
 }  // namespace mozilla::dom::cache

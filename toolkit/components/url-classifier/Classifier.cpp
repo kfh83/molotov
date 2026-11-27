@@ -822,7 +822,7 @@ nsresult Classifier::AsyncApplyUpdates(const TableUpdateArray& aUpdates,
     return rv;
   }
 
-  nsCOMPtr<nsIThread> callerThread = NS_GetCurrentThread();
+  nsCOMPtr<nsIThread153> callerThread = NS_GetCurrentThread();
   MOZ_ASSERT(!OnUpdateThread());
 
   RefPtr<Classifier> self = this;

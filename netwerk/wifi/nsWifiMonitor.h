@@ -95,7 +95,7 @@ class nsWifiMonitor final : public nsIWifiMonitor, public nsIObserver {
 #endif
 
   // Main thread only.
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 
   // Main thread only.
   nsTHashMap<RefPtr<nsIWifiListener>, WifiListenerData> mListeners;

@@ -132,7 +132,7 @@ class StreamFilterParent final : public PStreamFilterParent,
     }
   }
 
-  inline nsIEventTarget* ActorThread();
+  inline nsISerialEventTarget* ActorThread();
 
   inline nsISerialEventTarget* IOThread();
 

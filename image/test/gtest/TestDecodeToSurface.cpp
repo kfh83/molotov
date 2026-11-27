@@ -85,7 +85,7 @@ static void RunDecodeToSurface(const ImageTestCase& aTestCase,
     ASSERT_TRUE(inputStream != nullptr);
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv =
       NS_NewNamedThread("DecodeToSurface", getter_AddRefs(thread), nullptr);
   ASSERT_NS_SUCCEEDED(rv);

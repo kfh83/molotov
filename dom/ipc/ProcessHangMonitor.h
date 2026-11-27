@@ -15,7 +15,7 @@
 
 class nsIRunnable;
 class nsIBrowserChild;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 
@@ -60,7 +60,7 @@ class ProcessHangMonitor final : public nsIObserver {
       const dom::CancelContentJSOptions& aCancelContentJSOptions);
 
   static void SetMainThreadQoSPriority(PProcessHangMonitorParent* aParent,
-                                       nsIThread::QoSPriority aQoSPriority);
+                                       nsIThread153::QoSPriority aQoSPriority);
 
   enum SlowScriptAction {
     Continue,
@@ -87,7 +87,7 @@ class ProcessHangMonitor final : public nsIObserver {
 
   Atomic<bool> mCPOWTimeout;
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 }  // namespace mozilla

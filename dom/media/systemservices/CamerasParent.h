@@ -16,7 +16,7 @@
 #include "mozilla/media/MediaUtils.h"
 
 class WebrtcLogSinkHandle;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 class DesktopCaptureInterface;

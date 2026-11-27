@@ -54,7 +54,7 @@ PlacesAsyncStatementSpinner::HandleCompletion(uint16_t aReason) {
 }
 
 void PlacesAsyncStatementSpinner::SpinUntilCompleted() {
-  nsCOMPtr<nsIThread> thread(::do_GetCurrentThread());
+  nsCOMPtr<nsIThread153> thread(::do_GetCurrentThread());
   nsresult rv = NS_OK;
   bool processed = true;
   while (!mCompleted && NS_SUCCEEDED(rv)) {

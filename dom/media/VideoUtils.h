@@ -83,7 +83,7 @@ class MOZ_STACK_CLASS ReentrantMonitorConditionallyEnter {
 // Shuts down a thread asynchronously.
 class ShutdownThreadEvent : public Runnable {
  public:
-  explicit ShutdownThreadEvent(nsIThread* aThread)
+  explicit ShutdownThreadEvent(nsIThread153* aThread)
       : Runnable("ShutdownThreadEvent"), mThread(aThread) {}
   ~ShutdownThreadEvent() = default;
   NS_IMETHOD Run() override {
@@ -93,7 +93,7 @@ class ShutdownThreadEvent : public Runnable {
   }
 
  private:
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 
 class MediaResource;

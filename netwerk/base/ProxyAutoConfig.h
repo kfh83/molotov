@@ -12,7 +12,7 @@
 
 class nsIEventTarget;
 class nsITimer;
-class nsIThread;
+class nsIThread153;
 namespace JS {
 class CallArgs;
 }  // namespace JS
@@ -27,7 +27,7 @@ union NetAddr;
 class ProxyAutoConfigBase {
  public:
   virtual ~ProxyAutoConfigBase() = default;
-  virtual nsresult Init(nsIThread* aPACThread) { return NS_OK; }
+  virtual nsresult Init(nsIThread153* aPACThread) { return NS_OK; }
   virtual nsresult ConfigurePAC(const nsACString& aPACURI,
                                 const nsACString& aPACScriptData,
                                 bool aIncludePath, uint32_t aExtraHeapSize,
@@ -131,7 +131,7 @@ class RemoteProxyAutoConfig : public ProxyAutoConfigBase {
   RemoteProxyAutoConfig();
   virtual ~RemoteProxyAutoConfig();
 
-  nsresult Init(nsIThread* aPACThread) override;
+  nsresult Init(nsIThread153* aPACThread) override;
   nsresult ConfigurePAC(const nsACString& aPACURI,
                         const nsACString& aPACScriptData, bool aIncludePath,
                         uint32_t aExtraHeapSize,

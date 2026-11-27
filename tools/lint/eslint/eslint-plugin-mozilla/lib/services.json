@@ -55,6 +55,7 @@
   "nsITelemetry": "telemetry",
   "nsITextToSubURI": "textToSubURI",
   "nsIThreadManager": "tm",
+  "nsIThreadManager153": "tm",
   "nsIURIFixup": "uriFixup",
   "nsIURLFormatter": "urlFormatter",
   "nsIUUIDGenerator": "uuid",

@@ -174,13 +174,19 @@ nsThreadClassInfo::GetClassIDNoAlloc(nsCID* aResult) {
 NS_IMPL_ADDREF(nsThread)
 NS_IMPL_RELEASE(nsThread)
 NS_INTERFACE_MAP_BEGIN(nsThread)
-  NS_INTERFACE_MAP_ENTRY(nsIThread)
-  NS_INTERFACE_MAP_ENTRY(nsIThreadInternal)
-  NS_INTERFACE_MAP_ENTRY(nsIEventTarget)
+  NS_INTERFACE_MAP_ENTRY(nsIThread153)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadInternal153)
+  if (aIID.Equals(NS_GET_IID(nsIThread)) ||
+      aIID.Equals(NS_GET_IID(nsIThreadInternal))) {
+    RefPtr<nsThread52> tearoff = new nsThread52(this);
+    return tearoff->QueryInterface(aIID, aInstancePtr);
+  } else
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIEventTarget, nsIEventTarget153)
+  NS_INTERFACE_MAP_ENTRY(nsIEventTarget153)
   NS_INTERFACE_MAP_ENTRY(nsISerialEventTarget)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY(nsIDirectTaskDispatcher)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIThread)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIThread153)
   if (aIID.Equals(NS_GET_IID(nsIClassInfo)) ||
       aIID.Equals(NS_GET_IID(nsIClassInfo153))) {
     static nsThreadClassInfo sThreadClassInfo;
@@ -191,8 +197,11 @@ NS_INTERFACE_MAP_BEGIN(nsThread)
     }
   } else
 NS_INTERFACE_MAP_END
-NS_IMPL_CI_INTERFACE_GETTER(nsThread, nsIThread, nsIThreadInternal,
-                            nsIEventTarget, nsISerialEventTarget,
+// The 153 interfaces come first so that wrappers resolve their members before
+// the 52 ones.
+NS_IMPL_CI_INTERFACE_GETTER(nsThread, nsIThread153, nsIThreadInternal153,
+                            nsIEventTarget153, nsISerialEventTarget, nsIThread,
+                            nsIThreadInternal, nsIEventTarget,
                             nsISupportsPriority)
 
 //-----------------------------------------------------------------------------
@@ -452,7 +461,7 @@ void nsThread::ThreadFunc(void* aArg) {
   }
 
   // Release any observer of the thread here.
-  self->SetObserver(nullptr);
+  self->SetObserver(static_cast<nsIThreadObserver153*>(nullptr));
 
   // The PRThread will be deleted in PR_JoinThread(), so clear references.
   self->mThread = nullptr;
@@ -545,7 +554,7 @@ int sCanaryOutputFD = -1;
 
 nsThread::nsThread(NotNull<SynchronizedEventQueue*> aQueue,
                    MainThreadFlag aMainThread,
-                   nsIThreadManager::ThreadCreationOptions aOptions)
+                   nsIThreadManager153::ThreadCreationOptions aOptions)
     : mEvents(aQueue.get()),
       mEventTarget(new ThreadEventTarget(
           mEvents.get(), aMainThread == MAIN_THREAD, aOptions.blockDispatch)),
@@ -735,7 +744,7 @@ nsThread::UnregisterShutdownTask(nsITargetShutdownTask* aTask) {
   return mEventTarget->UnregisterShutdownTask(aTask);
 }
 
-nsIEventTarget::FeatureFlags nsThread::GetFeatures() {
+nsIEventTarget153::FeatureFlags nsThread::GetFeatures() {
   return (mIsMainThread ? SUPPORTS_PRIORITIZATION : SUPPORTS_BASE) |
          (SUPPORTS_SHUTDOWN_TASKS | SUPPORTS_SHUTDOWN_TASK_DISPATCH);
 }
@@ -895,7 +904,7 @@ void nsThread::ShutdownComplete(NotNull<nsThreadShutdownContext*> aContext) {
   MOZ_ASSERT(!mThread);
 
 #ifdef DEBUG
-  nsCOMPtr<nsIThreadObserver> obs = mEvents->GetObserver();
+  nsCOMPtr<nsIThreadObserver153> obs = mEvents->GetObserver();
   MOZ_ASSERT(!obs, "Should have been cleared at shutdown!");
 #endif
 
@@ -976,7 +985,7 @@ nsThread::DispatchToQueue(already_AddRefed<nsIRunnable> aEvent,
   return NS_OK;
 }
 
-NS_IMETHODIMP nsThread::SetThreadQoS(nsIThread::QoSPriority aPriority) {
+NS_IMETHODIMP nsThread::SetThreadQoS(nsIThread153::QoSPriority aPriority) {
   if (!StaticPrefs::threads_use_low_power_enabled()) {
     return NS_OK;
   }
@@ -988,7 +997,7 @@ NS_IMETHODIMP nsThread::SetThreadQoS(nsIThread::QoSPriority aPriority) {
   // Only arm64 macs may possess heterogeneous cores. On these, we can tell
   // a thread to set its own QoS status. On intel macs things should behave
   // normally, and the OS will ignore the QoS state of the thread.
-  if (aPriority == nsIThread::QOS_PRIORITY_LOW) {
+  if (aPriority == nsIThread153::QOS_PRIORITY_LOW) {
     pthread_set_qos_class_self_np(QOS_CLASS_BACKGROUND, 0);
   } else if (NS_IsMainThread()) {
     // MacOS documentation specifies that a main thread should be initialized at
@@ -1037,13 +1046,14 @@ void canary_alarm_handler(int signum) {
 
 #endif
 
-#define NOTIFY_EVENT_OBSERVERS(observers_, func_, params_)                 \
-  do {                                                                     \
-    if (!observers_.IsEmpty()) {                                           \
-      for (nsCOMPtr<nsIThreadObserver> obs_ : observers_.ForwardRange()) { \
-        obs_->func_ params_;                                               \
-      }                                                                    \
-    }                                                                      \
+#define NOTIFY_EVENT_OBSERVERS(observers_, func_, params_)  \
+  do {                                                      \
+    if (!observers_.IsEmpty()) {                            \
+      for (nsCOMPtr<nsIThreadObserver153> obs_ :            \
+           observers_.ForwardRange()) {                     \
+        obs_->func_ params_;                                \
+      }                                                     \
+    }                                                       \
   } while (0)
 
 size_t nsThread::ShallowSizeOfIncludingThis(
@@ -1119,7 +1129,7 @@ nsThread::ProcessNextEvent(bool aMayWait, bool* aResult) {
 
   DrainDirectTasks();
 
-  nsCOMPtr<nsIThreadObserver> obs = mEvents->GetObserverOnThread();
+  nsCOMPtr<nsIThreadObserver153> obs = mEvents->GetObserverOnThread();
   if (obs) {
     obs->OnProcessNextEvent(this, reallyWait);
   }
@@ -1300,17 +1310,17 @@ nsThread::AdjustPriority(int32_t aDelta) {
 // nsIThreadInternal
 
 NS_IMETHODIMP
-nsThread::GetObserver(nsIThreadObserver** aObs) {
+nsThread::GetObserver(nsIThreadObserver153** aObs) {
   MOZ_ASSERT(mEvents);
   NS_ENSURE_TRUE(mEvents, NS_ERROR_NOT_IMPLEMENTED);
 
-  nsCOMPtr<nsIThreadObserver> obs = mEvents->GetObserver();
+  nsCOMPtr<nsIThreadObserver153> obs = mEvents->GetObserver();
   obs.forget(aObs);
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsThread::SetObserver(nsIThreadObserver* aObs) {
+nsThread::SetObserver(nsIThreadObserver153* aObs) {
   MOZ_ASSERT(mEvents);
   NS_ENSURE_TRUE(mEvents, NS_ERROR_NOT_IMPLEMENTED);
 
@@ -1328,7 +1338,7 @@ uint32_t nsThread::RecursionDepth() const {
 }
 
 NS_IMETHODIMP
-nsThread::AddObserver(nsIThreadObserver* aObserver) {
+nsThread::AddObserver(nsIThreadObserver153* aObserver) {
   MOZ_ASSERT(mEvents);
   NS_ENSURE_TRUE(mEvents, NS_ERROR_NOT_IMPLEMENTED);
 
@@ -1345,7 +1355,7 @@ nsThread::AddObserver(nsIThreadObserver* aObserver) {
 }
 
 NS_IMETHODIMP
-nsThread::RemoveObserver(nsIThreadObserver* aObserver) {
+nsThread::RemoveObserver(nsIThreadObserver153* aObserver) {
   MOZ_ASSERT(mEvents);
   NS_ENSURE_TRUE(mEvents, NS_ERROR_NOT_IMPLEMENTED);
 
@@ -1356,6 +1366,208 @@ nsThread::RemoveObserver(nsIThreadObserver* aObserver) {
   EventQueue()->RemoveObserver(aObserver);
 
   return NS_OK;
+}
+
+// The 52 nsIThreadInternal observer members take the 52 nsIThreadObserver;
+// observers implement both observer interfaces.
+nsresult
+nsThread::GetObserver(nsIThreadObserver** aObs) {
+  nsCOMPtr<nsIThreadObserver153> obs;
+  nsresult rv = GetObserver(getter_AddRefs(obs));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIThreadObserver> obs52 = do_QueryInterface(obs);
+  obs52.forget(aObs);
+  return NS_OK;
+}
+
+nsresult
+nsThread::SetObserver(nsIThreadObserver* aObs) {
+  nsCOMPtr<nsIThreadObserver153> obs = do_QueryInterface(aObs);
+  if (aObs && !obs) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  return SetObserver(obs.get());
+}
+
+nsresult
+nsThread::AddObserver(nsIThreadObserver* aObserver) {
+  nsCOMPtr<nsIThreadObserver153> obs = do_QueryInterface(aObserver);
+  if (aObserver && !obs) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  return AddObserver(obs.get());
+}
+
+nsresult
+nsThread::RemoveObserver(nsIThreadObserver* aObserver) {
+  nsCOMPtr<nsIThreadObserver153> obs = do_QueryInterface(aObserver);
+  if (aObserver && !obs) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  return RemoveObserver(obs.get());
+}
+
+nsresult
+nsThread::PushEventQueue(nsIEventTarget** aResult) {
+  MOZ_ASSERT(mEvents);
+  NS_ENSURE_TRUE(mEvents, NS_ERROR_NOT_IMPLEMENTED);
+
+  if (NS_WARN_IF(PR_GetCurrentThread() != mThread)) {
+    return NS_ERROR_NOT_SAME_THREAD;
+  }
+
+  nsCOMPtr<nsIEventTarget> queue = mEvents->PushEventQueue();
+  NS_ENSURE_TRUE(queue, NS_ERROR_FAILURE);
+  queue.forget(aResult);
+  return NS_OK;
+}
+
+nsresult
+nsThread::PopEventQueue(nsIEventTarget* aInnermostTarget) {
+  MOZ_ASSERT(mEvents);
+  NS_ENSURE_TRUE(mEvents, NS_ERROR_NOT_IMPLEMENTED);
+
+  if (NS_WARN_IF(PR_GetCurrentThread() != mThread)) {
+    return NS_ERROR_NOT_SAME_THREAD;
+  }
+
+  NS_ENSURE_ARG(aInnermostTarget);
+  mEvents->PopEventQueue(aInnermostTarget);
+  return NS_OK;
+}
+
+nsresult
+nsThread::RegisterIdlePeriod(already_AddRefed<nsIIdlePeriod> aIdlePeriod) {
+  nsCOMPtr<nsIIdlePeriod> idlePeriod(aIdlePeriod);
+  NS_ENSURE_ARG(idlePeriod);
+  // Idle periods drive the TaskController's idle task manager, which only
+  // schedules the main thread's idle queue.
+  if (!mIsMainThread) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  nsCOMPtr<nsIIdlePeriod153> idlePeriod153 = do_QueryInterface(idlePeriod);
+  NS_ENSURE_TRUE(idlePeriod153, NS_ERROR_NO_INTERFACE);
+  TaskController::Get()->SetIdleTaskManager(
+      MakeAndAddRef<IdleTaskManager>(idlePeriod153.forget()));
+  return NS_OK;
+}
+
+nsresult
+nsThread::IdleDispatch(already_AddRefed<nsIRunnable> aEvent) {
+  return DispatchToQueue(std::move(aEvent), EventQueuePriority::Idle);
+}
+
+//-----------------------------------------------------------------------------
+// nsThread52
+
+NS_IMPL_ADDREF(nsThread52)
+NS_IMPL_RELEASE(nsThread52)
+
+NS_IMETHODIMP
+nsThread52::QueryInterface(REFNSIID aIID, void** aInstancePtr) {
+  if (aIID.Equals(NS_GET_IID(nsIThreadInternal))) {
+    *aInstancePtr = do_AddRef(static_cast<nsIThreadInternal*>(this)).take();
+    return NS_OK;
+  }
+  if (aIID.Equals(NS_GET_IID(nsIThread))) {
+    *aInstancePtr = do_AddRef(static_cast<nsIThread*>(this)).take();
+    return NS_OK;
+  }
+  // Everything else, including nsISupports and the 52 nsIEventTarget, is
+  // answered by the thread itself.
+  return mThread->QueryInterface(aIID, aInstancePtr);
+}
+
+NS_IMETHODIMP
+nsThread52::IsOnCurrentThread(bool* aResult) {
+  return mThread->IsOnCurrentThread(aResult);
+}
+
+NS_IMETHODIMP
+nsThread52::Dispatch(already_AddRefed<nsIRunnable> aEvent, uint32_t aFlags) {
+  return mThread->Dispatch(std::move(aEvent), aFlags);
+}
+
+NS_IMETHODIMP
+nsThread52::DispatchFromScript(nsIRunnable* aEvent, uint32_t aFlags) {
+  return mThread->DispatchFromScript(aEvent, aFlags);
+}
+
+NS_IMETHODIMP
+nsThread52::DelayedDispatch(already_AddRefed<nsIRunnable> aEvent,
+                            uint32_t aDelay) {
+  return mThread->DelayedDispatch(std::move(aEvent), aDelay);
+}
+
+NS_IMETHODIMP
+nsThread52::GetPRThread(PRThread** aResult) {
+  return mThread->GetPRThread(aResult);
+}
+
+NS_IMETHODIMP
+nsThread52::GetCanInvokeJS(bool* aResult) {
+  return mThread->GetCanInvokeJS(aResult);
+}
+
+NS_IMETHODIMP
+nsThread52::SetCanInvokeJS(bool aCanInvokeJS) {
+  return mThread->SetCanInvokeJS(aCanInvokeJS);
+}
+
+NS_IMETHODIMP
+nsThread52::Shutdown() { return mThread->Shutdown(); }
+
+NS_IMETHODIMP
+nsThread52::HasPendingEvents(bool* aResult) {
+  return mThread->HasPendingEvents(aResult);
+}
+
+NS_IMETHODIMP
+nsThread52::ProcessNextEvent(bool aMayWait, bool* aResult) {
+  return mThread->ProcessNextEvent(aMayWait, aResult);
+}
+
+NS_IMETHODIMP
+nsThread52::AsyncShutdown() { return mThread->AsyncShutdown(); }
+
+NS_IMETHODIMP
+nsThread52::RegisterIdlePeriod(already_AddRefed<nsIIdlePeriod> aIdlePeriod) {
+  return mThread->RegisterIdlePeriod(std::move(aIdlePeriod));
+}
+
+NS_IMETHODIMP
+nsThread52::IdleDispatch(already_AddRefed<nsIRunnable> aEvent) {
+  return mThread->IdleDispatch(std::move(aEvent));
+}
+
+NS_IMETHODIMP
+nsThread52::GetObserver(nsIThreadObserver** aObserver) {
+  return mThread->GetObserver(aObserver);
+}
+
+NS_IMETHODIMP
+nsThread52::SetObserver(nsIThreadObserver* aObserver) {
+  return mThread->SetObserver(aObserver);
+}
+
+NS_IMETHODIMP
+nsThread52::AddObserver(nsIThreadObserver* aObserver) {
+  return mThread->AddObserver(aObserver);
+}
+
+NS_IMETHODIMP
+nsThread52::RemoveObserver(nsIThreadObserver* aObserver) {
+  return mThread->RemoveObserver(aObserver);
+}
+
+NS_IMETHODIMP
+nsThread52::PushEventQueue(nsIEventTarget** aResult) {
+  return mThread->PushEventQueue(aResult);
+}
+
+NS_IMETHODIMP
+nsThread52::PopEventQueue(nsIEventTarget* aInnermostTarget) {
+  return mThread->PopEventQueue(aInnermostTarget);
 }
 
 void nsThread::SetScriptObserver(

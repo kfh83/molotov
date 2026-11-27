@@ -34,7 +34,7 @@ namespace mozilla {
 //
 // [1]
 // https://searchfox.org/mozilla-central/search?q=coinitialize&redirect=false
-class SharedThreadPool final : public nsIThreadPool {
+class SharedThreadPool final : public nsIThreadPool153 {
  public:
   // Gets (possibly creating) the shared thread pool singleton instance with
   // thread pool named aName.
@@ -45,7 +45,20 @@ class SharedThreadPool final : public nsIThreadPool {
   NS_DECL_THREADSAFE_ISUPPORTS
 
   // Forward behaviour to the wrapped thread pool implementation.
-  NS_FORWARD_SAFE_NSITHREADPOOL(mPool);
+  NS_FORWARD_SAFE_NSITHREADPOOL153(mPool);
+
+  // nsIThreadPool's idleThreadTimeout, mapped to idleThreadMaximumTimeout and
+  // served to the 52 interface through ThreadPool52.
+  nsresult GetIdleThreadTimeout(uint32_t* aIdleThreadTimeout) {
+    return !mPool ? NS_ERROR_NULL_POINTER
+                  : mPool->GetIdleThreadMaximumTimeout(aIdleThreadTimeout);
+  }
+  nsresult SetIdleThreadTimeout(uint32_t aIdleThreadTimeout) {
+    return !mPool ? NS_ERROR_NULL_POINTER
+                  : mPool->SetIdleThreadMaximumTimeout(aIdleThreadTimeout);
+  }
+
+  NS_DECL_NSIEVENTTARGET52_ADAPTERS
 
   // Call this when dispatching from an event on the same
   // threadpool that is about to complete. We should not create a new thread
@@ -72,7 +85,7 @@ class SharedThreadPool final : public nsIThreadPool {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
 
-  using nsIEventTarget::Dispatch;
+  using nsIEventTarget153::Dispatch;
 
   NS_IMETHOD RegisterShutdownTask(nsITargetShutdownTask* task) override {
     return !mPool ? NS_ERROR_UNEXPECTED : mPool->RegisterShutdownTask(task);
@@ -98,14 +111,14 @@ class SharedThreadPool final : public nsIThreadPool {
   }
 
  private:
-  explicit SharedThreadPool(nsIThreadPool* aPool);
+  explicit SharedThreadPool(nsIThreadPool153* aPool);
   ~SharedThreadPool();
 
   nsresult EnsureThreadLimitIsAtLeast(uint32_t aThreadLimit);
 
   // Thread pool being wrapped. May be null if the SharedThreadPool was created
   // during shutdown.
-  const nsCOMPtr<nsIThreadPool> mPool;
+  const nsCOMPtr<nsIThreadPool153> mPool;
 };
 
 }  // namespace mozilla

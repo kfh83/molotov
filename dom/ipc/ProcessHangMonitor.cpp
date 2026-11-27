@@ -132,7 +132,7 @@ class HangMonitorChild : public PProcessHangMonitorChild,
       const int32_t& aEpoch) override;
 
   mozilla::ipc::IPCResult RecvSetMainThreadQoSPriority(
-      const nsIThread::QoSPriority& aQoSPriority) override;
+      const nsIThread153::QoSPriority& aQoSPriority) override;
 
   void ActorDestroy(ActorDestroyReason aWhy) override;
 
@@ -284,7 +284,7 @@ class HangMonitorParent : public PProcessHangMonitorParent {
       nsIRemoteTab::NavigationType aNavigationType,
       const dom::CancelContentJSOptions& aCancelContentJSOptions);
 
-  void SetMainThreadQoSPriority(nsIThread::QoSPriority aQoSPriority);
+  void SetMainThreadQoSPriority(nsIThread153::QoSPriority aQoSPriority);
 
   void TerminateScript();
   void BeginStartingDebugger();
@@ -310,7 +310,7 @@ class HangMonitorParent : public PProcessHangMonitorParent {
       int32_t aNavigationIndex, nsIURI* aNavigationURI, int32_t aEpoch);
 
 #ifdef XP_MACOSX
-  void SetMainThreadQoSPriorityOnThread(nsIThread::QoSPriority aQoSPriority);
+  void SetMainThreadQoSPriorityOnThread(nsIThread153::QoSPriority aQoSPriority);
 #endif
 
   void ShutdownOnThread();
@@ -651,8 +651,8 @@ mozilla::ipc::IPCResult HangMonitorChild::RecvCancelContentJSExecutionIfRunning(
   return IPC_OK();
 }
 
-const char* DefineQoS(const nsIThread::QoSPriority& aQoSPriority) {
-  if (aQoSPriority == nsIThread::QOS_PRIORITY_LOW) {
+const char* DefineQoS(const nsIThread153::QoSPriority& aQoSPriority) {
+  if (aQoSPriority == nsIThread153::QOS_PRIORITY_LOW) {
     return "BACKGROUND";
   }
   // As of right now, all non-low QoS priorities default to the thread's normal
@@ -661,7 +661,7 @@ const char* DefineQoS(const nsIThread::QoSPriority& aQoSPriority) {
 }
 
 mozilla::ipc::IPCResult HangMonitorChild::RecvSetMainThreadQoSPriority(
-    const nsIThread::QoSPriority& aQoSPriority) {
+    const nsIThread153::QoSPriority& aQoSPriority) {
   MOZ_RELEASE_ASSERT(IsOnThread());
   MOZ_LOG(gQoSLog, LogLevel::Debug,
           ("Priority change %s recieved by content process.",
@@ -673,7 +673,7 @@ mozilla::ipc::IPCResult HangMonitorChild::RecvSetMainThreadQoSPriority(
   // from the background to a higher priority, we change the main thread back to
   // the |user-interactive| state, defined in MacOS's QoS documentation as
   // reserved for main threads.
-  qos_class_t qosClass = aQoSPriority == nsIThread::QOS_PRIORITY_LOW
+  qos_class_t qosClass = aQoSPriority == nsIThread153::QOS_PRIORITY_LOW
                              ? QOS_CLASS_BACKGROUND
                              : QOS_CLASS_USER_INTERACTIVE;
 
@@ -923,11 +923,11 @@ void HangMonitorParent::CancelContentJSExecutionIfRunningOnThread(
 }
 
 void HangMonitorParent::SetMainThreadQoSPriority(
-    nsIThread::QoSPriority aQoSPriority) {
+    nsIThread153::QoSPriority aQoSPriority) {
   MOZ_RELEASE_ASSERT(NS_IsMainThread());
 #ifdef XP_MACOSX  // Should not be using outside of MacOS.
 
-  Dispatch(NewNonOwningRunnableMethod<nsIThread::QoSPriority>(
+  Dispatch(NewNonOwningRunnableMethod<nsIThread153::QoSPriority>(
       "HangMonitorParent::SetMainThreadQoSPriorityOnThread", this,
       &HangMonitorParent::SetMainThreadQoSPriorityOnThread, aQoSPriority));
 #endif
@@ -935,7 +935,7 @@ void HangMonitorParent::SetMainThreadQoSPriority(
 
 #ifdef XP_MACOSX
 void HangMonitorParent::SetMainThreadQoSPriorityOnThread(
-    nsIThread::QoSPriority aQoSPriority) {
+    nsIThread153::QoSPriority aQoSPriority) {
   MOZ_RELEASE_ASSERT(IsOnThread());
   if (mIPCOpen) {
     (void)SendSetMainThreadQoSPriority(aQoSPriority);
@@ -1314,7 +1314,7 @@ void mozilla::CreateHangMonitorChild(
 
 nsresult ProcessHangMonitor::Dispatch(already_AddRefed<nsIRunnable> aRunnable) {
   return mThread->Dispatch(std::move(aRunnable),
-                           nsIEventTarget::NS_DISPATCH_NORMAL);
+                           nsIEventTarget153::NS_DISPATCH_NORMAL);
 }
 
 bool ProcessHangMonitor::IsOnThread() {
@@ -1412,7 +1412,7 @@ void ProcessHangMonitor::CancelContentJSExecutionIfRunning(
 
 /* static */
 void ProcessHangMonitor::SetMainThreadQoSPriority(
-    PProcessHangMonitorParent* aParent, nsIThread::QoSPriority aQoSPriority) {
+    PProcessHangMonitorParent* aParent, nsIThread153::QoSPriority aQoSPriority) {
   ReleaseAssertIsOnMainThread();
   auto* parent = static_cast<HangMonitorParent*>(aParent);
   parent->SetMainThreadQoSPriority(aQoSPriority);

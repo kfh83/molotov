@@ -93,7 +93,7 @@ class nsHttpConnectionMgr final : public HttpConnectionMgrShell,
   // Close a single connection and prevent it from being reused.
   [[nodiscard]] nsresult DoSingleConnectionCleanup(
       nsHttpConnectionInfo*,
-      uint32_t aPriority = nsIRunnablePriority::PRIORITY_NORMAL);
+      uint32_t aPriority = nsIRunnablePriority153::PRIORITY_NORMAL);
 
   // The connection manager needs to know when a normal HTTP connection has been
   // upgraded to SPDY because the dispatch and idle semantics are a little
@@ -333,7 +333,7 @@ class nsHttpConnectionMgr final : public HttpConnectionMgrShell,
   [[nodiscard]] nsresult PostEvent(
       nsConnEventHandler handler, int32_t iparam = 0,
       ARefBase* vparam = nullptr,
-      uint32_t priority = nsIRunnablePriority::PRIORITY_NORMAL);
+      uint32_t priority = nsIRunnablePriority153::PRIORITY_NORMAL);
 
   void OnMsgReclaimConnection(HttpConnectionBase*);
 

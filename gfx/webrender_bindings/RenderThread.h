@@ -175,7 +175,7 @@ class RenderThread final {
   static bool IsInRenderThread();
 
   /// Can be called from any thread.
-  static already_AddRefed<nsIThread> GetRenderThread();
+  static already_AddRefed<nsIThread153> GetRenderThread();
 
   // Can be called from any thread. Dispatches an event to the Renderer thread
   // to iterate over all Renderers, accumulates memory statistics, and resolves
@@ -448,7 +448,7 @@ class RenderThread final {
     }
   };
 
-  explicit RenderThread(RefPtr<nsIThread> aThread);
+  explicit RenderThread(RefPtr<nsIThread153> aThread);
 
   void HandleFrameOneDocInner(wr::WindowId aWindowId,
                               const wr::FrameReadyParams& aParams,
@@ -490,7 +490,7 @@ class RenderThread final {
 
   ~RenderThread();
 
-  RefPtr<nsIThread> const mThread;
+  RefPtr<nsIThread153> const mThread;
 
   WebRenderThreadPool mThreadPool;
   WebRenderThreadPool mThreadPoolLP;

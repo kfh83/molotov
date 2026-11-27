@@ -245,10 +245,12 @@ static void RemoveScreenWakeLockListener() {
   }
 }
 
-class SingleNativeEventPump final : public nsIThreadObserver {
+class SingleNativeEventPump final : public nsIThreadObserver,
+                                    public nsIThreadObserver153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
   SingleNativeEventPump() {
     MOZ_ASSERT(!XRE_UseNativeEventProcessing(),
@@ -259,13 +261,14 @@ class SingleNativeEventPump final : public nsIThreadObserver {
   ~SingleNativeEventPump() {}
 };
 
-NS_IMPL_ISUPPORTS(SingleNativeEventPump, nsIThreadObserver)
+NS_IMPL_ISUPPORTS(SingleNativeEventPump, nsIThreadObserver,
+                  nsIThreadObserver153)
 
 NS_IMETHODIMP
 SingleNativeEventPump::OnDispatchedEvent() { return NS_OK; }
 
 NS_IMETHODIMP
-SingleNativeEventPump::OnProcessNextEvent(nsIThreadInternal* aThread,
+SingleNativeEventPump::OnProcessNextEvent(nsIThreadInternal153* aThread,
                                           bool aMayWait) {
   MSG msg;
   bool gotMessage = WinUtils::PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE);
@@ -277,7 +280,7 @@ SingleNativeEventPump::OnProcessNextEvent(nsIThreadInternal* aThread,
 }
 
 NS_IMETHODIMP
-SingleNativeEventPump::AfterProcessNextEvent(nsIThreadInternal* aThread,
+SingleNativeEventPump::AfterProcessNextEvent(nsIThreadInternal153* aThread,
                                              bool aMayWait) {
   return NS_OK;
 }
@@ -638,7 +641,7 @@ nsresult nsAppShell::Init() {
       // might have processed multiple events to make sure any occasional
       // messages to these windows are processed. This also allows any internal
       // Windows messages to be processed to ensure the GDI data remains fresh.
-      nsCOMPtr<nsIThreadInternal> threadInt =
+      nsCOMPtr<nsIThreadInternal153> threadInt =
           do_QueryInterface(NS_GetCurrentThread());
       if (threadInt) {
         threadInt->SetObserver(new SingleNativeEventPump());
@@ -830,7 +833,7 @@ bool nsAppShell::ProcessNextNativeEvent(bool mayWait) {
   return gotMessage;
 }
 
-nsresult nsAppShell::AfterProcessNextEvent(nsIThreadInternal* /* unused */,
+nsresult nsAppShell::AfterProcessNextEvent(nsIThreadInternal153* /* unused */,
                                            bool /* unused */) {
   if (!mMsgsToRepost.empty()) {
     for (MSG msg : mMsgsToRepost) {

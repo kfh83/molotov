@@ -41,9 +41,9 @@ class nsAppShell : public nsBaseAppShell {
 
   NS_IMETHOD Run(void) override;
   NS_IMETHOD Exit(void) override;
-  NS_IMETHOD OnProcessNextEvent(nsIThreadInternal* aThread,
+  NS_IMETHOD OnProcessNextEvent(nsIThreadInternal153* aThread,
                                 bool aMayWait) override;
-  NS_IMETHOD AfterProcessNextEvent(nsIThreadInternal* aThread,
+  NS_IMETHOD AfterProcessNextEvent(nsIThreadInternal153* aThread,
                                    bool aEventWasProcessed) override;
 
   void OnRunLoopActivityChanged(CFRunLoopActivity aActivity);

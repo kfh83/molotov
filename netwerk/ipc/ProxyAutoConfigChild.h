@@ -72,7 +72,7 @@ class ProxyAutoConfigChild final : public PProxyAutoConfigChild {
 
   LinkedList<RefPtr<PendingQuery>> mPendingQ;
 
-  static StaticRefPtr<nsIThread> sPACThread;
+  static StaticRefPtr<nsIThread153> sPACThread;
   static bool sShutdownObserverRegistered;
   static Atomic<uint32_t> sLiveActorCount;
 };

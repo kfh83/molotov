@@ -34,7 +34,7 @@ use nsstring::{nsACString, nsCString};
 use std::cell::Cell;
 use xpcom::{
     interfaces::{
-        nsIBits, nsIBitsNewRequestCallback, nsIRequestObserver, nsISupports, nsIThread,
+        nsIBits, nsIBitsNewRequestCallback, nsIRequestObserver, nsISupports, nsIThread153,
         nsProxyUsage,
     },
     xpcom, xpcom_method, RefPtr,
@@ -51,7 +51,7 @@ pub struct BitsService {
     // This command thread will be used to send commands (ex: Suspend, Resume)
     // to a running job. It will be started up when the first job is created and
     // shutdown when all jobs have been completed or cancelled.
-    command_thread: Cell<Option<RefPtr<nsIThread>>>,
+    command_thread: Cell<Option<RefPtr<nsIThread153>>>,
     client_init_data: Cell<Option<ClientInitData>>,
     // This count will track the number of in-progress requests so that the
     // service knows when the command_thread is no longer being used and can be
@@ -94,7 +94,7 @@ impl BitsService {
 
     // Returns the handle to the command thread. If it has not been started yet,
     // the thread will be started.
-    fn get_command_thread(&self) -> Result<RefPtr<nsIThread>, nsresult> {
+    fn get_command_thread(&self) -> Result<RefPtr<nsIThread153>, nsresult> {
         let mut command_thread = self.command_thread.take();
         if command_thread.is_none() {
             command_thread.replace(create_thread("BitsCommander")?);

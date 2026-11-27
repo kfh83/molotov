@@ -12,6 +12,7 @@
 
 class nsIRunnable;
 class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 class IdleTaskManager;
@@ -24,10 +25,21 @@ class NeverDestroyed;
 
 class BackgroundEventTarget;
 
-class nsThreadManager : public nsIThreadManager {
+class nsThreadManager : public nsIThreadManager153, public nsIThreadManager {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSITHREADMANAGER
+  NS_DECL_NSITHREADMANAGER153
+
+  // nsIThreadManager members nsIThreadManager153 lacks.
+  NS_IMETHOD NewThread(uint32_t aCreationFlags, uint32_t aStackSize,
+                       nsIThread** aResult) override;
+  NS_IMETHOD GetThreadFromPRThread(PRThread* aThread,
+                                   nsIThread** aResult) override;
+  NS_IMETHOD GetIsMainThread(bool* aResult) override;
+
+  // GetMainThread and GetCurrentThread for nsIThread153 callers.
+  nsresult GetMainThread153(nsIThread153** aResult);
+  nsresult GetCurrentThread153(nsIThread153** aResult);
 
   static nsThreadManager& get();
 
@@ -71,7 +83,7 @@ class nsThreadManager : public nsIThreadManager {
   RefPtr<nsThread> CreateCurrentThread(mozilla::SynchronizedEventQueue* aQueue);
 
   nsresult DispatchToBackgroundThread(
-      nsIRunnable* aEvent, nsIEventTarget::DispatchFlags aDispatchFlags);
+      nsIRunnable* aEvent, nsIEventTarget153::DispatchFlags aDispatchFlags);
 
   already_AddRefed<mozilla::TaskQueue> CreateBackgroundTaskQueue(
       mozilla::StaticString aName);
@@ -85,7 +97,7 @@ class nsThreadManager : public nsIThreadManager {
 
   static bool MainThreadHasPendingHighPriorityEvents();
 
-  nsIThread* GetMainThreadWeak() { return mMainThread; }
+  nsIThread153* GetMainThreadWeak() { return mMainThread; }
 
   // Low level methods for interacting with the global thread list. Be very
   // careful when holding `ThreadListMutex()` as no new threads can be started

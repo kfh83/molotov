@@ -20,12 +20,14 @@
  */
 class nsBaseAppShell : public nsIAppShell,
                        public nsIThreadObserver,
+                       public nsIThreadObserver153,
                        public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIAPPSHELL
 
-  NS_DECL_NSITHREADOBSERVER
+  NS_DECL_NSITHREADOBSERVER153
+  NS_DECL_NSITHREADOBSERVER52_ADAPTERS
   NS_DECL_NSIOBSERVER
 
   nsBaseAppShell();
@@ -83,7 +85,7 @@ class nsBaseAppShell : public nsIAppShell,
  private:
   bool DoProcessNextNativeEvent(bool mayWait);
 
-  bool DispatchDummyEvent(nsIThread* target);
+  bool DispatchDummyEvent(nsIThread153* target);
 
   void IncrementEventloopNestingLevel();
   void DecrementEventloopNestingLevel();

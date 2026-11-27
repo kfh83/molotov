@@ -80,7 +80,7 @@ bool CacheFileHandle::DispatchRelease() {
   nsresult rv = ioTarget->Dispatch(
       NewNonOwningRunnableMethod("net::CacheFileHandle::Release", this,
                                  &CacheFileHandle::Release),
-      nsIEventTarget::DISPATCH_NORMAL);
+      nsIEventTarget153::DISPATCH_NORMAL);
   return NS_SUCCEEDED(rv);
 }
 
@@ -748,12 +748,14 @@ class ReadEvent : public Runnable {
 #if defined(MOZ_CACHE_ASYNC_IO)
     if (aAsyncDataRead) {
       nsCOMPtr<nsIEventTarget> ioTarget = CacheFileIOManager::IOTarget();
-      ioTarget->Dispatch(NS_NewRunnableFunction(
-          "net::ReadEvent::Callback", [self = RefPtr(this), rv]() {
-            // Prevent calling back twice
-            nsCOMPtr<CacheFileIOListener> cb = std::move(self->mCallback);
-            cb->OnDataRead(self->mHandle, self->mBuf, rv);
-          }));
+      ioTarget->Dispatch(
+          NS_NewRunnableFunction(
+              "net::ReadEvent::Callback", [self = RefPtr(this), rv]() {
+                // Prevent calling back twice
+                nsCOMPtr<CacheFileIOListener> cb = std::move(self->mCallback);
+                cb->OnDataRead(self->mHandle, self->mBuf, rv);
+              }),
+          NS_DISPATCH_NORMAL);
       return NS_OK;
     }
 #endif
@@ -1458,7 +1460,7 @@ nsresult CacheFileIOManager::OnDelayedStartupFinished() {
                                ioMan->DispatchPurgeTask(""_ns, "0"_ns,
                                                         kPurgeExtension);
                              }),
-      nsIEventTarget::DISPATCH_NORMAL);
+      nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 // static
@@ -1585,7 +1587,7 @@ nsresult CacheFileIOManager::ScheduleMetadataWrite(CacheFile* aFile) {
       ioMan, aFile, MetadataWriteScheduleEvent::SCHEDULE);
   nsCOMPtr<nsIEventTarget> target = ioMan->IOTarget();
   NS_ENSURE_TRUE(target, NS_ERROR_UNEXPECTED);
-  return target->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+  return target->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 nsresult CacheFileIOManager::ScheduleMetadataWriteInternal(CacheFile* aFile) {
@@ -1620,7 +1622,7 @@ nsresult CacheFileIOManager::UnscheduleMetadataWrite(CacheFile* aFile) {
       ioMan, aFile, MetadataWriteScheduleEvent::UNSCHEDULE);
   nsCOMPtr<nsIEventTarget> target = ioMan->IOTarget();
   NS_ENSURE_TRUE(target, NS_ERROR_UNEXPECTED);
-  return target->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+  return target->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 void CacheFileIOManager::UnscheduleMetadataWriteInternal(CacheFile* aFile) {
@@ -1643,7 +1645,7 @@ nsresult CacheFileIOManager::ShutdownMetadataWriteScheduling() {
       ioMan, nullptr, MetadataWriteScheduleEvent::SHUTDOWN);
   nsCOMPtr<nsIEventTarget> target = ioMan->IOTarget();
   NS_ENSURE_TRUE(target, NS_ERROR_UNEXPECTED);
-  return target->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+  return target->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 void CacheFileIOManager::ShutdownMetadataWriteSchedulingInternal() {
@@ -3578,7 +3580,7 @@ nsresult CacheFileIOManager::CacheIndexStateChanged() {
   nsCOMPtr<nsIEventTarget> ioTarget = IOTarget();
   MOZ_ASSERT(ioTarget);
 
-  rv = ioTarget->Dispatch(ev, nsIEventTarget::DISPATCH_NORMAL);
+  rv = ioTarget->Dispatch(ev, nsIEventTarget153::DISPATCH_NORMAL);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
@@ -4629,7 +4631,7 @@ class SizeOfHandlesRunnable : public Runnable {
 
     mozilla::MonitorAutoLock mon(mMonitor);
     mMonitorNotified = false;
-    nsresult rv = target->Dispatch(this, nsIEventTarget::DISPATCH_NORMAL);
+    nsresult rv = target->Dispatch(this, nsIEventTarget153::DISPATCH_NORMAL);
     if (NS_FAILED(rv)) {
       NS_ERROR("Dispatch failed, cannot do memory report of CacheFileHandles");
       return 0;

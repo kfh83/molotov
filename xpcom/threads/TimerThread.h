@@ -226,7 +226,7 @@ class TimerThread final : public mozilla::Runnable, public nsIObserver {
   bool IsOnTimerThread() const { return mThread->IsOnCurrentThread(); }
 
   uint32_t AllowedEarlyFiringMicroseconds();
-  nsresult GetTimers(nsTArray<RefPtr<nsITimer>>& aRetVal);
+  nsresult GetTimers(nsTArray<RefPtr<nsITimer153>>& aRetVal);
 
  private:
   ~TimerThread();
@@ -241,7 +241,7 @@ class TimerThread final : public mozilla::Runnable, public nsIObserver {
   nsresult Init() MOZ_REQUIRES(mMonitor);
   void AssertTimersSortedAndUnique() MOZ_REQUIRES(mMonitor);
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
   // Lock ordering requirements:
   // (optional) ThreadWrapper::sMutex ->
   // (optional) nsTimerImpl::mMutex   ->

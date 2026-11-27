@@ -460,7 +460,7 @@ void CCGCScheduler::PokeShrinkingGC() {
         }
       },
       this, StaticPrefs::javascript_options_compact_on_user_inactive_delay(),
-      nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY, "ShrinkingGCTimerFired"_ns);
+      nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY, "ShrinkingGCTimerFired"_ns);
 }
 
 void CCGCScheduler::PokeFullGC() {
@@ -482,7 +482,7 @@ void CCGCScheduler::PokeFullGC() {
           }
         },
         this, StaticPrefs::javascript_options_gc_delay_full(),
-        nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY, "FullGCTimerFired"_ns);
+        nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY, "FullGCTimerFired"_ns);
   }
 }
 

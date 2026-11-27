@@ -97,7 +97,7 @@ class WebTransportParent : public PWebTransportParent,
   FlippedOnce<false> mClosed MOZ_GUARDED_BY(mMutex);
 
   nsCOMPtr<nsIWebTransport> mWebTransport;
-  nsCOMPtr<nsIEventTarget> mOwningEventTarget;
+  nsCOMPtr<nsISerialEventTarget> mOwningEventTarget;
 
   // What we need to be able to lookup by streamId
   template <typename T>

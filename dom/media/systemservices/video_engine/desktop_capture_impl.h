@@ -32,7 +32,7 @@
 #include "mozilla/media/DesktopCaptureInterface.h"
 #include "nsCOMPtr.h"
 
-class nsIThread;
+class nsIThread153;
 class nsITimer;
 
 namespace mozilla::camera {
@@ -113,7 +113,7 @@ class DesktopCaptureImpl : public mozilla::DesktopCaptureInterface,
   std::unique_ptr<DesktopCapturer> mCapturer
       RTC_GUARDED_BY(mCaptureThreadChecker);
   // Dedicated thread that does the capturing.
-  nsCOMPtr<nsIThread> mCaptureThread RTC_GUARDED_BY(mControlThreadChecker);
+  nsCOMPtr<nsIThread153> mCaptureThread RTC_GUARDED_BY(mControlThreadChecker);
   // Checks that API methods are called on mControlThread.
   webrtc::SequenceChecker mControlThreadChecker;
   // Checks that frame delivery only happens on mCaptureThread.

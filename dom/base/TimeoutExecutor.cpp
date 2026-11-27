@@ -39,7 +39,8 @@ nsresult TimeoutExecutor::ScheduleImmediate(const TimeStamp& aDeadline,
     rv = NS_DispatchToCurrentThreadQueue(runnable.forget(), mMaxIdleDeferMS,
                                          EventQueuePriority::DeferredTimers);
   } else {
-    rv = mOwner->EventTarget()->Dispatch(this, nsIEventTarget::DISPATCH_NORMAL);
+    rv = mOwner->EventTarget()->Dispatch(this,
+                                         nsIEventTarget153::DISPATCH_NORMAL);
   }
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -70,9 +71,10 @@ nsresult TimeoutExecutor::ScheduleDelayed(const TimeStamp& aDeadline,
     mTimer = NS_NewTimer(mOwner->EventTarget());
     NS_ENSURE_TRUE(mTimer, NS_ERROR_OUT_OF_MEMORY);
 
+    nsCOMPtr<nsITimer153> timer153 = do_QueryInterface(mTimer);
     uint32_t earlyMicros = 0;
     MOZ_ALWAYS_SUCCEEDS(
-        mTimer->GetAllowedEarlyFiringMicroseconds(&earlyMicros));
+        timer153->GetAllowedEarlyFiringMicroseconds(&earlyMicros));
     mAllowedEarlyFiringTime = TimeDuration::FromMicroseconds(earlyMicros);
     // Re-evaluate if we should have scheduled this immediately
     if (aDeadline <= (aNow + mAllowedEarlyFiringTime)) {
@@ -111,8 +113,10 @@ nsresult TimeoutExecutor::ScheduleDelayed(const TimeStamp& aDeadline,
   // schedule a new nsITimer for g().  Its only 500us in the future, though.  We
   // must be able to pass this fractional value to nsITimer in order to get an
   // accurate wakeup time.
-  rv = mTimer->InitHighResolutionWithCallback(this, delay,
-                                              nsITimer::TYPE_ONE_SHOT);
+  nsCOMPtr<nsITimer153> timer153 = do_QueryInterface(mTimer);
+  NS_ENSURE_TRUE(timer153, NS_ERROR_UNEXPECTED);
+  rv = timer153->InitHighResolutionWithCallback(this, delay,
+                                                nsITimer::TYPE_ONE_SHOT);
   NS_ENSURE_SUCCESS(rv, rv);
 
   mMode = Mode::Delayed;

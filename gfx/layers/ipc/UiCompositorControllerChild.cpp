@@ -44,7 +44,7 @@ UiCompositorControllerChild::CreateForSameProcess(
       NewRunnableMethod(
           "layers::UiCompositorControllerChild::OpenForSameProcess", child,
           &UiCompositorControllerChild::OpenForSameProcess),
-      nsIThread::DISPATCH_NORMAL);
+      nsIThread153::DISPATCH_NORMAL);
   return child;
 }
 
@@ -62,7 +62,7 @@ UiCompositorControllerChild::CreateForGPUProcess(
           &UiCompositorControllerChild::OpenForGPUProcess,
           std::move(aEndpoint));
 
-  GetUiThread()->Dispatch(task.forget(), nsIThread::DISPATCH_NORMAL);
+  GetUiThread()->Dispatch(task.forget(), nsIThread153::DISPATCH_NORMAL);
   return child;
 }
 

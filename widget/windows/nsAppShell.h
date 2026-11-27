@@ -35,7 +35,7 @@ class nsAppShell final : public nsBaseAppShell {
 
   static UINT GetTaskbarButtonCreatedMessage();
 
-  NS_IMETHOD AfterProcessNextEvent(nsIThreadInternal* thread,
+  NS_IMETHOD AfterProcessNextEvent(nsIThreadInternal153* thread,
                                    bool eventWasProcessed) final;
 
  protected:

@@ -56,7 +56,7 @@ class GraphRunner final : public Runnable {
 
  private:
   explicit GraphRunner(MediaTrackGraphImpl* aGraph,
-                       already_AddRefed<nsIThread> aThread);
+                       already_AddRefed<nsIThread153> aThread);
   ~GraphRunner();
 
   class IterationState {
@@ -97,7 +97,7 @@ class GraphRunner final : public Runnable {
 
   // The thread running mGraph.  Set on construction, after other members are
   // initialized.  Cleared at the end of Shutdown().
-  const nsCOMPtr<nsIThread> mThread;
+  const nsCOMPtr<nsIThread153> mThread;
 
 #ifdef DEBUG
   // Set to mGraph's audio callback driver's thread id, if run by an
@@ -105,7 +105,7 @@ class GraphRunner final : public Runnable {
   std::thread::id mAudioDriverThreadId = std::thread::id();
   // Set to mGraph's system clock driver's thread, if run by a
   // SystemClockDriver, while OneIteration() is running.
-  nsIThread* mClockDriverThread = nullptr;
+  nsIThread153* mClockDriverThread = nullptr;
 #endif
 };
 

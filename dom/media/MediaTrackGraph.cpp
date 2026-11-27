@@ -3601,7 +3601,8 @@ void MediaTrackGraph::ForceShutDown() {
 }
 
 NS_IMPL_ISUPPORTS(MediaTrackGraphImpl, nsIMemoryReporter, nsIObserver,
-                  nsIThreadObserver, nsITimerCallback, nsINamed)
+                  nsIThreadObserver, nsIThreadObserver153, nsITimerCallback,
+                  nsINamed)
 
 NS_IMETHODIMP
 MediaTrackGraphImpl::CollectReports(nsIHandleReportCallback* aHandleReport,
@@ -4372,12 +4373,12 @@ MediaTrackGraphImpl::OnDispatchedEvent() {
 }
 
 NS_IMETHODIMP
-MediaTrackGraphImpl::OnProcessNextEvent(nsIThreadInternal*, bool) {
+MediaTrackGraphImpl::OnProcessNextEvent(nsIThreadInternal153*, bool) {
   return NS_OK;
 }
 
 NS_IMETHODIMP
-MediaTrackGraphImpl::AfterProcessNextEvent(nsIThreadInternal*, bool) {
+MediaTrackGraphImpl::AfterProcessNextEvent(nsIThreadInternal153*, bool) {
   return NS_OK;
 }
 }  // namespace mozilla

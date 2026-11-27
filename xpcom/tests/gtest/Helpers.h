@@ -220,7 +220,7 @@ struct RunnableQueue : public nsISerialEventTarget {
 
   [[nodiscard]] NS_IMETHODIMP Dispatch(already_AddRefed<nsIRunnable> aRunnable,
                                        DispatchFlags aFlags) override {
-    MOZ_ALWAYS_TRUE(aFlags == nsIEventTarget::DISPATCH_NORMAL);
+    MOZ_ALWAYS_TRUE(aFlags == nsIEventTarget153::DISPATCH_NORMAL);
     runnables.Push(aRunnable);
     return NS_OK;
   }
@@ -253,6 +253,8 @@ struct RunnableQueue : public nsISerialEventTarget {
   }
 
   NS_IMETHOD_(FeatureFlags) GetFeatures() override { return SUPPORTS_BASE; }
+
+  NS_DECL_NSIEVENTTARGET52_ADAPTERS
 
   // nsISupports methods
 

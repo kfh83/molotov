@@ -12,7 +12,7 @@ use std::{
     sync::Arc,
     task::{Context, Poll},
 };
-use xpcom::interfaces::{nsIEventTarget, nsIRunnablePriority};
+use xpcom::interfaces::{nsIEventTarget153, nsIRunnablePriority153};
 use xpcom::RefPtr;
 
 /// A spawned task.
@@ -72,7 +72,7 @@ impl<T> Future for AsyncTask<T> {
 
 enum SpawnTarget {
     BackgroundTask,
-    EventTarget(RefPtr<nsIEventTarget>),
+    EventTarget(RefPtr<nsIEventTarget153>),
 }
 
 // SAFETY: All XPCOM interfaces are considered !Send + !Sync, however all
@@ -160,7 +160,7 @@ impl<F> TaskBuilder<F> {
         TaskBuilder {
             name,
             future,
-            priority: nsIRunnablePriority::PRIORITY_NORMAL,
+            priority: nsIRunnablePriority153::PRIORITY_NORMAL,
             options: DispatchOptions::default(),
         }
     }
@@ -206,7 +206,7 @@ where
     }
 
     /// Run the future on the specified nsIEventTarget.
-    pub fn spawn_onto(self, target: &nsIEventTarget) -> AsyncTask<F::Output> {
+    pub fn spawn_onto(self, target: &nsIEventTarget153) -> AsyncTask<F::Output> {
         let config = Arc::new(TaskSpawnConfig {
             name: self.name,
             priority: self.priority,
@@ -280,7 +280,11 @@ where
     TaskBuilder::new(name, future).spawn_local()
 }
 
-pub fn spawn_onto<F>(name: &'static str, target: &nsIEventTarget, future: F) -> AsyncTask<F::Output>
+pub fn spawn_onto<F>(
+    name: &'static str,
+    target: &nsIEventTarget153,
+    future: F,
+) -> AsyncTask<F::Output>
 where
     F: Future + Send + 'static,
     F::Output: Send + 'static,
@@ -290,7 +294,7 @@ where
 
 pub fn spawn_onto_blocking<F>(
     name: &'static str,
-    target: &nsIEventTarget,
+    target: &nsIEventTarget153,
     future: F,
 ) -> AsyncTask<F::Output>
 where

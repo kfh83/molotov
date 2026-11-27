@@ -1418,7 +1418,7 @@ nsresult nsHtml5StreamParser::OnStopRequest(
     if (MOZ_UNLIKELY(NS_IsMainThread())) {
       nsCOMPtr<nsIRunnable> stopper = new nsHtml5RequestStopper(this);
       if (NS_FAILED(
-              mEventTarget->Dispatch(stopper, nsIThread::DISPATCH_NORMAL))) {
+              mEventTarget->Dispatch(stopper, nsIThread153::DISPATCH_NORMAL))) {
         NS_WARNING("Dispatching StopRequest event failed.");
       }
     } else {
@@ -1602,7 +1602,7 @@ void nsHtml5StreamParser::DoDataAvailable(Span<const uint8_t> aBuffer) {
         nsHtml5StreamParser::TimerCallback, static_cast<void*>(this),
         mFlushTimerEverFired ? StaticPrefs::html5_flushtimer_initialdelay()
                              : StaticPrefs::html5_flushtimer_subsequentdelay(),
-        nsITimer::TYPE_ONE_SHOT, "nsHtml5StreamParser::DoDataAvailable"_ns);
+        nsITimer::TYPE_ONE_SHOT, "nsHtml5StreamParser::DoDataAvailable");
   }
   mFlushTimerArmed = true;
 }
@@ -1652,7 +1652,7 @@ nsresult nsHtml5StreamParser::OnDataAvailable(nsIRequest* aRequest,
     nsCOMPtr<nsIRunnable> dataAvailable =
         new nsHtml5DataAvailable(this, std::move(data));
     if (NS_FAILED(mEventTarget->Dispatch(dataAvailable,
-                                         nsIThread::DISPATCH_NORMAL))) {
+                                         nsIThread153::DISPATCH_NORMAL))) {
       NS_WARNING("Dispatching DataAvailable event failed.");
     }
     return rv;
@@ -2744,7 +2744,7 @@ void nsHtml5StreamParser::ContinueAfterScriptsOrEncodingCommitment(
       }
     }
     nsCOMPtr<nsIRunnable> event = new nsHtml5StreamParserContinuation(this);
-    if (NS_FAILED(mEventTarget->Dispatch(event, nsIThread::DISPATCH_NORMAL))) {
+    if (NS_FAILED(mEventTarget->Dispatch(event, nsIThread153::DISPATCH_NORMAL))) {
       NS_WARNING("Failed to dispatch nsHtml5StreamParserContinuation");
     }
 // A stream event might run before this event runs, but that's harmless.
@@ -2757,7 +2757,7 @@ void nsHtml5StreamParser::ContinueAfterScriptsOrEncodingCommitment(
 void nsHtml5StreamParser::ContinueAfterFailedCharsetSwitch() {
   MOZ_ASSERT(NS_IsMainThread(), "Wrong thread!");
   nsCOMPtr<nsIRunnable> event = new nsHtml5StreamParserContinuation(this);
-  if (NS_FAILED(mEventTarget->Dispatch(event, nsIThread::DISPATCH_NORMAL))) {
+  if (NS_FAILED(mEventTarget->Dispatch(event, nsIThread153::DISPATCH_NORMAL))) {
     NS_WARNING("Failed to dispatch nsHtml5StreamParserContinuation");
   }
 }
@@ -2803,7 +2803,7 @@ void nsHtml5StreamParser::DropTimer() {
   mozilla::MutexAutoLock flushTimerLock(mFlushTimerMutex);
   if (mFlushTimer) {
     nsCOMPtr<nsIRunnable> event = new nsHtml5TimerKungFu(this);
-    if (NS_FAILED(mEventTarget->Dispatch(event, nsIThread::DISPATCH_NORMAL))) {
+    if (NS_FAILED(mEventTarget->Dispatch(event, nsIThread153::DISPATCH_NORMAL))) {
       NS_WARNING("Failed to dispatch TimerKungFu event");
     }
   }

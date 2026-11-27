@@ -15,8 +15,8 @@ using namespace mozilla;
 // ThreadCreationOptions.isUiThread gets set to aIsUiThread.
 // Returns true if a block ran on the NSRunLoop.
 bool UiThreadRunsRunLoop(bool aIsUiThread) {
-  nsCOMPtr<nsIThread> thread;
-  nsIThreadManager::ThreadCreationOptions options;
+  nsCOMPtr<nsIThread153> thread;
+  nsIThreadManager153::ThreadCreationOptions options;
   options.isUiThread = aIsUiThread;
   MOZ_ALWAYS_SUCCEEDS(NS_NewNamedThread(
       "Testing Thread", getter_AddRefs(thread), nullptr, options));

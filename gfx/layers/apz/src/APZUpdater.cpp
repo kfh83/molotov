@@ -457,7 +457,7 @@ void APZUpdater::RunOnControllerThread(LayersId aLayersId,
       aLayersId,
       NewRunnableFunction("APZUpdater::RunOnControllerThread",
                           &APZThreadUtils::RunOnControllerThread,
-                          std::move(task), nsIThread::DISPATCH_NORMAL));
+                          std::move(task), nsIThread153::DISPATCH_NORMAL));
 }
 
 bool APZUpdater::IsConnectedToWebRender() const {

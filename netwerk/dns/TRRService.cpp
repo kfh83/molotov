@@ -41,7 +41,7 @@ static const char kPurge[] = "browser:purge-session-history";
 
 namespace mozilla::net {
 
-StaticRefPtr<nsIThread> sTRRBackgroundThread;
+StaticRefPtr<nsIThread153> sTRRBackgroundThread;
 static Atomic<TRRService*> sTRRServicePtr;
 
 static Atomic<size_t, Relaxed> sDomainIndex(0);
@@ -204,7 +204,7 @@ nsresult TRRService::Init(bool aNativeHTTPSQueryEnabled) {
     }
 
     if (!StaticPrefs::network_trr_parse_on_socket_thread()) {
-      nsCOMPtr<nsIThread> thread;
+      nsCOMPtr<nsIThread153> thread;
       if (NS_FAILED(
               NS_NewNamedThread("TRR Background", getter_AddRefs(thread)))) {
         NS_WARNING("NS_NewNamedThread failed!");
@@ -525,27 +525,27 @@ nsresult TRRService::DispatchTRRRequest(TRR* aTrrRequest) {
   }
 
   RefPtr<TRR> trr = aTrrRequest;
-  return target->Dispatch(trr.forget());
+  return target->Dispatch(trr.forget(), NS_DISPATCH_NORMAL);
 }
 
-already_AddRefed<nsIEventTarget> TRRService::MainThreadOrTRRTarget(
+already_AddRefed<nsIEventTarget153> TRRService::MainThreadOrTRRTarget(
     bool aWithLock) {
   if (XRE_IsSocketProcess() || mDontUseTRRThread) {
-    nsCOMPtr<nsIEventTarget> mainThread = do_GetMainThread();
+    nsCOMPtr<nsIEventTarget153> mainThread = do_GetMainThread();
     return mainThread.forget();
   }
 
-  nsCOMPtr<nsIEventTarget> thread =
+  nsCOMPtr<nsIEventTarget153> thread =
       aWithLock ? TRRThread() : TRRThread_locked();
   return thread.forget();
 }
 
-already_AddRefed<nsIThread> TRRService::TRRThread() {
+already_AddRefed<nsIThread153> TRRService::TRRThread() {
   MutexAutoLock lock(mLock);
   return TRRThread_locked();
 }
 
-already_AddRefed<nsIThread> TRRService::TRRThread_locked() {
+already_AddRefed<nsIThread153> TRRService::TRRThread_locked() {
   if (StaticPrefs::network_trr_parse_on_socket_thread()) {
     if (!gSocketTransportService) {
       return nullptr;
@@ -554,7 +554,7 @@ already_AddRefed<nsIThread> TRRService::TRRThread_locked() {
     return gSocketTransportService->GetSocketThread();
   }
 
-  RefPtr<nsIThread> thread = sTRRBackgroundThread;
+  RefPtr<nsIThread153> thread = sTRRBackgroundThread;
   return thread.forget();
 }
 
@@ -567,7 +567,7 @@ bool TRRService::IsOnTRRThread() {
     return OnSocketThread();
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   {
     MutexAutoLock lock(mLock);
     thread = sTRRBackgroundThread;
@@ -672,7 +672,7 @@ TRRService::Observe(nsISupports* aSubject, const char* aTopic,
     }
 
     if (sTRRBackgroundThread) {
-      nsCOMPtr<nsIThread> thread;
+      nsCOMPtr<nsIThread153> thread;
       thread = sTRRBackgroundThread.get();
       sTRRBackgroundThread = nullptr;
       MOZ_ALWAYS_SUCCEEDS(thread->Shutdown());
@@ -854,7 +854,7 @@ bool TRRService::ConfirmationContext::HandleEvent(ConfirmationEvent aEvent,
                "Should only confirm in TRR first mode");
     // Set aUseFreshConnection if TRR lookups are retried
     // or if confirmation already failed.
-    nsCOMPtr<nsIEventTarget> target = service->MainThreadOrTRRTarget(false);
+    nsCOMPtr<nsIEventTarget153> target = service->MainThreadOrTRRTarget(false);
     mTask = new TRR(service, service->mConfirmationNS, TRRTYPE_NS, ""_ns, false,
                     mState == CONFIRM_TRYING_FAILED ||
                         StaticPrefs::network_trr_retry_on_recoverable_errors(),
@@ -1145,7 +1145,7 @@ void TRRService::AddToBlocklist(const nsACString& aHost,
       LOG(("TRR: verify if '%s' resolves as NS\n", check.get()));
 
       // check if there's an NS entry for this name
-      nsCOMPtr<nsIEventTarget> target = MainThreadOrTRRTarget();
+      nsCOMPtr<nsIEventTarget153> target = MainThreadOrTRRTarget();
       RefPtr<TRR> trr = new TRR(this, check, TRRTYPE_NS, aOriginSuffix,
                                 privateBrowsing, false, target);
       trr->SetPurpose(TRR::Blocklist);

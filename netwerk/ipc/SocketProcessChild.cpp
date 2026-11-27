@@ -817,14 +817,17 @@ void SocketProcessChild::CloseIPCClientCertsActor() {
   LOG(("SocketProcessChild::CloseIPCClientCertsActor"));
   MOZ_ASSERT(NS_IsMainThread());
 
-  mSocketThread->Dispatch(NS_NewRunnableFunction(
-      "CloseIPCClientCertsActor", [self = RefPtr{this}]() {
-        LOG(("CloseIPCClientCertsActor"));
-        if (self->mIPCClientCertsChild) {
-          self->mIPCClientCertsChild->Close();
-          self->mIPCClientCertsChild = nullptr;
-        }
-      }));
+  mSocketThread->Dispatch(
+      NS_NewRunnableFunction(
+          "CloseIPCClientCertsActor",
+          [self = RefPtr{this}]() {
+            LOG(("CloseIPCClientCertsActor"));
+            if (self->mIPCClientCertsChild) {
+              self->mIPCClientCertsChild->Close();
+              self->mIPCClientCertsChild = nullptr;
+            }
+          }),
+      NS_DISPATCH_NORMAL);
 }
 
 already_AddRefed<psm::IPCClientCertsChild>

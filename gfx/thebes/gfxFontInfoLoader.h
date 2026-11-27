@@ -200,7 +200,7 @@ class gfxFontInfoLoader {
 
   nsCOMPtr<nsITimer> mTimer;
   nsCOMPtr<nsIObserver> mObserver;
-  nsCOMPtr<nsIThread> mFontLoaderThread;
+  nsCOMPtr<nsIThread153> mFontLoaderThread;
   TimerState mState;
 
   // after async font loader completes, data is stored here

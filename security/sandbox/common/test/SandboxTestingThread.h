@@ -16,7 +16,7 @@ namespace mozilla {
 class SandboxTestingThread {
  public:
   void Dispatch(already_AddRefed<nsIRunnable> aRunnable) {
-    mThread->Dispatch(std::move(aRunnable), nsIEventTarget::NS_DISPATCH_NORMAL);
+    mThread->Dispatch(std::move(aRunnable), nsIEventTarget153::NS_DISPATCH_NORMAL);
   }
 
   bool IsOnThread() {
@@ -26,7 +26,7 @@ class SandboxTestingThread {
 
   static SandboxTestingThread* Create() {
     MOZ_RELEASE_ASSERT(NS_IsMainThread());
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     if (NS_FAILED(
             NS_NewNamedThread("Sandbox Testing", getter_AddRefs(thread)))) {
       return nullptr;
@@ -36,15 +36,15 @@ class SandboxTestingThread {
 
   ~SandboxTestingThread() {
     NS_DispatchToMainThread(NewRunnableMethod("~SandboxTestingThread", mThread,
-                                              &nsIThread::Shutdown));
+                                              &nsIThread153::Shutdown));
   }
 
  private:
-  explicit SandboxTestingThread(nsIThread* aThread) : mThread(aThread) {
+  explicit SandboxTestingThread(nsIThread153* aThread) : mThread(aThread) {
     MOZ_ASSERT(mThread);
   }
 
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 };
 }  // namespace mozilla
 

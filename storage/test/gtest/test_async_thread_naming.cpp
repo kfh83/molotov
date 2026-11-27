@@ -19,7 +19,7 @@ TEST(storage_async_thread_naming, MemoryDatabase)
 
   nsCOMPtr<mozIStorageConnection> db(getMemoryDatabase());
 
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(db));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(db));
   do_check_true(target);
   PRThread* prThread;
   target->GetPRThread(&prThread);
@@ -44,7 +44,7 @@ TEST(storage_async_thread_naming, FileDatabase)
   nsCOMPtr<mozIStorageConnection> conn;
   do_check_success(ss->OpenDatabase(dbFile, 0, getter_AddRefs(conn)));
 
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(conn));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(conn));
   do_check_true(target);
   PRThread* prThread;
   target->GetPRThread(&prThread);
@@ -57,7 +57,7 @@ TEST(storage_async_thread_naming, FileDatabase)
   {
     nsCOMPtr<mozIStorageConnection> clone;
     do_check_success(conn->Clone(true, getter_AddRefs(clone)));
-    nsCOMPtr<nsIThread> target(get_conn_async_thread(conn));
+    nsCOMPtr<nsIThread153> target(get_conn_async_thread(conn));
     do_check_true(target);
     PRThread* prThread;
     target->GetPRThread(&prThread);
@@ -85,7 +85,7 @@ TEST(storage_async_thread_naming, FileUnsharedDatabase)
   nsCOMPtr<mozIStorageConnection> conn;
   do_check_success(ss->OpenUnsharedDatabase(dbFile, 0, getter_AddRefs(conn)));
 
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(conn));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(conn));
   do_check_true(target);
   PRThread* prThread;
   target->GetPRThread(&prThread);
@@ -115,7 +115,7 @@ TEST(storage_async_thread_naming, FileURLDatabase)
   do_check_success(ss->OpenDatabaseWithFileURL(fileUrl, EmptyCString(), 0,
                                                getter_AddRefs(conn)));
 
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(conn));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(conn));
   do_check_true(target);
   PRThread* prThread;
   target->GetPRThread(&prThread);
@@ -146,7 +146,7 @@ TEST(storage_async_thread_naming, OverrideFileURLDatabase)
   do_check_success(
       ss->OpenDatabaseWithFileURL(fileUrl, override, 0, getter_AddRefs(conn)));
 
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(conn));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(conn));
   do_check_true(target);
   PRThread* prThread;
   target->GetPRThread(&prThread);
@@ -177,7 +177,7 @@ TEST(storage_async_thread_naming, AsyncOpenDatabase)
   completionSpinner->SpinUntilCompleted();
   nsCOMPtr<mozIStorageConnection> conn(
       do_QueryInterface(completionSpinner->mCompletionValue));
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(conn));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(conn));
   do_check_true(target);
   PRThread* prThread;
   target->GetPRThread(&prThread);
@@ -211,7 +211,7 @@ TEST(storage_async_thread_naming, AsyncClone)
   completionSpinner->SpinUntilCompleted();
   nsCOMPtr<mozIStorageConnection> clone(
       do_QueryInterface(completionSpinner->mCompletionValue));
-  nsCOMPtr<nsIThread> target(get_conn_async_thread(clone));
+  nsCOMPtr<nsIThread153> target(get_conn_async_thread(clone));
   do_check_true(target);
   PRThread* prThread;
   target->GetPRThread(&prThread);

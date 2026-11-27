@@ -240,7 +240,7 @@ nsresult GeckoMediaPluginService::Init() {
       this, NS_XPCOM_SHUTDOWN_THREADS_OBSERVER_ID, false));
 
   // Kick off scanning for plugins
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   return GetThread(getter_AddRefs(thread));
 }
 
@@ -363,7 +363,7 @@ GeckoMediaPluginService::GetContentParentForTest() {
 
 void GeckoMediaPluginService::ShutdownGMPThread() {
   GMP_LOG_DEBUG("{}::{}", __CLASS__, __FUNCTION__);
-  nsCOMPtr<nsIThread> gmpThread;
+  nsCOMPtr<nsIThread153> gmpThread;
   {
     MutexAutoLock lock(mMutex);
     mGMPThreadShutdown = true;
@@ -376,16 +376,16 @@ void GeckoMediaPluginService::ShutdownGMPThread() {
 }
 
 nsresult GeckoMediaPluginService::GMPDispatch(
-    nsIRunnable* event, nsIEventTarget::DispatchFlags flags) {
+    nsIRunnable* event, nsIEventTarget153::DispatchFlags flags) {
   return GMPDispatch(do_AddRef(event), flags);
 }
 
 nsresult GeckoMediaPluginService::GMPDispatch(
-    already_AddRefed<nsIRunnable> event, nsIEventTarget::DispatchFlags flags) {
+    already_AddRefed<nsIRunnable> event, nsIEventTarget153::DispatchFlags flags) {
   // NOTE: This method always releases `event` on failure, rather than leaking
   // it, even if `NS_DISPATCH_FALLIBLE` is not specified.
   nsCOMPtr<nsIRunnable> r(event);
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   nsresult rv = GetThread(getter_AddRefs(thread));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -395,7 +395,7 @@ nsresult GeckoMediaPluginService::GMPDispatch(
 
 // always call with getter_AddRefs, because it does
 NS_IMETHODIMP
-GeckoMediaPluginService::GetThread(nsIThread** aThread) {
+GeckoMediaPluginService::GetThread(nsIThread153** aThread) {
   MOZ_ASSERT(aThread);
 
   // This can be called from any thread.
@@ -405,7 +405,7 @@ GeckoMediaPluginService::GetThread(nsIThread** aThread) {
 }
 
 // always call with getter_AddRefs, because it does
-nsresult GeckoMediaPluginService::GetThreadLocked(nsIThread** aThread) {
+nsresult GeckoMediaPluginService::GetThreadLocked(nsIThread153** aThread) {
   MOZ_ASSERT(aThread);
 
   mMutex.AssertCurrentThreadOwns();
@@ -425,7 +425,7 @@ nsresult GeckoMediaPluginService::GetThreadLocked(nsIThread** aThread) {
     InitializePlugins(mGMPThread);
   }
 
-  nsCOMPtr<nsIThread> copy = mGMPThread;
+  nsCOMPtr<nsIThread153> copy = mGMPThread;
   copy.forget(aThread);
 
   return NS_OK;

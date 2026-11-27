@@ -33,7 +33,7 @@ constinit CanvasManagerParent::ManagerSet CanvasManagerParent::sManagers;
   auto manager =
       MakeRefPtr<CanvasManagerParent>(aSharedSurfacesHolder, aContentId);
 
-  nsCOMPtr<nsIThread> owningThread =
+  nsCOMPtr<nsIThread153> owningThread =
       gfx::CanvasRenderThread::GetCanvasRenderThread();
   MOZ_ASSERT(owningThread);
 
@@ -45,7 +45,7 @@ constinit CanvasManagerParent::ManagerSet CanvasManagerParent::sManagers;
 /* static */ void CanvasManagerParent::Shutdown() {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIThread> owningThread =
+  nsCOMPtr<nsIThread153> owningThread =
       gfx::CanvasRenderThread::GetCanvasRenderThread();
   MOZ_ASSERT(owningThread);
 

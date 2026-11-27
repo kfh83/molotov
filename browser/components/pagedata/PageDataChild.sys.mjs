@@ -68,7 +68,7 @@ export class PageDataChild extends JSWindowActorChild {
         });
       },
       lazy.READY_DELAY,
-      Ci.nsITimer.TYPE_ONE_SHOT_LOW_PRIORITY
+      Ci.nsITimer153.TYPE_ONE_SHOT_LOW_PRIORITY
     );
   }
 

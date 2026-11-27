@@ -55,7 +55,7 @@ class SpeechDispatcherService final : public nsIObserver,
 
   nsRefPtrHashtable<nsUint32HashKey, SpeechDispatcherCallback> mCallbacks;
 
-  nsCOMPtr<nsIThread> mInitThread;
+  nsCOMPtr<nsIThread153> mInitThread;
 
   nsRefPtrHashtable<nsStringHashKey, SpeechDispatcherVoice> mVoices;
 };

@@ -31,14 +31,14 @@
       // Dispatch the second input task to the queue.
       SpecialPowers.Services.tm.dispatchToMainThread(function() {
         secondInputRun = true;
-      }, SpecialPowers.Ci.nsIRunnablePriority.PRIORITY_INPUT_HIGH);
+      }, SpecialPowers.Ci.nsIRunnablePriority153.PRIORITY_INPUT_HIGH);
 
       // Inner event loop runs and picks the second input task to run.
       SpecialPowers.Services.tm.spinEventLoopUntil(
         "Test(vsync_alignment_inner_event_loop.html)", () => secondInputRun);
 
       setTimeout(checkResult, 0);
-    }, SpecialPowers.Ci.nsIRunnablePriority.PRIORITY_INPUT_HIGH);
+    }, SpecialPowers.Ci.nsIRunnablePriority153.PRIORITY_INPUT_HIGH);
   }
 
   SpecialPowers.pushPrefEnv({

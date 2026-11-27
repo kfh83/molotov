@@ -954,7 +954,7 @@ void IPCFuzzController::StartFuzzing(mozilla::ipc::NodeChannel* channel,
 #if MOZ_FUZZ_IPC_SYNC_INJECT
   runnable->Run();
 #else
-  nsCOMPtr<nsIThread> newThread;
+  nsCOMPtr<nsIThread153> newThread;
   nsresult rv =
       NS_NewNamedThread("IPCFuzzLoop", getter_AddRefs(newThread), runnable);
 

@@ -111,7 +111,7 @@ class nsUpdateProcessor final : public nsIUpdateProcessor {
 
  private:
   ProcessType mUpdaterPID;
-  nsCOMPtr<nsIThread> mWorkerThread;
+  nsCOMPtr<nsIThread153> mWorkerThread;
 #ifdef XP_WIN
   mozilla::HandleWatcher mProcessWatcher;
 #endif

@@ -5240,7 +5240,7 @@ PermissionManager::TestFlushPendingWrites(JSContext* aCx, Promise** aPromise) {
     return erv.StealNSResult();
   }
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   {
     MonitorAutoLock lock(mMonitor);
     thread = mThread;
@@ -5265,7 +5265,7 @@ PermissionManager::TestFlushPendingWrites(JSContext* aCx, Promise** aPromise) {
 RefPtr<GenericPromise> PermissionManager::CleanupOrphanedInteractionRecords() {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIThread> thread;
+  nsCOMPtr<nsIThread153> thread;
   {
     MonitorAutoLock lock(mMonitor);
     thread = mThread;

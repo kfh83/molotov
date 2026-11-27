@@ -63,7 +63,7 @@ interface mozIGeckoMediaPluginService : nsISupports
   /**
    * The GMP thread. Callable from any thread.
    */
-  readonly attribute nsIThread thread;
+  readonly attribute nsIThread153 thread;
 
   /**
    * Run through windows registered registered for pluginId, sending

@@ -128,7 +128,7 @@ nsPreloadedStream::AsyncWait(nsIInputStreamCallback* aCallback, uint32_t aFlags,
   if (!aEventTarget) return aCallback->OnInputStreamReady(this);
 
   nsCOMPtr<nsIRunnable> event = new RunOnThread(this, aCallback);
-  return aEventTarget->Dispatch(event, nsIEventTarget::DISPATCH_NORMAL);
+  return aEventTarget->Dispatch(event, nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 NS_IMETHODIMP

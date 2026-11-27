@@ -153,7 +153,7 @@ bool EnsureNSSInitializedChromeOrContent() {
   // If this is not the main thread (i.e. probably a worker) then forward this
   // call to the main thread.
   if (!NS_IsMainThread()) {
-    nsCOMPtr<nsIThread> mainThread;
+    nsCOMPtr<nsIThread153> mainThread;
     nsresult rv = NS_GetMainThread(getter_AddRefs(mainThread));
     if (NS_FAILED(rv)) {
       return false;

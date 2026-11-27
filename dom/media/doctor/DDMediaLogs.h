@@ -68,7 +68,7 @@ struct DDMediaLogs {
 
  private:
   // Constructor, takes the given thread to use for log processing.
-  explicit DDMediaLogs(nsCOMPtr<nsIThread>&& aThread);
+  explicit DDMediaLogs(nsCOMPtr<nsIThread153>&& aThread);
 
   // Shutdown the processing thread, blocks until that thread exits.
   // If aPanic is true, just free as much memory as possible.
@@ -176,7 +176,7 @@ struct DDMediaLogs {
   Mutex mMutex MOZ_UNANNOTATED;
 
   // Processing thread.
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 
   struct PendingPromise {
     MozPromiseHolder<LogMessagesPromise> mPromiseHolder;

@@ -38,7 +38,7 @@
 using namespace mozilla::safebrowsing;
 
 class nsUrlClassifierDBServiceWorker;
-class nsIThread;
+class nsIThread153;
 class nsIURI;
 class UrlClassifierDBServiceWorkerProxy;
 
@@ -98,7 +98,7 @@ class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
   nsresult LookupURIWithoutProxy(const nsACString& aKey, FeatureHolder* aHolder,
                                  nsIUrlClassifierLookupCallback* aCallback);
 
-  static nsIThread* BackgroundThread();
+  static nsIThread153* BackgroundThread();
 
   static bool ShutdownHasStarted();
 
@@ -151,7 +151,7 @@ class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
       MOZ_GUARDED_BY(mDisallowCompletionsTablesLock);
 
   // Thread that we do the updates on.
-  static nsIThread* gDbBackgroundThread;
+  static nsIThread153* gDbBackgroundThread;
 };
 
 class nsUrlClassifierDBServiceWorker final : public nsIUrlClassifierDBService {

@@ -82,7 +82,7 @@ class GMPRemoveTest : public nsIObserver, public GMPVideoDecoderCallbackProxy {
   void GeneratePlugin();
 
   GMPTestMonitor mTestMonitor;
-  nsCOMPtr<nsIThread> mGMPThread;
+  nsCOMPtr<nsIThread153> mGMPThread;
 
   bool mIsTerminated;
 

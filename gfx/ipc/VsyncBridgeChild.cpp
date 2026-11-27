@@ -25,7 +25,7 @@ RefPtr<VsyncBridgeChild> VsyncBridgeChild::Create(
   RefPtr<nsIRunnable> task = NewRunnableMethod<Endpoint<PVsyncBridgeChild>&&>(
       "gfx::VsyncBridgeChild::Open", child, &VsyncBridgeChild::Open,
       std::move(aEndpoint));
-  aThread->GetThread()->Dispatch(task.forget(), nsIThread::DISPATCH_NORMAL);
+  aThread->GetThread()->Dispatch(task.forget(), nsIThread153::DISPATCH_NORMAL);
 
   return child;
 }

@@ -66,7 +66,7 @@ TEST(TestAudioSinkWrapper, AsyncInitFailureWithSyncInitSuccess)
   initListener.Disconnect();
   wrapper->SetPlaying(false);
   // The second AudioSink init is synchronous.
-  nsIThread* currentThread = NS_GetCurrentThread();
+  nsIThread153* currentThread = NS_GetCurrentThread();
   RefPtr<SmartMockCubebStream> stream;
   initListener = cubeb->StreamInitEvent().Connect(
       currentThread, [&](RefPtr<SmartMockCubebStream> aStream) {

@@ -354,7 +354,7 @@ void URLPreloader::BackgroundReadFiles() {
     auto lock = mReaderThread.Lock();
     auto& readerThread = lock.ref();
     NS_DispatchToMainThread(NewRunnableMethod(
-        "nsIThread::AsyncShutdown", readerThread, &nsIThread::AsyncShutdown));
+        "nsIThread::AsyncShutdown", readerThread, &nsIThread153::AsyncShutdown));
 
     readerThread = nullptr;
   });

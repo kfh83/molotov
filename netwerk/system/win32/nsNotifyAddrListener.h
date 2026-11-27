@@ -21,7 +21,7 @@
 #include "mozilla/SHA1.h"
 #include "mozilla/net/DNS.h"
 
-class nsIThreadPool;
+class nsIThreadPool153;
 
 class nsNotifyAddrListener : public nsINetworkLinkService,
                              public nsIRunnable,
@@ -53,7 +53,7 @@ class nsNotifyAddrListener : public nsINetworkLinkService,
 
   // This threadpool only ever holds 1 thread. It is a threadpool and not a
   // regular thread so that we may call shutdownWithTimeout on it.
-  nsCOMPtr<nsIThreadPool> mThread;
+  nsCOMPtr<nsIThreadPool153> mThread;
 
  private:
   // Returns the new timeout period for coalescing (or INFINITE)

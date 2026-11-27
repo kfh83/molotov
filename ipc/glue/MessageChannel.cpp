@@ -1513,25 +1513,26 @@ void MessageChannel::RunMessage(ActorLifecycleProxy* aProxy,
 }
 
 NS_IMPL_ISUPPORTS_INHERITED(MessageChannel::MessageTask, CancelableRunnable,
-                            nsIRunnablePriority, nsIRunnableIPCMessageType)
+                            nsIRunnablePriority, nsIRunnablePriority153,
+                            nsIRunnableIPCMessageType)
 
 static uint32_t ToRunnablePriority(IPC::Message::PriorityValue aPriority) {
   switch (aPriority) {
     case IPC::Message::LOW_PRIORITY:
-      return nsIRunnablePriority::PRIORITY_LOW;
+      return nsIRunnablePriority153::PRIORITY_LOW;
     case IPC::Message::NORMAL_PRIORITY:
-      return nsIRunnablePriority::PRIORITY_NORMAL;
+      return nsIRunnablePriority153::PRIORITY_NORMAL;
     case IPC::Message::INPUT_PRIORITY:
-      return nsIRunnablePriority::PRIORITY_INPUT_HIGH;
+      return nsIRunnablePriority153::PRIORITY_INPUT_HIGH;
     case IPC::Message::VSYNC_PRIORITY:
-      return nsIRunnablePriority::PRIORITY_VSYNC;
+      return nsIRunnablePriority153::PRIORITY_VSYNC;
     case IPC::Message::MEDIUMHIGH_PRIORITY:
-      return nsIRunnablePriority::PRIORITY_MEDIUMHIGH;
+      return nsIRunnablePriority153::PRIORITY_MEDIUMHIGH;
     case IPC::Message::CONTROL_PRIORITY:
-      return nsIRunnablePriority::PRIORITY_CONTROL;
+      return nsIRunnablePriority153::PRIORITY_CONTROL;
     default:
       MOZ_ASSERT_UNREACHABLE();
-      return nsIRunnablePriority::PRIORITY_NORMAL;
+      return nsIRunnablePriority153::PRIORITY_NORMAL;
   }
 }
 
@@ -2117,7 +2118,7 @@ MessageChannel::ErrorNotifyBatcher::~ErrorNotifyBatcher() {
 
   for (auto& task : mToNotify) {
     nsCOMPtr<nsIEventTarget> target = task->mEventTarget.forget();
-    target->Dispatch(task.forget());
+    target->Dispatch(task.forget(), NS_DISPATCH_NORMAL);
   }
 }
 
@@ -2126,7 +2127,7 @@ void MessageChannel::ErrorNotifyBatcher::BatchDispatch(
     nsIEventTarget* aTarget, already_AddRefed<CancelableRunnable> aRunnable) {
   RefPtr<CancelableRunnable> runnable(std::move(aRunnable));
   if (!ErrorNotifyBatcher::TryBatchDispatch(aTarget, runnable)) {
-    aTarget->Dispatch(runnable.forget());
+    aTarget->Dispatch(runnable.forget(), NS_DISPATCH_NORMAL);
   }
 }
 

@@ -34,7 +34,7 @@ void VRThread::Start() {
         NewRunnableMethod<TimeStamp>("gfx::VRThread::CheckLife", this,
                                      &VRThread::CheckLife, TimeStamp::Now());
     // Post it to the main thread for tracking the lifetime.
-    nsCOMPtr<nsIThread> mainThread;
+    nsCOMPtr<nsIThread153> mainThread;
     rv = NS_GetMainThread(getter_AddRefs(mainThread));
     if (NS_FAILED(rv)) {
       NS_WARNING("VRThread::Start() could not get Main thread");
@@ -61,7 +61,7 @@ void VRThread::Shutdown() {
   mStarted = false;
 }
 
-const nsCOMPtr<nsIThread> VRThread::GetThread() const { return mThread; }
+const nsCOMPtr<nsIThread153> VRThread::GetThread() const { return mThread; }
 
 void VRThread::PostTask(already_AddRefed<Runnable> aTask) {
   PostDelayedTask(std::move(aTask), 0);
@@ -95,7 +95,7 @@ void VRThread::CheckLife(TimeStamp aCheckTimestamp) {
         NewRunnableMethod<TimeStamp>("gfx::VRThread::CheckLife", this,
                                      &VRThread::CheckLife, TimeStamp::Now());
     // Post it to the main thread for tracking the lifetime.
-    nsCOMPtr<nsIThread> mainThread;
+    nsCOMPtr<nsIThread153> mainThread;
     nsresult rv = NS_GetMainThread(getter_AddRefs(mainThread));
     if (NS_FAILED(rv)) {
       NS_WARNING("VRThread::CheckLife() could not get Main thread");

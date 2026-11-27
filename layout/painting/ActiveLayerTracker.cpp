@@ -115,7 +115,7 @@ class LayerActivityTracker final
   // 75-100ms is a good timeout period. We use 4 generations of 25ms each.
   enum { GENERATION_MS = 100 };
 
-  explicit LayerActivityTracker(nsIEventTarget* aEventTarget)
+  explicit LayerActivityTracker(nsIEventTarget153* aEventTarget)
       : nsExpirationTracker<LayerActivity, 4>(
             GENERATION_MS, "LayerActivityTracker"_ns, aEventTarget) {}
   ~LayerActivityTracker() override { AgeAllGenerations(); }

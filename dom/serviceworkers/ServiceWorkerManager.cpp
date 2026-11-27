@@ -573,7 +573,8 @@ void ServiceWorkerManager::RecordTelemetry(uint32_t aNumber, uint32_t aFetch) {
             .EnumGet(glean::service_worker::RunningLabel::eFetch)
             .AccumulateSamples(values);
       });
-  NS_DispatchBackgroundTask(runnable.forget(), nsIEventTarget::DISPATCH_NORMAL);
+  NS_DispatchBackgroundTask(runnable.forget(),
+                            nsIEventTarget153::DISPATCH_NORMAL);
 }
 
 RefPtr<GenericErrorResultPromise> ServiceWorkerManager::StartControllingClient(

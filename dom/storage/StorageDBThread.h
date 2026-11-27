@@ -262,9 +262,11 @@ class StorageDBThread final {
     uint32_t mFlushFailureCount;
   };
 
-  class ThreadObserver final : public nsIThreadObserver {
+  class ThreadObserver final : public nsIThreadObserver,
+                               public nsIThreadObserver153 {
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSITHREADOBSERVER
+    NS_DECL_NSITHREADOBSERVER153
+    NS_DECL_NSITHREADOBSERVER52_ADAPTERS
 
     ThreadObserver()
         : mHasPendingEvents(false), mMonitor("StorageThreadMonitor") {}

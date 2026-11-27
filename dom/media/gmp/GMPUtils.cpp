@@ -200,7 +200,7 @@ bool IsOnGMPThread() {
       do_GetService("@mozilla.org/gecko-media-plugin-service;1");
   MOZ_ASSERT(mps);
 
-  nsCOMPtr<nsIThread> gmpThread;
+  nsCOMPtr<nsIThread153> gmpThread;
   nsresult rv = mps->GetThread(getter_AddRefs(gmpThread));
   MOZ_ASSERT(gmpThread);
   return NS_SUCCEEDED(rv) && gmpThread && gmpThread->IsOnCurrentThread();

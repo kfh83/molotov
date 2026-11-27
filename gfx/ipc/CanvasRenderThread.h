@@ -12,7 +12,7 @@
 #include "nsTArray.h"
 
 class nsIRunnable;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 
@@ -47,17 +47,17 @@ class CanvasRenderThread final {
   static bool IsInCanvasRenderOrWorkerThread();
 
   /// Can be called from any thread, may return nullptr late in shutdown.
-  static already_AddRefed<nsIThread> GetCanvasRenderThread();
+  static already_AddRefed<nsIThread153> GetCanvasRenderThread();
 
   static void Dispatch(already_AddRefed<nsIRunnable> aRunnable);
 
  private:
-  CanvasRenderThread(nsCOMPtr<nsIThread>&& aThread, bool aCreatedThread);
+  CanvasRenderThread(nsCOMPtr<nsIThread153>&& aThread, bool aCreatedThread);
   ~CanvasRenderThread();
 
   Mutex mMutex;
 
-  nsCOMPtr<nsIThread> const mThread;
+  nsCOMPtr<nsIThread153> const mThread;
 
   // True if mThread points to CanvasRender thread, false if mThread points to
   // Compositor/Render thread.

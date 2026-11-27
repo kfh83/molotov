@@ -33,7 +33,7 @@ static inline uint32_t PRTimeToSeconds(PRTime t_usec) {
 
 class nsIOutputStream;
 class nsIURI;
-class nsIThread;
+class nsIThread153;
 
 namespace mozilla {
 namespace net {

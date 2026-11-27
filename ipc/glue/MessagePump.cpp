@@ -69,7 +69,7 @@ void MessagePump::Run(MessagePump::Delegate* aDelegate) {
                      "Use mozilla::ipc::MessagePumpForNonMainThreads instead!");
   MOZ_RELEASE_ASSERT(!mEventTarget);
 
-  nsIThread* thisThread = NS_GetCurrentThread();
+  nsIThread153* thisThread = NS_GetCurrentThread();
   MOZ_ASSERT(thisThread);
 
   mDelayedWorkTimer = NS_NewTimer();
@@ -270,7 +270,7 @@ void MessagePumpForNonMainThreads::Run(base::MessagePump::Delegate* aDelegate) {
   MOZ_RELEASE_ASSERT(!NS_IsMainThread(),
                      "Use mozilla::ipc::MessagePump instead!");
 
-  nsIThread* thread = NS_GetCurrentThread();
+  nsIThread153* thread = NS_GetCurrentThread();
   MOZ_RELEASE_ASSERT(mEventTarget->IsOnCurrentThread());
 
   mDelayedWorkTimer = NS_NewTimer(mEventTarget);

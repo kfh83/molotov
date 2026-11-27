@@ -156,7 +156,7 @@ class ThreadRegistrationData {
   const void* const mStackTop;
 
   // Written from thread, read from thread and suspended thread.
-  nsCOMPtr<nsIThread> mThread;
+  nsCOMPtr<nsIThread153> mThread;
 
   // If this is a JS thread, this is its JSContext, which is required for any
   // JS sampling.
@@ -464,7 +464,7 @@ class ThreadRegistrationLockedRWFromAnyThread
     return mThread;
   }
 
-  void ResetMainThread(nsIThread* aThread) { mThread = aThread; }
+  void ResetMainThread(nsIThread153* aThread) { mThread = aThread; }
 
   // aDelay is the time the event that is currently running on the thread was
   // queued before starting to run (if a PrioritizedEventQueue

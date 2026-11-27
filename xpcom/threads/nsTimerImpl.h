@@ -51,9 +51,8 @@ class nsTimerImpl {
     // because nsTimer's destructor cancels the timer, which removes it from the
     // timer thread and drops the callback, preventing this situation from
     // occurring.
-    MOZ_ASSERT(
-        mCallback.is<UnknownCallback>() || mEventTarget->IsOnCurrentThread(),
-        "Must not release mCallback off-target without canceling");
+    MOZ_ASSERT(mCallback.is<UnknownCallback>() || IsOnTargetThread(),
+               "Must not release mCallback off-target without canceling");
   }
 
  public:
@@ -61,7 +60,15 @@ class nsTimerImpl {
 
   nsTimerImpl(nsTimer* aTimer, nsIEventTarget* aTarget);
   NS_INLINE_DECL_THREADSAFE_REFCOUNTING(nsTimerImpl)
-  NS_DECL_NON_VIRTUAL_NSITIMER
+  NS_DECL_NON_VIRTUAL_NSITIMER153
+
+  // Whether the current thread is mEventTarget's (false if it can't tell).
+  bool IsOnTargetThread() {
+    bool onTarget = false;
+    return mEventTarget &&
+           NS_SUCCEEDED(mEventTarget->IsOnCurrentThread(&onTarget)) &&
+           onTarget;
+  }
 
   static nsresult Startup();
   static void Shutdown();
@@ -108,17 +115,17 @@ class nsTimerImpl {
                       nsITimer::TYPE_REPEATING_PRECISE_CAN_SKIP,
                   "invalid ordering of timer types!");
     return mType >= nsITimer::TYPE_REPEATING_SLACK &&
-           mType < nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY;
+           mType < nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY;
   }
 
   bool IsLowPriority() const {
-    return mType == nsITimer::TYPE_ONE_SHOT_LOW_PRIORITY ||
-           mType == nsITimer::TYPE_REPEATING_SLACK_LOW_PRIORITY;
+    return mType == nsITimer153::TYPE_ONE_SHOT_LOW_PRIORITY ||
+           mType == nsITimer153::TYPE_REPEATING_SLACK_LOW_PRIORITY;
   }
 
   bool IsSlack() const {
     return mType == nsITimer::TYPE_REPEATING_SLACK ||
-           mType == nsITimer::TYPE_REPEATING_SLACK_LOW_PRIORITY;
+           mType == nsITimer153::TYPE_REPEATING_SLACK_LOW_PRIORITY;
   }
 
   // Caution: Only call this when you hold TimerThread's monitor!
@@ -173,6 +180,7 @@ class nsTimerImpl {
 };
 
 class nsTimer final : public mozilla::SupportsThreadSafeWeakPtr<nsTimer>,
+                      public nsITimer153,
                       public nsITimer {
   explicit nsTimer(nsIEventTarget* aTarget)
       : mImpl(new nsTimerImpl(this, aTarget)) {}
@@ -187,7 +195,21 @@ class nsTimer final : public mozilla::SupportsThreadSafeWeakPtr<nsTimer>,
 
   MOZ_DECLARE_REFCOUNTED_TYPENAME(nsTimer)
   NS_DECL_ISUPPORTS_INHERITED
-  NS_FORWARD_SAFE_NSITIMER(mImpl);
+  NS_FORWARD_SAFE_NSITIMER153(mImpl);
+
+  // nsITimer members that nsITimer153 lacks or declares differently.
+  NS_IMETHOD InitWithFuncCallback(nsTimerCallbackFunc aCallback,
+                                  void* aClosure, uint32_t aDelay,
+                                  uint32_t aType) override;
+  NS_IMETHOD InitWithNamedFuncCallback(nsTimerCallbackFunc aCallback,
+                                       void* aClosure, uint32_t aDelay,
+                                       uint32_t aType,
+                                       const char* aName) override;
+  NS_IMETHOD InitWithNameableFuncCallback(
+      nsTimerCallbackFunc aCallback, void* aClosure, uint32_t aDelay,
+      uint32_t aType, nsTimerNameCallbackFunc aNameCallback) override;
+  size_t SizeOfIncludingThis(
+      mozilla::MallocSizeOf aMallocSizeOf) const override;
 
   // NOTE: This constructor is not exposed on `nsITimer` as NS_FORWARD_SAFE_
   // does not support forwarding rvalue references.

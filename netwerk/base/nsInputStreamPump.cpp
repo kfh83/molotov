@@ -381,7 +381,7 @@ nsInputStreamPump::AsyncRead(nsIStreamListener* listener) {
   if (mHighPriorityStream) {
     if (nsCOMPtr<nsIInputStreamPriority> pri =
             do_QueryInterface(mAsyncStream)) {
-      pri->SetPriority(nsIRunnablePriority::PRIORITY_MEDIUMHIGH);
+      pri->SetPriority(nsIRunnablePriority153::PRIORITY_MEDIUMHIGH);
     }
   }
 

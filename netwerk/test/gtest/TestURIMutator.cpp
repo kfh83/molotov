@@ -131,7 +131,7 @@ extern MOZ_THREAD_LOCAL(uint32_t) gTlsURLRecursionCount;
 
 TEST(TestURIMutator, OnAnyThread)
 {
-  nsCOMPtr<nsIThreadPool> pool = new nsThreadPool();
+  nsCOMPtr<nsIThreadPool153> pool = new nsThreadPool();
   pool->SetThreadLimit(60);
 
   pool = new nsThreadPool();

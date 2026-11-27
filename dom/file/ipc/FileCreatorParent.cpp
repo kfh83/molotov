@@ -42,8 +42,10 @@ mozilla::ipc::IPCResult FileCreatorParent::CreateAndShareFile(
         nsAutoString type;
         blobImpl->GetType(type);
 
-        self->mBackgroundEventTarget->Dispatch(NS_NewRunnableFunction(
-            "FileCreatorParent::CreateAndShareFile return", [self, blobImpl]() {
+        self->mBackgroundEventTarget->Dispatch(
+            NS_NewRunnableFunction(
+                "FileCreatorParent::CreateAndShareFile return",
+                [self, blobImpl]() {
               if (self->mIPCActive) {
                 IPCBlob ipcBlob;
                 nsresult rv = dom::IPCBlobUtils::Serialize(blobImpl, ipcBlob);
@@ -54,7 +56,8 @@ mozilla::ipc::IPCResult FileCreatorParent::CreateAndShareFile(
 
                 (void)Send__delete__(self, FileCreationSuccessResult(ipcBlob));
               }
-            }));
+                }),
+            NS_DISPATCH_NORMAL);
       }));
 
   return IPC_OK();

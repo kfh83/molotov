@@ -459,7 +459,7 @@ class MediaCache {
   nsTArray<int64_t> mSuspendedStatusToNotify;
   // The thread on which we will run data callbacks from the channels.
   // Note this thread is shared among all MediaCache instances.
-  static inline StaticRefPtr<nsIThread> sThread;
+  static inline StaticRefPtr<nsIThread153> sThread;
   // True if we've tried to init sThread. Note we try once only so it is safe
   // to access sThread on all threads.
   static inline bool sThreadInit = false;
@@ -764,7 +764,7 @@ RefPtr<MediaCache> MediaCache::GetMediaCache(int64_t aContentLength,
 
   if (!sThreadInit) {
     sThreadInit = true;
-    nsCOMPtr<nsIThread> thread;
+    nsCOMPtr<nsIThread153> thread;
     nsresult rv = NS_NewNamedThread("MediaCache", getter_AddRefs(thread));
     if (NS_FAILED(rv)) {
       NS_WARNING("Failed to create a thread for MediaCache.");

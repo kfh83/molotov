@@ -87,7 +87,7 @@ TEST(PrefsBasics, WeakObserverIdleSweep)
   nsCOMPtr<nsITimer> keepAlive = NS_NewTimer();
   keepAlive->InitWithNamedFuncCallback(
       [](nsITimer*, void*) {}, nullptr, 16, nsITimer::TYPE_REPEATING_SLACK,
-      "PrefsBasics.WeakObserverIdleSweep.keepAlive"_ns);
+      "PrefsBasics.WeakObserverIdleSweep.keepAlive");
 
   // Drain any startup-triggered sweep runner before we begin.
   TimeStamp drainDeadline =
@@ -130,7 +130,7 @@ TEST(PrefsBasics, WeakObserverRegistrationSweep)
   nsCOMPtr<nsITimer> keepAlive = NS_NewTimer();
   keepAlive->InitWithNamedFuncCallback(
       [](nsITimer*, void*) {}, nullptr, 16, nsITimer::TYPE_REPEATING_SLACK,
-      "PrefsBasics.WeakObserverRegistrationSweep.keepAlive"_ns);
+      "PrefsBasics.WeakObserverRegistrationSweep.keepAlive");
 
   // Drain any pending sweep runner before we begin.
   TimeStamp drainDeadline =

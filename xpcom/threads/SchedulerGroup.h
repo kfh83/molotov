@@ -14,7 +14,7 @@ class SchedulerGroup {
  public:
   static nsresult Dispatch(
       already_AddRefed<nsIRunnable> aRunnable,
-      nsIEventTarget::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
+      nsIEventTarget153::DispatchFlags aFlags = NS_DISPATCH_NORMAL);
 };
 
 }  // namespace mozilla

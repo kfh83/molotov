@@ -46,7 +46,7 @@ class ChildProfilerController final {
       ProfileAndAdditionalInformation* aOutShutdownProfileInformation);
 
   RefPtr<ProfilerChild> mProfilerChild;  // only accessed on mThread
-  DataMutex<RefPtr<nsIThread>> mThread;
+  DataMutex<RefPtr<nsIThread153>> mThread;
 };
 
 }  // namespace mozilla

@@ -8,7 +8,7 @@ using nsIRemoteTab::NavigationType from "nsIRemoteTab.h";
 
 using base::ProcessId from "base/process.h";
 using mozilla::dom::TabId from "mozilla/dom/ipc/IdType.h";
-using nsIThread::QoSPriority from "nsIThread.h";
+using nsIThread153::QoSPriority from "nsIThread.h";
 
 namespace mozilla {
 

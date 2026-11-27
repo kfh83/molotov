@@ -44,7 +44,7 @@ static nsString GetFullPath(const nsAString& aLeaf) {
 }
 
 void FlushMainThreadLoop() {
-  nsCOMPtr<nsIThread> mainThread;
+  nsCOMPtr<nsIThread153> mainThread;
   nsresult rv = NS_GetMainThread(getter_AddRefs(mainThread));
   ASSERT_NS_SUCCEEDED(rv);
 
