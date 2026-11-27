@@ -149,6 +149,11 @@ NS_IMETHODIMP nsDeviceSensors::AddWindowListener(uint32_t aType,
                                                  nsIDOMWindow* aWindow) {
   if (!IsSensorAllowedByPref(aType, aWindow)) return NS_OK;
 
+  // Only real inner windows remove themselves when torn down; a script
+  // implementation of nsIDOMWindow would leave a dangling listener.
+  nsCOMPtr<nsPIDOMWindowInner> inner = do_QueryInterface(aWindow);
+  if (!inner) return NS_ERROR_INVALID_ARG;
+
   if (mWindowListeners[aType]->IndexOf(aWindow) != NoIndex) return NS_OK;
 
   if (!IsSensorEnabled(aType)) {

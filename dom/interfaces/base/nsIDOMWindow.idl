@@ -9,5 +9,5 @@
  *             nsPIDOMWindow for C++ callers.
  */
 
-[scriptable, builtinclass, uuid(b8343993-0383-4add-9930-ad176b189240)]
+[scriptable, uuid(b8343993-0383-4add-9930-ad176b189240)]
 interface nsIDOMWindow : nsISupports {};
