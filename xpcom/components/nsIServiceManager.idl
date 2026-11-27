@@ -19,7 +19,7 @@
  * and only must call Release when it shuts down.
  */
 
-[builtinclass, scriptable, uuid(8bb35ed9-e332-462d-9155-4a002ab5c958)]
+[scriptable, uuid(8bb35ed9-e332-462d-9155-4a002ab5c958)]
 interface nsIServiceManager : nsISupports
 {
     /**
