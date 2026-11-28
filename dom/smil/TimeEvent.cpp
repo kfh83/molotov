@@ -24,7 +24,7 @@ TimeEvent::TimeEvent(EventTarget* aOwner, nsPresContext* aPresContext,
   }
 
   if (mPresContext) {
-    nsCOMPtr<nsIDocShell> docShell = mPresContext->GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = mPresContext->GetDocShell();
     if (docShell) {
       mView = docShell->GetWindow();
     }

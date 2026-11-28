@@ -49,7 +49,7 @@ class NeckoParent : public PNeckoParent {
                                        PContentParent* aContent,
                                        const SerializedLoadContext& aSerialized,
                                        nsIPrincipal* aRequestingPrincipal,
-                                       nsCOMPtr<nsILoadContext>& aResult);
+                                       nsCOMPtr<nsILoadContext153>& aResult);
 
   virtual void ActorDestroy(ActorDestroyReason aWhy) override;
   PCookieServiceParent* AllocPCookieServiceParent();

@@ -48,7 +48,7 @@ async function expectBlockedToplevelData() {
       function observer(subject) {
         if (!bcs.includes(subject.webProgress)) {
           bcs.push(subject.webProgress);
-          subject.webProgress.addProgressListener(progressListener, Ci.nsIWebProgress.NOTIFY_ALL);
+          subject.webProgress.addProgressListener(progressListener, Ci.nsIWebProgress153.NOTIFY_ALL);
         }
       }
       Services.obs.addObserver(observer, "browsing-context-attached");

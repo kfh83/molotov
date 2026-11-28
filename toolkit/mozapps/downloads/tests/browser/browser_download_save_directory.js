@@ -58,7 +58,7 @@ function promptToSave(win, source, name) {
   let launcher = {
     source,
     MIMEInfo: { description: "Text", primaryExtension: "txt" },
-    saveDestinationAvailable(file) {
+    saveDestinationAvailable153(file) {
       Assert.equal(++calls, 1, "The download receives exactly one result");
       resolve(file);
     },

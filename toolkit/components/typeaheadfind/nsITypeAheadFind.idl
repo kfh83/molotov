@@ -12,6 +12,7 @@
 
 interface mozIDOMWindow;
 interface nsIDocShell;
+interface nsIDocShell153;
 
 webidl Element;
 webidl Range;
@@ -27,7 +28,7 @@ interface nsITypeAheadFind : nsISupports
   /* Necessary initialization that can't happen in the constructor, either
    * because function calls here may fail, or because the docShell is
    * required. */
-  void init(in nsIDocShell aDocShell);
+  void init(in nsIDocShell153 aDocShell);
 
 
   /***************************** Core functions ****************************/
@@ -47,7 +48,7 @@ interface nsITypeAheadFind : nsISupports
 
   /* Change searched docShell.  This happens when e.g. we use the same
    * nsITypeAheadFind object to search different tabs. */
-  void setDocShell(in nsIDocShell aDocShell);
+  void setDocShell(in nsIDocShell153 aDocShell);
 
   /* Change the look of the the "found match" selection to aToggle, and repaint
    * the selection. */

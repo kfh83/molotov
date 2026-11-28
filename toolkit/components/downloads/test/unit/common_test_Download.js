@@ -2121,7 +2121,7 @@ add_task(
       /** @type nsIExternalHelperAppService */
       const extHelperAppSvc = Cc[
         "@mozilla.org/uriloader/external-helper-app-service;1"
-      ].getService(Ci.nsIExternalHelperAppService);
+      ].getService(Ci.nsIExternalHelperAppService153);
 
       const externalHelperDirectory =
         extHelperAppSvc.getPreferredDownloadsDirectory();

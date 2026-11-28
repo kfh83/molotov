@@ -80,7 +80,7 @@ nsresult XULTooltipElement::PostHandleEvent(EventChainPostVisitor& aVisitor) {
     // When the tooltip node has the "page" attribute set to "true" the
     // tooltip text provider is used to find the tooltip text from page where
     // mouse is hovering over.
-    nsCOMPtr<nsITooltipTextProvider> textProvider =
+    nsCOMPtr<nsITooltipTextProvider153> textProvider =
         do_GetService(NS_DEFAULTTOOLTIPTEXTPROVIDER_CONTRACTID);
     nsString text;
     nsString direction;

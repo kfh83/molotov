@@ -183,7 +183,7 @@ void nsPrintJob::BuildNestedPrintObjects(
   }
 
   for (auto& bc : aParentPO->mDocShell->GetBrowsingContext()->Children()) {
-    nsCOMPtr<nsIDocShell> docShell = bc->GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = bc->GetDocShell();
     if (!docShell) {
       if (auto* cc = dom::ContentChild::GetSingleton()) {
         nsCOMPtr<nsIPrintSettingsService> printSettingsService =
@@ -228,7 +228,8 @@ static nsresult GetDefaultPrintSettings(nsIPrintSettings** aSettings) {
 
 //-------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsPrintJob, nsIWebProgressListener, nsISupportsWeakReference)
+NS_IMPL_ISUPPORTS(nsPrintJob, nsIWebProgressListener,
+                  nsIWebProgressListener153, nsISupportsWeakReference)
 
 //-------------------------------------------------------
 nsPrintJob::~nsPrintJob() {
@@ -257,7 +258,7 @@ void nsPrintJob::DestroyPrintingData() {
 }
 
 nsPrintJob::nsPrintJob(nsIDocumentViewerPrint& aDocViewerPrint,
-                       nsIDocShell& aDocShell, Document& aOriginalDoc,
+                       nsIDocShell153& aDocShell, Document& aOriginalDoc,
                        float aScreenDPI)
     : mDocViewerPrint(&aDocViewerPrint),
       mDocShell(do_GetWeakReference(&aDocShell)),
@@ -314,7 +315,7 @@ static void RootFrameList(nsPresContext* aPresContext, FILE* out,
                           const char* aPrefix);
 static void DumpLayoutData(const char* aTitleStr, const char* aURLStr,
                            nsPresContext* aPresContext, nsDeviceContext* aDC,
-                           nsIFrame* aRootFrame, nsIDocShell* aDocShell,
+                           nsIFrame* aRootFrame, nsIDocShell153* aDocShell,
                            FILE* aFD);
 #endif
 
@@ -379,7 +380,7 @@ nsresult nsPrintJob::DoCommonPrint(bool aIsPrintPreview,
   }
 
   // Get the docshell for this documentviewer
-  nsCOMPtr<nsIDocShell> docShell(do_QueryReferent(mDocShell, &rv));
+  nsCOMPtr<nsIDocShell153> docShell(do_QueryReferent(mDocShell, &rv));
   NS_ENSURE_SUCCESS(rv, rv);
 
   // if they don't pass in a PrintSettings, then get the Global PS
@@ -2153,7 +2154,7 @@ static void DumpFrames(FILE* out, nsPresContext* aPresContext,
  */
 void DumpLayoutData(const char* aTitleStr, const char* aURLStr,
                     nsPresContext* aPresContext, nsDeviceContext* aDC,
-                    nsIFrame* aRootFrame, nsIDocShell* aDocShell,
+                    nsIFrame* aRootFrame, nsIDocShell153* aDocShell,
                     FILE* aFD = nullptr) {
   if (!MOZ_LOG_TEST(gPrintingLog, DUMP_LAYOUT_LEVEL)) {
     return;

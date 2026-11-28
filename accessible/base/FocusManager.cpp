@@ -434,7 +434,7 @@ nsINode* FocusManager::FocusedDOMNode() const {
   dom::BrowsingContext* context = DOMFocusManager->GetFocusedBrowsingContext();
   if (context) {
     // GetDocShell will return null if the document isn't in our process.
-    nsIDocShell* shell = context->GetDocShell();
+    nsIDocShell153* shell = context->GetDocShell();
     if (shell) {
       return shell->GetDocument();
     }

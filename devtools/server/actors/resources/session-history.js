@@ -32,25 +32,25 @@ class SessionHistoryWatcher {
     ).sessionHistory;
 
     this.#processSessionHistory();
-    this.#currentEntry = this.#sessionHistory.getEntryAtIndex(
+    this.#currentEntry = this.#sessionHistory.getEntryAtIndex153(
       this.#sessionHistory.index
     );
 
     this.#sessionHistoryListener = {
       QueryInterface: ChromeUtils.generateQI([
-        "nsISHistoryListener",
+        "nsISHistoryListener153",
         "nsISupportsWeakReference",
       ]),
       OnHistoryCommit: () => {
-        const newEntry = this.#sessionHistory.getEntryAtIndex(
+        const newEntry = this.#sessionHistory.getEntryAtIndex153(
           this.#sessionHistory.index
         );
-        const isUpdate = this.#currentEntry?.sharesDocumentWith(newEntry);
+        const isUpdate = this.#currentEntry?.sharesDocumentWith153(newEntry);
         this.#currentEntry = newEntry;
         this.#processSessionHistory(isUpdate);
       },
       OnEntryUpdated: entry => {
-        const title = entry.title;
+        const title = entry.title153;
         const url = entry.URI.spec;
         const name = entry.name;
         this.onUpdated([
@@ -66,7 +66,7 @@ class SessionHistoryWatcher {
       },
     };
 
-    this.#sessionHistory.addSHistoryListener(this.#sessionHistoryListener);
+    this.#sessionHistory.addSHistoryListener153(this.#sessionHistoryListener);
   }
 
   get resourceId() {
@@ -114,7 +114,7 @@ class SessionHistoryWatcher {
   }
 
   destroy() {
-    this.#sessionHistory.removeSHistoryListener(this.#sessionHistoryListener);
+    this.#sessionHistory.removeSHistoryListener153(this.#sessionHistoryListener);
     this.#sessionHistory = null;
     this.#sessionHistoryListener = null;
     this.#currentEntry = null;
@@ -169,7 +169,7 @@ class Diagram {
   constructor(parent, entry) {
     this.#parent = parent;
     this.#entry = entry;
-    this.#key = key(entry.docshellID);
+    this.#key = key(entry.docshellID153);
   }
 
   get entry() {
@@ -199,7 +199,7 @@ class Diagram {
    * @param {int} index Index to append at.
    */
   addChild(entry, index) {
-    const id = key(entry.docshellID);
+    const id = key(entry.docshellID153);
     const row = this.#lookup.getOrInsertComputed(id, () => {
       const newRow = new Array(index).fill(Diagram.EMPTY);
       this.#rows.push({ id, newRow });
@@ -212,15 +212,15 @@ class Diagram {
 
 function* sameDocuments(sessionHistory) {
   let previous = {
-    sharesDocumentWith() {
+    sharesDocumentWith153() {
       return true;
     },
   };
   let start = 0;
   const size = sessionHistory.count;
   for (let index = 0; index < size; index++) {
-    const entry = sessionHistory.getEntryAtIndex(index);
-    const sameDocument = previous.sharesDocumentWith(entry);
+    const entry = sessionHistory.getEntryAtIndex153(index);
+    const sameDocument = previous.sharesDocumentWith153(entry);
     previous = entry;
     if (sameDocument) {
       continue;
@@ -240,22 +240,22 @@ function createRows(sessionHistory, entriesByKey, start, end) {
   // We add a rootDiagram for convenience to be able to add top-level entries
   // to it. This diagram will never be rendered to the full diagram, and the
   // id will never be used in lookup.
-  const rootDiagram = new Diagram(null, { docshellID: "fakeDocShellID" });
+  const rootDiagram = new Diagram(null, { docshellID153: "fakeDocShellID" });
   const getChildCount = entry => entry.childCount;
   const getChildAt = (entry, index) => entry.GetChildAt(index);
   for (let index = start; index < end; index++) {
-    const root = sessionHistory.getEntryAtIndex(index);
+    const root = sessionHistory.getEntryAtIndex153(index);
     rootDiagram.addChild(root, index - start);
-    lookup.getOrInsertComputed(key(root.docshellID), () => {
+    lookup.getOrInsertComputed(key(root.docshellID153), () => {
       return new Diagram(rootDiagram, root);
     });
 
     for (const entry of preOrderTraversal(root, getChildCount, getChildAt)) {
-      const parent = entry.parent;
+      const parent = entry.parent153;
       if (parent) {
-        const diagram = lookup.get(key(parent.docshellID));
+        const diagram = lookup.get(key(parent.docshellID153));
         diagram.addChild(entry, index - start);
-        lookup.getOrInsertComputed(key(entry.docshellID), () => {
+        lookup.getOrInsertComputed(key(entry.docshellID153), () => {
           return new Diagram(diagram, entry);
         });
       }
@@ -292,9 +292,9 @@ function createRows(sessionHistory, entriesByKey, start, end) {
             age: 1,
             key: key(entry.ID),
             sameDocNav:
-              previous !== Diagram.EMPTY && entry.sharesDocumentWith(previous),
+              previous !== Diagram.EMPTY && entry.sharesDocumentWith153(previous),
           };
-          const parent = entry.parent?.navigationId;
+          const parent = entry.parent153?.navigationId;
           const extra = {};
           if (parent) {
             extra.parent = key(parent);
@@ -310,7 +310,7 @@ function createRows(sessionHistory, entriesByKey, start, end) {
 
           entriesByKey[key(entry.ID)] = {
             url,
-            title: entry.title,
+            title: entry.title153,
             name: entry.name,
             id: key(entry.navigationId),
             key: key(entry.navigationKey),

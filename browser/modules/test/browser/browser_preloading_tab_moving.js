@@ -41,7 +41,7 @@ async function promiseNewTabLoadedInBrowser(browser) {
       };
       browser.addProgressListener(
         progressListener,
-        Ci.nsIWebProgress.NOTIFY_ALL
+        Ci.nsIWebProgress153.NOTIFY_ALL
       );
     });
   } else {

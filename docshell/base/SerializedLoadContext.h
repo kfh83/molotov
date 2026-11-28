@@ -10,7 +10,7 @@
 #include "ipc/IPCMessageUtilsSpecializations.h"
 #include "mozilla/BasePrincipal.h"
 
-class nsILoadContext;
+class nsILoadContext153;
 
 /*
  *  This file contains the IPC::SerializedLoadContext class, which is used to
@@ -35,11 +35,11 @@ class SerializedLoadContext {
     Init(nullptr);
   }
 
-  explicit SerializedLoadContext(nsILoadContext* aLoadContext);
+  explicit SerializedLoadContext(nsILoadContext153* aLoadContext);
   explicit SerializedLoadContext(nsIChannel* aChannel);
   explicit SerializedLoadContext(nsIWebSocketChannel* aChannel);
 
-  void Init(nsILoadContext* aLoadContext);
+  void Init(nsILoadContext153* aLoadContext);
 
   bool IsNotNull() const { return mIsNotNull; }
   bool IsPrivateBitValid() const { return mIsPrivateBitValid; }

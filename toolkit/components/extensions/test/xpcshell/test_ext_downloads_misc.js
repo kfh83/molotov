@@ -1065,7 +1065,7 @@ add_task(async function test_getFileIcon() {
   let system = Services.scriptSecurityManager.getSystemPrincipal();
   docShell.createAboutBlankDocumentViewer(system, system);
 
-  let img = webNav.document.createElement("img");
+  let img = webNav.document153.createElement("img");
 
   let msg = await runInExtension("download", { url: TXT_URL });
   equal(msg.status, "success", "download() succeeded");

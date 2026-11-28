@@ -110,12 +110,12 @@ WorkerPrivate* ClientSource::GetWorkerPrivate() const {
   return mOwner.as<WorkerPrivate*>();
 }
 
-nsIDocShell* ClientSource::GetDocShell() const {
+nsIDocShell153* ClientSource::GetDocShell() const {
   NS_ASSERT_OWNINGTHREAD(ClientSource);
-  if (!mOwner.is<nsCOMPtr<nsIDocShell>>()) {
+  if (!mOwner.is<nsCOMPtr<nsIDocShell153>>()) {
     return nullptr;
   }
-  return mOwner.as<nsCOMPtr<nsIDocShell>>();
+  return mOwner.as<nsCOMPtr<nsIDocShell153>>();
 }
 
 nsIGlobalObject* ClientSource::GetGlobal() const {
@@ -142,7 +142,7 @@ nsIGlobalObject* ClientSource::GetGlobal() const {
 // return them as errors.
 Result<bool, ErrorResult> ClientSource::MaybeCreateInitialDocument() {
   // If there is not even a docshell, we do not expect to have a document
-  nsIDocShell* docshell = GetDocShell();
+  nsIDocShell153* docshell = GetDocShell();
   if (!docshell) {
     return false;
   }
@@ -301,7 +301,7 @@ nsresult ClientSource::WindowExecutionReady(nsPIDOMWindowInner* aInnerWindow) {
   // first time or setting the same window execution ready again.
   // The secondary calls are due to initial about:blank replacement.
   MOZ_DIAGNOSTIC_ASSERT(mOwner.is<Nothing>() ||
-                        mOwner.is<nsCOMPtr<nsIDocShell>>() ||
+                        mOwner.is<nsCOMPtr<nsIDocShell153>>() ||
                         GetInnerWindow() == aInnerWindow);
 
   // This creates a cycle with the window.  It is broken when
@@ -314,7 +314,7 @@ nsresult ClientSource::WindowExecutionReady(nsPIDOMWindowInner* aInnerWindow) {
   return NS_OK;
 }
 
-nsresult ClientSource::DocShellExecutionReady(nsIDocShell* aDocShell) {
+nsresult ClientSource::DocShellExecutionReady(nsIDocShell153* aDocShell) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_DIAGNOSTIC_ASSERT(aDocShell);
 
@@ -343,7 +343,7 @@ nsresult ClientSource::DocShellExecutionReady(nsIDocShell* aDocShell) {
 
   // This creates a cycle with the docshell.  It is broken when
   // nsDocShell::Destroy() deletes the ClientSource.
-  mOwner = AsVariant(nsCOMPtr<nsIDocShell>(aDocShell));
+  mOwner = AsVariant(nsCOMPtr<nsIDocShell153>(aDocShell));
 
   ClientSourceExecutionReadyArgs args("about:blank"_ns, frameType);
   ExecutionReady(args);
@@ -522,7 +522,7 @@ RefPtr<ClientOpPromise> ClientSource::Focus(const ClientFocusArgs& aArgs) {
   }
   nsCOMPtr<nsPIDOMWindowOuter> outer;
   nsCOMPtr<nsPIDOMWindowInner> inner = GetInnerWindow();
-  nsIDocShell* docshell = nullptr;
+  nsIDocShell153* docshell = nullptr;
   if (inner) {
     outer = inner->GetOuterWindow();
   } else {
@@ -691,8 +691,8 @@ void ClientSource::Traverse(nsCycleCollectionTraversalCallback& aCallback,
   if (mOwner.is<RefPtr<nsPIDOMWindowInner>>()) {
     ImplCycleCollectionTraverse(
         aCallback, mOwner.as<RefPtr<nsPIDOMWindowInner>>(), aName, aFlags);
-  } else if (mOwner.is<nsCOMPtr<nsIDocShell>>()) {
-    ImplCycleCollectionTraverse(aCallback, mOwner.as<nsCOMPtr<nsIDocShell>>(),
+  } else if (mOwner.is<nsCOMPtr<nsIDocShell153>>()) {
+    ImplCycleCollectionTraverse(aCallback, mOwner.as<nsCOMPtr<nsIDocShell153>>(),
                                 aName, aFlags);
   }
 }

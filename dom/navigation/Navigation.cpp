@@ -1340,7 +1340,7 @@ void Navigation::Reload(JSContext* aCx, const NavigationReloadOptions& aOptions,
   RefPtr docShell = nsDocShell::Cast(document->GetDocShell());
   MOZ_ASSERT(docShell);
   docShell->ReloadNavigable(Some(WrapNotNullUnchecked(aCx)),
-                            nsIWebNavigation::LOAD_FLAGS_NONE, serializedState,
+                            nsIWebNavigation153::LOAD_FLAGS_NONE, serializedState,
                             UserNavigationInvolvement::None, apiMethodTracker);
 
   // 10. Return a navigation API method tracker-derived result for

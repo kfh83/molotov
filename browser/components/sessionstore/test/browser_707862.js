@@ -36,7 +36,7 @@ add_task(async function test() {
 
   await promiseTabState(tab, tabState);
   let sessionHistory = browser.browsingContext.sessionHistory;
-  let entry = sessionHistory.getEntryAtIndex(0);
+  let entry = sessionHistory.getEntryAtIndex153(0);
 
   await whenChildCount(entry, 1);
 
@@ -53,7 +53,7 @@ add_task(async function test() {
 
   await BrowserTestUtils.browserLoaded(browser, false, "about:robots");
   let newSessionHistory = browser.browsingContext.sessionHistory;
-  let newEntry = newSessionHistory.getEntryAtIndex(0);
+  let newEntry = newSessionHistory.getEntryAtIndex153(0);
 
   await whenChildCount(newEntry, 0);
   // Make sure that we reset the state.

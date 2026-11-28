@@ -96,7 +96,7 @@ function resolveURIInternal(aCmdLine, aArgument) {
   var uriFixup = Services.uriFixup;
 
   if (!(uri instanceof Ci.nsIFileURL)) {
-    let prefURI = Services.uriFixup.getFixupURIInfo(
+    let prefURI = Services.uriFixup.getFixupURIInfo153(
       aArgument,
       uriFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS
     ).preferredURI;
@@ -115,7 +115,7 @@ function resolveURIInternal(aCmdLine, aArgument) {
   // doesn't exist. Try URI fixup heuristics: see bug 290782.
 
   try {
-    uri = Services.uriFixup.getFixupURIInfo(aArgument).preferredURI;
+    uri = Services.uriFixup.getFixupURIInfo153(aArgument).preferredURI;
   } catch (e) {
     console.error(e);
   }
@@ -1181,9 +1181,9 @@ nsBrowserContentHandler.prototype = {
   handleContent: function bch_handleContent(contentType, context, request) {
     try {
       var webNavInfo = Cc["@mozilla.org/webnavigation-info;1"].getService(
-        Ci.nsIWebNavigationInfo
+        Ci.nsIWebNavigationInfo153
       );
-      if (!webNavInfo.isTypeSupported(contentType)) {
+      if (!webNavInfo.isTypeSupported153(contentType)) {
         throw new Components.Exception("", Cr.NS_ERROR_WONT_HANDLE_CONTENT);
       }
     } catch (e) {

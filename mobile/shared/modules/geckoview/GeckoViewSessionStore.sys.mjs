@@ -17,7 +17,7 @@ const kLastIndex = Number.MAX_SAFE_INTEGER - 1;
 class SHistoryListener {
   constructor(browsingContext) {
     this.QueryInterface = ChromeUtils.generateQI([
-      "nsISHistoryListener",
+      "nsISHistoryListener153",
       "nsISupportsWeakReference",
     ]);
 
@@ -27,7 +27,7 @@ class SHistoryListener {
 
   unregister(permanentKey) {
     const bc = BrowsingContext.getCurrentTopByBrowserId(this._browserId);
-    bc?.sessionHistory?.removeSHistoryListener(this);
+    bc?.sessionHistory?.removeSHistoryListener153(this);
     GeckoViewSessionStore._browserSHistoryListener?.delete(permanentKey);
   }
 
@@ -179,7 +179,7 @@ export var GeckoViewSessionStore = {
     }
 
     const listener = new SHistoryListener(browsingContext);
-    sessionHistory.addSHistoryListener(listener);
+    sessionHistory.addSHistoryListener153(listener);
     this._browserSHistoryListener.set(permanentKey, listener);
 
     if (

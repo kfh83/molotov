@@ -86,9 +86,9 @@ var settings = [
   },
 ];
 
-const allBlocked = Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL;
-const foreignBlocked = Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_FOREIGN;
-const trackerBlocked = Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER;
+const allBlocked = Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL;
+const foreignBlocked = Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_FOREIGN;
+const trackerBlocked = Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER;
 
 var testCases = [
   {

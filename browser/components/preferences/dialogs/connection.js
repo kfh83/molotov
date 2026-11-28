@@ -324,7 +324,7 @@ var gConnectionsDialog = {
     var autoURL = document.getElementById("networkProxyAutoconfigURL");
     var autoURLPref = Preferences.get("network.proxy.autoconfig_url");
     try {
-      autoURLPref.value = autoURL.value = Services.uriFixup.getFixupURIInfo(
+      autoURLPref.value = autoURL.value = Services.uriFixup.getFixupURIInfo153(
         autoURL.value
       ).preferredURI.spec;
     } catch (ex) {}

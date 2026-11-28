@@ -21,7 +21,7 @@
 
 class nsDocumentOpenInfo;
 
-class nsURILoader final : public nsIURILoader {
+class nsURILoader final : public nsIURILoader153 {
  public:
   NS_DECL_NSIURILOADER
   NS_DECL_ISUPPORTS
@@ -132,7 +132,7 @@ class nsDocumentOpenInfo : public nsIThreadRetargetableStreamListener153,
    * Sets m_targetStreamListener if it succeeds.
    */
   virtual nsresult TryExternalHelperApp(
-      nsIExternalHelperAppService* aHelperAppService, nsIChannel* aChannel);
+      nsIExternalHelperAppService153* aHelperAppService, nsIChannel* aChannel);
 
   /**
    * Create another nsDocumentOpenInfo like this one, so that we can chain

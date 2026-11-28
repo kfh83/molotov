@@ -1362,9 +1362,9 @@ void Console::MethodInternal(JSContext* aCx, MethodName aMethodName,
 
 #ifdef DEBUG
       if (!principal->IsSystemPrincipal()) {
-        nsCOMPtr<nsIWebNavigation> webNav = do_GetInterface(mGlobal);
+        nsCOMPtr<nsIWebNavigation153> webNav = do_GetInterface(mGlobal);
         if (webNav) {
-          nsCOMPtr<nsILoadContext> loadContext = do_QueryInterface(webNav);
+          nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(webNav);
           MOZ_ASSERT(loadContext);
 
           bool pb;

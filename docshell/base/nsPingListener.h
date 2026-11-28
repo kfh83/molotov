@@ -16,7 +16,7 @@ class DocGroup;
 }  // namespace mozilla
 
 class nsIContent;
-class nsIDocShell;
+class nsIDocShell153;
 class nsILoadGroup;
 class nsITimer;
 class nsIURI;
@@ -35,7 +35,7 @@ class nsPingListener final : public nsIStreamListener153,
 
   nsresult StartTimeout(mozilla::dom::DocGroup* aDocGroup);
 
-  static void DispatchPings(nsIDocShell* aDocShell, nsIContent* aContent,
+  static void DispatchPings(nsIDocShell153* aDocShell, nsIContent* aContent,
                             nsIURI* aTarget, nsIReferrerInfo* aReferrerInfo);
 
  private:

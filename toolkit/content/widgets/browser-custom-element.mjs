@@ -646,7 +646,7 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
   }
 
   get sessionHistory() {
-    return this.webNavigation.sessionHistory;
+    return this.webNavigation.sessionHistory153;
   }
 
   get contentTitle() {
@@ -906,7 +906,7 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
     if (!uri) {
       uri = lazy.blankURI;
     }
-    this._wrapURIChangeCall(() => this.webNavigation.loadURI(uri, params));
+    this._wrapURIChangeCall(() => this.webNavigation.loadURI153(uri, params));
   }
 
   /**
@@ -956,7 +956,7 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
 
   addProgressListener(aListener, aNotifyMask) {
     if (!aNotifyMask) {
-      aNotifyMask = Ci.nsIWebProgress.NOTIFY_ALL;
+      aNotifyMask = Ci.nsIWebProgress153.NOTIFY_ALL;
     }
 
     this.webProgress.addProgressListener(aListener, aNotifyMask);
@@ -1124,7 +1124,7 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
       // |webNavigation.sessionHistory| will have been set by the frame
       // loader when creating the docShell as long as this xul:browser
       // doesn't have the 'disablehistory' attribute set.
-      if (this.docShell && this.webNavigation.sessionHistory) {
+      if (this.docShell && this.webNavigation.sessionHistory153) {
         Services.obs.addObserver(
           this.observer,
           "browser:purge-session-history",
@@ -1256,7 +1256,7 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
 
       // place the entry at current index at the end of the history list, so it won't get removed
       if (sessionHistory.index < sessionHistory.count - 1) {
-        let indexEntry = sessionHistory.getEntryAtIndex(sessionHistory.index);
+        let indexEntry = sessionHistory.getEntryAtIndex153(sessionHistory.index);
         sessionHistory.addEntry(indexEntry, true);
       }
 

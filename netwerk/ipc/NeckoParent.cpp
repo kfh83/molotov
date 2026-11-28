@@ -81,20 +81,24 @@ class SpeculativeConnectCallbackWrapper final : public nsIInterfaceRequestor {
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIINTERFACEREQUESTOR
 
-  explicit SpeculativeConnectCallbackWrapper(nsILoadContext* aLoadContext)
+  explicit SpeculativeConnectCallbackWrapper(nsILoadContext153* aLoadContext)
       : mLoadContext(aLoadContext) {}
 
  private:
   virtual ~SpeculativeConnectCallbackWrapper() = default;
 
-  nsCOMPtr<nsILoadContext> mLoadContext;
+  nsCOMPtr<nsILoadContext153> mLoadContext;
 };
 NS_IMPL_ISUPPORTS(SpeculativeConnectCallbackWrapper, nsIInterfaceRequestor)
 
 NS_IMETHODIMP
 SpeculativeConnectCallbackWrapper::GetInterface(const nsIID& aIID,
                                                 void** result) {
-  if (mLoadContext && aIID.Equals(NS_GET_IID(nsILoadContext))) {
+  // Firefox 52 callers ask for the 52 nsILoadContext.
+  if (aIID.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext) {
+    return mLoadContext->QueryInterface(aIID, result);
+  }
+  if (mLoadContext && aIID.Equals(NS_GET_IID(nsILoadContext153))) {
     return mLoadContext->QueryInterface(aIID, result);
   }
   return NS_ERROR_NO_INTERFACE;
@@ -159,7 +163,7 @@ void NeckoParent::GetValidatedOriginAttributes(
 void NeckoParent::CreateChannelLoadContext(
     PBrowserParent* aBrowser, PContentParent* aContent,
     const SerializedLoadContext& aSerialized,
-    nsIPrincipal* aRequestingPrincipal, nsCOMPtr<nsILoadContext>& aResult) {
+    nsIPrincipal* aRequestingPrincipal, nsCOMPtr<nsILoadContext153>& aResult) {
   OriginAttributes attrs;
   GetValidatedOriginAttributes(aSerialized, aContent, aRequestingPrincipal,
                                attrs);
@@ -188,7 +192,7 @@ already_AddRefed<PHttpChannelParent> NeckoParent::AllocPHttpChannelParent(
   nsCOMPtr<nsIPrincipal> requestingPrincipal =
       GetRequestingPrincipal(aOpenArgs);
 
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   CreateChannelLoadContext(aBrowser, Manager(), aSerialized,
                            requestingPrincipal, loadContext);
   PBOverrideStatus overrideStatus =
@@ -316,7 +320,7 @@ bool NeckoParent::DeallocPCookieServiceParent(PCookieServiceParent* cs) {
 PWebSocketParent* NeckoParent::AllocPWebSocketParent(
     PBrowserParent* browser, const SerializedLoadContext& serialized,
     const uint32_t& aSerial) {
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   CreateChannelLoadContext(browser, Manager(), serialized, nullptr,
                            loadContext);
 
@@ -397,7 +401,7 @@ NeckoParent::AllocPGeckoViewContentChannelParent(
   nsCOMPtr<nsIPrincipal> requestingPrincipal =
       GetRequestingPrincipal(aOpenArgs);
 
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   CreateChannelLoadContext(aBrowser, Manager(), aSerialized,
                            requestingPrincipal, loadContext);
   return MakeAndAddRef<GeckoViewContentChannelParent>(
@@ -511,7 +515,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvSpeculativeConnect(
     return IPC_FAIL(this, "aURI must not be null");
   }
 
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   CreateChannelLoadContext(aBrowser, Manager(), aSerialized, principal,
                            loadContext);
 

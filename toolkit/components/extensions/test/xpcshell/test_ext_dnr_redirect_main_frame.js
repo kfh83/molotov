@@ -52,7 +52,7 @@ add_task(async function test_navigate_main_frame() {
   // Regression test for bug 1940339 / bug 1826867: we should see the
   // moz-extension:-URL here, and not the underlying jar:file:-URL.
   let sh = contentPage.browsingContext.sessionHistory;
-  let she = sh.getEntryAtIndex(sh.index);
+  let she = sh.getEntryAtIndex153(sh.index);
   equal(she.URI.spec, expectedFinalUrl, "SessionHistoryEntry url is correct");
   // Extra sanity check: when extensions trigger redirects, the history is
   // not populated with pre-redirect URLs.

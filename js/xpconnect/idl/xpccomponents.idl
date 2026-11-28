@@ -17,6 +17,7 @@ interface nsIDocumentEncoder;
 interface nsIEditorSpellCheck;
 interface nsIFile;
 interface nsILoadContext;
+interface nsILoadContext153;
 interface nsIPersistentProperties;
 interface nsIURI;
 interface nsIPrincipal;
@@ -820,10 +821,10 @@ interface nsIXPCComponents_Utils : nsISupports
     nsICommandParams createCommandParams();
 
     /* Create a loadcontext object. */
-    nsILoadContext createLoadContext();
+    nsILoadContext153 createLoadContext();
 
     /* Create a private loadcontext object. */
-    nsILoadContext createPrivateLoadContext();
+    nsILoadContext153 createPrivateLoadContext();
 
     /* Create a persistent property object. */
     nsIPersistentProperties createPersistentProperties();

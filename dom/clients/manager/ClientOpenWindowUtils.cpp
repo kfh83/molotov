@@ -49,7 +49,7 @@ namespace mozilla::dom {
 
 namespace {
 
-class WebProgressListener final : public nsIWebProgressListener,
+class WebProgressListener final : public nsIWebProgressListener153,
                                   public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
@@ -202,6 +202,7 @@ class WebProgressListener final : public nsIWebProgressListener,
 };
 
 NS_IMPL_ISUPPORTS(WebProgressListener, nsIWebProgressListener,
+                  nsIWebProgressListener153,
                   nsISupportsWeakReference);
 
 struct ClientOpenWindowArgsParsed {
@@ -370,7 +371,7 @@ void WaitForLoad(const ClientOpenWindowArgsParsed& aArgsValidated,
     loadState->SetTriggeringPrincipal(aArgsValidated.principal);
     loadState->SetFirstParty(true);
     loadState->SetLoadFlags(
-        nsIWebNavigation::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL);
+        nsIWebNavigation153::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL);
     loadState->SetTriggeringRemoteType(
         aArgsValidated.originContent
             ? aArgsValidated.originContent->GetRemoteType()

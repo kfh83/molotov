@@ -7,6 +7,7 @@
 #include "nsIBaseWindow.idl"
 
 interface nsIDocShell;
+interface nsIDocShell153;
 interface nsIJumpListBuilder;
 interface nsITaskbarTabPreview;
 interface nsITaskbarWindowPreview;
@@ -79,7 +80,7 @@ interface nsIWinTaskbar : nsISupports
    * is used to find the toplevel window. See the documentation for
    * nsITaskbarTabPreview for more information.
    */
-  nsITaskbarTabPreview createTaskbarTabPreview(in nsIDocShell shell,
+  nsITaskbarTabPreview createTaskbarTabPreview(in nsIDocShell153 shell,
                                                in nsITaskbarPreviewController controller);
 
   /**
@@ -89,7 +90,7 @@ interface nsIWinTaskbar : nsISupports
    *
    * Note: to implement custom drawing or buttons, a controller is required.
    */
-  nsITaskbarWindowPreview getTaskbarWindowPreview(in nsIDocShell shell);
+  nsITaskbarWindowPreview getTaskbarWindowPreview(in nsIDocShell153 shell);
 
   /**
    * Taskbar icon progress indicator
@@ -100,7 +101,7 @@ interface nsIWinTaskbar : nsISupports
    * toplevel window. See the documentation for nsITaskbarProgress for more
    * information.
    */
-  nsITaskbarProgress getTaskbarProgress(in nsIDocShell shell);
+  nsITaskbarProgress getTaskbarProgress(in nsIDocShell153 shell);
 
   /**
    * Taskbar icon overlay
@@ -111,7 +112,7 @@ interface nsIWinTaskbar : nsISupports
    * to find the toplevel window. See the documentation in
    * nsITaskbarOverlayIconController for more details.
    */
-  nsITaskbarOverlayIconController getOverlayIconController(in nsIDocShell shell);
+  nsITaskbarOverlayIconController getOverlayIconController(in nsIDocShell153 shell);
 
   /**
    * Taskbar and start menu jump list management

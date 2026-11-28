@@ -68,13 +68,13 @@ function convertFlags(aFlags) {
     navFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CLASSIFIER;
   }
   if (aFlags & (1 << 5)) {
-    navFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_FORCE_ALLOW_DATA_URI;
+    navFlags |= Ci.nsIWebNavigation153.LOAD_FLAGS_FORCE_ALLOW_DATA_URI;
   }
   if (aFlags & (1 << 6)) {
     navFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_REPLACE_HISTORY;
   }
   if (aFlags & (1 << 7)) {
-    navFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE;
+    navFlags |= Ci.nsIWebNavigation153.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE;
   }
   return navFlags;
 }
@@ -187,7 +187,7 @@ export class GeckoViewNavigation extends GeckoViewModule {
         let navFlags = convertFlags(flags);
         // For performance reasons we don't call the LoadUriDelegate.loadUri
         // from Gecko, and instead we call it directly in the loadUri Java API.
-        navFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE;
+        navFlags |= Ci.nsIWebNavigation153.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE;
 
         let triggeringPrincipal, referrerInfo, policyContainer;
         if (referrerSessionId) {

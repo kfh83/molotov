@@ -1,7 +1,7 @@
 let cookieBehavior = BEHAVIOR_REJECT_TRACKER;
 let blockingByAllowList = false;
 let expectedBlockingNotifications =
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER;
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER;
 
 let rootDir = getRootDirectory(gTestPath);
 let jar = getJar(rootDir);

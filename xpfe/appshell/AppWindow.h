@@ -70,7 +70,7 @@ class AppWindow final : public nsIBaseWindow,
                         public nsIInterfaceRequestor,
                         public nsIAppWindow,
                         public nsSupportsWeakReference,
-                        public nsIWebProgressListener {
+                        public nsIWebProgressListener153 {
   friend class ::nsChromeTreeOwner;
   friend class ::nsContentTreeOwner;
 
@@ -142,6 +142,7 @@ class AppWindow final : public nsIBaseWindow,
 
   // nsIWebProgressListener
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   // nsIWidgetListener methods for WidgetListenerDelegate.
   nsIAppWindow* GetAppWindow() { return this; }
@@ -228,14 +229,14 @@ class AppWindow final : public nsIBaseWindow,
   dom::Element* GetWindowDOMElement() const;
 
   // See nsIDocShellTreeOwner for docs on next two methods
-  nsresult ContentShellAdded(nsIDocShellTreeItem* aContentShell, bool aPrimary);
-  nsresult ContentShellRemoved(nsIDocShellTreeItem* aContentShell);
+  nsresult ContentShellAdded(nsIDocShellTreeItem153* aContentShell, bool aPrimary);
+  nsresult ContentShellRemoved(nsIDocShellTreeItem153* aContentShell);
   NS_IMETHOD GetPrimaryContentSize(int32_t* aWidth, int32_t* aHeight);
   NS_IMETHOD SetPrimaryContentSize(int32_t aWidth, int32_t aHeight);
   nsresult GetRootShellSize(int32_t* aWidth, int32_t* aHeight);
   nsresult SetRootShellSize(int32_t aWidth, int32_t aHeight);
 
-  NS_IMETHOD SizeShellTo(nsIDocShellTreeItem* aShellItem, int32_t aCX,
+  NS_IMETHOD SizeShellTo(nsIDocShellTreeItem153* aShellItem, int32_t aCX,
                          int32_t aCY);
   NS_IMETHOD ExitModalLoop(nsresult aStatus);
   NS_IMETHOD CreateNewChromeWindow(int32_t aChromeFlags,
@@ -319,7 +320,7 @@ class AppWindow final : public nsIBaseWindow,
   nsCOMPtr<nsIPrompt> mPrompter;
   nsCOMPtr<nsIAuthPrompt> mAuthPrompter;
   nsCOMPtr<nsIXULBrowserWindow> mXULBrowserWindow;
-  nsCOMPtr<nsIDocShellTreeItem> mPrimaryContentShell;
+  nsCOMPtr<nsIDocShellTreeItem153> mPrimaryContentShell;
   nsresult mModalStatus;
   FullscreenChangeState mFullscreenChangeState;
   bool mContinueModalLoop;

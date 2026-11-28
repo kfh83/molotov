@@ -27,10 +27,10 @@ namespace mozilla {
  * it.
  */
 
-class LoadContext final : public nsILoadContext, public nsIInterfaceRequestor {
+class LoadContext final : public nsILoadContext153, public nsIInterfaceRequestor {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSILOADCONTEXT
+  NS_DECL_NSILOADCONTEXT153
   NS_DECL_NSIINTERFACEREQUESTOR
 
   LoadContext(const IPC::SerializedLoadContext& aToCopy,
@@ -41,7 +41,7 @@ class LoadContext final : public nsILoadContext, public nsIInterfaceRequestor {
 
   // Constructor for creating a LoadContext with a given browser flag.
   explicit LoadContext(nsIPrincipal* aPrincipal,
-                       nsILoadContext* aOptionalBase = nullptr);
+                       nsILoadContext153* aOptionalBase = nullptr);
 
  private:
   ~LoadContext();
@@ -57,8 +57,8 @@ class LoadContext final : public nsILoadContext, public nsIInterfaceRequestor {
   OriginAttributes mOriginAttributes;
 };
 
-already_AddRefed<nsILoadContext> CreateLoadContext();
-already_AddRefed<nsILoadContext> CreatePrivateLoadContext();
+already_AddRefed<nsILoadContext153> CreateLoadContext();
+already_AddRefed<nsILoadContext153> CreatePrivateLoadContext();
 
 }  // namespace mozilla
 

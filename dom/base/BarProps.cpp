@@ -228,7 +228,7 @@ bool ScrollbarsProp::GetVisible(CallerType aCallerType, ErrorResult& aRv) {
     return true;
   }
 
-  nsIDocShell* ds = mDOMWindow->GetDocShell();
+  nsIDocShell153* ds = mDOMWindow->GetDocShell();
   if (!ds) {
     return true;
   }

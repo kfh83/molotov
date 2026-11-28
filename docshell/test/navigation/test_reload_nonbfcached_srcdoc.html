@@ -19,7 +19,7 @@
           SpecialPowers.wrap(win)
                        .docShell
                        .QueryInterface(SpecialPowers.Ci.nsIWebNavigation)
-                       .sessionHistory
+                       .sessionHistory153
                        .reload(0);
         } else if (event.data == "pageload:second") {
           ok(true, "srcdoc iframe was updated.");

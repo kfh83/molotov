@@ -11,7 +11,7 @@
       let webNav = SpecialPowers.wrap(window)
                                 .docShell
                                 .QueryInterface(Ci.nsIWebNavigation);
-      let shistory = webNav.sessionHistory;
+      let shistory = webNav.sessionHistory153;
       async function test() {
         if (opener) {
           opener.info("file_bug1300461_back.html");

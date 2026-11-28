@@ -554,7 +554,7 @@ void nsDocumentViewer::LoadStart(Document* aDocument) {
 }
 
 nsresult nsDocumentViewer::SyncParentSubDocMap() {
-  nsCOMPtr<nsIDocShell> docShell(mContainer);
+  nsCOMPtr<nsIDocShell153> docShell(mContainer);
   if (!docShell) {
     return NS_OK;
   }
@@ -569,7 +569,7 @@ nsresult nsDocumentViewer::SyncParentSubDocMap() {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> parent;
+  nsCOMPtr<nsIDocShellTreeItem153> parent;
   docShell->GetInProcessParent(getter_AddRefs(parent));
 
   nsCOMPtr<nsPIDOMWindowOuter> parent_win =
@@ -591,7 +591,7 @@ nsresult nsDocumentViewer::SyncParentSubDocMap() {
 }
 
 NS_IMETHODIMP
-nsDocumentViewer::SetContainer(nsIDocShell* aContainer) {
+nsDocumentViewer::SetContainer(nsIDocShell153* aContainer) {
   mContainer = static_cast<nsDocShell*>(aContainer);
 
   // We're loading a new document into the window where this document
@@ -602,10 +602,10 @@ nsDocumentViewer::SetContainer(nsIDocShell* aContainer) {
 }
 
 NS_IMETHODIMP
-nsDocumentViewer::GetContainer(nsIDocShell** aResult) {
+nsDocumentViewer::GetContainer(nsIDocShell153** aResult) {
   NS_ENSURE_ARG_POINTER(aResult);
 
-  nsCOMPtr<nsIDocShell> container(mContainer);
+  nsCOMPtr<nsIDocShell153> container(mContainer);
   container.swap(*aResult);
   return NS_OK;
 }
@@ -1525,12 +1525,12 @@ nsDocumentViewer::SetDocumentInternal(Document* aDocument,
     // Clear the list of old child docshells. Child docshells for the new
     // document will be constructed as frames are created.
     if (!aDocument->IsStaticDocument()) {
-      nsCOMPtr<nsIDocShell> node(mContainer);
+      nsCOMPtr<nsIDocShell153> node(mContainer);
       if (node) {
         int32_t count;
         node->GetInProcessChildCount(&count);
         for (int32_t i = 0; i < count; ++i) {
-          nsCOMPtr<nsIDocShellTreeItem> child;
+          nsCOMPtr<nsIDocShellTreeItem153> child;
           node->GetInProcessChildAt(0, getter_AddRefs(child));
           node->RemoveChild(child);
         }
@@ -1784,7 +1784,7 @@ nsDocumentViewer::Hide() {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDocShell> docShell(mContainer);
+  nsCOMPtr<nsIDocShell153> docShell(mContainer);
   if (docShell) {
 #ifdef DEBUG
     nsCOMPtr<nsIDocumentViewer> currentViewer;
@@ -1861,7 +1861,7 @@ nsSubDocumentFrame* nsDocumentViewer::FindContainerFrame() {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell(mContainer);
+  nsCOMPtr<nsIDocShell153> docShell(mContainer);
   nsCOMPtr<nsPIDOMWindowOuter> pwin(docShell->GetWindow());
   if (!pwin) {
     return nullptr;
@@ -2029,7 +2029,7 @@ NS_IMETHODIMP nsDocumentViewer::CopyImage(int32_t aCopyFlags) {
   // make noise if we're not in an image
   NS_ENSURE_TRUE(node, NS_ERROR_FAILURE);
 
-  nsCOMPtr<nsILoadContext> loadContext(mContainer);
+  nsCOMPtr<nsILoadContext153> loadContext(mContainer);
   return nsCopySupport::ImageCopy(node, loadContext, aCopyFlags,
                                   mDocument->GetWindowContext());
 }
@@ -2445,7 +2445,7 @@ nsDocumentViewer::PrintPreview(nsIPrintSettings* aPrintSettings,
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIDocShell> docShell(mContainer);
+  nsCOMPtr<nsIDocShell153> docShell(mContainer);
   if (NS_WARN_IF(!docShell) || NS_WARN_IF(!mDeviceContext)) {
     PR_PL(("Can't Print Preview without device context and docshell"));
     return NS_ERROR_FAILURE;

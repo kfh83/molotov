@@ -211,7 +211,7 @@ add_task(async function () {
   let expectTrackerBlocked = (item, blocked) => {
     is(
       item[0],
-      Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER,
       "Correct blocking type reported"
     );
     is(item[1], blocked, "Correct blocking status reported");
@@ -221,7 +221,7 @@ add_task(async function () {
   let expectTrackerFound = item => {
     is(
       item[0],
-      Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
       "Correct blocking type reported"
     );
     is(item[1], true, "Correct blocking status reported");
@@ -231,7 +231,7 @@ add_task(async function () {
   let expectCookiesLoaded = item => {
     is(
       item[0],
-      Ci.nsIWebProgressListener.STATE_COOKIES_LOADED,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED,
       "Correct blocking type reported"
     );
     is(item[1], true, "Correct blocking status reported");
@@ -241,7 +241,7 @@ add_task(async function () {
   let expectTrackerCookiesLoaded = item => {
     is(
       item[0],
-      Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_TRACKER,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_TRACKER,
       "Correct blocking type reported"
     );
     is(item[1], true, "Correct blocking status reported");

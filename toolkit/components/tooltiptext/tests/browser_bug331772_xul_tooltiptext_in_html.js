@@ -16,11 +16,11 @@ add_task(async function () {
         let textObj = {};
         let tttp = Cc[
           "@mozilla.org/embedcomp/default-tooltiptextprovider;1"
-        ].getService(Ci.nsITooltipTextProvider);
+        ].getService(Ci.nsITooltipTextProvider153);
         let xulToolbarButton =
           content.document.getElementById("xulToolbarButton");
         ok(
-          tttp.getNodeText(xulToolbarButton, textObj, {}),
+          tttp.getNodeText153(xulToolbarButton, textObj, {}),
           "should get tooltiptext"
         );
         is(textObj.value, "XUL tooltiptext");

@@ -1233,7 +1233,7 @@ class TelemetryHandler {
       if (!history) {
         return null;
       }
-      let body = history.getEntryAtIndex(history.index)?.postData?.data?.data;
+      let body = history.getEntryAtIndex153(history.index)?.postData?.data?.data;
       return body ? new URLSearchParams(body) : null;
     } catch (ex) {
       lazy.logConsole.debug("Failed to read POST data:", ex);

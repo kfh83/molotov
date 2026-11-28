@@ -23,7 +23,7 @@
 class nsIClipboardDataSnapshot;
 class nsINode;
 class nsITransferable;
-class nsILoadContext;
+class nsILoadContext153;
 
 namespace mozilla {
 
@@ -320,12 +320,12 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
   // drag and drop or clipboard operations.
   already_AddRefed<nsIArray> GetTransferables(nsINode* aDragTarget);
 
-  already_AddRefed<nsIArray> GetTransferables(nsILoadContext* aLoadContext);
+  already_AddRefed<nsIArray> GetTransferables(nsILoadContext153* aLoadContext);
 
   // converts the data for a single item at aIndex into an nsITransferable
   // object.
   already_AddRefed<nsITransferable> GetTransferable(
-      uint32_t aIndex, nsILoadContext* aLoadContext);
+      uint32_t aIndex, nsILoadContext153* aLoadContext);
 
   // converts the data in the variant to an nsISupportString if possible or
   // an nsISupports or null otherwise.

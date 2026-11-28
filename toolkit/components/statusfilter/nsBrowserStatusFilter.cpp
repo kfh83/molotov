@@ -4,10 +4,18 @@
 
 #include "nsBrowserStatusFilter.h"
 #include "nsITimer.h"
+#include "nsIClassInfoImpl.h"
 #include "nsString.h"
 #include "nsThreadUtils.h"
 
 using namespace mozilla;
+
+// The 52 tracking-content security bits. 153 reports them as content blocking
+// events with the same values (STATE_LOADED_TRACKING_CONTENT is 153's
+// STATE_LOADED_LEVEL_1_TRACKING_CONTENT).
+static constexpr uint32_t kLegacyTrackingStateMask =
+    nsIWebProgressListener::STATE_BLOCKED_TRACKING_CONTENT |
+    nsIWebProgressListener::STATE_LOADED_TRACKING_CONTENT;
 
 //-----------------------------------------------------------------------------
 // nsBrowserStatusFilter <public>
@@ -36,11 +44,22 @@ nsBrowserStatusFilter::~nsBrowserStatusFilter() {
 
 NS_IMPL_CYCLE_COLLECTION_WEAK(nsBrowserStatusFilter, mListener, mTarget)
 
+NS_IMPL_CLASSINFO(nsBrowserStatusFilter, nullptr, 0, NS_BROWSERSTATUSFILTER_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsBrowserStatusFilter, nsIWebProgress153,
+                            nsIWebProgressListener2,
+                            nsIWebProgressListener2153,
+                            nsISupportsWeakReference)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsBrowserStatusFilter)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgress)
-  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgress153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIWebProgressListener,
+                                   nsIWebProgressListener2)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener2)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener2153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_IMPL_QUERY_CLASSINFO(nsBrowserStatusFilter)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebProgress)
 NS_INTERFACE_MAP_END
 
@@ -61,7 +80,7 @@ nsBrowserStatusFilter::AddProgressListener(nsIWebProgressListener* aListener,
 NS_IMETHODIMP
 nsBrowserStatusFilter::RemoveProgressListener(
     nsIWebProgressListener* aListener) {
-  if (aListener == mListener) mListener = nullptr;
+  if (SameCOMIdentity(aListener, mListener)) mListener = nullptr;
   return NS_OK;
 }
 
@@ -75,6 +94,13 @@ nsBrowserStatusFilter::GetBrowsingContextXPCOM(
 mozilla::dom::BrowsingContext* nsBrowserStatusFilter::GetBrowsingContext() {
   MOZ_ASSERT_UNREACHABLE("nsBrowserStatusFilter::GetBrowsingContext");
   return nullptr;
+}
+
+NS_IMETHODIMP
+nsBrowserStatusFilter::GetDOMWindowID(uint64_t* aResult) {
+  *aResult = 0;
+  MOZ_ASSERT_UNREACHABLE("nsBrowserStatusFilter::GetDOMWindowID");
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP
@@ -208,6 +234,16 @@ nsBrowserStatusFilter::OnLocationChange(nsIWebProgress* aWebProgress,
                                         uint32_t aFlags) {
   if (!mListener) return NS_OK;
 
+  if (!(aFlags & LOCATION_CHANGE_SAME_DOCUMENT)) {
+    bool isTopLevel = false;
+    if (aWebProgress) {
+      aWebProgress->GetIsTopLevel(&isTopLevel);
+    }
+    if (isTopLevel) {
+      mLegacyTrackingState = 0;
+    }
+  }
+
   return mListener->OnLocationChange(aWebProgress, aRequest, aLocation, aFlags);
 }
 
@@ -242,6 +278,12 @@ nsBrowserStatusFilter::OnSecurityChange(nsIWebProgress* aWebProgress,
                                         nsIRequest* aRequest, uint32_t aState) {
   if (!mListener) return NS_OK;
 
+  mSecurityState = aState;
+  nsCOMPtr<nsIWebProgressListener153> listener153 =
+      do_QueryInterface(mListener);
+  if (!listener153) {
+    aState |= mLegacyTrackingState;
+  }
   return mListener->OnSecurityChange(aWebProgress, aRequest, aState);
 }
 
@@ -251,7 +293,19 @@ nsBrowserStatusFilter::OnContentBlockingEvent(nsIWebProgress* aWebProgress,
                                               uint32_t aEvent) {
   if (!mListener) return NS_OK;
 
-  return mListener->OnContentBlockingEvent(aWebProgress, aRequest, aEvent);
+  nsCOMPtr<nsIWebProgressListener153> listener153 =
+      do_QueryInterface(mListener);
+  if (listener153) {
+    return listener153->OnContentBlockingEvent(aWebProgress, aRequest, aEvent);
+  }
+
+  // A 52 listener learns about tracking content through onSecurityChange.
+  if (!(aEvent & kLegacyTrackingStateMask)) {
+    return NS_OK;
+  }
+  mLegacyTrackingState |= aEvent & kLegacyTrackingStateMask;
+  return mListener->OnSecurityChange(aWebProgress, aRequest,
+                                     mSecurityState | mLegacyTrackingState);
 }
 
 //-----------------------------------------------------------------------------
@@ -274,14 +328,26 @@ NS_IMETHODIMP
 nsBrowserStatusFilter::OnRefreshAttempted(nsIWebProgress* aWebProgress,
                                           nsIURI* aUri, uint32_t aDelay,
                                           bool aSameUri, bool* allowRefresh) {
-  nsCOMPtr<nsIWebProgressListener2> listener = do_QueryInterface(mListener);
-  if (!listener) {
-    *allowRefresh = true;
-    return NS_OK;
+  if (nsCOMPtr<nsIWebProgressListener2153> listener =
+          do_QueryInterface(mListener)) {
+    return listener->OnRefreshAttempted(aWebProgress, aUri, aDelay, aSameUri,
+                                        allowRefresh);
   }
+  if (nsCOMPtr<nsIWebProgressListener2> listener =
+          do_QueryInterface(mListener)) {
+    return listener->OnRefreshAttempted(aWebProgress, aUri, int32_t(aDelay),
+                                        aSameUri, allowRefresh);
+  }
+  *allowRefresh = true;
+  return NS_OK;
+}
 
-  return listener->OnRefreshAttempted(aWebProgress, aUri, aDelay, aSameUri,
-                                      allowRefresh);
+NS_IMETHODIMP
+nsBrowserStatusFilter::OnRefreshAttempted(nsIWebProgress* aWebProgress,
+                                          nsIURI* aUri, int32_t aDelay,
+                                          bool aSameUri, bool* allowRefresh) {
+  return OnRefreshAttempted(aWebProgress, aUri, uint32_t(aDelay), aSameUri,
+                            allowRefresh);
 }
 
 //-----------------------------------------------------------------------------

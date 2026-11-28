@@ -1104,7 +1104,7 @@ nsresult nsOSHelperAppService::OSProtocolHandlerExists(
 #endif
   } else {
     *aHandlerExists = false;
-    nsCOMPtr<nsIHandlerService> handlerSvc =
+    nsCOMPtr<nsIHandlerService153> handlerSvc =
         do_GetService(NS_HANDLERSERVICE_CONTRACTID, &rv);
     if (NS_SUCCEEDED(rv) && handlerSvc) {
       rv = handlerSvc->ExistsForProtocolOS(nsCString(aProtocolScheme),

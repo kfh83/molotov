@@ -53,6 +53,7 @@ XPIDL_MODULE = "docshell"
 EXPORTS += [
     "nsCTooltipTextProvider.h",
     "nsDocShell.h",
+    "nsDocShell52.h",
     "nsDocShellLoadState.h",
     "nsDocShellLoadTypes.h",
     "nsDocShellTreeOwner.h",
@@ -89,6 +90,7 @@ UNIFIED_SOURCES += [
     "LoadContext.cpp",
     "nsAboutRedirector.cpp",
     "nsDocShell.cpp",
+    "nsDocShell52.cpp",
     "nsDocShellEditorData.cpp",
     "nsDocShellEnumerator.cpp",
     "nsDocShellLoadState.cpp",

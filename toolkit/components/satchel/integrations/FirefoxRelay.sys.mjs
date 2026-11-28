@@ -613,7 +613,7 @@ function isOriginInList(list, origin) {
   let host;
   try {
     // PSL-aware, normalized results via uriFixup
-    const { fixedURI } = Services.uriFixup.getFixupURIInfo(origin);
+    const { fixedURI } = Services.uriFixup.getFixupURIInfo153(origin);
     if (!fixedURI) {
       return false;
     }

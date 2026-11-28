@@ -14,8 +14,8 @@
 #include "nsStringFwd.h"
 #include "nsWrapperCache.h"
 
-class nsIDocShell;
-class nsISHistory;
+class nsIDocShell153;
+class nsISHistory153;
 class nsIWeakReference;
 class nsPIDOMWindowInner;
 

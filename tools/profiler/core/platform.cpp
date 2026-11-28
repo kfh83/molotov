@@ -7160,7 +7160,7 @@ void profiler_lookup_async_signal_dump_directory() {
     LOG("Defaulting to the user's Download directory for profile dumps");
     nsCOMPtr<nsIFile> tDownloadDir;
     nsresult rv;
-    nsCOMPtr<nsIExternalHelperAppService> svc =
+    nsCOMPtr<nsIExternalHelperAppService153> svc =
         do_GetService(NS_EXTERNALHELPERAPPSERVICE_CONTRACTID, &rv);
 
     if (NS_FAILED(rv)) {
@@ -7530,7 +7530,7 @@ void profiler_clear_all_pages() {
 namespace geckoprofiler::markers::detail {
 
 Maybe<uint64_t> profiler_get_inner_window_id_from_docshell(
-    nsIDocShell* aDocshell) {
+    nsIDocShell153* aDocshell) {
   Maybe<uint64_t> innerWindowID = Nothing();
   if (aDocshell) {
     auto outerWindow = aDocshell->GetWindow();

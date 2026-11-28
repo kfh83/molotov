@@ -106,11 +106,11 @@ bool StoragePartitioningEnabled(uint32_t aRejectedReason,
 //
 // aRejectedReason could be set to one of these values if passed and if the
 // storage permission is not granted:
-//  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION
-//  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER
-//  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER
-//  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL
-//  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN
+//  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION
+//  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER
+//  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER
+//  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL
+//  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN
 //
 // If you update this function, you almost certainly want to consider
 // updating the other overloaded functions

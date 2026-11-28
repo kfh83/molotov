@@ -24,7 +24,7 @@ add_task(async function () {
         "nsISupportsWeakReference",
       ]),
     };
-    browser.addProgressListener(progressListener, Ci.nsIWebProgress.NOTIFY_ALL);
+    browser.addProgressListener(progressListener, Ci.nsIWebProgress153.NOTIFY_ALL);
 
     let uri =
       getRootDirectory(gTestPath).replace(

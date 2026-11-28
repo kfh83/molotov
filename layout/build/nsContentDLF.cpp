@@ -15,6 +15,7 @@
 #include "nsDocShell.h"
 #include "nsGenericHTMLElement.h"
 #include "nsGkAtoms.h"
+#include "nsIContentViewer.h"
 #include "nsIDocumentLoaderFactory.h"
 #include "nsIDocumentViewer.h"
 #include "nsIViewSourceChannel.h"
@@ -55,7 +56,7 @@ static bool IsTypeInList(const nsACString& aType, const char* const aList[]) {
 }
 
 nsresult NS_NewContentDocumentLoaderFactory(
-    nsIDocumentLoaderFactory** aResult) {
+    nsIDocumentLoaderFactory153** aResult) {
   MOZ_ASSERT(aResult, "null OUT ptr");
   if (!aResult) {
     return NS_ERROR_NULL_POINTER;
@@ -69,7 +70,8 @@ nsContentDLF::nsContentDLF() = default;
 
 nsContentDLF::~nsContentDLF() = default;
 
-NS_IMPL_ISUPPORTS(nsContentDLF, nsIDocumentLoaderFactory)
+NS_IMPL_ISUPPORTS(nsContentDLF, nsIDocumentLoaderFactory153,
+                  nsIDocumentLoaderFactory)
 
 enum class CreateDocumentKind { HTML, XML, SVG, Video, Image, None };
 
@@ -103,7 +105,7 @@ static CreateDocumentKind GetCreateDocumentKind(nsACString& aContentType) {
 
 static nsresult CreateDocument(const char* aCommand, nsIChannel* aChannel,
                                nsILoadGroup* aLoadGroup,
-                               nsIDocShell* aContainer,
+                               nsIDocShell153* aContainer,
                                CreateDocumentKind aKind,
                                nsIStreamListener** aDocListener,
                                nsIDocumentViewer** aDocumentViewer) {
@@ -161,7 +163,7 @@ NS_IMETHODIMP
 nsContentDLF::CreateInstance(const char* aCommand, nsIChannel* aChannel,
                              nsILoadGroup* aLoadGroup,
                              const nsACString& aContentType,
-                             nsIDocShell* aContainer, nsISupports* aExtraInfo,
+                             nsIDocShell153* aContainer, nsISupports* aExtraInfo,
                              nsIStreamListener** aDocListener,
                              nsIDocumentViewer** aDocViewer) {
   // Make a copy of aContentType, because we're possibly going to change it.
@@ -241,6 +243,52 @@ nsContentDLF::CreateInstanceForDocument(nsISupports* aContainer,
   viewer->LoadStart(aDocument);
   viewer.forget(aDocumentViewer);
   return NS_OK;
+}
+
+// 52 nsIDocumentLoaderFactory: the same factory, handing out viewers through
+// 52's nsIContentViewer.
+NS_IMETHODIMP
+nsContentDLF::CreateInstance(const char* aCommand, nsIChannel* aChannel,
+                             nsILoadGroup* aLoadGroup,
+                             const nsACString& aContentType,
+                             nsIDocShell* aContainer, nsISupports* aExtraInfo,
+                             nsIStreamListener** aDocListener,
+                             nsIContentViewer** aContentViewer) {
+  NS_ENSURE_ARG_POINTER(aContentViewer);
+  *aContentViewer = nullptr;
+  nsCOMPtr<nsIDocShell153> container = do_QueryInterface(aContainer);
+  nsCOMPtr<nsIDocumentViewer> viewer;
+  nsresult rv =
+      CreateInstance(aCommand, aChannel, aLoadGroup, aContentType, container,
+                     aExtraInfo, aDocListener, getter_AddRefs(viewer));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(viewer, aContentViewer);
+}
+
+NS_IMETHODIMP
+nsContentDLF::CreateInstanceForDocument(nsISupports* aContainer,
+                                        Document* aDocument,
+                                        const char* aCommand,
+                                        nsIContentViewer** aContentViewer) {
+  NS_ENSURE_ARG(aDocument);
+  NS_ENSURE_ARG_POINTER(aContentViewer);
+  *aContentViewer = nullptr;
+  nsCOMPtr<nsIDocumentViewer> viewer;
+  nsresult rv = CreateInstanceForDocument(aContainer, aDocument, aCommand,
+                                          getter_AddRefs(viewer));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(viewer, aContentViewer);
+}
+
+NS_IMETHODIMP
+nsContentDLF::CreateBlankDocument(nsILoadGroup* aLoadGroup,
+                                  nsIPrincipal* aPrincipal,
+                                  Document** aDocument) {
+  NS_ENSURE_ARG_POINTER(aDocument);
+  RefPtr<Document> doc =
+      CreateBlankDocument(aLoadGroup, aPrincipal, aPrincipal, nullptr);
+  doc.forget(aDocument);
+  return *aDocument ? NS_OK : NS_ERROR_FAILURE;
 }
 
 /* static */

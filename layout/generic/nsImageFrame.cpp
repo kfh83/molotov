@@ -745,7 +745,7 @@ void nsImageFrame::Init(nsIContent* aContent, nsContainerFrame* aParent,
     // that it can register images.
     imageLoader->FrameCreated(this);
     AssertSyncDecodingHintIsInSync();
-    if (nsIDocShell* docShell = pc->GetDocShell()) {
+    if (nsIDocShell153* docShell = pc->GetDocShell()) {
       RefPtr<BrowsingContext> bc = docShell->GetBrowsingContext();
       mIsInObjectOrEmbed = bc->IsEmbedderTypeObjectOrEmbed() &&
                            pc->Document()->IsImageDocument();
@@ -1308,7 +1308,7 @@ void nsImageFrame::MaybeSendIntrinsicSizeAndRatioToEmbedder(
     return;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = PresContext()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = PresContext()->GetDocShell();
   if (!docShell) {
     return;
   }

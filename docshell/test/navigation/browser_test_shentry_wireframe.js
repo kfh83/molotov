@@ -26,7 +26,7 @@ add_task(async function () {
       "Got the right SessionHistory entry count after initial tab load."
     );
     Assert.ok(
-      !sh.getEntryAtIndex(0).wireframe,
+      !sh.getEntryAtIndex153(0).wireframe,
       "No wireframe for the loaded entry after initial tab load."
     );
 
@@ -40,11 +40,11 @@ add_task(async function () {
       "Got the right SessionHistory entry count after loading page 2."
     );
     Assert.ok(
-      sh.getEntryAtIndex(0).wireframe,
+      sh.getEntryAtIndex153(0).wireframe,
       "A wireframe was captured for the first entry after loading page 2."
     );
     Assert.ok(
-      !sh.getEntryAtIndex(1).wireframe,
+      !sh.getEntryAtIndex153(1).wireframe,
       "No wireframe for the loaded entry after loading page 2."
     );
 
@@ -53,11 +53,11 @@ add_task(async function () {
     browser.goBack();
     await loaded;
     Assert.ok(
-      sh.getEntryAtIndex(1).wireframe,
+      sh.getEntryAtIndex153(1).wireframe,
       "A wireframe was captured for the second entry after going back."
     );
     Assert.ok(
-      !sh.getEntryAtIndex(0).wireframe,
+      !sh.getEntryAtIndex153(0).wireframe,
       "No wireframe for the loaded entry after going back."
     );
 
@@ -72,11 +72,11 @@ add_task(async function () {
       "Got the right SessionHistory entry count after going forward again."
     );
     Assert.ok(
-      sh.getEntryAtIndex(0).wireframe,
+      sh.getEntryAtIndex153(0).wireframe,
       "A wireframe was captured for the first entry after going forward again."
     );
     Assert.ok(
-      !sh.getEntryAtIndex(1).wireframe,
+      !sh.getEntryAtIndex153(1).wireframe,
       "No wireframe for the loaded entry after going forward again."
     );
 
@@ -92,35 +92,35 @@ add_task(async function () {
       "Got the right SessionHistory entry count after using pushState."
     );
     Assert.ok(
-      sh.getEntryAtIndex(0).wireframe,
+      sh.getEntryAtIndex153(0).wireframe,
       "A wireframe was captured for the first entry after using pushState."
     );
     Assert.ok(
-      sh.getEntryAtIndex(1).wireframe,
+      sh.getEntryAtIndex153(1).wireframe,
       "A wireframe was captured for the second entry after using pushState."
     );
     Assert.ok(
-      sh.getEntryAtIndex(2).wireframe,
+      sh.getEntryAtIndex153(2).wireframe,
       "A wireframe was captured for the third entry after using pushState."
     );
     Assert.ok(
-      !sh.getEntryAtIndex(3).wireframe,
+      !sh.getEntryAtIndex153(3).wireframe,
       "No wireframe for the loaded entry after using pushState."
     );
 
     // Now check that wireframes can be written to in case we're restoring
     // an nsISHEntry from serialization.
-    let wireframe = sh.getEntryAtIndex(2).wireframe;
-    sh.getEntryAtIndex(2).wireframe = null;
+    let wireframe = sh.getEntryAtIndex153(2).wireframe;
+    sh.getEntryAtIndex153(2).wireframe = null;
     Assert.equal(
-      sh.getEntryAtIndex(2).wireframe,
+      sh.getEntryAtIndex153(2).wireframe,
       null,
       "Successfully cleared wireframe."
     );
 
-    sh.getEntryAtIndex(3).wireframe = wireframe;
+    sh.getEntryAtIndex153(3).wireframe = wireframe;
     Assert.deepEqual(
-      sh.getEntryAtIndex(3).wireframe,
+      sh.getEntryAtIndex153(3).wireframe,
       wireframe,
       "Successfully wrote a wireframe to an nsISHEntry."
     );

@@ -23,8 +23,8 @@
 class nsFrameLoader;
 class nsIContent;
 class nsICookieJarSettings;
-class nsIDocShell;
-class nsIDocShellTreeItem;
+class nsIDocShell153;
+class nsIDocShellTreeItem153;
 class nsIFrame;
 class imgIContainer;
 class nsIDocumentViewer;
@@ -771,7 +771,7 @@ class EventStateManager : public nsSupportsWeakReference, public nsIObserver {
   bool WalkESMTreeToHandleAccessKey(WidgetKeyboardEvent* aEvent,
                                     nsPresContext* aPresContext,
                                     nsTArray<uint32_t>& aAccessCharCodes,
-                                    nsIDocShellTreeItem* aBubbledFrom,
+                                    nsIDocShellTreeItem153* aBubbledFrom,
                                     ProcessingAccessKeyState aAccessKeyState,
                                     bool aExecute);
 
@@ -793,7 +793,7 @@ class EventStateManager : public nsSupportsWeakReference, public nsIObserver {
   //---------------------------------------------
 
   dom::Element* GetFocusedElement();
-  bool IsShellVisible(nsIDocShell* aShell);
+  bool IsShellVisible(nsIDocShell153* aShell);
 
   // These functions are for mousewheel and pixel scrolling
 

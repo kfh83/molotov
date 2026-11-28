@@ -74,7 +74,7 @@ bool ExternalHelperAppParent::Init(
   }
   mLoadInfo = loadInfo;
 
-  nsCOMPtr<nsIExternalHelperAppService> helperAppService =
+  nsCOMPtr<nsIExternalHelperAppService153> helperAppService =
       do_GetService(NS_EXTERNALHELPERAPPSERVICE_CONTRACTID);
   NS_ASSERTION(helperAppService, "No Helper App Service!");
 
@@ -89,7 +89,7 @@ bool ExternalHelperAppParent::Init(
       RefPtr<BrowserParent> browser = parent->GetBrowserParent();
       if (browser) {
         bool isPrivate = false;
-        nsCOMPtr<nsILoadContext> loadContext = browser->GetLoadContext();
+        nsCOMPtr<nsILoadContext153> loadContext = browser->GetLoadContext();
         loadContext->GetUsePrivateBrowsing(&isPrivate);
         SetPrivate(isPrivate);
       }

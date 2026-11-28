@@ -23,7 +23,7 @@ async function test_body(browser) {
   let listener = {
     async OnHistoryNewEntry(aNewURI) {
       if (aNewURI.spec == URL && 5 == ++count) {
-        history.removeSHistoryListener(listener);
+        history.removeSHistoryListener153(listener);
         let loaded = BrowserTestUtils.browserLoaded(browser);
         SpecialPowers.spawn(browser, [], () => {
           content.location.reload();
@@ -47,12 +47,12 @@ async function test_body(browser) {
     },
 
     QueryInterface: ChromeUtils.generateQI([
-      "nsISHistoryListener",
+      "nsISHistoryListener153",
       "nsISupportsWeakReference",
     ]),
   };
 
-  history.addSHistoryListener(listener);
+  history.addSHistoryListener153(listener);
   BrowserTestUtils.startLoadingURIString(browser, URL);
 
   await testDone.promise;

@@ -34,7 +34,7 @@ nsHTTPSOnlyStreamListener::nsHTTPSOnlyStreamListener(
   // we compute these flags once we create the Document in nsSecureBrowserUI.
   if (wgp) {
     wgp->TopWindowContext()->ApplySecurityStateToTop(
-        nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED);
+        nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADED);
   }
 }
 
@@ -75,7 +75,7 @@ nsHTTPSOnlyStreamListener::OnStopRequest(nsIRequest* request,
 
       if (wgp) {
         wgp->TopWindowContext()->ApplySecurityStateToTop(
-            nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED);
+            nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED);
       }
     }
   }

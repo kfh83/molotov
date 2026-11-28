@@ -355,7 +355,7 @@ void GetBoxQuadsFromWindowOrigin(nsINode* aNode,
   // BrowserChild, and if it is, get its transformation matrix and use that
   // to transform the DOMQuads in place to make them relative to the window
   // origin.
-  nsIDocShell* docShell = topInProcessDoc->GetDocShell();
+  nsIDocShell153* docShell = topInProcessDoc->GetDocShell();
   if (!docShell) {
     return aRv.ThrowInvalidStateError(
         "Returning untranslated quads because top in process document has "

@@ -2111,7 +2111,7 @@ void GeckoViewSupport::PassExternalResponse(
 
 RefPtr<CanonicalBrowsingContext>
 GeckoViewSupport::GetContentCanonicalBrowsingContext() {
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner = mDOMWindow->GetTreeOwner();
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner = mDOMWindow->GetTreeOwner();
   if (!treeOwner) {
     return nullptr;
   }

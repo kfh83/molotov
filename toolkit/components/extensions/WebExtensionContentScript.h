@@ -83,10 +83,10 @@ class MOZ_STACK_CLASS DocInfo final {
     return nullptr;
   }
 
-  already_AddRefed<nsILoadContext> GetLoadContext() const {
-    nsCOMPtr<nsILoadContext> loadContext;
+  already_AddRefed<nsILoadContext153> GetLoadContext() const {
+    nsCOMPtr<nsILoadContext153> loadContext;
     if (nsPIDOMWindowOuter* window = GetWindow()) {
-      nsIDocShell* docShell = window->GetDocShell();
+      nsIDocShell153* docShell = window->GetDocShell();
       loadContext = do_QueryInterface(docShell);
     } else if (nsILoadInfo153* loadInfo = GetLoadInfo()) {
       nsCOMPtr<nsISupports> requestingContext = loadInfo->GetLoadingContext();

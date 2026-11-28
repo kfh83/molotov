@@ -6,12 +6,12 @@ add_task(async function test_windowlessBrowserTroubleshootCrash() {
   };
 
   // will synchronously commit to the initial about:blank and finish the load
-  webNav.loadURI(Services.io.newURI("about:blank"), loadURIOptions);
+  webNav.loadURI153(Services.io.newURI("about:blank"), loadURIOptions);
 
-  is(webNav.document.location.href, "about:blank", "location is about:blank");
-  is(webNav.document.readyState, "complete", "readyState is complete");
+  is(webNav.document153.location.href, "about:blank", "location is about:blank");
+  is(webNav.document153.readyState, "complete", "readyState is complete");
 
-  let winUtils = webNav.document.defaultView.windowUtils;
+  let winUtils = webNav.document153.defaultView.windowUtils;
   try {
     let layerManager = winUtils.layerManagerType;
     ok(

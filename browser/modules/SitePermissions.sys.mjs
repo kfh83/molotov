@@ -72,7 +72,7 @@ const GloballyBlockedPermissions = {
             aLocation.prePath != prePath ||
             !(aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT);
           let isReload = !!(
-            aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_RELOAD
+            aFlags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_RELOAD
           );
 
           if (aWebProgress.isTopLevel && (hasLeftPage || isReload)) {

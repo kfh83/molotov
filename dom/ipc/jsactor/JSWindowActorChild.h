@@ -17,7 +17,7 @@
 #include "nsISupports.h"
 #include "nsStringFwd.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 
 namespace mozilla {
 class ErrorResult;
@@ -58,7 +58,7 @@ class JSWindowActorChild final : public JSActor {
   void ClearManager() override;
   Document* GetDocument(ErrorResult& aRv);
   BrowsingContext* GetBrowsingContext(ErrorResult& aRv);
-  nsIDocShell* GetDocShell(ErrorResult& aRv);
+  nsIDocShell153* GetDocShell(ErrorResult& aRv);
   Nullable<WindowProxyHolder> GetContentWindow(ErrorResult& aRv);
 
  protected:

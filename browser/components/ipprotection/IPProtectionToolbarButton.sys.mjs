@@ -168,7 +168,7 @@ export class IPProtectionToolbarButton {
         }
 
         const isReload =
-          aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_RELOAD;
+          aFlags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_RELOAD;
 
         this.updateState(null, { showConfirmationHint: !isReload });
       },

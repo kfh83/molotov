@@ -1588,7 +1588,7 @@ void XMLHttpRequestMainThread::Open(const nsACString& aMethod,
     // We have no extant document during unload, so the above general
     // syncXHR warning will not display. But we do want to display a
     // recommendation to use sendBeacon instead of syncXHR during unload.
-    nsCOMPtr<nsIDocShell> shell = responsibleDocument->GetDocShell();
+    nsCOMPtr<nsIDocShell153> shell = responsibleDocument->GetDocShell();
     if (shell) {
       bool inUnload = false;
       shell->GetIsInUnload(&inUnload);

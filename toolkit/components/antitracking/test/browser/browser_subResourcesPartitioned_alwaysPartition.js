@@ -201,7 +201,7 @@ async function runTests(topPage, limitForeignContexts) {
   let expectCookiesLoaded = item => {
     is(
       item[0],
-      Ci.nsIWebProgressListener.STATE_COOKIES_LOADED,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED,
       "Correct blocking type reported"
     );
     is(item[1], true, "Correct blocking status reported");
@@ -211,7 +211,7 @@ async function runTests(topPage, limitForeignContexts) {
   let expectCookiesBlockedForeign = item => {
     is(
       item[0],
-      Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_FOREIGN,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_FOREIGN,
       "Correct blocking type reported"
     );
     is(item[1], true, "Correct blocking status reported");
@@ -249,12 +249,12 @@ async function runTests(topPage, limitForeignContexts) {
         expectTrackerBlocked(
           originLog[0],
           true,
-          Ci.nsIWebProgressListener.STATE_COOKIES_LOADED
+          Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED
         );
         expectTrackerBlocked(
           originLog[1],
           false,
-          Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER
+          Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER
         );
         break;
     }

@@ -44,7 +44,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gExternalProtocolService",
   "@mozilla.org/uriloader/external-protocol-service;1",
-  Ci.nsIExternalProtocolService
+  Ci.nsIExternalProtocolService153
 );
 
 ChromeUtils.defineLazyGetter(lazy, "gParentalControlsService", function () {
@@ -82,7 +82,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gExternalAppLauncher",
   "@mozilla.org/uriloader/external-helper-app-service;1",
-  Ci.nsPIExternalAppLauncher
+  Ci.nsPIExternalAppLauncher153
 );
 
 XPCOMUtils.defineLazyServiceGetter(
@@ -943,7 +943,7 @@ export var DownloadIntegration = {
 
     // If our previous attempts failed, try sending it through
     // the system's external "file:" URL handler.
-    lazy.gExternalProtocolService.loadURI(
+    lazy.gExternalProtocolService.loadURI153(
       lazy.NetUtil.newURI(file),
       Services.scriptSecurityManager.getSystemPrincipal()
     );
@@ -1014,7 +1014,7 @@ export var DownloadIntegration = {
 
     // If launch also fails (probably because it's not implemented), let
     // the OS handler try to open the parent.
-    lazy.gExternalProtocolService.loadURI(
+    lazy.gExternalProtocolService.loadURI153(
       lazy.NetUtil.newURI(parent),
       Services.scriptSecurityManager.getSystemPrincipal()
     );

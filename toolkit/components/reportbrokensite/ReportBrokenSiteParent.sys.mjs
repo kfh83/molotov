@@ -306,13 +306,13 @@ export class ReportBrokenSiteParent extends JSWindowActorParent {
 
   #isBlockingTracker(state) {
     return (
-      state & Ci.nsIWebProgressListener.STATE_REPLACED_FINGERPRINTING_CONTENT ||
-      state & Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT ||
+      state & Ci.nsIWebProgressListener153.STATE_REPLACED_FINGERPRINTING_CONTENT ||
+      state & Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT ||
       state & Ci.nsIWebProgressListener.STATE_BLOCKED_TRACKING_CONTENT ||
-      state & Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT ||
-      state & Ci.nsIWebProgressListener.STATE_BLOCKED_CRYPTOMINING_CONTENT ||
-      state & Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT ||
-      state & Ci.nsIWebProgressListener.STATE_BLOCKED_EMAILTRACKING_CONTENT
+      state & Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT ||
+      state & Ci.nsIWebProgressListener153.STATE_BLOCKED_CRYPTOMINING_CONTENT ||
+      state & Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT ||
+      state & Ci.nsIWebProgressListener153.STATE_BLOCKED_EMAILTRACKING_CONTENT
     );
   }
 

@@ -79,14 +79,14 @@ function createMockedObjects(createHandlerApp) {
     cancel() {},
     setDownloadToLaunch() {},
     setWebProgressListener() {},
-    saveDestinationAvailable() {},
+    saveDestinationAvailable153() {},
     contentLength: 42,
     targetFile: null, // never read
     // PRTime is microseconds since epoch, Date.now() returns milliseconds:
     timeDownloadStarted: Date.now() * 1000,
     QueryInterface: ChromeUtils.generateQI([
       "nsICancelable",
-      "nsIHelperAppLauncher",
+      "nsIHelperAppLauncher153",
     ]),
   };
 
@@ -116,7 +116,7 @@ function createTemporarySaveDirectory() {
 async function openHelperAppDialog(launcher) {
   let helperAppDialog = Cc[
     "@mozilla.org/helperapplauncherdialog;1"
-  ].createInstance(Ci.nsIHelperAppLauncherDialog);
+  ].createInstance(Ci.nsIHelperAppLauncherDialog153);
 
   let helperAppDialogShownPromise = BrowserTestUtils.domWindowOpenedAndLoaded();
   try {

@@ -46,7 +46,7 @@ PaintFragment PaintFragment::Record(dom::BrowsingContext* aBc,
                                     const Maybe<IntRect>& aRect, float aScale,
                                     nscolor aBackgroundColor,
                                     CrossProcessPaintFlags aFlags) {
-  nsIDocShell* ds = aBc->GetDocShell();
+  nsIDocShell153* ds = aBc->GetDocShell();
   if (!ds) {
     PF_LOG("Couldn't find docshell.\n");
     return PaintFragment{};

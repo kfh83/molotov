@@ -15,7 +15,7 @@
 #include "xpcpublic.h"
 
 class nsICycleCollectorListener;
-class nsIDocShell;
+class nsIDocShell153;
 
 namespace mozilla {
 
@@ -97,7 +97,7 @@ class nsJSContext : public nsIScriptContext {
   // If user has been idle and aDocShell is for an iframe being loaded in an
   // already loaded top level docshell, this will run a CC or GC
   // timer/runner if there is such pending.
-  static void MaybeRunNextCollectorSlice(nsIDocShell* aDocShell,
+  static void MaybeRunNextCollectorSlice(nsIDocShell153* aDocShell,
                                          JS::GCReason aReason);
 
   // The GC should run soon, in the zone of aObj if given. If aObj is

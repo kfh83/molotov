@@ -149,7 +149,7 @@ UrlClassifierFeatureSocialTrackingAnnotation::ProcessChannel(
 
   ChannelClassifierUtils::AnnotateChannel(
       aChannel, flags,
-      nsIWebProgressListener::STATE_LOADED_SOCIALTRACKING_CONTENT);
+      nsIWebProgressListener153::STATE_LOADED_SOCIALTRACKING_CONTENT);
 
   return NS_OK;
 }

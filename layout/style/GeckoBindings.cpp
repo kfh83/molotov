@@ -227,7 +227,7 @@ bool Gecko_VisitedStylesEnabled(const Document* aDoc) {
     return false;
   }
 
-  nsILoadContext* loadContext = aDoc->GetLoadContext();
+  nsILoadContext153* loadContext = aDoc->GetLoadContext();
   if (loadContext && loadContext->UsePrivateBrowsing()) {
     return false;
   }

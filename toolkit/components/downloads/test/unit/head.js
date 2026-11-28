@@ -35,7 +35,7 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "gExternalHelperAppService",
   "@mozilla.org/uriloader/external-helper-app-service;1",
-  Ci.nsIExternalHelperAppService
+  Ci.nsIExternalHelperAppService153
 );
 
 /* global DownloadIntegration */
@@ -296,7 +296,9 @@ function promiseStartLegacyDownload(aSourceUrl, aOptions) {
   persist.persistFlags |=
     Ci.nsIWebBrowserPersist.PERSIST_FLAGS_AUTODETECT_APPLY_CONVERSION;
 
-  let transfer = Cc["@mozilla.org/transfer;1"].createInstance(Ci.nsITransfer);
+  let transfer = Cc["@mozilla.org/transfer;1"].createInstance(
+    Ci.nsITransfer153
+  );
 
   return new Promise(resolve => {
     Downloads.getList(Downloads.ALL)
@@ -324,10 +326,10 @@ function promiseStartLegacyDownload(aSourceUrl, aOptions) {
         let cookieJarSettings = aOptions ? aOptions.cookieJarSettings : null;
         let classification =
           aOptions?.downloadClassification ??
-          Ci.nsITransfer.DOWNLOAD_ACCEPTABLE;
+          Ci.nsITransfer153.DOWNLOAD_ACCEPTABLE;
         // Initialize the components so they reference each other.  This will cause
         // the Download object to be created and added to the public downloads.
-        transfer.init(
+        transfer.init153(
           sourceURI,
           null,
           NetUtil.newURI(targetFile),
@@ -1172,12 +1174,12 @@ add_setup(function test_common_initialize() {
   // Make sure that downloads started using nsIExternalHelperAppService are
   // saved to disk without asking for a destination interactively.
   let mock = {
-    QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog"]),
+    QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog153"]),
     promptForSaveToFileAsync(aLauncher) {
       // The dialog should create the empty placeholder file.
       let file = getTempFile(TEST_TARGET_FILE_NAME);
       file.create(Ci.nsIFile.NORMAL_FILE_TYPE, FileUtils.PERMS_FILE);
-      aLauncher.saveDestinationAvailable(file);
+      aLauncher.saveDestinationAvailable153(file);
     },
   };
 

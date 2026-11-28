@@ -59,8 +59,8 @@ NS_IMPL_ADDREF(nsContentTreeOwner)
 NS_IMPL_RELEASE(nsContentTreeOwner)
 
 NS_INTERFACE_MAP_BEGIN(nsContentTreeOwner)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocShellTreeOwner)
-  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeOwner)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocShellTreeOwner153)
+  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeOwner153)
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
@@ -85,9 +85,10 @@ NS_IMETHODIMP nsContentTreeOwner::GetInterface(const nsIID& aIID,
     NS_ENSURE_STATE(mAppWindow);
     return mAppWindow->GetInterface(aIID, aSink);
   }
-  if (aIID.Equals(NS_GET_IID(nsIDocShellTreeItem))) {
+  if (aIID.Equals(NS_GET_IID(nsIDocShellTreeItem153)) ||
+      aIID.Equals(NS_GET_IID(nsIDocShellTreeItem))) {
     NS_ENSURE_STATE(mAppWindow);
-    nsCOMPtr<nsIDocShell> shell;
+    nsCOMPtr<nsIDocShell153> shell;
     mAppWindow->GetDocShell(getter_AddRefs(shell));
     if (shell) return shell->QueryInterface(aIID, aSink);
     return NS_ERROR_FAILURE;
@@ -96,7 +97,7 @@ NS_IMETHODIMP nsContentTreeOwner::GetInterface(const nsIID& aIID,
   if (aIID.Equals(NS_GET_IID(nsIDOMWindow)) ||
       aIID.Equals(NS_GET_IID(nsPIDOMWindowOuter))) {
     NS_ENSURE_STATE(mAppWindow);
-    nsCOMPtr<nsIDocShellTreeItem> shell;
+    nsCOMPtr<nsIDocShellTreeItem153> shell;
     mAppWindow->GetPrimaryContentShell(getter_AddRefs(shell));
     if (shell) {
       nsCOMPtr<nsIInterfaceRequestor> thing(do_QueryInterface(shell));
@@ -118,20 +119,20 @@ NS_IMETHODIMP nsContentTreeOwner::GetInterface(const nsIID& aIID,
 //*****************************************************************************
 
 NS_IMETHODIMP
-nsContentTreeOwner::ContentShellAdded(nsIDocShellTreeItem* aContentShell,
+nsContentTreeOwner::ContentShellAdded(nsIDocShellTreeItem153* aContentShell,
                                       bool aPrimary) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->ContentShellAdded(aContentShell, aPrimary);
 }
 
 NS_IMETHODIMP
-nsContentTreeOwner::ContentShellRemoved(nsIDocShellTreeItem* aContentShell) {
+nsContentTreeOwner::ContentShellRemoved(nsIDocShellTreeItem153* aContentShell) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->ContentShellRemoved(aContentShell);
 }
 
 NS_IMETHODIMP
-nsContentTreeOwner::GetPrimaryContentShell(nsIDocShellTreeItem** aShell) {
+nsContentTreeOwner::GetPrimaryContentShell(nsIDocShellTreeItem153** aShell) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->GetPrimaryContentShell(aShell);
 }
@@ -185,7 +186,7 @@ nsContentTreeOwner::SetRootShellSize(int32_t aWidth, int32_t aHeight) {
   return mAppWindow->SetRootShellSize(aWidth, aHeight);
 }
 
-NS_IMETHODIMP nsContentTreeOwner::SizeShellTo(nsIDocShellTreeItem* aShellItem,
+NS_IMETHODIMP nsContentTreeOwner::SizeShellTo(nsIDocShellTreeItem153* aShellItem,
                                               int32_t aCX, int32_t aCY) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->SizeShellTo(aShellItem, aCX, aCY);
@@ -492,10 +493,10 @@ nsContentTreeOwner::ProvideWindow(
   }
 
 #ifdef DEBUG
-  nsCOMPtr<nsIDocShell> docshell = parent->GetDocShell();
-  nsCOMPtr<nsIDocShellTreeOwner> parentOwner = do_GetInterface(docshell);
+  nsCOMPtr<nsIDocShell153> docshell = parent->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeOwner153> parentOwner = do_GetInterface(docshell);
   NS_ASSERTION(
-      SameCOMIdentity(parentOwner, static_cast<nsIDocShellTreeOwner*>(this)),
+      SameCOMIdentity(parentOwner, static_cast<nsIDocShellTreeOwner153*>(this)),
       "Parent from wrong docshell tree?");
 #endif
 
@@ -612,7 +613,7 @@ nsContentTreeOwner::Blur() {
 
   // change focus to the window we just found
   if (appWindow) {
-    nsCOMPtr<nsIDocShell> docshell;
+    nsCOMPtr<nsIDocShell153> docshell;
     appWindow->GetDocShell(getter_AddRefs(docshell));
     if (!docshell) {
       return NS_OK;

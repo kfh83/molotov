@@ -19,22 +19,22 @@ const LOG = {
     [Ci.nsIWebProgressListener.STATE_BLOCKED_TRACKING_CONTENT, true, 1],
   ],
   "https://2.example.com": [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT, true, 1],
   ],
   "https://3.example.com": [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_CRYPTOMINING_CONTENT, true, 2],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_CRYPTOMINING_CONTENT, true, 2],
   ],
   "https://4.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, true, 3],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, true, 3],
   ],
   "https://5.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, true, 1],
   ],
   // Cookie blocked for other reason, then identified as a tracker
   "https://6.example.com": [
     [
-      Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL |
-        Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL |
+        Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
       true,
       4,
     ],

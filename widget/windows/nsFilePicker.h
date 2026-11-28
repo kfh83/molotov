@@ -18,7 +18,7 @@
 #undef LogSeverity  // SetupAPI.h #defines this as DWORD
 
 class nsIFile;
-class nsILoadContext;
+class nsILoadContext153;
 class nsISimpleEnumerator;
 
 namespace mozilla {

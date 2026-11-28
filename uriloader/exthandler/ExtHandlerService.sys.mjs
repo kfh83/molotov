@@ -46,6 +46,7 @@ HandlerService.prototype = {
   QueryInterface: ChromeUtils.generateQI([
     "nsISupportsWeakReference",
     "nsIHandlerService",
+    "nsIHandlerService153",
     "nsIObserver",
   ]),
 

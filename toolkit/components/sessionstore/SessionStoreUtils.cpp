@@ -73,7 +73,7 @@ void SessionStoreUtils::ForEachNonDynamicChildFrame(
     return;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = aWindow.get()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aWindow.get()->GetDocShell();
   if (!docShell) {
     aRv.Throw(NS_ERROR_FAILURE);
     return;
@@ -86,7 +86,7 @@ void SessionStoreUtils::ForEachNonDynamicChildFrame(
   }
 
   for (int32_t i = 0; i < length; ++i) {
-    nsCOMPtr<nsIDocShellTreeItem> item;
+    nsCOMPtr<nsIDocShellTreeItem153> item;
     docShell->GetInProcessChildAt(i, getter_AddRefs(item));
     if (!item) {
       aRv.Throw(NS_ERROR_FAILURE);
@@ -108,7 +108,7 @@ void SessionStoreUtils::ForEachNonDynamicChildFrame(
 
 /* static */
 void SessionStoreUtils::CollectDocShellCapabilities(const GlobalObject& aGlobal,
-                                                    nsIDocShell* aDocShell,
+                                                    nsIDocShell153* aDocShell,
                                                     nsCString& aRetVal) {
   bool allow;
 
@@ -139,7 +139,7 @@ void SessionStoreUtils::CollectDocShellCapabilities(const GlobalObject& aGlobal,
 
 /* static */
 void SessionStoreUtils::RestoreDocShellCapabilities(
-    nsIDocShell* aDocShell, const nsCString& aDisallowCapabilities) {
+    nsIDocShell153* aDocShell, const nsCString& aDisallowCapabilities) {
   aDocShell->SetAllowMetaRedirects(true);
   aDocShell->SetAllowSubframes(true);
   aDocShell->SetAllowImages(true);
@@ -1543,7 +1543,7 @@ already_AddRefed<Promise> SessionStoreUtils::InitializeRestore(
     return nullptr;
   }
 
-  nsCOMPtr<nsISHistory> shistory = aContext.GetSessionHistory();
+  nsCOMPtr<nsISHistory153> shistory = aContext.GetSessionHistory();
   MOZ_DIAGNOSTIC_ASSERT(shistory);
   shistory->ReloadCurrentEntry();
 
@@ -1552,7 +1552,7 @@ already_AddRefed<Promise> SessionStoreUtils::InitializeRestore(
 
 /* static */
 void SessionStoreUtils::RestoreDocShellState(
-    nsIDocShell* aDocShell, const DocShellRestoreState& aState) {
+    nsIDocShell153* aDocShell, const DocShellRestoreState& aState) {
   if (aDocShell) {
     nsCOMPtr<nsIURI> currentUri;
     nsDocShell::Cast(aDocShell)->GetCurrentURI(getter_AddRefs(currentUri));

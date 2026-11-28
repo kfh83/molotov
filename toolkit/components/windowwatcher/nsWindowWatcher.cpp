@@ -349,7 +349,7 @@ struct SizeSpec {
   }
 };
 
-static void SizeOpenedWindow(nsIDocShellTreeOwner* aTreeOwner,
+static void SizeOpenedWindow(nsIDocShellTreeOwner153* aTreeOwner,
                              mozIDOMWindowProxy* aParent, bool aIsCallerChrome,
                              const SizeSpec&);
 static SizeSpec CalcSizeSpec(const WindowFeatures&, bool aHasChromeParent,
@@ -386,7 +386,7 @@ nsWindowWatcher::OpenWindow2(
 
 // This static function checks if the aDocShell uses an UserContextId equal to
 // the userContextId of subjectPrincipal, if not null.
-static bool CheckUserContextCompatibility(nsIDocShell* aDocShell) {
+static bool CheckUserContextCompatibility(nsIDocShell153* aDocShell) {
   MOZ_ASSERT(aDocShell);
 
   uint32_t userContextId =
@@ -461,7 +461,7 @@ nsresult nsWindowWatcher::CreateChromeWindow(nsIWebBrowserChrome* aParentChrome,
  *        this function is a no-op.
  */
 static void MaybeDisablePersistence(const SizeSpec& aSizeSpec,
-                                    nsIDocShellTreeOwner* aTreeOwner) {
+                                    nsIDocShellTreeOwner153* aTreeOwner) {
   if (!aTreeOwner) {
     return;
   }
@@ -525,7 +525,7 @@ nsWindowWatcher::OpenWindowWithRemoteTab(
     return NS_ERROR_UNEXPECTED;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> parentTreeOwner =
+  nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner =
       parentWindowOuter->GetTreeOwner();
   if (NS_WARN_IF(!parentTreeOwner)) {
     return NS_ERROR_UNEXPECTED;
@@ -572,19 +572,19 @@ nsWindowWatcher::OpenWindowWithRemoteTab(
     return NS_ERROR_UNEXPECTED;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> chromeTreeItem =
+  nsCOMPtr<nsIDocShellTreeItem153> chromeTreeItem =
       do_GetInterface(newWindowChrome);
   if (NS_WARN_IF(!chromeTreeItem)) {
     return NS_ERROR_UNEXPECTED;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> chromeTreeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> chromeTreeOwner;
   chromeTreeItem->GetTreeOwner(getter_AddRefs(chromeTreeOwner));
   if (NS_WARN_IF(!chromeTreeOwner)) {
     return NS_ERROR_UNEXPECTED;
   }
 
-  nsCOMPtr<nsILoadContext> chromeContext = do_QueryInterface(chromeTreeItem);
+  nsCOMPtr<nsILoadContext153> chromeContext = do_QueryInterface(chromeTreeItem);
   if (NS_WARN_IF(!chromeContext)) {
     return NS_ERROR_UNEXPECTED;
   }
@@ -673,7 +673,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
 
   uint32_t chromeFlags;
   nsAutoString name;  // local copy of aName, voided if unspecified
-  nsCOMPtr<nsIDocShellTreeOwner>
+  nsCOMPtr<nsIDocShellTreeOwner153>
       parentTreeOwner;               // from the parent window, if any
   RefPtr<BrowsingContext> targetBC;  // from the new window
 
@@ -723,7 +723,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
 
   RefPtr<BrowsingContext> parentBC(
       parentOuterWin ? parentOuterWin->GetBrowsingContext() : nullptr);
-  nsCOMPtr<nsIDocShell> parentDocShell(parentBC ? parentBC->GetDocShell()
+  nsCOMPtr<nsIDocShell153> parentDocShell(parentBC ? parentBC->GetDocShell()
                                                 : nullptr);
   RefPtr<Document> parentDoc(parentOuterWin ? parentOuterWin->GetDoc()
                                             : nullptr);
@@ -1001,7 +1001,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
             aLoadState, &windowIsNew, getter_AddRefs(targetBC));
 
         if (NS_SUCCEEDED(rv) && targetBC) {
-          nsCOMPtr<nsIDocShell> newDocShell = targetBC->GetDocShell();
+          nsCOMPtr<nsIDocShell153> newDocShell = targetBC->GetDocShell();
 
           // If this is a new window, but it's incompatible with the current
           // userContextId, we ignore it and we pretend that nothing has been
@@ -1111,7 +1111,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
             an nsIDOMWindow (primary content shell). But in that case, it'll
             be able to hand over an nsIDocShellTreeItem directly. */
         nsCOMPtr<nsPIDOMWindowOuter> newWindow(do_GetInterface(newChrome));
-        nsCOMPtr<nsIDocShellTreeItem> newDocShellItem;
+        nsCOMPtr<nsIDocShellTreeItem153> newDocShellItem;
         if (newWindow) {
           newDocShellItem = newWindow->GetDocShell();
         }
@@ -1210,7 +1210,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
   *aResult = do_AddRef(targetBC).take();
 
   if (isNewToplevelWindow) {
-    nsCOMPtr<nsIDocShellTreeOwner> newTreeOwner;
+    nsCOMPtr<nsIDocShellTreeOwner153> newTreeOwner;
     targetDocShell->GetTreeOwner(getter_AddRefs(newTreeOwner));
     MaybeDisablePersistence(sizeSpec, newTreeOwner);
     SizeOpenedWindow(newTreeOwner, aParent, isCallerChrome, sizeSpec);
@@ -1436,9 +1436,9 @@ nsresult nsWindowWatcher::OpenWindowInternal(
   }
 
   if (loadState) {
-    uint32_t loadFlags = nsIWebNavigation::LOAD_FLAGS_NONE;
+    uint32_t loadFlags = nsIWebNavigation153::LOAD_FLAGS_NONE;
     if (windowIsNew) {
-      loadFlags |= nsIWebNavigation::LOAD_FLAGS_FIRST_LOAD;
+      loadFlags |= nsIWebNavigation153::LOAD_FLAGS_FIRST_LOAD;
 
       // Per spec, the explicit navigation to about:blank after the initial
       // about:blank document in a new window does not occur, so there is no
@@ -1449,7 +1449,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
       // This isn't set for chrome windows, as an about:blank chrome document
       // needs to inherit its principal from its opener.
       if (aForceNoOpener && !windowTypeIsChrome) {
-        loadFlags |= nsIWebNavigation::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL;
+        loadFlags |= nsIWebNavigation153::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL;
       }
     }
     loadState->SetLoadFlags(loadFlags);
@@ -1462,7 +1462,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
   if (windowIsModal) {
     NS_ENSURE_TRUE(targetDocShell, NS_ERROR_NOT_IMPLEMENTED);
 
-    nsCOMPtr<nsIDocShellTreeOwner> newTreeOwner;
+    nsCOMPtr<nsIDocShellTreeOwner153> newTreeOwner;
     targetDocShell->GetTreeOwner(getter_AddRefs(newTreeOwner));
     nsCOMPtr<nsIWebBrowserChrome> newChrome(do_GetInterface(newTreeOwner));
 
@@ -2294,7 +2294,7 @@ SizeSpec CalcSizeSpec(const WindowFeatures& aFeatures, bool aHasChromeParent,
    @param aSizeSpec
           The size that the new window should be.
 */
-static void SizeOpenedWindow(nsIDocShellTreeOwner* aTreeOwner,
+static void SizeOpenedWindow(nsIDocShellTreeOwner153* aTreeOwner,
                              mozIDOMWindowProxy* aParent, bool aIsCallerChrome,
                              const SizeSpec& aSizeSpec) {
   // We should only be sizing top-level windows if we're in the parent

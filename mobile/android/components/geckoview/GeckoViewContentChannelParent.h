@@ -27,7 +27,7 @@ class GeckoViewContentChannelParent final
   NS_DECL_NSIINTERFACEREQUESTOR
 
   GeckoViewContentChannelParent(dom::BrowserParent* aIframeEmbedding,
-                                nsILoadContext* aLoadContext);
+                                nsILoadContext153* aLoadContext);
 
   bool Init(const GeckoViewContentChannelArgs& aArgs);
 
@@ -42,7 +42,7 @@ class GeckoViewContentChannelParent final
   bool Init(const GeckoViewContentChannelConnectArgs& aArgs);
 
   nsCOMPtr<nsIChannel> mChannel;
-  nsCOMPtr<nsILoadContext> mLoadContext;
+  nsCOMPtr<nsILoadContext153> mLoadContext;
   RefPtr<dom::BrowserParent> mBrowserParent;
 };
 

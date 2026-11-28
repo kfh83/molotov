@@ -706,7 +706,7 @@ already_AddRefed<Promise> Clipboard::Write(
     return p.forget();
   }
 
-  nsCOMPtr<nsILoadContext> context = doc->GetLoadContext();
+  nsCOMPtr<nsILoadContext153> context = doc->GetLoadContext();
   if (!context) {
     p->MaybeRejectWithUndefined();
     return p.forget();

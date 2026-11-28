@@ -2196,7 +2196,7 @@ void CanvasRenderingContext2D::ReturnTarget(bool aForceReset) {
 
 NS_IMETHODIMP
 CanvasRenderingContext2D::InitializeWithDrawTarget(
-    nsIDocShell* aShell, NotNull<gfx::DrawTarget*> aTarget) {
+    nsIDocShell153* aShell, NotNull<gfx::DrawTarget*> aTarget) {
   if (NS_WARN_IF(!AddShutdownObserver())) {
     return NS_ERROR_FAILURE;
   }
@@ -6435,7 +6435,7 @@ void CanvasRenderingContext2D::DrawWindow(nsGlobalWindowInner& aWindow,
   MOZ_ASSERT(IsTargetValid());
 
   RefPtr<nsPresContext> presContext;
-  nsIDocShell* docshell = aWindow.GetDocShell();
+  nsIDocShell153* docshell = aWindow.GetDocShell();
   if (docshell) {
     presContext = docshell->GetPresContext();
   }

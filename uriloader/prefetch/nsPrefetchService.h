@@ -27,14 +27,21 @@ class nsIReferrerInfo;
 //-----------------------------------------------------------------------------
 
 class nsPrefetchService final : public nsIPrefetchService,
-                                public nsIWebProgressListener,
+                                public nsIPrefetchService153,
+                                public nsIWebProgressListener153,
                                 public nsIObserver,
                                 public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPREFETCHSERVICE
+  NS_DECL_NSIPREFETCHSERVICE153
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
   NS_DECL_NSIOBSERVER
+
+  // nsIPrefetchService (52): a referrer URI and an nsIDOMNode source.
+  NS_IMETHOD PrefetchURI(nsIURI* aURI, nsIURI* aReferrerURI,
+                         nsIDOMNode* aSource, bool aExplicit) override;
+  NS_IMETHOD CancelPrefetchURI(nsIURI* aURI, nsIDOMNode* aSource) override;
 
   nsPrefetchService();
 

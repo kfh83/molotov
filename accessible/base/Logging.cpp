@@ -101,25 +101,25 @@ static void LogDocURI(dom::Document* aDocumentNode) {
 
 static void LogDocShellState(dom::Document* aDocumentNode) {
   printf("docshell busy: ");
-  nsCOMPtr<nsIDocShell> docShell = aDocumentNode->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aDocumentNode->GetDocShell();
   if (!docShell) {
     printf("null docshell");
     return;
   }
 
   nsAutoCString docShellBusy;
-  nsIDocShell::BusyFlags busyFlags = nsIDocShell::BUSY_FLAGS_NONE;
+  nsIDocShell153::BusyFlags busyFlags = nsIDocShell153::BUSY_FLAGS_NONE;
   docShell->GetBusyFlags(&busyFlags);
-  if (busyFlags == nsIDocShell::BUSY_FLAGS_NONE) {
+  if (busyFlags == nsIDocShell153::BUSY_FLAGS_NONE) {
     printf("'none'");
   }
-  if (busyFlags & nsIDocShell::BUSY_FLAGS_BUSY) {
+  if (busyFlags & nsIDocShell153::BUSY_FLAGS_BUSY) {
     printf("'busy'");
   }
-  if (busyFlags & nsIDocShell::BUSY_FLAGS_BEFORE_PAGE_LOAD) {
+  if (busyFlags & nsIDocShell153::BUSY_FLAGS_BEFORE_PAGE_LOAD) {
     printf(", 'before page load'");
   }
-  if (busyFlags & nsIDocShell::BUSY_FLAGS_PAGE_LOADING) {
+  if (busyFlags & nsIDocShell153::BUSY_FLAGS_PAGE_LOADING) {
     printf(", 'page loading'");
   }
 }
@@ -135,14 +135,14 @@ static void LogDocType(dom::Document* aDocumentNode) {
 
 static void LogDocShellTree(dom::Document* aDocumentNode) {
   if (aDocumentNode->IsActive()) {
-    nsCOMPtr<nsIDocShellTreeItem> treeItem(aDocumentNode->GetDocShell());
+    nsCOMPtr<nsIDocShellTreeItem153> treeItem(aDocumentNode->GetDocShell());
     if (!treeItem) {
       printf("in-process docshell hierarchy, null docshell;");
       return;
     }
-    nsCOMPtr<nsIDocShellTreeItem> parentTreeItem;
+    nsCOMPtr<nsIDocShellTreeItem153> parentTreeItem;
     treeItem->GetInProcessParent(getter_AddRefs(parentTreeItem));
-    nsCOMPtr<nsIDocShellTreeItem> rootTreeItem;
+    nsCOMPtr<nsIDocShellTreeItem153> rootTreeItem;
     treeItem->GetInProcessRootTreeItem(getter_AddRefs(rootTreeItem));
     printf(
         "in-process docshell hierarchy, parent: %p, root: %p, "
@@ -244,7 +244,7 @@ static void LogDocInfo(dom::Document* aDocumentNode, DocAccessible* aDocument) {
   }
 }
 
-static void LogShellLoadType(nsIDocShell* aDocShell) {
+static void LogShellLoadType(nsIDocShell153* aDocShell) {
   printf("load type: ");
 
   uint32_t loadType = 0;
@@ -467,7 +467,7 @@ void logging::DocLoad(const char* aMsg, nsIWebProgress* aWebProgress,
 
   LogDocInfo(documentNode, document);
 
-  nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
   printf("\n    ");
   LogShellLoadType(docShell);
   printf("\n");

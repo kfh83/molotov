@@ -1056,7 +1056,7 @@ auto nsFilePicker::ComputeFallbackSavePath() const -> FallbackResult {
   {
     // try to query the helper service for the preferred downloads directory
     nsresult rv;
-    nsCOMPtr<nsIExternalHelperAppService> svc =
+    nsCOMPtr<nsIExternalHelperAppService153> svc =
         do_GetService(NS_EXTERNALHELPERAPPSERVICE_CONTRACTID, &rv);
     MOZ_TRY(rv);
 

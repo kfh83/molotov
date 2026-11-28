@@ -107,7 +107,7 @@ add_task(async _ => {
       ["dom.serviceWorkers.testing.enabled", true],
     ],
     expectedBlockingNotifications:
-      Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications,
     runInPrivateWindow: false,
     iframeSandbox: "allow-scripts allow-same-origin",
     accessRemoval: null,

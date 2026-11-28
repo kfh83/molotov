@@ -5,7 +5,7 @@ const URL = "http://example.com/browser_switch_remoteness_";
 function countHistoryEntries(browser, expected) {
   return SpecialPowers.spawn(browser, [{ expected }], async function (args) {
     let webNavigation = docShell.QueryInterface(Ci.nsIWebNavigation);
-    let history = webNavigation.sessionHistory;
+    let history = webNavigation.sessionHistory153;
     Assert.equal(
       history && history.count,
       args.expected,

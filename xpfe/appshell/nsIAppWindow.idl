@@ -18,7 +18,9 @@
 %}
 
 interface nsIDocShell;
+interface nsIDocShell153;
 interface nsIDocShellTreeItem;
+interface nsIDocShellTreeItem153;
 interface nsIXULBrowserWindow;
 interface nsIRemoteTab;
 interface mozIDOMWindowProxy;
@@ -33,7 +35,7 @@ interface nsIAppWindow : nsISupports
   /**
    * The docshell owning the XUL for this window.
    */
-  readonly attribute nsIDocShell docShell;
+  readonly attribute nsIDocShell153 docShell;
 
   /**
    * Indicates if this window is instrinsically sized.
@@ -48,7 +50,7 @@ interface nsIAppWindow : nsISupports
    * Or down the road any other object that supports being a DocShellTreeItem
    * Query accordingly to determine the capabilities.
    */
-  readonly attribute nsIDocShellTreeItem primaryContentShell;
+  readonly attribute nsIDocShellTreeItem153 primaryContentShell;
 
   /**
    * In multiprocess case we may not have primaryContentShell but

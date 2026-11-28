@@ -34,7 +34,7 @@ add_task(async function purge_keeps_current_without_hang() {
   await TestUtils.waitForCondition(() => sh.count < 3, "history was purged");
   Assert.greaterOrEqual(sh.count, 1, "the current entry was kept");
   is(
-    sh.getEntryAtIndex(sh.index).URI.spec,
+    sh.getEntryAtIndex153(sh.index).URI.spec,
     URL_ORG,
     "kept the page the user was viewing"
   );

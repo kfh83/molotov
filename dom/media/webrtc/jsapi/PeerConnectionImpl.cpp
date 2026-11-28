@@ -342,7 +342,7 @@ bool IsPrivateBrowsing(nsPIDOMWindowInner* aWindow) {
     return false;
   }
 
-  nsILoadContext* loadContext = doc->GetLoadContext();
+  nsILoadContext153* loadContext = doc->GetLoadContext();
   return loadContext && loadContext->UsePrivateBrowsing();
 }
 

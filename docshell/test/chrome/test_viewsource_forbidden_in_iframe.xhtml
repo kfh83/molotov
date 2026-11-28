@@ -46,7 +46,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=624883
           }
 
           aWebProgress.removeProgressListener(progressListener,
-                                              Ci.nsIWebProgress.NOTIFY_ALL);
+                                              Ci.nsIWebProgress153.NOTIFY_ALL);
           var matchArray = /about:neterror\?.*&d=([^&]*)/.exec(documentURI);
           if (!matchArray) {
             reject("no network error message found in URI")

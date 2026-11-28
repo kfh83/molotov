@@ -76,7 +76,7 @@ nsTypeAheadFind::~nsTypeAheadFind() {
   }
 }
 
-nsresult nsTypeAheadFind::Init(nsIDocShell* aDocShell) {
+nsresult nsTypeAheadFind::Init(nsIDocShell153* aDocShell) {
   nsCOMPtr<nsIPrefBranch> prefInternal(
       do_GetService(NS_PREFSERVICE_CONTRACTID));
 
@@ -166,7 +166,7 @@ nsTypeAheadFind::GetMatchDiacritics(bool* matchDiacritics) {
 }
 
 NS_IMETHODIMP
-nsTypeAheadFind::SetDocShell(nsIDocShell* aDocShell) {
+nsTypeAheadFind::SetDocShell(nsIDocShell153* aDocShell) {
   mDocShell = do_GetWeakReference(aDocShell);
 
   mWebBrowserFind = do_GetInterface(aDocShell);
@@ -282,17 +282,17 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
         nsISelectionController::SELECTION_NORMAL);
   }
 
-  nsCOMPtr<nsIDocShell> startingDocShell(presContext->GetDocShell());
+  nsCOMPtr<nsIDocShell153> startingDocShell(presContext->GetDocShell());
   NS_ASSERTION(
       startingDocShell,
       "Bug 175321 Crashes with Type Ahead Find [@ nsTypeAheadFind::FindItNow]");
   if (!startingDocShell) return NS_ERROR_FAILURE;
 
-  nsCOMPtr<nsIDocShell> currentDocShell;
+  nsCOMPtr<nsIDocShell153> currentDocShell;
   nsCOMPtr<nsISupports> currentContainer;
-  nsCOMPtr<nsIDocShellTreeItem> rootContentTreeItem;
-  nsCOMPtr<nsIDocShell> rootContentDocShell;
-  typedef nsTArray<RefPtr<nsIDocShell>> DocShells;
+  nsCOMPtr<nsIDocShellTreeItem153> rootContentTreeItem;
+  nsCOMPtr<nsIDocShell153> rootContentDocShell;
+  typedef nsTArray<RefPtr<nsIDocShell153>> DocShells;
   DocShells docShells;
   DocShells::const_iterator it, it_end;
   if (!aDontIterateFrames) {
@@ -307,7 +307,7 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
     if (!rootContentDocShell) return NS_ERROR_FAILURE;
 
     rootContentDocShell->GetAllDocShellsInSubtree(
-        nsIDocShellTreeItem::typeContent, nsIDocShell::ENUMERATE_FORWARDS,
+        nsIDocShellTreeItem153::typeContent, nsIDocShell153::ENUMERATE_FORWARDS,
         docShells);
 
     // Default: can start at the current document
@@ -434,9 +434,9 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
           nsresult rv = fm->GetFocusedWindow(getter_AddRefs(focusedWindow));
           if (NS_SUCCEEDED(rv) && focusedWindow) {
             auto* fwPI = nsPIDOMWindowOuter::From(focusedWindow);
-            nsCOMPtr<nsIDocShellTreeItem> fwTreeItem(fwPI->GetDocShell());
+            nsCOMPtr<nsIDocShellTreeItem153> fwTreeItem(fwPI->GetDocShell());
             if (NS_SUCCEEDED(rv)) {
-              nsCOMPtr<nsIDocShellTreeItem> fwRootTreeItem;
+              nsCOMPtr<nsIDocShellTreeItem153> fwRootTreeItem;
               rv = fwTreeItem->GetInProcessSameTypeRootTreeItem(
                   getter_AddRefs(fwRootTreeItem));
               if (NS_SUCCEEDED(rv) && fwRootTreeItem == rootContentTreeItem)
@@ -570,7 +570,7 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
 
       // Reached last doc shell, loop around back to first doc shell
       rootContentDocShell->GetAllDocShellsInSubtree(
-          nsIDocShellTreeItem::typeContent, nsIDocShell::ENUMERATE_FORWARDS,
+          nsIDocShellTreeItem153::typeContent, nsIDocShell153::ENUMERATE_FORWARDS,
           docShells);
       it = docShells.begin();
       it_end = docShells.end();
@@ -645,7 +645,7 @@ nsresult nsTypeAheadFind::GetSearchContainers(
   *aPresShell = nullptr;
   *aPresContext = nullptr;
 
-  nsCOMPtr<nsIDocShell> docShell(do_QueryInterface(aContainer));
+  nsCOMPtr<nsIDocShell153> docShell(do_QueryInterface(aContainer));
   if (!docShell) return NS_ERROR_FAILURE;
 
   RefPtr<PresShell> presShell = docShell->GetPresShell();
@@ -1105,7 +1105,7 @@ already_AddRefed<Document> nsTypeAheadFind::GetDocument() {
   // Otherwise fall back to the document from which we were initialized (the one
   // from mDocShell).
   mDocument = nullptr;
-  nsCOMPtr<nsIDocShell> ds = do_QueryReferent(mDocShell);
+  nsCOMPtr<nsIDocShell153> ds = do_QueryReferent(mDocShell);
   if (!ds) {
     return nullptr;
   }

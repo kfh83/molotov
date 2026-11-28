@@ -161,13 +161,13 @@ class SHListener {
         OnHistoryReplaceEntry: () => {},
 
         QueryInterface: ChromeUtils.generateQI([
-          "nsISHistoryListener",
+          "nsISHistoryListener153",
           "nsISupportsWeakReference",
         ]),
       };
 
       function finish() {
-        history.removeSHistoryListener(listener);
+        history.removeSHistoryListener153(listener);
         resolve();
       }
       switch (event) {
@@ -191,7 +191,7 @@ class SHListener {
           break;
       }
 
-      history.addSHistoryListener(listener);
+      history.addSHistoryListener153(listener);
     });
   }
 }

@@ -114,23 +114,23 @@ nsWebBrowserFind::FindNext(bool* aResult) {
     return NS_OK;
   }
 
-  nsIDocShell* rootDocShell = rootFrame->GetDocShell();
+  nsIDocShell153* rootDocShell = rootFrame->GetDocShell();
   if (!rootDocShell) {
     return NS_ERROR_FAILURE;
   }
 
-  auto enumDirection = mFindBackwards ? nsIDocShell::ENUMERATE_BACKWARDS
-                                      : nsIDocShell::ENUMERATE_FORWARDS;
+  auto enumDirection = mFindBackwards ? nsIDocShell153::ENUMERATE_BACKWARDS
+                                      : nsIDocShell153::ENUMERATE_FORWARDS;
 
-  nsTArray<RefPtr<nsIDocShell>> docShells;
-  rv = rootDocShell->GetAllDocShellsInSubtree(nsIDocShellTreeItem::typeAll,
+  nsTArray<RefPtr<nsIDocShell153>> docShells;
+  rv = rootDocShell->GetAllDocShellsInSubtree(nsIDocShellTreeItem153::typeAll,
                                               enumDirection, docShells);
   if (NS_FAILED(rv)) {
     return rv;
   }
 
   // remember where we started
-  nsCOMPtr<nsIDocShellTreeItem> startingItem = searchFrame->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> startingItem = searchFrame->GetDocShell();
 
   // XXX We should avoid searching in frameset documents here.
   // We also need to honour mSearchSubFrames and mSearchParentFrames.
@@ -173,7 +173,7 @@ nsWebBrowserFind::FindNext(bool* aResult) {
 
   // because nsISimpleEnumerator is bad and isn't resettable, I have to
   // make a new one
-  rv = rootDocShell->GetAllDocShellsInSubtree(nsIDocShellTreeItem::typeAll,
+  rv = rootDocShell->GetAllDocShellsInSubtree(nsIDocShellTreeItem153::typeAll,
                                               enumDirection, docShells);
   if (NS_FAILED(rv)) {
     return rv;

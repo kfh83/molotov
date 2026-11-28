@@ -40,7 +40,8 @@ using mozilla::widget::SetDesktopImage;
 #define SAFARI_BUNDLE_IDENTIFIER "com.apple.Safari"
 
 NS_IMPL_ISUPPORTS(nsMacShellService, nsIMacShellService, nsIShellService,
-                  nsIToolkitShellService, nsIWebProgressListener)
+                  nsIToolkitShellService, nsIWebProgressListener,
+                  nsIWebProgressListener153)
 
 NS_IMETHODIMP
 nsMacShellService::IsDefaultBrowser(bool aForAllTypes,
@@ -161,9 +162,9 @@ nsMacShellService::SetDesktopBackground(Element* aElement, int32_t aPosition,
   wbp->SetPersistFlags(flags);
   wbp->SetProgressListener(this);
 
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   nsCOMPtr<nsISupports> container = aElement->OwnerDoc()->GetContainer();
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(container);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(container);
   if (docShell) {
     loadContext = do_QueryInterface(docShell);
   }

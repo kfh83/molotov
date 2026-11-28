@@ -70,11 +70,11 @@ add_task(async function test_drop_link_marks_previous_entry_interacted() {
 
   let sessionHistory = browser.browsingContext.sessionHistory;
   ok(
-    sessionHistory.getEntryAtIndex(0).hasUserInteraction,
+    sessionHistory.getEntryAtIndex153(0).hasUserInteraction,
     "entry replaced by the drop is marked as having had user interaction"
   );
   ok(
-    !sessionHistory.getEntryAtIndex(1).hasUserInteraction,
+    !sessionHistory.getEntryAtIndex153(1).hasUserInteraction,
     "newly created entry from the drop is not marked as user-interacted"
   );
 

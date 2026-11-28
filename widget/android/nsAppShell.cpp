@@ -624,7 +624,7 @@ nsAppShell::Observe(nsISupports* aSubject, const char* aTopic,
   } else if (!strcmp(aTopic, "geckoview-content-global-transferred")) {
     // We're transferring to a new GeckoEditableParent, so notify the
     // existing GeckoEditableChild instance associated with the docshell.
-    nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aSubject);
+    nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aSubject);
     widget::GeckoEditableSupport::SetOnBrowserChild(
         dom::BrowserChild::GetFrom(docShell));
   } else {
@@ -733,10 +733,11 @@ already_AddRefed<nsIURI> nsAppShell::ResolveURI(const nsCString& aUriStr) {
     return uri.forget();
   }
 
-  nsCOMPtr<nsIURIFixup> fixup = components::URIFixup::Service();
-  nsCOMPtr<nsIURIFixupInfo> fixupInfo;
+  nsCOMPtr<nsIURIFixup153> fixup = components::URIFixup::Service();
+  nsCOMPtr<nsIURIFixupInfo153> fixupInfo;
   if (fixup &&
-      NS_SUCCEEDED(fixup->GetFixupURIInfo(aUriStr, nsIURIFixup::FIXUP_FLAG_NONE,
+      NS_SUCCEEDED(fixup->GetFixupURIInfo(aUriStr,
+                                          nsIURIFixup153::FIXUP_FLAG_NONE,
                                           getter_AddRefs(fixupInfo))) &&
       NS_SUCCEEDED(fixupInfo->GetPreferredURI(getter_AddRefs(uri)))) {
     return uri.forget();

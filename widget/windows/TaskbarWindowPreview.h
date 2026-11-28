@@ -26,7 +26,7 @@ class TaskbarWindowPreview : public TaskbarPreview,
  public:
   TaskbarWindowPreview(ITaskbarList4* aTaskbar,
                        nsITaskbarPreviewController* aController, HWND aHWND,
-                       nsIDocShell* aShell);
+                       nsIDocShell153* aShell);
   virtual nsresult Init() override;
 
   NS_DECL_ISUPPORTS

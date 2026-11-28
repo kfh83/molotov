@@ -6,6 +6,7 @@
 #include "nsIContentPolicy.idl"
 
 interface nsIURI;
+interface nsIDOMNode;
 interface nsISimpleEnumerator;
 interface nsIReferrerInfo;
 
@@ -18,15 +19,47 @@ interface nsIPrefetchService : nsISupports
      * Enqueue a request to prefetch the specified URI.
      *
      * @param aURI the URI of the document to prefetch
-     * @param aReferrerInfo the referrerInfo of the request
+     * @param aReferrerURI the URI of the referring page
      * @param aSource the DOM node (such as a <link> tag) that requested this
      *        fetch, or null if the prefetch was not requested by a DOM node.
      * @param aExplicit the link element has an explicit prefetch link type
      */
     void prefetchURI(in nsIURI aURI,
-                     in nsIReferrerInfo aReferrerInfo,
-                     in Node aSource,
+                     in nsIURI aReferrerURI,
+                     in nsIDOMNode aSource,
                      in boolean aExplicit);
+
+    /**
+     * Find out if there are any prefetches running or queued
+     */
+    boolean hasMoreElements();
+
+    /**
+     * Cancel prefetch
+     */
+    void cancelPrefetchURI(in nsIURI aURI, in nsIDOMNode aSource);
+};
+
+/**
+ * nsIPrefetchService as later versions declare it.
+ */
+[scriptable, uuid(6908f0d2-5461-453a-8e8d-25ae2063bddc)]
+interface nsIPrefetchService153 : nsISupports
+{
+    /**
+     * Enqueue a request to prefetch the specified URI.
+     *
+     * @param aURI the URI of the document to prefetch
+     * @param aReferrerInfo the referrerInfo of the request
+     * @param aSource the DOM node (such as a <link> tag) that requested this
+     *        fetch, or null if the prefetch was not requested by a DOM node.
+     * @param aExplicit the link element has an explicit prefetch link type
+     */
+    [binaryname(PrefetchURI)]
+    void prefetchURI153(in nsIURI aURI,
+                        in nsIReferrerInfo aReferrerInfo,
+                        in Node aSource,
+                        in boolean aExplicit);
 
     /**
      * Find out if there are any prefetches running or queued

@@ -14,7 +14,7 @@
 #include "nscore.h"           // for NS_IMETHOD, nsresult, etc
 
 class nsCommandManager;
-class nsIDocShell;
+class nsIDocShell153;
 class nsITransaction;
 class nsITransactionManager;
 class nsPIDOMWindowOuter;
@@ -119,7 +119,7 @@ class ComposerCommandsUpdater final : public nsITimerCallback, public nsINamed {
 
   nsCOMPtr<nsITimer> mUpdateTimer;
   nsCOMPtr<nsPIDOMWindowOuter> mDOMWindow;
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
 
   int8_t mDirtyState;
   int8_t mSelectionCollapsed;

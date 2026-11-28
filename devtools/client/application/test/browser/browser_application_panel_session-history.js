@@ -126,9 +126,16 @@ add_task(async function () {
 
   Assert.deepEqual(expectedTerms, actualTerms);
 
-  const entry = sessionHistory.getEntryAtIndex(2).GetChildAt(1);
-  const { URI, title, name, isInBFCache, navigationId, navigationKey, parent } =
-    entry;
+  const entry = sessionHistory.getEntryAtIndex153(2).GetChildAt(1);
+  const {
+    URI,
+    title153: title,
+    name,
+    isInBFCache,
+    navigationId,
+    navigationKey,
+    parent153: parent,
+  } = entry;
 
   const expectedDetails = [
     URI.spec,

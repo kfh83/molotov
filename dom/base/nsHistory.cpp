@@ -187,7 +187,7 @@ void nsHistory::PushOrReplaceState(JSContext* aCx, JS::Handle<JS::Value> aData,
 
   // AddState might run scripts, so we need to hold a strong reference to the
   // docShell here to keep it from going away.
-  nsCOMPtr<nsIDocShell> docShell = win->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = win->GetDocShell();
 
   if (!docShell) {
     aRv.Throw(NS_ERROR_FAILURE);
@@ -237,7 +237,7 @@ void nsHistory::DeltaTraverse(mozilla::Maybe<NotNull<JSContext*>> aCx,
     RefPtr<nsDocShell> docShell = nsDocShell::Cast(win->GetDocShell());
 
     nsresult rv = docShell->ReloadNavigable(WrapNotNull(aCx),
-                                            nsIWebNavigation::LOAD_FLAGS_NONE);
+                                            nsIWebNavigation153::LOAD_FLAGS_NONE);
     if (NS_FAILED(rv)) {
       aRv.Throw(rv);
     }

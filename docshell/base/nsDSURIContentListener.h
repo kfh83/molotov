@@ -66,11 +66,14 @@ class MaybeCloseWindowHelper final : public nsITimerCallback, public nsINamed {
 };
 
 class nsDSURIContentListener final : public nsIURIContentListener,
+                                     public nsIURIContentListener153,
                                      public nsSupportsWeakReference {
   friend class nsDocShell;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
+  // Declares every nsIURIContentListener153 method too; the 153 twin is the
+  // 52 interface without onStartURIOpen.
   NS_DECL_NSIURICONTENTLISTENER
 
  protected:

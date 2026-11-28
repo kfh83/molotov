@@ -91,7 +91,7 @@ WebBrowserPersistLocalDocument::Close() { return NS_OK; }
 
 NS_IMETHODIMP
 WebBrowserPersistLocalDocument::GetIsPrivate(bool* aIsPrivate) {
-  nsCOMPtr<nsILoadContext> privacyContext = mDocument->GetLoadContext();
+  nsCOMPtr<nsILoadContext153> privacyContext = mDocument->GetLoadContext();
   *aIsPrivate = privacyContext && privacyContext->UsePrivateBrowsing();
   return NS_OK;
 }

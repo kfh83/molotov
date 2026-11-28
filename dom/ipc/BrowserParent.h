@@ -35,8 +35,8 @@ class nsDocShellLoadState;
 class nsFrameLoader;
 class nsIBrowser153;
 class nsIContent;
-class nsIDocShell;
-class nsILoadContext;
+class nsIDocShell153;
+class nsILoadContext153;
 class nsIPrincipal;
 class nsIRequest;
 class nsIURI;
@@ -127,7 +127,7 @@ class BrowserParent final : public PBrowserParent,
   static already_AddRefed<BrowserParent> GetBrowserParentFromLayersId(
       layers::LayersId aLayersId);
 
-  static TabId GetTabIdFrom(nsIDocShell* docshell);
+  static TabId GetTabIdFrom(nsIDocShell153* docshell);
 
   const TabId GetTabId() const { return mTabId; }
 
@@ -137,7 +137,7 @@ class BrowserParent final : public PBrowserParent,
 
   void RecomputeProcessPriority();
 
-  already_AddRefed<nsILoadContext> GetLoadContext();
+  already_AddRefed<nsILoadContext153> GetLoadContext();
 
   Element* GetOwnerElement() const { return mFrameElement; }
 

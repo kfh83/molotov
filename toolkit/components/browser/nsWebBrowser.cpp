@@ -31,6 +31,7 @@
 #include "nsILoadContext.h"
 #include "nsComponentManagerUtils.h"
 #include "nsDocShell.h"
+#include "nsDocShell52.h"
 #include "nsServiceManagerUtils.h"
 #include "WindowRenderer.h"
 #include "nsOpenWindowInfo.h"
@@ -130,7 +131,7 @@ nsresult nsWebBrowser::Create(nsIWebBrowserChrome* aContainerWindow,
   // nsIWebProgressListener.
   RefPtr<nsDocShellTreeOwner> docShellTreeOwner = browser->mDocShellTreeOwner;
   (void)docShell->AddProgressListener(docShellTreeOwner,
-                                      nsIWebProgress::NOTIFY_ALL);
+                                      nsIWebProgress153::NOTIFY_ALL);
 
   docShell->SetTreeOwner(docShellTreeOwner);
 
@@ -165,14 +166,19 @@ NS_IMPL_CYCLE_COLLECTION_WEAK(nsWebBrowser, mDocShell)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsWebBrowser)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebBrowser)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowser)
-  NS_INTERFACE_MAP_ENTRY(nsIWebNavigation)
+  NS_INTERFACE_MAP_ENTRY(nsIWebNavigation153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
+                                 new nsWebNavigation52(this))
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
-  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem)
+  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeItem,
+                                 new nsDocShellTreeItem52(this))
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersist)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersist153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsICancelable, nsIWebBrowserPersist)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
 
@@ -294,24 +300,24 @@ nsWebBrowser::GetItemType(int32_t* aItemType) {
 }
 
 NS_IMETHODIMP
-nsWebBrowser::GetInProcessParent(nsIDocShellTreeItem** aParent) {
+nsWebBrowser::GetInProcessParent(nsIDocShellTreeItem153** aParent) {
   *aParent = nullptr;
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsWebBrowser::GetInProcessSameTypeParent(nsIDocShellTreeItem** aParent) {
+nsWebBrowser::GetInProcessSameTypeParent(nsIDocShellTreeItem153** aParent) {
   *aParent = nullptr;
 
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsWebBrowser::GetInProcessRootTreeItem(nsIDocShellTreeItem** aRootTreeItem) {
+nsWebBrowser::GetInProcessRootTreeItem(nsIDocShellTreeItem153** aRootTreeItem) {
   NS_ENSURE_ARG_POINTER(aRootTreeItem);
-  *aRootTreeItem = static_cast<nsIDocShellTreeItem*>(this);
+  *aRootTreeItem = static_cast<nsIDocShellTreeItem153*>(this);
 
-  nsCOMPtr<nsIDocShellTreeItem> parent;
+  nsCOMPtr<nsIDocShellTreeItem153> parent;
   NS_ENSURE_SUCCESS(GetInProcessParent(getter_AddRefs(parent)),
                     NS_ERROR_FAILURE);
   while (parent) {
@@ -326,11 +332,11 @@ nsWebBrowser::GetInProcessRootTreeItem(nsIDocShellTreeItem** aRootTreeItem) {
 
 NS_IMETHODIMP
 nsWebBrowser::GetInProcessSameTypeRootTreeItem(
-    nsIDocShellTreeItem** aRootTreeItem) {
+    nsIDocShellTreeItem153** aRootTreeItem) {
   NS_ENSURE_ARG_POINTER(aRootTreeItem);
-  *aRootTreeItem = static_cast<nsIDocShellTreeItem*>(this);
+  *aRootTreeItem = static_cast<nsIDocShellTreeItem153*>(this);
 
-  nsCOMPtr<nsIDocShellTreeItem> parent;
+  nsCOMPtr<nsIDocShellTreeItem153> parent;
   NS_ENSURE_SUCCESS(GetInProcessSameTypeParent(getter_AddRefs(parent)),
                     NS_ERROR_FAILURE);
   while (parent) {
@@ -368,7 +374,7 @@ nsWebBrowser::GetDomWindow(mozIDOMWindowProxy** aWindow) {
 }
 
 NS_IMETHODIMP
-nsWebBrowser::GetTreeOwner(nsIDocShellTreeOwner** aTreeOwner) {
+nsWebBrowser::GetTreeOwner(nsIDocShellTreeOwner153** aTreeOwner) {
   NS_ENSURE_ARG_POINTER(aTreeOwner);
   *aTreeOwner = nullptr;
   if (mDocShellTreeOwner) {
@@ -383,7 +389,7 @@ nsWebBrowser::GetTreeOwner(nsIDocShellTreeOwner** aTreeOwner) {
 }
 
 NS_IMETHODIMP
-nsWebBrowser::SetTreeOwner(nsIDocShellTreeOwner* aTreeOwner) {
+nsWebBrowser::SetTreeOwner(nsIDocShellTreeOwner153* aTreeOwner) {
   EnsureDocShellTreeOwner();
   return mDocShellTreeOwner->SetTreeOwner(aTreeOwner);
 }
@@ -400,18 +406,18 @@ nsWebBrowser::GetInProcessChildCount(int32_t* aChildCount) {
 }
 
 NS_IMETHODIMP
-nsWebBrowser::AddChild(nsIDocShellTreeItem* aChild) {
+nsWebBrowser::AddChild(nsIDocShellTreeItem153* aChild) {
   return NS_ERROR_UNEXPECTED;
 }
 
 NS_IMETHODIMP
-nsWebBrowser::RemoveChild(nsIDocShellTreeItem* aChild) {
+nsWebBrowser::RemoveChild(nsIDocShellTreeItem153* aChild) {
   return NS_ERROR_UNEXPECTED;
 }
 
 NS_IMETHODIMP
 nsWebBrowser::GetInProcessChildAt(int32_t aIndex,
-                                  nsIDocShellTreeItem** aChild) {
+                                  nsIDocShellTreeItem153** aChild) {
   return NS_ERROR_UNEXPECTED;
 }
 
@@ -636,9 +642,9 @@ nsWebBrowser::OnSecurityChange(nsIWebProgress* aWebProgress,
 NS_IMETHODIMP
 nsWebBrowser::OnContentBlockingEvent(nsIWebProgress* aWebProgress,
                                      nsIRequest* aRequest, uint32_t aEvent) {
-  if (mProgressListener) {
-    return mProgressListener->OnContentBlockingEvent(aWebProgress, aRequest,
-                                                     aEvent);
+  if (nsCOMPtr<nsIWebProgressListener153> listener =
+          do_QueryInterface(mProgressListener)) {
+    return listener->OnContentBlockingEvent(aWebProgress, aRequest, aEvent);
   }
   return NS_OK;
 }
@@ -1045,7 +1051,7 @@ nsWebBrowser::SetTitle(const nsAString& aTitle) {
 void nsWebBrowser::SetDocShell(nsDocShell* aDocShell) {
   // We need to keep the docshell alive while we perform the changes, but we
   // don't need to call any methods on it.
-  nsCOMPtr<nsIDocShell> kungFuDeathGrip(mDocShell);
+  nsCOMPtr<nsIDocShell153> kungFuDeathGrip(mDocShell);
   (void)kungFuDeathGrip;
 
   if (aDocShell) {

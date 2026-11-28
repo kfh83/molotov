@@ -83,7 +83,7 @@ const {
   FIXUP_FLAGS_MAKE_ALTERNATE_URI,
   FIXUP_FLAG_PRIVATE_CONTEXT,
   FIXUP_FLAG_FIX_SCHEME_TYPOS,
-} = Ci.nsIURIFixup;
+} = Ci.nsIURIFixup153;
 
 const COMMON_PROTOCOLS = ["http", "https", "file"];
 
@@ -263,7 +263,7 @@ URIFixup.prototype = {
     return FIXUP_FLAG_FIX_SCHEME_TYPOS;
   },
 
-  getFixupURIInfo(uriString, fixupFlags = FIXUP_FLAG_NONE) {
+  getFixupURIInfo153(uriString, fixupFlags = FIXUP_FLAG_NONE) {
     let isPrivateContext = fixupFlags & FIXUP_FLAG_PRIVATE_CONTEXT;
     let untrimmedURIString = uriString;
 
@@ -477,7 +477,7 @@ URIFixup.prototype = {
     return fixupFlags;
   },
 
-  keywordToURI(keyword, isPrivateContext) {
+  keywordToURI153(keyword, isPrivateContext) {
     if (Services.appinfo.processType == Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT) {
       // There's no search service in the content process, thus all the calls
       // from it that care about keywords conversion should go through the
@@ -640,8 +640,92 @@ URIFixup.prototype = {
     return lazy.externalProtocolService.externalProtocolHandlerExists(scheme);
   },
 
+  // nsIURIFixup as declared in Firefox 52.
+
+  createExposableURI(uri) {
+    if (!uri) {
+      throw new Components.Exception("", Cr.NS_ERROR_INVALID_POINTER);
+    }
+    let isWyciwyg = uri.schemeIs("wyciwyg");
+    let userPass = "";
+    try {
+      userPass = uri.userPass;
+    } catch (ex) {}
+
+    // Most of the time we can just return the URI.
+    if (!isWyciwyg && !userPass) {
+      return uri;
+    }
+
+    if (isWyciwyg) {
+      // The path is of the form "//123/http://foo/bar", with a variable number
+      // of digits. The "real" URL starts after the first '/' found from the
+      // third character on.
+      let path = uri.spec.substring(uri.scheme.length + 1);
+      if (path.length <= 2) {
+        throw new Components.Exception("", Cr.NS_ERROR_FAILURE);
+      }
+      let slashIndex = path.indexOf("/", 2);
+      if (slashIndex == -1) {
+        throw new Components.Exception("", Cr.NS_ERROR_FAILURE);
+      }
+      uri = Services.io.newURI(path.substring(slashIndex + 1));
+    }
+
+    // Hide user:pass unless overridden by pref.
+    if (Services.prefs.getBoolPref("browser.fixup.hide_user_pass", true)) {
+      uri = uri.mutate().setUserPass("").finalize();
+    }
+    return uri;
+  },
+
+  createFixupURI(uriText, fixupFlags, postData) {
+    return this.getFixupURIInfo(uriText, fixupFlags, postData).preferredURI;
+  },
+
+  getFixupURIInfo(uriText, fixupFlags, postData) {
+    if (!uriText) {
+      throw new Components.Exception("", Cr.NS_ERROR_INVALID_ARG);
+    }
+    // 52 had no private context flag; its bit was unused.
+    let info = this.getFixupURIInfo153(
+      uriText,
+      fixupFlags & ~FIXUP_FLAG_PRIVATE_CONTEXT
+    );
+    if (postData) {
+      postData.value = info.postData;
+    }
+    return info;
+  },
+
+  keywordToURI(keyword, postData) {
+    if (postData) {
+      postData.value = null;
+    }
+    let info = this.keywordToURI153(keyword, false);
+    if (!info.preferredURI) {
+      // Out of options: no search engine took the keyword.
+      throw new Components.Exception("", Cr.NS_ERROR_NOT_AVAILABLE);
+    }
+    if (postData) {
+      postData.value = info.postData;
+    }
+    return info;
+  },
+
+  isDomainWhitelisted(domain, dotPos) {
+    if (lazy.dnsFirstForSingleWords) {
+      return true;
+    }
+    // Check if this domain is whitelisted as an actual domain (which will
+    // prevent a keyword query).
+    let pref = "browser.fixup.domainwhitelist.";
+    pref += dotPos == domain.length - 1 ? domain.slice(0, -1) : domain;
+    return Services.prefs.getBoolPref(pref, false);
+  },
+
   classID: Components.ID("{c6cf88b7-452e-47eb-bdc9-86e3561648ef}"),
-  QueryInterface: ChromeUtils.generateQI(["nsIURIFixup"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIURIFixup", "nsIURIFixup153"]),
 };
 
 export function URIFixupInfo(originalInput = "") {
@@ -649,11 +733,31 @@ export function URIFixupInfo(originalInput = "") {
 }
 
 URIFixupInfo.prototype = {
+  // The 153 consumer is the BrowsingContext that asked for the fixed up URI.
+  set consumer153(consumer) {
+    this._consumer153 = consumer || null;
+    this._consumer = null;
+  },
+  get consumer153() {
+    if (this._consumer153) {
+      return this._consumer153;
+    }
+    let consumer = this._consumer;
+    return (
+      (consumer instanceof Ci.nsIDocShell && consumer.browsingContext) || null
+    );
+  },
+
+  // The 52 consumer is the docshell that asked for the fixed up URI.
   set consumer(consumer) {
     this._consumer = consumer || null;
+    this._consumer153 = null;
   },
   get consumer() {
-    return this._consumer || null;
+    if (this._consumer) {
+      return this._consumer;
+    }
+    return this._consumer153?.docShell || null;
   },
 
   set preferredURI(uri) {
@@ -675,6 +779,18 @@ URIFixupInfo.prototype = {
   },
   get keywordProviderId() {
     return this._keywordProviderId || "";
+  },
+
+  get keywordProviderName() {
+    let id = this.keywordProviderId;
+    if (!id) {
+      return "";
+    }
+    try {
+      return lazy.SearchService.getEngineById(id)?.name || "";
+    } catch (ex) {
+      return "";
+    }
   },
 
   set keywordAsSent(keyword) {
@@ -720,7 +836,10 @@ URIFixupInfo.prototype = {
   },
 
   classID: Components.ID("{33d75835-722f-42c0-89cc-44f328e56a86}"),
-  QueryInterface: ChromeUtils.generateQI(["nsIURIFixupInfo"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIURIFixupInfo",
+    "nsIURIFixupInfo153",
+  ]),
 };
 
 // Helpers
@@ -854,7 +973,7 @@ function checkAndFixPublicSuffix(info) {
 
 function tryKeywordFixupForURIInfo(uriString, fixupInfo, isPrivateContext) {
   try {
-    let keywordInfo = Services.uriFixup.keywordToURI(
+    let keywordInfo = Services.uriFixup.keywordToURI153(
       uriString,
       isPrivateContext
     );
@@ -1184,7 +1303,10 @@ function fixupViewSource(uriString, fixupFlags) {
     );
   }
 
-  let info = Services.uriFixup.getFixupURIInfo(innerURIString, newFixupFlags);
+  let info = Services.uriFixup.getFixupURIInfo153(
+    innerURIString,
+    newFixupFlags
+  );
   if (!info.preferredURI) {
     throw new Components.Exception(
       "Couldn't build a valid uri",

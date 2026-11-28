@@ -27,7 +27,7 @@ NS_IMPL_ISUPPORTS(WebSocketChannelParent, nsIWebSocketListener,
                   nsIWebSocketListener153, nsIInterfaceRequestor)
 
 WebSocketChannelParent::WebSocketChannelParent(
-    nsIAuthPromptProvider* aAuthProvider, nsILoadContext* aLoadContext,
+    nsIAuthPromptProvider* aAuthProvider, nsILoadContext153* aLoadContext,
     PBOverrideStatus aOverrideStatus, uint32_t aSerial)
     : mAuthProvider(aAuthProvider),
       mLoadContext(aLoadContext),
@@ -366,8 +366,12 @@ WebSocketChannelParent::GetInterface(const nsIID& iid, void** result) {
   }
 
   // Only support nsILoadContext if child channel's callbacks did too
+  // Firefox 52 callers ask for the 52 nsILoadContext.
   if (iid.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext) {
-    nsCOMPtr<nsILoadContext> copy = mLoadContext;
+    return mLoadContext->QueryInterface(iid, result);
+  }
+  if (iid.Equals(NS_GET_IID(nsILoadContext153)) && mLoadContext) {
+    nsCOMPtr<nsILoadContext153> copy = mLoadContext;
     copy.forget(result);
     return NS_OK;
   }

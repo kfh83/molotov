@@ -216,9 +216,9 @@ class WindowContext : public nsISupports, public nsWrapperCache {
       nsIWebProgressListener::STATE_LOADED_MIXED_ACTIVE_CONTENT |
       nsIWebProgressListener::STATE_BLOCKED_MIXED_DISPLAY_CONTENT |
       nsIWebProgressListener::STATE_BLOCKED_MIXED_ACTIVE_CONTENT |
-      nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED |
-      nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED |
-      nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST;
+      nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADED |
+      nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED |
+      nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST;
 
   UserActivation::State GetUserActivationState() const {
     return UserActivation::StateAndModifiers(

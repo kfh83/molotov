@@ -52,7 +52,7 @@ using mozilla::dom::PushNotifier;
 #include "nsParserUtils.h"
 #include "nsScriptSecurityManager.h"
 
-class nsIDocumentLoaderFactory;
+class nsIDocumentLoaderFactory153;
 
 #define PRODUCT_NAME "Gecko"
 
@@ -110,7 +110,7 @@ void Shutdown() {
 }
 
 already_AddRefed<nsIDocumentViewer> NS_NewDocumentViewer();
-nsresult NS_NewContentDocumentLoaderFactory(nsIDocumentLoaderFactory** aResult);
+nsresult NS_NewContentDocumentLoaderFactory(nsIDocumentLoaderFactory153** aResult);
 nsresult NS_NewContentPolicy(nsIContentPolicy** aResult);
 
 nsresult NS_NewEventListenerService(nsIEventListenerService** aResult);
@@ -154,7 +154,7 @@ MAKE_CTOR(CreatePlainTextSerializer, nsIContentSerializer,
           NS_NewPlainTextSerializer)
 MAKE_CTOR(CreateContentPolicy, nsIContentPolicy, NS_NewContentPolicy)
 
-MAKE_GENERIC_CTOR(nsIDocumentLoaderFactory, NS_NewContentDocumentLoaderFactory)
+MAKE_GENERIC_CTOR(nsIDocumentLoaderFactory153, NS_NewContentDocumentLoaderFactory)
 MAKE_GENERIC_CTOR(nsIEventListenerService, NS_NewEventListenerService)
 MAKE_CTOR(CreateGlobalMessageManager, nsISupports, NS_NewGlobalMessageManager)
 MAKE_CTOR(CreateParentMessageManager, nsISupports,

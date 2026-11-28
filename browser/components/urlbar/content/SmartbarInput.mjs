@@ -1569,10 +1569,13 @@ ${
     if (action === "navigate") {
       let flags = Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS;
       if (this.isPrivate) {
-        flags |= Ci.nsIURIFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
+        flags |= Ci.nsIURIFixup153.FIXUP_FLAG_PRIVATE_CONTEXT;
       }
 
-      let fixupInfo = Services.uriFixup.getFixupURIInfo(committedValue, flags);
+      let fixupInfo = Services.uriFixup.getFixupURIInfo153(
+        committedValue,
+        flags
+      );
       this._loadURL(
         fixupInfo.preferredURI.spec,
         event,
@@ -1811,13 +1814,13 @@ ${
             Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS |
             Ci.nsIURIFixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP;
           if (this.isPrivate) {
-            flags |= Ci.nsIURIFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
+            flags |= Ci.nsIURIFixup153.FIXUP_FLAG_PRIVATE_CONTEXT;
           }
           let {
             preferredURI: uri,
             postData,
             keywordAsSent,
-          } = Services.uriFixup.getFixupURIInfo(url, flags);
+          } = Services.uriFixup.getFixupURIInfo153(url, flags);
           if (
             where != "current" ||
             browser.lastLocationChange == lastLocationChange
@@ -3822,10 +3825,10 @@ ${
       Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS |
       Ci.nsIURIFixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP;
     if (this.isPrivate) {
-      flags |= Ci.nsIURIFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
+      flags |= Ci.nsIURIFixup153.FIXUP_FLAG_PRIVATE_CONTEXT;
     }
     try {
-      return Services.uriFixup.getFixupURIInfo(searchString, flags);
+      return Services.uriFixup.getFixupURIInfo153(searchString, flags);
     } catch (ex) {
       console.error(
         `An error occured while trying to fixup "${searchString}"`,
@@ -4569,7 +4572,7 @@ ${
     }
 
     try {
-      const info = Services.uriFixup.getFixupURIInfo(
+      const info = Services.uriFixup.getFixupURIInfo153(
         value,
         Ci.nsIURIFixup.FIXUP_FLAGS_MAKE_ALTERNATE_URI
       );

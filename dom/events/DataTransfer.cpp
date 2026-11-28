@@ -1071,7 +1071,7 @@ already_AddRefed<nsIArray> DataTransfer::GetTransferables(
 }
 
 already_AddRefed<nsIArray> DataTransfer::GetTransferables(
-    nsILoadContext* aLoadContext) {
+    nsILoadContext153* aLoadContext) {
   nsCOMPtr<nsIMutableArray> transArray = nsArray::Create();
   if (!transArray) {
     return nullptr;
@@ -1089,7 +1089,7 @@ already_AddRefed<nsIArray> DataTransfer::GetTransferables(
 }
 
 already_AddRefed<nsITransferable> DataTransfer::GetTransferable(
-    uint32_t aIndex, nsILoadContext* aLoadContext) {
+    uint32_t aIndex, nsILoadContext153* aLoadContext) {
   if (aIndex >= MozItemCount()) {
     return nullptr;
   }

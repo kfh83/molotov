@@ -63,7 +63,7 @@ add_task(async function test_content_classifier_shim_replaces() {
 
   ok(
     entries.some(
-      e => e[0] === Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT
+      e => e[0] === Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT
     ),
     "Content classifier hit was replaced by the shim listener"
   );

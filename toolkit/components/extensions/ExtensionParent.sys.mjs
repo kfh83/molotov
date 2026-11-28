@@ -1517,13 +1517,13 @@ class HiddenXULWindow {
     }
 
     windowlessBrowser.browsingContext.useGlobalHistory = false;
-    webNav.loadURI(DUMMY_PAGE_URI, {
+    webNav.loadURI153(DUMMY_PAGE_URI, {
       triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     });
 
     await promiseObserved(
       "chrome-document-global-created",
-      win => win.document == webNav.document
+      win => win.document == webNav.document153
     );
     await promiseDocumentLoaded(windowlessBrowser.document);
     if (this.unloaded) {

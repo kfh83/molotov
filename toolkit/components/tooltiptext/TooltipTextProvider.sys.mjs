@@ -36,7 +36,9 @@ function getFileInputTitleText(tipElement) {
 }
 
 TooltipTextProvider.prototype = {
-  getNodeText(tipElement, textOut, directionOut) {
+  // nsITooltipTextProvider153; the node arrives as a DOM Node either way, so
+  // Firefox 52's getNodeText below shares the implementation.
+  getNodeText153(tipElement, textOut, directionOut) {
     // Don't show the tooltip if the tooltip node is a document or browser.
     // Caller should ensure the node is in (composed) document.
     if (
@@ -150,6 +152,13 @@ TooltipTextProvider.prototype = {
     });
   },
 
+  getNodeText(tipElement, textOut, directionOut) {
+    return this.getNodeText153(tipElement, textOut, directionOut);
+  },
+
   classID: Components.ID("{f376627f-0bbc-47b8-887e-fc92574cc91f}"),
-  QueryInterface: ChromeUtils.generateQI(["nsITooltipTextProvider"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsITooltipTextProvider",
+    "nsITooltipTextProvider153",
+  ]),
 };

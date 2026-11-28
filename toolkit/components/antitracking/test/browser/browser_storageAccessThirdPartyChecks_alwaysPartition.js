@@ -1,5 +1,5 @@
-const allBlocked = Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL;
-const foreignBlocked = Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_FOREIGN;
+const allBlocked = Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL;
+const foreignBlocked = Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_FOREIGN;
 
 AntiTracking._createTask({
   name: "Test that after a storage access grant we have full first-party access",
@@ -39,7 +39,7 @@ AntiTracking._createTask({
   },
   extraPrefs: [],
   expectedBlockingNotifications:
-    Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER,
+    Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER,
   runInPrivateWindow: false,
   iframeSandbox: null,
   accessRemoval: null,

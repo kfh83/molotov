@@ -227,28 +227,28 @@ class ContentBlockingLog final {
       }
 
       if (aType ==
-          nsIWebProgressListener::STATE_LOADED_LEVEL_1_TRACKING_CONTENT) {
+          nsIWebProgressListener153::STATE_LOADED_LEVEL_1_TRACKING_CONTENT) {
         if (entry.mData->mHasLevel1TrackingContentLoaded) {
           return true;
         }
-      } else if (aType == nsIWebProgressListener::
+      } else if (aType == nsIWebProgressListener153::
                               STATE_LOADED_LEVEL_2_TRACKING_CONTENT) {
         if (entry.mData->mHasLevel2TrackingContentLoaded) {
           return true;
         }
-      } else if (aType == nsIWebProgressListener::STATE_COOKIES_LOADED) {
+      } else if (aType == nsIWebProgressListener153::STATE_COOKIES_LOADED) {
         if (entry.mData->mHasCookiesLoaded.isSome() &&
             entry.mData->mHasCookiesLoaded.value()) {
           return true;
         }
       } else if (aType ==
-                 nsIWebProgressListener::STATE_COOKIES_LOADED_TRACKER) {
+                 nsIWebProgressListener153::STATE_COOKIES_LOADED_TRACKER) {
         if (entry.mData->mHasTrackerCookiesLoaded.isSome() &&
             entry.mData->mHasTrackerCookiesLoaded.value()) {
           return true;
         }
       } else if (aType ==
-                 nsIWebProgressListener::STATE_COOKIES_LOADED_SOCIALTRACKER) {
+                 nsIWebProgressListener153::STATE_COOKIES_LOADED_SOCIALTRACKER) {
         if (entry.mData->mHasSocialTrackerCookiesLoaded.isSome() &&
             entry.mData->mHasSocialTrackerCookiesLoaded.value()) {
           return true;
@@ -289,37 +289,37 @@ class ContentBlockingLog final {
       }
 
       if (entry.mData->mHasLevel1TrackingContentLoaded) {
-        events |= nsIWebProgressListener::STATE_LOADED_LEVEL_1_TRACKING_CONTENT;
+        events |= nsIWebProgressListener153::STATE_LOADED_LEVEL_1_TRACKING_CONTENT;
       }
 
       if (entry.mData->mHasLevel2TrackingContentLoaded) {
-        events |= nsIWebProgressListener::STATE_LOADED_LEVEL_2_TRACKING_CONTENT;
+        events |= nsIWebProgressListener153::STATE_LOADED_LEVEL_2_TRACKING_CONTENT;
       }
 
       if (entry.mData->mHasSuspiciousFingerprintingActivity) {
         events |=
-            nsIWebProgressListener::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
+            nsIWebProgressListener153::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
       }
 
       if (entry.mData->mHasCookiesLoaded.isSome() &&
           entry.mData->mHasCookiesLoaded.value()) {
-        events |= nsIWebProgressListener::STATE_COOKIES_LOADED;
+        events |= nsIWebProgressListener153::STATE_COOKIES_LOADED;
       }
 
       if (entry.mData->mHasTrackerCookiesLoaded.isSome() &&
           entry.mData->mHasTrackerCookiesLoaded.value()) {
-        events |= nsIWebProgressListener::STATE_COOKIES_LOADED_TRACKER;
+        events |= nsIWebProgressListener153::STATE_COOKIES_LOADED_TRACKER;
       }
 
       if (entry.mData->mHasSocialTrackerCookiesLoaded.isSome() &&
           entry.mData->mHasSocialTrackerCookiesLoaded.value()) {
-        events |= nsIWebProgressListener::STATE_COOKIES_LOADED_SOCIALTRACKER;
+        events |= nsIWebProgressListener153::STATE_COOKIES_LOADED_SOCIALTRACKER;
       }
 
       for (const auto& item : entry.mData->mLogs) {
         if (item.mBlocked ||
             item.mType &
-                nsIWebProgressListener::STATE_ALLOWED_TRACKING_CONTENT) {
+                nsIWebProgressListener153::STATE_ALLOWED_TRACKING_CONTENT) {
           events |= item.mType;
         }
       }
@@ -341,16 +341,16 @@ class ContentBlockingLog final {
   bool RecordLogEntryInCustomField(uint32_t aType, OriginEntry& aEntry,
                                    bool aBlocked) {
     if (aType ==
-        nsIWebProgressListener::STATE_LOADED_LEVEL_1_TRACKING_CONTENT) {
+        nsIWebProgressListener153::STATE_LOADED_LEVEL_1_TRACKING_CONTENT) {
       aEntry.mData->mHasLevel1TrackingContentLoaded = aBlocked;
       return true;
     }
     if (aType ==
-        nsIWebProgressListener::STATE_LOADED_LEVEL_2_TRACKING_CONTENT) {
+        nsIWebProgressListener153::STATE_LOADED_LEVEL_2_TRACKING_CONTENT) {
       aEntry.mData->mHasLevel2TrackingContentLoaded = aBlocked;
       return true;
     }
-    if (aType == nsIWebProgressListener::STATE_COOKIES_LOADED) {
+    if (aType == nsIWebProgressListener153::STATE_COOKIES_LOADED) {
       if (aEntry.mData->mHasCookiesLoaded.isSome()) {
         aEntry.mData->mHasCookiesLoaded.ref() = aBlocked;
       } else {
@@ -358,7 +358,7 @@ class ContentBlockingLog final {
       }
       return true;
     }
-    if (aType == nsIWebProgressListener::STATE_COOKIES_LOADED_TRACKER) {
+    if (aType == nsIWebProgressListener153::STATE_COOKIES_LOADED_TRACKER) {
       if (aEntry.mData->mHasTrackerCookiesLoaded.isSome()) {
         aEntry.mData->mHasTrackerCookiesLoaded.ref() = aBlocked;
       } else {
@@ -366,7 +366,7 @@ class ContentBlockingLog final {
       }
       return true;
     }
-    if (aType == nsIWebProgressListener::STATE_COOKIES_LOADED_SOCIALTRACKER) {
+    if (aType == nsIWebProgressListener153::STATE_COOKIES_LOADED_SOCIALTRACKER) {
       if (aEntry.mData->mHasSocialTrackerCookiesLoaded.isSome()) {
         aEntry.mData->mHasSocialTrackerCookiesLoaded.ref() = aBlocked;
       } else {
@@ -410,7 +410,7 @@ class ContentBlockingLog final {
       aWriter.StartArrayElement(aWriter.SingleLineStyle);
       {
         aWriter.IntElement(
-            nsIWebProgressListener::STATE_LOADED_LEVEL_1_TRACKING_CONTENT);
+            nsIWebProgressListener153::STATE_LOADED_LEVEL_1_TRACKING_CONTENT);
         aWriter.BoolElement(true);  // blocked
         aWriter.IntElement(1);      // repeat count
       }
@@ -421,7 +421,7 @@ class ContentBlockingLog final {
       aWriter.StartArrayElement(aWriter.SingleLineStyle);
       {
         aWriter.IntElement(
-            nsIWebProgressListener::STATE_LOADED_LEVEL_2_TRACKING_CONTENT);
+            nsIWebProgressListener153::STATE_LOADED_LEVEL_2_TRACKING_CONTENT);
         aWriter.BoolElement(true);  // blocked
         aWriter.IntElement(1);      // repeat count
       }
@@ -431,7 +431,7 @@ class ContentBlockingLog final {
         !(aOnlyUnreported && (reported & eReportedCookiesLoaded))) {
       aWriter.StartArrayElement(aWriter.SingleLineStyle);
       {
-        aWriter.IntElement(nsIWebProgressListener::STATE_COOKIES_LOADED);
+        aWriter.IntElement(nsIWebProgressListener153::STATE_COOKIES_LOADED);
         aWriter.BoolElement(
             aEntry.mData->mHasCookiesLoaded.value());  // blocked
         aWriter.IntElement(1);                         // repeat count
@@ -443,7 +443,7 @@ class ContentBlockingLog final {
       aWriter.StartArrayElement(aWriter.SingleLineStyle);
       {
         aWriter.IntElement(
-            nsIWebProgressListener::STATE_COOKIES_LOADED_TRACKER);
+            nsIWebProgressListener153::STATE_COOKIES_LOADED_TRACKER);
         aWriter.BoolElement(
             aEntry.mData->mHasTrackerCookiesLoaded.value());  // blocked
         aWriter.IntElement(1);                                // repeat count
@@ -456,7 +456,7 @@ class ContentBlockingLog final {
       aWriter.StartArrayElement(aWriter.SingleLineStyle);
       {
         aWriter.IntElement(
-            nsIWebProgressListener::STATE_COOKIES_LOADED_SOCIALTRACKER);
+            nsIWebProgressListener153::STATE_COOKIES_LOADED_SOCIALTRACKER);
         aWriter.BoolElement(
             aEntry.mData->mHasSocialTrackerCookiesLoaded.value());  // blocked
         aWriter.IntElement(1);  // repeat count
@@ -468,7 +468,7 @@ class ContentBlockingLog final {
       aWriter.StartArrayElement(aWriter.SingleLineStyle);
       {
         aWriter.IntElement(
-            nsIWebProgressListener::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING);
+            nsIWebProgressListener153::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING);
         aWriter.BoolElement(true);  // blocked
         aWriter.IntElement(1);      // repeat count
       }

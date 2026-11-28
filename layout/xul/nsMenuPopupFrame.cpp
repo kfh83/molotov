@@ -270,12 +270,12 @@ already_AddRefed<nsIWidget> nsMenuPopupFrame::ComputeParentWidget() const {
   // should be in front of it.
   nsCOMPtr<nsIWidget> parentWidget;
   if (popupLevel != PopupLevel::Top) {
-    nsCOMPtr<nsIDocShellTreeItem> dsti = PresContext()->GetDocShell();
+    nsCOMPtr<nsIDocShellTreeItem153> dsti = PresContext()->GetDocShell();
     if (!dsti) {
       return nullptr;
     }
 
-    nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+    nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
     dsti->GetTreeOwner(getter_AddRefs(treeOwner));
     if (!treeOwner) {
       return nullptr;

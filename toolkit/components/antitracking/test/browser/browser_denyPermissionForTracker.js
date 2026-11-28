@@ -48,7 +48,7 @@ AntiTracking._createTask({
   },
   extraPrefs: null,
   expectedBlockingNotifications:
-    Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_BY_PERMISSION,
+    Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_BY_PERMISSION,
   runInPrivateWindow: false,
   iframeSandbox: null,
   accessRemoval: null,

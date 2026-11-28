@@ -74,7 +74,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=509055
         addMessageListener("getTitle", browsingContext => {
           // eslint-disable-next-line no-shadow
           let sh = browsingContext.sessionHistory;
-          let title = sh.getEntryAtIndex(sh.index).title;
+          let title = sh.getEntryAtIndex153(sh.index).title153;
           sendAsyncMessage("title", title);
         });
       });

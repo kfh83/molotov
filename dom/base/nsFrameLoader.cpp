@@ -687,7 +687,7 @@ nsresult nsFrameLoader::ReallyStartLoadingInternal() {
     loadState->SetIsFromProcessingFrameAttributes();
 
     // Default flags:
-    int32_t flags = nsIWebNavigation::LOAD_FLAGS_NONE;
+    int32_t flags = nsIWebNavigation153::LOAD_FLAGS_NONE;
     loadState->SetLoadFlags(flags);
 
     loadState->SetFirstParty(false);
@@ -839,7 +839,7 @@ nsDocShell* nsFrameLoader::GetDocShell(ErrorResult& aRv) {
 }
 
 static void SetTreeOwnerAndChromeEventHandlerOnDocshellTree(
-    nsIDocShellTreeItem* aItem, nsIDocShellTreeOwner* aOwner,
+    nsIDocShellTreeItem153* aItem, nsIDocShellTreeOwner153* aOwner,
     EventTarget* aHandler) {
   MOZ_ASSERT(aItem, "Must have item");
 
@@ -848,10 +848,10 @@ static void SetTreeOwnerAndChromeEventHandlerOnDocshellTree(
   int32_t childCount = 0;
   aItem->GetInProcessChildCount(&childCount);
   for (int32_t i = 0; i < childCount; ++i) {
-    nsCOMPtr<nsIDocShellTreeItem> item;
+    nsCOMPtr<nsIDocShellTreeItem153> item;
     aItem->GetInProcessChildAt(i, getter_AddRefs(item));
     if (aHandler) {
-      nsCOMPtr<nsIDocShell> shell(do_QueryInterface(item));
+      nsCOMPtr<nsIDocShell153> shell(do_QueryInterface(item));
       shell->SetChromeEventHandler(aHandler);
     }
     SetTreeOwnerAndChromeEventHandlerOnDocshellTree(item, aOwner, aHandler);
@@ -860,15 +860,15 @@ static void SetTreeOwnerAndChromeEventHandlerOnDocshellTree(
 
 #if defined(MOZ_DIAGNOSTIC_ASSERT_ENABLED)
 static bool CheckDocShellType(mozilla::dom::Element* aOwnerContent,
-                              nsIDocShellTreeItem* aDocShell) {
+                              nsIDocShellTreeItem153* aDocShell) {
   bool isContent = aOwnerContent->AttrValueIs(
       kNameSpaceID_None, nsGkAtoms::type, nsGkAtoms::content, eIgnoreCase);
 
   if (isContent) {
-    return aDocShell->ItemType() == nsIDocShellTreeItem::typeContent;
+    return aDocShell->ItemType() == nsIDocShellTreeItem153::typeContent;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> parent;
+  nsCOMPtr<nsIDocShellTreeItem153> parent;
   aDocShell->GetInProcessParent(getter_AddRefs(parent));
 
   return parent && parent->ItemType() == aDocShell->ItemType();
@@ -881,8 +881,8 @@ static bool CheckDocShellType(mozilla::dom::Element* aOwnerContent,
  * @param aItem the treeitem we're working with
  * @param aTreeOwner the relevant treeowner; might be null
  */
-void nsFrameLoader::AddTreeItemToTreeOwner(nsIDocShellTreeItem* aItem,
-                                           nsIDocShellTreeOwner* aOwner) {
+void nsFrameLoader::AddTreeItemToTreeOwner(nsIDocShellTreeItem153* aItem,
+                                           nsIDocShellTreeOwner153* aOwner) {
   MOZ_ASSERT(aItem, "Must have docshell treeitem");
   MOZ_ASSERT(mOwnerContent, "Must have owning content");
 
@@ -1303,7 +1303,7 @@ nsresult nsFrameLoader::SwapWithOtherRemoteLoader(
     auto evict = [](nsFrameLoader* aFrameLoader) {
       if (BrowsingContext* bc =
               aFrameLoader->GetMaybePendingBrowsingContext()) {
-        nsCOMPtr<nsISHistory> shistory = bc->Canonical()->GetSessionHistory();
+        nsCOMPtr<nsISHistory153> shistory = bc->Canonical()->GetSessionHistory();
         if (shistory) {
           shistory->EvictAllDocumentViewers();
         }
@@ -1513,8 +1513,8 @@ nsresult nsFrameLoader::SwapWithOtherLoader(nsFrameLoader* aOther,
     return NS_ERROR_NOT_IMPLEMENTED;
   }
 
-  nsILoadContext* ourLoadContext = ourContent->OwnerDoc()->GetLoadContext();
-  nsILoadContext* otherLoadContext = otherContent->OwnerDoc()->GetLoadContext();
+  nsILoadContext153* ourLoadContext = ourContent->OwnerDoc()->GetLoadContext();
+  nsILoadContext153* otherLoadContext = otherContent->OwnerDoc()->GetLoadContext();
   MOZ_ASSERT(ourLoadContext && otherLoadContext,
              "Swapping frames within dead documents?");
   if (ourLoadContext->UseRemoteTabs() != otherLoadContext->UseRemoteTabs()) {
@@ -1552,13 +1552,13 @@ nsresult nsFrameLoader::SwapWithOtherLoader(nsFrameLoader* aOther,
   // To avoid having to mess with session history, avoid swapping
   // frameloaders that don't correspond to root same-type docshells,
   // unless both roots have session history disabled.
-  nsCOMPtr<nsIDocShellTreeItem> ourRootTreeItem, otherRootTreeItem;
+  nsCOMPtr<nsIDocShellTreeItem153> ourRootTreeItem, otherRootTreeItem;
   ourDocshell->GetInProcessSameTypeRootTreeItem(
       getter_AddRefs(ourRootTreeItem));
   otherDocshell->GetInProcessSameTypeRootTreeItem(
       getter_AddRefs(otherRootTreeItem));
-  nsCOMPtr<nsIWebNavigation> ourRootWebnav = do_QueryInterface(ourRootTreeItem);
-  nsCOMPtr<nsIWebNavigation> otherRootWebnav =
+  nsCOMPtr<nsIWebNavigation153> ourRootWebnav = do_QueryInterface(ourRootTreeItem);
+  nsCOMPtr<nsIWebNavigation153> otherRootWebnav =
       do_QueryInterface(otherRootTreeItem);
 
   if (!ourRootWebnav || !otherRootWebnav) {
@@ -1600,12 +1600,12 @@ nsresult nsFrameLoader::SwapWithOtherLoader(nsFrameLoader* aOther,
 
   // Save off the tree owners, frame elements, chrome event handlers, and
   // docshell and document parents before doing anything else.
-  nsCOMPtr<nsIDocShellTreeOwner> ourOwner, otherOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> ourOwner, otherOwner;
   ourDocshell->GetTreeOwner(getter_AddRefs(ourOwner));
   otherDocshell->GetTreeOwner(getter_AddRefs(otherOwner));
   // Note: it's OK to have null treeowners.
 
-  nsCOMPtr<nsIDocShellTreeItem> ourParentItem, otherParentItem;
+  nsCOMPtr<nsIDocShellTreeItem153> ourParentItem, otherParentItem;
   ourDocshell->GetInProcessParent(getter_AddRefs(ourParentItem));
   otherDocshell->GetInProcessParent(getter_AddRefs(otherParentItem));
   if (!ourParentItem || !otherParentItem) {
@@ -1906,11 +1906,11 @@ void nsFrameLoader::StartDestroy(bool aForProcessSwitch) {
   }
 
   // Let the tree owner know we're gone.
-  if (nsCOMPtr<nsIDocShell> ds = GetDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> ds = GetDocShell()) {
     if (mIsTopLevelContent) {
-      nsCOMPtr<nsIDocShellTreeItem> parentItem;
+      nsCOMPtr<nsIDocShellTreeItem153> parentItem;
       ds->GetInProcessParent(getter_AddRefs(parentItem));
-      if (nsCOMPtr<nsIDocShellTreeOwner> owner = do_GetInterface(parentItem)) {
+      if (nsCOMPtr<nsIDocShellTreeOwner153> owner = do_GetInterface(parentItem)) {
         owner->ContentShellRemoved(ds);
       }
     }
@@ -2069,11 +2069,11 @@ void nsFrameLoader::SetOwnerContent(Element* aContent) {
 #ifdef NIGHTLY_BUILD
     if (mozilla::BFCacheInParent() && XRE_IsParentProcess()) {
       if (BrowsingContext* bc = GetMaybePendingBrowsingContext()) {
-        nsISHistory* shistory = bc->Canonical()->GetSessionHistory();
+        nsISHistory153* shistory = bc->Canonical()->GetSessionHistory();
         if (shistory) {
           uint32_t count = shistory->GetCount();
           for (uint32_t i = 0; i < count; ++i) {
-            nsCOMPtr<nsISHEntry> entry;
+            nsCOMPtr<nsISHEntry153> entry;
             shistory->GetEntryAtIndex(i, getter_AddRefs(entry));
             RefPtr she = entry->GetAsSessionHistoryEntry();
             MOZ_RELEASE_ASSERT(!she->GetFrameLoader());
@@ -2193,7 +2193,7 @@ nsresult nsFrameLoader::MaybeCreateDocShell() {
 
   // Now that we are part of the DocShellTree, attach our DocShell to our
   // parent's TreeOwner.
-  nsCOMPtr<nsIDocShellTreeOwner> parentTreeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner;
   parentDocShell->GetTreeOwner(getter_AddRefs(parentTreeOwner));
   AddTreeItemToTreeOwner(docShell, parentTreeOwner);
 
@@ -2402,12 +2402,12 @@ nsresult nsFrameLoader::GetWindowDimensions(LayoutDeviceIntRect& aRect) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> parentAsItem(win->GetDocShell());
+  nsCOMPtr<nsIDocShellTreeItem153> parentAsItem(win->GetDocShell());
   if (!parentAsItem) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> parentOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> parentOwner;
   if (NS_FAILED(parentAsItem->GetTreeOwner(getter_AddRefs(parentOwner))) ||
       !parentOwner) {
     return NS_ERROR_FAILURE;
@@ -2574,7 +2574,7 @@ bool nsFrameLoader::TryRemoteBrowserInternal() {
     return false;
   }
 
-  nsCOMPtr<nsIDocShell> parentDocShell = parentWin->GetDocShell();
+  nsCOMPtr<nsIDocShell153> parentDocShell = parentWin->GetDocShell();
   if (!parentDocShell) {
     return false;
   }
@@ -2592,7 +2592,7 @@ bool nsFrameLoader::TryRemoteBrowserInternal() {
   // the plugin.
   // out of process iframes also get to skip this check.
   if (!XRE_IsContentProcess()) {
-    if (parentDocShell->ItemType() != nsIDocShellTreeItem::typeChrome) {
+    if (parentDocShell->ItemType() != nsIDocShellTreeItem153::typeChrome) {
       // Allow three exceptions to this rule :
       // - about:addons so it can load remote extension options pages
       // - smart window (aiWindow.html) so it can load the sandboxed
@@ -2667,7 +2667,7 @@ bool nsFrameLoader::TryRemoteBrowserInternal() {
   }
 
   uint32_t chromeFlags = 0;
-  nsCOMPtr<nsIDocShellTreeOwner> parentOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> parentOwner;
   if (NS_FAILED(parentDocShell->GetTreeOwner(getter_AddRefs(parentOwner))) ||
       !parentOwner) {
     return false;
@@ -2737,7 +2737,7 @@ bool nsFrameLoader::TryRemoteBrowserInternal() {
 
   mChildID = browserParent->Manager()->ChildID();
 
-  nsCOMPtr<nsIDocShellTreeItem> rootItem;
+  nsCOMPtr<nsIDocShellTreeItem153> rootItem;
   parentDocShell->GetInProcessRootTreeItem(getter_AddRefs(rootItem));
   RefPtr<nsGlobalWindowOuter> rootWin =
       nsGlobalWindowOuter::Cast(rootItem->GetWindow());
@@ -2879,7 +2879,7 @@ nsresult nsFrameLoader::FinishStaticClone(
     return DoRemoteStaticClone(aStaticCloneOf, aPrintSettings);
   }
 
-  nsIDocShell* origDocShell = aStaticCloneOf->GetDocShell();
+  nsIDocShell153* origDocShell = aStaticCloneOf->GetDocShell();
   NS_ENSURE_STATE(origDocShell);
 
   nsCOMPtr<Document> doc = origDocShell->GetDocument();
@@ -3112,17 +3112,17 @@ void nsFrameLoader::AttributeChanged(mozilla::dom::Element* aElement,
     return;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> parentItem;
+  nsCOMPtr<nsIDocShellTreeItem153> parentItem;
   GetDocShell()->GetInProcessParent(getter_AddRefs(parentItem));
   if (!parentItem) {
     return;
   }
 
-  if (parentItem->ItemType() != nsIDocShellTreeItem::typeChrome) {
+  if (parentItem->ItemType() != nsIDocShellTreeItem153::typeChrome) {
     return;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> parentTreeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner;
   parentItem->GetTreeOwner(getter_AddRefs(parentTreeOwner));
   if (!parentTreeOwner) {
     return;
@@ -3340,7 +3340,7 @@ already_AddRefed<Promise> nsFrameLoader::PrintPreview(
     return promise.forget();
   }
 
-  nsCOMPtr<nsIDocShell> docShellToCloneInto = nullptr;
+  nsCOMPtr<nsIDocShell153> docShellToCloneInto = nullptr;
   if (aSourceBrowsingContext) {
     // We're going to call `Print()` below on a window that is not our own,
     // which happens when we are creating a new print preview document instead
@@ -3423,7 +3423,7 @@ already_AddRefed<nsIRemoteTab> nsFrameLoader::GetRemoteTab() {
   return nullptr;
 }
 
-already_AddRefed<nsILoadContext> nsFrameLoader::GetLoadContext() {
+already_AddRefed<nsILoadContext153> nsFrameLoader::GetLoadContext() {
   return do_AddRef(GetBrowsingContext());
 }
 
@@ -3502,7 +3502,7 @@ void nsFrameLoader::MaybeUpdatePrimaryBrowserParent(
     return;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = mOwnerContent->OwnerDoc()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = mOwnerContent->OwnerDoc()->GetDocShell();
   if (!docShell) {
     return;
   }
@@ -3512,7 +3512,7 @@ void nsFrameLoader::MaybeUpdatePrimaryBrowserParent(
     return;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> parentTreeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner;
   docShell->GetTreeOwner(getter_AddRefs(parentTreeOwner));
   if (!parentTreeOwner) {
     return;
@@ -3532,8 +3532,8 @@ void nsFrameLoader::MaybeUpdatePrimaryBrowserParent(
 
 nsresult nsFrameLoader::GetNewTabContext(MutableTabContext* aTabContext,
                                          nsIURI* aURI) {
-  nsCOMPtr<nsIDocShell> docShell = mOwnerContent->OwnerDoc()->GetDocShell();
-  nsCOMPtr<nsILoadContext> parentContext = do_QueryInterface(docShell);
+  nsCOMPtr<nsIDocShell153> docShell = mOwnerContent->OwnerDoc()->GetDocShell();
+  nsCOMPtr<nsILoadContext153> parentContext = do_QueryInterface(docShell);
   NS_ENSURE_STATE(parentContext);
 
   MOZ_ASSERT(mPendingBrowsingContext->EverAttached());

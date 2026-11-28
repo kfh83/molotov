@@ -48,10 +48,10 @@ add_task(async function test() {
   await promiseTabState(tab, state);
 
   function compareEntries(i, j, history) {
-    let e1 = history.getEntryAtIndex(i);
-    let e2 = history.getEntryAtIndex(j);
+    let e1 = history.getEntryAtIndex153(i);
+    let e2 = history.getEntryAtIndex153(j);
 
-    ok(e1.sharesDocumentWith(e2), `${i} should share doc with ${j}`);
+    ok(e1.sharesDocumentWith153(e2), `${i} should share doc with ${j}`);
     is(e1.childCount, e2.childCount, `Child count mismatch (${i}, ${j})`);
 
     for (let c = 0; c < e1.childCount; c++) {
@@ -59,7 +59,7 @@ add_task(async function test() {
       let c2 = e2.GetChildAt(c);
 
       ok(
-        c1.sharesDocumentWith(c2),
+        c1.sharesDocumentWith153(c2),
         `Cousins should share documents. (${i}, ${j}, ${c})`
       );
     }

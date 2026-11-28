@@ -55,7 +55,7 @@ async function waitForSuspiciousFingerprintingEvent(win) {
         info(`Received onContentBlockingEvent event: ${event}`);
         if (
           event &
-          Ci.nsIWebProgressListener.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING
+          Ci.nsIWebProgressListener153.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING
         ) {
           win.gBrowser.removeProgressListener(listener);
           resolve();

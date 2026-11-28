@@ -25,6 +25,11 @@ function waitForContentBlockingEvent(aBrowser) {
           resolve();
         }
       },
+      QueryInterface: ChromeUtils.generateQI([
+        "nsIWebProgressListener",
+        "nsIWebProgressListener153",
+        "nsISupportsWeakReference",
+      ]),
     };
     aBrowser.addProgressListener(listener);
   });

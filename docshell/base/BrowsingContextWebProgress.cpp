@@ -6,9 +6,11 @@
 #include "mozilla/AlreadyAddRefed.h"
 #include "mozilla/BounceTrackingState.h"
 #include "mozilla/dom/CanonicalBrowsingContext.h"
+#include "mozilla/dom/WindowGlobalParent.h"
 #include "mozilla/ErrorNames.h"
 #include "mozilla/Logging.h"
 #include "nsCOMPtr.h"
+#include "nsIClassInfoImpl.h"
 #include "nsIWebProgressListener.h"
 #include "nsString.h"
 #include "nsPrintfCString.h"
@@ -34,10 +36,27 @@ NS_IMPL_CYCLE_COLLECTION(BrowsingContextWebProgress, mCurrentBrowsingContext)
 NS_IMPL_CYCLE_COLLECTING_ADDREF(BrowsingContextWebProgress)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(BrowsingContextWebProgress)
 
+// {9678dbfc-dd45-4eb5-9f2f-7bde5c2365fa}
+#define BROWSINGCONTEXTWEBPROGRESS_CID              \
+  {0x9678dbfc,                                      \
+   0xdd45,                                          \
+   0x4eb5,                                          \
+   {0x9f, 0x2f, 0x7b, 0xde, 0x5c, 0x23, 0x65, 0xfa}}
+
+// Class info so that JS reached through the 52 nsIWebProgress parameter of a
+// listener callback still sees the 153 members (browsingContext, ...).
+NS_IMPL_CLASSINFO(BrowsingContextWebProgress, nullptr, 0,
+                  BROWSINGCONTEXTWEBPROGRESS_CID)
+NS_IMPL_CI_INTERFACE_GETTER(BrowsingContextWebProgress, nsIWebProgress153,
+                            nsIWebProgressListener153)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowsingContextWebProgress)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebProgress)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgress)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgress153)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
+  NS_IMPL_QUERY_CLASSINFO(BrowsingContextWebProgress)
 NS_INTERFACE_MAP_END
 
 BrowsingContextWebProgress::BrowsingContextWebProgress(
@@ -85,6 +104,21 @@ BrowsingContext* BrowsingContextWebProgress::GetBrowsingContext() {
 NS_IMETHODIMP BrowsingContextWebProgress::GetDOMWindow(
     mozIDOMWindowProxy** aDOMWindow) {
   return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP BrowsingContextWebProgress::GetDOMWindowID(
+    uint64_t* aDOMWindowID) {
+  // 52 reported the outer window ID of the remote content window here.
+  *aDOMWindowID = 0;
+  if (!mCurrentBrowsingContext) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+  WindowGlobalParent* wgp = mCurrentBrowsingContext->GetCurrentWindowGlobal();
+  if (!wgp) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+  *aDOMWindowID = wgp->OuterWindowId();
+  return NS_OK;
 }
 
 NS_IMETHODIMP BrowsingContextWebProgress::GetIsTopLevel(bool* aIsTopLevel) {
@@ -148,7 +182,7 @@ already_AddRefed<nsIWebProgress> BrowsingContextWebProgress::ResolveWebProgress(
   // If we are receiving this notifcation directly from the docshell,
   // `nsIWebProgress` will be the docshell, instead of the
   // BrowsingContextWebProgress object.
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aWebProgress);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aWebProgress);
   if (docShell && docShell->GetBrowsingContext()) {
     if (RefPtr<BrowsingContextWebProgress> progress =
             docShell->GetBrowsingContext()->Canonical()->GetWebProgress()) {
@@ -158,6 +192,32 @@ already_AddRefed<nsIWebProgress> BrowsingContextWebProgress::ResolveWebProgress(
   }
 
   return do_AddRef(aWebProgress);
+}
+
+void BrowsingContextWebProgress::NotifyLegacySecurityListeners(
+    nsIWebProgress* aWebProgress, nsIRequest* aRequest, uint32_t aState) {
+  RefPtr<BrowsingContextWebProgress> kungFuDeathGrip = this;
+
+  ListenerArray::ForwardIterator iter(mListenerInfoList);
+  while (iter.HasMore()) {
+    ListenerInfo& info = iter.GetNext();
+    if (!(info.mNotifyMask & nsIWebProgress::NOTIFY_SECURITY)) {
+      continue;
+    }
+    nsCOMPtr<nsIWebProgressListener> listener =
+        do_QueryReferent(info.mWeakListener);
+    if (!listener) {
+      continue;
+    }
+    // Listeners implementing nsIWebProgressListener153 receive the content
+    // blocking event itself.
+    nsCOMPtr<nsIWebProgressListener153> listener153 =
+        do_QueryInterface(listener);
+    if (listener153) {
+      continue;
+    }
+    listener->OnSecurityChange(aWebProgress, aRequest, aState);
+  }
 }
 
 void BrowsingContextWebProgress::ContextDiscarded() {
@@ -239,7 +299,7 @@ BrowsingContextWebProgress::OnStateChange(nsIWebProgress* aWebProgress,
     constexpr uint32_t stopFlags = nsIWebProgressListener::STATE_STOP |
                                    nsIWebProgressListener::STATE_IS_WINDOW;
     constexpr uint32_t redirectFlags =
-        nsIWebProgressListener::STATE_IS_REDIRECTED_DOCUMENT;
+        nsIWebProgressListener153::STATE_IS_REDIRECTED_DOCUMENT;
     if ((aStateFlags & startFlags) == startFlags) {
       if (mIsLoadingDocument) {
         // We received a duplicate `STATE_START` notification, silence this
@@ -326,6 +386,12 @@ BrowsingContextWebProgress::OnLocationChange(nsIWebProgress* aWebProgress,
 
   nsCOMPtr<nsIWebProgress> webProgress = ResolveWebProgress(aWebProgress);
 
+  if (webProgress == this &&
+      !(aFlags & nsIWebProgressListener::LOCATION_CHANGE_SAME_DOCUMENT)) {
+    // A new document: 52 tracked tracking content per document.
+    mLegacyTrackingState = 0;
+  }
+
   UpdateAndNotifyListeners(
       nsIWebProgress::NOTIFY_LOCATION, [&](nsIWebProgressListener* listener) {
         listener->OnLocationChange(webProgress, aRequest, aLocation, aFlags);
@@ -366,9 +432,18 @@ BrowsingContextWebProgress::OnSecurityChange(nsIWebProgress* aWebProgress,
 
   nsCOMPtr<nsIWebProgress> webProgress = ResolveWebProgress(aWebProgress);
 
+  if (webProgress == this) {
+    mSecurityState = aState;
+  }
+
   UpdateAndNotifyListeners(
       nsIWebProgress::NOTIFY_SECURITY, [&](nsIWebProgressListener* listener) {
-        listener->OnSecurityChange(webProgress, aRequest, aState);
+        nsCOMPtr<nsIWebProgressListener153> listener153 =
+            do_QueryInterface(listener);
+        // 52 listeners see the tracking-content bits in the security state.
+        listener->OnSecurityChange(
+            webProgress, aRequest,
+            listener153 ? aState : aState | mLegacyTrackingState);
       });
   return NS_OK;
 }
@@ -385,11 +460,25 @@ BrowsingContextWebProgress::OnContentBlockingEvent(nsIWebProgress* aWebProgress,
 
   nsCOMPtr<nsIWebProgress> webProgress = ResolveWebProgress(aWebProgress);
 
-  UpdateAndNotifyListeners(nsIWebProgress::NOTIFY_CONTENT_BLOCKING,
-                           [&](nsIWebProgressListener* listener) {
-                             listener->OnContentBlockingEvent(webProgress,
-                                                              aRequest, aEvent);
-                           });
+  UpdateAndNotifyListeners(
+      nsIWebProgress153::NOTIFY_CONTENT_BLOCKING,
+      [&](nsIWebProgressListener* listener) {
+        if (nsCOMPtr<nsIWebProgressListener153> listener153 =
+                do_QueryInterface(listener)) {
+          listener153->OnContentBlockingEvent(webProgress, aRequest, aEvent);
+        }
+      });
+
+  // 52 reported tracking content through onSecurityChange, with the tracking
+  // bits added to the current security state.
+  constexpr uint32_t legacyTrackingMask =
+      nsIWebProgressListener::STATE_BLOCKED_TRACKING_CONTENT |
+      nsIWebProgressListener::STATE_LOADED_TRACKING_CONTENT;
+  if (webProgress == this && (aEvent & legacyTrackingMask)) {
+    mLegacyTrackingState |= aEvent & legacyTrackingMask;
+    NotifyLegacySecurityListeners(webProgress, aRequest,
+                                  mSecurityState | mLegacyTrackingState);
+  }
   return NS_OK;
 }
 
@@ -459,7 +548,7 @@ static nsCString DescribeWebProgressFlags(uint32_t aFlags,
   // If a change to xpt in the future breaks this code, just delete it and
   // replace it with a normal hex log.
   if (const auto* ifaceInfo =
-          nsXPTInterfaceInfo::ByIID(NS_GET_IID(nsIWebProgressListener))) {
+          nsXPTInterfaceInfo::ByIID(NS_GET_IID(nsIWebProgressListener153))) {
     for (uint16_t i = 0; i < ifaceInfo->ConstantCount(); ++i) {
       const auto& constInfo = ifaceInfo->Constant(i);
       nsDependentCString name(constInfo.Name());

@@ -202,7 +202,7 @@ nsLocalHandlerApp::LaunchWithURI(
 NS_IMETHODIMP
 nsLocalHandlerApp::LaunchWithURI(nsIURI* aURI,
                                  nsIInterfaceRequestor* aWindowContext) {
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(aWindowContext);
   RefPtr<dom::BrowsingContext> bc =
       docShell ? docShell->GetBrowsingContext() : nullptr;
   return LaunchWithURI(aURI, bc);

@@ -37,12 +37,12 @@ async function runTest() {
           docShell.QueryInterface(Ci.nsIWebNavigation);
 
           is(
-            docShell.sessionHistory.count,
+            docShell.sessionHistory153.count,
             count,
             "Initial Navigation Count Match"
           );
           is(
-            docShell.sessionHistory.index,
+            docShell.sessionHistory153.index,
             index,
             "Initial Navigation Index Match"
           );
@@ -72,8 +72,8 @@ async function runTest() {
         async function ({ count, index, url }) {
           docShell.QueryInterface(Ci.nsIWebNavigation);
 
-          is(docShell.sessionHistory.count, count, "Go Back Count Match");
-          is(docShell.sessionHistory.index, index, "Go Back Index Match");
+          is(docShell.sessionHistory153.count, count, "Go Back Count Match");
+          is(docShell.sessionHistory153.index, index, "Go Back Index Match");
 
           let real = Services.io.newURI(content.location.href);
           let expect = Services.io.newURI(url);
@@ -100,8 +100,8 @@ async function runTest() {
         async function ({ count, index, url }) {
           docShell.QueryInterface(Ci.nsIWebNavigation);
 
-          is(docShell.sessionHistory.count, count, "Go Forward Count Match");
-          is(docShell.sessionHistory.index, index, "Go Forward Index Match");
+          is(docShell.sessionHistory153.count, count, "Go Forward Count Match");
+          is(docShell.sessionHistory153.index, index, "Go Forward Index Match");
 
           let real = Services.io.newURI(content.location.href);
           let expect = Services.io.newURI(url);

@@ -61,18 +61,18 @@ Maybe<uint32_t> ContentBlockingLog::RecordLogParent(
   OriginEntry* entry;
 
   switch (aType) {
-    case nsIWebProgressListener::STATE_COOKIES_LOADED:
+    case nsIWebProgressListener153::STATE_COOKIES_LOADED:
       MOZ_ASSERT(!aBlocked,
                  "We don't expected to see blocked STATE_COOKIES_LOADED");
       [[fallthrough]];
 
-    case nsIWebProgressListener::STATE_COOKIES_LOADED_TRACKER:
+    case nsIWebProgressListener153::STATE_COOKIES_LOADED_TRACKER:
       MOZ_ASSERT(
           !aBlocked,
           "We don't expected to see blocked STATE_COOKIES_LOADED_TRACKER");
       [[fallthrough]];
 
-    case nsIWebProgressListener::STATE_COOKIES_LOADED_SOCIALTRACKER:
+    case nsIWebProgressListener153::STATE_COOKIES_LOADED_SOCIALTRACKER:
       MOZ_ASSERT(!aBlocked,
                  "We don't expected to see blocked "
                  "STATE_COOKIES_LOADED_SOCIALTRACKER");
@@ -83,39 +83,39 @@ Maybe<uint32_t> ContentBlockingLog::RecordLogParent(
       [[fallthrough]];
 
     case nsIWebProgressListener::STATE_BLOCKED_TRACKING_CONTENT:
-    case nsIWebProgressListener::STATE_LOADED_LEVEL_1_TRACKING_CONTENT:
-    case nsIWebProgressListener::STATE_LOADED_LEVEL_2_TRACKING_CONTENT:
-    case nsIWebProgressListener::STATE_BLOCKED_FINGERPRINTING_CONTENT:
-    case nsIWebProgressListener::STATE_LOADED_FINGERPRINTING_CONTENT:
-    case nsIWebProgressListener::STATE_BLOCKED_CRYPTOMINING_CONTENT:
-    case nsIWebProgressListener::STATE_LOADED_CRYPTOMINING_CONTENT:
-    case nsIWebProgressListener::STATE_BLOCKED_SOCIALTRACKING_CONTENT:
-    case nsIWebProgressListener::STATE_LOADED_SOCIALTRACKING_CONTENT:
-    case nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION:
-    case nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL:
-    case nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN:
-    case nsIWebProgressListener::STATE_BLOCKED_EMAILTRACKING_CONTENT:
-    case nsIWebProgressListener::STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT:
-    case nsIWebProgressListener::STATE_LOADED_EMAILTRACKING_LEVEL_2_CONTENT:
-    case nsIWebProgressListener::STATE_PURGED_BOUNCETRACKER:
-    case nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER:
+    case nsIWebProgressListener153::STATE_LOADED_LEVEL_1_TRACKING_CONTENT:
+    case nsIWebProgressListener153::STATE_LOADED_LEVEL_2_TRACKING_CONTENT:
+    case nsIWebProgressListener153::STATE_BLOCKED_FINGERPRINTING_CONTENT:
+    case nsIWebProgressListener153::STATE_LOADED_FINGERPRINTING_CONTENT:
+    case nsIWebProgressListener153::STATE_BLOCKED_CRYPTOMINING_CONTENT:
+    case nsIWebProgressListener153::STATE_LOADED_CRYPTOMINING_CONTENT:
+    case nsIWebProgressListener153::STATE_BLOCKED_SOCIALTRACKING_CONTENT:
+    case nsIWebProgressListener153::STATE_LOADED_SOCIALTRACKING_CONTENT:
+    case nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION:
+    case nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL:
+    case nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN:
+    case nsIWebProgressListener153::STATE_BLOCKED_EMAILTRACKING_CONTENT:
+    case nsIWebProgressListener153::STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT:
+    case nsIWebProgressListener153::STATE_LOADED_EMAILTRACKING_LEVEL_2_CONTENT:
+    case nsIWebProgressListener153::STATE_PURGED_BOUNCETRACKER:
+    case nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER:
       (void)RecordLogInternal(aOrigin, aType, blockedValue);
       break;
 
-    case nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER:
-    case nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER:
+    case nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER:
+    case nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER:
       (void)RecordLogInternal(aOrigin, aType, blockedValue, aReason,
                               aTrackingFullHashes);
       break;
 
-    case nsIWebProgressListener::STATE_REPLACED_FINGERPRINTING_CONTENT:
-    case nsIWebProgressListener::STATE_ALLOWED_FINGERPRINTING_CONTENT:
-    case nsIWebProgressListener::STATE_REPLACED_TRACKING_CONTENT:
-    case nsIWebProgressListener::STATE_ALLOWED_TRACKING_CONTENT:
+    case nsIWebProgressListener153::STATE_REPLACED_FINGERPRINTING_CONTENT:
+    case nsIWebProgressListener153::STATE_ALLOWED_FINGERPRINTING_CONTENT:
+    case nsIWebProgressListener153::STATE_REPLACED_TRACKING_CONTENT:
+    case nsIWebProgressListener153::STATE_ALLOWED_TRACKING_CONTENT:
       (void)RecordLogInternal(aOrigin, aType, blockedValue, aReason,
                               aTrackingFullHashes);
       break;
-    case nsIWebProgressListener::STATE_ALLOWED_FONT_FINGERPRINTING:
+    case nsIWebProgressListener153::STATE_ALLOWED_FONT_FINGERPRINTING:
       MOZ_ASSERT(!aBlocked,
                  "We don't expected to see blocked "
                  "STATE_ALLOWED_FONT_FINGERPRINTING");
@@ -123,7 +123,7 @@ Maybe<uint32_t> ContentBlockingLog::RecordLogParent(
 
       // Replace the flag using the suspicious fingerprinting event so that we
       // can report the event if we detect suspicious fingerprinting.
-      aType = nsIWebProgressListener::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
+      aType = nsIWebProgressListener153::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
 
       // Report blocking if we detect suspicious fingerprinting activity.
       if (entry && entry->mData->mHasSuspiciousFingerprintingActivity) {
@@ -131,7 +131,7 @@ Maybe<uint32_t> ContentBlockingLog::RecordLogParent(
       }
       break;
 
-    case nsIWebProgressListener::STATE_ALLOWED_CANVAS_FINGERPRINTING:
+    case nsIWebProgressListener153::STATE_ALLOWED_CANVAS_FINGERPRINTING:
       MOZ_ASSERT(!aBlocked,
                  "We don't expected to see blocked "
                  "STATE_ALLOWED_CANVAS_FINGERPRINTING");
@@ -140,7 +140,7 @@ Maybe<uint32_t> ContentBlockingLog::RecordLogParent(
 
       // Replace the flag using the suspicious fingerprinting event so that we
       // can report the event if we detect suspicious fingerprinting.
-      aType = nsIWebProgressListener::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
+      aType = nsIWebProgressListener153::STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
 
       // Report blocking if we detect suspicious fingerprinting activity.
       if (entry && entry->mData->mHasSuspiciousFingerprintingActivity) {
@@ -149,7 +149,7 @@ Maybe<uint32_t> ContentBlockingLog::RecordLogParent(
       break;
 
     default:
-      // Ignore nsIWebProgressListener::STATE_BLOCKED_UNSAFE_CONTENT;
+      // Ignore nsIWebProgressListener153::STATE_BLOCKED_UNSAFE_CONTENT;
       break;
   }
 
@@ -242,7 +242,7 @@ void ContentBlockingLog::ReportCanvasFingerprintingLog(
 
     for (const auto& logEntry : Reversed(originEntry.mData->mLogs)) {
       if (logEntry.mType !=
-          nsIWebProgressListener::STATE_ALLOWED_CANVAS_FINGERPRINTING) {
+          nsIWebProgressListener153::STATE_ALLOWED_CANVAS_FINGERPRINTING) {
         continue;
       } else if (logEntry.mCanvasFingerprintingEvent.isSome() == false) {
         // Little confused about how we could get here, but I did see a crash
@@ -358,7 +358,7 @@ void ContentBlockingLog::ReportFontFingerprintingLog(
 
     for (const auto& logEntry : originEntry.mData->mLogs) {
       if (logEntry.mType !=
-          nsIWebProgressListener::STATE_ALLOWED_FONT_FINGERPRINTING) {
+          nsIWebProgressListener153::STATE_ALLOWED_FONT_FINGERPRINTING) {
         continue;
       }
 
@@ -411,14 +411,14 @@ void ContentBlockingLog::ReportEmailTrackingLog(
       // origin entry. Note that we currently only block level 1 email trackers,
       // so blocking event represents the page has embedded a level 1 tracker.
       if (logEntry.mType ==
-          nsIWebProgressListener::STATE_LOADED_EMAILTRACKING_LEVEL_2_CONTENT) {
+          nsIWebProgressListener153::STATE_LOADED_EMAILTRACKING_LEVEL_2_CONTENT) {
         isLevel2EmailTracker = true;
         break;
       }
 
       if (logEntry.mType ==
-              nsIWebProgressListener::STATE_BLOCKED_EMAILTRACKING_CONTENT ||
-          logEntry.mType == nsIWebProgressListener::
+              nsIWebProgressListener153::STATE_BLOCKED_EMAILTRACKING_CONTENT ||
+          logEntry.mType == nsIWebProgressListener153::
                                 STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT) {
         isLevel1EmailTracker = true;
         break;
@@ -497,8 +497,8 @@ ContentBlockingLog::OriginEntry* ContentBlockingLog::RecordLogInternal(
     const nsTArray<nsCString>& aTrackingFullHashes,
     const Maybe<CanvasFingerprintingEvent>& aCanvasFingerprintingEvent) {
   DebugOnly<bool> isCookiesBlockedTracker =
-      aType == nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER ||
-      aType == nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
+      aType == nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER ||
+      aType == nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
   MOZ_ASSERT_IF(aBlocked, aReason.isNothing());
   MOZ_ASSERT_IF(!isCookiesBlockedTracker, aReason.isNothing());
   MOZ_ASSERT_IF(isCookiesBlockedTracker && !aBlocked, aReason.isSome());
@@ -548,8 +548,8 @@ ContentBlockingLog::OriginEntry* ContentBlockingLog::RecordLogInternal(
     // been marked.
     // TODO(Bug 1864909): Moving the suspicious fingerprinting detection call
     // out of here.
-    if (aType == nsIWebProgressListener::STATE_ALLOWED_CANVAS_FINGERPRINTING ||
-        aType == nsIWebProgressListener::STATE_ALLOWED_FONT_FINGERPRINTING) {
+    if (aType == nsIWebProgressListener153::STATE_ALLOWED_CANVAS_FINGERPRINTING ||
+        aType == nsIWebProgressListener153::STATE_ALLOWED_FONT_FINGERPRINTING) {
       entry.mData->mHasSuspiciousFingerprintingActivity = true;
     }
     return &entry;
@@ -563,19 +563,19 @@ ContentBlockingLog::OriginEntry* ContentBlockingLog::RecordLogInternal(
 
   entry->mOrigin = aOrigin;
 
-  if (aType == nsIWebProgressListener::STATE_LOADED_LEVEL_1_TRACKING_CONTENT) {
+  if (aType == nsIWebProgressListener153::STATE_LOADED_LEVEL_1_TRACKING_CONTENT) {
     entry->mData->mHasLevel1TrackingContentLoaded = aBlocked;
   } else if (aType ==
-             nsIWebProgressListener::STATE_LOADED_LEVEL_2_TRACKING_CONTENT) {
+             nsIWebProgressListener153::STATE_LOADED_LEVEL_2_TRACKING_CONTENT) {
     entry->mData->mHasLevel2TrackingContentLoaded = aBlocked;
-  } else if (aType == nsIWebProgressListener::STATE_COOKIES_LOADED) {
+  } else if (aType == nsIWebProgressListener153::STATE_COOKIES_LOADED) {
     MOZ_ASSERT(entry->mData->mHasCookiesLoaded.isNothing());
     entry->mData->mHasCookiesLoaded.emplace(aBlocked);
-  } else if (aType == nsIWebProgressListener::STATE_COOKIES_LOADED_TRACKER) {
+  } else if (aType == nsIWebProgressListener153::STATE_COOKIES_LOADED_TRACKER) {
     MOZ_ASSERT(entry->mData->mHasTrackerCookiesLoaded.isNothing());
     entry->mData->mHasTrackerCookiesLoaded.emplace(aBlocked);
   } else if (aType ==
-             nsIWebProgressListener::STATE_COOKIES_LOADED_SOCIALTRACKER) {
+             nsIWebProgressListener153::STATE_COOKIES_LOADED_SOCIALTRACKER) {
     MOZ_ASSERT(entry->mData->mHasSocialTrackerCookiesLoaded.isNothing());
     entry->mData->mHasSocialTrackerCookiesLoaded.emplace(aBlocked);
   } else {
@@ -587,8 +587,8 @@ ContentBlockingLog::OriginEntry* ContentBlockingLog::RecordLogInternal(
     // marked.
     // TODO(Bug 1864909): Moving the suspicious fingerprinting detection call
     // out of here.
-    if (aType == nsIWebProgressListener::STATE_ALLOWED_CANVAS_FINGERPRINTING ||
-        aType == nsIWebProgressListener::STATE_ALLOWED_FONT_FINGERPRINTING) {
+    if (aType == nsIWebProgressListener153::STATE_ALLOWED_CANVAS_FINGERPRINTING ||
+        aType == nsIWebProgressListener153::STATE_ALLOWED_FONT_FINGERPRINTING) {
       entry->mData->mHasSuspiciousFingerprintingActivity = true;
     }
   }

@@ -302,14 +302,14 @@ add_task(async function windowless_browser() {
       onLocationChange() {
         browsingContext.webProgress.removeProgressListener(
           wpl,
-          Ci.nsIWebProgress.NOTIFY_ALL
+          Ci.nsIWebProgress153.NOTIFY_ALL
         );
         resolve();
       },
     };
     browsingContext.webProgress.addProgressListener(
       wpl,
-      Ci.nsIWebProgress.NOTIFY_ALL
+      Ci.nsIWebProgress153.NOTIFY_ALL
     );
   });
   browser.loadURI(Services.io.newURI("about:blank"), {

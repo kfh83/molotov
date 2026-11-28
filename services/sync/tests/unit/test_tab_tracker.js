@@ -246,7 +246,7 @@ add_task(async function run_sync_on_tab_change_test() {
     { isTopLevel: true },
     undefined,
     Services.io.newURI("https://www.mozilla.org"),
-    Ci.nsIWebProgressListener.LOCATION_CHANGE_RELOAD
+    Ci.nsIWebProgressListener153.LOCATION_CHANGE_RELOAD
   );
   Assert.ok(
     !tracker.modified,

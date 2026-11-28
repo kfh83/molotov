@@ -6919,7 +6919,7 @@ nsDeviceContext* nsLayoutUtils::GetDeviceContextForScreenInfo(
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = aWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell();
   while (docShell) {
     // Now make sure our size is up to date.  That will mean that the device
     // context does the right thing on multi-monitor systems when we return it
@@ -6941,7 +6941,7 @@ nsDeviceContext* nsLayoutUtils::GetDeviceContextForScreenInfo(
       }
     }
 
-    nsCOMPtr<nsIDocShellTreeItem> parentItem;
+    nsCOMPtr<nsIDocShellTreeItem153> parentItem;
     docShell->GetInProcessParent(getter_AddRefs(parentItem));
     docShell = do_QueryInterface(parentItem);
   }
@@ -8207,7 +8207,7 @@ nsRect nsLayoutUtils::GetBoxShadowRectForFrame(nsIFrame* aFrame,
 bool nsLayoutUtils::GetDocumentViewerSize(
     const nsPresContext* aPresContext, LayoutDeviceIntSize& aOutSize,
     SubtractDynamicToolbar aSubtractDynamicToolbar) {
-  nsCOMPtr<nsIDocShell> docShell = aPresContext->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aPresContext->GetDocShell();
   if (!docShell) {
     return false;
   }
@@ -8741,7 +8741,7 @@ ScrollMetadata nsLayoutUtils::ComputeScrollMetadata(
   metrics.SetLayoutViewport(
       CSSRect(CSSPoint(), CSSSize::FromAppUnits(aScrollPortSize)));
 
-  nsIDocShell* docShell = presContext->GetDocShell();
+  nsIDocShell153* docShell = presContext->GetDocShell();
   const BrowsingContext* bc =
       docShell ? docShell->GetBrowsingContext() : nullptr;
   bool isTouchEventsEnabled =
@@ -9181,7 +9181,7 @@ void nsLayoutUtils::TransformToAncestorAndCombineRegions(
 /* static */
 bool nsLayoutUtils::ShouldUseNoFramesSheet(Document* aDocument) {
   bool allowSubframes = true;
-  nsIDocShell* docShell = aDocument->GetDocShell();
+  nsIDocShell153* docShell = aDocument->GetDocShell();
   if (docShell) {
     docShell->GetAllowSubframes(&allowSubframes);
   }
@@ -9979,7 +9979,7 @@ GetFrameRectVisibleRectOnScreen(const nsIFrame* aFrame,
     return std::make_pair(Nothing(), FramePosition::Unknown);
   }
 
-  nsIDocShell* docShell = topContextInProcess->GetDocShell();
+  nsIDocShell153* docShell = topContextInProcess->GetDocShell();
   BrowserChild* browserChild = BrowserChild::GetFrom(docShell);
   if (!browserChild) {
     // We are not in out-of-process iframe.
@@ -10057,7 +10057,7 @@ bool nsLayoutUtils::FrameIsMostlyScrolledOutOfViewInCrossProcess(
       aFrame->PresContext()->GetInProcessRootContentDocumentPresContext();
   MOZ_ASSERT(topContextInProcess);
 
-  nsIDocShell* docShell = topContextInProcess->GetDocShell();
+  nsIDocShell153* docShell = topContextInProcess->GetDocShell();
   BrowserChild* browserChild = BrowserChild::GetFrom(docShell);
   MOZ_ASSERT(browserChild);
 

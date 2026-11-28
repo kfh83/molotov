@@ -254,7 +254,7 @@ export const BackgroundPageThumbs = {
     let loadURIOptions = {
       triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     };
-    wlBrowser.loadURI(
+    wlBrowser.loadURI153(
       Services.io.newURI("chrome://global/content/backgroundPageThumbs.xhtml"),
       loadURIOptions
     );

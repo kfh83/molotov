@@ -27,7 +27,7 @@ class TaskbarPreview : public nsITaskbarPreview {
  public:
   TaskbarPreview(ITaskbarList4* aTaskbar,
                  nsITaskbarPreviewController* aController, HWND aHWND,
-                 nsIDocShell* aShell);
+                 nsIDocShell153* aShell);
   virtual nsresult Init();
 
   friend class TaskbarPreviewCallback;

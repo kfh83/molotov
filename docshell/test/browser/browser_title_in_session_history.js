@@ -55,9 +55,9 @@ add_task(async function test() {
     );
     let sh = browser.browsingContext.sessionHistory;
     let count = sh.count;
-    is(sh.getEntryAtIndex(count - 1).title, "3-hash");
-    is(sh.getEntryAtIndex(count - 2).title, "2");
-    is(sh.getEntryAtIndex(count - 3).title, "1");
-    is(sh.getEntryAtIndex(count - 4).title, "Initial");
+    is(sh.getEntryAtIndex153(count - 1).title153, "3-hash");
+    is(sh.getEntryAtIndex153(count - 2).title153, "2");
+    is(sh.getEntryAtIndex153(count - 3).title153, "1");
+    is(sh.getEntryAtIndex153(count - 4).title153, "Initial");
   });
 });

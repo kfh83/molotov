@@ -161,7 +161,7 @@ export class RefreshBlockerChild extends JSWindowActorChild {
         let docShell = data.browsingContext.docShell;
         let refreshURI = docShell.QueryInterface(Ci.nsIRefreshURI);
         let URI = Services.io.newURI(data.URI);
-        refreshURI.forceRefreshURI(URI, null, data.delay);
+        refreshURI.forceRefreshURI153(URI, null, data.delay);
         break;
       }
 
@@ -208,14 +208,14 @@ export class RefreshBlockerObserverChild extends JSProcessActorChild {
       "@mozilla.org/appshell/component/browser-status-filter;1"
     ].createInstance(Ci.nsIWebProgress);
 
-    filter.addProgressListener(progressListener, Ci.nsIWebProgress.NOTIFY_ALL);
+    filter.addProgressListener(progressListener, Ci.nsIWebProgress153.NOTIFY_ALL);
 
     this.filtersMap.set(docShell, filter);
 
     let webProgress = docShell
       .QueryInterface(Ci.nsIInterfaceRequestor)
       .getInterface(Ci.nsIWebProgress);
-    webProgress.addProgressListener(filter, Ci.nsIWebProgress.NOTIFY_ALL);
+    webProgress.addProgressListener(filter, Ci.nsIWebProgress153.NOTIFY_ALL);
   }
 
   disable(docShell) {

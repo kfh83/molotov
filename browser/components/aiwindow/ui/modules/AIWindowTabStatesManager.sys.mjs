@@ -910,6 +910,7 @@ export class AIWindowTabStatesManager {
     return {
       QueryInterface: ChromeUtils.generateQI([
         "nsIWebProgressListener",
+        "nsIWebProgressListener153",
         "nsISupportsWeakReference",
       ]),
 

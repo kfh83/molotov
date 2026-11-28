@@ -254,7 +254,7 @@ nsDOMWindowUtils::nsDOMWindowUtils(nsGlobalWindowOuter* aWindow) {
 
 nsDOMWindowUtils::~nsDOMWindowUtils() { OldWindowSize::GetAndRemove(mWindow); }
 
-nsIDocShell* nsDOMWindowUtils::GetDocShell() {
+nsIDocShell153* nsDOMWindowUtils::GetDocShell() {
   nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow);
   if (!window) {
     return nullptr;
@@ -263,7 +263,7 @@ nsIDocShell* nsDOMWindowUtils::GetDocShell() {
 }
 
 PresShell* nsDOMWindowUtils::GetPresShell() {
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   if (!docShell) {
     return nullptr;
   }
@@ -271,7 +271,7 @@ PresShell* nsDOMWindowUtils::GetPresShell() {
 }
 
 nsPresContext* nsDOMWindowUtils::GetPresContext() {
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   if (!docShell) {
     return nullptr;
   }
@@ -1217,7 +1217,7 @@ nsDOMWindowUtils::GetSelectionAsPlaintext(nsAString& aResult) {
 nsIWidget* nsDOMWindowUtils::GetWidget(nsPoint* aOffset) {
   nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow);
   if (window) {
-    nsIDocShell* docShell = window->GetDocShell();
+    nsIDocShell153* docShell = window->GetDocShell();
     if (docShell) {
       return nsContentUtils::GetWidget(docShell->GetPresShell(), aOffset);
     }
@@ -1542,7 +1542,7 @@ NS_IMETHODIMP
 nsDOMWindowUtils::DisableNonTestMouseEvents(bool aDisable) {
   nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow);
   NS_ENSURE_TRUE(window, NS_ERROR_FAILURE);
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
   PresShell* presShell = docShell->GetPresShell();
   NS_ENSURE_TRUE(presShell, NS_ERROR_FAILURE);
@@ -2227,7 +2227,7 @@ nsDOMWindowUtils::SendQueryContentEvent(uint32_t aType, int64_t aOffset,
   nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow);
   NS_ENSURE_TRUE(window, NS_ERROR_FAILURE);
 
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
   PresShell* presShell = docShell->GetPresShell();
@@ -2747,12 +2747,12 @@ nsDOMWindowUtils::AdvanceTimeAndRefresh(int64_t aMilliseconds) {
 
 NS_IMETHODIMP
 nsDOMWindowUtils::GetLastTransactionId(uint64_t* aLastTransactionId) {
-  nsCOMPtr<nsIDocShell> docShell = GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = GetDocShell();
   if (!docShell) {
     return NS_ERROR_UNEXPECTED;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> rootTreeItem;
+  nsCOMPtr<nsIDocShellTreeItem153> rootTreeItem;
   docShell->GetInProcessRootTreeItem(getter_AddRefs(rootTreeItem));
   docShell = do_QueryInterface(rootTreeItem);
   if (!docShell) {
@@ -3473,7 +3473,7 @@ NS_IMETHODIMP
 nsDOMWindowUtils::GetPaintingSuppressed(bool* aPaintingSuppressed) {
   nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow);
   NS_ENSURE_TRUE(window, NS_ERROR_FAILURE);
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
   PresShell* presShell = docShell->GetPresShell();
@@ -3518,7 +3518,7 @@ nsresult nsDOMWindowUtils::RemoteFrameFullscreenReverted() {
   return NS_OK;
 }
 
-static void PrepareForFullscreenChange(nsIDocShell* aDocShell,
+static void PrepareForFullscreenChange(nsIDocShell153* aDocShell,
                                        const nsSize& aSize,
                                        nsSize* aOldSize = nullptr) {
   if (!aDocShell) {
@@ -3792,9 +3792,9 @@ nsDOMWindowUtils::GetIsParentWindowMainWidgetVisible(bool* aIsVisible) {
   NS_ENSURE_STATE(window);
 
   nsCOMPtr<nsIWidget> parentWidget;
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   if (docShell) {
-    nsCOMPtr<nsIDocShellTreeOwner> parentTreeOwner;
+    nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner;
     docShell->GetTreeOwner(getter_AddRefs(parentTreeOwner));
     nsCOMPtr<nsIBaseWindow> parentWindow(do_GetInterface(parentTreeOwner));
     if (parentWindow) {
@@ -4713,7 +4713,7 @@ NS_IMETHODIMP
 nsDOMWindowUtils::GetOrientationLock(uint32_t* aOrientationLock) {
   NS_WARNING("nsDOMWindowUtils::GetOrientationLock");
 
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   if (!docShell) {
     return NS_ERROR_FAILURE;
   }

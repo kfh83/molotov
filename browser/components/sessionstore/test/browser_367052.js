@@ -47,6 +47,6 @@ add_task(async function () {
 
 function promiseSHistoryCount(browser) {
   return SpecialPowers.spawn(browser, [], async function () {
-    return docShell.QueryInterface(Ci.nsIWebNavigation).sessionHistory.count;
+    return docShell.QueryInterface(Ci.nsIWebNavigation).sessionHistory153.count;
   });
 }

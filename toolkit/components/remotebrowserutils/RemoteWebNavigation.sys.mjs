@@ -127,7 +127,8 @@ export class RemoteWebNavigation {
     }
   }
 
-  loadURI(uri, loadURIOptions) {
+  // nsIWebNavigation153.loadURI153.
+  loadURI153(uri, loadURIOptions) {
     this._speculativeConnect(uri, loadURIOptions);
     let cancelContentJSEpoch = this.maybeCancelContentJSExecution(
       Ci.nsIRemoteTab.NAVIGATE_URL,
@@ -136,6 +137,58 @@ export class RemoteWebNavigation {
     this._browser.browsingContext.loadURI(uri, {
       ...loadURIOptions,
       cancelContentJSEpoch,
+    });
+  }
+
+  // Firefox 52's nsIWebNavigation.loadURI and loadURIWithOptions: a URI
+  // string loaded with fixup, by the referrer's principal or the system
+  // principal as 52 docshells did.
+  loadURI(aURI, aLoadFlags, aReferrer, aPostData, aHeaders) {
+    this.loadURIWithOptions(
+      aURI,
+      aLoadFlags,
+      aReferrer,
+      Ci.nsIHttpChannel.REFERRER_POLICY_UNSET,
+      aPostData,
+      aHeaders,
+      null
+    );
+  }
+
+  loadURIWithOptions(
+    aURI,
+    aLoadFlags,
+    aReferrer,
+    aReferrerPolicy,
+    aPostData,
+    aHeaders,
+    aBaseURI
+  ) {
+    let referrerInfo = null;
+    if (aReferrer) {
+      let policy = Ci.nsIReferrerInfo.EMPTY;
+      if (
+        aReferrerPolicy != Ci.nsIHttpChannel.REFERRER_POLICY_UNSET &&
+        aReferrerPolicy <=
+          Ci.nsIHttpChannel.REFERRER_POLICY_STRICT_ORIGIN_WHEN_XORIGIN
+      ) {
+        policy = aReferrerPolicy + 1;
+      }
+      referrerInfo = Cc["@mozilla.org/referrer-info;1"].createInstance(
+        Ci.nsIReferrerInfo
+      );
+      referrerInfo.init(policy, true, aReferrer);
+    }
+    this.fixupAndLoadURIString(aURI, {
+      triggeringPrincipal: aReferrer
+        ? Services.scriptSecurityManager.createContentPrincipal(aReferrer, {})
+        : Services.scriptSecurityManager.getSystemPrincipal(),
+      // 52's LOAD_FLAGS_ALLOW_MIXED_CONTENT has no later counterpart.
+      loadFlags: (aLoadFlags || 0) & ~0x2000,
+      referrerInfo,
+      postData: aPostData,
+      headers: aHeaders,
+      baseURI: aBaseURI,
     });
   }
 
@@ -153,7 +206,7 @@ export class RemoteWebNavigation {
         fixupFlags |= Services.uriFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
       }
 
-      uri = Services.uriFixup.getFixupURIInfo(
+      uri = Services.uriFixup.getFixupURIInfo153(
         uriString,
         fixupFlags
       ).preferredURI;
@@ -190,6 +243,10 @@ export class RemoteWebNavigation {
     return this._browser.contentDocument;
   }
 
+  get document153() {
+    return this._browser.contentDocument;
+  }
+
   get currentURI() {
     if (!this._currentURI) {
       this._currentURI = Services.io.newURI("about:blank");
@@ -201,7 +258,7 @@ export class RemoteWebNavigation {
     let loadURIOptions = {
       triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     };
-    this.loadURI(aURI.spec, loadURIOptions);
+    this.loadURI153(aURI.spec, loadURIOptions);
   }
 
   // Bug 1233803 - accessing the sessionHistory of remote browsers should be
@@ -213,6 +270,13 @@ export class RemoteWebNavigation {
     );
   }
   set sessionHistory(aValue) {
+    throw new Components.Exception(
+      "Not implemented",
+      Cr.NS_ERROR_NOT_IMPLEMENTED
+    );
+  }
+
+  get sessionHistory153() {
     throw new Components.Exception(
       "Not implemented",
       Cr.NS_ERROR_NOT_IMPLEMENTED

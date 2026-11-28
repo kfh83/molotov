@@ -100,7 +100,7 @@ class nsFormFillController final : public nsIFormFillController,
   bool RowMatch(nsFormHistory* aHistory, uint32_t aIndex,
                 const nsAString& aInputName, const nsAString& aInputValue);
 
-  inline nsIDocShell* GetDocShellForInput(mozilla::dom::Element* aInput);
+  inline nsIDocShell153* GetDocShellForInput(mozilla::dom::Element* aInput);
 
   void MaybeRemoveMutationObserver(nsINode* aNode);
 

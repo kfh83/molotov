@@ -2247,7 +2247,7 @@ long nsContentSecurityUtils::ClassifyDownload(nsIChannel* aChannel) {
     if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel)) {
       LogMessageToConsole(httpChannel, "IframeSandboxBlockedDownload");
     }
-    return nsITransfer::DOWNLOAD_FORBIDDEN;
+    return nsITransfer153::DOWNLOAD_FORBIDDEN;
   }
 
   nsCOMPtr<nsIURI> contentLocation;
@@ -2263,7 +2263,7 @@ long nsContentSecurityUtils::ClassifyDownload(nsIChannel* aChannel) {
       nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
       nsIContentPolicy::TYPE_FETCH);
   if (maybeLoadInfo.isErr()) {
-    return nsITransfer::DOWNLOAD_FORBIDDEN;
+    return nsITransfer153::DOWNLOAD_FORBIDDEN;
   }
   RefPtr<net::LoadInfo> secCheckLoadInfo = maybeLoadInfo.unwrap();
   // Disable HTTPS-Only checks for that loadinfo. This is required because
@@ -2284,8 +2284,8 @@ long nsContentSecurityUtils::ClassifyDownload(nsIChannel* aChannel) {
     if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel)) {
       LogMessageToConsole(httpChannel, "MixedContentBlockedDownload");
     }
-    return nsITransfer::DOWNLOAD_POTENTIALLY_UNSAFE;
+    return nsITransfer153::DOWNLOAD_POTENTIALLY_UNSAFE;
   }
 
-  return nsITransfer::DOWNLOAD_ACCEPTABLE;
+  return nsITransfer153::DOWNLOAD_ACCEPTABLE;
 }

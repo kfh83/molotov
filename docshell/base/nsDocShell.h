@@ -65,15 +65,16 @@ class DocumentLoadListener;
 }  // namespace mozilla
 
 class nsIController;
-class nsIDocShellTreeOwner;
+class nsIDocShellTreeOwner153;
 class nsIDocumentViewer;
 class nsIHttpChannel;
 class nsIMutableArray;
 class nsIPolicyContainer;
 class nsIPrompt;
+class nsISecureBrowserUI;
 class nsIStringBundle;
-class nsIURIFixup;
-class nsIURIFixupInfo;
+class nsIURIFixup153;
+class nsIURIFixupInfo153;
 class nsIURILoader;
 class nsIWebBrowserFind;
 class nsIWidget;
@@ -102,14 +103,14 @@ enum eCharsetReloadState {
 struct SameDocumentNavigationState;
 
 class nsDocShell final : public nsDocLoader,
-                         public nsIDocShell,
-                         public nsIWebNavigation,
+                         public nsIDocShell153,
+                         public nsIWebNavigation153,
                          public nsIBaseWindow,
-                         public nsIRefreshURI,
-                         public nsIWebProgressListener,
-                         public nsIWebPageDescriptor,
+                         public nsIRefreshURI153,
+                         public nsIWebProgressListener153,
+                         public nsIWebPageDescriptor153,
                          public nsIAuthPromptProvider,
-                         public nsILoadContext,
+                         public nsILoadContext153,
                          public nsINetworkInterceptController,
                          public nsINetworkInterceptController153,
                          public mozilla::SupportsWeakPtr {
@@ -160,14 +161,15 @@ class nsDocShell final : public nsDocLoader,
 
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_CYCLE_COLLECTION_CLASS_INHERITED(nsDocShell, nsDocLoader)
-  NS_DECL_NSIDOCSHELL
-  NS_DECL_NSIDOCSHELLTREEITEM
-  NS_DECL_NSIWEBNAVIGATION
+  NS_DECL_NSIDOCSHELL153
+  NS_DECL_NSIDOCSHELLTREEITEM153
+  NS_DECL_NSIWEBNAVIGATION153
   NS_DECL_NSIBASEWINDOW
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBPROGRESSLISTENER
-  NS_DECL_NSIREFRESHURI
-  NS_DECL_NSIWEBPAGEDESCRIPTOR
+  NS_DECL_NSIWEBPROGRESSLISTENER153
+  NS_DECL_NSIREFRESHURI153
+  NS_DECL_NSIWEBPAGEDESCRIPTOR153
   NS_DECL_NSIAUTHPROMPTPROVIDER
   NS_DECL_NSINETWORKINTERCEPTCONTROLLER153
   NS_DECL_NSINETWORKINTERCEPTCONTROLLER_52_ADAPTER
@@ -351,7 +353,7 @@ class nsDocShell final : public nsDocLoader,
   static void CopyFavicon(nsIURI* aOldURI, nsIURI* aNewURI,
                           bool aInPrivateBrowsing);
 
-  static nsDocShell* Cast(nsIDocShell* aDocShell) {
+  static nsDocShell* Cast(nsIDocShell153* aDocShell) {
     return static_cast<nsDocShell*>(aDocShell);
   }
 
@@ -505,10 +507,13 @@ class nsDocShell final : public nsDocLoader,
   friend class nsDSURIContentListener;
   friend class FramingChecker;
   friend class OnLinkClickEvent;
-  friend class nsIDocShell;
+  friend class nsIDocShell153;
   friend class mozilla::dom::BrowsingContext;
   friend class mozilla::net::DocumentLoadListener;
   friend class nsGlobalWindowOuter;
+  // Firefox 52's docshell interfaces, as tear-offs (nsDocShell52.h).
+  friend class nsDocShell52;
+  friend class nsWebNavigation52;
 
   nsDocShell(mozilla::dom::BrowsingContext* aBrowsingContext,
              uint64_t aContentWindowID);
@@ -820,7 +825,7 @@ class nsDocShell final : public nsDocLoader,
       uint32_t aResponseStatus, mozilla::dom::BrowsingContext* aBrowsingContext,
       nsIWidget* aWidget, uint32_t aLoadType, bool aWasUpgraded);
 
-  static already_AddRefed<nsIURIFixupInfo> KeywordToURI(
+  static already_AddRefed<nsIURIFixupInfo153> KeywordToURI(
       const nsACString& aKeyword, bool aIsPrivateContext);
 
   // Sets the current document's current state object to the given
@@ -1125,7 +1130,7 @@ class nsDocShell final : public nsDocLoader,
   bool IsSameDocumentAsActiveEntry(
       const mozilla::dom::SessionHistoryInfo& aSHInfo);
 
-  using nsIWebNavigation::Reload;
+  using nsIWebNavigation153::Reload;
 
   /**
    * Implementation of the spec algorithm #reload.
@@ -1276,7 +1281,7 @@ class nsDocShell final : public nsDocLoader,
   // Note these are intentionally not addrefd. Doing so will create a cycle.
   // For that reasons don't use nsCOMPtr.
 
-  nsIDocShellTreeOwner* mTreeOwner;  // Weak Reference
+  nsIDocShellTreeOwner153* mTreeOwner;  // Weak Reference
 
   RefPtr<mozilla::dom::EventTarget> mChromeEventHandler;
 
@@ -1286,6 +1291,17 @@ class nsDocShell final : public nsDocLoader,
 
   int32_t mParentCharsetSource;
   mozilla::CSSIntSize mFrameMargins;
+
+  // State of 52 nsIDocShell members that 153 dropped (nsDocShell52.cpp).
+  nsCOMPtr<nsISecureBrowserUI> mSecurityUI52;
+  nsCOMPtr<nsIChannel> mMixedContentChannel52;
+  nsCString mForcedCharset52;
+  uint32_t mFrameType52 = 0;
+  bool mAllowPlugins52 = true;
+  bool mIsOffScreenBrowser52 = false;
+  bool mInheritPrivateBrowsingId52 = true;
+  bool mAffectPrivateSessionLifetime52 = true;
+  bool mRecordProfileTimelineMarkers52 = false;
 
   // This can either be a content docshell or a chrome docshell.
   const int32_t mItemType;

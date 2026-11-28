@@ -825,7 +825,7 @@ static nsresult AddTabThreatSources(ThreatHit& aHit, nsIChannel* aChannel) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   auto* pwin = nsPIDOMWindowOuter::From(win);
-  nsCOMPtr<nsIDocShell> docShell = pwin->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = pwin->GetDocShell();
   if (!docShell) {
     return NS_OK;
   }

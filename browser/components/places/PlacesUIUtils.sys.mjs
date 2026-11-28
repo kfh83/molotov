@@ -584,7 +584,7 @@ export var PlacesUIUtils = {
    */
   markPageAsTyped: function PUIU_markPageAsTyped(aURL) {
     lazy.PlacesUtils.history.markPageAsTyped(
-      Services.uriFixup.getFixupURIInfo(aURL).preferredURI
+      Services.uriFixup.getFixupURIInfo153(aURL).preferredURI
     );
   },
 
@@ -600,7 +600,7 @@ export var PlacesUIUtils = {
    */
   markPageAsFollowedBookmark: function PUIU_markPageAsFollowedBookmark(aURL) {
     lazy.PlacesUtils.history.markPageAsFollowedBookmark(
-      Services.uriFixup.getFixupURIInfo(aURL).preferredURI
+      Services.uriFixup.getFixupURIInfo153(aURL).preferredURI
     );
   },
 
@@ -615,7 +615,7 @@ export var PlacesUIUtils = {
    */
   markPageAsFollowedLink: function PUIU_markPageAsFollowedLink(aURL) {
     lazy.PlacesUtils.history.markPageAsFollowedLink(
-      Services.uriFixup.getFixupURIInfo(aURL).preferredURI
+      Services.uriFixup.getFixupURIInfo153(aURL).preferredURI
     );
   },
 

@@ -51,7 +51,7 @@ class nsDocLoader : public nsIDocumentLoader,
                     public nsSupportsWeakReference,
                     public nsIProgressEventSink,
                     public nsIProgressEventSink153,
-                    public nsIWebProgress,
+                    public nsIWebProgress153,
                     public nsIInterfaceRequestor,
                     public nsIChannelEventSink,
                     public nsIChannelEventSink153,
@@ -88,6 +88,7 @@ class nsDocLoader : public nsIDocumentLoader,
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
   NS_DECL_NSIWEBPROGRESS
+  NS_DECL_NSIWEBPROGRESS153
 
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK

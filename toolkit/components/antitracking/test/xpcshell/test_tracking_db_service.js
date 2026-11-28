@@ -37,65 +37,65 @@ const LOG = {
     [Ci.nsIWebProgressListener.STATE_BLOCKED_TRACKING_CONTENT, true, 1],
   ],
   "https://2.example.com": [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT, true, 1],
   ],
   "https://3.example.com": [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_CRYPTOMINING_CONTENT, true, 2],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_CRYPTOMINING_CONTENT, true, 2],
   ],
   "https://4.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, true, 3],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, true, 3],
   ],
   "https://5.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, true, 1],
   ],
   // Cookie blocked for other reason, then identified as a tracker
   "https://6.example.com": [
     [
-      Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL |
-        Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL |
+        Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
       true,
       4,
     ],
   ],
   "https://7.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_SOCIALTRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_SOCIALTRACKER, true, 1],
   ],
   "https://8.example.com": [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT, true, 1],
   ],
 
   // The contents below should not add to the database.
   // Cookie loaded but not blocked.
   "https://10.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_LOADED, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED, true, 1],
   ],
   // Tracker cookie loaded but not blocked.
   "https://11.unblocked.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_TRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_TRACKER, true, 1],
   ],
   // Social tracker cookie loaded but not blocked.
   "https://12.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_SOCIALTRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_SOCIALTRACKER, true, 1],
   ],
   // Cookie blocked for other reason (not a tracker)
   "https://13.example.com": [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_BY_PERMISSION, true, 2],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_BY_PERMISSION, true, 2],
   ],
   // Fingerprinters set to block, but this one has an exception
   "https://14.example.com": [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT, false, 1],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT, false, 1],
   ],
   // Two fingerprinters replaced with a shims script, should be treated as blocked
   // and increment the counter.
   "https://15.example.com": [
-    [Ci.nsIWebProgressListener.STATE_REPLACED_FINGERPRINTING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_REPLACED_FINGERPRINTING_CONTENT, true, 1],
   ],
   "https://16.example.com": [
-    [Ci.nsIWebProgressListener.STATE_REPLACED_FINGERPRINTING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_REPLACED_FINGERPRINTING_CONTENT, true, 1],
   ],
   "https://17.example.com": [
     [
-      Ci.nsIWebProgressListener.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING,
+      Ci.nsIWebProgressListener153.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING,
       true,
       1,
     ],
@@ -103,11 +103,11 @@ const LOG = {
   // A tracker replaced with a shim script, should be treated as blocked
   // and increment the tracker counter.
   "https://18.example.com": [
-    [Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT, true, 1],
   ],
   // An email tracker blocked, should be aggregated with regular trackers.
   "https://19.example.com": [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_EMAILTRACKING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_EMAILTRACKING_CONTENT, true, 1],
   ],
 };
 

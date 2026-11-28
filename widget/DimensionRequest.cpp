@@ -82,7 +82,7 @@ nsresult DimensionRequest::ApplyOuterTo(nsIBaseWindow* aTarget) {
   return NS_ERROR_UNEXPECTED;
 }
 
-nsresult DimensionRequest::ApplyInnerTo(nsIDocShellTreeOwner* aTarget,
+nsresult DimensionRequest::ApplyInnerTo(nsIDocShellTreeOwner153* aTarget,
                                         bool aAsRootShell) {
   NS_ENSURE_ARG_POINTER(aTarget);
   MOZ_ASSERT(mX.isSome() == mY.isSome(),

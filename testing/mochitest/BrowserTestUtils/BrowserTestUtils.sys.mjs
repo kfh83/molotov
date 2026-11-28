@@ -674,6 +674,7 @@ export var BrowserTestUtils = {
         onContentBlockingEvent() {},
         QueryInterface: ChromeUtils.generateQI([
           "nsIWebProgressListener",
+          "nsIWebProgressListener153",
           "nsIWebProgressListener2",
           "nsISupportsWeakReference",
         ]),

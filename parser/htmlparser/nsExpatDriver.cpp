@@ -1102,7 +1102,7 @@ nsresult nsExpatDriver::HandleError() {
   if (doc && nsContentUtils::IsChromeDoc(doc)) {
     nsCString path = doc->GetDocumentURI()->GetSpecOrDefault();
     nsCOMPtr<nsISupports> container = doc->GetContainer();
-    nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(container);
+    nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(container);
     nsCString docShellDestroyed("unknown"_ns);
     if (docShell) {
       bool destroyed = false;

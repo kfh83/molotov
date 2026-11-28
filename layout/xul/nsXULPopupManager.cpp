@@ -1538,14 +1538,14 @@ void nsXULPopupManager::HidePopupsInList(
 }
 
 bool nsXULPopupManager::IsChildOfDocShell(Document* aDoc,
-                                          nsIDocShellTreeItem* aExpected) {
-  nsCOMPtr<nsIDocShellTreeItem> docShellItem(aDoc->GetDocShell());
+                                          nsIDocShellTreeItem153* aExpected) {
+  nsCOMPtr<nsIDocShellTreeItem153> docShellItem(aDoc->GetDocShell());
   while (docShellItem) {
     if (docShellItem == aExpected) {
       return true;
     }
 
-    nsCOMPtr<nsIDocShellTreeItem> parent;
+    nsCOMPtr<nsIDocShellTreeItem153> parent;
     docShellItem->GetInProcessParent(getter_AddRefs(parent));
     docShellItem = parent;
   }
@@ -1554,7 +1554,7 @@ bool nsXULPopupManager::IsChildOfDocShell(Document* aDoc,
 }
 
 void nsXULPopupManager::HidePopupsInDocShell(
-    nsIDocShellTreeItem* aDocShellToHide) {
+    nsIDocShellTreeItem153* aDocShellToHide) {
   nsTArray<nsMenuPopupFrame*> popupsToHide;
 
   // Iterate to get the set of popup frames to hide
@@ -2056,14 +2056,14 @@ bool nsXULPopupManager::MayShowPopup(nsMenuPopupFrame* aPopup) {
     return false;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = aPopup->PresContext()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aPopup->PresContext()->GetDocShell();
 
   nsCOMPtr<nsIBaseWindow> baseWin = do_QueryInterface(docShell);
   if (!baseWin) {
     return false;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> root;
+  nsCOMPtr<nsIDocShellTreeItem153> root;
   docShell->GetInProcessRootTreeItem(getter_AddRefs(root));
   if (!root) {
     return false;
@@ -2076,7 +2076,7 @@ bool nsXULPopupManager::MayShowPopup(nsMenuPopupFrame* aPopup) {
 
   // chrome shells can always open popups, but other types of shells can only
   // open popups when they are focused and visible
-  if (docShell->ItemType() != nsIDocShellTreeItem::typeChrome) {
+  if (docShell->ItemType() != nsIDocShellTreeItem153::typeChrome) {
     // only allow popups in active windows
     nsFocusManager* fm = nsFocusManager::GetFocusManager();
     if (!fm || !rootWin) {

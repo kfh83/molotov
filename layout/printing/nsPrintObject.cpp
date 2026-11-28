@@ -27,7 +27,7 @@ using mozilla::dom::Selection;
 //---------------------------------------------------
 //-- nsPrintObject Class Impl
 //---------------------------------------------------
-nsPrintObject::nsPrintObject(nsIDocShell& aDocShell, Document& aDoc,
+nsPrintObject::nsPrintObject(nsIDocShell153& aDocShell, Document& aDoc,
                              nsPrintObject* aParent)
     : mDocShell(&aDocShell), mDocument(&aDoc), mParent(aParent) {
   MOZ_COUNT_CTOR(nsPrintObject);

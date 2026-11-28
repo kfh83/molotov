@@ -137,7 +137,7 @@ runTest({
   loading: true,
   expectedLogItems: [
     [
-      Ci.nsIWebProgressListener.STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT,
       true,
       2,
     ],
@@ -150,7 +150,7 @@ runTest({
   protectionPrivateEnabled: true,
   loading: false,
   expectedLogItems: [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_EMAILTRACKING_CONTENT, true, 2],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_EMAILTRACKING_CONTENT, true, 2],
   ],
 });
 
@@ -162,7 +162,7 @@ runTest({
   loading: true,
   expectedLogItems: [
     [
-      Ci.nsIWebProgressListener.STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT,
       true,
       2,
     ],
@@ -177,6 +177,6 @@ runTest({
   protectionPrivateEnabled: true,
   loading: false,
   expectedLogItems: [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_EMAILTRACKING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_EMAILTRACKING_CONTENT, true, 1],
   ],
 });

@@ -970,7 +970,7 @@ nsresult HTMLFormElement::DoSecureToInsecureSubmitCheck(nsIURI* aActionURL,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
   if (!docShell) {
     return NS_ERROR_FAILURE;
   }
@@ -1944,7 +1944,7 @@ void HTMLFormElement::MaybeFireFormRemoved() {
   // tree, not when it is released (ex, tab is closed). So don't fire an event
   // when the form doesn't have a docshell.
   Document* doc = GetComposedDoc();
-  nsIDocShell* container = doc ? doc->GetDocShell() : nullptr;
+  nsIDocShell153* container = doc ? doc->GetDocShell() : nullptr;
   if (!container) {
     return;
   }

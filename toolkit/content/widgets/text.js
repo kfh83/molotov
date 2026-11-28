@@ -325,13 +325,13 @@
         }
 
         const cID = "@mozilla.org/uriloader/external-protocol-service;1";
-        const nsIEPS = Ci.nsIExternalProtocolService;
+        const nsIEPS = Ci.nsIExternalProtocolService153;
         var protocolSvc = Cc[cID].getService(nsIEPS);
 
         // if the scheme is not an exposed protocol, then opening this link
         // should be deferred to the system's external protocol handler
         if (!protocolSvc.isExposedProtocol(uri.scheme)) {
-          protocolSvc.loadURI(uri, principal);
+          protocolSvc.loadURI153(uri, principal);
           aEvent.preventDefault();
           return;
         }

@@ -20,8 +20,12 @@
 // the frequency of certain events to improve page load performance.
 //-----------------------------------------------------------------------------
 
-class nsBrowserStatusFilter : public nsIWebProgress,
+// The filter implements both the 52 nsIWebProgressListener2 and the derived
+// nsIWebProgressListener2153, so it has two nsIWebProgressListener
+// subobjects; QueryInterface hands out the 52 one for nsIWebProgressListener.
+class nsBrowserStatusFilter : public nsIWebProgress153,
                               public nsIWebProgressListener2,
+                              public nsIWebProgressListener2153,
                               public nsSupportsWeakReference {
  public:
   explicit nsBrowserStatusFilter(bool aDisableStateChangeFilters = false);
@@ -30,8 +34,14 @@ class nsBrowserStatusFilter : public nsIWebProgress,
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsBrowserStatusFilter,
                                            nsIWebProgress)
   NS_DECL_NSIWEBPROGRESS
+  NS_DECL_NSIWEBPROGRESS153
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
   NS_DECL_NSIWEBPROGRESSLISTENER2
+  // nsIWebProgressListener2153 (onProgressChange64 is shared with the 52 twin)
+  NS_IMETHOD OnRefreshAttempted(nsIWebProgress* aWebProgress,
+                                nsIURI* aRefreshURI, uint32_t aMillis,
+                                bool aSameURI, bool* _retval) override;
 
  protected:
   virtual ~nsBrowserStatusFilter();
@@ -50,6 +60,13 @@ class nsBrowserStatusFilter : public nsIWebProgress,
   nsCOMPtr<nsIWebProgressListener> mListener;
   nsCOMPtr<nsIEventTarget> mTarget;
   nsCOMPtr<nsITimer> mTimer;
+
+  // 52 listeners (no nsIWebProgressListener153) get the tracking-content bits
+  // of content blocking events folded into onSecurityChange, as 52 reported
+  // them: the last security state plus the bits seen for the current
+  // top-level document.
+  uint32_t mSecurityState = 0;
+  uint32_t mLegacyTrackingState = 0;
 
   // delayed values
   nsString mStatusMsg;

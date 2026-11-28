@@ -344,7 +344,7 @@ class nsObjectLoadingContent : public nsIStreamListener153,
    * @param aURI URI we intend to load for the recursive load check (does not
    *             actually load anything)
    */
-  already_AddRefed<nsIDocShell> SetupDocShell(nsIURI* aRecursionCheckURI);
+  already_AddRefed<nsIDocShell153> SetupDocShell(nsIURI* aRecursionCheckURI);
 
   /**
    * Unloads all content and resets the object to a completely unloaded state

@@ -23,7 +23,7 @@ namespace mozilla {
 class AppWindow;
 }
 
-class nsContentTreeOwner final : public nsIDocShellTreeOwner,
+class nsContentTreeOwner final : public nsIDocShellTreeOwner153,
                                  public nsIBaseWindow,
                                  public nsIInterfaceRequestor,
                                  public nsIWebBrowserChrome,
@@ -35,7 +35,7 @@ class nsContentTreeOwner final : public nsIDocShellTreeOwner,
   NS_DECL_ISUPPORTS
 
   NS_DECL_NSIBASEWINDOW
-  NS_DECL_NSIDOCSHELLTREEOWNER
+  NS_DECL_NSIDOCSHELLTREEOWNER153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWINDOWPROVIDER
 

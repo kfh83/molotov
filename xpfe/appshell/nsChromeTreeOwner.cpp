@@ -6,6 +6,7 @@
 // Local Includes
 #include "nsChromeTreeOwner.h"
 #include "AppWindow.h"
+#include "nsDocShell52.h"
 
 // Helper Classes
 #include "nsString.h"
@@ -49,10 +50,13 @@ NS_IMPL_ADDREF(nsChromeTreeOwner)
 NS_IMPL_RELEASE(nsChromeTreeOwner)
 
 NS_INTERFACE_MAP_BEGIN(nsChromeTreeOwner)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocShellTreeOwner)
-  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeOwner)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocShellTreeOwner153)
+  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeOwner153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeOwner,
+                                 new nsDocShellTreeOwner52(this))
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
@@ -89,20 +93,20 @@ NS_IMETHODIMP nsChromeTreeOwner::GetInterface(const nsIID& aIID, void** aSink) {
 //*****************************************************************************
 
 NS_IMETHODIMP
-nsChromeTreeOwner::ContentShellAdded(nsIDocShellTreeItem* aContentShell,
+nsChromeTreeOwner::ContentShellAdded(nsIDocShellTreeItem153* aContentShell,
                                      bool aPrimary) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->ContentShellAdded(aContentShell, aPrimary);
 }
 
 NS_IMETHODIMP
-nsChromeTreeOwner::ContentShellRemoved(nsIDocShellTreeItem* aContentShell) {
+nsChromeTreeOwner::ContentShellRemoved(nsIDocShellTreeItem153* aContentShell) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->ContentShellRemoved(aContentShell);
 }
 
 NS_IMETHODIMP nsChromeTreeOwner::GetPrimaryContentShell(
-    nsIDocShellTreeItem** aShell) {
+    nsIDocShellTreeItem153** aShell) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->GetPrimaryContentShell(aShell);
 }
@@ -156,7 +160,7 @@ nsChromeTreeOwner::SetRootShellSize(int32_t aWidth, int32_t aHeight) {
   return mAppWindow->SetRootShellSize(aWidth, aHeight);
 }
 
-NS_IMETHODIMP nsChromeTreeOwner::SizeShellTo(nsIDocShellTreeItem* aShellItem,
+NS_IMETHODIMP nsChromeTreeOwner::SizeShellTo(nsIDocShellTreeItem153* aShellItem,
                                              int32_t aCX, int32_t aCY) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->SizeShellTo(aShellItem, aCX, aCY);
@@ -395,7 +399,7 @@ nsChromeTreeOwner::OnLocationChange(nsIWebProgress* aWebProgress,
 
   // If loading a new root .xul document, then redo chrome.
   if (aWebProgress) {
-    nsCOMPtr<nsIDocShell> docshell;
+    nsCOMPtr<nsIDocShell153> docshell;
     mAppWindow->GetDocShell(getter_AddRefs(docshell));
 
     nsCOMPtr<nsIWebProgress> webProgress(do_QueryInterface(docshell));

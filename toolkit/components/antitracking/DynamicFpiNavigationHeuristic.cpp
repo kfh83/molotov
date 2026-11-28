@@ -84,7 +84,7 @@ void DynamicFpiNavigationHeuristic::MaybeGrantStorageAccess(
   }
 
   // Get the session history and the current index (of the opening document)
-  nsCOMPtr<nsISHistory> shistory = aBrowsingContext->GetSessionHistory();
+  nsCOMPtr<nsISHistory153> shistory = aBrowsingContext->GetSessionHistory();
   if (!shistory) {
     return;
   }
@@ -99,7 +99,7 @@ void DynamicFpiNavigationHeuristic::MaybeGrantStorageAccess(
   // hosts we interacted with along the way.
   bool foundResultSiteInHistory = false;
   nsTArray<RefPtr<nsIURI>> candidateURIs;
-  RefPtr<nsISHEntry> entry;
+  RefPtr<nsISHEntry153> entry;
   for (int32_t i = 0; i <= index; i++) {
     shistory->GetEntryAtIndex(index - i, getter_AddRefs(entry));
     if (!entry) {

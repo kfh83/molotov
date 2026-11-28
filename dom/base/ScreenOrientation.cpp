@@ -441,7 +441,7 @@ void ScreenOrientation::AbortInProcessOrientationPromises(
 
   aBrowsingContext = aBrowsingContext->Top();
   aBrowsingContext->PreOrderWalk([](BrowsingContext* aContext) {
-    nsIDocShell* docShell = aContext->GetDocShell();
+    nsIDocShell153* docShell = aContext->GetDocShell();
     if (docShell) {
       Document* doc = docShell->GetDocument();
       if (doc) {
@@ -514,7 +514,7 @@ already_AddRefed<Promise> ScreenOrientation::LockInternal(
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = owner->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = owner->GetDocShell();
   if (NS_WARN_IF(!docShell)) {
     aRv.Throw(NS_ERROR_DOM_INVALID_STATE_ERR);
     return nullptr;

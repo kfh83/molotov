@@ -151,7 +151,7 @@ MozAppLaunchContext* moz_app_launch_context_new(const char* activation_token) {
 
 static already_AddRefed<mozilla::dom::BrowsingContext>
 BrowsingContextFromWindowContext(nsIInterfaceRequestor* aWindowContext) {
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(aWindowContext);
   RefPtr<mozilla::dom::BrowsingContext> bc =
       docShell ? docShell->GetBrowsingContext() : nullptr;
   return bc.forget();

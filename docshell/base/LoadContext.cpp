@@ -11,11 +11,20 @@
 #include "mozilla/dom/ScriptSettings.h"  // for AutoJSAPI
 #include "mozilla/dom/BrowsingContext.h"
 #include "nsContentUtils.h"
+#include "nsDocShell52.h"
 #include "xpcpublic.h"
 
 namespace mozilla {
 
-NS_IMPL_ISUPPORTS(LoadContext, nsILoadContext, nsIInterfaceRequestor)
+NS_IMPL_ADDREF(LoadContext)
+NS_IMPL_RELEASE(LoadContext)
+
+NS_INTERFACE_MAP_BEGIN(LoadContext)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsILoadContext153)
+  NS_INTERFACE_MAP_ENTRY(nsILoadContext153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsILoadContext, new nsLoadContext52(this))
+  NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
+NS_INTERFACE_MAP_END
 
 LoadContext::LoadContext(const IPC::SerializedLoadContext& aToCopy,
                          dom::Element* aTopFrameElement,
@@ -49,7 +58,7 @@ LoadContext::LoadContext(OriginAttributes& aAttrs)
 }
 
 LoadContext::LoadContext(nsIPrincipal* aPrincipal,
-                         nsILoadContext* aOptionalBase)
+                         nsILoadContext153* aOptionalBase)
     : mTopFrameElement(nullptr),
       mIsContent(true),
       mUseRemoteTabs(false),
@@ -216,29 +225,32 @@ LoadContext::GetInterface(const nsIID& aIID, void** aResult) {
   NS_ENSURE_ARG_POINTER(aResult);
   *aResult = nullptr;
 
-  if (aIID.Equals(NS_GET_IID(nsILoadContext))) {
-    *aResult = static_cast<nsILoadContext*>(this);
+  if (aIID.Equals(NS_GET_IID(nsILoadContext153))) {
+    *aResult = static_cast<nsILoadContext153*>(this);
     NS_ADDREF_THIS();
     return NS_OK;
+  }
+  if (aIID.Equals(NS_GET_IID(nsILoadContext))) {
+    return QueryInterface(aIID, aResult);
   }
 
   return NS_NOINTERFACE;
 }
 
-static already_AddRefed<nsILoadContext> CreateInstance(bool aPrivate) {
+static already_AddRefed<nsILoadContext153> CreateInstance(bool aPrivate) {
   OriginAttributes oa;
   oa.mPrivateBrowsingId = aPrivate ? 1 : 0;
 
-  nsCOMPtr<nsILoadContext> lc = new LoadContext(oa);
+  nsCOMPtr<nsILoadContext153> lc = new LoadContext(oa);
 
   return lc.forget();
 }
 
-already_AddRefed<nsILoadContext> CreateLoadContext() {
+already_AddRefed<nsILoadContext153> CreateLoadContext() {
   return CreateInstance(false);
 }
 
-already_AddRefed<nsILoadContext> CreatePrivateLoadContext() {
+already_AddRefed<nsILoadContext153> CreatePrivateLoadContext() {
   return CreateInstance(true);
 }
 

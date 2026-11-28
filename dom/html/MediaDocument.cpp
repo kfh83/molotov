@@ -160,7 +160,7 @@ nsresult MediaDocument::StartDocumentLoad(
   // in UTF-8, we don't lose anything because the default empty value is
   // considered synonymous with UTF-8.
 
-  nsCOMPtr<nsIDocShell> docShell(do_QueryInterface(aContainer));
+  nsCOMPtr<nsIDocShell153> docShell(do_QueryInterface(aContainer));
 
   // not being able to set the charset is not critical.
   NS_ENSURE_TRUE(docShell, NS_OK);

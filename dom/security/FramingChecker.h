@@ -7,10 +7,10 @@
 
 #include "nsStringFwd.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 class nsIChannel;
 class nsIHttpChannel;
-class nsIDocShellTreeItem;
+class nsIDocShellTreeItem153;
 class nsIURI;
 class nsIContentSecurityPolicy;
 

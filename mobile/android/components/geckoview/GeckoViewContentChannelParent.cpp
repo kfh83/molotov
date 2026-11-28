@@ -18,7 +18,7 @@ NS_IMPL_ISUPPORTS(GeckoViewContentChannelParent, nsIParentChannel,
                   nsIStreamListener, nsIInterfaceRequestor)
 
 GeckoViewContentChannelParent::GeckoViewContentChannelParent(
-    dom::BrowserParent* aIframeEmbedding, nsILoadContext* aLoadContext)
+    dom::BrowserParent* aIframeEmbedding, nsILoadContext153* aLoadContext)
     : mLoadContext(aLoadContext), mBrowserParent(aIframeEmbedding) {}
 
 NS_IMETHODIMP
@@ -138,8 +138,12 @@ GeckoViewContentChannelParent::GetInterface(const nsIID& uuid, void** result) {
   }
 
   // Only support nsILoadContext if child channel's callbacks did too
+  // Firefox 52 callers ask for the 52 nsILoadContext.
   if (uuid.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext) {
-    nsCOMPtr<nsILoadContext> copy = mLoadContext;
+    return mLoadContext->QueryInterface(uuid, result);
+  }
+  if (uuid.Equals(NS_GET_IID(nsILoadContext153)) && mLoadContext) {
+    nsCOMPtr<nsILoadContext153> copy = mLoadContext;
     copy.forget(result);
     return NS_OK;
   }

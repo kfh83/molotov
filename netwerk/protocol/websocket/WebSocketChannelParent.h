@@ -33,7 +33,7 @@ class WebSocketChannelParent : public PWebSocketParent,
   NS_DECL_NSIINTERFACEREQUESTOR
 
   WebSocketChannelParent(nsIAuthPromptProvider* aAuthProvider,
-                         nsILoadContext* aLoadContext,
+                         nsILoadContext153* aLoadContext,
                          PBOverrideStatus aOverrideStatus, uint32_t aSerial);
 
  private:
@@ -56,7 +56,7 @@ class WebSocketChannelParent : public PWebSocketParent,
 
   nsCOMPtr<nsIAuthPromptProvider> mAuthProvider;
   nsCOMPtr<nsIWebSocketChannel153> mChannel;
-  nsCOMPtr<nsILoadContext> mLoadContext;
+  nsCOMPtr<nsILoadContext153> mLoadContext;
 
   uint32_t mSerial;
 };

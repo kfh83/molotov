@@ -361,7 +361,7 @@ class WebExtensionPolicy final : public nsISupports, public nsWrapperCache {
     return mCore->PrivateBrowsingAllowed();
   }
 
-  bool CanAccessContext(nsILoadContext* aContext) const;
+  bool CanAccessContext(nsILoadContext153* aContext) const;
 
   bool CanAccessWindow(const dom::WindowProxyHolder& aWindow) const;
 

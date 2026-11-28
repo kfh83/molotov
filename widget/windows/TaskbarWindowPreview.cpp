@@ -38,7 +38,7 @@ static TBPFLAG sNativeStates[] = {TBPF_NOPROGRESS, TBPF_INDETERMINATE,
 
 TaskbarWindowPreview::TaskbarWindowPreview(
     ITaskbarList4* aTaskbar, nsITaskbarPreviewController* aController,
-    HWND aHWND, nsIDocShell* aShell)
+    HWND aHWND, nsIDocShell153* aShell)
     : TaskbarPreview(aTaskbar, aController, aHWND, aShell),
       mCustomDrawing(false),
       mHaveButtons(false),

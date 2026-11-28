@@ -13,7 +13,7 @@
 
 class nsMacShellService : public nsIMacShellService,
                           public nsToolkitShellService,
-                          public nsIWebProgressListener {
+                          public nsIWebProgressListener153 {
  public:
   nsMacShellService() {};
 
@@ -21,6 +21,7 @@ class nsMacShellService : public nsIMacShellService,
   NS_DECL_NSISHELLSERVICE
   NS_DECL_NSIMACSHELLSERVICE
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
  protected:
   virtual ~nsMacShellService() {};

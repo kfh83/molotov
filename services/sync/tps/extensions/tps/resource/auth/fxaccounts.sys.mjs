@@ -271,6 +271,7 @@ export var Authentication = {
         onContentBlockingEvent() {},
         QueryInterface: ChromeUtils.generateQI([
           "nsIWebProgressListener",
+          "nsIWebProgressListener153",
           "nsISupportsWeakReference",
         ]),
       };

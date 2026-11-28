@@ -31,14 +31,14 @@ class EventTarget;
 }  // namespace dom
 }  // namespace mozilla
 
-class nsIDocShellTreeItem;
+class nsIDocShellTreeItem153;
 class nsWebBrowser;
 class ChromeTooltipListener;
 
-class nsDocShellTreeOwner final : public nsIDocShellTreeOwner,
+class nsDocShellTreeOwner final : public nsIDocShellTreeOwner153,
                                   public nsIBaseWindow,
                                   public nsIInterfaceRequestor,
-                                  public nsIWebProgressListener,
+                                  public nsIWebProgressListener153,
                                   public nsIDOMEventListener153,
                                   public nsSupportsWeakReference {
   friend class nsWebBrowser;
@@ -47,10 +47,11 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner,
   NS_DECL_ISUPPORTS
 
   NS_DECL_NSIBASEWINDOW
-  NS_DECL_NSIDOCSHELLTREEOWNER
+  NS_DECL_NSIDOCSHELLTREEOWNER153
   NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
  protected:
   nsDocShellTreeOwner();
@@ -59,7 +60,7 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner,
   void WebBrowser(nsWebBrowser* aWebBrowser);
 
   nsWebBrowser* WebBrowser();
-  NS_IMETHOD SetTreeOwner(nsIDocShellTreeOwner* aTreeOwner);
+  NS_IMETHOD SetTreeOwner(nsIDocShellTreeOwner153* aTreeOwner);
   NS_IMETHOD SetWebBrowserChrome(nsIWebBrowserChrome* aWebBrowserChrome);
 
   NS_IMETHOD AddChromeListeners();
@@ -85,8 +86,8 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner,
  protected:
   // Weak References
   nsWebBrowser* mWebBrowser;
-  nsIDocShellTreeOwner* mTreeOwner;
-  nsIDocShellTreeItem* mPrimaryContentShell;
+  nsIDocShellTreeOwner153* mTreeOwner;
+  nsIDocShellTreeItem153* mPrimaryContentShell;
 
   nsIWebBrowserChrome* mWebBrowserChrome;
   nsIBaseWindow* mOwnerWin;

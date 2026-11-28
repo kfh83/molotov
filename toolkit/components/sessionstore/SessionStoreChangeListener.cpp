@@ -190,7 +190,7 @@ static void CollectFormData(Document* aDocument,
 
 static void GetZoom(BrowsingContext* aBrowsingContext,
                     Maybe<SessionStoreZoom>& aZoom) {
-  nsIDocShell* docShell = aBrowsingContext->GetDocShell();
+  nsIDocShell153* docShell = aBrowsingContext->GetDocShell();
   if (!docShell) {
     return;
   }

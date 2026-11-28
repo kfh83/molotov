@@ -22,8 +22,9 @@ function MockTransfer() {
 MockTransfer.prototype = {
   QueryInterface: ChromeUtils.generateQI([
     "nsIWebProgressListener",
+    "nsIWebProgressListener153",
     "nsIWebProgressListener2",
-    "nsITransfer",
+    "nsITransfer153",
   ]),
 
   /* nsIWebProgressListener */
@@ -66,9 +67,10 @@ MockTransfer.prototype = {
   /* nsIWebProgressListener2 */
   onProgressChange64() {},
   onRefreshAttempted() {},
+  onRefreshAttempted153() {},
 
-  /* nsITransfer */
-  init() {},
+  /* nsITransfer153 */
+  init153() {},
   initWithBrowsingContext() {},
   get downloadPromise() {
     return Promise.resolve({
@@ -76,7 +78,7 @@ MockTransfer.prototype = {
     });
   },
   setSha256Hash() {},
-  setSignatureInfo() {},
+  setSignatureInfo153() {},
 };
 
 // Create an instance of a MockObjectRegisterer whose methods can be used to

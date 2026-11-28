@@ -685,7 +685,7 @@ void WebExtensionPolicy::GetContentScripts(
   aScripts.AppendElements(mContentScripts);
 }
 
-bool WebExtensionPolicy::CanAccessContext(nsILoadContext* aContext) const {
+bool WebExtensionPolicy::CanAccessContext(nsILoadContext153* aContext) const {
   MOZ_ASSERT(aContext);
   return PrivateBrowsingAllowed() || !aContext->UsePrivateBrowsing();
 }
@@ -884,7 +884,7 @@ bool MozDocumentMatcher::Matches(const DocInfo& aDoc,
   }
 
   // match browsing mode with policy
-  nsCOMPtr<nsILoadContext> loadContext = aDoc.GetLoadContext();
+  nsCOMPtr<nsILoadContext153> loadContext = aDoc.GetLoadContext();
   if (loadContext && mExtension && !mExtension->CanAccessContext(loadContext)) {
     return false;
   }

@@ -224,7 +224,7 @@ void SpeechSynthesis::GetVoices(
   aResult.Clear();
   uint32_t voiceCount = 0;
   nsCOMPtr<nsPIDOMWindowInner> window = GetOwnerWindow();
-  nsCOMPtr<nsIDocShell> docShell = window ? window->GetDocShell() : nullptr;
+  nsCOMPtr<nsIDocShell153> docShell = window ? window->GetDocShell() : nullptr;
 
   if (nsContentUtils::ShouldResistFingerprinting(docShell,
                                                  RFPTarget::SpeechSynthesis)) {
@@ -303,7 +303,7 @@ SpeechSynthesis::Observe(nsISupports* aSubject, const char* aTopic,
   } else if (strcmp(aTopic, "synth-voices-changed") == 0) {
     LOG(LogLevel::Debug, ("SpeechSynthesis::onvoiceschanged"));
     nsCOMPtr<nsPIDOMWindowInner> window = GetOwnerWindow();
-    nsCOMPtr<nsIDocShell> docShell = window ? window->GetDocShell() : nullptr;
+    nsCOMPtr<nsIDocShell153> docShell = window ? window->GetDocShell() : nullptr;
 
     if (!nsContentUtils::ShouldResistFingerprinting(
             docShell, RFPTarget::SpeechSynthesis)) {

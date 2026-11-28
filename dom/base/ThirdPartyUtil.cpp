@@ -388,7 +388,7 @@ ThirdPartyUtil::GetTopWindowForChannel(nsIChannel* aChannel,
   NS_ENSURE_ARG(aWin);
 
   // Find the associated window and its parent window.
-  nsCOMPtr<nsILoadContext> ctx;
+  nsCOMPtr<nsILoadContext153> ctx;
   NS_QueryNotificationCallbacks(aChannel, ctx);
   if (!ctx) {
     return NS_ERROR_INVALID_ARG;

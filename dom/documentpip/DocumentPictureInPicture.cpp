@@ -374,7 +374,7 @@ NS_IMETHODIMP DocumentPictureInPicture::Observe(nsISupports* aSubject,
       OnPiPClosed();
     }
   } else if (nsCRT::strcmp(aTopic, "docshell-position-size-changed") == 0) {
-    nsCOMPtr<nsIDocShell> docshell = do_QueryInterface(aSubject);
+    nsCOMPtr<nsIDocShell153> docshell = do_QueryInterface(aSubject);
     NS_ENSURE_TRUE(!!docshell, NS_OK);
     BrowsingContext* bc = docshell->GetBrowsingContext();
 

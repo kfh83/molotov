@@ -112,25 +112,25 @@ void ReportBlockingToConsole(uint64_t aWindowID, nsIURI* aURI,
       aRejectedReason == 0 ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN) ||
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN));
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN));
 
   if (NS_URISchemeIs(aURI, "chrome") || NS_URISchemeIs(aURI, "about")) {
     return;
@@ -159,30 +159,30 @@ void ReportBlockingToConsole(uint64_t aWindowID, nsIURI* aURI,
         // be narrowed to uint32_t. To prevent this, we cast them to uint32_t.
         switch (aRejectedReason) {
           case uint32_t(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION):
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION):
             message = "CookieBlockedByPermission";
             category = "cookieBlockedPermission"_ns;
             break;
 
-          case uint32_t(nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER):
+          case uint32_t(nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER):
             message = "CookieBlockedTrackerByETP";
             category = "cookieBlockedTracker"_ns;
             break;
 
-          case uint32_t(nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL):
+          case uint32_t(nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL):
             message = "CookieBlockedAll";
             category = "cookieBlockedAll"_ns;
             break;
 
-          case uint32_t(nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN):
+          case uint32_t(nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN):
             message = "CookieBlockedForeignByETP";
             category = "cookieBlockedForeign"_ns;
             break;
 
           case uint32_t(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN):
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN):
           case uint32_t(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER):
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER):
             message = "CookiePartitionedForeign2";
             category = "cookiePartitionedForeign"_ns;
             break;
@@ -241,7 +241,7 @@ void NotifyBlockingDecision(nsIChannel* aTrackingChannel,
   // This can be called in either the parent process or the child processes.
   // When this is called in the child processes, we must have a window.
   if (XRE_IsContentProcess()) {
-    nsCOMPtr<nsILoadContext> loadContext;
+    nsCOMPtr<nsILoadContext153> loadContext;
     NS_QueryNotificationCallbacks(aTrackingChannel, loadContext);
     if (!loadContext) {
       return;
@@ -288,7 +288,7 @@ void NotifyBlockingDecision(nsIChannel* aTrackingChannel,
   // Now send the generic "cookies loaded" notifications, from the most generic
   // to the most specific.
   ContentBlockingNotifier::OnEvent(aTrackingChannel, false,
-                                   nsIWebProgressListener::STATE_COOKIES_LOADED,
+                                   nsIWebProgressListener153::STATE_COOKIES_LOADED,
                                    trackingOrigin);
 
   nsCOMPtr<nsIClassifiedChannel> classifiedChannel =
@@ -298,10 +298,10 @@ void NotifyBlockingDecision(nsIChannel* aTrackingChannel,
   }
 
   if (aRejectedReason ==
-      nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER) {
+      nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER) {
     ContentBlockingNotifier::OnEvent(
         aTrackingChannel, true,
-        nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER,
+        nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER,
         trackingOrigin);
     // Stop notifying the tracker cookie loaded events if they are partitioned.
     return;
@@ -313,14 +313,14 @@ void NotifyBlockingDecision(nsIChannel* aTrackingChannel,
       nsIClassifiedChannel::ClassificationFlags::CLASSIFIED_TRACKING) {
     ContentBlockingNotifier::OnEvent(
         aTrackingChannel, false,
-        nsIWebProgressListener::STATE_COOKIES_LOADED_TRACKER, trackingOrigin);
+        nsIWebProgressListener153::STATE_COOKIES_LOADED_TRACKER, trackingOrigin);
   }
 
   if (classificationFlags &
       nsIClassifiedChannel::ClassificationFlags::CLASSIFIED_SOCIALTRACKING) {
     ContentBlockingNotifier::OnEvent(
         aTrackingChannel, false,
-        nsIWebProgressListener::STATE_COOKIES_LOADED_SOCIALTRACKER,
+        nsIWebProgressListener153::STATE_COOKIES_LOADED_SOCIALTRACKER,
         trackingOrigin);
   }
 }
@@ -337,7 +337,7 @@ void NotifyEventInChild(
 
   // We don't need to find the top-level window here because the
   // parent will do that for us.
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(aTrackingChannel, loadContext);
   if (!loadContext) {
     return;
@@ -430,25 +430,25 @@ void ContentBlockingNotifier::OnDecision(nsIChannel* aChannel,
       aRejectedReason == 0 ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN) ||
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN));
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN));
   MOZ_ASSERT(aDecision == BlockingDecision::eBlock ||
              aDecision == BlockingDecision::eAllow);
 
@@ -472,25 +472,25 @@ void ContentBlockingNotifier::OnDecision(nsPIDOMWindowInner* aWindow,
       aRejectedReason == 0 ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN) ||
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN));
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN));
   MOZ_ASSERT(aDecision == BlockingDecision::eBlock ||
              aDecision == BlockingDecision::eAllow);
 

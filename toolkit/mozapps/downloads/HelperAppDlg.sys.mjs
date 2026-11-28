@@ -154,7 +154,7 @@ import { FileUtils } from "resource://gre/modules/FileUtils.sys.mjs";
 
 export class nsUnknownContentTypeDialog {
   // Todo (bug 1986787): these should be private, but some are used from tests.
-  /** @type {?nsIHelperAppLauncher} */
+  /** @type {?nsIHelperAppLauncher153} */
   mLauncher = null;
   /** @type {?nsIInterfaceRequestor} */
   mContext = null;
@@ -176,8 +176,25 @@ export class nsUnknownContentTypeDialog {
   classID = Components.ID("{F68578EB-6EC2-4169-AE19-8C6243F0ABE1}");
   QueryInterface = ChromeUtils.generateQI([
     "nsIHelperAppLauncherDialog",
+    "nsIHelperAppLauncherDialog153",
     "nsITimerCallback",
   ]);
+
+  // 52 callers (nsIHelperAppLauncherDialog) pass the 52 launcher and the
+  // window context as nsISupports; this dialog works with the 153 launcher
+  // and an interface requestor. Script objects handed in directly are used
+  // as they are.
+  #launcher153(aLauncher) {
+    return aLauncher instanceof Ci.nsIHelperAppLauncher153
+      ? aLauncher.QueryInterface(Ci.nsIHelperAppLauncher153)
+      : aLauncher;
+  }
+
+  #requestor(aContext) {
+    return aContext instanceof Ci.nsIInterfaceRequestor
+      ? aContext.QueryInterface(Ci.nsIInterfaceRequestor)
+      : aContext;
+  }
 
   // ---------- nsIHelperAppLauncherDialog methods ----------
 
@@ -185,8 +202,9 @@ export class nsUnknownContentTypeDialog {
   //       modal, it needs to be a top level window and the way to open
   //       one of those is via that route).
   show(aLauncher, aContext, aReason) {
-    this.mLauncher = aLauncher;
-    this.mContext = aContext;
+    this.mLauncher = this.#launcher153(aLauncher);
+    this.mContext = this.#requestor(aContext);
+    aContext = this.mContext;
     this.mReason = aReason;
 
     // Cache some information in case this context goes away:
@@ -290,6 +308,8 @@ export class nsUnknownContentTypeDialog {
   ) {
     var result = null;
 
+    aLauncher = this.#launcher153(aLauncher);
+    aContext = this.#requestor(aContext);
     this.mLauncher = aLauncher;
 
     let bundle = Services.strings.createBundle(
@@ -356,7 +376,7 @@ export class nsUnknownContentTypeDialog {
           // Check to make sure we have a valid directory, otherwise, prompt
           if (result) {
             // This path is taken when we have a writable default download directory.
-            aLauncher.saveDestinationAvailable(result);
+            aLauncher.saveDestinationAvailable153(result);
             return;
           }
         }
@@ -456,7 +476,7 @@ export class nsUnknownContentTypeDialog {
         }
       }
       // Don't pop up the downloads panel redundantly.
-      aLauncher.saveDestinationAvailable(result, !!result);
+      aLauncher.saveDestinationAvailable153(result, !!result);
     })().catch(console.error);
   }
 

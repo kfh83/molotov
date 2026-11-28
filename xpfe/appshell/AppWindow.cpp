@@ -153,6 +153,7 @@ NS_INTERFACE_MAP_BEGIN(AppWindow)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(AppWindow)
 NS_INTERFACE_MAP_END
 
@@ -292,7 +293,7 @@ NS_IMETHODIMP AppWindow::GetInterface(const nsIID& aIID, void** aSink) {
 // AppWindow::nsIAppWindow
 //*****************************************************************************
 
-NS_IMETHODIMP AppWindow::GetDocShell(nsIDocShell** aDocShell) {
+NS_IMETHODIMP AppWindow::GetDocShell(nsIDocShell153** aDocShell) {
   NS_ENSURE_ARG_POINTER(aDocShell);
 
   *aDocShell = mDocShell;
@@ -335,7 +336,7 @@ NS_IMETHODIMP AppWindow::GetIntrinsicallySized(bool* aIntrinsicallySized) {
 }
 
 NS_IMETHODIMP AppWindow::GetPrimaryContentShell(
-    nsIDocShellTreeItem** aDocShellTreeItem) {
+    nsIDocShellTreeItem153** aDocShellTreeItem) {
   NS_ENSURE_ARG_POINTER(aDocShellTreeItem);
   NS_IF_ADDREF(*aDocShellTreeItem = mPrimaryContentShell);
   return NS_OK;
@@ -2049,7 +2050,7 @@ dom::Element* AppWindow::GetWindowDOMElement() const {
   return document->GetRootElement();
 }
 
-nsresult AppWindow::ContentShellAdded(nsIDocShellTreeItem* aContentShell,
+nsresult AppWindow::ContentShellAdded(nsIDocShellTreeItem153* aContentShell,
                                       bool aPrimary) {
   // Set the default content tree owner
   if (aPrimary) {
@@ -2066,7 +2067,7 @@ nsresult AppWindow::ContentShellAdded(nsIDocShellTreeItem* aContentShell,
   return NS_OK;
 }
 
-nsresult AppWindow::ContentShellRemoved(nsIDocShellTreeItem* aContentShell) {
+nsresult AppWindow::ContentShellRemoved(nsIDocShellTreeItem153* aContentShell) {
   if (mPrimaryContentShell == aContentShell) {
     mPrimaryContentShell = nullptr;
   }
@@ -2146,7 +2147,7 @@ nsresult AppWindow::SetRootShellSize(int32_t aWidth, int32_t aHeight) {
   return SizeShellTo(mDocShell, aWidth, aHeight);
 }
 
-NS_IMETHODIMP AppWindow::SizeShellTo(nsIDocShellTreeItem* aShellItem,
+NS_IMETHODIMP AppWindow::SizeShellTo(nsIDocShellTreeItem153* aShellItem,
                                      int32_t aCX, int32_t aCY) {
   MOZ_ASSERT(aShellItem == mDocShell || aShellItem == mPrimaryContentShell);
   if (aShellItem == mDocShell) {

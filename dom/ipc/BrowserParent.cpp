@@ -410,7 +410,7 @@ already_AddRefed<BrowserParent> BrowserParent::GetBrowserParentFromLayersId(
 }
 
 /*static*/
-TabId BrowserParent::GetTabIdFrom(nsIDocShell* docShell) {
+TabId BrowserParent::GetTabIdFrom(nsIDocShell153* docShell) {
   nsCOMPtr<nsIBrowserChild> browserChild(BrowserChild::GetFrom(docShell));
   if (browserChild) {
     return static_cast<BrowserChild*>(browserChild.get())->GetTabId();
@@ -442,7 +442,7 @@ void BrowserParent::RemoveBrowserParentFromTable(layers::LayersId aLayersId) {
   }
 }
 
-already_AddRefed<nsILoadContext> BrowserParent::GetLoadContext() {
+already_AddRefed<nsILoadContext153> BrowserParent::GetLoadContext() {
   return do_AddRef(mBrowsingContext);
 }
 
@@ -514,12 +514,12 @@ already_AddRefed<nsIXULBrowserWindow> BrowserParent::GetXULBrowserWindow() {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = mFrameElement->OwnerDoc()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = mFrameElement->OwnerDoc()->GetDocShell();
   if (!docShell) {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   docShell->GetTreeOwner(getter_AddRefs(treeOwner));
   if (!treeOwner) {
     return nullptr;
@@ -1098,9 +1098,9 @@ bool BrowserParent::Show(const OwnerShowInfo& aOwnerInfo) {
 mozilla::ipc::IPCResult BrowserParent::RecvSetDimensions(
     mozilla::DimensionRequest aRequest, const double& aScale) {
   NS_ENSURE_TRUE(mFrameElement, IPC_OK());
-  nsCOMPtr<nsIDocShell> docShell = mFrameElement->OwnerDoc()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = mFrameElement->OwnerDoc()->GetDocShell();
   NS_ENSURE_TRUE(docShell, IPC_OK());
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   docShell->GetTreeOwner(getter_AddRefs(treeOwner));
   nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = do_QueryInterface(treeOwner);
   NS_ENSURE_TRUE(treeOwnerAsWin, IPC_OK());
@@ -3875,7 +3875,7 @@ bool BrowserParent::CanCancelContentJS(
     nsIURI* aNavigationURI) const {
   // Pre-checking if we can cancel content js in the parent is only
   // supported when session history in the parent is enabled.
-  nsCOMPtr<nsISHistory> history = mBrowsingContext->GetSessionHistory();
+  nsCOMPtr<nsISHistory153> history = mBrowsingContext->GetSessionHistory();
 
   if (!history) {
     // If there is no history we can't possibly know if it's ok to
@@ -3891,7 +3891,7 @@ bool BrowserParent::CanCancelContentJS(
     return false;
   }
 
-  nsCOMPtr<nsISHEntry> entry;
+  nsCOMPtr<nsISHEntry153> entry;
   NS_ENSURE_SUCCESS(history->GetEntryAtIndex(current, getter_AddRefs(entry)),
                     false);
 
@@ -3930,13 +3930,13 @@ bool BrowserParent::CanCancelContentJS(
 
   int32_t delta = aNavigationIndex > current ? 1 : -1;
   for (int32_t i = current + delta; i != aNavigationIndex + delta; i += delta) {
-    nsCOMPtr<nsISHEntry> nextEntry;
+    nsCOMPtr<nsISHEntry153> nextEntry;
     // If `i` happens to be negative, this call will fail (which is what we
     // would want to happen).
     NS_ENSURE_SUCCESS(history->GetEntryAtIndex(i, getter_AddRefs(nextEntry)),
                       false);
 
-    nsCOMPtr<nsISHEntry> laterEntry = delta == 1 ? nextEntry : entry;
+    nsCOMPtr<nsISHEntry153> laterEntry = delta == 1 ? nextEntry : entry;
     nsCOMPtr<nsIURI> thisURI = entry->GetURI();
     nsCOMPtr<nsIURI> nextURI = nextEntry->GetURI();
 
@@ -4147,7 +4147,7 @@ void BrowserParent::GetIPCTransferableData(
   // external data, the data is usually transfered over IPC lazily when
   // needed.
   transfer->FillAllExternalData();
-  nsCOMPtr<nsILoadContext> lc = GetLoadContext();
+  nsCOMPtr<nsILoadContext153> lc = GetLoadContext();
   nsCOMPtr<nsIArray> transferables = transfer->GetTransferables(lc);
   nsContentUtils::TransferablesToIPCTransferableDatas(
       transferables, aIPCTransferables, false, Manager());

@@ -111,7 +111,7 @@ export const ReducedProtectionNotification = {
     const blockedTrackers = this._blockedTrackers.delete(aBrowser);
     const isPending = this._pendingNotification.delete(aBrowser);
     if (
-      aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_RELOAD &&
+      aFlags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_RELOAD &&
       isPending &&
       blockedTrackers
     ) {

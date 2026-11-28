@@ -377,7 +377,7 @@ struct EmbedderColorSchemes {
 // Trees of BrowsingContexts should only ever contain nodes of the
 // same BrowsingContext::Type. This is enforced by asserts in the
 // BrowsingContext::Create* methods.
-class BrowsingContext : public nsILoadContext,
+class BrowsingContext : public nsILoadContext153,
                         public nsWrapperCache,
                         public SupportsWeakPtr {
   MOZ_DECL_SYNCED_CONTEXT(BrowsingContext, MOZ_EACH_BC_FIELD)
@@ -477,8 +477,8 @@ class BrowsingContext : public nsILoadContext,
 
   // Get the DocShell for this BrowsingContext if it is in-process, or
   // null if it's not.
-  nsIDocShell* GetDocShell() const { return mDocShell; }
-  void SetDocShell(nsIDocShell* aDocShell);
+  nsIDocShell153* GetDocShell() const { return mDocShell; }
+  void SetDocShell(nsIDocShell153* aDocShell);
   void ClearDocShell() { mDocShell = nullptr; }
 
   // Get the Document for this BrowsingContext if it is in-process, or
@@ -917,7 +917,7 @@ class BrowsingContext : public nsILoadContext,
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_SKIPPABLE_SCRIPT_HOLDER_CLASS(BrowsingContext)
-  NS_DECL_NSILOADCONTEXT
+  NS_DECL_NSILOADCONTEXT153
 
   // Window APIs that are cross-origin-accessible (from the HTML spec).
   WindowProxyHolder Window();
@@ -1324,7 +1324,7 @@ class BrowsingContext : public nsILoadContext,
           uintptr_t(this) - offsetof(BrowsingContext, mLocation));
     }
 
-    nsIDocShell* GetDocShell() override { return nullptr; }
+    nsIDocShell153* GetDocShell() override { return nullptr; }
   };
 
   // Send a given `BaseTransaction` object to the correct remote.
@@ -1531,7 +1531,7 @@ class BrowsingContext : public nsILoadContext,
 
   RefPtr<BrowsingContextGroup> mGroup;
   RefPtr<WindowContext> mParentWindow;
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
 
   RefPtr<Element> mEmbedderElement;
 

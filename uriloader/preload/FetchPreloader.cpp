@@ -63,7 +63,7 @@ nsresult FetchPreloader::OpenChannel(const PreloadHashKey& aKey, nsIURI* aURI,
   nsCOMPtr<nsPIDOMWindowOuter> window = aDocument->GetWindow();
   nsCOMPtr<nsIInterfaceRequestor> prompter;
   if (window) {
-    nsIDocShell* docshell = window->GetDocShell();
+    nsIDocShell153* docshell = window->GetDocShell();
     prompter = do_QueryInterface(docshell);
   }
 

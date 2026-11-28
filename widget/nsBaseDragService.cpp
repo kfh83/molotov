@@ -1335,7 +1335,7 @@ nsIWidget* nsBaseDragService::GetWidgetFromWidgetProvider(
     outer = winInner->GetOuterWindow();
   }
   NS_ENSURE_TRUE(outer, nullptr);
-  nsIDocShell* docShell = outer->GetDocShell();
+  nsIDocShell153* docShell = outer->GetDocShell();
   NS_ENSURE_TRUE(docShell, nullptr);
   PresShell* presShell = docShell->GetPresShell();
   NS_ENSURE_TRUE(presShell, nullptr);

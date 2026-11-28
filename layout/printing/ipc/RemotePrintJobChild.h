@@ -18,12 +18,13 @@ namespace mozilla {
 namespace layout {
 
 class RemotePrintJobChild final : public PRemotePrintJobChild,
-                                  public nsIWebProgressListener {
+                                  public nsIWebProgressListener153 {
  public:
   using IntSize = mozilla::gfx::IntSize;
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   RemotePrintJobChild();
 

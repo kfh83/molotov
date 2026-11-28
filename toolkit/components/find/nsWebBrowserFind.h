@@ -14,7 +14,7 @@
 #include "nsString.h"
 
 class nsIDOMWindow;
-class nsIDocShell;
+class nsIDocShell153;
 class nsRange;
 
 namespace mozilla {

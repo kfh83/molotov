@@ -73,7 +73,7 @@ class HttpChannelParent final : public nsIInterfaceRequestor,
   NS_INLINE_DECL_STATIC_IID(HTTP_CHANNEL_PARENT_IID)
 
   HttpChannelParent(dom::BrowserParent* iframeEmbedding,
-                    nsILoadContext* aLoadContext,
+                    nsILoadContext153* aLoadContext,
                     PBOverrideStatus aOverrideStatus);
 
   [[nodiscard]] bool Init(const HttpChannelCreationArgs& aArgs);
@@ -283,7 +283,7 @@ class HttpChannelParent final : public nsIInterfaceRequestor,
   nsCOMPtr<nsIChannel> mRedirectChannel;
   nsCOMPtr<nsIAsyncVerifyRedirectCallback> mRedirectCallback;
 
-  nsCOMPtr<nsILoadContext> mLoadContext;
+  nsCOMPtr<nsILoadContext153> mLoadContext;
   RefPtr<nsHttpHandler> mHttpHandler;
 
   RefPtr<ParentChannelListener> mParentListener;

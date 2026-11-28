@@ -90,7 +90,7 @@
 #include "nsQueryObject.h"
 
 class nsAtom;
-class nsILoadContext;
+class nsILoadContext153;
 
 namespace mozilla {
 
@@ -1538,7 +1538,7 @@ nsresult HTMLEditor::HTMLTransferablePreparer::Run() {
 
   // Get the nsITransferable interface for getting the data from the clipboard
   RefPtr<Document> destdoc = mHTMLEditor.GetDocument();
-  nsILoadContext* loadContext = destdoc ? destdoc->GetLoadContext() : nullptr;
+  nsILoadContext153* loadContext = destdoc ? destdoc->GetLoadContext() : nullptr;
   DebugOnly<nsresult> rvIgnored = transferable->Init(loadContext);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rvIgnored),
                        "nsITransferable::Init() failed, but ignored");
@@ -3203,7 +3203,7 @@ nsresult HTMLEditor::PasteAsPlaintextQuotation(
     return NS_ERROR_FAILURE;
   }
 
-  nsILoadContext* loadContext = destdoc ? destdoc->GetLoadContext() : nullptr;
+  nsILoadContext153* loadContext = destdoc ? destdoc->GetLoadContext() : nullptr;
   DebugOnly<nsresult> rvIgnored = transferable->Init(loadContext);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rvIgnored),
                        "nsITransferable::Init() failed, but ignored");

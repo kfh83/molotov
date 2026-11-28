@@ -45,7 +45,7 @@ add_task(async function test_runSearch_marks_serp_entry_as_interacted() {
     await driveRunSearch(browser);
 
     const sh = browser.browsingContext.sessionHistory;
-    const serp = sh.getEntryAtIndex(sh.index);
+    const serp = sh.getEntryAtIndex153(sh.index);
 
     Assert.equal(serp.URI.spec, SERP_URL, "Current entry should be the SERP");
     Assert.ok(

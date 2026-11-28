@@ -34,16 +34,17 @@ function browserLocationChanged(browser) {
       },
       QueryInterface: ChromeUtils.generateQI([
         "nsIWebProgressListener",
+        "nsIWebProgressListener153",
         "nsIWebProgressListener2",
       ]),
     };
     const filter = Cc[
       "@mozilla.org/appshell/component/browser-status-filter;1"
     ].createInstance(Ci.nsIWebProgress);
-    filter.addProgressListener(wpl, Ci.nsIWebProgress.NOTIFY_ALL);
+    filter.addProgressListener(wpl, Ci.nsIWebProgress153.NOTIFY_ALL);
     browser.webProgress.addProgressListener(
       filter,
-      Ci.nsIWebProgress.NOTIFY_ALL
+      Ci.nsIWebProgress153.NOTIFY_ALL
     );
   });
 }

@@ -35,11 +35,11 @@ already_AddRefed<nsIWidget> WidgetUtils::DOMWindowToWidget(
     while (!widget && baseWin) {
       baseWin->GetParentWidget(getter_AddRefs(widget));
       if (!widget) {
-        nsCOMPtr<nsIDocShellTreeItem> docShellAsItem(
+        nsCOMPtr<nsIDocShellTreeItem153> docShellAsItem(
             do_QueryInterface(baseWin));
         if (!docShellAsItem) return nullptr;
 
-        nsCOMPtr<nsIDocShellTreeItem> parent;
+        nsCOMPtr<nsIDocShellTreeItem153> parent;
         docShellAsItem->GetInProcessParent(getter_AddRefs(parent));
 
         window = do_GetInterface(parent);

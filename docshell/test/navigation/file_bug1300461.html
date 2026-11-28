@@ -27,7 +27,7 @@
       let webNav = SpecialPowers.wrap(window)
                      .docShell
                      .QueryInterface(Ci.nsIWebNavigation);
-      let shistory = webNav.sessionHistory;
+      let shistory = webNav.sessionHistory153;
       let testSteps = [
         function() {
           opener.is(shistory.count, 1, "check history length");

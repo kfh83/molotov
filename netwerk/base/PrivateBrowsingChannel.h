@@ -26,7 +26,7 @@ class PrivateBrowsingChannel : public nsIPrivateBrowsingChannel {
     // Make sure that we don't have a load context
     // This is a fatal error in debug builds, and a runtime error in release
     // builds.
-    nsCOMPtr<nsILoadContext> loadContext;
+    nsCOMPtr<nsILoadContext153> loadContext;
     NS_QueryNotificationCallbacks(static_cast<Channel*>(this), loadContext);
     MOZ_ASSERT(!loadContext);
     if (loadContext) {
@@ -63,7 +63,7 @@ class PrivateBrowsingChannel : public nsIPrivateBrowsingChannel {
 
     auto channel = static_cast<Channel*>(this);
 
-    nsCOMPtr<nsILoadContext> loadContext;
+    nsCOMPtr<nsILoadContext153> loadContext;
     NS_QueryNotificationCallbacks(channel, loadContext);
     if (loadContext) {
       mPrivateBrowsing = loadContext->UsePrivateBrowsing();
@@ -82,7 +82,7 @@ class PrivateBrowsingChannel : public nsIPrivateBrowsingChannel {
     if (!aCallbacks) {
       return true;
     }
-    nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(aCallbacks);
+    nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(aCallbacks);
     if (!loadContext) {
       return true;
     }

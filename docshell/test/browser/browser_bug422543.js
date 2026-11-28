@@ -94,7 +94,7 @@ class SHistoryListener {
   OnHistoryReplaceEntry() {}
 }
 SHistoryListener.prototype.QueryInterface = ChromeUtils.generateQI([
-  "nsISHistoryListener",
+  "nsISHistoryListener153",
   "nsISupportsWeakReference",
 ]);
 
@@ -128,12 +128,12 @@ async function setup() {
   let browser = tab.linkedBrowser;
   registerCleanupFunction(async function () {
     for (let listener of listeners) {
-      browser.browsingContext.sessionHistory.removeSHistoryListener(listener);
+      browser.browsingContext.sessionHistory.removeSHistoryListener153(listener);
     }
     gBrowser.removeTab(tab);
   });
   for (let listener of listeners) {
-    browser.browsingContext.sessionHistory.addSHistoryListener(listener);
+    browser.browsingContext.sessionHistory.addSHistoryListener153(listener);
   }
 }
 

@@ -1045,7 +1045,7 @@ nsresult nsHtml5StreamParser::WriteStreamBytes(
 
 class MaybeRunCollector : public Runnable {
  public:
-  explicit MaybeRunCollector(nsIDocShell* aDocShell)
+  explicit MaybeRunCollector(nsIDocShell153* aDocShell)
       : Runnable("MaybeRunCollector"), mDocShell(aDocShell) {}
 
   NS_IMETHOD Run() override {
@@ -1054,7 +1054,7 @@ class MaybeRunCollector : public Runnable {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
 };
 
 nsresult nsHtml5StreamParser::OnStartRequest(nsIRequest* aRequest) {

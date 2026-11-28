@@ -109,7 +109,7 @@ bool AddonManagerWebAPI::IsAPIEnabled(JSContext* aCx, JSObject* aGlobal) {
       return true;
     }
 
-    nsCOMPtr<nsIDocShell> docShell = win->GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = win->GetDocShell();
     if (!docShell) {
       // This window has been torn down so don't allow access to the API.
       return false;
@@ -121,7 +121,7 @@ bool AddonManagerWebAPI::IsAPIEnabled(JSContext* aCx, JSObject* aGlobal) {
 
     // Checks whether there is a parent frame of the same type. This won't cross
     // mozbrowser or chrome or fission/process boundaries.
-    nsCOMPtr<nsIDocShellTreeItem> parent;
+    nsCOMPtr<nsIDocShellTreeItem153> parent;
     nsresult rv = docShell->GetInProcessSameTypeParent(getter_AddRefs(parent));
     if (NS_FAILED(rv)) {
       return false;

@@ -28,7 +28,7 @@ webidl BrowsingContext;
  * notifications from any nsIWebProgress instances that are children of that
  * nsIWebProgress instance.
  */
-[scriptable, builtinclass, uuid(c4d64640-b332-4db6-a2a5-e08566000dc9)]
+[scriptable, uuid(c4d64640-b332-4db6-a2a5-e08566000dc9)]
 interface nsIWebProgress : nsISupports
 {
   /**
@@ -82,24 +82,20 @@ interface nsIWebProgress : nsISupports
    * NOTIFY_LOCATION
    *   Receive onLocationChange events.
    *
-   * NOTIFY_CONTENT_BLOCKING
-   *   Receive onContentBlockingEvent events.
-   *
    * NOTIFY_REFRESH
    *   Receive onRefreshAttempted events.
    *   This is defined on nsIWebProgressListener2.
    */
-  const unsigned long NOTIFY_PROGRESS         = 0x00000010;
-  const unsigned long NOTIFY_STATUS           = 0x00000020;
-  const unsigned long NOTIFY_SECURITY         = 0x00000040;
-  const unsigned long NOTIFY_LOCATION         = 0x00000080;
-  const unsigned long NOTIFY_REFRESH          = 0x00000100;
-  const unsigned long NOTIFY_CONTENT_BLOCKING = 0x00000200;
+  const unsigned long NOTIFY_PROGRESS       = 0x00000010;
+  const unsigned long NOTIFY_STATUS         = 0x00000020;
+  const unsigned long NOTIFY_SECURITY       = 0x00000040;
+  const unsigned long NOTIFY_LOCATION       = 0x00000080;
+  const unsigned long NOTIFY_REFRESH        = 0x00000100;
 
   /**
    * This flag enables all notifications.
    */
-  const unsigned long NOTIFY_ALL              = 0x000003ff;
+  const unsigned long NOTIFY_ALL            = 0x000001ff;
 
   /**
    * Registers a listener to receive web progress events.
@@ -132,21 +128,13 @@ interface nsIWebProgress : nsISupports
   void removeProgressListener(in nsIWebProgressListener aListener);
 
   /**
-   * BrowsingContext associated with this nsIWebProgress instance, or `null` if
-   * there is no BrowsingContext.
-   */
-  [binaryname(BrowsingContextXPCOM)]
-  readonly attribute BrowsingContext browsingContext;
-
-  [noscript,notxpcom,nostdcall] BrowsingContext getBrowsingContext();
-
-  /**
    * The DOM window associated with this nsIWebProgress instance.
    *
    * @throw NS_ERROR_FAILURE
    *        Indicates that there is no associated DOM window.
    */
   readonly attribute mozIDOMWindowProxy DOMWindow;
+  readonly attribute uint64_t DOMWindowID;
 
   /**
    * Indicates whether DOMWindow.top == DOMWindow.
@@ -161,9 +149,37 @@ interface nsIWebProgress : nsISupports
 
   /**
    * Contains a load type as specified by the load* constants in
-   * nsIDocShell:LoadCommand.
+   * nsIDocShellLoadInfo.idl.
    */
   readonly attribute unsigned long loadType;
+};
+
+/**
+ * nsIWebProgress as later versions declare it. It derives from the 52
+ * nsIWebProgress; the members both declare identically are inherited.
+ */
+[scriptable, builtinclass, uuid(230db32a-377c-439d-9ed8-83b61c388cb7)]
+interface nsIWebProgress153 : nsIWebProgress
+{
+  /**
+   * NOTIFY_CONTENT_BLOCKING
+   *   Receive onContentBlockingEvent events.
+   */
+  const unsigned long NOTIFY_CONTENT_BLOCKING = 0x00000200;
+
+  /**
+   * This flag enables all notifications.
+   */
+  const unsigned long NOTIFY_ALL              = 0x000003ff;
+
+  /**
+   * BrowsingContext associated with this nsIWebProgress instance, or `null` if
+   * there is no BrowsingContext.
+   */
+  [binaryname(BrowsingContextXPCOM)]
+  readonly attribute BrowsingContext browsingContext;
+
+  [noscript,notxpcom,nostdcall] BrowsingContext getBrowsingContext();
 
   /**
    * Main thread event target to which progress updates should be

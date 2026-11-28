@@ -107,7 +107,7 @@ async function checkInput(inputStr) {
   let result = await UrlbarTestUtils.getDetailsOfResultAt(window, 0);
 
   // URL matches have their param.urls fixed up.
-  let fixupInfo = Services.uriFixup.getFixupURIInfo(
+  let fixupInfo = Services.uriFixup.getFixupURIInfo153(
     inputStr,
     Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS |
       Ci.nsIURIFixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP

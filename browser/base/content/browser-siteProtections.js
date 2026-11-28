@@ -52,8 +52,8 @@ class ProtectionCategory {
     {
       load,
       block,
-      shim = Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT,
-      allow = Ci.nsIWebProgressListener.STATE_ALLOWED_TRACKING_CONTENT,
+      shim = Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT,
+      allow = Ci.nsIWebProgressListener153.STATE_ALLOWED_TRACKING_CONTENT,
     }
   ) {
     this._id = id;
@@ -354,10 +354,10 @@ let Fingerprinting =
           prefEnabled: "privacy.trackingprotection.fingerprinting.enabled",
         },
         {
-          load: Ci.nsIWebProgressListener.STATE_LOADED_FINGERPRINTING_CONTENT,
-          block: Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT,
-          shim: Ci.nsIWebProgressListener.STATE_REPLACED_FINGERPRINTING_CONTENT,
-          allow: Ci.nsIWebProgressListener.STATE_ALLOWED_FINGERPRINTING_CONTENT,
+          load: Ci.nsIWebProgressListener153.STATE_LOADED_FINGERPRINTING_CONTENT,
+          block: Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT,
+          shim: Ci.nsIWebProgressListener153.STATE_REPLACED_FINGERPRINTING_CONTENT,
+          allow: Ci.nsIWebProgressListener153.STATE_ALLOWED_FINGERPRINTING_CONTENT,
         }
       );
 
@@ -424,7 +424,7 @@ let Fingerprinting =
         (this.isWindowPrivate && this.enabledFPPInPrivateWindows)
       ) {
         blockFlag |=
-          Ci.nsIWebProgressListener.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
+          Ci.nsIWebProgressListener153.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING;
       }
 
       return (state & blockFlag) != 0;
@@ -439,8 +439,8 @@ let Cryptomining = new ProtectionCategory(
     prefEnabled: "privacy.trackingprotection.cryptomining.enabled",
   },
   {
-    load: Ci.nsIWebProgressListener.STATE_LOADED_CRYPTOMINING_CONTENT,
-    block: Ci.nsIWebProgressListener.STATE_BLOCKED_CRYPTOMINING_CONTENT,
+    load: Ci.nsIWebProgressListener153.STATE_LOADED_CRYPTOMINING_CONTENT,
+    block: Ci.nsIWebProgressListener153.STATE_BLOCKED_CRYPTOMINING_CONTENT,
   }
 );
 
@@ -478,7 +478,7 @@ let TrackingProtection =
           load: null,
           block:
             Ci.nsIWebProgressListener.STATE_BLOCKED_TRACKING_CONTENT |
-            Ci.nsIWebProgressListener.STATE_BLOCKED_EMAILTRACKING_CONTENT,
+            Ci.nsIWebProgressListener153.STATE_BLOCKED_EMAILTRACKING_CONTENT,
         }
       );
 
@@ -591,7 +591,7 @@ let TrackingProtection =
     isAllowingLevel1(state) {
       return (
         (state &
-          Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT) !=
+          Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT) !=
         0
       );
     }
@@ -599,7 +599,7 @@ let TrackingProtection =
     isAllowingLevel2(state) {
       return (
         (state &
-          Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_2_TRACKING_CONTENT) !=
+          Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_2_TRACKING_CONTENT) !=
         0
       );
     }
@@ -765,18 +765,18 @@ let ThirdPartyCookies =
 
     isBlocking(state) {
       return (
-        (state & Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER) !=
+        (state & Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER) !=
           0 ||
         (state &
-          Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_SOCIALTRACKER) !=
+          Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_SOCIALTRACKER) !=
           0 ||
-        (state & Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL) != 0 ||
+        (state & Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL) != 0 ||
         (state &
-          Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_BY_PERMISSION) !=
+          Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_BY_PERMISSION) !=
           0 ||
-        (state & Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_FOREIGN) !=
+        (state & Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_FOREIGN) !=
           0 ||
-        (state & Ci.nsIWebProgressListener.STATE_COOKIES_PARTITIONED_TRACKER) !=
+        (state & Ci.nsIWebProgressListener153.STATE_COOKIES_PARTITIONED_TRACKER) !=
           0
       );
     }
@@ -794,18 +794,18 @@ let ThirdPartyCookies =
         ].includes(this.behaviorPref)
       ) {
         return (
-          (state & Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_TRACKER) !=
+          (state & Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_TRACKER) !=
             0 ||
           (SocialTracking.enabled &&
             (state &
-              Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_SOCIALTRACKER) !=
+              Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_SOCIALTRACKER) !=
               0)
         );
       }
 
       // We don't have specific flags for the other cookie behaviors so just
       // fall back to STATE_COOKIES_LOADED.
-      return (state & Ci.nsIWebProgressListener.STATE_COOKIES_LOADED) != 0;
+      return (state & Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED) != 0;
     }
 
     updateCategoryItem() {
@@ -1182,8 +1182,8 @@ let SocialTracking =
           prefEnabled: "privacy.socialtracking.block_cookies.enabled",
         },
         {
-          load: Ci.nsIWebProgressListener.STATE_LOADED_SOCIALTRACKING_CONTENT,
-          block: Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT,
+          load: Ci.nsIWebProgressListener153.STATE_LOADED_SOCIALTRACKING_CONTENT,
+          block: Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT,
         }
       );
 
@@ -1223,7 +1223,7 @@ let SocialTracking =
     isBlockingCookies(state) {
       return (
         (state &
-          Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_SOCIALTRACKER) !=
+          Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_SOCIALTRACKER) !=
         0
       );
     }
@@ -1239,7 +1239,7 @@ let SocialTracking =
 
       return (
         (state &
-          Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_SOCIALTRACKER) !=
+          Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_SOCIALTRACKER) !=
         0
       );
     }
@@ -2590,9 +2590,9 @@ var gProtectionsHandler = {
     // a smartblock compatible site, see Bug 1926461
     let somethingAllowedOrReplaced =
       contentBlockingEvents &
-        Ci.nsIWebProgressListener.STATE_ALLOWED_TRACKING_CONTENT ||
+        Ci.nsIWebProgressListener153.STATE_ALLOWED_TRACKING_CONTENT ||
       contentBlockingEvents &
-        Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT;
+        Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT;
 
     if (!somethingAllowedOrReplaced) {
       // return early if there is no content that is allowed or replaced
@@ -2603,12 +2603,12 @@ var gProtectionsHandler = {
     for (let [origin, actions] of Object.entries(contentBlockingLog)) {
       let shimAllowed = actions.some(
         ([flag]) =>
-          (flag & Ci.nsIWebProgressListener.STATE_ALLOWED_TRACKING_CONTENT) != 0
+          (flag & Ci.nsIWebProgressListener153.STATE_ALLOWED_TRACKING_CONTENT) != 0
       );
 
       let shimDetected = actions.some(
         ([flag]) =>
-          (flag & Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT) !=
+          (flag & Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT) !=
           0
       );
 

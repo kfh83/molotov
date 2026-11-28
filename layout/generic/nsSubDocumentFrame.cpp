@@ -223,7 +223,7 @@ void nsSubDocumentFrame::ShowViewer() {
 }
 
 Document* nsSubDocumentFrame::GetExtantSubdocument() {
-  nsIDocShell* ds = GetExtantDocShell();
+  nsIDocShell153* ds = GetExtantDocShell();
   return ds ? ds->GetExtantDocument() : nullptr;
 }
 
@@ -666,7 +666,7 @@ void nsSubDocumentFrame::Reflow(nsPresContext* aPresContext,
   const auto wm = aReflowInput.GetWritingMode();
   aDesiredSize.SetSize(wm, aReflowInput.ComputedSizeWithBorderPadding(wm));
 
-  if (nsCOMPtr<nsIDocShell> ds = GetExtantDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> ds = GetExtantDocShell()) {
     const nsMargin& bp = aReflowInput.ComputedPhysicalBorderPadding();
     const nsRect innerRect(bp.left, bp.top,
                            aDesiredSize.Width() - bp.LeftRight(),
@@ -1009,7 +1009,7 @@ void nsSubDocumentFrame::ClearRetainedPaintData() {
 
 // XXX this should be called ObtainDocShell or something like that,
 // to indicate that it could have side effects
-nsIDocShell* nsSubDocumentFrame::GetDocShell() const {
+nsIDocShell153* nsSubDocumentFrame::GetDocShell() const {
   // How can FrameLoader() return null???
   if (NS_WARN_IF(!FrameLoader())) {
     return nullptr;
@@ -1017,7 +1017,7 @@ nsIDocShell* nsSubDocumentFrame::GetDocShell() const {
   return mFrameLoader->GetDocShell(IgnoreErrors());
 }
 
-nsIDocShell* nsSubDocumentFrame::GetExtantDocShell() const {
+nsIDocShell153* nsSubDocumentFrame::GetExtantDocShell() const {
   return mFrameLoader ? mFrameLoader->GetExistingDocShell() : nullptr;
 }
 
@@ -1070,7 +1070,7 @@ static CallState EndSwapDocShellsForDocument(Document& aDocument) {
   // Our docshell trees have been updated for the new hierarchy. Now also update
   // all nsDeviceContext::mWidget to that of the container view in the new
   // hierarchy.
-  if (nsCOMPtr<nsIDocShell> ds = aDocument.GetDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> ds = aDocument.GetDocShell()) {
     nsCOMPtr<nsIDocumentViewer> viewer;
     ds->GetDocViewer(getter_AddRefs(viewer));
     while (viewer) {

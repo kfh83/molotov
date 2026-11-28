@@ -501,7 +501,7 @@ StorageAccessAPIHelper::CompleteAllowAccessForOnParentProcess(
              trackingPrincipal);
     ContentBlockingNotifier::OnDecision(
         aParentContext, ContentBlockingNotifier::BlockingDecision::eBlock,
-        nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER);
+        nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER);
     return StorageAccessPermissionGrantPromise::CreateAndReject(false,
                                                                 __func__);
   }
@@ -729,7 +729,7 @@ StorageAccessAPIHelper::CompleteAllowAccessForOnChildProcess(
              aTrackingPrincipal);
     ContentBlockingNotifier::OnDecision(
         aParentContext, ContentBlockingNotifier::BlockingDecision::eBlock,
-        nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER);
+        nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER);
     return StorageAccessPermissionGrantPromise::CreateAndReject(false,
                                                                 __func__);
   }
@@ -927,7 +927,7 @@ StorageAccessAPIHelper::CompleteAllowAccessForOnChildProcess(
   // via BrowsingContext. So we just ask the child to do the work.
   ContentBlockingNotifier::OnEvent(
       doc->GetChannel(), false,
-      nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER, aTrackingOrigin,
+      nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER, aTrackingOrigin,
       Some(aReason));
 }
 

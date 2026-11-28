@@ -46,7 +46,7 @@ using namespace mozilla;
 using namespace mozilla::dom;
 
 // Global reference to the URI fixup service.
-static mozilla::StaticRefPtr<nsIURIFixup> sURIFixup;
+static mozilla::StaticRefPtr<nsIURIFixup153> sURIFixup;
 
 namespace mozilla::dom {
 
@@ -495,14 +495,14 @@ static uint32_t WebNavigationFlagsToFixupFlags(nsIURI* aURI,
                                                const nsACString& aURIString,
                                                uint32_t aNavigationFlags) {
   if (aURI) {
-    aNavigationFlags &= ~nsIWebNavigation::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
+    aNavigationFlags &= ~nsIWebNavigation153::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
   }
-  uint32_t fixupFlags = nsIURIFixup::FIXUP_FLAG_NONE;
-  if (aNavigationFlags & nsIWebNavigation::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP) {
-    fixupFlags |= nsIURIFixup::FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP;
+  uint32_t fixupFlags = nsIURIFixup153::FIXUP_FLAG_NONE;
+  if (aNavigationFlags & nsIWebNavigation153::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP) {
+    fixupFlags |= nsIURIFixup153::FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP;
   }
-  if (aNavigationFlags & nsIWebNavigation::LOAD_FLAGS_FIXUP_SCHEME_TYPOS) {
-    fixupFlags |= nsIURIFixup::FIXUP_FLAG_FIX_SCHEME_TYPOS;
+  if (aNavigationFlags & nsIWebNavigation153::LOAD_FLAGS_FIXUP_SCHEME_TYPOS) {
+    fixupFlags |= nsIURIFixup153::FIXUP_FLAG_FIX_SCHEME_TYPOS;
   }
   return fixupFlags;
 };
@@ -532,10 +532,10 @@ nsresult nsDocShellLoadState::CreateFromLoadURIOptions(
   if (NS_SUCCEEDED(rv) && uri &&
       (NS_URISchemeIs(uri, "about") || NS_URISchemeIs(uri, "chrome"))) {
     // Avoid third party fixup as a performance optimization.
-    loadFlags &= ~nsIWebNavigation::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
+    loadFlags &= ~nsIWebNavigation153::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
     fixup = false;
   } else if (!sURIFixup && !XRE_IsContentProcess()) {
-    nsCOMPtr<nsIURIFixup> uriFixup = components::URIFixup::Service();
+    nsCOMPtr<nsIURIFixup153> uriFixup = components::URIFixup::Service();
     if (uriFixup) {
       sURIFixup = uriFixup;
       ClearOnShutdown(&sURIFixup);
@@ -552,16 +552,16 @@ nsresult nsDocShellLoadState::CreateFromLoadURIOptions(
 
     // If we don't allow keyword lookups for this URL string, make sure to
     // update loadFlags to indicate this as well.
-    if (!(fixupFlags & nsIURIFixup::FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP)) {
-      loadFlags &= ~nsIWebNavigation::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
+    if (!(fixupFlags & nsIURIFixup153::FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP)) {
+      loadFlags &= ~nsIWebNavigation153::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
     }
     // Ensure URIFixup will use the right search engine in Private Browsing.
     if (aBrowsingContext->UsePrivateBrowsing()) {
-      fixupFlags |= nsIURIFixup::FIXUP_FLAG_PRIVATE_CONTEXT;
+      fixupFlags |= nsIURIFixup153::FIXUP_FLAG_PRIVATE_CONTEXT;
     }
 
     if (!XRE_IsContentProcess()) {
-      nsCOMPtr<nsIURIFixupInfo> fixupInfo;
+      nsCOMPtr<nsIURIFixupInfo153> fixupInfo;
       sURIFixup->GetFixupURIInfo(uriString, fixupFlags,
                                  getter_AddRefs(fixupInfo));
       if (fixupInfo) {
@@ -578,7 +578,7 @@ nsresult nsDocShellLoadState::CreateFromLoadURIOptions(
         fixupInfo->GetPostData(getter_AddRefs(fixupStream));
 
         if (fixupInfo &&
-            loadFlags & nsIWebNavigation::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP) {
+            loadFlags & nsIWebNavigation153::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP) {
           nsCOMPtr<nsIObserverService> serv = services::GetObserverService();
           if (serv) {
             serv->NotifyObservers(fixupInfo, "keyword-uri-fixup",
@@ -643,7 +643,7 @@ nsresult nsDocShellLoadState::CreateFromLoadURIOptions(
   }
 
   bool forceAllowDataURI =
-      loadFlags & nsIWebNavigation::LOAD_FLAGS_FORCE_ALLOW_DATA_URI;
+      loadFlags & nsIWebNavigation153::LOAD_FLAGS_FORCE_ALLOW_DATA_URI;
 
   // Don't pass certain flags that aren't needed and end up confusing
   // ConvertLoadTypeToDocShellInfoLoadType.  We do need to ensure that they are
@@ -950,7 +950,7 @@ void nsDocShellLoadState::SetSHEntry(SessionHistoryEntry* aSHEntry) {
   }
 }
 
-void nsDocShellLoadState::SetPreviousEntryForActivation(nsISHEntry* aSHEntry) {
+void nsDocShellLoadState::SetPreviousEntryForActivation(nsISHEntry153* aSHEntry) {
   MOZ_DIAGNOSTIC_ASSERT(mSHEntry);
   nsCOMPtr<SessionHistoryEntry> she = do_QueryInterface(aSHEntry);
   if (mLoadingSessionHistoryInfo) {
@@ -1338,7 +1338,7 @@ nsresult nsDocShellLoadState::SetupInheritingPrincipal(
     mInheritPrincipal = nsContentUtils::LegacyIsCallerChromeOrNativeCode();
   }
 
-  if (mLoadFlags & nsIWebNavigation::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL) {
+  if (mLoadFlags & nsIWebNavigation153::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL) {
     mInheritPrincipal = false;
     // Create a new null principal URI based on our precursor principal.
     nsCOMPtr<nsIURI> nullPrincipalURI =
@@ -1393,24 +1393,24 @@ void nsDocShellLoadState::CalculateLoadURIFlags() {
   if (mReferrerInfo && !mReferrerInfo->GetSendReferrer()) {
     mInternalLoadFlags |= nsDocShell::INTERNAL_LOAD_FLAGS_DONT_SEND_REFERRER;
   }
-  if (mLoadFlags & nsIWebNavigation::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP) {
+  if (mLoadFlags & nsIWebNavigation153::LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP) {
     mInternalLoadFlags |=
         nsDocShell::INTERNAL_LOAD_FLAGS_ALLOW_THIRD_PARTY_FIXUP;
   }
 
-  if (mLoadFlags & nsIWebNavigation::LOAD_FLAGS_FIRST_LOAD) {
+  if (mLoadFlags & nsIWebNavigation153::LOAD_FLAGS_FIRST_LOAD) {
     mInternalLoadFlags |= nsDocShell::INTERNAL_LOAD_FLAGS_FIRST_LOAD;
   }
 
-  if (mLoadFlags & nsIWebNavigation::LOAD_FLAGS_BYPASS_CLASSIFIER) {
+  if (mLoadFlags & nsIWebNavigation153::LOAD_FLAGS_BYPASS_CLASSIFIER) {
     mInternalLoadFlags |= nsDocShell::INTERNAL_LOAD_FLAGS_BYPASS_CLASSIFIER;
   }
 
-  if (mLoadFlags & nsIWebNavigation::LOAD_FLAGS_FORCE_ALLOW_COOKIES) {
+  if (mLoadFlags & nsIWebNavigation153::LOAD_FLAGS_FORCE_ALLOW_COOKIES) {
     mInternalLoadFlags |= nsDocShell::INTERNAL_LOAD_FLAGS_FORCE_ALLOW_COOKIES;
   }
 
-  if (mLoadFlags & nsIWebNavigation::LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE) {
+  if (mLoadFlags & nsIWebNavigation153::LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE) {
     mInternalLoadFlags |=
         nsDocShell::INTERNAL_LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE;
   }

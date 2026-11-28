@@ -90,7 +90,7 @@ BrowsingContext* Location::GetBrowsingContext() {
   return mInnerWindow ? mInnerWindow->GetBrowsingContext() : nullptr;
 }
 
-nsIDocShell* Location::GetDocShell() {
+nsIDocShell153* Location::GetDocShell() {
   if (BrowsingContext* bc = GetBrowsingContext()) {
     return bc->GetDocShell();
   }
@@ -100,12 +100,12 @@ nsIDocShell* Location::GetDocShell() {
 nsresult Location::GetURI(nsIURI** aURI, bool aGetInnermostURI) {
   *aURI = nullptr;
 
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   if (!docShell) {
     return NS_OK;
   }
 
-  nsIWebNavigation* webNav = nsDocShell::Cast(docShell);
+  nsIWebNavigation153* webNav = nsDocShell::Cast(docShell);
 
   nsCOMPtr<nsIURI> uri;
   nsresult rv = webNav->GetCurrentURI(getter_AddRefs(uri));
@@ -601,11 +601,11 @@ void Location::Reload(JSContext* aCx, bool aForceget,
     return;
   }
 
-  uint32_t reloadFlags = nsIWebNavigation::LOAD_FLAGS_NONE;
+  uint32_t reloadFlags = nsIWebNavigation153::LOAD_FLAGS_NONE;
 
   if (aForceget) {
-    reloadFlags = nsIWebNavigation::LOAD_FLAGS_BYPASS_CACHE |
-                  nsIWebNavigation::LOAD_FLAGS_BYPASS_PROXY;
+    reloadFlags = nsIWebNavigation153::LOAD_FLAGS_BYPASS_CACHE |
+                  nsIWebNavigation153::LOAD_FLAGS_BYPASS_PROXY;
   }
 
   UserNavigationInvolvement userInvolvement =

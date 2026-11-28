@@ -13,35 +13,35 @@ function check(aBrowser, aElementName, aBarred, aType) {
 
       let tttp = Cc[
         "@mozilla.org/embedcomp/default-tooltiptextprovider;1"
-      ].getService(Ci.nsITooltipTextProvider);
+      ].getService(Ci.nsITooltipTextProvider153);
       ok(
-        !tttp.getNodeText(e, {}, {}),
+        !tttp.getNodeText153(e, {}, {}),
         "No tooltip should be shown when the element is valid"
       );
 
       e.setCustomValidity("foo");
       if (aBarred) {
         ok(
-          !tttp.getNodeText(e, {}, {}),
+          !tttp.getNodeText153(e, {}, {}),
           "No tooltip should be shown when the element is barred from constraint validation"
         );
       } else {
         ok(
-          tttp.getNodeText(e, {}, {}),
+          tttp.getNodeText153(e, {}, {}),
           e.tagName + " A tooltip should be shown when the element isn't valid"
         );
       }
 
       e.setAttribute("title", "");
       ok(
-        !tttp.getNodeText(e, {}, {}),
+        !tttp.getNodeText153(e, {}, {}),
         "No tooltip should be shown if the title attribute is set"
       );
 
       e.removeAttribute("title");
       contentElement.setAttribute("novalidate", "");
       ok(
-        !tttp.getNodeText(e, {}, {}),
+        !tttp.getNodeText153(e, {}, {}),
         "No tooltip should be shown if the novalidate attribute is set on the form owner"
       );
       contentElement.removeAttribute("novalidate");

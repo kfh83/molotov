@@ -17,7 +17,7 @@ const TAB_STATE = {
 function checkTabContents(browser) {
   return SpecialPowers.spawn(browser, [], async function () {
     let webNavigation = docShell.QueryInterface(Ci.nsIWebNavigation);
-    let history = webNavigation.sessionHistory;
+    let history = webNavigation.sessionHistory153;
     Assert.ok(
       history &&
         history.count == 1 &&

@@ -83,7 +83,7 @@ UrlClassifierFeatureTrackingProtection::MaybeCreate(nsIChannel* aChannel) {
        aChannel));
 
 #ifdef ANDROID  // TODO(Bug 2005278): keep behavior between platforms consistent
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(aChannel, loadContext);
   if (!loadContext) {
     // Some channels don't have a loadcontext, check the global tracking
@@ -172,8 +172,8 @@ UrlClassifierFeatureTrackingProtection::ProcessChannel(
   ChannelBlockDecision decision;
   nsresult rv = ChannelClassifierUtils::MaybeBlockChannel(
       aChannel, mName, list, NS_ERROR_TRACKING_URI,
-      nsIWebProgressListener::STATE_REPLACED_TRACKING_CONTENT,
-      nsIWebProgressListener::STATE_ALLOWED_TRACKING_CONTENT, &decision);
+      nsIWebProgressListener153::STATE_REPLACED_TRACKING_CONTENT,
+      nsIWebProgressListener153::STATE_ALLOWED_TRACKING_CONTENT, &decision);
   *aShouldContinue = (decision != ChannelBlockDecision::Blocked);
   return rv;
 }

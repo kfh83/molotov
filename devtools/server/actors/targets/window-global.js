@@ -631,7 +631,7 @@ class WindowGlobalTargetActor extends BaseTargetActor {
    * Getter for the window global's document.
    */
   get contentDocument() {
-    return this.webNavigation.document;
+    return this.webNavigation.document153;
   }
 
   /**

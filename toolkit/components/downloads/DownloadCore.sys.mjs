@@ -25,7 +25,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gExternalAppLauncher",
   "@mozilla.org/uriloader/external-helper-app-service;1",
-  Ci.nsPIExternalAppLauncher
+  Ci.nsPIExternalAppLauncher153
 );
 XPCOMUtils.defineLazyServiceGetter(
   lazy,

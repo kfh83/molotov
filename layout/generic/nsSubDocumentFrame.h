@@ -91,8 +91,8 @@ class nsSubDocumentFrame final : public nsAtomicContainerFrame,
   mozilla::IntrinsicSize ComputeIntrinsicSize(
       bool aIgnoreContainment = false) const;
 
-  nsIDocShell* GetDocShell() const;
-  nsIDocShell* GetExtantDocShell() const;
+  nsIDocShell153* GetDocShell() const;
+  nsIDocShell153* GetExtantDocShell() const;
   nsresult BeginSwapDocShells(nsIFrame* aOther);
   void EndSwapDocShells(nsIFrame* aOther);
 

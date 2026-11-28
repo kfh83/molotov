@@ -42,6 +42,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=607584
       },
 
     QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener",
+                                            "nsIWebProgressListener153",
                                             "nsISupportsWeakReference"]),
 
     onStateChange(aWebProgress, aRequest, aStateFlags)
@@ -102,7 +103,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=607584
     var docShell = newEditorElement.docShell;
     progress = docShell.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIWebProgress);
     progressListener = new EditorContentListener(newEditorElement);
-    progress.addProgressListener(progressListener, Ci.nsIWebProgress.NOTIFY_ALL);
+    progress.addProgressListener(progressListener, Ci.nsIWebProgress153.NOTIFY_ALL);
     newEditorElement.setAttribute("src", "data:text/html,");
   }
 ]]>

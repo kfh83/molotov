@@ -148,7 +148,7 @@ export class ContentPage {
     let loadURIOptions = {
       triggeringPrincipal: system,
     };
-    chromeShell.loadURI(
+    chromeShell.loadURI153(
       Services.io.newURI("chrome://extensions/content/dummy.xhtml"),
       loadURIOptions
     );

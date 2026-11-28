@@ -19,7 +19,8 @@ using mozilla::dom::PHandlerServiceChild;
 namespace mozilla {
 namespace dom {
 
-NS_IMPL_ISUPPORTS(ContentHandlerService, nsIHandlerService)
+NS_IMPL_ISUPPORTS(ContentHandlerService, nsIHandlerService,
+                  nsIHandlerService153)
 
 ContentHandlerService::ContentHandlerService() = default;
 

@@ -177,7 +177,7 @@ Document* VisualViewport::GetDocument() const {
     return nullptr;
   }
 
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   if (!docShell) {
     return nullptr;
   }

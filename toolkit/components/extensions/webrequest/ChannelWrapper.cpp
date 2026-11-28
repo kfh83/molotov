@@ -454,9 +454,9 @@ void ChannelWrapper::SetResponseHeader(const nsCString& aHeader,
  * LoadInfo
  *****************************************************************************/
 
-already_AddRefed<nsILoadContext> ChannelWrapper::GetLoadContext() const {
+already_AddRefed<nsILoadContext153> ChannelWrapper::GetLoadContext() const {
   if (nsCOMPtr<nsIChannel> chan = MaybeChannel()) {
-    nsCOMPtr<nsILoadContext> ctxt;
+    nsCOMPtr<nsILoadContext153> ctxt;
     // Fetch() from Workers saves BrowsingContext/LoadContext information in
     // nsILoadInfo.workerAssociatedBrowsingContext. So we can not use
     // NS_QueryNotificationCallbacks to get LoadContext of the channel.
@@ -474,7 +474,7 @@ already_AddRefed<nsILoadContext> ChannelWrapper::GetLoadContext() const {
 }
 
 already_AddRefed<Element> ChannelWrapper::GetBrowserElement() const {
-  if (nsCOMPtr<nsILoadContext> ctxt = GetLoadContext()) {
+  if (nsCOMPtr<nsILoadContext153> ctxt = GetLoadContext()) {
     RefPtr<Element> elem;
     if (NS_SUCCEEDED(ctxt->GetTopFrameElement(getter_AddRefs(elem)))) {
       return elem.forget();

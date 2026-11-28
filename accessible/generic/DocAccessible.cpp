@@ -186,21 +186,21 @@ ENameValueFlag DocAccessible::DirectName(nsString& aName) const {
 
 // LocalAccessible public method
 role DocAccessible::NativeRole() const {
-  nsCOMPtr<nsIDocShell> docShell = nsCoreUtils::GetDocShellFor(mDocumentNode);
+  nsCOMPtr<nsIDocShell153> docShell = nsCoreUtils::GetDocShellFor(mDocumentNode);
   if (docShell) {
-    nsCOMPtr<nsIDocShellTreeItem> sameTypeRoot;
+    nsCOMPtr<nsIDocShellTreeItem153> sameTypeRoot;
     docShell->GetInProcessSameTypeRootTreeItem(getter_AddRefs(sameTypeRoot));
     int32_t itemType = docShell->ItemType();
     if (sameTypeRoot == docShell) {
       // Root of content or chrome tree
-      if (itemType == nsIDocShellTreeItem::typeChrome) {
+      if (itemType == nsIDocShellTreeItem153::typeChrome) {
         return roles::CHROME_WINDOW;
       }
 
-      if (itemType == nsIDocShellTreeItem::typeContent) {
+      if (itemType == nsIDocShellTreeItem153::typeContent) {
         return roles::DOCUMENT;
       }
-    } else if (itemType == nsIDocShellTreeItem::typeContent) {
+    } else if (itemType == nsIDocShellTreeItem153::typeContent) {
       return roles::DOCUMENT;
     }
   }
@@ -296,7 +296,7 @@ already_AddRefed<EditorBase> DocAccessible::GetEditor() const {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = mDocumentNode->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = mDocumentNode->GetDocShell();
   if (!docShell) {
     return nullptr;
   }
@@ -325,7 +325,7 @@ already_AddRefed<EditorBase> DocAccessible::GetEditor() const {
 void DocAccessible::URL(nsAString& aURL) const {
   aURL.Truncate();
   nsCOMPtr<nsISupports> container = mDocumentNode->GetContainer();
-  nsCOMPtr<nsIWebNavigation> webNav(do_GetInterface(container));
+  nsCOMPtr<nsIWebNavigation153> webNav(do_GetInterface(container));
   if (MOZ_UNLIKELY(!webNav)) {
     return;
   }
@@ -1810,7 +1810,7 @@ void DocAccessible::DoInitialUpdate() {
   if (nsCoreUtils::IsTopLevelContentDocInProcess(mDocumentNode)) {
     mDocFlags |= eTopLevelContentDocInProcess;
     if (IPCAccessibilityActive()) {
-      nsIDocShell* docShell = mDocumentNode->GetDocShell();
+      nsIDocShell153* docShell = mDocumentNode->GetDocShell();
       if (RefPtr<dom::BrowserChild> browserChild =
               dom::BrowserChild::GetFrom(docShell)) {
         // In content processes, top level content documents are always

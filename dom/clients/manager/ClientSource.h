@@ -17,7 +17,7 @@
 
 class nsIContentSecurityPolicy;
 class nsIPolicyContainer;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIGlobalObject;
 class nsISerialEventTarget;
 class nsPIDOMWindowInner;
@@ -54,7 +54,7 @@ class ClientSource final : public ClientThing<ClientSourceChild> {
   RefPtr<ClientManager> mManager;
   nsCOMPtr<nsISerialEventTarget> mEventTarget;
 
-  Variant<Nothing, RefPtr<nsPIDOMWindowInner>, nsCOMPtr<nsIDocShell>,
+  Variant<Nothing, RefPtr<nsPIDOMWindowInner>, nsCOMPtr<nsIDocShell153>,
           WorkerPrivate*>
       mOwner;
 
@@ -74,7 +74,7 @@ class ClientSource final : public ClientThing<ClientSourceChild> {
 
   WorkerPrivate* GetWorkerPrivate() const;
 
-  nsIDocShell* GetDocShell() const;
+  nsIDocShell153* GetDocShell() const;
 
   nsIGlobalObject* GetGlobal() const;
 
@@ -97,7 +97,7 @@ class ClientSource final : public ClientThing<ClientSourceChild> {
 
   nsresult WindowExecutionReady(nsPIDOMWindowInner* aInnerWindow);
 
-  nsresult DocShellExecutionReady(nsIDocShell* aDocShell);
+  nsresult DocShellExecutionReady(nsIDocShell153* aDocShell);
 
   void Freeze();
 

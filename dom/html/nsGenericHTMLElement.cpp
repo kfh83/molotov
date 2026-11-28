@@ -4019,7 +4019,7 @@ void nsGenericHTMLElement::FocusCandidate(Element* aControl,
   // topDocument, then return.
   BrowsingContext* bc = aControl->OwnerDoc()->GetBrowsingContext();
   if (bc && bc->IsInProcess() && bc->SameOriginWithTop()) {
-    if (nsCOMPtr<nsIDocShell> docShell = bc->Top()->GetDocShell()) {
+    if (nsCOMPtr<nsIDocShell153> docShell = bc->Top()->GetDocShell()) {
       if (Document* topDocument = docShell->GetExtantDocument()) {
         // 4) Empty topDocument's autofocus candidates.
         // 5) Set topDocument's autofocus processed flag to true.

@@ -976,7 +976,7 @@ nsGlobalWindowInner::nsGlobalWindowInner(nsGlobalWindowOuter* aOuterWindow,
   }
 
   if (XRE_IsContentProcess()) {
-    nsCOMPtr<nsIDocShell> docShell = GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = GetDocShell();
     if (docShell) {
       mBrowserChild = docShell->GetBrowserChild();
     }
@@ -1955,7 +1955,7 @@ nsresult nsGlobalWindowInner::EnsureClientSource() {
   // Take the initial client source from the docshell immediately.  Even if we
   // don't end up using it here we should consume it.
   UniquePtr<ClientSource> initialClientSource;
-  nsIDocShell* docshell = GetDocShell();
+  nsIDocShell153* docshell = GetDocShell();
   if (docshell) {
     initialClientSource = docshell->TakeInitialClientSource();
   }
@@ -2620,7 +2620,7 @@ bool nsPIDOMWindowInner::AddAudioContext(AudioContext* aAudioContext) {
   mAudioContexts.AppendElement(aAudioContext);
 
   // Return true if the context should be muted and false if not.
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   return docShell && !docShell->GetAllowMedia() && !aAudioContext->IsOffline();
 }
 
@@ -2819,7 +2819,7 @@ bool nsGlobalWindowInner::SynthesizeMouseEvent(
     const SynthesizeMouseEventOptions& aOptions,
     const Optional<OwningNonNull<VoidFunction>>& aCallback,
     ErrorResult& aError) {
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   RefPtr<PresShell> presShell = docShell ? docShell->GetPresShell() : nullptr;
   if (!presShell) {
     aError.Throw(NS_ERROR_FAILURE);
@@ -2850,7 +2850,7 @@ bool nsGlobalWindowInner::SynthesizeTouchEvent(
     const int32_t aModifiers, const SynthesizeTouchEventOptions& aOptions,
     const Optional<OwningNonNull<VoidFunction>>& aCallback,
     mozilla::ErrorResult& aError) {
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   RefPtr<PresShell> presShell = docShell ? docShell->GetPresShell() : nullptr;
   if (!presShell) {
     aError.Throw(NS_ERROR_FAILURE);
@@ -4049,7 +4049,7 @@ void nsGlobalWindowInner::Print(ErrorResult& aError) {
 
 Nullable<WindowProxyHolder> nsGlobalWindowInner::PrintPreview(
     nsIPrintSettings* aSettings, nsIWebProgressListener* aListener,
-    nsIDocShell* aDocShellToCloneInto, ErrorResult& aError) {
+    nsIDocShell153* aDocShellToCloneInto, ErrorResult& aError) {
   FORWARD_TO_OUTER_OR_THROW(
       Print,
       (aSettings,
@@ -4929,7 +4929,7 @@ Storage* nsGlobalWindowInner::GetSessionStorage(ErrorResult& aError) {
     // The rationale is similar for the 3rd case.
     if (access == StorageAccess::eDeny &&
         rejectedReason !=
-            nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN) {
+            nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN) {
       aError.Throw(NS_ERROR_DOM_SECURITY_ERR);
       return nullptr;
     }
@@ -5267,7 +5267,7 @@ nsGlobalWindowInner::ShowSlowScriptDialog(JSContext* aCx,
   if (XRE_IsContentProcess() && ProcessHangMonitor::Get()) {
     ProcessHangMonitor::SlowScriptAction action;
     RefPtr<ProcessHangMonitor> monitor = ProcessHangMonitor::Get();
-    nsIDocShell* docShell = GetDocShell();
+    nsIDocShell153* docShell = GetDocShell();
     nsCOMPtr<nsIBrowserChild> child =
         docShell ? docShell->GetBrowserChild() : nullptr;
     action =
@@ -5299,7 +5299,7 @@ nsGlobalWindowInner::ShowSlowScriptDialog(JSContext* aCx,
   glean::dom::slow_script_notice_count.Add(1);
 
   // Get the nsIPrompt interface from the docshell
-  nsCOMPtr<nsIDocShell> ds = GetDocShell();
+  nsCOMPtr<nsIDocShell153> ds = GetDocShell();
   NS_ENSURE_TRUE(ds, KillSlowScript);
   nsCOMPtr<nsIPrompt> prompt = do_GetInterface(ds);
   NS_ENSURE_TRUE(prompt, KillSlowScript);
@@ -6252,23 +6252,23 @@ nsresult nsGlobalWindowInner::FireDelayedDOMEvents(bool aIncludeSubWindows) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = GetDocShell();
   if (docShell) {
     int32_t childCount = 0;
     docShell->GetInProcessChildCount(&childCount);
 
     // Take a copy of the current children so that modifications to
     // the child list don't affect to the iteration.
-    AutoTArray<nsCOMPtr<nsIDocShellTreeItem>, 8> children;
+    AutoTArray<nsCOMPtr<nsIDocShellTreeItem153>, 8> children;
     for (int32_t i = 0; i < childCount; ++i) {
-      nsCOMPtr<nsIDocShellTreeItem> childShell;
+      nsCOMPtr<nsIDocShellTreeItem153> childShell;
       docShell->GetInProcessChildAt(i, getter_AddRefs(childShell));
       if (childShell) {
         children.AppendElement(childShell);
       }
     }
 
-    for (const nsCOMPtr<nsIDocShellTreeItem>& childShell : children) {
+    for (const nsCOMPtr<nsIDocShellTreeItem153>& childShell : children) {
       if (nsCOMPtr<nsPIDOMWindowOuter> pWin = childShell->GetWindow()) {
         auto* win = nsGlobalWindowOuter::Cast(pWin);
         win->FireDelayedDOMEvents(true);
@@ -6640,13 +6640,13 @@ bool nsGlobalWindowInner::RunTimeoutHandler(Timeout* aTimeout) {
 // nsGlobalWindowInner: Helper Functions
 //*****************************************************************************
 
-already_AddRefed<nsIDocShellTreeOwner> nsGlobalWindowInner::GetTreeOwner() {
+already_AddRefed<nsIDocShellTreeOwner153> nsGlobalWindowInner::GetTreeOwner() {
   FORWARD_TO_OUTER(GetTreeOwner, (), nullptr);
 }
 
 already_AddRefed<nsIWebBrowserChrome>
 nsGlobalWindowInner::GetWebBrowserChrome() {
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner = GetTreeOwner();
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner = GetTreeOwner();
 
   nsCOMPtr<nsIWebBrowserChrome> browserChrome = do_GetInterface(treeOwner);
   return browserChrome.forget();
@@ -6657,7 +6657,7 @@ ScrollContainerFrame* nsGlobalWindowInner::GetScrollContainerFrame() {
 }
 
 bool nsGlobalWindowInner::IsPrivateBrowsing() {
-  nsCOMPtr<nsILoadContext> loadContext = do_QueryInterface(GetDocShell());
+  nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(GetDocShell());
   return loadContext && loadContext->UsePrivateBrowsing();
 }
 
@@ -8032,7 +8032,7 @@ bool nsPIDOMWindowInner::RemoveFromBFCacheSync() {
 void nsPIDOMWindowInner::MaybeCreateDoc() {
   // XXX: Forward to outer?
   MOZ_ASSERT(!mDoc);
-  if (nsIDocShell* docShell = GetDocShell()) {
+  if (nsIDocShell153* docShell = GetDocShell()) {
     // Note that |document| here is the same thing as our mDoc, but we
     // don't have to explicitly set the member variable because the docshell
     // has already called SetNewDocument().

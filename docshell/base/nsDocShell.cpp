@@ -202,6 +202,9 @@
 #include "nsCURILoader.h"
 #include "nsDocElementCreatedNotificationRunner.h"
 #include "nsDocShellCID.h"
+#include "nsDocShell52.h"
+#include "nsIClassInfoImpl.h"
+#include "nsITabChild.h"
 #include "nsDocShellEditorData.h"
 #include "nsDocShellEnumerator.h"
 #include "nsDocShellLoadState.h"
@@ -318,7 +321,7 @@ static bool IsUrgentStart(BrowsingContext* aBrowsingContext,
   }
 
   if (aLoadType &
-      (nsIDocShell::LOAD_CMD_NORMAL | nsIDocShell::LOAD_CMD_HISTORY)) {
+      (nsIDocShell153::LOAD_CMD_NORMAL | nsIDocShell153::LOAD_CMD_HISTORY)) {
     return true;
   }
 
@@ -340,7 +343,7 @@ nsDocShell::nsDocShell(BrowsingContext* aBrowsingContext,
       mPreviousEntryIndex(-1),
       mLoadedEntryIndex(-1),
       mBusyFlags(BUSY_FLAGS_NONE),
-      mAppType(nsIDocShell::APP_TYPE_UNKNOWN),
+      mAppType(nsIDocShell153::APP_TYPE_UNKNOWN),
       mLoadType(0),
       mFailedLoadType(0),
       mChannelToDisconnectOnPageHide(0),
@@ -556,7 +559,7 @@ already_AddRefed<nsDocShell> nsDocShell::Create(
 
     // We have an in-process parent window, but don't have a parent nsDocShell?
     // How'd we get here!
-    nsCOMPtr<nsIDocShell> parentShell =
+    nsCOMPtr<nsIDocShell153> parentShell =
         parentElement->OwnerDoc()->GetDocShell();
     if (!parentShell) {
       MOZ_ASSERT_UNREACHABLE("nsDocShell::Create() - !parentShell");
@@ -576,7 +579,7 @@ already_AddRefed<nsDocShell> nsDocShell::Create(
 
 void nsDocShell::DestroyChildren() {
   for (auto* child : mChildList.ForwardRange()) {
-    nsCOMPtr<nsIDocShellTreeItem> shell = do_QueryObject(child);
+    nsCOMPtr<nsIDocShellTreeItem153> shell = do_QueryObject(child);
     NS_ASSERTION(shell, "docshell has null child");
 
     if (shell) {
@@ -591,22 +594,33 @@ NS_IMPL_CYCLE_COLLECTION_WEAK_PTR_INHERITED(nsDocShell, nsDocLoader,
                                             mScriptGlobal, mInitialClientSource,
                                             mBrowsingContext,
                                             mChromeEventHandler,
-                                            mBCWebProgressStatusFilter)
+                                            mBCWebProgressStatusFilter,
+                                            mSecurityUI52,
+                                            mMixedContentChannel52)
 
 NS_IMPL_ADDREF_INHERITED(nsDocShell, nsDocLoader)
 NS_IMPL_RELEASE_INHERITED(nsDocShell, nsDocLoader)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
-  NS_INTERFACE_MAP_ENTRY(nsIDocShell)
-  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem)
-  NS_INTERFACE_MAP_ENTRY(nsIWebNavigation)
+  NS_INTERFACE_MAP_ENTRY(nsIDocShell153)
+  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem153)
+  NS_INTERFACE_MAP_ENTRY(nsIWebNavigation153)
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
-  NS_INTERFACE_MAP_ENTRY(nsIRefreshURI)
+  NS_INTERFACE_MAP_ENTRY(nsIRefreshURI153)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
-  NS_INTERFACE_MAP_ENTRY(nsIWebPageDescriptor)
+  NS_INTERFACE_MAP_ENTRY(nsIWebPageDescriptor153)
   NS_INTERFACE_MAP_ENTRY(nsIAuthPromptProvider)
-  NS_INTERFACE_MAP_ENTRY(nsILoadContext)
+  NS_INTERFACE_MAP_ENTRY(nsILoadContext153)
+  // The 52 declarations are tear-offs (nsDocShell52.h).
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShell, new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeItem, new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIRefreshURI, new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebPageDescriptor, new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
+                                 new nsWebNavigation52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsILoadContext, new nsLoadContext52(this))
+  NS_IMPL_QUERY_CLASSINFO(nsDocShell)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsINetworkInterceptController,
                                      mInterceptController)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsINetworkInterceptController153,
@@ -655,7 +669,8 @@ nsDocShell::GetInterface(const nsIID& aIID, void** aSink) {
     return NS_SUCCEEDED(GetAuthPrompt(PROMPT_NORMAL, aIID, aSink))
                ? NS_OK
                : NS_NOINTERFACE;
-  } else if (aIID.Equals(NS_GET_IID(nsISHistory))) {
+  } else if (aIID.Equals(NS_GET_IID(nsISHistory)) ||
+             aIID.Equals(NS_GET_IID(nsISHistory153))) {
     // This is deprecated, you should instead directly get
     // ChildSHistory from the browsing context.
     MOZ_DIAGNOSTIC_ASSERT(
@@ -674,8 +689,9 @@ nsDocShell::GetInterface(const nsIID& aIID, void** aSink) {
     if (PresShell* presShell = GetPresShell()) {
       return presShell->QueryInterface(aIID, aSink);
     }
-  } else if (aIID.Equals(NS_GET_IID(nsIDocShellTreeOwner))) {
-    nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  } else if (aIID.Equals(NS_GET_IID(nsIDocShellTreeOwner153)) ||
+             aIID.Equals(NS_GET_IID(nsIDocShellTreeOwner))) {
+    nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
     nsresult rv = GetTreeOwner(getter_AddRefs(treeOwner));
     if (NS_SUCCEEDED(rv) && treeOwner) {
       return treeOwner->QueryInterface(aIID, aSink);
@@ -683,6 +699,10 @@ nsDocShell::GetInterface(const nsIID& aIID, void** aSink) {
   } else if (aIID.Equals(NS_GET_IID(nsIBrowserChild))) {
     *aSink = GetBrowserChild().take();
     return *aSink ? NS_OK : NS_ERROR_FAILURE;
+  } else if (aIID.Equals(NS_GET_IID(nsITabChild))) {
+    nsCOMPtr<nsIBrowserChild> browserChild = GetBrowserChild();
+    return browserChild ? browserChild->QueryInterface(aIID, aSink)
+                        : NS_ERROR_FAILURE;
   } else {
     return nsDocLoader::GetInterface(aIID, aSink);
   }
@@ -987,11 +1007,11 @@ bool nsDocShell::MaybeHandleSubframeHistory(
   // First, verify if this is a subframe.
   // Note, it is ok to rely on docshell here and not browsing context since when
   // an iframe is created, it has first in-process docshell.
-  nsCOMPtr<nsIDocShellTreeItem> parentAsItem;
+  nsCOMPtr<nsIDocShellTreeItem153> parentAsItem;
   GetInProcessSameTypeParent(getter_AddRefs(parentAsItem));
-  nsCOMPtr<nsIDocShell> parentDS(do_QueryInterface(parentAsItem));
+  nsCOMPtr<nsIDocShell153> parentDS(do_QueryInterface(parentAsItem));
 
-  if (!parentDS || parentDS == static_cast<nsIDocShell*>(this)) {
+  if (!parentDS || parentDS == static_cast<nsIDocShell153*>(this)) {
     if (mBrowsingContext && mBrowsingContext->IsTop() &&
         !aLoadState->HistoryBehavior()) {
       // This is the root docshell. If we got here while
@@ -1239,7 +1259,7 @@ void nsDocShell::FirePageHideNotificationInternal(
       mTiming->NotifyUnloadEventEnd();
     }
 
-    AutoTArray<nsCOMPtr<nsIDocShell>, 8> kids;
+    AutoTArray<nsCOMPtr<nsIDocShell153>, 8> kids;
     uint32_t n = mChildList.Length();
     kids.SetCapacity(n);
     for (uint32_t i = 0; i < n; i++) {
@@ -2023,7 +2043,7 @@ nsDocShell::GetMayEnableCharacterEncodingMenu(
 NS_IMETHODIMP
 nsDocShell::GetAllDocShellsInSubtree(int32_t aItemType,
                                      DocShellEnumeratorDirection aDirection,
-                                     nsTArray<RefPtr<nsIDocShell>>& aResult) {
+                                     nsTArray<RefPtr<nsIDocShell153>>& aResult) {
   aResult.Clear();
 
   nsDocShellEnumerator docShellEnum(
@@ -2132,7 +2152,7 @@ nsDocShell::HistoryPurged(int32_t aNumEntries) {
   mLoadedEntryIndex = std::max(0, mLoadedEntryIndex - aNumEntries);
 
   for (auto* child : mChildList.ForwardRange()) {
-    nsCOMPtr<nsIDocShell> shell = do_QueryObject(child);
+    nsCOMPtr<nsIDocShell153> shell = do_QueryObject(child);
     if (shell) {
       shell->HistoryPurged(aNumEntries);
     }
@@ -2159,7 +2179,7 @@ nsresult nsDocShell::HistoryEntryRemoved(int32_t aIndex) {
   }
 
   for (auto* child : mChildList.ForwardRange()) {
-    nsCOMPtr<nsIDocShell> shell = do_QueryObject(child);
+    nsCOMPtr<nsIDocShell153> shell = do_QueryObject(child);
     if (shell) {
       static_cast<nsDocShell*>(shell.get())->HistoryEntryRemoved(aIndex);
     }
@@ -2354,7 +2374,7 @@ nsDocShell::GetItemType(int32_t* aItemType) {
 }
 
 NS_IMETHODIMP
-nsDocShell::GetInProcessParent(nsIDocShellTreeItem** aParent) {
+nsDocShell::GetInProcessParent(nsIDocShellTreeItem153** aParent) {
   if (!mParent) {
     *aParent = nullptr;
   } else {
@@ -2373,7 +2393,7 @@ nsDocShell::GetInProcessParent(nsIDocShellTreeItem** aParent) {
 // parent entry is not in the current process, and handle the case where the
 // parent nsDocShell is inaccessible.
 already_AddRefed<nsDocShell> nsDocShell::GetInProcessParentDocshell() {
-  nsCOMPtr<nsIDocShell> docshell = do_QueryInterface(GetAsSupports(mParent));
+  nsCOMPtr<nsIDocShell153> docshell = do_QueryInterface(GetAsSupports(mParent));
   return docshell.forget().downcast<nsDocShell>();
 }
 
@@ -2489,7 +2509,7 @@ void VerifyCientPrincipalInfosMatch(const mozilla::ipc::PrincipalInfo& aLeft,
 
 void nsDocShell::MaybeInheritController(
     mozilla::dom::ClientSource* aClientSource, nsIPrincipal* aPrincipal) {
-  nsCOMPtr<nsIDocShell> parent = GetInProcessParentDocshell();
+  nsCOMPtr<nsIDocShell153> parent = GetInProcessParentDocshell();
   nsPIDOMWindowOuter* parentOuter = parent ? parent->GetWindow() : nullptr;
   nsPIDOMWindowInner* parentInner =
       parentOuter ? parentOuter->GetCurrentInnerWindow() : nullptr;
@@ -2549,7 +2569,7 @@ nsresult nsDocShell::SetDocLoaderParent(nsDocLoader* aParent) {
   // If parent is another docshell, we inherit all their flags for
   // allowing plugins, scripting etc.
   bool value;
-  nsCOMPtr<nsIDocShell> parentAsDocShell(do_QueryInterface(parent));
+  nsCOMPtr<nsIDocShell153> parentAsDocShell(do_QueryInterface(parent));
 
   if (parentAsDocShell) {
     if (mAllowMetaRedirects &&
@@ -2640,7 +2660,7 @@ void nsDocShell::StoreWindowNameToSHEntries() {
 }
 
 NS_IMETHODIMP
-nsDocShell::GetInProcessSameTypeParent(nsIDocShellTreeItem** aParent) {
+nsDocShell::GetInProcessSameTypeParent(nsIDocShellTreeItem153** aParent) {
   if (BrowsingContext* parentBC = mBrowsingContext->GetParent()) {
     *aParent = do_AddRef(parentBC->GetDocShell()).take();
   }
@@ -2648,7 +2668,7 @@ nsDocShell::GetInProcessSameTypeParent(nsIDocShellTreeItem** aParent) {
 }
 
 NS_IMETHODIMP
-nsDocShell::GetInProcessRootTreeItem(nsIDocShellTreeItem** aRootTreeItem) {
+nsDocShell::GetInProcessRootTreeItem(nsIDocShellTreeItem153** aRootTreeItem) {
   NS_ENSURE_ARG_POINTER(aRootTreeItem);
 
   RefPtr<nsDocShell> root = this;
@@ -2664,11 +2684,11 @@ nsDocShell::GetInProcessRootTreeItem(nsIDocShellTreeItem** aRootTreeItem) {
 
 NS_IMETHODIMP
 nsDocShell::GetInProcessSameTypeRootTreeItem(
-    nsIDocShellTreeItem** aRootTreeItem) {
+    nsIDocShellTreeItem153** aRootTreeItem) {
   NS_ENSURE_ARG_POINTER(aRootTreeItem);
-  *aRootTreeItem = static_cast<nsIDocShellTreeItem*>(this);
+  *aRootTreeItem = static_cast<nsIDocShellTreeItem153*>(this);
 
-  nsCOMPtr<nsIDocShellTreeItem> parent;
+  nsCOMPtr<nsIDocShellTreeItem153> parent;
   NS_ENSURE_SUCCESS(GetInProcessSameTypeParent(getter_AddRefs(parent)),
                     NS_ERROR_FAILURE);
   while (parent) {
@@ -2682,7 +2702,7 @@ nsDocShell::GetInProcessSameTypeRootTreeItem(
 }
 
 NS_IMETHODIMP
-nsDocShell::GetTreeOwner(nsIDocShellTreeOwner** aTreeOwner) {
+nsDocShell::GetTreeOwner(nsIDocShellTreeOwner153** aTreeOwner) {
   NS_ENSURE_ARG_POINTER(aTreeOwner);
 
   *aTreeOwner = mTreeOwner;
@@ -2691,7 +2711,7 @@ nsDocShell::GetTreeOwner(nsIDocShellTreeOwner** aTreeOwner) {
 }
 
 NS_IMETHODIMP
-nsDocShell::SetTreeOwner(nsIDocShellTreeOwner* aTreeOwner) {
+nsDocShell::SetTreeOwner(nsIDocShellTreeOwner153* aTreeOwner) {
   if (mIsBeingDestroyed && aTreeOwner) {
     return NS_ERROR_FAILURE;
   }
@@ -2721,7 +2741,7 @@ nsDocShell::SetTreeOwner(nsIDocShellTreeOwner* aTreeOwner) {
   mTreeOwner = aTreeOwner;  // Weak reference per API
 
   for (auto* childDocLoader : mChildList.ForwardRange()) {
-    nsCOMPtr<nsIDocShellTreeItem> child = do_QueryObject(childDocLoader);
+    nsCOMPtr<nsIDocShellTreeItem153> child = do_QueryObject(childDocLoader);
     NS_ENSURE_TRUE(child, NS_ERROR_FAILURE);
 
     if (child->ItemType() == mItemType) {
@@ -2773,7 +2793,7 @@ nsDocShell::GetInProcessChildCount(int32_t* aChildCount) {
 }
 
 NS_IMETHODIMP
-nsDocShell::AddChild(nsIDocShellTreeItem* aChild) {
+nsDocShell::AddChild(nsIDocShellTreeItem153* aChild) {
   NS_ENSURE_ARG_POINTER(aChild);
 
   RefPtr<nsDocLoader> childAsDocLoader = GetAsDocLoader(aChild);
@@ -2817,7 +2837,7 @@ nsDocShell::AddChild(nsIDocShellTreeItem* aChild) {
 
   aChild->SetTreeOwner(mTreeOwner);
 
-  nsCOMPtr<nsIDocShell> childAsDocShell(do_QueryInterface(aChild));
+  nsCOMPtr<nsIDocShell153> childAsDocShell(do_QueryInterface(aChild));
   if (!childAsDocShell) {
     return NS_OK;
   }
@@ -2833,7 +2853,7 @@ nsDocShell::AddChild(nsIDocShellTreeItem* aChild) {
   // alias resolution extra look-up.
 
   // we are NOT going to propagate the charset is this Chrome's docshell
-  if (mItemType == nsIDocShellTreeItem::typeChrome) {
+  if (mItemType == nsIDocShellTreeItem153::typeChrome) {
     return NS_OK;
   }
 
@@ -2859,7 +2879,7 @@ nsDocShell::AddChild(nsIDocShellTreeItem* aChild) {
 }
 
 NS_IMETHODIMP
-nsDocShell::RemoveChild(nsIDocShellTreeItem* aChild) {
+nsDocShell::RemoveChild(nsIDocShellTreeItem153* aChild) {
   NS_ENSURE_ARG_POINTER(aChild);
 
   RefPtr<nsDocLoader> childAsDocLoader = GetAsDocLoader(aChild);
@@ -2874,7 +2894,7 @@ nsDocShell::RemoveChild(nsIDocShellTreeItem* aChild) {
 }
 
 NS_IMETHODIMP
-nsDocShell::GetInProcessChildAt(int32_t aIndex, nsIDocShellTreeItem** aChild) {
+nsDocShell::GetInProcessChildAt(int32_t aIndex, nsIDocShellTreeItem153** aChild) {
   NS_ENSURE_ARG_POINTER(aChild);
 
   RefPtr<nsDocShell> child = GetInProcessChildAt(aIndex);
@@ -4207,13 +4227,13 @@ nsresult nsDocShell::StopInternal(
     mFailedURI = nullptr;
   }
 
-  if (nsIWebNavigation::STOP_CONTENT & aStopFlags) {
+  if (nsIWebNavigation153::STOP_CONTENT & aStopFlags) {
     // Stop the document loading and animations
     if (mDocumentViewer) {
       nsCOMPtr<nsIDocumentViewer> viewer = mDocumentViewer;
       viewer->Stop();
     }
-  } else if (nsIWebNavigation::STOP_NETWORK & aStopFlags) {
+  } else if (nsIWebNavigation153::STOP_NETWORK & aStopFlags) {
     // Stop the document loading only
     if (mDocumentViewer) {
       RefPtr<Document> doc = mDocumentViewer->GetDocument();
@@ -4223,7 +4243,7 @@ nsresult nsDocShell::StopInternal(
     }
   }
 
-  if (nsIWebNavigation::STOP_NETWORK & aStopFlags) {
+  if (nsIWebNavigation153::STOP_NETWORK & aStopFlags) {
     // Suspend any timers that were set for this loader.  We'll clear
     // them out for good in CreateDocumentViewer.
     if (mRefreshURIList) {
@@ -4258,7 +4278,7 @@ nsresult nsDocShell::StopInternal(
   }
 
   for (auto* child : mChildList.ForwardRange()) {
-    nsCOMPtr<nsIWebNavigation> shellAsNav(do_QueryObject(child));
+    nsCOMPtr<nsIWebNavigation153> shellAsNav(do_QueryObject(child));
     if (shellAsNav) {
       shellAsNav->Stop(aStopFlags);
     }
@@ -4303,7 +4323,7 @@ nsDocShell::GetSessionHistoryXPCOM(nsISupports** aSessionHistory) {
 //*****************************************************************************
 
 NS_IMETHODIMP
-nsDocShell::LoadPageAsViewSource(nsIDocShell* aOtherDocShell,
+nsDocShell::LoadPageAsViewSource(nsIDocShell153* aOtherDocShell,
                                  const nsAString& aURI) {
   if (!aOtherDocShell) {
     return NS_ERROR_INVALID_POINTER;
@@ -4437,7 +4457,7 @@ nsDocShell::Destroy() {
   }
 
   // Stop any URLs that are currently being loaded...
-  Stop(nsIWebNavigation::STOP_ALL);
+  Stop(nsIWebNavigation153::STOP_ALL);
 
   mEditorData = nullptr;
 
@@ -4447,7 +4467,7 @@ nsDocShell::Destroy() {
   PersistLayoutHistoryState();
 
   // Remove this docshell from its parent's child list
-  nsCOMPtr<nsIDocShellTreeItem> docShellParentAsItem =
+  nsCOMPtr<nsIDocShellTreeItem153> docShellParentAsItem =
       do_QueryInterface(GetAsSupports(mParent));
   if (docShellParentAsItem) {
     docShellParentAsItem->RemoveChild(this);
@@ -5073,7 +5093,7 @@ nsDocShell::ForceRefreshURI(nsIURI* aURI, nsIPrincipal* aPrincipal,
   loadState->SetReferrerInfo(referrerInfo);
 
   loadState->SetLoadFlags(
-      nsIWebNavigation::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL);
+      nsIWebNavigation153::LOAD_FLAGS_DISALLOW_INHERIT_PRINCIPAL);
   loadState->SetFirstParty(true);
 
   /*
@@ -5373,7 +5393,7 @@ nsDocShell::SuspendRefreshURIs() {
 
   // Suspend refresh URIs for our child shells as well.
   for (auto* child : mChildList.ForwardRange()) {
-    nsCOMPtr<nsIDocShell> shell = do_QueryObject(child);
+    nsCOMPtr<nsIDocShell153> shell = do_QueryObject(child);
     if (shell) {
       shell->SuspendRefreshURIs();
     }
@@ -5388,7 +5408,7 @@ nsDocShell::ResumeRefreshURIs() {
 
   // Resume refresh URIs for our child shells as well.
   for (auto* child : mChildList.ForwardRange()) {
-    nsCOMPtr<nsIDocShell> shell = do_QueryObject(child);
+    nsCOMPtr<nsIDocShell153> shell = do_QueryObject(child);
     if (shell) {
       shell->ResumeRefreshURIs();
     }
@@ -5794,14 +5814,18 @@ already_AddRefed<nsIWebProgressListener> nsDocShell::BCWebProgressListener() {
     }
   }
 
-  return do_AddRef(mBCWebProgressStatusFilter);
+  // The filter has two nsIWebProgressListener subobjects; hand out the one
+  // its QueryInterface returns (the 52 nsIWebProgressListener2 one).
+  nsCOMPtr<nsIWebProgressListener> listener =
+      static_cast<nsIWebProgressListener2*>(mBCWebProgressStatusFilter.get());
+  return listener.forget();
 }
 
-already_AddRefed<nsIURIFixupInfo> nsDocShell::KeywordToURI(
+already_AddRefed<nsIURIFixupInfo153> nsDocShell::KeywordToURI(
     const nsACString& aKeyword, bool aIsPrivateContext) {
-  nsCOMPtr<nsIURIFixupInfo> info;
+  nsCOMPtr<nsIURIFixupInfo153> info;
   if (!XRE_IsContentProcess()) {
-    nsCOMPtr<nsIURIFixup> uriFixup = components::URIFixup::Service();
+    nsCOMPtr<nsIURIFixup153> uriFixup = components::URIFixup::Service();
     if (uriFixup) {
       uriFixup->KeywordToURI(aKeyword, aIsPrivateContext, getter_AddRefs(info));
     }
@@ -6018,7 +6042,7 @@ already_AddRefed<nsIURI> nsDocShell::AttemptURIFixup(
         }
       }
       if (attemptFixup) {
-        nsCOMPtr<nsIURIFixupInfo> info;
+        nsCOMPtr<nsIURIFixupInfo153> info;
         // only send non-qualified hosts to the keyword server
         if (aOriginalURIString && !aOriginalURIString->IsEmpty()) {
           info = KeywordToURI(*aOriginalURIString, aUsePrivateBrowsing);
@@ -6085,10 +6109,10 @@ already_AddRefed<nsIURI> nsDocShell::AttemptURIFixup(
       newPostData = nullptr;
       keywordProviderId.Truncate();
       keywordAsSent.Truncate();
-      nsCOMPtr<nsIURIFixup> uriFixup = components::URIFixup::Service();
+      nsCOMPtr<nsIURIFixup153> uriFixup = components::URIFixup::Service();
       if (uriFixup) {
-        nsCOMPtr<nsIURIFixupInfo> fixupInfo;
-        uriFixup->GetFixupURIInfo(oldSpec, nsIURIFixup::FIXUP_FLAG_NONE,
+        nsCOMPtr<nsIURIFixupInfo153> fixupInfo;
+        uriFixup->GetFixupURIInfo(oldSpec, nsIURIFixup153::FIXUP_FLAG_NONE,
                                   getter_AddRefs(fixupInfo));
         if (fixupInfo) {
           fixupInfo->GetPreferredURI(getter_AddRefs(newURI));
@@ -6283,7 +6307,7 @@ nsresult nsDocShell::EndPageLoad(nsIWebProgress* aProgress,
   // someone is so very very rude as to bring this window down
   // during this load handler.
   //
-  nsCOMPtr<nsIDocShell> kungFuDeathGrip(this);
+  nsCOMPtr<nsIDocShell153> kungFuDeathGrip(this);
 
   // Notify the DocumentViewer that the Document has finished loading.  This
   // will cause any OnLoad(...) and PopState(...) handlers to fire.
@@ -6556,7 +6580,7 @@ nsresult nsDocShell::CreateAboutBlankDocumentViewer(
   }
 
   // mDocumentViewer->PermitUnload may release |this| docshell.
-  nsCOMPtr<nsIDocShell> kungFuDeathGrip(this);
+  nsCOMPtr<nsIDocShell153> kungFuDeathGrip(this);
 
   // Ensure that UsesOriginAgentCluster has been initialized for this
   // BrowsingContextGroup/principal pair before creating the document.
@@ -6638,7 +6662,7 @@ nsresult nsDocShell::CreateAboutBlankDocumentViewer(
   // too, of course.
   mFiredUnloadEvent = false;
 
-  nsCOMPtr<nsIDocumentLoaderFactory> docFactory =
+  nsCOMPtr<nsIDocumentLoaderFactory153> docFactory =
       nsContentUtils::FindInternalDocumentViewer("text/html"_ns);
 
   if (docFactory) {
@@ -6714,7 +6738,7 @@ nsresult nsDocShell::CreateAboutBlankDocumentViewer(
 
       // We inherit the classification flags from the parent document if the
       // principal matches.
-      nsCOMPtr<nsIDocShellTreeItem> parentItem;
+      nsCOMPtr<nsIDocShellTreeItem153> parentItem;
       GetInProcessSameTypeParent(getter_AddRefs(parentItem));
       if (parentItem) {
         RefPtr<Document> parentDocument = parentItem->GetDocument();
@@ -6727,7 +6751,7 @@ nsresult nsDocShell::CreateAboutBlankDocumentViewer(
 
       // create a content viewer for us and the new document
       docFactory->CreateInstanceForDocument(
-          NS_ISUPPORTS_CAST(nsIDocShell*, this), blankDoc, "view",
+          NS_ISUPPORTS_CAST(nsIDocShell153*, this), blankDoc, "view",
           getter_AddRefs(viewer));
 
       // hook 'em up
@@ -7071,7 +7095,7 @@ nsresult nsDocShell::CreateDocumentViewer(const nsACString& aContentType,
 
   // We inherit the classification flags from the parent document if the
   // document is about:blank and the principal matches.
-  nsCOMPtr<nsIDocShellTreeItem> parentItem;
+  nsCOMPtr<nsIDocShellTreeItem153> parentItem;
   GetInProcessSameTypeParent(getter_AddRefs(parentItem));
   if (parentItem && finalURI && NS_IsAboutBlank(finalURI)) {
     RefPtr<Document> doc = viewer->GetDocument();
@@ -7166,7 +7190,7 @@ nsresult nsDocShell::NewDocumentViewerObj(const nsACString& aContentType,
                                           nsIDocumentViewer** aViewer) {
   nsCOMPtr<nsIChannel> aOpenedChannel = do_QueryInterface(aRequest);
 
-  nsCOMPtr<nsIDocumentLoaderFactory> docLoaderFactory =
+  nsCOMPtr<nsIDocumentLoaderFactory153> docLoaderFactory =
       nsContentUtils::FindInternalDocumentViewer(aContentType);
   if (!docLoaderFactory) {
     return NS_ERROR_FAILURE;
@@ -7210,10 +7234,10 @@ nsresult nsDocShell::SetupNewViewer(nsIDocumentViewer* aNewViewer,
   // Init settings
   DoGetPositionAndSize(&x, &y, &cx, &cy);
 
-  nsCOMPtr<nsIDocShellTreeItem> parentAsItem;
+  nsCOMPtr<nsIDocShellTreeItem153> parentAsItem;
   NS_ENSURE_SUCCESS(GetInProcessSameTypeParent(getter_AddRefs(parentAsItem)),
                     NS_ERROR_FAILURE);
-  nsCOMPtr<nsIDocShell> parent(do_QueryInterface(parentAsItem));
+  nsCOMPtr<nsIDocShell153> parent(do_QueryInterface(parentAsItem));
 
   const Encoding* reloadEncoding = nullptr;
   int32_t reloadEncodingSource = kCharsetUninitialized;
@@ -8504,7 +8528,7 @@ static void MaybeConvertToReplaceLoad(nsDocShellLoadState* aLoadState,
     } else {
       aLoadState->SetLoadType(
           MaybeAddLoadFlags(aLoadState->LoadType(),
-                            nsIWebNavigation::LOAD_FLAGS_REPLACE_HISTORY));
+                            nsIWebNavigation153::LOAD_FLAGS_REPLACE_HISTORY));
     }
     aLoadState->SetHistoryBehavior(NavigationHistoryBehavior::Replace);
   } else {
@@ -8650,7 +8674,7 @@ nsresult nsDocShell::InternalLoad(nsDocShellLoadState* aLoadState,
 
   // If this docshell is owned by a frameloader, make sure to cancel
   // possible frameloader initialization before loading a new page.
-  nsCOMPtr<nsIDocShellTreeItem> parent = GetInProcessParentDocshell();
+  nsCOMPtr<nsIDocShellTreeItem153> parent = GetInProcessParentDocshell();
   if (parent) {
     RefPtr<Document> doc = parent->GetDocument();
     if (doc) {
@@ -8723,7 +8747,7 @@ nsresult nsDocShell::InternalLoad(nsDocShellLoadState* aLoadState,
   // causes the next call of CanSavePresentation to crash.
   // Hold onto |this| until we return, to prevent a crash from happening.
   // (bug#331040)
-  nsCOMPtr<nsIDocShell> kungFuDeathGrip(this);
+  nsCOMPtr<nsIDocShell153> kungFuDeathGrip(this);
 
   // Don't init timing for javascript:, since it generally doesn't
   // actually start a load or anything.  If it does, we'll init
@@ -8932,9 +8956,9 @@ nsresult nsDocShell::InternalLoad(nsDocShellLoadState* aLoadState,
     // starts arriving from the new URI...
     if ((mDocumentViewer && mDocumentViewer->GetPreviousViewer()) ||
         LOAD_TYPE_HAS_FLAGS(aLoadState->LoadType(), LOAD_FLAGS_STOP_CONTENT)) {
-      rv = StopInternal(nsIWebNavigation::STOP_ALL, UnsetOngoingNavigation::No);
+      rv = StopInternal(nsIWebNavigation153::STOP_ALL, UnsetOngoingNavigation::No);
     } else {
-      rv = StopInternal(nsIWebNavigation::STOP_NETWORK,
+      rv = StopInternal(nsIWebNavigation153::STOP_NETWORK,
                         UnsetOngoingNavigation::No);
     }
 
@@ -9078,7 +9102,7 @@ nsIPrincipal* nsDocShell::GetInheritedPrincipal(
   }
 
   if (!document) {
-    nsCOMPtr<nsIDocShellTreeItem> parentItem;
+    nsCOMPtr<nsIDocShellTreeItem153> parentItem;
     GetInProcessSameTypeParent(getter_AddRefs(parentItem));
     if (parentItem) {
       document = parentItem->GetDocument();
@@ -9952,7 +9976,7 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
 #ifdef DEBUG
       // Get the docshell type for requestingElement.
       RefPtr<Document> requestingDoc = loadingNode->OwnerDoc();
-      nsCOMPtr<nsIDocShell> elementDocShell = requestingDoc->GetDocShell();
+      nsCOMPtr<nsIDocShell153> elementDocShell = requestingDoc->GetDocShell();
       // requestingElement docshell type = current docshell type.
       MOZ_ASSERT(
           mItemType == elementDocShell->ItemType(),
@@ -12395,7 +12419,7 @@ nsresult nsDocShell::OnLinkClickSync(nsIContent* aContent,
 
   {
     // defer to an external protocol handler if necessary...
-    nsCOMPtr<nsIExternalProtocolService> extProtService =
+    nsCOMPtr<nsIExternalProtocolService153> extProtService =
         do_GetService(NS_EXTERNALPROTOCOLSERVICE_CONTRACTID);
     if (extProtService) {
       nsAutoCString scheme;
@@ -12635,7 +12659,7 @@ nsresult nsDocShell::CharsetChangeReloadDocument(
 
 nsresult nsDocShell::CharsetChangeStopDocumentLoad() {
   if (eCharsetReloadRequested != mCharsetReloadState) {
-    Stop(nsIWebNavigation::STOP_ALL);
+    Stop(nsIWebNavigation153::STOP_ALL);
     return NS_OK;
   }
   // return failer if this request is not accepted due to mCharsetReloadState
@@ -12685,7 +12709,7 @@ bool nsDocShell::ServiceWorkerAllowedToControlWindow(nsIPrincipal* aPrincipal,
     return false;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> parent;
+  nsCOMPtr<nsIDocShellTreeItem153> parent;
   GetInProcessSameTypeParent(getter_AddRefs(parent));
   nsPIDOMWindowOuter* parentOuter = parent ? parent->GetWindow() : nullptr;
   nsPIDOMWindowInner* parentInner =
@@ -12930,12 +12954,12 @@ nsDocShell::GetOriginAttributes(mozilla::OriginAttributes& aAttrs) {
   mBrowsingContext->GetOriginAttributes(aAttrs);
 }
 
-HTMLEditor* nsIDocShell::GetHTMLEditor() {
+HTMLEditor* nsIDocShell153::GetHTMLEditor() {
   nsDocShell* docShell = static_cast<nsDocShell*>(this);
   return docShell->GetHTMLEditorInternal();
 }
 
-nsresult nsIDocShell::SetHTMLEditor(HTMLEditor* aHTMLEditor) {
+nsresult nsIDocShell153::SetHTMLEditor(HTMLEditor* aHTMLEditor) {
   nsDocShell* docShell = static_cast<nsDocShell*>(this);
   return docShell->SetHTMLEditorInternal(aHTMLEditor);
 }
@@ -13029,7 +13053,7 @@ bool nsDocShell::GetIsAttemptingToNavigate() {
   while (NS_SUCCEEDED(requests->HasMoreElements(&hasMore)) && hasMore) {
     nsCOMPtr<nsISupports> elem;
     requests->GetNext(getter_AddRefs(elem));
-    nsCOMPtr<nsIScriptChannel> scriptChannel(do_QueryInterface(elem));
+    nsCOMPtr<nsIScriptChannel153> scriptChannel(do_QueryInterface(elem));
     if (!scriptChannel) {
       continue;
     }

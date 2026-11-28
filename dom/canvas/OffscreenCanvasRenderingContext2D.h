@@ -35,7 +35,7 @@ class OffscreenCanvasRenderingContext2D final
   void Commit(ErrorResult& aRv);
 
   NS_IMETHOD InitializeWithDrawTarget(
-      nsIDocShell* aShell, NotNull<gfx::DrawTarget*> aTarget) override;
+      nsIDocShell153* aShell, NotNull<gfx::DrawTarget*> aTarget) override;
 
  private:
   void AddZoneWaitingForGC() override;

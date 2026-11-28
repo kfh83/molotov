@@ -13,25 +13,65 @@ interface nsILoadGroup;
 interface nsIPrincipal;
 
 webidl Document;
+interface nsIContentViewer;
+interface nsIDocShell153;
+
+%{C++
+// 52 named the document class nsIDocument.
+namespace mozilla::dom {
+class Document;
+}
+%}
+[ptr] native nsIDocument(mozilla::dom::Document);
 
 /**
  * To get a component that implements nsIDocumentLoaderFactory
- * for a given mimetype, use nsContentUtils::FindInternalDocumentViewer.
- * This will look up the MIME type within the "Gecko-Content-Viewers" category,
- * with additional handlers for other content types.
+ * for a given mimetype, use nsICategoryManager to find an entry
+ * with the mimetype as its name in the category "Gecko-Content-Viewers".
+ * The value of the entry is the contractid of the component.
+ * The component is a service, so use GetService, not CreateInstance to get it.
  */
 
 [scriptable, uuid(e795239e-9d3c-47c4-b063-9e600fb3b287)]
 interface nsIDocumentLoaderFactory : nsISupports {
-    nsIDocumentViewer createInstance(in string aCommand,
+    nsIContentViewer createInstance(in string aCommand,
                               in nsIChannel aChannel,
                               in nsILoadGroup aLoadGroup,
-                              in ACString aContentType,
+                              in ACString aContentType, 
                               in nsIDocShell aContainer,
                               in nsISupports aExtraInfo,
                               out nsIStreamListener aDocListenerResult);
 
-    nsIDocumentViewer createInstanceForDocument(in nsISupports aContainer,
+    nsIContentViewer createInstanceForDocument(in nsISupports aContainer,
+                                         in nsIDocument aDocument,
+                                         in string aCommand);
+
+    /**
+     * Create a blank document using the given loadgroup and given
+     * principal.  aPrincipal is allowed to be null, in which case the
+     * new document will get the about:blank codebase principal.
+     */
+    nsIDocument createBlankDocument(in nsILoadGroup aLoadGroup,
+                                    in nsIPrincipal aPrincipal);
+};
+
+/**
+ * nsIDocumentLoaderFactory as later versions declare it, creating
+ * nsIDocumentViewer instead of 52's nsIContentViewer.
+ */
+[scriptable, uuid(dc50a6b1-8b25-44b9-92d6-2222124985e0)]
+interface nsIDocumentLoaderFactory153 : nsISupports {
+    [binaryname(CreateInstance)]
+    nsIDocumentViewer createInstance153(in string aCommand,
+                              in nsIChannel aChannel,
+                              in nsILoadGroup aLoadGroup,
+                              in ACString aContentType,
+                              in nsIDocShell153 aContainer,
+                              in nsISupports aExtraInfo,
+                              out nsIStreamListener aDocListenerResult);
+
+    [binaryname(CreateInstanceForDocument)]
+    nsIDocumentViewer createInstanceForDocument153(in nsISupports aContainer,
                                          in Document aDocument,
                                          in string aCommand);
 };

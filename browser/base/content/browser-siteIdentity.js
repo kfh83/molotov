@@ -107,7 +107,7 @@ var gIdentityHandler = {
   },
 
   get _isAssociatedIdentity() {
-    return this._state & Ci.nsIWebProgressListener.STATE_IDENTITY_ASSOCIATED;
+    return this._state & Ci.nsIWebProgressListener153.STATE_IDENTITY_ASSOCIATED;
   },
 
   get _isMixedActiveContentLoaded() {
@@ -130,21 +130,21 @@ var gIdentityHandler = {
 
   get _isContentHttpsOnlyModeUpgraded() {
     return (
-      this._state & Ci.nsIWebProgressListener.STATE_HTTPS_ONLY_MODE_UPGRADED
+      this._state & Ci.nsIWebProgressListener153.STATE_HTTPS_ONLY_MODE_UPGRADED
     );
   },
 
   get _isContentHttpsOnlyModeUpgradeFailed() {
     return (
       this._state &
-      Ci.nsIWebProgressListener.STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED
+      Ci.nsIWebProgressListener153.STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED
     );
   },
 
   get _isContentHttpsFirstModeUpgraded() {
     return (
       this._state &
-      Ci.nsIWebProgressListener.STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST
+      Ci.nsIWebProgressListener153.STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST
     );
   },
 

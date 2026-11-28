@@ -61,7 +61,7 @@ nsIGlobalObject* OffscreenCanvasRenderingContext2D::GetParentObject() const {
 }
 
 NS_IMETHODIMP OffscreenCanvasRenderingContext2D::InitializeWithDrawTarget(
-    nsIDocShell* aShell, NotNull<gfx::DrawTarget*> aTarget) {
+    nsIDocShell153* aShell, NotNull<gfx::DrawTarget*> aTarget) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

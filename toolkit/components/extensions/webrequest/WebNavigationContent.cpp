@@ -45,7 +45,8 @@ already_AddRefed<WebNavigationContent> WebNavigationContent::GetSingleton() {
 }
 
 NS_IMPL_ISUPPORTS(WebNavigationContent, nsIObserver, nsIDOMEventListener153,
-                  nsIWebProgressListener, nsISupportsWeakReference)
+                  nsIWebProgressListener,
+                  nsIWebProgressListener153, nsISupportsWeakReference)
 
 void WebNavigationContent::Init() {
   nsCOMPtr<nsIObserverService> obs = services::GetObserverService();
@@ -67,7 +68,7 @@ NS_IMETHODIMP WebNavigationContent::Observe(nsISupports* aSubject,
       AttachListeners(eventTarget);
     }
 
-    nsCOMPtr<nsIDocShell> docShell;
+    nsCOMPtr<nsIDocShell153> docShell;
     if (nsCOMPtr<nsPIWindowRoot> root = do_QueryInterface(aSubject)) {
       docShell = root->GetWindow()->GetDocShell();
     } else if (RefPtr<dom::ContentFrameMessageManager> mm =
@@ -124,7 +125,7 @@ WebNavigationContent::HandleEvent(dom::Event* aEvent) {
 
 static dom::BrowsingContext* GetBrowsingContext(nsIWebProgress* aWebProgress) {
   // FIXME: Get this via nsIWebNavigation instead.
-  nsCOMPtr<nsIDocShell> docShell(do_GetInterface(aWebProgress));
+  nsCOMPtr<nsIDocShell153> docShell(do_GetInterface(aWebProgress));
   return docShell->GetBrowsingContext();
 }
 
@@ -135,15 +136,15 @@ FrameTransitionData WebNavigationContent::GetFrameTransitionData(
   uint32_t loadType = 0;
   (void)aWebProgress->GetLoadType(&loadType);
 
-  if (loadType & nsIDocShell::LOAD_CMD_HISTORY) {
+  if (loadType & nsIDocShell153::LOAD_CMD_HISTORY) {
     result.forwardBack() = true;
   }
 
-  if (loadType & nsIDocShell::LOAD_CMD_RELOAD) {
+  if (loadType & nsIDocShell153::LOAD_CMD_RELOAD) {
     result.reload() = true;
   }
 
-  if (LOAD_TYPE_HAS_FLAGS(loadType, nsIWebNavigation::LOAD_FLAGS_IS_REFRESH)) {
+  if (LOAD_TYPE_HAS_FLAGS(loadType, nsIWebNavigation153::LOAD_FLAGS_IS_REFRESH)) {
     result.clientRedirect() = true;
   }
 
@@ -153,9 +154,9 @@ FrameTransitionData WebNavigationContent::GetFrameTransitionData(
       result.serverRedirect() = true;
     }
     if (loadInfo->GetIsFormSubmission() &&
-        !(loadType & (nsIDocShell::LOAD_CMD_HISTORY |
+        !(loadType & (nsIDocShell153::LOAD_CMD_HISTORY |
 
-                      nsIDocShell::LOAD_CMD_RELOAD))) {
+                      nsIDocShell153::LOAD_CMD_RELOAD))) {
       result.formSubmit() = true;
     }
   }
@@ -165,9 +166,9 @@ FrameTransitionData WebNavigationContent::GetFrameTransitionData(
 
 nsresult WebNavigationContent::OnCreatedNavigationTargetFromJS(
     nsIPropertyBag2* aProps) {
-  nsCOMPtr<nsIDocShell> createdDocShell(
+  nsCOMPtr<nsIDocShell153> createdDocShell(
       do_GetProperty(aProps, u"createdTabDocShell"_ns));
-  nsCOMPtr<nsIDocShell> sourceDocShell(
+  nsCOMPtr<nsIDocShell153> sourceDocShell(
       do_GetProperty(aProps, u"sourceTabDocShell"_ns));
 
   NS_ENSURE_ARG_POINTER(createdDocShell);
@@ -253,11 +254,11 @@ WebNavigationContent::OnLocationChange(nsIWebProgress* aWebProgress,
     // - path changed -> |onHistoryStateUpdated|
     bool isHistoryStateUpdated = false;
     bool isReferenceFragmentUpdated = false;
-    if (aFlags & nsIWebProgressListener::LOCATION_CHANGE_HASHCHANGE) {
+    if (aFlags & nsIWebProgressListener153::LOCATION_CHANGE_HASHCHANGE) {
       isReferenceFragmentUpdated = true;
-    } else if (loadType & nsIDocShell::LOAD_CMD_PUSHSTATE) {
+    } else if (loadType & nsIDocShell153::LOAD_CMD_PUSHSTATE) {
       isHistoryStateUpdated = true;
-    } else if (loadType & nsIDocShell::LOAD_CMD_HISTORY) {
+    } else if (loadType & nsIDocShell153::LOAD_CMD_HISTORY) {
       isHistoryStateUpdated = true;
     }
 

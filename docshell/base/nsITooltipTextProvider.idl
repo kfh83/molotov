@@ -4,6 +4,7 @@
 
 #include "nsISupports.idl"
 
+interface nsIDOMNode;
 webidl Node;
 
 /**
@@ -12,7 +13,7 @@ webidl Node;
  * with the node that the pointer is positioned over.
  *
  * Embedders may implement and register their own tooltip text provider
- * service if they wish to provide different tooltip text.
+ * service if they wish to provide different tooltip text. 
  *
  * The default service returns the text stored in the TITLE
  * attribute of the node or a containing parent.
@@ -23,7 +24,7 @@ webidl Node;
  *
  * @see nsITooltipListener
  * @see nsIComponentManager
- * @see Node
+ * @see nsIDOMNode
  */
 [scriptable, uuid(b128a1e6-44f3-4331-8fbe-5af360ff21ee)]
 interface nsITooltipTextProvider : nsISupports
@@ -39,5 +40,26 @@ interface nsITooltipTextProvider : nsISupports
      *         with the node and was returned in the aText argument;
      *         <CODE>PR_FALSE</CODE> otherwise.
      */
-    boolean getNodeText(in Node aNode, out wstring aText, out wstring aDirection);
+    boolean getNodeText(in nsIDOMNode aNode, out wstring aText, out wstring aDirection);
+};
+
+/**
+ * The later (153) declaration of nsITooltipTextProvider.
+ */
+[scriptable, uuid(02d55bcf-4131-4a34-9a1b-48cf505e083d)]
+interface nsITooltipTextProvider153 : nsISupports
+{
+    /**
+     * Called to obtain the tooltip text for a node.
+     *
+     * @arg aNode      The node to obtain the text from.
+     * @arg aText      The tooltip text.
+     * @arg aDirection The text direction (ltr or rtl) to use
+     *
+     * @return <CODE>PR_TRUE</CODE> if tooltip text is associated
+     *         with the node and was returned in the aText argument;
+     *         <CODE>PR_FALSE</CODE> otherwise.
+     */
+    [binaryname(GetNodeText)]
+    boolean getNodeText153(in Node aNode, out wstring aText, out wstring aDirection);
 };

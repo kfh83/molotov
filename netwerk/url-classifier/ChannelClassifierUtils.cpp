@@ -46,16 +46,16 @@ static constexpr BlockingErrorCode sBlockingErrorCodes[] = {
      nsIWebProgressListener::STATE_BLOCKED_TRACKING_CONTENT,
      "TrackerUriBlockedByETP", "Tracking Protection"_ns},
     {NS_ERROR_FINGERPRINTING_URI,
-     nsIWebProgressListener::STATE_BLOCKED_FINGERPRINTING_CONTENT,
+     nsIWebProgressListener153::STATE_BLOCKED_FINGERPRINTING_CONTENT,
      "TrackerUriBlockedByETP", "Tracking Protection"_ns},
     {NS_ERROR_CRYPTOMINING_URI,
-     nsIWebProgressListener::STATE_BLOCKED_CRYPTOMINING_CONTENT,
+     nsIWebProgressListener153::STATE_BLOCKED_CRYPTOMINING_CONTENT,
      "TrackerUriBlockedByETP", "Tracking Protection"_ns},
     {NS_ERROR_SOCIALTRACKING_URI,
-     nsIWebProgressListener::STATE_BLOCKED_SOCIALTRACKING_CONTENT,
+     nsIWebProgressListener153::STATE_BLOCKED_SOCIALTRACKING_CONTENT,
      "TrackerUriBlockedByETP", "Tracking Protection"_ns},
     {NS_ERROR_EMAILTRACKING_URI,
-     nsIWebProgressListener::STATE_BLOCKED_EMAILTRACKING_CONTENT,
+     nsIWebProgressListener153::STATE_BLOCKED_EMAILTRACKING_CONTENT,
      "TrackerUriBlockedByETP", "Tracking Protection"_ns},
 };
 
@@ -190,7 +190,7 @@ nsresult ChannelClassifierUtils::SetBlockedContent(
 
     unsigned state = GetClassifierBlockingEventCode(aErrorCode);
     if (!state) {
-      state = nsIWebProgressListener::STATE_BLOCKED_UNSAFE_CONTENT;
+      state = nsIWebProgressListener153::STATE_BLOCKED_UNSAFE_CONTENT;
     }
     ContentBlockingNotifier::OnEvent(aChannel, state);
 
@@ -215,7 +215,7 @@ nsresult ChannelClassifierUtils::SetBlockedContent(
                                               getter_AddRefs(win));
   NS_ENSURE_SUCCESS(rv, NS_OK);
   auto* pwin = nsPIDOMWindowOuter::From(win);
-  nsCOMPtr<nsIDocShell> docShell = pwin->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = pwin->GetDocShell();
   if (!docShell) {
     return NS_OK;
   }

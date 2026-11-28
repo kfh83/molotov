@@ -281,7 +281,7 @@ inline nsresult NS_CheckContentProcessPolicy(
  * happening in.  These are somewhat odd semantics, and bug 466687 has been
  * filed to consider improving them.
  */
-inline nsIDocShell* NS_CP_GetDocShellFromContext(nsISupports* aContext) {
+inline nsIDocShell153* NS_CP_GetDocShellFromContext(nsISupports* aContext) {
   if (!aContext) {
     return nullptr;
   }

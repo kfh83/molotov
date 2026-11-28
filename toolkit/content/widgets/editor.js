@@ -16,6 +16,9 @@
           "nsIURIContentListener",
           "nsISupportsWeakReference",
         ]),
+        onStartURIOpen() {
+          return false;
+        },
         doContent() {
           return false;
         },

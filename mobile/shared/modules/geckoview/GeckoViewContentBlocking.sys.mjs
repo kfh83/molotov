@@ -6,7 +6,7 @@ import { GeckoViewModule } from "resource://gre/modules/GeckoViewModule.sys.mjs"
 
 export class GeckoViewContentBlocking extends GeckoViewModule {
   onEnable() {
-    const flags = Ci.nsIWebProgress.NOTIFY_CONTENT_BLOCKING;
+    const flags = Ci.nsIWebProgress153.NOTIFY_CONTENT_BLOCKING;
     this.progressFilter = Cc[
       "@mozilla.org/appshell/component/browser-status-filter;1"
     ].createInstance(Ci.nsIWebProgress);
@@ -106,6 +106,13 @@ export class GeckoViewContentBlocking extends GeckoViewModule {
     this.eventDispatcher.sendRequest("GeckoView:ContentBlockingEvent", message);
   }
 }
+
+// The browser status filter only forwards onContentBlockingEvent to listeners
+// implementing nsIWebProgressListener153.
+GeckoViewContentBlocking.prototype.QueryInterface = ChromeUtils.generateQI([
+  "nsIWebProgressListener",
+  "nsIWebProgressListener153",
+]);
 
 const { debug, warn } = GeckoViewContentBlocking.initLogging(
   "GeckoViewContentBlocking"

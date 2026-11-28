@@ -359,12 +359,12 @@ WorkerLoadInfo::InterfaceRequestor::InterfaceRequestor(
 
   // Look for an existing LoadContext.  This is optional and it's ok if
   // we don't find one.
-  nsCOMPtr<nsILoadContext> baseContext;
+  nsCOMPtr<nsILoadContext153> baseContext;
   if (aLoadGroup) {
     nsCOMPtr<nsIInterfaceRequestor> callbacks;
     aLoadGroup->GetNotificationCallbacks(getter_AddRefs(callbacks));
     if (callbacks) {
-      callbacks->GetInterface(NS_GET_IID(nsILoadContext),
+      callbacks->GetInterface(NS_GET_IID(nsILoadContext153),
                               getter_AddRefs(baseContext));
     }
     mOuterRequestor = std::move(callbacks);
@@ -407,8 +407,12 @@ WorkerLoadInfo::InterfaceRequestor::GetInterface(const nsIID& aIID,
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(mLoadContext);
 
-  if (aIID.Equals(NS_GET_IID(nsILoadContext))) {
-    nsCOMPtr<nsILoadContext> ref = mLoadContext;
+  // Firefox 52 callers ask for the 52 nsILoadContext.
+  if (aIID.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext) {
+    return mLoadContext->QueryInterface(aIID, aSink);
+  }
+  if (aIID.Equals(NS_GET_IID(nsILoadContext153))) {
+    nsCOMPtr<nsILoadContext153> ref = mLoadContext;
     ref.forget(aSink);
     return NS_OK;
   }

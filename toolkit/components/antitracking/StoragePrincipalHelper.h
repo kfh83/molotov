@@ -210,7 +210,7 @@
 
 class nsIChannel;
 class nsICookieJarSettings;
-class nsIDocShell;
+class nsIDocShell153;
 class nsILoadGroup;
 class nsIPrincipal;
 class nsIURI;
@@ -298,7 +298,7 @@ class StoragePrincipalHelper final {
   // the given docShell. Please do not use this API unless you cannot get the
   // foreign partitioned principal, e.g. creating the inital about:blank page.
   static bool ShouldUsePartitionPrincipalForServiceWorker(
-      nsIDocShell* aDocShell);
+      nsIDocShell153* aDocShell);
 
   static bool ShouldUsePartitionPrincipalForServiceWorker(
       dom::WorkerPrivate* aWorkerPrivate);

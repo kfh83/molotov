@@ -654,7 +654,7 @@ TabTracker.prototype = {
     // they are in the same document even if the URL changes. It also doesn't hurt to accurately
     // reflect the fragment changing - so we allow LOCATION_CHANGE_SAME_DOCUMENT
     if (
-      flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_RELOAD ||
+      flags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_RELOAD ||
       !webProgress.isTopLevel ||
       !locationURI
     ) {

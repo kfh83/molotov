@@ -623,8 +623,8 @@ export var DownloadsCommon = {
       // If launch fails (probably because it's not implemented), let
       // the OS handler try to open the directory.
       Cc["@mozilla.org/uriloader/external-protocol-service;1"]
-        .getService(Ci.nsIExternalProtocolService)
-        .loadURI(
+        .getService(Ci.nsIExternalProtocolService153)
+        .loadURI153(
           lazy.NetUtil.newURI(aDirectory),
           Services.scriptSecurityManager.getSystemPrincipal()
         );

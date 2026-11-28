@@ -1067,7 +1067,7 @@ void BounceTrackingProtection::ReportPurgedTrackersToAntiTrackingDB(
     origin.Append(entry->SiteHostRef());
 
     log.RecordLogParent(
-        origin, nsIWebProgressListener::STATE_PURGED_BOUNCETRACKER, true);
+        origin, nsIWebProgressListener153::STATE_PURGED_BOUNCETRACKER, true);
   }
   log.ReportLog();
 }

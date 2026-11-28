@@ -60,11 +60,11 @@ inline bool nsPIDOMWindowInner::IsTopInnerWindow() const {
   return mTopInnerWindow == this;
 }
 
-inline nsIDocShell* nsPIDOMWindowOuter::GetDocShell() const {
+inline nsIDocShell153* nsPIDOMWindowOuter::GetDocShell() const {
   return mDocShell;
 }
 
-inline nsIDocShell* nsPIDOMWindowInner::GetDocShell() const {
+inline nsIDocShell153* nsPIDOMWindowInner::GetDocShell() const {
   return mOuterWindow ? mOuterWindow->GetDocShell() : nullptr;
 }
 

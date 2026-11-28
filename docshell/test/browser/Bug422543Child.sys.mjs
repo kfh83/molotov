@@ -24,7 +24,7 @@ class SHistoryListener {
   OnHistoryReplaceEntry() {}
 }
 SHistoryListener.prototype.QueryInterface = ChromeUtils.generateQI([
-  "nsISHistoryListener",
+  "nsISHistoryListener153",
   "nsISupportsWeakReference",
 ]);
 
@@ -40,17 +40,17 @@ export class Bug422543Child extends JSWindowActorChild {
       return;
     }
 
-    this.shistory = this.docShell.nsIWebNavigation.sessionHistory;
+    this.shistory = this.docShell.nsIWebNavigation153.sessionHistory153;
     listeners = [new SHistoryListener(), new SHistoryListener()];
 
     for (let listener of listeners) {
-      this.shistory.legacySHistory.addSHistoryListener(listener);
+      this.shistory.legacySHistory.addSHistoryListener153(listener);
     }
   }
 
   cleanup() {
     for (let listener of listeners) {
-      this.shistory.legacySHistory.removeSHistoryListener(listener);
+      this.shistory.legacySHistory.removeSHistoryListener153(listener);
     }
     this.shistory = null;
     listeners = null;

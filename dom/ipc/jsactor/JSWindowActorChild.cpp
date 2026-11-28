@@ -83,7 +83,7 @@ BrowsingContext* JSWindowActorChild::GetBrowsingContext(ErrorResult& aRv) {
   return mManager->BrowsingContext();
 }
 
-nsIDocShell* JSWindowActorChild::GetDocShell(ErrorResult& aRv) {
+nsIDocShell153* JSWindowActorChild::GetDocShell(ErrorResult& aRv) {
   if (!mManager) {
     ThrowStateErrorForGetter("docShell", aRv);
     return nullptr;

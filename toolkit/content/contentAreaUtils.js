@@ -490,8 +490,8 @@ function internalPersist(persistArgs) {
   var targetFileURL = makeFileURI(persistArgs.targetFile);
 
   // Create download and initiate it (below)
-  var tr = Cc["@mozilla.org/transfer;1"].createInstance(Ci.nsITransfer);
-  tr.init(
+  var tr = Cc["@mozilla.org/transfer;1"].createInstance(Ci.nsITransfer153);
+  tr.init153(
     persistArgs.sourceURI,
     persistArgs.sourceOriginalURI,
     targetFileURL,
@@ -501,7 +501,7 @@ function internalPersist(persistArgs) {
     null,
     persist,
     persistArgs.isPrivate,
-    Ci.nsITransfer.DOWNLOAD_ACCEPTABLE,
+    Ci.nsITransfer153.DOWNLOAD_ACCEPTABLE,
     persistArgs.sourceReferrerInfo
   );
   persist.progressListener = new DownloadListener(window, tr);
@@ -1215,13 +1215,13 @@ function openURL(aURL) {
 
   var protocolSvc = Cc[
     "@mozilla.org/uriloader/external-protocol-service;1"
-  ].getService(Ci.nsIExternalProtocolService);
+  ].getService(Ci.nsIExternalProtocolService153);
 
   let recentWindow = Services.wm.getMostRecentWindow("navigator:browser");
 
   if (!protocolSvc.isExposedProtocol(uri.scheme)) {
     // If we're not a browser, use the external protocol service to load the URI.
-    protocolSvc.loadURI(uri, recentWindow?.document.contentPrincipal);
+    protocolSvc.loadURI153(uri, recentWindow?.document.contentPrincipal);
   } else {
     if (recentWindow) {
       recentWindow.openWebLinkIn(uri.spec, "tab", {
@@ -1250,6 +1250,9 @@ function openURL(aURL) {
     loadgroup.QueryInterface(Ci.nsILoadGroup153).groupObserver153 = loadListener;
 
     var uriListener = {
+      onStartURIOpen() {
+        return false;
+      },
       doContent() {
         return false;
       },

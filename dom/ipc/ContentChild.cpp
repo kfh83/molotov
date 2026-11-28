@@ -4172,7 +4172,7 @@ mozilla::ipc::IPCResult ContentChild::RecvMaybeExitFullscreen(
     return IPC_OK();
   }
 
-  nsIDocShell* shell = aContext.get()->GetDocShell();
+  nsIDocShell153* shell = aContext.get()->GetDocShell();
   if (!shell) {
     return IPC_OK();
   }
@@ -4467,7 +4467,7 @@ mozilla::ipc::IPCResult ContentChild::RecvGetLayoutHistoryState(
     const MaybeDiscarded<BrowsingContext>& aContext,
     GetLayoutHistoryStateResolver&& aResolver) {
   nsCOMPtr<nsILayoutHistoryState> state;
-  nsIDocShell* docShell;
+  nsIDocShell153* docShell;
   mozilla::Maybe<mozilla::dom::Wireframe> wireframe;
   if (!aContext.IsNullOrDiscarded() &&
       (docShell = aContext.get()->GetDocShell())) {

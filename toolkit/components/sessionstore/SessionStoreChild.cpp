@@ -22,9 +22,9 @@
 using namespace mozilla;
 using namespace mozilla::dom;
 
-class nsIDocShell;
+class nsIDocShell153;
 
-static already_AddRefed<TabListener> CreateTabListener(nsIDocShell* aDocShell) {
+static already_AddRefed<TabListener> CreateTabListener(nsIDocShell153* aDocShell) {
   RefPtr<TabListener> tabListener =
       mozilla::MakeRefPtr<TabListener>(aDocShell, nullptr);
   nsresult rv = tabListener->Init();

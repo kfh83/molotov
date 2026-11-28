@@ -3387,7 +3387,7 @@ void ScrollContainerFrame::ScrollToImpl(
     mStickyContainer->UpdatePositions(pt, /* aSubtreeRoot = */ nullptr);
   }
 
-  if (nsCOMPtr<nsIDocShell> docShell = presContext->GetDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> docShell = presContext->GetDocShell()) {
     docShell->NotifyScrollObservers();
   }
 }
@@ -5449,7 +5449,7 @@ void ScrollContainerFrame::ScrollToRestoredPosition() {
 
 ScrollContainerFrame::LoadingState ScrollContainerFrame::GetPageLoadingState() {
   bool loadCompleted = false, stopped = false;
-  nsCOMPtr<nsIDocShell> ds = GetContent()->GetComposedDoc()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> ds = GetContent()->GetComposedDoc()->GetDocShell();
   if (ds) {
     nsCOMPtr<nsIDocumentViewer> viewer;
     ds->GetDocViewer(getter_AddRefs(viewer));

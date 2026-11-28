@@ -133,7 +133,7 @@ add_task(function test_unset_pref_fixes_typos() {
   Services.prefs.clearUserPref(pref);
   for (let i = 0; i < len; ++i) {
     let item = data[i];
-    let { preferredURI } = Services.uriFixup.getFixupURIInfo(
+    let { preferredURI } = Services.uriFixup.getFixupURIInfo153(
       item.wrong,
       Services.uriFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS
     );
@@ -147,7 +147,7 @@ add_task(function test_false_pref_keeps_typos() {
   Services.prefs.setBoolPref(pref, false);
   for (let i = 0; i < len; ++i) {
     let item = data[i];
-    let { preferredURI } = Services.uriFixup.getFixupURIInfo(
+    let { preferredURI } = Services.uriFixup.getFixupURIInfo153(
       item.wrong,
       Services.uriFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS
     );
@@ -161,7 +161,7 @@ add_task(function test_true_pref_fixes_typos() {
   Services.prefs.setBoolPref(pref, true);
   for (let i = 0; i < len; ++i) {
     let item = data[i];
-    let { preferredURI } = Services.uriFixup.getFixupURIInfo(
+    let { preferredURI } = Services.uriFixup.getFixupURIInfo153(
       item.wrong,
       Services.uriFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS
     );
@@ -175,7 +175,7 @@ add_task(function test_dont_fix_uris() {
     let testCase = dontFixURIs[i];
     Assert.throws(
       () => {
-        Services.uriFixup.getFixupURIInfo(
+        Services.uriFixup.getFixupURIInfo153(
           testCase.input,
           Services.uriFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS
         );

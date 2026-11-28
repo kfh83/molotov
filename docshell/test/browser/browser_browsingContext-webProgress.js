@@ -185,7 +185,7 @@ function waitForNextLocationChange(webProgress, onlyTopLevel = false) {
           // Ignore non-toplevel.
           return;
         }
-        webProgress.removeProgressListener(wpl, Ci.nsIWebProgress.NOTIFY_ALL);
+        webProgress.removeProgressListener(wpl, Ci.nsIWebProgress153.NOTIFY_ALL);
         resolve({
           browsingContext: progress.browsingContext,
           location,
@@ -196,7 +196,7 @@ function waitForNextLocationChange(webProgress, onlyTopLevel = false) {
     };
     // Add a strong reference to the progress listener.
     resolve.wpl = wpl;
-    webProgress.addProgressListener(wpl, Ci.nsIWebProgress.NOTIFY_ALL);
+    webProgress.addProgressListener(wpl, Ci.nsIWebProgress153.NOTIFY_ALL);
   });
 }
 
@@ -212,13 +212,13 @@ function waitForNextDocumentStart(webProgress) {
           flags & Ci.nsIWebProgressListener.STATE_IS_DOCUMENT &&
           flags & Ci.nsIWebProgressListener.STATE_START
         ) {
-          webProgress.removeProgressListener(wpl, Ci.nsIWebProgress.NOTIFY_ALL);
+          webProgress.removeProgressListener(wpl, Ci.nsIWebProgress153.NOTIFY_ALL);
           resolve({ browsingContext: progress.browsingContext, request });
         }
       },
     };
     // Add a strong reference to the progress listener.
     resolve.wpl = wpl;
-    webProgress.addProgressListener(wpl, Ci.nsIWebProgress.NOTIFY_ALL);
+    webProgress.addProgressListener(wpl, Ci.nsIWebProgress153.NOTIFY_ALL);
   });
 }

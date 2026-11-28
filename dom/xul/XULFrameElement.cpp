@@ -46,9 +46,9 @@ nsDocShell* XULFrameElement::GetDocShell() {
   return frameLoader ? frameLoader->GetDocShell(IgnoreErrors()) : nullptr;
 }
 
-already_AddRefed<nsIWebNavigation> XULFrameElement::GetWebNavigation() {
-  nsCOMPtr<nsIDocShell> docShell = GetDocShell();
-  nsCOMPtr<nsIWebNavigation> webnav = do_QueryInterface(docShell);
+already_AddRefed<nsIWebNavigation153> XULFrameElement::GetWebNavigation() {
+  nsCOMPtr<nsIDocShell153> docShell = GetDocShell();
+  nsCOMPtr<nsIWebNavigation153> webnav = do_QueryInterface(docShell);
   return webnav.forget();
 }
 
@@ -62,7 +62,7 @@ Nullable<WindowProxyHolder> XULFrameElement::GetContentWindow() {
 }
 
 Document* XULFrameElement::GetContentDocument() {
-  nsCOMPtr<nsIDocShell> docShell = GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = GetDocShell();
   if (docShell) {
     nsCOMPtr<nsPIDOMWindowOuter> win = docShell->GetWindow();
     if (win) {

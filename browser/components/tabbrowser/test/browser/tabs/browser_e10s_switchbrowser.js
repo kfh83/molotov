@@ -20,10 +20,10 @@ async function get_remote_history(browser) {
   };
 
   for (let i = 0; i < sessionHistory.count; i++) {
-    let entry = sessionHistory.getEntryAtIndex(i);
+    let entry = sessionHistory.getEntryAtIndex153(i);
     result.entries.push({
       uri: entry.URI.spec,
-      title: entry.title,
+      title: entry.title153,
     });
   }
   return result;
@@ -68,7 +68,7 @@ var waitForLoad = async function (uriString) {
   let loadURIOptions = {
     triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
   };
-  gBrowser.selectedBrowser.webNavigation.loadURI(
+  gBrowser.selectedBrowser.webNavigation.loadURI153(
     Services.io.newURI(uriString),
     loadURIOptions
   );

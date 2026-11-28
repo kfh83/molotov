@@ -998,7 +998,7 @@ class ClientWebGLContext final : public nsICanvasRenderingContextInternal,
   int32_t GetWidth() override { return AutoAssertCast(DrawingBufferSize().x); }
   int32_t GetHeight() override { return AutoAssertCast(DrawingBufferSize().y); }
 
-  NS_IMETHOD InitializeWithDrawTarget(nsIDocShell*,
+  NS_IMETHOD InitializeWithDrawTarget(nsIDocShell153*,
                                       NotNull<gfx::DrawTarget*>) override {
     return NS_ERROR_NOT_IMPLEMENTED;
   }

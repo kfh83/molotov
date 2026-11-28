@@ -67,7 +67,7 @@ class ImageBitmapRenderingContext final
   NS_IMETHOD SetDimensions(int32_t aWidth, int32_t aHeight) override;
 
   NS_IMETHOD InitializeWithDrawTarget(
-      nsIDocShell* aDocShell, NotNull<gfx::DrawTarget*> aTarget) override;
+      nsIDocShell153* aDocShell, NotNull<gfx::DrawTarget*> aTarget) override;
 
   virtual mozilla::UniquePtr<uint8_t[]> GetImageBuffer(
       mozilla::CanvasUtils::ImageExtraction aExtractionBehavior,

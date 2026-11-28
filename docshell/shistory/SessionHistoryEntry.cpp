@@ -6,13 +6,22 @@
 #include "ipc/IPCMessageUtilsSpecializations.h"
 #include "mozilla/dom/SessionHistoryEntry.h"
 #include "nsCOMPtr.h"
+#include "nsComponentManagerUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "nsDocShell.h"
+#include "nsDocShellEditorData.h"
 #include "nsDocShellLoadState.h"
 #include "nsFrameLoader.h"
 #include "nsIFormPOSTActionChannel.h"
+#include "nsIContentViewer.h"
+#include "nsIDocShellTreeItem.h"
 #include "nsIHttpChannel.h"
+#include "nsIMutableArray.h"
+#include "nsISupportsPrimitives.h"
+#include "nsXPCOMCID.h"
 #include "nsIUploadChannel2.h"
 #include "nsIXULRuntime.h"
+#include "nsReadableUtils.h"
 #include "nsSHEntryShared.h"
 #include "nsSHistory.h"
 #include "nsStreamUtils.h"
@@ -34,6 +43,7 @@
 #include "mozilla/dom/nsCSPUtils.h"
 #include "mozilla/dom/PermissionMessageUtils.h"
 #include "mozilla/dom/PolicyContainer.h"
+#include "mozilla/dom/ReferrerInfo.h"
 #include "mozilla/dom/ReferrerInfoUtils.h"
 #include "mozilla/ipc/ProtocolUtils.h"
 #include "mozilla/ipc/URIUtils.h"
@@ -332,7 +342,7 @@ void SessionHistoryInfo::FillLoadInfo(nsDocShellLoadState& aLoadState) const {
   // https-first was able to upgrade the request from http to https. There is no
   // point in re-retrying to upgrade. On a reload we still want to check,
   // because the exemptions set by the user could have changed.
-  if ((mLoadType & nsIDocShell::LOAD_CMD_RELOAD) == 0) {
+  if ((mLoadType & nsIDocShell153::LOAD_CMD_RELOAD) == 0) {
     aLoadState.SetIsExemptFromHTTPSFirstMode(true);
   }
 }
@@ -523,7 +533,7 @@ SessionHistoryEntry::SessionHistoryEntry(const SessionHistoryEntry& aEntry)
 
 SessionHistoryEntry::~SessionHistoryEntry() {
   // Null out the mParent pointers on all our kids.
-  for (nsISHEntry* entry : mChildren) {
+  for (nsISHEntry153* entry : mChildren) {
     if (entry) {
       entry->SetParent(nullptr);
     }
@@ -539,8 +549,21 @@ SessionHistoryEntry::~SessionHistoryEntry() {
   }
 }
 
-NS_IMPL_ISUPPORTS(SessionHistoryEntry, nsISHEntry, SessionHistoryEntry,
-                  nsISupportsWeakReference)
+NS_IMPL_CLASSINFO(SessionHistoryEntry, nullptr, 0, NS_SHENTRY_CID)
+NS_IMPL_ADDREF(SessionHistoryEntry)
+NS_IMPL_RELEASE(SessionHistoryEntry)
+NS_INTERFACE_MAP_BEGIN(SessionHistoryEntry)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISHEntry153)
+  NS_INTERFACE_MAP_ENTRY(nsISHEntry153)
+  NS_INTERFACE_MAP_ENTRY(nsISHEntry)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(SessionHistoryEntry)
+  NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_IMPL_QUERY_CLASSINFO(SessionHistoryEntry)
+NS_INTERFACE_MAP_END
+// The 153 interface comes first so script sees its writable URI and
+// isSubFrame; every other member both declare is either identical or
+// renamed in nsISHEntry153.
+NS_IMPL_CI_INTERFACE_GETTER(SessionHistoryEntry, nsISHEntry153, nsISHEntry)
 
 NS_IMETHODIMP
 SessionHistoryEntry::GetURI(nsIURI** aURI) {
@@ -620,7 +643,7 @@ SessionHistoryEntry::SetTitle(const nsAString& aTitle) {
   }
 
   mInfo->SetTitle(aTitle);
-  if (nsCOMPtr<nsISHistory> sHistory =
+  if (nsCOMPtr<nsISHistory153> sHistory =
           do_QueryReferent(SharedInfo()->mSHistory)) {
     sHistory->NotifyOnEntryUpdated(this);
   }
@@ -636,7 +659,7 @@ SessionHistoryEntry::GetName(nsAString& aName) {
 NS_IMETHODIMP
 SessionHistoryEntry::SetName(const nsAString& aName) {
   mInfo->mName = aName;
-  if (nsCOMPtr<nsISHistory> sHistory =
+  if (nsCOMPtr<nsISHistory153> sHistory =
           do_QueryReferent(SharedInfo()->mSHistory)) {
     sHistory->NotifyOnEntryUpdated(this);
   }
@@ -662,7 +685,7 @@ SessionHistoryEntry::GetHasUserInteraction(bool* aFlag) {
   if (!mParent) {
     *aFlag = mInfo->mHasUserInteraction;
   } else {
-    nsCOMPtr<nsISHEntry> root = nsSHistory::GetRootSHEntry(this);
+    nsCOMPtr<nsISHEntry153> root = nsSHistory::GetRootSHEntry(this);
     root->GetHasUserInteraction(aFlag);
   }
   return NS_OK;
@@ -675,7 +698,7 @@ SessionHistoryEntry::SetHasUserInteraction(bool aFlag) {
   if (!mParent) {
     mInfo->mHasUserInteraction = aFlag;
   } else {
-    nsCOMPtr<nsISHEntry> root = nsSHistory::GetRootSHEntry(this);
+    nsCOMPtr<nsISHEntry153> root = nsSHistory::GetRootSHEntry(this);
     root->SetHasUserInteraction(aFlag);
   }
   return NS_OK;
@@ -763,8 +786,8 @@ SessionHistoryEntry::SetLayoutHistoryState(
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::GetParent(nsISHEntry** aParent) {
-  nsCOMPtr<nsISHEntry> parent = do_QueryReferent(mParent);
+SessionHistoryEntry::GetParent(nsISHEntry153** aParent) {
+  nsCOMPtr<nsISHEntry153> parent = do_QueryReferent(mParent);
   parent.forget(aParent);
   return NS_OK;
 }
@@ -775,7 +798,7 @@ already_AddRefed<SessionHistoryEntry> SessionHistoryEntry::GetParent() {
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::SetParent(nsISHEntry* aParent) {
+SessionHistoryEntry::SetParent(nsISHEntry153* aParent) {
   mParent = do_GetWeakReference(aParent);
   return NS_OK;
 }
@@ -1019,14 +1042,14 @@ SessionHistoryEntry::GetLoadedInThisProcess(bool* aLoadedInThisProcess) {
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::GetShistory(nsISHistory** aShistory) {
-  nsCOMPtr<nsISHistory> sHistory = do_QueryReferent(SharedInfo()->mSHistory);
+SessionHistoryEntry::GetShistory(nsISHistory153** aShistory) {
+  nsCOMPtr<nsISHistory153> sHistory = do_QueryReferent(SharedInfo()->mSHistory);
   sHistory.forget(aShistory);
   return NS_OK;
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::SetShistory(nsISHistory* aShistory) {
+SessionHistoryEntry::SetShistory(nsISHistory153* aShistory) {
   nsWeakPtr shistory = do_GetWeakReference(aShistory);
   // mSHistory can not be changed once it's set
   MOZ_ASSERT(!SharedInfo()->mSHistory || (SharedInfo()->mSHistory == shistory));
@@ -1079,12 +1102,12 @@ SessionHistoryEntry::SetScrollPosition(int32_t aX, int32_t aY) {
 }
 
 NS_IMETHODIMP_(void)
-SessionHistoryEntry::GetViewerBounds(nsIntRect& bounds) {
+SessionHistoryEntry::GetViewerBounds153(nsIntRect& bounds) {
   bounds = SharedInfo()->mViewerBounds;
 }
 
 NS_IMETHODIMP_(void)
-SessionHistoryEntry::SetViewerBounds(const nsIntRect& bounds) {
+SessionHistoryEntry::SetViewerBounds153(const nsIntRect& bounds) {
   SharedInfo()->mViewerBounds = bounds;
 }
 
@@ -1116,7 +1139,7 @@ SessionHistoryEntry::Create(
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::Clone(nsISHEntry** aEntry) {
+SessionHistoryEntry::Clone(nsISHEntry153** aEntry) {
   RefPtr entry = MakeRefPtr<SessionHistoryEntry>(*this);
 
   // These are not copied for some reason, we're not sure why.
@@ -1164,7 +1187,7 @@ SessionHistoryEntry::HasBFCacheEntry(SHEntrySharedParentState* aEntry) {
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::AdoptBFCacheEntry(nsISHEntry* aEntry) {
+SessionHistoryEntry::AdoptBFCacheEntry(nsISHEntry153* aEntry) {
   auto* entry = static_cast<SessionHistoryEntry*>(aEntry);
   NS_ENSURE_STATE(entry && entry->mInfo->mSharedState.Get());
 
@@ -1174,7 +1197,7 @@ SessionHistoryEntry::AdoptBFCacheEntry(nsISHEntry* aEntry) {
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::SharesDocumentWith(nsISHEntry* aEntry,
+SessionHistoryEntry::SharesDocumentWith(nsISHEntry153* aEntry,
                                         bool* aSharesDocumentWith) {
   SessionHistoryEntry* entry = aEntry->GetAsSessionHistoryEntry();
 
@@ -1192,7 +1215,7 @@ SessionHistoryEntry::SetLoadTypeAsHistory() {
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::AddChild(nsISHEntry* aChild, int32_t aOffset,
+SessionHistoryEntry::AddChild(nsISHEntry153* aChild, int32_t aOffset,
                               bool aUseRemoteSubframes) {
   AddChild(static_cast<SessionHistoryEntry*>(aChild), aOffset,
            aUseRemoteSubframes);
@@ -1298,7 +1321,7 @@ void SessionHistoryEntry::AddChild(SessionHistoryEntry* aChild, int32_t aOffset,
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::RemoveChild(nsISHEntry* aChild) {
+SessionHistoryEntry::RemoveChild(nsISHEntry153* aChild) {
   NS_ENSURE_TRUE(aChild, NS_ERROR_FAILURE);
 
   RefPtr<SessionHistoryEntry> child = aChild->GetAsSessionHistoryEntry();
@@ -1332,8 +1355,8 @@ void SessionHistoryEntry::RemoveChild(SessionHistoryEntry* aChild) {
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::GetChildAt(int32_t aIndex, nsISHEntry** aChild) {
-  nsCOMPtr<nsISHEntry> child = mChildren.SafeElementAt(aIndex);
+SessionHistoryEntry::GetChildAt(int32_t aIndex, nsISHEntry153** aChild) {
+  nsCOMPtr<nsISHEntry153> child = mChildren.SafeElementAt(aIndex);
   child.forget(aChild);
   return NS_OK;
 }
@@ -1381,12 +1404,12 @@ SessionHistoryEntry::GetChildSHEntryIfHasNoDynamicallyAddedChild(
 
 NS_IMETHODIMP_(void)
 SessionHistoryEntry::GetChildSHEntryIfHasNoDynamicallyAddedChild(
-    int32_t aChildOffset, nsISHEntry** aChild) {
+    int32_t aChildOffset, nsISHEntry153** aChild) {
   *aChild = GetChildSHEntryIfHasNoDynamicallyAddedChild(aChildOffset);
 }
 
 NS_IMETHODIMP
-SessionHistoryEntry::ReplaceChild(nsISHEntry* aNewChild) {
+SessionHistoryEntry::ReplaceChild(nsISHEntry153* aNewChild) {
   NS_ENSURE_STATE(aNewChild);
 
   RefPtr<SessionHistoryEntry> newChild = aNewChild->GetAsSessionHistoryEntry();
@@ -1414,7 +1437,7 @@ SessionHistoryEntry::ClearEntry() {
   int32_t childCount = GetChildCount();
   // Remove all children of this entry
   for (int32_t i = childCount; i > 0; --i) {
-    nsCOMPtr<nsISHEntry> child;
+    nsCOMPtr<nsISHEntry153> child;
     GetChildAt(i - 1, getter_AddRefs(child));
     RemoveChild(child);
   }
@@ -1461,7 +1484,7 @@ SessionHistoryEntry::SetWireframe(JSContext* aCx, JS::Handle<JS::Value> aArg) {
 
 NS_IMETHODIMP_(void)
 SessionHistoryEntry::SyncTreesForSubframeNavigation(
-    nsISHEntry* aEntry, mozilla::dom::BrowsingContext* aTopBC,
+    nsISHEntry153* aEntry, mozilla::dom::BrowsingContext* aTopBC,
     mozilla::dom::BrowsingContext* aIgnoreBC) {
   // We need to sync up the browsing context and session history trees for
   // subframe navigation.  If the load was in a subframe, we forward up to
@@ -1484,6 +1507,398 @@ SessionHistoryEntry::SyncTreesForSubframeNavigation(
       nsSHistory::SetChildHistoryEntry(oldRootEntry, aTopBC, 0, &data);
     }
   }
+}
+
+// nsISHEntry (52)
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetTitle(char16_t** aTitle) {
+  // 52 reports the URI spec while the entry has no title.
+  nsAutoString title(mInfo->mTitle);
+  if (title.IsEmpty() && mInfo->mURI) {
+    nsAutoCString spec;
+    if (NS_SUCCEEDED(mInfo->mURI->GetSpec(spec))) {
+      AppendUTF8toUTF16(spec, title);
+    }
+  }
+  *aTitle = ToNewUnicode(title);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetReferrerURI(nsIURI** aReferrerURI) {
+  *aReferrerURI = nullptr;
+  if (!mInfo->mReferrerInfo) {
+    return NS_OK;
+  }
+  return mInfo->mReferrerInfo->GetOriginalReferrer(aReferrerURI);
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetReferrerURI(nsIURI* aReferrerURI) {
+  ReferrerPolicy policy = mInfo->mReferrerInfo
+                              ? mInfo->mReferrerInfo->ReferrerPolicy()
+                              : ReferrerPolicy::_empty;
+  if (!aReferrerURI && policy == ReferrerPolicy::_empty) {
+    mInfo->mReferrerInfo = nullptr;
+    return NS_OK;
+  }
+  mInfo->mReferrerInfo = new ReferrerInfo(aReferrerURI, policy);
+  return NS_OK;
+}
+
+// 52 numbers referrer policies as nsIHttpChannel::REFERRER_POLICY_* (the
+// mapping netwerk's 52 nsIHttpChannel uses); its default is
+// no-referrer-when-downgrade, 0.
+static uint32_t ReferrerPolicyTo52(ReferrerPolicy aPolicy) {
+  switch (aPolicy) {
+    case ReferrerPolicy::No_referrer:
+      return nsIHttpChannel::REFERRER_POLICY_NO_REFERRER;
+    case ReferrerPolicy::Origin:
+      return nsIHttpChannel::REFERRER_POLICY_ORIGIN;
+    case ReferrerPolicy::Origin_when_cross_origin:
+      return nsIHttpChannel::REFERRER_POLICY_ORIGIN_WHEN_XORIGIN;
+    case ReferrerPolicy::Unsafe_url:
+      return nsIHttpChannel::REFERRER_POLICY_UNSAFE_URL;
+    case ReferrerPolicy::Same_origin:
+      return nsIHttpChannel::REFERRER_POLICY_SAME_ORIGIN;
+    case ReferrerPolicy::Strict_origin:
+      return nsIHttpChannel::REFERRER_POLICY_STRICT_ORIGIN;
+    case ReferrerPolicy::Strict_origin_when_cross_origin:
+      return nsIHttpChannel::REFERRER_POLICY_STRICT_ORIGIN_WHEN_XORIGIN;
+    default:
+      return nsIHttpChannel::REFERRER_POLICY_NO_REFERRER_WHEN_DOWNGRADE;
+  }
+}
+
+static ReferrerPolicy ReferrerPolicyFrom52(uint32_t aPolicy) {
+  switch (aPolicy) {
+    case nsIHttpChannel::REFERRER_POLICY_NO_REFERRER_WHEN_DOWNGRADE:
+      return ReferrerPolicy::No_referrer_when_downgrade;
+    case nsIHttpChannel::REFERRER_POLICY_NO_REFERRER:
+      return ReferrerPolicy::No_referrer;
+    case nsIHttpChannel::REFERRER_POLICY_ORIGIN:
+      return ReferrerPolicy::Origin;
+    case nsIHttpChannel::REFERRER_POLICY_ORIGIN_WHEN_XORIGIN:
+      return ReferrerPolicy::Origin_when_cross_origin;
+    case nsIHttpChannel::REFERRER_POLICY_UNSAFE_URL:
+      return ReferrerPolicy::Unsafe_url;
+    case nsIHttpChannel::REFERRER_POLICY_SAME_ORIGIN:
+      return ReferrerPolicy::Same_origin;
+    case nsIHttpChannel::REFERRER_POLICY_STRICT_ORIGIN:
+      return ReferrerPolicy::Strict_origin;
+    case nsIHttpChannel::REFERRER_POLICY_STRICT_ORIGIN_WHEN_XORIGIN:
+      return ReferrerPolicy::Strict_origin_when_cross_origin;
+    default:
+      return ReferrerPolicy::_empty;
+  }
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetReferrerPolicy(uint32_t* aReferrerPolicy) {
+  *aReferrerPolicy =
+      ReferrerPolicyTo52(mInfo->mReferrerInfo
+                             ? mInfo->mReferrerInfo->ReferrerPolicy()
+                             : ReferrerPolicy::_empty);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetReferrerPolicy(uint32_t aReferrerPolicy) {
+  ReferrerPolicy policy = ReferrerPolicyFrom52(aReferrerPolicy);
+  if (mInfo->mReferrerInfo) {
+    mInfo->mReferrerInfo =
+        static_cast<ReferrerInfo*>(mInfo->mReferrerInfo.get())
+            ->CloneWithNewPolicy(policy);
+  } else {
+    mInfo->mReferrerInfo = new ReferrerInfo(nullptr, policy);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetContentViewer(nsIContentViewer** aContentViewer) {
+  nsCOMPtr<nsIContentViewer> viewer = SharedInfo()->mContentViewer52;
+  viewer.forget(aContentViewer);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetContentViewer(nsIContentViewer* aContentViewer) {
+  // As in 52, a new or cleared viewer drops the presentation kept with the
+  // old one.
+  if (SharedInfo()->mContentViewer52 || !aContentViewer) {
+    SharedInfo()->DropPresentationState52();
+  }
+  SharedInfo()->mContentViewer52 = aContentViewer;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetWindowState(nsISupports** aWindowState) {
+  nsCOMPtr<nsISupports> state = SharedInfo()->mWindowState52;
+  state.forget(aWindowState);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetWindowState(nsISupports* aWindowState) {
+  SharedInfo()->mWindowState52 = aWindowState;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetViewerBounds(nsIntRect& aBounds) {
+  aBounds = SharedInfo()->mViewerBounds;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetViewerBounds(const nsIntRect& aBounds) {
+  SharedInfo()->mViewerBounds = aBounds;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::AddChildShell(nsIDocShellTreeItem* aShell) {
+  NS_ENSURE_ARG(aShell);
+  SharedInfo()->mChildShells52.AppendObject(aShell);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::ChildShellAt(int32_t aIndex,
+                                  nsIDocShellTreeItem** aShell) {
+  nsCOMPtr<nsIDocShellTreeItem> shell =
+      do_QueryInterface(SharedInfo()->mChildShells52.SafeObjectAt(aIndex));
+  shell.forget(aShell);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::ClearChildShells() {
+  SharedInfo()->mChildShells52.Clear();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetRefreshURIList(nsIMutableArray** aRefreshURIList) {
+  nsCOMPtr<nsIMutableArray> list = SharedInfo()->mRefreshURIList52;
+  list.forget(aRefreshURIList);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetRefreshURIList(nsIMutableArray* aRefreshURIList) {
+  SharedInfo()->mRefreshURIList52 = aRefreshURIList;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SyncPresentationState() {
+  if (SharedInfo()->mContentViewer52 && SharedInfo()->mWindowState52) {
+    return NS_OK;
+  }
+  SharedInfo()->DropPresentationState52();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetParent(nsISHEntry** aParent) {
+  nsCOMPtr<nsISHEntry> parent = do_QueryReferent(mParent);
+  parent.forget(aParent);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetParent(nsISHEntry* aParent) {
+  nsCOMPtr<nsISHEntry153> parent = do_QueryInterface(aParent);
+  if (aParent && !parent) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetParent(parent);
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetCacheKey(nsISupports** aCacheKey) {
+  // 52 wrapped the channel's cache key in an nsISupportsPRUint32.
+  *aCacheKey = nullptr;
+  uint32_t key = SharedInfo()->mCacheKey;
+  if (!key) {
+    return NS_OK;
+  }
+  nsresult rv;
+  nsCOMPtr<nsISupportsPRUint32> container =
+      do_CreateInstance(NS_SUPPORTS_PRUINT32_CONTRACTID, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  container->SetData(key);
+  container.forget(aCacheKey);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetCacheKey(nsISupports* aCacheKey) {
+  uint32_t key = 0;
+  if (aCacheKey) {
+    nsCOMPtr<nsISupportsPRUint32> container = do_QueryInterface(aCacheKey);
+    NS_ENSURE_TRUE(container, NS_ERROR_INVALID_ARG);
+    container->GetData(&key);
+  }
+  SharedInfo()->mCacheKey = key;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetExpirationStatus(bool* aExpirationStatus) {
+  *aExpirationStatus = SharedInfo()->mExpired;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetExpirationStatus(bool aExpirationStatus) {
+  SharedInfo()->mExpired = aExpirationStatus;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::Create(nsIURI* aURI, const nsAString& aTitle,
+                            nsIInputStream* aInputStream,
+                            nsILayoutHistoryState* aLayoutHistoryState,
+                            nsISupports* aCacheKey,
+                            const nsACString& aContentType,
+                            nsIPrincipal* aTriggeringPrincipal,
+                            nsIPrincipal* aPrincipalToInherit,
+                            uint64_t aDocshellID, bool aDynamicCreation) {
+  mInfo->mURI = aURI;
+  mInfo->mTitle = aTitle;
+  mInfo->SetPostData(aInputStream);
+  // Entries load as history loads unless told otherwise.
+  mInfo->mLoadType = LOAD_HISTORY;
+  nsresult rv = SetCacheKey(aCacheKey);
+  NS_ENSURE_SUCCESS(rv, rv);
+  SHEntrySharedParentState* shared = SharedInfo();
+  shared->mContentType = aContentType;
+  shared->mTriggeringPrincipal = aTriggeringPrincipal;
+  shared->mPrincipalToInherit = aPrincipalToInherit;
+  SetDocshellID(aDocshellID);
+  shared->mDynamicallyCreated = aDynamicCreation;
+  shared->mIsFrameNavigation = false;
+  shared->mSaveLayoutState = true;
+  SetLayoutHistoryState(aLayoutHistoryState);
+  shared->mExpired = false;
+  mInfo->mSrcdocData = Nothing();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::Clone(nsISHEntry** aEntry) {
+  nsCOMPtr<nsISHEntry153> entry;
+  nsresult rv = Clone(getter_AddRefs(entry));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(entry.get(), aEntry);
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetAnyContentViewer(nsISHEntry** aOwnerEntry,
+                                         nsIContentViewer** aResult) {
+  *aOwnerEntry = nullptr;
+  *aResult = nullptr;
+  if (nsCOMPtr<nsIContentViewer> viewer = SharedInfo()->mContentViewer52) {
+    NS_ADDREF(*aOwnerEntry = static_cast<nsISHEntry*>(this));
+    viewer.forget(aResult);
+    return NS_OK;
+  }
+  for (const auto& child : mChildren) {
+    if (child) {
+      child->GetAnyContentViewer(aOwnerEntry, aResult);
+      if (*aResult) {
+        break;
+      }
+    }
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(nsDocShellEditorData*)
+SessionHistoryEntry::ForgetEditorData() {
+  return SharedInfo()->mEditorData52.release();
+}
+
+NS_IMETHODIMP_(void)
+SessionHistoryEntry::SetEditorData(nsDocShellEditorData* aData) {
+  NS_ASSERTION(!(aData && SharedInfo()->mEditorData52),
+               "We're going to overwrite an owning ref!");
+  if (SharedInfo()->mEditorData52.get() != aData) {
+    SharedInfo()->mEditorData52.reset(aData);
+  }
+}
+
+NS_IMETHODIMP_(bool)
+SessionHistoryEntry::HasDetachedEditor() {
+  return SharedInfo()->mEditorData52 != nullptr;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::IsDynamicallyAdded(bool* aResult) {
+  *aResult = IsDynamicallyAdded();
+  return NS_OK;
+}
+
+// 52 identified docshells by a 64-bit number; it is the first 64 bits of the
+// 153 nsID, as the 52 nsIDocShell.historyID reports it.
+NS_IMETHODIMP
+SessionHistoryEntry::GetDocshellID(uint64_t* aDocshellID) {
+  const nsID& id = DocshellID();
+  *aDocshellID =
+      (uint64_t(id.m0) << 32) | (uint64_t(id.m1) << 16) | uint64_t(id.m2);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetDocshellID(uint64_t aDocshellID) {
+  nsID id{};
+  id.m0 = uint32_t(aDocshellID >> 32);
+  id.m1 = uint16_t(aDocshellID >> 16);
+  id.m2 = uint16_t(aDocshellID);
+  SharedInfo()->mDocShellID = id;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetBFCacheEntry(nsIBFCacheEntry** aBFCacheEntry) {
+  *aBFCacheEntry = nsSHEntryShared::Get(SharedInfo()).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(bool)
+SessionHistoryEntry::HasBFCacheEntry(nsIBFCacheEntry* aEntry) {
+  // A live nsSHEntryShared is the only object for its shared state.
+  nsSHEntryShared* entry = SharedInfo()->mBFCacheEntry52;
+  return entry && static_cast<nsIBFCacheEntry*>(entry) == aEntry;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::AdoptBFCacheEntry(nsISHEntry* aEntry) {
+  nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(aEntry);
+  NS_ENSURE_ARG(entry);
+  return AdoptBFCacheEntry(entry);
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::AbandonBFCacheEntry() {
+  // Give this entry its own copy of the shared state, unlinking it from the
+  // other entries for its document.
+  RefPtr<SHEntrySharedParentState> shared = new SHEntrySharedParentState();
+  shared->CopyFrom(SharedInfo());
+  mInfo->SetSharedState(shared);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SharesDocumentWith(nsISHEntry* aEntry, bool* aResult) {
+  nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(aEntry);
+  NS_ENSURE_ARG(entry);
+  return SharesDocumentWith(entry, aResult);
 }
 
 void SessionHistoryEntry::ReplaceWith(const SessionHistoryEntry& aSource) {
@@ -1510,7 +1925,7 @@ void SessionHistoryEntry::SetFrameLoader(nsFrameLoader* aFrameLoader) {
     // When a new frameloader is stored, try to evict some older
     // frameloaders. Non-SHIP session history has a similar call in
     // nsDocumentViewer::Show.
-    nsCOMPtr<nsISHistory> shistory;
+    nsCOMPtr<nsISHistory153> shistory;
     GetShistory(getter_AddRefs(shistory));
     if (shistory) {
       int32_t index = 0;

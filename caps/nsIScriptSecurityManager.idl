@@ -8,8 +8,10 @@ interface nsIURI;
 interface nsIChannel;
 interface nsIClassInfo;
 interface nsIDocShell;
+interface nsIDocShell153;
 interface nsIDomainPolicy;
 interface nsILoadContext;
+interface nsILoadContext153;
 
 %{ C++
 #include "jspubtd.h"
@@ -170,14 +172,14 @@ interface nsIScriptSecurityManager : nsISupports
      * @param loadContext to get the OriginAttributes from.
      */
     nsIPrincipal getLoadContextContentPrincipal(in nsIURI uri,
-                                                 in nsILoadContext loadContext);
+                                                 in nsILoadContext153 loadContext);
 
     /**
      * Returns a principal that has the OriginAttributes of the docshell.
      * @param docShell to get the OriginAttributes from.
      */
     nsIPrincipal getDocShellContentPrincipal(in nsIURI uri,
-                                              in nsIDocShell docShell);
+                                              in nsIDocShell153 docShell);
 
     /**
      * If this is a content principal, return a copy with different

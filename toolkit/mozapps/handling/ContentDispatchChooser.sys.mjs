@@ -131,6 +131,31 @@ export class nsContentDispatchChooser {
   }
 
   /**
+   * nsIContentDispatchChooser (52): ask what to do with aURI on behalf of
+   * chrome, parented to the window behind aWindowContext.
+   *
+   * @param {nsIHandlerInfo} aHandler - Info about protocol and handlers.
+   * @param {nsIInterfaceRequestor} [aWindowContext] - Parent window context.
+   * @param {nsIURI} aURI - URI to be handled.
+   * @param {number} aReason - REASON_CANNOT_HANDLE.
+   */
+  ask(aHandler, aWindowContext, aURI, _aReason) {
+    let browsingContext = null;
+    try {
+      browsingContext =
+        aWindowContext?.getInterface(Ci.nsIDOMWindow)?.browsingContext ?? null;
+    } catch (e) {
+      // No window behind the context: the dialog opens unparented.
+    }
+    this.handleURI(
+      aHandler,
+      aURI,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      browsingContext
+    ).catch(console.error);
+  }
+
+  /**
    * Get the name of the application set to handle the the protocol.
    *
    * @param {nsIHandlerInfo} aHandler - Info about protocol and handlers.
@@ -480,4 +505,5 @@ nsContentDispatchChooser.prototype.classID = Components.ID(
 );
 nsContentDispatchChooser.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIContentDispatchChooser",
+  "nsIContentDispatchChooser153",
 ]);

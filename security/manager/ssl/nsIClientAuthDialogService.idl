@@ -6,6 +6,7 @@
 #include "nsIClientAuthRememberService.idl"
 
 interface nsILoadContext;
+interface nsILoadContext153;
 interface nsIX509Cert;
 
 [scriptable, function, uuid(6b00d96d-fb8a-4c9f-9632-c9e1235befce)]
@@ -41,7 +42,7 @@ interface nsIClientAuthDialogService : nsISupports
   [must_use]
   void chooseCertificate(in AUTF8String hostname,
                          in Array<nsIX509Cert> certArray,
-                         in nsILoadContext loadContext,
+                         in nsILoadContext153 loadContext,
                          in Array<Array<octet> > caNames,
                          in nsIClientAuthDialogCallback callback);
 };

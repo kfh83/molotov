@@ -8,10 +8,18 @@
 #include "nsIExternalHelperAppService.h"
 #include "mozilla/StaticPtr.h"
 
-class GeckoViewExternalAppService : public nsIExternalHelperAppService {
+class GeckoViewExternalAppService : public nsIExternalHelperAppService,
+                                    public nsIExternalHelperAppService153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIEXTERNALHELPERAPPSERVICE
+  NS_DECL_NSIEXTERNALHELPERAPPSERVICE153
+
+  // nsIExternalHelperAppService (52): takes a request instead of a channel.
+  NS_IMETHOD DoContent(const nsACString& aMimeContentType,
+                       nsIRequest* aRequest,
+                       nsIInterfaceRequestor* aContentContext, bool aForceSave,
+                       nsIInterfaceRequestor* aWindowContext,
+                       nsIStreamListener** _retval) override;
 
   GeckoViewExternalAppService();
 

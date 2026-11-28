@@ -486,7 +486,7 @@ nsresult nsCopySupport::GetContents(const nsACString& aMimeType,
 }
 
 nsresult nsCopySupport::ImageCopy(
-    nsIImageLoadingContent* aImageElement, nsILoadContext* aLoadContext,
+    nsIImageLoadingContent* aImageElement, nsILoadContext153* aLoadContext,
     int32_t aCopyFlags, mozilla::dom::WindowContext* aSettingWindowContext) {
   nsresult rv;
 

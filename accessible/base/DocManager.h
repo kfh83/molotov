@@ -30,12 +30,13 @@ class DocAccessibleParent;
 /**
  * Manage the document accessible life cycle.
  */
-class DocManager : public nsIWebProgressListener,
+class DocManager : public nsIWebProgressListener153,
                    public nsIDOMEventListener153,
                    public nsSupportsWeakReference {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
   NS_DECL_NSIDOMEVENTLISTENER153
 
   DocManager(const DocManager&) = delete;

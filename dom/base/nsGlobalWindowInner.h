@@ -49,7 +49,7 @@ class nsIBrowserDOMWindow153;
 class nsIBaseWindow;
 class nsIContent;
 class nsICookieJarSettings;
-class nsIDocShellTreeOwner;
+class nsIDocShellTreeOwner153;
 class nsIDOMWindowUtils153;
 class nsIControllers;
 class nsIScriptContext;
@@ -706,7 +706,7 @@ class nsGlobalWindowInner final : public mozilla::dom::EventTarget,
       mozilla::dom::CallerType aCallerType, mozilla::ErrorResult& aRv);
   MOZ_CAN_RUN_SCRIPT void Print(mozilla::ErrorResult& aError);
   MOZ_CAN_RUN_SCRIPT mozilla::dom::Nullable<mozilla::dom::WindowProxyHolder>
-  PrintPreview(nsIPrintSettings*, nsIWebProgressListener*, nsIDocShell*,
+  PrintPreview(nsIPrintSettings*, nsIWebProgressListener*, nsIDocShell153*,
                mozilla::ErrorResult&);
   void PostMessageMoz(JSContext* aCx, JS::Handle<JS::Value> aMessage,
                       const nsAString& aTargetOrigin,
@@ -1108,7 +1108,7 @@ class nsGlobalWindowInner final : public mozilla::dom::EventTarget,
   bool RunTimeoutHandler(mozilla::dom::Timeout* aTimeout) override;
 
   // Helper Functions
-  already_AddRefed<nsIDocShellTreeOwner> GetTreeOwner();
+  already_AddRefed<nsIDocShellTreeOwner153> GetTreeOwner();
   already_AddRefed<nsIWebBrowserChrome> GetWebBrowserChrome();
   bool IsPrivateBrowsing();
 

@@ -90,6 +90,7 @@
 #include "nsITextToSubURI.h"  // to unescape the filename
 
 #include "nsDocShellCID.h"
+#include "nsIDocShell.h"
 
 #include "nsCRT.h"
 #include "nsLocalHandlerApp.h"
@@ -680,9 +681,53 @@ nsExternalHelperAppService::GetSingleton() {
 }
 
 NS_IMPL_ISUPPORTS(nsExternalHelperAppService, nsIExternalHelperAppService,
-                  nsPIExternalAppLauncher, nsIExternalProtocolService,
-                  nsIMIMEService, nsIMIMEService153, nsIObserver,
-                  nsISupportsWeakReference)
+                  nsIExternalHelperAppService153, nsPIExternalAppLauncher,
+                  nsPIExternalAppLauncher153, nsIExternalProtocolService,
+                  nsIExternalProtocolService153, nsIMIMEService,
+                  nsIMIMEService153, nsIObserver, nsISupportsWeakReference)
+
+// The BrowsingContext behind a 52 window context (a docshell, a window, or
+// anything that hands one out through GetInterface).
+static already_AddRefed<BrowsingContext> BrowsingContextFromWindowContext(
+    nsIInterfaceRequestor* aWindowContext) {
+  if (!aWindowContext) {
+    return nullptr;
+  }
+  RefPtr<BrowsingContext> bc;
+  // Scripted interface requestors cannot return an instance of the
+  // (non-scriptable) nsPIDOMWindowOuter or nsPIDOMWindowInner interfaces, so
+  // get to the window via `nsIDOMWindow`.  Unfortunately, at that point we
+  // don't know whether the thing we got is an inner or outer window, so have to
+  // work with either one.
+  nsCOMPtr<nsIDOMWindow> domWindow = do_GetInterface(aWindowContext);
+  if (nsCOMPtr<nsPIDOMWindowOuter> outerWindow = do_QueryInterface(domWindow)) {
+    bc = outerWindow->GetBrowsingContext();
+  } else if (nsCOMPtr<nsPIDOMWindowInner> innerWindow =
+                 do_QueryInterface(domWindow)) {
+    bc = innerWindow->GetBrowsingContext();
+  } else if (nsCOMPtr<nsIDocShell153> docShell =
+                 do_GetInterface(aWindowContext)) {
+    bc = docShell->GetBrowsingContext();
+  }
+  return bc.forget();
+}
+
+// The window a 52 dialog or chooser parents against for aBrowsingContext:
+// its own window, or for a remote frame the chrome window embedding it.
+static already_AddRefed<nsIInterfaceRequestor> WindowContextFromBrowsingContext(
+    BrowsingContext* aBrowsingContext) {
+  if (!aBrowsingContext) {
+    return nullptr;
+  }
+  nsCOMPtr<nsIInterfaceRequestor> windowContext =
+      do_QueryInterface(aBrowsingContext->GetDOMWindow());
+  if (!windowContext) {
+    if (Element* embedder = aBrowsingContext->Top()->GetEmbedderElement()) {
+      windowContext = do_QueryInterface(embedder->OwnerDoc()->GetWindow());
+    }
+  }
+  return windowContext.forget();
+}
 
 nsExternalHelperAppService::nsExternalHelperAppService() = default;
 nsresult nsExternalHelperAppService::Init() {
@@ -748,8 +793,8 @@ nsresult nsExternalHelperAppService::DoContentContentProcessHelper(
 
   NS_ADDREF(*aStreamListener = childListener);
 
-  nsIHelperAppLauncherDialog::reason reason =
-      nsIHelperAppLauncherDialog::REASON_CANTHANDLE;
+  nsIHelperAppLauncherDialog153::reason reason =
+      nsIHelperAppLauncherDialog153::REASON_CANTHANDLE;
 
   SanitizeFileName(fileName, 0);
 
@@ -771,13 +816,13 @@ NS_IMETHODIMP nsExternalHelperAppService::CreateListener(
 
   nsAutoString fileName;
   nsAutoCString fileExtension;
-  nsIHelperAppLauncherDialog::reason reason =
-      nsIHelperAppLauncherDialog::REASON_CANTHANDLE;
+  nsIHelperAppLauncherDialog153::reason reason =
+      nsIHelperAppLauncherDialog153::REASON_CANTHANDLE;
 
   uint32_t contentDisposition = -1;
   aChannel->GetContentDisposition(&contentDisposition);
   if (contentDisposition == nsIChannel::DISPOSITION_ATTACHMENT) {
-    reason = nsIHelperAppLauncherDialog::REASON_SERVERREQUEST;
+    reason = nsIHelperAppLauncherDialog153::REASON_SERVERREQUEST;
   }
 
   *aStreamListener = nullptr;
@@ -809,8 +854,8 @@ NS_IMETHODIMP nsExternalHelperAppService::CreateListener(
     mimeInfo->GetMIMEType(mimeType);
     aChannel->SetContentType(mimeType);
 
-    if (reason == nsIHelperAppLauncherDialog::REASON_CANTHANDLE) {
-      reason = nsIHelperAppLauncherDialog::REASON_TYPESNIFFED;
+    if (reason == nsIHelperAppLauncherDialog153::REASON_CANTHANDLE) {
+      reason = nsIHelperAppLauncherDialog153::REASON_TYPESNIFFED;
     }
   }
 
@@ -838,19 +883,8 @@ NS_IMETHODIMP nsExternalHelperAppService::DoContent(
     nsIInterfaceRequestor* aContentContext, bool aForceSave,
     nsIInterfaceRequestor* aWindowContext,
     nsIStreamListener** aStreamListener) {
-  // Scripted interface requestors cannot return an instance of the
-  // (non-scriptable) nsPIDOMWindowOuter or nsPIDOMWindowInner interfaces, so
-  // get to the window via `nsIDOMWindow`.  Unfortunately, at that point we
-  // don't know whether the thing we got is an inner or outer window, so have to
-  // work with either one.
-  RefPtr<BrowsingContext> bc;
-  nsCOMPtr<nsIDOMWindow> domWindow = do_GetInterface(aContentContext);
-  if (nsCOMPtr<nsPIDOMWindowOuter> outerWindow = do_QueryInterface(domWindow)) {
-    bc = outerWindow->GetBrowsingContext();
-  } else if (nsCOMPtr<nsPIDOMWindowInner> innerWindow =
-                 do_QueryInterface(domWindow)) {
-    bc = innerWindow->GetBrowsingContext();
-  }
+  RefPtr<BrowsingContext> bc =
+      BrowsingContextFromWindowContext(aContentContext);
 
   if (XRE_IsContentProcess()) {
     return DoContentContentProcessHelper(aMimeContentType, aChannel, bc,
@@ -861,6 +895,18 @@ NS_IMETHODIMP nsExternalHelperAppService::DoContent(
   nsresult rv = CreateListener(aMimeContentType, aChannel, bc, aForceSave,
                                aWindowContext, aStreamListener);
   return rv;
+}
+
+NS_IMETHODIMP nsExternalHelperAppService::DoContent(
+    const nsACString& aMimeContentType, nsIRequest* aRequest,
+    nsIInterfaceRequestor* aContentContext, bool aForceSave,
+    nsIInterfaceRequestor* aWindowContext,
+    nsIStreamListener** aStreamListener) {
+  // Every request that reaches the helper app service is a channel.
+  nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
+  NS_ENSURE_TRUE(channel, NS_ERROR_INVALID_ARG);
+  return DoContent(aMimeContentType, channel, aContentContext, aForceSave,
+                   aWindowContext, aStreamListener);
 }
 
 NS_IMETHODIMP nsExternalHelperAppService::ApplyDecodingForExtension(
@@ -1162,14 +1208,53 @@ nsExternalHelperAppService::LoadURI(nsIURI* aURI,
   rv = GetProtocolHandlerInfo(scheme, getter_AddRefs(handler));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIContentDispatchChooser> chooser =
+  nsCOMPtr<nsISupports> chooser =
       do_CreateInstance("@mozilla.org/content-dispatch-chooser;1", &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  return chooser->HandleURI(
-      handler, escapedURI,
-      aRedirectPrincipal ? aRedirectPrincipal : aTriggeringPrincipal,
-      aBrowsingContext, aTriggeredExternally);
+  if (nsCOMPtr<nsIContentDispatchChooser153> chooser153 =
+          do_QueryInterface(chooser)) {
+    return chooser153->HandleURI(
+        handler, escapedURI,
+        aRedirectPrincipal ? aRedirectPrincipal : aTriggeringPrincipal,
+        aBrowsingContext, aTriggeredExternally);
+  }
+
+  // A 52 chooser only asks; launch directly when the user said not to ask,
+  // as 52 did.
+  nsCOMPtr<nsIContentDispatchChooser> chooser52 =
+      do_QueryInterface(chooser, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsCOMPtr<nsIInterfaceRequestor> windowContext =
+      WindowContextFromBrowsingContext(aBrowsingContext);
+
+  nsHandlerInfoAction preferredAction;
+  handler->GetPreferredAction(&preferredAction);
+  bool alwaysAsk = true;
+  handler->GetAlwaysAskBeforeHandling(&alwaysAsk);
+  if (!alwaysAsk && (preferredAction == nsIHandlerInfo::useHelperApp ||
+                     preferredAction == nsIHandlerInfo::useSystemDefault)) {
+    return handler->LaunchWithURI(escapedURI, windowContext);
+  }
+
+  return chooser52->Ask(handler, windowContext, escapedURI,
+                        nsIContentDispatchChooser::REASON_CANNOT_HANDLE);
+}
+
+NS_IMETHODIMP nsExternalHelperAppService::LoadUrl(nsIURI* aURL) {
+  return LoadURI(aURL, static_cast<nsIInterfaceRequestor*>(nullptr));
+}
+
+NS_IMETHODIMP
+nsExternalHelperAppService::LoadURI(nsIURI* aURI,
+                                    nsIInterfaceRequestor* aWindowContext) {
+  NS_ENSURE_ARG_POINTER(aURI);
+  // 52 callers are chrome and pass no principal; load as the system
+  // principal in the context behind aWindowContext.
+  RefPtr<BrowsingContext> bc = BrowsingContextFromWindowContext(aWindowContext);
+  nsCOMPtr<nsIPrincipal> systemPrincipal = nsContentUtils::GetSystemPrincipal();
+  return LoadURI(aURI, systemPrincipal, nullptr, bc, false, false, false);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1330,7 +1415,8 @@ NS_INTERFACE_MAP_BEGIN(nsExternalAppHandler)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIHelperAppLauncher)
-  NS_INTERFACE_MAP_ENTRY(nsICancelable)
+  NS_INTERFACE_MAP_ENTRY(nsIHelperAppLauncher153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsICancelable, nsIHelperAppLauncher153)
   NS_INTERFACE_MAP_ENTRY(nsIBackgroundFileSaverObserver)
   NS_INTERFACE_MAP_ENTRY(nsINamed)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsExternalAppHandler)
@@ -1341,7 +1427,7 @@ nsExternalAppHandler::nsExternalAppHandler(
     BrowsingContext* aBrowsingContext, nsIInterfaceRequestor* aWindowContext,
     nsExternalHelperAppService* aExtProtSvc,
     const nsAString& aSuggestedFileName,
-    nsIHelperAppLauncherDialog::reason aReason, bool aForceSave)
+    nsIHelperAppLauncherDialog153::reason aReason, bool aForceSave)
     : mMimeInfo(aMIMEInfo),
       mBrowsingContext(aBrowsingContext),
       mWindowContext(aWindowContext),
@@ -1640,7 +1726,7 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
 
   mDownloadClassification = nsContentSecurityUtils::ClassifyDownload(aChannel);
 
-  if (mDownloadClassification == nsITransfer::DOWNLOAD_FORBIDDEN) {
+  if (mDownloadClassification == nsITransfer153::DOWNLOAD_FORBIDDEN) {
     // If the download is rated as forbidden,
     // cancel the request so no ui knows about this.
     mCanceled = true;
@@ -1809,7 +1895,8 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
   int32_t action = nsIMIMEInfo::saveToDisk;
   mMimeInfo->GetPreferredAction(&action);
 
-  bool forcePrompt = mReason == nsIHelperAppLauncherDialog::REASON_TYPESNIFFED;
+  bool forcePrompt =
+      mReason == nsIHelperAppLauncherDialog153::REASON_TYPESNIFFED;
 
   // OK, now check why we're here
   if (!alwaysAsk && forcePrompt) {
@@ -1927,7 +2014,7 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
     // Don't pop up the downloads panel since we're already going to pop up the
     // UCT dialog for basically the same effect.
     mDialogShowing = true;
-    rv = mDialog->Show(this, dialogParent, mReason);
+    rv = ShowDialog(dialogParent);
 
     // what do we do if the dialog failed? I guess we should call Cancel and
     // abort the load....
@@ -2344,7 +2431,7 @@ nsresult nsExternalAppHandler::CreateTransfer() {
   }
   // In case of a non acceptable download, we need to cancel the request and
   // pass a FailedTransfer for the Download UI.
-  if (mDownloadClassification != nsITransfer::DOWNLOAD_ACCEPTABLE) {
+  if (mDownloadClassification != nsITransfer153::DOWNLOAD_ACCEPTABLE) {
     mCanceled = true;
     mRequest->Cancel(NS_ERROR_ABORT);
     if (mSaver) {
@@ -2359,7 +2446,7 @@ nsresult nsExternalAppHandler::CreateTransfer() {
   // much that we can't launch the helper application or save to disk. Work on
   // a local copy rather than mTransfer until we know we succeeded, to make it
   // clearer that this function is re-entrant.
-  nsCOMPtr<nsITransfer> transfer =
+  nsCOMPtr<nsITransfer153> transfer =
       do_CreateInstance(NS_TRANSFER_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -2375,15 +2462,16 @@ nsresult nsExternalAppHandler::CreateTransfer() {
     referrerInfo = httpChannel->GetReferrerInfo();
   }
 
+  nsICancelable* cancelable = static_cast<nsIHelperAppLauncher153*>(this);
   if (mBrowsingContext) {
     rv = transfer->InitWithBrowsingContext(
         mSourceUrl, target, u""_ns, mMimeInfo, mTimeDownloadStarted, mTempFile,
-        this, channel && NS_UsePrivateBrowsing(channel),
+        cancelable, channel && NS_UsePrivateBrowsing(channel),
         mDownloadClassification, referrerInfo, !mDialogShowing,
         mBrowsingContext, mHandleInternally, nullptr);
   } else {
     rv = transfer->Init(mSourceUrl, nullptr, target, u""_ns, mMimeInfo,
-                        mTimeDownloadStarted, mTempFile, this,
+                        mTimeDownloadStarted, mTempFile, cancelable,
                         channel && NS_UsePrivateBrowsing(channel),
                         mDownloadClassification, referrerInfo, !mDialogShowing);
   }
@@ -2426,7 +2514,7 @@ nsresult nsExternalAppHandler::CreateTransfer() {
 
 nsresult nsExternalAppHandler::CreateFailedTransfer() {
   nsresult rv;
-  nsCOMPtr<nsITransfer> transfer =
+  nsCOMPtr<nsITransfer153> transfer =
       do_CreateInstance(NS_TRANSFER_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -2470,15 +2558,16 @@ nsresult nsExternalAppHandler::CreateFailedTransfer() {
     referrerInfo = httpChannel153->GetReferrerInfo();
   }
 
+  nsICancelable* cancelable = static_cast<nsIHelperAppLauncher153*>(this);
   if (mBrowsingContext) {
     rv = transfer->InitWithBrowsingContext(
         mSourceUrl, pseudoTarget, u""_ns, mMimeInfo, mTimeDownloadStarted,
-        mTempFile, this, channel && NS_UsePrivateBrowsing(channel),
+        mTempFile, cancelable, channel && NS_UsePrivateBrowsing(channel),
         mDownloadClassification, referrerInfo, true, mBrowsingContext,
         mHandleInternally, httpChannel);
   } else {
     rv = transfer->Init(mSourceUrl, nullptr, pseudoTarget, u""_ns, mMimeInfo,
-                        mTimeDownloadStarted, mTempFile, this,
+                        mTimeDownloadStarted, mTempFile, cancelable,
                         channel && NS_UsePrivateBrowsing(channel),
                         mDownloadClassification, referrerInfo, true);
   }
@@ -2502,6 +2591,42 @@ nsresult nsExternalAppHandler::SaveDestinationAvailable(nsIFile* aFile,
   }
 
   return NS_OK;
+}
+
+NS_IMETHODIMP nsExternalAppHandler::SaveDestinationAvailable(nsIFile* aFile) {
+  return SaveDestinationAvailable(aFile, false);
+}
+
+nsresult nsExternalAppHandler::ShowDialog(nsIInterfaceRequestor* aDialogParent) {
+  if (nsCOMPtr<nsIHelperAppLauncherDialog153> dialog =
+          do_QueryInterface(mDialog)) {
+    return dialog->Show(this, aDialogParent, mReason);
+  }
+  // A 52 dialog takes the window context as nsISupports and the reason as
+  // one of its REASON_ constants, which have the same values.
+  nsresult rv;
+  nsCOMPtr<nsIHelperAppLauncherDialog> dialog52 =
+      do_QueryInterface(mDialog, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return dialog52->Show(this, aDialogParent, uint32_t(mReason));
+}
+
+nsresult nsExternalAppHandler::PromptDialogForSaveToFile(
+    nsIInterfaceRequestor* aDialogParent, const nsString& aDefaultFile,
+    const nsString& aFileExtension) {
+  if (nsCOMPtr<nsIHelperAppLauncherDialog153> dialog =
+          do_QueryInterface(mDialog)) {
+    return dialog->PromptForSaveToFileAsync(this, aDialogParent,
+                                            aDefaultFile.get(),
+                                            aFileExtension.get(), mForceSave);
+  }
+  nsresult rv;
+  nsCOMPtr<nsIHelperAppLauncherDialog> dialog52 =
+      do_QueryInterface(mDialog, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return dialog52->PromptForSaveToFileAsync(this, aDialogParent,
+                                            aDefaultFile.get(),
+                                            aFileExtension.get(), mForceSave);
 }
 
 void nsExternalAppHandler::RequestSaveDestination(
@@ -2529,11 +2654,10 @@ void nsExternalAppHandler::RequestSaveDestination(
   // released, which would release this object too, which would crash.
   // See Bug 249143
   RefPtr<nsExternalAppHandler> kungFuDeathGrip(this);
-  nsCOMPtr<nsIHelperAppLauncherDialog> dlg(mDialog);
+  nsCOMPtr<nsISupports> dlg(mDialog);
   nsCOMPtr<nsIInterfaceRequestor> dialogParent = GetDialogParent();
 
-  rv = dlg->PromptForSaveToFileAsync(this, dialogParent, aDefaultFile.get(),
-                                     aFileExtension.get(), mForceSave);
+  rv = PromptDialogForSaveToFile(dialogParent, aDefaultFile, aFileExtension);
   if (NS_FAILED(rv)) {
     Cancel(NS_BINDING_ABORTED);
   }
@@ -2563,6 +2687,22 @@ NS_IMETHODIMP nsExternalAppHandler::PromptForSaveDestination() {
     RequestSaveDestination(mSuggestedFileName, fileExt);
   }
 
+  return NS_OK;
+}
+
+// SaveToDisk should only be called by a 52 helper app dialog. It doesn't
+// actually perform the save, it just prompts for the destination file name.
+NS_IMETHODIMP nsExternalAppHandler::SaveToDisk(nsIFile* aNewFileLocation,
+                                              bool aRememberThisPreference) {
+  if (mCanceled) return NS_OK;
+
+  mMimeInfo->SetPreferredAction(nsIMIMEInfo::saveToDisk);
+
+  if (!aNewFileLocation) {
+    return PromptForSaveDestination();
+  }
+
+  ContinueSave(aNewFileLocation);
   return NS_OK;
 }
 nsresult nsExternalAppHandler::ContinueSave(nsIFile* aNewFileLocation) {
@@ -2716,6 +2856,26 @@ NS_IMETHODIMP nsExternalAppHandler::SetDownloadToLaunch(
     Cancel(rv);
   }
   return rv;
+}
+
+// LaunchWithApplication should only be called by a 52 helper app dialog. It
+// doesn't actually launch the application.
+NS_IMETHODIMP nsExternalAppHandler::LaunchWithApplication(
+    nsIFile* aApplication, bool aRememberThisPreference) {
+  if (mCanceled) return NS_OK;
+
+  if (mMimeInfo && aApplication) {
+    RefPtr<PlatformLocalHandlerApp_t> handlerApp =
+        new PlatformLocalHandlerApp_t(u""_ns, aApplication);
+    mMimeInfo->SetPreferredApplicationHandler(handlerApp);
+  }
+
+  // A local file is launched from where it is rather than saved first.
+  if (mIsFileChannel) {
+    return LaunchLocalFile();
+  }
+
+  return SetDownloadToLaunch(false, nullptr);
 }
 
 nsresult nsExternalAppHandler::LaunchLocalFile() {

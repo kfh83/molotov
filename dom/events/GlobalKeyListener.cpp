@@ -789,7 +789,7 @@ bool RootWindowGlobalKeyListener::IsHTMLEditorFocused() {
   }
 
   auto* piwin = nsPIDOMWindowOuter::From(focusedWindow);
-  nsIDocShell* docShell = piwin->GetDocShell();
+  nsIDocShell153* docShell = piwin->GetDocShell();
   if (!docShell) {
     return false;
   }

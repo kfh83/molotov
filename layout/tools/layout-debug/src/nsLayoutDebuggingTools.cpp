@@ -29,7 +29,7 @@
 using namespace mozilla;
 using mozilla::dom::Document;
 
-static already_AddRefed<nsIDocumentViewer> doc_viewer(nsIDocShell* aDocShell) {
+static already_AddRefed<nsIDocumentViewer> doc_viewer(nsIDocShell153* aDocShell) {
   if (!aDocShell) {
     return nullptr;
   }
@@ -38,7 +38,7 @@ static already_AddRefed<nsIDocumentViewer> doc_viewer(nsIDocShell* aDocShell) {
   return viewer.forget();
 }
 
-static PresShell* GetPresShell(nsIDocShell* aDocShell) {
+static PresShell* GetPresShell(nsIDocShell153* aDocShell) {
   nsCOMPtr<nsIDocumentViewer> viewer = doc_viewer(aDocShell);
   if (!viewer) {
     return nullptr;
@@ -47,7 +47,7 @@ static PresShell* GetPresShell(nsIDocShell* aDocShell) {
 }
 
 #ifdef DEBUG
-static already_AddRefed<Document> document(nsIDocShell* aDocShell) {
+static already_AddRefed<Document> document(nsIDocShell153* aDocShell) {
   nsCOMPtr<nsIDocumentViewer> viewer(doc_viewer(aDocShell));
   if (!viewer) {
     return nullptr;
@@ -128,7 +128,7 @@ nsLayoutDebuggingTools::SetPagedMode(bool aPagedMode) {
   return NS_OK;
 }
 
-static void DumpContentRecur(nsIDocShell* aDocShell, FILE* out,
+static void DumpContentRecur(nsIDocShell153* aDocShell, FILE* out,
                              bool aAnonymousSubtrees) {
 #ifdef DEBUG
   if (!aDocShell) {
@@ -186,7 +186,7 @@ nsLayoutDebuggingTools::DumpContent(bool aAnonymousSubtrees) {
 }
 
 static void DumpFramesRecur(
-    nsIDocShell* aDocShell, FILE* out,
+    nsIDocShell153* aDocShell, FILE* out,
     nsIFrame::ListFlags aFlags = nsIFrame::ListFlags()) {
   if (aFlags.contains(nsIFrame::ListFlag::DisplayInCSSPixels)) {
     fprintf(out, "Frame tree in CSS pixels:\n");
@@ -205,7 +205,7 @@ static void DumpFramesRecur(
   }
 }
 
-static void DumpTextRunsRecur(nsIDocShell* aDocShell, FILE* out) {
+static void DumpTextRunsRecur(nsIDocShell153* aDocShell, FILE* out) {
   fprintf(out, "Text runs:\n");
 
   fprintf(out, "docshell=%p \n", aDocShell);

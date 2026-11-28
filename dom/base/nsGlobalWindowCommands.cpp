@@ -138,7 +138,7 @@ nsresult nsSelectionCommandsBase::GetPresShellFromWindow(
   *aPresShell = nullptr;
   NS_ENSURE_TRUE(aWindow, NS_ERROR_FAILURE);
 
-  nsIDocShell* docShell = aWindow->GetDocShell();
+  nsIDocShell153* docShell = aWindow->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
   NS_IF_ADDREF(*aPresShell = docShell->GetPresShell());
@@ -178,8 +178,8 @@ static bool IsCaretOnInWindow(nsPIDOMWindowOuter* aWindow,
   if (!caretOn) {
     caretOn = StaticPrefs::accessibility_browsewithcaret();
     if (caretOn) {
-      nsCOMPtr<nsIDocShell> docShell = aWindow->GetDocShell();
-      if (docShell && docShell->ItemType() == nsIDocShellTreeItem::typeChrome) {
+      nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell();
+      if (docShell && docShell->ItemType() == nsIDocShellTreeItem153::typeChrome) {
         caretOn = false;
       }
     }
@@ -475,7 +475,7 @@ nsresult nsClipboardCommand::DoCommand(const nsACString& aCommandName,
   nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryInterface(aContext);
   NS_ENSURE_TRUE(window, NS_ERROR_FAILURE);
 
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
   RefPtr<PresShell> presShell = docShell->GetPresShell();
@@ -568,7 +568,7 @@ nsSelectionCommand::GetDocumentViewerEditFromContext(nsISupports* aContext) {
     return nullptr;
   }
 
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   NS_ENSURE_TRUE(docShell, nullptr);
 
   nsCOMPtr<nsIDocumentViewer> viewer;
@@ -677,7 +677,7 @@ nsresult nsLookUpDictionaryCommand::DoCommand(const nsACString& aCommandName,
     return NS_ERROR_FAILURE;
   }
 
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   if (NS_WARN_IF(!docShell)) {
     return NS_ERROR_FAILURE;
   }

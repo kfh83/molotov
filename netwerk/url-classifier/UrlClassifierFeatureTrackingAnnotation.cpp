@@ -148,8 +148,8 @@ UrlClassifierFeatureTrackingAnnotation::ProcessChannel(
   uint32_t notification =
       ((flags & nsIClassifiedChannel::ClassificationFlags::
                     CLASSIFIED_TRACKING_CONTENT) != 0)
-          ? nsIWebProgressListener::STATE_LOADED_LEVEL_2_TRACKING_CONTENT
-          : nsIWebProgressListener::STATE_LOADED_LEVEL_1_TRACKING_CONTENT;
+          ? nsIWebProgressListener153::STATE_LOADED_LEVEL_2_TRACKING_CONTENT
+          : nsIWebProgressListener153::STATE_LOADED_LEVEL_1_TRACKING_CONTENT;
 
   ChannelClassifierUtils::AnnotateChannel(aChannel, flags, notification);
 

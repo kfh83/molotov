@@ -25,7 +25,7 @@
 
 class nsIURI;
 class nsIChannel;
-class nsIDocShell;
+class nsIDocShell153;
 class nsAtom;
 class nsIChannel;
 class nsIContent;
@@ -150,7 +150,7 @@ class nsContentSink : public nsICSSLoaderObserver,
   RefPtr<Document> mDocument;
   RefPtr<nsParserBase> mParser;
   nsCOMPtr<nsIURI> mDocumentURI;
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
   RefPtr<nsNodeInfoManager> mNodeInfoManager;
   RefPtr<mozilla::dom::ScriptLoader> mScriptLoader;
 

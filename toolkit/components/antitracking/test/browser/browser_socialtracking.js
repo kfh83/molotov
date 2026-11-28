@@ -113,8 +113,8 @@ runTest({
   cookieBlocking: false,
   result: true,
   expectedLogItems: [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_LOADED, true, 1],
-    [Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_SOCIALTRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_SOCIALTRACKER, true, 1],
   ],
 });
 
@@ -126,12 +126,12 @@ runTest({
   cookieBlocking: true,
   result: false,
   expectedLogItems: [
-    [Ci.nsIWebProgressListener.STATE_COOKIES_LOADED, true, 1],
-    [Ci.nsIWebProgressListener.STATE_COOKIES_LOADED_SOCIALTRACKER, true, 1],
-    [Ci.nsIWebProgressListener.STATE_LOADED_SOCIALTRACKING_CONTENT, true, 2],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED_SOCIALTRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_LOADED_SOCIALTRACKING_CONTENT, true, 2],
     // We cache the storage allowed decision, so we will only get one block
     // event per window and origin.
-    [Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_SOCIALTRACKER, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_SOCIALTRACKER, true, 1],
   ],
 });
 
@@ -142,6 +142,6 @@ runTest({
   cookieBlocking: true,
   result: false,
   expectedLogItems: [
-    [Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT, true, 1],
+    [Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT, true, 1],
   ],
 });

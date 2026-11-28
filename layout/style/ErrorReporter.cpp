@@ -156,7 +156,7 @@ ErrorReporter::~ErrorReporter() {
 
 bool ErrorReporter::ShouldReportErrors(const Document& aDoc) {
   MOZ_ASSERT(NS_IsMainThread());
-  nsIDocShell* shell = aDoc.GetDocShell();
+  nsIDocShell153* shell = aDoc.GetDocShell();
   if (!shell) {
     return false;
   }

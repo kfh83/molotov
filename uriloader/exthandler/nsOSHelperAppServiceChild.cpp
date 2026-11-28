@@ -34,7 +34,7 @@
 nsresult nsOSHelperAppServiceChild::ExternalProtocolHandlerExists(
     const char* aProtocolScheme, bool* aHandlerExists) {
   nsresult rv;
-  nsCOMPtr<nsIHandlerService> handlerSvc =
+  nsCOMPtr<nsIHandlerService153> handlerSvc =
       do_GetService(NS_HANDLERSERVICE_CONTRACTID, &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     LOG_ERR("nsOSHelperAppServiceChild error: no handler service");
@@ -62,7 +62,7 @@ NS_IMETHODIMP
 nsOSHelperAppServiceChild::GetApplicationDescription(const nsACString& aScheme,
                                                      nsAString& aRetVal) {
   nsresult rv;
-  nsCOMPtr<nsIHandlerService> handlerSvc =
+  nsCOMPtr<nsIHandlerService153> handlerSvc =
       do_GetService(NS_HANDLERSERVICE_CONTRACTID, &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     LOG_ERR("nsOSHelperAppServiceChild error: no handler service");
@@ -84,7 +84,7 @@ nsOSHelperAppServiceChild::GetMIMEInfoFromOS(const nsACString& aMIMEType,
                                              bool* aFound,
                                              nsIMIMEInfo** aMIMEInfo) {
   nsresult rv;
-  nsCOMPtr<nsIHandlerService> handlerSvc =
+  nsCOMPtr<nsIHandlerService153> handlerSvc =
       do_GetService(NS_HANDLERSERVICE_CONTRACTID, &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     LOG_ERR("nsOSHelperAppServiceChild error: no handler service");

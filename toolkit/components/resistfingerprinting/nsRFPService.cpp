@@ -2559,7 +2559,7 @@ static void MaybeCurrentCaller(nsACString& aFilename, uint32_t& aLineNum,
        event = event]() {
         ContentBlockingNotifier::OnEvent(
             channel, false,
-            nsIWebProgressListener::STATE_ALLOWED_CANVAS_FINGERPRINTING, origin,
+            nsIWebProgressListener153::STATE_ALLOWED_CANVAS_FINGERPRINTING, origin,
             Nothing(), Some(event));
       }));
 }
@@ -2610,7 +2610,7 @@ static void MaybeCurrentCaller(nsACString& aFilename, uint32_t& aLineNum,
 
   ContentBlockingNotifier::OnEvent(
       aChannel, false,
-      nsIWebProgressListener::STATE_ALLOWED_FONT_FINGERPRINTING, origin);
+      nsIWebProgressListener153::STATE_ALLOWED_FONT_FINGERPRINTING, origin);
 }
 
 /* static */

@@ -101,8 +101,14 @@ NS_IMETHODIMP LoadContextInfoFactory::Custom(
 NS_IMETHODIMP LoadContextInfoFactory::FromLoadContext(
     nsILoadContext* aLoadContext, bool aAnonymous,
     nsILoadContextInfo** _retval) {
+  // nsILoadContextInfoFactory is unchanged since 52, so script passes the 52
+  // nsILoadContext.
+  nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(aLoadContext);
+  if (aLoadContext && !loadContext) {
+    return NS_ERROR_INVALID_ARG;
+  }
   nsCOMPtr<nsILoadContextInfo> info =
-      GetLoadContextInfo(aLoadContext, aAnonymous);
+      GetLoadContextInfo(loadContext, aAnonymous);
   info.forget(_retval);
   return NS_OK;
 }
@@ -137,7 +143,7 @@ already_AddRefed<LoadContextInfo> GetLoadContextInfo(nsIChannel* aChannel) {
 }
 
 already_AddRefed<LoadContextInfo> GetLoadContextInfo(
-    nsILoadContext* aLoadContext, bool aIsAnonymous) {
+    nsILoadContext153* aLoadContext, bool aIsAnonymous) {
   if (!aLoadContext) {
     return MakeAndAddRef<LoadContextInfo>(aIsAnonymous, OriginAttributes());
   }
@@ -146,7 +152,7 @@ already_AddRefed<LoadContextInfo> GetLoadContextInfo(
   aLoadContext->GetOriginAttributes(oa);
 
 #ifdef DEBUG
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aLoadContext);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aLoadContext);
   if (!docShell ||
       nsDocShell::Cast(docShell)->GetBrowsingContext()->IsContent()) {
     MOZ_ASSERT(aLoadContext->UsePrivateBrowsing() == (oa.IsPrivateBrowsing()));
@@ -158,8 +164,8 @@ already_AddRefed<LoadContextInfo> GetLoadContextInfo(
 
 already_AddRefed<LoadContextInfo> GetLoadContextInfo(nsIDOMWindow* aWindow,
                                                      bool aIsAnonymous) {
-  nsCOMPtr<nsIWebNavigation> webNav = do_GetInterface(aWindow);
-  nsCOMPtr<nsILoadContext> loadContext = do_QueryInterface(webNav);
+  nsCOMPtr<nsIWebNavigation153> webNav = do_GetInterface(aWindow);
+  nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(webNav);
 
   return GetLoadContextInfo(loadContext, aIsAnonymous);
 }

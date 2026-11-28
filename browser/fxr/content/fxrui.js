@@ -206,7 +206,7 @@ function setupUrlBar() {
       if (PrivateBrowsingUtils.isWindowPrivate(window)) {
         flags |= Services.uriFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
       }
-      let { preferredURI } = Services.uriFixup.getFixupURIInfo(
+      let { preferredURI } = Services.uriFixup.getFixupURIInfo153(
         valueToFixUp,
         flags
       );

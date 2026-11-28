@@ -21,7 +21,7 @@ function test() {
 
   let prefs = Services.prefs.getBranch("browser.download.");
   let launcherDialog = Cc["@mozilla.org/helperapplauncherdialog;1"].getService(
-    Ci.nsIHelperAppLauncherDialog
+    Ci.nsIHelperAppLauncherDialog153
   );
   let tmpDir = FileUtils.getDir("TmpD", []);
   let dir1 = newDirectory();
@@ -72,7 +72,7 @@ function test() {
     MockFilePicker.setFiles([aFile]);
     MockFilePicker.displayDirectory = null;
 
-    launcher.saveDestinationAvailable = function (file) {
+    launcher.saveDestinationAvailable153 = function (file) {
       ok(!!file, "promptForSaveToFile correctly returned a file");
 
       // File picker should start with expected display dir.
@@ -94,7 +94,7 @@ function test() {
         "gDownloadLastDir should be the expected global last dir"
       );
 
-      launcher.saveDestinationAvailable = null;
+      launcher.saveDestinationAvailable153 = null;
       aWin.close();
       aCallback();
     };

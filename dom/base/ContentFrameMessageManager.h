@@ -31,7 +31,7 @@ class ContentFrameMessageManager : public DOMEventTargetHelper,
   NS_INLINE_DECL_STATIC_IID(NS_CONTENTFRAMEMESSAGEMANAGER_IID)
 
   virtual Nullable<WindowProxyHolder> GetContent(ErrorResult& aError) = 0;
-  virtual already_AddRefed<nsIDocShell> GetDocShell(ErrorResult& aError) = 0;
+  virtual already_AddRefed<nsIDocShell153> GetDocShell(ErrorResult& aError) = 0;
   virtual already_AddRefed<nsIEventTarget> GetTabEventTarget() = 0;
 
   nsFrameMessageManager* GetMessageManager() { return mMessageManager; }

@@ -6,7 +6,7 @@ export class SwitchDocumentDirectionChild extends JSWindowActorChild {
   receiveMessage(message) {
     if (message.name == "SwitchDocumentDirection") {
       let docShell = this.manager.browsingContext.docShell;
-      let document = docShell.QueryInterface(Ci.nsIWebNavigation).document;
+      let document = docShell.QueryInterface(Ci.nsIWebNavigation).document153;
       this.switchDocumentDirection(document);
     }
   }

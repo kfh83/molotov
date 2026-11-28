@@ -98,7 +98,7 @@ struct WorkerLoadInfoData {
 
     already_AddRefed<nsIBrowserChild> GetAnyLiveBrowserChild();
 
-    nsCOMPtr<nsILoadContext> mLoadContext;
+    nsCOMPtr<nsILoadContext153> mLoadContext;
     nsCOMPtr<nsIInterfaceRequestor> mOuterRequestor;
 
     // Array of weak references to nsIBrowserChild.  We do not want to keep

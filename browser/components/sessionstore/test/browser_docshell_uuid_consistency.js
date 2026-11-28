@@ -6,16 +6,16 @@ add_task(async function duplicateTab() {
 
   let historyID = tab.linkedBrowser.browsingContext.historyID;
   let shEntry =
-    tab.linkedBrowser.browsingContext.sessionHistory.getEntryAtIndex(0);
-  is(shEntry.docshellID.toString(), historyID.toString());
+    tab.linkedBrowser.browsingContext.sessionHistory.getEntryAtIndex153(0);
+  is(shEntry.docshellID153.toString(), historyID.toString());
 
   let tab2 = gBrowser.duplicateTab(tab);
   await BrowserTestUtils.browserLoaded(tab2.linkedBrowser);
 
   historyID = tab2.linkedBrowser.browsingContext.historyID;
   shEntry =
-    tab2.linkedBrowser.browsingContext.sessionHistory.getEntryAtIndex(0);
-  is(shEntry.docshellID.toString(), historyID.toString());
+    tab2.linkedBrowser.browsingContext.sessionHistory.getEntryAtIndex153(0);
+  is(shEntry.docshellID153.toString(), historyID.toString());
 
   BrowserTestUtils.removeTab(tab);
   BrowserTestUtils.removeTab(tab2);
@@ -30,7 +30,7 @@ add_task(async function contentToChromeNavigate() {
   let historyID = tab.linkedBrowser.browsingContext.historyID;
   let sh = tab.linkedBrowser.browsingContext.sessionHistory;
   is(sh.count, 1);
-  is(sh.getEntryAtIndex(0).docshellID.toString(), historyID.toString());
+  is(sh.getEntryAtIndex153(0).docshellID153.toString(), historyID.toString());
 
   // Force the browser to navigate to the chrome process.
   BrowserTestUtils.startLoadingURIString(tab.linkedBrowser, "about:config");
@@ -44,12 +44,12 @@ add_task(async function contentToChromeNavigate() {
 
   is(sh.count, 2);
   is(
-    sh.getEntryAtIndex(0).docshellID.toString(),
-    docShell.historyID.toString()
+    sh.getEntryAtIndex153(0).docshellID153.toString(),
+    docShell.historyID153.toString()
   );
   is(
-    sh.getEntryAtIndex(1).docshellID.toString(),
-    docShell.historyID.toString()
+    sh.getEntryAtIndex153(1).docshellID153.toString(),
+    docShell.historyID153.toString()
   );
 
   BrowserTestUtils.removeTab(tab);

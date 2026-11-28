@@ -198,7 +198,7 @@ void nsHTMLDocument::TryReloadCharset(nsIDocumentViewer* aViewer,
 }
 
 void nsHTMLDocument::TryUserForcedCharset(nsIDocumentViewer* aViewer,
-                                          nsIDocShell* aDocShell,
+                                          nsIDocShell153* aDocShell,
                                           int32_t& aCharsetSource,
                                           NotNull<const Encoding*>& aEncoding,
                                           bool& aForceAutoDetection) {
@@ -223,7 +223,7 @@ void nsHTMLDocument::TryUserForcedCharset(nsIDocumentViewer* aViewer,
   }
 }
 
-void nsHTMLDocument::TryParentCharset(nsIDocShell* aDocShell,
+void nsHTMLDocument::TryParentCharset(nsIDocShell153* aDocShell,
                                       int32_t& aCharsetSource,
                                       NotNull<const Encoding*>& aEncoding,
                                       bool& aForceAutoDetection) {
@@ -339,7 +339,7 @@ nsresult nsHTMLDocument::StartDocumentLoad(
     return rv;
   }
 
-  nsCOMPtr<nsIDocShell> docShell(do_QueryInterface(aContainer));
+  nsCOMPtr<nsIDocShell153> docShell(do_QueryInterface(aContainer));
 
   bool loadWithPrototype = false;
   RefPtr<nsHtml5Parser> html5Parser;
@@ -384,12 +384,12 @@ nsresult nsHTMLDocument::StartDocumentLoad(
   // in this block of code, if we get an error result, we return it
   // but if we get a null pointer, that's perfectly legal for parent
   // and parentViewer
-  nsCOMPtr<nsIDocShellTreeItem> parentAsItem;
+  nsCOMPtr<nsIDocShellTreeItem153> parentAsItem;
   if (docShell) {
     docShell->GetInProcessSameTypeParent(getter_AddRefs(parentAsItem));
   }
 
-  nsCOMPtr<nsIDocShell> parent(do_QueryInterface(parentAsItem));
+  nsCOMPtr<nsIDocShell153> parent(do_QueryInterface(parentAsItem));
   nsCOMPtr<nsIDocumentViewer> parentViewer;
   if (parent) {
     rv = parent->GetDocViewer(getter_AddRefs(parentViewer));

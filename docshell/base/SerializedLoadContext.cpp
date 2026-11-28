@@ -11,7 +11,7 @@
 
 namespace IPC {
 
-SerializedLoadContext::SerializedLoadContext(nsILoadContext* aLoadContext)
+SerializedLoadContext::SerializedLoadContext(nsILoadContext153* aLoadContext)
     : mIsContent(false),
       mUseRemoteTabs(false),
       mUseRemoteSubframes(false),
@@ -29,7 +29,7 @@ SerializedLoadContext::SerializedLoadContext(nsIChannel* aChannel)
     return;
   }
 
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(aChannel, loadContext);
   Init(loadContext);
 
@@ -54,14 +54,14 @@ SerializedLoadContext::SerializedLoadContext(nsIWebSocketChannel* aChannel)
       mUseRemoteTabs(false),
       mUseRemoteSubframes(false),
       mUseTrackingProtection(false) {
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   if (aChannel) {
     NS_QueryNotificationCallbacks(aChannel, loadContext);
   }
   Init(loadContext);
 }
 
-void SerializedLoadContext::Init(nsILoadContext* aLoadContext) {
+void SerializedLoadContext::Init(nsILoadContext153* aLoadContext) {
   if (aLoadContext) {
     mIsNotNull = true;
     mIsPrivateBitValid = true;

@@ -656,7 +656,7 @@ already_AddRefed<nsFrameSelection> PresShell::FrameSelection() {
 static uint32_t sNextPresShellId = 0;
 
 /* static */
-bool PresShell::AccessibleCaretEnabled(nsIDocShell* aDocShell) {
+bool PresShell::AccessibleCaretEnabled(nsIDocShell153* aDocShell) {
   // If the pref forces it on, then enable it.
   if (StaticPrefs::layout_accessiblecaret_enabled()) {
     return true;
@@ -921,7 +921,7 @@ void PresShell::Init(nsPresContext* aPresContext) {
     MaybeRecreateMobileViewportManager(false);
   }
 
-  if (nsCOMPtr<nsIDocShell> docShell = mPresContext->GetDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> docShell = mPresContext->GetDocShell()) {
     if (BrowsingContext* bc = docShell->GetBrowsingContext()) {
       mUnderHiddenEmbedderElement = bc->IsUnderHiddenEmbedderElement();
     }
@@ -1859,7 +1859,7 @@ nsresult PresShell::Initialize() {
     // Don't suppress painting if the document isn't loading. However,
     // the initial about:blank appears not to be loading, but we still
     // want to suppress painting.
-    nsIDocShell* docShell = mDocument->GetDocShell();
+    nsIDocShell153* docShell = mDocument->GetDocShell();
     if ((docShell &&
          !nsDocShell::Cast(docShell)
               ->HasStartedLoadingOtherThanInitialBlankURI() &&
@@ -4234,7 +4234,7 @@ bool PresShell::ScrollFrameIntoView(
         rect = rect.ScaleToOtherAppUnitsRoundOut(APD, parentAPD);
         rect += extraOffset;
       } else {
-        nsCOMPtr<nsIDocShell> docShell =
+        nsCOMPtr<nsIDocShell153> docShell =
             container->PresContext()->GetDocShell();
         if (BrowserChild* browserChild = BrowserChild::GetFrom(docShell)) {
           // Defer to the parent document if this is an out-of-process iframe.
@@ -4301,7 +4301,7 @@ nsresult PresShell::CaptureHistoryState(nsILayoutHistoryState** aState) {
   // content viewer's Hide() method...  by that point the docshell's
   // state could be wrong.  We should sort out a better ownership
   // model for the layout history state.
-  nsCOMPtr<nsIDocShell> docShell(mPresContext->GetDocShell());
+  nsCOMPtr<nsIDocShell153> docShell(mPresContext->GetDocShell());
   if (!docShell) {
     return NS_ERROR_FAILURE;
   }
@@ -5754,7 +5754,7 @@ bool PresShell::IsTransparentContainerElement() const {
     return true;
   }
 
-  nsIDocShell* docShell = pc->GetDocShell();
+  nsIDocShell153* docShell = pc->GetDocShell();
   if (!docShell) {
     return false;
   }
@@ -7034,7 +7034,7 @@ already_AddRefed<PresShell> PresShell::GetParentPresShellForEventHandling() {
     parentBC = bc->GetParent();
   }
 
-  RefPtr<nsIDocShell> parentDocShell =
+  RefPtr<nsIDocShell153> parentDocShell =
       parentBC ? parentBC->GetDocShell() : nullptr;
   if (!parentDocShell) {
     return nullptr;
@@ -9156,21 +9156,21 @@ Document* PresShell::GetPrimaryContentDocument() {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> shellAsTreeItem = context->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> shellAsTreeItem = context->GetDocShell();
   if (!shellAsTreeItem) {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> owner;
+  nsCOMPtr<nsIDocShellTreeOwner153> owner;
   shellAsTreeItem->GetTreeOwner(getter_AddRefs(owner));
   if (!owner) {
     return nullptr;
   }
 
   // now get the primary content shell (active tab)
-  nsCOMPtr<nsIDocShellTreeItem> item;
+  nsCOMPtr<nsIDocShellTreeItem153> item;
   owner->GetPrimaryContentShell(getter_AddRefs(item));
-  nsCOMPtr<nsIDocShell> childDocShell = do_QueryInterface(item);
+  nsCOMPtr<nsIDocShell153> childDocShell = do_QueryInterface(item);
   if (!childDocShell) {
     return nullptr;
   }
@@ -10665,7 +10665,7 @@ void PresShell::DidDoReflow(bool aInterruptible) {
   {
     nsAutoScriptBlocker scriptBlocker;
     AutoAssertNoFlush noReentrantFlush(*this);
-    if (nsCOMPtr<nsIDocShell> docShell = mPresContext->GetDocShell()) {
+    if (nsCOMPtr<nsIDocShell153> docShell = mPresContext->GetDocShell()) {
       DOMHighResTimeStamp now = GetPerformanceNowUnclamped();
       docShell->NotifyReflowObservers(aInterruptible, mLastReflowStart, now);
     }
@@ -12238,7 +12238,7 @@ void PresShell::MarkStickyFramesForReflow() {
   ssc->MarkFramesForReflow();
 }
 
-static void AppendSubtree(nsIDocShell* aDocShell,
+static void AppendSubtree(nsIDocShell153* aDocShell,
                           nsTArray<nsCOMPtr<nsIDocumentViewer>>& aArray) {
   if (nsCOMPtr<nsIDocumentViewer> viewer = aDocShell->GetDocViewer()) {
     aArray.AppendElement(viewer);
@@ -12246,10 +12246,10 @@ static void AppendSubtree(nsIDocShell* aDocShell,
 
   int32_t n = aDocShell->GetInProcessChildCount();
   for (int32_t i = 0; i < n; i++) {
-    nsCOMPtr<nsIDocShellTreeItem> childItem;
+    nsCOMPtr<nsIDocShellTreeItem153> childItem;
     aDocShell->GetInProcessChildAt(i, getter_AddRefs(childItem));
     if (childItem) {
-      nsCOMPtr<nsIDocShell> child(do_QueryInterface(childItem));
+      nsCOMPtr<nsIDocShell153> child(do_QueryInterface(childItem));
       AppendSubtree(child, aArray);
     }
   }
@@ -12268,7 +12268,7 @@ void PresShell::MaybeReflowForInflationScreenSizeChange() {
   if (!changed) {
     return;
   }
-  if (nsCOMPtr<nsIDocShell> docShell = pc->GetDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> docShell = pc->GetDocShell()) {
     nsTArray<nsCOMPtr<nsIDocumentViewer>> array;
     AppendSubtree(docShell, array);
     for (uint32_t i = 0, iEnd = array.Length(); i < iEnd; ++i) {

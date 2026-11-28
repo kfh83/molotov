@@ -86,7 +86,7 @@ ContentAreaDropListener.prototype = {
             // A line only counts as a URI if it fixes up to one without falling
             // back to a keyword search. Otherwise a bare word would be taken
             // for a URI, dropping the surrounding text instead of searching it.
-            let info = Services.uriFixup.getFixupURIInfo(line, flags);
+            let info = Services.uriFixup.getFixupURIInfo153(line, flags);
             if (info.fixedURI && !info.keywordProviderId) {
               // Use the original line here, and let the caller decide
               // whether to perform fixup or not.
@@ -154,7 +154,7 @@ ContentAreaDropListener.prototype = {
     let fixupFlags =
       Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS |
       Ci.nsIURIFixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP;
-    let info = Services.uriFixup.getFixupURIInfo(uriString, fixupFlags);
+    let info = Services.uriFixup.getFixupURIInfo153(uriString, fixupFlags);
     if (!info.fixedURI || info.keywordProviderId) {
       // Loading a keyword search should always be fine for all cases.
       return uriString;

@@ -26,8 +26,8 @@ class nsIBaseWindow;
 class nsIChannel;
 class nsIContent;
 class nsIContentSecurityPolicy;
-class nsIDocShell;
-class nsIDocShellTreeOwner;
+class nsIDocShell153;
+class nsIDocShellTreeOwner153;
 class nsDocShellLoadState;
 class nsIPolicyContainer;
 class nsIPrincipal;
@@ -406,7 +406,7 @@ class nsPIDOMWindowInner : public mozIDOMWindow {
   /**
    * Get the docshell in this window.
    */
-  inline nsIDocShell* GetDocShell() const;
+  inline nsIDocShell153* GetDocShell() const;
 
   /**
    * Get the browsing context in this window.
@@ -891,7 +891,7 @@ class nsPIDOMWindowOuter : public mozIDOMWindowProxy {
   /**
    * Get the docshell in this window.
    */
-  inline nsIDocShell* GetDocShell() const;
+  inline nsIDocShell153* GetDocShell() const;
 
   /**
    * Get the browsing context in this window.
@@ -1106,7 +1106,7 @@ class nsPIDOMWindowOuter : public mozIDOMWindowProxy {
 
   mozilla::dom::DocGroup* GetDocGroup() const;
 
-  already_AddRefed<nsIDocShellTreeOwner> GetTreeOwner();
+  already_AddRefed<nsIDocShellTreeOwner153> GetTreeOwner();
   already_AddRefed<nsIBaseWindow> GetTreeOwnerWindow();
   already_AddRefed<nsIWebBrowserChrome> GetWebBrowserChrome();
 
@@ -1134,7 +1134,7 @@ class nsPIDOMWindowOuter : public mozIDOMWindowProxy {
   nsCOMPtr<mozilla::dom::Element> mFrameElement;
 
   // These references are used by nsGlobalWindow.
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
   RefPtr<mozilla::dom::BrowsingContext> mBrowsingContext;
 
   uint32_t mModalStateDepth;

@@ -76,7 +76,7 @@ export class BackgroundThumbnailsChild extends JSWindowActorChild {
           // Some URIs like external protocols don't necessarily stop the
           // ongoing network activity. See also bug 1917863.
           docShell.stop(Ci.nsIWebNavigation.STOP_ALL);
-          docShell.loadURI(
+          docShell.loadURI153(
             Services.io.newURI(message.data.url),
             loadURIOptions
           );

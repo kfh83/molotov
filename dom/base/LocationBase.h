@@ -8,7 +8,7 @@
 #include "mozilla/dom/NavigationBinding.h"
 #include "nsStringFwd.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 class nsIPrincipal;
 class nsIURI;
 class nsDocShellLoadState;
@@ -34,7 +34,7 @@ class LocationBase {
 
  protected:
   virtual BrowsingContext* GetBrowsingContext() = 0;
-  virtual nsIDocShell* GetDocShell() = 0;
+  virtual nsIDocShell153* GetDocShell() = 0;
 
   void Navigate(nsIURI* aURI, nsIPrincipal& aSubjectPrincipal, ErrorResult& aRv,
                 NavigationHistoryBehavior aHistoryHandling =

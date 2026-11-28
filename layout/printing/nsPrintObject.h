@@ -27,7 +27,7 @@ class nsPrintObject final {
    * If aParent is nullptr (default), then this instance will be initialized as
    * a "root" nsPrintObject.  Otherwise, this will be a "nested" nsPrintObject.
    */
-  nsPrintObject(nsIDocShell& aDocShell, mozilla::dom::Document& aDoc,
+  nsPrintObject(nsIDocShell153& aDocShell, mozilla::dom::Document& aDoc,
                 nsPrintObject* aParent = nullptr);
   ~nsPrintObject();
 
@@ -49,8 +49,8 @@ class nsPrintObject final {
   bool HasSelection() const;
 
   // Data Members
-  nsCOMPtr<nsIDocShell> mDocShell;
-  nsCOMPtr<nsIDocShellTreeOwner> mTreeOwner;
+  nsCOMPtr<nsIDocShell153> mDocShell;
+  nsCOMPtr<nsIDocShellTreeOwner153> mTreeOwner;
   RefPtr<mozilla::dom::Document> mDocument;
 
   RefPtr<nsPresContext> mPresContext;

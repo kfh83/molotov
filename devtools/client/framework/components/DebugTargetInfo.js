@@ -176,7 +176,7 @@ class DebugTargetInfo extends PureComponent {
     try {
       // Get the URL from the fixup service:
       const flags = Services.uriFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS;
-      const uriInfo = Services.uriFixup.getFixupURIInfo(url, flags);
+      const uriInfo = Services.uriFixup.getFixupURIInfo153(url, flags);
       url = uriInfo.fixedURI.spec;
     } catch (ex) {
       // The getFixupURIInfo service will throw an error if a malformed URI is

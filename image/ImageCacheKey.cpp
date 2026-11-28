@@ -103,22 +103,22 @@ void* ImageCacheKey::GetSpecialCaseDocumentToken(Document* aDocument) {
 }
 
 /* static */
-nsIDocShell::AppType ImageCacheKey::GetAppType(Document* aDocument) {
+nsIDocShell153::AppType ImageCacheKey::GetAppType(Document* aDocument) {
   if (!aDocument) {
-    return nsIDocShell::APP_TYPE_UNKNOWN;
+    return nsIDocShell153::APP_TYPE_UNKNOWN;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> dsti = aDocument->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> dsti = aDocument->GetDocShell();
   if (!dsti) {
-    return nsIDocShell::APP_TYPE_UNKNOWN;
+    return nsIDocShell153::APP_TYPE_UNKNOWN;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> root;
+  nsCOMPtr<nsIDocShellTreeItem153> root;
   dsti->GetInProcessRootTreeItem(getter_AddRefs(root));
-  if (nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(root)) {
+  if (nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(root)) {
     return docShell->GetAppType();
   }
-  return nsIDocShell::APP_TYPE_UNKNOWN;
+  return nsIDocShell153::APP_TYPE_UNKNOWN;
 }
 
 }  // namespace image

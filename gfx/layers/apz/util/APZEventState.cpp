@@ -458,7 +458,7 @@ void APZEventState::ProcessAPZStateChange(ViewID aViewId,
 
       nsIContent* content = nsLayoutUtils::FindContentFor(aViewId);
       dom::Document* doc = content ? content->GetComposedDoc() : nullptr;
-      nsCOMPtr<nsIDocShell> docshell(doc ? doc->GetDocShell() : nullptr);
+      nsCOMPtr<nsIDocShell153> docshell(doc ? doc->GetDocShell() : nullptr);
       if (docshell && sf) {
         nsDocShell* nsdocshell = static_cast<nsDocShell*>(docshell.get());
         nsdocshell->NotifyAsyncPanZoomStarted();
@@ -474,7 +474,7 @@ void APZEventState::ProcessAPZStateChange(ViewID aViewId,
 
       nsIContent* content = nsLayoutUtils::FindContentFor(aViewId);
       dom::Document* doc = content ? content->GetComposedDoc() : nullptr;
-      nsCOMPtr<nsIDocShell> docshell(doc ? doc->GetDocShell() : nullptr);
+      nsCOMPtr<nsIDocShell153> docshell(doc ? doc->GetDocShell() : nullptr);
       if (docshell && sf) {
         nsDocShell* nsdocshell = static_cast<nsDocShell*>(docshell.get());
         nsdocshell->NotifyAsyncPanZoomStopped();

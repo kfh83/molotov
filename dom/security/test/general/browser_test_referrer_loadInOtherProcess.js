@@ -29,7 +29,7 @@ var checkResult = async function (isRemote, browserKey, uri) {
   );
 
   let sessionHistory = gBrowser.selectedBrowser.browsingContext.sessionHistory;
-  let entry = sessionHistory.getEntryAtIndex(sessionHistory.count - 1);
+  let entry = sessionHistory.getEntryAtIndex153(sessionHistory.count - 1);
   let args = { uri, referrerInfo: deReferrerInfo, isRemote };
   Assert.equal(entry.URI.spec, args.uri, "Uri should be correct");
 
@@ -68,7 +68,7 @@ var waitForLoad = async function (uri) {
     triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     referrerInfo,
   };
-  gBrowser.selectedBrowser.webNavigation.loadURI(
+  gBrowser.selectedBrowser.webNavigation.loadURI153(
     Services.io.newURI(uri),
     loadURIOptions
   );

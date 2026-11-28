@@ -429,7 +429,7 @@ nsresult nsDocumentOpenInfo::DispatchContent(nsIRequest* request) {
 
   // Ignore the Content-Disposition header if we're loading a PDF or Image
   // subresource within an object/embed element.
-  if (forceExternalHandling && (mFlags & nsIURILoader::IS_OBJECT_EMBED) &&
+  if (forceExternalHandling && (mFlags & nsIURILoader153::IS_OBJECT_EMBED) &&
       (imgLoader::SupportImageWithMimeType(mContentType) ||
        IsContentPDF(aChannel, mContentType))) {
     LOG(("Handling pdf/image MIME internally for object/embed element"));
@@ -589,7 +589,7 @@ nsresult nsDocumentOpenInfo::DispatchContent(nsIRequest* request) {
   // the helper app service.
   //
 
-  nsCOMPtr<nsIExternalHelperAppService> helperAppService =
+  nsCOMPtr<nsIExternalHelperAppService153> helperAppService =
       do_GetService(NS_EXTERNALHELPERAPPSERVICE_CONTRACTID, &rv);
   if (helperAppService) {
     LOG(("  Passing load off to helper app service"));
@@ -620,7 +620,7 @@ nsresult nsDocumentOpenInfo::DispatchContent(nsIRequest* request) {
 }
 
 nsresult nsDocumentOpenInfo::TryExternalHelperApp(
-    nsIExternalHelperAppService* aHelperAppService, nsIChannel* aChannel) {
+    nsIExternalHelperAppService153* aHelperAppService, nsIChannel* aChannel) {
   nsCOMPtr<nsIStreamListener> listener;
   nsresult rv = aHelperAppService->DoContent(mContentType, aChannel,
                                              m_originalContext, false, nullptr,
@@ -842,6 +842,7 @@ NS_IMPL_RELEASE(nsURILoader)
 NS_INTERFACE_MAP_BEGIN(nsURILoader)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIURILoader)
   NS_INTERFACE_MAP_ENTRY(nsIURILoader)
+  NS_INTERFACE_MAP_ENTRY(nsIURILoader153)
 NS_INTERFACE_MAP_END
 
 NS_IMETHODIMP nsURILoader::RegisterContentListener(
@@ -916,6 +917,24 @@ nsresult nsURILoader::OpenChannel(nsIChannel* channel, uint32_t aFlags,
     nsAutoCString spec;
     uri->GetAsciiSpec(spec);
     LOG(("nsURILoader::OpenChannel for %s", spec.get()));
+  }
+
+  // Let the window context's uriListener know that the open is starting.  This
+  // gives that window a chance to abort the load process.
+  nsCOMPtr<nsIURIContentListener> winContextListener(
+      do_GetInterface(aWindowContext));
+  if (winContextListener) {
+    nsCOMPtr<nsIURI> uri;
+    channel->GetURI(getter_AddRefs(uri));
+    if (uri) {
+      bool doAbort = false;
+      winContextListener->OnStartURIOpen(uri, &doAbort);
+
+      if (doAbort) {
+        LOG(("  OnStartURIOpen aborted load"));
+        return NS_ERROR_WONT_HANDLE_CONTENT;
+      }
+    }
   }
 
   // we need to create a DocumentOpenInfo object which will go ahead and open

@@ -13,7 +13,7 @@ add_task(async function test_partitioned_principal_to_inherit() {
 
   // Get the last entry in the session history.
   let sh = browser.browsingContext.sessionHistory;
-  let entry = sh.getEntryAtIndex(sh.count - 1);
+  let entry = sh.getEntryAtIndex153(sh.count - 1);
   let partitionedPrincipalToInherit = entry.partitionedPrincipalToInherit;
 
   // Check that the partitioned principal to inherit is properly set.
@@ -48,7 +48,7 @@ add_task(async function test_partitioned_Principal_to_inherit_in_iframe() {
 
   // Get the last child entry in the session history for the same-origin iframe.
   let sh = browser.browsingContext.sessionHistory;
-  let entry = sh.getEntryAtIndex(sh.count - 1);
+  let entry = sh.getEntryAtIndex153(sh.count - 1);
   let childEntry = entry.GetChildAt(entry.childCount - 1);
   let partitionedPrincipalToInherit = childEntry.partitionedPrincipalToInherit;
 
@@ -77,7 +77,7 @@ add_task(async function test_partitioned_Principal_to_inherit_in_iframe() {
   });
 
   // Get the last child entry in the session history for the cross-site iframe.
-  entry = sh.getEntryAtIndex(sh.count - 1);
+  entry = sh.getEntryAtIndex153(sh.count - 1);
   childEntry = entry.GetChildAt(entry.childCount - 1);
   partitionedPrincipalToInherit = childEntry.partitionedPrincipalToInherit;
 
@@ -128,7 +128,7 @@ add_task(async function test_partitioned_Principal_to_inherit_in_ABA_iframe() {
 
   // Get the last child entry in the session history for the same-origin iframe.
   let sh = browser.browsingContext.sessionHistory;
-  let entry = sh.getEntryAtIndex(sh.count - 1);
+  let entry = sh.getEntryAtIndex153(sh.count - 1);
   let childEntry = entry.GetChildAt(entry.childCount - 1);
   let nestedChildEntry = childEntry.GetChildAt(childEntry.childCount - 1);
   let partitionedPrincipalToInherit =

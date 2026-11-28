@@ -238,7 +238,10 @@ export var NetworkHelper = {
    */
   getTopFrameForRequest(request) {
     try {
-      return this.getRequestLoadContext(request).topFrameElement;
+      // A browsing context answers through WebIDL, other load contexts
+      // through the 153 nsILoadContext.
+      const loadContext = this.getRequestLoadContext(request);
+      return loadContext.topFrameElement153 ?? loadContext.topFrameElement;
     } catch (ex) {
       // request loadContext is not always available.
     }

@@ -50,7 +50,7 @@ class nsIArray;
 class nsIBaseWindow;
 class nsIContent;
 class nsICSSDeclaration;
-class nsIDocShellTreeOwner;
+class nsIDocShellTreeOwner153;
 class nsIDOMWindowUtils153;
 class nsIControllers;
 class nsIPrintSettings;
@@ -568,7 +568,7 @@ class nsGlobalWindowOuter final : public mozilla::dom::EventTarget,
   MOZ_CAN_RUN_SCRIPT mozilla::dom::Nullable<mozilla::dom::WindowProxyHolder>
   Print(nsIPrintSettings*,
         mozilla::layout::RemotePrintJobChild* aRemotePrintJob,
-        nsIWebProgressListener*, nsIDocShell*, IsPreview, IsForWindowDotPrint,
+        nsIWebProgressListener*, nsIDocShell153*, IsPreview, IsForWindowDotPrint,
         PrintPreviewResolver&&, RefPtr<mozilla::dom::BrowsingContext>*,
         mozilla::ErrorResult&);
   mozilla::dom::Selection* GetSelectionOuter();

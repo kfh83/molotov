@@ -198,7 +198,7 @@ nsTransferable::nsTransferable()
 nsTransferable::~nsTransferable() = default;
 
 NS_IMETHODIMP
-nsTransferable::Init(nsILoadContext* aContext) {
+nsTransferable::Init(nsILoadContext153* aContext) {
   MOZ_ASSERT(!mInitialized);
 
   if (aContext) {

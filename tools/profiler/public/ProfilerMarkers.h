@@ -40,13 +40,13 @@
 #include "nsFmtString.h"
 #include "ETWTools.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 
 namespace geckoprofiler::markers::detail {
 // Please do not use anything from the detail namespace outside the profiler.
 
 mozilla::Maybe<uint64_t> profiler_get_inner_window_id_from_docshell(
-    nsIDocShell* aDocshell);
+    nsIDocShell153* aDocshell);
 
 }  // namespace geckoprofiler::markers::detail
 
@@ -56,7 +56,7 @@ mozilla::Maybe<uint64_t> profiler_get_inner_window_id_from_docshell(
 // available in the call site, please use them. Use this function as a last
 // resort.
 inline mozilla::MarkerInnerWindowId MarkerInnerWindowIdFromDocShell(
-    nsIDocShell* aDocshell) {
+    nsIDocShell153* aDocshell) {
   mozilla::Maybe<uint64_t> id = geckoprofiler::markers::detail::
       profiler_get_inner_window_id_from_docshell(aDocshell);
   if (!id) {

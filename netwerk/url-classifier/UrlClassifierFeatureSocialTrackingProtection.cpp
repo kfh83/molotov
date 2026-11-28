@@ -166,8 +166,8 @@ UrlClassifierFeatureSocialTrackingProtection::ProcessChannel(
   ChannelBlockDecision decision;
   nsresult rv = ChannelClassifierUtils::MaybeBlockChannel(
       aChannel, mName, list, NS_ERROR_SOCIALTRACKING_URI,
-      nsIWebProgressListener::STATE_REPLACED_TRACKING_CONTENT,
-      nsIWebProgressListener::STATE_ALLOWED_TRACKING_CONTENT, &decision);
+      nsIWebProgressListener153::STATE_REPLACED_TRACKING_CONTENT,
+      nsIWebProgressListener153::STATE_ALLOWED_TRACKING_CONTENT, &decision);
   *aShouldContinue = (decision != ChannelBlockDecision::Blocked);
   return rv;
 }

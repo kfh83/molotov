@@ -274,7 +274,7 @@ nsresult XMLDocument::StartDocumentLoad(
 
   nsCOMPtr<nsIXMLContentSink> sink;
 
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
   if (aContainer) {
     docShell = do_QueryInterface(aContainer);
     NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);

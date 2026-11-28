@@ -359,8 +359,8 @@ DocManager::OnStateChange(nsIWebProgress* aWebProgress, nsIRequest* aRequest,
   DocAccessible* docAcc = GetExistingDocAccessible(document);
   if (!docAcc) return NS_OK;
 
-  nsCOMPtr<nsIWebNavigation> webNav(do_GetInterface(DOMWindow));
-  nsCOMPtr<nsIDocShell> docShell(do_QueryInterface(webNav));
+  nsCOMPtr<nsIWebNavigation153> webNav(do_GetInterface(DOMWindow));
+  nsCOMPtr<nsIDocShell153> docShell(do_QueryInterface(webNav));
   NS_ENSURE_STATE(docShell);
 
   bool isReloading = false;
@@ -562,7 +562,7 @@ DocAccessible* DocManager::CreateDocOrRootAccessible(Document* aDocument,
     }
   }
 
-  nsIDocShell* docShell = aDocument->GetDocShell();
+  nsIDocShell153* docShell = aDocument->GetDocShell();
   if (!docShell || docShell->IsInvisible()) {
     return nullptr;
   }

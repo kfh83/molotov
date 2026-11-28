@@ -8,7 +8,7 @@
 #include "nsTArray.h"
 
 class nsDocShell;
-class nsIDocShell;
+class nsIDocShell153;
 
 class MOZ_STACK_CLASS nsDocShellEnumerator {
  public:
@@ -18,13 +18,13 @@ class MOZ_STACK_CLASS nsDocShellEnumerator {
                        nsDocShell& aRootItem);
 
  public:
-  nsresult BuildDocShellArray(nsTArray<RefPtr<nsIDocShell>>& aItemArray);
+  nsresult BuildDocShellArray(nsTArray<RefPtr<nsIDocShell153>>& aItemArray);
 
  private:
   nsresult BuildArrayRecursiveForwards(
-      nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell>>& aItemArray);
+      nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell153>>& aItemArray);
   nsresult BuildArrayRecursiveBackwards(
-      nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell>>& aItemArray);
+      nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell153>>& aItemArray);
 
  private:
   const RefPtr<nsDocShell> mRootItem;

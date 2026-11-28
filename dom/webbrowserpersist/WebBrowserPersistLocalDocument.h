@@ -13,7 +13,7 @@
 #include "nsIWebBrowserPersistDocument.h"
 
 class nsIDocumentEncoder153;
-class nsISHEntry;
+class nsISHEntry153;
 
 namespace mozilla {
 

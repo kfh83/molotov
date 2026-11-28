@@ -167,10 +167,10 @@ static StorageAccess InternalStorageAllowedCheck(
     uint32_t rejectedReason = aRejectedReason;
     if (aRejectedReason ==
             static_cast<uint32_t>(
-                nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN) &&
+                nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN) &&
         nsContentUtils::IsThirdPartyTrackingResourceWindow(aWindow)) {
       rejectedReason =
-          nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER;
+          nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER;
     }
 
     ContentBlockingNotifier::OnDecision(
@@ -196,9 +196,9 @@ static StorageAccess InternalStorageAllowedCheck(
         classifiedChannel->IsThirdPartyTrackingResource() &&
         aRejectedReason ==
             static_cast<uint32_t>(
-                nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN)) {
+                nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN)) {
       rejectedReason =
-          nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER;
+          nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER;
     }
 
     ContentBlockingNotifier::OnDecision(
@@ -224,17 +224,17 @@ static StorageAccess InternalStorageAllowedCheck(
   //      partitioned tracker only. This was never shipped.
   if (aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER) ||
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER) ||
       aRejectedReason ==
           static_cast<uint32_t>(
-              nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER)) {
+              nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER)) {
     return StorageAccess::ePartitionTrackersOrDeny;
   }
 
   // We want to have a partitioned storage for all third parties.
   if (aRejectedReason ==
       static_cast<uint32_t>(
-          nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN)) {
+          nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN)) {
     return StorageAccess::ePartitionForeignOrDeny;
   }
 
@@ -394,13 +394,13 @@ bool ShouldPartitionStorage(StorageAccess aAccess) {
 bool ShouldPartitionStorage(uint32_t aRejectedReason) {
   return aRejectedReason ==
              static_cast<uint32_t>(
-                 nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER) ||
+                 nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER) ||
          aRejectedReason ==
              static_cast<uint32_t>(
-                 nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
+                 nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER) ||
          aRejectedReason ==
              static_cast<uint32_t>(
-                 nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN);
+                 nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN);
 }
 
 bool StoragePartitioningEnabled(StorageAccess aAccess,
@@ -414,7 +414,7 @@ bool StoragePartitioningEnabled(uint32_t aRejectedReason,
                                 nsICookieJarSettings* aCookieJarSettings) {
   return aRejectedReason ==
              static_cast<uint32_t>(
-                 nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN) &&
+                 nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN) &&
          aCookieJarSettings->GetCookieBehavior() ==
              nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
 }
@@ -512,7 +512,7 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
     }
 
     *aRejectedReason =
-        nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION;
+        nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION;
     return false;
   }
 
@@ -528,7 +528,7 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
 
   if (behavior == nsICookieService::BEHAVIOR_REJECT) {
     LOG(("The cookie behavior pref mandates rejecting all cookies!"));
-    *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL;
+    *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL;
     return false;
   }
 
@@ -553,7 +553,7 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
     // we change the meaning of BEHAVIOR_LIMIT_FOREIGN to be one which makes
     // sense for non-cookie storage types, this may change.
     LOG(("Nothing more to do due to the behavior code %d", int(behavior)));
-    *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN;
+    *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN;
     return false;
   }
 
@@ -566,7 +566,7 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
              behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
 
   uint32_t blockedReason =
-      nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER;
+      nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER;
 
   if (behavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER) {
     if (!nsContentUtils::IsThirdPartyTrackingResourceWindow(aWindow)) {
@@ -582,7 +582,7 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
       if (classificationFlags & nsIClassifiedChannel::ClassificationFlags::
                                     CLASSIFIED_SOCIALTRACKING) {
         blockedReason =
-            nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
+            nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
       }
     }
   } else if (behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) {
@@ -590,7 +590,7 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
         AntiTrackingUtils::IsThirdPartyWindow(aWindow, aURI)) {
       LOG(("We're in the third-party context, storage should be partitioned"));
       // fall through, but remember that we're partitioning.
-      blockedReason = nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN;
+      blockedReason = nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN;
     } else {
       LOG(("Our window isn't a third-party window, storage is allowed"));
       return true;
@@ -685,7 +685,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
     }
 
     *aRejectedReason =
-        nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION;
+        nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION;
     return false;
   }
 
@@ -708,7 +708,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
 
   if (behavior == nsICookieService::BEHAVIOR_REJECT) {
     LOG(("The cookie behavior pref mandates rejecting all cookies!"));
-    *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL;
+    *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL;
     return false;
   }
 
@@ -737,7 +737,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
     // we change the meaning of BEHAVIOR_LIMIT_FOREIGN to be one which makes
     // sense for non-cookie storage types, this may change.
     LOG(("Nothing more to do due to the behavior code %d", int(behavior)));
-    *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN;
+    *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN;
     return false;
   }
 
@@ -751,7 +751,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
              behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
 
   uint32_t blockedReason =
-      nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER;
+      nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER;
 
   // Not a tracker.
   nsCOMPtr<nsIClassifiedChannel> classifiedChannel =
@@ -768,7 +768,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
       if (classificationFlags & nsIClassifiedChannel::ClassificationFlags::
                                     CLASSIFIED_SOCIALTRACKING) {
         blockedReason =
-            nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
+            nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
       }
     }
   } else if (behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) {
@@ -777,7 +777,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
         AntiTrackingUtils::IsThirdPartyChannel(aChannel)) {
       LOG(("We're in the third-party context, storage should be partitioned"));
       // fall through but remember that we're partitioning.
-      blockedReason = nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN;
+      blockedReason = nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_FOREIGN;
     } else {
       LOG(("Our channel isn't a third-party channel, storage is allowed"));
       return true;

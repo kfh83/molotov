@@ -382,6 +382,7 @@ async function waitUntilURL(browser, predicate) {
   const listener = {
     QueryInterface: ChromeUtils.generateQI([
       "nsIWebProgressListener",
+      "nsIWebProgressListener153",
       "nsISupportsWeakReference",
     ]),
 

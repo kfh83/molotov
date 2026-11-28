@@ -2325,7 +2325,7 @@ EditorBase::SafeToInsertData EditorBase::IsSafeToInsertData(
   RefPtr<Document> destdoc = GetDocument();
   NS_ASSERTION(destdoc, "Where is our destination doc?");
 
-  nsIDocShell* docShell = nullptr;
+  nsIDocShell153* docShell = nullptr;
   if (RefPtr<BrowsingContext> bc = destdoc->GetBrowsingContext()) {
     RefPtr<BrowsingContext> root = bc->Top();
     MOZ_ASSERT(root, "root should not be null");
@@ -2334,7 +2334,7 @@ EditorBase::SafeToInsertData EditorBase::IsSafeToInsertData(
   }
 
   bool isSafe =
-      docShell && docShell->GetAppType() == nsIDocShell::APP_TYPE_EDITOR;
+      docShell && docShell->GetAppType() == nsIDocShell153::APP_TYPE_EDITOR;
 
   if (!isSafe && aSourcePrincipal) {
     nsIPrincipal* destPrincipal = destdoc->NodePrincipal();

@@ -8,7 +8,7 @@
 #include "nsILoadContextInfo.h"
 
 class nsIChannel;
-class nsILoadContext;
+class nsILoadContext153;
 
 namespace mozilla {
 namespace net {
@@ -39,7 +39,7 @@ class LoadContextInfoFactory : public nsILoadContextInfoFactory {
 already_AddRefed<LoadContextInfo> GetLoadContextInfo(nsIChannel* aChannel);
 
 already_AddRefed<LoadContextInfo> GetLoadContextInfo(
-    nsILoadContext* aLoadContext, bool aIsAnonymous);
+    nsILoadContext153* aLoadContext, bool aIsAnonymous);
 
 already_AddRefed<LoadContextInfo> GetLoadContextInfo(nsIDOMWindow* aWindow,
                                                      bool aIsAnonymous);

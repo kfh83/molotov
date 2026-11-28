@@ -2742,7 +2742,7 @@ bool nsContentUtils::ShouldResistFingerprinting(CallerType aCallerType,
 }
 
 /* static */
-bool nsContentUtils::ShouldResistFingerprinting(nsIDocShell* aDocShell,
+bool nsContentUtils::ShouldResistFingerprinting(nsIDocShell153* aDocShell,
                                                 RFPTarget aTarget) {
   if (!aDocShell) {
     MOZ_LOG(nsContentUtils::ResistFingerprintingLog(), LogLevel::Info,
@@ -4919,7 +4919,7 @@ bool nsContentUtils::IsInPrivateBrowsing(nsILoadGroup* aLoadGroup) {
   nsCOMPtr<nsIInterfaceRequestor> callbacks;
   aLoadGroup->GetNotificationCallbacks(getter_AddRefs(callbacks));
   if (callbacks) {
-    nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(callbacks);
+    nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(callbacks);
     isPrivate = loadContext && loadContext->UsePrivateBrowsing();
   }
   return isPrivate;
@@ -7395,7 +7395,7 @@ void nsContentUtils::HidePopupsInDocument(Document* aDocument) {
   if (!pm || !aDocument) {
     return;
   }
-  nsCOMPtr<nsIDocShellTreeItem> docShellToHide = aDocument->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> docShellToHide = aDocument->GetDocShell();
   if (docShellToHide) {
     pm->HidePopupsInDocShell(docShellToHide);
   }
@@ -8098,11 +8098,11 @@ void nsContentUtils::FlushLayoutForTree(nsPIDOMWindowOuter* aWindow) {
     doc->FlushPendingNotifications(FlushType::Layout);
   }
 
-  if (nsCOMPtr<nsIDocShell> docShell = aWindow->GetDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell()) {
     int32_t i = 0, i_end;
     docShell->GetInProcessChildCount(&i_end);
     for (; i < i_end; ++i) {
-      nsCOMPtr<nsIDocShellTreeItem> item;
+      nsCOMPtr<nsIDocShellTreeItem153> item;
       if (docShell->GetInProcessChildAt(i, getter_AddRefs(item)) == NS_OK &&
           item) {
         if (nsCOMPtr<nsPIDOMWindowOuter> win = item->GetWindow()) {
@@ -8159,17 +8159,17 @@ PresShell* nsContentUtils::FindPresShellForDocument(const Document* aDocument) {
     return presShell;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> docShellTreeItem = doc->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> docShellTreeItem = doc->GetDocShell();
   while (docShellTreeItem) {
     // We may be in a display:none subdocument, or we may not have a presshell
     // created yet.
     // Walk the docshell tree to find the nearest container that has a
     // presshell, and return that.
-    nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(docShellTreeItem);
+    nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(docShellTreeItem);
     if (PresShell* presShell = docShell->GetPresShell()) {
       return presShell;
     }
-    nsCOMPtr<nsIDocShellTreeItem> parent;
+    nsCOMPtr<nsIDocShellTreeItem153> parent;
     docShellTreeItem->GetInProcessParent(getter_AddRefs(parent));
     docShellTreeItem = parent;
   }
@@ -8258,7 +8258,7 @@ bool nsContentUtils::IsSecureContextOrWebExtension(JSContext* aCx,
          (principal && principal->GetIsAddonOrExpandedAddonPrincipal());
 }
 
-already_AddRefed<nsIDocumentLoaderFactory>
+already_AddRefed<nsIDocumentLoaderFactory153>
 nsContentUtils::FindInternalDocumentViewer(const nsACString& aType,
                                            DocumentViewerType* aLoaderType) {
   if (aLoaderType) {
@@ -8270,7 +8270,7 @@ nsContentUtils::FindInternalDocumentViewer(const nsACString& aType,
       do_GetService(NS_CATEGORYMANAGER_CONTRACTID));
   if (!catMan) return nullptr;
 
-  nsCOMPtr<nsIDocumentLoaderFactory> docFactory;
+  nsCOMPtr<nsIDocumentLoaderFactory153> docFactory;
 
   nsCString contractID;
   nsresult rv =
@@ -9036,7 +9036,7 @@ bool nsContentUtils::HasWasmMimeTypeEssence(const nsAString& aMimeType) {
   return false;
 }
 
-bool nsContentUtils::PrefetchPreloadEnabled(nsIDocShell* aDocShell) {
+bool nsContentUtils::PrefetchPreloadEnabled(nsIDocShell153* aDocShell) {
   //
   // SECURITY CHECK: disable prefetching and preloading from mailnews!
   //
@@ -9048,12 +9048,12 @@ bool nsContentUtils::PrefetchPreloadEnabled(nsIDocShell* aDocShell) {
     return false;
   }
 
-  nsCOMPtr<nsIDocShell> docshell = aDocShell;
-  nsCOMPtr<nsIDocShellTreeItem> parentItem;
+  nsCOMPtr<nsIDocShell153> docshell = aDocShell;
+  nsCOMPtr<nsIDocShellTreeItem153> parentItem;
 
   do {
     auto appType = docshell->GetAppType();
-    if (appType == nsIDocShell::APP_TYPE_MAIL) {
+    if (appType == nsIDocShell153::APP_TYPE_MAIL) {
       return false;  // do not prefetch, preload, preconnect from mailnews
     }
 
@@ -9107,7 +9107,7 @@ uint64_t nsContentUtils::GetInnerWindowID(nsILoadGroup* aLoadGroup) {
     return 0;
   }
 
-  nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(callbacks);
+  nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(callbacks);
   if (!loadContext) {
     return 0;
   }
@@ -10168,7 +10168,7 @@ mozilla::Result<bool, nsresult> nsContentUtils::SynthesizeTouchEvent(
 
 /* static */
 void nsContentUtils::FirePageHideEventForFrameLoaderSwap(
-    nsIDocShellTreeItem* aItem, EventTarget* aChromeEventHandler,
+    nsIDocShellTreeItem153* aItem, EventTarget* aChromeEventHandler,
     bool aOnlySystemGroup) {
   MOZ_DIAGNOSTIC_ASSERT(aItem);
   MOZ_DIAGNOSTIC_ASSERT(aChromeEventHandler);
@@ -10179,7 +10179,7 @@ void nsContentUtils::FirePageHideEventForFrameLoaderSwap(
 
   int32_t childCount = 0;
   aItem->GetInProcessChildCount(&childCount);
-  AutoTArray<nsCOMPtr<nsIDocShellTreeItem>, 8> kids;
+  AutoTArray<nsCOMPtr<nsIDocShellTreeItem153>, 8> kids;
   kids.AppendElements(childCount);
   for (int32_t i = 0; i < childCount; ++i) {
     aItem->GetInProcessChildAt(i, getter_AddRefs(kids[i]));
@@ -10199,11 +10199,11 @@ void nsContentUtils::FirePageHideEventForFrameLoaderSwap(
 // are already loaded.
 /* static */
 void nsContentUtils::FirePageShowEventForFrameLoaderSwap(
-    nsIDocShellTreeItem* aItem, EventTarget* aChromeEventHandler,
+    nsIDocShellTreeItem153* aItem, EventTarget* aChromeEventHandler,
     bool aFireIfShowing, bool aOnlySystemGroup) {
   int32_t childCount = 0;
   aItem->GetInProcessChildCount(&childCount);
-  AutoTArray<nsCOMPtr<nsIDocShellTreeItem>, 8> kids;
+  AutoTArray<nsCOMPtr<nsIDocShellTreeItem153>, 8> kids;
   kids.AppendElements(childCount);
   for (int32_t i = 0; i < childCount; ++i) {
     aItem->GetInProcessChildAt(i, getter_AddRefs(kids[i]));
@@ -11303,7 +11303,7 @@ bool nsContentUtils::IsSpecificAboutPage(JSObject* aGlobal, const char* aUri) {
 }
 
 /* static */
-void nsContentUtils::SetScrollbarsVisibility(nsIDocShell* aDocShell,
+void nsContentUtils::SetScrollbarsVisibility(nsIDocShell153* aDocShell,
                                              bool aVisible) {
   if (!aDocShell) {
     return;
@@ -11313,7 +11313,7 @@ void nsContentUtils::SetScrollbarsVisibility(nsIDocShell* aDocShell,
 }
 
 /* static */
-nsIDocShell* nsContentUtils::GetDocShellForEventTarget(EventTarget* aTarget) {
+nsIDocShell153* nsContentUtils::GetDocShellForEventTarget(EventTarget* aTarget) {
   if (!aTarget) {
     return nullptr;
   }
@@ -12218,7 +12218,7 @@ bool nsContentUtils::ShouldBlockReservedKeys(WidgetKeyboardEvent* aKeyEvent) {
  * NOTE Does not take content policy or capabilities into account
  */
 static bool HtmlObjectContentSupportsDocument(const nsCString& aMimeType) {
-  nsCOMPtr<nsIWebNavigationInfo> info(
+  nsCOMPtr<nsIWebNavigationInfo153> info(
       do_GetService(NS_WEBNAVIGATION_INFO_CONTRACTID));
   if (!info) {
     return false;
@@ -12231,7 +12231,7 @@ static bool HtmlObjectContentSupportsDocument(const nsCString& aMimeType) {
     return false;
   }
 
-  if (supported != nsIWebNavigationInfo::UNSUPPORTED) {
+  if (supported != nsIWebNavigationInfo153::UNSUPPORTED) {
     return true;
   }
 

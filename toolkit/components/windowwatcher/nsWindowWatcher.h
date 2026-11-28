@@ -23,8 +23,8 @@
 #include "mozilla/dom/WindowFeatures.h"  // mozilla::dom::WindowFeatures
 
 class nsIURI;
-class nsIDocShellTreeItem;
-class nsIDocShellTreeOwner;
+class nsIDocShellTreeItem153;
+class nsIDocShellTreeOwner153;
 class nsPIDOMWindowOuter;
 class nsWatcherWindowEnumerator;
 class nsPromptService;

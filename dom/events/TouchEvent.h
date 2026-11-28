@@ -91,9 +91,9 @@ class TouchEvent : public UIEvent {
                       TouchList* aTargetTouches, TouchList* aChangedTouches);
 
   static bool PrefEnabled(JSContext* aCx, JSObject* aGlobal);
-  static bool PrefEnabled(nsIDocShell* aDocShell);
+  static bool PrefEnabled(nsIDocShell153* aDocShell);
   static bool LegacyAPIEnabled(JSContext* aCx, JSObject* aGlobal);
-  static bool LegacyAPIEnabled(nsIDocShell* aDocShell, bool aCallerIsSystem);
+  static bool LegacyAPIEnabled(nsIDocShell153* aDocShell, bool aCallerIsSystem);
 
   static already_AddRefed<TouchEvent> Constructor(const GlobalObject& aGlobal,
                                                   const nsAString& aType,

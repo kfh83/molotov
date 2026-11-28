@@ -247,6 +247,7 @@ nsLDBBrowserContentListener.prototype = {
 
   QueryInterface: ChromeUtils.generateQI([
     "nsIWebProgressListener",
+    "nsIWebProgressListener153",
     "nsISupportsWeakReference",
   ]),
 
@@ -671,7 +672,7 @@ function updateBrowserRemotenessByURL(aURL) {
 function loadStringURI(aURLString, aOptions) {
   let realURL;
   try {
-    realURL = Services.uriFixup.getFixupURIInfo(aURLString).preferredURI;
+    realURL = Services.uriFixup.getFixupURIInfo153(aURLString).preferredURI;
   } catch (ex) {
     alert(
       "Couldn't work out how to create a URL from input: " +

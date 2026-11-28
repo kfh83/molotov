@@ -152,7 +152,7 @@ void DocumentChannel::DisconnectChildListeners(
 }
 
 nsDocShell* DocumentChannel::GetDocShell() {
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(this, loadContext);
   if (!loadContext) {
     return nullptr;
@@ -163,7 +163,7 @@ nsDocShell* DocumentChannel::GetDocShell() {
     return nullptr;
   }
   auto* pDomWindow = nsPIDOMWindowOuter::From(domWindow);
-  nsIDocShell* docshell = pDomWindow->GetDocShell();
+  nsIDocShell153* docshell = pDomWindow->GetDocShell();
   return nsDocShell::Cast(docshell);
 }
 

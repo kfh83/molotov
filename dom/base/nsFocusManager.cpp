@@ -349,7 +349,7 @@ Element* nsFocusManager::GetFocusedDescendant(
 
     // If the child window doesn't have PresShell, it means the window is
     // invisible.
-    nsIDocShell* docShell = window->GetDocShell();
+    nsIDocShell153* docShell = window->GetDocShell();
     if (!docShell) {
       break;
     }
@@ -670,11 +670,11 @@ nsFocusManager::GetFocusedElementForWindow(mozIDOMWindowProxy* aWindow,
 
 NS_IMETHODIMP
 nsFocusManager::MoveCaretToFocus(mozIDOMWindowProxy* aWindow) {
-  nsCOMPtr<nsIWebNavigation> webnav = do_GetInterface(aWindow);
-  nsCOMPtr<nsIDocShellTreeItem> dsti = do_QueryInterface(webnav);
+  nsCOMPtr<nsIWebNavigation153> webnav = do_GetInterface(aWindow);
+  nsCOMPtr<nsIDocShellTreeItem153> dsti = do_QueryInterface(webnav);
   if (dsti) {
-    if (dsti->ItemType() != nsIDocShellTreeItem::typeChrome) {
-      nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(dsti);
+    if (dsti->ItemType() != nsIDocShellTreeItem153::typeChrome) {
+      nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(dsti);
       NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
       RefPtr<PresShell> presShell = docShell->GetPresShell();
@@ -753,7 +753,7 @@ void nsFocusManager::WindowRaised(mozIDOMWindowProxy* aWindow,
     }
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> docShellAsItem = window->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> docShellAsItem = window->GetDocShell();
   // If there's no docShellAsItem, this window must have been closed,
   // in that case there is no tree owner.
   if (!docShellAsItem) {
@@ -769,7 +769,7 @@ void nsFocusManager::WindowRaised(mozIDOMWindowProxy* aWindow,
   }
 
   // ensure that the window is enabled and visible
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   docShellAsItem->GetTreeOwner(getter_AddRefs(treeOwner));
   if (nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(treeOwner)) {
     bool isEnabled = true;
@@ -857,7 +857,7 @@ void nsFocusManager::WindowLowered(mozIDOMWindowProxy* aWindow,
   // In addition, reset the drag state to ensure that we are no longer in
   // drag-select mode.
   if (mFocusedWindow) {
-    nsCOMPtr<nsIDocShell> docShell = mFocusedWindow->GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = mFocusedWindow->GetDocShell();
     if (docShell) {
       if (PresShell* presShell = docShell->GetPresShell()) {
         RefPtr<nsFrameSelection> frameSelection = presShell->FrameSelection();
@@ -1114,7 +1114,7 @@ nsresult nsFocusManager::ContentRemoved(Document* aDocument,
     // element is focused.
     //
     // The Fission case is handled in FlushAndCheckIfFocusable().
-    if (nsCOMPtr<nsIDocShell> docShell = subdoc->GetDocShell()) {
+    if (nsCOMPtr<nsIDocShell153> docShell = subdoc->GetDocShell()) {
       nsCOMPtr<nsPIDOMWindowOuter> childWindow = docShell->GetWindow();
       if (childWindow &&
           IsSameOrAncestor(childWindow, GetFocusedBrowsingContext())) {
@@ -1142,7 +1142,7 @@ nsresult nsFocusManager::ContentRemoved(Document* aDocument,
 
   // Notify the editor in case we removed its ancestor limiter.
   if (previousFocusedElement->IsEditable()) {
-    if (nsIDocShell* const docShell = aDocument->GetDocShell()) {
+    if (nsIDocShell153* const docShell = aDocument->GetDocShell()) {
       if (HTMLEditor* const htmlEditor = docShell->GetHTMLEditor()) {
         Selection* const selection = htmlEditor->GetSelection();
         if (selection && selection->GetFrameSelection() &&
@@ -1301,7 +1301,7 @@ void nsFocusManager::WindowHidden(mozIDOMWindowProxy* aWindow,
 
   const RefPtr<Element> oldFocusedElement = std::move(mFocusedElement);
 
-  nsCOMPtr<nsIDocShell> focusedDocShell = mFocusedWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> focusedDocShell = mFocusedWindow->GetDocShell();
   if (!focusedDocShell) {
     return;
   }
@@ -1332,7 +1332,7 @@ void nsFocusManager::WindowHidden(mozIDOMWindowProxy* aWindow,
   // Instead, the focused browsing context should stay the way it is (so that
   // the newly "shown" window in the other process knows to take focus) and
   // we should just null out the process-local field.
-  nsCOMPtr<nsIDocShell> docShellBeingHidden = window->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShellBeingHidden = window->GetDocShell();
   // Check if we're currently hiding a non-remote nsDocShell due to its
   // BrowsingContext navigating to become remote. Normally, when a focused
   // subframe is hidden, focus is moved to the frame element, but focus should
@@ -1421,10 +1421,10 @@ void nsFocusManager::WindowHidden(mozIDOMWindowProxy* aWindow,
   // ensures that the focused window isn't in a chain of frames that doesn't
   // exist any more.
   if (window != mFocusedWindow) {
-    nsCOMPtr<nsIDocShellTreeItem> dsti =
+    nsCOMPtr<nsIDocShellTreeItem153> dsti =
         mFocusedWindow ? mFocusedWindow->GetDocShell() : nullptr;
     if (dsti) {
-      nsCOMPtr<nsIDocShellTreeItem> parentDsti;
+      nsCOMPtr<nsIDocShellTreeItem153> parentDsti;
       dsti->GetInProcessParent(getter_AddRefs(parentDsti));
       if (parentDsti) {
         if (nsCOMPtr<nsPIDOMWindowOuter> parentWindow =
@@ -1616,7 +1616,7 @@ void nsFocusManager::EnsureCurrentWidgetFocused(CallerType aCallerType) {
 
   // get the main child widget for the focused window and ensure that the
   // platform knows that this widget is focused.
-  nsCOMPtr<nsIDocShell> docShell = mFocusedWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = mFocusedWindow->GetDocShell();
   if (!docShell) {
     return;
   }
@@ -1785,8 +1785,8 @@ Maybe<uint64_t> nsFocusManager::SetFocusInner(Element* aNewContent,
   // don't allow focus to be placed in docshells or descendants of docshells
   // that are being destroyed. Also, ensure that the page hasn't been
   // unloaded. The prevents content from being refocused during an unload event.
-  nsCOMPtr<nsIDocShell> newDocShell = newWindow->GetDocShell();
-  nsCOMPtr<nsIDocShell> docShell = newDocShell;
+  nsCOMPtr<nsIDocShell153> newDocShell = newWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = newDocShell;
   while (docShell) {
     bool inUnload;
     docShell->GetIsInUnload(&inUnload);
@@ -1802,7 +1802,7 @@ Maybe<uint64_t> nsFocusManager::SetFocusInner(Element* aNewContent,
 
     BrowsingContext* bc = docShell->GetBrowsingContext();
 
-    nsCOMPtr<nsIDocShellTreeItem> parentDsti;
+    nsCOMPtr<nsIDocShellTreeItem153> parentDsti;
     docShell->GetInProcessParent(getter_AddRefs(parentDsti));
     docShell = do_QueryInterface(parentDsti);
     if (!docShell && !XRE_IsParentProcess()) {
@@ -1873,9 +1873,9 @@ Maybe<uint64_t> nsFocusManager::SetFocusInner(Element* aNewContent,
   bool isElementInActiveWindow = false;
   if (XRE_IsParentProcess()) {
     nsCOMPtr<nsPIDOMWindowOuter> newRootWindow = nullptr;
-    nsCOMPtr<nsIDocShellTreeItem> dsti = newWindow->GetDocShell();
+    nsCOMPtr<nsIDocShellTreeItem153> dsti = newWindow->GetDocShell();
     if (dsti) {
-      nsCOMPtr<nsIDocShellTreeItem> root;
+      nsCOMPtr<nsIDocShellTreeItem153> root;
       dsti->GetInProcessRootTreeItem(getter_AddRefs(root));
       newRootWindow = root ? root->GetWindow() : nullptr;
 
@@ -1910,7 +1910,7 @@ Maybe<uint64_t> nsFocusManager::SetFocusInner(Element* aNewContent,
     } else {
       BrowsingContext* activeBrowsingContext = GetActiveBrowsingContext();
       if (activeBrowsingContext) {
-        nsIDocShell* shell = activeBrowsingContext->GetDocShell();
+        nsIDocShell153* shell = activeBrowsingContext->GetDocShell();
         if (shell) {
           if (Document* doc = shell->GetDocument()) {
             Document::ClearPendingFullscreenRequests(doc);
@@ -2035,7 +2035,7 @@ Maybe<uint64_t> nsFocusManager::SetFocusInner(Element* aNewContent,
                             (aFlags & (FLAG_SHOWRING | FLAG_NOSHOWRING));
     newWindow->SetFocusedElement(elementToFocus, focusMethod);
     if (aFocusChanged) {
-      if (nsCOMPtr<nsIDocShell> docShell = newWindow->GetDocShell()) {
+      if (nsCOMPtr<nsIDocShell153> docShell = newWindow->GetDocShell()) {
         RefPtr<PresShell> presShell = docShell->GetPresShell();
         if (presShell && presShell->DidInitialize()) {
           ScrollIntoView(presShell, elementToFocus, aFlags);
@@ -2129,33 +2129,33 @@ mozilla::dom::BrowsingContext* nsFocusManager::GetCommonAncestor(
   NS_ENSURE_TRUE(aWindow && aContext, nullptr);
 
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsIDocShellTreeItem> dsti1 = aWindow->GetDocShell();
+    nsCOMPtr<nsIDocShellTreeItem153> dsti1 = aWindow->GetDocShell();
     NS_ENSURE_TRUE(dsti1, nullptr);
 
-    nsCOMPtr<nsIDocShellTreeItem> dsti2 = aContext->GetDocShell();
+    nsCOMPtr<nsIDocShellTreeItem153> dsti2 = aContext->GetDocShell();
     NS_ENSURE_TRUE(dsti2, nullptr);
 
-    AutoTArray<nsIDocShellTreeItem*, 30> parents1, parents2;
+    AutoTArray<nsIDocShellTreeItem153*, 30> parents1, parents2;
     do {
       parents1.AppendElement(dsti1);
-      nsCOMPtr<nsIDocShellTreeItem> parentDsti1;
+      nsCOMPtr<nsIDocShellTreeItem153> parentDsti1;
       dsti1->GetInProcessParent(getter_AddRefs(parentDsti1));
       dsti1.swap(parentDsti1);
     } while (dsti1);
     do {
       parents2.AppendElement(dsti2);
-      nsCOMPtr<nsIDocShellTreeItem> parentDsti2;
+      nsCOMPtr<nsIDocShellTreeItem153> parentDsti2;
       dsti2->GetInProcessParent(getter_AddRefs(parentDsti2));
       dsti2.swap(parentDsti2);
     } while (dsti2);
 
     uint32_t pos1 = parents1.Length();
     uint32_t pos2 = parents2.Length();
-    nsIDocShellTreeItem* parent = nullptr;
+    nsIDocShellTreeItem153* parent = nullptr;
     uint32_t len;
     for (len = std::min(pos1, pos2); len > 0; --len) {
-      nsIDocShellTreeItem* child1 = parents1.ElementAt(--pos1);
-      nsIDocShellTreeItem* child2 = parents2.ElementAt(--pos2);
+      nsIDocShellTreeItem153* child1 = parents1.ElementAt(--pos1);
+      nsIDocShellTreeItem153* child2 = parents2.ElementAt(--pos2);
       if (child1 != child2) {
         break;
       }
@@ -2309,7 +2309,7 @@ bool nsFocusManager::IsWindowVisible(nsPIDOMWindowOuter* aWindow) {
     return false;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = aWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell();
   nsCOMPtr<nsIBaseWindow> baseWin(do_QueryInterface(docShell));
   if (!baseWin) {
     return false;
@@ -2479,7 +2479,7 @@ bool nsFocusManager::BlurImpl(BrowsingContext* aBrowsingContextToClear,
     return true;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
   if (!docShell) {
     if (XRE_IsContentProcess() &&
         ActionIdComparableAndLower(
@@ -2742,7 +2742,7 @@ void nsFocusManager::Focus(
 
   // Keep a reference to the presShell since dispatching the DOM event may
   // cause the document to be destroyed.
-  nsCOMPtr<nsIDocShell> docShell = aWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell();
   if (!docShell) {
     return;
   }
@@ -3255,12 +3255,12 @@ void nsFocusManager::UpdateCaret(bool aMoveCaretToFocus, bool aUpdateVisibility,
 
   // this is called when a document is focused or when the caretbrowsing
   // preference is changed
-  nsCOMPtr<nsIDocShell> focusedDocShell = mFocusedWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> focusedDocShell = mFocusedWindow->GetDocShell();
   if (!focusedDocShell) {
     return;
   }
 
-  if (focusedDocShell->ItemType() == nsIDocShellTreeItem::typeChrome) {
+  if (focusedDocShell->ItemType() == nsIDocShellTreeItem153::typeChrome) {
     return;  // Never browse with caret in chrome
   }
 
@@ -3689,8 +3689,8 @@ nsresult nsFocusManager::DetermineElementToMoveFocus(
       doc = startContent ? startContent->GetComposedDoc() : nullptr;
     } else {
       // Otherwise, for content shells, start from the location of the caret.
-      nsCOMPtr<nsIDocShell> docShell = aWindow->GetDocShell();
-      if (docShell && docShell->ItemType() != nsIDocShellTreeItem::typeChrome) {
+      nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell();
+      if (docShell && docShell->ItemType() != nsIDocShellTreeItem153::typeChrome) {
         startContent = doc->GetFocusNavigationStartingPoint();
         bool considerStartContent = true;
         if (aType != MOVEFOCUS_CARET && !forDocumentNavigation &&
@@ -3854,7 +3854,7 @@ nsresult nsFocusManager::DetermineElementToMoveFocus(
     nsCOMPtr<nsPIDOMWindowOuter> piWindow = doc->GetWindow();
     NS_ENSURE_TRUE(piWindow, NS_ERROR_FAILURE);
 
-    nsCOMPtr<nsIDocShell> docShell = piWindow->GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = piWindow->GetDocShell();
     NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
     // Get the frame element this window is inside and, from that, get the
@@ -5038,8 +5038,8 @@ nsresult nsFocusManager::FocusFirst(Element* aRootElement,
       }
     }
 
-    nsCOMPtr<nsIDocShell> docShell = doc->GetDocShell();
-    if (docShell->ItemType() == nsIDocShellTreeItem::typeChrome) {
+    nsCOMPtr<nsIDocShell153> docShell = doc->GetDocShell();
+    if (docShell->ItemType() == nsIDocShellTreeItem153::typeChrome) {
       // If the found content is in a chrome shell, navigate forward one
       // tabbable item so that the first item is focused. Note that we
       // always go forward and not back here.
@@ -5061,8 +5061,8 @@ Element* nsFocusManager::GetRootForFocus(nsPIDOMWindowOuter* aWindow,
                                          bool aForDocumentNavigation,
                                          bool aCheckVisibility) {
   if (!aForDocumentNavigation) {
-    nsCOMPtr<nsIDocShell> docShell = aWindow->GetDocShell();
-    if (docShell->ItemType() == nsIDocShellTreeItem::typeChrome) {
+    nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell();
+    if (docShell->ItemType() == nsIDocShellTreeItem153::typeChrome) {
       return nullptr;
     }
   }
@@ -5665,7 +5665,7 @@ void nsFocusManager::NotifyOfReFocus(Element& aElement) {
   if (!aElement.IsInComposedDoc() || IsNonFocusableRoot(&aElement)) {
     return;
   }
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   if (!docShell) {
     return;
   }
@@ -5710,13 +5710,13 @@ bool nsFocusManager::CanSkipFocus(nsIContent* aContent) {
     return true;
   }
 
-  nsIDocShell* ds = aContent->OwnerDoc()->GetDocShell();
+  nsIDocShell153* ds = aContent->OwnerDoc()->GetDocShell();
   if (!ds) {
     return true;
   }
 
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsIDocShellTreeItem> root;
+    nsCOMPtr<nsIDocShellTreeItem153> root;
     ds->GetInProcessRootTreeItem(getter_AddRefs(root));
     nsCOMPtr<nsPIDOMWindowOuter> newRootWindow =
         root ? root->GetWindow() : nullptr;

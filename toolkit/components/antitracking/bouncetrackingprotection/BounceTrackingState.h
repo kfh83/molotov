@@ -33,12 +33,13 @@ class BrowsingContextWebProgress;
  * This class manages the bounce tracking state for a given tab. It is attached
  * to top-level CanonicalBrowsingContexts.
  */
-class BounceTrackingState : public nsIWebProgressListener,
+class BounceTrackingState : public nsIWebProgressListener153,
                             public nsSupportsWeakReference,
                             public SupportsWeakPtr {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   // Gets or creates an existing BrowsingContextState keyed by browserId. May
   // return nullptr if the given web progress / browsing context is not suitable

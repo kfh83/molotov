@@ -133,8 +133,8 @@ Result<RefPtr<IDBFactory>, nsresult> IDBFactory::CreateForWindow(
     return Err(NS_ERROR_DOM_INDEXEDDB_UNKNOWN_ERR);
   }
 
-  nsCOMPtr<nsIWebNavigation> webNav = do_GetInterface(aWindow);
-  nsCOMPtr<nsILoadContext> loadContext = do_QueryInterface(webNav);
+  nsCOMPtr<nsIWebNavigation153> webNav = do_GetInterface(aWindow);
+  nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(webNav);
 
   auto factory = MakeRefPtr<IDBFactory>(IDBFactoryGuard{}, /* aAllowed */ true);
   factory->mPrincipalInfo = std::move(principalInfo);

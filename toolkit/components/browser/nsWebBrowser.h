@@ -58,13 +58,13 @@ class WindowGlobalChild;
 }  // namespace mozilla
 
 class nsWebBrowser final : public nsIWebBrowser,
-                           public nsIWebNavigation,
-                           public nsIDocShellTreeItem,
+                           public nsIWebNavigation153,
+                           public nsIDocShellTreeItem153,
                            public nsIBaseWindow,
                            public nsIInterfaceRequestor,
                            public nsIWebBrowserPersist,
                            public nsIWebBrowserPersist153,
-                           public nsIWebProgressListener,
+                           public nsIWebProgressListener153,
                            public nsSupportsWeakReference {
   friend class nsDocShellTreeOwner;
 
@@ -73,10 +73,10 @@ class nsWebBrowser final : public nsIWebBrowser,
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsWebBrowser, nsIWebBrowser)
 
   NS_DECL_NSIBASEWINDOW
-  NS_DECL_NSIDOCSHELLTREEITEM
+  NS_DECL_NSIDOCSHELLTREEITEM153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBBROWSER
-  NS_DECL_NSIWEBNAVIGATION
+  NS_DECL_NSIWEBNAVIGATION153
   NS_DECL_NSIWEBBROWSERPERSIST153
   // nsIWebBrowserPersist; the other members serve both twins.
   NS_IMETHOD SaveURI(nsIURI* aURI, nsISupports* aCacheKey, nsIURI* aReferrer,
@@ -90,6 +90,7 @@ class nsWebBrowser final : public nsIWebBrowser,
                                  bool aIsPrivate) override;
   NS_DECL_NSICANCELABLE
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   void SetAllowDNSPrefetch(bool aAllowPrefetch);
   // TODO: Convert FocusDeactivate() to MOZ_CAN_RUN_SCRIPT

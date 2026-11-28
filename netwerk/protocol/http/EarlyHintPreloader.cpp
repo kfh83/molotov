@@ -921,8 +921,12 @@ EarlyHintPreloader::GetInterface(const nsIID& aIID, void** aResult) {
     return NS_OK;
   }
 
-  if (aIID.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext != nullptr) {
-    nsCOMPtr<nsILoadContext> loadContext = mLoadContext;
+  // Firefox 52 callers ask for the 52 nsILoadContext.
+  if (aIID.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext) {
+    return mLoadContext->QueryInterface(aIID, aResult);
+  }
+  if (aIID.Equals(NS_GET_IID(nsILoadContext153)) && mLoadContext != nullptr) {
+    nsCOMPtr<nsILoadContext153> loadContext = mLoadContext;
     loadContext.forget(aResult);
     return NS_OK;
   }

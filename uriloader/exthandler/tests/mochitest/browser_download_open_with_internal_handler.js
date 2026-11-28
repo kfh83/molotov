@@ -777,7 +777,7 @@ add_task(async function test_check_open_with_internal_handler_noask() {
         let shistory = browser.browsingContext.sessionHistory;
         is(shistory.count, 1, "should a single shentry");
         is(shistory.index, 0, "should be on the first entry");
-        let shentry = shistory.getEntryAtIndex(shistory.index);
+        let shentry = shistory.getEntryAtIndex153(shistory.index);
         is(shentry.URI.spec, TEST_PATH + "blank.html");
 
         await SpecialPowers.spawn(

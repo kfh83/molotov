@@ -49,7 +49,7 @@ class nsTypeAheadFind : public nsITypeAheadFind,
   nsresult PrefsReset();
 
   void SaveFind();
-  nsresult GetWebBrowserFind(nsIDocShell* aDocShell,
+  nsresult GetWebBrowserFind(nsIDocShell153* aDocShell,
                              nsIWebBrowserFind** aWebBrowserFind);
 
   MOZ_CAN_RUN_SCRIPT nsresult FindInternal(uint32_t aMode,

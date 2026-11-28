@@ -38,7 +38,7 @@ static const char kPrefInterval[] = "browser.sessionstore.interval";
 
 NS_IMPL_CYCLE_COLLECTION(ContentSessionStore, mDocShell)
 
-ContentSessionStore::ContentSessionStore(nsIDocShell* aDocShell)
+ContentSessionStore::ContentSessionStore(nsIDocShell153* aDocShell)
     : mDocShell(aDocShell),
       mPrivateChanged(false),
       mIsPrivate(false),
@@ -119,6 +119,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(TabListener)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsIPrivacyTransitionObserver)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener153)
 NS_INTERFACE_MAP_END
@@ -128,7 +129,7 @@ NS_IMPL_CYCLE_COLLECTION_WEAK(TabListener, mDocShell, mSessionStore,
 NS_IMPL_CYCLE_COLLECTING_ADDREF(TabListener)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(TabListener)
 
-TabListener::TabListener(nsIDocShell* aDocShell, Element* aElement)
+TabListener::TabListener(nsIDocShell153* aDocShell, Element* aElement)
     : mDocShell(aDocShell),
       mSessionStore(new ContentSessionStore(aDocShell)),
       mOwnerContent(aElement),
@@ -406,7 +407,7 @@ void TabListener::UpdateSessionStore(bool aIsFlush) {
   }
 
   uint32_t chromeFlags = 0;
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   mDocShell->GetTreeOwner(getter_AddRefs(treeOwner));
   if (!treeOwner) {
     return;

@@ -47,9 +47,9 @@ class AutoResetInShow;
 class AutoResetInFrameSwap;
 class nsFrameLoaderOwner;
 class nsIRemoteTab;
-class nsIDocShellTreeItem;
-class nsIDocShellTreeOwner;
-class nsILoadContext;
+class nsIDocShellTreeItem153;
+class nsIDocShellTreeOwner153;
+class nsILoadContext153;
 class nsIPrintSettings;
 class nsIWebBrowserPersistDocumentReceiver;
 class nsIWebProgressListener;
@@ -176,7 +176,7 @@ class nsFrameLoader final : public nsStubMutationObserver,
 
   already_AddRefed<nsIRemoteTab> GetRemoteTab();
 
-  already_AddRefed<nsILoadContext> GetLoadContext();
+  already_AddRefed<nsILoadContext153> GetLoadContext();
 
   mozilla::dom::BrowsingContext* GetBrowsingContext();
   mozilla::dom::BrowsingContext* GetExtantBrowsingContext();
@@ -472,8 +472,8 @@ class nsFrameLoader final : public nsStubMutationObserver,
   // Tell the remote browser that it's now "virtually visible"
   bool ShowRemoteFrame(nsSubDocumentFrame* aFrame);
 
-  void AddTreeItemToTreeOwner(nsIDocShellTreeItem* aItem,
-                              nsIDocShellTreeOwner* aOwner);
+  void AddTreeItemToTreeOwner(nsIDocShellTreeItem153* aItem,
+                              nsIDocShellTreeOwner153* aOwner);
 
   nsresult GetNewTabContext(mozilla::dom::MutableTabContext* aTabContext,
                             nsIURI* aURI = nullptr);

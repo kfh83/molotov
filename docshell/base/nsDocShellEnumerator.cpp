@@ -16,7 +16,7 @@ nsDocShellEnumerator::nsDocShellEnumerator(
       mDirection(aDirection) {}
 
 nsresult nsDocShellEnumerator::BuildDocShellArray(
-    nsTArray<RefPtr<nsIDocShell>>& aItemArray) {
+    nsTArray<RefPtr<nsIDocShell153>>& aItemArray) {
   MOZ_ASSERT(mRootItem);
 
   aItemArray.Clear();
@@ -29,11 +29,11 @@ nsresult nsDocShellEnumerator::BuildDocShellArray(
 }
 
 nsresult nsDocShellEnumerator::BuildArrayRecursiveForwards(
-    nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell>>& aItemArray) {
+    nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell153>>& aItemArray) {
   nsresult rv;
 
   // add this item to the array
-  if (mDocShellType == nsIDocShellTreeItem::typeAll ||
+  if (mDocShellType == nsIDocShellTreeItem153::typeAll ||
       aItem->ItemType() == mDocShellType) {
     if (!aItemArray.AppendElement(aItem, fallible)) {
       return NS_ERROR_OUT_OF_MEMORY;
@@ -56,7 +56,7 @@ nsresult nsDocShellEnumerator::BuildArrayRecursiveForwards(
 }
 
 nsresult nsDocShellEnumerator::BuildArrayRecursiveBackwards(
-    nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell>>& aItemArray) {
+    nsDocShell* aItem, nsTArray<RefPtr<nsIDocShell153>>& aItemArray) {
   nsresult rv;
 
   uint32_t numChildren = aItem->ChildCount();
@@ -72,7 +72,7 @@ nsresult nsDocShellEnumerator::BuildArrayRecursiveBackwards(
   }
 
   // add this item to the array
-  if (mDocShellType == nsIDocShellTreeItem::typeAll ||
+  if (mDocShellType == nsIDocShellTreeItem153::typeAll ||
       aItem->ItemType() == mDocShellType) {
     if (!aItemArray.AppendElement(aItem, fallible)) {
       return NS_ERROR_OUT_OF_MEMORY;

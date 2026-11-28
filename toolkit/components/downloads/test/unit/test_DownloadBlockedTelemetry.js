@@ -40,7 +40,7 @@ add_task(async function test_confirm_block_download() {
       info(`Create ${error} download`);
       if (error == Downloads.Error.BLOCK_VERDICT_INSECURE) {
         download = await promiseStartLegacyDownload(null, {
-          downloadClassification: Ci.nsITransfer.DOWNLOAD_POTENTIALLY_UNSAFE,
+          downloadClassification: Ci.nsITransfer153.DOWNLOAD_POTENTIALLY_UNSAFE,
         });
       } else {
         download = await promiseBlockedDownload({
@@ -85,7 +85,7 @@ add_task(async function test_confirm_unblock_download() {
       info(`Create ${error} download`);
       if (error == Downloads.Error.BLOCK_VERDICT_INSECURE) {
         download = await promiseStartLegacyDownload(null, {
-          downloadClassification: Ci.nsITransfer.DOWNLOAD_POTENTIALLY_UNSAFE,
+          downloadClassification: Ci.nsITransfer153.DOWNLOAD_POTENTIALLY_UNSAFE,
         });
       } else {
         download = await promiseBlockedDownload({

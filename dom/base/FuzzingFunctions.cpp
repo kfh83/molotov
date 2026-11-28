@@ -311,7 +311,7 @@ void FuzzingFunctions::SynthesizeKeyboardEvents(
     return;
   }
 
-  nsIDocShell* docShell = inProcessTopWindowOuter->GetDocShell();
+  nsIDocShell153* docShell = inProcessTopWindowOuter->GetDocShell();
   if (NS_WARN_IF(!docShell)) {
     aRv.Throw(NS_ERROR_FAILURE);
     return;

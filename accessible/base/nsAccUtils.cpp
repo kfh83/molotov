@@ -339,11 +339,11 @@ LayoutDeviceIntPoint nsAccUtils::GetScreenCoordsForWindow(
     }
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> treeItem(
+  nsCOMPtr<nsIDocShellTreeItem153> treeItem(
       nsCoreUtils::GetDocShellFor(localAcc->GetNode()));
   if (!treeItem) return coords;
 
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   treeItem->GetTreeOwner(getter_AddRefs(treeOwner));
   if (!treeOwner) return coords;
 

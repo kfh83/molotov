@@ -26,11 +26,11 @@ class nsSubDocumentFrame;
 class nsIPrintSettings;
 class nsPrintData;
 class nsPagePrintTimer;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIDocumentViewerPrint;
 class nsIFrame;
 class nsPrintObject;
-class nsIDocShell;
+class nsIDocShell153;
 class nsPageSequenceFrame;
 class nsPIDOMWindowOuter;
 
@@ -46,7 +46,7 @@ class PrintPreviewResultInfo;
  * A print job may be instantiated either for printing to an actual physical
  * printer, or for creating a print preview.
  */
-class nsPrintJob final : public nsIWebProgressListener,
+class nsPrintJob final : public nsIWebProgressListener153,
                          public nsSupportsWeakReference {
   using Document = mozilla::dom::Document;
   using PrintPreviewResolver =
@@ -58,6 +58,7 @@ class nsPrintJob final : public nsIWebProgressListener,
   NS_DECL_ISUPPORTS
 
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   /**
    * Construct & initialize for printing, or for creating a print preview
@@ -86,7 +87,7 @@ class nsPrintJob final : public nsIWebProgressListener,
    * because frontend code doesn't create "print preview tabs" anymore,
    * now that we have a tab-modal print/print-preview dialog...
    */
-  nsPrintJob(nsIDocumentViewerPrint& aDocViewerPrint, nsIDocShell& aDocShell,
+  nsPrintJob(nsIDocumentViewerPrint& aDocViewerPrint, nsIDocShell153& aDocShell,
              Document& aOriginalDoc, float aScreenDPI);
 
   nsPrintJob& operator=(const nsPrintJob& aOther) = delete;

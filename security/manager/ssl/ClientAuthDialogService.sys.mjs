@@ -22,10 +22,16 @@ if (AppConstants.platform == "android") {
   });
 }
 
+// A browsing context answers topFrameElement through WebIDL; other load
+// contexts through the 153 nsILoadContext (52's member returns nsIDOMElement).
+function topFrameElement(loadContext) {
+  return loadContext?.topFrameElement153 ?? loadContext?.topFrameElement;
+}
+
 // Given a loadContext (CanonicalBrowsingContext), attempts to return a
 // TabDialogBox for the browser corresponding to loadContext.
 function getTabDialogBoxForLoadContext(loadContext) {
-  let tabBrowser = loadContext?.topFrameElement?.getTabBrowser();
+  let tabBrowser = topFrameElement(loadContext)?.getTabBrowser();
   if (!tabBrowser) {
     return null;
   }
@@ -53,7 +59,7 @@ ClientAuthDialogService.prototype = {
     // alias of the certificate, or null if none was selected.
     if (AppConstants.platform == "android") {
       const prompt = new lazy.GeckoViewPrompter(
-        loadContext.topFrameElement.documentGlobal
+        topFrameElement(loadContext).documentGlobal
       );
       let issuers = null;
       if (caNames.length) {
@@ -112,7 +118,7 @@ ClientAuthDialogService.prototype = {
     }
     // Otherwise, attempt to open a window-modal dialog on the window that at
     // least has the tab the load is occurring in.
-    let browserWindow = loadContext?.topFrameElement?.documentGlobal;
+    let browserWindow = topFrameElement(loadContext)?.documentGlobal;
     // Failing that, open a window-modal dialog on the most recent window.
     if (!browserWindow?.gDialogBox) {
       browserWindow = Services.wm.getMostRecentBrowserWindow();

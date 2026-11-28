@@ -31,7 +31,7 @@
         let history = this.browsingContext.sessionHistory;
         if (history.count == expected.length) {
           for (let i = 0; i < history.count; i++) {
-            var shEntry = history.getEntryAtIndex(i).
+            var shEntry = history.getEntryAtIndex153(i).
                             QueryInterface(Ci.nsISHEntry);
             is(shEntry.isInBFCache, expected[i], `BFCache for shentry[${i}], test ${testCount}`);
           }
@@ -43,11 +43,11 @@
               if (j == i)
                 continue;
 
-              let shentry1 = history.getEntryAtIndex(i)
+              let shentry1 = history.getEntryAtIndex153(i)
                                     .QueryInterface(Ci.nsISHEntry);
-              let shentry2 = history.getEntryAtIndex(j)
+              let shentry2 = history.getEntryAtIndex153(j)
                                     .QueryInterface(Ci.nsISHEntry);
-              ok(!shentry1.sharesDocumentWith(shentry2),
+              ok(!shentry1.sharesDocumentWith153(shentry2),
                  'Test ' + testCount + ': shentry[' + i + "] shouldn't " +
                  "share document with shentry[" + j + ']');
             }

@@ -18,9 +18,11 @@
 
 #include "mozilla/UniquePtr.h"
 
-class nsISHEntry;
-class nsISHistory;
-class nsIDocShellTreeItem;
+class nsISHEntry153;
+class nsISHistory153;
+class nsIContentViewer;
+class nsSHEntryShared;
+class nsIDocShellTreeItem153;
 class nsIDocumentViewer;
 class nsILayoutHistoryState;
 class nsIPolicyContainer;
@@ -111,6 +113,10 @@ class SHEntrySharedParentState : public SHEntrySharedState {
 
   nsExpirationState* GetExpirationState() { return &mExpirationState; }
 
+  // Clears the 52 presentation state below, as 52's
+  // nsSHEntryShared::DropPresentationState did.
+  void DropPresentationState52();
+
   SHEntrySharedParentState();
   SHEntrySharedParentState(nsIPrincipal* aTriggeringPrincipal,
                            nsIPrincipal* aPrincipalToInherit,
@@ -123,6 +129,9 @@ class SHEntrySharedParentState : public SHEntrySharedState {
   static SHEntrySharedParentState* Lookup(uint64_t aId);
 
  protected:
+  friend class SessionHistoryEntry;
+  friend class ::nsSHEntryShared;
+
   virtual ~SHEntrySharedParentState();
   NS_INLINE_DECL_VIRTUAL_REFCOUNTING_WITH_DESTROY(SHEntrySharedParentState,
                                                   Destroy())
@@ -154,6 +163,22 @@ class SHEntrySharedParentState : public SHEntrySharedState {
 
   // This flag is about necko cache, not bfcache.
   bool mExpired = false;
+
+  // The presentation state the 52 nsISHEntry exposes (contentViewer,
+  // windowState, childShells, refreshURIList, editor data), shared like 52's
+  // nsSHEntryShared shared it between the entries of one document. The engine
+  // restores documents from mFrameLoader, so these only round-trip for 52
+  // callers. Child shells are kept as nsISupports and handed out as the 52
+  // nsIDocShellTreeItem.
+  nsCOMPtr<nsIContentViewer> mContentViewer52;
+  nsCOMPtr<nsISupports> mWindowState52;
+  nsCOMArray<nsISupports> mChildShells52;
+  nsCOMPtr<nsIMutableArray> mRefreshURIList52;
+  UniquePtr<nsDocShellEditorData> mEditorData52;
+
+  // The 52 nsIBFCacheEntry object for this state, while one is alive. Cleared
+  // by ~nsSHEntryShared.
+  nsSHEntryShared* mBFCacheEntry52 = nullptr;
 };
 
 /**
@@ -167,7 +192,7 @@ class SHEntrySharedChildState {
  public:
   // These members are copied by SHEntrySharedChildState::CopyFrom(). If you
   // add a member here, be sure to update the CopyFrom() implementation.
-  nsCOMArray<nsIDocShellTreeItem> mChildShells;
+  nsCOMArray<nsIDocShellTreeItem153> mChildShells;
 
   // These members aren't copied by SHEntrySharedChildState::CopyFrom() because
   // they're specific to a particular content viewer.
@@ -181,5 +206,28 @@ class SHEntrySharedChildState {
 
 }  // namespace dom
 }  // namespace mozilla
+
+// The 52 nsIBFCacheEntry of the entries that share a document
+// (nsISHEntry.BFCacheEntry): evicting it evicts the document those entries
+// keep in the bfcache. nsIBFCacheEntry153 is a prefix of nsIBFCacheEntry, so
+// the nsIBFCacheEntry pointer answers for it.
+class nsSHEntryShared final : public nsIBFCacheEntry {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIBFCACHEENTRY
+
+  // The object for aState; entries sharing aState get the same one while it
+  // is alive.
+  static already_AddRefed<nsSHEntryShared> Get(
+      mozilla::dom::SHEntrySharedParentState* aState);
+
+  mozilla::dom::SHEntrySharedParentState* State() const { return mState; }
+
+ private:
+  explicit nsSHEntryShared(mozilla::dom::SHEntrySharedParentState* aState);
+  ~nsSHEntryShared();
+
+  RefPtr<mozilla::dom::SHEntrySharedParentState> mState;
+};
 
 #endif

@@ -414,7 +414,7 @@ class TabNotesControllerClass {
         return;
       }
 
-      if (aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_HASHCHANGE) {
+      if (aFlags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_HASHCHANGE) {
         // The web site modified the hash/fragment identifier part of the URL
         // directly. TODO: determine how and whether to handle `hashchange`.
         lazy.logConsole.debug("fragment identifier changed", aLocation.spec);
@@ -450,7 +450,7 @@ class TabNotesControllerClass {
       return;
     }
 
-    if (aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SESSION_STORE) {
+    if (aFlags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_SESSION_STORE) {
       // Location was changed as part of a session restoration. In this case
       // the canonical URL was already retrieved from session data.
       lazy.logConsole.debug("preserving tab note state during session restore");

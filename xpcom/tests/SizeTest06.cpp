@@ -40,7 +40,7 @@ Test06_raw(nsIDOMWindow* aDOMWindow, nsIBaseWindow** aBaseWindow)
   nsPIDOMWindow* window = 0;
   nsresult status =
       aDOMWindow->QueryInterface(NS_GET_IID(nsPIDOMWindow), (void**)&window);
-  nsIDocShell* docShell = 0;
+  nsIDocShell153* docShell = 0;
   if (window) window->GetDocShell(&docShell);
   nsIWebShell* rootWebShell = 0;
   NS_IF_RELEASE(rootWebShell);
@@ -60,7 +60,7 @@ Test06_raw_optimized(nsIDOMWindow* aDOMWindow, nsIBaseWindow** aBaseWindow)
   nsresult status =
       aDOMWindow->QueryInterface(NS_GET_IID(nsPIDOMWindow), (void**)&window);
   if (NS_SUCCEEDED(status)) {
-    nsIDocShell* docShell = 0;
+    nsIDocShell153* docShell = 0;
     window->GetDocShell(&docShell);
     if (docShell) {
       NS_RELEASE(docShell);
@@ -77,7 +77,7 @@ void Test06_nsCOMPtr_as_found(nsIDOMWindow* aDOMWindow,
   //  if (!aDOMWindow)
   //    return;
   nsCOMPtr<nsPIDOMWindow> window = do_QueryInterface(aDOMWindow);
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
   if (window) window->GetDocShell(getter_AddRefs(docShell));
 }
 
@@ -89,9 +89,9 @@ Test06_nsCOMPtr00(nsIDOMWindow* aDOMWindow, nsIBaseWindow** aBaseWindow)
   //    return NS_ERROR_NULL_POINTER;
   nsresult status;
   nsCOMPtr<nsPIDOMWindow> window = do_QueryInterface(aDOMWindow, &status);
-  nsIDocShell* temp0 = 0;
+  nsIDocShell153* temp0 = 0;
   if (window) window->GetDocShell(&temp0);
-  nsCOMPtr<nsIDocShell> docShell = dont_AddRef(temp0);
+  nsCOMPtr<nsIDocShell153> docShell = dont_AddRef(temp0);
   (*aBaseWindow) = 0;
   //    return status;
 }
@@ -105,7 +105,7 @@ Test06_nsCOMPtr_optimized(nsIDOMWindow* aDOMWindow,
   //      return NS_ERROR_NULL_POINTER;
   nsresult status;
   nsCOMPtr<nsPIDOMWindow> window = do_QueryInterface(aDOMWindow, &status);
-  nsIDocShell* temp0 = 0;
+  nsIDocShell153* temp0 = 0;
   if (window) window->GetDocShell(&temp0);
   (*aBaseWindow) = do_QueryInterface(nullptr, &status);
   //    return status;
@@ -121,7 +121,7 @@ Test06_nsCOMPtr02(nsIDOMWindow* aDOMWindow, nsIBaseWindow** aBaseWindow)
   nsresult status;
   nsCOMPtr<nsPIDOMWindow> window = do_QueryInterface(aDOMWindow, &status);
   if (window) {
-    nsIDocShell* temp0;
+    nsIDocShell153* temp0;
     window->GetDocShell(&temp0);
   }
   //    return status;
@@ -138,9 +138,9 @@ Test06_nsCOMPtr03(nsIDOMWindow* aDOMWindow,
   nsresult status;
   nsCOMPtr<nsPIDOMWindow> window = do_QueryInterface(aDOMWindow, &status);
   if (window) {
-    nsIDocShell* temp0;
+    nsIDocShell153* temp0;
     window->GetDocShell(&temp0);
-    nsCOMPtr<nsIDocShell> docShell = dont_AddRef(temp0);
+    nsCOMPtr<nsIDocShell153> docShell = dont_AddRef(temp0);
     if (docShell) {
     }
   }

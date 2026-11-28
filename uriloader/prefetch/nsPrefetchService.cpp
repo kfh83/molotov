@@ -29,6 +29,7 @@
 #include "mozilla/Logging.h"
 #include "nsIAsyncVerifyRedirectCallback.h"
 #include "nsINode.h"
+#include "nsIDOMNode.h"
 #include "mozilla/dom/Document.h"
 #include "nsContentUtils.h"
 #include "mozilla/AsyncEventDispatcher.h"
@@ -599,8 +600,9 @@ nsresult nsPrefetchService::CheckURIScheme(nsIURI* aURI,
 // nsPrefetchService::nsISupports
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsPrefetchService, nsIPrefetchService, nsIWebProgressListener,
-                  nsIObserver, nsISupportsWeakReference)
+NS_IMPL_ISUPPORTS(nsPrefetchService, nsIPrefetchService, nsIPrefetchService153,
+                  nsIWebProgressListener,
+                  nsIWebProgressListener153, nsIObserver, nsISupportsWeakReference)
 
 //-----------------------------------------------------------------------------
 // nsPrefetchService::nsIPrefetchService
@@ -756,6 +758,21 @@ NS_IMETHODIMP
 nsPrefetchService::PrefetchURI(nsIURI* aURI, nsIReferrerInfo* aReferrerInfo,
                                nsINode* aSource, bool aExplicit) {
   return Prefetch(aURI, aReferrerInfo, aSource, aExplicit);
+}
+
+NS_IMETHODIMP
+nsPrefetchService::PrefetchURI(nsIURI* aURI, nsIURI* aReferrerURI,
+                               nsIDOMNode* aSource, bool aExplicit) {
+  NS_ENSURE_ARG_POINTER(aReferrerURI);
+  nsCOMPtr<nsINode> source = do_QueryInterface(aSource);
+  nsCOMPtr<nsIReferrerInfo> referrerInfo = new ReferrerInfo(aReferrerURI);
+  return Prefetch(aURI, referrerInfo, source, aExplicit);
+}
+
+NS_IMETHODIMP
+nsPrefetchService::CancelPrefetchURI(nsIURI* aURI, nsIDOMNode* aSource) {
+  nsCOMPtr<nsINode> source = do_QueryInterface(aSource);
+  return CancelPrefetchPreloadURI(aURI, source);
 }
 
 NS_IMETHODIMP

@@ -33,7 +33,7 @@ HelperAppLauncherDialog.prototype = {
       aLauncher.cancel(Cr.NS_ERROR_ABORT);
     });
   },
-  QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog153"]),
 };
 
 function promiseHelperAppDialog() {

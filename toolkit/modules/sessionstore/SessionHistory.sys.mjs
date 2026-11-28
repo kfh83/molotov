@@ -61,7 +61,7 @@ var SessionHistoryInternal = {
    */
   isEmpty(docShell) {
     let webNavigation = docShell.QueryInterface(Ci.nsIWebNavigation);
-    let history = webNavigation.sessionHistory;
+    let history = webNavigation.sessionHistory153;
     if (!webNavigation.currentURI) {
       return true;
     }
@@ -84,7 +84,7 @@ var SessionHistoryInternal = {
     if (shistory && shistory.count > 0) {
       let count = shistory.count;
       for (; entryCount < count; entryCount++) {
-        let shEntry = shistory.getEntryAtIndex(entryCount);
+        let shEntry = shistory.getEntryAtIndex153(entryCount);
         if (entryCount <= aFromIdx) {
           skippedCount++;
           continue;
@@ -151,15 +151,15 @@ var SessionHistoryInternal = {
    * @return object
    */
   serializeEntry(shEntry) {
-    let entry = { url: shEntry.URI.displaySpec, title: shEntry.title };
+    let entry = { url: shEntry.URI.displaySpec, title: shEntry.title153 };
 
     if (shEntry.isSubFrame) {
       entry.subframe = true;
     }
 
-    entry.cacheKey = shEntry.cacheKey;
+    entry.cacheKey = shEntry.cacheKey153;
     entry.ID = shEntry.ID;
-    entry.docshellUUID = shEntry.docshellID.toString();
+    entry.docshellUUID = shEntry.docshellID153.toString();
 
     // We will include the property only if it's truthy to save a couple of
     // bytes when the resulting object is stringified and saved to disk.
@@ -386,7 +386,7 @@ var SessionHistoryInternal = {
     var shEntry = shistory.createEntry();
 
     shEntry.URI = Services.io.newURI(entry.url);
-    shEntry.title = entry.title || entry.url;
+    shEntry.title153 = entry.title || entry.url;
     if (entry.subframe) {
       shEntry.isSubFrame = entry.subframe || false;
     }
@@ -437,7 +437,7 @@ var SessionHistoryInternal = {
     }
 
     if (entry.cacheKey) {
-      shEntry.cacheKey = entry.cacheKey;
+      shEntry.cacheKey153 = entry.cacheKey;
     }
 
     // The persist attribute was replaced by SetTransient() and IsTransient().
@@ -481,7 +481,7 @@ var SessionHistoryInternal = {
     }
 
     if (entry.docshellUUID) {
-      shEntry.docshellID = Components.ID(entry.docshellUUID);
+      shEntry.docshellID153 = Components.ID(entry.docshellUUID);
     }
 
     if (entry.structuredCloneState && entry.structuredCloneVersion) {
@@ -525,7 +525,7 @@ var SessionHistoryInternal = {
         matchingEntry = { shEntry, childDocIdents };
         docIdentMap[entry.docIdentifier] = matchingEntry;
       } else {
-        shEntry.adoptBFCacheEntry(matchingEntry.shEntry);
+        shEntry.adoptBFCacheEntry153(matchingEntry.shEntry);
         childDocIdents = matchingEntry.childDocIdents;
       }
     }

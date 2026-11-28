@@ -29,7 +29,7 @@ async function attemptFakeRefresh(browser, expectRefresh) {
     async function (contentExpectRefresh) {
       let URI = docShell.QueryInterface(Ci.nsIWebNavigation).currentURI;
       let refresher = docShell.QueryInterface(Ci.nsIRefreshURI);
-      refresher.refreshURI(URI, null, 0);
+      refresher.refreshURI153(URI, null, 0);
 
       Assert.equal(
         refresher.refreshPending,

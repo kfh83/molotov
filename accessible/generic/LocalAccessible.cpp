@@ -250,17 +250,17 @@ KeyBinding LocalAccessible::AccessKey() const {
   dom::Document* document = mContent->GetComposedDoc();
   if (!document) return KeyBinding();
 
-  nsCOMPtr<nsIDocShellTreeItem> treeItem(document->GetDocShell());
+  nsCOMPtr<nsIDocShellTreeItem153> treeItem(document->GetDocShell());
   if (!treeItem) return KeyBinding();
 
   nsresult rv = NS_ERROR_FAILURE;
   int32_t modifierMask = 0;
   switch (treeItem->ItemType()) {
-    case nsIDocShellTreeItem::typeChrome:
+    case nsIDocShellTreeItem153::typeChrome:
       modifierMask = StaticPrefs::ui_key_chromeAccess();
       rv = NS_OK;
       break;
-    case nsIDocShellTreeItem::typeContent:
+    case nsIDocShellTreeItem153::typeContent:
       modifierMask = StaticPrefs::ui_key_contentAccess();
       rv = NS_OK;
       break;
@@ -2490,17 +2490,17 @@ Relation LocalAccessible::RelationByType(RelationType aType) const {
       return Relation(mDoc);
 
     case RelationType::CONTAINING_TAB_PANE: {
-      nsCOMPtr<nsIDocShell> docShell = nsCoreUtils::GetDocShellFor(GetNode());
+      nsCOMPtr<nsIDocShell153> docShell = nsCoreUtils::GetDocShellFor(GetNode());
       if (docShell) {
         // Walk up the parent chain without crossing the boundary at which item
         // types change, preventing us from walking up out of tab content.
-        nsCOMPtr<nsIDocShellTreeItem> root;
+        nsCOMPtr<nsIDocShellTreeItem153> root;
         docShell->GetInProcessSameTypeRootTreeItem(getter_AddRefs(root));
         if (root) {
           // If the item type is typeContent, we assume we are in browser tab
           // content. Note, this includes content such as about:addons,
           // for consistency.
-          if (root->ItemType() == nsIDocShellTreeItem::typeContent) {
+          if (root->ItemType() == nsIDocShellTreeItem153::typeContent) {
             return Relation(nsAccUtils::GetDocAccessibleFor(root));
           }
         }
@@ -2979,13 +2979,13 @@ void LocalAccessible::UnbindFromParent() {
 // LocalAccessible public methods
 
 RootAccessible* LocalAccessible::RootAccessible() const {
-  nsCOMPtr<nsIDocShell> docShell = nsCoreUtils::GetDocShellFor(GetNode());
+  nsCOMPtr<nsIDocShell153> docShell = nsCoreUtils::GetDocShellFor(GetNode());
   NS_ASSERTION(docShell, "No docshell for mContent");
   if (!docShell) {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> root;
+  nsCOMPtr<nsIDocShellTreeItem153> root;
   docShell->GetInProcessRootTreeItem(getter_AddRefs(root));
   NS_ASSERTION(root, "No root content tree item");
   if (!root) {

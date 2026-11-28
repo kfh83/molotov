@@ -20,7 +20,7 @@ const gfxFrameScript = {
     let loadURIOptions = {
       triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     };
-    webNav.loadURI(
+    webNav.loadURI153(
       Services.io.newURI("resource://gfxsanity/sanitytest.html"),
       loadURIOptions
     );

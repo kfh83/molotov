@@ -19,7 +19,7 @@ const wchar_t* const kWindowClass = L"MozillaTaskbarPreviewClass";
 
 TaskbarTabPreview::TaskbarTabPreview(ITaskbarList4* aTaskbar,
                                      nsITaskbarPreviewController* aController,
-                                     HWND aHWND, nsIDocShell* aShell)
+                                     HWND aHWND, nsIDocShell153* aShell)
     : TaskbarPreview(aTaskbar, aController, aHWND, aShell),
       mProxyWindow(nullptr),
       mIcon(nullptr),

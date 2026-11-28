@@ -12,7 +12,8 @@
 namespace mozilla {
 namespace layout {
 
-NS_IMPL_ISUPPORTS(RemotePrintJobChild, nsIWebProgressListener)
+NS_IMPL_ISUPPORTS(RemotePrintJobChild, nsIWebProgressListener,
+                  nsIWebProgressListener153)
 
 RemotePrintJobChild::RemotePrintJobChild() = default;
 

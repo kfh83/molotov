@@ -32,6 +32,18 @@ support-files = [
 
 ["test_browsing_context_structured_clone.js"]
 
+["test_nsIDocShell_52.js"]
+
+["test_nsISHEntry_52.js"]
+
+["test_nsISHistory_52.js"]
+
+["test_nsITooltipTextProvider_52.js"]
+
+["test_nsIURIFixup_52.js"]
+
+["test_nsIWebNavigationInfo_52.js"]
+
 ["test_pb_notification.js"]
 skip-if = [
   "true", # Bug 751575: unrelated JS changes cause timeouts on random platforms

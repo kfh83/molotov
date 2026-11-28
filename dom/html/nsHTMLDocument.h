@@ -14,7 +14,7 @@
 
 class nsCommandManager;
 class nsIURI;
-class nsIDocShell;
+class nsIDocShell153;
 class nsICachingChannel;
 class nsILoadGroup;
 
@@ -145,11 +145,11 @@ class nsHTMLDocument : public mozilla::dom::Document {
 
   void TryReloadCharset(nsIDocumentViewer* aViewer, int32_t& aCharsetSource,
                         NotNull<const Encoding*>& aEncoding);
-  void TryUserForcedCharset(nsIDocumentViewer* aViewer, nsIDocShell* aDocShell,
+  void TryUserForcedCharset(nsIDocumentViewer* aViewer, nsIDocShell153* aDocShell,
                             int32_t& aCharsetSource,
                             NotNull<const Encoding*>& aEncoding,
                             bool& aForceAutoDetection);
-  void TryParentCharset(nsIDocShell* aDocShell, int32_t& charsetSource,
+  void TryParentCharset(nsIDocShell153* aDocShell, int32_t& charsetSource,
                         NotNull<const Encoding*>& aEncoding,
                         bool& aForceAutoDetection);
 

@@ -25,7 +25,7 @@ static void GetAttribute(nsIAppWindow* inWindow, const nsAString& inAttribute,
                          nsAString& outValue);
 static void GetWindowType(nsIAppWindow* inWindow, nsString& outType);
 
-static Element* GetElementFromDocShell(nsIDocShell* aShell) {
+static Element* GetElementFromDocShell(nsIDocShell153* aShell) {
   nsCOMPtr<nsIDocumentViewer> viewer;
   aShell->GetDocViewer(getter_AddRefs(viewer));
   if (viewer) {
@@ -41,7 +41,7 @@ static Element* GetElementFromDocShell(nsIDocShell* aShell) {
 // generic "retrieve the value of a XUL attribute" function
 void GetAttribute(nsIAppWindow* inWindow, const nsAString& inAttribute,
                   nsAString& outValue) {
-  nsCOMPtr<nsIDocShell> shell;
+  nsCOMPtr<nsIDocShell153> shell;
   if (inWindow && NS_SUCCEEDED(inWindow->GetDocShell(getter_AddRefs(shell)))) {
     RefPtr<Element> webshellElement = GetElementFromDocShell(shell);
     if (webshellElement) {

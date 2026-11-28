@@ -10,13 +10,15 @@
 #include "nsICategoryManager.h"
 #include "nsStringFwd.h"
 
-class nsWebNavigationInfo final : public nsIWebNavigationInfo {
+class nsWebNavigationInfo final : public nsIWebNavigationInfo,
+                                  public nsIWebNavigationInfo153 {
  public:
   nsWebNavigationInfo() = default;
 
   NS_DECL_ISUPPORTS
 
   NS_DECL_NSIWEBNAVIGATIONINFO
+  NS_DECL_NSIWEBNAVIGATIONINFO153
 
   static uint32_t IsTypeSupported(const nsACString& aType);
 

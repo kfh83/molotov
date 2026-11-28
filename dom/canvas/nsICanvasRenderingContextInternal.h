@@ -26,7 +26,7 @@
   {0xb84f2fed, 0x9d4b, 0x430b, {0xbd, 0xfb, 0x85, 0x57, 0x8a, 0xc2, 0xb4, 0x4b}}
 
 class nsICookieJarSettings;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIPrincipal;
 class nsRefreshDriver;
 
@@ -106,7 +106,7 @@ class nsICanvasRenderingContextInternal : public nsISupports,
   // Initializes with an nsIDocShell and DrawTarget. The size is taken from the
   // DrawTarget.
   NS_IMETHOD InitializeWithDrawTarget(
-      nsIDocShell* aDocShell,
+      nsIDocShell153* aDocShell,
       mozilla::NotNull<mozilla::gfx::DrawTarget*> aTarget) = 0;
 
   // Creates an image buffer. Returns null on failure.

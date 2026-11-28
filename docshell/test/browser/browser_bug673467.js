@@ -33,7 +33,7 @@ function test() {
       await SpecialPowers.spawn(browser, [], function () {
         let shistory = content.docShell.QueryInterface(
           Ci.nsIWebNavigation
-        ).sessionHistory;
+        ).sessionHistory153;
         Assert.equal(shistory.count, 1, "shistory count should be 1.");
       });
     });

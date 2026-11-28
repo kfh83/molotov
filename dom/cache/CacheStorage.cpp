@@ -484,7 +484,7 @@ already_AddRefed<CacheStorage> CacheStorage::Constructor(
   if (nsCOMPtr<nsPIDOMWindowInner> window = do_QueryInterface(global)) {
     RefPtr<Document> doc = window->GetExtantDoc();
     if (doc) {
-      nsCOMPtr<nsILoadContext> loadContext = doc->GetLoadContext();
+      nsCOMPtr<nsILoadContext153> loadContext = doc->GetLoadContext();
       privateBrowsing = loadContext && loadContext->UsePrivateBrowsing();
     }
   }

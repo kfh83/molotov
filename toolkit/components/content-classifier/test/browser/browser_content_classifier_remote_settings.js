@@ -108,7 +108,7 @@ add_task(async function test_rs_annotation() {
   await assertHasBlockingState(
     browser,
     TEST_ANNOTATED_3RD_PARTY_DOMAIN,
-    Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
+    Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
     "Entry has the STATE_LOADED_LEVEL_1_TRACKING_CONTENT flag"
   );
 });
@@ -236,7 +236,7 @@ add_task(async function test_rs_block_and_annotate_separation() {
   await assertHasBlockingState(
     browser,
     TEST_ANNOTATED_3RD_PARTY_DOMAIN,
-    Ci.nsIWebProgressListener.STATE_LOADED_FINGERPRINTING_CONTENT,
+    Ci.nsIWebProgressListener153.STATE_LOADED_FINGERPRINTING_CONTENT,
     "example.com is annotated as fingerprinting, not blocked"
   );
 });

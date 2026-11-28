@@ -47,7 +47,7 @@ var testSwitchToTab = async function (url, options) {
   // Check that we didn't lose any history entries.
   await SpecialPowers.spawn(browser, [], async function () {
     let webNavigation = docShell.QueryInterface(Ci.nsIWebNavigation);
-    let history = webNavigation.sessionHistory;
+    let history = webNavigation.sessionHistory153;
     Assert.equal(history && history.count, 3, "three history entries");
   });
 

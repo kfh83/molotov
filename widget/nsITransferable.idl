@@ -82,6 +82,7 @@ interface nsIReferrerInfo;
   */
 interface nsITransferable;
 interface nsILoadContext;
+interface nsILoadContext153;
 
 [scriptable, uuid(7E225E5F-711C-11D7-9FAE-000393636592)]
 interface nsIFlavorDataProvider : nsISupports
@@ -122,7 +123,7 @@ interface nsITransferable : nsISupports
    * @param aContext the load context associated with the transferable object.
    *        This can be set to null if a load context is not available.
    */
-  void init(in nsILoadContext aContext);
+  void init(in nsILoadContext153 aContext);
 
   /**
     * Computes a list of flavors that the transferable can export, either

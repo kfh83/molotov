@@ -675,8 +675,8 @@ void WindowGlobalParent::NotifyContentBlockingEvent(
     const Maybe<CanvasFingerprintingEvent>& aCanvasFingerprintingEvent) {
   MOZ_ASSERT(NS_IsMainThread());
   DebugOnly<bool> isCookiesBlocked =
-      aEvent == nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER ||
-      aEvent == nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
+      aEvent == nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER ||
+      aEvent == nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
   MOZ_ASSERT_IF(aBlocked, aReason.isNothing());
   MOZ_ASSERT_IF(!isCookiesBlocked, aReason.isNothing());
   MOZ_ASSERT_IF(isCookiesBlocked && !aBlocked, aReason.isSome());
@@ -1874,7 +1874,7 @@ void WindowGlobalParent::ActorDestroy(ActorDestroyReason aWhy) {
     RefPtr<BrowserParent> browserParent =
         static_cast<BrowserParent*>(Manager());
     if (browserParent) {
-      nsCOMPtr<nsILoadContext> loadContext = browserParent->GetLoadContext();
+      nsCOMPtr<nsILoadContext153> loadContext = browserParent->GetLoadContext();
       if (loadContext && !loadContext->UsePrivateBrowsing() &&
           BrowsingContext()->IsTopContent() && mDocumentURI &&
           net::SchemeIsHttpOrHttps(mDocumentURI)) {
@@ -1918,7 +1918,7 @@ void WindowGlobalParent::MaybeReportContentBlockingLog() {
   if (!browserParent) {
     return;
   }
-  nsCOMPtr<nsILoadContext> loadContext = browserParent->GetLoadContext();
+  nsCOMPtr<nsILoadContext153> loadContext = browserParent->GetLoadContext();
   if (!loadContext || loadContext->UsePrivateBrowsing()) {
     return;
   }

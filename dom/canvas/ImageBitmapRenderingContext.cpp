@@ -123,7 +123,7 @@ ImageBitmapRenderingContext::SetDimensions(int32_t aWidth, int32_t aHeight) {
 
 NS_IMETHODIMP
 ImageBitmapRenderingContext::InitializeWithDrawTarget(
-    nsIDocShell* aDocShell, NotNull<gfx::DrawTarget*> aTarget) {
+    nsIDocShell153* aDocShell, NotNull<gfx::DrawTarget*> aTarget) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

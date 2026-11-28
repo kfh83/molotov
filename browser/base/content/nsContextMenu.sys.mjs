@@ -1975,9 +1975,9 @@ export class nsContextMenu {
 
         let extHelperAppSvc = Cc[
           "@mozilla.org/uriloader/external-helper-app-service;1"
-        ].getService(Ci.nsIExternalHelperAppService);
+        ].getService(Ci.nsIExternalHelperAppService153);
         let channel = aRequest.QueryInterface(Ci.nsIChannel);
-        this.extListener = extHelperAppSvc.doContent(
+        this.extListener = extHelperAppSvc.doContent153(
           channel.contentType,
           aRequest,
           null,

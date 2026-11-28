@@ -41,13 +41,13 @@ class SessionStoreUtils {
       SessionStoreUtilsFrameCallback& aCallback, ErrorResult& aRv);
 
   static void CollectDocShellCapabilities(const GlobalObject& aGlobal,
-                                          nsIDocShell* aDocShell,
+                                          nsIDocShell153* aDocShell,
                                           nsCString& aRetVal);
 
   static void RestoreDocShellCapabilities(
-      nsIDocShell* aDocShell, const nsCString& aDisallowCapabilities);
+      nsIDocShell153* aDocShell, const nsCString& aDisallowCapabilities);
   static void RestoreDocShellCapabilities(
-      const GlobalObject& aGlobal, nsIDocShell* aDocShell,
+      const GlobalObject& aGlobal, nsIDocShell153* aDocShell,
       const nsCString& aDisallowCapabilities) {
     return RestoreDocShellCapabilities(aDocShell, aDisallowCapabilities);
   }
@@ -109,7 +109,7 @@ class SessionStoreUtils {
       nsISessionStoreRestoreData* aData, ErrorResult& aError);
 
   static void RestoreDocShellState(
-      nsIDocShell* aDocShell, const sessionstore::DocShellRestoreState& aState);
+      nsIDocShell153* aDocShell, const sessionstore::DocShellRestoreState& aState);
 
   static already_AddRefed<Promise> RestoreDocShellState(
       const GlobalObject& aGlobal, CanonicalBrowsingContext& aContext,

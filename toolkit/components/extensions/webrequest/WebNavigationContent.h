@@ -25,13 +25,14 @@ class FrameTransitionData;
 
 class WebNavigationContent final : public nsIObserver,
                                    public nsIDOMEventListener153,
-                                   public nsIWebProgressListener,
+                                   public nsIWebProgressListener153,
                                    public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   static already_AddRefed<WebNavigationContent> GetSingleton();
 

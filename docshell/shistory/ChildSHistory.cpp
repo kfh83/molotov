@@ -113,7 +113,7 @@ void ChildSHistory::SetIndexAndLength(uint32_t aIndex, uint32_t aLength,
 
 void ChildSHistory::Reload(uint32_t aReloadFlags, ErrorResult& aRv) {
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsISHistory> shistory =
+    nsCOMPtr<nsISHistory153> shistory =
         mBrowsingContext->Canonical()->GetSessionHistory();
     if (shistory) {
       aRv = shistory->Reload(aReloadFlags);
@@ -226,7 +226,7 @@ void ChildSHistory::GotoIndex(int32_t aIndex, int32_t aOffset,
         }));
   }
 
-  nsCOMPtr<nsISHistory> shistory = mHistory;
+  nsCOMPtr<nsISHistory153> shistory = mHistory;
   RefPtr<BrowsingContext> bc = mBrowsingContext;
   bc->HistoryGo(
       aOffset, mHistoryEpoch, aRequireUserInteraction, aUserActivation,
@@ -253,7 +253,7 @@ void ChildSHistory::GotoKey(const nsID& aKey, BrowsingContext* aNavigable,
         }));
   }
 
-  nsCOMPtr<nsISHistory> shistory = mHistory;
+  nsCOMPtr<nsISHistory153> shistory = mHistory;
   aNavigable->NavigationTraverse(
       aKey, mHistoryEpoch, aUserActivation,
       /* aCheckForCancelation */ aCheckForCancelation,

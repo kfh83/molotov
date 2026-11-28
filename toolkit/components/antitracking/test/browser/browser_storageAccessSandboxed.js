@@ -89,7 +89,7 @@ AntiTracking.runTest(
   [["dom.storage_access.enabled", true]], // extra prefs
   false, // no window open test
   false, // no user-interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   false, // run in normal window
   "allow-scripts allow-same-origin allow-popups allow-storage-access-by-user-activation"
 );
@@ -114,7 +114,7 @@ AntiTracking.runTest(
   [["dom.storage_access.enabled", true]], // extra prefs
   false, // no window open test
   false, // no user-interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   false, // run in normal window
   "allow-scripts allow-same-origin allow-popups"
 );
@@ -139,7 +139,7 @@ AntiTracking.runTest(
   [["dom.storage_access.enabled", true]], // extra prefs
   false, // no window open test
   false, // no user-interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   false, // run in normal window
   "allow-scripts allow-same-origin allow-popups allow-storage-access-by-user-activation"
 );
@@ -164,7 +164,7 @@ AntiTracking.runTest(
   [["dom.storage_access.enabled", true]], // extra prefs
   false, // no window open test
   false, // no user-interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   true, // run in private window
   null // iframe sandbox
 );
@@ -195,7 +195,7 @@ AntiTracking.runTest(
   [["dom.storage_access.enabled", true]], // extra prefs
   false, // no window open test
   false, // no user-interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER // expect blocking notifications- the document is initially loaded without storage access
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER // expect blocking notifications- the document is initially loaded without storage access
 );
 
 AntiTracking.runTest(
@@ -230,7 +230,7 @@ AntiTracking.runTest(
   ], // extra prefs
   false, // no window open test
   false, // no user-interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expected blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expected blocking notifications
   false, // run in normal window
   null,
   null,

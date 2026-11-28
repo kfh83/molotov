@@ -3310,13 +3310,13 @@ already_AddRefed<BrowsingContext> nsGlobalWindowOuter::GetContentInternal(
   // rather than a remote window proxy, as that is the existing behaviour as of
   // bug 1597437.
   if (XRE_IsParentProcess() && aCallerType == CallerType::System) {
-    nsCOMPtr<nsIDocShellTreeOwner> treeOwner = GetTreeOwner();
+    nsCOMPtr<nsIDocShellTreeOwner153> treeOwner = GetTreeOwner();
     if (!treeOwner) {
       aError.Throw(NS_ERROR_FAILURE);
       return nullptr;
     }
 
-    nsCOMPtr<nsIDocShellTreeItem> primaryContent;
+    nsCOMPtr<nsIDocShellTreeItem153> primaryContent;
     treeOwner->GetPrimaryContentShell(getter_AddRefs(primaryContent));
     if (!primaryContent) {
       return nullptr;
@@ -3662,7 +3662,7 @@ Maybe<CSSIntSize> nsGlobalWindowOuter::GetRDMDeviceSize(
                             ? topInProcessContentDoc->GetBrowsingContext()
                             : nullptr;
   if (bc && bc->InRDMPane()) {
-    nsIDocShell* docShell = topInProcessContentDoc->GetDocShell();
+    nsIDocShell153* docShell = topInProcessContentDoc->GetDocShell();
     if (docShell) {
       nsPresContext* presContext = docShell->GetPresContext();
       if (presContext) {
@@ -3916,7 +3916,7 @@ already_AddRefed<nsIWidget> nsGlobalWindowOuter::GetMainWidget() {
 }
 
 nsIWidget* nsGlobalWindowOuter::GetNearestWidget() const {
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   if (!docShell) {
     return nullptr;
   }
@@ -4272,7 +4272,7 @@ nsresult nsGlobalWindowOuter::SetFullscreenInternal(FullscreenReason aReason,
   // SetFullscreen needs to be called on the root window, so get that
   // via the DocShell tree, and if we are not already the root,
   // call SetFullscreen on that window instead.
-  nsCOMPtr<nsIDocShellTreeItem> rootItem;
+  nsCOMPtr<nsIDocShellTreeItem153> rootItem;
   mDocShell->GetInProcessRootTreeItem(getter_AddRefs(rootItem));
   nsCOMPtr<nsPIDOMWindowOuter> window =
       rootItem ? rootItem->GetWindow() : nullptr;
@@ -4282,7 +4282,7 @@ nsresult nsGlobalWindowOuter::SetFullscreenInternal(FullscreenReason aReason,
 
   // make sure we don't try to set full screen on a non-chrome window,
   // which might happen in embedding world
-  if (mDocShell->ItemType() != nsIDocShellTreeItem::typeChrome)
+  if (mDocShell->ItemType() != nsIDocShellTreeItem153::typeChrome)
     return NS_ERROR_FAILURE;
 
   // FullscreenReason::ForForceExitFullscreen can only be used with exiting
@@ -4532,7 +4532,7 @@ bool nsGlobalWindowOuter::Fullscreen() const {
 
   // Get the fullscreen value of the root window, to always have the value
   // accurate, even when called from content.
-  nsCOMPtr<nsIDocShellTreeItem> rootItem;
+  nsCOMPtr<nsIDocShellTreeItem153> rootItem;
   mDocShell->GetInProcessRootTreeItem(getter_AddRefs(rootItem));
   if (rootItem == mDocShell) {
     if (!XRE_IsContentProcess()) {
@@ -4986,9 +4986,9 @@ void nsGlobalWindowOuter::StopOuter(ErrorResult& aError) {
     return;
   }
 
-  nsCOMPtr<nsIWebNavigation> webNav(do_QueryInterface(mDocShell));
+  nsCOMPtr<nsIWebNavigation153> webNav(do_QueryInterface(mDocShell));
   if (webNav) {
-    aError = webNav->Stop(nsIWebNavigation::STOP_ALL);
+    aError = webNav->Stop(nsIWebNavigation153::STOP_ALL);
   }
 }
 
@@ -5007,8 +5007,8 @@ void nsGlobalWindowOuter::PrintOuter(ErrorResult& aError) {
   // only applies to the window.print() call, for compat with other engines and
   // pre-existing behavior.
   if (mShouldDelayPrintUntilAfterLoad) {
-    if (nsIDocShell* docShell = GetDocShell()) {
-      if (docShell->GetBusyFlags() & nsIDocShell::BUSY_FLAGS_PAGE_LOADING) {
+    if (nsIDocShell153* docShell = GetDocShell()) {
+      if (docShell->GetBusyFlags() & nsIDocShell153::BUSY_FLAGS_PAGE_LOADING) {
         mDelayedPrintUntilAfterLoad = true;
         return;
       }
@@ -5055,7 +5055,7 @@ class MOZ_RAII AutoModalState {
 
 Nullable<WindowProxyHolder> nsGlobalWindowOuter::Print(
     nsIPrintSettings* aPrintSettings, RemotePrintJobChild* aRemotePrintJob,
-    nsIWebProgressListener* aListener, nsIDocShell* aDocShellToCloneInto,
+    nsIWebProgressListener* aListener, nsIDocShell153* aDocShellToCloneInto,
     IsPreview aIsPreview, IsForWindowDotPrint aForWindowDotPrint,
     PrintPreviewResolver&& aPrintPreviewCallback,
     RefPtr<BrowsingContext>* aCachedBrowsingContext, ErrorResult& aError) {
@@ -5132,7 +5132,7 @@ Nullable<WindowProxyHolder> nsGlobalWindowOuter::Print(
       // content viewer.
       bc = sourceBC;
     }
-    nsCOMPtr<nsIDocShell> docShell = bc->GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = bc->GetDocShell();
     if (!docShell) {
       aError.ThrowNotSupportedError("No docshell");
       return nullptr;
@@ -5183,7 +5183,7 @@ Nullable<WindowProxyHolder> nsGlobalWindowOuter::Print(
     }
 
     (void)bc->Top()->SetIsPrinting(true);
-    nsCOMPtr<nsIDocShell> cloneDocShell = bc->GetDocShell();
+    nsCOMPtr<nsIDocShell153> cloneDocShell = bc->GetDocShell();
     MOZ_DIAGNOSTIC_ASSERT(cloneDocShell);
     cloneDocShell->GetDocViewer(getter_AddRefs(viewer));
     MOZ_DIAGNOSTIC_ASSERT(viewer);
@@ -5519,7 +5519,7 @@ void nsGlobalWindowOuter::SizeToContentOuter(
     return aError.Throw(NS_ERROR_FAILURE);
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner = GetTreeOwner();
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner = GetTreeOwner();
   if (!treeOwner) {
     return aError.Throw(NS_ERROR_FAILURE);
   }
@@ -5538,7 +5538,7 @@ void nsGlobalWindowOuter::SizeToContentOuter(
       presContext->CSSPixelsToDevPixels(cssSize.width),
       presContext->CSSPixelsToDevPixels(cssSize.height));
 
-  nsCOMPtr<nsIDocShell> docShell = mDocShell;
+  nsCOMPtr<nsIDocShell153> docShell = mDocShell;
   aError =
       treeOwner->SizeShellTo(docShell, newDevSize.width, newDevSize.height);
 }
@@ -6428,7 +6428,7 @@ class CommandDispatcher : public Runnable {
 
 void nsGlobalWindowOuter::UpdateCommands(const nsAString& anAction) {
   // If this is a child process, redirect to the parent process.
-  if (nsIDocShell* docShell = GetDocShell()) {
+  if (nsIDocShell153* docShell = GetDocShell()) {
     if (nsCOMPtr<nsIBrowserChild> child = docShell->GetBrowserChild()) {
       nsCOMPtr<nsPIWindowRoot> root = GetTopWindowRoot();
       if (root) {
@@ -6702,12 +6702,19 @@ nsresult nsGlobalWindowOuter::GetInterfaceInternal(const nsIID& aIID,
   NS_ENSURE_ARG_POINTER(aSink);
   *aSink = nullptr;
 
-  if (aIID.Equals(NS_GET_IID(nsIWebNavigation))) {
-    nsCOMPtr<nsIWebNavigation> webNav(do_QueryInterface(mDocShell));
+  if (aIID.Equals(NS_GET_IID(nsIWebNavigation153))) {
+    nsCOMPtr<nsIWebNavigation153> webNav(do_QueryInterface(mDocShell));
     webNav.forget(aSink);
-  } else if (aIID.Equals(NS_GET_IID(nsIDocShell))) {
-    nsCOMPtr<nsIDocShell> docShell = mDocShell;
+  } else if (aIID.Equals(NS_GET_IID(nsIDocShell153))) {
+    nsCOMPtr<nsIDocShell153> docShell = mDocShell;
     docShell.forget(aSink);
+  } else if (aIID.Equals(NS_GET_IID(nsIWebNavigation)) ||
+             aIID.Equals(NS_GET_IID(nsIDocShell)) ||
+             aIID.Equals(NS_GET_IID(nsILoadContext))) {
+    // Firefox 52's declarations, answered by the docshell's tear-offs.
+    if (mDocShell) {
+      return mDocShell->QueryInterface(aIID, aSink);
+    }
   }
 #ifdef NS_PRINTING
   else if (aIID.Equals(NS_GET_IID(nsIWebBrowserPrint))) {
@@ -6721,8 +6728,8 @@ nsresult nsGlobalWindowOuter::GetInterfaceInternal(const nsIID& aIID,
     }
   }
 #endif
-  else if (aIID.Equals(NS_GET_IID(nsILoadContext))) {
-    nsCOMPtr<nsILoadContext> loadContext(do_QueryInterface(mDocShell));
+  else if (aIID.Equals(NS_GET_IID(nsILoadContext153))) {
+    nsCOMPtr<nsILoadContext153> loadContext(do_QueryInterface(mDocShell));
     loadContext.forget(aSink);
   } else if (aIID.Equals(NS_GET_IID(nsIDOMWindowUtils)) ||
              aIID.Equals(NS_GET_IID(nsIDOMWindowUtils153))) {
@@ -7079,7 +7086,7 @@ void nsGlobalWindowOuter::MaybeAllowStorageForOpenedWindow(nsIURI* aURI) {
 // nsGlobalWindowOuter: Helper Functions
 //*****************************************************************************
 
-already_AddRefed<nsIDocShellTreeOwner> nsPIDOMWindowOuter::GetTreeOwner() {
+already_AddRefed<nsIDocShellTreeOwner153> nsPIDOMWindowOuter::GetTreeOwner() {
   // If there's no docShellAsItem, this window must have been closed,
   // in that case there is no tree owner.
 
@@ -7087,13 +7094,13 @@ already_AddRefed<nsIDocShellTreeOwner> nsPIDOMWindowOuter::GetTreeOwner() {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   mDocShell->GetTreeOwner(getter_AddRefs(treeOwner));
   return treeOwner.forget();
 }
 
 already_AddRefed<nsIBaseWindow> nsPIDOMWindowOuter::GetTreeOwnerWindow() {
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
 
   // If there's no mDocShell, this window must have been closed,
   // in that case there is no tree owner.
@@ -7108,7 +7115,7 @@ already_AddRefed<nsIBaseWindow> nsPIDOMWindowOuter::GetTreeOwnerWindow() {
 
 already_AddRefed<nsIWebBrowserChrome>
 nsPIDOMWindowOuter::GetWebBrowserChrome() {
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner = GetTreeOwner();
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner = GetTreeOwner();
 
   nsCOMPtr<nsIWebBrowserChrome> browserChrome = do_GetInterface(treeOwner);
   return browserChrome.forget();
@@ -7420,7 +7427,7 @@ nsIURI* nsPIDOMWindowOuter::GetDocumentURI() const {
 
 void nsPIDOMWindowOuter::MaybeCreateDoc() {
   MOZ_ASSERT(!mDoc);
-  if (nsIDocShell* docShell = GetDocShell()) {
+  if (nsIDocShell153* docShell = GetDocShell()) {
     // Note that |document| here is the same thing as our mDoc, but we
     // don't have to explicitly set the member variable because the docshell
     // has already called SetNewDocument().

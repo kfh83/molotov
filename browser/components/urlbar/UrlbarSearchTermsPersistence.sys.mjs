@@ -219,7 +219,7 @@ class _UrlbarSearchTermsPersistence {
     // they look too similar to a URL, but still allow phrases with periods
     // that are unlikely to be a URL.
     try {
-      let info = Services.uriFixup.getFixupURIInfo(
+      let info = Services.uriFixup.getFixupURIInfo153(
         searchTermWithSpacesRemoved,
         Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS |
           Ci.nsIURIFixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP

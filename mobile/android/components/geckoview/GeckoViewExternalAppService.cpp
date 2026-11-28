@@ -51,7 +51,8 @@ GeckoViewExternalAppService::GetSingleton() {
 
 GeckoViewExternalAppService::GeckoViewExternalAppService() {}
 
-NS_IMPL_ISUPPORTS(GeckoViewExternalAppService, nsIExternalHelperAppService);
+NS_IMPL_ISUPPORTS(GeckoViewExternalAppService, nsIExternalHelperAppService,
+                  nsIExternalHelperAppService153);
 
 NS_IMETHODIMP GeckoViewExternalAppService::DoContent(
     const nsACString& aMimeContentType, nsIChannel* aChannel,
@@ -59,6 +60,17 @@ NS_IMETHODIMP GeckoViewExternalAppService::DoContent(
     nsIInterfaceRequestor* aWindowContext,
     nsIStreamListener** aStreamListener) {
   return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP GeckoViewExternalAppService::DoContent(
+    const nsACString& aMimeContentType, nsIRequest* aRequest,
+    nsIInterfaceRequestor* aContentContext, bool aForceSave,
+    nsIInterfaceRequestor* aWindowContext,
+    nsIStreamListener** aStreamListener) {
+  nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
+  NS_ENSURE_TRUE(channel, NS_ERROR_INVALID_ARG);
+  return DoContent(aMimeContentType, channel, aContentContext, aForceSave,
+                   aWindowContext, aStreamListener);
 }
 
 NS_IMETHODIMP GeckoViewExternalAppService::CreateListener(

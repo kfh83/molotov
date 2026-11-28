@@ -25,8 +25,8 @@
 #include "mozilla/LinkedList.h"
 #include "nsID.h"
 
-class nsISHEntry;
-class nsISHistory;
+class nsISHEntry153;
+class nsISHistory153;
 
 namespace mozilla::dom {
 
@@ -123,7 +123,7 @@ class ChildSHistory : public nsISupports, public nsWrapperCache {
   };
 
   RefPtr<BrowsingContext> mBrowsingContext;
-  nsCOMPtr<nsISHistory> mHistory;
+  nsCOMPtr<nsISHistory153> mHistory;
   // Can be removed once history-in-parent is the only way
   mozilla::LinkedList<PendingAsyncHistoryNavigation> mPendingNavigations;
   int32_t mIndex = -1;

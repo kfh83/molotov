@@ -55,7 +55,7 @@ mozilla::dom::BrowsingContext* nsFrameLoaderOwner::GetExtantBrowsingContext() {
 bool nsFrameLoaderOwner::UseRemoteSubframes() {
   RefPtr<Element> owner = do_QueryObject(this);
 
-  nsILoadContext* loadContext = owner->OwnerDoc()->GetLoadContext();
+  nsILoadContext153* loadContext = owner->OwnerDoc()->GetLoadContext();
   MOZ_DIAGNOSTIC_ASSERT(loadContext);
 
   return loadContext->UseRemoteSubframes();

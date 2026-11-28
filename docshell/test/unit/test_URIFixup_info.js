@@ -1134,7 +1134,7 @@ async function do_single_test_run() {
 
       let URIInfo;
       try {
-        URIInfo = Services.uriFixup.getFixupURIInfo(testInput, flags);
+        URIInfo = Services.uriFixup.getFixupURIInfo153(testInput, flags);
       } catch (ex) {
         // Both APIs should return an error in the same cases.
         info("Caught exception: " + ex);
@@ -1223,15 +1223,15 @@ async function do_single_test_run() {
               providerId,
               "should get correct provider id"
             );
-            // Also check keywordToURI() uses the right engine.
-            let kwInfo = Services.uriFixup.keywordToURI(
+            // Also check keywordToURI153() uses the right engine.
+            let kwInfo = Services.uriFixup.keywordToURI153(
               urlparamInput,
               isPrivate
             );
             Assert.equal(
               kwInfo.keywordProviderId,
               URIInfo.keywordProviderId,
-              "keywordToURI() uses the right engine"
+              "keywordToURI153() uses the right engine"
             );
             let providerName = isPrivate ? privateEngine.name : engine.name;
             if (providerName == kPostSearchEngineName) {

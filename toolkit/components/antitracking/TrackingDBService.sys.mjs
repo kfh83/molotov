@@ -251,23 +251,23 @@ TrackingDBService.prototype = {
     for (let [state, blocked] of events) {
       if (
         state &
-          Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT ||
-        state & Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_2_TRACKING_CONTENT
+          Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT ||
+        state & Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_2_TRACKING_CONTENT
       ) {
         isTracker = true;
       }
       if (blocked) {
         if (
           state &
-            Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT ||
+            Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT ||
           state &
-            Ci.nsIWebProgressListener.STATE_REPLACED_FINGERPRINTING_CONTENT
+            Ci.nsIWebProgressListener153.STATE_REPLACED_FINGERPRINTING_CONTENT
         ) {
           result = Ci.nsITrackingDBService.FINGERPRINTERS_ID;
         } else if (
           lazy.fpp_enabled &&
           state &
-            Ci.nsIWebProgressListener.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING
+            Ci.nsIWebProgressListener153.STATE_BLOCKED_SUSPICIOUS_FINGERPRINTING
         ) {
           // The suspicious fingerprinting event gets filed in standard windows
           // regardless of whether the fingerprinting protection is enabled. To
@@ -283,9 +283,9 @@ TrackingDBService.prototype = {
           // If STP is enabled and either a social tracker or cookie is blocked.
           lazy.social_enabled &&
           (state &
-            Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_SOCIALTRACKER ||
+            Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_SOCIALTRACKER ||
             state &
-              Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT)
+              Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT)
         ) {
           result = Ci.nsITrackingDBService.SOCIAL_ID;
         } else if (
@@ -295,33 +295,33 @@ TrackingDBService.prototype = {
           // blocks to trackers.
           state & Ci.nsIWebProgressListener.STATE_BLOCKED_TRACKING_CONTENT ||
           state &
-            Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT ||
-          state & Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT ||
-          state & Ci.nsIWebProgressListener.STATE_BLOCKED_EMAILTRACKING_CONTENT
+            Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT ||
+          state & Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT ||
+          state & Ci.nsIWebProgressListener153.STATE_BLOCKED_EMAILTRACKING_CONTENT
         ) {
           result = Ci.nsITrackingDBService.TRACKERS_ID;
         } else if (
           // If a tracking cookie was blocked attribute it to tracking cookies.
           // This includes social tracking cookies since STP is not enabled.
-          state & Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER ||
+          state & Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER ||
           state &
-            Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_SOCIALTRACKER ||
-          state & Ci.nsIWebProgressListener.STATE_COOKIES_PARTITIONED_TRACKER
+            Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_SOCIALTRACKER ||
+          state & Ci.nsIWebProgressListener153.STATE_COOKIES_PARTITIONED_TRACKER
         ) {
           result = Ci.nsITrackingDBService.TRACKING_COOKIES_ID;
         } else if (
           state &
-            Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_BY_PERMISSION ||
-          state & Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL ||
-          state & Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_FOREIGN
+            Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_BY_PERMISSION ||
+          state & Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL ||
+          state & Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_FOREIGN
         ) {
           result = Ci.nsITrackingDBService.OTHER_COOKIES_BLOCKED_ID;
         } else if (
-          state & Ci.nsIWebProgressListener.STATE_BLOCKED_CRYPTOMINING_CONTENT
+          state & Ci.nsIWebProgressListener153.STATE_BLOCKED_CRYPTOMINING_CONTENT
         ) {
           result = Ci.nsITrackingDBService.CRYPTOMINERS_ID;
         } else if (
-          state & Ci.nsIWebProgressListener.STATE_PURGED_BOUNCETRACKER
+          state & Ci.nsIWebProgressListener153.STATE_PURGED_BOUNCETRACKER
         ) {
           result = Ci.nsITrackingDBService.BOUNCETRACKERS_ID;
         }

@@ -1013,7 +1013,7 @@ class TrustPanel {
   }
 
   get #isAssociatedIdentity() {
-    return this.#state & Ci.nsIWebProgressListener.STATE_IDENTITY_ASSOCIATED;
+    return this.#state & Ci.nsIWebProgressListener153.STATE_IDENTITY_ASSOCIATED;
   }
 
   get #isMixedActiveContentLoaded() {
@@ -1036,21 +1036,21 @@ class TrustPanel {
 
   get #isContentHttpsOnlyModeUpgraded() {
     return (
-      this.#state & Ci.nsIWebProgressListener.STATE_HTTPS_ONLY_MODE_UPGRADED
+      this.#state & Ci.nsIWebProgressListener153.STATE_HTTPS_ONLY_MODE_UPGRADED
     );
   }
 
   get #isContentHttpsOnlyModeUpgradeFailed() {
     return (
       this.#state &
-      Ci.nsIWebProgressListener.STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED
+      Ci.nsIWebProgressListener153.STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED
     );
   }
 
   get #isContentHttpsFirstModeUpgraded() {
     return (
       this.#state &
-      Ci.nsIWebProgressListener.STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST
+      Ci.nsIWebProgressListener153.STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST
     );
   }
 
@@ -1465,9 +1465,9 @@ class TrustPanel {
     // a smartblock compatible site, see Bug 1926461
     let somethingAllowedOrReplaced =
       contentBlockingEvents &
-        Ci.nsIWebProgressListener.STATE_ALLOWED_TRACKING_CONTENT ||
+        Ci.nsIWebProgressListener153.STATE_ALLOWED_TRACKING_CONTENT ||
       contentBlockingEvents &
-        Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT;
+        Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT;
 
     if (!somethingAllowedOrReplaced) {
       // return early if there is no content that is allowed or replaced
@@ -1538,12 +1538,12 @@ class TrustPanel {
     for (let [origin, actions] of Object.entries(contentBlockingLog)) {
       let shimAllowed = actions.some(
         ([flag]) =>
-          (flag & Ci.nsIWebProgressListener.STATE_ALLOWED_TRACKING_CONTENT) != 0
+          (flag & Ci.nsIWebProgressListener153.STATE_ALLOWED_TRACKING_CONTENT) != 0
       );
 
       let shimDetected = actions.some(
         ([flag]) =>
-          (flag & Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT) !=
+          (flag & Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT) !=
           0
       );
 

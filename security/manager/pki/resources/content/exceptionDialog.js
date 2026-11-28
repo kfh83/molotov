@@ -145,7 +145,7 @@ function getURI() {
   // likely that the host will be supplied without a protocol prefix, resulting
   // in malformed uri exceptions being thrown.
   let locationTextBox = document.getElementById("locationTextBox");
-  let { preferredURI: uri } = Services.uriFixup.getFixupURIInfo(
+  let { preferredURI: uri } = Services.uriFixup.getFixupURIInfo153(
     locationTextBox.value
   );
 

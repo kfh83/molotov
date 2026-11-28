@@ -82,8 +82,8 @@ class nsAccUtils {
   /**
    * Return document accessible for the given docshell.
    */
-  static DocAccessible* GetDocAccessibleFor(nsIDocShellTreeItem* aContainer) {
-    nsCOMPtr<nsIDocShell> docShell(do_QueryInterface(aContainer));
+  static DocAccessible* GetDocAccessibleFor(nsIDocShellTreeItem153* aContainer) {
+    nsCOMPtr<nsIDocShell153> docShell(do_QueryInterface(aContainer));
     return GetAccService()->GetDocAccessible(docShell->GetPresShell());
   }
 

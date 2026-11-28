@@ -41,11 +41,11 @@ class ContentBlockingNotifier final {
   // if we have decided to allow the content through.
   //
   // aRejectedReason must be one of these values:
-  //  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION
-  //  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER
-  //  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER
-  //  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL
-  //  * nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN
+  //  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION
+  //  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER
+  //  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER
+  //  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL
+  //  * nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN
   static void OnDecision(nsIChannel* aChannel, BlockingDecision aDecision,
                          uint32_t aRejectedReason);
 

@@ -26,7 +26,7 @@ add_task(async function test() {
       await SHListener.waitForHistory(shistory, SHListener.NewEntry);
 
       is(
-        shistory.getEntryAtIndex(shistory.index).title,
+        shistory.getEntryAtIndex153(shistory.index).title153,
         oldTitle,
         "SHEntry title after pushstate."
       );

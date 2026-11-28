@@ -206,7 +206,7 @@ void MarkDocumentViewer(nsIDocumentViewer* aViewer, bool aCleanupJS) {
   }
 }
 
-void MarkDocShell(nsIDocShellTreeItem* aNode, bool aCleanupJS);
+void MarkDocShell(nsIDocShellTreeItem153* aNode, bool aCleanupJS);
 
 void MarkSHEntry(SessionHistoryEntry* aSHEntry, bool aCleanupJS) {
   if (!aSHEntry) {
@@ -221,8 +221,8 @@ void MarkSHEntry(SessionHistoryEntry* aSHEntry, bool aCleanupJS) {
   }
 }
 
-void MarkDocShell(nsIDocShellTreeItem* aNode, bool aCleanupJS) {
-  nsCOMPtr<nsIDocShell> shell = do_QueryInterface(aNode);
+void MarkDocShell(nsIDocShellTreeItem153* aNode, bool aCleanupJS) {
+  nsCOMPtr<nsIDocShell153> shell = do_QueryInterface(aNode);
   if (!shell) {
     return;
   }
@@ -231,14 +231,14 @@ void MarkDocShell(nsIDocShellTreeItem* aNode, bool aCleanupJS) {
   shell->GetDocViewer(getter_AddRefs(viewer));
   MarkDocumentViewer(viewer, aCleanupJS);
 
-  nsCOMPtr<nsIWebNavigation> webNav = do_QueryInterface(shell);
+  nsCOMPtr<nsIWebNavigation153> webNav = do_QueryInterface(shell);
   RefPtr<ChildSHistory> history = webNav->GetSessionHistory();
   IgnoredErrorResult ignore;
 
   int32_t i, childCount;
   aNode->GetInProcessChildCount(&childCount);
   for (i = 0; i < childCount; ++i) {
-    nsCOMPtr<nsIDocShellTreeItem> child;
+    nsCOMPtr<nsIDocShellTreeItem153> child;
     aNode->GetInProcessChildAt(i, getter_AddRefs(child));
     MarkDocShell(child, aCleanupJS);
   }
@@ -248,7 +248,7 @@ void MarkWindowList(nsISimpleEnumerator* aWindowList, bool aCleanupJS) {
   nsCOMPtr<nsISupports> iter;
   while (NS_SUCCEEDED(aWindowList->GetNext(getter_AddRefs(iter))) && iter) {
     if (nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryInterface(iter)) {
-      nsCOMPtr<nsIDocShell> rootDocShell = window->GetDocShell();
+      nsCOMPtr<nsIDocShell153> rootDocShell = window->GetDocShell();
 
       MarkDocShell(rootDocShell, aCleanupJS);
 
@@ -335,7 +335,7 @@ nsresult nsCCUncollectableMarker::Cleanup(bool aPrepareForCC) {
     if (hasHiddenWindow) {
       nsCOMPtr<nsIAppWindow> hw;
       appShell->GetHiddenWindow(getter_AddRefs(hw));
-      nsCOMPtr<nsIDocShell> shell;
+      nsCOMPtr<nsIDocShell153> shell;
       hw->GetDocShell(getter_AddRefs(shell));
       MarkDocShell(shell, cleanupJS);
     }
@@ -450,7 +450,7 @@ void mozilla::dom::TraceBlackJS(JSTracer* aTrc) {
           // Since there is one root outer window per
           // BrowserChildMessageManager, we need to look for only those windows,
           // not all.
-          nsIDocShell* ds = window->GetDocShell();
+          nsIDocShell153* ds = window->GetDocShell();
           if (ds) {
             nsCOMPtr<nsIBrowserChild> browserChild = ds->GetBrowserChild();
             if (browserChild) {

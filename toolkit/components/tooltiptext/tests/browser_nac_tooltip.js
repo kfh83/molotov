@@ -23,12 +23,16 @@ add_task(async function () {
         widget.root.innerHTML = `<button style="pointer-events: auto; position: absolute; width: 200px; height: 200px;" title="foo">bar</button>`;
         let tttp = Cc[
           "@mozilla.org/embedcomp/default-tooltiptextprovider;1"
-        ].getService(Ci.nsITooltipTextProvider);
+        ].getService(Ci.nsITooltipTextProvider153);
 
         let text = {};
         let dir = {};
         ok(
-          tttp.getNodeText(widget.root.querySelector("button"), text, dir),
+          tttp.getNodeText153(
+            widget.root.querySelector("button"),
+            text,
+            dir
+          ),
           "A tooltip should be shown for NAC"
         );
         is(text.value, "foo", "Tooltip text should be correct");

@@ -1775,15 +1775,15 @@ void EventStateManager::HandleQueryContentEvent(
 }
 
 static AccessKeyType GetAccessKeyTypeFor(nsISupports* aDocShell) {
-  nsCOMPtr<nsIDocShellTreeItem> treeItem(do_QueryInterface(aDocShell));
+  nsCOMPtr<nsIDocShellTreeItem153> treeItem(do_QueryInterface(aDocShell));
   if (!treeItem) {
     return AccessKeyType::eNone;
   }
 
   switch (treeItem->ItemType()) {
-    case nsIDocShellTreeItem::typeChrome:
+    case nsIDocShellTreeItem153::typeChrome:
       return AccessKeyType::eChrome;
-    case nsIDocShellTreeItem::typeContent:
+    case nsIDocShellTreeItem153::typeContent:
       return AccessKeyType::eContent;
     default:
       return AccessKeyType::eNone;
@@ -1901,7 +1901,7 @@ bool EventStateManager::LookForAccessKeyAndExecute(
             // If this is a child process, inform the parent that we want the
             // focus, but pass false since we don't want to change the window
             // order.
-            nsIDocShell* docShell = mPresContext->GetDocShell();
+            nsIDocShell153* docShell = mPresContext->GetDocShell();
             nsCOMPtr<nsIBrowserChild> child =
                 docShell ? docShell->GetBrowserChild() : nullptr;
             if (child) {
@@ -1961,10 +1961,10 @@ struct MOZ_STACK_CLASS AccessKeyInfo {
 
 bool EventStateManager::WalkESMTreeToHandleAccessKey(
     WidgetKeyboardEvent* aEvent, nsPresContext* aPresContext,
-    nsTArray<uint32_t>& aAccessCharCodes, nsIDocShellTreeItem* aBubbledFrom,
+    nsTArray<uint32_t>& aAccessCharCodes, nsIDocShellTreeItem153* aBubbledFrom,
     ProcessingAccessKeyState aAccessKeyState, bool aExecute) {
   EnsureDocument(mPresContext);
-  nsCOMPtr<nsIDocShell> docShell = aPresContext->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aPresContext->GetDocShell();
   if (NS_WARN_IF(!docShell) || NS_WARN_IF(!mDocument)) {
     return false;
   }
@@ -1986,14 +1986,14 @@ bool EventStateManager::WalkESMTreeToHandleAccessKey(
   docShell->GetInProcessChildCount(&childCount);
   for (int32_t counter = 0; counter < childCount; counter++) {
     // Not processing the child which bubbles up the handling
-    nsCOMPtr<nsIDocShellTreeItem> subShellItem;
+    nsCOMPtr<nsIDocShellTreeItem153> subShellItem;
     docShell->GetInProcessChildAt(counter, getter_AddRefs(subShellItem));
     if (aAccessKeyState == eAccessKeyProcessingUp &&
         subShellItem == aBubbledFrom) {
       continue;
     }
 
-    nsCOMPtr<nsIDocShell> subDS = do_QueryInterface(subShellItem);
+    nsCOMPtr<nsIDocShell153> subDS = do_QueryInterface(subShellItem);
     if (subDS && IsShellVisible(subDS)) {
       // Guarantee subPresShell lifetime while we're handling access key
       // since somebody may assume that it won't be deleted before the
@@ -2022,9 +2022,9 @@ bool EventStateManager::WalkESMTreeToHandleAccessKey(
 
   // bubble up the process to the parent docshell if necessary
   if (eAccessKeyProcessingDown != aAccessKeyState) {
-    nsCOMPtr<nsIDocShellTreeItem> parentShellItem;
+    nsCOMPtr<nsIDocShellTreeItem153> parentShellItem;
     docShell->GetInProcessParent(getter_AddRefs(parentShellItem));
-    nsCOMPtr<nsIDocShell> parentDS = do_QueryInterface(parentShellItem);
+    nsCOMPtr<nsIDocShell153> parentDS = do_QueryInterface(parentShellItem);
     if (parentDS) {
       // Guarantee parentPresShell lifetime while we're handling access key
       // since somebody may assume that it won't be deleted before the
@@ -2843,7 +2843,7 @@ void EventStateManager::GenerateDragGesture(
     KillClickHoldTimer();
   }
 
-  nsCOMPtr<nsIDocShell> docshell = aPresContext->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docshell = aPresContext->GetDocShell();
   if (!docshell) {
     return;
   }
@@ -3220,7 +3220,7 @@ bool EventStateManager::DoDefaultDragStart(
 void EventStateManager::ChangeZoom(bool aIncrease) {
   // Send the zoom change to the top level browser so it will be handled by the
   // front end in the same way as other zoom actions.
-  nsIDocShell* docShell = mDocument->GetDocShell();
+  nsIDocShell153* docShell = mDocument->GetDocShell();
   if (!docShell) {
     return;
   }
@@ -3240,7 +3240,7 @@ void EventStateManager::ChangeZoom(bool aIncrease) {
 void EventStateManager::DoScrollHistory(int32_t direction) {
   nsCOMPtr<nsISupports> pcContainer(mPresContext->GetContainerWeak());
   if (pcContainer) {
-    nsCOMPtr<nsIWebNavigation> webNav(do_QueryInterface(pcContainer));
+    nsCOMPtr<nsIWebNavigation153> webNav(do_QueryInterface(pcContainer));
     if (webNav) {
       // positive direction to go back one step, nonpositive to go forward
       // This is doing user-initiated history traversal, hence we want
@@ -5563,7 +5563,7 @@ void EventStateManager::NotifyMouseOut(WidgetMouseEvent* aMouseEvent,
   if (RefPtr<nsFrameLoaderOwner> flo =
           do_QueryObject(wrapper->GetDeepestLeaveEventTarget())) {
     if (BrowsingContext* bc = flo->GetExtantBrowsingContext()) {
-      if (nsIDocShell* docshell = bc->GetDocShell()) {
+      if (nsIDocShell153* docshell = bc->GetDocShell()) {
         if (RefPtr<nsPresContext> presContext = docshell->GetPresContext()) {
           EventStateManager* kidESM = presContext->EventStateManager();
           // Not moving into any element in this subdocument
@@ -7079,7 +7079,7 @@ Element* EventStateManager::GetFocusedElement() {
 //-------------------------------------------------------
 // Return true if the docshell is visible
 
-bool EventStateManager::IsShellVisible(nsIDocShell* aShell) {
+bool EventStateManager::IsShellVisible(nsIDocShell153* aShell) {
   NS_ASSERTION(aShell, "docshell is null");
 
   nsCOMPtr<nsIBaseWindow> basewin = do_QueryInterface(aShell);

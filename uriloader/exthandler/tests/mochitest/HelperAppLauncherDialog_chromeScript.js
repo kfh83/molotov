@@ -42,7 +42,7 @@ HelperAppLauncherDialog.prototype = {
     ) {
       let f = tmpDir.clone();
       f.append(aLauncher.suggestedFileName);
-      aLauncher.saveDestinationAvailable(f);
+      aLauncher.saveDestinationAvailable153(f);
       sendAsyncMessage("suggestedFileName", aLauncher.suggestedFileName);
     } else {
       sendAsyncMessage("wrongAPICall", "show");
@@ -57,14 +57,14 @@ HelperAppLauncherDialog.prototype = {
     ) {
       let f = tmpDir.clone();
       f.append(filename);
-      appLauncher.saveDestinationAvailable(f);
+      appLauncher.saveDestinationAvailable153(f);
       sendAsyncMessage("suggestedFileName", filename);
     } else {
       sendAsyncMessage("wrongAPICall", "promptForSaveToFileAsync");
     }
     appLauncher.cancel(Cr.NS_BINDING_ABORTED);
   },
-  QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog153"]),
 };
 
 var registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);

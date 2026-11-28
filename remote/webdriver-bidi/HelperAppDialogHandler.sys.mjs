@@ -146,13 +146,13 @@ class HelperAppDialogHandlerClass {
               aDefaultFileName,
               aSuggestedFileExtension
             ).then(
-              file => aLauncher.saveDestinationAvailable(file),
-              () => aLauncher.saveDestinationAvailable(null)
+              file => aLauncher.saveDestinationAvailable153(file),
+              () => aLauncher.saveDestinationAvailable153(null)
             );
           },
 
           QueryInterface: ChromeUtils.generateQI([
-            "nsIHelperAppLauncherDialog",
+            "nsIHelperAppLauncherDialog153",
           ]),
         };
         return proxy.QueryInterface(iid);

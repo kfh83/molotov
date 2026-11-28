@@ -30,7 +30,7 @@ async function checkURLBarValueStays() {
     let filter = Cc[
       "@mozilla.org/appshell/component/browser-status-filter;1"
     ].createInstance(Ci.nsIWebProgress);
-    filter.addProgressListener(listener, Ci.nsIWebProgress.NOTIFY_ALL);
+    filter.addProgressListener(listener, Ci.nsIWebProgress153.NOTIFY_ALL);
     gBrowser.selectedBrowser.addProgressListener(filter);
   });
   is(

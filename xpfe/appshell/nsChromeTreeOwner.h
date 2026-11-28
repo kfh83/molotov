@@ -21,10 +21,10 @@ namespace mozilla {
 class AppWindow;
 }
 
-class nsChromeTreeOwner : public nsIDocShellTreeOwner,
+class nsChromeTreeOwner : public nsIDocShellTreeOwner153,
                           public nsIBaseWindow,
                           public nsIInterfaceRequestor,
-                          public nsIWebProgressListener,
+                          public nsIWebProgressListener153,
                           public nsSupportsWeakReference {
   friend class mozilla::AppWindow;
 
@@ -33,8 +33,9 @@ class nsChromeTreeOwner : public nsIDocShellTreeOwner,
 
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIBASEWINDOW
-  NS_DECL_NSIDOCSHELLTREEOWNER
+  NS_DECL_NSIDOCSHELLTREEOWNER153
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
  protected:
   nsChromeTreeOwner();

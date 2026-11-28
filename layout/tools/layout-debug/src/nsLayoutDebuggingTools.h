@@ -22,7 +22,7 @@ class nsLayoutDebuggingTools : public nsILayoutDebuggingTools {
 
   nsresult SetBoolPrefAndRefresh(const char* aPrefName, bool aNewValue);
 
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
 };
 
 #endif

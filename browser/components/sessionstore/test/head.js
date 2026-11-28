@@ -596,12 +596,12 @@ function promiseOnHistoryReplaceEntry(browser) {
       },
 
       QueryInterface: ChromeUtils.generateQI([
-        "nsISHistoryListener",
+        "nsISHistoryListener153",
         "nsISupportsWeakReference",
       ]),
     };
 
-    sessionHistory.addSHistoryListener(historyListener);
+    sessionHistory.addSHistoryListener153(historyListener);
   });
 }
 

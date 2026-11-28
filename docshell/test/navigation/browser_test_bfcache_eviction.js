@@ -28,17 +28,17 @@ add_task(async function () {
             true,
             "History listener got called after a content viewer was evicted"
           );
-          shistory.removeSHistoryListener(historyListener);
+          shistory.removeSHistoryListener153(historyListener);
           delete window._testListener;
           // 6. Resolve the promise when we got our 'content viewer evicted' event
           testDone.resolve();
         },
         QueryInterface: ChromeUtils.generateQI([
-          "nsISHistoryListener",
+          "nsISHistoryListener153",
           "nsISupportsWeakReference",
         ]),
       };
-      shistory.addSHistoryListener(historyListener);
+      shistory.addSHistoryListener153(historyListener);
       // Keep the weak shistory listener alive
       window._testListener = historyListener;
 

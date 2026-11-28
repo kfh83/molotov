@@ -305,7 +305,7 @@ nsresult SVGDocumentWrapper::SetupViewer(nsIRequest* aRequest,
   NS_ENSURE_TRUE(newLoadGroup, NS_ERROR_OUT_OF_MEMORY);
   newLoadGroup->SetLoadGroup(loadGroup);
 
-  nsCOMPtr<nsIDocumentLoaderFactory> docLoaderFactory =
+  nsCOMPtr<nsIDocumentLoaderFactory153> docLoaderFactory =
       nsContentUtils::FindInternalDocumentViewer(
           nsLiteralCString(IMAGE_SVG_XML));
   NS_ENSURE_TRUE(docLoaderFactory, NS_ERROR_NOT_AVAILABLE);

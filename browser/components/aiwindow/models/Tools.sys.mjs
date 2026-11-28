@@ -658,7 +658,7 @@ export class RunSearch {
     // (browser.navigation.requireUserInteraction). The user asked for this
     // navigation via the assistant even if they never gesture on the SERP.
     const sh = originalBrowser.browsingContext?.sessionHistory;
-    const entry = sh && sh.index >= 0 ? sh.getEntryAtIndex(sh.index) : null;
+    const entry = sh && sh.index >= 0 ? sh.getEntryAtIndex153(sh.index) : null;
     if (entry) {
       entry.hasUserInteraction = true;
     }
@@ -720,6 +720,7 @@ export class RunSearch {
       const listener = {
         QueryInterface: ChromeUtils.generateQI([
           "nsIWebProgressListener",
+          "nsIWebProgressListener153",
           "nsISupportsWeakReference",
         ]),
         onStateChange(_webProgress, _request, stateFlags) {

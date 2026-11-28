@@ -10,13 +10,13 @@ add_task(async function () {
       await SpecialPowers.spawn(browser, [""], function () {
         let tttp = Cc[
           "@mozilla.org/embedcomp/default-tooltiptextprovider;1"
-        ].getService(Ci.nsITooltipTextProvider);
+        ].getService(Ci.nsITooltipTextProvider153);
         function checkElement(id, expectedTooltipText) {
           let el = content.document.getElementById(id);
           let textObj = {};
           let shouldHaveTooltip = expectedTooltipText !== null;
           is(
-            tttp.getNodeText(el, textObj, {}),
+            tttp.getNodeText153(el, textObj, {}),
             shouldHaveTooltip,
             "element " +
               id +

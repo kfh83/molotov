@@ -142,7 +142,7 @@ UrlClassifierFeatureCryptominingAnnotation::ProcessChannel(
 
   ChannelClassifierUtils::AnnotateChannel(
       aChannel, flags,
-      nsIWebProgressListener::STATE_LOADED_CRYPTOMINING_CONTENT);
+      nsIWebProgressListener153::STATE_LOADED_CRYPTOMINING_CONTENT);
   return NS_OK;
 }
 

@@ -299,7 +299,7 @@ void PopulateScreenProperties() {
     return;
   }
 
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   innerWindow->GetDocShell()->GetTreeOwner(getter_AddRefs(treeOwner));
   if (!treeOwner) {
     return;

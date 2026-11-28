@@ -79,6 +79,7 @@
 #include "mozilla/dom/WorkerCommon.h"
 #include "nsAboutProtocolUtils.h"
 #include "nsDocShell.h"
+#include "nsDocShell52.h"
 #include "nsDocShellLoadState.h"
 #include "nsFocusManager.h"
 #include "nsGlobalWindowInner.h"
@@ -338,7 +339,7 @@ bool BrowsingContext::SameOriginWithTop() {
     return false;
   }
 
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   if (!docShell) {
     return false;
   }
@@ -348,7 +349,7 @@ bool BrowsingContext::SameOriginWithTop() {
   }
   nsIPrincipal* principal = doc->NodePrincipal();
 
-  nsIDocShell* topDocShell = Top()->GetDocShell();
+  nsIDocShell153* topDocShell = Top()->GetDocShell();
   if (!topDocShell) {
     return false;
   }
@@ -714,7 +715,7 @@ BrowsingContext::BrowsingContext(WindowContext* aParentWindow,
   MOZ_RELEASE_ASSERT(mGroup);
 }
 
-void BrowsingContext::SetDocShell(nsIDocShell* aDocShell) {
+void BrowsingContext::SetDocShell(nsIDocShell153* aDocShell) {
   // XXX(nika): We should communicate that we are now an active BrowsingContext
   // process to the parent & do other validation here.
   MOZ_DIAGNOSTIC_ASSERT(mEverAttached);
@@ -1333,7 +1334,7 @@ void BrowsingContext::DeactivateDocuments() {
   }
 
   PreOrderWalk([&](BrowsingContext* aContext) {
-    nsCOMPtr<nsIDocShell> shell = aContext->GetDocShell();
+    nsCOMPtr<nsIDocShell153> shell = aContext->GetDocShell();
     aContext->SetIsEnteringBFCache(/* aIsEnteringBFCache */ true);
 
     if (shell) {
@@ -1342,7 +1343,7 @@ void BrowsingContext::DeactivateDocuments() {
   });
 
   PreOrderWalk([&](BrowsingContext* aContext) {
-    nsCOMPtr<nsIDocShell> shell = aContext->GetDocShell();
+    nsCOMPtr<nsIDocShell153> shell = aContext->GetDocShell();
     if (shell) {
       nsDocShell::Cast(shell)->ThawFreezeNonRecursive(false);
       if (nsPresContext* pc = shell->GetPresContext()) {
@@ -1377,7 +1378,7 @@ void BrowsingContext::ReactivateDocuments(
       [&](BrowsingContext* aContext) MOZ_CAN_RUN_SCRIPT_BOUNDARY_LAMBDA {
         aContext->SetIsInBFCache(false);
         aContext->SetIsEnteringBFCache(/* aIsEnteringBFCache */ false);
-        nsCOMPtr<nsIDocShell> shell = aContext->GetDocShell();
+        nsCOMPtr<nsIDocShell153> shell = aContext->GetDocShell();
         // Before doing anything to reactivate, we need to thaw our suspended
         // docshells. If we don't, updating the navigation entries can't
         // succeed, since we don't have an active document.
@@ -1402,7 +1403,7 @@ void BrowsingContext::ReactivateDocuments(
       });
 
   PostOrderWalk([&](BrowsingContext* aContext) {
-    nsCOMPtr<nsIDocShell> shell = aContext->GetDocShell();
+    nsCOMPtr<nsIDocShell153> shell = aContext->GetDocShell();
     if (shell) {
       nsDocShell::Cast(shell)->FirePageHideShowNonRecursive(true);
     }
@@ -2100,7 +2101,8 @@ void BrowsingContext::AssertOriginAttributesMatchPrivateBrowsing() {
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowsingContext)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
-  NS_INTERFACE_MAP_ENTRY(nsILoadContext)
+  NS_INTERFACE_MAP_ENTRY(nsILoadContext153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsILoadContext, new nsLoadContext52(this))
   NS_INTERFACE_MAP_ENTRY(nsISupports)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(BrowsingContext)
 NS_INTERFACE_MAP_END
@@ -2345,16 +2347,16 @@ nsresult BrowsingContext::LoadURI(nsDocShellLoadState* aLoadState,
   // When this tab sets these load flags, we disable or force TRR for the
   // browsing context ensuring subsequent navigations will keep the same
   // TRR mode.
-  if (aLoadState->HasLoadFlags(nsIWebNavigation::LOAD_FLAGS_DISABLE_TRR)) {
+  if (aLoadState->HasLoadFlags(nsIWebNavigation153::LOAD_FLAGS_DISABLE_TRR)) {
     (void)SetDefaultLoadFlags(GetDefaultLoadFlags() |
                               nsIRequest153::LOAD_TRR_DISABLED_MODE);
-  } else if (aLoadState->HasLoadFlags(nsIWebNavigation::LOAD_FLAGS_FORCE_TRR)) {
+  } else if (aLoadState->HasLoadFlags(nsIWebNavigation153::LOAD_FLAGS_FORCE_TRR)) {
     (void)SetDefaultLoadFlags(GetDefaultLoadFlags() |
                               nsIRequest153::LOAD_TRR_ONLY_MODE);
   }
 
   if (mDocShell) {
-    nsCOMPtr<nsIDocShell> docShell = mDocShell;
+    nsCOMPtr<nsIDocShell153> docShell = mDocShell;
 
     return docShell->LoadURI(aLoadState, aSetNavigating);
   }
@@ -2694,7 +2696,7 @@ void BrowsingContext::Navigate(
     snapShot(incumbentWindow);
   }
 
-  loadState->SetLoadFlags(nsIWebNavigation::LOAD_FLAGS_NONE);
+  loadState->SetLoadFlags(nsIWebNavigation153::LOAD_FLAGS_NONE);
   loadState->SetFirstParty(true);
   loadState->SetNavigationAPIState(aNavigationAPIState);
   loadState->SetNavigationAPIMethodTracker(aNavigationAPIMethodTracker);
@@ -2736,7 +2738,7 @@ void BrowsingContext::DisplayLoadError(const nsAString& aURI) {
 
   if (mDocShell) {
     bool didDisplayLoadError = false;
-    nsCOMPtr<nsIDocShell> docShell = mDocShell;
+    nsCOMPtr<nsIDocShell153> docShell = mDocShell;
     docShell->DisplayLoadError(NS_ERROR_MALFORMED_URI, nullptr,
                                PromiseFlatString(aURI).get(), nullptr,
                                &didDisplayLoadError);
@@ -3198,7 +3200,7 @@ nsresult BrowsingContext::ResetGVAutoplayRequestStatus() {
 template <typename Callback>
 void BrowsingContext::WalkPresContexts(Callback&& aCallback) {
   PreOrderWalk([&](BrowsingContext* aContext) {
-    if (nsIDocShell* shell = aContext->GetDocShell()) {
+    if (nsIDocShell153* shell = aContext->GetDocShell()) {
       if (RefPtr pc = shell->GetPresContext()) {
         aCallback(pc.get());
       }
@@ -3261,7 +3263,7 @@ void BrowsingContext::ActivenessChanged(bool aIsActive) {
   }
 
   PreOrderWalk([&](BrowsingContext* aContext) {
-    if (nsCOMPtr<nsIDocShell> ds = aContext->GetDocShell()) {
+    if (nsCOMPtr<nsIDocShell153> ds = aContext->GetDocShell()) {
       if (auto* bc = BrowserChild::GetFrom(ds)) {
         bc->UpdateVisibility();
       }
@@ -3437,7 +3439,7 @@ void BrowsingContext::DidSet(FieldIndex<IDX_ForceDesktopViewport>,
     return;
   }
   PresContextAffectingFieldChanged();
-  if (nsIDocShell* shell = GetDocShell()) {
+  if (nsIDocShell153* shell = GetDocShell()) {
     if (RefPtr ps = shell->GetPresShell()) {
       ps->MaybeRecreateMobileViewportManager(/* aAfterInitialization= */ true);
     }
@@ -3671,7 +3673,7 @@ void BrowsingContext::DidSet(FieldIndex<IDX_UserAgentOverride>) {
   MOZ_ASSERT(IsTop());
 
   PreOrderWalk([&](BrowsingContext* aContext) {
-    nsIDocShell* shell = aContext->GetDocShell();
+    nsIDocShell153* shell = aContext->GetDocShell();
     if (shell) {
       shell->ClearCachedUserAgent();
     }
@@ -3701,7 +3703,7 @@ void BrowsingContext::DidSet(FieldIndex<IDX_PlatformOverride>) {
   MOZ_ASSERT(IsTop());
 
   PreOrderWalk([&](BrowsingContext* aContext) {
-    nsIDocShell* shell = aContext->GetDocShell();
+    nsIDocShell153* shell = aContext->GetDocShell();
     if (shell) {
       shell->ClearCachedPlatform();
     }
@@ -4018,7 +4020,7 @@ bool BrowsingContext::IsLoading() {
 
   // If we're in the same process as the page, we're possibly just
   // updating the flag.
-  nsIDocShell* shell = GetDocShell();
+  nsIDocShell153* shell = GetDocShell();
   if (shell) {
     Document* doc = shell->GetDocument();
     return doc && doc->GetReadyStateEnum() < Document::READYSTATE_COMPLETE;
@@ -4081,7 +4083,7 @@ void BrowsingContext::DidSet(FieldIndex<IDX_TextZoom>, float aOldValue) {
   }
 
   if (IsInProcess()) {
-    if (nsIDocShell* shell = GetDocShell()) {
+    if (nsIDocShell153* shell = GetDocShell()) {
       if (nsPresContext* pc = shell->GetPresContext()) {
         pc->RecomputeBrowsingContextDependentData();
       }
@@ -4111,7 +4113,7 @@ void BrowsingContext::DidSet(FieldIndex<IDX_FullZoom>, float aOldValue) {
   }
 
   if (IsInProcess()) {
-    if (nsIDocShell* shell = GetDocShell()) {
+    if (nsIDocShell153* shell = GetDocShell()) {
       if (nsPresContext* pc = shell->GetPresContext()) {
         pc->RecomputeBrowsingContextDependentData();
       }
@@ -4241,7 +4243,7 @@ bool BrowsingContext::CanSet(FieldIndex<IDX_PendingInitialization>,
 
 void BrowsingContext::DidSet(FieldIndex<IDX_IsUnderHiddenEmbedderElement>,
                              bool aOldValue) {
-  nsIDocShell* shell = GetDocShell();
+  nsIDocShell153* shell = GetDocShell();
   if (!shell) {
     return;
   }
@@ -4377,9 +4379,9 @@ void BrowsingContext::SessionHistoryCommit(
         // not the current entry then the length might be wrong briefly, until
         // the parent process commits the actual length.
         const bool isReplaceLoad = LOAD_TYPE_HAS_FLAGS(
-                       aLoadType, nsIWebNavigation::LOAD_FLAGS_REPLACE_HISTORY),
+                       aLoadType, nsIWebNavigation153::LOAD_FLAGS_REPLACE_HISTORY),
                    isRefreshLoad = LOAD_TYPE_HAS_FLAGS(
-                       aLoadType, nsIWebNavigation::LOAD_FLAGS_IS_REFRESH);
+                       aLoadType, nsIWebNavigation153::LOAD_FLAGS_IS_REFRESH);
         if (!isReplaceLoad &&
             AddSHEntryWouldIncreaseLength(aPreviousActiveEntry) &&
             ShouldUpdateSessionHistory(aLoadType) &&
@@ -4512,7 +4514,7 @@ bool BrowsingContext::ShouldUpdateSessionHistory(uint32_t aLoadType) {
   // We don't update session history on reload unless we're loading
   // an iframe in shift-reload case.
   return nsDocShell::ShouldUpdateGlobalHistory(aLoadType) &&
-         (!(aLoadType & nsIDocShell::LOAD_CMD_RELOAD) ||
+         (!(aLoadType & nsIDocShell153::LOAD_CMD_RELOAD) ||
           (IsForceReloadType(aLoadType) && IsSubframe()));
 }
 

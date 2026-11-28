@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIDocShell;
+interface nsIDocShell153;
 interface nsISHEntry;
 interface nsIPrintSettings;
 webidl Document;
@@ -49,7 +50,7 @@ interface nsIDocumentViewer : nsISupports
                        [const] in LayoutDeviceIntRectRef aBounds,
                        in WindowGlobalChildPtr aWindowActor);
 
-  attribute nsIDocShell container;
+  attribute nsIDocShell153 container;
 
   [noscript,notxpcom,nostdcall] void loadStart(in Document aDoc);
   [can_run_script] void loadComplete(in nsresult aStatus);

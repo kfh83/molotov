@@ -9,6 +9,7 @@
 #include "nsContentUtils.h"
 #include "nsCOMArray.h"
 #include "nsComponentManagerUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "nsDocShell.h"
 #include "nsFrameLoaderOwner.h"
 #include "nsHashKeys.h"
@@ -134,17 +135,89 @@ extern mozilla::LazyLogModule gSHIPBFCacheLog;
   }                                                  \
   PR_END_MACRO
 
-// Calls a F on all registered session history listeners.
-template <typename F>
+// Calls aNotify on the registered session history listeners that implement
+// nsISHistoryListener153 and aNotify52 on the ones that only implement the 52
+// nsISHistoryListener.
+template <typename F, typename F52>
 static void NotifyListeners(nsAutoTObserverArray<nsWeakPtr, 2>& aListeners,
-                            F&& f) {
+                            F&& aNotify, F52&& aNotify52) {
   for (const nsWeakPtr& weakPtr : aListeners.EndLimitedRange()) {
-    nsCOMPtr<nsISHistoryListener> listener = do_QueryReferent(weakPtr);
-    if (listener) {
-      f(listener);
+    if (nsCOMPtr<nsISHistoryListener153> listener =
+            do_QueryReferent(weakPtr)) {
+      aNotify(listener);
+    } else if (nsCOMPtr<nsISHistoryListener> listener52 =
+                   do_QueryReferent(weakPtr)) {
+      aNotify52(listener52);
     }
   }
 }
+
+// Calls a F on all registered nsISHistoryListener153 listeners.
+template <typename F>
+static void NotifyListeners(nsAutoTObserverArray<nsWeakPtr, 2>& aListeners,
+                            F&& f) {
+  NotifyListeners(aListeners, std::forward<F>(f),
+                  [](nsISHistoryListener*) {});
+}
+
+// Calls aNotify52(listener, &retval) on the 52-only listeners, which return
+// false to cancel the operation. Returns whether it may proceed.
+template <typename F52>
+static bool NotifyListeners52Cancelable(
+    nsAutoTObserverArray<nsWeakPtr, 2>& aListeners, F52&& aNotify52) {
+  bool canProceed = true;
+  NotifyListeners(
+      aListeners, [](nsISHistoryListener153*) {},
+      [&](nsISHistoryListener* aListener) {
+        bool retval = true;
+        if (NS_SUCCEEDED(aNotify52(aListener, &retval)) && !retval) {
+          canProceed = false;
+        }
+      });
+  return canProceed;
+}
+
+// Tells the 52-only listeners the new length, after the change.
+static void NotifyListeners52LengthChange(
+    nsAutoTObserverArray<nsWeakPtr, 2>& aListeners, int32_t aCount) {
+  NotifyListeners(
+      aListeners, [](nsISHistoryListener153*) {},
+      [aCount](nsISHistoryListener* aListener) {
+        aListener->OnLengthChange(aCount);
+      });
+}
+
+// 52's nsISHistory.SHistoryEnumerator: walks the live list of entries.
+class nsSHEnumerator final : public nsSimpleEnumerator {
+ public:
+  explicit nsSHEnumerator(nsSHistory* aSHistory) : mSHistory(aSHistory) {}
+
+  NS_IMETHOD HasMoreElements(bool* aResult) override {
+    *aResult = mIndex + 1 < mSHistory->Length();
+    return NS_OK;
+  }
+
+  NS_IMETHOD GetNext(nsISupports** aItem) override {
+    if (mIndex + 1 >= mSHistory->Length()) {
+      return NS_ERROR_FAILURE;
+    }
+    ++mIndex;
+    nsCOMPtr<nsISHEntry> entry;
+    nsresult rv =
+        mSHistory->GetEntryAtIndex(mIndex, false, getter_AddRefs(entry));
+    NS_ENSURE_SUCCESS(rv, rv);
+    entry.forget(aItem);
+    return NS_OK;
+  }
+
+  const nsID& DefaultInterface() override { return NS_GET_IID(nsISHEntry); }
+
+ private:
+  ~nsSHEnumerator() = default;
+
+  RefPtr<nsSHistory> mSHistory;
+  int32_t mIndex = -1;
+};
 
 class MOZ_STACK_CLASS SHistoryChangeNotifier {
  public:
@@ -273,14 +346,20 @@ nsSHistory::~nsSHistory() {
   mEntries.Clear();
 }
 
+NS_IMPL_CLASSINFO(nsSHistory, nullptr, 0, NS_SHISTORY_CID)
 NS_IMPL_ADDREF(nsSHistory)
 NS_IMPL_RELEASE(nsSHistory)
 
 NS_INTERFACE_MAP_BEGIN(nsSHistory)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISHistory)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISHistory153)
+  NS_INTERFACE_MAP_ENTRY(nsISHistory153)
   NS_INTERFACE_MAP_ENTRY(nsISHistory)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_IMPL_QUERY_CLASSINFO(nsSHistory)
 NS_INTERFACE_MAP_END
+// The 153 interface comes first so script sees its writable index; every
+// other member both declare is either identical or renamed in nsISHistory153.
+NS_IMPL_CI_INTERFACE_GETTER(nsSHistory, nsISHistory153, nsISHistory)
 
 // static
 uint32_t nsSHistory::CalcMaxTotalViewers() {
@@ -495,7 +574,7 @@ nsresult nsSHistory::CloneAndReplaceChild(SessionHistoryEntry* aEntry,
   uint32_t srcID = aEntry->GetID();
 
   nsresult rv = NS_OK;
-  nsCOMPtr<nsISHEntry> dest;
+  nsCOMPtr<nsISHEntry153> dest;
   if (srcID == cloneID) {
     // Replace the entry
     dest = replaceEntry;
@@ -549,7 +628,7 @@ void nsSHistory::WalkContiguousEntries(
     const std::function<void(SessionHistoryEntry*)>& aCallback) {
   MOZ_ASSERT(aEntry);
 
-  nsCOMPtr<nsISHistory> shistory = aEntry->GetShistory();
+  nsCOMPtr<nsISHistory153> shistory = aEntry->GetShistory();
   if (!shistory) {
     // If there is no session history in the entry, it means this is not a root
     // entry. So, we can return from here.
@@ -567,7 +646,7 @@ void nsSHistory::WalkContiguousEntries(
   // Walk backward to find the entries that have the same origin as the
   // input entry.
   for (int32_t i = index - 1; i >= 0; i--) {
-    RefPtr<nsISHEntry> entry;
+    RefPtr<nsISHEntry153> entry;
     shistory->GetEntryAtIndex(i, getter_AddRefs(entry));
     if (entry) {
       nsCOMPtr<nsIURI> uri = entry->GetURI();
@@ -582,7 +661,7 @@ void nsSHistory::WalkContiguousEntries(
 
   // Then, Walk forward.
   for (int32_t i = index + 1; i < count; i++) {
-    RefPtr<nsISHEntry> entry;
+    RefPtr<nsISHEntry153> entry;
     shistory->GetEntryAtIndex(i, getter_AddRefs(entry));
     if (entry) {
       nsCOMPtr<nsIURI> uri = entry->GetURI();
@@ -710,7 +789,7 @@ void nsSHistory::WalkClosestContiguousEntriesFrom(
 }
 
 NS_IMETHODIMP
-nsSHistory::AddNestedSHEntry(nsISHEntry* aOldEntry, nsISHEntry* aNewEntry,
+nsSHistory::AddNestedSHEntry(nsISHEntry153* aOldEntry, nsISHEntry153* aNewEntry,
                              BrowsingContext* aRootBC, bool aCloneChildren) {
   MOZ_ASSERT(aRootBC->IsTop());
 
@@ -721,7 +800,7 @@ nsSHistory::AddNestedSHEntry(nsISHEntry* aOldEntry, nsISHEntry* aNewEntry,
    * and replace the subframe where a new url was loaded with
    * a new entry.
    */
-  nsCOMPtr<nsISHEntry> currentHE;
+  nsCOMPtr<nsISHEntry153> currentHE;
   int32_t index = mIndex;
   if (index < 0) {
     return NS_ERROR_FAILURE;
@@ -818,9 +897,9 @@ void nsSHistory::HandleEntriesToSwapInDocShell(
 }
 
 NS_IMETHODIMP
-nsSHistory::AddToRootSessionHistory(bool aCloneChildren, nsISHEntry* aOSHE,
+nsSHistory::AddToRootSessionHistory(bool aCloneChildren, nsISHEntry153* aOSHE,
                                     BrowsingContext* aRootBC,
-                                    nsISHEntry* aEntry, uint32_t aLoadType,
+                                    nsISHEntry153* aEntry, uint32_t aLoadType,
                                     Maybe<int32_t>* aPreviousEntryIndex,
                                     Maybe<int32_t>* aLoadedEntryIndex) {
   MOZ_ASSERT(aRootBC->IsTop());
@@ -841,7 +920,7 @@ nsSHistory::AddToRootSessionHistory(bool aCloneChildren, nsISHEntry* aOSHE,
   }
   // This is the root docshell
   bool addToSHistory = !LOAD_TYPE_HAS_FLAGS(
-      aLoadType, nsIWebNavigation::LOAD_FLAGS_REPLACE_HISTORY);
+      aLoadType, nsIWebNavigation153::LOAD_FLAGS_REPLACE_HISTORY);
   if (!addToSHistory) {
     // Replace current entry in session history; If the requested index is
     // valid, it indicates the loading was triggered by a history load, and
@@ -875,11 +954,11 @@ nsSHistory::AddToRootSessionHistory(bool aCloneChildren, nsISHEntry* aOSHE,
  * increment the index to point to the new entry
  */
 NS_IMETHODIMP
-nsSHistory::AddEntry(nsISHEntry* aSHEntry) {
+nsSHistory::AddEntry(nsISHEntry153* aSHEntry) {
   NS_ENSURE_ARG(aSHEntry);
   auto* shEntry = aSHEntry->GetAsSessionHistoryEntry();
 
-  nsCOMPtr<nsISHistory> shistoryOfEntry = shEntry->GetShistory();
+  nsCOMPtr<nsISHistory153> shistoryOfEntry = shEntry->GetShistory();
   if (shistoryOfEntry && shistoryOfEntry != this) {
     NS_WARNING(
         "The entry has been associated to another nsISHistory instance. "
@@ -904,7 +983,9 @@ nsSHistory::AddEntry(nsISHEntry* aSHEntry) {
     }
 
     if (mEntries[mIndex] && mEntries[mIndex]->IsTransient()) {
-      NotifyListeners(mListeners, [](auto l) { l->OnHistoryReplaceEntry(); });
+      NotifyListeners(
+          mListeners, [](auto l) { l->OnHistoryReplaceEntry(); },
+          [this](auto l) { l->OnHistoryReplaceEntry(mIndex); });
       mEntries[mIndex] = shEntry;
       return NS_OK;
     }
@@ -918,8 +999,9 @@ nsSHistory::AddEntry(nsISHEntry* aSHEntry) {
   }
 
   nsCOMPtr<nsIURI> uri = shEntry->GetURI();
-  NotifyListeners(mListeners,
-                  [&uri, this](auto l) { l->OnHistoryNewEntry(uri, mIndex); });
+  NotifyListeners(
+      mListeners, [&uri, this](auto l) { l->OnHistoryNewEntry(uri, mIndex); },
+      [&uri, this](auto l) { l->OnHistoryNewEntry(uri, mIndex); });
 
   // Remove all entries after the current one, add the new one, and set the
   // new one as the current one.
@@ -930,6 +1012,7 @@ nsSHistory::AddEntry(nsISHEntry* aSHEntry) {
   if (mIndex > 0) {
     UpdateEntryLength(mEntries[mIndex - 1], mEntries[mIndex], false);
   }
+  NotifyListeners52LengthChange(mListeners, Length());
 
   // Purge History list if it is too long
   if (gHistoryMaxSize >= 0 && Length() > gHistoryMaxSize) {
@@ -940,11 +1023,15 @@ nsSHistory::AddEntry(nsISHEntry* aSHEntry) {
 }
 
 void nsSHistory::NotifyOnHistoryReplaceEntry() {
-  NotifyListeners(mListeners, [](auto l) { l->OnHistoryReplaceEntry(); });
+  NotifyListeners(
+      mListeners, [](auto l) { l->OnHistoryReplaceEntry(); },
+      [this](auto l) {
+        l->OnHistoryReplaceEntry(GetTargetIndexForHistoryOperation());
+      });
 }
 
 NS_IMETHODIMP
-nsSHistory::NotifyOnEntryUpdated(nsISHEntry* aEntry) {
+nsSHistory::NotifyOnEntryUpdated(nsISHEntry153* aEntry) {
   NotifyListeners(mListeners, [entry = nsCOMPtr{aEntry}](auto l) {
     l->OnEntryUpdated(entry);
   });
@@ -991,7 +1078,7 @@ nsSHistory::InternalSetRequestedIndex(int32_t aRequestedIndex) {
 }
 
 NS_IMETHODIMP
-nsSHistory::GetEntryAtIndex(int32_t aIndex, nsISHEntry** aResult) {
+nsSHistory::GetEntryAtIndex(int32_t aIndex, nsISHEntry153** aResult) {
   NS_ENSURE_ARG_POINTER(aResult);
 
   if (aIndex < 0 || aIndex >= Length()) {
@@ -1004,7 +1091,7 @@ nsSHistory::GetEntryAtIndex(int32_t aIndex, nsISHEntry** aResult) {
 }
 
 NS_IMETHODIMP_(int32_t)
-nsSHistory::GetIndexOfEntry(nsISHEntry* aSHEntry) {
+nsSHistory::GetIndexOfEntry(nsISHEntry153* aSHEntry) {
   for (int32_t i = 0; i < Length(); i++) {
     if (aSHEntry == mEntries[i]) {
       return i;
@@ -1012,6 +1099,127 @@ nsSHistory::GetIndexOfEntry(nsISHEntry* aSHEntry) {
   }
 
   return -1;
+}
+
+// nsISHistory (52)
+
+NS_IMETHODIMP
+nsSHistory::GetIsPartial(bool* aIsPartial) {
+  // Grouped session history is gone; every history is whole.
+  *aIsPartial = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::GetGlobalCount(int32_t* aGlobalCount) {
+  *aGlobalCount = Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::GetGlobalIndexOffset(int32_t* aGlobalIndexOffset) {
+  *aGlobalIndexOffset = 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::GetMaxLength(int32_t* aMaxLength) {
+  *aMaxLength = gHistoryMaxSize;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::SetMaxLength(int32_t aMaxLength) {
+  if (aMaxLength < 0) {
+    return NS_ERROR_ILLEGAL_VALUE;
+  }
+
+  gHistoryMaxSize = aMaxLength;
+  if (Length() > aMaxLength) {
+    PurgeHistory(Length() - aMaxLength);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::GetEntryAtIndex(int32_t aIndex, bool aModifyIndex,
+                            nsISHEntry** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+
+  nsCOMPtr<nsISHEntry153> entry;
+  nsresult rv = GetEntryAtIndex(aIndex, getter_AddRefs(entry));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  if (aModifyIndex) {
+    mIndex = aIndex;
+  }
+  return CallQueryInterface(entry.get(), aResult);
+}
+
+NS_IMETHODIMP
+nsSHistory::AddSHistoryListener(nsISHistoryListener* aListener) {
+  NS_ENSURE_ARG_POINTER(aListener);
+
+  // The weak reference is the listener's canonical one, so a listener added
+  // through both interfaces is kept once.
+  nsWeakPtr listener = do_GetWeakReference(aListener);
+  if (!listener) {
+    return NS_ERROR_FAILURE;
+  }
+
+  mListeners.AppendElementUnlessExists(listener);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::RemoveSHistoryListener(nsISHistoryListener* aListener) {
+  nsWeakPtr listener = do_GetWeakReference(aListener);
+  mListeners.RemoveElement(listener);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::SetPartialSHistoryListener(nsIPartialSHistoryListener* aListener) {
+  // 52 calls this listener only for a partial history, which never exists
+  // now (isPartial is always false).
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::GetSHistoryEnumerator(nsISimpleEnumerator** aEnumerator) {
+  NS_ENSURE_ARG_POINTER(aEnumerator);
+  RefPtr<nsSHEnumerator> iterator = new nsSHEnumerator(this);
+  iterator.forget(aEnumerator);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::GetIndexOfEntry(nsISHEntry* aEntry, int32_t* aResult) {
+  NS_ENSURE_ARG(aEntry);
+  NS_ENSURE_ARG_POINTER(aResult);
+  nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(aEntry);
+  *aResult = entry ? GetIndexOfEntry(entry) : -1;
+  return *aResult < 0 ? NS_ERROR_FAILURE : NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::OnPartialSessionHistoryActive(int32_t aGlobalLength,
+                                          int32_t aTargetIndex) {
+  // As in 52 for a history that isn't partial.
+  return NS_ERROR_UNEXPECTED;
+}
+
+NS_IMETHODIMP
+nsSHistory::OnPartialSessionHistoryDeactive() {
+  // As in 52 for a history that isn't partial.
+  return NS_ERROR_UNEXPECTED;
+}
+
+NS_IMETHODIMP
+nsSHistory::OnAttachGroupedSessionHistory(int32_t aOffset) {
+  // Grouped session history (nsIGroupedSHistory) no longer exists, so a
+  // history cannot become partial.
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 static void LogEntry(SessionHistoryEntry* aEntry, int32_t aIndex,
@@ -1129,9 +1337,16 @@ nsSHistory::PurgeHistory(int32_t aNumEntries) {
     return NS_ERROR_FAILURE;
   }
 
-  SHistoryChangeNotifier change(this);
-
   aNumEntries = std::min(aNumEntries, Length());
+
+  // 52 listeners may veto the purge.
+  if (!NotifyListeners52Cancelable(mListeners, [aNumEntries](auto l, bool* r) {
+        return l->OnHistoryPurge(aNumEntries, r);
+      })) {
+    return NS_SUCCESS_LOSS_OF_INSIGNIFICANT_DATA;
+  }
+
+  SHistoryChangeNotifier change(this);
 
   NotifyListeners(mListeners,
                   [aNumEntries](auto l) { l->OnHistoryPurge(aNumEntries); });
@@ -1169,6 +1384,7 @@ nsSHistory::PurgeHistory(int32_t aNumEntries) {
   mIndex = std::max(mIndex, -1);
   mRequestedIndex -= aNumEntries;
   mRequestedIndex = std::max(mRequestedIndex, -1);
+  NotifyListeners52LengthChange(mListeners, Length());
 
   if (rootBC && rootBC->GetDocShell()) {
     rootBC->GetDocShell()->HistoryPurged(aNumEntries);
@@ -1178,7 +1394,7 @@ nsSHistory::PurgeHistory(int32_t aNumEntries) {
 }
 
 NS_IMETHODIMP
-nsSHistory::AddSHistoryListener(nsISHistoryListener* aListener) {
+nsSHistory::AddSHistoryListener(nsISHistoryListener153* aListener) {
   NS_ENSURE_ARG_POINTER(aListener);
 
   // Check if the listener supports Weak Reference. This is a must.
@@ -1200,7 +1416,7 @@ void nsSHistory::NotifyListenersDocumentViewerEvicted(uint32_t aNumEvicted) {
 }
 
 NS_IMETHODIMP
-nsSHistory::RemoveSHistoryListener(nsISHistoryListener* aListener) {
+nsSHistory::RemoveSHistoryListener(nsISHistoryListener153* aListener) {
   // Make sure the listener that wants to be removed is the
   // one we have in store.
   nsWeakPtr listener = do_GetWeakReference(aListener);
@@ -1212,14 +1428,14 @@ nsSHistory::RemoveSHistoryListener(nsISHistoryListener* aListener) {
  * Do not update index or count.
  */
 NS_IMETHODIMP
-nsSHistory::ReplaceEntry(int32_t aIndex, nsISHEntry* aReplaceEntry) {
+nsSHistory::ReplaceEntry(int32_t aIndex, nsISHEntry153* aReplaceEntry) {
   NS_ENSURE_ARG(aReplaceEntry);
 
   if (aIndex < 0 || aIndex >= Length()) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsISHistory> shistoryOfEntry = aReplaceEntry->GetShistory();
+  nsCOMPtr<nsISHistory153> shistoryOfEntry = aReplaceEntry->GetShistory();
   if (shistoryOfEntry && shistoryOfEntry != this) {
     NS_WARNING(
         "The entry has been associated to another nsISHistory instance. "
@@ -1230,7 +1446,9 @@ nsSHistory::ReplaceEntry(int32_t aIndex, nsISHEntry* aReplaceEntry) {
 
   aReplaceEntry->SetShistory(this);
 
-  NotifyListeners(mListeners, [](auto l) { l->OnHistoryReplaceEntry(); });
+  NotifyListeners(
+      mListeners, [](auto l) { l->OnHistoryReplaceEntry(); },
+      [aIndex](auto l) { l->OnHistoryReplaceEntry(aIndex); });
 
   mEntries[aIndex] = aReplaceEntry->GetAsSessionHistoryEntry();
 
@@ -1242,20 +1460,39 @@ nsSHistory::ReplaceEntry(int32_t aIndex, nsISHEntry* aReplaceEntry) {
 // set the return value to 'false' if one of the listeners wants to cancel.
 NS_IMETHODIMP
 nsSHistory::NotifyOnHistoryReload(bool* aCanReload) {
-  *aCanReload = true;
-
-  for (const nsWeakPtr& weakPtr : mListeners.EndLimitedRange()) {
-    nsCOMPtr<nsISHistoryListener> listener = do_QueryReferent(weakPtr);
-    if (listener) {
-      bool retval = true;
-
-      if (NS_SUCCEEDED(listener->OnHistoryReload(&retval)) && !retval) {
-        *aCanReload = false;
-      }
-    }
-  }
-
+  *aCanReload =
+      NotifyOnHistoryReloadWithFlags(nsIWebNavigation::LOAD_FLAGS_NONE);
   return NS_OK;
+}
+
+bool nsSHistory::NotifyOnHistoryReloadWithFlags(uint32_t aReloadFlags) {
+  bool canReload = true;
+  nsCOMPtr<nsIURI> currentURI = CurrentURI();
+  NotifyListeners(
+      mListeners,
+      [&canReload](auto l) {
+        bool retval = true;
+        if (NS_SUCCEEDED(l->OnHistoryReload(&retval)) && !retval) {
+          canReload = false;
+        }
+      },
+      [&](auto l) {
+        bool retval = true;
+        if (NS_SUCCEEDED(l->OnHistoryReload(currentURI, aReloadFlags,
+                                            &retval)) &&
+            !retval) {
+          canReload = false;
+        }
+      });
+  return canReload;
+}
+
+already_AddRefed<nsIURI> nsSHistory::CurrentURI() {
+  RefPtr<SessionHistoryEntry> entry = mEntries.SafeElementAt(mIndex);
+  if (!entry) {
+    return nullptr;
+  }
+  return entry->GetURI();
 }
 
 NS_IMETHODIMP
@@ -1277,7 +1514,7 @@ nsSHistory::EvictOutOfRangeDocumentViewers(int32_t aIndex) {
 }
 
 NS_IMETHODIMP_(void)
-nsSHistory::EvictDocumentViewersOrReplaceEntry(nsISHEntry* aNewSHEntry,
+nsSHistory::EvictDocumentViewersOrReplaceEntry(nsISHEntry153* aNewSHEntry,
                                                bool aReplace) {
   if (!aReplace) {
     int32_t curIndex;
@@ -1487,7 +1724,7 @@ static bool MaybeLoadBFCache(const nsSHistory::LoadEntryResult& aLoadEntry) {
                                                    Nothing(), nullptr));
                     } else if (currentFrameLoader
                                    ->GetMaybePendingBrowsingContext()) {
-                      nsISHistory* shistory =
+                      nsISHistory153* shistory =
                           currentFrameLoader->GetMaybePendingBrowsingContext()
                               ->Canonical()
                               ->GetSessionHistory();
@@ -1701,7 +1938,7 @@ void nsSHistory::LoadURIs(const nsTArray<LoadEntryResult>& aLoadResults,
                               traversable->GetEmbedderElement())) {
                     if (RefPtr<nsFrameLoader> currentFrameLoader =
                             frameLoaderOwner->GetFrameLoader()) {
-                      nsISHistory* shistory =
+                      nsISHistory153* shistory =
                           currentFrameLoader->GetMaybePendingBrowsingContext()
                               ->Canonical()
                               ->GetSessionHistory();
@@ -1764,14 +2001,14 @@ nsresult nsSHistory::Reload(uint32_t aReloadFlags,
   MOZ_ASSERT(aLoadResults.IsEmpty());
 
   uint32_t loadType;
-  if (aReloadFlags & nsIWebNavigation::LOAD_FLAGS_BYPASS_PROXY &&
-      aReloadFlags & nsIWebNavigation::LOAD_FLAGS_BYPASS_CACHE) {
+  if (aReloadFlags & nsIWebNavigation153::LOAD_FLAGS_BYPASS_PROXY &&
+      aReloadFlags & nsIWebNavigation153::LOAD_FLAGS_BYPASS_CACHE) {
     loadType = LOAD_RELOAD_BYPASS_PROXY_AND_CACHE;
-  } else if (aReloadFlags & nsIWebNavigation::LOAD_FLAGS_BYPASS_PROXY) {
+  } else if (aReloadFlags & nsIWebNavigation153::LOAD_FLAGS_BYPASS_PROXY) {
     loadType = LOAD_RELOAD_BYPASS_PROXY;
-  } else if (aReloadFlags & nsIWebNavigation::LOAD_FLAGS_BYPASS_CACHE) {
+  } else if (aReloadFlags & nsIWebNavigation153::LOAD_FLAGS_BYPASS_CACHE) {
     loadType = LOAD_RELOAD_BYPASS_CACHE;
-  } else if (aReloadFlags & nsIWebNavigation::LOAD_FLAGS_CHARSET_CHANGE) {
+  } else if (aReloadFlags & nsIWebNavigation153::LOAD_FLAGS_CHARSET_CHANGE) {
     loadType = LOAD_RELOAD_CHARSET_CHANGE;
   } else {
     loadType = LOAD_RELOAD_NORMAL;
@@ -1781,8 +2018,7 @@ nsresult nsSHistory::Reload(uint32_t aReloadFlags,
   // nsDocShellLoadFlagType is not public, where as nsIWebNavigation
   // is public. So send the reload notifications with the
   // nsIWebNavigation flags.
-  bool canNavigate = true;
-  MOZ_ALWAYS_SUCCEEDS(NotifyOnHistoryReload(&canNavigate));
+  bool canNavigate = NotifyOnHistoryReloadWithFlags(aReloadFlags);
   if (!canNavigate) {
     return NS_OK;
   }
@@ -1791,7 +2027,7 @@ nsresult nsSHistory::Reload(uint32_t aReloadFlags,
       LoadEntry(/* aSourceBrowsingContext */ nullptr, mIndex, loadType,
                 HIST_CMD_RELOAD, aLoadResults, /* aSameEpoch */ false,
                 /* aLoadCurrentEntry */ true,
-                aReloadFlags & nsIWebNavigation::LOAD_FLAGS_USER_ACTIVATION);
+                aReloadFlags & nsIWebNavigation153::LOAD_FLAGS_USER_ACTIVATION);
   if (NS_FAILED(rv)) {
     aLoadResults.Clear();
     return rv;
@@ -1812,7 +2048,13 @@ nsSHistory::ReloadCurrentEntry() {
 
 nsresult nsSHistory::ReloadCurrentEntry(
     nsTArray<LoadEntryResult>& aLoadResults) {
-  // Notify listeners
+  // Notify listeners; 52 ones may cancel.
+  nsCOMPtr<nsIURI> currentURI = CurrentURI();
+  if (!NotifyListeners52Cancelable(mListeners, [&](auto l, bool* r) {
+        return l->OnHistoryGotoIndex(mIndex, currentURI, r);
+      })) {
+    return NS_OK;
+  }
   NotifyListeners(mListeners, [](auto l) { l->OnHistoryGotoIndex(); });
 
   return LoadEntry(/* aSourceBrowsingContext */ nullptr, mIndex, LOAD_HISTORY,
@@ -2127,9 +2369,9 @@ bool RemoveFromSessionHistoryEntry(SessionHistoryEntry* aRoot,
   return didRemove;
 }
 
-bool RemoveChildEntries(nsISHistory* aHistory, int32_t aIndex,
+bool RemoveChildEntries(nsISHistory153* aHistory, int32_t aIndex,
                         nsTArray<nsID>& aEntryIDs) {
-  nsCOMPtr<nsISHEntry> root;
+  nsCOMPtr<nsISHEntry153> root;
   aHistory->GetEntryAtIndex(aIndex, getter_AddRefs(root));
   return root ? RemoveFromSessionHistoryEntry(root->GetAsSessionHistoryEntry(),
                                               aEntryIDs)
@@ -2219,6 +2461,7 @@ bool nsSHistory::RemoveDuplicate(int32_t aIndex, bool aKeepNext) {
     if (mRequestedIndex > aIndex || (mRequestedIndex == aIndex && !aKeepNext)) {
       mRequestedIndex = mRequestedIndex - 1;
     }
+    NotifyListeners52LengthChange(mListeners, Length());
 
     return true;
   }
@@ -2259,7 +2502,7 @@ void nsSHistory::RemoveEntries(nsTArray<nsID>& aIDs, int32_t aStartIndex,
   }
 }
 
-void nsSHistory::RemoveFrameEntries(nsISHEntry* aEntry) {
+void nsSHistory::RemoveFrameEntries(nsISHEntry153* aEntry) {
   auto* entry = aEntry->GetAsSessionHistoryEntry();
   int32_t count = entry->GetChildCount();
   AutoTArray<nsID, 16> ids;
@@ -2273,7 +2516,7 @@ void nsSHistory::RemoveFrameEntries(nsISHEntry* aEntry) {
   RemoveEntries(ids, mIndex);
 }
 
-void nsSHistory::RemoveDynEntries(int32_t aIndex, nsISHEntry* aEntry) {
+void nsSHistory::RemoveDynEntries(int32_t aIndex, nsISHEntry153* aEntry) {
   // Remove dynamic entries which are at the index and belongs to the container.
   RefPtr entry = static_cast<SessionHistoryEntry*>(
       aEntry ? aEntry : mEntries.SafeElementAt(aIndex));
@@ -2313,7 +2556,7 @@ nsSHistory::GotoIndex(int32_t aIndex, bool aUserActivation) {
 }
 
 NS_IMETHODIMP_(void)
-nsSHistory::EnsureCorrectEntryAtCurrIndex(nsISHEntry* aEntry) {
+nsSHistory::EnsureCorrectEntryAtCurrIndex(nsISHEntry153* aEntry) {
   int index = mRequestedIndex == -1 ? mIndex : mRequestedIndex;
   if (index > -1 && (mEntries[index] != aEntry)) {
     ReplaceEntry(index, aEntry->GetAsSessionHistoryEntry());
@@ -2449,6 +2692,28 @@ nsresult nsSHistory::LoadEntry(BrowsingContext* aSourceBrowsingContext,
 
   // Send appropriate listener notifications.
   if (aHistCmd == HIST_CMD_GOTOINDEX) {
+    // 52 listeners hear a step to the adjacent entry as going back or
+    // forward, and may cancel the navigation.
+    bool canNavigate;
+    if (aIndex == mIndex - 1) {
+      canNavigate = NotifyListeners52Cancelable(
+          mListeners,
+          [&](auto l, bool* r) { return l->OnHistoryGoBack(nextURI, r); });
+    } else if (aIndex == mIndex + 1) {
+      canNavigate = NotifyListeners52Cancelable(
+          mListeners,
+          [&](auto l, bool* r) { return l->OnHistoryGoForward(nextURI, r); });
+    } else {
+      canNavigate = NotifyListeners52Cancelable(
+          mListeners, [&](auto l, bool* r) {
+            return l->OnHistoryGotoIndex(aIndex, nextURI, r);
+          });
+    }
+    if (!canNavigate) {
+      mRequestedIndex = originalRequestedIndex;
+      return NS_OK;
+    }
+
     // We are going somewhere else. This is not reload either
     NotifyListeners(mListeners, [](auto l) { l->OnHistoryGotoIndex(); });
   }
@@ -2533,7 +2798,7 @@ mozilla::dom::SessionHistoryEntry* nsSHistory::FindAdjacentEntryFor(
 
   // Construct the list of ancestors of aEntry, starting with the root entry
   // down to it's immediate parent.
-  nsCOMPtr<nsISHEntry> ancestor = aEntry->GetParent();
+  nsCOMPtr<nsISHEntry153> ancestor = aEntry->GetParent();
   AutoTArray<SessionHistoryEntry*, 8> ancestors;
   while (ancestor) {
     ancestors.AppendElement(static_cast<SessionHistoryEntry*>(ancestor.get()));
@@ -2541,8 +2806,8 @@ mozilla::dom::SessionHistoryEntry* nsSHistory::FindAdjacentEntryFor(
   }
   ancestors.Reverse();
 
-  nsCOMPtr<nsISHEntry> rootEntry = ancestors.IsEmpty() ? aEntry : ancestors[0];
-  nsCOMPtr<nsISHEntry> nextEntry;
+  nsCOMPtr<nsISHEntry153> rootEntry = ancestors.IsEmpty() ? aEntry : ancestors[0];
+  nsCOMPtr<nsISHEntry153> nextEntry;
   SessionHistoryEntry* foundParent = nullptr;
   int32_t i =
       GetIndexOfEntry(rootEntry) + static_cast<int8_t>(aSearchDirection);
@@ -2711,7 +2976,7 @@ void nsSHistory::InitiateLoad(BrowsingContext* aSourceBrowsingContext,
                               nsTArray<LoadEntryResult>& aLoadResults,
                               bool aLoadCurrentEntry, bool aUserActivation,
                               int32_t aOffset,
-                              nsISHEntry* aPreviousEntryForActivation) {
+                              nsISHEntry153* aPreviousEntryForActivation) {
   MOZ_ASSERT(aFrameBC && aFrameEntry);
 
   LoadEntryResult* loadResult = aLoadResults.AppendElement();
@@ -2756,7 +3021,7 @@ void nsSHistory::InitiateLoad(BrowsingContext* aSourceBrowsingContext,
 
   loadState->SetLoadReplace(aFrameEntry->GetLoadReplace());
 
-  loadState->SetLoadFlags(nsIWebNavigation::LOAD_FLAGS_NONE);
+  loadState->SetLoadFlags(nsIWebNavigation153::LOAD_FLAGS_NONE);
   nsCOMPtr<nsIPrincipal> triggeringPrincipal =
       aFrameEntry->GetTriggeringPrincipal();
   loadState->SetTriggeringPrincipal(triggeringPrincipal);
@@ -2769,8 +3034,8 @@ void nsSHistory::InitiateLoad(BrowsingContext* aSourceBrowsingContext,
 }
 
 NS_IMETHODIMP
-nsSHistory::CreateEntry(nsISHEntry** aEntry) {
-  nsCOMPtr<nsISHEntry> entry;
+nsSHistory::CreateEntry(nsISHEntry153** aEntry) {
+  nsCOMPtr<nsISHEntry153> entry;
   if (XRE_IsParentProcess()) {
     entry = MakeRefPtr<SessionHistoryEntry>();
   }

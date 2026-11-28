@@ -291,7 +291,7 @@ function startTest8() {
     {
       state: "onStateChange",
       flags:
-        Ci.nsIWebProgressListener.STATE_IS_REDIRECTED_DOCUMENT |
+        Ci.nsIWebProgressListener153.STATE_IS_REDIRECTED_DOCUMENT |
         Ci.nsIWebProgressListener.STATE_IS_REQUEST |
         Ci.nsIWebProgressListener.STATE_START,
     },

@@ -26,7 +26,7 @@
 #include "nsISecureBrowserUI.h"
 
 class nsIBrowserDOMWindow153;
-class nsISHistory;
+class nsISHistory153;
 class nsIWidget;
 class nsIPrintSettings;
 class nsSHistory;
@@ -126,7 +126,7 @@ class CanonicalBrowsingContext final : public BrowsingContext {
   CanonicalBrowsingContext* TopCrossChromeBoundary();
   Nullable<WindowProxyHolder> GetTopChromeWindow();
 
-  nsISHistory* GetSessionHistory();
+  nsISHistory153* GetSessionHistory();
   SessionHistoryEntry* GetActiveSessionHistoryEntry();
   void SetActiveSessionHistoryEntryFromBFCache(SessionHistoryEntry* aEntry);
 
@@ -503,7 +503,7 @@ class CanonicalBrowsingContext final : public BrowsingContext {
   void IncrementDocumentPiPWindowCount();
   void DecrementDocumentPiPWindowCount();
 
-  already_AddRefed<nsISHEntry> GetMostRecentLoadingSessionHistoryEntry();
+  already_AddRefed<nsISHEntry153> GetMostRecentLoadingSessionHistoryEntry();
 
   already_AddRefed<BounceTrackingState> GetBounceTrackingState();
   already_AddRefed<nsIScopedPrefs> GetScopedPrefs();

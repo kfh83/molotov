@@ -228,7 +228,7 @@ export class AboutReaderParent extends JSWindowActorParent {
     let browsingContext = this.browsingContext;
     if (browsingContext.childSessionHistory.canGo(offset)) {
       let shistory = browsingContext.sessionHistory;
-      let nextEntry = shistory.getEntryAtIndex(shistory.index + offset);
+      let nextEntry = shistory.getEntryAtIndex153(shistory.index + offset);
       let nextURL = nextEntry.URI.spec;
       return nextURL && (nextURL == url || !url);
     }

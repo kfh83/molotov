@@ -27,14 +27,16 @@ class CanonicalBrowsingContext;
 /// in a content process, and will use the nsDocShell instead if they are loaded
 /// in the parent process, as parent process documents cannot have or be
 /// out-of-process iframes.
-class BrowsingContextWebProgress final : public nsIWebProgress,
-                                         public nsIWebProgressListener {
+class BrowsingContextWebProgress final : public nsIWebProgress153,
+                                         public nsIWebProgressListener153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(BrowsingContextWebProgress,
                                            nsIWebProgress)
   NS_DECL_NSIWEBPROGRESS
+  NS_DECL_NSIWEBPROGRESS153
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   explicit BrowsingContextWebProgress(
       CanonicalBrowsingContext* aBrowsingContext);
@@ -76,6 +78,10 @@ class BrowsingContextWebProgress final : public nsIWebProgress,
       const std::function<void(nsIWebProgressListener*)>& aCallback);
   static already_AddRefed<nsIWebProgress> ResolveWebProgress(
       nsIWebProgress* aWebProgress);
+  // Sends a 52 onSecurityChange carrying the tracking-content bits to the
+  // listeners that only implement the 52 nsIWebProgressListener.
+  void NotifyLegacySecurityListeners(nsIWebProgress* aWebProgress,
+                                     nsIRequest* aRequest, uint32_t aState);
 
   using ListenerArray = nsAutoTObserverArray<ListenerInfo, 4>;
   ListenerArray mListenerInfoList;
@@ -93,6 +99,13 @@ class BrowsingContextWebProgress final : public nsIWebProgress,
 
   // The most recent load type observed for this BrowsingContextWebProgress.
   uint32_t mLoadType = 0;
+
+  // The last security state reported for this BrowsingContext, and the 52
+  // tracking-content bits (STATE_BLOCKED_TRACKING_CONTENT,
+  // STATE_LOADED_TRACKING_CONTENT) seen for its current document. 52 listeners
+  // get them folded into onSecurityChange, as 52's security UI reported them.
+  uint32_t mSecurityState = 0;
+  uint32_t mLegacyTrackingState = 0;
 
   // Are we currently in the process of loading a document? This is true between
   // the `STATE_START` notification from content and the `STATE_STOP`

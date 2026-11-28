@@ -91,7 +91,7 @@ GeckoViewStreamListener::OnStartRequest(nsIRequest* aRequest) {
   nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
   if (channel) {
     int32_t classification = nsContentSecurityUtils::ClassifyDownload(channel);
-    if (classification == nsITransfer::DOWNLOAD_FORBIDDEN) {
+    if (classification == nsITransfer153::DOWNLOAD_FORBIDDEN) {
       channel->Cancel(NS_ERROR_ABORT);
       CompleteWithError(NS_ERROR_ABORT, channel);
       return NS_OK;

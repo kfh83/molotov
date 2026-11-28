@@ -31,7 +31,7 @@ add_task(async function test_referrer() {
       Services.io.newURI(DUMMY2)
     ),
   };
-  browser.webNavigation.loadURI(
+  browser.webNavigation.loadURI153(
     Services.io.newURI(DUMMY1),
     loadURIOptionsWithReferrer
   );
@@ -79,19 +79,19 @@ add_task(async function test_history() {
   gBrowser.selectedTab = BrowserTestUtils.addTab(gBrowser);
   let browser = gBrowser.selectedBrowser;
 
-  browser.webNavigation.loadURI(Services.io.newURI(DUMMY1), LOAD_URI_OPTIONS);
+  browser.webNavigation.loadURI153(Services.io.newURI(DUMMY1), LOAD_URI_OPTIONS);
   await waitForLoad(DUMMY1);
 
-  browser.webNavigation.loadURI(Services.io.newURI(DUMMY2), LOAD_URI_OPTIONS);
+  browser.webNavigation.loadURI153(Services.io.newURI(DUMMY2), LOAD_URI_OPTIONS);
   await waitForLoad(DUMMY2);
 
   let history = browser.browsingContext.sessionHistory;
 
   is(history.count, 2, "Should be two history items");
   is(history.index, 1, "Should be at the right place in history");
-  let entry = history.getEntryAtIndex(0);
+  let entry = history.getEntryAtIndex153(0);
   is(entry.URI.spec, DUMMY1, "Should have the right history entry");
-  entry = history.getEntryAtIndex(1);
+  entry = history.getEntryAtIndex153(1);
   is(entry.URI.spec, DUMMY2, "Should have the right history entry");
 
   let promise = waitForPageShow();
@@ -118,7 +118,7 @@ add_task(async function test_flags() {
     let history = browser.browsingContext.sessionHistory;
     is(history.count, count, "Should be one history item");
     is(history.index, index, "Should be at the right place in history");
-    let entry = history.getEntryAtIndex(index);
+    let entry = history.getEntryAtIndex153(index);
     is(entry.URI.spec, DUMMY2, "Should have the right history entry");
 
     return null;
@@ -127,13 +127,13 @@ add_task(async function test_flags() {
   gBrowser.selectedTab = BrowserTestUtils.addTab(gBrowser);
   let browser = gBrowser.selectedBrowser;
 
-  browser.webNavigation.loadURI(Services.io.newURI(DUMMY1), LOAD_URI_OPTIONS);
+  browser.webNavigation.loadURI153(Services.io.newURI(DUMMY1), LOAD_URI_OPTIONS);
   await waitForLoad(DUMMY1);
   let loadURIOptionsReplaceHistory = {
     triggeringPrincipal: SYSTEMPRINCIPAL,
     loadFlags: Ci.nsIWebNavigation.LOAD_FLAGS_REPLACE_HISTORY,
   };
-  browser.webNavigation.loadURI(
+  browser.webNavigation.loadURI153(
     Services.io.newURI(DUMMY2),
     loadURIOptionsReplaceHistory
   );
@@ -143,7 +143,7 @@ add_task(async function test_flags() {
     triggeringPrincipal: SYSTEMPRINCIPAL,
     loadFlags: Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_HISTORY,
   };
-  browser.webNavigation.loadURI(
+  browser.webNavigation.loadURI153(
     Services.io.newURI(DUMMY1),
     loadURIOptionsBypassHistory
   );
@@ -167,7 +167,7 @@ add_task(async function test_badarguments() {
       triggeringPrincipal: SYSTEMPRINCIPAL,
       postData: {},
     };
-    browser.webNavigation.loadURI(
+    browser.webNavigation.loadURI153(
       Services.io.newURI(DUMMY1),
       loadURIOptionsBadPostData
     );
@@ -184,7 +184,7 @@ add_task(async function test_badarguments() {
       triggeringPrincipal: SYSTEMPRINCIPAL,
       headers: {},
     };
-    browser.webNavigation.loadURI(
+    browser.webNavigation.loadURI153(
       Services.io.newURI(DUMMY1),
       loadURIOptionsBadHeader
     );

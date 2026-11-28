@@ -128,7 +128,7 @@ gfxSVGGlyphsDocument* gfxSVGGlyphs::FindOrCreateGlyphsDocument(
 }
 
 nsresult gfxSVGGlyphsDocument::SetupPresentation() {
-  nsCOMPtr<nsIDocumentLoaderFactory> docLoaderFactory =
+  nsCOMPtr<nsIDocumentLoaderFactory153> docLoaderFactory =
       nsContentUtils::FindInternalDocumentViewer(SVG_CONTENT_TYPE);
   NS_ASSERTION(docLoaderFactory, "Couldn't get DocumentLoaderFactory");
 

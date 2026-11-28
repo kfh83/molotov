@@ -15,7 +15,7 @@
 #include "nsString.h"
 #include "nsWrapperCache.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 class nsIPrincipal;
 class nsIURI;
 class nsPIDOMWindowInner;
@@ -123,7 +123,7 @@ class Location final : public nsISupports,
   ~Location();
 
   BrowsingContext* GetBrowsingContext() override;
-  nsIDocShell* GetDocShell() override;
+  nsIDocShell153* GetDocShell() override;
 
   // In the case of jar: uris, we sometimes want the place the jar was
   // fetched from as the URI instead of the jar: uri itself.  Pass in

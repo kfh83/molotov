@@ -769,7 +769,7 @@ add_task(async function test_no_principal() {
 
         let contentDispatchChooser = Cc[
           "@mozilla.org/content-dispatch-chooser;1"
-        ].createInstance(Ci.nsIContentDispatchChooser);
+        ].createInstance(Ci.nsIContentDispatchChooser153);
 
         let handler = HandlerServiceTestUtils.getHandlerInfo(scheme);
 

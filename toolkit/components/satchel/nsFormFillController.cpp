@@ -329,7 +329,7 @@ nsFormFillController::SetPopupOpen(bool aPopupOpen) {
       // make sure input field is visible before showing popup (bug 320938)
       nsCOMPtr<nsIContent> content = mControlledElement;
       NS_ENSURE_STATE(content);
-      nsCOMPtr<nsIDocShell> docShell = GetDocShellForInput(mControlledElement);
+      nsCOMPtr<nsIDocShell153> docShell = GetDocShellForInput(mControlledElement);
       NS_ENSURE_STATE(docShell);
       RefPtr<PresShell> presShell = docShell->GetPresShell();
       NS_ENSURE_STATE(presShell);
@@ -562,7 +562,7 @@ nsFormFillController::GetInPrivateContext(bool* aInPrivateContext) {
   }
 
   RefPtr<Document> doc = mControlledElement->OwnerDoc();
-  nsCOMPtr<nsILoadContext> loadContext = doc->GetLoadContext();
+  nsCOMPtr<nsILoadContext153> loadContext = doc->GetLoadContext();
   *aInPrivateContext = loadContext && loadContext->UsePrivateBrowsing();
   return NS_OK;
 }
@@ -1232,7 +1232,7 @@ void nsFormFillController::StopControllingInput() {
   mFocusedPopup = nullptr;
 }
 
-nsIDocShell* nsFormFillController::GetDocShellForInput(Element* aElement) {
+nsIDocShell153* nsFormFillController::GetDocShellForInput(Element* aElement) {
   NS_ENSURE_TRUE(aElement, nullptr);
 
   nsCOMPtr<nsPIDOMWindowOuter> win = aElement->OwnerDoc()->GetWindow();

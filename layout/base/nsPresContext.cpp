@@ -2124,7 +2124,7 @@ bool nsPresContext::EnsureVisible() {
     return false;
   }
 
-  nsCOMPtr<nsIDocShell> docShell(GetDocShell());
+  nsCOMPtr<nsIDocShell153> docShell(GetDocShell());
   if (!docShell) {
     return false;
   }

@@ -38,6 +38,7 @@ static StaticAutoPtr<nsTHashMap<uint64_t, WeakPtr<BounceTrackingState>>>
     sBounceTrackingStates;
 
 NS_IMPL_ISUPPORTS(BounceTrackingState, nsIWebProgressListener,
+                  nsIWebProgressListener153,
                   nsISupportsWeakReference);
 
 BounceTrackingState::BounceTrackingState() {
@@ -523,7 +524,9 @@ BounceTrackingState::OnStateChange(nsIWebProgress* aWebProgress,
   }
 
   // Get the document principal via the current window global.
-  dom::BrowsingContext* browsingContext = aWebProgress->GetBrowsingContext();
+  nsCOMPtr<nsIWebProgress153> webProgress153 = do_QueryInterface(aWebProgress);
+  NS_ENSURE_TRUE(webProgress153, NS_ERROR_FAILURE);
+  dom::BrowsingContext* browsingContext = webProgress153->GetBrowsingContext();
   NS_ENSURE_TRUE(browsingContext, NS_ERROR_FAILURE);
 
   dom::WindowGlobalParent* windowGlobalParent =

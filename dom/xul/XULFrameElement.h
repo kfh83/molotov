@@ -15,7 +15,7 @@
 #include "nsWrapperCache.h"
 #include "nsXULElement.h"
 
-class nsIWebNavigation;
+class nsIWebNavigation153;
 class nsFrameLoader;
 
 namespace mozilla {
@@ -35,7 +35,7 @@ class XULFrameElement final : public nsXULElement, public nsFrameLoaderOwner {
 
   // XULFrameElement.webidl
   nsDocShell* GetDocShell();
-  already_AddRefed<nsIWebNavigation> GetWebNavigation();
+  already_AddRefed<nsIWebNavigation153> GetWebNavigation();
   Nullable<WindowProxyHolder> GetContentWindow();
   Document* GetContentDocument();
   uint64_t BrowserId();

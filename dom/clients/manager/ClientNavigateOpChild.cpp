@@ -24,7 +24,7 @@ namespace mozilla::dom {
 
 namespace {
 
-class NavigateLoadListener final : public nsIWebProgressListener,
+class NavigateLoadListener final : public nsIWebProgressListener153,
                                    public nsSupportsWeakReference {
   RefPtr<ClientOpPromise::Private> mPromise;
   RefPtr<nsPIDOMWindowOuter> mOuterWindow;
@@ -146,6 +146,7 @@ class NavigateLoadListener final : public nsIWebProgressListener,
 };
 
 NS_IMPL_ISUPPORTS(NavigateLoadListener, nsIWebProgressListener,
+                  nsIWebProgressListener153,
                   nsISupportsWeakReference);
 
 }  // anonymous namespace
@@ -249,7 +250,7 @@ RefPtr<ClientOpPromise> ClientNavigateOpChild::DoNavigate(
     return ClientOpPromise::CreateAndReject(result, __func__);
   }
 
-  nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
   nsCOMPtr<nsIWebProgress> webProgress = do_GetInterface(docShell);
   if (!docShell || !webProgress) {
     CopyableErrorResult result;
@@ -267,7 +268,7 @@ RefPtr<ClientOpPromise> ClientNavigateOpChild::DoNavigate(
   loadState->SetReferrerInfo(referrerInfo);
   loadState->SetLoadType(LOAD_STOP_CONTENT);
   loadState->SetSourceBrowsingContext(docShell->GetBrowsingContext());
-  loadState->SetLoadFlags(nsIWebNavigation::LOAD_FLAGS_NONE);
+  loadState->SetLoadFlags(nsIWebNavigation153::LOAD_FLAGS_NONE);
   loadState->SetFirstParty(true);
   loadState->SetHasValidUserGestureActivation(
       doc->HasValidTransientUserGestureActivation());

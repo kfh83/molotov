@@ -367,7 +367,7 @@ function promiseLoadStarted() {
 async function promiseHashChangeLoad(url) {
   let { flags } = await BrowserTestUtils.waitForLocationChange(gBrowser, url);
   Assert.ok(
-    flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_HASHCHANGE,
+    flags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_HASHCHANGE,
     "Only ref fragment was changed"
   );
 }

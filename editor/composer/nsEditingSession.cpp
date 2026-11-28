@@ -85,6 +85,7 @@ nsEditingSession::~nsEditingSession() {
 }
 
 NS_IMPL_ISUPPORTS(nsEditingSession, nsIEditingSession, nsIWebProgressListener,
+                  nsIWebProgressListener153,
                   nsISupportsWeakReference)
 
 /*---------------------------------------------------------------------------
@@ -112,7 +113,7 @@ nsEditingSession::MakeWindowEditable(mozIDOMWindowProxy* aWindow,
   auto* window = nsPIDOMWindowOuter::From(aWindow);
 
   // disable plugins
-  nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
   mDocShell = do_GetWeakReference(docShell);
 
@@ -208,7 +209,7 @@ NS_IMETHODIMP
 nsEditingSession::WindowIsEditable(mozIDOMWindowProxy* aWindow,
                                    bool* outIsEditable) {
   NS_ENSURE_STATE(aWindow);
-  nsCOMPtr<nsIDocShell> docShell =
+  nsCOMPtr<nsIDocShell153> docShell =
       nsPIDOMWindowOuter::From(aWindow)->GetDocShell();
   NS_ENSURE_STATE(docShell);
 
@@ -467,7 +468,7 @@ nsEditingSession::TearDownEditorOnWindow(mozIDOMWindowProxy* aWindow) {
     RemoveWebProgressListener(window);
   }
 
-  nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
   NS_ENSURE_STATE(docShell);
 
   RefPtr<HTMLEditor> htmlEditor = docShell->GetHTMLEditor();
@@ -702,7 +703,7 @@ nsEditingSession::OnLocationChange(nsIWebProgress* aWebProgress,
 
   // Notify the location-changed observer that
   //  the document URL has changed
-  nsIDocShell* docShell = piWindow->GetDocShell();
+  nsIDocShell153* docShell = piWindow->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
   RefPtr<nsCommandManager> commandManager = docShell->GetCommandManager();
@@ -836,13 +837,13 @@ nsresult nsEditingSession::EndDocumentLoad(nsIWebProgress* aWebProgress,
   }
 
   auto* window = nsPIDOMWindowOuter::From(domWindow);
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);  // better error handling?
 
   // cancel refresh from meta tags
   // we need to make sure that all pages in editor (whether editable or not)
   // can't refresh contents being edited
-  nsCOMPtr<nsIRefreshURI> refreshURI = do_QueryInterface(docShell);
+  nsCOMPtr<nsIRefreshURI153> refreshURI = do_QueryInterface(docShell);
   if (refreshURI) {
     refreshURI->CancelRefreshURITimers();
   }
@@ -892,10 +893,10 @@ nsresult nsEditingSession::EndDocumentLoad(nsIWebProgress* aWebProgress,
 }
 
 void nsEditingSession::TimerCallback(nsITimer* aTimer, void* aClosure) {
-  nsCOMPtr<nsIDocShell> docShell =
+  nsCOMPtr<nsIDocShell153> docShell =
       do_QueryReferent(static_cast<nsIWeakReference*>(aClosure));
   if (docShell) {
-    nsCOMPtr<nsIWebNavigation> webNav(do_QueryInterface(docShell));
+    nsCOMPtr<nsIWebNavigation153> webNav(do_QueryInterface(docShell));
     if (webNav) {
       LoadURIOptions loadURIOptions;
       loadURIOptions.mTriggeringPrincipal =
@@ -955,14 +956,14 @@ nsresult nsEditingSession::EndPageLoad(nsIWebProgress* aWebProgress,
   nsCOMPtr<mozIDOMWindowProxy> domWindow;
   aWebProgress->GetDOMWindow(getter_AddRefs(domWindow));
 
-  nsIDocShell* docShell =
+  nsIDocShell153* docShell =
       domWindow ? nsPIDOMWindowOuter::From(domWindow)->GetDocShell() : nullptr;
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
   // cancel refresh from meta tags
   // we need to make sure that all pages in editor (whether editable or not)
   // can't refresh contents being edited
-  nsCOMPtr<nsIRefreshURI> refreshURI = do_QueryInterface(docShell);
+  nsCOMPtr<nsIRefreshURI153> refreshURI = do_QueryInterface(docShell);
   if (refreshURI) {
     refreshURI->CancelRefreshURITimers();
   }
@@ -986,7 +987,7 @@ nsresult nsEditingSession::PrepareForEditing(nsPIDOMWindowOuter* aWindow) {
     return NS_OK;
   }
 
-  nsIDocShell* docShell = aWindow ? aWindow->GetDocShell() : nullptr;
+  nsIDocShell153* docShell = aWindow ? aWindow->GetDocShell() : nullptr;
 
   // register callback
   nsCOMPtr<nsIWebProgress> webProgress = do_GetInterface(docShell);
@@ -1133,7 +1134,7 @@ void nsEditingSession::RemoveEditorControllers(nsPIDOMWindowOuter* aWindow) {
 }
 
 void nsEditingSession::RemoveWebProgressListener(nsPIDOMWindowOuter* aWindow) {
-  nsIDocShell* docShell = aWindow ? aWindow->GetDocShell() : nullptr;
+  nsIDocShell153* docShell = aWindow ? aWindow->GetDocShell() : nullptr;
   nsCOMPtr<nsIWebProgress> webProgress = do_GetInterface(docShell);
   if (webProgress) {
     webProgress->RemoveProgressListener(this);
@@ -1146,7 +1147,7 @@ void nsEditingSession::RestoreAnimationMode(nsPIDOMWindowOuter* aWindow) {
     return;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = aWindow ? aWindow->GetDocShell() : nullptr;
+  nsCOMPtr<nsIDocShell153> docShell = aWindow ? aWindow->GetDocShell() : nullptr;
   NS_ENSURE_TRUE_VOID(docShell);
   RefPtr<PresShell> presShell = docShell->GetPresShell();
   if (NS_WARN_IF(!presShell)) {
@@ -1195,7 +1196,7 @@ nsresult nsEditingSession::ReattachToWindow(nsPIDOMWindowOuter* aWindow) {
   // old editor to the window.
   nsresult rv;
 
-  nsIDocShell* docShell = aWindow->GetDocShell();
+  nsIDocShell153* docShell = aWindow->GetDocShell();
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
   mDocShell = do_GetWeakReference(docShell);
 
@@ -1275,7 +1276,7 @@ HTMLEditor* nsIEditingSession::GetHTMLEditorForWindow(
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell =
+  nsCOMPtr<nsIDocShell153> docShell =
       nsPIDOMWindowOuter::From(aWindow)->GetDocShell();
   if (NS_WARN_IF(!docShell)) {
     return nullptr;

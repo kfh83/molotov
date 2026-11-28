@@ -13,7 +13,7 @@
 
 class nsDocShellLoadState;
 class nsFrameLoader;
-class nsILoadContext;
+class nsILoadContext153;
 class nsIContent;
 
 namespace mozilla::dom {

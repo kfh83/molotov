@@ -56,8 +56,10 @@ DownloadLegacyTransfer.prototype = {
 
   QueryInterface: ChromeUtils.generateQI([
     "nsIWebProgressListener",
+    "nsIWebProgressListener153",
     "nsIWebProgressListener2",
     "nsITransfer",
+    "nsITransfer153",
   ]),
 
   // nsIWebProgressListener
@@ -252,8 +254,39 @@ DownloadLegacyTransfer.prototype = {
     return true;
   },
 
-  // nsITransfer
-  init: function DLT_init(
+  // nsIWebProgressListener2153
+  onRefreshAttempted153() {
+    return true;
+  },
+
+  // nsITransfer (52)
+  init: function DLT_init52(
+    aSource,
+    aTarget,
+    aDisplayName,
+    aMIMEInfo,
+    aStartTime,
+    aTempFile,
+    aCancelable,
+    aIsPrivate
+  ) {
+    return this._nsITransferInitInternal(
+      aSource,
+      null,
+      aTarget,
+      aDisplayName,
+      aMIMEInfo,
+      aStartTime,
+      aTempFile,
+      aCancelable,
+      aIsPrivate,
+      Ci.nsITransfer153.DOWNLOAD_ACCEPTABLE,
+      null
+    );
+  },
+
+  // nsITransfer153
+  init153: function DLT_init(
     aSource,
     aSourceOriginalURI,
     aTarget,
@@ -283,7 +316,7 @@ DownloadLegacyTransfer.prototype = {
     );
   },
 
-  // nsITransfer
+  // nsITransfer153
   initWithBrowsingContext(
     aSource,
     aTarget,
@@ -401,7 +434,9 @@ DownloadLegacyTransfer.prototype = {
     // In case the Download was classified as insecure/dangerous
     // it is already canceled, so we need to generate and attach the
     // corresponding error to the download.
-    if (aDownloadClassification == Ci.nsITransfer.DOWNLOAD_POTENTIALLY_UNSAFE) {
+    if (
+      aDownloadClassification == Ci.nsITransfer153.DOWNLOAD_POTENTIALLY_UNSAFE
+    ) {
       Glean.downloads.userActionOnBlockedDownload[
         lazy.DownloadError.BLOCK_VERDICT_INSECURE
       ].accumulateSingleSample(0);
@@ -459,7 +494,25 @@ DownloadLegacyTransfer.prototype = {
     this._sha256Hash = hash;
   },
 
+  // nsITransfer (52): an nsIArray of nsIX509CertList of nsIX509Cert, kept as
+  // the array of chains of DER bytes the 153 saver expects.
   setSignatureInfo(signatureInfo) {
+    let chains = [];
+    for (let i = 0; i < signatureInfo.length; i++) {
+      let certs = signatureInfo
+        .queryElementAt(i, Ci.nsIX509CertList)
+        .getEnumerator();
+      let chain = [];
+      while (certs.hasMoreElements()) {
+        chain.push(certs.getNext().QueryInterface(Ci.nsIX509Cert).getRawDER({}));
+      }
+      chains.push(chain);
+    }
+    this._signatureInfo = chains;
+  },
+
+  // nsITransfer153
+  setSignatureInfo153(signatureInfo) {
     this._signatureInfo = signatureInfo;
   },
 

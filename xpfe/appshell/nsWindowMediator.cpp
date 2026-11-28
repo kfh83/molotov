@@ -28,7 +28,7 @@ using namespace mozilla;
 
 nsresult nsWindowMediator::GetDOMWindow(
     nsIAppWindow* inWindow, nsCOMPtr<nsPIDOMWindowOuter>& outDOMWindow) {
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
 
   outDOMWindow = nullptr;
   inWindow->GetDocShell(getter_AddRefs(docShell));
@@ -340,9 +340,9 @@ nsWindowInfo* nsWindowMediator::MostRecentWindowInfo(
       continue;
     }
     if (aFilter != WindowMediatorFilter::None) {
-      nsCOMPtr<nsIDocShell> docShell;
+      nsCOMPtr<nsIDocShell153> docShell;
       searchInfo->mWindow->GetDocShell(getter_AddRefs(docShell));
-      nsCOMPtr<nsILoadContext> loadContext = do_QueryInterface(docShell);
+      nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(docShell);
       if (!loadContext) {
         continue;
       }

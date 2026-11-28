@@ -5,8 +5,12 @@
 #include "nsISupports.idl"
 
 interface nsIBFCacheEntry;
+interface nsIPartialSHistoryListener;
 interface nsISHEntry;
+interface nsISHEntry153;
 interface nsISHistoryListener;
+interface nsISHistoryListener153;
+interface nsISimpleEnumerator;
 interface nsIURI;
 webidl BrowsingContext;
 
@@ -34,9 +38,211 @@ native MaybeInt32(mozilla::Maybe<int32_t>);
  * it in the nsIWebNavigation object.
  * This interface is accessible from javascript.
  */
+ 
 
-[builtinclass, scriptable, uuid(7b807041-e60a-4384-935f-af3061d8b815)]
+%{C++
+#define NS_SHISTORY_CID \
+{0x7b807041, 0xe60a, 0x4384, {0x93, 0x5f, 0xaf, 0x30, 0x61, 0xd8, 0xb8, 0x15}}
+
+#define NS_SHISTORY_CONTRACTID "@mozilla.org/browser/shistory;1"
+%}
+
+[scriptable, uuid(7b807041-e60a-4384-935f-af3061d8b815)]
 interface nsISHistory: nsISupports
+{
+  /**
+   * An attribute denoting whether the nsISHistory is associated to a grouped
+   * session history.
+   *
+   * The abstraction of grouped session history is implemented at
+   * nsIWebNavigation level, so those canGoBack / canGoForward / gotoIndex
+   * functions work transparently;
+   *
+   * On the other hand, nsISHistory works on partial session history directly.
+   * Unless otherwise specified, count / index attributes and parameters all
+   * indicate local count / index, so we won't mess up docshell.
+   */
+   readonly attribute bool isPartial;
+
+  /**
+   * A readonly property of the interface that returns 
+   * the number of toplevel documents currently available
+   * in session history.
+   */
+   readonly attribute long count;
+
+  /**
+   * If isPartial, globalCount denotes the total number of entries in the
+   * grouped session history; Otherwise it has the same value as count.
+   */
+   readonly attribute long globalCount;
+
+  /**
+   * A readonly property which represents the difference between global indices
+   * of grouped session history and local indices of this particular session
+   * history object.
+   */
+   readonly attribute long globalIndexOffset;
+
+  /**
+   * A readonly property of the interface that returns
+   * the index of the current document in session history.
+   */
+   readonly attribute long index;
+
+  /**
+   * A readonly property of the interface that returns 
+   * the index of the last document that started to load and
+   * didn't finished yet. When document finishes the loading
+   * value -1 is returned.
+   */
+   readonly attribute long requestedIndex;
+
+  /**
+   * A read/write property of the interface, used to Get/Set
+   * the maximum number of toplevel documents, session history 
+   * can hold for each instance. 
+   */
+   attribute long maxLength;
+
+  /**
+   * Called to obtain handle to the history entry at a
+   * given index.
+   *
+   * @param index             The index value whose entry is requested.
+   *                          The oldest entry is located at index == 0.
+   * @param modifyIndex       A boolean flag that indicates if the current
+   *                          index of session history should be modified 
+   *                          to the parameter index.
+   *
+   * @return                  <code>NS_OK</code> history entry for 
+   *                          the index is obtained successfully.
+   *                          <code>NS_ERROR_FAILURE</code> Error in obtaining
+   *                          history entry for the given index.
+   */
+   nsISHEntry getEntryAtIndex(in long index, in boolean modifyIndex);
+
+
+  /**
+   * Called to purge older documents from history.
+   * Documents can be removed from session history for various 
+   * reasons. For example to  control memory usage of the browser, to 
+   * prevent users from loading documents from history, to erase evidence of
+   * prior page loads etc...
+   *
+   * @param numEntries        The number of toplevel documents to be
+   *                          purged from history. During purge operation,
+   *                          the latest documents are maintained and older 
+   *                          'numEntries' documents are removed from history.
+   * @throws                  <code>NS_SUCCESS_LOSS_OF_INSIGNIFICANT_DATA</code> Purge was vetod.
+   * @throws                  <code>NS_ERROR_FAILURE</code> numEntries is
+   *                          invalid or out of bounds with the size of history.
+   *                          
+   */
+   void PurgeHistory(in long numEntries);
+
+  /**
+   * Called to register a listener for the session history component.
+   * Listeners are notified when pages are loaded or purged from history.
+   * 
+   * @param aListener         Listener object to be notified for all
+   *                          page loads that initiate in session history.
+   *
+   * @note                    A listener object must implement 
+   *                          nsISHistoryListener and nsSupportsWeakReference
+   *
+   * @see nsISHistoryListener
+   * @see nsSupportsWeakReference
+   */
+   void addSHistoryListener(in nsISHistoryListener aListener);
+
+  /**
+   * Called to remove a listener for the session history component.
+   * Listeners are notified when pages are loaded from history.
+   * 
+   * @param aListener         Listener object to be removed from 
+   *                          session history.
+   *
+   * @note                    A listener object must implement 
+   *                          nsISHistoryListener and nsSupportsWeakReference
+   * @see nsISHistoryListener
+   * @see nsSupportsWeakReference
+   */ 
+   void removeSHistoryListener(in nsISHistoryListener aListener);
+
+  /**
+   * Set the listener to handle cross nsISHistory navigation when it works
+   * in "partial" mode.
+   */
+   void setPartialSHistoryListener(in nsIPartialSHistoryListener aListener);
+
+  /**
+   * Called to obtain a enumerator for all the  documents stored in
+   * session history. The enumerator object thus returned by this method
+   * can be traversed using nsISimpleEnumerator. 
+   *
+   * @note  To access individual history entries of the enumerator, perform the
+   *        following steps:
+   *        1) Call nsISHistory->GetSHistoryEnumerator() to obtain handle 
+   *           the nsISimpleEnumerator object.
+   *        2) Use nsISimpleEnumerator->GetNext() on the object returned
+   *           by step #1 to obtain handle to the next object in the list. 
+   *           The object returned by this step is of type nsISupports.
+   *        3) Perform a QueryInterface on the object returned by step #2 
+   *           to nsISHEntry.
+   *        4) Use nsISHEntry to access properties of each history entry. 
+   *
+   * @see nsISimpleEnumerator
+   * @see nsISHEntry
+   * @see QueryInterface()
+   * @see do_QueryInterface()
+   */
+   readonly attribute nsISimpleEnumerator SHistoryEnumerator;
+
+   void reloadCurrentEntry();
+
+   /**
+   * Called to obtain the index to a given history entry.
+   *
+   * @param aEntry            The entry to obtain the index of.
+   *
+   * @return                  <code>NS_OK</code> index for the history entry
+   *                          is obtained successfully.
+   *                          <code>NS_ERROR_FAILURE</code> Error in obtaining
+   *                          index for the given history entry.
+   */
+   long getIndexOfEntry(in nsISHEntry aEntry);
+
+  /**
+   * Called when this nsISHistory has became the active history of a grouped
+   * session history.
+   *
+   * @param globalLength      The up to date number of entries in the grouped
+   *                          session history.
+   * @param targetIndex       The local index to navigate to.
+   */
+   void onPartialSessionHistoryActive(in long globalLength, in long targetIndex);
+
+  /**
+   * Called when this nsISHistory has became inactive history of a grouped
+   * session history.
+   */
+   void onPartialSessionHistoryDeactive();
+
+  /**
+   * Called when it's attached to a nsIGroupedSHistory instance.
+   *
+   * @param offset            The number of entries in the grouped session
+   *                          history before this session history object.
+   */
+   void onAttachGroupedSessionHistory(in long offset);
+};
+
+/**
+ * nsISHistory as later versions declare it.
+ */
+[builtinclass, scriptable, uuid(8cb08839-c085-49e5-aca2-9e66868507c8)]
+interface nsISHistory153: nsISupports
 {
   /**
    * A readonly property of the interface that returns
@@ -74,7 +280,8 @@ interface nsISHistory: nsISupports
    *                          The oldest entry is located at index == 0.
    * @return                  The found entry; never null.
    */
-  nsISHEntry getEntryAtIndex(in long aIndex);
+  [binaryname(GetEntryAtIndex)]
+  nsISHEntry153 getEntryAtIndex153(in long aIndex);
 
   /**
    * Called to purge older documents from history.
@@ -107,7 +314,8 @@ interface nsISHistory: nsISupports
    * @see nsISHistoryListener
    * @see nsSupportsWeakReference
    */
-  void addSHistoryListener(in nsISHistoryListener aListener);
+  [binaryname(AddSHistoryListener)]
+  void addSHistoryListener153(in nsISHistoryListener153 aListener);
 
   /**
    * Called to remove a listener for the session history component.
@@ -121,7 +329,8 @@ interface nsISHistory: nsISupports
    * @see nsISHistoryListener
    * @see nsSupportsWeakReference
    */
-  void removeSHistoryListener(in nsISHistoryListener aListener);
+  [binaryname(RemoveSHistoryListener)]
+  void removeSHistoryListener153(in nsISHistoryListener153 aListener);
 
   [can_run_script]
   void reloadCurrentEntry();
@@ -150,14 +359,14 @@ interface nsISHistory: nsISupports
    *                          index for the given history entry.
    */
   [noscript, notxpcom]
-  long getIndexOfEntry(in nsISHEntry aEntry);
+  long getIndexOfEntry(in nsISHEntry153 aEntry);
 
   /**
    * Add a new Entry to the History List.
    *
    * @param aEntry            The entry to add.
    */
-  void addEntry(in nsISHEntry aEntry);
+  void addEntry(in nsISHEntry153 aEntry);
 
   /**
    * Update the index maintained by sessionHistory
@@ -170,7 +379,7 @@ interface nsISHistory: nsISupports
    * @param aIndex            The index at which the entry should be replaced.
    * @param aReplaceEntry     The replacement entry for the index.
    */
-  void replaceEntry(in long aIndex, in nsISHEntry aReplaceEntry);
+  void replaceEntry(in long aIndex, in nsISHEntry153 aReplaceEntry);
 
   /**
    * Notifies all registered session history listeners about an impending
@@ -192,7 +401,7 @@ interface nsISHistory: nsISupports
    *
    * @param aEntry            The updated entry.
    */
-  void notifyOnEntryUpdated(in nsISHEntry aEntry);
+  void notifyOnEntryUpdated(in nsISHEntry153 aEntry);
 
   /**
    * Evict content viewers which don't lie in the "safe" range around aIndex.
@@ -245,7 +454,7 @@ interface nsISHistory: nsISupports
    *                         entries at the index will be removed.
    */
   [noscript, notxpcom]
-  void RemoveDynEntries(in long aIndex, in nsISHEntry aEntry);
+  void RemoveDynEntries(in long aIndex, in nsISHEntry153 aEntry);
 
   /**
    * Removes entries from the history if their docshellID is in
@@ -262,18 +471,18 @@ interface nsISHistory: nsISupports
    *                         this entry and passed to RemoveEntries as aIDs.
   */
   [noscript, notxpcom]
-  void RemoveFrameEntries(in nsISHEntry aEntry);
+  void RemoveFrameEntries(in nsISHEntry153 aEntry);
 
   [can_run_script] void reload(in unsigned long aReloadFlags);
 
-  [notxpcom] void EnsureCorrectEntryAtCurrIndex(in nsISHEntry aEntry);
+  [notxpcom] void EnsureCorrectEntryAtCurrIndex(in nsISHEntry153 aEntry);
 
-  [notxpcom] void EvictDocumentViewersOrReplaceEntry(in nsISHEntry aNewSHEntry, in boolean aReplace);
+  [notxpcom] void EvictDocumentViewersOrReplaceEntry(in nsISHEntry153 aNewSHEntry, in boolean aReplace);
 
-  nsISHEntry createEntry();
+  nsISHEntry153 createEntry();
 
-  [noscript] void AddToRootSessionHistory(in boolean aCloneChildren, in nsISHEntry aOSHE,
-                                          in BrowsingContext aRootBC, in nsISHEntry aEntry,
+  [noscript] void AddToRootSessionHistory(in boolean aCloneChildren, in nsISHEntry153 aOSHE,
+                                          in BrowsingContext aRootBC, in nsISHEntry153 aEntry,
                                           in unsigned long aLoadType,
                                           out MaybeInt32 aPreviousEntryIndex,
                                           out MaybeInt32 aLoadedEntryIndex);
@@ -286,7 +495,7 @@ interface nsISHistory: nsISupports
    *
    * @param aCloneChildren whether aNewEntry should have the same child SH entries as aOldEntry
    */
-  [noscript] void AddNestedSHEntry(in nsISHEntry aOldEntry, in nsISHEntry aNewEntry,
+  [noscript] void AddNestedSHEntry(in nsISHEntry153 aOldEntry, in nsISHEntry153 aNewEntry,
                                    in BrowsingContext aRootBC, in boolean aCloneChildren);
 
   /**

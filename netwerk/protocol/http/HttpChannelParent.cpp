@@ -105,7 +105,7 @@ using namespace mozilla::ipc;
 namespace mozilla::net {
 
 HttpChannelParent::HttpChannelParent(dom::BrowserParent* iframeEmbedding,
-                                     nsILoadContext* aLoadContext,
+                                     nsILoadContext153* aLoadContext,
                                      PBOverrideStatus aOverrideStatus)
     : mLoadContext(aLoadContext),
       mIPCClosed(false),
@@ -370,8 +370,12 @@ HttpChannelParent::GetInterface(const nsIID& aIID, void** result) {
   }
 
   // Only support nsILoadContext if child channel's callbacks did too
+  // Firefox 52 callers ask for the 52 nsILoadContext.
   if (aIID.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext) {
-    nsCOMPtr<nsILoadContext> copy = mLoadContext;
+    return mLoadContext->QueryInterface(aIID, result);
+  }
+  if (aIID.Equals(NS_GET_IID(nsILoadContext153)) && mLoadContext) {
+    nsCOMPtr<nsILoadContext153> copy = mLoadContext;
     copy.forget(result);
     return NS_OK;
   }

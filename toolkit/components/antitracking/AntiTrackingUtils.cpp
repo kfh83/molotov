@@ -1204,7 +1204,7 @@ bool AntiTrackingUtils::IsThirdPartyContext(BrowsingContext* aBrowsingContext) {
 
   // iframes with SANDBOX_ORIGIN are always third-party contexts
   // because they are a unique origin
-  nsIDocShell* docShell = aBrowsingContext->GetDocShell();
+  nsIDocShell153* docShell = aBrowsingContext->GetDocShell();
   if (!docShell) {
     return true;
   }
@@ -1222,7 +1222,7 @@ bool AntiTrackingUtils::IsThirdPartyContext(BrowsingContext* aBrowsingContext) {
       return true;
     }
 
-    nsIDocShell* parentDocShell = traversingParent->GetDocShell();
+    nsIDocShell153* parentDocShell = traversingParent->GetDocShell();
     if (!parentDocShell) {
       return true;
     }

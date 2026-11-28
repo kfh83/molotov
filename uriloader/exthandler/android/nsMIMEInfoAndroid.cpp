@@ -18,7 +18,7 @@ using namespace mozilla;
 
 static already_AddRefed<dom::BrowsingContext> BrowsingContextFromWindowContext(
     nsIInterfaceRequestor* aWindowContext) {
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(aWindowContext);
   RefPtr<dom::BrowsingContext> bc =
       docShell ? docShell->GetBrowsingContext() : nullptr;
   return bc.forget();

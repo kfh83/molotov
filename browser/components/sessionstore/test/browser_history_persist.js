@@ -45,7 +45,7 @@ add_task(async function check_history_not_persisted() {
     let sessionHistory = browser.browsingContext.sessionHistory;
     is(sessionHistory.count, 1, "Should be a single history entry");
     is(
-      sessionHistory.getEntryAtIndex(0).URI.spec,
+      sessionHistory.getEntryAtIndex153(0).URI.spec,
       "about:blank",
       "Should be the right URL"
     );
@@ -60,7 +60,7 @@ add_task(async function check_history_not_persisted() {
 
     is(sessionHistory.count, 1, "Should be a single history entry");
     is(
-      sessionHistory.getEntryAtIndex(0).URI.spec,
+      sessionHistory.getEntryAtIndex153(0).URI.spec,
       "about:robots",
       "Should be the right URL"
     );
@@ -109,7 +109,7 @@ add_task(async function check_history_default_persisted() {
 
     is(sessionHistory.count, 1, "Should be a single history entry");
     is(
-      sessionHistory.getEntryAtIndex(0).URI.spec,
+      sessionHistory.getEntryAtIndex153(0).URI.spec,
       "about:blank",
       "Should be the right URL"
     );
@@ -124,12 +124,12 @@ add_task(async function check_history_default_persisted() {
 
     is(sessionHistory.count, 2, "Should be two history entries");
     is(
-      sessionHistory.getEntryAtIndex(0).URI.spec,
+      sessionHistory.getEntryAtIndex153(0).URI.spec,
       "about:blank",
       "Should be the right URL"
     );
     is(
-      sessionHistory.getEntryAtIndex(1).URI.spec,
+      sessionHistory.getEntryAtIndex153(1).URI.spec,
       "about:robots",
       "Should be the right URL"
     );

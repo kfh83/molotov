@@ -35,7 +35,7 @@
 
 namespace {
 
-HWND GetHWNDFromDocShell(nsIDocShell* aShell) {
+HWND GetHWNDFromDocShell(nsIDocShell153* aShell) {
   nsCOMPtr<nsIBaseWindow> baseWindow(do_QueryInterface(ToSupports(aShell)));
   if (!baseWindow) {
     return nullptr;
@@ -314,7 +314,7 @@ WinTaskbar::GetAvailable(bool* aAvailable) {
 }
 
 NS_IMETHODIMP
-WinTaskbar::CreateTaskbarTabPreview(nsIDocShell* shell,
+WinTaskbar::CreateTaskbarTabPreview(nsIDocShell153* shell,
                                     nsITaskbarPreviewController* controller,
                                     nsITaskbarTabPreview** _retval) {
   if (!Initialize()) return NS_ERROR_NOT_AVAILABLE;
@@ -341,7 +341,7 @@ WinTaskbar::CreateTaskbarTabPreview(nsIDocShell* shell,
 }
 
 NS_IMETHODIMP
-WinTaskbar::GetTaskbarWindowPreview(nsIDocShell* shell,
+WinTaskbar::GetTaskbarWindowPreview(nsIDocShell153* shell,
                                     nsITaskbarWindowPreview** _retval) {
   if (!Initialize()) return NS_ERROR_NOT_AVAILABLE;
 
@@ -380,7 +380,7 @@ WinTaskbar::GetTaskbarWindowPreview(nsIDocShell* shell,
 }
 
 NS_IMETHODIMP
-WinTaskbar::GetTaskbarProgress(nsIDocShell* shell,
+WinTaskbar::GetTaskbarProgress(nsIDocShell153* shell,
                                nsITaskbarProgress** _retval) {
   nsCOMPtr<nsITaskbarWindowPreview> preview;
   nsresult rv = GetTaskbarWindowPreview(shell, getter_AddRefs(preview));
@@ -391,7 +391,7 @@ WinTaskbar::GetTaskbarProgress(nsIDocShell* shell,
 
 NS_IMETHODIMP
 WinTaskbar::GetOverlayIconController(
-    nsIDocShell* shell, nsITaskbarOverlayIconController** _retval) {
+    nsIDocShell153* shell, nsITaskbarOverlayIconController** _retval) {
   nsCOMPtr<nsITaskbarWindowPreview> preview;
   nsresult rv = GetTaskbarWindowPreview(shell, getter_AddRefs(preview));
   NS_ENSURE_SUCCESS(rv, rv);

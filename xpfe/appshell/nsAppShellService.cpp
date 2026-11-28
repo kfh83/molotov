@@ -44,6 +44,7 @@
 #include "nsWebBrowser.h"
 #include "nsDocShell.h"
 #include "nsDocShellLoadState.h"
+#include "nsDocShell52.h"
 
 using namespace mozilla;
 using mozilla::dom::BrowsingContext;
@@ -120,7 +121,7 @@ nsAppShellService::CreateHiddenWindow() {
                            initialHeight, true, getter_AddRefs(newWindow));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
   newWindow->GetDocShell(getter_AddRefs(docShell));
   if (docShell) {
     (void)docShell->GetBrowsingContext()->SetExplicitActive(
@@ -307,7 +308,7 @@ class WindowlessBrowser final : public nsIWindowlessBrowser,
   }
   NS_DECL_ISUPPORTS
   NS_DECL_NSIWINDOWLESSBROWSER
-  NS_FORWARD_SAFE_NSIWEBNAVIGATION(RefPtr{mWebNavigation.get()})
+  NS_FORWARD_SAFE_NSIWEBNAVIGATION153(RefPtr{mWebNavigation.get()})
   NS_FORWARD_SAFE_NSIINTERFACEREQUESTOR(mInterfaceRequestor)
 
  private:
@@ -327,7 +328,7 @@ class WindowlessBrowser final : public nsIWindowlessBrowser,
   }
 
   nsCOMPtr<nsIWebBrowser> mBrowser;
-  nsCOMPtr<nsIWebNavigation> mWebNavigation;
+  nsCOMPtr<nsIWebNavigation153> mWebNavigation;
   nsCOMPtr<nsIInterfaceRequestor> mInterfaceRequestor;
   // we don't use the container but just hold a reference to it.
   nsCOMPtr<nsISupports> mContainer;
@@ -335,8 +336,17 @@ class WindowlessBrowser final : public nsIWindowlessBrowser,
   bool mClosed;
 };
 
-NS_IMPL_ISUPPORTS(WindowlessBrowser, nsIWindowlessBrowser, nsIWebNavigation,
-                  nsIInterfaceRequestor)
+NS_IMPL_ADDREF(WindowlessBrowser)
+NS_IMPL_RELEASE(WindowlessBrowser)
+
+NS_INTERFACE_MAP_BEGIN(WindowlessBrowser)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWindowlessBrowser)
+  NS_INTERFACE_MAP_ENTRY(nsIWindowlessBrowser)
+  NS_INTERFACE_MAP_ENTRY(nsIWebNavigation153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
+                                 new nsWebNavigation52(this))
+  NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
+NS_INTERFACE_MAP_END
 
 NS_IMETHODIMP
 WindowlessBrowser::Close() {
@@ -353,7 +363,7 @@ WindowlessBrowser::Close() {
 
 NS_IMETHODIMP
 WindowlessBrowser::GetBrowsingContext(BrowsingContext** aBrowsingContext) {
-  nsCOMPtr<nsIDocShellTreeItem> docShellTreeItem = do_QueryInterface(mBrowser);
+  nsCOMPtr<nsIDocShellTreeItem153> docShellTreeItem = do_QueryInterface(mBrowser);
   if (!docShellTreeItem) {
     return NS_ERROR_NOT_INITIALIZED;
   }
@@ -361,8 +371,8 @@ WindowlessBrowser::GetBrowsingContext(BrowsingContext** aBrowsingContext) {
 }
 
 NS_IMETHODIMP
-WindowlessBrowser::GetDocShell(nsIDocShell** aDocShell) {
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(mInterfaceRequestor);
+WindowlessBrowser::GetDocShell(nsIDocShell153** aDocShell) {
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(mInterfaceRequestor);
   if (!docShell) {
     return NS_ERROR_NOT_INITIALIZED;
   }
@@ -446,7 +456,7 @@ nsAppShellService::CreateWindowlessBrowser(bool aIsChrome, uint32_t aChromeMask,
 
   nsISupports* isstub = NS_ISUPPORTS_CAST(nsIWebBrowserChrome*, stub);
   RefPtr<nsIWindowlessBrowser> result = new WindowlessBrowser(browser, isstub);
-  nsCOMPtr<nsIDocShell> docshell = do_GetInterface(result);
+  nsCOMPtr<nsIDocShell153> docshell = do_GetInterface(result);
   docshell->SetInvisible(true);
 
   result.forget(aResult);
@@ -624,8 +634,8 @@ nsresult nsAppShellService::JustCreateTopWindow(
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<mozIDOMWindowProxy> domWin = do_GetInterface(aParent);
-  nsCOMPtr<nsIWebNavigation> webNav = do_GetInterface(domWin);
-  nsCOMPtr<nsILoadContext> parentContext = do_QueryInterface(webNav);
+  nsCOMPtr<nsIWebNavigation153> webNav = do_GetInterface(domWin);
+  nsCOMPtr<nsILoadContext153> parentContext = do_QueryInterface(webNav);
 
   if (!isPrivateBrowsingWindow && parentContext) {
     // Ensure that we propagate any existing private browsing status
@@ -680,7 +690,7 @@ nsAppShellService::GetHiddenDOMWindow(mozIDOMWindowProxy** aWindow) {
   NS_ENSURE_ARG_POINTER(aWindow);
 
   nsresult rv;
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
   NS_ENSURE_TRUE(mHiddenWindow, NS_ERROR_FAILURE);
 
   rv = mHiddenWindow->GetDocShell(getter_AddRefs(docShell));
@@ -707,7 +717,7 @@ NS_IMETHODIMP
 nsAppShellService::RegisterTopLevelWindow(nsIAppWindow* aWindow) {
   NS_ENSURE_ARG_POINTER(aWindow);
 
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
   aWindow->GetDocShell(getter_AddRefs(docShell));
   NS_ENSURE_TRUE(docShell, NS_ERROR_FAILURE);
 
@@ -794,7 +804,7 @@ nsAppShellService::UnregisterTopLevelWindow(nsIAppWindow* aWindow) {
       do_GetService(NS_WINDOWWATCHER_CONTRACTID));
   NS_ASSERTION(wwatcher, "Couldn't get windowwatcher, doing xpcom shutdown?");
   if (wwatcher) {
-    nsCOMPtr<nsIDocShell> docShell;
+    nsCOMPtr<nsIDocShell153> docShell;
     aWindow->GetDocShell(getter_AddRefs(docShell));
     if (docShell) {
       nsCOMPtr<nsPIDOMWindowOuter> domWindow(docShell->GetWindow());

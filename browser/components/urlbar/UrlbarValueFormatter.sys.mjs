@@ -159,7 +159,7 @@ export class UrlbarValueFormatter {
     }
 
     let inputValue = this.#urlbarInput.value;
-    // getFixupURIInfo logs an error if the URL is empty. Avoid that by
+    // getFixupURIInfo153 logs an error if the URL is empty. Avoid that by
     // returning early.
     if (!inputValue) {
       return null;
@@ -185,7 +185,7 @@ export class UrlbarValueFormatter {
     };
 
     // For already-schemed http(s) URLs we can parse directly, avoiding the
-    // cost of getFixupURIInfo. For schemeless input, scheme typos, and
+    // cost of getFixupURIInfo153. For schemeless input, scheme typos, and
     // potential search queries, we need the fixup service.
     const untrimmedValue = this.#urlbarInput.untrimmedValue;
     let uri;
@@ -206,7 +206,7 @@ export class UrlbarValueFormatter {
         flags |= Services.uriFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
       }
       try {
-        uriInfo = Services.uriFixup.getFixupURIInfo(untrimmedValue, flags);
+        uriInfo = Services.uriFixup.getFixupURIInfo153(untrimmedValue, flags);
       } catch (ex) {}
       // Ignore if we couldn't make a URI out of this, the URI resulted in a
       // search, or the URI has a non-http(s) protocol.

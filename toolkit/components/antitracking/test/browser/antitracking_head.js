@@ -182,7 +182,7 @@ this.AntiTracking = {
           callback: callbackTracking,
           extraPrefs,
           expectedBlockingNotifications: expectedBlockingNotifications
-            ? Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL
+            ? Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL
             : 0,
           runInPrivateWindow,
           iframeSandbox,
@@ -229,7 +229,7 @@ this.AntiTracking = {
           callback: callbackTracking,
           extraPrefs: [...(extraPrefs || [])],
           expectedBlockingNotifications: expectedBlockingNotifications
-            ? Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_FOREIGN
+            ? Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_FOREIGN
             : 0,
           runInPrivateWindow,
           iframeSandbox,
@@ -546,7 +546,7 @@ this.AntiTracking = {
       // blocking expectations as necessary.
       if (
         options.expectedBlockingNotifications ==
-        Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER
+        Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER
       ) {
         if (
           !(await AntiTracking._isThirdPartyPageClassifiedAsTracker(
@@ -879,19 +879,19 @@ this.AntiTracking = {
       }
       for (let category of rawExpectedCategories) {
         switch (category) {
-          case Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_BY_PERMISSION:
+          case Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_BY_PERMISSION:
             expectedCategories.push("cookieBlockedPermission");
             break;
-          case Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER:
+          case Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER:
             expectedCategories.push("cookieBlockedTracker");
             break;
-          case Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_ALL:
+          case Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_ALL:
             expectedCategories.push("cookieBlockedAll");
             break;
-          case Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_FOREIGN:
+          case Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_FOREIGN:
             expectedCategories.push("cookieBlockedForeign");
             break;
-          case Ci.nsIWebProgressListener.STATE_COOKIES_PARTITIONED_TRACKER:
+          case Ci.nsIWebProgressListener153.STATE_COOKIES_PARTITIONED_TRACKER:
             expectedCategories.push("cookiePartitionedForeign");
             break;
         }

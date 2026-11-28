@@ -185,7 +185,7 @@ TouchList* TouchEvent::ChangedTouches() {
 
 // static
 bool TouchEvent::PrefEnabled(JSContext* aCx, JSObject* aGlobal) {
-  nsIDocShell* docShell = nullptr;
+  nsIDocShell153* docShell = nullptr;
   if (aGlobal) {
     nsGlobalWindowInner* win = xpc::WindowOrNull(aGlobal);
     if (win) {
@@ -208,7 +208,7 @@ static bool PlatformSupportsTouch() {
 }
 
 // static
-bool TouchEvent::PrefEnabled(nsIDocShell* aDocShell) {
+bool TouchEvent::PrefEnabled(nsIDocShell153* aDocShell) {
   MOZ_DIAGNOSTIC_ASSERT(NS_IsMainThread());
 
   auto touchEventsOverride = mozilla::dom::TouchEventsOverride::None;
@@ -272,7 +272,7 @@ bool TouchEvent::LegacyAPIEnabled(JSContext* aCx, JSObject* aGlobal) {
   nsIPrincipal* principal = nsContentUtils::SubjectPrincipal(aCx);
   bool isSystem = principal && principal->IsSystemPrincipal();
 
-  nsIDocShell* docShell = nullptr;
+  nsIDocShell153* docShell = nullptr;
   if (aGlobal) {
     nsGlobalWindowInner* win = xpc::WindowOrNull(aGlobal);
     if (win) {
@@ -283,7 +283,7 @@ bool TouchEvent::LegacyAPIEnabled(JSContext* aCx, JSObject* aGlobal) {
 }
 
 // static
-bool TouchEvent::LegacyAPIEnabled(nsIDocShell* aDocShell,
+bool TouchEvent::LegacyAPIEnabled(nsIDocShell153* aDocShell,
                                   bool aCallerIsSystem) {
   return (aCallerIsSystem ||
           StaticPrefs::dom_w3c_touch_events_legacy_apis_enabled() ||

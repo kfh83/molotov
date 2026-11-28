@@ -368,7 +368,7 @@ nsresult StoragePrincipalHelper::GetPrincipal(nsPIDOMWindowInner* aWindow,
 
 // static
 bool StoragePrincipalHelper::ShouldUsePartitionPrincipalForServiceWorker(
-    nsIDocShell* aDocShell) {
+    nsIDocShell153* aDocShell) {
   MOZ_ASSERT(aDocShell);
 
   // We don't use the partitioned principal for service workers if it's
@@ -382,7 +382,7 @@ bool StoragePrincipalHelper::ShouldUsePartitionPrincipalForServiceWorker(
   // If we cannot get the document from the docShell, we turn to get its
   // parent's document.
   if (!document) {
-    nsCOMPtr<nsIDocShellTreeItem> parentItem;
+    nsCOMPtr<nsIDocShellTreeItem153> parentItem;
     aDocShell->GetInProcessSameTypeParent(getter_AddRefs(parentItem));
 
     if (parentItem) {
@@ -454,7 +454,7 @@ bool StoragePrincipalHelper::GetOriginAttributes(
     NS_ENSURE_SUCCESS(rv, false);
   } else {
     // Some channels may not implement nsIPrivateBrowsingChannel
-    nsCOMPtr<nsILoadContext> loadContext;
+    nsCOMPtr<nsILoadContext153> loadContext;
     NS_QueryNotificationCallbacks(aChannel, loadContext);
     if (loadContext) {
       isPrivate = loadContext->UsePrivateBrowsing();
@@ -527,7 +527,7 @@ bool StoragePrincipalHelper::GetRegularPrincipalOriginAttributes(
     return false;
   }
 
-  nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(callbacks);
+  nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(callbacks);
   if (!loadContext) {
     return false;
   }

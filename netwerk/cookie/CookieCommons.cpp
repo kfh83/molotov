@@ -388,7 +388,7 @@ already_AddRefed<Cookie> CookieCommons::CreateCookieFromDocument(
     NotifyRejectionToObservers(aCookieParser.HostURI(), OPERATION_WRITE);
     ContentBlockingNotifier::OnDecision(
         innerWindow, ContentBlockingNotifier::BlockingDecision::eBlock,
-        nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION);
+        nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION);
     return nullptr;
   }
 

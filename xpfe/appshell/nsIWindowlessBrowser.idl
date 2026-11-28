@@ -6,6 +6,7 @@
 #include "nsIWebNavigation.idl"
 
 interface nsIDocShell;
+interface nsIDocShell153;
 webidl BrowsingContext;
 
 /**
@@ -15,7 +16,7 @@ webidl BrowsingContext;
  * ready to be destroyed.
  */
 [scriptable, builtinclass, uuid(abb46f48-abfc-41bf-aa9a-7feccefcf977)]
-interface nsIWindowlessBrowser : nsIWebNavigation
+interface nsIWindowlessBrowser : nsIWebNavigation153
 {
   /**
    * "Closes" the windowless browser and destroys its associated nsIWebBrowser
@@ -30,7 +31,7 @@ interface nsIWindowlessBrowser : nsIWebNavigation
    * Get the docshell for this browser.  This is the docshell that gets
    * navigated when the browser's nsIWebNavigation interface is used.
    */
-  readonly attribute nsIDocShell docShell;
+  readonly attribute nsIDocShell153 docShell;
 
   /**
    * Get the Browsing Context for this browser.  This is the Browsing Context

@@ -46,7 +46,7 @@
 
 class nsIPrintSettings;
 class nsDocShell;
-class nsIDocShell;
+class nsIDocShell153;
 class nsITheme;
 class nsITimer;
 class nsIContent;

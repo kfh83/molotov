@@ -1307,7 +1307,7 @@ function LoadURI(uri) {
   let loadURIOptions = {
     triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
   };
-  webNavigation().loadURI(Services.io.newURI(uri), loadURIOptions);
+  webNavigation().loadURI153(Services.io.newURI(uri), loadURIOptions);
 }
 
 function LogError(str) {

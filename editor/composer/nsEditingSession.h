@@ -28,7 +28,7 @@ class nsISupports;
 class nsITimer;
 class nsIChannel;
 class nsIControllers;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIWebProgress;
 class nsIPIDOMWindowOuter;
 class nsIPIDOMWindowInner;
@@ -39,7 +39,7 @@ class HTMLEditor;
 }  // namespace mozilla
 
 class nsEditingSession final : public nsIEditingSession,
-                               public nsIWebProgressListener,
+                               public nsIWebProgressListener153,
                                public nsSupportsWeakReference {
  public:
   nsEditingSession();
@@ -49,6 +49,7 @@ class nsEditingSession final : public nsIEditingSession,
 
   // nsIWebProgressListener
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
   // nsIEditingSession
   NS_DECL_NSIEDITINGSESSION

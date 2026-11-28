@@ -14,7 +14,7 @@
 
 class nsGlobalWindowOuter;
 class nsINode;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIWidget;
 class nsPresContext;
 struct nsPoint;
@@ -358,7 +358,7 @@ class nsDOMWindowUtils final : public nsIDOMWindowUtils,
   nsIWidget* GetWidgetForElement(mozilla::dom::Element* aElement,
                                  nsPoint* aOffset = nullptr);
 
-  nsIDocShell* GetDocShell();
+  nsIDocShell153* GetDocShell();
   mozilla::PresShell* GetPresShell();
   nsPresContext* GetPresContext();
   mozilla::dom::Document* GetDocument();

@@ -279,7 +279,7 @@ void Navigator::GetUserAgent(nsAString& aUserAgent, CallerType aCallerType,
 
   if (mWindow) {
     window = mWindow;
-    nsIDocShell* docshell = window->GetDocShell();
+    nsIDocShell153* docshell = window->GetDocShell();
     nsString customUserAgent;
     if (docshell) {
       docshell->GetBrowsingContext()->GetCustomUserAgent(customUserAgent);
@@ -569,7 +569,7 @@ bool Navigator::CookieEnabled() {
            nsICookieService::BEHAVIOR_REJECT;
   }
 
-  nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(mWindow);
+  nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(mWindow);
   uint32_t cookieBehavior = loadContext
                                 ? nsICookieManager153::GetCookieBehavior(
                                       loadContext->UsePrivateBrowsing())
@@ -692,7 +692,7 @@ void Navigator::GetDoNotTrack(nsAString& aResult) {
 bool Navigator::GlobalPrivacyControl() {
   bool gpcStatus = StaticPrefs::privacy_globalprivacycontrol_enabled();
   if (!gpcStatus) {
-    nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(mWindow);
+    nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(mWindow);
     gpcStatus = loadContext && loadContext->UsePrivateBrowsing() &&
                 StaticPrefs::privacy_globalprivacycontrol_pbmode_enabled();
   }
@@ -901,7 +901,7 @@ bool Navigator::Vibrate(const nsTArray<uint32_t>& aPattern) {
 //*****************************************************************************
 
 uint32_t Navigator::MaxTouchPoints(CallerType aCallerType) {
-  nsIDocShell* docshell = GetDocShell();
+  nsIDocShell153* docshell = GetDocShell();
   BrowsingContext* bc = docshell ? docshell->GetBrowsingContext() : nullptr;
 
   // Responsive Design Mode overrides the maxTouchPoints property when
@@ -1093,7 +1093,7 @@ void Navigator::RegisterProtocolHandler(const nsAString& aScheme,
       !mWindow->GetDoc()) {
     return;
   }
-  nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(mWindow);
+  nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(mWindow);
   if (loadContext->UsePrivateBrowsing()) {
     // If we're a private window, don't alert the user or webpage. We log to the
     // console so that web developers have some way to tell what's going wrong.

@@ -129,10 +129,10 @@ let categoryEnabledPrefs = [TP_PREF, STC_PREF, TPC_PREF, CM_PREF, FP_PREF];
 
 let detectedStateFlags = [
   Ci.nsIWebProgressListener.STATE_BLOCKED_TRACKING_CONTENT,
-  Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT,
-  Ci.nsIWebProgressListener.STATE_COOKIES_LOADED,
-  Ci.nsIWebProgressListener.STATE_BLOCKED_CRYPTOMINING_CONTENT,
-  Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT,
+  Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT,
+  Ci.nsIWebProgressListener153.STATE_COOKIES_LOADED,
+  Ci.nsIWebProgressListener153.STATE_BLOCKED_CRYPTOMINING_CONTENT,
+  Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT,
 ];
 
 async function waitForClass(item, className, shouldBePresent = true) {

@@ -36,7 +36,7 @@ AntiTracking._createTask({
     await runChecks("image");
   },
   expectedBlockingNotifications:
-    Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER,
+    Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER,
   runInPrivateWindow: false,
   iframeSandbox: null,
   accessRemoval: null,

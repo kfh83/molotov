@@ -653,7 +653,7 @@ RequestContextService::Observe(nsISupports* subject, const char* topic,
     if (!document) {
       return NS_OK;
     }
-    nsIDocShell* ds = document->GetDocShell();
+    nsIDocShell153* ds = document->GetDocShell();
     // XML documents don't always have a docshell assigned
     if (!ds) {
       return NS_OK;

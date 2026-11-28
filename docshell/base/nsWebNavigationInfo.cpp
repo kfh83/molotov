@@ -9,7 +9,18 @@
 #include "nsContentUtils.h"
 #include "imgLoader.h"
 
-NS_IMPL_ISUPPORTS(nsWebNavigationInfo, nsIWebNavigationInfo)
+NS_IMPL_ISUPPORTS(nsWebNavigationInfo, nsIWebNavigationInfo,
+                  nsIWebNavigationInfo153)
+
+NS_IMETHODIMP
+nsWebNavigationInfo::IsTypeSupported(const nsACString& aType,
+                                     nsIWebNavigation* aWebNav,
+                                     uint32_t* aIsTypeSupported) {
+  // Firefox 52 answered PLUGIN for types an NPAPI plugin handled, unless
+  // aWebNav disallowed plugins. The engine has no plugins any more, so aWebNav
+  // has nothing left to decide and PLUGIN is never returned.
+  return IsTypeSupported(aType, aIsTypeSupported);
+}
 
 NS_IMETHODIMP
 nsWebNavigationInfo::IsTypeSupported(const nsACString& aType,
@@ -35,7 +46,7 @@ uint32_t nsWebNavigationInfo::IsTypeSupported(const nsACString& aType) {
 uint32_t nsWebNavigationInfo::IsTypeSupportedInternal(const nsCString& aType) {
   nsContentUtils::DocumentViewerType vtype = nsContentUtils::TYPE_UNSUPPORTED;
 
-  nsCOMPtr<nsIDocumentLoaderFactory> docLoaderFactory =
+  nsCOMPtr<nsIDocumentLoaderFactory153> docLoaderFactory =
       nsContentUtils::FindInternalDocumentViewer(aType, &vtype);
 
   switch (vtype) {

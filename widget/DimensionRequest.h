@@ -9,7 +9,7 @@
 #include "mozilla/Maybe.h"
 
 class nsIBaseWindow;
-class nsIDocShellTreeOwner;
+class nsIDocShellTreeOwner153;
 
 namespace mozilla {
 
@@ -63,7 +63,7 @@ struct DimensionRequest {
    *
    * @param aTarget  The target whose size we want to change.
    */
-  nsresult ApplyInnerTo(nsIDocShellTreeOwner* aTarget, bool aAsRootShell);
+  nsresult ApplyInnerTo(nsIDocShellTreeOwner153* aTarget, bool aAsRootShell);
 };
 
 }  // namespace mozilla

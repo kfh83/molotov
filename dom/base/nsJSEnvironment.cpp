@@ -284,7 +284,7 @@ bool NS_HandleScriptError(nsIScriptGlobalObject* aScriptGlobal,
                           nsEventStatus* aStatus) {
   bool called = false;
   nsCOMPtr<nsPIDOMWindowInner> win(do_QueryInterface(aScriptGlobal));
-  nsIDocShell* docShell = win ? win->GetDocShell() : nullptr;
+  nsIDocShell153* docShell = win ? win->GetDocShell() : nullptr;
   if (docShell) {
     RefPtr<nsPresContext> presContext = docShell->GetPresContext();
 
@@ -1363,7 +1363,7 @@ void nsJSContext::RunNextCollectorTimer(JS::GCReason aReason,
 }
 
 // static
-void nsJSContext::MaybeRunNextCollectorSlice(nsIDocShell* aDocShell,
+void nsJSContext::MaybeRunNextCollectorSlice(nsIDocShell153* aDocShell,
                                              JS::GCReason aReason) {
   if (!aDocShell || !XRE_IsContentProcess()) {
     return;
@@ -1380,7 +1380,7 @@ void nsJSContext::MaybeRunNextCollectorSlice(nsIDocShell* aDocShell,
     return;
   }
 
-  nsIDocShell* rootDocShell = root->GetDocShell();
+  nsIDocShell153* rootDocShell = root->GetDocShell();
   if (!rootDocShell) {
     return;
   }
@@ -1402,14 +1402,14 @@ void nsJSContext::MaybeRunNextCollectorSlice(nsIDocShell* aDocShell,
     }
   }
 
-  nsCOMPtr<nsIDocShell> shell = aDocShell;
+  nsCOMPtr<nsIDocShell153> shell = aDocShell;
   NS_DispatchToCurrentThreadQueue(
       NS_NewRunnableFunction("nsJSContext::MaybeRunNextCollectorSlice",
                              [shell] {
-                               nsIDocShell::BusyFlags busyFlags =
-                                   nsIDocShell::BUSY_FLAGS_NONE;
+                               nsIDocShell153::BusyFlags busyFlags =
+                                   nsIDocShell153::BUSY_FLAGS_NONE;
                                shell->GetBusyFlags(&busyFlags);
-                               if (busyFlags == nsIDocShell::BUSY_FLAGS_NONE) {
+                               if (busyFlags == nsIDocShell153::BUSY_FLAGS_NONE) {
                                  return;
                                }
 

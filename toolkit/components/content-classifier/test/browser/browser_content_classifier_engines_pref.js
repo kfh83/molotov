@@ -316,47 +316,47 @@ const ATTRIBUTION_CASES = [
     feature: "trackers-content",
     listName: "disconnect-tracker-content",
     expectedState:
-      Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_2_TRACKING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_2_TRACKING_CONTENT,
   },
   {
     phase: "annotate",
     feature: "social-trackers",
     listName: "mozilla-social",
     expectedState:
-      Ci.nsIWebProgressListener.STATE_LOADED_SOCIALTRACKING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_LOADED_SOCIALTRACKING_CONTENT,
   },
   {
     phase: "annotate",
     feature: "fingerprinters",
     listName: "disconnect-fingerprinters-base",
     expectedState:
-      Ci.nsIWebProgressListener.STATE_LOADED_FINGERPRINTING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_LOADED_FINGERPRINTING_CONTENT,
   },
   {
     phase: "annotate",
     feature: "cryptominers",
     listName: "disconnect-cryptominer-base",
-    expectedState: Ci.nsIWebProgressListener.STATE_LOADED_CRYPTOMINING_CONTENT,
+    expectedState: Ci.nsIWebProgressListener153.STATE_LOADED_CRYPTOMINING_CONTENT,
   },
   {
     phase: "block",
     feature: "fingerprinters",
     listName: "disconnect-fingerprinters-base",
     expectedState:
-      Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT,
   },
   {
     phase: "block",
     feature: "cryptominers",
     listName: "disconnect-cryptominer-base",
-    expectedState: Ci.nsIWebProgressListener.STATE_BLOCKED_CRYPTOMINING_CONTENT,
+    expectedState: Ci.nsIWebProgressListener153.STATE_BLOCKED_CRYPTOMINING_CONTENT,
   },
   {
     phase: "block",
     feature: "social-trackers",
     listName: "mozilla-social",
     expectedState:
-      Ci.nsIWebProgressListener.STATE_BLOCKED_SOCIALTRACKING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_BLOCKED_SOCIALTRACKING_CONTENT,
   },
   {
     phase: "block",
@@ -424,7 +424,7 @@ add_task(async function test_attr_fingerprinters_replace() {
     listName: "disconnect-fingerprinters-base",
     action: "replace",
     expectedState:
-      Ci.nsIWebProgressListener.STATE_REPLACED_FINGERPRINTING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_REPLACED_FINGERPRINTING_CONTENT,
     expectedMarkedBlocked: true,
   });
 });
@@ -435,7 +435,7 @@ add_task(async function test_attr_fingerprinters_allow() {
     listName: "disconnect-fingerprinters-base",
     action: "allow",
     expectedState:
-      Ci.nsIWebProgressListener.STATE_ALLOWED_FINGERPRINTING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_ALLOWED_FINGERPRINTING_CONTENT,
     expectedMarkedBlocked: false,
   });
 });
@@ -511,13 +511,13 @@ add_task(async function test_multi_engine_aggregation_annotate() {
   await assertHasBlockingState(
     browser,
     TEST_ANNOTATED_3RD_PARTY_DOMAIN,
-    Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
+    Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
     "annotate log carries STATE_LOADED_LEVEL_1_TRACKING_CONTENT"
   );
   await assertHasBlockingState(
     browser,
     TEST_ANNOTATED_3RD_PARTY_DOMAIN,
-    Ci.nsIWebProgressListener.STATE_LOADED_FINGERPRINTING_CONTENT,
+    Ci.nsIWebProgressListener153.STATE_LOADED_FINGERPRINTING_CONTENT,
     "annotate log carries STATE_LOADED_FINGERPRINTING_CONTENT"
   );
 });
@@ -569,7 +569,7 @@ add_task(async function test_allowlist_skips_multifeature_blocking() {
     await assertLacksBlockingState(
       browser,
       TEST_BLOCKED_3RD_PARTY_DOMAIN,
-      Ci.nsIWebProgressListener.STATE_BLOCKED_FINGERPRINTING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_BLOCKED_FINGERPRINTING_CONTENT,
       "no STATE_BLOCKED_FINGERPRINTING_CONTENT for allowlisted page"
     );
   } finally {

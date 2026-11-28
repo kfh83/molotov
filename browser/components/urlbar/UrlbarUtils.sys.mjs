@@ -1006,7 +1006,7 @@ export var UrlbarUtils = {
   sanitizeTextFromClipboard(clipboardData) {
     let fixedURI, keywordAsSent;
     try {
-      ({ fixedURI, keywordAsSent } = Services.uriFixup.getFixupURIInfo(
+      ({ fixedURI, keywordAsSent } = Services.uriFixup.getFixupURIInfo153(
         clipboardData,
         Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS |
           Ci.nsIURIFixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP
@@ -3369,11 +3369,14 @@ export class UrlbarQueryContext {
         Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS |
         Ci.nsIURIFixup.FIXUP_FLAG_ALLOW_KEYWORD_LOOKUP;
       if (this.isPrivate) {
-        flags |= Ci.nsIURIFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
+        flags |= Ci.nsIURIFixup153.FIXUP_FLAG_PRIVATE_CONTEXT;
       }
 
       try {
-        let info = Services.uriFixup.getFixupURIInfo(this.searchString, flags);
+        let info = Services.uriFixup.getFixupURIInfo153(
+          this.searchString,
+          flags
+        );
 
         this._fixupInfo = {
           href: info.fixedURI.spec,

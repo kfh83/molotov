@@ -466,7 +466,7 @@ void HTMLLinkElement::
   uint32_t linkTypes = ParseLinkTypes(rel);
 
   if ((linkTypes & ePREFETCH) || (linkTypes & eNEXT)) {
-    nsCOMPtr<nsIPrefetchService> prefetchService(
+    nsCOMPtr<nsIPrefetchService153> prefetchService(
         components::Prefetch::Service());
     if (prefetchService) {
       if (nsCOMPtr<nsIURI> uri = GetURI()) {
@@ -723,7 +723,8 @@ void HTMLLinkElement::UpdatePreload(nsAtom* aName, const nsAttrValue* aValue,
 void HTMLLinkElement::CancelPrefetchOrPreload() {
   CancelPreload();
 
-  nsCOMPtr<nsIPrefetchService> prefetchService(components::Prefetch::Service());
+  nsCOMPtr<nsIPrefetchService153> prefetchService(
+      components::Prefetch::Service());
   if (prefetchService) {
     if (nsCOMPtr<nsIURI> uri = GetURI()) {
       prefetchService->CancelPrefetchPreloadURI(uri, this);

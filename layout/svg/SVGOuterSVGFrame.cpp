@@ -100,7 +100,7 @@ void SVGOuterSVGFrame::Init(nsIContent* aContent, nsContainerFrame* aParent,
   mIsRootContent = doc && doc->GetRootElement() == mContent;
 
   if (mIsRootContent) {
-    if (nsCOMPtr<nsIDocShell> docShell = PresContext()->GetDocShell()) {
+    if (nsCOMPtr<nsIDocShell153> docShell = PresContext()->GetDocShell()) {
       RefPtr<BrowsingContext> bc = docShell->GetBrowsingContext();
       if (const Maybe<nsString>& type = bc->GetEmbedderElementType()) {
         mIsInObjectOrEmbed =
@@ -631,7 +631,7 @@ void SVGOuterSVGFrame::MaybeSendIntrinsicSizeAndRatioToEmbedder(
     return;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = PresContext()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = PresContext()->GetDocShell();
   if (!docShell) {
     return;
   }

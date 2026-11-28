@@ -42,7 +42,7 @@ add_task(async function test_unknown_host() {
     const kNonExistingHost = "idontreallyexistonthisnetwork";
     let searchPromise = BrowserTestUtils.browserStarted(
       browser,
-      Services.uriFixup.keywordToURI(kNonExistingHost).preferredURI.spec
+      Services.uriFixup.keywordToURI153(kNonExistingHost).preferredURI.spec
     );
 
     gURLBar.value = kNonExistingHost;

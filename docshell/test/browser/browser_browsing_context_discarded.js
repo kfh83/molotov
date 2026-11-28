@@ -106,7 +106,7 @@ add_task(async function replaceToplevel() {
   });
   // Make it transient so that it doesn't stay in SH and the BC is discarded
   tab.linkedBrowser.browsingContext.sessionHistory
-    .getEntryAtIndex(0)
+    .getEntryAtIndex153(0)
     .setTransient();
 
   const browsingContext = tab.linkedBrowser.browsingContext;

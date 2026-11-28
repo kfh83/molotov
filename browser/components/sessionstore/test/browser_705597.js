@@ -36,7 +36,7 @@ add_task(async function test() {
 
   await promiseTabState(tab, tabState);
   let sessionHistory = browser.browsingContext.sessionHistory;
-  let entry = sessionHistory.getEntryAtIndex(0);
+  let entry = sessionHistory.getEntryAtIndex153(0);
 
   await whenChildCount(entry, 1);
 

@@ -33,24 +33,24 @@ add_task(async function test() {
         OnHistoryReplaceEntry: () => {},
 
         QueryInterface: ChromeUtils.generateQI([
-          "nsISHistoryListener",
+          "nsISHistoryListener153",
           "nsISupportsWeakReference",
         ]),
       };
 
-      history.addSHistoryListener(listener);
+      history.addSHistoryListener153(listener);
 
       await SpecialPowers.spawn(browser, [], () => {
         let history = this.content.docShell.QueryInterface(
           Ci.nsIWebNavigation
-        ).sessionHistory;
+        ).sessionHistory153;
         history.reload(Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CACHE);
       });
       await testDone.promise;
 
       Assert.ok(listenerCalled, "reloads were blocked");
 
-      history.removeSHistoryListener(listener);
+      history.removeSHistoryListener153(listener);
     }
   );
 });

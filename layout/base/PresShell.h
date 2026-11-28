@@ -60,7 +60,7 @@ class nsCaret;
 class nsCSSFrameConstructor;
 class nsDocShell;
 class nsFrameSelection;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIFrame;
 class nsILayoutHistoryState;
 class nsINode;
@@ -175,7 +175,7 @@ class PresShell final : public nsStubDocumentObserver,
 
   NS_INLINE_DECL_STATIC_IID(NS_PRESSHELL_IID)
 
-  static bool AccessibleCaretEnabled(nsIDocShell* aDocShell);
+  static bool AccessibleCaretEnabled(nsIDocShell153* aDocShell);
 
   /**
    * Return the active content currently capturing the mouse if any.

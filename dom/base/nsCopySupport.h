@@ -18,7 +18,7 @@
 class nsINode;
 class nsIImageLoadingContent;
 class nsITransferable;
-class nsILoadContext;
+class nsILoadContext153;
 
 namespace mozilla {
 class PresShell;
@@ -52,7 +52,7 @@ class nsCopySupport {
                               mozilla::dom::Document* aDoc, nsAString& outdata);
 
   static nsresult ImageCopy(nsIImageLoadingContent* aImageElement,
-                            nsILoadContext* aLoadContext, int32_t aCopyFlags,
+                            nsILoadContext153* aLoadContext, int32_t aCopyFlags,
                             mozilla::dom::WindowContext* aSettingWindowContext);
 
   // Get the selection as a transferable.

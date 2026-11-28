@@ -22,7 +22,7 @@ class nsGenericHTMLElement;
 class nsRange;
 class nsTreeColumn;
 class nsIFrame;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIWidget;
 
 namespace mozilla {
@@ -190,7 +190,7 @@ class nsCoreUtils {
   /**
    * Return document shell for the given DOM node.
    */
-  static already_AddRefed<nsIDocShell> GetDocShellFor(nsINode* aNode);
+  static already_AddRefed<nsIDocShell153> GetDocShellFor(nsINode* aNode);
 
   /**
    * Return true if the given document is root document.

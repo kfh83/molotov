@@ -517,7 +517,7 @@ CookieService::SetCookieStringFromHttp(nsIURI* aHostURI,
   MOZ_ASSERT_IF(
       rejectedReason &&
           rejectedReason !=
-              nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER,
+              nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER,
       cookieStatus == STATUS_REJECTED);
 
   // fire a notification if third party or if cookie was rejected
@@ -537,7 +537,7 @@ CookieService::SetCookieStringFromHttp(nsIURI* aHostURI,
 
       // Notify the content blocking event if tracker cookies are partitioned.
       if (rejectedReason ==
-          nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER) {
+          nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER) {
         ContentBlockingNotifier::OnDecision(
             aChannel, ContentBlockingNotifier::BlockingDecision::eBlock,
             rejectedReason);
@@ -622,7 +622,7 @@ CookieService::SetCookieStringFromHttp(nsIURI* aHostURI,
                       "cookie rejected by permission manager");
     CookieCommons::NotifyRejected(
         aHostURI, aChannel,
-        nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION,
+        nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION,
         OPERATION_WRITE);
     cookieParser.RejectCookie(CookieParser::RejectedByPermissionManager);
     return NS_OK;
@@ -1109,7 +1109,7 @@ void CookieService::SetCookieStringInternal(nsIURI* aHostURI,
                       "cookie rejected by permission manager");
     CookieCommons::NotifyRejected(
         aHostURI, aChannel,
-        nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION,
+        nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION,
         OPERATION_WRITE);
     cookieParser.RejectCookie(CookieParser::RejectedByPermissionManager);
     return;
@@ -1326,7 +1326,7 @@ void CookieService::GetCookiesForURI(
     MOZ_ASSERT_IF(
         rejectedReason &&
             rejectedReason !=
-                nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER,
+                nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER,
         cookieStatus == STATUS_REJECTED);
 
     // for GetCookie(), we only fire acceptance/rejection notifications
@@ -1541,7 +1541,7 @@ CookieStatus CookieService::CheckPrefs(
             });
 
         *aRejectedReason =
-            nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION;
+            nsIWebProgressListener153::STATE_COOKIES_BLOCKED_BY_PERMISSION;
         return STATUS_REJECTED;
 
       case nsICookiePermission::ACCESS_ALLOW:
@@ -1561,7 +1561,7 @@ CookieStatus CookieService::CheckPrefs(
       MOZ_ASSERT(!aOriginAttrs.mPartitionKey.IsEmpty(),
                  "We must have a StoragePrincipal here!");
       *aRejectedReason =
-          nsIWebProgressListener::STATE_COOKIES_PARTITIONED_TRACKER;
+          nsIWebProgressListener153::STATE_COOKIES_PARTITIONED_TRACKER;
       return STATUS_ACCEPTED;
     }
 
@@ -1569,9 +1569,9 @@ CookieStatus CookieService::CheckPrefs(
                       "cookies are disabled in trackers");
     if (aIsThirdPartySocialTrackingResource) {
       *aRejectedReason =
-          nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
+          nsIWebProgressListener153::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
     } else {
-      *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER;
+      *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_TRACKER;
     }
     return STATUS_REJECTED;
   }
@@ -1585,7 +1585,7 @@ CookieStatus CookieService::CheckPrefs(
       !aStorageAccessPermissionGranted) {
     COOKIE_LOGFAILURE(!aCookieHeader.IsVoid(), aHostURI, aCookieHeader,
                       "cookies are disabled");
-    *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_ALL;
+    *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_ALL;
     return STATUS_REJECTED;
   }
 
@@ -1602,7 +1602,7 @@ CookieStatus CookieService::CheckPrefs(
           AutoTArray<nsString, 1>{
               NS_ConvertUTF8toUTF16(aCookieHeader),
           });
-      *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN;
+      *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN;
       return STATUS_REJECTED;
     }
 
@@ -1616,7 +1616,7 @@ CookieStatus CookieService::CheckPrefs(
           AutoTArray<nsString, 1>{
               NS_ConvertUTF8toUTF16(aCookieHeader),
           });
-      *aRejectedReason = nsIWebProgressListener::STATE_COOKIES_BLOCKED_FOREIGN;
+      *aRejectedReason = nsIWebProgressListener153::STATE_COOKIES_BLOCKED_FOREIGN;
       return STATUS_REJECTED;
     }
   }

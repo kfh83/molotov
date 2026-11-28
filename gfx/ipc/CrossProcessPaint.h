@@ -17,7 +17,7 @@
 #include "nsRefPtrHashtable.h"
 #include "nsTHashSet.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 
 namespace IPC {
 template <typename T>

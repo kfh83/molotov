@@ -55,7 +55,7 @@ export class AboutNewTabParent extends JSWindowActorParent {
       return;
     }
 
-    const entry = sh.getEntryAtIndex(0);
+    const entry = sh.getEntryAtIndex153(0);
     if (entry.URI.spec === "about:newtab") {
       entry.setTransient();
     }

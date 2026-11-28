@@ -2439,17 +2439,17 @@ nsXPCComponents_Utils::CreateCommandParams(nsICommandParams** aCommandParams) {
 }
 
 NS_IMETHODIMP
-nsXPCComponents_Utils::CreateLoadContext(nsILoadContext** aLoadContext) {
+nsXPCComponents_Utils::CreateLoadContext(nsILoadContext153** aLoadContext) {
   NS_ENSURE_ARG_POINTER(aLoadContext);
-  nsCOMPtr<nsILoadContext> loadContext = ::CreateLoadContext();
+  nsCOMPtr<nsILoadContext153> loadContext = ::CreateLoadContext();
   loadContext.forget(aLoadContext);
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsXPCComponents_Utils::CreatePrivateLoadContext(nsILoadContext** aLoadContext) {
+nsXPCComponents_Utils::CreatePrivateLoadContext(nsILoadContext153** aLoadContext) {
   NS_ENSURE_ARG_POINTER(aLoadContext);
-  nsCOMPtr<nsILoadContext> loadContext = ::CreatePrivateLoadContext();
+  nsCOMPtr<nsILoadContext153> loadContext = ::CreatePrivateLoadContext();
   loadContext.forget(aLoadContext);
   return NS_OK;
 }

@@ -80,9 +80,9 @@ uint32_t RootAccessible::GetChromeFlags() const {
   // Return the flag set for the top level window as defined
   // by nsIWebBrowserChrome::CHROME_WINDOW_[FLAGNAME]
   // Not simple: nsIAppWindow is not just a QI from nsIDOMWindow
-  nsCOMPtr<nsIDocShell> docShell = nsCoreUtils::GetDocShellFor(mDocumentNode);
+  nsCOMPtr<nsIDocShell153> docShell = nsCoreUtils::GetDocShellFor(mDocumentNode);
   NS_ENSURE_TRUE(docShell, 0);
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   docShell->GetTreeOwner(getter_AddRefs(treeOwner));
   NS_ENSURE_TRUE(treeOwner, 0);
   nsCOMPtr<nsIAppWindow> appWin(do_GetInterface(treeOwner));
@@ -488,11 +488,11 @@ Relation RootAccessible::RelationByType(RelationType aType) const {
     return Relation(remoteDoc);
   }
 
-  if (nsIDocShell* docShell = mDocumentNode->GetDocShell()) {
-    nsCOMPtr<nsIDocShellTreeOwner> owner;
+  if (nsIDocShell153* docShell = mDocumentNode->GetDocShell()) {
+    nsCOMPtr<nsIDocShellTreeOwner153> owner;
     docShell->GetTreeOwner(getter_AddRefs(owner));
     if (owner) {
-      nsCOMPtr<nsIDocShellTreeItem> contentShell;
+      nsCOMPtr<nsIDocShellTreeItem153> contentShell;
       owner->GetPrimaryContentShell(getter_AddRefs(contentShell));
       if (contentShell) {
         return Relation(nsAccUtils::GetDocAccessibleFor(contentShell));
@@ -673,7 +673,7 @@ void RootAccessible::HandleTreeInvalidatedEvent(
 }
 
 RemoteAccessible* RootAccessible::GetPrimaryRemoteTopLevelContentDoc() const {
-  nsCOMPtr<nsIDocShellTreeOwner> owner;
+  nsCOMPtr<nsIDocShellTreeOwner153> owner;
   mDocumentNode->GetDocShell()->GetTreeOwner(getter_AddRefs(owner));
   NS_ENSURE_TRUE(owner, nullptr);
 

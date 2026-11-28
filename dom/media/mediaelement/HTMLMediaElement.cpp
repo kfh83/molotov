@@ -2799,7 +2799,7 @@ void HTMLMediaElement::Load() {
 
 void HTMLMediaElement::DoLoad() {
   // Check if media is allowed for the docshell.
-  nsCOMPtr<nsIDocShell> docShell = OwnerDoc()->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = OwnerDoc()->GetDocShell();
   if (docShell && !docShell->GetAllowMedia()) {
     LOG(LogLevel::Debug, ("{} Media not allowed", fmt::ptr(this)));
     return;
@@ -7309,7 +7309,7 @@ void HTMLMediaElement::SuspendOrResumeElement(bool aSuspendElement) {
 }
 
 bool HTMLMediaElement::IsBeingDestroyed() {
-  nsIDocShell* docShell = OwnerDoc()->GetDocShell();
+  nsIDocShell153* docShell = OwnerDoc()->GetDocShell();
   bool isBeingDestroyed = false;
   if (docShell) {
     docShell->IsBeingDestroyed(&isBeingDestroyed);
@@ -8162,7 +8162,7 @@ void HTMLMediaElement::SetMediaInfo(const MediaInfo& aInfo) {
   if ((aInfo.HasAudio() != oldHasAudio) && mResumeDelayedPlaybackAgent) {
     mResumeDelayedPlaybackAgent->UpdateAudibleState(this, IsAudible());
   }
-  nsILoadContext* loadContext = OwnerDoc()->GetLoadContext();
+  nsILoadContext153* loadContext = OwnerDoc()->GetLoadContext();
   if (HasAudio() && loadContext && !loadContext->UsePrivateBrowsing()) {
     mTitleChangeObserver->Subscribe();
     UpdateStreamName();

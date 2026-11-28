@@ -226,7 +226,7 @@ UrlClassifierFeatureEmailTrackingDataCollection::ProcessChannel(
     // email trackers in the future.
     ContentBlockingNotifier::OnEvent(
         aChannel,
-        nsIWebProgressListener::STATE_LOADED_EMAILTRACKING_LEVEL_2_CONTENT);
+        nsIWebProgressListener153::STATE_LOADED_EMAILTRACKING_LEVEL_2_CONTENT);
   } else {
     glean::contentblocking::email_tracker_count
         .EnumGet(
@@ -244,7 +244,7 @@ UrlClassifierFeatureEmailTrackingDataCollection::ProcessChannel(
     if (!StaticPrefs::privacy_trackingprotection_emailtracking_enabled()) {
       ContentBlockingNotifier::OnEvent(
           aChannel,
-          nsIWebProgressListener::STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT);
+          nsIWebProgressListener153::STATE_LOADED_EMAILTRACKING_LEVEL_1_CONTENT);
     }
   }
 

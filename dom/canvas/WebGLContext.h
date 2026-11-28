@@ -46,7 +46,7 @@
 #include "mozilla/dom/WebGL2RenderingContextBinding.h"
 #include "mozilla/dom/WebGLRenderingContextBinding.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 
 // WebGL-only GLenums
 // clang-format off

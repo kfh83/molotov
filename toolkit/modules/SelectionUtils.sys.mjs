@@ -131,7 +131,7 @@ export var SelectionUtils = {
 
         if (delimitedAtStart && delimitedAtEnd) {
           try {
-            url = Services.uriFixup.getFixupURIInfo(linkText).preferredURI;
+            url = Services.uriFixup.getFixupURIInfo153(linkText).preferredURI;
           } catch (ex) {}
         }
       }

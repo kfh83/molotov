@@ -66,6 +66,20 @@ support-files = ["handlers.json"]
 # ContentDispatchChooser is not built on Android (see toolkit/moz.build).
 skip-if = ["os == 'android'"]
 
+["test_nsIExternalHelperAppService_52.js"]
+# GeckoView replaces the helper app service on Android.
+skip-if = ["os == 'android'"]
+
+["test_nsIExternalProtocolService_52.js"]
+# ContentDispatchChooser is not built on Android (see toolkit/moz.build).
+skip-if = ["os == 'android'"]
+
+["test_nsIHandlerService_52.js"]
+
+["test_nsIPrefetchService_52.js"]
+
+["test_nsITransfer_52.js"]
+
 ["test_punycodeURIs.js"]
 skip-if = [
   "os == 'win' && msix", # https://bugzilla.mozilla.org/show_bug.cgi?id=1809485

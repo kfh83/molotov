@@ -1248,7 +1248,7 @@ void nsDisplayListBuilder::EnterPresShell(const nsIFrame* aReferenceFrame,
 
   nsPresContext* pc = aReferenceFrame->PresContext();
   mIsInChromePresContext = pc->IsChrome();
-  nsIDocShell* docShell = pc->GetDocShell();
+  nsIDocShell153* docShell = pc->GetDocShell();
 
   if (docShell) {
     docShell->GetWindowDraggingAllowed(&mWindowDraggingAllowed);
@@ -1388,7 +1388,7 @@ void nsDisplayListBuilder::LeavePresShell(const nsIFrame* aReferenceFrame,
 
   if (!mPresShellStates.IsEmpty()) {
     nsPresContext* pc = CurrentPresContext();
-    nsIDocShell* docShell = pc->GetDocShell();
+    nsIDocShell153* docShell = pc->GetDocShell();
     if (docShell) {
       docShell->GetWindowDraggingAllowed(&mWindowDraggingAllowed);
     }
@@ -2319,7 +2319,7 @@ void nsDisplayList::PaintRoot(nsDisplayListBuilder* aBuilder, gfxContext* aCtx,
     if (!sent) {
       auto* wrManager = static_cast<WebRenderLayerManager*>(layerManager.get());
 
-      nsIDocShell* docShell = presContext->GetDocShell();
+      nsIDocShell153* docShell = presContext->GetDocShell();
       WrFiltersHolder wrFilters;
       gfx::Matrix5x4* colorMatrix =
           nsDocShell::Cast(docShell)->GetColorMatrix();

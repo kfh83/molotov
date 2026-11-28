@@ -24,7 +24,7 @@ function loadContentWindow(windowlessBrowser, uri) {
     let loadURIOptions = {
       triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     };
-    windowlessBrowser.loadURI(uri, loadURIOptions);
+    windowlessBrowser.loadURI153(uri, loadURIOptions);
     let docShell = windowlessBrowser.docShell;
     let webProgress = docShell
       .QueryInterface(Ci.nsIInterfaceRequestor)

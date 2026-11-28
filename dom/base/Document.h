@@ -150,8 +150,8 @@ class nsIContentSecurityPolicy;
 class nsIContentSink;
 class nsICookieJarSettings;
 class nsIDOMXULCommandDispatcher;
-class nsIDocShell;
-class nsIDocShellTreeItem;
+class nsIDocShell153;
+class nsIDocShellTreeItem153;
 class nsIDocumentEncoder153;
 class nsIDocumentObserver;
 class nsIEventTarget;
@@ -512,7 +512,7 @@ class ExternalResourceMap {
     nsCOMPtr<_i> mRealPtr;                                         \
   };
 
-    DECL_SHIM(nsILoadContext, NSILOADCONTEXT)
+    DECL_SHIM(nsILoadContext153, NSILOADCONTEXT153)
     DECL_SHIM(nsIProgressEventSink153, NSIPROGRESSEVENTSINK153)
     DECL_SHIM(nsIChannelEventSink, NSICHANNELEVENTSINK)
 #undef DECL_SHIM
@@ -2318,12 +2318,12 @@ class Document : public nsINode,
   /**
    * Get the container's load context for this document.
    */
-  nsILoadContext* GetLoadContext() const;
+  nsILoadContext153* GetLoadContext() const;
 
   /**
    * Get docshell the for this document.
    */
-  nsIDocShell* GetDocShell() const;
+  nsIDocShell153* GetDocShell() const;
 
   /**
    * Set and get XML declaration. If aVersion is null there is no declaration.
@@ -2748,7 +2748,7 @@ class Document : public nsINode,
   // finalizing frame loader asynchronously.
   nsresult FinalizeFrameLoader(nsFrameLoader* aLoader, nsIRunnable* aFinalizer);
   // Removes the frame loader of aShell from the initialization list.
-  void TryCancelFrameLoaderInitialization(nsIDocShell* aShell);
+  void TryCancelFrameLoaderInitialization(nsIDocShell153* aShell);
 
   /**
    * Check whether this document is a root document that is not an
@@ -3117,7 +3117,7 @@ class Document : public nsINode,
    * @param aOutHasInProcessPrintCallbacks Self-descriptive.
    */
   already_AddRefed<Document> CreateStaticClone(
-      nsIDocShell* aCloneContainer, nsIDocumentViewer* aDocumentViewer,
+      nsIDocShell153* aCloneContainer, nsIDocumentViewer* aDocumentViewer,
       nsIPrintSettings* aPrintSettings, bool* aOutHasInProcessPrintCallbacks);
 
   /**

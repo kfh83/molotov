@@ -83,9 +83,11 @@ class nsDefaultComparator<nsDocLoader::nsListenerInfo,
  public:
   bool Equals(const nsDocLoader::nsListenerInfo& aInfo,
               nsIWebProgressListener* const& aListener) const {
-    nsCOMPtr<nsIWebProgressListener> listener =
-        do_QueryReferent(aInfo.mWeakListener);
-    return aListener == listener;
+    // Compare canonical identities: a listener implementing both the 52 and
+    // the 153 listener twins has more than one nsIWebProgressListener
+    // subobject, and JS listeners have one wrapper per interface.
+    nsCOMPtr<nsISupports> listener = do_QueryReferent(aInfo.mWeakListener);
+    return listener && SameCOMIdentity(aListener, listener);
   }
 };
 
@@ -185,6 +187,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocLoader)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentLoader)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgress)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgress153)
   NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink)
   NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
@@ -260,7 +263,7 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsDocLoader::Stop() {
   // after this, since mDocumentRequest will be null after the
   // DocLoaderIsEmpty() call.
   mChildrenInOnload.Clear();
-  nsCOMPtr<nsIDocShell> ds = do_QueryInterface(GetAsSupports(this));
+  nsCOMPtr<nsIDocShell153> ds = do_QueryInterface(GetAsSupports(this));
   Document* doc = ds ? ds->GetExtantDocument() : nullptr;
   if (doc) {
     doc->ClearOOPChildrenLoading();
@@ -300,7 +303,7 @@ bool nsDocLoader::IsBusy() {
   //   3. It's currently flushing layout in DocLoaderIsEmpty().
   //
 
-  nsCOMPtr<nsIDocShell> ds = do_QueryInterface(GetAsSupports(this));
+  nsCOMPtr<nsIDocShell153> ds = do_QueryInterface(GetAsSupports(this));
   Document* doc = ds ? ds->GetExtantDocument() : nullptr;
   if (!mChildrenInOnload.IsEmpty() || (doc && doc->HasOOPChildrenLoading()) ||
       mIsFlushingLayout) {
@@ -511,7 +514,7 @@ nsDocLoader::OnStartRequest(nsIRequest* request) {
   if (mIsLoadingDocument && !justStartedLoading &&
       (loadFlags & nsIChannel::LOAD_DOCUMENT_URI) &&
       (loadFlags & nsIChannel::LOAD_REPLACE)) {
-    extraFlags = nsIWebProgressListener::STATE_IS_REDIRECTED_DOCUMENT;
+    extraFlags = nsIWebProgressListener153::STATE_IS_REDIRECTED_DOCUMENT;
   }
   doStartURLLoad(request, extraFlags);
 
@@ -700,7 +703,7 @@ nsDocLoader::OnStopRequest(nsIRequest* aRequest, nsresult aStatus) {
   // Only fire the DocLoaderIsEmpty(...) if we may need to fire onload.
   //
   if (IsBlockingLoadEvent()) {
-    nsCOMPtr<nsIDocShell> ds =
+    nsCOMPtr<nsIDocShell153> ds =
         do_QueryInterface(static_cast<nsIRequestObserver*>(this));
     bool doNotFlushLayout = false;
     if (ds) {
@@ -934,7 +937,7 @@ void nsDocLoader::NotifyDoneWithOnload(nsDocLoader* aParent) {
     // In-process parent:
     aParent->ChildDoneWithOnload(this);
   }
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(this);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(this);
   if (!docShell) {
     return;
   }
@@ -1093,8 +1096,23 @@ nsDocLoader::GetDOMWindow(mozIDOMWindowProxy** aResult) {
 }
 
 NS_IMETHODIMP
+nsDocLoader::GetDOMWindowID(uint64_t* aResult) {
+  *aResult = 0;
+
+  nsCOMPtr<mozIDOMWindowProxy> window;
+  nsresult rv = GetDOMWindow(getter_AddRefs(window));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsCOMPtr<nsPIDOMWindowOuter> piwindow = nsPIDOMWindowOuter::From(window);
+  NS_ENSURE_STATE(piwindow);
+
+  *aResult = piwindow->WindowID();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsDocLoader::GetIsTopLevel(bool* aResult) {
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(this);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(this);
   *aResult = docShell && docShell->GetBrowsingContext()->IsTop();
   return NS_OK;
 }
@@ -1550,13 +1568,21 @@ bool nsDocLoader::RefreshAttempted(nsIWebProgress* aWebProgress, nsIURI* aURI,
 
   NOTIFY_LISTENERS(
       nsIWebProgress::NOTIFY_REFRESH,
-      nsCOMPtr<nsIWebProgressListener2> listener2 =
-          do_QueryReferent(info.mWeakListener);
-      if (!listener2) continue;
-
       bool listenerAllowedRefresh;
-      nsresult listenerRV = listener2->OnRefreshAttempted(
-          aWebProgress, aURI, aDelay, aSameURI, &listenerAllowedRefresh);
+      nsresult listenerRV;
+      if (nsCOMPtr<nsIWebProgressListener2153> listener2 =
+              do_QueryReferent(info.mWeakListener)) {
+        listenerRV = listener2->OnRefreshAttempted(
+            aWebProgress, aURI, aDelay, aSameURI, &listenerAllowedRefresh);
+      } else if (nsCOMPtr<nsIWebProgressListener2> listener52 =
+                     do_QueryReferent(info.mWeakListener)) {
+        // 52 listeners take the delay as a signed long.
+        listenerRV = listener52->OnRefreshAttempted(
+            aWebProgress, aURI, int32_t(aDelay), aSameURI,
+            &listenerAllowedRefresh);
+      } else {
+        continue;
+      }
       if (NS_FAILED(listenerRV)) continue;
 
       allowRefresh = allowRefresh && listenerAllowedRefresh;);

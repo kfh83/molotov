@@ -43,7 +43,7 @@ function testCancelPrefetchNotCrash(url) {
   var ios = SpecialPowers.Cc["@mozilla.org/network/io-service;1"].
             getService(SpecialPowers.Ci.nsIIOService);
   var prefetch = SpecialPowers.Cc["@mozilla.org/prefetch-service;1"].
-                   getService(SpecialPowers.Ci.nsIPrefetchService);
+                   getService(SpecialPowers.Ci.nsIPrefetchService153);
 
   var link = document.createElement("LINK");
   link.setAttribute("rel", "prefetch");

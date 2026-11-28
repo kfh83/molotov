@@ -42,7 +42,7 @@ AntiTracking.runTest(
   ],
   false, // run the window.open() test
   false, // run the user interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   false
 ); // run in a normal window
 
@@ -93,7 +93,7 @@ AntiTracking.runTest(
   ],
   false, // run the window.open() test
   false, // run the user interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   false
 ); // run in a normal window
 
@@ -129,7 +129,7 @@ AntiTracking.runTest(
   ],
   false, // run the window.open() test
   false, // run the user interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   false
 ); // run in a normal window
 
@@ -163,6 +163,6 @@ AntiTracking.runTest(
   ],
   false, // run the window.open() test
   false, // run the user interaction test
-  Ci.nsIWebProgressListener.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
+  Ci.nsIWebProgressListener153.STATE_COOKIES_BLOCKED_TRACKER, // expect blocking notifications
   false
 ); // run in a normal window

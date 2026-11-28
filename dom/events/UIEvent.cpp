@@ -56,7 +56,7 @@ UIEvent::UIEvent(EventTarget* aOwner, nsPresContext* aPresContext,
 
   mView = nullptr;
   if (mPresContext) {
-    nsIDocShell* docShell = mPresContext->GetDocShell();
+    nsIDocShell153* docShell = mPresContext->GetDocShell();
     if (docShell) {
       mView = docShell->GetWindow();
     }

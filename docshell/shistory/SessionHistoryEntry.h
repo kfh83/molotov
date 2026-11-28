@@ -21,7 +21,7 @@ class nsDocShellLoadState;
 class nsIChannel;
 class nsIInputStream;
 class nsIReferrerInfo;
-class nsISHistory;
+class nsISHistory153;
 class nsIURI;
 
 namespace IPC {
@@ -433,7 +433,9 @@ class HistoryEntryCounterForBrowsingContext {
 #define NS_SESSIONHISTORYENTRY_IID \
   {0x5b66a244, 0x8cec, 0x4caa, {0xaa, 0x0a, 0x78, 0x92, 0xfd, 0x17, 0xa6, 0x67}}
 
-class SessionHistoryEntry : public nsISHEntry, public nsSupportsWeakReference {
+class SessionHistoryEntry : public nsISHEntry153,
+                            public nsISHEntry,
+                            public nsSupportsWeakReference {
  public:
   SessionHistoryEntry(nsDocShellLoadState* aLoadState, nsIChannel* aChannel);
   SessionHistoryEntry();
@@ -441,10 +443,74 @@ class SessionHistoryEntry : public nsISHEntry, public nsSupportsWeakReference {
   explicit SessionHistoryEntry(const SessionHistoryEntry& aEntry);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISHENTRY
+  NS_DECL_NSISHENTRY153
   NS_INLINE_DECL_STATIC_IID(NS_SESSIONHISTORYENTRY_IID)
 
-  using nsISHEntry::IsTransient;
+  // nsISHEntry as 52 declares it. Members both interfaces declare with the
+  // same C++ signature are the nsISHEntry153 methods above; these are the
+  // 52 ones that differ.
+  NS_IMETHOD GetTitle(char16_t** aTitle) override;
+  NS_IMETHOD GetReferrerURI(nsIURI** aReferrerURI) override;
+  NS_IMETHOD SetReferrerURI(nsIURI* aReferrerURI) override;
+  NS_IMETHOD GetReferrerPolicy(uint32_t* aReferrerPolicy) override;
+  NS_IMETHOD SetReferrerPolicy(uint32_t aReferrerPolicy) override;
+  NS_IMETHOD GetContentViewer(nsIContentViewer** aContentViewer) override;
+  NS_IMETHOD SetContentViewer(nsIContentViewer* aContentViewer) override;
+  NS_IMETHOD GetWindowState(nsISupports** aWindowState) override;
+  NS_IMETHOD SetWindowState(nsISupports* aWindowState) override;
+  NS_IMETHOD GetViewerBounds(nsIntRect& aBounds) override;
+  NS_IMETHOD SetViewerBounds(const nsIntRect& aBounds) override;
+  NS_IMETHOD AddChildShell(nsIDocShellTreeItem* aShell) override;
+  NS_IMETHOD ChildShellAt(int32_t aIndex,
+                          nsIDocShellTreeItem** aShell) override;
+  NS_IMETHOD ClearChildShells() override;
+  NS_IMETHOD GetRefreshURIList(nsIMutableArray** aRefreshURIList) override;
+  NS_IMETHOD SetRefreshURIList(nsIMutableArray* aRefreshURIList) override;
+  NS_IMETHOD SyncPresentationState() override;
+  NS_IMETHOD GetParent(nsISHEntry** aParent) override;
+  NS_IMETHOD SetParent(nsISHEntry* aParent) override;
+  NS_IMETHOD GetCacheKey(nsISupports** aCacheKey) override;
+  NS_IMETHOD SetCacheKey(nsISupports* aCacheKey) override;
+  NS_IMETHOD GetExpirationStatus(bool* aExpirationStatus) override;
+  NS_IMETHOD SetExpirationStatus(bool aExpirationStatus) override;
+  NS_IMETHOD Create(nsIURI* aURI, const nsAString& aTitle,
+                    nsIInputStream* aInputStream,
+                    nsILayoutHistoryState* aLayoutHistoryState,
+                    nsISupports* aCacheKey, const nsACString& aContentType,
+                    nsIPrincipal* aTriggeringPrincipal,
+                    nsIPrincipal* aPrincipalToInherit, uint64_t aDocshellID,
+                    bool aDynamicCreation) override;
+  NS_IMETHOD Clone(nsISHEntry** aEntry) override;
+  NS_IMETHOD GetAnyContentViewer(nsISHEntry** aOwnerEntry,
+                                 nsIContentViewer** aResult) override;
+  NS_IMETHOD_(nsDocShellEditorData*) ForgetEditorData() override;
+  NS_IMETHOD_(void) SetEditorData(nsDocShellEditorData* aData) override;
+  NS_IMETHOD_(bool) HasDetachedEditor() override;
+  NS_IMETHOD IsDynamicallyAdded(bool* aResult) override;
+  NS_IMETHOD GetDocshellID(uint64_t* aDocshellID) override;
+  NS_IMETHOD SetDocshellID(uint64_t aDocshellID) override;
+  NS_IMETHOD GetBFCacheEntry(nsIBFCacheEntry** aBFCacheEntry) override;
+  NS_IMETHOD_(bool) HasBFCacheEntry(nsIBFCacheEntry* aEntry) override;
+  NS_IMETHOD AdoptBFCacheEntry(nsISHEntry* aEntry) override;
+  NS_IMETHOD AbandonBFCacheEntry() override;
+  NS_IMETHOD SharesDocumentWith(nsISHEntry* aEntry, bool* aResult) override;
+
+  // A SessionHistoryEntry (or null) converts to both entry interfaces; these
+  // pick the 153 member for it.
+  nsresult SetParent(SessionHistoryEntry* aParent) {
+    return SetParent(static_cast<nsISHEntry153*>(aParent));
+  }
+  nsresult SetParent(std::nullptr_t) {
+    return SetParent(static_cast<nsISHEntry153*>(nullptr));
+  }
+  nsresult AdoptBFCacheEntry(SessionHistoryEntry* aEntry) {
+    return AdoptBFCacheEntry(static_cast<nsISHEntry153*>(aEntry));
+  }
+  nsresult SharesDocumentWith(SessionHistoryEntry* aEntry, bool* aResult) {
+    return SharesDocumentWith(static_cast<nsISHEntry153*>(aEntry), aResult);
+  }
+
+  using nsISHEntry153::IsTransient;
 
   bool IsInSessionHistory() {
     SessionHistoryEntry* entry = this;
@@ -608,7 +674,7 @@ struct ParamTraits<mozilla::dom::Wireframe> {
 }  // namespace IPC
 
 inline nsISupports* ToSupports(mozilla::dom::SessionHistoryEntry* aEntry) {
-  return static_cast<nsISHEntry*>(aEntry);
+  return static_cast<nsISHEntry153*>(aEntry);
 }
 
 #endif /* mozilla_dom_SessionHistoryEntry_h */

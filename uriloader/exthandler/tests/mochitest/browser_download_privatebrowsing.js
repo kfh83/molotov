@@ -24,7 +24,7 @@ const { MockRegistrar } = ChromeUtils.importESModule(
 add_task(async function test_setup() {
   // Save downloads to disk without showing the dialog.
   let cid = MockRegistrar.register("@mozilla.org/helperapplauncherdialog;1", {
-    QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog"]),
+    QueryInterface: ChromeUtils.generateQI(["nsIHelperAppLauncherDialog153"]),
     show(launcher) {
       launcher.promptForSaveDestination();
     },
@@ -32,7 +32,7 @@ add_task(async function test_setup() {
       // The dialog should create the empty placeholder file.
       let file = FileTestUtils.getTempFile();
       file.create(Ci.nsIFile.NORMAL_FILE_TYPE, FileUtils.PERMS_FILE);
-      launcher.saveDestinationAvailable(file);
+      launcher.saveDestinationAvailable153(file);
     },
   });
   registerCleanupFunction(() => {

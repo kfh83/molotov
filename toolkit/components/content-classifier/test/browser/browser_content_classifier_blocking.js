@@ -101,7 +101,7 @@ add_task(async function test_replace() {
   if (log[origin]) {
     let replacedEntry = log[origin].find(
       entry =>
-        entry[0] == Ci.nsIWebProgressListener.STATE_REPLACED_TRACKING_CONTENT
+        entry[0] == Ci.nsIWebProgressListener153.STATE_REPLACED_TRACKING_CONTENT
     );
     ok(replacedEntry, "Entry has the STATE_REPLACED_TRACKING_CONTENT flag");
     if (replacedEntry) {
@@ -160,7 +160,7 @@ add_task(async function test_allow() {
   if (log[origin]) {
     let allowedEntry = log[origin].find(
       entry =>
-        entry[0] == Ci.nsIWebProgressListener.STATE_ALLOWED_TRACKING_CONTENT
+        entry[0] == Ci.nsIWebProgressListener153.STATE_ALLOWED_TRACKING_CONTENT
     );
     ok(allowedEntry, "Entry has the STATE_ALLOWED_TRACKING_CONTENT flag");
     if (allowedEntry) {
@@ -292,7 +292,7 @@ add_task(async function test_annotation() {
   if (log[origin]) {
     is(
       log[origin][0][0],
-      Ci.nsIWebProgressListener.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
+      Ci.nsIWebProgressListener153.STATE_LOADED_LEVEL_1_TRACKING_CONTENT,
       "Entry has the STATE_LOADED_LEVEL_1_TRACKING_CONTENT flag"
     );
     is(log[origin][0][1], true, "Entry is marked as loaded");

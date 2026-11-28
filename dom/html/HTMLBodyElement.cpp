@@ -236,7 +236,7 @@ already_AddRefed<EditorBase> HTMLBodyElement::GetAssociatedEditor() {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = presContext->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = presContext->GetDocShell();
   if (!docShell) {
     return nullptr;
   }

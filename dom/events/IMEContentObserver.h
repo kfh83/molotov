@@ -411,7 +411,7 @@ class IMEContentObserver final : public nsStubMutationObserver,
   // If it's initialized with a TextEditor, this is the text control element.
   // Otherwise, this is an editing host element.
   nsCOMPtr<nsINode> mRootEditableNodeOrTextControlElement;
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
   RefPtr<EditorBase> mEditorBase;
 
   /**
@@ -462,7 +462,7 @@ class IMEContentObserver final : public nsStubMutationObserver,
           mIsRunning(false) {}
     MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD Run() override;
 
-    void Dispatch(nsIDocShell* aDocShell);
+    void Dispatch(nsIDocShell153* aDocShell);
 
    private:
     MOZ_CAN_RUN_SCRIPT void SendFocusSet();

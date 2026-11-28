@@ -1928,7 +1928,7 @@ bool IMEContentObserver::AChangeEvent::IsSafeToNotifyIME(
  ******************************************************************************/
 
 void IMEContentObserver::IMENotificationSender::Dispatch(
-    nsIDocShell* aDocShell) {
+    nsIDocShell153* aDocShell) {
   if (XRE_IsContentProcess() && aDocShell) {
     if (RefPtr<nsPresContext> presContext = aDocShell->GetPresContext()) {
       if (nsRefreshDriver* refreshDriver = presContext->RefreshDriver()) {

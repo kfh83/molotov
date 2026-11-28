@@ -443,7 +443,7 @@ var BookmarkPropertiesPanel = {
     try {
       var value = this._element(aTextboxID).value;
       if (value) {
-        Services.uriFixup.getFixupURIInfo(value);
+        Services.uriFixup.getFixupURIInfo153(value);
         return true;
       }
     } catch (e) {}

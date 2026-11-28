@@ -88,7 +88,7 @@ var Search = {
 
     let uri;
     try {
-      uri = Services.uriFixup.getFixupURIInfo(input).preferredURI;
+      uri = Services.uriFixup.getFixupURIInfo153(input).preferredURI;
       if (!uri) {
         Search.reportError("url-classifier-search-error-invalid-url");
         return;

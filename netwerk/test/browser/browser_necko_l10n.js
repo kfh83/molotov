@@ -27,6 +27,7 @@ function waitForStatusChange(browser, expectedMessage) {
     let listener = {
       QueryInterface: ChromeUtils.generateQI([
         "nsIWebProgressListener",
+        "nsIWebProgressListener153",
         "nsISupportsWeakReference",
       ]),
 

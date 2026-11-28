@@ -20,7 +20,7 @@
 #include "mozilla/LinkedList.h"
 #include "mozilla/UniquePtr.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 class nsDocShell;
 class nsSHistoryObserver;
 
@@ -32,6 +32,7 @@ class LoadSHEntryResult;
 }  // namespace mozilla
 
 class nsSHistory : public mozilla::LinkedListElement<nsSHistory>,
+                   public nsISHistory153,
                    public nsISHistory,
                    public nsSupportsWeakReference {
   using SessionHistoryEntry = mozilla::dom::SessionHistoryEntry;
@@ -74,7 +75,28 @@ class nsSHistory : public mozilla::LinkedListElement<nsSHistory>,
 
   explicit nsSHistory(mozilla::dom::BrowsingContext* aRootBC);
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISHISTORY
+  NS_DECL_NSISHISTORY153
+
+  // nsISHistory as 52 declares it. Members both interfaces declare with the
+  // same C++ signature (count, index, requestedIndex, PurgeHistory,
+  // reloadCurrentEntry) are the nsISHistory153 methods above.
+  NS_IMETHOD GetIsPartial(bool* aIsPartial) override;
+  NS_IMETHOD GetGlobalCount(int32_t* aGlobalCount) override;
+  NS_IMETHOD GetGlobalIndexOffset(int32_t* aGlobalIndexOffset) override;
+  NS_IMETHOD GetMaxLength(int32_t* aMaxLength) override;
+  NS_IMETHOD SetMaxLength(int32_t aMaxLength) override;
+  NS_IMETHOD GetEntryAtIndex(int32_t aIndex, bool aModifyIndex,
+                             nsISHEntry** aResult) override;
+  NS_IMETHOD AddSHistoryListener(nsISHistoryListener* aListener) override;
+  NS_IMETHOD RemoveSHistoryListener(nsISHistoryListener* aListener) override;
+  NS_IMETHOD SetPartialSHistoryListener(
+      nsIPartialSHistoryListener* aListener) override;
+  NS_IMETHOD GetSHistoryEnumerator(nsISimpleEnumerator** aEnumerator) override;
+  NS_IMETHOD GetIndexOfEntry(nsISHEntry* aEntry, int32_t* aResult) override;
+  NS_IMETHOD OnPartialSessionHistoryActive(int32_t aGlobalLength,
+                                           int32_t aTargetIndex) override;
+  NS_IMETHOD OnPartialSessionHistoryDeactive() override;
+  NS_IMETHOD OnAttachGroupedSessionHistory(int32_t aOffset) override;
 
   // One time initialization method
   static nsresult Startup();
@@ -279,7 +301,7 @@ class nsSHistory : public mozilla::LinkedListElement<nsSHistory>,
       SessionHistoryEntry* aFrameEntry, mozilla::dom::BrowsingContext* aFrameBC,
       long aLoadType, nsTArray<LoadEntryResult>& aLoadResult,
       bool aLoadCurrentEntry, bool aUserActivation, int32_t aOffset,
-      nsISHEntry* aPreviousEntryForActivation);
+      nsISHEntry153* aPreviousEntryForActivation);
 
   nsresult LoadEntry(mozilla::dom::BrowsingContext* aSourceBrowsingContext,
                      int32_t aIndex, long aLoadType, uint32_t aHistCmd,
@@ -306,6 +328,13 @@ class nsSHistory : public mozilla::LinkedListElement<nsSHistory>,
   // Calculates a max number of total
   // content viewers to cache, based on amount of total memory
   static uint32_t CalcMaxTotalViewers();
+
+  // Asks every listener whether a reload may proceed; 52 listeners get the
+  // current URI and aReloadFlags (nsIWebNavigation::LOAD_FLAGS_*).
+  bool NotifyOnHistoryReloadWithFlags(uint32_t aReloadFlags);
+
+  // The URI of the current entry, which 52 listeners are told about.
+  already_AddRefed<nsIURI> CurrentURI();
 
   nsresult LoadNextPossibleEntry(
       mozilla::dom::BrowsingContext* aSourceBrowsingContext, int32_t aNewIndex,
@@ -381,7 +410,7 @@ class nsSHistory : public mozilla::LinkedListElement<nsSHistory>,
 class MOZ_STACK_CLASS CallerWillNotifyHistoryIndexAndLengthChanges {
  public:
   explicit CallerWillNotifyHistoryIndexAndLengthChanges(
-      nsISHistory* aSHistory) {
+      nsISHistory153* aSHistory) {
     nsSHistory* shistory = static_cast<nsSHistory*>(aSHistory);
     if (shistory && !shistory->HasOngoingUpdate()) {
       shistory->SetHasOngoingUpdate(true);
@@ -399,7 +428,7 @@ class MOZ_STACK_CLASS CallerWillNotifyHistoryIndexAndLengthChanges {
 };
 
 inline nsISupports* ToSupports(nsSHistory* aObj) {
-  return static_cast<nsISHistory*>(aObj);
+  return static_cast<nsISHistory153*>(aObj);
 }
 
 #endif /* nsSHistory */

@@ -393,7 +393,7 @@ nsresult TextInputProcessor::BeginInputTransactionInternal(
   if (NS_WARN_IF(!pWindow)) {
     return NS_ERROR_INVALID_ARG;
   }
-  nsCOMPtr<nsIDocShell> docShell(pWindow->GetDocShell());
+  nsCOMPtr<nsIDocShell153> docShell(pWindow->GetDocShell());
   if (NS_WARN_IF(!docShell)) {
     return NS_ERROR_FAILURE;
   }

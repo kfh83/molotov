@@ -21,7 +21,7 @@
 
 class nsAttrValue;
 class nsICookieJarSettings;
-class nsILoadContext;
+class nsILoadContext153;
 class nsIPrincipal;
 class nsIParentChannel153;
 class nsIReferrerInfo;
@@ -184,7 +184,7 @@ class EarlyHintPreloader final : public nsIStreamListener,
 
   // Hold the load context to provide data to web extension and anti tracking.
   // See Bug 1836289 and Bug 1875268
-  nsCOMPtr<nsILoadContext> mLoadContext;
+  nsCOMPtr<nsILoadContext153> mLoadContext;
 
  private:
   // IMPORTANT: when adding new values, always add them to the end, otherwise

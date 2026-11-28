@@ -18,10 +18,11 @@ namespace dom {
 
 class PHandlerServiceChild;
 
-class ContentHandlerService : public nsIHandlerService {
+class ContentHandlerService : public nsIHandlerService,
+                              public nsIHandlerService153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHANDLERSERVICE
+  NS_DECL_NSIHANDLERSERVICE153
 
   ContentHandlerService();
   [[nodiscard]] nsresult Init();

@@ -80,9 +80,9 @@ class nsIBidiKeyboard;
 class nsIChannel;
 class nsIConsoleService;
 class nsIContent;
-class nsIDocShell;
-class nsIDocShellTreeItem;
-class nsIDocumentLoaderFactory;
+class nsIDocShell153;
+class nsIDocShellTreeItem153;
+class nsIDocumentLoaderFactory153;
 class nsIDragSession;
 class nsIFile;
 class nsIFragmentContentSink;
@@ -402,7 +402,7 @@ class nsContentUtils {
   static bool ShouldResistFingerprinting(mozilla::dom::CallerType aCallerType,
                                          nsIGlobalObject* aGlobalObject,
                                          RFPTarget aTarget);
-  static bool ShouldResistFingerprinting(nsIDocShell* aDocShell,
+  static bool ShouldResistFingerprinting(nsIDocShell153* aDocShell,
                                          RFPTarget aTarget);
   static bool ShouldResistFingerprinting(const Document* aDocument,
                                          RFPTarget aTarget);
@@ -1439,7 +1439,7 @@ class nsContentUtils {
    */
   static void SandboxFlagsToString(uint32_t aFlags, nsAString& aString);
 
-  static bool PrefetchPreloadEnabled(nsIDocShell* aDocShell);
+  static bool PrefetchPreloadEnabled(nsIDocShell153* aDocShell);
 
   static bool ExtractExceptionValues(JSContext* aCx,
                                      JS::Handle<JSObject*> aException,
@@ -2699,7 +2699,7 @@ class nsContentUtils {
 
   enum DocumentViewerType { TYPE_UNSUPPORTED, TYPE_CONTENT, TYPE_UNKNOWN };
 
-  static already_AddRefed<nsIDocumentLoaderFactory> FindInternalDocumentViewer(
+  static already_AddRefed<nsIDocumentLoaderFactory153> FindInternalDocumentViewer(
       const nsACString& aType, DocumentViewerType* aLoaderType = nullptr);
 
   /**
@@ -3156,12 +3156,12 @@ class nsContentUtils {
           mozilla::OwningNonNull<mozilla::dom::VoidFunction>>& aCallback);
 
   static void FirePageShowEventForFrameLoaderSwap(
-      nsIDocShellTreeItem* aItem,
+      nsIDocShellTreeItem153* aItem,
       mozilla::dom::EventTarget* aChromeEventHandler, bool aFireIfShowing,
       bool aOnlySystemGroup = false);
 
   static void FirePageHideEventForFrameLoaderSwap(
-      nsIDocShellTreeItem* aItem,
+      nsIDocShellTreeItem153* aItem,
       mozilla::dom::EventTarget* aChromeEventHandler,
       bool aOnlySystemGroup = false);
 
@@ -3213,12 +3213,12 @@ class nsContentUtils {
    */
   static bool IsSpecificAboutPage(JSObject* aGlobal, const char* aUri);
 
-  static void SetScrollbarsVisibility(nsIDocShell* aDocShell, bool aVisible);
+  static void SetScrollbarsVisibility(nsIDocShell153* aDocShell, bool aVisible);
 
   /*
    * Try to find the docshell corresponding to the given event target.
    */
-  static nsIDocShell* GetDocShellForEventTarget(
+  static nsIDocShell153* GetDocShellForEventTarget(
       mozilla::dom::EventTarget* aTarget);
 
   /**

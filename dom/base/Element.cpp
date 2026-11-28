@@ -3487,7 +3487,7 @@ nsresult Element::LeaveLink(nsPresContext* aPresContext) {
   if (!aPresContext || !aPresContext->Document()->LinkHandlingEnabled()) {
     return NS_OK;
   }
-  nsIDocShell* shell = aPresContext->Document()->GetDocShell();
+  nsIDocShell153* shell = aPresContext->Document()->GetDocShell();
   if (!shell) {
     return NS_OK;
   }
@@ -4653,7 +4653,7 @@ nsresult Element::PostHandleEventForLinks(EventChainPostVisitor& aVisitor) {
 
         // OK, we're pretty sure we're going to load, so warm up a speculative
         // connection to be sure we have one ready when we open the channel.
-        if (nsIDocShell* shell = OwnerDoc()->GetDocShell()) {
+        if (nsIDocShell153* shell = OwnerDoc()->GetDocShell()) {
           if (nsCOMPtr<nsIURI> absURI = GetHrefURI()) {
             if (nsCOMPtr<nsISpeculativeConnect153> sc =
                     mozilla::components::IO::Service()) {

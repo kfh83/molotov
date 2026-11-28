@@ -37,9 +37,9 @@ already_AddRefed<AboutWindowsMessages> AboutWindowsMessages::GetSingleton() {
 
 static bool GetWindowTitleFromWindow(const nsCOMPtr<nsPIDOMWindowOuter>& window,
                                      nsAutoString& title) {
-  nsIDocShell* docShell = window->GetDocShell();
+  nsIDocShell153* docShell = window->GetDocShell();
   if (docShell) {
-    nsCOMPtr<nsIDocShellTreeOwner> parentTreeOwner;
+    nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner;
     docShell->GetTreeOwner(getter_AddRefs(parentTreeOwner));
     nsCOMPtr<nsIBaseWindow> baseWindow(do_QueryInterface(parentTreeOwner));
     baseWindow->GetTitle(title);

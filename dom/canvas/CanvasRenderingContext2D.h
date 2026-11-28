@@ -502,7 +502,7 @@ class CanvasRenderingContext2D : public nsICanvasRenderingContextInternal,
   nsresult Initialize() override;
   NS_IMETHOD SetDimensions(int32_t aWidth, int32_t aHeight) override;
   NS_IMETHOD InitializeWithDrawTarget(
-      nsIDocShell* aShell, NotNull<gfx::DrawTarget*> aTarget) override;
+      nsIDocShell153* aShell, NotNull<gfx::DrawTarget*> aTarget) override;
 
   NS_IMETHOD GetInputStream(
       const char* aMimeType, const nsAString& aEncoderOptions,
@@ -890,7 +890,7 @@ class CanvasRenderingContext2D : public nsICanvasRenderingContextInternal,
   bool mHasPendingStableStateCallback;
 
   // If mCanvasElement is not provided, then a docshell is
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
 
   // This is created lazily so it is necessary to call EnsureTarget before
   // accessing it. In the event of an error it will be equal to

@@ -826,7 +826,7 @@ var gEditItemOverlay = {
 
     let newURI;
     try {
-      newURI = Services.uriFixup.getFixupURIInfo(
+      newURI = Services.uriFixup.getFixupURIInfo153(
         this._locationField.value
       ).preferredURI;
     } catch (ex) {

@@ -119,7 +119,7 @@ nsIURI* LocationBase::GetSourceBaseURL() {
   // docshell. If that fails, just return null and hope that the caller passed
   // an absolute URI.
   if (!doc) {
-    if (nsCOMPtr<nsIDocShell> docShell = GetDocShell()) {
+    if (nsCOMPtr<nsIDocShell153> docShell = GetDocShell()) {
       nsCOMPtr<nsPIDOMWindowOuter> docShellWin =
           do_QueryInterface(docShell->GetScriptGlobalObject());
       if (docShellWin) {

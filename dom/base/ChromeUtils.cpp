@@ -2458,7 +2458,7 @@ already_AddRefed<Promise> ChromeUtils::EndWheelTransaction(
   WheelTransaction::EndTransaction();
 
   // We also need to end the wheel transaction in APZ.
-  nsIDocShell* docShell = aWindow.get()->GetDocShell();
+  nsIDocShell153* docShell = aWindow.get()->GetDocShell();
   if (!docShell) {
     promise->MaybeResolveWithUndefined();
     return promise.forget();
@@ -2751,7 +2751,7 @@ bool ChromeUtils::ShouldResistFingerprinting(
     if (global) {
       nsPIDOMWindowInner* win = global->GetAsInnerWindow();
       if (win) {
-        nsIDocShell* docshell = win->GetDocShell();
+        nsIDocShell153* docshell = win->GetDocShell();
         if (docshell) {
           nsDocShell::Cast(docshell)->GetUsePrivateBrowsing(&isPBM);
         }
@@ -3045,9 +3045,9 @@ void ChromeUtils::PredictRemoteTypeForURI(
   // don't forward any errors reported, as we want to recover in the case of an
   // invalid URI.
   nsCOMPtr<nsIURI> preferredURI;
-  if (nsCOMPtr<nsIURIFixup> uriFixup = components::URIFixup::Service()) {
-    nsCOMPtr<nsIURIFixupInfo> fixupInfo;
-    uriFixup->GetFixupURIInfo(aURIString, nsIURIFixup::FIXUP_FLAG_NONE,
+  if (nsCOMPtr<nsIURIFixup153> uriFixup = components::URIFixup::Service()) {
+    nsCOMPtr<nsIURIFixupInfo153> fixupInfo;
+    uriFixup->GetFixupURIInfo(aURIString, nsIURIFixup153::FIXUP_FLAG_NONE,
                               getter_AddRefs(fixupInfo));
     if (fixupInfo) {
       fixupInfo->GetPreferredURI(getter_AddRefs(preferredURI));

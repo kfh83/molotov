@@ -83,8 +83,12 @@ nsSecureBrowserUI::SetDocShell(nsIDocShell* aDocShell) {
   if (!XRE_IsParentProcess()) {
     return NS_ERROR_NOT_AVAILABLE;
   }
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aDocShell);
+  if (!docShell) {
+    return NS_ERROR_INVALID_ARG;
+  }
   RefPtr<BrowsingContext> bc =
-      nsDocShell::Cast(aDocShell)->GetBrowsingContext();
+      nsDocShell::Cast(docShell)->GetBrowsingContext();
   if (!bc) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -161,13 +165,13 @@ void nsSecureBrowserUI::RecomputeSecurityFlags() {
     uint32_t httpsOnlyStatus = win->HttpsOnlyStatus();
     if (!(httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED) &&
         !(httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT)) {
-      mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED;
+      mState |= nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADED;
     }
     if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
       if (NS_URISchemeIs(win->GetDocumentURI(), "https")) {
-        mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST;
+        mState |= nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST;
       } else {
-        mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED;
+        mState |= nsIWebProgressListener153::STATE_HTTPS_ONLY_MODE_UPGRADE_FAILED;
       }
     }
     // Add the secruity flags from the window

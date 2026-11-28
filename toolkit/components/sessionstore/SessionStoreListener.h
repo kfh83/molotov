@@ -18,7 +18,7 @@ namespace mozilla::dom {
 
 class ContentSessionStore {
  public:
-  explicit ContentSessionStore(nsIDocShell* aDocShell);
+  explicit ContentSessionStore(nsIDocShell153* aDocShell);
   NS_INLINE_DECL_CYCLE_COLLECTING_NATIVE_REFCOUNTING(ContentSessionStore)
   NS_DECL_CYCLE_COLLECTION_NATIVE_CLASS(ContentSessionStore)
 
@@ -46,7 +46,7 @@ class ContentSessionStore {
   virtual ~ContentSessionStore() = default;
   nsCString CollectDocShellCapabilities();
 
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
   bool mPrivateChanged;
   bool mIsPrivate;
   bool mDocCapChanged;
@@ -65,12 +65,12 @@ class ContentSessionStore {
 class TabListener : public nsIDOMEventListener153,
                     public nsIObserver,
                     public nsIPrivacyTransitionObserver,
-                    public nsIWebProgressListener,
+                    public nsIWebProgressListener153,
                     public nsSupportsWeakReference {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_TABLISTENER_IID)
 
-  explicit TabListener(nsIDocShell* aDocShell, Element* aElement);
+  explicit TabListener(nsIDocShell153* aDocShell, Element* aElement);
   EventTarget* GetEventTarget();
   nsresult Init();
   ContentSessionStore* GetSessionStore() { return mSessionStore; }
@@ -92,6 +92,7 @@ class TabListener : public nsIDOMEventListener153,
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIPRIVACYTRANSITIONOBSERVER
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
 
  private:
   void AddTimerForUpdate();
@@ -101,7 +102,7 @@ class TabListener : public nsIDOMEventListener153,
   void UpdateSessionStore(bool aIsFlush = false);
   virtual ~TabListener();
 
-  nsCOMPtr<nsIDocShell> mDocShell;
+  nsCOMPtr<nsIDocShell153> mDocShell;
   RefPtr<ContentSessionStore> mSessionStore;
   RefPtr<mozilla::dom::Element> mOwnerContent;
   bool mProgressListenerRegistered;

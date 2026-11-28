@@ -149,7 +149,7 @@ UrlClassifierFeatureFingerprintingAnnotation::ProcessChannel(
 
   ChannelClassifierUtils::AnnotateChannel(
       aChannel, flags,
-      nsIWebProgressListener::STATE_LOADED_FINGERPRINTING_CONTENT);
+      nsIWebProgressListener153::STATE_LOADED_FINGERPRINTING_CONTENT);
 
   return NS_OK;
 }

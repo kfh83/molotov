@@ -55,7 +55,7 @@ class InProcessBrowserChildMessageManager final
                                JS::Handle<JSObject*> aGivenProto) override;
 
   Nullable<WindowProxyHolder> GetContent(ErrorResult& aError) override;
-  virtual already_AddRefed<nsIDocShell> GetDocShell(
+  virtual already_AddRefed<nsIDocShell153> GetDocShell(
       ErrorResult& aError) override {
     return do_AddRef(mDocShell);
   }

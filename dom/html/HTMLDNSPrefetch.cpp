@@ -78,12 +78,13 @@ nsIURI* SupportsDNSPrefetch::GetURIForDNSPrefetch(Element& aElement) {
   return anchor->GetURI();
 }
 
-class DeferredDNSPrefetches final : public nsIWebProgressListener,
+class DeferredDNSPrefetches final : public nsIWebProgressListener153,
                                     public nsSupportsWeakReference,
                                     public nsIObserver {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIWEBPROGRESSLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
   NS_DECL_NSIOBSERVER
 
   DeferredDNSPrefetches();
@@ -512,6 +513,7 @@ DeferredDNSPrefetches::~DeferredDNSPrefetches() {
 }
 
 NS_IMPL_ISUPPORTS(DeferredDNSPrefetches, nsIWebProgressListener,
+                  nsIWebProgressListener153,
                   nsISupportsWeakReference, nsIObserver)
 
 void DeferredDNSPrefetches::Flush() {

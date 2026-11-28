@@ -1712,7 +1712,7 @@ var SessionStoreInternal = {
     class SHistoryListener {
       constructor() {
         this.QueryInterface = ChromeUtils.generateQI([
-          "nsISHistoryListener",
+          "nsISHistoryListener153",
           "nsISupportsWeakReference",
         ]);
 
@@ -1722,7 +1722,7 @@ var SessionStoreInternal = {
 
       unregister() {
         let bc = BrowsingContext.getCurrentTopByBrowserId(this._browserId);
-        bc?.sessionHistory?.removeSHistoryListener(this);
+        bc?.sessionHistory?.removeSHistoryListener153(this);
         SessionStoreInternal._browserSHistoryListener.delete(permanentKey);
       }
 
@@ -1813,7 +1813,7 @@ var SessionStoreInternal = {
     }
 
     const listener = new SHistoryListener();
-    sessionHistory.addSHistoryListener(listener);
+    sessionHistory.addSHistoryListener153(listener);
     this._browserSHistoryListener.set(permanentKey, listener);
 
     let isAboutBlank = browsingContext.currentURI?.spec === "about:blank";
@@ -8302,7 +8302,7 @@ var SessionStoreInternal = {
   _listenForNavigations(browser, callbacks) {
     const listener = {
       unregister() {
-        browser.browsingContext?.sessionHistory?.removeSHistoryListener(this);
+        browser.browsingContext?.sessionHistory?.removeSHistoryListener153(this);
 
         try {
           browser.removeProgressListener(
@@ -8338,7 +8338,7 @@ var SessionStoreInternal = {
       },
 
       QueryInterface: ChromeUtils.generateQI([
-        "nsISHistoryListener",
+        "nsISHistoryListener153",
         "nsIWebProgressListener",
         "nsISupportsWeakReference",
       ]),
@@ -8347,7 +8347,7 @@ var SessionStoreInternal = {
     this._restoreListeners.get(browser.permanentKey)?.unregister();
     this._restoreListeners.set(browser.permanentKey, listener);
 
-    browser.browsingContext?.sessionHistory?.addSHistoryListener(listener);
+    browser.browsingContext?.sessionHistory?.addSHistoryListener153(listener);
 
     browser.addProgressListener(
       listener,

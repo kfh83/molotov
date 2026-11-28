@@ -51,7 +51,7 @@
 
 class nsContainerFrame;
 class nsITimer;
-class nsIDocShellTreeItem;
+class nsIDocShellTreeItem153;
 class nsMenuPopupFrame;
 class nsPIDOMWindowOuter;
 class nsRefreshDriver;
@@ -567,7 +567,7 @@ class nsXULPopupManager final : public nsIDOMEventListener153,
    * the document is hidden.
    */
   MOZ_CAN_RUN_SCRIPT_BOUNDARY
-  void HidePopupsInDocShell(nsIDocShellTreeItem* aDocShellToHide);
+  void HidePopupsInDocShell(nsIDocShellTreeItem153* aDocShellToHide);
 
   /**
    * Check if any popups need to be repositioned or hidden after a style or
@@ -885,7 +885,7 @@ class nsXULPopupManager final : public nsIDOMEventListener153,
    * Returns true if the docshell for aDoc is aExpected or a child of aExpected.
    */
   bool IsChildOfDocShell(mozilla::dom::Document* aDoc,
-                         nsIDocShellTreeItem* aExpected);
+                         nsIDocShellTreeItem153* aExpected);
 
   // Finds a chain item in mPopups.
   nsMenuChainItem* FindPopup(Element* aPopup) const;

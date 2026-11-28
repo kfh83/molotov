@@ -23,7 +23,7 @@
 
 class nsIInputStream;
 class nsIURI;
-class nsIDocShell;
+class nsIDocShell153;
 class nsIChannel;
 class nsIReferrerInfo;
 struct HTTPSFirstDowngradeData;
@@ -209,7 +209,7 @@ class nsDocShellLoadState final {
 
   void SetSHEntry(SessionHistoryEntry* aSHEntry);
 
-  void SetPreviousEntryForActivation(nsISHEntry* aSHEntry);
+  void SetPreviousEntryForActivation(nsISHEntry153* aSHEntry);
   void SetPreviousEntryForActivation(
       const mozilla::Maybe<mozilla::dom::PreviousSessionHistoryInfo>& aInfo);
 

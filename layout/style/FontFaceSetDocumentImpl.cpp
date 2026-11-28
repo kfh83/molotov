@@ -53,11 +53,11 @@ void FontFaceSetDocumentImpl::Initialize() {
   //
   // In theory the load type of a docshell could change after the document
   // is loaded, but handling that doesn't seem too important.
-  if (nsCOMPtr<nsIDocShell> docShell = mDocument->GetDocShell()) {
+  if (nsCOMPtr<nsIDocShell153> docShell = mDocument->GetDocShell()) {
     uint32_t loadType;
     uint32_t flags;
     if ((NS_SUCCEEDED(docShell->GetLoadType(&loadType)) &&
-         ((loadType >> 16) & nsIWebNavigation::LOAD_FLAGS_BYPASS_CACHE)) ||
+         ((loadType >> 16) & nsIWebNavigation153::LOAD_FLAGS_BYPASS_CACHE)) ||
         (NS_SUCCEEDED(docShell->GetDefaultLoadFlags(&flags)) &&
          (flags & nsIRequest::LOAD_BYPASS_CACHE))) {
       mBypassCache = true;
@@ -65,7 +65,7 @@ void FontFaceSetDocumentImpl::Initialize() {
   }
 
   // Same for the "private browsing" flag.
-  if (nsCOMPtr<nsILoadContext> loadContext = mDocument->GetLoadContext()) {
+  if (nsCOMPtr<nsILoadContext153> loadContext = mDocument->GetLoadContext()) {
     mPrivateBrowsing = loadContext->UsePrivateBrowsing();
   }
 

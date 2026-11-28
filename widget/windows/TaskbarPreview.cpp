@@ -36,7 +36,7 @@ namespace widget {
 
 TaskbarPreview::TaskbarPreview(ITaskbarList4* aTaskbar,
                                nsITaskbarPreviewController* aController,
-                               HWND aHWND, nsIDocShell* aShell)
+                               HWND aHWND, nsIDocShell153* aShell)
     : mTaskbar(aTaskbar),
       mController(aController),
       mWnd(aHWND),

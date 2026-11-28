@@ -1150,7 +1150,7 @@ BrowserGlue.prototype = {
         task: () => {
           let handlerService = Cc[
             "@mozilla.org/uriloader/handler-service;1"
-          ].getService(Ci.nsIHandlerService);
+          ].getService(Ci.nsIHandlerService153);
           handlerService.asyncInit();
         },
       },

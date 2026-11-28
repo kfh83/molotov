@@ -196,7 +196,7 @@ static auto CreateDocumentLoadInfo(CanonicalBrowsingContext* aBrowsingContext,
   // if we should do this here as well.
   loadInfo->SetTextDirectiveUserActivation(
       aLoadState->GetTextDirectiveUserActivation() ||
-      aLoadState->HasLoadFlags(nsIWebNavigation::LOAD_FLAGS_FROM_EXTERNAL));
+      aLoadState->HasLoadFlags(nsIWebNavigation153::LOAD_FLAGS_FROM_EXTERNAL));
   loadInfo->SetIsMetaRefresh(aLoadState->IsMetaRefresh());
 
   return loadInfo.forget();
@@ -321,8 +321,9 @@ class ParentProcessDocumentOpenInfo final : public nsDocumentOpenInfo,
     return NS_ERROR_FAILURE;
   }
 
-  nsresult TryExternalHelperApp(nsIExternalHelperAppService* aHelperAppService,
-                                nsIChannel* aChannel) override {
+  nsresult TryExternalHelperApp(
+      nsIExternalHelperAppService153* aHelperAppService,
+      nsIChannel* aChannel) override {
     nsCOMPtr<nsIStreamListener> listener;
     nsresult rv = aHelperAppService->CreateListener(
         mContentType, aChannel, mBrowsingContext, false, nullptr,
@@ -515,7 +516,7 @@ void DocumentLoadListener::AddURIVisit(nsIChannel* aChannel,
 
   nsCOMPtr<nsIURI> previousURI;
   uint32_t previousFlags = 0;
-  if (mLoadStateLoadType & nsIDocShell::LOAD_CMD_RELOAD) {
+  if (mLoadStateLoadType & nsIDocShell153::LOAD_CMD_RELOAD) {
     previousURI = uri;
   } else {
     nsDocShell::ExtractLastVisit(aChannel, getter_AddRefs(previousURI),
@@ -1645,7 +1646,7 @@ void DocumentLoadListener::SerializeRedirectData(
 
   const RefPtr<nsHttpChannel> baseChannel = do_QueryObject(mChannel);
 
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(mChannel, loadContext);
   nsCOMPtr<nsILoadInfo153> redirectLoadInfo;
 
@@ -3098,7 +3099,11 @@ NS_IMETHODIMP
 DocumentLoadListener::GetInterface(const nsIID& aIID, void** result) {
   RefPtr<CanonicalBrowsingContext> browsingContext =
       GetLoadingBrowsingContext();
+  // Firefox 52 callers ask for the 52 nsILoadContext.
   if (aIID.Equals(NS_GET_IID(nsILoadContext)) && browsingContext) {
+    return browsingContext->QueryInterface(aIID, result);
+  }
+  if (aIID.Equals(NS_GET_IID(nsILoadContext153)) && browsingContext) {
     browsingContext.forget(result);
     return NS_OK;
   }
@@ -3280,7 +3285,7 @@ DocumentLoadListener::AsyncOnChannelRedirect(
                     bc, false)) {
     promise = window->OnLoadRequest(uriBeingLoaded,
                                     nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW,
-                                    nsIWebNavigation::LOAD_FLAGS_IS_REDIRECT,
+                                    nsIWebNavigation153::LOAD_FLAGS_IS_REDIRECT,
                                     nullptr, false, bc->IsTopContent());
   }
 

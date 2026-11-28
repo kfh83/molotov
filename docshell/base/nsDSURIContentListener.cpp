@@ -116,8 +116,27 @@ NS_IMPL_RELEASE(nsDSURIContentListener)
 NS_INTERFACE_MAP_BEGIN(nsDSURIContentListener)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIURIContentListener)
   NS_INTERFACE_MAP_ENTRY(nsIURIContentListener)
+  NS_INTERFACE_MAP_ENTRY(nsIURIContentListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
+
+NS_IMETHODIMP
+nsDSURIContentListener::OnStartURIOpen(nsIURI* aURI, bool* aAbortOpen) {
+  // If mDocShell is null here, that means someone's starting a load in our
+  // docshell after it's already been destroyed.  Don't let that happen.
+  if (!mDocShell) {
+    *aAbortOpen = true;
+    return NS_OK;
+  }
+
+  nsCOMPtr<nsIURIContentListener> parentListener;
+  GetParentContentListener(getter_AddRefs(parentListener));
+  if (parentListener) {
+    return parentListener->OnStartURIOpen(aURI, aAbortOpen);
+  }
+
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 nsDSURIContentListener::DoContent(const nsACString& aContentType,
@@ -140,7 +159,7 @@ nsDSURIContentListener::DoContent(const nsACString& aContentType,
 
   if (loadFlags & nsIChannel::LOAD_RETARGETED_DOCUMENT_URI) {
     // XXX: Why does this not stop the content too?
-    docShell->Stop(nsIWebNavigation::STOP_NETWORK);
+    docShell->Stop(nsIWebNavigation153::STOP_NETWORK);
     NS_ENSURE_TRUE(mDocShell, NS_ERROR_FAILURE);
     docShell->SetLoadType(aIsContentPreferred ? LOAD_LINK : LOAD_NORMAL);
   }

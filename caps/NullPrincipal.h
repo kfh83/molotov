@@ -18,7 +18,7 @@
 #include "mozilla/BasePrincipal.h"
 #include "gtest/MozGtestFriend.h"
 
-class nsIDocShell;
+class nsIDocShell153;
 class nsIURI;
 
 #define NS_NULLPRINCIPAL_CID \

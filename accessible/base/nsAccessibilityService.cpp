@@ -812,12 +812,12 @@ LocalAccessible* nsAccessibilityService::GetRootDocumentAccessible(
   PresShell* presShell = aPresShell;
   Document* documentNode = aPresShell->GetDocument();
   if (documentNode) {
-    nsCOMPtr<nsIDocShellTreeItem> treeItem(documentNode->GetDocShell());
+    nsCOMPtr<nsIDocShellTreeItem153> treeItem(documentNode->GetDocShell());
     if (treeItem) {
-      nsCOMPtr<nsIDocShellTreeItem> rootTreeItem;
+      nsCOMPtr<nsIDocShellTreeItem153> rootTreeItem;
       treeItem->GetInProcessRootTreeItem(getter_AddRefs(rootTreeItem));
       if (treeItem != rootTreeItem) {
-        nsCOMPtr<nsIDocShell> docShell(do_QueryInterface(rootTreeItem));
+        nsCOMPtr<nsIDocShell153> docShell(do_QueryInterface(rootTreeItem));
         presShell = docShell->GetPresShell();
       }
 

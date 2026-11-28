@@ -76,7 +76,7 @@ async function createWindowlessBrowser({ isPrivate = false } = {}) {
   const system = Services.scriptSecurityManager.getSystemPrincipal();
   chromeShell.createAboutBlankDocumentViewer(system, system);
   windowlessBrowser.browsingContext.useGlobalHistory = false;
-  chromeShell.loadURI(
+  chromeShell.loadURI153(
     Services.io.newURI("chrome://extensions/content/dummy.xhtml"),
     {
       triggeringPrincipal: system,

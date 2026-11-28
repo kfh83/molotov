@@ -190,7 +190,7 @@ function testOnWindow(aTestData) {
         },
         QueryInterface: ChromeUtils.generateQI(["nsISupportsWeakReference"]),
       };
-      win.gBrowser.addProgressListener(progressListener, Ci.nsIWebProgress.NOTIFY_CONTENT_BLOCKING);
+      win.gBrowser.addProgressListener(progressListener, Ci.nsIWebProgress153.NOTIFY_CONTENT_BLOCKING);
 
       BrowserTestUtils.startLoadingURIString(browser, aTestData.url);
       await BrowserTestUtils.browserLoaded(

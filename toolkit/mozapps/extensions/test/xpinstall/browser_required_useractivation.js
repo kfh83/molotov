@@ -165,7 +165,7 @@ add_task(async function testFailureOnSystemNavigationWithoutUserActivation() {
       // is not very obvious. So we explicitly call the loadURI API here with
       // the intended triggeringPrincipal:
       let docShell = this.content.docShell.QueryInterface(Ci.nsIWebNavigation);
-      docShell.loadURI(Services.io.newURI(xpiURL), {
+      docShell.loadURI153(Services.io.newURI(xpiURL), {
         triggeringPrincipal:
           Services.scriptSecurityManager.getSystemPrincipal(),
       });

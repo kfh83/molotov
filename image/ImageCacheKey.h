@@ -64,7 +64,7 @@ class ImageCacheKey final {
 
   // The AppType of the docshell an image is loaded in can influence whether the
   // image is allowed to load. The specific AppType is fetched by this method.
-  static nsIDocShell::AppType GetAppType(dom::Document* aDocument);
+  static nsIDocShell153::AppType GetAppType(dom::Document* aDocument);
 
   void EnsureHash() const;
 
@@ -74,7 +74,7 @@ class ImageCacheKey final {
   nsCOMPtr<nsIPrincipal> mPartitionPrincipal;
   mutable Maybe<PLDHashNumber> mHash;
   const CORSMode mCORSMode;
-  const nsIDocShell::AppType mAppType;
+  const nsIDocShell153::AppType mAppType;
 };
 
 }  // namespace image

@@ -36,7 +36,10 @@ function makeMockHandler() {
 add_task(async function test_first_click_launches_with_permission() {
   let storedHandler = null;
   let mockHandlerService = {
-    QueryInterface: ChromeUtils.generateQI(["nsIHandlerService"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsIHandlerService",
+      "nsIHandlerService153",
+    ]),
     store(handlerInfo) {
       storedHandler = handlerInfo;
     },

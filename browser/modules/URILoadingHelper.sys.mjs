@@ -254,7 +254,7 @@ function openInCurrentTab(targetBrowser, url, uriObj, params) {
     loadFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_ERROR_LOAD_CHANGES_RV;
   }
   if (params.forceAllowDataURI) {
-    loadFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_FORCE_ALLOW_DATA_URI;
+    loadFlags |= Ci.nsIWebNavigation153.LOAD_FLAGS_FORCE_ALLOW_DATA_URI;
   }
   if (params.fromExternal) {
     loadFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_FROM_EXTERNAL;

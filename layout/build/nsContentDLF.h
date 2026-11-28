@@ -16,7 +16,8 @@ class nsIStreamListener;
 
 #define CONTENT_DLF_CONTRACTID "@mozilla.org/content/document-loader-factory;1"
 
-class nsContentDLF final : public nsIDocumentLoaderFactory {
+class nsContentDLF final : public nsIDocumentLoaderFactory153,
+                           public nsIDocumentLoaderFactory {
  protected:
   virtual ~nsContentDLF();
 
@@ -24,6 +25,7 @@ class nsContentDLF final : public nsIDocumentLoaderFactory {
   nsContentDLF();
 
   NS_DECL_ISUPPORTS
+  NS_DECL_NSIDOCUMENTLOADERFACTORY153
   NS_DECL_NSIDOCUMENTLOADERFACTORY
 
   nsresult InitUAStyleSheet();
@@ -41,6 +43,6 @@ class nsContentDLF final : public nsIDocumentLoaderFactory {
   static nsresult EnsureUAStyleSheet();
 };
 
-nsresult NS_NewContentDocumentLoaderFactory(nsIDocumentLoaderFactory** aResult);
+nsresult NS_NewContentDocumentLoaderFactory(nsIDocumentLoaderFactory153** aResult);
 
 #endif
