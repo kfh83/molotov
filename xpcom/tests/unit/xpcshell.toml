@@ -45,6 +45,8 @@ fail-if = [
 
 ["test_debugger_malloc_size_of.js"]
 
+["test_error_codes_52.js"]
+
 ["test_error_iserror.js"]
 prefs = [
   "javascript.options.experimental.error_iserror=true",

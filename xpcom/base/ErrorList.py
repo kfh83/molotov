@@ -191,6 +191,12 @@ with modules["XPCOM"]:
     # Used by nsCycleCollectionParticipant
     errors["NS_SUCCESS_INTERRUPTED_TRAVERSE"] = SUCCESS(2)
 
+    # Restored from Firefox 52
+    # DEPRECATED
+    errors["NS_ERROR_SERVICE_NOT_FOUND"] = SUCCESS(22)
+    # DEPRECATED
+    errors["NS_ERROR_SERVICE_IN_USE"] = SUCCESS(23)
+
 # =======================================================================
 # 2: NS_ERROR_MODULE_BASE
 # =======================================================================
@@ -242,6 +248,13 @@ with modules["WIDGET"]:
     # Returned when the notification or the event is handled and it's consumed
     # by somebody.
     errors["NS_SUCCESS_EVENT_CONSUMED"] = SUCCESS(1)
+
+    # Restored from Firefox 52
+    # Used by:
+    # - nsIWidget::OnWindowedPluginKeyEvent()
+    # Returned when the event is handled correctly but the result will be
+    # notified asynchronously.
+    errors["NS_SUCCESS_EVENT_HANDLED_ASYNCHRONOUSLY"] = SUCCESS(2)
 
 
 # =======================================================================
@@ -571,6 +584,19 @@ with modules["NETWORK"]:
         errors["NS_ERROR_PROXY_CODE_BASE"] + 511
     )
 
+    # Restored from Firefox 52
+    # The request failed because the user tried to access to a remote XUL
+    # document from a website that is not in its white-list.
+    errors["NS_ERROR_REMOTE_XUL"] = FAILURE(75)
+    errors["NS_ERROR_FTP_LOGIN"] = FAILURE(21)
+    errors["NS_ERROR_FTP_CWD"] = FAILURE(22)
+    errors["NS_ERROR_FTP_PASV"] = FAILURE(23)
+    errors["NS_ERROR_FTP_PWD"] = FAILURE(24)
+    errors["NS_ERROR_FTP_LIST"] = FAILURE(28)
+    # FTP
+    errors["NS_NET_STATUS_BEGIN_FTP_TRANSACTION"] = SUCCESS(27)
+    errors["NS_NET_STATUS_END_FTP_TRANSACTION"] = SUCCESS(28)
+
 # =======================================================================
 # 7: NS_ERROR_MODULE_PLUGINS
 # =======================================================================
@@ -581,6 +607,9 @@ with modules["PLUGINS"]:
     errors["NS_ERROR_PLUGIN_TIME_RANGE_NOT_SUPPORTED"] = FAILURE(1003)
     errors["NS_ERROR_PLUGIN_CLICKTOPLAY"] = FAILURE(1004)
 
+    # Restored from Firefox 52
+    errors["NS_PLUGIN_INIT_PENDING"] = SUCCESS(1005)
+
 
 # =======================================================================
 # 8: NS_ERROR_MODULE_LAYOUT
@@ -588,6 +617,17 @@ with modules["PLUGINS"]:
 with modules["LAYOUT"]:
     # Return code for SheetLoadData::VerifySheetReadyToParse
     errors["NS_OK_PARSE_SHEET"] = SUCCESS(1)
+
+    # Restored from Firefox 52
+    # Return code for nsITableLayout
+    errors["NS_TABLELAYOUT_CELL_NOT_FOUND"] = SUCCESS(0)
+    # Return code for nsFrame::GetNextPrevLineFromeBlockFrame
+    errors["NS_POSITION_BEFORE_TABLE"] = SUCCESS(3)
+    # Return codes for nsPresState::GetProperty()
+    # Returned if the property exists
+    errors["NS_STATE_PROPERTY_EXISTS"] = errors["NS_OK"]
+    # Returned if the property does not exist
+    errors["NS_STATE_PROPERTY_NOT_THERE"] = SUCCESS(5)
 
 
 # =======================================================================
@@ -603,6 +643,22 @@ with modules["HTMLPARSER"]:
     errors["NS_ERROR_HTMLPARSER_UNRESOLVEDDTD"] = FAILURE(1011)
     errors["NS_ERROR_HTMLPARSER_STOPPARSING"] = FAILURE(1015)
     errors["NS_ERROR_HTMLPARSER_HIERARCHYTOODEEP"] = FAILURE(1017)
+
+    # Restored from Firefox 52
+    errors["NS_ERROR_HTMLPARSER_UNKNOWN"] = FAILURE(1001)
+    errors["NS_ERROR_HTMLPARSER_CANTPROPAGATE"] = FAILURE(1002)
+    errors["NS_ERROR_HTMLPARSER_CONTEXTMISMATCH"] = FAILURE(1003)
+    errors["NS_ERROR_HTMLPARSER_BADFILENAME"] = FAILURE(1004)
+    errors["NS_ERROR_HTMLPARSER_BADTOKENIZER"] = FAILURE(1009)
+    errors["NS_ERROR_HTMLPARSER_BADATTRIBUTE"] = FAILURE(1010)
+    errors["NS_ERROR_HTMLPARSER_MISPLACEDTABLECONTENT"] = FAILURE(1012)
+    errors["NS_ERROR_HTMLPARSER_BADDTD"] = FAILURE(1013)
+    errors["NS_ERROR_HTMLPARSER_BADCONTEXT"] = FAILURE(1014)
+    errors["NS_ERROR_HTMLPARSER_UNTERMINATEDSTRINGLITERAL"] = FAILURE(1016)
+    errors["NS_ERROR_HTMLPARSER_FAKE_ENDTAG"] = FAILURE(1018)
+    errors["NS_ERROR_HTMLPARSER_INVALID_COMMENT"] = FAILURE(1019)
+    errors["NS_HTMLTOKENS_NOT_AN_ENTITY"] = SUCCESS(2000)
+    errors["NS_HTMLPARSER_VALID_META_CHARSET"] = SUCCESS(3000)
 
 
 # =======================================================================
@@ -622,6 +678,11 @@ with modules["RDF"]:
     # Return this from rdfITripleVisitor to stop cycling
     errors["NS_RDF_STOP_VISIT"] = SUCCESS(4)
 
+    # Restored from Firefox 52
+    # Returned from nsIRDFCursor::Advance() if the cursor has no more
+    # elements to enumerate
+    errors["NS_RDF_CURSOR_EMPTY"] = SUCCESS(1)
+
 
 # =======================================================================
 # 11: NS_ERROR_MODULE_UCONV
@@ -639,6 +700,17 @@ with modules["UCONV"]:
     # BEGIN DEPRECATED
     errors["NS_ERROR_ILLEGAL_INPUT"] = errors["NS_ERROR_UDEC_ILLEGALINPUT"]
     # END DEPRECATED
+
+    # Restored from Firefox 52
+    errors["NS_SUCCESS_USING_FALLBACK_LOCALE"] = SUCCESS(2)
+    errors["NS_OK_UDEC_EXACTLENGTH"] = SUCCESS(11)
+    errors["NS_OK_UDEC_NOBOMFOUND"] = SUCCESS(14)
+    errors["NS_OK_UENC_EXACTLENGTH"] = SUCCESS(33)
+    errors["NS_OK_UENC_MOREINPUT"] = SUCCESS(36)
+    # Deprecated aliases
+    errors["NS_EXACT_LENGTH"] = errors["NS_OK_UDEC_EXACTLENGTH"]
+    errors["NS_PARTIAL_MORE_INPUT"] = errors["NS_OK_UDEC_MOREINPUT"]
+    errors["NS_PARTIAL_MORE_OUTPUT"] = errors["NS_OK_UDEC_MOREOUTPUT"]
 
 
 # =======================================================================
@@ -783,6 +855,25 @@ with modules["DOM"]:
     # Only for legacy use by nsJSUtils.
     errors["NS_SUCCESS_DOM_SCRIPT_EVALUATION_THREW_UNCATCHABLE"] = SUCCESS(3)
 
+    # Restored from Firefox 52
+    # XXX Should be JavaScript native errors
+    errors["NS_ERROR_TYPE_ERR"] = FAILURE(26)
+    errors["NS_ERROR_RANGE_ERR"] = FAILURE(27)
+    errors["NS_ERROR_DOM_INVALID_POINTER_ERR"] = FAILURE(29)
+    # DOM error codes defined by us
+    errors["NS_ERROR_DOM_SECMAN_ERR"] = FAILURE(1001)
+    errors["NS_ERROR_DOM_NOT_OBJECT_ERR"] = FAILURE(1003)
+    errors["NS_ERROR_DOM_NOT_XPC_OBJECT_ERR"] = FAILURE(1004)
+    errors["NS_ERROR_DOM_NOT_BOOLEAN_ERR"] = FAILURE(1006)
+    errors["NS_ERROR_DOM_NOT_FUNCTION_ERR"] = FAILURE(1007)
+    errors["NS_ERROR_DOM_TOO_FEW_PARAMETERS_ERR"] = FAILURE(1008)
+    errors["NS_ERROR_DOM_BAD_DOCUMENT_DOMAIN"] = FAILURE(1009)
+    errors["NS_ERROR_DOM_QUOTA_REACHED"] = FAILURE(1014)
+    errors["NS_ERROR_DOM_INVALID_STATE_XHR_MUST_BE_OPENED"] = FAILURE(1022)
+    errors["NS_ERROR_DOM_INVALID_STATE_XHR_MUST_NOT_BE_SENDING"] = FAILURE(1023)
+    errors["NS_ERROR_DOM_INVALID_STATE_XHR_MUST_NOT_BE_LOADING_OR_DONE"] = FAILURE(1024)
+    errors["NS_ERROR_DOM_INVALID_STATE_XHR_HAS_WRONG_RESPONSETYPE_FOR_RESPONSEXML"] = FAILURE(1025)
+
 
 # =======================================================================
 # 15: NS_ERROR_MODULE_IMGLIB
@@ -792,6 +883,10 @@ with modules["IMGLIB"]:
     errors["NS_IMAGELIB_ERROR_NO_DECODER"] = FAILURE(6)
     errors["NS_IMAGELIB_ERROR_NOT_FINISHED"] = FAILURE(7)
     errors["NS_IMAGELIB_ERROR_NO_ENCODER"] = FAILURE(9)
+
+    # Restored from Firefox 52
+    errors["NS_IMAGELIB_SUCCESS_LOAD_FINISHED"] = SUCCESS(0)
+    errors["NS_IMAGELIB_CHANGING_OWNER"] = SUCCESS(1)
 
 
 # =======================================================================
@@ -895,6 +990,10 @@ with modules["XPCONNECT"]:
     errors["NS_ERROR_XPC_HAS_BEEN_SHUTDOWN"] = FAILURE(51)
     errors["NS_ERROR_XPC_CANT_MODIFY_PROP_ON_WN"] = FAILURE(52)
     errors["NS_ERROR_XPC_BAD_CONVERT_JS_ZERO_ISNOT_NULL"] = FAILURE(53)
+
+    # Restored from Firefox 52
+    errors["NS_ERROR_XPC_CANT_GET_JSOBJECT_OF_DOM_OBJECT"] = FAILURE(42)
+    errors["NS_ERROR_XPC_CANT_PASS_CPOW_TO_NATIVE"] = FAILURE(54)
     # any new errors here should have an associated entry added in xpc.msg
 
 
@@ -943,6 +1042,16 @@ with modules["SECURITY"]:
     errors["NS_ERROR_CMS_VERIFY_CERT_WITHOUT_ADDRESS"] = FAILURE(1040)
     errors["NS_ERROR_CMS_ENCRYPT_NO_BULK_ALG"] = FAILURE(1056)
     errors["NS_ERROR_CMS_ENCRYPT_INCOMPLETE"] = FAILURE(1057)
+
+
+# =======================================================================
+# 22: NS_ERROR_MODULE_DOM_XPATH
+# =======================================================================
+with modules["DOM_XPATH"]:
+    # Restored from Firefox 52
+    # DOM error codes from http://www.w3.org/TR/DOM-Level-3-XPath/
+    errors["NS_ERROR_DOM_INVALID_EXPRESSION_ERR"] = FAILURE(51)
+    errors["NS_ERROR_DOM_TYPE_ERR"] = FAILURE(52)
 
 
 # =======================================================================
@@ -1002,6 +1111,18 @@ with modules["CONTENT"]:
     errors["NS_FINDBROADCASTER_NOT_FOUND"] = SUCCESS(12)
     errors["NS_FINDBROADCASTER_FOUND"] = SUCCESS(13)
 
+    # Restored from Firefox 52
+    # Error codes for image loading
+    errors["NS_ERROR_IMAGE_SRC_CHANGED"] = FAILURE(4)
+    errors["NS_ERROR_IMAGE_BLOCKED"] = FAILURE(5)
+    # Error code for XBL
+    errors["NS_ERROR_XBL_BLOCKED"] = FAILURE(15)
+    # XXX this is not really used
+    errors["NS_HTML_STYLE_PROPERTY_NOT_THERE"] = SUCCESS(2)
+    errors["NS_CONTENT_BLOCKED"] = SUCCESS(8)
+    errors["NS_CONTENT_BLOCKED_SHOW_ALT"] = SUCCESS(9)
+    errors["NS_FINDBROADCASTER_AWAIT_OVERLAYS"] = SUCCESS(14)
+
 
 # =======================================================================
 # 27: NS_ERROR_MODULE_XSLT
@@ -1060,6 +1181,17 @@ with modules["IPC"]:
 
 
 # =======================================================================
+# 29: NS_ERROR_MODULE_SVG
+# =======================================================================
+with modules["SVG"]:
+    # Restored from Firefox 52
+    # SVG DOM error codes from http://www.w3.org/TR/SVG11/svgdom.html
+    errors["NS_ERROR_DOM_SVG_WRONG_TYPE_ERR"] = FAILURE(0)
+    # Yes, the spec says "INVERTABLE", not "INVERTIBLE"
+    errors["NS_ERROR_DOM_SVG_MATRIX_NOT_INVERTABLE"] = FAILURE(2)
+
+
+# =======================================================================
 # 30: NS_ERROR_MODULE_STORAGE
 # =======================================================================
 with modules["STORAGE"]:
@@ -1083,6 +1215,9 @@ with modules["DOM_FILE"]:
     errors["NS_ERROR_DOM_FILE_NOT_FOUND_ERR"] = FAILURE(0)
     errors["NS_ERROR_DOM_FILE_NOT_READABLE_ERR"] = FAILURE(1)
 
+    # Restored from Firefox 52
+    errors["NS_ERROR_DOM_FILE_ABORT_ERR"] = FAILURE(2)
+
 
 # =======================================================================
 # 33: NS_ERROR_MODULE_DOM_INDEXEDDB
@@ -1102,6 +1237,10 @@ with modules["DOM_INDEXEDDB"]:
     errors["NS_ERROR_DOM_INDEXEDDB_KEY_ERR"] = FAILURE(1002)
     errors["NS_ERROR_DOM_INDEXEDDB_RENAME_OBJECT_STORE_ERR"] = FAILURE(1003)
     errors["NS_ERROR_DOM_INDEXEDDB_RENAME_INDEX_ERR"] = FAILURE(1004)
+
+    # Restored from Firefox 52
+    errors["NS_ERROR_DOM_INDEXEDDB_TIMEOUT_ERR"] = FAILURE(10)
+    errors["NS_ERROR_DOM_INDEXEDDB_RECOVERABLE_ERR"] = FAILURE(1001)
 
 
 # =======================================================================
@@ -1150,6 +1289,14 @@ with modules["SIGNED_APP"]:
 
 
 # =======================================================================
+# 39: NS_ERROR_MODULE_DOM_ANIM
+# =======================================================================
+with modules["DOM_ANIM"]:
+    # Restored from Firefox 52
+    errors["NS_ERROR_DOM_ANIM_MISSING_PROPS_ERR"] = FAILURE(1)
+
+
+# =======================================================================
 # 40: NS_ERROR_MODULE_DOM_PUSH
 # =======================================================================
 with modules["DOM_PUSH"]:
@@ -1158,6 +1305,9 @@ with modules["DOM_PUSH"]:
     errors["NS_ERROR_DOM_PUSH_SERVICE_UNREACHABLE"] = FAILURE(4)
     errors["NS_ERROR_DOM_PUSH_INVALID_KEY_ERR"] = FAILURE(5)
     errors["NS_ERROR_DOM_PUSH_MISMATCHED_KEY_ERR"] = FAILURE(6)
+
+    # Restored from Firefox 52
+    errors["NS_ERROR_DOM_PUSH_INVALID_REGISTRATION_ERR"] = FAILURE(1)
 
 
 # =======================================================================
@@ -1305,6 +1455,10 @@ with modules["GENERAL"]:
     # Error code used to indicate that functionality has been blocked by the
     # Policy Manager
     errors["NS_ERROR_BLOCKED_BY_POLICY"] = FAILURE(3)
+
+    # Restored from Firefox 52
+    errors["NS_SUCCESS_RESTART_APP_NOT_SAME_PROFILE"] = SUCCESS(3)
+    errors["NS_SUCCESS_UNORM_NOTFOUND"] = SUCCESS(17)
 
 
 def import_extra_errors(infile):
