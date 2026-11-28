@@ -24,6 +24,7 @@
 #include "nsFrameSelection.h"
 #include "nsGenericHTMLElement.h"
 #include "nsIContent.h"
+#include "nsIContentViewer.h"
 #include "nsIDocumentViewer.h"
 #include "nsIDocumentViewerPrint.h"
 #include "nsIFrame.h"
@@ -498,6 +499,11 @@ NS_INTERFACE_MAP_BEGIN(nsDocumentViewer)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentViewerEdit)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentViewerPrint)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocumentViewer)
+  // Firefox 52's nsIContentViewer, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIContentViewer)))
+    foundInterface = static_cast<nsISupports*>(
+        static_cast<nsIDocumentViewer*>(this));
+  else
 #ifdef NS_PRINTING
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPrint)
 #endif

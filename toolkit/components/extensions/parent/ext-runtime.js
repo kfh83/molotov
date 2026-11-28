@@ -95,7 +95,7 @@ this.runtime = class extends ExtensionAPIPersistent {
       let { extension } = this;
 
       let observer = subject => {
-        let report = subject.QueryInterface(Ci.nsIHangReport);
+        let report = subject.QueryInterface(Ci.nsIHangReport153);
 
         if (report?.addonId !== extension.id) {
           return;
@@ -108,7 +108,7 @@ this.runtime = class extends ExtensionAPIPersistent {
             "Slow extension content script caused a page hang, user was warned.",
         };
 
-        let scriptBrowser = report.scriptBrowser;
+        let scriptBrowser = report.scriptBrowser153;
         let nativeTab =
           scriptBrowser?.documentGlobal.gBrowser?.getTabForBrowser(
             scriptBrowser

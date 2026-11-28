@@ -60,6 +60,7 @@
 #include "nsGlobalWindowOuter.h"
 #include "nsHistory.h"
 #include "nsICookieService.h"
+#include "nsIDOMEventTarget.h"
 #include "nsIDOMStorageManager.h"
 #include "nsIDocShellTreeOwner.h"
 #include "nsIInterfaceRequestorUtils.h"
@@ -1568,6 +1569,7 @@ void nsGlobalWindowOuter::ClearControllers() {
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsGlobalWindowOuter)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, EventTarget)
+  NS_INTERFACE_MAP_ENTRY_NSIDOMEVENTTARGET_FROM_EVENTTARGET
   NS_INTERFACE_MAP_ENTRY(nsIDOMWindow)
   NS_INTERFACE_MAP_ENTRY(nsIGlobalObject)
   NS_INTERFACE_MAP_ENTRY(nsIScriptGlobalObject)
@@ -2642,7 +2644,7 @@ void nsGlobalWindowOuter::PreloadLocalStorage() {
 
   nsresult rv;
 
-  nsCOMPtr<nsIDOMStorageManager> storageManager =
+  nsCOMPtr<nsIDOMStorageManager153> storageManager =
       do_GetService("@mozilla.org/dom/localStorage-manager;1", &rv);
   if (NS_FAILED(rv)) {
     return;

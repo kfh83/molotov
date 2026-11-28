@@ -702,7 +702,7 @@ var gPermissionPanel = {
 
     if (
       permission.sharingState ==
-        Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED ||
+        Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED ||
       (idNoSuffix == "screen" &&
         permission.sharingState &&
         !permission.sharingState.includes("Paused"))

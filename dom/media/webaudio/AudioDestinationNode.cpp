@@ -667,7 +667,7 @@ AudioDestinationNode::WindowSuspendChanged(nsSuspendedTypes aSuspend) {
     return NS_OK;
   }
 
-  const bool shouldDisable = aSuspend == nsISuspendedTypes::SUSPENDED_BLOCK;
+  const bool shouldDisable = aSuspend == nsISuspendedTypes153::SUSPENDED_BLOCK;
   if (mAudioChannelDisabled == shouldDisable) {
     return NS_OK;
   }

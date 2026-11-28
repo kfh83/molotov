@@ -6,6 +6,7 @@
 
 #include "mozilla/dom/WorkerDebuggerManager.h"
 #include "mozilla/dom/WorkerPrivate.h"
+#include "nsIClassInfoImpl.h"
 
 namespace mozilla::dom {
 
@@ -36,6 +37,9 @@ mozilla::ipc::IPCResult RemoteWorkerDebuggerParent::RecvUnregister() {
   for (const auto& listener : mListeners.Clone()) {
     listener->OnClose();
   }
+  for (const auto& listener : mListeners153.Clone()) {
+    listener->OnClose();
+  }
 
   if (CanSend()) {
     (void)SendUnregisterDone();
@@ -48,7 +52,13 @@ mozilla::ipc::IPCResult RemoteWorkerDebuggerParent::RecvReportErrorToDebugger(
     const RemoteWorkerDebuggerErrorInfo& aErrorInfo) {
   MOZ_ASSERT_DEBUG_OR_FUZZING(XRE_IsParentProcess() && NS_IsMainThread());
 
-  for (const auto& listener : mListeners.Clone()) {
+  if (!mListeners.IsEmpty()) {
+    NS_ConvertUTF8toUTF16 filename(aErrorInfo.fileName());
+    for (const auto& listener : mListeners.Clone()) {
+      listener->OnError(filename, aErrorInfo.lineNo(), aErrorInfo.message());
+    }
+  }
+  for (const auto& listener : mListeners153.Clone()) {
     listener->OnError(aErrorInfo.fileName(), aErrorInfo.lineNo(),
                       aErrorInfo.message());
   }
@@ -59,6 +69,9 @@ mozilla::ipc::IPCResult RemoteWorkerDebuggerParent::RecvPostMessageToDebugger(
     const nsString& aMessage) {
   MOZ_ASSERT_DEBUG_OR_FUZZING(XRE_IsParentProcess() && NS_IsMainThread());
   for (const auto& listener : mListeners.Clone()) {
+    listener->OnMessage(aMessage);
+  }
+  for (const auto& listener : mListeners153.Clone()) {
     listener->OnMessage(aMessage);
   }
   return IPC_OK();
@@ -90,8 +103,14 @@ mozilla::ipc::IPCResult RemoteWorkerDebuggerParent::RecvRemoveWindowID(
   return IPC_OK();
 }
 
-// nsIWorkerDebugger interface
-NS_IMPL_ISUPPORTS(RemoteWorkerDebuggerParent, nsIWorkerDebugger)
+// nsIWorkerDebugger interface; class info lists both twins so JS reaching a
+// debugger through either one sees the members of both.
+#define NS_REMOTEWORKERDEBUGGERPARENT_CID \
+  {0x4698e7cd, 0x8446, 0x47c6, {0xaf, 0x02, 0xb9, 0x43, 0xe4, 0x10, 0xcb, 0x61}}
+NS_IMPL_CLASSINFO(RemoteWorkerDebuggerParent, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_REMOTEWORKERDEBUGGERPARENT_CID)
+NS_IMPL_ISUPPORTS_CI(RemoteWorkerDebuggerParent, nsIWorkerDebugger,
+                     nsIWorkerDebugger153)
 
 NS_IMETHODIMP
 RemoteWorkerDebuggerParent::GetIsClosed(bool* aResult) {
@@ -252,6 +271,30 @@ RemoteWorkerDebuggerParent::RemoveListener(
     return NS_ERROR_INVALID_ARG;
   }
   mListeners.RemoveElement(aListener);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RemoteWorkerDebuggerParent::AddListener(
+    nsIWorkerDebuggerListener153* aListener) {
+  AssertIsOnMainThread();
+
+  if (mListeners153.Contains(aListener)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  mListeners153.AppendElement(aListener);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RemoteWorkerDebuggerParent::RemoveListener(
+    nsIWorkerDebuggerListener153* aListener) {
+  AssertIsOnMainThread();
+
+  if (!mListeners153.Contains(aListener)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  mListeners153.RemoveElement(aListener);
   return NS_OK;
 }
 

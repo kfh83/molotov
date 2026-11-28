@@ -64,7 +64,7 @@ export async function getCachedUsageForOrigin(principal) {
 }
 
 export async function clearStoragesForOrigin(principal) {
-  const request = Services.qms.clearStoragesForPrincipal(principal);
+  const request = Services.qms.clearStoragesForPrincipal153(principal);
 
   await new Promise(function (resolve) {
     request.callback = function () {
@@ -80,7 +80,7 @@ export async function clearStoragesForOrigin(principal) {
 }
 
 export async function resetStorage() {
-  const request = Services.qms.reset();
+  const request = Services.qms.reset153();
 
   await new Promise(function (resolve) {
     request.callback = function () {

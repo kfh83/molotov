@@ -1772,7 +1772,7 @@ QuotaManager::Observer::Observe(nsISupports* aSubject, const char* aTopic,
       return NS_ERROR_FAILURE;
     }
 
-    nsCOMPtr<nsIQuotaRequest> request;
+    nsCOMPtr<nsIQuotaRequest153> request;
     rv = quotaManagerService->ClearStoragesForPrivateBrowsing(
         nsGetterAddRefs(request));
     if (NS_WARN_IF(NS_FAILED(rv))) {

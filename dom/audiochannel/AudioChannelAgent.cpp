@@ -27,14 +27,17 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(AudioChannelAgent)
   NS_INTERFACE_MAP_ENTRY(nsIAudioChannelAgent)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIAudioChannelAgent153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIAudioChannelAgent)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(AudioChannelAgent)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(AudioChannelAgent)
 
 AudioChannelAgent::AudioChannelAgent()
-    : mInnerWindowID(0), mIsRegToService(false) {
+    : mAudioChannelType(nsIAudioChannelAgent::AUDIO_AGENT_CHANNEL_ERROR),
+      mInnerWindowID(0),
+      mIsRegToService(false) {
   // Init service in the begining, it can help us to know whether there is any
   // created media component via AudioChannelService::IsServiceStarted().
   RefPtr<AudioChannelService> service = AudioChannelService::GetOrCreate();
@@ -60,6 +63,47 @@ AudioChannelAgent::InitWithWeakCallback(
     mozIDOMWindow* aWindow, nsIAudioChannelAgentCallback* aCallback) {
   return InitInternal(nsPIDOMWindowInner::From(aWindow), aCallback,
                       /* useWeakRef = */ true);
+}
+
+NS_IMETHODIMP AudioChannelAgent::GetAudioChannelType(
+    int32_t* aAudioChannelType) {
+  *aAudioChannelType = mAudioChannelType;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+AudioChannelAgent::Init(mozIDOMWindow* aWindow, int32_t aChannelType,
+                        nsIAudioChannelAgentCallback* aCallback) {
+  return InitWithChannelType(nsPIDOMWindowInner::From(aWindow), aChannelType,
+                             aCallback, /* useWeakRef = */ false);
+}
+
+NS_IMETHODIMP
+AudioChannelAgent::InitWithWeakCallback(
+    mozIDOMWindow* aWindow, int32_t aChannelType,
+    nsIAudioChannelAgentCallback* aCallback) {
+  return InitWithChannelType(nsPIDOMWindowInner::From(aWindow), aChannelType,
+                             aCallback, /* useWeakRef = */ true);
+}
+
+nsresult AudioChannelAgent::InitWithChannelType(
+    nsPIDOMWindowInner* aWindow, int32_t aChannelType,
+    nsIAudioChannelAgentCallback* aCallback, bool aUseWeakRef) {
+  // The agent can only be initialized once, with one of the channel types
+  // nsIAudioChannelAgent lists.
+  if (mAudioChannelType != nsIAudioChannelAgent::AUDIO_AGENT_CHANNEL_ERROR ||
+      aChannelType > nsIAudioChannelAgent::AUDIO_AGENT_CHANNEL_SYSTEM ||
+      aChannelType < nsIAudioChannelAgent::AUDIO_AGENT_CHANNEL_NORMAL) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsresult rv = InitInternal(aWindow, aCallback, aUseWeakRef);
+  if (NS_WARN_IF(NS_FAILED(rv))) {
+    return rv;
+  }
+
+  mAudioChannelType = aChannelType;
+  return NS_OK;
 }
 
 nsresult AudioChannelAgent::FindCorrectWindow(nsPIDOMWindowInner* aWindow) {
@@ -166,6 +210,33 @@ AudioChannelAgent::NotifyStartedPlaying(uint8_t aAudible) {
 }
 
 NS_IMETHODIMP
+AudioChannelAgent::NotifyStartedPlaying(AudioPlaybackConfig* aConfig,
+                                        uint8_t aAudible) {
+  if (NS_WARN_IF(!aConfig)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  if (mAudioChannelType == nsIAudioChannelAgent::AUDIO_AGENT_CHANNEL_ERROR) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsresult rv = NotifyStartedPlaying(aAudible);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  // The config reports the suspend state in nsISuspendedTypes (52) values.
+  AudioPlaybackConfig config = GetMediaConfig();
+  aConfig->mVolume = config.mVolume;
+  aConfig->mMuted = config.mMuted;
+  aConfig->mSuspend =
+      config.mSuspend == nsISuspendedTypes153::SUSPENDED_BLOCK
+          ? uint32_t(nsISuspendedTypes::SUSPENDED_BLOCK)
+          : uint32_t(nsISuspendedTypes::NONE_SUSPENDED);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 AudioChannelAgent::NotifyStoppedPlaying() {
   if (!mIsRegToService) {
     return NS_ERROR_FAILURE;
@@ -243,7 +314,7 @@ void AudioChannelAgent::WindowSuspendChanged(nsSuspendedTypes aSuspend) {
 
 AudioPlaybackConfig AudioChannelAgent::GetMediaConfig() const {
   RefPtr<AudioChannelService> service = AudioChannelService::GetOrCreate();
-  AudioPlaybackConfig config(1.0, false, nsISuspendedTypes::NONE_SUSPENDED);
+  AudioPlaybackConfig config(1.0, false, nsISuspendedTypes153::NONE_SUSPENDED);
   if (service) {
     config = service->GetMediaConfig(mWindow);
   }

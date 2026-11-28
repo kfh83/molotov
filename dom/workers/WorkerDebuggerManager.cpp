@@ -75,8 +75,11 @@ class WorkerDebuggerEnumerator final : public nsSimpleEnumerator {
       const nsTArray<nsCOMPtr<nsIWorkerDebugger>>& aDebuggers)
       : mIndex(0) {
     for (const auto& debugger : aDebuggers) {
-      bool isRemote;
-      (void)debugger->GetIsRemote(&isRemote);
+      nsCOMPtr<nsIWorkerDebugger153> debugger153 = do_QueryInterface(debugger);
+      bool isRemote = false;
+      if (debugger153) {
+        (void)debugger153->GetIsRemote(&isRemote);
+      }
       if (!isRemote) {
         mDebuggers.AppendElement(debugger);
       }
@@ -350,10 +353,14 @@ nsCOMPtr<nsIWorkerDebugger> WorkerDebuggerManager::GetDebuggerById(
     const nsString& aWorkerId) {
   MOZ_ASSERT_DEBUG_OR_FUZZING(!aWorkerId.IsEmpty());
   for (auto debugger : mDebuggers) {
+    nsCOMPtr<nsIWorkerDebugger153> debugger153 = do_QueryInterface(debugger);
+    if (!debugger153) {
+      continue;
+    }
     nsAutoString workerId;
     bool isRemote;
-    debugger->GetId(workerId);
-    debugger->GetIsRemote(&isRemote);
+    debugger153->GetId(workerId);
+    debugger153->GetIsRemote(&isRemote);
     if (workerId.Equals(aWorkerId) && isRemote) {
       return debugger;
     }

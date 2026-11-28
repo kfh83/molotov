@@ -348,7 +348,7 @@ class MarionetteStorageProtocolPart(StorageProtocolPart):
                                 .getService(Ci.nsIScriptSecurityManager);
             let principal = ssm.createContentPrincipal(uri, {});
             let qms = Components.classes["@mozilla.org/dom/quota-manager-service;1"]
-                                .getService(Components.interfaces.nsIQuotaManagerService);
+                                .getService(Components.interfaces.nsIQuotaManagerService153);
             qms.clearStoragesForOriginPrefix(principal, "default");
             """ % url
         with self.marionette.using_context(self.marionette.CONTEXT_CHROME):

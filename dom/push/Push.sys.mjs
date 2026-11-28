@@ -17,7 +17,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "PushService",
   "@mozilla.org/push/Service;1",
-  Ci.nsIPushService
+  Ci.nsIPushService153
 );
 
 /**
@@ -134,7 +134,7 @@ export class Push {
             callback.rejectWithError(Cr.NS_ERROR_DOM_PUSH_INVALID_KEY_ERR);
             return;
           }
-          lazy.PushService.subscribeWithKey(
+          lazy.PushService.subscribeWithKey153(
             this._scope,
             this._principal,
             keyView,
@@ -294,7 +294,7 @@ class PushSubscriptionCallback {
 
   #getKey(subscription, name) {
     let rawKey = Cu.cloneInto(
-      subscription.getKey(name),
+      subscription.QueryInterface(Ci.nsIPushSubscription153).getKey153(name),
       this.pushManager._window
     );
     if (!rawKey.length) {

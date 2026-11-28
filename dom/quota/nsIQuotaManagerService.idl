@@ -6,6 +6,7 @@
 
 interface nsIPrincipal;
 interface nsIQuotaRequest;
+interface nsIQuotaRequest153;
 interface nsIQuotaCallback;
 interface nsIQuotaUsageCallback;
 interface nsIQuotaUsageRequest;
@@ -14,12 +15,92 @@ interface nsIQuotaUsageRequest;
 interface nsIQuotaManagerService : nsISupports
 {
   /**
-   * Asynchronously retrieves storage name and returns it as a plain string.
+   * Schedules an asynchronous callback that will inspect all origins and
+   * return the total amount of disk space being used by storages for each
+   * origin separately.
+   *
+   * @param aCallback
+   *        The callback that will be called when the usage is available.
+   * @param aGetAll
+   *        An optional boolean to indicate inspection of all origins,
+   *        including internal ones.
+   */
+  [must_use] nsIQuotaUsageRequest
+  getUsage(in nsIQuotaUsageCallback aCallback,
+           [optional] in boolean aGetAll);
+
+  /**
+   * Schedules an asynchronous callback that will return the total amount of
+   * disk space being used by storages for the given origin.
+   *
+   * @param aPrincipal
+   *        A principal for the origin whose usage is being queried.
+   * @param aCallback
+   *        The callback that will be called when the usage is available.
+   * @param aGetGroupUsage
+   *        An optional flag to indicate whether getting group usage and limit
+   *        or origin usage and file usage. The default value is false.
+   * Note:  Origin usage here represents total usage of an origin. However,
+   *        group usage here represents only non-persistent usage of a group.
+   */
+  [must_use] nsIQuotaUsageRequest
+  getUsageForPrincipal(in nsIPrincipal aPrincipal,
+                       in nsIQuotaUsageCallback aCallback,
+                       [optional] in boolean aGetGroupUsage);
+
+  /**
+   * Removes all storages. The files may not be deleted immediately depending
+   * on prohibitive concurrent operations.
+   * Be careful, this removes *all* the data that has ever been stored!
    *
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
   [must_use] nsIQuotaRequest
+  clear();
+
+  /**
+   * Removes all storages stored for the given URI. The files may not be
+   * deleted immediately depending on prohibitive concurrent operations.
+   *
+   * @param aPrincipal
+   *        A principal for the origin whose storages are to be cleared.
+   * @param aPersistenceType
+   *        An optional string that tells what persistence type of storages
+   *        will be cleared.
+   * @param aClearAll
+   *        An optional boolean to indicate clearing all storages under the
+   *        given origin.
+   */
+  [must_use] nsIQuotaRequest
+  clearStoragesForPrincipal(in nsIPrincipal aPrincipal,
+                            [optional] in ACString aPersistenceType,
+                            [optional] in boolean aClearAll);
+
+  /**
+   * Resets quota and storage management. This can be used to force
+   * reinitialization of the temp storage, for example when the pref for
+   * overriding the temp storage limit has changed.
+   * Be carefull, this invalidates all live storages!
+   *
+   * If the dom.quotaManager.testing preference is not true the call will be
+   * a no-op.
+   */
+  [must_use] nsIQuotaRequest
+  reset();
+};
+
+/** nsIQuotaManagerService as later versions declare it. */
+[scriptable, builtinclass, uuid(2e679f6b-1cee-4f2d-9002-696548e2d914)]
+interface nsIQuotaManagerService153 : nsISupports
+{
+  /**
+   * Asynchronously retrieves storage name and returns it as a plain string.
+   *
+   * If the dom.quotaManager.testing preference is not true the call will be
+   * a no-op.
+   */
+  [must_use] nsIQuotaRequest153
   storageName();
 
   /**
@@ -28,7 +109,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   storageInitialized();
 
   /**
@@ -37,7 +118,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   persistentStorageInitialized();
 
   /**
@@ -46,7 +127,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   temporaryStorageInitialized();
 
   /**
@@ -55,7 +136,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   temporaryGroupInitialized(in nsIPrincipal aPrincipal);
 
   /**
@@ -67,7 +148,7 @@ interface nsIQuotaManagerService : nsISupports
    * @param aPrincipal
    *        A principal for the persistent origin whose state is to be checked.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   persistentOriginInitialized(in nsIPrincipal aPrincipal);
 
   /**
@@ -82,7 +163,7 @@ interface nsIQuotaManagerService : nsISupports
    * @param aPrincipal
    *        A principal for the temporary origin whose state is to be checked.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   temporaryOriginInitialized(in ACString aPersistenceType,
                              in nsIPrincipal aPrincipal);
 
@@ -93,7 +174,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   init();
 
   /**
@@ -103,7 +184,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initializePersistentStorage();
 
   /**
@@ -113,7 +194,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initTemporaryStorage();
 
   /**
@@ -126,7 +207,7 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not set to true, this call
    * will be a no-op.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initializeAllTemporaryOrigins();
 
   /**
@@ -140,7 +221,7 @@ interface nsIQuotaManagerService : nsISupports
    *        A principal for the group whose origin directories are to be
    *        initialized.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initializeTemporaryGroup(in nsIPrincipal aPrincipal);
 
   /**
@@ -153,7 +234,7 @@ interface nsIQuotaManagerService : nsISupports
    * @param aPrincipal
    *        A principal for the origin whose directory is to be initialized.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initializePersistentOrigin(in nsIPrincipal aPrincipal);
 
   /**
@@ -174,7 +255,7 @@ interface nsIQuotaManagerService : nsISupports
    *        An optional boolean to indicate creation of origin directory if it
    *        doesn't exist yet.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initializeTemporaryOrigin(in ACString aPersistenceType,
                             in nsIPrincipal aPrincipal,
                             [optional] in boolean aCreateIfNonExistent);
@@ -192,7 +273,7 @@ interface nsIQuotaManagerService : nsISupports
    * @param aClientType
    *        A string that tells what client type will be initialized.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initializePersistentClient(in nsIPrincipal aPrincipal,
                              in AString aClientType);
 
@@ -215,7 +296,7 @@ interface nsIQuotaManagerService : nsISupports
    *        An optional boolean to indicate creation of client directory if it
    *        doesn't exist yet.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   initializeTemporaryClient(in ACString aPersistenceType,
                             in nsIPrincipal aPrincipal,
                             in AString aClientType,
@@ -235,7 +316,7 @@ interface nsIQuotaManagerService : nsISupports
    *        A principal that tells which origin will be used for getting the
    *        metadata.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   getFullOriginMetadata(in ACString aPersistenceType,
                         in nsIPrincipal aPrincipal);
 
@@ -264,9 +345,9 @@ interface nsIQuotaManagerService : nsISupports
    *        The callback that will be called when the usage is available.
    * Note:  Origin usage here represents total usage of an origin.
    */
-  [must_use] nsIQuotaUsageRequest
-  getUsageForPrincipal(in nsIPrincipal aPrincipal,
-                       in nsIQuotaUsageCallback aCallback);
+  [must_use, binaryname(GetUsageForPrincipal)] nsIQuotaUsageRequest
+  getUsageForPrincipal153(in nsIPrincipal aPrincipal,
+                          in nsIQuotaUsageCallback aCallback);
 
   /**
    * Gets usage cached in memory for the given origin.
@@ -279,19 +360,19 @@ interface nsIQuotaManagerService : nsISupports
    *        A principal for the origin whose cached usage is being queried.
    * Note:  Origin usage here represents only non-persistent usage of an origin.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   getCachedUsageForPrincipal(in nsIPrincipal aPrincipal);
 
   /**
    * Asynchronously lists all origins and returns them as plain strings.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   listOrigins();
 
   /**
    * Asynchronously lists all cached origins and returns them as plain strings.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   listCachedOrigins();
 
   /**
@@ -302,8 +383,8 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
-  clear();
+  [must_use, binaryname(Clear)] nsIQuotaRequest153
+  clear153();
 
   /**
    * Removes all storages stored for private browsing. The files may not be
@@ -311,7 +392,7 @@ interface nsIQuotaManagerService : nsISupports
    * terms of locks, it will get an exclusive multi directory lock for entire
    * private repository.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   clearStoragesForPrivateBrowsing();
 
   /**
@@ -330,7 +411,7 @@ interface nsIQuotaManagerService : nsISupports
    *        Currently this is expected to be a JSON representation of the
    *        OriginAttributesPatternDictionary defined in ChromeUtils.webidl.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   clearStoragesForOriginAttributesPattern(in AString aPattern);
 
   /**
@@ -349,9 +430,9 @@ interface nsIQuotaManagerService : nsISupports
    *        is only for chrome principals.  See bug 1354500 for more info.
    *        In general, null is the right thing to pass here.
    */
-  [must_use] nsIQuotaRequest
-  clearStoragesForPrincipal(in nsIPrincipal aPrincipal,
-                            [optional] in ACString aPersistenceType);
+  [must_use, binaryname(ClearStoragesForPrincipal)] nsIQuotaRequest153
+  clearStoragesForPrincipal153(in nsIPrincipal aPrincipal,
+                               [optional] in ACString aPersistenceType);
 
   /**
    * Removes all storages stored for the given client. The files may not be
@@ -371,7 +452,7 @@ interface nsIQuotaManagerService : nsISupports
    *        persist() and is only for chrome principals.  See bug 1354500 for
    *        more info.  In general, null is the right thing to pass here.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   clearStoragesForClient(in nsIPrincipal aPrincipal,
                          in AString aClientType,
                          [optional] in ACString aPersistenceType);
@@ -397,7 +478,7 @@ interface nsIQuotaManagerService : nsISupports
    *        is only for chrome principals.  See bug 1354500 for more info.
    *        In general, null is the right thing to pass here.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   clearStoragesForOriginPrefix(in nsIPrincipal aPrincipal,
                             [optional] in ACString aPersistenceType);
 
@@ -410,8 +491,8 @@ interface nsIQuotaManagerService : nsISupports
    * If the dom.quotaManager.testing preference is not true the call will be
    * a no-op.
    */
-  [must_use] nsIQuotaRequest
-  reset();
+  [must_use, binaryname(Reset)] nsIQuotaRequest153
+  reset153();
 
   /**
    * Resets all storages stored for the given principal.
@@ -431,7 +512,7 @@ interface nsIQuotaManagerService : nsISupports
    *        is only for chrome principals.  See bug 1354500 for more info.
    *        In general, null is the right thing to pass here.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   resetStoragesForPrincipal(in nsIPrincipal aPrincipal,
                             [optional] in ACString aPersistenceType);
 
@@ -455,7 +536,7 @@ interface nsIQuotaManagerService : nsISupports
    *        persist() and is only for chrome principals.  See bug 1354500 for
    *        more info.  In general, null is the right thing to pass here.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   resetStoragesForClient(in nsIPrincipal aPrincipal,
                          in AString aClientType,
                          [optional] in ACString aPersistenceType);
@@ -466,7 +547,7 @@ interface nsIQuotaManagerService : nsISupports
    * @param aPrincipal
    *        A principal for the origin which we want to check.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   persisted(in nsIPrincipal aPrincipal);
 
   /**
@@ -475,7 +556,7 @@ interface nsIQuotaManagerService : nsISupports
    * @param aPrincipal
    *        A principal for the origin which we want to persist.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   persist(in nsIPrincipal aPrincipal);
 
   /**
@@ -494,6 +575,6 @@ interface nsIQuotaManagerService : nsISupports
    * @param aPrincipal
    *        A principal for the origin (group) which we want to estimate.
    */
-  [must_use] nsIQuotaRequest
+  [must_use] nsIQuotaRequest153
   estimate(in nsIPrincipal aPrincipal);
 };

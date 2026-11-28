@@ -25,6 +25,8 @@ LOCAL_INCLUDES += [
     "/dom/base/",
 ]
 
+XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+
 include("/ipc/chromium/chromium-config.mozbuild")
 
 FINAL_LIBRARY = "xul"

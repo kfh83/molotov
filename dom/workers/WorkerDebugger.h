@@ -18,20 +18,25 @@ namespace mozilla::dom {
 
 class WorkerPrivate;
 
-class WorkerDebugger : public nsIWorkerDebugger {
+class WorkerDebugger : public nsIWorkerDebugger, public nsIWorkerDebugger153 {
   class ReportDebuggerErrorRunnable;
   class PostDebuggerMessageRunnable;
 
   CheckedUnsafePtr<WorkerPrivate> mWorkerPrivate;
   bool mIsInitialized;
   nsTArray<nsCOMPtr<nsIWorkerDebuggerListener>> mListeners;
+  nsTArray<nsCOMPtr<nsIWorkerDebuggerListener153>> mListeners153;
   nsMainThreadPtrHandle<WorkerDebugger> mSelfHandle;
 
  public:
   static already_AddRefed<WorkerDebugger> Create(WorkerPrivate* aWorkerPrivate);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIWORKERDEBUGGER
+  // Firefox 52's nsIWorkerDebugger shares every member with
+  // nsIWorkerDebugger153 except its listener type.
+  NS_DECL_NSIWORKERDEBUGGER153
+  NS_IMETHOD AddListener(nsIWorkerDebuggerListener* aListener) override;
+  NS_IMETHOD RemoveListener(nsIWorkerDebuggerListener* aListener) override;
 
   void AssertIsOnParentThread();
 
@@ -54,6 +59,12 @@ class WorkerDebugger : public nsIWorkerDebugger {
 
   nsCOMPtr<nsPIDOMWindowInner> DedicatedWorkerWindow();
 };
+
+// WorkerDebugger implements both nsIWorkerDebugger twins; its identity is the
+// 52 one (NS_IMPL_ISUPPORTS_CI lists it first).
+inline nsISupports* ToSupports(WorkerDebugger* aDebugger) {
+  return static_cast<nsIWorkerDebugger*>(aDebugger);
+}
 
 }  // namespace mozilla::dom
 

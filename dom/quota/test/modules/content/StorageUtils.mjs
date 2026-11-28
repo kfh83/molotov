@@ -54,7 +54,7 @@ export async function getCachedUsageForOrigin(principal) {
 
 export async function clearStoragesForOrigin(principal) {
   const request =
-    SpecialPowers.Services.qms.clearStoragesForPrincipal(principal);
+    SpecialPowers.Services.qms.clearStoragesForPrincipal153(principal);
 
   await new Promise(function (resolve) {
     request.callback = SpecialPowers.wrapCallback(function () {

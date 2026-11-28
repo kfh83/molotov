@@ -6,7 +6,16 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "DOM: Events")
 
 XPIDL_SOURCES += [
+    "nsIDOMDragEvent.idl",
+    "nsIDOMEvent.idl",
     "nsIDOMEventListener.idl",
+    "nsIDOMEventTarget.idl",
+    "nsIDOMKeyEvent.idl",
+    "nsIDOMMouseEvent.idl",
+    "nsIDOMNSEvent.idl",
+    "nsIDOMSimpleGestureEvent.idl",
+    "nsIDOMUIEvent.idl",
+    "nsIDOMWheelEvent.idl",
 ]
 
 XPIDL_MODULE = "dom_events"

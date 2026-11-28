@@ -115,7 +115,7 @@ function initTemporaryOrigin(
 }
 
 function getOriginUsage(principal) {
-  let request = Services.qms.getUsageForPrincipal(principal, function () {});
+  let request = Services.qms.getUsageForPrincipal153(principal, function () {});
 
   return request;
 }
@@ -130,7 +130,7 @@ function getCachedOriginUsage(principal) {
 }
 
 function clear() {
-  let request = Services.qms.clear();
+  let request = Services.qms.clear153();
 
   return request;
 }
@@ -151,13 +151,16 @@ function clearOriginsByPrefix(principal, persistence) {
 }
 
 function clearOrigin(principal, persistence) {
-  let request = Services.qms.clearStoragesForPrincipal(principal, persistence);
+  let request = Services.qms.clearStoragesForPrincipal153(
+    principal,
+    persistence
+  );
 
   return request;
 }
 
 function reset() {
-  let request = Services.qms.reset();
+  let request = Services.qms.reset153();
 
   return request;
 }
@@ -289,7 +292,7 @@ function getLocalStorage(principal) {
     principal = getDefaultPrincipal();
   }
 
-  return Services.domStorageManager.createStorage(
+  return Services.domStorageManager.createStorage153(
     null,
     principal,
     principal,

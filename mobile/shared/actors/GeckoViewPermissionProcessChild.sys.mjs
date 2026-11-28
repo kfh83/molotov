@@ -11,7 +11,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "MediaManagerService",
   "@mozilla.org/mediaManagerService;1",
-  Ci.nsIMediaManagerService
+  Ci.nsIMediaManagerService153
 );
 
 const STATUS_RECORDING = "recording";
@@ -85,7 +85,7 @@ export class GeckoViewPermissionProcessChild extends JSProcessActorChild {
     const window = {};
     const browser = {};
     const mediaDevices = {};
-    lazy.MediaManagerService.mediaCaptureWindowState(
+    lazy.MediaManagerService.mediaCaptureWindowState153(
       contentWindow,
       hasCamera,
       hasMicrophone,
@@ -123,7 +123,7 @@ export class GeckoViewPermissionProcessChild extends JSProcessActorChild {
     aRequest = undefined;
 
     const sources = devices.map(device => {
-      device = device.QueryInterface(Ci.nsIMediaDevice);
+      device = device.QueryInterface(Ci.nsIMediaDevice153);
       return {
         type: device.type,
         id: device.rawId,

@@ -13,10 +13,12 @@ namespace mozilla {
 namespace dom {
 
 class OSXSpeechSynthesizerService final : public nsISpeechService,
+                                          public nsISpeechService153,
                                           public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISPEECHSERVICE
+  NS_DECL_NSISPEECHSERVICE153
   NS_DECL_NSIOBSERVER
 
   bool Init();

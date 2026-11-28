@@ -424,7 +424,7 @@ add_task(async function test_sharing_state_updates_ui() {
   const fakeState = {
     webRTC: {
       sharing: "microphone",
-      microphone: Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED,
+      microphone: Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED,
       camera: 0,
       paused: false,
       showMicrophoneIndicator: true,

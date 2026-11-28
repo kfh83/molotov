@@ -29,7 +29,7 @@ class FullOriginMetadataResult : public nsIQuotaFullOriginMetadataResult {
   NS_DECL_NSIQUOTAFULLORIGINMETADATARESULT
 };
 
-class UsageResult : public nsIQuotaUsageResult {
+class UsageResult : public nsIQuotaUsageResult, public nsIQuotaUsageResult153 {
   nsCString mOrigin;
   uint64_t mUsage;
   bool mPersisted;
@@ -43,20 +43,25 @@ class UsageResult : public nsIQuotaUsageResult {
   virtual ~UsageResult() = default;
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIQUOTAUSAGERESULT
+  NS_DECL_NSIQUOTAUSAGERESULT153
 };
 
-class OriginUsageResult : public nsIQuotaOriginUsageResult {
+class OriginUsageResult : public nsIQuotaOriginUsageResult,
+                          public nsIQuotaOriginUsageResult153 {
   UsageInfo mUsageInfo;
+  uint64_t mLimit;
 
  public:
-  explicit OriginUsageResult(UsageInfo aUsageInfo);
+  explicit OriginUsageResult(UsageInfo aUsageInfo, uint64_t aLimit = 0);
 
  private:
   virtual ~OriginUsageResult() = default;
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIQUOTAORIGINUSAGERESULT
+  NS_DECL_NSIQUOTAORIGINUSAGERESULT153
+
+  // nsIQuotaOriginUsageResult (the rest is shared with the 153 interface)
+  NS_IMETHOD GetLimit(uint64_t* aLimit) override;
 };
 
 class EstimateResult : public nsIQuotaEstimateResult {

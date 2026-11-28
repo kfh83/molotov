@@ -32,7 +32,7 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "PushServiceComponent",
   "@mozilla.org/push/Service;1",
-  Ci.nsIPushService
+  Ci.nsIPushService153
 );
 
 const servicePrefs = new Preferences("dom.push.");

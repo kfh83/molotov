@@ -15,7 +15,7 @@
 enum class nsresult : uint32_t;
 class nsIAlertNotification;
 class nsIPrincipal;
-class nsINotificationStorage;
+class nsINotificationStorage153;
 namespace mozilla::dom {
 enum class NotificationPermission : uint8_t;
 class Document;
@@ -68,7 +68,7 @@ NotificationPermission GetNotificationPermission(
     nsIPrincipal* aPrincipal, nsIPrincipal* aEffectiveStoragePrincipal,
     bool isSecureContext, PermissionCheckPurpose aPurpose);
 
-nsCOMPtr<nsINotificationStorage> GetNotificationStorage(bool isPrivate);
+nsCOMPtr<nsINotificationStorage153> GetNotificationStorage(bool isPrivate);
 
 using NotificationsPromise =
     MozPromise<CopyableTArray<IPCNotification>, nsresult, false>;

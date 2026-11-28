@@ -39,7 +39,7 @@ add_task(async function () {
   const expectedOrigins = [ORIGIN, ORIGIN_PARTITIONED];
 
   // `Services.qms.listOrigins()` may or contain results created by other tests.
-  // And it's unsafe to clear existing origins by `Services.qms.clear()`.
+  // And it's unsafe to clear existing origins by `Services.qms.clear153()`.
   // In order to obtain correct results, we need to compare the results before
   // and after `openTabAndSetupStorage` is called.
   // To ensure more accurate results, try choosing a uncommon origin for PREFIX.

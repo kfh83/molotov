@@ -91,6 +91,7 @@
 #include "nsIDocShell.h"
 #include "nsIDocShellTreeOwner.h"
 #include "nsIDocumentViewer.h"
+#include "nsIFrameLoader.h"
 #include "nsIFrame.h"
 #include "nsIINIParser.h"
 #include "nsIOpenWindowInfo.h"
@@ -159,6 +160,11 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsFrameLoader)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsFrameLoader)
   NS_INTERFACE_MAP_ENTRY(nsIMutationObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
+  // Firefox 52's nsIFrameLoader, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIFrameLoader)))
+    foundInterface = static_cast<nsISupports*>(
+        static_cast<nsIMutationObserver*>(this));
+  else
 NS_INTERFACE_MAP_END
 
 nsFrameLoader::nsFrameLoader(Element* aOwner, BrowsingContext* aBrowsingContext,

@@ -13,6 +13,14 @@ extern mozilla::LazyLogModule gGeolocationLog;
 namespace mozilla::dom {
 
 NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE(GeolocationPositionError, mParent)
+NS_IMPL_CYCLE_COLLECTING_ADDREF(GeolocationPositionError)
+NS_IMPL_CYCLE_COLLECTING_RELEASE(GeolocationPositionError)
+
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(GeolocationPositionError)
+  NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
+  NS_INTERFACE_MAP_ENTRY(nsIDOMGeoPositionError)
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
 
 GeolocationPositionError::GeolocationPositionError(Geolocation* aParent,
                                                    int16_t aCode)
@@ -34,6 +42,13 @@ void GeolocationPositionError::GetMessage(nsAString& aMessage) const {
     default:
       break;
   }
+}
+
+NS_IMETHODIMP
+GeolocationPositionError::GetCode(int16_t* aCode) {
+  NS_ENSURE_ARG_POINTER(aCode);
+  *aCode = Code();
+  return NS_OK;
 }
 
 nsWrapperCache* GeolocationPositionError::GetParentObject() const {

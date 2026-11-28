@@ -35,14 +35,14 @@ function runTests(testFile, order) {
     var clearUnpartitionedStorage = new Promise(function (resolve) {
       var qms = SpecialPowers.Services.qms;
       var principal = SpecialPowers.wrap(document).nodePrincipal;
-      var request = qms.clearStoragesForPrincipal(principal);
+      var request = qms.clearStoragesForPrincipal153(principal);
       var cb = SpecialPowers.wrapCallback(resolve);
       request.callback = cb;
     });
     var clearPartitionedStorage = new Promise(function (resolve) {
       var qms = SpecialPowers.Services.qms;
       var principal = SpecialPowers.wrap(document).partitionedPrincipal;
-      var request = qms.clearStoragesForPrincipal(principal);
+      var request = qms.clearStoragesForPrincipal153(principal);
       var cb = SpecialPowers.wrapCallback(resolve);
       request.callback = cb;
     });

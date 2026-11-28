@@ -29,7 +29,7 @@ async function testSteps() {
   ];
 
   function getLocalStorage(principal) {
-    return Services.domStorageManager.createStorage(
+    return Services.domStorageManager.createStorage153(
       null,
       principal,
       principal,

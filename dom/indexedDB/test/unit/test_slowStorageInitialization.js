@@ -39,7 +39,7 @@ async function testNewDatabase() {
   info("Starting origin clearing");
 
   const clearPromise = (async function () {
-    const request = Services.qms.clearStoragesForPrincipal(principal);
+    const request = Services.qms.clearStoragesForPrincipal153(principal);
     const promise = QuotaUtils.requestFinished(request);
     return promise;
   })();

@@ -95,6 +95,8 @@ prefs = [
 ]
 support-files = ["migration_emptyValue_profile.zip",]
 
+["test_nsIDOMStorageManager_52.js"]
+
 ["test_old_lsng_pref.js"]
 
 ["test_open_and_multiple_preloads.js"]

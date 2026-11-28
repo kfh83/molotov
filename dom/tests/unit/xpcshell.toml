@@ -8,4 +8,6 @@
 
 ["test_bug465752.js"]
 
+["test_nsIDOMGeoPositionErrorCallback_52.js"]
+
 ["test_xhr_init.js"]

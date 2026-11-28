@@ -5,9 +5,19 @@
 
 #include "domstubs.idl"
 
-webidl GeolocationPositionError;
+interface nsIDOMGeoPositionError;
 
 [scriptable, function, uuid(7D9B09D9-4843-43EB-A7A7-67F7DDA6B3C4)]
 interface nsIDOMGeoPositionErrorCallback : nsISupports {
+  void handleEvent(in nsIDOMGeoPositionError positionError);
+};
+
+webidl GeolocationPositionError;
+
+/**
+ * nsIDOMGeoPositionErrorCallback as later versions declare it.
+ */
+[scriptable, function, uuid(ac9ae8e6-5a4f-4f08-aeef-be97bb2ec0eb)]
+interface nsIDOMGeoPositionErrorCallback153 : nsISupports {
   void handleEvent(in GeolocationPositionError positionError);
 };

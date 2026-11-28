@@ -19,7 +19,7 @@ export class NotificationStorage {
     "moz-src:///dom/notification/NotificationDB.sys.mjs"
   ).db;
 
-  async put(aOrigin, aEntry, aScope) {
+  async put153(aOrigin, aEntry, aScope) {
     lazy.console.debug(`PUT: ${aOrigin} ${aEntry.id}: ${aEntry.title}`);
     let notification = {
       ...aEntry,
@@ -41,7 +41,7 @@ export class NotificationStorage {
     });
   }
 
-  async get(origin, scope, tag, callback) {
+  async get153(origin, scope, tag, callback) {
     lazy.console.debug(`GET: ${origin} ${tag}`);
     let notifications = await this.db.queueTask("getall", {
       origin,
@@ -74,7 +74,80 @@ export class NotificationStorage {
     await this.db.queueTask("deleteAllExcept", { ids });
   }
 
-  QueryInterface = ChromeUtils.generateQI(["nsINotificationStorage"]);
+  // Firefox 52's nsINotificationStorage, on top of the later storage. The
+  // alert name and behavior aren't stored any more: 52 callers get an empty
+  // behavior, and 52 data travels as the serialized data.
+  put(
+    origin,
+    id,
+    title,
+    dir,
+    lang,
+    body,
+    tag,
+    icon,
+    alertName,
+    data,
+    behavior,
+    serviceWorkerRegistrationScope
+  ) {
+    this.put153(
+      origin,
+      {
+        id,
+        title,
+        dir,
+        lang,
+        body,
+        tag,
+        icon,
+        requireInteraction: false,
+        silent: false,
+        dataSerialized: data,
+        actions: [],
+        serviceWorkerRegistrationScope,
+      },
+      serviceWorkerRegistrationScope
+    );
+  }
+
+  #handle52(callback, notifications) {
+    for (let n of notifications) {
+      callback.handle(
+        n.id,
+        n.title,
+        n.dir,
+        n.lang,
+        n.body,
+        n.tag,
+        n.icon,
+        n.dataSerialized ?? "",
+        "",
+        n.serviceWorkerRegistrationScope ?? ""
+      );
+    }
+    callback.done();
+  }
+
+  get(origin, tag, callback) {
+    this.get153(origin, "", tag, {
+      done: notifications => this.#handle52(callback, notifications),
+    });
+  }
+
+  async getByID(origin, id, callback) {
+    let notification = await this.getById(origin, id);
+    this.#handle52(callback, notification ? [notification] : []);
+  }
+
+  canPut() {
+    return true;
+  }
+
+  QueryInterface = ChromeUtils.generateQI([
+    "nsINotificationStorage",
+    "nsINotificationStorage153",
+  ]);
 }
 
 export class MemoryNotificationStorage extends NotificationStorage {

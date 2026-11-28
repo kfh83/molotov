@@ -73,7 +73,7 @@ class VoiceData final {
   ~VoiceData() = default;
 
  public:
-  VoiceData(nsISpeechService* aService, const nsAString& aUri,
+  VoiceData(nsISupports* aService, const nsAString& aUri,
             const nsAString& aName, const nsAString& aLang, bool aIsLocal,
             bool aQueuesUtterances)
       : mService(aService),
@@ -85,7 +85,8 @@ class VoiceData final {
 
   NS_INLINE_DECL_REFCOUNTING(VoiceData)
 
-  nsCOMPtr<nsISpeechService> mService;
+  // The nsISpeechService153 or 52 nsISpeechService the voice was added with.
+  nsCOMPtr<nsISupports> mService;
 
   nsString mUri;
 
@@ -138,7 +139,8 @@ class GlobalQueueItem final {
 
 static StaticRefPtr<nsSynthVoiceRegistry> gSynthVoiceRegistry;
 
-NS_IMPL_ISUPPORTS(nsSynthVoiceRegistry, nsISynthVoiceRegistry)
+NS_IMPL_ISUPPORTS(nsSynthVoiceRegistry, nsISynthVoiceRegistry,
+                  nsISynthVoiceRegistry153)
 
 nsSynthVoiceRegistry::nsSynthVoiceRegistry()
     : mSpeechSynthChild(nullptr), mUseGlobalQueue(false), mIsSpeaking(false) {
@@ -232,7 +234,7 @@ void nsSynthVoiceRegistry::RecvRemoveVoice(const nsAString& aUri) {
     return;
   }
 
-  gSynthVoiceRegistry->RemoveVoice(nullptr, aUri);
+  gSynthVoiceRegistry->RemoveVoiceImpl(nullptr, aUri);
 }
 
 void nsSynthVoiceRegistry::RecvAddVoice(const RemoteVoice& aVoice) {
@@ -287,7 +289,7 @@ void nsSynthVoiceRegistry::RecvNotifyVoicesError(const nsAString& aError) {
 }
 
 NS_IMETHODIMP
-nsSynthVoiceRegistry::AddVoice(nsISpeechService* aService,
+nsSynthVoiceRegistry::AddVoice(nsISpeechService153* aService,
                                const nsAString& aUri, const nsAString& aName,
                                const nsAString& aLang, bool aLocalService,
                                bool aQueuesUtterances) {
@@ -307,8 +309,32 @@ nsSynthVoiceRegistry::AddVoice(nsISpeechService* aService,
 }
 
 NS_IMETHODIMP
+nsSynthVoiceRegistry::AddVoice(nsISpeechService* aService,
+                               const nsAString& aUri, const nsAString& aName,
+                               const nsAString& aLang, bool aLocalService,
+                               bool aQueuesUtterances) {
+  if (NS_WARN_IF(XRE_IsContentProcess())) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  return AddVoiceImpl(aService, aUri, aName, aLang, aLocalService,
+                      aQueuesUtterances);
+}
+
+NS_IMETHODIMP
+nsSynthVoiceRegistry::RemoveVoice(nsISpeechService153* aService,
+                                  const nsAString& aUri) {
+  return RemoveVoiceImpl(aService, aUri);
+}
+
+NS_IMETHODIMP
 nsSynthVoiceRegistry::RemoveVoice(nsISpeechService* aService,
                                   const nsAString& aUri) {
+  return RemoveVoiceImpl(aService, aUri);
+}
+
+nsresult nsSynthVoiceRegistry::RemoveVoiceImpl(nsISupports* aService,
+                                               const nsAString& aUri) {
   LOG(LogLevel::Debug, ("nsSynthVoiceRegistry::RemoveVoice uri='{}' ({})",
                         NS_ConvertUTF16toUTF8(aUri).get(),
                         (XRE_IsContentProcess()) ? "child" : "parent"));
@@ -318,7 +344,7 @@ nsSynthVoiceRegistry::RemoveVoice(nsISpeechService* aService,
   if (NS_WARN_IF(!retval)) {
     return NS_ERROR_NOT_AVAILABLE;
   }
-  if (NS_WARN_IF(aService != retval->mService)) {
+  if (NS_WARN_IF(!SameCOMIdentity(aService, retval->mService))) {
     return NS_ERROR_INVALID_ARG;
   }
 
@@ -500,7 +526,7 @@ nsSynthVoiceRegistry::GetVoiceName(const nsAString& aUri, nsAString& aRetval) {
 }
 
 nsresult nsSynthVoiceRegistry::AddVoiceImpl(
-    nsISpeechService* aService, const nsAString& aUri, const nsAString& aName,
+    nsISupports* aService, const nsAString& aUri, const nsAString& aName,
     const nsAString& aLang, bool aLocalService, bool aQueuesUtterances) {
   const bool found = mUriVoiceMap.Contains(aUri);
   if (NS_WARN_IF(found)) {
@@ -778,8 +804,17 @@ void nsSynthVoiceRegistry::SpeakImpl(VoiceData* aVoice, nsSpeechTask* aTask,
 
   aTask->Init();
 
-  if (NS_FAILED(aVoice->mService->Speak(aText, aVoice->mUri, aVolume, aRate,
-                                        aPitch, aTask))) {
+  nsresult rv = NS_ERROR_NOT_AVAILABLE;
+  if (nsCOMPtr<nsISpeechService153> service =
+          do_QueryInterface(aVoice->mService)) {
+    rv = service->Speak(aText, aVoice->mUri, aVolume, aRate, aPitch, aTask);
+  } else if (nsCOMPtr<nsISpeechService> service52 =
+                 do_QueryInterface(aVoice->mService)) {
+    // A service that only implements the 52 interface gets the 52 task.
+    rv = service52->Speak(aText, aVoice->mUri, aVolume, aRate, aPitch, aTask);
+  }
+
+  if (NS_FAILED(rv)) {
     aTask->DispatchError(0, 0);
   }
 }

@@ -85,13 +85,16 @@ function initTemporaryOrigin(principal, createIfNonExistent = true) {
 }
 
 function clearOrigin(principal, persistence) {
-  let request = Services.qms.clearStoragesForPrincipal(principal, persistence);
+  let request = Services.qms.clearStoragesForPrincipal153(
+    principal,
+    persistence
+  );
 
   return request;
 }
 
 function reset() {
-  return Services.qms.reset();
+  return Services.qms.reset153();
 }
 
 async function requestFinished(request) {

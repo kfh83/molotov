@@ -41,7 +41,9 @@ uint32_t LocalStorageManager::GetSiteQuota() {
 }
 
 NS_IMPL_ISUPPORTS(LocalStorageManager, nsIDOMStorageManager,
-                  nsILocalStorageManager)
+                  nsIDOMStorageManager153, nsILocalStorageManager)
+
+NS_IMPL_NSIDOMSTORAGEMANAGER_52_ADAPTER(LocalStorageManager)
 
 LocalStorageManager::LocalStorageManager() : mCaches(8) {
   MOZ_ASSERT(!NextGenLocalStorageEnabled());

@@ -10,7 +10,7 @@ add_task(async () => {
   let win = await BrowserTestUtils.openNewBrowserWindow();
 
   const pm = Cc["@mozilla.org/power/powermanagerservice;1"].getService(
-    Ci.nsIPowerManagerService
+    Ci.nsIPowerManagerService153
   );
 
   is(
@@ -20,7 +20,7 @@ add_task(async () => {
   );
 
   info("aquiring wakelock");
-  const wakelock = pm.newWakeLock("screen", win);
+  const wakelock = pm.newWakeLock153("screen", win);
   isnot(
     pm.getWakeLockState("screen"),
     "unlocked",

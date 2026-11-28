@@ -10,11 +10,17 @@
 #include "mozilla/dom/ContentParent.h"
 #include "mozilla/dom/WindowGlobalParent.h"
 #include "nsIObserverService.h"
+#include "nsITabParent.h"
 
 namespace mozilla::dom {
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowserHost)
   NS_INTERFACE_MAP_ENTRY(nsIRemoteTab)
+  // Firefox 52's nsITabParent, member-less for now like nsIDOMNode: the
+  // nsIRemoteTab pointer (its later rename) serves it.
+  if (aIID.Equals(NS_GET_IID(nsITabParent)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsIRemoteTab*>(this));
+  else
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, RemoteBrowser)
 NS_INTERFACE_MAP_END

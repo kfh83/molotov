@@ -89,6 +89,8 @@ class SpeechTaskChild : public nsSpeechTask {
   explicit SpeechTaskChild(SpeechSynthesisUtterance* aUtterance,
                            bool aShouldResistFingerprinting);
 
+  using nsSpeechTask::Setup;
+
   NS_IMETHOD Setup(nsISpeechTaskCallback* aCallback) override;
 
   void Pause() override;

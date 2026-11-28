@@ -31,7 +31,7 @@ using namespace mozilla;
 
 class SpeechTaskCallback final : public nsISpeechTaskCallback {
  public:
-  SpeechTaskCallback(nsISpeechTask* aTask, NSSpeechSynthesizer* aSynth,
+  SpeechTaskCallback(nsISpeechTask153* aTask, NSSpeechSynthesizer* aSynth,
                      const nsTArray<size_t>& aOffsets);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
@@ -49,7 +49,7 @@ class SpeechTaskCallback final : public nsISpeechTaskCallback {
 
   float GetTimeDurationFromStart();
 
-  nsCOMPtr<nsISpeechTask> mTask;
+  nsCOMPtr<nsISpeechTask153> mTask;
   NSSpeechSynthesizer* mSpeechSynthesizer;
   SpeechDelegate* mDelegate;
   TimeStamp mStartingTime;
@@ -101,7 +101,7 @@ NS_INTERFACE_MAP_END
 NS_IMPL_CYCLE_COLLECTING_ADDREF(SpeechTaskCallback)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(SpeechTaskCallback)
 
-SpeechTaskCallback::SpeechTaskCallback(nsISpeechTask* aTask,
+SpeechTaskCallback::SpeechTaskCallback(nsISpeechTask153* aTask,
                                        NSSpeechSynthesizer* aSynth,
                                        const nsTArray<size_t>& aOffsets)
     : mTask(aTask),
@@ -234,7 +234,7 @@ class RegisterVoicesRunnable final : public Runnable {
 NS_IMETHODIMP
 RegisterVoicesRunnable::Run() {
   nsresult rv;
-  nsCOMPtr<nsISynthVoiceRegistry> registry =
+  nsCOMPtr<nsISynthVoiceRegistry153> registry =
       do_GetService(NS_SYNTHVOICEREGISTRY_CONTRACTID, &rv);
   if (!registry) {
     return rv;
@@ -321,6 +321,7 @@ StaticRefPtr<OSXSpeechSynthesizerService>
 
 NS_INTERFACE_MAP_BEGIN(OSXSpeechSynthesizerService)
   NS_INTERFACE_MAP_ENTRY(nsISpeechService)
+  NS_INTERFACE_MAP_ENTRY(nsISpeechService153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISpeechService)
 NS_INTERFACE_MAP_END
@@ -355,7 +356,7 @@ NS_IMETHODIMP
 OSXSpeechSynthesizerService::Speak(const nsAString& aText,
                                    const nsAString& aUri, float aVolume,
                                    float aRate, float aPitch,
-                                   nsISpeechTask* aTask) {
+                                   nsISpeechTask153* aTask) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   MOZ_ASSERT(StringBeginsWith(aUri, u"urn:moz-tts:osx:"_ns),
@@ -423,6 +424,23 @@ OSXSpeechSynthesizerService::Speak(const nsAString& aText,
   return NS_OK;
 
   NS_OBJC_END_TRY_BLOCK_RETURN(NS_ERROR_FAILURE);
+}
+
+// nsISpeechService (52): the service only does indirect audio.
+NS_IMETHODIMP
+OSXSpeechSynthesizerService::Speak(const nsAString& aText,
+                                   const nsAString& aUri, float aVolume,
+                                   float aRate, float aPitch,
+                                   nsISpeechTask* aTask) {
+  nsCOMPtr<nsISpeechTask153> task = do_QueryInterface(aTask);
+  NS_ENSURE_TRUE(task, NS_ERROR_INVALID_ARG);
+  return Speak(aText, aUri, aVolume, aRate, aPitch, task);
+}
+
+NS_IMETHODIMP
+OSXSpeechSynthesizerService::GetServiceType(SpeechServiceType* aServiceType) {
+  *aServiceType = nsISpeechService::SERVICETYPE_INDIRECT_AUDIO;
+  return NS_OK;
 }
 
 NS_IMETHODIMP

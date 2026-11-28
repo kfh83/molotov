@@ -125,7 +125,7 @@ void GMPContentParent::CloseIfUnused() {
 nsCOMPtr<nsISerialEventTarget> GMPContentParent::GMPEventTarget() {
   if (!mGMPEventTarget) {
     GMP_LOG_DEBUG("GMPContentParent::GMPEventTarget(this={})", fmt::ptr(this));
-    nsCOMPtr<mozIGeckoMediaPluginService> mps =
+    nsCOMPtr<mozIGeckoMediaPluginService153> mps =
         do_GetService("@mozilla.org/gecko-media-plugin-service;1");
     MOZ_ASSERT(mps);
     if (!mps) {

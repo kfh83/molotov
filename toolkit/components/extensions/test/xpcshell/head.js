@@ -413,7 +413,7 @@ async function withHandlingUserInput(extension, fn) {
 function promiseQuotaManagerServiceReset() {
   info("Calling QuotaManagerService.reset to enforce new test storage limits");
   return new Promise(resolve => {
-    Services.qms.reset().callback = resolve;
+    Services.qms.reset153().callback = resolve;
   });
 }
 
@@ -422,7 +422,7 @@ function promiseQuotaManagerServiceClear() {
     "Calling QuotaManagerService.clear to empty the test data and refresh test storage limits"
   );
   return new Promise(resolve => {
-    Services.qms.clear().callback = resolve;
+    Services.qms.clear153().callback = resolve;
   });
 }
 

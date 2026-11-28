@@ -42,7 +42,7 @@ struct TestWebrtcGmpVideoEncoder : public Test {
     mCodecSettings.startBitrate = 200;
     mCodecSettings.maxBitrate = 1000;
 
-    nsCOMPtr<mozIGeckoMediaPluginService> mps =
+    nsCOMPtr<mozIGeckoMediaPluginService153> mps =
         do_GetService("@mozilla.org/gecko-media-plugin-service;1");
     ASSERT_TRUE(mps);
     mps->GetThread(getter_AddRefs(mGmpThread));

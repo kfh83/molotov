@@ -1,7 +1,7 @@
 "use strict";
 
 var pushNotifier = Cc["@mozilla.org/push/Notifier;1"].getService(
-  Ci.nsIPushNotifier
+  Ci.nsIPushNotifier153
 );
 var systemPrincipal = Services.scriptSecurityManager.getSystemPrincipal();
 
@@ -12,7 +12,7 @@ add_task(async function test_notifyWithData() {
   let notifyPromise = promiseObserverNotification(
     PushServiceComponent.pushTopic
   );
-  pushNotifier.notifyPushWithData(
+  pushNotifier.notifyPushWithData153(
     "chrome://notify-test",
     systemPrincipal,
     "" /* messageId */,
@@ -41,7 +41,7 @@ add_task(async function test_empty_notifyWithData() {
   let notifyPromise = promiseObserverNotification(
     PushServiceComponent.pushTopic
   );
-  pushNotifier.notifyPushWithData(
+  pushNotifier.notifyPushWithData153(
     "chrome://notify-test",
     systemPrincipal,
     "" /* messageId */,

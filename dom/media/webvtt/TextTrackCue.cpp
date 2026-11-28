@@ -31,7 +31,7 @@ NS_IMPL_RELEASE_INHERITED(TextTrackCue, DOMEventTargetHelper)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(TextTrackCue)
 NS_INTERFACE_MAP_END_INHERITING(DOMEventTargetHelper)
 
-StaticRefPtr<nsIWebVTTParserWrapper> TextTrackCue::sParserWrapper;
+StaticRefPtr<nsIWebVTTParserWrapper153> TextTrackCue::sParserWrapper;
 
 // Set default value for cue, spec https://w3c.github.io/webvtt/#model-cues
 void TextTrackCue::SetDefaultCueSettings() {
@@ -115,7 +115,7 @@ already_AddRefed<DocumentFragment> TextTrackCue::GetCueAsHTML() {
 
   if (!sParserWrapper) {
     nsresult rv;
-    nsCOMPtr<nsIWebVTTParserWrapper> parserWrapper =
+    nsCOMPtr<nsIWebVTTParserWrapper153> parserWrapper =
         do_CreateInstance(NS_WEBVTTPARSERWRAPPER_CONTRACTID, &rv);
     if (NS_FAILED(rv)) {
       return mDocument->CreateDocumentFragment();

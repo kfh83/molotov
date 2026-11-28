@@ -38,20 +38,27 @@ nsresult GetSubscriptionParams(nsIPushSubscription* aSubscription,
     return NS_OK;
   }
 
-  nsresult rv = aSubscription->GetEndpoint(aEndpoint);
+  // The keys come through the later declaration of the subscription.
+  nsCOMPtr<nsIPushSubscription153> subscription =
+      do_QueryInterface(aSubscription);
+  if (NS_WARN_IF(!subscription)) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  nsresult rv = subscription->GetEndpoint(aEndpoint);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
 
-  rv = aSubscription->GetKey(u"p256dh"_ns, aRawP256dhKey);
+  rv = subscription->GetKey(u"p256dh"_ns, aRawP256dhKey);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
-  rv = aSubscription->GetKey(u"auth"_ns, aAuthSecret);
+  rv = subscription->GetKey(u"auth"_ns, aAuthSecret);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
-  rv = aSubscription->GetKey(u"appServer"_ns, aAppServerKey);
+  rv = subscription->GetKey(u"appServer"_ns, aAppServerKey);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
@@ -257,7 +264,7 @@ class GetSubscriptionRunnable final : public Runnable {
       return NS_OK;
     }
 
-    nsCOMPtr<nsIPushService> service =
+    nsCOMPtr<nsIPushService153> service =
         do_GetService("@mozilla.org/push/Service;1");
     if (NS_WARN_IF(!service)) {
       callback->OnPushSubscriptionError(NS_ERROR_FAILURE);

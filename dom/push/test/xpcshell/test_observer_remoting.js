@@ -1,7 +1,7 @@
 "use strict";
 
 const pushNotifier = Cc["@mozilla.org/push/Notifier;1"].getService(
-  Ci.nsIPushNotifier
+  Ci.nsIPushNotifier153
 );
 
 add_task(async function test_observer_remoting() {
@@ -92,8 +92,8 @@ var waitForNotifierObservers = async function (
   let data = new TextEncoder().encode(text);
 
   if (shouldNotify) {
-    pushNotifier.notifyPushWithData(scope, principal, "", data);
-    pushNotifier.notifySubscriptionChange(scope, principal);
+    pushNotifier.notifyPushWithData153(scope, principal, "", data);
+    pushNotifier.notifySubscriptionChange153(scope, principal);
     pushNotifier.notifySubscriptionModified(scope, principal);
   }
 

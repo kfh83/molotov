@@ -30,7 +30,7 @@ class nsFakeSynthServices : public nsIObserver {
 
   void Init();
 
-  nsCOMPtr<nsISpeechService> mSynthService;
+  nsCOMPtr<nsISpeechService153> mSynthService;
 
   static StaticRefPtr<nsFakeSynthServices> sSingleton;
 };

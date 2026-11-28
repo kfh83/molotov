@@ -8,6 +8,8 @@ XPIDL_SOURCES += [
 
 XPIDL_MODULE = "peerconnection"
 
+XPCSHELL_TESTS_MANIFESTS += ["test/xpcshell/xpcshell.toml"]
+
 SOURCES += [
     "MediaModule.cpp",
 ]

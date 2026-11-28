@@ -20,6 +20,7 @@
 #include "mozilla/dom/PBackgroundSessionStorageCache.h"
 #include "mozilla/dom/PBackgroundSessionStorageManager.h"
 #include "mozilla/dom/PermissionMessageUtils.h"
+#include "mozilla/dom/Storage.h"
 #include "mozilla/dom/WindowGlobalParent.h"
 #include "mozilla/ipc/BackgroundChild.h"
 #include "mozilla/ipc/BackgroundParent.h"
@@ -244,14 +245,17 @@ SessionStorageManagerBase::GetOriginRecord(
 }
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(SessionStorageManager)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMSessionStorageManager)
   NS_INTERFACE_MAP_ENTRY(nsIDOMStorageManager)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMStorageManager153)
   NS_INTERFACE_MAP_ENTRY(nsIDOMSessionStorageManager)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTION(SessionStorageManager, mBrowsingContext)
 NS_IMPL_CYCLE_COLLECTING_ADDREF(SessionStorageManager)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(SessionStorageManager)
+
+NS_IMPL_NSIDOMSTORAGEMANAGER_52_ADAPTER(SessionStorageManager)
 
 SessionStorageManager::SessionStorageManager(
     RefPtr<BrowsingContext> aBrowsingContext)

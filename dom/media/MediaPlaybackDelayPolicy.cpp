@@ -135,7 +135,7 @@ ResumeDelayedPlaybackAgent::ResumePlayDelegate::WindowAudioCaptureChanged(
 NS_IMETHODIMP
 ResumeDelayedPlaybackAgent::ResumePlayDelegate::WindowSuspendChanged(
     SuspendTypes aSuspend) {
-  if (aSuspend == nsISuspendedTypes::NONE_SUSPENDED) {
+  if (aSuspend == nsISuspendedTypes153::NONE_SUSPENDED) {
     mPromise.ResolveIfExists(true, __func__);
     Clear();
   }

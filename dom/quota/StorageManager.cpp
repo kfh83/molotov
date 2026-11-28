@@ -198,7 +198,7 @@ class PersistentStoragePermissionRequest final
 };
 
 nsresult Estimate(nsIPrincipal* aPrincipal, nsIQuotaCallback* aCallback,
-                  nsIQuotaRequest** aRequest) {
+                  nsIQuotaRequest153** aRequest) {
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(aCallback);
   MOZ_ASSERT(aRequest);
@@ -212,12 +212,12 @@ nsresult Estimate(nsIPrincipal* aPrincipal, nsIQuotaCallback* aCallback,
   // reality and bug 1305665 tracks our plan to eliminate our use of groups for
   // this.
 
-  nsCOMPtr<nsIQuotaManagerService> qms = QuotaManagerService::GetOrCreate();
+  nsCOMPtr<nsIQuotaManagerService153> qms = QuotaManagerService::GetOrCreate();
   if (NS_WARN_IF(!qms)) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIQuotaRequest> request;
+  nsCOMPtr<nsIQuotaRequest153> request;
   nsresult rv = qms->Estimate(aPrincipal, getter_AddRefs(request));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -230,17 +230,17 @@ nsresult Estimate(nsIPrincipal* aPrincipal, nsIQuotaCallback* aCallback,
 };
 
 nsresult Persisted(nsIPrincipal* aPrincipal, nsIQuotaCallback* aCallback,
-                   nsIQuotaRequest** aRequest) {
+                   nsIQuotaRequest153** aRequest) {
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(aCallback);
   MOZ_ASSERT(aRequest);
 
-  nsCOMPtr<nsIQuotaManagerService> qms = QuotaManagerService::GetOrCreate();
+  nsCOMPtr<nsIQuotaManagerService153> qms = QuotaManagerService::GetOrCreate();
   if (NS_WARN_IF(!qms)) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIQuotaRequest> request;
+  nsCOMPtr<nsIQuotaRequest153> request;
   nsresult rv = qms->Persisted(aPrincipal, getter_AddRefs(request));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -309,7 +309,7 @@ already_AddRefed<Promise> ExecuteOpOnMainOrWorkerThread(
         RefPtr<RequestResolver> resolver =
             new RequestResolver(RequestResolver::Type::Persisted, promise);
 
-        RefPtr<nsIQuotaRequest> request;
+        RefPtr<nsIQuotaRequest153> request;
         aRv = Persisted(principal, resolver, getter_AddRefs(request));
 
         break;
@@ -335,7 +335,7 @@ already_AddRefed<Promise> ExecuteOpOnMainOrWorkerThread(
         RefPtr<RequestResolver> resolver =
             new RequestResolver(RequestResolver::Type::Estimate, promise);
 
-        RefPtr<nsIQuotaRequest> request;
+        RefPtr<nsIQuotaRequest153> request;
         aRv = Estimate(principal, resolver, getter_AddRefs(request));
 
         break;
@@ -528,8 +528,14 @@ nsresult RequestResolver::OnCompleteInternal(nsIQuotaRequest* aRequest) {
     return resultCode;
   }
 
+  // The result is part of the later declaration of the request.
+  nsCOMPtr<nsIQuotaRequest153> request = do_QueryInterface(aRequest);
+  if (NS_WARN_IF(!request)) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
   nsCOMPtr<nsIVariant> result;
-  rv = aRequest->GetResult(getter_AddRefs(result));
+  rv = request->GetResult(getter_AddRefs(result));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
@@ -619,7 +625,7 @@ bool EstimateWorkerMainThreadRunnable::MainThreadRun() {
   RefPtr<RequestResolver> resolver =
       new RequestResolver(RequestResolver::Type::Estimate, mProxy);
 
-  RefPtr<nsIQuotaRequest> request;
+  RefPtr<nsIQuotaRequest153> request;
   nsresult rv = Estimate(principal, resolver, getter_AddRefs(request));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return false;
@@ -646,7 +652,7 @@ bool PersistedWorkerMainThreadRunnable::MainThreadRun() {
   RefPtr<RequestResolver> resolver =
       new RequestResolver(RequestResolver::Type::Persisted, mProxy);
 
-  RefPtr<nsIQuotaRequest> request;
+  RefPtr<nsIQuotaRequest153> request;
   nsresult rv = Persisted(principal, resolver, getter_AddRefs(request));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return false;
@@ -687,7 +693,7 @@ PersistentStoragePermissionRequest::Cancel() {
   RefPtr<RequestResolver> resolver =
       new RequestResolver(RequestResolver::Type::Persisted, mPromise);
 
-  RefPtr<nsIQuotaRequest> request;
+  RefPtr<nsIQuotaRequest153> request;
 
   return Persisted(mPrincipal, resolver, getter_AddRefs(request));
 }
@@ -699,12 +705,12 @@ PersistentStoragePermissionRequest::Allow(JS::Handle<JS::Value> aChoices) {
   RefPtr<RequestResolver> resolver =
       new RequestResolver(RequestResolver::Type::Persist, mPromise);
 
-  nsCOMPtr<nsIQuotaManagerService> qms = QuotaManagerService::GetOrCreate();
+  nsCOMPtr<nsIQuotaManagerService153> qms = QuotaManagerService::GetOrCreate();
   if (NS_WARN_IF(!qms)) {
     return NS_ERROR_FAILURE;
   }
 
-  RefPtr<nsIQuotaRequest> request;
+  RefPtr<nsIQuotaRequest153> request;
 
   nsresult rv = qms->Persist(mPrincipal, getter_AddRefs(request));
   if (NS_WARN_IF(NS_FAILED(rv))) {

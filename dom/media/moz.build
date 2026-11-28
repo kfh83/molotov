@@ -108,6 +108,8 @@ MOCHITEST_MANIFESTS += [
 
 MOCHITEST_CHROME_MANIFESTS += ["test/chrome/chrome.toml"]
 
+XPCSHELL_TESTS_MANIFESTS += ["test/xpcshell/xpcshell.toml"]
+
 BROWSER_CHROME_MANIFESTS += [
     "mediacontrol/tests/browser/browser.toml",
     "mediasession/test/browser.toml",

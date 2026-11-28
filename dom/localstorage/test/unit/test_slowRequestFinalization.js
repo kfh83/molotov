@@ -30,7 +30,7 @@ add_task(
     info("Clearing");
 
     {
-      const request = Services.qms.clear();
+      const request = Services.qms.clear153();
       await QuotaUtils.requestFinished(request);
     }
 
@@ -53,7 +53,7 @@ add_task(
     info("Starting origin clearing");
 
     const clearPromise = (async function () {
-      const request = Services.qms.clearStoragesForPrincipal(principal);
+      const request = Services.qms.clearStoragesForPrincipal153(principal);
       const promise = QuotaUtils.requestFinished(request);
       return promise;
     })();
@@ -93,7 +93,7 @@ add_task(
     info("Clearing");
 
     {
-      const request = Services.qms.clear();
+      const request = Services.qms.clear153();
       await QuotaUtils.requestFinished(request);
     }
 
@@ -116,7 +116,7 @@ add_task(
     info("Starting origin clearing");
 
     const clearPromise = (async function () {
-      const request = Services.qms.clearStoragesForPrincipal(principal);
+      const request = Services.qms.clearStoragesForPrincipal153(principal);
       const promise = QuotaUtils.requestFinished(request);
       return promise;
     })();

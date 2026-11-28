@@ -24,7 +24,8 @@ namespace mozilla::dom::power {
 
 using namespace hal;
 
-NS_IMPL_ISUPPORTS(PowerManagerService, nsIPowerManagerService)
+NS_IMPL_ISUPPORTS(PowerManagerService, nsIPowerManagerService,
+                  nsIPowerManagerService153)
 
 /* static */
 StaticRefPtr<PowerManagerService> PowerManagerService::sSingleton;
@@ -128,6 +129,32 @@ PowerManagerService::NewWakeLock(const nsAString& aTopic,
       NewWakeLock(aTopic, nsPIDOMWindowInner::From(aWindow), rv);
   if (rv.Failed()) {
     return rv.StealNSResult();
+  }
+
+  wakelock.forget(aWakeLock);
+  return NS_OK;
+}
+
+// nsIPowerManagerService (52) powerOff/reboot/restart drove the Gonk HAL
+// (hal::PowerOff, hal::Reboot, the force-quit watchdog), which no longer
+// exists.
+NS_IMETHODIMP
+PowerManagerService::PowerOff() { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+PowerManagerService::Reboot() { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+PowerManagerService::Restart() { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+PowerManagerService::NewWakeLock(const nsAString& aTopic,
+                                 mozIDOMWindow* aWindow,
+                                 nsISupports** aWakeLock) {
+  nsCOMPtr<nsIWakeLock> wakelock;
+  nsresult rv = NewWakeLock(aTopic, aWindow, getter_AddRefs(wakelock));
+  if (NS_FAILED(rv)) {
+    return rv;
   }
 
   wakelock.forget(aWakeLock);

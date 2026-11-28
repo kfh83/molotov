@@ -20,10 +20,18 @@ class ContentParent;
 namespace power {
 
 class PowerManagerService : public nsIPowerManagerService,
+                            public nsIPowerManagerService153,
                             public hal::WakeLockObserver {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPOWERMANAGERSERVICE
+  NS_DECL_NSIPOWERMANAGERSERVICE153
+  // nsIPowerManagerService (52) members the 153 interface lacks or declares
+  // differently; the wake lock listener members serve both interfaces.
+  NS_IMETHOD PowerOff() override;
+  NS_IMETHOD Reboot() override;
+  NS_IMETHOD Restart() override;
+  NS_IMETHOD NewWakeLock(const nsAString& aTopic, mozIDOMWindow* aWindow,
+                         nsISupports** aWakeLock) override;
 
   PowerManagerService() = default;
 

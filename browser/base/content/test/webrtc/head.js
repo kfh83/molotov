@@ -8,8 +8,8 @@ const PREF_VIDEO_LOOPBACK = "media.video_loopback_dev";
 const PREF_FAKE_STREAMS = "media.navigator.streams.fake";
 const PREF_FOCUS_SOURCE = "media.getusermedia.window.focus_source.enabled";
 
-const STATE_CAPTURE_ENABLED = Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED;
-const STATE_CAPTURE_DISABLED = Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED;
+const STATE_CAPTURE_ENABLED = Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED;
+const STATE_CAPTURE_DISABLED = Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED;
 
 const ALLOW_SILENCING_NOTIFICATIONS = Services.prefs.getBoolPref(
   "privacy.webrtc.allowSilencingNotifications",
@@ -483,25 +483,25 @@ async function getMediaCaptureState() {
 
   function combine(x, y) {
     if (
-      x == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED ||
-      y == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED
+      x == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED ||
+      y == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED
     ) {
-      return Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED;
+      return Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED;
     }
     if (
-      x == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED ||
-      y == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED
+      x == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED ||
+      y == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED
     ) {
-      return Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED;
+      return Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED;
     }
-    return Ci.nsIMediaManagerService.STATE_NOCAPTURE;
+    return Ci.nsIMediaManagerService153.STATE_NOCAPTURE;
   }
 
-  let video = Ci.nsIMediaManagerService.STATE_NOCAPTURE;
-  let audio = Ci.nsIMediaManagerService.STATE_NOCAPTURE;
-  let screen = Ci.nsIMediaManagerService.STATE_NOCAPTURE;
-  let window = Ci.nsIMediaManagerService.STATE_NOCAPTURE;
-  let browser = Ci.nsIMediaManagerService.STATE_NOCAPTURE;
+  let video = Ci.nsIMediaManagerService153.STATE_NOCAPTURE;
+  let audio = Ci.nsIMediaManagerService153.STATE_NOCAPTURE;
+  let screen = Ci.nsIMediaManagerService153.STATE_NOCAPTURE;
+  let window = Ci.nsIMediaManagerService153.STATE_NOCAPTURE;
+  let browser = Ci.nsIMediaManagerService153.STATE_NOCAPTURE;
 
   for (let bc of gatherBrowsingContexts(
     gBrowser.selectedBrowser.browsingContext
@@ -509,7 +509,7 @@ async function getMediaCaptureState() {
     let state = await SpecialPowers.spawn(bc, [], async function () {
       let mediaManagerService = Cc[
         "@mozilla.org/mediaManagerService;1"
-      ].getService(Ci.nsIMediaManagerService);
+      ].getService(Ci.nsIMediaManagerService153);
 
       let hasCamera = {};
       let hasMicrophone = {};
@@ -517,7 +517,7 @@ async function getMediaCaptureState() {
       let hasWindowShare = {};
       let hasBrowserShare = {};
       let devices = {};
-      mediaManagerService.mediaCaptureWindowState(
+      mediaManagerService.mediaCaptureWindowState153(
         content,
         hasCamera,
         hasMicrophone,
@@ -546,18 +546,18 @@ async function getMediaCaptureState() {
 
   let result = {};
 
-  if (video != Ci.nsIMediaManagerService.STATE_NOCAPTURE) {
+  if (video != Ci.nsIMediaManagerService153.STATE_NOCAPTURE) {
     result.video = true;
   }
-  if (audio != Ci.nsIMediaManagerService.STATE_NOCAPTURE) {
+  if (audio != Ci.nsIMediaManagerService153.STATE_NOCAPTURE) {
     result.audio = true;
   }
 
-  if (screen != Ci.nsIMediaManagerService.STATE_NOCAPTURE) {
+  if (screen != Ci.nsIMediaManagerService153.STATE_NOCAPTURE) {
     result.screen = "Screen";
-  } else if (window != Ci.nsIMediaManagerService.STATE_NOCAPTURE) {
+  } else if (window != Ci.nsIMediaManagerService153.STATE_NOCAPTURE) {
     result.window = true;
-  } else if (browser != Ci.nsIMediaManagerService.STATE_NOCAPTURE) {
+  } else if (browser != Ci.nsIMediaManagerService153.STATE_NOCAPTURE) {
     result.browserwindow = true;
   }
 

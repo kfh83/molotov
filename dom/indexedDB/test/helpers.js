@@ -37,7 +37,7 @@ function executeSoon(aFun) {
 function clearAllDatabases(callback) {
   let qms = SpecialPowers.Services.qms;
   let principal = SpecialPowers.wrap(document).effectiveStoragePrincipal;
-  let request = qms.clearStoragesForPrincipal(principal);
+  let request = qms.clearStoragesForPrincipal153(principal);
   let cb = SpecialPowers.wrapCallback(callback);
   request.callback = cb;
 }

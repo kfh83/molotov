@@ -111,7 +111,7 @@ function* testSteps() {
 
   let usageBeforeMaintenance;
 
-  Services.qms.getUsageForPrincipal(principal, request => {
+  Services.qms.getUsageForPrincipal153(principal, request => {
     let usage = request.result.usage;
     ok(usage > 0, "Usage is non-zero");
     usageBeforeMaintenance = usage;
@@ -143,7 +143,7 @@ function* testSteps() {
 
   let usageAfterMaintenance;
 
-  Services.qms.getUsageForPrincipal(principal, request => {
+  Services.qms.getUsageForPrincipal153(principal, request => {
     let usage = request.result.usage;
     ok(usage > 0, "Usage is non-zero");
     usageAfterMaintenance = usage;

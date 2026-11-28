@@ -63,7 +63,7 @@ add_test(function test_subscribeWithKey_error() {
   do_test_pending();
 
   let invalidKey = [0, 1];
-  PushServiceComponent.subscribeWithKey(
+  PushServiceComponent.subscribeWithKey153(
     "https://example.com/sub-key/invalid",
     Services.scriptSecurityManager.getSystemPrincipal(),
     invalidKey,
@@ -90,7 +90,7 @@ add_test(function test_subscribeWithKey_success() {
 
   generateKey().then(
     key => {
-      PushServiceComponent.subscribeWithKey(
+      PushServiceComponent.subscribeWithKey153(
         "https://example.com/sub-key/ok",
         Services.scriptSecurityManager.getSystemPrincipal(),
         key,
@@ -116,7 +116,7 @@ add_test(function test_subscribeWithKey_conflict() {
 
   generateKey().then(
     differentKey => {
-      PushServiceComponent.subscribeWithKey(
+      PushServiceComponent.subscribeWithKey153(
         "https://example.com/sub-key/ok",
         Services.scriptSecurityManager.getSystemPrincipal(),
         differentKey,

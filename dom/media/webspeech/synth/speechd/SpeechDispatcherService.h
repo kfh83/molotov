@@ -21,13 +21,15 @@ class SpeechDispatcherCallback;
 class SpeechDispatcherVoice;
 
 class SpeechDispatcherService final : public nsIObserver,
-                                      public nsISpeechService {
+                                      public nsISpeechService,
+                                      public nsISpeechService153 {
   friend class SpeechDispatcherCallback;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIOBSERVER
   NS_DECL_NSISPEECHSERVICE
+  NS_DECL_NSISPEECHSERVICE153
 
   SpeechDispatcherService();
 

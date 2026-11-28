@@ -33,13 +33,13 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=782211
     var notificationsCreated = [];
 
     let notificationStorage = Cc[NOTIFICATION_STORAGE_CONTRACT_ID].getService(
-      Ci.nsINotificationStorage
+      Ci.nsINotificationStorage153
     );
 
     const storageGet = (origin) => {
       const { promise, resolve } = Promise.withResolvers();
       const scope = new URL("/tests/dom/notification/test/mochitest/", origin).toString();
-      notificationStorage.get(origin, scope, "", notifications => {
+      notificationStorage.get153(origin, scope, "", notifications => {
         resolve(notifications.map(({ id }) => id));
       });
       return promise;

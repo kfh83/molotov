@@ -50,7 +50,7 @@ async function testSecondaryCacheValidity() {
   info("Clearing storage");
 
   {
-    const request = Services.qms.clear();
+    const request = Services.qms.clear153();
     await QuotaUtils.requestFinished(request);
   }
 
@@ -101,7 +101,7 @@ async function testSecondaryCacheValidity() {
   info("Shutting down storage");
 
   {
-    const request = Services.qms.reset();
+    const request = Services.qms.reset153();
     await QuotaUtils.requestFinished(request);
   }
 

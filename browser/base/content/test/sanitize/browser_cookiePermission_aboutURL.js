@@ -55,7 +55,7 @@ for (let itemsToClear of prefs) {
         "about:newtab"
       );
     await new Promise(aResolve => {
-      let req = Services.qms.clearStoragesForPrincipal(principal);
+      let req = Services.qms.clearStoragesForPrincipal153(principal);
       req.callback = () => {
         aResolve();
       };
@@ -100,7 +100,7 @@ for (let itemsToClear of prefs) {
         "about:newtab"
       );
     await new Promise(aResolve => {
-      let req = Services.qms.clearStoragesForPrincipal(principal);
+      let req = Services.qms.clearStoragesForPrincipal153(principal);
       req.callback = () => {
         aResolve();
       };

@@ -215,11 +215,11 @@ async function noGum() {
   }
   const mediaManagerService = Cc[
     "@mozilla.org/mediaManagerService;1"
-  ].getService(Ci.nsIMediaManagerService);
+  ].getService(Ci.nsIMediaManagerService153);
 
   const hasCamera = {};
   const hasMicrophone = {};
-  mediaManagerService.mediaCaptureWindowState(
+  mediaManagerService.mediaCaptureWindowState153(
     window,
     hasCamera,
     hasMicrophone,

@@ -18,12 +18,26 @@ namespace mozilla::dom {
 class AudioPlaybackConfig;
 
 /* Header file */
-class AudioChannelAgent : public nsIAudioChannelAgent {
+class AudioChannelAgent : public nsIAudioChannelAgent,
+                          public nsIAudioChannelAgent153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSIAUDIOCHANNELAGENT
+  NS_DECL_NSIAUDIOCHANNELAGENT153
 
-  NS_DECL_CYCLE_COLLECTION_CLASS(AudioChannelAgent)
+  // nsIAudioChannelAgent (52) members whose signature differs from the
+  // nsIAudioChannelAgent153 ones; NotifyStoppedPlaying and
+  // NotifyStartedAudible serve both interfaces.
+  NS_IMETHOD GetAudioChannelType(int32_t* aAudioChannelType) override;
+  NS_IMETHOD Init(mozIDOMWindow* aWindow, int32_t aChannelType,
+                  nsIAudioChannelAgentCallback* aCallback) override;
+  NS_IMETHOD InitWithWeakCallback(
+      mozIDOMWindow* aWindow, int32_t aChannelType,
+      nsIAudioChannelAgentCallback* aCallback) override;
+  NS_IMETHOD NotifyStartedPlaying(AudioPlaybackConfig* aConfig,
+                                  uint8_t aAudible) override;
+
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(AudioChannelAgent,
+                                           nsIAudioChannelAgent)
 
   AudioChannelAgent();
 
@@ -58,6 +72,11 @@ class AudioChannelAgent : public nsIAudioChannelAgent {
   nsresult InitInternal(nsPIDOMWindowInner* aWindow,
                         nsIAudioChannelAgentCallback* aCallback,
                         bool aUseWeakRef);
+  // nsIAudioChannelAgent (52) init: validates and records the channel type.
+  nsresult InitWithChannelType(nsPIDOMWindowInner* aWindow,
+                               int32_t aChannelType,
+                               nsIAudioChannelAgentCallback* aCallback,
+                               bool aUseWeakRef);
 
   void Shutdown();
 
@@ -68,6 +87,9 @@ class AudioChannelAgent : public nsIAudioChannelAgent {
 
   nsWeakPtr mWeakCallback;
 
+  // nsIAudioChannelAgent::AUDIO_AGENT_CHANNEL_* given to the 52 init() (or
+  // AUDIO_AGENT_CHANNEL_NORMAL after a 153 init()).
+  int32_t mAudioChannelType;
   uint64_t mInnerWindowID;
   bool mIsRegToService;
 };

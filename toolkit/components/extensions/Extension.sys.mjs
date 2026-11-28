@@ -616,14 +616,14 @@ var ExtensionAddonObserver = {
 
       // Clear any IndexedDB and Cache API storage created by the extension.
       // If LSNG is enabled, this also clears localStorage.
-      Services.qms.clearStoragesForPrincipal(principal);
+      Services.qms.clearStoragesForPrincipal153(principal);
 
       // Clear any storage.local data stored in the IDBBackend.
       let storagePrincipal =
         Services.scriptSecurityManager.createContentPrincipal(baseURI, {
           userContextId: WEBEXT_STORAGE_USER_CONTEXT_ID,
         });
-      Services.qms.clearStoragesForPrincipal(storagePrincipal);
+      Services.qms.clearStoragesForPrincipal153(storagePrincipal);
 
       lazy.ExtensionStorageIDB.clearMigratedExtensionPref(addonId);
 
@@ -631,7 +631,7 @@ var ExtensionAddonObserver = {
       // the old API.
       if (!Services.domStorageManager.nextGenLocalStorageEnabled) {
         // Clear localStorage created by the extension
-        let storage = Services.domStorageManager.getStorage(
+        let storage = Services.domStorageManager.getStorage153(
           null,
           principal,
           principal

@@ -23,6 +23,7 @@
 #include "mozilla/dom/PBackgroundLSSharedTypes.h"
 #include "mozilla/dom/PBackgroundLSSimpleRequest.h"
 #include "mozilla/dom/Promise.h"
+#include "mozilla/dom/Storage.h"
 #include "mozilla/dom/quota/PrincipalUtils.h"
 #include "mozilla/dom/quota/PromiseUtils.h"
 #include "mozilla/ipc/BackgroundChild.h"
@@ -187,7 +188,9 @@ LocalStorageManager2::LocalStorageManager2() {
 LocalStorageManager2::~LocalStorageManager2() { MOZ_ASSERT(NS_IsMainThread()); }
 
 NS_IMPL_ISUPPORTS(LocalStorageManager2, nsIDOMStorageManager,
-                  nsILocalStorageManager)
+                  nsIDOMStorageManager153, nsILocalStorageManager)
+
+NS_IMPL_NSIDOMSTORAGEMANAGER_52_ADAPTER(LocalStorageManager2)
 
 NS_IMETHODIMP
 LocalStorageManager2::PrecacheStorage(nsIPrincipal* aPrincipal,

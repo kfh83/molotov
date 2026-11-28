@@ -56,7 +56,7 @@ async function _qm_requestFinished(request) {
 
 async function qm_reset_storage() {
   return new Promise(resolve => {
-    let request = Services.qms.reset();
+    let request = Services.qms.reset153();
     request.callback = resolve;
   });
 }
@@ -65,7 +65,7 @@ async function get_qm_origin_usage(origin) {
   return new Promise(resolve => {
     const principal =
       Services.scriptSecurityManager.createContentPrincipalFromOrigin(origin);
-    Services.qms.getUsageForPrincipal(principal, request => {
+    Services.qms.getUsageForPrincipal153(principal, request => {
       info(`QM says usage of ${origin} is ${request.result.usage}`);
       resolve(request.result.usage);
     });

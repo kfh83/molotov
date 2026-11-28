@@ -44,6 +44,7 @@
 #include "nsDebug.h"
 #include "nsError.h"
 #include "nsIObserverService.h"
+#include "nsIQuotaCallbacks.h"
 #include "nsIPrincipal.h"
 #include "nsIUserIdleService.h"
 #include "nsServiceManagerUtils.h"
@@ -161,7 +162,8 @@ struct ResponseTypeTraits<OriginUsageMetadataArrayResponse> {
     if (originUsages.IsEmpty()) {
       variant->SetAsEmptyArray();
     } else {
-      nsTArray<RefPtr<UsageResult>> usageResults(originUsages.Length());
+      nsTArray<RefPtr<nsIQuotaUsageResult153>> usageResults(
+          originUsages.Length());
 
       for (const auto& originUsage : originUsages) {
         usageResults.AppendElement(MakeRefPtr<UsageResult>(
@@ -169,9 +171,10 @@ struct ResponseTypeTraits<OriginUsageMetadataArrayResponse> {
             originUsage.mLastAccessTime));
       }
 
-      variant->SetAsArray(
-          nsIDataType::VTYPE_INTERFACE_IS, &NS_GET_IID(nsIQuotaUsageResult),
-          usageResults.Length(), static_cast<void*>(usageResults.Elements()));
+      variant->SetAsArray(nsIDataType::VTYPE_INTERFACE_IS,
+                          &NS_GET_IID(nsIQuotaUsageResult153),
+                          usageResults.Length(),
+                          static_cast<void*>(usageResults.Elements()));
     }
 
     return variant;
@@ -187,13 +190,34 @@ struct ResponseTypeTraits<UsageInfoResponse> {
         new OriginUsageResult(aResponse.get_UsageInfo());
 
     auto variant = MakeRefPtr<nsVariant>();
-    variant->SetAsInterface(NS_GET_IID(nsIQuotaOriginUsageResult), result);
+    variant->SetAsInterface(
+        NS_GET_IID(nsIQuotaOriginUsageResult153),
+        static_cast<nsIQuotaOriginUsageResult153*>(result.get()));
 
     return variant;
   }
 };
 
-template <typename RequestType, typename PromiseType, typename ResponseType>
+// nsIQuotaManagerService.getUsageForPrincipal (the earlier declaration)
+// reports the origin usage through nsIQuotaOriginUsageResult.
+struct LegacyUsageInfoResponseTraits {
+  static constexpr auto kType = UsageInfoResponse::TUsageInfo;
+
+  static RefPtr<nsVariant> CreateVariant(const UsageInfoResponse& aResponse) {
+    RefPtr<OriginUsageResult> result =
+        new OriginUsageResult(aResponse.get_UsageInfo());
+
+    auto variant = MakeRefPtr<nsVariant>();
+    variant->SetAsInterface(
+        NS_GET_IID(nsIQuotaOriginUsageResult),
+        static_cast<nsIQuotaOriginUsageResult*>(result.get()));
+
+    return variant;
+  }
+};
+
+template <typename RequestType, typename PromiseType, typename ResponseType,
+          typename Traits = ResponseTypeTraits<ResponseType>>
 class ResponsePromiseResolveOrRejectCallback {
  public:
   explicit ResponsePromiseResolveOrRejectCallback(RefPtr<RequestType> aRequest)
@@ -208,9 +232,8 @@ class ResponsePromiseResolveOrRejectCallback {
           mRequest->SetError(response.get_nsresult());
           break;
 
-        case ResponseTypeTraits<ResponseType>::kType: {
-          RefPtr<nsVariant> variant =
-              ResponseTypeTraits<ResponseType>::CreateVariant(response);
+        case Traits::kType: {
+          RefPtr<nsVariant> variant = Traits::CreateVariant(response);
 
           if (variant) {
             mRequest->SetResult(variant);
@@ -248,6 +271,83 @@ using OriginUsageMetadataArrayResponsePromiseResolveOrRejectCallback =
 using UsageInfoResponsePromiseResolveOrRejectCallback =
     ResponsePromiseResolveOrRejectCallback<
         UsageRequest, UsageInfoResponsePromise, UsageInfoResponse>;
+using LegacyUsageInfoResponsePromiseResolveOrRejectCallback =
+    ResponsePromiseResolveOrRejectCallback<UsageRequest,
+                                           UsageInfoResponsePromise,
+                                           UsageInfoResponse,
+                                           LegacyUsageInfoResponseTraits>;
+
+// Completes a group usage request of nsIQuotaManagerService.
+// getUsageForPrincipal (the earlier declaration) with the group usage and
+// limit that nsIQuotaManagerService153.estimate reports.
+class GroupUsageCallback final : public nsIQuotaCallback {
+  RefPtr<UsageRequest> mUsageRequest;
+
+ public:
+  explicit GroupUsageCallback(UsageRequest* aUsageRequest)
+      : mUsageRequest(aUsageRequest) {
+    MOZ_ASSERT(aUsageRequest);
+  }
+
+  NS_DECL_ISUPPORTS
+
+  NS_IMETHOD OnComplete(nsIQuotaRequest* aRequest) override {
+    MOZ_ASSERT(NS_IsMainThread());
+    MOZ_ASSERT(aRequest);
+
+    nsresult rv = Complete(aRequest);
+    if (NS_FAILED(rv)) {
+      mUsageRequest->SetError(rv);
+    }
+
+    mUsageRequest = nullptr;
+    return NS_OK;
+  }
+
+ private:
+  ~GroupUsageCallback() = default;
+
+  nsresult Complete(nsIQuotaRequest* aRequest) {
+    nsCOMPtr<nsIQuotaRequest153> request = do_QueryInterface(aRequest);
+    QM_TRY(OkIf(request), NS_ERROR_UNEXPECTED);
+
+    nsresult resultCode;
+    QM_TRY(MOZ_TO_RESULT(request->GetResultCode(&resultCode)));
+    QM_TRY(MOZ_TO_RESULT(resultCode));
+
+    nsCOMPtr<nsIVariant> result;
+    QM_TRY(MOZ_TO_RESULT(request->GetResult(getter_AddRefs(result))));
+
+    nsID* iid;
+    nsCOMPtr<nsISupports> supports;
+    QM_TRY(MOZ_TO_RESULT(
+        result->GetAsInterface(&iid, getter_AddRefs(supports))));
+    free(iid);
+
+    nsCOMPtr<nsIQuotaEstimateResult> estimateResult =
+        do_QueryInterface(supports);
+    QM_TRY(OkIf(estimateResult), NS_ERROR_UNEXPECTED);
+
+    uint64_t usage;
+    QM_TRY(MOZ_TO_RESULT(estimateResult->GetUsage(&usage)));
+
+    uint64_t limit;
+    QM_TRY(MOZ_TO_RESULT(estimateResult->GetLimit(&limit)));
+
+    RefPtr<OriginUsageResult> originUsageResult = new OriginUsageResult(
+        UsageInfo{DatabaseUsageType(Some(usage))}, limit);
+
+    auto variant = MakeRefPtr<nsVariant>();
+    variant->SetAsInterface(
+        NS_GET_IID(nsIQuotaOriginUsageResult),
+        static_cast<nsIQuotaOriginUsageResult*>(originUsageResult.get()));
+
+    mUsageRequest->SetResult(variant);
+    return NS_OK;
+  }
+};
+
+NS_IMPL_ISUPPORTS(GroupUsageCallback, nsIQuotaCallback)
 
 }  // namespace
 
@@ -509,10 +609,11 @@ void QuotaManagerService::RemoveIdleObserver() {
 NS_IMPL_ADDREF(QuotaManagerService)
 NS_IMPL_RELEASE_WITH_DESTROY(QuotaManagerService, Destroy())
 NS_IMPL_QUERY_INTERFACE(QuotaManagerService, nsIQuotaManagerService,
+                        nsIQuotaManagerService153,
                         nsIQuotaManagerServiceInternal, nsIObserver)
 
 NS_IMETHODIMP
-QuotaManagerService::StorageName(nsIQuotaRequest** _retval) {
+QuotaManagerService::StorageName(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -536,7 +637,7 @@ QuotaManagerService::StorageName(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
-QuotaManagerService::StorageInitialized(nsIQuotaRequest** _retval) {
+QuotaManagerService::StorageInitialized(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -557,7 +658,8 @@ QuotaManagerService::StorageInitialized(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
-QuotaManagerService::PersistentStorageInitialized(nsIQuotaRequest** _retval) {
+QuotaManagerService::PersistentStorageInitialized(
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -578,7 +680,8 @@ QuotaManagerService::PersistentStorageInitialized(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
-QuotaManagerService::TemporaryStorageInitialized(nsIQuotaRequest** _retval) {
+QuotaManagerService::TemporaryStorageInitialized(
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -600,7 +703,7 @@ QuotaManagerService::TemporaryStorageInitialized(nsIQuotaRequest** _retval) {
 
 NS_IMETHODIMP
 QuotaManagerService::TemporaryGroupInitialized(nsIPrincipal* aPrincipal,
-                                               nsIQuotaRequest** _retval) {
+                                               nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -634,7 +737,7 @@ QuotaManagerService::TemporaryGroupInitialized(nsIPrincipal* aPrincipal,
 
 NS_IMETHODIMP
 QuotaManagerService::PersistentOriginInitialized(nsIPrincipal* aPrincipal,
-                                                 nsIQuotaRequest** _retval) {
+                                                 nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -669,7 +772,7 @@ QuotaManagerService::PersistentOriginInitialized(nsIPrincipal* aPrincipal,
 NS_IMETHODIMP
 QuotaManagerService::TemporaryOriginInitialized(
     const nsACString& aPersistenceType, nsIPrincipal* aPrincipal,
-    nsIQuotaRequest** _retval) {
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -718,7 +821,7 @@ QuotaManagerService::TemporaryOriginInitialized(
 }
 
 NS_IMETHODIMP
-QuotaManagerService::Init(nsIQuotaRequest** _retval) {
+QuotaManagerService::Init(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -739,7 +842,8 @@ QuotaManagerService::Init(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
-QuotaManagerService::InitializePersistentStorage(nsIQuotaRequest** _retval) {
+QuotaManagerService::InitializePersistentStorage(
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -760,7 +864,7 @@ QuotaManagerService::InitializePersistentStorage(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
-QuotaManagerService::InitTemporaryStorage(nsIQuotaRequest** _retval) {
+QuotaManagerService::InitTemporaryStorage(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -781,7 +885,8 @@ QuotaManagerService::InitTemporaryStorage(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
-QuotaManagerService::InitializeAllTemporaryOrigins(nsIQuotaRequest** _retval) {
+QuotaManagerService::InitializeAllTemporaryOrigins(
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -803,7 +908,7 @@ QuotaManagerService::InitializeAllTemporaryOrigins(nsIQuotaRequest** _retval) {
 
 NS_IMETHODIMP
 QuotaManagerService::InitializeTemporaryGroup(nsIPrincipal* aPrincipal,
-                                              nsIQuotaRequest** _retval) {
+                                              nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -837,7 +942,7 @@ QuotaManagerService::InitializeTemporaryGroup(nsIPrincipal* aPrincipal,
 
 NS_IMETHODIMP
 QuotaManagerService::InitializePersistentOrigin(nsIPrincipal* aPrincipal,
-                                                nsIQuotaRequest** _retval) {
+                                                nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -872,7 +977,7 @@ QuotaManagerService::InitializePersistentOrigin(nsIPrincipal* aPrincipal,
 NS_IMETHODIMP
 QuotaManagerService::InitializeTemporaryOrigin(
     const nsACString& aPersistenceType, nsIPrincipal* aPrincipal,
-    bool aCreateIfNonExistent, nsIQuotaRequest** _retval) {
+    bool aCreateIfNonExistent, nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -924,7 +1029,7 @@ QuotaManagerService::InitializeTemporaryOrigin(
 NS_IMETHODIMP
 QuotaManagerService::InitializePersistentClient(nsIPrincipal* aPrincipal,
                                                 const nsAString& aClientType,
-                                                nsIQuotaRequest** _retval) {
+                                                nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -970,7 +1075,7 @@ NS_IMETHODIMP
 QuotaManagerService::InitializeTemporaryClient(
     const nsACString& aPersistenceType, nsIPrincipal* aPrincipal,
     const nsAString& aClientType, bool aCreateIfNonExistent,
-    nsIQuotaRequest** _retval) {
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
@@ -1032,7 +1137,7 @@ QuotaManagerService::InitializeTemporaryClient(
 NS_IMETHODIMP
 QuotaManagerService::GetFullOriginMetadata(const nsACString& aPersistenceType,
                                            nsIPrincipal* aPrincipal,
-                                           nsIQuotaRequest** _retval) {
+                                           nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(nsContentUtils::IsCallerChrome());
 
@@ -1095,6 +1200,40 @@ NS_IMETHODIMP
 QuotaManagerService::GetUsageForPrincipal(nsIPrincipal* aPrincipal,
                                           nsIQuotaUsageCallback* aCallback,
                                           nsIQuotaUsageRequest** _retval) {
+  return InitiateOriginUsageRequest(aPrincipal, aCallback,
+                                    /* aLegacyResult */ false, _retval);
+}
+
+NS_IMETHODIMP
+QuotaManagerService::GetUsageForPrincipal(nsIPrincipal* aPrincipal,
+                                          nsIQuotaUsageCallback* aCallback,
+                                          bool aGetGroupUsage,
+                                          nsIQuotaUsageRequest** _retval) {
+  MOZ_ASSERT(NS_IsMainThread());
+  MOZ_ASSERT(aPrincipal);
+  MOZ_ASSERT(aCallback);
+
+  if (!aGetGroupUsage) {
+    return InitiateOriginUsageRequest(aPrincipal, aCallback,
+                                      /* aLegacyResult */ true, _retval);
+  }
+
+  // The group usage and limit are what estimate() computes.
+  RefPtr<UsageRequest> usageRequest = new UsageRequest(aPrincipal, aCallback);
+
+  nsCOMPtr<nsIQuotaRequest153> request;
+  QM_TRY(MOZ_TO_RESULT(Estimate(aPrincipal, getter_AddRefs(request))));
+
+  auto callback = MakeRefPtr<GroupUsageCallback>(usageRequest);
+  QM_TRY(MOZ_TO_RESULT(request->SetCallback(callback)));
+
+  usageRequest.forget(_retval);
+  return NS_OK;
+}
+
+nsresult QuotaManagerService::InitiateOriginUsageRequest(
+    nsIPrincipal* aPrincipal, nsIQuotaUsageCallback* aCallback,
+    bool aLegacyResult, nsIQuotaUsageRequest** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(aCallback);
@@ -1122,10 +1261,16 @@ QuotaManagerService::GetUsageForPrincipal(nsIPrincipal* aPrincipal,
       mBackgroundActor->OpenPQuotaUsageRequestEndpoint(usageRequestChild);
   QM_TRY(MOZ_TO_RESULT(usageRequestParentEndpoint.IsValid()));
 
-  mBackgroundActor
-      ->SendGetOriginUsage(principalInfo, std::move(usageRequestParentEndpoint))
-      ->Then(GetCurrentSerialEventTarget(), __func__,
-             UsageInfoResponsePromiseResolveOrRejectCallback(request));
+  auto promise = mBackgroundActor->SendGetOriginUsage(
+      principalInfo, std::move(usageRequestParentEndpoint));
+  if (aLegacyResult) {
+    promise->Then(
+        GetCurrentSerialEventTarget(), __func__,
+        LegacyUsageInfoResponsePromiseResolveOrRejectCallback(request));
+  } else {
+    promise->Then(GetCurrentSerialEventTarget(), __func__,
+                  UsageInfoResponsePromiseResolveOrRejectCallback(request));
+  }
 
   request->SetBackgroundActor(usageRequestChild);
 
@@ -1135,7 +1280,7 @@ QuotaManagerService::GetUsageForPrincipal(nsIPrincipal* aPrincipal,
 
 NS_IMETHODIMP
 QuotaManagerService::GetCachedUsageForPrincipal(nsIPrincipal* aPrincipal,
-                                                nsIQuotaRequest** _retval) {
+                                                nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
 
@@ -1164,7 +1309,7 @@ QuotaManagerService::GetCachedUsageForPrincipal(nsIPrincipal* aPrincipal,
 }
 
 NS_IMETHODIMP
-QuotaManagerService::Clear(nsIQuotaRequest** _retval) {
+QuotaManagerService::Clear(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (NS_WARN_IF(!StaticPrefs::dom_quotaManager_testing())) {
@@ -1184,8 +1329,16 @@ QuotaManagerService::Clear(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
+QuotaManagerService::Clear(nsIQuotaRequest** _retval) {
+  nsCOMPtr<nsIQuotaRequest153> request;
+  QM_TRY(MOZ_TO_RESULT(Clear(getter_AddRefs(request))));
+
+  return CallQueryInterface(request.get(), _retval);
+}
+
+NS_IMETHODIMP
 QuotaManagerService::ClearStoragesForPrivateBrowsing(
-    nsIQuotaRequest** _retval) {
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
 
   QM_TRY(MOZ_TO_RESULT(EnsureBackgroundActor()));
@@ -1202,7 +1355,7 @@ QuotaManagerService::ClearStoragesForPrivateBrowsing(
 
 NS_IMETHODIMP
 QuotaManagerService::ClearStoragesForOriginAttributesPattern(
-    const nsAString& aPattern, nsIQuotaRequest** _retval) {
+    const nsAString& aPattern, nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
 
   QM_TRY(MOZ_TO_RESULT(EnsureBackgroundActor()));
@@ -1223,7 +1376,7 @@ QuotaManagerService::ClearStoragesForOriginAttributesPattern(
 NS_IMETHODIMP
 QuotaManagerService::ClearStoragesForPrincipal(
     nsIPrincipal* aPrincipal, const nsACString& aPersistenceType,
-    nsIQuotaRequest** _retval) {
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
 
@@ -1267,10 +1420,35 @@ QuotaManagerService::ClearStoragesForPrincipal(
 }
 
 NS_IMETHODIMP
+QuotaManagerService::ClearStoragesForPrincipal(
+    nsIPrincipal* aPrincipal, const nsACString& aPersistenceType,
+    bool aClearAll, nsIQuotaRequest** _retval) {
+  MOZ_ASSERT(NS_IsMainThread());
+  MOZ_ASSERT(aPrincipal);
+
+  nsCOMPtr<nsIQuotaRequest153> request;
+
+  if (aClearAll) {
+    // The originAttributes should be default originAttributes when the
+    // aClearAll flag is set.
+    QM_TRY(OkIf(aPrincipal->OriginAttributesRef() == OriginAttributes()),
+           NS_ERROR_INVALID_ARG);
+
+    QM_TRY(MOZ_TO_RESULT(ClearStoragesForOriginPrefix(
+        aPrincipal, aPersistenceType, getter_AddRefs(request))));
+  } else {
+    QM_TRY(MOZ_TO_RESULT(ClearStoragesForPrincipal(
+        aPrincipal, aPersistenceType, getter_AddRefs(request))));
+  }
+
+  return CallQueryInterface(request.get(), _retval);
+}
+
+NS_IMETHODIMP
 QuotaManagerService::ClearStoragesForClient(nsIPrincipal* aPrincipal,
                                             const nsAString& aClientType,
                                             const nsACString& aPersistenceType,
-                                            nsIQuotaRequest** _retval) {
+                                            nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
 
@@ -1327,7 +1505,7 @@ QuotaManagerService::ClearStoragesForClient(nsIPrincipal* aPrincipal,
 NS_IMETHODIMP
 QuotaManagerService::ClearStoragesForOriginPrefix(
     nsIPrincipal* aPrincipal, const nsACString& aPersistenceType,
-    nsIQuotaRequest** _retval) {
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
 
@@ -1380,7 +1558,7 @@ QuotaManagerService::ClearStoragesForOriginPrefix(
 }
 
 NS_IMETHODIMP
-QuotaManagerService::Reset(nsIQuotaRequest** _retval) {
+QuotaManagerService::Reset(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (NS_WARN_IF(!StaticPrefs::dom_quotaManager_testing())) {
@@ -1400,9 +1578,17 @@ QuotaManagerService::Reset(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
+QuotaManagerService::Reset(nsIQuotaRequest** _retval) {
+  nsCOMPtr<nsIQuotaRequest153> request;
+  QM_TRY(MOZ_TO_RESULT(Reset(getter_AddRefs(request))));
+
+  return CallQueryInterface(request.get(), _retval);
+}
+
+NS_IMETHODIMP
 QuotaManagerService::ResetStoragesForPrincipal(
     nsIPrincipal* aPrincipal, const nsACString& aPersistenceType,
-    nsIQuotaRequest** _retval) {
+    nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
 
@@ -1450,7 +1636,7 @@ NS_IMETHODIMP
 QuotaManagerService::ResetStoragesForClient(nsIPrincipal* aPrincipal,
                                             const nsAString& aClientType,
                                             const nsACString& aPersistenceType,
-                                            nsIQuotaRequest** _retval) {
+                                            nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
 
@@ -1507,7 +1693,7 @@ QuotaManagerService::ResetStoragesForClient(nsIPrincipal* aPrincipal,
 
 NS_IMETHODIMP
 QuotaManagerService::Persisted(nsIPrincipal* aPrincipal,
-                               nsIQuotaRequest** _retval) {
+                               nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(_retval);
@@ -1535,7 +1721,7 @@ QuotaManagerService::Persisted(nsIPrincipal* aPrincipal,
 
 NS_IMETHODIMP
 QuotaManagerService::Persist(nsIPrincipal* aPrincipal,
-                             nsIQuotaRequest** _retval) {
+                             nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
   MOZ_ASSERT(_retval);
@@ -1563,7 +1749,7 @@ QuotaManagerService::Persist(nsIPrincipal* aPrincipal,
 
 NS_IMETHODIMP
 QuotaManagerService::Estimate(nsIPrincipal* aPrincipal,
-                              nsIQuotaRequest** _retval) {
+                              nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aPrincipal);
 
@@ -1589,7 +1775,7 @@ QuotaManagerService::Estimate(nsIPrincipal* aPrincipal,
 }
 
 NS_IMETHODIMP
-QuotaManagerService::ListOrigins(nsIQuotaRequest** _retval) {
+QuotaManagerService::ListOrigins(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
 
   QM_TRY(MOZ_TO_RESULT(EnsureBackgroundActor()));
@@ -1605,7 +1791,7 @@ QuotaManagerService::ListOrigins(nsIQuotaRequest** _retval) {
 }
 
 NS_IMETHODIMP
-QuotaManagerService::ListCachedOrigins(nsIQuotaRequest** _retval) {
+QuotaManagerService::ListCachedOrigins(nsIQuotaRequest153** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
 
   QM_TRY(MOZ_TO_RESULT(EnsureBackgroundActor()));

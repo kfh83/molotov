@@ -92,7 +92,7 @@ async function testSteps() {
     await requestFinished(request);
 
     ok(
-      request.result instanceof Ci.nsIQuotaOriginUsageResult,
+      request.result instanceof Ci.nsIQuotaOriginUsageResult153,
       "The result is nsIQuotaOriginUsageResult instance"
     );
     is(request.result.usage, 115025, "Correct total usage");

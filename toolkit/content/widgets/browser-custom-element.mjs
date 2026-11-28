@@ -1303,9 +1303,9 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
 
   _acquireAutoScrollWakeLock() {
     const pm = Cc["@mozilla.org/power/powermanagerservice;1"].getService(
-      Ci.nsIPowerManagerService
+      Ci.nsIPowerManagerService153
     );
-    this._autoScrollWakelock = pm.newWakeLock("autoscroll", window);
+    this._autoScrollWakelock = pm.newWakeLock153("autoscroll", window);
   }
 
   _releaseAutoScrollWakeLock() {

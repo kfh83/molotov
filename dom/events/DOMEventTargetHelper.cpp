@@ -13,6 +13,7 @@
 #include "mozilla/dom/Event.h"
 #include "nsContentUtils.h"
 #include "nsGlobalWindowInner.h"
+#include "nsIDOMEventTarget.h"
 
 namespace mozilla {
 
@@ -76,6 +77,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(DOMEventTargetHelper)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, EventTarget)
   NS_INTERFACE_MAP_ENTRY(dom::EventTarget)
+  NS_INTERFACE_MAP_ENTRY_NSIDOMEVENTTARGET_FROM_EVENTTARGET
   NS_INTERFACE_MAP_ENTRY_CONCRETE(DOMEventTargetHelper)
 NS_INTERFACE_MAP_END
 

@@ -59,6 +59,7 @@ PushServiceBase.prototype = {
     "nsIObserver",
     "nsISupportsWeakReference",
     "nsIPushService",
+    "nsIPushService153",
     "nsIPushQuotaManager",
     "nsIPushErrorReporter",
   ]),
@@ -68,6 +69,12 @@ PushServiceBase.prototype = {
   subscriptionModifiedTopic: OBSERVER_TOPIC_SUBSCRIPTION_MODIFIED,
 
   ensureReady() {},
+
+  // nsIPushService methods whose shape differs from nsIPushService153.
+
+  subscribeWithKey(scope, principal, keyLength, key, callback) {
+    this.subscribeWithKey153(scope, principal, keyLength ? key : [], callback);
+  },
 
   _addListeners() {
     for (let message of this._messages) {
@@ -136,10 +143,10 @@ Object.assign(PushServiceParent.prototype, {
   // nsIPushService methods
 
   subscribe(scope, principal, callback) {
-    this.subscribeWithKey(scope, principal, [], callback);
+    this.subscribeWithKey153(scope, principal, [], callback);
   },
 
-  subscribeWithKey(scope, principal, key, callback) {
+  subscribeWithKey153(scope, principal, key, callback) {
     this._handleRequest("Push:Register", principal, {
       scope,
       appServerKey: key,
@@ -185,7 +192,11 @@ Object.assign(PushServiceParent.prototype, {
       .catch(console.error);
   },
 
-  clearForDomain(domain, originAttributesPattern, callback) {
+  clearForDomain(domain, callback) {
+    return this.clearForDomain153(domain, null, callback);
+  },
+
+  clearForDomain153(domain, originAttributesPattern, callback) {
     return this._handleRequest("Push:Clear", null, {
       domain,
       originAttributesPattern,
@@ -385,10 +396,10 @@ Object.assign(PushServiceContent.prototype, {
   // nsIPushService methods
 
   subscribe(scope, principal, callback) {
-    this.subscribeWithKey(scope, principal, [], callback);
+    this.subscribeWithKey153(scope, principal, [], callback);
   },
 
-  subscribeWithKey(scope, principal, key, callback) {
+  subscribeWithKey153(scope, principal, key, callback) {
     let requestID = this._addRequest(callback);
     this._mm.sendAsyncMessage("Push:Register", {
       scope,

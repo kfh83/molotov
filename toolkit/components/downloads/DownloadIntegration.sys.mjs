@@ -89,7 +89,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "powerManager",
   "@mozilla.org/power/powermanagerservice;1",
-  Ci.nsIPowerManagerService
+  Ci.nsIPowerManagerService153
 );
 
 const Timer = Components.Constructor(
@@ -1182,7 +1182,7 @@ var DownloadObserver = {
 
   _acquireDownloadWakeLock() {
     if (!this._downloadWakeLock) {
-      this._downloadWakeLock = lazy.powerManager.newWakeLock(
+      this._downloadWakeLock = lazy.powerManager.newWakeLock153(
         "download-in-progress",
         null
       );

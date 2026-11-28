@@ -24,7 +24,7 @@ StaticRefPtr<SapiService> SapiService::sSingleton;
 
 class SapiCallback final : public nsISpeechTaskCallback {
  public:
-  SapiCallback(nsISpeechTask* aTask, ISpVoice* aSapiClient,
+  SapiCallback(nsISpeechTask153* aTask, ISpVoice* aSapiClient,
                uint32_t aTextOffset, uint32_t aSpeakTextLen)
       : mTask(aTask),
         mSapiClient(aSapiClient),
@@ -54,7 +54,7 @@ class SapiCallback final : public nsISpeechTaskCallback {
   }
 
   // This pointer is used to dispatch events
-  nsCOMPtr<nsISpeechTask> mTask;
+  nsCOMPtr<nsISpeechTask153> mTask;
   RefPtr<ISpVoice> mSapiClient;
 
   uint32_t mTextOffset;
@@ -180,6 +180,7 @@ void __stdcall SapiService::SpeechEventCallback(WPARAM aWParam,
 
 NS_INTERFACE_MAP_BEGIN(SapiService)
   NS_INTERFACE_MAP_ENTRY(nsISpeechService)
+  NS_INTERFACE_MAP_ENTRY(nsISpeechService153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISpeechService)
 NS_INTERFACE_MAP_END
@@ -237,7 +238,7 @@ already_AddRefed<ISpVoice> SapiService::InitSapiInstance() {
 }
 
 bool SapiService::RegisterVoices() {
-  nsCOMPtr<nsISynthVoiceRegistry> registry =
+  nsCOMPtr<nsISynthVoiceRegistry153> registry =
       do_GetService(NS_SYNTHVOICEREGISTRY_CONTRACTID);
   if (!registry) {
     return false;
@@ -250,7 +251,7 @@ bool SapiService::RegisterVoices() {
   return result;
 }
 
-bool SapiService::RegisterVoices(nsCOMPtr<nsISynthVoiceRegistry>& registry,
+bool SapiService::RegisterVoices(nsCOMPtr<nsISynthVoiceRegistry153>& registry,
                                  const WCHAR* categoryId) {
   nsresult rv;
 
@@ -327,7 +328,7 @@ bool SapiService::RegisterVoices(nsCOMPtr<nsISynthVoiceRegistry>& registry,
 
 NS_IMETHODIMP
 SapiService::Speak(const nsAString& aText, const nsAString& aUri, float aVolume,
-                   float aRate, float aPitch, nsISpeechTask* aTask) {
+                   float aRate, float aPitch, nsISpeechTask153* aTask) {
   NS_ENSURE_TRUE(mInitialized, NS_ERROR_NOT_AVAILABLE);
 
   RefPtr<ISpObjectToken> voiceToken;
@@ -409,6 +410,21 @@ SapiService::Speak(const nsAString& aText, const nsAString& aUri, float aVolume,
   // So we cannot use data hashtable and has to add it to vector at last.
   mCallbacks.AppendElement(callback);
 
+  return NS_OK;
+}
+
+// nsISpeechService (52): the service only does indirect audio.
+NS_IMETHODIMP
+SapiService::Speak(const nsAString& aText, const nsAString& aUri, float aVolume,
+                   float aRate, float aPitch, nsISpeechTask* aTask) {
+  nsCOMPtr<nsISpeechTask153> task = do_QueryInterface(aTask);
+  NS_ENSURE_TRUE(task, NS_ERROR_INVALID_ARG);
+  return Speak(aText, aUri, aVolume, aRate, aPitch, task);
+}
+
+NS_IMETHODIMP
+SapiService::GetServiceType(SpeechServiceType* aServiceType) {
+  *aServiceType = nsISpeechService::SERVICETYPE_INDIRECT_AUDIO;
   return NS_OK;
 }
 

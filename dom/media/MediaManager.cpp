@@ -25,6 +25,7 @@
 #include "mozilla/Sprintf.h"
 #include "mozilla/StaticPrefs_media.h"
 #include "mozilla/dom/BindingDeclarations.h"
+#include "mozilla/dom/BrowsingContext.h"
 #include "mozilla/dom/Document.h"
 #include "mozilla/dom/Element.h"
 #include "mozilla/dom/FeaturePolicyUtils.h"
@@ -263,12 +264,12 @@ struct DeviceState {
 };
 
 /**
- * This mimics the capture state from nsIMediaManagerService.
+ * This mimics the capture state from nsIMediaManagerService153.
  */
 enum class CaptureState : uint16_t {
-  Off = nsIMediaManagerService::STATE_NOCAPTURE,
-  Enabled = nsIMediaManagerService::STATE_CAPTURE_ENABLED,
-  Disabled = nsIMediaManagerService::STATE_CAPTURE_DISABLED,
+  Off = nsIMediaManagerService153::STATE_NOCAPTURE,
+  Enabled = nsIMediaManagerService153::STATE_CAPTURE_ENABLED,
+  Disabled = nsIMediaManagerService153::STATE_CAPTURE_DISABLED,
 };
 
 static CaptureState CombineCaptureState(CaptureState aFirst,
@@ -988,7 +989,7 @@ class AudioCaptureTrackSource : public LocalTrackSource {
 /**
  * nsIMediaDevice implementation.
  */
-NS_IMPL_ISUPPORTS(LocalMediaDevice, nsIMediaDevice)
+NS_IMPL_ISUPPORTS(LocalMediaDevice, nsIMediaDevice, nsIMediaDevice153)
 
 MediaDevice::MediaDevice(MediaEngine* aEngine, MediaSourceEnum aMediaSource,
                          const nsString& aRawName, const nsString& aRawID,
@@ -1131,6 +1132,13 @@ uint32_t LocalMediaDevice::GetBestFitnessDistance(
 
 NS_IMETHODIMP
 LocalMediaDevice::GetRawName(nsAString& aName) {
+  MOZ_ASSERT(NS_IsMainThread());
+  aName.Assign(mRawDevice->mRawName);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LocalMediaDevice::GetName(nsAString& aName) {
   MOZ_ASSERT(NS_IsMainThread());
   aName.Assign(mRawDevice->mRawName);
   return NS_OK;
@@ -2494,8 +2502,8 @@ MediaManager::MediaManager(already_AddRefed<TaskQueue> aMediaThread)
   }
 }
 
-NS_IMPL_ISUPPORTS(MediaManager, nsIMediaManagerService, nsIMemoryReporter,
-                  nsIObserver)
+NS_IMPL_ISUPPORTS(MediaManager, nsIMediaManagerService,
+                  nsIMediaManagerService153, nsIMemoryReporter, nsIObserver)
 
 /* static */
 StaticRefPtr<MediaManager> MediaManager::sSingleton;
@@ -2828,7 +2836,8 @@ void MediaManager::NotifyAllowed(const nsString& aCallID,
   nsCOMPtr<nsIObserverService> obs = services::GetObserverService();
   nsCOMPtr<nsIMutableArray> devicesCopy = nsArray::Create();
   for (const auto& device : aDevices) {
-    nsresult rv = devicesCopy->AppendElement(device, false);
+    nsresult rv = devicesCopy->AppendElement(
+        static_cast<nsIMediaDevice*>(device.get()), false);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       obs->NotifyObservers(nullptr, "getUserMedia:response:deny",
                            aCallID.get());
@@ -4208,7 +4217,7 @@ NS_IMETHODIMP
 MediaManager::MediaCaptureWindowState(
     nsIDOMWindow* aCapturedWindow, uint16_t* aCamera, uint16_t* aMicrophone,
     uint16_t* aScreen, uint16_t* aWindow, uint16_t* aBrowser,
-    nsTArray<RefPtr<nsIMediaDevice>>& aDevices) {
+    nsTArray<RefPtr<nsIMediaDevice153>>& aDevices) {
   MOZ_ASSERT(NS_IsMainThread());
 
   CaptureState camera = CaptureState::Off;
@@ -4244,19 +4253,96 @@ MediaManager::MediaCaptureWindowState(
 
   LOG("{}: window {} capturing {} {} {} {} {}", __FUNCTION__,
       piWin ? piWin->WindowID() : -1,
-      *aCamera == nsIMediaManagerService::STATE_CAPTURE_ENABLED
+      *aCamera == nsIMediaManagerService153::STATE_CAPTURE_ENABLED
           ? "camera (enabled)"
-          : (*aCamera == nsIMediaManagerService::STATE_CAPTURE_DISABLED
+          : (*aCamera == nsIMediaManagerService153::STATE_CAPTURE_DISABLED
                  ? "camera (disabled)"
                  : ""),
-      *aMicrophone == nsIMediaManagerService::STATE_CAPTURE_ENABLED
+      *aMicrophone == nsIMediaManagerService153::STATE_CAPTURE_ENABLED
           ? "microphone (enabled)"
-          : (*aMicrophone == nsIMediaManagerService::STATE_CAPTURE_DISABLED
+          : (*aMicrophone == nsIMediaManagerService153::STATE_CAPTURE_DISABLED
                  ? "microphone (disabled)"
                  : ""),
       *aScreen ? "screenshare" : "", *aWindow ? "windowshare" : "",
       *aBrowser ? "browsershare" : "");
 
+  return NS_OK;
+}
+
+// Adds the capture state of aWindow and of its in-process descendant windows
+// (iframes, etc) to the nsIMediaManagerService (52) flags.
+static void AddCaptureWindowStateWithDescendants(
+    MediaManager* aManager, nsPIDOMWindowInner* aWindow, bool* aVideo,
+    bool* aAudio, bool* aScreenShare, bool* aWindowShare,
+    bool* aBrowserShare) {
+  if (RefPtr<GetUserMediaWindowListener> listener =
+          aManager->GetWindowListener(aWindow->WindowID())) {
+    if (listener->CapturingSource(MediaSourceEnum::Camera) !=
+        CaptureState::Off) {
+      *aVideo = true;
+    }
+    if (listener->CapturingSource(MediaSourceEnum::Microphone) !=
+        CaptureState::Off) {
+      *aAudio = true;
+    }
+    if (listener->CapturingSource(MediaSourceEnum::Screen) !=
+        CaptureState::Off) {
+      *aScreenShare = true;
+    }
+    if (listener->CapturingSource(MediaSourceEnum::Window) !=
+        CaptureState::Off) {
+      *aWindowShare = true;
+    }
+    if (listener->CapturingSource(MediaSourceEnum::Browser) !=
+        CaptureState::Off) {
+      *aBrowserShare = true;
+    }
+  }
+
+  dom::BrowsingContext* bc = aWindow->GetBrowsingContext();
+  if (!bc) {
+    return;
+  }
+  for (const RefPtr<dom::BrowsingContext>& child : bc->Children()) {
+    nsPIDOMWindowOuter* outer = child->GetDOMWindow();
+    if (!outer) {
+      continue;
+    }
+    if (nsPIDOMWindowInner* inner = outer->GetCurrentInnerWindow()) {
+      AddCaptureWindowStateWithDescendants(aManager, inner, aVideo, aAudio,
+                                           aScreenShare, aWindowShare,
+                                           aBrowserShare);
+    }
+  }
+}
+
+NS_IMETHODIMP
+MediaManager::MediaCaptureWindowState(nsIDOMWindow* aCapturedWindow,
+                                      bool* aVideo, bool* aAudio,
+                                      bool* aScreenShare, bool* aWindowShare,
+                                      bool* aAppShare, bool* aBrowserShare) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  *aVideo = false;
+  *aAudio = false;
+  *aScreenShare = false;
+  *aWindowShare = false;
+  // Application sharing no longer exists.
+  *aAppShare = false;
+  *aBrowserShare = false;
+
+  nsCOMPtr<nsPIDOMWindowInner> piWin = do_QueryInterface(aCapturedWindow);
+  if (piWin) {
+    AddCaptureWindowStateWithDescendants(this, piWin, aVideo, aAudio,
+                                         aScreenShare, aWindowShare,
+                                         aBrowserShare);
+  }
+
+  LOG("{}: window {} capturing {} {} {} {} {} {}", __FUNCTION__,
+      piWin ? piWin->WindowID() : -1, *aVideo ? "video" : "",
+      *aAudio ? "audio" : "", *aScreenShare ? "screenshare" : "",
+      *aWindowShare ? "windowshare" : "", *aAppShare ? "appshare" : "",
+      *aBrowserShare ? "browsershare" : "");
   return NS_OK;
 }
 

@@ -20,7 +20,7 @@ async function testSteps() {
 
   function verifyResult(result, expectedResult) {
     ok(
-      result instanceof Ci.nsIQuotaOriginUsageResult,
+      result instanceof Ci.nsIQuotaOriginUsageResult153,
       "The result is nsIQuotaOriginUsageResult instance"
     );
 

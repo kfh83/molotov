@@ -14,11 +14,16 @@
 namespace mozilla::dom {
 
 class RemoteWorkerDebuggerParent final : public PRemoteWorkerDebuggerParent,
-                                         public nsIWorkerDebugger {
+                                         public nsIWorkerDebugger,
+                                         public nsIWorkerDebugger153 {
   friend class PRemoteWorkerDebuggerParent;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIWORKERDEBUGGER
+  // Firefox 52's nsIWorkerDebugger shares every member with
+  // nsIWorkerDebugger153 except its listener type.
+  NS_DECL_NSIWORKERDEBUGGER153
+  NS_IMETHOD AddListener(nsIWorkerDebuggerListener* aListener) override;
+  NS_IMETHOD RemoveListener(nsIWorkerDebuggerListener* aListener) override;
 
  public:
   RemoteWorkerDebuggerParent(
@@ -48,6 +53,7 @@ class RemoteWorkerDebuggerParent final : public PRemoteWorkerDebuggerParent,
   nsTArray<uint64_t> mWindowIDs;
 
   nsTArray<nsCOMPtr<nsIWorkerDebuggerListener>> mListeners;
+  nsTArray<nsCOMPtr<nsIWorkerDebuggerListener153>> mListeners153;
 };
 
 }  // namespace mozilla::dom

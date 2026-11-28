@@ -10,6 +10,13 @@
 
 #include "mozilla/dom/Element.h"
 
+#include "nsFrameLoaderOwner.h"
+#include "nsIDOMElement.h"
+#include "nsIDOMHTMLCanvasElement.h"
+#include "nsIDOMHTMLElement.h"
+#include "nsIDOMXULElement.h"
+#include "nsIFrameLoader.h"
+
 #include <inttypes.h>
 
 #include <cstddef>
@@ -411,6 +418,25 @@ Element::QueryInterface(REFNSIID aIID, void** aInstancePtr) {
     NS_ADDREF_THIS();
     *aInstancePtr = this;
     return NS_OK;
+  }
+
+  // Firefox 52's nsIDOMElement, nsIDOMHTMLElement, nsIDOMHTMLCanvasElement
+  // and nsIDOMXULElement, member-less for now like nsIDOMNode: the nsINode
+  // pointer serves them.
+  if (aIID.Equals(NS_GET_IID(nsIDOMElement)) ||
+      (aIID.Equals(NS_GET_IID(nsIDOMHTMLElement)) && IsHTMLElement()) ||
+      (aIID.Equals(NS_GET_IID(nsIDOMHTMLCanvasElement)) &&
+       IsHTMLElement(nsGkAtoms::canvas)) ||
+      (aIID.Equals(NS_GET_IID(nsIDOMXULElement)) && IsXULElement())) {
+    NS_ADDREF_THIS();
+    *aInstancePtr = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+    return NS_OK;
+  }
+
+  // Firefox 52's nsIFrameLoaderOwner, member-less for now: frame loader
+  // owners answer it with their nsFrameLoaderOwner pointer.
+  if (aIID.Equals(NS_GET_IID(nsIFrameLoaderOwner))) {
+    return QueryInterface(NS_GET_IID(nsFrameLoaderOwner), aInstancePtr);
   }
 
   NS_ASSERTION(aInstancePtr, "QueryInterface requires a non-NULL destination!");

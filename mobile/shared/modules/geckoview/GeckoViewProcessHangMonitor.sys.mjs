@@ -86,7 +86,7 @@ export class GeckoViewProcessHangMonitor extends GeckoViewModule {
   // nsIObserver event handler
   observe(aSubject, aTopic) {
     debug`observe(aTopic=${aTopic})`;
-    aSubject.QueryInterface(Ci.nsIHangReport);
+    aSubject.QueryInterface(Ci.nsIHangReport153);
     if (!aSubject.isReportForBrowserOrChildren(this.browser.frameLoader)) {
       return;
     }

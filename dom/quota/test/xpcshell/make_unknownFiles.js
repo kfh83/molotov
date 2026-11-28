@@ -159,7 +159,7 @@ async function testSteps() {
     Services.prefs.setBoolPref("dom.storage.testing", true);
     Services.prefs.setBoolPref("dom.storage.client_validation", false);
 
-    const storage = Services.domStorageManager.createStorage(
+    const storage = Services.domStorageManager.createStorage153(
       null,
       principal,
       principal,

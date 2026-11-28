@@ -32,6 +32,8 @@ UNIFIED_SOURCES += [
 
 MOCHITEST_MANIFESTS += ["tests/mochitest.toml"]
 
+XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
+
 include("/ipc/chromium/chromium-config.mozbuild")
 
 FINAL_LIBRARY = "xul"

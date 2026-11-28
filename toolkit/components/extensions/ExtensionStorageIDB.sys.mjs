@@ -279,7 +279,7 @@ export class ExtensionStorageLocalIDB extends IndexedDB {
       // dropping the corrupted indexeddb (storagePrincipal is only used for the storage.local
       // IndexedDB backend and so the call that follows will not be clearing other storage
       // backends that belongs to the API).
-      let req = Services.qms.clearStoragesForPrincipal(storagePrincipal);
+      let req = Services.qms.clearStoragesForPrincipal153(storagePrincipal);
       req.callback = resolve;
     });
   }
@@ -683,7 +683,7 @@ async function migrateJSONFileData(extension, storagePrincipal) {
       // the data migration promise explicitly (which would prevent the new backend
       // from being enabled for this session).
       await new Promise(resolve => {
-        let req = Services.qms.clearStoragesForPrincipal(storagePrincipal);
+        let req = Services.qms.clearStoragesForPrincipal153(storagePrincipal);
         req.callback = resolve;
       });
 

@@ -572,14 +572,14 @@ void QuotaManagerDependencyFixture::EnsureQuotaManager() {
   bool ok = jsapi.Init(xpc::PrivilegedJunkScope());
   ASSERT_TRUE(ok);
 
-  nsCOMPtr<nsIQuotaManagerService> qms = QuotaManagerService::GetOrCreate();
+  nsCOMPtr<nsIQuotaManagerService153> qms = QuotaManagerService::GetOrCreate();
   ASSERT_TRUE(qms);
 
   // In theory, any nsIQuotaManagerService method which ensures quota manager
   // on the PBackground thread, could be called here. `StorageName` was chosen
   // because it doesn't need to do any directory locking or IO.
   // XXX Consider adding a dedicated nsIQuotaManagerService method for this.
-  nsCOMPtr<nsIQuotaRequest> request;
+  nsCOMPtr<nsIQuotaRequest153> request;
   nsresult rv = qms->StorageName(getter_AddRefs(request));
   ASSERT_NS_SUCCEEDED(rv);
 

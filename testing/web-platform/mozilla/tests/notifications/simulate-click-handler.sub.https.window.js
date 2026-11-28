@@ -36,8 +36,8 @@ promise_setup(async () => {
 async function simulateClickingExistingNotification(t, { autoClosed }) {
   await SpecialPowers.spawnChrome([origin, storageEntry, autoClosed], async (origin, storageEntry, autoClosed) => {
     // Simulate an existing notification
-    const svc = Cc["@mozilla.org/notificationStorage;1"].getService(Ci.nsINotificationStorage);
-    svc.put(origin, storageEntry, storageEntry.serviceWorkerRegistrationScope);
+    const svc = Cc["@mozilla.org/notificationStorage;1"].getService(Ci.nsINotificationStorage153);
+    svc.put153(origin, storageEntry, storageEntry.serviceWorkerRegistrationScope);
 
     const uri = Services.io.newURI(origin);
     const principal = Services.scriptSecurityManager.createContentPrincipal(uri, {});
@@ -108,8 +108,8 @@ const scopeTests = {
 for (const [scope, expect] of Object.entries(scopeTests)) {
   promise_test(async (t) => {
     const error = await SpecialPowers.spawnChrome([origin, storageEntry, scope], async (origin, storageEntry, scope) => {
-      const svc = Cc["@mozilla.org/notificationStorage;1"].getService(Ci.nsINotificationStorage);
-      svc.put(origin, storageEntry, scope);
+      const svc = Cc["@mozilla.org/notificationStorage;1"].getService(Ci.nsINotificationStorage153);
+      svc.put153(origin, storageEntry, scope);
 
       const uri = Services.io.newURI(origin);
       const principal = Services.scriptSecurityManager.createContentPrincipal(uri, {});

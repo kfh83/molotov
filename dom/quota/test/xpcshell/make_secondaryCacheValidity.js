@@ -141,7 +141,7 @@ async function makeSecondaryCacheValidity() {
   info("Shutting down storage");
 
   {
-    const request = Services.qms.reset();
+    const request = Services.qms.reset153();
     await QuotaUtils.requestFinished(request);
   }
 

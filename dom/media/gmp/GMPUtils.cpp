@@ -182,7 +182,7 @@ nsCString GMPInfoFileParser::Get(const nsCString& aKey) const {
 }
 
 bool HaveGMPFor(const nsACString& aAPI, const nsTArray<nsCString>& aTags) {
-  nsCOMPtr<mozIGeckoMediaPluginService> mps =
+  nsCOMPtr<mozIGeckoMediaPluginService153> mps =
       do_GetService("@mozilla.org/gecko-media-plugin-service;1");
   if (NS_WARN_IF(!mps)) {
     return false;
@@ -196,7 +196,7 @@ bool HaveGMPFor(const nsACString& aAPI, const nsTArray<nsCString>& aTags) {
 }
 
 bool IsOnGMPThread() {
-  nsCOMPtr<mozIGeckoMediaPluginService> mps =
+  nsCOMPtr<mozIGeckoMediaPluginService153> mps =
       do_GetService("@mozilla.org/gecko-media-plugin-service;1");
   MOZ_ASSERT(mps);
 

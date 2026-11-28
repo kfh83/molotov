@@ -26,7 +26,7 @@ class AudioPlaybackConfig {
   AudioPlaybackConfig()
       : mVolume(1.0),
         mMuted(false),
-        mSuspend(nsISuspendedTypes::NONE_SUSPENDED),
+        mSuspend(nsISuspendedTypes153::NONE_SUSPENDED),
         mNumberOfAgents(0) {}
 
   AudioPlaybackConfig(float aVolume, bool aMuted, uint32_t aSuspended)

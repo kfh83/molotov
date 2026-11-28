@@ -1276,7 +1276,7 @@ var Control = {
     // Receiving report of a hung child.
     // Let's store if for our next update.
     let hangReporter = report => {
-      report.QueryInterface(Ci.nsIHangReport);
+      report.QueryInterface(Ci.nsIHangReport153);
       this._hungItems.add(report.childID);
     };
     Services.obs.addObserver(hangReporter, PROCESS_HANG_REPORT_NOTIFICATION);

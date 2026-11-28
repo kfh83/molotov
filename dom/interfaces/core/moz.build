@@ -9,7 +9,9 @@ with Files("**"):
 
 XPIDL_SOURCES += [
     "nsIDOMDocument.idl",
+    "nsIDOMElement.idl",
     "nsIDOMNode.idl",
+    "nsIDOMNodeList.idl",
 ]
 
 XPIDL_MODULE = "dom_core"

@@ -5,7 +5,7 @@
 function resetStorage() {
   return new Promise(function (resolve) {
     var qms = Services.qms;
-    var request = qms.reset();
+    var request = qms.reset153();
     request.callback = resolve;
   });
 }

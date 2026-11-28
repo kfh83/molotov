@@ -24,7 +24,7 @@ async function testSteps() {
 
   info("Creating localStorage");
 
-  let storage = Services.domStorageManager.createStorage(
+  let storage = Services.domStorageManager.createStorage153(
     null,
     principal,
     principal,

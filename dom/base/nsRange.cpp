@@ -41,6 +41,7 @@
 #include "nsFrameSelection.h"
 #include "nsGkAtoms.h"
 #include "nsIContent.h"
+#include "nsIDOMRange.h"
 #include "nsLayoutUtils.h"
 #include "nsReadableUtils.h"
 #include "nsString.h"
@@ -368,6 +369,10 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE_WITH_INTERRUPTABLE_LAST_RELEASE(
 // QueryInterface implementation for nsRange
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsRange)
   NS_INTERFACE_MAP_ENTRY(nsIMutationObserver)
+  // Firefox 52's nsIDOMRange, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIDOMRange)))
+    foundInterface = static_cast<nsISupports*>(static_cast<AbstractRange*>(this));
+  else
 NS_INTERFACE_MAP_END_INHERITING(AbstractRange)
 
 NS_IMPL_CYCLE_COLLECTION_CLASS(nsRange)

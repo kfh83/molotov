@@ -268,18 +268,18 @@ export var webrtcUI = {
   getCombinedStateForBrowser(aTopBrowsingContext) {
     function combine(x, y) {
       if (
-        x == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED ||
-        y == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED
+        x == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED ||
+        y == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED
       ) {
-        return Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED;
+        return Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED;
       }
       if (
-        x == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED ||
-        y == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED
+        x == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED ||
+        y == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED
       ) {
-        return Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED;
+        return Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED;
       }
-      return Ci.nsIMediaManagerService.STATE_NOCAPTURE;
+      return Ci.nsIMediaManagerService153.STATE_NOCAPTURE;
     }
 
     let camera, microphone, screen, window, browser;
@@ -294,25 +294,25 @@ export var webrtcUI = {
     }
 
     let tabState = { camera, microphone };
-    if (screen == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED) {
+    if (screen == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED) {
       tabState.screen = "Screen";
-    } else if (window == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED) {
+    } else if (window == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED) {
       tabState.screen = "Window";
-    } else if (browser == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED) {
+    } else if (browser == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED) {
       tabState.screen = "Browser";
-    } else if (screen == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED) {
+    } else if (screen == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED) {
       tabState.screen = "ScreenPaused";
-    } else if (window == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED) {
+    } else if (window == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED) {
       tabState.screen = "WindowPaused";
-    } else if (browser == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED) {
+    } else if (browser == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED) {
       tabState.screen = "BrowserPaused";
     }
 
     let screenEnabled = tabState.screen && !tabState.screen.includes("Paused");
     let cameraEnabled =
-      tabState.camera == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED;
+      tabState.camera == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED;
     let microphoneEnabled =
-      tabState.microphone == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED;
+      tabState.microphone == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED;
 
     // tabState.sharing controls which global indicator should be shown
     // for the tab. It should always be set to the _enabled_ device which
@@ -340,14 +340,14 @@ export var webrtcUI = {
       !microphoneEnabled;
 
     if (
-      tabState.camera == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED ||
-      tabState.camera == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED
+      tabState.camera == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED ||
+      tabState.camera == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED
     ) {
       tabState.showCameraIndicator = true;
     }
     if (
-      tabState.microphone == Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED ||
-      tabState.microphone == Ci.nsIMediaManagerService.STATE_CAPTURE_DISABLED
+      tabState.microphone == Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED ||
+      tabState.microphone == Ci.nsIMediaManagerService153.STATE_CAPTURE_DISABLED
     ) {
       tabState.showMicrophoneIndicator = true;
     }

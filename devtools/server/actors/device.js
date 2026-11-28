@@ -48,9 +48,9 @@ exports.DeviceActor = class DeviceActor extends Actor {
     }
 
     const pm = Cc["@mozilla.org/power/powermanagerservice;1"].getService(
-      Ci.nsIPowerManagerService
+      Ci.nsIPowerManagerService153
     );
-    this._wakelock = pm.newWakeLock("screen", this._window);
+    this._wakelock = pm.newWakeLock153("screen", this._window);
   }
 
   _releaseWakeLock() {

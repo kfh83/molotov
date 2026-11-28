@@ -900,7 +900,7 @@ const QuotaCleaner = {
         principal =>
           new Promise((resolve, reject) => {
             let clearRequest =
-              Services.qms.clearStoragesForPrincipal(principal);
+              Services.qms.clearStoragesForPrincipal153(principal);
             clearRequest.callback = () => {
               if (clearRequest.resultCode != Cr.NS_OK) {
                 reject({ message: "Deleting quota storages failed" });
@@ -936,7 +936,7 @@ const QuotaCleaner = {
         // QuotaManager: In the event of a failure, we call reject to propagate
         // the error upwards.
         return new Promise((aResolve, aReject) => {
-          let req = Services.qms.clearStoragesForPrincipal(aPrincipal);
+          let req = Services.qms.clearStoragesForPrincipal153(aPrincipal);
           req.callback = () => {
             if (exceptionThrown || req.resultCode != Cr.NS_OK) {
               aReject({ message: "Delete by principal failed" });
@@ -1194,10 +1194,10 @@ const PushNotificationsCleaner = {
 
     return new Promise((aResolve, aReject) => {
       let push = Cc["@mozilla.org/push/Service;1"].getService(
-        Ci.nsIPushService
+        Ci.nsIPushService153
       );
       // ClearForDomain also clears subdomains.
-      push.clearForDomain(aDomain, aOriginAttributesPattern, aStatus => {
+      push.clearForDomain153(aDomain, aOriginAttributesPattern, aStatus => {
         if (!Components.isSuccessCode(aStatus)) {
           aReject();
         } else {
@@ -1220,7 +1220,7 @@ const PushNotificationsCleaner = {
 
     return new Promise((aResolve, aReject) => {
       let push = Cc["@mozilla.org/push/Service;1"].getService(
-        Ci.nsIPushService
+        Ci.nsIPushService153
       );
       push.clearForPrincipal(aPrincipal, aStatus => {
         if (!Components.isSuccessCode(aStatus)) {
@@ -1243,9 +1243,9 @@ const PushNotificationsCleaner = {
 
     return new Promise((aResolve, aReject) => {
       let push = Cc["@mozilla.org/push/Service;1"].getService(
-        Ci.nsIPushService
+        Ci.nsIPushService153
       );
-      push.clearForDomain("*", null, aStatus => {
+      push.clearForDomain153("*", null, aStatus => {
         if (!Components.isSuccessCode(aStatus)) {
           aReject();
         } else {
@@ -1890,7 +1890,7 @@ const EMECleaner = {
   async deleteBySite(aSchemelessSite, _aOriginAttributesPattern) {
     // TODO: aOriginAttributesPattern.
     let mps = Cc["@mozilla.org/gecko-media-plugin-service;1"].getService(
-      Ci.mozIGeckoMediaPluginChromeService
+      Ci.mozIGeckoMediaPluginChromeService153
     );
     mps.forgetThisBaseDomain(aSchemelessSite);
   },

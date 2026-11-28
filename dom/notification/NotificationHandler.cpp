@@ -92,7 +92,8 @@ NS_IMETHODIMP NotificationHandler::RespondOnClick(
   }
 
   bool isPrivate = aPrincipal->GetIsInPrivateBrowsing();
-  nsCOMPtr<nsINotificationStorage> storage = GetNotificationStorage(isPrivate);
+  nsCOMPtr<nsINotificationStorage153> storage =
+      GetNotificationStorage(isPrivate);
 
   RefPtr<Promise> promise;
   storage->GetById(origin, aNotificationId, getter_AddRefs(promise));

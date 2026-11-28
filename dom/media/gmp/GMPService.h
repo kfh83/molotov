@@ -44,6 +44,7 @@ using GetCDMParentPromise = MozPromise<RefPtr<ChromiumCDMParent>, MediaResult,
                                        /* IsExclusive = */ true>;
 
 class GeckoMediaPluginService : public mozIGeckoMediaPluginService,
+                                public mozIGeckoMediaPluginService153,
                                 public nsIObserver {
  public:
   static already_AddRefed<GeckoMediaPluginService> GetGeckoMediaPluginService();
@@ -75,6 +76,29 @@ class GeckoMediaPluginService : public mozIGeckoMediaPluginService,
   // TODO: Convert this to MOZ_CAN_RUN_SCRIPT (bug 1415230)
   MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD RunPluginCrashCallbacks(
       uint32_t aPluginId, const nsACString& aPluginName) override;
+
+  // mozIGeckoMediaPluginService (52) members whose signature differs from
+  // mozIGeckoMediaPluginService153, or that later versions removed.
+  NS_IMETHOD GetThread(nsIThread** aThread) override MOZ_EXCLUDES(mMutex);
+  NS_IMETHOD HasPluginForAPI(const nsACString& aAPI, nsTArray<nsCString>* aTags,
+                             bool* aRetVal) override;
+  NS_IMETHOD GetDecryptingGMPVideoDecoder(
+      GMPCrashHelper* aHelper, nsTArray<nsCString>* aTags,
+      const nsACString& aNodeId,
+      UniquePtr<GetGMPVideoDecoderCallback>&& aCallback,
+      uint32_t aDecryptorId) override;
+  NS_IMETHOD GetGMPAudioDecoder(
+      GMPCrashHelper* aHelper, nsTArray<nsCString>* aTags,
+      const nsACString& aNodeId,
+      UniquePtr<GetGMPAudioDecoderCallback>&& aCallback) override;
+  NS_IMETHOD GetGMPDecryptor(
+      GMPCrashHelper* aHelper, nsTArray<nsCString>* aTags,
+      const nsACString& aNodeId,
+      UniquePtr<GetGMPDecryptorCallback>&& aCallback) override;
+  NS_IMETHOD GetNodeId(const nsAString& aOrigin,
+                       const nsAString& aTopLevelOrigin,
+                       const nsAString& aGMPName, bool aInPrivateBrowsingMode,
+                       UniquePtr<GetNodeIdCallback>&& aCallback) override;
 
   already_AddRefed<nsISerialEventTarget> GetGMPThread();
 

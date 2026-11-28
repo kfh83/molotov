@@ -739,7 +739,7 @@ void GMPParent::DeleteProcess() {
 GMPState GMPParent::State() const { return mState; }
 
 nsCOMPtr<nsISerialEventTarget> GMPParent::GMPEventTarget() {
-  nsCOMPtr<mozIGeckoMediaPluginService> mps =
+  nsCOMPtr<mozIGeckoMediaPluginService153> mps =
       do_GetService("@mozilla.org/gecko-media-plugin-service;1");
   MOZ_ASSERT(mps);
   if (!mps) {

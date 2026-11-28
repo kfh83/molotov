@@ -14,10 +14,12 @@ namespace dom {
 
 class SpeechSynthesisService final
     : public nsISpeechService,
+      public nsISpeechService153,
       public java::SpeechSynthesisService::Natives<SpeechSynthesisService> {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSISPEECHSERVICE
+  NS_DECL_NSISPEECHSERVICE153
 
   SpeechSynthesisService() {};
 
@@ -46,7 +48,7 @@ class SpeechSynthesisService final
  private:
   virtual ~SpeechSynthesisService() {};
 
-  nsCOMPtr<nsISpeechTask> mTask;
+  nsCOMPtr<nsISpeechTask153> mTask;
 
   // Unique ID assigned to utterance when it is sent to system service.
   nsCString mTaskUtteranceId;

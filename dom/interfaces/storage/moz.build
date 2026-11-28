@@ -6,6 +6,7 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "Storage: localStorage & sessionStorage")
 
 XPIDL_SOURCES += [
+    "nsIDOMStorage.idl",
     "nsIDOMStorageManager.idl",
     "nsIStorageActivityService.idl",
 ]

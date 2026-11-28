@@ -52,5 +52,8 @@ WebVTTParserWrapper.prototype = {
   },
 
   classDescription: "Wrapper for the JS WebVTT implementation (vtt.js)",
-  QueryInterface: ChromeUtils.generateQI(["nsIWebVTTParserWrapper"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIWebVTTParserWrapper",
+    "nsIWebVTTParserWrapper153",
+  ]),
 };

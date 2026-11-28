@@ -24,7 +24,7 @@ http://creativecommons.org/licenses/publicdomain/
 
 <script class="testbody" type="text/javascript">
   var pushNotifier = SpecialPowers.Cc["@mozilla.org/push/Notifier;1"]
-                                  .getService(SpecialPowers.Ci.nsIPushNotifier);
+                                  .getService(SpecialPowers.Ci.nsIPushNotifier153);
 
   var reporters = new Map();
 
@@ -59,7 +59,7 @@ http://creativecommons.org/licenses/publicdomain/
 
       let messageId = "message-" + (idCounter++);
       reporters.set(messageId, resolve);
-      pushNotifier.notifyPushWithData(registration.scope, principal, messageId,
+      pushNotifier.notifyPushWithData153(registration.scope, principal, messageId,
                                       data);
     });
   }

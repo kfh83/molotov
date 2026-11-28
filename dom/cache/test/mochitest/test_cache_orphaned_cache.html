@@ -26,7 +26,7 @@ function clearStorage() {
   return new Promise(function(resolve) {
     var qms = SpecialPowers.Services.qms;
     var principal = SpecialPowers.wrap(document).nodePrincipal;
-    var request = qms.clearStoragesForPrincipal(principal);
+    var request = qms.clearStoragesForPrincipal153(principal);
     var cb = SpecialPowers.wrapCallback(resolve);
     request.callback = cb;
   });
@@ -40,7 +40,7 @@ function storageUsage() {
       var result = request.result;
       resolve(result.usage);
     });
-    qms.getUsageForPrincipal(principal, cb);
+    qms.getUsageForPrincipal153(principal, cb);
   });
 }
 

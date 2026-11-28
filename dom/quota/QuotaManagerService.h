@@ -19,6 +19,7 @@
 
 class nsIPrincipal;
 class nsIQuotaRequest;
+class nsIQuotaRequest153;
 class nsIQuotaUsageCallback;
 class nsIQuotaUsageRequest;
 
@@ -39,6 +40,7 @@ class QuotaChild;
 class QuotaManager;
 
 class QuotaManagerService final : public nsIQuotaManagerService,
+                                  public nsIQuotaManagerService153,
                                   public nsIQuotaManagerServiceInternal,
                                   public nsIObserver,
                                   public hal::BatteryObserver {
@@ -83,12 +85,30 @@ class QuotaManagerService final : public nsIQuotaManagerService,
 
   nsresult InitiateRequest(PendingRequestInfo& aInfo);
 
+  nsresult InitiateOriginUsageRequest(nsIPrincipal* aPrincipal,
+                                      nsIQuotaUsageCallback* aCallback,
+                                      bool aLegacyResult,
+                                      nsIQuotaUsageRequest** _retval);
+
   void PerformIdleMaintenance();
 
   void RemoveIdleObserver();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIQUOTAMANAGERSERVICE
+  NS_DECL_NSIQUOTAMANAGERSERVICE153
+
+  // nsIQuotaManagerService adapters for the members whose shape differs from
+  // nsIQuotaManagerService153 (getUsage is shared).
+  NS_IMETHOD GetUsageForPrincipal(nsIPrincipal* aPrincipal,
+                                  nsIQuotaUsageCallback* aCallback,
+                                  bool aGetGroupUsage,
+                                  nsIQuotaUsageRequest** _retval) override;
+  NS_IMETHOD Clear(nsIQuotaRequest** _retval) override;
+  NS_IMETHOD ClearStoragesForPrincipal(nsIPrincipal* aPrincipal,
+                                       const nsACString& aPersistenceType,
+                                       bool aClearAll,
+                                       nsIQuotaRequest** _retval) override;
+  NS_IMETHOD Reset(nsIQuotaRequest** _retval) override;
   NS_DECL_NSIQUOTAMANAGERSERVICEINTERNAL
   NS_DECL_NSIOBSERVER
 

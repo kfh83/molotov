@@ -121,6 +121,7 @@ class ContentParent final : public PContentParent,
                             public nsIObserver,
                             public nsIDOMGeoPositionCallback,
                             public nsIDOMGeoPositionErrorCallback,
+                            public nsIDOMGeoPositionErrorCallback153,
                             public nsIAsyncShutdownBlocker,
                             public nsIInterfaceRequestor,
                             public gfx::gfxVarReceiver,
@@ -372,6 +373,7 @@ class ContentParent final : public PContentParent,
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIDOMGEOPOSITIONCALLBACK
   NS_DECL_NSIDOMGEOPOSITIONERRORCALLBACK
+  NS_DECL_NSIDOMGEOPOSITIONERRORCALLBACK153
   NS_DECL_NSIASYNCSHUTDOWNBLOCKER
   NS_DECL_NSIINTERFACEREQUESTOR
 

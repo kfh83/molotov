@@ -93,7 +93,7 @@ function resetQuotaManager() {
     var pref = "dom.quotaManager.testing";
     prefService.getBranch(null).setBoolPref(pref, true);
 
-    var request = Services.qms.reset();
+    var request = Services.qms.reset153();
     request.callback = resolve;
 
     // disable quota manager testing mode

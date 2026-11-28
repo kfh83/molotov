@@ -57,7 +57,7 @@ async function testSteps() {
   await requestFinished(request);
 
   ok(
-    request.result instanceof Ci.nsIQuotaOriginUsageResult,
+    request.result instanceof Ci.nsIQuotaOriginUsageResult153,
     "The result is nsIQuotaOriginUsageResult instance"
   );
   Assert.greater(request.result.usage, 0, "Total usage is not empty");

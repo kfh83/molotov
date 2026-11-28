@@ -555,9 +555,12 @@ async function testAboutProcessesWithConfig({ showAllFrames, showThreads }) {
       Services.obs.notifyObservers(
         {
           childID: hungChildID,
-          scriptBrowser: tabHung.linkedBrowser,
+          scriptBrowser153: tabHung.linkedBrowser,
           scriptFileName: "chrome://browser/content/browser.js",
-          QueryInterface: ChromeUtils.generateQI(["nsIHangReport"]),
+          QueryInterface: ChromeUtils.generateQI([
+            "nsIHangReport",
+            "nsIHangReport153",
+          ]),
         },
         "process-hang-report"
       );

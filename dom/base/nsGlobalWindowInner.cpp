@@ -240,6 +240,7 @@
 #include "nsICookieJarSettings.h"
 #include "nsICookieService.h"
 #include "nsID.h"
+#include "nsIDOMEventTarget.h"
 #include "nsIDOMStorageManager.h"
 #include "nsIDOMXULControlElement.h"
 #include "nsIDeviceSensors.h"
@@ -1377,6 +1378,7 @@ void nsGlobalWindowInner::FreeInnerObjects() {
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsGlobalWindowInner)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, EventTarget)
+  NS_INTERFACE_MAP_ENTRY_NSIDOMEVENTTARGET_FROM_EVENTTARGET
   NS_INTERFACE_MAP_ENTRY(nsIDOMWindow)
   NS_INTERFACE_MAP_ENTRY(nsIGlobalObject)
   NS_INTERFACE_MAP_ENTRY(nsIScriptGlobalObject)
@@ -5053,7 +5055,7 @@ Storage* nsGlobalWindowInner::GetLocalStorage(ErrorResult& aError) {
       aError = LSObject::CreateForWindow(this, getter_AddRefs(storage));
     } else {
       nsresult rv;
-      nsCOMPtr<nsIDOMStorageManager> storageManager =
+      nsCOMPtr<nsIDOMStorageManager153> storageManager =
           do_GetService("@mozilla.org/dom/localStorage-manager;1", &rv);
       if (NS_FAILED(rv)) {
         aError.Throw(rv);

@@ -52,7 +52,9 @@
 #include "nsFocusManager.h"
 #include "nsIAnonymousContentCreator.h"
 #include "nsIControllers.h"
+#include "nsIDOMEventTarget.h"
 #include "nsIDOMNode.h"
+#include "nsIDOMNodeList.h"
 #include "nsIDocumentEncoder.h"
 #include "nsIFrame.h"
 #include "nsNameSpaceManager.h"
@@ -122,6 +124,7 @@ NS_INTERFACE_MAP_BEGIN(nsIContent)
   NS_INTERFACE_MAP_ENTRY(nsIContent)
   NS_INTERFACE_MAP_ENTRY(nsINode)
   NS_INTERFACE_MAP_ENTRY_NSIDOMNODE_FROM_NSINODE
+  NS_INTERFACE_MAP_ENTRY_NSIDOMEVENTTARGET_FROM_EVENTTARGET
   NS_INTERFACE_MAP_ENTRY(mozilla::dom::EventTarget)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsISupportsWeakReference,
                                  new nsNodeSupportsWeakRefTearoff(this))
@@ -422,6 +425,10 @@ NS_IMPL_CYCLE_COLLECTION_CAN_SKIP_THIS_END
 NS_INTERFACE_TABLE_HEAD(nsAttrChildContentList)
   NS_WRAPPERCACHE_INTERFACE_TABLE_ENTRY
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(nsAttrChildContentList)
+  // Firefox 52's nsIDOMNodeList, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIDOMNodeList)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 

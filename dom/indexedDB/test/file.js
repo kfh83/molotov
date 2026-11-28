@@ -270,7 +270,7 @@ function getCurrentUsage(usageHandler) {
   let qms = SpecialPowers.Services.qms;
   let principal = SpecialPowers.wrap(document).effectiveStoragePrincipal;
   let cb = SpecialPowers.wrapCallback(usageHandler);
-  qms.getUsageForPrincipal(principal, cb);
+  qms.getUsageForPrincipal153(principal, cb);
 }
 
 function getFileId(file) {

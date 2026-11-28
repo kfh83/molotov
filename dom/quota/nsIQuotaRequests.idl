@@ -15,8 +15,6 @@ interface nsIQuotaRequestBase : nsISupports
   readonly attribute nsIPrincipal principal;
 
   [must_use] readonly attribute nsresult resultCode;
-
-  [must_use] readonly attribute ACString resultName;
 };
 
 [scriptable, uuid(166e28e6-cf6d-4927-a6d7-b51bca9d3469)]
@@ -35,6 +33,24 @@ interface nsIQuotaUsageRequest : nsIQuotaRequestBase
 
 [scriptable, uuid(22890e3e-ff25-4372-9684-d901060e2f6c)]
 interface nsIQuotaRequest : nsIQuotaRequestBase
+{
+  attribute nsIQuotaCallback callback;
+};
+
+/** nsIQuotaRequestBase as later versions declare it. */
+[scriptable, uuid(58a1b915-94e4-4ffd-9384-d4eb66523356)]
+interface nsIQuotaRequestBase153 : nsISupports
+{
+  readonly attribute nsIPrincipal principal;
+
+  [must_use] readonly attribute nsresult resultCode;
+
+  [must_use] readonly attribute ACString resultName;
+};
+
+/** nsIQuotaRequest as later versions declare it. */
+[scriptable, uuid(b7b958cb-a0fa-44b0-8ffb-33f1367dd172)]
+interface nsIQuotaRequest153 : nsIQuotaRequestBase153
 {
   // The result can contain one of these types:
   //   void

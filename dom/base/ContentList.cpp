@@ -28,6 +28,7 @@
 #include "nsGenericHTMLElement.h"
 #include "nsGkAtoms.h"
 #include "nsIContent.h"
+#include "nsIDOMNodeList.h"
 #include "nsTHashtable.h"
 #include "nsWrapperCacheInlines.h"
 
@@ -84,6 +85,10 @@ NS_IMPL_CYCLE_COLLECTION_CAN_SKIP_THIS_END
 NS_INTERFACE_TABLE_HEAD(BaseContentList)
   NS_WRAPPERCACHE_INTERFACE_TABLE_ENTRY
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(BaseContentList)
+  // Firefox 52's nsIDOMNodeList, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIDOMNodeList)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 

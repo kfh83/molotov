@@ -7,6 +7,7 @@
 
 #include "mozilla/dom/CallbackObject.h"
 #include "nsCycleCollectionParticipant.h"
+#include "nsIDOMGeoPositionError.h"
 #include "nsISupportsImpl.h"
 #include "nsWrapperCache.h"
 
@@ -19,10 +20,15 @@ typedef CallbackObjectHolder<PositionErrorCallback,
                              nsIDOMGeoPositionErrorCallback>
     GeoPositionErrorCallback;
 
-class GeolocationPositionError final : public nsWrapperCache {
+class GeolocationPositionError final : public nsIDOMGeoPositionError,
+                                       public nsWrapperCache {
  public:
-  NS_INLINE_DECL_CYCLE_COLLECTING_NATIVE_REFCOUNTING(GeolocationPositionError)
-  NS_DECL_CYCLE_COLLECTION_NATIVE_WRAPPERCACHE_CLASS(GeolocationPositionError)
+  NS_DECL_CYCLE_COLLECTING_ISUPPORTS
+  NS_DECL_CYCLE_COLLECTION_WRAPPERCACHE_CLASS(GeolocationPositionError)
+
+  // Firefox 52's nsIDOMGeoPositionError.
+  NS_IMETHOD GetCode(int16_t* aCode) override;
+  NS_IMETHOD GetMessage(nsAString& aMessage) override;
 
   GeolocationPositionError(Geolocation* aParent, int16_t aCode);
 

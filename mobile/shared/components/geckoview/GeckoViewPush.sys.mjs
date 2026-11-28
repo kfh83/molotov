@@ -62,10 +62,19 @@ export class PushService {
   // nsIPushService methods
 
   subscribe(scope, principal, callback) {
-    this.subscribeWithKey(scope, principal, null, callback);
+    this.subscribeWithKey153(scope, principal, null, callback);
   }
 
-  async subscribeWithKey(scope, principal, appServerKey, callback) {
+  subscribeWithKey(scope, principal, keyLength, key, callback) {
+    this.subscribeWithKey153(
+      scope,
+      principal,
+      keyLength ? key : null,
+      callback
+    );
+  }
+
+  async subscribeWithKey153(scope, principal, appServerKey, callback) {
     const keyView = new Uint8Array(appServerKey);
 
     if (appServerKey != null) {
@@ -142,7 +151,11 @@ export class PushService {
     }
   }
 
-  clearForDomain(domain, originAttributesPattern, callback) {
+  clearForDomain(domain, callback) {
+    this.clearForDomain153(domain, null, callback);
+  }
+
+  clearForDomain153(domain, originAttributesPattern, callback) {
     callback.onClear(Cr.NS_OK);
   }
 
@@ -169,6 +182,7 @@ PushService.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIObserver",
   "nsISupportsWeakReference",
   "nsIPushService",
+  "nsIPushService153",
   "nsIPushQuotaManager",
   "nsIPushErrorReporter",
 ]);
@@ -236,9 +250,25 @@ class PushSubscription {
   /**
    * Returns a key for encrypting messages sent to this subscription. JS
    * callers receive the key buffer as a return value, while C++ callers
-   * receive the key size and buffer as out parameters.
+   * receive the key size and buffer as out parameters. Missing keys are
+   * returned as |null| (nsIPushSubscription).
    */
-  getKey(name) {
+  getKey(name, outKeyLen) {
+    let key = this.getKey153(name);
+    if (!key.length) {
+      return null;
+    }
+    if (outKeyLen) {
+      outKeyLen.value = key.length;
+    }
+    return key;
+  }
+
+  /**
+   * Returns a key for encrypting messages sent to this subscription, or an
+   * empty array if the key is missing (nsIPushSubscription153).
+   */
+  getKey153(name) {
     switch (name) {
       case "p256dh":
         return this._getRawKey(this._props.p256dhKey);
@@ -262,4 +292,5 @@ class PushSubscription {
 
 PushSubscription.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIPushSubscription",
+  "nsIPushSubscription153",
 ]);

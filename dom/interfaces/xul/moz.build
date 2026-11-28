@@ -10,6 +10,7 @@ XPIDL_SOURCES += [
     "nsIDOMXULCommandDispatcher.idl",
     "nsIDOMXULContainerElement.idl",
     "nsIDOMXULControlElement.idl",
+    "nsIDOMXULElement.idl",
     "nsIDOMXULMenuListElement.idl",
     "nsIDOMXULMultSelectCntrlEl.idl",
     "nsIDOMXULRadioGroupElement.idl",

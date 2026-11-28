@@ -43,8 +43,29 @@ interface nsIQuotaFullOriginMetadataResult : nsISupports
   readonly attribute unsigned long quotaVersion;
 };
 
-[scriptable, uuid(d8c9328b-9aa8-4f5d-90e6-482de4a6d5b8)]
+[scriptable, function, uuid(d8c9328b-9aa8-4f5d-90e6-482de4a6d5b8)]
 interface nsIQuotaUsageResult : nsISupports
+{
+  readonly attribute ACString origin;
+
+  readonly attribute boolean persisted;
+
+  readonly attribute unsigned long long usage;
+};
+
+[scriptable, function, uuid(96df03d2-116a-493f-bb0b-118c212a6b32)]
+interface nsIQuotaOriginUsageResult : nsISupports
+{
+  readonly attribute unsigned long long usage;
+
+  readonly attribute unsigned long long fileUsage;
+
+  readonly attribute unsigned long long limit;
+};
+
+/** nsIQuotaUsageResult as later versions declare it. */
+[scriptable, uuid(64f106b2-c076-4327-a6f6-fb7a57691c18)]
+interface nsIQuotaUsageResult153 : nsISupports
 {
   readonly attribute ACString origin;
 
@@ -55,8 +76,9 @@ interface nsIQuotaUsageResult : nsISupports
   readonly attribute unsigned long long lastAccessed;
 };
 
-[scriptable, builtinclass, uuid(96df03d2-116a-493f-bb0b-118c212a6b32)]
-interface nsIQuotaOriginUsageResult : nsISupports
+/** nsIQuotaOriginUsageResult as later versions declare it. */
+[scriptable, builtinclass, uuid(5e606b7f-cda6-4bea-a117-97c07ef2a700)]
+interface nsIQuotaOriginUsageResult153 : nsISupports
 {
   readonly attribute unsigned long long databaseUsage;
 

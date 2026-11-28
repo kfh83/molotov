@@ -32,12 +32,14 @@ class Promise;
  * interface for simplicity/sanity.
  */
 class LocalStorageManager2 final : public nsIDOMStorageManager,
+                                   public nsIDOMStorageManager153,
                                    public nsILocalStorageManager {
  public:
   LocalStorageManager2();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMSTORAGEMANAGER
+  NS_DECL_NSIDOMSTORAGEMANAGER_52_ADAPTER
+  NS_DECL_NSIDOMSTORAGEMANAGER153
   NS_DECL_NSILOCALSTORAGEMANAGER
 
   /**

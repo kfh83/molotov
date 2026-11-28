@@ -132,7 +132,7 @@ export var SiteDataTestUtils = {
   addToLocalStorage(origin, key = "foo", value = "bar") {
     let principal =
       Services.scriptSecurityManager.createContentPrincipalFromOrigin(origin);
-    let storage = Services.domStorageManager.createStorage(
+    let storage = Services.domStorageManager.createStorage153(
       null,
       principal,
       principal,
@@ -156,7 +156,7 @@ export var SiteDataTestUtils = {
   hasLocalStorage(origin, testEntries) {
     let principal =
       Services.scriptSecurityManager.createContentPrincipalFromOrigin(origin);
-    let storage = Services.domStorageManager.createStorage(
+    let storage = Services.domStorageManager.createStorage153(
       null,
       principal,
       principal,
@@ -449,7 +449,7 @@ export var SiteDataTestUtils = {
     return new Promise(resolve => {
       let principal =
         Services.scriptSecurityManager.createContentPrincipalFromOrigin(origin);
-      Services.qms.getUsageForPrincipal(principal, request =>
+      Services.qms.getUsageForPrincipal153(principal, request =>
         resolve(request.result.usage)
       );
     });

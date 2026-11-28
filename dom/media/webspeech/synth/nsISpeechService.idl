@@ -4,6 +4,8 @@
 
 #include "nsISupports.idl"
 
+typedef unsigned short SpeechServiceType;
+
 /**
  * A callback is implemented by the service.
  */
@@ -43,8 +45,136 @@ interface nsISpeechTask : nsISupports
    * Prepare browser for speech.
    *
    * @param aCallback callback object for mid-speech operations.
+   * @param aChannels number of audio channels. Only required
+   *                    in direct audio services
+   * @param aRate     audio rate. Only required in direct audio services
    */
-  void setup(in nsISpeechTaskCallback aCallback);
+  [optional_argc] void setup(in nsISpeechTaskCallback aCallback,
+                               [optional] in uint32_t aChannels,
+                               [optional] in uint32_t aRate);
+
+  /**
+   * Send audio data to browser.
+   *
+   * @param aData     an Int16Array with PCM-16 audio data.
+   * @param aLandmarks an array of sample offset and landmark pairs.
+   *                     Used for emiting boundary and mark events.
+   */
+  [implicit_jscontext]
+  void sendAudio(in jsval aData, in jsval aLandmarks);
+
+  [noscript]
+  void sendAudioNative([array, size_is(aDataLen)] in short aData, in unsigned long aDataLen);
+
+  /**
+   * Dispatch start event.
+   */
+  void dispatchStart();
+
+  /**
+   * Dispatch end event.
+   *
+   * @param aElapsedTime time in seconds since speech has started.
+   * @param aCharIndex   offset of spoken characters.
+   */
+  void dispatchEnd(in float aElapsedTime, in unsigned long aCharIndex);
+
+  /**
+   * Dispatch pause event.
+   *
+   * @param aElapsedTime time in seconds since speech has started.
+   * @param aCharIndex   offset of spoken characters.
+   */
+  void dispatchPause(in float aElapsedTime, in unsigned long aCharIndex);
+
+  /**
+   * Dispatch resume event.
+   *
+   * @param aElapsedTime time in seconds since speech has started.
+   * @param aCharIndex   offset of spoken characters.
+   */
+  void dispatchResume(in float aElapsedTime, in unsigned long aCharIndex);
+
+  /**
+   * Dispatch error event.
+   *
+   * @param aElapsedTime time in seconds since speech has started.
+   * @param aCharIndex   offset of spoken characters.
+   */
+  void dispatchError(in float aElapsedTime, in unsigned long aCharIndex);
+
+  /**
+   * Dispatch boundary event.
+   *
+   * @param aName        name of boundary, 'word' or 'sentence'
+   * @param aElapsedTime time in seconds since speech has started.
+   * @param aCharIndex   offset of spoken characters.
+   */
+  void dispatchBoundary(in DOMString aName, in float aElapsedTime,
+                        in unsigned long aCharIndex);
+
+  /**
+   * Dispatch mark event.
+   *
+   * @param aName        mark identifier.
+   * @param aElapsedTime time in seconds since speech has started.
+   * @param aCharIndex   offset of spoken characters.
+   */
+  void dispatchMark(in DOMString aName, in float aElapsedTime, in unsigned long aCharIndex);
+};
+
+/**
+ * The main interface of a speech synthesis service.
+ *
+ * A service's speak method could be implemented in two ways:
+ *  1. Indirect audio - the service is responsible for outputting audio.
+ *    The service calls the nsISpeechTask.dispatch* methods directly. Starting
+ *    with dispatchStart() and ending with dispatchEnd or dispatchError().
+ *
+ *  2. Direct audio - the service provides us with PCM-16 data, and we output it.
+ *    The service does not call the dispatch task methods directly. Instead,
+ *    audio information is provided at setup(), and audio data is sent with
+ *    sendAudio(). The utterance is terminated with an empty sendAudio().
+ */
+[scriptable, uuid(9b7d59db-88ff-43d0-b6ee-9f63d042d08f)]
+interface nsISpeechService : nsISupports
+{
+  /**
+   * Speak the given text using the voice identified byu the given uri. See
+   * W3C Speech API spec for information about pitch and rate.
+   * https://dvcs.w3.org/hg/speech-api/raw-file/tip/speechapi.html#utterance-attributes
+   *
+   * @param aText   text to utter.
+   * @param aUri    unique voice identifier.
+   * @param aVolume volume to speak voice in. Only relevant for indirect audio.
+   * @param aRate   rate to speak voice in.
+   * @param aPitch  pitch to speak voice in.
+   * @param aTask  task instance for utterance, used for sending events or audio
+   *                 data back to browser.
+   */
+  void speak(in DOMString aText, in DOMString aUri,
+             in float aVolume, in float aRate, in float aPitch,
+             in nsISpeechTask aTask);
+
+  const SpeechServiceType SERVICETYPE_DIRECT_AUDIO = 1;
+  const SpeechServiceType SERVICETYPE_INDIRECT_AUDIO = 2;
+
+  readonly attribute SpeechServiceType serviceType;
+};
+
+/**
+ * nsISpeechTask as later versions declare it.
+ */
+[scriptable, builtinclass, uuid(8a796e44-1d2e-4502-a7da-e816520429c8)]
+interface nsISpeechTask153 : nsISupports
+{
+  /**
+   * Prepare browser for speech.
+   *
+   * @param aCallback callback object for mid-speech operations.
+   */
+  [binaryname(Setup)]
+  void setup153(in nsISpeechTaskCallback aCallback);
 
   /**
    * Dispatch start event.
@@ -91,9 +221,10 @@ interface nsISpeechTask : nsISupports
    * @param aCharIndex   offset of spoken characters.
    * @param aCharLength  length of text in boundary event to be spoken.
    */
-  [optional_argc] void dispatchBoundary(in AString aName, in float aElapsedTime,
-                                        in unsigned long aCharIndex,
-                                        [optional] in unsigned long aCharLength);
+  [optional_argc, binaryname(DispatchBoundary)]
+  void dispatchBoundary153(in AString aName, in float aElapsedTime,
+                           in unsigned long aCharIndex,
+                           [optional] in unsigned long aCharLength);
 
   /**
    * Dispatch mark event.
@@ -106,7 +237,7 @@ interface nsISpeechTask : nsISupports
 };
 
 /**
- * The main interface of a speech synthesis service.
+ * nsISpeechService as later versions declare it.
  *
  * A service is responsible for outputting audio.
  * The service dispatches events, starting with dispatchStart() and ending with
@@ -114,8 +245,8 @@ interface nsISpeechTask : nsISupports
  * A service must also respond with the currect actions and events in response
  * to implemented callback methods.
  */
-[scriptable, uuid(9b7d59db-88ff-43d0-b6ee-9f63d042d08f)]
-interface nsISpeechService : nsISupports
+[scriptable, uuid(3037a1d7-e321-4eca-adf6-9a1b6e775bce)]
+interface nsISpeechService153 : nsISupports
 {
   /**
    * Speak the given text using the voice identified byu the given uri. See
@@ -130,9 +261,10 @@ interface nsISpeechService : nsISupports
    * @param aTask  task instance for utterance, used for sending events or audio
    *                 data back to browser.
    */
-  void speak(in AString aText, in AString aUri,
-             in float aVolume, in float aRate, in float aPitch,
-             in nsISpeechTask aTask);
+  [binaryname(Speak)]
+  void speak153(in AString aText, in AString aUri,
+                in float aVolume, in float aRate, in float aPitch,
+                in nsISpeechTask153 aTask);
 };
 
 %{C++

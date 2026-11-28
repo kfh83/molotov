@@ -260,7 +260,7 @@ function clearClient(principal, client, persistence, callback) {
 }
 
 function clearOrigin(principal, persistence, callback) {
-  let request = SpecialPowers._getQuotaManager().clearStoragesForPrincipal(
+  let request = SpecialPowers._getQuotaManager().clearStoragesForPrincipal153(
     principal,
     persistence
   );
@@ -348,7 +348,7 @@ function getUsage(usageHandler, getAll) {
 }
 
 function getOriginUsage(principal) {
-  let request = Services.qms.getUsageForPrincipal(principal, function () {});
+  let request = Services.qms.getUsageForPrincipal153(principal, function () {});
 
   return request;
 }
@@ -372,7 +372,7 @@ function getCurrentUsage(usageHandler) {
   let principal = Cc["@mozilla.org/systemprincipal;1"].createInstance(
     Ci.nsIPrincipal
   );
-  let request = SpecialPowers._getQuotaManager().getUsageForPrincipal(
+  let request = SpecialPowers._getQuotaManager().getUsageForPrincipal153(
     principal,
     usageHandler
   );
@@ -416,7 +416,7 @@ var SpecialPowers = {
 
   _getQuotaManager() {
     return Cc["@mozilla.org/dom/quota-manager-service;1"].getService(
-      Ci.nsIQuotaManagerService
+      Ci.nsIQuotaManagerService153
     );
   },
 };

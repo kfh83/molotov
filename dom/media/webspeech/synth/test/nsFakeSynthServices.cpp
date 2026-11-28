@@ -63,7 +63,7 @@ static const VoiceDetails sVoices[] = {
 // FakeSynthCallback
 class FakeSynthCallback : public nsISpeechTaskCallback {
  public:
-  explicit FakeSynthCallback(nsISpeechTask* aTask) : mTask(aTask) {}
+  explicit FakeSynthCallback(nsISpeechTask153* aTask) : mTask(aTask) {}
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(FakeSynthCallback,
                                            nsISpeechTaskCallback)
@@ -97,7 +97,7 @@ class FakeSynthCallback : public nsISpeechTaskCallback {
  private:
   virtual ~FakeSynthCallback() = default;
 
-  nsCOMPtr<nsISpeechTask> mTask;
+  nsCOMPtr<nsISpeechTask153> mTask;
 };
 
 NS_IMPL_CYCLE_COLLECTION(FakeSynthCallback, mTask);
@@ -112,26 +112,43 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(FakeSynthCallback)
 
 // FakeSpeechSynth
 
-class FakeSpeechSynth : public nsISpeechService {
+class FakeSpeechSynth : public nsISpeechService, public nsISpeechService153 {
  public:
   FakeSpeechSynth() = default;
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSISPEECHSERVICE
+  NS_DECL_NSISPEECHSERVICE153
 
  private:
   virtual ~FakeSpeechSynth() = default;
 };
 
-NS_IMPL_ISUPPORTS(FakeSpeechSynth, nsISpeechService)
+NS_IMPL_ISUPPORTS(FakeSpeechSynth, nsISpeechService, nsISpeechService153)
 
+// nsISpeechService (52): the service only does indirect audio.
 NS_IMETHODIMP
 FakeSpeechSynth::Speak(const nsAString& aText, const nsAString& aUri,
                        float aVolume, float aRate, float aPitch,
                        nsISpeechTask* aTask) {
+  nsCOMPtr<nsISpeechTask153> task = do_QueryInterface(aTask);
+  NS_ENSURE_TRUE(task, NS_ERROR_INVALID_ARG);
+  return Speak(aText, aUri, aVolume, aRate, aPitch, task);
+}
+
+NS_IMETHODIMP
+FakeSpeechSynth::GetServiceType(SpeechServiceType* aServiceType) {
+  *aServiceType = nsISpeechService::SERVICETYPE_INDIRECT_AUDIO;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+FakeSpeechSynth::Speak(const nsAString& aText, const nsAString& aUri,
+                       float aVolume, float aRate, float aPitch,
+                       nsISpeechTask153* aTask) {
   class DispatchStart final : public Runnable {
    public:
-    explicit DispatchStart(nsISpeechTask* aTask)
+    explicit DispatchStart(nsISpeechTask153* aTask)
         : mozilla::Runnable("DispatchStart"), mTask(aTask) {}
 
     NS_IMETHOD Run() override {
@@ -141,12 +158,12 @@ FakeSpeechSynth::Speak(const nsAString& aText, const nsAString& aUri,
     }
 
    private:
-    nsCOMPtr<nsISpeechTask> mTask;
+    nsCOMPtr<nsISpeechTask153> mTask;
   };
 
   class DispatchEnd final : public Runnable {
    public:
-    DispatchEnd(nsISpeechTask* aTask, const nsAString& aText)
+    DispatchEnd(nsISpeechTask153* aTask, const nsAString& aText)
         : mozilla::Runnable("DispatchEnd"), mTask(aTask), mText(aText) {}
 
     NS_IMETHOD Run() override {
@@ -156,13 +173,13 @@ FakeSpeechSynth::Speak(const nsAString& aText, const nsAString& aUri,
     }
 
    private:
-    nsCOMPtr<nsISpeechTask> mTask;
+    nsCOMPtr<nsISpeechTask153> mTask;
     nsString mText;
   };
 
   class DispatchError final : public Runnable {
    public:
-    DispatchError(nsISpeechTask* aTask, const nsAString& aText)
+    DispatchError(nsISpeechTask153* aTask, const nsAString& aText)
         : mozilla::Runnable("DispatchError"), mTask(aTask), mText(aText) {}
 
     NS_IMETHOD Run() override {
@@ -172,7 +189,7 @@ FakeSpeechSynth::Speak(const nsAString& aText, const nsAString& aUri,
     }
 
    private:
-    nsCOMPtr<nsISpeechTask> mTask;
+    nsCOMPtr<nsISpeechTask153> mTask;
     nsString mText;
   };
 
@@ -217,7 +234,8 @@ NS_INTERFACE_MAP_END
 NS_IMPL_ADDREF(nsFakeSynthServices)
 NS_IMPL_RELEASE(nsFakeSynthServices)
 
-static void AddVoices(nsISpeechService* aService, const VoiceDetails* aVoices,
+static void AddVoices(nsISpeechService153* aService,
+                      const VoiceDetails* aVoices,
                       uint32_t aLength) {
   RefPtr<nsSynthVoiceRegistry> registry = nsSynthVoiceRegistry::GetInstance();
   for (uint32_t i = 0; i < aLength; i++) {

@@ -10,7 +10,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "MediaManagerService",
   "@mozilla.org/mediaManagerService;1",
-  Ci.nsIMediaManagerService
+  Ci.nsIMediaManagerService153
 );
 
 const kBrowserURL = AppConstants.BROWSER_CHROME_URL;
@@ -312,7 +312,7 @@ function prompt(
     [video, ...(video.advanced || [])].some(hasInherentConstraints);
 
   for (let device of aDevices) {
-    device = device.QueryInterface(Ci.nsIMediaDevice);
+    device = device.QueryInterface(Ci.nsIMediaDevice153);
     let deviceObject = {
       name: device.rawName, // unfiltered device name to show to the user
       deviceIndex: devices.length,
@@ -527,7 +527,7 @@ function getTabStateForContentWindow(aContentWindow, aForRemove = false) {
     window = {},
     browser = {},
     devices = {};
-  lazy.MediaManagerService.mediaCaptureWindowState(
+  lazy.MediaManagerService.mediaCaptureWindowState153(
     aContentWindow,
     camera,
     microphone,

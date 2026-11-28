@@ -142,7 +142,7 @@ class SpeechDispatcherVoice {
 
 class SpeechDispatcherCallback final : public nsISpeechTaskCallback {
  public:
-  SpeechDispatcherCallback(nsISpeechTask* aTask,
+  SpeechDispatcherCallback(nsISpeechTask153* aTask,
                            SpeechDispatcherService* aService)
       : mTask(aTask), mService(aService) {}
 
@@ -158,7 +158,7 @@ class SpeechDispatcherCallback final : public nsISpeechTaskCallback {
   ~SpeechDispatcherCallback() = default;
 
   // This pointer is used to dispatch events
-  nsCOMPtr<nsISpeechTask> mTask;
+  nsCOMPtr<nsISpeechTask153> mTask;
 
   // By holding a strong reference to the service we guarantee that it won't be
   // destroyed before this runnable.
@@ -268,6 +268,7 @@ static void speechd_cb(size_t msg_id, size_t client_id,
 
 NS_INTERFACE_MAP_BEGIN(SpeechDispatcherService)
   NS_INTERFACE_MAP_ENTRY(nsISpeechService)
+  NS_INTERFACE_MAP_ENTRY(nsISpeechService153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIObserver)
 NS_INTERFACE_MAP_END
@@ -421,7 +422,8 @@ void SpeechDispatcherService::RegisterVoices() {
     // aQueuesUtterances to true in order to track global state and schedule
     // access to this service.
     DebugOnly<nsresult> rv =
-        registry->AddVoice(this, entry.GetKey(), voice->mName, voice->mLanguage,
+        registry->AddVoice(static_cast<nsISpeechService153*>(this),
+                           entry.GetKey(), voice->mName, voice->mLanguage,
                            voice->mName.EqualsLiteral("default"), true);
 
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "Failed to add voice");
@@ -449,7 +451,7 @@ SpeechDispatcherService::Observe(nsISupports* aSubject, const char* aTopic,
 NS_IMETHODIMP
 SpeechDispatcherService::Speak(const nsAString& aText, const nsAString& aUri,
                                float aVolume, float aRate, float aPitch,
-                               nsISpeechTask* aTask) {
+                               nsISpeechTask153* aTask) {
   if (NS_WARN_IF(!mInitialized)) {
     return NS_ERROR_NOT_AVAILABLE;
   }
@@ -515,6 +517,22 @@ SpeechDispatcherService::Speak(const nsAString& aText, const nsAString& aUri,
         &SpeechDispatcherCallback::OnSpeechEvent, SPD_EVENT_END));
   }
 
+  return NS_OK;
+}
+
+// nsISpeechService (52): the service only does indirect audio.
+NS_IMETHODIMP
+SpeechDispatcherService::Speak(const nsAString& aText, const nsAString& aUri,
+                               float aVolume, float aRate, float aPitch,
+                               nsISpeechTask* aTask) {
+  nsCOMPtr<nsISpeechTask153> task = do_QueryInterface(aTask);
+  NS_ENSURE_TRUE(task, NS_ERROR_INVALID_ARG);
+  return Speak(aText, aUri, aVolume, aRate, aPitch, task);
+}
+
+NS_IMETHODIMP
+SpeechDispatcherService::GetServiceType(SpeechServiceType* aServiceType) {
+  *aServiceType = nsISpeechService::SERVICETYPE_INDIRECT_AUDIO;
   return NS_OK;
 }
 

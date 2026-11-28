@@ -10,7 +10,9 @@ webidl Element;
 webidl WindowGlobalParent;
 webidl BrowsingContext;
 
-[builtinclass, scriptable, uuid(8e49f7b0-1f98-4939-bf91-e9c39cd56434)]
+// Later versions' rename of nsITabParent; Firefox 52's nsITabParent keeps
+// the IID this interface used to reuse.
+[builtinclass, scriptable, uuid(4ac19fd3-6efa-4b13-a4d2-20ce688f86e1)]
 interface nsIRemoteTab : nsISupports
 {
   /**

@@ -36,7 +36,8 @@ class GMPServiceParent;
 
 class GeckoMediaPluginServiceParent final
     : public GeckoMediaPluginService,
-      public mozIGeckoMediaPluginChromeService {
+      public mozIGeckoMediaPluginChromeService,
+      public mozIGeckoMediaPluginChromeService153 {
  public:
   static already_AddRefed<GeckoMediaPluginServiceParent> GetSingleton();
 
@@ -57,7 +58,8 @@ class GeckoMediaPluginServiceParent final
                        const nsAString& aGMPName,
                        UniquePtr<GetNodeIdCallback>&& aCallback) override;
 
-  NS_DECL_MOZIGECKOMEDIAPLUGINCHROMESERVICE
+  // Serves mozIGeckoMediaPluginChromeService too: its members are the same.
+  NS_DECL_MOZIGECKOMEDIAPLUGINCHROMESERVICE153
   NS_DECL_NSIOBSERVER
 
   RefPtr<GenericNonExclusivePromise> EnsureInitialized();

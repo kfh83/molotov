@@ -22,14 +22,14 @@ function resetStorageTesting() {
 }
 
 function clear(callback) {
-  let request = Services.qms.clear();
+  let request = Services.qms.clear153();
   request.callback = callback;
 
   return request;
 }
 
 function reset(callback) {
-  let request = Services.qms.reset();
+  let request = Services.qms.reset153();
   request.callback = callback;
 
   return request;

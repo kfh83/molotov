@@ -121,7 +121,7 @@ void QuotaUsageChecker::Start() {
   }
 
   // Asynchronious getting group usage and limit
-  nsCOMPtr<nsIQuotaRequest> request;
+  nsCOMPtr<nsIQuotaRequest153> request;
   if (NS_WARN_IF(
           NS_FAILED(qms->Estimate(mPrincipal, getter_AddRefs(request))))) {
     return;
@@ -230,7 +230,7 @@ NS_IMETHODIMP QuotaUsageChecker::OnUsageResult(
     return rv;
   }
 
-  nsCOMPtr<nsIQuotaOriginUsageResult> usageResult;
+  nsCOMPtr<nsIQuotaOriginUsageResult153> usageResult;
   rv = GetResult(aUsageRequest, usageResult);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -271,8 +271,14 @@ NS_IMETHODIMP QuotaUsageChecker::OnComplete(nsIQuotaRequest* aRequest) {
     return rv;
   }
 
+  // The result is part of the later declaration of the request.
+  nsCOMPtr<nsIQuotaRequest153> request = do_QueryInterface(aRequest);
+  if (NS_WARN_IF(!request)) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
   nsCOMPtr<nsIQuotaEstimateResult> estimateResult;
-  rv = GetResult(aRequest, estimateResult);
+  rv = GetResult(request.get(), estimateResult);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }

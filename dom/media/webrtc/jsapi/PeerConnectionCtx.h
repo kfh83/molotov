@@ -168,7 +168,7 @@ class PeerConnectionCtx {
   // including sync dispatches to main. So, we need to be able to queue up
   // offer creation (or SetRemote, when we're the answerer) until all of this is
   // ready to go, since blocking on this init is just begging for deadlock.
-  nsCOMPtr<mozIGeckoMediaPluginService> mGMPService;
+  nsCOMPtr<mozIGeckoMediaPluginService153> mGMPService;
   bool mGMPReady;
   nsTArray<nsCOMPtr<nsIRunnable>> mQueuedJSEPOperations;
 

@@ -20,7 +20,7 @@ namespace mozilla::dom::quota {
 
 class QuotaUsageRequestChild;
 
-class RequestBase : public nsIQuotaRequestBase {
+class RequestBase : public nsIQuotaRequestBase153 {
  protected:
   nsCOMPtr<nsIPrincipal> mPrincipal;
 
@@ -39,7 +39,7 @@ class RequestBase : public nsIQuotaRequestBase {
   void SetError(nsresult aRv);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSIQUOTAREQUESTBASE
+  NS_DECL_NSIQUOTAREQUESTBASE153
   NS_DECL_CYCLE_COLLECTION_CLASS(RequestBase)
 
  protected:
@@ -87,7 +87,9 @@ class UsageRequest final : public RequestBase, public nsIQuotaUsageRequest {
   virtual void FireCallback() override;
 };
 
-class Request final : public RequestBase, public nsIQuotaRequest {
+class Request final : public RequestBase,
+                      public nsIQuotaRequest,
+                      public nsIQuotaRequest153 {
   nsCOMPtr<nsIQuotaCallback> mCallback;
 
   nsCOMPtr<nsIVariant> mResult;
@@ -102,8 +104,8 @@ class Request final : public RequestBase, public nsIQuotaRequest {
   void SetResult(nsIVariant* aResult);
 
   NS_DECL_ISUPPORTS_INHERITED
-  NS_FORWARD_NSIQUOTAREQUESTBASE(RequestBase::)
-  NS_DECL_NSIQUOTAREQUEST
+  NS_FORWARD_NSIQUOTAREQUESTBASE153(RequestBase::)
+  NS_DECL_NSIQUOTAREQUEST153
   NS_DECL_CYCLE_COLLECTION_CLASS_INHERITED(Request, RequestBase)
 
  private:

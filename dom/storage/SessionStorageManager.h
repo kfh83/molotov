@@ -116,16 +116,19 @@ class SessionStorageManagerBase {
 };
 
 class SessionStorageManager final : public SessionStorageManagerBase,
+                                    public nsIDOMStorageManager,
                                     public nsIDOMSessionStorageManager,
                                     public StorageObserverSink {
  public:
   explicit SessionStorageManager(RefPtr<BrowsingContext> aBrowsingContext);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSIDOMSTORAGEMANAGER
+  NS_DECL_NSIDOMSTORAGEMANAGER_52_ADAPTER
+  NS_DECL_NSIDOMSTORAGEMANAGER153
   NS_DECL_NSIDOMSESSIONSTORAGEMANAGER
 
-  NS_DECL_CYCLE_COLLECTION_CLASS(SessionStorageManager)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(SessionStorageManager,
+                                           nsIDOMSessionStorageManager)
 
   bool CanLoadData();
 

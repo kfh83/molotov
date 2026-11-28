@@ -17,7 +17,7 @@ function executeSoon(aFun) {
 function clearAllDatabases() {
   let qms = SpecialPowers.Services.qms;
   let principal = SpecialPowers.wrap(document).nodePrincipal;
-  let request = qms.clearStoragesForPrincipal(principal);
+  let request = qms.clearStoragesForPrincipal153(principal);
   return request;
 }
 

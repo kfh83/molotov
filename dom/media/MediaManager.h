@@ -123,10 +123,13 @@ class MediaDevice final {
  * not shared, but APIs returning LocalMediaDevices return a new object each
  * call.
  */
-class LocalMediaDevice final : public nsIMediaDevice {
+class LocalMediaDevice final : public nsIMediaDevice,
+                               public nsIMediaDevice153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIMEDIADEVICE
+  NS_DECL_NSIMEDIADEVICE153
+  // nsIMediaDevice (52) only member; the others serve both interfaces.
+  NS_IMETHOD GetName(nsAString& aName) override;
 
   LocalMediaDevice(RefPtr<const MediaDevice> aRawDevice, const nsString& aID,
                    const nsString& aGroupID, const nsString& aName);
@@ -198,6 +201,7 @@ typedef nsRefPtrHashtable<nsUint64HashKey, GetUserMediaWindowListener>
     WindowTable;
 
 class MediaManager final : public nsIMediaManagerService,
+                           public nsIMediaManagerService153,
                            public nsIMemoryReporter,
                            public nsIObserver {
   friend DeviceListener;
@@ -234,7 +238,13 @@ class MediaManager final : public nsIMediaManagerService,
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIMEMORYREPORTER
-  NS_DECL_NSIMEDIAMANAGERSERVICE
+  NS_DECL_NSIMEDIAMANAGERSERVICE153
+  // nsIMediaManagerService (52) mediaCaptureWindowState; the other members
+  // serve both interfaces.
+  NS_IMETHOD MediaCaptureWindowState(nsIDOMWindow* aWindow, bool* aVideo,
+                                     bool* aAudio, bool* aScreenShare,
+                                     bool* aWindowShare, bool* aAppShare,
+                                     bool* aBrowserShare) override;
 
   media::Parent<media::NonE10s>* GetNonE10sParent();
 

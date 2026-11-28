@@ -81,13 +81,13 @@ class AudioPlaybackRunnable final : public Runnable {
 namespace mozilla::dom {
 
 const char* SuspendTypeToStr(const nsSuspendedTypes& aSuspend) {
-  MOZ_ASSERT(aSuspend == nsISuspendedTypes::NONE_SUSPENDED ||
-             aSuspend == nsISuspendedTypes::SUSPENDED_BLOCK);
+  MOZ_ASSERT(aSuspend == nsISuspendedTypes153::NONE_SUSPENDED ||
+             aSuspend == nsISuspendedTypes153::SUSPENDED_BLOCK);
 
   switch (aSuspend) {
-    case nsISuspendedTypes::NONE_SUSPENDED:
+    case nsISuspendedTypes153::NONE_SUSPENDED:
       return "none";
-    case nsISuspendedTypes::SUSPENDED_BLOCK:
+    case nsISuspendedTypes153::SUSPENDED_BLOCK:
       return "block";
     default:
       return "unknown";
@@ -200,12 +200,12 @@ void AudioChannelService::UnregisterAudioChannelAgent(
 
 AudioPlaybackConfig AudioChannelService::GetMediaConfig(
     nsPIDOMWindowOuter* aWindow) const {
-  AudioPlaybackConfig config(1.0, false, nsISuspendedTypes::NONE_SUSPENDED);
+  AudioPlaybackConfig config(1.0, false, nsISuspendedTypes153::NONE_SUSPENDED);
 
   if (!aWindow) {
     config.mVolume = 0.0;
     config.mMuted = true;
-    config.mSuspend = nsISuspendedTypes::SUSPENDED_BLOCK;
+    config.mSuspend = nsISuspendedTypes153::SUSPENDED_BLOCK;
     return config;
   }
 
@@ -224,7 +224,7 @@ AudioPlaybackConfig AudioChannelService::GetMediaConfig(
 
     config.mMuted = config.mMuted || window->GetAudioMuted();
     if (window->ShouldDelayMediaFromStart()) {
-      config.mSuspend = nsISuspendedTypes::SUSPENDED_BLOCK;
+      config.mSuspend = nsISuspendedTypes153::SUSPENDED_BLOCK;
     }
 
     nsCOMPtr<nsPIDOMWindowOuter> win =
@@ -417,7 +417,7 @@ void AudioChannelService::NotifyResumingDelayedMedia(
   }
 
   winData->NotifyMediaBlockStop(aWindow);
-  RefreshAgentsSuspend(aWindow, nsISuspendedTypes::NONE_SUSPENDED);
+  RefreshAgentsSuspend(aWindow, nsISuspendedTypes153::NONE_SUSPENDED);
 }
 
 void AudioChannelService::AudioChannelWindow::AppendAgent(

@@ -19,7 +19,9 @@ native CallerType(mozilla::dom::CallerType);
 native CommandsArray(nsTArray<nsCString>);
 [ref] native CommandsArrayRef(nsTArray<nsCString>);
 
-[scriptable, builtinclass, uuid(1fb79c27-e760-4088-b19c-1ce3673ec24e)]
+// Later versions' rename of nsITabChild; Firefox 52's nsITabChild keeps the
+// IID this interface used to reuse.
+[scriptable, builtinclass, uuid(a29b7f12-5e9d-4aa2-a65f-790123815092)]
 interface nsIBrowserChild : nsISupports
 {
   readonly attribute ContentFrameMessageManager messageManager;

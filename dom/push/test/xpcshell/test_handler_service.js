@@ -42,7 +42,7 @@ add_test(function test_service_instantiation() {
   Services.catMan.addCategoryEntry("push", scope, CONTRACT_ID, false, false);
 
   let pushNotifier = Cc["@mozilla.org/push/Notifier;1"].getService(
-    Ci.nsIPushNotifier
+    Ci.nsIPushNotifier153
   );
   let principal = Services.scriptSecurityManager.getSystemPrincipal();
   pushNotifier.notifyPush(scope, principal, "");
@@ -57,7 +57,7 @@ add_test(function test_service_instantiation() {
   equal(handlerService.observed[0].data, scope);
 
   // and a subscription change.
-  pushNotifier.notifySubscriptionChange(
+  pushNotifier.notifySubscriptionChange153(
     scope,
     principal,
     new ChromePushSubscription({

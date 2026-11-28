@@ -44,7 +44,8 @@ class AndroidSpeechCallback final : public nsISpeechTaskCallback {
 
 NS_IMPL_ISUPPORTS(AndroidSpeechCallback, nsISpeechTaskCallback)
 
-NS_IMPL_ISUPPORTS(SpeechSynthesisService, nsISpeechService)
+NS_IMPL_ISUPPORTS(SpeechSynthesisService, nsISpeechService,
+                  nsISpeechService153)
 
 void SpeechSynthesisService::Setup() {
   ALOG("SpeechSynthesisService::Setup");
@@ -68,7 +69,7 @@ void SpeechSynthesisService::Setup() {
 NS_IMETHODIMP
 SpeechSynthesisService::Speak(const nsAString& aText, const nsAString& aUri,
                               float aVolume, float aRate, float aPitch,
-                              nsISpeechTask* aTask) {
+                              nsISpeechTask153* aTask) {
   if (mTask) {
     NS_WARNING("Service only supports one speech task at a time.");
     return NS_ERROR_NOT_AVAILABLE;
@@ -92,6 +93,22 @@ SpeechSynthesisService::Speak(const nsAString& aText, const nsAString& aUri,
   mTaskTextLength = aText.Length();
   mTaskTextOffset = 0;
 
+  return NS_OK;
+}
+
+// nsISpeechService (52): the service only does indirect audio.
+NS_IMETHODIMP
+SpeechSynthesisService::Speak(const nsAString& aText, const nsAString& aUri,
+                              float aVolume, float aRate, float aPitch,
+                              nsISpeechTask* aTask) {
+  nsCOMPtr<nsISpeechTask153> task = do_QueryInterface(aTask);
+  NS_ENSURE_TRUE(task, NS_ERROR_INVALID_ARG);
+  return Speak(aText, aUri, aVolume, aRate, aPitch, task);
+}
+
+NS_IMETHODIMP
+SpeechSynthesisService::GetServiceType(SpeechServiceType* aServiceType) {
+  *aServiceType = nsISpeechService::SERVICETYPE_INDIRECT_AUDIO;
   return NS_OK;
 }
 
@@ -131,7 +148,8 @@ void SpeechSynthesisService::RegisterVoice(jni::String::Param aUri,
   // aQueuesUtterances to true in order to track global state and schedule
   // access to this service.
   DebugOnly<nsresult> rv =
-      registry->AddVoice(service, aUri->ToString(), aName->ToString(),
+      registry->AddVoice(static_cast<nsISpeechService153*>(service),
+                         aUri->ToString(), aName->ToString(),
                          aLocale->ToString(), !aIsNetwork, true);
 
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "Failed to add voice");
@@ -151,7 +169,7 @@ void SpeechSynthesisService::DoneRegisteringVoices() {
 void SpeechSynthesisService::DispatchStart(jni::String::Param aUtteranceId) {
   if (sSingleton) {
     MOZ_ASSERT(sSingleton->mTaskUtteranceId.Equals(aUtteranceId->ToCString()));
-    nsCOMPtr<nsISpeechTask> task = sSingleton->mTask;
+    nsCOMPtr<nsISpeechTask153> task = sSingleton->mTask;
     if (task) {
       sSingleton->mTaskStartTime = TimeStamp::Now();
       DebugOnly<nsresult> rv = task->DispatchStart();
@@ -166,7 +184,7 @@ void SpeechSynthesisService::DispatchEnd(jni::String::Param aUtteranceId) {
     // without providing an utterance ID.
     MOZ_ASSERT(!aUtteranceId ||
                sSingleton->mTaskUtteranceId.Equals(aUtteranceId->ToCString()));
-    nsCOMPtr<nsISpeechTask> task = sSingleton->mTask;
+    nsCOMPtr<nsISpeechTask153> task = sSingleton->mTask;
     sSingleton->mTask = nullptr;
     if (task) {
       TimeStamp startTime = sSingleton->mTaskStartTime;
@@ -181,7 +199,7 @@ void SpeechSynthesisService::DispatchEnd(jni::String::Param aUtteranceId) {
 void SpeechSynthesisService::DispatchError(jni::String::Param aUtteranceId) {
   if (sSingleton) {
     MOZ_ASSERT(sSingleton->mTaskUtteranceId.Equals(aUtteranceId->ToCString()));
-    nsCOMPtr<nsISpeechTask> task = sSingleton->mTask;
+    nsCOMPtr<nsISpeechTask153> task = sSingleton->mTask;
     sSingleton->mTask = nullptr;
     if (task) {
       TimeStamp startTime = sSingleton->mTaskStartTime;
@@ -197,7 +215,7 @@ void SpeechSynthesisService::DispatchBoundary(jni::String::Param aUtteranceId,
                                               int32_t aStart, int32_t aEnd) {
   if (sSingleton) {
     MOZ_ASSERT(sSingleton->mTaskUtteranceId.Equals(aUtteranceId->ToCString()));
-    nsCOMPtr<nsISpeechTask> task = sSingleton->mTask;
+    nsCOMPtr<nsISpeechTask153> task = sSingleton->mTask;
     if (task) {
       TimeStamp startTime = sSingleton->mTaskStartTime;
       sSingleton->mTaskTextOffset = aStart;

@@ -118,7 +118,7 @@ export var ProcessHangMonitor = {
         Ci.nsISlowScriptDebug
       );
       let handler = svc.remoteActivationHandler;
-      handler.handleSlowScriptDebug(report.scriptBrowser, callback);
+      handler.handleSlowScriptDebug(report.scriptBrowser153, callback);
     });
   },
 
@@ -225,12 +225,12 @@ export var ProcessHangMonitor = {
       }
 
       case "process-hang-report": {
-        this.reportHang(subject.QueryInterface(Ci.nsIHangReport));
+        this.reportHang(subject.QueryInterface(Ci.nsIHangReport153));
         break;
       }
 
       case "clear-hang-report": {
-        this.clearHang(subject.QueryInterface(Ci.nsIHangReport));
+        this.clearHang(subject.QueryInterface(Ci.nsIHangReport153));
         break;
       }
 
@@ -270,7 +270,7 @@ export var ProcessHangMonitor = {
     let maybeStopHang = report => {
       let hungBrowserWindow = null;
       try {
-        hungBrowserWindow = report.scriptBrowser.documentGlobal;
+        hungBrowserWindow = report.scriptBrowser153.documentGlobal;
       } catch (e) {
         // Ignore failures to get the script browser - we'll be
         // conservative, and assume that if we cannot access the
@@ -501,7 +501,7 @@ export var ProcessHangMonitor = {
         link: "https://support.mozilla.org/kb/warning-unresponsive-script#w_other-causes",
       });
     } else {
-      let scriptBrowser = report.scriptBrowser;
+      let scriptBrowser = report.scriptBrowser153;
       if (scriptBrowser == win.gBrowser?.selectedBrowser) {
         notificationTag = "selected-tab";
         message = bundle.getFormattedString("processHang.selected_tab.label", [
@@ -547,7 +547,7 @@ export var ProcessHangMonitor = {
     if (
       AppConstants.MOZ_DEV_EDITION ||
       AppConstants.NIGHTLY_BUILD ||
-      report.scriptBrowser.browsingContext.watchedByDevTools
+      report.scriptBrowser153.browsingContext.watchedByDevTools
     ) {
       buttons.push({
         label: bundle.getString("processHang.button_debug.label"),

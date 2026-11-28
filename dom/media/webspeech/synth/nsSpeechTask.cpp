@@ -141,6 +141,7 @@ NS_IMPL_CYCLE_COLLECTION_WEAK(nsSpeechTask, mSpeechSynthesis, mUtterance,
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsSpeechTask)
   NS_INTERFACE_MAP_ENTRY(nsISpeechTask)
+  NS_INTERFACE_MAP_ENTRY(nsISpeechTask153)
   NS_INTERFACE_MAP_ENTRY(nsIAudioChannelAgentCallback)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISpeechTask)
@@ -209,6 +210,30 @@ nsSpeechTask::Setup(nsISpeechTaskCallback* aCallback) {
   mCallback = aCallback;
 
   return NS_OK;
+}
+
+// nsISpeechTask (52). Direct audio services are gone since later versions, so
+// the audio info arguments are ignored, as 52 did for indirect audio services.
+NS_IMETHODIMP
+nsSpeechTask::Setup(nsISpeechTaskCallback* aCallback, uint32_t aChannels,
+                    uint32_t aRate, uint8_t _argc) {
+  if (_argc > 0) {
+    NS_WARNING(
+        "Audio info arguments in Setup() are ignored for indirect audio "
+        "services.");
+  }
+  return static_cast<nsISpeechTask153*>(this)->Setup(aCallback);
+}
+
+NS_IMETHODIMP
+nsSpeechTask::SendAudio(JS::Handle<JS::Value> aData,
+                        JS::Handle<JS::Value> aLandmarks, JSContext* aCx) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsSpeechTask::SendAudioNative(int16_t* aData, uint32_t aDataLen) {
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP
@@ -372,6 +397,12 @@ nsSpeechTask::DispatchBoundary(const nsAString& aName, float aElapsedTime,
                               argc);
 }
 
+NS_IMETHODIMP
+nsSpeechTask::DispatchBoundary(const nsAString& aName, float aElapsedTime,
+                               uint32_t aCharIndex) {
+  return DispatchBoundaryImpl(aName, aElapsedTime, aCharIndex, 0, 0);
+}
+
 nsresult nsSpeechTask::DispatchBoundaryImpl(const nsAString& aName,
                                             float aElapsedTime,
                                             uint32_t aCharIndex,
@@ -505,9 +536,10 @@ nsSpeechTask::WindowSuspendChanged(nsSuspendedTypes aSuspend) {
     return NS_OK;
   }
 
-  if (aSuspend == nsISuspendedTypes::NONE_SUSPENDED && mUtterance->mPaused) {
+  if (aSuspend == nsISuspendedTypes153::NONE_SUSPENDED &&
+      mUtterance->mPaused) {
     Resume();
-  } else if (aSuspend != nsISuspendedTypes::NONE_SUSPENDED &&
+  } else if (aSuspend != nsISuspendedTypes153::NONE_SUSPENDED &&
              !mUtterance->mPaused) {
     Pause();
   }

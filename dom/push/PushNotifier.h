@@ -11,6 +11,8 @@
 #include "nsIPushNotifier.h"
 #include "nsString.h"
 
+class nsIPushSubscription;
+
 namespace mozilla::dom {
 
 /**
@@ -53,13 +55,21 @@ class MOZ_STACK_CLASS PushDispatcher {
  * All scriptable methods on this interface may be called from the parent or
  * content process. Observer notifications are broadcasted to both processes.
  */
-class PushNotifier final : public nsIPushNotifier {
+class PushNotifier final : public nsIPushNotifier, public nsIPushNotifier153 {
  public:
   PushNotifier() = default;
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(PushNotifier, nsIPushNotifier)
-  NS_DECL_NSIPUSHNOTIFIER
+  NS_DECL_NSIPUSHNOTIFIER153
+
+  // nsIPushNotifier members whose shape differs from nsIPushNotifier153.
+  NS_IMETHOD NotifyPushWithData(const nsACString& aScope,
+                                nsIPrincipal* aPrincipal,
+                                const nsAString& aMessageId, uint32_t aDataLen,
+                                uint8_t* aData) override;
+  NS_IMETHOD NotifySubscriptionChange(const nsACString& aScope,
+                                      nsIPrincipal* aPrincipal) override;
 
  private:
   ~PushNotifier() = default;
@@ -71,13 +81,16 @@ class PushNotifier final : public nsIPushNotifier {
  * `PushData` provides methods for retrieving push message data in different
  * formats. This class is similar to the `PushMessageData` WebIDL interface.
  */
-class PushData final : public nsIPushData {
+class PushData final : public nsIPushData, public nsIPushData153 {
  public:
   explicit PushData(const nsTArray<uint8_t>& aData);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(PushData, nsIPushData)
-  NS_DECL_NSIPUSHDATA
+  NS_DECL_NSIPUSHDATA153
+
+  // nsIPushData::Binary (text and json are shared with nsIPushData153).
+  NS_IMETHOD Binary(uint32_t* aDataLen, uint8_t** aData) override;
 
  private:
   ~PushData();

@@ -5,6 +5,9 @@
 #include "nsISupports.idl"
 
 %{C++
+#define PUSHNOTIFIER_CONTRACTID \
+  "@mozilla.org/push/Notifier;1"
+
 // These constants are duplicated in `PushComponents.js`.
 #define OBSERVER_TOPIC_PUSH "push-message"
 #define OBSERVER_TOPIC_SUBSCRIPTION_CHANGE "push-subscription-change"
@@ -12,7 +15,7 @@
 %}
 
 interface nsIPrincipal;
-interface nsIPushSubscription;
+interface nsIPushSubscription153;
 
 /**
  * Fires XPCOM observer notifications and service worker events for
@@ -27,7 +30,7 @@ interface nsIPushNotifier : nsISupports
    * used to report errors if the worker fails to handle the message.
    */
   void notifyPush(in ACString scope, in nsIPrincipal principal,
-                  in AString messageId);
+                  in DOMString messageId);
 
   /**
    * Same as `notifyPush`, except the subject of the observer notification
@@ -35,16 +38,62 @@ interface nsIPushNotifier : nsISupports
    * workers can access the |data| via the `PushMessageData` WebIDL interface.
    */
   void notifyPushWithData(in ACString scope, in nsIPrincipal principal,
-                          in AString messageId,
-                          in Array<uint8_t> data);
+                          in DOMString messageId,
+                          [optional] in uint32_t dataLen,
+                          [array, size_is(dataLen)] in uint8_t data);
 
   /**
    * Fires a `push-subscription-change` observer notification, and sends a
    * `pushsubscriptionchange` event to the service worker registered for the
    * |scope|.
    */
-  void notifySubscriptionChange(in ACString scope, in nsIPrincipal principal,
-                                [optional] in nsIPushSubscription oldSubscription);
+  void notifySubscriptionChange(in ACString scope, in nsIPrincipal principal);
+
+  /**
+   * Fires a `push-subscription-modified` observer notification. Chrome code
+   * can listen for this notification to see when a subscription is added,
+   * updated, removed, or expired for any |scope|.
+   *
+   * This is useful for Dev Tools and debugging add-ons that passively observe
+   * when subscriptions are created or dropped. Other callers should listen for
+   * `push-subscription-change` and resubscribe instead.
+   */
+  void notifySubscriptionModified(in ACString scope, in nsIPrincipal principal);
+
+  void notifyError(in ACString scope, in nsIPrincipal principal,
+                   in DOMString message, in uint32_t flags);
+};
+
+/** nsIPushNotifier as later versions declare it. */
+[scriptable, builtinclass, uuid(ff49d6af-ee2a-4a52-926a-e8359ffd59b2)]
+interface nsIPushNotifier153 : nsISupports
+{
+  /**
+   * Fires a `push-message` observer notification, and sends a `push` event to
+   * the service worker registered for the |scope|. |messageId| is an opaque ID
+   * used to report errors if the worker fails to handle the message.
+   */
+  void notifyPush(in ACString scope, in nsIPrincipal principal,
+                  in AString messageId);
+
+  /**
+   * Same as `notifyPush`, except the subject of the observer notification
+   * receives an `nsIPushMessage` instance containing the |data|. Service
+   * workers can access the |data| via the `PushMessageData` WebIDL interface.
+   */
+  [binaryname(NotifyPushWithData)]
+  void notifyPushWithData153(in ACString scope, in nsIPrincipal principal,
+                             in AString messageId,
+                             in Array<uint8_t> data);
+
+  /**
+   * Fires a `push-subscription-change` observer notification, and sends a
+   * `pushsubscriptionchange` event to the service worker registered for the
+   * |scope|.
+   */
+  [binaryname(NotifySubscriptionChange)]
+  void notifySubscriptionChange153(in ACString scope, in nsIPrincipal principal,
+                                   [optional] in nsIPushSubscription153 oldSubscription);
 
   /**
    * Fires a `push-subscription-modified` observer notification. Chrome code
@@ -69,13 +118,28 @@ interface nsIPushNotifier : nsISupports
 interface nsIPushData : nsISupports
 {
   /** Extracts the data as a UTF-8 text string. */
+  DOMString text();
+
+  /** Extracts the data as a JSON value. */
+  [implicit_jscontext] jsval json();
+
+  /** Extracts the raw binary data. */
+  void binary([optional] out uint32_t dataLen,
+              [array, retval, size_is(dataLen)] out uint8_t data);
+};
+
+/** nsIPushData as later versions declare it. */
+[scriptable, builtinclass, uuid(9a2633b0-fe61-40fe-9418-efdbb8ce3e4e)]
+interface nsIPushData153 : nsISupports
+{
+  /** Extracts the data as a UTF-8 text string. */
   AString text();
 
   /** Extracts the data as a JSON value. */
   [implicit_jscontext] jsval json();
 
   /** Extracts the raw binary data. */
-  Array<uint8_t> binary();
+  [binaryname(Binary)] Array<uint8_t> binary153();
 };
 
 /**

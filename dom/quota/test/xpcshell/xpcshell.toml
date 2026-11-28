@@ -127,6 +127,8 @@ skip-if = [
 
 ["test_listOrigins.js"]
 
+["test_nsIQuotaManagerService_52.js"]
+
 ["test_originEndsWithDot.js"]
 
 ["test_originInitializationStarted.js"]

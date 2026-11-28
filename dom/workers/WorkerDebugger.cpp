@@ -16,6 +16,7 @@
 #include "mozilla/dom/MessageEventBinding.h"
 #include "mozilla/dom/RemoteWorkerChild.h"
 #include "mozilla/dom/WindowContext.h"
+#include "nsIClassInfoImpl.h"
 #include "nsProxyRelease.h"
 #include "nsQueryObject.h"
 #include "nsThreadUtils.h"
@@ -193,10 +194,19 @@ WorkerDebugger::~WorkerDebugger() {
     for (auto& listener : mListeners) {
       NS_ReleaseOnMainThread("WorkerDebugger::mListeners", listener.forget());
     }
+    for (auto& listener : mListeners153) {
+      NS_ReleaseOnMainThread("WorkerDebugger::mListeners153",
+                             listener.forget());
+    }
   }
 }
 
-NS_IMPL_ISUPPORTS(WorkerDebugger, nsIWorkerDebugger)
+// Class info lists both twins so JS reaching a debugger through either one
+// sees the members of both.
+#define NS_WORKERDEBUGGER_CID \
+  {0x6a2e0fad, 0x5ab5, 0x4f17, {0x88, 0x7d, 0x66, 0xb8, 0x63, 0x63, 0x53, 0x07}}
+NS_IMPL_CLASSINFO(WorkerDebugger, nullptr, 0, NS_WORKERDEBUGGER_CID)
+NS_IMPL_ISUPPORTS_CI(WorkerDebugger, nsIWorkerDebugger, nsIWorkerDebugger153)
 
 NS_IMETHODIMP
 WorkerDebugger::GetIsClosed(bool* aResult) {
@@ -461,6 +471,30 @@ WorkerDebugger::RemoveListener(nsIWorkerDebuggerListener* aListener) {
 }
 
 NS_IMETHODIMP
+WorkerDebugger::AddListener(nsIWorkerDebuggerListener153* aListener) {
+  AssertIsOnMainThread();
+
+  if (mListeners153.Contains(aListener)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  mListeners153.AppendElement(aListener);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WorkerDebugger::RemoveListener(nsIWorkerDebuggerListener153* aListener) {
+  AssertIsOnMainThread();
+
+  if (!mListeners153.Contains(aListener)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  mListeners153.RemoveElement(aListener);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 WorkerDebugger::SetDebuggerReady(bool aReady) {
   return mWorkerPrivate->SetIsDebuggerReady(aReady);
 }
@@ -472,6 +506,9 @@ void WorkerDebugger::Close() {
   mSelfHandle = nullptr;
 
   for (const auto& listener : mListeners.Clone()) {
+    listener->OnClose();
+  }
+  for (const auto& listener : mListeners153.Clone()) {
     listener->OnClose();
   }
 }
@@ -495,6 +532,9 @@ void WorkerDebugger::PostMessageToDebuggerOnMainThread(
   for (const auto& listener : mListeners.Clone()) {
     listener->OnMessage(aMessage);
   }
+  for (const auto& listener : mListeners153.Clone()) {
+    listener->OnMessage(aMessage);
+  }
 }
 
 void WorkerDebugger::ReportErrorToDebugger(const nsACString& aFilename,
@@ -516,7 +556,13 @@ void WorkerDebugger::ReportErrorToDebuggerOnMainThread(
     const nsACString& aFilename, uint32_t aLineno, const nsAString& aMessage) {
   AssertIsOnMainThread();
 
-  for (const auto& listener : mListeners.Clone()) {
+  if (!mListeners.IsEmpty()) {
+    NS_ConvertUTF8toUTF16 filename(aFilename);
+    for (const auto& listener : mListeners.Clone()) {
+      listener->OnError(filename, aLineno, aMessage);
+    }
+  }
+  for (const auto& listener : mListeners153.Clone()) {
     listener->OnError(aFilename, aLineno, aMessage);
   }
 

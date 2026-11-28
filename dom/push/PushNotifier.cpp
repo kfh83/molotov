@@ -24,6 +24,7 @@ NS_IMPL_CYCLE_COLLECTION_0(PushNotifier)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(PushNotifier)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPushNotifier)
   NS_INTERFACE_MAP_ENTRY(nsIPushNotifier)
+  NS_INTERFACE_MAP_ENTRY(nsIPushNotifier153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(PushNotifier)
@@ -48,6 +49,19 @@ PushNotifier::NotifyPushWithData(const nsACString& aScope,
 }
 
 NS_IMETHODIMP
+PushNotifier::NotifyPushWithData(const nsACString& aScope,
+                                 nsIPrincipal* aPrincipal,
+                                 const nsAString& aMessageId,
+                                 uint32_t aDataLen, uint8_t* aData) {
+  NS_ENSURE_ARG(aPrincipal);
+  nsTArray<uint8_t> data;
+  if (!data.AppendElements(aData, aDataLen, fallible)) {
+    return NS_ERROR_OUT_OF_MEMORY;
+  }
+  return NotifyPushWithData(aScope, aPrincipal, aMessageId, data);
+}
+
+NS_IMETHODIMP
 PushNotifier::NotifyPush(const nsACString& aScope, nsIPrincipal* aPrincipal,
                          const nsAString& aMessageId) {
   NS_ENSURE_ARG(aPrincipal);
@@ -56,13 +70,21 @@ PushNotifier::NotifyPush(const nsACString& aScope, nsIPrincipal* aPrincipal,
 }
 
 NS_IMETHODIMP
-PushNotifier::NotifySubscriptionChange(const nsACString& aScope,
-                                       nsIPrincipal* aPrincipal,
-                                       nsIPushSubscription* aOldSubscription) {
+PushNotifier::NotifySubscriptionChange(
+    const nsACString& aScope, nsIPrincipal* aPrincipal,
+    nsIPushSubscription153* aOldSubscription) {
   NS_ENSURE_ARG(aPrincipal);
+  nsCOMPtr<nsIPushSubscription> oldSubscription =
+      do_QueryInterface(aOldSubscription);
   PushSubscriptionChangeDispatcher dispatcher(aScope, aPrincipal,
-                                              aOldSubscription);
+                                              oldSubscription);
   return Dispatch(dispatcher);
+}
+
+NS_IMETHODIMP
+PushNotifier::NotifySubscriptionChange(const nsACString& aScope,
+                                       nsIPrincipal* aPrincipal) {
+  return NotifySubscriptionChange(aScope, aPrincipal, nullptr);
 }
 
 NS_IMETHODIMP
@@ -100,6 +122,7 @@ NS_IMPL_CYCLE_COLLECTION_0(PushData)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(PushData)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPushData)
   NS_INTERFACE_MAP_ENTRY(nsIPushData)
+  NS_INTERFACE_MAP_ENTRY(nsIPushData153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(PushData)
@@ -143,6 +166,25 @@ PushData::Json(JSContext* aCx, JS::MutableHandle<JS::Value> aResult) {
 NS_IMETHODIMP
 PushData::Binary(nsTArray<uint8_t>& aData) {
   aData = mData.Clone();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PushData::Binary(uint32_t* aDataLen, uint8_t** aData) {
+  NS_ENSURE_ARG_POINTER(aDataLen);
+  NS_ENSURE_ARG_POINTER(aData);
+
+  *aData = nullptr;
+  if (mData.IsEmpty()) {
+    *aDataLen = 0;
+    return NS_OK;
+  }
+  uint32_t length = mData.Length();
+  uint8_t* data =
+      static_cast<uint8_t*>(moz_xmalloc(length * sizeof(uint8_t)));
+  memcpy(data, mData.Elements(), length * sizeof(uint8_t));
+  *aDataLen = length;
+  *aData = data;
   return NS_OK;
 }
 

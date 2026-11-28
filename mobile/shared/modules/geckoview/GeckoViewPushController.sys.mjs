@@ -11,7 +11,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "PushNotifier",
   "@mozilla.org/push/Notifier;1",
-  Ci.nsIPushNotifier
+  Ci.nsIPushNotifier153
 );
 
 const { debug, warn } = GeckoViewUtils.initLogging("GeckoViewPushController");
@@ -54,7 +54,7 @@ export const GeckoViewPushController = {
           ChromeUtils.base64URLDecode(data, { padding: "ignore" })
         );
 
-        lazy.PushNotifier.notifyPushWithData(url, principal, "", payload);
+        lazy.PushNotifier.notifyPushWithData153(url, principal, "", payload);
         break;
       }
       case "GeckoView:PushSubscriptionChanged": {
@@ -62,7 +62,7 @@ export const GeckoViewPushController = {
 
         const [url, principal] = createScopeAndPrincipal(scope);
 
-        lazy.PushNotifier.notifySubscriptionChange(url, principal);
+        lazy.PushNotifier.notifySubscriptionChange153(url, principal);
         break;
       }
     }

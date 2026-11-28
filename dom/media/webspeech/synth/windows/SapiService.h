@@ -17,16 +17,19 @@
 #include "nsRefPtrHashtable.h"
 #include "nsTArray.h"
 
-class nsISynthVoiceRegistry;
+class nsISynthVoiceRegistry153;
 
 namespace mozilla::dom {
 
 class SapiCallback;
 
-class SapiService final : public nsISpeechService, public nsIObserver {
+class SapiService final : public nsISpeechService,
+                          public nsISpeechService153,
+                          public nsIObserver {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSISPEECHSERVICE
+  NS_DECL_NSISPEECHSERVICE153
   NS_DECL_NSIOBSERVER
 
   SapiService();
@@ -42,7 +45,7 @@ class SapiService final : public nsISpeechService, public nsIObserver {
 
   already_AddRefed<ISpVoice> InitSapiInstance();
   bool RegisterVoices();
-  bool RegisterVoices(nsCOMPtr<nsISynthVoiceRegistry>& registry,
+  bool RegisterVoices(nsCOMPtr<nsISynthVoiceRegistry153>& registry,
                       const WCHAR* categoryId);
 
   nsRefPtrHashtable<nsStringHashKey, ISpObjectToken> mVoices;

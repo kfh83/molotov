@@ -202,6 +202,8 @@ skip-if = [
   "true", # bug 1777900
 ]
 
+["test_mozIGeckoMediaPluginService_52.js"]
+
 ["test_no_addons.js"]
 
 ["test_nodisable_hidden.js"]

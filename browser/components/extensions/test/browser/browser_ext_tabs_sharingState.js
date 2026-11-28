@@ -18,8 +18,8 @@ add_task(async function test_tabs_mediaIndicators() {
     webRTC: {
       sharing: "screen",
       screen: "Window",
-      microphone: Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED,
-      camera: Ci.nsIMediaManagerService.STATE_CAPTURE_ENABLED,
+      microphone: Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED,
+      camera: Ci.nsIMediaManagerService153.STATE_CAPTURE_ENABLED,
     },
   });
 

@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsISpeechService;
+interface nsISpeechService153;
 
 [scriptable, builtinclass, uuid(5d7a0b38-77e5-4ee5-897c-ce5db9b85d44)]
 interface nsISynthVoiceRegistry : nsISupports
@@ -19,8 +20,8 @@ interface nsISynthVoiceRegistry : nsISupports
    * @param aLocalService     true if service does not require network.
    * @param aQueuesUtterances true if voice only speaks one utterance at a time
    */
-  void addVoice(in nsISpeechService aService, in AString aUri,
-                in AString aName, in AString aLang,
+  void addVoice(in nsISpeechService aService, in DOMString aUri,
+                in DOMString aName, in DOMString aLang,
                 in boolean aLocalService, in boolean aQueuesUtterances);
 
   /**
@@ -29,7 +30,64 @@ interface nsISynthVoiceRegistry : nsISupports
    * @param aService the service that was used to add the voice.
    * @param aUri     a unique identifier of an existing voice.
    */
-  void removeVoice(in nsISpeechService aService, in AString aUri);
+  void removeVoice(in nsISpeechService aService, in DOMString aUri);
+
+  /**
+   * Notify content of voice availability changes. This allows content
+   * to be notified of voice catalog changes in real time.
+   */
+  void notifyVoicesChanged();
+
+  /**
+   * Set a voice as default.
+   *
+   * @param aUri       a unique identifier of an existing voice.
+   * @param aIsDefault true if this voice should be toggled as default.
+   */
+  void setDefaultVoice(in DOMString aUri, in boolean aIsDefault);
+
+  readonly attribute uint32_t voiceCount;
+
+  AString getVoice(in uint32_t aIndex);
+
+  bool isDefaultVoice(in DOMString aUri);
+
+  bool isLocalVoice(in DOMString aUri);
+
+  AString getVoiceLang(in DOMString aUri);
+
+  AString getVoiceName(in DOMString aUri);
+};
+
+/**
+ * nsISynthVoiceRegistry as later versions declare it.
+ */
+[scriptable, builtinclass, uuid(4a6e2df2-1933-4d15-b3e2-7467aab66565)]
+interface nsISynthVoiceRegistry153 : nsISupports
+{
+  /**
+   * Register a speech synthesis voice.
+   *
+   * @param aService          the service that provides this voice.
+   * @param aUri              a unique identifier for this voice.
+   * @param aName             human-readable name for this voice.
+   * @param aLang             a BCP 47 language tag.
+   * @param aLocalService     true if service does not require network.
+   * @param aQueuesUtterances true if voice only speaks one utterance at a time
+   */
+  [binaryname(AddVoice)]
+  void addVoice153(in nsISpeechService153 aService, in AString aUri,
+                   in AString aName, in AString aLang,
+                   in boolean aLocalService, in boolean aQueuesUtterances);
+
+  /**
+   * Remove a speech synthesis voice.
+   *
+   * @param aService the service that was used to add the voice.
+   * @param aUri     a unique identifier of an existing voice.
+   */
+  [binaryname(RemoveVoice)]
+  void removeVoice153(in nsISpeechService153 aService, in AString aUri);
 
   /**
    * Notify content of voice availability changes. This allows content
@@ -64,6 +122,18 @@ interface nsISynthVoiceRegistry : nsISupports
 };
 
 %{C++
+#define NS_SYNTHVOICEREGISTRY_CID                   \
+  { /* {7090524d-5574-4492-a77f-d8d558ced59d} */       \
+    0x7090524d,                                        \
+    0x5574,                                            \
+    0x4492,                                            \
+    { 0xa7, 0x7f, 0xd8, 0xd5, 0x58, 0xce, 0xd5, 0x9d } \
+  }
+
 #define NS_SYNTHVOICEREGISTRY_CONTRACTID \
     "@mozilla.org/synth-voice-registry;1"
+
+#define NS_SYNTHVOICEREGISTRY_CLASSNAME \
+    "Speech Synthesis Voice Registry"
+
 %}

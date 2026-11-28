@@ -12,6 +12,7 @@
 #include "mozilla/dom/BindingDeclarations.h"
 #include "mozilla/dom/DOMRectBinding.h"
 #include "mozilla/dom/DOMRectListBinding.h"
+#include "nsIDOMClientRect.h"
 #include "nsIGlobalObject.h"
 #include "nsRect.h"
 
@@ -24,6 +25,11 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(DOMRectReadOnly)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(DOMRectReadOnly)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsISupports)
+  // Firefox 52's nsIDOMClientRect (implemented by 52's DOMRect), member-less
+  // for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIDOMClientRect)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
 NS_INTERFACE_MAP_END
 
 JSObject* DOMRectReadOnly::WrapObject(JSContext* aCx,

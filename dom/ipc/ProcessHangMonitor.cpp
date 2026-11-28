@@ -33,6 +33,8 @@
 #include "mozilla/ipc/TaskFactory.h"
 #include "nsExceptionHandler.h"
 #include "nsFrameLoader.h"
+#include "nsIDOMElement.h"
+#include "nsIFrameLoader.h"
 #include "nsIHangReport.h"
 #include "nsIRemoteTab.h"
 #include "nsNetUtil.h"
@@ -215,14 +217,24 @@ StaticRefPtr<HangMonitorChild> HangMonitorChild::sInstance;
 
 class HangMonitorParent;
 
-class HangMonitoredProcess final : public nsIHangReport {
+class HangMonitoredProcess final : public nsIHangReport,
+                                   public nsIHangReport153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
   HangMonitoredProcess(HangMonitorParent* aActor, ContentParent* aContentParent)
       : mActor(aActor), mContentParent(aContentParent) {}
 
-  NS_DECL_NSIHANGREPORT
+  NS_DECL_NSIHANGREPORT153
+  // Firefox 52's nsIHangReport members that nsIHangReport153 lacks or types
+  // differently; the shared ones are declared above.
+  NS_IMETHOD GetHangType(uint32_t* aHangType) override;
+  NS_IMETHOD GetScriptBrowser(nsIDOMElement** aScriptBrowser) override;
+  NS_IMETHOD GetScriptLineNo(uint32_t* aScriptLineNo) override;
+  NS_IMETHOD GetPluginName(nsACString& aPluginName) override;
+  NS_IMETHOD TerminatePlugin() override;
+  NS_IMETHOD IsReportForBrowser(nsIFrameLoader* aFrameLoader,
+                                bool* _retval) override;
 
   // Called when a content process shuts down.
   void Clear() {
@@ -969,7 +981,8 @@ void HangMonitorParent::SendHangNotification(
 
   nsCOMPtr<nsIObserverService> observerService =
       mozilla::services::GetObserverService();
-  observerService->NotifyObservers(mProcess, "process-hang-report", nullptr);
+  observerService->NotifyObservers(static_cast<nsIHangReport*>(mProcess),
+                                   "process-hang-report", nullptr);
 }
 
 void HangMonitorParent::ClearHangNotification() {
@@ -978,7 +991,8 @@ void HangMonitorParent::ClearHangNotification() {
 
   nsCOMPtr<nsIObserverService> observerService =
       mozilla::services::GetObserverService();
-  observerService->NotifyObservers(mProcess, "clear-hang-report", nullptr);
+  observerService->NotifyObservers(static_cast<nsIHangReport*>(mProcess),
+                                   "clear-hang-report", nullptr);
 
   mProcess->ClearHang();
 }
@@ -1058,7 +1072,54 @@ void HangMonitorParent::EndStartingDebugger() {
 
 /* HangMonitoredProcess implementation */
 
-NS_IMPL_ISUPPORTS(HangMonitoredProcess, nsIHangReport)
+NS_IMPL_ISUPPORTS(HangMonitoredProcess, nsIHangReport, nsIHangReport153)
+
+NS_IMETHODIMP
+HangMonitoredProcess::GetHangType(uint32_t* aHangType) {
+  MOZ_RELEASE_ASSERT(NS_IsMainThread());
+  // Plugin hangs are gone; every report is a slow script.
+  *aHangType = nsIHangReport::SLOW_SCRIPT;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+HangMonitoredProcess::GetScriptBrowser(nsIDOMElement** aScriptBrowser) {
+  *aScriptBrowser = nullptr;
+  RefPtr<Element> browser;
+  nsresult rv = GetScriptBrowser(getter_AddRefs(browser));
+  if (NS_FAILED(rv) || !browser) {
+    return rv;
+  }
+  return CallQueryInterface(static_cast<nsINode*>(browser.get()),
+                            aScriptBrowser);
+}
+
+NS_IMETHODIMP
+HangMonitoredProcess::GetScriptLineNo(uint32_t* aScriptLineNo) {
+  MOZ_RELEASE_ASSERT(NS_IsMainThread());
+  // Hang reports no longer carry the line number.
+  *aScriptLineNo = 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+HangMonitoredProcess::GetPluginName(nsACString& aPluginName) {
+  return NS_ERROR_UNEXPECTED;
+}
+
+NS_IMETHODIMP
+HangMonitoredProcess::TerminatePlugin() { return NS_ERROR_UNEXPECTED; }
+
+NS_IMETHODIMP
+HangMonitoredProcess::IsReportForBrowser(nsIFrameLoader* aFrameLoader,
+                                         bool* _retval) {
+  NS_ENSURE_ARG(aFrameLoader);
+  // nsIFrameLoader is builtinclass: nsFrameLoader answers it with its
+  // nsIMutationObserver pointer.
+  RefPtr<nsFrameLoader> frameLoader = static_cast<nsFrameLoader*>(
+      static_cast<nsIMutationObserver*>(static_cast<nsISupports*>(aFrameLoader)));
+  return IsReportForBrowserOrChildren(frameLoader, _retval);
+}
 
 NS_IMETHODIMP
 HangMonitoredProcess::GetHangDuration(double* aHangDuration) {

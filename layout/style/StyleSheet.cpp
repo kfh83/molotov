@@ -28,6 +28,7 @@
 #include "mozilla/dom/ReferrerInfo.h"
 #include "mozilla/dom/ShadowRoot.h"
 #include "mozilla/dom/ShadowRootBinding.h"
+#include "nsIDOMStyleSheet.h"
 
 namespace mozilla {
 
@@ -195,6 +196,10 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(StyleSheet)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsICSSLoaderObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
+  // Firefox 52's nsIDOMStyleSheet, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIDOMStyleSheet)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(StyleSheet)

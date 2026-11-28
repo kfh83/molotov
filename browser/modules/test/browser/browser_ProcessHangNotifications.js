@@ -45,7 +45,7 @@ const ADDON_ID = "fake-addon";
  * @param browser (optional)
  *        The <xul:browser> that this hang should be associated with.
  *        If not supplied, the hang will be associated with every browser,
- *        but the nsIHangReport.scriptBrowser attribute will return the
+ *        but the nsIHangReport153.scriptBrowser153 attribute will return the
  *        currently selected browser in this window's gBrowser.
  */
 let TestHangReport = function (
@@ -69,7 +69,7 @@ TestHangReport.prototype = {
     return this._addonId;
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIHangReport"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIHangReport", "nsIHangReport153"]),
 
   userCanceled() {
     this._resolver(TEST_ACTION_CANCELLED);
@@ -87,7 +87,7 @@ TestHangReport.prototype = {
     return true;
   },
 
-  get scriptBrowser() {
+  get scriptBrowser153() {
     return this._browser;
   },
 

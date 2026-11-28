@@ -328,7 +328,7 @@ class TextTrackCue final : public DOMEventTargetHelper {
 
   bool mActive;
 
-  static StaticRefPtr<nsIWebVTTParserWrapper> sParserWrapper;
+  static StaticRefPtr<nsIWebVTTParserWrapper153> sParserWrapper;
 
   // Only start watcher after the cue has text track.
   bool mHaveStartedWatcher;

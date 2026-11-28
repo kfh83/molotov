@@ -10,7 +10,10 @@ export class ChromePushSubscription {
     this.#props = props;
   }
 
-  QueryInterface = ChromeUtils.generateQI(["nsIPushSubscription"]);
+  QueryInterface = ChromeUtils.generateQI([
+    "nsIPushSubscription",
+    "nsIPushSubscription153",
+  ]);
 
   /** The URL for sending messages to this subscription. */
   get endpoint() {
@@ -69,9 +72,25 @@ export class ChromePushSubscription {
   /**
    * Returns a key for encrypting messages sent to this subscription. JS
    * callers receive the key buffer as a return value, while C++ callers
-   * receive the key size and buffer as out parameters.
+   * receive the key size and buffer as out parameters. Missing keys are
+   * returned as |null| (nsIPushSubscription).
    */
-  getKey(name) {
+  getKey(name, outKeyLen) {
+    let key = this.getKey153(name);
+    if (!key.length) {
+      return null;
+    }
+    if (outKeyLen) {
+      outKeyLen.value = key.length;
+    }
+    return key;
+  }
+
+  /**
+   * Returns a key for encrypting messages sent to this subscription, or an
+   * empty array if the key is missing (nsIPushSubscription153).
+   */
+  getKey153(name) {
     switch (name) {
       case "p256dh":
         return this.#getRawKey(this.#props.p256dhKey);

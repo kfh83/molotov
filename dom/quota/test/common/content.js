@@ -11,7 +11,7 @@ loadScript("dom/quota/test/common/global.js");
 function clearAllDatabases(callback) {
   let qms = SpecialPowers.Services.qms;
   let principal = SpecialPowers.wrap(document).nodePrincipal;
-  let request = qms.clearStoragesForPrincipal(principal);
+  let request = qms.clearStoragesForPrincipal153(principal);
   let cb = SpecialPowers.wrapCallback(callback);
   request.callback = cb;
   return request;

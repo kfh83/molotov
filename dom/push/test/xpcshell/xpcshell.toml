@@ -37,6 +37,8 @@ run-sequentially = ["true"] # This will delete all existing push subscriptions.
 
 ["test_notification_version_string.js"]
 
+["test_nsIPushService_52.js"]
+
 ["test_observer_data.js"]
 
 ["test_observer_remoting.js"]

@@ -174,12 +174,12 @@ nsresult GetOrigin(nsIPrincipal* aPrincipal, nsString& aOrigin) {
   return NS_OK;
 }
 
-nsCOMPtr<nsINotificationStorage> GetNotificationStorage(bool isPrivate) {
+nsCOMPtr<nsINotificationStorage153> GetNotificationStorage(bool isPrivate) {
   return do_GetService(isPrivate ? NS_MEMORY_NOTIFICATION_STORAGE_CONTRACTID
                                  : NS_NOTIFICATION_STORAGE_CONTRACTID);
 }
 
-class NotificationsCallback : public nsINotificationStorageCallback {
+class NotificationsCallback : public nsINotificationStorageCallback153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -215,7 +215,7 @@ class NotificationsCallback : public nsINotificationStorageCallback {
   MozPromiseHolder<NotificationsPromise> mPromiseHolder;
 };
 
-NS_IMPL_ISUPPORTS(NotificationsCallback, nsINotificationStorageCallback)
+NS_IMPL_ISUPPORTS(NotificationsCallback, nsINotificationStorageCallback153)
 
 already_AddRefed<NotificationsPromise> GetStoredNotificationsForScope(
     nsIPrincipal* aPrincipal, const nsACString& aScope, const nsAString& aTag) {
@@ -228,7 +228,7 @@ already_AddRefed<NotificationsPromise> GetStoredNotificationsForScope(
   RefPtr<NotificationsCallback> callback = new NotificationsCallback();
   RefPtr<NotificationsPromise> promise = callback->Promise();
 
-  nsCOMPtr<nsINotificationStorage> notificationStorage =
+  nsCOMPtr<nsINotificationStorage153> notificationStorage =
       GetNotificationStorage(aPrincipal->GetIsInPrivateBrowsing());
   if (!notificationStorage) {
     return NotificationsPromise::CreateAndReject(NS_ERROR_NOT_AVAILABLE,
@@ -247,7 +247,7 @@ already_AddRefed<NotificationsPromise> GetStoredNotificationsForScope(
 nsresult PersistNotification(nsIPrincipal* aPrincipal,
                              const IPCNotification& aNotification,
                              const nsString& aScope) {
-  nsCOMPtr<nsINotificationStorage> notificationStorage =
+  nsCOMPtr<nsINotificationStorage153> notificationStorage =
       GetNotificationStorage(aPrincipal->GetIsInPrivateBrowsing());
   if (NS_WARN_IF(!notificationStorage)) {
     return NS_ERROR_UNEXPECTED;
@@ -275,7 +275,7 @@ nsresult UnpersistNotification(nsIPrincipal* aPrincipal, const nsString& aId) {
   if (!aPrincipal) {
     return NS_ERROR_FAILURE;
   }
-  if (nsCOMPtr<nsINotificationStorage> notificationStorage =
+  if (nsCOMPtr<nsINotificationStorage153> notificationStorage =
           GetNotificationStorage(aPrincipal->GetIsInPrivateBrowsing())) {
     nsString origin;
     MOZ_TRY(GetOrigin(aPrincipal, origin));
@@ -286,7 +286,7 @@ nsresult UnpersistNotification(nsIPrincipal* aPrincipal, const nsString& aId) {
 
 nsresult UnpersistAllNotificationsExcept(const nsTArray<nsString>& aIds) {
   // Cleanup makes only sense for on-disk storage
-  if (nsCOMPtr<nsINotificationStorage> notificationStorage =
+  if (nsCOMPtr<nsINotificationStorage153> notificationStorage =
           GetNotificationStorage(false)) {
     return notificationStorage->DeleteAllExcept(aIds);
   }

@@ -1016,7 +1016,7 @@ class IndexedDBCache {
             origin
           )
         : Services.scriptSecurityManager.getSystemPrincipal();
-      Services.qms.getUsageForPrincipal(principal, request => {
+      Services.qms.getUsageForPrincipal153(principal, request => {
         if (request.resultCode == Cr.NS_OK) {
           resolve(request.result.usage);
         } else {

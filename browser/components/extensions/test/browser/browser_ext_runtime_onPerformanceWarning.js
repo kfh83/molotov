@@ -13,8 +13,11 @@ const {
 class TestHangReport {
   constructor(addonId, scriptBrowser) {
     this.addonId = addonId;
-    this.scriptBrowser = scriptBrowser;
-    this.QueryInterface = ChromeUtils.generateQI(["nsIHangReport"]);
+    this.scriptBrowser153 = scriptBrowser;
+    this.QueryInterface = ChromeUtils.generateQI([
+      "nsIHangReport",
+      "nsIHangReport153",
+    ]);
   }
 
   userCanceled() {}
@@ -22,7 +25,8 @@ class TestHangReport {
 
   isReportForBrowserOrChildren(frameLoader) {
     return (
-      !this.scriptBrowser || this.scriptBrowser.frameLoader === frameLoader
+      !this.scriptBrowser153 ||
+      this.scriptBrowser153.frameLoader === frameLoader
     );
   }
 }

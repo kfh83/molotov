@@ -113,7 +113,7 @@ async function testTemporaryStorageEviction() {
 
       const principal = PrincipalUtils.createPrincipal(url);
 
-      const request = Services.qms.getUsageForPrincipal(principal, {});
+      const request = Services.qms.getUsageForPrincipal153(principal, {});
       const usageResult = await QuotaUtils.requestFinished(request);
 
       if (originInfo.flags[stage - 1]) {
@@ -263,7 +263,7 @@ async function testTemporaryStorageEviction() {
   info("Shutting down storage");
 
   {
-    const request = Services.qms.reset();
+    const request = Services.qms.reset153();
     await QuotaUtils.requestFinished(request);
   }
 

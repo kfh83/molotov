@@ -13,6 +13,7 @@ XPIDL_SOURCES += [
     "nsIBrowserUsage.idl",
     "nsIContentPermissionPrompt.idl",
     "nsIContentPrefService2.idl",
+    "nsIDOMClientRect.idl",
     "nsIDOMGlobalPropertyInitializer.idl",
     "nsIDOMWindow.idl",
     "nsIDOMWindowUtils.idl",
@@ -23,6 +24,8 @@ XPIDL_SOURCES += [
     "nsIRemoteTab.idl",
     "nsIServiceWorkerManager.idl",
     "nsIStructuredCloneContainer.idl",
+    "nsITabChild.idl",
+    "nsITabParent.idl",
     "nsITextInputProcessor.idl",
     "nsITextInputProcessorCallback.idl",
 ]

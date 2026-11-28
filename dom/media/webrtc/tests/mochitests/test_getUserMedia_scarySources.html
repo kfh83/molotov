@@ -23,7 +23,7 @@ let getDevices = async constraints => {
     observe("getUserMedia:request")
   ]);
   let window = Services.wm.getOuterWindowWithId(windowID);
-  return devices.map(SpecialPowers.wrapCallback(d => d.QueryInterface(Ci.nsIMediaDevice)));
+  return devices.map(SpecialPowers.wrapCallback(d => d.QueryInterface(Ci.nsIMediaDevice153)));
 };
 
 runTest(async () => {

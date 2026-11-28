@@ -270,9 +270,9 @@ function resetOrClearAllDatabases(callback, clear) {
   let request;
 
   if (clear) {
-    request = Services.qms.clear();
+    request = Services.qms.clear153();
   } else {
-    request = Services.qms.reset();
+    request = Services.qms.reset153();
   }
 
   request.callback = callback;
@@ -471,7 +471,7 @@ function getCurrentUsage(usageHandler) {
   let principal = Cc["@mozilla.org/systemprincipal;1"].createInstance(
     Ci.nsIPrincipal
   );
-  Services.qms.getUsageForPrincipal(principal, usageHandler);
+  Services.qms.getUsageForPrincipal153(principal, usageHandler);
 }
 
 function setTemporaryStorageLimit(limit) {

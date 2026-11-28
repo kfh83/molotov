@@ -16,6 +16,7 @@
 #include "nsContentUtils.h"  // for NS_INTERFACE_MAP_ENTRY_TEAROFF
 #include "nsDOMString.h"
 #include "nsError.h"
+#include "nsIDOMEventTarget.h"
 #include "nsIDOMNode.h"
 #include "nsNodeInfoManager.h"
 #include "nsPIDOMWindow.h"
@@ -106,6 +107,7 @@ NS_INTERFACE_MAP_BEGIN(DocumentFragment)
   NS_INTERFACE_MAP_ENTRY(nsIContent)
   NS_INTERFACE_MAP_ENTRY(nsINode)
   NS_INTERFACE_MAP_ENTRY_NSIDOMNODE_FROM_NSINODE
+  NS_INTERFACE_MAP_ENTRY_NSIDOMEVENTTARGET_FROM_EVENTTARGET
   NS_INTERFACE_MAP_ENTRY(mozilla::dom::EventTarget)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsISupportsWeakReference,
                                  new nsNodeSupportsWeakRefTearoff(this))

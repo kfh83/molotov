@@ -43,7 +43,7 @@ async function simulateAudioOutputRequest(options) {
     gBrowser.selectedBrowser,
     [options],
     function simPrompt({ deviceCount, deviceId }) {
-      const nsIMediaDeviceQI = ChromeUtils.generateQI([Ci.nsIMediaDevice]);
+      const nsIMediaDeviceQI = ChromeUtils.generateQI([Ci.nsIMediaDevice153]);
       const devices = [...Array(deviceCount).keys()].map(i => ({
         type: "audiooutput",
         rawName: `name ${i}`,

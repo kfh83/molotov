@@ -20,7 +20,7 @@ async function testCachedOrigins() {
   info("Clearing");
 
   {
-    const request = Services.qms.clear();
+    const request = Services.qms.clear153();
     await QuotaUtils.requestFinished(request);
   }
 
@@ -91,7 +91,7 @@ async function testCachedOrigins() {
   info("Clearing storage");
 
   {
-    const request = Services.qms.clear();
+    const request = Services.qms.clear153();
     await QuotaUtils.requestFinished(request);
   }
 }
@@ -103,7 +103,7 @@ async function testCreateConnection() {
   info("Clearing");
 
   {
-    const request = Services.qms.clear();
+    const request = Services.qms.clear153();
     await QuotaUtils.requestFinished(request);
   }
 
@@ -167,7 +167,7 @@ async function testCreateConnection() {
   info("Clearing storage");
 
   {
-    const request = Services.qms.clear();
+    const request = Services.qms.clear153();
     await QuotaUtils.requestFinished(request);
   }
 }

@@ -14,6 +14,7 @@
 #include "mozilla/dom/StorageBinding.h"
 #include "mozilla/dom/StorageEvent.h"
 #include "mozilla/dom/StorageEventBinding.h"
+#include "nsIDOMStorage.h"
 #include "nsIObserverService.h"
 #include "nsPIDOMWindow.h"
 
@@ -28,6 +29,11 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE_WITH_LAST_RELEASE(Storage, LastRelease())
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(Storage)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsISupports)
+  // Firefox 52's nsIDOMStorage, empty in 52 too: the Storage pointer serves
+  // it.
+  if (aIID.Equals(NS_GET_IID(nsIDOMStorage)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
 NS_INTERFACE_MAP_END
 
 Storage::Storage(nsPIDOMWindowInner* aWindow, nsIPrincipal* aPrincipal,

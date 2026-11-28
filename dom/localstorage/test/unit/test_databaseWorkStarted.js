@@ -19,7 +19,7 @@ add_task(async function testSteps() {
   info("Clearing");
 
   {
-    const request = Services.qms.clear();
+    const request = Services.qms.clear153();
     await QuotaUtils.requestFinished(request);
   }
 

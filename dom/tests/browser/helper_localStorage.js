@@ -180,7 +180,7 @@ function clearOriginStorageEnsuringNoPreload(origin) {
   // We want to use createStorage to force the cache to be created so we can
   // issue the clear.  It's possible for getStorage to return false but for the
   // origin preload hash to still have our origin in it.
-  let storage = Services.domStorageManager.createStorage(
+  let storage = Services.domStorageManager.createStorage153(
     null,
     principal,
     principal,
@@ -203,7 +203,7 @@ async function verifyTabPreload(knownTab, expectStorageExists, origin) {
       if (Services.domStorageManager.nextGenLocalStorageEnabled) {
         return Services.domStorageManager.isPreloaded(principal);
       }
-      return !!Services.domStorageManager.getStorage(
+      return !!Services.domStorageManager.getStorage153(
         null,
         principal,
         principal

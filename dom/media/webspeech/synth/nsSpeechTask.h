@@ -21,14 +21,25 @@ class SpeechSynthesis;
 class MediaSharedKeysListener;
 
 class nsSpeechTask : public nsISpeechTask,
+                     public nsISpeechTask153,
                      public nsIAudioChannelAgentCallback,
                      public nsSupportsWeakReference {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsSpeechTask, nsISpeechTask)
 
-  NS_DECL_NSISPEECHTASK
+  NS_DECL_NSISPEECHTASK153
   NS_DECL_NSIAUDIOCHANNELAGENTCALLBACK
+
+  // nsISpeechTask members whose 52 signature differs from nsISpeechTask153.
+  NS_IMETHOD Setup(nsISpeechTaskCallback* aCallback, uint32_t aChannels,
+                   uint32_t aRate, uint8_t _argc) override;
+  NS_IMETHOD SendAudio(JS::Handle<JS::Value> aData,
+                       JS::Handle<JS::Value> aLandmarks,
+                       JSContext* aCx) override;
+  NS_IMETHOD SendAudioNative(int16_t* aData, uint32_t aDataLen) override;
+  NS_IMETHOD DispatchBoundary(const nsAString& aName, float aElapsedTime,
+                              uint32_t aCharIndex) override;
 
   explicit nsSpeechTask(SpeechSynthesisUtterance* aUtterance,
                         bool aShouldResistFingerprinting);

@@ -12,7 +12,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gPushNotifier",
   "@mozilla.org/push/Notifier;1",
-  Ci.nsIPushNotifier
+  Ci.nsIPushNotifier153
 );
 ChromeUtils.defineESModuleGetters(lazy, {
   PushCrypto: "resource://gre/modules/PushCrypto.sys.mjs",
@@ -662,7 +662,7 @@ export var PushService = {
     if (!record) {
       return;
     }
-    lazy.gPushNotifier.notifySubscriptionChange(
+    lazy.gPushNotifier.notifySubscriptionChange153(
       record.scope,
       record.principal,
       new ChromePushSubscription(record.toSubscription())
@@ -1002,7 +1002,7 @@ export var PushService = {
     }
 
     if (payload) {
-      lazy.gPushNotifier.notifyPushWithData(
+      lazy.gPushNotifier.notifyPushWithData153(
         aPushRecord.scope,
         aPushRecord.principal,
         messageID,

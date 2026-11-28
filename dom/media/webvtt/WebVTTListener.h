@@ -12,7 +12,7 @@
 #include "nsIStreamListener.h"
 #include "nsIWebVTTListener.h"
 
-class nsIWebVTTParserWrapper;
+class nsIWebVTTParserWrapper153;
 
 namespace mozilla::dom {
 
@@ -60,7 +60,7 @@ class WebVTTListener final : public nsIWebVTTListener,
                              uint32_t aCount, uint32_t* aWriteCount);
 
   RefPtr<HTMLTrackElement> mElement;
-  nsCOMPtr<nsIWebVTTParserWrapper> mParserWrapper;
+  nsCOMPtr<nsIWebVTTParserWrapper153> mParserWrapper;
   nsresult mParserWrapperError;
   bool mCancel = false;
 };

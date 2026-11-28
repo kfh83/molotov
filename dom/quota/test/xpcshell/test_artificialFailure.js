@@ -37,7 +37,7 @@ async function testArtificialFailure() {
     info("Resetting storage");
 
     {
-      const request = Services.qms.reset();
+      const request = Services.qms.reset153();
       await QuotaUtils.requestFinished(request);
     }
 
@@ -75,7 +75,7 @@ async function testArtificialFailure() {
     info("Clearing storage");
 
     {
-      const request = Services.qms.clear();
+      const request = Services.qms.clear153();
       await QuotaUtils.requestFinished(request);
     }
   }

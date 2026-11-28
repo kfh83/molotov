@@ -117,7 +117,7 @@ UsageResult::UsageResult(const nsACString& aOrigin, bool aPersisted,
       mPersisted(aPersisted),
       mLastAccessed(aLastAccessed) {}
 
-NS_IMPL_ISUPPORTS(UsageResult, nsIQuotaUsageResult)
+NS_IMPL_ISUPPORTS(UsageResult, nsIQuotaUsageResult, nsIQuotaUsageResult153)
 
 NS_IMETHODIMP
 UsageResult::GetOrigin(nsACString& aOrigin) {
@@ -149,10 +149,11 @@ UsageResult::GetLastAccessed(uint64_t* aLastAccessed) {
   return NS_OK;
 }
 
-OriginUsageResult::OriginUsageResult(UsageInfo aUsageInfo)
-    : mUsageInfo(aUsageInfo) {}
+OriginUsageResult::OriginUsageResult(UsageInfo aUsageInfo, uint64_t aLimit)
+    : mUsageInfo(aUsageInfo), mLimit(aLimit) {}
 
-NS_IMPL_ISUPPORTS(OriginUsageResult, nsIQuotaOriginUsageResult)
+NS_IMPL_ISUPPORTS(OriginUsageResult, nsIQuotaOriginUsageResult,
+                  nsIQuotaOriginUsageResult153)
 
 NS_IMETHODIMP
 OriginUsageResult::GetDatabaseUsage(uint64_t* aDatabaseUsage) {
@@ -199,6 +200,14 @@ OriginUsageResult::GetTotalUsageIsExplicit(bool* aTotalUsageIsExplicit) {
   MOZ_ASSERT(aTotalUsageIsExplicit);
 
   *aTotalUsageIsExplicit = mUsageInfo.TotalUsage().isSome();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+OriginUsageResult::GetLimit(uint64_t* aLimit) {
+  MOZ_ASSERT(aLimit);
+
+  *aLimit = mLimit;
   return NS_OK;
 }
 

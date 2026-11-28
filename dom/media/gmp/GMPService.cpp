@@ -17,6 +17,7 @@
 #include "mozilla/dom/Document.h"
 #include "mozilla/dom/PluginCrashedEvent.h"
 #include "mozilla/ipc/GeckoChildProcessHost.h"
+#include "mozilla/OriginAttributes.h"
 #include "nsThreadUtils.h"
 #if defined(XP_LINUX) && defined(MOZ_SANDBOX)
 #  include "mozilla/SandboxInfo.h"
@@ -155,7 +156,7 @@ GeckoMediaPluginService::GetGeckoMediaPluginService() {
 }
 
 NS_IMPL_ISUPPORTS(GeckoMediaPluginService, mozIGeckoMediaPluginService,
-                  nsIObserver)
+                  mozIGeckoMediaPluginService153, nsIObserver)
 
 GeckoMediaPluginService::GeckoMediaPluginService()
     : mMutex("GeckoMediaPluginService::mMutex"),
@@ -429,6 +430,87 @@ nsresult GeckoMediaPluginService::GetThreadLocked(nsIThread153** aThread) {
   copy.forget(aThread);
 
   return NS_OK;
+}
+
+// mozIGeckoMediaPluginService (52)
+
+NS_IMETHODIMP
+GeckoMediaPluginService::GetThread(nsIThread** aThread) {
+  MOZ_ASSERT(aThread);
+
+  nsCOMPtr<nsIThread153> thread;
+  nsresult rv = GetThread(getter_AddRefs(thread));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsCOMPtr<nsIThread> thread52 = do_QueryInterface(thread);
+  thread52.forget(aThread);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+GeckoMediaPluginService::HasPluginForAPI(const nsACString& aAPI,
+                                         nsTArray<nsCString>* aTags,
+                                         bool* aRetVal) {
+  NS_ENSURE_ARG(aTags);
+  return static_cast<mozIGeckoMediaPluginService153*>(this)->HasPluginForAPI(
+      aAPI, *aTags, aRetVal);
+}
+
+// Later versions dropped the GMP decryptor and audio decoder protocols (EME
+// runs through the Chromium CDM), so these 52 entry points have nothing to
+// hand out.
+NS_IMETHODIMP
+GeckoMediaPluginService::GetDecryptingGMPVideoDecoder(
+    GMPCrashHelper* aHelper, nsTArray<nsCString>* aTags,
+    const nsACString& aNodeId,
+    UniquePtr<GetGMPVideoDecoderCallback>&& aCallback, uint32_t aDecryptorId) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+GeckoMediaPluginService::GetGMPAudioDecoder(
+    GMPCrashHelper* aHelper, nsTArray<nsCString>* aTags,
+    const nsACString& aNodeId,
+    UniquePtr<GetGMPAudioDecoderCallback>&& aCallback) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+GeckoMediaPluginService::GetGMPDecryptor(
+    GMPCrashHelper* aHelper, nsTArray<nsCString>* aTags,
+    const nsACString& aNodeId, UniquePtr<GetGMPDecryptorCallback>&& aCallback) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+GeckoMediaPluginService::GetNodeId(const nsAString& aOrigin,
+                                   const nsAString& aTopLevelOrigin,
+                                   const nsAString& aGMPName,
+                                   bool aInPrivateBrowsingMode,
+                                   UniquePtr<GetNodeIdCallback>&& aCallback) {
+  // Later versions read private browsing from the origin attributes suffix of
+  // aOrigin; carry the 52 flag there. Null and empty origins keep their
+  // temporary node id either way.
+  nsAutoCString origin;
+  CopyUTF16toUTF8(aOrigin, origin);
+  if (aInPrivateBrowsingMode && !aOrigin.IsEmpty() &&
+      !aOrigin.EqualsLiteral("null") &&
+      !OriginAttributes::IsPrivateBrowsing(origin)) {
+    OriginAttributes attrs;
+    nsAutoCString originNoSuffix;
+    if (!attrs.PopulateFromOrigin(origin, originNoSuffix)) {
+      return NS_ERROR_INVALID_ARG;
+    }
+    attrs.SyncAttributesWithPrivateBrowsing(true);
+    nsAutoCString suffix;
+    attrs.CreateSuffix(suffix);
+    origin = originNoSuffix + suffix;
+  }
+
+  return static_cast<mozIGeckoMediaPluginService153*>(this)->GetNodeId(
+      NS_ConvertUTF8toUTF16(origin), aTopLevelOrigin, aGMPName,
+      std::move(aCallback));
 }
 
 already_AddRefed<nsISerialEventTarget> GeckoMediaPluginService::GetGMPThread() {

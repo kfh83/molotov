@@ -10,6 +10,7 @@
 #include "nsTArray.h"
 
 class nsISpeechService;
+class nsISpeechService153;
 
 namespace mozilla::dom {
 
@@ -21,10 +22,19 @@ class nsSpeechTask;
 class VoiceData;
 class GlobalQueueItem;
 
-class nsSynthVoiceRegistry final : public nsISynthVoiceRegistry {
+class nsSynthVoiceRegistry final : public nsISynthVoiceRegistry,
+                                   public nsISynthVoiceRegistry153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISYNTHVOICEREGISTRY
+  NS_DECL_NSISYNTHVOICEREGISTRY153
+
+  // nsISynthVoiceRegistry members whose 52 signature differs from
+  // nsISynthVoiceRegistry153.
+  NS_IMETHOD AddVoice(nsISpeechService* aService, const nsAString& aUri,
+                      const nsAString& aName, const nsAString& aLang,
+                      bool aLocalService, bool aQueuesUtterances) override;
+  NS_IMETHOD RemoveVoice(nsISpeechService* aService,
+                         const nsAString& aUri) override;
 
   nsSynthVoiceRegistry();
 
@@ -72,9 +82,13 @@ class nsSynthVoiceRegistry final : public nsISynthVoiceRegistry {
 
   bool FindVoiceByLang(const nsAString& aLang, VoiceData** aRetval);
 
-  nsresult AddVoiceImpl(nsISpeechService* aService, const nsAString& aUri,
+  // aService is the nsISpeechService153 or 52 nsISpeechService the voice was
+  // added with; SpeakImpl calls whichever the service answers.
+  nsresult AddVoiceImpl(nsISupports* aService, const nsAString& aUri,
                         const nsAString& aName, const nsAString& aLang,
                         bool aLocalService, bool aQueuesUtterances);
+
+  nsresult RemoveVoiceImpl(nsISupports* aService, const nsAString& aUri);
 
   void SpeakImpl(VoiceData* aVoice, nsSpeechTask* aTask, const nsAString& aText,
                  const float& aVolume, const float& aRate, const float& aPitch);

@@ -72,7 +72,7 @@ async function testShutdownDuringAllTemporaryOriginsInitialization() {
   info("Clearing storage");
 
   {
-    const request = Services.qms.clear();
+    const request = Services.qms.clear153();
     await QuotaUtils.requestFinished(request);
   }
 
@@ -117,7 +117,7 @@ async function testShutdownDuringAllTemporaryOriginsInitialization() {
   info("Shutting down storage");
 
   {
-    const request = Services.qms.reset();
+    const request = Services.qms.reset153();
     await QuotaUtils.requestFinished(request);
   }
 
