@@ -164,16 +164,18 @@ class FaviconLoad {
       loadingNode = null;
     }
 
-    this.channel = Services.io.newChannelFromURI(
-      iconInfo.iconUri,
-      loadingNode,
-      loadingPrincipal,
-      loadingPrincipal,
-      securityFlags |
-        Ci.nsILoadInfo.SEC_ALLOW_CHROME |
-        Ci.nsILoadInfo.SEC_DISALLOW_SCRIPT,
-      Ci.nsIContentPolicy.TYPE_INTERNAL_IMAGE_FAVICON
-    );
+    this.channel = Services.io
+      .QueryInterface(Ci.nsIIOService153)
+      .newChannelFromURI153(
+        iconInfo.iconUri,
+        loadingNode,
+        loadingPrincipal,
+        loadingPrincipal,
+        securityFlags |
+          Ci.nsILoadInfo.SEC_ALLOW_CHROME |
+          Ci.nsILoadInfo.SEC_DISALLOW_SCRIPT,
+        Ci.nsIContentPolicy.TYPE_INTERNAL_IMAGE_FAVICON
+      );
 
     if (this.channel instanceof Ci.nsIHttpChannel) {
       this.channel.QueryInterface(Ci.nsIHttpChannel);

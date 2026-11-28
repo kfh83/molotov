@@ -224,14 +224,16 @@ function checkChannelWrapperMethodsAfterGC(channelWrapper) {
 
 function createChannel(url) {
   const dummyPrincipal = Services.scriptSecurityManager.createNullPrincipal({});
-  return Services.io.newChannelFromURI(
-    Services.io.newURI(url),
-    /* loadingNode */ null,
-    /* loadingPrincipal */ dummyPrincipal,
-    /* triggeringPrincipal */ dummyPrincipal,
-    /* securityFlags */ Ci.nsILoadInfo.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
-    /* contentPolicyType */ Ci.nsIContentPolicy.TYPE_FETCH
-  );
+  return Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      Services.io.newURI(url),
+      /* loadingNode */ null,
+      /* loadingPrincipal */ dummyPrincipal,
+      /* triggeringPrincipal */ dummyPrincipal,
+      /* securityFlags */ Ci.nsILoadInfo153.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
+      /* contentPolicyType */ Ci.nsIContentPolicy.TYPE_FETCH
+    );
 }
 
 function assertChannelWrapperUnsupportedForChannel(channel) {

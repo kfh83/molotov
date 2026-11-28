@@ -647,7 +647,7 @@ void nsChromeRegistryChrome::ManifestResource(ManifestProcessingContext& cx,
 
   uint32_t substitutionFlags = 0;
   if (contentAccessible) {
-    substitutionFlags |= nsIResProtocolHandler::ALLOW_CONTENT_ACCESS;
+    substitutionFlags |= nsIResProtocolHandler153::ALLOW_CONTENT_ACCESS;
   }
   rv = rph->SetSubstitutionWithFlags(host, resolved, substitutionFlags);
   if (NS_FAILED(rv)) {

@@ -16,7 +16,7 @@ namespace net {
 NS_IMPL_ISUPPORTS(RemoteStreamGetter, nsICancelable)
 
 RemoteStreamGetter::RemoteStreamGetter(nsIURI* aURI, nsILoadInfo* aLoadInfo)
-    : mURI(aURI), mLoadInfo(aLoadInfo) {
+    : mURI(aURI), mLoadInfo(static_cast<nsILoadInfo153*>(aLoadInfo)) {
   MOZ_ASSERT(aURI);
   MOZ_ASSERT(aLoadInfo);
 }

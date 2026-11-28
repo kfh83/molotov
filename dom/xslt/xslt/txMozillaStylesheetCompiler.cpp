@@ -57,6 +57,7 @@ static void getSpec(nsIChannel* aChannel, nsAString& aSpec) {
 
 class txStylesheetSink final : public nsIXMLContentSink,
                                public nsIExpatSink,
+                               public nsIStreamListener153,
                                public nsIStreamListener,
                                public nsIInterfaceRequestor {
  public:

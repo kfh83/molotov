@@ -297,7 +297,7 @@ void FinishAntiTrackingRedirectHeuristic(nsIChannel* aNewChannel,
   LOG_SPEC(("Finishing redirect-heuristic for the redirect to %s", _spec),
            aNewURI);
 
-  nsCOMPtr<nsILoadInfo> newLoadInfo = newChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(newChannel);
   MOZ_ASSERT(newLoadInfo);
 
   // Bailing out early if there is no need to do the heuristic.

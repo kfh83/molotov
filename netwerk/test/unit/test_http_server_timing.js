@@ -54,7 +54,7 @@ add_task(async function test_localhost_origin() {
   await new Promise(resolve => {
     chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(request => {
-        let channel = request.QueryInterface(Ci.nsITimedChannel);
+        let channel = request.QueryInterface(Ci.nsITimedChannel153);
         let headers = channel.serverTiming.QueryInterface(Ci.nsIArray);
         ok(headers.length);
 
@@ -87,7 +87,7 @@ add_task(async function test_http_non_localhost() {
   await new Promise(resolve => {
     chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(request => {
-        let channel = request.QueryInterface(Ci.nsITimedChannel);
+        let channel = request.QueryInterface(Ci.nsITimedChannel153);
         let headers = channel.serverTiming.QueryInterface(Ci.nsIArray);
         Assert.equal(headers.length, 0);
         resolve();

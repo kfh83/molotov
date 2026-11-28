@@ -1356,6 +1356,8 @@ skip-if = [
 
 ["test_mismatch_last-modified.js"]
 
+["test_mozIThirdPartyUtil_52.js"]
+
 ["test_mozTXTToHTMLConv.js"]
 
 ["test_moz_http2_exception_handling.js"]
@@ -1410,7 +1412,73 @@ usesNPM = true
 
 ["test_non_ipv4_hostname_ending_in_number_cookie_db.js"]
 
+["test_nsIAuthPrompt_52.js"]
+
 ["test_nsIBufferedOutputStream_writeFrom_block.js"]
+
+["test_nsICacheEntry_52.js"]
+
+["test_nsIChannel_52.js"]
+
+["test_nsICookieManager_52.js"]
+
+["test_nsICookiePermission_52.js"]
+
+["test_nsICookieService_52.js"]
+
+["test_nsICookie_52.js"]
+
+["test_nsIDNSService_52.js"]
+
+["test_nsIEffectiveTLDService_52.js"]
+
+["test_nsIHttpChannel_52.js"]
+
+["test_nsIHttpServer_52.js"]
+
+["test_nsIIOService_52.js"]
+
+["test_nsIIDNService_52.js"]
+
+["test_nsIInterceptedChannel_52.js"]
+
+["test_nsIInputStreamPump_52.js"]
+
+["test_nsILoadGroup_52.js"]
+
+["test_nsILoadInfo_52.js"]
+
+["test_nsIMIMEInfo_52.js"]
+
+["test_nsIPermissionManager_52.js"]
+
+["test_nsIPrompt_52.js"]
+
+["test_nsIProtocolProxyService_52.js"]
+
+["test_nsIRedirectChannelRegistrar_52.js"]
+
+["test_nsIRandomGenerator_52.js"]
+
+["test_nsISecureBrowserUI_52.js"]
+
+["test_nsISocketTransport_52.js"]
+
+["test_nsIStreamConverter_52.js"]
+
+["test_nsIStreamLoader_52.js"]
+
+["test_nsITimedChannel_52.js"]
+
+["test_nsIURI_52.js"]
+
+["test_nsIURIClassifier_52.js"]
+
+["test_nsIWebSocketChannel_52.js"]
+
+["test_nsIWebSocketEventService_52.js"]
+
+["test_nsIWifiMonitor_52.js"]
 
 ["test_ntlm_authentication.js"]
 

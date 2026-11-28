@@ -30,9 +30,10 @@
 
 namespace mozilla::net {
 
-NS_IMPL_ISUPPORTS(HttpTransactionChild, nsIRequestObserver, nsIStreamListener,
-                  nsITransportEventSink, nsIThrottledInputChannel,
-                  nsIThreadRetargetableStreamListener, nsIEarlyHintObserver);
+NS_IMPL_ISUPPORTS(HttpTransactionChild, nsIRequestObserver153,
+                  nsIStreamListener153, nsITransportEventSink,
+                  nsIThrottledInputChannel,
+                  nsIThreadRetargetableStreamListener153, nsIEarlyHintObserver);
 
 //-----------------------------------------------------------------------------
 // HttpTransactionChild <public>
@@ -52,15 +53,18 @@ static already_AddRefed<nsIRequestContext> CreateRequestContext(
     return nullptr;
   }
 
-  nsIRequestContextService* rcsvc = gHttpHandler->GetRequestContextService();
+  nsIRequestContextService153* rcsvc =
+      gHttpHandler->GetRequestContextService();
   if (!rcsvc) {
     return nullptr;
   }
 
-  nsCOMPtr<nsIRequestContext> requestContext;
+  nsCOMPtr<nsIRequestContext153> requestContext;
   rcsvc->GetRequestContext(aRequestContextID, getter_AddRefs(requestContext));
 
-  return requestContext.forget();
+  nsCOMPtr<nsIRequestContext> requestContext52 =
+      do_QueryInterface(requestContext);
+  return requestContext52.forget();
 }
 
 nsresult HttpTransactionChild::InitInternal(
@@ -71,7 +75,7 @@ nsresult HttpTransactionChild::InitInternal(
     uint64_t requestContextID, ClassOfService classOfService,
     uint32_t initialRwin, bool responseTimeoutEnabled, uint64_t channelId,
     bool aHasTransactionObserver,
-    const nsILoadInfo::IPAddressSpace& aParentIPAddressSpace,
+    const nsILoadInfo153::IPAddressSpace& aParentIPAddressSpace,
     const LNAPerms& aLnaPermissionStatus) {
   LOG(("HttpTransactionChild::InitInternal [this=%p caps=%x]\n", this, caps));
 
@@ -151,7 +155,7 @@ mozilla::ipc::IPCResult HttpTransactionChild::RecvInit(
     const uint64_t& aChannelId, const bool& aHasTransactionObserver,
     const mozilla::Maybe<PInputChannelThrottleQueueChild*>& aThrottleQueue,
     const bool& aIsDocumentLoad,
-    const nsILoadInfo::IPAddressSpace& aParentIPAddressSpace,
+    const nsILoadInfo153::IPAddressSpace& aParentIPAddressSpace,
     const LNAPerms& aLnaPermissionStatus, const TimeStamp& aRedirectStart,
     const TimeStamp& aRedirectEnd) {
   mRequestHead = aReqHeaders;

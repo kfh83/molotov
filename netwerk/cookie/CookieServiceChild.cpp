@@ -100,7 +100,7 @@ RefPtr<GenericPromise> CookieServiceChild::TrackCookieLoad(
 
   nsCOMPtr<nsIURI> uri;
   aChannel->GetURI(getter_AddRefs(uri));
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   OriginAttributes storageOriginAttributes = loadInfo->GetOriginAttributes();
   StoragePrincipalHelper::PrepareEffectiveStoragePrincipalOriginAttributes(
@@ -300,7 +300,8 @@ IPCResult CookieServiceChild::RecvTrackCookiesLoad(
 
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
   nsresult rv =
-      aLoadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
+      static_cast<nsILoadInfo153*>(aLoadInfo)->GetCookieJarSettings(
+          getter_AddRefs(cookieJarSettings));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return false;
   }
@@ -394,6 +395,210 @@ NS_IMETHODIMP
 CookieServiceChild::RunInTransaction(
     nsICookieTransactionCallback* /*aCallback*/) {
   return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+/******************************************************************************
+ * CookieServiceChild:
+ * 52 nsICookieService. 52 asked the parent synchronously; the child now
+ * answers from the cookies the parent has sent it and forwards new cookies
+ * with SetCookies.
+ ******************************************************************************/
+
+NS_IMETHODIMP
+CookieServiceChild::GetCookieString(nsIURI* aHostURI, nsIChannel* aChannel,
+                                    char** aCookie) {
+  return GetCookieStringCommon(aHostURI, aChannel, false, aCookie);
+}
+
+NS_IMETHODIMP
+CookieServiceChild::GetCookieStringFromHttp(nsIURI* aHostURI,
+                                            nsIURI* aFirstURI,
+                                            nsIChannel* aChannel,
+                                            char** aCookie) {
+  return GetCookieStringCommon(aHostURI, aChannel, true, aCookie);
+}
+
+NS_IMETHODIMP
+CookieServiceChild::SetCookieString(nsIURI* aHostURI, nsIPrompt* aPrompt,
+                                    const char* aCookieHeader,
+                                    nsIChannel* aChannel) {
+  return SetCookieStringCommon(aHostURI, aPrompt, aCookieHeader, nullptr,
+                               aChannel, false);
+}
+
+NS_IMETHODIMP
+CookieServiceChild::SetCookieStringFromHttp(nsIURI* aHostURI,
+                                            nsIURI* aFirstURI,
+                                            nsIPrompt* aPrompt,
+                                            const char* aCookieHeader,
+                                            const char* aServerTime,
+                                            nsIChannel* aChannel) {
+  return SetCookieStringCommon(aHostURI, aPrompt, aCookieHeader, aServerTime,
+                               aChannel, true);
+}
+
+nsresult CookieServiceChild::GetCookieStringCommon(nsIURI* aHostURI,
+                                                   nsIChannel* aChannel,
+                                                   bool aHttpBound,
+                                                   char** aCookie) {
+  NS_ENSURE_ARG(aHostURI);
+  NS_ENSURE_ARG(aCookie);
+  *aCookie = nullptr;
+
+  if (!CookieCommons::IsSchemeSupported(aHostURI)) {
+    return NS_OK;
+  }
+
+  // Determine whether the request is foreign. Failure is acceptable.
+  bool isForeign = true;
+  OriginAttributes attrs;
+  if (aChannel) {
+    mThirdPartyUtil->IsThirdPartyChannel(aChannel, aHostURI, &isForeign);
+    StoragePrincipalHelper::GetOriginAttributes(
+        aChannel, attrs, StoragePrincipalHelper::eRegularPrincipal);
+  }
+
+  bool requireHostMatch;
+  nsAutoCString baseDomain;
+  nsAutoCString hostFromURI;
+  nsAutoCString pathFromURI;
+  if (NS_FAILED(CookieCommons::GetBaseDomain(mTLDService, aHostURI, baseDomain,
+                                             requireHostMatch)) ||
+      NS_FAILED(nsContentUtils::GetHostOrIPv6WithBrackets(aHostURI,
+                                                          hostFromURI)) ||
+      NS_FAILED(NS_URI153(aHostURI)->GetFilePath(pathFromURI))) {
+    return NS_OK;
+  }
+
+  nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
+      CookieCommons::GetCookieJarSettings(aChannel);
+  nsCOMPtr<nsIConsoleReportCollector> crc = do_QueryInterface(aChannel);
+  uint32_t rejectedReason = 0;
+  CookieStatus cookieStatus = CookieService::CheckPrefs(
+      crc, cookieJarSettings, aHostURI, isForeign, false, false, false,
+      VoidCString(), HasExistingCookies(baseDomain, attrs), attrs,
+      &rejectedReason);
+  if (cookieStatus == STATUS_REJECTED ||
+      cookieStatus == STATUS_REJECTED_WITH_ERROR) {
+    return NS_OK;
+  }
+
+  bool potentiallyTrustworthy =
+      nsMixedContentBlocker::IsPotentiallyTrustworthyOrigin(aHostURI);
+
+  nsTArray<RefPtr<Cookie>> cookies;
+  GetCookiesFromHost(baseDomain, attrs, cookies);
+
+  nsTArray<RefPtr<Cookie>> cookieList;
+  for (Cookie* cookie : cookies) {
+    if (!CookieCommons::DomainMatches(cookie, hostFromURI)) {
+      continue;
+    }
+    if (cookie->IsHttpOnly() && !aHttpBound) {
+      continue;
+    }
+    if (cookie->IsSecure() && !potentiallyTrustworthy) {
+      continue;
+    }
+    if (!CookieCommons::PathMatches(cookie, pathFromURI)) {
+      continue;
+    }
+    cookieList.AppendElement(cookie);
+  }
+
+  cookieList.Sort(CompareCookiesForSending());
+
+  nsAutoCString result;
+  CookieCommons::ComposeCookieString(cookieList, result);
+  *aCookie = result.IsEmpty() ? nullptr : ToNewCString(result);
+  return NS_OK;
+}
+
+nsresult CookieServiceChild::SetCookieStringCommon(
+    nsIURI* aHostURI, nsIPrompt* aPrompt, const char* aCookieHeader,
+    const char* aServerTime, nsIChannel* aChannel, bool aFromHttp) {
+  NS_ENSURE_ARG(aHostURI);
+  NS_ENSURE_ARG(aCookieHeader);
+
+  // The aPrompt argument is deprecated and unused.
+  if (aPrompt) {
+    nsCOMPtr<nsIConsoleService> consoleService =
+        do_GetService("@mozilla.org/consoleservice;1");
+    if (consoleService) {
+      consoleService->LogStringMessage(
+          u"Non-null prompt ignored by nsCookieService.");
+    }
+  }
+
+  if (!CookieCommons::IsSchemeSupported(aHostURI)) {
+    return NS_OK;
+  }
+
+  // Determine whether the request is foreign. Failure is acceptable.
+  bool isForeign = true;
+  OriginAttributes attrs;
+  if (aChannel) {
+    mThirdPartyUtil->IsThirdPartyChannel(aChannel, aHostURI, &isForeign);
+    StoragePrincipalHelper::GetOriginAttributes(
+        aChannel, attrs, StoragePrincipalHelper::eRegularPrincipal);
+  }
+
+  bool requireHostMatch;
+  nsAutoCString baseDomain;
+  if (NS_FAILED(CookieCommons::GetBaseDomain(mTLDService, aHostURI, baseDomain,
+                                             requireHostMatch))) {
+    return NS_OK;
+  }
+
+  nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
+      CookieCommons::GetCookieJarSettings(aChannel);
+  nsCOMPtr<nsIConsoleReportCollector> crc = do_QueryInterface(aChannel);
+  nsDependentCString serverTime(aServerTime ? aServerTime : "");
+
+  // 52 accepted several cookies separated by newlines in one string.
+  nsDependentCString cookieString(aCookieHeader);
+  for (const nsACString& header : cookieString.Split('\n')) {
+    if (header.IsEmpty()) {
+      continue;
+    }
+
+    uint32_t rejectedReason = 0;
+    CookieStatus cookieStatus = CookieService::CheckPrefs(
+        crc, cookieJarSettings, aHostURI, isForeign, false, false, false,
+        header, HasExistingCookies(baseDomain, attrs), attrs, &rejectedReason);
+    if (cookieStatus == STATUS_REJECTED ||
+        cookieStatus == STATUS_REJECTED_WITH_ERROR) {
+      return NS_OK;
+    }
+
+    int64_t currentTimeInUsec = PR_Now();
+    nsCString cookieHeader(header);
+    CookieParser cookieParser(crc, aHostURI);
+    cookieParser.Parse(baseDomain, requireHostMatch, cookieStatus,
+                       cookieHeader, serverTime, aFromHttp, isForeign, false,
+                       attrs.IsPrivateBrowsing(), false, currentTimeInUsec);
+    if (!cookieParser.ContainsCookie()) {
+      continue;
+    }
+
+    RefPtr<Cookie> cookie = Cookie::Create(cookieParser.CookieData(), attrs);
+    MOZ_ASSERT(cookie);
+    cookie->SetLastAccessedInUSec(currentTimeInUsec);
+    cookie->SetCreationTimeInUSec(
+        Cookie::GenerateUniqueCreationTimeInUSec(currentTimeInUsec));
+    cookie->SetUpdateTimeInUSec(cookie->CreationTimeInUSec());
+
+    CookieNotificationAction action = RecordDocumentCookie(cookie, attrs);
+    NotifyObservers(cookie, attrs, action);
+
+    if (CanSend()) {
+      nsTArray<CookieStruct> cookiesToSend;
+      cookiesToSend.AppendElement(cookie->ToIPC());
+      SendSetCookies(attrs, aHostURI, isForeign, cookiesToSend);
+    }
+  }
+
+  return NS_OK;
 }
 
 void CookieServiceChild::GetCookiesFromHost(

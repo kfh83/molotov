@@ -9,14 +9,16 @@ const { NetUtil } = ChromeUtils.importESModule(
 );
 
 function testURL(url) {
-  Services.io.newChannelFromURI(
-    NetUtil.newURI(url),
-    null, // aLoadingNode
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null, // aTriggeringPrincipal
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_OTHER
-  );
+  Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      NetUtil.newURI(url),
+      null, // aLoadingNode
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null, // aTriggeringPrincipal
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_OTHER
+    );
 }
 
 add_task(async function test_create_channel_with_chrome_url() {

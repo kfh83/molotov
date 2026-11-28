@@ -1058,7 +1058,7 @@ void AntiTrackingUtils::ComputeIsThirdPartyToTopWindow(nsIChannel* aChannel) {
     // instead. By doing this, an the resource inherits the principal from
     // its parent is considered not a third-party.
     if (NS_IsAboutBlank(uri) || NS_IsAboutSrcdoc(uri) ||
-        uri->SchemeIs("blob")) {
+        NS_URISchemeIs(uri, "blob")) {
       nsIScriptSecurityManager* ssm = nsContentUtils::GetSecurityManager();
       if (NS_WARN_IF(!ssm)) {
         return;

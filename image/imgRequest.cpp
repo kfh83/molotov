@@ -15,7 +15,9 @@
 #include "MultipartImage.h"
 #include "RasterImage.h"
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIChannel.h"
+#include "nsITimedChannel.h"
 #include "nsICacheInfoChannel.h"
 #include "nsIClassOfService.h"
 #include "mozilla/dom/Document.h"
@@ -47,8 +49,10 @@ using namespace mozilla::image;
 
 #define LOG_TEST(level) (MOZ_LOG_TEST(gImgLog, (level)))
 
-NS_IMPL_ISUPPORTS(imgRequest, nsIStreamListener, nsIRequestObserver,
-                  nsIThreadRetargetableStreamListener, nsIChannelEventSink,
+NS_IMPL_ISUPPORTS(imgRequest, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153, nsIChannelEventSink,
                   nsIInterfaceRequestor, nsIAsyncVerifyRedirectCallback)
 
 imgRequest::imgRequest(imgLoader* aLoader, const ImageCacheKey& aCacheKey)
@@ -119,8 +123,8 @@ nsresult imgRequest::Init(
   if (aURI != aFinalURI) {
     bool schemeLocal = false;
     if (NS_FAILED(NS_URIChainHasFlags(
-            aURI, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE, &schemeLocal)) ||
-        (!aURI->SchemeIs("https") && !aURI->SchemeIs("chrome") &&
+            aURI, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE, &schemeLocal)) ||
+        (!NS_URISchemeIs(aURI, "https") && !NS_URISchemeIs(aURI, "chrome") &&
          !schemeLocal)) {
       mHadInsecureRedirect = true;
     }
@@ -348,7 +352,7 @@ void imgRequest::ContinueCancel(nsresult aStatus) {
   RemoveFromCache();
 
   if (mRequest && !(progressTracker->GetProgress() & FLAG_LAST_PART_COMPLETE)) {
-    mRequest->CancelWithReason(aStatus, "imgRequest::ContinueCancel"_ns);
+    NS_CancelWithReason(mRequest, aStatus, "imgRequest::ContinueCancel"_ns);
   }
 }
 
@@ -427,9 +431,9 @@ nsresult imgRequest::GetFinalURI(nsIURI** aURI) {
   return NS_ERROR_FAILURE;
 }
 
-bool imgRequest::IsChrome() const { return mURI->SchemeIs("chrome"); }
+bool imgRequest::IsChrome() const { return NS_URISchemeIs(mURI, "chrome"); }
 
-bool imgRequest::IsData() const { return mURI->SchemeIs("data"); }
+bool imgRequest::IsData() const { return NS_URISchemeIs(mURI, "data"); }
 
 nsresult imgRequest::GetImageErrorCode() { return mImageErrorCode; }
 
@@ -648,7 +652,7 @@ imgRequest::OnStartRequest(nsIRequest* aRequest) {
 
   if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aRequest)) {
     nsresult rv;
-    nsCOMPtr<nsILoadInfo> loadInfo = httpChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(httpChannel);
     mIsDeniedCrossSiteCORSRequest =
         loadInfo->GetTainting() == LoadTainting::CORS &&
         (NS_FAILED(httpChannel->GetStatus(&rv)) || NS_FAILED(rv));
@@ -1219,9 +1223,9 @@ imgRequest::OnRedirectVerifyCallback(nsresult result) {
   // point in the redirect chain.
   bool schemeLocal = false;
   if (NS_FAILED(NS_URIChainHasFlags(mFinalURI,
-                                    nsIProtocolHandler::URI_IS_LOCAL_RESOURCE,
+                                    nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE,
                                     &schemeLocal)) ||
-      (!mFinalURI->SchemeIs("https") && !mFinalURI->SchemeIs("chrome") &&
+      (!NS_URISchemeIs(mFinalURI, "https") && !NS_URISchemeIs(mFinalURI, "chrome") &&
        !schemeLocal)) {
     MutexAutoLock lock(mMutex);
 
@@ -1229,7 +1233,7 @@ imgRequest::OnRedirectVerifyCallback(nsresult result) {
     // to upgrade all requests from http to https before any data is fetched
     // from the network. Do not pollute mHadInsecureRedirect in case of such an
     // internal redirect.
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     bool upgradeInsecureRequests =
         loadInfo ? loadInfo->GetUpgradeInsecureRequests() ||
                        loadInfo->GetBrowserUpgradeInsecureRequests()

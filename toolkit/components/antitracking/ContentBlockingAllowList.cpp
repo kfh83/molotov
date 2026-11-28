@@ -99,7 +99,7 @@ ContentBlockingAllowList::ComputeContentBlockingAllowListPrincipal(
 }
 
 /* static */ bool ContentBlockingAllowList::Check(nsIHttpChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
 
   (void)loadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));

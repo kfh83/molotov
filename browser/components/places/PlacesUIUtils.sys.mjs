@@ -1671,12 +1671,14 @@ export var PlacesUIUtils = {
     }
     try {
       let uri = Services.io.newURI(url);
-      Services.io.speculativeConnect(
-        uri,
-        window.gBrowser.contentPrincipal,
-        null,
-        false
-      );
+      Services.io
+        .QueryInterface(Ci.nsISpeculativeConnect153)
+        .speculativeConnect153(
+          uri,
+          window.gBrowser.contentPrincipal,
+          null,
+          false
+        );
     } catch (ex) {
       // Can't setup speculative connection for this url, just ignore it.
     }

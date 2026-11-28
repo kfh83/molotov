@@ -180,6 +180,7 @@ nsresult nsCookieInjector::MaybeInjectCookies(nsIHttpChannel* aChannel,
     return NS_OK;
   }
 
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   NS_ENSURE_TRUE(loadInfo, NS_ERROR_FAILURE);
 
   // Skip non browser tab loads, e.g. extension panels.

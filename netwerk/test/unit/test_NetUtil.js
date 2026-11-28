@@ -513,7 +513,7 @@ function test_newChannel_with_string() {
 
   // Check that we get the same URI back from channel the IO service creates and
   // the channel the utility method creates.
-  let iosChannel = Services.io.newChannel(
+  let iosChannel = Services.io.QueryInterface(Ci.nsIIOService153).newChannel153(
     TEST_SPEC,
     null,
     null,
@@ -538,14 +538,16 @@ function test_newChannel_with_nsIURI() {
   // Check that we get the same URI back from channel the IO service creates and
   // the channel the utility method creates.
   let uri = NetUtil.newURI(TEST_SPEC);
-  let iosChannel = Services.io.newChannelFromURI(
-    uri,
-    null, // aLoadingNode
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null, // aTriggeringPrincipal
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_OTHER
-  );
+  let iosChannel = Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      uri,
+      null, // aLoadingNode
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null, // aTriggeringPrincipal
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_OTHER
+    );
   let NetUtilChannel = NetUtil.newChannel({
     uri,
     loadUsingSystemPrincipal: true,
@@ -558,14 +560,16 @@ function test_newChannel_with_nsIURI() {
 function test_newChannel_with_options() {
   let uri = "data:text/plain,";
 
-  let iosChannel = Services.io.newChannelFromURI(
-    NetUtil.newURI(uri),
-    null, // aLoadingNode
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null, // aTriggeringPrincipal
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_OTHER
-  );
+  let iosChannel = Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      NetUtil.newURI(uri),
+      null, // aLoadingNode
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null, // aTriggeringPrincipal
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_OTHER
+    );
 
   function checkEqualToIOSChannel(channel) {
     Assert.ok(iosChannel.URI.equals(channel.URI));

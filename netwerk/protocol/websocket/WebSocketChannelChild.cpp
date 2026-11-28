@@ -63,9 +63,12 @@ NS_IMETHODIMP_(MozExternalRefCountType) WebSocketChannelChild::Release() {
 
 NS_INTERFACE_MAP_BEGIN(WebSocketChannelChild)
   NS_INTERFACE_MAP_ENTRY(nsIWebSocketChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIWebSocketChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIProtocolHandler)
+  NS_INTERFACE_MAP_ENTRY(nsIProtocolHandler153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebSocketChannel)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest153)
 NS_INTERFACE_MAP_END
 
 WebSocketChannelChild::WebSocketChannelChild(bool aEncrypted)
@@ -467,7 +470,7 @@ NS_IMETHODIMP
 WebSocketChannelChild::AsyncOpen(nsIURI* aURI, const nsACString& aOrigin,
                                  JS::Handle<JS::Value> aOriginAttributes,
                                  uint64_t aInnerWindowID,
-                                 nsIWebSocketListener* aListener,
+                                 nsIWebSocketListener153* aListener,
                                  nsISupports* aContext, JSContext* aCx) {
   OriginAttributes attrs;
   if (!aOriginAttributes.isObject() || !attrs.Init(aCx, aOriginAttributes)) {
@@ -481,7 +484,7 @@ NS_IMETHODIMP
 WebSocketChannelChild::AsyncOpenNative(
     nsIURI* aURI, const nsACString& aOrigin,
     const OriginAttributes& aOriginAttributes, uint64_t aInnerWindowID,
-    nsIWebSocketListener* aListener, nsISupports* aContext) {
+    nsIWebSocketListener153* aListener, nsISupports* aContext) {
   LOG(("WebSocketChannelChild::AsyncOpen() %p\n", this));
 
   MOZ_ASSERT(NS_IsMainThread(), "not main thread");

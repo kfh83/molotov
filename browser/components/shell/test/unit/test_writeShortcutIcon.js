@@ -26,14 +26,16 @@ add_setup(async function loadImages() {
 
   let svgFile = do_get_file("icon.svg");
   let svgUri = Services.io.newFileURI(svgFile);
-  let svgChannel = Services.io.newChannelFromURI(
-    svgUri,
-    null,
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null,
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_IMAGE
-  );
+  let svgChannel = Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      svgUri,
+      null,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_IMAGE
+    );
   gSvgImage = await ChromeUtils.fetchDecodedImage(svgUri, svgChannel);
 });
 

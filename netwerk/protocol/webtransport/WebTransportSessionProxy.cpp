@@ -807,7 +807,7 @@ WebTransportSessionProxy::AsyncOnChannelRedirect(
   }
 
   // abort the request if redirecting to insecure context
-  if (!newURI->SchemeIs("https")) {
+  if (!NS_URISchemeIs(newURI, "https")) {
     callback->OnRedirectVerifyCallback(NS_ERROR_ABORT);
     return NS_OK;
   }

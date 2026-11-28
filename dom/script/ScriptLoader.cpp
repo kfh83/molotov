@@ -26,6 +26,7 @@
 #include "js/loader/ModuleLoadRequest.h"
 #include "js/loader/ModuleLoaderBase.h"
 #include "js/loader/ScriptLoadRequest.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/Assertions.h"
 #include "mozilla/AsyncEventDispatcher.h"
 #include "mozilla/Attributes.h"
@@ -553,10 +554,10 @@ nsresult ScriptLoader::CheckContentPolicy(nsIScriptElement* aElement,
   if (aElement) {
     requestingNode = do_QueryInterface(aElement);
   }
-  nsCOMPtr<nsILoadInfo> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
+  nsCOMPtr<nsILoadInfo153> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
       mDocument->NodePrincipal(),  // loading principal
       mDocument->NodePrincipal(),  // triggering principal
-      requestingNode, nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+      requestingNode, nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
       contentPolicyType));
   secCheckLoadInfo->SetParserCreatedScript(aElement &&
                                            aElement->GetParserCreated() !=
@@ -587,7 +588,7 @@ nsresult ScriptLoader::CheckContentPolicy(nsIScriptElement* aElement,
 bool ScriptLoader::IsAboutPageLoadingChromeURI(ScriptLoadRequest* aRequest,
                                                Document* aDocument) {
   // if the uri to be loaded is not of scheme chrome:, there is nothing to do.
-  if (!aRequest->URI()->SchemeIs("chrome")) {
+  if (!NS_URISchemeIs(aRequest->URI(), "chrome")) {
     return false;
   }
 
@@ -607,7 +608,7 @@ bool ScriptLoader::IsAboutPageLoadingChromeURI(ScriptLoadRequest* aRequest,
     NS_ENSURE_SUCCESS(rv, false);
   } else if (triggeringPrincipal->GetIsNullPrincipal()) {
     nsCOMPtr<nsIURI> docURI = aDocument->GetDocumentURI();
-    if (!docURI->SchemeIs("about")) {
+    if (!NS_URISchemeIs(docURI, "about")) {
       return false;
     }
 
@@ -694,7 +695,7 @@ static nsSecurityFlags CORSModeToSecurityFlags(CORSMode aCORSMode) {
           aCORSMode, nsContentSecurityManager::CORSSecurityMapping::
                          CORS_NONE_MAPS_TO_DISABLED_CORS_CHECKS);
 
-  securityFlags |= nsILoadInfo::SEC_ALLOW_CHROME;
+  securityFlags |= nsILoadInfo153::SEC_ALLOW_CHROME;
 
   return securityFlags;
 }
@@ -807,7 +808,7 @@ static nsresult CreateChannelForScriptLoading(nsIChannel** aOutChannel,
 
 static void PrepareLoadInfoForScriptLoading(nsIChannel* aChannel,
                                             const ScriptLoadRequest* aRequest) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   loadInfo->SetParserCreatedScript(aRequest->ParserMetadata() ==
                                    ParserMetadata::ParserInserted);
   loadInfo->SetCspNonce(aRequest->Nonce());
@@ -820,7 +821,7 @@ void ScriptLoader::PrepareCacheInfoChannel(nsIChannel* aChannel,
   // To avoid decoding issues, the build-id is part of the disk cache MIME type
   // constant.
   aRequest->getLoadedScript()->DropDiskCacheReference();
-  nsCOMPtr<nsICacheInfoChannel> cic(do_QueryInterface(aChannel));
+  nsCOMPtr<nsICacheInfoChannel153> cic(do_QueryInterface(aChannel));
   if (cic && StaticPrefs::dom_script_loader_bytecode_cache_enabled()) {
     MOZ_ASSERT(!IsWebExtensionRequest(aRequest),
                "Web extension scripts are not compatible with the disk cache");
@@ -831,7 +832,7 @@ void ScriptLoader::PrepareCacheInfoChannel(nsIChannel* aChannel,
       LOG(("ScriptLoadRequest (%p): Maybe request the disk cache", aRequest));
       cic->PreferAlternativeDataType(
           ScriptLoader::BytecodeMimeTypeFor(aRequest), ""_ns,
-          nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::ASYNC);
+          nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::ASYNC);
     } else {
       // If we are explicitly loading from the sources, such as after a
       // restarted request, we might still want to save to the disk cache after.
@@ -843,7 +844,7 @@ void ScriptLoader::PrepareCacheInfoChannel(nsIChannel* aChannel,
            aRequest));
       cic->PreferAlternativeDataType(
           kNullMimeType, ""_ns,
-          nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::ASYNC);
+          nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::ASYNC);
     }
   }
 }
@@ -883,7 +884,7 @@ static void AdjustPriorityAndClassOfServiceForLinkPreloadScripts(
 #endif
   }
 
-  if (nsCOMPtr<nsIClassOfService> cos = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsIClassOfService153> cos = do_QueryInterface(aChannel)) {
     cos->SetFetchPriorityDOM(fetchPriority);
   }
 }
@@ -935,7 +936,7 @@ void AdjustPriorityForNonLinkPreloadScripts(nsIChannel* aChannel,
 #endif
     }
   }
-  if (nsCOMPtr<nsIClassOfService> cos = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsIClassOfService153> cos = do_QueryInterface(aChannel)) {
     cos->SetFetchPriorityDOM(fetchPriority);
   }
 }
@@ -966,7 +967,7 @@ void ScriptLoader::PrepareRequestPriorityAndRequestDependencies(
 
       // head/body deferred scripts are blocked by leaders but are not
       // allowed tailing because they block DOMContentLoaded
-      cos->AddClassFlags(nsIClassOfService::TailForbidden);
+      cos->AddClassFlags(nsIClassOfService153::TailForbidden);
     } else {
       // other scripts (=body sync or head/body async) are neither blocked
       // nor prioritized
@@ -978,7 +979,7 @@ void ScriptLoader::PrepareRequestPriorityAndRequestDependencies(
         // just overweights the Unblocked flag when the channel is found
         // to be a thrird-party tracker and thus set the Tail flag to engage
         // tailing.
-        cos->AddClassFlags(nsIClassOfService::TailAllowed);
+        cos->AddClassFlags(nsIClassOfService153::TailAllowed);
       }
     }
   }
@@ -1000,7 +1001,7 @@ inline nsLiteralString GetInitiatorType(ScriptLoadRequest* aRequest) {
 nsresult ScriptLoader::PrepareHttpRequestAndInitiatorType(
     nsIChannel* aChannel, ScriptLoadRequest* aRequest,
     const Maybe<nsAutoString>& aCharsetForPreload) {
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(aChannel));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(aChannel));
   nsresult rv = NS_OK;
 
   if (httpChannel) {
@@ -1025,7 +1026,7 @@ nsresult ScriptLoader::PrepareHttpRequestAndInitiatorType(
   }
 
   // Set the initiator type
-  nsCOMPtr<nsITimedChannel> timedChannel(do_QueryInterface(httpChannel));
+  nsCOMPtr<nsITimedChannel153> timedChannel(do_QueryInterface(httpChannel));
   if (timedChannel) {
     timedChannel->SetInitiatorType(GetInitiatorType(aRequest));
   }
@@ -1034,7 +1035,7 @@ nsresult ScriptLoader::PrepareHttpRequestAndInitiatorType(
 }
 
 nsresult ScriptLoader::PrepareIncrementalStreamLoader(
-    nsIIncrementalStreamLoader** aOutLoader, nsIChannel* aChannel,
+    nsIIncrementalStreamLoader153** aOutLoader, nsIChannel* aChannel,
     ScriptLoadRequest* aRequest) {
   UniquePtr<mozilla::dom::SRICheckDataVerifier> sriDataVerifier;
   if (!aRequest->mIntegrity.IsEmpty()) {
@@ -1062,7 +1063,7 @@ nsresult ScriptLoader::StartLoadInternal(
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (aRequest->mEarlyHintPreloaderId) {
-    nsCOMPtr<nsIHttpChannelInternal> channelInternal =
+    nsCOMPtr<nsIHttpChannelInternal153> channelInternal =
         do_QueryInterface(channel);
     NS_ENSURE_TRUE(channelInternal != nullptr, NS_ERROR_FAILURE);
 
@@ -1100,7 +1101,7 @@ nsresult ScriptLoader::StartLoadInternal(
       PrepareHttpRequestAndInitiatorType(channel, aRequest, aCharsetForPreload);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIIncrementalStreamLoader> loader;
+  nsCOMPtr<nsIIncrementalStreamLoader153> loader;
   rv =
       PrepareIncrementalStreamLoader(getter_AddRefs(loader), channel, aRequest);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -1112,7 +1113,7 @@ nsresult ScriptLoader::StartLoadInternal(
       aRequest->GetScriptLoadContext()->IsLinkPreloadScript(),
       aRequest->IsModuleRequest());
 
-  rv = channel->AsyncOpen(loader);
+  rv = NS_AsyncOpen153(channel, loader);
 
   if (NS_FAILED(rv)) {
     // Make sure to inform any <link preload> tags about failure to load the
@@ -2963,8 +2964,8 @@ void ScriptLoader::CalculateCacheFlag(ScriptLoadRequest* aRequest) {
     return;
   }
 
-  if (!aRequest->URI()->SchemeIs("http") &&
-      !aRequest->URI()->SchemeIs("https")) {
+  if (!NS_URISchemeIs(aRequest->URI(), "http") &&
+      !NS_URISchemeIs(aRequest->URI(), "https")) {
     LOG(("ScriptLoadRequest (%p): Bytecode-cache: Skip all: Unsupported scheme",
          aRequest));
     // Internal resources can be exposed to the web content, but they don't
@@ -4580,7 +4581,7 @@ nsresult ScriptLoader::OnStreamComplete(
     bool IsRetrievedAsSerializedStencil =
         aRequest->IsRetrievedAsSerializedStencil();
 
-    nsCOMPtr<nsICacheInfoChannel> cacheInfo = do_QueryInterface(aChannel);
+    nsCOMPtr<nsICacheInfoChannel153> cacheInfo = do_QueryInterface(aChannel);
     nsCOMPtr<nsICacheEntryWriteHandle> cacheEntry;
     if (cacheInfo && NS_SUCCEEDED(cacheInfo->GetCacheEntryWriteHandle(
                          getter_AddRefs(cacheEntry)))) {

@@ -28,7 +28,9 @@ namespace mozilla::net {
 NS_IMPL_ADDREF(HttpTransactionParent)
 NS_INTERFACE_MAP_BEGIN(HttpTransactionParent)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest153)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(HttpTransactionParent)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIRequest)
 NS_INTERFACE_MAP_END
@@ -102,7 +104,7 @@ nsresult HttpTransactionParent::Init(
     nsIRequestContext* requestContext, ClassOfService classOfService,
     uint32_t initialRwin, bool responseTimeoutEnabled, uint64_t channelId,
     TransactionObserverFunc&& transactionObserver,
-    nsILoadInfo::IPAddressSpace aParentIpAddressSpace,
+    nsILoadInfo153::IPAddressSpace aParentIpAddressSpace,
     const LNAPerms& aLnaPermissionStatus) {
   LOG(("HttpTransactionParent::Init [this=%p caps=%x]\n", this, caps));
 
@@ -130,7 +132,10 @@ nsresult HttpTransactionParent::Init(
     return NS_ERROR_FAILURE;
   }
 
-  uint64_t requestContextID = requestContext ? requestContext->GetID() : 0;
+  nsCOMPtr<nsIRequestContext153> requestContext153 =
+      do_QueryInterface(requestContext);
+  uint64_t requestContextID =
+      requestContext153 ? requestContext153->GetID() : 0;
 
   nsCOMPtr<nsIThrottledInputChannel> throttled = do_QueryInterface(mEventsink);
   Maybe<NotNull<PInputChannelThrottleQueueParent*>> throttleQueue;
@@ -170,7 +175,7 @@ nsresult HttpTransactionParent::Init(
   return NS_OK;
 }
 
-nsresult HttpTransactionParent::AsyncRead(nsIStreamListener* listener,
+nsresult HttpTransactionParent::AsyncRead(nsIStreamListener153* listener,
                                           nsIRequest** pump) {
   MOZ_ASSERT(pump);
 
@@ -288,7 +293,7 @@ void HttpTransactionParent::GetNetworkAddresses(
   aEchConfigUsed = mEchConfigUsed;
 }
 
-nsILoadInfo::IPAddressSpace HttpTransactionParent::GetTargetIPAddressSpace() {
+nsILoadInfo153::IPAddressSpace HttpTransactionParent::GetTargetIPAddressSpace() {
   return mTargetIPAddressSpace;
 }
 
@@ -447,7 +452,7 @@ mozilla::ipc::IPCResult HttpTransactionParent::RecvOnStartRequest(
     const TRRSkippedReason& aTrrSkipReason,
     const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
     const HttpConnectionInfoCloneArgs& aArgs,
-    const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace) {
+    const nsILoadInfo153::IPAddressSpace& aTargetIPAddressSpace) {
   RefPtr<nsHttpConnectionInfo> cinfo =
       nsHttpConnectionInfo::DeserializeHttpConnectionInfoCloneArgs(aArgs);
   mEventQ->RunOrEnqueue(MakeUnique<NeckoTargetChannelFunctionEvent>(
@@ -501,7 +506,7 @@ void HttpTransactionParent::DoOnStartRequest(
     const nsIRequest153::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
     const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
     nsHttpConnectionInfo* aConnInfo,
-    const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace) {
+    const nsILoadInfo153::IPAddressSpace& aTargetIPAddressSpace) {
   LOG(("HttpTransactionParent::DoOnStartRequest [this=%p aStatus=%" PRIx32
        "]\n",
        this, static_cast<uint32_t>(aStatus)));
@@ -548,7 +553,7 @@ void HttpTransactionParent::DoOnStartRequest(
   }
 
   AutoEventEnqueuer ensureSerialDispatch(mEventQ);
-  nsCOMPtr<nsIStreamListener> channel = mChannel;
+  nsCOMPtr<nsIStreamListener153> channel = mChannel;
   nsresult rv = channel->OnStartRequest(this);
   mOnStartRequestCalled = true;
   if (NS_FAILED(rv)) {
@@ -619,7 +624,7 @@ void HttpTransactionParent::DoOnDataAvailable(
 
   mOnDataAvailableStartTime = aOnDataAvailableStartTime;
   AutoEventEnqueuer ensureSerialDispatch(mEventQ);
-  nsCOMPtr<nsIStreamListener> channel = mChannel;
+  nsCOMPtr<nsIStreamListener153> channel = mChannel;
   rv = channel->OnDataAvailable(this, stringStream, aOffset, aData.Length());
   if (NS_FAILED(rv)) {
     CancelOnMainThread(rv);
@@ -710,7 +715,7 @@ void HttpTransactionParent::DoOnStopRequest(
   }
 
   AutoEventEnqueuer ensureSerialDispatch(mEventQ);
-  nsCOMPtr<nsIStreamListener> channel = mChannel;
+  nsCOMPtr<nsIStreamListener153> channel = mChannel;
   (void)channel->OnStopRequest(this, mStatus);
   mOnStopRequestCalled = true;
 }
@@ -816,7 +821,7 @@ void HttpTransactionParent::DoNotifyListener() {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (mChannel && !mOnStartRequestCalled) {
-    nsCOMPtr<nsIStreamListener> listener = mChannel;
+    nsCOMPtr<nsIStreamListener153> listener = mChannel;
     mOnStartRequestCalled = true;
     listener->OnStartRequest(this);
   }
@@ -835,7 +840,7 @@ void HttpTransactionParent::ContinueDoNotifyListener() {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (mChannel && !mOnStopRequestCalled) {
-    nsCOMPtr<nsIStreamListener> listener = mChannel;
+    nsCOMPtr<nsIStreamListener153> listener = mChannel;
     mOnStopRequestCalled = true;  // avoid reentrancy bugs by setting this now
     listener->OnStopRequest(this, mStatus);
   }

@@ -823,8 +823,8 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
   // UsingStorageAccess only applies to channels that load
   // documents, for sub-resources loads, just returns the result from
   // loadInfo.
-  bool isDocument = false;
-  aChannel->GetIsDocument(&isDocument);
+  nsCOMPtr<nsIChannel153> channel153 = do_QueryInterface(aChannel);
+  bool isDocument = channel153 && channel153->IsDocument();
 
   if (targetBC && isDocument) {
     nsCOMPtr<nsPIDOMWindowInner> inner =

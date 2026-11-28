@@ -265,12 +265,14 @@ add_task(async function test_retry_with_ipv4_failed() {
   // so DnsAndConnectSocket::mRetryWithDifferentIPFamily will be set to true
   // before the second speculative connection.
   let uri = Services.io.newURI(`https://test.http3_retry_failed.com`);
-  Services.io.speculativeConnect(
-    uri,
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null,
-    false
-  );
+  Services.io
+    .QueryInterface(Ci.nsISpeculativeConnect153)
+    .speculativeConnect153(
+      uri,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null,
+      false
+    );
 
   // eslint-disable-next-line mozilla/no-arbitrary-setTimeout
   await new Promise(resolve => setTimeout(resolve, 3000));
@@ -280,12 +282,14 @@ add_task(async function test_retry_with_ipv4_failed() {
   // DnsAndConnectSocket::OnLookupComplete is called with an error.
   // Since DnsAndConnectSocket::mRetryWithDifferentIPFamily is true, we do
   // retry DNS lookup. During retry, we should not create UDP connection.
-  Services.io.speculativeConnect(
-    uri,
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null,
-    false
-  );
+  Services.io
+    .QueryInterface(Ci.nsISpeculativeConnect153)
+    .speculativeConnect153(
+      uri,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null,
+      false
+    );
 
   // eslint-disable-next-line mozilla/no-arbitrary-setTimeout
   await new Promise(resolve => setTimeout(resolve, 3000));

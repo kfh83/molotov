@@ -43,7 +43,8 @@ nsIconProtocolHandler::AllowPort(int32_t port, const char* scheme,
 NS_IMETHODIMP
 nsIconProtocolHandler::NewChannel(nsIURI* aUrl, nsILoadInfo* aLoadInfo,
                                   nsIChannel** result) {
-  if (!nsContentUtils::IsImageType(aLoadInfo->GetExternalContentPolicyType())) {
+  if (!nsContentUtils::IsImageType(static_cast<nsILoadInfo153*>(aLoadInfo)
+                                       ->GetExternalContentPolicyType())) {
     return NS_ERROR_CONTENT_BLOCKED;
   }
 

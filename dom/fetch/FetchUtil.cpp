@@ -78,15 +78,17 @@ bool FetchUtil::IncrementPendingKeepaliveRequestSize(
     nsILoadGroup* aLoadGroup, const uint64_t aBodyLength) {
   uint64_t pendingKeepaliveRequestSize = 0;
   MOZ_ASSERT(aLoadGroup);
+  nsCOMPtr<nsILoadGroup153> loadGroup = do_QueryInterface(aLoadGroup);
+  MOZ_ASSERT(loadGroup);
 
-  aLoadGroup->GetTotalKeepAliveBytes(&pendingKeepaliveRequestSize);
+  loadGroup->GetTotalKeepAliveBytes(&pendingKeepaliveRequestSize);
   pendingKeepaliveRequestSize += aBodyLength;
 
   if (pendingKeepaliveRequestSize > FETCH_KEEPALIVE_MAX_SIZE) {
     return false;
   }
 
-  aLoadGroup->SetTotalKeepAliveBytes(pendingKeepaliveRequestSize);
+  loadGroup->SetTotalKeepAliveBytes(pendingKeepaliveRequestSize);
   return true;
 }
 
@@ -94,12 +96,14 @@ bool FetchUtil::IncrementPendingKeepaliveRequestSize(
 void FetchUtil::DecrementPendingKeepaliveRequestSize(
     nsILoadGroup* aLoadGroup, const uint64_t aBodyLength) {
   MOZ_ASSERT(aLoadGroup);
+  nsCOMPtr<nsILoadGroup153> loadGroup = do_QueryInterface(aLoadGroup);
+  MOZ_ASSERT(loadGroup);
 
   uint64_t pendingKeepaliveRequestSize = 0;
-  aLoadGroup->GetTotalKeepAliveBytes(&pendingKeepaliveRequestSize);
+  loadGroup->GetTotalKeepAliveBytes(&pendingKeepaliveRequestSize);
   MOZ_ASSERT(pendingKeepaliveRequestSize >= aBodyLength);
   pendingKeepaliveRequestSize -= aBodyLength;
-  aLoadGroup->SetTotalKeepAliveBytes(pendingKeepaliveRequestSize);
+  loadGroup->SetTotalKeepAliveBytes(pendingKeepaliveRequestSize);
 }
 
 // static

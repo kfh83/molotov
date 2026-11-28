@@ -8,7 +8,9 @@ add_task(async function test_case_insensitive_substitutions() {
   let uri = Services.io.newFileURI(do_get_file("data"));
 
   resProto.setSubstitution("FooBar", uri);
-  resProto.setSubstitutionWithFlags("BarBaz", uri, 0);
+  resProto
+    .QueryInterface(Ci.nsISubstitutingProtocolHandler153)
+    .setSubstitutionWithFlags("BarBaz", uri, 0);
 
   equal(
     resProto.resolveURI(Services.io.newURI("resource://foobar/")),

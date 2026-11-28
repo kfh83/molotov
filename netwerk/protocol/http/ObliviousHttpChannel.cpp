@@ -13,10 +13,13 @@
 
 namespace mozilla::net {
 
-NS_IMPL_ISUPPORTS(ObliviousHttpChannel, nsIChannel, nsIHttpChannel,
-                  nsIObliviousHttpChannel, nsIHttpChannelInternal,
-                  nsIIdentChannel, nsIRequest, nsIRequestObserver,
-                  nsIStreamListener, nsIUploadChannel2, nsITimedChannel)
+NS_IMPL_ISUPPORTS(ObliviousHttpChannel, nsIChannel, nsIChannel153,
+                  nsIHttpChannel, nsIHttpChannel153, nsIObliviousHttpChannel,
+                  nsIHttpChannelInternal, nsIHttpChannelInternal153,
+                  nsIIdentChannel, nsIRequest, nsIRequest153,
+                  nsIRequestObserver, nsIRequestObserver153, nsIStreamListener,
+                  nsIStreamListener153, nsIUploadChannel2,
+                  nsIUploadChannel2153, nsITimedChannel, nsITimedChannel153)
 
 ObliviousHttpChannel::ObliviousHttpChannel(
     nsIURI* targetURI, const nsTArray<uint8_t>& encodedConfig,
@@ -559,7 +562,7 @@ ObliviousHttpChannel::AsyncOpen(nsIStreamListener153* aListener) {
     return rv;
   }
   nsAutoCString path;
-  rv = mTargetURI->GetPathQueryRef(path);
+  rv = NS_URI153(mTargetURI)->GetPathQueryRef(path);
   if (NS_FAILED(rv)) {
     return rv;
   }

@@ -67,6 +67,7 @@
 #include "nsIStandardURL.h"
 #include "nsIStreamLoader.h"
 #include "nsIIncrementalStreamLoader.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsStringStream.h"
 #include "nsSyncStreamListener.h"
 #include "nsITextToSubURI.h"
@@ -94,6 +95,7 @@
 #include "../mime/nsMIMEHeaderParamImpl.h"
 #include "nsStandardURL.h"
 #include "DefaultURI.h"
+#include "nsIOService.h"
 #include "nsChromeProtocolHandler.h"
 #include "nsJSProtocolHandler.h"
 #include "nsDataHandler.h"
@@ -330,7 +332,7 @@ nsresult NS_NewChannelInternal(
   }
 
   if (aPerformanceStorage) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     loadInfo->SetPerformanceStorage(aPerformanceStorage);
   }
 
@@ -471,8 +473,11 @@ nsresult NS_NewChannelInternal(
   nsresult rv = net_EnsureIOService(&aIoService, grip);
   NS_ENSURE_SUCCESS(rv, rv);
 
+  nsCOMPtr<nsIIOService153> ioService153 = do_QueryInterface(aIoService);
+  NS_ENSURE_TRUE(ioService153, NS_ERROR_NO_INTERFACE);
+
   nsCOMPtr<nsIChannel> channel;
-  rv = aIoService->NewChannelFromURIWithClientAndController(
+  rv = ioService153->NewChannelFromURIWithClientAndController(
       aUri, aLoadingNode, aLoadingPrincipal, aTriggeringPrincipal,
       aLoadingClientInfo, aController, aSecurityFlags, aContentPolicyType,
       aSandboxFlags, getter_AddRefs(channel));
@@ -505,7 +510,7 @@ nsresult NS_NewChannelInternal(
   }
 
   if (aPerformanceStorage || aCookieJarSettings) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
 
     if (aPerformanceStorage) {
       loadInfo->SetPerformanceStorage(aPerformanceStorage);
@@ -517,7 +522,7 @@ nsresult NS_NewChannelInternal(
   }
 
   if (aLoadingNode) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     ClassificationFlags flags =
         aLoadingNode->OwnerDoc()->GetScriptTrackingFlags();
 
@@ -662,7 +667,7 @@ nsresult NS_GetIsDocumentChannel(nsIChannel* aChannel, bool* aIsDocument) {
     *aIsDocument = true;
     return NS_OK;
   }
-  if (!(loadFlags & nsIRequest::LOAD_HTML_OBJECT_DATA)) {
+  if (!(loadFlags & nsIRequest153::LOAD_HTML_OBJECT_DATA)) {
     *aIsDocument = false;
     return NS_OK;
   }
@@ -671,7 +676,7 @@ nsresult NS_GetIsDocumentChannel(nsIChannel* aChannel, bool* aIsDocument) {
   if (NS_FAILED(rv)) {
     return rv;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (nsContentUtils::HtmlObjectContentTypeForMIMEType(
           mimeType, loadInfo->GetSandboxFlags()) ==
       nsIObjectLoadingContent::TYPE_DOCUMENT) {
@@ -749,8 +754,11 @@ int32_t NS_GetDefaultPort(const char* scheme,
   net_EnsureIOService(&ioService, grip);
   if (!ioService) return -1;
 
+  nsCOMPtr<nsIIOService153> ioService153 = do_QueryInterface(ioService);
+  if (!ioService153) return -1;
+
   int32_t port;
-  rv = ioService->GetDefaultPort(scheme, &port);
+  rv = ioService153->GetDefaultPort(scheme, &port);
   return NS_SUCCEEDED(rv) ? port : -1;
 }
 
@@ -818,7 +826,7 @@ nsresult NS_NewInputStreamChannelInternal(
     const nsACString& aContentCharset, nsINode* aLoadingNode,
     nsIPrincipal* aLoadingPrincipal, nsIPrincipal* aTriggeringPrincipal,
     nsSecurityFlags aSecurityFlags, nsContentPolicyType aContentPolicyType) {
-  nsCOMPtr<nsILoadInfo> loadInfo = MOZ_TRY(
+  nsCOMPtr<nsILoadInfo153> loadInfo = MOZ_TRY(
       LoadInfo::Create(aLoadingPrincipal, aTriggeringPrincipal, aLoadingNode,
                        aSecurityFlags, aContentPolicyType));
   if (!loadInfo) {
@@ -885,7 +893,7 @@ nsresult NS_NewInputStreamChannelInternal(
     nsIPrincipal* aLoadingPrincipal, nsIPrincipal* aTriggeringPrincipal,
     nsSecurityFlags aSecurityFlags, nsContentPolicyType aContentPolicyType,
     bool aIsSrcdocChannel /* = false */) {
-  nsCOMPtr<nsILoadInfo> loadInfo = MOZ_TRY(
+  nsCOMPtr<nsILoadInfo153> loadInfo = MOZ_TRY(
       net::LoadInfo::Create(aLoadingPrincipal, aTriggeringPrincipal,
                             aLoadingNode, aSecurityFlags, aContentPolicyType));
   return NS_NewInputStreamChannelInternal(outChannel, aUri, aData, aContentType,
@@ -908,14 +916,14 @@ nsresult NS_NewInputStreamChannel(nsIChannel** outChannel, nsIURI* aUri,
 }
 
 nsresult NS_NewInputStreamPump(
-    nsIInputStreamPump** aResult, already_AddRefed<nsIInputStream> aStream,
+    nsIInputStreamPump153** aResult, already_AddRefed<nsIInputStream> aStream,
     uint32_t aSegsize /* = 0 */, uint32_t aSegcount /* = 0 */,
     bool aCloseWhenDone /* = false */,
     nsISerialEventTarget* aMainThreadTarget /* = nullptr */) {
   nsCOMPtr<nsIInputStream> stream = std::move(aStream);
 
   nsresult rv;
-  nsCOMPtr<nsIInputStreamPump> pump =
+  nsCOMPtr<nsIInputStreamPump153> pump =
       do_CreateInstance(NS_INPUTSTREAMPUMP_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
     rv = pump->Init(stream, aSegsize, aSegcount, aCloseWhenDone,
@@ -928,12 +936,15 @@ nsresult NS_NewInputStreamPump(
   return rv;
 }
 
-nsresult NS_NewLoadGroup(nsILoadGroup** result, nsIRequestObserver* obs) {
+nsresult NS_NewLoadGroup(nsILoadGroup** result, nsIRequestObserver153* obs) {
   nsresult rv;
   nsCOMPtr<nsILoadGroup> group =
       do_CreateInstance(NS_LOADGROUP_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
-    rv = group->SetGroupObserver(obs);
+    nsCOMPtr<nsILoadGroup153> group153 = do_QueryInterface(group, &rv);
+    if (NS_SUCCEEDED(rv)) {
+      rv = group153->SetGroupObserver(obs);
+    }
     if (NS_SUCCEEDED(rv)) {
       *result = nullptr;
       group.swap(*result);
@@ -995,7 +1006,7 @@ bool NS_LoadGroupMatchesPrincipal(nsILoadGroup* aLoadGroup,
   return true;
 }
 
-nsresult NS_NewDownloader(nsIStreamListener** result,
+nsresult NS_NewDownloader(nsIStreamListener153** result,
                           nsIDownloadObserver* observer,
                           nsIFile* downloadLocation /* = nullptr */) {
   nsresult rv;
@@ -1004,17 +1015,17 @@ nsresult NS_NewDownloader(nsIStreamListener** result,
   if (NS_SUCCEEDED(rv)) {
     rv = downloader->Init(observer, downloadLocation);
     if (NS_SUCCEEDED(rv)) {
-      downloader.forget(result);
+      rv = CallQueryInterface(downloader, result);
     }
   }
   return rv;
 }
 
 nsresult NS_NewIncrementalStreamLoader(
-    nsIIncrementalStreamLoader** result,
+    nsIIncrementalStreamLoader153** result,
     nsIIncrementalStreamLoaderObserver* observer) {
   nsresult rv;
-  nsCOMPtr<nsIIncrementalStreamLoader> loader =
+  nsCOMPtr<nsIIncrementalStreamLoader153> loader =
       do_CreateInstance(NS_INCREMENTALSTREAMLOADER_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
     rv = loader->Init(observer);
@@ -1027,10 +1038,10 @@ nsresult NS_NewIncrementalStreamLoader(
 }
 
 nsresult NS_NewStreamLoader(
-    nsIStreamLoader** result, nsIStreamLoaderObserver* observer,
-    nsIRequestObserver* requestObserver /* = nullptr */) {
+    nsIStreamLoader153** result, nsIStreamLoaderObserver* observer,
+    nsIRequestObserver153* requestObserver /* = nullptr */) {
   nsresult rv;
-  nsCOMPtr<nsIStreamLoader> loader =
+  nsCOMPtr<nsIStreamLoader153> loader =
       do_CreateInstance(NS_STREAMLOADER_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
     rv = loader->Init(observer, requestObserver);
@@ -1043,7 +1054,7 @@ nsresult NS_NewStreamLoader(
 }
 
 nsresult NS_NewStreamLoaderInternal(
-    nsIStreamLoader** outStream, nsIURI* aUri,
+    nsIStreamLoader153** outStream, nsIURI* aUri,
     nsIStreamLoaderObserver* aObserver, nsINode* aLoadingNode,
     nsIPrincipal* aLoadingPrincipal, nsSecurityFlags aSecurityFlags,
     nsContentPolicyType aContentPolicyType,
@@ -1063,11 +1074,11 @@ nsresult NS_NewStreamLoaderInternal(
   NS_ENSURE_SUCCESS(rv, rv);
   rv = NS_NewStreamLoader(outStream, aObserver);
   NS_ENSURE_SUCCESS(rv, rv);
-  return channel->AsyncOpen(*outStream);
+  return NS_AsyncOpen153(channel, *outStream);
 }
 
 nsresult NS_NewStreamLoader(
-    nsIStreamLoader** outStream, nsIURI* aUri,
+    nsIStreamLoader153** outStream, nsIURI* aUri,
     nsIStreamLoaderObserver* aObserver, nsINode* aLoadingNode,
     nsSecurityFlags aSecurityFlags, nsContentPolicyType aContentPolicyType,
     nsILoadGroup* aLoadGroup /* = nullptr */,
@@ -1081,7 +1092,7 @@ nsresult NS_NewStreamLoader(
 }
 
 nsresult NS_NewStreamLoader(
-    nsIStreamLoader** outStream, nsIURI* aUri,
+    nsIStreamLoader153** outStream, nsIURI* aUri,
     nsIStreamLoaderObserver* aObserver, nsIPrincipal* aLoadingPrincipal,
     nsSecurityFlags aSecurityFlags, nsContentPolicyType aContentPolicyType,
     nsILoadGroup* aLoadGroup /* = nullptr */,
@@ -1111,7 +1122,8 @@ nsresult NS_ImplementChannelOpen(nsIChannel* channel, nsIInputStream** result) {
                                          getter_AddRefs(stream));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = channel->AsyncOpen(listener);
+  nsCOMPtr<nsIStreamListener153> listener153 = NS_StreamListener153(listener);
+  rv = NS_AsyncOpen153(channel, listener153);
   NS_ENSURE_SUCCESS(rv, rv);
 
   uint64_t n;
@@ -1125,27 +1137,33 @@ nsresult NS_ImplementChannelOpen(nsIChannel* channel, nsIInputStream** result) {
   return NS_OK;
 }
 
-nsresult NS_NewRequestObserverProxy(nsIRequestObserver** result,
-                                    nsIRequestObserver* observer,
+nsresult NS_NewRequestObserverProxy(nsIRequestObserver153** result,
+                                    nsIRequestObserver153* observer,
                                     nsISupports* context) {
   nsCOMPtr<nsIRequestObserverProxy> proxy = new nsRequestObserverProxy();
-  nsresult rv = proxy->Init(observer, context);
+  nsCOMPtr<nsIRequestObserver> observer52 = NS_RequestObserver52(observer);
+  nsresult rv = proxy->Init(observer52, context);
   if (NS_SUCCEEDED(rv)) {
-    proxy.forget(result);
+    nsCOMPtr<nsIRequestObserver153> proxy153 =
+        NS_RequestObserver153(proxy, context);
+    proxy153.forget(result);
   }
   return rv;
 }
 
 nsresult NS_NewSimpleStreamListener(
-    nsIStreamListener** result, nsIOutputStream* sink,
-    nsIRequestObserver* observer /* = nullptr */) {
+    nsIStreamListener153** result, nsIOutputStream* sink,
+    nsIRequestObserver153* observer /* = nullptr */) {
   nsresult rv;
   nsCOMPtr<nsISimpleStreamListener> listener =
       do_CreateInstance(NS_SIMPLESTREAMLISTENER_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
-    rv = listener->Init(sink, observer);
+    nsCOMPtr<nsIRequestObserver> observer52 = NS_RequestObserver52(observer);
+    rv = listener->Init(sink, observer52);
     if (NS_SUCCEEDED(rv)) {
-      listener.forget(result);
+      nsCOMPtr<nsIStreamListener153> listener153 =
+          NS_StreamListener153(listener);
+      listener153.forget(result);
     }
   }
   return rv;
@@ -1245,7 +1263,7 @@ void NS_GetReferrerFromChannel(nsIChannel* channel, nsIURI** referrer) {
 
   // if that didn't work, we can still try to get the referrer from the
   // nsIHttpChannel (if we can QI to it)
-  nsCOMPtr<nsIHttpChannel> chan(do_QueryInterface(channel));
+  nsCOMPtr<nsIHttpChannel153> chan(do_QueryInterface(channel));
   if (!chan) {
     return;
   }
@@ -2087,10 +2105,20 @@ nsresult NS_NewURI(nsIURI** aURI, const nsACString& aSpec,
     }
 
     bool res = false;
-    RefPtr<nsIIOService> ios = do_GetIOService();
+    nsCOMPtr<nsIIOService153> ios = mozilla::components::IO::Service();
     MOZ_ALWAYS_SUCCEEDS(ios->IsSimpleURIUnknownScheme(scheme, &res));
     return res;
   };
+
+  // 52 protocol handlers registered by contract ID only (script handlers)
+  // create their own URIs, as their newURI did in 52.
+  if (gIOService) {
+    rv = gIOService->NewLegacyHandlerURI(scheme, aSpec, aCharset, aBaseURI,
+                                         aURI);
+    if (rv != NS_ERROR_UNKNOWN_PROTOCOL) {
+      return rv;
+    }
+  }
 
   if (aBaseURI) {
     nsAutoCString newSpec;
@@ -2164,7 +2192,7 @@ nsresult NS_LoadPersistentPropertiesFromURISpec(
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), uri,
                      nsContentUtils::GetSystemPrincipal(),
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_OTHER);
   NS_ENSURE_SUCCESS(rv, rv);
   nsCOMPtr<nsIInputStream> in;
@@ -2188,7 +2216,7 @@ bool NS_UsePrivateBrowsing(nsIChannel* channel) {
 }
 
 bool NS_HasBeenCrossOrigin(nsIChannel* aChannel, bool aReport) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   // TYPE_DOCUMENT loads have a null LoadingPrincipal and can not be cross
   // origin.
   if (!loadInfo->GetLoadingPrincipal()) {
@@ -2203,16 +2231,16 @@ bool NS_HasBeenCrossOrigin(nsIChannel* aChannel, bool aReport) {
   nsCOMPtr<nsIPrincipal> loadingPrincipal = loadInfo->GetLoadingPrincipal();
   uint32_t mode = loadInfo->GetSecurityMode();
   bool dataInherits =
-      mode == nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT ||
-      mode == nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT ||
-      mode == nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+      mode == nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT ||
+      mode == nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT ||
+      mode == nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
 
   bool aboutBlankInherits = dataInherits && loadInfo->GetAboutBlankInherits();
 
   uint64_t innerWindowID = loadInfo->GetInnerWindowID();
 
   for (nsIRedirectHistoryEntry* redirectHistoryEntry :
-       loadInfo->RedirectChain()) {
+       loadInfo->RedirectChain153()) {
     nsCOMPtr<nsIPrincipal> principal;
     redirectHistoryEntry->GetPrincipal(getter_AddRefs(principal));
     if (!principal) {
@@ -2265,7 +2293,7 @@ bool NS_HasBeenCrossOrigin(nsIChannel* aChannel, bool aReport) {
   }
 
   if (!StaticPrefs::extensions_web_accessible_workers_deprecated_behavior() &&
-      uri->SchemeIs("moz-extension")) {
+      NS_URISchemeIs(uri, "moz-extension")) {
     nsContentPolicyType internalContentType =
         loadInfo->InternalContentPolicyType();
 
@@ -2406,7 +2434,7 @@ already_AddRefed<nsIURI> NS_GetInnermostURI(nsIURI* aURI) {
 nsresult NS_GetFinalChannelURI(nsIChannel* channel, nsIURI** uri) {
   *uri = nullptr;
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   nsCOMPtr<nsIURI> resultPrincipalURI;
   loadInfo->GetResultPrincipalURI(getter_AddRefs(resultPrincipalURI));
   if (resultPrincipalURI) {
@@ -2418,10 +2446,12 @@ nsresult NS_GetFinalChannelURI(nsIChannel* channel, nsIURI** uri) {
 
 nsresult NS_URIChainHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
   nsresult rv;
-  nsCOMPtr<nsINetUtil> util = do_GetNetUtil(&rv);
+  nsCOMPtr<nsINetUtil> util52 = do_GetNetUtil(&rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsINetUtil153> util = do_QueryInterface(util52, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  return util->URIChainHasFlags(uri, flags, result);
+  return util->URIChainHasFlags153(uri, flags, result);
 }
 
 bool NS_SecurityCompareURIs(nsIURI* aSourceURI, nsIURI* aTargetURI,
@@ -2469,7 +2499,7 @@ bool NS_SecurityCompareURIs(nsIURI* aSourceURI, nsIURI* aTargetURI,
   }
 #endif
 
-  if (sourceBaseURI->SchemeIs(BLOBURI_SCHEME)) {
+  if (NS_URISchemeIs(sourceBaseURI, BLOBURI_SCHEME)) {
     // NOTE: OriginAttributes are discarded by GetURI, so can be default.
     nsCOMPtr<nsIPrincipal> sourceBlobPrincipal;
     if (!BlobURLProtocolHandler::GetBlobURLPrincipal(
@@ -2480,7 +2510,7 @@ bool NS_SecurityCompareURIs(nsIURI* aSourceURI, nsIURI* aTargetURI,
     sourceBaseURI = sourceBlobPrincipal->GetURI();
   }
 
-  if (targetBaseURI->SchemeIs(BLOBURI_SCHEME)) {
+  if (NS_URISchemeIs(targetBaseURI, BLOBURI_SCHEME)) {
     // NOTE: OriginAttributes are discarded by GetURI, so can be default.
     nsCOMPtr<nsIPrincipal> targetBlobPrincipal;
     if (!BlobURLProtocolHandler::GetBlobURLPrincipal(
@@ -2529,7 +2559,7 @@ bool NS_SecurityCompareURIs(nsIURI* aSourceURI, nsIURI* aTargetURI,
 #if IS_ORIGIN_IS_FULL_SPEC_DEFINED
   bool hasFlag;
   if (NS_FAILED(NS_URIChainHasFlags(
-          targetBaseURI, nsIProtocolHandler::ORIGIN_IS_FULL_SPEC, &hasFlag)) ||
+          targetBaseURI, nsIProtocolHandler153::ORIGIN_IS_FULL_SPEC, &hasFlag)) ||
       hasFlag) {
     // URIs with this flag have the whole spec as a distinct trust
     // domain; use the whole spec for comparison
@@ -2563,12 +2593,13 @@ bool NS_SecurityCompareURIs(nsIURI* aSourceURI, nsIURI* aTargetURI,
 }
 
 bool NS_URIIsLocalFile(nsIURI* aURI) {
-  nsCOMPtr<nsINetUtil> util = do_GetNetUtil();
+  nsCOMPtr<nsINetUtil> util52 = do_GetNetUtil();
+  nsCOMPtr<nsINetUtil153> util = do_QueryInterface(util52);
 
   bool isFile;
   return util &&
-         NS_SUCCEEDED(util->ProtocolHasFlags(
-             aURI, nsIProtocolHandler::URI_IS_LOCAL_FILE, &isFile)) &&
+         NS_SUCCEEDED(util->ProtocolHasFlags153(
+             aURI, nsIProtocolHandler153::URI_IS_LOCAL_FILE, &isFile)) &&
          isFile;
 }
 
@@ -2604,7 +2635,7 @@ bool NS_IsHSTSUpgradeRedirect(nsIChannel* aOldChannel, nsIChannel* aNewChannel,
     return false;
   }
 
-  if (!oldURI->SchemeIs("http")) {
+  if (!NS_URISchemeIs(oldURI, "http")) {
     return false;
   }
 
@@ -2651,29 +2682,32 @@ nsresult NS_LinkRedirectChannels(uint64_t channelId, uint64_t aContentParentId,
   nsCOMPtr<nsIRedirectChannelRegistrar> registrar =
       RedirectChannelRegistrar::GetOrCreate();
   MOZ_ASSERT(registrar);
+  nsCOMPtr<nsIRedirectChannelRegistrar153> registrar153 =
+      do_QueryInterface(registrar);
+  MOZ_ASSERT(registrar153);
 
-  return registrar->LinkChannels(channelId, aContentParentId, parentChannel,
-                                 _result);
+  return registrar153->LinkChannels(channelId, aContentParentId, parentChannel,
+                                    _result);
 }
 
-nsILoadInfo::CrossOriginEmbedderPolicy
+nsILoadInfo153::CrossOriginEmbedderPolicy
 NS_GetCrossOriginEmbedderPolicyFromHeader(
     const nsACString& aHeader, bool aIsOriginTrialCoepCredentiallessEnabled) {
   nsAutoCString embedderPolicy;
   nsresult rv = SFV::ParseItem<SFV::Token>(aHeader, embedderPolicy);
   if (NS_FAILED(rv)) {
-    return nsILoadInfo::EMBEDDER_POLICY_NULL;
+    return nsILoadInfo153::EMBEDDER_POLICY_NULL;
   }
 
   if (embedderPolicy.EqualsLiteral("require-corp")) {
-    return nsILoadInfo::EMBEDDER_POLICY_REQUIRE_CORP;
+    return nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP;
   } else if (embedderPolicy.EqualsLiteral("credentialless") &&
              IsCoepCredentiallessEnabled(
                  aIsOriginTrialCoepCredentiallessEnabled)) {
-    return nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS;
+    return nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS;
   }
 
-  return nsILoadInfo::EMBEDDER_POLICY_NULL;
+  return nsILoadInfo153::EMBEDDER_POLICY_NULL;
 }
 
 bool NS_GetForceLoadAtTopFromHeader(const nsACString& aHeader) {
@@ -2780,7 +2814,7 @@ void net_EnsurePSMInit() {
 
 bool NS_IsAboutBlank(nsIURI* uri) {
   // GetSpec can be expensive for some URIs, so check the scheme first.
-  if (!uri->SchemeIs("about")) {
+  if (!NS_URISchemeIs(uri, "about")) {
     return false;
   }
 
@@ -2794,7 +2828,7 @@ bool NS_IsAboutBlank(nsIURI* uri) {
 
 bool NS_IsAboutBlankAllowQueryAndFragment(nsIURI* uri) {
   // GetSpec can be expensive for some URIs, so check the scheme first.
-  if (!uri->SchemeIs("about")) {
+  if (!NS_URISchemeIs(uri, "about")) {
     return false;
   }
 
@@ -2808,7 +2842,7 @@ bool NS_IsAboutBlankAllowQueryAndFragment(nsIURI* uri) {
 
 bool NS_IsAboutSrcdoc(nsIURI* uri) {
   // GetSpec can be expensive for some URIs, so check the scheme first.
-  if (!uri->SchemeIs("about")) {
+  if (!NS_URISchemeIs(uri, "about")) {
     return false;
   }
 
@@ -2830,7 +2864,7 @@ bool NS_IsFetchScheme(nsIURI* uri) {
            "data",
            "file",
        }) {
-    if (uri->SchemeIs(scheme)) {
+    if (NS_URISchemeIs(uri, scheme)) {
       return true;
     }
   }
@@ -2902,7 +2936,7 @@ void NS_SniffContent(const char* aSnifferType, nsIRequest* aRequest,
   // In case XCTO nosniff was present, we could just skip sniffing here
   nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
   if (channel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     if (loadInfo->GetSkipContentSniffing()) {
       /* Bug 1571742
        * We cannot skip snffing if the current MIME-Type might be a JSON.
@@ -2960,7 +2994,8 @@ bool handleResultFunc(bool aAllowSTS, bool aIsStsHost) {
 // That function is a helper function of NS_ShouldSecureUpgrade to check if
 // CSP upgrade-insecure-requests, Mixed content auto upgrading or HTTPs-Only/-
 // First should upgrade the given request.
-static bool ShouldSecureUpgradeNoHSTS(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
+static bool ShouldSecureUpgradeNoHSTS(nsIURI* aURI,
+                                      nsILoadInfo153* aLoadInfo) {
   // 2. CSP upgrade-insecure-requests
   if (aLoadInfo->GetUpgradeInsecureRequests()) {
     // let's log a message to the console that we are upgrading a request
@@ -2980,7 +3015,7 @@ static bool ShouldSecureUpgradeNoHSTS(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
                         nsIScriptError::warningFlag,
                         "upgradeInsecureRequest"_ns, innerWindowId,
                         aLoadInfo->GetOriginAttributes().IsPrivateBrowsing());
-    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::CSP_UIR);
+    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::CSP_UIR);
     return true;
   }
   // 3. Mixed content auto upgrading
@@ -3017,17 +3052,17 @@ static bool ShouldSecureUpgradeNoHSTS(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
 
   // 4. Https-Only
   if (nsHTTPSOnlyUtils::ShouldUpgradeRequest(aURI, aLoadInfo)) {
-    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::HTTPS_ONLY_UPGRADE);
+    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::HTTPS_ONLY_UPGRADE);
     return true;
   }
   // 4.a Https-First
   if (nsHTTPSOnlyUtils::ShouldUpgradeHttpsFirstRequest(aURI, aLoadInfo)) {
     if (aLoadInfo->GetSchemelessInput() ==
-        nsILoadInfo::SchemelessInputTypeSchemeless) {
+        nsILoadInfo153::SchemelessInputTypeSchemeless) {
       aLoadInfo->SetHttpsUpgradeTelemetry(
-          nsILoadInfo::HTTPS_FIRST_SCHEMELESS_UPGRADE);
+          nsILoadInfo153::HTTPS_FIRST_SCHEMELESS_UPGRADE);
     } else {
-      aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::HTTPS_FIRST_UPGRADE);
+      aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::HTTPS_FIRST_UPGRADE);
     }
     return true;
   }
@@ -3041,7 +3076,8 @@ static bool ShouldSecureUpgradeNoHSTS(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
 // 4. Https-Only / first
 // (5. Https RR - will be checked in nsHttpChannel)
 nsresult NS_ShouldSecureUpgrade(
-    nsIURI* aURI, nsILoadInfo* aLoadInfo, nsIPrincipal* aChannelResultPrincipal,
+    nsIURI* aURI, nsILoadInfo153* aLoadInfo,
+    nsIPrincipal* aChannelResultPrincipal,
     bool aAllowSTS, const OriginAttributes& aOriginAttributes,
     bool& aShouldUpgrade, std::function<void(bool, nsresult)>&& aResultCallback,
     bool& aWillCallback) {
@@ -3057,11 +3093,11 @@ nsresult NS_ShouldSecureUpgrade(
   // data (it is read-only).
   // if the connection is not using SSL and either the exact host matches or
   // a superdomain wants to force HTTPS, do it.
-  bool isHttps = aURI->SchemeIs("https");
+  bool isHttps = NS_URISchemeIs(aURI, "https");
 
   // If request is https, then there is nothing to do here.
   if (isHttps) {
-    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::ALREADY_HTTPS);
+    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::ALREADY_HTTPS);
     aShouldUpgrade = false;
     return NS_OK;
   }
@@ -3080,7 +3116,7 @@ nsresult NS_ShouldSecureUpgrade(
   bool skipHTTPSUpgrade = false;
   (void)aLoadInfo->GetSkipHTTPSUpgrade(&skipHTTPSUpgrade);
   if (skipHTTPSUpgrade) {
-    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::SKIP_HTTPS_UPGRADE);
+    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::SKIP_HTTPS_UPGRADE);
     aShouldUpgrade = false;
     return NS_OK;
   }
@@ -3096,7 +3132,7 @@ nsresult NS_ShouldSecureUpgrade(
   // from main thread.
   static Atomic<bool, Relaxed> storageReady(false);
   if (!storageReady && gSocketTransportService && aResultCallback) {
-    nsCOMPtr<nsILoadInfo> loadInfo = aLoadInfo;
+    nsCOMPtr<nsILoadInfo153> loadInfo = aLoadInfo;
     nsCOMPtr<nsIURI> uri = aURI;
     auto callbackWrapper = [resultCallback{std::move(aResultCallback)}, uri,
                             loadInfo](bool aShouldUpgrade, nsresult aStatus) {
@@ -3155,7 +3191,7 @@ nsresult NS_ShouldSecureUpgrade(
   // we can't pass the loadinfo to handleResultFunc since it's not threadsafe
   // hence we set the http telemetry information on the loadinfo here.
   if (aShouldUpgrade) {
-    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::HSTS);
+    aLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::HSTS);
   }
   if (!aShouldUpgrade) {
     // Check for CSP upgrade-insecure-requests, Mixed content auto upgrading
@@ -3198,7 +3234,7 @@ nsresult NS_GetSecureUpgradedURI(nsIURI* aURI, nsIURI** aUpgradedURI) {
 }
 
 nsresult NS_CompareLoadInfoAndLoadContext(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   nsCOMPtr<nsILoadContext> loadContext;
   NS_QueryNotificationCallbacks(aChannel, loadContext);
@@ -3213,7 +3249,7 @@ nsresult NS_CompareLoadInfoAndLoadContext(nsIChannel* aChannel) {
   nsINode* node = loadInfo->LoadingNode();
   if (node) {
     nsIURI* uri = node->OwnerDoc()->GetDocumentURI();
-    isAboutPage = uri->SchemeIs("about");
+    isAboutPage = NS_URISchemeIs(uri, "about");
   }
 
   if (isAboutPage) {
@@ -3261,23 +3297,24 @@ nsresult NS_CompareLoadInfoAndLoadContext(nsIChannel* aChannel) {
 nsresult NS_SetRequestBlockingReason(nsIChannel* channel, uint32_t reason) {
   NS_ENSURE_ARG(channel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   return NS_SetRequestBlockingReason(loadInfo, reason);
 }
 
-nsresult NS_SetRequestBlockingReason(nsILoadInfo* loadInfo, uint32_t reason) {
+nsresult NS_SetRequestBlockingReason(nsILoadInfo153* loadInfo,
+                                     uint32_t reason) {
   NS_ENSURE_ARG(loadInfo);
 
   return loadInfo->SetRequestBlockingReason(reason);
 }
 
-nsresult NS_SetRequestBlockingReasonIfNull(nsILoadInfo* loadInfo,
+nsresult NS_SetRequestBlockingReasonIfNull(nsILoadInfo153* loadInfo,
                                            uint32_t reason) {
   NS_ENSURE_ARG(loadInfo);
 
   uint32_t existingReason;
   if (NS_SUCCEEDED(loadInfo->GetRequestBlockingReason(&existingReason)) &&
-      existingReason != nsILoadInfo::BLOCKING_REASON_NONE) {
+      existingReason != nsILoadInfo153::BLOCKING_REASON_NONE) {
     return NS_OK;
   }
 
@@ -3344,7 +3381,7 @@ bool NS_ShouldClassifyChannel(nsIChannel* aChannel, ClassifyType aType) {
   (void)aChannel->GetLoadFlags(&loadFlags);
   //  If our load flags dictate that we must let this channel through without
   //  URL classification, obey that here without performing more checks.
-  if (loadFlags & nsIChannel::LOAD_BYPASS_URL_CLASSIFIER) {
+  if (loadFlags & nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER) {
     return false;
   }
 
@@ -3371,7 +3408,7 @@ bool NS_ShouldClassifyChannel(nsIChannel* aChannel, ClassifyType aType) {
     }
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType type = loadInfo->GetExternalContentPolicyType();
 
   // Skip classifying channel for safe browsing unless it is a top-level.
@@ -3413,7 +3450,7 @@ bool ChannelIsPost(nsIChannel* aChannel) {
 
 bool SchemeIsHttpOrHttps(nsIURI* aURI) {
   MOZ_ASSERT(aURI);
-  return aURI->SchemeIs("http") || aURI->SchemeIs("https");
+  return NS_URISchemeIs(aURI, "http") || NS_URISchemeIs(aURI, "https");
 }
 
 bool SchemeIsSpecial(const nsACString& aScheme) {
@@ -3440,7 +3477,7 @@ bool IsSchemeChangePermitted(nsIURI* aOldURI, const nsACString& newScheme) {
   }
 
   // If url's scheme is "file" and its host is an empty host, then return.
-  if (aOldURI->SchemeIs("file")) {
+  if (NS_URISchemeIs(aOldURI, "file")) {
     rv = aOldURI->GetHost(tmp);
     if (NS_FAILED(rv) || tmp.IsEmpty()) {
       return false;
@@ -3451,7 +3488,8 @@ bool IsSchemeChangePermitted(nsIURI* aOldURI, const nsACString& newScheme) {
   // buffer is "file", then return.
   if (newScheme.EqualsIgnoreCase("file")) {
     bool hasUserPass;
-    if (NS_FAILED(aOldURI->GetHasUserPass(&hasUserPass)) || hasUserPass) {
+    if (NS_FAILED(NS_URI153(aOldURI)->GetHasUserPass(&hasUserPass)) ||
+        hasUserPass) {
       return false;
     }
     int32_t port;
@@ -4125,7 +4163,7 @@ void CheckForBrokenChromeURL(nsILoadInfo* aLoadInfo, nsIURI* aURI) {
   }
 
   nsAutoCString filePath;
-  aURI->GetFilePath(filePath);
+  NS_URI153(aURI)->GetFilePath(filePath);
   // Fluent likes checking for files everywhere and expects failure.
   if (StringEndsWith(filePath, ".ftl"_ns)) {
     return;
@@ -4134,9 +4172,10 @@ void CheckForBrokenChromeURL(nsILoadInfo* aLoadInfo, nsIURI* aURI) {
   // Ignore fetches/xhrs, as they are frequently used in a way where
   // non-existence is OK (ie with fallbacks). This risks false negatives (ie
   // files that *should* be there but aren't) - which we accept for now.
-  ExtContentPolicy policy = aLoadInfo
-                                ? aLoadInfo->GetExternalContentPolicyType()
-                                : ExtContentPolicy::TYPE_OTHER;
+  ExtContentPolicy policy =
+      aLoadInfo ? static_cast<nsILoadInfo153*>(aLoadInfo)
+                      ->GetExternalContentPolicyType()
+                : ExtContentPolicy::TYPE_OTHER;
   if (policy == ExtContentPolicy::TYPE_FETCH ||
       policy == ExtContentPolicy::TYPE_XMLHTTPREQUEST) {
     return;
@@ -4230,7 +4269,8 @@ nsresult AddExtraHeaders(nsIHttpChannel* aHttpChannel,
   return NS_OK;
 }
 
-nsILoadInfo::IPAddressSpace GetParentIPAddressSpace(nsILoadInfo* aLoadInfo) {
+nsILoadInfo153::IPAddressSpace GetParentIPAddressSpace(
+    nsILoadInfo153* aLoadInfo) {
   MOZ_ASSERT(aLoadInfo);
 
   RefPtr<mozilla::dom::BrowsingContext> bc;
@@ -4245,9 +4285,9 @@ nsILoadInfo::IPAddressSpace GetParentIPAddressSpace(nsILoadInfo* aLoadInfo) {
   nsCOMPtr<nsIPolicyContainer> policyContainer =
       aLoadInfo->GetPolicyContainer();
   if (policyContainer) {
-    nsILoadInfo::IPAddressSpace addressSpace =
+    nsILoadInfo153::IPAddressSpace addressSpace =
         PolicyContainer::Cast(policyContainer)->GetIPAddressSpace();
-    if (addressSpace != nsILoadInfo::Unknown) {
+    if (addressSpace != nsILoadInfo153::Unknown) {
       return addressSpace;
     }
   }
@@ -4256,29 +4296,29 @@ nsILoadInfo::IPAddressSpace GetParentIPAddressSpace(nsILoadInfo* aLoadInfo) {
 }
 
 bool IsLocalHostAccess(
-    const nsILoadInfo::IPAddressSpace aParentIPAddressSpace,
-    const nsILoadInfo::IPAddressSpace aTargetIPAddressSpace) {
+    const nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,
+    const nsILoadInfo153::IPAddressSpace aTargetIPAddressSpace) {
   // Determine if the request is moving to a more private address space
   // i.e. Public -> LocalHost
   // Private -> LocalHost
 
-  return ((aTargetIPAddressSpace == nsILoadInfo::IPAddressSpace::Local) &&
-          (aParentIPAddressSpace == nsILoadInfo::IPAddressSpace::Public ||
-           aParentIPAddressSpace == nsILoadInfo::IPAddressSpace::Private));
+  return ((aTargetIPAddressSpace == nsILoadInfo153::IPAddressSpace::Local) &&
+          (aParentIPAddressSpace == nsILoadInfo153::IPAddressSpace::Public ||
+           aParentIPAddressSpace == nsILoadInfo153::IPAddressSpace::Private));
 }
 
 bool IsPrivateNetworkAccess(
-    const nsILoadInfo::IPAddressSpace aParentIPAddressSpace,
-    const nsILoadInfo::IPAddressSpace aTargetIPAddressSpace) {
+    const nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,
+    const nsILoadInfo153::IPAddressSpace aTargetIPAddressSpace) {
   // Determine if the request is moving from public to private address space
 
-  return ((aTargetIPAddressSpace == nsILoadInfo::IPAddressSpace::Private) &&
-          (aParentIPAddressSpace == nsILoadInfo::IPAddressSpace::Public));
+  return ((aTargetIPAddressSpace == nsILoadInfo153::IPAddressSpace::Private) &&
+          (aParentIPAddressSpace == nsILoadInfo153::IPAddressSpace::Public));
 }
 
 bool IsLocalOrPrivateNetworkAccess(
-    const nsILoadInfo::IPAddressSpace aParentIPAddressSpace,
-    const nsILoadInfo::IPAddressSpace aTargetIPAddressSpace) {
+    const nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,
+    const nsILoadInfo153::IPAddressSpace aTargetIPAddressSpace) {
   // Determine if the request is moving to a more private address space
   // i.e. Public -> Private or Local
   // Private -> Local

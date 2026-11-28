@@ -107,7 +107,7 @@ void HttpConnectionBase::RecordConnectionAddressType() {
   NetAddr addr;
   GetPeerAddr(&addr);
   // We allow recording this metric in the test environment.
-  if (addr.GetIpAddressSpace() != nsILoadInfo::IPAddressSpace::Public &&
+  if (addr.GetIpAddressSpace() != nsILoadInfo153::IPAddressSpace::Public &&
       !xpc::AreNonLocalConnectionsDisabled()) {
     return;
   }

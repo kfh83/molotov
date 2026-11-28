@@ -22,8 +22,11 @@ add_task(async function testPlatformIndications() {
     linkType: Ci.nsINetworkLinkService.LINK_TYPE_WIFI,
     networkID: "abcd",
     dnsSuffixList: [],
-    platformDNSIndications: Ci.nsINetworkLinkService.NONE_DETECTED,
-    QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
+    platformDNSIndications: Ci.nsINetworkLinkService153.NONE_DETECTED,
+    QueryInterface: ChromeUtils.generateQI([
+      "nsINetworkLinkService",
+      "nsINetworkLinkService153",
+    ]),
   };
 
   let networkLinkServiceCID = MockRegistrar.register(
@@ -58,7 +61,7 @@ add_task(async function testPlatformIndications() {
   await ensureTRRMode(2);
 
   mockedLinkService.platformDNSIndications =
-    Ci.nsINetworkLinkService.VPN_DETECTED;
+    Ci.nsINetworkLinkService153.VPN_DETECTED;
   simulateNetworkChange();
   await ensureTRRMode(0);
   await checkHeuristicsTelemetry("disable_doh", "netchange");
@@ -71,7 +74,7 @@ add_task(async function testPlatformIndications() {
   ]);
 
   mockedLinkService.platformDNSIndications =
-    Ci.nsINetworkLinkService.PROXY_DETECTED;
+    Ci.nsINetworkLinkService153.PROXY_DETECTED;
   simulateNetworkChange();
   await ensureNoTRRModeChange(0);
   await checkHeuristicsTelemetry("disable_doh", "netchange");
@@ -86,7 +89,7 @@ add_task(async function testPlatformIndications() {
   ]);
 
   mockedLinkService.platformDNSIndications =
-    Ci.nsINetworkLinkService.NRPT_DETECTED;
+    Ci.nsINetworkLinkService153.NRPT_DETECTED;
   simulateNetworkChange();
   await ensureNoTRRModeChange(0);
   await checkHeuristicsTelemetry("disable_doh", "netchange");
@@ -102,7 +105,7 @@ add_task(async function testPlatformIndications() {
   ]);
 
   mockedLinkService.platformDNSIndications =
-    Ci.nsINetworkLinkService.NONE_DETECTED;
+    Ci.nsINetworkLinkService153.NONE_DETECTED;
   simulateNetworkChange();
   await ensureTRRMode(2);
   await checkHeuristicsTelemetry("enable_doh", "netchange");

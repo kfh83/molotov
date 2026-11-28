@@ -4629,7 +4629,7 @@ nsresult Element::PostHandleEventForLinks(EventChainPostVisitor& aVisitor) {
         // connection to be sure we have one ready when we open the channel.
         if (nsIDocShell* shell = OwnerDoc()->GetDocShell()) {
           if (nsCOMPtr<nsIURI> absURI = GetHrefURI()) {
-            if (nsCOMPtr<nsISpeculativeConnect> sc =
+            if (nsCOMPtr<nsISpeculativeConnect153> sc =
                     mozilla::components::IO::Service()) {
               nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(shell);
               sc->SpeculativeConnect(absURI, NodePrincipal(), ir, false);

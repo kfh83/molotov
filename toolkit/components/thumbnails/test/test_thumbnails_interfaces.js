@@ -25,13 +25,14 @@ function run_test() {
     loadUsingSystemPrincipal: true,
   });
   let dummyLoadInfo = dummyChannel.loadInfo;
+  let handler153 = handler.QueryInterface(Ci.nsIProtocolHandler153);
 
   // and check that the error cases work as specified
   let badhost = Services.io.newURI(
     "moz-page-thumb://wronghost/?url=http%3A%2F%2Fwww.mozilla.org%2F"
   );
   Assert.throws(
-    () => handler.newChannel(badhost, dummyLoadInfo),
+    () => handler153.newChannel153(badhost, dummyLoadInfo),
     /NS_ERROR_NOT_AVAILABLE/i,
     "moz-page-thumb object with wrong host must not resolve to a file path"
   );
@@ -40,14 +41,14 @@ function run_test() {
     "moz-page-thumb://thumbnail/http%3A%2F%2Fwww.mozilla.org%2F"
   );
   Assert.throws(
-    () => handler.newChannel(badQuery, dummyLoadInfo),
+    () => handler153.newChannel153(badQuery, dummyLoadInfo),
     /NS_ERROR_NOT_AVAILABLE/i,
     "moz-page-thumb object with malformed query parameters must not resolve to a file path"
   );
 
   let noURL = Services.io.newURI("moz-page-thumb://thumbnail/?badStuff");
   Assert.throws(
-    () => handler.newChannel(noURL, dummyLoadInfo),
+    () => handler153.newChannel153(noURL, dummyLoadInfo),
     /NS_ERROR_NOT_AVAILABLE/i,
     "moz-page-thumb object without a URL parameter must not resolve to a file path"
   );

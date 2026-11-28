@@ -12,14 +12,16 @@ add_task(async function test_clear_fingerprinting_protection_state() {
     uri,
     {}
   );
-  let channel = Services.io.newChannelFromURI(
-    uri,
-    null, // aLoadingNode
-    principal,
-    null, // aTriggeringPrincipal
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_DOCUMENT
-  );
+  let channel = Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      uri,
+      null, // aLoadingNode
+      principal,
+      null, // aTriggeringPrincipal
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_DOCUMENT
+    );
 
   // Test nsIClearDataService.deleteDataFromHost
   let key = Services.rfp.testGenerateRandomKey(channel);
@@ -114,14 +116,16 @@ add_task(async function test_clear_fingerprinting_protection_state() {
   // Generate a key for another site.
   uri = Services.io.newURI("https://example.org");
   principal = Services.scriptSecurityManager.createContentPrincipal(uri, {});
-  let channelAnother = Services.io.newChannelFromURI(
-    uri,
-    null, // aLoadingNode
-    principal,
-    null, // aTriggeringPrincipal
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_DOCUMENT
-  );
+  let channelAnother = Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      uri,
+      null, // aLoadingNode
+      principal,
+      null, // aTriggeringPrincipal
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_DOCUMENT
+    );
   key = Services.rfp.testGenerateRandomKey(channelAnother);
   let keyStrAnother = key
     .map(bytes => bytes.toString(16).padStart(2, "0"))
@@ -174,22 +178,26 @@ add_task(
         privateBrowsingId: 1,
       });
 
-    let channel = Services.io.newChannelFromURI(
-      uri,
-      null, // aLoadingNode
-      principal,
-      null, // aTriggeringPrincipal
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-      Ci.nsIContentPolicy.TYPE_DOCUMENT
-    );
-    let pbmChannel = Services.io.newChannelFromURI(
-      uri,
-      null, // aLoadingNode
-      privateBrowsingPrincipal,
-      null, // aTriggeringPrincipal
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-      Ci.nsIContentPolicy.TYPE_DOCUMENT
-    );
+    let channel = Services.io
+      .QueryInterface(Ci.nsIIOService153)
+      .newChannelFromURI153(
+        uri,
+        null, // aLoadingNode
+        principal,
+        null, // aTriggeringPrincipal
+        Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        Ci.nsIContentPolicy.TYPE_DOCUMENT
+      );
+    let pbmChannel = Services.io
+      .QueryInterface(Ci.nsIIOService153)
+      .newChannelFromURI153(
+        uri,
+        null, // aLoadingNode
+        privateBrowsingPrincipal,
+        null, // aTriggeringPrincipal
+        Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        Ci.nsIContentPolicy.TYPE_DOCUMENT
+      );
 
     let [key, pbmKey] = [channel, pbmChannel].map(c => {
       let k = Services.rfp.testGenerateRandomKey(c);

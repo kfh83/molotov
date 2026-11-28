@@ -455,13 +455,13 @@ add_task(async function test_builtin_version_upgrades() {
     );
     const resProto = Cc[
       "@mozilla.org/network/protocol;1?name=resource"
-    ].getService(Ci.nsIResProtocolHandler);
+    ].getService(Ci.nsIResProtocolHandler153);
     let defaultBuiltinAddonsSubstitution =
       resProto.getSubstitution("builtin-addons");
     resProto.setSubstitutionWithFlags(
       "builtin-addons",
       Services.io.newFileURI(fakeBuiltinAddonsDir),
-      Ci.nsISubstitutingProtocolHandler.ALLOW_CONTENT_ACCESS
+      Ci.nsISubstitutingProtocolHandler153.ALLOW_CONTENT_ACCESS
     );
 
     // Verify we mocked an updated newtab builtin manifest as expected.
@@ -482,7 +482,7 @@ add_task(async function test_builtin_version_upgrades() {
       resProto.setSubstitutionWithFlags(
         "builtin-addons",
         defaultBuiltinAddonsSubstitution,
-        Ci.nsISubstitutingProtocolHandler.ALLOW_CONTENT_ACCESS
+        Ci.nsISubstitutingProtocolHandler153.ALLOW_CONTENT_ACCESS
       );
       fakeBuiltinAddonsDir.remove(true);
     };

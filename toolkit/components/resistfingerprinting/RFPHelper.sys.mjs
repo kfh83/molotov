@@ -263,14 +263,16 @@ class _RFPHelper {
   }
 
   _getCurrentAcceptLanguageValue(uri) {
-    let channel = Services.io.newChannelFromURI(
-      uri,
-      null, // aLoadingNode
-      Services.scriptSecurityManager.getSystemPrincipal(),
-      null, // aTriggeringPrincipal
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-      Ci.nsIContentPolicy.TYPE_OTHER
-    );
+    let channel = Services.io
+      .QueryInterface(Ci.nsIIOService153)
+      .newChannelFromURI153(
+        uri,
+        null, // aLoadingNode
+        Services.scriptSecurityManager.getSystemPrincipal(),
+        null, // aTriggeringPrincipal
+        Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        Ci.nsIContentPolicy.TYPE_OTHER
+      );
     let httpChannel;
     try {
       httpChannel = channel.QueryInterface(Ci.nsIHttpChannel);

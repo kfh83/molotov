@@ -513,7 +513,7 @@ class ExternalResourceMap {
   };
 
     DECL_SHIM(nsILoadContext, NSILOADCONTEXT)
-    DECL_SHIM(nsIProgressEventSink, NSIPROGRESSEVENTSINK)
+    DECL_SHIM(nsIProgressEventSink153, NSIPROGRESSEVENTSINK153)
     DECL_SHIM(nsIChannelEventSink, NSICHANNELEVENTSINK)
 #undef DECL_SHIM
   };

@@ -4028,7 +4028,10 @@ NS_IMETHODIMP BrowserChild::OnLocationChange(nsIWebProgress* aWebProgress,
     locationChangeData->referrerInfo() = document->ReferrerInfo();
     locationChangeData->isSyntheticDocument() = document->IsSyntheticDocument();
 
-    if (nsCOMPtr<nsILoadGroup> loadGroup = document->GetDocumentLoadGroup()) {
+    nsCOMPtr<nsILoadGroup> documentLoadGroup =
+        document->GetDocumentLoadGroup();
+    if (nsCOMPtr<nsILoadGroup153> loadGroup =
+            do_QueryInterface(documentLoadGroup)) {
       uint64_t requestContextID = 0;
       MOZ_TRY(loadGroup->GetRequestContextID(&requestContextID));
       locationChangeData->requestContextID() = Some(requestContextID);
@@ -4114,7 +4117,9 @@ nsresult BrowserChild::PrepareRequestData(nsIRequest* aRequest,
       getter_AddRefs(aRequestData.originalRequestURI()));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = channel->GetCanceledReason(aRequestData.canceledReason());
+  if (nsCOMPtr<nsIRequest153> request153 = do_QueryInterface(channel)) {
+    rv = request153->GetCanceledReason(aRequestData.canceledReason());
+  }
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIClassifiedChannel> classifiedChannel = do_QueryInterface(channel);

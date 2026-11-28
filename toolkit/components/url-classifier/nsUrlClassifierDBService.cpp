@@ -2112,6 +2112,101 @@ NS_IMETHODIMP
 nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
                                    bool aTrackingProtectionEnabled,
                                    nsIURIClassifierCallback* c, bool* aResult) {
+  NS_ENSURE_ARG(c);
+  RefPtr<nsURIClassifierCallback52> callback = new nsURIClassifierCallback52(c);
+  return ClassifyInternal(aPrincipal, aTrackingProtectionEnabled, callback,
+                          aResult);
+}
+
+NS_IMETHODIMP
+nsUrlClassifierDBService::ClassifyLocalWithTables(nsIURI* aURI,
+                                                  const nsACString& aTables,
+                                                  nsACString& aTableResults) {
+  MOZ_ASSERT(NS_IsMainThread(),
+             "ClassifyLocalWithTables must be on main thread");
+  aTableResults.Truncate();
+
+  if (gShuttingDownThread) {
+    return NS_ERROR_ABORT;
+  }
+
+  if (XRE_IsContentProcess()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  nsCOMPtr<nsIURI> uri = NS_GetInnermostURI(aURI);
+  NS_ENSURE_TRUE(uri, NS_ERROR_FAILURE);
+
+  nsUrlClassifierUtils* utilsService = nsUrlClassifierUtils::GetInstance();
+  if (NS_WARN_IF(!utilsService)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  // Canonicalize the url
+  nsAutoCString key;
+  nsresult rv = utilsService->GetKeyForURI(uri, key);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  // In unittests, we may not have been initalized, so don't crash.
+  if (!mWorker || !gDbBackgroundThread) {
+    return NS_OK;
+  }
+
+  // As in 52, keep the caller's table order (Classifier::SplitTables sorts)
+  // and look the fragments up one by one across the tables, so the result
+  // lists tables in the order of their first hit.
+  nsTArray<nsCString> tables;
+  for (const auto& table : aTables.Split(',')) {
+    if (!table.IsEmpty() && !tables.Contains(table)) {
+      tables.AppendElement(table);
+    }
+  }
+
+  // The lookup only runs on the worker thread; spin until it is done.
+  RefPtr<nsUrlClassifierDBServiceWorker> worker = mWorker;
+  LookupResultArray results;
+  rv = NS_DispatchAndSpinEventLoopUntilComplete(
+      "nsUrlClassifierDBService::ClassifyLocalWithTables"_ns,
+      gDbBackgroundThread,
+      NS_NewRunnableFunction(
+          "nsUrlClassifierDBService::ClassifyLocalWithTables",
+          [&worker, &key, &tables, &results]() {
+            nsTArray<nsCString> fragments;
+            LookupCache::GetLookupFragments(key, &fragments);
+            for (const nsCString& fragment : fragments) {
+              AutoTArray<nsCString, 1> single{fragment};
+              for (const nsCString& table : tables) {
+                if (NS_FAILED(worker->DoSingleLocalLookupWithURIFragments(
+                        single, table, results))) {
+                  results.Clear();
+                  return;
+                }
+              }
+            }
+          }));
+  if (NS_FAILED(rv)) {
+    return NS_OK;
+  }
+
+  // Build a stringified list of result tables.
+  nsTArray<nsCString> matched;
+  for (const RefPtr<LookupResult>& result : results) {
+    if (!matched.Contains(result->mTableName)) {
+      matched.AppendElement(result->mTableName);
+    }
+  }
+  for (uint32_t i = 0; i < matched.Length(); i++) {
+    if (i != 0) {
+      aTableResults.Append(',');
+    }
+    aTableResults.Append(matched[i]);
+  }
+  return NS_OK;
+}
+
+nsresult nsUrlClassifierDBService::ClassifyInternal(
+    nsIPrincipal* aPrincipal, bool aTrackingProtectionEnabled,
+    nsIURIClassifierCallback153* c, bool* aResult) {
   NS_ENSURE_ARG(aPrincipal);
   MOZ_ASSERT(c);
   NS_ENSURE_ARG(aResult);

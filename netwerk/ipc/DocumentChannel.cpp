@@ -168,7 +168,7 @@ nsDocShell* DocumentChannel::GetDocShell() {
 }
 
 static bool URIUsesDocChannel(nsIURI* aURI) {
-  if (aURI->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aURI, "javascript")) {
     return false;
   }
 

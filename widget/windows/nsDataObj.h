@@ -210,7 +210,9 @@ class nsDataObj : public IDataObject, public IDataObjectAsyncCapability {
     virtual ~CStreamBase();
   };
 
-  class CStream final : public CStreamBase, public nsIStreamListener {
+  class CStream final : public CStreamBase,
+                        public nsIStreamListener,
+                        public nsIStreamListener153 {
     nsCOMPtr<nsIChannel> mChannel;
     FallibleTArray<uint8_t> mChannelData;
     nsresult mChannelResult;
@@ -235,8 +237,9 @@ class nsDataObj : public IDataObject, public IDataObjectAsyncCapability {
                   nsIReferrerInfo* aReferrerInfo);
 
     NS_DECL_ISUPPORTS
-    NS_DECL_NSIREQUESTOBSERVER
-    NS_DECL_NSISTREAMLISTENER
+    NS_DECL_NSIREQUESTOBSERVER153
+    NS_DECL_NSISTREAMLISTENER153
+    NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   };
 
   HRESULT CreateStream(IStream** outStream);

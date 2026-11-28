@@ -21,6 +21,7 @@
 #include "mozilla/dom/Element.h"
 #include "nsIBrowser.h"
 #include "nsPIDOMWindow.h"
+#include "nsPIDOMWindowInlines.h"
 #include "nsXULAppAPI.h"
 
 using namespace mozilla;
@@ -37,9 +38,23 @@ nsSecureBrowserUI::nsSecureBrowserUI(CanonicalBrowsingContext* aBrowsingContext)
   mBrowsingContextId = aBrowsingContext->Id();
 }
 
-NS_IMPL_ISUPPORTS(nsSecureBrowserUI, nsISecureBrowserUI,
-                  nsISupportsWeakReference)
+// Created through @mozilla.org/secure_browser_ui;1 as 52 code does; bound to
+// a browsing context by init().
+nsSecureBrowserUI::nsSecureBrowserUI()
+    : mState(0), mBrowsingContextId(0), mStandalone(true) {
+  MOZ_ASSERT(NS_IsMainThread());
+}
 
+// The class info lists both twins so every wrapper sees the 52 members
+// (init, setDocShell) and the later ones (isSecureContext, secInfo).
+NS_IMPL_CLASSINFO(nsSecureBrowserUI, nullptr, 0, NS_SECURE_BROWSER_UI_CID)
+NS_IMPL_ISUPPORTS_CI(nsSecureBrowserUI, nsISecureBrowserUI153,
+                     nsISecureBrowserUI, nsISupportsWeakReference)
+
+// The security state is computed by the object the top-level
+// CanonicalBrowsingContext owns (RecomputeSecurityFlags). A standalone object
+// made by 52 code follows the top-level browsing context of the window it is
+// initialized with and reports that context's state.
 NS_IMETHODIMP
 nsSecureBrowserUI::Init(mozIDOMWindowProxy* aWindow) {
   MOZ_ASSERT(NS_IsMainThread());

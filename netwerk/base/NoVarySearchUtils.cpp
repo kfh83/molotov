@@ -146,8 +146,8 @@ bool URLsAreEquivalentModuloVariationConfig(nsIURI* aURIA, nsIURI* aURIB,
 
   // Path must also match exactly — NVS only varies query parameters.
   nsAutoCString filePathA, filePathB;
-  aURIA->GetFilePath(filePathA);
-  aURIB->GetFilePath(filePathB);
+  NS_URI153(aURIA)->GetFilePath(filePathA);
+  NS_URI153(aURIB)->GetFilePath(filePathB);
   if (!filePathA.Equals(filePathB)) {
     return false;
   }
@@ -158,16 +158,16 @@ bool URLsAreEquivalentModuloVariationConfig(nsIURI* aURIA, nsIURI* aURIB,
   if (aData.paramsRule == NoVarySearchData::ParamsRule::ExactMatch &&
       aData.varyOnKeyOrder) {
     nsAutoCString queryA, queryB;
-    aURIA->GetQuery(queryA);
-    aURIB->GetQuery(queryB);
+    NS_URI153(aURIA)->GetQuery(queryA);
+    NS_URI153(aURIB)->GetQuery(queryB);
     return queryA.Equals(queryB);
   }
 
   // Steps 3-5: parse query strings into (name, value) pairs.
   // https://www.ietf.org/archive/id/draft-ietf-httpbis-no-vary-search-05.html#section-6-3
   nsAutoCString queryA, queryB;
-  aURIA->GetQuery(queryA);
-  aURIB->GetQuery(queryB);
+  NS_URI153(aURIA)->GetQuery(queryA);
+  NS_URI153(aURIB)->GetQuery(queryB);
 
   nsTArray<Param> paramsA = ParseQueryParams(queryA);
   nsTArray<Param> paramsB = ParseQueryParams(queryB);
@@ -209,7 +209,7 @@ nsresult ExtractNoVarySearchBasePath(nsIURI* aURI, nsACString& aBasePath) {
   }
   nsAutoCString prePath, filePath;
   MOZ_TRY(aURI->GetPrePath(prePath));
-  MOZ_TRY(aURI->GetFilePath(filePath));
+  MOZ_TRY(NS_URI153(aURI)->GetFilePath(filePath));
   aBasePath.Assign(prePath);
   aBasePath.Append(filePath);
   return NS_OK;

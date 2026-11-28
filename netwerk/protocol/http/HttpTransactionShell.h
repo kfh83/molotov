@@ -95,7 +95,7 @@ class HttpTransactionShell : public nsISupports {
       ClassOfService classOfService, uint32_t initialRwin,
       bool responseTimeoutEnabled, uint64_t channelId,
       TransactionObserverFunc&& transactionObserver,
-      nsILoadInfo::IPAddressSpace aParentIPAddressSpace,
+      nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,
       const LNAPerms& aLnaPermissionStatus) = 0;
 
   // @param aListener
@@ -104,7 +104,7 @@ class HttpTransactionShell : public nsISupports {
   //        the pump that will contain the response data. async wait on this
   //        input stream for data. On first notification, headers should be
   //        available (check transaction status).
-  virtual nsresult AsyncRead(nsIStreamListener* listener,
+  virtual nsresult AsyncRead(nsIStreamListener153* listener,
                              nsIRequest** pump) = 0;
 
   // Called to take ownership of the response headers; the transaction
@@ -125,7 +125,7 @@ class HttpTransactionShell : public nsISupports {
                                    TRRSkippedReason& aSkipReason,
                                    bool& aEchConfigUsed) = 0;
 
-  virtual nsILoadInfo::IPAddressSpace GetTargetIPAddressSpace() = 0;
+  virtual nsILoadInfo153::IPAddressSpace GetTargetIPAddressSpace() = 0;
 
   // Functions for Timing interface
   virtual mozilla::TimeStamp GetDomainLookupStart() = 0;
@@ -202,9 +202,9 @@ class HttpTransactionShell : public nsISupports {
       ClassOfService classOfService, uint32_t initialRwin,                     \
       bool responseTimeoutEnabled, uint64_t channelId,                         \
       TransactionObserverFunc&& transactionObserver,                           \
-      nsILoadInfo::IPAddressSpace aParentIPAddressSpace,                       \
+      nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,                       \
       const LNAPerms& aLnaPermissionStatus) override;                          \
-  virtual nsresult AsyncRead(nsIStreamListener* listener, nsIRequest** pump)   \
+  virtual nsresult AsyncRead(nsIStreamListener153* listener, nsIRequest** pump)   \
       override;                                                                \
   virtual UniquePtr<nsHttpResponseHead> TakeResponseHeadAndConnInfo(           \
       nsHttpConnectionInfo** aOut) override;                                   \
@@ -254,7 +254,7 @@ class HttpTransactionShell : public nsISupports {
   virtual already_AddRefed<nsHttpConnectionInfo> GetConnInfo() const override; \
   virtual bool GetSupportsHTTP3() override;                                    \
   virtual void SetIsForWebTransport(bool aIsForWebTransport) override;         \
-  virtual nsILoadInfo::IPAddressSpace GetTargetIPAddressSpace() override;
+  virtual nsILoadInfo153::IPAddressSpace GetTargetIPAddressSpace() override;
 
 }  // namespace mozilla::net
 

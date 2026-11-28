@@ -29,6 +29,7 @@
 #include "mozilla/Components.h"
 #include "mozilla/SpinEventLoopUntil.h"
 #include "mozilla/StaticPrefs_clipboard.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsProxyRelease.h"
 #include "nsIObserverService.h"
 #include "nsIOutputStream.h"
@@ -65,7 +66,7 @@ nsDataObj::CStreamBase::CStreamBase() : mStreamRead(0) {}
 //-----------------------------------------------------------------------------
 nsDataObj::CStreamBase::~CStreamBase() {}
 
-NS_IMPL_ISUPPORTS(nsDataObj::CStream, nsIStreamListener)
+NS_IMPL_ISUPPORTS(nsDataObj::CStream, nsIStreamListener, nsIStreamListener153)
 
 //-----------------------------------------------------------------------------
 // CStream implementation
@@ -106,7 +107,7 @@ nsresult nsDataObj::CStream::Init(nsIURI* pSourceURI,
   nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   loadInfo->SetHttpsOnlyStatus(nsILoadInfo153::HTTPS_ONLY_EXEMPT);
 
-  rv = mChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(mChannel, this);
   NS_ENSURE_SUCCESS(rv, rv);
   return NS_OK;
 }

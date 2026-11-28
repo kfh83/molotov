@@ -224,7 +224,7 @@ ServiceWorkerPrivate::PendingFetchEvent::PendingFetchEvent(
     ServiceWorkerPrivate* aOwner,
     RefPtr<ServiceWorkerRegistrationInfo>&& aRegistration,
     ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-    nsCOMPtr<nsIInterceptedChannel>&& aChannel,
+    nsCOMPtr<nsIInterceptedChannel153>&& aChannel,
     RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises)
     : PendingFunctionalEvent(aOwner, std::move(aRegistration)),
       mArgs(std::move(aArgs)),
@@ -288,7 +288,7 @@ class HeaderFiller final : public nsIHttpHeaderVisitor {
 NS_IMPL_ISUPPORTS(HeaderFiller, nsIHttpHeaderVisitor)
 
 Result<IPCInternalRequest, nsresult> GetIPCInternalRequest(
-    nsIInterceptedChannel* aChannel) {
+    nsIInterceptedChannel153* aChannel) {
   AssertIsOnMainThread();
 
   nsCOMPtr<nsIURI> uri;
@@ -300,14 +300,15 @@ Result<IPCInternalRequest, nsresult> GetIPCInternalRequest(
   nsCOMPtr<nsIChannel> underlyingChannel;
   MOZ_TRY(aChannel->GetChannel(getter_AddRefs(underlyingChannel)));
 
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(underlyingChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel =
+      do_QueryInterface(underlyingChannel);
   MOZ_ASSERT(httpChannel, "How come we don't have an HTTP channel?");
 
   nsCOMPtr<nsIHttpChannelInternal> internalChannel =
       do_QueryInterface(httpChannel);
   NS_ENSURE_TRUE(internalChannel, Err(NS_ERROR_NOT_AVAILABLE));
 
-  nsCOMPtr<nsICacheInfoChannel> cacheInfoChannel =
+  nsCOMPtr<nsICacheInfoChannel153> cacheInfoChannel =
       do_QueryInterface(underlyingChannel);
 
   nsAutoCString fragment;
@@ -353,7 +354,7 @@ Result<IPCInternalRequest, nsresult> GetIPCInternalRequest(
   uint32_t loadFlags;
   MOZ_TRY(underlyingChannel->GetLoadFlags(&loadFlags));
 
-  nsCOMPtr<nsILoadInfo> loadInfo = underlyingChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(underlyingChannel);
   nsContentPolicyType contentPolicyType = loadInfo->InternalContentPolicyType();
 
   int32_t internalPriority = nsISupportsPriority::PRIORITY_NORMAL;
@@ -401,7 +402,7 @@ Result<IPCInternalRequest, nsresult> GetIPCInternalRequest(
 
   nsTArray<RedirectHistoryEntryInfo> redirectChain;
   for (const nsCOMPtr<nsIRedirectHistoryEntry>& redirectEntry :
-       loadInfo->RedirectChain()) {
+       loadInfo->RedirectChain153()) {
     RedirectHistoryEntryInfo* entry = redirectChain.AppendElement();
     MOZ_ALWAYS_SUCCEEDS(RHEntryToRHEntryInfo(redirectEntry, entry));
   }
@@ -417,7 +418,7 @@ Result<IPCInternalRequest, nsresult> GetIPCInternalRequest(
                                                 &isThirdPartyChannel));
   }
 
-  nsILoadInfo::CrossOriginEmbedderPolicy embedderPolicy =
+  nsILoadInfo153::CrossOriginEmbedderPolicy embedderPolicy =
       loadInfo->GetLoadingEmbedderPolicy();
 
   // Note: all the arguments are copied rather than moved, which would be more
@@ -431,13 +432,13 @@ Result<IPCInternalRequest, nsresult> GetIPCInternalRequest(
       contentPolicyType, redirectChain, isThirdPartyChannel, embedderPolicy);
 }
 
-nsresult MaybeStoreStreamForBackgroundThread(nsIInterceptedChannel* aChannel,
+nsresult MaybeStoreStreamForBackgroundThread(nsIInterceptedChannel153* aChannel,
                                              IPCInternalRequest& aIPCRequest) {
   nsCOMPtr<nsIChannel> channel;
   MOZ_ALWAYS_SUCCEEDS(aChannel->GetChannel(getter_AddRefs(channel)));
 
   Maybe<BodyStreamVariant> body;
-  nsCOMPtr<nsIUploadChannel2> uploadChannel = do_QueryInterface(channel);
+  nsCOMPtr<nsIUploadChannel2153> uploadChannel = do_QueryInterface(channel);
 
   if (uploadChannel) {
     nsCOMPtr<nsIInputStream> uploadStream;
@@ -764,7 +765,7 @@ nsresult ServiceWorkerPrivate::Initialize() {
   ClientInfo ipcClientInfo = mClientInfo.ref();
   mozilla::ipc::PolicyContainerArgs policyContainerArgs;
   policyContainerArgs.ipAddressSpace() =
-      static_cast<nsILoadInfo::IPAddressSpace>(regInfo->GetIPAddressSpace());
+      static_cast<nsILoadInfo153::IPAddressSpace>(regInfo->GetIPAddressSpace());
   ipcClientInfo.SetPolicyContainerArgs(policyContainerArgs);
 
   mRemoteWorkerData = RemoteWorkerData(
@@ -815,7 +816,7 @@ void ServiceWorkerPrivate::RegenerateClientInfo() {
   // before re-creating mClientInfo, so that LNA checks continue to work on
   // subsequent spawns. mClientInfo itself must not carry policyContainerArgs
   // (see Initialize() comment), so we apply it only to the IPC copy.
-  nsILoadInfo::IPAddressSpace ipAddressSpace = nsILoadInfo::Unknown;
+  nsILoadInfo153::IPAddressSpace ipAddressSpace = nsILoadInfo153::Unknown;
   if (mRemoteWorkerData.clientInfo().isSome()) {
     ClientInfo current(mRemoteWorkerData.clientInfo().ref());
     if (auto args = current.GetPolicyContainerArgs()) {
@@ -826,7 +827,7 @@ void ServiceWorkerPrivate::RegenerateClientInfo() {
   mClientInfo = ClientManager::CreateInfo(
       ClientType::Serviceworker, mClientInfo->GetPrincipal().unwrap().get());
 
-  if (ipAddressSpace != nsILoadInfo::Unknown) {
+  if (ipAddressSpace != nsILoadInfo153::Unknown) {
     ClientInfo ipcClientInfo = mClientInfo.ref();
     mozilla::ipc::PolicyContainerArgs policyContainerArgs;
     policyContainerArgs.ipAddressSpace() = ipAddressSpace;
@@ -1140,7 +1141,7 @@ nsresult ServiceWorkerPrivate::SendNotificationCloseEvent(
 }
 
 nsresult ServiceWorkerPrivate::SendFetchEvent(
-    nsCOMPtr<nsIInterceptedChannel> aChannel, nsILoadGroup* aLoadGroup,
+    nsCOMPtr<nsIInterceptedChannel153> aChannel, nsILoadGroup* aLoadGroup,
     const nsAString& aClientId, const nsAString& aResultingClientId) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aChannel);
@@ -1160,7 +1161,7 @@ nsresult ServiceWorkerPrivate::SendFetchEvent(
   if (isNonSubresourceRequest) {
     registration = swm->GetRegistration(mInfo->Principal(), mInfo->Scope());
   } else {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
 
     // We'll check for a null registration below rather than an error code here.
     (void)swm->GetClientRegistration(loadInfo->GetClientInfo().ref(),
@@ -1243,7 +1244,7 @@ nsresult ServiceWorkerPrivate::SendFetchEvent(
 nsresult ServiceWorkerPrivate::SendFetchEventInternal(
     RefPtr<ServiceWorkerRegistrationInfo>&& aRegistration,
     ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-    nsCOMPtr<nsIInterceptedChannel>&& aChannel,
+    nsCOMPtr<nsIInterceptedChannel153>&& aChannel,
     RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises) {
   AssertIsOnMainThread();
 
@@ -1914,7 +1915,7 @@ void ServiceWorkerPrivate::RefreshRemoteWorkerData(
 }
 
 RefPtr<FetchServicePromises> ServiceWorkerPrivate::SetupNavigationPreload(
-    nsCOMPtr<nsIInterceptedChannel>& aChannel,
+    nsCOMPtr<nsIInterceptedChannel153>& aChannel,
     const RefPtr<ServiceWorkerRegistrationInfo>& aRegistration) {
   MOZ_ASSERT(XRE_IsParentProcess());
   AssertIsOnMainThread();
@@ -1931,7 +1932,7 @@ RefPtr<FetchServicePromises> ServiceWorkerPrivate::SetupNavigationPreload(
   SafeRefPtr<InternalRequest> preloadRequest =
       MakeSafeRefPtr<InternalRequest>(ipcRequest);
   // Copy the request body from uploadChannel
-  nsCOMPtr<nsIUploadChannel2> uploadChannel = do_QueryInterface(aChannel);
+  nsCOMPtr<nsIUploadChannel2153> uploadChannel = do_QueryInterface(aChannel);
   if (uploadChannel) {
     nsCOMPtr<nsIInputStream> uploadStream;
     nsresult rv = uploadChannel->CloneUploadStream(

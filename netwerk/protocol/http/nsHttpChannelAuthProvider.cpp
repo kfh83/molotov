@@ -24,6 +24,7 @@
 #include "nsAuthInformationHolder.h"
 #include "nsIStringBundle.h"
 #include "nsIPromptService.h"
+#include "nsIPrompt.h"
 #include "netCore.h"
 #include "nsIHttpAuthenticableChannel.h"
 #include "nsIURI.h"
@@ -68,6 +69,7 @@ nsHttpChannelAuthProvider::nsHttpChannelAuthProvider()
       mTriedHostAuth(false),
       mCrossOrigin(false),
       mConnectionBased(false),
+      mSuppressDefensiveAuth(false),
       mHttpHandler(gHttpHandler) {}
 
 nsHttpChannelAuthProvider::~nsHttpChannelAuthProvider() {
@@ -299,7 +301,7 @@ static void GetAuthPrompt(nsIInterfaceRequestor* ifreq, bool proxyAuth,
 
 // generate credentials for the given challenge, and update the auth cache.
 nsresult nsHttpChannelAuthProvider::GenCredsAndSetEntry(
-    nsIHttpAuthenticator* auth, bool proxyAuth, const nsACString& scheme,
+    nsIHttpAuthenticator153* auth, bool proxyAuth, const nsACString& scheme,
     const nsACString& host, int32_t port, const nsACString& directory,
     const nsACString& realm, const nsACString& challenge,
     const nsHttpAuthIdentity& ident, nsCOMPtr<nsISupports>& sessionState,
@@ -346,7 +348,7 @@ nsresult nsHttpChannelAuthProvider::GenCredsAndSetEntry(
 }
 
 nsresult nsHttpChannelAuthProvider::UpdateCache(
-    nsIHttpAuthenticator* auth, const nsACString& scheme,
+    nsIHttpAuthenticator153* auth, const nsACString& scheme,
     const nsACString& host, int32_t port, const nsACString& directory,
     const nsACString& realm, const nsACString& challenge,
     const nsHttpAuthIdentity& ident, const nsACString& creds,
@@ -398,6 +400,134 @@ NS_IMETHODIMP nsHttpChannelAuthProvider::ClearProxyIdent() {
   return NS_OK;
 }
 
+NS_IMETHODIMP nsHttpChannelAuthProvider::CheckForSuperfluousAuth() {
+  LOG(
+      ("nsHttpChannelAuthProvider::CheckForSuperfluousAuth? "
+       "[this=%p channel=%p]\n",
+       this, mAuthChannel));
+
+  MOZ_ASSERT(mAuthChannel, "Channel not initialized");
+
+  // we've been called because it has been determined that this channel is
+  // getting loaded without taking the userpass from the URL.  if the URL
+  // contained a userpass, then (provided some other conditions are true),
+  // we'll give the user an opportunity to abort the channel as this might be
+  // an attempt to spoof a different site (see bug 232567).
+  if (!ConfirmAuth("SuperfluousAuth", true)) {
+    // calling cancel here sets our mStatus and aborts the HTTP
+    // transaction, which prevents OnDataAvailable events.
+    (void)mAuthChannel->Cancel(NS_ERROR_ABORT);
+    return NS_ERROR_ABORT;
+  }
+  return NS_OK;
+}
+
+bool nsHttpChannelAuthProvider::ConfirmAuth(const char* aBundleKey,
+                                            bool aDoYesNoPrompt) {
+  // skip prompting the user if
+  //   1) we've already prompted the user
+  //   2) we're not a toplevel channel
+  //   3) the userpass length is less than the "phishy" threshold
+
+  uint32_t loadFlags;
+  nsresult rv = mAuthChannel->GetLoadFlags(&loadFlags);
+  if (NS_FAILED(rv)) {
+    return true;
+  }
+
+  if (mSuppressDefensiveAuth ||
+      !(loadFlags & nsIChannel::LOAD_INITIAL_DOCUMENT_URI)) {
+    return true;
+  }
+
+  nsAutoCString userPass;
+  rv = mURI->GetUserPass(userPass);
+  if (NS_FAILED(rv) ||
+      (userPass.Length() < gHttpHandler->PhishyUserPassLength())) {
+    return true;
+  }
+
+  // we try to confirm by prompting the user.  if we cannot do so, then
+  // assume the user said ok.  this is done to keep things working in
+  // embedded builds, where the string bundle might not be present, etc.
+
+  nsCOMPtr<nsIStringBundleService> bundleService =
+      do_GetService(NS_STRINGBUNDLE_CONTRACTID);
+  if (!bundleService) {
+    return true;
+  }
+
+  nsCOMPtr<nsIStringBundle> bundle;
+  bundleService->CreateBundle(NECKO_MSGS_URL, getter_AddRefs(bundle));
+  if (!bundle) {
+    return true;
+  }
+
+  nsAutoCString host;
+  rv = mURI->GetHost(host);
+  if (NS_FAILED(rv)) {
+    return true;
+  }
+
+  nsAutoCString user;
+  rv = mURI->GetUsername(user);
+  if (NS_FAILED(rv)) {
+    return true;
+  }
+
+  AutoTArray<nsString, 2> strs = {NS_ConvertUTF8toUTF16(host),
+                                  NS_ConvertUTF8toUTF16(user)};
+  nsAutoString msg;
+  rv = bundle->FormatStringFromName(aBundleKey, strs, msg);
+  if (NS_FAILED(rv) || msg.IsEmpty()) {
+    return true;
+  }
+
+  nsCOMPtr<nsIInterfaceRequestor> callbacks;
+  rv = mAuthChannel->GetNotificationCallbacks(getter_AddRefs(callbacks));
+  if (NS_FAILED(rv)) {
+    return true;
+  }
+
+  nsCOMPtr<nsILoadGroup> loadGroup;
+  rv = mAuthChannel->GetLoadGroup(getter_AddRefs(loadGroup));
+  if (NS_FAILED(rv)) {
+    return true;
+  }
+
+  nsCOMPtr<nsIPrompt> prompt;
+  NS_QueryNotificationCallbacks(callbacks, loadGroup, NS_GET_IID(nsIPrompt),
+                                getter_AddRefs(prompt));
+  if (!prompt) {
+    return true;
+  }
+
+  // do not prompt again
+  mSuppressDefensiveAuth = true;
+
+  bool confirmed;
+  if (aDoYesNoPrompt) {
+    int32_t choice;
+    bool checkState = false;
+    rv = prompt->ConfirmEx(
+        nullptr, msg.get(),
+        nsIPrompt::BUTTON_POS_1_DEFAULT + nsIPrompt::STD_YES_NO_BUTTONS,
+        nullptr, nullptr, nullptr, nullptr, &checkState, &choice);
+    if (NS_FAILED(rv)) {
+      return true;
+    }
+
+    confirmed = choice == 0;
+  } else {
+    rv = prompt->Confirm(nullptr, msg.get(), &confirmed);
+    if (NS_FAILED(rv)) {
+      return true;
+    }
+  }
+
+  return confirmed;
+}
+
 nsresult nsHttpChannelAuthProvider::PrepareForAuthentication(bool proxyAuth) {
   LOG(
       ("nsHttpChannelAuthProvider::PrepareForAuthentication "
@@ -417,7 +547,7 @@ nsresult nsHttpChannelAuthProvider::PrepareForAuthentication(bool proxyAuth) {
   // non-request based authentication handshake (e.g., for NTLM auth).
 
   nsresult rv;
-  nsCOMPtr<nsIHttpAuthenticator> precedingAuth;
+  nsCOMPtr<nsIHttpAuthenticator153> precedingAuth;
   nsCString proxyAuthType;
   rv = GetAuthenticator(mProxyAuthType, proxyAuthType,
                         getter_AddRefs(precedingAuth));
@@ -622,7 +752,7 @@ nsresult nsHttpChannelAuthProvider::GetCredentials(
     return NS_ERROR_BASIC_HTTP_AUTH_DISABLED;
   }
 
-  nsCOMPtr<nsIHttpAuthenticator> auth;
+  nsCOMPtr<nsIHttpAuthenticator153> auth;
   nsCString authType;  // force heap allocation to enable string sharing since
                        // we'll be assigning this value into mAuthType.
 
@@ -747,7 +877,7 @@ nsresult nsHttpChannelAuthProvider::GetAuthorizationMembers(
 
 nsresult nsHttpChannelAuthProvider::GetCredentialsForChallenge(
     const nsACString& aChallenge, const nsACString& aAuthType, bool proxyAuth,
-    nsIHttpAuthenticator* auth, nsCString& creds) {
+    nsIHttpAuthenticator153* auth, nsCString& creds) {
   LOG(
       ("nsHttpChannelAuthProvider::GetCredentialsForChallenge "
        "[this=%p channel=%p proxyAuth=%d challenges=%s]\n",
@@ -958,6 +1088,21 @@ nsresult nsHttpChannelAuthProvider::GetCredentialsForChallenge(
     }
   }
 
+  if (identFromURI) {
+    // Warn the user before automatically using the identity from the URL
+    // to automatically log them into a site (see bug 232567).
+    if (!ConfirmAuth("AutomaticAuth", false)) {
+      // calling cancel here sets our mStatus and aborts the HTTP
+      // transaction, which prevents OnDataAvailable events.
+      (void)mAuthChannel->Cancel(NS_ERROR_ABORT);
+      // this return code alone is not equivalent to Cancel, since
+      // it only instructs our caller that authentication failed.
+      // without an explicit call to Cancel, our caller would just
+      // load the page that accompanies the HTTP auth challenge.
+      return NS_ERROR_ABORT;
+    }
+  }
+
   // get credentials for the given user:pass
   //
   // always store the credentials we're trying now so that they will be used
@@ -995,7 +1140,7 @@ bool nsHttpChannelAuthProvider::BlockPrompt(bool proxyAuth) {
   }
 
   nsCOMPtr<nsIChannel> chan = do_QueryInterface(mAuthChannel);
-  nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
 
   // We will treat loads w/o loadInfo as a top level document.
   bool topDoc = true;
@@ -1079,13 +1224,13 @@ inline void GetAuthType(const nsACString& aChallenge, nsCString& authType) {
 
 nsresult nsHttpChannelAuthProvider::GetAuthenticator(
     const nsACString& aChallenge, nsCString& authType,
-    nsIHttpAuthenticator** auth) {
+    nsIHttpAuthenticator153** auth) {
   LOG(("nsHttpChannelAuthProvider::GetAuthenticator [this=%p channel=%p]\n",
        this, mAuthChannel));
 
   GetAuthType(aChallenge, authType);
 
-  nsCOMPtr<nsIHttpAuthenticator> authenticator;
+  nsCOMPtr<nsIHttpAuthenticator153> authenticator;
 #ifdef MOZ_AUTH_EXTENSION
   if (authType.EqualsLiteral("negotiate")) {
     authenticator = nsHttpNegotiateAuth::GetOrCreate();
@@ -1132,7 +1277,8 @@ void nsHttpChannelAuthProvider::GetIdentityFromURI(uint32_t authFlags,
        this, mAuthChannel));
 
   bool hasUserPass;
-  if (NS_FAILED(mURI->GetHasUserPass(&hasUserPass)) || !hasUserPass) {
+  if (NS_FAILED(NS_URI153(mURI)->GetHasUserPass(&hasUserPass)) ||
+      !hasUserPass) {
     return;
   }
 
@@ -1405,7 +1551,7 @@ NS_IMETHODIMP nsHttpChannelAuthProvider::OnAuthAvailable(
   *ident = nsHttpAuthIdentity(domain, user, password);
 
   nsAutoCString unused;
-  nsCOMPtr<nsIHttpAuthenticator> auth;
+  nsCOMPtr<nsIHttpAuthenticator153> auth;
   rv = GetAuthenticator(mCurrentChallenge, unused, getter_AddRefs(auth));
   if (NS_FAILED(rv)) {
     MOZ_ASSERT(false, "GetAuthenticator failed");
@@ -1502,6 +1648,14 @@ NS_IMETHODIMP nsHttpChannelAuthProvider::OnAuthCancelled(nsISupports* aContext,
 }
 
 NS_IMETHODIMP nsHttpChannelAuthProvider::OnCredsGenerated(
+    const char* aGeneratedCreds, uint32_t aFlags, nsresult aResult,
+    nsISupports* aSessionState, nsISupports* aContinuationState) {
+  return OnCredsGenerated(nsDependentCString(aGeneratedCreds ? aGeneratedCreds
+                                                             : ""),
+                          aFlags, aResult, aSessionState, aContinuationState);
+}
+
+NS_IMETHODIMP nsHttpChannelAuthProvider::OnCredsGenerated(
     const nsACString& aGeneratedCreds, uint32_t aFlags, nsresult aResult,
     nsISupports* aSessionState, nsISupports* aContinuationState) {
   nsresult rv;
@@ -1528,7 +1682,7 @@ NS_IMETHODIMP nsHttpChannelAuthProvider::OnCredsGenerated(
     contState.swap(mAuthContinuationState);
   }
 
-  nsCOMPtr<nsIHttpAuthenticator> auth;
+  nsCOMPtr<nsIHttpAuthenticator153> auth;
   nsAutoCString unused;
   rv = GetAuthenticator(mCurrentChallenge, unused, getter_AddRefs(auth));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -1652,7 +1806,7 @@ void nsHttpChannelAuthProvider::SetAuthorizationHeader(
     // credentials.  if the identity is from the URI, then we cannot use
     // the stored credentials.
     if ((creds.IsEmpty() || identFromURI) && !entry->Challenge().IsEmpty()) {
-      nsCOMPtr<nsIHttpAuthenticator> auth;
+      nsCOMPtr<nsIHttpAuthenticator153> auth;
       nsAutoCString unused;
       rv = GetAuthenticator(entry->Challenge(), unused, getter_AddRefs(auth));
       if (NS_SUCCEEDED(rv)) {
@@ -1688,13 +1842,22 @@ nsresult nsHttpChannelAuthProvider::GetCurrentPath(nsACString& path) {
   if (url) {
     rv = url->GetDirectory(path);
   } else {
-    rv = mURI->GetPathQueryRef(path);
+    rv = NS_URI153(mURI)->GetPathQueryRef(path);
   }
   return rv;
 }
 
-NS_IMPL_ISUPPORTS(nsHttpChannelAuthProvider, nsICancelable,
-                  nsIHttpChannelAuthProvider, nsIAuthPromptCallback,
-                  nsIHttpAuthenticatorCallback)
+NS_IMPL_ADDREF(nsHttpChannelAuthProvider)
+NS_IMPL_RELEASE(nsHttpChannelAuthProvider)
+
+NS_INTERFACE_MAP_BEGIN(nsHttpChannelAuthProvider)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsICancelable, nsIHttpChannelAuthProvider153)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannelAuthProvider)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannelAuthProvider153)
+  NS_INTERFACE_MAP_ENTRY(nsIAuthPromptCallback)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpAuthenticatorCallback)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpAuthenticatorCallback153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIHttpChannelAuthProvider153)
+NS_INTERFACE_MAP_END
 
 }  // namespace mozilla::net

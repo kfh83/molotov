@@ -31,7 +31,9 @@ add_test(function test_udp_message_raw_data() {
   for (let i = 0; i < HELLO_WORLD.length; i++) {
     rawData[i] = HELLO_WORLD.charCodeAt(i);
   }
-  let written = socket.send("127.0.0.1", socket.port, rawData);
+  let written = socket
+    .QueryInterface(Ci.nsIUDPSocket153)
+    .send153("127.0.0.1", socket.port, rawData);
   Assert.equal(written, HELLO_WORLD.length);
 });
 
@@ -83,7 +85,9 @@ add_test(function test_udp_message_zero_length() {
   });
 
   let rawData = new Uint8Array(EMPTY_MESSAGE.length);
-  let written = socket.send("127.0.0.1", socket.port, rawData);
+  let written = socket
+    .QueryInterface(Ci.nsIUDPSocket153)
+    .send153("127.0.0.1", socket.port, rawData);
   Assert.equal(written, EMPTY_MESSAGE.length);
 });
 
@@ -115,5 +119,8 @@ add_test(function test_udp_send_with_js_netaddr() {
     isV4Mapped: false,
   };
   let rawData = Array.from(HELLO_WORLD, c => c.charCodeAt(0));
-  Assert.equal(socket.sendWithAddr(addr, rawData), HELLO_WORLD.length);
+  Assert.equal(
+    socket.sendWithAddr(addr, rawData, rawData.length),
+    HELLO_WORLD.length
+  );
 });

@@ -84,8 +84,8 @@ function run_test() {
     );
 
     Services.io
-      .QueryInterface(Ci.nsISpeculativeConnect)
-      .speculativeConnect(uri, principal, null, false);
+      .QueryInterface(Ci.nsISpeculativeConnect153)
+      .speculativeConnect153(uri, principal, null, false);
     // This is not a robust way to test this, but it's hard to test that
     // something *didn't* happen (the something being, the primary password
     // prompt). In any case, if after 3 seconds the prompt hasn't happened,

@@ -62,14 +62,15 @@ class HttpChannelChild final : public PHttpChannelChild,
 
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSICACHEINFOCHANNEL
-  NS_DECL_NSIPROXIEDCHANNEL
+  NS_DECL_NSICACHEINFOCHANNEL153
+  NS_DECL_NSICACHEINFOCHANNEL_52_ADAPTER
+  NS_DECL_NSIPROXIEDCHANNEL153
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
-  NS_DECL_NSICHILDCHANNEL
+  NS_DECL_NSICHILDCHANNEL153
   NS_DECL_NSICHILDCHANNEL_52_ADAPTER
   NS_DECL_NSIHTTPCHANNELCHILD153
   NS_DECL_NSIMULTIPARTCHANNEL153
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
   NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
   NS_INLINE_DECL_STATIC_IID(HTTP_CHANNEL_CHILD_IID)
 
@@ -94,7 +95,7 @@ class HttpChannelChild final : public PHttpChannelChild,
   NS_IMETHOD Resume() override;
   // nsIChannel
   NS_IMETHOD GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) override;
-  NS_IMETHOD AsyncOpen(nsIStreamListener* aListener) override;
+  NS_IMETHOD AsyncOpen(nsIStreamListener153* aListener) override;
   NS_IMETHOD GetDecompressDictionary(
       DictionaryCacheEntry** aDictionary) override {
     *aDictionary = nullptr;
@@ -226,7 +227,7 @@ class HttpChannelChild final : public PHttpChannelChild,
  private:
   // We want to handle failure result of AsyncOpen, hence AsyncOpen calls the
   // Internal method
-  nsresult AsyncOpenInternal(nsIStreamListener* aListener);
+  nsresult AsyncOpenInternal(nsIStreamListener153* aListener);
 
   nsresult AsyncCallImpl(void (HttpChannelChild::*funcPtr)(),
                          nsRunnableMethod<HttpChannelChild>** retval);
@@ -348,8 +349,8 @@ class HttpChannelChild final : public PHttpChannelChild,
   TimeStamp mLastStatusReported;
 
   uint64_t mCacheEntryId{0};
-  nsICacheInfoChannel::CacheDisposition mCacheDisposition{
-      nsICacheInfoChannel::kCacheUnknown};
+  nsICacheInfoChannel153::CacheDisposition mCacheDisposition{
+      nsICacheInfoChannel153::kCacheUnknown};
 
   uint32_t mCacheKey{0};
   int32_t mCacheFetchCount{0};

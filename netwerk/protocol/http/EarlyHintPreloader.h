@@ -72,6 +72,7 @@ class EarlyHintPreloader final : public nsIStreamListener,
                                  public nsIStreamListener153,
                                  public nsIChannelEventSink,
                                  public nsIRedirectResultListener,
+                                 public nsIRedirectResultListener153,
                                  public nsIInterfaceRequestor,
                                  public nsIMultiPartChannelListener,
                                  public nsINamed,
@@ -82,7 +83,8 @@ class EarlyHintPreloader final : public nsIStreamListener,
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSICHANNELEVENTSINK
-  NS_DECL_NSIREDIRECTRESULTLISTENER
+  NS_DECL_NSIREDIRECTRESULTLISTENER153
+  NS_DECL_NSIREDIRECTRESULTLISTENER_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIMULTIPARTCHANNELLISTENER
   // required by NS_DECL_NSITIMERCALLBACK
@@ -153,7 +155,7 @@ class EarlyHintPreloader final : public nsIStreamListener,
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsIChannel> mRedirectChannel;
   nsCOMPtr<nsIURI> mURI;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
 
   dom::ContentParentId mCpId;
   EarlyHintConnectArgs mConnectArgs;

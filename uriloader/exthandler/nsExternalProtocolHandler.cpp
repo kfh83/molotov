@@ -25,6 +25,7 @@
 #include "nsIExternalProtocolService.h"
 #include "nsIChildChannel.h"
 #include "nsIParentChannel.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 class nsILoadInfo;
 
@@ -34,16 +35,23 @@ class nsILoadInfo;
 ////////////////////////////////////////////////////////////////////////
 
 class nsExtProtocolChannel : public nsIChannel,
+                             public nsIChannel153,
                              public nsIChildChannel,
-                             public nsIParentChannel {
+                             public nsIChildChannel153,
+                             public nsIParentChannel,
+                             public nsIParentChannel153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICHANNEL
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHILDCHANNEL
-  NS_DECL_NSIPARENTCHANNEL
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHILDCHANNEL153
+  NS_DECL_NSICHILDCHANNEL_52_ADAPTER
+  NS_DECL_NSIPARENTCHANNEL153
+  NS_DECL_NSIPARENTCHANNEL_52_ADAPTER
 
   nsExtProtocolChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo);
 
@@ -67,8 +75,8 @@ class nsExtProtocolChannel : public nsIChannel,
 
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
+  nsCOMPtr<nsIStreamListener153> mListener;
 };
 
 NS_IMPL_ADDREF(nsExtProtocolChannel)
@@ -77,11 +85,17 @@ NS_IMPL_RELEASE(nsExtProtocolChannel)
 NS_INTERFACE_MAP_BEGIN(nsExtProtocolChannel)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIChannel)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChildChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChildChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIParentChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIParentChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
 NS_INTERFACE_MAP_END
 
 nsExtProtocolChannel::nsExtProtocolChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo)
@@ -92,7 +106,7 @@ nsExtProtocolChannel::nsExtProtocolChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo)
       mWasOpened(false),
       mCanceled(false),
       mConnectedParent(false),
-      mLoadInfo(aLoadInfo) {}
+      mLoadInfo(do_QueryInterface(aLoadInfo)) {}
 
 nsExtProtocolChannel::~nsExtProtocolChannel() = default;
 
@@ -170,8 +184,8 @@ nsresult nsExtProtocolChannel::OpenURL() {
 
     RefPtr<nsIPrincipal> triggeringPrincipal = mLoadInfo->TriggeringPrincipal();
     RefPtr<nsIPrincipal> redirectPrincipal;
-    if (!mLoadInfo->RedirectChain().IsEmpty()) {
-      mLoadInfo->RedirectChain().LastElement()->GetPrincipal(
+    if (!mLoadInfo->RedirectChain153().IsEmpty()) {
+      mLoadInfo->RedirectChain153().LastElement()->GetPrincipal(
           getter_AddRefs(redirectPrincipal));
     }
     rv = extProtService->LoadURI(mUrl, triggeringPrincipal, redirectPrincipal,
@@ -183,7 +197,7 @@ nsresult nsExtProtocolChannel::OpenURL() {
       mStatus = NS_ERROR_NO_CONTENT;
 
       RefPtr<nsExtProtocolChannel> self = this;
-      nsCOMPtr<nsIStreamListener> listener = mListener;
+      nsCOMPtr<nsIStreamListener153> listener = mListener;
       MessageLoop::current()->PostTask(NS_NewRunnableFunction(
           "nsExtProtocolChannel::OpenURL", [self, listener]() {
             listener->OnStartRequest(self);
@@ -196,7 +210,7 @@ nsresult nsExtProtocolChannel::OpenURL() {
 }
 
 NS_IMETHODIMP nsExtProtocolChannel::Open(nsIInputStream** aStream) {
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -204,8 +218,8 @@ NS_IMETHODIMP nsExtProtocolChannel::Open(nsIInputStream** aStream) {
   return OpenURL();
 }
 
-NS_IMETHODIMP nsExtProtocolChannel::AsyncOpen(nsIStreamListener* aListener) {
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+NS_IMETHODIMP nsExtProtocolChannel::AsyncOpen(nsIStreamListener153* aListener) {
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   if (NS_FAILED(rv)) {
@@ -221,7 +235,7 @@ NS_IMETHODIMP nsExtProtocolChannel::AsyncOpen(nsIStreamListener* aListener) {
       mLoadInfo->GetSecurityMode() == 0 ||
           mLoadInfo->GetInitialSecurityCheckDone() ||
           (mLoadInfo->GetSecurityMode() ==
-               nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+               nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
            mLoadInfo->GetLoadingPrincipal() &&
            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
       "security flags in loadInfo but doContentSecurityCheck() not called");
@@ -230,7 +244,7 @@ NS_IMETHODIMP nsExtProtocolChannel::AsyncOpen(nsIStreamListener* aListener) {
   NS_ENSURE_TRUE(!mWasOpened, NS_ERROR_ALREADY_OPENED);
 
   mWasOpened = true;
-  mListener = std::move(listener);
+  mListener = listener;
 
   return OpenURL();
 }
@@ -245,11 +259,13 @@ NS_IMETHODIMP nsExtProtocolChannel::SetLoadFlags(nsLoadFlags aLoadFlags) {
   return NS_OK;
 }
 
-NS_IMETHODIMP nsExtProtocolChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+NS_IMETHODIMP nsExtProtocolChannel::GetTRRMode(
+    nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
-NS_IMETHODIMP nsExtProtocolChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+NS_IMETHODIMP nsExtProtocolChannel::SetTRRMode(
+    nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -320,12 +336,12 @@ NS_IMETHODIMP nsExtProtocolChannel::SetOwner(nsISupports* aPrincipal) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-NS_IMETHODIMP nsExtProtocolChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+NS_IMETHODIMP nsExtProtocolChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   NS_IF_ADDREF(*aLoadInfo = mLoadInfo);
   return NS_OK;
 }
 
-NS_IMETHODIMP nsExtProtocolChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+NS_IMETHODIMP nsExtProtocolChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
   mLoadInfo = aLoadInfo;
   return NS_OK;
@@ -409,7 +425,7 @@ NS_IMETHODIMP nsExtProtocolChannel::ConnectParent(uint32_t registrarId) {
 }
 
 NS_IMETHODIMP nsExtProtocolChannel::CompleteRedirectSetup(
-    nsIStreamListener* listener) {
+    nsIStreamListener153* listener) {
   // For redirects to external protocols we AsyncOpen on the child
   // (not the parent) because child channel has the right docshell
   // (which is needed for the select dialog).
@@ -493,9 +509,12 @@ NS_IMPL_RELEASE(nsExternalProtocolHandler)
 NS_INTERFACE_MAP_BEGIN(nsExternalProtocolHandler)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIProtocolHandler)
   NS_INTERFACE_MAP_ENTRY(nsIProtocolHandler)
+  NS_INTERFACE_MAP_ENTRY(nsIProtocolHandler153)
   NS_INTERFACE_MAP_ENTRY(nsIExternalProtocolHandler)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsExternalProtocolHandler)
 
 NS_IMETHODIMP nsExternalProtocolHandler::GetScheme(nsACString& aScheme) {
   aScheme = m_schemeName;

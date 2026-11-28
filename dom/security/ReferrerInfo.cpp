@@ -291,7 +291,7 @@ nsresult ReferrerInfo::HandleSecureToInsecureReferral(
 
   aAllowed = false;
 
-  bool referrerIsHttpsScheme = aOriginalURI->SchemeIs("https");
+  bool referrerIsHttpsScheme = NS_URISchemeIs(aOriginalURI, "https");
   if (!referrerIsHttpsScheme) {
     aAllowed = true;
     return NS_OK;
@@ -300,7 +300,7 @@ nsresult ReferrerInfo::HandleSecureToInsecureReferral(
   // It's ok to send referrer for https-to-http scenarios if the referrer
   // policy is "unsafe-url", "origin", or "origin-when-cross-origin".
   // in other referrer policies, https->http is not allowed...
-  bool uriIsHttpsScheme = aURI->SchemeIs("https");
+  bool uriIsHttpsScheme = NS_URISchemeIs(aURI, "https");
   if (aPolicy != ReferrerPolicy::Unsafe_url &&
       aPolicy != ReferrerPolicy::Origin_when_cross_origin &&
       aPolicy != ReferrerPolicy::Origin && !uriIsHttpsScheme) {

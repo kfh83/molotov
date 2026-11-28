@@ -112,12 +112,14 @@ export class RemoteWebNavigation {
             attrs
           );
         }
-        Services.io.speculativeConnect(
-          uri,
-          principal,
-          new NotificationCallbacks(this._browser),
-          false
-        );
+        Services.io
+          .QueryInterface(Ci.nsISpeculativeConnect153)
+          .speculativeConnect153(
+            uri,
+            principal,
+            new NotificationCallbacks(this._browser),
+            false
+          );
       }
     } catch (ex) {
       // Can't setup speculative connection for this uri for some

@@ -87,7 +87,9 @@ RefPtr<RemoteStreamPromise> MozNewTabWallpaperProtocolHandler::NewStream(
     return RemoteStreamPromise::CreateAndReject(NS_ERROR_UNEXPECTED, __func__);
   }
 
-  if (!nsContentUtils::IsImageType(aLoadInfo->GetExternalContentPolicyType())) {
+  if (!nsContentUtils::IsImageType(
+          static_cast<nsILoadInfo153*>(aLoadInfo)
+              ->GetExternalContentPolicyType())) {
     return RemoteStreamPromise::CreateAndReject(NS_ERROR_CONTENT_BLOCKED,
                                                 __func__);
   }
@@ -149,7 +151,9 @@ bool MozNewTabWallpaperProtocolHandler::ResolveSpecialCases(
 
 nsresult MozNewTabWallpaperProtocolHandler::SubstituteChannel(
     nsIURI* aURI, nsILoadInfo* aLoadInfo, nsIChannel** aRetVal) {
-  if (!nsContentUtils::IsImageType(aLoadInfo->GetExternalContentPolicyType())) {
+  if (!nsContentUtils::IsImageType(
+          static_cast<nsILoadInfo153*>(aLoadInfo)
+              ->GetExternalContentPolicyType())) {
     return NS_ERROR_CONTENT_BLOCKED;
   }
 

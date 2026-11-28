@@ -19,6 +19,7 @@
 #include "mozilla/dom/BrowserChild.h"
 #include "mozilla/dom/ToJSValue.h"
 #include "mozilla/dom/BrowsingContext.h"
+#include "mozilla/dom/WindowContext.h"
 #include "mozilla/dom/WindowGlobalParent.h"
 #include "mozilla/dom/nsHTTPSOnlyUtils.h"
 #include "mozilla/dom/InternalRequest.h"
@@ -34,6 +35,7 @@
 #include "nsIContentPolicy.h"
 #include "nsIContentSecurityPolicy.h"
 #include "nsIDocShell.h"
+#include "nsIDOMDocument.h"
 #include "mozilla/dom/Document.h"
 #include "nsIHttpChannel.h"
 #include "nsIHttpChannelInternal.h"
@@ -41,6 +43,7 @@
 #include "nsILoadInfo.h"
 #include "nsIScriptElement.h"
 #include "nsISupportsImpl.h"
+#include "nsIClassInfoImpl.h"
 #include "nsISupportsUtils.h"
 #include "nsIXPConnect.h"
 #include "nsDocShell.h"
@@ -122,7 +125,8 @@ bool LoadInfo::IsDocumentMissingClientInfo() {
     return false;
   }
 
-  ExtContentPolicy externalType = nsILoadInfo::GetExternalContentPolicyType();
+  ExtContentPolicy externalType =
+      nsILoadInfo153::GetExternalContentPolicyType();
   if (externalType == ExtContentPolicy::TYPE_DTD ||
       externalType == ExtContentPolicy::TYPE_OTHER ||
       externalType == ExtContentPolicy::TYPE_SPECULATIVE ||
@@ -224,8 +228,8 @@ LoadInfo::LoadInfo(
   // if the load is sandboxed, we can not also inherit the principal
   if (mSandboxFlags & SANDBOXED_ORIGIN) {
     mForceInheritPrincipalDropped =
-        (mSecurityFlags & nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL);
-    mSecurityFlags &= ~nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+        (mSecurityFlags & nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL);
+    mSecurityFlags &= ~nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   ExtContentPolicyType externalType =
@@ -418,8 +422,8 @@ LoadInfo::LoadInfo(nsPIDOMWindowOuter* aOuterWindow, nsIURI* aURI,
   // if the load is sandboxed, we can not also inherit the principal
   if (mSandboxFlags & SANDBOXED_ORIGIN) {
     mForceInheritPrincipalDropped =
-        (mSecurityFlags & nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL);
-    mSecurityFlags &= ~nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+        (mSecurityFlags & nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL);
+    mSecurityFlags &= ~nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   RefPtr<BrowsingContext> bc = aOuterWindow->GetBrowsingContext();
@@ -439,7 +443,8 @@ LoadInfo::LoadInfo(nsPIDOMWindowOuter* aOuterWindow, nsIURI* aURI,
 
   // We sometimes use this constructor for security checks for outer windows
   // that aren't top level.
-  if (aSecurityFlags != nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK) {
+  if (aSecurityFlags !=
+      nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK) {
     MOZ_ASSERT(aOuterWindow->GetBrowsingContext()->IsTop());
   }
 
@@ -482,13 +487,13 @@ LoadInfo::LoadInfo(dom::CanonicalBrowsingContext* aBrowsingContext,
   MOZ_ASSERT(aBrowsingContext);
   MOZ_ASSERT(mTriggeringPrincipal);
   MOZ_ASSERT(aSecurityFlags !=
-             nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK);
+             nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK);
 
   // if the load is sandboxed, we can not also inherit the principal
   if (mSandboxFlags & SANDBOXED_ORIGIN) {
     mForceInheritPrincipalDropped =
-        (mSecurityFlags & nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL);
-    mSecurityFlags &= ~nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+        (mSecurityFlags & nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL);
+    mSecurityFlags &= ~nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   mBrowsingContextID = aBrowsingContext->Id();
@@ -581,8 +586,8 @@ LoadInfo::LoadInfo(dom::WindowGlobalParent* aParentWGP,
   // if the load is sandboxed, we can not also inherit the principal
   if (mSandboxFlags & SANDBOXED_ORIGIN) {
     mForceInheritPrincipalDropped =
-        (mSecurityFlags & nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL);
-    mSecurityFlags &= ~nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+        (mSecurityFlags & nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL);
+    mSecurityFlags &= ~nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   // Ensure that all network requests for a window client have the ClientInfo
@@ -620,7 +625,7 @@ LoadInfo::LoadInfo(dom::WindowGlobalParent* aParentWGP,
     if (topLevelWGP->BrowsingContext()->IsTop()) {
       if (mCookieJarSettings) {
         bool stopAtOurLevel = mCookieJarSettings->GetCookieBehavior() ==
-                              nsICookieService::BEHAVIOR_REJECT_TRACKER;
+                              nsICookieService153::BEHAVIOR_REJECT_TRACKER;
         if (!stopAtOurLevel ||
             topLevelWGP->OuterWindowId() != aParentWGP->OuterWindowId()) {
           mTopLevelPrincipal = topLevelWGP->DocumentPrincipal();
@@ -754,7 +759,10 @@ LoadInfo::LoadInfo(const LoadInfo& rhs)
       mInterceptionInfo(rhs.mInterceptionInfo),
       mSchemelessInput(rhs.mSchemelessInput),
       mUserNavigationInvolvement(rhs.mUserNavigationInvolvement),
-      mSkipHTTPSUpgrade(rhs.mSkipHTTPSUpgrade) {
+      mSkipHTTPSUpgrade(rhs.mSkipHTTPSUpgrade),
+      mVerifySignedContent(rhs.mVerifySignedContent),
+      mEnforceSRI(rhs.mEnforceSRI),
+      mEnforceSecurity(rhs.mEnforceSecurity) {
 }
 
 LoadInfo::LoadInfo(
@@ -789,7 +797,7 @@ LoadInfo::LoadInfo(
     const Maybe<RFPTargetSet>& aOverriddenFingerprintingSettings,
     nsINode* aLoadingContext, nsIURI* aUnstrippedURI,
     nsIInterceptionInfo* aInterceptionInfo,
-    nsILoadInfo::SchemelessInputType aSchemelessInput,
+    nsILoadInfo153::SchemelessInputType aSchemelessInput,
     dom::UserNavigationInvolvement aUserNavigationInvolvement)
     : mLoadingPrincipal(aLoadingPrincipal),
       mTriggeringPrincipal(aTriggeringPrincipal),
@@ -881,7 +889,7 @@ void LoadInfo::ComputeIsThirdPartyContext(nsPIDOMWindowOuter* aOuterWindow) {
 }
 
 void LoadInfo::ComputeIsThirdPartyContext(dom::WindowGlobalParent* aGlobal) {
-  if (nsILoadInfo::GetExternalContentPolicyType() ==
+  if (nsILoadInfo153::GetExternalContentPolicyType() ==
       ExtContentPolicy::TYPE_DOCUMENT) {
     // Top-level loads are never third-party.
     mIsThirdPartyContext = false;
@@ -895,23 +903,32 @@ void LoadInfo::ComputeIsThirdPartyContext(dom::WindowGlobalParent* aGlobal) {
   thirdPartyUtil->IsThirdPartyGlobal(aGlobal, &mIsThirdPartyContext);
 }
 
-NS_IMPL_ISUPPORTS(LoadInfo, nsILoadInfo)
+// Class info lists nsILoadInfo153 first so that script wrappers flatten both
+// load info twins and resolve the 153 members first.
+#define NS_LOADINFO_CLASSINFO_CID                    \
+  {0xad7189ae,                                       \
+   0xa4f3,                                           \
+   0x4823,                                           \
+   {0x9d, 0x91, 0xf8, 0x12, 0xc8, 0x69, 0x1f, 0x15}}
+
+NS_IMPL_CLASSINFO(LoadInfo, nullptr, 0, NS_LOADINFO_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(LoadInfo, nsILoadInfo153, nsILoadInfo)
 
 LoadInfo::~LoadInfo() { MOZ_RELEASE_ASSERT(NS_IsMainThread()); }
 
-already_AddRefed<nsILoadInfo> LoadInfo::Clone() const {
+already_AddRefed<nsILoadInfo153> LoadInfo::Clone() const {
   RefPtr<LoadInfo> copy(new LoadInfo(*this));
   return copy.forget();
 }
 
-already_AddRefed<nsILoadInfo> LoadInfo::CloneWithNewSecFlags(
+already_AddRefed<nsILoadInfo153> LoadInfo::CloneWithNewSecFlags(
     nsSecurityFlags aSecurityFlags) const {
   RefPtr<LoadInfo> copy(new LoadInfo(*this));
   copy->mSecurityFlags = aSecurityFlags;
   return copy.forget();
 }
 
-already_AddRefed<nsILoadInfo> LoadInfo::CloneForNewRequest() const {
+already_AddRefed<nsILoadInfo153> LoadInfo::CloneForNewRequest() const {
   RefPtr<LoadInfo> copy(new LoadInfo(*this));
   copy->mInitialSecurityCheckDone = false;
   copy->mRedirectChainIncludingInternalRedirects.Clear();
@@ -929,6 +946,8 @@ LoadInfo::GetLoadingPrincipal(nsIPrincipal** aLoadingPrincipal) {
 nsIPrincipal* LoadInfo::VirtualGetLoadingPrincipal() {
   return mLoadingPrincipal;
 }
+
+nsIPrincipal* LoadInfo::LoadingPrincipal() { return mLoadingPrincipal; }
 
 NS_IMETHODIMP
 LoadInfo::GetTriggeringPrincipal(nsIPrincipal** aTriggeringPrincipal) {
@@ -1017,6 +1036,18 @@ LoadInfo::GetLoadingDocument(Document** aResult) {
   }
   return NS_OK;
 }
+
+NS_IMETHODIMP
+LoadInfo::GetLoadingDocument(nsIDOMDocument** aResult) {
+  *aResult = nullptr;
+  if (nsCOMPtr<nsINode> node = do_QueryReferent(mLoadingContext)) {
+    nsCOMPtr<nsIDOMDocument> context =
+        do_QueryInterface(static_cast<nsINode*>(node->OwnerDoc()));
+    context.forget(aResult);
+  }
+  return NS_OK;
+}
+
 NS_IMETHODIMP
 LoadInfo::GetUserNavigationInvolvement(uint8_t* aUserNavigationInvolvement) {
   *aUserNavigationInvolvement = uint8_t(mUserNavigationInvolvement);
@@ -1108,16 +1139,16 @@ LoadInfo::SetIsThirdPartyContextToTopWindow(
 }
 
 static const uint32_t sCookiePolicyMask =
-    nsILoadInfo::SEC_COOKIES_DEFAULT | nsILoadInfo::SEC_COOKIES_INCLUDE |
-    nsILoadInfo::SEC_COOKIES_SAME_ORIGIN | nsILoadInfo::SEC_COOKIES_OMIT;
+    nsILoadInfo153::SEC_COOKIES_DEFAULT | nsILoadInfo153::SEC_COOKIES_INCLUDE |
+    nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN | nsILoadInfo153::SEC_COOKIES_OMIT;
 
 NS_IMETHODIMP
 LoadInfo::GetCookiePolicy(uint32_t* aResult) {
   uint32_t policy = mSecurityFlags & sCookiePolicyMask;
-  if (policy == nsILoadInfo::SEC_COOKIES_DEFAULT) {
+  if (policy == nsILoadInfo153::SEC_COOKIES_DEFAULT) {
     policy = (mSecurityFlags & SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT)
-                 ? nsILoadInfo::SEC_COOKIES_SAME_ORIGIN
-                 : nsILoadInfo::SEC_COOKIES_INCLUDE;
+                 ? nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN
+                 : nsILoadInfo153::SEC_COOKIES_INCLUDE;
   }
 
   *aResult = policy;
@@ -1216,15 +1247,15 @@ void LoadInfo::SetOverriddenFingerprintingSettings(RFPTargetSet aTargets) {
 
 void LoadInfo::SetIncludeCookiesSecFlag() {
   MOZ_ASSERT((mSecurityFlags & sCookiePolicyMask) ==
-             nsILoadInfo::SEC_COOKIES_DEFAULT);
-  mSecurityFlags =
-      (mSecurityFlags & ~sCookiePolicyMask) | nsILoadInfo::SEC_COOKIES_INCLUDE;
+             nsILoadInfo153::SEC_COOKIES_DEFAULT);
+  mSecurityFlags = (mSecurityFlags & ~sCookiePolicyMask) |
+                   nsILoadInfo153::SEC_COOKIES_INCLUDE;
 }
 
 NS_IMETHODIMP
 LoadInfo::GetForceInheritPrincipal(bool* aInheritPrincipal) {
   *aInheritPrincipal =
-      (mSecurityFlags & nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL);
+      (mSecurityFlags & nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL);
   return NS_OK;
 }
 
@@ -1232,7 +1263,7 @@ NS_IMETHODIMP
 LoadInfo::GetForceInheritPrincipalOverruleOwner(bool* aInheritPrincipal) {
   *aInheritPrincipal =
       (mSecurityFlags &
-       nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL_OVERRULE_OWNER);
+       nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL_OVERRULE_OWNER);
   return NS_OK;
 }
 
@@ -1244,31 +1275,31 @@ LoadInfo::GetLoadingSandboxed(bool* aLoadingSandboxed) {
 
 NS_IMETHODIMP
 LoadInfo::GetAboutBlankInherits(bool* aResult) {
-  *aResult = (mSecurityFlags & nsILoadInfo::SEC_ABOUT_BLANK_INHERITS);
+  *aResult = (mSecurityFlags & nsILoadInfo153::SEC_ABOUT_BLANK_INHERITS);
   return NS_OK;
 }
 
 NS_IMETHODIMP
 LoadInfo::GetAllowChrome(bool* aResult) {
-  *aResult = (mSecurityFlags & nsILoadInfo::SEC_ALLOW_CHROME);
+  *aResult = (mSecurityFlags & nsILoadInfo153::SEC_ALLOW_CHROME);
   return NS_OK;
 }
 
 NS_IMETHODIMP
 LoadInfo::GetDisallowScript(bool* aResult) {
-  *aResult = (mSecurityFlags & nsILoadInfo::SEC_DISALLOW_SCRIPT);
+  *aResult = (mSecurityFlags & nsILoadInfo153::SEC_DISALLOW_SCRIPT);
   return NS_OK;
 }
 
 NS_IMETHODIMP
 LoadInfo::GetDontFollowRedirects(bool* aResult) {
-  *aResult = (mSecurityFlags & nsILoadInfo::SEC_DONT_FOLLOW_REDIRECTS);
+  *aResult = (mSecurityFlags & nsILoadInfo153::SEC_DONT_FOLLOW_REDIRECTS);
   return NS_OK;
 }
 
 NS_IMETHODIMP
 LoadInfo::GetLoadErrorPage(bool* aResult) {
-  *aResult = (mSecurityFlags & nsILoadInfo::SEC_LOAD_ERROR_PAGE);
+  *aResult = (mSecurityFlags & nsILoadInfo153::SEC_LOAD_ERROR_PAGE);
   return NS_OK;
 }
 
@@ -1282,7 +1313,7 @@ LoadInfo::GetExternalContentPolicyType(nsContentPolicyType* aResult) {
   return NS_OK;
 }
 
-nsContentPolicyType LoadInfo::InternalContentPolicyType() {
+NS_IMETHODIMP_(nsContentPolicyType) LoadInfo::InternalContentPolicyType() {
   return mInternalContentPolicyType;
 }
 
@@ -1305,7 +1336,7 @@ LOADINFO_FOR_EACH_FIELD(DEFINE_GETTER, DEFINE_SETTER);
 
 NS_IMETHODIMP
 LoadInfo::GetTargetBrowsingContextID(uint64_t* aResult) {
-  return (nsILoadInfo::GetExternalContentPolicyType() ==
+  return (nsILoadInfo153::GetExternalContentPolicyType() ==
           ExtContentPolicy::TYPE_SUBDOCUMENT)
              ? GetFrameBrowsingContextID(aResult)
              : GetBrowsingContextID(aResult);
@@ -1338,6 +1369,95 @@ LoadInfo::GetTargetBrowsingContext(dom::BrowsingContext** aResult) {
 }
 
 NS_IMETHODIMP
+LoadInfo::GetVerifySignedContent(bool* aResult) {
+  *aResult = mVerifySignedContent;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::SetVerifySignedContent(bool aVerifySignedContent) {
+  mVerifySignedContent = aVerifySignedContent;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::GetEnforceSRI(bool* aResult) {
+  *aResult = mEnforceSRI;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::SetEnforceSRI(bool aEnforceSRI) {
+  mEnforceSRI = aEnforceSRI;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::GetEnforceSecurity(bool* aResult) {
+  *aResult = mEnforceSecurity;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::SetEnforceSecurity(bool aEnforceSecurity) {
+  // Set when the channel was opened through asyncOpen2/open2; once true it
+  // stays true.
+  MOZ_ASSERT(aEnforceSecurity, "aEnforceSecurity must be true");
+  mEnforceSecurity = mEnforceSecurity || aEnforceSecurity;
+  return NS_OK;
+}
+
+static uint64_t OuterWindowIDOf(BrowsingContext* aBC) {
+  if (!aBC) {
+    return 0;
+  }
+  WindowContext* wc = aBC->GetCurrentWindowContext();
+  return wc ? wc->OuterWindowId() : 0;
+}
+
+NS_IMETHODIMP
+LoadInfo::GetOuterWindowID(uint64_t* aResult) {
+  RefPtr<BrowsingContext> bc = BrowsingContext::Get(mBrowsingContextID);
+  *aResult = OuterWindowIDOf(bc);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::GetParentOuterWindowID(uint64_t* aResult) {
+  // As in 52, the parent of a top-level window is the window itself.
+  RefPtr<BrowsingContext> bc = BrowsingContext::Get(mBrowsingContextID);
+  if (bc && bc->GetParentWindowContext()) {
+    *aResult = bc->GetParentWindowContext()->OuterWindowId();
+    return NS_OK;
+  }
+  *aResult = OuterWindowIDOf(bc);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::GetFrameOuterWindowID(uint64_t* aResult) {
+  RefPtr<BrowsingContext> bc = BrowsingContext::Get(mFrameBrowsingContextID);
+  *aResult = OuterWindowIDOf(bc);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::GetForceHSTSPriming(bool* aResult) {
+  *aResult = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::GetMixedContentWouldBlock(bool* aResult) {
+  *aResult = false;
+  return NS_OK;
+}
+
+void LoadInfo::SetHSTSPriming(bool aMixedContentWouldBlock) {}
+
+void LoadInfo::ClearHSTSPriming() {}
+
+NS_IMETHODIMP
 LoadInfo::GetScriptableOriginAttributes(
     JSContext* aCx, JS::MutableHandle<JS::Value> aOriginAttributes) {
   if (NS_WARN_IF(!ToJSValue(aCx, mOriginAttributes, aOriginAttributes))) {
@@ -1360,6 +1480,27 @@ LoadInfo::ResetPrincipalToInheritToNullPrincipal() {
   // form the loadinfo instead.
   mSecurityFlags |= SEC_FORCE_INHERIT_PRINCIPAL_OVERRULE_OWNER;
 
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::ResetPrincipalsToNullPrincipal() {
+  nsCOMPtr<nsIPrincipal> newNullPrincipal =
+      NullPrincipal::Create(mOriginAttributes);
+
+  MOZ_ASSERT(mInternalContentPolicyType != nsIContentPolicy::TYPE_DOCUMENT ||
+                 !mLoadingPrincipal,
+             "LoadingPrincipal should be null for toplevel loads");
+
+  // the loadingPrincipal for toplevel loads is always a nullptr
+  if (mInternalContentPolicyType != nsIContentPolicy::TYPE_DOCUMENT) {
+    mLoadingPrincipal = newNullPrincipal;
+  }
+  mTriggeringPrincipal = newNullPrincipal;
+  mPrincipalToInherit = newNullPrincipal;
+  mTrustedPrincipalToInherit = false;
+
+  mSecurityFlags |= SEC_FORCE_INHERIT_PRINCIPAL_OVERRULE_OWNER;
   return NS_OK;
 }
 
@@ -1468,7 +1609,7 @@ already_AddRefed<nsIPrincipal> CreateTruncatedPrincipal(
 
       nestedURI->GetScheme(scheme);
       nestedURI->GetHostPort(hostPort);
-      nestedURI->GetFilePath(path);
+      NS_URI153(nestedURI)->GetFilePath(path);
       uriString += "view-source:";
     } else {
       aPrincipal->GetScheme(scheme);
@@ -1551,7 +1692,7 @@ LoadInfo::AppendRedirectHistoryEntry(nsIChannel* aChannel,
   nsCOMPtr<nsIURI> referrer;
   nsCString remoteAddress;
 
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(aChannel));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(aChannel));
   if (httpChannel) {
     nsCOMPtr<nsIReferrerInfo> referrerInfo;
     (void)httpChannel->GetReferrerInfo(getter_AddRefs(referrerInfo));
@@ -1576,6 +1717,32 @@ LoadInfo::AppendRedirectHistoryEntry(nsIChannel* aChannel,
     mRedirectChain.AppendElement(entry);
   }
   return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::AppendRedirectedPrincipal(nsIPrincipal* aPrincipal,
+                                    bool aIsInternalRedirect) {
+  NS_ENSURE_ARG(aPrincipal);
+  MOZ_ASSERT(NS_IsMainThread());
+
+  nsCOMPtr<nsIRedirectHistoryEntry> entry =
+      new nsRedirectHistoryEntry(aPrincipal, nullptr, ""_ns);
+
+  mRedirectChainIncludingInternalRedirects.AppendElement(entry);
+  if (!aIsInternalRedirect) {
+    mRedirectChain.AppendElement(entry);
+  }
+  return NS_OK;
+}
+
+static void RedirectPrincipals(const RedirectHistoryArray& aEntries,
+                               nsTArray<nsCOMPtr<nsIPrincipal>>& aPrincipals) {
+  aPrincipals.ClearAndRetainStorage();
+  for (const auto& entry : aEntries) {
+    nsCOMPtr<nsIPrincipal> principal;
+    entry->GetPrincipal(getter_AddRefs(principal));
+    aPrincipals.AppendElement(std::move(principal));
+  }
 }
 
 NS_IMETHODIMP
@@ -1613,8 +1780,15 @@ LoadInfo::GetRedirectChainIncludingInternalRedirects(
 }
 
 const RedirectHistoryArray&
-LoadInfo::RedirectChainIncludingInternalRedirects() {
+LoadInfo::RedirectChainIncludingInternalRedirects153() {
   return mRedirectChainIncludingInternalRedirects;
+}
+
+const nsTArray<nsCOMPtr<nsIPrincipal>>&
+LoadInfo::RedirectChainIncludingInternalRedirects() {
+  RedirectPrincipals(mRedirectChainIncludingInternalRedirects,
+                     mRedirectChainIncludingInternalRedirects52);
+  return mRedirectChainIncludingInternalRedirects52;
 }
 
 NS_IMETHODIMP
@@ -1623,7 +1797,14 @@ LoadInfo::GetRedirectChain(JSContext* aCx,
   return GetRedirects(aCx, aChain, mRedirectChain);
 }
 
-const RedirectHistoryArray& LoadInfo::RedirectChain() { return mRedirectChain; }
+const RedirectHistoryArray& LoadInfo::RedirectChain153() {
+  return mRedirectChain;
+}
+
+const nsTArray<nsCOMPtr<nsIPrincipal>>& LoadInfo::RedirectChain() {
+  RedirectPrincipals(mRedirectChain, mRedirectChain52);
+  return mRedirectChain52;
+}
 
 const nsTArray<nsCOMPtr<nsIPrincipal>>& LoadInfo::AncestorPrincipals() {
   return mAncestorPrincipals;
@@ -1636,7 +1817,7 @@ const nsTArray<uint64_t>& LoadInfo::AncestorBrowsingContextIDs() {
 void LoadInfo::SetCorsPreflightInfo(const nsTArray<nsCString>& aHeaders,
                                     bool aForcePreflight) {
   MOZ_ASSERT(GetSecurityMode() ==
-             nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT);
+             nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT);
   MOZ_ASSERT(!mInitialSecurityCheckDone);
   mCorsUnsafeHeaders = aHeaders.Clone();
   mForcePreflight = aForcePreflight;
@@ -1648,7 +1829,7 @@ const nsTArray<nsCString>& LoadInfo::CorsUnsafeHeaders() {
 
 void LoadInfo::SetIsPreflight() {
   MOZ_ASSERT(GetSecurityMode() ==
-             nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT);
+             nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT);
   MOZ_ASSERT(!mInitialSecurityCheckDone);
   mIsPreflight = true;
 }
@@ -1922,7 +2103,7 @@ PerformanceStorage* LoadInfo::GetPerformanceStorage() {
     return nullptr;
   }
 
-  if (nsILoadInfo::GetExternalContentPolicyType() ==
+  if (nsILoadInfo153::GetExternalContentPolicyType() ==
           ExtContentPolicy::TYPE_SUBDOCUMENT &&
       !GetIsFromProcessingFrameAttributes()) {
     // We only report loads caused by processing the attributes of the
@@ -2064,14 +2245,14 @@ void LoadInfo::SetInterceptionInfo(nsIInterceptionInfo* aInfo) {
 
 NS_IMETHODIMP
 LoadInfo::GetSchemelessInput(
-    nsILoadInfo::SchemelessInputType* aSchemelessInput) {
+    nsILoadInfo153::SchemelessInputType* aSchemelessInput) {
   *aSchemelessInput = mSchemelessInput;
   return NS_OK;
 }
 
 NS_IMETHODIMP
 LoadInfo::SetSchemelessInput(
-    nsILoadInfo::SchemelessInputType aSchemelessInput) {
+    nsILoadInfo153::SchemelessInputType aSchemelessInput) {
   mSchemelessInput = aSchemelessInput;
   return NS_OK;
 }
@@ -2108,7 +2289,7 @@ void LoadInfo::UpdateParentAddressSpaceInfo() {
         return;
       }
     }
-    mParentIpAddressSpace = nsILoadInfo::Local;
+    mParentIpAddressSpace = nsILoadInfo153::Local;
     return;
   }
   // if this main or sub document then we need to assign IPAddressSpace of

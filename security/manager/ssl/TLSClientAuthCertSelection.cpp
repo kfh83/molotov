@@ -746,7 +746,7 @@ SelectClientAuthCertificate::Run() {
       nsCOMPtr<nsIHttpChannel> channel =
           do_QueryInterface(loadListener->GetChannel());
       if (channel) {
-        nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+        nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
         uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
         httpsOnlyStatus |=
             nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;

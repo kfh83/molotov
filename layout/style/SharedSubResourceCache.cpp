@@ -94,7 +94,8 @@ bool ShouldClearEntry(nsIURI* aEntryURI, nsIPrincipal* aEntryPartitionPrincipal,
       uri = aEntryPartitionPrincipal->GetURI();
     }
     const bool isChrome = [&] {
-      if (uri && (uri->SchemeIs("chrome") || uri->SchemeIs("resource"))) {
+      if (uri &&
+          (NS_URISchemeIs(uri, "chrome") || NS_URISchemeIs(uri, "resource"))) {
         return true;
       }
       if (!aEntryURI && aEntryPartitionPrincipal->IsSystemPrincipal()) {
@@ -164,7 +165,7 @@ SubResourceNetworkMetadataHolder::~SubResourceNetworkMetadataHolder() = default;
 
 SubResourceNetworkMetadataHolder::SubResourceNetworkMetadataHolder(
     nsIRequest* aRequest) {
-  nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(aRequest);
+  nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(aRequest);
   if (timedChannel) {
     nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aRequest);
     mPerfData.emplace(timedChannel, httpChannel);

@@ -25,7 +25,9 @@ class ObliviousHttpChannel final : public nsIObliviousHttpChannel,
                                    public nsIStreamListener,
                                    public nsIStreamListener153,
                                    public nsIUploadChannel2,
-                                   public nsITimedChannel {
+                                   public nsIUploadChannel2153,
+                                   public nsITimedChannel,
+                                   public nsITimedChannel153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSICHANNEL153
@@ -36,7 +38,9 @@ class ObliviousHttpChannel final : public nsIObliviousHttpChannel,
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
-  NS_DECL_NSIUPLOADCHANNEL2
+  NS_DECL_NSIUPLOADCHANNEL2153
+  NS_DECL_NSIUPLOADCHANNEL2_52_ADAPTER
+  NS_DECL_NSITIMEDCHANNEL_52_ADAPTER
   NS_DECL_NSIHTTPCHANNELINTERNAL_52_ADAPTER
 
   ObliviousHttpChannel(nsIURI* targetURI,
@@ -46,7 +50,7 @@ class ObliviousHttpChannel final : public nsIObliviousHttpChannel,
   NS_FORWARD_SAFE_NSIREQUEST153(mInnerChannel)
   NS_FORWARD_SAFE_NSIIDENTCHANNEL(mInnerChannel)
   NS_FORWARD_SAFE_NSIHTTPCHANNELINTERNAL153(mInnerChannelInternal)
-  NS_FORWARD_SAFE_NSITIMEDCHANNEL(mInnerChannelTimed)
+  NS_FORWARD_SAFE_NSITIMEDCHANNEL153(mInnerChannelTimed)
 
  protected:
   ~ObliviousHttpChannel();
@@ -64,7 +68,7 @@ class ObliviousHttpChannel final : public nsIObliviousHttpChannel,
 
   nsCOMPtr<nsIHttpChannel153> mInnerChannel;
   nsCOMPtr<nsIHttpChannelInternal153> mInnerChannelInternal;
-  nsCOMPtr<nsITimedChannel> mInnerChannelTimed;
+  nsCOMPtr<nsITimedChannel153> mInnerChannelTimed;
   nsCOMPtr<nsIObliviousHttpClientRequest> mEncapsulatedRequest;
   nsTArray<uint8_t> mRawResponse;
   nsCOMPtr<nsIBinaryHttpResponse> mBinaryHttpResponse;

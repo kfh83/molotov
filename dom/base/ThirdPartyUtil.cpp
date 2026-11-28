@@ -499,7 +499,8 @@ ThirdPartyUtil::AnalyzeChannel(nsIChannel* aChannel, bool aNotify, nsIURI* aURI,
   if (!aURI && aChannel) {
     aChannel->GetURI(getter_AddRefs(uri));
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel ? aChannel->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo =
+      aChannel ? NS_ChannelLoadInfo(aChannel) : nullptr;
 
   bool isForeign = true;
   if (aChannel &&

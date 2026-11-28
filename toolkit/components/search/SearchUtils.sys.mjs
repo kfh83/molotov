@@ -315,14 +315,16 @@ export var SearchUtils = {
           Services.scriptSecurityManager.createNullPrincipal(originAttributes);
       }
 
-      return Services.io.newChannelFromURI(
-        uri,
-        null /* loadingNode */,
-        principal,
-        null /* triggeringPrincipal */,
-        Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-        contentPolicyType
-      );
+      return Services.io
+        .QueryInterface(Ci.nsIIOService153)
+        .newChannelFromURI153(
+          uri,
+          null /* loadingNode */,
+          principal,
+          null /* triggeringPrincipal */,
+          Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+          contentPolicyType
+        );
     } catch (ex) {}
 
     return null;

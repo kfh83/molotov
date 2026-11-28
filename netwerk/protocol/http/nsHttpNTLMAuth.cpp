@@ -355,7 +355,7 @@ nsHttpNTLMAuth::GenerateCredentials(
     // occures when we connect an https site through an ntlm proxy.
     // After the ssl tunnel has been created, we get here the second
     // time and now generate the CBT from now valid security info.
-    nsCOMPtr<nsIChannel> channel = do_QueryInterface(authChannel, &rv);
+    nsCOMPtr<nsIChannel153> channel = do_QueryInterface(authChannel, &rv);
     if (NS_FAILED(rv)) return rv;
 
     nsCOMPtr<nsITransportSecurityInfo> securityInfo;

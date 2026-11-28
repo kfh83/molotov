@@ -23,17 +23,18 @@ function run_test() {
     contentPolicyType: Ci.nsIContentPolicy.TYPE_IMAGE,
   });
   let dummyLoadInfo = dummyChannel.loadInfo;
+  let handler153 = handler.QueryInterface(Ci.nsIProtocolHandler153);
 
   // Test that empty host fails
   let emptyHost = Services.io.newURI("moz-newtab-wallpaper://");
   Assert.throws(
-    () => handler.newChannel(emptyHost, dummyLoadInfo),
+    () => handler153.newChannel153(emptyHost, dummyLoadInfo),
     /NS_ERROR/i,
     "moz-newtab-wallpaper URI with empty host must not resolve"
   );
 
   // Test that valid host creates a channel (even if file doesn't exist yet)
   let validURI = Services.io.newURI("moz-newtab-wallpaper://wallpaper.jpg");
-  let channel = handler.newChannel(validURI, dummyLoadInfo);
+  let channel = handler153.newChannel153(validURI, dummyLoadInfo);
   ok(channel, "moz-newtab-wallpaper URI with valid host creates a channel");
 }

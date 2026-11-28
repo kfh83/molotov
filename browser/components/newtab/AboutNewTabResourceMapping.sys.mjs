@@ -39,7 +39,7 @@ const lazy = XPCOMUtils.declareLazy({
 
   resProto: {
     service: "@mozilla.org/network/protocol;1?name=resource",
-    iid: Ci.nsISubstitutingProtocolHandler,
+    iid: Ci.nsISubstitutingProtocolHandler153,
   },
   aomStartup: {
     service: "@mozilla.org/addons/addon-manager-startup;1",
@@ -330,7 +330,7 @@ export var AboutNewTabResourceMapping = {
       lazy.resProto.setSubstitutionWithFlags(
         RES_PATH,
         rootURI,
-        Ci.nsISubstitutingProtocolHandler.ALLOW_CONTENT_ACCESS
+        Ci.nsISubstitutingProtocolHandler153.ALLOW_CONTENT_ACCESS
       );
       const manifestURI = Services.io.newURI("manifest.json", null, rootURI);
       this._chromeHandle = lazy.aomStartup.registerChrome(manifestURI, [

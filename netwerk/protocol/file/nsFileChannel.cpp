@@ -367,7 +367,8 @@ nsresult nsFileChannel::OpenContentStream(bool async, nsIInputStream** result,
   {
     nsCOMPtr<nsIURI> uri = URI();
     nsAutoCString path;
-    if (NS_SUCCEEDED(uri->GetFilePath(path)) && path.EqualsLiteral("/")) {
+    if (NS_SUCCEEDED(NS_URI153(uri)->GetFilePath(path)) &&
+        path.EqualsLiteral("/")) {
       nsCOMPtr<nsIInputStream> stream;
       nsAutoCString contentType;
       int64_t contentLength = 0;

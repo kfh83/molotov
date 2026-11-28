@@ -31,7 +31,9 @@ using mozilla::dom::UniqueContentParentKeepAlive;
 StaticRefPtr<RemoteImageProtocolHandler> RemoteImageProtocolHandler::sSingleton;
 
 NS_IMPL_ISUPPORTS(RemoteImageProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference);
+                  nsIProtocolHandler153, nsISupportsWeakReference);
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(RemoteImageProtocolHandler)
 
 NS_IMETHODIMP RemoteImageProtocolHandler::GetScheme(nsACString& aScheme) {
   aScheme.AssignLiteral("moz-remote-image");
@@ -156,7 +158,7 @@ static nsresult ParseURI(nsIURI* aURI, nsIURI** aRemoteURI, ImageIntSize* aSize,
   MOZ_ASSERT(aURI->SchemeIs("moz-remote-image"));
 
   nsAutoCString query;
-  MOZ_TRY(aURI->GetQuery(query));
+  MOZ_TRY(NS_URI153(aURI)->GetQuery(query));
 
   bool hasURL;
   int32_t width = 0;
@@ -207,8 +209,9 @@ static nsresult ParseURI(nsIURI* aURI, nsIURI** aRemoteURI, ImageIntSize* aSize,
 }
 
 NS_IMETHODIMP RemoteImageProtocolHandler::NewChannel(nsIURI* aURI,
-                                                     nsILoadInfo* aLoadInfo,
+                                                     nsILoadInfo* aLoadInfo52,
                                                      nsIChannel** aOutChannel) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   if (!aLoadInfo->TriggeringPrincipal()->IsSystemPrincipal()) {
     return NS_ERROR_UNEXPECTED;
   }

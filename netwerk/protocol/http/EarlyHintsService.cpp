@@ -42,7 +42,7 @@ void EarlyHintsService::EarlyHint(
     return;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   // We only follow Early Hints sent on the main document. Make sure that we got
   // the main document channel here.
   if (loadInfo->GetExternalContentPolicyType() !=

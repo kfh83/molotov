@@ -55,7 +55,7 @@ function run_test() {
   downloader.init(listener, targetFile);
 
   // Start download
-  channel.asyncOpen(downloader);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(downloader);
 
   do_test_pending();
 }

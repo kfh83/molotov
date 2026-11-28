@@ -79,7 +79,7 @@ nsresult nsViewSourceChannel::Init(nsIURI* uri, nsILoadInfo* aLoadInfo) {
   mOriginalURI = uri;
 
   nsAutoCString path;
-  nsresult rv = uri->GetPathQueryRef(path);
+  nsresult rv = NS_URI153(uri)->GetPathQueryRef(path);
   if (NS_FAILED(rv)) return rv;
 
   nsCOMPtr<nsIIOService> pService(do_GetIOService(&rv));
@@ -121,7 +121,7 @@ nsresult nsViewSourceChannel::InitSrcdoc(nsIURI* aURI, nsIURI* aBaseURI,
                                          nsILoadInfo* aLoadInfo) {
   nsresult rv;
 
-  MOZ_ASSERT(aURI->SchemeIs("view-source"));
+  MOZ_ASSERT(NS_URISchemeIs(aURI, "view-source"));
   nsCOMPtr<nsINestedURI> nestedURI(do_QueryInterface(aURI));
   NS_ENSURE_TRUE(nestedURI, NS_ERROR_INVALID_ARG);
   nsCOMPtr<nsIURI> innerURI;
@@ -194,7 +194,7 @@ nsresult nsViewSourceChannel::UpdateLoadInfoResultPrincipalURI() {
     return NS_ERROR_UNEXPECTED;
   }
 
-  if (channelResultPrincipalURI->SchemeIs("view-source")) {
+  if (NS_URISchemeIs(channelResultPrincipalURI, "view-source")) {
     // already view-source
     return NS_OK;
   }

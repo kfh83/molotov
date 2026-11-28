@@ -31,7 +31,7 @@ nsresult nsDNSPrefetch::Shutdown() {
 
 nsDNSPrefetch::nsDNSPrefetch(nsIURI* aURI,
                              mozilla::OriginAttributes& aOriginAttributes,
-                             nsIRequest::TRRMode aTRRMode,
+                             nsIRequest153::TRRMode aTRRMode,
                              nsIDNSListener* aListener, bool storeTiming)
     : mOriginAttributes(aOriginAttributes),
       mStoreTiming(storeTiming),
@@ -43,7 +43,7 @@ nsDNSPrefetch::nsDNSPrefetch(nsIURI* aURI,
 
 nsDNSPrefetch::nsDNSPrefetch(nsIURI* aURI,
                              mozilla::OriginAttributes& aOriginAttributes,
-                             nsIRequest::TRRMode aTRRMode)
+                             nsIRequest153::TRRMode aTRRMode)
     : mOriginAttributes(aOriginAttributes),
       mStoreTiming(false),
       mTRRMode(aTRRMode),

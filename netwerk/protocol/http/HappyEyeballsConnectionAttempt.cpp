@@ -637,10 +637,10 @@ nsresult HappyEyeballsConnectionAttempt::CheckLNAForAddr(const NetAddr& aAddr) {
   // network.lna.defer_https_check is set.
   // This is in order to prevent unactionable LNA prompts when captive portals
   // temporarily intercept DNS - See bug 2017712.
-  bool deferPrivate = addrSpace == nsILoadInfo::IPAddressSpace::Private &&
+  bool deferPrivate = addrSpace == nsILoadInfo153::IPAddressSpace::Private &&
                       StaticPrefs::network_lna_defer_https_check();
-  if (addrSpace != nsILoadInfo::IPAddressSpace::Local &&
-      (addrSpace != nsILoadInfo::IPAddressSpace::Private || deferPrivate)) {
+  if (addrSpace != nsILoadInfo153::IPAddressSpace::Local &&
+      (addrSpace != nsILoadInfo153::IPAddressSpace::Private || deferPrivate)) {
     return NS_OK;
   }
 
@@ -650,7 +650,7 @@ nsresult HappyEyeballsConnectionAttempt::CheckLNAForAddr(const NetAddr& aAddr) {
         "HappyEyeballsConnectionAttempt::CheckLNAForAddr %p "
         "blocking connection to %s address space",
         this,
-        addrSpace == nsILoadInfo::IPAddressSpace::Local ? "local" : "private"));
+        addrSpace == nsILoadInfo153::IPAddressSpace::Local ? "local" : "private"));
     return NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED;
   }
 

@@ -134,7 +134,7 @@ static auto SecurityFlagsForLoadInfo(nsDocShellLoadState* aLoadState)
         true,  // aInheritForAboutBlank
         isSrcdoc);
 
-    if (inheritAttrs && !uri->SchemeIs("data")) {
+    if (inheritAttrs && !NS_URISchemeIs(uri, "data")) {
       securityFlags |= nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
     }
   }
@@ -543,7 +543,7 @@ void DocumentLoadListener::AddURIVisit(nsIChannel* aChannel,
   // implementation can handle the visit appropriately (e.g. by marking it as
   // `hidden`, so only the https url appears in default history views).
   bool wasUpgraded =
-      uri->SchemeIs("http") &&
+      NS_URISchemeIs(uri, "http") &&
       (loadInfo->GetHstsStatus() ||
        (loadInfo->GetHttpsOnlyStatus() &
         (nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST |
@@ -587,8 +587,8 @@ bool CheckRecursiveLoad(CanonicalBrowsingContext* aLoadingContext,
   // non-srcdoc URI,  which this method will block normally.
   // Besides, URI is not enough to guarantee uniqueness of srcdoc documents.
   nsAutoCString buffer;
-  if (aLoadState->URI()->SchemeIs("about")) {
-    nsresult rv = aLoadState->URI()->GetPathQueryRef(buffer);
+  if (NS_URISchemeIs(aLoadState->URI(), "about")) {
+    nsresult rv = NS_URI153(aLoadState->URI())->GetPathQueryRef(buffer);
     if (NS_SUCCEEDED(rv) && buffer.EqualsLiteral("srcdoc")) {
       // Duplicates allowed up to depth limits
       return true;
@@ -733,7 +733,7 @@ auto DocumentLoadListener::Open(nsDocShellLoadState* aLoadState,
   mLoadIdentifier = aLoadState->GetLoadIdentifier();
   // See description of  mFileName in nsDocShellLoadState.h
   mIsDownload = !aLoadState->FileName().IsVoid();
-  mIsLoadingJSURI = aLoadState->URI()->SchemeIs("javascript");
+  mIsLoadingJSURI = NS_URISchemeIs(aLoadState->URI(), "javascript");
   mHTTPSFirstDowngradeData = aLoadState->GetHttpsFirstDowngradeData().forget();
 
   // Check for infinite recursive object or iframe loads
@@ -919,7 +919,7 @@ auto DocumentLoadListener::Open(nsDocShellLoadState* aLoadState,
     }
   }
 
-  nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(mChannel);
   if (timedChannel) {
     timedChannel->SetAsyncOpen(aAsyncOpenTime);
   }
@@ -2492,7 +2492,7 @@ void DocumentLoadListener::TriggerRedirectToRealChannel(
     if (xpc::IsInAutomation()) {
       // Automation-Only: chrome://reftest/** + blank subframes
       bool isChromeReftest = false;
-      if (docURI->SchemeIs("chrome")) {
+      if (NS_URISchemeIs(docURI, "chrome")) {
         nsAutoCString host;
         docURI->GetHost(host);
         isChromeReftest = host.EqualsLiteral("reftest");
@@ -2615,7 +2615,7 @@ void DocumentLoadListener::TriggerRedirectToRealChannel(
   // affect sub-resources loads in the same load group.
   nsCOMPtr<nsIURI> uri;
   mChannel->GetURI(getter_AddRefs(uri));
-  if (uri && uri->SchemeIs("https")) {
+  if (uri && NS_URISchemeIs(uri, "https")) {
     newLoadFlags &= ~nsIRequest::INHIBIT_PERSISTENT_CACHING;
   }
 

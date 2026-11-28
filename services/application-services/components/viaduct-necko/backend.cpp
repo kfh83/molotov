@@ -151,13 +151,15 @@ class ViaductRequestGuard {
 // Listener that collects the complete HTTP response (headers and body)
 class ViaductResponseListener final : public nsIHttpHeaderVisitor,
                                       public nsIStreamListener,
+                                      public nsIStreamListener153,
                                       public nsITimerCallback,
                                       public nsINamed {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIHTTPHEADERVISITOR
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
 
@@ -241,8 +243,8 @@ class ViaductResponseListener final : public nsIHttpHeaderVisitor,
 };
 
 NS_IMPL_ISUPPORTS(ViaductResponseListener, nsIHttpHeaderVisitor,
-                  nsIStreamListener, nsIRequestObserver, nsITimerCallback,
-                  nsINamed)
+                  nsIStreamListener, nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153, nsITimerCallback, nsINamed)
 
 void ViaductResponseListener::HandleError(nsresult aError,
                                           const char* aMessage) {

@@ -168,8 +168,8 @@ function test_localhost_http_speculative_connect() {
   var principal = ssm.createContentPrincipal(URI, {});
 
   ios
-    .QueryInterface(Ci.nsISpeculativeConnect)
-    .speculativeConnect(URI, principal, null, false);
+    .QueryInterface(Ci.nsISpeculativeConnect153)
+    .speculativeConnect153(URI, principal, null, false);
 }
 
 /**
@@ -187,8 +187,8 @@ function test_localhost_https_speculative_connect() {
   var principal = ssm.createContentPrincipal(URI, {});
 
   ios
-    .QueryInterface(Ci.nsISpeculativeConnect)
-    .speculativeConnect(URI, principal, null, false);
+    .QueryInterface(Ci.nsISpeculativeConnect153)
+    .speculativeConnect153(URI, principal, null, false);
 }
 
 /* Speculative connections should not be allowed for hosts with local IP
@@ -412,8 +412,8 @@ function test_speculative_connect_with_proxy_filter() {
   Assert.throws(
     () =>
       ios
-        .QueryInterface(Ci.nsISpeculativeConnect)
-        .speculativeConnect(URI, principal, null, false),
+        .QueryInterface(Ci.nsISpeculativeConnect153)
+        .speculativeConnect153(URI, principal, null, false),
     /NS_ERROR_FAILURE/,
     "speculativeConnect should throw when no callback is provided and a proxy filter is registered"
   );
@@ -441,8 +441,8 @@ function test_speculative_connect_with_proxy_filter_and_callback() {
   };
 
   ios
-    .QueryInterface(Ci.nsISpeculativeConnect)
-    .speculativeConnect(URI, principal, callback, false);
+    .QueryInterface(Ci.nsISpeculativeConnect153)
+    .speculativeConnect153(URI, principal, callback, false);
   Assert.ok(
     true,
     "speculativeConnect should succeed when callback is provided with proxy filter registered"

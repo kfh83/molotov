@@ -160,20 +160,20 @@ void DnsAndConnectSocket::CheckProxyConfig() {
 nsresult DnsAndConnectSocket::SetupDnsFlags(ConnectionEntry* ent) {
   LOG(("DnsAndConnectSocket::SetupDnsFlags [this=%p] ", this));
 
-  nsIDNSService::DNSFlags dnsFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
+  nsIDNSService153::DNSFlags dnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
   bool disableIpv6ForBackup = false;
   if (mCaps & NS_HTTP_REFRESH_DNS) {
-    dnsFlags = nsIDNSService::RESOLVE_BYPASS_CACHE;
+    dnsFlags = nsIDNSService153::RESOLVE_BYPASS_CACHE;
   }
   if (mCaps & NS_HTTP_DISABLE_IPV4) {
-    dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV4;
+    dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV4;
   } else if (mCaps & NS_HTTP_DISABLE_IPV6) {
-    dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV6;
+    dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV6;
   } else if (ent->PreferenceKnown()) {
     if (ent->mPreferIPv6) {
-      dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV4;
+      dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV4;
     } else if (ent->mPreferIPv4) {
-      dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV6;
+      dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV6;
     }
     mPrimaryTransport.mRetryWithDifferentIPFamily = true;
     mBackupTransport.mRetryWithDifferentIPFamily = true;
@@ -188,7 +188,7 @@ nsresult DnsAndConnectSocket::SetupDnsFlags(ConnectionEntry* ent) {
 
   if (ent->mConnInfo->HasIPHintAddress()) {
     nsresult rv;
-    nsCOMPtr<nsIDNSService> dns;
+    nsCOMPtr<nsIDNSService153> dns;
     dns = mozilla::components::DNS::Service(&rv);
     if (NS_FAILED(rv)) {
       return rv;
@@ -199,37 +199,37 @@ nsresult DnsAndConnectSocket::SetupDnsFlags(ConnectionEntry* ent) {
     // record is in cache before setting USE_IP_HINT_ADDRESS.
     nsCOMPtr<nsIDNSRecord> record;
     rv = dns->ResolveNative(
-        mPrimaryTransport.mHost, nsIDNSService::RESOLVE_OFFLINE,
+        mPrimaryTransport.mHost, nsIDNSService153::RESOLVE_OFFLINE,
         mConnInfo->GetOriginAttributes(), getter_AddRefs(record));
     if (NS_FAILED(rv) || !record) {
       LOG(("Setting Socket to use IP hint address"));
-      dnsFlags |= nsIDNSService::RESOLVE_IP_HINT;
+      dnsFlags |= nsIDNSService153::RESOLVE_IP_HINT;
     }
   }
 
   dnsFlags |=
-      nsIDNSService::GetFlagsFromTRRMode(NS_HTTP_TRR_MODE_FROM_FLAGS(mCaps));
+      nsIDNSService153::GetFlagsFromTRRMode(NS_HTTP_TRR_MODE_FROM_FLAGS(mCaps));
 
   // When we get here, we are not resolving using any configured proxy likely
   // because of individual proxy setting on the request or because the host is
   // excluded from proxying.  Hence, force resolution despite global proxy-DNS
   // configuration.
-  dnsFlags |= nsIDNSService::RESOLVE_IGNORE_SOCKS_DNS;
+  dnsFlags |= nsIDNSService153::RESOLVE_IGNORE_SOCKS_DNS;
 
-  NS_ASSERTION(!(dnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV6) ||
-                   !(dnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV4),
+  NS_ASSERTION(!(dnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV6) ||
+                   !(dnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV4),
                "Setting both RESOLVE_DISABLE_IPV6 and RESOLVE_DISABLE_IPV4");
 
   mPrimaryTransport.mDnsFlags = dnsFlags;
   mBackupTransport.mDnsFlags = dnsFlags;
   if (disableIpv6ForBackup) {
-    mBackupTransport.mDnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV6;
+    mBackupTransport.mDnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV6;
   }
   LOG(("DnsAndConnectSocket::SetupDnsFlags flags=%u flagsBackup=%u [this=%p]",
        mPrimaryTransport.mDnsFlags, mBackupTransport.mDnsFlags, this));
   NS_ASSERTION(
-      !(mBackupTransport.mDnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV6) ||
-          !(mBackupTransport.mDnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV4),
+      !(mBackupTransport.mDnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV6) ||
+          !(mBackupTransport.mDnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV4),
       "Setting both RESOLVE_DISABLE_IPV6 and RESOLVE_DISABLE_IPV4");
   return NS_OK;
 }
@@ -402,7 +402,7 @@ DnsAndConnectSocket::OnLookupComplete(nsICancelable* request, nsIDNSRecord* rec,
       this, mState, static_cast<uint32_t>(status)));
 
   if (nsCOMPtr<nsIDNSAddrRecord> addrRecord = do_QueryInterface((rec))) {
-    nsIRequest::TRRMode effectivemode = nsIRequest::TRR_DEFAULT_MODE;
+    nsIRequest153::TRRMode effectivemode = nsIRequest153::TRR_DEFAULT_MODE;
     addrRecord->GetEffectiveTRRMode(&effectivemode);
     nsITRRSkipReason::value skipReason = nsITRRSkipReason::TRR_UNSET;
     addrRecord->GetTrrSkipReason(&skipReason);
@@ -777,10 +777,10 @@ DnsAndConnectSocket::OnTransportStatus(nsITransport* trans, nsresult status,
       NetAddr peerAddr;
       if (NS_SUCCEEDED(transport->mSocketTransport->GetPeerAddr(&peerAddr))) {
         auto addrSpace = peerAddr.GetIpAddressSpace();
-        bool deferPrivate = addrSpace == nsILoadInfo::IPAddressSpace::Private &&
+        bool deferPrivate = addrSpace == nsILoadInfo153::IPAddressSpace::Private &&
                             StaticPrefs::network_lna_defer_https_check();
-        bool checkNow = addrSpace == nsILoadInfo::IPAddressSpace::Local ||
-                        (addrSpace == nsILoadInfo::IPAddressSpace::Private &&
+        bool checkNow = addrSpace == nsILoadInfo153::IPAddressSpace::Local ||
+                        (addrSpace == nsILoadInfo153::IPAddressSpace::Private &&
                          !deferPrivate);
         if (checkNow && mTransaction &&
             !mTransaction->AllowedToConnectToIpAddressSpace(addrSpace)) {
@@ -888,10 +888,10 @@ bool DnsAndConnectSocket::Claim(nsHttpTransaction* newTransaction) {
       uint32_t flags;
       if (transport.mSocketTransport &&
           NS_SUCCEEDED(
-              transport.mSocketTransport->GetConnectionFlags(&flags))) {
-        flags &= ~nsISocketTransport::DISABLE_RFC1918;
-        flags &= ~nsISocketTransport::IS_SPECULATIVE_CONNECTION;
-        transport.mSocketTransport->SetConnectionFlags(flags);
+              transport.mSocketTransport->GetConnectionFlags153(&flags))) {
+        flags &= ~nsISocketTransport153::DISABLE_RFC1918;
+        flags &= ~nsISocketTransport153::IS_SPECULATIVE_CONNECTION;
+        transport.mSocketTransport->SetConnectionFlags153(flags);
       }
     };
     resetFlag(mPrimaryTransport);
@@ -1024,14 +1024,14 @@ bool DnsAndConnectSocket::TransportSetup::ToggleIpFamilyFlagsIfRetryEnabled() {
 
   // Toggle the RESOLVE_DISABLE_IPV6 and RESOLVE_DISABLE_IPV4 flags in mDnsFlags
   // This ensures we switch the IP family for the DNS resolution
-  mDnsFlags ^= (nsIDNSService::RESOLVE_DISABLE_IPV6 |
-                nsIDNSService::RESOLVE_DISABLE_IPV4);
+  mDnsFlags ^= (nsIDNSService153::RESOLVE_DISABLE_IPV6 |
+                nsIDNSService153::RESOLVE_DISABLE_IPV4);
 
-  if ((mDnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV6) &&
-      (mDnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV4)) {
+  if ((mDnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV6) &&
+      (mDnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV4)) {
     // Clear both flags to prevent an invalid state
-    mDnsFlags &= ~(nsIDNSService::RESOLVE_DISABLE_IPV6 |
-                   nsIDNSService::RESOLVE_DISABLE_IPV4);
+    mDnsFlags &= ~(nsIDNSService153::RESOLVE_DISABLE_IPV6 |
+                   nsIDNSService153::RESOLVE_DISABLE_IPV4);
     LOG(
         ("DnsAndConnectSocket::TransportSetup::"
          "ToggleIpFamilyFlagsIfRetryEnabled "
@@ -1062,21 +1062,21 @@ nsresult DnsAndConnectSocket::TransportSetup::CheckConnectedResult(
   bool retry = false;
   if (ToggleIpFamilyFlagsIfRetryEnabled()) {
     retry = true;
-  } else if (!(mDnsFlags & nsIDNSService::RESOLVE_DISABLE_TRR)) {
+  } else if (!(mDnsFlags & nsIDNSService153::RESOLVE_DISABLE_TRR)) {
     bool trrEnabled;
     mDNSRecord->IsTRR(&trrEnabled);
     if (trrEnabled) {
-      nsIRequest::TRRMode trrMode = nsIRequest::TRR_DEFAULT_MODE;
+      nsIRequest153::TRRMode trrMode = nsIRequest153::TRR_DEFAULT_MODE;
       mDNSRecord->GetEffectiveTRRMode(&trrMode);
       // If current trr mode is trr only, we should not retry.
-      if (trrMode != nsIRequest::TRR_ONLY_MODE) {
+      if (trrMode != nsIRequest153::TRR_ONLY_MODE) {
         // Drop state to closed.  This will trigger a new round of
         // DNS resolving. Bypass the cache this time since the
         // cached data came from TRR and failed already!
         LOG(("  failed to connect with TRR enabled, try w/o\n"));
-        mDnsFlags |= nsIDNSService::RESOLVE_DISABLE_TRR |
-                     nsIDNSService::RESOLVE_BYPASS_CACHE |
-                     nsIDNSService::RESOLVE_REFRESH_CACHE;
+        mDnsFlags |= nsIDNSService153::RESOLVE_DISABLE_TRR |
+                     nsIDNSService153::RESOLVE_BYPASS_CACHE |
+                     nsIDNSService153::RESOLVE_REFRESH_CACHE;
         retry = true;
       }
     }
@@ -1195,8 +1195,8 @@ nsresult DnsAndConnectSocket::TransportSetup::SetupStreams(
     }
   }
 
-  nsCOMPtr<nsISocketTransport> socketTransport;
-  nsCOMPtr<nsISocketTransportService> sts;
+  nsCOMPtr<nsISocketTransport153> socketTransport;
+  nsCOMPtr<nsISocketTransportService153> sts;
 
   sts = components::SocketTransport::Service();
   if (!sts) {
@@ -1209,7 +1209,8 @@ nsresult DnsAndConnectSocket::TransportSetup::SetupStreams(
        this, ci->HashKey().get(), ci->Origin(), ci->OriginPort(),
        ci->RoutedHost(), ci->RoutedPort()));
 
-  nsCOMPtr<nsIRoutedSocketTransportService> routedSTS(do_QueryInterface(sts));
+  nsCOMPtr<nsIRoutedSocketTransportService153> routedSTS(
+      do_QueryInterface(sts));
   if (routedSTS) {
     rv = routedSTS->CreateRoutedTransport(
         socketTypes, ci->GetOrigin(), ci->OriginPort(), ci->GetRoutedHost(),
@@ -1235,47 +1236,47 @@ nsresult DnsAndConnectSocket::TransportSetup::SetupStreams(
 
   uint32_t tmpFlags = 0;
   if (dnsAndSock->mCaps & NS_HTTP_REFRESH_DNS) {
-    tmpFlags = nsISocketTransport::BYPASS_CACHE;
+    tmpFlags = nsISocketTransport153::BYPASS_CACHE;
   }
 
-  tmpFlags |= nsISocketTransport::GetFlagsFromTRRMode(
+  tmpFlags |= nsISocketTransport153::GetFlagsFromTRRMode(
       NS_HTTP_TRR_MODE_FROM_FLAGS(dnsAndSock->mCaps));
 
   if (dnsAndSock->mCaps & NS_HTTP_LOAD_ANONYMOUS) {
-    tmpFlags |= nsISocketTransport::ANONYMOUS_CONNECT;
+    tmpFlags |= nsISocketTransport153::ANONYMOUS_CONNECT;
   }
 
   // When we are making a speculative connection we do not propagate all flags
   // in mCaps, so we need to query nsHttpConnectionInfo directly as well.
   if ((dnsAndSock->mCaps & NS_HTTP_LOAD_ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT) ||
       ci->GetAnonymousAllowClientCert()) {
-    tmpFlags |= nsISocketTransport::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
+    tmpFlags |= nsISocketTransport153::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
   }
 
   if (ci->GetPrivate()) {
-    tmpFlags |= nsISocketTransport::NO_PERMANENT_STORAGE;
+    tmpFlags |= nsISocketTransport153::NO_PERMANENT_STORAGE;
   }
 
   (void)socketTransport->SetOriginAttributes(ci->GetOriginAttributes());
   (void)socketTransport->SetIsTRRConnection(ci->GetIsTrrServiceChannel());
 
   if (dnsAndSock->mCaps & NS_HTTP_DISALLOW_ECH) {
-    tmpFlags |= nsISocketTransport::DONT_TRY_ECH;
+    tmpFlags |= nsISocketTransport153::DONT_TRY_ECH;
   }
 
   if (dnsAndSock->mCaps & NS_HTTP_IS_RETRY) {
-    tmpFlags |= nsISocketTransport::IS_RETRY;
+    tmpFlags |= nsISocketTransport153::IS_RETRY;
   }
 
   if (((dnsAndSock->mCaps & NS_HTTP_BE_CONSERVATIVE) ||
        ci->GetBeConservative()) &&
       gHttpHandler->ConnMgr()->BeConservativeIfProxied(ci->ProxyInfo())) {
     LOG(("Setting Socket to BE_CONSERVATIVE"));
-    tmpFlags |= nsISocketTransport::BE_CONSERVATIVE;
+    tmpFlags |= nsISocketTransport153::BE_CONSERVATIVE;
   }
 
   if (ci->HasIPHintAddress()) {
-    nsCOMPtr<nsIDNSService> dns;
+    nsCOMPtr<nsIDNSService153> dns;
     dns = mozilla::components::DNS::Service(&rv);
     NS_ENSURE_SUCCESS(rv, rv);
 
@@ -1283,12 +1284,12 @@ nsresult DnsAndConnectSocket::TransportSetup::SetupStreams(
     // available, the client SHOULD ignore these hints.", so we check if the DNS
     // record is in cache before setting USE_IP_HINT_ADDRESS.
     nsCOMPtr<nsIDNSRecord> record;
-    rv = dns->ResolveNative(mHost, nsIDNSService::RESOLVE_OFFLINE,
+    rv = dns->ResolveNative(mHost, nsIDNSService153::RESOLVE_OFFLINE,
                             dnsAndSock->mConnInfo->GetOriginAttributes(),
                             getter_AddRefs(record));
     if (NS_FAILED(rv) || !record) {
       LOG(("Setting Socket to use IP hint address"));
-      tmpFlags |= nsISocketTransport::USE_IP_HINT_ADDRESS;
+      tmpFlags |= nsISocketTransport153::USE_IP_HINT_ADDRESS;
     }
   }
 
@@ -1298,20 +1299,20 @@ nsresult DnsAndConnectSocket::TransportSetup::SetupStreams(
     uint16_t fallbackTimeout =
         mIsBackup ? gHttpHandler->GetFallbackSynTimeout() : 0;
     if (fallbackTimeout) {
-      socketTransport->SetTimeout(nsISocketTransport::TIMEOUT_CONNECT,
+      socketTransport->SetTimeout(nsISocketTransport153::TIMEOUT_CONNECT,
                                   fallbackTimeout);
     }
   }
 
   if (!dnsAndSock->Allow1918()) {
-    tmpFlags |= nsISocketTransport::DISABLE_RFC1918;
+    tmpFlags |= nsISocketTransport153::DISABLE_RFC1918;
   }
 
   if (dnsAndSock->mSpeculative) {
-    tmpFlags |= nsISocketTransport::IS_SPECULATIVE_CONNECTION;
+    tmpFlags |= nsISocketTransport153::IS_SPECULATIVE_CONNECTION;
   }
 
-  socketTransport->SetConnectionFlags(tmpFlags);
+  socketTransport->SetConnectionFlags153(tmpFlags);
   socketTransport->SetTlsFlags(ci->GetTlsFlags());
 
   socketTransport->SetQoSBits(gHttpHandler->GetQoSBits());
@@ -1371,9 +1372,9 @@ nsresult DnsAndConnectSocket::TransportSetup::ResolveHost(
   MOZ_DIAGNOSTIC_ASSERT(!mDNSRequest);
   LOG(("DnsAndConnectSocket::TransportSetup::ResolveHost [this=%p %s%s]", this,
        PromiseFlatCString(mHost).get(),
-       (mDnsFlags & nsIDNSService::RESOLVE_BYPASS_CACHE) ? " bypass cache"
+       (mDnsFlags & nsIDNSService153::RESOLVE_BYPASS_CACHE) ? " bypass cache"
                                                          : ""));
-  nsCOMPtr<nsIDNSService> dns = GetOrInitDNSService();
+  nsCOMPtr<nsIDNSService153> dns = GetOrInitDNSService();
   if (!dns) {
     return NS_ERROR_FAILURE;
   }
@@ -1386,8 +1387,8 @@ nsresult DnsAndConnectSocket::TransportSetup::ResolveHost(
   nsresult rv = NS_OK;
   do {
     rv = dns->AsyncResolveNative(
-        mHost, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-        mDnsFlags | nsIDNSService::RESOLVE_WANT_RECORD_ON_ERROR, nullptr,
+        mHost, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+        mDnsFlags | nsIDNSService153::RESOLVE_WANT_RECORD_ON_ERROR, nullptr,
         dnsAndSock, gSocketTransportService,
         dnsAndSock->mConnInfo->GetOriginAttributes(),
         getter_AddRefs(mDNSRequest));
@@ -1400,8 +1401,8 @@ nsresult DnsAndConnectSocket::TransportSetup::ResolveHost(
 }
 
 bool DnsAndConnectSocket::TransportSetup::ShouldRetryDNS() {
-  if (mDnsFlags & nsIDNSService::RESOLVE_IP_HINT) {
-    mDnsFlags &= ~nsIDNSService::RESOLVE_IP_HINT;
+  if (mDnsFlags & nsIDNSService153::RESOLVE_IP_HINT) {
+    mDnsFlags &= ~nsIDNSService153::RESOLVE_IP_HINT;
     return true;
   }
 

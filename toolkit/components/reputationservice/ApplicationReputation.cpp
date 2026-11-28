@@ -15,6 +15,7 @@
 #include "nsIObserverService.h"
 #include "nsISimpleEnumerator.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIStringStream.h"
 #include "nsITimer.h"
 #include "nsIUploadChannel2.h"
@@ -599,14 +600,16 @@ class PendingDBLookup;
 // created by ApplicationReputationService, it is guaranteed to call mCallback.
 // This class is private to ApplicationReputationService.
 class PendingLookup final : public nsIStreamListener,
+                            public nsIStreamListener153,
                             public nsITimerCallback,
                             public nsINamed,
                             public nsIObserver,
                             public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
   NS_DECL_NSIOBSERVER
@@ -894,7 +897,8 @@ PendingDBLookup::HandleEvent(const nsACString& tables) {
   return mPendingLookup->LookupNext();
 }
 
-NS_IMPL_ISUPPORTS(PendingLookup, nsIStreamListener, nsIRequestObserver,
+NS_IMPL_ISUPPORTS(PendingLookup, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153,
                   nsIObserver, nsISupportsWeakReference, nsITimerCallback,
                   nsINamed)
 
@@ -1691,18 +1695,18 @@ nsresult PendingLookup::SendRemoteQueryInternal(Reason& aReason) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Set up the channel to transmit the request to the service.
-  nsCOMPtr<nsIIOService> ios = do_GetService(NS_IOSERVICE_CONTRACTID, &rv);
+  nsCOMPtr<nsIIOService153> ios = do_GetService(NS_IOSERVICE_CONTRACTID, &rv);
   rv = ios->NewChannel(NS_ConvertUTF16toUTF8(serviceUrl), nullptr, nullptr,
                        nullptr,  // aLoadingNode
                        nsContentUtils::GetSystemPrincipal(),
                        nullptr,  // aTriggeringPrincipal
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_OTHER, getter_AddRefs(mChannel));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  mChannel->SetLoadFlags(nsIChannel::LOAD_BYPASS_URL_CLASSIFIER);
+  mChannel->SetLoadFlags(nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   mozilla::OriginAttributes attrs;
   attrs.mFirstPartyDomain.AssignLiteral(NECKO_SAFEBROWSING_FIRST_PARTY_DOMAIN);
   loadInfo->SetOriginAttributes(attrs);
@@ -1727,7 +1731,7 @@ nsresult PendingLookup::SendRemoteQueryInternal(Reason& aReason) {
 
   mTelemetryRemoteRequestStartMs = PR_IntervalNow();
 
-  rv = mChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(mChannel, this);
   NS_ENSURE_SUCCESS(rv, rv);
 
   return NS_OK;

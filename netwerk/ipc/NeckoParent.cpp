@@ -569,12 +569,12 @@ bool NeckoParent::DeallocPTransportProviderParent(
 
 mozilla::ipc::IPCResult NeckoParent::RecvRequestContextLoadBegin(
     const uint64_t& rcid) {
-  nsCOMPtr<nsIRequestContextService> rcsvc =
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
       RequestContextService::GetOrCreate();
   if (!rcsvc) {
     return IPC_OK();
   }
-  nsCOMPtr<nsIRequestContext> rc;
+  nsCOMPtr<nsIRequestContext153> rc;
   rcsvc->GetRequestContext(rcid, getter_AddRefs(rc));
   if (rc) {
     rc->BeginLoad();
@@ -585,12 +585,12 @@ mozilla::ipc::IPCResult NeckoParent::RecvRequestContextLoadBegin(
 
 mozilla::ipc::IPCResult NeckoParent::RecvRequestContextAfterDOMContentLoaded(
     const uint64_t& rcid) {
-  nsCOMPtr<nsIRequestContextService> rcsvc =
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
       RequestContextService::GetOrCreate();
   if (!rcsvc) {
     return IPC_OK();
   }
-  nsCOMPtr<nsIRequestContext> rc;
+  nsCOMPtr<nsIRequestContext153> rc;
   rcsvc->GetRequestContext(rcid, getter_AddRefs(rc));
   if (rc) {
     rc->DOMContentLoaded();
@@ -601,7 +601,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvRequestContextAfterDOMContentLoaded(
 
 mozilla::ipc::IPCResult NeckoParent::RecvRemoveRequestContext(
     const uint64_t& rcid) {
-  nsCOMPtr<nsIRequestContextService> rcsvc =
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
       RequestContextService::GetOrCreate();
   if (!rcsvc) {
     return IPC_OK();

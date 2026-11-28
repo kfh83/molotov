@@ -256,21 +256,36 @@ NS_IMETHODIMP_(MozExternalRefCountType) HttpChannelChild::Release() {
 
 NS_INTERFACE_MAP_BEGIN(HttpChannelChild)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICacheInfoChannel,
+                                     !mMultiPartID.isSome())
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICacheInfoChannel153,
                                      !mMultiPartID.isSome())
   NS_INTERFACE_MAP_ENTRY(nsIResumableChannel)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY(nsIClassOfService)
+  NS_INTERFACE_MAP_ENTRY(nsIClassOfService153)
   NS_INTERFACE_MAP_ENTRY(nsIProxiedChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIProxiedChannel153)
   NS_INTERFACE_MAP_ENTRY(nsITraceableChannel)
+  NS_INTERFACE_MAP_ENTRY(nsITraceableChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncVerifyRedirectCallback)
   NS_INTERFACE_MAP_ENTRY(nsIChildChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChildChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannelChild)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannelChild153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMultiPartChannel, mMultiPartID.isSome())
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMultiPartChannel153,
+                                     mMultiPartID.isSome())
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIThreadRetargetableRequest,
+                                     !mMultiPartID.isSome())
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIThreadRetargetableRequest153,
                                      !mMultiPartID.isSome())
   NS_INTERFACE_MAP_ENTRY_CONCRETE(HttpChannelChild)
 NS_INTERFACE_MAP_END_INHERITING(HttpBaseChannel)
@@ -597,7 +612,7 @@ void HttpChannelChild::DoOnStartRequest(nsIRequest* aRequest) {
   }
 
   if (mListener) {
-    nsCOMPtr<nsIStreamListener> listener(mListener);
+    nsCOMPtr<nsIStreamListener153> listener(mListener);
     StoreOnStartRequestCalled(true);
     rv = listener->OnStartRequest(aRequest);
   } else {
@@ -610,7 +625,7 @@ void HttpChannelChild::DoOnStartRequest(nsIRequest* aRequest) {
     return;
   }
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   rv = DoApplyContentConversions(mListener, getter_AddRefs(listener), nullptr);
   if (NS_FAILED(rv)) {
     CancelWithReason(rv,
@@ -622,19 +637,19 @@ void HttpChannelChild::DoOnStartRequest(nsIRequest* aRequest) {
     // We call MaybeRetarget here to allow the stream converter
     // the option to request data on another thread, even if the
     // final listener might not support it
-    if (nsCOMPtr<nsIStreamConverter> conv =
+    if (nsCOMPtr<nsIStreamConverter153> conv =
             do_QueryInterface((mCompressListener))) {
       conv->MaybeRetarget(this);
     }
   }
 
 #if defined(EARLY_BETA_OR_EARLIER) || defined(DEBUG)
-  if (nsCOMPtr<nsIThreadRetargetableRequest> req =
+  if (nsCOMPtr<nsIThreadRetargetableRequest153> req =
           do_QueryInterface(aRequest)) {
     nsCOMPtr<nsISerialEventTarget> target;
     rv = req->GetDeliveryTarget(getter_AddRefs(target));
     if (NS_SUCCEEDED(rv) && target && !target->IsOnCurrentThread()) {
-      if (nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+      if (nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
               do_QueryInterface(mListener)) {
         MOZ_DIAGNOSTIC_ASSERT(
             NS_SUCCEEDED(retargetableListener->CheckListenerChain()));
@@ -787,7 +802,7 @@ void HttpChannelChild::DoOnStatus(nsIRequest* aRequest, nsresult status) {
   if (mCanceled) return;
 
   // cache the progress sink so we don't have to query for it each time.
-  if (!mProgressSink) GetCallback(mProgressSink);
+  EnsureProgressSink();
 
   // block status/progress after Cancel or OnStopRequest has been called,
   // or if channel has LOAD_BACKGROUND set.
@@ -795,7 +810,7 @@ void HttpChannelChild::DoOnStatus(nsIRequest* aRequest, nsresult status) {
       !(mLoadFlags & LOAD_BACKGROUND)) {
     nsAutoCString host;
     mURI->GetHost(host);
-    nsCOMPtr<nsIProgressEventSink> progressSink(mProgressSink);
+    nsCOMPtr<nsIProgressEventSink153> progressSink(mProgressSink);
     progressSink->OnStatus(aRequest, status, NS_ConvertUTF8toUTF16(host).get());
   }
 }
@@ -808,7 +823,7 @@ void HttpChannelChild::DoOnProgress(nsIRequest* aRequest, int64_t progress,
   if (mCanceled) return;
 
   // cache the progress sink so we don't have to query for it each time.
-  if (!mProgressSink) GetCallback(mProgressSink);
+  EnsureProgressSink();
 
   // block status/progress after Cancel or OnStopRequest has been called,
   // or if channel has LOAD_BACKGROUND set.
@@ -816,7 +831,7 @@ void HttpChannelChild::DoOnProgress(nsIRequest* aRequest, int64_t progress,
     // OnProgress
     //
     if (progress > 0) {
-      nsCOMPtr<nsIProgressEventSink> progressSink(mProgressSink);
+      nsCOMPtr<nsIProgressEventSink153> progressSink(mProgressSink);
       progressSink->OnProgress(aRequest, progress, progressMax);
     }
   }
@@ -840,7 +855,7 @@ void HttpChannelChild::DoOnDataAvailable(nsIRequest* aRequest,
 
   mGotDataAvailable = true;
   if (mListener) {
-    nsCOMPtr<nsIStreamListener> listener(mListener);
+    nsCOMPtr<nsIStreamListener153> listener(mListener);
     nsresult rv = listener->OnDataAvailable(aRequest, aStream, aOffset, aCount);
     if (NS_FAILED(rv)) {
       CancelOnMainThread(rv, "HttpChannelChild OnDataAvailable failed"_ns);
@@ -861,7 +876,7 @@ void HttpChannelChild::SendOnDataFinished(const nsresult& aChannelStatus) {
   }
 
   if (mListener) {
-    nsCOMPtr<nsIThreadRetargetableStreamListener> omtEventListener =
+    nsCOMPtr<nsIThreadRetargetableStreamListener153> omtEventListener =
         do_QueryInterface(mListener);
     if (omtEventListener) {
       LOG(
@@ -876,7 +891,7 @@ void HttpChannelChild::SendOnDataFinished(const nsresult& aChannelStatus) {
     } else {
       LOG(
           ("HttpChannelChild::SendOnDataFinished missing "
-           "nsIThreadRetargetableStreamListener "
+           "nsIThreadRetargetableStreamListener153 "
            "implementation [this=%p]\n",
            this));
     }
@@ -1110,7 +1125,7 @@ void HttpChannelChild::CollectMixedContentTelemetry() {
   if (!wasUpgraded) {
     // If this wasn't upgraded, let's check if it _could_ have been upgraded as
     // passive mixed content and that it wasn't upgraded with any other method
-    if (!mURI->SchemeIs("https") &&
+    if (!NS_URISchemeIs(mURI, "https") &&
         !mLoadInfo->GetBrowserWouldUpgradeInsecureRequests()) {
       return;
     }
@@ -1222,7 +1237,7 @@ void HttpChannelChild::DoOnStopRequest(nsIRequest* aRequest,
   gHttpHandler->OnBeforeStopRequest(this);
 
   if (mListener) {
-    nsCOMPtr<nsIStreamListener> listener(mListener);
+    nsCOMPtr<nsIStreamListener153> listener(mListener);
     StoreOnStopRequestCalled(true);
     listener->OnStopRequest(aRequest, mStatus);
   }
@@ -1404,7 +1419,7 @@ void HttpChannelChild::DoNotifyListener(bool aUseEventQueue) {
   }
 
   if (mListener && !LoadOnStartRequestCalled()) {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     // avoid reentrancy bugs by setting this now
     StoreOnStartRequestCalled(true);
     listener->OnStartRequest(this);
@@ -1434,7 +1449,7 @@ void HttpChannelChild::ContinueDoNotifyListener() {
   gHttpHandler->OnBeforeStopRequest(this);
 
   if (mListener && !LoadOnStopRequestCalled()) {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     StoreOnStopRequestCalled(true);
     listener->OnStopRequest(this, mStatus);
   }
@@ -1479,7 +1494,7 @@ mozilla::ipc::IPCResult HttpChannelChild::RecvReportSecurityMessage(
 mozilla::ipc::IPCResult HttpChannelChild::RecvReportLNAToConsole(
     const NetAddr& aPeerAddr, const nsACString& aMessageType,
     const nsACString& aPromptAction, const nsACString& aTopLevelSite) {
-  nsCOMPtr<nsILoadInfo> loadInfo = LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = LoadInfo();
   nsCOMPtr<nsIURI> uri;
   GetURI(getter_AddRefs(uri));
 
@@ -1532,7 +1547,7 @@ mozilla::ipc::IPCResult HttpChannelChild::RecvReportLNAToConsole(
       mechanism.AssignLiteral("xhr");
       break;
     default:
-      if (uri->SchemeIs("https")) {
+      if (NS_URISchemeIs(uri, "https")) {
         mechanism.AssignLiteral("https");
       } else {
         mechanism.AssignLiteral("http");
@@ -1651,7 +1666,7 @@ nsresult HttpChannelChild::SetupRedirect(nsIURI* uri,
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIChannel> newChannel;
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       CloneLoadInfoForRedirect(uri, redirectFlags);
   rv = NS_NewChannelInternal(getter_AddRefs(newChannel), uri, redirectLoadInfo,
                              nullptr,  // PerformanceStorage
@@ -1719,7 +1734,7 @@ void HttpChannelChild::Redirect1Begin(
 
     if (mRedirectChannelChild) {
       // Set the channelId allocated in parent to the child instance
-      nsCOMPtr<nsIHttpChannel> httpChannel =
+      nsCOMPtr<nsIIdentChannel> httpChannel =
           do_QueryInterface(mRedirectChannelChild);
       if (httpChannel) {
         rv = httpChannel->SetChannelId(channelId);
@@ -1786,11 +1801,7 @@ mozilla::ipc::IPCResult HttpChannelChild::RecvRedirectFailed(
        static_cast<uint32_t>(status)));
   mEventQ->RunOrEnqueue(MakeUnique<NeckoTargetChannelFunctionEvent>(
       this, [self = UnsafePtr<HttpChannelChild>(this), status]() {
-        nsCOMPtr<nsIRedirectResultListener> vetoHook;
-        self->GetCallback(vetoHook);
-        if (vetoHook) {
-          vetoHook->OnRedirectResult(status);
-        }
+        self->NotifyRedirectResult(status);
 
         if (RefPtr<HttpChannelChild> httpChannelChild =
                 do_QueryObject(self->mRedirectChannelChild)) {
@@ -1871,15 +1882,17 @@ void HttpChannelChild::Redirect3Complete() {
   // CleanupRedirectingChannel.
   nsresult rv = NS_BINDING_ABORTED;
 
-  nsCOMPtr<nsIRedirectResultListener> vetoHook;
-  GetCallback(vetoHook);
-  if (vetoHook) {
-    vetoHook->OnRedirectResult(NS_OK);
-  }
+  NotifyRedirectResult(NS_OK);
 
   // Chrome channel has been AsyncOpen'd.  Reflect this in child.
   if (mRedirectChannelChild) {
-    rv = mRedirectChannelChild->CompleteRedirectSetup(mListener);
+    if (nsCOMPtr<nsIChildChannel153> child =
+            do_QueryInterface(mRedirectChannelChild)) {
+      rv = child->CompleteRedirectSetup(mListener);
+    } else {
+      nsCOMPtr<nsIStreamListener> listener = NS_StreamListener52(mListener);
+      rv = mRedirectChannelChild->CompleteRedirectSetup(listener, nullptr);
+    }
 #ifdef MOZ_DIAGNOSTIC_ASSERT_ENABLED
     mSuccesfullyRedirected = NS_SUCCEEDED(rv);
 #endif
@@ -1995,7 +2008,7 @@ HttpChannelChild::ConnectParent(uint32_t registrarId) {
 }
 
 NS_IMETHODIMP
-HttpChannelChild::CompleteRedirectSetup(nsIStreamListener* aListener) {
+HttpChannelChild::CompleteRedirectSetup(nsIStreamListener153* aListener) {
   LOG(("HttpChannelChild::CompleteRedirectSetup [this=%p]\n", this));
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -2051,7 +2064,7 @@ HttpChannelChild::OnRedirectVerifyCallback(nsresult aResult) {
 
   DebugOnly<nsresult> rv = NS_OK;
 
-  nsCOMPtr<nsIHttpChannel> newHttpChannel =
+  nsCOMPtr<nsIHttpChannel153> newHttpChannel =
       do_QueryInterface(mRedirectChannelChild);
 
   if (NS_SUCCEEDED(aResult) && !mRedirectChannelChild) {
@@ -2108,7 +2121,7 @@ HttpChannelChild::OnRedirectVerifyCallback(nsresult aResult) {
   nsCOMPtr<nsIChannel> newChannel = do_QueryInterface(mRedirectChannelChild);
   if (newChannel) {
     ChildLoadInfoForwarderArgs args;
-    nsCOMPtr<nsILoadInfo> loadInfo = newChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(newChannel);
     LoadInfoToChildLoadInfoForwarder(loadInfo, &args);
     targetLoadInfoForwarder.emplace(args);
   }
@@ -2255,7 +2268,7 @@ HttpChannelChild::GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) {
 }
 
 NS_IMETHODIMP
-HttpChannelChild::AsyncOpen(nsIStreamListener* aListener) {
+HttpChannelChild::AsyncOpen(nsIStreamListener153* aListener) {
   // Capture JavaScript stack for LNA console logging only if:
   // 1. LNA blocking is enabled
   // 2. This is a cross-origin request (LNA only applies to cross-origin)
@@ -2296,10 +2309,10 @@ HttpChannelChild::AsyncOpen(nsIStreamListener* aListener) {
   return rv;
 }
 
-nsresult HttpChannelChild::AsyncOpenInternal(nsIStreamListener* aListener) {
+nsresult HttpChannelChild::AsyncOpenInternal(nsIStreamListener153* aListener) {
   nsresult rv;
 
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   rv = nsContentSecurityManager::doContentSecurityCheck(this, listener);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     ReleaseListeners();
@@ -2310,7 +2323,7 @@ nsresult HttpChannelChild::AsyncOpenInternal(nsIStreamListener* aListener) {
       mLoadInfo->GetSecurityMode() == 0 ||
           mLoadInfo->GetInitialSecurityCheckDone() ||
           (mLoadInfo->GetSecurityMode() ==
-               nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+               nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
            mLoadInfo->GetLoadingPrincipal() &&
            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
       "security flags in loadInfo but doContentSecurityCheck() not called");
@@ -3104,6 +3117,14 @@ NS_IMETHODIMP HttpChannelChild::GetHttpProxyResponseHeader(
 // HttpChannelChild::nsIHttpChannelChild
 //-----------------------------------------------------------------------------
 
+NS_IMETHODIMP
+HttpChannelChild::RemoveCorsPreflightCacheEntry(
+    nsIURI* aURI, nsIPrincipal* aRequestingPrincipal) {
+  NS_ENSURE_ARG(aRequestingPrincipal);
+  return RemoveCorsPreflightCacheEntry(
+      aURI, aRequestingPrincipal, aRequestingPrincipal->OriginAttributesRef());
+}
+
 NS_IMETHODIMP HttpChannelChild::AddCookiesToRequest() {
   HttpBaseChannel::AddCookiesToRequest();
   return NS_OK;
@@ -3213,7 +3234,7 @@ HttpChannelChild::RetargetDeliveryTo(nsISerialEventTarget* aNewTarget) {
   // Ensure that |mListener| and any subsequent listeners can be retargeted
   // to another thread.
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener, &rv);
   if (!retargetableListener || NS_FAILED(rv)) {
     NS_WARNING("Listener is not retargetable");
@@ -3328,7 +3349,7 @@ void HttpChannelChild::CancelOnMainThread(nsresult aRv,
 
   mEventQ->Suspend();
   // Cancel is expected to preempt any other channel events, thus we put this
-  // event in the front of mEventQ to make sure nsIStreamListener not receiving
+  // event in the front of mEventQ to make sure nsIStreamListener153 not receiving
   // any ODA/OnStopRequest callbacks.
   nsCString reason(aReason);
   mEventQ->PrependEvent(MakeUnique<NeckoTargetChannelFunctionEvent>(
@@ -3577,7 +3598,7 @@ void HttpChannelChild::ExplicitSetUploadStreamLength(
 
 NS_IMETHODIMP
 HttpChannelChild::GetCacheDisposition(
-    nsICacheInfoChannel::CacheDisposition* aDisposition) {
+    nsICacheInfoChannel153::CacheDisposition* aDisposition) {
   if (!aDisposition) {
     return NS_ERROR_INVALID_ARG;
   }

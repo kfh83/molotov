@@ -1522,11 +1522,11 @@ export class WebSocketConnection {
     let chan = Cc[
       `@mozilla.org/network/protocol;1?name=${protocol}`
     ].createInstance(Ci.nsIWebSocketChannel);
-    chan.initLoadInfo(
+    chan.QueryInterface(Ci.nsIWebSocketChannel153).initLoadInfo153(
       null, // aLoadingNode
       Services.scriptSecurityManager.getSystemPrincipal(),
       null, // aTriggeringPrincipal
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       Ci.nsIContentPolicy.TYPE_WEBSOCKET
     );
     return chan;
@@ -1682,9 +1682,9 @@ export class NodeServer {
     // eslint-disable-next-line sdl/no-insecure-url
     req.open("POST", `http://${serverIP}:${h2Port}${path}`);
     req.channel.QueryInterface(Ci.nsIHttpChannelInternal153).bypassProxy = true;
-    req.channel.loadFlags |= Ci.nsIChannel.LOAD_BYPASS_URL_CLASSIFIER;
+    req.channel.loadFlags |= Ci.nsIChannel153.LOAD_BYPASS_URL_CLASSIFIER;
     // Prevent HTTPS-Only Mode from upgrading the request.
-    req.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo.HTTPS_ONLY_EXEMPT;
+    req.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo153.HTTPS_ONLY_EXEMPT;
     // Allow deprecated HTTP request from SystemPrincipal
     req.channel.loadInfo.allowDeprecatedSystemRequests = true;
 

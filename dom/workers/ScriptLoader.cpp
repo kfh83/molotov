@@ -15,6 +15,7 @@
 #include "js/loader/ModuleLoadRequest.h"
 #include "jsapi.h"
 #include "jsfriendapi.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/AntiTrackingUtils.h"
 #include "mozilla/ArrayAlgorithm.h"
 #include "mozilla/Assertions.h"
@@ -183,14 +184,14 @@ nsresult ChannelFromScriptURL(
     NS_ENSURE_SUCCESS(rv, NS_ERROR_DOM_SECURITY_ERR);
 
     if (cspEventListener) {
-      nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
       rv = loadInfo->SetCspEventListener(cspEventListener);
       NS_ENSURE_SUCCESS(rv, rv);
     }
   }
 
   if (aReferrerInfo) {
-    nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(channel);
+    nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(channel);
     if (httpChannel) {
       rv = httpChannel->SetReferrerInfo(aReferrerInfo);
       if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -358,9 +359,9 @@ nsresult GetCommonSecFlags(bool aIsMainScript, nsIURI* uri,
       principal, uri, true /* aInheritForAboutBlank */,
       false /* aForceInherit */);
 
-  bool isData = uri->SchemeIs("data");
+  bool isData = NS_URISchemeIs(uri, "data");
   if (inheritAttrs && !isData) {
-    secFlags |= nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+    secFlags |= nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   if (aWorkerScriptType == DebuggerScript) {
@@ -372,13 +373,13 @@ nsresult GetCommonSecFlags(bool aIsMainScript, nsIURI* uri,
       return NS_ERROR_DOM_SECURITY_ERR;
     }
 
-    secFlags |= nsILoadInfo::SEC_ALLOW_CHROME;
+    secFlags |= nsILoadInfo153::SEC_ALLOW_CHROME;
   }
 
   // Note: this is for backwards compatibility and goes against spec.
   // We should find a better solution.
   if (aIsMainScript && isData) {
-    secFlags = nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+    secFlags = nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
   }
 
   return NS_OK;
@@ -394,19 +395,19 @@ nsresult GetModuleSecFlags(bool aIsTopLevel, nsIPrincipal* principal,
   //         mode to "same-origin".
 
   // Step 8. Let request be a new request whose [...] mode is "cors" [...]
-  secFlags = aIsTopLevel ? nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
-                         : nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+  secFlags = aIsTopLevel ? nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
+                         : nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
 
   // This implements the same Cookie settings as  nsContentSecurityManager's
   // ComputeSecurityFlags. The main difference is the line above, Step 9,
   // setting to same origin.
 
   if (aCredentials == RequestCredentials::Include) {
-    secFlags |= nsILoadInfo::nsILoadInfo::SEC_COOKIES_INCLUDE;
+    secFlags |= nsILoadInfo153::nsILoadInfo153::SEC_COOKIES_INCLUDE;
   } else if (aCredentials == RequestCredentials::Same_origin) {
-    secFlags |= nsILoadInfo::nsILoadInfo::SEC_COOKIES_SAME_ORIGIN;
+    secFlags |= nsILoadInfo153::nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN;
   } else if (aCredentials == RequestCredentials::Omit) {
-    secFlags |= nsILoadInfo::nsILoadInfo::SEC_COOKIES_OMIT;
+    secFlags |= nsILoadInfo153::nsILoadInfo153::SEC_COOKIES_OMIT;
   }
 
   return GetCommonSecFlags(aIsTopLevel, aURI, principal, aWorkerScriptType,
@@ -418,8 +419,8 @@ nsresult GetClassicSecFlags(bool aIsMainScript, nsIURI* uri,
                             WorkerScriptType aWorkerScriptType,
                             uint32_t& secFlags) {
   secFlags = aIsMainScript
-                 ? nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
-                 : nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+                 ? nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
+                 : nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
 
   return GetCommonSecFlags(aIsMainScript, uri, principal, aWorkerScriptType,
                            secFlags);
@@ -1017,7 +1018,7 @@ nsresult WorkerScriptLoader::LoadScript(
     // partitioned principal, i.e. the partitionKey is not empty. In this case,
     // we need to set the bit to the channel's loadInfo.
     if (!principal->OriginAttributesRef().mPartitionKey.IsEmpty()) {
-      nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
       rv = loadInfo->SetIsInThirdPartyContext(true);
       if (NS_WARN_IF(NS_FAILED(rv))) {
         return rv;
@@ -1054,7 +1055,7 @@ nsresult WorkerScriptLoader::LoadScript(
         requiresStrictMimeCheck, moduleType);
   }
 
-  nsCOMPtr<nsIStreamLoader> loader;
+  nsCOMPtr<nsIStreamLoader153> loader;
   rv = NS_NewStreamLoader(getter_AddRefs(loader), listener, headerProcessor);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -1067,7 +1068,7 @@ nsresult WorkerScriptLoader::LoadScript(
     // set the `IsThirdPartyContextToTopWindow` to the channel's loadInfo.
     // This flag reflects the fact that if the worker is created under a
     // third-party context.
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     loadInfo->SetIsInThirdPartyContext(
         mWorkerRef->Private()->IsThirdPartyContext());
 
@@ -1082,19 +1083,19 @@ nsresult WorkerScriptLoader::LoadScript(
   }
 
   if (StaticPrefs::browser_tabs_remote_useCrossOriginEmbedderPolicy()) {
-    nsILoadInfo::CrossOriginEmbedderPolicy respectedCOEP =
+    nsILoadInfo153::CrossOriginEmbedderPolicy respectedCOEP =
         mWorkerRef->Private()->GetEmbedderPolicy();
     if (mWorkerRef->Private()->IsDedicatedWorker() &&
-        respectedCOEP == nsILoadInfo::EMBEDDER_POLICY_NULL) {
+        respectedCOEP == nsILoadInfo153::EMBEDDER_POLICY_NULL) {
       respectedCOEP = mWorkerRef->Private()->GetOwnerEmbedderPolicy();
     }
 
-    nsCOMPtr<nsILoadInfo> channelLoadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> channelLoadInfo = NS_ChannelLoadInfo(channel);
     channelLoadInfo->SetLoadingEmbedderPolicy(respectedCOEP);
   }
 
   if (loadContext->mCacheStatus != WorkerLoadContext::ToBeCached) {
-    rv = channel->AsyncOpen(loader);
+    rv = NS_AsyncOpen153(channel, loader);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
@@ -1109,14 +1110,14 @@ nsresult WorkerScriptLoader::LoadScript(
                UINT32_MAX,    // unlimited size to avoid writer WOULD_BLOCK case
                true, false);  // non-blocking reader, blocking writer
 
-    nsCOMPtr<nsIStreamListenerTee> tee =
+    nsCOMPtr<nsIStreamListenerTee153> tee =
         do_CreateInstance(NS_STREAMLISTENERTEE_CONTRACTID);
     rv = tee->Init(loader, writer, listener);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }
 
-    nsresult rv = channel->AsyncOpen(tee);
+    nsresult rv = NS_AsyncOpen153(channel, tee);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return rv;
     }

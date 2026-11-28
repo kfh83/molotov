@@ -106,7 +106,7 @@ mozilla::LazyLogModule sCssLoaderLog("nsCSSLoader");
 static mozilla::LazyLogModule gSriPRLog("SRI");
 
 static bool IsPrivilegedURI(nsIURI* aURI) {
-  return aURI->SchemeIs("chrome") || aURI->SchemeIs("resource");
+  return NS_URISchemeIs(aURI, "chrome") || NS_URISchemeIs(aURI, "resource");
 }
 
 #define LOG_ERROR(args) MOZ_LOG(sCssLoaderLog, mozilla::LogLevel::Error, args)

@@ -115,15 +115,17 @@ class WebSocketImplProxy final : public nsIWebSocketImpl,
 
 class WebSocketImpl final : public nsIInterfaceRequestor,
                             public nsIWebSocketListener,
+                            public nsIWebSocketListener153,
                             public nsIRequest,
+                            public nsIRequest153,
                             public nsISerialEventTarget,
                             public nsIWebSocketImpl,
                             public GlobalTeardownObserver,
                             public GlobalFreezeObserver {
  public:
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSIWEBSOCKETLISTENER
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIWEBSOCKETLISTENER153
+  NS_DECL_NSIREQUEST153
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIEVENTTARGET_FULL
   NS_DECL_NSIWEBSOCKETIMPL
@@ -216,7 +218,7 @@ class WebSocketImpl final : public nsIInterfaceRequestor,
 
   RefPtr<WebSocket> mWebSocket;
 
-  nsCOMPtr<nsIWebSocketChannel> mChannel;
+  nsCOMPtr<nsIWebSocketChannel153> mChannel;
 
   bool mIsServerSide;  // True if we're implementing the server side of a
                        // websocket connection
@@ -315,7 +317,8 @@ WebSocketImplProxy::SendMessage(const nsAString& aMessage) {
 }
 
 NS_IMPL_ISUPPORTS(WebSocketImpl, nsIInterfaceRequestor, nsIWebSocketListener,
-                  nsIRequest, nsIEventTarget, nsIEventTarget153,
+                  nsIWebSocketListener153,
+                  nsIRequest, nsIRequest153, nsIEventTarget, nsIEventTarget153,
                   nsISerialEventTarget, nsIWebSocketImpl)
 
 class CallDispatchConnectionCloseEvents final : public DiscardableRunnable {
@@ -438,7 +441,8 @@ namespace {
 
 class CancelWebSocketRunnable final : public Runnable {
  public:
-  CancelWebSocketRunnable(nsIWebSocketChannel* aChannel, uint16_t aReasonCode,
+  CancelWebSocketRunnable(nsIWebSocketChannel153* aChannel,
+                          uint16_t aReasonCode,
                           const nsACString& aReasonString)
       : Runnable("dom::CancelWebSocketRunnable"),
         mChannel(aChannel),
@@ -454,7 +458,7 @@ class CancelWebSocketRunnable final : public Runnable {
   }
 
  private:
-  nsCOMPtr<nsIWebSocketChannel> mChannel;
+  nsCOMPtr<nsIWebSocketChannel153> mChannel;
   uint16_t mReasonCode;
   nsCString mReasonString;
 };
@@ -1709,10 +1713,10 @@ nsresult WebSocketImpl::Init(nsIGlobalObject* aWindowGlobal, JSContext* aCx,
     // AsyncOpen().
     // Please note that websockets can't follow redirects, hence there is no
     // need to perform a CSP check after redirects.
-    nsCOMPtr<nsILoadInfo> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
+    nsCOMPtr<nsILoadInfo153> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
         aPrincipal,  // loading principal
         aPrincipal,  // triggering principal
-        originDoc, nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+        originDoc, nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
         nsIContentPolicy::TYPE_WEBSOCKET, aClientInfo));
 
     if (aCSPEventListener) {
@@ -1808,7 +1812,7 @@ nsresult WebSocketImpl::Init(nsIGlobalObject* aWindowGlobal, JSContext* aCx,
           NS_GetInnermostURI(precursorOrLoadingURI);
       // If the parent was loaded securely then disallow loading ws
       if (precursorOrLoadingInnermostURI &&
-          precursorOrLoadingInnermostURI->SchemeIs("https")) {
+          NS_URISchemeIs(precursorOrLoadingInnermostURI, "https")) {
         return NS_ERROR_DOM_SECURITY_ERR;
       }
     }
@@ -1888,7 +1892,7 @@ nsresult WebSocketImpl::InitializeConnection(
   AssertIsOnMainThread();
   MOZ_ASSERT(!mChannel, "mChannel should be null");
 
-  nsCOMPtr<nsIWebSocketChannel> wsChannel;
+  nsCOMPtr<nsIWebSocketChannel153> wsChannel;
   nsAutoCloseWS autoClose(this);
   nsresult rv;
 
@@ -1930,7 +1934,7 @@ nsresult WebSocketImpl::InitializeConnection(
   rv = wsChannel->InitLoadInfoNative(
       doc, doc ? doc->NodePrincipal() : aPrincipal, aPrincipal,
       aCookieJarSettings,
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_WEBSOCKET, 0);
   MOZ_ASSERT(NS_SUCCEEDED(rv));
 
@@ -2745,12 +2749,12 @@ WebSocketImpl::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-WebSocketImpl::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+WebSocketImpl::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-WebSocketImpl::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+WebSocketImpl::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 

@@ -117,7 +117,7 @@ static void GetServerCertDER(nsIHttpAuthenticableChannel* authChannel,
                              nsTArray<uint8_t>& certDER) {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIChannel> channel = do_QueryInterface(authChannel);
+  nsCOMPtr<nsIChannel153> channel = do_QueryInterface(authChannel);
   if (!channel) {
     return;
   }

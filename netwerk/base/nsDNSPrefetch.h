@@ -27,11 +27,11 @@ class nsDNSPrefetch final : public nsIDNSListener {
   NS_DECL_NSIDNSLISTENER
 
   nsDNSPrefetch(nsIURI* aURI, mozilla::OriginAttributes& aOriginAttributes,
-                nsIRequest::TRRMode aTRRMode, nsIDNSListener* aListener,
+                nsIRequest153::TRRMode aTRRMode, nsIDNSListener* aListener,
                 bool storeTiming);
   // For fetching HTTPS RR.
   nsDNSPrefetch(nsIURI* aURI, mozilla::OriginAttributes& aOriginAttributes,
-                nsIRequest::TRRMode aTRRMode);
+                nsIRequest153::TRRMode aTRRMode);
   bool TimingsValid() const {
     return !mStartTimestamp.IsNull() && !mEndTimestamp.IsNull();
   }
@@ -65,7 +65,7 @@ class nsDNSPrefetch final : public nsIDNSListener {
   int32_t mPort{-1};
   mozilla::OriginAttributes mOriginAttributes;
   bool mStoreTiming;
-  nsIRequest::TRRMode mTRRMode;
+  nsIRequest153::TRRMode mTRRMode;
   mozilla::TimeStamp mStartTimestamp;
   mozilla::TimeStamp mEndTimestamp;
   nsWeakPtr mListener;

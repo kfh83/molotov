@@ -6,6 +6,7 @@
 
 #include "js/RegExp.h"
 #include "jsapi.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/ClearOnShutdown.h"
 #include "mozilla/CmdLineAndEnvUtils.h"
@@ -84,7 +85,7 @@ bool nsContentSecurityManager::AllowTopLevelNavigationToDataURI(
   if (!StaticPrefs::security_data_uri_block_toplevel_data_uri_navigations()) {
     return true;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (loadInfo->GetExternalContentPolicyType() !=
       ExtContentPolicy::TYPE_DOCUMENT) {
     return true;
@@ -97,7 +98,7 @@ bool nsContentSecurityManager::AllowTopLevelNavigationToDataURI(
   nsCOMPtr<nsIURI> uri;
   nsresult rv = NS_GetFinalChannelURI(aChannel, getter_AddRefs(uri));
   NS_ENSURE_SUCCESS(rv, true);
-  if (!uri->SchemeIs("data")) {
+  if (!NS_URISchemeIs(uri, "data")) {
     return true;
   }
 
@@ -134,7 +135,7 @@ bool nsContentSecurityManager::AllowTopLevelNavigationToDataURI(
 }
 
 void nsContentSecurityManager::ReportBlockedDataURI(nsIURI* aURI,
-                                                    nsILoadInfo* aLoadInfo,
+                                                    nsILoadInfo153* aLoadInfo,
                                                     bool aIsRedirect) {
   // We're going to block the request, construct the localized error message to
   // report to the console.
@@ -166,14 +167,14 @@ void nsContentSecurityManager::ReportBlockedDataURI(nsIURI* aURI,
 /* static */
 bool nsContentSecurityManager::AllowInsecureRedirectToDataURI(
     nsIChannel* aNewChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aNewChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aNewChannel);
   if (loadInfo->GetExternalContentPolicyType() !=
       ExtContentPolicy::TYPE_SCRIPT) {
     return true;
   }
   nsCOMPtr<nsIURI> newURI;
   nsresult rv = NS_GetFinalChannelURI(aNewChannel, getter_AddRefs(newURI));
-  if (NS_FAILED(rv) || !newURI || !newURI->SchemeIs("data")) {
+  if (NS_FAILED(rv) || !newURI || !NS_URISchemeIs(newURI, "data")) {
     return true;
   }
 
@@ -189,7 +190,7 @@ bool nsContentSecurityManager::AllowInsecureRedirectToDataURI(
   return false;
 }
 
-static nsresult ValidateSecurityFlags(nsILoadInfo* aLoadInfo) {
+static nsresult ValidateSecurityFlags(nsILoadInfo153* aLoadInfo) {
   nsSecurityFlags securityMode = aLoadInfo->GetSecurityMode();
 
   // We should never perform a security check on a loadInfo that uses the flag
@@ -197,15 +198,15 @@ static nsresult ValidateSecurityFlags(nsILoadInfo* aLoadInfo) {
   // temporary loadInfos used for explicit nsIContentPolicy checks, but never be
   // set as a security flag on an actual channel.
   if (securityMode !=
-          nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT &&
-      securityMode != nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED &&
+          nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT &&
+      securityMode != nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED &&
       securityMode !=
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT &&
-      securityMode != nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
-      securityMode != nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT &&
+      securityMode != nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+      securityMode != nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
     MOZ_ASSERT(
         false,
-        "need one securityflag from nsILoadInfo to perform security checks");
+        "need one securityflag from nsILoadInfo153 to perform security checks");
     return NS_ERROR_FAILURE;
   }
 
@@ -214,7 +215,7 @@ static nsresult ValidateSecurityFlags(nsILoadInfo* aLoadInfo) {
 }
 
 static already_AddRefed<nsIPrincipal> GetExtensionSandboxPrincipal(
-    nsILoadInfo* aLoadInfo) {
+    nsILoadInfo153* aLoadInfo) {
   // An extension is allowed to load resources from itself when its pages are
   // loaded into a sandboxed frame.  Extension resources in a sandbox have
   // a null principal and no access to extension APIs.  See "sandbox" in
@@ -240,7 +241,7 @@ static already_AddRefed<nsIPrincipal> GetExtensionSandboxPrincipal(
   return docPrincipal.forget();
 }
 
-static bool IsImageLoadInEditorAppType(nsILoadInfo* aLoadInfo) {
+static bool IsImageLoadInEditorAppType(nsILoadInfo153* aLoadInfo) {
   // Editor apps get special treatment here, editors can load images
   // from anywhere.  This allows editor to insert images from file://
   // into documents that are being edited.
@@ -277,7 +278,7 @@ static bool IsImageLoadInEditorAppType(nsILoadInfo* aLoadInfo) {
   return appType == nsIDocShell::APP_TYPE_EDITOR;
 }
 
-static nsresult DoCheckLoadURIChecks(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
+static nsresult DoCheckLoadURIChecks(nsIURI* aURI, nsILoadInfo153* aLoadInfo) {
   // In practice, these DTDs are just used for localization, so applying the
   // same principal check as Fluent.
   if (aLoadInfo->InternalContentPolicyType() ==
@@ -330,10 +331,10 @@ static bool URIHasFlags(nsIURI* aURI, uint32_t aURIFlags) {
   return hasFlags;
 }
 
-static nsresult DoSOPChecks(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+static nsresult DoSOPChecks(nsIURI* aURI, nsILoadInfo153* aLoadInfo,
                             nsIChannel* aChannel) {
   if (aLoadInfo->GetAllowChrome() &&
-      (URIHasFlags(aURI, nsIProtocolHandler::URI_IS_UI_RESOURCE) ||
+      (URIHasFlags(aURI, nsIProtocolHandler153::URI_IS_UI_RESOURCE) ||
        nsContentUtils::SchemeIs(aURI, "moz-safe-about"))) {
     // UI resources are allowed.
     return DoCheckLoadURIChecks(aURI, aLoadInfo);
@@ -341,7 +342,7 @@ static nsresult DoSOPChecks(nsIURI* aURI, nsILoadInfo* aLoadInfo,
 
   if (NS_HasBeenCrossOrigin(aChannel, true)) {
     NS_SetRequestBlockingReason(aLoadInfo,
-                                nsILoadInfo::BLOCKING_REASON_NOT_SAME_ORIGIN);
+                                nsILoadInfo153::BLOCKING_REASON_NOT_SAME_ORIGIN);
     return NS_ERROR_DOM_BAD_URI;
   }
 
@@ -353,7 +354,7 @@ static nsresult DoSOPChecks(nsIURI* aURI, nsILoadInfo* aLoadInfo,
 // document).  But under certain configurations/situations, we instead use
 // the TriggeringPrincipal() (whose Origin comes from the specific resource
 // that initiated the request).
-static nsIPrincipal* DeterminePrincipalForCORSChecks(nsILoadInfo* aLoadInfo) {
+static nsIPrincipal* DeterminePrincipalForCORSChecks(nsILoadInfo153* aLoadInfo) {
   nsIPrincipal* const triggeringPrincipal = aLoadInfo->TriggeringPrincipal();
 
   if (StaticPrefs::content_cors_use_triggering_principal()) {
@@ -389,8 +390,8 @@ static nsIPrincipal* DeterminePrincipalForCORSChecks(nsILoadInfo* aLoadInfo) {
   return aLoadInfo->GetLoadingPrincipal();
 }
 
-static nsresult DoCORSChecks(nsIChannel* aChannel, nsILoadInfo* aLoadInfo,
-                             nsCOMPtr<nsIStreamListener>& aInAndOutListener) {
+static nsresult DoCORSChecks(nsIChannel* aChannel, nsILoadInfo153* aLoadInfo,
+                             nsCOMPtr<nsIStreamListener153>& aInAndOutListener) {
   MOZ_RELEASE_ASSERT(aInAndOutListener,
                      "can not perform CORS checks without a listener");
 
@@ -404,7 +405,7 @@ static nsresult DoCORSChecks(nsIChannel* aChannel, nsILoadInfo* aLoadInfo,
 
   RefPtr<nsCORSListenerProxy> corsListener = new nsCORSListenerProxy(
       aInAndOutListener, principalForCORSCheck,
-      aLoadInfo->GetCookiePolicy() == nsILoadInfo::SEC_COOKIES_INCLUDE);
+      aLoadInfo->GetCookiePolicy() == nsILoadInfo153::SEC_COOKIES_INCLUDE);
   // XXX: @arg: DataURIHandling::Allow
   // lets use  DataURIHandling::Allow for now and then decide on callsite basis.
   // see also:
@@ -416,7 +417,7 @@ static nsresult DoCORSChecks(nsIChannel* aChannel, nsILoadInfo* aLoadInfo,
 }
 
 static nsresult DoContentSecurityChecks(nsIChannel* aChannel,
-                                        nsILoadInfo* aLoadInfo) {
+                                        nsILoadInfo153* aLoadInfo) {
   ExtContentPolicyType contentPolicyType =
       aLoadInfo->GetExternalContentPolicyType();
 
@@ -528,7 +529,7 @@ static nsresult DoContentSecurityChecks(nsIChannel* aChannel,
 
   if (NS_FAILED(rv) || NS_CP_REJECTED(shouldLoad)) {
     NS_SetRequestBlockingReasonIfNull(
-        aLoadInfo, nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_GENERAL);
+        aLoadInfo, nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_GENERAL);
 
     if (NS_SUCCEEDED(rv) &&
         (contentPolicyType == ExtContentPolicy::TYPE_DOCUMENT ||
@@ -547,38 +548,38 @@ static nsresult DoContentSecurityChecks(nsIChannel* aChannel,
   return NS_OK;
 }
 
-static void LogHTTPSOnlyInfo(nsILoadInfo* aLoadInfo) {
+static void LogHTTPSOnlyInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_LOG(sCSMLog, LogLevel::Verbose, ("  httpsOnlyFirstStatus:"));
   uint32_t httpsOnlyStatus = aLoadInfo->GetHttpsOnlyStatus();
 
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UNINITIALIZED) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose, ("    - HTTPS_ONLY_UNINITIALIZED"));
   }
   if (httpsOnlyStatus &
-      nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED) {
+      nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose,
             ("    - HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED"));
   }
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose,
             ("    - HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED"));
   }
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose, ("    - HTTPS_ONLY_EXEMPT"));
   }
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose,
             ("    - HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS"));
   }
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_DOWNLOAD_IN_PROGRESS) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_DOWNLOAD_IN_PROGRESS) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose,
             ("    - HTTPS_ONLY_DOWNLOAD_IN_PROGRESS"));
   }
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_DO_NOT_LOG_TO_CONSOLE) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_DO_NOT_LOG_TO_CONSOLE) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose,
             ("    - HTTPS_ONLY_DO_NOT_LOG_TO_CONSOLE"));
   }
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
     MOZ_LOG(sCSMLog, LogLevel::Verbose,
             ("    - HTTPS_ONLY_UPGRADED_HTTPS_FIRST"));
   }
@@ -647,29 +648,29 @@ static void LogSecurityFlags(nsSecurityFlags securityFlags) {
     char secTypeStr[128];
   };
   static const DebugSecFlagType secTypes[] = {
-      {nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+      {nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
        "SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK"},
-      {nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+      {nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
        "SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT"},
-      {nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED,
+      {nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED,
        "SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED"},
-      {nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+      {nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
        "SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT"},
-      {nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      {nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
        "SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL"},
-      {nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
+      {nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
        "SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT"},
-      {nsILoadInfo::SEC_COOKIES_DEFAULT, "SEC_COOKIES_DEFAULT"},
-      {nsILoadInfo::SEC_COOKIES_INCLUDE, "SEC_COOKIES_INCLUDE"},
-      {nsILoadInfo::SEC_COOKIES_SAME_ORIGIN, "SEC_COOKIES_SAME_ORIGIN"},
-      {nsILoadInfo::SEC_COOKIES_OMIT, "SEC_COOKIES_OMIT"},
-      {nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL, "SEC_FORCE_INHERIT_PRINCIPAL"},
-      {nsILoadInfo::SEC_ABOUT_BLANK_INHERITS, "SEC_ABOUT_BLANK_INHERITS"},
-      {nsILoadInfo::SEC_ALLOW_CHROME, "SEC_ALLOW_CHROME"},
-      {nsILoadInfo::SEC_DISALLOW_SCRIPT, "SEC_DISALLOW_SCRIPT"},
-      {nsILoadInfo::SEC_DONT_FOLLOW_REDIRECTS, "SEC_DONT_FOLLOW_REDIRECTS"},
-      {nsILoadInfo::SEC_LOAD_ERROR_PAGE, "SEC_LOAD_ERROR_PAGE"},
-      {nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL_OVERRULE_OWNER,
+      {nsILoadInfo153::SEC_COOKIES_DEFAULT, "SEC_COOKIES_DEFAULT"},
+      {nsILoadInfo153::SEC_COOKIES_INCLUDE, "SEC_COOKIES_INCLUDE"},
+      {nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN, "SEC_COOKIES_SAME_ORIGIN"},
+      {nsILoadInfo153::SEC_COOKIES_OMIT, "SEC_COOKIES_OMIT"},
+      {nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL, "SEC_FORCE_INHERIT_PRINCIPAL"},
+      {nsILoadInfo153::SEC_ABOUT_BLANK_INHERITS, "SEC_ABOUT_BLANK_INHERITS"},
+      {nsILoadInfo153::SEC_ALLOW_CHROME, "SEC_ALLOW_CHROME"},
+      {nsILoadInfo153::SEC_DISALLOW_SCRIPT, "SEC_DISALLOW_SCRIPT"},
+      {nsILoadInfo153::SEC_DONT_FOLLOW_REDIRECTS, "SEC_DONT_FOLLOW_REDIRECTS"},
+      {nsILoadInfo153::SEC_LOAD_ERROR_PAGE, "SEC_LOAD_ERROR_PAGE"},
+      {nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL_OVERRULE_OWNER,
        "SEC_FORCE_INHERIT_PRINCIPAL_OVERRULE_OWNER"}};
 
   for (const DebugSecFlagType& flag : secTypes) {
@@ -681,7 +682,7 @@ static void LogSecurityFlags(nsSecurityFlags securityFlags) {
   }
 }
 static void DebugDoContentSecurityCheck(nsIChannel* aChannel,
-                                        nsILoadInfo* aLoadInfo) {
+                                        nsILoadInfo153* aLoadInfo) {
   nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(aChannel));
 
   MOZ_LOG(sCSMLog, LogLevel::Debug, ("\n#DebugDoContentSecurityCheck Begin\n"));
@@ -692,7 +693,7 @@ static void DebugDoContentSecurityCheck(nsIChannel* aChannel,
 
     nsAutoCString remoteType;
     if (XRE_IsParentProcess()) {
-      nsCOMPtr<nsIParentChannel> parentChannel;
+      nsCOMPtr<nsIParentChannel153> parentChannel;
       NS_QueryNotificationCallbacks(aChannel, parentChannel);
       if (parentChannel) {
         parentChannel->GetRemoteType(remoteType);
@@ -733,7 +734,7 @@ static void DebugDoContentSecurityCheck(nsIChannel* aChannel,
     // Log Redirect Chain
     MOZ_LOG(sCSMLog, LogLevel::Verbose, ("  redirectChain:\n"));
     for (nsIRedirectHistoryEntry* redirectHistoryEntry :
-         aLoadInfo->RedirectChain()) {
+         aLoadInfo->RedirectChain153()) {
       nsCOMPtr<nsIPrincipal> principal;
       redirectHistoryEntry->GetPrincipal(getter_AddRefs(principal));
       LogPrincipal(principal, u""_ns, 2);
@@ -790,7 +791,7 @@ static void DebugDoContentSecurityCheck(nsIChannel* aChannel,
 
 /* static */
 void nsContentSecurityManager::MeasureUnexpectedPrivilegedLoads(
-    nsILoadInfo* aLoadInfo, nsIURI* aFinalURI, const nsACString& aRemoteType) {
+    nsILoadInfo153* aLoadInfo, nsIURI* aFinalURI, const nsACString& aRemoteType) {
   if (!StaticPrefs::dom_security_unexpected_system_load_telemetry_enabled()) {
     return;
   }
@@ -817,7 +818,7 @@ void nsContentSecurityManager::MeasureUnexpectedPrivilegedLoads(
   // Gather redirected schemes in string
   nsAutoCString loggedRedirects;
   const nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>& redirects =
-      aLoadInfo->RedirectChain();
+      aLoadInfo->RedirectChain153();
   if (!redirects.IsEmpty()) {
     nsCOMPtr<nsIRedirectHistoryEntry> end = redirects.LastElement();
     for (nsIRedirectHistoryEntry* entry : redirects) {
@@ -878,37 +879,37 @@ void nsContentSecurityManager::MeasureUnexpectedPrivilegedLoads(
 nsSecurityFlags nsContentSecurityManager::ComputeSecurityFlags(
     mozilla::CORSMode aCORSMode, CORSSecurityMapping aCORSSecurityMapping) {
   if (aCORSSecurityMapping == CORSSecurityMapping::DISABLE_CORS_CHECKS) {
-    return nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+    return nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
   }
 
   switch (aCORSMode) {
     case CORS_NONE:
       if (aCORSSecurityMapping == CORSSecurityMapping::REQUIRE_CORS_CHECKS) {
         // CORS_NONE gets treated like CORS_ANONYMOUS in this mode
-        return nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
-               nsILoadInfo::SEC_COOKIES_SAME_ORIGIN;
+        return nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
+               nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN;
       } else if (aCORSSecurityMapping ==
                  CORSSecurityMapping::CORS_NONE_MAPS_TO_INHERITED_CONTEXT) {
         // CORS_NONE inherits
-        return nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+        return nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
       } else {
         // CORS_NONE_MAPS_TO_DISABLED_CORS_CHECKS, the only remaining enum
         // variant. CORSSecurityMapping::DISABLE_CORS_CHECKS returned early.
         MOZ_ASSERT(aCORSSecurityMapping ==
                    CORSSecurityMapping::CORS_NONE_MAPS_TO_DISABLED_CORS_CHECKS);
-        return nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+        return nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
       }
     case CORS_ANONYMOUS:
-      return nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
-             nsILoadInfo::SEC_COOKIES_SAME_ORIGIN;
+      return nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
+             nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN;
     case CORS_USE_CREDENTIALS:
-      return nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
-             nsILoadInfo::SEC_COOKIES_INCLUDE;
+      return nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
+             nsILoadInfo153::SEC_COOKIES_INCLUDE;
       break;
     default:
       MOZ_ASSERT_UNREACHABLE("Invalid aCORSMode enum value");
-      return nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
-             nsILoadInfo::SEC_COOKIES_SAME_ORIGIN;
+      return nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
+             nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN;
   }
 }
 
@@ -916,32 +917,32 @@ nsSecurityFlags nsContentSecurityManager::ComputeSecurityFlags(
 nsSecurityFlags nsContentSecurityManager::ComputeSecurityMode(
     nsSecurityFlags aSecurityFlags) {
   return aSecurityFlags &
-         (nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT |
-          nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED |
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
-          nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT);
+         (nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT |
+          nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED |
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
+          nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT);
 }
 
 /* static */
 mozilla::dom::RequestMode nsContentSecurityManager::SecurityModeToRequestMode(
     uint32_t aSecurityMode) {
   if (aSecurityMode ==
-          nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT ||
-      aSecurityMode == nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED) {
+          nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT ||
+      aSecurityMode == nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED) {
     return mozilla::dom::RequestMode::Same_origin;
   }
 
-  if (aSecurityMode == nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
+  if (aSecurityMode == nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
     return mozilla::dom::RequestMode::Cors;
   }
 
   // If it's not one of the security modes above, then we ensure it's
   // at least one of the others defined in nsILoadInfo
   MOZ_ASSERT(aSecurityMode ==
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT ||
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT ||
                  aSecurityMode ==
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
              "unhandled security mode");
 
   return mozilla::dom::RequestMode::No_cors;
@@ -950,7 +951,7 @@ mozilla::dom::RequestMode nsContentSecurityManager::SecurityModeToRequestMode(
 /* static */
 nsresult nsContentSecurityManager::CheckAllowLoadInSystemPrivilegedContext(
     nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsIPrincipal> inspectedPrincipal = loadInfo->GetLoadingPrincipal();
   if (!inspectedPrincipal) {
     return NS_OK;
@@ -987,7 +988,7 @@ nsresult nsContentSecurityManager::CheckAllowLoadInSystemPrivilegedContext(
   NS_GetFinalChannelURI(aChannel, getter_AddRefs(finalURI));
   bool isUiResource = false;
   if (NS_SUCCEEDED(NS_URIChainHasFlags(
-          finalURI, nsIProtocolHandler::URI_IS_UI_RESOURCE, &isUiResource)) &&
+          finalURI, nsIProtocolHandler153::URI_IS_UI_RESOURCE, &isUiResource)) &&
       isUiResource) {
     return NS_OK;
   }
@@ -997,7 +998,7 @@ nsresult nsContentSecurityManager::CheckAllowLoadInSystemPrivilegedContext(
 
   nsAutoCString remoteType;
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsIParentChannel> parentChannel;
+    nsCOMPtr<nsIParentChannel153> parentChannel;
     NS_QueryNotificationCallbacks(aChannel, parentChannel);
     if (parentChannel) {
       parentChannel->GetRemoteType(remoteType);
@@ -1014,7 +1015,7 @@ nsresult nsContentSecurityManager::CheckAllowLoadInSystemPrivilegedContext(
     return NS_ERROR_CONTENT_BLOCKED;
   }
   // loads of userContent.css during startup and tests that show up as file:
-  if (innerURI->SchemeIs("file")) {
+  if (NS_URISchemeIs(innerURI, "file")) {
     if ((contentPolicyType == ExtContentPolicy::TYPE_STYLESHEET) ||
         (contentPolicyType == ExtContentPolicy::TYPE_OTHER)) {
       return NS_OK;
@@ -1024,9 +1025,9 @@ nsresult nsContentSecurityManager::CheckAllowLoadInSystemPrivilegedContext(
   // this is safe to allow, because we do not support remote jar.
   // (2) about: resources are always allowed: they are part of the build.
   // (3) extensions are signed or the user has made bad decisions.
-  if (innerURI->SchemeIs("jar") || innerURI->SchemeIs("about") ||
-      innerURI->SchemeIs("moz-extension") ||
-      innerURI->SchemeIs("moz-safe-about")) {
+  if (NS_URISchemeIs(innerURI, "jar") || NS_URISchemeIs(innerURI, "about") ||
+      NS_URISchemeIs(innerURI, "moz-extension") ||
+      NS_URISchemeIs(innerURI, "moz-safe-about")) {
     return NS_OK;
   }
 
@@ -1073,7 +1074,7 @@ nsresult nsContentSecurityManager::CheckAllowLoadInSystemPrivilegedContext(
       aChannel->Cancel(NS_ERROR_CONTENT_BLOCKED);
       return NS_ERROR_CONTENT_BLOCKED;
     }
-    if (innerURI->SchemeIs("data")) {
+    if (NS_URISchemeIs(innerURI, "data")) {
       MOZ_ASSERT(
           false,
           "Disallowing SystemPrincipal load of subdocuments on data URL.");
@@ -1115,7 +1116,7 @@ nsresult nsContentSecurityManager::CheckAllowLoadInPrivilegedAboutContext(
 
   nsAutoCString remoteType;
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsIParentChannel> parentChannel;
+    nsCOMPtr<nsIParentChannel153> parentChannel;
     NS_QueryNotificationCallbacks(aChannel, parentChannel);
     if (parentChannel) {
       parentChannel->GetRemoteType(remoteType);
@@ -1130,7 +1131,7 @@ nsresult nsContentSecurityManager::CheckAllowLoadInPrivilegedAboutContext(
     return NS_OK;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType contentPolicyType =
       loadInfo->GetExternalContentPolicyType();
   // only check for script loads
@@ -1143,11 +1144,11 @@ nsresult nsContentSecurityManager::CheckAllowLoadInPrivilegedAboutContext(
   nsCOMPtr<nsIURI> innerURI = NS_GetInnermostURI(finalURI);
 
   bool isLocal;
-  NS_URIChainHasFlags(innerURI, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE,
+  NS_URIChainHasFlags(innerURI, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE,
                       &isLocal);
   // We allow URLs that are URI_IS_LOCAL (but that includes `data`
   // and `blob` which are also undesirable.
-  if (isLocal && !innerURI->SchemeIs("data") && !innerURI->SchemeIs("blob")) {
+  if (isLocal && !NS_URISchemeIs(innerURI, "data") && !NS_URISchemeIs(innerURI, "blob")) {
     return NS_OK;
   }
   MOZ_ASSERT(
@@ -1167,7 +1168,9 @@ nsresult nsContentSecurityManager::CheckChannelHasProtocolSecurityFlag(
   nsresult rv = NS_GetFinalChannelURI(aChannel, getter_AddRefs(uri));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIIOService> ios = do_GetIOService(&rv);
+  nsCOMPtr<nsIIOService> ios52 = do_GetIOService(&rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIIOService153> ios = do_QueryInterface(ios52, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
   uint32_t flags;
@@ -1175,22 +1178,22 @@ nsresult nsContentSecurityManager::CheckChannelHasProtocolSecurityFlag(
   NS_ENSURE_SUCCESS(rv, rv);
 
   uint32_t securityFlagsSet = 0;
-  if (flags & nsIProtocolHandler::URI_IS_WEBEXTENSION_RESOURCE) {
+  if (flags & nsIProtocolHandler153::URI_IS_WEBEXTENSION_RESOURCE) {
     securityFlagsSet += 1;
   }
-  if (flags & nsIProtocolHandler::URI_LOADABLE_BY_ANYONE) {
+  if (flags & nsIProtocolHandler153::URI_LOADABLE_BY_ANYONE) {
     securityFlagsSet += 1;
   }
-  if (flags & nsIProtocolHandler::URI_DANGEROUS_TO_LOAD) {
+  if (flags & nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD) {
     securityFlagsSet += 1;
   }
-  if (flags & nsIProtocolHandler::URI_IS_UI_RESOURCE) {
+  if (flags & nsIProtocolHandler153::URI_IS_UI_RESOURCE) {
     securityFlagsSet += 1;
   }
-  if (flags & nsIProtocolHandler::URI_IS_LOCAL_FILE) {
+  if (flags & nsIProtocolHandler153::URI_IS_LOCAL_FILE) {
     securityFlagsSet += 1;
   }
-  if (flags & nsIProtocolHandler::URI_LOADABLE_BY_SUBSUMERS) {
+  if (flags & nsIProtocolHandler153::URI_LOADABLE_BY_SUBSUMERS) {
     securityFlagsSet += 1;
   }
 
@@ -1206,7 +1209,7 @@ nsresult nsContentSecurityManager::CheckChannelHasProtocolSecurityFlag(
 // We should not allow loading non-JavaScript files as scripts using
 // a file:// URL.
 static nsresult CheckAllowFileProtocolScriptLoad(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType type = loadInfo->GetExternalContentPolicyType();
 
   // Only check script loads.
@@ -1221,7 +1224,7 @@ static nsresult CheckAllowFileProtocolScriptLoad(nsIChannel* aChannel) {
   nsCOMPtr<nsIURI> uri;
   nsresult rv = NS_GetFinalChannelURI(aChannel, getter_AddRefs(uri));
   NS_ENSURE_SUCCESS(rv, rv);
-  if (!uri || !uri->SchemeIs("file")) {
+  if (!uri || !NS_URISchemeIs(uri, "file")) {
     return NS_OK;
   }
 
@@ -1259,7 +1262,7 @@ static nsresult CheckAllowFileProtocolScriptLoad(nsIChannel* aChannel) {
 // We should not allow loading non-JavaScript files as scripts using
 // a moz-extension:// URL.
 static nsresult CheckAllowExtensionProtocolScriptLoad(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType type = loadInfo->GetExternalContentPolicyType();
 
   // Only check script loads.
@@ -1270,7 +1273,7 @@ static nsresult CheckAllowExtensionProtocolScriptLoad(nsIChannel* aChannel) {
   nsCOMPtr<nsIURI> uri;
   nsresult rv = NS_GetFinalChannelURI(aChannel, getter_AddRefs(uri));
   NS_ENSURE_SUCCESS(rv, rv);
-  if (!uri || !uri->SchemeIs("moz-extension")) {
+  if (!uri || !NS_URISchemeIs(uri, "moz-extension")) {
     return NS_OK;
   }
 
@@ -1294,7 +1297,7 @@ static nsresult CheckAllowExtensionProtocolScriptLoad(nsIChannel* aChannel) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIMIMEService> mime = do_GetService("@mozilla.org/mime;1", &rv);
+  nsCOMPtr<nsIMIMEService153> mime = do_GetService("@mozilla.org/mime;1", &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // GetDefaultTypeFromExtension fails for missing or unknown file-extensions.
@@ -1330,7 +1333,7 @@ static nsresult CheckAllowExtensionProtocolScriptLoad(nsIChannel* aChannel) {
 static nsresult CheckAllowLoadByTriggeringRemoteType(nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   nsAutoCString triggeringRemoteType;
   nsresult rv = loadInfo->GetTriggeringRemoteType(triggeringRemoteType);
@@ -1381,7 +1384,7 @@ static nsresult CheckAllowLoadByTriggeringRemoteType(nsIChannel* aChannel) {
   // NOTE: URIs with a `moz-safe-about:` inner scheme are safe to link to, so
   // it's OK we miss them here.
   nsCOMPtr<nsIURI> innermostURI = NS_GetInnermostURI(finalURI);
-  if (innermostURI->SchemeIs("about")) {
+  if (NS_URISchemeIs(innermostURI, "about")) {
     nsCOMPtr<nsIAboutModule> aboutModule;
     rv = NS_GetAboutModule(innermostURI, getter_AddRefs(aboutModule));
     NS_ENSURE_SUCCESS(rv, rv);
@@ -1419,7 +1422,7 @@ static nsresult CheckAllowLoadByTriggeringRemoteType(nsIChannel* aChannel) {
   // URIs as subresources will be handled by the sandbox, and may be allowed in
   // some cases.
   bool localFile = false;
-  rv = NS_URIChainHasFlags(finalURI, nsIProtocolHandler::URI_IS_LOCAL_FILE,
+  rv = NS_URIChainHasFlags(finalURI, nsIProtocolHandler153::URI_IS_LOCAL_FILE,
                            &localFile);
   NS_ENSURE_SUCCESS(rv, rv);
   if (localFile) {
@@ -1462,9 +1465,9 @@ static nsresult CheckAllowLoadByTriggeringRemoteType(nsIChannel* aChannel) {
  * corsListener that now needs to be set as new streamListener on the channel.
  */
 nsresult nsContentSecurityManager::doContentSecurityCheck(
-    nsIChannel* aChannel, nsCOMPtr<nsIStreamListener>& aInAndOutListener) {
+    nsIChannel* aChannel, nsCOMPtr<nsIStreamListener153>& aInAndOutListener) {
   NS_ENSURE_ARG(aChannel);
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (MOZ_UNLIKELY(MOZ_LOG_TEST(sCSMLog, LogLevel::Verbose))) {
     DebugDoContentSecurityCheck(aChannel, loadInfo);
   }
@@ -1494,7 +1497,7 @@ nsresult nsContentSecurityManager::doContentSecurityCheck(
   MOZ_TRY(ValidateSecurityFlags(loadInfo));
 
   if (loadInfo->GetSecurityMode() ==
-      nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
+      nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
     MOZ_TRY(DoCORSChecks(aChannel, loadInfo, aInAndOutListener));
   }
 
@@ -1525,7 +1528,7 @@ nsContentSecurityManager::AsyncOnChannelRedirect(
     return NS_OK;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aOldChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aOldChannel);
   nsresult rv = CheckChannel(aNewChannel);
   if (NS_FAILED(rv)) {
     aOldChannel->Cancel(rv);
@@ -1572,14 +1575,14 @@ static void AddLoadFlags(nsIRequest* aRequest, nsLoadFlags aNewFlags) {
  * if this requesst should not be permitted.
  */
 nsresult nsContentSecurityManager::CheckChannel(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsIURI> uri;
   nsresult rv = NS_GetFinalChannelURI(aChannel, getter_AddRefs(uri));
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Handle cookie policies
   uint32_t cookiePolicy = loadInfo->GetCookiePolicy();
-  if (cookiePolicy == nsILoadInfo::SEC_COOKIES_SAME_ORIGIN) {
+  if (cookiePolicy == nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN) {
     // We shouldn't have the SEC_COOKIES_SAME_ORIGIN flag for top level loads
     MOZ_ASSERT(loadInfo->GetExternalContentPolicyType() !=
                ExtContentPolicy::TYPE_DOCUMENT);
@@ -1591,7 +1594,7 @@ nsresult nsContentSecurityManager::CheckChannel(nsIChannel* aChannel) {
     if (NS_FAILED(rv)) {
       AddLoadFlags(aChannel, nsIRequest::LOAD_ANONYMOUS);
     }
-  } else if (cookiePolicy == nsILoadInfo::SEC_COOKIES_OMIT) {
+  } else if (cookiePolicy == nsILoadInfo153::SEC_COOKIES_OMIT) {
     AddLoadFlags(aChannel, nsIRequest::LOAD_ANONYMOUS);
   }
 
@@ -1602,7 +1605,7 @@ nsresult nsContentSecurityManager::CheckChannel(nsIChannel* aChannel) {
   nsSecurityFlags securityMode = loadInfo->GetSecurityMode();
 
   // CORS mode is handled by nsCORSListenerProxy
-  if (securityMode == nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
+  if (securityMode == nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
     if (NS_HasBeenCrossOrigin(aChannel)) {
       loadInfo->MaybeIncreaseTainting(LoadTainting::CORS);
     }
@@ -1620,16 +1623,16 @@ nsresult nsContentSecurityManager::CheckChannel(nsIChannel* aChannel) {
 
   // if none of the REQUIRE_SAME_ORIGIN flags are set, then SOP does not apply
   if ((securityMode ==
-       nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT) ||
-      (securityMode == nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED)) {
+       nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT) ||
+      (securityMode == nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED)) {
     rv = DoSOPChecks(uri, loadInfo, aChannel);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   if ((securityMode ==
-       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) ||
+       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) ||
       (securityMode ==
-       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL)) {
+       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL)) {
     if (NS_HasBeenCrossOrigin(aChannel)) {
       NS_ENSURE_FALSE(loadInfo->GetDontFollowRedirects(), NS_ERROR_DOM_BAD_URI);
       loadInfo->MaybeIncreaseTainting(LoadTainting::Opaque);
@@ -1651,7 +1654,7 @@ nsresult nsContentSecurityManager::CheckChannel(nsIChannel* aChannel) {
 // https://fetch.spec.whatwg.org/#ref-for-cross-origin-embedder-policy-allows-credentials
 bool nsContentSecurityManager::CrossOriginEmbedderPolicyAllowsCredentials(
     nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   // 1. If request’s mode is not "no-cors", then return true.
   //
@@ -1668,16 +1671,16 @@ bool nsContentSecurityManager::CrossOriginEmbedderPolicyAllowsCredentials(
   }
 
   if (loadInfo->GetSecurityMode() !=
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
       loadInfo->GetSecurityMode() !=
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) {
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) {
     return true;
   }
 
   // If request’s client’s policy container’s embedder policy’s value is not
   // "credentialless", then return true.
   if (loadInfo->GetLoadingEmbedderPolicy() !=
-      nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS) {
+      nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS) {
     return true;
   }
 
@@ -1701,11 +1704,11 @@ bool nsContentSecurityManager::CrossOriginEmbedderPolicyAllowsCredentials(
 // https://fetch.spec.whatwg.org/#serializing-a-request-origin
 void nsContentSecurityManager::GetSerializedOrigin(
     nsIPrincipal* aOrigin, nsIPrincipal* aResourceOrigin,
-    nsACString& aSerializedOrigin, nsILoadInfo* aLoadInfo) {
+    nsACString& aSerializedOrigin, nsILoadInfo153* aLoadInfo) {
   // The following for loop performs the
   // https://fetch.spec.whatwg.org/#ref-for-concept-request-tainted-origin
   nsCOMPtr<nsIPrincipal> lastOrigin;
-  for (nsIRedirectHistoryEntry* entry : aLoadInfo->RedirectChain()) {
+  for (nsIRedirectHistoryEntry* entry : aLoadInfo->RedirectChain153()) {
     if (!lastOrigin) {
       entry->GetPrincipal(getter_AddRefs(lastOrigin));
       continue;
@@ -1742,9 +1745,9 @@ void nsContentSecurityManager::GetSerializedOrigin(
 
 // https://html.spec.whatwg.org/multipage/browsers.html#compatible-with-cross-origin-isolation
 bool nsContentSecurityManager::IsCompatibleWithCrossOriginIsolation(
-    nsILoadInfo::CrossOriginEmbedderPolicy aPolicy) {
-  return aPolicy == nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS ||
-         aPolicy == nsILoadInfo::EMBEDDER_POLICY_REQUIRE_CORP;
+    nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy) {
+  return aPolicy == nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS ||
+         aPolicy == nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP;
 }
 
 // ==== nsIContentSecurityManager implementation =====
@@ -1753,17 +1756,18 @@ NS_IMETHODIMP
 nsContentSecurityManager::PerformSecurityCheck(
     nsIChannel* aChannel, nsIStreamListener* aStreamListener,
     nsIStreamListener** outStreamListener) {
-  nsCOMPtr<nsIStreamListener> inAndOutListener = aStreamListener;
+  nsCOMPtr<nsIStreamListener153> inAndOutListener =
+      NS_StreamListener153(aStreamListener);
   nsresult rv = doContentSecurityCheck(aChannel, inAndOutListener);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  inAndOutListener.forget(outStreamListener);
+  *outStreamListener = NS_StreamListener52(inAndOutListener).take();
   return NS_OK;
 }
 
 nsresult nsContentSecurityManager::CheckForIncoherentResultPrincipal(
     nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType contentPolicyType =
       loadInfo->GetExternalContentPolicyType();
   if (contentPolicyType != ExtContentPolicyType::TYPE_DOCUMENT &&
@@ -1802,7 +1806,7 @@ nsresult nsContentSecurityManager::CheckForIncoherentResultPrincipal(
   aChannel->GetURI(getter_AddRefs(channelURI));
   NS_ENSURE_STATE(channelURI);
 
-  if (channelURI->SchemeIs("data") && !result->GetIsNullPrincipal()) {
+  if (NS_URISchemeIs(channelURI, "data") && !result->GetIsNullPrincipal()) {
     // Carve out for `ExtensionPolicyService::GetGeneratedBackgroundPageUrl`:
     if (!BasePrincipal::Cast(result)->AddonPolicy()) {
       MOZ_ASSERT_UNREACHABLE("data URI with a non-null principal");

@@ -8,6 +8,7 @@
 #include "js/CompilationAndEvaluation.h"
 #include "js/Wrapper.h"
 #include "jsapi.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/CycleCollectedJSContext.h"
 #include "mozilla/ErrorResult.h"
@@ -107,7 +108,7 @@ nsresult JSURLInputStream::Init(nsIURI* uri) {
   NS_ENSURE_ARG_POINTER(uri);
 
   // Get the script string to evaluate...
-  nsresult rv = uri->GetPathQueryRef(mScript);
+  nsresult rv = NS_URI153(uri)->GetPathQueryRef(mScript);
   if (NS_FAILED(rv)) return rv;
 
   // Get the url.
@@ -250,7 +251,7 @@ nsresult JSURLInputStream::EvaluateScript(
     // script at all.
     return NS_ERROR_DOM_RETVAL_UNDEFINED;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   loadInfo->SetResultPrincipalURI(docURI);
 
 #ifdef DEBUG
@@ -475,6 +476,8 @@ nsresult JSURLInputStream::EvaluateScript(
 ////////////////////////////////////////////////////////////////////////////////
 
 class nsJSChannel : public nsIChannel,
+                    public nsIChannel153,
+                    public nsIStreamListener153,
                     public nsIStreamListener,
                     public nsIScriptChannel,
                     public nsIPropertyBag2 {
@@ -482,15 +485,17 @@ class nsJSChannel : public nsIChannel,
   nsJSChannel();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSISCRIPTCHANNEL
   NS_FORWARD_SAFE_NSIPROPERTYBAG(mPropertyBag)
   NS_FORWARD_SAFE_NSIPROPERTYBAG2(mPropertyBag)
 
-  nsresult Init(nsIURI* aURI, nsILoadInfo* aLoadInfo);
+  nsresult Init(nsIURI* aURI, nsILoadInfo153* aLoadInfo);
 
   // Actually evaluate the script.
   void EvaluateScript();
@@ -505,8 +510,9 @@ class nsJSChannel : public nsIChannel,
   void CleanupStrongRefs();
 
   nsCOMPtr<nsIChannel> mStreamChannel;
+  nsCOMPtr<nsIChannel153> mStreamChannel153;
   nsCOMPtr<nsIPropertyBag2> mPropertyBag;
-  nsCOMPtr<nsIStreamListener> mListener;              // Our final listener
+  nsCOMPtr<nsIStreamListener153> mListener;              // Our final listener
   nsCOMPtr<nsPIDOMWindowInner> mOriginalInnerWindow;  // The inner window our
                                                       // load started against.
   // If we blocked onload on a document in AsyncOpen, this is the document we
@@ -552,7 +558,7 @@ nsresult nsJSChannel::StopAll() {
   return rv;
 }
 
-nsresult nsJSChannel::Init(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
+nsresult nsJSChannel::Init(nsIURI* aURI, nsILoadInfo153* aLoadInfo) {
   RefPtr<nsJSURI> jsURI;
   nsresult rv = aURI->QueryInterface(kJSURICID, getter_AddRefs(jsURI));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -573,6 +579,7 @@ nsresult nsJSChannel::Init(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
   rv = mJSURIStream->Init(aURI);
   if (NS_SUCCEEDED(rv)) {
     mStreamChannel = channel;
+    mStreamChannel153 = do_QueryInterface(channel);
     mPropertyBag = do_QueryInterface(channel);
     nsCOMPtr<nsIWritablePropertyBag2> writableBag = do_QueryInterface(channel);
     if (writableBag && jsURI->GetBaseURI()) {
@@ -592,9 +599,10 @@ nsJSChannel::GetIsDocument(bool* aIsDocument) {
 // nsISupports implementation...
 //
 
-NS_IMPL_ISUPPORTS(nsJSChannel, nsIChannel, nsIRequest, nsIRequestObserver,
-                  nsIStreamListener, nsIScriptChannel, nsIPropertyBag,
-                  nsIPropertyBag2)
+NS_IMPL_ISUPPORTS(nsJSChannel, nsIChannel, nsIRequest, nsIRequestObserver153,
+                  nsIStreamListener153, nsIScriptChannel, nsIPropertyBag,
+                  nsIPropertyBag2, nsIChannel153, nsIRequest153,
+                  nsIStreamListener, nsIRequestObserver)
 
 //
 // nsIRequest implementation...
@@ -679,7 +687,7 @@ nsJSChannel::GetURI(nsIURI** aURI) { return mStreamChannel->GetURI(aURI); }
 
 NS_IMETHODIMP
 nsJSChannel::Open(nsIInputStream** aStream) {
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -694,17 +702,17 @@ nsJSChannel::Open(nsIInputStream** aStream) {
 }
 
 NS_IMETHODIMP
-nsJSChannel::AsyncOpen(nsIStreamListener* aListener) {
+nsJSChannel::AsyncOpen(nsIStreamListener153* aListener) {
   NS_ENSURE_ARG(aListener);
 
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
 
 #ifdef DEBUG
   {
-    nsCOMPtr<nsILoadInfo> loadInfo = nsIChannel::LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = nsIChannel153::LoadInfo();
     MOZ_ASSERT(!loadInfo || loadInfo->GetSecurityMode() == 0 ||
                    loadInfo->GetInitialSecurityCheckDone(),
                "security flags in loadInfo but asyncOpen() not called");
@@ -916,7 +924,7 @@ void nsJSChannel::EvaluateScript() {
     return;
   }
 
-  mStatus = mStreamChannel->AsyncOpen(this);
+  mStatus = NS_AsyncOpen153(mStreamChannel, this);
   if (NS_SUCCEEDED(mStatus)) {
     // mStreamChannel will call OnStartRequest and OnStopRequest on
     // us, so we'll be sure to call them on our listener.
@@ -940,7 +948,7 @@ void nsJSChannel::EvaluateScript() {
 }
 
 void nsJSChannel::NotifyListener() {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   listener->OnStartRequest(this);
   listener->OnStopRequest(this, mStatus);
 
@@ -1009,12 +1017,12 @@ nsJSChannel::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-nsJSChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsJSChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsJSChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsJSChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -1061,26 +1069,26 @@ nsJSChannel::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-nsJSChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
-  return mStreamChannel->GetLoadInfo(aLoadInfo);
+nsJSChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
+  return mStreamChannel153->GetLoadInfo(aLoadInfo);
 }
 
 NS_IMETHODIMP
-nsJSChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+nsJSChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
-  return mStreamChannel->SetLoadInfo(aLoadInfo);
+  return mStreamChannel153->SetLoadInfo(aLoadInfo);
 }
 
 NS_IMETHODIMP
 nsJSChannel::GetParentProcessChannelHandle(
     mozilla::dom::ParentProcessChannelHandle** aValue) {
-  return mStreamChannel->GetParentProcessChannelHandle(aValue);
+  return mStreamChannel153->GetParentProcessChannelHandle(aValue);
 }
 
 NS_IMETHODIMP
 nsJSChannel::SetParentProcessChannelHandle(
     mozilla::dom::ParentProcessChannelHandle* aValue) {
-  return mStreamChannel->SetParentProcessChannelHandle(aValue);
+  return mStreamChannel153->SetParentProcessChannelHandle(aValue);
 }
 
 NS_IMETHODIMP
@@ -1095,7 +1103,7 @@ nsJSChannel::SetNotificationCallbacks(nsIInterfaceRequestor* aCallbacks) {
 
 NS_IMETHODIMP
 nsJSChannel::GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) {
-  return mStreamChannel->GetSecurityInfo(aSecurityInfo);
+  return mStreamChannel153->GetSecurityInfo(aSecurityInfo);
 }
 
 NS_IMETHODIMP
@@ -1162,7 +1170,7 @@ NS_IMETHODIMP
 nsJSChannel::OnStartRequest(nsIRequest* aRequest) {
   NS_ENSURE_TRUE(aRequest == mStreamChannel, NS_ERROR_UNEXPECTED);
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(this);
 }
 
@@ -1171,7 +1179,7 @@ nsJSChannel::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* aInputStream,
                              uint64_t aOffset, uint32_t aCount) {
   NS_ENSURE_TRUE(aRequest == mStreamChannel, NS_ERROR_UNEXPECTED);
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(this, aInputStream, aOffset, aCount);
 }
 
@@ -1179,7 +1187,7 @@ NS_IMETHODIMP
 nsJSChannel::OnStopRequest(nsIRequest* aRequest, nsresult aStatus) {
   NS_ENSURE_TRUE(aRequest == mStreamChannel, NS_ERROR_UNEXPECTED);
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
 
   CleanupStrongRefs();
 
@@ -1246,7 +1254,10 @@ nsJSProtocolHandler::nsJSProtocolHandler() = default;
 
 nsJSProtocolHandler::~nsJSProtocolHandler() = default;
 
-NS_IMPL_ISUPPORTS(nsJSProtocolHandler, nsIProtocolHandler)
+NS_IMPL_ISUPPORTS(nsJSProtocolHandler, nsIProtocolHandler,
+                  nsIProtocolHandler153)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsJSProtocolHandler)
 
 /* static */ nsresult nsJSProtocolHandler::EnsureUTF8Spec(
     const nsCString& aSpec, const char* aCharset, nsACString& aUTF8Spec) {
@@ -1329,8 +1340,9 @@ nsJSProtocolHandler::GetScheme(nsACString& result) {
 }
 
 NS_IMETHODIMP
-nsJSProtocolHandler::NewChannel(nsIURI* uri, nsILoadInfo* aLoadInfo,
+nsJSProtocolHandler::NewChannel(nsIURI* uri, nsILoadInfo* aLoadInfo52,
                                 nsIChannel** result) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   nsresult rv;
 
   NS_ENSURE_ARG_POINTER(uri);
@@ -1363,8 +1375,8 @@ NS_IMPL_ADDREF_INHERITED(nsJSURI, mozilla::net::nsSimpleURI)
 NS_IMPL_RELEASE_INHERITED(nsJSURI, mozilla::net::nsSimpleURI)
 
 NS_IMPL_CLASSINFO(nsJSURI, nullptr, nsIClassInfo::THREADSAFE, NS_JSURI_CID);
-// Empty CI getter. We only need nsIClassInfo for Serialization
-NS_IMPL_CI_INTERFACE_GETTER0(nsJSURI)
+NS_IMPL_CI_INTERFACE_GETTER(nsJSURI, nsIURI, nsIURIWithQuery, nsIMutable,
+                            nsIURI153)
 
 NS_INTERFACE_MAP_BEGIN(nsJSURI)
   if (aIID.Equals(NS_GET_IID(nsSimpleURI))) {

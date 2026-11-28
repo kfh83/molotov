@@ -30,12 +30,15 @@ class nsHttpConnectionInfo;
 class HttpTransactionParent final : public PHttpTransactionParent,
                                     public HttpTransactionShell,
                                     public nsIRequest,
-                                    public nsIThreadRetargetableRequest {
+                                    public nsIRequest153,
+                                    public nsIThreadRetargetableRequest,
+                                    public nsIThreadRetargetableRequest153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_HTTPTRANSACTIONSHELL
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
   NS_INLINE_DECL_STATIC_IID(HTTP_TRANSACTION_PARENT_IID)
 
   explicit HttpTransactionParent(bool aIsDocumentLoad);
@@ -53,7 +56,7 @@ class HttpTransactionParent final : public PHttpTransactionParent,
       const nsIRequest153::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
       const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
       const HttpConnectionInfoCloneArgs& aArgs,
-      const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace);
+      const nsILoadInfo153::IPAddressSpace& aTargetIPAddressSpace);
   mozilla::ipc::IPCResult RecvOnTransportStatus(
       const nsresult& aStatus, const int64_t& aProgress,
       const int64_t& aProgressMax,
@@ -112,7 +115,7 @@ class HttpTransactionParent final : public PHttpTransactionParent,
       const nsIRequest153::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
       const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
       nsHttpConnectionInfo* aConnInfo,
-      const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace);
+      const nsILoadInfo153::IPAddressSpace& aTargetIPAddressSpace);
   void DoOnDataAvailable(const nsCString& aData, const uint64_t& aOffset,
                          const TimeStamp& aOnDataAvailableStartTime);
   void DoOnStopRequest(
@@ -129,7 +132,7 @@ class HttpTransactionParent final : public PHttpTransactionParent,
   void HandleAsyncAbort();
 
   nsCOMPtr<nsITransportEventSink> mEventsink;
-  nsCOMPtr<nsIStreamListener> mChannel;
+  nsCOMPtr<nsIStreamListener153> mChannel;
   nsCOMPtr<nsISerialEventTarget> mTargetThread
       MOZ_GUARDED_BY(mEventTargetMutex);
   nsCOMPtr<nsISerialEventTarget> mODATarget MOZ_GUARDED_BY(mEventTargetMutex);
@@ -166,8 +169,8 @@ class HttpTransactionParent final : public PHttpTransactionParent,
 
   NetAddr mSelfAddr;
   NetAddr mPeerAddr;
-  nsILoadInfo::IPAddressSpace mTargetIPAddressSpace{
-      nsILoadInfo::IPAddressSpace::Unknown};
+  nsILoadInfo153::IPAddressSpace mTargetIPAddressSpace{
+      nsILoadInfo153::IPAddressSpace::Unknown};
   TimingStruct mTimings;
   TimeStamp mDomainLookupStart;
   TimeStamp mDomainLookupEnd;

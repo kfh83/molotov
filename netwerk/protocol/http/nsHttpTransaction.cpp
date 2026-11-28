@@ -131,7 +131,7 @@ void nsHttpTransaction::ResumeReading() {
 
 bool nsHttpTransaction::EligibleForThrottling() const {
   return (mClassOfServiceFlags &
-          (nsIClassOfService::Throttleable | nsIClassOfService::DontThrottle |
+          (nsIClassOfService::Throttleable | nsIClassOfService153::DontThrottle |
            nsIClassOfService::Leader | nsIClassOfService::Unblocked)) ==
          nsIClassOfService::Throttleable;
 }
@@ -194,7 +194,7 @@ nsresult nsHttpTransaction::Init(
     nsIRequestContext* requestContext, ClassOfService classOfService,
     uint32_t initialRwin, bool responseTimeoutEnabled, uint64_t channelId,
     TransactionObserverFunc&& transactionObserver,
-    nsILoadInfo::IPAddressSpace aParentIpAddressSpace,
+    nsILoadInfo153::IPAddressSpace aParentIpAddressSpace,
     const struct LNAPerms& aLnaPermissionStatus) {
   nsresult rv;
 
@@ -493,7 +493,7 @@ void nsHttpTransaction::MaybeStartHttp3BackupTimer() {
   }
 }
 
-nsresult nsHttpTransaction::AsyncRead(nsIStreamListener* listener,
+nsresult nsHttpTransaction::AsyncRead(nsIStreamListener153* listener,
                                       nsIRequest** pump) {
   RefPtr<nsInputStreamPump> transactionPump;
   nsresult rv =
@@ -977,7 +977,7 @@ nsresult nsHttpTransaction::WritePipeSegment(nsIOutputStream* stream,
 }
 
 bool nsHttpTransaction::ShouldThrottle() {
-  if (mClassOfServiceFlags & nsIClassOfService::DontThrottle) {
+  if (mClassOfServiceFlags & nsIClassOfService153::DontThrottle) {
     // We deliberately don't touch the throttling window here since
     // DontThrottle requests are expected to be long-standing media
     // streams and would just unnecessarily block running downloads.
@@ -4085,8 +4085,8 @@ void nsHttpTransaction::RemoveConnection() {
   mConnection = nullptr;
 }
 
-nsILoadInfo::IPAddressSpace nsHttpTransaction::GetTargetIPAddressSpace() {
-  nsILoadInfo::IPAddressSpace retVal;
+nsILoadInfo153::IPAddressSpace nsHttpTransaction::GetTargetIPAddressSpace() {
+  nsILoadInfo153::IPAddressSpace retVal;
   {
     MutexAutoLock lock(mLock);
     retVal = mTargetIpAddressSpace;
@@ -4096,7 +4096,7 @@ nsILoadInfo::IPAddressSpace nsHttpTransaction::GetTargetIPAddressSpace() {
 }
 
 bool nsHttpTransaction::AllowedToConnectToIpAddressSpace(
-    nsILoadInfo::IPAddressSpace aTargetIpAddressSpace) {
+    nsILoadInfo153::IPAddressSpace aTargetIpAddressSpace) {
   // skip checks if LNA feature is disabled
 
   if (!StaticPrefs::network_lna_enabled()) {
@@ -4124,7 +4124,7 @@ bool nsHttpTransaction::AllowedToConnectToIpAddressSpace(
   // permission prompts
   {
     mozilla::MutexAutoLock lock(mLock);
-    if (mTargetIpAddressSpace == nsILoadInfo::Unknown) {
+    if (mTargetIpAddressSpace == nsILoadInfo153::Unknown) {
       mTargetIpAddressSpace = aTargetIpAddressSpace;
     }
   }
@@ -4142,29 +4142,29 @@ bool nsHttpTransaction::AllowedToConnectToIpAddressSpace(
 
   // Skip LNA checks for private network to localhost if preference is enabled
   if (StaticPrefs::network_lna_local_network_to_localhost_skip_checks() &&
-      mParentIPAddressSpace == nsILoadInfo::IPAddressSpace::Private &&
-      aTargetIpAddressSpace == nsILoadInfo::IPAddressSpace::Local) {
+      mParentIPAddressSpace == nsILoadInfo153::IPAddressSpace::Private &&
+      aTargetIpAddressSpace == nsILoadInfo153::IPAddressSpace::Local) {
     return true;  // Allow private->localhost access
   }
 
   if (mozilla::net::IsLocalOrPrivateNetworkAccess(mParentIPAddressSpace,
                                                   aTargetIpAddressSpace)) {
-    if (aTargetIpAddressSpace == nsILoadInfo::IPAddressSpace::Local &&
+    if (aTargetIpAddressSpace == nsILoadInfo153::IPAddressSpace::Local &&
         mLnaPermissionStatus.mLocalHostPermission == LNAPermission::Denied) {
       return false;
     }
 
-    if (aTargetIpAddressSpace == nsILoadInfo::IPAddressSpace::Private &&
+    if (aTargetIpAddressSpace == nsILoadInfo153::IPAddressSpace::Private &&
         mLnaPermissionStatus.mLocalNetworkPermission == LNAPermission::Denied) {
       return false;
     }
 
     if ((StaticPrefs::network_lna_blocking() ||
          StaticPrefs::network_lna_block_trackers()) &&
-        ((aTargetIpAddressSpace == nsILoadInfo::IPAddressSpace::Local &&
+        ((aTargetIpAddressSpace == nsILoadInfo153::IPAddressSpace::Local &&
           mLnaPermissionStatus.mLocalHostPermission ==
               LNAPermission::Pending) ||
-         (aTargetIpAddressSpace == nsILoadInfo::IPAddressSpace::Private &&
+         (aTargetIpAddressSpace == nsILoadInfo153::IPAddressSpace::Private &&
           mLnaPermissionStatus.mLocalNetworkPermission ==
               LNAPermission::Pending))) {
       // If LNA prompts are enabled or tracker blocking is enabled we disallow

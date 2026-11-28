@@ -17,6 +17,7 @@
 #include "nsIUploadChannel2.h"
 
 #include "nsComponentManagerUtils.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsNetUtil.h"
 #include "nsStreamUtils.h"
 #include "nsStringStream.h"
@@ -25,7 +26,8 @@
 using namespace mozilla;
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(nsPingListener, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsPingListener, nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver)
 
 //*****************************************************************************
 // <a ping> support
@@ -96,8 +98,8 @@ static void SendPing(void* aClosure, nsIContent* aContent, nsIURI* aURI,
   nsCOMPtr<nsIChannel> chan;
   NS_NewChannel(getter_AddRefs(chan), aURI, doc,
                 info->requireSameHost
-                    ? nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
-                    : nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                    ? nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
+                    : nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                 nsIContentPolicy::TYPE_PING,
                 nullptr,                  // PerformanceStorage
                 nullptr,                  // aLoadGroup
@@ -113,7 +115,7 @@ static void SendPing(void* aClosure, nsIContent* aContent, nsIURI* aURI,
   // it from Safe Browsing.
   chan->SetLoadFlags(nsIRequest::INHIBIT_CACHING);
 
-  nsCOMPtr<nsIHttpChannel> httpChan = do_QueryInterface(chan);
+  nsCOMPtr<nsIHttpChannel153> httpChan = do_QueryInterface(chan);
   if (!httpChan) {
     return;
   }
@@ -154,7 +156,7 @@ static void SendPing(void* aClosure, nsIContent* aContent, nsIURI* aURI,
   if (sm && info->referrerInfo) {
     nsCOMPtr<nsIURI> referrer = info->referrerInfo->GetOriginalReferrer();
     bool referrerIsSecure = false;
-    uint32_t flags = nsIProtocolHandler::URI_IS_POTENTIALLY_TRUSTWORTHY;
+    uint32_t flags = nsIProtocolHandler153::URI_IS_POTENTIALLY_TRUSTWORTHY;
     if (referrer) {
       rv = NS_URIChainHasFlags(referrer, flags, &referrerIsSecure);
     }
@@ -219,7 +221,7 @@ static void SendPing(void* aClosure, nsIContent* aContent, nsIURI* aURI,
   chan->SetLoadGroup(loadGroup);
 
   RefPtr pingListener = MakeRefPtr<nsPingListener>();
-  chan->AsyncOpen(pingListener);
+  NS_AsyncOpen153(chan, pingListener);
 
   // Even if AsyncOpen failed, we still count this as a successful ping.  It's
   // possible that AsyncOpen may have failed after triggering some background
@@ -281,7 +283,7 @@ static void ForEachPing(nsIContent* aContent, ForEachPingCallback aCallback,
       continue;
     }
     // Explicitly not allow loading data: URIs
-    if (!uri->SchemeIs("data")) {
+    if (!NS_URISchemeIs(uri, "data")) {
       aCallback(aClosure, aContent, uri, ios);
     }
   }

@@ -21,7 +21,7 @@ struct NetworkMarker {
       mozilla::TimeStamp aEnd, int64_t aID, const ProfilerString8View& aURI,
       const ProfilerString8View& aRequestMethod, NetworkLoadType aType,
       int32_t aPri, int64_t aCount,
-      nsICacheInfoChannel::CacheDisposition aCacheDisposition,
+      nsICacheInfoChannel153::CacheDisposition aCacheDisposition,
       bool aIsPrivateBrowsing, const net::TimingStruct& aTimings,
       const ProfilerString8View& aRedirectURI,
       const ProfilerString8View& aContentType, uint32_t aRedirectFlags,
@@ -138,19 +138,19 @@ struct NetworkMarker {
   }
 
   static Span<const char> GetCacheState(
-      nsICacheInfoChannel::CacheDisposition aCacheDisposition) {
+      nsICacheInfoChannel153::CacheDisposition aCacheDisposition) {
     switch (aCacheDisposition) {
-      case nsICacheInfoChannel::kCacheUnresolved:
+      case nsICacheInfoChannel153::kCacheUnresolved:
         return MakeStringSpan("Unresolved");
-      case nsICacheInfoChannel::kCacheHit:
+      case nsICacheInfoChannel153::kCacheHit:
         return MakeStringSpan("Hit");
-      case nsICacheInfoChannel::kCacheHitViaReval:
+      case nsICacheInfoChannel153::kCacheHitViaReval:
         return MakeStringSpan("HitViaReval");
-      case nsICacheInfoChannel::kCacheMissedViaReval:
+      case nsICacheInfoChannel153::kCacheMissedViaReval:
         return MakeStringSpan("MissedViaReval");
-      case nsICacheInfoChannel::kCacheMissed:
+      case nsICacheInfoChannel153::kCacheMissed:
         return MakeStringSpan("Missed");
-      case nsICacheInfoChannel::kCacheUnknown:
+      case nsICacheInfoChannel153::kCacheUnknown:
         return MakeStringSpan("");
       default:
         MOZ_ASSERT(false, "Unexpected CacheDisposition enum value.");
@@ -201,16 +201,16 @@ struct NetworkMarker {
     if (aClassOfServiceFlag & nsIClassOfService::UrgentStart) {
       aClassOfServiceStr.Append("UrgentStart | ");
     }
-    if (aClassOfServiceFlag & nsIClassOfService::DontThrottle) {
+    if (aClassOfServiceFlag & nsIClassOfService153::DontThrottle) {
       aClassOfServiceStr.Append("DontThrottle | ");
     }
-    if (aClassOfServiceFlag & nsIClassOfService::Tail) {
+    if (aClassOfServiceFlag & nsIClassOfService153::Tail) {
       aClassOfServiceStr.Append("Tail | ");
     }
-    if (aClassOfServiceFlag & nsIClassOfService::TailAllowed) {
+    if (aClassOfServiceFlag & nsIClassOfService153::TailAllowed) {
       aClassOfServiceStr.Append("TailAllowed | ");
     }
-    if (aClassOfServiceFlag & nsIClassOfService::TailForbidden) {
+    if (aClassOfServiceFlag & nsIClassOfService153::TailForbidden) {
       aClassOfServiceStr.Append("TailForbidden | ");
     }
 
@@ -235,7 +235,7 @@ template <>
 void EmitPerfettoTrackEvent<mozilla::net::NetworkMarker, mozilla::TimeStamp,
                             mozilla::TimeStamp, int64_t, nsAutoCStringN<2048>,
                             nsACString, mozilla::net::NetworkLoadType, int32_t,
-                            int64_t, nsICacheInfoChannel::CacheDisposition,
+                            int64_t, nsICacheInfoChannel153::CacheDisposition,
                             bool, mozilla::net::TimingStruct, nsAutoCString,
                             mozilla::ProfilerString8View, uint32_t, uint64_t>(
     const mozilla::ProfilerString8View& aName,
@@ -246,7 +246,7 @@ void EmitPerfettoTrackEvent<mozilla::net::NetworkMarker, mozilla::TimeStamp,
     const nsAutoCStringN<2048>& aURI, const nsACString& aRequestMethod,
     const mozilla::net::NetworkLoadType& aType, const int32_t& aPri,
     const int64_t& aCount,
-    const nsICacheInfoChannel::CacheDisposition& aCacheDisposition,
+    const nsICacheInfoChannel153::CacheDisposition& aCacheDisposition,
     const bool& aIsPrivateBrowsing, const mozilla::net::TimingStruct& aTimings,
     const nsAutoCString& aRedirectURI,
     const mozilla::ProfilerString8View& aContentType,
@@ -397,7 +397,7 @@ void profiler_add_network_marker(
     nsIURI* aURI, const nsACString& aRequestMethod, int32_t aPriority,
     uint64_t aChannelId, NetworkLoadType aType, mozilla::TimeStamp aStart,
     mozilla::TimeStamp aEnd, int64_t aCount,
-    nsICacheInfoChannel::CacheDisposition aCacheDisposition,
+    nsICacheInfoChannel153::CacheDisposition aCacheDisposition,
     uint64_t aInnerWindowID, bool aIsPrivateBrowsing,
     nsIClassOfService* aClassOfService, nsresult aRequestStatus,
     const mozilla::net::TimingStruct* aTimings,
@@ -432,7 +432,10 @@ void profiler_add_network_marker(
   bool classOfServiceIncremental = false;
   if (aClassOfService) {
     aClassOfService->GetClassFlags(&classOfServiceFlags);
-    aClassOfService->GetIncremental(&classOfServiceIncremental);
+    if (nsCOMPtr<nsIClassOfService153> cos153 =
+            do_QueryInterface(aClassOfService)) {
+      cos153->GetIncremental(&classOfServiceIncremental);
+    }
   }
 
   profiler_add_marker(

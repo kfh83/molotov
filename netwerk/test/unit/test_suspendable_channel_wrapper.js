@@ -51,6 +51,12 @@ class MockChannel {
   }
   set loadInfo(_val) {}
 
+  // nsIChannel153's loadInfo, which native callers use.
+  get loadInfo153() {
+    return null;
+  }
+  set loadInfo153(_val) {}
+
   open() {
     throw Components.Exception(
       `${this.constructor.name}.open not implemented`,
@@ -58,8 +64,8 @@ class MockChannel {
     );
   }
 
-  asyncOpen(observer) {
-    observer.onStartRequest(this, null);
+  asyncOpen153(observer) {
+    observer.onStartRequest153(this);
   }
 
   asyncRead(listener, ctxt) {
@@ -91,6 +97,8 @@ class MockChannel {
   QueryInterface = ChromeUtils.generateQI([
     "nsIChannel",
     "nsIRequest",
+    "nsIChannel153",
+    "nsIRequest153",
     // We obviously don't implement nsIRegion here, but we want to test that we
     // can QI down to whatever the inner channel implements.
     "nsIRegion",
@@ -102,10 +110,10 @@ class MockChannel {
  * passing into methods that expect one of these.
  */
 class FakeStreamListener {
-  onStartRequest(_request) {}
-  onDataAvailable(_request, _stream, _offset, _count) {}
-  onStopRequest(_request, _status) {}
-  QueryInterface = ChromeUtils.generateQI(["nsIStreamListener"]);
+  onStartRequest153(_request) {}
+  onDataAvailable153(_request, _stream, _offset, _count) {}
+  onStopRequest153(_request, _status) {}
+  QueryInterface = ChromeUtils.generateQI(["nsIStreamListener153"]);
 }
 
 /**
@@ -125,7 +133,7 @@ add_task(async function test_no_asyncOpen_inner() {
   suspendedChannel.suspend();
 
   let fakeStreamListener = new FakeStreamListener();
-  suspendedChannel.asyncOpen(fakeStreamListener);
+  suspendedChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(fakeStreamListener);
   Assert.ok(innerChannel.asyncOpen153.notCalled, "asyncOpen not called on inner");
   Assert.ok(suspendedChannel.isPending(), "suspended channel is pending");
   suspendedChannel.resume();
@@ -170,7 +178,7 @@ add_task(async function test_forwarding() {
   suspendedChannel.loadGroup = null;
   Assert.ok(loadGroupSpy.set.calledOnce, "loadGroup was set on inner");
 
-  let loadInfoSpy = sandbox.spy(innerChannel, "loadInfo", ["get", "set"]);
+  let loadInfoSpy = sandbox.spy(innerChannel, "loadInfo153", ["get", "set"]);
   suspendedChannel.loadInfo;
   Assert.ok(loadInfoSpy.get.calledOnce, "loadInfo was retreived from inner");
   suspendedChannel.loadInfo = null;
@@ -218,7 +226,7 @@ add_task(async function test_no_asyncOpen_on_resume() {
   Assert.ok(innerChannel.asyncOpen153.notCalled, "asyncOpen not called on inner");
 
   let fakeStreamListener = new FakeStreamListener();
-  suspendedChannel.asyncOpen(fakeStreamListener);
+  suspendedChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(fakeStreamListener);
   Assert.ok(innerChannel.asyncOpen153.calledOnce, "asyncOpen called on inner");
 
   sandbox.restore();

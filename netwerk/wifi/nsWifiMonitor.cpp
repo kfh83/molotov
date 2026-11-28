@@ -49,7 +49,8 @@ using namespace mozilla;
 LazyLogModule gWifiMonitorLog("WifiMonitor");
 #define LOG(args) MOZ_LOG(gWifiMonitorLog, mozilla::LogLevel::Debug, args)
 
-NS_IMPL_ISUPPORTS(nsWifiMonitor, nsIObserver, nsIWifiMonitor)
+NS_IMPL_ISUPPORTS(nsWifiMonitor, nsIObserver, nsIWifiMonitor,
+                  nsIWifiMonitor153)
 
 // Main thread only.
 static uint64_t sNextPollingIndex = 1;
@@ -79,7 +80,7 @@ static bool ShouldPollForNetworkType(const char16_t* aLinkType) {
 // Enum value version.
 static bool ShouldPollForNetworkType(uint32_t aLinkType) {
   return aLinkType == nsINetworkLinkService::LINK_TYPE_WIMAX ||
-         aLinkType == nsINetworkLinkService::LINK_TYPE_MOBILE ||
+         aLinkType == nsINetworkLinkService153::LINK_TYPE_MOBILE ||
          aLinkType == nsINetworkLinkService::LINK_TYPE_UNKNOWN;
 }
 
@@ -183,6 +184,10 @@ void nsWifiMonitor::EnsureWifiScanner() {
   mWifiScanner = MakeUnique<mozilla::WifiScannerImpl>();
 }
 
+NS_IMETHODIMP nsWifiMonitor::StartWatching(nsIWifiListener* aListener) {
+  return StartWatching(aListener, false);
+}
+
 NS_IMETHODIMP nsWifiMonitor::StartWatching(nsIWifiListener* aListener,
                                            bool aForcePolling) {
   LOG(("nsWifiMonitor::StartWatching %p | listener %p | mPollingId %" PRIu64
@@ -221,9 +226,10 @@ NS_IMETHODIMP nsWifiMonitor::StopWatching(nsIWifiListener* aListener) {
     return NS_ERROR_NULL_POINTER;
   }
 
+  // As in Firefox 52, removing a listener that is not watching is a no-op.
   auto maybeData = mListeners.MaybeGet(aListener);
   if (!maybeData) {
-    return NS_ERROR_INVALID_ARG;
+    return NS_OK;
   }
 
   if (maybeData->mShouldPoll) {
@@ -398,7 +404,20 @@ nsresult nsWifiMonitor::CallWifiListeners(
       [&](nsIWifiListener* aListener, WifiListenerData& aListenerData) {
         if (!aListenerData.mHasSentData || aAccessPointsChanged) {
           aListenerData.mHasSentData = true;
-          aListener->OnChange(aAccessPoints);
+          // Listeners implementing nsIWifiListener153 get the Array form;
+          // 52 listeners get the counted array.
+          if (nsCOMPtr<nsIWifiListener153> listener153 =
+                  do_QueryInterface(aListener)) {
+            listener153->OnChange(aAccessPoints);
+          } else {
+            nsTArray<nsIWifiAccessPoint*> accessPoints(
+                aAccessPoints.Length());
+            for (const auto& accessPoint : aAccessPoints) {
+              accessPoints.AppendElement(accessPoint.get());
+            }
+            aListener->OnChange(accessPoints.Elements(),
+                                accessPoints.Length());
+          }
         }
       });
 }

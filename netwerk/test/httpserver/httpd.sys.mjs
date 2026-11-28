@@ -187,12 +187,12 @@ const ServerSocket = CC(
 );
 const ServerSocketIPv6 = CC(
   "@mozilla.org/network/server-socket;1",
-  "nsIServerSocket",
+  "nsIServerSocket153",
   "initIPv6"
 );
 const ServerSocketDualStack = CC(
   "@mozilla.org/network/server-socket;1",
-  "nsIServerSocket",
+  "nsIServerSocket153",
   "initDualStack"
 );
 const ScriptableInputStream = CC(

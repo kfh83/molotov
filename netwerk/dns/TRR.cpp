@@ -47,7 +47,8 @@
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS_INHERITED(TRR, Runnable, nsIStreamListener, nsITimerCallback,
+NS_IMPL_ISUPPORTS_INHERITED(TRR, Runnable, nsIStreamListener153,
+                            nsIRequestObserver153, nsITimerCallback,
                             nsIRunnablePriority, nsIRunnablePriority153)
 
 NS_IMETHODIMP
@@ -175,7 +176,7 @@ nsresult TRR::CreateQueryURI(nsIURI** aOutURI) {
 
 bool TRR::MaybeBlockRequest() {
   if (((mType == TRRTYPE_A) || (mType == TRRTYPE_AAAA)) &&
-      mRec->mEffectiveTRRMode != nsIRequest::TRR_ONLY_MODE) {
+      mRec->mEffectiveTRRMode != nsIRequest153::TRR_ONLY_MODE) {
     // let NS resolves skip the blocklist check
     // we also don't check the blocklist for TRR only requests
     MOZ_ASSERT(mRec);
@@ -262,7 +263,9 @@ nsresult TRR::SendHTTPRequest() {
     NS_ENSURE_SUCCESS(rv, rv);
 
     nsAutoCString query;
-    rv = dnsURI->GetQuery(query);
+    nsCOMPtr<nsIURI153> dnsURI153 = do_QueryInterface(dnsURI);
+    NS_ENSURE_TRUE(dnsURI153, NS_ERROR_UNEXPECTED);
+    rv = dnsURI153->GetQuery(query);
     if (NS_FAILED(rv)) {
       return rv;
     }
@@ -307,7 +310,7 @@ nsresult TRR::SendHTTPRequest() {
 
   auto loadFlags = nsIRequest::LOAD_ANONYMOUS | nsIRequest::INHIBIT_CACHING |
                    nsIRequest::LOAD_BYPASS_CACHE |
-                   nsIChannel::LOAD_BYPASS_URL_CLASSIFIER;
+                   nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER;
   if (mUseFreshConnection) {
     // Causes TRRServiceChannel to tell the connection manager
     // to clear out any connection with the current conn info.
@@ -322,7 +325,8 @@ nsresult TRR::SendHTTPRequest() {
   }
 
   // This connection should not use TRR
-  rv = httpChannel->SetTRRMode(nsIRequest::TRR_DISABLED_MODE);
+  nsCOMPtr<nsIHttpChannel153> httpChannel153 = do_QueryInterface(httpChannel);
+  rv = httpChannel153->SetTRRMode(nsIRequest153::TRR_DISABLED_MODE);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCString contentType(ContentType());
@@ -338,7 +342,8 @@ nsresult TRR::SendHTTPRequest() {
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
-  nsCOMPtr<nsIHttpChannelInternal> internalChannel = do_QueryInterface(channel);
+  nsCOMPtr<nsIHttpChannelInternal153> internalChannel =
+      do_QueryInterface(channel);
   if (!internalChannel) {
     return NS_ERROR_UNEXPECTED;
   }
@@ -398,7 +403,7 @@ nsresult TRR::SendHTTPRequest() {
     return rv;
   }
 
-  rv = httpChannel->AsyncOpen(this);
+  rv = httpChannel153->AsyncOpen(this);
   if (NS_FAILED(rv)) {
     return rv;
   }
@@ -525,7 +530,7 @@ void TRR::SaveAdditionalRecords(
     RefPtr<nsHostRecord> hostRecord;
     rv = mHostResolver->GetHostRecord(
         recordEntry.GetKey(), EmptyCString(),
-        nsIDNSService::RESOLVE_TYPE_DEFAULT, mRec->flags, AF_UNSPEC, mRec->pb,
+        nsIDNSService153::RESOLVE_TYPE_DEFAULT, mRec->flags, AF_UNSPEC, mRec->pb,
         mRec->originSuffix, getter_AddRefs(hostRecord));
     if (NS_FAILED(rv)) {
       LOG(("Failed to get host record for additional record %s",
@@ -544,7 +549,7 @@ void TRR::SaveAdditionalRecords(
     hostRecord->Reset();
     hostRecord->mResolving++;
     hostRecord->mEffectiveTRRMode =
-        static_cast<nsIRequest::TRRMode>(mRec->mEffectiveTRRMode);
+        static_cast<nsIRequest153::TRRMode>(mRec->mEffectiveTRRMode);
     LOG(("Completing lookup for additional: %s",
          PromiseFlatCString(recordEntry.GetKey()).get()));
     (void)mHostResolver->CompleteLookup(hostRecord, NS_OK, ai, mPB,
@@ -571,8 +576,8 @@ void TRR::StoreIPHintAsDNSRecord(const struct SVCB& aSVCBRecord) {
   RefPtr<nsHostRecord> hostRecord;
   nsresult rv = mHostResolver->GetHostRecord(
       aSVCBRecord.mSvcDomainName, EmptyCString(),
-      nsIDNSService::RESOLVE_TYPE_DEFAULT,
-      mRec->flags | nsIDNSService::RESOLVE_IP_HINT, AF_UNSPEC, mRec->pb,
+      nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+      mRec->flags | nsIDNSService153::RESOLVE_IP_HINT, AF_UNSPEC, mRec->pb,
       mRec->originSuffix, getter_AddRefs(hostRecord));
   if (NS_FAILED(rv)) {
     LOG(("Failed to get host record"));
@@ -589,7 +594,7 @@ void TRR::StoreIPHintAsDNSRecord(const struct SVCB& aSVCBRecord) {
   // This is quite hacky, and should be fixed.
   hostRecord->mResolving++;
   hostRecord->mEffectiveTRRMode =
-      static_cast<nsIRequest::TRRMode>(mRec->mEffectiveTRRMode);
+      static_cast<nsIRequest153::TRRMode>(mRec->mEffectiveTRRMode);
   (void)mHostResolver->CompleteLookup(hostRecord, NS_OK, ai, mPB, mOriginSuffix,
                                       TRRSkippedReason::TRR_OK, this);
 }

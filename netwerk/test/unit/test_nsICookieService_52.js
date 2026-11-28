@@ -8,6 +8,10 @@
 
 "use strict";
 
+const { TestUtils } = ChromeUtils.importESModule(
+  "resource://testing-common/TestUtils.sys.mjs"
+);
+
 const HOST = "service52.example.com";
 
 function freshWrapperHas(iface, names) {

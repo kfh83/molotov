@@ -550,7 +550,7 @@ CookieService::SetCookieStringFromHttp(nsIURI* aHostURI,
   bool addonAllowsLoad = false;
   nsCOMPtr<nsIURI> channelURI;
   NS_GetFinalChannelURI(aChannel, getter_AddRefs(channelURI));
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   addonAllowsLoad = BasePrincipal::Cast(loadInfo->TriggeringPrincipal())
                         ->AddonAllowsLoad(channelURI);
 
@@ -1125,6 +1125,8 @@ void CookieService::SetCookieStringInternal(nsIURI* aHostURI,
 
   RefPtr<BrowsingContext> bc;
   if (aChannel) {
+    bc = nsCOMPtr<nsILoadInfo153>(NS_ChannelLoadInfo(aChannel))
+             ->GetTargetBrowsingContext();
   }
 
   CookieStorage* storage = PickStorage(attrs);
@@ -1255,7 +1257,8 @@ void CookieService::GetCookiesForURI(
 
   nsCOMPtr<nsIConsoleReportCollector> crc = do_QueryInterface(aChannel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel ? aChannel->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo =
+      aChannel ? NS_ChannelLoadInfo(aChannel) : nullptr;
   const bool on3pcdException = loadInfo && loadInfo->GetIsOn3PCBExceptionList();
 
   // When both partitioned and unpartitioned jars are queried (CHIPS enabled
@@ -1293,7 +1296,7 @@ void CookieService::GetCookiesForURI(
       rv = nsContentUtils::GetHostOrIPv6WithBrackets(aHostURI, hostFromURI);
     }
     if (NS_SUCCEEDED(rv)) {
-      rv = aHostURI->GetFilePath(pathFromURI);
+      rv = NS_URI153(aHostURI)->GetFilePath(pathFromURI);
     }
     if (NS_FAILED(rv)) {
       COOKIE_LOGFAILURE(GET_COOKIE, aHostURI, VoidCString(),
@@ -2228,7 +2231,7 @@ void CookieService::Update3PCBExceptionInfo(nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel);
   MOZ_ASSERT(XRE_IsParentProcess());
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   RefPtr<CookieService> csSingleton = CookieService::GetSingleton();
 
   // Bail out if the channel is a top-level loading. The exception is only

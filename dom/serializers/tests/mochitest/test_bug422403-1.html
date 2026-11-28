@@ -29,15 +29,15 @@ function loadFileContent(aFile, aCharset) {
                                   .setSpec(window.location.href)
                                   .finalize();
 
-    var ios = SpecialPowers.Services.io;
-    var chann = ios.newChannel(aFile,
-                               aCharset,
-                               baseUri,
-                               null,      // aLoadingNode
-                               SpecialPowers.Services.scriptSecurityManager.getSystemPrincipal(),
-                               null,      // aTriggeringPrincipal
-                               SpecialPowers.Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-                               SpecialPowers.Ci.nsIContentPolicy.TYPE_OTHER);
+    var ios = SpecialPowers.Services.io.QueryInterface(SpecialPowers.Ci.nsIIOService153);
+    var chann = ios.newChannel153(aFile,
+                                  aCharset,
+                                  baseUri,
+                                  null,      // aLoadingNode
+                                  SpecialPowers.Services.scriptSecurityManager.getSystemPrincipal(),
+                                  null,      // aTriggeringPrincipal
+                                  SpecialPowers.Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                                  SpecialPowers.Ci.nsIContentPolicy.TYPE_OTHER);
 
     var cis = SpecialPowers.Ci.nsIConverterInputStream;
 

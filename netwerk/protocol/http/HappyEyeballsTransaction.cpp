@@ -236,7 +236,7 @@ nsHttpTransaction* HappyEyeballsTransaction::QueryHttpTransaction() {
 }
 
 bool HappyEyeballsTransaction::AllowedToConnectToIpAddressSpace(
-    nsILoadInfo::IPAddressSpace aTargetIpAddressSpace) {
+    nsILoadInfo153::IPAddressSpace aTargetIpAddressSpace) {
   // Resolve the real transaction this race is running on behalf of.
   // Post-Adopt we already have it; pre-Adopt go through the shared
   // ZeroRttHandle, which keeps a weak ref to the owning HET and the

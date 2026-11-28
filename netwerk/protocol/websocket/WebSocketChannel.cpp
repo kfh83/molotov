@@ -21,6 +21,7 @@
 #include "mozilla/glean/NetwerkProtocolWebsocketMetrics.h"
 #include "mozilla/TimeStamp.h"
 #include "mozilla/Utf8.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/net/WebSocketEventService.h"
 #include "nsCRT.h"
 #include "nsCharSeparatedTokenizer.h"
@@ -75,12 +76,17 @@ using namespace mozilla::net;
 
 namespace mozilla::net {
 
-NS_IMPL_ISUPPORTS(WebSocketChannel, nsIWebSocketChannel, nsIHttpUpgradeListener,
-                  nsIRequestObserver, nsIStreamListener, nsIProtocolHandler,
+NS_IMPL_ISUPPORTS(WebSocketChannel, nsIWebSocketChannel, nsIWebSocketChannel153,
+                  nsIHttpUpgradeListener, nsIHttpUpgradeListener153,
+                  nsIRequestObserver153,
+                  nsIRequestObserver, nsIStreamListener153, nsIStreamListener,
+                  nsIProtocolHandler,
+                  nsIProtocolHandler153,
                   nsIInputStreamCallback, nsIOutputStreamCallback,
                   nsITimerCallback, nsIDNSListener, nsIProtocolProxyCallback,
                   nsIInterfaceRequestor, nsIChannelEventSink,
-                  nsIThreadRetargetableRequest, nsIObserver, nsINamed)
+                  nsIThreadRetargetableRequest,
+                  nsIThreadRetargetableRequest153, nsIObserver, nsINamed)
 
 // We implement RFC 6455, which uses Sec-WebSocket-Version: 13 on the wire.
 #define SEC_WEBSOCKET_VERSION "13"
@@ -778,7 +784,7 @@ class CallAcknowledge final : public Runnable {
 class CallOnTransportAvailable final : public Runnable {
  public:
   CallOnTransportAvailable(WebSocketChannel* aChannel,
-                           nsISocketTransport* aTransport,
+                           nsISocketTransport153* aTransport,
                            nsIAsyncInputStream* aSocketIn,
                            nsIAsyncOutputStream* aSocketOut)
       : Runnable("net::CallOnTransportAvailble"),
@@ -796,7 +802,7 @@ class CallOnTransportAvailable final : public Runnable {
   ~CallOnTransportAvailable() = default;
 
   RefPtr<WebSocketChannel> mChannel;
-  nsCOMPtr<nsISocketTransport> mTransport;
+  nsCOMPtr<nsISocketTransport153> mTransport;
   nsCOMPtr<nsIAsyncInputStream> mSocketIn;
   nsCOMPtr<nsIAsyncOutputStream> mSocketOut;
 };
@@ -1401,7 +1407,7 @@ void WebSocketChannel::BeginOpenInternal() {
     return;
   }
 
-  rv = localChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(localChannel, this);
 
   if (NS_FAILED(rv)) {
     LOG(("WebSocketChannel::BeginOpenInternal: cannot async open\n"));
@@ -2852,7 +2858,11 @@ nsresult WebSocketChannel::SetupRequest() {
 
   // draft-ietf-hybi-thewebsocketprotocol-07 illustrates Upgrade: websocket
   // in lower case, so go with that. It is technically case insensitive.
-  rv = mChannel->HTTPUpgrade("websocket"_ns, this);
+  nsCOMPtr<nsIHttpChannelInternal153> upgradeChannel =
+      do_QueryInterface(mChannel, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  rv = upgradeChannel->HTTPUpgrade(
+      "websocket"_ns, static_cast<nsIHttpUpgradeListener153*>(this));
   NS_ENSURE_SUCCESS(rv, rv);
 
   rv = mHttpChannel->SetRequestHeader("Sec-WebSocket-Version"_ns,
@@ -2911,19 +2921,19 @@ nsresult WebSocketChannel::DoAdmissionDNS() {
   NS_ENSURE_SUCCESS(rv, rv);
   mAddress = hostName;
   nsCString path;
-  rv = mURI->GetFilePath(path);
+  rv = NS_URI153(mURI)->GetFilePath(path);
   NS_ENSURE_SUCCESS(rv, rv);
   mPath = path;
   rv = mURI->GetPort(&mPort);
   NS_ENSURE_SUCCESS(rv, rv);
   if (mPort == -1) mPort = (mEncrypted ? kDefaultWSSPort : kDefaultWSPort);
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service(&rv);
   NS_ENSURE_SUCCESS(rv, rv);
   nsCOMPtr<nsIEventTarget> main = GetMainThreadSerialEventTarget();
   nsCOMPtr<nsICancelable> cancelable;
-  rv = dns->AsyncResolveNative(hostName, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-                               nsIDNSService::RESOLVE_DEFAULT_FLAGS, nullptr,
+  rv = dns->AsyncResolveNative(hostName, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+                               nsIDNSService153::RESOLVE_DEFAULT_FLAGS, nullptr,
                                this, main, mLoadInfo->GetOriginAttributes(),
                                getter_AddRefs(cancelable));
   if (NS_FAILED(rv)) {
@@ -2961,7 +2971,7 @@ nsresult WebSocketChannel::ApplyForAdmission() {
       nsIProtocolProxyService::RESOLVE_PREFER_SOCKS_PROXY |
           nsIProtocolProxyService::RESOLVE_PREFER_HTTPS_PROXY |
           nsIProtocolProxyService::RESOLVE_ALWAYS_TUNNEL,
-      this, nullptr, getter_AddRefs(cancelable));
+      this, getter_AddRefs(cancelable));
 
   MutexAutoLock lock(mMutex);
   MOZ_ASSERT(!mCancelable);
@@ -3240,7 +3250,7 @@ WebSocketChannel::AsyncOnChannelRedirect(
   NS_ENSURE_SUCCESS(rv, rv);
 
   // newuri is expected to be http or https
-  bool newuriIsHttps = newuri->SchemeIs("https");
+  bool newuriIsHttps = NS_URISchemeIs(newuri, "https");
 
   // allow insecure->secure redirects for HTTP Strict Transport Security (from
   // ws://FOO to https://FOO (mapped to wss://FOO)
@@ -3264,7 +3274,7 @@ WebSocketChannel::AsyncOnChannelRedirect(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIHttpChannel> newHttpChannel = do_QueryInterface(newChannel, &rv);
+  nsCOMPtr<nsIHttpChannel153> newHttpChannel = do_QueryInterface(newChannel, &rv);
   if (NS_FAILED(rv)) {
     LOG(("WebSocketChannel: Redirect could not QI to HTTP\n"));
     return rv;
@@ -3443,7 +3453,7 @@ NS_IMETHODIMP
 WebSocketChannel::AsyncOpen(nsIURI* aURI, const nsACString& aOrigin,
                             JS::Handle<JS::Value> aOriginAttributes,
                             uint64_t aInnerWindowID,
-                            nsIWebSocketListener* aListener,
+                            nsIWebSocketListener153* aListener,
                             nsISupports* aContext, JSContext* aCx) {
   OriginAttributes attrs;
   if (!aOriginAttributes.isObject() || !attrs.Init(aCx, aOriginAttributes)) {
@@ -3457,7 +3467,7 @@ NS_IMETHODIMP
 WebSocketChannel::AsyncOpenNative(nsIURI* aURI, const nsACString& aOrigin,
                                   const OriginAttributes& aOriginAttributes,
                                   uint64_t aInnerWindowID,
-                                  nsIWebSocketListener* aListener,
+                                  nsIWebSocketListener153* aListener,
                                   nsISupports* aContext) {
   LOG(("WebSocketChannel::AsyncOpen() %p\n", this));
 
@@ -3583,7 +3593,7 @@ WebSocketChannel::AsyncOpenNative(nsIURI* aURI, const nsACString& aOrigin,
            .Finalize(localURI);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIIOService> ioService;
+  nsCOMPtr<nsIIOService153> ioService;
   ioService = mozilla::components::IO::Service(&rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("unable to continue without io service");
@@ -3783,7 +3793,7 @@ nsresult WebSocketChannel::SendMsgCommon(const nsACString& aMsg, bool aIsBinary,
 // nsIHttpUpgradeListener
 
 NS_IMETHODIMP
-WebSocketChannel::OnTransportAvailable(nsISocketTransport* aTransport,
+WebSocketChannel::OnTransportAvailable(nsISocketTransport153* aTransport,
                                        nsIAsyncInputStream* aSocketIn,
                                        nsIAsyncOutputStream* aSocketOut) {
   if (!NS_IsMainThread()) {

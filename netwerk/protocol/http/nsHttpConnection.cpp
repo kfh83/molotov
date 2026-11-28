@@ -628,8 +628,8 @@ nsresult nsHttpConnection::Activate(nsAHttpTransaction* trans, uint32_t caps,
                         StaticPrefs::network_lna_defer_https_check() &&
                         !mTlsHandshaker->NPNComplete();
     bool checkNow =
-        addrSpace == nsILoadInfo::IPAddressSpace::Local ||
-        (addrSpace == nsILoadInfo::IPAddressSpace::Private && !deferPrivate);
+        addrSpace == nsILoadInfo153::IPAddressSpace::Local ||
+        (addrSpace == nsILoadInfo153::IPAddressSpace::Private && !deferPrivate);
     if (checkNow && !httpTrans->AllowedToConnectToIpAddressSpace(addrSpace)) {
       mSocketOutCondition = NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED;
       CloseTransaction(mTransaction, mSocketOutCondition);
@@ -2647,7 +2647,7 @@ void nsHttpConnection::HandshakeDoneInternal() {
     NetAddr peerAddr;
     if (NS_SUCCEEDED(GetPeerAddr(&peerAddr))) {
       auto addrSpace = peerAddr.GetIpAddressSpace();
-      if (addrSpace == nsILoadInfo::IPAddressSpace::Private &&
+      if (addrSpace == nsILoadInfo153::IPAddressSpace::Private &&
           !mTransaction->AllowedToConnectToIpAddressSpace(addrSpace)) {
         DontReuse();
         mTransaction->Close(NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED);

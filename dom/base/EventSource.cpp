@@ -1129,7 +1129,7 @@ nsresult EventSourceImpl::InitChannelAndRequestEventSource(
   mHttpChannel->SetNotificationCallbacks(this);
 
   // Start reading from the channel
-  rv = mHttpChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(mHttpChannel, this);
   if (NS_FAILED(rv)) {
     DispatchFailConnection();
     return rv;

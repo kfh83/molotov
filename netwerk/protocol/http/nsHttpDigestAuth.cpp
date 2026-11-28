@@ -122,7 +122,7 @@ nsresult nsHttpDigestAuth::GetMethodAndPath(
         }
       } else {
         rv = authChannel->GetRequestMethod(httpMethod);
-        rv2 = uri->GetPathQueryRef(path);
+        rv2 = NS_URI153(uri)->GetPathQueryRef(path);
         if (NS_SUCCEEDED(rv) && NS_SUCCEEDED(rv2)) {
           //
           // strip any fragment identifier from the URL path.

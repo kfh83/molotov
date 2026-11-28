@@ -242,7 +242,7 @@ void PreloaderBase::NotifyStart(nsIRequest* aRequest) {
   // if the load is cross origin without CORS, or the CORS access is rejected,
   // always fire load event to avoid leaking site information.
   nsresult rv;
-  nsCOMPtr<nsILoadInfo> loadInfo = httpChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(httpChannel);
   mShouldFireLoadEvent =
       loadInfo->GetTainting() == LoadTainting::Opaque ||
       (loadInfo->GetTainting() == LoadTainting::CORS &&

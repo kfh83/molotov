@@ -8,6 +8,7 @@
 #include "js/Array.h"               // JS::GetArrayLength
 #include "js/PropertyAndElement.h"  // JS_GetElement
 #include "js/Utility.h"             // JS::FreePolicy
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/ScopeExit.h"
 #include "mozilla/StaticPrefs_extensions.h"
 #include "mozilla/TaskQueue.h"
@@ -89,11 +90,13 @@ class CompareCache;
 // with an existing cache if provided, and report to CompareManager via calling
 // ComparisonFinished().
 class CompareNetwork final : public nsIStreamLoaderObserver,
+                             public nsIRequestObserver153,
                              public nsIRequestObserver {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSISTREAMLOADEROBSERVER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
 
   CompareNetwork(CompareManager* aManager,
                  ServiceWorkerRegistrationInfo* aRegistration,
@@ -185,7 +188,8 @@ class CompareNetwork final : public nsIStreamLoaderObserver,
   bool mIsFromCache;
 };
 
-NS_IMPL_ISUPPORTS(CompareNetwork, nsIStreamLoaderObserver, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(CompareNetwork, nsIStreamLoaderObserver, nsIRequestObserver153,
+                  nsIRequestObserver)
 
 // This class gets a cached Response from the CacheStorage and then it calls
 // CacheFinish() in the CompareNetwork.
@@ -226,7 +230,7 @@ class CompareCache final : public PromiseNativeHandler,
   void ManageValueResult(JSContext* aCx, JS::Handle<JS::Value> aValue);
 
   RefPtr<CompareNetwork> mCN;
-  nsCOMPtr<nsIInputStreamPump> mPump;
+  nsCOMPtr<nsIInputStreamPump153> mPump;
 
   nsCString mURL;
   nsString mBuffer;
@@ -667,8 +671,8 @@ nsresult CompareNetwork::Initialize(nsIPrincipal* aPrincipal,
   // Different settings are needed for fetching imported scripts, since they
   // might be cross-origin scripts.
   uint32_t secFlags =
-      mIsMainScript ? nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
-                    : nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+      mIsMainScript ? nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
+                    : nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
 
   nsContentPolicyType contentPolicyType =
       mIsMainScript ? nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER
@@ -706,7 +710,7 @@ nsresult CompareNetwork::Initialize(nsIPrincipal* aPrincipal,
   // partitioned principal, i.e. the partitionKey is not empty. In this case,
   // we need to set the bit to the channel's loadInfo.
   if (!aPrincipal->OriginAttributesRef().mPartitionKey.IsEmpty()) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     rv = loadInfo->SetIsInThirdPartyContext(true);
     MOZ_ASSERT(NS_SUCCEEDED(rv));
   }
@@ -724,13 +728,13 @@ nsresult CompareNetwork::Initialize(nsIPrincipal* aPrincipal,
     MOZ_ASSERT(NS_SUCCEEDED(rv));
   }
 
-  nsCOMPtr<nsIStreamLoader> loader;
+  nsCOMPtr<nsIStreamLoader153> loader;
   rv = NS_NewStreamLoader(getter_AddRefs(loader), this, this);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
 
-  rv = mChannel->AsyncOpen(loader);
+  rv = NS_AsyncOpen153(mChannel, loader);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
@@ -821,7 +825,7 @@ void CompareNetwork::Abort() {
     mState = Finished;
 
     MOZ_ASSERT(mChannel);
-    mChannel->CancelWithReason(NS_BINDING_ABORTED, "CompareNetwork::Abort"_ns);
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED, "CompareNetwork::Abort"_ns);
     mChannel = nullptr;
 
     if (mCC) {
@@ -853,7 +857,7 @@ CompareNetwork::OnStartRequest(nsIRequest* aRequest) {
 
   mInternalHeaders->FillResponseHeaders(mChannel);
 
-  nsCOMPtr<nsICacheInfoChannel> cacheChannel(do_QueryInterface(channel));
+  nsCOMPtr<nsICacheInfoChannel153> cacheChannel(do_QueryInterface(channel));
   if (cacheChannel) {
     cacheChannel->IsFromCache(&mIsFromCache);
   }
@@ -927,7 +931,7 @@ CompareNetwork::OnStreamComplete(nsIStreamLoader* aLoader,
 
   nsCOMPtr<nsIURI> uri;
   channel->GetOriginalURI(getter_AddRefs(uri));
-  bool isExtension = uri->SchemeIs("moz-extension");
+  bool isExtension = NS_URISchemeIs(uri, "moz-extension");
 
   if (isExtension &&
       !StaticPrefs::extensions_backgroundServiceWorker_enabled_AtStartup()) {
@@ -1084,7 +1088,7 @@ CompareNetwork::OnStreamComplete(nsIStreamLoader* aLoader,
     mRegistration->RefreshLastUpdateCheckTime();
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   if (!JS::Prefs::experimental_import_text() ||
       (loadInfo->GetExternalContentPolicyType() !=
        ExtContentPolicyType::TYPE_TEXT)) {
@@ -1295,7 +1299,7 @@ void CompareCache::ManageValueResult(JSContext* aCx,
     return;
   }
 
-  nsCOMPtr<nsIStreamLoader> loader;
+  nsCOMPtr<nsIStreamLoader153> loader;
   rv = NS_NewStreamLoader(getter_AddRefs(loader), this);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     Finish(rv, false);

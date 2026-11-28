@@ -38,6 +38,8 @@
 #include "mozStorageCID.h"
 
 #include "nsAppDirectoryServiceDefs.h"
+#include "nsArrayEnumerator.h"
+#include "nsCOMArray.h"
 #include "nsComponentManagerUtils.h"
 #include "nsContentUtils.h"
 #include "nsCRT.h"
@@ -51,9 +53,11 @@
 #include "nsIPrefBranch.h"
 #include "nsISupportsPrimitives.h"
 #include "nsIPrincipal.h"
+#include "nsISimpleEnumerator.h"
 #include "nsIURIMutator.h"
 #include "nsIWritablePropertyBag2.h"
 #include "nsReadLine.h"
+#include "nsPIDOMWindow.h"
 #include "nsStringFwd.h"
 #include "nsTHashSet.h"
 #include "nsToolkitCompsCID.h"
@@ -307,7 +311,7 @@ nsresult GetOriginFromPrincipal(nsIPrincipal* aPrincipal, bool aForceStripOA,
 nsresult GetSiteFromPrincipal(nsIPrincipal* aPrincipal, bool aForceStripOA,
                               nsACString& aSite) {
   nsCOMPtr<nsIURI> uri = aPrincipal->GetURI();
-  nsCOMPtr<nsIEffectiveTLDService> etld =
+  nsCOMPtr<nsIEffectiveTLDService153> etld =
       mozilla::components::EffectiveTLD::Service();
   NS_ENSURE_TRUE(etld, NS_ERROR_FAILURE);
   NS_ENSURE_TRUE(uri, NS_ERROR_FAILURE);
@@ -438,7 +442,7 @@ nsresult UpgradeHostToOriginAndInsert(
     // It was previously possible to insert useless entries to your permissions
     // database for URIs which have a null principal. This acts as a cleanup,
     // getting rid of these useless database entries
-    if (uri->SchemeIs("moz-nullprincipal")) {
+    if (NS_URISchemeIs(uri, "moz-nullprincipal")) {
       NS_WARNING("A moz-nullprincipal: permission is being discarded.");
       return NS_OK;
     }
@@ -646,7 +650,7 @@ bool IsExpandedPrincipal(nsIPrincipal* aPrincipal) {
 // expiration.
 bool IsPersistentExpire(uint32_t aExpire, const nsACString& aType) {
   bool res = (aExpire != nsIPermissionManager::EXPIRE_SESSION &&
-              aExpire != nsIPermissionManager::EXPIRE_POLICY);
+              aExpire != nsIPermissionManager153::EXPIRE_POLICY);
   return res;
 }
 
@@ -743,7 +747,8 @@ PermissionManager::PermissionKey::CreateFromURI(nsIURI* aURI,
 ////////////////////////////////////////////////////////////////////////////////
 // PermissionManager Implementation
 
-NS_IMPL_ISUPPORTS(PermissionManager, nsIPermissionManager, nsIObserver,
+NS_IMPL_ISUPPORTS(PermissionManager, nsIPermissionManager,
+                  nsIPermissionManager153, nsIObserver,
                   nsISupportsWeakReference, nsIAsyncShutdownBlocker)
 
 PermissionManager::PermissionManager()
@@ -1519,7 +1524,7 @@ nsresult PermissionManager::TryInitDB(bool aRemoveFile,
 
         nsTHashSet<nsCStringHashKey> deduplicationSet;
         bool hasResult;
-        nsCOMPtr<nsIEffectiveTLDService> etld =
+        nsCOMPtr<nsIEffectiveTLDService153> etld =
             mozilla::components::EffectiveTLD::Service();
         while (NS_SUCCEEDED(selectStmt->ExecuteStep(&hasResult)) && hasResult) {
           int64_t id;
@@ -1886,7 +1891,7 @@ PermissionManager::AddFromPrincipal(nsIPrincipal* aPrincipal,
   NS_ENSURE_TRUE(aExpireType == nsIPermissionManager::EXPIRE_NEVER ||
                      aExpireType == nsIPermissionManager::EXPIRE_TIME ||
                      aExpireType == nsIPermissionManager::EXPIRE_SESSION ||
-                     aExpireType == nsIPermissionManager::EXPIRE_POLICY,
+                     aExpireType == nsIPermissionManager153::EXPIRE_POLICY,
                  NS_ERROR_INVALID_ARG);
 
   // Skip addition if the permission is already expired.
@@ -1992,14 +1997,15 @@ nsresult PermissionManager::AddInternal(
   // also allow setting persistent UKNOWN_ACTION, to support removing default
   // private browsing permissions.
   if (!aAllowPersistInPrivateBrowsing && aID != cIDPermissionIsDefault &&
-      aPermission != UNKNOWN_ACTION && aExpireType != EXPIRE_SESSION) {
+      aPermission != nsIPermissionManager::UNKNOWN_ACTION &&
+      aExpireType != nsIPermissionManager::EXPIRE_SESSION) {
     uint32_t privateBrowsingId =
         nsScriptSecurityManager::DEFAULT_PRIVATE_BROWSING_ID;
     nsresult rv = aPrincipal->GetPrivateBrowsingId(&privateBrowsingId);
     if (NS_SUCCEEDED(rv) &&
         privateBrowsingId !=
             nsScriptSecurityManager::DEFAULT_PRIVATE_BROWSING_ID) {
-      aExpireType = EXPIRE_SESSION;
+      aExpireType = nsIPermissionManager::EXPIRE_SESSION;
     }
   }
 
@@ -2278,12 +2284,13 @@ nsresult PermissionManager::AddInternal(
                          nsIPermissionManager::EXPIRE_SESSION,
                      NS_ERROR_UNEXPECTED);
       NS_ENSURE_TRUE(entry->GetPermissions()[index].mExpireType !=
-                         nsIPermissionManager::EXPIRE_POLICY,
+                         nsIPermissionManager153::EXPIRE_POLICY,
                      NS_ERROR_UNEXPECTED);
       // We don't support the new entry having any expiry - supporting that
       // would make things far more complex and none of the permissions we set
       // as a default support that.
-      NS_ENSURE_TRUE(aExpireType == EXPIRE_NEVER, NS_ERROR_UNEXPECTED);
+      NS_ENSURE_TRUE(aExpireType == nsIPermissionManager::EXPIRE_NEVER,
+                     NS_ERROR_UNEXPECTED);
 
       // update the existing entry in memory.
       entry->GetPermissions()[index].mID = id;
@@ -3034,6 +3041,223 @@ PermissionManager::GetAllForPrincipal(
 
   // Second, append the site-scoped permissions.
   return GetAllForPrincipalHelper(aPrincipal, true, aResult);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// nsIPermissionManager (52) adapters over the principal-based members.
+
+// 52 built URI permissions on a content principal with default origin
+// attributes.
+static nsresult PrincipalForPermissionURI(nsIURI* aURI,
+                                          nsIPrincipal** aPrincipal) {
+  NS_ENSURE_ARG_POINTER(aURI);
+  nsCOMPtr<nsIPrincipal> principal =
+      BasePrincipal::CreateContentPrincipal(aURI, OriginAttributes());
+  NS_ENSURE_TRUE(principal, NS_ERROR_FAILURE);
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
+static nsresult NewPermissionEnumerator(
+    const nsTArray<RefPtr<nsIPermission>>& aPermissions,
+    nsISimpleEnumerator** aEnum) {
+  nsCOMArray<nsIPermission> array(aPermissions.Length());
+  for (const auto& permission : aPermissions) {
+    array.AppendObject(permission);
+  }
+  return NS_NewArrayEnumerator(aEnum, array, NS_GET_IID(nsIPermission));
+}
+
+NS_IMETHODIMP
+PermissionManager::Add(nsIURI* aURI, const char* aType, uint32_t aPermission,
+                       uint32_t aExpireType, int64_t aExpireTime) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return AddFromPrincipal(principal, aType, aPermission, aExpireType,
+                          aExpireTime);
+}
+
+NS_IMETHODIMP
+PermissionManager::GetAllForURI(nsIURI* aURI, nsISimpleEnumerator** aEnum) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsTArray<RefPtr<nsIPermission>> permissions;
+  rv = GetAllForPrincipal(principal, permissions);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return NewPermissionEnumerator(permissions, aEnum);
+}
+
+NS_IMETHODIMP
+PermissionManager::AddFromPrincipal(nsIPrincipal* aPrincipal,
+                                    const char* aType, uint32_t aPermission,
+                                    uint32_t aExpireType,
+                                    int64_t aExpireTime) {
+  NS_ENSURE_ARG_POINTER(aType);
+  return AddFromPrincipal(aPrincipal, nsDependentCString(aType), aPermission,
+                          aExpireType, aExpireTime);
+}
+
+NS_IMETHODIMP
+PermissionManager::Remove(nsIURI* aURI, const char* aType) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return RemoveFromPrincipal(principal, aType);
+}
+
+NS_IMETHODIMP
+PermissionManager::RemoveFromPrincipal(nsIPrincipal* aPrincipal,
+                                       const char* aType) {
+  NS_ENSURE_ARG_POINTER(aType);
+  return RemoveFromPrincipal(aPrincipal, nsDependentCString(aType));
+}
+
+NS_IMETHODIMP
+PermissionManager::TestPermission(nsIURI* aURI, const char* aType,
+                                  uint32_t* aPermission) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return TestPermissionFromPrincipal(principal, aType, aPermission);
+}
+
+NS_IMETHODIMP
+PermissionManager::TestPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+                                               const char* aType,
+                                               uint32_t* aPermission) {
+  NS_ENSURE_ARG_POINTER(aType);
+  return TestPermissionFromPrincipal(aPrincipal, nsDependentCString(aType),
+                                     aPermission);
+}
+
+NS_IMETHODIMP
+PermissionManager::TestPermissionFromWindow(mozIDOMWindow* aWindow,
+                                            const char* aType,
+                                            uint32_t* aPermission) {
+  NS_ENSURE_ARG(aWindow);
+  nsCOMPtr<nsPIDOMWindowInner> window = nsPIDOMWindowInner::From(aWindow);
+
+  // Get the document for security check
+  RefPtr<Document> document = window->GetExtantDoc();
+  NS_ENSURE_TRUE(document, NS_NOINTERFACE);
+
+  nsCOMPtr<nsIPrincipal> principal = document->NodePrincipal();
+  return TestPermissionFromPrincipal(principal, aType, aPermission);
+}
+
+NS_IMETHODIMP
+PermissionManager::TestExactPermission(nsIURI* aURI, const char* aType,
+                                       uint32_t* aPermission) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return TestExactPermissionFromPrincipal(principal, aType, aPermission);
+}
+
+NS_IMETHODIMP
+PermissionManager::TestExactPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+                                                    const char* aType,
+                                                    uint32_t* aPermission) {
+  NS_ENSURE_ARG_POINTER(aType);
+  return TestExactPermissionFromPrincipal(
+      aPrincipal, nsDependentCString(aType), aPermission);
+}
+
+NS_IMETHODIMP
+PermissionManager::TestExactPermanentPermission(nsIPrincipal* aPrincipal,
+                                                const char* aType,
+                                                uint32_t* aPermission) {
+  NS_ENSURE_ARG_POINTER(aType);
+  return TestExactPermanentPermission(aPrincipal, nsDependentCString(aType),
+                                      aPermission);
+}
+
+NS_IMETHODIMP
+PermissionManager::GetPermissionObject(nsIPrincipal* aPrincipal,
+                                       const char* aType,
+                                       bool aExactHostMatch,
+                                       nsIPermission** aResult) {
+  NS_ENSURE_ARG_POINTER(aType);
+  return GetPermissionObject(aPrincipal, nsDependentCString(aType),
+                             aExactHostMatch, aResult);
+}
+
+NS_IMETHODIMP
+PermissionManager::GetEnumerator(nsISimpleEnumerator** aEnum) {
+  nsTArray<RefPtr<nsIPermission>> permissions;
+  nsresult rv = GetAll(permissions);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return NewPermissionEnumerator(permissions, aEnum);
+}
+
+NS_IMETHODIMP
+PermissionManager::RemovePermissionsWithAttributes(const nsAString& aPattern) {
+  return RemovePermissionsWithAttributes(aPattern, nsTArray<nsCString>(),
+                                         nsTArray<nsCString>());
+}
+
+NS_IMETHODIMP
+PermissionManager::UpdateExpireTime(nsIPrincipal* aPrincipal,
+                                    const char* aType, bool aExactHostMatch,
+                                    uint64_t aSessionExpireTime,
+                                    uint64_t aPersistentExpireTime) {
+  NS_ENSURE_ARG_POINTER(aPrincipal);
+  NS_ENSURE_ARG_POINTER(aType);
+
+  uint64_t nowms = PR_Now() / 1000;
+  if (aSessionExpireTime < nowms || aPersistentExpireTime < nowms) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  if (aPrincipal->IsSystemPrincipal()) {
+    return NS_OK;
+  }
+
+  // Setting the expire time of an nsEP is non-sensical.
+  if (IsExpandedPrincipal(aPrincipal)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  MonitorAutoLock lock{mMonitor};
+  EnsureReadCompleted();
+
+  int32_t typeIndex = GetTypeIndex(nsDependentCString(aType), false);
+  // If type == -1, the type isn't known,
+  // so just return NS_OK
+  if (typeIndex == -1) {
+    return NS_OK;
+  }
+
+  PermissionHashKey* entry =
+      GetPermissionHashKey(aPrincipal, typeIndex, aExactHostMatch);
+  if (!entry) {
+    return NS_OK;
+  }
+
+  int32_t idx = entry->GetPermissionIndex(typeIndex);
+  if (-1 == idx) {
+    return NS_OK;
+  }
+
+  PermissionEntry& perm = entry->GetPermissions()[idx];
+  if (perm.mExpireType == nsIPermissionManager::EXPIRE_TIME) {
+    perm.mExpireTime = aPersistentExpireTime;
+  } else if (perm.mExpireType == nsIPermissionManager::EXPIRE_SESSION &&
+             perm.mExpireTime != 0) {
+    perm.mExpireTime = aSessionExpireTime;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PermissionManager::RefreshPermission() {
+  NS_ENSURE_TRUE(IsChildProcess(), NS_ERROR_FAILURE);
+  // Content processes receive their permissions from the parent per
+  // permission key as documents load (SetPermissionsWithKey); there is
+  // nothing left to fetch.
+  return NS_OK;
 }
 
 NS_IMETHODIMP PermissionManager::Observe(nsISupports* aSubject,
@@ -3825,7 +4049,7 @@ nsresult PermissionManager::GetKeyForOrigin(const nsACString& aOrigin,
     nsresult rv = NS_NewURI(getter_AddRefs(uri), aKey);
     if (!NS_WARN_IF(NS_FAILED(rv))) {
       nsCString site;
-      nsCOMPtr<nsIEffectiveTLDService> etld =
+      nsCOMPtr<nsIEffectiveTLDService153> etld =
           mozilla::components::EffectiveTLD::Service();
       rv = etld->GetSite(uri, site);
       if (!NS_WARN_IF(NS_FAILED(rv))) {
@@ -3984,7 +4208,7 @@ already_AddRefed<nsIInputStream> PermissionManager::GetDefaultsInputStream() {
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), defaultsURI,
                      nsContentUtils::GetSystemPrincipal(),
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_OTHER);
   NS_ENSURE_SUCCESS(rv, nullptr);
 
@@ -4175,7 +4399,7 @@ PermissionManager::CommonPrepareToTestPermission(
     bool aIncludingSession) {
   auto* basePrin = BasePrincipal::Cast(aPrincipal);
   if (basePrin && basePrin->IsSystemPrincipal()) {
-    *aPermission = ALLOW_ACTION;
+    *aPermission = nsIPermissionManager::ALLOW_ACTION;
     return AsVariant(NS_OK);
   }
 
@@ -4185,12 +4409,13 @@ PermissionManager::CommonPrepareToTestPermission(
   // doing this for all permissions so that permissions can opt into having
   // the pref lookup overhead on each call.
   int32_t defaultPermission =
-      aDefaultPermissionIsValid ? aDefaultPermission : UNKNOWN_ACTION;
+      aDefaultPermissionIsValid ? aDefaultPermission
+                                : nsIPermissionManager::UNKNOWN_ACTION;
   if (!aDefaultPermissionIsValid && HasDefaultPref(aType)) {
     (void)mDefaultPrefBranch->GetIntPref(PromiseFlatCString(aType).get(),
                                          &defaultPermission);
     if (defaultPermission < 0 ||
-        defaultPermission > nsIPermissionManager::MAX_VALID_ACTION) {
+        defaultPermission > nsIPermissionManager153::MAX_VALID_ACTION) {
       defaultPermission = nsIPermissionManager::UNKNOWN_ACTION;
     }
   }
@@ -4447,8 +4672,11 @@ void PermissionManager::NotifyBrowserObservers(
     aPermission->GetType(type);
     uint32_t action;
     aPermission->GetCapability(&action);
-    uint64_t browserId;
-    aPermission->GetBrowserId(&browserId);
+    uint64_t browserId = 0;
+    if (nsCOMPtr<nsIPermission153> permission153 =
+            do_QueryInterface(aPermission)) {
+      permission153->GetBrowserId(&browserId);
+    }
     bool isRemoval = aData.EqualsLiteral("deleted");
     ForwardBrowserPermissionToChild(principal, type, action, browserId,
                                     isRemoval);
@@ -4547,7 +4775,7 @@ nsresult PermissionManager::AddBrowserPermissionInternal(
   // DENY_ACTION is site-scoped so that blocking applies to the entire site
   // (baseDomain) to prevent sites from nagging users with permission requests.
   // All other actions (e.g. ALLOW) are origin-scoped for finer granularity.
-  bool siteScoped = (aPermission == DENY_ACTION);
+  bool siteScoped = (aPermission == nsIPermissionManager::DENY_ACTION);
   nsCString compositeKey = BrowserCompositeKey(aPrincipal, aType, siteScoped);
   if (compositeKey.IsEmpty()) {
     return NS_ERROR_FAILURE;
@@ -4648,7 +4876,8 @@ void PermissionManager::RemoveBrowserPermissionInternal(
       }
       entry.Remove();
 
-      permission = Permission::Create(aPrincipal, aType, UNKNOWN_ACTION,
+      permission = Permission::Create(aPrincipal, aType,
+                                      nsIPermissionManager::UNKNOWN_ACTION,
                                       EXPIRE_SESSION_TAB, 0, 0, aBrowserId);
       break;
     }
@@ -4851,7 +5080,7 @@ bool PermissionManager::ShouldExpirePermission(
     return false;
   }
   // Only expire persistent unused permissions.
-  if (aEntry.mExpireType != EXPIRE_NEVER) {
+  if (aEntry.mExpireType != nsIPermissionManager::EXPIRE_NEVER) {
     return false;
   }
   return IsExpirablePermission(mTypeArray[aEntry.mType], aExpirableTypes);
@@ -5092,7 +5321,7 @@ PermissionManager::TestForBrowser(nsIPrincipal* aPrincipal,
   MOZ_ASSERT(NS_IsMainThread());
   NS_ENSURE_ARG_POINTER(aPrincipal);
   NS_ENSURE_ARG_POINTER(aPermission);
-  *aPermission = UNKNOWN_ACTION;
+  *aPermission = nsIPermissionManager::UNKNOWN_ACTION;
 
   if (!aBrowserId) {
     return NS_OK;

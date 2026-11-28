@@ -8,6 +8,8 @@
 #include "HttpBaseChannel.h"
 #include "nsIAsyncVerifyRedirectCallback.h"
 #include "nsINetworkInterceptController.h"
+#include "nsIAsyncInputStream.h"
+#include "nsIAsyncOutputStream.h"
 #include "nsIInputStream.h"
 #include "nsICacheInfoChannel.h"
 #include "nsInputStreamPump.h"
@@ -50,21 +52,26 @@ namespace mozilla::net {
 class InterceptedHttpChannel final
     : public HttpBaseChannel,
       public HttpAsyncAborter<InterceptedHttpChannel>,
-      public nsIInterceptedChannel,
+      public nsIInterceptedChannel153,
       public nsICacheInfoChannel,
       public nsICacheInfoChannel153,
       public nsIAsyncVerifyRedirectCallback,
       public nsIThreadRetargetableRequest,
+      public nsIThreadRetargetableRequest153,
+      public nsIThreadRetargetableStreamListener153,
+      public nsIStreamListener,
       public nsIThreadRetargetableStreamListener {
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIINTERCEPTEDCHANNEL
-  NS_DECL_NSICACHEINFOCHANNEL
+  NS_DECL_NSIINTERCEPTEDCHANNEL153
+  NS_DECL_NSICACHEINFOCHANNEL153
   NS_DECL_NSICACHEINFOCHANNEL_52_ADAPTER
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   NS_IMETHOD GetResponseSynthesized(bool* aResponseSynthesized) override {
     NS_ENSURE_ARG_POINTER(aResponseSynthesized);
@@ -90,9 +97,8 @@ class InterceptedHttpChannel final
   nsCOMPtr<nsIChannel> mRedirectChannel;
   nsCOMPtr<nsIInputStream> mBodyReader;
   nsCOMPtr<nsISupports> mReleaseHandle;
-  nsCOMPtr<nsIProgressEventSink> mProgressSink;
   nsCOMPtr<nsIInterceptedBodyCallback> mBodyCallback;
-  nsCOMPtr<nsICacheInfoChannel> mSynthesizedCacheInfo;
+  nsCOMPtr<nsICacheInfoChannel153> mSynthesizedCacheInfo;
   RefPtr<nsInputStreamPump> mPump;
   TimeStamp mInterceptedChannelCreationTimestamp;
 
@@ -267,7 +273,7 @@ class InterceptedHttpChannel final
   GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) override;
 
   NS_IMETHOD
-  AsyncOpen(nsIStreamListener* aListener) override;
+  AsyncOpen(nsIStreamListener153* aListener) override;
 
   NS_IMETHOD
   LogBlockedCORSRequest(const nsAString& aMessage, const nsACString& aCategory,

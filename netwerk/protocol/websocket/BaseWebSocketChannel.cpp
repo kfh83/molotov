@@ -8,6 +8,7 @@
 #include "MainThreadUtils.h"
 #include "nsContentUtils.h"
 #include "nsIClassifiedChannel.h"
+#include "nsIDOMNode.h"
 #include "nsILoadGroup.h"
 #include "nsINode.h"
 #include "nsIInterfaceRequestor.h"
@@ -16,6 +17,8 @@
 #include "LoadInfo.h"
 #include "mozilla/dom/ContentChild.h"
 #include "nsITransportProvider.h"
+#include "nsITransportSecurityInfo.h"
+#include "mozilla/OriginAttributes.h"
 
 using mozilla::dom::ContentChild;
 
@@ -137,7 +140,7 @@ BaseWebSocketChannel::SetLoadGroup(nsILoadGroup* aLoadGroup) {
 NS_IMETHODIMP
 BaseWebSocketChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
-  mLoadInfo = aLoadInfo;
+  mLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo);
   return NS_OK;
 }
 
@@ -284,9 +287,80 @@ BaseWebSocketChannel::GetHttpChannelId(uint64_t* aHttpChannelId) {
   return NS_OK;
 }
 
+namespace {
+
+// The 153 view of a listener that only implements nsIWebSocketListener; 52
+// listeners have no onError, connection errors reach them through onStop.
+class WebSocketListener153Wrapper final : public nsIWebSocketListener153 {
+ public:
+  NS_DECL_THREADSAFE_ISUPPORTS
+  NS_FORWARD_NSIWEBSOCKETLISTENER(mListener->)
+
+  explicit WebSocketListener153Wrapper(nsIWebSocketListener* aListener)
+      : mListener(aListener) {}
+
+  NS_IMETHOD OnError() override { return NS_OK; }
+
+ private:
+  ~WebSocketListener153Wrapper() {
+    NS_ReleaseOnMainThread("WebSocketListener153Wrapper::mListener",
+                           mListener.forget());
+  }
+
+  nsCOMPtr<nsIWebSocketListener> mListener;
+};
+
+NS_IMPL_ISUPPORTS(WebSocketListener153Wrapper, nsIWebSocketListener153)
+
+}  // namespace
+
+NS_IMETHODIMP
+BaseWebSocketChannel::GetSecurityInfo(nsISupports** aSecurityInfo) {
+  nsCOMPtr<nsITransportSecurityInfo> info;
+  nsresult rv = static_cast<nsIWebSocketChannel153*>(this)->GetSecurityInfo(
+      getter_AddRefs(info));
+  *aSecurityInfo = info.forget().take();
+  return rv;
+}
+
+NS_IMETHODIMP
+BaseWebSocketChannel::InitLoadInfo(nsIDOMNode* aLoadingNode,
+                                   nsIPrincipal* aLoadingPrincipal,
+                                   nsIPrincipal* aTriggeringPrincipal,
+                                   uint32_t aSecurityFlags,
+                                   uint32_t aContentPolicyType) {
+  // DOM nodes answer nsIDOMNode with their nsINode pointer.
+  nsCOMPtr<nsINode> loadingNode = do_QueryInterface(aLoadingNode);
+  if (aLoadingNode && !loadingNode) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return InitLoadInfo(loadingNode.get(), aLoadingPrincipal,
+                      aTriggeringPrincipal, aSecurityFlags,
+                      static_cast<nsContentPolicyType>(aContentPolicyType));
+}
+
+NS_IMETHODIMP
+BaseWebSocketChannel::AsyncOpen(nsIURI* aURI, const nsACString& aOrigin,
+                                uint64_t aInnerWindowID,
+                                nsIWebSocketListener* aListener,
+                                nsISupports* aContext) {
+  nsCOMPtr<nsIWebSocketListener153> listener = do_QueryInterface(aListener);
+  if (aListener && !listener) {
+    listener = new WebSocketListener153Wrapper(aListener);
+  }
+  OriginAttributes attrs;
+  if (mLoadInfo) {
+    attrs = mLoadInfo->GetOriginAttributes();
+  }
+  return AsyncOpenNative(aURI, aOrigin, attrs, aInnerWindowID, listener,
+                         aContext);
+}
+
 //-----------------------------------------------------------------------------
 // BaseWebSocketChannel::nsIProtocolHandler
 //-----------------------------------------------------------------------------
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(BaseWebSocketChannel)
 
 NS_IMETHODIMP
 BaseWebSocketChannel::GetScheme(nsACString& aScheme) {
@@ -368,7 +442,7 @@ bool BaseWebSocketChannel::IsOnTargetThread() {
 }
 
 BaseWebSocketChannel::ListenerAndContextContainer::ListenerAndContextContainer(
-    nsIWebSocketListener* aListener, nsISupports* aContext)
+    nsIWebSocketListener153* aListener, nsISupports* aContext)
     : mListener(aListener), mContext(aContext) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(mListener);

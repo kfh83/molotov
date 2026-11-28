@@ -4630,7 +4630,7 @@ already_AddRefed<nsIHttpChannelInternal> PeerConnectionImpl::GetChannel()
     return nullptr;
   }
 
-  if (!doc->GetDocumentURI()->SchemeIs("file")) {
+  if (!NS_URISchemeIs(doc->GetDocumentURI(), "file")) {
     nsIChannel* channel = doc->GetChannel();
     if (!channel) {
       NS_WARNING("Unable to get channel from document");

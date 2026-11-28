@@ -164,7 +164,7 @@ nsMixedContentBlocker::AsyncOnChannelRedirect(
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Get the loading Info from the old channel
-  nsCOMPtr<nsILoadInfo> loadInfo = aOldChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aOldChannel);
   nsCOMPtr<nsIPrincipal> requestingPrincipal = loadInfo->GetLoadingPrincipal();
 
   // Since we are calling shouldLoad() directly on redirects, we don't go
@@ -202,7 +202,8 @@ nsMixedContentBlocker::AsyncOnChannelRedirect(
  */
 NS_IMETHODIMP
 nsMixedContentBlocker::ShouldLoad(nsIURI* aContentLocation,
-                                  nsILoadInfo* aLoadInfo, int16_t* aDecision) {
+                                  nsILoadInfo* aLoadInfo52, int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   // We pass in false as the first parameter to ShouldLoad(), because the
   // callers of this method don't know whether the load went through cached
   // image redirects.  This is handled by direct callers of the static
@@ -212,7 +213,7 @@ nsMixedContentBlocker::ShouldLoad(nsIURI* aContentLocation,
 
   if (*aDecision == nsIContentPolicy::REJECT_REQUEST) {
     NS_SetRequestBlockingReason(aLoadInfo,
-                                nsILoadInfo::BLOCKING_REASON_MIXED_BLOCKED);
+                                nsILoadInfo153::BLOCKING_REASON_MIXED_BLOCKED);
   }
 
   return rv;
@@ -316,7 +317,7 @@ bool nsMixedContentBlocker::IsPotentiallyTrustworthyOrigin(nsIURI* aURI) {
   // priori authenticated.
   bool aPrioriAuthenticated = false;
   if (NS_FAILED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_IS_POTENTIALLY_TRUSTWORTHY,
+          aURI, nsIProtocolHandler153::URI_IS_POTENTIALLY_TRUSTWORTHY,
           &aPrioriAuthenticated))) {
     return false;
   }
@@ -402,7 +403,7 @@ static already_AddRefed<nsIURI> GetPrincipalURIOrPrecursorPrincipalURI(
  */
 nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
                                            nsIURI* aContentLocation,
-                                           nsILoadInfo* aLoadInfo,
+                                           nsILoadInfo153* aLoadInfo,
                                            bool aReportError,
                                            int16_t* aDecision) {
   // Asserting that we are on the main thread here and hence do not have to lock
@@ -676,7 +677,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
     return NS_OK;
   }
 
-  bool parentIsHttps = innerRequestingLocation->SchemeIs("https");
+  bool parentIsHttps = NS_URISchemeIs(innerRequestingLocation, "https");
   if (!parentIsHttps) {
     *aDecision = ACCEPT;
     MOZ_LOG(sMCBLog, LogLevel::Verbose,
@@ -704,7 +705,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
     return NS_OK;
   }
 
-  bool isHttpScheme = innerContentLocation->SchemeIs("http");
+  bool isHttpScheme = NS_URISchemeIs(innerContentLocation, "http");
   if (isHttpScheme && IsPotentiallyTrustworthyOrigin(innerContentLocation)) {
     *aDecision = ACCEPT;
     return NS_OK;
@@ -939,15 +940,15 @@ bool nsMixedContentBlocker::URISafeToBeLoadedInSecureContext(nsIURI* aURI) {
   bool schemeInherits = false;
   bool schemeSecure = false;
   if (NS_FAILED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE, &schemeLocal)) ||
+          aURI, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE, &schemeLocal)) ||
       NS_FAILED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_DOES_NOT_RETURN_DATA,
+          aURI, nsIProtocolHandler153::URI_DOES_NOT_RETURN_DATA,
           &schemeNoReturnData)) ||
       NS_FAILED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_INHERITS_SECURITY_CONTEXT,
+          aURI, nsIProtocolHandler153::URI_INHERITS_SECURITY_CONTEXT,
           &schemeInherits)) ||
       NS_FAILED(NS_URIChainHasFlags(
-          aURI, nsIProtocolHandler::URI_IS_POTENTIALLY_TRUSTWORTHY,
+          aURI, nsIProtocolHandler153::URI_IS_POTENTIALLY_TRUSTWORTHY,
           &schemeSecure))) {
     return false;
   }
@@ -965,8 +966,9 @@ bool nsMixedContentBlocker::URISafeToBeLoadedInSecureContext(nsIURI* aURI) {
 
 NS_IMETHODIMP
 nsMixedContentBlocker::ShouldProcess(nsIURI* aContentLocation,
-                                     nsILoadInfo* aLoadInfo,
+                                     nsILoadInfo* aLoadInfo52,
                                      int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   if (!aContentLocation) {
     // aContentLocation may be null when a plugin is loading without an
     // associated URI resource
@@ -977,7 +979,7 @@ nsMixedContentBlocker::ShouldProcess(nsIURI* aContentLocation,
     }
 
     NS_SetRequestBlockingReason(aLoadInfo,
-                                nsILoadInfo::BLOCKING_REASON_MIXED_BLOCKED);
+                                nsILoadInfo153::BLOCKING_REASON_MIXED_BLOCKED);
     *aDecision = REJECT_REQUEST;
     return NS_ERROR_FAILURE;
   }

@@ -66,13 +66,20 @@ struct CORSCacheEntry;
 // 5 seconds is chosen to be compatible with Chromium.
 #define PREFLIGHT_DEFAULT_EXPIRY_SECONDS 5
 
-static inline nsAutoString GetStatusCodeAsString(nsIHttpChannel* aHttp) {
+template <typename HttpChannel>
+static inline nsAutoString GetStatusCodeAsString(HttpChannel* aHttp) {
   nsAutoString result;
   uint32_t code;
   if (NS_SUCCEEDED(aHttp->GetResponseStatus(&code))) {
     result.AppendInt(code);
   }
   return result;
+}
+
+template <typename HttpChannel>
+static inline nsAutoString GetStatusCodeAsString(
+    const nsCOMPtr<HttpChannel>& aHttp) {
+  return GetStatusCodeAsString(aHttp.get());
 }
 
 static void LogBlockedRequest(nsIRequest* aRequest, const char* aProperty,
@@ -114,8 +121,9 @@ static void LogBlockedRequest(nsIRequest* aRequest, const char* aProperty,
   nsDependentCString category(aProperty);
 
   if (XRE_IsParentProcess()) {
-    if (aCreatingChannel) {
-      rv = aCreatingChannel->LogBlockedCORSRequest(msg, category, aIsWarning);
+    if (nsCOMPtr<nsIHttpChannel153> creatingChannel =
+            do_QueryInterface(aCreatingChannel)) {
+      rv = creatingChannel->LogBlockedCORSRequest(msg, category, aIsWarning);
       if (NS_SUCCEEDED(rv)) {
         return;
       }
@@ -135,7 +143,7 @@ static void LogBlockedRequest(nsIRequest* aRequest, const char* aProperty,
 
   bool fromChromeContext = false;
   if (channel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     fromChromeContext = loadInfo->TriggeringPrincipal()->IsSystemPrincipal();
   }
 
@@ -342,7 +350,7 @@ bool CORSCacheEntry::CheckDNSCache() {
     return true;
   }
 
-  nsCOMPtr<nsIDNSService> dns;
+  nsCOMPtr<nsIDNSService153> dns;
   dns = mozilla::components::DNS::Service();
   if (!dns) {
     return false;
@@ -358,17 +366,17 @@ bool CORSCacheEntry::CheckDNSCache() {
   // entry. Check each family: the cached preflight is still valid as long as a
   // matching DNS entry exists and none was updated after the preflight was
   // created.
-  const nsIDNSService::DNSFlags familyFlags[] = {
-      nsIDNSService::RESOLVE_DEFAULT_FLAGS,  // AF_UNSPEC
-      nsIDNSService::RESOLVE_DISABLE_IPV6,   // AF_INET
-      nsIDNSService::RESOLVE_DISABLE_IPV4,   // AF_INET6
+  const nsIDNSService153::DNSFlags familyFlags[] = {
+      nsIDNSService153::RESOLVE_DEFAULT_FLAGS,  // AF_UNSPEC
+      nsIDNSService153::RESOLVE_DISABLE_IPV6,   // AF_INET
+      nsIDNSService153::RESOLVE_DISABLE_IPV4,   // AF_INET6
   };
 
   bool foundRecord = false;
   for (const auto& flags : familyFlags) {
     nsCOMPtr<nsIDNSRecord> record;
     nsresult rv =
-        dns->ResolveNative(host, nsIDNSService::RESOLVE_OFFLINE | flags, mOA,
+        dns->ResolveNative(host, nsIDNSService153::RESOLVE_OFFLINE | flags, mOA,
                            getter_AddRefs(record));
     nsCOMPtr<nsIDNSAddrRecord> addrRec = do_QueryInterface(record);
     if (NS_FAILED(rv) || !addrRec) {
@@ -528,9 +536,9 @@ void nsPreflightCache::Clear() {
 //////////////////////////////////////////////////////////////////////////
 // nsCORSListenerProxy
 
-NS_IMPL_ISUPPORTS(nsCORSListenerProxy, nsIStreamListener, nsIRequestObserver,
+NS_IMPL_ISUPPORTS(nsCORSListenerProxy, nsIStreamListener153, nsIRequestObserver153,
                   nsIChannelEventSink, nsIInterfaceRequestor,
-                  nsIThreadRetargetableStreamListener)
+                  nsIThreadRetargetableStreamListener153)
 
 /* static */
 already_AddRefed<nsICORSPreflightCache>
@@ -581,7 +589,7 @@ static nsIPrincipal* GetOriginHeaderPrincipal(nsIPrincipal* aPrincipal) {
   return aPrincipal;
 }
 
-nsCORSListenerProxy::nsCORSListenerProxy(nsIStreamListener* aOuter,
+nsCORSListenerProxy::nsCORSListenerProxy(nsIStreamListener153* aOuter,
                                          nsIPrincipal* aRequestingPrincipal,
                                          bool aWithCredentials)
     : mOuterListener(aOuter),
@@ -640,7 +648,7 @@ nsCORSListenerProxy::OnStartRequest(nsIRequest* aRequest) {
           // redirected.
           sPreflightCache->RemoveEntries(uri, mRequestingPrincipal, attrs);
         } else {
-          nsCOMPtr<nsIHttpChannelChild> httpChannelChild =
+          nsCOMPtr<nsIHttpChannelChild153> httpChannelChild =
               do_QueryInterface(channel);
           if (httpChannelChild) {
             rv = httpChannelChild->RemoveCorsPreflightCacheEntry(
@@ -656,7 +664,7 @@ nsCORSListenerProxy::OnStartRequest(nsIRequest* aRequest) {
     }
 
     aRequest->Cancel(NS_ERROR_DOM_BAD_URI);
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     {
       MutexAutoLock lock(mMutex);
       listener = mOuterListener;
@@ -667,7 +675,7 @@ nsCORSListenerProxy::OnStartRequest(nsIRequest* aRequest) {
     return NS_ERROR_DOM_BAD_URI;
   }
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mOuterListener;
@@ -713,7 +721,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
 
   if (StaticPrefs::content_cors_disable()) {
     LogBlockedRequest(aRequest, "CORSDisabled", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSDISABLED, topChannel);
+                      nsILoadInfo153::BLOCKING_REASON_CORSDISABLED, topChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
 
@@ -722,7 +730,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
   nsresult rv = aRequest->GetStatus(&status);
   if (NS_FAILED(rv)) {
     LogBlockedRequest(aRequest, "CORSDidNotSucceed2", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSDIDNOTSUCCEED,
+                      nsILoadInfo153::BLOCKING_REASON_CORSDIDNOTSUCCEED,
                       topChannel);
     return rv;
   }
@@ -731,31 +739,31 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
     if (NS_BINDING_ABORTED != status) {
       // Don't want to log mere cancellation as an error.
       LogBlockedRequest(aRequest, "CORSDidNotSucceed2", nullptr,
-                        nsILoadInfo::BLOCKING_REASON_CORSDIDNOTSUCCEED,
+                        nsILoadInfo153::BLOCKING_REASON_CORSDIDNOTSUCCEED,
                         topChannel);
     }
     return status;
   }
 
   // Test that things worked on a HTTP level
-  nsCOMPtr<nsIHttpChannel> http = do_QueryInterface(aRequest);
+  nsCOMPtr<nsIHttpChannel153> http = do_QueryInterface(aRequest);
   if (!http) {
     nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
     nsCOMPtr<nsIURI> uri;
     NS_GetFinalChannelURI(channel, getter_AddRefs(uri));
-    if (uri && uri->SchemeIs("moz-extension")) {
+    if (uri && NS_URISchemeIs(uri, "moz-extension")) {
       // moz-extension:-URLs do not support CORS, but can universally be read
       // if an extension lists the resource in web_accessible_resources.
       // Access will be checked in UpdateChannel.
       return NS_OK;
     }
     LogBlockedRequest(aRequest, "CORSRequestNotHttp", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSREQUESTNOTHTTP,
+                      nsILoadInfo153::BLOCKING_REASON_CORSREQUESTNOTHTTP,
                       topChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = http->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = http->LoadInfo();
   if (loadInfo->GetServiceWorkerTaintingSynthesized()) {
     // For synthesized responses, we don't need to perform any checks.
     // Note: This would be unsafe if we ever changed our behavior to allow
@@ -772,7 +780,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
   if (NS_FAILED(rv)) {
     LogBlockedRequest(
         aRequest, "CORSMultipleAllowOriginNotAllowed", nullptr,
-        nsILoadInfo::BLOCKING_REASON_CORSMULTIPLEALLOWORIGINNOTALLOWED,
+        nsILoadInfo153::BLOCKING_REASON_CORSMULTIPLEALLOWORIGINNOTALLOWED,
         topChannel);
     return rv;
   }
@@ -782,7 +790,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
   if (NS_FAILED(rv)) {
     auto statusCode = GetStatusCodeAsString(http);
     LogBlockedRequest(aRequest, "CORSMissingAllowOrigin2", statusCode.get(),
-                      nsILoadInfo::BLOCKING_REASON_CORSMISSINGALLOWORIGIN,
+                      nsILoadInfo153::BLOCKING_REASON_CORSMISSINGALLOWORIGIN,
                       topChannel);
     return rv;
   }
@@ -797,7 +805,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
   //
   if (mWithCredentials && allowedOriginHeader.EqualsLiteral("*")) {
     LogBlockedRequest(aRequest, "CORSNotSupportingCredentials", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSNOTSUPPORTINGCREDENTIALS,
+                      nsILoadInfo153::BLOCKING_REASON_CORSNOTSUPPORTINGCREDENTIALS,
                       topChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
@@ -811,7 +819,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
       LogBlockedRequest(
           aRequest, "CORSAllowOriginNotMatchingOrigin",
           NS_ConvertUTF8toUTF16(allowedOriginHeader).get(),
-          nsILoadInfo::BLOCKING_REASON_CORSALLOWORIGINNOTMATCHINGORIGIN,
+          nsILoadInfo153::BLOCKING_REASON_CORSALLOWORIGINNOTMATCHINGORIGIN,
           topChannel);
       return NS_ERROR_DOM_BAD_URI;
     }
@@ -826,7 +834,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
     if (!allowCredentialsHeader.EqualsLiteral("true")) {
       LogBlockedRequest(
           aRequest, "CORSMissingAllowCredentials", nullptr,
-          nsILoadInfo::BLOCKING_REASON_CORSMISSINGALLOWCREDENTIALS, topChannel);
+          nsILoadInfo153::BLOCKING_REASON_CORSMISSINGALLOWCREDENTIALS, topChannel);
       return NS_ERROR_DOM_BAD_URI;
     }
   }
@@ -837,7 +845,7 @@ nsresult nsCORSListenerProxy::CheckRequestApproved(nsIRequest* aRequest) {
 NS_IMETHODIMP
 nsCORSListenerProxy::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
   MOZ_ASSERT(mInited, "nsCORSListenerProxy has not been initialized properly");
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = std::move(mOuterListener);
@@ -861,7 +869,7 @@ nsCORSListenerProxy::OnDataAvailable(nsIRequest* aRequest,
     // Reason for NS_ERROR_DOM_BAD_URI already logged in CheckRequestApproved()
     return NS_ERROR_DOM_BAD_URI;
   }
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mOuterListener;
@@ -871,7 +879,7 @@ nsCORSListenerProxy::OnDataAvailable(nsIRequest* aRequest,
 
 NS_IMETHODIMP
 nsCORSListenerProxy::OnDataFinished(nsresult aStatus) {
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mOuterListener;
@@ -879,7 +887,7 @@ nsCORSListenerProxy::OnDataFinished(nsresult aStatus) {
   if (!listener) {
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(listener);
   if (retargetableListener) {
     return retargetableListener->OnDataFinished(aStatus);
@@ -951,7 +959,7 @@ nsCORSListenerProxy::AsyncOnChannelRedirect(
           // redirected.
           sPreflightCache->RemoveEntries(oldURI, mRequestingPrincipal, attrs);
         } else {
-          nsCOMPtr<nsIHttpChannelChild> httpChannelChild =
+          nsCOMPtr<nsIHttpChannelChild153> httpChannelChild =
               do_QueryInterface(aOldChannel);
           if (httpChannelChild) {
             rv = httpChannelChild->RemoveCorsPreflightCacheEntry(
@@ -1003,7 +1011,7 @@ nsCORSListenerProxy::AsyncOnChannelRedirect(
     bool stripAuthHeader =
         NS_ShouldRemoveAuthHeaderOnRedirect(aOldChannel, aNewChannel, aFlags);
 
-    nsCOMPtr<nsIHttpChannel> oldHttpChannel = do_QueryInterface(aOldChannel);
+    nsCOMPtr<nsIHttpChannel153> oldHttpChannel = do_QueryInterface(aOldChannel);
     if (oldHttpChannel) {
       nsAutoCString method;
       (void)oldHttpChannel->GetRequestMethod(method);
@@ -1038,7 +1046,7 @@ NS_IMETHODIMP
 nsCORSListenerProxy::CheckListenerChain() {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener;
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener;
   {
     MutexAutoLock lock(mMutex);
     retargetableListener = do_QueryInterface(mOuterListener);
@@ -1066,7 +1074,7 @@ bool CheckInsecureUpgradePreventsCORS(nsIPrincipal* aRequestingPrincipal,
   NS_ENSURE_SUCCESS(rv, false);
 
   // upgrade insecure requests is only applicable to http requests
-  if (!channelURI->SchemeIs("http")) {
+  if (!NS_URISchemeIs(channelURI, "http")) {
     return false;
   }
 
@@ -1108,17 +1116,17 @@ nsresult nsCORSListenerProxy::UpdateChannel(nsIChannel* aChannel,
   rv = aChannel->GetOriginalURI(getter_AddRefs(originalURI));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   // Introduced for DevTools in order to allow overriding some requests
   // with the content of data: URIs.
-  if (loadInfo->GetAllowInsecureRedirectToDataURI() && uri->SchemeIs("data")) {
+  if (loadInfo->GetAllowInsecureRedirectToDataURI() && NS_URISchemeIs(uri, "data")) {
     return NS_OK;
   }
 
   // exempt data URIs from the same origin check.
   if (aAllowDataURI == DataURIHandling::Allow && originalURI == uri) {
-    if (uri->SchemeIs("data")) {
+    if (NS_URISchemeIs(uri, "data")) {
       return NS_OK;
     }
     if (loadInfo->GetAboutBlankInherits() && NS_IsAboutBlank(uri)) {
@@ -1130,7 +1138,7 @@ nsresult nsCORSListenerProxy::UpdateChannel(nsIChannel* aChannel,
   // values. We have to do this here because the CheckMayLoad checks may lead
   // to early return. We can't be sure this is an http channel though, so we
   // can't return early on failure.
-  nsCOMPtr<nsIHttpChannelInternal> internal = do_QueryInterface(aChannel);
+  nsCOMPtr<nsIHttpChannelInternal153> internal = do_QueryInterface(aChannel);
   if (internal) {
     rv = internal->SetRequestMode(dom::RequestMode::Cors);
     NS_ENSURE_SUCCESS(rv, rv);
@@ -1153,7 +1161,7 @@ nsresult nsCORSListenerProxy::UpdateChannel(nsIChannel* aChannel,
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
-  if (uri->SchemeIs("moz-extension")) {
+  if (NS_URISchemeIs(uri, "moz-extension")) {
     // moz-extension:-URLs do not support CORS, but can universally be read
     // if an extension lists the resource in web_accessible_resources.
     // This is enforced via the CheckLoadURIWithPrincipal call above:
@@ -1178,7 +1186,7 @@ nsresult nsCORSListenerProxy::UpdateChannel(nsIChannel* aChannel,
   // from the netwerk, hence we shouldn't require CORS in that specific case.
   if (CheckInsecureUpgradePreventsCORS(mRequestingPrincipal, aChannel)) {
     // Check if https-only mode upgrades this later anyway
-    nsCOMPtr<nsILoadInfo> loadinfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadinfo = NS_ChannelLoadInfo(aChannel);
     if (nsHTTPSOnlyUtils::IsSafeToAcceptCORSOrMixedContent(loadinfo)) {
       return NS_OK;
     }
@@ -1213,7 +1221,7 @@ nsresult nsCORSListenerProxy::UpdateChannel(nsIChannel* aChannel,
   if (nsContentUtils::IsExpandedPrincipal(mOriginHeaderPrincipal)) {
     nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel);
     LogBlockedRequest(aChannel, "CORSOriginHeaderNotAdded", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSORIGINHEADERNOTADDED,
+                      nsILoadInfo153::BLOCKING_REASON_CORSORIGINHEADERNOTADDED,
                       httpChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
@@ -1246,7 +1254,7 @@ nsresult nsCORSListenerProxy::UpdateChannel(nsIChannel* aChannel,
 
     flags |= nsIRequest::LOAD_ANONYMOUS;
     if (StaticPrefs::network_cors_preflight_allow_client_cert()) {
-      flags |= nsIRequest::LOAD_ANONYMOUS_ALLOW_CLIENT_CERT;
+      flags |= nsIRequest153::LOAD_ANONYMOUS_ALLOW_CLIENT_CERT;
     }
     rv = http->SetLoadFlags(flags);
     NS_ENSURE_SUCCESS(rv, rv);
@@ -1262,9 +1270,9 @@ nsresult nsCORSListenerProxy::CheckPreflightNeeded(nsIChannel* aChannel,
                                                    bool aStripAuthHeader) {
   // If this caller isn't using AsyncOpen, or if this *is* a preflight channel,
   // then we shouldn't initiate preflight for this channel.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (loadInfo->GetSecurityMode() !=
-          nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT ||
+          nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT ||
       loadInfo->GetIsPreflight()) {
     return NS_OK;
   }
@@ -1277,7 +1285,7 @@ nsresult nsCORSListenerProxy::CheckPreflightNeeded(nsIChannel* aChannel,
     // there is already a check for that in the caller of CheckPreflightNeeded,
     // in UpdateChannel.
     LogBlockedRequest(aChannel, "CORSRequestNotHttp", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSREQUESTNOTHTTP,
+                      nsILoadInfo153::BLOCKING_REASON_CORSREQUESTNOTHTTP,
                       mHttpChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
@@ -1315,11 +1323,11 @@ nsresult nsCORSListenerProxy::CheckPreflightNeeded(nsIChannel* aChannel,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIHttpChannelInternal> internal = do_QueryInterface(http);
+  nsCOMPtr<nsIHttpChannelInternal153> internal = do_QueryInterface(http);
   if (!internal) {
     auto statusCode = GetStatusCodeAsString(http);
     LogBlockedRequest(aChannel, "CORSDidNotSucceed2", statusCode.get(),
-                      nsILoadInfo::BLOCKING_REASON_CORSDIDNOTSUCCEED,
+                      nsILoadInfo153::BLOCKING_REASON_CORSDIDNOTSUCCEED,
                       mHttpChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
@@ -1336,7 +1344,7 @@ nsresult nsCORSListenerProxy::CheckPreflightNeeded(nsIChannel* aChannel,
 
 // Class used as streamlistener and notification callback when
 // doing the initial OPTIONS request for a CORS check
-class nsCORSPreflightListener final : public nsIStreamListener,
+class nsCORSPreflightListener final : public nsIStreamListener153,
                                       public nsIInterfaceRequestor,
                                       public nsIChannelEventSink {
  public:
@@ -1353,8 +1361,8 @@ class nsCORSPreflightListener final : public nsIStreamListener,
         mWithCredentials(aWithCredentials) {}
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK
 
@@ -1373,8 +1381,8 @@ class nsCORSPreflightListener final : public nsIStreamListener,
   bool mWithCredentials;
 };
 
-NS_IMPL_ISUPPORTS(nsCORSPreflightListener, nsIStreamListener,
-                  nsIRequestObserver, nsIInterfaceRequestor,
+NS_IMPL_ISUPPORTS(nsCORSPreflightListener, nsIStreamListener153,
+                  nsIRequestObserver153, nsIInterfaceRequestor,
                   nsIChannelEventSink)
 
 void nsCORSPreflightListener::AddResultToCache(nsIRequest* aRequest) {
@@ -1428,7 +1436,7 @@ void nsCORSPreflightListener::AddResultToCache(nsIRequest* aRequest) {
     return;
   }
 
-  nsCOMPtr<nsIHttpChannelInternal> httpChannelInternal(
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannelInternal(
       do_QueryInterface(aRequest));
   if (httpChannelInternal) {
     (void)httpChannelInternal->GetIsProxyUsed(&entry->mIsProxyUsed);
@@ -1494,7 +1502,8 @@ nsCORSPreflightListener::OnStartRequest(nsIRequest* aRequest) {
 #ifdef DEBUG
   {
     nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
-    nsCOMPtr<nsILoadInfo> loadInfo = channel ? channel->LoadInfo() : nullptr;
+    nsCOMPtr<nsILoadInfo153> loadInfo =
+        channel ? NS_ChannelLoadInfo(channel) : nullptr;
     MOZ_ASSERT(!loadInfo || !loadInfo->GetServiceWorkerTaintingSynthesized());
   }
 #endif
@@ -1540,7 +1549,7 @@ nsCORSPreflightListener::AsyncOnChannelRedirect(
     nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aOldChannel);
     LogBlockedRequest(
         aOldChannel, "CORSExternalRedirectNotAllowed", nullptr,
-        nsILoadInfo::BLOCKING_REASON_CORSEXTERNALREDIRECTNOTALLOWED,
+        nsILoadInfo153::BLOCKING_REASON_CORSEXTERNALREDIRECTNOTALLOWED,
         httpChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
@@ -1567,7 +1576,7 @@ nsresult nsCORSPreflightListener::CheckPreflightRequestApproved(
   if (NS_FAILED(rv) || !succeedded) {
     auto statusCode = GetStatusCodeAsString(http);
     LogBlockedRequest(aRequest, "CORSPreflightDidNotSucceed3", statusCode.get(),
-                      nsILoadInfo::BLOCKING_REASON_CORSPREFLIGHTDIDNOTSUCCEED,
+                      nsILoadInfo153::BLOCKING_REASON_CORSPREFLIGHTDIDNOTSUCCEED,
                       parentHttpChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
@@ -1587,7 +1596,7 @@ nsresult nsCORSPreflightListener::CheckPreflightRequestApproved(
     if (!NS_IsValidHTTPToken(method)) {
       LogBlockedRequest(aRequest, "CORSInvalidAllowMethod",
                         NS_ConvertUTF8toUTF16(method).get(),
-                        nsILoadInfo::BLOCKING_REASON_CORSINVALIDALLOWMETHOD,
+                        nsILoadInfo153::BLOCKING_REASON_CORSINVALIDALLOWMETHOD,
                         parentHttpChannel);
       return NS_ERROR_DOM_BAD_URI;
     }
@@ -1600,7 +1609,7 @@ nsresult nsCORSPreflightListener::CheckPreflightRequestApproved(
   }
   if (!foundMethod) {
     LogBlockedRequest(aRequest, "CORSMethodNotFound", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSMETHODNOTFOUND,
+                      nsILoadInfo153::BLOCKING_REASON_CORSMETHODNOTFOUND,
                       parentHttpChannel);
     return NS_ERROR_DOM_BAD_URI;
   }
@@ -1619,7 +1628,7 @@ nsresult nsCORSPreflightListener::CheckPreflightRequestApproved(
     if (!NS_IsValidHTTPToken(header)) {
       LogBlockedRequest(aRequest, "CORSInvalidAllowHeader",
                         NS_ConvertUTF8toUTF16(header).get(),
-                        nsILoadInfo::BLOCKING_REASON_CORSINVALIDALLOWHEADER,
+                        nsILoadInfo153::BLOCKING_REASON_CORSINVALIDALLOWHEADER,
                         parentHttpChannel);
       return NS_ERROR_DOM_BAD_URI;
     }
@@ -1667,7 +1676,7 @@ nsresult nsCORSPreflightListener::CheckPreflightRequestApproved(
       LogBlockedRequest(
           aRequest, "CORSMissingAllowHeaderFromPreflight2",
           NS_ConvertUTF8toUTF16(mPreflightHeaders[i]).get(),
-          nsILoadInfo::BLOCKING_REASON_CORSMISSINGALLOWHEADERFROMPREFLIGHT,
+          nsILoadInfo153::BLOCKING_REASON_CORSMISSINGALLOWHEADERFROMPREFLIGHT,
           parentHttpChannel);
       if (isAuthorization) {
         glean::network::cors_authorization_header.Get("disallowed"_ns).Add(1);
@@ -1713,7 +1722,7 @@ nsresult nsCORSListenerProxy::StartCORSPreflight(
   if (StaticPrefs::content_cors_disable()) {
     nsCOMPtr<nsIHttpChannel> http = do_QueryInterface(aRequestChannel);
     LogBlockedRequest(aRequestChannel, "CORSDisabled", nullptr,
-                      nsILoadInfo::BLOCKING_REASON_CORSDISABLED, http);
+                      nsILoadInfo153::BLOCKING_REASON_CORSDISABLED, http);
     return NS_ERROR_DOM_BAD_URI;
   }
 
@@ -1726,9 +1735,9 @@ nsresult nsCORSListenerProxy::StartCORSPreflight(
   nsresult rv = NS_GetFinalChannelURI(aRequestChannel, getter_AddRefs(uri));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsILoadInfo> originalLoadInfo = aRequestChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> originalLoadInfo = NS_ChannelLoadInfo(aRequestChannel);
   MOZ_ASSERT(originalLoadInfo->GetSecurityMode() ==
-                 nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
+                 nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
              "how did we end up here?");
 
   nsCOMPtr<nsIPrincipal> principal = originalLoadInfo->GetLoadingPrincipal();
@@ -1793,7 +1802,7 @@ nsresult nsCORSListenerProxy::StartCORSPreflight(
       nsIChannel::LOAD_BYPASS_SERVICE_WORKER | nsIRequest::LOAD_ANONYMOUS;
 
   if (StaticPrefs::network_cors_preflight_allow_client_cert()) {
-    loadFlags |= nsIRequest::LOAD_ANONYMOUS_ALLOW_CLIENT_CERT;
+    loadFlags |= nsIRequest153::LOAD_ANONYMOUS_ALLOW_CLIENT_CERT;
   }
 
   nsCOMPtr<nsIChannel> preflightChannel;
@@ -1866,7 +1875,7 @@ nsresult nsCORSListenerProxy::StartCORSPreflight(
   }
 
   // Start preflight
-  rv = preflightChannel->AsyncOpen(preflightListener);
+  rv = NS_AsyncOpen153(preflightChannel, preflightListener);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Return newly created preflight channel

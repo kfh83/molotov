@@ -220,7 +220,7 @@ class STSShutdownHandler : public nsISTSShutdownObserver {
   STSShutdownHandler() {
     CSFLogDebug(LOGTAG, "%s", __func__);
     nsresult res;
-    nsCOMPtr<nsISocketTransportService> sts =
+    nsCOMPtr<nsISocketTransportService153> sts =
         do_GetService(NS_SOCKETTRANSPORTSERVICE_CONTRACTID, &res);
     MOZ_RELEASE_ASSERT(NS_SUCCEEDED(res));
     MOZ_RELEASE_ASSERT(sts);
@@ -231,7 +231,7 @@ class STSShutdownHandler : public nsISTSShutdownObserver {
     CSFLogDebug(LOGTAG, "%s", __func__);
     Shutdown();
     nsresult res;
-    nsCOMPtr<nsISocketTransportService> sts =
+    nsCOMPtr<nsISocketTransportService153> sts =
         do_GetService(NS_SOCKETTRANSPORTSERVICE_CONTRACTID, &res);
     MOZ_RELEASE_ASSERT(NS_SUCCEEDED(res));
     MOZ_RELEASE_ASSERT(sts);

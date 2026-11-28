@@ -252,7 +252,8 @@ AboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
       NS_ENSURE_SUCCESS(rv, rv);
 
       if (!isUIResource) {
-        aLoadInfo->SetResultPrincipalURI(tempURI);
+        static_cast<nsILoadInfo153*>(aLoadInfo)->SetResultPrincipalURI(
+            tempURI);
       }
       tempChannel->SetOriginalURI(aURI);
 

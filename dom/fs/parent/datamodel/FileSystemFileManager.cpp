@@ -221,7 +221,7 @@ Result<nsCOMPtr<nsIFileURL>, QMResult> GetDatabaseFileURL(
 
   QM_TRY_INSPECT(const auto& fileHandler,
                  QM_TO_RESULT_TRANSFORM(MOZ_TO_RESULT_GET_TYPED(
-                     nsCOMPtr<nsIFileProtocolHandler>,
+                     nsCOMPtr<nsIFileProtocolHandler153>,
                      MOZ_SELECT_OVERLOAD(do_QueryInterface), protocolHandler)));
 
   QM_TRY_INSPECT(const auto& mutator,

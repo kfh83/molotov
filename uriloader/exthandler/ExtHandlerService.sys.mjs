@@ -455,9 +455,9 @@ HandlerService.prototype = {
     if (handlerInfo.preferredApplicationHandler) {
       handlers.push(handlerInfo.preferredApplicationHandler);
     }
-    for (let handler of handlerInfo.possibleApplicationHandlers.enumerate(
-      Ci.nsIHandlerApp
-    )) {
+    for (let handler of handlerInfo.possibleApplicationHandlers
+      .QueryInterface(Ci.nsIArray153)
+      .enumerate153(Ci.nsIHandlerApp)) {
       // If the caller stored duplicate handlers, we save them only once.
       if (!handlers.some(h => h.equals(handler))) {
         handlers.push(handler);

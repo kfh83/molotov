@@ -1040,7 +1040,7 @@ add_task(async function testUpgradeNotUsingHTTPSRR() {
   let chan = Cc["@mozilla.org/network/protocol;1?name=wss"].createInstance(
     Ci.nsIWebSocketChannel
   );
-  chan.initLoadInfo(
+  chan.QueryInterface(Ci.nsIWebSocketChannel153).initLoadInfo153(
     null, // aLoadingNode
     Services.scriptSecurityManager.getSystemPrincipal(),
     null, // aTriggeringPrincipal

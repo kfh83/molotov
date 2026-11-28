@@ -90,7 +90,7 @@ function makeExtension({ id, isPrivileged, withScriptingAPI = false }) {
 const verifyRestrictSchemes = async ({ withScriptingAPI }) => {
   let resProto = Services.io
     .getProtocolHandler("resource")
-    .QueryInterface(Ci.nsIResProtocolHandler);
+    .QueryInterface(Ci.nsIResProtocolHandler153);
   resProto.setSubstitutionWithFlags(
     "foo",
     Services.io.newFileURI(do_get_file("data")),

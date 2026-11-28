@@ -256,7 +256,7 @@ bool IsFirstPartialResponse(nsHttpResponseHead& aResponseHead) {
 
 LogModule* GetORBLog() { return gORBLog; }
 
-OpaqueResponseFilter::OpaqueResponseFilter(nsIStreamListener* aNext)
+OpaqueResponseFilter::OpaqueResponseFilter(nsIStreamListener153* aNext)
     : mNext(aNext) {
   LOGORB();
 }
@@ -274,7 +274,7 @@ OpaqueResponseFilter::OnStartRequest(nsIRequest* aRequest) {
     responseHead->ClearHeaders();
   }
 
-  nsCOMPtr<nsIStreamListener> next = mNext;
+  nsCOMPtr<nsIStreamListener153> next = mNext;
   next->OnStartRequest(aRequest);
   return NS_OK;
 }
@@ -295,14 +295,14 @@ NS_IMETHODIMP
 OpaqueResponseFilter::OnStopRequest(nsIRequest* aRequest,
                                     nsresult aStatusCode) {
   LOGORB();
-  nsCOMPtr<nsIStreamListener> next = mNext;
+  nsCOMPtr<nsIStreamListener153> next = mNext;
   next->OnStopRequest(aRequest, aStatusCode);
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(OpaqueResponseFilter, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(OpaqueResponseFilter, nsIStreamListener153, nsIRequestObserver153)
 
-OpaqueResponseBlocker::OpaqueResponseBlocker(nsIStreamListener* aNext,
+OpaqueResponseBlocker::OpaqueResponseBlocker(nsIStreamListener153* aNext,
                                              HttpBaseChannel* aChannel,
                                              const nsCString& aContentType,
                                              bool aNoSniff)
@@ -341,7 +341,7 @@ OpaqueResponseBlocker::OnStartRequest(nsIRequest* aRequest) {
   // before its FetchDriver::OnStartRequest is called, otherwise it'll
   // resolve the promise regardless the decision of JS validator.
   if (mState != State::Sniffing) {
-    nsCOMPtr<nsIStreamListener> next = mNext;
+    nsCOMPtr<nsIStreamListener153> next = mNext;
     nsresult rv = next->OnStartRequest(aRequest);
     return NS_SUCCEEDED(mStatus) ? rv : mStatus;
   }
@@ -371,7 +371,7 @@ OpaqueResponseBlocker::OnStopRequest(nsIRequest* aRequest,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIStreamListener> next = mNext;
+  nsCOMPtr<nsIStreamListener153> next = mNext;
   return next->OnStopRequest(aRequest, statusForStop);
 }
 
@@ -382,7 +382,7 @@ OpaqueResponseBlocker::OnDataAvailable(nsIRequest* aRequest,
   LOGORB();
 
   if (mState == State::Allowed) {
-    nsCOMPtr<nsIStreamListener> next = mNext;
+    nsCOMPtr<nsIStreamListener153> next = mNext;
     return next->OnDataAvailable(aRequest, aInputStream, aOffset, aCount);
   }
 
@@ -665,7 +665,7 @@ void OpaqueResponseBlocker::MaybeRunOnStopRequest(HttpBaseChannel* aChannel) {
   }
 }
 
-NS_IMPL_ISUPPORTS(OpaqueResponseBlocker, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(OpaqueResponseBlocker, nsIStreamListener153, nsIRequestObserver153)
 
 }  // namespace mozilla::net
 #undef LOGORB

@@ -65,7 +65,7 @@ add_task(async function test_dns_websocket_channel() {
   );
 
   var uri = Services.io.newURI(url);
-  chan.initLoadInfo(
+  chan.QueryInterface(Ci.nsIWebSocketChannel153).initLoadInfo153(
     null, // aLoadingNode
     Services.scriptSecurityManager.createContentPrincipal(uri, {}),
     null, // aTriggeringPrincipal

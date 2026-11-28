@@ -39,7 +39,7 @@ class nsDNSPrefetch;
 class nsICancelable;
 class nsIDNSRecord;
 class nsIDNSHTTPSSVCRecord;
-class nsIHttpChannelAuthProvider;
+class nsIHttpChannelAuthProvider153;
 class nsInputStreamPump;
 class nsITransportSecurityInfo;
 
@@ -71,7 +71,7 @@ class nsHttpChannel final : public HttpBaseChannel,
                             public nsIAsyncVerifyRedirectCallback,
                             public nsIThreadRetargetableRequest,
                             public nsIThreadRetargetableRequest153,
-                            public nsIThreadRetargetableStreamListener,
+                            public nsIThreadRetargetableStreamListener153,
                             public nsIStreamListener,
                             public nsIThreadRetargetableStreamListener,
                             public nsIDNSListener,
@@ -81,17 +81,20 @@ class nsHttpChannel final : public HttpBaseChannel,
                             public nsIEarlyHintObserver {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSICACHEINFOCHANNEL
-  NS_DECL_NSICACHINGCHANNEL
-  NS_DECL_NSICACHEENTRYOPENCALLBACK
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSICACHEINFOCHANNEL153
+  NS_DECL_NSICACHEINFOCHANNEL_52_ADAPTER
+  NS_DECL_NSICACHINGCHANNEL153
+  NS_DECL_NSICACHINGCHANNEL_52_ADAPTER
+  NS_DECL_NSICACHEENTRYOPENCALLBACK153
   NS_DECL_NSITRANSPORTEVENTSINK
   NS_DECL_NSIPROTOCOLPROXYCALLBACK
-  NS_DECL_NSIPROXIEDCHANNEL
+  NS_DECL_NSIPROXIEDCHANNEL153
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
   NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
   NS_DECL_NSIDNSLISTENER
   NS_INLINE_DECL_STATIC_IID(NS_HTTPCHANNEL_IID)
@@ -131,7 +134,7 @@ class nsHttpChannel final : public HttpBaseChannel,
                                       nsProxyInfo* aProxyInfo,
                                       uint32_t aProxyResolveFlags,
                                       nsIURI* aProxyURI, uint64_t aChannelId,
-                                      nsILoadInfo* aLoadInfo) override;
+                                      nsILoadInfo153* aLoadInfo) override;
 
   static bool IsRedirectStatus(uint32_t status);
   static bool WillRedirect(const nsHttpResponseHead& response);
@@ -150,7 +153,7 @@ class nsHttpChannel final : public HttpBaseChannel,
   // nsIChannel
   NS_IMETHOD
   GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) override;
-  NS_IMETHOD AsyncOpen(nsIStreamListener* aListener) override;
+  NS_IMETHOD AsyncOpen(nsIStreamListener153* aListener) override;
   // nsIHttpChannel
   NS_IMETHOD GetEncodedBodySize(uint64_t* aEncodedBodySize) override;
   // nsIHttpChannelInternal
@@ -316,11 +319,11 @@ class nsHttpChannel final : public HttpBaseChannel,
 
   // Based on the proxy configuration determine the strategy for resolving the
   // end server host name.
-  nsIHttpChannelInternal::ProxyDNSStrategy ComputeProxyDNSStrategy();
+  nsIHttpChannelInternal153::ProxyDNSStrategy ComputeProxyDNSStrategy();
 
  public:
   NS_IMETHOD GetProxyDNSStrategy(
-      nsIHttpChannelInternal::ProxyDNSStrategy* aStrategy) override;
+      nsIHttpChannelInternal153::ProxyDNSStrategy* aStrategy) override;
 
  private:
   // Add Sec-Fetch-Storage-Access headers based on cookie partitioning
@@ -351,6 +354,7 @@ class nsHttpChannel final : public HttpBaseChannel,
   nsresult BeginConnect();
   [[nodiscard]] nsresult PrepareToConnect();
   [[nodiscard]] nsresult ContinuePrepareToConnect();
+  void SetLoadGroupUserAgentOverride();
   [[nodiscard]] nsresult OnBeforeConnect();
   [[nodiscard]] nsresult ContinueOnBeforeConnect(
       bool aShouldUpgrade, nsresult aStatus, bool aUpgradeWithHTTPSRR = false);
@@ -423,25 +427,25 @@ class nsHttpChannel final : public HttpBaseChannel,
   [[nodiscard]] nsresult ResolveProxy();
 
   // cache specific methods
-  [[nodiscard]] nsresult OnNormalCacheEntryAvailable(nsICacheEntry* aEntry,
+  [[nodiscard]] nsresult OnNormalCacheEntryAvailable(nsICacheEntry153* aEntry,
                                                      bool aNew,
                                                      nsresult aEntryStatus);
-  [[nodiscard]] nsresult OnCacheEntryAvailableInternal(nsICacheEntry* entry,
+  [[nodiscard]] nsresult OnCacheEntryAvailableInternal(nsICacheEntry153* entry,
                                                        bool aNew,
                                                        nsresult status);
   [[nodiscard]] nsresult GenerateCacheKey(uint32_t postID, nsACString& key);
   [[nodiscard]] nsresult UpdateExpirationTime();
-  [[nodiscard]] nsresult CheckPartial(nsICacheEntry* aEntry, int64_t* aSize,
+  [[nodiscard]] nsresult CheckPartial(nsICacheEntry153* aEntry, int64_t* aSize,
                                       int64_t* aContentLength);
   [[nodiscard]] nsresult ReadFromCache(void);
   void CloseCacheEntry(bool doomOnFailure);
   [[nodiscard]] nsresult InitCacheEntry();
   void UpdateInhibitPersistentCachingFlag();
-  bool ParseDictionary(nsICacheEntry* aEntry, nsHttpResponseHead* aResponseHead,
+  bool ParseDictionary(nsICacheEntry153* aEntry, nsHttpResponseHead* aResponseHead,
                        bool aModified);
-  [[nodiscard]] nsresult AddCacheEntryHeaders(nsICacheEntry* entry,
+  [[nodiscard]] nsresult AddCacheEntryHeaders(nsICacheEntry153* entry,
                                               bool aModified);
-  [[nodiscard]] nsresult UpdateCacheEntryHeaders(nsICacheEntry* entry,
+  [[nodiscard]] nsresult UpdateCacheEntryHeaders(nsICacheEntry153* entry,
                                                  const nsHttpAtom* aAtom);
   [[nodiscard]] nsresult FinalizeCacheEntry();
   [[nodiscard]] nsresult InstallCacheListener(int64_t offset = 0);
@@ -541,7 +545,7 @@ class nsHttpChannel final : public HttpBaseChannel,
 
   static bool HasQueryString(nsHttpRequestHead::ParsedMethodType method,
                              nsIURI* uri);
-  bool ResponseWouldVary(nsICacheEntry* entry);
+  bool ResponseWouldVary(nsICacheEntry153* entry);
   bool IsResumable(int64_t partialLen, int64_t contentLength,
                    bool ignoreMissingPartialLen = false) const;
   [[nodiscard]] nsresult MaybeSetupByteRangeRequest(
@@ -554,7 +558,7 @@ class nsHttpChannel final : public HttpBaseChannel,
   // byte-range headers, the cached response head, the cache input stream and
   // the alt-data type) once the entry it examined is not going to be used.
   void DiscardCacheEntryCheckState();
-  [[nodiscard]] nsresult OpenCacheInputStream(nsICacheEntry* cacheEntry,
+  [[nodiscard]] nsresult OpenCacheInputStream(nsICacheEntry153* cacheEntry,
                                               bool startBuffering);
 
   void SetOriginHeader();
@@ -581,7 +585,7 @@ class nsHttpChannel final : public HttpBaseChannel,
   // this section is for main-thread-only objects
   // all the references need to be released on main thread.
   // auth specific data
-  nsCOMPtr<nsIHttpChannelAuthProvider> mAuthProvider;
+  nsCOMPtr<nsIHttpChannelAuthProvider153> mAuthProvider;
   nsCOMPtr<nsIURI> mRedirectURI;
   nsCOMPtr<nsIURI> mUnstrippedRedirectURI;
   nsCOMPtr<nsIChannel> mRedirectChannel;
@@ -631,13 +635,13 @@ class nsHttpChannel final : public HttpBaseChannel,
   uint64_t mLogicalOffset{0};
 
   // cache specific data
-  nsCOMPtr<nsICacheEntry> mCacheEntry;
+  nsCOMPtr<nsICacheEntry153> mCacheEntry;
   // This will be set during OnStopRequest() before calling CloseCacheEntry(),
   // but only if the listener wants to use alt-data (signaled by
   // HttpBaseChannel::mPreferredCachedAltDataType being not empty)
   // Needed because calling openAlternativeOutputStream needs a reference
   // to the cache entry.
-  nsCOMPtr<nsICacheEntry> mAltDataCacheEntry;
+  nsCOMPtr<nsICacheEntry153> mAltDataCacheEntry;
 
   nsCOMPtr<nsIURI> mCacheEntryURI;
   nsCString mCacheIdExtension;

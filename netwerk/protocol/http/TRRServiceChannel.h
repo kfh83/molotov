@@ -30,18 +30,21 @@ class nsHttpHandler;
 class TRRServiceChannel : public HttpBaseChannel,
                           public HttpAsyncAborter<TRRServiceChannel>,
                           public nsIDNSListener,
+                          public nsIStreamListener153,
                           public nsIStreamListener,
                           public nsITransportEventSink,
                           public nsIProxiedChannel,
+                          public nsIProxiedChannel153,
                           public nsIProtocolProxyCallback,
                           public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIDNSLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSITRANSPORTEVENTSINK
-  NS_DECL_NSIPROXIEDCHANNEL
+  NS_DECL_NSIPROXIEDCHANNEL153
   NS_DECL_NSIPROTOCOLPROXYCALLBACK
   NS_INLINE_DECL_STATIC_IID(NS_TRRSERVICECHANNEL_IID)
 
@@ -62,7 +65,7 @@ class TRRServiceChannel : public HttpBaseChannel,
   NS_IMETHOD GetRequestMethod(nsACString& aMethod) override;
   // nsIChannel
   NS_IMETHOD GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) override;
-  NS_IMETHOD AsyncOpen(nsIStreamListener* aListener) override;
+  NS_IMETHOD AsyncOpen(nsIStreamListener153* aListener) override;
 
   NS_IMETHOD LogBlockedCORSRequest(const nsAString& aMessage,
                                    const nsACString& aCategory,
@@ -147,7 +150,7 @@ class TRRServiceChannel : public HttpBaseChannel,
   nsresult MaybeResolveProxyAndBeginConnect();
   nsresult ResolveProxy();
   void AfterApplyContentConversions(nsresult aResult,
-                                    nsIStreamListener* aListener);
+                                    nsIStreamListener153* aListener);
   nsresult SyncProcessRedirection(uint32_t aHttpStatus);
   [[nodiscard]] virtual nsresult SetupReplacementChannel(
       nsIURI* aNewURI, nsIChannel* aNewChannel, bool aPreserveMethod,

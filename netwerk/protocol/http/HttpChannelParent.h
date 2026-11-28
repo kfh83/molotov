@@ -20,7 +20,7 @@
 #include "nsIMultiPartChannel.h"
 #include "nsIURI.h"
 
-class nsICacheEntry;
+class nsICacheEntry153;
 
 #define HTTP_CHANNEL_PARENT_IID \
   {0x982b2372, 0x7aa5, 0x4e8a, {0xbd, 0x9f, 0x89, 0x74, 0xd7, 0xf0, 0x58, 0xeb}}
@@ -43,7 +43,7 @@ class HttpChannelParent final : public nsIInterfaceRequestor,
                                 public nsIParentRedirectingChannel,
                                 public nsIParentRedirectingChannel153,
                                 public nsIProgressEventSink,
-                                public nsIProgressEventSink,
+                                public nsIProgressEventSink153,
                                 public HttpChannelSecurityWarningReporter,
                                 public nsIAsyncVerifyRedirectReadyCallback,
                                 public nsIChannelEventSink,
@@ -54,15 +54,19 @@ class HttpChannelParent final : public nsIInterfaceRequestor,
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIPARENTCHANNEL
-  NS_DECL_NSIPARENTREDIRECTINGCHANNEL
-  NS_DECL_NSIPROGRESSEVENTSINK
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSIPARENTCHANNEL153
+  NS_DECL_NSIPARENTCHANNEL_52_ADAPTER
+  NS_DECL_NSIPARENTREDIRECTINGCHANNEL153
+  NS_DECL_NSIPARENTREDIRECTINGCHANNEL_52_ADAPTER
+  NS_DECL_NSIPROGRESSEVENTSINK153
+  NS_DECL_NSIPROGRESSEVENTSINK_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIASYNCVERIFYREDIRECTREADYCALLBACK
   NS_DECL_NSICHANNELEVENTSINK
-  NS_DECL_NSIREDIRECTRESULTLISTENER
+  NS_DECL_NSIREDIRECTRESULTLISTENER153
   NS_DECL_NSIREDIRECTRESULTLISTENER_52_ADAPTER
   NS_DECL_NSIMULTIPARTCHANNELLISTENER
 
@@ -270,7 +274,7 @@ class HttpChannelParent final : public nsIInterfaceRequestor,
   uint64_t mEarlyHintPreloaderId{};
 
   RefPtr<HttpBaseChannel> mChannel;
-  nsCOMPtr<nsICacheEntry> mCacheEntry;
+  nsCOMPtr<nsICacheEntry153> mCacheEntry;
   // Origin of the load's principal, captured while the channel is still alive
   // (mChannel is cleared on document channel cleanup, before alt-data is
   // written). Used to bind child-written alt-data to the producing principal.

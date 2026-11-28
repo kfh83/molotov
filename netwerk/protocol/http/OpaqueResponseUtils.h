@@ -66,29 +66,29 @@ LogModule* GetORBLog();
 
 // Helper class to filter data for opaque responses destined for `Window.fetch`.
 // See https://fetch.spec.whatwg.org/#concept-filtered-response-opaque.
-class OpaqueResponseFilter final : public nsIStreamListener {
+class OpaqueResponseFilter final : public nsIStreamListener153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER;
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
 
-  explicit OpaqueResponseFilter(nsIStreamListener* aNext);
+  explicit OpaqueResponseFilter(nsIStreamListener153* aNext);
 
  private:
   virtual ~OpaqueResponseFilter() = default;
 
-  nsCOMPtr<nsIStreamListener> mNext;
+  nsCOMPtr<nsIStreamListener153> mNext;
 };
 
-class OpaqueResponseBlocker final : public nsIStreamListener {
+class OpaqueResponseBlocker final : public nsIStreamListener153 {
   enum class State { Sniffing, Allowed, Blocked };
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER;
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
 
-  OpaqueResponseBlocker(nsIStreamListener* aNext, HttpBaseChannel* aChannel,
+  OpaqueResponseBlocker(nsIStreamListener153* aNext, HttpBaseChannel* aChannel,
                         const nsCString& aContentType, bool aNoSniff);
 
   bool IsSniffing() const;
@@ -120,7 +120,7 @@ class OpaqueResponseBlocker final : public nsIStreamListener {
 
   void MaybeRunOnStopRequest(HttpBaseChannel* aChannel);
 
-  nsCOMPtr<nsIStreamListener> mNext;
+  nsCOMPtr<nsIStreamListener153> mNext;
 
   const nsCString mContentType;
   const bool mNoSniff;
@@ -181,7 +181,8 @@ class nsCompressedAudioVideoImageDetector : public nsUnknownDecoder {
       mContentType = UNKNOWN_CONTENT_TYPE;
     }
 
-    nsCOMPtr<nsIEncodedChannel> encodedChannel = do_QueryInterface(httpChannel);
+    nsCOMPtr<nsIEncodedChannel153> encodedChannel =
+        do_QueryInterface(httpChannel);
     if (encodedChannel) {
       encodedChannel->SetHasContentDecompressed(true);
     }

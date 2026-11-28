@@ -31,6 +31,7 @@
 #include "nsIProtocolProxyService.h"
 #include "nsISupportsPriority.h"
 #include "nsIStreamLoader.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIUploadChannel.h"
 #include "nsIWebProgressListener.h"
 #include "nsIWindowWatcher.h"
@@ -104,7 +105,7 @@ class OCSPRequest final : public nsIStreamLoaderObserver, public nsIRunnable {
   // the request because necko has a strong reference to it.
   Monitor mMonitor MOZ_UNANNOTATED;
   bool mNotifiedDone;
-  nsCOMPtr<nsIStreamLoader> mLoader;
+  nsCOMPtr<nsIStreamLoader153> mLoader;
   const nsCString mAIALocation;
   const OriginAttributes mOriginAttributes;
   const mozilla::Span<const char> mPOSTData;
@@ -205,7 +206,7 @@ OCSPRequest::Run() {
 
   MonitorAutoLock lock(mMonitor);
 
-  nsCOMPtr<nsIIOService> ios = do_GetIOService();
+  nsCOMPtr<nsIIOService153> ios = do_GetService(NS_IOSERVICE_CONTRACTID);
   if (!ios) {
     return NotifyDone(NS_ERROR_FAILURE, lock);
   }
@@ -226,7 +227,7 @@ OCSPRequest::Run() {
 
   // See bug 1219935.
   // We should not send OCSP request if the PAC is still loading.
-  nsCOMPtr<nsIProtocolProxyService> pps =
+  nsCOMPtr<nsIProtocolProxyService153> pps =
       do_GetService(NS_PROTOCOLPROXYSERVICE_CONTRACTID, &rv);
   if (NS_FAILED(rv)) {
     return NotifyDone(rv, lock);
@@ -241,7 +242,7 @@ OCSPRequest::Run() {
                        nullptr,  // aLoadingNode
                        nsContentUtils::GetSystemPrincipal(),
                        nullptr,  // aTriggeringPrincipal
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_OTHER, getter_AddRefs(channel));
   if (NS_FAILED(rv)) {
     return NotifyDone(rv, lock);
@@ -257,13 +258,13 @@ OCSPRequest::Run() {
   channel->SetLoadFlags(
       nsIRequest::LOAD_ANONYMOUS | nsIRequest::LOAD_BYPASS_CACHE |
       nsIRequest::INHIBIT_CACHING | nsIChannel::LOAD_BYPASS_SERVICE_WORKER |
-      nsIChannel::LOAD_BYPASS_URL_CLASSIFIER);
+      nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
 
   // Prevent HTTPS-Only Mode from upgrading the OCSP request.
   uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-  httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_EXEMPT;
+  httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_EXEMPT;
   loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
 
   // allow deprecated HTTP request from SystemPrincipal
@@ -305,7 +306,8 @@ OCSPRequest::Run() {
   // in the silent upgrade to ssl, which in turn could require an SSL
   // operation to fulfill something like an OCSP fetch, which is an
   // endless loop.
-  nsCOMPtr<nsIHttpChannelInternal> internalChannel = do_QueryInterface(channel);
+  nsCOMPtr<nsIHttpChannelInternal153> internalChannel =
+      do_QueryInterface(channel);
   if (!internalChannel) {
     return NotifyDone(rv, lock);
   }
@@ -321,7 +323,7 @@ OCSPRequest::Run() {
   if (NS_FAILED(rv)) {
     return NotifyDone(rv, lock);
   }
-  nsCOMPtr<nsIHttpChannel> hchan = do_QueryInterface(channel);
+  nsCOMPtr<nsIHttpChannel153> hchan = do_QueryInterface(channel);
   if (!hchan) {
     return NotifyDone(NS_ERROR_FAILURE, lock);
   }
@@ -754,9 +756,11 @@ PK11PasswordPromptRunnable::Run() {
   }
 
   nsString password;
+  bool checkState = false;
   bool userClickedOK = false;
   rv = prompt->PromptPassword(nullptr, promptString.get(),
-                              getter_Copies(password), &userClickedOK);
+                              getter_Copies(password), nullptr, &checkState,
+                              &userClickedOK);
   if (NS_FAILED(rv) || !userClickedOK) {
     return rv;
   }

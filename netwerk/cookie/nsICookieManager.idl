@@ -18,16 +18,90 @@ class CookieStruct;
 %}
 
 [ptr] native OriginAttributesPtr(mozilla::OriginAttributes);
+// 52's NeckoOriginAttributes is OriginAttributes in later versions.
+[ptr] native NeckoOriginAttributesPtr(mozilla::OriginAttributes);
 
 interface nsICookieValidation;
 
-/**
+interface nsISimpleEnumerator;
+
+[scriptable, function, uuid(20709db8-8dad-4e45-b33e-6e7c761dfc5d)]
+interface nsIPrivateModeCallback : nsISupports
+{
+  void callback();
+};
+
+/** 
  * An optional interface for accessing or removing the cookies
  * that are in the cookie list
  */
 
-[scriptable, builtinclass, uuid(AAAB6710-0F2C-11d5-A53B-0010A401EB10)]
+[scriptable, uuid(AAAB6710-0F2C-11d5-A53B-0010A401EB10)]
 interface nsICookieManager : nsISupports
+{
+
+  /**
+   * Called to remove all cookies from the cookie list
+   */
+  void removeAll();
+
+  /**
+   * Called to enumerate through each cookie in the cookie list.
+   * The objects enumerated over are of type nsICookie
+   */
+  readonly attribute nsISimpleEnumerator enumerator;
+
+  /**
+   * Called to remove an individual cookie from the cookie list, specified
+   * by host, name, and path. If the cookie cannot be found, no exception
+   * is thrown. Typically, the arguments to this method will be obtained
+   * directly from the desired nsICookie object.
+   *
+   * @param aHost The host or domain for which the cookie was set. @see
+   *              nsICookieManager2::add for a description of acceptable host
+   *              strings. If the target cookie is a domain cookie, a leading
+   *              dot must be present.
+   * @param aName The name specified in the cookie
+   * @param aPath The path for which the cookie was set
+   * @param aOriginAttributes The originAttributes of this cookie. This
+   *                          attribute is optional to avoid breaking add-ons.
+   *                          In 1 or 2 releases it will be mandatory: bug 1260399.
+   * @param aBlocked Indicates if cookies from this host should be permanently
+   *                 blocked.
+   *
+   */
+  [implicit_jscontext, optional_argc]
+  void remove(in AUTF8String   aHost,
+              in ACString      aName,
+              in AUTF8String   aPath,
+              in boolean       aBlocked,
+              [optional] in jsval aOriginAttributes);
+
+  [notxpcom]
+  nsresult removeNative(in AUTF8String   aHost,
+                        in ACString      aName,
+                        in AUTF8String   aPath,
+                        in boolean       aBlocked,
+                        in NeckoOriginAttributesPtr aOriginAttributes);
+
+  /**
+   * Set the cookie manager to work on private or non-private cookies for the
+   * duration of the callback.
+   *
+   * @param aIsPrivate True to work on private cookies, false to work on
+   *                   non-private cookies.
+   * @param aCallback Methods on the cookie manager interface will work on
+   *                  private or non-private cookies for the duration of this
+   *                  callback.
+   */
+  void usePrivateMode(in boolean aIsPrivate, in nsIPrivateModeCallback aCallback);
+};
+
+/**
+ * nsICookieManager as later versions declare it.
+ */
+[scriptable, builtinclass, uuid(33fba178-d199-4e4c-aeb8-671c02f85add)]
+interface nsICookieManager153 : nsISupports
 {
 
   /**
@@ -42,14 +116,14 @@ interface nsICookieManager : nsISupports
    * To retrieve an array of private browsing cookies, use
    * getCookiesWithOriginAttributes.
    */
-  readonly attribute Array<nsICookie> cookies;
+  readonly attribute Array<nsICookie153> cookies;
 
   /**
    * Returns an array of session cookies in the cookie list.
    * The objects in the array are of type nsICookie
    * This array only contains non-private browsing cookies.
    */
-  readonly attribute Array<nsICookie> sessionCookies;
+  readonly attribute Array<nsICookie153> sessionCookies;
 
   /**
    * Returns current effective value of the cookieBehavior. It will return the
@@ -77,11 +151,11 @@ interface nsICookieManager : nsISupports
    * @param aOriginAttributes The originAttributes of this cookie.
    *
    */
-  [implicit_jscontext]
-  void remove(in AUTF8String   aHost,
-              in ACString      aName,
-              in AUTF8String   aPath,
-              in jsval         aOriginAttributes);
+  [implicit_jscontext, binaryname(Remove)]
+  void remove153(in AUTF8String   aHost,
+                 in ACString      aName,
+                 in AUTF8String   aPath,
+                 in jsval         aOriginAttributes);
 
   [notxpcom]
   nsresult removeNative(in AUTF8String   aHost,
@@ -142,7 +216,7 @@ interface nsICookieManager : nsISupports
                           in int64_t     aExpiry,
                           in jsval aOriginAttributes,
                           in int32_t aSameSite,
-                          in nsICookie_schemeType aSchemeMap,
+                          in nsICookie153_schemeType aSchemeMap,
                           [optional] in boolean aIsPartitioned);
 
   /**
@@ -162,7 +236,7 @@ interface nsICookieManager : nsISupports
                      in int64_t     aExpiry,
                      in OriginAttributesPtr aOriginAttributes,
                      in int32_t aSameSite,
-                     in nsICookie_schemeType aSchemeMap,
+                     in nsICookie153_schemeType aSchemeMap,
                      in boolean     aIsPartitioned,
                      in boolean     aFromHttp,
                      in nsIDPtr     aOperationID,
@@ -215,7 +289,7 @@ interface nsICookieManager : nsISupports
                            in AUTF8String aPath,
                            in ACString    aName,
                            in OriginAttributesPtr aOriginAttributes,
-                           out nsICookie aCookie);
+                           out nsICookie153 aCookie);
 
   /**
    * Count how many cookies exist within the base domain of 'aHost'.
@@ -287,7 +361,7 @@ interface nsICookieManager : nsISupports
    * @see countCookiesFromHost
    */
   [implicit_jscontext]
-  Array<nsICookie> getCookiesFromHost(in AUTF8String aHost,
+  Array<nsICookie153> getCookiesFromHost(in AUTF8String aHost,
                                       in jsval aOriginAttributes,
                                       [optional] in boolean aSorted);
 
@@ -295,7 +369,7 @@ interface nsICookieManager : nsISupports
   nsresult getCookiesFromHostNative(in AUTF8String aHost,
                                     in OriginAttributesPtr aOriginAttributes,
                                     in boolean aSorted,
-                                    out Array<nsICookie> aCookies);
+                                    out Array<nsICookie153> aCookies);
 
   /**
    * Returns an array of all cookies whose origin attributes matches aPattern
@@ -310,7 +384,7 @@ interface nsICookieManager : nsISupports
    * @param aSorted (optional) if true the cookies will be sorted by creation
    *                time and path length as described in RFC 6265
    */
-  Array<nsICookie> getCookiesWithOriginAttributes(in AString aPattern,
+  Array<nsICookie153> getCookiesWithOriginAttributes(in AString aPattern,
                                                   [optional] in AUTF8String aHost,
                                                   [optional] in boolean aSorted);
 
@@ -345,7 +419,7 @@ interface nsICookieManager : nsISupports
   /**
    * Retrieves all the cookies that were created on or after aSinceWhen, order
    * by creation time */
-  Array<nsICookie> getCookiesSince(in int64_t aSinceWhen);
+  Array<nsICookie153> getCookiesSince(in int64_t aSinceWhen);
 
 
   /**

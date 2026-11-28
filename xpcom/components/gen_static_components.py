@@ -606,7 +606,9 @@ class ProtocolHandler:
         """.format(
             scheme=strings.entry_to_cxx(self.scheme),
             module_id=lower_module_id(self.module),
-            flags=" | ".join("nsIProtocolHandler::%s" % flag for flag in self.flags),
+            flags=" | ".join(
+                "nsIProtocolHandler153::%s" % flag for flag in self.flags
+            ),
             default_port=self.default_port,
             has_dynamic_flags="true" if self.has_dynamic_flags else "false",
         )

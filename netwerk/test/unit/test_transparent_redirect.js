@@ -89,7 +89,7 @@ add_task(async function test_transparent_redirect() {
     chan.QueryInterface(Ci.nsITimedChannel);
     Assert.equal(chan.redirectCount, 0, "redirectCount should be 0");
     Assert.equal(
-      chan.internalRedirectCount,
+      chan.QueryInterface(Ci.nsITimedChannel153).internalRedirectCount,
       1,
       "internalRedirectCount should be 1"
     );

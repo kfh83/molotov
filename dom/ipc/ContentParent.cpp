@@ -1664,7 +1664,8 @@ void ContentParent::Init() {
   (void)SendInitNextGenLocalStorageEnabled(NextGenLocalStorageEnabled());
 
   // sending only the remote settings schemes to the content process
-  nsCOMPtr<nsIIOService> io(do_GetIOService());
+  nsCOMPtr<nsIIOService153> io(
+      do_GetService("@mozilla.org/network/io-service;1"));
   MOZ_ASSERT(io, "No IO service for SimpleURI scheme broadcast to content");
   nsTArray<nsCString> remoteSchemes;
   MOZ_ALWAYS_SUCCEEDS(io->GetSimpleURIUnknownRemoteSchemes(remoteSchemes));
@@ -2739,11 +2740,11 @@ ContentParent::~ContentParent() {
   }
 }
 
-static nsIDNSService::ResolverMode TrrModeFromPref() {
+static nsIDNSService153::ResolverMode TrrModeFromPref() {
   auto mode =
-      static_cast<nsIDNSService::ResolverMode>(StaticPrefs::network_trr_mode());
-  if (mode > nsIDNSService::MODE_TRROFF) {
-    mode = nsIDNSService::MODE_TRROFF;
+      static_cast<nsIDNSService153::ResolverMode>(StaticPrefs::network_trr_mode());
+  if (mode > nsIDNSService153::MODE_TRROFF) {
+    mode = nsIDNSService153::MODE_TRROFF;
   }
   return mode;
 }
@@ -2926,10 +2927,10 @@ bool ContentParent::InitInternal(ProcessPriority aInitialPriority) {
 
   xpcomInit.perfStatsMask() = PerfStats::GetCollectionMask();
 
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
   dns->GetTrrDomain(xpcomInit.trrDomain());
 
-  nsIDNSService::ResolverMode mode;
+  nsIDNSService153::ResolverMode mode;
   dns->GetCurrentTrrMode(&mode);
   xpcomInit.trrMode() = mode;
   xpcomInit.trrModeFromPref() = TrrModeFromPref();
@@ -4055,7 +4056,7 @@ ContentParent::Observe(nsISupports* aSubject, const char* aTopic,
       return NS_OK;
     }
 
-    nsCOMPtr<nsICookie> xpcCookie;
+    nsCOMPtr<nsICookie153> xpcCookie;
     nsresult rv = notification->GetCookie(getter_AddRefs(xpcCookie));
     NS_ASSERTION(NS_SUCCEEDED(rv) && xpcCookie, "couldn't get cookie");
 
@@ -4087,8 +4088,8 @@ ContentParent::Observe(nsISupports* aSubject, const char* aTopic,
   } else if (!strcmp(aTopic, DEFAULT_TIMEZONE_CHANGED_OBSERVER_TOPIC)) {
     (void)SendSystemTimezoneChanged();
   } else if (!strcmp(aTopic, NS_NETWORK_TRR_MODE_CHANGED_TOPIC)) {
-    nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
-    nsIDNSService::ResolverMode mode;
+    nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+    nsIDNSService153::ResolverMode mode;
     dns->GetCurrentTrrMode(&mode);
     (void)SendSetTRRMode(mode, TrrModeFromPref());
   }
@@ -4691,7 +4692,7 @@ mozilla::ipc::IPCResult ContentParent::RecvPExternalHelperAppConstructor(
   // a file content process (mirrors ValidatePrincipalCouldPotentiallyBeLoadedBy
   // and the sandboxing policy enforced in ProcessIsolation), so reject a
   // file:// URI coming from any other process.
-  if (uri && uri->SchemeIs("file") &&
+  if (uri && NS_URISchemeIs(uri, "file") &&
       StaticPrefs::browser_tabs_remote_separateFileUriProcess() &&
       GetRemoteType() != FILE_REMOTE_TYPE) {
     return IPC_FAIL(this, "Non-file process sent a file:// URI.");
@@ -6036,8 +6037,7 @@ nsresult ContentParent::AboutToLoadDocumentForChild(nsIChannel* aChannel) {
   // Forward browser-scoped (temporary) permissions for this tab to the content
   // process. These are stored per-browserId and must be re-transmitted on
   // cross-origin navigations that switch content processes. (Bug 2021626)
-  nsCOMPtr<nsILoadInfo> loadInfo;
-  aChannel->GetLoadInfo(getter_AddRefs(loadInfo));
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (loadInfo) {
     RefPtr<dom::BrowsingContext> bc;
     loadInfo->GetTargetBrowsingContext(getter_AddRefs(bc));

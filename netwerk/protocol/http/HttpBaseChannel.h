@@ -15,7 +15,9 @@
 #include "mozilla/DataMutex.h"
 #include <mozilla/Maybe.h>
 #include "mozilla/net/DNS.h"
+#include "mozilla/net/HttpChannel52.h"
 #include "mozilla/net/NeckoChannelParams.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/net/NeckoCommon.h"
 #include "mozilla/net/PrivateBrowsingChannel.h"
 #include "nsCOMPtr.h"
@@ -49,7 +51,8 @@
 #define HTTP_BASE_CHANNEL_IID \
   {0x9d5cde03, 0xe6e9, 0x4612, {0xbf, 0xef, 0xbb, 0x66, 0xf3, 0xbb, 0x74, 0x46}}
 
-class nsIProgressEventSink;
+class nsIProgressEventSink153;
+class nsIRequestContext153;
 class nsISecurityConsoleMessage;
 class nsIPrincipal;
 
@@ -81,17 +84,25 @@ enum class OpaqueResponseFilterFetch { Never, AllowedByORB, BlockedByORB, All };
  */
 class HttpBaseChannel : public nsHashPropertyBag,
                         public nsIEncodedChannel,
+                        public nsIEncodedChannel153,
                         public nsIHttpChannel,
+                        public nsIHttpChannel153,
                         public nsIHttpChannelInternal,
+                        public nsIHttpChannelInternal153,
                         public nsIFormPOSTActionChannel,
                         public nsIUploadChannel2,
+                        public nsIUploadChannel2153,
                         public nsISupportsPriority,
                         public nsIClassOfService,
+                        public nsIClassOfService153,
                         public nsIResumableChannel,
                         public nsITraceableChannel,
+                        public nsITraceableChannel153,
                         public PrivateBrowsingChannel<HttpBaseChannel>,
                         public nsITimedChannel,
+                        public nsITimedChannel153,
                         public nsIForcePendingChannel,
+                        public nsIForcePendingChannel153,
                         public nsIConsoleReportCollector,
                         public nsIThrottledInputChannel,
                         public nsIClassifiedChannel {
@@ -102,9 +113,16 @@ class HttpBaseChannel : public nsHashPropertyBag,
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIUPLOADCHANNEL
   NS_DECL_NSIFORMPOSTACTIONCHANNEL
-  NS_DECL_NSIUPLOADCHANNEL2
-  NS_DECL_NSITRACEABLECHANNEL
-  NS_DECL_NSITIMEDCHANNEL
+  NS_DECL_NSIUPLOADCHANNEL2153
+  NS_DECL_NSIUPLOADCHANNEL2_52_ADAPTER
+  NS_DECL_NSITRACEABLECHANNEL153
+  NS_DECL_NSITRACEABLECHANNEL_52_ADAPTER
+  NS_DECL_NSITIMEDCHANNEL153
+  NS_DECL_NSITIMEDCHANNEL_52_ADAPTER
+  NS_DECL_NSICHANNEL_52_ADAPTER
+  NS_DECL_NSIENCODEDCHANNEL_52_ADAPTER
+  NS_DECL_NSIHTTPCHANNEL_52_ADAPTER
+  NS_DECL_NSIHTTPCHANNELINTERNAL_52_ADAPTER
   NS_DECL_NSITHROTTLEDINPUTCHANNEL
   NS_DECL_NSICLASSIFIEDCHANNEL
 
@@ -116,7 +134,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
                                       nsProxyInfo* aProxyInfo,
                                       uint32_t aProxyResolveFlags,
                                       nsIURI* aProxyURI, uint64_t aChannelId,
-                                      nsILoadInfo* aLoadInfo);
+                                      nsILoadInfo153* aLoadInfo);
 
   // nsIRequest
   NS_IMETHOD GetName(nsACString& aName) override;
@@ -126,9 +144,19 @@ class HttpBaseChannel : public nsHashPropertyBag,
   NS_IMETHOD SetLoadGroup(nsILoadGroup* aLoadGroup) override;
   NS_IMETHOD GetLoadFlags(nsLoadFlags* aLoadFlags) override;
   NS_IMETHOD SetLoadFlags(nsLoadFlags aLoadFlags) override;
-  NS_IMETHOD GetTRRMode(nsIRequest::TRRMode* aTRRMode) override;
-  NS_IMETHOD SetTRRMode(nsIRequest::TRRMode aTRRMode) override;
+  NS_IMETHOD GetTRRMode(nsIRequest153::TRRMode* aTRRMode) override;
+  NS_IMETHOD SetTRRMode(nsIRequest153::TRRMode aTRRMode) override;
   NS_IMETHOD SetDocshellUserAgentOverride();
+  // Declared in both twins; one final overrider in the subclasses.
+  NS_IMETHOD Cancel(nsresult aStatus) override = 0;
+  NS_IMETHOD Suspend() override = 0;
+  NS_IMETHOD Resume() override = 0;
+  NS_IMETHOD GetSecurityInfo(
+      nsITransportSecurityInfo** aSecurityInfo) override = 0;
+  NS_IMETHOD AsyncOpen(nsIStreamListener153* aListener) override = 0;
+  NS_IMETHOD SetClassFlags(uint32_t aFlags) override = 0;
+  NS_IMETHOD ClearClassFlags(uint32_t aFlags) override = 0;
+  NS_IMETHOD AddClassFlags(uint32_t aFlags) override = 0;
 
   // nsIChannel
   NS_IMETHOD GetOriginalURI(nsIURI** aOriginalURI) override;
@@ -136,8 +164,8 @@ class HttpBaseChannel : public nsHashPropertyBag,
   NS_IMETHOD GetURI(nsIURI** aURI) override;
   NS_IMETHOD GetOwner(nsISupports** aOwner) override;
   NS_IMETHOD SetOwner(nsISupports* aOwner) override;
-  NS_IMETHOD GetLoadInfo(nsILoadInfo** aLoadInfo) override;
-  NS_IMETHOD SetLoadInfo(nsILoadInfo* aLoadInfo) override;
+  NS_IMETHOD GetLoadInfo(nsILoadInfo153** aLoadInfo) override;
+  NS_IMETHOD SetLoadInfo(nsILoadInfo153* aLoadInfo) override;
   NS_IMETHOD GetIsDocument(bool* aIsDocument) override;
   NS_IMETHOD GetNotificationCallbacks(
       nsIInterfaceRequestor** aCallbacks) override;
@@ -171,8 +199,8 @@ class HttpBaseChannel : public nsHashPropertyBag,
   NS_IMETHOD SetApplyConversion(bool value) override;
   NS_IMETHOD GetContentEncodings(nsIUTF8StringEnumerator** aEncodings) override;
   // Note: Doesn't modify the Content-Encoding
-  NS_IMETHOD DoApplyContentConversions(nsIStreamListener* aNextListener,
-                                       nsIStreamListener** aNewNextListener,
+  NS_IMETHOD DoApplyContentConversions(nsIStreamListener153* aNextListener,
+                                       nsIStreamListener153** aNewNextListener,
                                        nsISupports* aCtxt) override;
   NS_IMETHOD SetHasContentDecompressed(bool value) override;
   NS_IMETHOD GetHasContentDecompressed(bool* value) override;
@@ -279,13 +307,13 @@ class HttpBaseChannel : public nsHashPropertyBag,
   NS_IMETHOD SetBypassProxy(bool aBypassProxy) override;
   bool BypassProxy();
   NS_IMETHOD GetProxyDNSStrategy(
-      nsIHttpChannelInternal::ProxyDNSStrategy* aStrategy) override;
+      nsIHttpChannelInternal153::ProxyDNSStrategy* aStrategy) override;
 
   NS_IMETHOD GetIsTRRServiceChannel(bool* aTRR) override;
   NS_IMETHOD SetIsTRRServiceChannel(bool aTRR) override;
   NS_IMETHOD GetIsResolvedByTRR(bool* aResolvedByTRR) override;
   NS_IMETHOD GetEffectiveTRRMode(
-      nsIRequest::TRRMode* aEffectiveTRRMode) override;
+      nsIRequest153::TRRMode* aEffectiveTRRMode) override;
   NS_IMETHOD GetTrrSkipReason(nsITRRSkipReason::value* aTrrSkipReason) override;
   NS_IMETHOD GetIsLoadedBySocketProcess(bool* aResult) override;
   NS_IMETHOD GetIsOCSP(bool* value) override;
@@ -331,14 +359,14 @@ class HttpBaseChannel : public nsHashPropertyBag,
   NS_IMETHOD SetIPv4Disabled(void) override;
   NS_IMETHOD SetIPv6Disabled(void) override;
   NS_IMETHOD GetCrossOriginOpenerPolicy(
-      nsILoadInfo::CrossOriginOpenerPolicy* aCrossOriginOpenerPolicy) override;
+      nsILoadInfo153::CrossOriginOpenerPolicy* aCrossOriginOpenerPolicy) override;
   NS_IMETHOD ComputeCrossOriginOpenerPolicy(
-      nsILoadInfo::CrossOriginOpenerPolicy aInitiatorPolicy,
-      nsILoadInfo::CrossOriginOpenerPolicy* aOutPolicy) override;
+      nsILoadInfo153::CrossOriginOpenerPolicy aInitiatorPolicy,
+      nsILoadInfo153::CrossOriginOpenerPolicy* aOutPolicy) override;
   NS_IMETHOD HasCrossOriginOpenerPolicyMismatch(bool* aIsMismatch) override;
   NS_IMETHOD GetResponseEmbedderPolicy(
       bool aIsOriginTrialCoepCredentiallessEnabled,
-      nsILoadInfo::CrossOriginEmbedderPolicy* aOutPolicy) override;
+      nsILoadInfo153::CrossOriginEmbedderPolicy* aOutPolicy) override;
   NS_IMETHOD GetOriginAgentClusterHeader(bool* aValue) override;
 
   inline void CleanRedirectCacheChainIfNecessary() {
@@ -346,7 +374,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
     redirectedCachekeys.ref() = nullptr;
   }
   NS_IMETHOD HTTPUpgrade(const nsACString& aProtocolName,
-                         nsIHttpUpgradeListener* aListener) override;
+                         nsIHttpUpgradeListener153* aListener) override;
   void DoDiagnosticAssertWhenOnStopNotCalledOnDestroy() override;
 
   NS_IMETHOD SetEarlyHintPreloaderId(uint64_t aEarlyHintPreloaderId) override;
@@ -397,13 +425,13 @@ class HttpBaseChannel : public nsHashPropertyBag,
   }
 
   NS_IMETHOD GetFetchPriority(
-      nsIClassOfService::FetchPriority* aFetchPriority) override {
+      nsIClassOfService153::FetchPriority* aFetchPriority) override {
     *aFetchPriority = mClassOfService.FetchPriority();
     return NS_OK;
   }
 
   NS_IMETHOD SetFetchPriority(
-      nsIClassOfService::FetchPriority aFetchPriority) override {
+      nsIClassOfService153::FetchPriority aFetchPriority) override {
     mClassOfService.SetFetchPriority(aFetchPriority);
     return NS_OK;
   }
@@ -517,13 +545,13 @@ class HttpBaseChannel : public nsHashPropertyBag,
       uint32_t httpStatus, nsHttpRequestHead::ParsedMethodType method);
 
   [[nodiscard]] nsresult DoApplyContentConversionsInternal(
-      nsIStreamListener* aNextListener, nsIStreamListener** aNewNextListener,
+      nsIStreamListener153* aNextListener, nsIStreamListener153** aNewNextListener,
       bool aRemoveEncodings, nsISupports* aCtxt);
 
   // Like nsIEncodedChannel::DoApplyConversions except context is set to
   // mListenerContext.
   [[nodiscard]] nsresult DoApplyContentConversions(
-      nsIStreamListener* aNextListener, nsIStreamListener** aNewNextListener);
+      nsIStreamListener153* aNextListener, nsIStreamListener153** aNewNextListener);
 
   void AddClassificationFlags(uint32_t aClassificationFlags,
                               bool aIsThirdParty);
@@ -596,7 +624,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
                                           ReplacementReason);
 
   // Called before we create the redirect target channel.
-  already_AddRefed<nsILoadInfo> CloneLoadInfoForRedirect(
+  already_AddRefed<nsILoadInfo153> CloneLoadInfoForRedirect(
       nsIURI* aNewURI, uint32_t aRedirectFlags);
 
   // True if we've already applied content conversion to the data
@@ -657,6 +685,12 @@ class HttpBaseChannel : public nsHashPropertyBag,
     StoreRequestObserversCalled(true);
   }
 
+  // mProgressSink from the callbacks; 52-only sinks are wrapped.
+  void EnsureProgressSink();
+
+  // Notifies the nsIRedirectResultListener (either twin) in the callbacks.
+  void NotifyRedirectResult(nsresult aRv);
+
   // Helper function to simplify getting notification callbacks.
   template <class T>
   void GetCallback(nsCOMPtr<T>& aResult) {
@@ -684,7 +718,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
 
   nsresult CheckRedirectLimit(nsIURI* aNewURI, uint32_t aRedirectFlags) const;
 
-  bool MaybeWaitForUploadStreamNormalization(nsIStreamListener* aListener,
+  bool MaybeWaitForUploadStreamNormalization(nsIStreamListener153* aListener,
                                              nsISupports* aContext);
 
   void MaybeFlushConsoleReports();
@@ -736,9 +770,9 @@ class HttpBaseChannel : public nsHashPropertyBag,
   nsCOMPtr<nsIURI> mOriginalURI;
   nsCOMPtr<nsIURI> mDocumentURI;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
-  nsCOMPtr<nsIProgressEventSink> mProgressSink;
+  nsCOMPtr<nsIProgressEventSink153> mProgressSink;
   nsCOMPtr<nsIReferrerInfo> mReferrerInfo;
   // The first parameter is the URI we would like to redirect to
   // The second parameter should be true if trasparent redirect otherwise false
@@ -747,9 +781,9 @@ class HttpBaseChannel : public nsHashPropertyBag,
   nsCOMPtr<nsIURI> mProxyURI;
   nsCOMPtr<nsIPrincipal> mPrincipal;
   nsCOMPtr<nsIURI> mTopWindowURI;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   // An instance of nsHTTPCompressConv
-  nsCOMPtr<nsIStreamListener> mCompressListener;
+  nsCOMPtr<nsIStreamListener153> mCompressListener;
   nsCOMPtr<nsISerialEventTarget> mCurrentThread;
 
   RefPtr<OpaqueResponseBlocker> mORB;
@@ -802,7 +836,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
   RefPtr<nsHttpConnectionInfo> mConnectionInfo;
   nsCOMPtr<nsIProxyInfo> mProxyInfo;
   nsCOMPtr<nsITransportSecurityInfo> mSecurityInfo;
-  nsCOMPtr<nsIHttpUpgradeListener> mUpgradeProtocolCallback;
+  nsCOMPtr<nsIHttpUpgradeListener153> mUpgradeProtocolCallback;
   UniquePtr<nsString> mContentDispositionFilename;
   nsCOMPtr<nsIConsoleReportCollector> mReportCollector;
 
@@ -810,7 +844,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
   // Accessed on MainThread and Cache2 IO thread
   DataMutex<UniquePtr<nsTArray<nsCString>>> mRedirectedCachekeys{
       "mRedirectedCacheKeys"};
-  nsCOMPtr<nsIRequestContext> mRequestContext;
+  nsCOMPtr<nsIRequestContext153> mRequestContext;
 
   NetAddr mSelfAddr;
   NetAddr mPeerAddr;
@@ -845,8 +879,8 @@ class HttpBaseChannel : public nsHashPropertyBag,
 
   // Gets computed during ComputeCrossOriginOpenerPolicyMismatch so we have
   // the channel's policy even if we don't know policy initiator.
-  nsILoadInfo::CrossOriginOpenerPolicy mComputedCrossOriginOpenerPolicy{
-      nsILoadInfo::OPENER_POLICY_UNSAFE_NONE};
+  nsILoadInfo153::CrossOriginOpenerPolicy mComputedCrossOriginOpenerPolicy{
+      nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE};
 
   uint64_t mStartPos{UINT64_MAX};
   Atomic<uint64_t, ReleaseAcquire> mTransferSize{0};
@@ -881,7 +915,7 @@ class HttpBaseChannel : public nsHashPropertyBag,
   // This should be set the the actual TRR mode used to resolve the request.
   // Is initially set to TRR_DEFAULT_MODE, but should be updated to the actual
   // mode used by the request
-  nsIRequest::TRRMode mEffectiveTRRMode = nsIRequest::TRR_DEFAULT_MODE;
+  nsIRequest153::TRRMode mEffectiveTRRMode = nsIRequest153::TRR_DEFAULT_MODE;
   TRRSkippedReason mTRRSkipReason = TRRSkippedReason::TRR_UNSET;
 
  public:

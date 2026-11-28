@@ -101,7 +101,7 @@ void ObliviousHttpService::FetchConfig(bool aConfigURIChanged) {
   if (NS_FAILED(rv)) {
     return;
   }
-  rv = httpChannel->AsyncOpen(loader);
+  rv = NS_AsyncOpen153(channel, loader);
 
   if (NS_SUCCEEDED(rv)) {
     scopeExit.release();

@@ -8,6 +8,7 @@
 #include <unordered_set>
 #include <utility>
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/Logging.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/StaticPrefs_security.h"
@@ -140,9 +141,10 @@ static void BlockedContentSourceToString(
 NS_IMETHODIMP
 nsCSPContext::ShouldLoad(nsContentPolicyType aContentType,
                          nsICSPEventListener* aCSPEventListener,
-                         nsILoadInfo* aLoadInfo, nsIURI* aContentLocation,
+                         nsILoadInfo* aLoadInfo52, nsIURI* aContentLocation,
                          nsIURI* aOriginalURIIfRedirect,
                          bool aSendViolationReports, int16_t* outDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   if (CSPCONTEXTLOGENABLED()) {
     CSPCONTEXTLOG(("nsCSPContext::ShouldLoad, aContentLocation: %s",
                    aContentLocation->GetSpecOrDefault().get()));
@@ -191,7 +193,7 @@ nsCSPContext::ShouldLoad(nsContentPolicyType aContentType,
 
 bool nsCSPContext::permitsInternal(
     CSPDirective aDir, Element* aTriggeringElement,
-    nsICSPEventListener* aCSPEventListener, nsILoadInfo* aLoadInfo,
+    nsICSPEventListener* aCSPEventListener, nsILoadInfo153* aLoadInfo,
     nsIURI* aContentLocation, nsIURI* aOriginalURIIfRedirect, bool aSpecific,
     bool aSendViolationReports, bool aSendContentLocationInViolationReports) {
   EnsureIPCPoliciesRead();
@@ -1027,7 +1029,7 @@ void StripURIForReporting(nsIURI* aSelfURI, nsIURI* aURI,
                           nsACString& outStrippedURI) {
   // Non-standard: For reports going to internal chrome: documents include the
   // whole URI.
-  if (aSelfURI->SchemeIs("chrome")) {
+  if (NS_URISchemeIs(aSelfURI, "chrome")) {
     aURI->GetSpecIgnoringRef(outStrippedURI);
     return;
   }
@@ -1036,7 +1038,7 @@ void StripURIForReporting(nsIURI* aSelfURI, nsIURI* aURI,
   // https://github.com/w3c/webappsec-csp/issues/735: We also allow WS(S)
   // schemes.
   if (!net::SchemeIsHttpOrHttps(aURI) &&
-      !(aURI->SchemeIs("ws") || aURI->SchemeIs("wss"))) {
+      !(NS_URISchemeIs(aURI, "ws") || NS_URISchemeIs(aURI, "wss"))) {
     aURI->GetScheme(outStrippedURI);
     return;
   }
@@ -1358,12 +1360,12 @@ nsresult nsCSPContext::SendReportsToURIs(
     if (doc) {
       rv =
           NS_NewChannel(getter_AddRefs(reportChannel), reportURI, doc,
-                        nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                        nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                         nsIContentPolicy::TYPE_CSP_REPORT);
     } else {
       rv = NS_NewChannel(
           getter_AddRefs(reportChannel), reportURI, mLoadingPrincipal,
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
           nsIContentPolicy::TYPE_CSP_REPORT);
     }
 
@@ -1398,7 +1400,7 @@ nsresult nsCSPContext::SendReportsToURIs(
     // so we can tell it to not follow redirects when posting the reports
     RefPtr<CSPReportRedirectSink> reportSink = new CSPReportRedirectSink();
     if (doc && doc->GetDocShell()) {
-      nsCOMPtr<nsINetworkInterceptController> interceptController =
+      nsCOMPtr<nsINetworkInterceptController153> interceptController =
           do_QueryInterface(doc->GetDocShell());
       reportSink->SetInterceptController(interceptController);
     }
@@ -1441,7 +1443,7 @@ nsresult nsCSPContext::SendReportsToURIs(
 
     RefPtr<CSPViolationReportListener> listener =
         new CSPViolationReportListener();
-    rv = reportChannel->AsyncOpen(listener);
+    rv = NS_AsyncOpen153(reportChannel, listener);
 
     // AsyncOpen should not fail, but could if there's no load group (like if
     // SetRequestContextWith{Document,Principal} is not given a channel). This
@@ -1479,7 +1481,7 @@ void nsCSPContext::HandleInternalPageViolation(
     // Use the loading principal's URI (resource://pdf.js/web/viewer.html)
     // instead.
     selfURI = mLoadingPrincipal->GetURI();
-  } else if (!selfURI->SchemeIs("chrome")) {
+  } else if (!NS_URISchemeIs(selfURI, "chrome")) {
     return;
   }
 
@@ -1791,7 +1793,7 @@ class CSPReportSenderRunnable final : public Runnable {
           auto blockedURI = mCSPViolationData.mResource.as<nsCOMPtr<nsIURI>>();
           blockedURI->GetSpec(uri);
 
-          if (blockedURI->SchemeIs("data") &&
+          if (NS_URISchemeIs(blockedURI, "data") &&
               uri.Length() > nsCSPContext::ScriptSampleMaxLength()) {
             uri.Truncate(nsCSPContext::ScriptSampleMaxLength());
             uri.Append(
@@ -1880,8 +1882,9 @@ nsresult nsCSPContext::AsyncReportViolation(
  * until it reaches the top level browsing context.
  */
 NS_IMETHODIMP
-nsCSPContext::PermitsAncestry(nsILoadInfo* aLoadInfo,
+nsCSPContext::PermitsAncestry(nsILoadInfo* aLoadInfo52,
                               bool* outPermitsAncestry) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   nsresult rv;
 
   *outPermitsAncestry = true;
@@ -1959,7 +1962,7 @@ nsCSPContext::PermitsAncestry(nsILoadInfo* aLoadInfo,
         permitsInternal(nsIContentSecurityPolicy::FRAME_ANCESTORS_DIRECTIVE,
                         nullptr,  // triggering element
                         nullptr,  // nsICSPEventListener
-                        nullptr,  // nsILoadInfo
+                        nullptr,  // nsILoadInfo153
                         ancestorsArray[a],
                         nullptr,  // no redirect here.
                         true,     // specific, do not use default-src
@@ -1982,7 +1985,7 @@ nsCSPContext::Permits(Element* aTriggeringElement,
     return NS_ERROR_FAILURE;
   }
 
-  if (aURI->SchemeIs("resource")) {
+  if (NS_URISchemeIs(aURI, "resource")) {
     // XXX Ideally we would call SubjectToCSP() here but that would also
     // allowlist e.g. javascript: URIs which should not be allowlisted here.
     // As a hotfix we just allowlist pdf.js internals here explicitly.
@@ -1995,7 +1998,7 @@ nsCSPContext::Permits(Element* aTriggeringElement,
   }
 
   *outPermits = permitsInternal(aDir, aTriggeringElement, aCSPEventListener,
-                                nullptr,  // no nsILoadInfo
+                                nullptr,  // no nsILoadInfo153
                                 aURI,
                                 nullptr,  // no original (pre-redirect) URI
                                 aSpecific, aSendViolationReports,
@@ -2076,8 +2079,9 @@ nsCSPContext::GetCSPSandboxFlags(uint32_t* aOutSandboxFlags) {
 
 /* ========== CSPViolationReportListener implementation ========== */
 
-NS_IMPL_ISUPPORTS(CSPViolationReportListener, nsIStreamListener,
-                  nsIRequestObserver, nsISupports);
+NS_IMPL_ISUPPORTS(CSPViolationReportListener, nsIStreamListener153,
+                  nsIRequestObserver153, nsIStreamListener,
+                  nsIRequestObserver);
 
 CSPViolationReportListener::CSPViolationReportListener() = default;
 
@@ -2155,19 +2159,17 @@ CSPReportRedirectSink::AsyncOnChannelRedirect(
 
 NS_IMETHODIMP
 CSPReportRedirectSink::GetInterface(const nsIID& aIID, void** aResult) {
-  if (aIID.Equals(NS_GET_IID(nsINetworkInterceptController)) &&
+  if ((aIID.Equals(NS_GET_IID(nsINetworkInterceptController153)) ||
+       aIID.Equals(NS_GET_IID(nsINetworkInterceptController))) &&
       mInterceptController) {
-    nsCOMPtr<nsINetworkInterceptController> copy(mInterceptController);
-    *aResult = copy.forget().take();
-
-    return NS_OK;
+    return mInterceptController->QueryInterface(aIID, aResult);
   }
 
   return QueryInterface(aIID, aResult);
 }
 
 void CSPReportRedirectSink::SetInterceptController(
-    nsINetworkInterceptController* aInterceptController) {
+    nsINetworkInterceptController153* aInterceptController) {
   mInterceptController = aInterceptController;
 }
 

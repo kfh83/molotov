@@ -23,6 +23,7 @@
 
 #include "FuzzingInterface.h"
 #include "FuzzingStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "FuzzyLayer.h"
 
 namespace mozilla {
@@ -102,7 +103,7 @@ static int FuzzingRunNetworkHttp(const uint8_t* data, size_t size) {
 
   nsWeakPtr channelRef;
 
-  nsCOMPtr<nsIRequestContextService> rcsvc =
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
       mozilla::net::RequestContextService::GetOrCreate();
   uint64_t rcID;
 
@@ -120,11 +121,11 @@ static int FuzzingRunNetworkHttp(const uint8_t* data, size_t size) {
                 nsIRequest::LOAD_FRESH_CONNECTION |
                 nsIChannel::LOAD_INITIAL_DOCUMENT_URI;
     nsSecurityFlags secFlags;
-    secFlags = nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+    secFlags = nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
     uint32_t sandboxFlags = SANDBOXED_ORIGIN;
 
     nsCOMPtr<nsIChannel> channel;
-    nsCOMPtr<nsILoadInfo> loadInfo;
+    nsCOMPtr<nsILoadInfo153> loadInfo;
 
     if (!proxyType.IsEmpty()) {
       nsAutoCString proxyHost("127.0.0.2");
@@ -162,7 +163,7 @@ static int FuzzingRunNetworkHttp(const uint8_t* data, size_t size) {
         MOZ_CRASH("GetProtocolHandler failed.");
       }
 
-      nsCOMPtr<nsIProxiedProtocolHandler> pph = do_QueryInterface(handler, &rv);
+      nsCOMPtr<nsIProxiedProtocolHandler153> pph = do_QueryInterface(handler, &rv);
       if (NS_FAILED(rv)) {
         MOZ_CRASH("do_QueryInterface failed.");
       }
@@ -201,7 +202,7 @@ static int FuzzingRunNetworkHttp(const uint8_t* data, size_t size) {
         MOZ_CRASH("Call to NS_NewChannel failed.");
       }
 
-      loadInfo = channel->LoadInfo();
+      loadInfo = NS_ChannelLoadInfo(channel);
     }
 
     if (NS_FAILED(loadInfo->SetSkipContentSniffing(true))) {
@@ -217,14 +218,16 @@ static int FuzzingRunNetworkHttp(const uint8_t* data, size_t size) {
       MOZ_CRASH("SetRequestMethod on gHttpChannel failed.");
     }
 
-    nsCOMPtr<nsIRequestContext> rc;
+    nsCOMPtr<nsIRequestContext153> rc;
     rv = rcsvc->NewRequestContext(getter_AddRefs(rc));
     if (NS_FAILED(rv)) {
       MOZ_CRASH("NewRequestContext failed.");
     }
     rcID = rc->GetID();
 
-    rv = gHttpChannel->SetRequestContextID(rcID);
+    nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+        do_QueryInterface(gHttpChannel);
+    rv = httpChannel153->SetRequestContextID(rcID);
     if (NS_FAILED(rv)) {
       MOZ_CRASH("SetRequestContextID on gHttpChannel failed.");
     }
@@ -238,7 +241,7 @@ static int FuzzingRunNetworkHttp(const uint8_t* data, size_t size) {
     }
 
     gStreamListener = new FuzzingStreamListener();
-    gHttpChannel->AsyncOpen(gStreamListener);
+    NS_AsyncOpen153(gHttpChannel, gStreamListener);
 
     // Wait for StopRequest
     gStreamListener->waitUntilDone();

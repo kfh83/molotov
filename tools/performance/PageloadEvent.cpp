@@ -164,7 +164,11 @@ bool PageloadEventData::MaybeSetPublicRegistrableDomain(nsCOMPtr<nsIURI> aURI,
   }
 
   nsCOMPtr<nsITransportSecurityInfo> tsi;
-  nsresult rv = aChannel->GetSecurityInfo(getter_AddRefs(tsi));
+  nsCOMPtr<nsIChannel153> channel153 = do_QueryInterface(aChannel);
+  if (!channel153) {
+    return false;
+  }
+  nsresult rv = channel153->GetSecurityInfo(getter_AddRefs(tsi));
   if (NS_FAILED(rv) || !tsi) {
     return false;
   }

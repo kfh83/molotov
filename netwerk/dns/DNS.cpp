@@ -267,14 +267,14 @@ bool NetAddr::IsIPAddrAny() const {
 
 NetAddr::NetAddr(const PRNetAddr* prAddr) { PRNetAddrToNetAddr(prAddr, this); }
 
-nsILoadInfo::IPAddressSpace NetAddr::GetIpAddressSpace() const {
+nsILoadInfo153::IPAddressSpace NetAddr::GetIpAddressSpace() const {
   const NetAddr* addr = this;
   if (addr->raw.family != AF_INET && addr->raw.family != AF_INET6) {
     // We don't know the address space for non-IP addresses.
-    return nsILoadInfo::IPAddressSpace::Unknown;
+    return nsILoadInfo153::IPAddressSpace::Unknown;
   }
 
-  nsILoadInfo::IPAddressSpace overriddenIpAddressSpace;
+  nsILoadInfo153::IPAddressSpace overriddenIpAddressSpace;
 
   if (NS_SUCCEEDED(gIOService->GetOverridenIpAddressSpace(
           &overriddenIpAddressSpace, *this))) {
@@ -283,18 +283,18 @@ nsILoadInfo::IPAddressSpace NetAddr::GetIpAddressSpace() const {
 
   if (StaticPrefs::network_lna_benchmarking_is_local() &&
       addr->IsBenchMarkingAddress()) {
-    return nsILoadInfo::IPAddressSpace::Local;
+    return nsILoadInfo153::IPAddressSpace::Local;
   }
 
   if (addr->IsLoopbackAddr() || addr->IsIPAddrAny()) {
-    return nsILoadInfo::IPAddressSpace::Local;
+    return nsILoadInfo153::IPAddressSpace::Local;
   }
 
   if (addr->IsIPAddrLocal() || addr->IsIPAddrShared()) {
-    return nsILoadInfo::IPAddressSpace::Private;
+    return nsILoadInfo153::IPAddressSpace::Private;
   }
 
-  return nsILoadInfo::IPAddressSpace::Public;
+  return nsILoadInfo153::IPAddressSpace::Public;
 }
 
 nsresult NetAddr::InitFromString(const nsACString& aString, uint16_t aPort) {

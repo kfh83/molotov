@@ -26,7 +26,7 @@
 using namespace mozilla;
 
 nsPartChannel::nsPartChannel(nsIChannel* aMultipartChannel, uint32_t aPartID,
-                             bool aIsFirstPart, nsIStreamListener* aListener)
+                             bool aIsFirstPart, nsIStreamListener153* aListener)
     : mMultipartChannel(aMultipartChannel),
       mListener(aListener),
       mPartID(aPartID),
@@ -45,21 +45,21 @@ void nsPartChannel::InitializeByteRange(int64_t aStart, int64_t aEnd) {
 }
 
 nsresult nsPartChannel::SendOnStartRequest(nsISupports* aContext) {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(this);
 }
 
 nsresult nsPartChannel::SendOnDataAvailable(nsISupports* aContext,
                                             nsIInputStream* aStream,
                                             uint64_t aOffset, uint32_t aLen) {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(this, aStream, aOffset, aLen);
 }
 
 nsresult nsPartChannel::SendOnStopRequest(nsISupports* aContext,
                                           nsresult aStatus) {
   // Drop the listener
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   listener.swap(mListener);
   return listener->OnStopRequest(this, aStatus);
 }
@@ -85,9 +85,12 @@ NS_IMPL_RELEASE(nsPartChannel)
 NS_INTERFACE_MAP_BEGIN(nsPartChannel)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIChannel)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIByteRangeRequest)
   NS_INTERFACE_MAP_ENTRY(nsIMultiPartChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIMultiPartChannel153)
 NS_INTERFACE_MAP_END
 
 //
@@ -183,7 +186,7 @@ nsPartChannel::GetURI(nsIURI** aURI) { return mMultipartChannel->GetURI(aURI); }
 
 NS_IMETHODIMP
 nsPartChannel::Open(nsIInputStream** aStream) {
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -193,8 +196,8 @@ nsPartChannel::Open(nsIInputStream** aStream) {
 }
 
 NS_IMETHODIMP
-nsPartChannel::AsyncOpen(nsIStreamListener* aListener) {
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+nsPartChannel::AsyncOpen(nsIStreamListener153* aListener) {
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -216,12 +219,12 @@ nsPartChannel::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-nsPartChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsPartChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsPartChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsPartChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -254,12 +257,18 @@ nsPartChannel::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-nsPartChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
-  return mMultipartChannel->GetLoadInfo(aLoadInfo);
+nsPartChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
+  NS_ENSURE_ARG_POINTER(aLoadInfo);
+  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsresult rv = mMultipartChannel->GetLoadInfo(getter_AddRefs(loadInfo));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsILoadInfo153> loadInfo153 = do_QueryInterface(loadInfo);
+  loadInfo153.forget(aLoadInfo);
+  return NS_OK;
 }
 
 NS_IMETHODIMP
-nsPartChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+nsPartChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
   return mMultipartChannel->SetLoadInfo(aLoadInfo);
 }
@@ -267,13 +276,17 @@ nsPartChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
 NS_IMETHODIMP
 nsPartChannel::GetParentProcessChannelHandle(
     mozilla::dom::ParentProcessChannelHandle** aValue) {
-  return mMultipartChannel->GetParentProcessChannelHandle(aValue);
+  nsCOMPtr<nsIChannel153> channel = do_QueryInterface(mMultipartChannel);
+  NS_ENSURE_TRUE(channel, NS_ERROR_NO_INTERFACE);
+  return channel->GetParentProcessChannelHandle(aValue);
 }
 
 NS_IMETHODIMP
 nsPartChannel::SetParentProcessChannelHandle(
     mozilla::dom::ParentProcessChannelHandle* aValue) {
-  return mMultipartChannel->SetParentProcessChannelHandle(aValue);
+  nsCOMPtr<nsIChannel153> channel = do_QueryInterface(mMultipartChannel);
+  NS_ENSURE_TRUE(channel, NS_ERROR_NO_INTERFACE);
+  return channel->SetParentProcessChannelHandle(aValue);
 }
 
 NS_IMETHODIMP
@@ -288,7 +301,9 @@ nsPartChannel::SetNotificationCallbacks(nsIInterfaceRequestor* aCallbacks) {
 
 NS_IMETHODIMP
 nsPartChannel::GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) {
-  return mMultipartChannel->GetSecurityInfo(aSecurityInfo);
+  nsCOMPtr<nsIChannel153> channel = do_QueryInterface(mMultipartChannel);
+  NS_ENSURE_TRUE(channel, NS_ERROR_NO_INTERFACE);
+  return channel->GetSecurityInfo(aSecurityInfo);
 }
 
 NS_IMETHODIMP
@@ -416,8 +431,11 @@ nsPartChannel::GetBaseChannel(nsIChannel** aReturn) {
 }
 
 // nsISupports implementation
-NS_IMPL_ISUPPORTS(nsMultiMixedConv, nsIStreamConverter, nsIStreamListener,
-                  nsIThreadRetargetableStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsMultiMixedConv, nsIStreamConverter153, nsIStreamConverter,
+                  nsIStreamListener153, nsIStreamListener,
+                  nsIThreadRetargetableStreamListener153,
+                  nsIThreadRetargetableStreamListener, nsIRequestObserver153,
+                  nsIRequestObserver)
 
 // nsIStreamConverter implementation
 
@@ -433,7 +451,7 @@ nsMultiMixedConv::Convert(nsIInputStream* aFromStream, const char* aFromType,
 // (us).
 NS_IMETHODIMP
 nsMultiMixedConv::AsyncConvertData(const char* aFromType, const char* aToType,
-                                   nsIStreamListener* aListener,
+                                   nsIStreamListener153* aListener,
                                    nsISupports* aCtxt) {
   NS_ASSERTION(aListener && aFromType && aToType,
                "null pointer passed into multi mixed converter");
@@ -610,7 +628,7 @@ nsMultiMixedConv::OnStopRequest(nsIRequest* request, nsresult aStatus) {
     // the middle of sending data. if we were, mPartChannel,
     // above, would have been non-null.
 
-    nsCOMPtr<nsIStreamListener> finalListener = mFinalListener;
+    nsCOMPtr<nsIStreamListener153> finalListener = mFinalListener;
     (void)finalListener->OnStartRequest(request);
     (void)finalListener->OnStopRequest(request, aStatus);
   }
@@ -829,13 +847,13 @@ nsMultiMixedConv::nsMultiMixedConv()
 nsresult nsMultiMixedConv::SendStart() {
   nsresult rv = NS_OK;
 
-  nsCOMPtr<nsIStreamListener> partListener(mFinalListener);
+  nsCOMPtr<nsIStreamListener153> partListener(mFinalListener);
   if (mContentType.IsEmpty()) {
     mContentType.AssignLiteral(UNKNOWN_CONTENT_TYPE);
-    nsCOMPtr<nsIStreamConverterService> serv;
+    nsCOMPtr<nsIStreamConverterService153> serv;
     serv = mozilla::components::StreamConverter::Service(&rv);
     if (NS_SUCCEEDED(rv)) {
-      nsCOMPtr<nsIStreamListener> converter;
+      nsCOMPtr<nsIStreamListener153> converter;
       rv = serv->AsyncConvertData(UNKNOWN_CONTENT_TYPE, "*/*", mFinalListener,
                                   mContext, getter_AddRefs(converter));
       if (NS_SUCCEEDED(rv)) {
@@ -1013,7 +1031,7 @@ nsresult nsMultiMixedConv::ProcessHeader() {
       mContentDisposition.CompressWhitespace();
       break;
     case HEADER_SET_COOKIE: {
-      nsCOMPtr<nsIHttpChannelInternal> httpInternal =
+      nsCOMPtr<nsIHttpChannelInternal153> httpInternal =
           do_QueryInterface(mChannel);
       mResponseHeaderValue.CompressWhitespace();
       if (!StaticPrefs::network_cookie_prevent_set_cookie_from_multipart() &&

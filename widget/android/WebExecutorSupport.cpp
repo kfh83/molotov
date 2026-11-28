@@ -8,6 +8,7 @@
 #include "InetAddress.h"  // for java::sdk::InetAddress and java::sdk::UnknownHostException
 #include "ReferrerInfo.h"
 #include "WebExecutorSupport.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "OhttpHelper.h"
 #include "JavaExceptions.h"
 
@@ -416,7 +417,10 @@ static nsresult SetupHttpChannel(nsIHttpChannel* aHttpChannel,
   }
 
   nsCOMPtr<nsIReferrerInfo> referrerInfo = new dom::ReferrerInfo(referrerUri);
-  rv = aHttpChannel->SetReferrerInfoWithoutClone(referrerInfo);
+  nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+      do_QueryInterface(aHttpChannel, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  rv = httpChannel153->SetReferrerInfoWithoutClone(referrerInfo);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Cache mode
@@ -460,7 +464,7 @@ nsresult WebExecutorSupport::CreateStreamLoader(
   } else {
     rv = NS_NewChannel(getter_AddRefs(channel), uri,
                        nsContentUtils::GetSystemPrincipal(),
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_OTHER);
     NS_ENSURE_SUCCESS(rv, rv);
   }
@@ -488,7 +492,7 @@ nsresult WebExecutorSupport::CreateStreamLoader(
     }
     MOZ_ASSERT(cookieJarSettings);
 
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     loadInfo->SetCookieJarSettings(cookieJarSettings);
   }
 
@@ -512,7 +516,7 @@ nsresult WebExecutorSupport::CreateStreamLoader(
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Finally, open the channel
-  return channel->AsyncOpen(listener);
+  return NS_AsyncOpen153(channel, listener);
 }
 
 void WebExecutorSupport::Fetch(jni::Object::Param aRequest, int32_t aFlags,
@@ -536,13 +540,13 @@ void WebExecutorSupport::Fetch(jni::Object::Param aRequest, int32_t aFlags,
 
 static nsresult ResolveHost(nsCString& host, java::GeckoResult::Param result) {
   nsresult rv;
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID, &rv);
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsICancelable> cancelable;
   auto listener = MakeRefPtr<DNSListener>(host, result);
-  rv = dns->AsyncResolveNative(host, nsIDNSService::RESOLVE_TYPE_DEFAULT,
-                               nsIDNSService::RESOLVE_DEFAULT_FLAGS, nullptr,
+  rv = dns->AsyncResolveNative(host, nsIDNSService153::RESOLVE_TYPE_DEFAULT,
+                               nsIDNSService153::RESOLVE_DEFAULT_FLAGS, nullptr,
                                listener, nullptr /* aListenerTarget */,
                                OriginAttributes(), getter_AddRefs(cancelable));
   return rv;

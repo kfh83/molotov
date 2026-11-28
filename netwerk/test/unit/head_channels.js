@@ -93,14 +93,14 @@ ChannelListener.prototype = {
 
       try {
         this._hasCacheEntry = request
-          .QueryInterface(Ci.nsICacheInfoChannel)
+          .QueryInterface(Ci.nsICacheInfoChannel153)
           .hasCacheEntry();
       } catch (e) {}
 
       var thrown = false;
       try {
         this._cacheEntryId = request
-          .QueryInterface(Ci.nsICacheInfoChannel)
+          .QueryInterface(Ci.nsICacheInfoChannel153)
           .getCacheEntryId();
       } catch (e) {
         thrown = true;

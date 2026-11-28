@@ -1029,7 +1029,7 @@ bool TestHTTPAnswerRunnable::IsBackgroundRequestRedirected(
   }
   // If the request was not redirected, then there is nothing to do here.
   nsCOMPtr<nsILoadInfo153> loadinfo = NS_ChannelLoadInfo(aChannel);
-  if (loadinfo->RedirectChain().IsEmpty()) {
+  if (loadinfo->RedirectChain153().IsEmpty()) {
     return false;
   }
 
@@ -1044,7 +1044,8 @@ bool TestHTTPAnswerRunnable::IsBackgroundRequestRedirected(
 
   // If the background request was not http, then there is nothing to do here.
   nsCOMPtr<nsIPrincipal> firstURIPrincipal;
-  loadinfo->RedirectChain()[0]->GetPrincipal(getter_AddRefs(firstURIPrincipal));
+  loadinfo->RedirectChain153()[0]->GetPrincipal(
+      getter_AddRefs(firstURIPrincipal));
   if (!firstURIPrincipal || !firstURIPrincipal->SchemeIs("http")) {
     return false;
   }

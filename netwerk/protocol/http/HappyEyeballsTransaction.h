@@ -127,7 +127,7 @@ class HappyEyeballsTransaction final : public SpeculativeTransaction {
   // real txn is reachable through the shared ZeroRttHandle; post-Adopt
   // mRealTxn is set and used directly.
   bool AllowedToConnectToIpAddressSpace(
-      nsILoadInfo::IPAddressSpace aTargetIpAddressSpace) override;
+      nsILoadInfo153::IPAddressSpace aTargetIpAddressSpace) override;
 
   // Pre-adopt, Http3Stream / Http2Stream reads pseudo-header values
   // off RequestHead() when encoding the 0-RTT HEADERS frame; we have

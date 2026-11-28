@@ -546,54 +546,56 @@ struct ParamTraits<nsAtom*> {
 
 struct CrossOriginOpenerPolicyValidator {
   using IntegralType =
-      std::underlying_type_t<nsILoadInfo::CrossOriginOpenerPolicy>;
+      std::underlying_type_t<nsILoadInfo153::CrossOriginOpenerPolicy>;
 
   static bool IsLegalValue(const IntegralType e) {
-    return AreIntegralValuesEqual(e, nsILoadInfo::OPENER_POLICY_UNSAFE_NONE) ||
-           AreIntegralValuesEqual(e, nsILoadInfo::OPENER_POLICY_SAME_ORIGIN) ||
+    return AreIntegralValuesEqual(e,
+                                  nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE) ||
+           AreIntegralValuesEqual(e,
+                                  nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN) ||
            AreIntegralValuesEqual(
-               e, nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS) ||
+               e, nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS) ||
            AreIntegralValuesEqual(
-               e, nsILoadInfo::
+               e, nsILoadInfo153::
                       OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP);
   }
 
  private:
   static bool AreIntegralValuesEqual(
       const IntegralType aLhs,
-      const nsILoadInfo::CrossOriginOpenerPolicy aRhs) {
+      const nsILoadInfo153::CrossOriginOpenerPolicy aRhs) {
     return aLhs == static_cast<IntegralType>(aRhs);
   }
 };
 
 template <>
-struct ParamTraits<nsILoadInfo::CrossOriginOpenerPolicy>
-    : EnumSerializer<nsILoadInfo::CrossOriginOpenerPolicy,
+struct ParamTraits<nsILoadInfo153::CrossOriginOpenerPolicy>
+    : EnumSerializer<nsILoadInfo153::CrossOriginOpenerPolicy,
                      CrossOriginOpenerPolicyValidator> {};
 
 struct CrossOriginEmbedderPolicyValidator {
   using IntegralType =
-      std::underlying_type_t<nsILoadInfo::CrossOriginEmbedderPolicy>;
+      std::underlying_type_t<nsILoadInfo153::CrossOriginEmbedderPolicy>;
 
   static bool IsLegalValue(const IntegralType e) {
-    return AreIntegralValuesEqual(e, nsILoadInfo::EMBEDDER_POLICY_NULL) ||
-           AreIntegralValuesEqual(e,
-                                  nsILoadInfo::EMBEDDER_POLICY_REQUIRE_CORP) ||
-           AreIntegralValuesEqual(e,
-                                  nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS);
+    return AreIntegralValuesEqual(e, nsILoadInfo153::EMBEDDER_POLICY_NULL) ||
+           AreIntegralValuesEqual(
+               e, nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP) ||
+           AreIntegralValuesEqual(
+               e, nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS);
   }
 
  private:
   static bool AreIntegralValuesEqual(
       const IntegralType aLhs,
-      const nsILoadInfo::CrossOriginEmbedderPolicy aRhs) {
+      const nsILoadInfo153::CrossOriginEmbedderPolicy aRhs) {
     return aLhs == static_cast<IntegralType>(aRhs);
   }
 };
 
 template <>
-struct ParamTraits<nsILoadInfo::CrossOriginEmbedderPolicy>
-    : EnumSerializer<nsILoadInfo::CrossOriginEmbedderPolicy,
+struct ParamTraits<nsILoadInfo153::CrossOriginEmbedderPolicy>
+    : EnumSerializer<nsILoadInfo153::CrossOriginEmbedderPolicy,
                      CrossOriginEmbedderPolicyValidator> {};
 
 template <>
@@ -712,10 +714,11 @@ struct ParamTraits<gfxPlatform::GlobalReflowFlags>
 };
 
 template <>
-struct ParamTraits<nsILoadInfo::IPAddressSpace>
-    : public ContiguousEnumSerializer<nsILoadInfo::IPAddressSpace,
-                                      nsILoadInfo::IPAddressSpace::Unknown,
-                                      nsILoadInfo::IPAddressSpace::Invalid> {};
+struct ParamTraits<nsILoadInfo153::IPAddressSpace>
+    : public ContiguousEnumSerializer<
+          nsILoadInfo153::IPAddressSpace,
+          nsILoadInfo153::IPAddressSpace::Unknown,
+          nsILoadInfo153::IPAddressSpace::Invalid> {};
 
 using PromptResult = mozilla::dom::ContentPermissionRequestBase::PromptResult;
 template <>

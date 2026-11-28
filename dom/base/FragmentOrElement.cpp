@@ -52,6 +52,7 @@
 #include "nsFocusManager.h"
 #include "nsIAnonymousContentCreator.h"
 #include "nsIControllers.h"
+#include "nsIDOMNode.h"
 #include "nsIDocumentEncoder.h"
 #include "nsIFrame.h"
 #include "nsNameSpaceManager.h"
@@ -120,6 +121,7 @@ NS_INTERFACE_MAP_BEGIN(nsIContent)
   // not doing anything anyway.
   NS_INTERFACE_MAP_ENTRY(nsIContent)
   NS_INTERFACE_MAP_ENTRY(nsINode)
+  NS_INTERFACE_MAP_ENTRY_NSIDOMNODE_FROM_NSINODE
   NS_INTERFACE_MAP_ENTRY(mozilla::dom::EventTarget)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsISupportsWeakReference,
                                  new nsNodeSupportsWeakRefTearoff(this))

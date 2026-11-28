@@ -76,6 +76,9 @@
 #include "nsIEncodedChannel.h"
 #include "nsIHttpHeaderVisitor.h"
 #include "nsILoadGroupChild.h"
+#include "nsIProgressEventSink.h"
+#include "nsIRedirectResultListener.h"
+#include "nsIRequestContext.h"
 #include "nsIMIMEInputStream.h"
 #include "nsIMultiplexInputStream.h"
 #include "nsIMutableArray.h"
@@ -177,7 +180,7 @@ class AddHeadersToChannelVisitor final : public nsIHttpHeaderVisitor {
  public:
   NS_DECL_ISUPPORTS
 
-  explicit AddHeadersToChannelVisitor(nsIHttpChannel* aChannel)
+  explicit AddHeadersToChannelVisitor(nsIHttpChannel153* aChannel)
       : mChannel(aChannel) {}
 
   NS_IMETHOD VisitHeader(const nsACString& aHeader,
@@ -194,7 +197,7 @@ class AddHeadersToChannelVisitor final : public nsIHttpHeaderVisitor {
  private:
   ~AddHeadersToChannelVisitor() = default;
 
-  nsCOMPtr<nsIHttpChannel> mChannel;
+  nsCOMPtr<nsIHttpChannel153> mChannel;
 };
 
 NS_IMPL_ISUPPORTS(AddHeadersToChannelVisitor, nsIHttpHeaderVisitor)
@@ -261,7 +264,7 @@ namespace {  // anon
 class NonTailRemover : public nsISupports {
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  explicit NonTailRemover(nsIRequestContext* rc) : mRequestContext(rc) {}
+  explicit NonTailRemover(nsIRequestContext153* rc) : mRequestContext(rc) {}
 
  private:
   virtual ~NonTailRemover() {
@@ -269,7 +272,7 @@ class NonTailRemover : public nsISupports {
     mRequestContext->RemoveNonTailRequest();
   }
 
-  nsCOMPtr<nsIRequestContext> mRequestContext;
+  nsCOMPtr<nsIRequestContext153> mRequestContext;
 };
 
 NS_IMPL_ISUPPORTS0(NonTailRemover)
@@ -322,7 +325,7 @@ void HttpBaseChannel::AddClassificationFlags(uint32_t aClassificationFlags,
 }
 
 static bool isSecureOrTrustworthyURL(nsIURI* aURI) {
-  return aURI->SchemeIs("https") ||
+  return NS_URISchemeIs(aURI, "https") ||
          (StaticPrefs::network_http_encoding_trustworthy_is_https() &&
           nsMixedContentBlocker::IsPotentiallyTrustworthyLoopbackURL(aURI));
 }
@@ -330,7 +333,7 @@ static bool isSecureOrTrustworthyURL(nsIURI* aURI) {
 nsresult HttpBaseChannel::Init(nsIURI* aURI, uint32_t aCaps,
                                nsProxyInfo* aProxyInfo,
                                uint32_t aProxyResolveFlags, nsIURI* aProxyURI,
-                               uint64_t aChannelId, nsILoadInfo* aLoadInfo) {
+                               uint64_t aChannelId, nsILoadInfo153* aLoadInfo) {
   LOG1(("HttpBaseChannel::Init [this=%p]\n", this));
 
   MOZ_ASSERT(aURI, "null uri");
@@ -426,19 +429,28 @@ NS_IMPL_RELEASE(HttpBaseChannel)
 
 NS_INTERFACE_MAP_BEGIN(HttpBaseChannel)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIIdentChannel)
   NS_INTERFACE_MAP_ENTRY(nsIEncodedChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIEncodedChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal153)
   NS_INTERFACE_MAP_ENTRY(nsIForcePendingChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIForcePendingChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIUploadChannel)
   NS_INTERFACE_MAP_ENTRY(nsIFormPOSTActionChannel)
   NS_INTERFACE_MAP_ENTRY(nsIUploadChannel2)
+  NS_INTERFACE_MAP_ENTRY(nsIUploadChannel2153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY(nsITraceableChannel)
+  NS_INTERFACE_MAP_ENTRY(nsITraceableChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIPrivateBrowsingChannel)
   NS_INTERFACE_MAP_ENTRY(nsITimedChannel)
+  NS_INTERFACE_MAP_ENTRY(nsITimedChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIConsoleReportCollector)
   NS_INTERFACE_MAP_ENTRY(nsIThrottledInputChannel)
   NS_INTERFACE_MAP_ENTRY(nsIClassifiedChannel)
@@ -504,20 +516,20 @@ HttpBaseChannel::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-HttpBaseChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+HttpBaseChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   if (!LoadIsOCSP()) {
     return GetTRRModeImpl(aTRRMode);
   }
 
-  nsCOMPtr<nsIDNSService> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
-  nsIDNSService::ResolverMode trrMode = nsIDNSService::MODE_NATIVEONLY;
+  nsCOMPtr<nsIDNSService153> dns = do_GetService(NS_DNSSERVICE_CONTRACTID);
+  nsIDNSService153::ResolverMode trrMode = nsIDNSService153::MODE_NATIVEONLY;
   // If this is an OCSP channel, and the global TRR mode is TRR_ONLY (3)
   // then we set the mode for this channel as TRR_DISABLED_MODE.
   // We do this to prevent a TRR service channel's OCSP validation from
   // blocking DNS resolution completely.
   if (dns && NS_SUCCEEDED(dns->GetCurrentTrrMode(&trrMode)) &&
-      trrMode == nsIDNSService::MODE_TRRONLY) {
-    *aTRRMode = nsIRequest::TRR_DISABLED_MODE;
+      trrMode == nsIDNSService153::MODE_TRRONLY) {
+    *aTRRMode = nsIRequest153::TRR_DISABLED_MODE;
     return NS_OK;
   }
 
@@ -525,7 +537,7 @@ HttpBaseChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
 }
 
 NS_IMETHODIMP
-HttpBaseChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+HttpBaseChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -595,14 +607,14 @@ HttpBaseChannel::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-HttpBaseChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+HttpBaseChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
   mLoadInfo = aLoadInfo;
   return NS_OK;
 }
 
 NS_IMETHODIMP
-HttpBaseChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+HttpBaseChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   *aLoadInfo = do_AddRef(mLoadInfo).take();
   return NS_OK;
 }
@@ -697,7 +709,7 @@ HttpBaseChannel::SetContentCharset(const nsACString& aContentCharset) {
 NS_IMETHODIMP
 HttpBaseChannel::GetContentDisposition(uint32_t* aContentDisposition) {
   if (mLoadInfo->GetForceMediaDocument() != ForceMediaDocument::None) {
-    *aContentDisposition = nsIChannel::DISPOSITION_FORCE_INLINE;
+    *aContentDisposition = nsIChannel153::DISPOSITION_FORCE_INLINE;
     return NS_OK;
   }
 
@@ -709,7 +721,7 @@ HttpBaseChannel::GetContentDisposition(uint32_t* aContentDisposition) {
   // the pdf reader when loading a attachment pdf without having to
   // download it.
   if (mContentDispositionHint == nsIChannel::DISPOSITION_ATTACHMENT ||
-      mContentDispositionHint == nsIChannel::DISPOSITION_FORCE_INLINE) {
+      mContentDispositionHint == nsIChannel153::DISPOSITION_FORCE_INLINE) {
     *aContentDisposition = mContentDispositionHint;
     return NS_OK;
   }
@@ -824,7 +836,7 @@ HttpBaseChannel::Open(nsIInputStream** aStream) {
     return NS_ERROR_NOT_AVAILABLE;
   }
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -890,7 +902,7 @@ HttpBaseChannel::SetUploadStream(nsIInputStream* stream,
     // ExplicitSetUploadStream means "header with empty value".  So we have to
     // massage the contentType argument into the form ExplicitSetUploadStream
     // expects.
-    nsCOMPtr<nsIMIMEInputStream> mimeStream;
+    nsCOMPtr<nsIMIMEInputStream153> mimeStream;
     nsCString contentType(contentTypeArg);
     if (contentType.IsEmpty()) {
       contentType.SetIsVoid(true);
@@ -915,7 +927,7 @@ HttpBaseChannel::SetUploadStream(nsIInputStream* stream,
 
       MOZ_ASSERT(
           NS_FAILED(CallQueryInterface(stream, getter_AddRefs(mimeStream))),
-          "nsIMIMEInputStream should not be set with an explicit content type");
+          "nsIMIMEInputStream153 should not be set with an explicit content type");
     }
     return ExplicitSetUploadStream(stream, contentType, contentLength, method,
                                    hasHeaders);
@@ -933,7 +945,7 @@ namespace {
 
 class MIMEHeaderCopyVisitor final : public nsIHttpHeaderVisitor {
  public:
-  explicit MIMEHeaderCopyVisitor(nsIMIMEInputStream* aDest) : mDest(aDest) {}
+  explicit MIMEHeaderCopyVisitor(nsIMIMEInputStream153* aDest) : mDest(aDest) {}
 
   NS_DECL_ISUPPORTS
   NS_IMETHOD VisitHeader(const nsACString& aName,
@@ -945,7 +957,7 @@ class MIMEHeaderCopyVisitor final : public nsIHttpHeaderVisitor {
  private:
   ~MIMEHeaderCopyVisitor() = default;
 
-  nsCOMPtr<nsIMIMEInputStream> mDest;
+  nsCOMPtr<nsIMIMEInputStream153> mDest;
 };
 
 NS_IMPL_ISUPPORTS(MIMEHeaderCopyVisitor, nsIHttpHeaderVisitor)
@@ -1026,7 +1038,7 @@ static nsresult NormalizeUploadStream(nsIInputStream* aUploadStream,
   }
 
   // Preserve MIME information on the stream when normalizing.
-  if (nsCOMPtr<nsIMIMEInputStream> mime = do_QueryInterface(aUploadStream)) {
+  if (nsCOMPtr<nsIMIMEInputStream153> mime = do_QueryInterface(aUploadStream)) {
     nsCOMPtr<nsIInputStream> data;
     nsresult rv = mime->GetData(getter_AddRefs(data));
     NS_ENSURE_SUCCESS(rv, rv);
@@ -1037,7 +1049,7 @@ static nsresult NormalizeUploadStream(nsIInputStream* aUploadStream,
     NS_ENSURE_SUCCESS(rv, rv);
 
     if (replacement) {
-      nsCOMPtr<nsIMIMEInputStream> replacementMime(
+      nsCOMPtr<nsIMIMEInputStream153> replacementMime(
           do_CreateInstance("@mozilla.org/network/mime-input-stream;1", &rv));
       NS_ENSURE_SUCCESS(rv, rv);
 
@@ -1049,14 +1061,16 @@ static nsresult NormalizeUploadStream(nsIInputStream* aUploadStream,
       rv = replacementMime->SetData(replacement);
       NS_ENSURE_SUCCESS(rv, rv);
 
-      replacementMime.forget(aReplacementStream);
+      nsCOMPtr<nsIInputStream> replacementStream =
+          do_QueryInterface(replacementMime);
+      replacementStream.forget(aReplacementStream);
     }
     return NS_OK;
   }
 
   // Preserve "real" buffered input streams which wrap data (i.e. are backed by
   // nsBufferedInputStream), but normalize the wrapped stream.
-  if (nsCOMPtr<nsIBufferedInputStream> buffered =
+  if (nsCOMPtr<nsIBufferedInputStream153> buffered =
           do_QueryInterface(aUploadStream)) {
     nsCOMPtr<nsIInputStream> data;
     if (NS_SUCCEEDED(buffered->GetData(getter_AddRefs(data)))) {
@@ -1240,11 +1254,11 @@ HttpBaseChannel::ExplicitSetUploadStream(nsIInputStream* aStream,
   NS_ENSURE_TRUE(aStream, NS_ERROR_FAILURE);
 
   {
-    DebugOnly<nsCOMPtr<nsIMIMEInputStream>> mimeStream;
+    DebugOnly<nsCOMPtr<nsIMIMEInputStream153>> mimeStream;
     MOZ_ASSERT(
         !aStreamHasHeaders || NS_FAILED(CallQueryInterface(
                                   aStream, getter_AddRefs(mimeStream.value))),
-        "nsIMIMEInputStream should not include headers");
+        "nsIMIMEInputStream153 should not include headers");
   }
 
   nsresult rv = SetRequestMethod(aMethod);
@@ -1372,7 +1386,7 @@ HttpBaseChannel::GetUploadStreamHasHeaders(bool* hasHeaders) {
 }
 
 bool HttpBaseChannel::MaybeWaitForUploadStreamNormalization(
-    nsIStreamListener* aListener, nsISupports* aContext) {
+    nsIStreamListener153* aListener, nsISupports* aContext) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(!LoadAsyncOpenWaitingForStreamNormalization(),
              "AsyncOpen() called twice?");
@@ -1394,12 +1408,12 @@ void HttpBaseChannel::MaybeResumeAsyncOpen() {
     return;
   }
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   listener.swap(mListener);
 
   StoreAsyncOpenWaitingForStreamNormalization(false);
 
-  nsresult rv = AsyncOpen(listener);
+  nsresult rv = static_cast<nsIChannel153*>(this)->AsyncOpen(listener);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     DoAsyncAbort(rv);
   }
@@ -1424,7 +1438,7 @@ HttpBaseChannel::SetApplyConversion(bool value) {
 }
 
 nsresult HttpBaseChannel::DoApplyContentConversions(
-    nsIStreamListener* aNextListener, nsIStreamListener** aNewNextListener) {
+    nsIStreamListener153* aNextListener, nsIStreamListener153** aNewNextListener) {
   return DoApplyContentConversionsInternal(aNextListener, aNewNextListener,
                                            false, nullptr);
 }
@@ -1440,19 +1454,22 @@ nsresult HttpBaseChannel::DoApplyContentConversions(
 // channels cannot effectively be used in two contexts (specifically this one
 // and a peek context for sniffing)
 //
-class InterceptFailedOnStop : public nsIThreadRetargetableStreamListener {
+class InterceptFailedOnStop : public nsIThreadRetargetableStreamListener153,
+                              public nsIStreamListener,
+                              public nsIThreadRetargetableStreamListener {
   virtual ~InterceptFailedOnStop() = default;
-  nsCOMPtr<nsIStreamListener> mNext;
+  nsCOMPtr<nsIStreamListener153> mNext;
   HttpBaseChannel* mChannel;
 
  public:
-  InterceptFailedOnStop(nsIStreamListener* arg, HttpBaseChannel* chan)
+  InterceptFailedOnStop(nsIStreamListener153* arg, HttpBaseChannel* chan)
       : mNext(arg), mChannel(chan) {}
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   NS_IMETHOD OnStartRequest(nsIRequest* aRequest) override {
-    nsCOMPtr<nsIStreamListener> next = mNext;
+    nsCOMPtr<nsIStreamListener153> next = mNext;
     return next->OnStartRequest(aRequest);
   }
 
@@ -1463,13 +1480,13 @@ class InterceptFailedOnStop : public nsIThreadRetargetableStreamListener {
            mChannel, static_cast<uint32_t>(aStatusCode)));
       mChannel->mStatus = aStatusCode;
     }
-    nsCOMPtr<nsIStreamListener> next = mNext;
+    nsCOMPtr<nsIStreamListener153> next = mNext;
     return next->OnStopRequest(aRequest, aStatusCode);
   }
 
   NS_IMETHOD OnDataAvailable(nsIRequest* aRequest, nsIInputStream* aInputStream,
                              uint64_t aOffset, uint32_t aCount) override {
-    nsCOMPtr<nsIStreamListener> next = mNext;
+    nsCOMPtr<nsIStreamListener153> next = mNext;
     return next->OnDataAvailable(aRequest, aInputStream, aOffset, aCount);
   }
 };
@@ -1479,14 +1496,17 @@ NS_IMPL_RELEASE(InterceptFailedOnStop)
 
 NS_INTERFACE_MAP_BEGIN(InterceptFailedOnStop)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStreamListener153)
 NS_INTERFACE_MAP_END
 
 NS_IMETHODIMP
 InterceptFailedOnStop::CheckListenerChain() {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mNext);
   if (!listener) {
     return NS_ERROR_NO_INTERFACE;
@@ -1497,7 +1517,7 @@ InterceptFailedOnStop::CheckListenerChain() {
 
 NS_IMETHODIMP
 InterceptFailedOnStop::OnDataFinished(nsresult aStatus) {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mNext);
   if (listener) {
     return listener->OnDataFinished(aStatus);
@@ -1507,15 +1527,15 @@ InterceptFailedOnStop::OnDataFinished(nsresult aStatus) {
 }
 
 NS_IMETHODIMP
-HttpBaseChannel::DoApplyContentConversions(nsIStreamListener* aNextListener,
-                                           nsIStreamListener** aNewNextListener,
+HttpBaseChannel::DoApplyContentConversions(nsIStreamListener153* aNextListener,
+                                           nsIStreamListener153** aNewNextListener,
                                            nsISupports* aCtxt) {
   return DoApplyContentConversionsInternal(aNextListener, aNewNextListener,
                                            false, aCtxt);
 }
 
 nsresult HttpBaseChannel::DoApplyContentConversionsInternal(
-    nsIStreamListener* aNextListener, nsIStreamListener** aNewNextListener,
+    nsIStreamListener153* aNextListener, nsIStreamListener153** aNewNextListener,
     bool aRemoveEncodings, nsISupports* aCtxt) {
   *aNewNextListener = nullptr;
   if (!mResponseHead || !aNextListener) {
@@ -1578,7 +1598,7 @@ nsresult HttpBaseChannel::DoApplyContentConversionsInternal(
       mResponseHead->GetHeader(nsHttp::Content_Encoding, contentEncoding);
   if (NS_FAILED(rv) || contentEncoding.IsEmpty()) return NS_OK;
 
-  nsCOMPtr<nsIStreamListener> nextListener =
+  nsCOMPtr<nsIStreamListener153> nextListener =
       new InterceptFailedOnStop(aNextListener, this);
 
   // The encodings are listed in the order they were applied
@@ -2386,7 +2406,7 @@ HttpBaseChannel::RedirectTo(nsIURI* targetURI) {
   // We cannot redirect after OnStartRequest of the listener
   // has been called, since to redirect we have to switch channels
   // and the dance with OnStartRequest et al has to start over.
-  // This would break the nsIStreamListener contract.
+  // This would break the nsIStreamListener153 contract.
   NS_ENSURE_FALSE(LoadOnStartRequestCalled(), NS_ERROR_NOT_AVAILABLE);
 
   // The first parameter is the URI we would like to redirect to
@@ -2429,7 +2449,7 @@ HttpBaseChannel::UpgradeToSecure() {
   // todo: Currently UpgradeToSecure() is called only by web extensions, if
   // that ever changes, we need to update the following telemetry collection
   // to reflect any future changes.
-  mLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::WEB_EXTENSION_UPGRADE);
+  mLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::WEB_EXTENSION_UPGRADE);
 
   return NS_OK;
 }
@@ -2558,11 +2578,12 @@ HttpBaseChannel::GetTopWindowURI(nsIURI** aTopWindowURI) {
 nsresult HttpBaseChannel::GetTopWindowURI(nsIURI* aURIBeingLoaded,
                                           nsIURI** aTopWindowURI) {
   nsresult rv = NS_OK;
-  nsCOMPtr<mozIThirdPartyUtil> util;
+  nsCOMPtr<mozIThirdPartyUtil153> util;
   // Only compute the top window URI once. In e10s, this must be computed in the
   // child. The parent gets the top window URI through HttpChannelOpenArgs.
   if (!mTopWindowURI) {
-    util = components::ThirdPartyUtil::Service();
+    nsCOMPtr<mozIThirdPartyUtil> util52 = components::ThirdPartyUtil::Service();
+    util = do_QueryInterface(util52);
     if (!util) {
       return NS_ERROR_NOT_AVAILABLE;
     }
@@ -2650,7 +2671,8 @@ bool HttpBaseChannel::IsBrowsingContextDiscarded() const {
            !dom::CanonicalBrowsingContext::IsPrivateBrowsingActive();
   }
 
-  return mLoadGroup->GetIsBrowsingContextDiscarded();
+  nsCOMPtr<nsILoadGroup153> loadGroup = do_QueryInterface(mLoadGroup);
+  return loadGroup && loadGroup->GetIsBrowsingContextDiscarded();
 }
 
 // https://mikewest.github.io/corpp/#process-navigation-response
@@ -2668,8 +2690,8 @@ nsresult HttpBaseChannel::ProcessCrossOriginEmbedderPolicyHeader() {
     return NS_OK;
   }
 
-  nsILoadInfo::CrossOriginEmbedderPolicy resultPolicy =
-      nsILoadInfo::EMBEDDER_POLICY_NULL;
+  nsILoadInfo153::CrossOriginEmbedderPolicy resultPolicy =
+      nsILoadInfo153::EMBEDDER_POLICY_NULL;
   bool isCoepCredentiallessEnabled;
   rv = mLoadInfo->GetIsOriginTrialCoepCredentiallessEnabledForTopLevel(
       &isCoepCredentiallessEnabled);
@@ -2684,9 +2706,9 @@ nsresult HttpBaseChannel::ProcessCrossOriginEmbedderPolicyHeader() {
           ExtContentPolicy::TYPE_SUBDOCUMENT &&
       !nsHttpChannel::IsRedirectStatus(mResponseHead->Status()) &&
       mLoadInfo->GetLoadingEmbedderPolicy() !=
-          nsILoadInfo::EMBEDDER_POLICY_NULL &&
-      resultPolicy != nsILoadInfo::EMBEDDER_POLICY_REQUIRE_CORP &&
-      resultPolicy != nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS) {
+          nsILoadInfo153::EMBEDDER_POLICY_NULL &&
+      resultPolicy != nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP &&
+      resultPolicy != nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS) {
     return NS_ERROR_DOM_COEP_FAILED;
   }
 
@@ -2719,7 +2741,7 @@ nsresult HttpBaseChannel::ProcessCrossOriginResourcePolicyHeader() {
     // COEP 3.2.1.2 when request targets a nested browsing context then embedder
     // policy value is "unsafe-none", then return allowed.
     if (mLoadInfo->GetLoadingEmbedderPolicy() ==
-        nsILoadInfo::EMBEDDER_POLICY_NULL) {
+        nsILoadInfo153::EMBEDDER_POLICY_NULL) {
       return NS_OK;
     }
   }
@@ -2740,7 +2762,7 @@ nsresult HttpBaseChannel::ProcessCrossOriginResourcePolicyHeader() {
   if (StaticPrefs::browser_tabs_remote_useCrossOriginEmbedderPolicy()) {
     if (content.IsEmpty()) {
       if (mLoadInfo->GetLoadingEmbedderPolicy() ==
-          nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS) {
+          nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS) {
         bool requestIncludesCredentials = false;
         nsresult rv = GetCorsIncludeCredentials(&requestIncludesCredentials);
         if (NS_FAILED(rv)) {
@@ -2753,7 +2775,7 @@ nsresult HttpBaseChannel::ProcessCrossOriginResourcePolicyHeader() {
           content = "same-origin"_ns;
         }
       } else if (mLoadInfo->GetLoadingEmbedderPolicy() ==
-                 nsILoadInfo::EMBEDDER_POLICY_REQUIRE_CORP) {
+                 nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP) {
         // COEP 3.2.1.6 If policy is null, and embedder policy is
         // "require-corp", set policy to "same-origin". Note that we treat
         // invalid value as "cross-origin", which spec indicates. We might want
@@ -2790,7 +2812,7 @@ nsresult HttpBaseChannel::ProcessCrossOriginResourcePolicyHeader() {
 
     nsCOMPtr<nsIURI> resourceURI = channelOrigin->GetURI();
     if (!mLoadInfo->GetLoadingPrincipal()->SchemeIs("https") &&
-        resourceURI->SchemeIs("https")) {
+        NS_URISchemeIs(resourceURI, "https")) {
       return NS_ERROR_DOM_CORP_FAILED;
     }
 
@@ -2804,17 +2826,17 @@ nsresult HttpBaseChannel::ProcessCrossOriginResourcePolicyHeader() {
 // This method runs steps 1-4 of the algorithm to compare
 // cross-origin-opener policies
 static bool CompareCrossOriginOpenerPolicies(
-    nsILoadInfo::CrossOriginOpenerPolicy documentPolicy,
+    nsILoadInfo153::CrossOriginOpenerPolicy documentPolicy,
     nsIPrincipal* documentOrigin,
-    nsILoadInfo::CrossOriginOpenerPolicy resultPolicy,
+    nsILoadInfo153::CrossOriginOpenerPolicy resultPolicy,
     nsIPrincipal* resultOrigin) {
-  if (documentPolicy == nsILoadInfo::OPENER_POLICY_UNSAFE_NONE &&
-      resultPolicy == nsILoadInfo::OPENER_POLICY_UNSAFE_NONE) {
+  if (documentPolicy == nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE &&
+      resultPolicy == nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE) {
     return true;
   }
 
-  if (documentPolicy == nsILoadInfo::OPENER_POLICY_UNSAFE_NONE ||
-      resultPolicy == nsILoadInfo::OPENER_POLICY_UNSAFE_NONE) {
+  if (documentPolicy == nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE ||
+      resultPolicy == nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE) {
     return false;
   }
 
@@ -2861,21 +2883,21 @@ nsresult HttpBaseChannel::ComputeCrossOriginOpenerPolicyMismatch() {
       this, getter_AddRefs(resultOrigin));
 
   // Get the policy of the active document, and the policy for the result.
-  nsILoadInfo::CrossOriginOpenerPolicy documentPolicy = ctx->GetOpenerPolicy();
-  nsILoadInfo::CrossOriginOpenerPolicy resultPolicy =
-      nsILoadInfo::OPENER_POLICY_UNSAFE_NONE;
+  nsILoadInfo153::CrossOriginOpenerPolicy documentPolicy = ctx->GetOpenerPolicy();
+  nsILoadInfo153::CrossOriginOpenerPolicy resultPolicy =
+      nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE;
   (void)ComputeCrossOriginOpenerPolicy(documentPolicy, &resultPolicy);
   mComputedCrossOriginOpenerPolicy = resultPolicy;
 
   // Add a permission to mark this site as high-value into the permission DB.
-  if (resultPolicy != nsILoadInfo::OPENER_POLICY_UNSAFE_NONE) {
+  if (resultPolicy != nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE) {
     mozilla::dom::AddHighValuePermission(
         resultOrigin, mozilla::dom::kHighValueCOOPPermission);
   }
 
   // If bc's popup sandboxing flag set is not empty and potentialCOOP is
   // non-null, then navigate bc to a network error and abort these steps.
-  if (resultPolicy != nsILoadInfo::OPENER_POLICY_UNSAFE_NONE &&
+  if (resultPolicy != nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE &&
       mLoadInfo->GetSandboxFlags()) {
     LOG((
         "HttpBaseChannel::ComputeCrossOriginOpenerPolicyMismatch network error "
@@ -2925,12 +2947,12 @@ nsresult HttpBaseChannel::ComputeCrossOriginOpenerPolicyMismatch() {
   //   - doc is the initial about:blank document
   // then we have a mismatch.
 
-  if (documentPolicy != nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS) {
+  if (documentPolicy != nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS) {
     StoreHasCrossOriginOpenerPolicyMismatch(true);
     return NS_OK;
   }
 
-  if (resultPolicy != nsILoadInfo::OPENER_POLICY_UNSAFE_NONE) {
+  if (resultPolicy != nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE) {
     StoreHasCrossOriginOpenerPolicyMismatch(true);
     return NS_OK;
   }
@@ -2973,7 +2995,7 @@ void ReportMimeTypeMismatch(HttpBaseChannel* aChannel, const char* aMessageName,
 // Check and potentially enforce X-Content-Type-Options: nosniff
 nsresult ProcessXCTO(HttpBaseChannel* aChannel, nsIURI* aURI,
                      nsHttpResponseHead* aResponseHead,
-                     nsILoadInfo* aLoadInfo) {
+                     nsILoadInfo153* aLoadInfo) {
   if (!aURI || !aResponseHead || !aLoadInfo) {
     // if there is no uri, no response head or no loadInfo, then there is
     // nothing to do
@@ -3046,7 +3068,7 @@ nsresult ProcessXCTO(HttpBaseChannel* aChannel, nsIURI* aURI,
 
 nsresult EnsureMIMEOfJSONModule(HttpBaseChannel* aChannel, nsIURI* aURI,
                                 nsHttpResponseHead* aResponseHead,
-                                nsILoadInfo* aLoadInfo) {
+                                nsILoadInfo153* aLoadInfo) {
   if (!aURI || !aResponseHead || !aLoadInfo) {
     // if there is no uri, no response head or no loadInfo, then there is
     // nothing to do
@@ -3075,7 +3097,7 @@ nsresult EnsureMIMEOfJSONModule(HttpBaseChannel* aChannel, nsIURI* aURI,
 // Ensure that a load of type script has correct MIME type
 nsresult EnsureMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
                             nsHttpResponseHead* aResponseHead,
-                            nsILoadInfo* aLoadInfo) {
+                            nsILoadInfo153* aLoadInfo) {
   if (!aURI || !aResponseHead || !aLoadInfo) {
     // if there is no uri, no response head or no loadInfo, then there is
     // nothing to do
@@ -3334,7 +3356,7 @@ nsresult EnsureMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
 // wasn't blocked by EnsureMIMEOfScript or ProcessXCTO.
 void WarnWrongMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
                            nsHttpResponseHead* aResponseHead,
-                           nsILoadInfo* aLoadInfo) {
+                           nsILoadInfo153* aLoadInfo) {
   if (!aURI || !aResponseHead || !aLoadInfo) {
     // If there is no uri, no response head or no loadInfo, then there is
     // nothing to do.
@@ -3441,8 +3463,8 @@ bool HttpBaseChannel::ShouldBlockOpaqueResponse() const {
   uint32_t securityMode = mLoadInfo->GetSecurityMode();
   // Skip when RequestMode would not be RequestMode::no_cors
   if (securityMode !=
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT &&
-      securityMode != nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL) {
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT &&
+      securityMode != nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL) {
     LOGORB("No block: not no_cors requests");
     return false;
   }
@@ -3464,7 +3486,7 @@ bool HttpBaseChannel::ShouldBlockOpaqueResponse() const {
   // Exclude no_cors System XHR
   if (extContentPolicyType == ExtContentPolicy::TYPE_XMLHTTPREQUEST) {
     if (securityMode ==
-        nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) {
+        nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) {
       LOGORB("No block: System XHR");
       return false;
     }
@@ -3473,7 +3495,7 @@ bool HttpBaseChannel::ShouldBlockOpaqueResponse() const {
   // Exclude no_cors web-identity
   if (extContentPolicyType == ExtContentPolicy::TYPE_WEB_IDENTITY) {
     if (securityMode ==
-        nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) {
+        nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT) {
       printf("Allowing ORB for web-identity\n");
       LOGORB("No block: System web-identity");
       return false;
@@ -3481,7 +3503,7 @@ bool HttpBaseChannel::ShouldBlockOpaqueResponse() const {
   }
 
   uint32_t httpsOnlyStatus = mLoadInfo->GetHttpsOnlyStatus();
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_BYPASS_ORB) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_BYPASS_ORB) {
     LOGORB("No block: HTTPS_ONLY_BYPASS_ORB");
     return false;
   }
@@ -3797,7 +3819,7 @@ HttpBaseChannel::SetCookieHeaders(const nsTArray<nsCString>& aCookieHeaders) {
     return NS_OK;
   }
 
-  nsICookieService* cs = gHttpHandler->GetCookieService();
+  nsICookieService153* cs = gHttpHandler->GetCookieService();
   NS_ENSURE_TRUE(cs, NS_ERROR_FAILURE);
 
   for (const nsCString& cookieHeader : aCookieHeaders) {
@@ -3848,6 +3870,42 @@ NS_IMETHODIMP
 HttpBaseChannel::GetCanceled(bool* aCanceled) {
   *aCanceled = mCanceled;
   return NS_OK;
+}
+
+NS_IMETHODIMP
+HttpBaseChannel::GetApiRedirectToURI(nsIURI** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  nsCOMPtr<nsIURI> uri = mAPIRedirectTo ? mAPIRedirectTo->first() : nullptr;
+  uri.forget(aResult);
+  return NS_OK;
+}
+
+void HttpBaseChannel::EnsureProgressSink() {
+  if (mProgressSink) {
+    return;
+  }
+  GetCallback(mProgressSink);
+  if (!mProgressSink) {
+    nsCOMPtr<nsIProgressEventSink> sink;
+    GetCallback(sink);
+    if (sink) {
+      mProgressSink = NS_ProgressEventSink153(sink);
+    }
+  }
+}
+
+void HttpBaseChannel::NotifyRedirectResult(nsresult aRv) {
+  nsCOMPtr<nsIRedirectResultListener153> listener;
+  GetCallback(listener);
+  if (listener) {
+    listener->OnRedirectResult(aRv);
+    return;
+  }
+  nsCOMPtr<nsIRedirectResultListener> listener52;
+  GetCallback(listener52);
+  if (listener52) {
+    listener52->OnRedirectResult(NS_SUCCEEDED(aRv));
+  }
 }
 
 NS_IMETHODIMP
@@ -3929,7 +3987,7 @@ nsresult HttpBaseChannel::AddSecurityMessage(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = LoadInfo();
 
   auto innerWindowID = loadInfo->GetInnerWindowID();
 
@@ -3990,7 +4048,7 @@ HttpBaseChannel::GetRemotePort(int32_t* port) {
 
 NS_IMETHODIMP
 HttpBaseChannel::HTTPUpgrade(const nsACString& aProtocolName,
-                             nsIHttpUpgradeListener* aListener) {
+                             nsIHttpUpgradeListener153* aListener) {
   NS_ENSURE_ARG(!aProtocolName.IsEmpty());
   NS_ENSURE_ARG_POINTER(aListener);
 
@@ -4026,8 +4084,8 @@ HttpBaseChannel::SetConnectOnly(bool aTlsTunnel) {
   if (aTlsTunnel) {
     mCaps |= NS_HTTP_TLS_TUNNEL;
   }
-  mProxyResolveFlags = nsIProtocolProxyService::RESOLVE_PREFER_HTTPS_PROXY |
-                       nsIProtocolProxyService::RESOLVE_ALWAYS_TUNNEL;
+  mProxyResolveFlags = nsIProtocolProxyService153::RESOLVE_PREFER_HTTPS_PROXY |
+                       nsIProtocolProxyService153::RESOLVE_ALWAYS_TUNNEL;
   return SetLoadFlags(nsIRequest::INHIBIT_CACHING | nsIChannel::LOAD_ANONYMOUS |
                       nsIRequest::LOAD_BYPASS_CACHE |
                       nsIChannel::LOAD_BYPASS_SERVICE_WORKER);
@@ -4114,9 +4172,9 @@ HttpBaseChannel::SetBypassProxy(bool aBypassProxy) {
 
 NS_IMETHODIMP
 HttpBaseChannel::GetProxyDNSStrategy(
-    nsIHttpChannelInternal::ProxyDNSStrategy* aStrategy) {
+    nsIHttpChannelInternal153::ProxyDNSStrategy* aStrategy) {
   NS_ENSURE_ARG_POINTER(aStrategy);
-  *aStrategy = nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN;
+  *aStrategy = nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN;
   return NS_OK;
 }
 
@@ -4142,7 +4200,7 @@ HttpBaseChannel::GetIsResolvedByTRR(bool* aResolvedByTRR) {
 }
 
 NS_IMETHODIMP
-HttpBaseChannel::GetEffectiveTRRMode(nsIRequest::TRRMode* aEffectiveTRRMode) {
+HttpBaseChannel::GetEffectiveTRRMode(nsIRequest153::TRRMode* aEffectiveTRRMode) {
   *aEffectiveTRRMode = mEffectiveTRRMode;
   return NS_OK;
 }
@@ -4499,7 +4557,7 @@ bool HttpBaseChannel::BypassServiceWorker() const {
 }
 
 bool HttpBaseChannel::ShouldIntercept(nsIURI* aURI) {
-  nsCOMPtr<nsINetworkInterceptController> controller;
+  nsCOMPtr<nsINetworkInterceptController153> controller;
   GetCallback(controller);
   bool shouldIntercept = false;
 
@@ -4595,11 +4653,11 @@ void HttpBaseChannel::AssertPrivateBrowsingId() {
 }
 #endif
 
-already_AddRefed<nsILoadInfo> HttpBaseChannel::CloneLoadInfoForRedirect(
+already_AddRefed<nsILoadInfo153> HttpBaseChannel::CloneLoadInfoForRedirect(
     nsIURI* aNewURI, uint32_t aRedirectFlags) {
   // make a copy of the loadinfo, append to the redirectchain
   // this will be set on the newly created channel for the redirect target.
-  nsCOMPtr<nsILoadInfo> newLoadInfo =
+  nsCOMPtr<nsILoadInfo153> newLoadInfo =
       static_cast<mozilla::net::LoadInfo*>(mLoadInfo.get())->Clone();
 
   ExtContentPolicyType contentPolicyType =
@@ -4712,13 +4770,13 @@ already_AddRefed<nsILoadInfo> HttpBaseChannel::CloneLoadInfoForRedirect(
       // unexpectedly downgrade requests that weren't upgraded via HTTPS-First
       // (Bug 1904238).
       (void)newLoadInfo->SetHttpsOnlyStatus(
-          nsILoadInfo::HTTPS_ONLY_UNINITIALIZED);
+          nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED);
 
       // Reset schemeless status flag to prevent schemeless HTTPS-First from
       // repeatedly trying to upgrade loads that get downgraded again from the
       // server by a redirect (Bug 1937386).
       (void)newLoadInfo->SetSchemelessInput(
-          nsILoadInfo::SchemelessInputTypeUnset);
+          nsILoadInfo153::SchemelessInputTypeUnset);
     }
   }
 
@@ -4732,9 +4790,9 @@ already_AddRefed<nsILoadInfo> HttpBaseChannel::CloneLoadInfoForRedirect(
 //-----------------------------------------------------------------------------
 
 NS_IMETHODIMP
-HttpBaseChannel::SetNewListener(nsIStreamListener* aListener,
+HttpBaseChannel::SetNewListener(nsIStreamListener153* aListener,
                                 bool aMustApplyContentConversion,
-                                nsIStreamListener** _retval) {
+                                nsIStreamListener153** _retval) {
   LOG((
       "HttpBaseChannel::SetNewListener [this=%p, mListener=%p, newListener=%p]",
       this, mListener.get(), aListener));
@@ -4744,7 +4802,7 @@ HttpBaseChannel::SetNewListener(nsIStreamListener* aListener,
   NS_ENSURE_STATE(mListener);
   NS_ENSURE_ARG_POINTER(aListener);
 
-  nsCOMPtr<nsIStreamListener> wrapper = new nsStreamListenerWrapper(mListener);
+  nsCOMPtr<nsIStreamListener153> wrapper = new nsStreamListenerWrapper(mListener);
 
   wrapper.forget(_retval);
   mListener = aListener;
@@ -4780,7 +4838,7 @@ void HttpBaseChannel::DoNotifyListener() {
   }
 
   if (mListener && !LoadOnStartRequestCalled()) {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     StoreOnStartRequestCalled(true);
     listener->OnStartRequest(this);
   }
@@ -4795,7 +4853,7 @@ void HttpBaseChannel::DoNotifyListener() {
   gHttpHandler->OnBeforeStopRequest(this);
 
   if (mListener && !LoadOnStopRequestCalled()) {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     StoreOnStopRequestCalled(true);
     listener->OnStopRequest(this, mStatus);
   }
@@ -4838,7 +4896,7 @@ void HttpBaseChannel::AddCookiesToRequest() {
   bool useCookieService = (XRE_IsParentProcess());
   nsAutoCString cookie;
   if (useCookieService) {
-    nsICookieService* cs = gHttpHandler->GetCookieService();
+    nsICookieService153* cs = gHttpHandler->GetCookieService();
     if (cs) {
       cs->GetCookieStringFromHttp(mURI, this, cookie);
     }
@@ -4985,7 +5043,7 @@ HttpBaseChannel::CloneReplacementChannelConfig(bool aPreserveMethod,
         LoadAllRedirectsPassTimingAllowCheck();
     // Execute the timing allow check to determine whether
     // to report the redirect timing info
-    nsCOMPtr<nsILoadInfo> loadInfo = LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = LoadInfo();
     // TYPE_DOCUMENT loads don't have a loadingPrincipal, so we can't set
     // AllRedirectsPassTimingAllowCheck on them.
     if (loadInfo->GetExternalContentPolicyType() !=
@@ -5050,7 +5108,7 @@ HttpBaseChannel::CloneReplacementChannelConfig(bool aPreserveMethod,
 /* static */ void HttpBaseChannel::ConfigureReplacementChannel(
     nsIChannel* newChannel, const ReplacementChannelConfig& config,
     ReplacementReason aReason) {
-  nsCOMPtr<nsIClassOfService> cos(do_QueryInterface(newChannel));
+  nsCOMPtr<nsIClassOfService153> cos(do_QueryInterface(newChannel));
   if (cos) {
     cos->SetClassOfService(config.classOfService);
   }
@@ -5065,7 +5123,7 @@ HttpBaseChannel::CloneReplacementChannelConfig(bool aPreserveMethod,
   }
 
   // Transfer the timing data (if we are dealing with an nsITimedChannel).
-  nsCOMPtr<nsITimedChannel> newTimedChannel(do_QueryInterface(newChannel));
+  nsCOMPtr<nsITimedChannel153> newTimedChannel(do_QueryInterface(newChannel));
   if (config.timedChannelInfo && newTimedChannel) {
     // If we're an internal redirect, or a document channel replacement,
     // then we shouldn't record any new timing for this and just copy
@@ -5125,7 +5183,7 @@ HttpBaseChannel::CloneReplacementChannelConfig(bool aPreserveMethod,
 
     newTimedChannel->SetInitiatorType(config.timedChannelInfo->initiatorType());
 
-    nsCOMPtr<nsILoadInfo> loadInfo = newChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(newChannel);
     MOZ_ASSERT(loadInfo);
 
     newTimedChannel->SetAllRedirectsSameOrigin(
@@ -5156,7 +5214,7 @@ HttpBaseChannel::CloneReplacementChannelConfig(bool aPreserveMethod,
         config.timedChannelInfo->handleFetchEventEnd());
   }
 
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(newChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(newChannel);
   if (!httpChannel) {
     return;  // no other options to set
   }
@@ -5248,7 +5306,7 @@ nsresult HttpBaseChannel::SetupReplacementChannel(nsIURI* newURI,
   // If the protocol handler that created the channel wants to use
   // the originalURI of the channel as the principal URI, this fulfills
   // that request - newURI is the original URI of the channel.
-  nsCOMPtr<nsILoadInfo> newLoadInfo = newChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(newChannel);
   nsCOMPtr<nsIURI> resultPrincipalURI;
   rv = newLoadInfo->GetResultPrincipalURI(getter_AddRefs(resultPrincipalURI));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -5266,17 +5324,17 @@ nsresult HttpBaseChannel::SetupReplacementChannel(nsIURI* newURI,
   // set, then allow the flag to apply to the redirected channel as well.
   // since we force set INHIBIT_PERSISTENT_CACHING on all HTTPS channels,
   // we only need to check if the original channel was using SSL.
-  if (mURI->SchemeIs("https")) {
+  if (NS_URISchemeIs(mURI, "https")) {
     loadFlags &= ~INHIBIT_PERSISTENT_CACHING;
   }
 
   newChannel->SetLoadFlags(loadFlags);
 
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(newChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(newChannel);
 
   ReplacementReason redirectType =
       redirectFlags & (nsIChannelEventSink::REDIRECT_INTERNAL |
-                       nsIChannelEventSink::REDIRECT_TRANSPARENT)
+                       nsIChannelEventSink153::REDIRECT_TRANSPARENT)
           ? ReplacementReason::InternalRedirect
           : ReplacementReason::Redirect;
   ReplacementChannelConfig config = CloneReplacementChannelConfig(
@@ -5284,7 +5342,7 @@ nsresult HttpBaseChannel::SetupReplacementChannel(nsIURI* newURI,
   ConfigureReplacementChannel(newChannel, config, redirectType);
 
   // Check whether or not this was a cross-domain redirect.
-  nsCOMPtr<nsITimedChannel> newTimedChannel(do_QueryInterface(newChannel));
+  nsCOMPtr<nsITimedChannel153> newTimedChannel(do_QueryInterface(newChannel));
   bool sameOriginWithOriginalUri = SameOriginWithOriginalUri(newURI);
   if (config.timedChannelInfo && newTimedChannel) {
     newTimedChannel->SetAllRedirectsSameOrigin(
@@ -5312,7 +5370,7 @@ nsresult HttpBaseChannel::SetupReplacementChannel(nsIURI* newURI,
   if (!httpChannel) return NS_OK;  // no other options to set
 
   // Preserve the CORS preflight information.
-  nsCOMPtr<nsIHttpChannelInternal> httpInternal = do_QueryInterface(newChannel);
+  nsCOMPtr<nsIHttpChannelInternal153> httpInternal = do_QueryInterface(newChannel);
   if (httpInternal) {
     httpInternal->SetLastRedirectFlags(redirectFlags);
 
@@ -5454,7 +5512,7 @@ nsresult HttpBaseChannel::SetupReplacementChannel(nsIURI* newURI,
   }
 
   // Pass the preferred alt-data type on to the new channel.
-  nsCOMPtr<nsICacheInfoChannel> cacheInfoChan(do_QueryInterface(newChannel));
+  nsCOMPtr<nsICacheInfoChannel153> cacheInfoChan(do_QueryInterface(newChannel));
   if (cacheInfoChan) {
     for (auto& data : mPreferredCachedAltDataTypes) {
       cacheInfoChan->PreferAlternativeDataType(data.type(), data.contentType(),
@@ -5783,7 +5841,7 @@ bool HttpBaseChannel::PerformCORSCheck() {
   // If request’s credentials mode is not "include"
   // and origin is `*`, then return success.
   uint32_t cookiePolicy = mLoadInfo->GetCookiePolicy();
-  if (cookiePolicy != nsILoadInfo::SEC_COOKIES_INCLUDE &&
+  if (cookiePolicy != nsILoadInfo153::SEC_COOKIES_INCLUDE &&
       origin.EqualsLiteral("*")) {
     return true;
   }
@@ -5807,7 +5865,7 @@ bool HttpBaseChannel::PerformCORSCheck() {
 
   // Step 5
   // If request’s credentials mode is not "include", then return success.
-  if (cookiePolicy != nsILoadInfo::SEC_COOKIES_INCLUDE) {
+  if (cookiePolicy != nsILoadInfo153::SEC_COOKIES_INCLUDE) {
     return true;
   }
 
@@ -6285,7 +6343,11 @@ bool HttpBaseChannel::EnsureRequestContextID() {
   }
 
   // Set the load group connection scope on this channel and its transaction
-  rootLoadGroup->GetRequestContextID(&mRequestContextID);
+  nsCOMPtr<nsILoadGroup153> rootLoadGroup153 = do_QueryInterface(rootLoadGroup);
+  if (!rootLoadGroup153 ||
+      NS_FAILED(rootLoadGroup153->GetRequestContextID(&mRequestContextID))) {
+    return false;
+  }
 
   LOG(("HttpBaseChannel::EnsureRequestContextID this=%p id=%" PRIx64, this,
        mRequestContextID));
@@ -6303,7 +6365,8 @@ bool HttpBaseChannel::EnsureRequestContext() {
     return false;
   }
 
-  nsIRequestContextService* rcsvc = gHttpHandler->GetRequestContextService();
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
+      gHttpHandler->GetRequestContextService();
   if (!rcsvc) {
     return false;
   }
@@ -6405,7 +6468,7 @@ nsresult HttpBaseChannel::CheckRedirectLimit(nsIURI* aNewURI,
     // for internal redirect due to auth retry we do not have any limit
     // as we might restrict the number of times a user might retry
     // authentication
-    if (aRedirectFlags & nsIChannelEventSink::REDIRECT_AUTH_RETRY) {
+    if (aRedirectFlags & nsIChannelEventSink153::REDIRECT_AUTH_RETRY) {
       return NS_OK;
     }
     // Some platform features, like Service Workers, depend on internal
@@ -6446,10 +6509,10 @@ nsresult HttpBaseChannel::CheckRedirectLimit(nsIURI* aNewURI,
     // `IsUpgradeDowngradeEndlessLoop`. In other words we upgrade the request
     // with https-only mode, but then immediately cancel the request.
     uint32_t httpsOnlyStatus = mLoadInfo->GetHttpsOnlyStatus();
-    if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UNINITIALIZED) {
-      httpsOnlyStatus ^= nsILoadInfo::HTTPS_ONLY_UNINITIALIZED;
+    if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED) {
+      httpsOnlyStatus ^= nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED;
       httpsOnlyStatus |=
-          nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED;
+          nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED;
       mLoadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
     }
 
@@ -6572,8 +6635,8 @@ NS_IMETHODIMP HttpBaseChannel::SetIPv6Disabled() {
 
 NS_IMETHODIMP HttpBaseChannel::GetResponseEmbedderPolicy(
     bool aIsOriginTrialCoepCredentiallessEnabled,
-    nsILoadInfo::CrossOriginEmbedderPolicy* aOutPolicy) {
-  *aOutPolicy = nsILoadInfo::EMBEDDER_POLICY_NULL;
+    nsILoadInfo153::CrossOriginEmbedderPolicy* aOutPolicy) {
+  *aOutPolicy = nsILoadInfo153::EMBEDDER_POLICY_NULL;
   if (!mResponseHead) {
     return NS_ERROR_NOT_AVAILABLE;
   }
@@ -6594,10 +6657,10 @@ NS_IMETHODIMP HttpBaseChannel::GetResponseEmbedderPolicy(
 // cross-origin opener policy initiator.
 // https://gist.github.com/annevk/6f2dd8c79c77123f39797f6bdac43f3e
 NS_IMETHODIMP HttpBaseChannel::ComputeCrossOriginOpenerPolicy(
-    nsILoadInfo::CrossOriginOpenerPolicy aInitiatorPolicy,
-    nsILoadInfo::CrossOriginOpenerPolicy* aOutPolicy) {
+    nsILoadInfo153::CrossOriginOpenerPolicy aInitiatorPolicy,
+    nsILoadInfo153::CrossOriginOpenerPolicy* aOutPolicy) {
   MOZ_ASSERT(aOutPolicy);
-  *aOutPolicy = nsILoadInfo::OPENER_POLICY_UNSAFE_NONE;
+  *aOutPolicy = nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE;
 
   if (!mResponseHead) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -6621,17 +6684,17 @@ NS_IMETHODIMP HttpBaseChannel::ComputeCrossOriginOpenerPolicy(
     return rv;
   }
 
-  nsILoadInfo::CrossOriginOpenerPolicy policy =
-      nsILoadInfo::OPENER_POLICY_UNSAFE_NONE;
+  nsILoadInfo153::CrossOriginOpenerPolicy policy =
+      nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE;
 
   if (openerPolicy.EqualsLiteral("same-origin")) {
-    policy = nsILoadInfo::OPENER_POLICY_SAME_ORIGIN;
+    policy = nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN;
   } else if (openerPolicy.EqualsLiteral("same-origin-allow-popups")) {
-    policy = nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS;
+    policy = nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS;
   }
-  if (policy == nsILoadInfo::OPENER_POLICY_SAME_ORIGIN) {
-    nsILoadInfo::CrossOriginEmbedderPolicy coep =
-        nsILoadInfo::EMBEDDER_POLICY_NULL;
+  if (policy == nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN) {
+    nsILoadInfo153::CrossOriginEmbedderPolicy coep =
+        nsILoadInfo153::EMBEDDER_POLICY_NULL;
     bool isCoepCredentiallessEnabled;
     rv = mLoadInfo->GetIsOriginTrialCoepCredentiallessEnabledForTopLevel(
         &isCoepCredentiallessEnabled);
@@ -6656,10 +6719,10 @@ NS_IMETHODIMP HttpBaseChannel::ComputeCrossOriginOpenerPolicy(
     NS_ENSURE_SUCCESS(rv, rv);
     if (NS_SUCCEEDED(
             GetResponseEmbedderPolicy(isCoepCredentiallessEnabled, &coep)) &&
-        (coep == nsILoadInfo::EMBEDDER_POLICY_REQUIRE_CORP ||
-         coep == nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS)) {
+        (coep == nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP ||
+         coep == nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS)) {
       policy =
-          nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
+          nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
     }
   }
 
@@ -6669,7 +6732,7 @@ NS_IMETHODIMP HttpBaseChannel::ComputeCrossOriginOpenerPolicy(
 
 NS_IMETHODIMP
 HttpBaseChannel::GetCrossOriginOpenerPolicy(
-    nsILoadInfo::CrossOriginOpenerPolicy* aPolicy) {
+    nsILoadInfo153::CrossOriginOpenerPolicy* aPolicy) {
   MOZ_ASSERT(aPolicy);
   if (!aPolicy) {
     return NS_ERROR_INVALID_ARG;
@@ -7043,13 +7106,13 @@ void HttpBaseChannel::SetFetchPriorityDOM(
     mozilla::dom::FetchPriority aPriority) {
   switch (aPriority) {
     case mozilla::dom::FetchPriority::Auto:
-      SetFetchPriority(nsIClassOfService::FETCHPRIORITY_AUTO);
+      SetFetchPriority(nsIClassOfService153::FETCHPRIORITY_AUTO);
       return;
     case mozilla::dom::FetchPriority::High:
-      SetFetchPriority(nsIClassOfService::FETCHPRIORITY_HIGH);
+      SetFetchPriority(nsIClassOfService153::FETCHPRIORITY_HIGH);
       return;
     case mozilla::dom::FetchPriority::Low:
-      SetFetchPriority(nsIClassOfService::FETCHPRIORITY_LOW);
+      SetFetchPriority(nsIClassOfService153::FETCHPRIORITY_LOW);
       return;
     default:
       MOZ_ASSERT_UNREACHABLE();

@@ -616,15 +616,15 @@ nsresult SubstitutingProtocolHandler::NewChannel(nsIURI* uri,
   // We don't want to allow the inner protocol handler to modify the result
   // principal URI since we want either |uri| or anything pre-set by upper
   // layers to prevail.
+  nsILoadInfo153* loadInfo = static_cast<nsILoadInfo153*>(aLoadInfo);
   nsCOMPtr<nsIURI> savedResultPrincipalURI;
-  rv =
-      aLoadInfo->GetResultPrincipalURI(getter_AddRefs(savedResultPrincipalURI));
+  rv = loadInfo->GetResultPrincipalURI(getter_AddRefs(savedResultPrincipalURI));
   NS_ENSURE_SUCCESS(rv, rv);
 
   rv = NS_NewChannelInternal(result, newURI, aLoadInfo);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = aLoadInfo->SetResultPrincipalURI(savedResultPrincipalURI);
+  rv = loadInfo->SetResultPrincipalURI(savedResultPrincipalURI);
   NS_ENSURE_SUCCESS(rv, rv);
   rv = (*result)->SetOriginalURI(uri);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -777,7 +777,7 @@ nsresult SubstitutingProtocolHandler::ResolveURI(nsIURI* uri,
   rv = uri->GetAsciiHost(host);
   if (NS_FAILED(rv)) return rv;
 
-  rv = uri->GetPathQueryRef(path);
+  rv = NS_URI153(uri)->GetPathQueryRef(path);
   if (NS_FAILED(rv)) return rv;
 
   rv = url->GetFilePath(pathname);
@@ -811,7 +811,7 @@ nsresult SubstitutingProtocolHandler::ResolveURI(nsIURI* uri,
     nsCOMPtr<nsIFileURL> baseDir = do_QueryInterface(baseURI);
     if (baseDir) {
       nsAutoCString basePath;
-      rv = baseURI->GetFilePath(basePath);
+      rv = NS_URI153(baseURI)->GetFilePath(basePath);
       if (NS_SUCCEEDED(rv) && !StringEndsWith(basePath, "/"_ns)) {
         // Cf. the assertion above, path already starts with a /, so prefixing
         // with a string that doesn't end with one will leave us wit the right

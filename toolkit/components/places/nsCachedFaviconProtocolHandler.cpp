@@ -29,6 +29,7 @@
 #include "FaviconHelpers.h"
 #include "nsIURIMutator.h"
 #include "mozIStorageBindingParamsArray.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 using namespace mozilla;
 using namespace mozilla::places;
@@ -45,7 +46,7 @@ static nsresult GetDefaultIcon(nsIChannel* aOriginalChannel,
   nsresult rv = NS_NewURI(getter_AddRefs(defaultIconURI),
                           nsLiteralCString(FAVICON_DEFAULT_URL));
   NS_ENSURE_SUCCESS(rv, rv);
-  nsCOMPtr<nsILoadInfo> loadInfo = aOriginalChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aOriginalChannel);
   rv = NS_NewChannelInternal(aChannel, defaultIconURI, loadInfo);
   NS_ENSURE_SUCCESS(rv, rv);
   (void)(*aChannel)->SetContentType(nsLiteralCString(FAVICON_DEFAULT_MIMETYPE));
@@ -75,7 +76,7 @@ class faviconAsyncLoader : public PendingStatementCallback,
   NS_DECL_ISUPPORTS_INHERITED
 
  public:
-  faviconAsyncLoader(nsIChannel* aChannel, nsIStreamListener* aListener,
+  faviconAsyncLoader(nsIChannel* aChannel, nsIStreamListener153* aListener,
                      uint16_t aPreferredSize, nsIURI* aFaviconURI)
       : mChannel(aChannel),
         mListener(aListener),
@@ -119,15 +120,16 @@ class faviconAsyncLoader : public PendingStatementCallback,
     return NS_OK;
   }
 
-  static void CancelRequest(nsIStreamListener* aListener, nsIChannel* aChannel,
+  static void CancelRequest(nsIStreamListener153* aListener,
+                            nsIChannel* aChannel,
                             nsresult aResult) {
     MOZ_ASSERT(aListener);
     MOZ_ASSERT(aChannel);
 
     aListener->OnStartRequest(aChannel);
     aListener->OnStopRequest(aChannel, aResult);
-    aChannel->CancelWithReason(NS_BINDING_ABORTED,
-                               "faviconAsyncLoader::CancelRequest"_ns);
+    NS_CancelWithReason(aChannel, NS_BINDING_ABORTED,
+                        "faviconAsyncLoader::CancelRequest"_ns);
   }
 
   NS_IMETHOD HandleCompletion(uint16_t aReason) override {
@@ -150,7 +152,7 @@ class faviconAsyncLoader : public PendingStatementCallback,
 
     nsresult rv;
 
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     nsISerialEventTarget* target = GetMainThreadSerialEventTarget();
     if (!mData.IsEmpty()) {
       nsCOMPtr<nsIInputStream> stream;
@@ -184,7 +186,7 @@ class faviconAsyncLoader : public PendingStatementCallback,
       return rv;
     }
 
-    rv = mDefaultIconChannel->AsyncOpen(mListener);
+    rv = NS_AsyncOpen153(mDefaultIconChannel, mListener);
     if (NS_FAILED(rv)) {
       mDefaultIconChannel = nullptr;
       CancelRequest(mListener, mChannel, rv);
@@ -214,7 +216,7 @@ class faviconAsyncLoader : public PendingStatementCallback,
  private:
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsIChannel> mDefaultIconChannel;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsIInputStreamPump> mPump;
   nsCString mData;
   uint16_t mPreferredSize;
@@ -253,7 +255,10 @@ faviconAsyncLoader::Cancel(nsresult aStatus) {
 ////////////////////////////////////////////////////////////////////////////////
 //// nsCachedFaviconProtocolHandler
 
-NS_IMPL_ISUPPORTS(nsCachedFaviconProtocolHandler, nsIProtocolHandler)
+NS_IMPL_ISUPPORTS(nsCachedFaviconProtocolHandler, nsIProtocolHandler,
+                  nsIProtocolHandler153)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsCachedFaviconProtocolHandler)
 
 // nsCachedFaviconProtocolHandler::GetScheme
 
@@ -271,7 +276,8 @@ nsCachedFaviconProtocolHandler::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
                                            nsIChannel** _retval) {
   NS_ENSURE_ARG_POINTER(aURI);
 
-  if (!nsContentUtils::IsImageType(aLoadInfo->GetExternalContentPolicyType())) {
+  if (!nsContentUtils::IsImageType(static_cast<nsILoadInfo153*>(aLoadInfo)
+                                       ->GetExternalContentPolicyType())) {
     return NS_ERROR_CONTENT_BLOCKED;
   }
 
@@ -301,7 +307,7 @@ nsresult nsCachedFaviconProtocolHandler::ParseCachedFaviconURI(
     nsIURI* aURI, nsIURI** aResultURI) {
   nsresult rv;
   nsAutoCString path;
-  rv = aURI->GetPathQueryRef(path);
+  rv = NS_URI153(aURI)->GetPathQueryRef(path);
   NS_ENSURE_SUCCESS(rv, rv);
   rv = NS_NewURI(aResultURI, path);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -315,14 +321,14 @@ nsresult nsCachedFaviconProtocolHandler::NewFaviconChannel(
   // we know what it actually is.
   nsCOMPtr<nsIChannel> channel = NS_NewSimpleChannel(
       aURI, aLoadInfo, aCachedFaviconURI,
-      [](nsIStreamListener* listener, nsIChannel* channel,
+      [](nsIStreamListener153* listener, nsIChannel* channel,
          nsIURI* cachedFaviconURI) -> RequestOrReason {
         auto fallback = [&]() -> RequestOrReason {
           nsCOMPtr<nsIChannel> chan;
           nsresult rv = GetDefaultIcon(channel, getter_AddRefs(chan));
           NS_ENSURE_SUCCESS(rv, Err(rv));
 
-          rv = chan->AsyncOpen(listener);
+          rv = NS_AsyncOpen153(chan, listener);
           NS_ENSURE_SUCCESS(rv, Err(rv));
 
           nsCOMPtr<nsIRequest> request(chan);

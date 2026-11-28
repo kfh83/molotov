@@ -306,16 +306,31 @@ base::ProcessId HttpChannelParent::OtherPid() const {
 
 NS_IMPL_ADDREF(HttpChannelParent)
 NS_IMPL_RELEASE(HttpChannelParent)
+static already_AddRefed<nsIRedirectChannelRegistrar153>
+GetRedirectChannelRegistrar153() {
+  nsCOMPtr<nsIRedirectChannelRegistrar> registrar =
+      RedirectChannelRegistrar::GetOrCreate();
+  nsCOMPtr<nsIRedirectChannelRegistrar153> registrar153 =
+      do_QueryInterface(registrar);
+  return registrar153.forget();
+}
+
 NS_INTERFACE_MAP_BEGIN(HttpChannelParent)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIParentChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIParentChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIParentRedirectingChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIParentRedirectingChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncVerifyRedirectReadyCallback)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)
   NS_INTERFACE_MAP_ENTRY(nsIRedirectResultListener)
+  NS_INTERFACE_MAP_ENTRY(nsIRedirectResultListener153)
   NS_INTERFACE_MAP_ENTRY(nsIMultiPartChannelListener)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIParentRedirectingChannel)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(HttpChannelParent)
@@ -460,7 +475,7 @@ bool HttpChannelParent::DoAsyncOpen(
     return SendFailedAsyncOpen(rv);
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   rv = mozilla::ipc::LoadInfoArgsToLoadInfo(aLoadInfoArgs, remoteType,
                                             getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {
@@ -518,8 +533,8 @@ bool HttpChannelParent::DoAsyncOpen(
        extType == ExtContentPolicy::TYPE_SUBDOCUMENT ||
        extType == ExtContentPolicy::TYPE_OBJECT ||
        (aLoadFlags & (nsIChannel::LOAD_DOCUMENT_URI |
-                      nsIRequest::LOAD_DOCUMENT_NEEDS_COOKIE |
-                      nsIRequest::LOAD_HTML_OBJECT_DATA)))) {
+                      nsIRequest153::LOAD_DOCUMENT_NEEDS_COOKIE |
+                      nsIRequest153::LOAD_HTML_OBJECT_DATA)))) {
     return SendFailedAsyncOpen(NS_ERROR_CONTENT_BLOCKED);
   }
 
@@ -595,7 +610,7 @@ bool HttpChannelParent::DoAsyncOpen(
   httpChannel->SetInitiatorType(aInitiatorType);
 
   RefPtr<ParentChannelListener> parentListener = new ParentChannelListener(
-      this, mBrowserParent ? mBrowserParent->GetBrowsingContext() : nullptr);
+      static_cast<nsIStreamListener153*>(this), mBrowserParent ? mBrowserParent->GetBrowsingContext() : nullptr);
 
   httpChannel->SetRequestMethod(nsDependentCString(requestMethod.get()));
 
@@ -614,7 +629,7 @@ bool HttpChannelParent::DoAsyncOpen(
     httpChannel->SetUploadStreamHasHeaders(uploadStreamHasHeaders);
   }
 
-  nsCOMPtr<nsICacheInfoChannel> cacheChannel =
+  nsCOMPtr<nsICacheInfoChannel153> cacheChannel =
       do_QueryInterface(static_cast<nsIChannel*>(httpChannel.get()));
   if (cacheChannel) {
     cacheChannel->SetCacheKey(aCacheKey);
@@ -828,8 +843,8 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvCancel(
     mChannel->CancelWithReason(status, reason);
 
     if (MOZ_UNLIKELY(requestBlockingReason !=
-                     nsILoadInfo::BLOCKING_REASON_NONE)) {
-      nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+                     nsILoadInfo153::BLOCKING_REASON_NONE)) {
+      nsCOMPtr<nsILoadInfo153> loadInfo = mChannel->LoadInfo();
       loadInfo->SetRequestBlockingReason(requestBlockingReason);
     }
 
@@ -900,7 +915,7 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvRedirect2Verify(
       }
 
       if (aCorsPreflightArgs.isSome()) {
-        nsCOMPtr<nsIHttpChannelInternal> newInternalChannel =
+        nsCOMPtr<nsIHttpChannelInternal153> newInternalChannel =
             do_QueryInterface(newHttpChannel);
         MOZ_RELEASE_ASSERT(newInternalChannel);
         const CorsPreflightArgs& args = aCorsPreflightArgs.ref();
@@ -952,7 +967,7 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvRedirect2Verify(
           return IPC_FAIL(this, "Invalid controller principal");
         }
 
-        nsCOMPtr<nsILoadInfo> newLoadInfo = newHttpChannel->LoadInfo();
+        nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(newHttpChannel);
         rv = MergeChildLoadInfoForwarder(fw, newLoadInfo);
         if (NS_FAILED(rv) && NS_SUCCEEDED(result)) {
           result = rv;
@@ -966,9 +981,9 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvRedirect2Verify(
   // The channel may have already been cleaned up, so there is nothing we can
   // do.
   if (MOZ_UNLIKELY(aSourceRequestBlockingReason !=
-                   nsILoadInfo::BLOCKING_REASON_NONE) &&
+                   nsILoadInfo153::BLOCKING_REASON_NONE) &&
       mChannel) {
-    nsCOMPtr<nsILoadInfo> sourceLoadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> sourceLoadInfo = mChannel->LoadInfo();
     sourceLoadInfo->SetRequestBlockingReason(aSourceRequestBlockingReason);
   }
 
@@ -979,8 +994,7 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvRedirect2Verify(
   }
 
   // Wait for background channel ready on target channel
-  nsCOMPtr<nsIRedirectChannelRegistrar> redirectReg =
-      RedirectChannelRegistrar::GetOrCreate();
+  nsCOMPtr<nsIRedirectChannelRegistrar153> redirectReg = GetRedirectChannelRegistrar153();
   if (!redirectReg) {
     // Shutdown is in progress.
     ContinueRedirect2Verify(NS_ERROR_ABORT);
@@ -995,7 +1009,7 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvRedirect2Verify(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIParentRedirectingChannel> redirectedParent =
+  nsCOMPtr<nsIParentRedirectingChannel153> redirectedParent =
       do_QueryInterface(redirectParentChannel);
   if (!redirectedParent) {
     // Continue verification procedure if redirecting to non-Http protocol
@@ -1105,7 +1119,7 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvRemoveCorsPreflightCacheEntry(
 }
 
 //-----------------------------------------------------------------------------
-// HttpChannelParent::nsIRequestObserver
+// HttpChannelParent::nsIRequestObserver153
 //-----------------------------------------------------------------------------
 
 static ResourceTimingStructArgs GetTimingAttributes(HttpBaseChannel* aChannel) {
@@ -1176,7 +1190,7 @@ HttpChannelParent::OnStartRequest(nsIRequest* aRequest) {
 
   RefPtr<HttpBaseChannel> chan = do_QueryObject(aRequest);
   if (!chan) {
-    if (nsCOMPtr<nsIMultiPartChannel> multiPartChannel =
+    if (nsCOMPtr<nsIMultiPartChannel153> multiPartChannel =
             do_QueryInterface(aRequest)) {
       isMultiPart = true;
       nsCOMPtr<nsIChannel> baseChannel;
@@ -1224,7 +1238,7 @@ HttpChannelParent::OnStartRequest(nsIRequest* aRequest) {
     // display a load error)
     nsLoadFlags loadFlags;
     MOZ_ALWAYS_SUCCEEDS(chan->GetLoadFlags(&loadFlags));
-    if (loadFlags & nsIRequest::LOAD_DOCUMENT_NEEDS_COOKIE) {
+    if (loadFlags & nsIRequest153::LOAD_DOCUMENT_NEEDS_COOKIE) {
       PNeckoParent* neckoParent = Manager();
       MOZ_ASSERT(neckoParent,
                  "We should have a manager if our IPC isn't closed");
@@ -1240,7 +1254,7 @@ HttpChannelParent::OnStartRequest(nsIRequest* aRequest) {
   args.isFirstPartOfMultiPart() = isFirstPartOfMultiPart;
   args.isLastPartOfMultiPart() = isLastPartOfMultiPart;
 
-  args.cacheExpirationTime() = nsICacheEntry::NO_EXPIRATION_TIME;
+  args.cacheExpirationTime() = nsICacheEntry153::NO_EXPIRATION_TIME;
 
   RefPtr<nsHttpChannel> httpChannelImpl = do_QueryObject(chan);
 
@@ -1298,7 +1312,7 @@ HttpChannelParent::OnStartRequest(nsIRequest* aRequest) {
 
   chan->GetIsProxyUsed(&args.isProxyUsed());
 
-  nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = chan->LoadInfo();
   mozilla::ipc::LoadInfoToParentLoadInfoForwarder(loadInfo,
                                                   &args.loadInfoForwarder());
   if (mEarlyHintPreloaderId) {
@@ -1364,14 +1378,14 @@ HttpChannelParent::OnStartRequest(nsIRequest* aRequest) {
 
   rv = NS_OK;
 
-  nsCOMPtr<nsICacheEntry> altDataSource;
-  nsCOMPtr<nsICacheInfoChannel> cacheChannel =
+  nsCOMPtr<nsICacheEntry153> altDataSource;
+  nsCOMPtr<nsICacheInfoChannel153> cacheChannel =
       do_QueryInterface(static_cast<nsIChannel*>(mChannel.get()));
   if (cacheChannel) {
     for (const auto& pref : cacheChannel->PreferredAlternativeDataTypes()) {
       if (pref.type() == args.altDataType() &&
           pref.deliverAltData() ==
-              nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::
+              nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::
                   SERIALIZE) {
         altDataSource = mCacheEntry;
         break;
@@ -1379,7 +1393,7 @@ HttpChannelParent::OnStartRequest(nsIRequest* aRequest) {
     }
   }
 
-  nsIRequest::TRRMode effectiveMode = nsIRequest::TRR_DEFAULT_MODE;
+  nsIRequest153::TRRMode effectiveMode = nsIRequest153::TRR_DEFAULT_MODE;
   mChannel->GetEffectiveTRRMode(&effectiveMode);
   args.effectiveTRRMode() = effectiveMode;
 
@@ -1486,7 +1500,7 @@ HttpChannelParent::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
             .Add();
 
         // Only analyze non-local suspended cases, which we are interested in.
-        nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+        nsCOMPtr<nsILoadInfo153> loadInfo = mChannel->LoadInfo();
         glean::network::back_pressure_suspension_cp_type.AccumulateSingleSample(
             loadInfo->InternalContentPolicyType());
       }
@@ -1533,7 +1547,7 @@ HttpChannelParent::OnAfterLastPart(nsresult aStatus) {
 }
 
 //-----------------------------------------------------------------------------
-// HttpChannelParent::nsIStreamListener
+// HttpChannelParent::nsIStreamListener153
 //-----------------------------------------------------------------------------
 
 NS_IMETHODIMP
@@ -1683,7 +1697,7 @@ mozilla::ipc::IPCResult HttpChannelParent::RecvOpenOriginalCacheInputStream() {
 }
 
 //-----------------------------------------------------------------------------
-// HttpChannelParent::nsIProgressEventSink
+// HttpChannelParent::nsIProgressEventSink153
 //-----------------------------------------------------------------------------
 
 NS_IMETHODIMP
@@ -1826,7 +1840,7 @@ HttpChannelParent::GetRemoteType(nsACString& aRemoteType) {
 }
 
 bool HttpChannelParent::IsRedirectDueToAuthRetry(uint32_t redirectFlags) {
-  return (redirectFlags & nsIChannelEventSink::REDIRECT_AUTH_RETRY);
+  return (redirectFlags & nsIChannelEventSink153::REDIRECT_AUTH_RETRY);
 }
 
 //-----------------------------------------------------------------------------
@@ -1842,8 +1856,7 @@ HttpChannelParent::StartRedirect(nsIChannel* newChannel, uint32_t redirectFlags,
        this, newChannel, callback));
 
   // Register the new channel and obtain id for it
-  nsCOMPtr<nsIRedirectChannelRegistrar> registrar =
-      RedirectChannelRegistrar::GetOrCreate();
+  nsCOMPtr<nsIRedirectChannelRegistrar153> registrar = GetRedirectChannelRegistrar153();
   if (!registrar) {
     // Shutdown is in progress.
     return NS_ERROR_ABORT;
@@ -1867,9 +1880,9 @@ HttpChannelParent::StartRedirect(nsIChannel* newChannel, uint32_t redirectFlags,
   // in mind and its not necessary to replace the HttpChannelChild/Parent
   // objects in this case.
   if (redirectFlags & nsIChannelEventSink::REDIRECT_INTERNAL) {
-    nsCOMPtr<nsIInterceptedChannel> oldIntercepted =
+    nsCOMPtr<nsIInterceptedChannel153> oldIntercepted =
         do_QueryInterface(static_cast<nsIChannel*>(mChannel.get()));
-    nsCOMPtr<nsIInterceptedChannel> newIntercepted =
+    nsCOMPtr<nsIInterceptedChannel153> newIntercepted =
         do_QueryInterface(newChannel);
 
     // 1. We only want to hide the special internal redirects from
@@ -1889,9 +1902,9 @@ HttpChannelParent::StartRedirect(nsIChannel* newChannel, uint32_t redirectFlags,
       // to the new channel.  Normally this would be handled by the child
       // ClientChannelHelper, but that is not notified of this redirect since
       // we're not propagating it back to the child process.
-      nsCOMPtr<nsILoadInfo> oldLoadInfo = mChannel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> oldLoadInfo = mChannel->LoadInfo();
 
-      nsCOMPtr<nsILoadInfo> newLoadInfo = newChannel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(newChannel);
 
       Maybe<ClientInfo> reservedClientInfo(
           oldLoadInfo->GetReservedClientInfo());
@@ -1944,13 +1957,13 @@ HttpChannelParent::StartRedirect(nsIChannel* newChannel, uint32_t redirectFlags,
   // about the parent's channelId attribute, so that both parent and child
   // share the same ID. Useful for monitoring channel activity in devtools.
   uint64_t channelId = 0;
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(newChannel);
+  nsCOMPtr<nsIIdentChannel> httpChannel = do_QueryInterface(newChannel);
   if (httpChannel) {
     rv = httpChannel->GetChannelId(&channelId);
     NS_ENSURE_SUCCESS(rv, NS_BINDING_ABORTED);
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = mChannel->LoadInfo();
 
   ParentLoadInfoForwarderArgs loadInfoForwarderArg;
   mozilla::ipc::LoadInfoToParentLoadInfoForwarder(loadInfo,
@@ -2050,7 +2063,7 @@ void HttpChannelParent::UpdateAltDataBindingOrigin(HttpBaseChannel* aChannel) {
 // Records, atomically with the alt-data write, the remote type of the process
 // and the origin of the principal that produced the alt-data.  The remote type
 // comes from the IPC actor, so the content process cannot choose it.
-static void RecordAltDataBinding(nsICacheEntry* aCacheEntry,
+static void RecordAltDataBinding(nsICacheEntry153* aCacheEntry,
                                  const nsACString& aOrigin,
                                  PNeckoParent* aNeckoParent) {
   if (!aCacheEntry) {
@@ -2072,7 +2085,7 @@ static void RecordAltDataBinding(nsICacheEntry* aCacheEntry,
 }
 
 CacheEntryWriteHandleParent::CacheEntryWriteHandleParent(
-    nsICacheEntry* aCacheEntry, const nsACString& aBindingOrigin)
+    nsICacheEntry153* aCacheEntry, const nsACString& aBindingOrigin)
     : mCacheEntry(aCacheEntry), mBindingOrigin(aBindingOrigin) {}
 
 NS_IMETHODIMP
@@ -2235,8 +2248,7 @@ HttpChannelParent::OnRedirectResult(nsresult status) {
 
   nsCOMPtr<nsIParentChannel> redirectChannel;
   if (mRedirectChannelId) {
-    nsCOMPtr<nsIRedirectChannelRegistrar> registrar =
-        RedirectChannelRegistrar::GetOrCreate();
+    nsCOMPtr<nsIRedirectChannelRegistrar153> registrar = GetRedirectChannelRegistrar153();
     if (!registrar) {
       // Shutdown is in progress.
       mRedirectChannelId = 0;
@@ -2282,7 +2294,9 @@ HttpChannelParent::OnRedirectResult(nsresult status) {
     if (!SameCOMIdentity(redirectChannel,
                          static_cast<nsIParentRedirectingChannel*>(this))) {
       Delete();
-      mParentListener->SetListenerAfterRedirect(redirectChannel);
+      nsCOMPtr<nsIParentChannel153> redirectListener =
+          do_QueryInterface(redirectChannel);
+      mParentListener->SetListenerAfterRedirect(redirectListener);
       redirectChannel->SetParentListener(mParentListener);
     }
   } else if (redirectChannel) {

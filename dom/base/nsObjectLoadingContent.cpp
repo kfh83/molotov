@@ -9,6 +9,7 @@
 
 // Interface headers
 #include "imgLoader.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/dom/BindContext.h"
 #include "mozilla/dom/Document.h"
@@ -293,7 +294,7 @@ nsObjectLoadingContent::OnStartRequest(nsIRequest* aRequest) {
           NS_GetFinalChannelURI(mChannel, getter_AddRefs(mURI)));
     }
 
-    nsCOMPtr<nsIStreamListener> listener = mFinalListener;
+    nsCOMPtr<nsIStreamListener153> listener = mFinalListener;
     return listener->OnStartRequest(aRequest);
   }
 
@@ -367,7 +368,7 @@ nsObjectLoadingContent::OnStopRequest(nsIRequest* aRequest,
 
   if (mFinalListener) {
     // This may re-enter in the case of plugin listeners
-    nsCOMPtr<nsIStreamListener> listenerGrip(mFinalListener);
+    nsCOMPtr<nsIStreamListener153> listenerGrip(mFinalListener);
     mFinalListener = nullptr;
     listenerGrip->OnStopRequest(aRequest, aStatusCode);
   }
@@ -387,7 +388,7 @@ nsObjectLoadingContent::OnDataAvailable(nsIRequest* aRequest,
 
   if (mFinalListener) {
     // This may re-enter in the case of plugin listeners
-    nsCOMPtr<nsIStreamListener> listenerGrip(mFinalListener);
+    nsCOMPtr<nsIStreamListener153> listenerGrip(mFinalListener);
     return listenerGrip->OnDataAvailable(aRequest, aInputStream, aOffset,
                                          aCount);
   }
@@ -419,6 +420,7 @@ nsObjectLoadingContent::GetDisplayedType(uint32_t* aType) {
 // that stuff.
 class ObjectInterfaceRequestorShim final : public nsIInterfaceRequestor,
                                            public nsIChannelEventSink,
+                                           public nsIStreamListener153,
                                            public nsIStreamListener {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
@@ -429,10 +431,11 @@ class ObjectInterfaceRequestorShim final : public nsIInterfaceRequestor,
   // hence the ugly static cast :(
   NS_FORWARD_NSICHANNELEVENTSINK(
       static_cast<nsObjectLoadingContent*>(mContent.get())->)
-  NS_FORWARD_NSISTREAMLISTENER(
+  NS_FORWARD_NSISTREAMLISTENER153(
       static_cast<nsObjectLoadingContent*>(mContent.get())->)
-  NS_FORWARD_NSIREQUESTOBSERVER(
+  NS_FORWARD_NSIREQUESTOBSERVER153(
       static_cast<nsObjectLoadingContent*>(mContent.get())->)
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   explicit ObjectInterfaceRequestorShim(nsIObjectLoadingContent* aContent)
       : mContent(aContent) {}
@@ -447,6 +450,8 @@ NS_IMPL_CYCLE_COLLECTION(ObjectInterfaceRequestorShim, mContent)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(ObjectInterfaceRequestorShim)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInterfaceRequestor)
@@ -530,7 +535,7 @@ void nsObjectLoadingContent::MaybeRewriteYoutubeEmbed(nsIURI* aURI,
   // We should only rewrite URLs with paths starting with "/v/", as we shouldn't
   // touch object nodes with "/embed/" urls that already do that right thing.
   nsAutoCString path;
-  aURI->GetPathQueryRef(path);
+  NS_URI153(aURI)->GetPathQueryRef(path);
   if (!StringBeginsWith(path, "/v/"_ns)) {
     return;
   }
@@ -616,7 +621,7 @@ bool nsObjectLoadingContent::CheckLoadPolicy(int16_t* aContentPolicy) {
   Result<RefPtr<LoadInfo>, nsresult> maybeLoadInfo =
       LoadInfo::Create(doc->NodePrincipal(),  // loading principal
                        doc->NodePrincipal(),  // triggering principal
-                       el, nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+                       el, nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
                        contentPolicyType);
   if (NS_WARN_IF(maybeLoadInfo.isErr())) {
     return false;
@@ -660,7 +665,7 @@ bool nsObjectLoadingContent::CheckProcessPolicy(int16_t* aContentPolicy) {
   Result<RefPtr<LoadInfo>, nsresult> maybeLoadInfo = LoadInfo::Create(
       doc->NodePrincipal(),  // loading principal
       doc->NodePrincipal(),  // triggering principal
-      el, nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, objectType);
+      el, nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, objectType);
   if (NS_WARN_IF(maybeLoadInfo.isErr())) {
     return false;
   }
@@ -1214,7 +1219,7 @@ nsresult nsObjectLoadingContent::LoadObject(bool aNotify, bool aForceLoad,
     ObjectType type = ObjectType::Fallback;
     for (const auto& candidate :
          {"about", "blob", "chrome", "data", "file", "http", "https"}) {
-      if (mURI->SchemeIs(candidate)) {
+      if (NS_URISchemeIs(mURI, candidate)) {
         type = mType;
         break;
       }
@@ -1249,7 +1254,7 @@ nsresult nsObjectLoadingContent::LoadObject(bool aNotify, bool aForceLoad,
 
   // We don't set mFinalListener until OnStartRequest has been called, to
   // prevent re-entry ugliness with CloseChannel()
-  nsCOMPtr<nsIStreamListener> finalListener;
+  nsCOMPtr<nsIStreamListener153> finalListener;
   switch (mType) {
     case ObjectType::Document: {
       if (!mChannel) {
@@ -1290,8 +1295,12 @@ nsresult nsObjectLoadingContent::LoadObject(bool aNotify, bool aForceLoad,
           docShell->GetBrowsingContext(), LOAD_NORMAL,
           /* aIsDocumentLoad */ false);
 
+      nsCOMPtr<nsIStreamListener> finalListener52;
       rv = uriLoader->OpenChannel(mChannel, uriLoaderFlags, req,
-                                  getter_AddRefs(finalListener));
+                                  getter_AddRefs(finalListener52));
+      if (finalListener52) {
+        finalListener = NS_StreamListener153(finalListener52);
+      }
       // finalListener will receive OnStartRequest either below, or if
       // `mChannel` is a `DocumentChannel`, it will be received after
       // RedirectToRealChannel.
@@ -1388,10 +1397,10 @@ nsresult nsObjectLoadingContent::CloseChannel() {
     // Null the values before potentially-reentering, and ensure they survive
     // the call
     nsCOMPtr<nsIChannel> channelGrip(mChannel);
-    nsCOMPtr<nsIStreamListener> listenerGrip(mFinalListener);
+    nsCOMPtr<nsIStreamListener153> listenerGrip(mFinalListener);
     mChannel = nullptr;
     mFinalListener = nullptr;
-    channelGrip->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(channelGrip, NS_BINDING_ABORTED,
                                   "nsObjectLoadingContent::CloseChannel"_ns);
     if (listenerGrip) {
       // mFinalListener is only set by LoadObject after OnStartRequest, or
@@ -1460,12 +1469,12 @@ nsresult nsObjectLoadingContent::OpenChannel() {
       true,                 // aInheritForAboutBlank
       false);               // aForceInherit
 
-  bool inheritPrincipal = inheritAttrs && !mURI->SchemeIs("data");
+  bool inheritPrincipal = inheritAttrs && !NS_URISchemeIs(mURI, "data");
 
   nsSecurityFlags securityFlags =
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
   if (inheritPrincipal) {
-    securityFlags |= nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+    securityFlags |= nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   nsContentPolicyType contentPolicyType = GetContentPolicyType();
@@ -1474,7 +1483,7 @@ nsresult nsObjectLoadingContent::OpenChannel() {
   // expensive check of BrowsingContext ancestors to look for object/embed.
   nsLoadFlags loadFlags = nsIChannel::LOAD_CALL_CONTENT_SNIFFERS |
                           nsIChannel::LOAD_BYPASS_SERVICE_WORKER |
-                          nsIRequest::LOAD_HTML_OBJECT_DATA;
+                          nsIRequest153::LOAD_HTML_OBJECT_DATA;
   uint32_t sandboxFlags = doc->GetSandboxFlags();
 
   // For object loads we store the policyContainer that potentially needs to
@@ -1567,14 +1576,14 @@ nsresult nsObjectLoadingContent::OpenChannel() {
   };
 
   // Referrer
-  if (nsCOMPtr<nsIHttpChannel> httpChan = do_QueryInterface(chan)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChan = do_QueryInterface(chan)) {
     auto referrerInfo = MakeRefPtr<ReferrerInfo>(*doc);
 
     rv = httpChan->SetReferrerInfoWithoutClone(referrerInfo);
     MOZ_ASSERT(NS_SUCCEEDED(rv));
 
     // Set the initiator type
-    if (nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(httpChan)) {
+    if (nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(httpChan)) {
       timedChannel->SetInitiatorType(el->LocalName());
     }
 
@@ -1585,7 +1594,7 @@ nsresult nsObjectLoadingContent::OpenChannel() {
   }
 
   // AsyncOpen can fail if a file does not exist.
-  rv = chan->AsyncOpen(shim);
+  rv = NS_AsyncOpen153(chan, shim);
   NS_ENSURE_SUCCESS(rv, rv);
   LOG(("OBJLC [%p]: Channel opened", this));
   mChannel = std::move(chan);

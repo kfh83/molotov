@@ -13,6 +13,7 @@
 #include "mozilla/glean/DomServiceworkersMetrics.h"
 #include "nsHttpChannel.h"
 #include "nsIHttpHeaderVisitor.h"
+#include "nsIPipe.h"
 #include "nsIRedirectResultListener.h"
 #include "nsStringStream.h"
 #include "nsStreamUtils.h"
@@ -25,12 +26,158 @@ mozilla::LazyLogModule gInterceptedLog("Intercepted");
 
 #define INTERCEPTED_LOG(args) MOZ_LOG(gInterceptedLog, LogLevel::Debug, args)
 
-NS_IMPL_ISUPPORTS_INHERITED(InterceptedHttpChannel, HttpBaseChannel,
-                            nsIInterceptedChannel, nsICacheInfoChannel,
-                            nsIAsyncVerifyRedirectCallback, nsIRequestObserver,
-                            nsIStreamListener, nsIThreadRetargetableRequest,
-                            nsIThreadRetargetableStreamListener,
-                            nsIClassOfService)
+// The 52 nsIInterceptedChannel. Its cancel(nsresult) has the C++ signature of
+// nsIRequest::Cancel, so it is served by this tear-off forwarding to the 153
+// members.
+class InterceptedHttpChannel::InterceptedChannel52 final
+    : public nsIInterceptedChannel {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIINTERCEPTEDCHANNEL
+
+  explicit InterceptedChannel52(InterceptedHttpChannel* aOwner)
+      : mOwner(aOwner) {}
+
+ private:
+  ~InterceptedChannel52() = default;
+
+  RefPtr<InterceptedHttpChannel> mOwner;
+};
+
+NS_IMPL_ADDREF(InterceptedHttpChannel::InterceptedChannel52)
+NS_IMPL_RELEASE(InterceptedHttpChannel::InterceptedChannel52)
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::QueryInterface(REFNSIID aIID,
+                                                             void** aResult) {
+  if (aIID.Equals(NS_GET_IID(nsIInterceptedChannel))) {
+    nsCOMPtr<nsIInterceptedChannel> self(this);
+    self.forget(aResult);
+    return NS_OK;
+  }
+  return mOwner->QueryInterface(aIID, aResult);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::ResetInterception() {
+  return mOwner->ResetInterception(false);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::SynthesizeStatus(
+    uint16_t aStatus, const nsACString& aReason) {
+  return mOwner->SynthesizeStatus(aStatus, aReason);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::SynthesizeHeader(
+    const nsACString& aName, const nsACString& aValue) {
+  return mOwner->SynthesizeHeader(aName, aValue);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::FinishSynthesizedResponse(
+    const nsACString& aFinalURLSpec) {
+  return mOwner->FinishSynthesizedResponse52(aFinalURLSpec);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::Cancel(nsresult aStatus) {
+  return mOwner->CancelInterception(aStatus);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::GetResponseBody(
+    nsIOutputStream** aResponseBody) {
+  return mOwner->GetResponseBody52(aResponseBody);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::GetChannel(
+    nsIChannel** aChannel) {
+  return mOwner->GetChannel(aChannel);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::GetSecureUpgradedChannelURI(
+    nsIURI** aURI) {
+  return mOwner->GetSecureUpgradedChannelURI(aURI);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::SetChannelInfo(
+    dom::ChannelInfo* aChannelInfo) {
+  return mOwner->SetChannelInfo(aChannelInfo);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::GetInternalContentPolicyType(
+    nsContentPolicyType* aPolicyType) {
+  return mOwner->GetInternalContentPolicyType(aPolicyType);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::GetConsoleReportCollector(
+    nsIConsoleReportCollector** aCollector) {
+  return mOwner->GetConsoleReportCollector(aCollector);
+}
+
+NS_IMETHODIMP
+InterceptedHttpChannel::InterceptedChannel52::SetReleaseHandle(
+    nsISupports* aHandle) {
+  return mOwner->SetReleaseHandle(aHandle);
+}
+
+nsresult InterceptedHttpChannel::GetResponseBody52(
+    nsIOutputStream** aResponseBody) {
+  NS_ENSURE_ARG_POINTER(aResponseBody);
+  if (!mResponseBody52Output) {
+    NS_NewPipe2(getter_AddRefs(mResponseBody52Input),
+                getter_AddRefs(mResponseBody52Output), true, true, 0,
+                UINT32_MAX);
+  }
+  nsCOMPtr<nsIOutputStream> output(mResponseBody52Output);
+  output.forget(aResponseBody);
+  return NS_OK;
+}
+
+nsresult InterceptedHttpChannel::FinishSynthesizedResponse52(
+    const nsACString& aFinalURLSpec) {
+  nsCOMPtr<nsIInputStream> body(mResponseBody52Input);
+  if (mResponseBody52Output) {
+    mResponseBody52Output->Close();
+  }
+  mResponseBody52Input = nullptr;
+  mResponseBody52Output = nullptr;
+  nsresult rv = StartSynthesizedResponse(body, nullptr, nullptr, aFinalURLSpec,
+                                         false);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return FinishSynthesizedResponse();
+}
+
+NS_IMPL_ADDREF_INHERITED(InterceptedHttpChannel, HttpBaseChannel)
+NS_IMPL_RELEASE_INHERITED(InterceptedHttpChannel, HttpBaseChannel)
+
+NS_INTERFACE_MAP_BEGIN(InterceptedHttpChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIInterceptedChannel153)
+  if (aIID.Equals(NS_GET_IID(nsIInterceptedChannel))) {
+    foundInterface =
+        static_cast<nsIInterceptedChannel*>(new InterceptedChannel52(this));
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsICacheInfoChannel)
+  NS_INTERFACE_MAP_ENTRY(nsICacheInfoChannel153)
+  NS_INTERFACE_MAP_ENTRY(nsIAsyncVerifyRedirectCallback)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest153)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIClassOfService)
+  NS_INTERFACE_MAP_ENTRY(nsIClassOfService153)
+NS_INTERFACE_MAP_END_INHERITING(HttpBaseChannel)
 
 InterceptedHttpChannel::InterceptedHttpChannel(
     PRTime aCreationTime, const TimeStamp& aCreationTimestamp,
@@ -60,7 +207,6 @@ void InterceptedHttpChannel::ReleaseListeners() {
   mRedirectChannel = nullptr;
   mBodyReader = nullptr;
   mReleaseHandle = nullptr;
-  mProgressSink = nullptr;
   mBodyCallback = nullptr;
   mPump = nullptr;
 
@@ -174,7 +320,7 @@ void InterceptedHttpChannel::AsyncOpenInternal() {
   });
 
   // Otherwise we need to trigger a FetchEvent in a ServiceWorker.
-  nsCOMPtr<nsINetworkInterceptController> controller;
+  nsCOMPtr<nsINetworkInterceptController153> controller;
   GetCallback(controller);
 
   if (NS_WARN_IF(!controller)) {
@@ -226,7 +372,7 @@ nsresult InterceptedHttpChannel::FollowSyntheticRedirect() {
                                                  mRequestHead.ParsedMethod());
 
   nsCOMPtr<nsIChannel> newChannel;
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       CloneLoadInfoForRedirect(redirectURI, redirectFlags);
   rv = NS_NewChannelInternal(getter_AddRefs(newChannel), redirectURI,
                              redirectLoadInfo,
@@ -281,7 +427,7 @@ nsresult InterceptedHttpChannel::RedirectForResponseURL(
   uint32_t flags = aResponseRedirected ? nsIChannelEventSink::REDIRECT_TEMPORARY
                                        : nsIChannelEventSink::REDIRECT_INTERNAL;
 
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       CloneLoadInfoForRedirect(aResponseURI, flags);
 
   rv = newChannel->Init(
@@ -388,7 +534,7 @@ nsresult InterceptedHttpChannel::OpenRedirectChannel() {
   redirectChannel->SetOriginalURI(mOriginalURI);
 
   // open new channel
-  rv = redirectChannel->AsyncOpen(mListener);
+  rv = NS_AsyncOpen153(redirectChannel, mListener);
   NS_ENSURE_SUCCESS(rv, rv);
 
   mStatus = NS_BINDING_REDIRECTED;
@@ -447,7 +593,7 @@ void InterceptedHttpChannel::MaybeCallStatusAndProgress() {
     CopyUTF8toUTF16(host, mStatusHost);
   }
 
-  nsCOMPtr<nsIProgressEventSink> progressSink(mProgressSink);
+  nsCOMPtr<nsIProgressEventSink153> progressSink(mProgressSink);
   progressSink->OnStatus(this, NS_NET_STATUS_READING, mStatusHost.get());
 
   progressSink->OnProgress(this, progress, mSynthesizedStreamLength);
@@ -592,10 +738,10 @@ InterceptedHttpChannel::GetSecurityInfo(
 }
 
 NS_IMETHODIMP
-InterceptedHttpChannel::AsyncOpen(nsIStreamListener* aListener) {
+InterceptedHttpChannel::AsyncOpen(nsIStreamListener153* aListener) {
   INTERCEPTED_LOG(("InterceptedHttpChannel::AsyncOpen [%p], listener: %p", this,
                    aListener));
-  nsCOMPtr<nsIStreamListener> listener(aListener);
+  nsCOMPtr<nsIStreamListener153> listener(aListener);
 
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
@@ -739,7 +885,7 @@ InterceptedHttpChannel::ResetInterception(bool aBypass) {
   uint32_t flags = nsIChannelEventSink::REDIRECT_INTERNAL;
 
   nsCOMPtr<nsIChannel> newChannel;
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       CloneLoadInfoForRedirect(mURI, flags);
 
   if (aBypass) {
@@ -798,7 +944,7 @@ InterceptedHttpChannel::ResetInterception(bool aBypass) {
   rv = VisitNonDefaultRequestHeaders(visitor);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsITimedChannel> newTimedChannel = do_QueryInterface(newChannel);
+  nsCOMPtr<nsITimedChannel153> newTimedChannel = do_QueryInterface(newChannel);
   if (newTimedChannel) {
     if (!mAsyncOpenTime.IsNull()) {
       newTimedChannel->SetAsyncOpen(mAsyncOpenTime);
@@ -906,7 +1052,7 @@ InterceptedHttpChannel::StartSynthesizedResponse(
   mBodyCallback = aBodyCallback;
   aBodyCallback = nullptr;
 
-  mSynthesizedCacheInfo = aSynthesizedCacheInfo;
+  mSynthesizedCacheInfo = do_QueryInterface(aSynthesizedCacheInfo);
 
   if (!mSynthesizedResponseHead) {
     mSynthesizedResponseHead.reset(new nsHttpResponseHead());
@@ -1115,11 +1261,7 @@ InterceptedHttpChannel::OnRedirectVerifyCallback(nsresult rv) {
     rv = OpenRedirectChannel();
   }
 
-  nsCOMPtr<nsIRedirectResultListener> hook;
-  GetCallback(hook);
-  if (hook) {
-    hook->OnRedirectResult(rv);
-  }
+  NotifyRedirectResult(rv);
 
   if (NS_FAILED(rv)) {
     Cancel(rv);
@@ -1143,9 +1285,7 @@ InterceptedHttpChannel::OnStartRequest(nsIRequest* aRequest) {
   INTERCEPTED_LOG(("InterceptedHttpChannel::OnStartRequest [%p]", this));
   MOZ_ASSERT(NS_IsMainThread());
 
-  if (!mProgressSink) {
-    GetCallback(mProgressSink);
-  }
+  EnsureProgressSink();
 
   MOZ_ASSERT_IF(!mLoadInfo->GetServiceWorkerTaintingSynthesized(),
                 mLoadInfo->GetLoadingPrincipal());
@@ -1184,7 +1324,7 @@ InterceptedHttpChannel::OnStartRequest(nsIRequest* aRequest) {
 
   StoreOnStartRequestCalled(true);
   if (mListener) {
-    nsCOMPtr<nsIStreamListener> listener(mListener);
+    nsCOMPtr<nsIStreamListener153> listener(mListener);
     return listener->OnStartRequest(this);
   }
   return NS_OK;
@@ -1244,7 +1384,7 @@ InterceptedHttpChannel::OnStopRequest(nsIRequest* aRequest, nsresult aStatus) {
 
   nsresult rv = NS_OK;
   if (mListener) {
-    nsCOMPtr<nsIStreamListener> listener(mListener);
+    nsCOMPtr<nsIStreamListener153> listener(mListener);
     rv = listener->OnStopRequest(this, mStatus);
   }
 
@@ -1275,7 +1415,7 @@ InterceptedHttpChannel::OnDataAvailable(nsIRequest* aRequest,
     }
   }
 
-  nsCOMPtr<nsIStreamListener> listener(mListener);
+  nsCOMPtr<nsIStreamListener153> listener(mListener);
   return listener->OnDataAvailable(this, aInputStream, aOffset, aCount);
 }
 
@@ -1284,7 +1424,7 @@ InterceptedHttpChannel::OnDataFinished(nsresult aStatus) {
   if (mCanceled || !mListener) {
     return aStatus;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener);
   if (retargetableListener) {
     return retargetableListener->OnDataFinished(aStatus);
@@ -1326,7 +1466,7 @@ NS_IMETHODIMP
 InterceptedHttpChannel::CheckListenerChain() {
   MOZ_ASSERT(NS_IsMainThread());
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener, &rv);
   if (retargetableListener) {
     rv = retargetableListener->CheckListenerChain();
@@ -1559,7 +1699,7 @@ void InterceptedHttpChannel::InterceptionTimeStamps::Init(
 
   mIsNonSubresourceRequest = nsContentUtils::IsNonSubresourceRequest(aChannel);
   mKey = mIsNonSubresourceRequest ? "navigation"_ns : "subresource"_ns;
-  nsCOMPtr<nsIInterceptedChannel> interceptedChannel =
+  nsCOMPtr<nsIInterceptedChannel153> interceptedChannel =
       do_QueryInterface(aChannel);
   // It must be a InterceptedHttpChannel
   MOZ_ASSERT(interceptedChannel);

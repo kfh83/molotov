@@ -33,7 +33,7 @@ function run_test() {
     chan = Cc["@mozilla.org/network/protocol;1?name=ws"].createInstance(
       Ci.nsIWebSocketChannel
     );
-    chan.initLoadInfo(
+    chan.QueryInterface(Ci.nsIWebSocketChannel153).initLoadInfo153(
       null, // aLoadingNode
       Services.scriptSecurityManager.getSystemPrincipal(),
       null, // aTriggeringPrincipal

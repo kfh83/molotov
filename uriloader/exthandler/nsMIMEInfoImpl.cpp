@@ -21,6 +21,9 @@
 #include "mozilla/StaticPrefs_browser.h"
 #include "xpcpublic.h"
 #include "nsIGIOService.h"
+#include "nsIDocShell.h"
+#include "nsIInterfaceRequestor.h"
+#include "nsIInterfaceRequestorUtils.h"
 
 static bool sInitializedOurData = false;
 mozilla::StaticRefPtr<nsIFile> sOurAppFile;
@@ -72,8 +75,10 @@ NS_IMPL_RELEASE(nsMIMEInfoBase)
 
 NS_INTERFACE_MAP_BEGIN(nsMIMEInfoBase)
   NS_INTERFACE_MAP_ENTRY(nsIHandlerInfo)
+  NS_INTERFACE_MAP_ENTRY(nsIHandlerInfo153)
   // This is only an nsIMIMEInfo if it's a MIME handler.
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMIMEInfo, mClass == eMIMEInfo)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMIMEInfo153, mClass == eMIMEInfo)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIHandlerInfo)
 NS_INTERFACE_MAP_END
 
@@ -111,7 +116,8 @@ nsMIMEInfoBase::~nsMIMEInfoBase() = default;
 
 NS_IMETHODIMP
 nsMIMEInfoBase::GetFileExtensions(nsIUTF8StringEnumerator** aResult) {
-  return NS_NewUTF8StringEnumerator(aResult, &mExtensions, this);
+  return NS_NewUTF8StringEnumerator(aResult, &mExtensions,
+                                    static_cast<nsIMIMEInfo*>(this));
 }
 
 NS_IMETHODIMP
@@ -318,11 +324,11 @@ nsMIMEInfoBase::LaunchWithFile(nsIFile* aFile) {
     return NS_OK;
   }
 
-  if (mPreferredAction == useSystemDefault) {
+  if (mPreferredAction == nsIHandlerInfo::useSystemDefault) {
     return LaunchDefaultWithFile(aFile);
   }
 
-  if (mPreferredAction == useHelperApp) {
+  if (mPreferredAction == nsIHandlerInfo::useHelperApp) {
     if (!mPreferredApplication) return NS_ERROR_FILE_NOT_FOUND;
 
 #ifdef XP_UNIX
@@ -377,7 +383,7 @@ nsMIMEInfoBase::LaunchWithURI(nsIURI* aURI,
   NS_ASSERTION(mClass == eProtocolInfo,
                "nsMIMEInfoBase should be a protocol handler");
 
-  if (mPreferredAction == useSystemDefault) {
+  if (mPreferredAction == nsIHandlerInfo::useSystemDefault) {
     // First, ensure we're not accidentally going to call ourselves.
     // That'd lead to an infinite loop (see bug 215554).
     nsCOMPtr<nsIExternalProtocolService> extProtService =
@@ -398,7 +404,7 @@ nsMIMEInfoBase::LaunchWithURI(nsIURI* aURI,
     return LoadUriInternal(aURI);
   }
 
-  if (mPreferredAction == useHelperApp) {
+  if (mPreferredAction == nsIHandlerInfo::useHelperApp) {
     if (!mPreferredApplication) return NS_ERROR_FILE_NOT_FOUND;
 
     EnsureAppDetailsAvailable();
@@ -417,10 +423,26 @@ nsMIMEInfoBase::LaunchWithURI(nsIURI* aURI,
         return NS_ERROR_FILE_NOT_FOUND;
       }
     }
-    return mPreferredApplication->LaunchWithURI(aURI, aBrowsingContext);
+    if (nsCOMPtr<nsIHandlerApp153> app =
+            do_QueryInterface(mPreferredApplication)) {
+      return app->LaunchWithURI(aURI, aBrowsingContext);
+    }
+    // A handler app that only implements the 52 interface.
+    nsCOMPtr<nsIInterfaceRequestor> windowContext = do_QueryInterface(
+        aBrowsingContext ? aBrowsingContext->GetDocShell() : nullptr);
+    return mPreferredApplication->LaunchWithURI(aURI, windowContext);
   }
 
   return NS_ERROR_INVALID_ARG;
+}
+
+NS_IMETHODIMP
+nsMIMEInfoBase::LaunchWithURI(nsIURI* aURI,
+                              nsIInterfaceRequestor* aWindowContext) {
+  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  RefPtr<mozilla::dom::BrowsingContext> bc =
+      docShell ? docShell->GetBrowsingContext() : nullptr;
+  return LaunchWithURI(aURI, bc);
 }
 
 void nsMIMEInfoBase::CopyBasicDataTo(nsMIMEInfoBase* aOther) {

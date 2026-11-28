@@ -774,7 +774,7 @@ nsresult FetchDriver::HttpFetch(
     // If request’s referrer policy is the empty string,
     // then set request’s referrer policy to the user-set default policy.
     if (mRequest->ReferrerPolicy_() == ReferrerPolicy::_empty) {
-      nsCOMPtr<nsILoadInfo> loadInfo = httpChan->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(httpChan);
       bool isPrivate = loadInfo->GetOriginAttributes().IsPrivateBrowsing();
       referrerPolicy =
           ReferrerInfo::GetDefaultReferrerPolicy(httpChan, uri, isPrivate);
@@ -870,8 +870,8 @@ nsresult FetchDriver::HttpFetch(
   }
 
   const auto fetchPriority = ToFetchPriority(mRequest->GetPriorityMode());
-  if (cos) {
-    cos->SetFetchPriorityDOM(fetchPriority);
+  if (nsCOMPtr<nsIClassOfService153> cos153 = do_QueryInterface(cos)) {
+    cos153->SetFetchPriorityDOM(fetchPriority);
   }
 
   if (nsCOMPtr<nsISupportsPriority> p = do_QueryInterface(chan)) {

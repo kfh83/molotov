@@ -6,7 +6,7 @@ const { HttpServer } = ChromeUtils.importESModule(
 
 var httpProtocolHandler = Cc[
   "@mozilla.org/network/protocol;1?name=http"
-].getService(Ci.nsIHttpProtocolHandler);
+].getService(Ci.nsIHttpProtocolHandler153);
 
 ChromeUtils.defineLazyGetter(this, "URL", function () {
   return "http://localhost:" + httpserver.identity.primaryPort;

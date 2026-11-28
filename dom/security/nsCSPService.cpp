@@ -34,7 +34,7 @@ CSPService::~CSPService() = default;
 
 NS_IMPL_ISUPPORTS(CSPService, nsIContentPolicy, nsIChannelEventSink)
 
-static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
+static bool SubjectToCSP(nsILoadInfo153* aLoadInfo, nsIURI* aURI,
                          nsContentPolicyType aContentType) {
   ExtContentPolicyType contentType =
       nsContentUtils::InternalContentPolicyTypeToExternal(aContentType);
@@ -53,8 +53,8 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
   // are subject to CSP, hence we have to make sure those
   // protocols are subject to CSP, see:
   // http://www.w3.org/TR/CSP2/#source-list-guid-matching
-  if (aURI->SchemeIs("data") || aURI->SchemeIs("blob") ||
-      aURI->SchemeIs("filesystem")) {
+  if (NS_URISchemeIs(aURI, "data") || NS_URISchemeIs(aURI, "blob") ||
+      NS_URISchemeIs(aURI, "filesystem")) {
     return true;
   }
 
@@ -71,7 +71,7 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
   // Finally we have to allowlist "about:" which does not fall into
   // the category underneath and also "javascript:" which is not
   // subject to CSP content loading rules.
-  if (aURI->SchemeIs("about") || aURI->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aURI, "about") || NS_URISchemeIs(aURI, "javascript")) {
     return false;
   }
 
@@ -85,7 +85,7 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
   bool isImgOrStyleOrDTD = contentType == ExtContentPolicy::TYPE_IMAGE ||
                            contentType == ExtContentPolicy::TYPE_STYLESHEET ||
                            contentType == ExtContentPolicy::TYPE_DTD;
-  if (aURI->SchemeIs("resource")) {
+  if (NS_URISchemeIs(aURI, "resource")) {
     nsAutoCString uriSpec;
     aURI->GetSpec(uriSpec);
     // Exempt pdf.js from being subject to a page's CSP.
@@ -96,7 +96,7 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
       return true;
     }
   }
-  if (aURI->SchemeIs("chrome")) {
+  if (NS_URISchemeIs(aURI, "chrome")) {
     nsAutoCString uriSpec;
     aURI->GetSpec(uriSpec);
     // Exempt the script used by the top-level VideoDocument.
@@ -109,12 +109,12 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
       return true;
     }
   }
-  if (aURI->SchemeIs("moz-icon") || aURI->SchemeIs("moz-src")) {
+  if (NS_URISchemeIs(aURI, "moz-icon") || NS_URISchemeIs(aURI, "moz-src")) {
     return true;
   }
   bool match;
   nsresult rv = NS_URIChainHasFlags(
-      aURI, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE, &match);
+      aURI, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE, &match);
   if (NS_SUCCEEDED(rv) && match) {
     return false;
   }
@@ -123,7 +123,7 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
 }
 
 /* static */ nsresult CSPService::ConsultCSP(nsIURI* aContentLocation,
-                                             nsILoadInfo* aLoadInfo,
+                                             nsILoadInfo153* aLoadInfo,
                                              int16_t* aDecision) {
   if (!aContentLocation) {
     return NS_ERROR_FAILURE;
@@ -170,7 +170,7 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
       // is no point in checking the real policy
       if (NS_CP_REJECTED(*aDecision)) {
         NS_SetRequestBlockingReason(
-            aLoadInfo, nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_PRELOAD);
+            aLoadInfo, nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_PRELOAD);
 
         return NS_OK;
       }
@@ -214,7 +214,7 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
 
     if (NS_CP_REJECTED(*aDecision)) {
       NS_SetRequestBlockingReason(
-          aLoadInfo, nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_GENERAL);
+          aLoadInfo, nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_GENERAL);
     }
 
     NS_ENSURE_SUCCESS(rv, rv);
@@ -224,14 +224,16 @@ static bool SubjectToCSP(nsILoadInfo* aLoadInfo, nsIURI* aURI,
 
 /* nsIContentPolicy implementation */
 NS_IMETHODIMP
-CSPService::ShouldLoad(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+CSPService::ShouldLoad(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo52,
                        int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   return ConsultCSP(aContentLocation, aLoadInfo, aDecision);
 }
 
 NS_IMETHODIMP
-CSPService::ShouldProcess(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+CSPService::ShouldProcess(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo52,
                           int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   if (!aContentLocation) {
     return NS_ERROR_FAILURE;
   }
@@ -297,7 +299,7 @@ CSPService::AsyncOnChannelRedirect(nsIChannel* oldChannel,
   nsresult rv = newChannel->GetURI(getter_AddRefs(newUri));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = oldChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(oldChannel);
 
   /* Since redirecting channels don't call into nsIContentPolicy, we call our
    * Content Policy implementation directly when redirects occur using the
@@ -328,7 +330,7 @@ CSPService::AsyncOnChannelRedirect(nsIChannel* oldChannel,
 
 nsresult CSPService::ConsultCSPForRedirect(nsIURI* aOriginalURI,
                                            nsIURI* aNewURI,
-                                           nsILoadInfo* aLoadInfo,
+                                           nsILoadInfo153* aLoadInfo,
                                            Maybe<nsresult>& aCancelCode) {
   // No need to continue processing if CSP is disabled or if the protocol
   // is *not* subject to CSP.

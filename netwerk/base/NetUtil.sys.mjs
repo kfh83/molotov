@@ -296,14 +296,16 @@ export var NetUtil = {
       contentPolicyType = Ci.nsIContentPolicy.TYPE_OTHER;
     }
 
-    let channel = Services.io.newChannelFromURI(
-      uri,
-      loadingNode || null,
-      loadingPrincipal || null,
-      triggeringPrincipal || null,
-      securityFlags,
-      contentPolicyType
-    );
+    let channel = Services.io
+      .QueryInterface(Ci.nsIIOService153)
+      .newChannelFromURI153(
+        uri,
+        loadingNode || null,
+        loadingPrincipal || null,
+        triggeringPrincipal || null,
+        securityFlags,
+        contentPolicyType
+      );
     if (loadUsingSystemPrincipal) {
       channel.loadInfo.allowDeprecatedSystemRequests = true;
     }

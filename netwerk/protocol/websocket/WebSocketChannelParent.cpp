@@ -60,7 +60,7 @@ mozilla::ipc::IPCResult WebSocketChannelParent::RecvAsyncOpen(
   LOG(("WebSocketChannelParent::RecvAsyncOpen() %p\n", this));
 
   nsresult rv;
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsCOMPtr<nsIURI> uri;
   nsCString origin;
   OriginAttributes originAttributes;

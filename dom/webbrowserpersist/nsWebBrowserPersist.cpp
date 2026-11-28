@@ -8,6 +8,7 @@
 
 #include "ReferrerInfo.h"
 #include "WebBrowserPersistLocalDocument.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/Base64.h"
 #include "mozilla/Mutex.h"
 #include "mozilla/Printf.h"
@@ -354,6 +355,10 @@ NS_INTERFACE_MAP_BEGIN(nsWebBrowserPersist)
   NS_INTERFACE_MAP_ENTRY(nsICancelable)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
+  NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
@@ -583,7 +588,7 @@ nsresult nsWebBrowserPersist::StartUpload(nsIInputStream* aInputStream,
   // NOTE: ALL data must be available in "inputstream"
   nsresult rv = uploadChannel->SetUploadStream(aInputStream, aContentType, -1);
   NS_ENSURE_SUCCESS(rv, NS_ERROR_FAILURE);
-  rv = destChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(destChannel, this);
   NS_ENSURE_SUCCESS(rv, NS_ERROR_FAILURE);
 
   // add this to the upload list
@@ -1328,7 +1333,7 @@ nsresult nsWebBrowserPersist::AppendPathToURI(nsIURI* aURI,
   NS_ENSURE_ARG_POINTER(aURI);
 
   nsAutoCString newPath;
-  nsresult rv = aURI->GetPathQueryRef(newPath);
+  nsresult rv = NS_URI153(aURI)->GetPathQueryRef(newPath);
   NS_ENSURE_SUCCESS(rv, NS_ERROR_FAILURE);
 
   // Append a forward slash if necessary
@@ -1392,7 +1397,7 @@ nsresult nsWebBrowserPersist::SaveURIInternal(
   // Open a channel to the URI
   nsCOMPtr<nsIChannel> inputChannel;
   rv = NS_NewChannel(getter_AddRefs(inputChannel), aURI, aTriggeringPrincipal,
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      aContentPolicyType, cookieJarSettings,
                      nullptr,  // aPerformanceStorage
                      nullptr,  // aLoadGroup
@@ -1417,17 +1422,20 @@ nsresult nsWebBrowserPersist::SaveURIInternal(
     }
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = inputChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(inputChannel);
   loadInfo->SetIsUserTriggeredSave(true);
   if (mPersistFlags & nsIWebBrowserPersist::PERSIST_FLAGS_DISABLE_HTTPS_ONLY) {
-    loadInfo->SetHttpsOnlyStatus(nsILoadInfo::HTTPS_ONLY_EXEMPT);
+    loadInfo->SetHttpsOnlyStatus(nsILoadInfo153::HTTPS_ONLY_EXEMPT);
   }
 
   // Set the referrer, post data and headers if any
   nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(inputChannel));
   if (httpChannel) {
     if (aReferrerInfo) {
-      DebugOnly<nsresult> success = httpChannel->SetReferrerInfo(aReferrerInfo);
+      nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+          do_QueryInterface(httpChannel);
+      DebugOnly<nsresult> success =
+          httpChannel153->SetReferrerInfo(aReferrerInfo);
       MOZ_ASSERT(NS_SUCCEEDED(success));
     }
 
@@ -1446,7 +1454,7 @@ nsresult nsWebBrowserPersist::SaveURIInternal(
     }
 
     // Cache key
-    nsCOMPtr<nsICacheInfoChannel> cacheChannel(do_QueryInterface(httpChannel));
+    nsCOMPtr<nsICacheInfoChannel153> cacheChannel(do_QueryInterface(httpChannel));
     if (cacheChannel && aCacheKey != 0) {
       cacheChannel->SetCacheKey(aCacheKey);
     }
@@ -1498,7 +1506,7 @@ nsresult nsWebBrowserPersist::SaveChannelInternal(nsIChannel* aChannel,
   }
 
   // Read from the input channel
-  nsresult rv = aChannel->AsyncOpen(this);
+  nsresult rv = NS_AsyncOpen153(aChannel, this);
   if (rv == NS_ERROR_NO_CONTENT) {
     // Assume this is a protocol such as mailto: which does not feed out
     // data and just ignore it.
@@ -1995,9 +2003,9 @@ nsresult nsWebBrowserPersist::CalculateUniqueFilename(
     nsAutoString sanitized;
     if (NS_SUCCEEDED(mMIMEService->ValidateFileNameForSaving(
             filenameU16, EmptyCString(),
-            nsIMIMEService::VALIDATE_SANITIZE_ONLY |
-                nsIMIMEService::VALIDATE_DONT_TRUNCATE |
-                nsIMIMEService::VALIDATE_NO_DEFAULT_FILENAME,
+            nsIMIMEService153::VALIDATE_SANITIZE_ONLY |
+                nsIMIMEService153::VALIDATE_DONT_TRUNCATE |
+                nsIMIMEService153::VALIDATE_NO_DEFAULT_FILENAME,
             sanitized))) {
       CopyUTF16toUTF8(sanitized, filename);
     }
@@ -2208,7 +2216,7 @@ nsresult nsWebBrowserPersist::CalculateAndAppendFileExt(
     nsAutoString newFileName;
     if (NS_SUCCEEDED(mMIMEService->GetValidFileName(
             aChannel, contentType, aOriginalURIWithExtension,
-            nsIMIMEService::VALIDATE_DEFAULT, newFileName))) {
+            nsIMIMEService153::VALIDATE_DEFAULT, newFileName))) {
       nsCOMPtr<nsIFile> localFile;
       GetLocalFileFromURI(aURI, getter_AddRefs(localFile));
       if (localFile) {
@@ -2543,7 +2551,7 @@ nsresult nsWebBrowserPersist::StoreURI(nsIURI* aURI,
   // we should assume the URI  is persistable.
   bool doNotPersistURI;
   nsresult rv = NS_URIChainHasFlags(
-      aURI, nsIProtocolHandler::URI_NON_PERSISTABLE, &doNotPersistURI);
+      aURI, nsIProtocolHandler153::URI_NON_PERSISTABLE, &doNotPersistURI);
   if (NS_FAILED(rv)) {
     doNotPersistURI = false;
   }
@@ -2744,7 +2752,7 @@ nsresult nsWebBrowserPersist::CreateChannelFromURI(nsIURI* aURI,
   *aChannel = nullptr;
 
   rv = NS_NewChannel(aChannel, aURI, nsContentUtils::GetSystemPrincipal(),
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_OTHER);
   NS_ENSURE_SUCCESS(rv, rv);
   NS_ENSURE_ARG_POINTER(*aChannel);

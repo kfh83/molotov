@@ -310,7 +310,7 @@ void EarlyHintPreloader::MaybeCreateAndInsertPreload(
               aLinkHeader.mAs.LowerCaseEqualsASCII("sharedworker") ||
               aLinkHeader.mAs.LowerCaseEqualsASCII("serviceworker"))
                  ? nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_DATA_IS_BLOCKED
-                 : nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) |
+                 : nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) |
                 (corsMode == CORS_USE_CREDENTIALS
                      ? nsILoadInfo::SEC_COOKIES_INCLUDE
                      : nsILoadInfo::SEC_COOKIES_SAME_ORIGIN) |
@@ -324,15 +324,15 @@ void EarlyHintPreloader::MaybeCreateAndInsertPreload(
   // the CSP.
 
   // First we will create a load info.
-  Result<nsCOMPtr<nsILoadInfo>, nsresult> maybeLoadInfo = LoadInfo::Create(
+  Result<nsCOMPtr<nsILoadInfo153>, nsresult> maybeLoadInfo = LoadInfo::Create(
       aPrincipal,  // loading principal
       aPrincipal,  // triggering principal
       nullptr /* aLoadingContext node */,
-      nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, contentPolicyType);
+      nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, contentPolicyType);
   if (NS_WARN_IF(maybeLoadInfo.isErr())) {
     return;
   }
-  nsCOMPtr<nsILoadInfo> secCheckLoadInfo = maybeLoadInfo.unwrap();
+  nsCOMPtr<nsILoadInfo153> secCheckLoadInfo = maybeLoadInfo.unwrap();
 
   if (aCSPHeader.Length() != 0) {
     // If the CSP header is present then create a new CSP and apply the header
@@ -428,7 +428,7 @@ nsresult EarlyHintPreloader::OpenChannel(
   NS_ENSURE_SUCCESS(rv, rv);
 
   mURI = aURI;
-  mLoadInfo = mChannel->LoadInfo();
+  mLoadInfo = NS_ChannelLoadInfo(mChannel);
 
   RefPtr<nsHttpChannel> httpChannelObject = do_QueryObject(mChannel);
   if (!httpChannelObject) {
@@ -453,7 +453,7 @@ nsresult EarlyHintPreloader::OpenChannel(
 
   PriorizeAsPreload();
 
-  rv = mChannel->AsyncOpen(mParentListener);
+  rv = NS_AsyncOpen153(mChannel, mParentListener);
   if (NS_FAILED(rv)) {
     mParentListener = nullptr;
     return rv;
@@ -467,7 +467,7 @@ nsresult EarlyHintPreloader::OpenChannel(
   // here in the ParentProcess. The nsILoadGroup only exists in ContentProcess
   // as part of the document and nsDocShell. It is also not yet determined which
   // ContentProcess this load belongs to.
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   static_cast<LoadInfo*>(loadInfo.get())
       ->UpdateBrowsingContextID(aBrowsingContextID);
 
@@ -493,7 +493,8 @@ bool EarlyHintPreloader::IsFromContentParent(dom::ContentParentId aCpId) const {
 }
 
 bool EarlyHintPreloader::MatchesRequest(nsIURI* aURI,
-                                        nsILoadInfo* aLoadInfo) const {
+                                        nsILoadInfo* aLoadInfo52) const {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   if (!mURI || !mLoadInfo || !aURI || !aLoadInfo) {
     return false;
   }
@@ -612,7 +613,7 @@ nsresult EarlyHintPreloader::CancelChannel(nsresult aStatus,
     if (mSuspended) {
       mChannel->Resume();
     }
-    mChannel->CancelWithReason(aStatus, aReason);
+    NS_CancelWithReason(mChannel, aStatus, aReason);
     // Clearing mChannel is safe, because this EarlyHintPreloader is not in the
     // EarlyHintRegistrar after this function call and we won't call
     // SetHttpChannelFromEarlyHintPreloader nor OnStartRequest on mParent.
@@ -701,7 +702,8 @@ void EarlyHintPreloader::InvokeStreamListenerFunctions() {
 NS_IMPL_ISUPPORTS(EarlyHintPreloader, nsIRequestObserver, nsIStreamListener,
                   nsIRequestObserver153, nsIStreamListener153,
                   nsIChannelEventSink, nsIInterfaceRequestor,
-                  nsIRedirectResultListener, nsIMultiPartChannelListener,
+                  nsIRedirectResultListener, nsIRedirectResultListener153,
+                  nsIMultiPartChannelListener,
                   nsINamed, nsITimerCallback);
 
 //-----------------------------------------------------------------------------
@@ -890,7 +892,7 @@ EarlyHintPreloader::Notify(nsITimer* timer) {
     if (mSuspended) {
       mChannel->Resume();
     }
-    mChannel->CancelWithReason(NS_ERROR_ABORT, "parent-connect-timeout"_ns);
+    NS_CancelWithReason(mChannel, NS_ERROR_ABORT, "parent-connect-timeout"_ns);
 #ifndef ANDROID
     glean::netwerk::parent_connect_timeout.Add(1);
 #endif

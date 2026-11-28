@@ -190,7 +190,8 @@ NS_IMETHODIMP PageIconProtocolHandler::AllowPort(int32_t, const char*,
 NS_IMETHODIMP PageIconProtocolHandler::NewChannel(nsIURI* aURI,
                                                   nsILoadInfo* aLoadInfo,
                                                   nsIChannel** aOutChannel) {
-  if (!nsContentUtils::IsImageType(aLoadInfo->GetExternalContentPolicyType())) {
+  if (!nsContentUtils::IsImageType(static_cast<nsILoadInfo153*>(aLoadInfo)
+                                       ->GetExternalContentPolicyType())) {
     return NS_ERROR_CONTENT_BLOCKED;
   }
 
@@ -249,8 +250,8 @@ nsresult PageIconProtocolHandler::NewChannelInternal(nsIURI* aURI,
           const nsCOMPtr<nsIEventTarget> target =
               do_GetService(NS_STREAMTRANSPORTSERVICE_CONTRACTID, &rv);
           if (NS_WARN_IF(NS_FAILED(rv))) {
-            channel->CancelWithReason(NS_BINDING_ABORTED,
-                                      "GetFaviconData failed"_ns);
+            NS_CancelWithReason(channel, NS_BINDING_ABORTED,
+                                "GetFaviconData failed"_ns);
             return;
           }
 
@@ -320,7 +321,8 @@ RefPtr<RemoteStreamPromise> PageIconProtocolHandler::NewStream(
                                                 __func__);
   }
 
-  if (!nsContentUtils::IsImageType(aLoadInfo->GetExternalContentPolicyType())) {
+  if (!nsContentUtils::IsImageType(static_cast<nsILoadInfo153*>(aLoadInfo)
+                                       ->GetExternalContentPolicyType())) {
     return RemoteStreamPromise::CreateAndReject(NS_ERROR_CONTENT_BLOCKED,
                                                 __func__);
   }

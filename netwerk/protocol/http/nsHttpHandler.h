@@ -41,13 +41,13 @@
 #include "nsIHttpChannel.h"
 #include "nsSocketTransportService2.h"
 
-class nsIHttpActivityDistributor;
-class nsIHttpUpgradeListener;
+class nsIHttpActivityDistributor153;
+class nsIHttpUpgradeListener153;
 class nsIPrefBranch;
 class nsICancelable;
-class nsICookieService;
+class nsICookieService153;
 class nsIIOService;
-class nsIRequestContextService;
+class nsIRequestContextService153;
 class nsISiteIntegrityService;
 class nsISiteSecurityService;
 class nsIStreamConverterService;
@@ -108,16 +108,23 @@ enum FrameCheckLevel {
 //-----------------------------------------------------------------------------
 
 class nsHttpHandler final : public nsIHttpProtocolHandler,
+                            public nsIHttpProtocolHandler153,
                             public nsIObserver,
                             public nsSupportsWeakReference,
-                            public nsISpeculativeConnect {
+                            public nsISpeculativeConnect,
+                            public nsISpeculativeConnect153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
-  NS_DECL_NSIPROXIEDPROTOCOLHANDLER
-  NS_DECL_NSIHTTPPROTOCOLHANDLER
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
+  NS_DECL_NSIPROXIEDPROTOCOLHANDLER153
+  NS_DECL_NSIPROXIEDPROTOCOLHANDLER_52ADAPTERS
+  // Serves nsIHttpProtocolHandler too: its members have the same C++
+  // signatures.
+  NS_DECL_NSIHTTPPROTOCOLHANDLER153
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSISPECULATIVECONNECT
+  NS_DECL_NSISPECULATIVECONNECT153
+  NS_DECL_NSISPECULATIVECONNECT_52ADAPTERS
 
   static already_AddRefed<nsHttpHandler> GetInstance();
 
@@ -137,6 +144,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   enum HttpVersion HttpVersion() { return mHttpVersion; }
   enum HttpVersion ProxyHttpVersion() { return mProxyHttpVersion; }
   uint8_t RedirectionLimit() { return mRedirectionLimit; }
+  uint32_t PhishyUserPassLength() { return mPhishyUserPassLength; }
   PRIntervalTime IdleTimeout() { return mIdleTimeout; }
   PRIntervalTime SpdyTimeout() { return mSpdyTimeout; }
   PRIntervalTime ResponseTimeout() {
@@ -349,7 +357,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   // provides the following helper routines for accessing those services:
   //
   [[nodiscard]] nsresult GetIOService(nsIIOService** result);
-  nsICookieService* GetCookieService();  // not addrefed
+  nsICookieService153* GetCookieService();  // not addrefed
   nsISiteIntegrityService* GetSiteIntegrityService();
   nsISiteSecurityService* GetSSService();
 
@@ -375,6 +383,11 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   // Same as OnModifyRequest but before cookie headers are written.
   void OnModifyRequestBeforeCookies(nsIHttpChannel* chan) {
     NotifyObservers(chan, NS_HTTP_ON_MODIFY_REQUEST_BEFORE_COOKIES_TOPIC);
+  }
+
+  // Called by the channel to let observers set its User-Agent (52).
+  void OnUserAgentRequest(nsIHttpChannel* chan) {
+    NotifyObservers(chan, NS_HTTP_ON_USERAGENT_REQUEST_TOPIC);
   }
 
   void OnModifyDocumentRequest(nsIIdentChannel* chan) {
@@ -448,7 +461,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   // returns true in between Init and Shutdown states
   bool Active() { return mHandlerActive; }
 
-  nsIRequestContextService* GetRequestContextService() {
+  nsIRequestContextService153* GetRequestContextService() {
     return mRequestContextService.get();
   }
 
@@ -485,7 +498,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   HttpTrafficAnalyzer* GetHttpTrafficAnalyzer();
 
   nsresult CompleteUpgrade(HttpTransactionShell* aTrans,
-                           nsIHttpUpgradeListener* aUpgradeListener);
+                           nsIHttpUpgradeListener153* aUpgradeListener);
 
   nsresult DoShiftReloadConnectionCleanupWithConnInfo(
       nsHttpConnectionInfo* aCI);
@@ -540,7 +553,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
 
   [[nodiscard]] nsresult InitConnectionMgr();
 
-  void NotifyObservers(nsIChannel* chan, const char* event);
+  void NotifyObservers(nsISupports* chan, const char* event);
 
   friend class SocketProcessChild;
   void SetHttpHandlerInitArgs(const HttpHandlerInitArgs& aArgs);
@@ -561,7 +574,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
  private:
   // cached services
   nsMainThreadPtrHandle<nsIIOService> mIOService;
-  nsMainThreadPtrHandle<nsICookieService> mCookieService;
+  nsMainThreadPtrHandle<nsICookieService153> mCookieService;
   nsMainThreadPtrHandle<nsISiteIntegrityService> mSiteIntegrityService;
   nsMainThreadPtrHandle<nsISiteSecurityService> mSSService;
 
@@ -618,6 +631,8 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   uint32_t mTailTotalMax{0};
 
   uint8_t mRedirectionLimit{10};
+  // URL userpass length from which 52 confirmed logging in automatically.
+  uint8_t mPhishyUserPassLength{1};
 
   bool mBeConservativeForProxy{true};
 
@@ -736,7 +751,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   // incorrect content lengths or malformed chunked encodings
   FrameCheckLevel mEnforceH1Framing{FRAMECHECK_BARELY};
 
-  nsCOMPtr<nsIRequestContextService> mRequestContextService;
+  nsCOMPtr<nsIRequestContextService153> mRequestContextService;
 
   // The default size (in bytes) of the HPACK decompressor table.
   uint32_t mDefaultHpackBuffer{4096};
@@ -858,7 +873,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   // This maps an origin to an altSvc.
   nsClassHashtable<nsCStringHashKey, nsCString> mAltSvcMappingTemptativeMap;
 
-  nsCOMPtr<nsIHttpActivityDistributor> mActivityDistributor;
+  nsCOMPtr<nsIHttpActivityDistributor153> mActivityDistributor;
 };
 
 extern StaticRefPtr<nsHttpHandler> gHttpHandler;
@@ -869,8 +884,10 @@ extern StaticRefPtr<nsHttpHandler> gHttpHandler;
 //-----------------------------------------------------------------------------
 
 class nsHttpsHandler : public nsIHttpProtocolHandler,
+                       public nsIHttpProtocolHandler153,
                        public nsSupportsWeakReference,
-                       public nsISpeculativeConnect {
+                       public nsISpeculativeConnect,
+                       public nsISpeculativeConnect153 {
   virtual ~nsHttpsHandler() = default;
 
  public:
@@ -878,9 +895,12 @@ class nsHttpsHandler : public nsIHttpProtocolHandler,
   // all other methods should be forwarded to the nsHttpHandler instance.
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROTOCOLHANDLER
-  NS_FORWARD_NSIPROXIEDPROTOCOLHANDLER(gHttpHandler->)
-  NS_FORWARD_NSIHTTPPROTOCOLHANDLER(gHttpHandler->)
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
+  NS_FORWARD_NSIPROXIEDPROTOCOLHANDLER153(gHttpHandler->)
+  NS_DECL_NSIPROXIEDPROTOCOLHANDLER_52ADAPTERS
+  NS_FORWARD_NSIHTTPPROTOCOLHANDLER153(gHttpHandler->)
+  NS_DECL_NSISPECULATIVECONNECT_52ADAPTERS
 
   NS_IMETHOD SpeculativeConnect(nsIURI* aURI, nsIPrincipal* aPrincipal,
                                 nsIInterfaceRequestor* aCallbacks,

@@ -386,7 +386,7 @@ async function zscalerCanary() {
 async function platform() {
   let platformChecks = {};
 
-  let indications = Ci.nsINetworkLinkService.NONE_DETECTED;
+  let indications = Ci.nsINetworkLinkService153.NONE_DETECTED;
   try {
     let linkService = lazy.gNetworkLinkService;
     if (Heuristics.mockLinkService) {
@@ -400,15 +400,15 @@ async function platform() {
   }
 
   platformChecks.vpn =
-    indications & Ci.nsINetworkLinkService.VPN_DETECTED
+    indications & Ci.nsINetworkLinkService153.VPN_DETECTED
       ? "disable_doh"
       : "enable_doh";
   platformChecks.proxy =
-    indications & Ci.nsINetworkLinkService.PROXY_DETECTED
+    indications & Ci.nsINetworkLinkService153.PROXY_DETECTED
       ? "disable_doh"
       : "enable_doh";
   platformChecks.nrpt =
-    indications & Ci.nsINetworkLinkService.NRPT_DETECTED
+    indications & Ci.nsINetworkLinkService153.NRPT_DETECTED
       ? "disable_doh"
       : "enable_doh";
 

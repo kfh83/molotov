@@ -240,12 +240,14 @@ function test_https_speculativeConnect_alt_svc() {
   Services.prefs.setBoolPref("network.http.debug-observations", true);
 
   let uri = Services.io.newURI(httpsOrigin);
-  Services.io.speculativeConnect(
-    uri,
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null,
-    false
-  );
+  Services.io
+    .QueryInterface(Ci.nsISpeculativeConnect153)
+    .speculativeConnect153(
+      uri,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null,
+      false
+    );
 }
 
 function testsDone() {

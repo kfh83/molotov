@@ -96,7 +96,7 @@ async function test_flag_priority(
   expected_incremental
 ) {
   var chan = make_channel("https://foo.example.com/priority_mirror");
-  var cos = chan.QueryInterface(Ci.nsIClassOfService);
+  var cos = chan.QueryInterface(Ci.nsIClassOfService153);
 
   // configure the channel with flags
   if (flag != null) {

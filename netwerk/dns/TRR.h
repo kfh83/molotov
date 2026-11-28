@@ -26,13 +26,13 @@ class TRRServiceChannel;
 
 class TRR : public Runnable,
             public nsITimerCallback,
-            public nsIStreamListener,
+            public nsIStreamListener153,
             public nsIRunnablePriority,
             public nsIRunnablePriority153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSIRUNNABLEPRIORITY
 

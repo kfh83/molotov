@@ -8,6 +8,7 @@
 #include "nsSocketTransportService2.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsISocketTransport.h"
+#include "nsITLSSocketControl.h"
 #include "nsIAsyncInputStream.h"
 #include "nsIAsyncOutputStream.h"
 #include "prio.h"
@@ -41,17 +42,19 @@ namespace mozilla::net {
   {0x9d6a3bc6, 0x1f90, 0x41d0, {0x9b, 0x02, 0x33, 0xcc, 0xd1, 0x69, 0x05, 0x2b}}
 
 class TLSTransportLayer final : public nsISocketTransport,
+                                public nsISocketTransport153,
                                 public nsIInputStreamCallback,
                                 public nsIOutputStreamCallback {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_TLSTRANSPORTLAYER_IID)
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORT
-  NS_DECL_NSISOCKETTRANSPORT
+  NS_DECL_NSISOCKETTRANSPORT153
+  NS_IMPL_NSISOCKETTRANSPORT_52_ADAPTERS
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIOUTPUTSTREAMCALLBACK
 
-  explicit TLSTransportLayer(nsISocketTransport* aTransport,
+  explicit TLSTransportLayer(nsISocketTransport153* aTransport,
                              nsIAsyncInputStream* aInputStream,
                              nsIAsyncOutputStream* aOutputStream,
                              nsIInputStreamCallback* aOwner);
@@ -131,7 +134,7 @@ class TLSTransportLayer final : public nsISocketTransport,
   virtual ~TLSTransportLayer();
   bool DispatchRelease();
 
-  nsISocketTransport* Transport() { return mSocketTransport; }
+  nsISocketTransport153* Transport() { return mSocketTransport; }
 
   void MaybeWakeWaiter(int32_t aPollResult, int16_t aOutFlags, bool aInput);
 
@@ -151,7 +154,7 @@ class TLSTransportLayer final : public nsISocketTransport,
   static PRStatus Close(PRFileDesc* fd);
   static int16_t Poll(PRFileDesc* fd, int16_t in_flags, int16_t* out_flags);
 
-  nsCOMPtr<nsISocketTransport> mSocketTransport;
+  nsCOMPtr<nsISocketTransport153> mSocketTransport;
   InputStreamWrapper mSocketInWrapper;
   OutputStreamWrapper mSocketOutWrapper;
   nsCOMPtr<nsITLSSocketControl> mTLSSocketControl;

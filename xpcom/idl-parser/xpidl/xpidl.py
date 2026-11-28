@@ -38,10 +38,6 @@ def rustPreventForward(s):
     return s in (
         "nsIFrame",
         "nsSubDocumentFrame",
-        # Firefox 52 interfaces named by restored 52 declarations; they come
-        # back as IDL with the nsIDOM* restore.
-        "nsIDOMNode",
-        "nsIDOMDocument",
     )
 
 

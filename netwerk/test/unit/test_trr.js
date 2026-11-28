@@ -225,7 +225,7 @@ add_task(async function test_dnsSuffix() {
 
     let networkLinkService = {
       dnsSuffixList: ["example.org"],
-      QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
+      QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService153"]),
     };
     Services.obs.notifyObservers(
       networkLinkService,
@@ -271,7 +271,7 @@ add_task(async function test_dnsSuffix_mode3_pref() {
 
   let networkLinkService = {
     dnsSuffixList: ["example.org"],
-    QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
+    QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService153"]),
   };
 
   async function checkMode3(prefValue, expectedIP) {
@@ -318,7 +318,7 @@ add_task(async function test_dnsSuffix_request_mode_trronly() {
 
   let networkLinkService = {
     dnsSuffixList: ["example.org"],
-    QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
+    QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService153"]),
   };
 
   // TRR_ONLY_MODE encoded into resolve flags. See RESOLVE_TRR_MODE_MASK in
@@ -673,7 +673,7 @@ add_task(async function test_detected_uri() {
 
   let networkLinkService = {
     platformDNSIndications: 0,
-    QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
+    QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService153"]),
   };
 
   Services.obs.notifyObservers(
@@ -748,7 +748,7 @@ add_task(async function test_pref_changes() {
   await doThenCheckURI(() => {
     let networkLinkService = {
       platformDNSIndications: 0,
-      QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
+      QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService153"]),
     };
     Services.obs.notifyObservers(
       networkLinkService,
@@ -781,7 +781,7 @@ add_task(async function test_pref_changes() {
     () => {
       let networkLinkService = {
         platformDNSIndications: 0,
-        QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService"]),
+        QueryInterface: ChromeUtils.generateQI(["nsINetworkLinkService153"]),
       };
       Services.obs.notifyObservers(
         networkLinkService,

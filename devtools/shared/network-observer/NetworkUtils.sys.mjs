@@ -635,7 +635,8 @@ function getBlockedReason(channel, fromCache = false) {
   }
 
   if (
-    blockedReason === Ci.nsILoadInfo.BLOCKING_REASON_CLASSIFY_HARMFULADDON_URI
+    blockedReason ===
+    Ci.nsILoadInfo153.BLOCKING_REASON_CLASSIFY_HARMFULADDON_URI
   ) {
     try {
       const properties = channel.QueryInterface(Ci.nsIPropertyBag);

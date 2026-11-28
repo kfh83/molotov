@@ -28,33 +28,37 @@ function initProxy() {
         // The proxyChannel needs to move to at least on-modify-request to
         // have valid ProxyInfo, but we use OnStartRequest during startup()
         // for simplicity.
-        proxyChannel = Services.io.newChannel(
-          "http://mochi.test:8888",
-          null,
-          null,
-          null, // aLoadingNode
-          Services.scriptSecurityManager.getSystemPrincipal(),
-          null, // aTriggeringPrincipal
-          Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-          Ci.nsIContentPolicy.TYPE_OTHER
-        );
-        proxyChannel.asyncOpen(new ProxyChannelListener());
+        proxyChannel = Services.io
+          .QueryInterface(Ci.nsIIOService153)
+          .newChannel153(
+            "http://mochi.test:8888",
+            null,
+            null,
+            null, // aLoadingNode
+            Services.scriptSecurityManager.getSystemPrincipal(),
+            null, // aTriggeringPrincipal
+            Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+            Ci.nsIContentPolicy.TYPE_OTHER
+          );
+        proxyChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ProxyChannelListener());
       },
     };
 
     // Need to allow for arbitrary network servers defined in PAC instead of a hardcoded moz-proxy.
     let pps = Cc["@mozilla.org/network/protocol-proxy-service;1"].getService();
 
-    let channel = Services.io.newChannel(
-      "https://example.com",
-      null,
-      null,
-      null, // aLoadingNode
-      Services.scriptSecurityManager.getSystemPrincipal(),
-      null, // aTriggeringPrincipal
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-      Ci.nsIContentPolicy.TYPE_OTHER
-    );
+    let channel = Services.io
+      .QueryInterface(Ci.nsIIOService153)
+      .newChannel153(
+        "https://example.com",
+        null,
+        null,
+        null, // aLoadingNode
+        Services.scriptSecurityManager.getSystemPrincipal(),
+        null, // aTriggeringPrincipal
+        Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        Ci.nsIContentPolicy.TYPE_OTHER
+      );
     pps.asyncResolve(channel, 0, proxyCallback);
   });
 }

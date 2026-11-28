@@ -21,11 +21,89 @@ namespace mozilla {
 [ref] native const_OriginAttributes(const mozilla::OriginAttributes);
 [ref] native const_Cookie(const mozilla::net::Cookie);
 
+/** 
+ * An optional interface for accessing the HTTP or
+ * javascript cookie object
+ */
+
 typedef long nsCookieStatus;
 typedef long nsCookiePolicy;
 
-[builtinclass, scriptable, uuid(adf0db5e-211e-45a3-be14-4486ac430a58)]
+[scriptable, uuid(adf0db5e-211e-45a3-be14-4486ac430a58)]
 interface nsICookie : nsISupports {
+
+    /**
+     * the name of the cookie
+     */
+    readonly attribute ACString name;
+
+    /**
+     * the cookie value
+     */
+    readonly attribute AUTF8String value;
+
+    /**
+     * true if the cookie is a domain cookie, false otherwise
+     */
+    readonly attribute boolean isDomain;
+
+    /**
+     * the host (possibly fully qualified) of the cookie
+     */
+    readonly attribute AUTF8String host;
+
+    /**
+     * the path pertaining to the cookie
+     */
+    readonly attribute AUTF8String path;
+
+    /**
+     * true if the cookie was transmitted over ssl, false otherwise
+     */
+    readonly attribute boolean isSecure;
+
+    /**
+     * @DEPRECATED use nsICookie2.expiry and nsICookie2.isSession instead.
+     *
+     * expiration time in seconds since midnight (00:00:00), January 1, 1970 UTC.
+     * expires = 0 represents a session cookie.
+     * expires = 1 represents an expiration time earlier than Jan 1, 1970.
+     */
+    readonly attribute uint64_t expires;
+
+    /**
+     * @DEPRECATED status implementation will return STATUS_UNKNOWN in all cases.
+     */
+    const nsCookieStatus STATUS_UNKNOWN=0;
+    const nsCookieStatus STATUS_ACCEPTED=1;
+    const nsCookieStatus STATUS_DOWNGRADED=2;
+    const nsCookieStatus STATUS_FLAGGED=3;
+    const nsCookieStatus STATUS_REJECTED=4;
+    readonly attribute nsCookieStatus status;
+
+    /**
+     * @DEPRECATED policy implementation will return POLICY_UNKNOWN in all cases.
+     */
+    const nsCookiePolicy POLICY_UNKNOWN=0;
+    const nsCookiePolicy POLICY_NONE=1;
+    const nsCookiePolicy POLICY_NO_CONSENT=2;
+    const nsCookiePolicy POLICY_IMPLICIT_CONSENT=3;
+    const nsCookiePolicy POLICY_EXPLICIT_CONSENT=4;
+    const nsCookiePolicy POLICY_NO_II=5;
+    readonly attribute nsCookiePolicy policy;
+
+    /**
+     * The origin attributes for this cookie
+     */
+    [implicit_jscontext]
+    readonly attribute jsval originAttributes;
+};
+
+/**
+ * nsICookie as later versions declare it.
+ */
+[builtinclass, scriptable, uuid(a28a200c-597b-4f91-8d94-bdd0b3d68631)]
+interface nsICookie153 : nsISupports {
     const uint32_t SAMESITE_NONE   = 0;
     const uint32_t SAMESITE_LAX    = 1;
     const uint32_t SAMESITE_STRICT = 2;
@@ -69,22 +147,22 @@ interface nsICookie : nsISupports {
     readonly attribute boolean isSecure;
 
     /**
-     * @DEPRECATED use nsICookie.expiry and nsICookie.isSession instead.
+     * @DEPRECATED use expiry153 and isSession instead.
      *
-     * expiration time in seconds since midnight (00:00:00), January 1, 1970 UTC.
+     * expiration time in milliseconds since midnight (00:00:00), January 1, 1970 UTC.
      * expires = 0 represents a session cookie.
      * expires = 1 represents an expiration time earlier than Jan 1, 1970.
      */
-    readonly attribute uint64_t expires;
+    readonly attribute uint64_t expires153;
 
     /**
      * the actual expiry time of the cookie, in milliseconds
      * since midnight (00:00:00), January 1, 1970 UTC.
      *
-     * this is distinct from nsICookie::expires, which
+     * this is distinct from expires153, which
      * has different and obsolete semantics.
      */
-    readonly attribute int64_t expiry;
+    readonly attribute int64_t expiry153;
 
     /**
      * The origin attributes for this cookie
@@ -164,7 +242,7 @@ interface nsICookie : nsISupports {
     /**
      * Bitmap of schemes.
      */
-    readonly attribute nsICookie_schemeType schemeMap;
+    readonly attribute nsICookie153_schemeType schemeMap;
 
     /**
      * true if the cookie's OriginAttributes PartitionKey is NOT empty

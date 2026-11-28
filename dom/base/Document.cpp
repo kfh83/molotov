@@ -6,6 +6,7 @@
  * Base class for all our document implementations.
  */
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/Document.h"
 
 #include <inttypes.h>
@@ -361,6 +362,7 @@
 #include "nsICookieJarSettings.h"
 #include "nsICookieService.h"
 #include "nsIDNSService.h"
+#include "nsIDOMDocument.h"
 #include "nsIDOMXULCommandDispatcher.h"
 #include "nsIDocShell.h"
 #include "nsIDocShellTreeItem.h"
@@ -733,18 +735,18 @@ size_t IdentifierMapEntry::SizeOfExcludingThis(
   return mKey.mString.SizeOfExcludingThisIfUnshared(aMallocSizeOf);
 }
 
-class OnloadBlocker final : public nsIRequest {
+class OnloadBlocker final : public nsIRequest, public nsIRequest153 {
  public:
   OnloadBlocker() = default;
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
 
  private:
   ~OnloadBlocker() = default;
 };
 
-NS_IMPL_ISUPPORTS(OnloadBlocker, nsIRequest)
+NS_IMPL_ISUPPORTS(OnloadBlocker, nsIRequest, nsIRequest153)
 
 NS_IMETHODIMP
 OnloadBlocker::GetName(nsACString& aResult) {
@@ -799,12 +801,12 @@ OnloadBlocker::GetLoadFlags(nsLoadFlags* aLoadFlags) {
 }
 
 NS_IMETHODIMP
-OnloadBlocker::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+OnloadBlocker::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-OnloadBlocker::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+OnloadBlocker::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -1007,7 +1009,8 @@ nsresult ExternalResourceMap::AddExternalResource(nsIURI* aURI,
   return rv;
 }
 
-NS_IMPL_ISUPPORTS(ExternalResourceMap::PendingLoad, nsIStreamListener,
+NS_IMPL_ISUPPORTS(ExternalResourceMap::PendingLoad, nsIStreamListener153,
+                  nsIRequestObserver153, nsIStreamListener,
                   nsIRequestObserver)
 
 NS_IMETHODIMP
@@ -1033,7 +1036,7 @@ ExternalResourceMap::PendingLoad::OnStartRequest(nsIRequest* aRequest) {
     return rv2;
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mTargetListener;
+  nsCOMPtr<nsIStreamListener153> listener = mTargetListener;
   return listener->OnStartRequest(aRequest);
 }
 
@@ -1081,11 +1084,12 @@ nsresult ExternalResourceMap::PendingLoad::SetupViewer(
   NS_ENSURE_TRUE(docLoaderFactory, NS_ERROR_NOT_AVAILABLE);
 
   nsCOMPtr<nsIDocumentViewer> viewer;
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener> docListener;
   nsresult rv = docLoaderFactory->CreateInstance(
       "external-resource", chan, newLoadGroup, type, nullptr, nullptr,
-      getter_AddRefs(listener), getter_AddRefs(viewer));
+      getter_AddRefs(docListener), getter_AddRefs(viewer));
   NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIStreamListener153> listener = NS_StreamListener153(docListener);
   NS_ENSURE_TRUE(viewer, NS_ERROR_UNEXPECTED);
 
   nsCOMPtr<nsIParser> parser = do_QueryInterface(listener);
@@ -1117,7 +1121,7 @@ ExternalResourceMap::PendingLoad::OnDataAvailable(nsIRequest* aRequest,
   if (mDisplayDocument->ExternalResourceMap().HaveShutDown()) {
     return NS_BINDING_ABORTED;
   }
-  nsCOMPtr<nsIStreamListener> listener = mTargetListener;
+  nsCOMPtr<nsIStreamListener153> listener = mTargetListener;
   return listener->OnDataAvailable(aRequest, aStream, aOffset, aCount);
 }
 
@@ -1126,7 +1130,7 @@ ExternalResourceMap::PendingLoad::OnStopRequest(nsIRequest* aRequest,
                                                 nsresult aStatus) {
   // mTargetListener might be null if SetupViewer or AddExternalResource failed
   if (mTargetListener) {
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     mTargetListener.swap(listener);
     return listener->OnStopRequest(aRequest, aStatus);
   }
@@ -1146,13 +1150,13 @@ nsresult ExternalResourceMap::PendingLoad::StartLoad(
   nsresult rv = NS_OK;
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), aURI, aRequestingNode,
-                     nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+                     nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
                      nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE,
                      nullptr,  // aPerformanceStorage
                      loadGroup);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(channel));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(channel));
   if (httpChannel) {
     rv = httpChannel->SetReferrerInfo(aReferrerInfo);
     (void)NS_WARN_IF(NS_FAILED(rv));
@@ -1161,7 +1165,7 @@ nsresult ExternalResourceMap::PendingLoad::StartLoad(
   mURI = aURI;
 
   if (nsContentUtils::IsSafeToRunScript()) {
-    return channel->AsyncOpen(this);
+    return NS_AsyncOpen153(channel, this);
   }
 
   nsContentUtils::AddScriptRunner(NS_NewRunnableFunction(
@@ -1169,7 +1173,7 @@ nsresult ExternalResourceMap::PendingLoad::StartLoad(
       [self = RefPtr{this}, channel]() MOZ_CAN_RUN_SCRIPT_BOUNDARY_LAMBDA {
         ExternalResourceMap& map =
             self->mDisplayDocument->ExternalResourceMap();
-        if (map.HaveShutDown() || NS_SUCCEEDED(channel->AsyncOpen(self))) {
+        if (map.HaveShutDown() || NS_SUCCEEDED(NS_AsyncOpen153(channel, self))) {
           return;
         }
         // Same handling as for a synchronous AsyncOpen failure in
@@ -1190,7 +1194,7 @@ NS_IMPL_ISUPPORTS(ExternalResourceMap::LoadgroupCallbacks,
   NS_IMPL_ISUPPORTS(ExternalResourceMap::LoadgroupCallbacks::_i##Shim, _i)
 
 IMPL_SHIM(nsILoadContext)
-IMPL_SHIM(nsIProgressEventSink)
+IMPL_SHIM(nsIProgressEventSink153)
 IMPL_SHIM(nsIChannelEventSink)
 
 #undef IMPL_SHIM
@@ -1221,7 +1225,7 @@ ExternalResourceMap::LoadgroupCallbacks::GetInterface(const nsIID& aIID,
   *aSink = nullptr;
 
   TRY_SHIM(nsILoadContext);
-  TRY_SHIM(nsIProgressEventSink);
+  TRY_SHIM(nsIProgressEventSink153);
   TRY_SHIM(nsIChannelEventSink);
 
   return NS_NOINTERFACE;
@@ -1447,7 +1451,7 @@ Document::Document(const char* aContentType,
       mInSyncOperationCount(0),
       mBlockDOMContentLoaded(0),
       mUpdateNestLevel(0),
-      mHttpsOnlyStatus(nsILoadInfo::HTTPS_ONLY_UNINITIALIZED),
+      mHttpsOnlyStatus(nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED),
       mViewportType(Unknown),
       mViewportFit(ViewportFitType::Auto),
       mInteractiveWidgetMode(
@@ -1502,7 +1506,7 @@ static bool IsAboutErrorPage(nsGlobalWindowInner* aWin, const char* aSpec) {
   }
   // getSpec is an expensive operation, hence we first check the scheme
   // to see if the caller is actually an about: page.
-  if (!uri->SchemeIs("about")) {
+  if (!NS_URISchemeIs(uri, "about")) {
     return false;
   }
 
@@ -1624,7 +1628,9 @@ void Document::GetNetErrorInfo(NetErrorInfo& aInfo, ErrorResult& aRv) {
   }
 
   nsCOMPtr<nsITransportSecurityInfo> tsi;
-  rv = mFailedChannel->GetSecurityInfo(getter_AddRefs(tsi));
+  nsCOMPtr<nsIChannel153> failedChannel153 = do_QueryInterface(mFailedChannel);
+  rv = failedChannel153 ? failedChannel153->GetSecurityInfo(getter_AddRefs(tsi))
+       : NS_ERROR_NO_INTERFACE;
   if (NS_WARN_IF(NS_FAILED(rv))) {
     aRv.Throw(rv);
     return;
@@ -1689,7 +1695,7 @@ bool Document::CallerIsSystemPrincipalOrWebCompatAddon(JSContext* aCx,
 }
 
 bool Document::IsErrorPage() const {
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel ? mChannel->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo = mChannel ? NS_ChannelLoadInfo(mChannel) : nullptr;
   return loadInfo && loadInfo->GetLoadErrorPage();
 }
 
@@ -1702,7 +1708,9 @@ void Document::GetFailedCertSecurityInfo(FailedCertSecurityInfo& aInfo,
   }
 
   nsCOMPtr<nsITransportSecurityInfo> tsi;
-  rv = mFailedChannel->GetSecurityInfo(getter_AddRefs(tsi));
+  nsCOMPtr<nsIChannel153> failedChannel153 = do_QueryInterface(mFailedChannel);
+  rv = failedChannel153 ? failedChannel153->GetSecurityInfo(getter_AddRefs(tsi))
+       : NS_ERROR_NO_INTERFACE;
   if (NS_WARN_IF(NS_FAILED(rv))) {
     aRv.Throw(rv);
     return;
@@ -2111,19 +2119,19 @@ void Document::AccumulatePageLoadTelemetry() {
     return;
   }
 
-  nsCOMPtr<nsITimedChannel> timedChannel(do_QueryInterface(GetChannel()));
+  nsCOMPtr<nsITimedChannel153> timedChannel(do_QueryInterface(GetChannel()));
   if (!timedChannel) {
     return;
   }
 
   bool isCacheHit = false;
-  if (nsCOMPtr<nsICacheInfoChannel> cacheInfoChannel =
+  if (nsCOMPtr<nsICacheInfoChannel153> cacheInfoChannel =
           do_QueryInterface(GetChannel())) {
-    nsICacheInfoChannel::CacheDisposition disposition =
-        nsICacheInfoChannel::kCacheUnknown;
+    nsICacheInfoChannel153::CacheDisposition disposition =
+        nsICacheInfoChannel153::kCacheUnknown;
     if (NS_SUCCEEDED(cacheInfoChannel->GetCacheDisposition(&disposition))) {
       mPageloadEventData.set_cacheDisposition(disposition);
-      isCacheHit = disposition == nsICacheInfoChannel::kCacheHit;
+      isCacheHit = disposition == nsICacheInfoChannel153::kCacheHit;
     }
   }
 
@@ -2190,13 +2198,13 @@ void Document::AccumulatePageLoadTelemetry() {
 
   nsAutoCString dnsKey("Native");
   nsAutoCString earlyHintKey;
-  nsCOMPtr<nsIHttpChannelInternal> httpChannel =
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannel =
       do_QueryInterface(GetChannel());
   if (httpChannel) {
     bool resolvedByTRR = false;
     (void)httpChannel->GetIsResolvedByTRR(&resolvedByTRR);
     if (resolvedByTRR) {
-      if (nsCOMPtr<nsIDNSService> dns =
+      if (nsCOMPtr<nsIDNSService153> dns =
               do_GetService(NS_DNSSERVICE_CONTRACTID)) {
         dns->GetTRRDomainKey(dnsKey);
       } else {
@@ -2432,6 +2440,11 @@ NS_INTERFACE_TABLE_HEAD(Document)
     NS_INTERFACE_TABLE_ENTRY(Document, nsISupportsWeakReference)
   NS_INTERFACE_TABLE_END
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(Document)
+  NS_INTERFACE_MAP_ENTRY_NSIDOMNODE_FROM_NSINODE
+  // Firefox 52's nsIDOMDocument, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsIDOMDocument)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+  else
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(Document)
@@ -2975,10 +2988,10 @@ void Document::ResetToURI(nsIURI* aURI, nsILoadGroup* aLoadGroup,
     if (IsContentDocument()) {
       // Inform the associated request context about this load start so
       // any of its internal load progress flags gets reset.
-      nsCOMPtr<nsIRequestContextService> rcsvc =
+      nsCOMPtr<nsIRequestContextService153> rcsvc =
           net::RequestContextService::GetOrCreate();
       if (rcsvc) {
-        nsCOMPtr<nsIRequestContext> rc;
+        nsCOMPtr<nsIRequestContext153> rc;
         rcsvc->GetRequestContextFromLoadGroup(aLoadGroup, getter_AddRefs(rc));
         if (rc) {
           rc->BeginLoad();
@@ -3376,7 +3389,7 @@ static void WarnIfSandboxIneffective(nsIDocShell* aDocShell,
 }
 
 bool Document::IsSynthesized() {
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel ? mChannel->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo = mChannel ? NS_ChannelLoadInfo(mChannel) : nullptr;
   return loadInfo && loadInfo->GetServiceWorkerTaintingSynthesized();
 }
 
@@ -3387,11 +3400,11 @@ bool Document::IsCallerChromeOrAddon(JSContext* aCx, JSObject* aObject) {
                        principal->GetIsAddonOrExpandedAddonPrincipal());
 }
 
-static void CheckIsBadPolicy(nsILoadInfo::CrossOriginOpenerPolicy aPolicy,
+static void CheckIsBadPolicy(nsILoadInfo153::CrossOriginOpenerPolicy aPolicy,
                              BrowsingContext* aContext, nsIChannel* aChannel) {
 #if defined(EARLY_BETA_OR_EARLIER)
   auto requireCORP =
-      nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
+      nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
 
   if (aContext->GetOpenerPolicy() == aPolicy ||
       (aContext->GetOpenerPolicy() != requireCORP && aPolicy != requireCORP)) {
@@ -3420,7 +3433,7 @@ static void CheckIsBadPolicy(nsILoadInfo::CrossOriginOpenerPolicy aPolicy,
 #endif  // defined(EARLY_BETA_OR_EARLIER)
 }
 
-void Document::ApplyCspFromLoadInfo(nsILoadInfo* aLoadInfo) {
+void Document::ApplyCspFromLoadInfo(nsILoadInfo153* aLoadInfo) {
   // The CSP directives upgrade-insecure-requests as well as
   // block-all-mixed-content not only apply to the toplevel document,
   // but also to nested documents. The loadInfo of a subdocument
@@ -3504,14 +3517,17 @@ nsresult Document::StartDocumentLoad(const char* aCommand, nsIChannel* aChannel,
     nsLoadFlags loadFlags;
     mChannel->GetLoadFlags(&loadFlags);
     bool isDocument = false;
-    mChannel->GetIsDocument(&isDocument);
-    if (loadFlags & nsIRequest::LOAD_DOCUMENT_NEEDS_COOKIE && isDocument &&
+    NS_GetIsDocumentChannel(mChannel, &isDocument);
+    if (loadFlags & nsIRequest153::LOAD_DOCUMENT_NEEDS_COOKIE && isDocument &&
         IsSynthesized() && XRE_IsContentProcess()) {
       ContentChild::UpdateCookieStatus(mChannel);
     }
 
     // Store the security info for future use.
-    mChannel->GetSecurityInfo(getter_AddRefs(mSecurityInfo));
+    nsCOMPtr<nsIChannel153> channel153 = do_QueryInterface(mChannel);
+    if (channel153) {
+      channel153->GetSecurityInfo(getter_AddRefs(mSecurityInfo));
+    }
   }
 
   // If this document is being loaded by a docshell, copy its sandbox flags
@@ -3520,7 +3536,7 @@ nsresult Document::StartDocumentLoad(const char* aCommand, nsIChannel* aChannel,
   nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aContainer);
 
   // If this is an error page, don't inherit sandbox flags
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   if (!IsTopLevelContentDocument()) {
     SetAncestorOriginsList(
@@ -3542,9 +3558,9 @@ nsresult Document::StartDocumentLoad(const char* aCommand, nsIChannel* aChannel,
   }
 
   // Set the opener policy for the top level content document.
-  nsCOMPtr<nsIHttpChannelInternal> httpChan = do_QueryInterface(mChannel);
-  nsILoadInfo::CrossOriginOpenerPolicy policy =
-      nsILoadInfo::OPENER_POLICY_UNSAFE_NONE;
+  nsCOMPtr<nsIHttpChannelInternal153> httpChan = do_QueryInterface(mChannel);
+  nsILoadInfo153::CrossOriginOpenerPolicy policy =
+      nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE;
   if (IsTopLevelContentDocument() && httpChan &&
       NS_SUCCEEDED(httpChan->GetCrossOriginOpenerPolicy(&policy)) && docShell &&
       docShell->GetBrowsingContext()) {
@@ -3736,7 +3752,7 @@ void Document::ApplySettingsFromCSP(bool aSpeculative) {
 nsresult Document::InitPolicyContainer(nsIChannel* aChannel) {
   bool shouldInherit = CSP_ShouldResponseInheritCSP(aChannel);
   if (shouldInherit) {
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     nsCOMPtr<nsIPolicyContainer> policyContainer =
         loadInfo->GetPolicyContainerToInherit();
     mPolicyContainer = PolicyContainer::Cast(policyContainer);
@@ -3749,9 +3765,9 @@ nsresult Document::InitPolicyContainer(nsIChannel* aChannel) {
   // Propagate the document's IP address space to the policy container so that
   // workers inheriting this container can perform Local Network Access checks
   // (workers don't have a browsing context to read this from).
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
-  nsILoadInfo::IPAddressSpace ipAddressSpace = loadInfo->GetIpAddressSpace();
-  if (ipAddressSpace != nsILoadInfo::Unknown) {
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
+  nsILoadInfo153::IPAddressSpace ipAddressSpace = loadInfo->GetIpAddressSpace();
+  if (ipAddressSpace != nsILoadInfo153::Unknown) {
     mPolicyContainer->SetIPAddressSpace(ipAddressSpace);
   }
 
@@ -3783,7 +3799,7 @@ nsresult Document::InitCSP(nsIChannel* aChannel) {
 
   // If this is an image, no need to set a CSP. Otherwise SVG images
   // served with a CSP might block internally applied inline styles.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (loadInfo->GetExternalContentPolicyType() ==
           ExtContentPolicy::TYPE_IMAGE ||
       loadInfo->GetExternalContentPolicyType() ==
@@ -3817,7 +3833,7 @@ nsresult Document::InitCSP(nsIChannel* aChannel) {
 
   nsCOMPtr<nsIPrincipal> principal = NodePrincipal();
   if ((principal->IsSystemPrincipal() ||
-       (mDocumentURI && mDocumentURI->SchemeIs("chrome"))) &&
+       (mDocumentURI && NS_URISchemeIs(mDocumentURI, "chrome"))) &&
       StaticPrefs::security_chrome_baseline_csp_enabled()) {
     nsAutoCString spec;
     if (mDocumentURI) {
@@ -4113,7 +4129,7 @@ Element* GetEmbedderElementFrom(BrowsingContext* aBrowsingContext) {
 }
 
 nsresult Document::InitFeaturePolicy(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (Element* embedderElement = GetEmbedderElementFrom(GetBrowsingContext())) {
     InitFeaturePolicy(AsVariant(embedderElement));
   } else if (Maybe<FeaturePolicyInfo> featurePolicyContainer =
@@ -4203,7 +4219,9 @@ nsresult Document::InitReferrerInfo(nsIChannel* aChannel) {
     return NS_OK;
   }
 
-  if (nsCOMPtr<nsIReferrerInfo> referrerInfo = httpChannel->GetReferrerInfo()) {
+  nsCOMPtr<nsIHttpChannel153> httpChannel153 = do_QueryInterface(httpChannel);
+  if (nsCOMPtr<nsIReferrerInfo> referrerInfo =
+          httpChannel153->GetReferrerInfo()) {
     SetReferrerInfo(referrerInfo);
     mRequestReferrerPolicy = referrerInfo->ReferrerPolicy();
   }
@@ -4226,14 +4244,15 @@ nsresult Document::InitCOEP(nsIChannel* aChannel) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIHttpChannelInternal> intChannel = do_QueryInterface(httpChannel);
+  nsCOMPtr<nsIHttpChannelInternal153> intChannel =
+      do_QueryInterface(httpChannel);
 
   if (!intChannel) {
     return NS_OK;
   }
 
-  nsILoadInfo::CrossOriginEmbedderPolicy policy =
-      nsILoadInfo::EMBEDDER_POLICY_NULL;
+  nsILoadInfo153::CrossOriginEmbedderPolicy policy =
+      nsILoadInfo153::EMBEDDER_POLICY_NULL;
   if (NS_SUCCEEDED(intChannel->GetResponseEmbedderPolicy(
           mTrials.IsEnabled(OriginTrial::CoepCredentialless), &policy))) {
     mEmbedderPolicy = Some(policy);
@@ -6845,14 +6864,14 @@ void Document::GetCookie(nsAString& aCookie, ErrorResult& aRv) {
       currentTimeInUsec / PR_USEC_PER_MSEC;
 
   // not having a cookie service isn't an error
-  nsCOMPtr<nsICookieService> service =
+  nsCOMPtr<nsICookieService153> service =
       do_GetService(NS_COOKIESERVICE_CONTRACTID);
   if (!service) {
     return;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo =
-      GetChannel() ? GetChannel()->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo =
+      GetChannel() ? NS_ChannelLoadInfo(GetChannel()) : nullptr;
   bool on3pcbException = loadInfo && loadInfo->GetIsOn3PCBExceptionList();
 
   bool hasBothPartitionedAndUnpartitioned =
@@ -6992,7 +7011,7 @@ void Document::SetCookie(const nsAString& aCookieString, ErrorResult& aRv) {
   }
 
   // not having a cookie service isn't an error
-  nsCOMPtr<nsICookieService> service =
+  nsCOMPtr<nsICookieService153> service =
       do_GetService(NS_COOKIESERVICE_CONTRACTID);
   if (!service) {
     return;
@@ -7048,8 +7067,8 @@ void Document::SetCookie(const nsAString& aCookieString, ErrorResult& aRv) {
                                              nullptr, &thirdParty);
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo =
-      GetChannel() ? GetChannel()->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo =
+      GetChannel() ? NS_ChannelLoadInfo(GetChannel()) : nullptr;
   bool on3pcbException = loadInfo && loadInfo->GetIsOn3PCBExceptionList();
 
   if (thirdParty &&
@@ -12090,7 +12109,7 @@ bool Document::CanSavePresentation(nsIRequest* aNewRequest,
         // Favicon loads don't need to block caching.
         nsCOMPtr<nsIChannel> channel = do_QueryInterface(request);
         if (channel) {
-          nsCOMPtr<nsILoadInfo> li = channel->LoadInfo();
+          nsCOMPtr<nsILoadInfo153> li = NS_ChannelLoadInfo(channel);
           if (li->InternalContentPolicyType() ==
               nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON) {
             continue;
@@ -13220,7 +13239,7 @@ void Document::MaybePreconnect(nsIURI* aOrigURI, mozilla::CORSMode aCORSMode) {
     return;
   }
 
-  nsCOMPtr<nsISpeculativeConnect> speculator =
+  nsCOMPtr<nsISpeculativeConnect153> speculator =
       mozilla::components::IO::Service();
   if (!speculator) {
     return;
@@ -13352,8 +13371,9 @@ bool Document::IsDocumentRightToLeft() {
     }
   }
 
-  if (!mDocumentURI->SchemeIs("chrome") && !mDocumentURI->SchemeIs("about") &&
-      !mDocumentURI->SchemeIs("resource")) {
+  if (!NS_URISchemeIs(mDocumentURI, "chrome") &&
+      !NS_URISchemeIs(mDocumentURI, "about") &&
+      !NS_URISchemeIs(mDocumentURI, "resource")) {
     return false;
   }
 
@@ -13488,7 +13508,7 @@ bool Document::CanRewriteURL(nsIURI* aTargetURL, bool aReportErrors) const {
   nsAutoCString scheme;
   nsresult rv = mDocumentURI->GetScheme(scheme);
   NS_ENSURE_SUCCESS(rv, false);
-  if (!aTargetURL || !aTargetURL->SchemeIs(scheme.get())) {
+  if (!aTargetURL || !NS_URISchemeIs(aTargetURL, scheme.get())) {
     return false;
   }
 
@@ -17830,7 +17850,7 @@ void Document::ReportLCP() {
     return;
   }
 
-  nsCOMPtr<nsITimedChannel> timedChannel(do_QueryInterface(GetChannel()));
+  nsCOMPtr<nsITimedChannel153> timedChannel(do_QueryInterface(GetChannel()));
   if (!timedChannel) {
     return;
   }
@@ -18000,7 +18020,7 @@ bool Document::RecomputeResistFingerprinting(bool aForceRefreshRTPCallerType) {
     mShouldResistFingerprinting = nsContentUtils::ShouldResistFingerprinting(
         mChannel, RFPTarget::IsAlwaysEnabledForPrecompute);
 
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     mOverriddenFingerprintingSettings =
         loadInfo->GetOverriddenFingerprintingSettings();
   } else {
@@ -18710,7 +18730,7 @@ void Document::SetUserHasInteracted() {
   mUserHasInteracted = true;
 
   if (mChannel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     loadInfo->SetDocumentHasUserInteracted(true);
   }
   // Tell the parent process about user interaction
@@ -18838,7 +18858,7 @@ bool Document::ConsumeTextDirectiveUserActivation() {
   if (!mChannel) {
     return false;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   if (!loadInfo) {
     return false;
   }
@@ -19643,9 +19663,9 @@ nsresult Document::HasStorageAccessSync(bool& aHasStorageAccess) {
   bool isThirdPartyDocument = AntiTrackingUtils::IsThirdPartyDocument(this);
   bool isOnThirdPartySkipList = false;
   if (mChannel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     isOnThirdPartySkipList = loadInfo->GetStoragePermission() ==
-                             nsILoadInfo::StoragePermissionAllowListed;
+                             nsILoadInfo153::StoragePermissionAllowListed;
   }
   bool isThirdPartyTracker =
       nsContentUtils::IsThirdPartyTrackingResourceWindow(inner);
@@ -19967,9 +19987,9 @@ already_AddRefed<mozilla::dom::Promise> Document::RequestStorageAccess(
   bool isThirdPartyDocument = AntiTrackingUtils::IsThirdPartyDocument(this);
   bool isOnThirdPartySkipList = false;
   if (mChannel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     isOnThirdPartySkipList = loadInfo->GetStoragePermission() ==
-                             nsILoadInfo::StoragePermissionAllowListed;
+                             nsILoadInfo153::StoragePermissionAllowListed;
   }
   bool isThirdPartyTracker =
       nsContentUtils::IsThirdPartyTrackingResourceWindow(inner);
@@ -20040,7 +20060,7 @@ already_AddRefed<mozilla::dom::Promise> Document::RequestStorageAccess(
   // set the in-memory UsingStorageAccess flag so hasStorageAccess() returns
   // true after this call.
   if (mChannel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     if (!loadInfo->GetIsThirdPartyContextToTopWindow()) {
       inner->SaveStorageAccessPermissionGranted()->Then(
           GetCurrentSerialEventTarget(), __func__,
@@ -20633,18 +20653,18 @@ bool Document::UsingStorageAccess() {
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
-  nsILoadInfo::StoragePermissionState storageAccess =
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
+  nsILoadInfo153::StoragePermissionState storageAccess =
       loadInfo->GetStoragePermission();
-  return storageAccess == nsILoadInfo::HasStoragePermission ||
-         storageAccess == nsILoadInfo::StoragePermissionAllowListed;
+  return storageAccess == nsILoadInfo153::HasStoragePermission ||
+         storageAccess == nsILoadInfo153::StoragePermissionAllowListed;
 }
 
 bool Document::IsOn3PCBExceptionList() const {
   if (!mChannel) {
     return false;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
 
   return loadInfo->GetIsOn3PCBExceptionList();
 }
@@ -20658,9 +20678,9 @@ bool Document::HasStorageAccessPermissionGrantedByAllowList() {
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   return loadInfo->GetStoragePermission() ==
-         nsILoadInfo::StoragePermissionAllowListed;
+         nsILoadInfo153::StoragePermissionAllowListed;
 }
 
 bool Document::InAndroidPipMode() const {
@@ -20791,7 +20811,10 @@ void Document::BeginInitialAboutBlankLoadCompleting(nsIChannel* aChannel) {
   }
   mInitialAboutBlankLoadCompleting = true;
   mChannel = aChannel;
-  mChannel->GetSecurityInfo(getter_AddRefs(mSecurityInfo));
+  nsCOMPtr<nsIChannel153> channel153 = do_QueryInterface(mChannel);
+  if (channel153) {
+    channel153->GetSecurityInfo(getter_AddRefs(mSecurityInfo));
+  }
 
   // This is the condition under which we would usually set
   // mMaybeServiceWorkerControlled in SetScriptGlobalObject.

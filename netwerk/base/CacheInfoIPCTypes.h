@@ -12,11 +12,11 @@
 namespace IPC {
 
 template <>
-struct ParamTraits<nsICacheInfoChannel::PreferredAlternativeDataDeliveryType>
+struct ParamTraits<nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType>
     : public ContiguousEnumSerializerInclusive<
-          nsICacheInfoChannel::PreferredAlternativeDataDeliveryType,
-          nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::NONE,
-          nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::
+          nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType,
+          nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::NONE,
+          nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::
               SERIALIZE> {};
 
 }  // namespace IPC

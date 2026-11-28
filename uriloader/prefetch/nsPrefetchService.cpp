@@ -139,7 +139,7 @@ nsresult nsPrefetchNode::OpenChannel() {
     // A prefetch request's initiator is "prefetch", so it sends the document
     // Accept header regardless of destination.
     // https://fetch.spec.whatwg.org/#fetching (step 12.2)
-    nsCOMPtr<nsIHttpProtocolHandler> httpHandler(
+    nsCOMPtr<nsIHttpProtocolHandler153> httpHandler(
         do_GetService(NS_NETWORK_PROTOCOL_CONTRACTID_PREFIX "http"));
     if (httpHandler) {
       nsAutoCString documentAcceptHeader;
@@ -197,7 +197,7 @@ nsPrefetchNode::OnStartRequest(nsIRequest* aRequest) {
 
   // if the load is cross origin without CORS, or the CORS access is rejected,
   // always fire load event to avoid leaking site information.
-  nsCOMPtr<nsILoadInfo> loadInfo = httpChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(httpChannel);
   mShouldFireLoadEvent =
       loadInfo->GetTainting() == LoadTainting::Opaque ||
       (loadInfo->GetTainting() == LoadTainting::CORS &&

@@ -713,8 +713,9 @@ nsSocketTransport::nsSocketTransport()
       mOutput(new nsSocketOutputStream(this)) {
   SOCKET_LOG(("creating nsSocketTransport @%p\n", this));
 
-  mTimeouts[TIMEOUT_CONNECT] = UINT16_MAX;     // no timeout
-  mTimeouts[TIMEOUT_READ_WRITE] = UINT16_MAX;  // no timeout
+  mTimeouts[nsISocketTransport153::TIMEOUT_CONNECT] = UINT16_MAX;  // no timeout
+  mTimeouts[nsISocketTransport153::TIMEOUT_READ_WRITE] =
+      UINT16_MAX;  // no timeout
 }
 
 nsSocketTransport::~nsSocketTransport() {
@@ -740,7 +741,7 @@ nsresult nsSocketTransport::Init(const nsTArray<nsCString>& types,
     bool resolvedByTRR;
     mDNSRecord->IsTRR(&resolvedByTRR);
     mResolvedByTRR = resolvedByTRR;
-    nsIRequest::TRRMode effectiveTRRMode;
+    nsIRequest153::TRRMode effectiveTRRMode;
     mDNSRecord->GetEffectiveTRRMode(&effectiveTRRMode);
     mEffectiveTRRMode = effectiveTRRMode;
     nsITRRSkipReason::value trrSkipReason;
@@ -898,7 +899,7 @@ nsresult nsSocketTransport::InitWithConnectedSocket(PRFileDesc* fd,
     mFD = fd;
     mFDref = 1;
     mFDconnected = true;
-    mPollTimeout = mTimeouts[TIMEOUT_READ_WRITE];
+    mPollTimeout = mTimeouts[nsISocketTransport153::TIMEOUT_READ_WRITE];
   }
 
   // make sure new socket is non-blocking
@@ -960,7 +961,10 @@ void nsSocketTransport::SendStatus(nsresult status) {
     }
   }
   if (sink) {
-    sink->OnTransportStatus(this, status, progress, -1);
+    // C++ consumers hold the 153 interface and compare the transport they
+    // get here against it, so hand out the nsITransport of that path.
+    sink->OnTransportStatus(static_cast<nsISocketTransport153*>(this), status,
+                            progress, -1);
   }
 }
 
@@ -969,7 +973,8 @@ nsresult nsSocketTransport::ResolveHost() {
       "nsSocketTransport::ResolveHost [this=%p %s:%d%s] "
       "mProxyTransparentResolvesHost=%d\n",
       this, SocketHost().get(), SocketPort(),
-      mConnectionFlags & nsSocketTransport::BYPASS_CACHE ? " bypass cache" : "",
+      mConnectionFlags & nsISocketTransport153::BYPASS_CACHE ? " bypass cache"
+                                                              : "",
       mProxyTransparentResolvesHost));
   MOZ_ASSERT(OnSocketThread(), "not on socket thread");
 
@@ -1011,7 +1016,7 @@ nsresult nsSocketTransport::ResolveHost() {
     return PostEvent(MSG_DNS_LOOKUP_COMPLETE, NS_OK, nullptr);
   }
 
-  nsCOMPtr<nsIDNSService> dns = nullptr;
+  nsCOMPtr<nsIDNSService153> dns = nullptr;
   auto initTask = [&dns]() { dns = do_GetService(kDNSServiceCID); };
   if (!NS_IsMainThread()) {
     // Forward to the main thread synchronously.
@@ -1033,38 +1038,38 @@ nsresult nsSocketTransport::ResolveHost() {
 
   mResolving = true;
 
-  nsIDNSService::DNSFlags dnsFlags = nsIDNSService::RESOLVE_DEFAULT_FLAGS;
-  if (mConnectionFlags & nsSocketTransport::BYPASS_CACHE) {
-    dnsFlags = nsIDNSService::RESOLVE_BYPASS_CACHE;
+  nsIDNSService153::DNSFlags dnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
+  if (mConnectionFlags & nsISocketTransport153::BYPASS_CACHE) {
+    dnsFlags = nsIDNSService153::RESOLVE_BYPASS_CACHE;
   }
-  if (mConnectionFlags & nsSocketTransport::REFRESH_CACHE) {
-    dnsFlags = nsIDNSService::RESOLVE_REFRESH_CACHE;
+  if (mConnectionFlags & nsISocketTransport153::REFRESH_CACHE) {
+    dnsFlags = nsIDNSService153::RESOLVE_REFRESH_CACHE;
   }
-  if (mConnectionFlags & nsSocketTransport::DISABLE_IPV6) {
-    dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV6;
+  if (mConnectionFlags & nsISocketTransport153::DISABLE_IPV6) {
+    dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV6;
   }
-  if (mConnectionFlags & nsSocketTransport::DISABLE_IPV4) {
-    dnsFlags |= nsIDNSService::RESOLVE_DISABLE_IPV4;
+  if (mConnectionFlags & nsISocketTransport153::DISABLE_IPV4) {
+    dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_IPV4;
   }
-  if (mConnectionFlags & nsSocketTransport::DISABLE_TRR) {
-    dnsFlags |= nsIDNSService::RESOLVE_DISABLE_TRR;
-  }
-
-  if (mConnectionFlags & nsSocketTransport::USE_IP_HINT_ADDRESS) {
-    dnsFlags |= nsIDNSService::RESOLVE_IP_HINT;
+  if (mConnectionFlags & nsISocketTransport153::DISABLE_TRR) {
+    dnsFlags |= nsIDNSService153::RESOLVE_DISABLE_TRR;
   }
 
-  dnsFlags |= nsIDNSService::GetFlagsFromTRRMode(
-      nsISocketTransport::GetTRRModeFromFlags(mConnectionFlags));
+  if (mConnectionFlags & nsISocketTransport153::USE_IP_HINT_ADDRESS) {
+    dnsFlags |= nsIDNSService153::RESOLVE_IP_HINT;
+  }
+
+  dnsFlags |= nsIDNSService153::GetFlagsFromTRRMode(
+      nsISocketTransport153::GetTRRModeFromFlags(mConnectionFlags));
 
   // When we get here, we are not resolving using any configured proxy likely
   // because of individual proxy setting on the request or because the host is
   // excluded from proxying.  Hence, force resolution despite global proxy-DNS
   // configuration.
-  dnsFlags |= nsIDNSService::RESOLVE_IGNORE_SOCKS_DNS;
+  dnsFlags |= nsIDNSService153::RESOLVE_IGNORE_SOCKS_DNS;
 
-  NS_ASSERTION(!(dnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV6) ||
-                   !(dnsFlags & nsIDNSService::RESOLVE_DISABLE_IPV4),
+  NS_ASSERTION(!(dnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV6) ||
+                   !(dnsFlags & nsIDNSService153::RESOLVE_DISABLE_IPV4),
                "Setting both RESOLVE_DISABLE_IPV6 and RESOLVE_DISABLE_IPV4");
 
   SendStatus(NS_NET_STATUS_RESOLVING_HOST);
@@ -1074,7 +1079,7 @@ nsresult nsSocketTransport::ResolveHost() {
                 mOriginHost.get(), SocketHost().get()));
   }
   rv =
-      dns->AsyncResolveNative(SocketHost(), nsIDNSService::RESOLVE_TYPE_DEFAULT,
+      dns->AsyncResolveNative(SocketHost(), nsIDNSService153::RESOLVE_TYPE_DEFAULT,
                               dnsFlags, nullptr, this, mSocketTransportService,
                               mOriginAttributes, getter_AddRefs(mDNSRequest));
 
@@ -1113,40 +1118,40 @@ nsresult nsSocketTransport::BuildSocket(PRFileDesc*& fd, bool& proxyTransparent,
 
   uint32_t controlFlags = 0;
   if (mProxyTransparentResolvesHost) {
-    controlFlags |= nsISocketProvider::PROXY_RESOLVES_HOST;
+    controlFlags |= nsISocketProvider153::PROXY_RESOLVES_HOST;
   }
 
-  if (mConnectionFlags & nsISocketTransport::ANONYMOUS_CONNECT) {
-    controlFlags |= nsISocketProvider::ANONYMOUS_CONNECT;
+  if (mConnectionFlags & nsISocketTransport153::ANONYMOUS_CONNECT) {
+    controlFlags |= nsISocketProvider153::ANONYMOUS_CONNECT;
   }
 
-  if (mConnectionFlags & nsISocketTransport::NO_PERMANENT_STORAGE) {
-    controlFlags |= nsISocketProvider::NO_PERMANENT_STORAGE;
+  if (mConnectionFlags & nsISocketTransport153::NO_PERMANENT_STORAGE) {
+    controlFlags |= nsISocketProvider153::NO_PERMANENT_STORAGE;
   }
 
-  if (mConnectionFlags & nsISocketTransport::BE_CONSERVATIVE) {
-    controlFlags |= nsISocketProvider::BE_CONSERVATIVE;
+  if (mConnectionFlags & nsISocketTransport153::BE_CONSERVATIVE) {
+    controlFlags |= nsISocketProvider153::BE_CONSERVATIVE;
   }
 
-  if (mConnectionFlags & nsISocketTransport::DONT_TRY_ECH) {
-    controlFlags |= nsISocketProvider::DONT_TRY_ECH;
+  if (mConnectionFlags & nsISocketTransport153::DONT_TRY_ECH) {
+    controlFlags |= nsISocketProvider153::DONT_TRY_ECH;
   }
 
-  if (mConnectionFlags & nsISocketTransport::IS_RETRY) {
-    controlFlags |= nsISocketProvider::IS_RETRY;
+  if (mConnectionFlags & nsISocketTransport153::IS_RETRY) {
+    controlFlags |= nsISocketProvider153::IS_RETRY;
   }
 
   if (mConnectionFlags &
-      nsISocketTransport::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT) {
-    controlFlags |= nsISocketProvider::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
+      nsISocketTransport153::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT) {
+    controlFlags |= nsISocketProvider153::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
   }
 
-  if (mConnectionFlags & nsISocketTransport::IS_SPECULATIVE_CONNECTION) {
-    controlFlags |= nsISocketProvider::IS_SPECULATIVE_CONNECTION;
+  if (mConnectionFlags & nsISocketTransport153::IS_SPECULATIVE_CONNECTION) {
+    controlFlags |= nsISocketProvider153::IS_SPECULATIVE_CONNECTION;
   }
 
   if (mResolvedByTRR) {
-    controlFlags |= nsISocketProvider::USED_PRIVATE_DNS;
+    controlFlags |= nsISocketProvider153::USED_PRIVATE_DNS;
   }
 
   // by setting host to mOriginHost, instead of mHost we send the
@@ -1161,11 +1166,14 @@ nsresult nsSocketTransport::BuildSocket(PRFileDesc*& fd, bool& proxyTransparent,
 
   uint32_t i;
   for (i = 0; i < mTypes.Length(); ++i) {
-    nsCOMPtr<nsISocketProvider> provider;
+    nsCOMPtr<nsISocketProvider> provider52;
 
     SOCKET_LOG(("  pushing io layer [%u:%s]\n", i, mTypes[i].get()));
 
-    rv = spserv->GetSocketProvider(mTypes[i].get(), getter_AddRefs(provider));
+    rv = spserv->GetSocketProvider(mTypes[i].get(),
+                                   getter_AddRefs(provider52));
+    if (NS_FAILED(rv)) break;
+    nsCOMPtr<nsISocketProvider153> provider = do_QueryInterface(provider52, &rv);
     if (NS_FAILED(rv)) break;
 
     nsCOMPtr<nsITLSSocketControl> tlsSocketControl;
@@ -1337,7 +1345,7 @@ nsresult nsSocketTransport::InitiateSocket() {
 
   // Hosts/Proxy Hosts that are Local IP Literals should not be speculatively
   // connected - Bug 853423.
-  if (mConnectionFlags & nsISocketTransport::DISABLE_RFC1918 &&
+  if (mConnectionFlags & nsISocketTransport153::DISABLE_RFC1918 &&
       mNetAddr.IsIPAddrLocal()) {
     SOCKET_LOG(
         ("nsSocketTransport::InitiateSocket skipping "
@@ -1536,7 +1544,7 @@ nsresult nsSocketTransport::InitiateSocket() {
     mFD = fd;
     mFDref = 1;
     mFDconnected = false;
-    mPollTimeout = mTimeouts[TIMEOUT_CONNECT];
+    mPollTimeout = mTimeouts[nsISocketTransport153::TIMEOUT_CONNECT];
   }
 
   SOCKET_LOG(("  advancing to STATE_CONNECTING\n"));
@@ -1582,7 +1590,8 @@ nsresult nsSocketTransport::InitiateSocket() {
       echConfig = mEchConfig;
     }
     if (!echConfig.IsEmpty() &&
-        !(mConnectionFlags & (DONT_TRY_ECH | BE_CONSERVATIVE))) {
+        !(mConnectionFlags & (nsISocketTransport153::DONT_TRY_ECH |
+                              nsISocketTransport153::BE_CONSERVATIVE))) {
       SOCKET_LOG(("nsSocketTransport::InitiateSocket set echconfig."));
       rv = mTLSSocketControl->SetEchConfig(echConfig);
       if (NS_FAILED(rv)) {
@@ -1700,11 +1709,11 @@ bool nsSocketTransport::RecoverFromError() {
   if (mNetAddrIsSet && mNetAddr.raw.family == AF_LOCAL) return false;
 #endif
 
-  if ((mConnectionFlags & nsSocketTransport::USE_IP_HINT_ADDRESS) &&
+  if ((mConnectionFlags & nsISocketTransport153::USE_IP_HINT_ADDRESS) &&
       mCondition == NS_ERROR_UNKNOWN_HOST &&
       (mState == MSG_DNS_LOOKUP_COMPLETE || mState == MSG_ENSURE_CONNECT)) {
     SOCKET_LOG(("  try again without USE_IP_HINT_ADDRESS"));
-    mConnectionFlags &= ~nsSocketTransport::USE_IP_HINT_ADDRESS;
+    mConnectionFlags &= ~nsISocketTransport153::USE_IP_HINT_ADDRESS;
     mState = STATE_CLOSED;
     return NS_SUCCEEDED(PostEvent(MSG_ENSURE_CONNECT, NS_OK));
   }
@@ -1759,12 +1768,13 @@ bool nsSocketTransport::RecoverFromError() {
     }
   }
 
-  if (mConnectionFlags & RETRY_WITH_DIFFERENT_IP_FAMILY &&
+  if (mConnectionFlags & nsISocketTransport153::RETRY_WITH_DIFFERENT_IP_FAMILY &&
       mCondition == NS_ERROR_UNKNOWN_HOST && mState == STATE_RESOLVING &&
       !mProxyTransparentResolvesHost) {
     SOCKET_LOG(("  trying lookup again with opposite ip family\n"));
-    mConnectionFlags ^= (DISABLE_IPV6 | DISABLE_IPV4);
-    mConnectionFlags &= ~RETRY_WITH_DIFFERENT_IP_FAMILY;
+    mConnectionFlags ^= (nsISocketTransport153::DISABLE_IPV6 |
+                         nsISocketTransport153::DISABLE_IPV4);
+    mConnectionFlags &= ~nsISocketTransport153::RETRY_WITH_DIFFERENT_IP_FAMILY;
     // This will tell the consuming half-open to reset preference on the
     // connection entry
     mResetFamilyPreference = true;
@@ -1778,7 +1788,7 @@ bool nsSocketTransport::RecoverFromError() {
       bool resolvedByTRR;
       mDNSRecord->IsTRR(&resolvedByTRR);
       mResolvedByTRR = resolvedByTRR;
-      nsIRequest::TRRMode effectiveTRRMode;
+      nsIRequest153::TRRMode effectiveTRRMode;
       mDNSRecord->GetEffectiveTRRMode(&effectiveTRRMode);
       mEffectiveTRRMode = effectiveTRRMode;
       nsITRRSkipReason::value trrSkipReason;
@@ -1801,18 +1811,20 @@ bool nsSocketTransport::RecoverFromError() {
         SOCKET_LOG(("  TRR returned 0.0.0.0 and there are no other IPs"));
         mRetryDnsIfPossible = false;
       }
-    } else if (mConnectionFlags & RETRY_WITH_DIFFERENT_IP_FAMILY) {
+    } else if (mConnectionFlags &
+               nsISocketTransport153::RETRY_WITH_DIFFERENT_IP_FAMILY) {
       SOCKET_LOG(("  failed to connect, trying with opposite ip family\n"));
       // Drop state to closed.  This will trigger new round of DNS
       // resolving bellow.
       mState = STATE_CLOSED;
-      mConnectionFlags ^= (DISABLE_IPV6 | DISABLE_IPV4);
-      mConnectionFlags &= ~RETRY_WITH_DIFFERENT_IP_FAMILY;
+      mConnectionFlags ^= (nsISocketTransport153::DISABLE_IPV6 |
+                           nsISocketTransport153::DISABLE_IPV4);
+      mConnectionFlags &= ~nsISocketTransport153::RETRY_WITH_DIFFERENT_IP_FAMILY;
       // This will tell the consuming half-open to reset preference on the
       // connection entry
       mResetFamilyPreference = true;
       tryAgain = true;
-    } else if (!(mConnectionFlags & DISABLE_TRR)) {
+    } else if (!(mConnectionFlags & nsISocketTransport153::DISABLE_TRR)) {
       bool trrEnabled;
       mDNSRecord->IsTRR(&trrEnabled);
 
@@ -1824,16 +1836,18 @@ bool nsSocketTransport::RecoverFromError() {
             mNetAddr.inet6.ip.u64[1] == 0))) {
         SOCKET_LOG(("  TRR returned 0.0.0.0 and there are no other IPs"));
       } else if (trrEnabled) {
-        nsIRequest::TRRMode trrMode = nsIRequest::TRR_DEFAULT_MODE;
+        nsIRequest153::TRRMode trrMode = nsIRequest153::TRR_DEFAULT_MODE;
         mDNSRecord->GetEffectiveTRRMode(&trrMode);
         // If current trr mode is trr only, we should not retry.
-        if (trrMode != nsIRequest::TRR_ONLY_MODE) {
+        if (trrMode != nsIRequest153::TRR_ONLY_MODE) {
           // Drop state to closed.  This will trigger a new round of
           // DNS resolving. Bypass the cache this time since the
           // cached data came from TRR and failed already!
           SOCKET_LOG(("  failed to connect with TRR enabled, try w/o\n"));
           mState = STATE_CLOSED;
-          mConnectionFlags |= DISABLE_TRR | BYPASS_CACHE | REFRESH_CACHE;
+          mConnectionFlags |= nsISocketTransport153::DISABLE_TRR |
+                              nsISocketTransport153::BYPASS_CACHE |
+                              nsISocketTransport153::REFRESH_CACHE;
           tryAgain = true;
         }
       }
@@ -1920,7 +1934,7 @@ void nsSocketTransport::OnSocketConnected() {
     NS_ASSERTION(mFDref == 1, "wrong socket ref count");
     SetSocketName(mFD);
     mFDconnected = true;
-    mPollTimeout = mTimeouts[TIMEOUT_READ_WRITE];
+    mPollTimeout = mTimeouts[nsISocketTransport153::TIMEOUT_READ_WRITE];
   }
 
   // Ensure keepalive is configured correctly if previously enabled.
@@ -2093,7 +2107,7 @@ void nsSocketTransport::OnSocketEvent(uint32_t type, nsresult status,
         bool resolvedByTRR;
         mDNSRecord->IsTRR(&resolvedByTRR);
         mResolvedByTRR = resolvedByTRR;
-        nsIRequest::TRRMode effectiveTRRMode;
+        nsIRequest153::TRRMode effectiveTRRMode;
         mDNSRecord->GetEffectiveTRRMode(&effectiveTRRMode);
         mEffectiveTRRMode = effectiveTRRMode;
         nsITRRSkipReason::value trrSkipReason;
@@ -2146,8 +2160,9 @@ void nsSocketTransport::OnSocketEvent(uint32_t type, nsresult status,
       {
         MutexAutoLock lock(mLock);
         mPollTimeout =
-            mTimeouts[(mState == STATE_TRANSFERRING) ? TIMEOUT_READ_WRITE
-                                                     : TIMEOUT_CONNECT];
+            mTimeouts[(mState == STATE_TRANSFERRING)
+                          ? nsISocketTransport153::TIMEOUT_READ_WRITE
+                          : nsISocketTransport153::TIMEOUT_CONNECT];
       }
       break;
     default:
@@ -2203,7 +2218,7 @@ void nsSocketTransport::OnSocketReady(PRFileDesc* fd, int16_t outFlags) {
     // Update poll timeout in case it was changed
     {
       MutexAutoLock lock(mLock);
-      mPollTimeout = mTimeouts[TIMEOUT_READ_WRITE];
+      mPollTimeout = mTimeouts[nsISocketTransport153::TIMEOUT_READ_WRITE];
     }
   } else if ((mState == STATE_CONNECTING) && !gIOService->IsNetTearingDown()) {
     // We do not need to do PR_ConnectContinue when we are already
@@ -2242,7 +2257,7 @@ void nsSocketTransport::OnSocketReady(PRFileDesc* fd, int16_t outFlags) {
         // Update poll timeout in case it was changed
         {
           MutexAutoLock lock(mLock);
-          mPollTimeout = mTimeouts[TIMEOUT_CONNECT];
+          mPollTimeout = mTimeouts[nsISocketTransport153::TIMEOUT_CONNECT];
         }
       }
       //
@@ -2388,9 +2403,20 @@ void nsSocketTransport::IsLocal(bool* aIsLocal) {
 //-----------------------------------------------------------------------------
 // xpcom api
 
-NS_IMPL_ISUPPORTS(nsSocketTransport, nsISocketTransport, nsITransport,
-                  nsIDNSListener, nsIClassInfo, nsIClassInfo153,
-                  nsIInterfaceRequestor)
+NS_IMPL_ADDREF(nsSocketTransport)
+NS_IMPL_RELEASE(nsSocketTransport)
+NS_INTERFACE_MAP_BEGIN(nsSocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsITransport, nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsITransport153)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSListener)
+  NS_INTERFACE_MAP_ENTRY(nsIClassInfo)
+  NS_INTERFACE_MAP_ENTRY(nsIClassInfo153)
+  NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISocketTransport)
+NS_INTERFACE_MAP_END
+// Script sees the 52 interfaces unless it asks for the 153 twins.
 NS_IMPL_CI_INTERFACE_GETTER(nsSocketTransport, nsISocketTransport, nsITransport,
                             nsIDNSListener, nsIInterfaceRequestor)
 
@@ -2520,6 +2546,28 @@ nsSocketTransport::GetTlsSocketControl(nsITLSSocketControl** tlsSocketControl) {
 }
 
 NS_IMETHODIMP
+nsSocketTransport::GetSecurityInfo(nsISupports** aSecurityInfo) {
+  MutexAutoLock lock(mLock);
+  *aSecurityInfo = do_AddRef(mTLSSocketControl).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSocketTransport::GetNetworkInterfaceId(nsACString& aNetworkInterfaceId) {
+  MOZ_ASSERT(OnSocketThread(), "wrong thread");
+  aNetworkInterfaceId = mNetworkInterfaceId;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSocketTransport::SetNetworkInterfaceId(
+    const nsACString& aNetworkInterfaceId) {
+  MOZ_ASSERT(OnSocketThread(), "wrong thread");
+  mNetworkInterfaceId = aNetworkInterfaceId;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsSocketTransport::GetSecurityCallbacks(nsIInterfaceRequestor** callbacks) {
   MutexAutoLock lock(mLock);
   *callbacks = do_AddRef(mCallbacks).take();
@@ -2542,6 +2590,8 @@ nsSocketTransport::SetSecurityCallbacks(nsIInterfaceRequestor* callbacks) {
 NS_IMETHODIMP
 nsSocketTransport::SetEventSink(nsITransportEventSink* sink,
                                 nsIEventTarget* target) {
+  nsCOMPtr<nsITransportEventSink> sink52 = net_TransportEventSinkFor52(sink);
+  sink = sink52.get();
   nsCOMPtr<nsITransportEventSink> temp;
   if (target) {
     nsresult rv =
@@ -2844,7 +2894,7 @@ nsSocketTransport::OnLookupComplete(nsICancelable* request, nsIDNSRecord* rec,
     bool resolvedByTRR;
     addrRecord->IsTRR(&resolvedByTRR);
     mResolvedByTRR = resolvedByTRR;
-    nsIRequest::TRRMode effectiveTRRMode;
+    nsIRequest153::TRRMode effectiveTRRMode;
     addrRecord->GetEffectiveTRRMode(&effectiveTRRMode);
     mEffectiveTRRMode = effectiveTRRMode;
     nsITRRSkipReason::value trrSkipReason;
@@ -2919,18 +2969,30 @@ nsSocketTransport::GetClassIDNoAlloc(nsCID* aClassIDNoAlloc) {
 }
 
 NS_IMETHODIMP
-nsSocketTransport::GetConnectionFlags(uint32_t* value) {
+nsSocketTransport::GetConnectionFlags153(uint32_t* value) {
   *value = mConnectionFlags;
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsSocketTransport::SetConnectionFlags(uint32_t value) {
+nsSocketTransport::SetConnectionFlags153(uint32_t value) {
   SOCKET_LOG(
       ("nsSocketTransport::SetConnectionFlags %p flags=%u", this, value));
 
   mConnectionFlags = value;
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSocketTransport::GetConnectionFlags(uint32_t* value) {
+  *value = SocketConnectionFlags153To52(mConnectionFlags);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSocketTransport::SetConnectionFlags(uint32_t value) {
+  return SetConnectionFlags153(
+      SocketConnectionFlagsSet52(mConnectionFlags, value));
 }
 
 NS_IMETHODIMP
@@ -3407,7 +3469,7 @@ nsSocketTransport::ResolvedByTRR(bool* aResolvedByTRR) {
 }
 
 NS_IMETHODIMP nsSocketTransport::GetEffectiveTRRMode(
-    nsIRequest::TRRMode* aEffectiveTRRMode) {
+    nsIRequest153::TRRMode* aEffectiveTRRMode) {
   *aEffectiveTRRMode = mEffectiveTRRMode;
   return NS_OK;
 }

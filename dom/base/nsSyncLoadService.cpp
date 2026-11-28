@@ -12,6 +12,7 @@
 #include <algorithm>
 
 #include "ReferrerInfo.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/Document.h"
 #include "nsCOMPtr.h"
 #include "nsContentUtils.h"  // for kLoadAsData
@@ -38,7 +39,8 @@ using mozilla::dom::ReferrerPolicy;
  * This class manages loading a single XML document
  */
 
-class nsSyncLoader : public nsIStreamListener,
+class nsSyncLoader : public nsIStreamListener153,
+                     public nsIStreamListener,
                      public nsIChannelEventSink,
                      public nsIInterfaceRequestor,
                      public nsSupportsWeakReference {
@@ -52,8 +54,9 @@ class nsSyncLoader : public nsIStreamListener,
                         bool aForceToXML, ReferrerPolicy aReferrerPolicy,
                         Document** aResult);
 
-  NS_FORWARD_NSISTREAMLISTENER(mListener->)
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_FORWARD_NSISTREAMLISTENER153(mListener->)
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   NS_DECL_NSICHANNELEVENTSINK
 
@@ -62,35 +65,38 @@ class nsSyncLoader : public nsIStreamListener,
  private:
   virtual ~nsSyncLoader();
 
-  nsresult PushAsyncStream(nsIStreamListener* aListener);
-  nsresult PushSyncStream(nsIStreamListener* aListener);
+  nsresult PushAsyncStream(nsIStreamListener153* aListener);
+  nsresult PushSyncStream(nsIStreamListener153* aListener);
 
   nsCOMPtr<nsIChannel> mChannel;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   bool mLoading;
   nsresult mAsyncLoadStatus;
 };
 
-class nsForceXMLListener : public nsIStreamListener {
+class nsForceXMLListener : public nsIStreamListener153,
+                           public nsIStreamListener {
   virtual ~nsForceXMLListener();
 
  public:
-  explicit nsForceXMLListener(nsIStreamListener* aListener);
+  explicit nsForceXMLListener(nsIStreamListener153* aListener);
 
   NS_DECL_ISUPPORTS
-  NS_FORWARD_NSISTREAMLISTENER(mListener->)
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_FORWARD_NSISTREAMLISTENER153(mListener->)
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
  private:
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
 };
 
-nsForceXMLListener::nsForceXMLListener(nsIStreamListener* aListener)
+nsForceXMLListener::nsForceXMLListener(nsIStreamListener153* aListener)
     : mListener(aListener) {}
 
 nsForceXMLListener::~nsForceXMLListener() = default;
 
-NS_IMPL_ISUPPORTS(nsForceXMLListener, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsForceXMLListener, nsIStreamListener153, nsIRequestObserver153,
+                  nsIStreamListener, nsIRequestObserver)
 
 NS_IMETHODIMP
 nsForceXMLListener::OnStartRequest(nsIRequest* aRequest) {
@@ -101,24 +107,25 @@ nsForceXMLListener::OnStartRequest(nsIRequest* aRequest) {
     channel->SetContentType("text/xml"_ns);
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(aRequest);
 }
 
 NS_IMETHODIMP
 nsForceXMLListener::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStopRequest(aRequest, aStatusCode);
 }
 
 nsSyncLoader::~nsSyncLoader() {
   if (mLoading && mChannel) {
-    mChannel->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                "nsSyncLoader::~nsSyncLoader"_ns);
   }
 }
 
-NS_IMPL_ISUPPORTS(nsSyncLoader, nsIStreamListener, nsIRequestObserver,
+NS_IMPL_ISUPPORTS(nsSyncLoader, nsIStreamListener153, nsIRequestObserver153,
+                  nsIStreamListener, nsIRequestObserver,
                   nsIChannelEventSink, nsIInterfaceRequestor,
                   nsISupportsWeakReference)
 
@@ -132,7 +139,7 @@ nsresult nsSyncLoader::LoadDocument(nsIChannel* aChannel, bool aChannelIsSync,
   nsresult rv = NS_OK;
 
   mChannel = aChannel;
-  nsCOMPtr<nsIHttpChannel> http = do_QueryInterface(mChannel);
+  nsCOMPtr<nsIHttpChannel153> http = do_QueryInterface(mChannel);
   if (http) {
     rv = http->SetRequestHeader(
         "Accept"_ns,
@@ -140,7 +147,7 @@ nsresult nsSyncLoader::LoadDocument(nsIChannel* aChannel, bool aChannelIsSync,
             "text/xml,application/xml,application/xhtml+xml,*/*;q=0.1"),
         false);
     MOZ_ASSERT(NS_SUCCEEDED(rv));
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     nsCOMPtr<nsIReferrerInfo> referrerInfo;
     loadInfo->TriggeringPrincipal()->CreateReferrerInfo(
         aReferrerPolicy, getter_AddRefs(referrerInfo));
@@ -168,13 +175,15 @@ nsresult nsSyncLoader::LoadDocument(nsIChannel* aChannel, bool aChannelIsSync,
 
   // Start the document load. Do this before we attach the load listener
   // since we reset the document which drops all observers.
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener> listener52;
+  nsCOMPtr<nsIStreamListener153> listener;
   rv = document->StartDocumentLoad(kLoadAsData, mChannel, loadGroup, nullptr,
-                                   getter_AddRefs(listener), true);
+                                   getter_AddRefs(listener52), true);
   NS_ENSURE_SUCCESS(rv, rv);
+  listener = NS_StreamListener153(listener52);
 
   if (aForceToXML) {
-    nsCOMPtr<nsIStreamListener> forceListener =
+    nsCOMPtr<nsIStreamListener153> forceListener =
         new nsForceXMLListener(listener);
     listener.swap(forceListener);
   }
@@ -204,13 +213,13 @@ nsresult nsSyncLoader::LoadDocument(nsIChannel* aChannel, bool aChannelIsSync,
   return NS_OK;
 }
 
-nsresult nsSyncLoader::PushAsyncStream(nsIStreamListener* aListener) {
+nsresult nsSyncLoader::PushAsyncStream(nsIStreamListener153* aListener) {
   mListener = aListener;
 
   mAsyncLoadStatus = NS_OK;
 
   // Start reading from the channel
-  nsresult rv = mChannel->AsyncOpen(this);
+  nsresult rv = NS_AsyncOpen153(mChannel, this);
 
   if (NS_SUCCEEDED(rv)) {
     // process events until we're finished.
@@ -233,7 +242,7 @@ nsresult nsSyncLoader::PushAsyncStream(nsIStreamListener* aListener) {
   return mAsyncLoadStatus;
 }
 
-nsresult nsSyncLoader::PushSyncStream(nsIStreamListener* aListener) {
+nsresult nsSyncLoader::PushSyncStream(nsIStreamListener153* aListener) {
   nsCOMPtr<nsIInputStream> in;
   nsresult rv = mChannel->Open(getter_AddRefs(in));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -248,7 +257,7 @@ nsresult nsSyncLoader::PushSyncStream(nsIStreamListener* aListener) {
 
 NS_IMETHODIMP
 nsSyncLoader::OnStartRequest(nsIRequest* aRequest) {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(aRequest);
 }
 
@@ -257,7 +266,7 @@ nsSyncLoader::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
   if (NS_SUCCEEDED(mAsyncLoadStatus) && NS_FAILED(aStatusCode)) {
     mAsyncLoadStatus = aStatusCode;
   }
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   nsresult rv = listener->OnStopRequest(aRequest, aStatusCode);
   if (NS_SUCCEEDED(mAsyncLoadStatus) && NS_FAILED(rv)) {
     mAsyncLoadStatus = rv;
@@ -315,8 +324,8 @@ nsresult nsSyncLoadService::LoadDocument(
 
   // if the load needs to enforce CORS, then force the load to be async
   bool isSync =
-      !(aSecurityFlags & nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) &&
-      (aURI->SchemeIs("chrome") || aURI->SchemeIs("resource"));
+      !(aSecurityFlags & nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) &&
+      (NS_URISchemeIs(aURI, "chrome") || NS_URISchemeIs(aURI, "resource"));
   RefPtr<nsSyncLoader> loader = new nsSyncLoader();
   return loader->LoadDocument(channel, isSync, aForceToXML, aReferrerPolicy,
                               aResult);
@@ -324,7 +333,7 @@ nsresult nsSyncLoadService::LoadDocument(
 
 /* static */
 nsresult nsSyncLoadService::PushSyncStreamToListener(
-    already_AddRefed<nsIInputStream> aIn, nsIStreamListener* aListener,
+    already_AddRefed<nsIInputStream> aIn, nsIStreamListener153* aListener,
     nsIChannel* aChannel) {
   nsCOMPtr<nsIInputStream> in = std::move(aIn);
 

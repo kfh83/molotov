@@ -159,14 +159,16 @@ export const ToastNotification = {
       if (imageData?.url) {
         try {
           const uri = Services.io.newURI(imageData.url);
-          const channel = Services.io.newChannelFromURI(
-            uri,
-            null,
-            Services.scriptSecurityManager.getSystemPrincipal(),
-            null,
-            Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-            Ci.nsIContentPolicy.TYPE_IMAGE
-          );
+          const channel = Services.io
+            .QueryInterface(Ci.nsIIOService153)
+            .newChannelFromURI153(
+              uri,
+              null,
+              Services.scriptSecurityManager.getSystemPrincipal(),
+              null,
+              Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+              Ci.nsIContentPolicy.TYPE_IMAGE
+            );
           imageContainer = await ChromeUtils.fetchDecodedImage(uri, channel);
         } catch (e) {
           console.error("showToastNotification image loading failed", e);

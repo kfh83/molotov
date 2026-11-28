@@ -870,7 +870,10 @@ void nsLoadGroup::TelemetryReportChannel(nsITimedChannel* aTimedChannel,
   if (NS_FAILED(rv)) return;
 
   TimeStamp secureConnectionStart;
-  rv = aTimedChannel->GetSecureConnectionStart(&secureConnectionStart);
+  nsCOMPtr<nsITimedChannel153> timedChannel153 =
+      do_QueryInterface(aTimedChannel);
+  if (!timedChannel153) return;
+  rv = timedChannel153->GetSecureConnectionStart(&secureConnectionStart);
   if (NS_FAILED(rv)) return;
 
   TimeStamp connectEnd;

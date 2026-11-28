@@ -232,7 +232,7 @@ struct nsPipeReadState {
 
 // an input end of a pipe (maintained as a list of refs within the pipe)
 class nsPipeInputStream final : public nsIAsyncInputStream,
-                                public nsIInputStream153,
+                                public nsIBufferedInputStream153,
                                 public nsITellableStream,
                                 public nsICloneableInputStream,
                                 public nsIClassInfo,
@@ -247,7 +247,7 @@ class nsPipeInputStream final : public nsIAsyncInputStream,
   NS_DECL_NSICLONEABLEINPUTSTREAM
   NS_DECL_NSICLASSINFO153
   NS_DECL_NSICLASSINFO_52_ADAPTERS
-  NS_DECL_NSIBUFFEREDINPUTSTREAM
+  NS_DECL_NSIBUFFEREDINPUTSTREAM153
   NS_DECL_NSIINPUTSTREAMPRIORITY
 
   explicit nsPipeInputStream(nsPipe* aPipe)
@@ -1244,6 +1244,7 @@ NS_INTERFACE_TABLE_HEAD(nsPipeInputStream)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsITellableStream)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsICloneableInputStream)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIBufferedInputStream)
+    NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIBufferedInputStream153)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIClassInfo)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIClassInfo153)
     NS_INTERFACE_TABLE_ENTRY(nsPipeInputStream, nsIInputStreamPriority)
@@ -1258,7 +1259,7 @@ NS_INTERFACE_TABLE_TAIL
 NS_IMPL_CI_INTERFACE_GETTER(nsPipeInputStream, nsIInputStream,
                             nsIInputStream153, nsIAsyncInputStream,
                             nsITellableStream, nsICloneableInputStream,
-                            nsIBufferedInputStream)
+                            nsIBufferedInputStream, nsIBufferedInputStream153)
 
 NS_IMPL_THREADSAFE_CI(nsPipeInputStream)
 

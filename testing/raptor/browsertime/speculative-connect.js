@@ -30,7 +30,9 @@ module.exports = logTest(
         throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
       },
     };
-    Services.io.speculativeConnect(URI, principal, callbacks, false);
+    Services.io
+      .QueryInterface(Ci.nsISpeculativeConnect153)
+      .speculativeConnect153(URI, principal, callbacks, false);
   `;
 
     commands.js.runPrivileged(script);

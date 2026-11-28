@@ -99,6 +99,7 @@
 #include "mozilla/net/DocumentChannel.h"
 #include "mozilla/net/DocumentChannelChild.h"
 #include "mozilla/net/ParentChannelWrapper.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/net/UrlClassifierFeatureFactory.h"
 #include "ReferrerInfo.h"
 
@@ -294,7 +295,7 @@ const char kAppstringsBundleURL[] =
     "chrome://global/locale/appstrings.properties";
 
 static bool IsTopLevelDoc(BrowsingContext* aBrowsingContext,
-                          nsILoadInfo* aLoadInfo) {
+                          nsILoadInfo153* aLoadInfo) {
   MOZ_ASSERT(aBrowsingContext);
   MOZ_ASSERT(aLoadInfo);
 
@@ -308,7 +309,7 @@ static bool IsTopLevelDoc(BrowsingContext* aBrowsingContext,
 
 // True if loading for top level document loading in active tab.
 static bool IsUrgentStart(BrowsingContext* aBrowsingContext,
-                          nsILoadInfo* aLoadInfo, uint32_t aLoadType) {
+                          nsILoadInfo153* aLoadInfo, uint32_t aLoadType) {
   MOZ_ASSERT(aBrowsingContext);
   MOZ_ASSERT(aLoadInfo);
 
@@ -608,6 +609,8 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
   NS_INTERFACE_MAP_ENTRY(nsILoadContext)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsINetworkInterceptController,
                                      mInterceptController)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsINetworkInterceptController153,
+                                     mInterceptController)
 NS_INTERFACE_MAP_END_INHERITING(nsDocLoader)
 
 NS_IMETHODIMP
@@ -701,7 +704,7 @@ nsDocShell::SetCancelContentJSEpoch(int32_t aEpoch) {
 
 nsresult nsDocShell::CheckDisallowedJavascriptLoad(
     nsDocShellLoadState* aLoadState) {
-  if (!aLoadState->URI()->SchemeIs("javascript")) {
+  if (!NS_URISchemeIs(aLoadState->URI(), "javascript")) {
     return NS_OK;
   }
 
@@ -776,9 +779,9 @@ nsresult nsDocShell::LoadURI(nsDocShellLoadState* aLoadState,
 
   nsLoadFlags defaultLoadFlags = mBrowsingContext->GetDefaultLoadFlags();
   if (aLoadState->HasLoadFlags(LOAD_FLAGS_FORCE_TRR)) {
-    defaultLoadFlags |= nsIRequest::LOAD_TRR_ONLY_MODE;
+    defaultLoadFlags |= nsIRequest153::LOAD_TRR_ONLY_MODE;
   } else if (aLoadState->HasLoadFlags(LOAD_FLAGS_DISABLE_TRR)) {
-    defaultLoadFlags |= nsIRequest::LOAD_TRR_DISABLED_MODE;
+    defaultLoadFlags |= nsIRequest153::LOAD_TRR_DISABLED_MODE;
   }
 
   MOZ_ALWAYS_SUCCEEDS(mBrowsingContext->SetDefaultLoadFlags(defaultLoadFlags));
@@ -892,12 +895,12 @@ bool nsDocShell::IsLoadingFromSessionHistory() {
 // StopDetector is modeled similarly to OnloadBlocker; it is a rather
 // dummy nsIRequest implementation which can be added to an nsILoadGroup to
 // detect Cancel calls.
-class StopDetector final : public nsIRequest {
+class StopDetector final : public nsIRequest, public nsIRequest153 {
  public:
   StopDetector() = default;
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
 
   bool Canceled() { return mCanceled; }
 
@@ -907,7 +910,7 @@ class StopDetector final : public nsIRequest {
   bool mCanceled = false;
 };
 
-NS_IMPL_ISUPPORTS(StopDetector, nsIRequest)
+NS_IMPL_ISUPPORTS(StopDetector, nsIRequest, nsIRequest153)
 
 NS_IMETHODIMP
 StopDetector::GetName(nsACString& aResult) {
@@ -967,12 +970,12 @@ StopDetector::GetLoadFlags(nsLoadFlags* aLoadFlags) {
 }
 
 NS_IMETHODIMP
-StopDetector::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+StopDetector::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-StopDetector::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+StopDetector::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -1616,7 +1619,7 @@ nsDocShell::ForceEncodingDetection() {
   mForcedAutodetection = true;
 
   nsIURI* uri = doc->GetOriginalURI();
-  bool isFileURL = uri && uri->SchemeIs("file");
+  bool isFileURL = uri && NS_URISchemeIs(uri, "file");
 
   int32_t charsetSource = doc->GetDocumentCharacterSetSource();
   auto encoding = doc->GetDocumentCharacterSet();
@@ -3370,8 +3373,9 @@ nsDocShell::DisplayLoadError(nsresult aError, nsIURI* aURI,
     }
 
     nsCOMPtr<nsITransportSecurityInfo> tsi;
-    if (aFailedChannel) {
-      aFailedChannel->GetSecurityInfo(getter_AddRefs(tsi));
+    if (nsCOMPtr<nsIChannel153> failedChannel =
+            do_QueryInterface(aFailedChannel)) {
+      failedChannel->GetSecurityInfo(getter_AddRefs(tsi));
     }
     if (tsi) {
       uint32_t securityState;
@@ -3674,8 +3678,8 @@ nsDocShell::DisplayLoadError(nsresult aError, nsIURI* aURI,
     if (aURI) {
       // displaying "file://" is aesthetically unpleasing and could even be
       // confusing to the user
-      if (aURI->SchemeIs("file")) {
-        aURI->GetPathQueryRef(spec);
+      if (NS_URISchemeIs(aURI, "file")) {
+        NS_URI153(aURI)->GetPathQueryRef(spec);
       } else {
         aURI->GetSpec(spec);
       }
@@ -3704,7 +3708,7 @@ nsDocShell::DisplayLoadError(nsresult aError, nsIURI* aURI,
   NS_ENSURE_FALSE(messageStr.IsEmpty(), NS_ERROR_FAILURE);
 
   if ((NS_ERROR_NET_INTERRUPT == aError || NS_ERROR_NET_RESET == aError) &&
-      aURI->SchemeIs("https")) {
+      NS_URISchemeIs(aURI, "https")) {
     // Maybe TLS intolerant. Treat this as an SSL error.
     error = "nssFailure2";
   }
@@ -4132,7 +4136,7 @@ nsresult nsDocShell::ReloadDocument(nsDocShell* aDocShell, Document* aDocument,
       httpChan->GetOriginalURI(getter_AddRefs(originalURI));
     }
 
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     loadInfo->GetResultPrincipalURI(getter_AddRefs(resultPrincipalURI));
   }
 
@@ -4237,7 +4241,9 @@ nsresult nsDocShell::StopInternal(
       // first-write-wins, so nsDocLoader::Stop's reason won't overwrite.
 
       // XXX Consider using a flag on LoadGroup instead of CanceledReason
-      mLoadGroup->SetCanceledReason("navigation"_ns);
+      if (nsCOMPtr<nsILoadGroup153> loadGroup = do_QueryInterface(mLoadGroup)) {
+        loadGroup->SetCanceledReason("navigation"_ns);
+      }
     }
     // Cancel <form> planned navigations.
     // Not currently in the spec, but it follows other browsers' behaviour:
@@ -5283,7 +5289,7 @@ void nsDocShell::SetupRefreshURIFromHeader(Document* aDocument,
 
   bool isjs = true;
   rv = NS_URIChainHasFlags(
-      urlRecord, nsIProtocolHandler::URI_OPENING_EXECUTES_SCRIPT, &isjs);
+      urlRecord, nsIProtocolHandler153::URI_OPENING_EXECUTES_SCRIPT, &isjs);
   NS_ENSURE_SUCCESS_VOID(rv);
 
   if (isjs) {
@@ -5430,7 +5436,8 @@ nsresult nsDocShell::RefreshURIFromQueue() {
 }
 
 static bool IsFollowupPartOfMultipart(nsIRequest* aRequest) {
-  nsCOMPtr<nsIMultiPartChannel> multiPartChannel = do_QueryInterface(aRequest);
+  nsCOMPtr<nsIMultiPartChannel153> multiPartChannel =
+      do_QueryInterface(aRequest);
   bool firstPart = false;
   return multiPartChannel &&
          NS_SUCCEEDED(multiPartChannel->GetIsFirstPart(&firstPart)) &&
@@ -5457,7 +5464,7 @@ nsresult nsDocShell::Embed(nsIDocumentViewer* aDocumentViewer,
   if (!aIsTransientAboutBlank && !IsFollowupPartOfMultipart(aRequest)) {
     bool expired = false;
     uint32_t cacheKey = 0;
-    nsCOMPtr<nsICacheInfoChannel> cacheChannel = do_QueryInterface(aRequest);
+    nsCOMPtr<nsICacheInfoChannel153> cacheChannel = do_QueryInterface(aRequest);
     if (cacheChannel) {
       // Check if the page has expired from cache
       uint32_t expTime = 0;
@@ -5822,18 +5829,18 @@ already_AddRefed<nsIURI> nsDocShell::MaybeFixBadCertDomainErrorURI(
   }
 
   // Return if scheme is not HTTPS.
-  if (!aUrl->SchemeIs("https")) {
+  if (!NS_URISchemeIs(aUrl, "https")) {
     return nullptr;
   }
 
-  nsCOMPtr<nsILoadInfo> info = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> info = NS_ChannelLoadInfo(aChannel);
   if (!info) {
     return nullptr;
   }
 
   // Skip doing the fixup if our channel was redirected, because we
   // shouldn't be guessing things about the post-redirect URI.
-  if (!info->RedirectChain().IsEmpty()) {
+  if (!info->RedirectChain153().IsEmpty()) {
     return nullptr;
   }
 
@@ -5870,7 +5877,9 @@ already_AddRefed<nsIURI> nsDocShell::MaybeFixBadCertDomainErrorURI(
   }
 
   nsCOMPtr<nsITransportSecurityInfo> tsi;
-  rv = aChannel->GetSecurityInfo(getter_AddRefs(tsi));
+  nsCOMPtr<nsIChannel153> channel153 = do_QueryInterface(aChannel);
+  rv = channel153 ? channel153->GetSecurityInfo(getter_AddRefs(tsi))
+                  : NS_ERROR_NO_INTERFACE;
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return nullptr;
   }
@@ -5946,7 +5955,7 @@ already_AddRefed<nsIURI> nsDocShell::AttemptURIFixup(
     const mozilla::Maybe<nsCString>& aOriginalURIString, uint32_t aLoadType,
     bool aIsTopFrame, bool aAllowKeywordFixup, bool aUsePrivateBrowsing,
     bool aNotifyKeywordSearchLoading, nsIInputStream** aNewPostData,
-    nsILoadInfo::SchemelessInputType* outSchemelessInput) {
+    nsILoadInfo153::SchemelessInputType* outSchemelessInput) {
   if (aStatus != NS_ERROR_UNKNOWN_HOST && aStatus != NS_ERROR_NET_RESET &&
       aStatus != NS_ERROR_CONNECTION_REFUSED &&
       aStatus !=
@@ -5999,7 +6008,7 @@ already_AddRefed<nsIURI> nsDocShell::AttemptURIFixup(
         attemptFixup = true;
       } else {
         // For domains with dots, we check the public suffix validity.
-        nsCOMPtr<nsIEffectiveTLDService> tldService =
+        nsCOMPtr<nsIEffectiveTLDService153> tldService =
             do_GetService(NS_EFFECTIVETLDSERVICE_CONTRACTID);
         if (tldService) {
           nsAutoCString suffix;
@@ -6052,14 +6061,14 @@ already_AddRefed<nsIURI> nsDocShell::AttemptURIFixup(
     bool doCreateAlternate = aLoadType == LOAD_NORMAL && aIsTopFrame;
 
     if (doCreateAlternate) {
-      nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
       nsIPrincipal* principal = loadInfo->TriggeringPrincipal();
       // Only do this if our channel was loaded directly by the user from the
       // URL bar or similar (system principal) and not redirected, because we
       // shouldn't be guessing things about links from other sites, or a
       // post-redirect URI.
       doCreateAlternate = principal && principal->IsSystemPrincipal() &&
-                          loadInfo->RedirectChain().IsEmpty();
+                          loadInfo->RedirectChain153().IsEmpty();
     }
     // Test if keyword lookup produced a new URI or not
     if (doCreateAlternate && newURI) {
@@ -6089,7 +6098,7 @@ already_AddRefed<nsIURI> nsDocShell::AttemptURIFixup(
   } else if (aStatus == NS_ERROR_CONNECTION_REFUSED &&
              Preferences::GetBool("browser.fixup.fallback-to-https", false)) {
     // Try HTTPS, since http didn't work
-    if (url->SchemeIs("http")) {
+    if (NS_URISchemeIs(url, "http")) {
       int32_t port = 0;
       url->GetPort(&port);
 
@@ -6194,7 +6203,7 @@ nsresult nsDocShell::FilterStatusForErrorPage(
     // app which has not been installed, see bug 1528305. A missing WebExtension
     // protocol handlers will however always load the error page, as it is not
     // expected to be opened externally, see bug 1921426.
-    nsCOMPtr<nsILoadInfo> info = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> info = NS_ChannelLoadInfo(aChannel);
     if (!info->TriggeringPrincipal()->IsSystemPrincipal() &&
         !BasePrincipal::Cast(info->TriggeringPrincipal())->AddonPolicy()) {
       if (aSkippedUnknownProtocolNavigation) {
@@ -6517,7 +6526,7 @@ nsresult nsDocShell::CreateAboutBlankDocumentViewer(
     nsIPrincipal* aPrincipal, nsIPrincipal* aPartitionedPrincipal,
     nsIPolicyContainer* aPolicyContainer, nsIURI* aBaseURI,
     bool aIsInitialDocument,
-    const Maybe<nsILoadInfo::CrossOriginEmbedderPolicy>& aCOEP,
+    const Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy>& aCOEP,
     bool aTryToSaveOldPresentation, bool aCheckPermitUnload,
     WindowGlobalChild* aActor) {
   RefPtr<Document> blankDoc;
@@ -7098,9 +7107,9 @@ nsresult nsDocShell::CreateDocumentViewer(const nsACString& aContentType,
     // Mark the channel as being a document URI...
     aOpenedChannel->GetLoadFlags(&loadFlags);
     loadFlags |= nsIChannel::LOAD_DOCUMENT_URI;
-    nsCOMPtr<nsILoadInfo> loadInfo = aOpenedChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aOpenedChannel);
     if (SandboxFlagsImplyCookies(loadInfo->GetSandboxFlags())) {
-      loadFlags |= nsIRequest::LOAD_DOCUMENT_NEEDS_COOKIE;
+      loadFlags |= nsIRequest153::LOAD_DOCUMENT_NEEDS_COOKIE;
     }
 
     aOpenedChannel->SetLoadFlags(loadFlags);
@@ -7483,9 +7492,9 @@ bool nsDocShell::NoopenerForceEnabled() {
   // if currentDoc's origin is not same origin with currentDoc's top-level
   // origin, noopener is force enabled, and name is cleared to "_blank".
   auto topPolicy = mBrowsingContext->Top()->GetOpenerPolicy();
-  return (topPolicy == nsILoadInfo::OPENER_POLICY_SAME_ORIGIN ||
+  return (topPolicy == nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN ||
           topPolicy ==
-              nsILoadInfo::
+              nsILoadInfo153::
                   OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP) &&
          !mBrowsingContext->SameOriginWithTop();
 }
@@ -7565,7 +7574,7 @@ nsresult nsDocShell::PerformRetargeting(nsDocShellLoadState* aLoadState) {
     // should match this one when both are applicable.
     RefPtr secCheckLoadInfo = MakeRefPtr<LoadInfo>(
         mScriptGlobal, aLoadState->URI(), aLoadState->TriggeringPrincipal(),
-        requestingContext, nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+        requestingContext, nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
         0);
 
     // Since Content Policy checks are performed within docShell as well as
@@ -7849,7 +7858,7 @@ bool nsDocShell::IsSameDocumentNavigation(nsDocShellLoadState* aLoadState,
       // true and only perform a fragment navigation.
       if (!aState.mSameExceptHashes) {
         if (nsCOMPtr<nsIChannel> docChannel = GetCurrentDocChannel()) {
-          nsCOMPtr<nsILoadInfo> docLoadInfo = docChannel->LoadInfo();
+          nsCOMPtr<nsILoadInfo153> docLoadInfo = NS_ChannelLoadInfo(docChannel);
           nsHTTPSOnlyUtils::UpgradeMode upgradeMode =
               nsHTTPSOnlyUtils::GetUpgradeMode(docLoadInfo);
           if (!docLoadInfo->GetLoadErrorPage() &&
@@ -7859,9 +7868,9 @@ bool nsDocShell::IsSameDocumentNavigation(nsDocShellLoadState* aLoadState,
                                                 aLoadState->URI())) {
             uint32_t status = docLoadInfo->GetHttpsOnlyStatus();
             if ((status &
-                 (nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED |
-                  nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST)) &&
-                !(status & nsILoadInfo::HTTPS_ONLY_EXEMPT)) {
+                 (nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED |
+                  nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST)) &&
+                !(status & nsILoadInfo153::HTTPS_ONLY_EXEMPT)) {
               // At this point the requested URI is for sure a fragment
               // navigation via HTTP and HTTPS-Only mode or HTTPS-First is
               // enabled. Also it is not interfering the upgrade order of
@@ -8032,8 +8041,8 @@ nsresult nsDocShell::HandleSameDocumentNavigation(
     MOZ_ASSERT(sameExceptHashes);
   }
 #endif
-  const nsCOMPtr<nsILoadInfo> loadInfo =
-      doc->GetChannel() ? doc->GetChannel()->LoadInfo() : nullptr;
+  const nsCOMPtr<nsILoadInfo153> loadInfo =
+      doc->GetChannel() ? NS_ChannelLoadInfo(doc->GetChannel()) : nullptr;
   if (loadInfo) {
     loadInfo->SetIsSameDocumentNavigation(true);
   }
@@ -8654,7 +8663,7 @@ nsresult nsDocShell::InternalLoad(nsDocShellLoadState* aLoadState,
     MOZ_DIAGNOSTIC_ASSERT(aLoadState->LoadType() == LOAD_NORMAL);
 
     // Disallow external chrome: loads targetted at content windows
-    if (aLoadState->URI()->SchemeIs("chrome")) {
+    if (NS_URISchemeIs(aLoadState->URI(), "chrome")) {
       NS_WARNING("blocked external chrome: url -- use '--chrome' option");
       return NS_ERROR_FAILURE;
     }
@@ -8722,7 +8731,7 @@ nsresult nsDocShell::InternalLoad(nsDocShellLoadState* aLoadState,
 
   // XXXbz mTiming should know what channel it's for, so we don't
   // need this hackery.
-  const bool isJavaScript = aLoadState->URI()->SchemeIs("javascript");
+  const bool isJavaScript = NS_URISchemeIs(aLoadState->URI(), "javascript");
   const bool isExternalProtocol =
       nsContentUtils::IsExternalProtocol(aLoadState->URI());
   const bool isDownload = !aLoadState->FileName().IsVoid();
@@ -9012,14 +9021,14 @@ bool nsDocShell::CanLoadInParentProcess(nsIURI* aURI) {
   // "safe" resources that we ship or trust enough to give "special" URLs.
   bool canLoadInParent = false;
   if (NS_SUCCEEDED(NS_URIChainHasFlags(
-          uri, nsIProtocolHandler::URI_IS_UI_RESOURCE, &canLoadInParent)) &&
+          uri, nsIProtocolHandler153::URI_IS_UI_RESOURCE, &canLoadInParent)) &&
       canLoadInParent) {
     // We allow UI resources.
     return true;
   }
   // For about: and extension-based URIs, which don't get
   // URI_IS_UI_RESOURCE, first remove layers of view-source:, if present.
-  while (uri && uri->SchemeIs("view-source")) {
+  while (uri && NS_URISchemeIs(uri, "view-source")) {
     nsCOMPtr<nsINestedURI> nested = do_QueryInterface(uri);
     if (nested) {
       nested->GetInnerURI(getter_AddRefs(uri));
@@ -9029,9 +9038,9 @@ bool nsDocShell::CanLoadInParentProcess(nsIURI* aURI) {
   }
   // Allow about: URIs, execept about:srcdoc, which can include arbitrary code.
   // And allow moz-extension ones if we're running extension content in the parent process.
-  if (!uri || (uri->SchemeIs("about") && !NS_IsAboutSrcdoc(uri)) ||
+  if (!uri || (NS_URISchemeIs(uri, "about") && !NS_IsAboutSrcdoc(uri)) ||
       (!StaticPrefs::extensions_webextensions_remote() &&
-       uri->SchemeIs("moz-extension"))) {
+       NS_URISchemeIs(uri, "moz-extension"))) {
     return true;
   }
 #ifdef MOZ_THUNDERBIRD
@@ -9109,7 +9118,7 @@ nsIPrincipal* nsDocShell::GetInheritedPrincipal(
 }
 
 /* static */ nsresult nsDocShell::CreateRealChannelForDocument(
-    nsIChannel** aChannel, nsIURI* aURI, nsILoadInfo* aLoadInfo,
+    nsIChannel** aChannel, nsIURI* aURI, nsILoadInfo153* aLoadInfo,
     nsIInterfaceRequestor* aCallbacks, nsLoadFlags aLoadFlags,
     const nsAString& aSrcdoc, nsIURI* aBaseURI) {
   nsCOMPtr<nsIChannel> channel;
@@ -9125,7 +9134,7 @@ nsIPrincipal* nsDocShell::GetInheritedPrincipal(
         MOZ_ALWAYS_SUCCEEDS(vsc->SetBaseURI(aBaseURI));
       }
     }
-  } else if (aURI->SchemeIs("view-source")) {
+  } else if (NS_URISchemeIs(aURI, "view-source")) {
     // Instantiate view source handler protocol, if it doesn't exist already.
     nsCOMPtr<nsIIOService> io(do_GetIOService());
     MOZ_ASSERT(io);
@@ -9289,14 +9298,16 @@ nsIPrincipal* nsDocShell::GetInheritedPrincipal(
     // Set the referrer explicitly
     // Referrer is currenly only set for link clicks here.
     if (referrerInfo) {
-      aRv = httpChannel->SetReferrerInfo(referrerInfo);
+      nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+          do_QueryInterface(httpChannel);
+      aRv = httpChannel153->SetReferrerInfo(referrerInfo);
       MOZ_ASSERT(NS_SUCCEEDED(aRv));
     }
 
     // Mark the http channel as UrgentStart for top level document loading in
     // active tab.
     if (IsUrgentStart(aBrowsingContext, aLoadInfo, aLoadState->LoadType())) {
-      nsCOMPtr<nsIClassOfService> cos(do_QueryInterface(channel));
+      nsCOMPtr<nsIClassOfService153> cos(do_QueryInterface(channel));
       if (cos) {
         cos->AddClassFlags(nsIClassOfService::UrgentStart);
         if (StaticPrefs::dom_document_priority_incremental()) {
@@ -9335,13 +9346,13 @@ nsIPrincipal* nsDocShell::GetInheritedPrincipal(
     props->SetPropertyAsInterface(u"docshell.internalReferrer"_ns, referrer);
   }
 
-  nsCOMPtr<nsICacheInfoChannel> cacheChannel(do_QueryInterface(channel));
+  nsCOMPtr<nsICacheInfoChannel153> cacheChannel(do_QueryInterface(channel));
   auto loadType = aLoadState->LoadType();
 
   if (loadType == LOAD_RELOAD_NORMAL &&
       StaticPrefs::
           browser_soft_reload_only_force_validate_top_level_document()) {
-    nsCOMPtr<nsICacheInfoChannel> cachingChannel = do_QueryInterface(channel);
+    nsCOMPtr<nsICacheInfoChannel153> cachingChannel = do_QueryInterface(channel);
     if (cachingChannel) {
       cachingChannel->SetForceValidateCacheContent(true);
     }
@@ -9704,7 +9715,7 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
   };
 
   if (StaticPrefs::dom_security_trusted_types_enabled() &&
-      aLoadState->URI()->SchemeIs("javascript")) {
+      NS_URISchemeIs(aLoadState->URI(), "javascript")) {
     if (WindowContext* sourceWindowContext = getSourceWindowContext()) {
       RefPtr<nsGlobalWindowInner> window =
           sourceWindowContext->GetInnerWindow();
@@ -9811,7 +9822,7 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
     while (nestedURI) {
       // view-source should always be an nsINestedURI, loop and check the
       // scheme on this and all inner URIs that are also nested URIs.
-      if (tempURI->SchemeIs("view-source")) {
+      if (NS_URISchemeIs(tempURI, "view-source")) {
         return NS_ERROR_UNKNOWN_PROTOCOL;
       }
       nestedURI->GetInnerURI(getter_AddRefs(tempURI));
@@ -9837,7 +9848,7 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
         true,  // aInheritForAboutBlank
         isSrcdoc);
 
-    inheritPrincipal = inheritAttrs && !uri->SchemeIs("data");
+    inheritPrincipal = inheritAttrs && !NS_URISchemeIs(uri, "data");
   }
 
   MOZ_ASSERT_IF(NS_IsAboutBlankAllowQueryAndFragment(uri) &&
@@ -9968,14 +9979,14 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
 
   uint32_t sandboxFlags = mBrowsingContext->GetSandboxFlags();
   nsSecurityFlags securityFlags =
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
 
   if (mLoadType == LOAD_ERROR_PAGE) {
-    securityFlags |= nsILoadInfo::SEC_LOAD_ERROR_PAGE;
+    securityFlags |= nsILoadInfo153::SEC_LOAD_ERROR_PAGE;
   }
 
   if (inheritPrincipal) {
-    securityFlags |= nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+    securityFlags |= nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   // Must never have a parent for TYPE_DOCUMENT loads
@@ -10108,7 +10119,7 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
     // Use SetAllowStaleCacheContent (not LOAD_FROM_CACHE flag) since we
     // only want to force cache load for this channel, not the whole
     // loadGroup.
-    nsCOMPtr<nsICacheInfoChannel> cachingChannel = do_QueryInterface(channel);
+    nsCOMPtr<nsICacheInfoChannel153> cachingChannel = do_QueryInterface(channel);
     if (cachingChannel) {
       cachingChannel->SetAllowStaleCacheContent(true);
     }
@@ -10120,7 +10131,7 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
 }
 
 nsresult nsDocShell::CompleteInitialAboutBlankLoad(
-    nsDocShellLoadState* aLoadState, nsILoadInfo* aLoadInfo) {
+    nsDocShellLoadState* aLoadState, nsILoadInfo153* aLoadInfo) {
   nsresult rv;
   // Match the DocumentChannel case where the default for third-partiness
   // differs from the default in LoadInfo construction here.
@@ -10481,7 +10492,7 @@ nsresult nsDocShell::OpenRedirectedChannel(nsDocShellLoadState* aLoadState) {
 
   MaybeCreateInitialClientSource();
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
 
   LoadInfo* li = static_cast<LoadInfo*>(loadInfo.get());
   if (loadInfo->GetExternalContentPolicyType() ==
@@ -10523,7 +10534,7 @@ nsresult nsDocShell::OpenRedirectedChannel(nsDocShellLoadState* aLoadState) {
     wrapper->Register(aLoadState->GetPendingRedirectChannelRegistrarId(), 0);
 
     mLoadGroup->AddRequest(channel, nullptr);
-  } else if (nsCOMPtr<nsIChildChannel> childChannel =
+  } else if (nsCOMPtr<nsIChildChannel153> childChannel =
                  do_QueryInterface(channel)) {
     // Our channel was redirected from another process, so doesn't need to
     // be opened again. However, it does need its listener hooked up
@@ -10533,7 +10544,7 @@ nsresult nsDocShell::OpenRedirectedChannel(nsDocShellLoadState* aLoadState) {
     // It's possible for the redirected channel to not implement
     // nsIChildChannel and be entirely local (like srcdoc). In that case we
     // can just open the local instance and it will work.
-    rv = channel->AsyncOpen(loader);
+    rv = NS_AsyncOpen153(channel, loader);
   }
   if (rv == NS_ERROR_NO_CONTENT) {
     return NS_OK;
@@ -10787,7 +10798,7 @@ bool nsDocShell::OnNewURI(nsIURI* aURI, nsIChannel* aChannel,
                "We shouldn't be updating session history for forced"
                " reloads unless we're in a newly created iframe!");
 
-    nsCOMPtr<nsICacheInfoChannel> cacheChannel(do_QueryInterface(aChannel));
+    nsCOMPtr<nsICacheInfoChannel153> cacheChannel(do_QueryInterface(aChannel));
     uint32_t cacheKey = 0;
     // Get the Cache Key and store it in SH.
     if (cacheChannel) {
@@ -10824,7 +10835,7 @@ bool nsDocShell::OnNewURI(nsIURI* aURI, nsIChannel* aChannel,
       SetCurrentURI(aURI, aChannel, false,
                     /* aIsInitialAboutBlank */ false, locationFlags);
   // Make sure to store the referrer from the channel, if any
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(aChannel));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(aChannel));
   if (httpChannel) {
     mReferrerInfo = httpChannel->GetReferrerInfo();
   }
@@ -11416,7 +11427,7 @@ nsresult nsDocShell::LoadHistoryEntry(nsDocShellLoadState* aLoadState,
 
   // https://html.spec.whatwg.org/#navigate-to-a-javascript:-url
   // Step 13: historyEntry should store entryToReplace's URL.
-  if (aLoadState->URI()->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aLoadState->URI(), "javascript")) {
     MOZ_ASSERT_UNREACHABLE("javascript: URIs should not enter session history");
     return NS_ERROR_FAILURE;
   }
@@ -12299,7 +12310,7 @@ nsresult nsDocShell::OnLinkClick(
 bool nsDocShell::ShouldOpenInBlankTarget(const nsAString& aOriginalTarget,
                                          nsIURI* aLinkURI, nsIContent* aContent,
                                          bool aIsUserTriggered) {
-  if (aLinkURI->SchemeIs("javascript")) {
+  if (NS_URISchemeIs(aLinkURI, "javascript")) {
     return false;
   }
 
@@ -12541,7 +12552,7 @@ nsresult nsDocShell::OnOverLink(nsIContent* aContent, nsIURI* aURI,
 
   nsCOMPtr<nsIURI> exposableURI = nsIOService::CreateExposableURI(aURI);
   nsAutoCString spec;
-  rv = exposableURI->GetDisplaySpec(spec);
+  rv = NS_URI153(exposableURI)->GetDisplaySpec(spec);
   NS_ENSURE_SUCCESS(rv, rv);
 
   NS_ConvertUTF8toUTF16 uStr(spec);
@@ -12549,9 +12560,9 @@ nsresult nsDocShell::OnOverLink(nsIContent* aContent, nsIURI* aURI,
   // The speculative connect used to go through the predictor, but we don't
   // need all that just to initiate a speculative connect.
   if ((StaticPrefs::network_predictor_enable_hover_on_ssl() &&
-       mCurrentURI->SchemeIs("https")) ||
-      mCurrentURI->SchemeIs("http")) {
-    if (nsCOMPtr<nsISpeculativeConnect> specService =
+       NS_URISchemeIs(mCurrentURI, "https")) ||
+      NS_URISchemeIs(mCurrentURI, "http")) {
+    if (nsCOMPtr<nsISpeculativeConnect153> specService =
             mozilla::components::IO::Service()) {
       // This would be a navigation, so if this is cross origin the speculative
       // connection needs to have the origin of the URL not the current page.
@@ -12714,8 +12725,9 @@ nsDocShell::ResumeRedirectedLoad(uint64_t aIdentifier) {
                           nsDOMNavigationTiming* aTiming) {
         MOZ_ASSERT(aLoadState->GetPendingRedirectedChannel());
         if (NS_WARN_IF(self->mIsBeingDestroyed)) {
-          aLoadState->GetPendingRedirectedChannel()->CancelWithReason(
-              NS_BINDING_ABORTED, "nsDocShell::mIsBeingDestroyed"_ns);
+          NS_CancelWithReason(aLoadState->GetPendingRedirectedChannel(),
+                              NS_BINDING_ABORTED,
+                              "nsDocShell::mIsBeingDestroyed"_ns);
           return NS_BINDING_ABORTED;
         }
 
@@ -12867,7 +12879,7 @@ nsDocShell::ShouldPrepareForIntercept(nsIURI* aURI, nsIChannel* aChannel,
 }
 
 NS_IMETHODIMP
-nsDocShell::ChannelIntercepted(nsIInterceptedChannel* aChannel) {
+nsDocShell::ChannelIntercepted(nsIInterceptedChannel153* aChannel) {
   return mInterceptController->ChannelIntercepted(aChannel);
 }
 
@@ -13136,7 +13148,7 @@ static bool IsFaviconLoad(nsIRequest* aRequest) {
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> li = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> li = NS_ChannelLoadInfo(channel);
   return li && li->InternalContentPolicyType() ==
                    nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON;
 }
@@ -13375,7 +13387,9 @@ void nsDocShell::StopPendingJavascriptURLNavigations() {
     if (script) {
       nsCOMPtr<nsIRequest> request = do_QueryInterface(elem);
       MOZ_ASSERT(request);
-      mLoadGroup->CancelRequest(
+      nsCOMPtr<nsILoadGroup153> loadGroup = do_QueryInterface(mLoadGroup);
+      MOZ_ASSERT(loadGroup);
+      loadGroup->CancelRequest(
           request, "nsDocShell::StopPendingJavascriptNavigations"_ns,
           NS_BINDING_ABORTED);
     }

@@ -1182,7 +1182,7 @@ imgCacheValidator* imgRequestProxy::GetValidator() const {
   return owner->GetValidator();
 }
 
-nsITimedChannel* imgRequestProxy::TimedChannel() {
+nsITimedChannel153* imgRequestProxy::TimedChannel() {
   if (!GetOwner()) {
     return nullptr;
   }

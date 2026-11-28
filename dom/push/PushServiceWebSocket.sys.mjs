@@ -485,7 +485,7 @@ export var PushServiceWebSocket = {
         : "@mozilla.org/network/protocol;1?name=wss";
     let socket = Cc[contractId].createInstance(Ci.nsIWebSocketChannel);
 
-    socket.initLoadInfo(
+    socket.QueryInterface(Ci.nsIWebSocketChannel153).initLoadInfo153(
       null, // aLoadingNode
       Services.scriptSecurityManager.getSystemPrincipal(),
       null, // aTriggeringPrincipal

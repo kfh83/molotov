@@ -640,7 +640,7 @@ StreamFilterParent::OnStartRequest(nsIRequest* aRequest) {
 
   // Important: Do this only *after* running the next listener in the chain, so
   // that we get the final delivery target after any retargeting that it may do.
-  if (nsCOMPtr<nsIThreadRetargetableRequest> req =
+  if (nsCOMPtr<nsIThreadRetargetableRequest153> req =
           do_QueryInterface(aRequest)) {
     nsCOMPtr<nsISerialEventTarget> thread;
     (void)req->GetDeliveryTarget(getter_AddRefs(thread));

@@ -63,6 +63,7 @@ static bool ShouldEnableWAICT(mozilla::dom::Document* aDoc);
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIMemoryReporter.h"
 #include "nsIProgressEventSink.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIProtocolHandler.h"
 #include "nsImageModule.h"
 #include "nsMediaSniffer.h"
@@ -594,6 +595,7 @@ class imgMemoryReporter final : public nsIMemoryReporter {
 NS_IMPL_ISUPPORTS(imgMemoryReporter, nsIMemoryReporter)
 
 NS_IMPL_ISUPPORTS(nsProgressNotificationProxy, nsIProgressEventSink,
+                  nsIProgressEventSink153,
                   nsIChannelEventSink, nsIInterfaceRequestor)
 
 NS_IMETHODIMP
@@ -602,10 +604,12 @@ nsProgressNotificationProxy::OnProgress(nsIRequest* request, int64_t progress,
   nsCOMPtr<nsILoadGroup> loadGroup;
   request->GetLoadGroup(getter_AddRefs(loadGroup));
 
-  nsCOMPtr<nsIProgressEventSink> target;
+  nsCOMPtr<nsIProgressEventSink> target52;
   NS_QueryNotificationCallbacks(mOriginalCallbacks, loadGroup,
                                 NS_GET_IID(nsIProgressEventSink),
-                                getter_AddRefs(target));
+                                getter_AddRefs(target52));
+  nsCOMPtr<nsIProgressEventSink153> target =
+      target52 ? NS_ProgressEventSink153(target52) : nullptr;
   if (!target) {
     return NS_OK;
   }
@@ -618,10 +622,12 @@ nsProgressNotificationProxy::OnStatus(nsIRequest* request, nsresult status,
   nsCOMPtr<nsILoadGroup> loadGroup;
   request->GetLoadGroup(getter_AddRefs(loadGroup));
 
-  nsCOMPtr<nsIProgressEventSink> target;
+  nsCOMPtr<nsIProgressEventSink> target52;
   NS_QueryNotificationCallbacks(mOriginalCallbacks, loadGroup,
                                 NS_GET_IID(nsIProgressEventSink),
-                                getter_AddRefs(target));
+                                getter_AddRefs(target52));
+  nsCOMPtr<nsIProgressEventSink153> target =
+      target52 ? NS_ProgressEventSink153(target52) : nullptr;
   if (!target) {
     return NS_OK;
   }
@@ -652,6 +658,11 @@ NS_IMETHODIMP
 nsProgressNotificationProxy::GetInterface(const nsIID& iid, void** result) {
   if (iid.Equals(NS_GET_IID(nsIProgressEventSink))) {
     *result = static_cast<nsIProgressEventSink*>(this);
+    NS_ADDREF_THIS();
+    return NS_OK;
+  }
+  if (iid.Equals(NS_GET_IID(nsIProgressEventSink153))) {
+    *result = static_cast<nsIProgressEventSink153*>(this);
     NS_ADDREF_THIS();
     return NS_OK;
   }
@@ -736,7 +747,7 @@ static bool ShouldLoadCachedImage(imgRequest* aImgRequest,
 
   Result<RefPtr<LoadInfo>, nsresult> maybeLoadInfo = LoadInfo::Create(
       loadingPrincipal, aTriggeringPrincipal, aLoadingDocument,
-      nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, aPolicyType);
+      nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, aPolicyType);
   if (NS_WARN_IF(maybeLoadInfo.isErr())) {
     return false;
   }
@@ -851,7 +862,7 @@ static void AdjustPriorityForImages(nsIChannel* aChannel,
     supportsPriority->AdjustPriority(priority);
   }
 
-  if (nsCOMPtr<nsIClassOfService> cos = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsIClassOfService153> cos = do_QueryInterface(aChannel)) {
     cos->SetFetchPriorityDOM(aFetchPriority);
   }
 }
@@ -874,7 +885,7 @@ static nsresult NewImageChannel(
   MOZ_ASSERT(aResult);
 
   nsresult rv;
-  nsCOMPtr<nsIHttpChannel> newHttpChannel;
+  nsCOMPtr<nsIHttpChannel153> newHttpChannel;
 
   nsCOMPtr<nsIInterfaceRequestor> callbacks;
 
@@ -901,7 +912,7 @@ static nsresult NewImageChannel(
           aCORSMode, nsContentSecurityManager::CORSSecurityMapping::
                          CORS_NONE_MAPS_TO_INHERITED_CONTEXT);
 
-  securityFlags |= nsILoadInfo::SEC_ALLOW_CHROME;
+  securityFlags |= nsILoadInfo153::SEC_ALLOW_CHROME;
 
   // Note we are calling NS_NewChannelWithTriggeringPrincipal() here with a
   // node and a principal. This is for things like background images that are
@@ -924,7 +935,7 @@ static nsresult NewImageChannel(
       // triggeringPrincipal as the channel's originAttributes. This allows the
       // favicon loading from XUL will use the correct originAttributes.
 
-      nsCOMPtr<nsILoadInfo> loadInfo = (*aResult)->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(*aResult);
       rv = loadInfo->SetOriginAttributes(
           aTriggeringPrincipal->OriginAttributesRef());
     }
@@ -958,7 +969,7 @@ static nsresult NewImageChannel(
     }
     attrs.mPrivateBrowsingId = aRespectPrivacy ? 1 : 0;
 
-    nsCOMPtr<nsILoadInfo> loadInfo = (*aResult)->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(*aResult);
     rv = loadInfo->SetOriginAttributes(attrs);
   }
 
@@ -976,7 +987,7 @@ static nsresult NewImageChannel(
   // Initialize HTTP-specific attributes
   newHttpChannel = do_QueryInterface(*aResult);
   if (newHttpChannel) {
-    nsCOMPtr<nsIHttpChannelInternal> httpChannelInternal =
+    nsCOMPtr<nsIHttpChannelInternal153> httpChannelInternal =
         do_QueryInterface(newHttpChannel);
     NS_ENSURE_TRUE(httpChannelInternal, NS_ERROR_UNEXPECTED);
     rv = httpChannelInternal->SetDocumentURI(aInitialDocumentURI);
@@ -1861,8 +1872,8 @@ bool imgLoader::ValidateRequestWithNewChannel(
                                            forcePrincipalCheck);
 
   // Casting needed here to get past multiple inheritance.
-  nsCOMPtr<nsIStreamListener> listener =
-      static_cast<nsIThreadRetargetableStreamListener*>(hvc);
+  nsCOMPtr<nsIStreamListener153> listener =
+      static_cast<nsIThreadRetargetableStreamListener153*>(hvc);
   NS_ENSURE_TRUE(listener, false);
 
   // We must set the notification callbacks before setting up the
@@ -1888,7 +1899,7 @@ bool imgLoader::ValidateRequestWithNewChannel(
   // Add the proxy without notifying
   hvc->AddProxy(req);
 
-  rv = newChannel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(newChannel, listener);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     req->CancelAndForgetObserver(rv);
     // This will notify any current or future <link preload> tags.  Pass the
@@ -1994,7 +2005,8 @@ bool imgLoader::ValidateEntry(
   // just return true in that case.  Doing so would mean that shift-reload
   // doesn't reload data URI documents/images though (which is handy for
   // debugging during gecko development) so we make an exception in that case.
-  if (aURI->SchemeIs("data") && !(aLoadFlags & nsIRequest::LOAD_BYPASS_CACHE)) {
+  if (NS_URISchemeIs(aURI, "data") &&
+      !(aLoadFlags & nsIRequest::LOAD_BYPASS_CACHE)) {
     return true;
   }
 
@@ -2169,7 +2181,8 @@ nsresult imgLoader::ClearImageCache(ClearOptions aOptions) {
         return false;
       }
       nsIURI* uri = request->CacheKey().URI();
-      bool isChrome = uri->SchemeIs("chrome") || uri->SchemeIs("resource");
+      bool isChrome =
+          NS_URISchemeIs(uri, "chrome") || NS_URISchemeIs(uri, "resource");
       if (chromeOnly && !isChrome) {
         return false;
       }
@@ -2524,7 +2537,7 @@ nsresult imgLoader::LoadImage(
              " [request=%p]\n",
              this, request.get()));
 
-    nsCOMPtr<nsIClassOfService> cos(do_QueryInterface(newChannel));
+    nsCOMPtr<nsIClassOfService153> cos(do_QueryInterface(newChannel));
     if (cos) {
       if (aUseUrgentStartForChannel && !aLinkPreload) {
         cos->AddClassFlags(nsIClassOfService::UrgentStart);
@@ -2536,8 +2549,8 @@ nsresult imgLoader::LoadImage(
       if (StaticPrefs::network_http_tailing_enabled() &&
           aContentPolicyType == nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON) {
         cos->AddClassFlags(nsIClassOfService::Throttleable |
-                           nsIClassOfService::Tail);
-        nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(newChannel));
+                           nsIClassOfService153::Tail);
+        nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(newChannel));
         if (httpChannel) {
           (void)httpChannel->SetRequestContextID(aRequestContextID);
         }
@@ -2561,10 +2574,10 @@ nsresult imgLoader::LoadImage(
 
     // create the proxy listener
 #ifdef NIGHTLY_BUILD
-    nsCOMPtr<nsIStreamListener> listener =
+    nsCOMPtr<nsIStreamListener153> listener =
         new ProxyListener(request.get(), ShouldEnableWAICT(aLoadingDocument));
 #else
-    nsCOMPtr<nsIStreamListener> listener = new ProxyListener(request.get());
+    nsCOMPtr<nsIStreamListener153> listener = new ProxyListener(request.get());
 #endif
 
     MOZ_LOG(gImgLog, LogLevel::Debug,
@@ -2572,7 +2585,7 @@ nsresult imgLoader::LoadImage(
              this));
 
     nsresult openRes;
-    openRes = newChannel->AsyncOpen(listener);
+    openRes = NS_AsyncOpen153(newChannel, listener);
 
     if (NS_FAILED(openRes)) {
       MOZ_LOG(
@@ -2688,7 +2701,7 @@ nsresult imgLoader::LoadImageWithChannel(nsIChannel* channel,
   channel->GetURI(getter_AddRefs(uri));
 
   NS_ENSURE_TRUE(channel, NS_ERROR_FAILURE);
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
 
   // TODO: Get a meaningful cors mode from the caller probably?
   const auto corsMode = CORS_NONE;
@@ -2718,7 +2731,7 @@ nsresult imgLoader::LoadImageWithChannel(nsIChannel* channel,
       // Since aCanMakeNewChannel == false, we don't need to pass content policy
       // type/principal/etc
 
-      nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
       // if there is a loadInfo, use the right contentType, otherwise
       // default to the internal image type
       nsContentPolicyType policyType = loadInfo->InternalContentPolicyType();
@@ -2780,7 +2793,7 @@ nsresult imgLoader::LoadImageWithChannel(nsIChannel* channel,
 #endif
 
   // Filter out any load flags not from nsIRequest
-  requestFlags &= nsIRequest::LOAD_INHERIT_MASK;
+  requestFlags &= nsIRequest153::LOAD_INHERIT_MASK;
 
   nsresult rv = NS_OK;
   if (request) {
@@ -2827,11 +2840,11 @@ nsresult imgLoader::LoadImageWithChannel(nsIChannel* channel,
 
 #ifdef NIGHTLY_BUILD
     auto pl = MakeRefPtr<ProxyListener>(
-        static_cast<nsIStreamListener*>(request.get()),
+        static_cast<nsIStreamListener153*>(request.get()),
         ShouldEnableWAICT(aLoadingDocument));
 #else
     auto pl = MakeRefPtr<ProxyListener>(
-        static_cast<nsIStreamListener*>(request.get()));
+        static_cast<nsIStreamListener153*>(request.get()));
 #endif
     pl.forget(listener);
 
@@ -2879,7 +2892,7 @@ imgLoader::GetMIMETypeFromContent(nsIRequest* aRequest,
                                   nsACString& aContentType) {
   nsCOMPtr<nsIChannel> channel(do_QueryInterface(aRequest));
   if (channel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     if (loadInfo->GetSkipContentSniffing()) {
       return NS_ERROR_NOT_AVAILABLE;
     }
@@ -2982,13 +2995,16 @@ nsresult imgLoader::GetMimeTypeFromContent(const char* aContents,
 #include "nsIRequest.h"
 #include "nsIStreamConverterService.h"
 
-NS_IMPL_ISUPPORTS(ProxyListener, nsIStreamListener,
-                  nsIThreadRetargetableStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(ProxyListener, nsIStreamListener, nsIStreamListener153,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153)
 
-ProxyListener::ProxyListener(nsIStreamListener* dest) : mDestListener(dest) {}
+ProxyListener::ProxyListener(nsIStreamListener153* dest)
+    : mDestListener(dest) {}
 
 #ifdef NIGHTLY_BUILD
-ProxyListener::ProxyListener(nsIStreamListener* dest, bool aIsWAICTEnabled)
+ProxyListener::ProxyListener(nsIStreamListener153* dest, bool aIsWAICTEnabled)
     : mDestListener(dest), mIsWAICTEnabled(aIsWAICTEnabled) {}
 #endif
 
@@ -3034,7 +3050,7 @@ static bool MaybeUpdateWAICTHash(mozilla::dom::ResourceHasher* aHasher,
   return true;
 }
 
-static bool MaybeCheckWAICTIntegrity(nsIStreamListener* aListener,
+static bool MaybeCheckWAICTIntegrity(nsIStreamListener153* aListener,
                                      mozilla::dom::ResourceHasher* aHasher,
                                      nsIRequest* aRequest, nsresult& aStatus,
                                      nsTArray<uint8_t> aBufferedImage) {
@@ -3051,7 +3067,7 @@ static bool MaybeCheckWAICTIntegrity(nsIStreamListener* aListener,
     aStatus = NS_ERROR_FAILURE;
     return false;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   nsCOMPtr<nsISupports> loadingContext = loadInfo->GetLoadingContext();
   RefPtr<Document> doc;
   if (nsCOMPtr<nsINode> node = do_QueryInterface(loadingContext)) {
@@ -3145,11 +3161,11 @@ ProxyListener::OnStartRequest(nsIRequest* aRequest) {
          original listener.
        */
       if ("multipart/x-mixed-replace"_ns.Equals(contentType)) {
-        nsCOMPtr<nsIStreamConverterService> convServ(
+        nsCOMPtr<nsIStreamConverterService153> convServ(
             do_GetService("@mozilla.org/streamConverters;1", &rv));
         if (NS_SUCCEEDED(rv)) {
-          nsCOMPtr<nsIStreamListener> toListener(mDestListener);
-          nsCOMPtr<nsIStreamListener> fromListener;
+          nsCOMPtr<nsIStreamListener153> toListener(mDestListener);
+          nsCOMPtr<nsIStreamListener153> fromListener;
 
           rv = convServ->AsyncConvertData("multipart/x-mixed-replace", "*/*",
                                           toListener, nullptr,
@@ -3162,7 +3178,7 @@ ProxyListener::OnStartRequest(nsIRequest* aRequest) {
     }
   }
 
-  nsCOMPtr<nsIStreamListener> destListener = mDestListener;
+  nsCOMPtr<nsIStreamListener153> destListener = mDestListener;
   return destListener->OnStartRequest(aRequest);
 }
 
@@ -3188,7 +3204,7 @@ ProxyListener::OnStopRequest(nsIRequest* aRequest, nsresult status) {
   }
 #endif
 
-  nsCOMPtr<nsIStreamListener> destListener = mDestListener;
+  nsCOMPtr<nsIStreamListener153> destListener = mDestListener;
   return destListener->OnStopRequest(aRequest, status);
 }
 
@@ -3221,7 +3237,7 @@ ProxyListener::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* inStr,
   }
 #endif
 
-  nsCOMPtr<nsIStreamListener> destListener = mDestListener;
+  nsCOMPtr<nsIStreamListener153> destListener = mDestListener;
   return destListener->OnDataAvailable(aRequest, inStr, sourceOffset, count);
 }
 
@@ -3230,7 +3246,7 @@ ProxyListener::OnDataFinished(nsresult aStatus) {
   if (!mDestListener) {
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mDestListener);
   if (retargetableListener) {
     return retargetableListener->OnDataFinished(aStatus);
@@ -3244,7 +3260,7 @@ NS_IMETHODIMP
 ProxyListener::CheckListenerChain() {
   NS_ASSERTION(NS_IsMainThread(), "Should be on the main thread!");
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mDestListener, &rv);
   if (retargetableListener) {
     rv = retargetableListener->CheckListenerChain();
@@ -3254,7 +3270,7 @@ ProxyListener::CheckListenerChain() {
       ("ProxyListener::CheckListenerChain %s [this=%p listener=%p rv=%" PRIx32
        "]",
        (NS_SUCCEEDED(rv) ? "success" : "failure"), this,
-       (nsIStreamListener*)mDestListener, static_cast<uint32_t>(rv)));
+       (nsIStreamListener153*)mDestListener, static_cast<uint32_t>(rv)));
   return rv;
 }
 
@@ -3262,8 +3278,10 @@ ProxyListener::CheckListenerChain() {
  * http validate class.  check a channel for a 304
  */
 
-NS_IMPL_ISUPPORTS(imgCacheValidator, nsIStreamListener, nsIRequestObserver,
-                  nsIThreadRetargetableStreamListener, nsIChannelEventSink,
+NS_IMPL_ISUPPORTS(imgCacheValidator, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153, nsIChannelEventSink,
                   nsIInterfaceRequestor, nsIAsyncVerifyRedirectCallback)
 
 imgCacheValidator::imgCacheValidator(nsProgressNotificationProxy* progress,
@@ -3368,8 +3386,8 @@ imgCacheValidator::OnStartRequest(nsIRequest* aRequest) {
   // because OnStartRequest got delivered more than once), just bail.
   if (!mRequest) {
     MOZ_ASSERT_UNREACHABLE("OnStartRequest delivered more than once?");
-    aRequest->CancelWithReason(NS_BINDING_ABORTED,
-                               "OnStartRequest delivered more than once?"_ns);
+    NS_CancelWithReason(aRequest, NS_BINDING_ABORTED,
+                        "OnStartRequest delivered more than once?"_ns);
     return NS_ERROR_FAILURE;
   }
 
@@ -3395,8 +3413,8 @@ imgCacheValidator::OnStartRequest(nsIRequest* aRequest) {
 
     if (isFromCache && sameURI) {
       // We don't need to load this any more.
-      aRequest->CancelWithReason(NS_BINDING_ABORTED,
-                                 "imgCacheValidator::OnStartRequest"_ns);
+      NS_CancelWithReason(aRequest, NS_BINDING_ABORTED,
+                          "imgCacheValidator::OnStartRequest"_ns);
       mNewRequest = nullptr;
 
       // Clear the validator before updating the proxies. The notifications may
@@ -3447,7 +3465,7 @@ imgCacheValidator::OnStartRequest(nsIRequest* aRequest) {
   // changes the caching behaviour for imgRequests.
   mImgLoader->PutIntoCache(mNewRequest->CacheKey(), mNewEntry);
   UpdateProxies(/* aCancelRequest */ false, /* aSyncNotify */ true);
-  nsCOMPtr<nsIStreamListener> destListener = mDestListener;
+  nsCOMPtr<nsIStreamListener153> destListener = mDestListener;
   return destListener->OnStartRequest(aRequest);
 }
 
@@ -3460,7 +3478,7 @@ imgCacheValidator::OnStopRequest(nsIRequest* aRequest, nsresult status) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIStreamListener> destListener = mDestListener;
+  nsCOMPtr<nsIStreamListener153> destListener = mDestListener;
   return destListener->OnStopRequest(aRequest, status);
 }
 
@@ -3476,7 +3494,7 @@ imgCacheValidator::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* inStr,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIStreamListener> destListener = mDestListener;
+  nsCOMPtr<nsIStreamListener153> destListener = mDestListener;
   return destListener->OnDataAvailable(aRequest, inStr, sourceOffset, count);
 }
 
@@ -3485,7 +3503,7 @@ imgCacheValidator::OnDataFinished(nsresult aStatus) {
   if (!mDestListener) {
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mDestListener);
   if (retargetableListener) {
     return retargetableListener->OnDataFinished(aStatus);
@@ -3500,7 +3518,7 @@ NS_IMETHODIMP
 imgCacheValidator::CheckListenerChain() {
   NS_ASSERTION(NS_IsMainThread(), "Should be on the main thread!");
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mDestListener, &rv);
   if (retargetableListener) {
     rv = retargetableListener->CheckListenerChain();
@@ -3543,8 +3561,8 @@ imgCacheValidator::AsyncOnChannelRedirect(
   bool schemeLocal = false;
   if (NS_FAILED(oldChannel->GetURI(getter_AddRefs(oldURI))) ||
       NS_FAILED(NS_URIChainHasFlags(
-          oldURI, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE, &schemeLocal)) ||
-      (!oldURI->SchemeIs("https") && !oldURI->SchemeIs("chrome") &&
+          oldURI, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE, &schemeLocal)) ||
+      (!NS_URISchemeIs(oldURI, "https") && !NS_URISchemeIs(oldURI, "chrome") &&
        !schemeLocal)) {
     mHadInsecureRedirect = true;
   }

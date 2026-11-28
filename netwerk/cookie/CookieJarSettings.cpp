@@ -564,7 +564,7 @@ void CookieJarSettings::SetPartitionKey(nsIURI* aURI) {
 
 void CookieJarSettings::UpdatePartitionKeyForDocumentLoadedByChannel(
     nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   bool thirdParty = AntiTrackingUtils::IsThirdPartyChannel(aChannel);
   bool foreignByAncestorContext =
       thirdParty && !loadInfo->GetIsThirdPartyContextToTopWindow();
@@ -585,7 +585,7 @@ void CookieJarSettings::UpdateIsOnContentBlockingAllowList(
   }
   mIsOnContentBlockingAllowListUpdated = true;
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   nsCOMPtr<nsIURI> uri;
   nsresult rv = aChannel->GetURI(getter_AddRefs(uri));

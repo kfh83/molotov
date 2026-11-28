@@ -1613,7 +1613,7 @@ export class SearchEngine {
       );
       throw new TypeError("invalid options arguments");
     }
-    let connector = Services.io.QueryInterface(Ci.nsISpeculativeConnect);
+    let connector = Services.io.QueryInterface(Ci.nsISpeculativeConnect153);
 
     let searchURI = this.searchURLWithNoTerms;
 
@@ -1636,7 +1636,7 @@ export class SearchEngine {
     );
 
     try {
-      connector.speculativeConnect(searchURI, principal, callbacks, false);
+      connector.speculativeConnect153(searchURI, principal, callbacks, false);
     } catch (e) {
       // Can't setup speculative connection for this url, just ignore it.
       console.error(e);
@@ -1649,7 +1649,12 @@ export class SearchEngine {
       ).uri;
       if (suggestURI.prePath != searchURI.prePath) {
         try {
-          connector.speculativeConnect(suggestURI, principal, callbacks, false);
+          connector.speculativeConnect153(
+            suggestURI,
+            principal,
+            callbacks,
+            false
+          );
         } catch (e) {
           // Can't setup speculative connection for this url, just ignore it.
           console.error(e);

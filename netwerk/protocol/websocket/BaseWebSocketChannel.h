@@ -21,19 +21,25 @@ const static int32_t kDefaultWSPort = 80;
 const static int32_t kDefaultWSSPort = 443;
 
 class BaseWebSocketChannel : public nsIWebSocketChannel,
+                             public nsIWebSocketChannel153,
                              public nsIProtocolHandler,
-                             public nsIThreadRetargetableRequest {
+                             public nsIProtocolHandler153,
+                             public nsIThreadRetargetableRequest,
+                             public nsIThreadRetargetableRequest153 {
  public:
   BaseWebSocketChannel();
 
-  NS_DECL_NSIPROTOCOLHANDLER
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
+  NS_DECL_NSIPROTOCOLHANDLER153
+  NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
 
   NS_IMETHOD QueryInterface(const nsIID& uuid, void** result) override = 0;
   NS_IMETHOD_(MozExternalRefCountType) AddRef(void) override = 0;
   NS_IMETHOD_(MozExternalRefCountType) Release(void) override = 0;
 
-  // Partial implementation of nsIWebSocketChannel
+  // Partial implementation of nsIWebSocketChannel153; members whose 52
+  // signature is the same serve nsIWebSocketChannel too.
   //
   NS_IMETHOD GetOriginalURI(nsIURI** aOriginalURI) override;
   NS_IMETHOD GetURI(nsIURI** aURI) override;
@@ -71,6 +77,18 @@ class BaseWebSocketChannel : public nsIWebSocketChannel,
       const nsACString& aNegotiatedExtensions) override;
   NS_IMETHOD GetHttpChannelId(uint64_t* aHttpChannelId) override;
 
+  // nsIWebSocketChannel members whose signature differs from 153's.
+  NS_IMETHOD GetSecurityInfo(nsISupports** aSecurityInfo) override;
+  NS_IMETHOD InitLoadInfo(nsIDOMNode* aLoadingNode,
+                          nsIPrincipal* aLoadingPrincipal,
+                          nsIPrincipal* aTriggeringPrincipal,
+                          uint32_t aSecurityFlags,
+                          uint32_t aContentPolicyType) override;
+  NS_IMETHOD AsyncOpen(nsIURI* aURI, const nsACString& aOrigin,
+                       uint64_t aInnerWindowID,
+                       nsIWebSocketListener* aListener,
+                       nsISupports* aContext) override;
+
   // Off main thread URI access.
   virtual void GetEffectiveURL(nsAString& aEffectiveURL) const = 0;
   virtual bool IsEncrypted() const = 0;
@@ -82,10 +100,10 @@ class BaseWebSocketChannel : public nsIWebSocketChannel,
    public:
     NS_INLINE_DECL_THREADSAFE_REFCOUNTING(ListenerAndContextContainer)
 
-    ListenerAndContextContainer(nsIWebSocketListener* aListener,
+    ListenerAndContextContainer(nsIWebSocketListener153* aListener,
                                 nsISupports* aContext);
 
-    nsCOMPtr<nsIWebSocketListener> mListener;
+    nsCOMPtr<nsIWebSocketListener153> mListener;
     nsCOMPtr<nsISupports> mContext;
 
    private:
@@ -98,7 +116,7 @@ class BaseWebSocketChannel : public nsIWebSocketChannel,
   nsCOMPtr<nsIURI> mURI;
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   nsCOMPtr<nsITransportProvider> mServerTransportProvider;
 
   // Used to ensure atomicity of mTargetThread.

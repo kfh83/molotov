@@ -881,12 +881,14 @@ export var UrlbarUtils = {
         urlOrEngine instanceof Ci.nsIURI
           ? urlOrEngine
           : Services.io.newURI(urlOrEngine);
-      Services.io.speculativeConnect(
-        uri,
-        window.gBrowser.contentPrincipal,
-        window.docShell.QueryInterface(Ci.nsIInterfaceRequestor),
-        false
-      );
+      Services.io
+        .QueryInterface(Ci.nsISpeculativeConnect153)
+        .speculativeConnect153(
+          uri,
+          window.gBrowser.contentPrincipal,
+          window.docShell.QueryInterface(Ci.nsIInterfaceRequestor),
+          false
+        );
     } catch (ex) {
       // Can't setup speculative connection for this url, just ignore it.
     }

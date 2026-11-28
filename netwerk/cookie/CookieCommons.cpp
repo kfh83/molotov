@@ -211,7 +211,7 @@ bool CookieCommons::CheckCookiePermission(nsIChannel* aChannel,
     return true;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
   nsresult rv =
       loadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
@@ -367,8 +367,9 @@ already_AddRefed<Cookie> CookieCommons::CreateCookieFromDocument(
 
   nsCString cookieString(aCookieString);
 
-  nsCOMPtr<nsILoadInfo> loadInfo =
-      aDocument->GetChannel() ? aDocument->GetChannel()->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo =
+      aDocument->GetChannel() ? NS_ChannelLoadInfo(aDocument->GetChannel())
+                              : nullptr;
   const bool on3pcbException = loadInfo && loadInfo->GetIsOn3PCBExceptionList();
 
   aCookieParser.Parse(baseDomain, requireHostMatch, cookieStatus, cookieString,
@@ -440,7 +441,7 @@ already_AddRefed<nsICookieJarSettings> CookieCommons::GetCookieJarSettings(
   bool shouldResistFingerprinting = nsContentUtils::ShouldResistFingerprinting(
       aChannel, RFPTarget::IsAlwaysEnabledForPrecompute);
   if (aChannel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     nsresult rv =
         loadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
     if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -558,7 +559,7 @@ bool CookieCommons::IsSafeTopLevelNav(nsIChannel* aChannel) {
   if (!aChannel) {
     return false;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsIInterceptionInfo> interceptionInfo = loadInfo->InterceptionInfo();
   if ((loadInfo->GetExternalContentPolicyType() !=
            ExtContentPolicy::TYPE_DOCUMENT &&
@@ -615,7 +616,7 @@ bool CookieCommons::IsSameSiteForeign(nsIChannel* aChannel, nsIURI* aHostURI,
   if (!aChannel) {
     return false;
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   // Do not treat loads triggered by web extensions as foreign
   nsCOMPtr<nsIURI> channelURI;
   NS_GetFinalChannelURI(aChannel, getter_AddRefs(channelURI));
@@ -640,7 +641,7 @@ bool CookieCommons::IsSameSiteForeign(nsIChannel* aChannel, nsIURI* aHostURI,
   const nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>& redirectChain(
       interceptionInfo && interceptionInfo->TriggeringPrincipal()
           ? interceptionInfo->RedirectChain()
-          : loadInfo->RedirectChain());
+          : loadInfo->RedirectChain153());
 
   nsAutoCString hostScheme, otherScheme;
   aHostURI->GetScheme(hostScheme);

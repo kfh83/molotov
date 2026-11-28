@@ -41,17 +41,19 @@ add_task(async function test_speculative_connect() {
   let uri = Services.io.newURI(
     `http://${proxy.identity.primaryHost}:${proxy.identity.primaryPort}`
   );
-  Services.io.speculativeConnect(
-    uri,
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    {
-      QueryInterface: ChromeUtils.generateQI([Ci.nsIInterfaceRequestor]),
-      getInterface() {
-        throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
+  Services.io
+    .QueryInterface(Ci.nsISpeculativeConnect153)
+    .speculativeConnect153(
+      uri,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      {
+        QueryInterface: ChromeUtils.generateQI([Ci.nsIInterfaceRequestor]),
+        getInterface() {
+          throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
+        },
       },
-    },
-    false
-  );
+      false
+    );
   await notificationPromise;
 
   await handlingExt.unload();

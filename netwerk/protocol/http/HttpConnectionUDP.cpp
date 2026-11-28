@@ -397,7 +397,7 @@ nsresult HttpConnectionUDP::Activate(nsAHttpTransaction* trans, uint32_t caps,
     // check for Private targets to OnConnected() so we don't prompt for
     // misdirected public hostnames whose certificate would have failed to
     // validate. Local targets are still checked immediately.
-    bool deferPrivate = addrSpace == nsILoadInfo::IPAddressSpace::Private &&
+    bool deferPrivate = addrSpace == nsILoadInfo153::IPAddressSpace::Private &&
                         StaticPrefs::network_lna_defer_https_check() &&
                         mHttp3Session && !mHttp3Session->IsConnected();
     if (deferPrivate) {

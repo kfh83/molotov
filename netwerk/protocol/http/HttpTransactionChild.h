@@ -34,15 +34,15 @@ class nsProxyInfo;
 class HttpTransactionChild final : public PHttpTransactionChild,
                                    public nsITransportEventSink,
                                    public nsIThrottledInputChannel,
-                                   public nsIThreadRetargetableStreamListener,
+                                   public nsIThreadRetargetableStreamListener153,
                                    public nsIEarlyHintObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSITRANSPORTEVENTSINK
   NS_DECL_NSITHROTTLEDINPUTCHANNEL
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
   NS_DECL_NSIEARLYHINTOBSERVER
 
   explicit HttpTransactionChild();
@@ -59,7 +59,7 @@ class HttpTransactionChild final : public PHttpTransactionChild,
       const uint64_t& aChannelId, const bool& aHasTransactionObserver,
       const mozilla::Maybe<PInputChannelThrottleQueueChild*>& aThrottleQueue,
       const bool& aIsDocumentLoad,
-      const nsILoadInfo::IPAddressSpace& aParentIPAddressSpace,
+      const nsILoadInfo153::IPAddressSpace& aParentIPAddressSpace,
       const LNAPerms& aLnaPermissionStatus, const TimeStamp& aRedirectStart,
       const TimeStamp& aRedirectEnd);
 
@@ -92,7 +92,7 @@ class HttpTransactionChild final : public PHttpTransactionChild,
       ClassOfService classOfService, uint32_t initialRwin,
       bool responseTimeoutEnabled, uint64_t channelId,
       bool aHasTransactionObserver,
-      const nsILoadInfo::IPAddressSpace& aParentIPAddressSpace,
+      const nsILoadInfo153::IPAddressSpace& aParentIPAddressSpace,
       const LNAPerms& aLnaPermissionStatus);
 
   void CancelInternal(nsresult aStatus);
@@ -125,7 +125,7 @@ class HttpTransactionChild final : public PHttpTransactionChild,
 }  // namespace mozilla::net
 
 inline nsISupports* ToSupports(mozilla::net::HttpTransactionChild* p) {
-  return static_cast<nsIStreamListener*>(p);
+  return static_cast<nsIStreamListener153*>(p);
 }
 
 #endif  // nsHttpTransactionChild_h_

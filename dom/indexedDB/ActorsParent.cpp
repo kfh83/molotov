@@ -593,7 +593,7 @@ Result<nsCOMPtr<nsIFileURL>, nsresult> GetDatabaseFileURL(
                               NS_NETWORK_PROTOCOL_CONTRACTID_PREFIX "file"));
 
   QM_TRY_INSPECT(const auto& fileHandler,
-                 MOZ_TO_RESULT_GET_TYPED(nsCOMPtr<nsIFileProtocolHandler>,
+                 MOZ_TO_RESULT_GET_TYPED(nsCOMPtr<nsIFileProtocolHandler153>,
                                          MOZ_SELECT_OVERLOAD(do_QueryInterface),
                                          protocolHandler));
 

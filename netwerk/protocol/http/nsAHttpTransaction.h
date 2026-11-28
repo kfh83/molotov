@@ -188,7 +188,7 @@ class nsAHttpTransaction : public nsSupportsWeakReference {
   virtual void SetTRRInfo(nsIRequest153::TRRMode aMode,
                           TRRSkippedReason aSkipReason) {};
   virtual bool AllowedToConnectToIpAddressSpace(
-      nsILoadInfo::IPAddressSpace aTargetIpAddressSpace) {
+      nsILoadInfo153::IPAddressSpace aTargetIpAddressSpace) {
     return true;
   };
 

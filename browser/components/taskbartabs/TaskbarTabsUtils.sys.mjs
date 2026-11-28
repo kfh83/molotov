@@ -203,14 +203,16 @@ export const TaskbarTabsUtils = {
  * @throws {Components.Exception} The image could not be decoded.
  */
 async function unsafeDecodeImageFromAnyURI(aUri) {
-  const channel = Services.io.newChannelFromURI(
-    aUri,
-    null,
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null,
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_IMAGE
-  );
+  const channel = Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      aUri,
+      null,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_IMAGE
+    );
 
   return ChromeUtils.fetchDecodedImage(aUri, channel);
 }

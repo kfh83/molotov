@@ -37,6 +37,7 @@
 #include "nsIHttpHeaderVisitor.h"
 #include "nsINetworkInterceptController.h"
 #include "nsIStringBundle.h"
+#include "nsIHttpChannelAuthProvider.h"
 #include "nsIStreamListenerTee.h"
 #include "nsISeekableStream.h"
 #include "nsIProtocolProxyService2.h"
@@ -194,19 +195,19 @@ enum ChannelDisposition {
 };
 
 static nsLiteralCString CacheDispositionToTelemetryLabel(
-    nsICacheInfoChannel::CacheDisposition hitOrMiss) {
+    nsICacheInfoChannel153::CacheDisposition hitOrMiss) {
   switch (hitOrMiss) {
-    case nsICacheInfoChannel::kCacheUnresolved:
+    case nsICacheInfoChannel153::kCacheUnresolved:
       return "Unresolved"_ns;
-    case nsICacheInfoChannel::kCacheHit:
+    case nsICacheInfoChannel153::kCacheHit:
       return "Hit"_ns;
-    case nsICacheInfoChannel::kCacheHitViaReval:
+    case nsICacheInfoChannel153::kCacheHitViaReval:
       return "HitViaReval"_ns;
-    case nsICacheInfoChannel::kCacheMissedViaReval:
+    case nsICacheInfoChannel153::kCacheMissedViaReval:
       return "MissedViaReval"_ns;
-    case nsICacheInfoChannel::kCacheMissed:
+    case nsICacheInfoChannel153::kCacheMissed:
       return "Missed"_ns;
-    case nsICacheInfoChannel::kCacheUnknown:
+    case nsICacheInfoChannel153::kCacheUnknown:
       return "Unknown"_ns;
     default:
       return "Invalid"_ns;
@@ -214,10 +215,10 @@ static nsLiteralCString CacheDispositionToTelemetryLabel(
 }
 
 void AccumulateCacheHitTelemetry(
-    nsICacheInfoChannel::CacheDisposition hitOrMiss, nsIChannel* aChannel) {
+    nsICacheInfoChannel153::CacheDisposition hitOrMiss, nsIChannel* aChannel) {
   nsCString key("UNKNOWN");
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   nsAutoCString contentType;
   if (NS_SUCCEEDED(aChannel->GetContentType(contentType))) {
@@ -338,7 +339,7 @@ CookieObserver::Observe(nsISupports* aSubject, const char* aTopic,
   nsCOMPtr<nsICookieNotification> notification = do_QueryInterface(aSubject);
   NS_ENSURE_TRUE(notification, NS_ERROR_FAILURE);
 
-  nsCOMPtr<nsICookie> xpcCookie;
+  nsCOMPtr<nsICookie153> xpcCookie;
   nsresult rv = notification->GetCookie(getter_AddRefs(xpcCookie));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -378,7 +379,7 @@ void MaybeInitializeCookieProcessingGuard(
     nsHttpChannel* aChannel, CookieServiceParent::CookieProcessingGuard& aGuard,
     RefPtr<CookieObserver>& aCookieObserver,
     RefPtr<HttpChannelParent>& aHttpChannelParent, uint32_t aHttpStatus) {
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(aChannel, parentChannel);
   aHttpChannelParent = do_QueryObject(parentChannel);
   if (!aHttpChannelParent) {
@@ -419,7 +420,7 @@ bool nsHttpChannel::WillRedirect(const nsHttpResponseHead& response) {
          response.HasHeader(nsHttp::Location);
 }
 
-nsresult StoreAuthorizationMetaData(nsICacheEntry* entry,
+nsresult StoreAuthorizationMetaData(nsICacheEntry153* entry,
                                     nsHttpRequestHead* requestHead);
 
 class MOZ_STACK_CLASS AutoRedirectVetoNotifier {
@@ -458,14 +459,10 @@ void AutoRedirectVetoNotifier::ReportRedirectResult(nsresult aRv) {
     mChannel->RemoveAsNonTailRequest();
   }
 
-  nsCOMPtr<nsIRedirectResultListener> vetoHook;
-  NS_QueryNotificationCallbacks(mChannel, NS_GET_IID(nsIRedirectResultListener),
-                                getter_AddRefs(vetoHook));
-
   nsHttpChannel* channel = mChannel;
   mChannel = nullptr;
 
-  if (vetoHook) vetoHook->OnRedirectResult(aRv);
+  channel->NotifyRedirectResult(aRv);
 
   // Drop after the notification
   channel->StoreHasAutoRedirectVetoNotifier(false);
@@ -514,7 +511,7 @@ nsHttpChannel::~nsHttpChannel() {
 
 nsresult nsHttpChannel::Init(nsIURI* uri, uint32_t caps, nsProxyInfo* proxyInfo,
                              uint32_t proxyResolveFlags, nsIURI* proxyURI,
-                             uint64_t channelId, nsILoadInfo* aLoadInfo) {
+                             uint64_t channelId, nsILoadInfo153* aLoadInfo) {
   LOG1(("nsHttpChannel::Init [this=%p]\n", this));
   nsresult rv = HttpBaseChannel::Init(uri, caps, proxyInfo, proxyResolveFlags,
                                       proxyURI, channelId, aLoadInfo);
@@ -569,29 +566,29 @@ void nsHttpChannel::AddStorageAccessHeadersToRequest() {
   if (mLoadInfo->GetCookiePolicy(&cookiePolicy) != NS_OK) {
     return;
   }
-  if (cookiePolicy != nsILoadInfo::SEC_COOKIES_INCLUDE) {
+  if (cookiePolicy != nsILoadInfo153::SEC_COOKIES_INCLUDE) {
     return;
   }
 
   // check whether we have storage-access permission set in channel
-  nsILoadInfo::StoragePermissionState storageAccess =
+  nsILoadInfo153::StoragePermissionState storageAccess =
       AntiTrackingUtils::GetStoragePermissionStateInParent(this);
 
   switch (storageAccess) {
-    case nsILoadInfo::HasStoragePermission:
-    case nsILoadInfo::StoragePermissionAllowListed:
+    case nsILoadInfo153::HasStoragePermission:
+    case nsILoadInfo153::StoragePermissionAllowListed:
       SetRequestHeader(nsHttp::Sec_Fetch_Storage_Access.val(), "active"_ns,
                        false);
       break;
-    case nsILoadInfo::InactiveStoragePermission:
+    case nsILoadInfo153::InactiveStoragePermission:
       SetRequestHeader(nsHttp::Sec_Fetch_Storage_Access.val(), "inactive"_ns,
                        false);
       break;
-    case nsILoadInfo::DisabledStoragePermission:
+    case nsILoadInfo153::DisabledStoragePermission:
       SetRequestHeader(nsHttp::Sec_Fetch_Storage_Access.val(), "none"_ns,
                        false);
       break;
-    case nsILoadInfo::NoStoragePermission:
+    case nsILoadInfo153::NoStoragePermission:
       break;
   }
 }
@@ -757,7 +754,7 @@ nsresult nsHttpChannel::PrepareToConnect() {
   // information to secure top level loads (DOCUMENTs) and iframes
   // (SUBDOCUMENTs) that aren't anonymous or private browsing.
   if (StaticPrefs::network_http_windows_sso_enabled() &&
-      mURI->SchemeIs("https") && !(mLoadFlags & LOAD_ANONYMOUS) &&
+      NS_URISchemeIs(mURI, "https") && !(mLoadFlags & LOAD_ANONYMOUS) &&
       !mPrivateBrowsing) {
     ExtContentPolicyType type = mLoadInfo->GetExternalContentPolicyType();
     if ((type == ExtContentPolicy::TYPE_DOCUMENT ||
@@ -785,7 +782,7 @@ nsresult nsHttpChannel::PrepareToConnect() {
   // information to secure top level loads (DOCUMENTs) and iframes
   // (SUBDOCUMENTs) that aren't anonymous or private browsing.
   if (StaticPrefs::network_http_microsoft_entra_sso_enabled() &&
-      mURI->SchemeIs("https") && !(mLoadFlags & LOAD_ANONYMOUS) &&
+      NS_URISchemeIs(mURI, "https") && !(mLoadFlags & LOAD_ANONYMOUS) &&
       !mPrivateBrowsing) {
     ExtContentPolicyType type = mLoadInfo->GetExternalContentPolicyType();
     if ((type == ExtContentPolicy::TYPE_DOCUMENT ||
@@ -818,9 +815,49 @@ nsresult nsHttpChannel::PrepareToConnect() {
   return ContinuePrepareToConnect();
 }
 
+void nsHttpChannel::SetLoadGroupUserAgentOverride() {
+  // We don't need a UA for file: protocols.
+  if (mURI && NS_URISchemeIs(mURI, "file")) {
+    gHttpHandler->OnUserAgentRequest(this);
+    return;
+  }
+
+  nsCOMPtr<nsIRequestContext> rc;
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
+      gHttpHandler->GetRequestContextService();
+  if (rcsvc) {
+    nsCOMPtr<nsIRequestContext153> rc153;
+    rcsvc->GetRequestContext(mRequestContextID, getter_AddRefs(rc153));
+    rc = do_QueryInterface(rc153);
+  }
+
+  nsAutoCString ua;
+  if (nsContentUtils::IsNonSubresourceRequest(this)) {
+    gHttpHandler->OnUserAgentRequest(this);
+    if (rc) {
+      (void)GetRequestHeader("User-Agent"_ns, ua);
+      rc->SetUserAgentOverride(ua);
+    }
+  } else {
+    (void)GetRequestHeader("User-Agent"_ns, ua);
+    // Don't overwrite the UA if it is already set (eg by an XHR with explicit
+    // UA).
+    if (ua.IsEmpty()) {
+      if (rc) {
+        rc->GetUserAgentOverride(ua);
+        (void)SetRequestHeader("User-Agent"_ns, ua, false);
+      } else {
+        gHttpHandler->OnUserAgentRequest(this);
+      }
+    }
+  }
+}
+
 nsresult nsHttpChannel::ContinuePrepareToConnect() {
   // notify "http-on-modify-request" observers
   CallOnModifyRequestObservers();
+  // 52 notified "http-on-useragent-request" after "http-on-modify-request".
+  SetLoadGroupUserAgentOverride();
 
   return CallOrWaitForResume(
       [](auto* self) { return self->OnBeforeConnect(); });
@@ -923,7 +960,7 @@ nsresult nsHttpChannel::OnBeforeConnect() {
   }
 
   nsCOMPtr<nsIPrincipal> resultPrincipal;
-  if (!mURI->SchemeIs("https")) {
+  if (!NS_URISchemeIs(mURI, "https")) {
     nsContentUtils::GetSecurityManager()->GetChannelResultPrincipal(
         this, getter_AddRefs(resultPrincipal));
   }
@@ -956,7 +993,7 @@ nsresult nsHttpChannel::OnBeforeConnect() {
   // HttpBaseChannel::UpgradeToSecure.
   StoreUpgradableToSecure(false);
   bool shouldUpgrade = LoadUpgradeToSecure();
-  if (mURI->SchemeIs("http")) {
+  if (NS_URISchemeIs(mURI, "http")) {
     OriginAttributes originAttributes;
     if (!StoragePrincipalHelper::GetOriginAttributesForHSTS(this,
                                                             originAttributes)) {
@@ -987,14 +1024,14 @@ nsresult nsHttpChannel::OnBeforeConnect() {
       // event listener has been registered so far, we want to do that here.
       uint32_t httpOnlyStatus = mLoadInfo->GetHttpsOnlyStatus();
       if (httpOnlyStatus &
-          nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED) {
+          nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED) {
         RefPtr<nsHTTPSOnlyStreamListener> httpsOnlyListener =
             new nsHTTPSOnlyStreamListener(mListener, mLoadInfo);
         mListener = httpsOnlyListener;
 
         httpOnlyStatus ^=
-            nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED;
-        httpOnlyStatus |= nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED;
+            nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED;
+        httpOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED;
         mLoadInfo->SetHttpsOnlyStatus(httpOnlyStatus);
       }
       LOG(
@@ -1071,7 +1108,7 @@ nsresult nsHttpChannel::MaybeUseHTTPSRRForUpgrade(bool aShouldUpgrade,
   mLoadInfo->GetBrowsingContext(getter_AddRefs(bc));
   bool forceOffline = bc && bc->Top()->GetForceOffline();
 
-  if (mURI->SchemeIs("https") || aShouldUpgrade || !LoadUseHTTPSSVC() ||
+  if (NS_URISchemeIs(mURI, "https") || aShouldUpgrade || !LoadUseHTTPSSVC() ||
       forceOffline) {
     return ContinueOnBeforeConnect(aShouldUpgrade, aStatus);
   }
@@ -1104,7 +1141,7 @@ nsresult nsHttpChannel::MaybeUseHTTPSRRForUpgrade(bool aShouldUpgrade,
     }
 
     auto dnsStrategy = ComputeProxyDNSStrategy();
-    if (dnsStrategy != nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN) {
+    if (dnsStrategy != nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN) {
       return true;
     }
 
@@ -1139,7 +1176,7 @@ nsresult nsHttpChannel::MaybeUseHTTPSRRForUpgrade(bool aShouldUpgrade,
   StoragePrincipalHelper::GetOriginAttributesForHTTPSRR(this, originAttributes);
 
   RefPtr<nsDNSPrefetch> resolver =
-      new nsDNSPrefetch(mURI, originAttributes, nsIRequest::GetTRRMode());
+      new nsDNSPrefetch(mURI, originAttributes, nsIRequest153::GetTRRMode());
   nsWeakPtr weakPtrThis(
       do_GetWeakReference(static_cast<nsIHttpChannel*>(this)));
   nsresult rv = resolver->FetchHTTPSSVC(
@@ -1175,12 +1212,12 @@ nsresult nsHttpChannel::ContinueOnBeforeConnect(bool aShouldUpgrade,
     return aStatus;
   }
 
-  if (aShouldUpgrade && !mURI->SchemeIs("https")) {
+  if (aShouldUpgrade && !NS_URISchemeIs(mURI, "https")) {
     // only set HTTPS_RR to be responsbile for the upgrade in the loadinfo
     // if it actually was responsible, otherwise the correct flag is
     // already present in the loadinfo.
     if (aUpgradeWithHTTPSRR) {
-      mLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::HTTPS_RR);
+      mLoadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::HTTPS_RR);
     }
     return AsyncCall(&nsHttpChannel::HandleAsyncRedirectChannelToHttps);
   }
@@ -1225,7 +1262,7 @@ nsresult nsHttpChannel::ContinueOnBeforeConnect(bool aShouldUpgrade,
     mCaps |= NS_HTTP_STICKY_CONNECTION;
   }
 
-  mCaps |= NS_HTTP_TRR_FLAGS_FROM_MODE(nsIRequest::GetTRRMode());
+  mCaps |= NS_HTTP_TRR_FLAGS_FROM_MODE(nsIRequest153::GetTRRMode());
 
   // Finalize ConnectionInfo flags before SpeculativeConnect
   mConnectionInfo->SetAnonymous((mLoadFlags & LOAD_ANONYMOUS) != 0);
@@ -1235,7 +1272,7 @@ nsresult nsHttpChannel::ContinueOnBeforeConnect(bool aShouldUpgrade,
                                      LoadBeConservative());
   mConnectionInfo->SetTlsFlags(mTlsFlags);
   mConnectionInfo->SetIsTrrServiceChannel(LoadIsTRRServiceChannel());
-  mConnectionInfo->SetTRRMode(nsIRequest::GetTRRMode());
+  mConnectionInfo->SetTRRMode(nsIRequest153::GetTRRMode());
   mConnectionInfo->SetIPv4Disabled(mCaps & NS_HTTP_DISABLE_IPV4);
   mConnectionInfo->SetIPv6Disabled(mCaps & NS_HTTP_DISABLE_IPV6);
   mConnectionInfo->SetAnonymousAllowClientCert(
@@ -1400,7 +1437,7 @@ nsresult nsHttpChannel::Connect() {
     nsresult rv = StartRedirectChannelToURI(
         mAPIRedirectTo->first(),
         mAPIRedirectTo->second() ? nsIChannelEventSink::REDIRECT_PERMANENT |
-                                       nsIChannelEventSink::REDIRECT_TRANSPARENT
+                                       nsIChannelEventSink153::REDIRECT_TRANSPARENT
                                  : nsIChannelEventSink::REDIRECT_PERMANENT);
     mAPIRedirectTo = Nothing();
     if (NS_SUCCEEDED(rv)) {
@@ -1461,7 +1498,7 @@ nsresult nsHttpChannel::Connect() {
        mClassOfService.Incremental()));
 
   if (isTrackingResource) {
-    AddClassFlags(nsIClassOfService::Tail);
+    AddClassFlags(nsIClassOfService153::Tail);
   }
 
   if (WaitingForTailUnblock()) {
@@ -1484,7 +1521,7 @@ nsresult nsHttpChannel::ConnectOnTailUnblock() {
   SpeculativeConnect();
 
   // open a cache entry for this channel...
-  rv = OpenCacheEntry(mURI->SchemeIs("https"));
+  rv = OpenCacheEntry(NS_URISchemeIs(mURI, "https"));
 
   // do not continue if asyncOpenCacheEntry is in progress
   if (AwaitingCacheCallbacks()) {
@@ -1885,7 +1922,7 @@ nsresult nsHttpChannel::SetupChannelForTransaction() {
   nsCString* requestURI;
 
   // This is the normal e2e H1 path syntax "/index.html"
-  rv = mURI->GetPathQueryRef(path);
+  rv = NS_URI153(mURI)->GetPathQueryRef(path);
   if (NS_FAILED(rv)) {
     return rv;
   }
@@ -2162,7 +2199,7 @@ nsresult nsHttpChannel::InitTransaction() {
       return NS_ERROR_NOT_AVAILABLE;
     }
 
-    nsCOMPtr<nsIParentChannel> parentChannel;
+    nsCOMPtr<nsIParentChannel153> parentChannel;
     NS_QueryNotificationCallbacks(this, parentChannel);
     RefPtr<DocumentLoadListener> documentChannelParent =
         do_QueryObject(parentChannel);
@@ -2206,7 +2243,7 @@ nsresult nsHttpChannel::InitTransaction() {
   RefPtr<mozilla::dom::BrowsingContext> bc;
   mLoadInfo->GetBrowsingContext(getter_AddRefs(bc));
 
-  nsILoadInfo::IPAddressSpace parentAddressSpace =
+  nsILoadInfo153::IPAddressSpace parentAddressSpace =
       mozilla::net::GetParentIPAddressSpace(mLoadInfo);
 
   // Check if this is a top-level navigation load and grant LNA permissions
@@ -2227,10 +2264,12 @@ nsresult nsHttpChannel::InitTransaction() {
     mLNAPermission.mLocalNetworkPermission = LNAPermission::Granted;
   }
 
+  nsCOMPtr<nsIRequestContext> requestContext52 =
+      do_QueryInterface(mRequestContext);
   rv = mTransaction->Init(
       mCaps, mConnectionInfo, &mRequestHead, mUploadStream, mReqContentLength,
       LoadUploadStreamHasHeaders(), GetCurrentSerialEventTarget(), callbacks,
-      this, mBrowserId, category, mRequestContext, mClassOfService,
+      this, mBrowserId, category, requestContext52, mClassOfService,
       mInitialRwin, LoadResponseTimeoutEnabled(), mChannelId, nullptr,
       parentAddressSpace, mLNAPermission);
   if (NS_FAILED(rv)) {
@@ -2298,22 +2337,22 @@ void nsHttpChannel::SetCachedContentType() {
   nsAutoCString contentTypeStr;
   mResponseHead->ContentType(contentTypeStr);
 
-  uint8_t contentType = nsICacheEntry::CONTENT_TYPE_OTHER;
+  uint8_t contentType = nsICacheEntry153::CONTENT_TYPE_OTHER;
   if (nsContentUtils::IsJavascriptMIMEType(
           NS_ConvertUTF8toUTF16(contentTypeStr))) {
-    contentType = nsICacheEntry::CONTENT_TYPE_JAVASCRIPT;
+    contentType = nsICacheEntry153::CONTENT_TYPE_JAVASCRIPT;
   } else if (StringBeginsWith(contentTypeStr, "text/css"_ns) ||
              (mLoadInfo->GetExternalContentPolicyType() ==
               ExtContentPolicy::TYPE_STYLESHEET)) {
-    contentType = nsICacheEntry::CONTENT_TYPE_STYLESHEET;
+    contentType = nsICacheEntry153::CONTENT_TYPE_STYLESHEET;
   } else if (StringBeginsWith(contentTypeStr, "application/wasm"_ns)) {
-    contentType = nsICacheEntry::CONTENT_TYPE_WASM;
+    contentType = nsICacheEntry153::CONTENT_TYPE_WASM;
   } else if (StringBeginsWith(contentTypeStr, "image/"_ns)) {
-    contentType = nsICacheEntry::CONTENT_TYPE_IMAGE;
+    contentType = nsICacheEntry153::CONTENT_TYPE_IMAGE;
   } else if (StringBeginsWith(contentTypeStr, "video/"_ns)) {
-    contentType = nsICacheEntry::CONTENT_TYPE_MEDIA;
+    contentType = nsICacheEntry153::CONTENT_TYPE_MEDIA;
   } else if (StringBeginsWith(contentTypeStr, "audio/"_ns)) {
-    contentType = nsICacheEntry::CONTENT_TYPE_MEDIA;
+    contentType = nsICacheEntry153::CONTENT_TYPE_MEDIA;
   }
 
   mCacheEntry->SetContentType(contentType);
@@ -2378,7 +2417,7 @@ nsresult nsHttpChannel::CallOnStartRequest() {
     MOZ_ASSERT(!LoadOnStartRequestCalled());
 
     if (mListener) {
-      nsCOMPtr<nsIStreamListener> deleteProtector(mListener);
+      nsCOMPtr<nsIStreamListener153> deleteProtector(mListener);
       StoreOnStartRequestCalled(true);
       deleteProtector->OnStartRequest(this);
     }
@@ -2422,7 +2461,7 @@ nsresult nsHttpChannel::CallOnStartRequest() {
       LOG_DICTIONARIES(
           ("Still had %s encoding at CallOnStartRequest, converting",
            contentEncoding.get()));
-      nsCOMPtr<nsIStreamListener> listener;
+      nsCOMPtr<nsIStreamListener153> listener;
       MOZ_DIAGNOSTIC_ASSERT(LoadHasAppliedConversion() == false);
       // Insist we install a converter.  This should never be the case, but
       // if somehow it is, we need a converter; content can't be allowed
@@ -2532,7 +2571,7 @@ nsresult nsHttpChannel::CallOnStartRequest() {
   // We only do this for unwrapped document loads, since we might want to send
   // parts to the external protocol handler without leaving the parent process.
   bool mustRunStreamFilterInParent = false;
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(this, parentChannel);
   RefPtr<DocumentLoadListener> docListener = do_QueryObject(parentChannel);
   if (mResponseHead && docListener && docListener->GetChannel() == this) {
@@ -2540,11 +2579,11 @@ nsresult nsHttpChannel::CallOnStartRequest() {
     mResponseHead->ContentType(contentType);
 
     if (contentType.Equals("multipart/x-mixed-replace"_ns)) {
-      nsCOMPtr<nsIStreamConverterService> convServ(
+      nsCOMPtr<nsIStreamConverterService153> convServ(
           mozilla::components::StreamConverter::Service(&rv));
       if (NS_SUCCEEDED(rv)) {
-        nsCOMPtr<nsIStreamListener> toListener(mListener);
-        nsCOMPtr<nsIStreamListener> fromListener;
+        nsCOMPtr<nsIStreamListener153> toListener(mListener);
+        nsCOMPtr<nsIStreamListener153> fromListener;
 
         rv = convServ->AsyncConvertData("multipart/x-mixed-replace", "*/*",
                                         toListener, nullptr,
@@ -2604,7 +2643,7 @@ nsresult nsHttpChannel::CallOnStartRequest() {
   if (mListener) {
     MOZ_ASSERT(!LoadOnStartRequestCalled(),
                "We should not call OsStartRequest twice");
-    nsCOMPtr<nsIStreamListener> deleteProtector(mListener);
+    nsCOMPtr<nsIStreamListener153> deleteProtector(mListener);
     StoreOnStartRequestCalled(true);
     rv = deleteProtector->OnStartRequest(this);
     if (NS_FAILED(rv)) return rv;
@@ -2624,7 +2663,7 @@ nsresult nsHttpChannel::CallOnStartRequest() {
   // In that case, assume that the listener will disable content conversion,
   // unless it's specifically told us that it won't.
   if (!unknownDecoderStarted || LoadListenerRequiresContentConversion()) {
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     rv =
         DoApplyContentConversions(mListener, getter_AddRefs(listener), nullptr);
     if (NS_FAILED(rv)) {
@@ -2820,7 +2859,7 @@ nsresult nsHttpChannel::ProcessWAICTHeader() {
   // Unlike HSTS, WAICT is supported for HTTP as well, so we need to use the
   // correct helper.
   OriginAttributes originAttributes;
-  if (mURI->SchemeIs("https")) {
+  if (NS_URISchemeIs(mURI, "https")) {
     if (NS_WARN_IF(!StoragePrincipalHelper::GetOriginAttributesForHTTPSRR(
             this, originAttributes))) {
       return NS_ERROR_FAILURE;
@@ -2877,7 +2916,7 @@ nsresult nsHttpChannel::ProcessSecurityHeaders() {
   // If this channel is not loading securely, STS or PKP doesn't do anything.
   // In the case of HSTS, the upgrade to HTTPS takes place earlier in the
   // channel load process.
-  if (!mURI->SchemeIs("https")) {
+  if (!NS_URISchemeIs(mURI, "https")) {
     return NS_OK;
   }
 
@@ -2910,7 +2949,7 @@ nsresult nsHttpChannel::ProcessSecurityHeaders() {
   return NS_OK;
 }
 
-bool nsHttpChannel::IsHTTPS() { return mURI->SchemeIs("https"); }
+bool nsHttpChannel::IsHTTPS() { return NS_URISchemeIs(mURI, "https"); }
 
 void nsHttpChannel::ProcessSSLInformation() {
   // If this is HTTPS, record any use of RSA so that Key Exchange Algorithm
@@ -3247,6 +3286,17 @@ nsresult nsHttpChannel::ContinueProcessResponse1(
   }
 
   if (httpStatus != 401 && httpStatus != 407) {
+    // handle unused username and password in url (see bug 232567)
+    if (!mAuthRetryPending) {
+      if (nsCOMPtr<nsIHttpChannelAuthProvider> authProvider =
+              do_QueryInterface(mAuthProvider)) {
+        (void)authProvider->CheckForSuperfluousAuth();
+      }
+    }
+    if (mCanceled) {
+      return CallOnStartRequest();
+    }
+
     // reset the authentication's current continuation state because ourvr
     // last authentication attempt has been completed successfully
     MOZ_DIAGNOSTIC_ASSERT(mAuthProvider);
@@ -3297,7 +3347,7 @@ nsresult nsHttpChannel::ContinueProcessResponse2(nsresult rv) {
     rv = StartRedirectChannelToURI(
         mAPIRedirectTo->first(),
         mAPIRedirectTo->second() ? nsIChannelEventSink::REDIRECT_TEMPORARY |
-                                       nsIChannelEventSink::REDIRECT_TRANSPARENT
+                                       nsIChannelEventSink153::REDIRECT_TRANSPARENT
                                  : nsIChannelEventSink::REDIRECT_TEMPORARY);
     mAPIRedirectTo = Nothing();
     if (NS_SUCCEEDED(rv)) {
@@ -3497,6 +3547,12 @@ nsresult nsHttpChannel::ContinueProcessResponse3(nsresult rv) {
         }
         if (rv == NS_ERROR_BASIC_HTTP_AUTH_DISABLED) {
           mStatus = rv;
+        }
+        if (!mAuthRetryPending) {
+          if (nsCOMPtr<nsIHttpChannelAuthProvider> authProvider =
+                  do_QueryInterface(mAuthProvider)) {
+            (void)authProvider->CheckForSuperfluousAuth();
+          }
         }
         rv = ProcessNormal();
       } else {
@@ -3765,7 +3821,7 @@ nsresult nsHttpChannel::ContinueProcessNormal(nsresult rv) {
       // not saving to the cache
       LOG_DICTIONARIES(
           ("Removing Content-Encoding %s for %p", contentEncoding.get(), this));
-      nsCOMPtr<nsIStreamListener> listener;
+      nsCOMPtr<nsIStreamListener153> listener;
       // otherwise we won't convert in the parent process
       // XXX may be redundant, but safe
       SetApplyConversion(true);
@@ -3981,7 +4037,7 @@ nsresult nsHttpChannel::ProxyFailover() {
 
   nsresult rv;
 
-  nsCOMPtr<nsIProtocolProxyService> pps;
+  nsCOMPtr<nsIProtocolProxyService153> pps;
   pps = mozilla::components::ProtocolProxy::Service(&rv);
   if (NS_FAILED(rv)) return rv;
 
@@ -4072,7 +4128,7 @@ void nsHttpChannel::HandleAsyncAPIRedirect() {
   nsresult rv = StartRedirectChannelToURI(
       mAPIRedirectTo->first(),
       mAPIRedirectTo->second() ? nsIChannelEventSink::REDIRECT_PERMANENT |
-                                     nsIChannelEventSink::REDIRECT_TRANSPARENT
+                                     nsIChannelEventSink153::REDIRECT_TRANSPARENT
                                : nsIChannelEventSink::REDIRECT_PERMANENT);
   if (NS_FAILED(rv)) {
     rv = ContinueAsyncRedirectChannelToURI(rv);
@@ -4120,9 +4176,9 @@ nsresult nsHttpChannel::RedirectToNewChannelForAuthRetry() {
   LOG(("nsHttpChannel::RedirectToNewChannelForAuthRetry %p", this));
   nsresult rv = NS_OK;
 
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo = CloneLoadInfoForRedirect(
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo = CloneLoadInfoForRedirect(
       mURI, nsIChannelEventSink::REDIRECT_INTERNAL |
-                nsIChannelEventSink::REDIRECT_AUTH_RETRY);
+                nsIChannelEventSink153::REDIRECT_AUTH_RETRY);
 
   nsCOMPtr<nsIIOService> ioService;
 
@@ -4138,7 +4194,7 @@ nsresult nsHttpChannel::RedirectToNewChannelForAuthRetry() {
 
   rv = SetupReplacementChannel(mURI, newChannel, true,
                                nsIChannelEventSink::REDIRECT_INTERNAL |
-                                   nsIChannelEventSink::REDIRECT_AUTH_RETRY);
+                                   nsIChannelEventSink153::REDIRECT_AUTH_RETRY);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // rewind the upload stream
@@ -4213,7 +4269,7 @@ nsresult nsHttpChannel::RedirectToNewChannelForAuthRetry() {
   rv = gHttpHandler->AsyncOnChannelRedirect(
       this, newChannel,
       nsIChannelEventSink::REDIRECT_INTERNAL |
-          nsIChannelEventSink::REDIRECT_AUTH_RETRY);
+          nsIChannelEventSink153::REDIRECT_AUTH_RETRY);
 
   if (NS_SUCCEEDED(rv)) rv = WaitForRedirectCallback();
 
@@ -4239,7 +4295,7 @@ nsresult nsHttpChannel::StartRedirectChannelToURI(
   LOG(("nsHttpChannel::StartRedirectChannelToURI()\n"));
 
   nsCOMPtr<nsIChannel> newChannel;
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       CloneLoadInfoForRedirect(upgradedURI, flags);
 
   nsCOMPtr<nsIIOService> ioService;
@@ -4335,7 +4391,7 @@ nsresult nsHttpChannel::OpenRedirectChannel(nsresult rv) {
   mRedirectChannel->SetOriginalURI(mOriginalURI);
 
   // open new channel
-  rv = mRedirectChannel->AsyncOpen(mListener);
+  rv = NS_AsyncOpen153(mRedirectChannel, mListener);
 
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -4392,17 +4448,17 @@ nsresult nsHttpChannel::ResolveProxy() {
   // then it is ok to use that version.
   nsCOMPtr<nsIProtocolProxyService2> pps2 = do_QueryInterface(pps);
   if (pps2) {
-    rv = pps2->AsyncResolve2(this, mProxyResolveFlags, this, nullptr,
+    rv = pps2->AsyncResolve2(this, mProxyResolveFlags, this,
                              getter_AddRefs(mProxyRequest));
   } else {
     rv = pps->AsyncResolve(static_cast<nsIChannel*>(this), mProxyResolveFlags,
-                           this, nullptr, getter_AddRefs(mProxyRequest));
+                           this, getter_AddRefs(mProxyRequest));
   }
 
   return rv;
 }
 
-bool nsHttpChannel::ResponseWouldVary(nsICacheEntry* entry) {
+bool nsHttpChannel::ResponseWouldVary(nsICacheEntry153* entry) {
   nsresult rv;
   nsAutoCString buf, metaKey;
   (void)mCachedResponseHead->GetHeader(nsHttp::Vary, buf);
@@ -4984,13 +5040,13 @@ nsresult nsHttpChannel::OpenCacheEntryInternal(bool isHttps) {
 
   nsAutoCString cacheKey;
 
-  nsCOMPtr<nsICacheStorageService> cacheStorageService(
+  nsCOMPtr<nsICacheStorageService153> cacheStorageService(
       components::CacheStorage::Service());
   if (!cacheStorageService) {
     return NS_ERROR_NOT_AVAILABLE;
   }
 
-  nsCOMPtr<nsICacheStorage> cacheStorage;
+  nsCOMPtr<nsICacheStorage153> cacheStorage;
   mCacheEntryURI = mURI;
 
   RefPtr<LoadContextInfo> info = GetLoadContextInfo(this);
@@ -5018,13 +5074,13 @@ nsresult nsHttpChannel::OpenCacheEntryInternal(bool isHttps) {
         !offline && !forceOffline) {
       return NS_OK;
     }
-    cacheEntryOpenFlags = nsICacheStorage::OPEN_READONLY;
+    cacheEntryOpenFlags = nsICacheStorage153::OPEN_READONLY;
     StoreCacheEntryIsReadOnly(true);
   } else if (BYPASS_LOCAL_CACHE(mLoadFlags, LoadPreferCacheLoadOverBypass())) {
-    cacheEntryOpenFlags = nsICacheStorage::OPEN_TRUNCATE;
+    cacheEntryOpenFlags = nsICacheStorage153::OPEN_TRUNCATE;
   } else {
     cacheEntryOpenFlags =
-        nsICacheStorage::OPEN_NORMALLY | nsICacheStorage::CHECK_MULTITHREADED;
+        nsICacheStorage153::OPEN_NORMALLY | nsICacheStorage153::CHECK_MULTITHREADED;
   }
 
   // Remember the request is a custom conditional request so that we can
@@ -5051,13 +5107,13 @@ nsresult nsHttpChannel::OpenCacheEntryInternal(bool isHttps) {
 
   if ((mClassOfService.Flags() & nsIClassOfService::Leader) ||
       (mLoadFlags & LOAD_INITIAL_DOCUMENT_URI)) {
-    cacheEntryOpenFlags |= nsICacheStorage::OPEN_PRIORITY;
+    cacheEntryOpenFlags |= nsICacheStorage153::OPEN_PRIORITY;
   }
 
   // Only for backward compatibility with the old cache back end.
   // When removed, remove the flags and related code snippets.
   if (mLoadFlags & LOAD_BYPASS_LOCAL_CACHE_IF_BUSY) {
-    cacheEntryOpenFlags |= nsICacheStorage::OPEN_BYPASS_IF_BUSY;
+    cacheEntryOpenFlags |= nsICacheStorage153::OPEN_BYPASS_IF_BUSY;
   }
 
   if (mPostID) {
@@ -5084,7 +5140,7 @@ nsresult nsHttpChannel::OpenCacheEntryInternal(bool isHttps) {
     mCacheIdExtension.Append("FETCH");
   }
 
-  mCacheOpenWithPriority = cacheEntryOpenFlags & nsICacheStorage::OPEN_PRIORITY;
+  mCacheOpenWithPriority = cacheEntryOpenFlags & nsICacheStorage153::OPEN_PRIORITY;
   mCacheQueueSizeWhenOpen =
       CacheStorageService::CacheQueueSize(mCacheOpenWithPriority);
 
@@ -5098,7 +5154,7 @@ nsresult nsHttpChannel::OpenCacheEntryInternal(bool isHttps) {
   return NS_OK;
 }
 
-nsresult nsHttpChannel::CheckPartial(nsICacheEntry* aEntry, int64_t* aSize,
+nsresult nsHttpChannel::CheckPartial(nsICacheEntry153* aEntry, int64_t* aSize,
                                      int64_t* aContentLength) {
   return nsHttp::CheckPartial(
       aEntry, aSize, aContentLength,
@@ -5139,7 +5195,7 @@ void nsHttpChannel::DiscardCacheEntryCheckState() {
 }
 
 NS_IMETHODIMP
-nsHttpChannel::OnCacheEntryCheck(nsICacheEntry* entry, uint32_t* aResult) {
+nsHttpChannel::OnCacheEntryCheck(nsICacheEntry153* entry, uint32_t* aResult) {
   nsresult rv = NS_OK;
 
   AUTO_PROFILER_FLOW_MARKER("nsHttpChannel::OnCacheEntryCheck", NETWORK,
@@ -5349,7 +5405,7 @@ nsHttpChannel::OnCacheEntryCheck(nsICacheEntry* entry, uint32_t* aResult) {
     }
   }
 
-  bool isHttps = mURI->SchemeIs("https");
+  bool isHttps = NS_URISchemeIs(mURI, "https");
 
   bool doValidation = false;
   bool doBackgroundValidation = false;
@@ -5542,7 +5598,7 @@ nsHttpChannel::OnCacheEntryCheck(nsICacheEntry* entry, uint32_t* aResult) {
 }
 
 NS_IMETHODIMP
-nsHttpChannel::OnCacheEntryAvailable(nsICacheEntry* entry, bool aNew,
+nsHttpChannel::OnCacheEntryAvailable(nsICacheEntry153* entry, bool aNew,
                                      nsresult status) {
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -5584,7 +5640,7 @@ nsHttpChannel::OnCacheEntryAvailable(nsICacheEntry* entry, bool aNew,
   return NS_OK;
 }
 
-nsresult nsHttpChannel::OnCacheEntryAvailableInternal(nsICacheEntry* entry,
+nsresult nsHttpChannel::OnCacheEntryAvailableInternal(nsICacheEntry153* entry,
                                                       bool aNew,
                                                       nsresult status) {
   nsresult rv;
@@ -5613,7 +5669,7 @@ nsresult nsHttpChannel::OnCacheEntryAvailableInternal(nsICacheEntry* entry,
   return TriggerNetwork();
 }
 
-nsresult nsHttpChannel::OnNormalCacheEntryAvailable(nsICacheEntry* aEntry,
+nsresult nsHttpChannel::OnNormalCacheEntryAvailable(nsICacheEntry153* aEntry,
                                                     bool aNew,
                                                     nsresult aEntryStatus) {
   StoreWaitForCacheEntry(LoadWaitForCacheEntry() & ~WAIT_FOR_CACHE_ENTRY);
@@ -5674,7 +5730,7 @@ void nsHttpChannel::AssembleCacheKey(const char* spec, uint32_t postID,
 }
 
 nsresult DoUpdateExpirationTime(nsHttpChannel* aSelf,
-                                nsICacheEntry* aCacheEntry,
+                                nsICacheEntry153* aCacheEntry,
                                 nsHttpResponseHead* aResponseHead,
                                 uint32_t& aExpirationTime) {
   MOZ_ASSERT(aExpirationTime == 0);
@@ -5742,11 +5798,11 @@ nsresult nsHttpChannel::UpdateExpirationTime() {
   return NS_OK;
 }
 
-nsresult nsHttpChannel::OpenCacheInputStream(nsICacheEntry* cacheEntry,
+nsresult nsHttpChannel::OpenCacheInputStream(nsICacheEntry153* cacheEntry,
                                              bool startBuffering) {
   nsresult rv;
 
-  if (mURI->SchemeIs("https")) {
+  if (NS_URISchemeIs(mURI, "https")) {
     rv = cacheEntry->GetSecurityInfo(getter_AddRefs(mCachedSecurityInfo));
     if (NS_FAILED(rv)) {
       LOG(("failed to parse security-info [channel=%p, entry=%p]", this,
@@ -5844,7 +5900,7 @@ nsresult nsHttpChannel::OpenCacheInputStream(nsICacheEntry* cacheEntry,
         foundAltData = true;
         deliverAltData =
             pref.deliverAltData() ==
-            nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::ASYNC;
+            nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::ASYNC;
         break;
       }
     }
@@ -5894,7 +5950,7 @@ nsresult nsHttpChannel::OpenCacheInputStream(nsICacheEntry* cacheEntry,
 
   if (!startBuffering) {
     // Bypass wrapping the input stream for the new cache back-end since
-    // nsIStreamTransportService expects a blocking stream.  Preloading of
+    // nsIStreamTransportService153 expects a blocking stream.  Preloading of
     // the data must be done on the level of the cache backend, internally.
     //
     // We do not connect the stream to the stream transport service if we
@@ -5917,7 +5973,7 @@ nsresult nsHttpChannel::OpenCacheInputStream(nsICacheEntry* cacheEntry,
   nsCOMPtr<nsITransport> transport;
   nsCOMPtr<nsIInputStream> wrapper;
 
-  nsCOMPtr<nsIStreamTransportService> sts(
+  nsCOMPtr<nsIStreamTransportService153> sts(
       components::StreamTransport::Service());
   rv = sts ? NS_OK : NS_ERROR_NOT_AVAILABLE;
   if (NS_SUCCEEDED(rv)) {
@@ -6139,7 +6195,7 @@ nsresult nsHttpChannel::InitCacheEntry() {
     mAvailableCachedAltDataType.Truncate();
     StoreDeliveringAltData(false);
 
-    nsCOMPtr<nsICacheEntry> currentEntry;
+    nsCOMPtr<nsICacheEntry153> currentEntry;
     currentEntry.swap(mCacheEntry);
     rv = currentEntry->Recreate(dontPersist, getter_AddRefs(mCacheEntry));
     if (NS_FAILED(rv)) {
@@ -6179,7 +6235,7 @@ void nsHttpChannel::UpdateInhibitPersistentCachingFlag() {
   }
 
   if (!StaticPrefs::network_cache_persist_permanent_redirects_http() &&
-      mURI->SchemeIs("http") &&
+      NS_URISchemeIs(mURI, "http") &&
       nsHttp::IsPermanentRedirect(mResponseHead->Status())) {
     mLoadFlags |= INHIBIT_PERSISTENT_CACHING;
     return;
@@ -6187,12 +6243,12 @@ void nsHttpChannel::UpdateInhibitPersistentCachingFlag() {
 
   // Only cache SSL content on disk if the pref is set
   if (!gHttpHandler->IsPersistentHttpsCachingEnabled() &&
-      mURI->SchemeIs("https")) {
+      NS_URISchemeIs(mURI, "https")) {
     mLoadFlags |= INHIBIT_PERSISTENT_CACHING;
   }
 }
 
-nsresult DoAddCacheEntryHeaders(nsHttpChannel* self, nsICacheEntry* entry,
+nsresult DoAddCacheEntryHeaders(nsHttpChannel* self, nsICacheEntry153* entry,
                                 nsHttpRequestHead* requestHead,
                                 nsHttpResponseHead* responseHead,
                                 nsITransportSecurityInfo* securityInfo,
@@ -6225,13 +6281,13 @@ nsresult DoAddCacheEntryHeaders(nsHttpChannel* self, nsICacheEntry* entry,
   return rv;
 }
 
-nsresult nsHttpChannel::AddCacheEntryHeaders(nsICacheEntry* entry,
+nsresult nsHttpChannel::AddCacheEntryHeaders(nsICacheEntry153* entry,
                                              bool aModified) {
   return DoAddCacheEntryHeaders(this, entry, &mRequestHead, mResponseHead.get(),
                                 mSecurityInfo, aModified);
 }
 
-nsresult nsHttpChannel::UpdateCacheEntryHeaders(nsICacheEntry* entry,
+nsresult nsHttpChannel::UpdateCacheEntryHeaders(nsICacheEntry153* entry,
                                                 const nsHttpAtom* aAtom) {
   nsresult rv = NS_OK;
 
@@ -6335,7 +6391,7 @@ nsresult nsHttpChannel::UpdateCacheEntryHeaders(nsICacheEntry* entry,
   return entry->MetaDataReady();
 }
 
-bool nsHttpChannel::ParseDictionary(nsICacheEntry* aEntry,
+bool nsHttpChannel::ParseDictionary(nsICacheEntry153* aEntry,
                                     nsHttpResponseHead* aResponseHead,
                                     bool aModified) {
   nsAutoCString val;
@@ -6420,7 +6476,7 @@ inline void GetAuthType(const char* challenge, nsCString& authType) {
   }
 }
 
-nsresult StoreAuthorizationMetaData(nsICacheEntry* entry,
+nsresult StoreAuthorizationMetaData(nsICacheEntry153* entry,
                                     nsHttpRequestHead* requestHead) {
   // Not applicable to proxy authorization...
   nsAutoCString val;
@@ -6526,7 +6582,7 @@ nsresult nsHttpChannel::DoInstallCacheListener(bool aSaveDecompressed,
     if (NS_FAILED(rv)) return rv;
 #endif
 
-  nsCOMPtr<nsIStreamListenerTee> tee =
+  nsCOMPtr<nsIStreamListenerTee153> tee =
       do_CreateInstance(kStreamListenerTeeCID, &rv);
   if (NS_FAILED(rv)) return rv;
 
@@ -6551,7 +6607,7 @@ nsresult nsHttpChannel::DoInstallCacheListener(bool aSaveDecompressed,
   // Note: this doesn't handle cases like "dcb, gzip" or (worse?) "gzip, dcb".
   // We could in theory handle them.
   if (aSaveDecompressed) {
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     // otherwise we won't convert in the parent process
     SetApplyConversion(true);
     rv = DoApplyContentConversionsInternal(mListener, getter_AddRefs(listener),
@@ -6750,7 +6806,7 @@ nsresult nsHttpChannel::SetupReplacementChannel(nsIURI* newURI,
     resumableChannel->ResumeAt(mStartPos, mEntityID);
   }
 
-  nsCOMPtr<nsIHttpChannelInternal> internalChannel =
+  nsCOMPtr<nsIHttpChannelInternal153> internalChannel =
       do_QueryInterface(newChannel, &rv);
   if (NS_SUCCEEDED(rv)) {
     TimeStamp timestamp;
@@ -6812,7 +6868,7 @@ nsresult nsHttpChannel::AsyncProcessRedirection(uint32_t redirectType) {
 
   if (!StaticPrefs::network_allow_redirect_to_data() &&
       !mLoadInfo->GetAllowInsecureRedirectToDataURI() &&
-      mRedirectURI->SchemeIs("data")) {
+      NS_URISchemeIs(mRedirectURI, "data")) {
     LOG(("Invalid data URI for redirect!"));
     nsContentSecurityManager::ReportBlockedDataURI(mRedirectURI, mLoadInfo,
                                                    true);
@@ -6942,7 +6998,7 @@ nsresult nsHttpChannel::ContinueProcessRedirectionAfterFallback(nsresult rv) {
   if (NS_FAILED(rv)) return rv;
 
   nsCOMPtr<nsIChannel> newChannel;
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       CloneLoadInfoForRedirect(mRedirectURI, redirectFlags);
 
   // Propagate the unstripped redirect URI.
@@ -6997,7 +7053,7 @@ nsresult nsHttpChannel::ContinueProcessRedirection(nsresult rv) {
   // should really be handled by the event sink implementation.
 
   // begin loading the new channel
-  rv = mRedirectChannel->AsyncOpen(mListener);
+  rv = NS_AsyncOpen153(mRedirectChannel, mListener);
   LOG(("  new channel AsyncOpen returned %" PRIX32, static_cast<uint32_t>(rv)));
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -7144,27 +7200,41 @@ nsHttpChannel::Release() {
 
 NS_INTERFACE_MAP_BEGIN(nsHttpChannel)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannel153)
   NS_INTERFACE_MAP_ENTRY(nsICacheInfoChannel)
+  NS_INTERFACE_MAP_ENTRY(nsICacheInfoChannel153)
   NS_INTERFACE_MAP_ENTRY(nsICachingChannel)
+  NS_INTERFACE_MAP_ENTRY(nsICachingChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIClassOfService)
+  NS_INTERFACE_MAP_ENTRY(nsIClassOfService153)
   NS_INTERFACE_MAP_ENTRY(nsIUploadChannel)
   NS_INTERFACE_MAP_ENTRY(nsIFormPOSTActionChannel)
   NS_INTERFACE_MAP_ENTRY(nsIUploadChannel2)
-  NS_INTERFACE_MAP_ENTRY(nsICacheEntryOpenCallback)
+  NS_INTERFACE_MAP_ENTRY(nsIUploadChannel2153)
+  NS_INTERFACE_MAP_ENTRY(nsICacheEntryOpenCallback153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal153)
   NS_INTERFACE_MAP_ENTRY(nsIResumableChannel)
   NS_INTERFACE_MAP_ENTRY(nsITransportEventSink)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY(nsIProtocolProxyCallback)
   NS_INTERFACE_MAP_ENTRY(nsIProxiedChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIProxiedChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpAuthenticableChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpAuthenticableChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncVerifyRedirectCallback)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIDNSListener)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsICorsPreflightCallback)
@@ -7341,7 +7411,7 @@ nsresult nsHttpChannel::CancelInternal(nsresult status) {
     // Determine permission key dynamically from transaction
     const nsACString& permissionKey =
         (mTransaction && mTransaction->GetTargetIPAddressSpace() ==
-                             nsILoadInfo::IPAddressSpace::Local)
+                             nsILoadInfo153::IPAddressSpace::Local)
             ? LOOPBACK_NETWORK_PERMISSION_KEY
             : LOCAL_NETWORK_PERMISSION_KEY;
     OnPermissionPromptResult(false, permissionKey);
@@ -7653,14 +7723,14 @@ nsHttpChannel::GetSecurityInfo(nsITransportSecurityInfo** securityInfo) {
 // If AsyncOpen returns NS_OK, after that point AsyncAbort must be called on
 // any error.
 NS_IMETHODIMP
-nsHttpChannel::AsyncOpen(nsIStreamListener* aListener) {
+nsHttpChannel::AsyncOpen(nsIStreamListener153* aListener) {
   // doContentSecurityCheck and OnOpeningRequest fire observers that may
   // spin nested event loops; hold a strong ref to this.
   RefPtr<nsHttpChannel> self(this);
 
   AUTO_PROFILER_FLOW_MARKER("nsHttpChannel::AsyncOpen", NETWORK,
                             Flow::FromPointer(this));
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -7672,7 +7742,7 @@ nsHttpChannel::AsyncOpen(nsIStreamListener* aListener) {
       mLoadInfo->GetSecurityMode() == 0 ||
           mLoadInfo->GetInitialSecurityCheckDone() ||
           (mLoadInfo->GetSecurityMode() ==
-               nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+               nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
            mLoadInfo->GetLoadingPrincipal() &&
            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
       "security flags in loadInfo but doContentSecurityCheck() not called");
@@ -7865,9 +7935,9 @@ void nsHttpChannel::MaybeResolveProxyAndBeginConnect() {
   if (!mProxyInfo &&
       !(mLoadFlags & (LOAD_ONLY_FROM_CACHE | LOAD_NO_NETWORK_IO)) &&
       !BypassProxy()) {
-    nsCOMPtr<nsIProtocolProxyService> pps =
+    nsCOMPtr<nsIProtocolProxyService153> pps =
         mozilla::components::ProtocolProxy::Service();
-    nsCOMPtr<nsIProtocolProxyService2> pps2 = do_QueryInterface(pps);
+    nsCOMPtr<nsIProtocolProxyService2153> pps2 = do_QueryInterface(pps);
     if (pps2 && pps2->IsEffectivelyDirect()) {
       mozilla::glean::networking::proxy_fast_path_used.Add(1);
       MaybeStartDNSPrefetch();
@@ -7909,13 +7979,13 @@ nsHttpChannel::GetOrCreateChannelClassifier() {
   return classifier.forget();
 }
 
-nsIHttpChannelInternal::ProxyDNSStrategy
+nsIHttpChannelInternal153::ProxyDNSStrategy
 nsHttpChannel::ComputeProxyDNSStrategy() {
   // When network_dns_force_use_https_rr is true, return DNS_PREFETCH_ORIGIN.
   // This ensures that we always perform HTTPS RR query.
   nsCOMPtr<nsProxyInfo> proxyInfo(static_cast<nsProxyInfo*>(mProxyInfo.get()));
   if (!proxyInfo || StaticPrefs::network_dns_force_use_https_rr()) {
-    return nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN;
+    return nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN;
   }
 
   // If the proxy is not to perform name resolution itself.
@@ -7924,7 +7994,7 @@ nsHttpChannel::ComputeProxyDNSStrategy() {
 
 NS_IMETHODIMP
 nsHttpChannel::GetProxyDNSStrategy(
-    nsIHttpChannelInternal::ProxyDNSStrategy* aStrategy) {
+    nsIHttpChannelInternal153::ProxyDNSStrategy* aStrategy) {
   NS_ENSURE_ARG_POINTER(aStrategy);
   *aStrategy = ComputeProxyDNSStrategy();
   return NS_OK;
@@ -7948,7 +8018,7 @@ nsresult nsHttpChannel::BeginConnect() {
   nsAutoCString host;
   nsAutoCString scheme;
   int32_t port = -1;
-  bool isHttps = mURI->SchemeIs("https");
+  bool isHttps = NS_URISchemeIs(mURI, "https");
 
   rv = mURI->GetScheme(scheme);
   if (NS_SUCCEEDED(rv)) rv = mURI->GetAsciiHost(host);
@@ -8144,13 +8214,13 @@ nsresult nsHttpChannel::BeginConnect() {
       !(mLoadInfo->TriggeringPrincipal()->IsSystemPrincipal() &&
         mLoadInfo->GetExternalContentPolicyType() !=
             ExtContentPolicy::TYPE_DOCUMENT) &&
-      dnsStrategy == nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN &&
+      dnsStrategy == nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN &&
       !mConnectionInfo->UsingConnect() && canUseHTTPSRRonNetwork(trrEnabled) &&
       StaticPrefs::network_dns_use_https_rr_as_altsvc();
   if (!httpsRRAllowed) {
     DisallowHTTPSRR(mCaps);
   } else if (trrEnabled) {
-    if (nsIRequest::GetTRRMode() != nsIRequest::TRR_DISABLED_MODE) {
+    if (nsIRequest153::GetTRRMode() != nsIRequest153::TRR_DISABLED_MODE) {
       mCaps |= NS_HTTP_FORCE_WAIT_HTTP_RR;
     }
   }
@@ -8352,13 +8422,13 @@ void nsHttpChannel::MaybeStartDNSPrefetch() {
        this, static_cast<uint32_t>(dnsStrategy),
        mCaps & NS_HTTP_REFRESH_DNS ? ", refresh requested" : ""));
 
-  if (dnsStrategy == nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN) {
+  if (dnsStrategy == nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN) {
     OriginAttributes originAttributes;
     StoragePrincipalHelper::GetOriginAttributesForNetworkState(
         this, originAttributes);
 
     mDNSPrefetch = new nsDNSPrefetch(mURI, originAttributes,
-                                     nsIRequest::GetTRRMode(), this, true);
+                                     nsIRequest153::GetTRRMode(), this, true);
     nsIDNSService153::DNSFlags dnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
     if (mCaps & NS_HTTP_REFRESH_DNS) {
       dnsFlags |= nsIDNSService153::RESOLVE_BYPASS_CACHE;
@@ -8375,7 +8445,7 @@ void nsHttpChannel::MaybeStartDNSPrefetch() {
                                                             originAttributes);
 
       RefPtr<nsDNSPrefetch> resolver =
-          new nsDNSPrefetch(mURI, originAttributes, nsIRequest::GetTRRMode());
+          new nsDNSPrefetch(mURI, originAttributes, nsIRequest153::GetTRRMode());
       (void)resolver->FetchHTTPSSVC(mCaps & NS_HTTP_REFRESH_DNS, true,
                                     [](nsIDNSHTTPSSVCRecord*) {
                                       // Do nothing. This is a DNS prefetch.
@@ -8458,7 +8528,7 @@ nsHttpChannel::SetChannelIsForDownload(bool aChannelIsForDownload) {
 }
 
 base::ProcessId nsHttpChannel::ProcessId() {
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(this, parentChannel);
   if (RefPtr<HttpChannelParent> httpParent = do_QueryObject(parentChannel)) {
     return httpParent->OtherPid();
@@ -8477,7 +8547,7 @@ auto nsHttpChannel::AttachStreamFilter() -> RefPtr<ChildEndpointPromise> {
     return ChildEndpointPromise::CreateAndReject(false, __func__);
   }
 
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(this, parentChannel);
 
   // If our listener is a DocumentLoadListener, then we might handle
@@ -8545,7 +8615,7 @@ nsHttpChannel::SetPriority(int32_t value) {
 
   // If this channel is the real channel for an e10s channel, notify the
   // child side about the priority change as well.
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(this, parentChannel);
   RefPtr<HttpChannelParent> httpParent = do_QueryObject(parentChannel);
   if (httpParent) {
@@ -8931,7 +9001,7 @@ nsHttpChannel::GetRequestMethod(nsACString& aMethod) {
 }
 
 //-----------------------------------------------------------------------------
-// nsHttpChannel::nsIRequestObserver
+// nsHttpChannel::nsIRequestObserver153
 //-----------------------------------------------------------------------------
 
 void nsHttpChannel::RecordOnStartTelemetry(nsresult aStatus,
@@ -9066,7 +9136,7 @@ static void ReportLNAAccessToConsole(nsHttpChannel* aChannel,
                                      const char* aMessageName,
                                      const nsACString& aPromptAction = ""_ns) {
   // Send IPC to child process to log to console with script location
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(aChannel, parentChannel);
   if (RefPtr<HttpChannelParent> httpParent = do_QueryObject(parentChannel)) {
     NetAddr peerAddr = aChannel->GetPeerAddr();
@@ -9076,7 +9146,7 @@ static void ReportLNAAccessToConsole(nsHttpChannel* aChannel,
     // cross-site iframes run in separate content processes and cannot
     // access the top-level document in a different process.
     nsAutoCString topLevelSite;
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = aChannel->LoadInfo();
     if (loadInfo) {
       RefPtr<mozilla::dom::BrowsingContext> bc;
       loadInfo->GetBrowsingContext(getter_AddRefs(bc));
@@ -9113,7 +9183,7 @@ nsresult nsHttpChannel::ProcessLNAActions() {
   mWaitingForLNAPermission = true;
   Suspend();
   auto targetAddressSpace = mTransaction->GetTargetIPAddressSpace();
-  auto permissionKey = targetAddressSpace == nsILoadInfo::IPAddressSpace::Local
+  auto permissionKey = targetAddressSpace == nsILoadInfo153::IPAddressSpace::Local
                            ? LOOPBACK_NETWORK_PERMISSION_KEY
                            : LOCAL_NETWORK_PERMISSION_KEY;
   LNAPermission permissionUpdateResult =
@@ -9172,7 +9242,7 @@ void nsHttpChannel::UpdateCurrentIpAddressSpace() {
     return;
   }
 
-  if (mPeerAddr.GetIpAddressSpace() == nsILoadInfo::IPAddressSpace::Unknown) {
+  if (mPeerAddr.GetIpAddressSpace() == nsILoadInfo153::IPAddressSpace::Unknown) {
     // fetch peer address from transaction
     bool isTrr;
     bool echConfigUsed;
@@ -9181,7 +9251,7 @@ void nsHttpChannel::UpdateCurrentIpAddressSpace() {
                                       echConfigUsed);
   }
 
-  nsILoadInfo::IPAddressSpace docAddressSpace = mPeerAddr.GetIpAddressSpace();
+  nsILoadInfo153::IPAddressSpace docAddressSpace = mPeerAddr.GetIpAddressSpace();
   mLoadInfo->SetIpAddressSpace(docAddressSpace);
   ExtContentPolicyType type = mLoadInfo->GetExternalContentPolicyType();
   if (type == ExtContentPolicy::TYPE_DOCUMENT ||
@@ -9195,7 +9265,7 @@ void nsHttpChannel::UpdateCurrentIpAddressSpace() {
     if (mCacheEntry) {
       // store the ipaddr information into the cache metadata entry
       if (mPeerAddr.GetIpAddressSpace() !=
-          nsILoadInfo::IPAddressSpace::Unknown) {
+          nsILoadInfo153::IPAddressSpace::Unknown) {
         uint16_t port;
         mPeerAddr.GetPort(&port);
         mCacheEntry->SetMetaDataElement("peer-ip-address",
@@ -9549,7 +9619,7 @@ nsresult nsHttpChannel::ContinueOnStartRequest1(nsresult result) {
     rv = StartRedirectChannelToURI(
         mAPIRedirectTo->first(),
         mAPIRedirectTo->second() ? nsIChannelEventSink::REDIRECT_TEMPORARY |
-                                       nsIChannelEventSink::REDIRECT_TRANSPARENT
+                                       nsIChannelEventSink153::REDIRECT_TRANSPARENT
                                  : nsIChannelEventSink::REDIRECT_TEMPORARY);
     mAPIRedirectTo = Nothing();
     if (NS_SUCCEEDED(rv)) {
@@ -9710,7 +9780,7 @@ nsresult nsHttpChannel::LogConsoleError(const char* aTag) {
   nsCOMPtr<nsIConsoleService> console(mozilla::components::Console::Service());
   NS_ENSURE_TRUE(console, NS_ERROR_OUT_OF_MEMORY);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = LoadInfo();
   NS_ENSURE_TRUE(console, NS_ERROR_OUT_OF_MEMORY);
   uint64_t innerWindowID = loadInfo->GetInnerWindowID();
 
@@ -9730,7 +9800,7 @@ nsresult nsHttpChannel::LogConsoleError(const char* aTag) {
   return NS_OK;
 }
 
-static void RecordHTTPSUpgradeTelemetry(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
+static void RecordHTTPSUpgradeTelemetry(nsIURI* aURI, nsILoadInfo153* aLoadInfo) {
   // we record https telemetry only for top-level loads
   if (aLoadInfo->GetExternalContentPolicyType() !=
       ExtContentPolicy::TYPE_DOCUMENT) {
@@ -9750,12 +9820,12 @@ static void RecordHTTPSUpgradeTelemetry(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
     return;
   }
 
-  bool isHTTPS = aURI->SchemeIs("https");
+  bool isHTTPS = NS_URISchemeIs(aURI, "https");
 
-  nsILoadInfo::HTTPSUpgradeTelemetryType httpsTelemetry =
+  nsILoadInfo153::HTTPSUpgradeTelemetryType httpsTelemetry =
       aLoadInfo->GetHttpsUpgradeTelemetry();
   switch (httpsTelemetry) {
-    case nsILoadInfo::NOT_INITIALIZED: {
+    case nsILoadInfo153::NOT_INITIALIZED: {
       if (isHTTPS) {
         // Bug 1912222: We should never encounter NOT_INITIALIZED values,
         // though we still want to know whether those loads are HTTPS
@@ -9771,7 +9841,7 @@ static void RecordHTTPSUpgradeTelemetry(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
           .Add(1);
       break;
     }
-    case nsILoadInfo::NO_UPGRADE: {
+    case nsILoadInfo153::NO_UPGRADE: {
       if (isHTTPS) {
         // Bug 1912222: We should rearely encounter NO_UPGRADE values, though
         // we still want to ensure those are not HTTPS. Eventually we'll want
@@ -9786,65 +9856,65 @@ static void RecordHTTPSUpgradeTelemetry(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
           .Add(1);
       break;
     }
-    case nsILoadInfo::ALREADY_HTTPS:
+    case nsILoadInfo153::ALREADY_HTTPS:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("already_https"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HSTS:
+    case nsILoadInfo153::HSTS:
       mozilla::glean::networking::http_to_https_upgrade_reason.Get("hsts"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HTTPS_ONLY_UPGRADE:
+    case nsILoadInfo153::HTTPS_ONLY_UPGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("https_only_upgrade"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HTTPS_ONLY_UPGRADE_DOWNGRADE:
+    case nsILoadInfo153::HTTPS_ONLY_UPGRADE_DOWNGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("https_only_upgrade_downgrade"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HTTPS_FIRST_UPGRADE:
+    case nsILoadInfo153::HTTPS_FIRST_UPGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("https_first_upgrade"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HTTPS_FIRST_UPGRADE_DOWNGRADE:
+    case nsILoadInfo153::HTTPS_FIRST_UPGRADE_DOWNGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("https_first_upgrade_downgrade"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HTTPS_FIRST_SCHEMELESS_UPGRADE:
+    case nsILoadInfo153::HTTPS_FIRST_SCHEMELESS_UPGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("https_first_schemeless_upgrade"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HTTPS_FIRST_SCHEMELESS_UPGRADE_DOWNGRADE:
+    case nsILoadInfo153::HTTPS_FIRST_SCHEMELESS_UPGRADE_DOWNGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("https_first_schemeless_upgrade_downgrade"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::CSP_UIR:
+    case nsILoadInfo153::CSP_UIR:
       mozilla::glean::networking::http_to_https_upgrade_reason.Get("csp_uir"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::HTTPS_RR:
+    case nsILoadInfo153::HTTPS_RR:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("https_rr"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::WEB_EXTENSION_UPGRADE:
+    case nsILoadInfo153::WEB_EXTENSION_UPGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("web_extension_upgrade"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::UPGRADE_EXCEPTION:
+    case nsILoadInfo153::UPGRADE_EXCEPTION:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("upgrade_exception"_ns)
           .Add(1);
       break;
-    case nsILoadInfo::SKIP_HTTPS_UPGRADE:
+    case nsILoadInfo153::SKIP_HTTPS_UPGRADE:
       mozilla::glean::networking::http_to_https_upgrade_reason
           .Get("skip_upgrade"_ns)
           .Add(1);
@@ -9855,7 +9925,7 @@ static void RecordHTTPSUpgradeTelemetry(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
 }
 
 static void RecordIPAddressSpaceTelemetry(bool aLoadSuccess, nsIURI* aURI,
-                                          nsILoadInfo* aLoadInfo,
+                                          nsILoadInfo153* aLoadInfo,
                                           NetAddr& aPeerAddr) {
   // if the load was not successful, then there is nothing to record here
   if (!aLoadSuccess) {
@@ -9868,13 +9938,13 @@ static void RecordIPAddressSpaceTelemetry(bool aLoadSuccess, nsIURI* aURI,
     return;
   }
 
-  if (aURI->SchemeIs("https")) {
+  if (NS_URISchemeIs(aURI, "https")) {
     mozilla::glean::networking::https_http_or_local.Get("load_is_https"_ns)
         .Add(1);
     return;
   }
 
-  if (aURI->SchemeIs("http")) {
+  if (NS_URISchemeIs(aURI, "http")) {
     if (aPeerAddr.IsIPAddrLocal() || aPeerAddr.IsLoopbackAddr()) {
       mozilla::glean::networking::https_http_or_local
           .Get("load_is_http_for_local_domain"_ns)
@@ -9889,7 +9959,7 @@ static void RecordIPAddressSpaceTelemetry(bool aLoadSuccess, nsIURI* aURI,
 
 static void RecordLNATelemetry(nsHttpChannel* aChannel, bool aLoadSuccess) {
   // Extract data from channel
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = aChannel->LoadInfo();
   nsCOMPtr<nsIURI> uri;
   aChannel->GetURI(getter_AddRefs(uri));
   NetAddr peerAddr = aChannel->GetPeerAddr();
@@ -9902,7 +9972,7 @@ static void RecordLNATelemetry(nsHttpChannel* aChannel, bool aLoadSuccess) {
   RefPtr<mozilla::dom::BrowsingContext> bc;
   loadInfo->GetBrowsingContext(getter_AddRefs(bc));
 
-  nsILoadInfo::IPAddressSpace parentAddressSpace =
+  nsILoadInfo153::IPAddressSpace parentAddressSpace =
       mozilla::net::GetParentIPAddressSpace(loadInfo);
 
   // Early return if NOT LNA - don't record telemetry or log
@@ -9924,17 +9994,17 @@ static void RecordLNATelemetry(nsHttpChannel* aChannel, bool aLoadSuccess) {
   // At this point we are sure that the request is a LNA,
   // Hence we can safely assume few conditions to construct the label
   nsAutoCString glean_lna_label;
-  if (parentAddressSpace == nsILoadInfo::IPAddressSpace::Public) {
+  if (parentAddressSpace == nsILoadInfo153::IPAddressSpace::Public) {
     glean_lna_label.Append("public_to_"_ns);
   } else {
     glean_lna_label.Append("private_to_"_ns);
   }
-  if (loadInfo->GetIpAddressSpace() == nsILoadInfo::IPAddressSpace::Private) {
+  if (loadInfo->GetIpAddressSpace() == nsILoadInfo153::IPAddressSpace::Private) {
     glean_lna_label.Append("private_"_ns);
   } else {
     glean_lna_label.Append("local_"_ns);
   }
-  if (uri->SchemeIs("https")) {
+  if (NS_URISchemeIs(uri, "https")) {
     glean_lna_label.Append("https"_ns);
   } else {
     glean_lna_label.Append("http"_ns);
@@ -9999,7 +10069,7 @@ static void RecordLNATelemetry(nsHttpChannel* aChannel, bool aLoadSuccess) {
       protocol.AssignLiteral("xhr");
       break;
     default:
-      if (uri->SchemeIs("https")) {
+      if (NS_URISchemeIs(uri, "https")) {
         protocol.AssignLiteral("https");
       } else {
         protocol.AssignLiteral("http");
@@ -10278,7 +10348,7 @@ nsresult nsHttpChannel::ContinueOnStopRequestAfterAuthRetry(
       MOZ_ASSERT(!LoadOnStartRequestCalled(),
                  "We should not call OnStartRequest twice.");
       if (!LoadOnStartRequestCalled()) {
-        nsCOMPtr<nsIStreamListener> listener(mListener);
+        nsCOMPtr<nsIStreamListener153> listener(mListener);
         StoreOnStartRequestCalled(true);
         listener->OnStartRequest(this);
       }
@@ -10592,7 +10662,7 @@ nsresult nsHttpChannel::ContinueOnStopRequest(nsresult aStatus, bool aIsFromNet,
         MOZ_ASSERT(!LoadOnStartRequestCalled(),
                    "We should not call OnStartRequest twice.");
         if (!LoadOnStartRequestCalled()) {
-          nsCOMPtr<nsIStreamListener> listener(mListener);
+          nsCOMPtr<nsIStreamListener153> listener(mListener);
           StoreOnStartRequestCalled(true);
           listener->OnStartRequest(this);
         }
@@ -10618,7 +10688,7 @@ nsresult nsHttpChannel::ContinueOnStopRequest(nsresult aStatus, bool aIsFromNet,
     MOZ_ASSERT(!LoadOnStopRequestCalled(),
                "We should not call OnStopRequest twice");
     StoreOnStopRequestCalled(true);
-    nsCOMPtr<nsIStreamListener> listener(mListener);
+    nsCOMPtr<nsIStreamListener153> listener(mListener);
     listener->OnStopRequest(this, aStatus);
   }
   StoreOnStopRequestCalled(true);
@@ -10668,7 +10738,7 @@ nsresult nsHttpChannel::ContinueOnStopRequest(nsresult aStatus, bool aIsFromNet,
 }
 
 //-----------------------------------------------------------------------------
-// nsHttpChannel::nsIStreamListener
+// nsHttpChannel::nsIStreamListener153
 //-----------------------------------------------------------------------------
 
 class OnTransportStatusAsyncEvent : public Runnable {
@@ -10801,7 +10871,7 @@ nsHttpChannel::OnDataAvailable(nsIRequest* request, nsIInputStream* input,
     } else {
       mOnDataAvailableStartTime = TimeStamp::Now();
     }
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     nsresult rv = listener->OnDataAvailable(this, input, mLogicalOffset, count);
     if (NS_SUCCEEDED(rv)) {
       // by contract mListener must read all of "count" bytes, but
@@ -10866,8 +10936,8 @@ nsHttpChannel::RetargetDeliveryTo(nsISerialEventTarget* aNewTarget) {
   nsresult rv = NS_OK;
   // If both cache pump and transaction pump exist, we're probably dealing
   // with partially cached content. So, we must be able to retarget both.
-  nsCOMPtr<nsIThreadRetargetableRequest> retargetableCachePump;
-  nsCOMPtr<nsIThreadRetargetableRequest> retargetableTransactionPump;
+  nsCOMPtr<nsIThreadRetargetableRequest153> retargetableCachePump;
+  nsCOMPtr<nsIThreadRetargetableRequest153> retargetableTransactionPump;
   if (mCachePump) {
     retargetableCachePump = do_QueryObject(mCachePump);
     // nsInputStreamPump should implement this interface.
@@ -10896,7 +10966,7 @@ nsHttpChannel::GetDeliveryTarget(nsISerialEventTarget** aEventTarget) {
     return mCachePump->GetDeliveryTarget(aEventTarget);
   }
   if (mTransactionPump) {
-    nsCOMPtr<nsIThreadRetargetableRequest> request =
+    nsCOMPtr<nsIThreadRetargetableRequest153> request =
         do_QueryInterface(mTransactionPump);
     return request->GetDeliveryTarget(aEventTarget);
   }
@@ -10911,7 +10981,7 @@ NS_IMETHODIMP
 nsHttpChannel::CheckListenerChain() {
   NS_ASSERTION(NS_IsMainThread(), "Should be on main thread!");
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener, &rv);
   if (retargetableListener) {
     rv = retargetableListener->CheckListenerChain();
@@ -10921,7 +10991,7 @@ nsHttpChannel::CheckListenerChain() {
 
 NS_IMETHODIMP
 nsHttpChannel::OnDataFinished(nsresult aStatus) {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mListener);
 
   if (listener) {
@@ -10940,7 +11010,7 @@ nsHttpChannel::OnTransportStatus(nsITransport* trans, nsresult status,
                                  int64_t progress, int64_t progressMax) {
   MOZ_ASSERT(NS_IsMainThread(), "Should be on main thread only");
   // cache the progress sink so we don't have to query for it each time.
-  if (!mProgressSink) GetCallback(mProgressSink);
+  EnsureProgressSink();
 
   mLastTransportStatus = status;
   if (status == NS_NET_STATUS_CONNECTED_TO ||
@@ -10953,7 +11023,7 @@ nsHttpChannel::OnTransportStatus(nsITransport* trans, nsresult status,
                                         echConfigUsed);
 
     } else {
-      nsCOMPtr<nsISocketTransport> socketTransport = do_QueryInterface(trans);
+      nsCOMPtr<nsISocketTransport153> socketTransport = do_QueryInterface(trans);
       if (socketTransport) {
         socketTransport->GetPeerAddr(&mPeerAddr);
         socketTransport->GetSelfAddr(&mSelfAddr);
@@ -10976,11 +11046,11 @@ nsHttpChannel::OnTransportStatus(nsITransport* trans, nsresult status,
 
     nsAutoCString host;
     mURI->GetHost(host);
-    nsCOMPtr<nsIProgressEventSink> progressSink(mProgressSink);
+    nsCOMPtr<nsIProgressEventSink153> progressSink(mProgressSink);
     if (!(mLoadFlags & LOAD_BACKGROUND)) {
       progressSink->OnStatus(this, status, NS_ConvertUTF8toUTF16(host).get());
     } else {
-      nsCOMPtr<nsIParentChannel> parentChannel;
+      nsCOMPtr<nsIParentChannel153> parentChannel;
       NS_QueryNotificationCallbacks(this, parentChannel);
       // If the event sink is |HttpChannelParent|, we have to send status
       // events to it even if LOAD_BACKGROUND is set. |HttpChannelParent|
@@ -11000,7 +11070,7 @@ nsHttpChannel::OnTransportStatus(nsITransport* trans, nsresult status,
 
       // Try to get mProgressSink if it was nulled out during OnStatus.
       if (!mProgressSink) {
-        GetCallback(mProgressSink);
+        EnsureProgressSink();
         progressSink = mProgressSink;
       }
       if (progressSink) {
@@ -11045,7 +11115,7 @@ nsHttpChannel::GetCacheEntryId(uint64_t* aCacheEntryId) {
 NS_IMETHODIMP
 nsHttpChannel::GetCacheTokenFetchCount(uint32_t* _retval) {
   NS_ENSURE_ARG_POINTER(_retval);
-  nsCOMPtr<nsICacheEntry> cacheEntry =
+  nsCOMPtr<nsICacheEntry153> cacheEntry =
       mCacheEntry ? mCacheEntry : mAltDataCacheEntry;
   if (!cacheEntry) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -11134,13 +11204,13 @@ class CacheEntryWriteHandle : public nsICacheEntryWriteHandle {
   NS_DECL_ISUPPORTS
   NS_DECL_NSICACHEENTRYWRITEHANDLE
 
-  explicit CacheEntryWriteHandle(nsICacheEntry* aCacheEntry)
+  explicit CacheEntryWriteHandle(nsICacheEntry153* aCacheEntry)
       : mCacheEntry(aCacheEntry) {
     MOZ_ASSERT(mCacheEntry);
   }
 
  private:
-  nsCOMPtr<nsICacheEntry> mCacheEntry;
+  nsCOMPtr<nsICacheEntry153> mCacheEntry;
 };
 
 NS_IMPL_ADDREF(CacheEntryWriteHandle)
@@ -11164,7 +11234,7 @@ CacheEntryWriteHandle::OpenAlternativeOutputStream(
 
 NS_IMETHODIMP
 nsHttpChannel::GetCacheEntryWriteHandle(nsICacheEntryWriteHandle** _retval) {
-  nsCOMPtr<nsICacheEntry> cacheEntry =
+  nsCOMPtr<nsICacheEntry153> cacheEntry =
       mCacheEntry ? mCacheEntry : mAltDataCacheEntry;
   if (!cacheEntry) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -11182,7 +11252,7 @@ nsHttpChannel::OpenAlternativeOutputStream(const nsACString& type,
                                            nsIAsyncOutputStream** _retval) {
   // OnStopRequest will clear mCacheEntry, but we may use mAltDataCacheEntry
   // if the consumer called PreferAlternativeDataType()
-  nsCOMPtr<nsICacheEntry> cacheEntry =
+  nsCOMPtr<nsICacheEntry153> cacheEntry =
       mCacheEntry ? mCacheEntry : mAltDataCacheEntry;
   if (!cacheEntry) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -11204,7 +11274,7 @@ nsHttpChannel::GetOriginalInputStream(nsIInputStreamReceiver* aReceiver) {
   }
   nsCOMPtr<nsIInputStream> inputStream;
 
-  nsCOMPtr<nsICacheEntry> cacheEntry =
+  nsCOMPtr<nsICacheEntry153> cacheEntry =
       mCacheEntry ? mCacheEntry : mAltDataCacheEntry;
   if (cacheEntry) {
     cacheEntry->OpenInputStream(0, getter_AddRefs(inputStream));
@@ -11219,7 +11289,7 @@ nsHttpChannel::GetAlternativeDataInputStream(nsIInputStream** aInputStream) {
 
   *aInputStream = nullptr;
 
-  nsCOMPtr<nsICacheEntry> cacheEntry =
+  nsCOMPtr<nsICacheEntry153> cacheEntry =
       mCacheEntry ? mCacheEntry : mAltDataCacheEntry;
   if (!mAvailableCachedAltDataType.IsEmpty() && cacheEntry) {
     nsresult rv = cacheEntry->OpenAlternativeInputStream(
@@ -11573,7 +11643,7 @@ void nsHttpChannel::OnHTTPSRRAvailable(nsIDNSHTTPSSVCRecord* aRecord) {
   const nsCOMPtr<nsIDNSHTTPSSVCRecord>& httprr = mHTTPSSVCRecord.ref();
 
   if (LoadWaitHTTPSSVCRecord()) {
-    MOZ_ASSERT(mURI->SchemeIs("http"));
+    MOZ_ASSERT(NS_URISchemeIs(mURI, "http"));
 
     StoreWaitHTTPSSVCRecord(false);
     nsresult rv = ContinueOnBeforeConnect(!!httprr, mStatus, !!httprr);
@@ -11673,11 +11743,11 @@ void nsHttpChannel::DoInvalidateCacheEntry(nsIURI* aURI) {
 
   LOG(("DoInvalidateCacheEntry [channel=%p key=%s]", this, key.get()));
 
-  nsCOMPtr<nsICacheStorageService> cacheStorageService(
+  nsCOMPtr<nsICacheStorageService153> cacheStorageService(
       components::CacheStorage::Service());
   rv = cacheStorageService ? NS_OK : NS_ERROR_FAILURE;
 
-  nsCOMPtr<nsICacheStorage> cacheStorage;
+  nsCOMPtr<nsICacheStorage153> cacheStorage;
   if (NS_SUCCEEDED(rv)) {
     RefPtr<LoadContextInfo> info = GetLoadContextInfo(this);
     rv = cacheStorageService->DiskCacheStorage(info,
@@ -11796,7 +11866,7 @@ static bool HasNullRequestOrigin(nsHttpChannel* aChannel, nsIURI* aURI,
   // Non-standard: Only allow HTTP and HTTPS origins.
   if (!ReferrerInfo::IsReferrerSchemeAllowed(aURI)) {
     // And moz-extension: for add-on initiated requests.
-    if (!aURI->SchemeIs("moz-extension") || !isAddonRequest) {
+    if (!NS_URISchemeIs(aURI, "moz-extension") || !isAddonRequest) {
       return true;
     }
   }
@@ -11846,7 +11916,7 @@ void nsHttpChannel::SetOriginHeader() {
             return true;
           }
 
-          nsCOMPtr<nsILoadInfo> info = aChannel->LoadInfo();
+          nsCOMPtr<nsILoadInfo153> info = aChannel->LoadInfo();
           if (info->GetTainting() == mozilla::LoadTainting::CORS) {
             return false;
           }
@@ -12233,18 +12303,18 @@ nsresult nsHttpChannel::OnCacheWaitTimeout() {
 }
 
 bool nsHttpChannel::EligibleForTailing() {
-  if (!(mClassOfService.Flags() & nsIClassOfService::Tail)) {
+  if (!(mClassOfService.Flags() & nsIClassOfService153::Tail)) {
     return false;
   }
 
   if (mClassOfService.Flags() &
       (nsIClassOfService::UrgentStart | nsIClassOfService::Leader |
-       nsIClassOfService::TailForbidden)) {
+       nsIClassOfService153::TailForbidden)) {
     return false;
   }
 
   if (mClassOfService.Flags() & nsIClassOfService::Unblocked &&
-      !(mClassOfService.Flags() & nsIClassOfService::TailAllowed)) {
+      !(mClassOfService.Flags() & nsIClassOfService153::TailAllowed)) {
     return false;
   }
 
@@ -12425,14 +12495,14 @@ NS_IMPL_ISUPPORTS(CopyNonDefaultHeaderVisitor, nsIHttpHeaderVisitor)
 }  // anonymous namespace
 
 nsresult nsHttpChannel::RedirectToInterceptedChannel() {
-  nsCOMPtr<nsINetworkInterceptController> controller;
+  nsCOMPtr<nsINetworkInterceptController153> controller;
   GetCallback(controller);
 
   RefPtr<InterceptedHttpChannel> intercepted =
       InterceptedHttpChannel::CreateForInterception(
           mChannelCreationTime, mChannelCreationTimestamp, mAsyncOpenTime);
 
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       CloneLoadInfoForRedirect(mURI, nsIChannelEventSink::REDIRECT_INTERNAL);
 
   nsresult rv = intercepted->Init(
@@ -12508,7 +12578,7 @@ void nsHttpChannel::ReEvaluateReferrerAfterTrackingStatusIsKnown() {
         // HttpChannelChild::RecvOverrideReferrerInfoDuringBeginConnect().
         SetReferrerInfoInternal(newReferrerInfo, false, true, true);
 
-        nsCOMPtr<nsIParentChannel> parentChannel;
+        nsCOMPtr<nsIParentChannel153> parentChannel;
         NS_QueryNotificationCallbacks(this, parentChannel);
         RefPtr<HttpChannelParent> httpParent = do_QueryObject(parentChannel);
         if (httpParent) {
@@ -12521,11 +12591,13 @@ void nsHttpChannel::ReEvaluateReferrerAfterTrackingStatusIsKnown() {
 
 namespace {
 
-class BackgroundRevalidatingListener : public nsIStreamListener {
+class BackgroundRevalidatingListener : public nsIStreamListener153,
+                                       public nsIStreamListener {
   NS_DECL_ISUPPORTS
 
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
  private:
   virtual ~BackgroundRevalidatingListener() = default;
@@ -12559,8 +12631,8 @@ BackgroundRevalidatingListener::OnStopRequest(nsIRequest* request,
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(BackgroundRevalidatingListener, nsIStreamListener,
-                  nsIRequestObserver)
+NS_IMPL_ISUPPORTS(BackgroundRevalidatingListener, nsIStreamListener153,
+                  nsIRequestObserver153, nsIStreamListener, nsIRequestObserver)
 
 }  // namespace
 
@@ -12621,7 +12693,7 @@ void nsHttpChannel::PerformBackgroundCacheRevalidationNow() {
 
   nsCOMPtr<nsIClassOfService> cos(do_QueryInterface(validatingChannel));
   if (cos) {
-    cos->AddClassFlags(nsIClassOfService::Tail);
+    cos->AddClassFlags(nsIClassOfService153::Tail);
   }
 
   RefPtr<nsHttpChannel> httpChan = do_QueryObject(validatingChannel);
@@ -12631,7 +12703,7 @@ void nsHttpChannel::PerformBackgroundCacheRevalidationNow() {
 
   RefPtr<BackgroundRevalidatingListener> listener =
       new BackgroundRevalidatingListener();
-  rv = validatingChannel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(validatingChannel, listener);
   if (NS_FAILED(rv)) {
     LOG(("  failed to open the channel, rv=0x%08x", static_cast<uint32_t>(rv)));
     return;

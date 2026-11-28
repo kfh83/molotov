@@ -180,7 +180,7 @@ bool IsSameOrigin(nsIHttpChannel* aHTTPChannel) {
   // let's further check all the hoops in the redirectChain to
   // ensure all involved redirects are same-origin
   nsCOMPtr<nsIPrincipal> redirectPrincipal;
-  for (nsIRedirectHistoryEntry* entry : loadInfo->RedirectChain()) {
+  for (nsIRedirectHistoryEntry* entry : loadInfo->RedirectChain153()) {
     entry->GetPrincipal(getter_AddRefs(redirectPrincipal));
     if (redirectPrincipal && !redirectPrincipal->IsSameOrigin(channelURI)) {
       return false;
@@ -223,7 +223,7 @@ bool IsSameSite(nsIChannel* aHTTPChannel) {
   // let's further check all the hoops in the redirectChain to
   // ensure all involved redirects are same-site and https
   nsCOMPtr<nsIPrincipal> redirectPrincipal;
-  for (nsIRedirectHistoryEntry* entry : loadInfo->RedirectChain()) {
+  for (nsIRedirectHistoryEntry* entry : loadInfo->RedirectChain153()) {
     entry->GetPrincipal(getter_AddRefs(redirectPrincipal));
     if (redirectPrincipal) {
       redirectPrincipal->GetBaseDomain(hostDomain);

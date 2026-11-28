@@ -95,20 +95,100 @@ static nsresult GetProxyURI(nsIChannel* channel, nsIURI** aOut) {
 //-----------------------------------------------------------------------------
 
 nsProtocolProxyService::FilterLink::FilterLink(uint32_t p,
-                                               nsIProtocolProxyFilter* f)
-    : position(p), filter(f), channelFilter(nullptr) {
+                                               nsIProtocolProxyFilter153* f,
+                                               nsISupports* aIdentity)
+    : position(p), filter(f), channelFilter(nullptr), identity(aIdentity) {
   LOG(("nsProtocolProxyService::FilterLink::FilterLink %p, filter=%p", this,
        f));
 }
 nsProtocolProxyService::FilterLink::FilterLink(
-    uint32_t p, nsIProtocolProxyChannelFilter* cf)
-    : position(p), filter(nullptr), channelFilter(cf) {
+    uint32_t p, nsIProtocolProxyChannelFilter153* cf, nsISupports* aIdentity)
+    : position(p), filter(nullptr), channelFilter(cf), identity(aIdentity) {
   LOG(("nsProtocolProxyService::FilterLink::FilterLink %p, channel-filter=%p",
        this, cf));
 }
 
 nsProtocolProxyService::FilterLink::~FilterLink() {
   LOG(("nsProtocolProxyService::FilterLink::~FilterLink %p", this));
+}
+
+//-----------------------------------------------------------------------------
+
+// Calls a 52 filter, which returns its result, as a 153 filter.
+class ProtocolProxyFilter52 final : public nsIProtocolProxyFilter153 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIPROTOCOLPROXYFILTER153
+
+  ProtocolProxyFilter52(nsIProtocolProxyService* aService,
+                        nsIProtocolProxyFilter* aFilter)
+      : mService(aService), mFilter(aFilter) {}
+
+ private:
+  ~ProtocolProxyFilter52() = default;
+
+  nsCOMPtr<nsIProtocolProxyService> mService;
+  nsCOMPtr<nsIProtocolProxyFilter> mFilter;
+};
+
+NS_IMPL_ISUPPORTS(ProtocolProxyFilter52, nsIProtocolProxyFilter153)
+
+NS_IMETHODIMP
+ProtocolProxyFilter52::ApplyFilter(nsIURI* aURI, nsIProxyInfo* aProxy,
+                                   nsIProxyProtocolFilterResult* aCallback) {
+  nsCOMPtr<nsIProxyInfo> result;
+  nsresult rv =
+      mFilter->ApplyFilter(mService, aURI, aProxy, getter_AddRefs(result));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return aCallback->OnProxyFilterResult(result);
+}
+
+// Calls a 52 channel filter, which returns its result, as a 153 one.
+class ProtocolProxyChannelFilter52 final
+    : public nsIProtocolProxyChannelFilter153 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIPROTOCOLPROXYCHANNELFILTER153
+
+  ProtocolProxyChannelFilter52(nsIProtocolProxyService* aService,
+                               nsIProtocolProxyChannelFilter* aFilter)
+      : mService(aService), mFilter(aFilter) {}
+
+ private:
+  ~ProtocolProxyChannelFilter52() = default;
+
+  nsCOMPtr<nsIProtocolProxyService> mService;
+  nsCOMPtr<nsIProtocolProxyChannelFilter> mFilter;
+};
+
+NS_IMPL_ISUPPORTS(ProtocolProxyChannelFilter52,
+                  nsIProtocolProxyChannelFilter153)
+
+NS_IMETHODIMP
+ProtocolProxyChannelFilter52::ApplyFilter(
+    nsIChannel* aChannel, nsIProxyInfo* aProxy,
+    nsIProxyProtocolFilterResult* aCallback) {
+  nsCOMPtr<nsIProxyInfo> result;
+  nsresult rv =
+      mFilter->ApplyFilter(mService, aChannel, aProxy, getter_AddRefs(result));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return aCallback->OnProxyFilterResult(result);
+}
+
+// 52 system proxy settings implementations lack the WPAD and direct
+// configuration queries; they answer false.
+static nsresult SystemProxySettingsWPAD(nsISystemProxySettings* aSettings,
+                                        bool* aResult) {
+  *aResult = false;
+  nsCOMPtr<nsISystemProxySettings153> settings = do_QueryInterface(aSettings);
+  return settings ? settings->GetSystemWPADSetting(aResult) : NS_OK;
+}
+
+static nsresult SystemProxySettingsDirect(nsISystemProxySettings* aSettings,
+                                          bool* aResult) {
+  *aResult = false;
+  nsCOMPtr<nsISystemProxySettings153> settings = do_QueryInterface(aSettings);
+  return settings ? settings->GetSystemProxyDirect(aResult) : NS_OK;
 }
 
 //-----------------------------------------------------------------------------
@@ -496,7 +576,7 @@ nsresult nsAsyncResolveRequest::AsyncApplyFilters::AsyncProcess(
 
   MOZ_ASSERT(!mRequest, "AsyncApplyFilters started more than once!");
 
-  if (!(mInfo.flags & nsIProtocolHandler::ALLOWS_PROXY)) {
+  if (!(mInfo.flags & nsIProtocolHandler153::ALLOWS_PROXY)) {
     // Calling the callback directly (not via Finish()) since we
     // don't want to prune.
     return mCallback(aRequest, aRequest->mProxyInfo, false);
@@ -684,7 +764,7 @@ class AsyncGetPACURIRequestOrSystemWPADSetting final : public nsIRunnable {
     nsCString pacUri;
     bool systemWPADSetting = false;
     if (mSystemWPADAllowed) {
-      mSystemProxySettings->GetSystemWPADSetting(&systemWPADSetting);
+      SystemProxySettingsWPAD(mSystemProxySettings, &systemWPADSetting);
     }
 
     rv = mSystemProxySettings->GetPACURI(pacUri);
@@ -801,6 +881,8 @@ NS_IMPL_CLASSINFO(nsProtocolProxyService, nullptr, nsIClassInfo::SINGLETON,
 NS_INTERFACE_MAP_BEGIN(nsProtocolProxyService)
   NS_INTERFACE_MAP_ENTRY(nsIProtocolProxyService)
   NS_INTERFACE_MAP_ENTRY(nsIProtocolProxyService2)
+  NS_INTERFACE_MAP_ENTRY(nsIProtocolProxyService153)
+  NS_INTERFACE_MAP_ENTRY(nsIProtocolProxyService2153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsITimerCallback)
   NS_INTERFACE_MAP_ENTRY(nsINamed)
@@ -859,7 +941,7 @@ nsresult nsProtocolProxyService::ReloadNetworkPAC() {
     return NS_OK;
   }
 
-  if (type == PROXYCONFIG_PAC) {
+  if (type == nsIProtocolProxyService153::PROXYCONFIG_PAC) {
     nsAutoCString pacSpec;
     prefs->GetCharPref(PROXY_PREF("autoconfig_url"), pacSpec);
     if (!pacSpec.IsEmpty()) {
@@ -881,7 +963,8 @@ nsresult nsProtocolProxyService::ReloadNetworkPAC() {
         ReloadPAC();
       }
     }
-  } else if ((type == PROXYCONFIG_WPAD) || (type == PROXYCONFIG_SYSTEM)) {
+  } else if ((type == nsIProtocolProxyService153::PROXYCONFIG_WPAD) ||
+             (type == nsIProtocolProxyService153::PROXYCONFIG_SYSTEM)) {
     ReloadPAC();
   }
 
@@ -1018,7 +1101,7 @@ void nsProtocolProxyService::PrefsChanged(nsIPrefBranch* prefBranch,
     if (NS_SUCCEEDED(rv)) {
       // bug 115720 - for ns4.x backwards compatibility
       if (type == PROXYCONFIG_DIRECT4X) {
-        type = PROXYCONFIG_DIRECT;
+        type = nsIProtocolProxyService153::PROXYCONFIG_DIRECT;
         // Reset the type so that the dialog looks correct, and we
         // don't have to handle this case everywhere else
         // I'm paranoid about a loop of some sort - only do this
@@ -1026,15 +1109,17 @@ void nsProtocolProxyService::PrefsChanged(nsIPrefBranch* prefBranch,
         if (!pref) prefBranch->SetIntPref(PROXY_PREF("type"), type);
       } else if (type >= PROXYCONFIG_COUNT) {
         LOG(("unknown proxy type: %" PRId32 "; assuming direct\n", type));
-        type = PROXYCONFIG_DIRECT;
+        type = nsIProtocolProxyService153::PROXYCONFIG_DIRECT;
       }
       mProxyConfig = type;
       reloadPAC = true;
     }
 
-    if (mProxyConfig == PROXYCONFIG_SYSTEM) {
+    if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_SYSTEM) {
       mSystemProxySettings = do_GetService(NS_SYSTEMPROXYSETTINGS_CONTRACTID);
-      if (!mSystemProxySettings) mProxyConfig = PROXYCONFIG_DIRECT;
+      if (!mSystemProxySettings) {
+        mProxyConfig = nsIProtocolProxyService153::PROXYCONFIG_DIRECT;
+      }
       ResetPACThread();
     } else {
       if (mSystemProxySettings) {
@@ -1072,10 +1157,10 @@ void nsProtocolProxyService::PrefsChanged(nsIPrefBranch* prefBranch,
     int32_t version;
     proxy_GetIntPref(prefBranch, PROXY_PREF("socks_version"), version);
     // make sure this preference value remains sane
-    if (version == nsIProxyInfo::SOCKS_V5) {
-      mSOCKSProxyVersion = nsIProxyInfo::SOCKS_V5;
+    if (version == nsIProxyInfo153::SOCKS_V5) {
+      mSOCKSProxyVersion = nsIProxyInfo153::SOCKS_V5;
     } else {
-      mSOCKSProxyVersion = nsIProxyInfo::SOCKS_V4;
+      mSOCKSProxyVersion = nsIProxyInfo153::SOCKS_V4;
     }
   }
 
@@ -1096,7 +1181,8 @@ void nsProtocolProxyService::PrefsChanged(nsIPrefBranch* prefBranch,
   if (!pref || !strcmp(pref, PROXY_PREF("enable_wpad_over_dhcp"))) {
     proxy_GetBoolPref(prefBranch, PROXY_PREF("enable_wpad_over_dhcp"),
                       mWPADOverDHCPEnabled);
-    reloadPAC = reloadPAC || mProxyConfig == PROXYCONFIG_WPAD;
+    reloadPAC = reloadPAC ||
+                mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_WPAD;
   }
 
   if (!pref || !strcmp(pref, PROXY_PREF("failover_timeout"))) {
@@ -1111,8 +1197,9 @@ void nsProtocolProxyService::PrefsChanged(nsIPrefBranch* prefBranch,
 
   // We're done if not using something that could give us a PAC URL
   // (PAC, WPAD or System)
-  if (mProxyConfig != PROXYCONFIG_PAC && mProxyConfig != PROXYCONFIG_WPAD &&
-      mProxyConfig != PROXYCONFIG_SYSTEM) {
+  if (mProxyConfig != nsIProtocolProxyService153::PROXYCONFIG_PAC &&
+      mProxyConfig != nsIProtocolProxyService153::PROXYCONFIG_WPAD &&
+      mProxyConfig != nsIProtocolProxyService153::PROXYCONFIG_SYSTEM) {
     return;
   }
 
@@ -1124,23 +1211,25 @@ void nsProtocolProxyService::PrefsChanged(nsIPrefBranch* prefBranch,
 
   if (reloadPAC) {
     tempString.Truncate();
-    if (mProxyConfig == PROXYCONFIG_PAC) {
+    if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_PAC) {
       prefBranch->GetCharPref(PROXY_PREF("autoconfig_url"), tempString);
       if (mPACMan && !mPACMan->IsPACURI(tempString)) {
         LOG(("PAC Thread URI Changed - Reset Pac Thread"));
         ResetPACThread();
       }
-    } else if (mProxyConfig == PROXYCONFIG_WPAD) {
+    } else if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_WPAD) {
       LOG(("Auto-detecting proxy - Reset Pac Thread"));
       ResetPACThread();
-    } else if (mSystemProxySettings && mProxyConfig == PROXYCONFIG_SYSTEM &&
+    } else if (mSystemProxySettings &&
+               mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_SYSTEM &&
                StaticPrefs::network_proxy_system_wpad()) {
       AsyncConfigureWPADOrFromPAC(false, false, true);
     } else if (mSystemProxySettings) {
       // Get System Proxy settings if available
       AsyncConfigureWPADOrFromPAC(false, false, false);
     }
-    if (!tempString.IsEmpty() || mProxyConfig == PROXYCONFIG_WPAD) {
+    if (!tempString.IsEmpty() ||
+        mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_WPAD) {
       ConfigureFromPAC(tempString, false);
     }
   }
@@ -1538,9 +1627,9 @@ nsProtocolProxyService::ReloadPAC() {
   if (NS_FAILED(rv)) return NS_OK;
 
   nsAutoCString pacSpec;
-  if (type == PROXYCONFIG_PAC) {
+  if (type == nsIProtocolProxyService153::PROXYCONFIG_PAC) {
     prefs->GetCharPref(PROXY_PREF("autoconfig_url"), pacSpec);
-  } else if (type == PROXYCONFIG_SYSTEM) {
+  } else if (type == nsIProtocolProxyService153::PROXYCONFIG_SYSTEM) {
     if (mSystemProxySettings) {
       AsyncConfigureWPADOrFromPAC(true, true,
                                   StaticPrefs::network_proxy_system_wpad());
@@ -1549,7 +1638,8 @@ nsProtocolProxyService::ReloadPAC() {
     }
   }
 
-  if (!pacSpec.IsEmpty() || type == PROXYCONFIG_WPAD) {
+  if (!pacSpec.IsEmpty() ||
+      type == nsIProtocolProxyService153::PROXYCONFIG_WPAD) {
     ConfigureFromPAC(pacSpec, true);
   }
   return NS_OK;
@@ -1579,7 +1669,7 @@ nsresult nsProtocolProxyService::AsyncResolveInternal(
   bool usePACThread;
 
   // adapt to realtime changes in the system proxy service
-  if (mProxyConfig == PROXYCONFIG_SYSTEM &&
+  if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_SYSTEM &&
       !StaticPrefs::network_proxy_system_wpad()) {
     nsCOMPtr<nsISystemProxySettings> sp2 =
         do_GetService(NS_SYSTEMPROXYSETTINGS_CONTRACTID);
@@ -1617,7 +1707,15 @@ nsresult nsProtocolProxyService::AsyncResolveInternal(
   return rv;
 }
 
-// nsIProtocolProxyService
+// nsIProtocolProxyService2
+NS_IMETHODIMP
+nsProtocolProxyService::AsyncResolve2(nsIChannel* channel, uint32_t flags,
+                                      nsIProtocolProxyCallback* callback,
+                                      nsICancelable** result) {
+  return AsyncResolve2(channel, flags, callback, nullptr, result);
+}
+
+// nsIProtocolProxyService2153
 NS_IMETHODIMP
 nsProtocolProxyService::AsyncResolve2(
     nsIChannel* channel, uint32_t flags, nsIProtocolProxyCallback* callback,
@@ -1626,6 +1724,15 @@ nsProtocolProxyService::AsyncResolve2(
                               mainThreadEventTarget);
 }
 
+// nsIProtocolProxyService
+NS_IMETHODIMP
+nsProtocolProxyService::AsyncResolve(nsISupports* channelOrURI, uint32_t flags,
+                                     nsIProtocolProxyCallback* callback,
+                                     nsICancelable** result) {
+  return AsyncResolve(channelOrURI, flags, callback, nullptr, result);
+}
+
+// nsIProtocolProxyService153
 NS_IMETHODIMP
 nsProtocolProxyService::AsyncResolve(
     nsISupports* channelOrURI, uint32_t flags,
@@ -1645,13 +1752,35 @@ nsProtocolProxyService::AsyncResolve(
     // use systemPrincipal as the loadingPrincipal.
     rv = NS_NewChannel(getter_AddRefs(channel), uri,
                        nsContentUtils::GetSystemPrincipal(),
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_OTHER);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   return AsyncResolveInternal(channel, flags, callback, result, false,
                               mainThreadEventTarget);
+}
+
+// nsIProtocolProxyService
+NS_IMETHODIMP
+nsProtocolProxyService::NewProxyInfo(const nsACString& aType,
+                                     const nsACString& aHost, int32_t aPort,
+                                     uint32_t aFlags, uint32_t aFailoverTimeout,
+                                     nsIProxyInfo* aFailoverProxy,
+                                     nsIProxyInfo** aResult) {
+  return NewProxyInfo(aType, aHost, aPort, ""_ns, ""_ns, aFlags,
+                      aFailoverTimeout, aFailoverProxy, aResult);
+}
+
+NS_IMETHODIMP
+nsProtocolProxyService::NewProxyInfoWithAuth(
+    const nsACString& aType, const nsACString& aHost, int32_t aPort,
+    const nsACString& aUsername, const nsACString& aPassword, uint32_t aFlags,
+    uint32_t aFailoverTimeout, nsIProxyInfo* aFailoverProxy,
+    nsIProxyInfo** aResult) {
+  return NewProxyInfoWithAuth(aType, aHost, aPort, aUsername, aPassword,
+                              ""_ns, ""_ns, aFlags, aFailoverTimeout,
+                              aFailoverProxy, aResult);
 }
 
 NS_IMETHODIMP
@@ -1737,7 +1866,7 @@ nsProtocolProxyService::GetFailoverForProxy(nsIProxyInfo* aProxy, nsIURI* aURI,
 
   // Remember that this proxy is down.  If the user has manually configured some
   // proxies we do not want to disable them.
-  if (mProxyConfig != PROXYCONFIG_MANUAL) {
+  if (mProxyConfig != nsIProtocolProxyService153::PROXYCONFIG_MANUAL) {
     DisableProxy(pi);
   }
 
@@ -1773,8 +1902,7 @@ class ProxyFilterObjectComparator {
 
  public:
   bool Equals(const FilterLinkRef& link, const nsISupports* obj) const {
-    return obj == nsCOMPtr<nsISupports>(do_QueryInterface(link->filter)) ||
-           obj == nsCOMPtr<nsISupports>(do_QueryInterface(link->channelFilter));
+    return obj == link->identity;
   }
 };
 
@@ -1803,21 +1931,51 @@ nsProtocolProxyService::GetHasProxyFilterRegistered(bool* aResult) {
 }
 
 NS_IMETHODIMP
-nsProtocolProxyService::RegisterFilter(nsIProtocolProxyFilter* filter,
+nsProtocolProxyService::RegisterFilter(nsIProtocolProxyFilter153* filter,
                                        uint32_t position) {
   UnregisterFilter(filter);  // remove this filter if we already have it
 
-  RefPtr<FilterLink> link = new FilterLink(position, filter);
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(filter);
+  RefPtr<FilterLink> link = new FilterLink(position, filter, identity);
+  return InsertFilterLink(std::move(link));
+}
+
+NS_IMETHODIMP
+nsProtocolProxyService::RegisterChannelFilter(
+    nsIProtocolProxyChannelFilter153* channelFilter, uint32_t position) {
+  UnregisterChannelFilter(
+      channelFilter);  // remove this filter if we already have it
+
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(channelFilter);
+  RefPtr<FilterLink> link = new FilterLink(position, channelFilter, identity);
+  return InsertFilterLink(std::move(link));
+}
+
+NS_IMETHODIMP
+nsProtocolProxyService::RegisterFilter(nsIProtocolProxyFilter* filter,
+                                       uint32_t position) {
+  NS_ENSURE_ARG(filter);
+  UnregisterFilter(filter);  // remove this filter if we already have it
+
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(filter);
+  nsCOMPtr<nsIProtocolProxyFilter153> adapter = new ProtocolProxyFilter52(
+      static_cast<nsIProtocolProxyService2*>(this), filter);
+  RefPtr<FilterLink> link = new FilterLink(position, adapter, identity);
   return InsertFilterLink(std::move(link));
 }
 
 NS_IMETHODIMP
 nsProtocolProxyService::RegisterChannelFilter(
     nsIProtocolProxyChannelFilter* channelFilter, uint32_t position) {
+  NS_ENSURE_ARG(channelFilter);
   UnregisterChannelFilter(
       channelFilter);  // remove this filter if we already have it
 
-  RefPtr<FilterLink> link = new FilterLink(position, channelFilter);
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(channelFilter);
+  nsCOMPtr<nsIProtocolProxyChannelFilter153> adapter =
+      new ProtocolProxyChannelFilter52(
+          static_cast<nsIProtocolProxyService2*>(this), channelFilter);
+  RefPtr<FilterLink> link = new FilterLink(position, adapter, identity);
   return InsertFilterLink(std::move(link));
 }
 
@@ -1836,7 +1994,7 @@ nsresult nsProtocolProxyService::RemoveFilterLink(nsISupports* givenObject) {
 }
 
 NS_IMETHODIMP
-nsProtocolProxyService::UnregisterFilter(nsIProtocolProxyFilter* filter) {
+nsProtocolProxyService::UnregisterFilter(nsIProtocolProxyFilter153* filter) {
   // QI to nsISupports so we can safely test object identity.
   nsCOMPtr<nsISupports> givenObject = do_QueryInterface(filter);
   return RemoveFilterLink(givenObject);
@@ -1844,8 +2002,21 @@ nsProtocolProxyService::UnregisterFilter(nsIProtocolProxyFilter* filter) {
 
 NS_IMETHODIMP
 nsProtocolProxyService::UnregisterChannelFilter(
-    nsIProtocolProxyChannelFilter* channelFilter) {
+    nsIProtocolProxyChannelFilter153* channelFilter) {
   // QI to nsISupports so we can safely test object identity.
+  nsCOMPtr<nsISupports> givenObject = do_QueryInterface(channelFilter);
+  return RemoveFilterLink(givenObject);
+}
+
+NS_IMETHODIMP
+nsProtocolProxyService::UnregisterFilter(nsIProtocolProxyFilter* filter) {
+  nsCOMPtr<nsISupports> givenObject = do_QueryInterface(filter);
+  return RemoveFilterLink(givenObject);
+}
+
+NS_IMETHODIMP
+nsProtocolProxyService::UnregisterChannelFilter(
+    nsIProtocolProxyChannelFilter* channelFilter) {
   nsCOMPtr<nsISupports> givenObject = do_QueryInterface(channelFilter);
   return RemoveFilterLink(givenObject);
 }
@@ -2073,11 +2244,13 @@ nsresult nsProtocolProxyService::GetProtocolInfo(nsIURI* uri,
 
   nsCOMPtr<nsIIOService> ios = do_GetIOService(&rv);
   if (NS_FAILED(rv)) return rv;
-
-  rv = ios->GetDynamicProtocolFlags(uri, &info->flags);
+  nsCOMPtr<nsIIOService153> ios153 = do_QueryInterface(ios, &rv);
   if (NS_FAILED(rv)) return rv;
 
-  rv = ios->GetDefaultPort(info->scheme.get(), &info->defaultPort);
+  rv = ios153->GetDynamicProtocolFlags(uri, &info->flags);
+  if (NS_FAILED(rv)) return rv;
+
+  rv = ios153->GetDefaultPort(info->scheme.get(), &info->defaultPort);
   return rv;
 }
 
@@ -2106,8 +2279,9 @@ nsresult nsProtocolProxyService::NewProxyInfo_Internal(
   proxyInfo->mPassword = aPassword;
   proxyInfo->mFlags = aFlags;
   proxyInfo->mResolveFlags = aResolveFlags;
-  if (aFlags & nsIProxyInfo::ALWAYS_TUNNEL_VIA_PROXY) {
-    proxyInfo->mResolveFlags |= nsIProtocolProxyService::RESOLVE_ALWAYS_TUNNEL;
+  if (aFlags & nsIProxyInfo153::ALWAYS_TUNNEL_VIA_PROXY) {
+    proxyInfo->mResolveFlags |=
+        nsIProtocolProxyService153::RESOLVE_ALWAYS_TUNNEL;
   }
   proxyInfo->mTimeout =
       aFailoverTimeout == UINT32_MAX ? mFailedProxyTimeout : aFailoverTimeout;
@@ -2120,16 +2294,16 @@ nsresult nsProtocolProxyService::NewProxyInfo_Internal(
 }
 
 const char* nsProtocolProxyService::SOCKSProxyType() {
-  if (mSOCKSProxyVersion == nsIProxyInfo::SOCKS_V4) {
+  if (mSOCKSProxyVersion == nsIProxyInfo153::SOCKS_V4) {
     return kProxyType_SOCKS4;
   }
   return kProxyType_SOCKS;
 }
 
 bool nsProtocolProxyService::SOCKSRemoteDNS() {
-  return (mSOCKSProxyVersion == nsIProxyInfo::SOCKS_V4 &&
+  return (mSOCKSProxyVersion == nsIProxyInfo153::SOCKS_V4 &&
           mSOCKS4ProxyRemoteDNS) ||
-         (mSOCKSProxyVersion == nsIProxyInfo::SOCKS_V5 &&
+         (mSOCKSProxyVersion == nsIProxyInfo153::SOCKS_V5 &&
           mSOCKS5ProxyRemoteDNS);
 }
 
@@ -2144,7 +2318,7 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
   *usePACThread = false;
   *result = nullptr;
 
-  if (!(info.flags & nsIProtocolHandler::ALLOWS_PROXY)) {
+  if (!(info.flags & nsIProtocolHandler153::ALLOWS_PROXY)) {
     return NS_OK;  // Can't proxy this (filters may not override)
   }
 
@@ -2159,12 +2333,13 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
 
   // if proxies are enabled and this host:port combo is supposed to use a
   // proxy, check for a proxy.
-  if ((mProxyConfig == PROXYCONFIG_DIRECT) ||
+  if ((mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_DIRECT) ||
       !CanUseProxy(uri, info.defaultPort)) {
     return NS_OK;
   }
 
-  if (mSystemProxySettings && mProxyConfig == PROXYCONFIG_SYSTEM) {
+  if (mSystemProxySettings &&
+      mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_SYSTEM) {
     bool mainThreadOnly = false;
     if (NS_SUCCEEDED(
             mSystemProxySettings->GetMainThreadOnly(&mainThreadOnly)) &&
@@ -2175,8 +2350,8 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
 
     if (StaticPrefs::network_proxy_fast_path_system_direct()) {
       bool systemDirect = false;
-      if (NS_SUCCEEDED(
-              mSystemProxySettings->GetSystemProxyDirect(&systemDirect)) &&
+      if (NS_SUCCEEDED(SystemProxySettingsDirect(mSystemProxySettings,
+                                                 &systemDirect)) &&
           systemDirect) {
         return NS_OK;
       }
@@ -2218,11 +2393,11 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
     uri->GetScheme(scheme);
     uri->GetPort(&port);
 
-    if (flags & RESOLVE_PREFER_SOCKS_PROXY) {
+    if (flags & nsIProtocolProxyService153::RESOLVE_PREFER_SOCKS_PROXY) {
       LOG(("Ignoring RESOLVE_PREFER_SOCKS_PROXY for system proxy setting\n"));
-    } else if (flags & RESOLVE_PREFER_HTTPS_PROXY) {
+    } else if (flags & nsIProtocolProxyService153::RESOLVE_PREFER_HTTPS_PROXY) {
       scheme.AssignLiteral("https");
-    } else if (flags & RESOLVE_IGNORE_URI_SCHEME) {
+    } else if (flags & nsIProtocolProxyService153::RESOLVE_IGNORE_URI_SCHEME) {
       scheme.AssignLiteral("http");
     }
 
@@ -2232,8 +2407,8 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
       nsCOMPtr<nsIProxyInfo> pi;
       ProcessPACString(pacString, 0, getter_AddRefs(pi));
 
-      if (flags & RESOLVE_PREFER_SOCKS_PROXY &&
-          flags & RESOLVE_PREFER_HTTPS_PROXY) {
+      if (flags & nsIProtocolProxyService153::RESOLVE_PREFER_SOCKS_PROXY &&
+          flags & nsIProtocolProxyService153::RESOLVE_PREFER_HTTPS_PROXY) {
         nsAutoCString type;
         pi->GetType(type);
         // DIRECT from ProcessPACString indicates that system proxy settings
@@ -2255,14 +2430,15 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
 
   // if proxies are enabled and this host:port combo is supposed to use a
   // proxy, check for a proxy.
-  if (mProxyConfig == PROXYCONFIG_DIRECT ||
-      (mProxyConfig == PROXYCONFIG_MANUAL &&
+  if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_DIRECT ||
+      (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_MANUAL &&
        !CanUseProxy(uri, info.defaultPort))) {
     return NS_OK;
   }
 
   // Proxy auto config magic...
-  if (mProxyConfig == PROXYCONFIG_PAC || mProxyConfig == PROXYCONFIG_WPAD ||
+  if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_PAC ||
+      mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_WPAD ||
       StaticPrefs::network_proxy_system_wpad()) {
     // Do not query PAC now.
     *usePACThread = true;
@@ -2271,7 +2447,9 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
 
   // If we aren't in manual proxy configuration mode then we don't
   // want to honor any manual specific prefs that might be still set
-  if (mProxyConfig != PROXYCONFIG_MANUAL) return NS_OK;
+  if (mProxyConfig != nsIProtocolProxyService153::PROXYCONFIG_MANUAL) {
+    return NS_OK;
+  }
 
   // proxy info values for manual configuration mode
   const char* type = nullptr;
@@ -2280,7 +2458,8 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
 
   uint32_t proxyFlags = 0;
 
-  if ((flags & RESOLVE_PREFER_SOCKS_PROXY) && !mSOCKSProxyTarget.IsEmpty() &&
+  if ((flags & nsIProtocolProxyService153::RESOLVE_PREFER_SOCKS_PROXY) &&
+      !mSOCKSProxyTarget.IsEmpty() &&
       (IsHostLocalTarget(mSOCKSProxyTarget) || mSOCKSProxyPort > 0)) {
     host = &mSOCKSProxyTarget;
     type = SOCKSProxyType();
@@ -2288,19 +2467,19 @@ nsresult nsProtocolProxyService::Resolve_Internal(nsIChannel* channel,
       proxyFlags |= nsIProxyInfo::TRANSPARENT_PROXY_RESOLVES_HOST;
     }
     port = mSOCKSProxyPort;
-  } else if ((flags & RESOLVE_PREFER_HTTPS_PROXY) &&
+  } else if ((flags & nsIProtocolProxyService153::RESOLVE_PREFER_HTTPS_PROXY) &&
              !mHTTPSProxyHost.IsEmpty() && mHTTPSProxyPort > 0) {
     host = &mHTTPSProxyHost;
     type = kProxyType_HTTP;
     port = mHTTPSProxyPort;
   } else if (!mHTTPProxyHost.IsEmpty() && mHTTPProxyPort > 0 &&
-             ((flags & RESOLVE_IGNORE_URI_SCHEME) ||
+             ((flags & nsIProtocolProxyService153::RESOLVE_IGNORE_URI_SCHEME) ||
               info.scheme.EqualsLiteral("http"))) {
     host = &mHTTPProxyHost;
     type = kProxyType_HTTP;
     port = mHTTPProxyPort;
   } else if (!mHTTPSProxyHost.IsEmpty() && mHTTPSProxyPort > 0 &&
-             !(flags & RESOLVE_IGNORE_URI_SCHEME) &&
+             !(flags & nsIProtocolProxyService153::RESOLVE_IGNORE_URI_SCHEME) &&
              info.scheme.EqualsLiteral("https")) {
     host = &mHTTPSProxyHost;
     type = kProxyType_HTTP;
@@ -2338,7 +2517,7 @@ void nsProtocolProxyService::MaybeDisableDNSPrefetch(nsIProxyInfo* aProxy) {
 
   // To avoid getting DNS service recursively, we directly use
   // GetXPCOMSingleton().
-  nsCOMPtr<nsIDNSService> dns = nsDNSService::GetXPCOMSingleton();
+  nsCOMPtr<nsIDNSService153> dns = nsDNSService::GetXPCOMSingleton();
   if (!dns) return;
   nsCOMPtr<nsPIDNSService> pdns = do_QueryInterface(dns);
   if (!pdns) return;
@@ -2404,7 +2583,7 @@ void nsProtocolProxyService::PruneProxyInfo(const nsProtocolInfo& info,
   //   - If the protocol handler disallows the proxy, then we disallow it.
 
   // Start by removing all disallowed proxies if required:
-  if (!(info.flags & nsIProtocolHandler::ALLOWS_PROXY_HTTP)) {
+  if (!(info.flags & nsIProtocolHandler153::ALLOWS_PROXY_HTTP)) {
     nsProxyInfo *last = nullptr, *iter = head;
     while (iter) {
       if ((iter->Type() == kProxyType_HTTP) ||
@@ -2536,13 +2715,14 @@ bool nsProtocolProxyService::IsEffectivelyDirect() {
     return false;
   }
 
-  if (mProxyConfig == PROXYCONFIG_DIRECT) {
+  if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_DIRECT) {
     return true;
   }
 
-  if (mProxyConfig == PROXYCONFIG_SYSTEM && mSystemProxySettings) {
+  if (mProxyConfig == nsIProtocolProxyService153::PROXYCONFIG_SYSTEM &&
+      mSystemProxySettings) {
     bool systemDirect = false;
-    mSystemProxySettings->GetSystemProxyDirect(&systemDirect);
+    SystemProxySettingsDirect(mSystemProxySettings, &systemDirect);
     return systemDirect;
   }
 

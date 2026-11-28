@@ -504,23 +504,26 @@ void nsContentSink::PrefetchDNS(const nsAString& aHref) {
     }
     nsresult rv;
     bool isLocalResource = false;
-    rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE,
+    rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE,
                              &isLocalResource);
     if (NS_SUCCEEDED(rv) && !isLocalResource) {
       nsAutoCString host;
       uri->GetHost(host);
       CopyUTF8toUTF16(host, hostname);
     }
-    isHttps = uri->SchemeIs("https");
+    isHttps = NS_URISchemeIs(uri, "https");
   }
 
   if (!hostname.IsEmpty() && HTMLDNSPrefetch::IsAllowed(mDocument)) {
     OriginAttributes oa;
     StoragePrincipalHelper::GetOriginAttributesForNetworkState(mDocument, oa);
 
-    HTMLDNSPrefetch::Prefetch(hostname, isHttps, oa,
-                              mDocument->GetChannel()->GetTRRMode(),
-                              HTMLDNSPrefetch::Priority::Low);
+    nsCOMPtr<nsIRequest153> request =
+        do_QueryInterface(mDocument->GetChannel());
+    HTMLDNSPrefetch::Prefetch(
+        hostname, isHttps, oa,
+        request ? request->GetTRRMode() : nsIRequest153::TRR_DEFAULT_MODE,
+        HTMLDNSPrefetch::Priority::Low);
   }
 }
 

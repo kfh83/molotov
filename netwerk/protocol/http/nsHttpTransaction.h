@@ -566,8 +566,8 @@ class nsHttpTransaction final : public nsAHttpTransaction,
   uint64_t mBrowserId{0};
 
   // IP address space of the browsing context that triggered this request
-  nsILoadInfo::IPAddressSpace mParentIPAddressSpace{
-      nsILoadInfo::IPAddressSpace::Unknown};
+  nsILoadInfo153::IPAddressSpace mParentIPAddressSpace{
+      nsILoadInfo153::IPAddressSpace::Unknown};
   struct LNAPerms mLnaPermissionStatus{};
 
   // For Rate Pacing via an EventTokenBucket
@@ -599,7 +599,7 @@ class nsHttpTransaction final : public nsAHttpTransaction,
   bool EligibleForThrottling() const;
 
   bool AllowedToConnectToIpAddressSpace(
-      nsILoadInfo::IPAddressSpace aTargetIpAddressSpace) override;
+      nsILoadInfo153::IPAddressSpace aTargetIpAddressSpace) override;
 
  private:
   bool mSubmittedRatePacing{false};
@@ -633,8 +633,8 @@ class nsHttpTransaction final : public nsAHttpTransaction,
   TransactionObserverFunc mTransactionObserver;
   NetAddr mSelfAddr;
   NetAddr mPeerAddr;
-  nsILoadInfo::IPAddressSpace mTargetIpAddressSpace{
-      nsILoadInfo::IPAddressSpace::Unknown};
+  nsILoadInfo153::IPAddressSpace mTargetIpAddressSpace{
+      nsILoadInfo153::IPAddressSpace::Unknown};
   bool mResolvedByTRR{false};
   Atomic<nsIRequest153::TRRMode, Relaxed> mEffectiveTRRMode{
       nsIRequest153::TRR_DEFAULT_MODE};

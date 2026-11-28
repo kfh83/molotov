@@ -156,7 +156,7 @@ union NetAddr {
   bool ToString(nsACString& aOutput) const;
   nsCString ToString() const;
   void ToAddrPortString(nsACString& aOutput) const;
-  nsILoadInfo::IPAddressSpace GetIpAddressSpace() const;
+  nsILoadInfo153::IPAddressSpace GetIpAddressSpace() const;
 };
 
 enum class DNSResolverType : uint32_t { Native = 0, TRR };

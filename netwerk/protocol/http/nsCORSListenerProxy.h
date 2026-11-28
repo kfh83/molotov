@@ -41,18 +41,18 @@ enum class UpdateType {
 
 class nsCORSListenerProxy final : public nsIInterfaceRequestor,
                                   public nsIChannelEventSink,
-                                  public nsIThreadRetargetableStreamListener {
+                                  public nsIThreadRetargetableStreamListener153 {
  public:
-  nsCORSListenerProxy(nsIStreamListener* aOuter,
+  nsCORSListenerProxy(nsIStreamListener153* aOuter,
                       nsIPrincipal* aRequestingPrincipal,
                       bool aWithCredentials);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   static already_AddRefed<nsICORSPreflightCache> GetCORSPreflightSingleton();
 
@@ -99,7 +99,7 @@ class nsCORSListenerProxy final : public nsIInterfaceRequestor,
                                               UpdateType aUpdateType,
                                               bool aStripAuthHeader);
 
-  nsCOMPtr<nsIStreamListener> mOuterListener MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIStreamListener153> mOuterListener MOZ_GUARDED_BY(mMutex);
   // The principal that originally kicked off the request
   nsCOMPtr<nsIPrincipal> mRequestingPrincipal;
   // The principal to use for our Origin header ("source origin" in spec terms).

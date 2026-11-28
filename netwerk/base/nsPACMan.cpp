@@ -738,7 +738,7 @@ void nsPACMan::ContinueLoadingAfterPACUriKnown() {
         MOZ_RELEASE_ASSERT(NS_SUCCEEDED(rv));
         NS_NewChannel(getter_AddRefs(channel), pacURI,
                       nsContentUtils::GetSystemPrincipal(),
-                      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                       nsIContentPolicy::TYPE_OTHER,
                       nullptr,  // nsICookieJarSettings
                       nullptr,  // PerformanceStorage
@@ -752,14 +752,16 @@ void nsPACMan::ContinueLoadingAfterPACUriKnown() {
 
       if (channel) {
         // allow deprecated HTTP request from SystemPrincipal
-        nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+        nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
         loadInfo->SetAllowDeprecatedSystemRequests(true);
-        loadInfo->SetHttpsOnlyStatus(nsILoadInfo::HTTPS_ONLY_EXEMPT);
+        loadInfo->SetHttpsOnlyStatus(nsILoadInfo153::HTTPS_ONLY_EXEMPT);
 
         channel->SetLoadFlags(nsIRequest::LOAD_BYPASS_CACHE);
         channel->SetNotificationCallbacks(this);
-        channel->SetTRRMode(nsIRequest::TRR_DISABLED_MODE);
-        if (NS_SUCCEEDED(channel->AsyncOpen(loader))) return;
+        if (nsCOMPtr<nsIRequest153> request = do_QueryInterface(channel)) {
+          request->SetTRRMode(nsIRequest153::TRR_DISABLED_MODE);
+        }
+        if (NS_SUCCEEDED(channel->AsyncOpen(loader, nullptr))) return;
       }
     }
   }
@@ -965,7 +967,7 @@ nsPACMan::OnStreamComplete(nsIStreamLoader* loader, nsISupports* context,
       }
     }
 
-    nsCOMPtr<nsIProtocolProxyService> pps =
+    nsCOMPtr<nsIProtocolProxyService153> pps =
         do_GetService(NS_PROTOCOLPROXYSERVICE_CONTRACTID);
     MOZ_ASSERT(pps);
     if (pps) {

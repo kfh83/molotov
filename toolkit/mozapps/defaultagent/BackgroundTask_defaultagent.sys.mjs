@@ -370,14 +370,16 @@ async function makeAlert(options) {
     const uri = Services.io.newURI(
       "chrome://global/content/defaultagent/default-browser-notification-privacy-image.svg"
     );
-    const channel = Services.io.newChannelFromURI(
-      uri,
-      null,
-      Services.scriptSecurityManager.getSystemPrincipal(),
-      null,
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-      Ci.nsIContentPolicy.TYPE_IMAGE
-    );
+    const channel = Services.io
+      .QueryInterface(Ci.nsIIOService153)
+      .newChannelFromURI153(
+        uri,
+        null,
+        Services.scriptSecurityManager.getSystemPrincipal(),
+        null,
+        Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        Ci.nsIContentPolicy.TYPE_IMAGE
+      );
     image = await ChromeUtils.fetchDecodedImage(uri, channel);
   } catch (e) {
     lazy.log.error(`makeAlert image loading failed: ${e}`);

@@ -139,7 +139,9 @@
 #define BROWSER_PREF(_pref) BROWSER_PREF_PREFIX _pref
 
 #define NS_HTTP_PROTOCOL_FLAGS \
-  (URI_STD | ALLOWS_PROXY | ALLOWS_PROXY_HTTP | URI_LOADABLE_BY_ANYONE)
+  (nsIProtocolHandler153::URI_STD | nsIProtocolHandler153::ALLOWS_PROXY | \
+   nsIProtocolHandler153::ALLOWS_PROXY_HTTP |                            \
+   nsIProtocolHandler153::URI_LOADABLE_BY_ANYONE)
 
 //-----------------------------------------------------------------------------
 
@@ -892,11 +894,11 @@ nsISiteSecurityService* nsHttpHandler::GetSSService() {
   return mSSService;
 }
 
-nsICookieService* nsHttpHandler::GetCookieService() {
+nsICookieService153* nsHttpHandler::GetCookieService() {
   if (!mCookieService) {
-    nsCOMPtr<nsICookieService> service =
+    nsCOMPtr<nsICookieService153> service =
         do_GetService(NS_COOKIESERVICE_CONTRACTID);
-    mCookieService = new nsMainThreadPtrHolder<nsICookieService>(
+    mCookieService = new nsMainThreadPtrHolder<nsICookieService153>(
         "nsHttpHandler::mCookieService", service);
   }
   return mCookieService;
@@ -909,7 +911,7 @@ nsresult nsHttpHandler::GetIOService(nsIIOService** result) {
   return NS_OK;
 }
 
-void nsHttpHandler::NotifyObservers(nsIChannel* chan, const char* event) {
+void nsHttpHandler::NotifyObservers(nsISupports* chan, const char* event) {
   LOG(("nsHttpHandler::NotifyObservers [this=%p chan=%p event=\"%s\"]\n", this,
        chan, event));
   nsCOMPtr<nsIObserverService> obsService = services::GetObserverService();
@@ -967,7 +969,7 @@ uint8_t nsHttpHandler::UrgencyFromCoSFlags(uint32_t cos,
   } else if (cos & nsIClassOfService::Background) {
     // background tasks can be deprioritzed to the lowest priority
     urgency = 6;
-  } else if (cos & nsIClassOfService::Tail) {
+  } else if (cos & nsIClassOfService153::Tail) {
     urgency = mozilla::StaticPrefs::network_http_tailing_urgency();
   } else {
     // all others get a lower priority than the main html document
@@ -1396,6 +1398,13 @@ void nsHttpHandler::PrefsChanged(const char* pref) {
     rv = Preferences::GetInt(HTTP_PREF("network-changed.timeout"), &val);
     if (NS_SUCCEEDED(rv)) {
       mNetworkChangedTimeout = std::clamp(val, 1, 600) * 1000;
+    }
+  }
+
+  if (PREF_CHANGED(HTTP_PREF("phishy-userpass-length"))) {
+    rv = Preferences::GetInt(HTTP_PREF("phishy-userpass-length"), &val);
+    if (NS_SUCCEEDED(rv)) {
+      mPhishyUserPassLength = (uint8_t)std::clamp(val, 0, 0xff);
     }
   }
 
@@ -2156,8 +2165,14 @@ nsresult nsHttpHandler::SetAcceptEncodings(const char* aAcceptEncodings,
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(nsHttpHandler, nsIHttpProtocolHandler,
-                  nsIProxiedProtocolHandler, nsIProtocolHandler, nsIObserver,
-                  nsISupportsWeakReference, nsISpeculativeConnect)
+                  nsIHttpProtocolHandler153, nsIProxiedProtocolHandler,
+                  nsIProxiedProtocolHandler153, nsIProtocolHandler,
+                  nsIProtocolHandler153, nsIObserver, nsISupportsWeakReference,
+                  nsISpeculativeConnect, nsISpeculativeConnect153)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsHttpHandler)
+NS_IMPL_NSIPROXIEDPROTOCOLHANDLER_52ADAPTERS(nsHttpHandler)
+NS_IMPL_NSISPECULATIVECONNECT_52ADAPTERS(nsHttpHandler)
 
 //-----------------------------------------------------------------------------
 // nsHttpHandler::nsIProtocolHandler
@@ -2213,7 +2228,8 @@ nsresult nsHttpHandler::SetupChannelInternal(
 
   uint64_t channelId = NewChannelId();
   nsresult rv = httpChannel->Init(uri, caps, proxyInfo, proxyResolveFlags,
-                                  proxyURI, channelId, aLoadInfo);
+                                  proxyURI, channelId,
+                                  static_cast<nsILoadInfo153*>(aLoadInfo));
   if (NS_FAILED(rv)) return rv;
 
   httpChannel.forget(result);
@@ -2570,7 +2586,7 @@ nsresult nsHttpHandler::SpeculativeConnectInternal(
     mapping->GetConnectionInfo(getter_AddRefs(ci), nullptr, originAttributes);
   } else {
     ci = new nsHttpConnectionInfo(host, port, ""_ns, username, nullptr,
-                                  originAttributes, aURI->SchemeIs("https"));
+                                  originAttributes, NS_URISchemeIs(aURI, "https"));
   }
   ci->SetAnonymous(anonymous);
   if (originAttributes.IsPrivateBrowsing()) {
@@ -2690,8 +2706,14 @@ void nsHttpHandler::TickleWifi(nsIInterfaceRequestor* cb) {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(nsHttpsHandler, nsIHttpProtocolHandler,
-                  nsIProxiedProtocolHandler, nsIProtocolHandler,
-                  nsISupportsWeakReference, nsISpeculativeConnect)
+                  nsIHttpProtocolHandler153, nsIProxiedProtocolHandler,
+                  nsIProxiedProtocolHandler153, nsIProtocolHandler,
+                  nsIProtocolHandler153, nsISupportsWeakReference,
+                  nsISpeculativeConnect, nsISpeculativeConnect153)
+
+NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsHttpsHandler)
+NS_IMPL_NSIPROXIEDPROTOCOLHANDLER_52ADAPTERS(nsHttpsHandler)
+NS_IMPL_NSISPECULATIVECONNECT_52ADAPTERS(nsHttpsHandler)
 
 nsresult nsHttpsHandler::Init() {
   nsCOMPtr<nsIProtocolHandler> httpHandler(
@@ -3000,7 +3022,7 @@ nsWeakPtr nsHttpHandler::GetWeakHttpChannel(uint64_t aId) {
 }
 
 nsresult nsHttpHandler::CompleteUpgrade(
-    HttpTransactionShell* aTrans, nsIHttpUpgradeListener* aUpgradeListener) {
+    HttpTransactionShell* aTrans, nsIHttpUpgradeListener153* aUpgradeListener) {
   return mConnMgr->CompleteUpgrade(aTrans, aUpgradeListener);
 }
 
@@ -3048,7 +3070,7 @@ void nsHttpHandler::MaybeAddAltSvcForTesting(
     return;
   }
 
-  if (!aUri->SchemeIs("https")) {
+  if (!NS_URISchemeIs(aUri, "https")) {
     // Only set for HTTPS.
     return;
   }

@@ -20,6 +20,7 @@
 #include "nsNetUtil.h"
 #include "nsNetCID.h"
 #include "nsCRT.h"
+#include "nsQueryObject.h"
 #include "nsSimpleNestedURI.h"
 #include "nsSocketTransport2.h"
 #include "nsTArray.h"
@@ -27,6 +28,7 @@
 #include "nsXULAppAPI.h"
 #include "nsIProtocolProxyCallback.h"
 #include "nsICancelable.h"
+#include "nsIDOMNode.h"
 #include "nsINetworkLinkService.h"
 #include "nsAsyncRedirectVerifyHelper.h"
 #include "nsURLHelper.h"
@@ -51,6 +53,7 @@
 #include "mozilla/dom/ClientInfo.h"
 #include "mozilla/dom/ContentParent.h"
 #include "mozilla/dom/nsHTTPSOnlyUtils.h"
+#include "mozilla/dom/ReferrerInfo.h"
 #include "mozilla/dom/ServiceWorkerDescriptor.h"
 #include "mozilla/net/CaptivePortalService.h"
 #include "mozilla/net/NetworkConnectivityService.h"
@@ -110,6 +113,240 @@ static bool gCaptivePortalEnabled = false;
 static LazyLogModule gIOServiceLog("nsIOService");
 #undef LOG
 #define LOG(args) MOZ_LOG(gIOServiceLog, LogLevel::Debug, args)
+
+namespace {
+
+struct ProtocolFlagPair {
+  uint32_t m52;
+  uint32_t m153;
+};
+
+// Flags whose bit moved between nsIProtocolHandler (52) and
+// nsIProtocolHandler153. Lower bits are the same in both.
+constexpr ProtocolFlagPair kMovedProtocolFlags[] = {
+    {nsIProtocolHandler::URI_FORBIDS_COOKIE_ACCESS,
+     nsIProtocolHandler153::URI_FORBIDS_COOKIE_ACCESS},
+    {nsIProtocolHandler::URI_CROSS_ORIGIN_NEEDS_WEBAPPS_PERM,
+     nsIProtocolHandler153::URI_CROSS_ORIGIN_NEEDS_WEBAPPS_PERM},
+    {nsIProtocolHandler::URI_SYNC_LOAD_IS_OK,
+     nsIProtocolHandler153::URI_SYNC_LOAD_IS_OK},
+    {nsIProtocolHandler::URI_SAFE_TO_LOAD_IN_SECURE_CONTEXT,
+     nsIProtocolHandler153::URI_IS_POTENTIALLY_TRUSTWORTHY},
+    {nsIProtocolHandler::ORIGIN_IS_FULL_SPEC,
+     nsIProtocolHandler153::ORIGIN_IS_FULL_SPEC},
+    {nsIProtocolHandler::URI_SCHEME_NOT_SELF_LINKABLE,
+     nsIProtocolHandler153::URI_SCHEME_NOT_SELF_LINKABLE},
+};
+
+constexpr uint32_t kSharedProtocolFlags =
+    nsIProtocolHandler153::URI_CROSS_ORIGIN_NEEDS_WEBAPPS_PERM - 1;
+
+// nsIProtocolHandler (52) flags without a later equivalent.
+constexpr uint32_t kDropped52ProtocolFlags =
+    nsIProtocolHandler::URI_FETCHABLE_BY_ANYONE;
+
+}  // namespace
+
+uint32_t ProtocolFlags52To153(uint32_t aFlags) {
+  uint32_t result = aFlags & kSharedProtocolFlags;
+  for (const auto& pair : kMovedProtocolFlags) {
+    if (aFlags & pair.m52) {
+      result |= pair.m153;
+    }
+  }
+#if !IS_ORIGIN_IS_FULL_SPEC_DEFINED
+  result &= ~nsIProtocolHandler153::ORIGIN_IS_FULL_SPEC;
+#endif
+  return result;
+}
+
+uint32_t ProtocolFlags153To52(uint32_t aFlags) {
+  uint32_t result = aFlags & kSharedProtocolFlags;
+  for (const auto& pair : kMovedProtocolFlags) {
+    if (aFlags & pair.m153) {
+      result |= pair.m52;
+    }
+  }
+  return result;
+}
+
+nsresult ProtocolHandler52GetDefaultPort(nsIProtocolHandler153* aHandler,
+                                         int32_t* aDefaultPort) {
+  NS_ENSURE_ARG_POINTER(aDefaultPort);
+  nsAutoCString scheme;
+  nsresult rv = aHandler->GetScheme(scheme);
+  NS_ENSURE_SUCCESS(rv, rv);
+  RefPtr<nsIOService> ios = nsIOService::GetInstance();
+  NS_ENSURE_TRUE(ios, NS_ERROR_NOT_AVAILABLE);
+  *aDefaultPort = ios->LookupProtocolHandler(scheme).DefaultPort();
+  return NS_OK;
+}
+
+nsresult ProtocolHandler52GetProtocolFlags(nsIProtocolHandler153* aHandler,
+                                           uint32_t* aProtocolFlags) {
+  NS_ENSURE_ARG_POINTER(aProtocolFlags);
+  nsAutoCString scheme;
+  nsresult rv = aHandler->GetScheme(scheme);
+  NS_ENSURE_SUCCESS(rv, rv);
+  RefPtr<nsIOService> ios = nsIOService::GetInstance();
+  NS_ENSURE_TRUE(ios, NS_ERROR_NOT_AVAILABLE);
+  *aProtocolFlags = ProtocolFlags153To52(
+      ios->LookupProtocolHandler(scheme).StaticProtocolFlags());
+  return NS_OK;
+}
+
+nsresult ProtocolHandler52NewURI(const nsACString& aSpec,
+                                 const char* aOriginCharset, nsIURI* aBaseURI,
+                                 nsIURI** aResult) {
+  return NS_NewURI(aResult, aSpec, aOriginCharset, aBaseURI);
+}
+
+nsresult ProtocolHandler52NewChannel(nsIProtocolHandler153* aHandler,
+                                     nsIURI* aURI, nsIChannel** aResult) {
+  nsCOMPtr<nsILoadInfo153> loadInfo = MOZ_TRY(LoadInfo::Create(
+      nsContentUtils::GetSystemPrincipal(), nullptr, nullptr,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsIContentPolicy::TYPE_OTHER));
+  return aHandler->NewChannel(aURI, loadInfo, aResult);
+}
+
+nsresult ProtocolHandler52NewProxiedChannel(
+    nsIProxiedProtocolHandler153* aHandler, nsIURI* aURI,
+    nsIProxyInfo* aProxyInfo, uint32_t aProxyResolveFlags, nsIURI* aProxyURI,
+    nsIChannel** aResult) {
+  nsCOMPtr<nsILoadInfo153> loadInfo = MOZ_TRY(LoadInfo::Create(
+      nsContentUtils::GetSystemPrincipal(), nullptr, nullptr,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsIContentPolicy::TYPE_OTHER));
+  return aHandler->NewProxiedChannel(aURI, aProxyInfo, aProxyResolveFlags,
+                                     aProxyURI, loadInfo, aResult);
+}
+
+nsresult SpeculativeConnect52(nsISpeculativeConnect153* aSelf, nsIURI* aURI,
+                              nsIPrincipal* aPrincipal,
+                              nsIInterfaceRequestor* aCallbacks,
+                              bool aAnonymous) {
+  nsCOMPtr<nsIPrincipal> principal = aPrincipal;
+  if (!principal) {
+    principal = nsContentUtils::GetSystemPrincipal();
+  }
+  return aSelf->SpeculativeConnect(aURI, principal, aCallbacks, aAnonymous);
+}
+
+#define NS_PROTOCOLHANDLER52WRAPPER_IID \
+  {0x14f7edc7, 0xeada, 0x4a63, {0xae, 0x80, 0x87, 0x1b, 0xfa, 0x88, 0xe2, 0x2d}}
+
+// Serves a protocol handler that only implements the 52 nsIProtocolHandler
+// (script components registered by contract ID) to code that expects
+// nsIProtocolHandler153. Other interfaces are answered by the wrapped handler.
+class ProtocolHandler52Wrapper final : public nsIProtocolHandler153 {
+ public:
+  NS_INLINE_DECL_STATIC_IID(NS_PROTOCOLHANDLER52WRAPPER_IID)
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIPROTOCOLHANDLER153
+
+  explicit ProtocolHandler52Wrapper(nsIProtocolHandler* aInner)
+      : mInner(aInner) {}
+
+  nsIProtocolHandler* Inner() const { return mInner; }
+
+ private:
+  ~ProtocolHandler52Wrapper() = default;
+
+  nsCOMPtr<nsIProtocolHandler> mInner;
+};
+
+NS_IMPL_ADDREF(ProtocolHandler52Wrapper)
+NS_IMPL_RELEASE(ProtocolHandler52Wrapper)
+NS_INTERFACE_MAP_BEGIN(ProtocolHandler52Wrapper)
+  NS_INTERFACE_MAP_ENTRY(nsIProtocolHandler153)
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(ProtocolHandler52Wrapper)
+NS_INTERFACE_MAP_END_AGGREGATED(mInner)
+
+NS_IMETHODIMP
+ProtocolHandler52Wrapper::GetScheme(nsACString& aScheme) {
+  return mInner->GetScheme(aScheme);
+}
+
+NS_IMETHODIMP
+ProtocolHandler52Wrapper::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+                                     nsIChannel** aResult) {
+  nsCOMPtr<nsIChannel> channel;
+  nsresult rv = mInner->NewChannel2(aURI, aLoadInfo, getter_AddRefs(channel));
+  if (rv == NS_ERROR_NOT_IMPLEMENTED ||
+      rv == NS_ERROR_XPC_JSOBJECT_HAS_NO_FUNCTION_NAMED) {
+    rv = mInner->NewChannel(aURI, getter_AddRefs(channel));
+  }
+  NS_ENSURE_SUCCESS(rv, rv);
+  NS_ENSURE_TRUE(channel, NS_ERROR_FAILURE);
+
+  nsCOMPtr<nsILoadInfo> loadInfo;
+  channel->GetLoadInfo(getter_AddRefs(loadInfo));
+  if (loadInfo != aLoadInfo) {
+    rv = channel->SetLoadInfo(aLoadInfo);
+    NS_ENSURE_SUCCESS(rv, rv);
+  }
+  channel.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ProtocolHandler52Wrapper::AllowPort(int32_t aPort, const char* aScheme,
+                                    bool* aResult) {
+  return mInner->AllowPort(aPort, aScheme, aResult);
+}
+
+Maybe<RuntimeProtocolHandler> nsIOService::LookupLegacyProtocolHandler(
+    const nsACString& aScheme) {
+  MOZ_ASSERT(NS_IsMainThread());
+  nsAutoCString contractID(NS_NETWORK_PROTOCOL_CONTRACTID_PREFIX);
+  contractID.Append(aScheme);
+  nsCOMPtr<nsIProtocolHandler> legacy = do_GetService(contractID.get());
+  if (!legacy) {
+    return Nothing();
+  }
+  if (nsCOMPtr<nsIProtocolHandler153> current = do_QueryInterface(legacy)) {
+    // Native handlers register through components.conf protocol_config.
+    return Nothing();
+  }
+  uint32_t flags = 0;
+  if (NS_FAILED(legacy->GetProtocolFlags(&flags))) {
+    return Nothing();
+  }
+  int32_t port = -1;
+  (void)legacy->GetDefaultPort(&port);
+
+  nsCOMPtr<nsIProtocolHandler153> wrapper = new ProtocolHandler52Wrapper(legacy);
+  RuntimeProtocolHandler entry{
+      .mHandler = nsMainThreadPtrHandle<nsIProtocolHandler153>(
+          new nsMainThreadPtrHolder<nsIProtocolHandler153>(
+              "RuntimeProtocolHandler", wrapper)),
+      .mProtocolFlags = ProtocolFlags52To153(flags),
+      .mDefaultPort = port,
+  };
+  AutoWriteLock lock(mLock);
+  if (mShutdown) {
+    return Nothing();
+  }
+  return Some(mRuntimeProtocolHandlers.LookupOrInsert(aScheme, entry));
+}
+
+nsresult nsIOService::NewLegacyHandlerURI(const nsACString& aScheme,
+                                          const nsACString& aSpec,
+                                          const char* aCharset,
+                                          nsIURI* aBaseURI, nsIURI** aResult) {
+  if (!NS_IsMainThread()) {
+    return NS_ERROR_UNKNOWN_PROTOCOL;
+  }
+  nsCOMPtr<nsIProtocolHandler153> handler =
+      LookupProtocolHandler(aScheme).Handler();
+  RefPtr<ProtocolHandler52Wrapper> wrapper = do_QueryObject(handler);
+  if (!wrapper) {
+    return NS_ERROR_UNKNOWN_PROTOCOL;
+  }
+  return wrapper->Inner()->NewURI(aSpec, aCharset, aBaseURI, aResult);
+}
 
 // A general port blacklist.  Connections to these ports will not be allowed
 // unless the protocol overrides.
@@ -339,7 +576,7 @@ nsresult nsIOService::Init() {
   // Don't invoke directly since we're already in GetService.  RefPtr needed
   // because already_AddRefed<> doesn't like to be dropped
   NS_DispatchToCurrentThread(NS_NewRunnableFunction(
-      __func__, []() { RefPtr<nsIDNSService> dns = GetOrInitDNSService(); }));
+      __func__, []() { RefPtr<nsIDNSService153> dns = GetOrInitDNSService(); }));
 
   return NS_OK;
 }
@@ -816,9 +1053,11 @@ nsIOService::SocketProcessTelemetryPing() {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsIOService, nsIIOService, nsINetUtil, nsISpeculativeConnect,
-                  nsIObserver, nsIIOServiceInternal, nsISupportsWeakReference,
-                  nsIObserverService153, nsIObserverService)
+NS_IMPL_ISUPPORTS(nsIOService, nsIIOService, nsIIOService153, nsINetUtil,
+                  nsINetUtil153, nsISpeculativeConnect,
+                  nsISpeculativeConnect153, nsIObserver, nsIIOServiceInternal,
+                  nsISupportsWeakReference, nsIObserverService153,
+                  nsIObserverService)
 
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -903,7 +1142,8 @@ nsresult nsIOService::AsyncOnChannelRedirect(
     newURI->GetScheme(scheme);
     MOZ_ASSERT(!scheme.IsEmpty());
 
-    if (oldChan->IsDocument()) {
+    nsCOMPtr<nsIChannel153> oldChan153 = do_QueryInterface(oldChan);
+    if (oldChan153 && oldChan153->IsDocument()) {
       mozilla::glean::networking::http_redirect_to_scheme_top_level.Get(scheme)
           .Add(1);
     } else {
@@ -951,8 +1191,11 @@ ProtocolHandlerInfo nsIOService::LookupProtocolHandler(
   // NOTE: If we could get rid of mForceExternalSchemes (or prevent them from
   // disabling static protocols), we could avoid locking mLock until we need to
   // check `mRuntimeProtocolHandlers.
-  AutoReadLock lock(mLock);
-  if (!UsesExternalProtocolHandler(scheme)) {
+  {
+    AutoReadLock lock(mLock);
+    if (UsesExternalProtocolHandler(scheme)) {
+      return ProtocolHandlerInfo(xpcom::StaticProtocolHandler::Default());
+    }
     // Try the static protocol handler first - they cannot be overridden by
     // dynamic protocols.
     if (const xpcom::StaticProtocolHandler* handler =
@@ -963,17 +1206,35 @@ ProtocolHandlerInfo nsIOService::LookupProtocolHandler(
       return ProtocolHandlerInfo(handler.Data());
     }
   }
+  // Handlers that only implement the 52 nsIProtocolHandler register by
+  // contract ID, as in 52.
+  if (NS_IsMainThread()) {
+    if (Maybe<RuntimeProtocolHandler> legacy =
+            LookupLegacyProtocolHandler(scheme)) {
+      return ProtocolHandlerInfo(legacy.extract());
+    }
+  }
   return ProtocolHandlerInfo(xpcom::StaticProtocolHandler::Default());
 }
 
 NS_IMETHODIMP
 nsIOService::GetProtocolHandler(const char* scheme,
-                                nsIProtocolHandler** result) {
+                                nsIProtocolHandler153** result) {
   AssertIsOnMainThread();
   NS_ENSURE_ARG_POINTER(scheme);
 
   *result = LookupProtocolHandler(nsDependentCString(scheme)).Handler().take();
   return *result ? NS_OK : NS_ERROR_UNKNOWN_PROTOCOL;
+}
+
+NS_IMETHODIMP
+nsIOService::GetProtocolHandler(const char* scheme,
+                                nsIProtocolHandler** result) {
+  nsCOMPtr<nsIProtocolHandler153> handler;
+  nsresult rv = GetProtocolHandler(scheme, getter_AddRefs(handler));
+  NS_ENSURE_SUCCESS(rv, rv);
+  // Wrapped 52 handlers answer with the handler they wrap.
+  return CallQueryInterface(handler, result);
 }
 
 NS_IMETHODIMP
@@ -1079,11 +1340,19 @@ nsIOService::IsValidHostname(const nsACString& inHostname, bool* aResult) {
 }
 
 NS_IMETHODIMP
-nsIOService::GetProtocolFlags(const char* scheme, uint32_t* flags) {
+nsIOService::GetProtocolFlags153(const char* scheme, uint32_t* flags) {
   NS_ENSURE_ARG_POINTER(scheme);
 
   *flags =
       LookupProtocolHandler(nsDependentCString(scheme)).StaticProtocolFlags();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsIOService::GetProtocolFlags(const char* scheme, uint32_t* flags) {
+  nsresult rv = GetProtocolFlags153(scheme, flags);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *flags = ProtocolFlags153To52(*flags);
   return NS_OK;
 }
 
@@ -1134,7 +1403,7 @@ already_AddRefed<nsIURI> nsIOService::CreateExposableURI(nsIURI* aURI) {
   MOZ_ASSERT(aURI, "Must have a URI");
   nsCOMPtr<nsIURI> uri = aURI;
   bool hasUserPass;
-  if (NS_SUCCEEDED(aURI->GetHasUserPass(&hasUserPass)) && hasUserPass) {
+  if (NS_SUCCEEDED(NS_URI153(aURI)->GetHasUserPass(&hasUserPass)) && hasUserPass) {
     DebugOnly<nsresult> rv = NS_MutateURI(uri).SetUserPass(""_ns).Finalize(uri);
     MOZ_ASSERT(NS_SUCCEEDED(rv) && uri, "Mutating URI should never fail");
   }
@@ -1196,7 +1465,7 @@ nsresult nsIOService::NewChannelFromURIWithProxyFlagsInternal(
     const Maybe<ServiceWorkerDescriptor>& aController, uint32_t aSecurityFlags,
     nsContentPolicyType aContentPolicyType, uint32_t aSandboxFlags,
     nsIChannel** result) {
-  nsCOMPtr<nsILoadInfo> loadInfo = MOZ_TRY(LoadInfo::Create(
+  nsCOMPtr<nsILoadInfo153> loadInfo = MOZ_TRY(LoadInfo::Create(
       aLoadingPrincipal, aTriggeringPrincipal, aLoadingNode, aSecurityFlags,
       aContentPolicyType, aLoadingClientInfo, aController, aSandboxFlags));
   return NewChannelFromURIWithProxyFlagsInternal(aURI, aProxyURI, aProxyFlags,
@@ -1216,12 +1485,12 @@ nsresult nsIOService::NewChannelFromURIWithProxyFlagsInternal(
   rv = aURI->GetScheme(scheme);
   if (NS_FAILED(rv)) return rv;
 
-  nsCOMPtr<nsIProtocolHandler> handler;
+  nsCOMPtr<nsIProtocolHandler153> handler;
   rv = GetProtocolHandler(scheme.get(), getter_AddRefs(handler));
   if (NS_FAILED(rv)) return rv;
 
   nsCOMPtr<nsIChannel> channel;
-  nsCOMPtr<nsIProxiedProtocolHandler> pph = do_QueryInterface(handler);
+  nsCOMPtr<nsIProxiedProtocolHandler153> pph = do_QueryInterface(handler);
   if (pph) {
     rv = pph->NewProxiedChannel(aURI, nullptr, aProxyFlags, aProxyURI,
                                 aLoadInfo, getter_AddRefs(channel));
@@ -1231,7 +1500,7 @@ nsresult nsIOService::NewChannelFromURIWithProxyFlagsInternal(
   if (NS_FAILED(rv)) return rv;
 
   // Make sure that all the individual protocolhandlers attach a loadInfo.
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   if (aLoadInfo != loadInfo) {
     MOZ_ASSERT(false, "newly created channel must have a loadinfo attached");
     return NS_ERROR_UNEXPECTED;
@@ -1275,6 +1544,56 @@ nsIOService::NewChannel(const nsACString& aSpec, const char* aCharset,
   return NewChannelFromURI(uri, aLoadingNode, aLoadingPrincipal,
                            aTriggeringPrincipal, aSecurityFlags,
                            aContentPolicyType, result);
+}
+
+NS_IMETHODIMP
+nsIOService::NewChannelFromURI2(nsIURI* aURI, nsIDOMNode* aLoadingNode,
+                                nsIPrincipal* aLoadingPrincipal,
+                                nsIPrincipal* aTriggeringPrincipal,
+                                uint32_t aSecurityFlags,
+                                uint32_t aContentPolicyType,
+                                nsIChannel** result) {
+  // DOM nodes answer nsIDOMNode with their nsINode pointer.
+  nsCOMPtr<nsINode> loadingNode = do_QueryInterface(aLoadingNode);
+  if (aLoadingNode && !loadingNode) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return NewChannelFromURI(aURI, loadingNode, aLoadingPrincipal,
+                           aTriggeringPrincipal, aSecurityFlags,
+                           static_cast<nsContentPolicyType>(aContentPolicyType),
+                           result);
+}
+
+NS_IMETHODIMP
+nsIOService::NewChannel2(const nsACString& aSpec, const char* aCharset,
+                         nsIURI* aBaseURI, nsIDOMNode* aLoadingNode,
+                         nsIPrincipal* aLoadingPrincipal,
+                         nsIPrincipal* aTriggeringPrincipal,
+                         uint32_t aSecurityFlags, uint32_t aContentPolicyType,
+                         nsIChannel** result) {
+  nsCOMPtr<nsIURI> uri;
+  nsresult rv = NewURI(aSpec, aCharset, aBaseURI, getter_AddRefs(uri));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return NewChannelFromURI2(uri, aLoadingNode, aLoadingPrincipal,
+                            aTriggeringPrincipal, aSecurityFlags,
+                            aContentPolicyType, result);
+}
+
+NS_IMETHODIMP
+nsIOService::NewChannelFromURI(nsIURI* aURI, nsIChannel** result) {
+  return NewChannelFromURI(aURI, nullptr,
+                           nsContentUtils::GetSystemPrincipal(), nullptr,
+                           nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                           nsIContentPolicy::TYPE_OTHER, result);
+}
+
+NS_IMETHODIMP
+nsIOService::NewChannel(const nsACString& aSpec, const char* aCharset,
+                        nsIURI* aBaseURI, nsIChannel** result) {
+  return NewChannel(aSpec, aCharset, aBaseURI, nullptr,
+                    nsContentUtils::GetSystemPrincipal(), nullptr,
+                    nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                    nsIContentPolicy::TYPE_OTHER, result);
 }
 
 NS_IMETHODIMP
@@ -1548,7 +1867,7 @@ nsIOService::AllowPort(int32_t inPort, const char* scheme, bool* _retval) {
       if (!NS_IsMainThread()) {
         return NS_OK;
       }
-      nsCOMPtr<nsIProtocolHandler> handler;
+      nsCOMPtr<nsIProtocolHandler153> handler;
       nsresult rv = GetProtocolHandler(scheme, getter_AddRefs(handler));
       if (NS_FAILED(rv)) return rv;
 
@@ -1935,7 +2254,7 @@ nsIOService::ParseResponseContentType(const nsACString& aTypeHeader,
 }
 
 NS_IMETHODIMP
-nsIOService::ProtocolHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
+nsIOService::ProtocolHasFlags153(nsIURI* uri, uint32_t flags, bool* result) {
   NS_ENSURE_ARG(uri);
 
   *result = false;
@@ -1946,7 +2265,7 @@ nsIOService::ProtocolHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
   auto handler = LookupProtocolHandler(scheme);
 
   uint32_t protocolFlags;
-  if (flags & nsIProtocolHandler::DYNAMIC_URI_FLAGS) {
+  if (flags & nsIProtocolHandler153::DYNAMIC_URI_FLAGS) {
     AssertIsOnMainThread();
     rv = handler.DynamicProtocolFlags(uri, &protocolFlags);
     NS_ENSURE_SUCCESS(rv, rv);
@@ -1959,8 +2278,8 @@ nsIOService::ProtocolHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
 }
 
 NS_IMETHODIMP
-nsIOService::URIChainHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
-  nsresult rv = ProtocolHasFlags(uri, flags, result);
+nsIOService::URIChainHasFlags153(nsIURI* uri, uint32_t flags, bool* result) {
+  nsresult rv = ProtocolHasFlags153(uri, flags, result);
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (*result) {
@@ -1975,7 +2294,7 @@ nsIOService::URIChainHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
     rv = nestedURI->GetInnerURI(getter_AddRefs(innerURI));
     NS_ENSURE_SUCCESS(rv, rv);
 
-    rv = ProtocolHasFlags(innerURI, flags, result);
+    rv = ProtocolHasFlags153(innerURI, flags, result);
 
     if (*result) {
       return rv;
@@ -1985,6 +2304,81 @@ nsIOService::URIChainHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
   }
 
   return rv;
+}
+
+NS_IMETHODIMP
+nsIOService::ProtocolHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
+  NS_ENSURE_ARG_POINTER(result);
+  if (flags & kDropped52ProtocolFlags) {
+    NS_ENSURE_ARG(uri);
+    *result = false;
+    return NS_OK;
+  }
+  return ProtocolHasFlags153(uri, ProtocolFlags52To153(flags), result);
+}
+
+NS_IMETHODIMP
+nsIOService::URIChainHasFlags(nsIURI* uri, uint32_t flags, bool* result) {
+  NS_ENSURE_ARG_POINTER(result);
+  if (flags & kDropped52ProtocolFlags) {
+    NS_ENSURE_ARG(uri);
+    *result = false;
+    return NS_OK;
+  }
+  return URIChainHasFlags153(uri, ProtocolFlags52To153(flags), result);
+}
+
+NS_IMETHODIMP
+nsIOService::ToImmutableURI(nsIURI* uri, nsIURI** result) {
+  NS_ENSURE_ARG_POINTER(result);
+  nsCOMPtr<nsIURI> immutable = uri;
+  immutable.forget(result);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsIOService::NewSimpleNestedURI(nsIURI* aURI, nsIURI** aResult) {
+  NS_ENSURE_ARG(aURI);
+  return NS_MutateURI(new nsSimpleNestedURI::Mutator())
+      .Apply(&nsINestedURIMutator::Init, aURI)
+      .Finalize(aResult);
+}
+
+NS_IMETHODIMP
+nsIOService::ParseAttributePolicyString(const nsAString& aPolicyString,
+                                        uint32_t* aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  // nsIHttpChannel REFERRER_POLICY_* values as 52 declared them.
+  switch (dom::ReferrerInfo::ReferrerPolicyAttributeFromString(aPolicyString)) {
+    case dom::ReferrerPolicy::No_referrer_when_downgrade:
+      *aResult = 0;
+      break;
+    case dom::ReferrerPolicy::No_referrer:
+      *aResult = 1;
+      break;
+    case dom::ReferrerPolicy::Origin:
+      *aResult = 2;
+      break;
+    case dom::ReferrerPolicy::Origin_when_cross_origin:
+      *aResult = 3;
+      break;
+    case dom::ReferrerPolicy::Unsafe_url:
+      *aResult = 4;
+      break;
+    case dom::ReferrerPolicy::Same_origin:
+      *aResult = 5;
+      break;
+    case dom::ReferrerPolicy::Strict_origin:
+      *aResult = 6;
+      break;
+    case dom::ReferrerPolicy::Strict_origin_when_cross_origin:
+      *aResult = 7;
+      break;
+    default:
+      *aResult = UINT32_MAX;
+      break;
+  }
+  return NS_OK;
 }
 
 NS_IMETHODIMP
@@ -2163,15 +2557,15 @@ IOServiceProxyCallback::OnProxyAvailable(nsICancelable* request,
   rv = uri->GetScheme(scheme);
   if (NS_FAILED(rv)) return NS_OK;
 
-  nsCOMPtr<nsIProtocolHandler> handler;
+  nsCOMPtr<nsIProtocolHandler153> handler;
   rv = mIOService->GetProtocolHandler(scheme.get(), getter_AddRefs(handler));
   if (NS_FAILED(rv)) return NS_OK;
 
-  nsCOMPtr<nsISpeculativeConnect> speculativeHandler =
+  nsCOMPtr<nsISpeculativeConnect153> speculativeHandler =
       do_QueryInterface(handler);
   if (!speculativeHandler) return NS_OK;
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   nsCOMPtr<nsIPrincipal> principal = loadInfo->GetLoadingPrincipal();
 
   nsLoadFlags loadFlags = 0;
@@ -2235,10 +2629,10 @@ nsresult nsIOService::SpeculativeConnectInternal(
   // only use to determine whether we need ot upgrade the speculative
   // connection from http to https.
   nsCOMPtr<nsIURI> httpsURI;
-  if (aURI->SchemeIs("http")) {
-    nsCOMPtr<nsILoadInfo> httpsOnlyCheckLoadInfo = MOZ_TRY(
+  if (NS_URISchemeIs(aURI, "http")) {
+    nsCOMPtr<nsILoadInfo153> httpsOnlyCheckLoadInfo = MOZ_TRY(
         LoadInfo::Create(loadingPrincipal, loadingPrincipal, nullptr,
-                         nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+                         nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
                          nsIContentPolicy::TYPE_SPECULATIVE));
 
     // Check if https-only, or https-first would upgrade the request
@@ -2263,7 +2657,7 @@ nsresult nsIOService::SpeculativeConnectInternal(
       nullptr,  // aLoadingNode,
       loadingPrincipal,
       nullptr,  // aTriggeringPrincipal,
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_SPECULATIVE, getter_AddRefs(channel));
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -2279,7 +2673,9 @@ nsresult nsIOService::SpeculativeConnectInternal(
     // When proxyDNS is true, this speculative connection would likely leak a
     // DNS lookup, so we should return early to avoid that.
     bool hasProxyFilterRegistered = false;
-    (void)pps->GetHasProxyFilterRegistered(&hasProxyFilterRegistered);
+    if (nsCOMPtr<nsIProtocolProxyService153> pps153 = do_QueryInterface(pps)) {
+      (void)pps153->GetHasProxyFilterRegistered(&hasProxyFilterRegistered);
+    }
     if (hasProxyFilterRegistered) {
       return NS_ERROR_FAILURE;
     }
@@ -2293,11 +2689,10 @@ nsresult nsIOService::SpeculativeConnectInternal(
       aCallbacks, this, std::move(aOriginAttributes));
   nsCOMPtr<nsIProtocolProxyService2> pps2 = do_QueryInterface(pps);
   if (pps2) {
-    return pps2->AsyncResolve2(channel, 0, callback, nullptr,
+    return pps2->AsyncResolve2(channel, 0, callback,
                                getter_AddRefs(cancelable));
   }
-  return pps->AsyncResolve(channel, 0, callback, nullptr,
-                           getter_AddRefs(cancelable));
+  return pps->AsyncResolve(channel, 0, callback, getter_AddRefs(cancelable));
 }
 
 NS_IMETHODIMP
@@ -2330,6 +2725,8 @@ nsIOService::SpeculativeConnectWithOriginAttributesNative(
   (void)SpeculativeConnectInternal(aURI, nullptr, std::move(originAttributes),
                                    aCallbacks, aAnonymous);
 }
+
+NS_IMPL_NSISPECULATIVECONNECT_52ADAPTERS(nsIOService)
 
 NS_IMETHODIMP
 nsIOService::NotImplemented() { return NS_ERROR_NOT_IMPLEMENTED; }
@@ -2365,7 +2762,7 @@ nsIOService::GetSocketProcessId(uint64_t* aPid) {
 
 NS_IMETHODIMP
 nsIOService::RegisterProtocolHandler(const nsACString& aScheme,
-                                     nsIProtocolHandler* aHandler,
+                                     nsIProtocolHandler153* aHandler,
                                      uint32_t aProtocolFlags,
                                      int32_t aDefaultPort) {
   if (mShutdown) {
@@ -2388,9 +2785,9 @@ nsIOService::RegisterProtocolHandler(const nsACString& aScheme,
       NS_WARNING("Cannot override an existing static protocol handler");
       return NS_ERROR_FACTORY_EXISTS;
     }
-    nsMainThreadPtrHandle<nsIProtocolHandler> handler(
-        new nsMainThreadPtrHolder<nsIProtocolHandler>("RuntimeProtocolHandler",
-                                                      aHandler));
+    nsMainThreadPtrHandle<nsIProtocolHandler153> handler(
+        new nsMainThreadPtrHolder<nsIProtocolHandler153>(
+            "RuntimeProtocolHandler", aHandler));
     entry.Insert(RuntimeProtocolHandler{
         .mHandler = std::move(handler),
         .mProtocolFlags = aProtocolFlags,
@@ -2445,7 +2842,7 @@ nsIOService::SetSimpleURIUnknownRemoteSchemes(
 // network_lna_blocking pref).
 NS_IMETHODIMP
 nsIOService::GetOverridenIpAddressSpace(
-    nsILoadInfo::IPAddressSpace* aIpAddressSpace, const NetAddr& aAddr) {
+    nsILoadInfo153::IPAddressSpace* aIpAddressSpace, const NetAddr& aAddr) {
   nsAutoCString addrPortString;
 
   if (!StaticPrefs::network_lna_enabled()) {
@@ -2467,26 +2864,26 @@ nsIOService::GetOverridenIpAddressSpace(
 
   for (const auto& ipAddr : mPublicAddressSpaceOverridesList) {
     if (addrPortString.Equals(ipAddr)) {
-      *aIpAddressSpace = nsILoadInfo::IPAddressSpace::Public;
+      *aIpAddressSpace = nsILoadInfo153::IPAddressSpace::Public;
       return NS_OK;
     }
   }
 
   for (const auto& ipAddr : mPrivateAddressSpaceOverridesList) {
     if (addrPortString.Equals(ipAddr)) {
-      *aIpAddressSpace = nsILoadInfo::IPAddressSpace::Private;
+      *aIpAddressSpace = nsILoadInfo153::IPAddressSpace::Private;
       return NS_OK;
     }
   }
 
   for (const auto& ipAddr : mLocalAddressSpaceOverrideList) {
     if (addrPortString.Equals(ipAddr)) {
-      *aIpAddressSpace = nsILoadInfo::IPAddressSpace::Local;
+      *aIpAddressSpace = nsILoadInfo153::IPAddressSpace::Local;
       return NS_OK;
     }
   }
 
-  *aIpAddressSpace = nsILoadInfo::IPAddressSpace::Unknown;
+  *aIpAddressSpace = nsILoadInfo153::IPAddressSpace::Unknown;
   return NS_ERROR_FAILURE;
 }
 

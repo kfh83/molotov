@@ -312,14 +312,16 @@ async function loadImage(profile) {
     uri = Services.io.newURI(profile.getAvatarPath(48));
   }
 
-  const channel = Services.io.newChannelFromURI(
-    uri,
-    null,
-    Services.scriptSecurityManager.getSystemPrincipal(),
-    null,
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-    Ci.nsIContentPolicy.TYPE_IMAGE
-  );
+  const channel = Services.io
+    .QueryInterface(Ci.nsIIOService153)
+    .newChannelFromURI153(
+      uri,
+      null,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      null,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsIContentPolicy.TYPE_IMAGE
+    );
 
   return ChromeUtils.fetchDecodedImage(uri, channel);
 }

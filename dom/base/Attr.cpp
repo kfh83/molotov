@@ -22,6 +22,7 @@
 #include "nsDOMString.h"
 #include "nsError.h"
 #include "nsIContentInlines.h"
+#include "nsIDOMNode.h"
 #include "nsNameSpaceManager.h"
 #include "nsTextNode.h"
 #include "nsUnicharUtils.h"
@@ -85,6 +86,7 @@ NS_INTERFACE_TABLE_HEAD(Attr)
   NS_WRAPPERCACHE_INTERFACE_TABLE_ENTRY
   NS_INTERFACE_TABLE(Attr, nsINode, EventTarget)
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(Attr)
+  NS_INTERFACE_MAP_ENTRY_NSIDOMNODE_FROM_NSINODE
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsISupportsWeakReference,
                                  new nsNodeSupportsWeakRefTearoff(this))
 NS_INTERFACE_MAP_END

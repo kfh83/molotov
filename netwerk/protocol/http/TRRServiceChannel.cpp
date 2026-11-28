@@ -19,6 +19,7 @@
 #include "nsICancelable.h"
 #include "nsICachingChannel.h"
 #include "nsIProtocolProxyService2.h"
+#include "nsIRequestContext.h"
 #include "nsIOService.h"
 #include "nsISeekableStream.h"
 #include "nsURLHelper.h"
@@ -71,19 +72,28 @@ TRRServiceChannel::Release() {
 
 NS_INTERFACE_MAP_BEGIN(TRRServiceChannel)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal)
+  NS_INTERFACE_MAP_ENTRY(nsIHttpChannelInternal153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY(nsIClassOfService)
+  NS_INTERFACE_MAP_ENTRY(nsIClassOfService153)
   NS_INTERFACE_MAP_ENTRY(nsIProxiedChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIProxiedChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIProtocolProxyCallback)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsITransportEventSink)
   NS_INTERFACE_MAP_ENTRY(nsIDNSListener)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIUploadChannel2)
+  NS_INTERFACE_MAP_ENTRY(nsIUploadChannel2153)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(TRRServiceChannel)
 NS_INTERFACE_MAP_END_INHERITING(HttpBaseChannel)
 
@@ -190,7 +200,7 @@ TRRServiceChannel::GetSecurityInfo(nsITransportSecurityInfo** securityInfo) {
 }
 
 NS_IMETHODIMP
-TRRServiceChannel::AsyncOpen(nsIStreamListener* aListener) {
+TRRServiceChannel::AsyncOpen(nsIStreamListener153* aListener) {
   NS_ENSURE_ARG_POINTER(aListener);
   NS_ENSURE_TRUE(!LoadIsPending(), NS_ERROR_IN_PROGRESS);
   NS_ENSURE_TRUE(!LoadWasOpened(), NS_ERROR_ALREADY_OPENED);
@@ -370,7 +380,7 @@ nsresult TRRServiceChannel::BeginConnect() {
   nsAutoCString host;
   nsAutoCString scheme;
   int32_t port = -1;
-  bool isHttps = mURI->SchemeIs("https");
+  bool isHttps = NS_URISchemeIs(mURI, "https");
 
   rv = mURI->GetScheme(scheme);
   if (NS_SUCCEEDED(rv)) rv = mURI->GetAsciiHost(host);
@@ -537,7 +547,7 @@ nsresult TRRServiceChannel::ContinueOnBeforeConnect() {
     DisallowHTTPSRR(mCaps);
   }
 
-  mCaps |= NS_HTTP_TRR_FLAGS_FROM_MODE(nsIRequest::GetTRRMode());
+  mCaps |= NS_HTTP_TRR_FLAGS_FROM_MODE(nsIRequest153::GetTRRMode());
 
   // Finalize ConnectionInfo flags before SpeculativeConnect
   mConnectionInfo->SetAnonymous((mLoadFlags & LOAD_ANONYMOUS) != 0);
@@ -547,7 +557,7 @@ nsresult TRRServiceChannel::ContinueOnBeforeConnect() {
                                      LoadBeConservative());
   mConnectionInfo->SetTlsFlags(mTlsFlags);
   mConnectionInfo->SetIsTrrServiceChannel(LoadIsTRRServiceChannel());
-  mConnectionInfo->SetTRRMode(nsIRequest::GetTRRMode());
+  mConnectionInfo->SetTRRMode(nsIRequest153::GetTRRMode());
   mConnectionInfo->SetIPv4Disabled(mCaps & NS_HTTP_DISABLE_IPV4);
   mConnectionInfo->SetIPv6Disabled(mCaps & NS_HTTP_DISABLE_IPV6);
 
@@ -615,7 +625,7 @@ nsresult TRRServiceChannel::SetupTransaction() {
   nsCString* requestURI;
 
   // This is the normal e2e H1 path syntax "/index.html"
-  rv = mURI->GetPathQueryRef(path);
+  rv = NS_URI153(mURI)->GetPathQueryRef(path);
   if (NS_FAILED(rv)) {
     return rv;
   }
@@ -695,12 +705,14 @@ nsresult TRRServiceChannel::SetupTransaction() {
 
   struct LNAPerms perms{};
 
+  nsCOMPtr<nsIRequestContext> requestContext52 =
+      do_QueryInterface(mRequestContext);
   rv = mTransaction->Init(
       mCaps, mConnectionInfo, &mRequestHead, mUploadStream, mReqContentLength,
       LoadUploadStreamHasHeaders(), mCurrentEventTarget, callbacks, this,
-      mBrowserId, HttpTrafficCategory::eInvalid, mRequestContext,
+      mBrowserId, HttpTrafficCategory::eInvalid, requestContext52,
       mClassOfService, mInitialRwin, LoadResponseTimeoutEnabled(), mChannelId,
-      nullptr, nsILoadInfo::IPAddressSpace::Unknown, perms);
+      nullptr, nsILoadInfo153::IPAddressSpace::Unknown, perms);
 
   if (NS_FAILED(rv)) {
     mTransaction = nullptr;
@@ -728,7 +740,7 @@ void TRRServiceChannel::MaybeStartDNSPrefetch() {
 
   OriginAttributes originAttributes;
   mDNSPrefetch = new nsDNSPrefetch(mURI, originAttributes,
-                                   nsIRequest::GetTRRMode(), this, true);
+                                   nsIRequest153::GetTRRMode(), this, true);
   nsIDNSService153::DNSFlags dnsFlags = nsIDNSService153::RESOLVE_DEFAULT_FLAGS;
   if (mCaps & NS_HTTP_REFRESH_DNS) {
     dnsFlags |= nsIDNSService153::RESOLVE_BYPASS_CACHE;
@@ -764,7 +776,7 @@ nsresult TRRServiceChannel::CallOnStartRequest() {
     MOZ_ASSERT(!LoadOnStartRequestCalled());
 
     if (mListener) {
-      nsCOMPtr<nsIStreamListener> deleteProtector(mListener);
+      nsCOMPtr<nsIStreamListener153> deleteProtector(mListener);
       StoreOnStartRequestCalled(true);
       deleteProtector->OnStartRequest(this);
     }
@@ -784,7 +796,7 @@ nsresult TRRServiceChannel::CallOnStartRequest() {
   if (mListener) {
     MOZ_ASSERT(!LoadOnStartRequestCalled(),
                "We should not call OsStartRequest twice");
-    nsCOMPtr<nsIStreamListener> deleteProtector(mListener);
+    nsCOMPtr<nsIStreamListener153> deleteProtector(mListener);
     StoreOnStartRequestCalled(true);
     rv = deleteProtector->OnStartRequest(this);
     if (NS_FAILED(rv)) return rv;
@@ -805,7 +817,7 @@ nsresult TRRServiceChannel::CallOnStartRequest() {
 
   // DoApplyContentConversions can only be called on the main thread.
   if (NS_IsMainThread()) {
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     rv =
         DoApplyContentConversions(mListener, getter_AddRefs(listener), nullptr);
     if (NS_FAILED(rv)) {
@@ -822,7 +834,7 @@ nsresult TRRServiceChannel::CallOnStartRequest() {
   rv = NS_DispatchToMainThread(
       NS_NewRunnableFunction("TRRServiceChannel::DoApplyContentConversions",
                              [self]() {
-                               nsCOMPtr<nsIStreamListener> listener;
+                               nsCOMPtr<nsIStreamListener153> listener;
                                nsresult rv = self->DoApplyContentConversions(
                                    self->mListener, getter_AddRefs(listener),
                                    nullptr);
@@ -838,11 +850,11 @@ nsresult TRRServiceChannel::CallOnStartRequest() {
 }
 
 void TRRServiceChannel::AfterApplyContentConversions(
-    nsresult aResult, nsIStreamListener* aListener) {
+    nsresult aResult, nsIStreamListener153* aListener) {
   LOG(("TRRServiceChannel::AfterApplyContentConversions [this=%p]", this));
   if (!mCurrentEventTarget->IsOnCurrentThread()) {
     RefPtr<TRRServiceChannel> self = this;
-    nsCOMPtr<nsIStreamListener> listener = aListener;
+    nsCOMPtr<nsIStreamListener153> listener = aListener;
     nsCOMPtr<nsIRunnable> event = NS_NewRunnableFunction(
         "TRRServiceChannel::AfterApplyContentConversions",
         [self, aResult, listener]() {
@@ -1077,7 +1089,7 @@ nsresult TRRServiceChannel::SyncProcessRedirection(uint32_t aHttpStatus) {
   }
 
   nsCOMPtr<nsIChannel> newChannel;
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo =
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo =
       static_cast<TRRLoadInfo*>(mLoadInfo.get())->Clone();
   rv = gHttpHandler->CreateTRRServiceChannel(redirectURI, nullptr, 0, nullptr,
                                              redirectLoadInfo,
@@ -1096,7 +1108,7 @@ nsresult TRRServiceChannel::SyncProcessRedirection(uint32_t aHttpStatus) {
   // i.e. after all sinks had been notified
   newChannel->SetOriginalURI(mOriginalURI);
 
-  rv = newChannel->AsyncOpen(mListener);
+  rv = NS_AsyncOpen153(newChannel, mListener);
   LOG(("  new channel AsyncOpen returned %" PRIX32, static_cast<uint32_t>(rv)));
 
   // close down this channel
@@ -1164,14 +1176,14 @@ TRRServiceChannel::OnDataAvailable(nsIRequest* request, nsIInputStream* input,
 
   MOZ_ASSERT(mResponseHead, "No response head in ODA!!");
 
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     return listener->OnDataAvailable(this, input, offset, count);
   }
 
   return NS_ERROR_ABORT;
 }
 
-static void TelemetryReport(nsITimedChannel* aTimedChannel,
+static void TelemetryReport(nsITimedChannel153* aTimedChannel,
                             uint64_t aRequestSize, uint64_t aTransferSize) {
   TimeStamp asyncOpen;
   nsresult rv = aTimedChannel->GetAsyncOpen(&asyncOpen);
@@ -1283,7 +1295,7 @@ TRRServiceChannel::OnStopRequest(nsIRequest* request, nsresult status) {
     MOZ_ASSERT(!LoadOnStopRequestCalled(),
                "We should not call OnStopRequest twice");
     StoreOnStopRequestCalled(true);
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     listener->OnStopRequest(this, status);
   }
   StoreOnStopRequestCalled(true);
@@ -1505,7 +1517,7 @@ void TRRServiceChannel::DoNotifyListener() {
   }
 
   if (mListener && !LoadOnStartRequestCalled()) {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     StoreOnStartRequestCalled(true);
     listener->OnStartRequest(this);
   }
@@ -1517,7 +1529,7 @@ void TRRServiceChannel::DoNotifyListener() {
   StoreIsPending(false);
 
   if (mListener && !LoadOnStopRequestCalled()) {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     StoreOnStopRequestCalled(true);
     listener->OnStopRequest(this, mStatus);
   }

@@ -1093,7 +1093,7 @@ already_AddRefed<nsIArray> CookieStorage::PurgeCookiesWithCallbacks(
 
       // check if the cookie has expired
       if (cookie->IsExpired(currentTimeInMSec)) {
-        removedList->AppendElement(cookie, false);
+        removedList->AppendElement(static_cast<nsICookie2*>(cookie), false);
         COOKIE_LOGEVICTED(cookie, "Cookie expired");
 
         // remove from list; do not increment our iterator, but stop if we're
@@ -1141,7 +1141,7 @@ already_AddRefed<nsIArray> CookieStorage::PurgeCookiesWithCallbacks(
   purgeList.Sort(CompareCookiesByIndex());
   for (PurgeList::index_type i = purgeList.Length(); i--;) {
     Cookie* cookie = purgeList[i].Cookie();
-    removedList->AppendElement(cookie, false);
+    removedList->AppendElement(static_cast<nsICookie2*>(cookie), false);
     COOKIE_LOGEVICTED(cookie, "Cookie too old");
 
     aRemoveCookieCallback(purgeList[i]);

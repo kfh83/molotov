@@ -270,7 +270,8 @@ nsAboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
 #endif
   ) {
     bool isExternal;
-    aLoadInfo->GetLoadTriggeredFromExternal(&isExternal);
+    static_cast<nsILoadInfo153*>(aLoadInfo)->GetLoadTriggeredFromExternal(
+        &isExternal);
     if (isExternal || !aLoadInfo->TriggeringPrincipal() ||
         !aLoadInfo->TriggeringPrincipal()->IsSystemPrincipal()) {
       return NS_ERROR_NOT_AVAILABLE;
@@ -310,7 +311,8 @@ nsAboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
       bool isAboutBlank = NS_IsAboutBlank(tempURI);
 
       if (!isUIResource && !isAboutBlank) {
-        aLoadInfo->SetResultPrincipalURI(tempURI);
+        static_cast<nsILoadInfo153*>(aLoadInfo)->SetResultPrincipalURI(
+            tempURI);
       }
 
       tempChannel->SetOriginalURI(aURI);

@@ -7,7 +7,7 @@
 /**
  * An extension of nsIProtocolProxyService
  */
-[scriptable, builtinclass, uuid(b2e5b2c0-e21e-4845-b336-be6d60a38951)]
+[scriptable, uuid(b2e5b2c0-e21e-4845-b336-be6d60a38951)]
 interface nsIProtocolProxyService2 : nsIProtocolProxyService
 {
   /**
@@ -23,7 +23,34 @@ interface nsIProtocolProxyService2 : nsIProtocolProxyService
      *    of asyncResolve2()) if it is immediately ready to run.
      *    The nsICancelable return value will be null in that case.
      */
-  nsICancelable asyncResolve2(
+  nsICancelable asyncResolve2(in nsIChannel aChannel, in unsigned long aFlags,
+                              in nsIProtocolProxyCallback aCallback);
+};
+
+/**
+ * nsIProtocolProxyService2 as later versions declare it, with an event target
+ * for asyncResolve2 and isEffectivelyDirect.
+ *
+ * An extension of nsIProtocolProxyService
+ */
+[scriptable, builtinclass, uuid(bb110562-0830-4063-965e-cfb0a8868fb9)]
+interface nsIProtocolProxyService2153 : nsIProtocolProxyService153
+{
+  /**
+   * Call this method to cause the PAC file (if any is configured) to be
+   * reloaded.  The PAC file is loaded asynchronously.
+   */
+  void reloadPAC();
+
+    /**
+     * This method is identical to asyncResolve() except:
+     *  - it only accepts an nsIChannel, not an nsIURI;
+     *  - it may execute the callback function immediately (i.e from the stack
+     *    of asyncResolve2()) if it is immediately ready to run.
+     *    The nsICancelable return value will be null in that case.
+     */
+  [binaryname(AsyncResolve2)]
+  nsICancelable asyncResolve2153(
       in nsIChannel aChannel, in unsigned long aFlags,
       in nsIProtocolProxyCallback aCallback,
       [optional] in nsISerialEventTarget aMainThreadTarget);
