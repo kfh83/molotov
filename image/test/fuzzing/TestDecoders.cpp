@@ -142,7 +142,7 @@ int FuzzingInitImage(int* argc, char*** argv) {
   Preferences::SetBool("image.jxl.enabled", true);
 #endif
 
-  nsCOMPtr<imgITools> imgTools =
+  nsCOMPtr<imgITools153> imgTools =
       do_CreateInstance("@mozilla.org/image/tools;1");
   if (imgTools == nullptr) {
     std::cerr << "Initializing image tools failed" << std::endl;

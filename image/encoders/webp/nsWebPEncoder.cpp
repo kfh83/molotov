@@ -15,8 +15,18 @@ using namespace mozilla;
 
 // static LazyLogModule sWEBPEncoderLog("WEBPEncoder");
 
-NS_IMPL_ISUPPORTS(nsWebPEncoder, imgIEncoder, nsIInputStream,
+NS_IMPL_ISUPPORTS(nsWebPEncoder, imgIEncoder, imgIEncoder153, nsIInputStream,
                   nsIInputStream153, nsIAsyncInputStream)
+
+// The 52 initFromData: no randomization key.
+NS_IMETHODIMP
+nsWebPEncoder::InitFromData(const uint8_t* aData, uint32_t aLength,
+                            uint32_t aWidth, uint32_t aHeight, uint32_t aStride,
+                            uint32_t aInputFormat,
+                            const nsAString& aOutputOptions) {
+  return InitFromData(aData, aLength, aWidth, aHeight, aStride, aInputFormat,
+                      aOutputOptions, VoidCString());
+}
 
 nsWebPEncoder::nsWebPEncoder()
     : mFinished(false),
@@ -40,9 +50,9 @@ nsWebPEncoder::~nsWebPEncoder() {
 }
 
 NS_IMETHODIMP
-nsWebPEncoder::SetColorSpaceInfo(imgIEncoder::CICPColourPrimaries,
-                                 imgIEncoder::CICPTransferCharacteristics,
-                                 imgIEncoder::CICPMatrixCoefficients, bool) {
+nsWebPEncoder::SetColorSpaceInfo(imgIEncoder153::CICPColourPrimaries,
+                                 imgIEncoder153::CICPTransferCharacteristics,
+                                 imgIEncoder153::CICPMatrixCoefficients, bool) {
   return NS_OK;
 }
 

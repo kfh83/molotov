@@ -21,13 +21,15 @@ class AsyncStatementJSHelper;
 class AsyncStatementParamsHolder;
 class Connection;
 
-class AsyncStatement final : public mozIStorageAsyncStatement,
+class AsyncStatement final : public mozIStorageAsyncStatement52,
+                             public mozIStorageAsyncStatement,
                              public StorageBaseStatementInternal {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_MOZISTORAGEASYNCSTATEMENT
   NS_DECL_MOZISTORAGEBASESTATEMENT
   NS_DECL_MOZISTORAGEBINDINGPARAMS
+  NS_DECL_STORAGEBASESTATEMENT52_PARAMETERS
   NS_DECL_STORAGEBASESTATEMENTINTERNAL
 
   AsyncStatement();

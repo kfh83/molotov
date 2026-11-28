@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "VectorImage.h"
+#include "nsIClassInfoImpl.h"
 
 #include "AutoRestoreSVGState.h"
 #include "gfx2DGlue.h"
@@ -294,10 +295,30 @@ bool SVGDrawingCallback::operator()(gfxContext* aContext,
   return true;
 }
 
+// Class info lets script wrappers see both imgIContainer twins whichever one
+// a caller reached the image through.
+#define VECTORIMAGE_CLASSINFO_CID                    \
+  {0xfb6483bc,                                       \
+   0x7e1f,                                           \
+   0x4702,                                           \
+   {0xb1, 0x6a, 0xdb, 0xc7, 0x88, 0xd6, 0x63, 0xdd}}
+
+NS_IMPL_CLASSINFO(VectorImage, nullptr, 0, VECTORIMAGE_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(VectorImage, imgIContainer52, imgIContainer)
+
 // Implement VectorImage's nsISupports-inherited methods
-NS_IMPL_ISUPPORTS(VectorImage, imgIContainer, nsIStreamListener,
-                  nsIStreamListener153, nsIRequestObserver,
-                  nsIRequestObserver153)
+NS_IMPL_ADDREF(VectorImage)
+NS_IMPL_RELEASE(VectorImage)
+NS_INTERFACE_MAP_BEGIN(VectorImage)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, imgIContainer)
+  NS_INTERFACE_MAP_ENTRY(imgIContainer)
+  NS_INTERFACE_MAP_ENTRY(imgIContainer52)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
+  NS_IMPL_QUERY_CLASSINFO(VectorImage)
+NS_INTERFACE_MAP_END
 
 //------------------------------------------------------------------------------
 // Constructor / Destructor

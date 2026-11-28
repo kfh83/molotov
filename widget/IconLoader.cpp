@@ -17,7 +17,8 @@ using namespace mozilla;
 
 namespace mozilla::widget {
 
-NS_IMPL_ISUPPORTS(IconLoader, imgINotificationObserver)
+NS_IMPL_ISUPPORTS(IconLoader, imgINotificationObserver,
+                  imgINotificationObserver52)
 
 IconLoader::IconLoader(Listener* aListener) : mListener(aListener) {}
 

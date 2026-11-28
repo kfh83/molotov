@@ -100,7 +100,8 @@ inline nsresult GetEncodedImageBuffer(gfx::DataSourceSurface* aSurface,
                                       char** aBuffer) {
   MOZ_ASSERT(aSurface);
 
-  nsCOMPtr<imgITools> imgTools = do_GetService("@mozilla.org/image/tools;1");
+  nsCOMPtr<imgITools153> imgTools =
+      do_GetService("@mozilla.org/image/tools;1");
   if (!imgTools) {
     return NS_ERROR_FAILURE;
   }

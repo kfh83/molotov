@@ -52,7 +52,8 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 // nsISupports methods
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(SVGFEImageElement)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver,
+  NS_INTERFACE_MAP_ENTRY(imgINotificationObserver)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver52,
                                    nsIImageLoadingContent)
   NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent)
   NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent153)

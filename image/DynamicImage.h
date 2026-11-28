@@ -21,6 +21,7 @@ class DynamicImage : public Image {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_IMGICONTAINER
+  NS_DECL_IMGICONTAINER_52_SHARED
 
   explicit DynamicImage(gfxDrawable* aDrawable) : mDrawable(aDrawable) {
     MOZ_ASSERT(aDrawable, "Must have a gfxDrawable to wrap");

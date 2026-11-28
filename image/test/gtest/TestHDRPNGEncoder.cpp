@@ -26,7 +26,7 @@ static const int32_t kWidth = 5;
 static const int32_t kHeight = 4;
 
 static int32_t StrideForFormat(uint32_t aFormat) {
-  if (aFormat == imgIEncoder::INPUT_FORMAT_R10G10B10A2) {
+  if (aFormat == imgIEncoder153::INPUT_FORMAT_R10G10B10A2) {
     return kWidth * 4;
   }
   return kWidth * 8;
@@ -143,7 +143,7 @@ static void FillF16TestPixels(uint16_t* p) {
 // Encode pixels using nsPNGEncoder, returning the encoded PNG as a byte buffer.
 static nsTArray<uint8_t> EncodeHDRPNG(const uint8_t* aData, uint32_t aLength,
                                       uint32_t aFormat) {
-  nsCOMPtr<imgIEncoder> encoder =
+  nsCOMPtr<imgIEncoder153> encoder =
       do_CreateInstance("@mozilla.org/image/encoder;2?type=image/png");
   EXPECT_TRUE(encoder != nullptr);
 
@@ -241,7 +241,7 @@ TEST(ImageHDRPNGEncoder, R10G10B10A2RoundTrip)
 
   nsTArray<uint8_t> pngData =
       EncodeHDRPNG(reinterpret_cast<const uint8_t*>(pixels), sizeof(pixels),
-                   imgIEncoder::INPUT_FORMAT_R10G10B10A2);
+                   imgIEncoder153::INPUT_FORMAT_R10G10B10A2);
   ASSERT_GT(pngData.Length(), 0u);
 
   RefPtr<SourceSurface> surface = DecodePNG(pngData);
@@ -259,7 +259,7 @@ TEST(ImageHDRPNGEncoder, U10RoundTrip)
 
   nsTArray<uint8_t> pngData =
       EncodeHDRPNG(reinterpret_cast<const uint8_t*>(pixels), sizeof(pixels),
-                   imgIEncoder::INPUT_FORMAT_RGBA_U10);
+                   imgIEncoder153::INPUT_FORMAT_RGBA_U10);
   ASSERT_GT(pngData.Length(), 0u);
 
   RefPtr<SourceSurface> surface = DecodePNG(pngData);
@@ -277,7 +277,7 @@ TEST(ImageHDRPNGEncoder, U12RoundTrip)
 
   nsTArray<uint8_t> pngData =
       EncodeHDRPNG(reinterpret_cast<const uint8_t*>(pixels), sizeof(pixels),
-                   imgIEncoder::INPUT_FORMAT_RGBA_U12);
+                   imgIEncoder153::INPUT_FORMAT_RGBA_U12);
   ASSERT_GT(pngData.Length(), 0u);
 
   RefPtr<SourceSurface> surface = DecodePNG(pngData);
@@ -295,7 +295,7 @@ TEST(ImageHDRPNGEncoder, U16RoundTrip)
 
   nsTArray<uint8_t> pngData =
       EncodeHDRPNG(reinterpret_cast<const uint8_t*>(pixels), sizeof(pixels),
-                   imgIEncoder::INPUT_FORMAT_RGBA_U16);
+                   imgIEncoder153::INPUT_FORMAT_RGBA_U16);
   ASSERT_GT(pngData.Length(), 0u);
 
   RefPtr<SourceSurface> surface = DecodePNG(pngData);
@@ -313,7 +313,7 @@ TEST(ImageHDRPNGEncoder, F16RoundTrip)
 
   nsTArray<uint8_t> pngData =
       EncodeHDRPNG(reinterpret_cast<const uint8_t*>(pixels), sizeof(pixels),
-                   imgIEncoder::INPUT_FORMAT_RGBA_F16);
+                   imgIEncoder153::INPUT_FORMAT_RGBA_F16);
   ASSERT_GT(pngData.Length(), 0u);
 
   RefPtr<SourceSurface> surface = DecodePNG(pngData);

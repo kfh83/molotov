@@ -4,7 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsITaskbarPreview.idl"
-interface imgIContainer;
+interface imgIContainer153;
 
 /*
  * nsITaskbarTabPreview
@@ -33,7 +33,7 @@ interface nsITaskbarTabPreview : nsITaskbarPreview
    *
    * Default: null
    */
-  attribute imgIContainer icon;
+  attribute imgIContainer153 icon;
 
   /**
    * Rearranges the preview relative to another tab preview from the same window

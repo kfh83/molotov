@@ -111,7 +111,7 @@ function checkSecondLoad() {
     null
   );
   requests.push({
-    request: gCurrentLoader.loadImageXPCOM(
+    request: gCurrentLoader.loadImageXPCOM153(
       uri,
       null,
       referrerInfo,
@@ -228,7 +228,7 @@ function startImageCallback(otherCb) {
       null
     );
     requests.push({
-      request: gCurrentLoader.loadImageXPCOM(
+      request: gCurrentLoader.loadImageXPCOM153(
         uri,
         null,
         referrerInfo,
@@ -281,7 +281,7 @@ function run_test() {
     true,
     null
   );
-  var req = gCurrentLoader.loadImageXPCOM(
+  var req = gCurrentLoader.loadImageXPCOM153(
     uri,
     null,
     referrerInfo,

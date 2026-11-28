@@ -14,8 +14,31 @@
  * consequently can cause the main thread to lock for extended intervals while
  * the asynchronous thread performs some long-running operation.
  */
-[scriptable, builtinclass, uuid(52e49370-3b2e-4a27-a3fc-79e20ad4056b)]
+[scriptable, uuid(52e49370-3b2e-4a27-a3fc-79e20ad4056b)]
 interface mozIStorageAsyncStatement : mozIStorageBaseStatement {
+  /*
+   * 'params' provides a magic JS helper that lets you assign parameters by
+   * name.  Unlike the helper on mozIStorageStatement, you cannot enumerate
+   * in order to find out what parameters are legal.
+   *
+   * This does not work for BLOBs.  You must use an explicit binding API for
+   * that.
+   *
+   * example:
+   *  stmt.params.foo = 1;
+   *  stmt.params["bar"] = 2;
+   *  let argName = "baz";
+   *  stmt.params[argName] = 3;
+   *
+   * readonly attribute nsIMagic params;
+   */
+};
+
+/**
+ * mozIStorageAsyncStatement as later versions declare it.
+ */
+[scriptable, builtinclass, uuid(2640fa44-4355-46fd-a3dc-8b759dbfc812)]
+interface mozIStorageAsyncStatement153 : mozIStorageBaseStatement153 {
   /*
    * 'params' provides a magic JS helper that lets you assign parameters by
    * name.  Unlike the helper on mozIStorageStatement, you cannot enumerate

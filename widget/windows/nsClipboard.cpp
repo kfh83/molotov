@@ -896,7 +896,7 @@ nsresult nsClipboard::GetNativeDataOffClipboard(IDataObject* aDataObject,
 
       MOZ_TRY(GetGlobalData(stm.hGlobal, (void**)&clipboardData, &allocLen));
       nsCOMPtr<imgIContainer> container;
-      nsCOMPtr<imgITools> imgTools =
+      nsCOMPtr<imgITools153> imgTools =
           do_CreateInstance("@mozilla.org/image/tools;1");
       MOZ_TRY(imgTools->DecodeImageFromBuffer(
           clipboardData, allocLen, nsLiteralCString(IMAGE_BMP_MS_CLIPBOARD),
@@ -993,7 +993,7 @@ nsresult nsClipboard::GetNativeDataOffClipboard(IDataObject* aDataObject,
 
     MOZ_TRY(GetGlobalData(stm.hGlobal, (void**)&clipboardData, &allocLen));
     nsCOMPtr<imgIContainer> container;
-    nsCOMPtr<imgITools> imgTools =
+    nsCOMPtr<imgITools153> imgTools =
         do_CreateInstance("@mozilla.org/image/tools;1");
     MOZ_TRY(imgTools->DecodeImageFromBuffer(clipboardData, allocLen,
                                             nsLiteralCString(kPNGImageMime),

@@ -141,7 +141,7 @@ class ImageCallbackHelper : public imgIContainerCallback,
 };
 
 NS_IMPL_ISUPPORTS(ImageCallbackHelper, imgIContainerCallback,
-                  imgINotificationObserver)
+                  imgINotificationObserver, imgINotificationObserver52)
 
 }  // namespace
 
@@ -160,7 +160,8 @@ NS_IMPL_ISUPPORTS(ImageCallbackHelper, imgIContainerCallback,
 /* static */ nsresult ImageDecoderSupport::DecodeInternal(
     const nsAString& aUri, imgIContainerCallback* aCallback,
     imgINotificationObserver* aObserver) {
-  nsCOMPtr<imgITools> imgTools = do_GetService("@mozilla.org/image/tools;1");
+  nsCOMPtr<imgITools153> imgTools =
+      do_GetService("@mozilla.org/image/tools;1");
   if (NS_WARN_IF(!imgTools)) {
     return NS_ERROR_FAILURE;
   }

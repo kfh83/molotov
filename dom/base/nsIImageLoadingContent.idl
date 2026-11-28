@@ -11,6 +11,7 @@
 %}
 
 interface imgIRequest;
+interface imgIRequest153;
 interface nsIChannel;
 interface nsIStreamListener;
 interface nsIURI;
@@ -199,7 +200,7 @@ interface nsIImageLoadingContent : imgINotificationObserver
  * mixin to mirror this interface when changing it.
  */
 [scriptable, builtinclass, uuid(0449527b-0d79-4212-a8cf-0ea07e6e9faa)]
-interface nsIImageLoadingContent153 : imgINotificationObserver
+interface nsIImageLoadingContent153 : imgINotificationObserver153
 {
   /**
    * Request types.  Image loading content nodes attempt to do atomic
@@ -230,14 +231,14 @@ interface nsIImageLoadingContent153 : imgINotificationObserver
    *
    * @param aObserver the observer to register
    */
-  [notxpcom, nostdcall] void addNativeObserver(in imgINotificationObserver aObserver);
+  [notxpcom, nostdcall] void addNativeObserver(in imgINotificationObserver153 aObserver);
 
   /**
    * Used to unregister an image decoder observer.
    *
    * @param aObserver the observer to unregister
    */
-  [notxpcom, nostdcall] void removeNativeObserver(in imgINotificationObserver aObserver);
+  [notxpcom, nostdcall] void removeNativeObserver(in imgINotificationObserver153 aObserver);
 
   /**
    * Accessor to get the image requests
@@ -250,7 +251,7 @@ interface nsIImageLoadingContent153 : imgINotificationObserver
    * @throws NS_ERROR_UNEXPECTED if the request type requested is not
    * known
    */
-  [noscript] imgIRequest getRequest(in long aRequestType);
+  [noscript] imgIRequest153 getRequest(in long aRequestType);
 
   /**
    * Used to notify the image loading content node that a frame has been
@@ -275,7 +276,7 @@ interface nsIImageLoadingContent153 : imgINotificationObserver
    *
    * @throws NS_ERROR_UNEXPECTED if aRequest is not known
    */
-  [noscript] long getRequestType(in imgIRequest aRequest);
+  [noscript] long getRequestType(in imgIRequest153 aRequest);
 
   /**
    * Gets the URI of the current request, if available.

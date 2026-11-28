@@ -44,15 +44,39 @@
    *                stock images.
    */
 
-[scriptable, builtinclass, uuid(f8fe5ef2-5f2b-43f3-857d-5b64d192c427)]
+[scriptable, uuid(f8fe5ef2-5f2b-43f3-857d-5b64d192c427)]
 interface nsIMozIconURI : nsIURI
 {
   /// iconFile: the file URL contained within this moz-icon url, or null.
-  readonly attribute nsIURL iconURL;
+  attribute nsIURL iconURL;
 
   /// imageSize: The image area in square pixels, defaults to 16 if unspecified.
-  [infallible] readonly attribute unsigned long imageSize;
+  attribute unsigned long imageSize;
 
+  /// stockIcon: The stock icon name requested from the OS.
+   readonly attribute ACString stockIcon;
+
+  /// iconSize: The stock icon size requested from the OS.
+   readonly attribute ACString iconSize;
+
+  /// iconState: The stock icon state requested from the OS.
+   readonly attribute ACString iconState;
+
+  /// contentType: A valid mime type, or the empty string.
+  attribute ACString contentType;
+
+  /// fileExtension: The file extension of the file which we are looking up.
+  readonly attribute ACString fileExtension;
+};
+
+/**
+ * nsIMozIconURI as later versions declare it: it derives from the 52
+ * interface (whose setters only work on URIs script may still mutate) and adds
+ * the later members.
+ */
+[scriptable, builtinclass, uuid(6dc442d3-5af1-4b85-a84f-a90040bbfc6d)]
+interface nsIMozIconURI153 : nsIMozIconURI
+{
   /// The scale of the icon.
   [infallible] readonly attribute unsigned long imageScale;
 
@@ -60,17 +84,29 @@ interface nsIMozIconURI : nsIURI
   /// specified at all.
   readonly attribute boolean imageDark;
 
-  /// stockIcon: The stock icon name requested from the OS.
-  readonly attribute ACString stockIcon;
-
-  /// contentType: A valid mime type, or the empty string.
-  readonly attribute ACString contentType;
-
-  /// fileExtension: The file extension of the file which we are looking up.
-  readonly attribute ACString fileExtension;
+%{C++
+  // The later [infallible] imageSize getter beside the 52 one.
+  using nsIMozIconURI::GetImageSize;
+  uint32_t GetImageSize() {
+    uint32_t result = 0;
+    mozilla::DebugOnly<nsresult> rv = GetImageSize(&result);
+    MOZ_ASSERT(NS_SUCCEEDED(rv));
+    return result;
+  }
+%}
 };
 
 %{C++
+
+// CID for nsMozIconURI, if implemented on this platform.
+#define NS_MOZICONURI_CID                            \
+{                                                    \
+    0x43a88e0e,                                      \
+    0x2d37,                                          \
+    0x11d5,                                          \
+    { 0x99, 0x7, 0x0, 0x10, 0x83, 0x1, 0xe, 0x9b }   \
+}
+
 #define NS_MOZICONURIMUTATOR_CID                     \
 {                                                    \
     0x1460df3b,                                      \

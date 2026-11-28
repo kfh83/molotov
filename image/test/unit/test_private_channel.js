@@ -99,7 +99,7 @@ function loadImage(isPrivate, callback) {
     null
   );
   requests.push(
-    loader.loadImageXPCOM(
+    loader.loadImageXPCOM153(
       uri,
       null,
       referrerInfo,

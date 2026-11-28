@@ -22,12 +22,13 @@
 // Provides ICO encoding functionality. Use InitFromData() to do the
 // encoding. See that function definition for encoding options.
 
-class nsICOEncoder final : public imgIEncoder, public nsIInputStream153 {
+class nsICOEncoder final : public imgIEncoder153, public nsIInputStream153 {
   typedef mozilla::ReentrantMonitor ReentrantMonitor;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_IMGIENCODER
+  NS_DECL_IMGIENCODER153
   NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 
@@ -65,7 +66,7 @@ class nsICOEncoder final : public imgIEncoder, public nsIInputStream153 {
 
   // Holds either a PNG or a BMP depending on the encoding options specified
   // or if no encoding options specified will use the default (PNG)
-  nsCOMPtr<imgIEncoder> mContainedEncoder;
+  nsCOMPtr<imgIEncoder153> mContainedEncoder;
 
   // These headers will always contain endian independent stuff.
   // Don't trust the width and height of mICODirEntry directly,

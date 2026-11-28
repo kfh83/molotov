@@ -4,7 +4,8 @@
 
 #include "nsISupports.idl"
 
-interface mozIStorageAsyncConnection;
+interface mozIStorageConnection;
+interface mozIStorageAsyncConnection153;
 
 /**
  * This interface contains the information that the Storage service needs to
@@ -15,6 +16,50 @@ interface mozIStorageAsyncConnection;
  */
 [scriptable, uuid(8f367508-1d9a-4d3f-be0c-ac11b6dd7dbf)]
 interface mozIStorageVacuumParticipant : nsISupports {
+  /**
+   * The expected page size in bytes for the database.  The vacuum manager will
+   * try to correct the page size during idle based on this value.
+   *
+   * @note If the database is using the WAL journal mode, the page size won't
+  *        be changed to the requested value.  See bug 634374.
+   * @note Valid page size values are powers of 2 between 512 and 65536.
+   *       The suggested value is mozIStorageConnection::defaultPageSize.
+   */
+  readonly attribute long expectedDatabasePageSize;
+
+  /**
+   * Connection to the database file to be vacuumed.
+   */
+  readonly attribute mozIStorageConnection databaseConnection;
+
+  /**
+   * Notifies when a vacuum operation begins.  Listeners should avoid using the
+   * database till onEndVacuum is received.
+   *
+   * @return true to proceed with the vacuum, false if the participant wants to
+   *         opt-out for now, it will be retried later.  Useful when participant
+   *         is running some other heavy operation that can't be interrupted.
+   *
+   * @note When a vacuum operation starts or ends it will also dispatch a global
+   *       "heavy-io-task" notification through the observer service with the
+   *       data argument being either "vacuum-begin" or "vacuum-end".
+   */
+  boolean onBeginVacuum();
+
+  /**
+   * Notifies when a vacuum operation ends.
+   *
+   * @param aSucceeded
+   *        reports if the vacuum succeeded or failed.
+   */
+  void onEndVacuum(in boolean aSucceeded);
+};
+
+/**
+ * mozIStorageVacuumParticipant as later versions declare it.
+ */
+[scriptable, uuid(016b7d60-09f7-4841-a84b-82900fce9814)]
+interface mozIStorageVacuumParticipant153 : nsISupports {
   /**
    * The expected page size in bytes for the database.  The vacuum manager will
    * try to correct the page size by executing a full vacuum.
@@ -37,7 +82,7 @@ interface mozIStorageVacuumParticipant : nsISupports {
   /**
    * Connection to the database file to be vacuumed.
    */
-  readonly attribute mozIStorageAsyncConnection databaseConnection;
+  readonly attribute mozIStorageAsyncConnection153 databaseConnection;
 
   /**
    * Notifies when a vacuum operation begins.  Listeners should avoid using the

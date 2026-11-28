@@ -239,11 +239,72 @@ class StorageBaseStatementInternal : public nsISupports {
   }
 
 /**
+ * The deprecated 52 mozIStorageBaseStatement Bind*Parameter members, bound
+ * by index.
+ */
+#define NS_DECL_STORAGEBASESTATEMENT52_PARAMETERS                             \
+  NS_IMETHOD BindUTF8StringParameter(uint32_t aWhere,                         \
+                                     const nsACString& aValue) override;      \
+  NS_IMETHOD BindStringParameter(uint32_t aWhere, const nsAString& aValue)    \
+      override;                                                               \
+  NS_IMETHOD BindDoubleParameter(uint32_t aWhere, double aValue) override;    \
+  NS_IMETHOD BindInt32Parameter(uint32_t aWhere, int32_t aValue) override;    \
+  NS_IMETHOD BindInt64Parameter(uint32_t aWhere, int64_t aValue) override;    \
+  NS_IMETHOD BindNullParameter(uint32_t aWhere) override;                     \
+  NS_IMETHOD BindBlobParameter(uint32_t aWhere, const uint8_t* aValue,        \
+                               uint32_t aValueSize) override;                 \
+  NS_IMETHOD BindStringAsBlobParameter(uint32_t aWhere,                       \
+                                       const nsAString& aValue) override;     \
+  NS_IMETHOD BindUTF8StringAsBlobParameter(uint32_t aWhere,                   \
+                                           const nsACString& aValue)          \
+      override;                                                               \
+  NS_IMETHOD BindAdoptedBlobParameter(uint32_t aWhere, uint8_t* aValue,       \
+                                      uint32_t aValueSize) override;
+
+#define BIND_PARAMETER_IMPL(_class, _guard, _name, _declIndex, _invArgs) \
+  NS_IMETHODIMP _class::BIND_NAME_CONCAT(_name, Parameter) _declIndex {  \
+    _guard mozIStorageBindingParams* params = getParams();               \
+    NS_ENSURE_TRUE(params, NS_ERROR_OUT_OF_MEMORY);                      \
+    return params->BIND_NAME_CONCAT(_name, ByIndex) _invArgs;            \
+  }
+
+#define BOILERPLATE_BIND_PARAMETER_PROXIES(_class, _optionalGuard)            \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, UTF8String,                     \
+                      (uint32_t aWhere, const nsACString& aValue),            \
+                      (aWhere, aValue))                                       \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, String,                         \
+                      (uint32_t aWhere, const nsAString& aValue),             \
+                      (aWhere, aValue))                                       \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, Double,                         \
+                      (uint32_t aWhere, double aValue), (aWhere, aValue))     \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, Int32,                          \
+                      (uint32_t aWhere, int32_t aValue), (aWhere, aValue))    \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, Int64,                          \
+                      (uint32_t aWhere, int64_t aValue), (aWhere, aValue))    \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, Null, (uint32_t aWhere),        \
+                      (aWhere))                                               \
+  BIND_PARAMETER_IMPL(                                                        \
+      _class, _optionalGuard, Blob,                                           \
+      (uint32_t aWhere, const uint8_t* aValue, uint32_t aValueSize),          \
+      (aWhere, aValue, aValueSize))                                           \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, StringAsBlob,                   \
+                      (uint32_t aWhere, const nsAString& aValue),             \
+                      (aWhere, aValue))                                       \
+  BIND_PARAMETER_IMPL(_class, _optionalGuard, UTF8StringAsBlob,               \
+                      (uint32_t aWhere, const nsACString& aValue),            \
+                      (aWhere, aValue))                                       \
+  BIND_PARAMETER_IMPL(                                                        \
+      _class, _optionalGuard, AdoptedBlob,                                    \
+      (uint32_t aWhere, uint8_t* aValue, uint32_t aValueSize),                \
+      (aWhere, aValue, aValueSize))
+
+/**
  * Define the various Bind*ByIndex, Bind*ByName stubs that just end up proxying
  * to the params object.
  */
 #define BOILERPLATE_BIND_PROXIES(_class, _optionalGuard)                       \
   BIND_BASE_IMPLS(_class, _optionalGuard)                                      \
+  BOILERPLATE_BIND_PARAMETER_PROXIES(_class, _optionalGuard)                   \
   BIND_GEN_IMPL(_class, _optionalGuard, UTF8String,                            \
                 (const nsACString& aWhere, const nsACString& aValue),          \
                 (uint32_t aWhere, const nsACString& aValue), (aWhere, aValue)) \

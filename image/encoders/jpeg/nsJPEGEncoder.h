@@ -26,13 +26,14 @@ struct jpeg_common_struct;
 // encoding. See that function definition for encoding options.
 class nsJPEGEncoderInternal;
 
-class nsJPEGEncoder final : public imgIEncoder, public nsIInputStream153 {
+class nsJPEGEncoder final : public imgIEncoder153, public nsIInputStream153 {
   friend class nsJPEGEncoderInternal;
   typedef mozilla::ReentrantMonitor ReentrantMonitor;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_IMGIENCODER
+  NS_DECL_IMGIENCODER153
   NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 

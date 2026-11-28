@@ -312,17 +312,17 @@ function mapOptionsToFlags(aOptions, aMapping) {
 
 function getOpenFlagsMap() {
   return {
-    default: Ci.mozIStorageService.OPEN_DEFAULT,
-    shared: Ci.mozIStorageService.OPEN_SHARED,
-    readOnly: Ci.mozIStorageService.OPEN_READONLY,
-    ignoreLockingMode: Ci.mozIStorageService.OPEN_IGNORE_LOCKING_MODE,
+    default: Ci.mozIStorageService153.OPEN_DEFAULT,
+    shared: Ci.mozIStorageService153.OPEN_SHARED,
+    readOnly: Ci.mozIStorageService153.OPEN_READONLY,
+    ignoreLockingMode: Ci.mozIStorageService153.OPEN_IGNORE_LOCKING_MODE,
   };
 }
 
 function getConnectionFlagsMap() {
   return {
-    default: Ci.mozIStorageService.CONNECTION_DEFAULT,
-    interruptible: Ci.mozIStorageService.CONNECTION_INTERRUPTIBLE,
+    default: Ci.mozIStorageService153.CONNECTION_DEFAULT,
+    interruptible: Ci.mozIStorageService153.CONNECTION_INTERRUPTIBLE,
   };
 }
 
@@ -331,7 +331,7 @@ function openAsyncDatabase(file, options) {
     const openFlags = mapOptionsToFlags(options, getOpenFlagsMap());
     const connectionFlags = mapOptionsToFlags(options, getConnectionFlagsMap());
 
-    Services.storage.openAsyncDatabase(
+    Services.storage.openAsyncDatabase153(
       file,
       openFlags,
       connectionFlags,
@@ -366,7 +366,7 @@ function executeAsync(statement, onResult) {
 
 function executeMultipleStatementsAsync(db, statements, onResult) {
   return new Promise((resolve, reject) => {
-    db.executeAsync(statements, {
+    db.executeAsync153(statements, {
       handleError(error) {
         reject(error);
       },

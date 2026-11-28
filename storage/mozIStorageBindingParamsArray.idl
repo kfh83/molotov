@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface mozIStorageBindingParams;
+interface mozIStorageBindingParams153;
 
 [scriptable, uuid(67eea5c3-4881-41ff-b0fe-09f2356aeadb)]
 interface mozIStorageBindingParamsArray : nsISupports {
@@ -15,7 +15,7 @@ interface mozIStorageBindingParamsArray : nsISupports {
    * @return a mozIStorageBindingParams object that can be used to specify
    *         parameters that need to be bound.
    */
-  mozIStorageBindingParams newBindingParams();
+  mozIStorageBindingParams153 newBindingParams();
 
   /**
    * Adds the parameters to the end of this array.
@@ -23,7 +23,7 @@ interface mozIStorageBindingParamsArray : nsISupports {
    * @param aParameters
    *        The parameters to add to this array.
    */
-  void addParams(in mozIStorageBindingParams aParameters);
+  void addParams(in mozIStorageBindingParams153 aParameters);
 
   /**
    * The number of mozIStorageBindingParams this object contains.

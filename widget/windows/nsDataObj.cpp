@@ -1046,7 +1046,7 @@ nsDataObj::GetDib(const nsACString& inFlavor, FORMATETC& aFormat,
     return E_FAIL;
   }
 
-  nsCOMPtr<imgITools> imgTools =
+  nsCOMPtr<imgITools153> imgTools =
       do_CreateInstance("@mozilla.org/image/tools;1");
 
   nsAutoString options(u""_ns);
@@ -1862,7 +1862,7 @@ HRESULT nsDataObj::DropImage(FORMATETC& /* aFE */, STGMEDIUM& aSTG) {
     nsCOMPtr<imgIContainer> image(do_QueryInterface(genericDataWrapper));
     if (!image) return E_FAIL;
 
-    nsCOMPtr<imgITools> imgTools =
+    nsCOMPtr<imgITools153> imgTools =
         do_CreateInstance("@mozilla.org/image/tools;1");
     nsCOMPtr<nsIInputStream> inputStream;
 

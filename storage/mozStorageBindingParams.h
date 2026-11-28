@@ -16,7 +16,8 @@
 
 namespace mozilla::storage {
 
-class BindingParams : public mozIStorageBindingParams,
+class BindingParams : public mozIStorageBindingParams52,
+                      public mozIStorageBindingParams,
                       public IStorageBindingParamsInternal {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS

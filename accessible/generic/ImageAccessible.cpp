@@ -25,7 +25,8 @@
 namespace mozilla::a11y {
 
 NS_IMPL_ISUPPORTS_INHERITED(ImageAccessible, LinkableAccessible,
-                            imgINotificationObserver)
+                            imgINotificationObserver,
+                            imgINotificationObserver52)
 
 ////////////////////////////////////////////////////////////////////////////////
 // ImageAccessible

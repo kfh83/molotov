@@ -212,7 +212,7 @@ nsFaviconService::GetDefaultFaviconMimeType(nsACString& _retval) {
 
 void nsFaviconService::ClearImageCache(nsIURI* aImageURI) {
   MOZ_ASSERT(aImageURI, "Must pass a non-null URI");
-  nsCOMPtr<imgICache> imgCache;
+  nsCOMPtr<imgICache153> imgCache;
   nsresult rv =
       GetImgTools()->GetImgCacheForDocument(nullptr, getter_AddRefs(imgCache));
   MOZ_ASSERT(NS_SUCCEEDED(rv));

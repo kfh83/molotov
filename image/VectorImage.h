@@ -33,6 +33,7 @@ class VectorImage final : public ImageResource,
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_IMGICONTAINER
+  NS_DECL_IMGICONTAINER_52_SHARED
 
   // (no public constructor - use ImageFactory)
 

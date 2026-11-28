@@ -9,6 +9,7 @@
 #include "nsIFileURL.h"
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsDirectoryServiceUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "mozStorageService.h"
 #include "mozStorageConnection.h"
 #include "nsComponentManagerUtils.h"
@@ -162,7 +163,25 @@ Service::CollectReports(nsIHandleReportCallback* aHandleReport,
 ////////////////////////////////////////////////////////////////////////////////
 //// Service
 
-NS_IMPL_ISUPPORTS(Service, mozIStorageService, nsIObserver, nsIMemoryReporter)
+#define STORAGESERVICE_CLASSINFO_CID                 \
+  {0xb93e0269,                                       \
+   0xb118,                                           \
+   0x4f4c,                                           \
+   {0xb2, 0x6c, 0x3b, 0x79, 0x19, 0xca, 0xd7, 0xb5}}
+
+NS_IMPL_CLASSINFO(Service, nullptr, 0, STORAGESERVICE_CLASSINFO_CID)
+
+NS_IMPL_ADDREF(Service)
+NS_IMPL_RELEASE(Service)
+NS_INTERFACE_MAP_BEGIN(Service)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, mozIStorageService)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageService)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageService52)
+  NS_INTERFACE_MAP_ENTRY(nsIObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIMemoryReporter)
+  NS_IMPL_QUERY_CLASSINFO(Service)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(Service, mozIStorageService, mozIStorageService52)
 
 Service* Service::gService = nullptr;
 
@@ -501,6 +520,59 @@ NS_IMETHODIMP
 Service::OpenAsyncDatabase(nsIVariant* aDatabaseStore, uint32_t aOpenFlags,
                            uint32_t /* aConnectionFlags */,
                            mozIStorageCompletionCallback* aCallback) {
+  return openAsyncDatabase(aDatabaseStore, aOpenFlags,
+                           /* aGrowthIncrement */ -1, aCallback);
+}
+
+NS_IMETHODIMP
+Service::OpenAsyncDatabase(nsIVariant* aDatabaseStore,
+                           nsIPropertyBag2* aOptions,
+                           mozIStorageCompletionCallback* aCallback) {
+  bool shared = false;
+  bool readOnly = false;
+  bool ignoreLockingMode = false;
+  int32_t growthIncrement = -1;
+
+#define FAIL_IF_SET_BUT_INVALID(rv)                   \
+  if (NS_FAILED(rv) && rv != NS_ERROR_NOT_AVAILABLE) { \
+    return NS_ERROR_INVALID_ARG;                      \
+  }
+
+  if (aOptions) {
+    nsresult rv = aOptions->GetPropertyAsBool(u"readOnly"_ns, &readOnly);
+    FAIL_IF_SET_BUT_INVALID(rv);
+
+    rv = aOptions->GetPropertyAsBool(u"ignoreLockingMode"_ns,
+                                     &ignoreLockingMode);
+    FAIL_IF_SET_BUT_INVALID(rv);
+
+    rv = aOptions->GetPropertyAsBool(u"shared"_ns, &shared);
+    FAIL_IF_SET_BUT_INVALID(rv);
+
+    rv = aOptions->GetPropertyAsInt32(u"growthIncrement"_ns, &growthIncrement);
+    FAIL_IF_SET_BUT_INVALID(rv);
+  }
+
+#undef FAIL_IF_SET_BUT_INVALID
+
+  uint32_t openFlags = mozIStorageService::OPEN_DEFAULT;
+  if (shared) {
+    openFlags |= mozIStorageService::OPEN_SHARED;
+  }
+  if (readOnly) {
+    openFlags |= mozIStorageService::OPEN_READONLY;
+  }
+  if (ignoreLockingMode) {
+    openFlags |= mozIStorageService::OPEN_IGNORE_LOCKING_MODE;
+  }
+  return openAsyncDatabase(aDatabaseStore, openFlags, growthIncrement,
+                           aCallback);
+}
+
+nsresult Service::openAsyncDatabase(nsIVariant* aDatabaseStore,
+                                    uint32_t aOpenFlags,
+                                    int32_t aGrowthIncrement,
+                                    mozIStorageCompletionCallback* aCallback) {
   if (!NS_IsMainThread()) {
     return NS_ERROR_NOT_SAME_THREAD;
   }
@@ -551,6 +623,10 @@ Service::OpenAsyncDatabase(nsIVariant* aDatabaseStore, uint32_t aOpenFlags,
     // connection to use a memory DB.
   }
 
+  if (!storageFile && aGrowthIncrement >= 0) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
   // Create connection on this thread, but initialize it on its helper thread.
   nsAutoCString telemetryFilename;
   if (!storageFile) {
@@ -567,7 +643,7 @@ Service::OpenAsyncDatabase(nsIVariant* aDatabaseStore, uint32_t aOpenFlags,
              "Cannot initialize a connection that has been closed already");
 
   auto asyncInit = MakeRefPtr<AsyncInitDatabase>(
-      msc, storageFile, /* growthIncrement */ -1, aCallback);
+      msc, storageFile, aGrowthIncrement, aCallback);
   return target->Dispatch(asyncInit, nsIEventTarget153::DISPATCH_NORMAL);
 }
 
@@ -651,6 +727,88 @@ Service::OpenDatabaseWithFileURL(nsIFileURL* aFileURL,
 
   msc.forget(_connection);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+Service::OpenSpecialDatabase(const char* aStorageKey,
+                             mozIStorageConnection52** _connection) {
+  NS_ENSURE_ARG(aStorageKey);
+  nsCOMPtr<mozIStorageConnection> connection;
+  nsresult rv =
+      OpenSpecialDatabase(nsDependentCString(aStorageKey), ""_ns,
+                          mozIStorageService::CONNECTION_DEFAULT,
+                          getter_AddRefs(connection));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(connection.get(), _connection);
+}
+
+NS_IMETHODIMP
+Service::OpenDatabase(nsIFile* aDatabaseFile,
+                      mozIStorageConnection52** _connection) {
+  nsCOMPtr<mozIStorageConnection> connection;
+  nsresult rv =
+      OpenDatabase(aDatabaseFile, mozIStorageService::CONNECTION_DEFAULT,
+                   getter_AddRefs(connection));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(connection.get(), _connection);
+}
+
+NS_IMETHODIMP
+Service::OpenUnsharedDatabase(nsIFile* aDatabaseFile,
+                              mozIStorageConnection52** _connection) {
+  nsCOMPtr<mozIStorageConnection> connection;
+  nsresult rv = OpenUnsharedDatabase(aDatabaseFile,
+                                     mozIStorageService::CONNECTION_DEFAULT,
+                                     getter_AddRefs(connection));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(connection.get(), _connection);
+}
+
+NS_IMETHODIMP
+Service::OpenDatabaseWithFileURL(nsIFileURL* aFileURL,
+                                 mozIStorageConnection52** _connection) {
+  nsCOMPtr<mozIStorageConnection> connection;
+  nsresult rv = OpenDatabaseWithFileURL(aFileURL, ""_ns,
+                                        mozIStorageService::CONNECTION_DEFAULT,
+                                        getter_AddRefs(connection));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(connection.get(), _connection);
+}
+
+NS_IMETHODIMP
+Service::BackupDatabaseFile(nsIFile* aDBFile, const nsAString& aBackupFileName,
+                            nsIFile* aBackupParentDirectory,
+                            nsIFile** _backup) {
+  NS_ENSURE_ARG(aDBFile);
+  nsresult rv;
+  nsCOMPtr<nsIFile> parentDir = aBackupParentDirectory;
+  if (!parentDir) {
+    // This argument is optional, and defaults to the same parent directory
+    // as the current file.
+    rv = aDBFile->GetParent(getter_AddRefs(parentDir));
+    NS_ENSURE_SUCCESS(rv, rv);
+  }
+
+  nsCOMPtr<nsIFile> backupDB;
+  rv = parentDir->Clone(getter_AddRefs(backupDB));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  rv = backupDB->Append(aBackupFileName);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  rv = backupDB->CreateUnique(nsIFile::NORMAL_FILE_TYPE, 0600);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsAutoString fileName;
+  rv = backupDB->GetLeafName(fileName);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  rv = backupDB->Remove(false);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  backupDB.forget(_backup);
+
+  return aDBFile->CopyTo(parentDir, fileName);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

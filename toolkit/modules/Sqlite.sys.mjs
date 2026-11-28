@@ -439,7 +439,7 @@ function ConnectionData(connection, identifier, options = {}) {
   if (this._vacuumOnIdle) {
     this._logger.debug("Register as vacuum participant");
     this.QueryInterface = ChromeUtils.generateQI([
-      Ci.mozIStorageVacuumParticipant,
+      Ci.mozIStorageVacuumParticipant153,
     ]);
     registerVacuumParticipant(this);
   }
@@ -1499,24 +1499,24 @@ function openConnection(options) {
   logger.debug("Opening database: " + path + " (" + identifier + ")");
 
   return new Promise((resolve, reject) => {
-    let dbOpenOptions = Ci.mozIStorageService.OPEN_DEFAULT;
+    let dbOpenOptions = Ci.mozIStorageService153.OPEN_DEFAULT;
     if (sharedMemoryCache) {
-      dbOpenOptions |= Ci.mozIStorageService.OPEN_SHARED;
+      dbOpenOptions |= Ci.mozIStorageService153.OPEN_SHARED;
     }
     if (options.readOnly) {
-      dbOpenOptions |= Ci.mozIStorageService.OPEN_READONLY;
+      dbOpenOptions |= Ci.mozIStorageService153.OPEN_READONLY;
     }
     if (options.ignoreLockingMode) {
-      dbOpenOptions |= Ci.mozIStorageService.OPEN_IGNORE_LOCKING_MODE;
-      dbOpenOptions |= Ci.mozIStorageService.OPEN_READONLY;
+      dbOpenOptions |= Ci.mozIStorageService153.OPEN_IGNORE_LOCKING_MODE;
+      dbOpenOptions |= Ci.mozIStorageService153.OPEN_READONLY;
     }
     if (options.openNotExclusive) {
-      dbOpenOptions |= Ci.mozIStorageService.OPEN_NOT_EXCLUSIVE;
+      dbOpenOptions |= Ci.mozIStorageService153.OPEN_NOT_EXCLUSIVE;
     }
 
-    let dbConnectionOptions = Ci.mozIStorageService.CONNECTION_DEFAULT;
+    let dbConnectionOptions = Ci.mozIStorageService153.CONNECTION_DEFAULT;
 
-    Services.storage.openAsyncDatabase(
+    Services.storage.openAsyncDatabase153(
       file,
       dbOpenOptions,
       dbConnectionOptions,

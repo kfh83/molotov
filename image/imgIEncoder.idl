@@ -9,7 +9,7 @@
 /**
  * imgIEncoder interface
  */
-[scriptable, builtinclass, uuid(a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d)]
+[scriptable, uuid(4baa2d6e-fee7-42df-ae3f-5fbebc0c267c)]
 interface imgIEncoder : nsIAsyncInputStream
 {
   // Possible values for outputOptions. Multiple values are semicolon-separated.
@@ -18,10 +18,6 @@ interface imgIEncoder : nsIAsyncInputStream
   // ----
   // transparency=[yes|no|none]  --  default: "yes"
   //     Overrides default from input format. "no" and "none" are equivalent.
-  // png-zlib-level=[0-9]  --  default: "3"
-  //     Overrides default from compression level for zlib.
-  // png-filter=[no_filters|none|sub|up|avg|paeth|fast|all]  --  default: "sub"
-  //     Overrides default filter.
   //
   //
   // APNG:
@@ -63,13 +59,6 @@ interface imgIEncoder : nsIAsyncInputStream
   // quality=#  --  default: "92"
   //    Quality of compression, 0-100 (worst-best).
   //    Quality >= 90 prevents down-sampling of the color channels.
-  //
-  //
-  // WEBP:
-  // -----
-  //
-  // quality=#  --  default: "92"
-  //    Quality of compression, 0-100 (worst-best).
 
 
   // Possible values for input format (note that not all image formats
@@ -91,6 +80,82 @@ interface imgIEncoder : nsIAsyncInputStream
     // PRE-MULTIPLIED alpha is used (That is, 50% transparent red is 0x80800000,
     // not 0x80ff0000
   const uint32_t INPUT_FORMAT_HOSTARGB = 2;
+
+  /* data - list of bytes in the format specified by inputFormat
+   * width  - width in pixels
+   * height - height in pixels
+   * stride - number of bytes per row in the image
+   *          Normally (width*3) or (width*4), depending on your input format,
+   *          but some data uses padding at the end of each row, which would
+   *          be extra.
+   * inputFormat - one of INPUT_FORMAT_* specifying the format of data
+   * outputOptions - semicolon-delimited list of name=value pairs that can
+   *                 give options to the output encoder. Options are encoder-
+   *                 specific. Just give empty string for default behavior.
+   */
+  void initFromData([array, size_is(length), const] in uint8_t data,
+                    in unsigned long length,
+                    in uint32_t width,
+                    in uint32_t height,
+                    in uint32_t stride,
+                    in uint32_t inputFormat,
+                    in AString outputOptions);
+
+  /*
+   * For encoding images which may contain multiple frames, the 1-shot
+   * initFromData() interface is too simplistic. The alternative is to
+   * use startImageEncode(), call addImageFrame() one or more times, and
+   * then finish initialization with endImageEncode().
+   *
+   * The arguments are basically the same as in initFromData().
+   */
+  void startImageEncode(in uint32_t width,
+                    in uint32_t height,
+                    in uint32_t inputFormat,
+                    in AString outputOptions);
+
+  void addImageFrame( [array, size_is(length), const] in uint8_t data,
+                    in unsigned long length,
+                    in uint32_t width,
+                    in uint32_t height,
+                    in uint32_t stride,
+                    in uint32_t frameFormat,
+                    in AString frameOptions);
+
+  void endImageEncode();
+
+  /*
+   * Sometimes an encoder can contain another encoder and direct access
+   * to its buffer is necessary.   It is only safe to assume that the buffer
+   * returned from getImageBuffer() is of size equal to getImageBufferUsed().
+   */
+  [noscript] unsigned long getImageBufferUsed();
+  [noscript] charPtr getImageBuffer();
+};
+
+/**
+ * imgIEncoder as later versions declare it: it derives from the 52 interface
+ * and adds the later input formats, color space information and the
+ * initFromData that takes a randomization key.
+ */
+[scriptable, builtinclass, uuid(12e22ebc-57fa-41ea-9824-ffffe8df2fb4)]
+interface imgIEncoder153 : imgIEncoder
+{
+  // Possible values for outputOptions, in addition to the 52 ones:
+  //
+  // PNG:
+  // ----
+  // png-zlib-level=[0-9]  --  default: "3"
+  //     Overrides default from compression level for zlib.
+  // png-filter=[no_filters|none|sub|up|avg|paeth|fast|all]  --  default: "sub"
+  //     Overrides default filter.
+  //
+  //
+  // WEBP:
+  // -----
+  //
+  // quality=#  --  default: "92"
+  //    Quality of compression, 0-100 (worst-best).
 
     // Input is R10G10B10A2 packed in a single uint32 (4 bytes/pixel).
     // Bit layout: 0bAARRRRRRRRRRGGGGGGGGGGBBBBBBBBBB (little-endian).
@@ -174,60 +239,21 @@ interface imgIEncoder : nsIAsyncInputStream
   // Set color space information using CICP values. Must be called before
   // initFromData or startImageEncode. Encoders that do not support color space
   // metadata may ignore this.
-  void setColorSpaceInfo(in imgIEncoder_CICPColourPrimaries colourPrimaries,
-                         in imgIEncoder_CICPTransferCharacteristics transferCharacteristics,
-                         in imgIEncoder_CICPMatrixCoefficients matrixCoefficients,
+  void setColorSpaceInfo(in imgIEncoder153_CICPColourPrimaries colourPrimaries,
+                         in imgIEncoder153_CICPTransferCharacteristics transferCharacteristics,
+                         in imgIEncoder153_CICPMatrixCoefficients matrixCoefficients,
                          in boolean fullRange);
 
-  /* data - list of bytes in the format specified by inputFormat
-   * width  - width in pixels
-   * height - height in pixels
-   * stride - number of bytes per row in the image
-   *          Normally (width*3) or (width*4), depending on your input format,
-   *          but some data uses padding at the end of each row, which would
-   *          be extra.
-   * inputFormat - one of INPUT_FORMAT_* specifying the format of data
-   * outputOptions - semicolon-delimited list of name=value pairs that can
-   *                 give options to the output encoder. Options are encoder-
-   *                 specific. Just give empty string for default behavior.
+  /* The 52 initFromData with a randomization key for canvas fingerprinting
+   * protection (empty for none).
    */
-  void initFromData([array, size_is(length), const] in uint8_t data,
-                    in unsigned long length,
-                    in uint32_t width,
-                    in uint32_t height,
-                    in uint32_t stride,
-                    in uint32_t inputFormat,
-                    in AString outputOptions,
-                    in ACString randomizationKey);
-
-  /*
-   * For encoding images which may contain multiple frames, the 1-shot
-   * initFromData() interface is too simplistic. The alternative is to
-   * use startImageEncode(), call addImageFrame() one or more times, and
-   * then finish initialization with endImageEncode().
-   *
-   * The arguments are basically the same as in initFromData().
-   */
-  void startImageEncode(in uint32_t width,
-                    in uint32_t height,
-                    in uint32_t inputFormat,
-                    in AString outputOptions);
-
-  void addImageFrame( [array, size_is(length), const] in uint8_t data,
-                    in unsigned long length,
-                    in uint32_t width,
-                    in uint32_t height,
-                    in uint32_t stride,
-                    in uint32_t frameFormat,
-                    in AString frameOptions);
-
-  void endImageEncode();
-
-  /*
-   * Sometimes an encoder can contain another encoder and direct access
-   * to its buffer is necessary.   It is only safe to assume that the buffer
-   * returned from getImageBuffer() is of size equal to getImageBufferUsed().
-   */
-  [noscript] unsigned long getImageBufferUsed();
-  [noscript] charPtr getImageBuffer();
+  [binaryname(InitFromData)]
+  void initFromData153([array, size_is(length), const] in uint8_t data,
+                       in unsigned long length,
+                       in uint32_t width,
+                       in uint32_t height,
+                       in uint32_t stride,
+                       in uint32_t inputFormat,
+                       in AString outputOptions,
+                       in ACString randomizationKey);
 };

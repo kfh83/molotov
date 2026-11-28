@@ -6,7 +6,7 @@
 
 #include "mozIStorageValueArray.idl"
 
-interface mozIStorageConnection;
+interface mozIStorageConnection153;
 interface nsIArray;
 interface nsIVariant;
 

@@ -182,9 +182,9 @@ enum class AcceptedMimeTypes : uint8_t {
   IMAGES_AND_DOCUMENTS,
 };
 
-class imgLoader final : public imgILoader,
+class imgLoader final : public imgILoader153,
                         public nsIContentSniffer,
-                        public imgICache,
+                        public imgICache153,
                         public nsSupportsWeakReference,
                         public nsIObserver {
   virtual ~imgLoader();
@@ -198,8 +198,10 @@ class imgLoader final : public imgILoader,
 
   NS_DECL_ISUPPORTS
   NS_DECL_IMGILOADER
+  NS_DECL_IMGILOADER153
   NS_DECL_NSICONTENTSNIFFER
   NS_DECL_IMGICACHE
+  NS_DECL_IMGICACHE153
   NS_DECL_NSIOBSERVER
 
   /**

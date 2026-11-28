@@ -7,6 +7,19 @@
 #include "imgIScriptedNotificationObserver.h"
 #include "nsCycleCollectionParticipant.h"
 #include "nsContentUtils.h"  // for nsAutoScriptBlocker
+#include "imgIRequest.h"
+
+// The 52 notify, for every observer: forwards to the later Notify.
+NS_IMETHODIMP
+imgINotificationObserver::Notify(imgIRequest52* aProxy, int32_t aType,
+                                 const nsIntRect* aRect) {
+  nsCOMPtr<imgIRequest> request = do_QueryInterface(aProxy);
+  if (aProxy && !request) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  Notify(request, aType, aRect);
+  return NS_OK;
+}
 
 namespace mozilla {
 namespace image {
@@ -15,6 +28,7 @@ NS_IMPL_CYCLE_COLLECTION(ScriptedNotificationObserver, mInner)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(ScriptedNotificationObserver)
   NS_INTERFACE_MAP_ENTRY(imgINotificationObserver)
+  NS_INTERFACE_MAP_ENTRY(imgINotificationObserver52)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 

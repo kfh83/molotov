@@ -149,7 +149,7 @@ static GdkRGBA GeckoColorToGdk(nscolor aColor) {
   };
 }
 
-static nscolor GetForegroundColor(nsIMozIconURI* aIconURI) {
+static nscolor GetForegroundColor(nsIMozIconURI153* aIconURI) {
   auto scheme = [&] {
     bool dark = false;
     if (NS_FAILED(aIconURI->GetImageDark(&dark))) {
@@ -162,7 +162,7 @@ static nscolor GetForegroundColor(nsIMozIconURI* aIconURI) {
                                      mozilla::LookAndFeel::UseStandins::No);
 }
 
-static nsresult GetIconWithGIO(nsIMozIconURI* aIconURI, ByteBuf* aDataOut) {
+static nsresult GetIconWithGIO(nsIMozIconURI153* aIconURI, ByteBuf* aDataOut) {
   RefPtr<GIcon> icon;
   nsCOMPtr<nsIURL> fileURI;
 
@@ -275,7 +275,7 @@ static already_AddRefed<GdkPixbuf> GetSymbolicIconPixbuf(const nsCString& aName,
 
 /* static */
 nsresult nsIconChannel::GetIcon(nsIURI* aURI, ByteBuf* aDataOut) {
-  nsCOMPtr<nsIMozIconURI> iconURI = do_QueryInterface(aURI);
+  nsCOMPtr<nsIMozIconURI153> iconURI = do_QueryInterface(aURI);
   NS_ASSERTION(iconURI, "URI is not an nsIMozIconURI");
 
   if (!iconURI) {

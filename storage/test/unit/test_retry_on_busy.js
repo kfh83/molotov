@@ -16,8 +16,8 @@ function getProfileFile(name) {
 function promiseAsyncDatabase(name, openOptions = 0) {
   return new Promise((resolve, reject) => {
     let file = getProfileFile(name);
-    const connOptions = Ci.mozIStorageService.CONNECTION_DEFAULT;
-    Services.storage.openAsyncDatabase(
+    const connOptions = Ci.mozIStorageService153.CONNECTION_DEFAULT;
+    Services.storage.openAsyncDatabase153(
       file,
       openOptions,
       connOptions,

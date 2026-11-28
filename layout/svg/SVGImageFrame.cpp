@@ -860,7 +860,8 @@ SVGBBox SVGImageFrame::GetBBoxContribution(const Matrix& aToBBoxUserspace,
 //----------------------------------------------------------------------
 // SVGImageListener implementation
 
-NS_IMPL_ISUPPORTS(SVGImageListener, imgINotificationObserver)
+NS_IMPL_ISUPPORTS(SVGImageListener, imgINotificationObserver,
+                  imgINotificationObserver52)
 
 SVGImageListener::SVGImageListener(SVGImageFrame* aFrame) : mFrame(aFrame) {}
 

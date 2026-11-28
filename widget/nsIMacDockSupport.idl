@@ -6,7 +6,7 @@
 
 interface nsIStandaloneNativeMenu;
 interface nsISVGPaintContext;
-interface imgIContainer;
+interface imgIContainer153;
 interface nsIFile;
 
 [scriptable, uuid(2cbde069-b80d-4e63-b7c7-c4dfe4617028)]
@@ -54,7 +54,7 @@ interface nsIMacDockSupport : nsISupports
    * badgeText. If an SVG image is passed the given paint context is used to
    * set the stroke and fill properties.
    */
-  void setBadgeImage(in imgIContainer aBadgeImage, [optional] in nsISVGPaintContext aPaintContext);
+  void setBadgeImage(in imgIContainer153 aBadgeImage, [optional] in nsISVGPaintContext aPaintContext);
 
   /**
    * True if this app is in the list of apps that are persisted to the macOS

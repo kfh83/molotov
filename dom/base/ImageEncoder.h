@@ -77,7 +77,7 @@ class ImageEncoder {
   // imgIEncoder::INPUT_FORMAT_HOSTARGB.
   static nsresult GetInputStream(int32_t aWidth, int32_t aHeight,
                                  uint8_t* aImageBuffer, int32_t aFormat,
-                                 imgIEncoder* aEncoder,
+                                 imgIEncoder153* aEncoder,
                                  const nsAString& aEncoderOptions,
                                  const nsACString& aRandomizationKey,
                                  nsIInputStream** aStream);
@@ -91,14 +91,14 @@ class ImageEncoder {
       const nsCString& aRandomizationKey, layers::Image* aImage,
       nsICanvasRenderingContextInternal* aContext,
       OffscreenCanvasDisplayHelper* aOffscreenDisplay, nsIInputStream** aStream,
-      imgIEncoder* aEncoder);
+      imgIEncoder153* aEncoder);
 
   // Creates and returns an encoder instance of the type specified in aType.
   // aType may change to "image/png" if no instance of the original type could
   // be created and we had to fall back to a PNG encoder. A null return value
   // should be interpreted as NS_IMAGELIB_ERROR_NO_ENCODER and aType is
   // undefined in this case.
-  static already_AddRefed<imgIEncoder> GetImageEncoder(nsAString& aType);
+  static already_AddRefed<imgIEncoder153> GetImageEncoder(nsAString& aType);
 
   friend class EncodingRunnable;
   friend class EncoderThreadPoolTerminator;

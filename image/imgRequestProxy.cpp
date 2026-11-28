@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "imgRequestProxy.h"
+#include "nsIClassInfoImpl.h"
 
 #include <utility>
 
@@ -87,12 +88,26 @@ already_AddRefed<ProgressTracker> RequestBehaviour::GetProgressTracker() const {
   return mOwner->GetProgressTracker();
 }
 
+// Class info lets script wrappers see both imgIRequest twins whichever one a
+// caller reached the request through.
+#define IMGREQUESTPROXY_CLASSINFO_CID                \
+  {0xefd19db6,                                       \
+   0x2c9e,                                           \
+   0x424a,                                           \
+   {0x9e, 0xea, 0x3c, 0x43, 0x1e, 0x2a, 0x47, 0xb6}}
+
+NS_IMPL_CLASSINFO(imgRequestProxy, nullptr, 0, IMGREQUESTPROXY_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(imgRequestProxy, imgIRequest52, imgIRequest,
+                            nsIRequest, nsIRequest153, nsISupportsPriority)
+
 NS_IMPL_ADDREF(imgRequestProxy)
 NS_IMPL_RELEASE(imgRequestProxy)
 
 NS_INTERFACE_MAP_BEGIN(imgRequestProxy)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, PreloaderBase)
   NS_INTERFACE_MAP_ENTRY(imgIRequest)
+  NS_INTERFACE_MAP_ENTRY(imgIRequest52)
+  NS_IMPL_QUERY_CLASSINFO(imgRequestProxy)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
   NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
@@ -892,13 +907,90 @@ imgRequestProxy::GetMultipart(bool* aMultipart) {
 }
 
 NS_IMETHODIMP
-imgRequestProxy::GetCORSMode(int32_t* aCorsMode) {
+imgRequestProxy::GetCORSMode153(int32_t* aCorsMode) {
   if (!GetOwner()) {
     return NS_ERROR_FAILURE;
   }
 
   *aCorsMode = GetOwner()->GetCORSMode();
   return NS_OK;
+}
+
+/** Firefox 52 imgIRequest members **/
+
+// 52 numbered the CORS modes from 1 (imgIRequest::CORS_NONE).
+NS_IMETHODIMP
+imgRequestProxy::GetCORSMode(int32_t* aCorsMode) {
+  nsresult rv = GetCORSMode153(aCorsMode);
+  NS_ENSURE_SUCCESS(rv, rv);
+  switch (*aCorsMode) {
+    case mozilla::CORS_ANONYMOUS:
+      *aCorsMode = imgIRequest52::CORS_ANONYMOUS;
+      break;
+    case mozilla::CORS_USE_CREDENTIALS:
+      *aCorsMode = imgIRequest52::CORS_USE_CREDENTIALS;
+      break;
+    default:
+      *aCorsMode = imgIRequest52::CORS_NONE;
+      break;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+imgRequestProxy::GetImage(imgIContainer52** aImage) {
+  nsCOMPtr<imgIContainer> image;
+  nsresult rv = GetImage(getter_AddRefs(image));
+  image.forget(aImage);
+  return rv;
+}
+
+NS_IMETHODIMP
+imgRequestProxy::GetCurrentURI(nsIURI** aURI) { return GetFinalURI(aURI); }
+
+NS_IMETHODIMP
+imgRequestProxy::GetNotificationObserver(
+    imgINotificationObserver52** aObserver) {
+  nsCOMPtr<imgINotificationObserver> observer;
+  nsresult rv = GetNotificationObserver(getter_AddRefs(observer));
+  observer.forget(aObserver);
+  return rv;
+}
+
+NS_IMETHODIMP
+imgRequestProxy::Clone(imgINotificationObserver52* aObserver,
+                       imgIRequest52** aClone) {
+  nsCOMPtr<imgINotificationObserver> observer = do_QueryInterface(aObserver);
+  if (aObserver && !observer) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  nsCOMPtr<imgIRequest> clone;
+  nsresult rv = Clone(observer.get(), getter_AddRefs(clone));
+  clone.forget(aClone);
+  return rv;
+}
+
+NS_IMETHODIMP
+imgRequestProxy::GetImagePrincipal(nsIPrincipal52** aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = GetImagePrincipal(getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIPrincipal52> principal52 = do_QueryInterface(principal);
+  principal52.forget(aPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+imgRequestProxy::StartDecoding() {
+  return StartDecoding(imgIContainer::FLAG_NONE);
+}
+
+NS_IMETHODIMP
+imgRequestProxy::GetStaticRequest(imgIRequest52** aReturn) {
+  nsCOMPtr<imgIRequest> request;
+  nsresult rv = GetStaticRequest(getter_AddRefs(request));
+  request.forget(aReturn);
+  return rv;
 }
 
 NS_IMETHODIMP

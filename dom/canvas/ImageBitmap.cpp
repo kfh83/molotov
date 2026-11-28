@@ -2135,7 +2135,7 @@ nsresult CreateImageBitmapFromBlob::MimeTypeAndDecodeAndCropBlob() {
 nsresult CreateImageBitmapFromBlob::DecodeAndCropBlob(
     const nsACString& aMimeType) {
   // Get the Component object.
-  nsCOMPtr<imgITools> imgtool = do_GetService(NS_IMGTOOLS_CID);
+  nsCOMPtr<imgITools153> imgtool = do_GetService(NS_IMGTOOLS_CID);
   if (NS_WARN_IF(!imgtool)) {
     return NS_ERROR_FAILURE;
   }

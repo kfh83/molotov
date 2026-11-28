@@ -20,15 +20,25 @@ using namespace mozilla;
 
 static LazyLogModule sPNGEncoderLog("PNGEncoder");
 
-NS_IMPL_ISUPPORTS(nsPNGEncoder, imgIEncoder, nsIInputStream,
+NS_IMPL_ISUPPORTS(nsPNGEncoder, imgIEncoder, imgIEncoder153, nsIInputStream,
                   nsIInputStream153, nsIAsyncInputStream)
 
+// The 52 initFromData: no randomization key.
+NS_IMETHODIMP
+nsPNGEncoder::InitFromData(const uint8_t* aData, uint32_t aLength,
+                           uint32_t aWidth, uint32_t aHeight, uint32_t aStride,
+                           uint32_t aInputFormat,
+                           const nsAString& aOutputOptions) {
+  return InitFromData(aData, aLength, aWidth, aHeight, aStride, aInputFormat,
+                      aOutputOptions, VoidCString());
+}
+
 static bool IsHDRFormat(uint32_t aFormat) {
-  return aFormat == imgIEncoder::INPUT_FORMAT_R10G10B10A2 ||
-         aFormat == imgIEncoder::INPUT_FORMAT_RGBA_U10 ||
-         aFormat == imgIEncoder::INPUT_FORMAT_RGBA_U12 ||
-         aFormat == imgIEncoder::INPUT_FORMAT_RGBA_U16 ||
-         aFormat == imgIEncoder::INPUT_FORMAT_RGBA_F16;
+  return aFormat == imgIEncoder153::INPUT_FORMAT_R10G10B10A2 ||
+         aFormat == imgIEncoder153::INPUT_FORMAT_RGBA_U10 ||
+         aFormat == imgIEncoder153::INPUT_FORMAT_RGBA_U12 ||
+         aFormat == imgIEncoder153::INPUT_FORMAT_RGBA_U16 ||
+         aFormat == imgIEncoder153::INPUT_FORMAT_RGBA_F16;
 }
 
 static bool HasAlpha(uint32_t aFormat) {
@@ -45,7 +55,7 @@ static uint32_t BytesPerPixel(uint32_t aFormat) {
   if (aFormat == imgIEncoder::INPUT_FORMAT_RGB) {
     return 3;
   }
-  if (aFormat == imgIEncoder::INPUT_FORMAT_R10G10B10A2 ||
+  if (aFormat == imgIEncoder153::INPUT_FORMAT_R10G10B10A2 ||
       aFormat == imgIEncoder::INPUT_FORMAT_RGBA ||
       aFormat == imgIEncoder::INPUT_FORMAT_HOSTARGB) {
     return 4;
@@ -129,9 +139,9 @@ nsPNGEncoder::InitFromData(const uint8_t* aData,
 
 NS_IMETHODIMP
 nsPNGEncoder::SetColorSpaceInfo(
-    imgIEncoder::CICPColourPrimaries aColourPrimaries,
-    imgIEncoder::CICPTransferCharacteristics aTransferCharacteristics,
-    imgIEncoder::CICPMatrixCoefficients aMatrixCoefficients, bool aFullRange) {
+    imgIEncoder153::CICPColourPrimaries aColourPrimaries,
+    imgIEncoder153::CICPTransferCharacteristics aTransferCharacteristics,
+    imgIEncoder153::CICPMatrixCoefficients aMatrixCoefficients, bool aFullRange) {
   mHasCICP = true;
   mColourPrimaries =
       static_cast<mozilla::gfx::CICP::ColourPrimaries>(aColourPrimaries);

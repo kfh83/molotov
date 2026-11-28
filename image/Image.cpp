@@ -6,6 +6,9 @@
 
 #include "imgRequest.h"
 #include "WebRenderImageProvider.h"
+#include "ImageRegion.h"
+#include "Units.h"
+#include "mozilla/SVGImageContext.h"
 #include "nsIObserverService.h"
 #include "nsRefreshDriver.h"
 #include "nsContentUtils.h"

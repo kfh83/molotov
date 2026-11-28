@@ -70,21 +70,27 @@ class nsImageLoadingContent : public nsIImageLoadingContent,
   NS_IMETHOD_(MozExternalRefCountType) Release() override = 0;
 
   NS_DECL_IMGINOTIFICATIONOBSERVER
+  // The 52 notify, reached through both nsIImageLoadingContent twins.
+  NS_IMETHOD Notify(imgIRequest52* aRequest, int32_t aType,
+                    const nsIntRect* aData) override;
   // Firefox 52 nsIImageLoadingContent; its members shared with
-  // nsIImageLoadingContent153 (getRequest, frameCreated, frameDestroyed,
-  // getRequestType, currentURI, loadImageWithChannel, onVisibilityChange)
-  // serve both vtables.
+  // nsIImageLoadingContent153 (frameCreated, frameDestroyed, currentURI,
+  // loadImageWithChannel, onVisibilityChange) serve both vtables.
   NS_DECL_NSIIMAGELOADINGCONTENT
 
-  // nsIImageLoadingContent153 members that the 52 interface lacks.
+  // nsIImageLoadingContent153 members that the 52 interface lacks or types
+  // with the later image interfaces.
   void SetLoadingEnabled153(bool aEnabled) override;
   void AddNativeObserver(imgINotificationObserver* aObserver) override;
   void RemoveNativeObserver(imgINotificationObserver* aObserver) override;
   NS_IMETHOD GetSyncDecodingHint(bool* aSyncDecodingHint) override;
+  NS_IMETHOD GetRequest(int32_t aRequestType, imgIRequest** aRequest) override;
+  NS_IMETHOD GetRequestType(imgIRequest* aRequest,
+                            int32_t* aRequestType) override;
 
   // The imgINotificationObserver this content passes to image loads.
   imgINotificationObserver* AsImageObserver() {
-    return static_cast<nsIImageLoadingContent*>(this);
+    return static_cast<nsIImageLoadingContent153*>(this);
   }
 
   // Web IDL binding methods.
@@ -92,11 +98,13 @@ class nsImageLoadingContent : public nsIImageLoadingContent,
   bool LoadingEnabled() const { return mLoadingEnabled; }
   bool LoadingEnabled153() const { return mLoadingEnabled; }
   void AddObserver153(imgINotificationObserver* aObserver) {
-    AddObserver(aObserver);
+    AddScriptedObserver(aObserver);
   }
   void RemoveObserver153(imgINotificationObserver* aObserver) {
-    RemoveObserver(aObserver);
+    RemoveScriptedObserver(aObserver);
   }
+  nsresult AddScriptedObserver(imgINotificationObserver* aObserver);
+  nsresult RemoveScriptedObserver(imgINotificationObserver* aObserver);
   already_AddRefed<imgIRequest> GetRequest(int32_t aRequestType,
                                            mozilla::ErrorResult& aError);
   int32_t GetRequestType(imgIRequest* aRequest, mozilla::ErrorResult& aError);

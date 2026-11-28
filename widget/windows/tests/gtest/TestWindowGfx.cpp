@@ -169,7 +169,7 @@ void LoadImage(const char* aData, imgIContainer** aImage) {
 
 void ConvertToRaster(imgIContainer* vectorImage, imgIContainer** aImage) {
   // First we encode it as a png image.
-  nsCOMPtr<imgITools> imgTools =
+  nsCOMPtr<imgITools153> imgTools =
       do_CreateInstance("@mozilla.org/image/tools;1");
 
   nsCOMPtr<nsIInputStream> stream;

@@ -97,6 +97,7 @@ NS_INTERFACE_MAP_BEGIN(nsNavHistory)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(mozIStorageVacuumParticipant)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageVacuumParticipant153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsINavHistoryService)
   NS_IMPL_QUERY_CLASSINFO(nsNavHistory)
 NS_INTERFACE_MAP_END
@@ -1812,6 +1813,16 @@ nsNavHistory::GetDatabaseConnection(
     mozIStorageAsyncConnection** _DBConnection) {
   NS_ENSURE_ARG_POINTER(_DBConnection);
   nsCOMPtr<mozIStorageAsyncConnection> connection = mDB->MainConn();
+  connection.forget(_DBConnection);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsNavHistory::GetDatabaseConnection(
+    mozIStorageConnection52** _DBConnection) {
+  NS_ENSURE_ARG_POINTER(_DBConnection);
+  nsCOMPtr<mozIStorageConnection52> connection =
+      do_QueryInterface(mDB->MainConn());
   connection.forget(_DBConnection);
   return NS_OK;
 }

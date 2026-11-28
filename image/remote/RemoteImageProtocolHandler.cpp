@@ -70,7 +70,7 @@ static nsresult EncodeImage(const dom::IPCImage& aImage,
   // TODO(Bug 1997538): Use the internal image/icon format for the
   // moz-remote-image: protocol
   nsresult rv;
-  nsCOMPtr<imgITools> imgTools =
+  nsCOMPtr<imgITools153> imgTools =
       do_GetService("@mozilla.org/image/tools;1", &rv);
   MOZ_TRY(rv);
 

@@ -116,7 +116,8 @@ static nsresult UpdateHistoryIcon(
 
   // Decode the image from the format it was returned to us in (probably PNG)
   nsCOMPtr<imgIContainer> container;
-  nsCOMPtr<imgITools> imgtool = do_CreateInstance("@mozilla.org/image/tools;1");
+  nsCOMPtr<imgITools153> imgtool =
+      do_CreateInstance("@mozilla.org/image/tools;1");
   rv = imgtool->DecodeImageFromBuffer(
       reinterpret_cast<const char*>(rawData.Elements()), rawData.Length(),
       mimeType, getter_AddRefs(container));

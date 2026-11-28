@@ -30,6 +30,9 @@
 // This notification is sent only in automation when vacuum for a database is
 // skipped, and can thus be used to verify that.
 #define OBSERVER_TOPIC_VACUUM_SKIP "vacuum-skip"
+// 52's notification of a heavy IO task, with "vacuum-begin" or "vacuum-end"
+// as data.
+#define OBSERVER_TOPIC_HEAVY_IO "heavy-io-task"
 
 // This preferences root will contain last vacuum timestamps (in seconds) for
 // each database.  The database filename is used as a key.
@@ -45,6 +48,49 @@ namespace mozilla::storage {
 namespace {
 
 ////////////////////////////////////////////////////////////////////////////////
+//// VacuumParticipant52: a 52 participant seen as a 153 one.
+
+class VacuumParticipant52 final : public mozIStorageVacuumParticipant153 {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit VacuumParticipant52(mozIStorageVacuumParticipant* aParticipant)
+      : mParticipant(aParticipant) {}
+
+  NS_IMETHOD GetExpectedDatabasePageSize(int32_t* aPageSize) override {
+    return mParticipant->GetExpectedDatabasePageSize(aPageSize);
+  }
+  NS_IMETHOD GetUseIncrementalVacuum(bool* aIncremental) override {
+    *aIncremental = false;
+    return NS_OK;
+  }
+  NS_IMETHOD GetDatabaseConnection(
+      mozIStorageAsyncConnection** aConnection) override {
+    nsCOMPtr<mozIStorageConnection52> connection;
+    nsresult rv =
+        mParticipant->GetDatabaseConnection(getter_AddRefs(connection));
+    NS_ENSURE_SUCCESS(rv, rv);
+    nsCOMPtr<mozIStorageAsyncConnection> asyncConnection =
+        do_QueryInterface(connection);
+    asyncConnection.forget(aConnection);
+    return NS_OK;
+  }
+  NS_IMETHOD OnBeginVacuum(bool* aGranted) override {
+    return mParticipant->OnBeginVacuum(aGranted);
+  }
+  NS_IMETHOD OnEndVacuum(bool aSucceeded) override {
+    return mParticipant->OnEndVacuum(aSucceeded);
+  }
+
+ private:
+  ~VacuumParticipant52() = default;
+
+  nsCOMPtr<mozIStorageVacuumParticipant> mParticipant;
+};
+
+NS_IMPL_ISUPPORTS(VacuumParticipant52, mozIStorageVacuumParticipant153)
+
+////////////////////////////////////////////////////////////////////////////////
 //// Vacuumer declaration.
 
 class Vacuumer final : public mozIStorageCompletionCallback {
@@ -52,14 +98,14 @@ class Vacuumer final : public mozIStorageCompletionCallback {
   NS_DECL_ISUPPORTS
   NS_DECL_MOZISTORAGECOMPLETIONCALLBACK
 
-  explicit Vacuumer(mozIStorageVacuumParticipant* aParticipant);
+  explicit Vacuumer(mozIStorageVacuumParticipant153* aParticipant);
   bool execute();
 
  private:
   nsresult notifyCompletion(bool aSucceeded);
   ~Vacuumer() = default;
 
-  nsCOMPtr<mozIStorageVacuumParticipant> mParticipant;
+  nsCOMPtr<mozIStorageVacuumParticipant153> mParticipant;
   nsCString mDBFilename;
   nsCOMPtr<mozIStorageAsyncConnection> mDBConn;
 };
@@ -69,7 +115,7 @@ class Vacuumer final : public mozIStorageCompletionCallback {
 
 NS_IMPL_ISUPPORTS(Vacuumer, mozIStorageCompletionCallback)
 
-Vacuumer::Vacuumer(mozIStorageVacuumParticipant* aParticipant)
+Vacuumer::Vacuumer(mozIStorageVacuumParticipant153* aParticipant)
     : mParticipant(aParticipant) {}
 
 bool Vacuumer::execute() {
@@ -147,6 +193,8 @@ bool Vacuumer::execute() {
   if (os) {
     (void)os->NotifyObservers(nullptr, OBSERVER_TOPIC_VACUUM_BEGIN,
                               NS_ConvertUTF8toUTF16(mDBFilename).get());
+    (void)os->NotifyObservers(nullptr, OBSERVER_TOPIC_HEAVY_IO,
+                              u"" OBSERVER_TOPIC_VACUUM_BEGIN);
   }
 
   rv = mDBConn->AsyncVacuum(this, incremental, expectedPageSize);
@@ -192,6 +240,8 @@ nsresult Vacuumer::notifyCompletion(bool aSucceeded) {
   if (os) {
     (void)os->NotifyObservers(nullptr, OBSERVER_TOPIC_VACUUM_END,
                               NS_ConvertUTF8toUTF16(mDBFilename).get());
+    (void)os->NotifyObservers(nullptr, OBSERVER_TOPIC_HEAVY_IO,
+                              u"" OBSERVER_TOPIC_VACUUM_END);
   }
 
   nsresult rv = mParticipant->OnEndVacuum(aSucceeded);
@@ -248,7 +298,7 @@ VacuumManager::Observe(nsISupports* aSubject, const char* aTopic,
   if (strcmp(aTopic, OBSERVER_TOPIC_IDLE_DAILY) == 0) {
     // Try to run vacuum on all registered entries.  Will stop at the first
     // successful one.
-    nsCOMArray<mozIStorageVacuumParticipant> entries;
+    nsCOMArray<nsISupports> entries;
     mParticipants.GetEntries(entries);
     // If there are more entries than what a month can contain, we could end up
     // skipping some, since we run daily.  So we use a starting index.
@@ -259,7 +309,17 @@ VacuumManager::Observe(nsISupports* aSubject, const char* aTopic,
     }
     int32_t index;
     for (index = startIndex; index < entries.Count(); ++index) {
-      auto vacuum = MakeRefPtr<Vacuumer>(entries[index]);
+      nsCOMPtr<mozIStorageVacuumParticipant153> participant =
+          do_QueryInterface(entries[index]);
+      if (!participant) {
+        nsCOMPtr<mozIStorageVacuumParticipant> participant52 =
+            do_QueryInterface(entries[index]);
+        if (!participant52) {
+          continue;
+        }
+        participant = new VacuumParticipant52(participant52);
+      }
+      auto vacuum = MakeRefPtr<Vacuumer>(participant);
       // Only vacuum one database per day.
       if (vacuum->execute()) {
         break;

@@ -49,6 +49,7 @@ NS_IMPL_RELEASE(GlobalImageObserver)
 
 NS_INTERFACE_MAP_BEGIN(GlobalImageObserver)
   NS_INTERFACE_MAP_ENTRY(imgINotificationObserver)
+  NS_INTERFACE_MAP_ENTRY(imgINotificationObserver52)
 NS_INTERFACE_MAP_END
 
 // Data associated with every started load.

@@ -115,7 +115,7 @@ class nsFaviconService final : public nsIFaviconService {
   NS_DECL_NSIFAVICONSERVICE
 
  private:
-  imgITools* GetImgTools() {
+  imgITools153* GetImgTools() {
     if (!mImgTools) {
       mImgTools = do_CreateInstance("@mozilla.org/image/tools;1");
     }
@@ -126,7 +126,7 @@ class nsFaviconService final : public nsIFaviconService {
 
   RefPtr<mozilla::places::Database> mDB;
 
-  nsCOMPtr<imgITools> mImgTools;
+  nsCOMPtr<imgITools153> mImgTools;
 
   static nsFaviconService* gFaviconService;
 

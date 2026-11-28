@@ -28,6 +28,8 @@
 #include "mozilla/StaticPrefs_storage.h"
 
 #include "mozIStorageCompletionCallback.h"
+#include "mozIStorageAggregateFunction.h"
+#include "nsIClassInfoImpl.h"
 #include "mozIStorageFunction.h"
 
 #include "mozStorageAsyncStatementExecution.h"
@@ -253,6 +255,39 @@ void basicFunctionHelper(sqlite3_context* aCtx, int aArgc,
     NS_WARNING("User function returned invalid data type!");
     ::sqlite3_result_error(aCtx, "User function returned invalid data type",
                            -1);
+  }
+}
+
+void aggregateFunctionStepHelper(sqlite3_context* aCtx, int aArgc,
+                                 sqlite3_value** aArgv) {
+  void* userData = ::sqlite3_user_data(aCtx);
+  mozIStorageAggregateFunction* func =
+      static_cast<mozIStorageAggregateFunction*>(userData);
+
+  RefPtr<ArgValueArray> arguments(new ArgValueArray(aArgc, aArgv));
+  if (!arguments) return;
+
+  if (NS_FAILED(func->OnStep(arguments)))
+    NS_WARNING("User aggregate step function returned error code!");
+}
+
+void aggregateFunctionFinalHelper(sqlite3_context* aCtx) {
+  void* userData = ::sqlite3_user_data(aCtx);
+  mozIStorageAggregateFunction* func =
+      static_cast<mozIStorageAggregateFunction*>(userData);
+
+  RefPtr<nsIVariant> result;
+  if (NS_FAILED(func->OnFinal(getter_AddRefs(result)))) {
+    NS_WARNING("User aggregate final function returned error code!");
+    ::sqlite3_result_error(
+        aCtx, "User aggregate final function returned error code", -1);
+    return;
+  }
+
+  if (variantToSQLiteT(aCtx, result) != SQLITE_OK) {
+    NS_WARNING("User aggregate final function returned invalid data type!");
+    ::sqlite3_result_error(
+        aCtx, "User aggregate final function returned invalid data type", -1);
   }
 }
 
@@ -876,14 +911,28 @@ Connection::~Connection() {
              "The async thread has not been shutdown properly!");
 }
 
+#define CONNECTION_CLASSINFO_CID                     \
+  {0x9d3fe91b,                                       \
+   0x7a5b,                                           \
+   0x40d4,                                           \
+   {0x94, 0xcf, 0xee, 0x9f, 0x86, 0x12, 0xb3, 0x18}}
+
+NS_IMPL_CLASSINFO(Connection, nullptr, 0, CONNECTION_CLASSINFO_CID)
+
 NS_IMPL_ADDREF(Connection)
 
 NS_INTERFACE_MAP_BEGIN(Connection)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageAsyncConnection52)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageConnection52)
   NS_INTERFACE_MAP_ENTRY(mozIStorageAsyncConnection)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(mozIStorageConnection)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, mozIStorageConnection)
+  NS_IMPL_QUERY_CLASSINFO(Connection)
 NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(Connection, mozIStorageAsyncConnection52,
+                            mozIStorageConnection52,
+                            mozIStorageAsyncConnection, mozIStorageConnection)
 
 // This is identical to what NS_IMPL_RELEASE provides, but with the
 // extra |1 == count| case.
@@ -1552,7 +1601,7 @@ nsresult Connection::databaseElementExists(
   return convertResultCode(srv);
 }
 
-bool Connection::findFunctionByInstance(mozIStorageFunction* aInstance) {
+bool Connection::findFunctionByInstance(nsISupports* aInstance) {
   sharedDBMutex.assertCurrentThreadOwns();
 
   for (const auto& data : mFunctions.Values()) {
@@ -2262,9 +2311,20 @@ nsresult Connection::initializeClone(Connection* aClone, bool aReadOnly) {
     const nsACString& key = entry.GetKey();
     Connection::FunctionInfo data = entry.GetData();
 
-    rv = aClone->CreateFunction(key, data.numArgs, data.function);
-    if (NS_FAILED(rv)) {
-      NS_WARNING("Failed to copy function to cloned connection");
+    if (data.type == Connection::FunctionInfo::SIMPLE) {
+      mozIStorageFunction* function =
+          static_cast<mozIStorageFunction*>(data.function.get());
+      rv = aClone->CreateFunction(key, data.numArgs, function);
+      if (NS_FAILED(rv)) {
+        NS_WARNING("Failed to copy function to cloned connection");
+      }
+    } else {
+      mozIStorageAggregateFunction* function =
+          static_cast<mozIStorageAggregateFunction*>(data.function.get());
+      rv = aClone->CreateAggregateFunction(key, data.numArgs, function);
+      if (NS_FAILED(rv)) {
+        NS_WARNING("Failed to copy aggregate function to cloned connection");
+      }
     }
   }
 
@@ -2316,6 +2376,14 @@ Connection::Clone(bool aReadOnly, mozIStorageConnection** _connection) {
 
   NS_IF_ADDREF(*_connection = clone);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+Connection::Clone(bool aReadOnly, mozIStorageConnection52** _connection) {
+  nsCOMPtr<mozIStorageConnection> clone;
+  nsresult rv = Clone(aReadOnly, getter_AddRefs(clone));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(clone.get(), _connection);
 }
 
 NS_IMETHODIMP
@@ -2544,6 +2612,16 @@ Connection::CreateStatement(const nsACString& aSQLStatement,
 }
 
 NS_IMETHODIMP
+Connection::CreateStatement(const nsACString& aSQLStatement,
+                            mozIStorageStatement52** _stmt) {
+  NS_ENSURE_ARG_POINTER(_stmt);
+  nsCOMPtr<mozIStorageStatement> statement;
+  nsresult rv = CreateStatement(aSQLStatement, getter_AddRefs(statement));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(statement.get(), _stmt);
+}
+
+NS_IMETHODIMP
 Connection::CreateAsyncStatement(const nsACString& aSQLStatement,
                                  mozIStorageAsyncStatement** _stmt) {
   NS_ENSURE_ARG_POINTER(_stmt);
@@ -2565,6 +2643,16 @@ Connection::CreateAsyncStatement(const nsACString& aSQLStatement,
   statement.forget(&rawPtr);
   *_stmt = rawPtr;
   return NS_OK;
+}
+
+NS_IMETHODIMP
+Connection::CreateAsyncStatement(const nsACString& aSQLStatement,
+                                 mozIStorageAsyncStatement52** _stmt) {
+  NS_ENSURE_ARG_POINTER(_stmt);
+  nsCOMPtr<mozIStorageAsyncStatement> statement;
+  nsresult rv = CreateAsyncStatement(aSQLStatement, getter_AddRefs(statement));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(statement.get(), _stmt);
 }
 
 NS_IMETHODIMP
@@ -2608,6 +2696,20 @@ Connection::ExecuteAsync(
   // Dispatch to the background
   return AsyncExecuteStatements::execute(std::move(stmts), this, mDBConn,
                                          aCallback, _handle);
+}
+
+NS_IMETHODIMP
+Connection::ExecuteAsync(mozIStorageBaseStatement52** aStatements,
+                         uint32_t aNumStatements,
+                         mozIStorageStatementCallback* aCallback,
+                         mozIStoragePendingStatement** _handle) {
+  nsTArray<RefPtr<mozIStorageBaseStatement>> stmts(aNumStatements);
+  for (uint32_t i = 0; i < aNumStatements; i++) {
+    nsCOMPtr<mozIStorageBaseStatement> stmt = do_QueryInterface(aStatements[i]);
+    NS_ENSURE_STATE(stmt);
+    stmts.AppendElement(stmt);
+  }
+  return ExecuteAsync(stmts, aCallback, _handle);
 }
 
 NS_IMETHODIMP
@@ -2665,7 +2767,8 @@ Connection::GetDefaultTransactionType(int32_t* _type) {
 
 NS_IMETHODIMP
 Connection::SetDefaultTransactionType(int32_t aType) {
-  NS_ENSURE_ARG_RANGE(aType, TRANSACTION_DEFERRED, TRANSACTION_EXCLUSIVE);
+  NS_ENSURE_ARG_RANGE(aType, mozIStorageAsyncConnection::TRANSACTION_DEFERRED,
+                      mozIStorageAsyncConnection::TRANSACTION_EXCLUSIVE);
   mDefaultTransactionType = aType;
   return NS_OK;
 }
@@ -2710,6 +2813,20 @@ Connection::BeginTransaction() {
                                   mDefaultTransactionType);
 }
 
+NS_IMETHODIMP
+Connection::BeginTransactionAs(int32_t aTransactionType) {
+  if (!connectionReady()) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  nsresult rv = ensureOperationSupported(SYNCHRONOUS);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  SQLiteMutexAutoLock lockedScope(sharedDBMutex);
+  return beginTransactionInternal(lockedScope, mDBConn, aTransactionType);
+}
+
 nsresult Connection::beginTransactionInternal(
     const SQLiteMutexAutoLock& aProofOfLock, sqlite3* aNativeConnection,
     int32_t aTransactionType) {
@@ -2718,13 +2835,13 @@ nsresult Connection::beginTransactionInternal(
   }
   nsresult rv;
   switch (aTransactionType) {
-    case TRANSACTION_DEFERRED:
+    case mozIStorageAsyncConnection::TRANSACTION_DEFERRED:
       rv = convertResultCode(executeSql(aNativeConnection, "BEGIN DEFERRED"));
       break;
-    case TRANSACTION_IMMEDIATE:
+    case mozIStorageAsyncConnection::TRANSACTION_IMMEDIATE:
       rv = convertResultCode(executeSql(aNativeConnection, "BEGIN IMMEDIATE"));
       break;
-    case TRANSACTION_EXCLUSIVE:
+    case mozIStorageAsyncConnection::TRANSACTION_EXCLUSIVE:
       rv = convertResultCode(executeSql(aNativeConnection, "BEGIN EXCLUSIVE"));
       break;
     default:
@@ -2874,7 +2991,42 @@ Connection::CreateFunction(const nsACString& aFunctionName,
       SQLITE_ANY, aFunction, basicFunctionHelper, nullptr, nullptr);
   if (srv != SQLITE_OK) return convertResultCode(srv);
 
-  FunctionInfo info = {aFunction, aNumArguments};
+  FunctionInfo info = {aFunction, Connection::FunctionInfo::SIMPLE,
+                       aNumArguments};
+  mFunctions.InsertOrUpdate(aFunctionName, info);
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Connection::CreateAggregateFunction(const nsACString& aFunctionName,
+                                    int32_t aNumArguments,
+                                    mozIStorageAggregateFunction* aFunction) {
+  if (!connectionReady()) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  nsresult rv = ensureOperationSupported(ASYNCHRONOUS);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  // Check to see if this function name is already defined.
+  SQLiteMutexAutoLock lockedScope(sharedDBMutex);
+  NS_ENSURE_FALSE(mFunctions.Contains(aFunctionName), NS_ERROR_FAILURE);
+
+  // Because aggregate functions depend on state across calls, you cannot have
+  // the same instance use the same name.  We want to enumerate all functions
+  // and make sure this instance is not already registered.
+  NS_ENSURE_FALSE(findFunctionByInstance(aFunction), NS_ERROR_FAILURE);
+
+  int srv = ::sqlite3_create_function(
+      mDBConn, nsPromiseFlatCString(aFunctionName).get(), aNumArguments,
+      SQLITE_ANY, aFunction, nullptr, aggregateFunctionStepHelper,
+      aggregateFunctionFinalHelper);
+  if (srv != SQLITE_OK) return convertResultCode(srv);
+
+  FunctionInfo info = {aFunction, Connection::FunctionInfo::AGGREGATE,
+                       aNumArguments};
   mFunctions.InsertOrUpdate(aFunctionName, info);
 
   return NS_OK;

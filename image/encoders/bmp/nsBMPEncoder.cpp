@@ -16,8 +16,18 @@ using namespace mozilla;
 using namespace mozilla::image;
 using namespace mozilla::image::bmp;
 
-NS_IMPL_ISUPPORTS(nsBMPEncoder, imgIEncoder, nsIInputStream,
+NS_IMPL_ISUPPORTS(nsBMPEncoder, imgIEncoder, imgIEncoder153, nsIInputStream,
                   nsIInputStream153, nsIAsyncInputStream)
+
+// The 52 initFromData: no randomization key.
+NS_IMETHODIMP
+nsBMPEncoder::InitFromData(const uint8_t* aData, uint32_t aLength,
+                           uint32_t aWidth, uint32_t aHeight, uint32_t aStride,
+                           uint32_t aInputFormat,
+                           const nsAString& aOutputOptions) {
+  return InitFromData(aData, aLength, aWidth, aHeight, aStride, aInputFormat,
+                      aOutputOptions, VoidCString());
+}
 
 nsBMPEncoder::nsBMPEncoder()
     : mBMPInfoHeader{},
@@ -43,9 +53,9 @@ nsBMPEncoder::~nsBMPEncoder() {
 }
 
 NS_IMETHODIMP
-nsBMPEncoder::SetColorSpaceInfo(imgIEncoder::CICPColourPrimaries,
-                                imgIEncoder::CICPTransferCharacteristics,
-                                imgIEncoder::CICPMatrixCoefficients, bool) {
+nsBMPEncoder::SetColorSpaceInfo(imgIEncoder153::CICPColourPrimaries,
+                                imgIEncoder153::CICPTransferCharacteristics,
+                                imgIEncoder153::CICPMatrixCoefficients, bool) {
   return NS_OK;
 }
 

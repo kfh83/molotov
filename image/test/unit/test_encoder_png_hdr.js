@@ -211,7 +211,7 @@ function encodeAndVerify(pixels, format, options, expectedColorType) {
     "@mozilla.org/image/encoder;2?type=image/png"
   ].createInstance(Ci.imgIEncoder);
 
-  encoder.initFromData(
+  encoder.initFromData153(
     pixels,
     pixels.length,
     WIDTH,
@@ -235,7 +235,7 @@ function encodeDecodeVerify(pixels, format) {
     "@mozilla.org/image/encoder;2?type=image/png"
   ].createInstance(Ci.imgIEncoder);
 
-  encoder.initFromData(
+  encoder.initFromData153(
     pixels,
     pixels.length,
     WIDTH,
@@ -360,7 +360,7 @@ function test_cicp_chunk() {
   );
 
   var pixels = makeU16TestPixels();
-  encoder.initFromData(
+  encoder.initFromData153(
     pixels,
     pixels.length,
     WIDTH,

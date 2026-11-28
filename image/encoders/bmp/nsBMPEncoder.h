@@ -78,12 +78,13 @@ struct V5InfoHeader {
 // Provides BMP encoding functionality. Use InitFromData() to do the
 // encoding. See that function definition for encoding options.
 
-class nsBMPEncoder final : public imgIEncoder, public nsIInputStream153 {
+class nsBMPEncoder final : public imgIEncoder153, public nsIInputStream153 {
   typedef mozilla::ReentrantMonitor ReentrantMonitor;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_IMGIENCODER
+  NS_DECL_IMGIENCODER153
   NS_DECL_NSIINPUTSTREAM153
   NS_DECL_NSIASYNCINPUTSTREAM
 

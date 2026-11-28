@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "DynamicImage.h"
+#include "nsIClassInfoImpl.h"
 #include "gfxContext.h"
 #include "gfxPlatform.h"
 #include "gfxUtils.h"
@@ -74,7 +75,16 @@ nsIURI* DynamicImage::GetURI() const { return nullptr; }
 
 // Methods inherited from XPCOM interfaces.
 
-NS_IMPL_ISUPPORTS(DynamicImage, imgIContainer)
+// Class info lets script wrappers see both imgIContainer twins whichever one
+// a caller reached the image through.
+#define DYNAMICIMAGE_CLASSINFO_CID                   \
+  {0x89d36b58,                                       \
+   0x02ab,                                           \
+   0x4791,                                           \
+   {0xb7, 0xe1, 0xfb, 0x55, 0xa6, 0x57, 0x91, 0x3a}}
+
+NS_IMPL_CLASSINFO(DynamicImage, nullptr, 0, DYNAMICIMAGE_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(DynamicImage, imgIContainer, imgIContainer52)
 
 NS_IMETHODIMP
 DynamicImage::GetWidth(int32_t* aWidth) {

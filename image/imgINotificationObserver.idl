@@ -6,6 +6,7 @@
 #include "nsISupports.idl"
 
 interface imgIRequest;
+interface imgIRequest153;
 
 %{C++
 #include "nsRect.h"
@@ -52,7 +53,25 @@ interface imgINotificationObserver : nsISupports
   // The image is transparent.
   const long HAS_TRANSPARENCY = 9;
 
-  [noscript, notxpcom, nostdcall]
-  void notify(in imgIRequest aProxy, in long aType,
-              [const] in nsIntRect aRect);
+  [noscript] void notify(in imgIRequest aProxy, in long aType,
+                         [const] in nsIntRect aRect);
+};
+
+/**
+ * imgINotificationObserver as later versions declare it: notify153 is the
+ * later void [notxpcom] notify (C++ Notify, overloaded on the later
+ * imgIRequest). It derives from the 52 interface, which carries the shared
+ * constants; the 52 Notify forwards to it.
+ */
+[scriptable, builtinclass, uuid(bfe84d2f-6bbf-4d93-91a5-bd2bcf086a50)]
+interface imgINotificationObserver153 : imgINotificationObserver
+{
+  [noscript, notxpcom, nostdcall, binaryname(Notify)]
+  void notify153(in imgIRequest153 aProxy, in long aType,
+                 [const] in nsIntRect aRect);
+
+%{C++
+  NS_IMETHOD Notify(imgIRequest52* aProxy, int32_t aType,
+                    const nsIntRect* aRect) override;
+%}
 };

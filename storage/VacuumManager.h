@@ -31,7 +31,7 @@ class VacuumManager final : public nsIObserver {
   static VacuumManager* gVacuumManager;
 
   // Cache of components registered in "vacuum-participant" category.
-  nsCategoryCache<mozIStorageVacuumParticipant> mParticipants;
+  nsCategoryCache<nsISupports> mParticipants;
 };
 
 }  // namespace storage

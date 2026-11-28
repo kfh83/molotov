@@ -5,6 +5,7 @@
 // Must #include ImageLogging.h before any IPDL-generated files or other files
 // that #include prlog.h
 #include "RasterImage.h"
+#include "nsIClassInfoImpl.h"
 
 #include <stdint.h>
 
@@ -56,11 +57,29 @@ namespace image {
 using std::ceil;
 using std::min;
 
-#ifndef DEBUG
-NS_IMPL_ISUPPORTS(RasterImage, imgIContainer)
-#else
-NS_IMPL_ISUPPORTS(RasterImage, imgIContainer, imgIContainerDebug)
+// Class info lets script wrappers see both imgIContainer twins whichever one
+// a caller reached the image through.
+#define RASTERIMAGE_CLASSINFO_CID                    \
+  {0xbe8ed822,                                       \
+   0xfe6d,                                           \
+   0x4ffb,                                           \
+   {0xae, 0x98, 0xed, 0x90, 0x95, 0x56, 0x03, 0x72}}
+
+NS_IMPL_CLASSINFO(RasterImage, nullptr, nsIClassInfo::THREADSAFE,
+                  RASTERIMAGE_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(RasterImage, imgIContainer52, imgIContainer)
+
+NS_IMPL_ADDREF(RasterImage)
+NS_IMPL_RELEASE(RasterImage)
+NS_INTERFACE_MAP_BEGIN(RasterImage)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, imgIContainer)
+  NS_INTERFACE_MAP_ENTRY(imgIContainer)
+  NS_INTERFACE_MAP_ENTRY(imgIContainer52)
+#ifdef DEBUG
+  NS_INTERFACE_MAP_ENTRY(imgIContainerDebug)
 #endif
+  NS_IMPL_QUERY_CLASSINFO(RasterImage)
+NS_INTERFACE_MAP_END
 
 //******************************************************************************
 RasterImage::RasterImage(nsIURI* aURI /* = nullptr */)

@@ -6,6 +6,7 @@
 
 #include "mozilla/UniquePtrExtensions.h"
 #include "nsString.h"
+#include "nsIClassInfoImpl.h"
 
 #include "mozStorageError.h"
 #include "mozStoragePrivateHelpers.h"
@@ -132,8 +133,25 @@ const mozIStorageBindingParamsArray* BindingParams::getOwner() const {
 ////////////////////////////////////////////////////////////////////////////////
 //// nsISupports
 
-NS_IMPL_ISUPPORTS(BindingParams, mozIStorageBindingParams,
-                  IStorageBindingParamsInternal)
+#define BINDINGPARAMS_CLASSINFO_CID                  \
+  {0x0d8cbc2b,                                       \
+   0x5974,                                           \
+   0x46e1,                                           \
+   {0x9c, 0xde, 0x56, 0xcf, 0x96, 0x74, 0xa1, 0x7d}}
+
+NS_IMPL_CLASSINFO(BindingParams, nullptr, 0, BINDINGPARAMS_CLASSINFO_CID)
+
+NS_IMPL_ADDREF(BindingParams)
+NS_IMPL_RELEASE(BindingParams)
+NS_INTERFACE_MAP_BEGIN(BindingParams)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, mozIStorageBindingParams)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageBindingParams52)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageBindingParams)
+  NS_INTERFACE_MAP_ENTRY(IStorageBindingParamsInternal)
+  NS_IMPL_QUERY_CLASSINFO(BindingParams)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(BindingParams, mozIStorageBindingParams52,
+                            mozIStorageBindingParams)
 
 ////////////////////////////////////////////////////////////////////////////////
 //// IStorageBindingParamsInternal

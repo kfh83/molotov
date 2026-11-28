@@ -327,7 +327,7 @@ already_AddRefed<File> DataTransferItem::GetAsFile(
           return nullptr;
         }
       } else if (nsCOMPtr<imgIContainer> img = do_QueryInterface(supports)) {
-        nsCOMPtr<imgITools> imgTools =
+        nsCOMPtr<imgITools153> imgTools =
             do_CreateInstance("@mozilla.org/image/tools;1");
 
         nsCOMPtr<nsIInputStream> inputStream;

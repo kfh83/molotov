@@ -1027,7 +1027,7 @@ nsresult gfxUtils::EncodeSourceSurfaceAsStream(SourceSurface* aSurface,
     return NS_ERROR_FAILURE;
   }
 
-  RefPtr<imgIEncoder> encoder = nullptr;
+  RefPtr<imgIEncoder153> encoder = nullptr;
 
   switch (aImageType) {
     case ImageType::BMP:
@@ -1582,7 +1582,7 @@ nsresult gfxUtils::GetInputStream(gfx::DataSourceSurface* aSurface,
                                   nsIInputStream** outStream) {
   nsCString enccid("@mozilla.org/image/encoder;2?type=");
   enccid += aMimeType;
-  nsCOMPtr<imgIEncoder> encoder = do_CreateInstance(enccid.get());
+  nsCOMPtr<imgIEncoder153> encoder = do_CreateInstance(enccid.get());
   if (!encoder) return NS_ERROR_FAILURE;
 
   int32_t format = 0;
@@ -1603,7 +1603,7 @@ nsresult gfxUtils::GetInputStreamWithRandomNoise(
     nsIInputStream** outStream) {
   nsCString enccid("@mozilla.org/image/encoder;2?type=");
   enccid += aMimeType;
-  nsCOMPtr<imgIEncoder> encoder = do_CreateInstance(enccid.get());
+  nsCOMPtr<imgIEncoder153> encoder = do_CreateInstance(enccid.get());
   if (!encoder) {
     return NS_ERROR_FAILURE;
   }

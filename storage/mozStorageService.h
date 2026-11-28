@@ -25,7 +25,8 @@ class Collator;
 namespace mozilla::storage {
 
 class Connection;
-class Service : public mozIStorageService,
+class Service : public mozIStorageService52,
+                public mozIStorageService,
                 public nsIObserver,
                 public nsIMemoryReporter {
  public:
@@ -40,6 +41,23 @@ class Service : public mozIStorageService,
   NS_DECL_MOZISTORAGESERVICE
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIMEMORYREPORTER
+
+  // mozIStorageService52 members whose signature differs from the 153 ones.
+  NS_IMETHOD OpenAsyncDatabase(nsIVariant* aDatabaseStore,
+                               nsIPropertyBag2* aOptions,
+                               mozIStorageCompletionCallback* aCallback) override;
+  NS_IMETHOD OpenSpecialDatabase(const char* aStorageKey,
+                                 mozIStorageConnection52** _connection) override;
+  NS_IMETHOD OpenDatabase(nsIFile* aDatabaseFile,
+                          mozIStorageConnection52** _connection) override;
+  NS_IMETHOD OpenUnsharedDatabase(nsIFile* aDatabaseFile,
+                                  mozIStorageConnection52** _connection) override;
+  NS_IMETHOD OpenDatabaseWithFileURL(
+      nsIFileURL* aFileURL, mozIStorageConnection52** _connection) override;
+  NS_IMETHOD BackupDatabaseFile(nsIFile* aDBFile,
+                                const nsAString& aBackupFileName,
+                                nsIFile* aBackupParentDirectory,
+                                nsIFile** _backup) override;
 
   /**
    * Returns a boolean value indicating whether or not the given page size is
@@ -91,6 +109,14 @@ class Service : public mozIStorageService,
  private:
   Service();
   virtual ~Service();
+
+  /**
+   * Opens an asynchronous connection; aGrowthIncrement >= 0 is applied to the
+   * main database on the async thread before aCallback is notified.
+   */
+  nsresult openAsyncDatabase(nsIVariant* aDatabaseStore, uint32_t aOpenFlags,
+                             int32_t aGrowthIncrement,
+                             mozIStorageCompletionCallback* aCallback);
 
   struct AutoVFSRegistration {
     int Init(UniquePtr<sqlite3_vfs> aVFS, bool aMakeDefault = false);

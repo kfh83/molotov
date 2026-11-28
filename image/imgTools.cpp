@@ -4,6 +4,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "imgTools.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMDocument.h"
 
 #include "DecodePool.h"
 #include "gfxUtils.h"
@@ -129,7 +131,7 @@ class ImageDecoderListener final : public nsIStreamListener,
   virtual void Notify(int32_t aType,
                       const nsIntRect* aRect = nullptr) override {
     if (mObserver) {
-      mObserver->Notify(nullptr, aType, aRect);
+      mObserver->Notify(static_cast<imgIRequest*>(nullptr), aType, aRect);
     }
   }
 
@@ -137,8 +139,8 @@ class ImageDecoderListener final : public nsIStreamListener,
     // ProgressTracker dispatches LOAD_COMPLETE as OnLoadComplete, but *our*
     // observers need the Notify invocation for it.
     if (mObserver) {
-      mObserver->Notify(nullptr, imgINotificationObserver::LOAD_COMPLETE,
-                        nullptr);
+      mObserver->Notify(static_cast<imgIRequest*>(nullptr),
+                        imgINotificationObserver::LOAD_COMPLETE, nullptr);
     }
   }
 
@@ -150,6 +152,7 @@ class ImageDecoderListener final : public nsIStreamListener,
 
   // imgIContainer
   NS_FORWARD_IMGICONTAINER(mImage->)
+  NS_FORWARD_IMGICONTAINER52(mImage->)
 
  private:
   virtual ~ImageDecoderListener() = default;
@@ -161,7 +164,8 @@ class ImageDecoderListener final : public nsIStreamListener,
 };
 
 NS_IMPL_ISUPPORTS(ImageDecoderListener, nsIStreamListener, nsIStreamListener153,
-                  nsIRequestObserver, nsIRequestObserver153, imgIContainer)
+                  nsIRequestObserver, nsIRequestObserver153, imgIContainer,
+                  imgIContainer52)
 
 class ImageDecoderHelper final : public Runnable,
                                  public nsIInputStreamCallback {
@@ -284,11 +288,45 @@ NS_IMPL_ISUPPORTS_INHERITED(ImageDecoderHelper, Runnable,
 
 /* ========== imgITools implementation ========== */
 
-NS_IMPL_ISUPPORTS(imgTools, imgITools)
+// Class info lets script wrappers see both imgITools twins.
+#define IMGTOOLS_CLASSINFO_CID                       \
+  {0x08067266,                                       \
+   0x9790,                                           \
+   0x40c4,                                           \
+   {0x88, 0xe8, 0xbb, 0x88, 0xc8, 0x59, 0xc5, 0x7e}}
+
+NS_IMPL_CLASSINFO(imgTools, nullptr, 0, IMGTOOLS_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(imgTools, imgITools, imgITools153)
 
 imgTools::imgTools() = default;
 
 imgTools::~imgTools() = default;
+
+NS_IMETHODIMP
+imgTools::DecodeImage(nsIInputStream* aInStr, const nsACString& aMimeType,
+                      imgIContainer52** aContainer) {
+  NS_ENSURE_ARG_POINTER(aInStr);
+
+  nsAutoCString data;
+  nsresult rv = NS_ConsumeStream(aInStr, UINT32_MAX, data);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsCOMPtr<imgIContainer> container;
+  rv = DecodeImageFromBuffer(data.get(), data.Length(), aMimeType,
+                             getter_AddRefs(container));
+  NS_ENSURE_SUCCESS(rv, rv);
+  container.forget(aContainer);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+imgTools::DecodeImageData(nsIInputStream* aInStr, const nsACString& aMimeType,
+                          imgIContainer52** aContainer) {
+  MOZ_ASSERT(*aContainer == nullptr,
+             "Cannot provide an existing image container to DecodeImageData");
+
+  return DecodeImage(aInStr, aMimeType, aContainer);
+}
 
 NS_IMETHODIMP
 imgTools::DecodeImageFromArrayBuffer(JS::Handle<JS::Value> aArrayBuffer,
@@ -439,7 +477,7 @@ static nsresult EncodeImageData(DataSourceSurface* aDataSurface,
   // Get an image encoder for the media type
   nsAutoCString encoderCID("@mozilla.org/image/encoder;2?type="_ns + aMimeType);
 
-  nsCOMPtr<imgIEncoder> encoder = do_CreateInstance(encoderCID.get());
+  nsCOMPtr<imgIEncoder153> encoder = do_CreateInstance(encoderCID.get());
   if (!encoder) {
     return NS_IMAGELIB_ERROR_NO_ENCODER;
   }
@@ -470,7 +508,7 @@ static nsresult EncodeImageData(DataSourceSurface* aDataSurface,
 }
 
 NS_IMETHODIMP
-imgTools::EncodeImage(imgIContainer* aContainer, const nsACString& aMimeType,
+imgTools::EncodeImage(imgIContainer52* aContainer, const nsACString& aMimeType,
                       const nsAString& aOutputOptions,
                       nsIInputStream** aStream) {
   // Use frame 0 from the image container.
@@ -496,7 +534,7 @@ imgTools::EncodeImage(imgIContainer* aContainer, const nsACString& aMimeType,
 }
 
 NS_IMETHODIMP
-imgTools::EncodeScaledImage(imgIContainer* aContainer,
+imgTools::EncodeScaledImage(imgIContainer52* aContainer,
                             const nsACString& aMimeType, int32_t aScaledWidth,
                             int32_t aScaledHeight,
                             const nsAString& aOutputOptions,
@@ -571,7 +609,7 @@ imgTools::EncodeScaledImage(imgIContainer* aContainer,
 }
 
 NS_IMETHODIMP
-imgTools::EncodeCroppedImage(imgIContainer* aContainer,
+imgTools::EncodeCroppedImage(imgIContainer52* aContainer,
                              const nsACString& aMimeType, int32_t aOffsetX,
                              int32_t aOffsetY, int32_t aWidth, int32_t aHeight,
                              const nsAString& aOutputOptions,
@@ -637,20 +675,41 @@ imgTools::EncodeCroppedImage(imgIContainer* aContainer,
 
 NS_IMETHODIMP
 imgTools::CreateScriptedObserver(imgIScriptedNotificationObserver* aInner,
-                                 imgINotificationObserver** aObserver) {
+                                 imgINotificationObserver52** aObserver) {
   NS_ADDREF(*aObserver = new ScriptedNotificationObserver(aInner));
   return NS_OK;
 }
 
 NS_IMETHODIMP
-imgTools::GetImgLoaderForDocument(dom::Document* aDoc, imgILoader** aLoader) {
+imgTools::GetImgLoaderForDocument(nsIDOMDocument* aDoc, imgILoader** aLoader) {
+  nsCOMPtr<dom::Document> doc = do_QueryInterface(aDoc);
+  nsCOMPtr<imgILoader153> loader;
+  nsresult rv = GetImgLoaderForDocument(doc, getter_AddRefs(loader));
+  NS_ENSURE_SUCCESS(rv, rv);
+  loader.forget(aLoader);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+imgTools::GetImgCacheForDocument(nsIDOMDocument* aDoc, imgICache** aCache) {
+  nsCOMPtr<dom::Document> doc = do_QueryInterface(aDoc);
+  nsCOMPtr<imgICache153> cache;
+  nsresult rv = GetImgCacheForDocument(doc, getter_AddRefs(cache));
+  NS_ENSURE_SUCCESS(rv, rv);
+  cache.forget(aCache);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+imgTools::GetImgLoaderForDocument(dom::Document* aDoc,
+                                  imgILoader153** aLoader) {
   NS_IF_ADDREF(*aLoader = nsContentUtils::GetImgLoaderForDocument(aDoc));
   return NS_OK;
 }
 
 NS_IMETHODIMP
-imgTools::GetImgCacheForDocument(dom::Document* aDoc, imgICache** aCache) {
-  nsCOMPtr<imgILoader> loader;
+imgTools::GetImgCacheForDocument(dom::Document* aDoc, imgICache153** aCache) {
+  nsCOMPtr<imgILoader153> loader;
   nsresult rv = GetImgLoaderForDocument(aDoc, getter_AddRefs(loader));
   NS_ENSURE_SUCCESS(rv, rv);
   return CallQueryInterface(loader, aCache);

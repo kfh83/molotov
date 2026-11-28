@@ -46,7 +46,7 @@ export class VacuumParticipant {
     this.#grant = grant;
 
     this.QueryInterface = ChromeUtils.generateQI([
-      "mozIStorageVacuumParticipant",
+      "mozIStorageVacuumParticipant153",
     ]);
   }
 

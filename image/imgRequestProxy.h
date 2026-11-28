@@ -59,6 +59,8 @@ class imgRequestProxy : public mozilla::PreloaderBase,
   MOZ_DECLARE_REFCOUNTED_TYPENAME(imgRequestProxy)
   NS_DECL_ISUPPORTS
   NS_DECL_IMGIREQUEST
+  NS_DECL_IMGIREQUEST52
+  using imgIRequest::GetURI;
   NS_DECL_NSIREQUEST153
   NS_DECL_NSISUPPORTSPRIORITY
   // nsITimedChannel declared below

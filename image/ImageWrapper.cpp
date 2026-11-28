@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "ImageWrapper.h"
+#include "nsIClassInfoImpl.h"
 #include "mozilla/gfx/2D.h"
 #include "Orientation.h"
 #include "mozilla/image/Resolution.h"
@@ -89,7 +90,16 @@ nsIURI* ImageWrapper::GetURI() const { return mInnerImage->GetURI(); }
 
 // Methods inherited from XPCOM interfaces.
 
-NS_IMPL_ISUPPORTS(ImageWrapper, imgIContainer)
+// Class info lets script wrappers see both imgIContainer twins whichever one
+// a caller reached the image through.
+#define IMAGEWRAPPER_CLASSINFO_CID                   \
+  {0xc971b62f,                                       \
+   0xdfd8,                                           \
+   0x41b6,                                           \
+   {0x94, 0x1a, 0xdc, 0x8b, 0x9c, 0x18, 0x37, 0xf3}}
+
+NS_IMPL_CLASSINFO(ImageWrapper, nullptr, 0, IMAGEWRAPPER_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(ImageWrapper, imgIContainer, imgIContainer52)
 
 NS_IMETHODIMP
 ImageWrapper::GetWidth(int32_t* aWidth) {

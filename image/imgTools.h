@@ -18,10 +18,11 @@
 namespace mozilla {
 namespace image {
 
-class imgTools final : public imgITools {
+class imgTools final : public imgITools153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_IMGITOOLS
+  NS_DECL_IMGITOOLS153
 
   imgTools();
 

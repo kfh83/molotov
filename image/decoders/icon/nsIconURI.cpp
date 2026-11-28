@@ -40,7 +40,7 @@ static NS_DEFINE_CID(kThisIconURIImplementationCID,
 NS_IMPL_CLASSINFO(nsMozIconURI, nullptr, nsIClassInfo::THREADSAFE,
                   NS_ICONURI_CID)
 NS_IMPL_CI_INTERFACE_GETTER(nsMozIconURI, nsIURI, nsIMozIconURI, nsIMutable,
-                            nsIURI153)
+                            nsIURI153, nsIMozIconURI153)
 
 nsMozIconURI::nsMozIconURI() : mSize(DEFAULT_IMAGE_SIZE) {}
 
@@ -54,6 +54,7 @@ NS_INTERFACE_MAP_BEGIN(nsMozIconURI)
     foundInterface = static_cast<nsIURI*>(this);
   } else
     NS_INTERFACE_MAP_ENTRY(nsIMozIconURI)
+  NS_INTERFACE_MAP_ENTRY(nsIMozIconURI153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIURI)
   NS_INTERFACE_MAP_ENTRY(nsIURI)
   NS_INTERFACE_MAP_ENTRY(nsIURI153)
@@ -65,6 +66,40 @@ NS_INTERFACE_MAP_BEGIN(nsMozIconURI)
   NS_INTERFACE_MAP_ENTRY(nsIURIWithSizeOf)
   NS_IMPL_QUERY_CLASSINFO(nsMozIconURI)
 NS_INTERFACE_MAP_END
+
+// The 52 setters work only while script may still mutate the URI; 52's
+// iconURL setter was never implemented.
+NS_IMETHODIMP
+nsMozIconURI::SetIconURL(nsIURL* aFileUrl) { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+nsMozIconURI::SetImageSize(uint32_t aImageSize) {
+  nsresult rv = mJSMutability.EnsureMutable();
+  NS_ENSURE_SUCCESS(rv, rv);
+  mSize = aImageSize;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsMozIconURI::SetContentType(const nsACString& aContentType) {
+  nsresult rv = mJSMutability.EnsureMutable();
+  NS_ENSURE_SUCCESS(rv, rv);
+  mContentType = aContentType;
+  return NS_OK;
+}
+
+// The GTK stock icon size and state names are gone from the later URI.
+NS_IMETHODIMP
+nsMozIconURI::GetIconSize(nsACString& aSize) {
+  aSize.Truncate();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsMozIconURI::GetIconState(nsACString& aState) {
+  aState.Truncate();
+  return NS_OK;
+}
 
 NS_IMPL_NSIURI52_ONLY(nsMozIconURI, mJSMutability)
 

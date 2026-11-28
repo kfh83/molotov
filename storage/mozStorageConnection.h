@@ -34,13 +34,31 @@ class nsIThread153;
 
 namespace mozilla::storage {
 
-class Connection final : public mozIStorageConnection,
+class Connection final : public mozIStorageConnection52,
+                         public mozIStorageConnection,
                          public nsIInterfaceRequestor {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_MOZISTORAGEASYNCCONNECTION
   NS_DECL_MOZISTORAGECONNECTION
   NS_DECL_NSIINTERFACEREQUESTOR
+
+  // mozIStorageAsyncConnection52 and mozIStorageConnection52 members whose
+  // signature differs from the 153 ones.
+  NS_IMETHOD CreateAsyncStatement(const nsACString& aSQLStatement,
+                                  mozIStorageAsyncStatement52** _stmt) override;
+  NS_IMETHOD ExecuteAsync(mozIStorageBaseStatement52** aStatements,
+                          uint32_t aNumStatements,
+                          mozIStorageStatementCallback* aCallback,
+                          mozIStoragePendingStatement** _handle) override;
+  NS_IMETHOD CreateAggregateFunction(
+      const nsACString& aFunctionName, int32_t aNumArguments,
+      mozIStorageAggregateFunction* aFunction) override;
+  NS_IMETHOD Clone(bool aReadOnly,
+                   mozIStorageConnection52** _connection) override;
+  NS_IMETHOD CreateStatement(const nsACString& aSQLStatement,
+                             mozIStorageStatement52** _stmt) override;
+  NS_IMETHOD BeginTransactionAs(int32_t aTransactionType) override;
 
   /**
    * Indicates if a database operation is synchronous or asynchronous.
@@ -55,7 +73,10 @@ class Connection final : public mozIStorageConnection,
    * Structure used to describe user functions on the database connection.
    */
   struct FunctionInfo {
-    nsCOMPtr<mozIStorageFunction> function;
+    enum FunctionType { SIMPLE, AGGREGATE };
+
+    nsCOMPtr<nsISupports> function;
+    FunctionType type;
     int32_t numArgs;
   };
 
@@ -240,7 +261,8 @@ class Connection final : public mozIStorageConnection,
    */
   nsresult beginTransactionInternal(
       const SQLiteMutexAutoLock& aProofOfLock, sqlite3* aNativeConnection,
-      int32_t aTransactionType = TRANSACTION_DEFERRED);
+      int32_t aTransactionType =
+          mozIStorageAsyncConnection::TRANSACTION_DEFERRED);
   nsresult commitTransactionInternal(const SQLiteMutexAutoLock& aProofOfLock,
                                      sqlite3* aNativeConnection);
   nsresult rollbackTransactionInternal(const SQLiteMutexAutoLock& aProofOfLock,
@@ -406,7 +428,7 @@ class Connection final : public mozIStorageConnection,
   nsresult databaseElementExists(enum DatabaseElementType aElementType,
                                  const nsACString& aElementName, bool* _exists);
 
-  bool findFunctionByInstance(mozIStorageFunction* aInstance);
+  bool findFunctionByInstance(nsISupports* aInstance);
 
   static int sProgressHelper(void* aArg);
   // Generic progress handler

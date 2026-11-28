@@ -12,7 +12,8 @@
 
 using mozilla::dom::XULTreeElement;
 
-NS_IMPL_ISUPPORTS(nsTreeImageListener, imgINotificationObserver)
+NS_IMPL_ISUPPORTS(nsTreeImageListener, imgINotificationObserver,
+                  imgINotificationObserver52)
 
 nsTreeImageListener::nsTreeImageListener(nsTreeBodyFrame* aTreeFrame)
     : mTreeFrame(aTreeFrame),

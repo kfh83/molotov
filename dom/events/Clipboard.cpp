@@ -522,7 +522,8 @@ static RefPtr<NativeEntryPromise> GetImageNativeEntry(
   }
 
   RefPtr<ImageDecodeCallback> callback = new ImageDecodeCallback(aType);
-  nsCOMPtr<imgITools> imgtool = do_CreateInstance("@mozilla.org/image/tools;1");
+  nsCOMPtr<imgITools153> imgtool =
+      do_CreateInstance("@mozilla.org/image/tools;1");
   imgtool->DecodeImageAsync(stream, NS_ConvertUTF16toUTF8(aType), callback,
                             GetMainThreadSerialEventTarget());
   return callback->Promise();

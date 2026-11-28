@@ -530,10 +530,10 @@ add_task(async function test_wrapped_connection_transaction() {
     PathUtils.join(PROFILE_DIR, "test_wrapStorageConnection.sqlite")
   );
   let c = await new Promise((resolve, reject) => {
-    Services.storage.openAsyncDatabase(
+    Services.storage.openAsyncDatabase153(
       file,
-      /* openFlags */ Ci.mozIStorageService.OPEN_DEFAULT,
-      /* connectionFlags */ Ci.mozIStorageService.CONNECTION_DEFAULT,
+      /* openFlags */ Ci.mozIStorageService153.OPEN_DEFAULT,
+      /* connectionFlags */ Ci.mozIStorageService153.CONNECTION_DEFAULT,
       (status, db) => {
         if (Components.isSuccessCode(status)) {
           resolve(db.QueryInterface(Ci.mozIStorageAsyncConnection));
@@ -1051,10 +1051,10 @@ add_task(async function test_cloneStorageConnection() {
     PathUtils.join(PROFILE_DIR, "test_cloneStorageConnection.sqlite")
   );
   let c = await new Promise((resolve, reject) => {
-    Services.storage.openAsyncDatabase(
+    Services.storage.openAsyncDatabase153(
       file,
-      /* openFlags */ Ci.mozIStorageService.OPEN_DEFAULT,
-      /* connectionFlags */ Ci.mozIStorageService.CONNECTION_DEFAULT,
+      /* openFlags */ Ci.mozIStorageService153.OPEN_DEFAULT,
+      /* connectionFlags */ Ci.mozIStorageService153.CONNECTION_DEFAULT,
       (status, db) => {
         if (Components.isSuccessCode(status)) {
           resolve(db.QueryInterface(Ci.mozIStorageAsyncConnection));
@@ -1139,10 +1139,10 @@ add_task(async function test_wrapStorageConnection() {
     PathUtils.join(PROFILE_DIR, "test_wrapStorageConnection.sqlite")
   );
   let c = await new Promise((resolve, reject) => {
-    Services.storage.openAsyncDatabase(
+    Services.storage.openAsyncDatabase153(
       file,
-      /* openFlags */ Ci.mozIStorageService.OPEN_DEFAULT,
-      /* connectionFlags */ Ci.mozIStorageService.CONNECTION_DEFAULT,
+      /* openFlags */ Ci.mozIStorageService153.OPEN_DEFAULT,
+      /* connectionFlags */ Ci.mozIStorageService153.CONNECTION_DEFAULT,
       (status, db) => {
         if (Components.isSuccessCode(status)) {
           resolve(db.QueryInterface(Ci.mozIStorageAsyncConnection));

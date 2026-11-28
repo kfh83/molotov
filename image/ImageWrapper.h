@@ -18,6 +18,7 @@ class ImageWrapper : public Image {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_IMGICONTAINER
+  NS_DECL_IMGICONTAINER_52_SHARED
 
   // Inherited methods from Image.
   virtual already_AddRefed<ProgressTracker> GetProgressTracker() override;

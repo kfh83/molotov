@@ -67,7 +67,8 @@ class PlacesSQLQueryBuilder;
 class nsNavHistory final : public nsSupportsWeakReference,
                            public nsINavHistoryService,
                            public nsIObserver,
-                           public mozIStorageVacuumParticipant {
+                           public mozIStorageVacuumParticipant,
+                           public mozIStorageVacuumParticipant153 {
   friend class PlacesSQLQueryBuilder;
 
  public:
@@ -76,7 +77,9 @@ class nsNavHistory final : public nsSupportsWeakReference,
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSINAVHISTORYSERVICE
   NS_DECL_NSIOBSERVER
-  NS_DECL_MOZISTORAGEVACUUMPARTICIPANT
+  NS_DECL_MOZISTORAGEVACUUMPARTICIPANT153
+  NS_IMETHOD GetDatabaseConnection(
+      mozIStorageConnection52** aDatabaseConnection) override;
 
   /**
    * Obtains the nsNavHistory object.

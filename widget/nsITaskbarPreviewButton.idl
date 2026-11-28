@@ -5,7 +5,7 @@
 
 #include "nsISupports.idl"
 
-interface imgIContainer;
+interface imgIContainer153;
 
 /**
  * nsITaskbarPreviewButton
@@ -48,7 +48,7 @@ interface nsITaskbarPreviewButton : nsISupports
    *
    * Default: null
    */
-  attribute imgIContainer image;
+  attribute imgIContainer153 image;
 
   /**
    * True if the button is shown. Buttons that are invisible do not

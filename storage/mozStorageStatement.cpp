@@ -32,7 +32,9 @@ namespace storage {
 ////////////////////////////////////////////////////////////////////////////////
 //// nsIClassInfo
 
-NS_IMPL_CI_INTERFACE_GETTER(Statement, mozIStorageStatement,
+NS_IMPL_CI_INTERFACE_GETTER(Statement, mozIStorageStatement52,
+                            mozIStorageBaseStatement52,
+                            mozIStorageBindingParams52, mozIStorageStatement,
                             mozIStorageBaseStatement, mozIStorageBindingParams,
                             mozIStorageValueArray,
                             mozilla::storage::StorageBaseStatementInternal)
@@ -268,6 +270,9 @@ void Statement::Destroy() {
 }
 
 NS_INTERFACE_MAP_BEGIN(Statement)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageStatement52)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageBaseStatement52)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageBindingParams52)
   NS_INTERFACE_MAP_ENTRY(mozIStorageStatement)
   NS_INTERFACE_MAP_ENTRY(mozIStorageBaseStatement)
   NS_INTERFACE_MAP_ENTRY(mozIStorageBindingParams)
@@ -344,6 +349,14 @@ Statement::Clone(mozIStorageStatement** _statement) {
 
   statement.forget(_statement);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+Statement::Clone(mozIStorageStatement52** _statement) {
+  nsCOMPtr<mozIStorageStatement> statement;
+  nsresult rv = Clone(getter_AddRefs(statement));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(statement.get(), _statement);
 }
 
 NS_IMETHODIMP
@@ -616,11 +629,11 @@ Statement::ExecuteStep(bool* _moreResults) {
 NS_IMETHODIMP
 Statement::GetState(int32_t* _state) {
   if (!mDBStatement)
-    *_state = MOZ_STORAGE_STATEMENT_INVALID;
+    *_state = mozIStorageBaseStatement::MOZ_STORAGE_STATEMENT_INVALID;
   else if (mExecuting)
-    *_state = MOZ_STORAGE_STATEMENT_EXECUTING;
+    *_state = mozIStorageBaseStatement::MOZ_STORAGE_STATEMENT_EXECUTING;
   else
-    *_state = MOZ_STORAGE_STATEMENT_READY;
+    *_state = mozIStorageBaseStatement::MOZ_STORAGE_STATEMENT_READY;
 
   return NS_OK;
 }

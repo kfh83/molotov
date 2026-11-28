@@ -27,7 +27,7 @@ namespace mozilla {
 class Encoding;
 }
 
-class nsMozIconURI final : public nsIMozIconURI,
+class nsMozIconURI final : public nsIMozIconURI153,
                            public nsIURI153,
                            public nsIJSMutableURI,
                            public nsINestedURI,
@@ -39,6 +39,8 @@ class nsMozIconURI final : public nsIMozIconURI,
   NS_DECL_NSIURI153
   NS_DECL_NSIURI52_ONLY
   NS_DECL_NSIMOZICONURI
+  NS_DECL_NSIMOZICONURI153
+  using nsIMozIconURI153::GetImageSize;
   NS_DECL_NSIJSMUTABLEURI(mJSMutability)
   NS_DECL_NSINESTEDURI
   NS_DECL_NSISERIALIZABLE

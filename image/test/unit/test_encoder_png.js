@@ -137,7 +137,7 @@ function encodeImage(input) {
   }
 
   var frame = input.frames[0];
-  encoder.initFromData(
+  encoder.initFromData153(
     frame.pixels,
     frame.pixels.length,
     frame.width,

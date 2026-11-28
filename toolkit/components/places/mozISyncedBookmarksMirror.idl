@@ -5,7 +5,7 @@
 #include "nsISupports.idl"
 
 interface mozIPlacesPendingOperation;
-interface mozIStorageConnection;
+interface mozIStorageConnection153;
 interface nsIPropertyBag;
 
 // A progress listener used to record telemetry.
@@ -63,7 +63,7 @@ interface mozISyncedBookmarksMerger : nsISupports {
   // connection's async thread, to avoid blocking the main thread. The
   // connection must be open, and the database schema, temp tables, and
   // triggers must be set up before calling `merge`.
-  attribute mozIStorageConnection db;
+  attribute mozIStorageConnection153 db;
 
   // Merges the local and remote bookmark trees, applies the merged tree to
   // Places, and stages locally changed and reconciled items for upload. When

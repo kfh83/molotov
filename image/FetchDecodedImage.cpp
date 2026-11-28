@@ -109,7 +109,7 @@ class FetchDecodedImageHelper : public imgIContainerCallback,
 };
 
 NS_IMPL_ISUPPORTS(FetchDecodedImageHelper, imgIContainerCallback,
-                  imgINotificationObserver)
+                  imgINotificationObserver, imgINotificationObserver52)
 
 }  // namespace
 
@@ -130,7 +130,7 @@ RefPtr<FetchDecodedImagePromise> FetchDecodedImage(nsIURI* aURI,
                                                    nsIChannel* aChannel,
                                                    gfx::IntSize aSize) {
   nsresult rv;
-  nsCOMPtr<imgITools> imgTools =
+  nsCOMPtr<imgITools153> imgTools =
       do_GetService("@mozilla.org/image/tools;1", &rv);
   if (NS_FAILED(rv)) {
     return FetchDecodedImagePromise::CreateAndReject(rv, __func__);

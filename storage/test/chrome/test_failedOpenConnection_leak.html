@@ -28,10 +28,10 @@
       } catch (ex) { }
       await Assert.rejects(
         new Promise((resolve, reject) => {
-          Services.storage.openAsyncDatabase(
+          Services.storage.openAsyncDatabase153(
             file,
-            Ci.mozIStorageService.OPEN_READONLY,
-            Ci.mozIStorageService.CONNECTION_DEFAULT,
+            Ci.mozIStorageService153.OPEN_READONLY,
+            Ci.mozIStorageService153.CONNECTION_DEFAULT,
             function (status, db) {
               if (Components.isSuccessCode(status)) {
                 resolve(db.QueryInterface(Ci.mozIStorageAsyncConnection));

@@ -24,7 +24,8 @@ class Connection;
 class StatementParamsHolder;
 class StatementRowHolder;
 
-class Statement final : public mozIStorageStatement,
+class Statement final : public mozIStorageStatement52,
+                        public mozIStorageStatement,
                         public mozIStorageValueArray,
                         public StorageBaseStatementInternal {
  public:
@@ -32,8 +33,10 @@ class Statement final : public mozIStorageStatement,
   NS_DECL_MOZISTORAGESTATEMENT
   NS_DECL_MOZISTORAGEBASESTATEMENT
   NS_DECL_MOZISTORAGEBINDINGPARAMS
+  NS_DECL_STORAGEBASESTATEMENT52_PARAMETERS
   // NS_DECL_MOZISTORAGEVALUEARRAY (methods in mozIStorageStatement)
   NS_DECL_STORAGEBASESTATEMENTINTERNAL
+  NS_IMETHOD Clone(mozIStorageStatement52** _statement) override;
 
   Statement();
 

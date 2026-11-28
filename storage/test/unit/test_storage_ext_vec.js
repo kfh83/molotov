@@ -42,7 +42,7 @@ add_task(async function test_synchronous() {
     VALUES (1, :vector)
     `
   );
-  stmt.bindBlobByName("vector", tensorToBlob([0.3, 0.3, 0.3, 0.3]));
+  stmt.bindBlobByName153("vector", tensorToBlob([0.3, 0.3, 0.3, 0.3]));
   stmt.executeStep();
   stmt.reset();
   stmt.finalize();
@@ -58,7 +58,7 @@ add_task(async function test_synchronous() {
     LIMIT 1
     `
   );
-  stmt.bindBlobByName("vector", tensorToBlob([0.3, 0.3, 0.3, 0.3]));
+  stmt.bindBlobByName153("vector", tensorToBlob([0.3, 0.3, 0.3, 0.3]));
   Assert.ok(stmt.executeStep());
   Assert.equal(stmt.getInt32(0), 1);
   Assert.equal(stmt.getDouble(1), 0.0);
@@ -194,7 +194,7 @@ add_task(async function test_invariants() {
     `
   );
   insertVecStmt.bindByName("rowid", rowids[0]);
-  insertVecStmt.bindBlobByName("vector", tensorToBlob([0.1, 0.1, 0.1, 0.1]));
+  insertVecStmt.bindBlobByName153("vector", tensorToBlob([0.1, 0.1, 0.1, 0.1]));
   insertVecStmt.executeStep();
   insertVecStmt.reset();
 
@@ -208,7 +208,7 @@ add_task(async function test_invariants() {
   deleteStmt.finalize();
 
   insertVecStmt.bindByName("rowid", rowids[0]);
-  insertVecStmt.bindBlobByName("vector", tensorToBlob([0.2, 0.2, 0.2, 0.2]));
+  insertVecStmt.bindBlobByName153("vector", tensorToBlob([0.2, 0.2, 0.2, 0.2]));
   insertVecStmt.executeStep();
   insertVecStmt.reset();
 
@@ -236,7 +236,7 @@ add_task(async function test_invariants() {
   rowids.push(insertRelStmt.getInt32(0));
   insertRelStmt.finalize();
   insertVecStmt.bindByName("rowid", rowids[2]);
-  insertVecStmt.bindBlobByName("vector", tensorToBlob([0.3, 0.3, 0.3, 0.3]));
+  insertVecStmt.bindBlobByName153("vector", tensorToBlob([0.3, 0.3, 0.3, 0.3]));
   insertVecStmt.executeStep();
   insertVecStmt.finalize();
 

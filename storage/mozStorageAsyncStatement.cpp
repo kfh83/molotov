@@ -28,8 +28,11 @@ namespace storage {
 ////////////////////////////////////////////////////////////////////////////////
 //// nsIClassInfo
 
-NS_IMPL_CI_INTERFACE_GETTER(AsyncStatement, mozIStorageAsyncStatement,
-                            mozIStorageBaseStatement, mozIStorageBindingParams,
+NS_IMPL_CI_INTERFACE_GETTER(AsyncStatement, mozIStorageAsyncStatement52,
+                            mozIStorageBaseStatement52,
+                            mozIStorageBindingParams52,
+                            mozIStorageAsyncStatement, mozIStorageBaseStatement,
+                            mozIStorageBindingParams,
                             mozilla::storage::StorageBaseStatementInternal)
 
 class AsyncStatementClassInfo : public nsIClassInfo, public nsIClassInfo153 {
@@ -225,6 +228,9 @@ void AsyncStatement::Destroy() {
 }
 
 NS_INTERFACE_MAP_BEGIN(AsyncStatement)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageAsyncStatement52)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageBaseStatement52)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageBindingParams52)
   NS_INTERFACE_MAP_ENTRY(mozIStorageAsyncStatement)
   NS_INTERFACE_MAP_ENTRY(mozIStorageBaseStatement)
   NS_INTERFACE_MAP_ENTRY(mozIStorageBindingParams)
@@ -336,9 +342,9 @@ AsyncStatement::BindParameters(mozIStorageBindingParamsArray* aParameters) {
 NS_IMETHODIMP
 AsyncStatement::GetState(int32_t* _state) {
   if (mFinalized)
-    *_state = MOZ_STORAGE_STATEMENT_INVALID;
+    *_state = mozIStorageBaseStatement::MOZ_STORAGE_STATEMENT_INVALID;
   else
-    *_state = MOZ_STORAGE_STATEMENT_READY;
+    *_state = mozIStorageBaseStatement::MOZ_STORAGE_STATEMENT_READY;
 
   return NS_OK;
 }

@@ -145,7 +145,7 @@ class EncodingRunnable : public Runnable {
 
   EncodingRunnable(const nsAString& aType, const nsAString& aOptions,
                    UniquePtr<uint8_t[]> aImageBuffer, layers::Image* aImage,
-                   imgIEncoder* aEncoder,
+                   imgIEncoder153* aEncoder,
                    EncodingCompleteEvent* aEncodingCompleteEvent,
                    int32_t aFormat, const CSSIntSize aSize,
                    CanvasUtils::ImageExtraction aExtractionBehavior,
@@ -214,7 +214,7 @@ class EncodingRunnable : public Runnable {
   nsAutoString mOptions;
   UniquePtr<uint8_t[]> mImageBuffer;
   RefPtr<layers::Image> mImage;
-  nsCOMPtr<imgIEncoder> mEncoder;
+  nsCOMPtr<imgIEncoder153> mEncoder;
   RefPtr<EncodingCompleteEvent> mEncodingCompleteEvent;
   int32_t mFormat;
   const CSSIntSize mSize;
@@ -230,7 +230,7 @@ nsresult ImageEncoder::ExtractData(
     const nsCString& aRandomizationKey,
     nsICanvasRenderingContextInternal* aContext,
     OffscreenCanvasDisplayHelper* aOffscreenDisplay, nsIInputStream** aStream) {
-  nsCOMPtr<imgIEncoder> encoder = ImageEncoder::GetImageEncoder(aType);
+  nsCOMPtr<imgIEncoder153> encoder = ImageEncoder::GetImageEncoder(aType);
   if (!encoder) {
     return NS_IMAGELIB_ERROR_NO_ENCODER;
   }
@@ -246,7 +246,7 @@ nsresult ImageEncoder::ExtractDataFromLayersImageAsync(
     layers::Image* aImage, CanvasUtils::ImageExtraction aExtractionBehavior,
     const nsCString& aRandomizationKey,
     EncodeCompleteCallback* aEncodeCallback) {
-  nsCOMPtr<imgIEncoder> encoder = ImageEncoder::GetImageEncoder(aType);
+  nsCOMPtr<imgIEncoder153> encoder = ImageEncoder::GetImageEncoder(aType);
   if (!encoder) {
     return NS_IMAGELIB_ERROR_NO_ENCODER;
   }
@@ -269,7 +269,7 @@ nsresult ImageEncoder::ExtractDataAsync(
     CanvasUtils::ImageExtraction aExtractionBehavior,
     const nsCString& aRandomizationKey,
     EncodeCompleteCallback* aEncodeCallback) {
-  nsCOMPtr<imgIEncoder> encoder = ImageEncoder::GetImageEncoder(aType);
+  nsCOMPtr<imgIEncoder153> encoder = ImageEncoder::GetImageEncoder(aType);
   if (!encoder) {
     return NS_IMAGELIB_ERROR_NO_ENCODER;
   }
@@ -287,7 +287,7 @@ nsresult ImageEncoder::ExtractDataAsync(
 /*static*/
 nsresult ImageEncoder::GetInputStream(int32_t aWidth, int32_t aHeight,
                                       uint8_t* aImageBuffer, int32_t aFormat,
-                                      imgIEncoder* aEncoder,
+                                      imgIEncoder153* aEncoder,
                                       const nsAString& aEncoderOptions,
                                       const nsACString& aRandomizationKey,
                                       nsIInputStream** aStream) {
@@ -296,7 +296,7 @@ nsresult ImageEncoder::GetInputStream(int32_t aWidth, int32_t aHeight,
                                        aEncoderOptions, aRandomizationKey);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<imgIEncoder> encoder(aEncoder);
+  nsCOMPtr<imgIEncoder153> encoder(aEncoder);
   encoder.forget(aStream);
   return NS_OK;
 }
@@ -309,7 +309,7 @@ nsresult ImageEncoder::ExtractDataInternal(
     const nsCString& aRandomizationKey, layers::Image* aImage,
     nsICanvasRenderingContextInternal* aContext,
     OffscreenCanvasDisplayHelper* aOffscreenDisplay, nsIInputStream** aStream,
-    imgIEncoder* aEncoder) {
+    imgIEncoder153* aEncoder) {
   if (aSize.IsEmpty()) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -477,12 +477,13 @@ nsresult ImageEncoder::ExtractDataInternal(
 }
 
 /* static */
-already_AddRefed<imgIEncoder> ImageEncoder::GetImageEncoder(nsAString& aType) {
+already_AddRefed<imgIEncoder153> ImageEncoder::GetImageEncoder(
+    nsAString& aType) {
   // Get an image encoder for the media type.
   nsCString encoderCID("@mozilla.org/image/encoder;2?type=");
   NS_ConvertUTF16toUTF8 encoderType(aType);
   encoderCID += encoderType;
-  nsCOMPtr<imgIEncoder> encoder = do_CreateInstance(encoderCID.get());
+  nsCOMPtr<imgIEncoder153> encoder = do_CreateInstance(encoderCID.get());
 
   if (!encoder && aType != u"image/png"_ns) {
     // Unable to create an encoder instance of the specified type. Falling back

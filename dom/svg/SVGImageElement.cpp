@@ -47,7 +47,8 @@ SVGElement::StringInfo SVGImageElement::sStringInfo[2] = {
 // nsISupports methods
 
 NS_INTERFACE_MAP_BEGIN(SVGImageElement)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver,
+  NS_INTERFACE_MAP_ENTRY(imgINotificationObserver)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver52,
                                    nsIImageLoadingContent)
   NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent)
   NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent153)

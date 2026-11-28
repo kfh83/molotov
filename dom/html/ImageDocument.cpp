@@ -134,6 +134,7 @@ NS_IMPL_CYCLE_COLLECTION_INHERITED(ImageDocument, MediaDocument, mImageContent)
 
 NS_IMPL_ISUPPORTS_CYCLE_COLLECTION_INHERITED(ImageDocument, MediaDocument,
                                              imgINotificationObserver,
+                                             imgINotificationObserver52,
                                              nsIDOMEventListener153)
 
 nsresult ImageDocument::Init(nsIPrincipal* aPrincipal,

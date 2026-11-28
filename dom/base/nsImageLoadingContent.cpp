@@ -235,6 +235,12 @@ void nsImageLoadingContent::ClearImageLoadTask() {
   mPendingImageLoadTask = nullptr;
 }
 
+NS_IMETHODIMP
+nsImageLoadingContent::Notify(imgIRequest52* aRequest, int32_t aType,
+                              const nsIntRect* aData) {
+  return imgINotificationObserver::Notify(aRequest, aType, aData);
+}
+
 /*
  * imgINotificationObserver impl
  */
@@ -789,7 +795,22 @@ void nsImageLoadingContent::RemoveNativeObserver(
 }
 
 NS_IMETHODIMP
-nsImageLoadingContent::AddObserver(imgINotificationObserver* aObserver) {
+nsImageLoadingContent::AddObserver(imgINotificationObserver52* aObserver) {
+  nsCOMPtr<imgINotificationObserver> observer = do_QueryInterface(aObserver);
+  if (aObserver && !observer) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return AddScriptedObserver(observer);
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::RemoveObserver(imgINotificationObserver52* aObserver) {
+  nsCOMPtr<imgINotificationObserver> observer = do_QueryInterface(aObserver);
+  return RemoveScriptedObserver(observer);
+}
+
+nsresult nsImageLoadingContent::AddScriptedObserver(
+    imgINotificationObserver* aObserver) {
   if (NS_WARN_IF(!aObserver)) {
     return NS_OK;
   }
@@ -822,8 +843,8 @@ nsImageLoadingContent::AddObserver(imgINotificationObserver* aObserver) {
   return NS_OK;
 }
 
-NS_IMETHODIMP
-nsImageLoadingContent::RemoveObserver(imgINotificationObserver* aObserver) {
+nsresult nsImageLoadingContent::RemoveScriptedObserver(
+    imgINotificationObserver* aObserver) {
   if (NS_WARN_IF(!aObserver)) {
     return NS_OK;
   }
@@ -967,6 +988,15 @@ nsImageLoadingContent::GetRequest(int32_t aRequestType,
   return result.StealNSResult();
 }
 
+NS_IMETHODIMP
+nsImageLoadingContent::GetRequest(int32_t aRequestType,
+                                  imgIRequest52** aRequest) {
+  nsCOMPtr<imgIRequest> request;
+  nsresult rv = GetRequest(aRequestType, getter_AddRefs(request));
+  request.forget(aRequest);
+  return rv;
+}
+
 NS_IMETHODIMP_(void)
 nsImageLoadingContent::FrameCreated(nsIFrame* aFrame) {
   MOZ_ASSERT(aFrame, "aFrame is null");
@@ -1050,6 +1080,13 @@ nsImageLoadingContent::GetRequestType(imgIRequest* aRequest,
   ErrorResult result;
   *aRequestType = GetRequestType(aRequest, result);
   return result.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::GetRequestType(imgIRequest52* aRequest,
+                                      int32_t* aRequestType) {
+  nsCOMPtr<imgIRequest> request = do_QueryInterface(aRequest);
+  return GetRequestType(request.get(), aRequestType);
 }
 
 already_AddRefed<nsIURI> nsImageLoadingContent::GetCurrentURI() {

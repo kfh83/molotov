@@ -45,7 +45,7 @@ AutoInitializeImageLib::AutoInitializeImageLib() {
 #endif
 
   // Ensure that ImageLib services are initialized.
-  nsCOMPtr<imgITools> imgTools =
+  nsCOMPtr<imgITools153> imgTools =
       do_CreateInstance("@mozilla.org/image/tools;1");
   EXPECT_TRUE(imgTools != nullptr);
 
