@@ -10,7 +10,7 @@
 
 function doom(url, callback) {
   Services.cache2
-    .diskCacheStorage(Services.loadContextInfo.default)
+    .diskCacheStorage153(Services.loadContextInfo.default)
     .asyncDoomURI(createURI(url), "", {
       onCacheEntryDoomed(result) {
         callback(result);
@@ -40,7 +40,7 @@ function write_entry() {
     Ci.nsICacheStorage.OPEN_TRUNCATE,
     null,
     function (status, entry) {
-      write_entry_cont(entry, entry.openOutputStream(0, -1));
+      write_entry_cont(entry, entry.openOutputStream153(0, -1));
     }
   );
 }
@@ -65,7 +65,7 @@ function check_doom2(status) {
     Ci.nsICacheStorage.OPEN_TRUNCATE,
     null,
     function (stat, entry) {
-      write_entry2(entry, entry.openOutputStream(0, -1));
+      write_entry2(entry, entry.openOutputStream153(0, -1));
     }
   );
 }

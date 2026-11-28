@@ -17,7 +17,8 @@ class nsIUrlClassifierExceptionList;
 /////////////////////////////////////////////////////////////////////
 // URLClassifierParent.
 
-NS_IMPL_ISUPPORTS(URLClassifierParent, nsIURIClassifierCallback)
+NS_IMPL_ISUPPORTS(URLClassifierParent, nsIURIClassifierCallback,
+                  nsIURIClassifierCallback153)
 
 mozilla::ipc::IPCResult URLClassifierParent::StartClassify(
     nsIPrincipal* aPrincipal, bool* aSuccess) {
@@ -25,7 +26,7 @@ mozilla::ipc::IPCResult URLClassifierParent::StartClassify(
   nsresult rv = NS_OK;
   // Note that in safe mode, the URL classifier service isn't available, so we
   // should handle the service not being present gracefully.
-  nsCOMPtr<nsIURIClassifier> uriClassifier =
+  nsCOMPtr<nsIURIClassifier153> uriClassifier =
       do_GetService(NS_URICLASSIFIERSERVICE_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
     rv = uriClassifier->Classify(aPrincipal, this, aSuccess);
@@ -139,7 +140,7 @@ mozilla::ipc::IPCResult URLClassifierLocalParent::StartClassify(
   nsresult rv = NS_OK;
   // Note that in safe mode, the URL classifier service isn't available, so we
   // should handle the service not being present gracefully.
-  nsCOMPtr<nsIURIClassifier> uriClassifier =
+  nsCOMPtr<nsIURIClassifier153> uriClassifier =
       do_GetService(NS_URICLASSIFIERSERVICE_CONTRACTID, &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     OnClassifyComplete(nsTArray<RefPtr<nsIUrlClassifierFeatureResult>>());
@@ -195,7 +196,7 @@ mozilla::ipc::IPCResult URLClassifierLocalByNameParent::StartClassify(
   nsresult rv = NS_OK;
   // Note that in safe mode, the URL classifier service isn't available, so we
   // should handle the service not being present gracefully.
-  nsCOMPtr<nsIURIClassifier> uriClassifier =
+  nsCOMPtr<nsIURIClassifier153> uriClassifier =
       do_GetService(NS_URICLASSIFIERSERVICE_CONTRACTID, &rv);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     OnClassifyComplete(nsTArray<RefPtr<nsIUrlClassifierFeatureResult>>());

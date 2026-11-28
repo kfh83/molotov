@@ -1266,7 +1266,7 @@ class FilterListLoader final : public nsIStreamLoaderObserver {
                        loadFlags);
     NS_ENSURE_SUCCESS(rv, GenericPromise::CreateAndReject(rv, __func__));
 
-    nsCOMPtr<nsIStreamLoader> loader;
+    nsCOMPtr<nsIStreamLoader153> loader;
     rv = NS_NewStreamLoader(getter_AddRefs(loader), this);
     NS_ENSURE_SUCCESS(rv, GenericPromise::CreateAndReject(rv, __func__));
 

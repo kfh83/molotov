@@ -31,8 +31,8 @@ function contentHandler2(metadata, response) {
 
 class MultipartListener {
   QueryInterface = ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
     "nsIMultiPartChannelListener",
   ]);
 
@@ -42,14 +42,14 @@ class MultipartListener {
     this.callback = callback;
   }
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     this.entry = {
       request,
       data: "",
     };
   }
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     try {
       this.entry.data = this.entry.data.concat(read_stream(stream, count));
       dump("BUFFEEE: " + this.entry.data + "\n\n");
@@ -58,7 +58,7 @@ class MultipartListener {
     }
   }
 
-  onStopRequest(_request) {
+  onStopRequest153(_request) {
     this.entries.push(this.entry);
     this.entry = null;
   }
@@ -77,18 +77,16 @@ add_setup(async () => {
 
 add_task(async function test_contentDisp() {
   var streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    Ci.nsIStreamConverterService153
   );
   let req = await new Promise(resolve => {
     let multipartListener = new MultipartListener(resolve);
-    var conv = streamConv.asyncConvertData(
-      "multipart/mixed",
-      "*/*",
-      multipartListener,
-      null
-    );
+    var conv = streamConv.asyncConvertData153("multipart/mixed",
+    "*/*",
+    multipartListener,
+    null);
     var chan = make_channel(`${uri}/multipart`);
-    chan.asyncOpen(conv, null);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
   });
   Assert.ok(req.length);
   req[0].request.QueryInterface(Ci.nsIChannel);
@@ -101,18 +99,16 @@ add_task(async function test_contentDisp() {
 
 add_task(async function test_contentDisp() {
   var streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    Ci.nsIStreamConverterService153
   );
   let req = await new Promise(resolve => {
     let multipartListener = new MultipartListener(resolve);
-    var conv = streamConv.asyncConvertData(
-      "multipart/mixed",
-      "*/*",
-      multipartListener,
-      null
-    );
+    var conv = streamConv.asyncConvertData153("multipart/mixed",
+    "*/*",
+    multipartListener,
+    null);
     var chan = make_channel(`${uri}/multipart2`);
-    chan.asyncOpen(conv, null);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
   });
   Assert.ok(req.length);
   req[0].request.QueryInterface(Ci.nsIChannel);

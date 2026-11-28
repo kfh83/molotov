@@ -70,11 +70,11 @@ function getCacheStorage(where, lci) {
   }
   switch (where) {
     case "disk":
-      return Services.cache2.diskCacheStorage(lci);
+      return Services.cache2.diskCacheStorage153(lci);
     case "memory":
-      return Services.cache2.memoryCacheStorage(lci);
+      return Services.cache2.memoryCacheStorage153(lci);
     case "pin":
-      return Services.cache2.pinningCacheStorage(lci);
+      return Services.cache2.pinningCacheStorage153(lci);
   }
   return null;
 }
@@ -84,7 +84,7 @@ function OpenCacheEntry(key, where, flags, lci) {
     key = createURI(key);
     function CacheListener() {}
     CacheListener.prototype = {
-      QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback153"]),
 
       onCacheEntryCheck() {
         return Ci.nsICacheEntryOpenCallback.ENTRY_WANTED;
@@ -96,7 +96,7 @@ function OpenCacheEntry(key, where, flags, lci) {
 
       run() {
         let storage = getCacheStorage(where, lci);
-        storage.asyncOpenURI(key, "", flags, this);
+        storage.asyncOpenURI153(key, "", flags, this);
       },
     };
 

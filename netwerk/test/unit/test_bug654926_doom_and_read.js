@@ -27,7 +27,7 @@ function write_and_check(str, data, len) {
 function write_datafile(status, entry) {
   Assert.equal(status, Cr.NS_OK);
   var data = gen_1MiB();
-  var os = entry.openOutputStream(0, data.length);
+  var os = entry.openOutputStream153(0, data.length);
 
   write_and_check(os, data, data.length);
 
@@ -46,7 +46,7 @@ function write_datafile(status, entry) {
 function test_read_after_doom(status, entry) {
   Assert.equal(status, Cr.NS_OK);
   var data = gen_1MiB();
-  var os = entry.openOutputStream(entry.dataSize, data.length);
+  var os = entry.openOutputStream153(entry.dataSize, data.length);
 
   entry.asyncDoom(null);
   write_and_check(os, data, data.length);

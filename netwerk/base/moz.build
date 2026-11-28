@@ -5,6 +5,7 @@
 XPIDL_SOURCES += [
     "mozIThirdPartyUtil.idl",
     "nsIAndroidContentInputStream.idl",
+    "nsIApplicationCache.idl",
     "nsIArrayBufferInputStream.idl",
     "nsIAsyncStreamCopier.idl",
     "nsIAsyncStreamCopier2.idl",

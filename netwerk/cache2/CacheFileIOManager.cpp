@@ -1073,7 +1073,7 @@ class UpdateIndexEntryEvent : public Runnable {
         mHasAltData(false),
         mOnStartTime(0),
         mOnStopTime(0),
-        mContentType(nsICacheEntry::CONTENT_TYPE_UNKNOWN) {
+        mContentType(nsICacheEntry153::CONTENT_TYPE_UNKNOWN) {
     if (aFrecency) {
       mHasFrecency = true;
       mFrecency = *aFrecency;

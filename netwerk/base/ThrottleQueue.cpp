@@ -243,8 +243,8 @@ already_AddRefed<nsIInputChannelThrottleQueue> ThrottleQueue::Create() {
   return tq.forget();
 }
 
-NS_IMPL_ISUPPORTS(ThrottleQueue, nsIInputChannelThrottleQueue, nsITimerCallback,
-                  nsINamed)
+NS_IMPL_ISUPPORTS(ThrottleQueue, nsIInputChannelThrottleQueue,
+                  nsIInputChannelThrottleQueue153, nsITimerCallback, nsINamed)
 
 ThrottleQueue::ThrottleQueue()
 

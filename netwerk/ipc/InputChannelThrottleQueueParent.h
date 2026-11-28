@@ -17,10 +17,11 @@ namespace net {
 
 class InputChannelThrottleQueueParent final
     : public PInputChannelThrottleQueueParent,
-      public nsIInputChannelThrottleQueue {
+      public nsIInputChannelThrottleQueue,
+      public nsIInputChannelThrottleQueue153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIINPUTCHANNELTHROTTLEQUEUE
+  NS_DECL_NSIINPUTCHANNELTHROTTLEQUEUE153
   NS_INLINE_DECL_STATIC_IID(INPUT_CHANNEL_THROTTLE_QUEUE_PARENT_IID)
 
   friend class PInputChannelThrottleQueueParent;

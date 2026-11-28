@@ -62,6 +62,7 @@ class AntiTrackingChannelClassifierUtils;
 // calls to the background thread.
 class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
                                        public nsIURIClassifier,
+                                       public nsIURIClassifier153,
                                        public nsIUrlClassifierInfo,
                                        public nsIObserver {
   friend class mozilla::net::AntiTrackingChannelClassifierUtils;
@@ -83,6 +84,7 @@ class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIURLCLASSIFIERDBSERVICE
   NS_DECL_NSIURICLASSIFIER
+  NS_DECL_NSIURICLASSIFIER153
   NS_DECL_NSIURLCLASSIFIERINFO
   NS_DECL_NSIOBSERVER
 
@@ -109,6 +111,10 @@ class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
 
   // No subclassing
   ~nsUrlClassifierDBService();
+
+  nsresult ClassifyInternal(nsIPrincipal* aPrincipal,
+                            bool aTrackingProtectionEnabled,
+                            nsIURIClassifierCallback153* c, bool* aResult);
 
   nsresult LookupURI(const nsACString& aKey, FeatureHolder* aHolder,
                      nsIUrlClassifierCallback* c);

@@ -98,7 +98,7 @@ nsMIMEInfoWin::LaunchWithFile(nsIFile* aFile) {
     return NS_OK;
   }
 
-  if (mPreferredAction == useSystemDefault) {
+  if (mPreferredAction == nsIHandlerInfo::useSystemDefault) {
     nsCOMPtr<nsIFile> defaultApp = GetDefaultApplication();
     if (defaultApp &&
         mozilla::StaticPrefs::browser_pdf_launchDefaultEdgeAsApp()) {
@@ -127,7 +127,7 @@ nsMIMEInfoWin::LaunchWithFile(nsIFile* aFile) {
     return LaunchDefaultWithFile(aFile);
   }
 
-  if (mPreferredAction == useHelperApp) {
+  if (mPreferredAction == nsIHandlerInfo::useHelperApp) {
     if (!mPreferredApplication) return NS_ERROR_FILE_NOT_FOUND;
 
     // at the moment, we only know how to hand files off to local handlers
@@ -364,7 +364,7 @@ nsresult nsMIMEInfoWin::LoadUriInternal(nsIURI* aURL) {
 
 void nsMIMEInfoWin::UpdateDefaultInfoIfStale() {
   if (!mIsDefaultAppInfoFresh) {
-    nsCOMPtr<nsIMIMEService> mime = do_GetService("@mozilla.org/mime;1");
+    nsCOMPtr<nsIMIMEService153> mime = do_GetService("@mozilla.org/mime;1");
     if (mime) {
       mime->UpdateDefaultAppInfo(static_cast<nsIMIMEInfo*>(this));
     }

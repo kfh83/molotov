@@ -7,7 +7,7 @@ function OpenCacheEntry(key, flags, lci) {
     key = Services.io.newURI(key);
     function CacheListener() {}
     CacheListener.prototype = {
-      QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback153"]),
 
       onCacheEntryCheck() {
         return Ci.nsICacheEntryOpenCallback.ENTRY_WANTED;
@@ -18,8 +18,8 @@ function OpenCacheEntry(key, flags, lci) {
       },
 
       run() {
-        let storage = Services.cache2.diskCacheStorage(lci);
-        storage.asyncOpenURI(key, "", flags, this);
+        let storage = Services.cache2.diskCacheStorage153(lci);
+        storage.asyncOpenURI153(key, "", flags, this);
       },
     };
 

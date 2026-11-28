@@ -33,7 +33,7 @@ async function warmHttpCacheForAllContexts() {
   // Writes a tiny body with plausible response headers so the entry is kept.
   function putEntry(lci) {
     return new Promise(resolve => {
-      let storage = Services.cache2.diskCacheStorage(lci);
+      let storage = Services.cache2.diskCacheStorage(lci, false);
       storage.asyncOpenURI(
         uri,
         /* idExtension */ "",
@@ -87,12 +87,12 @@ function cacheDataForContext(loadContextInfo) {
       onCacheEntryVisitCompleted() {
         resolve(cachedURIs);
       },
-      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor153"]),
     };
     // Visiting the disk cache also visits memory storage so we do not
     // need to use Services.cache2.memoryCacheStorage() here.
-    let storage = Services.cache2.diskCacheStorage(loadContextInfo);
-    storage.asyncVisitStorage(cacheVisitor, true);
+    let storage = Services.cache2.diskCacheStorage153(loadContextInfo);
+    storage.asyncVisitStorage153(cacheVisitor, true);
   });
 }
 

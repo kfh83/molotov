@@ -24,6 +24,14 @@ XPCOMUtils.defineLazyPreferenceGetter(
 const PROTOCOL_HANDLER_OPEN_PERM_KEY = "open-protocol-handler";
 const PERMISSION_KEY_DELIMITER = "^";
 
+function launchHandler(aHandler, aURI, aBrowsingContext) {
+  if (aHandler instanceof Ci.nsIHandlerInfo153) {
+    aHandler.launchWithURI153(aURI, aBrowsingContext);
+  } else {
+    aHandler.launchWithURI(aURI, aBrowsingContext?.docShell ?? null);
+  }
+}
+
 export class nsContentDispatchChooser {
   /**
    * Prompt the user to open an external application.
@@ -85,7 +93,7 @@ export class nsContentDispatchChooser {
         aHandler.preferredAction == Ci.nsIHandlerInfo.useSystemDefault)
     ) {
       try {
-        aHandler.launchWithURI(aURI, aBrowsingContext);
+        launchHandler(aHandler, aURI, aBrowsingContext);
         return;
       } catch (error) {
         // We are not supposed to ask, but when file not found the user most likely
@@ -119,7 +127,7 @@ export class nsContentDispatchChooser {
 
     // Site was granted permission and user chose to open application.
     // Launch the external handler.
-    aHandler.launchWithURI(aURI, aBrowsingContext);
+    launchHandler(aHandler, aURI, aBrowsingContext);
   }
 
   /**

@@ -49,13 +49,14 @@ class nsExternalHelperAppService : public nsIExternalHelperAppService,
                                    public nsPIExternalAppLauncher,
                                    public nsIExternalProtocolService,
                                    public nsIMIMEService,
+                                   public nsIMIMEService153,
                                    public nsIObserver,
                                    public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIEXTERNALHELPERAPPSERVICE
   NS_DECL_NSPIEXTERNALAPPLAUNCHER
-  NS_DECL_NSIMIMESERVICE
+  NS_DECL_NSIMIMESERVICE153
   NS_DECL_NSIOBSERVER
 
   nsExternalHelperAppService();
@@ -280,13 +281,15 @@ class nsExternalHelperAppService : public nsIExternalHelperAppService,
  * data using a helper app.
  */
 class nsExternalAppHandler final : public nsIStreamListener,
+                                   public nsIStreamListener153,
                                    public nsIHelperAppLauncher,
                                    public nsIBackgroundFileSaverObserver,
                                    public nsINamed {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIHELPERAPPLAUNCHER
   NS_DECL_NSICANCELABLE
   NS_DECL_NSIBACKGROUNDFILESAVEROBSERVER
@@ -441,7 +444,7 @@ class nsExternalAppHandler final : public nsIStreamListener,
    * temporary location first, and then move the file to its final location,
    * doing all the input/output on a background thread.
    */
-  nsCOMPtr<nsIBackgroundFileSaver> mSaver;
+  nsCOMPtr<nsIBackgroundFileSaver153> mSaver;
 
   /**
    * Stores the SHA-256 hash associated with the file that we downloaded.

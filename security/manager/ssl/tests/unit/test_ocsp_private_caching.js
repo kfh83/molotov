@@ -85,7 +85,7 @@ function add_ocsp_necko_cache_test(loadContext) {
         Assert.ok(!foundEntry, "should not find a cached entry");
         run_next_test();
       },
-      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor153"]),
     };
     Services.cache2.asyncVisitAllStorages(visitor, true);
   });

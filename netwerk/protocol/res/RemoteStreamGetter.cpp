@@ -111,7 +111,7 @@ void RemoteStreamGetter::OnStream(const Maybe<RemoteStreamInfo>& aStreamInfo) {
     return;
   }
 
-  nsCOMPtr<nsIInputStreamPump> pump;
+  nsCOMPtr<nsIInputStreamPump153> pump;
   nsresult rv =
       NS_NewInputStreamPump(getter_AddRefs(pump), stream.forget(), 0, 0, false,
                             GetMainThreadSerialEventTarget());

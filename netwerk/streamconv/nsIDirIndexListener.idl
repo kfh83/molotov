@@ -17,10 +17,38 @@ interface nsIDirIndexListener : nsISupports {
      * Called for each directory entry
      *
      * @param request - the request
+     * @param ctxt - opaque parameter
      * @param index - new index to add
      */
     void onIndexAvailable(in nsIRequest aRequest,
+                          in nsISupports aCtxt,
                           in nsIDirIndex aIndex);
+
+    /**
+     * Called for each information line
+     *
+     * @param request - the request
+     * @param ctxt - opaque parameter
+     * @param info - new info to add
+     */
+    void onInformationAvailable(in nsIRequest aRequest,
+                                in nsISupports aCtxt,
+                                in AString aInfo);
+
+};
+
+/** The later (153) declaration of nsIDirIndexListener. */
+[scriptable, uuid(7f9a1e70-77c8-46eb-8e4a-def0d5a32be1)]
+interface nsIDirIndexListener153 : nsISupports {
+    /**
+     * Called for each directory entry
+     *
+     * @param request - the request
+     * @param index - new index to add
+     */
+    [binaryname(OnIndexAvailable)]
+    void onIndexAvailable153(in nsIRequest aRequest,
+                             in nsIDirIndex aIndex);
 };
 
 /**
@@ -28,6 +56,27 @@ interface nsIDirIndexListener : nsISupports {
  */
 [scriptable, uuid(38e3066c-1dd2-11b2-9b59-8be515c1ee3f)]
 interface nsIDirIndexParser : nsIStreamListener {
+    /**
+     * The interface to use as a callback for new entries
+     */
+    attribute nsIDirIndexListener listener;
+
+    /**
+     * The comment given, if any
+     * This result is only valid _after_ OnStopRequest has occurred,
+     * because it can occur anywhere in the datastream
+     */
+    readonly attribute string comment;
+
+    /**
+     * The encoding to use
+     */
+    attribute string encoding;
+};
+
+/** The later (153) declaration of nsIDirIndexParser. */
+[scriptable, uuid(f20f89a7-bb22-42c0-b9a1-bf134070eb61)]
+interface nsIDirIndexParser153 : nsIStreamListener153 {
     /**
      * The interface to use as a callback for new entries
      */

@@ -405,7 +405,9 @@ var gViewSourceUtils = {
       null
     );
 
-    const mimeService = Cc["@mozilla.org/mime;1"].getService(Ci.nsIMIMEService);
+    const mimeService = Cc["@mozilla.org/mime;1"].getService(
+      Ci.nsIMIMEService153
+    );
     fileName = mimeService.validateFileNameForSaving(
       fileName,
       aContentType,

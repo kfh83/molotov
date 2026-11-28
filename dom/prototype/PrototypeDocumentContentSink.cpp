@@ -790,7 +790,7 @@ nsresult PrototypeDocumentContentSink::LoadScript(
                                        // mozilla::dom::Document::SetScriptGlobalObject
 
     // Note: the loader will keep itself alive while it's loading.
-    nsCOMPtr<nsIStreamLoader> loader;
+    nsCOMPtr<nsIStreamLoader153> loader;
     rv = NS_NewStreamLoader(
         getter_AddRefs(loader), aScriptProto->mSrcURI,
         this,       // aObserver

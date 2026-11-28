@@ -6474,16 +6474,16 @@ class Downloader {
 
       this._request = Cc[
         "@mozilla.org/network/incremental-download;1"
-      ].createInstance(Ci.nsIIncrementalDownload);
+      ].createInstance(Ci.nsIIncrementalDownload153);
 
-      this._request.init(
+      this._request.init153(
         uri,
         patchFile,
         DOWNLOAD_CHUNK_SIZE,
         interval,
         extraHeaders
       );
-      this._request.start(this, null);
+      this._request.start153(this, null);
     } else {
       this._bitsActiveNotifications = this.hasDownloadListeners;
       this._cancelPromise = null;
@@ -6708,7 +6708,7 @@ class Downloader {
    * @param   request
    *          The nsIRequest object for the transfer
    */
-  onStartRequest(request) {
+  onStartRequest153(request) {
     if (this.usingBits) {
       LOG("Downloader:onStartRequest");
     } else {
@@ -6740,7 +6740,7 @@ class Downloader {
    * @param   maxProgress
    *          The total number of bytes that must be transferred
    */
-  onProgress(request, progress, maxProgress) {
+  onProgress153(request, progress, maxProgress) {
     LOG("Downloader:onProgress - progress: " + progress + "/" + maxProgress);
 
     if (progress > this._patch.size) {
@@ -6794,7 +6794,7 @@ class Downloader {
    * @param   statusText
    *          Human readable version of |status|
    */
-  onStatus(request, status, statusText) {
+  onStatus153(request, status, statusText) {
     LOG(
       "Downloader:onStatus - status: " + status + ", statusText: " + statusText
     );
@@ -6815,7 +6815,7 @@ class Downloader {
    *          Status code containing the reason for the cessation.
    */
   /* eslint-disable-next-line complexity */
-  async onStopRequest(request, status) {
+  async onStopRequest153(request, status) {
     if (gOnlyDownloadUpdatesThisSession) {
       LOG(
         "Downloader:onStopRequest - End of update download detected and " +
@@ -7380,8 +7380,8 @@ class Downloader {
   }
 
   QueryInterface = ChromeUtils.generateQI([
-    Ci.nsIRequestObserver,
-    Ci.nsIProgressEventSink,
+    Ci.nsIRequestObserver153,
+    Ci.nsIProgressEventSink153,
     Ci.nsIInterfaceRequestor,
   ]);
 }

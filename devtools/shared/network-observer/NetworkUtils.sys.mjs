@@ -881,14 +881,14 @@ async function decodeCompressedStream(stream, length, encodings) {
   });
 
   const scs = Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    Ci.nsIStreamConverterService153
   );
 
   let converter;
   let nextListener = listener;
   for (const encoding of encodings) {
     // There can be multiple compressions applied
-    converter = scs.asyncConvertData(
+    converter = scs.asyncConvertData153(
       encoding,
       "uncompressed",
       nextListener,
@@ -897,9 +897,9 @@ async function decodeCompressedStream(stream, length, encodings) {
     nextListener = converter;
   }
 
-  converter.onStartRequest(null, null);
-  converter.onDataAvailable(null, stream, 0, length);
-  converter.onStopRequest(null, null, null);
+  converter.onStartRequest153(null);
+  converter.onDataAvailable153(null, stream, 0, length);
+  converter.onStopRequest153(null, Cr.NS_OK);
 
   return onDecodingComplete;
 }

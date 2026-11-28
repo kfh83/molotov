@@ -16,13 +16,26 @@ class nsIRequest;
 namespace mozilla {
 namespace net {
 
-class nsStreamLoader final : public nsIStreamLoader {
+class nsStreamLoader final : public nsIStreamLoader,
+                             public nsIStreamLoader153,
+                             public nsIThreadRetargetableStreamListener {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISTREAMLOADER
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSISTREAMLOADER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+
+  // nsIStreamLoader (52); the context reaches onStreamComplete.
+  NS_IMETHOD Init(nsIStreamLoaderObserver* aStreamObserver,
+                  nsIRequestObserver* aRequestObserver) override;
+  NS_IMETHOD OnStartRequest(nsIRequest* aRequest,
+                            nsISupports* aContext) override;
+  NS_IMETHOD OnStopRequest(nsIRequest* aRequest, nsISupports* aContext,
+                           nsresult aStatus) override;
+  NS_IMETHOD OnDataAvailable(nsIRequest* aRequest, nsISupports* aContext,
+                             nsIInputStream* aInputStream, uint64_t aOffset,
+                             uint32_t aCount) override;
 
   nsStreamLoader();
 
@@ -41,7 +54,8 @@ class nsStreamLoader final : public nsIStreamLoader {
   nsCOMPtr<nsIStreamLoaderObserver> mObserver;
   nsCOMPtr<nsISupports> mContext;  // the observer's context
   nsCOMPtr<nsIRequest> mRequest;
-  nsCOMPtr<nsIRequestObserver> mRequestObserver;
+  nsCOMPtr<nsIRequestObserver153> mRequestObserver;
+  nsCOMPtr<nsIRequestObserver> mRequestObserver52;
 
   mozilla::Atomic<uint32_t, mozilla::MemoryOrdering::Relaxed> mBytesRead;
 

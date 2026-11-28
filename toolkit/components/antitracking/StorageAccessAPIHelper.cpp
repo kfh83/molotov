@@ -657,7 +657,7 @@ StorageAccessAPIHelper::PerformTrackerCheck(const nsACString& aTrackingOrigin) {
   MOZ_ASSERT(XRE_IsParentProcess());
 
   nsresult rv;
-  nsCOMPtr<nsIURIClassifier> uriClassifier =
+  nsCOMPtr<nsIURIClassifier153> uriClassifier =
       do_GetService(NS_URICLASSIFIERSERVICE_CONTRACTID, &rv);
 
   if (NS_FAILED(rv)) {
@@ -1446,7 +1446,7 @@ void StorageAccessGrantTelemetryClassification::MaybeReportTracker(
     uint16_t aType, nsIURI* aURI) {
   MOZ_ASSERT(aURI);
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIURIClassifier> uriClassifier =
+  nsCOMPtr<nsIURIClassifier153> uriClassifier =
       do_GetService(NS_URICLASSIFIERSERVICE_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS_VOID(rv);
   NS_ENSURE_TRUE_VOID(uriClassifier);

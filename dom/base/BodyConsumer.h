@@ -132,7 +132,7 @@ class BodyConsumer final : public AbortFollower,
   nsCOMPtr<nsIGlobalObject> mGlobal;
 
   // Touched on the main-thread only.
-  nsCOMPtr<nsIInputStreamPump> mConsumeBodyPump;
+  nsCOMPtr<nsIInputStreamPump153> mConsumeBodyPump;
 
   // Only ever set once, always on target thread.
   ConsumeType mConsumeType;

@@ -57,7 +57,7 @@ class CacheEntry final : public nsIRunnable,
              const nsACString& aEnhanceID, bool aUseDisk, bool aSkipSizeCheck,
              bool aPin);
 
-  void AsyncOpen(nsICacheEntryOpenCallback* aCallback, uint32_t aFlags);
+  void AsyncOpen(nsICacheEntryOpenCallback153* aCallback, uint32_t aFlags);
 #ifdef NS_FREE_PERMANENT_DATA
   void ClearCallbacks();
 #endif
@@ -98,7 +98,7 @@ class CacheEntry final : public nsIRunnable,
   nsresult MetaDataReady(void);
   nsresult SetValid(void);
   nsresult GetDiskStorageSizeInKB(uint32_t* aDiskStorageSizeInKB);
-  nsresult Recreate(bool aMemoryOnly, nsICacheEntry** _retval);
+  nsresult Recreate(bool aMemoryOnly, nsICacheEntry153** _retval);
   nsresult GetDataSize(int64_t* aDataSize);
   nsresult GetAltDataSize(int64_t* aDataSize);
   nsresult GetAltDataType(nsACString& aAltDataType);
@@ -110,6 +110,10 @@ class CacheEntry final : public nsIRunnable,
   nsresult GetLoadContextInfo(nsILoadContextInfo** aInfo);
 
   nsresult SetDictionary(DictionaryCacheEntry* aDict);
+
+  // nsICacheEntry (52) predictedDataSize
+  int64_t GetPredictedDataSize() const { return mPredictedDataSize; }
+  nsresult SetPredictedDataSize(int64_t aPredictedDataSize);
 
  public:
   uint32_t GetMetadataMemoryConsumption();
@@ -191,7 +195,7 @@ class CacheEntry final : public nsIRunnable,
   // waiting callbacks to not break the chain.
   class Callback {
    public:
-    Callback(CacheEntry* aEntry, nsICacheEntryOpenCallback* aCallback,
+    Callback(CacheEntry* aEntry, nsICacheEntryOpenCallback153* aCallback,
              bool aReadOnly, bool aReadAlways, bool aCheckOnAnyThread,
              bool aSecret);
     // Special constructor for Callback objects added to the chain
@@ -213,7 +217,7 @@ class CacheEntry final : public nsIRunnable,
     // callback (that virtually holds a ref to this entry before it gets
     // it's pointer).
     RefPtr<CacheEntry> mEntry;
-    nsCOMPtr<nsICacheEntryOpenCallback> mCallback;
+    nsCOMPtr<nsICacheEntryOpenCallback153> mCallback;
     nsCOMPtr<nsIEventTarget> mTarget;
     bool mReadOnly : 1;
     bool mReadAlways : 1;  // used for dictionary reads
@@ -325,7 +329,7 @@ class CacheEntry final : public nsIRunnable,
   void RemoveForcedValidity();
 
   already_AddRefed<CacheEntryHandle> ReopenTruncated(
-      bool aMemoryOnly, nsICacheEntryOpenCallback* aCallback);
+      bool aMemoryOnly, nsICacheEntryOpenCallback153* aCallback);
   void TransferCallbacks(CacheEntry& aFromEntry);
 
   mozilla::Mutex mLock{"CacheEntry"};
@@ -445,14 +449,23 @@ class CacheEntry final : public nsIRunnable,
   nsCOMPtr<nsITransportSecurityInfo> mSecurityInfo;
   mozilla::TimeStamp mLoadStart;
   uint32_t mUseCount{0};
+  Atomic<int64_t, Relaxed> mPredictedDataSize{0};
 
   RefPtr<DictionaryCacheEntry> mDict;
 
   const uint64_t mCacheEntryId;
 };
 
-class CacheEntryHandle final : public nsICacheEntry {
+#define CACHEENTRYHANDLE_IID                        \
+  {0xa5660cec,                                      \
+   0xc90c,                                          \
+   0x4fac,                                          \
+   {0x8e, 0x88, 0x29, 0x95, 0xe6, 0x2a, 0xcc, 0x1a}}
+
+class CacheEntryHandle final : public nsICacheEntry, public nsICacheEntry153 {
  public:
+  NS_INLINE_DECL_STATIC_IID(CACHEENTRYHANDLE_IID)
+
   explicit CacheEntryHandle(CacheEntry* aEntry);
   CacheEntry* Entry() const { return mEntry; }
 
@@ -469,6 +482,7 @@ class CacheEntryHandle final : public nsICacheEntry {
   NS_IMETHOD GetFetchCount(uint32_t* aFetchCount) override {
     return mEntry->GetFetchCount(aFetchCount);
   }
+  NS_IMETHOD GetFetchCount(int32_t* aFetchCount) override;
   NS_IMETHOD GetLastFetched(uint32_t* aLastFetched) override {
     return mEntry->GetLastFetched(aLastFetched);
   }
@@ -514,6 +528,17 @@ class CacheEntryHandle final : public nsICacheEntry {
                               nsIOutputStream** _retval) override {
     return mEntry->OpenOutputStream(offset, predictedSize, _retval);
   }
+  NS_IMETHOD OpenOutputStream(int64_t offset,
+                              nsIOutputStream** _retval) override {
+    return mEntry->OpenOutputStream(offset, -1, _retval);
+  }
+  NS_IMETHOD GetPredictedDataSize(int64_t* aPredictedDataSize) override {
+    *aPredictedDataSize = mEntry->GetPredictedDataSize();
+    return NS_OK;
+  }
+  NS_IMETHOD SetPredictedDataSize(int64_t aPredictedDataSize) override {
+    return mEntry->SetPredictedDataSize(aPredictedDataSize);
+  }
   NS_IMETHOD GetSecurityInfo(
       nsITransportSecurityInfo** aSecurityInfo) override {
     return mEntry->GetSecurityInfo(aSecurityInfo);
@@ -521,6 +546,8 @@ class CacheEntryHandle final : public nsICacheEntry {
   NS_IMETHOD SetSecurityInfo(nsITransportSecurityInfo* aSecurityInfo) override {
     return mEntry->SetSecurityInfo(aSecurityInfo);
   }
+  NS_IMETHOD GetSecurityInfo(nsISupports** aSecurityInfo) override;
+  NS_IMETHOD SetSecurityInfo(nsISupports* aSecurityInfo) override;
   NS_IMETHOD GetStorageDataSize(uint32_t* aStorageDataSize) override {
     return mEntry->GetStorageDataSize(aStorageDataSize);
   }
@@ -544,9 +571,10 @@ class CacheEntryHandle final : public nsICacheEntry {
   NS_IMETHOD GetDiskStorageSizeInKB(uint32_t* aDiskStorageSizeInKB) override {
     return mEntry->GetDiskStorageSizeInKB(aDiskStorageSizeInKB);
   }
-  NS_IMETHOD Recreate(bool aMemoryOnly, nsICacheEntry** _retval) override {
+  NS_IMETHOD Recreate(bool aMemoryOnly, nsICacheEntry153** _retval) override {
     return mEntry->Recreate(aMemoryOnly, _retval);
   }
+  NS_IMETHOD Recreate(bool aMemoryOnly, nsICacheEntry** _retval) override;
   NS_IMETHOD GetDataSize(int64_t* aDataSize) override {
     return mEntry->GetDataSize(aDataSize);
   }
@@ -561,6 +589,8 @@ class CacheEntryHandle final : public nsICacheEntry {
       nsIAsyncOutputStream** _retval) override {
     return mEntry->OpenAlternativeOutputStream(type, predictedSize, _retval);
   }
+  NS_IMETHOD OpenAlternativeOutputStream(const nsACString& type,
+                                         nsIOutputStream** _retval) override;
   NS_IMETHOD OpenAlternativeInputStream(const nsACString& type,
                                         nsIInputStream** _retval) override {
     return mEntry->OpenAlternativeInputStream(type, _retval);
@@ -579,6 +609,15 @@ class CacheEntryHandle final : public nsICacheEntry {
 
   // Specific implementation:
   NS_IMETHOD Dismiss() override;
+
+  // nsICacheEntry (52) backward compatibility members
+  NS_IMETHOD Close() override { return NS_OK; }
+  NS_IMETHOD MarkValid() override { return NS_OK; }
+  NS_IMETHOD MaybeMarkValid() override { return NS_OK; }
+  NS_IMETHOD HasWriteAccess(bool aWriteAllowed, bool* _retval) override {
+    *_retval = aWriteAllowed;
+    return NS_OK;
+  }
 
  private:
   virtual ~CacheEntryHandle();

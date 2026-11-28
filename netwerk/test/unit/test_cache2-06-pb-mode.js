@@ -26,12 +26,12 @@ function run_test() {
               "disk",
               Services.loadContextInfo.private
             );
-            storage.asyncVisitStorage(
+            storage.asyncVisitStorage153(
               new VisitCallback(1, 12, ["http://p1/"], function () {
                 // Simulate PB exit
                 exitPB();
                 // Check the entry is gone
-                storage.asyncVisitStorage(
+                storage.asyncVisitStorage153(
                   new VisitCallback(0, 0, [], function () {
                     finish_cache2_test();
                   }),

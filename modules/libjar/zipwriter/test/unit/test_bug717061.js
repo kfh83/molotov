@@ -26,16 +26,16 @@ BinaryComparer.prototype = {
   length: null,
   callback: null,
 
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onStopRequest(aRequest, aStatusCode) {
+  onStopRequest153(aRequest, aStatusCode) {
     this.fileStream.close();
     Assert.equal(aStatusCode, Cr.NS_OK);
     Assert.equal(this.offset, this.length);
     this.callback();
   },
 
-  onDataAvailable(aRequest, aInputStream, aOffset, aCount) {
+  onDataAvailable153(aRequest, aInputStream, aOffset, aCount) {
     var stream = Cc["@mozilla.org/binaryinputstream;1"].createInstance(
       Ci.nsIBinaryInputStream
     );
@@ -94,9 +94,14 @@ function run_test() {
 
   // Prepare the stream converter
   var scs = Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    Ci.nsIStreamConverterService153
   );
-  var converter = scs.asyncConvertData("uncompressed", "gzip", comparer, null);
+  var converter = scs.asyncConvertData153(
+    "uncompressed",
+    "gzip",
+    comparer,
+    null
+  );
 
   // Open the expected output file
   var fstream = Cc["@mozilla.org/network/file-input-stream;1"].createInstance(
@@ -106,9 +111,9 @@ function run_test() {
 
   // Set up a pump to push data from the file to the stream converter
   var pump = Cc["@mozilla.org/network/input-stream-pump;1"].createInstance(
-    Ci.nsIInputStreamPump
+    Ci.nsIInputStreamPump153
   );
-  pump.init(fstream, 0, 0, true);
-  pump.asyncRead(converter);
+  pump.init153(fstream, 0, 0, true);
+  pump.asyncRead153(converter);
   do_test_pending();
 }

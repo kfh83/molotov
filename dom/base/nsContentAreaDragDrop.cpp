@@ -224,7 +224,7 @@ nsContentAreaDragDropDataProvider::GetFlavorData(nsITransferable* aTransferable,
       nsAutoString contentType;
       supportsString->GetData(contentType);
 
-      nsCOMPtr<nsIMIMEService> mimeService =
+      nsCOMPtr<nsIMIMEService153> mimeService =
           do_GetService("@mozilla.org/mime;1");
       if (NS_WARN_IF(!mimeService)) {
         return NS_ERROR_FAILURE;
@@ -232,7 +232,7 @@ nsContentAreaDragDropDataProvider::GetFlavorData(nsITransferable* aTransferable,
 
       mimeService->ValidateFileNameForSaving(
           targetFilename, NS_ConvertUTF16toUTF8(contentType),
-          nsIMIMEService::VALIDATE_DEFAULT, targetFilename);
+          nsIMIMEService153::VALIDATE_DEFAULT, targetFilename);
     } else {
       // make the filename safe for the filesystem
       targetFilename.ReplaceChar(
@@ -367,14 +367,15 @@ nsresult DragDataProducer::GetImageData(imgIContainer* aImage,
   CopyUTF8toUTF16(mimeType, mImageRequestMime);
   CopyUTF8toUTF16(fileName, mImageDestFileName);
 #else
-  nsCOMPtr<nsIMIMEService> mimeService = do_GetService("@mozilla.org/mime;1");
+  nsCOMPtr<nsIMIMEService153> mimeService =
+      do_GetService("@mozilla.org/mime;1");
   if (NS_WARN_IF(!mimeService)) {
     return NS_ERROR_FAILURE;
   }
 
   CopyUTF8toUTF16(fileName, mImageDestFileName);
   mimeService->ValidateFileNameForSaving(mImageDestFileName, mimeType,
-                                         nsIMIMEService::VALIDATE_DEFAULT,
+                                         nsIMIMEService153::VALIDATE_DEFAULT,
                                          mImageDestFileName);
 #endif
 

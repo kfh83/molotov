@@ -5,7 +5,7 @@
 #include "nsIRequest.idl"
 
 interface nsIRequest;
-interface nsIRequestObserver;
+interface nsIRequestObserver153;
 
 interface nsIBitsRequest;
 
@@ -207,7 +207,7 @@ interface nsIBits : nsISupports
                      in unsigned long noProgressTimeoutSecs,
                      in unsigned long monitorIntervalMs,
                      in AUTF8String customHeaders,
-                     in nsIRequestObserver observer,
+                     in nsIRequestObserver153 observer,
                      in nsISupports context,
                      in nsIBitsNewRequestCallback callback);
 
@@ -243,7 +243,7 @@ interface nsIBits : nsISupports
    */
   void monitorDownload(in AUTF8String id,
                        in unsigned long monitorIntervalMs,
-                       in nsIRequestObserver observer,
+                       in nsIRequestObserver153 observer,
                        in nsISupports context,
                        in nsIBitsNewRequestCallback callback);
 };

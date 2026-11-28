@@ -1013,7 +1013,7 @@ function makeFilePicker() {
 
 function getMIMEService() {
   const mimeSvcContractID = "@mozilla.org/mime;1";
-  const mimeSvcIID = Ci.nsIMIMEService;
+  const mimeSvcIID = Ci.nsIMIMEService153;
   const mimeSvc = Cc[mimeSvcContractID].getService(mimeSvcIID);
   return mimeSvc;
 }

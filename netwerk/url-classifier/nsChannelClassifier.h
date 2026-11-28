@@ -15,12 +15,14 @@ namespace mozilla {
 namespace net {
 
 class nsChannelClassifier final : public nsIURIClassifierCallback,
+                                  public nsIURIClassifierCallback153,
                                   public nsIObserver {
  public:
   explicit nsChannelClassifier(nsIChannel* aChannel);
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIURICLASSIFIERCALLBACK
+  NS_DECL_NSIURICLASSIFIERCALLBACK153
   NS_DECL_NSIOBSERVER
 
   // Calls nsIURIClassifier.Classify with the principal of the given channel,

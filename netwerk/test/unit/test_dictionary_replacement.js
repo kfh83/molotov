@@ -93,7 +93,7 @@ function syncCache() {
 // triggering DictionaryOriginReader::OnCacheEntryAvailable.
 async function clearDictionaryCacheAndPurgeMemory() {
   // Clear the DictionaryCache in-memory hashmap
-  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting);
+  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting153);
   testingInterface.clearDictionaryCacheMemory();
 
   // Force GC to release references to cache entries.  Probably not strictly needed
@@ -249,7 +249,7 @@ add_task(async function test_dictionary_replacement_with_compressed_content() {
   evict_cache_entries("all", lci);
 
   // Also clear in-memory DictionaryCache to start fresh
-  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting);
+  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting153);
   testingInterface.clearDictionaryCacheMemory();
 
   await syncCache();
@@ -382,7 +382,7 @@ add_task(async function test_dictionary_multiple_replacements() {
   evict_cache_entries("all", lci);
 
   // Also clear in-memory DictionaryCache to start fresh
-  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting);
+  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting153);
   testingInterface.clearDictionaryCacheMemory();
 
   await syncCache();
@@ -542,7 +542,7 @@ add_task(async function test_dictionary_hash_mismatch() {
   });
   evict_cache_entries("all", lci);
 
-  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting);
+  let testingInterface = Services.cache2.QueryInterface(Ci.nsICacheTesting153);
   testingInterface.clearDictionaryCacheMemory();
 
   await syncCache();

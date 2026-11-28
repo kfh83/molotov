@@ -118,47 +118,47 @@ nsresult ChannelClassifierUtils::SetBlockedContent(
   switch (aErrorCode) {
     case NS_ERROR_HARMFULADDON_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_HARMFULADDON_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_HARMFULADDON_URI);
       break;
     case NS_ERROR_MALWARE_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_MALWARE_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_MALWARE_URI);
       break;
     case NS_ERROR_PHISHING_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_PHISHING_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_PHISHING_URI);
       break;
     case NS_ERROR_UNWANTED_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_UNWANTED_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_UNWANTED_URI);
       break;
     case NS_ERROR_TRACKING_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_TRACKING_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_TRACKING_URI);
       break;
     case NS_ERROR_BLOCKED_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_BLOCKED_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_BLOCKED_URI);
       break;
     case NS_ERROR_HARMFUL_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_HARMFUL_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_HARMFUL_URI);
       break;
     case NS_ERROR_CRYPTOMINING_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_CRYPTOMINING_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_CRYPTOMINING_URI);
       break;
     case NS_ERROR_FINGERPRINTING_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_FINGERPRINTING_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_FINGERPRINTING_URI);
       break;
     case NS_ERROR_SOCIALTRACKING_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_SOCIALTRACKING_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_SOCIALTRACKING_URI);
       break;
     case NS_ERROR_EMAILTRACKING_URI:
       NS_SetRequestBlockingReason(
-          aChannel, nsILoadInfo::BLOCKING_REASON_CLASSIFY_EMAILTRACKING_URI);
+          aChannel, nsILoadInfo153::BLOCKING_REASON_CLASSIFY_EMAILTRACKING_URI);
       break;
     default:
       MOZ_CRASH(
@@ -177,7 +177,7 @@ nsresult ChannelClassifierUtils::SetBlockedContent(
   }
 
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsIParentChannel> parentChannel;
+    nsCOMPtr<nsIParentChannel153> parentChannel;
     NS_QueryNotificationCallbacks(aChannel, parentChannel);
     if (parentChannel) {
       // This channel is a parent-process proxy for a child process request.
@@ -202,7 +202,7 @@ nsresult ChannelClassifierUtils::SetBlockedContent(
   // to correct top-level window), we need to do this in the parent process
   // instead (find the top-level window in the parent and send an IPC to child
   // processes to report console).
-  nsCOMPtr<mozIThirdPartyUtil> thirdPartyUtil;
+  nsCOMPtr<mozIThirdPartyUtil153> thirdPartyUtil;
   thirdPartyUtil = mozilla::components::ThirdPartyUtil::Service();
   if (NS_WARN_IF(!thirdPartyUtil)) {
     return NS_OK;
@@ -263,7 +263,7 @@ void LowerPriorityHelper(nsIChannel* aChannel) {
       // Requests not allowed to be tailed are usually those with higher
       // prioritization.  That overweights being a tracker: don't throttle
       // them when not in background.
-      if (!(cosFlags & nsIClassOfService::TailForbidden)) {
+      if (!(cosFlags & nsIClassOfService153::TailForbidden)) {
         cos->AddClassFlags(nsIClassOfService::Throttleable);
       }
     } else {
@@ -293,7 +293,7 @@ void ChannelClassifierUtils::SetClassificationFlagsHelper(
     nsIChannel* aChannel, uint32_t aClassificationFlags, bool aIsThirdParty) {
   MOZ_ASSERT(aChannel);
 
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(aChannel, parentChannel);
   if (parentChannel) {
     // This channel is a parent-process proxy for a child process
@@ -321,7 +321,7 @@ void ChannelClassifierUtils::AnnotateChannel(nsIChannel* aChannel,
     return;
   }
 
-  RefPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  RefPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   bool isThirdPartyWithTopLevelWinURI =
       loadInfo->GetIsThirdPartyContextToTopWindow();
 
@@ -358,7 +358,7 @@ void ChannelClassifierUtils::AnnotateChannelWithoutNotifying(
     return;
   }
 
-  RefPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  RefPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   bool isThirdPartyWithTopLevelWinURI =
       loadInfo->GetIsThirdPartyContextToTopWindow();
 
@@ -403,7 +403,7 @@ nsresult ChannelClassifierUtils::MaybeBlockChannel(
        "cancelling channel %p",
        PromiseFlatCString(aFeatureName).get(), aChannel));
 
-  nsCOMPtr<nsIHttpChannelInternal> httpChannel = do_QueryInterface(aChannel);
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannel = do_QueryInterface(aChannel);
   if (httpChannel) {
     (void)httpChannel->CancelByURLClassifier(aErrorCode);
   } else {
@@ -420,7 +420,7 @@ bool ChannelClassifierUtils::IsAllowListed(nsIChannel* aChannel) {
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   bool isAllowListed = false;
   if (StaticPrefs::channelclassifier_allowlist_example()) {
@@ -469,7 +469,7 @@ bool ChannelClassifierUtils::IsAllowListed(nsIChannel* aChannel) {
 bool ChannelClassifierUtils::IsPassiveContent(nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType contentType = loadInfo->GetExternalContentPolicyType();
 
   // Return true if aChannel is loading passive display content, as

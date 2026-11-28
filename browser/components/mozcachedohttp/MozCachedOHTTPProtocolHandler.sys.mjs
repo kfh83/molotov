@@ -649,21 +649,21 @@ export class MozCachedOHTTPChannel {
    *
    * @param {nsIInputStream} inputStream
    *   The input stream to pump.
-   * @returns {nsIInputStreamPump}
+   * @returns {nsIInputStreamPump153}
    *   The configured pump.
    */
   #createInputStreamPump(inputStream) {
     const pump = Cc["@mozilla.org/network/input-stream-pump;1"].createInstance(
-      Ci.nsIInputStreamPump
+      Ci.nsIInputStreamPump153
     );
-    pump.init(inputStream, 0, 0, false);
+    pump.init153(inputStream, 0, 0, false);
     return pump;
   }
 
   /**
    * Streams data from cache to the client listener.
    *
-   * @param {nsIInputStreamPump} pump
+   * @param {nsIInputStreamPump153} pump
    *   The input stream pump.
    * @param {nsIInputStream} inputStream
    *   The input stream for cleanup.
@@ -679,7 +679,7 @@ export class MozCachedOHTTPChannel {
       );
 
       try {
-        pump.asyncRead(listener);
+        pump.asyncRead153(listener);
       } catch (error) {
         this.#safeCloseStream(inputStream);
         reject(error);
@@ -690,7 +690,7 @@ export class MozCachedOHTTPChannel {
   /**
    * Creates a stream listener for cache data streaming.
    *
-   * @param {nsIInputStreamPump} pump
+   * @param {nsIInputStreamPump153} pump
    *   The pump for channel tracking.
    * @param {nsIInputStream} inputStream
    *   Input stream for cleanup.
@@ -701,17 +701,17 @@ export class MozCachedOHTTPChannel {
    */
   #createCacheStreamListener(pump, inputStream, resolve) {
     return {
-      onStartRequest: () => {
+      onStartRequest153: () => {
         this.#startedRequest = true;
         this.#pendingChannel = pump;
         this.#listener.onStartRequest153(this);
       },
 
-      onDataAvailable: (request, innerInputStream, offset, count) => {
+      onDataAvailable153: (request, innerInputStream, offset, count) => {
         this.#listener.onDataAvailable153(this, innerInputStream, offset, count);
       },
 
-      onStopRequest: (request, status) => {
+      onStopRequest153: (request, status) => {
         this.#pendingChannel = null;
         this.#safeCloseStream(inputStream);
 

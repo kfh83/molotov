@@ -593,7 +593,7 @@ void CacheFileContextEvictor::EvictEntries() {
     return;
   }
 
-  nsCOMPtr<nsIEffectiveTLDService> tldService =
+  nsCOMPtr<nsIEffectiveTLDService153> tldService =
       mozilla::components::EffectiveTLD::Service();
   MOZ_ASSERT(tldService);
 

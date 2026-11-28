@@ -13,13 +13,25 @@
 
 class nsIRequest;
 
-class nsIncrementalStreamLoader final : public nsIIncrementalStreamLoader {
+class nsIncrementalStreamLoader final
+    : public nsIIncrementalStreamLoader,
+      public nsIIncrementalStreamLoader153,
+      public nsIThreadRetargetableStreamListener {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINCREMENTALSTREAMLOADER
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSIINCREMENTALSTREAMLOADER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+
+  // nsIStreamListener (52); the context reaches the observer.
+  NS_IMETHOD OnStartRequest(nsIRequest* aRequest,
+                            nsISupports* aContext) override;
+  NS_IMETHOD OnStopRequest(nsIRequest* aRequest, nsISupports* aContext,
+                           nsresult aStatus) override;
+  NS_IMETHOD OnDataAvailable(nsIRequest* aRequest, nsISupports* aContext,
+                             nsIInputStream* aInputStream, uint64_t aOffset,
+                             uint32_t aCount) override;
 
   nsIncrementalStreamLoader();
 
@@ -36,6 +48,8 @@ class nsIncrementalStreamLoader final : public nsIIncrementalStreamLoader {
   void ReleaseData();
 
   nsCOMPtr<nsIIncrementalStreamLoaderObserver> mObserver;
+  // Set when the observer also implements the 153 interface (onStartRequest).
+  nsCOMPtr<nsIIncrementalStreamLoaderObserver153> mObserver153;
   nsCOMPtr<nsISupports> mContext;  // the observer's context
   nsCOMPtr<nsIRequest> mRequest;
 

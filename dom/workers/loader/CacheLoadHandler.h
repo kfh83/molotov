@@ -111,7 +111,7 @@ class CacheLoadHandler final : public PromiseNativeHandler,
   const bool mIsWorkerScript;
   bool mFailed;
   bool mOnlyExistingCachedResourcesAllowed;
-  nsCOMPtr<nsIInputStreamPump> mPump;
+  nsCOMPtr<nsIInputStreamPump153> mPump;
   nsCOMPtr<nsIURI> mBaseURI;
   mozilla::dom::ChannelInfo mChannelInfo;
   UniquePtr<PrincipalInfo> mPrincipalInfo;

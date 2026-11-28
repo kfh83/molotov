@@ -1,7 +1,7 @@
 "use strict";
 
 const convService = Cc["@mozilla.org/streamConverters;1"].getService(
-  Ci.nsIStreamConverterService
+  Ci.nsIStreamConverterService153
 );
 
 const UUID = "72b61ee3-aceb-476c-be1b-0822b036c9f1";
@@ -64,20 +64,20 @@ add_task(async function testAsyncConvert() {
   let listener;
   let awaitResult = new Promise((resolve, reject) => {
     listener = {
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
 
-      onDataAvailable(request, inputStream, offset, count) {
+      onDataAvailable153(request, inputStream, offset, count) {
         this.resultParts.push(
           NetUtil.readInputStreamToString(inputStream, count)
         );
       },
 
-      onStartRequest() {
+      onStartRequest153() {
         ok(!("resultParts" in this));
         this.resultParts = [];
       },
 
-      onStopRequest(request, context, statusCode) {
+      onStopRequest153(request, statusCode) {
         if (!Components.isSuccessCode(statusCode)) {
           reject(new Error(statusCode));
         }
@@ -89,19 +89,19 @@ add_task(async function testAsyncConvert() {
 
   let parts = ["Foo __MSG_x", "xx__ bar __MSG_yyy__ baz"];
 
-  let converter = convService.asyncConvertData(
+  let converter = convService.asyncConvertData153(
     FROM_TYPE,
     TO_TYPE,
     listener,
     URI
   );
-  converter.onStartRequest(null, null);
+  converter.onStartRequest153(null);
 
   for (let part of parts) {
-    converter.onDataAvailable(null, StringStream(part), 0, part.length);
+    converter.onDataAvailable153(null, StringStream(part), 0, part.length);
   }
 
-  converter.onStopRequest(null, null, Cr.NS_OK);
+  converter.onStopRequest153(null, Cr.NS_OK);
 
   let result = await awaitResult;
   equal(result, "Foo <localized-xxx> bar <localized-yyy> baz");
@@ -127,10 +127,10 @@ add_task(async function testInvalidUUID() {
 
   Assert.throws(() => {
     let listener = {
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
     };
 
-    convService.asyncConvertData(FROM_TYPE, TO_TYPE, listener, uri);
+    convService.asyncConvertData153(FROM_TYPE, TO_TYPE, listener, uri);
   }, expectInvalidContextException);
 });
 

@@ -19,7 +19,7 @@ function run_test() {
     null,
     new OpenCallback(NEW, "m", "d", function (entry) {
       var firstOpen = NowSeconds();
-      Assert.equal(entry.fetchCount, 1);
+      Assert.equal(entry.fetchCount153, 1);
       do_check_time(entry.lastFetched, timeStart, firstOpen);
       do_check_time(entry.lastModified, timeStart, firstOpen);
 
@@ -31,7 +31,7 @@ function run_test() {
           null,
           new OpenCallback(NORMAL, "m", "d", function (entry1) {
             var secondOpen = NowSeconds();
-            Assert.equal(entry1.fetchCount, 2);
+            Assert.equal(entry1.fetchCount153, 2);
             // Allow +1 second margin: NowSeconds() truncates but cache may round differently
             do_check_time(entry1.lastFetched, firstOpen, secondOpen + 1);
             do_check_time(entry1.lastModified, timeStart, firstOpen);

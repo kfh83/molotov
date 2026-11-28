@@ -100,10 +100,10 @@
                   : (_to)->GetContentDispositionHeader(                        \
                         aContentDispositionHeader);                            \
   }                                                                            \
-  NS_IMETHOD GetLoadInfo(nsILoadInfo** aLoadInfo) override {                   \
+  NS_IMETHOD GetLoadInfo(nsILoadInfo153** aLoadInfo) override {                \
     return !(_to) ? NS_ERROR_NULL_POINTER : (_to)->GetLoadInfo(aLoadInfo);     \
   }                                                                            \
-  NS_IMETHOD SetLoadInfo(nsILoadInfo* aLoadInfo) override {                    \
+  NS_IMETHOD SetLoadInfo(nsILoadInfo153* aLoadInfo) override {                 \
     return !(_to) ? NS_ERROR_NULL_POINTER : (_to)->SetLoadInfo(aLoadInfo);     \
   }                                                                            \
   NS_IMETHOD GetIsDocument(bool* aIsDocument) override {                       \
@@ -135,17 +135,20 @@ class nsAboutCache final : public nsIAboutModule153 {
 
   [[nodiscard]] static nsresult GetStorage(nsACString const& storageName,
                                            nsILoadContextInfo* loadInfo,
-                                           nsICacheStorage** storage);
+                                           nsICacheStorage153** storage);
 
  protected:
   virtual ~nsAboutCache() = default;
 
-  class Channel final : public nsIChannel, public nsICacheStorageVisitor {
+  class Channel final : public nsIChannel,
+                        public nsIChannel153,
+                        public nsICacheStorageVisitor153 {
     NS_DECL_ISUPPORTS
-    NS_DECL_NSICACHESTORAGEVISITOR
-    NS_FORWARD_SAFE_NSIREQUEST(mChannel)
+    NS_DECL_NSICACHESTORAGEVISITOR153
+    NS_FORWARD_SAFE_NSIREQUEST153(mChannel)
     NS_FORWARD_SAFE_NSICHANNEL_SUBSET(mChannel)
-    NS_IMETHOD AsyncOpen(nsIStreamListener* aListener) override;
+    NS_DECL_NSICHANNEL_52_ADAPTER
+    NS_IMETHOD AsyncOpen(nsIStreamListener153* aListener) override;
     NS_IMETHOD Open(nsIInputStream** _retval) override;
 
    private:
@@ -188,14 +191,14 @@ class nsAboutCache final : public nsIAboutModule153 {
     // The list of all storage names we want to visit
     nsTArray<nsCString> mStorageList;
     nsCString mStorageName;
-    nsCOMPtr<nsICacheStorage> mStorage;
+    nsCOMPtr<nsICacheStorage153> mStorage;
 
     // Output data buffering and streaming output
     nsCString mBuffer;
     nsCOMPtr<nsIOutputStream> mStream;
 
     // The input stream channel, the one that actually does the job
-    nsCOMPtr<nsIChannel> mChannel;
+    nsCOMPtr<nsIChannel153> mChannel;
   };
 };
 

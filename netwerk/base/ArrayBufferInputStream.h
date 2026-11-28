@@ -20,12 +20,13 @@
    {0x87, 0xd0, 0x48, 0x76, 0x4a, 0x37, 0x10, 0xf6}}
 
 class ArrayBufferInputStream : public nsIArrayBufferInputStream,
-                               public nsIInputStream153 {
+                               public nsIArrayBufferInputStream153 {
  public:
   ArrayBufferInputStream() = default;
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIARRAYBUFFERINPUTSTREAM
+  NS_DECL_NSIARRAYBUFFERINPUTSTREAM153
   NS_DECL_NSIINPUTSTREAM153
 
  private:

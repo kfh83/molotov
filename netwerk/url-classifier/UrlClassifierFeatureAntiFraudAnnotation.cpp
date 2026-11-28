@@ -102,7 +102,7 @@ UrlClassifierFeatureAntiFraudAnnotation::MaybeCreate(nsIChannel* aChannel) {
     return nullptr;
   }
 
-  RefPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  RefPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   bool isThirdParty = loadInfo->GetIsThirdPartyContextToTopWindow();
   if (!isThirdParty) {
     return nullptr;

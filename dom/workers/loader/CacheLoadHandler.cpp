@@ -475,7 +475,7 @@ void CacheLoadHandler::ResolvedCallback(JSContext* aCx,
     return;
   }
 
-  nsCOMPtr<nsIStreamLoader> loader;
+  nsCOMPtr<nsIStreamLoader153> loader;
   rv = NS_NewStreamLoader(getter_AddRefs(loader), this);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     Fail(rv);

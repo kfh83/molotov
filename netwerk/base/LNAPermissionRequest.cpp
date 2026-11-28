@@ -227,7 +227,7 @@ nsresult LNAPermissionRequest::RequestPermission() {
       (clientInfo.isSome() &&
        (clientInfo->Type() == dom::ClientType::Sharedworker ||
         clientInfo->Type() == dom::ClientType::Serviceworker))) {
-    nsCOMPtr<nsIPermissionManager> permMgr =
+    nsCOMPtr<nsIPermissionManager153> permMgr =
         mozilla::components::PermissionManager::Service();
     if (!permMgr || !mPrincipal) {
       NS_WARNING(

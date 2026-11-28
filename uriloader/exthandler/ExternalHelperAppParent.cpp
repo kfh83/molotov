@@ -19,6 +19,7 @@
 #include "mozilla/dom/CanonicalBrowsingContext.h"
 #include "mozilla/dom/WindowGlobalParent.h"
 #include "nsQueryObject.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 using namespace mozilla::ipc;
 
@@ -26,9 +27,12 @@ namespace mozilla {
 namespace dom {
 
 NS_IMPL_ISUPPORTS_INHERITED(ExternalHelperAppParent, nsHashPropertyBag,
-                            nsIRequest, nsIChannel, nsIMultiPartChannel,
-                            nsIPrivateBrowsingChannel, nsIResumableChannel,
-                            nsIStreamListener, nsIExternalHelperAppParent)
+                            nsIRequest, nsIRequest153, nsIChannel,
+                            nsIChannel153, nsIMultiPartChannel,
+                            nsIMultiPartChannel153, nsIPrivateBrowsingChannel,
+                            nsIResumableChannel, nsIRequestObserver,
+                            nsIRequestObserver153, nsIStreamListener,
+                            nsIStreamListener153, nsIExternalHelperAppParent)
 
 ExternalHelperAppParent::ExternalHelperAppParent(
     nsIURI* uri, const int64_t& aContentLength,
@@ -44,7 +48,7 @@ ExternalHelperAppParent::ExternalHelperAppParent(
       mContentLength(aContentLength),
       // Never trust a child-supplied flag for the native helper-launch
       // decision: derive it from the actual URI the parent will operate on.
-      mWasFileChannel(uri && uri->SchemeIs("file")) {
+      mWasFileChannel(uri && NS_URISchemeIs(uri, "file")) {
   mContentDispositionHeader = aContentDispositionHeader;
   if (!mContentDispositionHeader.IsEmpty()) {
     NS_GetFilenameFromDisposition(mContentDispositionFilename,
@@ -61,12 +65,14 @@ bool ExternalHelperAppParent::Init(
     const mozilla::net::LoadInfoArgs& aLoadInfoArgs,
     const nsACString& aMimeContentType, const bool& aForceSave,
     nsIURI* aReferrer, BrowsingContext* aContext) {
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = mozilla::ipc::LoadInfoArgsToLoadInfo(
       aLoadInfoArgs, ContentParent::Cast(Manager())->GetRemoteType(),
-      getter_AddRefs(mLoadInfo));
+      getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {
     return false;
   }
+  mLoadInfo = loadInfo;
 
   nsCOMPtr<nsIExternalHelperAppService> helperAppService =
       do_GetService(NS_EXTERNALHELPERAPPSERVICE_CONTRACTID);
@@ -90,8 +96,12 @@ bool ExternalHelperAppParent::Init(
     }
   }
 
+  nsCOMPtr<nsIStreamListener> listener;
   helperAppService->CreateListener(aMimeContentType, this, aContext, aForceSave,
-                                   nullptr, getter_AddRefs(mListener));
+                                   nullptr, getter_AddRefs(listener));
+  if (listener) {
+    mListener = NS_StreamListener153(listener, nullptr);
+  }
   return mListener != nullptr;
 }
 
@@ -109,7 +119,7 @@ mozilla::ipc::IPCResult ExternalHelperAppParent::RecvOnStartRequest(
     const nsACString& entityID) {
   mEntityID = entityID;
   mPending = true;
-  RefPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   mStatus = listener->OnStartRequest(this);
   return IPC_OK();
 }
@@ -126,7 +136,7 @@ mozilla::ipc::IPCResult ExternalHelperAppParent::RecvOnDataAvailable(
   DebugOnly<nsresult> rv = NS_NewByteInputStream(
       getter_AddRefs(stringStream), Span(data), NS_ASSIGNMENT_DEPEND);
   NS_ASSERTION(NS_SUCCEEDED(rv), "failed to create dependent string!");
-  RefPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   mStatus =
       listener->OnDataAvailable(this, stringStream, offset, data.Length());
 
@@ -136,7 +146,7 @@ mozilla::ipc::IPCResult ExternalHelperAppParent::RecvOnDataAvailable(
 mozilla::ipc::IPCResult ExternalHelperAppParent::RecvOnStopRequest(
     const nsresult& code) {
   mPending = false;
-  RefPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   listener->OnStopRequest(
       this, (NS_SUCCEEDED(code) && NS_FAILED(mStatus)) ? mStatus : code);
   Delete();
@@ -151,19 +161,19 @@ NS_IMETHODIMP
 ExternalHelperAppParent::OnDataAvailable(nsIRequest* request,
                                          nsIInputStream* input, uint64_t offset,
                                          uint32_t count) {
-  RefPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(request, input, offset, count);
 }
 
 NS_IMETHODIMP
 ExternalHelperAppParent::OnStartRequest(nsIRequest* request) {
-  RefPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(request);
 }
 
 NS_IMETHODIMP
 ExternalHelperAppParent::OnStopRequest(nsIRequest* request, nsresult status) {
-  RefPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   nsresult rv = listener->OnStopRequest(request, status);
   Delete();
   return rv;
@@ -258,7 +268,7 @@ ExternalHelperAppParent::Open(nsIInputStream** aResult) {
 }
 
 NS_IMETHODIMP
-ExternalHelperAppParent::AsyncOpen(nsIStreamListener* aListener) {
+ExternalHelperAppParent::AsyncOpen(nsIStreamListener153* aListener) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -275,12 +285,12 @@ ExternalHelperAppParent::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-ExternalHelperAppParent::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+ExternalHelperAppParent::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-ExternalHelperAppParent::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+ExternalHelperAppParent::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -312,13 +322,13 @@ ExternalHelperAppParent::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-ExternalHelperAppParent::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+ExternalHelperAppParent::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   NS_IF_ADDREF(*aLoadInfo = mLoadInfo);
   return NS_OK;
 }
 
 NS_IMETHODIMP
-ExternalHelperAppParent::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+ExternalHelperAppParent::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

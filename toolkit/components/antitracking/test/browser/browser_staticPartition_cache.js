@@ -28,12 +28,12 @@ async function checkCache(suffixes, originAttributes) {
       onCacheEntryVisitCompleted() {
         resolve(cacheEntries);
       },
-      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor153"]),
     };
     // Visiting the disk cache also visits memory storage so we do not
     // need to use Services.cache2.memoryCacheStorage() here.
-    let storage = Services.cache2.diskCacheStorage(loadContextInfo);
-    storage.asyncVisitStorage(cacheVisitor, true);
+    let storage = Services.cache2.diskCacheStorage153(loadContextInfo);
+    storage.asyncVisitStorage153(cacheVisitor, true);
   });
 
   for (let suffix of suffixes) {

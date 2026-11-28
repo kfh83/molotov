@@ -73,9 +73,19 @@ class CacheEntryTable : public TCacheEntryTable {
   EType const mType;
 };
 
-class CacheStorage : public nsICacheStorage {
+class CacheStorage : public nsICacheStorage, public nsICacheStorage153 {
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICACHESTORAGE
+  NS_DECL_NSICACHESTORAGE153
+
+  // nsICacheStorage (52) members whose signatures differ from the 153 ones;
+  // they wrap the 52 callbacks and forward to the 153 implementation.
+  NS_IMETHOD AsyncOpenURI(nsIURI* aURI, const nsACString& aIdExtension,
+                          uint32_t aFlags,
+                          nsICacheEntryOpenCallback* aCallback) override;
+  NS_IMETHOD OpenTruncate(nsIURI* aURI, const nsACString& aIdExtension,
+                          nsICacheEntry** _retval) override;
+  NS_IMETHOD AsyncVisitStorage(nsICacheStorageVisitor* aVisitor,
+                               bool aVisitEntries) override;
 
  public:
   CacheStorage(nsILoadContextInfo* aInfo, bool aAllowDisk, bool aSkipSizeCheck,

@@ -128,10 +128,10 @@ class nsFileInputStream : public nsFileStreamBase,
                           public nsILineInputStream,
                           public nsIIPCSerializableInputStream,
                           public nsICloneableInputStream,
-                          public nsIInputStream153 {
+                          public nsIFileInputStream153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIFILEINPUTSTREAM
+  NS_DECL_NSIFILEINPUTSTREAM153
   NS_DECL_NSILINEINPUTSTREAM
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
   NS_DECL_NSICLONEABLEINPUTSTREAM

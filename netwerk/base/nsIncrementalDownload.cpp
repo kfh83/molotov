@@ -17,6 +17,7 @@
 #include "nsIStreamListener.h"
 #include "nsIThreadRetargetableRequest.h"
 #include "nsIThreadRetargetableStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIFile.h"
 #include "nsIHttpChannel.h"
 #include "nsIOService.h"
@@ -92,7 +93,10 @@ static void MakeRangeSpec(const int64_t& size, const int64_t& maxSize,
 //-----------------------------------------------------------------------------
 
 class nsIncrementalDownload final : public nsIIncrementalDownload,
+                                    public nsIIncrementalDownload153,
+                                    public nsIStreamListener,
                                     public nsIThreadRetargetableStreamListener,
+                                    public nsIThreadRetargetableStreamListener153,
                                     public nsIObserver,
                                     public nsIInterfaceRequestor,
                                     public nsIChannelEventSink,
@@ -100,15 +104,21 @@ class nsIncrementalDownload final : public nsIIncrementalDownload,
                                     public nsIAsyncVerifyRedirectCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSIINCREMENTALDOWNLOAD
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSIINCREMENTALDOWNLOAD153
+  NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
+
+  // nsIIncrementalDownload (52)
+  NS_IMETHOD Init(nsIURI* uri, nsIFile* destination, int32_t chunkSize,
+                  int32_t intervalInSeconds) override;
+  NS_IMETHOD Start(nsIRequestObserver* observer, nsISupports* ctxt) override;
 
   nsIncrementalDownload() = default;
 
@@ -118,13 +128,19 @@ class nsIncrementalDownload final : public nsIIncrementalDownload,
   void UpdateProgress();
   nsresult CallOnStartRequest();
   void CallOnStopRequest();
+  nsresult StartImpl();
+  // Whichever observer start() received, 153 or 52.
+  nsISupports* Observer() const;
   nsresult StartTimer(int32_t interval);
   nsresult ProcessTimeout();
   nsresult ReadCurrentSize();
   nsresult ClearRequestHeader(nsIHttpChannel* channel);
 
-  nsCOMPtr<nsIRequestObserver> mObserver;
-  nsCOMPtr<nsIProgressEventSink> mProgressSink;
+  nsCOMPtr<nsIRequestObserver153> mObserver;
+  nsCOMPtr<nsIRequestObserver> mObserver52;
+  nsCOMPtr<nsISupports> mObserverContext;
+  nsCOMPtr<nsIProgressEventSink153> mProgressSink;
+  nsCOMPtr<nsIProgressEventSink> mProgressSink52;
   nsCOMPtr<nsIURI> mURI;
   nsCOMPtr<nsIURI> mFinalURI;
   nsCOMPtr<nsIFile> mDest;
@@ -184,19 +200,32 @@ void nsIncrementalDownload::UpdateProgress() {
 
   if (mProgressSink) {
     mProgressSink->OnProgress(this, mCurrentSize + mChunkLen, mTotalSize);
+  } else if (mProgressSink52) {
+    mProgressSink52->OnProgress(this, mObserverContext,
+                                mCurrentSize + mChunkLen, mTotalSize);
   }
 }
 
+nsISupports* nsIncrementalDownload::Observer() const {
+  if (mObserver) {
+    return mObserver;
+  }
+  return mObserver52;
+}
+
 nsresult nsIncrementalDownload::CallOnStartRequest() {
-  if (!mObserver || mDidOnStartRequest) return NS_OK;
+  if (!Observer() || mDidOnStartRequest) return NS_OK;
 
   mDidOnStartRequest = true;
-  nsCOMPtr<nsIRequestObserver> observer = mObserver;
-  return observer->OnStartRequest(this);
+  if (nsCOMPtr<nsIRequestObserver153> observer = mObserver) {
+    return observer->OnStartRequest(this);
+  }
+  nsCOMPtr<nsIRequestObserver> observer52 = mObserver52;
+  return observer52->OnStartRequest(this, mObserverContext);
 }
 
 void nsIncrementalDownload::CallOnStopRequest() {
-  if (!mObserver) return;
+  if (!Observer()) return;
 
   // Ensure that OnStartRequest is always called once before OnStopRequest.
   nsresult rv = CallOnStartRequest();
@@ -204,9 +233,16 @@ void nsIncrementalDownload::CallOnStopRequest() {
 
   mIsPending = false;
 
-  nsCOMPtr<nsIRequestObserver> observer = mObserver;
-  observer->OnStopRequest(this, mStatus);
+  if (nsCOMPtr<nsIRequestObserver153> observer = mObserver) {
+    observer->OnStopRequest(this, mStatus);
+  } else {
+    nsCOMPtr<nsIRequestObserver> observer52 = mObserver52;
+    nsCOMPtr<nsISupports> context = mObserverContext;
+    observer52->OnStopRequest(this, context, mStatus);
+  }
   mObserver = nullptr;
+  mObserver52 = nullptr;
+  mObserverContext = nullptr;
 }
 
 nsresult nsIncrementalDownload::StartTimer(int32_t interval) {
@@ -287,7 +323,7 @@ nsresult nsIncrementalDownload::ProcessTimeout() {
     }
   }
 
-  rv = channel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(channel, this);
   if (NS_FAILED(rv)) return rv;
 
   // Wait to assign mChannel when we know we are going to succeed.  This is
@@ -313,9 +349,12 @@ nsresult nsIncrementalDownload::ReadCurrentSize() {
 }
 
 // nsISupports
-NS_IMPL_ISUPPORTS(nsIncrementalDownload, nsIIncrementalDownload, nsIRequest,
-                  nsIStreamListener, nsIThreadRetargetableStreamListener,
-                  nsIRequestObserver, nsIObserver, nsIInterfaceRequestor,
+NS_IMPL_ISUPPORTS(nsIncrementalDownload, nsIIncrementalDownload,
+                  nsIIncrementalDownload153, nsIRequest, nsIRequest153,
+                  nsIStreamListener, nsIStreamListener153,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153, nsIObserver, nsIInterfaceRequestor,
                   nsIChannelEventSink, nsISupportsWeakReference,
                   nsIAsyncVerifyRedirectCallback)
 
@@ -398,12 +437,12 @@ nsIncrementalDownload::SetLoadFlags(nsLoadFlags loadFlags) {
 }
 
 NS_IMETHODIMP
-nsIncrementalDownload::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsIncrementalDownload::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsIncrementalDownload::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsIncrementalDownload::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -437,6 +476,12 @@ nsIncrementalDownload::Init(nsIURI* uri, nsIFile* dest, int32_t chunkSize,
   mExtraHeaders = extraHeaders;
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsIncrementalDownload::Init(nsIURI* uri, nsIFile* dest, int32_t chunkSize,
+                            int32_t interval) {
+  return Init(uri, dest, chunkSize, interval, ""_ns);
 }
 
 NS_IMETHODIMP
@@ -478,11 +523,42 @@ nsIncrementalDownload::GetCurrentSize(int64_t* result) {
 }
 
 NS_IMETHODIMP
+nsIncrementalDownload::Start(nsIRequestObserver153* observer,
+                             nsISupports* context) {
+  NS_ENSURE_ARG(observer);
+  NS_ENSURE_FALSE(mIsPending, NS_ERROR_IN_PROGRESS);
+
+  nsresult rv = StartImpl();
+  if (NS_FAILED(rv)) return rv;
+
+  mObserver = observer;
+  mProgressSink = do_QueryInterface(observer);  // ok if null
+
+  mIsPending = true;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsIncrementalDownload::Start(nsIRequestObserver* observer,
                              nsISupports* context) {
   NS_ENSURE_ARG(observer);
   NS_ENSURE_FALSE(mIsPending, NS_ERROR_IN_PROGRESS);
 
+  nsresult rv = StartImpl();
+  if (NS_FAILED(rv)) return rv;
+
+  mObserver52 = observer;
+  mObserverContext = context;
+  mProgressSink = do_QueryInterface(observer);  // ok if null
+  if (!mProgressSink) {
+    mProgressSink52 = do_QueryInterface(observer);
+  }
+
+  mIsPending = true;
+  return NS_OK;
+}
+
+nsresult nsIncrementalDownload::StartImpl() {
   // Observe system shutdown so we can be sure to release any reference held
   // between ourselves and the timer.  We have the observer service hold a weak
   // reference to us, so that we don't have to worry about calling
@@ -493,14 +569,7 @@ nsIncrementalDownload::Start(nsIRequestObserver* observer,
   nsresult rv = ReadCurrentSize();
   if (NS_FAILED(rv)) return rv;
 
-  rv = StartTimer(0);
-  if (NS_FAILED(rv)) return rv;
-
-  mObserver = observer;
-  mProgressSink = do_QueryInterface(observer);  // ok if null
-
-  mIsPending = true;
-  return NS_OK;
+  return StartTimer(0);
 }
 
 // nsIRequestObserver
@@ -680,7 +749,8 @@ nsIncrementalDownload::OnStartRequest(nsIRequest* aRequest) {
     return rv;
   }
 
-  if (nsCOMPtr<nsIThreadRetargetableRequest> rr = do_QueryInterface(aRequest)) {
+  if (nsCOMPtr<nsIThreadRetargetableRequest153> rr =
+          do_QueryInterface(aRequest)) {
     nsCOMPtr<nsIEventTarget> sts =
         do_GetService(NS_STREAMTRANSPORTSERVICE_CONTRACTID);
     RefPtr queue =
@@ -817,7 +887,7 @@ nsIncrementalDownload::GetInterface(const nsIID& iid, void** result) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(mObserver);
+  nsCOMPtr<nsIInterfaceRequestor> ir = do_QueryInterface(Observer());
   if (ir) return ir->GetInterface(iid, result);
 
   return NS_ERROR_NO_INTERFACE;
@@ -888,7 +958,7 @@ nsIncrementalDownload::AsyncOnChannelRedirect(
   mNewRedirectChannel = newChannel;
 
   // Give the observer a chance to see this redirect notification.
-  nsCOMPtr<nsIChannelEventSink> sink = do_GetInterface(mObserver);
+  nsCOMPtr<nsIChannelEventSink> sink = do_GetInterface(Observer());
   if (sink) {
     rv = sink->AsyncOnChannelRedirect(oldChannel, newChannel, flags, this);
     if (NS_FAILED(rv)) {

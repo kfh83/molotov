@@ -33,7 +33,7 @@ function getCacheSession(request) {
           // Get default load context if we can't fetch.
           loadContext = Services.loadContextInfo.default;
         }
-        gCacheSession = cacheService.diskCacheStorage(loadContext);
+        gCacheSession = cacheService.diskCacheStorage153(loadContext);
       }
     } catch (e) {
       gCacheSession = null;
@@ -65,8 +65,8 @@ function buildResponseCacheObject(cacheEntry) {
   if (cacheEntry.expirationTime) {
     cacheObject.expirationTime = cacheEntry.expirationTime;
   }
-  if (cacheEntry.fetchCount) {
-    cacheObject.fetchCount = cacheEntry.fetchCount;
+  if (cacheEntry.fetchCount153) {
+    cacheObject.fetchCount = cacheEntry.fetchCount153;
   }
   if (cacheEntry.lastFetched) {
     cacheObject.lastFetched = cacheEntry.lastFetched;
@@ -97,7 +97,7 @@ export function getResponseCacheObject(request) {
   }
 
   return new Promise(resolve => {
-    cacheSession.asyncOpenURI(
+    cacheSession.asyncOpenURI153(
       request.URI,
       "",
       Ci.nsICacheStorage.OPEN_SECRETLY,

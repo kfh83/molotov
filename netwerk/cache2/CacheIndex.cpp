@@ -1269,7 +1269,7 @@ nsresult CacheIndex::GetEntryForEviction(EvictionSortedSnapshot& aSnapshot,
 
   int32_t mediaUsage =
       round(static_cast<double>(index->mIndexStats.SizeByType(
-                nsICacheEntry::CONTENT_TYPE_MEDIA)) *
+                nsICacheEntry153::CONTENT_TYPE_MEDIA)) *
             100.0 / static_cast<double>(index->mIndexStats.Size()));
   int32_t mediaUsageLimit =
       StaticPrefs::browser_cache_disk_content_type_media_limit();
@@ -1303,11 +1303,11 @@ nsresult CacheIndex::GetEntryForEviction(EvictionSortedSnapshot& aSnapshot,
 
     uint32_t type = CacheIndexEntry::GetContentType(rec);
 
-    if (evictMedia && type != nsICacheEntry::CONTENT_TYPE_MEDIA) {
+    if (evictMedia && type != nsICacheEntry153::CONTENT_TYPE_MEDIA) {
       continue;
     }
 
-    if (type == nsICacheEntry::CONTENT_TYPE_DICTIONARY) {
+    if (type == nsICacheEntry153::CONTENT_TYPE_DICTIONARY) {
       // Let them be removed by becoming empty and removing themselves
       continue;
     }
@@ -2748,12 +2748,12 @@ nsresult CacheIndex::InitEntryFromDiskData(CacheIndexEntry* aEntry,
       toUint16(aMetaData->GetElement("net-response-time-onstop")));
 
   const char* contentTypeStr = aMetaData->GetElement("ctid");
-  uint8_t contentType = nsICacheEntry::CONTENT_TYPE_UNKNOWN;
+  uint8_t contentType = nsICacheEntry153::CONTENT_TYPE_UNKNOWN;
   if (contentTypeStr) {
     int64_t n64 = nsDependentCString(contentTypeStr).ToInteger64(&rv);
-    if (NS_FAILED(rv) || n64 < nsICacheEntry::CONTENT_TYPE_UNKNOWN ||
-        n64 >= nsICacheEntry::CONTENT_TYPE_LAST) {
-      n64 = nsICacheEntry::CONTENT_TYPE_UNKNOWN;
+    if (NS_FAILED(rv) || n64 < nsICacheEntry153::CONTENT_TYPE_UNKNOWN ||
+        n64 >= nsICacheEntry153::CONTENT_TYPE_LAST) {
+      n64 = nsICacheEntry153::CONTENT_TYPE_UNKNOWN;
     }
     contentType = n64;
   }
@@ -3865,11 +3865,11 @@ void CacheIndex::UpdateTotalBytesWritten(uint32_t aBytesWritten) {
 
 void CacheIndex::DoTelemetryReport() {
   static const nsLiteralCString
-      contentTypeNames[nsICacheEntry::CONTENT_TYPE_LAST] = {
+      contentTypeNames[nsICacheEntry153::CONTENT_TYPE_LAST] = {
           "UNKNOWN"_ns, "OTHER"_ns,      "JAVASCRIPT"_ns, "IMAGE"_ns,
           "MEDIA"_ns,   "STYLESHEET"_ns, "WASM"_ns,       "DICTIONARY"_ns};
 
-  for (uint32_t i = 0; i < nsICacheEntry::CONTENT_TYPE_LAST; ++i) {
+  for (uint32_t i = 0; i < nsICacheEntry153::CONTENT_TYPE_LAST; ++i) {
     if (mIndexStats.Size() > 0) {
       glean::network::cache_size_share.Get(contentTypeNames[i])
           .AccumulateSingleSample(

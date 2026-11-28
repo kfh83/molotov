@@ -7,6 +7,7 @@
 interface nsIInputStream;
 interface nsISerialEventTarget;
 interface nsIStreamListener;
+interface nsIStreamListener153;
 
 /**
  * nsIInputStreamPump
@@ -34,6 +35,60 @@ interface nsIInputStreamPump : nsIRequest
      *        then it will be QI'd to nsIAsyncInputStream.  if the QI succeeds
      *        then the stream will be read directly.  otherwise, it will be read
      *        on a background thread using the stream transport service.
+     * @param aStreamPos
+     *        specifies the stream offset from which to start reading.  the
+     *        offset value is absolute.  pass -1 to specify the current offset.
+     *        NOTE: this parameter is ignored if the underlying stream does not
+     *        implement nsISeekableStream.
+     * @param aStreamLen
+     *        specifies how much data to read from the stream.  pass -1 to read
+     *        all data available in the stream.
+     * @param aSegmentSize
+     *        if the stream transport service is used, then this parameter
+     *        specifies the segment size for the stream transport's buffer.
+     *        pass 0 to specify the default value.
+     * @param aSegmentCount
+     *        if the stream transport service is used, then this parameter
+     *        specifies the segment count for the stream transport's buffer.
+     *        pass 0 to specify the default value.
+     * @param aCloseWhenDone
+     *        if true, the input stream will be closed after it has been read.
+     */
+    void init(in nsIInputStream aStream,
+              in long long      aStreamPos,
+              in long long      aStreamLen,
+              in unsigned long  aSegmentSize,
+              in unsigned long  aSegmentCount,
+              in boolean        aCloseWhenDone);
+
+    /**
+     * asyncRead causes the input stream to be read in chunks and delivered
+     * asynchronously to the listener via OnDataAvailable.
+     *
+     * @param aListener
+     *        receives notifications.
+     * @param aListenerContext
+     *        passed to listener methods.
+     */
+    void asyncRead(in nsIStreamListener aListener,
+                   in nsISupports       aListenerContext);
+};
+
+/**
+ * nsIInputStreamPump as later versions declare it, without stream offsets or
+ * listener context, with an event target and reset.
+ */
+[scriptable, uuid(cf651ef5-6e11-40bf-9350-8439abbe0e54)]
+interface nsIInputStreamPump153 : nsIRequest153
+{
+    /**
+     * Initialize the input stream pump.
+     *
+     * @param aStream
+     *        contains the data to be read.  if the input stream is non-blocking,
+     *        then it will be QI'd to nsIAsyncInputStream.  if the QI succeeds
+     *        then the stream will be read directly.  otherwise, it will be read
+     *        on a background thread using the stream transport service.
      * @param aSegmentSize
      *        if the stream transport service is used, then this parameter
      *        specifies the segment size for the stream transport's buffer.
@@ -47,11 +102,12 @@ interface nsIInputStreamPump : nsIRequest
      * @param aMainThreadTarget
      *        a labeled main therad event target.
      */
-    void init(in nsIInputStream aStream,
-              in unsigned long  aSegmentSize,
-              in unsigned long  aSegmentCount,
-              in boolean        aCloseWhenDone,
-              [optional] in nsISerialEventTarget aMainThreadTarget);
+    [binaryname(Init)]
+    void init153(in nsIInputStream aStream,
+                 in unsigned long  aSegmentSize,
+                 in unsigned long  aSegmentCount,
+                 in boolean        aCloseWhenDone,
+                 [optional] in nsISerialEventTarget aMainThreadTarget);
 
     // Resets the inputstream and listener
     void reset();
@@ -62,8 +118,7 @@ interface nsIInputStreamPump : nsIRequest
      *
      * @param aListener
      *        receives notifications.
-     * @param aListenerContext
-     *        passed to listener methods.
      */
-    void asyncRead(in nsIStreamListener aListener);
+    [binaryname(AsyncRead)]
+    void asyncRead153(in nsIStreamListener153 aListener);
 };

@@ -270,7 +270,9 @@ nsUrlClassifierUtils::GetKeyForURI(nsIURI* uri, nsACString& _retval) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsAutoCString path;
-  rv = innerURI->GetPathQueryRef(path);
+  nsCOMPtr<nsIURI153> innerURI153 = do_QueryInterface(innerURI);
+  NS_ENSURE_TRUE(innerURI153, NS_ERROR_UNEXPECTED);
+  rv = innerURI153->GetPathQueryRef(path);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Strip fragment and query because canonicalization only applies to path
@@ -292,7 +294,7 @@ nsUrlClassifierUtils::GetKeyForURI(nsIURI* uri, nsACString& _retval) {
 
   if (query != kNotFound) {
     nsAutoCString query;
-    rv = innerURI->GetQuery(query);
+    rv = innerURI153->GetQuery(query);
     NS_ENSURE_SUCCESS(rv, rv);
 
     // We have to canonicalize the query too based on
@@ -745,7 +747,7 @@ static nsresult AddThreatSourceFromChannel(ThreatHit& aHit,
   NS_ENSURE_SUCCESS(rv, rv);
   matchingSource->set_url(spec.get());
 
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(aChannel);
   if (httpChannel) {
     nsCOMPtr<nsIReferrerInfo> referrerInfo = httpChannel->GetReferrerInfo();
     if (referrerInfo) {
@@ -845,9 +847,9 @@ static nsresult AddTabThreatSources(ThreatHit& aHit, nsIChannel* aChannel) {
   bool isTopUri = false;
   rv = topUri->Equals(uri, &isTopUri);
   if (NS_SUCCEEDED(rv) && !isTopUri) {
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
-    if (loadInfo->RedirectChain().Length()) {
-      AddThreatSourceFromRedirectEntry(aHit, loadInfo->RedirectChain()[0],
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
+    if (loadInfo->RedirectChain153().Length()) {
+      AddThreatSourceFromRedirectEntry(aHit, loadInfo->RedirectChain153()[0],
                                        ThreatHit_ThreatSourceType_TAB_RESOURCE);
     }
   }
@@ -858,11 +860,11 @@ static nsresult AddTabThreatSources(ThreatHit& aHit, nsIChannel* aChannel) {
   (void)NS_WARN_IF(NS_FAILED(rv));
 
   // Set tab_redirect threat sources if there's any
-  nsCOMPtr<nsILoadInfo> topLoadInfo = topChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> topLoadInfo = NS_ChannelLoadInfo(topChannel);
   nsIRedirectHistoryEntry* redirectEntry;
-  size_t length = topLoadInfo->RedirectChain().Length();
+  size_t length = topLoadInfo->RedirectChain153().Length();
   for (size_t i = 0; i < length; i++) {
-    redirectEntry = topLoadInfo->RedirectChain()[i];
+    redirectEntry = topLoadInfo->RedirectChain153()[i];
     AddThreatSourceFromRedirectEntry(aHit, redirectEntry,
                                      ThreatHit_ThreatSourceType_TAB_REDIRECT);
   }

@@ -31,7 +31,7 @@ class nsIAsyncVerifyRedirectCallback;
 class nsIDashboardEventNotifier;
 class nsIEventTarget;
 class nsIHttpChannel153;
-class nsIRandomGenerator;
+class nsIRandomGenerator153;
 class nsISocketTransport153;
 class nsIURI;
 
@@ -238,7 +238,7 @@ class WebSocketChannel : public BaseWebSocketChannel,
   // Mainthread only
   nsCOMPtr<nsIAsyncVerifyRedirectCallback> mRedirectCallback;
   // Set on Mainthread during AsyncOpen, used on IO thread and Mainthread
-  nsCOMPtr<nsIRandomGenerator> mRandomGenerator;
+  nsCOMPtr<nsIRandomGenerator153> mRandomGenerator;
 
   nsCString mHashedSecret;  // MainThread only
 

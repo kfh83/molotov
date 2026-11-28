@@ -642,7 +642,8 @@ static nsresult AppendImagePromise(nsITransferable* aTransferable,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIMIMEService> mimeService = do_GetService("@mozilla.org/mime;1");
+  nsCOMPtr<nsIMIMEService153> mimeService =
+      do_GetService("@mozilla.org/mime;1");
   if (NS_WARN_IF(!mimeService)) {
     return NS_ERROR_FAILURE;
   }
@@ -669,7 +670,8 @@ static nsresult AppendImagePromise(nsITransferable* aTransferable,
 
   nsAutoString validFileName = NS_ConvertUTF8toUTF16(fileName);
   mimeService->ValidateFileNameForSaving(
-      validFileName, mimeType, nsIMIMEService::VALIDATE_DEFAULT, validFileName);
+      validFileName, mimeType, nsIMIMEService153::VALIDATE_DEFAULT,
+      validFileName);
 
   rv = AppendString(aTransferable, imageSourceString, kFilePromiseURLMime);
   NS_ENSURE_SUCCESS(rv, rv);

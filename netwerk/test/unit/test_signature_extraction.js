@@ -157,8 +157,10 @@ add_task(async function test_signature() {
   await completionPromise;
 
   // There's only one Array of certs(raw bytes) in the signature array.
-  Assert.equal(1, saver.signatureInfo.length);
-  let certLists = saver.signatureInfo;
+  let certLists = saver.QueryInterface(
+    Ci.nsIBackgroundFileSaver153
+  ).signatureInfo153;
+  Assert.equal(1, certLists.length);
   Assert.strictEqual(certLists.length, 1);
 
   // Check that it has 3 certs(raw bytes).

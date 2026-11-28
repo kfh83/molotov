@@ -138,7 +138,12 @@ NS_IMETHODIMP RemoteHandlerApp::LaunchWithURI(
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-NS_IMPL_ISUPPORTS(RemoteHandlerApp, nsIHandlerApp)
+NS_IMETHODIMP RemoteHandlerApp::LaunchWithURI(
+    nsIURI* aURI, nsIInterfaceRequestor* aWindowContext) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMPL_ISUPPORTS(RemoteHandlerApp, nsIHandlerApp, nsIHandlerApp153)
 
 static inline void CopyHandlerInfoTonsIHandlerInfo(
     const HandlerInfo& info, nsIHandlerInfo* aHandlerInfo) {

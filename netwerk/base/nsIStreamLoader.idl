@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "nsIStreamListener.idl"
 #include "nsIThreadRetargetableStreamListener.idl"
 
 interface nsIRequest;
@@ -49,7 +50,7 @@ interface nsIStreamLoaderObserver : nsISupports
  * XXX define behaviour for sizes >4 GB
  */
 [scriptable, uuid(323bcff1-7513-4e1f-a541-1c9213c2ed1b)]
-interface nsIStreamLoader : nsIThreadRetargetableStreamListener
+interface nsIStreamLoader : nsIStreamListener
 {
     /**
      * Initialize this stream loader, and start loading the data.
@@ -62,6 +63,38 @@ interface nsIStreamLoader : nsIThreadRetargetableStreamListener
      */
     void init(in nsIStreamLoaderObserver aStreamObserver,
               [optional] in nsIRequestObserver aRequestObserver);
+
+    /**
+     * Gets the number of bytes read so far.
+     */
+    readonly attribute unsigned long numBytesRead;
+
+    /**
+     * Gets the request that loaded this file.
+     * null after the request has finished loading.
+     */
+    readonly attribute nsIRequest request;
+};
+
+/**
+ * nsIStreamLoader as later versions declare it, deriving from
+ * nsIThreadRetargetableStreamListener153.
+ */
+[scriptable, uuid(8d710609-9730-4f5a-bfbf-69d07d598b00)]
+interface nsIStreamLoader153 : nsIThreadRetargetableStreamListener153
+{
+    /**
+     * Initialize this stream loader, and start loading the data.
+     *
+     * @param aStreamObserver
+     *        An observer that will be notified when the data is complete.
+     * @param aRequestObserver
+     *        An optional observer that will be notified when the request
+     *        has started or stopped.
+     */
+    [binaryname(Init)]
+    void init153(in nsIStreamLoaderObserver aStreamObserver,
+                 [optional] in nsIRequestObserver153 aRequestObserver);
 
     /**
      * Gets the number of bytes read so far.

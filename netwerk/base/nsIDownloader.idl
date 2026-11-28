@@ -45,6 +45,23 @@ interface nsIDownloadObserver : nsISupports
      */
     void onDownloadComplete(in nsIDownloader downloader,
                             in nsIRequest    request,
+                            in nsISupports   ctxt,
                             in nsresult      status,
                             in nsIFile       result);
+};
+
+/**
+ * nsIDownloadObserver as later versions declare it, without the context.
+ */
+[scriptable, uuid(68b7c08a-6eec-4793-8c64-ab9ed3069ab4)]
+interface nsIDownloadObserver153 : nsISupports
+{
+    /**
+     * Called to signal a download that has completed.
+     */
+    [binaryname(OnDownloadComplete)]
+    void onDownloadComplete153(in nsIDownloader downloader,
+                               in nsIRequest    request,
+                               in nsresult      status,
+                               in nsIFile       result);
 };

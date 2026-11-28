@@ -17,6 +17,17 @@ interface nsICacheTesting : nsISupports
   void suspendCacheIOThread(in uint32_t aLevel);
   void resumeCacheIOThread();
   void flush(in nsIObserver aObserver);
+};
+
+/**
+ * The later (153) declaration of nsICacheTesting.
+ */
+[scriptable, builtinclass, uuid(0cce8bc1-249f-4a1a-86fa-3623a8683336)]
+interface nsICacheTesting153 : nsISupports
+{
+  void suspendCacheIOThread(in uint32_t aLevel);
+  void resumeCacheIOThread();
+  void flush(in nsIObserver aObserver);
   /**
    * Clear the in-memory DictionaryCache but keep disk data intact.
    * This forces dictionary entries to be reloaded from disk on next access.

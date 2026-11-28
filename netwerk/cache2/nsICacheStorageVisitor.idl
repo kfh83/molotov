@@ -23,6 +23,34 @@ interface nsICacheStorageVisitor : nsISupports
   void onCacheEntryInfo(in nsIURI aURI,
                         in ACString aIdEnhance,
                         in int64_t aDataSize,
+                        in long aFetchCount,
+                        in uint32_t aLastModifiedTime,
+                        in uint32_t aExpirationTime,
+                        in boolean aPinned);
+
+  /**
+   */
+  void onCacheEntryVisitCompleted();
+};
+
+/**
+ * The later (153) declaration of nsICacheStorageVisitor.
+ */
+[scriptable, uuid(ee2e959e-edc6-4581-9416-28414ee6a3d9)]
+interface nsICacheStorageVisitor153 : nsISupports
+{
+  /**
+   */
+  void onCacheStorageInfo(in uint32_t aEntryCount,
+                          in uint64_t aConsumption,
+                          in uint64_t aCapacity,
+                          in nsIFile aDiskDirectory);
+
+  /**
+   */
+  void onCacheEntryInfo(in nsIURI aURI,
+                        in ACString aIdEnhance,
+                        in int64_t aDataSize,
                         in int64_t aAltDataSize,
                         in uint32_t aFetchCount,
                         in uint32_t aLastModifiedTime,

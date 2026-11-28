@@ -192,12 +192,14 @@ namespace widget {
   mozilla::widget::WinUtils::Log("%s hr=%X", __FUNCTION__, hr)
 
 #ifdef MOZ_PLACES
-class myDownloadObserver final : public nsIDownloadObserver {
+class myDownloadObserver final : public nsIDownloadObserver,
+                                 public nsIDownloadObserver153 {
   ~myDownloadObserver() {}
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIDOWNLOADOBSERVER
+  NS_DECL_NSIDOWNLOADOBSERVER153
 };
 #endif
 

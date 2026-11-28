@@ -26,7 +26,7 @@ LazyLogModule gChannelClassifierLogLeak("nsChannelClassifierLeak");
 
 /* static */
 bool UrlClassifierCommon::AddonMayLoad(nsIChannel* aChannel, nsIURI* aURI) {
-  nsCOMPtr<nsILoadInfo> channelLoadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> channelLoadInfo = NS_ChannelLoadInfo(aChannel);
   // loadingPrincipal is used here to ensure we are loading into an
   // addon principal.  This allows an addon, with explicit permission, to
   // call out to API endpoints that may otherwise get blocked.
@@ -59,7 +59,7 @@ bool UrlClassifierCommon::ShouldEnableProtectionForChannel(
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   MOZ_ASSERT(loadInfo);
 
   auto policyType = loadInfo->GetExternalContentPolicyType();
@@ -84,7 +84,7 @@ nsresult UrlClassifierCommon::GetTopWindowURI(nsIChannel* aChannel,
   MOZ_ASSERT(XRE_IsParentProcess());
   MOZ_ASSERT(aChannel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   MOZ_ASSERT(loadInfo);
 
   RefPtr<dom::BrowsingContext> browsingContext;
@@ -128,7 +128,7 @@ nsresult UrlClassifierCommon::CreatePairwiseEntityListURI(nsIChannel* aChannel,
   if (NS_FAILED(rv) || !topWinURI) {
     // SharedWorker and ServiceWorker don't have an associated window, use
     // client's URI instead.
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     MOZ_ASSERT(loadInfo);
 
     Maybe<dom::ClientInfo> clientInfo = loadInfo->GetClientInfo();
@@ -242,7 +242,7 @@ nsresult UrlClassifierCommon::SetTrackingInfo(
     classifiedChannel->SetMatchedTrackingInfo(aLists, aFullHashes);
   }
 
-  nsCOMPtr<nsIParentChannel> parentChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel;
   NS_QueryNotificationCallbacks(aChannel, parentChannel);
   if (parentChannel) {
     // This channel is a parent-process proxy for a child process request.

@@ -22,7 +22,7 @@ use moz_task::Task;
 use nserror::nsresult;
 use nsstring::nsCString;
 use xpcom::{
-    interfaces::{nsIBitsNewRequestCallback, nsIRequestObserver, nsISupports},
+    interfaces::{nsIBitsNewRequestCallback, nsIRequestObserver153, nsISupports},
     RefPtr, ThreadBoundRefPtr,
 };
 
@@ -35,7 +35,7 @@ type DoneFn<D, S> = fn(
     S,
     &ClientInitData,
     &BitsService,
-    &nsIRequestObserver,
+    &nsIRequestObserver153,
     Option<&nsISupports>,
 ) -> Result<RefPtr<BitsRequest>, BitsTaskError>;
 
@@ -46,7 +46,7 @@ pub struct ServiceTask<D, S> {
     run_fn: RunFn<D, S>,
     done_fn: DoneFn<D, S>,
     bits_service: AtomicCell<Option<ThreadBoundRefPtr<BitsService>>>,
-    observer: AtomicCell<Option<ThreadBoundRefPtr<nsIRequestObserver>>>,
+    observer: AtomicCell<Option<ThreadBoundRefPtr<nsIRequestObserver153>>>,
     context: AtomicCell<Option<ThreadBoundRefPtr<nsISupports>>>,
     callback: AtomicCell<Option<ThreadBoundRefPtr<nsIBitsNewRequestCallback>>>,
     result: AtomicCell<Option<Result<S, BitsTaskError>>>,
@@ -64,7 +64,7 @@ where
         run_fn: RunFn<D, S>,
         done_fn: DoneFn<D, S>,
         bits_service: RefPtr<BitsService>,
-        observer: RefPtr<nsIRequestObserver>,
+        observer: RefPtr<nsIRequestObserver153>,
         context: Option<RefPtr<nsISupports>>,
         callback: RefPtr<nsIBitsNewRequestCallback>,
     ) -> ServiceTask<D, S> {
@@ -196,7 +196,7 @@ impl StartDownloadTask {
         update_interval_ms: u32,
         custom_headers: nsCString,
         bits_service: RefPtr<BitsService>,
-        observer: RefPtr<nsIRequestObserver>,
+        observer: RefPtr<nsIRequestObserver153>,
         context: Option<RefPtr<nsISupports>>,
         callback: RefPtr<nsIBitsNewRequestCallback>,
     ) -> StartDownloadTask {
@@ -249,7 +249,7 @@ impl StartDownloadTask {
         success: StartDownloadSuccess,
         client_init_data: &ClientInitData,
         bits_service: &BitsService,
-        observer: &nsIRequestObserver,
+        observer: &nsIRequestObserver153,
         maybe_context: Option<&nsISupports>,
     ) -> Result<RefPtr<BitsRequest>, BitsTaskError> {
         BitsRequest::new(
@@ -287,7 +287,7 @@ impl MonitorDownloadTask {
         guid: Guid,
         update_interval_ms: u32,
         bits_service: RefPtr<BitsService>,
-        observer: RefPtr<nsIRequestObserver>,
+        observer: RefPtr<nsIRequestObserver153>,
         context: Option<RefPtr<nsISupports>>,
         callback: RefPtr<nsIBitsNewRequestCallback>,
     ) -> MonitorDownloadTask {
@@ -322,7 +322,7 @@ impl MonitorDownloadTask {
         monitor_client: BitsMonitorClient,
         client_init_data: &ClientInitData,
         bits_service: &BitsService,
-        observer: &nsIRequestObserver,
+        observer: &nsIRequestObserver153,
         maybe_context: Option<&nsISupports>,
     ) -> Result<RefPtr<BitsRequest>, BitsTaskError> {
         BitsRequest::new(

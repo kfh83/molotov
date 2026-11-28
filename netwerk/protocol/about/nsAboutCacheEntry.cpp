@@ -82,9 +82,10 @@ static void HexDump(uint32_t* state, const char* buf, int32_t n,
 // nsAboutCacheEntry::nsISupports
 
 NS_IMPL_ISUPPORTS(nsAboutCacheEntry, nsIAboutModule, nsIAboutModule153)
-NS_IMPL_ISUPPORTS(nsAboutCacheEntry::Channel, nsICacheEntryOpenCallback,
-                  nsICacheEntryMetaDataVisitor, nsIStreamListener, nsIRequest,
-                  nsIChannel)
+NS_IMPL_ISUPPORTS(nsAboutCacheEntry::Channel, nsICacheEntryOpenCallback153,
+                  nsICacheEntryMetaDataVisitor, nsIStreamListener153,
+                  nsIStreamListener, nsIRequestObserver153, nsIRequestObserver,
+                  nsIRequest, nsIRequest153, nsIChannel, nsIChannel153)
 
 //-----------------------------------------------------------------------------
 // nsAboutCacheEntry::nsIAboutModule
@@ -126,9 +127,12 @@ nsresult nsAboutCacheEntry::Channel::Init(nsIURI* uri, nsILoadInfo* aLoadInfo) {
   rv = GetContentStream(uri, getter_AddRefs(stream));
   if (NS_FAILED(rv)) return rv;
 
-  rv = NS_NewInputStreamChannelInternal(getter_AddRefs(mChannel), uri,
+  nsCOMPtr<nsIChannel> channel;
+  rv = NS_NewInputStreamChannelInternal(getter_AddRefs(channel), uri,
                                         stream.forget(), "text/html"_ns,
                                         "utf-8"_ns, aLoadInfo);
+  if (NS_FAILED(rv)) return rv;
+  mChannel = do_QueryInterface(channel, &rv);
   if (NS_FAILED(rv)) return rv;
 
   return NS_OK;
@@ -184,7 +188,7 @@ nsresult nsAboutCacheEntry::Channel::OpenCacheEntry(nsIURI* uri) {
 nsresult nsAboutCacheEntry::Channel::OpenCacheEntry() {
   nsresult rv;
 
-  nsCOMPtr<nsICacheStorage> storage;
+  nsCOMPtr<nsICacheStorage153> storage;
   rv = nsAboutCache::GetStorage(mStorageName, mLoadInfo,
                                 getter_AddRefs(storage));
   if (NS_FAILED(rv)) return rv;
@@ -209,7 +213,9 @@ nsresult nsAboutCacheEntry::Channel::ParseURI(nsIURI* uri,
   nsresult rv;
 
   nsAutoCString path;
-  rv = uri->GetPathQueryRef(path);
+  nsCOMPtr<nsIURI153> uri153 = do_QueryInterface(uri, &rv);
+  if (NS_FAILED(rv)) return rv;
+  rv = uri153->GetPathQueryRef(path);
   if (NS_FAILED(rv)) return rv;
 
   nsACString::const_iterator keyBegin, keyEnd, valBegin, begin, end;
@@ -266,14 +272,14 @@ nsresult nsAboutCacheEntry::Channel::ParseURI(nsIURI* uri,
 //-----------------------------------------------------------------------------
 
 NS_IMETHODIMP
-nsAboutCacheEntry::Channel::OnCacheEntryCheck(nsICacheEntry* aEntry,
+nsAboutCacheEntry::Channel::OnCacheEntryCheck(nsICacheEntry153* aEntry,
                                               uint32_t* result) {
   *result = nsICacheEntryOpenCallback::ENTRY_WANTED;
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsAboutCacheEntry::Channel::OnCacheEntryAvailable(nsICacheEntry* entry,
+nsAboutCacheEntry::Channel::OnCacheEntryAvailable(nsICacheEntry153* entry,
                                                   bool isNew, nsresult status) {
   nsresult rv;
 
@@ -313,7 +319,7 @@ nsAboutCacheEntry::Channel::OnCacheEntryAvailable(nsICacheEntry* entry,
   PR_END_MACRO
 
 nsresult nsAboutCacheEntry::Channel::WriteCacheEntryDescription(
-    nsICacheEntry* entry) {
+    nsICacheEntry153* entry) {
   nsresult rv;
   // This method appears to run in a situation where the run-time stack
   // should have plenty of space, so allocating a large string on the
@@ -342,7 +348,7 @@ nsresult nsAboutCacheEntry::Channel::WriteCacheEntryDescription(
   // javascript: and data: URLs should not be linkified
   // since clicking them can cause scripts to run - bug 162584
   if (NS_SUCCEEDED(rv) &&
-      !(uri->SchemeIs("javascript") || uri->SchemeIs("data"))) {
+      !(NS_URISchemeIs(uri, "javascript") || NS_URISchemeIs(uri, "data"))) {
     buffer.AppendLiteral("<a href=\"");
     buffer.Append(escapedStr);
     buffer.AppendLiteral("\">");

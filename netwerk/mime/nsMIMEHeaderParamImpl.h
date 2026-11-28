@@ -6,10 +6,14 @@
 #define _nsmimeheaderparamimpl_h_
 #include "nsIMIMEHeaderParam.h"
 
-class nsMIMEHeaderParamImpl : public nsIMIMEHeaderParam {
+class nsMIMEHeaderParamImpl : public nsIMIMEHeaderParam,
+                              public nsIMIMEHeaderParam153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIMIMEHEADERPARAM
+  NS_DECL_NSIMIMEHEADERPARAM153
+  NS_IMETHOD GetParameterInternal(const char* aHeaderVal,
+                                  const char* aParamName, char** aCharset,
+                                  char** aLang, char** aResult) override;
 
   nsMIMEHeaderParamImpl() = default;
 

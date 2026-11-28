@@ -23,7 +23,8 @@ using namespace mozilla;
  * Currently only the deflate compression method is supported.
  * The CRC checksum for the entry's data is also generated here.
  */
-NS_IMPL_ISUPPORTS(nsZipDataStream, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsZipDataStream, nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver)
 
 nsresult nsZipDataStream::Init(nsZipWriter* aWriter, nsIOutputStream* aStream,
                                nsZipHeader* aHeader, int32_t aCompression) {
@@ -38,7 +39,7 @@ nsresult nsZipDataStream::Init(nsZipWriter* aWriter, nsIOutputStream* aStream,
 
   if (aCompression > 0) {
     mHeader->mMethod = ZIP_METHOD_DEFLATE;
-    nsCOMPtr<nsIStreamConverter> converter =
+    nsCOMPtr<nsIStreamConverter153> converter =
         new nsDeflateConverter(aCompression);
     NS_ENSURE_TRUE(converter, NS_ERROR_OUT_OF_MEMORY);
 
@@ -72,7 +73,7 @@ NS_IMETHODIMP nsZipDataStream::OnDataAvailable(nsIRequest* aRequest,
 NS_IMETHODIMP nsZipDataStream::OnStartRequest(nsIRequest* aRequest) {
   if (!mOutput) return NS_ERROR_NOT_INITIALIZED;
 
-  nsCOMPtr<nsIStreamListener> output = mOutput;
+  nsCOMPtr<nsIStreamListener153> output = mOutput;
   return output->OnStartRequest(aRequest);
 }
 
@@ -80,7 +81,7 @@ NS_IMETHODIMP nsZipDataStream::OnStopRequest(nsIRequest* aRequest,
                                              nsresult aStatusCode) {
   if (!mOutput) return NS_ERROR_NOT_INITIALIZED;
 
-  nsCOMPtr<nsIStreamListener> output = mOutput;
+  nsCOMPtr<nsIStreamListener153> output = mOutput;
   nsresult rv = output->OnStopRequest(aRequest, aStatusCode);
   mOutput = nullptr;
   if (NS_FAILED(rv)) {
@@ -122,7 +123,7 @@ nsresult nsZipDataStream::ProcessData(nsIRequest* aRequest,
       getter_AddRefs(stream), Span(aBuffer, aCount), NS_ASSIGNMENT_DEPEND);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIStreamListener> output = mOutput;
+  nsCOMPtr<nsIStreamListener153> output = mOutput;
   rv = output->OnDataAvailable(aRequest, stream, aOffset, aCount);
   mHeader->mUSize += aCount;
 

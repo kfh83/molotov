@@ -5,7 +5,7 @@
 #include "nsIMIMEInfo.idl"
 
 [scriptable, uuid(7111f769-53ec-41fd-b314-613661d5b6ba)]
-interface nsISharingHandlerApp : nsIHandlerApp
+interface nsISharingHandlerApp : nsIHandlerApp153
 {
   void share(in AString data, [optional] in AString title);
 };

@@ -20,6 +20,7 @@ class IPCURLClassifierFeature;
 // URLClassifierParent
 
 class URLClassifierParent : public nsIURIClassifierCallback,
+                            public nsIURIClassifierCallback153,
                             public PURLClassifierParent {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
@@ -27,7 +28,11 @@ class URLClassifierParent : public nsIURIClassifierCallback,
   mozilla::ipc::IPCResult StartClassify(nsIPrincipal* aPrincipal,
                                         bool* aSuccess);
 
-  // nsIURIClassifierCallback.
+  NS_IMETHOD OnClassifyComplete(nsresult aErrorCode) override {
+    return OnClassifyComplete(aErrorCode, ""_ns, ""_ns, ""_ns);
+  }
+
+  // nsIURIClassifierCallback153.
   NS_IMETHOD OnClassifyComplete(nsresult aErrorCode, const nsACString& aList,
                                 const nsACString& aProvider,
                                 const nsACString& aFullHash) override {

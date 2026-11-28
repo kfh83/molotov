@@ -7,6 +7,7 @@
 
 #include "nsIStreamConverter.h"
 #include "nsIThreadRetargetableStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIContentSniffer.h"
 #include "mozilla/Mutex.h"
 #include "mozilla/Atomics.h"
@@ -21,27 +22,32 @@
    0x11d3,                                    \
    {0x9b, 0x22, 0x00, 0x80, 0xc7, 0xcb, 0x10, 0x80}}
 
-class nsUnknownDecoder : public nsIStreamConverter, public nsIContentSniffer {
+class nsUnknownDecoder : public nsIStreamConverter153,
+                         public nsIStreamConverter,
+                         public nsIThreadRetargetableStreamListener,
+                         public nsIContentSniffer {
  public:
   // nsISupports methods
   NS_DECL_ISUPPORTS
 
   // nsIStreamConverter methods
-  NS_DECL_NSISTREAMCONVERTER
+  NS_DECL_NSISTREAMCONVERTER153
+  NS_DECL_NSISTREAMCONVERTER_52_ADAPTER
 
   // nsIStreamListener methods
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSISTREAMLISTENER153
 
   // nsIRequestObserver methods
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   // nsIContentSniffer methods
   NS_DECL_NSICONTENTSNIFFER
 
   // nsIThreadRetargetableStreamListener methods
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
-  explicit nsUnknownDecoder(nsIStreamListener* aListener = nullptr);
+  explicit nsUnknownDecoder(nsIStreamListener153* aListener = nullptr);
 
  protected:
   virtual ~nsUnknownDecoder();
@@ -49,13 +55,15 @@ class nsUnknownDecoder : public nsIStreamConverter, public nsIContentSniffer {
   virtual void DetermineContentType(nsIRequest* aRequest);
   nsresult FireListenerNotifications(nsIRequest* request, nsISupports* aCtxt);
 
-  class ConvertedStreamListener : public nsIStreamListener {
+  class ConvertedStreamListener : public nsIStreamListener153,
+                                  public nsIStreamListener {
    public:
     explicit ConvertedStreamListener(nsUnknownDecoder* aDecoder);
 
     NS_DECL_ISUPPORTS
-    NS_DECL_NSIREQUESTOBSERVER
-    NS_DECL_NSISTREAMLISTENER
+    NS_DECL_NSIREQUESTOBSERVER153
+    NS_DECL_NSISTREAMLISTENER153
+    NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
    private:
     virtual ~ConvertedStreamListener() = default;
@@ -67,7 +75,7 @@ class nsUnknownDecoder : public nsIStreamConverter, public nsIContentSniffer {
   };
 
  protected:
-  nsCOMPtr<nsIStreamListener> mNextListener MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIStreamListener153> mNextListener MOZ_GUARDED_BY(mMutex);
 
   // Various sniffer functions.  Returning true means that a type
   // was determined; false means no luck.

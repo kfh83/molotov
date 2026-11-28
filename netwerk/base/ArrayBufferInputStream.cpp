@@ -14,7 +14,15 @@
 using mozilla::dom::RootingCx;
 
 NS_IMPL_ISUPPORTS(ArrayBufferInputStream, nsIArrayBufferInputStream,
-                  nsIInputStream, nsIInputStream153);
+                  nsIArrayBufferInputStream153, nsIInputStream,
+                  nsIInputStream153);
+
+NS_IMETHODIMP
+ArrayBufferInputStream::SetData(JS::Handle<JS::Value> aBuffer,
+                                uint32_t aByteOffset, uint32_t aLength,
+                                JSContext* aCx) {
+  return SetDataFromJS(aBuffer, aByteOffset, aLength);
+}
 
 NS_IMETHODIMP
 ArrayBufferInputStream::SetDataFromJS(JS::Handle<JS::Value> aBuffer,

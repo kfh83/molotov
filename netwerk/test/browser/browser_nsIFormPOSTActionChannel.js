@@ -123,7 +123,7 @@ document.getElementById('form').submit();
         bstream.setInputStream(this._uploadStream);
         postData = bstream.readBytes(bstream.available());
 
-        if (this._uploadStream instanceof Ci.nsIMIMEInputStream) {
+        if (this._uploadStream instanceof Ci.nsIMIMEInputStream153) {
           this._uploadStream.visitHeaders((name, value) => {
             headers[name] = value;
           });

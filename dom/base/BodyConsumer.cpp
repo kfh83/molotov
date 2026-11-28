@@ -504,7 +504,7 @@ void BodyConsumer::BeginConsumeBodyMainThread(ThreadSafeWorkerRef* aWorkerRef) {
     }
   }
 
-  nsCOMPtr<nsIInputStreamPump> pump;
+  nsCOMPtr<nsIInputStreamPump153> pump;
   nsresult rv =
       NS_NewInputStreamPump(getter_AddRefs(pump), mBodyStream.forget(), 0, 0,
                             false, mMainThreadEventTarget);
@@ -520,7 +520,7 @@ void BodyConsumer::BeginConsumeBodyMainThread(ThreadSafeWorkerRef* aWorkerRef) {
     listener = new MutableBlobStreamListener(mBlobStorageType, mBodyMimeType, p,
                                              mMainThreadEventTarget);
   } else {
-    nsCOMPtr<nsIStreamLoader> loader;
+    nsCOMPtr<nsIStreamLoader153> loader;
     rv = NS_NewStreamLoader(getter_AddRefs(loader), p);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return;

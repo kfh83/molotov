@@ -28,7 +28,7 @@ function run_test() {
     function (status, entry) {
       Assert.equal(status, Cr.NS_OK);
       var data = gen_200k();
-      oStr = entry.openOutputStream(0, data.length);
+      oStr = entry.openOutputStream153(0, data.length);
       Assert.equal(data.length, oStr.write(data, data.length));
 
       asyncOpenCacheEntry(
@@ -38,7 +38,7 @@ function run_test() {
         null,
         function (status1, entry1) {
           Assert.equal(status1, Cr.NS_OK);
-          var oStr2 = entry1.openOutputStream(0, data.length);
+          var oStr2 = entry1.openOutputStream153(0, data.length);
           do_check_throws_nsIException(
             () => oStr2.write(data, data.length),
             "NS_ERROR_OUT_OF_MEMORY"

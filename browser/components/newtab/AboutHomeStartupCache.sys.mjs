@@ -169,9 +169,9 @@ export var AboutHomeStartupCache = {
     });
 
     let lci = Services.loadContextInfo.default;
-    let storage = Services.cache2.diskCacheStorage(lci);
+    let storage = Services.cache2.diskCacheStorage153(lci);
     try {
-      storage.asyncOpenURI(
+      storage.asyncOpenURI153(
         this.aboutHomeURI,
         "",
         Ci.nsICacheStorage.OPEN_PRIORITY,
@@ -560,7 +560,7 @@ export var AboutHomeStartupCache = {
       this.log.trace("Opening the page output stream.");
       let pageOutputStream;
       try {
-        pageOutputStream = this._cacheEntry.openOutputStream(0, -1);
+        pageOutputStream = this._cacheEntry.openOutputStream153(0, -1);
       } catch (e) {
         reject(e);
         return;
@@ -581,7 +581,7 @@ export var AboutHomeStartupCache = {
 
         let scriptOutputStream;
         try {
-          scriptOutputStream = this._cacheEntry.openAlternativeOutputStream(
+          scriptOutputStream = this._cacheEntry.openAlternativeOutputStream153(
             "script",
             -1
           );
@@ -650,7 +650,7 @@ export var AboutHomeStartupCache = {
    */
   clearCache() {
     this.log.trace("Clearing the cache.");
-    this._cacheEntry = this._cacheEntry.recreate();
+    this._cacheEntry = this._cacheEntry.recreate153();
     this._cacheEntryPromise = new Promise(resolve => {
       resolve(this._cacheEntry);
     });

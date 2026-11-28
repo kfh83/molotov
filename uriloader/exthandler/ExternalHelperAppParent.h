@@ -48,19 +48,24 @@ class ExternalHelperAppParent
     : public PExternalHelperAppParent,
       public nsHashPropertyBag,
       public nsIChannel,
+      public nsIChannel153,
       public nsIMultiPartChannel,
+      public nsIMultiPartChannel153,
       public nsIResumableChannel,
       public nsIStreamListener,
+      public nsIStreamListener153,
       public net::PrivateBrowsingChannel<ExternalHelperAppParent>,
       public nsIExternalHelperAppParent {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
-  NS_DECL_NSIMULTIPARTCHANNEL
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
+  NS_DECL_NSIMULTIPARTCHANNEL153
   NS_DECL_NSIRESUMABLECHANNEL
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   mozilla::ipc::IPCResult RecvOnStartRequest(
       const nsACString& entityID) override;
@@ -85,9 +90,9 @@ class ExternalHelperAppParent
   void Delete();
 
  private:
-  RefPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsIURI> mURI;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   bool mPending;
   bool mIPCClosed;
   nsLoadFlags mLoadFlags;

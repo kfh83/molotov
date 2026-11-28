@@ -45,7 +45,7 @@ StaticRefPtr<UrlClassifierFeatureHarmfulAddonProtection>
     gFeatureHarmfulAddonProtection;
 
 extensions::WebExtensionPolicy* GetAddonPolicy(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   nsCOMPtr<nsIPrincipal> triggeringPrincipal;
   if (NS_FAILED(loadInfo->GetTriggeringPrincipal(
@@ -249,7 +249,7 @@ UrlClassifierFeatureHarmfulAddonProtection::MaybeCreate(nsIChannel* aChannel) {
     return nullptr;
   }
 
-  RefPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  RefPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsIPrincipal* triggeringPrincipal = loadInfo->TriggeringPrincipal();
   bool addonTriggeringPrincipal =
       triggeringPrincipal &&

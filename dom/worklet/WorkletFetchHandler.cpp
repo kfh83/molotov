@@ -589,14 +589,14 @@ void WorkletScriptHandler::ResolvedCallback(JSContext* aCx,
     return;
   }
 
-  nsCOMPtr<nsIInputStreamPump> pump;
+  nsCOMPtr<nsIInputStreamPump153> pump;
   rv = NS_NewInputStreamPump(getter_AddRefs(pump), inputStream.forget());
   if (NS_WARN_IF(NS_FAILED(rv))) {
     HandleFailure(rv);
     return;
   }
 
-  nsCOMPtr<nsIStreamLoader> loader;
+  nsCOMPtr<nsIStreamLoader153> loader;
   rv = NS_NewStreamLoader(getter_AddRefs(loader), this);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     HandleFailure(rv);

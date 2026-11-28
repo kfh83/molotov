@@ -1,12 +1,16 @@
 function gzipCompressString(string, obs) {
+  // Android host-utils may run an xpcshell without the 153 interfaces.
+  let use153 = !!Ci.nsIStreamConverterService153;
   let scs = Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    use153 ? Ci.nsIStreamConverterService153 : Ci.nsIStreamConverterService
   );
   let listener = Cc["@mozilla.org/network/stream-loader;1"].createInstance(
     Ci.nsIStreamLoader
   );
   listener.init(obs);
-  let converter = scs.asyncConvertData("uncompressed", "gzip", listener, null);
+  let converter = use153
+    ? scs.asyncConvertData153("uncompressed", "gzip", listener, null)
+    : scs.asyncConvertData("uncompressed", "gzip", listener, null);
   let stringStream = Cc["@mozilla.org/io/string-input-stream;1"].createInstance(
     Ci.nsIStringInputStream
   );
@@ -14,9 +18,15 @@ function gzipCompressString(string, obs) {
   // pinned to an old version of xpcom which does not have that method, so
   // instead we use nsISupportsCString.
   stringStream.QueryInterface(Ci.nsISupportsCString).data = string;
-  converter.onStartRequest(null, null);
-  converter.onDataAvailable(null, stringStream, 0, string.length);
-  converter.onStopRequest(null, null, null);
+  if (use153) {
+    converter.onStartRequest153(null);
+    converter.onDataAvailable153(null, stringStream, 0, string.length);
+    converter.onStopRequest153(null, Cr.NS_OK);
+  } else {
+    converter.onStartRequest(null, null);
+    converter.onDataAvailable(null, stringStream, 0, string.length);
+    converter.onStopRequest(null, null, null);
+  }
 }
 
 function produceData() {

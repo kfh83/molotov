@@ -255,7 +255,7 @@ nsresult FontFaceSetWorkerImpl::StartLoad(gfxUserFontEntry* aUserFontEntry,
 
   nsresult rv;
 
-  nsCOMPtr<nsIStreamLoader> streamLoader;
+  nsCOMPtr<nsIStreamLoader153> streamLoader;
 
   const gfxFontFaceSrc& src = aUserFontEntry->SourceAt(aSrcIndex);
 

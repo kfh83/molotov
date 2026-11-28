@@ -10,10 +10,22 @@
 #include "nsISupportsUtils.h"
 #include "nsNetUtil.h"
 #include "nsStringEnumerator.h"
+#include "nsIDocShell.h"
+#include "nsIInterfaceRequestorUtils.h"
+#include "mozilla/dom/BrowsingContext.h"
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsMIMEInfoAndroid, nsIMIMEInfo, nsIHandlerInfo)
+static already_AddRefed<dom::BrowsingContext> BrowsingContextFromWindowContext(
+    nsIInterfaceRequestor* aWindowContext) {
+  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  RefPtr<dom::BrowsingContext> bc =
+      docShell ? docShell->GetBrowsingContext() : nullptr;
+  return bc.forget();
+}
+
+NS_IMPL_ISUPPORTS(nsMIMEInfoAndroid, nsIMIMEInfo, nsIHandlerInfo,
+                  nsIMIMEInfo153, nsIHandlerInfo153)
 
 NS_IMETHODIMP
 nsMIMEInfoAndroid::LaunchDefaultWithFile(nsIFile* aFile) {
@@ -96,7 +108,20 @@ nsMIMEInfoAndroid::GetDefaultExecutable(nsIFile** aExecutable) {
 NS_IMETHODIMP
 nsMIMEInfoAndroid::LaunchWithURI(
     nsIURI* aURI, mozilla::dom::BrowsingContext* aBrowsingContext) {
-  return mPrefApp->LaunchWithURI(aURI, aBrowsingContext);
+  if (nsCOMPtr<nsIHandlerApp153> app = do_QueryInterface(mPrefApp)) {
+    return app->LaunchWithURI(aURI, aBrowsingContext);
+  }
+  nsCOMPtr<nsIInterfaceRequestor> windowContext = do_QueryInterface(
+      aBrowsingContext ? aBrowsingContext->GetDocShell() : nullptr);
+  return mPrefApp->LaunchWithURI(aURI, windowContext);
+}
+
+NS_IMETHODIMP
+nsMIMEInfoAndroid::LaunchWithURI(nsIURI* aURI,
+                                 nsIInterfaceRequestor* aWindowContext) {
+  RefPtr<dom::BrowsingContext> bc =
+      BrowsingContextFromWindowContext(aWindowContext);
+  return LaunchWithURI(aURI, bc);
 }
 
 NS_IMETHODIMP
@@ -125,7 +150,8 @@ nsMIMEInfoAndroid::SetAlwaysAskBeforeHandling(bool aAlwaysAsk) {
 
 NS_IMETHODIMP
 nsMIMEInfoAndroid::GetFileExtensions(nsIUTF8StringEnumerator** aResult) {
-  return NS_NewUTF8StringEnumerator(aResult, &mExtensions, this);
+  return NS_NewUTF8StringEnumerator(aResult, &mExtensions,
+                                    static_cast<nsIMIMEInfo*>(this));
 }
 
 NS_IMETHODIMP
@@ -264,7 +290,8 @@ nsMIMEInfoAndroid::nsMIMEInfoAndroid(const nsACString& aMIMEType)
 #define SYSTEMCHOOSER_DESCRIPTION \
   u"Android's default handler application chooser"
 
-NS_IMPL_ISUPPORTS(nsMIMEInfoAndroid::SystemChooser, nsIHandlerApp)
+NS_IMPL_ISUPPORTS(nsMIMEInfoAndroid::SystemChooser, nsIHandlerApp,
+                  nsIHandlerApp153)
 
 nsresult nsMIMEInfoAndroid::SystemChooser::GetName(nsAString& aName) {
   aName.AssignLiteral(SYSTEMCHOOSER_NAME);
@@ -305,5 +332,10 @@ nsresult nsMIMEInfoAndroid::SystemChooser::Equals(nsIHandlerApp* aHandlerApp,
 
 nsresult nsMIMEInfoAndroid::SystemChooser::LaunchWithURI(
     nsIURI* aURI, mozilla::dom::BrowsingContext*) {
+  return mOuter->LoadUriInternal(aURI);
+}
+
+nsresult nsMIMEInfoAndroid::SystemChooser::LaunchWithURI(
+    nsIURI* aURI, nsIInterfaceRequestor*) {
   return mOuter->LoadUriInternal(aURI);
 }

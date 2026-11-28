@@ -290,6 +290,7 @@ NS_INTERFACE_MAP_BEGIN(nsBufferedInputStream)
     NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIBufferedInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIBufferedInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIBufferedInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamBufferAccess)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIIPCSerializableInputStream,
                                      mIsIPCSerializable)
@@ -308,6 +309,7 @@ NS_INTERFACE_MAP_END_INHERITING(nsBufferedStream)
 
 NS_IMPL_CI_INTERFACE_GETTER(nsBufferedInputStream, nsIInputStream,
                             nsIInputStream153, nsIBufferedInputStream,
+                            nsIBufferedInputStream153,
                             nsISeekableStream, nsISeekableStream153,
                             nsITellableStream, nsIStreamBufferAccess)
 
@@ -859,6 +861,7 @@ NS_INTERFACE_MAP_BEGIN(nsBufferedOutputStream)
   NS_INTERFACE_MAP_ENTRY(nsIOutputStream153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISafeOutputStream, mSafeStream)
   NS_INTERFACE_MAP_ENTRY(nsIBufferedOutputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIBufferedOutputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamBufferAccess)
 NS_INTERFACE_MAP_END_INHERITING(nsBufferedStream)
 

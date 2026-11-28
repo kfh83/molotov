@@ -167,7 +167,7 @@ async function waitForExceptionListServiceSynced(urlPattern) {
     `Waiting for the exception list service to initialize for ${urlPattern}`
   );
   let classifier = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-    Ci.nsIURIClassifier
+    Ci.nsIURIClassifier153
   );
   let feature = classifier.getFeatureByName("tracking-protection");
   await TestUtils.waitForCondition(() => {

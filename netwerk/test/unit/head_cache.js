@@ -11,14 +11,14 @@ function evict_cache_entries(where, lci = null) {
   var storage;
 
   if (clearMem) {
-    storage = Services.cache2.memoryCacheStorage(
+    storage = Services.cache2.memoryCacheStorage153(
       lci ? lci : Services.loadContextInfo.default
     );
     storage.asyncEvictStorage(null);
   }
 
   if (clearDisk) {
-    storage = Services.cache2.diskCacheStorage(
+    storage = Services.cache2.diskCacheStorage153(
       lci ? lci : Services.loadContextInfo.default
     );
     storage.asyncEvictStorage(null);
@@ -35,11 +35,11 @@ function getCacheStorage(where, lci) {
   }
   switch (where) {
     case "disk":
-      return Services.cache2.diskCacheStorage(lci);
+      return Services.cache2.diskCacheStorage153(lci);
     case "memory":
-      return Services.cache2.memoryCacheStorage(lci);
+      return Services.cache2.memoryCacheStorage153(lci);
     case "pin":
-      return Services.cache2.pinningCacheStorage(lci);
+      return Services.cache2.pinningCacheStorage153(lci);
   }
   return null;
 }
@@ -49,7 +49,7 @@ function asyncOpenCacheEntry(key, where, flags, lci, callback) {
 
   function CacheListener() {}
   CacheListener.prototype = {
-    QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback"]),
+    QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback153"]),
 
     onCacheEntryCheck(entry) {
       if (typeof callback === "object") {
@@ -70,7 +70,7 @@ function asyncOpenCacheEntry(key, where, flags, lci, callback) {
 
     run() {
       var storage = getCacheStorage(where, lci);
-      storage.asyncOpenURI(key, "", flags, this);
+      storage.asyncOpenURI153(key, "", flags, this);
     },
   };
 
@@ -110,7 +110,7 @@ function get_device_entry_count(where, lci, continuation) {
   };
 
   // get the device entry count
-  storage.asyncVisitStorage(visitor, false);
+  storage.asyncVisitStorage153(visitor, false);
 }
 
 function asyncCheckCacheEntryPresence(

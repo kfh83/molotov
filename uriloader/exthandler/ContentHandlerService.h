@@ -36,10 +36,12 @@ class ContentHandlerService : public nsIHandlerService {
   nsClassHashtable<nsCStringHashKey, nsCString> mExtToTypeMap;
 };
 
-class RemoteHandlerApp : public nsIHandlerApp {
+class RemoteHandlerApp : public nsIHandlerApp, public nsIHandlerApp153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHANDLERAPP
+  NS_DECL_NSIHANDLERAPP153
+  NS_IMETHOD LaunchWithURI(nsIURI* aURI,
+                           nsIInterfaceRequestor* aWindowContext) override;
 
   explicit RemoteHandlerApp(HandlerApp aAppChild) : mAppChild(aAppChild) {}
 

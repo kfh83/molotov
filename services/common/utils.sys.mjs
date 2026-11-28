@@ -672,15 +672,15 @@ export var CommonUtils = {
       },
     });
 
-    let converter = this._converterService.asyncConvertData(
+    let converter = this._converterService.asyncConvertData153(
       source,
       dest,
       listener,
       null
     );
-    converter.onStartRequest(null, null);
-    converter.onDataAvailable(null, is, 0, s.length);
-    converter.onStopRequest(null, null, null);
+    converter.onStartRequest153(null);
+    converter.onDataAvailable153(null, is, 0, s.length);
+    converter.onStopRequest153(null, Cr.NS_OK);
 
     return result;
   },
@@ -688,6 +688,6 @@ export var CommonUtils = {
 
 ChromeUtils.defineLazyGetter(CommonUtils, "_converterService", function () {
   return Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    Ci.nsIStreamConverterService153
   );
 });

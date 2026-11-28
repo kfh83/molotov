@@ -4,7 +4,7 @@
 
 #include "nsDirIndex.h"
 
-NS_IMPL_ISUPPORTS(nsDirIndex, nsIDirIndex)
+NS_IMPL_ISUPPORTS(nsDirIndex, nsIDirIndex, nsIDirIndex153)
 
 NS_IMETHODIMP
 nsDirIndex::GetType(uint32_t* aType) {
@@ -29,6 +29,48 @@ nsDirIndex::GetLocation(nsACString& aLocation) {
 NS_IMETHODIMP
 nsDirIndex::SetLocation(const nsACString& aLocation) {
   mLocation = aLocation;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndex::GetContentType(char** aContentType) {
+  NS_ENSURE_ARG_POINTER(aContentType);
+
+  *aContentType = ToNewCString(mContentType);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndex::SetContentType(const char* aContentType) {
+  mContentType = aContentType;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndex::GetLocation(char** aLocation) {
+  NS_ENSURE_ARG_POINTER(aLocation);
+
+  *aLocation = ToNewCString(mLocation);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndex::SetLocation(const char* aLocation) {
+  mLocation = aLocation;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndex::GetDescription(char16_t** aDescription) {
+  NS_ENSURE_ARG_POINTER(aDescription);
+
+  *aDescription = ToNewUnicode(mDescription);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndex::SetDescription(const char16_t* aDescription) {
+  mDescription.Assign(aDescription);
   return NS_OK;
 }
 

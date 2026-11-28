@@ -7,11 +7,16 @@
 #include "nsIProcess.h"
 #include "nsComponentManagerUtils.h"
 #include "mozilla/dom/Promise.h"
+#include "mozilla/dom/BrowsingContext.h"
+#include "nsIDocShell.h"
+#include "nsIInterfaceRequestor.h"
+#include "nsIInterfaceRequestorUtils.h"
 #include "nsProxyRelease.h"
 
 // XXX why does nsMIMEInfoImpl have a threadsafe nsISupports?  do we need one
 // here too?
-NS_IMPL_ISUPPORTS(nsLocalHandlerApp, nsILocalHandlerApp, nsIHandlerApp)
+NS_IMPL_ISUPPORTS(nsLocalHandlerApp, nsILocalHandlerApp, nsIHandlerApp,
+                  nsILocalHandlerApp153, nsIHandlerApp153)
 
 using namespace mozilla;
 
@@ -192,6 +197,15 @@ nsLocalHandlerApp::LaunchWithURI(
   nsAutoCString spec;
   aURI->GetAsciiSpec(spec);
   return LaunchWithIProcess(spec);
+}
+
+NS_IMETHODIMP
+nsLocalHandlerApp::LaunchWithURI(nsIURI* aURI,
+                                 nsIInterfaceRequestor* aWindowContext) {
+  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  RefPtr<dom::BrowsingContext> bc =
+      docShell ? docShell->GetBrowsingContext() : nullptr;
+  return LaunchWithURI(aURI, bc);
 }
 
 nsresult nsLocalHandlerApp::LaunchWithIProcess(const nsCString& aArg) {

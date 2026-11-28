@@ -19,6 +19,7 @@
 #include "nsISimpleEnumerator.h"
 #include "mozilla/Components.h"
 #include "mozilla/UniquePtr.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 ///////////////////////////////////////////////////////////////////
 // Breadth-First-Search (BFS) algorithm state classes and types.
@@ -39,7 +40,47 @@ struct BFSTableData {
 
 ////////////////////////////////////////////////////////////
 // nsISupports methods
-NS_IMPL_ISUPPORTS(nsStreamConverterService, nsIStreamConverterService)
+NS_IMPL_ISUPPORTS(nsStreamConverterService, nsIStreamConverterService,
+                  nsIStreamConverterService153)
+
+// Converters may implement either nsIStreamConverter153 or only the 52
+// nsIStreamConverter (e.g. JS components written against 52).
+static nsresult ConverterConvert(nsISupports* aConverter,
+                                 nsIInputStream* aFromStream,
+                                 const char* aFromType, const char* aToType,
+                                 nsISupports* aContext,
+                                 nsIInputStream** aResult) {
+  if (nsCOMPtr<nsIStreamConverter153> conv = do_QueryInterface(aConverter)) {
+    return conv->Convert(aFromStream, aFromType, aToType, aContext, aResult);
+  }
+  if (nsCOMPtr<nsIStreamConverter> conv = do_QueryInterface(aConverter)) {
+    return conv->Convert(aFromStream, aFromType, aToType, aContext, aResult);
+  }
+  return NS_ERROR_NO_INTERFACE;
+}
+
+static nsresult ConverterAsyncConvert(nsISupports* aConverter,
+                                      const char* aFromType,
+                                      const char* aToType,
+                                      nsIStreamListener153* aListener,
+                                      nsISupports* aContext,
+                                      nsIStreamListener153** aResult) {
+  if (nsCOMPtr<nsIStreamConverter153> conv = do_QueryInterface(aConverter)) {
+    nsresult rv =
+        conv->AsyncConvertData(aFromType, aToType, aListener, aContext);
+    nsCOMPtr<nsIStreamListener153> listener(conv);
+    listener.forget(aResult);
+    return rv;
+  }
+  if (nsCOMPtr<nsIStreamConverter> conv = do_QueryInterface(aConverter)) {
+    nsCOMPtr<nsIStreamListener> listener52 = NS_StreamListener52(aListener);
+    nsresult rv =
+        conv->AsyncConvertData(aFromType, aToType, listener52, aContext);
+    *aResult = NS_StreamListener153(conv, aContext).take();
+    return rv;
+  }
+  return NS_ERROR_NO_INTERFACE;
+}
 
 ////////////////////////////////////////////////////////////
 // nsIStreamConverterService methods
@@ -357,7 +398,7 @@ nsStreamConverterService::ConvertedType(const nsACString& aFromType,
   const char* cContractID = contractID.get();
 
   nsresult rv;
-  nsCOMPtr<nsIStreamConverter> converter(do_CreateInstance(cContractID, &rv));
+  nsCOMPtr<nsIStreamConverter153> converter(do_CreateInstance(cContractID, &rv));
   if (NS_SUCCEEDED(rv)) {
     return converter->GetConvertedType(aFromType, aChannel, aOutToType);
   }
@@ -383,7 +424,7 @@ nsStreamConverterService::Convert(nsIInputStream* aFromStream,
   contractID.Append(aToType);
   const char* cContractID = contractID.get();
 
-  nsCOMPtr<nsIStreamConverter> converter(do_CreateInstance(cContractID, &rv));
+  nsCOMPtr<nsISupports> converter(do_CreateInstance(cContractID, &rv));
   if (NS_FAILED(rv)) {
     // couldn't go direct, let's try walking the graph of converters.
     rv = BuildGraph();
@@ -423,8 +464,9 @@ nsStreamConverterService::Convert(nsIInputStream* aFromStream,
         return rv;
       }
 
-      rv = converter->Convert(dataToConvert, fromStr.get(), toStr.get(),
-                              aContext, getter_AddRefs(convertedData));
+      rv = ConverterConvert(converter, dataToConvert, fromStr.get(),
+                            toStr.get(), aContext,
+                            getter_AddRefs(convertedData));
       dataToConvert = convertedData;
       if (NS_FAILED(rv)) {
         delete converterChain;
@@ -436,7 +478,8 @@ nsStreamConverterService::Convert(nsIInputStream* aFromStream,
     convertedData.forget(_retval);
   } else {
     // we're going direct.
-    rv = converter->Convert(aFromStream, aFromType, aToType, aContext, _retval);
+    rv = ConverterConvert(converter, aFromStream, aFromType, aToType,
+                          aContext, _retval);
   }
 
   return rv;
@@ -448,6 +491,26 @@ nsStreamConverterService::AsyncConvertData(const char* aFromType,
                                            nsIStreamListener* aListener,
                                            nsISupports* aContext,
                                            nsIStreamListener** _retval) {
+  if (!aListener || !_retval) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  nsCOMPtr<nsIStreamListener153> listener =
+      NS_StreamListener153(aListener, aContext);
+  nsCOMPtr<nsIStreamListener153> result;
+  nsresult rv = AsyncConvertData(aFromType, aToType, listener, aContext,
+                                 getter_AddRefs(result));
+  if (result) {
+    *_retval = NS_StreamListener52(result).take();
+  }
+  return rv;
+}
+
+NS_IMETHODIMP
+nsStreamConverterService::AsyncConvertData(const char* aFromType,
+                                           const char* aToType,
+                                           nsIStreamListener153* aListener,
+                                           nsISupports* aContext,
+                                           nsIStreamListener153** _retval) {
   if (!aFromType || !aToType || !aListener || !_retval) {
     return NS_ERROR_NULL_POINTER;
   }
@@ -463,7 +526,7 @@ nsStreamConverterService::AsyncConvertData(const char* aFromType,
   contractID.Append(aToType);
   const char* cContractID = contractID.get();
 
-  nsCOMPtr<nsIStreamConverter> listener(do_CreateInstance(cContractID, &rv));
+  nsCOMPtr<nsISupports> converter(do_CreateInstance(cContractID, &rv));
   if (NS_FAILED(rv)) {
     // couldn't go direct, let's try walking the graph of converters.
     rv = BuildGraph();
@@ -482,7 +545,7 @@ nsStreamConverterService::AsyncConvertData(const char* aFromType,
     // we initialize finalListener w/ aListener so it gets put at the
     // tail end of the chain, which in the loop below, means the *first*
     // converter created.
-    nsCOMPtr<nsIStreamListener> finalListener = aListener;
+    nsCOMPtr<nsIStreamListener153> finalListener = aListener;
 
     // convert the stream using each edge of the graph as a step.
     // this is our stream conversion traversal.
@@ -492,7 +555,7 @@ nsStreamConverterService::AsyncConvertData(const char* aFromType,
       const char* lContractID = converterChain->ElementAt(i).get();
 
       // create the converter for this from/to pair
-      nsCOMPtr<nsIStreamConverter> converter(do_CreateInstance(lContractID));
+      nsCOMPtr<nsISupports> converter(do_CreateInstance(lContractID));
       NS_ASSERTION(converter,
                    "graph construction problem, built a contractid that wasn't "
                    "registered");
@@ -506,8 +569,10 @@ nsStreamConverterService::AsyncConvertData(const char* aFromType,
 
       // connect the converter w/ the listener that should get the converted
       // data.
-      rv = converter->AsyncConvertData(fromStr.get(), toStr.get(),
-                                       finalListener, aContext);
+      nsCOMPtr<nsIStreamListener153> converterListener;
+      rv = ConverterAsyncConvert(converter, fromStr.get(), toStr.get(),
+                                 finalListener, aContext,
+                                 getter_AddRefs(converterListener));
       if (NS_FAILED(rv)) {
         delete converterChain;
         return rv;
@@ -518,15 +583,15 @@ nsStreamConverterService::AsyncConvertData(const char* aFromType,
       // this converter's "from" type is the original "from" type. Prior
       // to the last iteration, finalListener will continuously be wedged
       // into the next listener in the chain, then be updated.
-      finalListener = converter;
+      finalListener = converterListener;
     }
     delete converterChain;
     // return the first listener in the chain.
     finalListener.forget(_retval);
   } else {
     // we're going direct.
-    rv = listener->AsyncConvertData(aFromType, aToType, aListener, aContext);
-    listener.forget(_retval);
+    rv = ConverterAsyncConvert(converter, aFromType, aToType, aListener,
+                               aContext, _retval);
   }
 
   return rv;

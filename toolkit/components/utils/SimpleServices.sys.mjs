@@ -40,7 +40,11 @@ const ArrayBufferInputStream = Components.Constructor(
 export function AddonLocalizationConverter() {}
 
 AddonLocalizationConverter.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIStreamConverter"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIStreamConverter153",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
+  ]),
 
   FROM_TYPE: "application/vnd.mozilla.webext.unlocalized",
   TO_TYPE: "text/css",
@@ -95,36 +99,41 @@ AddonLocalizationConverter.prototype = {
     return this.convertToStream(addon, string);
   },
 
-  asyncConvertData(aFromType, aToType, aListener, aContext) {
+  asyncConvertData153(aFromType, aToType, aListener, aContext) {
     this.checkTypes(aFromType, aToType);
     this.addon = this.getAddon(aContext);
     this.listener = aListener;
   },
 
-  onStartRequest() {
+  onStartRequest153() {
     this.parts = [];
     this.decoder = new TextDecoder();
   },
 
-  onDataAvailable(aRequest, aInputStream, aOffset, aCount) {
+  onDataAvailable153(aRequest, aInputStream, aOffset, aCount) {
     let bytes = lazy.NetUtil.readInputStream(aInputStream, aCount);
     this.parts.push(this.decoder.decode(bytes, { stream: true }));
   },
 
-  onStopRequest(aRequest, aStatusCode) {
+  onStopRequest153(aRequest, aStatusCode) {
     try {
-      this.listener.onStartRequest(aRequest, null);
+      this.listener.onStartRequest153(aRequest);
       if (Components.isSuccessCode(aStatusCode)) {
         this.parts.push(this.decoder.decode());
         let string = this.parts.join("");
         let stream = this.convertToStream(this.addon, string);
 
-        this.listener.onDataAvailable(aRequest, stream, 0, stream.available());
+        this.listener.onDataAvailable153(
+          aRequest,
+          stream,
+          0,
+          stream.available()
+        );
       }
     } catch (e) {
       aStatusCode = e.result || Cr.NS_ERROR_FAILURE;
     }
-    this.listener.onStopRequest(aRequest, aStatusCode);
+    this.listener.onStopRequest153(aRequest, aStatusCode);
   },
 };
 

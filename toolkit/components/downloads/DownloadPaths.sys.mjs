@@ -31,7 +31,9 @@ export var DownloadPaths = {
       allowDirectoryNames = false,
     } = {}
   ) {
-    const mimeSvc = Cc["@mozilla.org/mime;1"].getService(Ci.nsIMIMEService);
+    const mimeSvc = Cc["@mozilla.org/mime;1"].getService(
+      Ci.nsIMIMEService153
+    );
 
     let flags = mimeSvc.VALIDATE_SANITIZE_ONLY | mimeSvc.VALIDATE_DONT_TRUNCATE;
     if (!compressWhitespaces) {

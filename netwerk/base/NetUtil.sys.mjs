@@ -126,10 +126,10 @@ export var NetUtil = {
     // Input streams are handled slightly differently from everything else.
     if (aSource instanceof Ci.nsIInputStream) {
       let pump = Cc["@mozilla.org/network/input-stream-pump;1"].createInstance(
-        Ci.nsIInputStreamPump
+        Ci.nsIInputStreamPump153
       );
-      pump.init(aSource, 0, 0, true);
-      pump.asyncRead(listener, null);
+      pump.init153(aSource, 0, 0, true);
+      pump.asyncRead153(listener);
       return;
     }
 

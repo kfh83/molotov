@@ -26,13 +26,14 @@ class ThrottleInputStream;
  */
 
 class ThrottleQueue : public nsIInputChannelThrottleQueue,
+                      public nsIInputChannelThrottleQueue153,
                       public nsITimerCallback,
                       public nsINamed {
  public:
   static already_AddRefed<nsIInputChannelThrottleQueue> Create();
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIINPUTCHANNELTHROTTLEQUEUE
+  NS_DECL_NSIINPUTCHANNELTHROTTLEQUEUE153
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
 

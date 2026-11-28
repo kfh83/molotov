@@ -8,10 +8,10 @@ function run_test() {
     // Check it's there by visiting the storage
     syncWithCacheIOThread(function () {
       var storage = getCacheStorage("memory");
-      storage.asyncVisitStorage(
+      storage.asyncVisitStorage153(
         new VisitCallback(1, 12, ["http://mem1/"], function () {
           storage = getCacheStorage("disk");
-          storage.asyncVisitStorage(
+          storage.asyncVisitStorage153(
             // Previous tests should store 4 disk entries
             new VisitCallback(
               4,

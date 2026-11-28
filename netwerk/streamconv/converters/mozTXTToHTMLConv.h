@@ -12,12 +12,15 @@
 
 #include "mozITXTToHTMLConv.h"
 #include "nsIThreadRetargetableStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsString.h"
 #include "nsCOMPtr.h"
 
 class nsIIOService;
 
-class mozTXTToHTMLConv : public mozITXTToHTMLConv {
+class mozTXTToHTMLConv : public mozITXTToHTMLConv153,
+                         public mozITXTToHTMLConv,
+                         public nsIThreadRetargetableStreamListener {
   virtual ~mozTXTToHTMLConv() = default;
 
   //////////////////////////////////////////////////////////
@@ -27,11 +30,18 @@ class mozTXTToHTMLConv : public mozITXTToHTMLConv {
   mozTXTToHTMLConv() = default;
   NS_DECL_ISUPPORTS
 
-  NS_DECL_MOZITXTTOHTMLCONV
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSISTREAMCONVERTER
+  NS_DECL_MOZITXTTOHTMLCONV153
+  // mozITXTToHTMLConv (52) members with wstring arguments
+  NS_IMETHOD ScanTXT(const char16_t* aText, uint32_t aWhattodo,
+                     char16_t** _retval) override;
+  NS_IMETHOD ScanHTML(const char16_t* aText, uint32_t aWhattodo,
+                      char16_t** _retval) override;
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMCONVERTER153
+  NS_DECL_NSISTREAMCONVERTER_52_ADAPTER
 
   /**
     see mozITXTToHTMLConv::CiteLevelTXT

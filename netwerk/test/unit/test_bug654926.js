@@ -27,7 +27,7 @@ function write_and_check(str, data, len) {
 function write_datafile(status, entry) {
   Assert.equal(status, Cr.NS_OK);
   var data = gen_1MiB();
-  var os = entry.openOutputStream(0, data.length);
+  var os = entry.openOutputStream153(0, data.length);
 
   // write 2MiB
   var i;
@@ -52,7 +52,7 @@ function write_datafile(status, entry) {
 
 function append_datafile(status, entry) {
   Assert.equal(status, Cr.NS_OK);
-  var os = entry.openOutputStream(entry.dataSize, -1);
+  var os = entry.openOutputStream153(entry.dataSize, -1);
   var data = gen_1MiB();
 
   // append 1MiB

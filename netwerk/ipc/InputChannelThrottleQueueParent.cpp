@@ -12,7 +12,8 @@ namespace net {
 NS_IMPL_ADDREF(InputChannelThrottleQueueParent)
 NS_INTERFACE_MAP_BEGIN(InputChannelThrottleQueueParent)
   NS_INTERFACE_MAP_ENTRY(nsIInputChannelThrottleQueue)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIInputChannelThrottleQueue153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInputChannelThrottleQueue)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(InputChannelThrottleQueueParent)
 NS_INTERFACE_MAP_END
 

@@ -46,9 +46,9 @@ function Converter() {}
 
 Converter.prototype = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamConverter",
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamConverter153",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
   get wrappedJSObject() {
@@ -69,7 +69,7 @@ Converter.prototype = {
     return fromStream;
   },
 
-  asyncConvertData(fromType, toType, listener) {
+  asyncConvertData153(fromType, toType, listener) {
     this.listener = listener;
   },
   getConvertedType(_fromType, channel) {
@@ -82,14 +82,14 @@ Converter.prototype = {
     return "text/html";
   },
 
-  onDataAvailable(request, inputStream, offset, count) {
+  onDataAvailable153(request, inputStream, offset, count) {
     // Decode and insert data.
     const buffer = new ArrayBuffer(count);
     new BinaryInput(inputStream).readArrayBuffer(count, buffer);
     this.decodeAndInsertBuffer(buffer);
   },
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     // Set the content type to HTML in order to parse the doctype, styles
     // and scripts. The JSON will be manually inserted as text.
     request.QueryInterface(Ci.nsIChannel);
@@ -129,7 +129,7 @@ Converter.prototype = {
     fixSave(request);
 
     // Start the request.
-    this.listener.onStartRequest(request);
+    this.listener.onStartRequest153(request);
 
     // Initialize stuff.
     const win = getWindowForRequest(request);
@@ -154,17 +154,17 @@ Converter.prototype = {
     // Send the initial HTML code.
     const buffer = new TextEncoder().encode(initialHTML(win.document)).buffer;
     const stream = new BufferStream(buffer, 0, buffer.byteLength);
-    this.listener.onDataAvailable(request, stream, 0, stream.available());
+    this.listener.onDataAvailable153(request, stream, 0, stream.available());
   },
 
-  onStopRequest(request, statusCode) {
+  onStopRequest153(request, statusCode) {
     // Flush data if we haven't been canceled.
     if (Components.isSuccessCode(statusCode)) {
       this.decodeAndInsertBuffer(new ArrayBuffer(0), true);
     }
 
     // Stop the request.
-    this.listener.onStopRequest(request, statusCode);
+    this.listener.onStopRequest153(request, statusCode);
     this.listener = null;
     this.decoder = null;
     this.data = null;

@@ -355,7 +355,8 @@ void mozTXTToHTMLConv::CalculateURLBoundaries(
   // FIX ME
   nsAutoString temp2;
   ScanTXT(nsDependentSubstring(&aInString[descstart], pos - descstart),
-          ~kURLs /*prevents loop*/ & whathasbeendone, temp2);
+          ~mozITXTToHTMLConv153::kURLs /*prevents loop*/ & whathasbeendone,
+          temp2);
   replaceBefore = temp2.Length();
 }
 
@@ -452,7 +453,8 @@ NS_IMETHODIMP mozTXTToHTMLConv::FindURLInPlaintext(const char16_t* aInString,
   *aStartPos = -1;
   *aEndPos = -1;
 
-  FindURL(aInString, aInLength, aPos, kURLs, outputHTML, *aStartPos, *aEndPos);
+  FindURL(aInString, aInLength, aPos, mozITXTToHTMLConv153::kURLs, outputHTML,
+          *aStartPos, *aEndPos);
 
   return NS_OK;
 }
@@ -922,9 +924,11 @@ bool mozTXTToHTMLConv::GlyphHit(const char16_t* aInString, int32_t aInLength,
   Library-internal Interface
 ****************************************************************************/
 
-NS_IMPL_ISUPPORTS(mozTXTToHTMLConv, mozITXTToHTMLConv, nsIStreamConverter,
-                  nsIThreadRetargetableStreamListener, nsIStreamListener,
-                  nsIRequestObserver)
+NS_IMPL_ISUPPORTS(mozTXTToHTMLConv, mozITXTToHTMLConv153, mozITXTToHTMLConv,
+                  nsIStreamConverter153, nsIStreamConverter,
+                  nsIThreadRetargetableStreamListener153,
+                  nsIThreadRetargetableStreamListener, nsIStreamListener153,
+                  nsIStreamListener, nsIRequestObserver153, nsIRequestObserver)
 
 int32_t mozTXTToHTMLConv::CiteLevelTXT(const char16_t* line,
                                        uint32_t& logLineStart) {
@@ -996,9 +1000,10 @@ mozTXTToHTMLConv::ScanTXT(const nsAString& aInString, uint32_t whattodo,
     return NS_ERROR_OUT_OF_MEMORY;
   }
 
-  bool doURLs = 0 != (whattodo & kURLs);
-  bool doGlyphSubstitution = 0 != (whattodo & kGlyphSubstitution);
-  bool doStructPhrase = 0 != (whattodo & kStructPhrase);
+  bool doURLs = 0 != (whattodo & mozITXTToHTMLConv153::kURLs);
+  bool doGlyphSubstitution =
+      0 != (whattodo & mozITXTToHTMLConv153::kGlyphSubstitution);
+  bool doStructPhrase = 0 != (whattodo & mozITXTToHTMLConv153::kStructPhrase);
 
   uint32_t structPhrase_strong = 0;  // Number of currently open tags
   uint32_t structPhrase_underline = 0;
@@ -1252,7 +1257,7 @@ mozTXTToHTMLConv::Convert(nsIInputStream* aFromStream, const char* aFromType,
 
 NS_IMETHODIMP
 mozTXTToHTMLConv::AsyncConvertData(const char* aFromType, const char* aToType,
-                                   nsIStreamListener* aListener,
+                                   nsIStreamListener153* aListener,
                                    nsISupports* aCtxt) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
@@ -1297,6 +1302,30 @@ mozTXTToHTMLConv::CiteLevelTXT(const char16_t* line, uint32_t* logLineStart,
                                uint32_t* _retval) {
   if (!logLineStart || !_retval || !line) return NS_ERROR_NULL_POINTER;
   *_retval = CiteLevelTXT(line, *logLineStart);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+mozTXTToHTMLConv::ScanTXT(const char16_t* aText, uint32_t aWhattodo,
+                          char16_t** _retval) {
+  NS_ENSURE_ARG(aText);
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsAutoString result;
+  nsresult rv = ScanTXT(nsDependentString(aText), aWhattodo, result);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *_retval = ToNewUnicode(result);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+mozTXTToHTMLConv::ScanHTML(const char16_t* aText, uint32_t aWhattodo,
+                           char16_t** _retval) {
+  NS_ENSURE_ARG(aText);
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsAutoString result;
+  nsresult rv = ScanHTML(nsDependentString(aText), aWhattodo, result);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *_retval = ToNewUnicode(result);
   return NS_OK;
 }
 

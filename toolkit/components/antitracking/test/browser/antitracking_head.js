@@ -442,7 +442,7 @@ this.AntiTracking = {
             info("Waiting for the exception list service to initialize...");
             let classifier = Cc[
               "@mozilla.org/url-classifier/dbservice;1"
-            ].getService(Ci.nsIURIClassifier);
+            ].getService(Ci.nsIURIClassifier153);
             let feature = classifier.getFeatureByName("tracking-annotation");
             await TestUtils.waitForCondition(() => {
               for (let x of item[1].split(",")) {

@@ -206,31 +206,31 @@ function promiseCopyToSaver(aSourceString, aSaverOutputStream, aCloseWhenDone) {
  */
 function promisePumpToSaver(aSourceString, aSaverStreamListener) {
   return new Promise((resolve, reject) => {
-    aSaverStreamListener.QueryInterface(Ci.nsIStreamListener);
+    aSaverStreamListener.QueryInterface(Ci.nsIStreamListener153);
     let inputStream = new StringInputStream(aSourceString);
     let pump = Cc["@mozilla.org/network/input-stream-pump;1"].createInstance(
-      Ci.nsIInputStreamPump
+      Ci.nsIInputStreamPump153
     );
-    pump.init(inputStream, 0, 0, true);
-    pump.asyncRead({
-      onStartRequest: function PPTS_onStartRequest(aRequest) {
-        aSaverStreamListener.onStartRequest(aRequest);
+    pump.init153(inputStream, 0, 0, true);
+    pump.asyncRead153({
+      onStartRequest153: function PPTS_onStartRequest(aRequest) {
+        aSaverStreamListener.onStartRequest153(aRequest);
       },
-      onStopRequest: function PPTS_onStopRequest(aRequest, aStatusCode) {
-        aSaverStreamListener.onStopRequest(aRequest, aStatusCode);
+      onStopRequest153: function PPTS_onStopRequest(aRequest, aStatusCode) {
+        aSaverStreamListener.onStopRequest153(aRequest, aStatusCode);
         if (Components.isSuccessCode(aStatusCode)) {
           resolve();
         } else {
           reject(new Components.Exception(aStatusCode));
         }
       },
-      onDataAvailable: function PPTS_onDataAvailable(
+      onDataAvailable153: function PPTS_onDataAvailable(
         aRequest,
         aInputStream,
         aOffset,
         aCount
       ) {
-        aSaverStreamListener.onDataAvailable(
+        aSaverStreamListener.onDataAvailable153(
           aRequest,
           aInputStream,
           aOffset,

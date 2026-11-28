@@ -25,10 +25,10 @@
 #include "mozilla/TimeStamp.h"
 #include "nsTArray.h"
 
-class nsICacheEntry;
+class nsICacheEntry153;
 class nsIURI;
 class nsICacheEntryDoomCallback;
-class nsICacheStorageVisitor;
+class nsICacheStorageVisitor153;
 class nsIRunnable;
 class nsIThread153;
 class nsIEventTarget;
@@ -85,20 +85,37 @@ class WalkDiskCacheRunnable;
 }  // namespace CacheStorageServiceInternal
 
 class CacheStorageService final : public nsICacheStorageService,
+                                  public nsICacheStorageService153,
                                   public nsIMemoryReporter,
                                   public nsITimerCallback,
                                   public nsICacheTesting,
+                                  public nsICacheTesting153,
                                   public nsINamed {
   friend class CacheStorageServiceInternal::WalkMemoryCacheRunnable;
   friend class CacheStorageServiceInternal::WalkDiskCacheRunnable;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICACHESTORAGESERVICE
+  NS_DECL_NSICACHESTORAGESERVICE153
   NS_DECL_NSIMEMORYREPORTER
   NS_DECL_NSITIMERCALLBACK
-  NS_DECL_NSICACHETESTING
+  NS_DECL_NSICACHETESTING153
   NS_DECL_NSINAMED
+
+  // nsICacheStorageService (52) members whose signatures differ from the 153
+  // ones.
+  NS_IMETHOD MemoryCacheStorage(nsILoadContextInfo* aLoadContextInfo,
+                                nsICacheStorage** _retval) override;
+  NS_IMETHOD DiskCacheStorage(nsILoadContextInfo* aLoadContextInfo,
+                              bool aLookupAppCache,
+                              nsICacheStorage** _retval) override;
+  NS_IMETHOD PinningCacheStorage(nsILoadContextInfo* aLoadContextInfo,
+                                 nsICacheStorage** _retval) override;
+  NS_IMETHOD AppCacheStorage(nsILoadContextInfo* aLoadContextInfo,
+                             nsIApplicationCache* aApplicationCache,
+                             nsICacheStorage** _retval) override;
+  NS_IMETHOD SynthesizedCacheStorage(nsILoadContextInfo* aLoadContextInfo,
+                                     nsICacheStorage** _retval) override;
 
   CacheStorageService();
 
@@ -158,7 +175,7 @@ class CacheStorageService final : public nsICacheStorageService,
   void NoteNoVarySearchEntry(const nsACString& aContextKey,
                              const nsACString& aBasePath,
                              const nsACString& aFullKey);
-  void NoteNoVarySearchEntry(nsICacheEntry* aEntry, nsIURI* aURI);
+  void NoteNoVarySearchEntry(nsICacheEntry153* aEntry, nsIURI* aURI);
 
  private:
   virtual ~CacheStorageService();
@@ -284,7 +301,7 @@ class CacheStorageService final : public nsICacheStorageService,
    * Walk all entiries beloging to the storage.
    */
   nsresult WalkStorageEntries(CacheStorage const* aStorage, bool aVisitEntries,
-                              nsICacheStorageVisitor* aVisitor);
+                              nsICacheStorageVisitor153* aVisitor);
 
  private:
   friend class CacheFileIOManager;

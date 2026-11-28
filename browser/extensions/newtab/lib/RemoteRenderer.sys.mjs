@@ -30,7 +30,7 @@ const lazy = XPCOMUtils.declareLazy({
   NetUtil: "resource://gre/modules/NetUtil.sys.mjs",
   RemoteSettings: "resource://services-settings/remote-settings.sys.mjs",
   cacheStorage: () => {
-    return Services.cache2.diskCacheStorage(Services.loadContextInfo.default);
+    return Services.cache2.diskCacheStorage153(Services.loadContextInfo.default);
   },
   remoteRendererVersion: {
     pref: PREF_REMOTE_RENDERER_VERSION,
@@ -366,7 +366,7 @@ export class RemoteRenderer {
    */
   async writeCacheEntry(uri, arrayBuffer, version) {
     await new Promise((resolve, reject) => {
-      lazy.cacheStorage.asyncOpenURI(
+      lazy.cacheStorage.asyncOpenURI153(
         uri,
         "",
         Ci.nsICacheStorage.OPEN_TRUNCATE,
@@ -386,7 +386,7 @@ export class RemoteRenderer {
               ].createInstance(Ci.nsIArrayBufferInputStream);
               inputStream.setData(arrayBuffer, 0, arrayBuffer.byteLength);
 
-              let outputStream = entry.openOutputStream(0, -1);
+              let outputStream = entry.openOutputStream153(0, -1);
 
               await new Promise((resolveWrite, rejectWrite) => {
                 lazy.NetUtil.asyncCopy(inputStream, outputStream, result => {
@@ -724,7 +724,7 @@ export class RemoteRenderer {
    */
   async openCacheEntry(resourceURI) {
     return new Promise(resolve => {
-      lazy.cacheStorage.asyncOpenURI(
+      lazy.cacheStorage.asyncOpenURI153(
         resourceURI,
         "",
         Ci.nsICacheStorage.OPEN_READONLY,

@@ -117,7 +117,7 @@ UrlClassifierFeatureEmailTrackingDataCollection::MaybeCreate(
     return nullptr;
   }
 
-  RefPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  RefPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   bool isThirdParty = loadInfo->GetIsThirdPartyContextToTopWindow();
 
   // We don't need to collect data if the email tracker is loaded in first-party
@@ -175,7 +175,7 @@ UrlClassifierFeatureEmailTrackingDataCollection::ProcessChannel(
       };
 
   // Get if the top window is a email webapp.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   RefPtr<dom::BrowsingContext> bc;
   loadInfo->GetBrowsingContext(getter_AddRefs(bc));

@@ -26,7 +26,7 @@ window.onload = function () {
 var Search = {
   init() {
     let classifier = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-      Ci.nsIURIClassifier
+      Ci.nsIURIClassifier153
     );
     let featureNames = classifier.getFeatureNames();
 
@@ -103,7 +103,7 @@ var Search = {
     }
 
     let classifier = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-      Ci.nsIURIClassifier
+      Ci.nsIURIClassifier153
     );
 
     let featureNames = classifier.getFeatureNames();

@@ -20,7 +20,7 @@
 #include "nsWeakReference.h"
 
 class nsISocketTransport;
-class nsIInputStreamPump;
+class nsIInputStreamPump153;
 class nsIScriptableInputStream;
 class nsIBinaryInputStream;
 class nsIMultiplexInputStream;
@@ -204,7 +204,7 @@ class TCPSocket final : public DOMEventTargetHelper,
   nsCOMPtr<nsICancelable> mProxyRequest;
 
   // Input stream machinery
-  nsCOMPtr<nsIInputStreamPump> mInputStreamPump;
+  nsCOMPtr<nsIInputStreamPump153> mInputStreamPump;
   nsCOMPtr<nsIScriptableInputStream> mInputStreamScriptable;
   nsCOMPtr<nsIBinaryInputStream> mInputStreamBinary;
 

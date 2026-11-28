@@ -32,7 +32,7 @@ const TEST_CONTENT_TYPE_HEADER = `${TEST_CONTENT_TYPE};charset=${TEST_CONTENT_CH
  */
 async function waitForCacheEntry(urlString) {
   const lci = Services.loadContextInfo.anonymous;
-  const storage = Services.cache2.diskCacheStorage(lci);
+  const storage = Services.cache2.diskCacheStorage153(lci);
   const uri = Services.io.newURI(urlString);
 
   await TestUtils.waitForCondition(() => {
@@ -44,7 +44,7 @@ async function waitForCacheEntry(urlString) {
   });
 
   let entry = await new Promise((resolve, reject) => {
-    storage.asyncOpenURI(
+    storage.asyncOpenURI153(
       uri,
       "moz-cached-ohttp",
       Ci.nsICacheStorage.OPEN_READONLY,

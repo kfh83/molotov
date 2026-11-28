@@ -212,7 +212,7 @@ export class NetworkResponseListener {
    * interface requests to the notification callbacks of other objects.
    */
   getInterface(iid) {
-    if (iid.equals(Ci.nsIProgressEventSink)) {
+    if (iid.equals(Ci.nsIProgressEventSink153)) {
       return this;
     }
     if (this.#wrappedNotificationCallbacks) {
@@ -290,7 +290,7 @@ export class NetworkResponseListener {
    * @param unsigned long offset
    * @param unsigned long count
    */
-  onDataAvailable(request, inputStream, offset, count) {
+  onDataAvailable153(request, inputStream, offset, count) {
     this.#receivedBodySize += count;
 
     // Read response input stream as a string or array buffer.
@@ -342,7 +342,7 @@ export class NetworkResponseListener {
    *
    * @param nsIRequest request
    */
-  async onStartRequest(request) {
+  async onStartRequest153(request) {
     request = request.QueryInterface(Ci.nsIChannel);
     // Converter will call this again, we should just ignore that.
     if (this.#request) {
@@ -401,12 +401,12 @@ export class NetworkResponseListener {
 
       if (this.#compressionEncodings.length && this.#decodeResponseBody) {
         const scs = Cc["@mozilla.org/streamConverters;1"].getService(
-          Ci.nsIStreamConverterService
+          Ci.nsIStreamConverterService153
         );
         let nextListener = this;
         for (const encoding of this.#compressionEncodings) {
           // There can be multiple conversions applied
-          this.#converter = scs.asyncConvertData(
+          this.#converter = scs.asyncConvertData153(
             encoding,
             "uncompressed",
             nextListener,
@@ -416,7 +416,7 @@ export class NetworkResponseListener {
         }
 
         if (this.#converter) {
-          this.#converter.onStartRequest(this.#request, null);
+          this.#converter.onStartRequest153(this.#request);
         }
       }
     }
@@ -440,7 +440,9 @@ export class NetworkResponseListener {
     // the nsIRequest received in onStartRequest. If response to this request
     // was a redirect from http to https, the request object seems to contain
     // security info for the https request after redirect.
-    const secinfo = this.#httpActivity.channel.securityInfo;
+    const secinfo = this.#httpActivity.channel.QueryInterface(
+      Ci.nsIChannel153
+    ).securityInfo153;
     const info = await lazy.NetworkHelper.parseSecurityInfo(
       secinfo,
       this.#request.loadInfo.originAttributes,
@@ -471,7 +473,7 @@ export class NetworkResponseListener {
    * For more documentation about nsIRequestObserver go to:
    * https://developer.mozilla.org/En/NsIRequestObserver
    */
-  onStopRequest() {
+  onStopRequest153() {
     // Bug 1429365: onStopRequest may be called after onComplete for resources loaded
     // from bytecode cache.
     if (!this.#httpActivity) {
@@ -485,20 +487,28 @@ export class NetworkResponseListener {
    * Handle progress event as data is transferred.  This is used to record the
    * size on the wire, which may be compressed / encoded.
    */
-  onProgress(request, progress) {
+  onProgress153(request, progress) {
     this.#bodySize = progress;
 
     // Need to forward as well to keep things like Download Manager's progress
     // bar working properly.
-    this.#forwardNotification(Ci.nsIProgressEventSink, "onProgress", arguments);
+    this.#forwardNotification(
+      Ci.nsIProgressEventSink153,
+      "onProgress153",
+      arguments
+    );
   }
 
   /**
    * For the nsIProgressEventSink implementation
    * This is used to get the status information
    */
-  onStatus() {
-    this.#forwardNotification(Ci.nsIProgressEventSink, "onStatus", arguments);
+  onStatus153() {
+    this.#forwardNotification(
+      Ci.nsIProgressEventSink153,
+      "onStatus153",
+      arguments
+    );
   }
 
   /**
@@ -716,7 +726,7 @@ export class NetworkResponseListener {
     if (available != -1) {
       if (available != 0) {
         const converter = this.#converter ? this.#converter : this;
-        converter.onDataAvailable(
+        converter.onDataAvailable153(
           this.#request,
           stream,
           this.#offset,
@@ -738,9 +748,9 @@ export class NetworkResponseListener {
   }
 
   QueryInterface = ChromeUtils.generateQI([
-    "nsIStreamListener",
+    "nsIStreamListener153",
     "nsIInputStreamCallback",
-    "nsIRequestObserver",
+    "nsIRequestObserver153",
     "nsIInterfaceRequestor",
   ]);
 }

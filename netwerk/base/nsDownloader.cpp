@@ -26,7 +26,8 @@ nsDownloader::~nsDownloader() {
 }
 
 NS_IMPL_ISUPPORTS(nsDownloader, nsIDownloader, nsIStreamListener,
-                  nsIRequestObserver)
+                  nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153)
 
 NS_IMETHODIMP
 nsDownloader::Init(nsIDownloadObserver* observer, nsIFile* location) {
@@ -68,15 +69,31 @@ nsDownloader::OnStartRequest(nsIRequest* request) {
 
 NS_IMETHODIMP
 nsDownloader::OnStopRequest(nsIRequest* request, nsresult status) {
+  return OnStopRequest(request, nullptr, status);
+}
+
+NS_IMETHODIMP
+nsDownloader::OnStopRequest(nsIRequest* request, nsISupports* ctxt,
+                            nsresult status) {
   if (mSink) {
     mSink->Close();
     mSink = nullptr;
   }
 
-  mObserver->OnDownloadComplete(this, request, status, mLocation);
+  if (nsCOMPtr<nsIDownloadObserver153> observer153 =
+          do_QueryInterface(mObserver)) {
+    observer153->OnDownloadComplete(this, request, status, mLocation);
+  } else {
+    mObserver->OnDownloadComplete(this, request, ctxt, status, mLocation);
+  }
   mObserver = nullptr;
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDownloader::OnStartRequest(nsIRequest* request, nsISupports* ctxt) {
+  return OnStartRequest(request);
 }
 
 nsresult nsDownloader::ConsumeData(nsIInputStream* in, void* closure,
@@ -96,4 +113,11 @@ nsDownloader::OnDataAvailable(nsIRequest* request, nsIInputStream* inStr,
   RefPtr<nsDownloader> self(this);
   uint32_t n;
   return inStr->ReadSegments(ConsumeData, this, count, &n);
+}
+
+NS_IMETHODIMP
+nsDownloader::OnDataAvailable(nsIRequest* request, nsISupports* ctxt,
+                              nsIInputStream* inStr, uint64_t sourceOffset,
+                              uint32_t count) {
+  return OnDataAvailable(request, inStr, sourceOffset, count);
 }

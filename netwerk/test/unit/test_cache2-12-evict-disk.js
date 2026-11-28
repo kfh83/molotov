@@ -7,10 +7,10 @@ function run_test() {
     var diskStorage = getCacheStorage("disk");
     diskStorage.asyncEvictStorage(
       new EvictionCallback(true, function () {
-        diskStorage.asyncVisitStorage(
+        diskStorage.asyncVisitStorage153(
           new VisitCallback(0, 0, [], function () {
             var memoryStorage = getCacheStorage("memory");
-            memoryStorage.asyncVisitStorage(
+            memoryStorage.asyncVisitStorage153(
               new VisitCallback(0, 0, [], function () {
                 finish_cache2_test();
               }),

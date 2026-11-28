@@ -152,7 +152,8 @@ NS_IMPL_ISUPPORTS(NotificationObserver, nsIObserver)
 using SafeBrowsingPromise = MozPromise<bool, nsresult, false>;
 
 class SafeBrowsingClassificationCallback final
-    : public nsIURIClassifierCallback {
+    : public nsIURIClassifierCallback,
+      public nsIURIClassifierCallback153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -160,6 +161,10 @@ class SafeBrowsingClassificationCallback final
 
   already_AddRefed<SafeBrowsingPromise> Promise() {
     return mPromiseHolder.Ensure(__func__);
+  }
+
+  NS_IMETHOD OnClassifyComplete(nsresult aErrorCode) override {
+    return OnClassifyComplete(aErrorCode, ""_ns, ""_ns, ""_ns);
   }
 
   NS_IMETHOD OnClassifyComplete(nsresult aErrorCode, const nsACString& aList,
@@ -181,7 +186,8 @@ class SafeBrowsingClassificationCallback final
   MozPromiseHolder<SafeBrowsingPromise> mPromiseHolder;
 };
 
-NS_IMPL_ISUPPORTS(SafeBrowsingClassificationCallback, nsIURIClassifierCallback)
+NS_IMPL_ISUPPORTS(SafeBrowsingClassificationCallback, nsIURIClassifierCallback,
+                  nsIURIClassifierCallback153)
 
 nsresult NotificationParent::HandleAlertTopic(AlertTopic aTopic) {
   if (aTopic == AlertTopic::Click) {
@@ -291,7 +297,7 @@ mozilla::ipc::IPCResult NotificationParent::RecvShow(Maybe<IPCImage>&& aIcon,
   // Check Safe Browsing blocklist if the feature is enabled (bug 1986300).
   if (StaticPrefs::dom_webnotifications_block_if_on_safebrowsing()) {
     nsresult rv = NS_OK;
-    nsCOMPtr<nsIURIClassifier> uriClassifier =
+    nsCOMPtr<nsIURIClassifier153> uriClassifier =
         do_GetService(NS_URICLASSIFIERSERVICE_CONTRACTID, &rv);
 
     if (NS_FAILED(rv) || !uriClassifier) {

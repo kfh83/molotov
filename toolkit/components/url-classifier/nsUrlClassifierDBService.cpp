@@ -59,6 +59,7 @@
 #include "nsStringStream.h"
 #include "nsNetUtil.h"
 #include "nsThreadUtils.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsToolkitCompsCID.h"
 
 namespace mozilla {
@@ -1852,7 +1853,7 @@ class nsUrlClassifierClassifyCallback final
   NS_DECL_NSIURLCLASSIFIERCALLBACK
   NS_DECL_NSIURLCLASSIFIERCLASSIFYCALLBACK
 
-  explicit nsUrlClassifierClassifyCallback(nsIURIClassifierCallback* c)
+  explicit nsUrlClassifierClassifyCallback(nsIURIClassifierCallback153* c)
       : mCallback(c) {}
 
  private:
@@ -1865,7 +1866,7 @@ class nsUrlClassifierClassifyCallback final
 
   ~nsUrlClassifierClassifyCallback() = default;
 
-  nsCOMPtr<nsIURIClassifierCallback> mCallback;
+  nsCOMPtr<nsIURIClassifierCallback153> mCallback;
   nsTArray<ClassifyMatchedInfo> mMatchedArray;
 };
 
@@ -1939,6 +1940,28 @@ nsUrlClassifierClassifyCallback::HandleResult(const nsACString& aTable,
   return NS_OK;
 }
 
+// Forwards 153 classification results to a 52 nsIURIClassifierCallback.
+class nsURIClassifierCallback52 final : public nsIURIClassifierCallback153 {
+ public:
+  NS_DECL_THREADSAFE_ISUPPORTS
+
+  explicit nsURIClassifierCallback52(nsIURIClassifierCallback* aCallback)
+      : mCallback(aCallback) {}
+
+  NS_IMETHOD OnClassifyComplete(nsresult aErrorCode, const nsACString& aList,
+                                const nsACString& aProvider,
+                                const nsACString& aFullHash) override {
+    return mCallback->OnClassifyComplete(aErrorCode);
+  }
+
+ private:
+  ~nsURIClassifierCallback52() = default;
+
+  nsCOMPtr<nsIURIClassifierCallback> mCallback;
+};
+
+NS_IMPL_ISUPPORTS(nsURIClassifierCallback52, nsIURIClassifierCallback153)
+
 // -------------------------------------------------------------------------
 // Proxy class implementation
 
@@ -1949,6 +1972,7 @@ NS_INTERFACE_MAP_BEGIN(nsUrlClassifierDBService)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIUrlClassifierDBService,
                                      XRE_IsParentProcess())
   NS_INTERFACE_MAP_ENTRY(nsIURIClassifier)
+  NS_INTERFACE_MAP_ENTRY(nsIURIClassifier153)
   NS_INTERFACE_MAP_ENTRY(nsIUrlClassifierInfo)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIObserver, XRE_IsParentProcess())
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIURIClassifier)
@@ -2077,9 +2101,16 @@ nsresult nsUrlClassifierDBService::Init() {
   return NS_OK;
 }
 
-// nsChannelClassifier is the only consumer of this interface.
 NS_IMETHODIMP
 nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
+                                   nsIURIClassifierCallback153* c,
+                                   bool* aResult) {
+  return ClassifyInternal(aPrincipal, false, c, aResult);
+}
+
+NS_IMETHODIMP
+nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
+                                   bool aTrackingProtectionEnabled,
                                    nsIURIClassifierCallback* c, bool* aResult) {
   NS_ENSURE_ARG(aPrincipal);
   MOZ_ASSERT(c);
@@ -2151,6 +2182,14 @@ nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
   nsTArray<RefPtr<nsIUrlClassifierFeature>> features;
   mozilla::net::UrlClassifierFeatureFactory::GetPhishingProtectionFeatures(
       features);
+  if (aTrackingProtectionEnabled) {
+    nsCOMPtr<nsIUrlClassifierFeature> trackingProtection =
+        mozilla::net::UrlClassifierFeatureFactory::GetFeatureByName(
+            "tracking-protection"_ns);
+    if (trackingProtection) {
+      features.AppendElement(trackingProtection);
+    }
+  }
   if (features.IsEmpty()) {
     *aResult = false;
     return NS_OK;
@@ -2197,11 +2236,13 @@ nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
   return NS_OK;
 }
 
-class ThreatHitReportListener final : public nsIStreamListener {
+class ThreatHitReportListener final : public nsIStreamListener153,
+                                      public nsIStreamListener {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   ThreatHitReportListener() = default;
 
@@ -2209,8 +2250,8 @@ class ThreatHitReportListener final : public nsIStreamListener {
   ~ThreatHitReportListener() = default;
 };
 
-NS_IMPL_ISUPPORTS(ThreatHitReportListener, nsIStreamListener,
-                  nsIRequestObserver)
+NS_IMPL_ISUPPORTS(ThreatHitReportListener, nsIStreamListener153,
+                  nsIRequestObserver153, nsIStreamListener, nsIRequestObserver)
 
 NS_IMETHODIMP
 ThreatHitReportListener::OnStartRequest(nsIRequest* aRequest) {
@@ -2374,7 +2415,7 @@ nsUrlClassifierDBService::SendThreatHitReport(nsIChannel* aChannel,
   nsCOMPtr<nsIChannel> reportChannel;
   rv = NS_NewChannel(getter_AddRefs(reportChannel), reportURI,
                      nsContentUtils::GetSystemPrincipal(),
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_OTHER,
                      nullptr,  // nsICookieJarSettings
                      nullptr,  // aPerformanceStorage
@@ -2382,7 +2423,7 @@ nsUrlClassifierDBService::SendThreatHitReport(nsIChannel* aChannel,
                      nullptr, loadFlags);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = reportChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(reportChannel);
   mozilla::OriginAttributes attrs;
   attrs.mFirstPartyDomain.AssignLiteral(NECKO_SAFEBROWSING_FIRST_PARTY_DOMAIN);
   loadInfo->SetOriginAttributes(attrs);
@@ -2401,7 +2442,7 @@ nsUrlClassifierDBService::SendThreatHitReport(nsIChannel* aChannel,
   NS_ENSURE_SUCCESS(rv, rv);
 
   RefPtr<ThreatHitReportListener> listener = new ThreatHitReportListener();
-  rv = reportChannel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(reportChannel, listener);
   if (NS_FAILED(rv)) {
     LOG(("Failure to send Safe Browsing ThreatHit report"));
     return rv;

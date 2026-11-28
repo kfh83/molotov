@@ -16,6 +16,7 @@ NS_IMETHODIMP
 nsIncrementalStreamLoader::Init(nsIIncrementalStreamLoaderObserver* observer) {
   NS_ENSURE_ARG_POINTER(observer);
   mObserver = observer;
+  mObserver153 = do_QueryInterface(observer);
   return NS_OK;
 }
 
@@ -25,8 +26,10 @@ nsresult nsIncrementalStreamLoader::Create(REFNSIID aIID, void** aResult) {
 }
 
 NS_IMPL_ISUPPORTS(nsIncrementalStreamLoader, nsIIncrementalStreamLoader,
-                  nsIRequestObserver, nsIStreamListener,
-                  nsIThreadRetargetableStreamListener)
+                  nsIIncrementalStreamLoader153, nsIRequestObserver,
+                  nsIRequestObserver153, nsIStreamListener,
+                  nsIStreamListener153, nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153)
 
 NS_IMETHODIMP
 nsIncrementalStreamLoader::GetNumBytesRead(uint32_t* aNumBytes) {
@@ -43,10 +46,12 @@ nsIncrementalStreamLoader::GetRequest(nsIRequest** aRequest) {
 
 NS_IMETHODIMP
 nsIncrementalStreamLoader::OnStartRequest(nsIRequest* request) {
-  nsCOMPtr<nsIIncrementalStreamLoaderObserver> observer = mObserver;
-  nsresult rv = observer->OnStartRequest(request);
-  if (NS_FAILED(rv)) {
-    return rv;
+  if (nsCOMPtr<nsIIncrementalStreamLoaderObserver153> observer =
+          mObserver153) {
+    nsresult rv = observer->OnStartRequest(request);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
   }
 
   nsCOMPtr<nsIChannel> chan(do_QueryInterface(request));
@@ -94,8 +99,32 @@ nsIncrementalStreamLoader::OnStopRequest(nsIRequest* request,
     ReleaseData();
     mRequest = nullptr;
     mObserver = nullptr;
+    mObserver153 = nullptr;
+    mContext = nullptr;
   }
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsIncrementalStreamLoader::OnStartRequest(nsIRequest* aRequest,
+                                          nsISupports* aContext) {
+  mContext = aContext;
+  return OnStartRequest(aRequest);
+}
+
+NS_IMETHODIMP
+nsIncrementalStreamLoader::OnStopRequest(nsIRequest* aRequest,
+                                         nsISupports* aContext,
+                                         nsresult aStatus) {
+  return OnStopRequest(aRequest, aStatus);
+}
+
+NS_IMETHODIMP
+nsIncrementalStreamLoader::OnDataAvailable(nsIRequest* aRequest,
+                                           nsISupports* aContext,
+                                           nsIInputStream* aInputStream,
+                                           uint64_t aOffset, uint32_t aCount) {
+  return OnDataAvailable(aRequest, aInputStream, aOffset, aCount);
 }
 
 nsresult nsIncrementalStreamLoader::WriteSegmentFun(

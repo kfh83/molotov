@@ -148,7 +148,7 @@ class nsWebBrowserPersist final : public nsIInterfaceRequestor,
   nsCOMPtr<nsIURI> mTargetBaseURI;
   uint32_t mCurrentThingsToPersist;
 
-  nsCOMPtr<nsIMIMEService> mMIMEService;
+  nsCOMPtr<nsIMIMEService153> mMIMEService;
   nsCOMPtr<nsIURI> mURI;
   nsCOMPtr<nsIReferrerInfo> mReferrerInfo;
   nsCOMPtr<nsIWebProgressListener> mProgressListener;

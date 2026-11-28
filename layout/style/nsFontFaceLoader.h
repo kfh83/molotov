@@ -41,7 +41,7 @@ class nsFontFaceLoader final : public nsIStreamLoaderObserver,
 
   void DropChannel() { mChannel = nullptr; }
 
-  void StartedLoading(nsIStreamLoader* aStreamLoader);
+  void StartedLoading(nsIStreamLoader153* aStreamLoader);
 
   static void LoadTimerCallback(nsITimer* aTimer, void* aClosure);
 
@@ -65,7 +65,7 @@ class nsFontFaceLoader final : public nsIStreamLoaderObserver,
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsITimer> mLoadTimer;
   mozilla::TimeStamp mStartTime;
-  nsIStreamLoader* mStreamLoader;
+  nsIStreamLoader153* mStreamLoader;
   uint32_t mSrcIndex;
   bool mInStreamComplete = false;
   bool mInLoadTimerCallback = false;

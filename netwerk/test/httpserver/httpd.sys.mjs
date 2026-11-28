@@ -650,6 +650,13 @@ nsHttpServer.prototype = {
   },
 
   //
+  // see nsIHttpServer153.registerFile153
+  //
+  registerFile153(path, file, handler) {
+    this.registerFile(path, file, handler);
+  },
+
+  //
   // see nsIHttpServer.registerDirectory
   //
   registerDirectory(path, directory) {
@@ -766,6 +773,7 @@ nsHttpServer.prototype = {
   // see nsISupports.QueryInterface
   //
   QueryInterface: ChromeUtils.generateQI([
+    "nsIHttpServer153",
     "nsIHttpServer",
     "nsIServerSocketListener",
   ]),
@@ -4041,7 +4049,10 @@ Response.prototype = {
   //
   // see nsISupports.QueryInterface
   //
-  QueryInterface: ChromeUtils.generateQI(["nsIHttpResponse"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIHttpResponse153",
+    "nsIHttpResponse",
+  ]),
 
   // POST-CONSTRUCTION API (not exposed externally)
 

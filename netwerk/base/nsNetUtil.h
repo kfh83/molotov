@@ -42,7 +42,7 @@ class nsIFileProtocolHandler;
 class nsIFileRandomAccessStream;
 class nsIHttpChannel;
 class nsIInputStream;
-class nsIInputStreamPump;
+class nsIInputStreamPump153;
 class nsIInterfaceRequestor;
 class nsIOutputStream;
 class nsIParentChannel;
@@ -55,9 +55,13 @@ class nsISerialEventTarget;
 class nsIStreamListener;
 class nsIStreamListener153;
 class nsIStreamLoader;
+class nsIStreamLoader153;
 class nsIStreamLoaderObserver;
 class nsIIncrementalStreamLoader;
+class nsIIncrementalStreamLoader153;
 class nsIIncrementalStreamLoaderObserver;
+class nsIRequestObserver153;
+class nsIStreamListener153;
 
 namespace mozilla {
 class Encoding;
@@ -429,7 +433,7 @@ nsresult NS_NewInputStreamChannel(nsIChannel** outChannel, nsIURI* aUri,
                                   bool aIsSrcdocChannel = false);
 
 nsresult NS_NewInputStreamPump(
-    nsIInputStreamPump** aResult, already_AddRefed<nsIInputStream> aStream,
+    nsIInputStreamPump153** aResult, already_AddRefed<nsIInputStream> aStream,
     uint32_t aSegsize = 0, uint32_t aSegcount = 0, bool aCloseWhenDone = false,
     nsISerialEventTarget* aMainThreadTarget = nullptr);
 
@@ -447,27 +451,27 @@ nsresult NS_NewLoadGroup(nsILoadGroup** aResult, nsIPrincipal* aPrincipal);
 bool NS_LoadGroupMatchesPrincipal(nsILoadGroup* aLoadGroup,
                                   nsIPrincipal* aPrincipal);
 
-nsresult NS_NewDownloader(nsIStreamListener** result,
+nsresult NS_NewDownloader(nsIStreamListener153** result,
                           nsIDownloadObserver* observer,
                           nsIFile* downloadLocation = nullptr);
 
-nsresult NS_NewStreamLoader(nsIStreamLoader** result,
+nsresult NS_NewStreamLoader(nsIStreamLoader153** result,
                             nsIStreamLoaderObserver* observer,
-                            nsIRequestObserver* requestObserver = nullptr);
+                            nsIRequestObserver153* requestObserver = nullptr);
 
 nsresult NS_NewIncrementalStreamLoader(
-    nsIIncrementalStreamLoader** result,
+    nsIIncrementalStreamLoader153** result,
     nsIIncrementalStreamLoaderObserver* observer);
 
 nsresult NS_NewStreamLoaderInternal(
-    nsIStreamLoader** outStream, nsIURI* aUri,
+    nsIStreamLoader153** outStream, nsIURI* aUri,
     nsIStreamLoaderObserver* aObserver, nsINode* aLoadingNode,
     nsIPrincipal* aLoadingPrincipal, nsSecurityFlags aSecurityFlags,
     nsContentPolicyType aContentPolicyType, nsILoadGroup* aLoadGroup = nullptr,
     nsIInterfaceRequestor* aCallbacks = nullptr,
     nsLoadFlags aLoadFlags = nsIRequest::LOAD_NORMAL);
 
-nsresult NS_NewStreamLoader(nsIStreamLoader** outStream, nsIURI* aUri,
+nsresult NS_NewStreamLoader(nsIStreamLoader153** outStream, nsIURI* aUri,
                             nsIStreamLoaderObserver* aObserver,
                             nsINode* aLoadingNode,
                             nsSecurityFlags aSecurityFlags,
@@ -476,7 +480,7 @@ nsresult NS_NewStreamLoader(nsIStreamLoader** outStream, nsIURI* aUri,
                             nsIInterfaceRequestor* aCallbacks = nullptr,
                             nsLoadFlags aLoadFlags = nsIRequest::LOAD_NORMAL);
 
-nsresult NS_NewStreamLoader(nsIStreamLoader** outStream, nsIURI* aUri,
+nsresult NS_NewStreamLoader(nsIStreamLoader153** outStream, nsIURI* aUri,
                             nsIStreamLoaderObserver* aObserver,
                             nsIPrincipal* aLoadingPrincipal,
                             nsSecurityFlags aSecurityFlags,

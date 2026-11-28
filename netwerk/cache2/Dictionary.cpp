@@ -84,7 +84,7 @@ LazyLogModule gDictionaryLog("CompressionDictionaries");
  * Reference to the DictionaryCache singleton. May be null.
  */
 StaticRefPtr<DictionaryCache> gDictionaryCache;
-StaticRefPtr<nsICacheStorage> DictionaryCache::sCacheStorage;
+StaticRefPtr<nsICacheStorage153> DictionaryCache::sCacheStorage;
 Atomic<bool, Relaxed> DictionaryCache::sShutdown{false};
 
 // about:cache gets upset about entries that don't fit URL specs, so we need
@@ -137,8 +137,9 @@ DictionaryCacheEntry::DictionaryCacheEntry(const nsACString& aURI,
   }
 }
 
-NS_IMPL_ISUPPORTS(DictionaryCacheEntry, nsICacheEntryOpenCallback,
-                  nsIStreamListener)
+NS_IMPL_ISUPPORTS(DictionaryCacheEntry, nsICacheEntryOpenCallback153,
+                  nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver)
 
 // Convert string MatchDest array to enum array
 // static
@@ -321,14 +322,14 @@ nsresult DictionaryCacheEntry::Prefetch(
   mWaitingPrefetch.push_back(PrefetchRequest{aFunc, isPrivateBrowsing});
 
   // We can't use sCacheStorage because we need the correct LoadContextInfo
-  nsCOMPtr<nsICacheStorageService> cacheStorageService(
+  nsCOMPtr<nsICacheStorageService153> cacheStorageService(
       components::CacheStorage::Service());
   if (!cacheStorageService) {
     mWaitingPrefetch.clear();
     aShouldSuspend = false;
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsICacheStorage> cacheStorage;
+  nsCOMPtr<nsICacheStorage153> cacheStorage;
   nsresult rv = cacheStorageService->DiskCacheStorage(
       aLoadContextInfo, getter_AddRefs(cacheStorage));
   if (NS_FAILED(rv)) {
@@ -344,8 +345,9 @@ nsresult DictionaryCacheEntry::Prefetch(
   // reason a revalidation
   if (NS_FAILED(cacheStorage->AsyncOpenURIString(
           mURI, ""_ns,
-          nsICacheStorage::OPEN_READONLY | nsICacheStorage::OPEN_COMPLETE_ONLY |
-              nsICacheStorage::OPEN_ALWAYS |
+          nsICacheStorage::OPEN_READONLY |
+              nsICacheStorage153::OPEN_COMPLETE_ONLY |
+              nsICacheStorage153::OPEN_ALWAYS |
               nsICacheStorage::CHECK_MULTITHREADED,
           this)) ||
       mNotCached) {
@@ -530,7 +532,7 @@ void DictionaryCacheEntry::MakeMetadataEntry(nsCString& aNewValue) {
   // format
 }
 
-nsresult DictionaryCacheEntry::Write(nsICacheEntry* aCacheEntry) {
+nsresult DictionaryCacheEntry::Write(nsICacheEntry153* aCacheEntry) {
   nsAutoCStringN<2048> metadata;
   MakeMetadataEntry(metadata);
   DICTIONARY_LOG(
@@ -542,7 +544,7 @@ nsresult DictionaryCacheEntry::Write(nsICacheEntry* aCacheEntry) {
   return aCacheEntry->MetaDataReady();
 }
 
-nsresult DictionaryCacheEntry::RemoveEntry(nsICacheEntry* aCacheEntry) {
+nsresult DictionaryCacheEntry::RemoveEntry(nsICacheEntry153* aCacheEntry) {
   DICTIONARY_LOG(("RemoveEntry from metadata for %s", mURI.get()));
   nsresult rv = aCacheEntry->SetMetaDataElement(mURI.get(), nullptr);
   if (NS_FAILED(rv)) {
@@ -861,7 +863,7 @@ void DictionaryCacheEntry::WriteOnHash() {
 // This may be called on a random thread due to
 // nsICacheStorage::CHECK_MULTITHREADED
 NS_IMETHODIMP
-DictionaryCacheEntry::OnCacheEntryCheck(nsICacheEntry* aEntry,
+DictionaryCacheEntry::OnCacheEntryCheck(nsICacheEntry153* aEntry,
                                         uint32_t* result) {
   DICTIONARY_LOG(("OnCacheEntryCheck %p", this));
   *result = nsICacheEntryOpenCallback::ENTRY_WANTED;
@@ -871,7 +873,7 @@ DictionaryCacheEntry::OnCacheEntryCheck(nsICacheEntry* aEntry,
 // This may be called on a random thread due to
 // nsICacheStorage::CHECK_MULTITHREADED
 NS_IMETHODIMP
-DictionaryCacheEntry::OnCacheEntryAvailable(nsICacheEntry* entry, bool isNew,
+DictionaryCacheEntry::OnCacheEntryAvailable(nsICacheEntry153* entry, bool isNew,
                                             nsresult status) {
   DICTIONARY_LOG(("OnCacheEntryAvailable %p, result %u, entry %p", this,
                   (uint32_t)status, entry));
@@ -1010,15 +1012,19 @@ void DictionaryOriginReader::FinishMatch() {
   // Don't Match if this was a call from AddEntry()
   if (mType != ExtContentPolicy::TYPE_OTHER) {
     nsCString path;
-    mURI->GetPathQueryRef(path);
+    nsCOMPtr<nsIURI153> uri153 = do_QueryInterface(mURI);
+    if (uri153) {
+      uri153->GetPathQueryRef(path);
+    }
     result = mOrigin->Match(path, mType);
   }
   DICTIONARY_LOG(("Done with reading origin for %p", mOrigin.get()));
   (mCallback)(true, result);
 }
 
-NS_IMPL_ISUPPORTS(DictionaryOriginReader, nsICacheEntryOpenCallback,
-                  nsIStreamListener)
+NS_IMPL_ISUPPORTS(DictionaryOriginReader, nsICacheEntryOpenCallback153,
+                  nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver)
 
 //-----------------------------------------------------------------------------
 // nsICacheEntryOpenCallback implementation
@@ -1026,7 +1032,7 @@ NS_IMPL_ISUPPORTS(DictionaryOriginReader, nsICacheEntryOpenCallback,
 
 // This may be called on a random thread due to
 // nsICacheStorage::CHECK_MULTITHREADED
-NS_IMETHODIMP DictionaryOriginReader::OnCacheEntryCheck(nsICacheEntry* entry,
+NS_IMETHODIMP DictionaryOriginReader::OnCacheEntryCheck(nsICacheEntry153* entry,
                                                         uint32_t* result) {
   *result = nsICacheEntryOpenCallback::ENTRY_WANTED;
   DICTIONARY_LOG(
@@ -1036,7 +1042,7 @@ NS_IMETHODIMP DictionaryOriginReader::OnCacheEntryCheck(nsICacheEntry* entry,
 }
 
 NS_IMETHODIMP DictionaryOriginReader::OnCacheEntryAvailable(
-    nsICacheEntry* aCacheEntry, bool isNew, nsresult result) {
+    nsICacheEntry153* aCacheEntry, bool isNew, nsresult result) {
   MOZ_ASSERT(NS_IsMainThread(), "Got cache entry off main thread!");
   DICTIONARY_LOG(
       ("DictionaryOriginReader::OnCacheEntryAvailable this=%p for entry %p",
@@ -1117,12 +1123,12 @@ already_AddRefed<DictionaryCache> DictionaryCache::GetInstance() {
 
 nsresult DictionaryCache::Init() {
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsICacheStorageService> cacheStorageService(
+    nsCOMPtr<nsICacheStorageService153> cacheStorageService(
         components::CacheStorage::Service());
     if (!cacheStorageService) {
       return NS_ERROR_FAILURE;
     }
-    nsCOMPtr<nsICacheStorage> temp;
+    nsCOMPtr<nsICacheStorage153> temp;
     nsresult rv = cacheStorageService->DiskCacheStorage(
         nullptr, getter_AddRefs(temp));  // Don't need a load context
     if (NS_FAILED(rv)) {
@@ -1479,7 +1485,7 @@ void DictionaryCache::RemoveAllDictionaries() {
   // Note: This duplicates logic from DictionaryOrigin::Clear() but avoids
   // the RemoveOrigin() call during iteration. For selective removal, see
   // RemoveDictionariesForOrigin() which uses a collect-then-clear pattern.
-  AutoTArray<nsCOMPtr<nsICacheEntry>, 8> entriesToDoom;
+  AutoTArray<nsCOMPtr<nsICacheEntry153>, 8> entriesToDoom;
   for (auto& origin : cache->mDictionaryCache) {
     DictionaryOrigin* originPtr = origin.GetData();
     DICTIONARY_LOG(("*** Clearing origin %s", originPtr->mOrigin.get()));
@@ -1605,9 +1611,9 @@ nsresult DictionaryOrigin::Write(DictionaryCacheEntry* aDictEntry) {
   return NS_OK;
 }
 
-void DictionaryOrigin::SetCacheEntry(nsICacheEntry* aEntry) {
+void DictionaryOrigin::SetCacheEntry(nsICacheEntry153* aEntry) {
   mEntry = aEntry;
-  mEntry->SetContentType(nsICacheEntry::CONTENT_TYPE_DICTIONARY);
+  mEntry->SetContentType(nsICacheEntry153::CONTENT_TYPE_DICTIONARY);
   if (mDeferredWrites) {
     // RemoveEntry() mutates mEntries, so defer removals.
     DictCacheList remove;

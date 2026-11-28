@@ -17,7 +17,7 @@ function run_test() {
     null,
     new OpenCallback(NEW, "m", "d", function (entry) {
       var now1 = NowSeconds();
-      Assert.equal(entry.fetchCount, 1);
+      Assert.equal(entry.fetchCount153, 1);
       do_check_time(entry.lastFetched, now1);
       do_check_time(entry.lastModified, now1);
 
@@ -28,7 +28,7 @@ function run_test() {
           Ci.nsICacheStorage.OPEN_SECRETLY,
           null,
           new OpenCallback(NORMAL, "m", "d", function (entry1) {
-            Assert.equal(entry1.fetchCount, 1);
+            Assert.equal(entry1.fetchCount153, 1);
             do_check_time(entry1.lastFetched, now1);
             do_check_time(entry1.lastModified, now1);
 

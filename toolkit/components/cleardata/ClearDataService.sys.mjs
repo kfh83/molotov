@@ -1987,7 +1987,7 @@ const AboutHomeStartupCacheCleaner = {
 
     return new Promise((aResolve, aReject) => {
       let lci = Services.loadContextInfo.default;
-      let storage = Services.cache2.diskCacheStorage(lci);
+      let storage = Services.cache2.diskCacheStorage153(lci);
       let uri = Services.io.newURI("about:home");
       try {
         storage.asyncDoomURI(uri, "", {

@@ -311,9 +311,9 @@ add_task(async function test_anonymous_fetch_no_persisted_side_effects() {
       ["anonymous", Services.loadContextInfo.anonymous],
     ];
     for (const [name, loadContextInfo] of partitions) {
-      const storage = Services.cache2.diskCacheStorage(loadContextInfo);
+      const storage = Services.cache2.diskCacheStorage153(loadContextInfo);
       const hasCacheEntry = await new Promise(resolve => {
-        storage.asyncOpenURI(uri, "", Ci.nsICacheStorage.OPEN_READONLY, {
+        storage.asyncOpenURI153(uri, "", Ci.nsICacheStorage.OPEN_READONLY, {
           onCacheEntryAvailable(entry) {
             resolve(entry !== null);
           },

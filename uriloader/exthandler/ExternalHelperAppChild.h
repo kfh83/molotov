@@ -16,11 +16,13 @@ namespace mozilla::dom {
 class BrowserChild;
 
 class ExternalHelperAppChild : public PExternalHelperAppChild,
-                               public nsIStreamListener {
+                               public nsIStreamListener,
+                               public nsIStreamListener153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   ExternalHelperAppChild();
 

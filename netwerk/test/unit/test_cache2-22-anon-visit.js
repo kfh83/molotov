@@ -5,10 +5,10 @@ function run_test() {
 
   var mc = new MultipleCallbacks(2, function () {
     var storage = getCacheStorage("disk", Services.loadContextInfo.default);
-    storage.asyncVisitStorage(
+    storage.asyncVisitStorage153(
       new VisitCallback(1, 1024, ["http://an2/"], function () {
         storage = getCacheStorage("disk", Services.loadContextInfo.anonymous);
-        storage.asyncVisitStorage(
+        storage.asyncVisitStorage153(
           new VisitCallback(1, 1024, ["http://an2/"], function () {
             finish_cache2_test();
           }),

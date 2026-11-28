@@ -928,7 +928,7 @@ inline nsresult nsZipWriter::BeginProcessingAddition(nsZipQueueItem* aItem,
     NS_ENSURE_SUCCESS(rv, rv);
 
     if (aItem->mStream) {
-      nsCOMPtr<nsIInputStreamPump> pump;
+      nsCOMPtr<nsIInputStreamPump153> pump;
       nsCOMPtr<nsIInputStream> tmpStream = aItem->mStream;
       rv = NS_NewInputStreamPump(getter_AddRefs(pump), tmpStream.forget(), 0, 0,
                                  true);
@@ -955,7 +955,7 @@ inline nsresult nsZipWriter::BeginProcessingRemoval(int32_t aPos) {
   nsCOMPtr<nsIInputStream> inputStream;
   nsresult rv = NS_NewLocalFileInputStream(getter_AddRefs(inputStream), mFile);
   NS_ENSURE_SUCCESS(rv, rv);
-  nsCOMPtr<nsIInputStreamPump> pump;
+  nsCOMPtr<nsIInputStreamPump153> pump;
   nsCOMPtr<nsIInputStream> tmpStream = inputStream;
   rv = NS_NewInputStreamPump(getter_AddRefs(pump), tmpStream.forget(), 0, 0,
                              true);

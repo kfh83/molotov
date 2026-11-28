@@ -45,19 +45,19 @@ add_task(async function test_inputstream() {
 
   await new Promise(resolve => {
     let streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-      Ci.nsIStreamConverterService
+      Ci.nsIStreamConverterService153
     );
     let multipartListener = {
       _buffer: "",
       _index: 0,
 
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
 
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         try {
           this._buffer = this._buffer.concat(read_stream(stream, count));
           dump("BUFFEEE: " + this._buffer + "\n\n");
@@ -66,7 +66,7 @@ add_task(async function test_inputstream() {
         }
       },
 
-      onStopRequest(request) {
+      onStopRequest153(request) {
         try {
           responseHandler(request, this._index, this._buffer);
         } catch (ex) {
@@ -86,13 +86,11 @@ add_task(async function test_inputstream() {
         }
       },
     };
-    let conv = streamConv.asyncConvertData(
-      "multipart/mixed",
-      "*/*",
-      multipartListener,
-      null
-    );
+    let conv = streamConv.asyncConvertData153("multipart/mixed",
+    "*/*",
+    multipartListener,
+    null);
 
-    channel.asyncOpen(conv);
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
   });
 });

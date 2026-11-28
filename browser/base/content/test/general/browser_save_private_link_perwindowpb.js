@@ -32,10 +32,10 @@ function promiseNoCacheEntry(filename) {
     };
     function Visitor() {}
 
-    let storage = Services.cache2.diskCacheStorage(
+    let storage = Services.cache2.diskCacheStorage153(
       Services.loadContextInfo.default
     );
-    storage.asyncVisitStorage(new Visitor(), true /* Do walk entries */);
+    storage.asyncVisitStorage153(new Visitor(), true /* Do walk entries */);
   });
 }
 

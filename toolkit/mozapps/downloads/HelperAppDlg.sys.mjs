@@ -22,7 +22,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gMIMEService",
   "@mozilla.org/mime;1",
-  Ci.nsIMIMEService
+  Ci.nsIMIMEService153
 );
 
 import { Integration } from "resource://gre/modules/Integration.sys.mjs";

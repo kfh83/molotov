@@ -104,7 +104,8 @@ CachedPrefs::~CachedPrefs() {
 
 }  // anonymous namespace
 
-NS_IMPL_ISUPPORTS(nsChannelClassifier, nsIURIClassifierCallback, nsIObserver)
+NS_IMPL_ISUPPORTS(nsChannelClassifier, nsIURIClassifierCallback,
+                  nsIURIClassifierCallback153, nsIObserver)
 
 nsChannelClassifier::nsChannelClassifier(nsIChannel* aChannel)
     : mIsAllowListed(false), mSuspendedChannel(false), mChannel(aChannel) {
@@ -146,27 +147,27 @@ nsresult nsChannelClassifier::StartInternal() {
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Don't bother checking certain types of URIs.
-  if (uri->SchemeIs("about")) {
+  if (NS_URISchemeIs(uri, "about")) {
     return NS_ERROR_UNEXPECTED;
   }
 
   bool hasFlags;
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_DANGEROUS_TO_LOAD,
+  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_DANGEROUS_TO_LOAD,
                            &hasFlags);
   NS_ENSURE_SUCCESS(rv, rv);
   if (hasFlags) return NS_ERROR_UNEXPECTED;
 
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_IS_LOCAL_FILE,
+  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_IS_LOCAL_FILE,
                            &hasFlags);
   NS_ENSURE_SUCCESS(rv, rv);
   if (hasFlags) return NS_ERROR_UNEXPECTED;
 
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_IS_UI_RESOURCE,
+  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_IS_UI_RESOURCE,
                            &hasFlags);
   NS_ENSURE_SUCCESS(rv, rv);
   if (hasFlags) return NS_ERROR_UNEXPECTED;
 
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_IS_LOCAL_RESOURCE,
+  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler153::URI_IS_LOCAL_RESOURCE,
                            &hasFlags);
   NS_ENSURE_SUCCESS(rv, rv);
   if (hasFlags) return NS_ERROR_UNEXPECTED;
@@ -183,7 +184,7 @@ nsresult nsChannelClassifier::StartInternal() {
     }
   }
 
-  nsCOMPtr<nsIURIClassifier> uriClassifier =
+  nsCOMPtr<nsIURIClassifier153> uriClassifier =
       mozilla::components::UrlClassifierDB::Service(&rv);
   if (rv == NS_ERROR_FACTORY_NOT_REGISTERED || rv == NS_ERROR_NOT_AVAILABLE) {
     // no URI classifier, ignore this failure.
@@ -368,7 +369,7 @@ nsresult nsChannelClassifier::SendThreatHitReport(nsIChannel* aChannel,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIURIClassifier> uriClassifier =
+  nsCOMPtr<nsIURIClassifier153> uriClassifier =
       components::UrlClassifierDB::Service();
   if (!uriClassifier) {
     return NS_ERROR_UNEXPECTED;
@@ -379,6 +380,11 @@ nsresult nsChannelClassifier::SendThreatHitReport(nsIChannel* aChannel,
   NS_ENSURE_SUCCESS(rv, rv);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsChannelClassifier::OnClassifyComplete(nsresult aErrorCode) {
+  return OnClassifyComplete(aErrorCode, ""_ns, ""_ns, ""_ns);
 }
 
 NS_IMETHODIMP

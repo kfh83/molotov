@@ -43,7 +43,14 @@ static uint32_t const ENTRY_NEEDS_REVALIDATION =
 static uint32_t const ENTRY_NOT_WANTED =
     nsICacheEntryOpenCallback::ENTRY_NOT_WANTED;
 
-NS_IMPL_ISUPPORTS(CacheEntryHandle, nsICacheEntry)
+NS_IMPL_ADDREF(CacheEntryHandle)
+NS_IMPL_RELEASE(CacheEntryHandle)
+NS_INTERFACE_MAP_BEGIN(CacheEntryHandle)
+  NS_INTERFACE_MAP_ENTRY(nsICacheEntry)
+  NS_INTERFACE_MAP_ENTRY(nsICacheEntry153)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(CacheEntryHandle)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsICacheEntry)
+NS_INTERFACE_MAP_END
 
 // CacheEntryHandle
 
@@ -74,6 +81,53 @@ NS_IMETHODIMP CacheEntryHandle::Dismiss() {
   return NS_ERROR_UNEXPECTED;
 }
 
+NS_IMETHODIMP CacheEntryHandle::GetFetchCount(int32_t* aFetchCount) {
+  uint32_t fetchCount = 0;
+  nsresult rv = mEntry->GetFetchCount(&fetchCount);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aFetchCount = int32_t(fetchCount);
+  return NS_OK;
+}
+
+NS_IMETHODIMP CacheEntryHandle::GetSecurityInfo(nsISupports** aSecurityInfo) {
+  nsCOMPtr<nsITransportSecurityInfo> info;
+  nsresult rv = mEntry->GetSecurityInfo(getter_AddRefs(info));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsISupports>(info).forget(aSecurityInfo);
+  return NS_OK;
+}
+
+NS_IMETHODIMP CacheEntryHandle::SetSecurityInfo(nsISupports* aSecurityInfo) {
+  nsCOMPtr<nsITransportSecurityInfo> info;
+  if (aSecurityInfo) {
+    info = do_QueryInterface(aSecurityInfo);
+    if (!info) {
+      return NS_ERROR_NO_INTERFACE;
+    }
+  }
+  return mEntry->SetSecurityInfo(info);
+}
+
+NS_IMETHODIMP CacheEntryHandle::Recreate(bool aMemoryOnly,
+                                         nsICacheEntry** _retval) {
+  nsCOMPtr<nsICacheEntry153> entry;
+  nsresult rv = mEntry->Recreate(aMemoryOnly, getter_AddRefs(entry));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsICacheEntry> entry52 = do_QueryInterface(entry);
+  entry52.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP CacheEntryHandle::OpenAlternativeOutputStream(
+    const nsACString& type, nsIOutputStream** _retval) {
+  nsCOMPtr<nsIAsyncOutputStream> stream;
+  nsresult rv =
+      mEntry->OpenAlternativeOutputStream(type, -1, getter_AddRefs(stream));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIOutputStream>(stream).forget(_retval);
+  return NS_OK;
+}
+
 CacheEntryHandle::~CacheEntryHandle() {
   mEntry->ReleaseHandleRef();
   Dismiss();
@@ -84,7 +138,7 @@ CacheEntryHandle::~CacheEntryHandle() {
 // CacheEntry::Callback
 
 CacheEntry::Callback::Callback(CacheEntry* aEntry,
-                               nsICacheEntryOpenCallback* aCallback,
+                               nsICacheEntryOpenCallback153* aCallback,
                                bool aReadOnly, bool aReadAlways,
                                bool aCheckOnAnyThread, bool aSecret)
     : mEntry(aEntry),
@@ -329,10 +383,10 @@ nsresult CacheEntry::SetDictionary(DictionaryCacheEntry* aDict) {
   return NS_OK;
 }
 
-void CacheEntry::AsyncOpen(nsICacheEntryOpenCallback* aCallback,
+void CacheEntry::AsyncOpen(nsICacheEntryOpenCallback153* aCallback,
                            uint32_t aFlags) {
   bool readonly = aFlags & nsICacheStorage::OPEN_READONLY;
-  bool readalways = aFlags & nsICacheStorage::OPEN_ALWAYS;
+  bool readalways = aFlags & nsICacheStorage153::OPEN_ALWAYS;
   bool bypassIfBusy = aFlags & nsICacheStorage::OPEN_BYPASS_IF_BUSY;
   bool truncate = aFlags & nsICacheStorage::OPEN_TRUNCATE;
   bool priority = aFlags & nsICacheStorage::OPEN_PRIORITY;
@@ -588,7 +642,7 @@ NS_IMETHODIMP CacheEntry::OnFileDoomed(nsresult aResult) {
 }
 
 already_AddRefed<CacheEntryHandle> CacheEntry::ReopenTruncated(
-    bool aMemoryOnly, nsICacheEntryOpenCallback* aCallback)
+    bool aMemoryOnly, nsICacheEntryOpenCallback153* aCallback)
     MOZ_REQUIRES(mLock) {
   LOG(("CacheEntry::ReopenTruncated [this=%p]", this));
 
@@ -1177,6 +1231,20 @@ nsresult CacheEntry::GetFetchCount(uint32_t* aFetchCount) {
   return mFile->GetFetchCount(aFetchCount);
 }
 
+nsresult CacheEntry::SetPredictedDataSize(int64_t aPredictedDataSize) {
+  mPredictedDataSize = aPredictedDataSize;
+
+  if (!mSkipSizeCheck &&
+      CacheObserver::EntryIsTooBig(aPredictedDataSize, mUseDisk)) {
+    LOG(("CacheEntry::SetPredictedDataSize [this=%p] too big, dooming", this));
+    AsyncDoom(nullptr);
+
+    return NS_ERROR_FILE_TOO_BIG;
+  }
+
+  return NS_OK;
+}
+
 nsresult CacheEntry::GetLastFetched(uint32_t* aLastFetched) {
   NS_ENSURE_SUCCESS(mFileStatus, NS_ERROR_NOT_AVAILABLE);
 
@@ -1220,7 +1288,7 @@ nsresult CacheEntry::SetNetworkTimes(uint64_t aOnStartTime,
 }
 
 nsresult CacheEntry::SetContentType(uint8_t aContentType) {
-  NS_ENSURE_ARG_MAX(aContentType, nsICacheEntry::CONTENT_TYPE_LAST - 1);
+  NS_ENSURE_ARG_MAX(aContentType, nsICacheEntry153::CONTENT_TYPE_LAST - 1);
 
   if (NS_SUCCEEDED(mFileStatus)) {
     return mFile->SetContentType(aContentType);
@@ -1639,7 +1707,7 @@ nsresult CacheEntry::SetValid() {
   return NS_OK;
 }
 
-nsresult CacheEntry::Recreate(bool aMemoryOnly, nsICacheEntry** _retval) {
+nsresult CacheEntry::Recreate(bool aMemoryOnly, nsICacheEntry153** _retval) {
   mozilla::MutexAutoLock lock(mLock);
   LOG(("CacheEntry::Recreate [this=%p, state=%s]", this, StateString(mState)));
 

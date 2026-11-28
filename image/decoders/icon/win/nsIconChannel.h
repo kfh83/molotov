@@ -60,7 +60,7 @@ class nsIconChannel final : public nsIChannel,
   nsCOMPtr<nsILoadInfo153> mLoadInfo;
   RefPtr<mozilla::dom::ParentProcessChannelHandle> mParentProcessChannelHandle;
 
-  nsCOMPtr<nsIInputStreamPump> mPump;
+  nsCOMPtr<nsIInputStreamPump153> mPump;
   nsCOMPtr<nsIStreamListener153> mListener;
 
   bool mCanceled = false;

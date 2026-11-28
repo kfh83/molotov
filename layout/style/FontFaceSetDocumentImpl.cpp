@@ -260,7 +260,7 @@ nsresult FontFaceSetDocumentImpl::StartLoad(gfxUserFontEntry* aUserFontEntry,
 
   nsresult rv;
 
-  nsCOMPtr<nsIStreamLoader> streamLoader;
+  nsCOMPtr<nsIStreamLoader153> streamLoader;
   RefPtr<nsFontFaceLoader> fontLoader;
 
   const gfxFontFaceSrc& src = aUserFontEntry->SourceAt(aSrcIndex);

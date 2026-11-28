@@ -10,7 +10,9 @@ http://creativecommons.org/publicdomain/zero/1.0/ */
 // application/zip, which is what most places (IANA, macOS, probably all linux
 // distros, Apache, etc.) think is the "right" mimetype.
 add_task(async function test_check_unknown_mime_type() {
-  const mimeService = Cc["@mozilla.org/mime;1"].getService(Ci.nsIMIMEService);
+  const mimeService = Cc["@mozilla.org/mime;1"].getService(
+    Ci.nsIMIMEService153
+  );
   let zipType = mimeService.getTypeFromExtension("zip");
   Assert.equal(zipType, "application/x-zip-compressed");
   try {

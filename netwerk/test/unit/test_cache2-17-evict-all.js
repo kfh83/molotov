@@ -6,7 +6,7 @@ function run_test() {
   Services.cache2.clear();
 
   var storage = getCacheStorage("disk");
-  storage.asyncVisitStorage(
+  storage.asyncVisitStorage153(
     new VisitCallback(0, 0, [], function () {
       finish_cache2_test();
     }),

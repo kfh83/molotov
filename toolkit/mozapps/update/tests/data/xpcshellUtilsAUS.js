@@ -5225,12 +5225,31 @@ IncrementalDownload.prototype = {
   },
 
   start(observer, ctxt) {
+    observer = observer.QueryInterface(Ci.nsIRequestObserver);
+    this._run(
+      () => observer.onStartRequest(this, ctxt),
+      status => observer.onStopRequest(this, ctxt, status)
+    );
+  },
+
+  /* nsIIncrementalDownload153 */
+  init153(uri, file, chunkSize, intervalInSeconds, _extraHeaders) {
+    this.init(uri, file, chunkSize, intervalInSeconds);
+  },
+
+  start153(observer, _ctxt) {
+    observer = observer.QueryInterface(Ci.nsIRequestObserver153);
+    this._run(
+      () => observer.onStartRequest153(this),
+      status => observer.onStopRequest153(this, status)
+    );
+  },
+
+  _run(onStart, onStop) {
     // Do the actual operation async to give a chance for observers to add
     // themselves.
     Services.tm.dispatchToMainThread(() => {
-      this._observer = observer.QueryInterface(Ci.nsIRequestObserver);
-      this._ctxt = ctxt;
-      this._observer.onStartRequest(this);
+      onStart();
       let mar = getTestDirFile(FILE_SIMPLE_MAR);
       mar.copyTo(this._destination.parent, this._destination.leafName);
       let status = Cr.NS_OK;
@@ -5260,7 +5279,7 @@ IncrementalDownload.prototype = {
           });
           break;
       }
-      this._observer.onStopRequest(this, status);
+      onStop(status);
     });
   },
 
@@ -5325,7 +5344,10 @@ IncrementalDownload.prototype = {
   get status() {
     return this._status;
   },
-  QueryInterface: ChromeUtils.generateQI(["nsIIncrementalDownload"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIIncrementalDownload",
+    "nsIIncrementalDownload153",
+  ]),
 };
 
 /**

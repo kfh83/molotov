@@ -25,7 +25,7 @@ function run_test() {
       let bHandle = null;
 
       let consumerB = {
-        QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback"]),
+        QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback153"]),
         onCacheEntryCheck() {
           return Ci.nsICacheEntryOpenCallback.ENTRY_NEEDS_REVALIDATION;
         },
@@ -49,7 +49,7 @@ function run_test() {
         Ci.nsICacheStorage.OPEN_NORMALLY,
         null,
         {
-          QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback"]),
+          QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback153"]),
           onCacheEntryCheck() {
             if (!firstCheckDone) {
               firstCheckDone = true;

@@ -13,7 +13,9 @@
 #include "mozilla/NonBlockingAsyncInputStream.h"
 #include "mozilla/ProfilerLabels.h"
 #include "mozilla/SlicedInputStream.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/StaticPrefs_network.h"
+#include "nsISeekableStream.h"
 #include "nsIStreamListener.h"
 #include "nsILoadGroup.h"
 #include "nsNetCID.h"
@@ -135,9 +137,12 @@ NS_IMPL_ADDREF(nsInputStreamPump)
 NS_IMPL_RELEASE(nsInputStreamPump)
 NS_INTERFACE_MAP_BEGIN(nsInputStreamPump)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIInputStreamCallback)
   NS_INTERFACE_MAP_ENTRY(nsIInputStreamPump)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStreamPump153)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsInputStreamPump)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInputStreamPump)
 NS_INTERFACE_MAP_END
@@ -277,12 +282,12 @@ nsInputStreamPump::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-nsInputStreamPump::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsInputStreamPump::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsInputStreamPump::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsInputStreamPump::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -330,6 +335,26 @@ nsInputStreamPump::Init(nsIInputStream* stream, uint32_t segsize,
 }
 
 NS_IMETHODIMP
+nsInputStreamPump::Init(nsIInputStream* aStream, int64_t aStreamPos,
+                        int64_t aStreamLen, uint32_t aSegmentSize,
+                        uint32_t aSegmentCount, bool aCloseWhenDone) {
+  // The offset is ignored for streams that cannot seek.
+  if (aStream && aStreamPos >= 0) {
+    nsCOMPtr<nsISeekableStream> seekable = do_QueryInterface(aStream);
+    if (seekable) {
+      seekable->Seek(nsISeekableStream::NS_SEEK_SET, aStreamPos);
+    }
+  }
+
+  nsCOMPtr<nsIInputStream> stream = aStream;
+  if (stream && aStreamLen >= 0) {
+    stream = new mozilla::SlicedInputStream(stream.forget(), 0,
+                                            uint64_t(aStreamLen));
+  }
+  return Init(stream, aSegmentSize, aSegmentCount, aCloseWhenDone, nullptr);
+}
+
+NS_IMETHODIMP
 nsInputStreamPump::Reset() {
   RecursiveMutexAutoLock lock(mMutex);
   LOG(("nsInputStreamPump::Reset [this=%p]\n", this));
@@ -347,7 +372,7 @@ nsInputStreamPump::Reset() {
 }
 
 NS_IMETHODIMP
-nsInputStreamPump::AsyncRead(nsIStreamListener* listener) {
+nsInputStreamPump::AsyncRead(nsIStreamListener153* listener) {
   RecursiveMutexAutoLock lock(mMutex);
 
   // This ensures only one thread can interact with a pump at a time
@@ -393,6 +418,15 @@ nsInputStreamPump::AsyncRead(nsIStreamListener* listener) {
   mState = STATE_START;
   mListener = listener;
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsInputStreamPump::AsyncRead(nsIStreamListener* aListener,
+                             nsISupports* aListenerContext) {
+  NS_ENSURE_ARG_POINTER(aListener);
+  nsCOMPtr<nsIStreamListener153> listener =
+      NS_StreamListener153(aListener, aListenerContext);
+  return AsyncRead(listener);
 }
 
 //-----------------------------------------------------------------------------
@@ -519,7 +553,7 @@ uint32_t nsInputStreamPump::OnStateStart() MOZ_REQUIRES(mMutex) {
   }
 
   {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     if (!listener) {
       return STATE_DEAD;
     }
@@ -601,7 +635,7 @@ uint32_t nsInputStreamPump::OnStateTransfer() MOZ_REQUIRES(mMutex) {
         MOZ_ASSERT(NS_IsMainThread());
       }
 
-      nsCOMPtr<nsIStreamListener> listener = mListener;
+      nsCOMPtr<nsIStreamListener153> listener = mListener;
       if (!listener) {
         return STATE_DEAD;
       }
@@ -685,7 +719,7 @@ uint32_t nsInputStreamPump::OnStateStop() MOZ_REQUIRES(mMutex) {
     // is used off the main-thread.
     if (NS_SUCCEEDED(mStatus) && mListener &&
         mozilla::StaticPrefs::network_send_OnDataFinished_nsInputStreamPump()) {
-      nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+      nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
           do_QueryInterface(mListener);
       if (retargetableListener) {
         retargetableListener->OnDataFinished(mStatus);
@@ -725,7 +759,7 @@ uint32_t nsInputStreamPump::OnStateStop() MOZ_REQUIRES(mMutex) {
     // We believe that mStatus can't be changed on us here.
     AssertOnThread();
 
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     nsresult status = mStatus;
     // Note: Must exit mutex for call to OnStartRequest to avoid
     // deadlocks when calls to RetargetDeliveryTo for multiple
@@ -799,7 +833,7 @@ nsInputStreamPump::RetargetDeliveryTo(nsISerialEventTarget* aNewTarget) {
   // Ensure that |mListener| and any subsequent listeners can be retargeted
   // to another thread.
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener, &rv);
   if (NS_SUCCEEDED(rv) && retargetableListener) {
     rv = retargetableListener->CheckListenerChain();
@@ -812,7 +846,7 @@ nsInputStreamPump::RetargetDeliveryTo(nsISerialEventTarget* aNewTarget) {
       ("nsInputStreamPump::RetargetDeliveryTo [this=%p aNewTarget=%p] "
        "%s listener [%p] rv[%" PRIx32 "]",
        this, aNewTarget, (mTargetThread == aNewTarget ? "success" : "failure"),
-       (nsIStreamListener*)mListener, static_cast<uint32_t>(rv)));
+       mListener.get(), static_cast<uint32_t>(rv)));
   return rv;
 }
 

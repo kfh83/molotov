@@ -7,6 +7,7 @@
 
 #include "nsCOMPtr.h"
 #include "nsIThreadRetargetableStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsString.h"
 #include "nsIStreamConverter.h"
 #include "nsIDirIndexListener.h"
@@ -17,18 +18,25 @@
 class nsIStringBundle;
 class nsITextToSubURI;
 
-class nsIndexedToHTML : public nsIStreamConverter, public nsIDirIndexListener {
+class nsIndexedToHTML : public nsIStreamConverter153,
+                        public nsIStreamConverter,
+                        public nsIThreadRetargetableStreamListener,
+                        public nsIDirIndexListener153,
+                        public nsIDirIndexListener {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISTREAMCONVERTER
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSISTREAMCONVERTER153
+  NS_DECL_NSISTREAMCONVERTER_52_ADAPTER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSIDIRINDEXLISTENER153
   NS_DECL_NSIDIRINDEXLISTENER
 
   nsIndexedToHTML() = default;
 
-  nsresult Init(nsIStreamListener* aListener);
+  nsresult Init(nsIStreamListener153* aListener);
 
   static nsresult Create(REFNSIID aIID, void** aResult);
 
@@ -39,8 +47,8 @@ class nsIndexedToHTML : public nsIStreamConverter, public nsIDirIndexListener {
   nsresult DoOnStartRequest(nsIRequest* request, nsCString& aBuffer);
 
  protected:
-  nsCOMPtr<nsIDirIndexParser> mParser;
-  nsCOMPtr<nsIStreamListener> mListener;  // final listener (consumer)
+  nsCOMPtr<nsIDirIndexParser153> mParser;
+  nsCOMPtr<nsIStreamListener153> mListener;  // final listener (consumer)
 
   nsCOMPtr<nsIStringBundle> mBundle;
 

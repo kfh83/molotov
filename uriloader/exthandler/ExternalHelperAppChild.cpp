@@ -13,7 +13,8 @@
 namespace mozilla {
 namespace dom {
 
-NS_IMPL_ISUPPORTS(ExternalHelperAppChild, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(ExternalHelperAppChild, nsIStreamListener, nsIRequestObserver,
+                  nsIStreamListener153, nsIRequestObserver153)
 
 ExternalHelperAppChild::ExternalHelperAppChild() : mStatus(NS_OK) {}
 

@@ -68,6 +68,7 @@ class ScriptDecoder {
 };
 
 class ScriptLoadHandler final : public nsIIncrementalStreamLoaderObserver,
+                                public nsIIncrementalStreamLoaderObserver153,
                                 public nsIChannelEventSink,
                                 public nsIInterfaceRequestor {
  public:
@@ -76,7 +77,7 @@ class ScriptLoadHandler final : public nsIIncrementalStreamLoaderObserver,
       UniquePtr<SRICheckDataVerifier>&& aSRIDataVerifier);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIINCREMENTALSTREAMLOADEROBSERVER
+  NS_DECL_NSIINCREMENTALSTREAMLOADEROBSERVER153
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIINTERFACEREQUESTOR
 

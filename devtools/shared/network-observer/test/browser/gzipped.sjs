@@ -2,13 +2,13 @@
 
 function gzipCompressString(string, obs) {
   const scs = Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    Ci.nsIStreamConverterService153
   );
   const listener = Cc["@mozilla.org/network/stream-loader;1"].createInstance(
     Ci.nsIStreamLoader
   );
   listener.init(obs);
-  const converter = scs.asyncConvertData(
+  const converter = scs.asyncConvertData153(
     "uncompressed",
     "gzip",
     listener,
@@ -18,9 +18,9 @@ function gzipCompressString(string, obs) {
     "@mozilla.org/io/string-input-stream;1"
   ].createInstance(Ci.nsIStringInputStream153);
   stringStream.setByteStringData(string);
-  converter.onStartRequest(null, null);
-  converter.onDataAvailable(null, stringStream, 0, string.length);
-  converter.onStopRequest(null, null, null);
+  converter.onStartRequest153(null);
+  converter.onDataAvailable153(null, stringStream, 0, string.length);
+  converter.onStopRequest153(null, Cr.NS_OK);
 }
 
 const ORIGINAL_JS_CONTENT = `console.log("original javascript content");`;

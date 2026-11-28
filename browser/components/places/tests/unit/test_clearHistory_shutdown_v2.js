@@ -113,7 +113,7 @@ async function getFormHistoryCount() {
 
 function storeCache(aURL, aContent) {
   let cache = Services.cache2;
-  let storage = cache.diskCacheStorage(Services.loadContextInfo.default);
+  let storage = cache.diskCacheStorage153(Services.loadContextInfo.default);
 
   return new Promise(resolve => {
     let storeCacheListener = {
@@ -125,7 +125,7 @@ function storeCache(aURL, aContent) {
         Assert.equal(status, Cr.NS_OK);
 
         entry.setMetaDataElement("servertype", "0");
-        var os = entry.openOutputStream(0, -1);
+        var os = entry.openOutputStream153(0, -1);
 
         var written = os.write(aContent, aContent.length);
         if (written != aContent.length) {
@@ -144,7 +144,7 @@ function storeCache(aURL, aContent) {
       },
     };
 
-    storage.asyncOpenURI(
+    storage.asyncOpenURI153(
       Services.io.newURI(aURL),
       "",
       Ci.nsICacheStorage.OPEN_NORMALLY,
@@ -155,7 +155,7 @@ function storeCache(aURL, aContent) {
 
 function checkCache(aURL) {
   let cache = Services.cache2;
-  let storage = cache.diskCacheStorage(Services.loadContextInfo.default);
+  let storage = cache.diskCacheStorage153(Services.loadContextInfo.default);
 
   return new Promise(resolve => {
     let checkCacheListener = {
@@ -165,7 +165,7 @@ function checkCache(aURL) {
       },
     };
 
-    storage.asyncOpenURI(
+    storage.asyncOpenURI153(
       Services.io.newURI(aURL),
       "",
       Ci.nsICacheStorage.OPEN_READONLY,

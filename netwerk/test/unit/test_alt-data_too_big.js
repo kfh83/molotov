@@ -40,7 +40,7 @@ function write_data() {
     function (status, entry) {
       Assert.equal(status, Cr.NS_OK);
 
-      var os = entry.openOutputStream(0, -1);
+      var os = entry.openOutputStream153(0, -1);
       var written = os.write(data, data.length);
       Assert.equal(written, data.length);
       os.close();
@@ -52,7 +52,7 @@ function write_data() {
 
 function open_big_altdata_output(entry) {
   try {
-    entry.openAlternativeOutputStream("text/binary", altData.length);
+    entry.openAlternativeOutputStream153("text/binary", altData.length);
   } catch (e) {
     Assert.equal(e.result, Cr.NS_ERROR_FILE_TOO_BIG);
   }
@@ -69,7 +69,7 @@ function write_big_altdata() {
     function (status, entry) {
       Assert.equal(status, Cr.NS_OK);
 
-      var os = entry.openAlternativeOutputStream("text/binary", -1);
+      var os = entry.openAlternativeOutputStream153("text/binary", -1);
       try {
         os.write(altData, altData.length);
       } catch (e) {

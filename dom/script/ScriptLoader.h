@@ -36,7 +36,7 @@ class nsCycleCollectionTraversalCallback;
 class nsIChannel;
 class nsIConsoleReportCollector;
 class nsIContent;
-class nsIIncrementalStreamLoader;
+class nsIIncrementalStreamLoader153;
 class nsIPrincipal;
 class nsIScriptGlobalObject;
 class nsITimer;
@@ -597,7 +597,7 @@ class ScriptLoader final : public JS::loader::ScriptLoaderInterface {
       const Maybe<nsAutoString>& aCharsetForPreload);
 
   [[nodiscard]] nsresult PrepareIncrementalStreamLoader(
-      nsIIncrementalStreamLoader** aOutLoader, nsIChannel* aChannel,
+      nsIIncrementalStreamLoader153** aOutLoader, nsIChannel* aChannel,
       ScriptLoadRequest* aRequest);
 
   /**

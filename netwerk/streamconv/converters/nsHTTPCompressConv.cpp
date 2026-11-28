@@ -67,7 +67,7 @@ class BrotliWrapper {
       return true;
     }
 
-    nsCOMPtr<nsIHttpChannel> httpchannel(do_QueryInterface(aRequest));
+    nsCOMPtr<nsIHttpChannel153> httpchannel(do_QueryInterface(aRequest));
     if (!httpchannel) {
       return false;
     }
@@ -126,7 +126,7 @@ class ZstdWrapper {
   ZstdWrapper(nsIRequest* aRequest, nsHTTPCompressConv::CompressMode aMode) {
     size_t length = 0;
     if (aMode == nsHTTPCompressConv::HTTP_COMPRESS_ZSTD_DICTIONARY) {
-      nsCOMPtr<nsIHttpChannel> httpchannel(do_QueryInterface(aRequest));
+      nsCOMPtr<nsIHttpChannel153> httpchannel(do_QueryInterface(aRequest));
       if (httpchannel) {
         if (NS_FAILED(httpchannel->GetDecompressDictionary(
                 getter_AddRefs(mDictionary))) ||
@@ -186,8 +186,10 @@ class ZstdWrapper {
 };
 
 // nsISupports implementation
-NS_IMPL_ISUPPORTS(nsHTTPCompressConv, nsIStreamConverter, nsIStreamListener,
-                  nsIRequestObserver, nsICompressConvStats,
+NS_IMPL_ISUPPORTS(nsHTTPCompressConv, nsIStreamConverter153, nsIStreamConverter,
+                  nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver,
+                  nsICompressConvStats, nsIThreadRetargetableStreamListener153,
                   nsIThreadRetargetableStreamListener)
 
 // nsFTPDirListingConv methods
@@ -243,7 +245,7 @@ nsHTTPCompressConv::GetDecodedDataLength(uint64_t* aDecodedDataLength) {
   // reflects the bytes emitted after a single decoding pass. The fully
   // decoded body size is what the innermost converter forwards to the real
   // listener, so walk the chain to return that.
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mListener;
@@ -257,7 +259,7 @@ nsHTTPCompressConv::GetDecodedDataLength(uint64_t* aDecodedDataLength) {
 
 NS_IMETHODIMP
 nsHTTPCompressConv::AsyncConvertData(const char* aFromType, const char* aToType,
-                                     nsIStreamListener* aListener,
+                                     nsIStreamListener153* aListener,
                                      nsISupports* aCtxt) {
   if (!nsCRT::strncasecmp(aFromType, HTTP_COMPRESS_TYPE,
                           sizeof(HTTP_COMPRESS_TYPE) - 1) ||
@@ -319,7 +321,7 @@ NS_IMETHODIMP
 nsHTTPCompressConv::MaybeRetarget(nsIRequest* request) {
   MOZ_ASSERT(NS_IsMainThread());
   nsresult rv;
-  nsCOMPtr<nsIThreadRetargetableRequest> req = do_QueryInterface(request);
+  nsCOMPtr<nsIThreadRetargetableRequest153> req = do_QueryInterface(request);
   if (!req) {
     return NS_ERROR_NO_INTERFACE;
   }
@@ -370,7 +372,7 @@ nsHTTPCompressConv::OnStartRequest(nsIRequest* request) {
 
   nsCOMPtr<nsIChannel> channel = do_QueryInterface(request);
   if (channel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     if (loadInfo && loadInfo->GetOriginAttributes().IsPrivateBrowsing()) {
       mIsPrivateBrowsing = true;
     }
@@ -386,7 +388,7 @@ nsHTTPCompressConv::OnStartRequest(nsIRequest* request) {
     }
   }
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mListener;
@@ -394,7 +396,7 @@ nsHTTPCompressConv::OnStartRequest(nsIRequest* request) {
   nsresult rv = listener->OnStartRequest(request);
   if (NS_SUCCEEDED(rv)) {
     if (XRE_IsContentProcess()) {
-      nsCOMPtr<nsIThreadRetargetableStreamListener> retargetlistener =
+      nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetlistener =
           do_QueryInterface(listener);
       // |nsHTTPCompressConv| should *always* be dispatched off of the main
       // thread from a content process, even if its listeners don't support it.
@@ -467,7 +469,7 @@ nsresult nsHTTPCompressConv::DoOnStopRequest(nsIRequest* request,
   // We don't need the dictionary data anymore
   if (mBrotli || mZstd) {
     RefPtr<DictionaryCacheEntry> dict;
-    nsCOMPtr<nsIHttpChannel> httpchannel(do_QueryInterface(request));
+    nsCOMPtr<nsIHttpChannel153> httpchannel(do_QueryInterface(request));
     if (httpchannel) {
       httpchannel->SetDecompressDictionary(nullptr);
     }
@@ -476,7 +478,7 @@ nsresult nsHTTPCompressConv::DoOnStopRequest(nsIRequest* request,
     mZstd = nullptr;
   }
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mListener;
@@ -987,7 +989,7 @@ nsHTTPCompressConv::OnDataAvailable(nsIRequest* request, nsIInputStream* iStr,
                                   data.Length());
       }
 
-      nsCOMPtr<nsIStreamListener> listener;
+      nsCOMPtr<nsIStreamListener153> listener;
       {
         MutexAutoLock lock(mMutex);
         listener = mListener;
@@ -1029,7 +1031,7 @@ nsresult nsHTTPCompressConv::do_OnDataAvailable(nsIRequest* request,
     MOZ_TRY(NS_NewByteInputStream(getter_AddRefs(stream), Span(buffer, count),
                                   nsAssignmentType::NS_ASSIGNMENT_COPY));
 
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     {
       MutexAutoLock lock(mMutex);
       listener = mListener;
@@ -1059,7 +1061,7 @@ nsresult nsHTTPCompressConv::do_OnDataAvailable(nsIRequest* request,
 
   mStringStream->ShareData(buffer, count);
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mListener;
@@ -1226,7 +1228,7 @@ uint32_t nsHTTPCompressConv::check_header(nsIInputStream* iStr,
 NS_IMETHODIMP
 nsHTTPCompressConv::CheckListenerChain() {
   MOZ_ASSERT(NS_IsMainThread());
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener;
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = do_QueryInterface(mListener);
@@ -1261,7 +1263,7 @@ nsHTTPCompressConv::OnDataFinished(nsresult aStatus) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener;
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = do_QueryInterface(mListener);

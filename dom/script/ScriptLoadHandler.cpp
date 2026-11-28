@@ -139,7 +139,8 @@ ScriptLoadHandler::ScriptLoadHandler(
 ScriptLoadHandler::~ScriptLoadHandler() = default;
 
 NS_IMPL_ISUPPORTS(ScriptLoadHandler, nsIIncrementalStreamLoaderObserver,
-                  nsIChannelEventSink, nsIInterfaceRequestor)
+                  nsIIncrementalStreamLoaderObserver153, nsIChannelEventSink,
+                  nsIInterfaceRequestor)
 
 NS_IMETHODIMP
 ScriptLoadHandler::OnStartRequest(nsIRequest* aRequest) {

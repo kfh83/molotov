@@ -21,6 +21,7 @@ class nsIURI;
 class nsUrlClassifierStreamUpdater final
     : public nsIUrlClassifierStreamUpdater,
       public nsIUrlClassifierUpdateObserver,
+      public nsIStreamListener153,
       public nsIStreamListener,
       public nsIObserver,
       public nsIInterfaceRequestor,
@@ -34,8 +35,9 @@ class nsUrlClassifierStreamUpdater final
   NS_DECL_NSIURLCLASSIFIERSTREAMUPDATER
   NS_DECL_NSIURLCLASSIFIERUPDATEOBSERVER
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIOBSERVER
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED

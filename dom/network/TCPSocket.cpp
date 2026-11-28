@@ -865,7 +865,9 @@ bool TCPSocket::Send(const ArrayBuffer& aData, uint32_t aByteOffset,
     }
 
     stream = do_CreateInstance("@mozilla.org/io/arraybuffer-input-stream;1");
-    nsresult rv = stream->SetData(arrayBuffer.extract(), nbytes);
+    nsCOMPtr<nsIArrayBufferInputStream153> stream153 =
+        do_QueryInterface(stream);
+    nsresult rv = stream153->SetData(arrayBuffer.extract(), nbytes);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       aRv.Throw(rv);
       return false;

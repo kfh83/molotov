@@ -66,13 +66,13 @@ function pumpReadStream(inputStream, goon) {
   if (inputStream.isNonBlocking()) {
     // non-blocking stream, must read via pump
     var pump = Cc["@mozilla.org/network/input-stream-pump;1"].createInstance(
-      Ci.nsIInputStreamPump
+      Ci.nsIInputStreamPump153
     );
-    pump.init(inputStream, 0, 0, true);
+    pump.init153(inputStream, 0, 0, true);
     let data = "";
-    pump.asyncRead({
-      onStartRequest() {},
-      onDataAvailable(aRequest, aInputStream) {
+    pump.asyncRead153({
+      onStartRequest153() {},
+      onDataAvailable153(aRequest, aInputStream) {
         var wrapper = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
           Ci.nsIScriptableInputStream
         );
@@ -81,7 +81,7 @@ function pumpReadStream(inputStream, goon) {
         LOG_C2("reading data '" + str.substring(0, 5) + "'");
         data += str;
       },
-      onStopRequest(aRequest, aStatusCode) {
+      onStopRequest153(aRequest, aStatusCode) {
         LOG_C2("done reading data: " + aStatusCode);
         Assert.equal(aStatusCode, Cr.NS_OK);
         goon(data);
@@ -95,7 +95,7 @@ function pumpReadStream(inputStream, goon) {
 }
 
 OpenCallback.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback"]),
+  QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback153"]),
   onCacheEntryCheck(entry) {
     LOG_C2(this, "onCacheEntryCheck");
     Assert.ok(!this.onCheckPassed);
@@ -163,7 +163,7 @@ OpenCallback.prototype = {
       Assert.ok(!!entry);
 
       if (this.behavior & RECREATE) {
-        entry = entry.recreate();
+        entry = entry.recreate153();
         Assert.ok(!!entry);
       }
 
@@ -209,7 +209,7 @@ OpenCallback.prototype = {
           if (self.behavior & DOOMED) {
             LOG_C2(self, "checking doom state");
             try {
-              let os = entry.openOutputStream(0, -1);
+              let os = entry.openOutputStream153(0, -1);
               // Unfortunately, in the undetermined state we cannot even check whether the entry
               // is actually doomed or not.
               os.close();
@@ -225,7 +225,7 @@ OpenCallback.prototype = {
 
           var offset = self.behavior & PARTIAL ? entry.dataSize : 0;
           LOG_C2(self, "openOutputStream @ " + offset);
-          let os = entry.openOutputStream(offset, -1);
+          let os = entry.openOutputStream153(offset, -1);
           LOG_C2(self, "writing data");
           var wrt = os.write(self.workingData, self.workingData.length);
           Assert.equal(wrt, self.workingData.length);
@@ -289,7 +289,7 @@ function OpenCallback(behavior, workingMetadata, workingData, goon) {
 }
 
 VisitCallback.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+  QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor153"]),
   onCacheStorageInfo(num, consumption) {
     LOG_C2(this, "onCacheStorageInfo: num=" + num + ", size=" + consumption);
     Assert.equal(this.num, num);

@@ -29,9 +29,11 @@
 using mozilla::intl::LocaleService;
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsIndexedToHTML, nsIDirIndexListener, nsIStreamConverter,
-                  nsIThreadRetargetableStreamListener, nsIRequestObserver,
-                  nsIStreamListener)
+NS_IMPL_ISUPPORTS(nsIndexedToHTML, nsIDirIndexListener, nsIDirIndexListener153,
+                  nsIStreamConverter153, nsIStreamConverter,
+                  nsIThreadRetargetableStreamListener153,
+                  nsIThreadRetargetableStreamListener, nsIRequestObserver153,
+                  nsIRequestObserver, nsIStreamListener153, nsIStreamListener)
 
 static void AppendNonAsciiToNCR(const nsAString& in, nsCString& out) {
   nsAString::const_iterator start, end;
@@ -60,7 +62,7 @@ nsresult nsIndexedToHTML::Create(REFNSIID aIID, void** aResult) {
   return rv;
 }
 
-nsresult nsIndexedToHTML::Init(nsIStreamListener* aListener) {
+nsresult nsIndexedToHTML::Init(nsIStreamListener153* aListener) {
   nsresult rv = NS_OK;
 
   mListener = aListener;
@@ -84,7 +86,7 @@ nsIndexedToHTML::Convert(nsIInputStream* aFromStream, const char* aFromType,
 
 NS_IMETHODIMP
 nsIndexedToHTML::AsyncConvertData(const char* aFromType, const char* aToType,
-                                  nsIStreamListener* aListener,
+                                  nsIStreamListener153* aListener,
                                   nsISupports* aCtxt) {
   return Init(aListener);
 }
@@ -108,7 +110,7 @@ nsIndexedToHTML::OnStartRequest(nsIRequest* request) {
     request->Cancel(rv);
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   rv = listener->OnStartRequest(request);
   if (NS_FAILED(rv)) return rv;
 
@@ -135,7 +137,8 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
   // We use the original URI for the title and parent link when it's a
   // resource:// or moz-extension:// url, instead of the jar:file://
   // url it resolves to.
-  if (!uri->SchemeIs("resource") && !uri->SchemeIs("moz-extension")) {
+  if (!NS_URISchemeIs(uri, "resource") &&
+      !NS_URISchemeIs(uri, "moz-extension")) {
     rv = channel->GetURI(getter_AddRefs(uri));
     if (NS_FAILED(rv)) return rv;
   }
@@ -148,7 +151,7 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
   rv = mParser->SetListener(this);
   if (NS_FAILED(rv)) return rv;
 
-  nsCOMPtr<nsIDirIndexParser> parser = mParser;
+  nsCOMPtr<nsIDirIndexParser153> parser = mParser;
   rv = parser->OnStartRequest(request);
   if (NS_FAILED(rv)) return rv;
 
@@ -175,7 +178,7 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
   // would muck up the XUL display
   // - bbaetz
 
-  if (uri->SchemeIs("file")) {
+  if (NS_URISchemeIs(uri, "file")) {
     nsCOMPtr<nsIFileURL> fileUrl = do_QueryInterface(uri);
     nsCOMPtr<nsIFile> file;
     rv = fileUrl->GetFile(getter_AddRefs(file));
@@ -201,7 +204,9 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
       // baseUri was already set from uri->GetAsciiSpec() above; keep it.
       // parentStr stays empty so no "Go up" link is rendered.
       nsAutoCString path;
-      if (NS_FAILED(uri->GetFilePath(path)) || !path.EqualsLiteral("/")) {
+      nsCOMPtr<nsIURI153> uri153 = do_QueryInterface(uri);
+      if (!uri153 || NS_FAILED(uri153->GetFilePath(path)) ||
+          !path.EqualsLiteral("/")) {
         return rv;
       }
 #endif
@@ -210,9 +215,11 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
     // Directory index will be always encoded in UTF-8 if this is file url
     buffer.AppendLiteral("<meta charset=\"UTF-8\">\n");
 
-  } else if (uri->SchemeIs("jar")) {
+  } else if (NS_URISchemeIs(uri, "jar")) {
     nsAutoCString path;
-    rv = uri->GetPathQueryRef(path);
+    nsCOMPtr<nsIURI153> uri153 = do_QueryInterface(uri);
+    NS_ENSURE_TRUE(uri153, NS_ERROR_NO_INTERFACE);
+    rv = uri153->GetPathQueryRef(path);
     if (NS_FAILED(rv)) return rv;
 
     // a top-level jar directory URL is of the form jar:foo.zip!/
@@ -229,7 +236,9 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
     // default behavior for other protocols is to assume the channel's
     // URL references a directory ending in '/' -- fixup if necessary.
     nsAutoCString path;
-    rv = uri->GetPathQueryRef(path);
+    nsCOMPtr<nsIURI153> uri153 = do_QueryInterface(uri);
+    NS_ENSURE_TRUE(uri153, NS_ERROR_NO_INTERFACE);
+    rv = uri153->GetPathQueryRef(path);
     if (NS_FAILED(rv)) return rv;
     if (baseUri.Last() != '/') {
       baseUri.Append('/');
@@ -528,7 +537,7 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
     // will prematurely close the string.  Go ahead an
     // add a base href, but only do so if we're not
     // dealing with a resource URI.
-    if (!uri->SchemeIs("resource")) {
+    if (!NS_URISchemeIs(uri, "resource")) {
       buffer.AppendLiteral("<base href=\"");
       nsAppendEscapedHTML(baseUri, buffer);
       buffer.AppendLiteral("\" />\n");
@@ -560,7 +569,7 @@ nsresult nsIndexedToHTML::DoOnStartRequest(nsIRequest* request,
     buffer.AppendLiteral("</a></p>\n");
   }
 
-  if (uri->SchemeIs("file")) {
+  if (NS_URISchemeIs(uri, "file")) {
     nsAutoString showHiddenText;
     rv = mBundle->GetStringFromName("ShowHidden", showHiddenText);
     if (NS_FAILED(rv)) return rv;
@@ -615,11 +624,11 @@ nsIndexedToHTML::OnStopRequest(nsIRequest* request, nsresult aStatus) {
     aStatus = SendToListener(request, buffer);
   }
 
-  nsCOMPtr<nsIDirIndexParser> parser = mParser;
+  nsCOMPtr<nsIDirIndexParser153> parser = mParser;
   parser->OnStopRequest(request, aStatus);
   mParser = nullptr;
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStopRequest(request, aStatus);
 }
 
@@ -628,14 +637,14 @@ nsresult nsIndexedToHTML::SendToListener(nsIRequest* aRequest,
   nsCOMPtr<nsIInputStream> inputData;
   nsresult rv = NS_NewCStringInputStream(getter_AddRefs(inputData), aBuffer);
   NS_ENSURE_SUCCESS(rv, rv);
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(aRequest, inputData, 0, aBuffer.Length());
 }
 
 NS_IMETHODIMP
 nsIndexedToHTML::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* aInput,
                                  uint64_t aOffset, uint32_t aCount) {
-  nsCOMPtr<nsIDirIndexParser> parser = mParser;
+  nsCOMPtr<nsIDirIndexParser153> parser = mParser;
   return parser->OnDataAvailable(aRequest, aInput, aOffset, aCount);
 }
 
@@ -671,6 +680,29 @@ static nsresult FormatTime(
 }
 
 NS_IMETHODIMP
+nsIndexedToHTML::OnIndexAvailable(nsIRequest* aRequest, nsISupports* aCtxt,
+                                  nsIDirIndex* aIndex) {
+  return OnIndexAvailable(aRequest, aIndex);
+}
+
+NS_IMETHODIMP
+nsIndexedToHTML::OnInformationAvailable(nsIRequest* aRequest,
+                                        nsISupports* aCtxt,
+                                        const nsAString& aInfo) {
+  nsAutoCString escaped;
+  nsAppendEscapedHTML(NS_ConvertUTF16toUTF8(aInfo), escaped);
+  nsAutoCString pushBuffer;
+  pushBuffer.AppendLiteral("<tr>\n <td>");
+  // escaped is provided in Unicode, so write hex NCRs as necessary
+  // to prevent the HTML parser from applying a character set.
+  AppendNonAsciiToNCR(NS_ConvertUTF8toUTF16(escaped), pushBuffer);
+  pushBuffer.AppendLiteral(
+      "</td>\n <td></td>\n <td></td>\n <td></td>\n</tr>\n");
+
+  return SendToListener(aRequest, pushBuffer);
+}
+
+NS_IMETHODIMP
 nsIndexedToHTML::OnIndexAvailable(nsIRequest* aRequest, nsIDirIndex* aIndex) {
   nsresult rv;
   if (!aIndex) return NS_ERROR_NULL_POINTER;
@@ -681,7 +713,7 @@ nsIndexedToHTML::OnIndexAvailable(nsIRequest* aRequest, nsIDirIndex* aIndex) {
   // We don't know the file's character set yet, so retrieve the raw bytes
   // which will be decoded by the HTML parser.
   nsCString loc;
-  aIndex->GetLocation(loc);
+  aIndex->GetLocation(getter_Copies(loc));
 
   // Adjust the length in case unescaping shortened the string.
   loc.Truncate(nsUnescapeCount(loc.BeginWriting()));

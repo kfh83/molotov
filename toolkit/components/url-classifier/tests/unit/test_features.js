@@ -12,7 +12,7 @@ add_test(async _ => {
   );
 
   let classifier = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-    Ci.nsIURIClassifier
+    Ci.nsIURIClassifier153
   );
   ok(!!classifier, "We have the URI-Classifier");
 

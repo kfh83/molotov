@@ -1,6 +1,6 @@
 // nsIGIOService and nsIGIOMimeApp are declared as in Firefox 52; the later
 // declarations live on nsIGIOService153 and nsIGIOMimeApp153 (an
-// nsIHandlerApp), which the same GIO objects implement. GTK builds only.
+// nsIHandlerApp153), which the same GIO objects implement. GTK builds only.
 
 add_task(function test_iids() {
   Assert.equal(
@@ -38,7 +38,9 @@ add_task(function test_shapes() {
       r.appHasLaunch = "launch" in app;
       r.appName = app.name;
       const app153 = app.QueryInterface(Ci.nsIGIOMimeApp153);
-      r.app153IsHandler = app153 instanceof Ci.nsIHandlerApp;
+      r.app153IsHandler =
+        app153 instanceof Ci.nsIHandlerApp &&
+        app153 instanceof Ci.nsIHandlerApp153;
 
       const gio153 = gio.QueryInterface(Ci.nsIGIOService153);
       r.serviceOnly153 = serviceOnly153.filter(n => n in gio153);

@@ -95,7 +95,7 @@ UrlClassifierExceptionList::Matches(nsIURI* aURI, nsIURI* aTopLevelURI,
 
   // Get the eTLD service so we can compute sites from URIs.
   nsresult rv;
-  nsCOMPtr<nsIEffectiveTLDService> eTLDService(
+  nsCOMPtr<nsIEffectiveTLDService153> eTLDService(
       do_GetService(NS_EFFECTIVETLDSERVICE_CONTRACTID, &rv));
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -201,7 +201,7 @@ UrlClassifierExceptionList::GetSchemelessSiteFromUrlPattern(
 
   // Get the eTLD service to convert host to schemeless site
   nsresult rv;
-  nsCOMPtr<nsIEffectiveTLDService> eTLDService(
+  nsCOMPtr<nsIEffectiveTLDService153> eTLDService(
       do_GetService(NS_EFFECTIVETLDSERVICE_CONTRACTID, &rv));
   NS_ENSURE_SUCCESS(rv, rv);
 

@@ -324,11 +324,11 @@ export var SiteDataTestUtils = {
   _getCacheStorage(where, lci) {
     switch (where) {
       case "disk":
-        return Services.cache2.diskCacheStorage(lci);
+        return Services.cache2.diskCacheStorage153(lci);
       case "memory":
-        return Services.cache2.memoryCacheStorage(lci);
+        return Services.cache2.memoryCacheStorage153(lci);
       case "pin":
-        return Services.cache2.pinningCacheStorage(lci);
+        return Services.cache2.pinningCacheStorage153(lci);
     }
     return null;
   },
@@ -342,7 +342,7 @@ export var SiteDataTestUtils = {
     return new Promise(resolve => {
       function CacheListener() {}
       CacheListener.prototype = {
-        QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback"]),
+        QueryInterface: ChromeUtils.generateQI(["nsICacheEntryOpenCallback153"]),
 
         onCacheEntryCheck() {
           return Ci.nsICacheEntryOpenCallback.ENTRY_WANTED;
@@ -354,7 +354,7 @@ export var SiteDataTestUtils = {
       };
 
       let storage = this._getCacheStorage(where, lci);
-      storage.asyncOpenURI(
+      storage.asyncOpenURI153(
         Services.io.newURI(path),
         "",
         Ci.nsICacheStorage.OPEN_NORMALLY,

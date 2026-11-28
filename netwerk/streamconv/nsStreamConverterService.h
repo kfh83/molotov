@@ -13,15 +13,20 @@
 
 class nsAtom;
 
-class nsStreamConverterService : public nsIStreamConverterService {
+class nsStreamConverterService : public nsIStreamConverterService,
+                                 public nsIStreamConverterService153 {
  public:
   /////////////////////////////////////////////////////
   // nsISupports methods
   NS_DECL_ISUPPORTS
 
   /////////////////////////////////////////////////////
-  // nsIStreamConverterService methods
-  NS_DECL_NSISTREAMCONVERTERSERVICE
+  // nsIStreamConverterService153 methods, plus the 52 asyncConvertData
+  NS_DECL_NSISTREAMCONVERTERSERVICE153
+  NS_IMETHOD AsyncConvertData(const char* aFromType, const char* aToType,
+                              nsIStreamListener* aListener,
+                              nsISupports* aContext,
+                              nsIStreamListener** _retval) override;
 
   /////////////////////////////////////////////////////
   // nsStreamConverterService methods

@@ -53,15 +53,15 @@ function openAltInput(entry, offset = 0) {
 function pumpInput(input) {
   return new Promise(resolve => {
     let pump = Cc["@mozilla.org/network/input-stream-pump;1"].createInstance(
-      Ci.nsIInputStreamPump
+      Ci.nsIInputStreamPump153
     );
-    pump.init(input, 0, 0, true);
-    pump.asyncRead({
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+    pump.init153(input, 0, 0, true);
+    pump.asyncRead153({
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         read(stream, count);
       },
-      onStopRequest(request, status) {
+      onStopRequest153(request, status) {
         resolve(status);
       },
     });
@@ -77,7 +77,7 @@ function checkFailed(input, status) {
 
 async function seedEntry(name, where, source) {
   let entry = await openEntry(name, where);
-  let output = entry.openOutputStream(0, -1);
+  let output = entry.openOutputStream153(0, -1);
   write(output, source);
   output.close();
   return entry;
@@ -94,7 +94,7 @@ add_task(async function test_failed_close() {
   let regular = entry.openInputStream(0);
 
   let output = entry
-    .openAlternativeOutputStream(ALT_TYPE, -1)
+    .openAlternativeOutputStream153(ALT_TYPE, -1)
     .QueryInterface(Ci.nsIAsyncOutputStream);
   write(output, prefix);
 
@@ -130,7 +130,7 @@ add_task(async function test_chunk_allocation_failure() {
 
   // Make the regular data exactly one chunk, so the alt-data starts a chunk.
   let entry = await seedEntry("budget", "disk", "s".repeat(CHUNK_SIZE));
-  let output = entry.openAlternativeOutputStream(ALT_TYPE, -1);
+  let output = entry.openAlternativeOutputStream153(ALT_TYPE, -1);
   write(output, "a");
 
   // Opened before the chunk is complete, so the chunk stays cached once it is

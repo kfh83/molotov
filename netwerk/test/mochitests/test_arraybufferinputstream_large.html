@@ -13,7 +13,7 @@ add_task(async function testLargeArrayBuffer() {
 
   const { Cc, Ci } = SpecialPowers;
   let abis = Cc["@mozilla.org/io/arraybuffer-input-stream;1"]
-               .createInstance(Ci.nsIArrayBufferInputStream);
+               .createInstance(Ci.nsIArrayBufferInputStream153);
 
   let sis = Cc["@mozilla.org/scriptableinputstream;1"]
               .createInstance(Ci.nsIScriptableInputStream);
@@ -22,7 +22,7 @@ add_task(async function testLargeArrayBuffer() {
   // The stream currently doesn't support more than UINT32_MAX bytes.
   let ex;
   try {
-    abis.setData(ab, 0, ab.byteLength);
+    abis.setData153(ab, 0, ab.byteLength);
   } catch (e) {
     ex = e;
   }
@@ -32,7 +32,7 @@ add_task(async function testLargeArrayBuffer() {
   ta[ta.length - 10] = "a".charCodeAt(0);
   ta[ta.length - 9] = "b".charCodeAt(0);
   ta[ta.length - 8] = "c".charCodeAt(0);
-  abis.setData(ab, ab.byteLength - 10, 2);
+  abis.setData153(ab, ab.byteLength - 10, 2);
   is(sis.read(1), "a", "should read 'a' after init");
   is(sis.read(1), "b", "should read 'b' after 'a'");
   is(sis.read(1), "", "Should be done reading data");

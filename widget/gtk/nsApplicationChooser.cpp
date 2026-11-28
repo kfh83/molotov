@@ -114,6 +114,7 @@ void nsApplicationChooser::Done(GtkWidget* chooser, gint response) {
                                        this);
   gtk_widget_destroy(chooser);
 
-  callback->Done(gioHandler);
+  nsCOMPtr<nsIHandlerApp> handlerApp = do_QueryInterface(gioHandler);
+  callback->Done(handlerApp);
   NS_RELEASE_THIS();
 }

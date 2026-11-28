@@ -10,6 +10,9 @@
 #include "nsTArray.h"
 #include "nsStringEnumerator.h"
 #include "nsIMIMEInfo.h"
+#include "nsIDocShell.h"
+#include "nsIInterfaceRequestorUtils.h"
+#include "mozilla/dom/BrowsingContext.h"
 #include "nsComponentManagerUtils.h"
 #include "nsArray.h"
 #include "nsPrintfCString.h"
@@ -146,17 +149,31 @@ MozAppLaunchContext* moz_app_launch_context_new(const char* activation_token) {
   return self;
 }
 
-class nsFlatpakHandlerApp : public nsIHandlerApp {
+static already_AddRefed<mozilla::dom::BrowsingContext>
+BrowsingContextFromWindowContext(nsIInterfaceRequestor* aWindowContext) {
+  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  RefPtr<mozilla::dom::BrowsingContext> bc =
+      docShell ? docShell->GetBrowsingContext() : nullptr;
+  return bc.forget();
+}
+
+class nsFlatpakHandlerApp : public nsIHandlerApp, public nsIHandlerApp153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHANDLERAPP
+  NS_DECL_NSIHANDLERAPP153
+  NS_IMETHOD LaunchWithURI(nsIURI* aUri,
+                           nsIInterfaceRequestor* aWindowContext) override {
+    RefPtr<mozilla::dom::BrowsingContext> bc =
+        BrowsingContextFromWindowContext(aWindowContext);
+    return LaunchWithURI(aUri, bc);
+  }
   nsFlatpakHandlerApp() = default;
 
  private:
   virtual ~nsFlatpakHandlerApp() = default;
 };
 
-NS_IMPL_ISUPPORTS(nsFlatpakHandlerApp, nsIHandlerApp)
+NS_IMPL_ISUPPORTS(nsFlatpakHandlerApp, nsIHandlerApp, nsIHandlerApp153)
 
 NS_IMETHODIMP
 nsFlatpakHandlerApp::GetName(nsAString& aName) {
@@ -231,11 +248,17 @@ static nsresult GetCommandFromCommandline(
   return NS_OK;
 }
 
-class nsGIOHandlerApp final : public nsIGIOHandlerApp {
+class nsGIOHandlerApp final : public nsIGIOHandlerApp, public nsIHandlerApp {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHANDLERAPP
+  NS_DECL_NSIHANDLERAPP153
   NS_DECL_NSIGIOHANDLERAPP
+  NS_IMETHOD LaunchWithURI(nsIURI* aUri,
+                           nsIInterfaceRequestor* aWindowContext) override {
+    RefPtr<mozilla::dom::BrowsingContext> bc =
+        BrowsingContextFromWindowContext(aWindowContext);
+    return LaunchWithURI(aUri, bc);
+  }
 
   explicit nsGIOHandlerApp(already_AddRefed<GAppInfo> aApp) : mApp(aApp) {}
 
@@ -244,7 +267,8 @@ class nsGIOHandlerApp final : public nsIGIOHandlerApp {
   RefPtr<GAppInfo> mApp;
 };
 
-NS_IMPL_ISUPPORTS(nsGIOHandlerApp, nsIGIOHandlerApp, nsIHandlerApp)
+NS_IMPL_ISUPPORTS(nsGIOHandlerApp, nsIGIOHandlerApp, nsIHandlerApp153,
+                  nsIHandlerApp)
 
 NS_IMETHODIMP
 nsGIOHandlerApp::GetId(nsACString& aId) {
@@ -320,14 +344,22 @@ nsGIOHandlerApp::GetMozIconURL(nsACString& _retval) {
   return NS_OK;
 }
 
-class nsGIOMimeApp final : public nsIGIOMimeApp, public nsIGIOMimeApp153 {
+class nsGIOMimeApp final : public nsIGIOMimeApp,
+                           public nsIGIOMimeApp153,
+                           public nsIHandlerApp {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHANDLERAPP
+  NS_DECL_NSIHANDLERAPP153
   NS_DECL_NSIGIOMIMEAPP153
   // nsIGIOMimeApp members nsIGIOMimeApp153 lacks.
   NS_IMETHOD GetName(nsACString& aName) override;
   NS_IMETHOD Launch(const nsACString& aUri) override;
+  NS_IMETHOD LaunchWithURI(nsIURI* aUri,
+                           nsIInterfaceRequestor* aWindowContext) override {
+    RefPtr<mozilla::dom::BrowsingContext> bc =
+        BrowsingContextFromWindowContext(aWindowContext);
+    return LaunchWithURI(aUri, bc);
+  }
 
   explicit nsGIOMimeApp(already_AddRefed<GAppInfo> aApp) : mApp(aApp) {}
 
@@ -337,7 +369,8 @@ class nsGIOMimeApp final : public nsIGIOMimeApp, public nsIGIOMimeApp153 {
   RefPtr<GAppInfo> mApp;
 };
 
-NS_IMPL_ISUPPORTS(nsGIOMimeApp, nsIGIOMimeApp, nsIGIOMimeApp153, nsIHandlerApp)
+NS_IMPL_ISUPPORTS(nsGIOMimeApp, nsIGIOMimeApp, nsIGIOMimeApp153,
+                  nsIHandlerApp153, nsIHandlerApp)
 
 NS_IMETHODIMP
 nsGIOMimeApp::GetId(nsACString& aId) {

@@ -24,18 +24,18 @@ add_task(async function test_empty() {
 
   let [status, buffer] = await new Promise(resolve => {
     let streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-      Ci.nsIStreamConverterService
+      Ci.nsIStreamConverterService153
     );
     let multipartListener = {
       _buffer: "",
 
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
 
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         try {
           this._buffer = this._buffer.concat(read_stream(stream, count));
           dump("BUFFEEE: " + this._buffer + "\n\n");
@@ -44,19 +44,17 @@ add_task(async function test_empty() {
         }
       },
 
-      onStopRequest(request, status1) {
+      onStopRequest153(request, status1) {
         resolve([status1, this._buffer]);
       },
     };
-    let conv = streamConv.asyncConvertData(
-      "multipart/mixed",
-      "*/*",
-      multipartListener,
-      null
-    );
+    let conv = streamConv.asyncConvertData153("multipart/mixed",
+    "*/*",
+    multipartListener,
+    null);
 
     let chan = make_channel(uri);
-    chan.asyncOpen(conv);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
   });
 
   Assert.notEqual(

@@ -8,9 +8,12 @@ var server;
 const BUGID = "263127";
 
 var listener = {
-  QueryInterface: ChromeUtils.generateQI(["nsIDownloadObserver"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIDownloadObserver",
+    "nsIDownloadObserver153",
+  ]),
 
-  onDownloadComplete(downloader, request, status, file) {
+  onDownloadComplete153(downloader, request, status, file) {
     do_test_pending();
     server.stop(do_test_finished);
 

@@ -254,10 +254,10 @@ txStylesheetSink::OnStartRequest(nsIRequest* aRequest) {
   if (NS_URISchemeIs(uri, "file") &&
       contentType.EqualsLiteral(UNKNOWN_CONTENT_TYPE)) {
     nsresult rv;
-    nsCOMPtr<nsIStreamConverterService> serv =
+    nsCOMPtr<nsIStreamConverterService153> serv =
         do_GetService("@mozilla.org/streamConverters;1", &rv);
     if (NS_SUCCEEDED(rv)) {
-      nsCOMPtr<nsIStreamListener> converter;
+      nsCOMPtr<nsIStreamListener153> converter;
       rv = serv->AsyncConvertData(UNKNOWN_CONTENT_TYPE, "*/*", mListener,
                                   NS_ISUPPORTS_CAST(nsIParser*, mParser),
                                   getter_AddRefs(converter));

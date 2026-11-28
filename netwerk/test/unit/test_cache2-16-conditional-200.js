@@ -25,7 +25,7 @@ function run_test() {
             new OpenCallback(REVAL, "21m", "21d", function (entry) {
               // emulate 200 from server (new content)
               executeSoon(function () {
-                var entry2 = entry.recreate();
+                var entry2 = entry.recreate153();
 
                 // now fill the new entry, use OpenCallback directly for it
                 new OpenCallback(

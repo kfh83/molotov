@@ -15,14 +15,14 @@ function run_test() {
       syncWithCacheIOThread(function () {
         var expectedConsumption = 4096;
 
-        storage.asyncVisitStorage(
+        storage.asyncVisitStorage153(
           // Test should store 4 entries
           new VisitCallback(
             4,
             expectedConsumption,
             ["http://a/", "http://b/", "http://c/", "http://d/"],
             function () {
-              storage.asyncVisitStorage(
+              storage.asyncVisitStorage153(
                 // Still 4 entries expected, now don't walk them
                 new VisitCallback(4, expectedConsumption, null, function () {
                   finish_cache2_test();

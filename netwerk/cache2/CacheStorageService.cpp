@@ -97,7 +97,8 @@ uint32_t CacheStorageService::MemoryPool::Limit() const {
 }
 
 NS_IMPL_ISUPPORTS(CacheStorageService, nsICacheStorageService,
-                  nsIMemoryReporter, nsITimerCallback, nsICacheTesting,
+                  nsICacheStorageService153, nsIMemoryReporter,
+                  nsITimerCallback, nsICacheTesting, nsICacheTesting153,
                   nsINamed)
 
 CacheStorageService* CacheStorageService::sSelf = nullptr;
@@ -191,7 +192,7 @@ namespace CacheStorageServiceInternal {
 class WalkCacheRunnable : public Runnable,
                           public CacheStorageService::EntryInfoCallback {
  protected:
-  WalkCacheRunnable(nsICacheStorageVisitor* aVisitor, bool aVisitEntries)
+  WalkCacheRunnable(nsICacheStorageVisitor153* aVisitor, bool aVisitEntries)
       : Runnable("net::WalkCacheRunnable"),
         mService(CacheStorageService::Self()),
         mCallback(aVisitor) {
@@ -207,7 +208,7 @@ class WalkCacheRunnable : public Runnable,
   }
 
   RefPtr<CacheStorageService> mService;
-  nsCOMPtr<nsICacheStorageVisitor> mCallback;
+  nsCOMPtr<nsICacheStorageVisitor153> mCallback;
 
   uint64_t mSize{0};
 
@@ -227,7 +228,7 @@ class WalkCacheRunnable : public Runnable,
 class WalkMemoryCacheRunnable : public WalkCacheRunnable {
  public:
   WalkMemoryCacheRunnable(nsILoadContextInfo* aLoadInfo, bool aVisitEntries,
-                          nsICacheStorageVisitor* aVisitor)
+                          nsICacheStorageVisitor153* aVisitor)
       : WalkCacheRunnable(aVisitor, aVisitEntries) {
     CacheFileUtils::AppendKeyPrefix(aLoadInfo, mContextKey);
     MOZ_ASSERT(NS_IsMainThread());
@@ -358,7 +359,7 @@ class WalkMemoryCacheRunnable : public WalkCacheRunnable {
 class WalkDiskCacheRunnable : public WalkCacheRunnable {
  public:
   WalkDiskCacheRunnable(nsILoadContextInfo* aLoadInfo, bool aVisitEntries,
-                        nsICacheStorageVisitor* aVisitor)
+                        nsICacheStorageVisitor153* aVisitor)
       : WalkCacheRunnable(aVisitor, aVisitEntries),
         mLoadInfo(aLoadInfo),
         mPass(COLLECT_STATS),
@@ -589,7 +590,7 @@ nsresult ClearStorage(bool const aPrivate, bool const aAnonymous,
   aOa.SyncAttributesWithPrivateBrowsing(aPrivate);
   RefPtr<LoadContextInfo> info = GetLoadContextInfo(aAnonymous, aOa);
 
-  nsCOMPtr<nsICacheStorage> storage;
+  nsCOMPtr<nsICacheStorage153> storage;
   RefPtr<CacheStorageService> service = CacheStorageService::Self();
   NS_ENSURE_TRUE(service, NS_ERROR_FAILURE);
 
@@ -629,17 +630,17 @@ nsresult Run(OriginAttributes& aOa) {
 // nsICacheStorageService
 
 NS_IMETHODIMP CacheStorageService::MemoryCacheStorage(
-    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage** _retval) {
+    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage153** _retval) {
   NS_ENSURE_ARG(_retval);
 
-  nsCOMPtr<nsICacheStorage> storage =
+  nsCOMPtr<nsICacheStorage153> storage =
       new CacheStorage(aLoadContextInfo, false, false, false);
   storage.forget(_retval);
   return NS_OK;
 }
 
 NS_IMETHODIMP CacheStorageService::DiskCacheStorage(
-    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage** _retval) {
+    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage153** _retval) {
   NS_ENSURE_ARG(_retval);
 
   // TODO save some heap granularity - cache commonly used storages.
@@ -648,14 +649,14 @@ NS_IMETHODIMP CacheStorageService::DiskCacheStorage(
   // in memory.
   bool useDisk = CacheObserver::UseDiskCache();
 
-  nsCOMPtr<nsICacheStorage> storage = new CacheStorage(
+  nsCOMPtr<nsICacheStorage153> storage = new CacheStorage(
       aLoadContextInfo, useDisk, false /* size limit */, false /* don't pin */);
   storage.forget(_retval);
   return NS_OK;
 }
 
 NS_IMETHODIMP CacheStorageService::PinningCacheStorage(
-    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage** _retval) {
+    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage153** _retval) {
   NS_ENSURE_ARG(aLoadContextInfo);
   NS_ENSURE_ARG(_retval);
 
@@ -664,9 +665,73 @@ NS_IMETHODIMP CacheStorageService::PinningCacheStorage(
     return NS_ERROR_NOT_AVAILABLE;
   }
 
-  nsCOMPtr<nsICacheStorage> storage =
+  nsCOMPtr<nsICacheStorage153> storage =
       new CacheStorage(aLoadContextInfo, true /* use disk */,
                        true /* ignore size checks */, true /* pin */);
+  storage.forget(_retval);
+  return NS_OK;
+}
+
+// nsICacheStorageService (52)
+
+static nsresult ForgetAs52Storage(nsresult aRv, nsICacheStorage153* aStorage,
+                                  nsICacheStorage** _retval) {
+  NS_ENSURE_SUCCESS(aRv, aRv);
+  nsCOMPtr<nsICacheStorage> storage = do_QueryInterface(aStorage);
+  storage.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP CacheStorageService::MemoryCacheStorage(
+    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage** _retval) {
+  NS_ENSURE_ARG(aLoadContextInfo);
+  NS_ENSURE_ARG(_retval);
+
+  nsCOMPtr<nsICacheStorage153> storage;
+  nsresult rv =
+      MemoryCacheStorage(aLoadContextInfo, getter_AddRefs(storage));
+  return ForgetAs52Storage(rv, storage, _retval);
+}
+
+NS_IMETHODIMP CacheStorageService::DiskCacheStorage(
+    nsILoadContextInfo* aLoadContextInfo, bool aLookupAppCache,
+    nsICacheStorage** _retval) {
+  NS_ENSURE_ARG(aLoadContextInfo);
+  NS_ENSURE_ARG(_retval);
+
+  // There is no application cache to look up first.
+  nsCOMPtr<nsICacheStorage153> storage;
+  nsresult rv = DiskCacheStorage(aLoadContextInfo, getter_AddRefs(storage));
+  return ForgetAs52Storage(rv, storage, _retval);
+}
+
+NS_IMETHODIMP CacheStorageService::PinningCacheStorage(
+    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage** _retval) {
+  nsCOMPtr<nsICacheStorage153> storage;
+  nsresult rv =
+      PinningCacheStorage(aLoadContextInfo, getter_AddRefs(storage));
+  return ForgetAs52Storage(rv, storage, _retval);
+}
+
+NS_IMETHODIMP CacheStorageService::AppCacheStorage(
+    nsILoadContextInfo* aLoadContextInfo,
+    nsIApplicationCache* aApplicationCache, nsICacheStorage** _retval) {
+  NS_ENSURE_ARG(aLoadContextInfo);
+  NS_ENSURE_ARG(_retval);
+
+  // The application cache no longer exists.
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP CacheStorageService::SynthesizedCacheStorage(
+    nsILoadContextInfo* aLoadContextInfo, nsICacheStorage** _retval) {
+  NS_ENSURE_ARG(aLoadContextInfo);
+  NS_ENSURE_ARG(_retval);
+
+  nsCOMPtr<nsICacheStorage> storage =
+      new CacheStorage(aLoadContextInfo, false /* memory only */,
+                       true /* skip size checks for synthesized cache */,
+                       false /* no pinning */);
   storage.forget(_retval);
   return NS_OK;
 }
@@ -928,15 +993,15 @@ NS_IMETHODIMP CacheStorageService::PurgeFromMemory(uint32_t aWhat) {
   uint32_t what;
 
   switch (aWhat) {
-    case PURGE_DISK_DATA_ONLY:
+    case nsICacheStorageService153::PURGE_DISK_DATA_ONLY:
       what = CacheEntry::PURGE_DATA_ONLY_DISK_BACKED;
       break;
 
-    case PURGE_DISK_ALL:
+    case nsICacheStorageService153::PURGE_DISK_ALL:
       what = CacheEntry::PURGE_WHOLE_ONLY_DISK_BACKED;
       break;
 
-    case PURGE_EVERYTHING:
+    case nsICacheStorageService153::PURGE_EVERYTHING:
       what = CacheEntry::PURGE_WHOLE;
       break;
 
@@ -998,7 +1063,7 @@ NS_IMETHODIMP CacheStorageService::GetIoTarget(nsIEventTarget** aEventTarget) {
 }
 
 NS_IMETHODIMP CacheStorageService::AsyncVisitAllStorages(
-    nsICacheStorageVisitor* aVisitor, bool aVisitEntries) {
+    nsICacheStorageVisitor153* aVisitor, bool aVisitEntries) {
   LOG(("CacheStorageService::AsyncVisitAllStorages [cb=%p]", aVisitor));
   NS_ENSURE_FALSE(mShutdown, NS_ERROR_NOT_INITIALIZED);
 
@@ -1228,7 +1293,7 @@ void CacheStorageService::NoteNoVarySearchEntry(const nsACString& aContextKey,
   }
 }
 
-void CacheStorageService::NoteNoVarySearchEntry(nsICacheEntry* aEntry,
+void CacheStorageService::NoteNoVarySearchEntry(nsICacheEntry153* aEntry,
                                                 nsIURI* aURI) {
   RefPtr<CacheEntryHandle> handle = do_QueryObject(aEntry);
   if (handle) {
@@ -1726,7 +1791,7 @@ nsresult CacheStorageService::AddStorageEntry(
       }
     }
 
-    if (entryExists && (aFlags & nsICacheStorage::OPEN_COMPLETE_ONLY)) {
+    if (entryExists && (aFlags & nsICacheStorage153::OPEN_COMPLETE_ONLY)) {
       bool ready = false;
       // We're looking for complete files, even if they're being revalidated
       // (for dictionaries)
@@ -2171,7 +2236,7 @@ nsresult CacheStorageService::DoomStorageEntries(
 
 nsresult CacheStorageService::WalkStorageEntries(
     CacheStorage const* aStorage, bool aVisitEntries,
-    nsICacheStorageVisitor* aVisitor) {
+    nsICacheStorageVisitor153* aVisitor) {
   LOG(("CacheStorageService::WalkStorageEntries [cb=%p, visitentries=%d]",
        aVisitor, aVisitEntries));
   NS_ENSURE_FALSE(mShutdown, NS_ERROR_NOT_INITIALIZED);

@@ -366,7 +366,7 @@ nsresult nsFileStreamBase::DoOpen() {
 
 #ifdef XP_LINUX
   if (NS_SUCCEEDED(rv) &&
-      (mBehaviorFlags & nsIFileInputStream::NO_MAGIC_FILES)) {
+      (mBehaviorFlags & nsIFileInputStream153::NO_MAGIC_FILES)) {
     struct statfs fs;
     if (fstatfs(PR_FileDesc2NativeHandle(fd), &fs) != 0) {
       rv = NS_BASE_STREAM_OSERROR;
@@ -433,6 +433,7 @@ NS_INTERFACE_MAP_BEGIN(nsFileInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsIFileInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIFileInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsILineInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIIPCSerializableInputStream)
   NS_IMPL_QUERY_CLASSINFO(nsFileInputStream)
@@ -441,6 +442,7 @@ NS_INTERFACE_MAP_END_INHERITING(nsFileStreamBase)
 
 NS_IMPL_CI_INTERFACE_GETTER(nsFileInputStream, nsIInputStream,
                             nsIInputStream153, nsIFileInputStream,
+                            nsIFileInputStream153,
                             nsISeekableStream, nsISeekableStream153,
                             nsITellableStream, nsILineInputStream)
 
@@ -463,8 +465,21 @@ nsresult nsFileInputStream::Open(nsIFile* aFile, int32_t aIOFlags,
   if (aIOFlags == -1) aIOFlags = PR_RDONLY;
   if (aPerm == -1) aPerm = 0;
 
-  return MaybeOpen(aFile, aIOFlags, aPerm,
-                   mBehaviorFlags & nsIFileInputStream::DEFER_OPEN);
+  rv = MaybeOpen(aFile, aIOFlags, aPerm,
+                 mBehaviorFlags & nsIFileInputStream::DEFER_OPEN);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  // If defer open is set, the file is removed in Close().
+  if ((mBehaviorFlags & nsIFileInputStream::DELETE_ON_CLOSE) &&
+      !(mBehaviorFlags & nsIFileInputStream::DEFER_OPEN)) {
+    // POSIX file systems allow unlinking a file that is still open; if that
+    // fails, Close() removes it after closing the descriptor.
+    if (NS_SUCCEEDED(aFile->Remove(false))) {
+      mBehaviorFlags &= ~nsIFileInputStream::DELETE_ON_CLOSE;
+    }
+  }
+
+  return NS_OK;
 }
 
 NS_IMETHODIMP
@@ -494,14 +509,26 @@ nsFileInputStream::Close() {
   // Get the cache position at the time the file was close. This allows
   // NS_SEEK_CUR on a closed file that has been opened with
   // REOPEN_ON_REWIND.
-  if (mBehaviorFlags & REOPEN_ON_REWIND) {
+  if (mBehaviorFlags & nsIFileInputStream153::REOPEN_ON_REWIND) {
     // Get actual position. Not one modified by subclasses
     nsFileStreamBase::Tell(&mCachedPosition);
   }
 
   // explicitly clear mLineBuffer in case this stream is reopened
   mLineBuffer = nullptr;
-  return nsFileStreamBase::Close();
+  nsresult rv = nsFileStreamBase::Close();
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (mFile && (mBehaviorFlags & nsIFileInputStream::DELETE_ON_CLOSE)) {
+    rv = mFile->Remove(false);
+    NS_ASSERTION(NS_SUCCEEDED(rv), "failed to delete file");
+    // If we don't need to save the file for reopening, free it up
+    if (!(mBehaviorFlags & nsIFileInputStream153::REOPEN_ON_REWIND)) {
+      mFile = nullptr;
+    }
+  }
+  return rv;
 }
 
 NS_IMETHODIMP
@@ -517,7 +544,7 @@ nsFileInputStream::Read(char* aBuf, uint32_t aCount, uint32_t* _retval) {
   }
 
   // Check if we're at the end of file and need to close
-  if (mBehaviorFlags & CLOSE_ON_EOF && *_retval == 0) {
+  if (mBehaviorFlags & nsIFileInputStream153::CLOSE_ON_EOF && *_retval == 0) {
     Close();
   }
 
@@ -549,7 +576,7 @@ nsresult nsFileInputStream::SeekInternal(int32_t aWhence, int64_t aOffset,
   }
 
   if (rv == NS_BASE_STREAM_CLOSED) {
-    if (mBehaviorFlags & REOPEN_ON_REWIND) {
+    if (mBehaviorFlags & nsIFileInputStream153::REOPEN_ON_REWIND) {
       rv = Open(mFile, mIOFlags, mPerm);
       NS_ENSURE_SUCCESS(rv, rv);
 

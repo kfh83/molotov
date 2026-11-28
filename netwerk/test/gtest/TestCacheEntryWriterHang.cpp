@@ -25,20 +25,20 @@ namespace {
 // Records what a cache open callback saw and returns a configurable
 // onCacheEntryCheck result.  Everything runs on the thread asyncOpenURI was
 // called on (the main thread here), so no locking is needed.
-class OpenCallback final : public nsICacheEntryOpenCallback {
+class OpenCallback final : public nsICacheEntryOpenCallback153 {
  public:
   NS_DECL_ISUPPORTS
 
   explicit OpenCallback(uint32_t aCheckResult) : mCheckResult(aCheckResult) {}
 
-  NS_IMETHOD OnCacheEntryCheck(nsICacheEntry* aEntry,
+  NS_IMETHOD OnCacheEntryCheck(nsICacheEntry153* aEntry,
                                uint32_t* aResult) override {
     mCheckCount++;
     *aResult = mCheckResult;
     return NS_OK;
   }
 
-  NS_IMETHOD OnCacheEntryAvailable(nsICacheEntry* aEntry, bool aNew,
+  NS_IMETHOD OnCacheEntryAvailable(nsICacheEntry153* aEntry, bool aNew,
                                    nsresult aResult) override {
     mAvailableCount++;
     mEntry = aEntry;
@@ -52,13 +52,13 @@ class OpenCallback final : public nsICacheEntryOpenCallback {
   uint32_t mAvailableCount = 0;
   bool mNew = false;
   nsresult mResult = NS_ERROR_NOT_INITIALIZED;
-  nsCOMPtr<nsICacheEntry> mEntry;
+  nsCOMPtr<nsICacheEntry153> mEntry;
 
  private:
   ~OpenCallback() = default;
 };
 
-NS_IMPL_ISUPPORTS(OpenCallback, nsICacheEntryOpenCallback)
+NS_IMPL_ISUPPORTS(OpenCallback, nsICacheEntryOpenCallback153)
 
 // Spin the event loop until |aPred| is true or |aMaxMs| elapses, so a
 // regression can't wedge the test run forever.  Returns the final predicate
@@ -82,13 +82,13 @@ static bool SpinUntilOrTimeout(const nsACString& aName,
 TEST(CacheEntryWriterHang, BypassReleasesWaitingConsumer)
 {
   nsresult rv;
-  nsCOMPtr<nsICacheStorageService> service =
+  nsCOMPtr<nsICacheStorageService153> service =
       do_GetService("@mozilla.org/netwerk/cache-storage-service;1", &rv);
   ASSERT_TRUE(NS_SUCCEEDED(rv));
   ASSERT_TRUE(service);
 
   RefPtr<LoadContextInfo> lci = GetLoadContextInfo(false, OriginAttributes());
-  nsCOMPtr<nsICacheStorage> storage;
+  nsCOMPtr<nsICacheStorage153> storage;
   rv = service->MemoryCacheStorage(lci, getter_AddRefs(storage));
   ASSERT_TRUE(NS_SUCCEEDED(rv));
   ASSERT_TRUE(storage);
@@ -163,13 +163,13 @@ TEST(CacheEntryWriterHang, BypassReleasesWaitingConsumer)
 TEST(CacheEntryWriterHang, DoomReleasesWaitingConsumer)
 {
   nsresult rv;
-  nsCOMPtr<nsICacheStorageService> service =
+  nsCOMPtr<nsICacheStorageService153> service =
       do_GetService("@mozilla.org/netwerk/cache-storage-service;1", &rv);
   ASSERT_TRUE(NS_SUCCEEDED(rv));
   ASSERT_TRUE(service);
 
   RefPtr<LoadContextInfo> lci = GetLoadContextInfo(false, OriginAttributes());
-  nsCOMPtr<nsICacheStorage> storage;
+  nsCOMPtr<nsICacheStorage153> storage;
   rv = service->MemoryCacheStorage(lci, getter_AddRefs(storage));
   ASSERT_TRUE(NS_SUCCEEDED(rv));
   ASSERT_TRUE(storage);

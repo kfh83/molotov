@@ -2186,7 +2186,7 @@ export class SpecialPowersChild extends JSWindowActorChild {
   doUrlClassify(principal, callback) {
     let classifierService = Cc[
       "@mozilla.org/url-classifier/dbservice;1"
-    ].getService(Ci.nsIURIClassifier);
+    ].getService(Ci.nsIURIClassifier153);
 
     let wrapCallback = (...args) => {
       Services.tm.dispatchToMainThread(() => {
@@ -2198,7 +2198,7 @@ export class SpecialPowersChild extends JSWindowActorChild {
       });
     };
 
-    return classifierService.classify(
+    return classifierService.classify153(
       lazy.WrapPrivileged.unwrap(principal),
       wrapCallback
     );
@@ -2208,7 +2208,7 @@ export class SpecialPowersChild extends JSWindowActorChild {
   doUrlClassifyLocal(uri, tables, callback) {
     let classifierService = Cc[
       "@mozilla.org/url-classifier/dbservice;1"
-    ].getService(Ci.nsIURIClassifier);
+    ].getService(Ci.nsIURIClassifier153);
 
     let wrapCallback = results => {
       Services.tm.dispatchToMainThread(() => {

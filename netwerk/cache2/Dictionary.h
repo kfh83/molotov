@@ -25,7 +25,7 @@
 #include "nsHashKeys.h"
 #include "mozilla/net/urlpattern_glue.h"
 
-class nsICacheStorage;
+class nsICacheStorage153;
 class nsIIOService;
 class nsILoadContextInfo;
 
@@ -48,7 +48,8 @@ class DictionaryOrigin;
 //
 // When creating an entry from incoming data, we'll create it with no hash
 // initially until the full data has arrived, then update the Hash.
-class DictionaryCacheEntry final : public nsICacheEntryOpenCallback,
+class DictionaryCacheEntry final : public nsICacheEntryOpenCallback153,
+                                   public nsIStreamListener153,
                                    public nsIStreamListener {
   friend class DictionaryOrigin;
 
@@ -57,9 +58,10 @@ class DictionaryCacheEntry final : public nsICacheEntryOpenCallback,
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICACHEENTRYOPENCALLBACK
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSICACHEENTRYOPENCALLBACK153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   explicit DictionaryCacheEntry(const char* aKey);
   DictionaryCacheEntry(const nsACString& aKey, const nsACString& aPattern,
@@ -142,9 +144,9 @@ class DictionaryCacheEntry final : public nsICacheEntryOpenCallback,
 
   void MakeMetadataEntry(nsCString& aNewValue);
 
-  nsresult Write(nsICacheEntry* aEntry);
+  nsresult Write(nsICacheEntry153* aEntry);
 
-  nsresult RemoveEntry(nsICacheEntry* aCacheEntry);
+  nsresult RemoveEntry(nsICacheEntry153* aCacheEntry);
 
   // Parse metadata from DictionaryOrigin
   bool ParseMetadata(const char* aSrc);
@@ -247,12 +249,14 @@ class DictionaryCacheEntry final : public nsICacheEntryOpenCallback,
 
 class DictionaryCache;
 
-class DictionaryOriginReader final : public nsICacheEntryOpenCallback,
+class DictionaryOriginReader final : public nsICacheEntryOpenCallback153,
+                                     public nsIStreamListener153,
                                      public nsIStreamListener {
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICACHEENTRYOPENCALLBACK
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSICACHEENTRYOPENCALLBACK153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   DictionaryOriginReader() = default;
 
@@ -285,10 +289,10 @@ class DictionaryOrigin : public nsICacheEntryMetaDataVisitor {
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSICACHEENTRYMETADATAVISITOR
 
-  DictionaryOrigin(const nsACString& aOrigin, nsICacheEntry* aEntry)
+  DictionaryOrigin(const nsACString& aOrigin, nsICacheEntry153* aEntry)
       : mOrigin(aOrigin), mEntry(aEntry) {}
 
-  void SetCacheEntry(nsICacheEntry* aEntry);
+  void SetCacheEntry(nsICacheEntry153* aEntry);
   nsresult Write(DictionaryCacheEntry* aDictEntry);
   already_AddRefed<DictionaryCacheEntry> AddEntry(
       DictionaryCacheEntry* aDictEntry, bool aNewEntry);
@@ -308,7 +312,7 @@ class DictionaryOrigin : public nsICacheEntryMetaDataVisitor {
   virtual ~DictionaryOrigin() = default;
 
   nsCString mOrigin;
-  nsCOMPtr<nsICacheEntry> mEntry;
+  nsCOMPtr<nsICacheEntry153> mEntry;
   DictCacheList mEntries;
   // Dictionaries currently being received.  Once these get a Hash, move to
   // mEntries
@@ -391,7 +395,7 @@ class DictionaryCache final : public nsIObserver {
  private:
   void RemoveOriginForInternal(const nsACString& aKey);
 
-  static StaticRefPtr<nsICacheStorage> sCacheStorage;
+  static StaticRefPtr<nsICacheStorage153> sCacheStorage;
   static Atomic<bool, Relaxed> sShutdown;
 
   // In-memory cache of dictionary entries.  HashMap, keyed by origin, of

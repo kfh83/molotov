@@ -17,10 +17,21 @@ nsStreamLoader::nsStreamLoader() = default;
 
 NS_IMETHODIMP
 nsStreamLoader::Init(nsIStreamLoaderObserver* aStreamObserver,
-                     nsIRequestObserver* aRequestObserver) {
+                     nsIRequestObserver153* aRequestObserver) {
   NS_ENSURE_ARG_POINTER(aStreamObserver);
   mObserver = aStreamObserver;
   mRequestObserver = aRequestObserver;
+  mRequestObserver52 = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsStreamLoader::Init(nsIStreamLoaderObserver* aStreamObserver,
+                     nsIRequestObserver* aRequestObserver) {
+  NS_ENSURE_ARG_POINTER(aStreamObserver);
+  mObserver = aStreamObserver;
+  mRequestObserver = nullptr;
+  mRequestObserver52 = aRequestObserver;
   return NS_OK;
 }
 
@@ -29,8 +40,10 @@ nsresult nsStreamLoader::Create(REFNSIID aIID, void** aResult) {
   return it->QueryInterface(aIID, aResult);
 }
 
-NS_IMPL_ISUPPORTS(nsStreamLoader, nsIStreamLoader, nsIRequestObserver,
-                  nsIStreamListener, nsIThreadRetargetableStreamListener)
+NS_IMPL_ISUPPORTS(nsStreamLoader, nsIStreamLoader, nsIStreamLoader153,
+                  nsIRequestObserver, nsIRequestObserver153, nsIStreamListener,
+                  nsIStreamListener153, nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153)
 
 NS_IMETHODIMP
 nsStreamLoader::GetNumBytesRead(uint32_t* aNumBytes) {
@@ -66,8 +79,11 @@ nsStreamLoader::OnStartRequest(nsIRequest* request) {
       }
     }
   }
-  if (nsCOMPtr<nsIRequestObserver> requestObserver = mRequestObserver) {
+  if (nsCOMPtr<nsIRequestObserver153> requestObserver = mRequestObserver) {
     requestObserver->OnStartRequest(request);
+  } else if (nsCOMPtr<nsIRequestObserver> requestObserver52 =
+                 mRequestObserver52) {
+    requestObserver52->OnStartRequest(request, mContext);
   }
   return NS_OK;
 }
@@ -94,12 +110,36 @@ nsStreamLoader::OnStopRequest(nsIRequest* request, nsresult aStatus) {
     mObserver = nullptr;
   }
 
-  if (nsCOMPtr<nsIRequestObserver> requestObserver = mRequestObserver) {
+  nsCOMPtr<nsISupports> context = std::move(mContext);
+  if (nsCOMPtr<nsIRequestObserver153> requestObserver = mRequestObserver) {
     requestObserver->OnStopRequest(request, aStatus);
     mRequestObserver = nullptr;
+  } else if (nsCOMPtr<nsIRequestObserver> requestObserver52 =
+                 mRequestObserver52) {
+    requestObserver52->OnStopRequest(request, context, aStatus);
+    mRequestObserver52 = nullptr;
   }
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsStreamLoader::OnStartRequest(nsIRequest* aRequest, nsISupports* aContext) {
+  mContext = aContext;
+  return OnStartRequest(aRequest);
+}
+
+NS_IMETHODIMP
+nsStreamLoader::OnStopRequest(nsIRequest* aRequest, nsISupports* aContext,
+                              nsresult aStatus) {
+  return OnStopRequest(aRequest, aStatus);
+}
+
+NS_IMETHODIMP
+nsStreamLoader::OnDataAvailable(nsIRequest* aRequest, nsISupports* aContext,
+                                nsIInputStream* aInputStream,
+                                uint64_t aOffset, uint32_t aCount) {
+  return OnDataAvailable(aRequest, aInputStream, aOffset, aCount);
 }
 
 nsresult nsStreamLoader::WriteSegmentFun(nsIInputStream* inStr, void* closure,

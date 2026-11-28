@@ -29,7 +29,7 @@ use nsstring::{nsACString, nsCString};
 use std::{cell::Cell, fmt};
 use xpcom::{
     interfaces::{
-        nsIBits, nsIBitsCallback, nsILoadGroup, nsIProgressEventSink, nsIRequestObserver,
+        nsIBits, nsIBitsCallback, nsILoadGroup, nsIProgressEventSink153, nsIRequestObserver153,
         nsISupports, nsIThread153, nsLoadFlags,
     },
     xpcom, xpcom_method, RefPtr, XpCom,
@@ -104,7 +104,7 @@ pub struct BitsRequest {
     // This option will be None only after OnStopRequest has been fired.
     monitor_thread: Cell<Option<RefPtr<nsIThread153>>>,
     monitor_timeout_ms: u32,
-    observer: RefPtr<nsIRequestObserver>,
+    observer: RefPtr<nsIRequestObserver153>,
     // started indicates whether or not OnStartRequest has been fired.
     started: Cell<bool>,
     // finished indicates whether or not we have called
@@ -135,7 +135,7 @@ impl BitsRequest {
         id: Guid,
         bits_service: RefPtr<BitsService>,
         monitor_timeout_ms: u32,
-        observer: RefPtr<nsIRequestObserver>,
+        observer: RefPtr<nsIRequestObserver153>,
         context: Option<RefPtr<nsISupports>>,
         monitor_client: BitsMonitorClient,
         action: ServiceAction,
@@ -242,7 +242,9 @@ impl BitsRequest {
     }
 
     pub fn on_progress(&self, transferred_bytes: i64, total_bytes: i64) {
-        if let Some(progress_event_sink) = self.observer.query_interface::<nsIProgressEventSink>() {
+        if let Some(progress_event_sink) =
+            self.observer.query_interface::<nsIProgressEventSink153>()
+        {
             unsafe {
                 progress_event_sink.OnProgress(self.coerce(), transferred_bytes, total_bytes);
             }

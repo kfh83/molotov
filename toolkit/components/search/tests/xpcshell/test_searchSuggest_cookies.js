@@ -23,10 +23,10 @@ formHistoryStartup.observe(null, "profile-after-change", null);
 function countCacheEntries() {
   info("Enumerating cache entries");
   return new Promise(resolve => {
-    let storage = Services.cache2.diskCacheStorage(
+    let storage = Services.cache2.diskCacheStorage153(
       Services.loadContextInfo.default
     );
-    storage.asyncVisitStorage(
+    storage.asyncVisitStorage153(
       {
         onCacheStorageInfo(num) {
           this._num = num;

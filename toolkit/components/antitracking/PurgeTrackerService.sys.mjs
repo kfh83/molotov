@@ -12,7 +12,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gClassifier",
   "@mozilla.org/url-classifier/dbservice;1",
-  Ci.nsIURIClassifier
+  Ci.nsIURIClassifier153
 );
 XPCOMUtils.defineLazyServiceGetter(
   lazy,

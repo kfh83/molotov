@@ -37,7 +37,7 @@ class nsMIMEInputStream : public nsIMIMEInputStream,
                           public nsIAsyncInputStreamLength,
                           public nsIInputStreamLengthCallback,
                           public nsICloneableInputStream,
-                          public nsIInputStream153 {
+                          public nsIMIMEInputStream153 {
   virtual ~nsMIMEInputStream() = default;
 
  public:
@@ -45,7 +45,9 @@ class nsMIMEInputStream : public nsIMIMEInputStream,
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIINPUTSTREAM153
-  NS_DECL_NSIMIMEINPUTSTREAM
+  NS_DECL_NSIMIMEINPUTSTREAM153
+  NS_IMETHOD GetAddContentLength(bool* aAddContentLength) override;
+  NS_IMETHOD SetAddContentLength(bool aAddContentLength) override;
   NS_DECL_NSISEEKABLESTREAM153
   NS_DECL_NSITELLABLESTREAM
   NS_DECL_NSIIPCSERIALIZABLEINPUTSTREAM
@@ -76,6 +78,8 @@ class nsMIMEInputStream : public nsIMIMEInputStream,
 
   nsCOMPtr<nsIInputStream> mStream;
   mozilla::Atomic<bool, mozilla::Relaxed> mStartedReading{false};
+  // Kept for nsIMIMEInputStream (52); channels compute Content-Length.
+  bool mAddContentLength{false};
 
   mozilla::Mutex mMutex{"nsMIMEInputStream::mMutex"};
   nsCOMPtr<nsIInputStreamCallback> mAsyncWaitCallback MOZ_GUARDED_BY(mMutex);
@@ -92,6 +96,7 @@ NS_IMPL_CLASSINFO(nsMIMEInputStream, nullptr, nsIClassInfo::THREADSAFE,
 
 NS_INTERFACE_MAP_BEGIN(nsMIMEInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIMIMEInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIMIMEInputStream153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIInputStream, nsIMIMEInputStream)
   NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
   NS_INTERFACE_MAP_ENTRY(nsITellableStream)
@@ -115,9 +120,23 @@ NS_INTERFACE_MAP_BEGIN(nsMIMEInputStream)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CI_INTERFACE_GETTER(nsMIMEInputStream, nsIMIMEInputStream,
+                            nsIMIMEInputStream153,
                             nsIAsyncInputStream, nsIInputStream,
                             nsIInputStream153, nsISeekableStream,
                             nsISeekableStream153, nsITellableStream)
+
+NS_IMETHODIMP
+nsMIMEInputStream::GetAddContentLength(bool* aAddContentLength) {
+  *aAddContentLength = mAddContentLength;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsMIMEInputStream::SetAddContentLength(bool aAddContentLength) {
+  NS_ENSURE_FALSE(mStartedReading, NS_ERROR_FAILURE);
+  mAddContentLength = aAddContentLength;
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 nsMIMEInputStream::AddHeader(const char* aName, const char* aValue) {
@@ -496,8 +515,9 @@ nsMIMEInputStream::Clone(nsIInputStream** aResult) {
     MOZ_ASSERT(NS_SUCCEEDED(rv));
   }
 
-  static_cast<nsMIMEInputStream*>(mimeStream.get())->mStartedReading =
-      static_cast<bool>(mStartedReading);
+  auto* clone = static_cast<nsMIMEInputStream*>(mimeStream.get());
+  clone->mStartedReading = static_cast<bool>(mStartedReading);
+  clone->mAddContentLength = mAddContentLength;
 
   mimeStream.forget(aResult);
   return NS_OK;

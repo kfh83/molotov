@@ -102,7 +102,7 @@ class nsJARChannel final : public nsIJARChannel,
     mozilla::Atomic<uint32_t> suspendCount{0};
   } mPendingEvent;
 
-  nsCOMPtr<nsIInputStreamPump> mPump;
+  nsCOMPtr<nsIInputStreamPump153> mPump;
   // mRequest is only non-null during OnStartRequest, so we'll have a pointer
   // to the request if we get called back via RetargetDeliveryTo.
   nsCOMPtr<nsIRequest> mRequest;

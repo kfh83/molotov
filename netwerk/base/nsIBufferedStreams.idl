@@ -9,8 +9,38 @@
  * An input stream that reads ahead and keeps a buffer coming from another input
  * stream so that fewer accesses to the underlying stream are necessary.
  */
-[scriptable, builtinclass, uuid(616f5b48-da09-11d3-8cda-0060b0fc14a3)]
+[scriptable, uuid(616f5b48-da09-11d3-8cda-0060b0fc14a3)]
 interface nsIBufferedInputStream : nsIInputStream
+{
+    /**
+     * @param fillFromStream - add buffering to this stream
+     * @param bufferSize     - specifies the maximum buffer size
+     */
+    void init(in nsIInputStream fillFromStream,
+              in unsigned long bufferSize);
+};
+
+/**
+ * An output stream that stores up data to write out to another output stream
+ * and does the entire write only when the buffer is full, so that fewer writes
+ * to the underlying output stream are necessary.
+ */
+[scriptable, uuid(6476378a-da09-11d3-8cda-0060b0fc14a3)]
+interface nsIBufferedOutputStream : nsIOutputStream
+{
+    /**
+     * @param sinkToStream - add buffering to this stream
+     * @param bufferSize   - specifies the maximum buffer size
+     */
+    void init(in nsIOutputStream sinkToStream,
+              in unsigned long bufferSize);
+};
+
+/**
+ * nsIBufferedInputStream as later versions declare it, with the data getter.
+ */
+[scriptable, builtinclass, uuid(beb1a378-5a99-4157-82dc-b6bfbed01826)]
+interface nsIBufferedInputStream153 : nsIInputStream153
 {
     /**
      * @param fillFromStream - add buffering to this stream
@@ -26,12 +56,10 @@ interface nsIBufferedInputStream : nsIInputStream
 };
 
 /**
- * An output stream that stores up data to write out to another output stream
- * and does the entire write only when the buffer is full, so that fewer writes
- * to the underlying output stream are necessary.
+ * nsIBufferedOutputStream as later versions declare it, with the data getter.
  */
-[scriptable, builtinclass, uuid(6476378a-da09-11d3-8cda-0060b0fc14a3)]
-interface nsIBufferedOutputStream : nsIOutputStream
+[scriptable, builtinclass, uuid(a2283280-f13b-4e25-8e4b-897acc260ce1)]
+interface nsIBufferedOutputStream153 : nsIOutputStream153
 {
     /**
      * @param sinkToStream - add buffering to this stream

@@ -257,7 +257,7 @@ let ALT_NOT_SET = "";
 
 // a number of services I'll need later
 // the cache services
-const nsICacheStorageService = Ci.nsICacheStorageService;
+const nsICacheStorageService = Ci.nsICacheStorageService153;
 const nsICacheStorage = Ci.nsICacheStorage;
 const cacheService = Cc[
   "@mozilla.org/netwerk/cache-storage-service;1"
@@ -571,7 +571,7 @@ async function loadTab(args) {
       false,
       oaWithPartitionKey
     );
-    diskStorage = cacheService.diskCacheStorage(loadContextInfo);
+    diskStorage = cacheService.diskCacheStorage153(loadContextInfo);
   }
 
   /* Load the page info */
@@ -596,7 +596,7 @@ function openCacheEntry(key, cb) {
       cb(entry);
     },
   };
-  diskStorage.asyncOpenURI(
+  diskStorage.asyncOpenURI153(
     Services.io.newURI(key),
     "",
     nsICacheStorage.OPEN_READONLY,

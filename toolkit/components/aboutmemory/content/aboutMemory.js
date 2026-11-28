@@ -51,7 +51,7 @@ ChromeUtils.defineLazyGetter(this, "nsFile", () =>
 ChromeUtils.defineLazyGetter(this, "nsGzipConverter", () =>
   CC(
     "@mozilla.org/streamconv;1?from=gzip&to=uncompressed",
-    "nsIStreamConverter"
+    "nsIStreamConverter153"
   )
 );
 
@@ -931,17 +931,17 @@ function loadMemoryReportsFromFile(aFilename, aTitleNote, aFn) {
 
     // Read compressed gzip file.
     let converter = new nsGzipConverter();
-    converter.asyncConvertData(
+    converter.asyncConvertData153(
       "gzip",
       "uncompressed",
       {
         data: [],
-        onStartRequest() {},
-        onDataAvailable(aR, aStream, aO, aCount) {
+        onStartRequest153() {},
+        onDataAvailable153(aR, aStream, aO, aCount) {
           let bi = new nsBinaryStream(aStream);
           this.data.push(bi.readBytes(aCount));
         },
-        onStopRequest(aR, aC, aStatusCode) {
+        onStopRequest153(aR, aStatusCode) {
           try {
             if (!Components.isSuccessCode(aStatusCode)) {
               throw new Components.Exception(
@@ -963,7 +963,7 @@ function loadMemoryReportsFromFile(aFilename, aTitleNote, aFn) {
       uri: Services.io.newFileURI(file),
       loadUsingSystemPrincipal: true,
     });
-    fileChan.asyncOpen(converter);
+    fileChan.QueryInterface(Ci.nsIChannel153).asyncOpen153(converter);
   } catch (ex) {
     handleException(ex);
   }

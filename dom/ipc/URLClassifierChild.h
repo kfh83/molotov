@@ -17,7 +17,7 @@ namespace mozilla::dom {
 
 class URLClassifierChild : public PURLClassifierChild {
  public:
-  void SetCallback(nsIURIClassifierCallback* aCallback) {
+  void SetCallback(nsIURIClassifierCallback153* aCallback) {
     mCallback = aCallback;
   }
 
@@ -33,7 +33,7 @@ class URLClassifierChild : public PURLClassifierChild {
   }
 
  private:
-  nsCOMPtr<nsIURIClassifierCallback> mCallback;
+  nsCOMPtr<nsIURIClassifierCallback153> mCallback;
 };
 
 class URLClassifierLocalChild : public PURLClassifierLocalChild {

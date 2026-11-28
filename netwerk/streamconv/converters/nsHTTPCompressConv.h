@@ -8,6 +8,7 @@
 #  include "nsIStreamConverter.h"
 #  include "nsICompressConvStats.h"
 #  include "nsIThreadRetargetableStreamListener.h"
+#  include "mozilla/net/StreamListenerAdapters.h"
 #  include "nsCOMPtr.h"
 #  include "nsString.h"
 #  include "mozilla/Atomics.h"
@@ -58,18 +59,22 @@ class BrotliWrapper;
 class ChannelEventQueue;
 class ZstdWrapper;
 
-class nsHTTPCompressConv : public nsIStreamConverter,
+class nsHTTPCompressConv : public nsIStreamConverter153,
+                           public nsIStreamConverter,
+                           public nsIThreadRetargetableStreamListener,
                            public nsICompressConvStats {
  public:
   // nsISupports methods
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSICOMPRESSCONVSTATS
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   // nsIStreamConverter methods
-  NS_DECL_NSISTREAMCONVERTER
+  NS_DECL_NSISTREAMCONVERTER153
+  NS_DECL_NSISTREAMCONVERTER_52_ADAPTER
 
   nsHTTPCompressConv();
 
@@ -87,7 +92,7 @@ class nsHTTPCompressConv : public nsIStreamConverter,
  private:
   virtual ~nsHTTPCompressConv();
 
-  nsCOMPtr<nsIStreamListener> mListener
+  nsCOMPtr<nsIStreamListener153> mListener
       MOZ_GUARDED_BY(mMutex);  // gets converted data via OnDataAvailable()
   Atomic<CompressMode, Relaxed> mMode{HTTP_COMPRESS_IDENTITY};
 

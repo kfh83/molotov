@@ -16,7 +16,11 @@ nsWebHandlerApp.prototype = {
   classDescription: "A web handler for protocols and content",
   classID: Components.ID("8b1ae382-51a9-4972-b930-56977a57919d"),
   contractID: "@mozilla.org/uriloader/web-handler-app;1",
-  QueryInterface: ChromeUtils.generateQI(["nsIWebHandlerApp", "nsIHandlerApp"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIWebHandlerApp",
+    "nsIHandlerApp",
+    "nsIHandlerApp153",
+  ]),
 
   _name: null,
   _detailedDescription: null,
@@ -56,7 +60,22 @@ nsWebHandlerApp.prototype = {
     return false;
   },
 
-  launchWithURI(aURI, aBrowsingContext) {
+  launchWithURI(aURI, aWindowContext) {
+    let browsingContext = null;
+    if (aWindowContext) {
+      try {
+        browsingContext =
+          aWindowContext.getInterface(Ci.nsIDocShell).browsingContext;
+      } catch (e) {
+        if (e.result != Cr.NS_NOINTERFACE) {
+          throw e;
+        }
+      }
+    }
+    this.launchWithURI153(aURI, browsingContext);
+  },
+
+  launchWithURI153(aURI, aBrowsingContext) {
     // XXX need to strip passwd & username from URI to handle, as per the
     // WhatWG HTML5 draft.  nsSimpleURL, which is what we're going to get,
     // can't do this directly.  Ideally, we'd fix nsStandardURL to make it

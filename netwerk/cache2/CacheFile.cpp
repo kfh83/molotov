@@ -2608,12 +2608,12 @@ nsresult CacheFile::InitIndexEntry() {
   uint16_t onStopTime = toUint16(onStopTimeStr);
 
   const char* contentTypeStr = mMetadata->GetElement("ctid");
-  uint8_t contentType = nsICacheEntry::CONTENT_TYPE_UNKNOWN;
+  uint8_t contentType = nsICacheEntry153::CONTENT_TYPE_UNKNOWN;
   if (contentTypeStr) {
     int64_t n64 = nsDependentCString(contentTypeStr).ToInteger64(&rv);
-    if (NS_FAILED(rv) || n64 < nsICacheEntry::CONTENT_TYPE_UNKNOWN ||
-        n64 >= nsICacheEntry::CONTENT_TYPE_LAST) {
-      n64 = nsICacheEntry::CONTENT_TYPE_UNKNOWN;
+    if (NS_FAILED(rv) || n64 < nsICacheEntry153::CONTENT_TYPE_UNKNOWN ||
+        n64 >= nsICacheEntry153::CONTENT_TYPE_LAST) {
+      n64 = nsICacheEntry153::CONTENT_TYPE_UNKNOWN;
     }
     contentType = n64;
   }

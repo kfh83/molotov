@@ -86,7 +86,7 @@ nsFontFaceLoader::~nsFontFaceLoader() {
   }
 }
 
-void nsFontFaceLoader::StartedLoading(nsIStreamLoader* aStreamLoader) {
+void nsFontFaceLoader::StartedLoading(nsIStreamLoader153* aStreamLoader) {
   int32_t loadTimeout;
   StyleFontDisplay fontDisplay = GetFontDisplay();
   if (fontDisplay == StyleFontDisplay::Auto ||

@@ -31,9 +31,16 @@ class DigestOutputStream;
 ////////////////////////////////////////////////////////////////////////////////
 //// BackgroundFileSaver
 
-class BackgroundFileSaver : public nsIBackgroundFileSaver {
+class BackgroundFileSaver : public nsIBackgroundFileSaver,
+                            public nsIBackgroundFileSaver153 {
  public:
-  NS_DECL_NSIBACKGROUNDFILESAVER
+  NS_DECL_NSIBACKGROUNDFILESAVER153
+  // nsIBackgroundFileSaver (52): an nsIArray of nsIArray of nsIX509Cert.
+  NS_IMETHOD GetSignatureInfo(nsIArray** aSignatureInfo) override;
+
+  NS_IMETHOD QueryInterface(REFNSIID aIID, void** aInstancePtr) override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) AddRef() override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) Release() override = 0;
 
   BackgroundFileSaver();
 
@@ -320,11 +327,13 @@ class BackgroundFileSaverOutputStream : public BackgroundFileSaver,
 // nsExternalHelperAppService, DownloadCore.sys.mjs, and possibly others.
 
 class BackgroundFileSaverStreamListener final : public BackgroundFileSaver,
-                                                public nsIStreamListener {
+                                                public nsIStreamListener,
+                                                public nsIStreamListener153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   BackgroundFileSaverStreamListener() = default;
 

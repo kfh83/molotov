@@ -218,7 +218,7 @@ add_task(async function test_dcz_decode_error_telemetry() {
 add_task(async function test_dict_hash_mismatch_telemetry() {
   Services.fog.testResetFOG();
 
-  let cacheTesting = Services.cache2.QueryInterface(Ci.nsICacheTesting);
+  let cacheTesting = Services.cache2.QueryInterface(Ci.nsICacheTesting153);
   cacheTesting.corruptDictionaryHash(dictUrl);
 
   Services.obs.notifyObservers(null, "clear-dictionary-data", dictUrl);

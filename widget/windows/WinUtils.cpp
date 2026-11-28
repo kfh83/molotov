@@ -52,6 +52,7 @@
 #endif
 #include "nsIDownloader.h"
 #include "nsIChannel.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIThread.h"
 #include "MainThreadUtils.h"
 #include "nsLookAndFeel.h"
@@ -84,7 +85,8 @@ enum Zone {
 };
 
 #ifdef MOZ_PLACES
-NS_IMPL_ISUPPORTS(myDownloadObserver, nsIDownloadObserver)
+NS_IMPL_ISUPPORTS(myDownloadObserver, nsIDownloadObserver,
+                  nsIDownloadObserver153)
 #endif
 NS_IMPL_ISUPPORTS(AsyncEncodeAndWriteIcon, nsIRunnable)
 NS_IMPL_ISUPPORTS(AsyncDeleteAllFaviconsFromDisk, nsIRunnable)
@@ -646,6 +648,13 @@ myDownloadObserver::OnDownloadComplete(nsIDownloader* downloader,
   return NS_OK;
 }
 
+NS_IMETHODIMP
+myDownloadObserver::OnDownloadComplete(nsIDownloader* downloader,
+                                       nsIRequest* request, nsISupports* ctxt,
+                                       nsresult status, nsIFile* result) {
+  return OnDownloadComplete(downloader, request, status, result);
+}
+
 static nsresult MaybeDownloadFavicon(nsIURI* aNewURI, const bool aURLShortcut) {
   if (!aURLShortcut) {
     return NS_OK;
@@ -668,11 +677,11 @@ static nsresult MaybeDownloadFavicon(nsIURI* aNewURI, const bool aURLShortcut) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIDownloadObserver> downloadObserver = new myDownloadObserver;
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   rv = NS_NewDownloader(getter_AddRefs(listener), downloadObserver, icoFile);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  return channel->AsyncOpen(listener);
+  return NS_AsyncOpen153(channel, listener);
 }
 
 static nsresult CacheFavicon(

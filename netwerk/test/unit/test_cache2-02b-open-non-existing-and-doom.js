@@ -79,7 +79,7 @@ add_task(async function test() {
         doomTasks.push(
           new Promise(resolve1 => {
             Services.cache2
-              .diskCacheStorage(aInfo, false)
+              .diskCacheStorage153(aInfo)
               .asyncDoomURI(aURI, aIdEnhance, {
                 onCacheEntryDoomed() {
                   info("doomed");
@@ -92,7 +92,7 @@ add_task(async function test() {
       onCacheEntryVisitCompleted() {
         Promise.allSettled(doomTasks).then(resolve);
       },
-      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor153"]),
     };
     Services.cache2.asyncVisitAllStorages(visitor, true);
   });
@@ -116,8 +116,8 @@ add_task(async function test() {
         openTasks.push(
           new Promise(r2 => {
             Services.cache2
-              .diskCacheStorage(aInfo, false)
-              .asyncOpenURI(
+              .diskCacheStorage153(aInfo)
+              .asyncOpenURI153(
                 aURI,
                 "",
                 Ci.nsICacheStorage.OPEN_READONLY |
@@ -131,7 +131,7 @@ add_task(async function test() {
                     r2();
                   },
                   QueryInterface: ChromeUtils.generateQI([
-                    "nsICacheEntryOpenCallback",
+                    "nsICacheEntryOpenCallback153",
                   ]),
                 }
               );
@@ -141,7 +141,7 @@ add_task(async function test() {
       onCacheEntryVisitCompleted() {
         Promise.all(openTasks).then(resolve);
       },
-      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor153"]),
     };
     Services.cache2.asyncVisitAllStorages(visitor, true);
   });
@@ -161,7 +161,7 @@ add_task(async function test() {
         Assert.equal(entryCount, 0);
         resolve();
       },
-      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+      QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor153"]),
     };
     Services.cache2.asyncVisitAllStorages(visitor, true);
   });

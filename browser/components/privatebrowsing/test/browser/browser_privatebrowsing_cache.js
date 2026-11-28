@@ -24,12 +24,12 @@ function getStorageEntryCount(device, goon) {
   var storage;
   switch (device) {
     case "private":
-      storage = Services.cache2.diskCacheStorage(
+      storage = Services.cache2.diskCacheStorage153(
         Services.loadContextInfo.private
       );
       break;
     case "regular":
-      storage = Services.cache2.diskCacheStorage(
+      storage = Services.cache2.diskCacheStorage153(
         Services.loadContextInfo.default
       );
       break;
@@ -52,7 +52,7 @@ function getStorageEntryCount(device, goon) {
     },
   };
 
-  storage.asyncVisitStorage(visitor, true);
+  storage.asyncVisitStorage153(visitor, true);
 }
 
 function get_cache_for_private_window() {

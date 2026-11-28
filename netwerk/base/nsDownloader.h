@@ -11,12 +11,21 @@
 class nsIFile;
 class nsIOutputStream;
 
-class nsDownloader : public nsIDownloader {
+class nsDownloader : public nsIDownloader, public nsIStreamListener153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIDOWNLOADER
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+
+  // nsIStreamListener (52); the context reaches a 52 download observer.
+  NS_IMETHOD OnStartRequest(nsIRequest* aRequest,
+                            nsISupports* aContext) override;
+  NS_IMETHOD OnStopRequest(nsIRequest* aRequest, nsISupports* aContext,
+                           nsresult aStatus) override;
+  NS_IMETHOD OnDataAvailable(nsIRequest* aRequest, nsISupports* aContext,
+                             nsIInputStream* aInputStream, uint64_t aOffset,
+                             uint32_t aCount) override;
 
   nsDownloader() = default;
 

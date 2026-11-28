@@ -64,10 +64,10 @@ function checkDiskCacheFor(fileName) {
     };
     function Visitor() {}
 
-    const storage = Services.cache2.diskCacheStorage(
+    const storage = Services.cache2.diskCacheStorage153(
       Services.loadContextInfo.default
     );
-    storage.asyncVisitStorage(
+    storage.asyncVisitStorage153(
       new Visitor(),
       /* Do walk entries */
       true

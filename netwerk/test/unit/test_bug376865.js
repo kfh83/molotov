@@ -7,14 +7,14 @@ function run_test() {
   stream.data = "foo bar baz";
 
   var pump = Cc["@mozilla.org/network/input-stream-pump;1"].createInstance(
-    Ci.nsIInputStreamPump
+    Ci.nsIInputStreamPump153
   );
-  pump.init(stream, 0, 0, false);
+  pump.init153(stream, 0, 0, false);
 
   // When we pass a null listener argument too asyncRead we expect it to throw
   // instead of crashing.
   try {
-    pump.asyncRead(null);
+    pump.asyncRead153(null);
   } catch (e) {
     return;
   }

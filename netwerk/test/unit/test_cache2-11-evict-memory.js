@@ -7,13 +7,13 @@ function run_test() {
   var mc = new MultipleCallbacks(3, function () {
     memoryStorage.asyncEvictStorage(
       new EvictionCallback(true, function () {
-        memoryStorage.asyncVisitStorage(
+        memoryStorage.asyncVisitStorage153(
           new VisitCallback(0, 0, [], function () {
             var diskStorage = getCacheStorage("disk");
 
             var expectedConsumption = 2048;
 
-            diskStorage.asyncVisitStorage(
+            diskStorage.asyncVisitStorage153(
               new VisitCallback(
                 2,
                 expectedConsumption,

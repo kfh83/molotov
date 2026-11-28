@@ -23,8 +23,11 @@ using namespace mozilla;
  * nsDeflateConverter is a stream converter applies the deflate compression
  * method to the data.
  */
-NS_IMPL_ISUPPORTS(nsDeflateConverter, nsIStreamConverter, nsIStreamListener,
-                  nsIThreadRetargetableStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsDeflateConverter, nsIStreamConverter153, nsIStreamConverter,
+                  nsIStreamListener153, nsIStreamListener,
+                  nsIThreadRetargetableStreamListener153,
+                  nsIThreadRetargetableStreamListener, nsIRequestObserver153,
+                  nsIRequestObserver)
 
 nsresult nsDeflateConverter::Init() {
   int zerr;
@@ -71,7 +74,7 @@ NS_IMETHODIMP nsDeflateConverter::Convert(nsIInputStream* aFromStream,
 
 NS_IMETHODIMP nsDeflateConverter::AsyncConvertData(const char* aFromType,
                                                    const char* aToType,
-                                                   nsIStreamListener* aListener,
+                                                   nsIStreamListener153* aListener,
                                                    nsISupports* aCtxt) {
   if (mListener) return NS_ERROR_ALREADY_INITIALIZED;
 
@@ -141,13 +144,13 @@ nsDeflateConverter::MaybeRetarget(nsIRequest* request) {
 NS_IMETHODIMP nsDeflateConverter::OnStartRequest(nsIRequest* aRequest) {
   if (!mListener) return NS_ERROR_NOT_INITIALIZED;
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(aRequest);
 }
 
 NS_IMETHODIMP
 nsDeflateConverter::OnDataFinished(nsresult aStatus) {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetable =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetable =
       do_QueryInterface(mListener);
 
   if (retargetable) {
@@ -175,7 +178,7 @@ NS_IMETHODIMP nsDeflateConverter::OnStopRequest(nsIRequest* aRequest,
 
   deflateEnd(&mZstream);
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStopRequest(aRequest, aStatusCode);
 }
 
@@ -191,7 +194,7 @@ nsresult nsDeflateConverter::PushAvailableData(nsIRequest* aRequest) {
                                       NS_ASSIGNMENT_DEPEND);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   rv = listener->OnDataAvailable(aRequest, stream, mOffset, bytesToWrite);
 
   // now set the state for 'deflate'

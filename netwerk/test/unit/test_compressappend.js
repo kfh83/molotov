@@ -46,7 +46,7 @@ TestAppend.prototype = {
     if (this._compress) {
       entry.setMetaDataElement("uncompressed-len", "0");
     }
-    var os = entry.openOutputStream(0, 5);
+    var os = entry.openOutputStream153(0, 5);
     write_and_check(os, "12345", 5);
     os.close();
 
@@ -61,7 +61,7 @@ TestAppend.prototype = {
 
   appendData(status, entry) {
     Assert.equal(status, Cr.NS_OK);
-    var os = entry.openOutputStream(entry.storageDataSize, 5);
+    var os = entry.openOutputStream153(entry.storageDataSize, 5);
     write_and_check(os, "abcde", 5);
     os.close();
 

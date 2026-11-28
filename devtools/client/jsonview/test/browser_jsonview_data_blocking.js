@@ -90,26 +90,26 @@ add_task(async function test_converter_abort_should_stop_data_sending() {
   };
   let onStartFired = false;
   const listener = {
-    QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
-    onStartRequest() {
+    QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
+    onStartRequest153() {
       onStartFired = true;
       // This should force the converter to abort, too:
       chan.status = Cr.NS_BINDING_ABORTED;
     },
-    onDataAvailable() {
+    onDataAvailable153() {
       ok(false, "onDataAvailable should never fire");
     },
   };
   const conv = Cc[
     "@mozilla.org/streamconv;1?from=" + JSON_VIEW_MIME_TYPE + "&to=*/*"
-  ].createInstance(Ci.nsIStreamConverter);
-  conv.asyncConvertData(
+  ].createInstance(Ci.nsIStreamConverter153);
+  conv.asyncConvertData153(
     "application/vnd.mozilla.json.view",
     "text/html",
     listener,
     null
   );
-  conv.onStartRequest(chan);
+  conv.onStartRequest153(chan);
   ok(onStartFired, "Should have fired onStartRequest");
 });
 
@@ -151,24 +151,24 @@ add_task(async function test_converter_principal_needs_matching() {
   };
   let onStartFired = false;
   const listener = {
-    QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
-    onStartRequest() {
+    QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
+    onStartRequest153() {
       onStartFired = true;
     },
-    onDataAvailable() {
+    onDataAvailable153() {
       ok(false, "onDataAvailable should never fire");
     },
   };
   const conv = Cc[
     "@mozilla.org/streamconv;1?from=" + JSON_VIEW_MIME_TYPE + "&to=*/*"
-  ].createInstance(Ci.nsIStreamConverter);
-  conv.asyncConvertData(
+  ].createInstance(Ci.nsIStreamConverter153);
+  conv.asyncConvertData153(
     "application/vnd.mozilla.json.view",
     "text/html",
     listener,
     null
   );
-  conv.onStartRequest(chan);
+  conv.onStartRequest153(chan);
   ok(onStartFired, "Should have fired onStartRequest");
   is(chan.status, Cr.NS_BINDING_ABORTED, "Should have been aborted.");
 });

@@ -160,7 +160,7 @@ class ExtensionStreamGetter final : public nsICancelable {
   nsCOMPtr<nsIURI> mURI;
   nsCOMPtr<nsILoadInfo> mLoadInfo;
   nsCOMPtr<nsIJARChannel> mJarChannel;
-  nsCOMPtr<nsIInputStreamPump> mPump;
+  nsCOMPtr<nsIInputStreamPump153> mPump;
   nsCOMPtr<nsIFile> mJarFile;
   nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsIChannel> mChannel;
@@ -333,7 +333,7 @@ void ExtensionStreamGetter::OnStream(already_AddRefed<nsIInputStream> aStream) {
     return;
   }
 
-  nsCOMPtr<nsIInputStreamPump> pump;
+  nsCOMPtr<nsIInputStreamPump153> pump;
   nsresult rv = NS_NewInputStreamPump(getter_AddRefs(pump), stream.forget(), 0,
                                       0, false, mMainThreadEventTarget);
   if (NS_FAILED(rv)) {

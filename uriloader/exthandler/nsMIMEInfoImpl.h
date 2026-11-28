@@ -31,7 +31,7 @@
  * subclassed, and GetHasDefaultHandler as well as LaunchDefaultWithFile need to
  * be implemented.
  */
-class nsMIMEInfoBase : public nsIMIMEInfo {
+class nsMIMEInfoBase : public nsIMIMEInfo, public nsIMIMEInfo153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
@@ -59,6 +59,8 @@ class nsMIMEInfoBase : public nsIMIMEInfo {
   NS_IMETHOD LaunchWithFile(nsIFile* aFile) override;
   NS_IMETHOD LaunchWithURI(
       nsIURI* aURI, mozilla::dom::BrowsingContext* aBrowsingContext) override;
+  NS_IMETHOD LaunchWithURI(nsIURI* aURI,
+                           nsIInterfaceRequestor* aWindowContext) override;
   NS_IMETHOD GetPreferredAction(nsHandlerInfoAction* aPreferredAction) override;
   NS_IMETHOD SetPreferredAction(nsHandlerInfoAction aPreferredAction) override;
   NS_IMETHOD GetAlwaysAskBeforeHandling(

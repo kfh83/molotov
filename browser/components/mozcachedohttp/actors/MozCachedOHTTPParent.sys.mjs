@@ -124,7 +124,7 @@ export class MozCachedOHTTPParent extends JSProcessActorParent {
         resourceURI,
         Ci.nsICacheStorage.OPEN_NORMALLY
       );
-      outputStream = cacheEntry.openOutputStream(0, -1);
+      outputStream = cacheEntry.openOutputStream153(0, -1);
     } catch (e) {
       return;
     }
@@ -191,7 +191,7 @@ export class MozCachedOHTTPParent extends JSProcessActorParent {
     }
 
     const lci = Services.loadContextInfo.anonymous;
-    const storage = Services.cache2.diskCacheStorage(lci);
+    const storage = Services.cache2.diskCacheStorage153(lci);
 
     // For read-only access, check existence first
     if (
@@ -202,7 +202,7 @@ export class MozCachedOHTTPParent extends JSProcessActorParent {
     }
 
     return new Promise((resolve, reject) => {
-      storage.asyncOpenURI(uri, CACHE_ID_EXTENSION, openFlags, {
+      storage.asyncOpenURI153(uri, CACHE_ID_EXTENSION, openFlags, {
         onCacheEntryCheck: () => Ci.nsICacheEntryOpenCallback.ENTRY_WANTED,
         onCacheEntryAvailable: (entry, _isNew, status) => {
           if (Components.isSuccessCode(status)) {

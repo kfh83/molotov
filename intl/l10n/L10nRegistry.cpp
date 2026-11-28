@@ -330,7 +330,7 @@ nsresult L10nRegistry::Load(const nsACString& aPath,
   NS_ENSURE_SUCCESS(rv, rv);
   NS_ENSURE_TRUE(uri, NS_ERROR_INVALID_ARG);
 
-  RefPtr<nsIStreamLoader> loader;
+  RefPtr<nsIStreamLoader153> loader;
   rv = NS_NewStreamLoader(
       getter_AddRefs(loader), uri, aObserver,
       nsContentUtils::GetSystemPrincipal(),

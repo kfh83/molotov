@@ -351,7 +351,8 @@ add_task(async function test_signature_whitelists() {
   await promiseQueryReputation(
     {
       sourceURI: createURI("http://evil.com"),
-      signatureInfo: saver.signatureInfo,
+      signatureInfo: saver.QueryInterface(Ci.nsIBackgroundFileSaver153)
+        .signatureInfo153,
       fileSize: 12,
     },
     expected

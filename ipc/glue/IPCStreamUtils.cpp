@@ -55,7 +55,8 @@ static bool SerializeLazyInputStream(nsIInputStream* aStream,
 
   // If we're serializing a MIME stream, ensure we preserve header data which
   // would not be preserved by a RemoteLazyInputStream wrapper.
-  if (nsCOMPtr<nsIMIMEInputStream> mimeStream = do_QueryInterface(aStream)) {
+  if (nsCOMPtr<nsIMIMEInputStream153> mimeStream =
+          do_QueryInterface(aStream)) {
     MIMEInputStreamParams params;
     params.startedReading() = false;
 

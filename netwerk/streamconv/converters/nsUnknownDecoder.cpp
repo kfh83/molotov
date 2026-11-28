@@ -31,8 +31,9 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsUnknownDecoder::ConvertedStreamListener, nsIStreamListener,
-                  nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsUnknownDecoder::ConvertedStreamListener,
+                  nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver)
 
 nsUnknownDecoder::ConvertedStreamListener::ConvertedStreamListener(
     nsUnknownDecoder* aDecoder) {
@@ -79,7 +80,7 @@ nsUnknownDecoder::ConvertedStreamListener::OnStopRequest(nsIRequest* request,
   return NS_OK;
 }
 
-nsUnknownDecoder::nsUnknownDecoder(nsIStreamListener* aListener)
+nsUnknownDecoder::nsUnknownDecoder(nsIStreamListener153* aListener)
     : mNextListener(aListener),
       mBuffer(nullptr),
       mBufferLen(0),
@@ -103,10 +104,14 @@ NS_IMPL_ADDREF(nsUnknownDecoder)
 NS_IMPL_RELEASE(nsUnknownDecoder)
 
 NS_INTERFACE_MAP_BEGIN(nsUnknownDecoder)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamConverter153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamConverter)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
   NS_INTERFACE_MAP_ENTRY(nsIContentSniffer)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports,
                                    nsIThreadRetargetableStreamListener)
@@ -127,7 +132,7 @@ nsUnknownDecoder::Convert(nsIInputStream* aFromStream, const char* aFromType,
 
 NS_IMETHODIMP
 nsUnknownDecoder::AsyncConvertData(const char* aFromType, const char* aToType,
-                                   nsIStreamListener* aListener,
+                                   nsIStreamListener153* aListener,
                                    nsISupports* aCtxt) {
   NS_ASSERTION(aListener && aFromType && aToType,
                "null pointer passed into multi mixed converter");
@@ -212,7 +217,7 @@ nsUnknownDecoder::OnDataAvailable(nsIRequest* request, nsIInputStream* aStream,
     }
 #endif
 
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     {
       MutexAutoLock lock(mMutex);
       listener = mNextListener;
@@ -296,7 +301,7 @@ nsUnknownDecoder::OnStopRequest(nsIRequest* request, nsresult aStatus) {
     }
   }
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = mNextListener;
@@ -320,7 +325,7 @@ nsUnknownDecoder::GetMIMETypeFromContent(nsIRequest* aRequest,
   // here.
   nsCOMPtr<nsIChannel> channel(do_QueryInterface(aRequest));
   if (channel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     if (loadInfo->GetSkipContentSniffing()) {
       return NS_ERROR_NOT_AVAILABLE;
     }
@@ -381,7 +386,7 @@ void nsUnknownDecoder::DetermineContentType(nsIRequest* aRequest) {
 
   nsCOMPtr<nsIChannel> channel(do_QueryInterface(aRequest));
   if (channel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     if (loadInfo->GetSkipContentSniffing()) {
       /*
        * If we did not get a useful Content-Type from the server
@@ -390,7 +395,7 @@ void nsUnknownDecoder::DetermineContentType(nsIRequest* aRequest) {
        */
       LastDitchSniff(aRequest);
 
-      nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(aRequest));
+      nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(aRequest));
       if (httpChannel) {
         nsAutoCString type;
         httpChannel->GetContentType(type);
@@ -489,7 +494,7 @@ void nsUnknownDecoder::DetermineContentType(nsIRequest* aRequest) {
   // We don't know what this is yet.  Before we just give up, try
   // the URI from the request.
   if ((StaticPrefs::network_sniff_use_extension() ||
-       (uri && uri->SchemeIs("file"))) &&
+       (uri && NS_URISchemeIs(uri, "file"))) &&
       SniffURI(aRequest)) {
 #ifdef DEBUG
     MutexAutoLock lock(mMutex);
@@ -594,7 +599,7 @@ bool nsUnknownDecoder::SniffForXML(nsIRequest* aRequest) {
 
 bool nsUnknownDecoder::SniffURI(nsIRequest* aRequest) {
   nsCOMPtr<nsIChannel> channel(do_QueryInterface(aRequest));
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   if (loadInfo->GetSkipContentSniffing()) {
     return false;
   }
@@ -680,7 +685,7 @@ nsresult nsUnknownDecoder::FireListenerNotifications(nsIRequest* request,
                                                      nsISupports* aCtxt) {
   nsresult rv = NS_OK;
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsAutoCString contentType;
   {
     MutexAutoLock lock(mMutex);
@@ -719,9 +724,9 @@ nsresult nsUnknownDecoder::FireListenerNotifications(nsIRequest* request,
 
   if (NS_SUCCEEDED(rv)) {
     // install stream converter if required
-    nsCOMPtr<nsIEncodedChannel> encodedChannel = do_QueryInterface(request);
+    nsCOMPtr<nsIEncodedChannel153> encodedChannel = do_QueryInterface(request);
     if (encodedChannel) {
-      nsCOMPtr<nsIStreamListener> listenerNew;
+      nsCOMPtr<nsIStreamListener153> listenerNew;
       rv = encodedChannel->DoApplyContentConversions(
           listener, getter_AddRefs(listenerNew), aCtxt);
       if (NS_SUCCEEDED(rv) && listenerNew) {
@@ -776,12 +781,12 @@ nsresult nsUnknownDecoder::ConvertEncodedData(nsIRequest* request,
     MutexAutoLock lock(mMutex);
     mDecodedData = "";
   }
-  nsCOMPtr<nsIEncodedChannel> encodedChannel(do_QueryInterface(request));
+  nsCOMPtr<nsIEncodedChannel153> encodedChannel(do_QueryInterface(request));
   if (encodedChannel) {
     RefPtr<ConvertedStreamListener> strListener =
         new ConvertedStreamListener(this);
 
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener153> listener;
     rv = encodedChannel->DoApplyContentConversions(
         strListener, getter_AddRefs(listener), nullptr);
 
@@ -822,7 +827,7 @@ nsUnknownDecoder::CheckListenerChain() { return NS_ERROR_NO_INTERFACE; }
 
 NS_IMETHODIMP
 nsUnknownDecoder::OnDataFinished(nsresult aStatus) {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener;
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener;
   {
     MutexAutoLock lock(mMutex);
     listener = do_QueryInterface(mNextListener);
@@ -840,7 +845,8 @@ void nsBinaryDetector::DetermineContentType(nsIRequest* aRequest) {
     return;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = httpChannel->LoadInfo();
+  nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   if (loadInfo->GetSkipContentSniffing()) {
     LastDitchSniff(aRequest);
     return;

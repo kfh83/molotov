@@ -38,7 +38,9 @@ add_task(async function test_default_executable() {
   }
 
   const mimeService = Cc["@mozilla.org/mime;1"].getService(Ci.nsIMIMEService);
-  let mimeInfo = mimeService.getFromTypeAndExtension("text/html", "html");
+  let mimeInfo = mimeService
+    .getFromTypeAndExtension("text/html", "html")
+    .QueryInterface(Ci.nsIMIMEInfo153);
   if (mimeInfo !== undefined) {
     if (mimeInfo.hasDefaultHandler) {
       let defaultExecutableFile = mimeInfo.defaultExecutable;
@@ -89,7 +91,7 @@ add_task(async function test_pretty_name_for_edge() {
     let mimeInfo = mimeService.getFromTypeAndExtension("text/html", "html");
     let appList = getLocalHandlers(mimeInfo);
     for (let index = 0; index < appList.length; index++) {
-      let app = appList.queryElementAt(index, Ci.nsILocalHandlerApp);
+      let app = appList.queryElementAt(index, Ci.nsILocalHandlerApp153);
       if (app) {
         let executableName = app.executable?.displayName;
         if (executableName) {
@@ -121,7 +123,7 @@ add_task(async function test_pretty_names_match_names_on_non_windows() {
     let mimeInfo = mimeService.getFromTypeAndExtension("text/html", "html");
     let appList = getLocalHandlers(mimeInfo);
     for (let index = 0; index < appList.length; index++) {
-      let app = appList.queryElementAt(index, Ci.nsILocalHandlerApp);
+      let app = appList.queryElementAt(index, Ci.nsILocalHandlerApp153);
       if (app) {
         if (app.executable) {
           let name = app.executable.name;

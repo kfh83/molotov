@@ -6,9 +6,7 @@
 
 #include "nsDirIndexParser.h"
 
-#include "mozilla/ClearOnShutdown.h"
 #include "mozilla/Encoding.h"
-#include "mozilla/StaticPtr.h"
 #include "prprf.h"
 #include "nsCRT.h"
 #include "nsDirIndex.h"
@@ -18,12 +16,17 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsDirIndexParser, nsIRequestObserver, nsIStreamListener,
-                  nsIDirIndexParser)
+NS_IMPL_ISUPPORTS(nsDirIndexParser, nsIRequestObserver153, nsIRequestObserver,
+                  nsIStreamListener153, nsIStreamListener,
+                  nsIDirIndexParser153, nsIDirIndexParser)
 
 void nsDirIndexParser::Init() {
   mLineStart = 0;
+  mHasDescription = false;
   mFormat[0] = -1;
+  // 52 used the locale's fallback encoding; that API is gone, so default to
+  // UTF-8 until a "301:" line or SetEncoding says otherwise.
+  mEncoding.AssignLiteral("UTF-8");
 }
 
 NS_IMETHODIMP
@@ -39,13 +42,42 @@ nsDirIndexParser::GetListener(nsIDirIndexListener** aListener) {
 }
 
 NS_IMETHODIMP
+nsDirIndexParser::GetComment(char** aComment) {
+  *aComment = ToNewCString(mComment);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndexParser::SetEncoding(const char* aEncoding) {
+  mEncoding.Assign(aEncoding);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDirIndexParser::GetEncoding(char** aEncoding) {
+  *aEncoding = ToNewCString(mEncoding);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsDirIndexParser::OnStartRequest(nsIRequest* aRequest) { return NS_OK; }
 
 NS_IMETHODIMP
+nsDirIndexParser::OnStartRequest(nsIRequest* aRequest, nsISupports* aCtxt) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsDirIndexParser::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
+  return OnStopRequest(aRequest, nullptr, aStatusCode);
+}
+
+NS_IMETHODIMP
+nsDirIndexParser::OnStopRequest(nsIRequest* aRequest, nsISupports* aCtxt,
+                                nsresult aStatusCode) {
   // Finish up
   if (mBuf.Length() > (uint32_t)mLineStart) {
-    ProcessData(aRequest);
+    ProcessData(aRequest, aCtxt);
   }
 
   return NS_OK;
@@ -53,8 +85,10 @@ nsDirIndexParser::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
 
 nsDirIndexParser::Field nsDirIndexParser::gFieldTable[] = {
     {"Filename", FIELD_FILENAME},
+    {"Description", FIELD_DESCRIPTION},
     {"Content-Length", FIELD_CONTENTLENGTH},
     {"Last-Modified", FIELD_LASTMODIFIED},
+    {"Content-Type", FIELD_CONTENTTYPE},
     {"File-Type", FIELD_FILETYPE},
     {nullptr, FIELD_UNKNOWN}};
 
@@ -81,6 +115,12 @@ void nsDirIndexParser::ParseFormat(const char* aFormatStr) {
 
     // Okay, we're gonna monkey with the nsStr. Bold!
     name.SetLength(nsUnescapeCount(name.BeginWriting()));
+
+    // All tokens are case-insensitive -
+    // http://www.mozilla.org/projects/netlib/dirindexformat.html
+    if (name.LowerCaseEqualsLiteral("description")) {
+      mHasDescription = true;
+    }
 
     for (Field* i = gFieldTable; i->mName; ++i) {
       if (name.EqualsIgnoreCase(i->mName)) {
@@ -161,8 +201,30 @@ void nsDirIndexParser::ParseData(nsIDirIndex* aIdx, char* aDataStr,
       case FIELD_FILENAME: {
         // don't unescape at this point, so that UnEscapeAndConvert() can
         filename = value;
-        aIdx->SetLocation(filename);
+        aIdx->SetLocation(filename.get());
+
+        if (!mHasDescription) {
+          // Unescape and convert from the index's encoding, falling back to
+          // unescaping as UTF-8.
+          nsAutoCString unescaped;
+          NS_UnescapeURL(filename, esc_SkipControl | esc_AlwaysCopy,
+                         unescaped);
+          const Encoding* encoding = Encoding::ForLabelNoReplacement(mEncoding);
+          nsAutoString description;
+          if (!encoding ||
+              NS_FAILED(encoding->DecodeWithoutBOMHandlingAndWithoutReplacement(
+                  AsBytes(Span(unescaped)), description)) ||
+              description.IsEmpty()) {
+            nsUnescape(value);
+            CopyUTF8toUTF16(MakeStringSpan(value), description);
+          }
+          aIdx->SetDescription(description.get());
+        }
       } break;
+      case FIELD_DESCRIPTION:
+        nsUnescape(value);
+        aIdx->SetDescription(NS_ConvertUTF8toUTF16(value).get());
+        break;
       case FIELD_CONTENTLENGTH: {
         int64_t len;
         int32_t status = PR_sscanf(value, "%lld", &len);
@@ -179,6 +241,9 @@ void nsDirIndexParser::ParseData(nsIDirIndex* aIdx, char* aDataStr,
           aIdx->SetLastModified(tm);
         }
       } break;
+      case FIELD_CONTENTTYPE:
+        aIdx->SetContentType(value);
+        break;
       case FIELD_FILETYPE:
         // unescape in-place
         nsUnescape(value);
@@ -202,6 +267,13 @@ void nsDirIndexParser::ParseData(nsIDirIndex* aIdx, char* aDataStr,
 NS_IMETHODIMP
 nsDirIndexParser::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* aStream,
                                   uint64_t aSourceOffset, uint32_t aCount) {
+  return OnDataAvailable(aRequest, nullptr, aStream, aSourceOffset, aCount);
+}
+
+NS_IMETHODIMP
+nsDirIndexParser::OnDataAvailable(nsIRequest* aRequest, nsISupports* aCtxt,
+                                  nsIInputStream* aStream,
+                                  uint64_t aSourceOffset, uint32_t aCount) {
   if (aCount < 1) return NS_OK;
 
   uint32_t len = mBuf.Length();
@@ -224,10 +296,11 @@ nsDirIndexParser::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* aStream,
   //       work on other strings.
   mBuf.SetLength(len + count);
 
-  return ProcessData(aRequest);
+  return ProcessData(aRequest, aCtxt);
 }
 
-nsresult nsDirIndexParser::ProcessData(nsIRequest* aRequest) {
+nsresult nsDirIndexParser::ProcessData(nsIRequest* aRequest,
+                                       nsISupports* aCtxt) {
   if (!mListener) return NS_ERROR_FAILURE;
 
   while (true) {
@@ -243,7 +316,25 @@ nsresult nsDirIndexParser::ProcessData(nsIRequest* aRequest) {
     if (lineLen >= 4) {
       const char* buf = line;
 
-      if (buf[0] == '2') {
+      if (buf[0] == '1') {
+        if (buf[1] == '0') {
+          if (buf[2] == '0' && buf[3] == ':') {
+            // 100. Human-readable comment line. Ignore
+          } else if (buf[2] == '1' && buf[3] == ':') {
+            // 101. Human-readable information line.
+            mComment.Append(buf + 4);
+
+            char* value = ((char*)buf) + 4;
+            nsUnescape(value);
+            mListener->OnInformationAvailable(aRequest, aCtxt,
+                                              NS_ConvertUTF8toUTF16(value));
+
+          } else if (buf[2] == '2' && buf[3] == ':') {
+            // 102. Human-readable information line, HTML.
+            mComment.Append(buf + 4);
+          }
+        }
+      } else if (buf[0] == '2') {
         if (buf[1] == '0') {
           if (buf[2] == '0' && buf[3] == ':') {
             // 200. Define field names
@@ -253,7 +344,23 @@ nsresult nsDirIndexParser::ProcessData(nsIRequest* aRequest) {
             nsCOMPtr<nsIDirIndex> idx = new nsDirIndex();
 
             ParseData(idx, ((char*)buf) + 4, lineLen - 4);
-            mListener->OnIndexAvailable(aRequest, idx);
+            mListener->OnIndexAvailable(aRequest, aCtxt, idx);
+          }
+        }
+      } else if (buf[0] == '3') {
+        if (buf[1] == '0') {
+          if (buf[2] == '0' && buf[3] == ':') {
+            // 300. Self-referring URL
+          } else if (buf[2] == '1' && buf[3] == ':') {
+            // 301. OUR EXTENSION - encoding
+            int i = 4;
+            while (buf[i] && nsCRT::IsAsciiSpace(buf[i])) {
+              ++i;
+            }
+
+            if (buf[i]) {
+              SetEncoding(buf + i);
+            }
           }
         }
       }

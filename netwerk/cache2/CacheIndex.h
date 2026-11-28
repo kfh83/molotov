@@ -88,7 +88,7 @@ struct CacheIndexRecord {
   OriginAttrsHash mOriginAttrsHash{0};
   uint16_t mOnStartTime{kIndexTimeNotAvailable};
   uint16_t mOnStopTime{kIndexTimeNotAvailable};
-  uint8_t mContentType{nsICacheEntry::CONTENT_TYPE_UNKNOWN};
+  uint8_t mContentType{nsICacheEntry153::CONTENT_TYPE_UNKNOWN};
 
   /*
    *    1000 0000 0000 0000 0000 0000 0000 0000 : initialized
@@ -199,7 +199,7 @@ class CacheIndexEntry : public PLDHashEntryHdr {
     mRec->Get()->mOriginAttrsHash = 0;
     mRec->Get()->mOnStartTime = kIndexTimeNotAvailable;
     mRec->Get()->mOnStopTime = kIndexTimeNotAvailable;
-    mRec->Get()->mContentType = nsICacheEntry::CONTENT_TYPE_UNKNOWN;
+    mRec->Get()->mContentType = nsICacheEntry153::CONTENT_TYPE_UNKNOWN;
     mRec->Get()->mFlags = 0;
   }
 
@@ -209,7 +209,7 @@ class CacheIndexEntry : public PLDHashEntryHdr {
     MOZ_ASSERT(mRec->Get()->mOnStartTime == kIndexTimeNotAvailable);
     MOZ_ASSERT(mRec->Get()->mOnStopTime == kIndexTimeNotAvailable);
     MOZ_ASSERT(mRec->Get()->mContentType ==
-               nsICacheEntry::CONTENT_TYPE_UNKNOWN);
+               nsICacheEntry153::CONTENT_TYPE_UNKNOWN);
     // When we init the entry it must be fresh and may be dirty
     MOZ_ASSERT((mRec->Get()->mFlags & ~kDirtyMask) == kFreshMask);
 
@@ -275,12 +275,12 @@ class CacheIndexEntry : public PLDHashEntryHdr {
   void SetContentType(uint8_t aType) { mRec->Get()->mContentType = aType; }
   uint8_t GetContentType() const { return GetContentType(mRec->Get()); }
   static uint8_t GetContentType(CacheIndexRecord* aRec) {
-    if (aRec->mContentType >= nsICacheEntry::CONTENT_TYPE_LAST) {
+    if (aRec->mContentType >= nsICacheEntry153::CONTENT_TYPE_LAST) {
       LOG(
           ("CacheIndexEntry::GetContentType() - Found invalid content type "
            "[hash=%08x%08x%08x%08x%08x, contentType=%u]",
            LOGSHA1(aRec->mHash), aRec->mContentType));
-      return nsICacheEntry::CONTENT_TYPE_UNKNOWN;
+      return nsICacheEntry153::CONTENT_TYPE_UNKNOWN;
     }
     return aRec->mContentType;
   }
@@ -520,14 +520,14 @@ class CacheIndexEntryUpdate : public CacheIndexEntry {
 class CacheIndexStats {
  public:
   CacheIndexStats() {
-    for (uint32_t i = 0; i < nsICacheEntry::CONTENT_TYPE_LAST; ++i) {
+    for (uint32_t i = 0; i < nsICacheEntry153::CONTENT_TYPE_LAST; ++i) {
       mCountByType[i] = 0;
       mSizeByType[i] = 0;
     }
   }
 
   bool operator==(const CacheIndexStats& aOther) const {
-    for (uint32_t i = 0; i < nsICacheEntry::CONTENT_TYPE_LAST; ++i) {
+    for (uint32_t i = 0; i < nsICacheEntry153::CONTENT_TYPE_LAST; ++i) {
       if (mCountByType[i] != aOther.mCountByType[i] ||
           mSizeByType[i] != aOther.mSizeByType[i]) {
         return false;
@@ -565,7 +565,7 @@ class CacheIndexStats {
     mFresh = 0;
     mEmpty = 0;
     mSize = 0;
-    for (uint32_t i = 0; i < nsICacheEntry::CONTENT_TYPE_LAST; ++i) {
+    for (uint32_t i = 0; i < nsICacheEntry153::CONTENT_TYPE_LAST; ++i) {
       mCountByType[i] = 0;
       mSizeByType[i] = 0;
     }
@@ -582,7 +582,7 @@ class CacheIndexStats {
 
   uint32_t CountByType(uint8_t aContentType) {
     MOZ_ASSERT(!mStateLogged, "CacheIndexStats::CountByType() - state logged!");
-    MOZ_RELEASE_ASSERT(aContentType < nsICacheEntry::CONTENT_TYPE_LAST);
+    MOZ_RELEASE_ASSERT(aContentType < nsICacheEntry153::CONTENT_TYPE_LAST);
     return mCountByType[aContentType];
   }
 
@@ -610,7 +610,7 @@ class CacheIndexStats {
 
   uint32_t SizeByType(uint8_t aContentType) {
     MOZ_ASSERT(!mStateLogged, "CacheIndexStats::SizeByType() - state logged!");
-    MOZ_RELEASE_ASSERT(aContentType < nsICacheEntry::CONTENT_TYPE_LAST);
+    MOZ_RELEASE_ASSERT(aContentType < nsICacheEntry153::CONTENT_TYPE_LAST);
     return mSizeByType[aContentType];
   }
 
@@ -705,14 +705,14 @@ class CacheIndexStats {
 
  private:
   uint32_t mCount{0};
-  uint32_t mCountByType[nsICacheEntry::CONTENT_TYPE_LAST]{0};
+  uint32_t mCountByType[nsICacheEntry153::CONTENT_TYPE_LAST]{0};
   uint32_t mNotInitialized{0};
   uint32_t mRemoved{0};
   uint32_t mDirty{0};
   uint32_t mFresh{0};
   uint32_t mEmpty{0};
   uint32_t mSize{0};
-  uint32_t mSizeByType[nsICacheEntry::CONTENT_TYPE_LAST]{0};
+  uint32_t mSizeByType[nsICacheEntry153::CONTENT_TYPE_LAST]{0};
 #ifdef DEBUG
   // We completely remove the data about an entry from the stats in
   // BeforeChange() and set this flag to true. The entry is then modified,

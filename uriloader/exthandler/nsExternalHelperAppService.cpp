@@ -681,7 +681,8 @@ nsExternalHelperAppService::GetSingleton() {
 
 NS_IMPL_ISUPPORTS(nsExternalHelperAppService, nsIExternalHelperAppService,
                   nsPIExternalAppLauncher, nsIExternalProtocolService,
-                  nsIMIMEService, nsIObserver, nsISupportsWeakReference)
+                  nsIMIMEService, nsIMIMEService153, nsIObserver,
+                  nsISupportsWeakReference)
 
 nsExternalHelperAppService::nsExternalHelperAppService() = default;
 nsresult nsExternalHelperAppService::Init() {
@@ -720,14 +721,14 @@ nsresult nsExternalHelperAppService::DoContentContentProcessHelper(
   int64_t contentLength = -1;
   uint32_t contentDisposition = -1;
   nsAutoString fileName;
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
 
   aChannel->GetURI(getter_AddRefs(uri));
   aChannel->GetContentLength(&contentLength);
   aChannel->GetContentDisposition(&contentDisposition);
   aChannel->GetContentDispositionFilename(fileName);
   aChannel->GetContentDispositionHeader(disp);
-  loadInfo = aChannel->LoadInfo();
+  loadInfo = NS_ChannelLoadInfo(aChannel);
 
   nsCOMPtr<nsIURI> referrer;
   NS_GetReferrerFromChannel(aChannel, getter_AddRefs(referrer));
@@ -1325,7 +1326,9 @@ NS_IMPL_RELEASE(nsExternalAppHandler)
 NS_INTERFACE_MAP_BEGIN(nsExternalAppHandler)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStreamListener)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIHelperAppLauncher)
   NS_INTERFACE_MAP_ENTRY(nsICancelable)
   NS_INTERFACE_MAP_ENTRY(nsIBackgroundFileSaverObserver)
@@ -1621,11 +1624,11 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
     // HTTPS-Only/HTTPS-FirstMode tries to upgrade connections to https. Once
     // the download is in progress we set that flag so that timeout counter
     // measures do not kick in.
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     if (nsHTTPSOnlyUtils::GetUpgradeMode(loadInfo) !=
         nsHTTPSOnlyUtils::NO_UPGRADE_MODE) {
       uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-      httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_DOWNLOAD_IN_PROGRESS;
+      httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_DOWNLOAD_IN_PROGRESS;
       loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
     }
   }
@@ -1666,7 +1669,7 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
 
     // Determine whether a new window was opened specifically for this request
     if (aChannel) {
-      nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
       mMaybeCloseWindowHelper->SetShouldCloseWindow(
           loadInfo->GetIsNewWindowTarget());
     }
@@ -1737,10 +1740,10 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
     MOZ_ASSERT(NS_SUCCEEDED(rv));
   }
 
-  if (mSourceUrl->SchemeIs("data")) {
+  if (NS_URISchemeIs(mSourceUrl, "data")) {
     // In case we're downloading a data:// uri
     // we don't want to apply AllowTopLevelNavigationToDataURI.
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     loadInfo->SetForceAllowDataURI(true);
   }
 
@@ -1840,7 +1843,9 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
   // asking, so we don't end up in an infinite loop:
   if (!alwaysAsk && action == nsIMIMEInfo::useSystemDefault) {
     bool areOSDefault = false;
-    alwaysAsk = NS_SUCCEEDED(mMimeInfo->IsCurrentAppOSDefault(&areOSDefault)) &&
+    nsCOMPtr<nsIMIMEInfo153> mimeInfo = do_QueryInterface(mMimeInfo);
+    alwaysAsk = mimeInfo &&
+                NS_SUCCEEDED(mimeInfo->IsCurrentAppOSDefault(&areOSDefault)) &&
                 areOSDefault;
   } else if (!alwaysAsk && action == nsIMIMEInfo::useHelperApp) {
     nsCOMPtr<nsIHandlerApp> preferredApp;
@@ -1873,7 +1878,7 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
   // Additionally, if we are asked by the OS to open a local file,
   // automatically downloading it to create a second copy of that file doesn't
   // really make sense. We should ask the user what they want to do.
-  if (mSourceUrl->SchemeIs("file") && !alwaysAsk &&
+  if (NS_URISchemeIs(mSourceUrl, "file") && !alwaysAsk &&
       action == nsIMIMEInfo::saveToDisk) {
     alwaysAsk = true;
   }
@@ -1944,7 +1949,7 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
 }
 
 bool nsExternalAppHandler::IsDownloadSpam(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsIPermissionManager153> permissionManager =
       mozilla::components::PermissionManager::Service();
   nsCOMPtr<nsIPrincipal> principal = loadInfo->TriggeringPrincipal();
@@ -2161,7 +2166,7 @@ nsExternalAppHandler::OnDataAvailable(nsIRequest* request,
   if (count > 0) {
     mProgress += count;
 
-    nsCOMPtr<nsIStreamListener> saver = do_QueryInterface(mSaver);
+    nsCOMPtr<nsIStreamListener153> saver = do_QueryInterface(mSaver);
     rv = saver->OnDataAvailable(request, inStr, sourceOffset, count);
     if (NS_SUCCEEDED(rv)) {
       // Send progress notification.
@@ -2236,14 +2241,14 @@ nsExternalAppHandler::OnSaveComplete(nsIBackgroundFileSaver* aSaver,
     // Save the redirect information.
     nsCOMPtr<nsIChannel> channel = do_QueryInterface(mRequest);
     if (channel) {
-      nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
       nsresult rv = NS_OK;
       nsCOMPtr<nsIMutableArray> redirectChain =
           do_CreateInstance(NS_ARRAY_CONTRACTID, &rv);
       NS_ENSURE_SUCCESS(rv, rv);
       LOG("nsExternalAppHandler: Got %zu redirects\n",
-          loadInfo->RedirectChain().Length());
-      for (nsIRedirectHistoryEntry* entry : loadInfo->RedirectChain()) {
+          loadInfo->RedirectChain153().Length());
+      for (nsIRedirectHistoryEntry* entry : loadInfo->RedirectChain153()) {
         redirectChain->AppendElement(entry, false);
       }
       mRedirects = redirectChain;
@@ -2364,7 +2369,7 @@ nsresult nsExternalAppHandler::CreateTransfer() {
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIChannel> channel = do_QueryInterface(mRequest);
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mRequest);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mRequest);
   nsCOMPtr<nsIReferrerInfo> referrerInfo = nullptr;
   if (httpChannel) {
     referrerInfo = httpChannel->GetReferrerInfo();
@@ -2460,8 +2465,9 @@ nsresult nsExternalAppHandler::CreateFailedTransfer() {
   nsCOMPtr<nsIChannel> channel = do_QueryInterface(mRequest);
   nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mRequest);
   nsCOMPtr<nsIReferrerInfo> referrerInfo = nullptr;
-  if (httpChannel) {
-    referrerInfo = httpChannel->GetReferrerInfo();
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+          do_QueryInterface(mRequest)) {
+    referrerInfo = httpChannel153->GetReferrerInfo();
   }
 
   if (mBrowsingContext) {
@@ -3372,7 +3378,7 @@ nsExternalHelperAppService::ValidateFileNameForSaving(
   // that our security checks do "the right thing"
   fileName.Trim(".");
 
-  bool urlIsFile = !!aURI && aURI->SchemeIs("file");
+  bool urlIsFile = !!aURI && NS_URISchemeIs(aURI, "file");
 
   // We get the mime service here even though we're the default implementation
   // of it, so it's possible to override only the mime service and not need to

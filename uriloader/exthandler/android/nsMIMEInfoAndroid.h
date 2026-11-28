@@ -8,11 +8,13 @@
 #include "nsMIMEInfoImpl.h"
 #include "nsIMutableArray.h"
 
-class nsMIMEInfoAndroid final : public nsIMIMEInfo {
+class nsMIMEInfoAndroid final : public nsIMIMEInfo, public nsIMIMEInfo153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIMIMEINFO
-  NS_DECL_NSIHANDLERINFO
+  NS_DECL_NSIMIMEINFO153
+  NS_DECL_NSIHANDLERINFO153
+  NS_IMETHOD LaunchWithURI(nsIURI* aURI,
+                           nsIInterfaceRequestor* aWindowContext) override;
 
   explicit nsMIMEInfoAndroid(const nsACString& aMIMEType);
 
@@ -35,10 +37,12 @@ class nsMIMEInfoAndroid final : public nsIMIMEInfo {
   nsCOMPtr<nsIHandlerApp> mPrefApp;
 
  public:
-  class SystemChooser final : public nsIHandlerApp {
+  class SystemChooser final : public nsIHandlerApp, public nsIHandlerApp153 {
    public:
     NS_DECL_ISUPPORTS
-    NS_DECL_NSIHANDLERAPP
+    NS_DECL_NSIHANDLERAPP153
+    NS_IMETHOD LaunchWithURI(nsIURI* aURI,
+                             nsIInterfaceRequestor* aWindowContext) override;
     explicit SystemChooser(nsMIMEInfoAndroid* aOuter) : mOuter(aOuter) {}
 
    private:

@@ -115,21 +115,22 @@ function execute_test(test) {
     },
     QueryInterface: ChromeUtils.generateQI([
       "nsIIncrementalStreamLoaderObserver",
+      "nsIIncrementalStreamLoaderObserver153",
     ]),
   };
 
   let listener = Cc[
     "@mozilla.org/network/incremental-stream-loader;1"
-  ].createInstance(Ci.nsIIncrementalStreamLoader);
+  ].createInstance(Ci.nsIIncrementalStreamLoader153);
   listener.init(observer);
 
-  listener.onStartRequest(channel);
+  listener.onStartRequest153(channel);
   var offset = 0;
   test.chunks.forEach(function (chunkLength) {
-    listener.onDataAvailable(channel, stream, offset, chunkLength);
+    listener.onDataAvailable153(channel, stream, offset, chunkLength);
     offset += chunkLength;
   });
-  listener.onStopRequest(channel, test.status);
+  listener.onStopRequest153(channel, test.status);
 }
 
 function run_test() {

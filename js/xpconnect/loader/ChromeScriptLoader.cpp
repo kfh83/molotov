@@ -283,13 +283,14 @@ class AsyncScriptCompilationCompleteTask : public Task {
 MOZ_RUNINIT /* static */ Vector<AsyncScriptCompilationCompleteTask*>
     AsyncScriptCompilationCompleteTask::sPendingTasks;
 
-class AsyncScriptCompiler final : public nsIIncrementalStreamLoaderObserver {
+class AsyncScriptCompiler final : public nsIIncrementalStreamLoaderObserver,
+                                  public nsIIncrementalStreamLoaderObserver153 {
  public:
   // Note: References to this class are never held by cycle-collected objects.
   // If at any point a reference is returned to a caller, please update this
   // class to implement cycle collection.
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIINCREMENTALSTREAMLOADEROBSERVER
+  NS_DECL_NSIINCREMENTALSTREAMLOADEROBSERVER153
 
   AsyncScriptCompiler(JSContext* aCx, nsIGlobalObject* aGlobal,
                       const nsACString& aURL, Promise* aPromise)
@@ -330,7 +331,8 @@ class AsyncScriptCompiler final : public nsIIncrementalStreamLoaderObserver {
   size_t mScriptLength;
 };
 
-NS_IMPL_ISUPPORTS(AsyncScriptCompiler, nsIIncrementalStreamLoaderObserver)
+NS_IMPL_ISUPPORTS(AsyncScriptCompiler, nsIIncrementalStreamLoaderObserver,
+                  nsIIncrementalStreamLoaderObserver153)
 
 nsresult AsyncScriptCompiler::Start(
     JSContext* aCx, const CompileScriptOptionsDictionary& aOptions,
@@ -369,7 +371,7 @@ nsresult AsyncScriptCompiler::Start(
   // allow deprecated HTTP request from SystemPrincipal
   nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   loadInfo->SetAllowDeprecatedSystemRequests(true);
-  nsCOMPtr<nsIIncrementalStreamLoader> loader;
+  nsCOMPtr<nsIIncrementalStreamLoader153> loader;
   rv = NS_NewIncrementalStreamLoader(getter_AddRefs(loader), this);
   NS_ENSURE_SUCCESS(rv, rv);
 

@@ -27,18 +27,22 @@ class nsAboutCacheEntry final : public nsIAboutModule153 {
  private:
   virtual ~nsAboutCacheEntry() = default;
 
-  class Channel final : public nsICacheEntryOpenCallback,
+  class Channel final : public nsICacheEntryOpenCallback153,
                         public nsICacheEntryMetaDataVisitor,
+                        public nsIStreamListener153,
                         public nsIStreamListener,
-                        public nsIChannel {
+                        public nsIChannel,
+                        public nsIChannel153 {
    public:
     NS_DECL_ISUPPORTS
-    NS_DECL_NSICACHEENTRYOPENCALLBACK
+    NS_DECL_NSICACHEENTRYOPENCALLBACK153
     NS_DECL_NSICACHEENTRYMETADATAVISITOR
-    NS_DECL_NSIREQUESTOBSERVER
-    NS_DECL_NSISTREAMLISTENER
-    NS_FORWARD_SAFE_NSICHANNEL(mChannel)
-    NS_FORWARD_SAFE_NSIREQUEST(mChannel)
+    NS_DECL_NSIREQUESTOBSERVER153
+    NS_DECL_NSISTREAMLISTENER153
+    NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+    NS_FORWARD_SAFE_NSICHANNEL153(mChannel)
+    NS_DECL_NSICHANNEL_52_ADAPTER
+    NS_FORWARD_SAFE_NSIREQUEST153(mChannel)
 
     Channel() = default;
 
@@ -51,7 +55,7 @@ class nsAboutCacheEntry final : public nsIAboutModule153 {
     [[nodiscard]] nsresult GetContentStream(nsIURI*, nsIInputStream**);
     [[nodiscard]] nsresult OpenCacheEntry(nsIURI*);
     [[nodiscard]] nsresult OpenCacheEntry();
-    [[nodiscard]] nsresult WriteCacheEntryDescription(nsICacheEntry*);
+    [[nodiscard]] nsresult WriteCacheEntryDescription(nsICacheEntry153*);
     [[nodiscard]] nsresult WriteCacheEntryUnavailable();
     [[nodiscard]] nsresult ParseURI(nsIURI* uri, nsACString& storageName,
                                     nsILoadContextInfo** loadInfo,
@@ -72,7 +76,7 @@ class nsAboutCacheEntry final : public nsIAboutModule153 {
     bool mWaitingForData{false};
     uint32_t mHexDumpState{0};
 
-    nsCOMPtr<nsIChannel> mChannel;
+    nsCOMPtr<nsIChannel153> mChannel;
   };
 };
 

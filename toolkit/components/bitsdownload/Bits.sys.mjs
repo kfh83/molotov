@@ -616,7 +616,7 @@ async function servicePromise(errorAction, observer, actionFn) {
     let isProgressEventSink = false;
     if (observer) {
       try {
-        observer.QueryInterface(Ci.nsIRequestObserver);
+        observer.QueryInterface(Ci.nsIRequestObserver153);
       } catch (e) {
         let error = new BitsError(
           lazy.gBits.ERROR_TYPE_INVALID_ARGUMENT,
@@ -629,7 +629,7 @@ async function servicePromise(errorAction, observer, actionFn) {
         return;
       }
       try {
-        observer.QueryInterface(Ci.nsIProgressEventSink);
+        observer.QueryInterface(Ci.nsIProgressEventSink153);
         isProgressEventSink = true;
       } catch (e) {}
     }
@@ -658,23 +658,26 @@ async function servicePromise(errorAction, observer, actionFn) {
     let wrappedRequest;
 
     let wrappedObserver = {
-      onStartRequest: function wrappedObserver_onStartRequest(request) {
+      onStartRequest153: function wrappedObserver_onStartRequest(request) {
         if (observer) {
           if (!wrappedRequest) {
             wrappedRequest = new BitsRequest(request);
           }
-          observer.onStartRequest(wrappedRequest);
+          observer.onStartRequest153(wrappedRequest);
         }
       },
-      onStopRequest: function wrappedObserver_onStopRequest(request, status) {
+      onStopRequest153: function wrappedObserver_onStopRequest(
+        request,
+        status
+      ) {
         if (observer) {
           if (!wrappedRequest) {
             wrappedRequest = new BitsRequest(request);
           }
-          observer.onStopRequest(wrappedRequest, status);
+          observer.onStopRequest153(wrappedRequest, status);
         }
       },
-      onProgress: function wrappedObserver_onProgress(
+      onProgress153: function wrappedObserver_onProgress(
         request,
         progress,
         progressMax
@@ -683,20 +686,24 @@ async function servicePromise(errorAction, observer, actionFn) {
           if (!wrappedRequest) {
             wrappedRequest = new BitsRequest(request);
           }
-          observer.onProgress(wrappedRequest, progress, progressMax);
+          observer.onProgress153(wrappedRequest, progress, progressMax);
         }
       },
-      onStatus: function wrappedObserver_onStatus(request, status, statusArg) {
+      onStatus153: function wrappedObserver_onStatus(
+        request,
+        status,
+        statusArg
+      ) {
         if (observer && isProgressEventSink) {
           if (!wrappedRequest) {
             wrappedRequest = new BitsRequest(request);
           }
-          observer.onStatus(wrappedRequest, status, statusArg);
+          observer.onStatus153(wrappedRequest, status, statusArg);
         }
       },
       QueryInterface: ChromeUtils.generateQI([
-        "nsIRequestObserver",
-        "nsIProgressEventSink",
+        "nsIRequestObserver153",
+        "nsIProgressEventSink153",
       ]),
     };
 

@@ -27,6 +27,7 @@
 #include "Classifier.h"
 #include "UrlClassifierTelemetryUtils.h"
 #include "mozilla/StaticPrefs_urlclassifier.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 using namespace mozilla::safebrowsing;
 using namespace mozilla;
@@ -92,9 +93,10 @@ nsUrlClassifierStreamUpdater::nsUrlClassifierStreamUpdater()
 }
 
 NS_IMPL_ISUPPORTS(nsUrlClassifierStreamUpdater, nsIUrlClassifierStreamUpdater,
-                  nsIUrlClassifierUpdateObserver, nsIRequestObserver,
-                  nsIStreamListener, nsIObserver, nsIInterfaceRequestor,
-                  nsITimerCallback, nsINamed)
+                  nsIUrlClassifierUpdateObserver, nsIRequestObserver153,
+                  nsIStreamListener153, nsIRequestObserver, nsIStreamListener,
+                  nsIObserver, nsIInterfaceRequestor, nsITimerCallback,
+                  nsINamed)
 
 /**
  * Clear out the update.
@@ -119,7 +121,7 @@ nsresult nsUrlClassifierStreamUpdater::FetchUpdate(
   // moz-sbrs is a customed scheme used by Safe Browsing. When the scheme is
   // present in the update url, we'll fetch the data from
   // UrlClassifierRemoteSettingsService.
-  if (aUpdateUrl->SchemeIs("moz-sbrs")) {
+  if (NS_URISchemeIs(aUpdateUrl, "moz-sbrs")) {
 #ifdef DEBUG
     LOG(("Fetching update %s from RemoteSettings",
          PromiseFlatCString(aRequestPayload).get()));
@@ -142,13 +144,13 @@ nsresult nsUrlClassifierStreamUpdater::FetchUpdate(
 #endif
     uint32_t loadFlags = nsIChannel::INHIBIT_CACHING |
                          nsIChannel::LOAD_BYPASS_CACHE |
-                         nsIChannel::LOAD_BYPASS_URL_CLASSIFIER;
+                         nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER;
 
     // SafeBrowsing update request should never be classified to make sure
     // we can recover from a bad SafeBrowsing database.
     rv = NS_NewChannel(getter_AddRefs(mChannel), aUpdateUrl,
                        nsContentUtils::GetSystemPrincipal(),
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_OTHER,
                        nullptr,  // nsICookieJarSettings
                        nullptr,  // aPerformanceStorage
@@ -158,7 +160,7 @@ nsresult nsUrlClassifierStreamUpdater::FetchUpdate(
 
     NS_ENSURE_SUCCESS(rv, rv);
 
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     mozilla::OriginAttributes attrs;
     attrs.mFirstPartyDomain.AssignLiteral(
         NECKO_SAFEBROWSING_FIRST_PARTY_DOMAIN);
@@ -191,7 +193,8 @@ nsresult nsUrlClassifierStreamUpdater::FetchUpdate(
     // Set the appropriate content type for file/data URIs, for unit testing
     // purposes.
     // This is only used for testing and should be deleted.
-    if (aUpdateUrl->SchemeIs("file") || aUpdateUrl->SchemeIs("data")) {
+    if (NS_URISchemeIs(aUpdateUrl, "file") ||
+        NS_URISchemeIs(aUpdateUrl, "data")) {
       mChannel->SetContentType("application/vnd.google.safebrowsing-update"_ns);
     } else {
       // We assume everything else is an HTTP request.
@@ -204,7 +207,7 @@ nsresult nsUrlClassifierStreamUpdater::FetchUpdate(
     }
 
     // Make the request.
-    rv = mChannel->AsyncOpen(this);
+    rv = NS_AsyncOpen153(mChannel, this);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 

@@ -41,7 +41,7 @@ nsMIMEInfoMac::LaunchWithFile(nsIFile* aFile) {
     return NS_OK;
   }
 
-  if (mPreferredAction == useHelperApp) {
+  if (mPreferredAction == nsIHandlerInfo::useHelperApp) {
     // we don't yet support passing content by value (rather than reference)
     // to web apps.  at some point, we will probably want to.
     nsCOMPtr<nsILocalHandlerApp> localHandlerApp =
@@ -51,7 +51,7 @@ nsMIMEInfoMac::LaunchWithFile(nsIFile* aFile) {
     rv = localHandlerApp->GetExecutable(getter_AddRefs(application));
     NS_ENSURE_SUCCESS(rv, rv);
 
-  } else if (mPreferredAction == useSystemDefault) {
+  } else if (mPreferredAction == nsIHandlerInfo::useSystemDefault) {
     application = GetDefaultApplication();
   } else
     return NS_ERROR_INVALID_ARG;

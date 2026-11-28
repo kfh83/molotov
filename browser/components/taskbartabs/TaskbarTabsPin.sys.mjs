@@ -291,16 +291,18 @@ async function generateShortcutInfo(aTaskbarTab) {
  * @returns {string} The sanitized name.
  */
 function sanitizeFilename(aWantedName, { allowDirectoryNames = false } = {}) {
-  const mimeService = Cc["@mozilla.org/mime;1"].getService(Ci.nsIMIMEService);
+  const mimeService = Cc["@mozilla.org/mime;1"].getService(
+    Ci.nsIMIMEService153
+  );
 
   let flags =
-    Ci.nsIMIMEService.VALIDATE_SANITIZE_ONLY |
-    Ci.nsIMIMEService.VALIDATE_DONT_COLLAPSE_WHITESPACE |
+    Ci.nsIMIMEService153.VALIDATE_SANITIZE_ONLY |
+    Ci.nsIMIMEService153.VALIDATE_DONT_COLLAPSE_WHITESPACE |
     // Don't add .download to the name if it ends with .lnk.
-    Ci.nsIMIMEService.VALIDATE_ALLOW_INVALID_FILENAMES;
+    Ci.nsIMIMEService153.VALIDATE_ALLOW_INVALID_FILENAMES;
 
   if (allowDirectoryNames) {
-    flags |= Ci.nsIMIMEService.VALIDATE_ALLOW_DIRECTORY_NAMES;
+    flags |= Ci.nsIMIMEService153.VALIDATE_ALLOW_DIRECTORY_NAMES;
   }
 
   return mimeService.validateFileNameForSaving(aWantedName, "", flags);

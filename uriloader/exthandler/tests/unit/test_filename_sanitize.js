@@ -37,7 +37,9 @@ if (AppConstants.platform === "win") {
 }
 
 add_task(async function validate_filename_method() {
-  let mimeService = Cc["@mozilla.org/mime;1"].getService(Ci.nsIMIMEService);
+  let mimeService = Cc["@mozilla.org/mime;1"].getService(
+    Ci.nsIMIMEService153
+  );
 
   function checkFilename(filename, flags, mime = "image/png") {
     return mimeService.validateFileNameForSaving(filename, mime, flags);

@@ -32,34 +32,32 @@ add_task(async function test_invalid_content_range() {
   let status = await new Promise(resolve => {
     let listener = {
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         // Consume the stream even though we expect failure.
         read_stream(stream, count);
       },
-      onStopRequest(request, aStatus) {
+      onStopRequest153(request, aStatus) {
         resolve(aStatus);
       },
     };
 
     let streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-      Ci.nsIStreamConverterService
+      Ci.nsIStreamConverterService153
     );
-    let conv = streamConv.asyncConvertData(
-      "multipart/byteranges",
-      "*/*",
-      listener,
-      null
-    );
+    let conv = streamConv.asyncConvertData153("multipart/byteranges",
+    "*/*",
+    listener,
+    null);
 
     let chan = NetUtil.newChannel({
       uri,
       loadUsingSystemPrincipal: true,
     });
-    chan.asyncOpen(conv);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
   });
 
   Assert.equal(

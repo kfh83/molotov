@@ -12,11 +12,14 @@
 
 #include <functional>
 
-class nsLocalHandlerApp : public nsILocalHandlerApp {
+class nsLocalHandlerApp : public nsILocalHandlerApp,
+                          public nsILocalHandlerApp153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHANDLERAPP
-  NS_DECL_NSILOCALHANDLERAPP
+  NS_DECL_NSIHANDLERAPP153
+  NS_DECL_NSILOCALHANDLERAPP153
+  NS_IMETHOD LaunchWithURI(nsIURI* aURI,
+                           nsIInterfaceRequestor* aWindowContext) override;
 
   nsLocalHandlerApp() = default;
 

@@ -93,7 +93,8 @@ static nsresult ConvertStringToUTF8(const nsACString& aString,
    !nsCRT::strncasecmp((cset), "HZ-GB", 5) ||    \
    !nsCRT::strncasecmp((cset), "UTF-7", 5))
 
-NS_IMPL_ISUPPORTS(nsMIMEHeaderParamImpl, nsIMIMEHeaderParam)
+NS_IMPL_ISUPPORTS(nsMIMEHeaderParamImpl, nsIMIMEHeaderParam,
+                  nsIMIMEHeaderParam153)
 
 NS_IMETHODIMP
 nsMIMEHeaderParamImpl::GetParameter(const nsACString& aHeaderVal,
@@ -406,6 +407,18 @@ nsMIMEHeaderParamImpl::GetParameterInternal(const nsACString& aHeaderValue,
                                             char** aResult) {
   return DoParameterInternal(aHeaderValue, aParamName, MIME_FIELD_ENCODING,
                              aCharset, aLang, aResult);
+}
+
+NS_IMETHODIMP
+nsMIMEHeaderParamImpl::GetParameterInternal(const char* aHeaderValue,
+                                            const char* aParamName,
+                                            char** aCharset, char** aLang,
+                                            char** aResult) {
+  if (!aHeaderValue) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return GetParameterInternal(nsDependentCString(aHeaderValue), aParamName,
+                              aCharset, aLang, aResult);
 }
 
 /* static */

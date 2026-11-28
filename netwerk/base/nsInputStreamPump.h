@@ -19,24 +19,28 @@
 
 class nsIInputStream;
 class nsILoadGroup;
-class nsIStreamListener;
+class nsIStreamListener153;
 
 #define NS_INPUT_STREAM_PUMP_IID \
   {0x42f1cc9b, 0xdf5f, 0x4c9b, {0xbd, 0x71, 0x8d, 0x4a, 0xe2, 0x27, 0xc1, 0x8a}}
 
 class nsInputStreamPump final : public nsIInputStreamPump,
+                                public nsIInputStreamPump153,
                                 public nsIInputStreamCallback,
-                                public nsIThreadRetargetableRequest {
+                                public nsIThreadRetargetableRequest,
+                                public nsIThreadRetargetableRequest153 {
   ~nsInputStreamPump() = default;
 
  public:
   using RecursiveMutexAutoLock = mozilla::RecursiveMutexAutoLock;
   using RecursiveMutexAutoUnlock = mozilla::RecursiveMutexAutoUnlock;
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
   NS_DECL_NSIINPUTSTREAMPUMP
+  NS_DECL_NSIINPUTSTREAMPUMP153
   NS_DECL_NSIINPUTSTREAMCALLBACK
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
   NS_INLINE_DECL_STATIC_IID(NS_INPUT_STREAM_PUMP_IID)
 
   nsInputStreamPump();
@@ -96,7 +100,7 @@ class nsInputStreamPump final : public nsIInputStreamPump,
   // mListener is written on a single thread (either MainThread or an
   // off-MainThread thread), read from that thread and perhaps others (in
   // RetargetDeliveryTo)
-  nsCOMPtr<nsIStreamListener> mListener MOZ_GUARDED_BY(mMutex);
+  nsCOMPtr<nsIStreamListener153> mListener MOZ_GUARDED_BY(mMutex);
   nsCOMPtr<nsISerialEventTarget> mTargetThread MOZ_GUARDED_BY(mMutex);
   nsCOMPtr<nsISerialEventTarget> mLabeledMainThreadTarget
       MOZ_GUARDED_BY(mMutex);
@@ -110,7 +114,7 @@ class nsInputStreamPump final : public nsIInputStreamPump,
   uint32_t mSegCount MOZ_GUARDED_BY(mMutex){0};
   nsresult mStatus MOZ_GUARDED_BY(mMutex){NS_OK};
   uint32_t mSuspendCount MOZ_GUARDED_BY(mMutex){0};
-  uint32_t mLoadFlags MOZ_GUARDED_BY(mMutex){LOAD_NORMAL};
+  uint32_t mLoadFlags MOZ_GUARDED_BY(mMutex){nsIRequest::LOAD_NORMAL};
   bool mIsPending MOZ_GUARDED_BY(mMutex){false};
   // True while in OnInputStreamReady, calling OnStateStart, OnStateTransfer
   // and OnStateStop. Used to prevent calls to AsyncWait during callbacks.

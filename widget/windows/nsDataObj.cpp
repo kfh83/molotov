@@ -1153,15 +1153,16 @@ nsDataObj ::GetFileContents(FORMATETC& aFE, STGMEDIUM& aSTG) {
 
 // Ensure that the supplied name doesn't have invalid characters.
 static void ValidateFilename(nsString& aFilename, bool isShortcut) {
-  nsCOMPtr<nsIMIMEService> mimeService = do_GetService("@mozilla.org/mime;1");
+  nsCOMPtr<nsIMIMEService153> mimeService =
+      do_GetService("@mozilla.org/mime;1");
   if (NS_WARN_IF(!mimeService)) {
     aFilename.Truncate();
     return;
   }
 
-  uint32_t flags = nsIMIMEService::VALIDATE_SANITIZE_ONLY;
+  uint32_t flags = nsIMIMEService153::VALIDATE_SANITIZE_ONLY;
   if (isShortcut) {
-    flags |= nsIMIMEService::VALIDATE_ALLOW_INVALID_FILENAMES;
+    flags |= nsIMIMEService153::VALIDATE_ALLOW_INVALID_FILENAMES;
   }
 
   nsAutoString outFilename;

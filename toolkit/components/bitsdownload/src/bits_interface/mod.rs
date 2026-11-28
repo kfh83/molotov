@@ -34,7 +34,7 @@ use nsstring::{nsACString, nsCString};
 use std::cell::Cell;
 use xpcom::{
     interfaces::{
-        nsIBits, nsIBitsNewRequestCallback, nsIRequestObserver, nsISupports, nsIThread153,
+        nsIBits, nsIBitsNewRequestCallback, nsIRequestObserver153, nsISupports, nsIThread153,
         nsProxyUsage,
     },
     xpcom, xpcom_method, RefPtr,
@@ -200,7 +200,7 @@ impl BitsService {
             no_progress_timeout_secs: u32,
             update_interval_ms: u32,
             custom_headers: *const nsACString,
-            observer: *const nsIRequestObserver,
+            observer: *const nsIRequestObserver153,
             [optional] context: *const nsISupports,
         )
     );
@@ -212,7 +212,7 @@ impl BitsService {
         no_progress_timeout_secs: u32,
         update_interval_ms: u32,
         custom_headers: &nsACString,
-        observer: &nsIRequestObserver,
+        observer: &nsIRequestObserver153,
         context: Option<&nsISupports>,
         callback: &nsIBitsNewRequestCallback,
     ) -> Result<(), BitsTaskError> {
@@ -274,7 +274,7 @@ impl BitsService {
         monitor_download => MonitorDownload(
             id: *const nsACString,
             update_interval_ms: u32,
-            observer: *const nsIRequestObserver,
+            observer: *const nsIRequestObserver153,
             [optional] context: *const nsISupports,
         )
     );
@@ -282,7 +282,7 @@ impl BitsService {
         &self,
         id: &nsACString,
         update_interval_ms: u32,
-        observer: &nsIRequestObserver,
+        observer: &nsIRequestObserver153,
         context: Option<&nsISupports>,
         callback: &nsIBitsNewRequestCallback,
     ) -> Result<(), BitsTaskError> {

@@ -42,7 +42,7 @@ Integration.downloads.defineESModuleGetter(
 
 const BackgroundFileSaverStreamListener = Components.Constructor(
   "@mozilla.org/network/background-file-saver;1?mode=streamlistener",
-  "nsIBackgroundFileSaver"
+  "nsIBackgroundFileSaver153"
 );
 
 XPCOMUtils.defineLazyPreferenceGetter(
@@ -2405,7 +2405,9 @@ DownloadCopySaver.prototype = {
           if (Components.isSuccessCode(aStatus)) {
             // Save the hash before freeing backgroundFileSaver.
             this._sha256Hash = aSaver.sha256Hash;
-            this._signatureInfo = aSaver.signatureInfo;
+            this._signatureInfo = aSaver.QueryInterface(
+              Ci.nsIBackgroundFileSaver153
+            ).signatureInfo153;
             this._redirects = aSaver.redirects;
             deferSaveComplete.resolve();
           } else {

@@ -125,21 +125,21 @@ function decodeRequestPayload(request) {
     };
 
     let scs = Cc["@mozilla.org/streamConverters;1"].getService(
-      Ci.nsIStreamConverterService
+      Ci.nsIStreamConverterService153
     );
     let listener = Cc["@mozilla.org/network/stream-loader;1"].createInstance(
       Ci.nsIStreamLoader
     );
     listener.init(observer);
-    let converter = scs.asyncConvertData(
+    let converter = scs.asyncConvertData153(
       "gzip",
       "uncompressed",
       listener,
       null
     );
-    converter.onStartRequest(null, null);
-    converter.onDataAvailable(null, s, 0, s.available());
-    converter.onStopRequest(null, null, null);
+    converter.onStartRequest153(null);
+    converter.onDataAvailable153(null, s, 0, s.available());
+    converter.onStopRequest153(null, Cr.NS_OK);
     // TODO: nsIScriptableUnicodeConverter is deprecated
     // But I can't figure out how else to ungzip bodyInputStream.
     let unicodeConverter = Cc[

@@ -26,11 +26,13 @@ using mozilla::dom::RemoteHandlerApp;
 
 namespace {
 
-class ProxyHandlerInfo final : public nsIHandlerInfo {
+class ProxyHandlerInfo final : public nsIHandlerInfo, public nsIHandlerInfo153 {
  public:
   explicit ProxyHandlerInfo(const HandlerInfo& aHandlerInfo);
   NS_DECL_ISUPPORTS;
-  NS_DECL_NSIHANDLERINFO;
+  NS_DECL_NSIHANDLERINFO153;
+  NS_IMETHOD LaunchWithURI(nsIURI* aURI,
+                           nsIInterfaceRequestor* aWindowContext) override;
 
   nsTArray<nsCString>& Extensions() { return mHandlerInfo.extensions(); }
 
@@ -41,14 +43,15 @@ class ProxyHandlerInfo final : public nsIHandlerInfo {
   nsCOMPtr<nsIMutableArray> mPossibleApps;
 };
 
-NS_IMPL_ISUPPORTS(ProxyHandlerInfo, nsIHandlerInfo)
+NS_IMPL_ISUPPORTS(ProxyHandlerInfo, nsIHandlerInfo, nsIHandlerInfo153)
 
 ProxyHandlerInfo::ProxyHandlerInfo(const HandlerInfo& aHandlerInfo)
     : mHandlerInfo(aHandlerInfo),
       mPrefAction(nsIHandlerInfo::alwaysAsk),
       mPossibleApps(do_CreateInstance(NS_ARRAY_CONTRACTID)) {
   for (auto& happ : aHandlerInfo.possibleApplicationHandlers()) {
-    mPossibleApps->AppendElement(new RemoteHandlerApp(happ), false);
+    mPossibleApps->AppendElement(
+        static_cast<nsIHandlerApp*>(new RemoteHandlerApp(happ)), false);
   }
 }
 
@@ -119,6 +122,11 @@ NS_IMETHODIMP ProxyHandlerInfo::LaunchWithURI(
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
+NS_IMETHODIMP ProxyHandlerInfo::LaunchWithURI(
+    nsIURI* aURI, nsIInterfaceRequestor* aWindowContext) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
 /* attribute ProxyHandlerInfoAction preferredAction; */
 NS_IMETHODIMP ProxyHandlerInfo::GetPreferredAction(
     nsHandlerInfoAction* aPreferredAction) {
@@ -144,11 +152,15 @@ NS_IMETHODIMP ProxyHandlerInfo::SetAlwaysAskBeforeHandling(
   return NS_OK;
 }
 
-class ProxyMIMEInfo : public nsIMIMEInfo {
+class ProxyMIMEInfo : public nsIMIMEInfo, public nsIMIMEInfo153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIMIMEINFO
-  NS_FORWARD_NSIHANDLERINFO(mProxyHandlerInfo->);
+  NS_DECL_NSIMIMEINFO153
+  NS_FORWARD_NSIHANDLERINFO153(mProxyHandlerInfo->);
+  NS_IMETHOD LaunchWithURI(nsIURI* aURI,
+                           nsIInterfaceRequestor* aWindowContext) override {
+    return mProxyHandlerInfo->LaunchWithURI(aURI, aWindowContext);
+  }
 
   explicit ProxyMIMEInfo(const HandlerInfo& aHandlerInfo)
       : mProxyHandlerInfo(new ProxyHandlerInfo(aHandlerInfo)) {}
@@ -161,13 +173,14 @@ class ProxyMIMEInfo : public nsIMIMEInfo {
   /* additional members */
 };
 
-NS_IMPL_ISUPPORTS(ProxyMIMEInfo, nsIMIMEInfo, nsIHandlerInfo)
+NS_IMPL_ISUPPORTS(ProxyMIMEInfo, nsIMIMEInfo, nsIHandlerInfo, nsIMIMEInfo153,
+                  nsIHandlerInfo153)
 
 /* nsIUTF8StringEnumerator getFileExtensions (); */
 NS_IMETHODIMP ProxyMIMEInfo::GetFileExtensions(
     nsIUTF8StringEnumerator** _retval) {
   return NS_NewUTF8StringEnumerator(_retval, &mProxyHandlerInfo->Extensions(),
-                                    this);
+                                    static_cast<nsIMIMEInfo*>(this));
 }
 
 /* void setFileExtensions (in AUTF8String aExtensions); */
@@ -274,7 +287,7 @@ mozilla::ipc::IPCResult HandlerServiceParent::RecvGetMIMEInfoFromOS(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIMIMEService> mimeService =
+  nsCOMPtr<nsIMIMEService153> mimeService =
       do_GetService(NS_MIMESERVICE_CONTRACTID, aRv);
   if (NS_WARN_IF(NS_FAILED(*aRv))) {
     return IPC_OK();

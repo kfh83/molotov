@@ -15,7 +15,7 @@ native Bytes(mozilla::UniquePtr<uint8_t[]>);
  * Provides scriptable methods for initializing a nsIInputStream
  * implementation with an ArrayBuffer.
  */
-[scriptable, builtinclass, uuid(3014dde6-aa1c-41db-87d0-48764a3710f6)]
+[scriptable, uuid(3014dde6-aa1c-41db-87d0-48764a3710f6)]
 interface nsIArrayBufferInputStream : nsIInputStream
 {
     /**
@@ -25,8 +25,26 @@ interface nsIArrayBufferInputStream : nsIInputStream
      * @param byteOffset - stream data offset
      * @param byteLen - stream data length
      */
+    [implicit_jscontext]
+    void setData(in jsval buffer, in unsigned long byteOffset, in unsigned long byteLen);
+};
+
+/**
+ * nsIArrayBufferInputStream as later versions declare it, with 64-bit offsets
+ * and a native setter.
+ */
+[scriptable, builtinclass, uuid(fdf7dc00-e690-460c-bdf9-10ce02c70db1)]
+interface nsIArrayBufferInputStream153 : nsIInputStream153
+{
+    /**
+     * SetData - assign an ArrayBuffer to the input stream.
+     *
+     * @param buffer    - stream data
+     * @param byteOffset - stream data offset
+     * @param byteLen - stream data length
+     */
     [binaryname(SetDataFromJS)]
-    void setData(in jsval buffer, in uint64_t byteOffset, in uint64_t byteLen);
+    void setData153(in jsval buffer, in uint64_t byteOffset, in uint64_t byteLen);
 
     /**
      * SetData - assign data to the input stream.

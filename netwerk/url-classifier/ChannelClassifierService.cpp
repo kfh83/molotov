@@ -57,7 +57,7 @@ UrlClassifierBlockedChannel::GetTabId(uint64_t* aTabId) {
 
   *aTabId = 0;
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   MOZ_ASSERT(loadInfo);
 
   RefPtr<dom::BrowsingContext> browsingContext;
@@ -96,7 +96,7 @@ UrlClassifierBlockedChannel::GetChannelId(uint64_t* aChannelId) {
 
 NS_IMETHODIMP
 UrlClassifierBlockedChannel::GetTopLevelUrl(nsAString& aTopLevelUrl) {
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   MOZ_ASSERT(loadInfo);
 
   RefPtr<dom::BrowsingContext> browsingContext;
@@ -140,7 +140,7 @@ UrlClassifierBlockedChannel::GetChannel(nsIChannel** aChannel) {
 NS_IMETHODIMP
 UrlClassifierBlockedChannel::GetBrowserId(uint64_t* aBrowserId) {
   NS_ENSURE_ARG_POINTER(aBrowserId);
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   MOZ_ASSERT(loadInfo);
 
   RefPtr<dom::BrowsingContext> browsingContext;

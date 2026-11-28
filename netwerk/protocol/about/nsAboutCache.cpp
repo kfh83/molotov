@@ -25,8 +25,8 @@
 using namespace mozilla::net;
 
 NS_IMPL_ISUPPORTS(nsAboutCache, nsIAboutModule, nsIAboutModule153)
-NS_IMPL_ISUPPORTS(nsAboutCache::Channel, nsIChannel, nsIRequest,
-                  nsICacheStorageVisitor)
+NS_IMPL_ISUPPORTS(nsAboutCache::Channel, nsIChannel, nsIChannel153, nsIRequest,
+                  nsIRequest153, nsICacheStorageVisitor153)
 
 NS_IMETHODIMP
 nsAboutCache::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
@@ -73,9 +73,12 @@ nsresult nsAboutCache::Channel::Init(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
   // The entries header is added on encounter of the first entry
   mEntriesHeaderAdded = false;
 
-  rv = NS_NewInputStreamChannelInternal(getter_AddRefs(mChannel), aURI,
+  nsCOMPtr<nsIChannel> channel;
+  rv = NS_NewInputStreamChannelInternal(getter_AddRefs(channel), aURI,
                                         inputStream.forget(), "text/html"_ns,
                                         "utf-8"_ns, aLoadInfo);
+  if (NS_FAILED(rv)) return rv;
+  mChannel = do_QueryInterface(channel, &rv);
   if (NS_FAILED(rv)) return rv;
 
   mBuffer.AssignLiteral(
@@ -112,7 +115,8 @@ nsresult nsAboutCache::Channel::Init(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
   return NS_OK;
 }
 
-NS_IMETHODIMP nsAboutCache::Channel::AsyncOpen(nsIStreamListener* aListener) {
+NS_IMETHODIMP nsAboutCache::Channel::AsyncOpen(
+    nsIStreamListener153* aListener) {
   nsresult rv;
 
   if (!mChannel) {
@@ -140,7 +144,9 @@ nsresult nsAboutCache::Channel::ParseURI(nsIURI* uri, nsACString& storage) {
   nsresult rv;
 
   nsAutoCString path;
-  rv = uri->GetPathQueryRef(path);
+  nsCOMPtr<nsIURI153> uri153 = do_QueryInterface(uri, &rv);
+  if (NS_FAILED(rv)) return rv;
+  rv = uri153->GetPathQueryRef(path);
   if (NS_FAILED(rv)) return rv;
 
   storage.Truncate();
@@ -211,14 +217,14 @@ nsresult nsAboutCache::Channel::VisitStorage(nsACString const& storageName) {
 // static
 nsresult nsAboutCache::GetStorage(nsACString const& storageName,
                                   nsILoadContextInfo* loadInfo,
-                                  nsICacheStorage** storage) {
+                                  nsICacheStorage153** storage) {
   nsresult rv;
 
-  nsCOMPtr<nsICacheStorageService> cacheService;
+  nsCOMPtr<nsICacheStorageService153> cacheService;
   cacheService = mozilla::components::CacheStorage::Service(&rv);
   if (NS_FAILED(rv)) return rv;
 
-  nsCOMPtr<nsICacheStorage> cacheStorage;
+  nsCOMPtr<nsICacheStorage153> cacheStorage;
   if (storageName == "disk") {
     rv = cacheService->DiskCacheStorage(loadInfo, getter_AddRefs(cacheStorage));
   } else if (storageName == "memory") {

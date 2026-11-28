@@ -954,9 +954,9 @@ export function PdfStreamConverter() {}
 
 PdfStreamConverter.prototype = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamConverter",
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamConverter153",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
   /*
@@ -981,7 +981,7 @@ PdfStreamConverter.prototype = {
   },
 
   // nsIStreamConverter::asyncConvertData
-  asyncConvertData(aFromType, aToType, aListener, aCtxt) {
+  asyncConvertData153(aFromType, aToType, aListener, aCtxt) {
     if (aCtxt && aCtxt instanceof Ci.nsIChannel) {
       aCtxt.QueryInterface(Ci.nsIChannel);
     }
@@ -1054,7 +1054,10 @@ PdfStreamConverter.prototype = {
       return rv;
     }
     // If we want the OS default and that's not Firefox, don't use PDF.js
-    if (preferredAction == useSystemDefault && !mime.isCurrentAppOSDefault()) {
+    if (
+      preferredAction == useSystemDefault &&
+      !mime.QueryInterface(Ci.nsIMIMEInfo153).isCurrentAppOSDefault()
+    ) {
       return rv;
     }
     rv.shouldOpen = true;
@@ -1152,7 +1155,7 @@ PdfStreamConverter.prototype = {
   },
 
   // nsIStreamListener::onDataAvailable
-  onDataAvailable(aRequest, aInputStream, aOffset, aCount) {
+  onDataAvailable153(aRequest, aInputStream, aOffset, aCount) {
     if (!this.dataListener) {
       return;
     }
@@ -1165,7 +1168,7 @@ PdfStreamConverter.prototype = {
   },
 
   // nsIRequestObserver::onStartRequest
-  onStartRequest(aRequest) {
+  onStartRequest153(aRequest) {
     // Setup the request so we can use it below.
     var isHttpRequest = false;
     try {
@@ -1268,18 +1271,18 @@ PdfStreamConverter.prototype = {
     // request(aRequest) below so we don't overwrite the original channel and
     // trigger an assertion.
     var proxy = {
-      onStartRequest() {
-        listener.onStartRequest(aRequest);
+      onStartRequest153() {
+        listener.onStartRequest153(aRequest);
       },
-      onDataAvailable(request, inputStream, offset, count) {
-        listener.onDataAvailable(aRequest, inputStream, offset, count);
+      onDataAvailable153(request, inputStream, offset, count) {
+        listener.onDataAvailable153(aRequest, inputStream, offset, count);
       },
-      onStopRequest(request, statusCode) {
+      onStopRequest153(request, statusCode) {
         var domWindow = getDOMWindow(channel, resourcePrincipal);
         if (!Components.isSuccessCode(statusCode) || !domWindow) {
           // The request may have been aborted and the document may have been
           // replaced with something that is not PDF.js, abort attaching.
-          listener.onStopRequest(aRequest, statusCode);
+          listener.onStopRequest153(aRequest, statusCode);
           return;
         }
         var actions;
@@ -1314,7 +1317,7 @@ PdfStreamConverter.prototype = {
         let actor = getActor(domWindow);
         actor?.init(actions.supportsIntegratedFind());
         actor?.sendAsyncMessage("PDFJS:Parent:recordExposure");
-        listener.onStopRequest(aRequest, statusCode);
+        listener.onStopRequest153(aRequest, statusCode);
       },
     };
 
@@ -1338,11 +1341,11 @@ PdfStreamConverter.prototype = {
     aRequest.owner = resourcePrincipal;
     aRequest.setProperty("noPDFJSPrincipal", originalPrincipal);
 
-    channel.asyncOpen(proxy);
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(proxy);
   },
 
   // nsIRequestObserver::onStopRequest
-  onStopRequest(aRequest, aStatusCode) {
+  onStopRequest153(aRequest, aStatusCode) {
     if (!this.dataListener) {
       // Do nothing
       return;

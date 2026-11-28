@@ -11,7 +11,7 @@ interface nsIFile;
 interface nsIMutableArray;
 
 [scriptable, uuid(eb5a6937-addc-4d5d-85e6-f11798f90a0a)]
-interface nsIGIOHandlerApp : nsIHandlerApp
+interface nsIGIOHandlerApp : nsIHandlerApp153
 {
   readonly attribute AUTF8String id;
   /* Launch files */
@@ -43,10 +43,10 @@ interface nsIGIOMimeApp : nsISupports
 };
 
 /**
- * nsIGIOMimeApp as later versions declare it, extending nsIHandlerApp.
+ * nsIGIOMimeApp as later versions declare it, extending nsIHandlerApp153.
  */
 [scriptable, uuid(5c9eb06d-b0ac-4feb-a18a-b6badad1edd0)]
-interface nsIGIOMimeApp153 : nsIHandlerApp
+interface nsIGIOMimeApp153 : nsIHandlerApp153
 {
   const long EXPECTS_URIS  = 0;
   const long EXPECTS_PATHS = 1;

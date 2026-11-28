@@ -302,7 +302,7 @@ class BinaryReadableStream {
    */
   start(controller) {
     let streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-      Ci.nsIStreamConverterService
+      Ci.nsIStreamConverterService153
     );
 
     let textDecoder = new TextDecoder();
@@ -333,8 +333,8 @@ class BinaryReadableStream {
       _done: false,
 
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
         "nsIMultiPartChannelListener",
       ]),
 
@@ -344,7 +344,7 @@ class BinaryReadableStream {
        * @param {nsIRequest} request
        *   The request corresponding to the source of the data.
        */
-      onStartRequest(request) {
+      onStartRequest153(request) {
         if (!(request instanceof Ci.nsIChannel)) {
           throw Components.Exception(
             "onStartRequest expected an nsIChannel request",
@@ -368,7 +368,7 @@ class BinaryReadableStream {
        * @param {number} count
        *   The number of bytes available in the stream
        */
-      onDataAvailable(request, stream, offset, count) {
+      onDataAvailable153(request, stream, offset, count) {
         if (this._done) {
           // No need to load anything else - abort reading in more
           // attachments.
@@ -392,7 +392,7 @@ class BinaryReadableStream {
       /**
        * Called when the load of an attachment finishes.
        */
-      onStopRequest() {
+      onStopRequest153() {
         if (this._enabled && !this._done) {
           this._enabled = false;
           this._done = true;
@@ -415,14 +415,14 @@ class BinaryReadableStream {
       },
     };
 
-    let conv = streamConv.asyncConvertData(
+    let conv = streamConv.asyncConvertData153(
       "multipart/mixed",
       "*/*",
       multipartListenerForBinary,
       null
     );
 
-    this.#channel.asyncOpen(conv);
+    this.#channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
   }
 }
 
@@ -2626,7 +2626,7 @@ export class BackupService extends EventTarget {
     let textDecoder = new TextDecoder();
     return new Promise((resolve, reject) => {
       let streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-        Ci.nsIStreamConverterService
+        Ci.nsIStreamConverterService153
       );
       let multipartListenerForJSON = {
         /**
@@ -2656,8 +2656,8 @@ export class BackupService extends EventTarget {
         _buffer: "",
 
         QueryInterface: ChromeUtils.generateQI([
-          "nsIStreamListener",
-          "nsIRequestObserver",
+          "nsIStreamListener153",
+          "nsIRequestObserver153",
           "nsIMultiPartChannelListener",
         ]),
 
@@ -2667,7 +2667,7 @@ export class BackupService extends EventTarget {
          * @param {nsIRequest} request
          *   The request corresponding to the source of the data.
          */
-        onStartRequest(request) {
+        onStartRequest153(request) {
           if (!(request instanceof Ci.nsIChannel)) {
             throw Components.Exception(
               "onStartRequest expected an nsIChannel request",
@@ -2691,7 +2691,7 @@ export class BackupService extends EventTarget {
          * @param {number} count
          *   The number of bytes available in the stream
          */
-        onDataAvailable(request, stream, offset, count) {
+        onDataAvailable153(request, stream, offset, count) {
           if (this._done) {
             // No need to load anything else - abort reading in more
             // attachments.
@@ -2715,7 +2715,7 @@ export class BackupService extends EventTarget {
         /**
          * Called when the load of an attachment finishes.
          */
-        onStopRequest() {
+        onStopRequest153() {
           if (this._enabled && !this._done) {
             this._enabled = false;
             this._done = true;
@@ -2747,14 +2747,14 @@ export class BackupService extends EventTarget {
           }
         },
       };
-      let conv = streamConv.asyncConvertData(
+      let conv = streamConv.asyncConvertData153(
         "multipart/mixed",
         "*/*",
         multipartListenerForJSON,
         null
       );
 
-      extractionChannel.asyncOpen(conv);
+      extractionChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
     });
   }
 

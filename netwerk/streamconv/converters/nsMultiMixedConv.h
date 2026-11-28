@@ -5,6 +5,8 @@
 #define _nsmultimixedconv_h_
 
 #include "nsIStreamConverter.h"
+#include "nsIThreadRetargetableStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIChannel.h"
 #include "nsString.h"
 #include "nsCOMPtr.h"
@@ -29,11 +31,13 @@
 // nsIStreamListener interface.
 //
 class nsPartChannel final : public nsIChannel,
+                            public nsIChannel153,
                             public nsIByteRangeRequest,
-                            public nsIMultiPartChannel {
+                            public nsIMultiPartChannel,
+                            public nsIMultiPartChannel153 {
  public:
   nsPartChannel(nsIChannel* aMultipartChannel, uint32_t aPartID,
-                bool aIsFirstPart, nsIStreamListener* aListener);
+                bool aIsFirstPart, nsIStreamListener153* aListener);
 
   void InitializeByteRange(int64_t aStart, int64_t aEnd);
   void SetIsLastPart() { mIsLastPart = true; }
@@ -50,17 +54,18 @@ class nsPartChannel final : public nsIChannel,
   }
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
   NS_DECL_NSIBYTERANGEREQUEST
-  NS_DECL_NSIMULTIPARTCHANNEL
+  NS_DECL_NSIMULTIPARTCHANNEL153
 
  protected:
   ~nsPartChannel() = default;
 
  protected:
   nsCOMPtr<nsIChannel> mMultipartChannel;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   mozilla::UniquePtr<mozilla::net::nsHttpResponseHead> mResponseHead;
 
   nsresult mStatus{NS_OK};
@@ -125,13 +130,17 @@ class nsPartChannel final : public nsIChannel,
 //
 //
 
-class nsMultiMixedConv : public nsIStreamConverter {
+class nsMultiMixedConv : public nsIStreamConverter153,
+                         public nsIStreamConverter,
+                         public nsIThreadRetargetableStreamListener {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISTREAMCONVERTER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMCONVERTER153
+  NS_DECL_NSISTREAMCONVERTER_52_ADAPTER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   explicit nsMultiMixedConv();
 
@@ -146,7 +155,7 @@ class nsMultiMixedConv : public nsIStreamConverter {
   nsresult SendStop(nsresult aStatus);
 
   // member data
-  nsCOMPtr<nsIStreamListener> mFinalListener;  // this guy gets the converted
+  nsCOMPtr<nsIStreamListener153> mFinalListener;  // this guy gets the converted
                                                // data via his OnDataAvailable()
 
   // The channel as we get it in OnStartRequest call

@@ -17,7 +17,10 @@
 #include "nsDependentSubstring.h"
 #include "nsIAsyncInputStream.h"
 #include "nsIFile.h"
+#include "nsArray.h"
 #include "nsIMutableArray.h"
+#include "nsIX509Cert.h"
+#include "nsNSSCertificate.h"
 #include "nsIPipe.h"
 #include "nsNetUtil.h"
 #include "nsThreadUtils.h"
@@ -240,6 +243,29 @@ BackgroundFileSaver::GetSignatureInfo(
     aSignatureInfo.AppendElement(TransformIntoNewArray(
         signatureChain, [](const auto& element) { return element.Clone(); }));
   }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+BackgroundFileSaver::GetSignatureInfo(nsIArray** aSignatureInfo) {
+  nsTArray<nsTArray<nsTArray<uint8_t>>> signatureInfo;
+  nsresult rv = GetSignatureInfo(signatureInfo);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  // 52 returned an nsIX509CertList per chain; that interface is gone, so each
+  // chain is an nsIArray of nsIX509Cert.
+  nsCOMPtr<nsIMutableArray> sigArray = nsArrayBase::Create();
+  for (auto& signatureChain : signatureInfo) {
+    nsCOMPtr<nsIMutableArray> certList = nsArrayBase::Create();
+    for (auto& certDER : signatureChain) {
+      nsCOMPtr<nsIX509Cert> cert = new nsNSSCertificate(std::move(certDER));
+      rv = certList->AppendElement(cert, false);
+      NS_ENSURE_SUCCESS(rv, rv);
+    }
+    rv = sigArray->AppendElement(certList, false);
+    NS_ENSURE_SUCCESS(rv, rv);
+  }
+  sigArray.forget(aSignatureInfo);
   return NS_OK;
 }
 
@@ -857,7 +883,8 @@ nsresult BackgroundFileSaver::ExtractSignatureInfo(const nsAString& filePath) {
 //// BackgroundFileSaverOutputStream
 
 NS_IMPL_ISUPPORTS(BackgroundFileSaverOutputStream, nsIBackgroundFileSaver,
-                  nsIOutputStream, nsIOutputStream153, nsIAsyncOutputStream,
+                  nsIBackgroundFileSaver153, nsIOutputStream,
+                  nsIOutputStream153, nsIAsyncOutputStream,
                   nsIOutputStreamCallback)
 
 BackgroundFileSaverOutputStream::BackgroundFileSaverOutputStream()
@@ -937,7 +964,9 @@ BackgroundFileSaverOutputStream::OnOutputStreamReady(
 //// BackgroundFileSaverStreamListener
 
 NS_IMPL_ISUPPORTS(BackgroundFileSaverStreamListener, nsIBackgroundFileSaver,
-                  nsIRequestObserver, nsIStreamListener)
+                  nsIBackgroundFileSaver153, nsIRequestObserver,
+                  nsIRequestObserver153, nsIStreamListener,
+                  nsIStreamListener153)
 
 bool BackgroundFileSaverStreamListener::HasInfiniteBuffer() { return true; }
 

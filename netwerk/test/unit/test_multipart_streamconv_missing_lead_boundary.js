@@ -45,15 +45,15 @@ var multipartListener = {
   _buffer: "",
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest() {
+  onStartRequest153() {
     this._buffer = "";
   },
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     try {
       this._buffer = this._buffer.concat(read_stream(stream, count));
       dump("BUFFEEE: " + this._buffer + "\n\n");
@@ -62,7 +62,7 @@ var multipartListener = {
     }
   },
 
-  onStopRequest(request) {
+  onStopRequest153(request) {
     try {
       responseHandler(request, this._buffer);
     } catch (ex) {
@@ -77,16 +77,14 @@ function run_test() {
   httpserver.start(-1);
 
   var streamConv = Cc["@mozilla.org/streamConverters;1"].getService(
-    Ci.nsIStreamConverterService
+    Ci.nsIStreamConverterService153
   );
-  var conv = streamConv.asyncConvertData(
-    "multipart/mixed",
-    "*/*",
-    multipartListener,
-    null
-  );
+  var conv = streamConv.asyncConvertData153("multipart/mixed",
+  "*/*",
+  multipartListener,
+  null);
 
   var chan = make_channel(uri);
-  chan.asyncOpen(conv);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(conv);
   do_test_pending();
 }

@@ -57,7 +57,7 @@ class RemoteStreamGetter final : public nsICancelable {
   nsCOMPtr<nsILoadInfo> mLoadInfo;
   nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsIChannel> mChannel;
-  nsCOMPtr<nsIInputStreamPump> mPump;
+  nsCOMPtr<nsIInputStreamPump153> mPump;
   bool mCanceled{false};
   nsresult mStatus{NS_OK};
 };
