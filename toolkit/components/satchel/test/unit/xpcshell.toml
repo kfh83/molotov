@@ -45,3 +45,5 @@ run-if = [
 ["test_isOriginInList.js"]
 
 ["test_notify.js"]
+
+["test_nsIFormFillController_52.js"]

@@ -55,7 +55,7 @@ ChromeUtils.defineLazyGetter(lazy, "screenshotsLocalization", () => {
 
 const AlertNotification = Components.Constructor(
   "@mozilla.org/alert-notification;1",
-  "nsIAlertNotification",
+  "nsIAlertNotification153",
   "initWithObject"
 );
 

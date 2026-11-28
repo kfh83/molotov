@@ -84,7 +84,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=782211
       },
 
       QueryInterface(aIID) {
-        if (aIID.equals(Ci.nsISupports) || aIID.equals(Ci.nsIAlertsService)) {
+        if (aIID.equals(Ci.nsISupports) || aIID.equals(Ci.nsIAlertsService) ||
+            aIID.equals(Ci.nsIAlertsService153)) {
           return this;
         }
         throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);

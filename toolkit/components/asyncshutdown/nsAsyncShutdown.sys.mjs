@@ -171,7 +171,10 @@ nsAsyncShutdownClient.prototype = {
     return this._moduleClient.removeBlocker(moduleBlocker);
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIAsyncShutdownClient"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIAsyncShutdownClient",
+    "nsIAsyncShutdownClient153",
+  ]),
 };
 
 /**
@@ -212,6 +215,7 @@ export function nsAsyncShutdownService() {
   for (let _k of [
     // Parent process
     "appShutdownConfirmed",
+    "quitApplicationGranted",
     "profileBeforeChange",
     "profileChangeTeardown",
     "sendTelemetry",
@@ -250,5 +254,8 @@ nsAsyncShutdownService.prototype = {
     return new nsAsyncShutdownBarrier(new lazy.AsyncShutdown.Barrier(name));
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIAsyncShutdownService"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIAsyncShutdownService",
+    "nsIAsyncShutdownService153",
+  ]),
 };

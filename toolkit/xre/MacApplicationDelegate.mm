@@ -345,7 +345,7 @@ nsTArray<nsCString> TakeStartupURLs() { return std::move(StartupURLs()); }
   cancelQuit->GetData(&abortQuit);
   if (abortQuit) return NSTerminateCancel;
 
-  nsCOMPtr<nsIAppStartup> appService =
+  nsCOMPtr<nsIAppStartup153> appService =
       do_GetService("@mozilla.org/toolkit/app-startup;1");
   if (appService) {
     bool userAllowedQuit = true;

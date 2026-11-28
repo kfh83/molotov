@@ -86,7 +86,7 @@ add_task(async function test_remove_all_passwords_checkbox() {
   Services.prompt = mockServicePrompt(0, true);
   await clickRemoveAllPasswords(megalist);
 
-  const logins = await Services.logins.getAllLogins();
+  const logins = await Services.logins.getAllLogins153();
 
   ok(!!logins.length, "Logins were not removed");
 

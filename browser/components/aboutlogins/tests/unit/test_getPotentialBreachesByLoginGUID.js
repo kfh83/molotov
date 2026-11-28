@@ -217,7 +217,7 @@ add_task(async function test_breachedSiteWithoutPasswords() {
 });
 
 add_task(async function test_breachAlertHiddenAfterDismissal() {
-  await Services.logins.initializationPromise;
+  await Services.logins.initializationPromise153;
 
   await Services.logins.recordBreachAlertDismissal(BREACHED_LOGIN.guid);
 

@@ -44,7 +44,7 @@ export const LoginTestUtils = {
    */
   async clearData() {
     await Services.logins.removeAllUserFacingLoginsAsync();
-    for (let origin of Services.logins.getAllDisabledHosts()) {
+    for (let origin of Services.logins.getAllDisabledHosts153()) {
       Services.logins.setLoginSavingEnabled(origin, true);
     }
   },
@@ -97,7 +97,7 @@ export const LoginTestUtils = {
    */
   async checkLogins(expectedLogins, msg = "checkLogins", checkFn = undefined) {
     this.assertLoginListsEqual(
-      await Services.logins.getAllLogins(),
+      await Services.logins.getAllLogins153(),
       expectedLogins,
       msg,
       checkFn

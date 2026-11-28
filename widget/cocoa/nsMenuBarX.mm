@@ -1285,7 +1285,7 @@ void nsMenuBarX::CreateApplicationMenu(nsMenuX* aMenu) {
       nsMenuUtilsX::DispatchCommandTo(mostSpecificContent, modifierFlags,
                                       button);
     } else {
-      nsCOMPtr<nsIAppStartup> appStartup =
+      nsCOMPtr<nsIAppStartup153> appStartup =
           mozilla::components::AppStartup::Service();
       if (appStartup) {
         bool userAllowedQuit = true;

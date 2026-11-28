@@ -319,7 +319,7 @@ class TestFirefoxRefresh(MarionetteTestCase):
         loginCount = self.runAsyncCode(
             """
           let resolve = arguments[arguments.length - 1];
-          Services.logins.getAllLogins().then(logins => resolve(logins.length));
+          Services.logins.getAllLogins153().then(logins => resolve(logins.length));
         """
         )
         # Note that we expect 2 logins - one from us, one from sync.

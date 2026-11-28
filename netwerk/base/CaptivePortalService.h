@@ -50,7 +50,7 @@ class CaptivePortalService : public nsICaptivePortalService,
   nsresult RearmTimer();
   void NotifyConnectivityAvailable(bool aCaptive);
 
-  nsCOMPtr<nsICaptivePortalDetector> mCaptivePortalDetector;
+  nsCOMPtr<nsICaptivePortalDetector153> mCaptivePortalDetector;
   int32_t mState{UNKNOWN};
 
   nsCOMPtr<nsITimer> mTimer;

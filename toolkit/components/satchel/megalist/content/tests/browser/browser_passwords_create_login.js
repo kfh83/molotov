@@ -161,7 +161,7 @@ add_task(async function test_add_login_empty_origin() {
   });
   await waitForPopup(megalist, "origin-warning");
 
-  const logins = await Services.logins.getAllLogins();
+  const logins = await Services.logins.getAllLogins153();
   is(logins.length, 0, "No login was added after submitting form.");
 
   LoginTestUtils.clearData();
@@ -200,7 +200,7 @@ add_task(async function test_add_login_empty_password_and_resubmit() {
     "Login form remains open after repeated invalid submissions."
   );
 
-  const logins = await Services.logins.getAllLogins();
+  const logins = await Services.logins.getAllLogins153();
   is(logins.length, 0, "No login was added after submitting form.");
 
   info("Entering a valid password clears the warning.");
@@ -266,7 +266,7 @@ add_task(async function test_edit_login_empty_password_requires_new_value() {
   loginForm = megalist.querySelector("login-form");
   ok(loginForm, "Login form remains open after invalid edit submissions.");
 
-  const logins = await Services.logins.getAllLogins();
+  const logins = await Services.logins.getAllLogins153();
   Assert.equal(logins.length, 1, "Stored login count unchanged.");
   Assert.equal(
     logins[0].password,

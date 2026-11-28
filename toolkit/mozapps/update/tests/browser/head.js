@@ -570,11 +570,11 @@ function runDoorhangerUpdateTest(params, steps) {
         "The right notification showed up."
       );
 
-      let expectedState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+      let expectedState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
       if (expectedStateOverride) {
         expectedState = expectedStateOverride;
       } else if (notificationId == "update-restart") {
-        expectedState = Ci.nsIApplicationUpdateService.STATE_PENDING;
+        expectedState = Ci.nsIApplicationUpdateService153.STATE_PENDING;
       }
       let actualState = gAUS.currentState;
       is(
@@ -727,7 +727,7 @@ function runAboutDialogUpdateTest(params, steps) {
 
       if (
         panelId == "downloading" &&
-        gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_IDLE
+        gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_IDLE
       ) {
         // Now that `AUS.downloadUpdate` is async, we start showing the
         // downloading panel while `AUS.downloadUpdate` is still resolving.
@@ -745,15 +745,15 @@ function runAboutDialogUpdateTest(params, steps) {
         );
       }
 
-      let expectedState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+      let expectedState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
       if (expectedStateOverride) {
         expectedState = expectedStateOverride;
       } else if (panelId == "apply") {
-        expectedState = Ci.nsIApplicationUpdateService.STATE_PENDING;
+        expectedState = Ci.nsIApplicationUpdateService153.STATE_PENDING;
       } else if (panelId == "downloading") {
-        expectedState = Ci.nsIApplicationUpdateService.STATE_DOWNLOADING;
+        expectedState = Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING;
       } else if (panelId == "applying") {
-        expectedState = Ci.nsIApplicationUpdateService.STATE_STAGING;
+        expectedState = Ci.nsIApplicationUpdateService153.STATE_STAGING;
       }
       let actualState = gAUS.currentState;
       is(
@@ -934,7 +934,7 @@ function runAboutDialogUpdateTest(params, steps) {
       getVersionParams(params.version);
     if (params.backgroundUpdate) {
       setUpdateURL(updateURL);
-      await gAUS.checkForBackgroundUpdates();
+      await gAUS.checkForBackgroundUpdates153();
       if (params.continueFile) {
         await continueFileHandler(params.continueFile);
       }
@@ -1037,7 +1037,7 @@ function runAboutPrefsUpdateTest(params, steps) {
 
       if (
         panelId == "downloading" &&
-        gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_IDLE
+        gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_IDLE
       ) {
         // Now that `AUS.downloadUpdate` is async, we start showing the
         // downloading panel while `AUS.downloadUpdate` is still resolving.
@@ -1062,15 +1062,15 @@ function runAboutPrefsUpdateTest(params, steps) {
         );
       }
 
-      let expectedState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+      let expectedState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
       if (expectedStateOverride) {
         expectedState = expectedStateOverride;
       } else if (panelId == "apply") {
-        expectedState = Ci.nsIApplicationUpdateService.STATE_PENDING;
+        expectedState = Ci.nsIApplicationUpdateService153.STATE_PENDING;
       } else if (panelId == "downloading") {
-        expectedState = Ci.nsIApplicationUpdateService.STATE_DOWNLOADING;
+        expectedState = Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING;
       } else if (panelId == "applying") {
-        expectedState = Ci.nsIApplicationUpdateService.STATE_STAGING;
+        expectedState = Ci.nsIApplicationUpdateService153.STATE_STAGING;
       }
       let actualState = gAUS.currentState;
       is(
@@ -1282,7 +1282,7 @@ function runAboutPrefsUpdateTest(params, steps) {
       getVersionParams(params.version);
     if (params.backgroundUpdate) {
       setUpdateURL(updateURL);
-      await gAUS.checkForBackgroundUpdates();
+      await gAUS.checkForBackgroundUpdates153();
       if (params.continueFile) {
         await continueFileHandler(params.continueFile);
       }

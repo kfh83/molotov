@@ -379,7 +379,7 @@ nsresult NotificationParent::Show(Maybe<IPCImage>&& aIcon) {
     requireInteraction = false;
   }
 
-  nsCOMPtr<nsIAlertNotification> alert =
+  nsCOMPtr<nsIAlertNotification153> alert =
       do_CreateInstance(ALERT_NOTIFICATION_CONTRACTID);
   if (!alert) {
     return NS_ERROR_NOT_AVAILABLE;

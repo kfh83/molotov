@@ -38,7 +38,7 @@ export class LoginStorageDelegate {
     };
   }
 
-  promptToSavePassword(aBrowser, aLogin, dismissed = false) {
+  promptToSavePassword153(aBrowser, aLogin, dismissed = false) {
     const prompt = new lazy.GeckoViewPrompter(aBrowser.documentGlobal);
     prompt.asyncShowPrompt(
       this._createMessage({ dismissed }, [
@@ -65,7 +65,7 @@ export class LoginStorageDelegate {
     };
   }
 
-  promptToChangePassword(
+  promptToChangePassword153(
     aBrowser,
     aOldLogin,
     aNewLogin,
@@ -108,8 +108,67 @@ export class LoginStorageDelegate {
     };
   }
 
-  promptToChangePasswordWithUsernames(aBrowser, aLogins, aNewLogin) {
-    this.promptToChangePassword(aBrowser, null /* oldLogin */, aNewLogin);
+  promptToChangePasswordWithUsernames153(aBrowser, aLogins, aNewLogin) {
+    this.promptToChangePassword153(aBrowser, null /* oldLogin */, aNewLogin);
+  }
+
+  // nsILoginManagerPrompter (52)
+
+  _browser52 = null;
+  _opener52 = null;
+
+  init(aWindow) {
+    this._browser52 = null;
+    this._opener52 = null;
+    if (aWindow && !aWindow.isChromeWindow) {
+      this._browser52 = aWindow.browsingContext?.top.embedderElement ?? null;
+    }
+  }
+
+  get browser() {
+    return this._browser52;
+  }
+
+  set browser(aBrowser) {
+    this._browser52 = aBrowser;
+  }
+
+  get opener() {
+    return this._opener52;
+  }
+
+  set opener(aOpener) {
+    this._opener52 = aOpener;
+  }
+
+  _browserForPrompt52() {
+    if (!this._browser52) {
+      throw Components.Exception(
+        "The prompter has no browser to show the prompt on",
+        Cr.NS_ERROR_NOT_AVAILABLE
+      );
+    }
+    return this._browser52;
+  }
+
+  promptToSavePassword(aLogin) {
+    this.promptToSavePassword153(this._browserForPrompt52(), aLogin);
+  }
+
+  promptToChangePassword(aOldLogin, aNewLogin) {
+    this.promptToChangePassword153(
+      this._browserForPrompt52(),
+      aOldLogin,
+      aNewLogin
+    );
+  }
+
+  promptToChangePasswordWithUsernames(aLogins, _count, aNewLogin) {
+    this.promptToChangePasswordWithUsernames153(
+      this._browserForPrompt52(),
+      aLogins,
+      aNewLogin
+    );
   }
 }
 
@@ -118,4 +177,5 @@ LoginStorageDelegate.prototype.classID = Components.ID(
 );
 LoginStorageDelegate.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsILoginManagerPrompter",
+  "nsILoginManagerPrompter153",
 ]);

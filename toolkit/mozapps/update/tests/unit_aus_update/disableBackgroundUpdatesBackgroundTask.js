@@ -33,11 +33,11 @@ add_task(async function disableBackgroundUpdatesBackgroundTask() {
   gResponseBody = getRemoteUpdatesXMLString(updateString);
 
   let { updates } = await waitForUpdateCheck(true);
-  let bestUpdate = await gAUS.selectUpdate(updates);
-  let result = await gAUS.downloadUpdate(bestUpdate, false);
+  let bestUpdate = await gAUS.selectUpdate153(updates);
+  let result = await gAUS.downloadUpdate153(bestUpdate, false);
   Assert.equal(
     result,
-    Ci.nsIApplicationUpdateService.DOWNLOAD_FAILURE_GENERIC,
+    Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_GENERIC,
     "Update should not download when disableBackgroundUpdates is specified " +
       "and we are in background task mode."
   );

@@ -335,7 +335,7 @@ export const ExperimentAPI = new (class {
     // TODO(bug 2066569): this should be more robust and cover more of this
     // function.
     const inShutdown = Services.startup.isInOrBeyondShutdownPhase(
-      Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+      Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
     );
 
     // If we're in shutdown, we should try to avoid doing as much as possible to

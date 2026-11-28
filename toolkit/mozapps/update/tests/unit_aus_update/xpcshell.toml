@@ -123,6 +123,8 @@ run-if = [
   "os == 'win'",
 ]
 
+["test_nsIApplicationUpdateService_52.js"]
+
 ["updateAutoPrefMigrate.js"]
 run-if = [
   "os == 'win'",

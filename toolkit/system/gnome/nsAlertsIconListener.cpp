@@ -120,7 +120,8 @@ static already_AddRefed<GdkPixbuf> GetPixbufFromImage(imgIContainer* aImage) {
 NS_IMPL_ISUPPORTS0(nsAlertsIconListener)
 
 nsAlertsIconListener::nsAlertsIconListener(
-    nsSystemAlertsService* aBackend, nsIAlertNotification* aAlertNotification,
+    nsSystemAlertsService* aBackend,
+    nsIAlertNotification153* aAlertNotification,
     const nsAString& aAlertName)
     : mAlertName(aAlertName),
       mBackend(aBackend),
@@ -321,7 +322,7 @@ nsresult nsAlertsIconListener::Close() {
   return NS_OK;
 }
 
-nsresult nsAlertsIconListener::InitAlert(nsIAlertNotification* aAlert,
+nsresult nsAlertsIconListener::InitAlert(nsIAlertNotification153* aAlert,
                                          nsIObserver* aAlertListener) {
   if (!libNotifyHandle) return NS_ERROR_FAILURE;
 

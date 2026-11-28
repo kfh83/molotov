@@ -36,7 +36,7 @@ add_task(async function aboutPrefs_backgroundCheck_multiUpdate() {
     },
     async () => {
       prepareToDownloadVersion(SECOND_UPDATE_VERSION);
-      await gAUS.checkForBackgroundUpdates();
+      await gAUS.checkForBackgroundUpdates153();
     },
     {
       panelId: "applying",

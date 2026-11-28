@@ -23,21 +23,21 @@ add_task(function test_setLoginSavingEnabled_getAllDisabledHosts() {
   Services.logins.setLoginSavingEnabled(origin3, false);
 
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     [origin1, origin2, origin3]
   );
 
   // Adding the same host twice should not result in an error.
   Services.logins.setLoginSavingEnabled(origin2, false);
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     [origin1, origin2, origin3]
   );
 
   // Removing a disabled host should work.
   Services.logins.setLoginSavingEnabled(origin2, true);
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     [origin1, origin3]
   );
 
@@ -45,7 +45,7 @@ add_task(function test_setLoginSavingEnabled_getAllDisabledHosts() {
   Services.logins.setLoginSavingEnabled(origin1, true);
   Services.logins.setLoginSavingEnabled(origin3, true);
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     []
   );
 });
@@ -89,7 +89,7 @@ add_task(function test_setLoginSavingEnabled_invalid_characters() {
 
   // Verify that no data was stored by the previous call.
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     []
   );
 });
@@ -121,7 +121,7 @@ add_task(function test_rememberSignons() {
 
   // The list of disabled hosts should be unaltered.
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     [origin1]
   );
 
@@ -135,7 +135,7 @@ add_task(function test_rememberSignons() {
 
   // The list of disabled hosts should have been changed.
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     [origin2]
   );
 
@@ -149,7 +149,7 @@ add_task(function test_rememberSignons() {
   // Clean up.
   Services.logins.setLoginSavingEnabled(origin2, true);
   LoginTestUtils.assertDisabledHostsEqual(
-    Services.logins.getAllDisabledHosts(),
+    Services.logins.getAllDisabledHosts153(),
     []
   );
 });
@@ -168,7 +168,7 @@ add_task(
     Assert.equal(Services.logins.getLoginSavingEnabled(origin), false);
     Assert.equal(Services.logins.getLoginSavingEnabled(encoding), false);
     LoginTestUtils.assertDisabledHostsEqual(
-      Services.logins.getAllDisabledHosts(),
+      Services.logins.getAllDisabledHosts153(),
       [origin]
     );
 
@@ -180,7 +180,7 @@ add_task(
     Assert.equal(Services.logins.getLoginSavingEnabled(origin), false);
     Assert.equal(Services.logins.getLoginSavingEnabled(encoding), false);
     LoginTestUtils.assertDisabledHostsEqual(
-      Services.logins.getAllDisabledHosts(),
+      Services.logins.getAllDisabledHosts153(),
       [origin]
     );
 
@@ -202,7 +202,7 @@ add_task(
     Assert.equal(Services.logins.getLoginSavingEnabled(origin), false);
     Assert.equal(Services.logins.getLoginSavingEnabled(encoding), false);
     LoginTestUtils.assertDisabledHostsEqual(
-      Services.logins.getAllDisabledHosts(),
+      Services.logins.getAllDisabledHosts153(),
       [encoding]
     );
 
@@ -214,7 +214,7 @@ add_task(
     Assert.equal(Services.logins.getLoginSavingEnabled(origin), false);
     Assert.equal(Services.logins.getLoginSavingEnabled(encoding), false);
     LoginTestUtils.assertDisabledHostsEqual(
-      Services.logins.getAllDisabledHosts(),
+      Services.logins.getAllDisabledHosts153(),
       [encoding]
     );
 

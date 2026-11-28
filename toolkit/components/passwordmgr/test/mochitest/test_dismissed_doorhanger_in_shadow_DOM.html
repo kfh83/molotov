@@ -18,7 +18,7 @@ add_setup(async () => {
   await readyPromise;
 
   // assert that there are no logins
-  const allLogins = await LoginManager.getAllLogins();
+  const allLogins = await LoginManager.getAllLogins153();
   is(allLogins.length, 0, "There are no logins");
 });
 

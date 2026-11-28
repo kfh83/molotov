@@ -320,7 +320,8 @@ static void ApplicationWillTerminate(bool aCallExit) {
 
   // Perform the steps which would normally happen after nsAppShell::Run, such
   // as `~ScopedXPCOMStartup`, as UIApplicationMain will never shutdown.
-  if (nsCOMPtr<nsIAppStartup> appStartup = components::AppStartup::Service()) {
+  if (nsCOMPtr<nsIAppStartup153> appStartup =
+          components::AppStartup::Service()) {
     // Ensure quit notifications have fired to start the shutdown process, and
     // notify listeners.
     bool userAllowedQuit;

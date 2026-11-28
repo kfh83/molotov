@@ -16,7 +16,7 @@ add_task(async function test_match() {
       `,
       {
         text,
-        matchBehavior: Ci.mozIPlacesAutoComplete.MATCH_ANYWHERE,
+        matchBehavior: Ci.mozIPlacesAutoComplete153.MATCH_ANYWHERE,
         searchBehavior: 643,
       }
     );

@@ -368,7 +368,7 @@ async function defaultProfile(profile) {
 }
 
 function openProfile(profile) {
-  Services.startup.createInstanceWithProfile(profile);
+  Services.startup.createInstanceWithProfile153(profile);
 }
 
 function restart(safeMode) {

@@ -6,6 +6,8 @@ MOCHITEST_CHROME_MANIFESTS += ["test/chrome/chrome.toml"]
 
 BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
 
+XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
+
 XPIDL_SOURCES += [
     "nsIAlertsService.idl",
 ]

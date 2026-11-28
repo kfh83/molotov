@@ -12,7 +12,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gPrompterService",
   "@mozilla.org/login-manager/prompter;1",
-  Ci.nsILoginManagerPrompter
+  Ci.nsILoginManagerPrompter153
 );
 
 /* eslint-disable block-scoped-var, no-var */
@@ -834,7 +834,7 @@ LoginManagerAuthPrompter.prototype = {
         this.log(`New login seen for origin: ${origin}.`);
 
         let promptBrowser = lazy.LoginHelper.getBrowserForPrompt(browser);
-        let savePrompt = lazy.gPrompterService.promptToSavePassword(
+        let savePrompt = lazy.gPrompterService.promptToSavePassword153(
           promptBrowser,
           newLogin
         );
@@ -843,7 +843,7 @@ LoginManagerAuthPrompter.prototype = {
         this.log(`Updating password for origin: ${origin}.`);
 
         let promptBrowser = lazy.LoginHelper.getBrowserForPrompt(browser);
-        let savePrompt = lazy.gPrompterService.promptToChangePassword(
+        let savePrompt = lazy.gPrompterService.promptToChangePassword153(
           promptBrowser,
           selectedLogin,
           newLogin

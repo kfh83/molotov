@@ -4,7 +4,7 @@
 "use strict";
 
 add_setup(async () => {
-  await Services.logins.initializationPromise;
+  await Services.logins.initializationPromise153;
 });
 
 add_task(async function test_vulnerable_password_methods() {

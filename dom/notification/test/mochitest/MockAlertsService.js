@@ -56,7 +56,7 @@ function mockServicesChromeScript() {
       }
     },
 
-    closeAlert(name) {
+    closeAlert153(name) {
       let alertNotification = activeNotifications[name];
       if (alertNotification) {
         if (alertNotification.listener) {
@@ -77,7 +77,10 @@ function mockServicesChromeScript() {
       return history;
     },
 
-    QueryInterface: ChromeUtils.generateQI(["nsIAlertsService"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsIAlertsService",
+      "nsIAlertsService153",
+    ]),
 
     createInstance(aOuter, iid) {
       return this.QueryInterface(iid);
@@ -103,14 +106,14 @@ function mockServicesChromeScript() {
       let { listener, cookie } = notification;
       listener.observe(null, "alertclickcallback", cookie);
       if (doClose) {
-        mockAlertsService.closeAlert(name);
+        mockAlertsService.closeAlert153(name);
       }
     }
   }
 
   function closeAllNotifications() {
     for (let alertName of Object.keys(activeNotifications)) {
-      mockAlertsService.closeAlert(alertName);
+      mockAlertsService.closeAlert153(alertName);
     }
   }
 
@@ -136,7 +139,7 @@ function mockServicesChromeScript() {
   );
 
   addMessageListener("mock-alert-service:close-notification", alertName =>
-    mockAlertsService.closeAlert(alertName)
+    mockAlertsService.closeAlert153(alertName)
   );
 
   addMessageListener("mock-alert-service:enable-autoclick", action => {

@@ -12,7 +12,7 @@ const Cc = SpecialPowers.Cc;
 const Ci = SpecialPowers.Ci;
 const AlertNotification = Components.Constructor(
   "@mozilla.org/alert-notification;1",
-  "nsIAlertNotification",
+  "nsIAlertNotification153",
   "initWithObject"
 );
 
@@ -79,7 +79,7 @@ add_task(async function test_require_interaction() {
 
   var alertService;
   try {
-    alertService = Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService);
+    alertService = Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService153);
     ok(true, "Alerts service is available.");
   } catch (ex) {
     todo(false, "Alerts service is not available.");
@@ -125,7 +125,7 @@ add_task(async function test_require_interaction() {
     createAlertListener("first"), "first");
   if (!xulAlertCreated) {
     ok(true, "Platform does not use XUL alerts.");
-    alertService.closeAlert("first");
+    alertService.closeAlert153("first");
     return;
   }
 
@@ -149,8 +149,8 @@ add_task(async function test_require_interaction() {
   xulAlertCreated = await promiseCreateXULAlert(alertService,
     createAlertListener("third replacement",
     function showCallback() {
-      alertService.closeAlert("second");
-      alertService.closeAlert("third");
+      alertService.closeAlert153("second");
+      alertService.closeAlert153("third");
     },
     function finishCallback() {
       // Check actual sequence of alert events compared to expected sequence.
@@ -164,7 +164,7 @@ add_task(async function test_require_interaction() {
 
   ok(!xulAlertCreated, "XUL alert should not be visible");
 
-  alertService.closeAlert("first");
+  alertService.closeAlert153("first");
 
   await testFinishPromise;
 });

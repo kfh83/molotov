@@ -11,7 +11,7 @@
 
 const ALERT_SERVICE = Cc["@mozilla.org/alerts-service;1"]
   .getService(Ci.nsIAlertsService)
-  .QueryInterface(Ci.nsIAlertsDoNotDisturb);
+  .QueryInterface(Ci.nsIAlertsDoNotDisturb153);
 
 const PAGE =
   "https://example.org/browser/browser/base/content/test/alerts/file_dom_notifications.html";

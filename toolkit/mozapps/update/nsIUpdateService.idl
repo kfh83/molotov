@@ -413,7 +413,7 @@ interface nsIApplicationUpdateServiceInternal : nsISupports
    * `nsIApplicationUpdateService`, but these versions do not ensure the update
    * system has been initialized before being called.
    */
-  Promise downloadUpdate(in nsIUpdate update);
+  Promise downloadUpdate(in nsIUpdate153 update);
   Promise stopDownload();
 };
 
@@ -424,6 +424,121 @@ interface nsIApplicationUpdateServiceInternal : nsISupports
  */
 [scriptable, uuid(1107d207-a263-403a-b268-05772ec10757)]
 interface nsIApplicationUpdateService : nsISupports
+{
+  /**
+   * Checks for available updates in the background using the listener provided
+   * by the application update service for background checks.
+   */
+  void checkForBackgroundUpdates();
+
+  /**
+   * The Update Checker used for background update checking.
+   */
+  readonly attribute nsIUpdateChecker backgroundChecker;
+
+  /**
+   * Selects the best update to install from a list of available updates.
+   * @param   updates
+   *          An array of updates that are available
+   * @param   updateCount
+   *          The length of the |updates| array
+   */
+  nsIUpdate selectUpdate([array, size_is(updateCount)] in nsIUpdate updates,
+                         in unsigned long updateCount);
+
+  /**
+   * Adds a listener that receives progress and state information about the
+   * update that is currently being downloaded, e.g. to update a user
+   * interface.
+   * @param   listener
+   *          An object implementing nsIRequestObserver and optionally
+   *          nsIProgressEventSink that is to be notified of state and
+   *          progress information as the update is downloaded.
+   */
+  void addDownloadListener(in nsIRequestObserver listener);
+
+  /**
+   * Removes a listener that is receiving progress and state information
+   * about the update that is currently being downloaded.
+   * @param   listener
+   *          The listener object to remove.
+   */
+  void removeDownloadListener(in nsIRequestObserver listener);
+
+  /**
+   *
+   */
+  AString downloadUpdate(in nsIUpdate update, in boolean background);
+
+  /**
+   * Apply the OS update which has been downloaded and staged as applied.
+   * @param   update 
+   *          The update has been downloaded and staged as applied.
+   * @throws  if the update object is not an OS update.
+   */
+  void applyOsUpdate(in nsIUpdate update);
+
+  /**
+   * Get the Active Updates directory
+   * @returns An nsIFile for the active updates directory.
+   */
+  nsIFile getUpdatesDirectory();
+
+  /**
+   * Pauses the active update download process
+   */
+  void pauseDownload();
+
+  /**
+   * Whether or not there is an download happening at the moment.
+   */
+  readonly attribute boolean isDownloading;
+
+  /**
+   * Whether or not the Update Service can check for updates. This is a function
+   * of whether or not application update is disabled by the application and the
+   * platform the application is running on.
+   */
+  readonly attribute boolean canCheckForUpdates;
+
+  /**
+   * Whether or not the installation requires elevation. Currently only
+   * implemented on OSX, returns false on other platforms.
+   */
+  readonly attribute boolean elevationRequired;
+
+  /**
+   * Whether or not the Update Service can download and install updates.
+   * On Windows, this is a function of whether or not the maintenance service
+   * is installed and enabled. On other systems, and as a fallback on Windows,
+   * this depends on whether the current user has write access to the install
+   * directory.
+   */
+  readonly attribute boolean canApplyUpdates;
+
+  /**
+   * Whether or not a different instance is handling updates of this
+   * installation.  This currently only ever returns true on Windows
+   * when 2 instances of an application are open. Only one of the instances
+   * will actually handle updates for the installation.
+   */
+  readonly attribute boolean isOtherInstanceHandlingUpdates;
+
+  /**
+   * Whether the Update Service is able to stage updates.
+   */
+  readonly attribute boolean canStageUpdates;
+};
+
+/**
+ * An interface describing a component which handles the job of processing
+ * an update after it's been downloaded.
+
+/**
+ * nsIApplicationUpdateService as later versions declare it.
+ */
+[scriptable, uuid(f4d3cb3d-9d1b-48d9-a689-9bcd8610458a)]
+interface nsIApplicationUpdateService153 : nsISupports
 {
   /**
    * Initializes the update system. It is typically not necessary to call this
@@ -444,7 +559,8 @@ interface nsIApplicationUpdateService : nsISupports
    *          not necessarily mean that the check will succeed or that an
    *          update will be downloaded.
    */
-  Promise checkForBackgroundUpdates();
+  [binaryname(CheckForBackgroundUpdates)]
+  Promise checkForBackgroundUpdates153();
 
   /**
    * Selects the best update to install from a list of available updates.
@@ -453,7 +569,8 @@ interface nsIApplicationUpdateService : nsISupports
    * @returns Promise<nsIUpdate>
    *          Resolves with the best update to install.
    */
-  Promise selectUpdate(in Array<nsIUpdate> updates);
+  [binaryname(SelectUpdate)]
+  Promise selectUpdate153(in Array<nsIUpdate153> updates);
 
   /**
    * Adds a listener that receives progress and state information about the
@@ -502,7 +619,8 @@ interface nsIApplicationUpdateService : nsISupports
    *          `DOWNLOAD_*` constants above indicating whether or not the
    *          download was started.
    */
-  Promise downloadUpdate(in nsIUpdate update);
+  [binaryname(DownloadUpdate)]
+  Promise downloadUpdate153(in nsIUpdate153 update);
 
   /**
    * This is the function called internally by the Application Update Service

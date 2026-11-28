@@ -32,7 +32,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gDownloadPlatform",
   "@mozilla.org/toolkit/download-platform;1",
-  Ci.mozIDownloadPlatform
+  Ci.mozIDownloadPlatform153
 );
 XPCOMUtils.defineLazyServiceGetter(
   lazy,
@@ -60,7 +60,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gApplicationReputationService",
   "@mozilla.org/reputationservice/application-reputation-service;1",
-  Ci.nsIApplicationReputationService
+  Ci.nsIApplicationReputationService153
 );
 
 Integration.downloads.defineESModuleGetter(
@@ -476,7 +476,7 @@ export var DownloadIntegration = {
       });
     }
     return new Promise(resolve => {
-      lazy.gApplicationReputationService.queryReputation(
+      lazy.gApplicationReputationService.queryReputation153(
         {
           sourceURI: lazy.NetUtil.newURI(aDownload.source.url),
           referrerInfo: aDownload.source.referrerInfo,
@@ -737,7 +737,7 @@ export var DownloadIntegration = {
       );
     }
 
-    await lazy.gDownloadPlatform.downloadDone(
+    await lazy.gDownloadPlatform.downloadDone153(
       lazy.NetUtil.newURI(aDownload.source.url),
       aReferrer,
       new lazy.FileUtils.File(aDownload.target.path),
@@ -1437,7 +1437,7 @@ var DownloadObserver = {
         // on the next session.
         if (
           Services.startup.isInOrBeyondShutdownPhase(
-            Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+            Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
           )
         ) {
           break;

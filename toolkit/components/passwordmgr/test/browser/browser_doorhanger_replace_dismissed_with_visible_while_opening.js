@@ -9,7 +9,7 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "prompterSvc",
   "@mozilla.org/login-manager/prompter;1",
-  Ci.nsILoginManagerPrompter
+  Ci.nsILoginManagerPrompter153
 );
 
 add_task(async function test_replaceDismissedWithVisibleWhileOpening() {
@@ -20,7 +20,7 @@ add_task(async function test_replaceDismissedWithVisibleWhileOpening() {
     },
     async function load(browser) {
       info("Show a dismissed save doorhanger");
-      prompterSvc.promptToSavePassword(
+      prompterSvc.promptToSavePassword153(
         browser,
         LoginTestUtils.testData.formLogin({}),
         true,
@@ -38,7 +38,7 @@ add_task(async function test_replaceDismissedWithVisibleWhileOpening() {
       info(
         "Replace the doorhanger with a non-dismissed one immediately after clicking to open"
       );
-      prompterSvc.promptToSavePassword(
+      prompterSvc.promptToSavePassword153(
         browser,
         LoginTestUtils.testData.formLogin({}),
         true,

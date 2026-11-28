@@ -33,7 +33,7 @@ add_task(async function test_logins_decrypt_failure() {
   resetPrimaryPassword();
 
   // These functions don't see the non-decryptable entries anymore.
-  let savedLogins = await Services.logins.getAllLogins();
+  let savedLogins = await Services.logins.getAllLogins153();
   Assert.equal(savedLogins.length, 0, "getAllLogins length");
   const result = await Services.logins.searchLoginsAsync({});
   Assert.equal(result.length, 0);
@@ -56,7 +56,7 @@ add_task(async function test_logins_decrypt_failure() {
   await Services.logins.addLogins(logins);
   await LoginTestUtils.checkLogins(logins);
   Assert.equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     logins.length,
     "getAllLogins length"
   );
@@ -82,7 +82,7 @@ add_task(async function test_logins_decrypt_failure() {
   for (let loginInfo of TestData.loginList()) {
     await Services.logins.removeLoginAsync(loginInfo);
   }
-  Assert.equal((await Services.logins.getAllLogins()).length, 0);
+  Assert.equal((await Services.logins.getAllLogins153()).length, 0);
   Assert.equal(
     await Services.logins.countLoginsAsync("", "", ""),
     logins.length
@@ -90,7 +90,7 @@ add_task(async function test_logins_decrypt_failure() {
 
   // Removing all logins removes the non-decryptable entries also.
   await Services.logins.removeAllUserFacingLoginsAsync();
-  Assert.equal((await Services.logins.getAllLogins()).length, 0);
+  Assert.equal((await Services.logins.getAllLogins153()).length, 0);
   Assert.equal(await Services.logins.countLoginsAsync("", "", ""), 0);
 });
 

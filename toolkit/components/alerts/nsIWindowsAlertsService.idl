@@ -6,7 +6,7 @@
 #include "nsIFile.idl"
 
 [scriptable, uuid(a46c385b-a45c-4b48-ab7c-aaed1252bb83)]
-interface nsIWindowsAlertNotification : nsIAlertNotification
+interface nsIWindowsAlertNotification : nsIAlertNotification153
 {
   /**
    * Image placements corresponding to placements in Windows Toast
@@ -42,7 +42,7 @@ interface nsIWindowsAlertNotification : nsIAlertNotification
 };
 
 [scriptable, uuid(e01c8066-fb4b-4304-b9c9-ab6ed4a8322c)]
-interface nsIWindowsAlertsService : nsIAlertsService
+interface nsIWindowsAlertsService : nsIAlertsService153
 {
   /**
    * If callbacks for the given Windows-specific tag string will be handled by

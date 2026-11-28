@@ -49,7 +49,7 @@ async function run_test() {
   // bug 470244 and until this is fixed this will not test the value for
   // detailsURL when it isn't specified in the update xml.
 
-  let bestUpdate = await gAUS.selectUpdate(checkResult.updates);
+  let bestUpdate = await gAUS.selectUpdate153(checkResult.updates);
   bestUpdate.QueryInterface(Ci.nsIWritablePropertyBag);
   Assert.equal(
     bestUpdate.type,
@@ -296,7 +296,7 @@ async function run_test() {
   updates += getRemoteUpdateString(updateProps, patches);
   gResponseBody = getRemoteUpdatesXMLString(updates);
   checkResult = await waitForUpdateCheck(true, { updateCount: 2 });
-  bestUpdate = await gAUS.selectUpdate(checkResult.updates);
+  bestUpdate = await gAUS.selectUpdate153(checkResult.updates);
   Assert.ok(!bestUpdate, "there shouldn't be an update available");
 
   debugDump(
@@ -310,7 +310,7 @@ async function run_test() {
   updates = getRemoteUpdateString(updateProps, patches);
   gResponseBody = getRemoteUpdatesXMLString(updates);
   checkResult = await waitForUpdateCheck(true, { updateCount: 1 });
-  bestUpdate = await gAUS.selectUpdate(checkResult.updates);
+  bestUpdate = await gAUS.selectUpdate153(checkResult.updates);
   Assert.ok(!!bestUpdate, "there should be one update available");
   Assert.equal(
     bestUpdate.appVersion,

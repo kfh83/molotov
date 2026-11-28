@@ -494,7 +494,7 @@ export class PasswordValidator extends CollectionValidator {
   }
 
   async getClientItems() {
-    let logins = await Services.logins.getAllLogins();
+    let logins = await Services.logins.getAllLogins153();
     let syncHosts = Utils.getSyncCredentialsHosts();
     let result = logins
       .map(l => l.QueryInterface(Ci.nsILoginMetaInfo))

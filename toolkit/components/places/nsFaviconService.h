@@ -15,6 +15,7 @@
 #include "nsIFaviconService.h"
 #include "nsServiceManagerUtils.h"
 #include "nsString.h"
+#include "nsTHashMap.h"
 #include "nsTHashtable.h"
 #include "nsToolkitCompsCID.h"
 #include "nsURIHashKey.h"
@@ -27,7 +28,8 @@ extern const uint16_t gFaviconSizes[7];
 // forward class definitions
 class mozIStorageStatementCallback;
 
-class nsFaviconService final : public nsIFaviconService {
+class nsFaviconService final : public nsIFaviconService,
+                               public nsIFaviconService153 {
  public:
   nsFaviconService();
 
@@ -112,7 +114,11 @@ class nsFaviconService final : public nsIFaviconService {
                                   const int64_t aLastInsertedId);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIFAVICONSERVICE
+  NS_DECL_NSIFAVICONSERVICE153
+  // nsIFaviconService (52-only members)
+  NS_IMETHOD AddFailedFavicon(nsIURI* aFaviconURI) override;
+  NS_IMETHOD RemoveFailedFavicon(nsIURI* aFaviconURI) override;
+  NS_IMETHOD IsFailedFavicon(nsIURI* aFaviconURI, bool* _retval) override;
 
  private:
   imgITools153* GetImgTools() {
@@ -138,6 +144,9 @@ class nsFaviconService final : public nsIFaviconService {
    */
   nsCOMPtr<nsIURI> mDefaultIcon;
   uint16_t mDefaultIconURIPreferredSize;
+
+  uint32_t mFailedFaviconSerial;
+  nsTHashMap<nsCStringHashKey, uint32_t> mFailedFavicons;
 };
 
 #endif  // nsFaviconService_h_

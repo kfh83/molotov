@@ -111,7 +111,7 @@ export var AboutHomeStartupCache = {
 
     if (
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
       )
     ) {
       // Stay not initted, such that using us will reject or be a no-op.

@@ -239,7 +239,7 @@ export class UrlbarProviderInputHistory extends UrlbarProvider {
       {
         parent: lazy.PlacesUtils.tagsFolderId,
         search_string: queryContext.lowerCaseSearchString,
-        matchBehavior: Ci.mozIPlacesAutoComplete.MATCH_ANYWHERE,
+        matchBehavior: Ci.mozIPlacesAutoComplete153.MATCH_ANYWHERE,
         searchBehavior: lazy.UrlbarPrefs.get("defaultBehavior"),
         userContextId:
           lazy.UrlbarProviderOpenTabs.getUserContextIdForOpenPagesTable(

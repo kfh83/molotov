@@ -4624,9 +4624,9 @@ async function waitForUpdateCheck(aSuccess, aExpectedValues = {}) {
  *          onStopRequest occurs and returns the arguments from onStopRequest.
  */
 async function waitForUpdateDownload(aUpdates, aExpectedStatus) {
-  let bestUpdate = await gAUS.selectUpdate(aUpdates);
-  let result = await gAUS.downloadUpdate(bestUpdate);
-  if (result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS) {
+  let bestUpdate = await gAUS.selectUpdate153(aUpdates);
+  let result = await gAUS.downloadUpdate153(bestUpdate);
+  if (result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS) {
     do_throw("nsIApplicationUpdateService:downloadUpdate returned " + result);
   }
   return new Promise(resolve =>
@@ -5524,7 +5524,7 @@ class DownloadHeadersTest {
   async #downloadUpdate() {
     let downloadFinishedPromise = waitForEvent("update-downloaded");
 
-    let updateCheckStarted = await gAUS.checkForBackgroundUpdates();
+    let updateCheckStarted = await gAUS.checkForBackgroundUpdates153();
     Assert.ok(updateCheckStarted, "Update check should have started");
 
     await downloadFinishedPromise;
@@ -5840,7 +5840,7 @@ const EXIT_CODE = ${JSON.stringify(TestUpdateMutexCrossProcess.EXIT_CODE)};
  *           expectedDownloadStartResult
  *             This function asserts that `AUS.downloadUpdate` return the
  *             expected value. Defaults to
- *             `Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS`. If a different
+ *             `Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS`. If a different
  *             value is specified, later checks that the download completed
  *             properly will be skipped.
  *           incrementalDownloadErrorType
@@ -5865,7 +5865,7 @@ async function downloadUpdate({
   expectDownloadRestriction,
   expectedCheckResult,
   expectedDownloadResult = Cr.NS_OK,
-  expectedDownloadStartResult = Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS,
+  expectedDownloadStartResult = Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS,
   incrementalDownloadErrorType = 3,
   onDownloadStartCallback,
   slowDownload,
@@ -5885,7 +5885,7 @@ async function downloadUpdate({
     });
   } else if (
     expectedDownloadStartResult ==
-    Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS
+    Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS
   ) {
     downloadFinishedPromise = new Promise(resolve =>
       gAUS.addDownloadListener({
@@ -5939,7 +5939,7 @@ async function downloadUpdate({
 
   let update;
   if (checkWithAUS) {
-    const updateCheckStarted = await gAUS.checkForBackgroundUpdates();
+    const updateCheckStarted = await gAUS.checkForBackgroundUpdates153();
     Assert.ok(updateCheckStarted, "Update check should have started");
   } else {
     const patches = getRemotePatchString({});
@@ -5952,9 +5952,9 @@ async function downloadUpdate({
     gIncrementalDownloadErrorType = incrementalDownloadErrorType;
     gIncrementalDownloadCancelOk =
       expectedDownloadStartResult !=
-      Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS;
+      Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS;
 
-    update = await gAUS.selectUpdate(updates);
+    update = await gAUS.selectUpdate153(updates);
   }
 
   if (!appUpdateAuto) {
@@ -5974,13 +5974,13 @@ async function downloadUpdate({
   // `downloadUpdate` is what we call in `UpdateListener` to signal that the
   // user has given permission to update.
   if (!checkWithAUS || !appUpdateAuto) {
-    const result = await gAUS.downloadUpdate(update);
+    const result = await gAUS.downloadUpdate153(update);
     Assert.equal(
       result,
       expectedDownloadStartResult,
       "nsIApplicationUpdateService:downloadUpdate status should be correct"
     );
-    if (result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS) {
+    if (result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS) {
       return;
     }
   }

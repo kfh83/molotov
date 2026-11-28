@@ -13,7 +13,7 @@
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
-class nsIAlertNotification;
+class nsIAlertNotification153;
 class nsICancelable;
 class nsSystemAlertsService;
 
@@ -24,10 +24,11 @@ class nsAlertsIconListener : public nsISupports {
   NS_DECL_ISUPPORTS
 
   nsAlertsIconListener(nsSystemAlertsService* aBackend,
-                       nsIAlertNotification* aAlertNotification,
+                       nsIAlertNotification153* aAlertNotification,
                        const nsAString& aAlertName);
 
-  nsresult InitAlert(nsIAlertNotification* aAlert, nsIObserver* aAlertListener);
+  nsresult InitAlert(nsIAlertNotification153* aAlert,
+                     nsIObserver* aAlertListener);
   nsresult Close();
 
   void SendCallback();
@@ -77,7 +78,7 @@ class nsAlertsIconListener : public nsISupports {
   nsString mAlertName;
 
   RefPtr<nsSystemAlertsService> mBackend;
-  nsCOMPtr<nsIAlertNotification> mAlertNotification;
+  nsCOMPtr<nsIAlertNotification153> mAlertNotification;
 
   bool mAlertHasAction = false;
   bool mAlertIsSilent = false;

@@ -41,9 +41,9 @@ async function commonInit(testDependsOnDeprecatedLogin) {
   assert.ok(pwmgr != null, "Access LoginManager");
 
   // Check that initial state has no logins
-  var logins = await pwmgr.getAllLogins();
+  var logins = await pwmgr.getAllLogins153();
   assert.equal(logins.length, 0, "Not expecting logins to be present");
-  var disabledHosts = pwmgr.getAllDisabledHosts();
+  var disabledHosts = pwmgr.getAllDisabledHosts153();
   if (disabledHosts.length) {
     assert.ok(false, "Warning: wasn't expecting disabled hosts to be present.");
     for (var host of disabledHosts) {
@@ -69,18 +69,18 @@ async function commonInit(testDependsOnDeprecatedLogin) {
   }
 
   // Last sanity check
-  logins = await pwmgr.getAllLogins();
+  logins = await pwmgr.getAllLogins153();
   assert.equal(
     logins.length,
     testDependsOnDeprecatedLogin ? 1 : 0,
     "Checking for successful init login"
   );
-  disabledHosts = pwmgr.getAllDisabledHosts();
+  disabledHosts = pwmgr.getAllDisabledHosts153();
   assert.equal(disabledHosts.length, 0, "Checking for no disabled hosts");
 }
 
 async function dumpLogins() {
-  let logins = await Services.logins.getAllLogins();
+  let logins = await Services.logins.getAllLogins153();
   assert.ok(true, "----- dumpLogins: have " + logins.length + " logins. -----");
   for (var i = 0; i < logins.length; i++) {
     dumpLogin("login #" + i + " --- ", logins[i]);

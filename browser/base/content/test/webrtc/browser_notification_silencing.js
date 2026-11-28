@@ -38,7 +38,7 @@ async function testNotificationSilencing(aBrowser) {
 
   let alertsService = Cc["@mozilla.org/alerts-service;1"]
     .getService(Ci.nsIAlertsService)
-    .QueryInterface(Ci.nsIAlertsDoNotDisturb);
+    .QueryInterface(Ci.nsIAlertsDoNotDisturb153);
   Assert.ok(alertsService, "Alerts Service implements nsIAlertsDoNotDisturb");
   Assert.ok(
     !alertsService.suppressForScreenSharing,

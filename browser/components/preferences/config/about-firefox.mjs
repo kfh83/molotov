@@ -79,7 +79,7 @@ const UpdatesHelpers = {
     // We don't want to see an idle state just because the updater hasn't
     // initialized yet.
     await aus.init();
-    if (aus.currentState == Ci.nsIApplicationUpdateService.STATE_IDLE) {
+    if (aus.currentState == Ci.nsIApplicationUpdateService153.STATE_IDLE) {
       return;
     }
 

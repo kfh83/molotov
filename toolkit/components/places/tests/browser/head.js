@@ -22,7 +22,7 @@ async function clearHistoryAndHistoryCache() {
   await PlacesUtils.history.clear();
   // Clear HistoryRestiction cache as well.
   Cc["@mozilla.org/browser/history;1"]
-    .getService(Ci.mozIAsyncHistory)
+    .getService(Ci.mozIAsyncHistory153)
     .clearCache();
 }
 

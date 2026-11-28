@@ -574,7 +574,7 @@ add_task(async function test_addLogin_badDates() {
       Services.logins.addLoginAsync(loginInfo),
       /invalid date properties/
     );
-    Assert.equal((await Services.logins.getAllLogins()).length, 0);
+    Assert.equal((await Services.logins.getAllLogins153()).length, 0);
   }
 
   await LoginTestUtils.checkLogins([]);

@@ -7,6 +7,7 @@
 
 #include "nsICommandLineRunner.h"
 #include "nsCOMPtr.h"
+#include "nsIDOMWindow.h"
 #include "nsISupportsImpl.h"
 #include "nsString.h"
 #include "nsTArray.h"
@@ -16,7 +17,8 @@ class nsICommandLineValidator;
 class nsIDOMWindow;
 class nsIFile;
 
-class nsCommandLine final : public nsICommandLineRunner {
+class nsCommandLine final : public nsICommandLineRunner,
+                            public nsICommandLineRunner153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICOMMANDLINE
@@ -47,6 +49,7 @@ class nsCommandLine final : public nsICommandLineRunner {
   uint32_t mState;
   nsCOMPtr<nsIFile> mWorkingDir;
   bool mPreventDefault;
+  nsCOMPtr<nsIDOMWindow> mWindowContext;
 };
 
 #endif

@@ -4,7 +4,15 @@
 
 #include "nsISupports.idl"
 
+[scriptable, uuid(9f9bc42e-54f4-11e6-9aed-4b1429ac0ba0)]
+interface mozIMozIntl : nsISupports
+{
+  [implicit_jscontext] void addGetCalendarInfo(in jsval intlObject);
+};
+
 /**
+ * The later (Firefox 153) declaration of mozIMozIntl.
+ *
  * This is a set of APIs that are of general usefulness for user interface
  * internationalization.
  *
@@ -33,8 +41,8 @@
  * current application locale by default, and fetching OS regional preferences
  * for date time format.
  */
-[scriptable, uuid(7f63279a-1a29-4ae6-9e7a-dc9684a23530)]
-interface mozIMozIntl : nsISupports
+[scriptable, uuid(430e2268-ed3b-4efd-8a6d-b911124a456d)]
+interface mozIMozIntl153 : nsISupports
 {
   jsval getCalendarInfo([optional] in jsval locales);
 

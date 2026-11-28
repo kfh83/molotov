@@ -845,7 +845,7 @@ function manageLoginsInParent() {
     });
 
     addMessageListener("getLogins", async () => {
-      const logins = await Services.logins.getAllLogins();
+      const logins = await Services.logins.getAllLogins153();
       return logins.map(
         ({
           origin,
@@ -1021,7 +1021,7 @@ SimpleTest.registerCleanupFunction(() => {
     // Remove all logins and disabled hosts
     await Services.logins.removeAllUserFacingLoginsAsync();
 
-    let disabledHosts = Services.logins.getAllDisabledHosts();
+    let disabledHosts = Services.logins.getAllDisabledHosts153();
     disabledHosts.forEach(host =>
       Services.logins.setLoginSavingEnabled(host, true)
     );

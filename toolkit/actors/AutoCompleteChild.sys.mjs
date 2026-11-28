@@ -13,7 +13,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const gFormFillController = Cc[
   "@mozilla.org/satchel/form-fill-controller;1"
-].getService(Ci.nsIFormFillController);
+].getService(Ci.nsIFormFillController153);
 
 export class AutoCompleteChild extends JSWindowActorChild {
   constructor() {
@@ -30,8 +30,8 @@ export class AutoCompleteChild extends JSWindowActorChild {
 
         let controller = Cc[
           "@mozilla.org/autocomplete/controller;1"
-        ].getService(Ci.nsIAutoCompleteController);
-        controller.handleEnter(message.data.isPopupSelection);
+        ].getService(Ci.nsIAutoCompleteController153);
+        controller.handleEnter153(message.data.isPopupSelection);
         break;
       }
 
@@ -330,4 +330,5 @@ export class AutoCompleteChild extends JSWindowActorChild {
 
 AutoCompleteChild.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIAutoCompletePopup",
+  "nsIAutoCompletePopup153",
 ]);

@@ -12,8 +12,12 @@ NS_IMPL_RELEASE(nsSystemAlertsService)
 NS_INTERFACE_MAP_BEGIN(nsSystemAlertsService)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIAlertsService)
   NS_INTERFACE_MAP_ENTRY(nsIAlertsService)
+  NS_INTERFACE_MAP_ENTRY(nsIAlertsService153)
   NS_INTERFACE_MAP_ENTRY(nsIAlertsDoNotDisturb)
+  NS_INTERFACE_MAP_ENTRY(nsIAlertsDoNotDisturb153)
 NS_INTERFACE_MAP_END
+
+NS_IMPL_NSIALERTSSERVICE52_ADAPTERS(nsSystemAlertsService)
 
 nsSystemAlertsService::nsSystemAlertsService() = default;
 
@@ -21,16 +25,19 @@ nsSystemAlertsService::~nsSystemAlertsService() = default;
 
 nsresult nsSystemAlertsService::Init() { return NS_OK; }
 
-NS_IMETHODIMP nsSystemAlertsService::ShowAlert(nsIAlertNotification* aAlert,
-                                               nsIObserver* aAlertListener) {
-  NS_ENSURE_ARG(aAlert);
+NS_IMETHODIMP nsSystemAlertsService::ShowAlert(
+    nsIAlertNotification* aAlertNotification, nsIObserver* aAlertListener) {
+  NS_ENSURE_ARG(aAlertNotification);
+  nsCOMPtr<nsIAlertNotification153> alert =
+      do_QueryInterface(aAlertNotification);
+  NS_ENSURE_TRUE(alert, NS_ERROR_NO_INTERFACE);
 
   nsAutoString alertName;
-  nsresult rv = aAlert->GetName(alertName);
+  nsresult rv = alert->GetName(alertName);
   NS_ENSURE_SUCCESS(rv, rv);
 
   RefPtr<nsAlertsIconListener> alertListener =
-      new nsAlertsIconListener(this, aAlert, alertName);
+      new nsAlertsIconListener(this, alert, alertName);
   if (!alertListener) return NS_ERROR_OUT_OF_MEMORY;
 
   if (mSuppressForScreenSharing) {
@@ -39,7 +46,7 @@ NS_IMETHODIMP nsSystemAlertsService::ShowAlert(nsIAlertNotification* aAlert,
   }
 
   AddListener(alertName, alertListener);
-  return alertListener->InitAlert(aAlert, aAlertListener);
+  return alertListener->InitAlert(alert, aAlertListener);
 }
 
 NS_IMETHODIMP nsSystemAlertsService::CloseAlert(const nsAString& aAlertName,

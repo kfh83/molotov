@@ -41,7 +41,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "prompterSvc",
   "@mozilla.org/login-manager/prompter;1",
-  Ci.nsILoginManagerPrompter
+  Ci.nsILoginManagerPrompter153
 );
 
 ChromeUtils.defineLazyGetter(lazy, "log", () => {
@@ -1112,7 +1112,7 @@ export class LoginManagerParent extends JSWindowActorParent {
     const prompter = this._getPrompter(browser);
 
     if (!canMatchExistingLogin) {
-      await prompter.promptToChangePasswordWithUsernames(
+      await prompter.promptToChangePasswordWithUsernames153(
         promptBrowser,
         logins,
         formLogin
@@ -1126,7 +1126,7 @@ export class LoginManagerParent extends JSWindowActorParent {
       // Change password if needed.
       if (existingLogin.password != formLogin.password) {
         lazy.log("Passwords differ, prompting to change.");
-        prompter.promptToChangePassword(
+        prompter.promptToChangePassword153(
           promptBrowser,
           existingLogin,
           formLogin,
@@ -1138,7 +1138,7 @@ export class LoginManagerParent extends JSWindowActorParent {
         );
       } else if (!existingLogin.username && formLogin.username) {
         lazy.log("Empty username update, prompting to change.");
-        prompter.promptToChangePassword(
+        prompter.promptToChangePassword153(
           promptBrowser,
           existingLogin,
           formLogin,
@@ -1156,7 +1156,7 @@ export class LoginManagerParent extends JSWindowActorParent {
     }
 
     // Prompt user to save login (via dialog or notification bar)
-    prompter.promptToSavePassword(
+    prompter.promptToSavePassword153(
       promptBrowser,
       formLogin,
       dismissedPrompt,
@@ -1463,7 +1463,7 @@ export class LoginManagerParent extends JSWindowActorParent {
         lazy.log(
           `promptToChangePassword with autoSavedStorageGUID: ${autoSavedStorageGUID}`
         );
-        prompter.promptToChangePassword(
+        prompter.promptToChangePassword153(
           promptBrowser,
           existingLogin,
           formLogin,
@@ -1475,7 +1475,7 @@ export class LoginManagerParent extends JSWindowActorParent {
         );
       } else if (!existingLogin.username && formLogin.username) {
         lazy.log("Empty username update, prompting to change.");
-        prompter.promptToChangePassword(
+        prompter.promptToChangePassword153(
           promptBrowser,
           existingLogin,
           formLogin,
@@ -1497,7 +1497,7 @@ export class LoginManagerParent extends JSWindowActorParent {
           }`
         );
         if (notif && notif.dismissed) {
-          prompter.promptToChangePassword(
+          prompter.promptToChangePassword153(
             promptBrowser,
             existingLogin,
             formLogin,
@@ -1512,7 +1512,7 @@ export class LoginManagerParent extends JSWindowActorParent {
       return;
     }
     lazy.log("No matching login to save/update.");
-    prompter.promptToSavePassword(
+    prompter.promptToSavePassword153(
       promptBrowser,
       formLogin,
       true, // dismissed prompt

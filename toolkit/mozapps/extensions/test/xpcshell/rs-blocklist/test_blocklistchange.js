@@ -330,7 +330,7 @@ var InstallConfirm = {
     });
   },
 
-  QueryInterface: ChromeUtils.generateQI(["amIWebInstallPrompt"]),
+  QueryInterface: ChromeUtils.generateQI(["amIWebInstallPrompt153"]),
 };
 
 var InstallConfirmFactory = {

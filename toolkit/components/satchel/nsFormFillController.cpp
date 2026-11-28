@@ -8,6 +8,7 @@
 #include "mozilla/ErrorResult.h"
 #include "mozilla/EventListenerManager.h"
 #include "mozilla/TextControlElement.h"
+#include "mozilla/dom/BrowsingContext.h"
 #include "mozilla/dom/Document.h"
 #include "mozilla/dom/Element.h"
 #include "mozilla/dom/Event.h"  // for Event
@@ -28,6 +29,10 @@
 #include "nsString.h"
 #include "nsPIDOMWindow.h"
 #include "nsIAutoCompleteResult.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMElement.h"
+#include "nsIDOMEvent.h"
+#include "nsIDOMHTMLInputElement.h"
 #include "nsIContent.h"
 #include "nsInterfaceHashtable.h"
 #include "nsContentUtils.h"
@@ -49,18 +54,33 @@ using mozilla::LogLevel;
 static mozilla::LazyLogModule sLogger("satchel");
 
 NS_IMPL_CYCLE_COLLECTION(nsFormFillController, mController, mFocusedPopup,
-                         mLastListener, mFocusListeners, mFocusPendingPromise)
+                         mSearchPopup, mDocShells, mPopups, mLastListener,
+                         mFocusListeners, mFocusPendingPromise)
 
+#define NS_FORMFILLCONTROLLER_CID                    \
+  {0x895db6c7,                                       \
+   0xdbdf,                                           \
+   0x40ea,                                           \
+   {0x9f, 0x64, 0xb1, 0x75, 0x03, 0x32, 0x43, 0xdc}}
+
+NS_IMPL_CLASSINFO(nsFormFillController, nullptr, nsIClassInfo::SINGLETON,
+                  NS_FORMFILLCONTROLLER_CID)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsFormFillController)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIFormFillController)
   NS_INTERFACE_MAP_ENTRY(nsIFormFillController)
+  NS_INTERFACE_MAP_ENTRY(nsIFormFillController153)
   NS_INTERFACE_MAP_ENTRY(nsIAutoCompleteInput)
+  NS_INTERFACE_MAP_ENTRY(nsIAutoCompleteInput153)
   NS_INTERFACE_MAP_ENTRY(nsIAutoCompleteSearch)
   NS_INTERFACE_MAP_ENTRY(nsIFormFillCompleteObserver)
   NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsIMutationObserver)
+  NS_IMPL_QUERY_CLASSINFO(nsFormFillController)
 NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsFormFillController, nsIFormFillController,
+                            nsIFormFillController153, nsIAutoCompleteInput,
+                            nsIAutoCompleteInput153, nsIAutoCompleteSearch)
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsFormFillController)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsFormFillController)
@@ -254,7 +274,8 @@ nsFormFillController::MarkAsAutoCompletableField(Element* aElement) {
       MaybeStartControllingInput(aElement);
     } else {
       // See `MarkAsLoginManagerField` for why this is needed.
-      nsCOMPtr<nsIAutoCompleteController> controller = mController;
+      nsCOMPtr<nsIAutoCompleteController153> controller =
+          do_QueryInterface(mController);
       controller->ResetInternalState();
     }
   }
@@ -288,6 +309,62 @@ nsFormFillController::GetControlledElement(Element** aElement) {
   *aElement = mControlledElement;
   NS_IF_ADDREF(*aElement);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFormFillController::GetFocusedInput(nsIDOMHTMLInputElement** aInput) {
+  nsCOMPtr<nsIDOMHTMLInputElement> input;
+  if (mControlledElement) {
+    input = do_QueryInterface(mControlledElement);
+  }
+  input.forget(aInput);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFormFillController::AttachToBrowser(nsIDocShell* aDocShell,
+                                      nsIAutoCompletePopup* aPopup) {
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aDocShell);
+  NS_ENSURE_TRUE(docShell && aPopup, NS_ERROR_ILLEGAL_VALUE);
+
+  // The focus listeners are on every chrome event target already; inputs of
+  // this docShell and its descendants now show their results in aPopup.
+  mDocShells.AppendObject(docShell);
+  mPopups.AppendObject(aPopup);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFormFillController::DetachFromBrowser(nsIDocShell* aDocShell) {
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aDocShell);
+  int32_t index = GetIndexOfDocShell(docShell);
+  NS_ENSURE_TRUE(index >= 0, NS_ERROR_FAILURE);
+
+  mDocShells.RemoveObjectAt(index);
+  mPopups.RemoveObjectAt(index);
+  return NS_OK;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFormFillController::MarkAsLoginManagerField(nsIDOMHTMLInputElement* aInput) {
+  nsCOMPtr<nsINode> node = do_QueryInterface(aInput);
+  RefPtr<Element> element = Element::FromNodeOrNull(node);
+  NS_ENSURE_STATE(element);
+  return MarkAsAutoCompletableField(element);
+}
+
+int32_t nsFormFillController::GetIndexOfDocShell(nsIDocShell153* aDocShell) {
+  if (!aDocShell) {
+    return -1;
+  }
+  for (BrowsingContext* bc = aDocShell->GetBrowsingContext(); bc;
+       bc = bc->GetParent()) {
+    int32_t index = mDocShells.IndexOf(bc->GetDocShell());
+    if (index >= 0) {
+      return index;
+    }
+  }
+  return -1;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -340,8 +417,15 @@ nsFormFillController::SetPopupOpen(bool aPopupOpen) {
           ScrollFlags::ScrollOverflowHidden);
       // mFocusedPopup can be destroyed after ScrollContentIntoView, see bug
       // 420089
-      if (mFocusedPopup) {
-        mFocusedPopup->OpenAutocompletePopup(this, mControlledElement);
+      if (nsCOMPtr<nsIAutoCompletePopup> popup = mFocusedPopup) {
+        if (nsCOMPtr<nsIAutoCompletePopup153> popup153 =
+                do_QueryInterface(popup)) {
+          popup153->OpenAutocompletePopup(this, mControlledElement);
+        } else {
+          nsCOMPtr<nsIDOMElement> element =
+              do_QueryInterface(mControlledElement);
+          popup->OpenAutocompletePopup(this, element);
+        }
       }
     } else {
       mFocusedPopup->ClosePopup();
@@ -500,6 +584,34 @@ nsFormFillController::SetTextValue(const nsAString& aTextValue) {
 }
 
 NS_IMETHODIMP
+nsFormFillController::SetTextValueWithReason(const nsAString& aTextValue,
+                                             uint16_t aReason) {
+  return SetTextValue(aTextValue);
+}
+
+NS_IMETHODIMP
+nsFormFillController::GetShowCommentColumn(bool* aShowCommentColumn) {
+  *aShowCommentColumn = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFormFillController::SetShowCommentColumn(bool aShowCommentColumn) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsFormFillController::GetShowImageColumn(bool* aShowImageColumn) {
+  *aShowImageColumn = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFormFillController::SetShowImageColumn(bool aShowImageColumn) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
 nsFormFillController::GetSelectionStart(int32_t* aSelectionStart) {
   if (!mControlledElement) {
     return NS_ERROR_UNEXPECTED;
@@ -536,9 +648,32 @@ nsFormFillController::OnSearchBegin() { return NS_OK; }
 NS_IMETHODIMP
 nsFormFillController::OnSearchComplete() { return NS_OK; }
 
-NS_IMETHODIMP
+bool nsFormFillController::DispatchAutoCompleteEvent() {
+  RefPtr<Element> element = mControlledElement;
+  if (!element) {
+    return true;
+  }
+  RefPtr<Document> doc = element->OwnerDoc();
+  bool defaultActionEnabled = true;
+  nsContentUtils::DispatchTrustedEvent(doc, element, u"DOMAutoComplete"_ns,
+                                       CanBubble::eYes, Cancelable::eYes,
+                                       &defaultActionEnabled);
+  return defaultActionEnabled;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
 nsFormFillController::OnTextEntered(Event* aEvent) {
   NS_ENSURE_TRUE(mControlledElement, NS_OK);
+  DispatchAutoCompleteEvent();
+  return NS_OK;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFormFillController::OnTextEntered(nsIDOMEvent* aEvent, bool* aPrevent) {
+  NS_ENSURE_ARG(aPrevent);
+  *aPrevent = false;
+  NS_ENSURE_TRUE(mControlledElement, NS_OK);
+  *aPrevent = !DispatchAutoCompleteEvent();
   return NS_OK;
 }
 
@@ -575,9 +710,9 @@ nsFormFillController::GetNoRollupOnCaretMove(bool* aNoRollupOnCaretMove) {
 
 NS_IMETHODIMP
 nsFormFillController::GetNoRollupOnEmptySearch(bool* aNoRollupOnEmptySearch) {
-  if (mControlledElement && mFocusedPopup) {
-    return mFocusedPopup->GetNoRollupOnEmptySearch(mControlledElement,
-                                                   aNoRollupOnEmptySearch);
+  if (mControlledElement && mSearchPopup) {
+    return mSearchPopup->GetNoRollupOnEmptySearch(mControlledElement,
+                                                  aNoRollupOnEmptySearch);
   }
 
   *aNoRollupOnEmptySearch = false;
@@ -609,14 +744,14 @@ nsFormFillController::StartSearch(const nsAString& aSearchString,
 
   mLastListener = aListener;
 
-  if (mControlledElement && mFocusedPopup) {
+  if (mControlledElement && mSearchPopup) {
     if (mAutoCompleteInputs.Get(mControlledElement) ||
         HasBeenTypePassword(mControlledElement)) {
       MOZ_LOG(sLogger, LogLevel::Debug,
               ("StartSearch: formautofill or login field"));
 
-      return mFocusedPopup->StartSearch(aSearchString, mControlledElement,
-                                        this);
+      return mSearchPopup->StartSearch(aSearchString, mControlledElement,
+                                       this);
     }
   }
 
@@ -627,7 +762,8 @@ nsFormFillController::StartSearch(const nsAString& aSearchString,
     MaybeObserveDataListMutations();
   }
 
-  return mFocusedPopup->StartSearch(aSearchString, mControlledElement, this);
+  NS_ENSURE_STATE(mSearchPopup);
+  return mSearchPopup->StartSearch(aSearchString, mControlledElement, this);
 }
 
 void nsFormFillController::MaybeObserveDataListMutations() {
@@ -670,8 +806,8 @@ void nsFormFillController::RevalidateDataList() {
 
 NS_IMETHODIMP
 nsFormFillController::StopSearch() {
-  if (mFocusedPopup) {
-    mFocusedPopup->StopSearch();
+  if (mSearchPopup) {
+    mSearchPopup->StopSearch();
   }
 
   return NS_OK;
@@ -973,7 +1109,8 @@ nsresult nsFormFillController::KeyDown(Event* aEvent) {
   uint32_t k = keyEvent->KeyCode();
   switch (k) {
     case KeyboardEvent_Binding::DOM_VK_RETURN: {
-      nsCOMPtr<nsIAutoCompleteController> controller = mController;
+      nsCOMPtr<nsIAutoCompleteController153> controller =
+          do_QueryInterface(mController);
       controller->HandleEnter(false, aEvent, &cancel);
       if (nsFocusManager::GetFocusedElementStatic() != mControlledElement) {
         StopControllingInput();
@@ -1171,13 +1308,27 @@ void nsFormFillController::StartControllingInput(Element* aElement) {
     return;
   }
 
-  nsCOMPtr<nsIAutoCompletePopup> popup =
-      do_QueryActor("AutoComplete", aElement->OwnerDoc());
-  if (!popup) {
+  // A popup attached with 52's attachToBrowser shows the results; the
+  // AutoComplete actor runs the searches unless that popup can.
+  nsCOMPtr<nsIAutoCompletePopup> popup;
+  nsCOMPtr<nsIAutoCompletePopup153> searchPopup;
+  int32_t index = GetIndexOfDocShell(GetDocShellForInput(aElement));
+  if (index >= 0) {
+    popup = mPopups[index];
+    searchPopup = do_QueryInterface(popup);
+  }
+  if (!searchPopup) {
+    searchPopup = do_QueryActor("AutoComplete", aElement->OwnerDoc());
+    if (!popup) {
+      popup = do_QueryInterface(searchPopup);
+    }
+  }
+  if (!popup || !searchPopup) {
     return;
   }
 
   mFocusedPopup = std::move(popup);
+  mSearchPopup = std::move(searchPopup);
 
   aElement->AddMutationObserverUnlessExists(this);
   mControlledElement = aElement;
@@ -1230,6 +1381,7 @@ void nsFormFillController::StopControllingInput() {
     mFocusedPopup->ClosePopup();
   }
   mFocusedPopup = nullptr;
+  mSearchPopup = nullptr;
 }
 
 nsIDocShell153* nsFormFillController::GetDocShellForInput(Element* aElement) {

@@ -25,6 +25,8 @@
 
 class nsFormHistory;
 class nsINode;
+class nsIDOMEvent;
+class nsIDOMHTMLInputElement;
 
 namespace mozilla {
 class CancelableRunnable;
@@ -36,7 +38,9 @@ class Element;
 }  // namespace mozilla
 
 class nsFormFillController final : public nsIFormFillController,
+                                   public nsIFormFillController153,
                                    public nsIAutoCompleteInput,
+                                   public nsIAutoCompleteInput153,
                                    public nsIAutoCompleteSearch,
                                    public nsIFormFillCompleteObserver,
                                    public nsIDOMEventListener153,
@@ -44,13 +48,29 @@ class nsFormFillController final : public nsIFormFillController,
                                    public nsMultiMutationObserver {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSIFORMFILLCONTROLLER
+  NS_DECL_NSIFORMFILLCONTROLLER153
   NS_DECL_NSIAUTOCOMPLETESEARCH
-  NS_DECL_NSIAUTOCOMPLETEINPUT
+  NS_DECL_NSIAUTOCOMPLETEINPUT153
   NS_DECL_NSIFORMFILLCOMPLETEOBSERVER
   NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIMUTATIONOBSERVER
+
+  // nsIFormFillController (52)
+  NS_IMETHOD GetFocusedInput(nsIDOMHTMLInputElement** aFocusedInput) override;
+  NS_IMETHOD AttachToBrowser(nsIDocShell* aDocShell,
+                             nsIAutoCompletePopup* aPopup) override;
+  NS_IMETHOD DetachFromBrowser(nsIDocShell* aDocShell) override;
+  NS_IMETHOD MarkAsLoginManagerField(nsIDOMHTMLInputElement* aInput) override;
+
+  // nsIAutoCompleteInput (52)
+  NS_IMETHOD GetShowCommentColumn(bool* aShowCommentColumn) override;
+  NS_IMETHOD SetShowCommentColumn(bool aShowCommentColumn) override;
+  NS_IMETHOD GetShowImageColumn(bool* aShowImageColumn) override;
+  NS_IMETHOD SetShowImageColumn(bool aShowImageColumn) override;
+  NS_IMETHOD SetTextValueWithReason(const nsAString& aTextValue,
+                                    uint16_t aReason) override;
+  NS_IMETHOD OnTextEntered(nsIDOMEvent* aEvent, bool* _retval) override;
 
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsFormFillController,
                                            nsIFormFillController)
@@ -102,6 +122,14 @@ class nsFormFillController final : public nsIFormFillController,
 
   inline nsIDocShell153* GetDocShellForInput(mozilla::dom::Element* aInput);
 
+  // Index in mDocShells of aDocShell or its nearest ancestor attached by 52's
+  // attachToBrowser, or -1.
+  int32_t GetIndexOfDocShell(nsIDocShell153* aDocShell);
+
+  // Fires 52's trusted DOMAutoComplete event at the controlled element;
+  // returns false if it was canceled.
+  MOZ_CAN_RUN_SCRIPT bool DispatchAutoCompleteEvent();
+
   void MaybeRemoveMutationObserver(nsINode* aNode);
 
   void RemoveForDocument(mozilla::dom::Document* aDoc);
@@ -120,7 +148,16 @@ class nsFormFillController final : public nsIFormFillController,
   // mListNode is a <datalist> element which, is set, has the form fill
   // controller as a mutation observer for it.
   nsINode* mListNode;
+  // The popup showing the results: a 52 popup attached with attachToBrowser,
+  // or the AutoComplete actor.
   nsCOMPtr<nsIAutoCompletePopup> mFocusedPopup;
+  // The popup that runs the searches: mFocusedPopup if it implements
+  // nsIAutoCompletePopup153, else the AutoComplete actor.
+  nsCOMPtr<nsIAutoCompletePopup153> mSearchPopup;
+
+  // docShells and popups attached with 52's attachToBrowser.
+  nsCOMArray<nsIDocShell153> mDocShells;
+  nsCOMArray<nsIAutoCompletePopup> mPopups;
 
   // The observer passed to StartSearch. It will be notified when the search
   // is complete or the data from a datalist changes.

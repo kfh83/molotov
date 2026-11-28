@@ -289,7 +289,10 @@ export function CaptivePortalDetector() {
 
 CaptivePortalDetector.prototype = {
   classID: kCAPTIVEPORTALDETECTOR_CID,
-  QueryInterface: ChromeUtils.generateQI(["nsICaptivePortalDetector"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsICaptivePortalDetector",
+    "nsICaptivePortalDetector153",
+  ]),
 
   // nsICaptivePortalDetector
   checkCaptivePortal: function checkCaptivePortal(aInterfaceName, aCallback) {

@@ -58,8 +58,10 @@ export async function quit(flags = [], safeMode = false, isWindowless = false) {
   let mode = 0;
   if (flags.length) {
     for (let k of flags) {
-      if (!(k in Ci.nsIAppStartup)) {
-        throw new TypeError(lazy.pprint`Expected ${k} in ${Ci.nsIAppStartup}`);
+      if (!(k in Ci.nsIAppStartup153)) {
+        throw new TypeError(
+          lazy.pprint`Expected ${k} in ${Ci.nsIAppStartup153}`
+        );
       }
 
       if (quits.includes(k)) {
@@ -69,7 +71,7 @@ export async function quit(flags = [], safeMode = false, isWindowless = false) {
         quitSeen = k;
       }
 
-      mode |= Ci.nsIAppStartup[k];
+      mode |= Ci.nsIAppStartup153[k];
     }
   }
 
@@ -99,7 +101,7 @@ export async function quit(flags = [], safeMode = false, isWindowless = false) {
   if (safeMode) {
     Services.startup.restartInSafeMode(mode);
   } else {
-    Services.startup.quit(mode);
+    Services.startup.quit153(mode);
   }
 
   return {

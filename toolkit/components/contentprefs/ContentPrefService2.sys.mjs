@@ -1341,7 +1341,7 @@ ContentPrefService2.prototype = {
   async _getConnection(aAttemptNum = 0) {
     if (
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWN
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWN
       )
     ) {
       throw new Error("Can't open content prefs, we're in shutdown.");

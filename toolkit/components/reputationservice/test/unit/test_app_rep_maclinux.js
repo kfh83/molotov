@@ -9,7 +9,7 @@ ChromeUtils.defineESModuleGetters(this, {
 
 const gAppRep = Cc[
   "@mozilla.org/reputationservice/application-reputation-service;1"
-].getService(Ci.nsIApplicationReputationService);
+].getService(Ci.nsIApplicationReputationService153);
 var gStillRunning = true;
 var gTables = {};
 var gHttpServer = null;
@@ -213,7 +213,7 @@ function promiseQueryReputation(query, expected) {
       check_telemetry(expected);
       resolve(true);
     }
-    gAppRep.queryReputation(query, onComplete);
+    gAppRep.queryReputation153(query, onComplete);
   });
 }
 
@@ -300,7 +300,7 @@ add_task(async function test_disabled() {
     signatureInfo: [],
   };
   await new Promise(resolve => {
-    gAppRep.queryReputation(query, function onComplete(aShouldBlock, aStatus) {
+    gAppRep.queryReputation153(query, function onComplete(aShouldBlock, aStatus) {
       // We should be getting NS_ERROR_NOT_AVAILABLE if the service is disabled
       Assert.equal(Cr.NS_ERROR_NOT_AVAILABLE, aStatus);
       Assert.ok(!aShouldBlock);
@@ -326,7 +326,7 @@ add_task(async function test_disabled_through_lists() {
     signatureInfo: [],
   };
   await new Promise(resolve => {
-    gAppRep.queryReputation(query, function onComplete(aShouldBlock, aStatus) {
+    gAppRep.queryReputation153(query, function onComplete(aShouldBlock, aStatus) {
       // We should be getting NS_ERROR_NOT_AVAILABLE if the service is disabled
       Assert.equal(Cr.NS_ERROR_NOT_AVAILABLE, aStatus);
       Assert.ok(!aShouldBlock);

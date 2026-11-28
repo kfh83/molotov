@@ -96,7 +96,7 @@ add_task(async function test() {
     });
     await processedPromise;
 
-    let logins = await Services.logins.getAllLogins();
+    let logins = await Services.logins.getAllLogins153();
 
     Assert.equal(logins.length, 1, "There should only be one login saved");
     Assert.equal(

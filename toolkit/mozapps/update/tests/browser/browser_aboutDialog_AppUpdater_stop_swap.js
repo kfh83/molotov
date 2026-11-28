@@ -36,7 +36,7 @@ add_task(async function aboutDialog_backgroundCheck_multiUpdate() {
     },
     async () => {
       prepareToDownloadVersion(SECOND_UPDATE_VERSION);
-      await gAUS.checkForBackgroundUpdates();
+      await gAUS.checkForBackgroundUpdates153();
     },
     {
       panelId: "applying",
@@ -49,7 +49,7 @@ add_task(async function aboutDialog_backgroundCheck_multiUpdate() {
     {
       panelId: "checkForUpdates",
       checkActiveUpdate: { state: STATE_PENDING },
-      expectedStateOverride: Ci.nsIApplicationUpdateService.STATE_STAGING,
+      expectedStateOverride: Ci.nsIApplicationUpdateService153.STATE_STAGING,
     },
   ]);
 
@@ -58,7 +58,7 @@ add_task(async function aboutDialog_backgroundCheck_multiUpdate() {
   // do not always seem to execute in reverse registration order.
   dump("Cleanup: Waiting for staging to finish.\n");
   await continueFileHandler(CONTINUE_STAGING);
-  if (gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_STAGING) {
+  if (gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_STAGING) {
     await gAUS.stateTransition;
   }
 });

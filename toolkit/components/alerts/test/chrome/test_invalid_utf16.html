@@ -9,7 +9,7 @@
   <script>
     const Cc = SpecialPowers.Cc;
     const Ci = SpecialPowers.Ci;
-    let notifier = Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService);;
+    let notifier = Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService153);;
     let notification = Cc["@mozilla.org/alert-notification;1"]
 
     function buildObserver(alertName) {
@@ -21,7 +21,7 @@
       function observe(aSubject, aTopic) {
         if (aTopic == "alertshow") {
           success = true;
-          notifier.closeAlert(alertName);
+          notifier.closeAlert153(alertName);
         } else if (aTopic == "alertfinished") {
           ok(true, "alertfinished");
           if (success) {
@@ -37,9 +37,9 @@
 
     function buildAlert(options) {
       let alert = notification.createInstance(
-        Ci.nsIAlertNotification
+        Ci.nsIAlertNotification153
       );
-      alert.init(
+      alert.init153(
         options.name,
         options.imageURL,
         options.title,

@@ -21,7 +21,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 XPCOMUtils.defineLazyServiceGetters(lazy, {
-  AlertsService: ["@mozilla.org/alerts-service;1", Ci.nsIAlertsService],
+  AlertsService: ["@mozilla.org/alerts-service;1", Ci.nsIAlertsService153],
 });
 
 export const ToastNotification = {
@@ -153,7 +153,7 @@ export const ToastNotification = {
       }
     } else {
       alert = Cc["@mozilla.org/alert-notification;1"].createInstance(
-        Ci.nsIAlertNotification
+        Ci.nsIAlertNotification153
       );
 
       if (imageData?.url) {
@@ -177,7 +177,7 @@ export const ToastNotification = {
     }
 
     let systemPrincipal = Services.scriptSecurityManager.getSystemPrincipal();
-    alert.init(
+    alert.init153(
       tag,
       null /* aImageURL */,
       title,

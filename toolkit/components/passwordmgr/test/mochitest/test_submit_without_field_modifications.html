@@ -40,7 +40,7 @@ async function setupWithOneLogin(pageUrl) {
   await setStoredLoginsAsync([origin, origin, null, "user1", "pass1"]);
 
   let chromeScript = runInParent(async function testSetup() {
-    let logins = await Services.logins.getAllLogins();
+    let logins = await Services.logins.getAllLogins153();
     for (let l of logins) {
       info("Got login: " + l.username + ", " + l.password);
     }

@@ -20,7 +20,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
 });
 XPCOMUtils.defineLazyServiceGetters(lazy, {
-  AlertsService: ["@mozilla.org/alerts-service;1", Ci.nsIAlertsService],
+  AlertsService: ["@mozilla.org/alerts-service;1", Ci.nsIAlertsService153],
 });
 ChromeUtils.defineLazyGetter(lazy, "log", () => {
   let { ConsoleAPI } = ChromeUtils.importESModule(
@@ -385,9 +385,9 @@ async function makeAlert(options) {
     lazy.log.error(`makeAlert image loading failed: ${e}`);
   }
 
-  let alert = winalert.QueryInterface(Ci.nsIAlertNotification);
+  let alert = winalert.QueryInterface(Ci.nsIAlertNotification153);
   let systemPrincipal = Services.scriptSecurityManager.getSystemPrincipal();
-  alert.init(
+  alert.init153(
     options.name,
     null /* aImageURL */,
     options.title,
@@ -509,7 +509,7 @@ function makeTimeout(alertName) {
     lazy.setTimeout(() => {
       lazy.log.warn(`Notification timed out after ${timeoutMs}ms`);
 
-      lazy.AlertsService.closeAlert(alertName);
+      lazy.AlertsService.closeAlert153(alertName);
 
       resolve({
         shown: kNotificationShown.shown,

@@ -16,11 +16,19 @@ interface nsIFindService : nsISupports
 
     attribute AString searchString;
     attribute AString replaceString;
-
+    
     attribute boolean findBackwards;
     attribute boolean wrapFind;
     attribute boolean entireWord;
     attribute boolean matchCase;
-    attribute boolean matchDiacritics;
 
+};
+
+/**
+ * The later (Firefox 153) declaration of nsIFindService.
+ */
+[scriptable, uuid(a37419c7-c853-48fa-b2c7-f60e6bc590ee)]
+interface nsIFindService153 : nsIFindService
+{
+    attribute boolean matchDiacritics;
 };

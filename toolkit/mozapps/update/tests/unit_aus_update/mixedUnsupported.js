@@ -33,7 +33,7 @@ async function run_test() {
   gResponseBody = getRemoteUpdatesXMLString(update1 + update2);
 
   let checkResult = await waitForUpdateCheck(true, { updateCount: 2 });
-  let bestUpdate = await gAUS.selectUpdate(checkResult.updates);
+  let bestUpdate = await gAUS.selectUpdate153(checkResult.updates);
   bestUpdate.QueryInterface(Ci.nsIWritablePropertyBag);
   Assert.equal(
     bestUpdate.unsupported,

@@ -243,7 +243,7 @@
     }
 
     onPopupClick(aEvent) {
-      this.input.controller.handleEnter(true, aEvent);
+      this.input.controller.handleEnter153(true, aEvent);
     }
 
     onSearchBegin() {
@@ -638,7 +638,7 @@
 
   MozPopupElement.implementCustomInterface(
     MozElements.MozAutocompleteRichlistboxPopup,
-    [Ci.nsIAutoCompletePopup]
+    [Ci.nsIAutoCompletePopup, Ci.nsIAutoCompletePopup153]
   );
 
   customElements.define(

@@ -15,7 +15,10 @@ export function LoginManagerCrypto_SDR() {
 
 LoginManagerCrypto_SDR.prototype = {
   classID: Components.ID("{dc6c2976-0f73-4f1f-b9ff-3d72b4e28309}"),
-  QueryInterface: ChromeUtils.generateQI(["nsILoginManagerCrypto"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsILoginManagerCrypto",
+    "nsILoginManagerCrypto153",
+  ]),
 
   __decoderRing: null, // nsSecretDecoderRing service
   get _decoderRing() {

@@ -889,6 +889,8 @@ export const LoginHelper = {
           case "origin":
           case "httpRealm":
           case "formActionOrigin":
+          case "hostname":
+          case "formSubmitURL":
           case "username":
           case "password":
           case "usernameField":
@@ -1779,7 +1781,7 @@ export const LoginHelper = {
 
   async getAllUserFacingLogins() {
     try {
-      let logins = await Services.logins.getAllLogins();
+      let logins = await Services.logins.getAllLogins153();
       return logins.filter(this.isUserFacingLogin);
     } catch (e) {
       if (e.result == Cr.NS_ERROR_ABORT) {

@@ -901,7 +901,7 @@ FxAccountsInternal.prototype = {
       // instantiated if shutdown already started.
       if (
         !Services.startup.isInOrBeyondShutdownPhase(
-          Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+          Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
         )
       ) {
         this._commands = new lazy.FxAccountsCommands(this);

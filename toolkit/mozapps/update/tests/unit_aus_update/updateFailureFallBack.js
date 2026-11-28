@@ -50,7 +50,7 @@ add_task(async function updateFailureTest() {
   );
   Assert.equal(
     gAUS.currentState,
-    Ci.nsIApplicationUpdateService.STATE_IDLE,
+    Ci.nsIApplicationUpdateService153.STATE_IDLE,
     "AUS.currentState should be idle as we expect handleFallbackToCompleteUpdate() to be called"
   );
 
@@ -71,7 +71,7 @@ function verifyUpdateStates(update, expectedStateAndStatus) {
   );
   Assert.equal(
     gAUS.currentState,
-    Ci.nsIApplicationUpdateService.STATE_PENDING,
+    Ci.nsIApplicationUpdateService153.STATE_PENDING,
     "AUS.currentState should be pending as set in handleUpdateFailure"
   );
 }

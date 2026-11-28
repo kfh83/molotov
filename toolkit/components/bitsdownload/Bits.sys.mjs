@@ -639,7 +639,7 @@ async function servicePromise(errorAction, observer, actionFn) {
       Services &&
       Services.startup &&
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
       )
     ) {
       let error = new BitsError(

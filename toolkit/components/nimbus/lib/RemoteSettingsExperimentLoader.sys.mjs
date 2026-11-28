@@ -298,7 +298,7 @@ export class RemoteSettingsExperimentLoader {
 
       if (
         Services.startup.isInOrBeyondShutdownPhase(
-          Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+          Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
         )
       ) {
         lazy.log.debug(
@@ -387,7 +387,7 @@ export class RemoteSettingsExperimentLoader {
         DOMException.isInstance(e) &&
         e.name === "AbortError" &&
         Services.startup.isInOrBeyondShutdownPhase(
-          Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+          Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
         )
       ) {
         throw new ShutdownStartedError();
@@ -420,7 +420,7 @@ export class RemoteSettingsExperimentLoader {
       this._updating ||
       !this._enabled ||
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
       )
     ) {
       return;
@@ -457,7 +457,7 @@ export class RemoteSettingsExperimentLoader {
         error,
         trigger,
         during_shutdown: Services.startup.isInOrBeyondShutdownPhase(
-          Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+          Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
         ),
       });
 
@@ -1147,7 +1147,7 @@ export class RemoteSettingsExperimentLoader {
   #throwDuringShutdown() {
     if (
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
       )
     ) {
       throw new ShutdownStartedError();

@@ -1886,7 +1886,7 @@ NS_IMETHODIMP nsExternalAppHandler::OnStartRequest(nsIRequest* request) {
         dummyFileName.Append(".");
       }
       ext.ReplaceChar(KNOWN_PATH_SEPARATORS FILE_ILLEGAL_CHARACTERS, '_');
-      nsCOMPtr<nsIApplicationReputationService> appRep =
+      nsCOMPtr<nsIApplicationReputationService153> appRep =
           components::ApplicationReputation::Service();
       appRep->IsBinary(dummyFileName + ext, &alwaysAsk);
     }

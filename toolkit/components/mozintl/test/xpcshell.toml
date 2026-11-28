@@ -1,6 +1,8 @@
 [DEFAULT]
 head = ""
 
+["test_mozIMozIntl_52.js"]
+
 ["test_mozintl.js"]
 
 ["test_mozintl_getLocaleDisplayNames.js"]

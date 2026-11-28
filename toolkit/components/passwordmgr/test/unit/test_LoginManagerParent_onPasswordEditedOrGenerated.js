@@ -29,12 +29,12 @@ function stubPrompter() {
   let fakePromptToChangePassword = sinon.stub();
   sinon.stub(LMP, "_getPrompter").callsFake(() => {
     return {
-      promptToSavePassword: fakePromptToSavePassword,
-      promptToChangePassword: fakePromptToChangePassword,
+      promptToSavePassword153: fakePromptToSavePassword,
+      promptToChangePassword153: fakePromptToChangePassword,
     };
   });
-  LMP._getPrompter().promptToSavePassword();
-  LMP._getPrompter().promptToChangePassword();
+  LMP._getPrompter().promptToSavePassword153();
+  LMP._getPrompter().promptToChangePassword153();
   Assert.ok(LMP._getPrompter.calledTwice, "Checking _getPrompter stub");
   Assert.ok(
     fakePromptToSavePassword.calledOnce,
@@ -175,7 +175,7 @@ async function startTestConditions(contextId) {
     "Empty cache to start"
   );
   equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     0,
     "Should have no saved logins at the start of the test"
   );
@@ -219,7 +219,7 @@ add_task(async function test_onPasswordEditedOrGenerated_generatedPassword() {
   );
 
   equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     0,
     "Should have no saved logins at the start of the test"
   );
@@ -289,7 +289,7 @@ add_task(async function test_onPasswordEditedOrGenerated_generatedPassword() {
   expected.password = newPassword;
   Assert.ok(login.equals(expected), "Check updated login");
   equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     1,
     "Should have 1 saved login still"
   );
@@ -323,7 +323,7 @@ add_task(async function test_onPasswordEditedOrGenerated_generatedPassword() {
   expected.password = newerPassword;
   Assert.ok(login.equals(expected), "Check updated login");
   equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     1,
     "Should have 1 saved login still"
   );
@@ -351,7 +351,7 @@ add_task(
     );
 
     equal(
-      (await Services.logins.getAllLogins()).length,
+      (await Services.logins.getAllLogins153()).length,
       0,
       "Should have no saved logins at the start of the test"
     );
@@ -454,7 +454,7 @@ add_task(async function test_addUsernameBeforeAutoSaveEdit() {
   );
 
   equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     0,
     "Should have no saved logins at the start of the test"
   );
@@ -530,7 +530,7 @@ add_task(async function test_addUsernameBeforeAutoSaveEdit() {
     "Generated password cache should remain cleared"
   );
 
-  let storedLogins = await Services.logins.getAllLogins();
+  let storedLogins = await Services.logins.getAllLogins153();
   equal(storedLogins.length, 1, "Should have 1 saved login still");
   equal(
     storedLogins[0].password,
@@ -575,7 +575,7 @@ add_task(async function test_addUsernameBeforeAutoSaveEdit() {
     "Generated password cache should still be cleared"
   );
   equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     1,
     "Should have 1 saved login still"
   );
@@ -625,7 +625,7 @@ add_task(async function test_editUsernameOfFilledSavedLogin() {
   info("Adding initial login: " + JSON.stringify(login0Props));
   let savedLogin = await LoginTestUtils.addLogin(login0Props);
 
-  let logins = await Services.logins.getAllLogins();
+  let logins = await Services.logins.getAllLogins153();
   info("Saved initial login: " + JSON.stringify(logins[0]));
 
   equal(logins.length, 1, "Should have 1 saved login at the start of the test");
@@ -750,7 +750,7 @@ add_task(
       }
     );
     equal(
-      (await Services.logins.getAllLogins()).length,
+      (await Services.logins.getAllLogins153()).length,
       0,
       "Should have no saved logins since saving is disabled"
     );
@@ -780,7 +780,7 @@ add_task(
 
     info(
       "Saved initial login: " +
-        JSON.stringify(Services.logins.getAllLogins()[0])
+        JSON.stringify(Services.logins.getAllLogins153()[0])
     );
 
     let { generatedPassword: password1 } =
@@ -798,7 +798,7 @@ add_task(
         triggeredByFillingGenerated: true,
       }
     );
-    let logins = await Services.logins.getAllLogins();
+    let logins = await Services.logins.getAllLogins153();
     equal(
       logins.length,
       1,
@@ -840,7 +840,7 @@ add_task(
     Assert.ok(generatedPW.edited, "Cached edited boolean should be true");
     equal(generatedPW.storageGUID, null, "Should have no storageGUID");
     equal(generatedPW.value, newPassword, "Cached password should be updated");
-    logins = await Services.logins.getAllLogins();
+    logins = await Services.logins.getAllLogins153();
     assertLoginProperties(logins[0], login0Props);
     Assert.ok(logins[0].equals(expected), "Ensure no changes");
     equal(logins.length, 1, "Should have 1 saved login still");
@@ -868,7 +868,7 @@ add_task(
 
     info(
       "Saved initial login: " +
-        JSON.stringify(await Services.logins.getAllLogins()[0])
+        JSON.stringify(await Services.logins.getAllLogins153()[0])
     );
 
     let { generatedPassword: password1 } =
@@ -891,7 +891,7 @@ add_task(
         triggeredByFillingGenerated: true,
       }
     );
-    let logins = await Services.logins.getAllLogins();
+    let logins = await Services.logins.getAllLogins153();
     equal(
       logins.length,
       1,
@@ -954,7 +954,7 @@ add_task(
     Assert.ok(generatedPW.edited, "Cached edited boolean should be true");
     equal(generatedPW.storageGUID, null, "Should have no storageGUID");
     equal(generatedPW.value, newPassword, "Cached password should be updated");
-    logins = await Services.logins.getAllLogins();
+    logins = await Services.logins.getAllLogins153();
     assertLoginProperties(logins[0], login0Props);
     Assert.ok(logins[0].equals(expected), "Ensure no changes");
     equal(logins.length, 1, "Should have 1 saved login still");
@@ -997,7 +997,7 @@ add_task(
       }
     );
 
-    let savedLogins = await Services.logins.getAllLogins();
+    let savedLogins = await Services.logins.getAllLogins153();
     equal(
       savedLogins.length,
       2,
@@ -1060,7 +1060,7 @@ add_task(
       }
     );
 
-    let savedLogins = await Services.logins.getAllLogins();
+    let savedLogins = await Services.logins.getAllLogins153();
     equal(
       savedLogins.length,
       2,

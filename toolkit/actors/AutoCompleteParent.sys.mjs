@@ -63,7 +63,9 @@ var AutoCompleteResultView = {
   // nsISupports
   QueryInterface: ChromeUtils.generateQI([
     "nsIAutoCompleteController",
+    "nsIAutoCompleteController153",
     "nsIAutoCompleteInput",
+    "nsIAutoCompleteInput153",
   ]),
 
   // Private variables
@@ -101,10 +103,15 @@ var AutoCompleteResultView = {
     return this.results[index].image;
   },
 
-  handleEnter(aIsPopupSelection) {
+  handleEnter153(aIsPopupSelection) {
     if (this.currentActor) {
       this.currentActor.handleEnter(aIsPopupSelection);
     }
+  },
+
+  // nsIAutoCompleteController (52)
+  handleEnter(aIsPopupSelection) {
+    this.handleEnter153(aIsPopupSelection);
   },
 
   stopSearch() {},

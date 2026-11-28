@@ -369,7 +369,7 @@ void PageIconProtocolHandler::GetStreams(nsIAsyncInputStream** inStream,
   nsCOMPtr<nsIAsyncOutputStream> pipeOut;
   NS_NewPipe2(getter_AddRefs(pipeIn), getter_AddRefs(pipeOut), true, true,
               kSegmentSize,
-              nsIFaviconService::MAX_FAVICON_BUFFER_SIZE / kSegmentSize);
+              nsIFaviconService153::MAX_FAVICON_BUFFER_SIZE / kSegmentSize);
 
   pipeIn.forget(inStream);
   pipeOut.forget(outStream);

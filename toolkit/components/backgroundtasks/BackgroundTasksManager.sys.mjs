@@ -275,7 +275,7 @@ export class BackgroundTasksManager {
       addMarker("BackgroundTasksManager:AfterAwaitRunBackgroundTask");
 
       lazy.log.info(`Invoking Services.startup.quit(..., ${exitCode})`);
-      Services.startup.quit(Ci.nsIAppStartup.eForceQuit, exitCode);
+      Services.startup.quit153(Ci.nsIAppStartup.eForceQuit, exitCode);
     }
 
     return exitCode;

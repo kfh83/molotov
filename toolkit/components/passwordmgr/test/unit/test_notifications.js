@@ -146,7 +146,7 @@ add_task(async function test_notifications() {
     Services.logins.setLoginSavingEnabled("http://site.com", false);
     Assert.equal(expectedNotification, null);
     LoginTestUtils.assertDisabledHostsEqual(
-      Services.logins.getAllDisabledHosts(),
+      Services.logins.getAllDisabledHosts153(),
       ["http://site.com"]
     );
 
@@ -159,7 +159,7 @@ add_task(async function test_notifications() {
     Services.logins.setLoginSavingEnabled("http://site.com", false);
     Assert.equal(expectedNotification, null);
     LoginTestUtils.assertDisabledHostsEqual(
-      Services.logins.getAllDisabledHosts(),
+      Services.logins.getAllDisabledHosts153(),
       ["http://site.com"]
     );
 
@@ -202,7 +202,7 @@ add_task(async function test_notifications_gated_by_isActive() {
   // share the same storage. We use a fresh instance to access _storage without
   // going through the XPCOM interface wrapper.
   const lm = new LoginManager();
-  await lm.initializationPromise;
+  await lm.initializationPromise153;
   const storage = lm._storage;
 
   const login1 = new LoginInfo(

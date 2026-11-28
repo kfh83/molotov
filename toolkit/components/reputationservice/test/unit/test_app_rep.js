@@ -8,7 +8,7 @@ const { NetUtil } = ChromeUtils.importESModule(
 
 const gAppRep = Cc[
   "@mozilla.org/reputationservice/application-reputation-service;1"
-].getService(Ci.nsIApplicationReputationService);
+].getService(Ci.nsIApplicationReputationService153);
 
 const ReferrerInfo = Components.Constructor(
   "@mozilla.org/referrer-info;1",
@@ -139,7 +139,7 @@ add_test(function test_nullSourceURI() {
   let expected = get_telemetry_snapshot();
   add_telemetry_count(expected.reason, InternalError, 1);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       // No source URI
       fileSize: 12,
@@ -157,7 +157,7 @@ add_test(function test_nullCallback() {
   let expected = get_telemetry_snapshot();
 
   try {
-    gAppRep.queryReputation(
+    gAppRep.queryReputation153(
       {
         sourceURI: createURI("http://example.com"),
         fileSize: 12,
@@ -241,7 +241,7 @@ add_test(function test_unlisted() {
   add_telemetry_count(expected.local, NO_LIST, 1);
   add_telemetry_count(expected.reason, NonBinaryFile, 1);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: exampleURI,
       fileSize: 12,
@@ -263,7 +263,7 @@ add_test(function test_non_uri() {
   // No listcount is incremented, since the sourceURI is not an nsIURL
   let source = NetUtil.newURI("data:application/octet-stream,ABC");
   Assert.equal(false, source instanceof Ci.nsIURL);
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: source,
       fileSize: 12,
@@ -284,7 +284,7 @@ add_test(function test_local_blacklist() {
   add_telemetry_count(expected.local, BLOCK_LIST, 1);
   add_telemetry_count(expected.reason, LocalBlocklist, 1);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: blocklistedURI,
       fileSize: 12,
@@ -321,7 +321,7 @@ add_test(async function test_referer_blacklist() {
       add_telemetry_count(expected.local, NO_LIST, 1);
       add_telemetry_count(expected.reason, LocalBlocklist, 1);
 
-      gAppRep.queryReputation(
+      gAppRep.queryReputation153(
         {
           sourceURI: exampleURI,
           referrerInfo: createReferrerInfo(blocklistedURI, referrerPolicy),
@@ -354,7 +354,7 @@ add_test(function test_blocklist_trumps_allowlist() {
   add_telemetry_count(expected.local, ALLOW_LIST, 1);
   add_telemetry_count(expected.reason, LocalBlocklist, 1);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: whitelistedURI,
       referrerInfo: createReferrerInfo(blocklistedURI),
@@ -405,7 +405,7 @@ add_test(function test_redirect_on_blocklist() {
   };
   badRedirects.appendElement(redirect3, false);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: whitelistedURI,
       referrerInfo: createReferrerInfo(exampleURI),
@@ -428,7 +428,7 @@ add_test(function test_whitelisted_source() {
   let expected = get_telemetry_snapshot();
   add_telemetry_count(expected.local, ALLOW_LIST, 1);
   add_telemetry_count(expected.reason, LocalWhitelist, 1);
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: whitelistedURI,
       suggestedFileName: binaryFile,
@@ -449,7 +449,7 @@ add_test(function test_whitelisted_non_binary_source() {
   let expected = get_telemetry_snapshot();
   add_telemetry_count(expected.local, NO_LIST, 1);
   add_telemetry_count(expected.reason, NonBinaryFile, 1);
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: whitelistedURI,
       suggestedFileName: nonBinaryFile,
@@ -470,7 +470,7 @@ add_test(function test_whitelisted_referrer() {
   add_telemetry_count(expected.local, NO_LIST, 2);
   add_telemetry_count(expected.reason, NonBinaryFile, 1);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: exampleURI,
       referrerInfo: createReferrerInfo(exampleURI),
@@ -509,7 +509,7 @@ add_test(function test_whitelisted_redirect() {
   };
   okayRedirects.appendElement(redirect2, false);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: exampleURI,
       redirects: okayRedirects,
@@ -549,7 +549,7 @@ add_test(function test_remote_lookup_protocolbuf() {
   // Insert null(\x00) in the middle of the hash to test we won't truncate it.
   let sha256Hash = "abc\x00" + "de".repeat(14);
 
-  gAppRep.queryReputation(
+  gAppRep.queryReputation153(
     {
       sourceURI: exampleURI,
       referrerInfo: createReferrerInfo(exampleReferrerURI),

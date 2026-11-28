@@ -516,14 +516,14 @@ function setup_crash_reporter_override_and_cleaner() {
   //   remove them, to prevent the xpcshell test runner from misinterpreting
   //   them as "CRASH" failures.
   let mockClassId = MockRegistrar.register("@mozilla.org/crashservice;1", {
-    addCrash(processType, crashType, id) {
+    addCrash153(processType, crashType, id) {
       // The files are ready to be removed now. We however postpone cleanup
       // until the end of the test, to minimize noise during the test, and to
       // ensure that the cleanup completes fully.
       crashIds.push(id);
       info(`Detected crash with dumpID: ${id} (total: ${crashIds.length})`);
     },
-    QueryInterface: ChromeUtils.generateQI(["nsICrashService"]),
+    QueryInterface: ChromeUtils.generateQI(["nsICrashService153"]),
   });
   registerCleanupFunction(async () => {
     MockRegistrar.unregister(mockClassId);

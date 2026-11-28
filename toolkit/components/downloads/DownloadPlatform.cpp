@@ -12,6 +12,7 @@
 #include "xpcpublic.h"
 
 #include "mozilla/dom/Promise.h"
+#include "mozilla/dom/ScriptSettings.h"
 #include "mozilla/Preferences.h"
 
 #define PREF_BDM_ADDTORECENTDOCS "browser.download.manager.addToRecentDocs"
@@ -38,7 +39,8 @@ using dom::Promise;
 
 DownloadPlatform* DownloadPlatform::gDownloadPlatformService = nullptr;
 
-NS_IMPL_ISUPPORTS(DownloadPlatform, mozIDownloadPlatform);
+NS_IMPL_ISUPPORTS(DownloadPlatform, mozIDownloadPlatform,
+                  mozIDownloadPlatform153);
 
 DownloadPlatform* DownloadPlatform::GetDownloadPlatform() {
   if (!gDownloadPlatformService) {
@@ -254,6 +256,41 @@ nsresult DownloadPlatform::DownloadDone(nsIURI* aSource, nsIURI* aReferrer,
   }
   promise.forget(aPromise);
   return rv;
+}
+
+nsresult DownloadPlatform::DownloadDone(nsIURI* aSource, nsIURI* aReferrer,
+                                        nsIFile* aTarget,
+                                        const nsACString& aContentType,
+                                        bool aIsPrivate) {
+  dom::AutoJSAPI jsapi;
+  if (NS_WARN_IF(!jsapi.Init(xpc::PrivilegedJunkScope()))) {
+    return NS_ERROR_FAILURE;
+  }
+  RefPtr<Promise> promise;
+  return DownloadDone(aSource, aReferrer, aTarget, aContentType, aIsPrivate,
+                      jsapi.cx(), getter_AddRefs(promise));
+}
+
+nsresult DownloadPlatform::MapUrlToZone(const nsAString& aURL,
+                                        uint32_t* aZone) {
+#ifdef XP_WIN
+  RefPtr<IInternetSecurityManager> inetSecMgr;
+  if (FAILED(CoCreateInstance(CLSID_InternetSecurityManager, NULL, CLSCTX_ALL,
+                              IID_IInternetSecurityManager,
+                              getter_AddRefs(inetSecMgr)))) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  DWORD zone;
+  if (inetSecMgr->MapUrlToZone(PromiseFlatString(aURL).get(), &zone, 0) !=
+      S_OK) {
+    return NS_ERROR_UNEXPECTED;
+  }
+  *aZone = zone;
+  return NS_OK;
+#else
+  return NS_ERROR_NOT_IMPLEMENTED;
+#endif
 }
 
 nsresult DownloadPlatform::MaybeWriteDownloadOriginInformation(

@@ -15,12 +15,65 @@
 #include "nsString.h"
 #include "nsITimer.h"
 
+class imgRequestProxy;
+
 namespace mozilla {
 
-class AlertNotification : public nsIAlertNotification {
+class AlertImageRequest final : public imgINotificationObserver,
+                                public nsICancelable,
+                                public nsITimerCallback,
+                                public nsINamed {
+ public:
+  NS_DECL_CYCLE_COLLECTING_ISUPPORTS
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(AlertImageRequest,
+                                           imgINotificationObserver)
+  NS_DECL_IMGINOTIFICATIONOBSERVER
+  NS_DECL_NSICANCELABLE
+  NS_DECL_NSITIMERCALLBACK
+  NS_DECL_NSINAMED
+
+  AlertImageRequest(nsIURI* aURI, nsIPrincipal* aPrincipal,
+                    bool aInPrivateBrowsing, uint32_t aTimeout,
+                    nsIAlertNotificationImageListener* aListener,
+                    nsISupports* aUserData);
+
+  nsresult Start();
+
+ private:
+  virtual ~AlertImageRequest();
+
+  nsresult NotifyMissing();
+  nsresult NotifyComplete();
+
+  nsCOMPtr<nsIURI> mURI;
+  nsCOMPtr<nsIPrincipal> mPrincipal;
+  bool mInPrivateBrowsing;
+  uint32_t mTimeout;
+  nsCOMPtr<nsIAlertNotificationImageListener> mListener;
+  nsCOMPtr<nsISupports> mUserData;
+  nsCOMPtr<nsITimer> mTimer;
+  RefPtr<imgRequestProxy> mRequest;
+};
+
+class AlertNotification : public nsIAlertNotification,
+                          public nsIAlertNotification153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIALERTNOTIFICATION
+  NS_DECL_NSIALERTNOTIFICATION153
+
+  // nsIAlertNotification (52) members whose signatures differ from the later
+  // ones; the others serve both interfaces.
+  NS_IMETHOD Init(const nsAString& aName, const nsAString& aImageURL,
+                  const nsAString& aTitle, const nsAString& aText,
+                  bool aTextClickable, const nsAString& aCookie,
+                  const nsAString& aDir, const nsAString& aLang,
+                  const nsAString& aData, nsIPrincipal52* aPrincipal,
+                  bool aInPrivateBrowsing, bool aRequireInteraction) override;
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aPrincipal) override;
+  NS_IMETHOD LoadImage(uint32_t aTimeout,
+                       nsIAlertNotificationImageListener* aListener,
+                       nsISupports* aUserData,
+                       nsICancelable** aRequest) override;
 
  protected:
   virtual ~AlertNotification() = default;

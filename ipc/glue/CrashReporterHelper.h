@@ -71,7 +71,7 @@ class CrashReporterHelper {
       NS_WARNING(nsPrintfCString("Shutting down due to %s process crash.",
                                  XRE_GetProcessTypeString())
                      .get());
-      nsCOMPtr<nsIAppStartup> appService =
+      nsCOMPtr<nsIAppStartup153> appService =
           do_GetService("@mozilla.org/toolkit/app-startup;1");
       if (appService) {
         bool userAllowedQuit = true;

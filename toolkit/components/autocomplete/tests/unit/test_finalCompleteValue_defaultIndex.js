@@ -25,7 +25,7 @@ add_test(function test_handleEnter() {
     Assert.equal(controller.getFinalCompleteValueAt(1), results[1][1]);
     Assert.equal(input.popup.selectedIndex, 0);
 
-    controller.handleEnter(false);
+    controller.handleEnter153(false);
     // Verify that the keyboard-selected thing got inserted,
     // and not the mouse selection:
     Assert.equal(controller.input.textValue, "https://www.mozilla.com");
@@ -48,7 +48,7 @@ add_test(function test_handleEnter_otherSelected() {
     Assert.equal(controller.getFinalCompleteValueAt(1), results[1][1]);
     Assert.equal(input.popup.selectedIndex, 1);
 
-    controller.handleEnter(false);
+    controller.handleEnter153(false);
     // Verify that the keyboard-selected thing got inserted,
     // and not the mouse selection:
     Assert.equal(controller.input.textValue, "https://www.mozilla.com");
@@ -71,7 +71,7 @@ add_test(function test_handleEnter_otherSelected_nocompleteselectedindex() {
       Assert.equal(controller.getFinalCompleteValueAt(1), results[1][1]);
       Assert.equal(input.popup.selectedIndex, 1);
 
-      controller.handleEnter(false);
+      controller.handleEnter153(false);
       // Verify that the keyboard-selected result is inserted, not the
       // defaultComplete.
       Assert.equal(controller.input.textValue, "http://www.gomozilla.org");

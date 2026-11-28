@@ -84,12 +84,12 @@ class MacOSNotificationInfo final : public nsISupports {
  public:
   NS_DECL_ISUPPORTS
   MacOSNotificationInfo(NSString* name,
-                        nsIAlertNotification* aAlertNotification,
+                        nsIAlertNotification153* aAlertNotification,
                         nsIObserver* observer, const nsAString& alertCookie,
                         bool privateBrowsing);
 
   NSString* mName;
-  nsCOMPtr<nsIAlertNotification> mAlertNotification;
+  nsCOMPtr<nsIAlertNotification153> mAlertNotification;
   nsCOMPtr<nsIObserver> mObserver;
   nsString mCookie;
   bool mPrivateBrowsing;
@@ -98,7 +98,7 @@ class MacOSNotificationInfo final : public nsISupports {
 NS_IMPL_ISUPPORTS0(MacOSNotificationInfo)
 
 MacOSNotificationInfo::MacOSNotificationInfo(
-    NSString* name, nsIAlertNotification* aAlertNotification,
+    NSString* name, nsIAlertNotification153* aAlertNotification,
     nsIObserver* observer, const nsAString& alertCookie, bool privateBrowsing) {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
 
@@ -149,7 +149,10 @@ MacOSNotificationCenter::~MacOSNotificationCenter() {
 }
 
 NS_IMPL_ISUPPORTS(MacOSNotificationCenter, nsIAlertsService,
-                  nsIAlertsDoNotDisturb)
+                  nsIAlertsService153, nsIAlertsDoNotDisturb,
+                  nsIAlertsDoNotDisturb153)
+
+NS_IMPL_NSIALERTSSERVICE52_ADAPTERS(MacOSNotificationCenter)
 
 nsresult MacOSNotificationCenter::Init() {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
@@ -161,11 +164,14 @@ nsresult MacOSNotificationCenter::Init() {
 }
 
 NS_IMETHODIMP
-MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlert,
+MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlertNotification,
                                    nsIObserver* aAlertListener) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
-  NS_ENSURE_ARG(aAlert);
+  NS_ENSURE_ARG(aAlertNotification);
+  nsCOMPtr<nsIAlertNotification153> alert =
+      do_QueryInterface(aAlertNotification);
+  NS_ENSURE_TRUE(alert, NS_ERROR_NO_INTERFACE);
 
   if (mSuppressForScreenSharing) {
     return NS_OK;
@@ -175,12 +181,12 @@ MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlert,
   NSUserNotification* notification = [[[unClass alloc] init] autorelease];
 
   nsAutoString title;
-  nsresult rv = aAlert->GetTitle(title);
+  nsresult rv = alert->GetTitle(title);
   NS_ENSURE_SUCCESS(rv, rv);
   notification.title = nsCocoaUtils::ToNSString(title);
 
   nsAutoString hostPort;
-  rv = aAlert->GetSource(hostPort);
+  rv = alert->GetSource(hostPort);
   NS_ENSURE_SUCCESS(rv, rv);
   nsCOMPtr<nsIStringBundle> bundle;
   nsCOMPtr<nsIStringBundleService> sbs =
@@ -197,18 +203,18 @@ MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlert,
   }
 
   nsAutoString text;
-  rv = aAlert->GetText(text);
+  rv = alert->GetText(text);
   NS_ENSURE_SUCCESS(rv, rv);
   notification.informativeText = nsCocoaUtils::ToNSString(text);
 
   bool isSilent;
-  aAlert->GetSilent(&isSilent);
+  alert->GetSilent(&isSilent);
   notification.soundName = isSilent ? nil : NSUserNotificationDefaultSoundName;
 
   NSMutableArray* additionalActions = [[NSMutableArray alloc] init];
 
   nsTArray<RefPtr<nsIAlertAction>> actions;
-  MOZ_TRY(aAlert->GetActions(actions));
+  MOZ_TRY(alert->GetActions(actions));
 
   for (const RefPtr<nsIAlertAction>& action : actions) {
     nsAutoString actionName;
@@ -230,7 +236,7 @@ MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlert,
   // If this is not an application/extension alert, show additional actions
   // dealing with permissions.
   bool isActionable;
-  if (bundle && NS_SUCCEEDED(aAlert->GetActionable(&isActionable)) &&
+  if (bundle && NS_SUCCEEDED(alert->GetActionable(&isActionable)) &&
       isActionable) {
     nsAutoString disableButtonTitle;
     if (!hostPort.IsEmpty()) {
@@ -262,7 +268,7 @@ MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlert,
   [additionalActions release];
 
   nsAutoString name;
-  rv = aAlert->GetName(name);
+  rv = alert->GetName(name);
   // Don't let an alert name be more than MAX_NOTIFICATION_NAME_LEN characters.
   // More than that shouldn't be necessary and userInfo (assigned to below) has
   // a length limit of 16k on MacOS 10.11. Exception thrown if limit exceeded.
@@ -280,11 +286,11 @@ MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlert,
                     forKeys:[NSArray arrayWithObjects:@"name", nil]];
 
   nsAutoString cookie;
-  rv = aAlert->GetCookie(cookie);
+  rv = alert->GetCookie(cookie);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<imgIContainer> image;
-  MOZ_TRY(aAlert->GetImage(getter_AddRefs(image)));
+  MOZ_TRY(alert->GetImage(getter_AddRefs(image)));
   if (image) {
     NSImage* cocoaImage = nil;
     // TODO: Pass pres context / ComputedStyle here to support context paint
@@ -298,11 +304,11 @@ MacOSNotificationCenter::ShowAlert(nsIAlertNotification* aAlert,
   }
 
   bool inPrivateBrowsing;
-  rv = aAlert->GetInPrivateBrowsing(&inPrivateBrowsing);
+  rv = alert->GetInPrivateBrowsing(&inPrivateBrowsing);
   NS_ENSURE_SUCCESS(rv, rv);
 
   MacOSNotificationInfo* macosni = new MacOSNotificationInfo(
-      alertName, aAlert, aAlertListener, cookie, inPrivateBrowsing);
+      alertName, alert, aAlertListener, cookie, inPrivateBrowsing);
 
   CloseAlertCocoaString(alertName);
   mActiveAlerts.AppendElement(macosni);

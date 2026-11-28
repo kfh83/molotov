@@ -173,7 +173,7 @@ export var TabCrashHandler = {
             "A content process crashed and MOZ_CRASHREPORTER_SHUTDOWN is " +
               "set, shutting down\n"
           );
-          Services.startup.quit(
+          Services.startup.quit153(
             Ci.nsIAppStartup.eForceQuit,
             EXIT_CODE_CONTENT_CRASHED
           );

@@ -18,7 +18,7 @@ nsFindService::nsFindService()
 
 nsFindService::~nsFindService() = default;
 
-NS_IMPL_ISUPPORTS(nsFindService, nsIFindService)
+NS_IMPL_ISUPPORTS(nsFindService, nsIFindService153, nsIFindService)
 
 NS_IMETHODIMP nsFindService::GetSearchString(nsAString& aSearchString) {
   aSearchString = mSearchString;

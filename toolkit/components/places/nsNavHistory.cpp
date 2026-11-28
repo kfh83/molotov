@@ -2041,8 +2041,8 @@ nsresult nsNavHistory::QueryToSelectClause(
   }
 
   // search terms
-  int32_t searchBehavior = mozIPlacesAutoComplete::BEHAVIOR_HISTORY |
-                           mozIPlacesAutoComplete::BEHAVIOR_BOOKMARK;
+  int32_t searchBehavior = mozIPlacesAutoComplete153::BEHAVIOR_HISTORY |
+                           mozIPlacesAutoComplete153::BEHAVIOR_BOOKMARK;
   if (!aQuery->SearchTerms().IsEmpty()) {
     // Re-use the autocomplete_match function.  Setting the behavior to match
     // history or typed history or bookmarks or open pages will match almost
@@ -2051,7 +2051,7 @@ nsresult nsNavHistory::QueryToSelectClause(
         .Param(":search_string")
         .Str(", h.url, page_title, tags, ")
         .Str(nsPrintfCString("1, 1, 1, 1, %d, %d",
-                             mozIPlacesAutoComplete::MATCH_ANYWHERE_UNMODIFIED,
+                             mozIPlacesAutoComplete153::MATCH_ANYWHERE_UNMODIFIED,
                              searchBehavior)
                  .get())
         .Str(", NULL)");

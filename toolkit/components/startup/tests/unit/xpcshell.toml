@@ -4,6 +4,8 @@ skip-if = [
   "os == 'android'",
 ]
 
+["test_nsIAppStartup_52.js"]
+
 ["test_startup_crash.js"]
 
 ["test_windowembed_52.js"]

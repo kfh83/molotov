@@ -275,7 +275,7 @@ appUpdater.prototype = {
    * which is presented after the download has been downloaded.
    */
   buttonRestartAfterDownload() {
-    if (AUS.currentState != Ci.nsIApplicationUpdateService.STATE_PENDING) {
+    if (AUS.currentState != Ci.nsIApplicationUpdateService153.STATE_PENDING) {
       return;
     }
 
@@ -304,7 +304,7 @@ appUpdater.prototype = {
     }
 
     if (
-      !Services.startup.quit(
+      !Services.startup.quit153(
         Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart
       )
     ) {

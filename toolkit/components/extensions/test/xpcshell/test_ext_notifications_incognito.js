@@ -10,11 +10,14 @@ const mockAlertsService = {
     listener.observe(null, "alertfinished", null);
   },
 
-  closeAlert() {
+  closeAlert153() {
     // This mock immediately close the alert on show, so this is empty.
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIAlertsService"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIAlertsService",
+    "nsIAlertsService153",
+  ]),
 
   createInstance(aOuter, iid) {
     return this.QueryInterface(iid);

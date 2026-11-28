@@ -13,7 +13,7 @@ ChromeUtils.defineESModuleGetters(ToolkitModules, {
 
 const AlertNotification = Components.Constructor(
   "@mozilla.org/alert-notification;1",
-  "nsIAlertNotification",
+  "nsIAlertNotification153",
   "initWithObject"
 );
 
@@ -36,9 +36,9 @@ Notification.prototype = {
   clear() {
     try {
       let svc = Cc["@mozilla.org/alerts-service;1"].getService(
-        Ci.nsIAlertsService
+        Ci.nsIAlertsService153
       );
-      svc.closeAlert(this.id);
+      svc.closeAlert153(this.id);
     } catch (e) {
       // This will fail if the OS doesn't support this function.
     }
@@ -77,7 +77,7 @@ Notification.prototype = {
 
     try {
       let svc = Cc["@mozilla.org/alerts-service;1"].getService(
-        Ci.nsIAlertsService
+        Ci.nsIAlertsService153
       );
       // Principal is not set because doing so reveals buttons to control
       // notification preferences, which are currently not implemented for

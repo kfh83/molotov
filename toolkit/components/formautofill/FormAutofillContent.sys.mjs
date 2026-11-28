@@ -16,7 +16,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const formFillController = Cc[
   "@mozilla.org/satchel/form-fill-controller;1"
-].getService(Ci.nsIFormFillController);
+].getService(Ci.nsIFormFillController153);
 
 /**
  * Handles content's interactions for the process.

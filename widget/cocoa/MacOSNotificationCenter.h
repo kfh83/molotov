@@ -6,6 +6,7 @@
 #define MacOSNotificationCenter_h
 
 #import <Foundation/Foundation.h>
+#include "nsAlertsUtils.h"
 #include "nsIAlertsService.h"
 #include "nsTArray.h"
 #include "mozilla/RefPtr.h"
@@ -22,11 +23,14 @@ namespace mozilla {
 class MacOSNotificationInfo;
 
 class MacOSNotificationCenter : public nsIAlertsService,
-                                public nsIAlertsDoNotDisturb {
+                                public nsIAlertsService153,
+                                public nsIAlertsDoNotDisturb,
+                                public nsIAlertsDoNotDisturb153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIALERTSSERVICE
-  NS_DECL_NSIALERTSDONOTDISTURB
+  NS_DECL_NSIALERTSSERVICE153
+  NS_DECL_NSIALERTSSERVICE52_ADAPTERS
+  NS_DECL_NSIALERTSDONOTDISTURB153
 
   MacOSNotificationCenter();
 

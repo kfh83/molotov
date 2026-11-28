@@ -61,8 +61,8 @@ async function runLockedOutTest({
     ? waitForEvent("update-error", "bad-perms")
     : Promise.resolve(true);
   const expectedDownloadStartResult = isLockedOut
-    ? Ci.nsIApplicationUpdateService.DOWNLOAD_FAILURE_CANNOT_WRITE_STATE
-    : Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS;
+    ? Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_CANNOT_WRITE_STATE
+    : Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS;
 
   await downloadUpdate({ expectedDownloadStartResult });
 

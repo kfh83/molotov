@@ -7905,7 +7905,7 @@ LayoutDeviceIntPoint nsCocoaWindow::GetNativeLockedPoint() {
       nsMenuUtilsX::GetHiddenWindowMenuBar();
   if (hiddenWindowMenuBar) {
     bool isTerminating = false;
-    nsCOMPtr<nsIAppStartup> appStartup(components::AppStartup::Service());
+    nsCOMPtr<nsIAppStartup153> appStartup(components::AppStartup::Service());
     if (appStartup) {
       appStartup->GetAttemptingQuit(&isTerminating);
     }

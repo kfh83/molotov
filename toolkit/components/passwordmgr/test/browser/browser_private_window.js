@@ -240,7 +240,7 @@ add_task(async function test_private_popup_notification_2() {
     }
   );
   Assert.equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     0,
     "No logins were saved"
   );
@@ -304,7 +304,7 @@ add_task(async function test_private_popup_notification_no_capture_pref_2b() {
     }
   );
   Assert.equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     0,
     "No logins were saved"
   );
@@ -318,7 +318,7 @@ add_task(async function test_normal_popup_notification_3() {
 
   await Services.logins.removeAllUserFacingLoginsAsync();
   await Services.logins.addLoginAsync(login);
-  let allLogins = await Services.logins.getAllLogins();
+  let allLogins = await Services.logins.getAllLogins153();
   // Sanity check the HTTP login exists.
   Assert.equal(allLogins.length, 1, "Should have the HTTP login");
   let timeLastUsed = allLogins[0].timeLastUsed;
@@ -357,7 +357,7 @@ add_task(async function test_normal_popup_notification_3() {
       }
     }
   );
-  allLogins = await Services.logins.getAllLogins();
+  allLogins = await Services.logins.getAllLogins153();
   Assert.equal(
     allLogins[0].guid,
     loginGuid,
@@ -378,7 +378,7 @@ add_task(async function test_private_popup_notification_3b() {
 
   await Services.logins.removeAllUserFacingLoginsAsync();
   await Services.logins.addLoginAsync(login);
-  let allLogins = await Services.logins.getAllLogins();
+  let allLogins = await Services.logins.getAllLogins153();
   // Sanity check the HTTP login exists.
   Assert.equal(allLogins.length, 1, "Should have the HTTP login");
   let timeLastUsed = allLogins[0].timeLastUsed;
@@ -418,7 +418,7 @@ add_task(async function test_private_popup_notification_3b() {
       }
     }
   );
-  allLogins = await Services.logins.getAllLogins();
+  allLogins = await Services.logins.getAllLogins153();
   Assert.equal(
     allLogins[0].guid,
     loginGuid,
@@ -438,7 +438,7 @@ add_task(async function test_normal_new_password_4() {
   );
   await Services.logins.removeAllUserFacingLoginsAsync();
   await Services.logins.addLoginAsync(login);
-  let allLogins = await Services.logins.getAllLogins();
+  let allLogins = await Services.logins.getAllLogins153();
   // Sanity check the HTTP login exists.
   Assert.equal(allLogins.length, 1, "Should have the HTTP login");
   let timeLastUsed = allLogins[0].timeLastUsed;
@@ -481,7 +481,7 @@ add_task(async function test_normal_new_password_4() {
   );
   // We put up a doorhanger, but didn't interact with it, so we expect the login timestamps
   // to be unchanged
-  allLogins = await Services.logins.getAllLogins();
+  allLogins = await Services.logins.getAllLogins153();
   Assert.equal(
     allLogins[0].guid,
     loginGuid,
@@ -508,7 +508,7 @@ add_task(async function test_private_new_password_5() {
     `Expect ${PRIVATE_BROWSING_CAPTURE_PREF} to default to true`
   );
 
-  let allLogins = await Services.logins.getAllLogins();
+  let allLogins = await Services.logins.getAllLogins153();
   // Sanity check the HTTP login exists.
   Assert.equal(allLogins.length, 1, "Should have the HTTP login");
   let timeLastUsed = allLogins[0].timeLastUsed;
@@ -551,7 +551,7 @@ add_task(async function test_private_new_password_5() {
   );
   // We put up a doorhanger, but didn't interact with it, so we expect the login timestamps
   // to be unchanged
-  allLogins = await Services.logins.getAllLogins();
+  allLogins = await Services.logins.getAllLogins153();
   Assert.equal(
     allLogins[0].guid,
     loginGuid,
@@ -614,7 +614,7 @@ add_task(async function test_normal_autofilled_7() {
 
   // Sanity check the HTTP login exists.
   Assert.equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     1,
     "Should have the HTTP login"
   );
@@ -656,7 +656,7 @@ add_task(async function test_private_not_autofilled_8() {
   info("test 8: verify that the user/pass pair was not autofilled");
   // Sanity check the HTTP login exists.
   Assert.equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     1,
     "Should have the HTTP login"
   );
@@ -686,7 +686,7 @@ add_task(async function test_private_not_autofilled_8() {
 // add_task(async function test_private_autocomplete_9() {
 //   info("test 9: verify that the user/pass pair was available for autocomplete");
 //   // Sanity check the HTTP login exists.
-//   Assert.equal((await Services.logins.getAllLogins()).length, 1, "Should have the HTTP login");
+//   Assert.equal((await Services.logins.getAllLogins153()).length, 1, "Should have the HTTP login");
 
 //   await focusWindow(privateWin);
 //   await BrowserTestUtils.withNewTab({
@@ -730,7 +730,7 @@ add_task(async function test_normal_autofilled_10() {
   );
   // Sanity check the HTTP login exists.
   Assert.equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     1,
     "Should have the HTTP login"
   );

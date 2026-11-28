@@ -25,7 +25,7 @@ add_task(async function test_embed_visit() {
   let errors = 0;
   let results = 0;
   let updated = await new Promise(resolve => {
-    asyncHistory.updatePlaces(place, {
+    asyncHistory.updatePlaces153(place, {
       ignoreErrors: true,
       ignoreResults: true,
       handleError() {
@@ -61,7 +61,7 @@ add_task(async function test_misc_visits() {
   let errors = 0;
   let results = 0;
   let updated = await new Promise(resolve => {
-    asyncHistory.updatePlaces(place, {
+    asyncHistory.updatePlaces153(place, {
       ignoreErrors: true,
       ignoreResults: true,
       handleError() {

@@ -7,6 +7,9 @@
 
 #include "nsNetCID.h"
 #include "nsIIOService.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMEvent.h"
+#include "nsQueryObject.h"
 #include "nsReadableUtils.h"
 #include "nsUnicharUtils.h"
 #include "nsIScriptSecurityManager.h"
@@ -18,6 +21,12 @@
 
 static const char* kAutoCompleteSearchCID =
     "@mozilla.org/autocomplete/search;1?name=";
+
+#define NS_AUTOCOMPLETECONTROLLER_CID                \
+  {0xf6d5ebbd,                                       \
+   0x34f4,                                           \
+   0x487d,                                           \
+   {0x9d, 0x10, 0x3d, 0x34, 0x12, 0x3e, 0x3e, 0xb9}}
 
 using namespace mozilla;
 
@@ -36,19 +45,34 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsAutoCompleteController)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsAutoCompleteController)
-NS_INTERFACE_TABLE_HEAD(nsAutoCompleteController)
-  NS_INTERFACE_TABLE(nsAutoCompleteController, nsIAutoCompleteController,
-                     nsIAutoCompleteObserver, nsITimerCallback, nsINamed)
-  NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(nsAutoCompleteController)
+NS_IMPL_CLASSINFO(nsAutoCompleteController, nullptr, 0,
+                  NS_AUTOCOMPLETECONTROLLER_CID)
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsAutoCompleteController)
+  NS_INTERFACE_MAP_ENTRY(nsIAutoCompleteController)
+  NS_INTERFACE_MAP_ENTRY(nsIAutoCompleteController153)
+  NS_INTERFACE_MAP_ENTRY(nsIAutoCompleteObserver)
+  // nsIAutoCompleteObserver153's vtable is a prefix of the 52 interface's.
+  if (aIID.Equals(NS_GET_IID(nsIAutoCompleteObserver153))) {
+    foundInterface = static_cast<nsIAutoCompleteObserver*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsITimerCallback)
+  NS_INTERFACE_MAP_ENTRY(nsINamed)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIAutoCompleteController)
+  NS_IMPL_QUERY_CLASSINFO(nsAutoCompleteController)
 NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsAutoCompleteController, nsIAutoCompleteController,
+                            nsIAutoCompleteController153,
+                            nsIAutoCompleteObserver)
 
 nsAutoCompleteController::nsAutoCompleteController()
     : mDefaultIndexCompleted(false),
       mPopupClosedByCompositionStart(false),
       mProhibitAutoFill(false),
       mUserClearedAutoFill(false),
+      mClearingAutoFillSearchesAgain(false),
+      mImmediateSearchesCount(0),
       mCompositionState(eCompositionState_None),
-      mSearchStatus(nsAutoCompleteController::STATUS_NONE),
+      mSearchStatus(nsIAutoCompleteController::STATUS_NONE),
       mMatchCount(0),
       mSearchesOngoing(0),
       mSearchesFailed(0),
@@ -56,10 +80,15 @@ nsAutoCompleteController::nsAutoCompleteController()
 
 nsAutoCompleteController::~nsAutoCompleteController() { SetInput(nullptr); }
 
-void nsAutoCompleteController::SetValueOfInputTo(const nsString& aValue) {
+void nsAutoCompleteController::SetValueOfInputTo(const nsString& aValue,
+                                                 uint16_t aReason) {
   mSetValue = aValue;
   nsCOMPtr<nsIAutoCompleteInput> input(mInput);
-  input->SetTextValue(aValue);
+  // 52 inputs are told the reason; they may lack setTextValueWithReason.
+  nsCOMPtr<nsIAutoCompleteInput153> input153 = do_QueryInterface(input);
+  if (input153 || NS_FAILED(input->SetTextValueWithReason(aValue, aReason))) {
+    input->SetTextValue(aValue);
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -236,16 +265,20 @@ nsAutoCompleteController::HandleText(bool* _retval) {
       newValue.Length() < mPlaceholderCompletionString.Length() &&
       Substring(mPlaceholderCompletionString, 0, newValue.Length())
           .Equals(newValue);
+  bool searchAgainOnAutoFillClear =
+      mUserClearedAutoFill && mClearingAutoFillSearchesAgain;
 
-  if (!handlingCompositionCommit && newValue.Length() > 0 &&
-      repeatingPreviousSearch) {
+  if (!handlingCompositionCommit && !searchAgainOnAutoFillClear &&
+      newValue.Length() > 0 && repeatingPreviousSearch) {
     return NS_OK;
   }
 
-  if (userRemovedText) {
-    // We need to throw away previous results so we don't try to search
-    // through them again.
-    ClearResults();
+  if (userRemovedText || searchAgainOnAutoFillClear) {
+    if (userRemovedText) {
+      // We need to throw away previous results so we don't try to search
+      // through them again.
+      ClearResults();
+    }
     mProhibitAutoFill = true;
     mPlaceholderCompletionString.Truncate();
   } else {
@@ -254,9 +287,11 @@ nsAutoCompleteController::HandleText(bool* _retval) {
 
   SetSearchStringInternal(newValue);
 
-  bool noRollupOnEmptySearch;
-  nsresult rv = input->GetNoRollupOnEmptySearch(&noRollupOnEmptySearch);
-  NS_ENSURE_SUCCESS(rv, rv);
+  bool noRollupOnEmptySearch = false;
+  if (nsCOMPtr<nsIAutoCompleteInput153> input153 = do_QueryInterface(input)) {
+    nsresult rv = input153->GetNoRollupOnEmptySearch(&noRollupOnEmptySearch);
+    NS_ENSURE_SUCCESS(rv, rv);
+  }
 
   // Don't search if the value is empty
   if (newValue.Length() == 0 && !noRollupOnEmptySearch) {
@@ -308,6 +343,13 @@ nsAutoCompleteController::HandleEnter(bool aIsPopupSelection,
   EnterMatch(aIsPopupSelection, aEvent);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsAutoCompleteController::HandleEnter(bool aIsPopupSelection,
+                                      nsIDOMEvent* aEvent, bool* _retval) {
+  RefPtr<dom::Event> event = do_QueryObject(aEvent);
+  return HandleEnter(aIsPopupSelection, event, _retval);
 }
 
 NS_IMETHODIMP
@@ -374,7 +416,7 @@ nsAutoCompleteController::HandleEndComposition() {
 NS_IMETHODIMP
 nsAutoCompleteController::HandleTab() {
   bool cancel;
-  return HandleEnter(false, nullptr, &cancel);
+  return HandleEnter(false, static_cast<dom::Event*>(nullptr), &cancel);
 }
 
 NS_IMETHODIMP
@@ -446,10 +488,13 @@ nsAutoCompleteController::HandleKeyNavigation(uint32_t aKey, bool* _retval) {
                              nsCaseInsensitiveStringComparator)) {
               start = mSearchString.Length();
               value = mPlaceholderCompletionString;
-              SetValueOfInputTo(value);
+              SetValueOfInputTo(
+                  value, nsIAutoCompleteInput::TEXTVALUE_REASON_COMPLETEDEFAULT);
             } else {
               start = value.Length();
-              SetValueOfInputTo(value);
+              SetValueOfInputTo(
+                  value,
+                  nsIAutoCompleteInput::TEXTVALUE_REASON_COMPLETESELECTED);
             }
 
             input->SelectTextRange(start, value.Length());
@@ -457,7 +502,8 @@ nsAutoCompleteController::HandleKeyNavigation(uint32_t aKey, bool* _retval) {
           mCompletedSelectionIndex = selectedIndex;
         } else {
           // Nothing is selected, so fill in the last typed value
-          SetValueOfInputTo(mSearchString);
+          SetValueOfInputTo(mSearchString,
+                            nsIAutoCompleteInput::TEXTVALUE_REASON_REVERT);
           input->SelectTextRange(mSearchString.Length(),
                                  mSearchString.Length());
           mCompletedSelectionIndex = -1;
@@ -601,7 +647,8 @@ nsAutoCompleteController::HandleKeyNavigation(uint32_t aKey, bool* _retval) {
           }
 
           if (value.Equals(suggestedValue, nsCaseInsensitiveStringComparator)) {
-            SetValueOfInputTo(value);
+            SetValueOfInputTo(
+                value, nsIAutoCompleteInput::TEXTVALUE_REASON_COMPLETEDEFAULT);
             input->SelectTextRange(value.Length(), value.Length());
           }
         }
@@ -610,7 +657,8 @@ nsAutoCompleteController::HandleKeyNavigation(uint32_t aKey, bool* _retval) {
         // The pop-up is open and has a selection, take its value
         nsAutoString value;
         if (NS_SUCCEEDED(GetResultValueAt(selectedIndex, false, value))) {
-          SetValueOfInputTo(value);
+          SetValueOfInputTo(
+              value, nsIAutoCompleteInput::TEXTVALUE_REASON_COMPLETESELECTED);
           input->SelectTextRange(value.Length(), value.Length());
         }
       }
@@ -660,22 +708,30 @@ nsAutoCompleteController::HandleDelete(bool* _retval) {
   MatchIndexToSearch(index, &searchIndex, &matchIndex);
   NS_ENSURE_TRUE(searchIndex >= 0 && matchIndex >= 0, NS_ERROR_FAILURE);
 
-  nsIAutoCompleteResult* result = mResults.SafeObjectAt(searchIndex);
+  nsCOMPtr<nsIAutoCompleteResult> result = mResults.SafeObjectAt(searchIndex);
   NS_ENSURE_TRUE(result, NS_ERROR_FAILURE);
 
-  bool removable;
-  nsresult rv = result->IsRemovableAt(matchIndex, &removable);
-  NS_ENSURE_SUCCESS(rv, rv);
+  // 52 results have no isRemovableAt: every match is removable.
+  nsCOMPtr<nsIAutoCompleteResult153> result153 = do_QueryInterface(result);
+  if (result153) {
+    bool removable;
+    nsresult rv = result153->IsRemovableAt(matchIndex, &removable);
+    NS_ENSURE_SUCCESS(rv, rv);
 
-  if (!removable) {
-    return NS_OK;
+    if (!removable) {
+      return NS_OK;
+    }
   }
 
   nsAutoString search;
   input->GetSearchParam(search);
 
   // Clear the match in our result and in the DB.
-  result->RemoveValueAt(matchIndex);
+  if (result153) {
+    result153->RemoveValueAt(matchIndex);
+  } else {
+    result->RemoveValueAt(matchIndex, true);
+  }
   --mMatchCount;
 
   // We removed it, so make sure we cancel the event that triggered this call.
@@ -800,7 +856,7 @@ nsAutoCompleteController::GetSearchString(nsAString& aSearchString) {
 ////////////////////////////////////////////////////////////////////////
 //// nsIAutoCompleteObserver
 
-NS_IMETHODIMP
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
 nsAutoCompleteController::OnSearchResult(nsIAutoCompleteSearch* aSearch,
                                          nsIAutoCompleteResult* aResult) {
   MOZ_ASSERT(mSearchesOngoing > 0 && mSearches.Contains(aSearch));
@@ -830,6 +886,21 @@ nsAutoCompleteController::OnSearchResult(nsIAutoCompleteSearch* aSearch,
   return NS_OK;
 }
 
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsAutoCompleteController::OnUpdateSearchResult(nsIAutoCompleteSearch* aSearch,
+                                               nsIAutoCompleteResult* aResult) {
+  MOZ_ASSERT(mSearches.Contains(aSearch));
+
+  ClearResults();
+  for (uint32_t i = 0; i < mSearches.Length(); ++i) {
+    if (mSearches[i] == aSearch) {
+      ProcessResult(i, aResult);
+      break;
+    }
+  }
+  return NS_OK;
+}
+
 ////////////////////////////////////////////////////////////////////////
 //// nsITimerCallback
 
@@ -837,7 +908,16 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY
 NS_IMETHODIMP
 nsAutoCompleteController::Notify(nsITimer* timer) {
   mTimer = nullptr;
-  return DoSearches();
+
+  if (mImmediateSearchesCount == 0) {
+    // If there were no immediate searches, BeforeSearches has not yet been
+    // called, so do it now.
+    nsresult rv = BeforeSearches();
+    if (NS_FAILED(rv)) return rv;
+  }
+  StartSearch(nsIAutoCompleteSearchDescriptor::SEARCH_TYPE_DELAYED);
+  AfterSearches();
+  return NS_OK;
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -888,7 +968,9 @@ nsresult nsAutoCompleteController::BeforeSearches() {
   mDefaultIndexCompleted = false;
 
   bool invalidatePreviousResult = false;
-  mInput->GetInvalidatePreviousResult(&invalidatePreviousResult);
+  if (nsCOMPtr<nsIAutoCompleteInput153> input153 = do_QueryInterface(mInput)) {
+    input153->GetInvalidatePreviousResult(&invalidatePreviousResult);
+  }
 
   if (!invalidatePreviousResult) {
     // ClearResults will clear the mResults array, but we should pass the
@@ -908,7 +990,7 @@ nsresult nsAutoCompleteController::BeforeSearches() {
   return NS_OK;
 }
 
-nsresult nsAutoCompleteController::StartSearch() {
+nsresult nsAutoCompleteController::StartSearch(uint16_t aSearchType) {
   NS_ENSURE_STATE(mInput);
   nsCOMPtr<nsIAutoCompleteInput> input = mInput;
 
@@ -919,6 +1001,14 @@ nsresult nsAutoCompleteController::StartSearch() {
   nsCOMArray<nsIAutoCompleteSearch> searchesCopy(mSearches);
   for (uint32_t i = 0; i < searchesCopy.Length(); ++i) {
     nsCOMPtr<nsIAutoCompleteSearch> search = searchesCopy[i];
+
+    // Filter on search type.  Not all the searches implement this interface,
+    // in such a case just consider them delayed.
+    uint16_t searchType = nsIAutoCompleteSearchDescriptor::SEARCH_TYPE_DELAYED;
+    nsCOMPtr<nsIAutoCompleteSearchDescriptor> searchDesc =
+        do_QueryInterface(search);
+    if (searchDesc) searchDesc->GetSearchType(&searchType);
+    if (searchType != aSearchType) continue;
 
     nsIAutoCompleteResult* result = mResultCache.SafeObjectAt(i);
 
@@ -934,6 +1024,13 @@ nsresult nsAutoCompleteController::StartSearch() {
     nsAutoString searchParam;
     nsresult rv = input->GetSearchParam(searchParam);
     if (NS_FAILED(rv)) return rv;
+
+    // FormFill expects the searchParam to only contain the input element id,
+    // other consumers may have other expectations, so this modifies it only
+    // for new consumers handling autoFill by themselves.
+    if (mProhibitAutoFill && mClearingAutoFillSearchesAgain) {
+      searchParam.AppendLiteral(" prohibit-autofill");
+    }
 
     uint32_t userContextId;
     rv = input->GetUserContextId(&userContextId);
@@ -1046,6 +1143,11 @@ nsresult nsAutoCompleteController::StartSearches() {
 
     const char* searchCID = kAutoCompleteSearchCID;
 
+    // Since the controller can be used as a service it's important to reset
+    // these.
+    mImmediateSearchesCount = 0;
+    mClearingAutoFillSearchesAgain = false;
+
     for (uint32_t i = 0; i < searchCount; ++i) {
       // Use the search name to create the contract id string for the search
       // service
@@ -1059,6 +1161,24 @@ nsresult nsAutoCompleteController::StartSearches() {
       nsCOMPtr<nsIAutoCompleteSearch> search = do_GetService(cid.get());
       if (search) {
         mSearches.AppendObject(search);
+
+        // Count immediate searches.
+        nsCOMPtr<nsIAutoCompleteSearchDescriptor> searchDesc =
+            do_QueryInterface(search);
+        if (searchDesc) {
+          uint16_t searchType =
+              nsIAutoCompleteSearchDescriptor::SEARCH_TYPE_DELAYED;
+          if (NS_SUCCEEDED(searchDesc->GetSearchType(&searchType)) &&
+              searchType ==
+                  nsIAutoCompleteSearchDescriptor::SEARCH_TYPE_IMMEDIATE) {
+            mImmediateSearchesCount++;
+          }
+
+          if (!mClearingAutoFillSearchesAgain) {
+            searchDesc->GetClearingAutoFillSearchesAgain(
+                &mClearingAutoFillSearchesAgain);
+          }
+        }
       }
     }
   }
@@ -1071,26 +1191,26 @@ nsresult nsAutoCompleteController::StartSearches() {
   uint32_t timeout;
   input->GetTimeout(&timeout);
 
-  if (timeout == 0) {
-    // If the timeout is 0, we still have to execute the delayed searches,
-    // otherwise this will be a no-op.
-    return DoSearches();
+  if (timeout == 0 || mImmediateSearchesCount > 0) {
+    nsresult rv = BeforeSearches();
+    if (NS_FAILED(rv)) return rv;
+    StartSearch(nsIAutoCompleteSearchDescriptor::SEARCH_TYPE_IMMEDIATE);
+
+    if (timeout == 0 || mSearches.Length() == mImmediateSearchesCount) {
+      // Either all searches are immediate, or the timeout is 0.  In the
+      // latter case we still have to execute the delayed searches, otherwise
+      // this will be a no-op.
+      StartSearch(nsIAutoCompleteSearchDescriptor::SEARCH_TYPE_DELAYED);
+
+      // All the searches have been started, just finish.
+      AfterSearches();
+      return NS_OK;
+    }
   }
 
   // Now start the delayed searches.
   return NS_NewTimerWithCallback(getter_AddRefs(mTimer), this, timeout,
                                  nsITimer::TYPE_ONE_SHOT);
-}
-
-nsresult nsAutoCompleteController::DoSearches() {
-  nsresult rv = BeforeSearches();
-  if (NS_FAILED(rv)) return rv;
-
-  StartSearch();
-
-  // All the searches have been started, just finish.
-  AfterSearches();
-  return NS_OK;
 }
 
 nsresult nsAutoCompleteController::ClearSearchTimer() {
@@ -1228,16 +1348,25 @@ nsresult nsAutoCompleteController::EnterMatch(bool aIsPopupSelection,
   obsSvc->NotifyObservers(input, "autocomplete-will-enter-text", comment.get());
 
   if (!value.IsEmpty()) {
-    SetValueOfInputTo(value);
+    SetValueOfInputTo(value, nsIAutoCompleteInput::TEXTVALUE_REASON_ENTERMATCH);
     input->SelectTextRange(value.Length(), value.Length());
     SetSearchStringInternal(value);
   }
 
-  popup->SelectEntry();
+  if (nsCOMPtr<nsIAutoCompletePopup153> popup153 = do_QueryInterface(popup)) {
+    popup153->SelectEntry();
+  }
 
   obsSvc->NotifyObservers(input, "autocomplete-did-enter-text", nullptr);
 
-  input->OnTextEntered(aEvent);
+  if (nsCOMPtr<nsIAutoCompleteInput153> input153 = do_QueryInterface(input)) {
+    input153->OnTextEntered(aEvent);
+  } else {
+    nsCOMPtr<nsIDOMEvent> domEvent =
+        do_QueryInterface(static_cast<nsISupports*>(aEvent));
+    bool cancel;
+    input->OnTextEntered(domEvent, &cancel);
+  }
 
   ClosePopup();
 
@@ -1274,7 +1403,8 @@ nsresult nsAutoCompleteController::RevertTextValue() {
     // events. NOTE: how can |RevertTextValue| be called with inputValue !=
     // oldValue?
     if (mSearchString != currentValue) {
-      SetValueOfInputTo(mSearchString);
+      SetValueOfInputTo(mSearchString,
+                        nsIAutoCompleteInput::TEXTVALUE_REASON_REVERT);
     }
 
     obsSvc->NotifyObservers(input, "autocomplete-did-revert-text", nullptr);
@@ -1441,7 +1571,8 @@ nsresult nsAutoCompleteController::CompleteDefaultIndex(int32_t aResultIndex) {
     nsAutoString inputValue;
     input->GetTextValue(inputValue);
     if (!inputValue.Equals(mSearchString)) {
-      SetValueOfInputTo(mSearchString);
+      SetValueOfInputTo(mSearchString,
+                        nsIAutoCompleteInput::TEXTVALUE_REASON_REVERT);
       input->SelectTextRange(mSearchString.Length(), mSearchString.Length());
     }
     mPlaceholderCompletionString.Truncate();
@@ -1569,7 +1700,8 @@ nsresult nsAutoCompleteController::CompleteValue(nsString& aValue)
     // matches the beginning of aValue.  In either case we can simply
     // autocomplete to aValue.
     mPlaceholderCompletionString = aValue;
-    SetValueOfInputTo(aValue);
+    SetValueOfInputTo(aValue,
+                      nsIAutoCompleteInput::TEXTVALUE_REASON_COMPLETEDEFAULT);
   } else {
     nsresult rv;
     nsCOMPtr<nsIIOService> ios = do_GetService(NS_IOSERVICE_CONTRACTID, &rv);
@@ -1593,14 +1725,16 @@ nsresult nsAutoCompleteController::CompleteValue(nsString& aValue)
       mPlaceholderCompletionString =
           mSearchString +
           Substring(aValue, mSearchStringLength + findIndex, endSelect);
-      SetValueOfInputTo(mPlaceholderCompletionString);
+      SetValueOfInputTo(mPlaceholderCompletionString,
+                        nsIAutoCompleteInput::TEXTVALUE_REASON_COMPLETEDEFAULT);
 
       endSelect -= findIndex;  // We're skipping this many characters of aValue.
     } else {
       // Autocompleting something other than a URI from the middle.
       // Use the format "searchstring >> full string" to indicate to the user
       // what we are going to replace their search string with.
-      SetValueOfInputTo(mSearchString + u" >> "_ns + aValue);
+      SetValueOfInputTo(mSearchString + u" >> "_ns + aValue,
+                        nsIAutoCompleteInput::TEXTVALUE_REASON_COMPLETEDEFAULT);
 
       endSelect = mSearchString.Length() + 4 + aValue.Length();
 

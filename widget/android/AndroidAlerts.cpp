@@ -17,14 +17,16 @@ using namespace mozilla::dom::notification;
 namespace mozilla {
 namespace widget {
 
-NS_IMPL_ISUPPORTS(AndroidAlerts, nsIAlertsService)
+NS_IMPL_ISUPPORTS(AndroidAlerts, nsIAlertsService, nsIAlertsService153)
+
+NS_IMPL_NSIALERTSSERVICE52_ADAPTERS(AndroidAlerts)
 
 struct AndroidNotificationTuple {
   // Can be null if the caller doesn't care about the result.
   nsCOMPtr<nsIObserver> mObserver;
 
   // The Gecko alert notification.
-  nsCOMPtr<nsIAlertNotification> mAlert;
+  nsCOMPtr<nsIAlertNotification153> mAlert;
 
   // The Java represented form of mAlert.
   mozilla::java::WebNotification::GlobalRef mNotificationRef;
@@ -40,6 +42,9 @@ AndroidAlerts::ShowAlert(nsIAlertNotification* aAlert,
   // here. To keep the backend enabled, we always return NS_OK even if we
   // encounter an error here.
   nsresult rv;
+
+  nsCOMPtr<nsIAlertNotification153> alert = do_QueryInterface(aAlert);
+  NS_ENSURE_TRUE(alert, NS_OK);
 
   nsAutoString imageUrl;
   rv = aAlert->GetImageURL(imageUrl);
@@ -84,7 +89,7 @@ AndroidAlerts::ShowAlert(nsIAlertNotification* aAlert,
   }
 
   bool silent;
-  rv = aAlert->GetSilent(&silent);
+  rv = alert->GetSilent(&silent);
   NS_ENSURE_SUCCESS(rv, NS_OK);
 
   bool privateBrowsing;
@@ -92,11 +97,11 @@ AndroidAlerts::ShowAlert(nsIAlertNotification* aAlert,
   NS_ENSURE_SUCCESS(rv, NS_OK);
 
   nsTArray<uint32_t> vibrate;
-  rv = aAlert->GetVibrate(vibrate);
+  rv = alert->GetVibrate(vibrate);
   NS_ENSURE_SUCCESS(rv, NS_OK);
 
   nsTArray<RefPtr<nsIAlertAction>> nsActions;
-  MOZ_TRY(aAlert->GetActions(nsActions));
+  MOZ_TRY(alert->GetActions(nsActions));
   jni::ObjectArray::LocalRef actions =
       jni::ObjectArray::New(nsActions.Length());
   size_t index = 0;
@@ -114,7 +119,7 @@ AndroidAlerts::ShowAlert(nsIAlertNotification* aAlert,
   }
 
   nsAutoCString origin;
-  rv = aAlert->GetOrigin(origin);
+  rv = alert->GetOrigin(origin);
   NS_ENSURE_SUCCESS(rv, NS_OK);
 
   if (!sNotificationMap) {
@@ -131,7 +136,7 @@ AndroidAlerts::ShowAlert(nsIAlertNotification* aAlert,
       silent, privateBrowsing, jni::IntArray::From(vibrate), actions, origin);
   AndroidNotificationTuple tuple{
       .mObserver = aAlertListener,
-      .mAlert = aAlert,
+      .mAlert = alert,
       .mNotificationRef = notification,
   };
   sNotificationMap->InsertOrUpdate(name, std::move(tuple));

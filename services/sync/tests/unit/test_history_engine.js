@@ -29,7 +29,7 @@ async function rawAddVisit(id, uri, visitPRTime, transitionType) {
         resolve({ results, count });
       },
     };
-    asyncHistory.updatePlaces(
+    asyncHistory.updatePlaces153(
       [
         {
           guid: id,

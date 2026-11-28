@@ -39,7 +39,7 @@ async function prepareLogins(logins = []) {
   for (let login of logins) {
     await LoginManager.addLoginAsync(login);
   }
-  let count = (await LoginManager.getAllLogins()).length;
+  let count = (await LoginManager.getAllLogins153()).length;
   is(count, logins.length, "All logins were added");
 }
 

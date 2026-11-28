@@ -17,10 +17,12 @@ class PendingDBLookup;
 class PendingLookup;
 
 class ApplicationReputationService final
-    : public nsIApplicationReputationService {
+    : public nsIApplicationReputationService,
+      public nsIApplicationReputationService153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIAPPLICATIONREPUTATIONSERVICE
+  NS_DECL_NSIAPPLICATIONREPUTATIONSERVICE153
 
  public:
   static const char* const kNonBinaryExecutables[6];
@@ -52,7 +54,8 @@ class ApplicationReputationService final
    * Wrapper function for QueryReputation that makes it easier to ensure the
    * callback is called.
    */
-  nsresult QueryReputationInternal(nsIApplicationReputationQuery* aQuery,
-                                   nsIApplicationReputationCallback* aCallback);
+  nsresult QueryReputationInternal(
+      nsIApplicationReputationQuery153* aQuery,
+      nsIApplicationReputationCallback* aCallback);
 };
 #endif /* ApplicationReputation_h_ */

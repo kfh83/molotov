@@ -35,6 +35,8 @@ head = "head_autocomplete.js"
 
 ["test_insertMatchAt.js"]
 
+["test_nsIAutoComplete_52.js"]
+
 ["test_previousResult.js"]
 
 ["test_removeMatchAt.js"]

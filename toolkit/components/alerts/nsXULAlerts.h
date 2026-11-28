@@ -10,24 +10,29 @@
 #include "nsInterfaceHashtable.h"
 
 #include "mozIDOMWindow.h"
+#include "nsAlertsUtils.h"
 #include "nsIAlertsService.h"
 #include "nsIObserver.h"
 
 struct PendingAlert {
-  void Init(nsIAlertNotification* aAlert, nsIObserver* aListener) {
+  void Init(nsIAlertNotification153* aAlert, nsIObserver* aListener) {
     mAlert = aAlert;
     mListener = aListener;
   }
-  nsCOMPtr<nsIAlertNotification> mAlert;
+  nsCOMPtr<nsIAlertNotification153> mAlert;
   nsCOMPtr<nsIObserver> mListener;
 };
 
-class nsXULAlerts : public nsIAlertsService, public nsIAlertsDoNotDisturb {
+class nsXULAlerts : public nsIAlertsService,
+                    public nsIAlertsService153,
+                    public nsIAlertsDoNotDisturb,
+                    public nsIAlertsDoNotDisturb153 {
   friend class nsXULAlertObserver;
 
  public:
-  NS_DECL_NSIALERTSDONOTDISTURB
-  NS_DECL_NSIALERTSSERVICE
+  NS_DECL_NSIALERTSDONOTDISTURB153
+  NS_DECL_NSIALERTSSERVICE153
+  NS_DECL_NSIALERTSSERVICE52_ADAPTERS
   NS_DECL_ISUPPORTS
 
   nsXULAlerts() = default;
@@ -37,7 +42,7 @@ class nsXULAlerts : public nsIAlertsService, public nsIAlertsDoNotDisturb {
  protected:
   virtual ~nsXULAlerts() = default;
   void PersistentAlertFinished();
-  nsresult ShowAlertImpl(nsIAlertNotification* aAlert,
+  nsresult ShowAlertImpl(nsIAlertNotification153* aAlert,
                          nsIObserver* aAlertListener);
 
   nsInterfaceHashtable<nsStringHashKey, mozIDOMWindowProxy> mNamedWindows;

@@ -22,7 +22,7 @@ const Cc = SpecialPowers.Cc;
 const Ci = SpecialPowers.Ci;
 const AlertNotification = Components.Constructor(
   "@mozilla.org/alert-notification;1",
-  "nsIAlertNotification",
+  "nsIAlertNotification153",
   "initWithObject"
 );
 
@@ -68,7 +68,7 @@ async function runTest() {
     var notifier;
     try {
       notifier = Cc["@mozilla.org/alerts-service;1"].
-                 getService(Ci.nsIAlertsService);
+                 getService(Ci.nsIAlertsService153);
       ok(true, "Alerts service is available");
     } catch (ex) {
       todo(false, "Alerts service is not available.", ex);
@@ -80,7 +80,7 @@ async function runTest() {
           title: "Notification test",
           text: "This notification has no observer"
         }));
-        notifier.closeAlert();
+        notifier.closeAlert153();
         ok(true, "showAlert() succeeded");
       } catch (ex) {
         todo(false, "showAlert() failed.", ex);

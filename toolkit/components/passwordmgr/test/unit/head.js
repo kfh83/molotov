@@ -85,7 +85,7 @@ add_setup(async function test_common_initialize() {
   );
 
   // Ensure that the service and the storage module are initialized.
-  await Services.logins.initializationPromise;
+  await Services.logins.initializationPromise153;
   Services.prefs.setBoolPref(RELATED_REALMS_ENABLED_PREF, true);
   if (LoginHelper.relatedRealmsEnabled) {
     // Ensure that there is a mocked Remote Settings database for the

@@ -45,7 +45,7 @@ add_test(function test_handleEnter_key() {
     // ie NOT keyboard interaction:
     aController.input.popup.selectedIndex = 0;
 
-    aController.handleEnter(false);
+    aController.handleEnter153(false);
     // Verify that the keyboard-selected thing got inserted,
     // and not the mouse selection:
     Assert.equal(aController.input.textValue, "http://www.mozilla.org");
@@ -77,7 +77,7 @@ add_test(function test_handleEnter_mouse() {
     Assert.equal(selectByWasCalled, false);
     Assert.equal(aController.input.popup.selectedIndex, 1);
 
-    aController.handleEnter(false);
+    aController.handleEnter153(false);
     // Verify that the input stayed the same, because no selection was made
     // with the keyboard:
     Assert.equal(aController.input.textValue, "moz");
@@ -103,7 +103,7 @@ add_test(function test_handleEnter_preselected() {
 
     aController.setInitiallySelectedIndex(0);
 
-    aController.handleEnter(false);
+    aController.handleEnter153(false);
     // Verify that the input stayed the same, because no selection was made
     // with the keyboard:
     Assert.equal(aController.input.textValue, "http://www.mozilla.com");

@@ -32,7 +32,7 @@ add_task(async function aboutDialog_AppUpdater_stop_downloading() {
       // AppUpdater has stopped because stopping AppUpdater doesn't stop the
       // Application Update Service from continuing with the update.
       checkActiveUpdate: { state: STATE_DOWNLOADING },
-      expectedStateOverride: Ci.nsIApplicationUpdateService.STATE_DOWNLOADING,
+      expectedStateOverride: Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING,
     },
   ]);
 
@@ -41,7 +41,7 @@ add_task(async function aboutDialog_AppUpdater_stop_downloading() {
   // do not always seem to execute in reverse registration order.
   dump("Cleanup: Waiting for downloading to finish.\n");
   await continueFileHandler(CONTINUE_DOWNLOAD);
-  if (gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_DOWNLOADING) {
+  if (gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING) {
     await gAUS.stateTransition;
   }
 });

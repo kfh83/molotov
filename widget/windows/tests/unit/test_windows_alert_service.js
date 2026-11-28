@@ -32,9 +32,9 @@ add_setup(setupProfileService);
 
 function makeAlert(options) {
   var alert = Cc["@mozilla.org/alert-notification;1"].createInstance(
-    Ci.nsIAlertNotification
+    Ci.nsIAlertNotification153
   );
-  alert.init(
+  alert.init153(
     options.name,
     options.imageURL,
     options.title,

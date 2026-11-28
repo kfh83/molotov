@@ -290,14 +290,14 @@ add_task(async function test_update() {
   try {
     sandbox
       .stub(UpdateService.prototype, "currentState")
-      .get(() => Ci.nsIApplicationUpdateService.STATE_IDLE);
+      .get(() => Ci.nsIApplicationUpdateService153.STATE_IDLE);
     await doUpdateActionTest(
       false,
       "Should be disabled since current update state is not pending"
     );
     sandbox
       .stub(UpdateService.prototype, "currentState")
-      .get(() => Ci.nsIApplicationUpdateService.STATE_PENDING);
+      .get(() => Ci.nsIApplicationUpdateService153.STATE_PENDING);
     await doUpdateActionTest(
       true,
       "Should be enabled since current update state is pending"
@@ -313,7 +313,7 @@ add_task(async function test_update_in_actions_mode() {
   }
 
   const sandbox = sinon.createSandbox();
-  let currentState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+  let currentState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
   sandbox.stub(UpdateService.prototype, "currentState").get(() => currentState);
 
   try {
@@ -333,7 +333,7 @@ add_task(async function test_update_in_actions_mode() {
     );
     await exitActionsMode();
 
-    currentState = Ci.nsIApplicationUpdateService.STATE_PENDING;
+    currentState = Ci.nsIApplicationUpdateService153.STATE_PENDING;
     await enterActionsMode();
     await UrlbarTestUtils.promiseAutocompleteResultPopup({
       window,

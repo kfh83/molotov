@@ -9,6 +9,7 @@
 #include "nsInterfaceHashtable.h"
 #include "nsCOMPtr.h"
 #include "nsHashKeys.h"
+#include "nsAlertsUtils.h"
 #include "nsIAlertsService.h"
 #include "nsIObserver.h"
 
@@ -19,10 +20,11 @@
 namespace mozilla {
 namespace widget {
 
-class AndroidAlerts : public nsIAlertsService {
+class AndroidAlerts : public nsIAlertsService, public nsIAlertsService153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIALERTSSERVICE
+  NS_DECL_NSIALERTSSERVICE153
+  NS_DECL_NSIALERTSSERVICE52_ADAPTERS
 
   AndroidAlerts() {}
 

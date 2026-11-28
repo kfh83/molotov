@@ -139,6 +139,8 @@ run-if = [
 
 ["test_notifications.js"]
 
+["test_nsILoginManager_52.js"]
+
 ["test_recipes_add.js"]
 
 ["test_recipes_content.js"]

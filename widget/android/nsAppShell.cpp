@@ -204,7 +204,7 @@ class GeckoThreadSupport final
   static int64_t RunUiThreadCallback() { return RunAndroidUiTasks(); }
 
   static void ForceQuit() {
-    nsCOMPtr<nsIAppStartup> appStartup = components::AppStartup::Service();
+    nsCOMPtr<nsIAppStartup153> appStartup = components::AppStartup::Service();
 
     if (appStartup) {
       bool userAllowedQuit = true;

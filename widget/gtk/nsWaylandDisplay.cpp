@@ -1250,7 +1250,7 @@ void WlCompositorUnavailableHandler() {
   // trigger a clean Firefox shutdown instead of crashing.
   NS_DispatchToMainThread(
       NS_NewRunnableFunction("WlCompositorUnavailableHandler", []() {
-        nsCOMPtr<nsIAppStartup> appStartup =
+        nsCOMPtr<nsIAppStartup153> appStartup =
             do_GetService("@mozilla.org/toolkit/app-startup;1");
         if (appStartup) {
           bool userAllowedQuit = true;

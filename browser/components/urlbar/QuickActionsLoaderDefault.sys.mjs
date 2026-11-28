@@ -310,7 +310,7 @@ const DEFAULT_ACTIONS = {
         return false;
       }
       return (
-        lazy.AUS.currentState == Ci.nsIApplicationUpdateService.STATE_PENDING
+        lazy.AUS.currentState == Ci.nsIApplicationUpdateService153.STATE_PENDING
       );
     },
     onPick: restartBrowser,

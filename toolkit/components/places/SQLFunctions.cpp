@@ -378,7 +378,7 @@ nsDependentCSubstring MatchAutoCompleteFunction::fixupURISpec(
     fixedSpec.Rebind(aURISpec, 0);
   }
 
-  if (aMatchBehavior == mozIPlacesAutoComplete::MATCH_ANYWHERE_UNMODIFIED) {
+  if (aMatchBehavior == mozIPlacesAutoComplete153::MATCH_ANYWHERE_UNMODIFIED) {
     return fixedSpec;
   }
 
@@ -411,10 +411,10 @@ bool MatchAutoCompleteFunction::findOnBoundary(
 MatchAutoCompleteFunction::searchFunctionPtr
 MatchAutoCompleteFunction::getSearchFunction(int32_t aBehavior) {
   switch (aBehavior) {
-    case mozIPlacesAutoComplete::MATCH_ANYWHERE:
-    case mozIPlacesAutoComplete::MATCH_ANYWHERE_UNMODIFIED:
+    case mozIPlacesAutoComplete153::MATCH_ANYWHERE:
+    case mozIPlacesAutoComplete153::MATCH_ANYWHERE_UNMODIFIED:
       return findAnywhere;
-    case mozIPlacesAutoComplete::MATCH_BOUNDARY:
+    case mozIPlacesAutoComplete153::MATCH_BOUNDARY:
     default:
       return findOnBoundary;
   };
@@ -435,7 +435,7 @@ MatchAutoCompleteFunction::OnFunctionCall(mozIStorageValueArray* aArguments,
   // searchBehavior.
   int32_t searchBehavior = aArguments->AsInt32(kArgIndexSearchBehavior);
 #define HAS_BEHAVIOR(aBitName) \
-  (searchBehavior & mozIPlacesAutoComplete::BEHAVIOR_##aBitName)
+  (searchBehavior & mozIPlacesAutoComplete153::BEHAVIOR_##aBitName)
 
   nsDependentCString searchString =
       getSharedUTF8String(aArguments, kArgSearchString);
@@ -445,7 +445,7 @@ MatchAutoCompleteFunction::OnFunctionCall(mozIStorageValueArray* aArguments,
 
   // We only want to filter javascript: URLs if we are not supposed to search
   // for them, and the search does not start with "javascript:".
-  if (matchBehavior != mozIPlacesAutoComplete::MATCH_ANYWHERE_UNMODIFIED &&
+  if (matchBehavior != mozIPlacesAutoComplete153::MATCH_ANYWHERE_UNMODIFIED &&
       StringBeginsWith(url, "javascript:"_ns) && !HAS_BEHAVIOR(JAVASCRIPT) &&
       !StringBeginsWith(searchString, "javascript:"_ns)) {
     *_result = do_AddRef(mCachedZero).take();

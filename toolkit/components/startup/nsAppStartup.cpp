@@ -312,7 +312,7 @@ nsAppStartup::Run(void) {
   // regardless of whether the event loop has spun or not. Note that this call
   // is a no-op if Quit has already been called previously.
   bool userAllowedQuit = true;
-  Quit(eForceQuit, 0, &userAllowedQuit);
+  Quit(nsIAppStartup153::eForceQuit, 0, &userAllowedQuit);
 
   nsresult retval = NS_OK;
   if (mozilla::AppShutdown::IsRestarting()) {
@@ -324,7 +324,8 @@ nsAppStartup::Run(void) {
 
 NS_IMETHODIMP
 nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
-  if ((aMode & eSilently) != 0 && (aMode & eRestart) == 0) {
+  if ((aMode & nsIAppStartup153::eSilently) != 0 &&
+      (aMode & nsIAppStartup153::eRestart) == 0) {
     // eSilently is only valid when combined with eRestart.
     return NS_ERROR_INVALID_ARG;
   }
@@ -345,7 +346,7 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
   if (mShuttingDown) return NS_OK;
 
   // If we're considering quitting, we will only do so if:
-  if (ferocity == eConsiderQuit) {
+  if (ferocity == nsIAppStartup153::eConsiderQuit) {
 #ifdef XP_MACOSX
     nsCOMPtr<nsIAppShellService> appShell(
         do_GetService(NS_APPSHELLSERVICE_CONTRACTID));
@@ -354,7 +355,7 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
 
     if (mConsiderQuitStopper == 0) {
       // there are no windows...
-      ferocity = eAttemptQuit;
+      ferocity = nsIAppStartup153::eAttemptQuit;
     }
 #ifdef XP_MACOSX
     else if (mConsiderQuitStopper == suspiciousCount) {
@@ -367,13 +368,14 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
         return NS_OK;
       }
 
-      ferocity = eAttemptQuit;
+      ferocity = nsIAppStartup153::eAttemptQuit;
     }
 #endif
   }
 
   nsCOMPtr<nsIObserverService> obsService;
-  if (ferocity == eAttemptQuit || ferocity == eForceQuit) {
+  if (ferocity == nsIAppStartup153::eAttemptQuit ||
+      ferocity == nsIAppStartup153::eForceQuit) {
     nsCOMPtr<nsISimpleEnumerator> windowEnumerator;
     nsCOMPtr<nsIWindowMediator> mediator(
         do_GetService(NS_WINDOWMEDIATOR_CONTRACTID));
@@ -409,13 +411,13 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
 
     *aUserAllowedQuit = true;
     mShuttingDown = true;
-    auto shutdownMode = ((aMode & eRestart) != 0)
+    auto shutdownMode = ((aMode & nsIAppStartup153::eRestart) != 0)
                             ? mozilla::AppShutdownMode::Restart
                             : mozilla::AppShutdownMode::Normal;
     // TODO: Add (or pass in) more reasons here for Mac and Linux, see
     // bug 1827643 and bug 1827644.
     // See as example the Windows WM_ENDSESSION handling.
-    auto shutdownReason = ((aMode & eRestart) != 0)
+    auto shutdownReason = ((aMode & nsIAppStartup153::eRestart) != 0)
                               ? mozilla::AppShutdownReason::AppRestart
                               : mozilla::AppShutdownReason::AppClose;
     mozilla::AppShutdown::Init(shutdownMode, aExitCode, shutdownReason);
@@ -429,7 +431,7 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
       TimeStamp::RecordProcessRestart();
     }
 
-    if ((aMode & eSilently) != 0) {
+    if ((aMode & nsIAppStartup153::eSilently) != 0) {
       // Mark the next startup as a silent restart.
       // See the eSilently definition for details.
       PR_SetEnv("MOZ_APP_SILENT_START=1");
@@ -456,8 +458,8 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
     CloseAllWindows();
 
     if (mediator) {
-      if (ferocity == eAttemptQuit) {
-        ferocity = eForceQuit;  // assume success
+      if (ferocity == nsIAppStartup153::eAttemptQuit) {
+        ferocity = nsIAppStartup153::eForceQuit;  // assume success
 
         // TODO: The above CloseAllWindows() does a window->ForceClose() which
         // seems to have no way of saying that we refuse to close. It dispatches
@@ -480,7 +482,7 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
                  more) {
             /* we can't quit immediately. we'll try again as the last window
                finally closes. */
-            ferocity = eAttemptQuit;
+            ferocity = nsIAppStartup153::eAttemptQuit;
             nsCOMPtr<nsISupports> window;
             windowEnumerator->GetNext(getter_AddRefs(window));
             nsCOMPtr<nsPIDOMWindowOuter> domWindow = do_QueryInterface(window);
@@ -498,7 +500,7 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
     }
   }
 
-  if (ferocity == eForceQuit) {
+  if (ferocity == nsIAppStartup153::eForceQuit) {
     // do it!
     mozilla::AppShutdown::OnShutdownConfirmed();
 
@@ -533,31 +535,51 @@ nsAppStartup::Quit(uint32_t aMode, int aExitCode, bool* aUserAllowedQuit) {
   return rv;
 }
 
+NS_IMETHODIMP
+nsAppStartup::Quit(uint32_t aMode) {
+  // 52 flags without a 153 counterpart: eRestarti386/eRestartx86_64 select a
+  // macOS architecture; eRestartNotSameProfile (0x100, eSilently in 153)
+  // restarts into the normal profile selection.
+  bool notSameProfile = (aMode & nsIAppStartup::eRestartNotSameProfile) != 0;
+  uint32_t mode = aMode & ~(nsIAppStartup::eRestarti386 |
+                            nsIAppStartup::eRestartx86_64 |
+                            nsIAppStartup::eRestartNotSameProfile);
+  if (notSameProfile) {
+    mode |= nsIAppStartup153::eRestart;
+  }
+  bool userAllowedQuit = false;
+  nsresult rv = Quit(mode, 0, &userAllowedQuit);
+  if (NS_SUCCEEDED(rv) && userAllowedQuit && notSameProfile) {
+    mozilla::AppShutdown::SetRestartNotSameProfile();
+  }
+  return rv;
+}
+
 // Ensure ShutdownPhase.h and nsIAppStartup.idl are in sync.
-static_assert(int(nsIAppStartup::SHUTDOWN_PHASE_NOTINSHUTDOWN) ==
+static_assert(int(nsIAppStartup153::SHUTDOWN_PHASE_NOTINSHUTDOWN) ==
                       int(mozilla::ShutdownPhase::NotInShutdown) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED) ==
                       int(mozilla::ShutdownPhase::AppShutdownConfirmed) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_APPSHUTDOWNNETTEARDOWN) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_APPSHUTDOWNNETTEARDOWN) ==
                       int(mozilla::ShutdownPhase::AppShutdownNetTeardown) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_APPSHUTDOWNTEARDOWN) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_APPSHUTDOWNTEARDOWN) ==
                       int(mozilla::ShutdownPhase::AppShutdownTeardown) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_APPSHUTDOWN) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_APPSHUTDOWN) ==
                       int(mozilla::ShutdownPhase::AppShutdown) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_APPSHUTDOWNQM) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_APPSHUTDOWNQM) ==
                       int(mozilla::ShutdownPhase::AppShutdownQM) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_APPSHUTDOWNRELEMETRY) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_APPSHUTDOWNRELEMETRY) ==
                       int(mozilla::ShutdownPhase::AppShutdownTelemetry) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_XPCOMWILLSHUTDOWN) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_XPCOMWILLSHUTDOWN) ==
                       int(mozilla::ShutdownPhase::XPCOMWillShutdown) &&
-                  int(nsIAppStartup::SHUTDOWN_PHASE_XPCOMSHUTDOWN) ==
+                  int(nsIAppStartup153::SHUTDOWN_PHASE_XPCOMSHUTDOWN) ==
                       int(mozilla::ShutdownPhase::XPCOMShutdown),
               "IDLShutdownPhase values are as expected");
 
 // Helper for safe conversion to native shutdown phases.
 Result<ShutdownPhase, nsresult> IDLShutdownPhaseToNative(
     nsAppStartup::IDLShutdownPhase aPhase) {
-  if (uint8_t(aPhase) <= nsIAppStartup::SHUTDOWN_PHASE_XPCOMSHUTDOWN) {
+  if (uint8_t(aPhase) <= nsIAppStartup153::SHUTDOWN_PHASE_XPCOMSHUTDOWN) {
     return ShutdownPhase(aPhase);
   }
   return Err(NS_ERROR_ILLEGAL_VALUE);
@@ -625,7 +647,8 @@ nsAppStartup::ExitLastWindowClosingSurvivalArea(void) {
     // bailed out waiting for that to happen. This is how we get back into Quit
     // after each window closes so the exit process can continue when ready.
     // Make sure to pass along the exit code that was initially passed to Quit.
-    Quit(eConsiderQuit, mozilla::AppShutdown::GetExitCode(), &userAllowedQuit);
+    Quit(nsIAppStartup153::eConsiderQuit, mozilla::AppShutdown::GetExitCode(),
+         &userAllowedQuit);
   }
 
   return NS_OK;
@@ -712,6 +735,18 @@ nsAppStartup::GetShowedPreXULSkeletonUI(bool* aResult) {
 #else
   *aResult = false;
 #endif
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsAppStartup::GetInterrupted(bool* aInterrupted) {
+  *aInterrupted = mInterrupted;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsAppStartup::SetInterrupted(bool aInterrupted) {
+  mInterrupted = aInterrupted;
   return NS_OK;
 }
 
@@ -1101,9 +1136,15 @@ NS_IMETHODIMP
 nsAppStartup::RestartInSafeMode(uint32_t aQuitMode) {
   PR_SetEnv("MOZ_SAFE_MODE_RESTART=1");
   bool userAllowedQuit = false;
-  this->Quit(aQuitMode | nsIAppStartup::eRestart, 0, &userAllowedQuit);
+  this->Quit(aQuitMode | nsIAppStartup153::eRestart, 0, &userAllowedQuit);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsAppStartup::CreateInstanceWithProfile(nsIToolkitProfile52* aProfile) {
+  nsCOMPtr<nsIToolkitProfile> profile = do_QueryInterface(aProfile);
+  return CreateInstanceWithProfile(profile, nsTArray<nsString>());
 }
 
 NS_IMETHODIMP

@@ -49,6 +49,10 @@ export class LoginManagerStorage extends LoginManagerStorage_json {
    */
   testSaveForReplace() {}
 
+  addLogin(_login) {
+    throw Components.Exception("", Cr.NS_ERROR_NOT_IMPLEMENTED);
+  }
+
   async addLoginsAsync(_logins, _continueOnDuplicates = false) {
     throw Components.Exception("", Cr.NS_ERROR_NOT_IMPLEMENTED);
   }

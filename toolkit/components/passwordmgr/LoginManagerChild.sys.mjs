@@ -62,7 +62,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gFormFillService",
   "@mozilla.org/satchel/form-fill-controller;1",
-  Ci.nsIFormFillController
+  Ci.nsIFormFillController153
 );
 
 ChromeUtils.defineLazyGetter(lazy, "log", () => {
@@ -1442,7 +1442,9 @@ export class LoginManagerChild extends JSWindowActorChild {
   repopulateAutocompletePopup() {
     // Clear the cache of previous autocomplete results to show new options.
     lazy.gFormFillService.QueryInterface(Ci.nsIAutoCompleteInput);
-    lazy.gFormFillService.controller.resetInternalState();
+    lazy.gFormFillService.controller
+      .QueryInterface(Ci.nsIAutoCompleteController153)
+      .resetInternalState();
     lazy.gFormFillService.showPopup();
   }
 

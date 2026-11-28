@@ -260,7 +260,7 @@ class TestNoWindowUpdateRestart(MarionetteTestCase):
 
                 let aus = Cc["@mozilla.org/updates/update-service;1"]
                     .getService(Ci.nsIApplicationUpdateService);
-                await aus.checkForBackgroundUpdates();
+                await aus.checkForBackgroundUpdates153();
 
                 await updateDownloadedPromise;
 

@@ -489,7 +489,7 @@ export var webrtcUI = {
     ) {
       let alertsService = Cc["@mozilla.org/alerts-service;1"]
         .getService(Ci.nsIAlertsService)
-        .QueryInterface(Ci.nsIAlertsDoNotDisturb);
+        .QueryInterface(Ci.nsIAlertsDoNotDisturb153);
       alertsService.suppressForScreenSharing = suppressNotifications;
     }
   },

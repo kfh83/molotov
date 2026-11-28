@@ -5950,7 +5950,7 @@ nsresult XREMain::XRE_mainRun() {
 
   // We need the appStartup pointer to span multiple scopes, so we declare
   // it here.
-  nsCOMPtr<nsIAppStartup> appStartup;
+  nsCOMPtr<nsIAppStartup153> appStartup;
   // Ditto with the command line.
   nsCOMPtr<nsICommandLineRunner> cmdLine;
 

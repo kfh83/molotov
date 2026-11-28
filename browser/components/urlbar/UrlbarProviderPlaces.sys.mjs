@@ -574,7 +574,7 @@ class Search {
    */
   setBehavior(type) {
     type = type.toUpperCase();
-    this.#behavior |= Ci.mozIPlacesAutoComplete["BEHAVIOR_" + type];
+    this.#behavior |= Ci.mozIPlacesAutoComplete153["BEHAVIOR_" + type];
   }
 
   /**
@@ -585,7 +585,7 @@ class Search {
    * @returns {boolean} true if the behavior is set, false otherwise.
    */
   hasBehavior(type) {
-    let behavior = Ci.mozIPlacesAutoComplete["BEHAVIOR_" + type.toUpperCase()];
+    let behavior = Ci.mozIPlacesAutoComplete153["BEHAVIOR_" + type.toUpperCase()];
     return !!(this.#behavior & behavior);
   }
 
@@ -739,7 +739,7 @@ class Search {
     // get more matches.
     let count = this.#counts[MATCH_TYPE.GENERAL];
     if (count < this.#maxResults) {
-      this.#matchBehavior = Ci.mozIPlacesAutoComplete.MATCH_ANYWHERE;
+      this.#matchBehavior = Ci.mozIPlacesAutoComplete153.MATCH_ANYWHERE;
       queries = [this.#searchQuery];
       if (this.hasBehavior("openpage")) {
         queries.unshift(this.#switchToTabQuery);
@@ -766,7 +766,7 @@ class Search {
    *   The default behaviour for this search. This may be a mixture of behaviors.
    */
   #behavior;
-  #matchBehavior = Ci.mozIPlacesAutoComplete.MATCH_BOUNDARY;
+  #matchBehavior = Ci.mozIPlacesAutoComplete153.MATCH_BOUNDARY;
 
   #maxResults;
 
@@ -1317,13 +1317,13 @@ class Search {
     // "").  The empty behavior is typed history, if history is enabled.
     // Otherwise, it is bookmarks, if they are enabled. If both history and
     // bookmarks are disabled, it defaults to open pages.
-    let val = Ci.mozIPlacesAutoComplete.BEHAVIOR_RESTRICT;
+    let val = Ci.mozIPlacesAutoComplete153.BEHAVIOR_RESTRICT;
     if (lazy.UrlbarPrefs.get("suggest.history")) {
-      val |= Ci.mozIPlacesAutoComplete.BEHAVIOR_HISTORY;
+      val |= Ci.mozIPlacesAutoComplete153.BEHAVIOR_HISTORY;
     } else if (lazy.UrlbarPrefs.get("suggest.bookmark")) {
-      val |= Ci.mozIPlacesAutoComplete.BEHAVIOR_BOOKMARK;
+      val |= Ci.mozIPlacesAutoComplete153.BEHAVIOR_BOOKMARK;
     } else {
-      val |= Ci.mozIPlacesAutoComplete.BEHAVIOR_OPENPAGE;
+      val |= Ci.mozIPlacesAutoComplete153.BEHAVIOR_OPENPAGE;
     }
     return val;
   }

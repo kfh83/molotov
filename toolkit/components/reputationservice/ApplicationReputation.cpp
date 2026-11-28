@@ -7,6 +7,7 @@
 #include "ApplicationReputation.h"
 #include "chrome/common/safe_browsing/csd.pb.h"
 
+#include "nsArrayUtils.h"
 #include "nsIArray.h"
 #include "nsIApplicationReputation.h"
 #include "nsIChannel.h"
@@ -25,11 +26,13 @@
 #include "nsIURLFormatter.h"
 #include "nsIX509Cert.h"
 #include "nsIX509CertDB.h"
+#include "nsIX509CertList.h"
 
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/Components.h"
 #include "mozilla/ErrorNames.h"
 #include "mozilla/LoadContext.h"
+#include "mozilla/dom/ReferrerInfo.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/ScopeExit.h"
 #include "mozilla/Services.h"
@@ -615,7 +618,7 @@ class PendingLookup final : public nsIStreamListener,
   NS_DECL_NSIOBSERVER
 
   // Constructor and destructor.
-  PendingLookup(nsIApplicationReputationQuery* aQuery,
+  PendingLookup(nsIApplicationReputationQuery153* aQuery,
                 nsIApplicationReputationCallback* aCallback);
 
   // Start the lookup. The lookup may have 2 parts: local and remote. In the
@@ -650,7 +653,7 @@ class PendingLookup final : public nsIStreamListener,
   uint32_t mAllowlistCount;
 
   // The query containing metadata about the downloaded file.
-  nsCOMPtr<nsIApplicationReputationQuery> mQuery;
+  nsCOMPtr<nsIApplicationReputationQuery153> mQuery;
 
   // The callback with which to report the verdict.
   nsCOMPtr<nsIApplicationReputationCallback> mCallback;
@@ -902,7 +905,7 @@ NS_IMPL_ISUPPORTS(PendingLookup, nsIStreamListener, nsIStreamListener153,
                   nsIObserver, nsISupportsWeakReference, nsITimerCallback,
                   nsINamed)
 
-PendingLookup::PendingLookup(nsIApplicationReputationQuery* aQuery,
+PendingLookup::PendingLookup(nsIApplicationReputationQuery153* aQuery,
                              nsIApplicationReputationCallback* aCallback)
     : mIsBinaryFile(false),
       mBlocklistCount(0),
@@ -1933,7 +1936,134 @@ nsresult PendingLookup::OnStopRequestInternal(nsIRequest* aRequest,
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(ApplicationReputationService, nsIApplicationReputationService)
+// Presents a 52 query (nsIURI referrer, UTF-16 file name, nsIArray signature
+// info) as a 153 one.
+class ApplicationReputationQuery52 final
+    : public nsIApplicationReputationQuery153 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIAPPLICATIONREPUTATIONQUERY153
+
+  explicit ApplicationReputationQuery52(nsIApplicationReputationQuery* aQuery)
+      : mQuery(aQuery) {}
+
+ private:
+  ~ApplicationReputationQuery52() = default;
+
+  nsCOMPtr<nsIApplicationReputationQuery> mQuery;
+};
+
+NS_IMPL_ISUPPORTS(ApplicationReputationQuery52,
+                  nsIApplicationReputationQuery153)
+
+NS_IMETHODIMP
+ApplicationReputationQuery52::GetSourceURI(nsIURI** aSourceURI) {
+  return mQuery->GetSourceURI(aSourceURI);
+}
+
+NS_IMETHODIMP
+ApplicationReputationQuery52::GetReferrerInfo(
+    nsIReferrerInfo** aReferrerInfo) {
+  *aReferrerInfo = nullptr;
+  nsCOMPtr<nsIURI> referrer;
+  nsresult rv = mQuery->GetReferrerURI(getter_AddRefs(referrer));
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (referrer) {
+    nsCOMPtr<nsIReferrerInfo> info = new mozilla::dom::ReferrerInfo(referrer);
+    info.forget(aReferrerInfo);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ApplicationReputationQuery52::GetSuggestedFileName(
+    nsACString& aSuggestedFileName) {
+  nsAutoString fileName;
+  nsresult rv = mQuery->GetSuggestedFileName(fileName);
+  NS_ENSURE_SUCCESS(rv, rv);
+  CopyUTF16toUTF8(fileName, aSuggestedFileName);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ApplicationReputationQuery52::GetFileSize(uint32_t* aFileSize) {
+  return mQuery->GetFileSize(aFileSize);
+}
+
+NS_IMETHODIMP
+ApplicationReputationQuery52::GetSha256Hash(nsACString& aSha256Hash) {
+  return mQuery->GetSha256Hash(aSha256Hash);
+}
+
+static nsresult AppendRawDER(nsISupports* aCertSupports,
+                             nsTArray<nsTArray<uint8_t>>& aChain) {
+  nsCOMPtr<nsIX509Cert> cert = do_QueryInterface(aCertSupports);
+  if (!cert) {
+    return NS_OK;
+  }
+  nsTArray<uint8_t> der;
+  nsresult rv = cert->GetRawDER(der);
+  NS_ENSURE_SUCCESS(rv, rv);
+  aChain.AppendElement(std::move(der));
+  return NS_OK;
+}
+
+// The 52 signature info is an nsIArray of nsIX509CertList; chains given as an
+// nsIArray of nsIX509Cert are accepted too.
+NS_IMETHODIMP
+ApplicationReputationQuery52::GetSignatureInfo(
+    nsTArray<nsTArray<nsTArray<uint8_t>>>& aSignatureInfo) {
+  aSignatureInfo.Clear();
+  nsCOMPtr<nsIArray> chains;
+  nsresult rv = mQuery->GetSignatureInfo(getter_AddRefs(chains));
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!chains) {
+    return NS_OK;
+  }
+  uint32_t chainCount = 0;
+  rv = chains->GetLength(&chainCount);
+  NS_ENSURE_SUCCESS(rv, rv);
+  for (uint32_t i = 0; i < chainCount; ++i) {
+    nsCOMPtr<nsIX509CertList> certList = do_QueryElementAt(chains, i);
+    if (certList) {
+      nsCOMPtr<nsISimpleEnumerator> enumerator;
+      rv = certList->GetEnumerator(getter_AddRefs(enumerator));
+      NS_ENSURE_SUCCESS(rv, rv);
+      nsTArray<nsTArray<uint8_t>>* certs = aSignatureInfo.AppendElement();
+      bool hasMore = false;
+      while (NS_SUCCEEDED(enumerator->HasMoreElements(&hasMore)) && hasMore) {
+        nsCOMPtr<nsISupports> supports;
+        rv = enumerator->GetNext(getter_AddRefs(supports));
+        NS_ENSURE_SUCCESS(rv, rv);
+        rv = AppendRawDER(supports, *certs);
+        NS_ENSURE_SUCCESS(rv, rv);
+      }
+      continue;
+    }
+    nsCOMPtr<nsIArray> chain = do_QueryElementAt(chains, i);
+    if (!chain) {
+      continue;
+    }
+    uint32_t certCount = 0;
+    rv = chain->GetLength(&certCount);
+    NS_ENSURE_SUCCESS(rv, rv);
+    nsTArray<nsTArray<uint8_t>>* certs = aSignatureInfo.AppendElement();
+    for (uint32_t j = 0; j < certCount; ++j) {
+      nsCOMPtr<nsISupports> supports = do_QueryElementAt(chain, j);
+      rv = AppendRawDER(supports, *certs);
+      NS_ENSURE_SUCCESS(rv, rv);
+    }
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ApplicationReputationQuery52::GetRedirects(nsIArray** aRedirects) {
+  return mQuery->GetRedirects(aRedirects);
+}
+
+NS_IMPL_ISUPPORTS(ApplicationReputationService, nsIApplicationReputationService,
+                  nsIApplicationReputationService153)
 
 ApplicationReputationService*
     ApplicationReputationService::gApplicationReputationService = nullptr;
@@ -1961,6 +2091,18 @@ NS_IMETHODIMP
 ApplicationReputationService::QueryReputation(
     nsIApplicationReputationQuery* aQuery,
     nsIApplicationReputationCallback* aCallback) {
+  NS_ENSURE_ARG_POINTER(aQuery);
+  nsCOMPtr<nsIApplicationReputationQuery153> query = do_QueryInterface(aQuery);
+  if (!query) {
+    query = new ApplicationReputationQuery52(aQuery);
+  }
+  return QueryReputation(query, aCallback);
+}
+
+NS_IMETHODIMP
+ApplicationReputationService::QueryReputation(
+    nsIApplicationReputationQuery153* aQuery,
+    nsIApplicationReputationCallback* aCallback) {
   LOG(("Starting application reputation check [query=%p]", aQuery));
   NS_ENSURE_ARG_POINTER(aQuery);
   NS_ENSURE_ARG_POINTER(aCallback);
@@ -1983,7 +2125,7 @@ ApplicationReputationService::QueryReputation(
 }
 
 nsresult ApplicationReputationService::QueryReputationInternal(
-    nsIApplicationReputationQuery* aQuery,
+    nsIApplicationReputationQuery153* aQuery,
     nsIApplicationReputationCallback* aCallback) {
   // If malware checks aren't enabled, don't query application reputation.
   if (!Preferences::GetBool(PREF_SB_MALWARE_ENABLED, false)) {

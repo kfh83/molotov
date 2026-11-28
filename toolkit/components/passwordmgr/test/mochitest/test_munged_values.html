@@ -230,7 +230,7 @@ add_task(async function test_no_save_dialog_when_password_is_fully_munged() {
 add_task(async function test_no_autofill_munged_username_matching_password() {
   // run this test with 2 matching logins from this origin so we don't autofill
   await add2logins();
-  const allLogins = await LoginManager.getAllLogins();
+  const allLogins = await LoginManager.getAllLogins153();
   const matchingLogins = Array.prototype.filter.call(allLogins, l => l.origin == DEFAULT_ORIGIN);
   is(matchingLogins.length, 2, "Expected number of matching logins");
 
@@ -277,7 +277,7 @@ add_task(async function test_no_autofill_munged_username_matching_password() {
 
   is(data.usernameField, null, "Check usernameField");
 
-  const updatedLogins = await LoginManager.getAllLogins();
+  const updatedLogins = await LoginManager.getAllLogins153();
   const updatedLogin = Array.prototype.find.call(updatedLogins, l => l.guid == guid);
   ok(updatedLogin, "Got the login via guid");
   is(updatedLogin.timesUsed, timesUsed + 1, "timesUsed was incremented");
@@ -293,7 +293,7 @@ add_task(async function test_autofill_munged_username_matching_password() {
   // only a single matching login so we autofill the username
   await addSingleLogin();
 
-  const allLogins = await LoginManager.getAllLogins();
+  const allLogins = await LoginManager.getAllLogins153();
   const matchingLogins = Array.prototype.filter.call(allLogins, l => l.origin == DEFAULT_ORIGIN);
   is(matchingLogins.length, 1, "Expected number of matching logins");
 
@@ -340,7 +340,7 @@ add_task(async function test_autofill_munged_username_matching_password() {
 
   is(data.usernameField, null, "Check usernameField");
 
-  const updatedLogins = await LoginManager.getAllLogins();
+  const updatedLogins = await LoginManager.getAllLogins153();
   const updatedLogin = Array.prototype.find.call(updatedLogins, l => l.guid == guid);
   ok(updatedLogin, "Got the login via guid");
   is(updatedLogin.timesUsed, timesUsed + 1, "timesUsed was incremented");

@@ -64,7 +64,7 @@ ServiceWorkerUnregisterJob::ClearNotifications() {
   RefPtr<GenericPromise::Private> resultPromise =
       new GenericPromise::Private(__func__);
 
-  nsCOMPtr<nsIAlertsService> alertsService =
+  nsCOMPtr<nsIAlertsService153> alertsService =
       do_GetService("@mozilla.org/alerts-service;1");
 
   nsAutoCString origin;

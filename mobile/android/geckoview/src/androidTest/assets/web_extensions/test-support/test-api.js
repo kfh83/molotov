@@ -274,7 +274,7 @@ this.test = class extends ExtensionAPI {
 
         async teardownAlertsService() {
           const alertsService = Cc["@mozilla.org/alerts-service;1"].getService(
-            Ci.nsIAlertsService
+            Ci.nsIAlertsService153
           );
           alertsService.teardown();
         },

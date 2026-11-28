@@ -196,7 +196,7 @@
         !aEvent.altKey &&
         !aEvent.metaKey
       ) {
-        this.input.controller.handleEnter(true, aEvent);
+        this.input.controller.handleEnter153(true, aEvent);
         return;
       }
 

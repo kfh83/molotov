@@ -251,8 +251,8 @@ add_task(async function testRedownload() {
   };
   gAUS.addDownloadListener(listener);
 
-  let bestUpdate = await gAUS.selectUpdate(updates);
-  await gAUS.downloadUpdate(bestUpdate, false);
+  let bestUpdate = await gAUS.selectUpdate153(updates);
+  await gAUS.downloadUpdate153(bestUpdate, false);
 
   await waitForEvent("update-downloaded");
 

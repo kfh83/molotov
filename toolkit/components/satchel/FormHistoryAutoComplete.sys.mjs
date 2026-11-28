@@ -24,6 +24,7 @@ export class FormHistoryAutoCompleteResult {
 
   QueryInterface = ChromeUtils.generateQI([
     "nsIAutoCompleteResult",
+    "nsIAutoCompleteResult153",
     "nsISupportsWeakReference",
   ]);
 
@@ -143,7 +144,7 @@ export class FormHistoryAutoCompleteResult {
     return this.#isFormHistoryEntry(index) || this.getAt(index).removable;
   }
 
-  removeValueAt(index) {
+  removeValueAt153(index) {
     if (this.#isFormHistoryEntry(index)) {
       const [removedEntry] = this.entries.splice(index, 1);
       const actor =
@@ -153,6 +154,15 @@ export class FormHistoryAutoCompleteResult {
         value: removedEntry.text,
         guid: removedEntry.guid,
       });
+    }
+  }
+
+  // nsIAutoCompleteResult (52)
+  removeValueAt(index, removeFromDb) {
+    if (removeFromDb) {
+      this.removeValueAt153(index);
+    } else if (this.#isFormHistoryEntry(index)) {
+      this.entries.splice(index, 1);
     }
   }
 

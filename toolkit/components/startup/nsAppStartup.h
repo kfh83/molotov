@@ -22,6 +22,7 @@
   {0x7dd4d320, 0xc84b, 0x4624, {0x8d, 0x45, 0x7b, 0xb9, 0xb2, 0x35, 0x69, 0x77}}
 
 class nsAppStartup final : public nsIAppStartup,
+                           public nsIAppStartup153,
                            public nsIWindowCreator,
                            public nsIWindowCreator52,
                            public nsIObserver,
@@ -29,7 +30,12 @@ class nsAppStartup final : public nsIAppStartup,
                            public mozilla::BackgroundHangAnnotator {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIAPPSTARTUP
+  NS_DECL_NSIAPPSTARTUP153
+  // nsIAppStartup members whose signature differs from nsIAppStartup153.
+  NS_IMETHOD Quit(uint32_t aMode) override;
+  NS_IMETHOD CreateInstanceWithProfile(nsIToolkitProfile52* aProfile) override;
+  NS_IMETHOD GetInterrupted(bool* aInterrupted) override;
+  NS_IMETHOD SetInterrupted(bool aInterrupted) override;
   NS_DECL_NSIWINDOWCREATOR
   NS_DECL_NSIWINDOWCREATOR52
   NS_DECL_NSIOBSERVER
@@ -59,6 +65,7 @@ class nsAppStartup final : public nsIAppStartup,
   // "startup" window for both happens to coincide.
   bool mStartupCrashAndHangTrackingEnded;
   bool mWasSilentlyStarted;  // Was this startup a silent start?
+  bool mInterrupted = false;  // Was startup interrupted by a prompt?
 #if defined(XP_WIN)
   // If true, allow the process to live on after the last window is closed
   bool mAllowWindowless;

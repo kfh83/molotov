@@ -5,6 +5,7 @@
 #include "nsAlertsUtils.h"
 
 #include "nsCOMPtr.h"
+#include "nsComponentManagerUtils.h"
 #include "nsContentUtils.h"
 #include "nsIURI.h"
 #include "nsString.h"
@@ -38,4 +39,24 @@ nsresult nsAlertsUtils::GetOrigin(nsIPrincipal* aPrincipal,
     return NS_OK;
   }
   return aPrincipal->GetOrigin(aOrigin);
+}
+
+/* static */
+nsresult nsAlertsUtils::CreateAlert52(
+    const nsAString& aImageUrl, const nsAString& aAlertTitle,
+    const nsAString& aAlertText, bool aAlertTextClickable,
+    const nsAString& aAlertCookie, const nsAString& aAlertName,
+    const nsAString& aBidi, const nsAString& aLang, const nsAString& aData,
+    nsIPrincipal52* aPrincipal, bool aInPrivateBrowsing,
+    bool aRequireInteraction, nsIAlertNotification** aAlert) {
+  nsCOMPtr<nsIAlertNotification> alert =
+      do_CreateInstance(ALERT_NOTIFICATION_CONTRACTID);
+  NS_ENSURE_TRUE(alert, NS_ERROR_FAILURE);
+  nsresult rv = alert->Init(aAlertName, aImageUrl, aAlertTitle, aAlertText,
+                            aAlertTextClickable, aAlertCookie, aBidi, aLang,
+                            aData, aPrincipal, aInPrivateBrowsing,
+                            aRequireInteraction);
+  NS_ENSURE_SUCCESS(rv, rv);
+  alert.forget(aAlert);
+  return NS_OK;
 }

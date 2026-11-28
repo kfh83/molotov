@@ -33,7 +33,7 @@ function VisitInfo(aTransitionType, aVisitTime) {
 
 function promiseUpdatePlaces(aPlaces, aOptions = {}) {
   return new Promise(resolve => {
-    asyncHistory.updatePlaces(
+    asyncHistory.updatePlaces153(
       aPlaces,
       Object.assign(
         {
@@ -206,7 +206,7 @@ add_task(async function test_invalid_uri_throws() {
 add_task(async function test_invalid_places_throws() {
   // First, test passing in nothing.
   try {
-    asyncHistory.updatePlaces();
+    asyncHistory.updatePlaces153();
     do_throw("Should have thrown!");
   } catch (e) {
     Assert.equal(e.result, Cr.NS_ERROR_XPC_NOT_ENOUGH_ARGS);
@@ -991,7 +991,7 @@ add_task(async function test_title_change_notifies() {
     }
     PlacesObservers.addListener(["page-visited"], onVisits);
   });
-  asyncHistory.updatePlaces(place);
+  asyncHistory.updatePlaces153(place);
   await visitPromise;
 
   // The third case to test is to make sure we get a notification when
@@ -999,7 +999,7 @@ add_task(async function test_title_change_notifies() {
   expectedNotification = true;
   titleChangeObserver.expectedTitle = place.title = "title 2";
   place.visits = [new VisitInfo()];
-  asyncHistory.updatePlaces(place);
+  asyncHistory.updatePlaces153(place);
 
   await titleChangePromise;
   await PlacesTestUtils.promiseAsyncUpdates();
@@ -1042,7 +1042,7 @@ add_task(async function test_visit_notifies() {
         finisher();
       };
       Services.obs.addObserver(observer, URI_VISIT_SAVED);
-      asyncHistory.updatePlaces(place);
+      asyncHistory.updatePlaces153(place);
     });
   }
 
@@ -1076,7 +1076,7 @@ add_task(async function test_callbacks_not_supplied() {
     }
   });
 
-  asyncHistory.updatePlaces(places, {});
+  asyncHistory.updatePlaces153(places, {});
   await PlacesTestUtils.promiseAsyncUpdates();
 });
 

@@ -28,7 +28,7 @@ add_test(function test_keyNavigation() {
 add_test(function test_handleEnter() {
   doSearch("MOZ", "mozilla", function (aController) {
     Assert.equal(aController.input.textValue, "MOZilla");
-    aController.handleEnter(false);
+    aController.handleEnter153(false);
     Assert.equal(aController.input.textValue, "mozilla");
   });
 });

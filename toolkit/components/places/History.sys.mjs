@@ -1547,7 +1547,7 @@ var insert = function (db, pageInfo) {
   let info = convertForUpdatePlaces(pageInfo);
 
   return new Promise((resolve, reject) => {
-    lazy.asyncHistory.updatePlaces(info, {
+    lazy.asyncHistory.updatePlaces153(info, {
       handleError: error => {
         reject(error);
       },
@@ -1573,7 +1573,7 @@ var insertMany = function (db, pageInfos, onResult, onError) {
   }
 
   return new Promise((resolve, reject) => {
-    lazy.asyncHistory.updatePlaces(infos, {
+    lazy.asyncHistory.updatePlaces153(infos, {
       handleError: (resultCode, result) => {
         let pageInfo = mergeUpdateInfoIntoPageInfo(result);
         onErrorData.push(pageInfo);

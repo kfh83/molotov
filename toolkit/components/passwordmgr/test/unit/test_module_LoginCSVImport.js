@@ -764,10 +764,10 @@ add_task(async function test_import_summary_with_url_user_multiple_values() {
     "https://example.com,jane@example.com,password2,My realm",
   ]);
 
-  let initialLoginCount = (await Services.logins.getAllLogins()).length;
+  let initialLoginCount = (await Services.logins.getAllLogins153()).length;
 
   let results = await LoginCSVImport.importFromCSV(csvFilePath);
-  let afterImportLoginCount = (await Services.logins.getAllLogins()).length;
+  let afterImportLoginCount = (await Services.logins.getAllLogins153()).length;
 
   equal(results.length, 2, `Check that we got a result for each imported row`);
   equal(results[0].result, "added", `Check that the first login was added`);
@@ -789,10 +789,10 @@ add_task(async function test_import_summary_with_duplicated_guid_values() {
     "https://example1.com,jane1@example.com,password1,My realm,,{5ec0d12f-e194-4279-ae1b-d7d281bb0004},1589617814635,1589710449871,1589617846802",
     "https://example2.com,jane2@example.com,password2,My realm,,{5ec0d12f-e194-4279-ae1b-d7d281bb0004},1589617814635,1589710449871,1589617846802",
   ]);
-  let initialLoginCount = (await Services.logins.getAllLogins()).length;
+  let initialLoginCount = (await Services.logins.getAllLogins153()).length;
 
   let results = await LoginCSVImport.importFromCSV(csvFilePath);
-  let afterImportLoginCount = (await Services.logins.getAllLogins()).length;
+  let afterImportLoginCount = (await Services.logins.getAllLogins153()).length;
 
   equal(results.length, 2, `Check that we got a result for each imported row`);
   equal(results[0].result, "added", `Check that the first login was added`);
@@ -810,10 +810,10 @@ add_task(async function test_import_summary_with_different_time_changed() {
     "https://example.com,eve@example.com,old password,1589617814635,1589710449800,1589617846800",
     "https://example.com,eve@example.com,new password,1589617814635,1589710449801,1589617846801",
   ]);
-  let initialLoginCount = (await Services.logins.getAllLogins()).length;
+  let initialLoginCount = (await Services.logins.getAllLogins153()).length;
 
   let results = await LoginCSVImport.importFromCSV(csvFilePath);
-  let afterImportLoginCount = (await Services.logins.getAllLogins()).length;
+  let afterImportLoginCount = (await Services.logins.getAllLogins153()).length;
 
   equal(results.length, 2, `Check that we got a result for each imported row`);
   equal(
@@ -844,10 +844,10 @@ add_task(async function test_import_duplicate_logins_as_one() {
     "somesite,https://example.com/,user@example.com,asdasd123123",
     "somesite,https://example.com/,user@example.com,asdasd123123",
   ]);
-  let initialLoginCount = (await Services.logins.getAllLogins()).length;
+  let initialLoginCount = (await Services.logins.getAllLogins153()).length;
 
   let results = await LoginCSVImport.importFromCSV(csvFilePath);
-  let afterImportLoginCount = (await Services.logins.getAllLogins()).length;
+  let afterImportLoginCount = (await Services.logins.getAllLogins153()).length;
 
   equal(results.length, 2, `Check that we got a result for each imported row`);
   equal(

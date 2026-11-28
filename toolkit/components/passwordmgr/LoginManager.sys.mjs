@@ -31,6 +31,7 @@ LoginManager.prototype = {
   classID: Components.ID("{cb9e0de8-3598-4ed7-857b-827f011ad5d8}"),
   QueryInterface: ChromeUtils.generateQI([
     "nsILoginManager",
+    "nsILoginManager153",
     "nsISupportsWeakReference",
     "nsIInterfaceRequestor",
   ]),
@@ -234,6 +235,132 @@ LoginManager.prototype = {
    */
   initializationPromise: null,
 
+  get initializationPromise153() {
+    return this.initializationPromise;
+  },
+
+  /**
+   * nsILoginManager (52): add a login synchronously.
+   */
+  addLogin(login) {
+    this._checkLogin(login);
+
+    let logins = this.findLogins(
+      {},
+      login.origin,
+      login.formActionOrigin,
+      login.httpRealm
+    );
+    let matchingLogin = logins.find(l => login.matches(l, true));
+    if (matchingLogin) {
+      throw lazy.LoginHelper.createLoginAlreadyExistsError(
+        matchingLogin.guid
+      );
+    }
+
+    lazy.log.debug("Adding login");
+    return this._storage.addLogin(login);
+  },
+
+  /**
+   * nsILoginManager (52): remove a login synchronously.
+   */
+  removeLogin(login) {
+    lazy.log.debug("Removing login");
+    this._storage.removeLogin(login);
+  },
+
+  /**
+   * nsILoginManager (52): modify a login synchronously.
+   */
+  modifyLogin(oldLogin, newLogin) {
+    lazy.log.debug("Modifying login");
+    this._storage.modifyLogin(oldLogin, newLogin);
+  },
+
+  /**
+   * nsILoginManager (52): remove all logins synchronously.
+   */
+  removeAllLogins() {
+    lazy.log.debug("Removing all logins");
+    this._storage.removeAllLogins();
+  },
+
+  /**
+   * nsILoginManager (52): all logins, synchronously.
+   */
+  getAllLogins(count) {
+    lazy.log.debug("Getting a list of all logins");
+    let logins = this._storage.searchLogins({});
+    if (count) {
+      count.value = logins.length;
+    }
+    return logins;
+  },
+
+  /**
+   * nsILoginManager (52): find logins synchronously. An empty string matches
+   * any value.
+   */
+  findLogins(count, origin, formActionOrigin, httpRealm) {
+    let loginData = { origin, formActionOrigin, httpRealm };
+    let matchData = {};
+    for (let field of ["origin", "formActionOrigin", "httpRealm"]) {
+      if (loginData[field] != "") {
+        matchData[field] = loginData[field];
+      }
+    }
+    let logins = this._storage.searchLogins(matchData);
+    if (count) {
+      count.value = logins.length;
+    }
+    return logins;
+  },
+
+  /**
+   * nsILoginManager (52): search logins synchronously with an
+   * nsIPropertyBag of field names.
+   */
+  searchLogins(count, matchData) {
+    let realMatchData = {};
+    for (let prop of matchData.QueryInterface(Ci.nsIPropertyBag).enumerator) {
+      let name = prop.name;
+      if (name == "hostname") {
+        name = "origin";
+      } else if (name == "formSubmitURL") {
+        name = "formActionOrigin";
+      }
+      realMatchData[name] = prop.value;
+    }
+    let logins = this._storage.searchLogins(realMatchData);
+    if (count) {
+      count.value = logins.length;
+    }
+    return logins;
+  },
+
+  /**
+   * nsILoginManager (52): count logins synchronously.
+   */
+  countLogins(origin, formActionOrigin, httpRealm) {
+    return this._storage.countLogins(origin, formActionOrigin, httpRealm);
+  },
+
+  /**
+   * nsILoginManager (52): login autocomplete now runs in the LoginManager
+   * actors, so form fill controllers can't start it here.
+   */
+  autoCompleteSearchAsync(
+    _aSearchString,
+    _aPreviousResult,
+    _aElement,
+    _aListener
+  ) {
+    throw Components.Exception("", Cr.NS_ERROR_NOT_IMPLEMENTED);
+  },
+
+  stopSearch() {},
+
   /**
    * Add a new login to login storage.
    */
@@ -313,7 +440,7 @@ LoginManager.prototype = {
    *
    * @return {nsILoginInfo[]} - If there are no logins, the array is empty.
    */
-  async getAllLogins() {
+  async getAllLogins153() {
     lazy.log.debug("Getting a list of all logins asynchronously.");
     return this._storage.getAllLogins();
   },
@@ -353,12 +480,10 @@ LoginManager.prototype = {
   /**
    * Get a list of all origins for which logins are disabled.
    *
-   * @param {number} count - only needed for XPCOM.
-   *
    * @return {string[]} of disabled origins. If there are no disabled origins,
    *                    the array is empty.
    */
-  getAllDisabledHosts() {
+  getAllDisabledHosts153() {
     lazy.log.debug("Getting a list of all disabled origins.");
 
     let disabledHosts = [];
@@ -376,9 +501,20 @@ LoginManager.prototype = {
   },
 
   /**
+   * nsILoginManager (52) form with the XPCOM count out-parameter.
+   */
+  getAllDisabledHosts(count) {
+    let disabledHosts = this.getAllDisabledHosts153();
+    if (count) {
+      count.value = disabledHosts.length;
+    }
+    return disabledHosts;
+  },
+
+  /**
    * Search for the known logins for entries matching the specified criteria.
    */
-  findLogins() {
+  findLogins153() {
     throw new Components.Exception(
       "LoginManager.findLogins() was removed. Use searchLoginsAsync() instead.",
       Cr.NS_ERROR_NOT_IMPLEMENTED
@@ -553,7 +689,7 @@ LoginManager.prototype = {
    * timeCreated, and timeLastUsed for logins that failed URL validation.
    */
   async listInvalidOrigins() {
-    const logins = await this.getAllLogins();
+    const logins = await this.getAllLogins153();
     const invalidOrigins = [];
     for (const login of logins) {
       const origin = login.origin || login.formActionOrigin;

@@ -34,13 +34,17 @@ struct AutoCompleteSimpleResultMatch {
   nsString mLabel;
 };
 
-class nsAutoCompleteSimpleResult final : public nsIAutoCompleteSimpleResult {
+class nsAutoCompleteSimpleResult final : public nsIAutoCompleteSimpleResult,
+                                         public nsIAutoCompleteSimpleResult153 {
  public:
   nsAutoCompleteSimpleResult();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIAUTOCOMPLETERESULT
-  NS_DECL_NSIAUTOCOMPLETESIMPLERESULT
+  NS_DECL_NSIAUTOCOMPLETERESULT153
+  NS_DECL_NSIAUTOCOMPLETESIMPLERESULT153
+
+  // nsIAutoCompleteResult (52)
+  NS_IMETHOD RemoveValueAt(int32_t aRowIndex, bool aRemoveFromDb) override;
 
   nsresult AppendResult(nsIAutoCompleteResult* aResult);
 

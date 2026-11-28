@@ -15,25 +15,25 @@ var gResultListener = {
 // main
 function run_test() {
   var result = Cc["@mozilla.org/autocomplete/simple-result;1"].createInstance(
-    Ci.nsIAutoCompleteSimpleResult
+    Ci.nsIAutoCompleteSimpleResult153
   );
   result.appendMatch("a", "");
   result.appendMatch("b", "");
   result.appendMatch("c", "");
   result.setListener(gResultListener);
   Assert.equal(result.matchCount, 3);
-  result.removeValueAt(0);
+  result.removeValueAt153(0);
   Assert.equal(result.matchCount, 2);
   Assert.equal(gResultListener._lastResult, result);
   Assert.equal(gResultListener._lastValue, "a");
 
-  result.removeValueAt(0);
+  result.removeValueAt153(0);
   Assert.equal(result.matchCount, 1);
   Assert.equal(gResultListener._lastValue, "b");
 
   // check that we don't get notified if the listener is unset
   result.setListener(null);
-  result.removeValueAt(0); // "c"
+  result.removeValueAt153(0); // "c"
   Assert.equal(result.matchCount, 0);
   Assert.equal(gResultListener._lastValue, "b");
 }

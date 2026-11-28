@@ -35,7 +35,7 @@ void IntlUtils::GetDisplayNames(const Sequence<nsString>& aLocales,
   MOZ_ASSERT(nsContentUtils::IsCallerChrome() ||
              nsContentUtils::IsCallerUAWidget());
 
-  nsCOMPtr<mozIMozIntl> mozIntl = do_GetService("@mozilla.org/mozintl;1");
+  nsCOMPtr<mozIMozIntl153> mozIntl = do_GetService("@mozilla.org/mozintl;1");
   if (!mozIntl) {
     aError.Throw(NS_ERROR_UNEXPECTED);
     return;

@@ -140,7 +140,7 @@ async function openPasswordsSidebar(aWindow = window) {
 
 async function checkAllLoginsRendered(megalist) {
   info("Check that all logins are rendered.");
-  const logins = await Services.logins.getAllLogins();
+  const logins = await Services.logins.getAllLogins153();
   await BrowserTestUtils.waitForCondition(() => {
     const passwordsList = megalist.querySelector(".passwords-list");
     return (

@@ -1139,7 +1139,7 @@ export class SpecialPowersChild extends JSWindowActorChild {
   }
   getFormFillController() {
     return Cc["@mozilla.org/satchel/form-fill-controller;1"].getService(
-      Ci.nsIFormFillController
+      Ci.nsIFormFillController153
     );
   }
   isBackButtonEnabled(window) {

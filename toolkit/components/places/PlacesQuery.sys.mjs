@@ -217,8 +217,8 @@ export class PlacesQuery {
       this.#searchInProgress = true;
       const rows = await db.executeCached(sql, {
         query,
-        matchBehavior: Ci.mozIPlacesAutoComplete.MATCH_ANYWHERE_UNMODIFIED,
-        searchBehavior: Ci.mozIPlacesAutoComplete.BEHAVIOR_HISTORY,
+        matchBehavior: Ci.mozIPlacesAutoComplete153.MATCH_ANYWHERE_UNMODIFIED,
+        searchBehavior: Ci.mozIPlacesAutoComplete153.BEHAVIOR_HISTORY,
       });
       return rows.map(row => this.formatRowAsVisit(row));
     } finally {

@@ -28,6 +28,8 @@ SOURCES += [
 
 MOCHITEST_MANIFESTS += ["test/mochitest/mochitest.toml"]
 
+XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
+
 CRASHTEST_MANIFESTS += ["test/crashtests/crashtests.list"]
 
 FINAL_LIBRARY = "xul"

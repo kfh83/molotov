@@ -33,7 +33,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gReputationService",
   "@mozilla.org/reputationservice/application-reputation-service;1",
-  Ci.nsIApplicationReputationService
+  Ci.nsIApplicationReputationService153
 );
 
 XPCOMUtils.defineLazyPreferenceGetter(

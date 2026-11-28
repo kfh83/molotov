@@ -103,7 +103,7 @@ NS_IMETHODIMP nsReadConfig::Observe(nsISupports* aSubject, const char* aTopic,
       } else {
         rv = DisplayError();
         if (NS_FAILED(rv)) {
-          nsCOMPtr<nsIAppStartup> appStartup =
+          nsCOMPtr<nsIAppStartup153> appStartup =
               components::AppStartup::Service();
           if (appStartup) {
             bool userAllowedQuit = true;

@@ -29,7 +29,10 @@ class ProfileAutoCompleteResult {
     { resultCode = null, isSecure = true, isInputAutofilled = false }
   ) {
     // nsISupports
-    this.QueryInterface = ChromeUtils.generateQI(["nsIAutoCompleteResult"]);
+    this.QueryInterface = ChromeUtils.generateQI([
+      "nsIAutoCompleteResult",
+      "nsIAutoCompleteResult153",
+    ]);
 
     // The user's query string
     this.searchString = searchString;
@@ -238,9 +241,12 @@ class ProfileAutoCompleteResult {
    *
    * @param {number} _index The index of the result to remove
    */
-  removeValueAt(_index) {
+  removeValueAt153(_index) {
     // There is no plan to support removing profiles via autocomplete.
   }
+
+  // nsIAutoCompleteResult (52)
+  removeValueAt(_index, _removeFromDb) {}
 
   /**
    * Returns a type string that identifies te type of row at the given index.

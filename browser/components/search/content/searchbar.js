@@ -918,7 +918,7 @@
         }
         // Otherwise, "call super": do what the autocomplete binding's
         // handleEnter implementation does.
-        return this.textbox.mController.handleEnter(false, event || null);
+        return this.textbox.mController.handleEnter153(false, event || null);
       };
 
       // override |onTextEntered| in autocomplete.xml

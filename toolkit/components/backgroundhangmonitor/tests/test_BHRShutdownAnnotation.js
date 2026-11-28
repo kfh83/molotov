@@ -55,7 +55,7 @@ add_task(async function test_ImpendingShutdown_annotation() {
   Services.startup.setImpendingShutdown();
   Assert.ok(
     !Services.startup.isInOrBeyondShutdownPhase(
-      Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+      Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
     ),
     "phase not advanced yet"
   );
@@ -78,7 +78,7 @@ add_task(async function test_ShutdownConfirmed_annotation() {
   }
 
   Services.startup.advanceShutdownPhase(
-    Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+    Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
   );
 
   let hangPromise = captureNextGeckoHang(hang =>

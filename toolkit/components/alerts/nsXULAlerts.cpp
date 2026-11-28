@@ -60,7 +60,10 @@ nsXULAlertObserver::Observe(nsISupports* aSubject, const char* aTopic,
 
 // We don't cycle collect nsXULAlerts since gXULAlerts will keep the instance
 // alive till shutdown anyway.
-NS_IMPL_ISUPPORTS(nsXULAlerts, nsIAlertsService, nsIAlertsDoNotDisturb)
+NS_IMPL_ISUPPORTS(nsXULAlerts, nsIAlertsService, nsIAlertsService153,
+                  nsIAlertsDoNotDisturb, nsIAlertsDoNotDisturb153)
+
+NS_IMPL_NSIALERTSSERVICE52_ADAPTERS(nsXULAlerts)
 
 /* static */
 already_AddRefed<nsXULAlerts> nsXULAlerts::GetInstance() {
@@ -89,10 +92,14 @@ void nsXULAlerts::PersistentAlertFinished() {
 }
 
 NS_IMETHODIMP
-nsXULAlerts::ShowAlert(nsIAlertNotification* aAlert,
+nsXULAlerts::ShowAlert(nsIAlertNotification* aAlertNotification,
                        nsIObserver* aAlertListener) {
+  nsCOMPtr<nsIAlertNotification153> alert =
+      do_QueryInterface(aAlertNotification);
+  NS_ENSURE_TRUE(alert, NS_ERROR_NO_INTERFACE);
+
   nsAutoString name;
-  nsresult rv = aAlert->GetName(name);
+  nsresult rv = alert->GetName(name);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // If there is a pending alert with the same name in the list of
@@ -100,7 +107,7 @@ nsXULAlerts::ShowAlert(nsIAlertNotification* aAlert,
   if (!mPendingPersistentAlerts.IsEmpty()) {
     for (uint32_t i = 0; i < mPendingPersistentAlerts.Length(); i++) {
       nsAutoString pendingAlertName;
-      nsCOMPtr<nsIAlertNotification> pendingAlert =
+      nsCOMPtr<nsIAlertNotification153> pendingAlert =
           mPendingPersistentAlerts[i].mAlert;
       rv = pendingAlert->GetName(pendingAlertName);
       NS_ENSURE_SUCCESS(rv, rv);
@@ -116,14 +123,14 @@ nsXULAlerts::ShowAlert(nsIAlertNotification* aAlert,
           NS_ENSURE_SUCCESS(rv, rv);
         }
 
-        mPendingPersistentAlerts[i].Init(aAlert, aAlertListener);
+        mPendingPersistentAlerts[i].Init(alert, aAlertListener);
         return NS_OK;
       }
     }
   }
 
   bool requireInteraction;
-  rv = aAlert->GetRequireInteraction(&requireInteraction);
+  rv = alert->GetRequireInteraction(&requireInteraction);
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (requireInteraction && !mNamedWindows.Contains(name) &&
@@ -131,13 +138,13 @@ nsXULAlerts::ShowAlert(nsIAlertNotification* aAlert,
           Preferences::GetInt("dom.webnotifications.requireinteraction.count",
                               0)) {
     PendingAlert* pa = mPendingPersistentAlerts.AppendElement();
-    pa->Init(aAlert, aAlertListener);
+    pa->Init(alert, aAlertListener);
     return NS_OK;
   }
-  return ShowAlertImpl(aAlert, aAlertListener);
+  return ShowAlertImpl(alert, aAlertListener);
 }
 
-nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification* aAlert,
+nsresult nsXULAlerts::ShowAlertImpl(nsIAlertNotification153* aAlert,
                                     nsIObserver* aAlertListener) {
   bool inPrivateBrowsing;
   nsresult rv = aAlert->GetInPrivateBrowsing(&inPrivateBrowsing);

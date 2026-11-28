@@ -6,9 +6,10 @@
 #include "nsIObserver.idl"
 
 interface imgIRequest;
-interface imgIContainer;
+interface imgIContainer153;
 interface nsICancelable;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 
 %{C++
@@ -18,6 +19,26 @@ interface nsIURI;
 static constexpr nsLiteralString kAlertActionDisable = u"snooze"_ns;
 static constexpr nsLiteralString kAlertActionSettings = u"settings"_ns;
 %}
+
+[scriptable, uuid(a71a637d-de1d-47c6-a8d2-c60b2596f471)]
+interface nsIAlertNotificationImageListener : nsISupports
+{
+  /**
+   * Called when the image finishes loading.
+   *
+   * @param aUserData An opaque parameter passed to |loadImage|.
+   * @param aRequest  The image request.
+   */
+  void onImageReady(in nsISupports aUserData, in imgIRequest aRequest);
+
+  /**
+   * Called if the alert doesn't have an image, or if the image request times
+   * out or fails.
+   *
+   * @param aUserData An opaque parameter passed to |loadImage|.
+   */
+  void onImageMissing(in nsISupports aUserData);
+};
 
 
 [scriptable, uuid(a054c2c9-2787-4686-859c-45609d790056)]
@@ -82,15 +103,139 @@ interface nsIAlertNotification : nsISupports
             [optional] in AString aData,
             [optional] in nsIPrincipal aPrincipal,
             [optional] in boolean aInPrivateBrowsing,
-            [optional] in boolean aRequireInteraction,
-            [optional] in boolean aSilent,
-            [optional] in Array<uint32_t> aVibrate);
+            [optional] in boolean aRequireInteraction);
+
+  /**
+   * The name of the notification. On Android, the name is hashed and used as
+   * a notification ID. Notifications will replace previous notifications with
+   * the same name.
+   */
+  readonly attribute AString name;
+
+  /**
+   * A URL identifying the image to put in the alert. The OS X backend limits
+   * the amount of time it will wait for the image to load to six seconds. After
+   * that time, the alert will show without an image.
+   */
+  readonly attribute AString imageURL;
+
+  /** The title for the alert. */
+  readonly attribute AString title;
+
+  /** The contents of the alert. */
+  readonly attribute AString text;
+
+  /**
+   * Controls the click behavior. If true, the alert listener will be notified
+   * when the user clicks on the alert.
+   */
+  readonly attribute boolean textClickable;
+
+  /**
+   * An opaque cookie that will be passed to the alert listener for each
+   * callback.
+   */
+  readonly attribute AString cookie;
+
+  /**
+   * Bidi override for the title and contents. Valid values are "auto", "ltr",
+   * or "rtl". Ignored if the backend doesn't support localization.
+   */
+  readonly attribute AString dir;
+
+  /**
+   * Language of the title and text. Ignored if the backend doesn't support
+   * localization.
+   */
+  readonly attribute AString lang;
+
+  /**
+   * A Base64-encoded structured clone buffer containing data associated with
+   * this alert. Only used for web notifications. Chrome callers should use a
+   * cookie instead.
+   */
+  readonly attribute AString data;
+
+  /**
+   * The principal of the page that created the alert. Used for IPC security
+   * checks, and to determine whether the alert is actionable.
+   */
+  readonly attribute nsIPrincipal principal;
+
+  /**
+   * The URI of the page that created the alert. |null| if the alert is not
+   * actionable.
+   */
+  readonly attribute nsIURI URI;
+
+  /**
+   * Controls the image loading behavior. If true, the image request will be
+   * loaded anonymously (without cookies or authorization tokens).
+   */
+  readonly attribute boolean inPrivateBrowsing;
+
+  /**
+   * Indicates that the notification should remain readily available until
+   * the user activates or dismisses the notification.
+   */
+  readonly attribute boolean requireInteraction;
+
+  /**
+   * Indicates whether this alert should show the source string and action
+   * buttons. False for system alerts (which can omit the principal), or
+   * expanded, system, and null principals.
+   */
+  readonly attribute boolean actionable;
+
+  /**
+   * The host and port of the originating page, or an empty string if the alert
+   * is not actionable.
+   */
+  readonly attribute AString source;
+
+  /**
+   * Loads the image associated with this alert.
+   *
+   * @param aTimeout  The number of milliseconds to wait before cancelling the
+   *                  image request. If zero, there is no timeout.
+   * @param aListener An |nsIAlertNotificationImageListener| implementation,
+   *                  notified when the image loads. The listener is kept alive
+   *                  until the request completes.
+   * @param aUserData An opaque parameter passed to the listener's methods.
+   *                  Not used by the libnotify backend, but the OS X backend
+   *                  passes the pending notification.
+   */
+  nsICancelable loadImage(in unsigned long aTimeout,
+                          in nsIAlertNotificationImageListener aListener,
+                          [optional] in nsISupports aUserData);
+};
+
+/** nsIAlertNotification as later versions declare it. */
+[scriptable, uuid(8447caa5-c1f3-4a71-a8de-df1d3b565241)]
+interface nsIAlertNotification153 : nsISupports
+{
+  /** Initializes an alert notification. */
+  [binaryname(Init)]
+  void init153([optional] in AString aName,
+               [optional] in AString aImageURL,
+               [optional] in AString aTitle,
+               [optional] in AString aText,
+               [optional] in boolean aTextClickable,
+               [optional] in AString aCookie,
+               [optional] in AString aDir,
+               [optional] in AString aLang,
+               [optional] in AString aData,
+               [optional] in nsIPrincipal153 aPrincipal,
+               [optional] in boolean aInPrivateBrowsing,
+               [optional] in boolean aRequireInteraction,
+               [optional] in boolean aSilent,
+               [optional] in Array<uint32_t> aVibrate);
 
   /**
    * Initializes an alert notification with another instance.
    * Can be useful in JS as it can provide a dictionary object.
    */
-  void initWithObject(in nsIAlertNotification aAlertNotification);
+  void initWithObject(in nsIAlertNotification153 aAlertNotification);
 
   /**
    * The unique ID of the notification, based on the profile path and the caller
@@ -116,7 +261,7 @@ interface nsIAlertNotification : nsISupports
   /**
    * The actual image container to use for the alert. This should be what imageURL returns.
    */
-  attribute imgIContainer image;
+  attribute imgIContainer153 image;
 
   /** The title for the alert. */
   readonly attribute AString title;
@@ -160,7 +305,7 @@ interface nsIAlertNotification : nsISupports
    * The principal of the page that created the alert. Used for IPC security
    * checks, and to determine whether the alert is actionable.
    */
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
 
   /**
    * The URI of the page that created the alert. |null| if the alert is not
@@ -243,6 +388,65 @@ interface nsIAlertNotification : nsISupports
 [scriptable, uuid(f7a36392-d98b-4141-a7d7-4e46642684e3)]
 interface nsIAlertsService : nsISupports
 {
+  void showPersistentNotification(in AString aPersistentData,
+                                  in nsIAlertNotification aAlert,
+                                  [optional] in nsIObserver aAlertListener);
+
+  void showAlert(in nsIAlertNotification aAlert,
+                 [optional] in nsIObserver aAlertListener);
+  /**
+   * Initializes and shows an |nsIAlertNotification| with the given parameters.
+   *
+   * @param aAlertListener Used for callbacks. May be null if the caller
+   *                       doesn't care about callbacks.
+   * @see nsIAlertNotification for descriptions of all other parameters.
+   * @throws NS_ERROR_NOT_AVAILABLE If the notification cannot be displayed.
+   *
+   * The following arguments will be passed to the alertListener's observe()
+   * method:
+   *   subject - null
+   *   topic   - "alertfinished" when the alert goes away
+   *             "alertdisablecallback" when alerts should be disabled for the principal
+   *             "alertsettingscallback" when alert settings should be opened
+   *             "alertclickcallback" when the text is clicked
+   *             "alertshow" when the alert is shown
+   *   data    - the value of the cookie parameter passed to showAlertNotification.
+   *
+   * @note Depending on current circumstances (if the user's in a fullscreen
+   *       application, for instance), the alert might not be displayed at all.
+   *       In that case, if an alert listener is passed in it will receive the
+   *       "alertfinished" notification immediately.
+   */
+  void showAlertNotification(in AString aImageURL,
+                             in AString aTitle,
+                             in AString aText,
+                             [optional] in boolean aTextClickable,
+                             [optional] in AString aCookie,
+                             [optional] in nsIObserver aAlertListener,
+                             [optional] in AString aName,
+                             [optional] in AString aDir,
+                             [optional] in AString aLang,
+                             [optional] in AString aData,
+                             [optional] in nsIPrincipal aPrincipal,
+                             [optional] in boolean aInPrivateBrowsing,
+                             [optional] in boolean aRequireInteraction);
+
+  /**
+   * Close alerts created by the service.
+   *
+   * @param aName          The name of the notification to close. If no name
+   *                       is provided then only a notification created with
+   *                       no name (if any) will be closed.
+   */
+  void closeAlert([optional] in AString aName,
+                  [optional] in nsIPrincipal aPrincipal);
+
+};
+
+/** nsIAlertsService as later versions declare it. */
+[scriptable, uuid(a579f001-54e0-4fd1-908c-2a327e7f891a)]
+interface nsIAlertsService153 : nsISupports
+{
   /**
    * Initializes and shows an |nsIAlertNotification| with the given parameters.
    *
@@ -283,7 +487,8 @@ interface nsIAlertsService : nsISupports
    *                       platforms intentionally leave the notification visible
    *                       unless explicitly closed, e.g. by notification.close().
    */
-  void closeAlert([optional] in AString aName, [optional] in boolean aContextClosed);
+  [binaryname(CloseAlert)]
+  void closeAlert153([optional] in AString aName, [optional] in boolean aContextClosed);
 
   /**
    * Returns identifiers of notifications that exist in OS notification center.
@@ -316,6 +521,22 @@ interface nsIAlertsService : nsISupports
 
 [scriptable, uuid(c5d63e3a-259d-45a8-b964-8377967cb4d2)]
 interface nsIAlertsDoNotDisturb : nsISupports
+{
+  /**
+   * Toggles a manual Do Not Disturb mode for the service to reduce the amount
+   * of disruption that alerts cause the user.
+   * This may mean only displaying them in a notification tray/center or not
+   * displaying them at all. If a system backend already supports a similar
+   * feature controlled by the user, enabling this may not have any impact on
+   * code to show an alert. e.g. on OS X, the system will take care not
+   * disrupting a user if we simply create a notification like usual.
+   */
+  attribute bool manualDoNotDisturb;
+};
+
+/** nsIAlertsDoNotDisturb as later versions declare it. */
+[scriptable, uuid(739ae70b-98a6-4ef0-a35c-7cd04ea52108)]
+interface nsIAlertsDoNotDisturb153 : nsISupports
 {
   /**
    * Toggles a manual Do Not Disturb mode for the service to reduce the amount

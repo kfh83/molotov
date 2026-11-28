@@ -600,7 +600,7 @@ Download.prototype = {
             if (
               originalEx.result != Cr.NS_ERROR_ABORT ||
               !Services.startup.isInOrBeyondShutdownPhase(
-                Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+                Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
               )
             ) {
               this.error = ex;

@@ -77,7 +77,7 @@ void LoginDetectionService::MaybeStartMonitoring() {
 
 void LoginDetectionService::FetchLogins() {
   nsresult rv;
-  nsCOMPtr<nsILoginManager> loginManager =
+  nsCOMPtr<nsILoginManager153> loginManager =
       do_GetService(NS_LOGINMANAGER_CONTRACTID, &rv);
   if (NS_WARN_IF(!loginManager)) {
     return;
@@ -124,7 +124,7 @@ NS_IMETHODIMP LoginDetectionService::IsLoginsLoaded(bool* aResult) {
 // nsILoginSearchObserver implementation
 NS_IMETHODIMP
 LoginDetectionService::OnSearchComplete(
-    const nsTArray<RefPtr<nsILoginInfo>>& aLogins) {
+    const nsTArray<RefPtr<nsILoginInfo153>>& aLogins) {
   // Add all origins with saved passwords to the permission manager.
   for (const auto& login : aLogins) {
     nsString origin;

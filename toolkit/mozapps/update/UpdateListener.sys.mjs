@@ -281,7 +281,7 @@ export var UpdateListener = {
     this.showUpdateNotification(
       "available",
       // This is asynchronous, but we are just going to kick it off.
-      () => lazy.AppUpdateService.downloadUpdate(update, true),
+      () => lazy.AppUpdateService.downloadUpdate153(update),
       false,
       { dismissed, learnMoreURL }
     );
@@ -353,7 +353,7 @@ export var UpdateListener = {
         // while the timer was running, bail out of showing the doorhanger.
         if (
           lazy.AppUpdateService.currentState !=
-          Ci.nsIApplicationUpdateService.STATE_IDLE
+          Ci.nsIApplicationUpdateService153.STATE_IDLE
         ) {
           return;
         }

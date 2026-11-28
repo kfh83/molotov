@@ -46,6 +46,7 @@ class SearchHistoryResult {
 
   QueryInterface = ChromeUtils.generateQI([
     "nsIAutoCompleteResult",
+    "nsIAutoCompleteResult153",
     "nsISupportsWeakReference",
   ]);
 
@@ -223,7 +224,7 @@ class SearchHistoryResult {
    * @param {number} index
    *   The index of the result.
    */
-  removeValueAt(index) {
+  removeValueAt153(index) {
     if (this.isRemovableAt(index)) {
       const [removedEntry] = this.#formHistoryEntries.splice(index, 1);
       lazy.FormHistory.update({
@@ -232,6 +233,15 @@ class SearchHistoryResult {
         value: removedEntry.text,
         guid: removedEntry.guid,
       });
+    }
+  }
+
+  // nsIAutoCompleteResult (52)
+  removeValueAt(index, removeFromDb) {
+    if (removeFromDb) {
+      this.removeValueAt153(index);
+    } else if (this.isRemovableAt(index)) {
+      this.#formHistoryEntries.splice(index, 1);
     }
   }
 

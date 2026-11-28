@@ -257,7 +257,7 @@ void nsNativeAppSupportUnix::DoInteract() {
   if (!abortQuit && mClientState == STATE_DISCONNECTED) {
     // The session manager disappeared, whilst we were interacting, so
     // quit now
-    nsCOMPtr<nsIAppStartup> appService =
+    nsCOMPtr<nsIAppStartup153> appService =
         do_GetService("@mozilla.org/toolkit/app-startup;1");
 
     if (appService) {
@@ -346,7 +346,7 @@ void nsNativeAppSupportUnix::SaveYourselfCB(SmcConn smc_conn,
 }
 
 void nsNativeAppSupportUnix::DieCB(SmcConn smc_conn, SmPointer client_data) {
-  nsCOMPtr<nsIAppStartup> appService =
+  nsCOMPtr<nsIAppStartup153> appService =
       do_GetService("@mozilla.org/toolkit/app-startup;1");
 
   if (appService) {

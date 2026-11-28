@@ -30,7 +30,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=874090
       SimpleTest.finish();
     },
 
-    QueryInterface: ChromeUtils.generateQI(["nsIAlertsService"]),
+    QueryInterface: ChromeUtils.generateQI(["nsIAlertsService", "nsIAlertsService153"]),
 
     createInstance(aOuter, aIID) {
       return this.QueryInterface(aIID);

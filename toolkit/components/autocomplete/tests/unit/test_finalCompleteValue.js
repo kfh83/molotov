@@ -23,7 +23,7 @@ add_test(function test_handleEnter_mouse() {
       );
       // Keyboard interaction is tested by test_finalCompleteValueSelectedIndex.js
       // so here just test popup selection.
-      aController.handleEnter(true);
+      aController.handleEnter153(true);
       Assert.equal(aController.input.textValue, "http://www.mozilla.com");
     }
   );

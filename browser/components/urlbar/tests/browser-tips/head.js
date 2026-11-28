@@ -141,7 +141,7 @@ async function initUpdate(params) {
     getVersionParams();
   if (params.backgroundUpdate) {
     setUpdateURL(updateURL);
-    await gAUS.checkForBackgroundUpdates();
+    await gAUS.checkForBackgroundUpdates153();
     if (params.continueFile) {
       await continueFileHandler(params.continueFile);
     }
@@ -207,7 +207,7 @@ async function processUpdateStep(step) {
 
   if (
     panelId == "downloading" &&
-    gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_IDLE
+    gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_IDLE
   ) {
     // Now that `AUS.downloadUpdate` is async, we start showing the
     // downloading panel while `AUS.downloadUpdate` is still resolving.

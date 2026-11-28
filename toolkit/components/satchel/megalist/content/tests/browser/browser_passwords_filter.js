@@ -20,7 +20,7 @@ const getAlertsRenderedPromise = megalist => {
     { childList: true, subtree: true },
     async () => {
       const passwordsList = megalist.querySelector(".passwords-list");
-      const logins = await Services.logins.getAllLogins();
+      const logins = await Services.logins.getAllLogins153();
       const loginsWithAlerts = [
         ...(await LoginBreaches.getPotentialBreachesByLoginGUID(logins)),
       ].concat(logins.filter(login => !login.username.length));

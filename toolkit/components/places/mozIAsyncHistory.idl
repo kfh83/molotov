@@ -97,6 +97,38 @@ interface mozIVisitInfoCallback : nsISupports
 
   /**
    * Called when all records were processed.
+   */
+  void handleCompletion();
+
+};
+
+/**
+ * Later (Firefox 153) declaration of mozIVisitInfoCallback.
+ */
+[scriptable, uuid(f5b13f6e-0e44-4720-9a10-feee51855932)]
+interface mozIVisitInfoCallback153 : nsISupports
+{
+  /**
+   * Called when the given place could not be processed.
+   *
+   * @param aResultCode
+   *        nsresult indicating the failure reason.
+   * @param aPlaceInfo
+   *        The information that was given to the caller for the place.
+   */
+  void handleError(in nsresult aResultCode,
+                   in mozIPlaceInfo aPlaceInfo);
+
+  /**
+   * Called for each place processed successfully.
+   *
+   * @param aPlaceInfo
+   *        The current info stored for the place.
+   */
+  void handleResult(in mozIPlaceInfo aPlaceInfo);
+
+  /**
+   * Called when all records were processed.
    * @param aUpdatedItems
    *        How many items were successfully updated.
    */
@@ -126,20 +158,37 @@ interface mozIVisitedStatusCallback : nsISupports
                  in boolean aVisitedStatus);
 };
 
-/**
- * This interface contains APIs for cpp consumers.
- * Javascript consumers should look at History.sys.mjs instead,
- * that is exposed through PlacesUtils.history.
- *
- * If you're evaluating adding a new history API, it should
- * usually go to History.sys.mjs, unless it needs to do long and
- * expensive work in a batch, then it could be worth doing
- * that in History.cpp.
- */
-
 [scriptable, uuid(1643EFD2-A329-4733-A39D-17069C8D3B2D)]
 interface mozIAsyncHistory : nsISupports
 {
+  /**
+   * Gets the available information for the given array of places, each
+   * identified by either nsIURI or places GUID (string).
+   *
+   * The retrieved places info objects DO NOT include the visits data (the
+   * |visits| attribute is set to null).
+   *
+   * If a given place does not exist in the database, aCallback.handleError is
+   * called for it with NS_ERROR_NOT_AVAILABLE result code.
+   *
+   * @param aPlaceIdentifiers
+   *        The place[s] for which to retrieve information, identified by either
+   *        a single place GUID, a single URI, or a JS array of URIs and/or GUIDs.
+   * @param aCallback
+   *        A mozIVisitInfoCallback object which consists of callbacks to be
+   *        notified for successful or failed retrievals.
+   *        If there's no information available for a given place, aCallback
+   *        is called with a stub place info object, containing just the provided
+   *        data (GUID or URI).
+   *
+   * @throws NS_ERROR_INVALID_ARG
+   *         - Passing in NULL for aPlaceIdentifiers or aCallback.
+   *         - Not providing at least one valid GUID or URI. 
+   */
+  [implicit_jscontext]
+  void getPlacesInfo(in jsval aPlaceIdentifiers,
+                     in mozIVisitInfoCallback aCallback);
+
   /**
    * Adds a set of visits for one or more mozIPlaceInfo objects, and updates
    * each mozIPlaceInfo's title or guid.
@@ -166,6 +215,51 @@ interface mozIAsyncHistory : nsISupports
   [implicit_jscontext]
   void updatePlaces(in jsval aPlaceInfo,
                     [optional] in mozIVisitInfoCallback aCallback);
+
+  /**
+   * Checks if a given URI has been visited.
+   *
+   * @param aURI
+   *        The URI to check for.
+   * @param aCallback
+   *        A mozIVisitStatusCallback object which receives the visited status.
+   */
+  void isURIVisited(in nsIURI aURI,
+                    in mozIVisitedStatusCallback aCallback);
+};
+
+/**
+ * Later (Firefox 153) declaration of mozIAsyncHistory.
+ */
+[scriptable, uuid(ec34c144-a190-48da-9aa2-6d6bc1b22be5)]
+interface mozIAsyncHistory153 : nsISupports
+{
+  /**
+   * Adds a set of visits for one or more mozIPlaceInfo objects, and updates
+   * each mozIPlaceInfo's title or guid.
+   *
+   * aCallback.handleResult is called for each visit added.
+   *
+   * @param aPlaceInfo
+   *        The mozIPlaceInfo object[s] containing the information to store or
+   *        update.  This can be a single object, or an array of objects.
+   * @param [optional] aCallback
+   *        A mozIVisitInfoCallback153 object which consists of callbacks to be
+   *        notified for successful and/or failed changes.
+   *
+   * @throws NS_ERROR_INVALID_ARG
+   *         - Passing in NULL for aPlaceInfo.
+   *         - Not providing at least one valid guid, or uri for all
+   *           mozIPlaceInfo object[s].
+   *         - Not providing an array or nothing for the visits property of
+   *           mozIPlaceInfo.
+   *         - Not providing a visitDate and transitionType for each
+   *           mozIVisitInfo.
+   *         - Providing an invalid transitionType for a mozIVisitInfo.
+   */
+  [implicit_jscontext, binaryname(UpdatePlaces)]
+  void updatePlaces153(in jsval aPlaceInfo,
+                       [optional] in mozIVisitInfoCallback153 aCallback);
 
   /**
    * Checks if a given URI has been visited.

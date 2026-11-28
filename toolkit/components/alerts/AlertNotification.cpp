@@ -8,6 +8,7 @@
 #include "imgINotificationObserver.h"
 #include "imgIRequest.h"
 #include "imgLoader.h"
+#include "imgRequestProxy.h"
 #include "nsAlertsUtils.h"
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsComponentManagerUtils.h"
@@ -15,11 +16,34 @@
 #include "nsDirectoryServiceUtils.h"
 #include "nsNetUtil.h"
 #include "nsServiceManagerUtils.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIContentPolicy.h"
 #include "mozilla/BasePrincipal.h"
 
 namespace mozilla {
 
-NS_IMPL_ISUPPORTS(AlertNotification, nsIAlertNotification)
+#define ALERT_NOTIFICATION_CLASSINFO_CID \
+  {0x9a7b7a41, 0x0b47, 0x47f7, {0xb6, 0x1b, 0x15, 0xa2, 0x10, 0xd6, 0xf0, 0x20}}
+NS_IMPL_CLASSINFO(AlertNotification, nullptr, 0,
+                  ALERT_NOTIFICATION_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(AlertNotification, nsIAlertNotification,
+                     nsIAlertNotification153)
+
+NS_IMETHODIMP
+AlertNotification::Init(const nsAString& aName, const nsAString& aImageURL,
+                        const nsAString& aTitle, const nsAString& aText,
+                        bool aTextClickable, const nsAString& aCookie,
+                        const nsAString& aDir, const nsAString& aLang,
+                        const nsAString& aData, nsIPrincipal52* aPrincipal,
+                        bool aInPrivateBrowsing, bool aRequireInteraction) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  if (aPrincipal && !principal) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return Init(aName, aImageURL, aTitle, aText, aTextClickable, aCookie, aDir,
+              aLang, aData, principal, aInPrivateBrowsing, aRequireInteraction,
+              false, nsTArray<uint32_t>());
+}
 
 NS_IMETHODIMP
 AlertNotification::Init(const nsAString& aName, const nsAString& aImageURL,
@@ -52,7 +76,8 @@ AlertNotification::Init(const nsAString& aName, const nsAString& aImageURL,
 }
 
 NS_IMETHODIMP
-AlertNotification::InitWithObject(nsIAlertNotification* aAlertNotification) {
+AlertNotification::InitWithObject(
+    nsIAlertNotification153* aAlertNotification) {
   MOZ_TRY(aAlertNotification->GetName(mName));
   MOZ_TRY(aAlertNotification->GetImageURL(mImageURL));
   MOZ_TRY(aAlertNotification->GetImage(getter_AddRefs(mImage)));
@@ -231,6 +256,13 @@ AlertNotification::GetPrincipal(nsIPrincipal** aPrincipal) {
 }
 
 NS_IMETHODIMP
+AlertNotification::GetPrincipal(nsIPrincipal52** aPrincipal) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mPrincipal);
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 AlertNotification::GetURI(nsIURI** aURI) {
   if (!nsAlertsUtils::IsActionablePrincipal(mPrincipal)) {
     *aURI = nullptr;
@@ -307,6 +339,198 @@ AlertNotification::GetAction(const nsAString& aName,
     }
   }
   *aAlertAction = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+AlertNotification::LoadImage(uint32_t aTimeout,
+                             nsIAlertNotificationImageListener* aListener,
+                             nsISupports* aUserData, nsICancelable** aRequest) {
+  NS_ENSURE_ARG(aListener);
+  NS_ENSURE_ARG_POINTER(aRequest);
+  *aRequest = nullptr;
+
+  // Exit early if this alert doesn't have an image.
+  if (mImageURL.IsEmpty()) {
+    return aListener->OnImageMissing(aUserData);
+  }
+  nsCOMPtr<nsIURI> imageURI;
+  NS_NewURI(getter_AddRefs(imageURI), mImageURL);
+  if (!imageURI) {
+    return aListener->OnImageMissing(aUserData);
+  }
+
+  RefPtr<AlertImageRequest> request =
+      new AlertImageRequest(imageURI, mPrincipal, mInPrivateBrowsing, aTimeout,
+                            aListener, aUserData);
+  nsresult rv = request->Start();
+  request.forget(aRequest);
+  return rv;
+}
+
+NS_IMPL_CYCLE_COLLECTION(AlertImageRequest, mURI, mPrincipal, mListener,
+                         mUserData)
+
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(AlertImageRequest)
+  NS_INTERFACE_MAP_ENTRY(imgINotificationObserver)
+  NS_INTERFACE_MAP_ENTRY(nsICancelable)
+  NS_INTERFACE_MAP_ENTRY(nsITimerCallback)
+  NS_INTERFACE_MAP_ENTRY(nsINamed)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, imgINotificationObserver)
+NS_INTERFACE_MAP_END
+
+NS_IMPL_CYCLE_COLLECTING_ADDREF(AlertImageRequest)
+NS_IMPL_CYCLE_COLLECTING_RELEASE(AlertImageRequest)
+
+AlertImageRequest::AlertImageRequest(
+    nsIURI* aURI, nsIPrincipal* aPrincipal, bool aInPrivateBrowsing,
+    uint32_t aTimeout, nsIAlertNotificationImageListener* aListener,
+    nsISupports* aUserData)
+    : mURI(aURI),
+      mPrincipal(aPrincipal),
+      mInPrivateBrowsing(aInPrivateBrowsing),
+      mTimeout(aTimeout),
+      mListener(aListener),
+      mUserData(aUserData) {}
+
+AlertImageRequest::~AlertImageRequest() {
+  if (mRequest) {
+    mRequest->CancelAndForgetObserver(NS_BINDING_ABORTED);
+  }
+}
+
+void AlertImageRequest::Notify(imgIRequest* aRequest, int32_t aType,
+                               const nsIntRect* aData) {
+  uint32_t imgStatus = imgIRequest::STATUS_ERROR;
+  nsresult rv = aRequest->GetImageStatus(&imgStatus);
+  if (NS_WARN_IF(NS_FAILED(rv)) || (imgStatus & imgIRequest::STATUS_ERROR)) {
+    NotifyMissing();
+    return;
+  }
+
+  // If the image is already decoded, `FRAME_COMPLETE` will fire before
+  // `LOAD_COMPLETE`, so we can notify the listener immediately. Otherwise,
+  // we'll need to request a decode when `LOAD_COMPLETE` fires, and wait
+  // for the first frame.
+
+  if (aType == imgINotificationObserver::LOAD_COMPLETE) {
+    if (!(imgStatus & imgIRequest::STATUS_FRAME_COMPLETE)) {
+      nsCOMPtr<imgIContainer> image;
+      rv = aRequest->GetImage(getter_AddRefs(image));
+      if (NS_WARN_IF(NS_FAILED(rv) || !image)) {
+        NotifyMissing();
+        return;
+      }
+
+      // Ask the image to decode at its intrinsic size.
+      int32_t width = 0, height = 0;
+      image->GetWidth(&width);
+      image->GetHeight(&height);
+      image->RequestDecodeForSize(gfx::IntSize(width, height),
+                                  imgIContainer::FLAG_NONE,
+                                  imgIContainer::FRAME_CURRENT);
+    }
+    return;
+  }
+
+  if (aType == imgINotificationObserver::FRAME_COMPLETE) {
+    NotifyComplete();
+  }
+}
+
+NS_IMETHODIMP
+AlertImageRequest::Notify(nsITimer* aTimer) {
+  MOZ_ASSERT(aTimer == mTimer);
+  return NotifyMissing();
+}
+
+NS_IMETHODIMP
+AlertImageRequest::GetName(nsACString& aName) {
+  aName.AssignLiteral("AlertImageRequest");
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+AlertImageRequest::Cancel(nsresult aReason) {
+  if (mRequest) {
+    mRequest->Cancel(aReason);
+  }
+  // We call `NotifyMissing` here because we won't receive a `LOAD_COMPLETE`
+  // notification if we cancel the request before it loads (bug 1233086,
+  // comment 33). Once that's fixed, `nsIAlertNotification::loadImage` could
+  // return the underlying `imgIRequest` instead of the wrapper.
+  return NotifyMissing();
+}
+
+nsresult AlertImageRequest::Start() {
+  // Keep the request alive until we notify the image listener.
+  NS_ADDREF_THIS();
+
+  nsresult rv;
+  if (mTimeout > 0) {
+    rv = NS_NewTimerWithCallback(getter_AddRefs(mTimer), this, mTimeout,
+                                 nsITimer::TYPE_ONE_SHOT);
+    if (NS_WARN_IF(NS_FAILED(rv))) {
+      return NotifyMissing();
+    }
+  }
+
+  // Begin loading the image.
+  imgLoader* il = imgLoader::NormalLoader();
+  if (!il) {
+    return NotifyMissing();
+  }
+
+  // Bug 1237405: `LOAD_ANONYMOUS` disables cookies, but we want to use a
+  // temporary cookie jar instead. We should also use
+  // `imgLoader::PrivateBrowsingLoader()` instead of the normal loader.
+  // Unfortunately, the PB loader checks the load group, and asserts if its
+  // load context's PB flag isn't set. The fix is to pass the load group to
+  // `nsIAlertNotification::loadImage`.
+  int32_t loadFlags =
+      mInPrivateBrowsing ? nsIRequest::LOAD_ANONYMOUS : nsIRequest::LOAD_NORMAL;
+
+  nsCOMPtr<nsIPrincipal> principal =
+      mPrincipal ? mPrincipal.get() : nsContentUtils::GetSystemPrincipal();
+  rv = il->LoadImage(mURI, nullptr, nullptr, principal, 0, nullptr, this,
+                     nullptr, nullptr, loadFlags, nullptr,
+                     nsIContentPolicy::TYPE_INTERNAL_IMAGE, u""_ns,
+                     /* aUseUrgentStartForChannel */ false,
+                     /* aLinkPreload */ false, 0, dom::FetchPriority::Auto,
+                     getter_AddRefs(mRequest));
+  if (NS_WARN_IF(NS_FAILED(rv))) {
+    return NotifyMissing();
+  }
+
+  return NS_OK;
+}
+
+nsresult AlertImageRequest::NotifyMissing() {
+  if (mTimer) {
+    mTimer->Cancel();
+    mTimer = nullptr;
+  }
+  if (nsCOMPtr<nsIAlertNotificationImageListener> listener =
+          mListener.forget()) {
+    nsresult rv = listener->OnImageMissing(mUserData);
+    NS_RELEASE_THIS();
+    return rv;
+  }
+  return NS_OK;
+}
+
+nsresult AlertImageRequest::NotifyComplete() {
+  if (mTimer) {
+    mTimer->Cancel();
+    mTimer = nullptr;
+  }
+  if (nsCOMPtr<nsIAlertNotificationImageListener> listener =
+          mListener.forget()) {
+    imgIRequest* request = mRequest;
+    nsresult rv = listener->OnImageReady(mUserData, request);
+    NS_RELEASE_THIS();
+    return rv;
+  }
   return NS_OK;
 }
 

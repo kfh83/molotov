@@ -21,12 +21,13 @@
 
 #define NS_FIND_SERVICE_CONTRACTID "@mozilla.org/find/find_service;1"
 
-class nsFindService : public nsIFindService {
+class nsFindService : public nsIFindService153 {
  public:
   nsFindService();
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIFINDSERVICE
+  NS_DECL_NSIFINDSERVICE153
 
  protected:
   virtual ~nsFindService();

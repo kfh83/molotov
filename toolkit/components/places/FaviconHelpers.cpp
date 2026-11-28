@@ -428,8 +428,8 @@ nsresult FetchIconInfo(const UniquePtr<ConnectionAdapter>& aConn,
       "WHERE fixed_icon_url_hash = "
       "  hash(fixup_url(:hostAndPort) || '/favicon.ico') "
       "ORDER BY %s width DESC, root ASC",
-      nsIFaviconService::ICONDATA_FLAGS_RICH,
-      nsIFaviconService::ICONDATA_FLAGS_RICH,
+      nsIFaviconService153::ICONDATA_FLAGS_RICH,
+      nsIFaviconService153::ICONDATA_FLAGS_RICH,
       // Prefer non-rich icons for small sizes (<= 64px).
       aPreferredWidth <= THRESHOLD_WIDTH ? "isRich ASC, " : "");
 

@@ -33,7 +33,7 @@ async function setup_withNoLogins() {
   // Reset to a single, known login
   await task_setup();
   Assert.equal(
-    (await Services.logins.getAllLogins()).length,
+    (await Services.logins.getAllLogins153()).length,
     0,
     "0 logins at the start of the test"
   );
@@ -289,7 +289,7 @@ add_setup(async function () {
     ],
   });
   // assert that there are no logins
-  let logins = await Services.logins.getAllLogins();
+  let logins = await Services.logins.getAllLogins153();
   Assert.equal(logins.length, 0, "There are no logins");
 });
 
@@ -356,7 +356,7 @@ add_task(async function autocomplete_generated_password_auto_saved() {
         "passwordmgr-storage-changed",
         (_, data) => data == "modifyLogin"
       );
-      let [autoSavedLogin] = await Services.logins.getAllLogins();
+      let [autoSavedLogin] = await Services.logins.getAllLogins153();
       info("waiting for submitForm");
       await submitForm(browser);
       await storageChangedPromise;
@@ -441,7 +441,7 @@ add_task(
           "passwordmgr-storage-changed",
           (_, data) => data == "modifyLogin"
         );
-        let [autoSavedLogin] = await Services.logins.getAllLogins();
+        let [autoSavedLogin] = await Services.logins.getAllLogins153();
         info("waiting for submitForm");
         await submitForm(browser);
         await storageChangedPromise;
@@ -472,7 +472,7 @@ add_task(async function autocomplete_generated_password_saved_empty_username() {
       username: { selector: usernameInputSelector, expectedValue: "" },
     },
     async function taskFn(browser) {
-      let [savedLogin] = await Services.logins.getAllLogins();
+      let [savedLogin] = await Services.logins.getAllLogins153();
       let storageChangedPromise = TestUtils.topicObserved(
         "passwordmgr-storage-changed",
         (_, data) => data == "modifyLogin"
@@ -639,7 +639,7 @@ add_task(async function ac_gen_pw_saved_empty_un_stored_non_empty_un_in_form() {
       },
     },
     async function taskFn(browser) {
-      let [savedLogin] = await Services.logins.getAllLogins();
+      let [savedLogin] = await Services.logins.getAllLogins153();
       let storageChangedPromise = TestUtils.topicObserved(
         "passwordmgr-storage-changed",
         (_, data) => data == "addLogin"
@@ -707,7 +707,7 @@ add_task(async function contextfill_generated_password_saved_empty_username() {
       username: { selector: usernameInputSelector, expectedValue: "" },
     },
     async function taskFn(browser) {
-      let [savedLogin] = await Services.logins.getAllLogins();
+      let [savedLogin] = await Services.logins.getAllLogins153();
       let storageChangedPromise = TestUtils.topicObserved(
         "passwordmgr-storage-changed",
         (_, data) => data == "modifyLogin"
@@ -777,7 +777,7 @@ async function autocomplete_generated_password_edited_no_auto_save(
       username: { selector: usernameInputSelector, expectedValue: "" },
     },
     async function taskFn(browser) {
-      let [savedLogin] = await Services.logins.getAllLogins();
+      let [savedLogin] = await Services.logins.getAllLogins153();
       let storageChangedPromise = TestUtils.topicObserved(
         "passwordmgr-storage-changed",
         (_, data) => data == "modifyLogin"
@@ -1064,7 +1064,7 @@ add_task(async function contextmenu_password_change_form_without_username() {
         "passwordmgr-storage-changed",
         (_, data) => data == "modifyLogin"
       );
-      let { timeLastUsed } = (await Services.logins.getAllLogins())[2];
+      let { timeLastUsed } = (await Services.logins.getAllLogins153())[2];
 
       info("waiting for submitForm");
       await submitForm(browser);

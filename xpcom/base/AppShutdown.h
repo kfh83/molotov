@@ -66,6 +66,12 @@ class AppShutdown {
   static void MaybeDoRestart();
 
   /**
+   * Restart into the normal profile selection instead of the current
+   * profile (52 nsIAppStartup.eRestartNotSameProfile).
+   */
+  static void SetRestartNotSameProfile();
+
+  /**
    * The _exit() call is not a safe way to terminate your own process on
    * Windows, because _exit runs DLL detach callbacks which run static
    * destructors for xul.dll.

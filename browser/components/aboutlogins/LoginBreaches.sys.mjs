@@ -71,7 +71,7 @@ export const LoginBreaches = {
     );
     const baseBreachAlertURL = new URL(BREACH_ALERT_URL);
 
-    await Services.logins.initializationPromise;
+    await Services.logins.initializationPromise153;
     const dismissedBreachAlertsByLoginGUID =
       await Services.logins.getBreachAlertDismissalsByLoginGUID();
     const potentiallyVulnerablePasswords = new Set(
@@ -154,7 +154,7 @@ export const LoginBreaches = {
   },
 
   async clearAllPotentiallyVulnerablePasswords() {
-    await Services.logins.initializationPromise;
+    await Services.logins.initializationPromise153;
     await Services.logins.clearAllPotentiallyVulnerablePasswords();
   },
 

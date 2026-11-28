@@ -272,7 +272,7 @@ export class AppUpdater {
       let stateName = this.aus.getStateName(updateState);
       LOG(`AppUpdater:check - currentState=${stateName}`);
 
-      if (updateState == Ci.nsIApplicationUpdateService.STATE_PENDING) {
+      if (updateState == Ci.nsIApplicationUpdateService153.STATE_PENDING) {
         LOG("AppUpdater:check - ready for restart");
         this.#onReadyToRestart();
         return;
@@ -284,14 +284,14 @@ export class AppUpdater {
         return;
       }
 
-      if (updateState == Ci.nsIApplicationUpdateService.STATE_DOWNLOADING) {
+      if (updateState == Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING) {
         LOG("AppUpdater:check - downloading");
         this.#update = await this.um.getDownloadingUpdate();
         await this.#downloadUpdate();
         return;
       }
 
-      if (updateState == Ci.nsIApplicationUpdateService.STATE_STAGING) {
+      if (updateState == Ci.nsIApplicationUpdateService153.STATE_STAGING) {
         LOG("AppUpdater:check - staging");
         this.#update = await this.um.getReadyUpdate();
         await this.#awaitStagingComplete();
@@ -334,7 +334,7 @@ export class AppUpdater {
       }
 
       LOG("AppUpdater:check - Update check succeeded");
-      this.#update = await this.aus.selectUpdate(result.updates);
+      this.#update = await this.aus.selectUpdate153(result.updates);
       if (!this.#update) {
         LOG("AppUpdater:check - result: NO_UPDATES_FOUND");
         this.#setStatus(AppUpdater.STATUS.NO_UPDATES_FOUND);
@@ -432,8 +432,8 @@ export class AppUpdater {
   async #downloadUpdate() {
     this.#setStatus(AppUpdater.STATUS.DOWNLOADING);
 
-    let result = await this.aus.downloadUpdate(this.#update, false);
-    if (result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS) {
+    let result = await this.aus.downloadUpdate153(this.#update, false);
+    if (result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS) {
       LOG("AppUpdater:#downloadUpdate - downloadUpdate failed.");
       this.#setStatus(AppUpdater.STATUS.DOWNLOAD_FAILED);
       return;
@@ -451,15 +451,15 @@ export class AppUpdater {
     // These cases are unlikely, but we might have just completed really fast.
     let updateState = this.aus.currentState;
     switch (updateState) {
-      case Ci.nsIApplicationUpdateService.STATE_IDLE:
+      case Ci.nsIApplicationUpdateService153.STATE_IDLE:
         LOG("AppUpdater:#awaitDownloadComplete - Quick failure.");
         this.#setStatus(AppUpdater.STATUS.DOWNLOAD_FAILED);
         return;
-      case Ci.nsIApplicationUpdateService.STATE_STAGING:
+      case Ci.nsIApplicationUpdateService153.STATE_STAGING:
         LOG("AppUpdater:#awaitDownloadComplete - Quick staging.");
         await this.#awaitStagingComplete();
         return;
-      case Ci.nsIApplicationUpdateService.STATE_PENDING:
+      case Ci.nsIApplicationUpdateService153.STATE_PENDING:
         LOG("AppUpdater:#awaitDownloadComplete - Quick pending.");
         this.#onReadyToRestart();
         return;
@@ -515,7 +515,7 @@ export class AppUpdater {
     };
 
     let listenForProgress =
-      updateState == Ci.nsIApplicationUpdateService.STATE_DOWNLOADING;
+      updateState == Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING;
 
     if (listenForProgress) {
       this.aus.addDownloadListener(progressObserver);
@@ -539,17 +539,17 @@ export class AppUpdater {
     );
 
     switch (updateState) {
-      case Ci.nsIApplicationUpdateService.STATE_IDLE:
+      case Ci.nsIApplicationUpdateService153.STATE_IDLE:
         LOG(
           "AppUpdater:#awaitDownloadComplete - Setting status DOWNLOAD_FAILED."
         );
         this.#setStatus(AppUpdater.STATUS.DOWNLOAD_FAILED);
         break;
-      case Ci.nsIApplicationUpdateService.STATE_STAGING:
+      case Ci.nsIApplicationUpdateService153.STATE_STAGING:
         LOG("AppUpdater:#awaitDownloadComplete - awaiting staging completion.");
         await this.#awaitStagingComplete();
         break;
-      case Ci.nsIApplicationUpdateService.STATE_PENDING:
+      case Ci.nsIApplicationUpdateService153.STATE_PENDING:
         LOG("AppUpdater:#awaitDownloadComplete - ready to restart.");
         this.#onReadyToRestart();
         break;
@@ -575,19 +575,19 @@ export class AppUpdater {
     // These cases are unlikely, but we might have just completed really fast.
     let updateState = this.aus.currentState;
     switch (updateState) {
-      case Ci.nsIApplicationUpdateService.STATE_IDLE:
+      case Ci.nsIApplicationUpdateService153.STATE_IDLE:
         LOG("AppUpdater:#awaitStagingComplete - Quick failure.");
         this.#setStatus(AppUpdater.STATUS.DOWNLOAD_FAILED);
         return;
-      case Ci.nsIApplicationUpdateService.STATE_DOWNLOADING:
+      case Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING:
         LOG("AppUpdater:#awaitStagingComplete - Quick fallback.");
         await this.#awaitDownloadComplete();
         return;
-      case Ci.nsIApplicationUpdateService.STATE_PENDING:
+      case Ci.nsIApplicationUpdateService153.STATE_PENDING:
         LOG("AppUpdater:#awaitStagingComplete - Quick pending.");
         this.#onReadyToRestart();
         return;
-      case Ci.nsIApplicationUpdateService.STATE_SWAP:
+      case Ci.nsIApplicationUpdateService153.STATE_SWAP:
         LOG("AppUpdater:#awaitStagingComplete - Quick swap.");
         await this.#awaitDownloadComplete();
         return;
@@ -606,15 +606,15 @@ export class AppUpdater {
     );
 
     switch (updateState) {
-      case Ci.nsIApplicationUpdateService.STATE_PENDING:
+      case Ci.nsIApplicationUpdateService153.STATE_PENDING:
         LOG("AppUpdater:#awaitStagingComplete - ready for restart");
         this.#onReadyToRestart();
         break;
-      case Ci.nsIApplicationUpdateService.STATE_IDLE:
+      case Ci.nsIApplicationUpdateService153.STATE_IDLE:
         LOG("AppUpdater:#awaitStagingComplete - DOWNLOAD_FAILED");
         this.#setStatus(AppUpdater.STATUS.DOWNLOAD_FAILED);
         break;
-      case Ci.nsIApplicationUpdateService.STATE_DOWNLOADING:
+      case Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING:
         // We've fallen back to downloading the complete update because the
         // partial update failed to be staged. Return to the downloading stage.
         LOG(
@@ -634,7 +634,7 @@ export class AppUpdater {
 
   #onReadyToRestart() {
     let updateState = this.aus.currentState;
-    if (updateState != Ci.nsIApplicationUpdateService.STATE_PENDING) {
+    if (updateState != Ci.nsIApplicationUpdateService153.STATE_PENDING) {
       throw new Error(
         "AppUpdater:#onReadyToRestart invoked in unexpected state: " +
           this.aus.getStateName(updateState)

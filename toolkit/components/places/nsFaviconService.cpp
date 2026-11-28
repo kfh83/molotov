@@ -40,6 +40,9 @@ using namespace mozilla::places;
 
 const uint16_t gFaviconSizes[7] = {192, 144, 96, 64, 48, 32, 16};
 
+#define MAX_FAILED_FAVICONS 256
+#define FAVICON_CACHE_REDUCE_COUNT 64
+
 /**
  * Used to notify a topic to system observers on async execute completion.
  * Will throw on error.
@@ -127,10 +130,12 @@ bool canStoreIconForPage(nsIURI* aPageURI) {
 PLACES_FACTORY_SINGLETON_IMPLEMENTATION(nsFaviconService, gFaviconService)
 
 NS_IMPL_CLASSINFO(nsFaviconService, nullptr, 0, NS_FAVICONSERVICE_CID)
-NS_IMPL_ISUPPORTS_CI(nsFaviconService, nsIFaviconService)
+NS_IMPL_ISUPPORTS_CI(nsFaviconService, nsIFaviconService, nsIFaviconService153)
 
 nsFaviconService::nsFaviconService()
-    : mDefaultIconURIPreferredSize(UINT16_MAX) {
+    : mDefaultIconURIPreferredSize(UINT16_MAX),
+      mFailedFaviconSerial(0),
+      mFailedFavicons(MAX_FAILED_FAVICONS / 2) {
   NS_ASSERTION(!gFaviconService,
                "Attempting to create two instances of the service!");
   gFaviconService = this;
@@ -207,6 +212,56 @@ nsFaviconService::GetDefaultFavicon(nsIURI** _retval) {
 NS_IMETHODIMP
 nsFaviconService::GetDefaultFaviconMimeType(nsACString& _retval) {
   _retval = nsLiteralCString(FAVICON_DEFAULT_MIMETYPE);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFaviconService::AddFailedFavicon(nsIURI* aFaviconURI) {
+  NS_ENSURE_ARG(aFaviconURI);
+
+  nsAutoCString spec;
+  nsresult rv = aFaviconURI->GetSpec(spec);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  mFailedFavicons.InsertOrUpdate(spec, mFailedFaviconSerial);
+  mFailedFaviconSerial++;
+
+  if (mFailedFavicons.Count() > MAX_FAILED_FAVICONS) {
+    // need to expire some entries, delete the FAVICON_CACHE_REDUCE_COUNT number
+    // of items that are the oldest
+    uint32_t threshold =
+        mFailedFaviconSerial - MAX_FAILED_FAVICONS + FAVICON_CACHE_REDUCE_COUNT;
+    for (auto iter = mFailedFavicons.Iter(); !iter.Done(); iter.Next()) {
+      if (iter.Data() < threshold) {
+        iter.Remove();
+      }
+    }
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFaviconService::RemoveFailedFavicon(nsIURI* aFaviconURI) {
+  NS_ENSURE_ARG(aFaviconURI);
+
+  nsAutoCString spec;
+  nsresult rv = aFaviconURI->GetSpec(spec);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  // we silently do nothing and succeed if the icon is not in the cache
+  mFailedFavicons.Remove(spec);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFaviconService::IsFailedFavicon(nsIURI* aFaviconURI, bool* _retval) {
+  NS_ENSURE_ARG(aFaviconURI);
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsAutoCString spec;
+  nsresult rv = aFaviconURI->GetSpec(spec);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  *_retval = mFailedFavicons.Contains(spec);
   return NS_OK;
 }
 
@@ -683,7 +738,7 @@ nsresult nsFaviconService::OptimizeIconSizes(IconData& aIcon) {
   IconPayload payload = aIcon.payloads[0];
   if (payload.mimeType.EqualsLiteral(SVG_MIME_TYPE)) {
     // Nothing to optimize, but check the payload size.
-    if (payload.data.Length() >= nsIFaviconService::MAX_FAVICON_BUFFER_SIZE) {
+    if (payload.data.Length() >= nsIFaviconService153::MAX_FAVICON_BUFFER_SIZE) {
       return NS_ERROR_FILE_TOO_BIG;
     }
     return NS_OK;
@@ -723,7 +778,7 @@ nsresult nsFaviconService::OptimizeIconSizes(IconData& aIcon) {
       bool animated;
       if (newPayload.mimeType.Equals(payload.mimeType) &&
           newPayload.width == frameInfo.width &&
-          payload.data.Length() < nsIFaviconService::MAX_FAVICON_BUFFER_SIZE &&
+          payload.data.Length() < nsIFaviconService153::MAX_FAVICON_BUFFER_SIZE &&
           (NS_FAILED(container->GetAnimated(&animated)) || !animated)) {
         newPayload.data = payload.data;
         break;
@@ -744,14 +799,15 @@ nsresult nsFaviconService::OptimizeIconSizes(IconData& aIcon) {
 
       // If the icon size is good, we are done, otherwise try the next size.
       if (newPayload.data.Length() <
-          nsIFaviconService::MAX_FAVICON_BUFFER_SIZE) {
+          nsIFaviconService153::MAX_FAVICON_BUFFER_SIZE) {
         break;
       }
     }
 
     MOZ_ASSERT(newPayload.data.Length() <
-               nsIFaviconService::MAX_FAVICON_BUFFER_SIZE);
-    if (newPayload.data.Length() < nsIFaviconService::MAX_FAVICON_BUFFER_SIZE) {
+               nsIFaviconService153::MAX_FAVICON_BUFFER_SIZE);
+    if (newPayload.data.Length() <
+        nsIFaviconService153::MAX_FAVICON_BUFFER_SIZE) {
       aIcon.payloads.AppendElement(newPayload);
     }
   }

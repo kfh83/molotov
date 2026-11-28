@@ -56,7 +56,7 @@ add_task(
         await SpecialPowers.spawn(browser, [], async function () {
           const formFillController = Cc[
             "@mozilla.org/satchel/form-fill-controller;1"
-          ].getService(Ci.nsIFormFillController);
+          ].getService(Ci.nsIFormFillController153);
           Assert.equal(
             formFillController.controlledElement?.id,
             "address-level1",

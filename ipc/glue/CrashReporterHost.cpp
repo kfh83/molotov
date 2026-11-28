@@ -158,7 +158,7 @@ void CrashReporterHost::NotifyCrashService(GeckoProcessType aProcessType,
                                            const nsString& aChildDumpID) {
   MOZ_ASSERT(!aChildDumpID.IsEmpty());
 
-  nsCOMPtr<nsICrashService> crashService =
+  nsCOMPtr<nsICrashService153> crashService =
       do_GetService("@mozilla.org/crashservice;1");
   if (!crashService) {
     return;

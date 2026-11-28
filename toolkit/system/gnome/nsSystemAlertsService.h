@@ -5,16 +5,20 @@
 #ifndef nsSystemAlertsService_h_
 #define nsSystemAlertsService_h_
 
+#include "nsAlertsUtils.h"
 #include "nsIAlertsService.h"
 #include "nsTHashMap.h"
 
 class nsAlertsIconListener;
 
 class nsSystemAlertsService : public nsIAlertsService,
-                              public nsIAlertsDoNotDisturb {
+                              public nsIAlertsService153,
+                              public nsIAlertsDoNotDisturb,
+                              public nsIAlertsDoNotDisturb153 {
  public:
-  NS_DECL_NSIALERTSSERVICE
-  NS_DECL_NSIALERTSDONOTDISTURB
+  NS_DECL_NSIALERTSSERVICE153
+  NS_DECL_NSIALERTSSERVICE52_ADAPTERS
+  NS_DECL_NSIALERTSDONOTDISTURB153
   NS_DECL_ISUPPORTS
 
   nsSystemAlertsService();

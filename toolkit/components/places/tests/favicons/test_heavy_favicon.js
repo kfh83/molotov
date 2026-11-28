@@ -20,8 +20,8 @@ add_task(async function () {
   // bigger than MAX_FAVICON_BUFFER_SIZE. Please update the icon!
   Assert.greater(
     icon.data.length,
-    Ci.nsIFaviconService.MAX_FAVICON_BUFFER_SIZE,
-    "The test icon file size must be larger than Ci.nsIFaviconService.MAX_FAVICON_BUFFER_SIZE"
+    Ci.nsIFaviconService153.MAX_FAVICON_BUFFER_SIZE,
+    "The test icon file size must be larger than Ci.nsIFaviconService153.MAX_FAVICON_BUFFER_SIZE"
   );
 
   let pageURI = uri("http://foo.bar/");

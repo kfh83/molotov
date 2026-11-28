@@ -3487,8 +3487,18 @@ var AddonManagerInternal = {
                 try {
                   let prompt = Cc[
                     "@mozilla.org/addons/web-install-prompt;1"
-                  ].getService(Ci.amIWebInstallPrompt);
-                  prompt.confirm(browser, url, [proxy]);
+                  ].getService();
+                  let prompt52 = null;
+                  try {
+                    prompt52 = prompt.QueryInterface(Ci.amIWebInstallPrompt);
+                  } catch (e) {}
+                  if (prompt52) {
+                    prompt52.confirm(browser, url, [proxy], 1);
+                  } else {
+                    prompt
+                      .QueryInterface(Ci.amIWebInstallPrompt153)
+                      .confirm(browser, url, [proxy]);
+                  }
                   return;
                 } catch (e) {}
               }

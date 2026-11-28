@@ -62,7 +62,7 @@ add_task(async function test_mirror_addLogin() {
   // note LoginManagerRustStorage is a singleton and already initialized when
   // Services.logins gets initialized.
   const rustStorage = new LoginManagerRustStorage();
-  const storedLoginInfos = await Services.logins.getAllLogins();
+  const storedLoginInfos = await Services.logins.getAllLogins153();
   const rustStoredLoginInfos = await rustStorage.getAllLogins();
   LoginTestUtils.assertLoginListsEqual(storedLoginInfos, rustStoredLoginInfos);
 
@@ -87,7 +87,7 @@ add_task(async function test_mirror_modifyLogin() {
   await Services.logins.addLoginAsync(loginInfo);
   await addLoginFinishedPromise;
 
-  const [storedLoginInfo] = await Services.logins.getAllLogins();
+  const [storedLoginInfo] = await Services.logins.getAllLogins153();
 
   const modifiedLoginInfo = LoginTestUtils.testData.formLogin({
     username: "username",
@@ -102,7 +102,7 @@ add_task(async function test_mirror_modifyLogin() {
   await modifyLoginFinishedPromise;
 
   const rustStorage = new LoginManagerRustStorage();
-  const [storedModifiedLoginInfo] = await Services.logins.getAllLogins();
+  const [storedModifiedLoginInfo] = await Services.logins.getAllLogins153();
   const [rustStoredModifiedLoginInfo] = await rustStorage.searchLoginsAsync({
     guid: storedLoginInfo.guid,
   });
@@ -132,7 +132,7 @@ add_task(async function test_mirror_removeLogin() {
   await Services.logins.addLoginAsync(loginInfo);
   await addLoginFinishedPromise;
 
-  const [storedLoginInfo] = await Services.logins.getAllLogins();
+  const [storedLoginInfo] = await Services.logins.getAllLogins153();
   const removeLoginFinishedPromise = TestUtils.topicObserved(
     "rust-mirror.event.removeLogin.finished"
   );
@@ -166,7 +166,7 @@ add_task(async function test_mirror_csv_import_add() {
   await importLoginsFinishedPromise;
 
   const rustStorage = new LoginManagerRustStorage();
-  const storedLoginInfos = await Services.logins.getAllLogins();
+  const storedLoginInfos = await Services.logins.getAllLogins153();
   const rustStoredLoginInfos = await rustStorage.getAllLogins();
   LoginTestUtils.assertLoginListsEqual(storedLoginInfos, rustStoredLoginInfos);
 
@@ -206,7 +206,7 @@ add_task(async function test_mirror_csv_import_modify() {
   await importLoginsFinishedPromise;
 
   const rustStorage = new LoginManagerRustStorage();
-  const [storedLoginInfo] = await Services.logins.getAllLogins();
+  const [storedLoginInfo] = await Services.logins.getAllLogins153();
   const [rustStoredLoginInfo] = await rustStorage.getAllLogins();
   Assert.equal(
     storedLoginInfo.password,
@@ -666,7 +666,7 @@ add_task(async function test_rust_mirror_addLogin_failure() {
   });
 
   await Services.logins.addLoginAsync(badLogin);
-  const allLoginsJson = await Services.logins.getAllLogins();
+  const allLoginsJson = await Services.logins.getAllLogins153();
   Assert.equal(
     allLoginsJson.length,
     1,
@@ -986,7 +986,7 @@ add_task(async function test_rust_mirror_addLogin_failure_with_time_metrics() {
   });
 
   await Services.logins.addLoginAsync(badLogin);
-  const allLoginsJson = await Services.logins.getAllLogins();
+  const allLoginsJson = await Services.logins.getAllLogins153();
   Assert.equal(
     allLoginsJson.length,
     1,
@@ -1114,7 +1114,7 @@ add_task(async function test_mirror_addPotentiallyVulnerablePassword() {
   const addVulnFinishedPromise = TestUtils.topicObserved(
     "rust-mirror.event.addPotentiallyVulnerablePassword.finished"
   );
-  const [storedLogin] = await Services.logins.getAllLogins();
+  const [storedLogin] = await Services.logins.getAllLogins153();
   await Services.logins.addPotentiallyVulnerablePassword(storedLogin);
   await addVulnFinishedPromise;
 
@@ -1140,7 +1140,7 @@ add_task(async function test_migration_includes_breach_alert_dismissals() {
     password: "breach-dismissed-password",
   });
   await Services.logins.addLoginAsync(loginInfo);
-  const [storedLogin] = await Services.logins.getAllLogins();
+  const [storedLogin] = await Services.logins.getAllLogins153();
   await Services.logins.recordBreachAlertDismissal(storedLogin.guid);
 
   const jsonDismissals =
@@ -1196,7 +1196,7 @@ add_task(async function test_mirror_clearAllPotentiallyVulnerablePasswords() {
   const addVulnFinishedPromise = TestUtils.topicObserved(
     "rust-mirror.event.addPotentiallyVulnerablePassword.finished"
   );
-  const [storedLogin] = await Services.logins.getAllLogins();
+  const [storedLogin] = await Services.logins.getAllLogins153();
   await Services.logins.addPotentiallyVulnerablePassword(storedLogin);
   await addVulnFinishedPromise;
 
@@ -1264,7 +1264,7 @@ add_task(async function test_rust_store_primary_password_authentication() {
   dialog.ui.button0.click();
 
   const rustLogins = await getAllLoginsPromise;
-  const [storedLogin] = await Services.logins.getAllLogins();
+  const [storedLogin] = await Services.logins.getAllLogins153();
   LoginTestUtils.assertLoginListsEqual([storedLogin], rustLogins);
 
   LoginTestUtils.primaryPassword.disable();
@@ -1287,7 +1287,7 @@ add_task(async function test_migration_includes_vulnerable_passwords() {
     password: "migrate-vuln-password",
   });
   await Services.logins.addLoginAsync(loginInfo);
-  const [storedLogin] = await Services.logins.getAllLogins();
+  const [storedLogin] = await Services.logins.getAllLogins153();
   await Services.logins.addPotentiallyVulnerablePassword(storedLogin);
 
   Services.prefs.setBoolPref("signon.rustMirror.migrationNeeded", true);
@@ -1374,7 +1374,7 @@ add_task(async function test_mirror_removeLogin_quarantined_uses_guid() {
     "both logins in Rust before removal"
   );
 
-  const jsonLogins = await Services.logins.getAllLogins();
+  const jsonLogins = await Services.logins.getAllLogins153();
   const staleJsonLogin = jsonLogins.find(l => l.password === "stale-password");
 
   const removeLoginFinishedPromise = TestUtils.topicObserved(
@@ -1437,7 +1437,7 @@ add_task(async function test_mirror_modifyLogin_quarantined_uses_guid() {
   });
   await migrationFinishedPromise;
 
-  const jsonLogins = await Services.logins.getAllLogins();
+  const jsonLogins = await Services.logins.getAllLogins153();
   const staleJsonLogin = jsonLogins.find(l => l.password === "stale-password");
   const freshJsonLogin = jsonLogins.find(l => l.password === "fresh-password");
 

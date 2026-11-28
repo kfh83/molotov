@@ -12,3 +12,5 @@ skip-if = [
 requesttimeoutfactor = 2  # Slow on Windows
 
 ["test_converters.js"]
+
+["test_nsIAsyncShutdown_52.js"]

@@ -79,6 +79,8 @@ skip-if = [
 
 ["test_addons_glean_ping.js"]
 
+["test_amIWebInstallPrompt_52.js"]
+
 ["test_amo_stats_telemetry.js"]
 skip-if = [
   "os == 'android'", # bug 1866520 - missing Glean version of stats telemetry

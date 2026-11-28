@@ -39,7 +39,7 @@ var observer = {
       // need to close explicitly to avoid a hang. This also works for XUL
       // notifications when running this test on OS X < 10.8, or a window
       // manager like Ubuntu Unity with incomplete libnotify support.
-      notifier.closeAlert(alertName);
+      notifier.closeAlert153(alertName);
     } else {
       is(aTopic, "alertfinished", "Checking the topic for a finished notification");
       SimpleTest.finish();
@@ -52,7 +52,7 @@ function runTest() {
   const Ci = SpecialPowers.Ci;
   const AlertNotification = Components.Constructor(
     "@mozilla.org/alert-notification;1",
-    "nsIAlertNotification",
+    "nsIAlertNotification153",
     "initWithObject"
   );
 
@@ -65,7 +65,7 @@ function runTest() {
 
   try {
     notifier = Cc["@mozilla.org/alerts-service;1"].
-               getService(Ci.nsIAlertsService);
+               getService(Ci.nsIAlertsService153);
     ok(true, "Alerts service is available");
   } catch (ex) {
     todo(false,

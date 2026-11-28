@@ -295,14 +295,17 @@ nsresult UnpersistAllNotificationsExcept(const nsTArray<nsString>& aIds) {
 
 void UnregisterNotification(nsIPrincipal* aPrincipal, const nsString& aId) {
   UnpersistNotification(aPrincipal, aId);
-  if (nsCOMPtr<nsIAlertsService> alertService = components::Alerts::Service()) {
+  if (nsCOMPtr<nsIAlertsService153> alertService =
+          components::Alerts::Service()) {
     alertService->CloseAlert(aId, /* aContextClosed */ false);
   }
 }
 
-nsresult ShowAlertWithCleanup(nsIAlertNotification* aAlert,
+nsresult ShowAlertWithCleanup(nsIAlertNotification153* aAlert,
                               nsIObserver* aAlertListener) {
-  nsCOMPtr<nsIAlertsService> alertService = components::Alerts::Service();
+  nsCOMPtr<nsIAlertNotification> alert = do_QueryInterface(aAlert);
+  NS_ENSURE_TRUE(alert, NS_ERROR_NO_INTERFACE);
+  nsCOMPtr<nsIAlertsService153> alertService = components::Alerts::Service();
   if (!gTriedStorageCleanup ||
       StaticPrefs::
           dom_webnotifications_testing_force_storage_cleanup_enabled()) {
@@ -322,7 +325,7 @@ nsresult ShowAlertWithCleanup(nsIAlertNotification* aAlert,
     UnpersistAllNotificationsExcept(history);
   }
 
-  MOZ_TRY(alertService->ShowAlert(aAlert, aAlertListener));
+  MOZ_TRY(alertService->ShowAlert(alert, aAlertListener));
   return NS_OK;
 }
 

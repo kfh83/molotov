@@ -3779,7 +3779,7 @@ export class BackupService extends EventTarget {
       if (shouldLaunch) {
         // Launch with the user's default homepage instead of the last selected tab
         // to avoid problems with the messaging system (see Bug 2002732)
-        Services.startup.createInstanceWithProfile(profile, [
+        Services.startup.createInstanceWithProfile153(profile, [
           "--url",
           "about:home",
         ]);

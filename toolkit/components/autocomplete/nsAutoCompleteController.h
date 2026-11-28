@@ -21,6 +21,7 @@
 #include "mozilla/dom/Element.h"
 
 class nsAutoCompleteController final : public nsIAutoCompleteController,
+                                       public nsIAutoCompleteController153,
                                        public nsIAutoCompleteObserver,
                                        public nsITimerCallback,
                                        public nsINamed {
@@ -28,10 +29,15 @@ class nsAutoCompleteController final : public nsIAutoCompleteController,
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsAutoCompleteController,
                                            nsIAutoCompleteController)
-  NS_DECL_NSIAUTOCOMPLETECONTROLLER
+  NS_DECL_NSIAUTOCOMPLETECONTROLLER153
   NS_DECL_NSIAUTOCOMPLETEOBSERVER
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
+
+  // nsIAutoCompleteController (52)
+  MOZ_CAN_RUN_SCRIPT NS_IMETHOD HandleEnter(bool aIsPopupSelection,
+                                            nsIDOMEvent* aEvent,
+                                            bool* _retval) override;
 
   nsAutoCompleteController();
 
@@ -39,9 +45,10 @@ class nsAutoCompleteController final : public nsIAutoCompleteController,
   MOZ_CAN_RUN_SCRIPT virtual ~nsAutoCompleteController();
 
   /**
-   * SetValueOfInputTo() sets value of mInput to aValue.
+   * SetValueOfInputTo() sets value of mInput to aValue, telling 52 inputs
+   * the nsIAutoCompleteInput::TEXTVALUE_REASON_* aReason.
    */
-  void SetValueOfInputTo(const nsString& aValue);
+  void SetValueOfInputTo(const nsString& aValue, uint16_t aReason);
 
   /**
    * SetSearchStringInternal() sets both mSearchString and mSetValue to
@@ -54,9 +61,8 @@ class nsAutoCompleteController final : public nsIAutoCompleteController,
   MOZ_CAN_RUN_SCRIPT nsresult OpenPopup();
   MOZ_CAN_RUN_SCRIPT nsresult ClosePopup();
 
-  nsresult StartSearch();
+  nsresult StartSearch(uint16_t aSearchType);
 
-  MOZ_CAN_RUN_SCRIPT nsresult DoSearches();
   nsresult BeforeSearches();
   MOZ_CAN_RUN_SCRIPT nsresult StartSearches();
   MOZ_CAN_RUN_SCRIPT void AfterSearches();
@@ -85,7 +91,7 @@ class nsAutoCompleteController final : public nsIAutoCompleteController,
    * can be implemented two different ways to return a popup. The first one is
    * to return a popup object implementing nsIAutoCompletePopup interface,
    * the second one is a DOM element representing a popup and implementing
-   * that interface.
+   * that interface (nsIAutoCompleteInput153 only).
    */
   already_AddRefed<nsIAutoCompletePopup> GetPopup() {
     nsCOMPtr<nsIAutoCompletePopup> popup;
@@ -94,8 +100,12 @@ class nsAutoCompleteController final : public nsIAutoCompleteController,
       return popup.forget();
     }
 
+    nsCOMPtr<nsIAutoCompleteInput153> input153 = do_QueryInterface(mInput);
+    if (!input153) {
+      return nullptr;
+    }
     nsCOMPtr<mozilla::dom::Element> popupEl;
-    mInput->GetPopupElement(getter_AddRefs(popupEl));
+    input153->GetPopupElement(getter_AddRefs(popupEl));
     if (popupEl) {
       return popupEl->AsAutoCompletePopup();
     }
@@ -189,6 +199,13 @@ class nsAutoCompleteController final : public nsIAutoCompleteController,
   // Indicates whether the user cleared the autofilled part, returning to the
   // originally entered search string.
   bool mUserClearedAutoFill;
+
+  // Indicates whether clearing the autofilled string should issue a new search
+  // (an nsIAutoCompleteSearchDescriptor search asked for it).
+  bool mClearingAutoFillSearchesAgain;
+
+  // Number of nsIAutoCompleteSearchDescriptor::SEARCH_TYPE_IMMEDIATE searches.
+  uint32_t mImmediateSearchesCount;
 
   enum CompositionState {
     eCompositionState_None,

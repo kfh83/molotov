@@ -22,7 +22,7 @@ class TestFissionAutostart(MarionetteTestCase):
         def call_quit():
             self.marionette.execute_script(
                 """
-                Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit, 5);
+                Services.startup.quit153(Ci.nsIAppStartup.eAttemptQuit, 5);
                 """,
                 sandbox="system",
             )

@@ -494,7 +494,7 @@ LoginManagerStorage.prototype = {
   async _clearLoginMgrData() {
     try {
       // Services.logins might be third-party and broken...
-      await Services.logins.initializationPromise;
+      await Services.logins.initializationPromise153;
       if (!this._isLoggedIn) {
         return false;
       }
@@ -530,7 +530,7 @@ LoginManagerStorage.prototype = {
     try {
       // Services.logins might be third-party and broken...
       // and the stuff into the login manager.
-      await Services.logins.initializationPromise;
+      await Services.logins.initializationPromise153;
       // If MP is locked we silently fail - the user may need to re-auth
       // next startup.
       if (!this._isLoggedIn) {
@@ -579,7 +579,7 @@ LoginManagerStorage.prototype = {
     try {
       // Services.logins might be third-party and broken...
       // read the data from the login manager and merge it for return.
-      await Services.logins.initializationPromise;
+      await Services.logins.initializationPromise153;
 
       if (!this._isLoggedIn) {
         log.info(

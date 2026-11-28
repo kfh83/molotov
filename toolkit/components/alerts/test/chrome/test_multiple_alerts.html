@@ -12,7 +12,7 @@ const Cc = SpecialPowers.Cc;
 const Ci = SpecialPowers.Ci;
 const AlertNotification = Components.Constructor(
   "@mozilla.org/alert-notification;1",
-  "nsIAlertNotification",
+  "nsIAlertNotification153",
   "initWithObject"
 );
 
@@ -22,7 +22,7 @@ const chromeScript = SpecialPowers.loadChromeScript(_ => {
   );
 
   const alertService = Cc["@mozilla.org/alerts-service;1"]
-                         .getService(Ci.nsIAlertsService);
+                         .getService(Ci.nsIAlertsService153);
 
   addMessageListener("waitForPosition", function() {
     var timer = setTimeout(function() {
@@ -48,7 +48,7 @@ const chromeScript = SpecialPowers.loadChromeScript(_ => {
           sendAsyncMessage("waitedForPosition", { x, y });
         }, {once: true});
 
-        alertService.closeAlert();
+        alertService.closeAlert153();
       }, {once: true});
     };
 
@@ -79,7 +79,7 @@ add_task(async function test_multiple_alerts() {
 
   var alertService;
   try {
-    alertService = Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService);
+    alertService = Cc["@mozilla.org/alerts-service;1"].getService(Ci.nsIAlertsService153);
     ok(true, "Alerts service is available.");
   } catch (ex) {
     todo(false, "Alerts service is not available.");
@@ -89,7 +89,7 @@ add_task(async function test_multiple_alerts() {
   var firstAlertPosition = await promiseAlertPosition(alertService);
   if (!firstAlertPosition) {
     ok(true, "Platform does not use XUL alerts.");
-    alertService.closeAlert();
+    alertService.closeAlert153();
     return;
   }
 
@@ -97,7 +97,7 @@ add_task(async function test_multiple_alerts() {
   is(secondAlertPosition.x, firstAlertPosition.x, "Second alert should be opened in the same position.");
   is(secondAlertPosition.y, firstAlertPosition.y, "Second alert should be opened in the same position.");
 
-  alertService.closeAlert();
+  alertService.closeAlert153();
 });
 
 </script>

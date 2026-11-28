@@ -239,7 +239,7 @@ export class SharedDataMap extends EventEmitter {
   _checkIfShutdownStarted() {
     if (
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
       )
     ) {
       // This will unblock anybody waiting for our init and leave data == null

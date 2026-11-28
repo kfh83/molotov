@@ -51,7 +51,7 @@ async function showChangePasswordDoorhanger(
     "popupshown"
   );
 
-  prompter.promptToChangePassword(
+  prompter.promptToChangePassword153(
     browser,
     oldLogin,
     formLogin,
@@ -165,7 +165,7 @@ async function promptToChangePasswordTest(testData) {
       info(testData.resultDescription);
 
       finalLoginsByGuid.clear();
-      finalLogins = await Services.logins.getAllLogins();
+      finalLogins = await Services.logins.getAllLogins153();
       finalLogins.sort((a, b) => a.timeCreated > b.timeCreated);
 
       for (let l of finalLogins) {

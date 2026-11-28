@@ -858,6 +858,10 @@ export class MozIntl {
     this._cache = {};
   }
 
+  addGetCalendarInfo(intlObject) {
+    mozIntlHelper.addGetCalendarInfo(intlObject);
+  }
+
   getCalendarInfo(locales, ...args) {
     if (!this._cache.hasOwnProperty("getCalendarInfo")) {
       mozIntlHelper.addGetCalendarInfo(this._cache);
@@ -1105,6 +1109,7 @@ MozIntl.prototype.classID = Components.ID(
 );
 MozIntl.prototype.QueryInterface = ChromeUtils.generateQI([
   "mozIMozIntl",
+  "mozIMozIntl153",
   "nsIObserver",
   "nsISupportsWeakReference",
 ]);

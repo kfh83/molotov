@@ -13,7 +13,7 @@
 #include "nsStringFwd.h"
 
 enum class nsresult : uint32_t;
-class nsIAlertNotification;
+class nsIAlertNotification153;
 class nsIPrincipal;
 class nsINotificationStorage153;
 namespace mozilla::dom {
@@ -95,7 +95,7 @@ void UnregisterNotification(nsIPrincipal* aPrincipal, const nsString& aId);
 //
 // The cleanup happens when this is globally the first call, or always if
 // dom.webnotifications.testing.force_storage_cleanup.enabled is set.
-nsresult ShowAlertWithCleanup(nsIAlertNotification* aAlert,
+nsresult ShowAlertWithCleanup(nsIAlertNotification153* aAlert,
                               nsIObserver* aAlertListener);
 
 nsresult RemovePermission(nsIPrincipal* aPrincipal);

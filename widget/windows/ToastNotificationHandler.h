@@ -32,7 +32,7 @@ class ToastNotificationHandler final : public nsISupports {
 
   ToastNotificationHandler(
       ToastNotification* backend, const nsAString& aAumid,
-      nsIAlertNotification* aAlertNotification, nsIObserver* aAlertListener,
+      nsIAlertNotification153* aAlertNotification, nsIObserver* aAlertListener,
       const nsAString& aName, const nsAString& aCookie, const nsAString& aTitle,
       const nsAString& aMsg, const nsAString& aHostPort, bool aClickable,
       bool aRequireInteraction,
@@ -122,7 +122,7 @@ class ToastNotificationHandler final : public nsISupports {
   EventRegistrationToken mDismissedToken{};
   EventRegistrationToken mFailedToken{};
 
-  nsCOMPtr<nsIAlertNotification> mAlertNotification;
+  nsCOMPtr<nsIAlertNotification153> mAlertNotification;
   nsCOMPtr<nsIObserver> mAlertListener;
   nsString mName;
   nsString mCookie;

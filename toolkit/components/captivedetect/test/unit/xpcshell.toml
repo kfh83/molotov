@@ -20,4 +20,6 @@ head = "head_setprefs.js"
 
 ["test_multiple_requests.js"]
 
+["test_nsICaptivePortalDetector_52.js"]
+
 ["test_user_cancel.js"]

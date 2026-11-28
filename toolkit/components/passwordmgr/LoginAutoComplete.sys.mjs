@@ -18,7 +18,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "formFillController",
   "@mozilla.org/satchel/form-fill-controller;1",
-  Ci.nsIFormFillController
+  Ci.nsIFormFillController153
 );
 ChromeUtils.defineLazyGetter(lazy, "log", () => {
   return lazy.LoginHelper.createLogger("LoginAutoComplete");
@@ -385,6 +385,7 @@ export class LoginAutoCompleteResult {
 
   QueryInterface = ChromeUtils.generateQI([
     "nsIAutoCompleteResult",
+    "nsIAutoCompleteResult153",
     "nsISupportsWeakReference",
   ]);
 
@@ -454,7 +455,10 @@ export class LoginAutoCompleteResult {
     return false;
   }
 
-  removeValueAt(_index) {
+  removeValueAt153(_index) {
     return false;
   }
+
+  // nsIAutoCompleteResult (52)
+  removeValueAt(_index, _removeFromDb) {}
 }

@@ -89,7 +89,7 @@
               // on blur so the input will be forced to the closest match.
               // Thunderbird is the only consumer of forceComplete and this is used
               // to force an recipient's email to the exact address book entry.
-              this.mController.handleEnter(true);
+              this.mController.handleEnter153(true);
             }
             if (!this.ignoreBlurWhileSearching) {
               this._dontClosePopup = this.disablePopupAutohide;
@@ -107,7 +107,7 @@
 
       this.mController = Cc[
         "@mozilla.org/autocomplete/controller;1"
-      ].getService(Ci.nsIAutoCompleteController);
+      ].getService(Ci.nsIAutoCompleteController153);
       this.mSearchNames = null;
       this.mIgnoreInput = false;
       this.noRollupOnEmptySearch = false;
@@ -255,6 +255,28 @@
     get textValue() {
       return this.value;
     }
+
+    // nsIAutoCompleteInput (52)
+    setTextValueWithReason(aValue) {
+      this.textValue = aValue;
+    }
+
+    get showCommentColumn() {
+      return this.getAttribute("showcommentcolumn") == "true";
+    }
+
+    set showCommentColumn(val) {
+      this.setAttribute("showcommentcolumn", val);
+    }
+
+    get showImageColumn() {
+      return this.getAttribute("showimagecolumn") == "true";
+    }
+
+    set showImageColumn(val) {
+      this.setAttribute("showimagecolumn", val);
+    }
+
     /**
      * =================== nsIDOMXULMenuListElement ===================
      */
@@ -378,6 +400,10 @@
         return !this.dispatchEvent(e);
       }
       return false;
+    }
+
+    onTextEntered153(event) {
+      this.onTextEntered(event);
     }
 
     onTextReverted(event) {
@@ -569,7 +595,7 @@
     }
 
     handleEnter(event) {
-      return this.mController.handleEnter(false, event || null);
+      return this.mController.handleEnter153(false, event || null);
     }
 
     handleDelete() {
@@ -638,6 +664,7 @@
 
   MozHTMLElement.implementCustomInterface(AutocompleteInput, [
     Ci.nsIAutoCompleteInput,
+    Ci.nsIAutoCompleteInput153,
     Ci.nsIDOMXULMenuListElement,
     Ci.nsIDOMXULMenuListElement153,
   ]);

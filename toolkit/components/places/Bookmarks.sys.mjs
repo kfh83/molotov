@@ -68,8 +68,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const MATCH_ANYWHERE_UNMODIFIED =
-  Ci.mozIPlacesAutoComplete.MATCH_ANYWHERE_UNMODIFIED;
-const BEHAVIOR_BOOKMARK = Ci.mozIPlacesAutoComplete.BEHAVIOR_BOOKMARK;
+  Ci.mozIPlacesAutoComplete153.MATCH_ANYWHERE_UNMODIFIED;
+const BEHAVIOR_BOOKMARK = Ci.mozIPlacesAutoComplete153.BEHAVIOR_BOOKMARK;
 
 export var Bookmarks = Object.freeze({
   /**

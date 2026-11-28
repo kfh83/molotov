@@ -390,7 +390,8 @@ nsUserIdleService::nsUserIdleService()
     mDailyIdle = new nsUserIdleServiceDaily(this);
     mDailyIdle->Init();
   }
-  nsCOMPtr<nsIAsyncShutdownService> svc = services::GetAsyncShutdownService();
+  nsCOMPtr<nsIAsyncShutdownService> svc52 = services::GetAsyncShutdownService();
+  nsCOMPtr<nsIAsyncShutdownService153> svc = do_QueryInterface(svc52);
   MOZ_ASSERT(svc);
   nsCOMPtr<nsIAsyncShutdownClient> client;
   auto rv = svc->GetAppShutdownConfirmed(getter_AddRefs(client));

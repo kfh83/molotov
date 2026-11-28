@@ -67,7 +67,7 @@ function isClosed() {
     // It's still possible to open new connections at profile-before-change, so
     // use the next phase here, as a fallback.
     return Services.startup.isInOrBeyondShutdownPhase(
-      Ci.nsIAppStartup.SHUTDOWN_PHASE_XPCOMWILLSHUTDOWN
+      Ci.nsIAppStartup153.SHUTDOWN_PHASE_XPCOMWILLSHUTDOWN
     );
   }
   return lazy.Barriers.shutdown.client.isClosed;

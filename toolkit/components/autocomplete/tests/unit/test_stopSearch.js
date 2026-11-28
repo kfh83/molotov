@@ -124,7 +124,7 @@ var gTests = [
   },
   function (controller) {
     info("handleEnter");
-    controller.handleEnter(false);
+    controller.handleEnter153(false);
   },
   function (controller) {
     info("handleTab");

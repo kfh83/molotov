@@ -225,7 +225,7 @@ class PlacesSemanticHistoryManager {
     // Do not initialize during shutdown.
     if (
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
       )
     ) {
       this.#finalized = true;
@@ -343,7 +343,7 @@ class PlacesSemanticHistoryManager {
   async getConnection() {
     if (
       Services.startup.isInOrBeyondShutdownPhase(
-        Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+        Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
       )
     ) {
       return null;

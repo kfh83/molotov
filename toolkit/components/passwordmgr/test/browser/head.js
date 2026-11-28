@@ -59,7 +59,7 @@ registerCleanupFunction(
  * @return {nsILoginInfo[]} - All saved logins sorted by timeCreated
  */
 async function verifyLogins(expectedLogins = []) {
-  let allLogins = await Services.logins.getAllLogins();
+  let allLogins = await Services.logins.getAllLogins153();
   allLogins.sort((a, b) => a.timeCreated > b.timeCreated);
   Assert.equal(
     allLogins.length,
@@ -268,7 +268,7 @@ function testSubmittingLoginFormHTTP(
 async function checkOnlyLoginWasUsedTwice({ justChanged }) {
   // Check to make sure we updated the timestamps and use count on the
   // existing login that was submitted for the test.
-  let logins = await Services.logins.getAllLogins();
+  let logins = await Services.logins.getAllLogins153();
   Assert.equal(logins.length, 1, "Should only have 1 login");
   Assert.ok(logins[0] instanceof Ci.nsILoginMetaInfo, "metainfo QI");
   Assert.equal(

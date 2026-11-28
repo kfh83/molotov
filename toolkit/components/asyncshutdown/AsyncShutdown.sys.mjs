@@ -1123,6 +1123,9 @@ if (!isContent) {
   // ShutdownPhase::AppShutdownConfirmed
   AsyncShutdown.appShutdownConfirmed = getPhase("quit-application");
 
+  // nsIAsyncShutdownService.quitApplicationGranted (52)
+  AsyncShutdown.quitApplicationGranted = getPhase("quit-application-granted");
+
   // ShutdownPhase::AppShutdownTeardown
   AsyncShutdown.profileChangeTeardown = getPhase("profile-change-teardown");
 

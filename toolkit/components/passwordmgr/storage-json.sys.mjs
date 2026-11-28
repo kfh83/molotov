@@ -68,7 +68,7 @@ export class LoginManagerStorage_json {
   get _crypto() {
     if (!this.__crypto) {
       this.__crypto = Cc["@mozilla.org/login-manager/crypto/SDR;1"].getService(
-        Ci.nsILoginManagerCrypto
+        Ci.nsILoginManagerCrypto153
       );
     }
     return this.__crypto;
@@ -230,7 +230,7 @@ export class LoginManagerStorage_json {
 
   // Synchronuously stores encrypted login, returns login clone with upserted
   // uuid and updated timestamps
-  async #addLogin(login) {
+  #addLogin(login) {
     this._store.ensureDataReady();
 
     // Clone the login, so we don't modify the caller's object.
@@ -303,8 +303,30 @@ export class LoginManagerStorage_json {
     });
     this._store.saveSoon();
 
-    Glean.pwmgr.numSavedPasswords.set(await this.countLoginsAsync("", "", ""));
+    Glean.pwmgr.numSavedPasswords.set(this.countLogins("", "", ""));
     return loginClone;
+  }
+
+  // Synchronous variant of addLoginsAsync for a single login, used by the
+  // nsILoginManager adapters. The caller checks for duplicates.
+  addLogin(login) {
+    this._store.ensureDataReady();
+
+    const [encUsername, encPassword, , encUnknownFields] =
+      this._encryptLogin(login);
+    const encryptedLogin = login.clone();
+    encryptedLogin.username = encUsername;
+    encryptedLogin.password = encPassword;
+    encryptedLogin.unknownFields = encUnknownFields;
+
+    const resultLogin = this.#addLogin(encryptedLogin);
+    resultLogin.username = login.username;
+    resultLogin.password = login.password;
+
+    if (this.#isActive) {
+      lazy.LoginHelper.notifyStorageChanged("addLogin", resultLogin);
+    }
+    return resultLogin;
   }
 
   async addLoginsAsync(logins, continueOnDuplicates = false) {
@@ -335,7 +357,7 @@ export class LoginManagerStorage_json {
         }
       }
 
-      const resultLogin = await this.#addLogin(encryptedLogin);
+      const resultLogin = this.#addLogin(encryptedLogin);
 
       // restore unencrypted username and password for use in `addLogin` event
       // and return value
@@ -354,6 +376,10 @@ export class LoginManagerStorage_json {
   }
 
   async removeLoginAsync(login, fromSync) {
+    return this.removeLogin(login, fromSync);
+  }
+
+  removeLogin(login, fromSync) {
     this._store.ensureDataReady();
 
     let [idToDelete, storedLogin] = this._getIdForLogin(login);
@@ -380,13 +406,17 @@ export class LoginManagerStorage_json {
       }
     }
 
-    Glean.pwmgr.numSavedPasswords.set(await this.countLoginsAsync("", "", ""));
+    Glean.pwmgr.numSavedPasswords.set(this.countLogins("", "", ""));
     if (this.#isActive) {
       lazy.LoginHelper.notifyStorageChanged("removeLogin", storedLogin);
     }
   }
 
   async modifyLoginAsync(oldLogin, newLoginData, fromSync) {
+    return this.modifyLogin(oldLogin, newLoginData, fromSync);
+  }
+
+  modifyLogin(oldLogin, newLoginData, fromSync) {
     this._store.ensureDataReady();
 
     let [idToModify, oldStoredLogin] = this._getIdForLogin(oldLogin);
@@ -415,7 +445,7 @@ export class LoginManagerStorage_json {
           matchData[field] = newLogin[field];
         }
       }
-      const logins = await this.searchLoginsAsync(matchData);
+      const logins = this.searchLogins(matchData);
       let matchingLogin = logins.find(login => newLogin.matches(login, true));
       if (matchingLogin) {
         throw lazy.LoginHelper.createLoginAlreadyExistsError(
@@ -550,6 +580,10 @@ export class LoginManagerStorage_json {
    * @return {nsILoginInfo[]} which are decrypted.
    */
   async searchLoginsAsync(matchData, includeDeleted) {
+    return this.searchLogins(matchData, includeDeleted);
+  }
+
+  searchLogins(matchData, includeDeleted) {
     lazy.logger.log(
       `Searching for matching logins for origin ${matchData.origin}.`
     );
@@ -657,6 +691,10 @@ export class LoginManagerStorage_json {
    *
    */
   async removeAllLoginsAsync() {
+    this.removeAllLogins();
+  }
+
+  removeAllLogins() {
     this.#removeLogins(false, true);
   }
   /**
@@ -842,6 +880,10 @@ export class LoginManagerStorage_json {
   }
 
   async countLoginsAsync(origin, formActionOrigin, httpRealm) {
+    return this.countLogins(origin, formActionOrigin, httpRealm);
+  }
+
+  countLogins(origin, formActionOrigin, httpRealm) {
     this._store.ensureDataReady();
 
     let loginData = {

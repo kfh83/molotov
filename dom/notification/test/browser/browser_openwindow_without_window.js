@@ -27,7 +27,10 @@ let mockAlertsService = {
       alertListener.observe(null, "alertclickcallback", null);
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIAlertsService"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIAlertsService",
+    "nsIAlertsService153",
+  ]),
 
   createInstance(aOuter, aIID) {
     return this.QueryInterface(aIID);

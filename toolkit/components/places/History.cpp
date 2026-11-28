@@ -56,6 +56,7 @@
 
 #include "nsIBrowserWindowTracker.h"
 #include "nsImportModule.h"
+#include "nsIClassInfoImpl.h"
 #include "mozilla/StaticPrefs_browser.h"
 
 using namespace mozilla::dom;
@@ -702,12 +703,12 @@ class NotifyTitleObservers : public Runnable {
 
 /**
  * Helper class for methods which notify their callers through the
- * mozIVisitInfoCallback interface.
+ * mozIVisitInfoCallback153 interface.
  */
 class NotifyPlaceInfoCallback : public Runnable {
  public:
   NotifyPlaceInfoCallback(
-      const nsMainThreadPtrHandle<mozIVisitInfoCallback>& aCallback,
+      const nsMainThreadPtrHandle<mozIVisitInfoCallback153>& aCallback,
       const VisitData& aPlace, bool aIsSingleVisit, nsresult aResult)
       : Runnable("places::NotifyPlaceInfoCallback"),
         mCallback(aCallback),
@@ -760,7 +761,7 @@ class NotifyPlaceInfoCallback : public Runnable {
   }
 
  private:
-  nsMainThreadPtrHandle<mozIVisitInfoCallback> mCallback;
+  nsMainThreadPtrHandle<mozIVisitInfoCallback153> mCallback;
   VisitData mPlace;
   const nsresult mResult;
   bool mIsSingleVisit;
@@ -772,7 +773,7 @@ class NotifyPlaceInfoCallback : public Runnable {
 class NotifyCompletion : public Runnable {
  public:
   explicit NotifyCompletion(
-      const nsMainThreadPtrHandle<mozIVisitInfoCallback>& aCallback,
+      const nsMainThreadPtrHandle<mozIVisitInfoCallback153>& aCallback,
       uint32_t aUpdatedCount = 0)
       : Runnable("places::NotifyCompletion"),
         mCallback(aCallback),
@@ -790,9 +791,63 @@ class NotifyCompletion : public Runnable {
   }
 
  private:
-  nsMainThreadPtrHandle<mozIVisitInfoCallback> mCallback;
+  nsMainThreadPtrHandle<mozIVisitInfoCallback153> mCallback;
   uint32_t mUpdatedCount;
 };
+
+/**
+ * Adapts a 52 mozIVisitInfoCallback to mozIVisitInfoCallback153: no
+ * ignoreResults/ignoreErrors, handleCompletion() without the updated count.
+ */
+class VisitInfoCallback52Wrapper final : public mozIVisitInfoCallback153 {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit VisitInfoCallback52Wrapper(mozIVisitInfoCallback* aCallback)
+      : mCallback(aCallback) {}
+
+  NS_IMETHOD HandleError(nsresult aResultCode,
+                         mozIPlaceInfo* aPlaceInfo) override {
+    return mCallback->HandleError(aResultCode, aPlaceInfo);
+  }
+  NS_IMETHOD HandleResult(mozIPlaceInfo* aPlaceInfo) override {
+    return mCallback->HandleResult(aPlaceInfo);
+  }
+  NS_IMETHOD HandleCompletion(uint32_t aUpdatedItems) override {
+    return mCallback->HandleCompletion();
+  }
+  NS_IMETHOD GetIgnoreResults(bool* aIgnoreResults) override {
+    *aIgnoreResults = false;
+    return NS_OK;
+  }
+  NS_IMETHOD GetIgnoreErrors(bool* aIgnoreErrors) override {
+    *aIgnoreErrors = false;
+    return NS_OK;
+  }
+
+ private:
+  ~VisitInfoCallback52Wrapper() = default;
+
+  nsCOMPtr<mozIVisitInfoCallback> mCallback;
+};
+
+NS_IMPL_ISUPPORTS(VisitInfoCallback52Wrapper, mozIVisitInfoCallback153)
+
+/**
+ * Returns the mozIVisitInfoCallback153 the callback also implements, or a
+ * wrapper adapting the 52 callback.
+ */
+already_AddRefed<mozIVisitInfoCallback153> ToVisitInfoCallback153(
+    mozIVisitInfoCallback* aCallback) {
+  if (!aCallback) {
+    return nullptr;
+  }
+  nsCOMPtr<mozIVisitInfoCallback153> callback = do_QueryInterface(aCallback);
+  if (!callback) {
+    callback = new VisitInfoCallback52Wrapper(aCallback);
+  }
+  return callback.forget();
+}
 
 /**
  * Checks to see if we can add aURI to history, and dispatches an error to
@@ -807,7 +862,7 @@ class NotifyCompletion : public Runnable {
  * @return true if the URI can be added to history, false otherwise.
  */
 bool CanAddURI(nsIURI* aURI, const nsCString& aGUID = ""_ns,
-               mozIVisitInfoCallback* aCallback = nullptr) {
+               mozIVisitInfoCallback153* aCallback = nullptr) {
   MOZ_ASSERT(NS_IsMainThread());
   nsNavHistory* navHistory = nsNavHistory::GetHistoryService();
   NS_ENSURE_TRUE(navHistory, false);
@@ -822,9 +877,9 @@ bool CanAddURI(nsIURI* aURI, const nsCString& aGUID = ""_ns,
   if (aCallback) {
     VisitData place(aURI);
     place.guid = aGUID;
-    nsMainThreadPtrHandle<mozIVisitInfoCallback> callback(
-        new nsMainThreadPtrHolder<mozIVisitInfoCallback>(
-            "mozIVisitInfoCallback", aCallback));
+    nsMainThreadPtrHandle<mozIVisitInfoCallback153> callback(
+        new nsMainThreadPtrHolder<mozIVisitInfoCallback153>(
+            "mozIVisitInfoCallback153", aCallback));
     nsCOMPtr<nsIRunnable> event = new NotifyPlaceInfoCallback(
         callback, place, true, NS_ERROR_INVALID_ARG);
     (void)NS_DispatchToMainThread(event);
@@ -850,7 +905,7 @@ class InsertVisitedURIs final : public Runnable {
    */
   static nsresult Start(mozIStorageConnection* aConnection,
                         nsTArray<VisitData>&& aPlaces,
-                        mozIVisitInfoCallback* aCallback = nullptr,
+                        mozIVisitInfoCallback153* aCallback = nullptr,
                         uint32_t aInitialUpdatedCount = 0) {
     MOZ_ASSERT(NS_IsMainThread(), "This should be called on the main thread");
     MOZ_ASSERT(aPlaces.Length() > 0, "Must pass a non-empty array!");
@@ -862,9 +917,9 @@ class InsertVisitedURIs final : public Runnable {
       return NS_ERROR_FAILURE;
     }
 
-    nsMainThreadPtrHandle<mozIVisitInfoCallback> callback(
-        new nsMainThreadPtrHolder<mozIVisitInfoCallback>(
-            "mozIVisitInfoCallback", aCallback));
+    nsMainThreadPtrHandle<mozIVisitInfoCallback153> callback(
+        new nsMainThreadPtrHolder<mozIVisitInfoCallback153>(
+            "mozIVisitInfoCallback153", aCallback));
     bool ignoreErrors = false, ignoreResults = false;
     if (aCallback) {
       // We ignore errors from either of these methods in case old JS consumers
@@ -1058,7 +1113,7 @@ class InsertVisitedURIs final : public Runnable {
  private:
   InsertVisitedURIs(
       mozIStorageConnection* aConnection, nsTArray<VisitData>&& aPlaces,
-      const nsMainThreadPtrHandle<mozIVisitInfoCallback>& aCallback,
+      const nsMainThreadPtrHandle<mozIVisitInfoCallback153>& aCallback,
       bool aIgnoreErrors, bool aIgnoreResults, uint32_t aInitialUpdatedCount)
       : Runnable("places::InsertVisitedURIs"),
         mDBConn(aConnection),
@@ -1330,7 +1385,7 @@ class InsertVisitedURIs final : public Runnable {
 
   nsTArray<VisitData> mPlaces;
 
-  nsMainThreadPtrHandle<mozIVisitInfoCallback> mCallback;
+  nsMainThreadPtrHandle<mozIVisitInfoCallback153> mCallback;
 
   bool mIgnoreErrors;
 
@@ -1342,6 +1397,66 @@ class InsertVisitedURIs final : public Runnable {
    * Strong reference to the History object because we do not want it to
    * disappear out from under us.
    */
+  RefPtr<History> mHistory;
+};
+
+class GetPlaceInfo final : public Runnable {
+ public:
+  /**
+   * Get the place info for a given place (by GUID or URI)  asynchronously.
+   */
+  static nsresult Start(mozIStorageConnection* aConnection, VisitData& aPlace,
+                        mozIVisitInfoCallback153* aCallback) {
+    MOZ_ASSERT(NS_IsMainThread(), "This should be called on the main thread");
+
+    nsMainThreadPtrHandle<mozIVisitInfoCallback153> callback(
+        new nsMainThreadPtrHolder<mozIVisitInfoCallback153>(
+            "mozIVisitInfoCallback153", aCallback));
+    RefPtr<GetPlaceInfo> event = new GetPlaceInfo(aPlace, callback);
+
+    // Get the target thread, and then start the work!
+    nsCOMPtr<nsIEventTarget> target = do_GetInterface(aConnection);
+    NS_ENSURE_TRUE(target, NS_ERROR_UNEXPECTED);
+    nsresult rv = target->Dispatch(event, NS_DISPATCH_NORMAL);
+    NS_ENSURE_SUCCESS(rv, rv);
+
+    return NS_OK;
+  }
+
+  NS_IMETHOD Run() override {
+    MOZ_ASSERT(!NS_IsMainThread(),
+               "This should not be called on the main thread");
+
+    bool exists;
+    nsresult rv = mHistory->FetchPageInfo(mPlace, &exists);
+    NS_ENSURE_SUCCESS(rv, rv);
+
+    if (!exists) {
+      rv = NS_ERROR_NOT_AVAILABLE;
+    }
+
+    nsCOMPtr<nsIRunnable> event =
+        new NotifyPlaceInfoCallback(mCallback, mPlace, false, rv);
+
+    rv = NS_DispatchToMainThread(event);
+    NS_ENSURE_SUCCESS(rv, rv);
+
+    return NS_OK;
+  }
+
+ private:
+  GetPlaceInfo(
+      VisitData& aPlace,
+      const nsMainThreadPtrHandle<mozIVisitInfoCallback153>& aCallback)
+      : Runnable("places::GetPlaceInfo"),
+        mPlace(aPlace),
+        mCallback(aCallback),
+        mHistory(History::GetService()) {
+    MOZ_ASSERT(NS_IsMainThread(), "This should be called on the main thread");
+  }
+
+  VisitData mPlace;
+  nsMainThreadPtrHandle<mozIVisitInfoCallback153> mCallback;
   RefPtr<History> mHistory;
 };
 
@@ -1451,12 +1566,12 @@ class SetPageTitle : public Runnable {
  * @param aPlace
  *        The VisitData of the visit to store as an embed visit.
  * @param [optional] aCallback
- *        The mozIVisitInfoCallback to notify, if provided.
+ *        The mozIVisitInfoCallback153 to notify, if provided.
  *
  * FIXME(emilio, bug 1595484): We should get rid of EMBED visits completely.
  */
 void NotifyEmbedVisit(VisitData& aPlace,
-                      mozIVisitInfoCallback* aCallback = nullptr) {
+                      mozIVisitInfoCallback153* aCallback = nullptr) {
   MOZ_ASSERT(aPlace.transitionType == nsINavHistoryService::TRANSITION_EMBED,
              "Must only pass TRANSITION_EMBED visits to this!");
   MOZ_ASSERT(NS_IsMainThread(), "Must be called on the main thread!");
@@ -1467,9 +1582,9 @@ void NotifyEmbedVisit(VisitData& aPlace,
   }
 
   if (!!aCallback) {
-    nsMainThreadPtrHandle<mozIVisitInfoCallback> callback(
-        new nsMainThreadPtrHolder<mozIVisitInfoCallback>(
-            "mozIVisitInfoCallback", aCallback));
+    nsMainThreadPtrHandle<mozIVisitInfoCallback153> callback(
+        new nsMainThreadPtrHolder<mozIVisitInfoCallback153>(
+            "mozIVisitInfoCallback153", aCallback));
     bool ignoreResults = false;
     (void)aCallback->GetIgnoreResults(&ignoreResults);
     if (!ignoreResults) {
@@ -2194,8 +2309,89 @@ History::SetURITitle(nsIURI* aURI, const nsAString& aTitle) {
 //// mozIAsyncHistory
 
 NS_IMETHODIMP
+History::GetPlacesInfo(JS::Handle<JS::Value> aPlaceIdentifiers,
+                       mozIVisitInfoCallback* aCallback, JSContext* aCtx) {
+  NS_ENSURE_ARG(aCallback);
+
+  // Make sure nsNavHistory service is up before proceeding:
+  nsNavHistory* navHistory = nsNavHistory::GetHistoryService();
+  MOZ_ASSERT(navHistory, "Could not get nsNavHistory?!");
+  if (!navHistory) {
+    return NS_ERROR_FAILURE;
+  }
+
+  uint32_t placesIndentifiersLength;
+  JS::Rooted<JSObject*> placesIndentifiers(aCtx);
+  nsresult rv = GetJSArrayFromJSValue(aPlaceIdentifiers, aCtx,
+                                      &placesIndentifiers,
+                                      &placesIndentifiersLength);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsTArray<VisitData> placesInfo;
+  placesInfo.SetCapacity(placesIndentifiersLength);
+  for (uint32_t i = 0; i < placesIndentifiersLength; i++) {
+    JS::Rooted<JS::Value> placeIdentifier(aCtx);
+    bool rc = JS_GetElement(aCtx, placesIndentifiers, i, &placeIdentifier);
+    NS_ENSURE_TRUE(rc, NS_ERROR_UNEXPECTED);
+
+    // GUID
+    nsAutoString fatGUID;
+    GetJSValueAsString(aCtx, placeIdentifier, fatGUID);
+    if (!fatGUID.IsVoid()) {
+      NS_ConvertUTF16toUTF8 guid(fatGUID);
+      if (!IsValidGUID(guid)) {
+        return NS_ERROR_INVALID_ARG;
+      }
+
+      VisitData& placeInfo = *placesInfo.AppendElement(VisitData());
+      placeInfo.guid = guid;
+    } else {
+      nsCOMPtr<nsIURI> uri = GetJSValueAsURI(aCtx, placeIdentifier);
+      if (!uri) {
+        return NS_ERROR_INVALID_ARG;  // neither a guid, nor a uri.
+      }
+      placesInfo.AppendElement(VisitData(uri));
+    }
+  }
+
+  mozIStorageConnection* dbConn = GetDBConn();
+  NS_ENSURE_STATE(dbConn);
+
+  nsCOMPtr<mozIVisitInfoCallback153> callback153 =
+      ToVisitInfoCallback153(aCallback);
+  for (nsTArray<VisitData>::size_type i = 0; i < placesInfo.Length(); i++) {
+    nsresult rv =
+        GetPlaceInfo::Start(dbConn, placesInfo.ElementAt(i), callback153);
+    NS_ENSURE_SUCCESS(rv, rv);
+  }
+
+  // Be sure to notify that all of our operations are complete.  This
+  // is dispatched to the background thread first and redirected to the
+  // main thread from there to make sure that all database notifications
+  // and all embed or canAddURI notifications have finished.
+  nsMainThreadPtrHandle<mozIVisitInfoCallback153> callback(
+      new nsMainThreadPtrHolder<mozIVisitInfoCallback153>(
+          "mozIVisitInfoCallback153", callback153));
+  nsCOMPtr<nsIEventTarget> backgroundThread = do_GetInterface(dbConn);
+  NS_ENSURE_TRUE(backgroundThread, NS_ERROR_UNEXPECTED);
+  nsCOMPtr<nsIRunnable> event = new NotifyCompletion(callback);
+  return backgroundThread->Dispatch(event, NS_DISPATCH_NORMAL);
+}
+
+NS_IMETHODIMP
 History::UpdatePlaces(JS::Handle<JS::Value> aPlaceInfos,
                       mozIVisitInfoCallback* aCallback, JSContext* aCtx) {
+  nsCOMPtr<mozIVisitInfoCallback153> callback =
+      ToVisitInfoCallback153(aCallback);
+  return UpdatePlaces(aPlaceInfos, callback.get(), aCtx);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+//// mozIAsyncHistory153
+
+NS_IMETHODIMP
+History::UpdatePlaces(JS::Handle<JS::Value> aPlaceInfos,
+                      mozIVisitInfoCallback153* aCallback, JSContext* aCtx) {
   NS_ENSURE_TRUE(NS_IsMainThread(), NS_ERROR_UNEXPECTED);
   NS_ENSURE_TRUE(!aPlaceInfos.isPrimitive(), NS_ERROR_INVALID_ARG);
 
@@ -2329,9 +2525,9 @@ History::UpdatePlaces(JS::Handle<JS::Value> aPlaceInfos,
   mozIStorageConnection* dbConn = GetDBConn();
   NS_ENSURE_STATE(dbConn);
 
-  nsMainThreadPtrHandle<mozIVisitInfoCallback> callback(
-      new nsMainThreadPtrHolder<mozIVisitInfoCallback>("mozIVisitInfoCallback",
-                                                       aCallback));
+  nsMainThreadPtrHandle<mozIVisitInfoCallback153> callback(
+      new nsMainThreadPtrHolder<mozIVisitInfoCallback153>(
+          "mozIVisitInfoCallback153", aCallback));
 
   // It is possible that all of the visits we were passed were dissallowed by
   // CanAddURI, which isn't an error.  If we have no visits to add, however,
@@ -2426,7 +2622,27 @@ History::Observe(nsISupports* aSubject, const char* aTopic,
 ////////////////////////////////////////////////////////////////////////////////
 //// nsISupports
 
-NS_IMPL_ISUPPORTS(History, IHistory, mozIAsyncHistory, nsIObserver,
-                  nsIMemoryReporter)
+// {0937a705-91a6-417a-8292-b22eb10da86c}, the History CID in components.conf.
+#define NS_HISTORYSERVICE_CID                        \
+  {0x0937a705,                                       \
+   0x91a6,                                           \
+   0x417a,                                           \
+   {0x82, 0x92, 0xb2, 0x2e, 0xb1, 0x0d, 0xa8, 0x6c}}
+
+NS_IMPL_CLASSINFO(History, nullptr, nsIClassInfo::SINGLETON,
+                  NS_HISTORYSERVICE_CID)
+NS_IMPL_ADDREF(History)
+NS_IMPL_RELEASE(History)
+NS_INTERFACE_MAP_BEGIN(History)
+  NS_INTERFACE_MAP_ENTRY(IHistory)
+  NS_INTERFACE_MAP_ENTRY(mozIAsyncHistory)
+  NS_INTERFACE_MAP_ENTRY(mozIAsyncHistory153)
+  NS_INTERFACE_MAP_ENTRY(nsIObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIMemoryReporter)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, IHistory)
+  NS_IMPL_QUERY_CLASSINFO(History)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(History, mozIAsyncHistory, mozIAsyncHistory153,
+                            nsIObserver, nsIMemoryReporter)
 
 }  // namespace mozilla::places

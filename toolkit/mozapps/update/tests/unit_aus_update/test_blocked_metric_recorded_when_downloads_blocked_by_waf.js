@@ -36,12 +36,12 @@ add_task(async function test_blockedMetricRecordedWhenDownloadsBlockedByWaf() {
   let updateCheck = await waitForUpdateCheck(true, { updateCount: 1 });
   let update = updateCheck.updates[0];
 
-  await gAUS.downloadUpdate(update, false);
+  await gAUS.downloadUpdate153(update, false);
 
   await TestUtils.waitForCondition(
     () =>
-      gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_IDLE ||
-      gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_DOWNLOAD_FAILED,
+      gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_IDLE ||
+      gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_DOWNLOAD_FAILED,
     "Download failed",
     100,
     60000

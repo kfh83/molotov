@@ -136,7 +136,7 @@ add_task(async function test_shutdown_worker() {
 add_task(async function test_no_worker_started_after_shutdown_began() {
   Assert.ok(!RemoteSettingsWorker.worker, "Worker is not running.");
   Services.startup.advanceShutdownPhase(
-    Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+    Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
   );
 
   await Assert.rejects(

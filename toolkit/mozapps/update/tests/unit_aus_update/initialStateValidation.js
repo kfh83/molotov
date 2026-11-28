@@ -95,9 +95,9 @@ async function testInitialStateValidation({
         downloadingUpdateState == UpdateObjectState.nonexistent ||
         readyUpdateState != UpdateObjectState.nonexistent
       ) {
-        expectedAusState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+        expectedAusState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
       } else {
-        expectedAusState = Ci.nsIApplicationUpdateService.STATE_DOWNLOADING;
+        expectedAusState = Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING;
       }
       break;
     case STATE_PENDING:
@@ -108,9 +108,9 @@ async function testInitialStateValidation({
         readyUpdateState == UpdateObjectState.nonexistent ||
         !readyUpdateMarExists
       ) {
-        expectedAusState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+        expectedAusState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
       } else {
-        expectedAusState = Ci.nsIApplicationUpdateService.STATE_PENDING;
+        expectedAusState = Ci.nsIApplicationUpdateService153.STATE_PENDING;
         readyUpdateStatus = updateState;
       }
       break;
@@ -124,29 +124,29 @@ async function testInitialStateValidation({
         downloadingUpdateState == UpdateObjectState.expected &&
         readyUpdateMarExists
       ) {
-        expectedAusState = Ci.nsIApplicationUpdateService.STATE_DOWNLOADING;
+        expectedAusState = Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING;
       } else {
-        expectedAusState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+        expectedAusState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
       }
       break;
     default:
-      expectedAusState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+      expectedAusState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
       break;
   }
 
   let expectReadyUpdatePresent;
   let expectDownloadingUpdatePresent;
   switch (expectedAusState) {
-    case Ci.nsIApplicationUpdateService.STATE_IDLE:
+    case Ci.nsIApplicationUpdateService153.STATE_IDLE:
       expectReadyUpdatePresent = false;
       expectDownloadingUpdatePresent = false;
       break;
-    case Ci.nsIApplicationUpdateService.STATE_DOWNLOADING:
+    case Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING:
       expectReadyUpdatePresent = false;
       expectDownloadingUpdatePresent =
         downloadingUpdateState == UpdateObjectState.expected;
       break;
-    case Ci.nsIApplicationUpdateService.STATE_PENDING:
+    case Ci.nsIApplicationUpdateService153.STATE_PENDING:
       expectReadyUpdatePresent = true;
       expectDownloadingUpdatePresent =
         downloadingUpdateState == UpdateObjectState.expected;
@@ -203,7 +203,7 @@ async function testInitialStateValidation({
     await downloadFinished;
     // We could have just transitioned from downloading to pending or from
     // pending to swap. If we are in swap state, wait for that to finish too.
-    if (gAUS.currentState == Ci.nsIApplicationUpdateService.STATE_SWAP) {
+    if (gAUS.currentState == Ci.nsIApplicationUpdateService153.STATE_SWAP) {
       await gAUS.stateTransition;
     }
   }

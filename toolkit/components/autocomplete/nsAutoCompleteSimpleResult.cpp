@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsAutoCompleteSimpleResult.h"
+#include "nsIClassInfoImpl.h"
 
 #define CHECK_MATCH_INDEX(_index, _insert)                                   \
   if (_index < 0 ||                                                          \
@@ -13,11 +14,20 @@
     return NS_ERROR_ILLEGAL_VALUE;                                           \
   }
 
-NS_IMPL_ISUPPORTS(nsAutoCompleteSimpleResult, nsIAutoCompleteResult,
-                  nsIAutoCompleteSimpleResult)
+#define NS_AUTOCOMPLETESIMPLERESULT_CID              \
+  {0x2ee3039b,                                       \
+   0x2de4,                                           \
+   0x43d9,                                           \
+   {0x93, 0xb0, 0x64, 0x9b, 0xea, 0xcf, 0xf3, 0x9a}}
+
+NS_IMPL_CLASSINFO(nsAutoCompleteSimpleResult, nullptr, 0,
+                  NS_AUTOCOMPLETESIMPLERESULT_CID)
+NS_IMPL_ISUPPORTS_CI(nsAutoCompleteSimpleResult, nsIAutoCompleteResult,
+                     nsIAutoCompleteSimpleResult, nsIAutoCompleteResult153,
+                     nsIAutoCompleteSimpleResult153)
 
 nsAutoCompleteSimpleResult::nsAutoCompleteSimpleResult()
-    : mDefaultIndex(-1), mSearchResult(RESULT_NOMATCH) {}
+    : mDefaultIndex(-1), mSearchResult(nsIAutoCompleteResult::RESULT_NOMATCH) {}
 
 nsresult nsAutoCompleteSimpleResult::AppendResult(
     nsIAutoCompleteResult* aResult) {
@@ -243,13 +253,22 @@ nsAutoCompleteSimpleResult::IsRemovableAt(int32_t aRowIndex, bool* _retval) {
 
 NS_IMETHODIMP
 nsAutoCompleteSimpleResult::RemoveValueAt(int32_t aRowIndex) {
+  return RemoveValueAt(aRowIndex, true);
+}
+
+NS_IMETHODIMP
+nsAutoCompleteSimpleResult::RemoveValueAt(int32_t aRowIndex,
+                                          bool aRemoveFromDb) {
   CHECK_MATCH_INDEX(aRowIndex, false);
 
   nsString value = mMatches[aRowIndex].mValue;
   mMatches.RemoveElementAt(aRowIndex);
 
-  if (mListener) {
-    mListener->OnValueRemoved(this, value);
+  if (nsCOMPtr<nsIAutoCompleteSimpleResultListener153> listener =
+          do_QueryInterface(mListener)) {
+    listener->OnValueRemoved(this, value);
+  } else if (mListener) {
+    mListener->OnValueRemoved(this, value, aRemoveFromDb);
   }
 
   return NS_OK;

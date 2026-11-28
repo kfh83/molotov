@@ -40,10 +40,11 @@
 using mozilla::SimpleEnumerator;
 
 nsCommandLine::nsCommandLine()
-    : mState(STATE_INITIAL_LAUNCH), mPreventDefault(false) {}
+    : mState(nsICommandLine::STATE_INITIAL_LAUNCH), mPreventDefault(false) {}
 
 NS_IMPL_CLASSINFO(nsCommandLine, nullptr, 0, NS_COMMANDLINE_CID)
-NS_IMPL_ISUPPORTS_CI(nsCommandLine, nsICommandLine, nsICommandLineRunner)
+NS_IMPL_ISUPPORTS_CI(nsCommandLine, nsICommandLine, nsICommandLineRunner,
+                     nsICommandLine153, nsICommandLineRunner153)
 
 NS_IMETHODIMP
 nsCommandLine::GetLength(int32_t* aResult) {
@@ -170,6 +171,18 @@ nsCommandLine::GetWorkingDirectory(nsIFile** aResult) {
   NS_ENSURE_TRUE(mWorkingDir, NS_ERROR_NOT_INITIALIZED);
 
   NS_ADDREF(*aResult = mWorkingDir);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCommandLine::GetWindowContext(nsIDOMWindow** aResult) {
+  NS_IF_ADDREF(*aResult = mWindowContext);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCommandLine::SetWindowContext(nsIDOMWindow* aValue) {
+  mWindowContext = aValue;
   return NS_OK;
 }
 

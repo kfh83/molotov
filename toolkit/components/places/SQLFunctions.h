@@ -111,7 +111,7 @@ class MatchAutoCompleteFunction final : public mozIStorageFunction {
    *
    * @param aBehavior
    *        The matching behavior to use defined by one of the
-   *        mozIPlacesAutoComplete::MATCH_* values.
+   *        mozIPlacesAutoComplete153::MATCH_* values.
    * @return a pointer to the function that will perform the proper search.
    */
   static searchFunctionPtr getSearchFunction(int32_t aBehavior);
@@ -174,7 +174,7 @@ class MatchAutoCompleteFunction final : public mozIStorageFunction {
    *        The spec of the URI to prepare for searching.
    * @param aMatchBehavior
    *        The matching behavior to use defined by one of the
-   *        mozIPlacesAutoComplete::MATCH_* values.
+   *        mozIPlacesAutoComplete153::MATCH_* values.
    * @param aSpecBuf
    *        A string buffer that the returned slice can point into, if needed.
    * @return the fixed up string.

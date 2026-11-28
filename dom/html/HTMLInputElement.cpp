@@ -6068,7 +6068,7 @@ void HTMLInputElement::ShowPicker(ErrorResult& aRv) {
   // XXX Form-fill support on android is bug 1535985.
   if (StaticPrefs::dom_input_showPicker_datalist_enabled() &&
       IsSingleLineTextControl(true) && GetListInternal()) {
-    if (nsCOMPtr<nsIFormFillController> controller =
+    if (nsCOMPtr<nsIFormFillController153> controller =
             do_GetService("@mozilla.org/satchel/form-fill-controller;1")) {
       controller->SetControlledElement(this);
       controller->ShowPopup();

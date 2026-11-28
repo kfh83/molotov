@@ -332,8 +332,12 @@ void ContentClassifierService::Init() {
       return;
     }
 
-    bool closed;
-    nsresult rv = shutdownBarrier->GetIsClosed(&closed);
+    nsCOMPtr<nsIAsyncShutdownClient153> shutdownBarrier153 =
+        do_QueryInterface(shutdownBarrier);
+    bool closed = true;
+    nsresult rv = shutdownBarrier153
+                      ? shutdownBarrier153->GetIsClosed(&closed)
+                      : NS_ERROR_FAILURE;
     if (NS_FAILED(rv) || closed) {
       mInitPhase = InitPhase::InitFailed;
       return;

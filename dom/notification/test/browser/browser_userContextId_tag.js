@@ -23,7 +23,10 @@ let mockAlertsService = {
     });
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIAlertsService"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIAlertsService",
+    "nsIAlertsService153",
+  ]),
 
   createInstance(aOuter, aIID) {
     return this.QueryInterface(aIID);

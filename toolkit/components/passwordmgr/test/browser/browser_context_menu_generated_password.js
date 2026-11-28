@@ -26,7 +26,7 @@ add_setup(async function () {
     ],
   });
   // assert that there are no logins
-  let logins = await Services.logins.getAllLogins();
+  let logins = await Services.logins.getAllLogins153();
   Assert.equal(logins.length, 0, "There are no logins");
 });
 
@@ -360,7 +360,7 @@ add_task(async function fill_generated_password_with_matching_logins() {
     }
   );
 
-  let logins = await Services.logins.getAllLogins();
+  let logins = await Services.logins.getAllLogins153();
   Assert.equal(logins.length, 2, "Check 2 logins");
   isnot(
     logins[0].password,

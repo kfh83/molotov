@@ -677,8 +677,11 @@ nsresult BounceTrackingProtectionStorage::InitInternal() {
   nsCOMPtr<nsIAsyncShutdownClient> shutdownBarrier = GetAsyncShutdownBarrier();
   NS_ENSURE_TRUE(shutdownBarrier, NS_ERROR_FAILURE);
 
+  nsCOMPtr<nsIAsyncShutdownClient153> shutdownBarrier153 =
+      do_QueryInterface(shutdownBarrier);
+  NS_ENSURE_TRUE(shutdownBarrier153, NS_ERROR_FAILURE);
   bool closed;
-  nsresult rv = shutdownBarrier->GetIsClosed(&closed);
+  nsresult rv = shutdownBarrier153->GetIsClosed(&closed);
   NS_ENSURE_TRUE(!closed, NS_ERROR_ILLEGAL_DURING_SHUTDOWN);
   NS_ENSURE_SUCCESS(rv, rv);
 

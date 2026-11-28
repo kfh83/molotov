@@ -17,12 +17,12 @@ const Ci = SpecialPowers.Ci;
 const Services = SpecialPowers.Services;
 const AlertNotification = Components.Constructor(
   "@mozilla.org/alert-notification;1",
-  "nsIAlertNotification",
+  "nsIAlertNotification153",
   "initWithObject"
 );
 
 const notifier = Cc["@mozilla.org/alerts-service;1"]
-                   .getService(Ci.nsIAlertsService);
+                   .getService(Ci.nsIAlertsService153);
 
 const chromeScript = SpecialPowers.loadChromeScript(_ => {
   addMessageListener("anyXULAlertsVisible", function() {
@@ -48,7 +48,7 @@ function notify(alertName, principal) {
         reject(new Error("Alerts should not be clicked during test"));
       } else if (topic == "alertshow") {
         source = await chromeScript.sendQuery("getAlertSource");
-        notifier.closeAlert(alertName);
+        notifier.closeAlert153(alertName);
       } else {
         is(topic, "alertfinished", "Should hide alert");
         resolve(source);
@@ -63,7 +63,7 @@ function notify(alertName, principal) {
     });
     notifier.showAlert(alert, observe);
     if (SpecialPowers.Services.appinfo.OS == "Darwin") {
-      notifier.closeAlert(alertName);
+      notifier.closeAlert153(alertName);
     }
   });
 }

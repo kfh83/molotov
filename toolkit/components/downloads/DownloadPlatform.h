@@ -9,13 +9,15 @@
 
 #include "nsISupports.h"
 
-class DownloadPlatform : public mozIDownloadPlatform {
+class DownloadPlatform : public mozIDownloadPlatform,
+                         public mozIDownloadPlatform153 {
  protected:
   virtual ~DownloadPlatform() = default;
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_MOZIDOWNLOADPLATFORM
+  NS_DECL_MOZIDOWNLOADPLATFORM153
 
   static DownloadPlatform* gDownloadPlatformService;
 

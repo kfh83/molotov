@@ -27,7 +27,7 @@ add_test(function test_handleEnterWithDirectMatchCompleteSelectedIndex() {
         aController.getFinalCompleteValueAt(0),
         "http://www.mozilla.com"
       );
-      aController.handleEnter(false);
+      aController.handleEnter153(false);
       // After enter the final complete value should be shown in the input.
       Assert.equal(aController.input.textValue, "http://www.mozilla.com");
     }
@@ -47,7 +47,7 @@ add_test(function test_handleEnterWithDirectMatch() {
         aController.getFinalCompleteValueAt(0),
         "http://www.mozilla.com"
       );
-      aController.handleEnter(false);
+      aController.handleEnter153(false);
       // After enter the final complete value should be shown in the input.
       Assert.equal(aController.input.textValue, "http://www.mozilla.com");
     }
@@ -71,7 +71,7 @@ add_test(function test_handleEnterWithNoMatch() {
       aController.input.textValue = "mozillax";
       // ... and confirm. We don't want one of the values from the previous
       // results to be taken, since what's now in the input field doesn't match.
-      aController.handleEnter(false);
+      aController.handleEnter153(false);
       Assert.equal(aController.input.textValue, "mozillax");
     }
   );
@@ -90,7 +90,7 @@ add_test(function test_handleEnterWithIndirectMatch() {
         aController.getFinalCompleteValueAt(0),
         "http://www.mozilla.com"
       );
-      aController.handleEnter(false);
+      aController.handleEnter153(false);
       // After enter the final complete value from the suggestion should be shown
       // in the input.
       Assert.equal(aController.input.textValue, "http://www.mozilla.com");

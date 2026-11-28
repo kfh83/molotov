@@ -53,10 +53,10 @@ async function testUpdateDoesNotDownload() {
   );
   let update = result.updates[0];
 
-  let downloadResult = await gAUS.downloadUpdate(update, true);
+  let downloadResult = await gAUS.downloadUpdate153(update, true);
   Assert.equal(
     downloadResult,
-    Ci.nsIApplicationUpdateService.DOWNLOAD_FAILURE_GENERIC,
+    Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_GENERIC,
     "Expected that we would not start downloading an update"
   );
 
@@ -76,7 +76,7 @@ async function testUpdateDoesNotDownload() {
 }
 
 async function testUpdateCheckDoesNotStart() {
-  let updateCheckStarted = await gAUS.checkForBackgroundUpdates();
+  let updateCheckStarted = await gAUS.checkForBackgroundUpdates153();
   Assert.equal(
     updateCheckStarted,
     false,

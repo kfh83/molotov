@@ -312,7 +312,7 @@ var gBITSInUseByAnotherUser = false;
 // could leave us in a bad state.
 let gOnlyDownloadUpdatesThisSession = false;
 // This will be the backing for `nsIApplicationUpdateService.currentState`
-var gUpdateState = Ci.nsIApplicationUpdateService.STATE_IDLE;
+var gUpdateState = Ci.nsIApplicationUpdateService153.STATE_IDLE;
 
 let gLastLockoutDebouncedAt = 0;
 
@@ -1474,7 +1474,7 @@ function cleanupReadyUpdate() {
   // the status file), we should set our state to downloading.
   if (shouldSetDownloadingStatus) {
     LOG("cleanupReadyUpdate - Transitioning back to downloading state.");
-    transitionState(Ci.nsIApplicationUpdateService.STATE_DOWNLOADING);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING);
     writeStatusFile(readyUpdateDir, STATE_DOWNLOADING);
   }
 }
@@ -1502,12 +1502,12 @@ async function cleanupDownloadingUpdate() {
   // If the update state says we are downloading, we should change that
   // too, since we aren't doing that anymore.
   if (
-    lazy.AUS.currentState == Ci.nsIApplicationUpdateService.STATE_DOWNLOADING
+    lazy.AUS.currentState == Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING
   ) {
     let statusFile = getReadyUpdateDir().clone();
     statusFile.append(FILE_UPDATE_STATUS);
     statusFile.remove(false);
-    transitionState(Ci.nsIApplicationUpdateService.STATE_IDLE);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_IDLE);
   }
 }
 
@@ -1619,7 +1619,7 @@ function handleUpdateFailure(update) {
         nextState
     );
     writeStatusFile(getReadyUpdateDir(), (update.state = nextState));
-    transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
     return true;
   }
 
@@ -1630,7 +1630,7 @@ function handleUpdateFailure(update) {
         newState
     );
     writeStatusFile(getReadyUpdateDir(), (update.state = newState));
-    transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
     return true;
   }
 
@@ -1649,7 +1649,7 @@ function handleUpdateFailure(update) {
     );
     writeStatusFile(getReadyUpdateDir(), (update.state = bestState));
 
-    transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
     // Return true to indicate a recoverable error.
     return true;
   }
@@ -1739,7 +1739,7 @@ function handleUpdateFailure(update) {
       );
       writeStatusFile(getReadyUpdateDir(), (update.state = nextState));
     }
-    transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
     return true;
   }
 
@@ -1777,7 +1777,7 @@ function handleUpdateFailure(update) {
         "service by setting the state to pending."
     );
     writeStatusFile(getReadyUpdateDir(), (update.state = STATE_PENDING));
-    transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
     return true;
   }
 
@@ -1859,7 +1859,7 @@ async function handleFallbackToCompleteUpdate() {
         "failed, downloading complete patch"
     );
     var result = await lazy.AUS.internal.downloadUpdate(update);
-    if (result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS) {
+    if (result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS) {
       LOG(
         "handleFallbackToCompleteUpdate - Starting complete patch download " +
           "failed. Cleaning up downloading patch."
@@ -1877,7 +1877,7 @@ async function handleFallbackToCompleteUpdate() {
         "oldType: " +
         oldType
     );
-    transitionState(Ci.nsIApplicationUpdateService.STATE_IDLE);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_IDLE);
     Services.obs.notifyObservers(update, "update-error", "unknown");
   }
 }
@@ -2911,7 +2911,7 @@ export class UpdateService {
       }
 
       await cleanupActiveUpdates();
-      transitionState(Ci.nsIApplicationUpdateService.STATE_IDLE);
+      transitionState(Ci.nsIApplicationUpdateService153.STATE_IDLE);
     };
 
     switch (status) {
@@ -3113,10 +3113,9 @@ export class UpdateService {
             lazy.UM.internal.downloadingUpdate
           );
           if (
-            result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS &&
+            result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS &&
             result !=
-              Ci.nsIApplicationUpdateService
-                .DOWNLOAD_FAILURE_CANNOT_RESUME_IN_BACKGROUND
+              Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_CANNOT_RESUME_IN_BACKGROUND
           ) {
             LOG(
               "UpdateService:#asyncInit - Failed to resume patch. " +
@@ -3167,7 +3166,7 @@ export class UpdateService {
         );
         update.state = STATE_APPLYING;
         lazy.UM.saveUpdates();
-        transitionState(Ci.nsIApplicationUpdateService.STATE_STAGING);
+        transitionState(Ci.nsIApplicationUpdateService153.STATE_STAGING);
         pollForStagingEnd();
       } else {
         // We get here even if we don't have an update object
@@ -3261,7 +3260,7 @@ export class UpdateService {
         );
         cleanupReadyUpdate();
       } else {
-        transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+        transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
         if (Services.startup.wasSilentlyStarted) {
           // This check _should_ be unnecessary since we should not silently
           // restart if state == pending-elevate. But the update elevation
@@ -3494,7 +3493,7 @@ export class UpdateService {
       );
       let result = await this.#downloadUpdate(this._downloader._update);
       LOG("UpdateService:_attemptResume - downloadUpdate result: " + result);
-      if (result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS) {
+      if (result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS) {
         LOG(
           "UpdateService:_attemptResume - Resuming download failed. Cleaning " +
             "up downloading update."
@@ -3526,8 +3525,22 @@ export class UpdateService {
   /**
    * See nsIUpdateService.idl
    */
-  async checkForBackgroundUpdates() {
+  async checkForBackgroundUpdates153() {
     return this._checkForBackgroundUpdates(false);
+  }
+
+  /**
+   * nsIApplicationUpdateService (52): starts the check, returns nothing.
+   */
+  checkForBackgroundUpdates() {
+    this.checkForBackgroundUpdates153().catch(console.error);
+  }
+
+  /**
+   * nsIApplicationUpdateService (52): the checker used for background checks.
+   */
+  get backgroundChecker() {
+    return lazy.CheckSvc;
   }
 
   // The suffix used for background update check glean metric names.
@@ -3707,7 +3720,7 @@ export class UpdateService {
     // have to have a weird intermediate state where the downloadingUpdate has
     // finished downloading, but can't be moved yet. It's simpler to just not
     // start a new update if the old one is still staging.
-    if (this.currentState == Ci.nsIApplicationUpdateService.STATE_STAGING) {
+    if (this.currentState == Ci.nsIApplicationUpdateService153.STATE_STAGING) {
       AUSTLMY.pingCheckCode(this._pingSuffix, AUSTLMY.CHK_IS_DOWNLOADED);
       return false;
     }
@@ -3922,8 +3935,16 @@ export class UpdateService {
   /*
    * See nsIUpdateService.idl
    */
-  async selectUpdate(updates) {
+  async selectUpdate153(updates) {
     await this.init();
+    return this.#selectUpdate(updates);
+  }
+
+  /**
+   * nsIApplicationUpdateService (52): synchronous selection from an array with
+   * an explicit count.
+   */
+  selectUpdate(updates, _updateCount) {
     return this.#selectUpdate(updates);
   }
 
@@ -4008,7 +4029,7 @@ export class UpdateService {
     LOG("UpdateService:_selectAndInstallUpdate - download the update");
     let result = await this.#downloadUpdate(update);
     if (
-      result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS &&
+      result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS &&
       !this.isDownloading
     ) {
       LOG(
@@ -4238,9 +4259,44 @@ export class UpdateService {
   /**
    * See nsIUpdateService.idl
    */
-  async downloadUpdate(update) {
+  async downloadUpdate153(update) {
     await this.init();
     return this.#downloadUpdate(update);
+  }
+
+  /**
+   * nsIApplicationUpdateService (52): starts the download and returns the
+   * 52 status string. The download result is only known asynchronously, so
+   * this reports "downloading" once the download has been requested; the
+   * 52 `background` flag has no 153 counterpart.
+   */
+  downloadUpdate(update, _background) {
+    if (!update) {
+      throw Components.Exception("", Cr.NS_ERROR_NULL_POINTER);
+    }
+    this.downloadUpdate153(update).catch(console.error);
+    return "downloading";
+  }
+
+  /**
+   * nsIApplicationUpdateService (52): OS (FOTA) updates only existed on Gonk.
+   */
+  applyOsUpdate(_update) {
+    throw Components.Exception("", Cr.NS_ERROR_NOT_IMPLEMENTED);
+  }
+
+  /**
+   * nsIApplicationUpdateService (52): the active updates directory.
+   */
+  getUpdatesDirectory() {
+    return getReadyUpdateDir();
+  }
+
+  /**
+   * nsIApplicationUpdateService (52): pauses the active download.
+   */
+  pauseDownload() {
+    this.stopDownload().catch(console.error);
   }
 
   async #downloadUpdate(update) {
@@ -4270,7 +4326,7 @@ export class UpdateService {
           "update build ID : " +
           update.buildID
       );
-      return Ci.nsIApplicationUpdateService.DOWNLOAD_FAILURE_GENERIC;
+      return Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_GENERIC;
     }
     if (updateIsAtLeastAsOldAsReadyUpdate(update)) {
       LOG(
@@ -4289,7 +4345,7 @@ export class UpdateService {
           "available update build ID : " +
           update.buildID
       );
-      return Ci.nsIApplicationUpdateService.DOWNLOAD_FAILURE_GENERIC;
+      return Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_GENERIC;
     }
 
     // If a download request is in progress vs. a download ready to resume
@@ -4299,7 +4355,7 @@ export class UpdateService {
           "UpdateService:downloadUpdate - no support for downloading more " +
             "than one update at a time"
         );
-        return Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS;
+        return Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS;
       }
       this._downloader.cancel();
     }
@@ -4410,15 +4466,15 @@ export class UpdateService {
    */
   getStateName(state) {
     switch (state) {
-      case Ci.nsIApplicationUpdateService.STATE_IDLE:
+      case Ci.nsIApplicationUpdateService153.STATE_IDLE:
         return "STATE_IDLE";
-      case Ci.nsIApplicationUpdateService.STATE_DOWNLOADING:
+      case Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING:
         return "STATE_DOWNLOADING";
-      case Ci.nsIApplicationUpdateService.STATE_STAGING:
+      case Ci.nsIApplicationUpdateService153.STATE_STAGING:
         return "STATE_STAGING";
-      case Ci.nsIApplicationUpdateService.STATE_PENDING:
+      case Ci.nsIApplicationUpdateService153.STATE_PENDING:
         return "STATE_PENDING";
-      case Ci.nsIApplicationUpdateService.STATE_SWAP:
+      case Ci.nsIApplicationUpdateService153.STATE_SWAP:
         return "STATE_SWAP";
     }
     return `[unknown update state: ${state}]`;
@@ -4600,6 +4656,7 @@ export class UpdateService {
 
   QueryInterface = ChromeUtils.generateQI([
     Ci.nsIApplicationUpdateService,
+    Ci.nsIApplicationUpdateService153,
     Ci.nsITimerCallback,
     Ci.nsIObserver,
   ]);
@@ -4670,7 +4727,7 @@ export class UpdateManager {
     this._readyUpdate = null;
     this._downloadingUpdate = null;
     this.#updateInstalledAtStartup = null;
-    transitionState(Ci.nsIApplicationUpdateService.STATE_IDLE);
+    transitionState(Ci.nsIApplicationUpdateService153.STATE_IDLE);
     if (!skipFiles) {
       // Load the active-update.xml file to see if there is an active update.
       let activeUpdates = this._loadXMLFileIntoArray(FILE_ACTIVE_UPDATE_XML);
@@ -4694,7 +4751,7 @@ export class UpdateManager {
           activeUpdates[0].state == STATE_DOWNLOADING
         ) {
           this._downloadingUpdate = activeUpdates[0];
-          transitionState(Ci.nsIApplicationUpdateService.STATE_DOWNLOADING);
+          transitionState(Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING);
         } else {
           this._readyUpdate = activeUpdates[0];
         }
@@ -4709,7 +4766,7 @@ export class UpdateManager {
             STATE_APPLIED_SERVICE,
           ].includes(status)
         ) {
-          transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+          transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
         }
         if (status == STATE_SUCCEEDED && this._readyUpdate) {
           this.#updateInstalledAtStartup = this._readyUpdate;
@@ -5174,7 +5231,7 @@ export class UpdateManager {
         update.state == STATE_PENDING_ELEVATE
       ) {
         LOG("UpdateManager:refreshUpdateStatus - Setting state STATE_PENDING");
-        transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+        transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
       }
 
       LOG(
@@ -5191,10 +5248,10 @@ export class UpdateManager {
       // error cases, so if another state isn't set, assume that we hit an error
       // and aborted the update.
       if (
-        lazy.AUS.currentState == Ci.nsIApplicationUpdateService.STATE_STAGING
+        lazy.AUS.currentState == Ci.nsIApplicationUpdateService153.STATE_STAGING
       ) {
         LOG("UpdateManager:refreshUpdateStatus - Setting state STATE_IDLE");
-        transitionState(Ci.nsIApplicationUpdateService.STATE_IDLE);
+        transitionState(Ci.nsIApplicationUpdateService153.STATE_IDLE);
       }
     }
   }
@@ -6375,7 +6432,7 @@ class Downloader {
     if (!this._patch) {
       LOG("Downloader:downloadUpdate - no patch to download");
       AUSTLMY.pingDownloadCode(undefined, AUSTLMY.DWNLD_ERR_NO_UPDATE_PATCH);
-      return Ci.nsIApplicationUpdateService.DOWNLOAD_FAILURE_GENERIC;
+      return Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_GENERIC;
     }
     // The update and the patch implement nsIWritablePropertyBag. Expose that
     // interface immediately after a patch is assigned so that
@@ -6391,7 +6448,7 @@ class Downloader {
         "Downloader:downloadUpdate - Background update disabled by update " +
           "advertisement"
       );
-      return Ci.nsIApplicationUpdateService.DOWNLOAD_FAILURE_GENERIC;
+      return Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_GENERIC;
     }
 
     this.isCompleteUpdate = this._patch.type == "complete";
@@ -6454,8 +6511,7 @@ class Downloader {
           );
           await cleanupDownloadingUpdate();
         }
-        return Ci.nsIApplicationUpdateService
-          .DOWNLOAD_FAILURE_CANNOT_RESUME_IN_BACKGROUND;
+        return Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_CANNOT_RESUME_IN_BACKGROUND;
       }
 
       // The interval is 0 since there is no need to throttle downloads.
@@ -6570,8 +6626,7 @@ class Downloader {
       if (error) {
         LOG("Downloader:downloadUpdate - Failed to set status to downloading");
         await cleanupActiveUpdates();
-        return Ci.nsIApplicationUpdateService
-          .DOWNLOAD_FAILURE_CANNOT_WRITE_STATE;
+        return Ci.nsIApplicationUpdateService153.DOWNLOAD_FAILURE_CANNOT_WRITE_STATE;
       }
       LOG("Downloader:downloadUpdate - Set status to downloading");
     }
@@ -6583,7 +6638,7 @@ class Downloader {
 
     // If we are downloading a second update, we don't change the state until
     // STATE_SWAP.
-    if (lazy.AUS.currentState == Ci.nsIApplicationUpdateService.STATE_PENDING) {
+    if (lazy.AUS.currentState == Ci.nsIApplicationUpdateService153.STATE_PENDING) {
       LOG(
         "Downloader:downloadUpdate - not setting state because download is " +
           "already pending."
@@ -6592,14 +6647,14 @@ class Downloader {
       LOG(
         "Downloader:downloadUpdate - setting currentState to STATE_DOWNLOADING"
       );
-      transitionState(Ci.nsIApplicationUpdateService.STATE_DOWNLOADING);
+      transitionState(Ci.nsIApplicationUpdateService153.STATE_DOWNLOADING);
     }
 
     this._startLangPackUpdates();
 
     this._notifyDownloadStatusObservers();
 
-    return Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS;
+    return Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS;
   }
 
   /**
@@ -6923,9 +6978,9 @@ class Downloader {
         // downloading update that just finished. We need to let observers know
         // about this.
         if (
-          lazy.AUS.currentState == Ci.nsIApplicationUpdateService.STATE_PENDING
+          lazy.AUS.currentState == Ci.nsIApplicationUpdateService153.STATE_PENDING
         ) {
-          transitionState(Ci.nsIApplicationUpdateService.STATE_SWAP);
+          transitionState(Ci.nsIApplicationUpdateService153.STATE_SWAP);
         }
         Services.obs.notifyObservers(this._update, "update-swap");
 
@@ -7159,7 +7214,7 @@ class Downloader {
               "to nsIIncrementalDownload"
           );
           let result = await this.downloadUpdate(this._update);
-          if (result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS) {
+          if (result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS) {
             LOG(
               "Downloader:onStopRequest - Failed to fall back to " +
                 "nsIIncrementalDownload. Cleaning up downloading update."
@@ -7183,7 +7238,7 @@ class Downloader {
           this._update.isCompleteUpdate = true;
           let result = await this.downloadUpdate(this._update);
 
-          if (result != Ci.nsIApplicationUpdateService.DOWNLOAD_SUCCESS) {
+          if (result != Ci.nsIApplicationUpdateService153.DOWNLOAD_SUCCESS) {
             LOG(
               "Downloader:onStopRequest - Failed to fall back to complete " +
                 "patch. Cleaning up downloading update."
@@ -7210,7 +7265,7 @@ class Downloader {
           10
         );
 
-        transitionState(Ci.nsIApplicationUpdateService.STATE_IDLE);
+        transitionState(Ci.nsIApplicationUpdateService153.STATE_IDLE);
 
         if (downloadAttempts > maxAttempts) {
           LOG(
@@ -7285,7 +7340,7 @@ class Downloader {
           stagingStarted = false;
         }
         if (stagingStarted) {
-          transitionState(Ci.nsIApplicationUpdateService.STATE_STAGING);
+          transitionState(Ci.nsIApplicationUpdateService153.STATE_STAGING);
         } else {
           // Fail gracefully in case the application does not support the update
           // processor service.
@@ -7322,7 +7377,7 @@ class Downloader {
             "an update was downloaded. topic: update-downloaded, status: " +
             update.state
         );
-        transitionState(Ci.nsIApplicationUpdateService.STATE_PENDING);
+        transitionState(Ci.nsIApplicationUpdateService153.STATE_PENDING);
         Services.obs.notifyObservers(update, "update-downloaded", update.state);
       });
     }
@@ -7599,7 +7654,7 @@ class RestartOnLastWindowClosed {
       return;
     }
 
-    if (lazy.AUS.currentState != Ci.nsIApplicationUpdateService.STATE_PENDING) {
+    if (lazy.AUS.currentState != Ci.nsIApplicationUpdateService153.STATE_PENDING) {
       LOG(
         "RestartOnLastWindowClosed.#maybeRestartBrowser - No update ready. " +
           "(not restarting)"
@@ -7640,10 +7695,10 @@ class RestartOnLastWindowClosed {
 
     LOG("RestartOnLastWindowClosed.#maybeRestartBrowser - Restarting now");
     Glean.update.noWindowAutoRestarts.add(1);
-    Services.startup.quit(
+    Services.startup.quit153(
       Ci.nsIAppStartup.eAttemptQuit |
         Ci.nsIAppStartup.eRestart |
-        Ci.nsIAppStartup.eSilently
+        Ci.nsIAppStartup153.eSilently
     );
   }
 }

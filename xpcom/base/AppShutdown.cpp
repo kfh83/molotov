@@ -87,6 +87,7 @@ static Atomic<ShutdownPhase> sCurrentShutdownPhase(
     ShutdownPhase::NotInShutdown);
 static int sExitCode = 0;
 static Atomic<bool> sShutdownImpending(false);
+static bool sRestartNotSameProfile = false;
 
 // These environment variable strings are all deliberately copied and leaked
 // due to requirements of PR_SetEnv and similar.
@@ -160,25 +161,31 @@ void AppShutdown::MaybeDoRestart() {
     }
 
 #ifdef XP_WIN
-    if (sSavedProfDEnvVar && !EnvHasValue("XRE_PROFILE_PATH")) {
-      SetEnvironmentVariableW(L"XRE_PROFILE_PATH", sSavedProfDEnvVar);
-    }
-    if (sSavedProfLDEnvVar && !EnvHasValue("XRE_PROFILE_LOCAL_PATH")) {
-      SetEnvironmentVariableW(L"XRE_PROFILE_LOCAL_PATH", sSavedProfLDEnvVar);
+    if (!sRestartNotSameProfile) {
+      if (sSavedProfDEnvVar && !EnvHasValue("XRE_PROFILE_PATH")) {
+        SetEnvironmentVariableW(L"XRE_PROFILE_PATH", sSavedProfDEnvVar);
+      }
+      if (sSavedProfLDEnvVar && !EnvHasValue("XRE_PROFILE_LOCAL_PATH")) {
+        SetEnvironmentVariableW(L"XRE_PROFILE_LOCAL_PATH", sSavedProfLDEnvVar);
+      }
     }
     (void)NotePreXULSkeletonUIRestarting();
 #else
-    if (sSavedProfDEnvVar && !EnvHasValue("XRE_PROFILE_PATH")) {
-      PR_SetEnv(sSavedProfDEnvVar);
-    }
-    if (sSavedProfLDEnvVar && !EnvHasValue("XRE_PROFILE_LOCAL_PATH")) {
-      PR_SetEnv(sSavedProfLDEnvVar);
+    if (!sRestartNotSameProfile) {
+      if (sSavedProfDEnvVar && !EnvHasValue("XRE_PROFILE_PATH")) {
+        PR_SetEnv(sSavedProfDEnvVar);
+      }
+      if (sSavedProfLDEnvVar && !EnvHasValue("XRE_PROFILE_LOCAL_PATH")) {
+        PR_SetEnv(sSavedProfLDEnvVar);
+      }
     }
 #endif
 
     LaunchChild(true);
   }
 }
+
+void AppShutdown::SetRestartNotSameProfile() { sRestartNotSameProfile = true; }
 
 #ifdef XP_WIN
 wchar_t* CopyPathIntoNewWCString(nsIFile* aFile) {

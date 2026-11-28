@@ -38,7 +38,7 @@ add_test(function test_handleEnter() {
     "http://www.mozilla.com",
     function (aController) {
       Assert.equal(aController.input.textValue, "mozilla.com");
-      aController.handleEnter(false);
+      aController.handleEnter153(false);
       Assert.equal(aController.input.textValue, "http://www.mozilla.com");
     }
   );

@@ -41,11 +41,17 @@ class VisitedQuery;
 
 class History final : public BaseHistory,
                       public mozIAsyncHistory,
+                      public mozIAsyncHistory153,
                       public nsIObserver,
                       public nsIMemoryReporter {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_MOZIASYNCHISTORY
+  // mozIAsyncHistory153 (isURIVisited is shared with mozIAsyncHistory)
+  NS_IMETHOD UpdatePlaces(JS::Handle<JS::Value> aPlaceInfo,
+                          mozIVisitInfoCallback153* aCallback,
+                          JSContext* cx) override;
+  NS_IMETHOD ClearCache(void) override;
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIMEMORYREPORTER
 

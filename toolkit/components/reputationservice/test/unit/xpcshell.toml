@@ -21,3 +21,5 @@ run-if = [
 run-if = [
   "os == 'win'",
 ]
+
+["test_nsIApplicationReputation_52.js"]

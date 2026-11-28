@@ -172,9 +172,36 @@ export function CrashService() {
 
 CrashService.prototype = Object.freeze({
   classID: Components.ID("{92668367-1b17-4190-86b2-1061b2179744}"),
-  QueryInterface: ChromeUtils.generateQI(["nsICrashService", "nsIObserver"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsICrashService",
+    "nsICrashService153",
+    "nsIObserver",
+  ]),
 
-  async addCrash(processType, crashType, id) {
+  // nsICrashService (52): processType is one of nsICrashService.PROCESS_TYPE_*.
+  addCrash(processType, crashType, id) {
+    let processType153;
+    switch (processType) {
+      case Ci.nsICrashService.PROCESS_TYPE_MAIN:
+        processType153 = Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT;
+        break;
+      case Ci.nsICrashService.PROCESS_TYPE_CONTENT:
+        processType153 = Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT;
+        break;
+      case Ci.nsICrashService.PROCESS_TYPE_GMPLUGIN:
+        processType153 = Ci.nsIXULRuntime.PROCESS_TYPE_GMPLUGIN;
+        break;
+      case Ci.nsICrashService.PROCESS_TYPE_GPU:
+        processType153 = Ci.nsIXULRuntime.PROCESS_TYPE_GPU;
+        break;
+      default:
+        // NPAPI plugin processes no longer exist.
+        throw Components.Exception("", Cr.NS_ERROR_NOT_IMPLEMENTED);
+    }
+    this.addCrash153(processType153, crashType, id).catch(console.error);
+  },
+
+  async addCrash153(processType, crashType, id) {
     if (processType === Ci.nsIXULRuntime.PROCESS_TYPE_IPDLUNITTEST) {
       return;
     }

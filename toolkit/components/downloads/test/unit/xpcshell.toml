@@ -41,3 +41,5 @@ run-if = [
 ]
 
 ["test_Downloads.js"]
+
+["test_mozIDownloadPlatform_52.js"]

@@ -57,8 +57,11 @@ using IVectorView_ScheduledToastNotification =
 
 LazyLogModule sWASLog("WindowsAlertsService");
 
-NS_IMPL_ISUPPORTS(ToastNotification, nsIAlertsService, nsIWindowsAlertsService,
-                  nsIAlertsDoNotDisturb)
+NS_IMPL_ISUPPORTS(ToastNotification, nsIAlertsService, nsIAlertsService153,
+                  nsIWindowsAlertsService, nsIAlertsDoNotDisturb,
+                  nsIAlertsDoNotDisturb153)
+
+NS_IMPL_NSIALERTSSERVICE52_ADAPTERS(ToastNotification)
 
 ToastNotification::ToastNotification() = default;
 
@@ -369,22 +372,25 @@ ToastNotification::GetManualDoNotDisturb(bool* aRet) {
 }
 
 NS_IMETHODIMP
-ToastNotification::ShowAlert(nsIAlertNotification* aAlert,
+ToastNotification::ShowAlert(nsIAlertNotification* aAlertNotification,
                              nsIObserver* aAlertListener) {
-  NS_ENSURE_ARG(aAlert);
+  NS_ENSURE_ARG(aAlertNotification);
+  nsCOMPtr<nsIAlertNotification153> alert =
+      do_QueryInterface(aAlertNotification);
+  NS_ENSURE_TRUE(alert, NS_ERROR_NO_INTERFACE);
 
   if (mSuppressForScreenSharing) {
     return NS_OK;
   }
 
   nsAutoString cookie;
-  MOZ_TRY(aAlert->GetCookie(cookie));
+  MOZ_TRY(alert->GetCookie(cookie));
 
   nsAutoString name;
-  MOZ_TRY(aAlert->GetName(name));
+  MOZ_TRY(alert->GetName(name));
 
   nsAutoString title;
-  MOZ_TRY(aAlert->GetTitle(title));
+  MOZ_TRY(alert->GetTitle(title));
   if (!EnsureUTF16Validity(title)) {
     MOZ_LOG(sWASLog, LogLevel::Warning,
             ("Notification title was invalid UTF16, unpaired surrogates have "
@@ -392,7 +398,7 @@ ToastNotification::ShowAlert(nsIAlertNotification* aAlert,
   }
 
   nsAutoString text;
-  MOZ_TRY(aAlert->GetText(text));
+  MOZ_TRY(alert->GetText(text));
   if (!EnsureUTF16Validity(text)) {
     MOZ_LOG(sWASLog, LogLevel::Warning,
             ("Notification text was invalid UTF16, unpaired surrogates have "
@@ -400,34 +406,34 @@ ToastNotification::ShowAlert(nsIAlertNotification* aAlert,
   }
 
   bool textClickable;
-  MOZ_TRY(aAlert->GetTextClickable(&textClickable));
+  MOZ_TRY(alert->GetTextClickable(&textClickable));
 
   bool isSilent;
-  MOZ_TRY(aAlert->GetSilent(&isSilent));
+  MOZ_TRY(alert->GetSilent(&isSilent));
 
   nsAutoString hostPort;
-  MOZ_TRY(aAlert->GetSource(hostPort));
+  MOZ_TRY(alert->GetSource(hostPort));
 
   nsAutoString opaqueRelaunchData;
-  MOZ_TRY(aAlert->GetOpaqueRelaunchData(opaqueRelaunchData));
+  MOZ_TRY(alert->GetOpaqueRelaunchData(opaqueRelaunchData));
 
   bool requireInteraction;
-  MOZ_TRY(aAlert->GetRequireInteraction(&requireInteraction));
+  MOZ_TRY(alert->GetRequireInteraction(&requireInteraction));
 
   bool inPrivateBrowsing;
-  MOZ_TRY(aAlert->GetInPrivateBrowsing(&inPrivateBrowsing));
+  MOZ_TRY(alert->GetInPrivateBrowsing(&inPrivateBrowsing));
 
   nsTArray<RefPtr<nsIAlertAction>> actions;
-  MOZ_TRY(aAlert->GetActions(actions));
+  MOZ_TRY(alert->GetActions(actions));
 
   nsCOMPtr<nsIPrincipal> principal;
-  MOZ_TRY(aAlert->GetPrincipal(getter_AddRefs(principal)));
+  MOZ_TRY(alert->GetPrincipal(getter_AddRefs(principal)));
   bool isSystemPrincipal = principal && principal->IsSystemPrincipal();
 
   auto imagePlacement = ImagePlacement::eInline;
   nsAutoString imagePath;
   if (isSystemPrincipal) {
-    nsCOMPtr<nsIWindowsAlertNotification> winAlert(do_QueryInterface(aAlert));
+    nsCOMPtr<nsIWindowsAlertNotification> winAlert(do_QueryInterface(alert));
     if (winAlert) {
       nsIWindowsAlertNotification::ImagePlacement placement;
       MOZ_TRY(winAlert->GetImagePlacement(&placement));
@@ -458,7 +464,7 @@ ToastNotification::ShowAlert(nsIAlertNotification* aAlert,
 
   NS_ENSURE_TRUE(mAumid.isSome(), NS_ERROR_UNEXPECTED);
   auto handler = MakeRefPtr<ToastNotificationHandler>(
-      this, mAumid.ref(), aAlert, aAlertListener, name, cookie, title, text,
+      this, mAumid.ref(), alert, aAlertListener, name, cookie, title, text,
       hostPort, textClickable, requireInteraction, actions, isSystemPrincipal,
       opaqueRelaunchData, inPrivateBrowsing, isSilent, imagePlacement,
       imagePath);
@@ -483,51 +489,54 @@ ToastNotification::ShowAlert(nsIAlertNotification* aAlert,
 }
 
 NS_IMETHODIMP
-ToastNotification::GetXmlStringForWindowsAlert(nsIAlertNotification* aAlert,
-                                               const nsAString& aWindowsTag,
-                                               nsAString& aString) {
-  NS_ENSURE_ARG(aAlert);
+ToastNotification::GetXmlStringForWindowsAlert(
+    nsIAlertNotification* aAlertNotification, const nsAString& aWindowsTag,
+    nsAString& aString) {
+  NS_ENSURE_ARG(aAlertNotification);
+  nsCOMPtr<nsIAlertNotification153> alert =
+      do_QueryInterface(aAlertNotification);
+  NS_ENSURE_TRUE(alert, NS_ERROR_NO_INTERFACE);
 
   nsAutoString cookie;
-  MOZ_TRY(aAlert->GetCookie(cookie));
+  MOZ_TRY(alert->GetCookie(cookie));
 
   nsAutoString name;
-  MOZ_TRY(aAlert->GetName(name));
+  MOZ_TRY(alert->GetName(name));
 
   nsAutoString title;
-  MOZ_TRY(aAlert->GetTitle(title));
+  MOZ_TRY(alert->GetTitle(title));
 
   nsAutoString text;
-  MOZ_TRY(aAlert->GetText(text));
+  MOZ_TRY(alert->GetText(text));
 
   bool textClickable;
-  MOZ_TRY(aAlert->GetTextClickable(&textClickable));
+  MOZ_TRY(alert->GetTextClickable(&textClickable));
 
   bool isSilent;
-  MOZ_TRY(aAlert->GetSilent(&isSilent));
+  MOZ_TRY(alert->GetSilent(&isSilent));
 
   nsAutoString hostPort;
-  MOZ_TRY(aAlert->GetSource(hostPort));
+  MOZ_TRY(alert->GetSource(hostPort));
 
   nsAutoString opaqueRelaunchData;
-  MOZ_TRY(aAlert->GetOpaqueRelaunchData(opaqueRelaunchData));
+  MOZ_TRY(alert->GetOpaqueRelaunchData(opaqueRelaunchData));
 
   bool requireInteraction;
-  MOZ_TRY(aAlert->GetRequireInteraction(&requireInteraction));
+  MOZ_TRY(alert->GetRequireInteraction(&requireInteraction));
 
   bool inPrivateBrowsing;
-  MOZ_TRY(aAlert->GetInPrivateBrowsing(&inPrivateBrowsing));
+  MOZ_TRY(alert->GetInPrivateBrowsing(&inPrivateBrowsing));
 
   nsTArray<RefPtr<nsIAlertAction>> actions;
-  MOZ_TRY(aAlert->GetActions(actions));
+  MOZ_TRY(alert->GetActions(actions));
 
   nsCOMPtr<nsIPrincipal> principal;
-  MOZ_TRY(aAlert->GetPrincipal(getter_AddRefs(principal)));
+  MOZ_TRY(alert->GetPrincipal(getter_AddRefs(principal)));
   bool isSystemPrincipal = principal && principal->IsSystemPrincipal();
 
   NS_ENSURE_TRUE(mAumid.isSome(), NS_ERROR_UNEXPECTED);
   auto handler = MakeRefPtr<ToastNotificationHandler>(
-      this, mAumid.ref(), aAlert, nullptr /* aAlertListener */, name, cookie,
+      this, mAumid.ref(), alert, nullptr /* aAlertListener */, name, cookie,
       title, text, hostPort, textClickable, requireInteraction, actions,
       isSystemPrincipal, opaqueRelaunchData, inPrivateBrowsing, isSilent);
 
@@ -536,7 +545,7 @@ ToastNotification::GetXmlStringForWindowsAlert(nsIAlertNotification* aAlert,
   MOZ_TRY(handler->SetWindowsTag(aWindowsTag));
 
   nsAutoString imageURL;
-  MOZ_TRY(aAlert->GetImageURL(imageURL));
+  MOZ_TRY(alert->GetImageURL(imageURL));
 
   return handler->CreateToastXmlString(imageURL, aString);
 }

@@ -642,7 +642,7 @@ export var AboutNewTabResourceMapping = {
         async () => {
           const isPastShutdownConfirmed =
             Services.startup.isInOrBeyondShutdownPhase(
-              Ci.nsIAppStartup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
+              Ci.nsIAppStartup153.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
             );
           if (isPastShutdownConfirmed) {
             this.logger.debug(

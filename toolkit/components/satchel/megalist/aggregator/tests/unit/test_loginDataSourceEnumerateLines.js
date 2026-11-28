@@ -38,7 +38,7 @@ add_task(async function test_loginDataSourceEnumerateLines() {
     lines.shift();
 
     // call getAllLogins to get guids
-    const loginsWithGuid = await Services.logins.getAllLogins();
+    const loginsWithGuid = await Services.logins.getAllLogins153();
 
     const filterdLogins = loginsWithGuid.filter(login => {
       const matchFn = loginMatch(searchText);

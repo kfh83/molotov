@@ -11,6 +11,7 @@
 #include "nsIObserver.h"
 #include "nsIThread.h"
 #include "nsIWindowsAlertsService.h"
+#include "nsAlertsUtils.h"
 #include "nsRefPtrHashtable.h"
 #include "mozilla/AlertNotification.h"
 
@@ -25,7 +26,7 @@ class WindowsAlertNotification final : public AlertNotification,
                                        public nsIWindowsAlertNotification {
  public:
   NS_DECL_NSIWINDOWSALERTNOTIFICATION
-  NS_FORWARD_NSIALERTNOTIFICATION(AlertNotification::)
+  NS_FORWARD_NSIALERTNOTIFICATION153(AlertNotification::)
   NS_DECL_ISUPPORTS_INHERITED
 
   WindowsAlertNotification() = default;
@@ -36,12 +37,15 @@ class WindowsAlertNotification final : public AlertNotification,
   nsString mImagePathUnchecked;
 };
 
-class ToastNotification final : public nsIWindowsAlertsService,
-                                public nsIAlertsDoNotDisturb {
+class ToastNotification final : public nsIAlertsService,
+                                public nsIWindowsAlertsService,
+                                public nsIAlertsDoNotDisturb,
+                                public nsIAlertsDoNotDisturb153 {
  public:
-  NS_DECL_NSIALERTSSERVICE
+  NS_DECL_NSIALERTSSERVICE153
+  NS_DECL_NSIALERTSSERVICE52_ADAPTERS
   NS_DECL_NSIWINDOWSALERTSSERVICE
-  NS_DECL_NSIALERTSDONOTDISTURB
+  NS_DECL_NSIALERTSDONOTDISTURB153
   NS_DECL_ISUPPORTS
 
   ToastNotification();

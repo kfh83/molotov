@@ -496,7 +496,7 @@ export class FormAutofillChild extends JSWindowActorChild {
           gFormFillFocusListener = new FormFillFocusListener();
           const formFillController = Cc[
             "@mozilla.org/satchel/form-fill-controller;1"
-          ].getService(Ci.nsIFormFillController);
+          ].getService(Ci.nsIFormFillController153);
           formFillController.addFocusListener(gFormFillFocusListener);
         }
         break;

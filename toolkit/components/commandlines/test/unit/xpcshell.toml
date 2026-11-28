@@ -16,4 +16,6 @@ support-files = [
 
 ["test_handleFlagWithParam.js"]
 
+["test_nsICommandLine_52.js"]
+
 ["test_resolvefile.js"]

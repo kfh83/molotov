@@ -755,7 +755,7 @@ const NIMBUS_DEFAULTS = {
 };
 
 // Maps preferences under browser.urlbar.suggest to behavior names, as defined
-// in mozIPlacesAutoComplete.
+// in mozIPlacesAutoComplete153.
 const SUGGEST_PREF_TO_BEHAVIOR = {
   history: "history",
   bookmark: "bookmark",
@@ -1436,7 +1436,7 @@ class Preferences {
             type
           ].toUpperCase()}`;
           val |=
-            this.get("suggest." + type) && Ci.mozIPlacesAutoComplete[behavior];
+            this.get("suggest." + type) && Ci.mozIPlacesAutoComplete153[behavior];
         }
         return val;
       }

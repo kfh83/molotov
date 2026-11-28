@@ -69,7 +69,7 @@ const observer = {
   observe(subject, topic, _data) {
     switch (topic) {
       case "autocomplete-did-enter-text": {
-        const input = subject.QueryInterface(Ci.nsIAutoCompleteInput);
+        const input = subject.QueryInterface(Ci.nsIAutoCompleteInput153);
         autocompleteSelected(input.popupElement);
         break;
       }
@@ -87,7 +87,82 @@ export class LoginManagerPrompter {
   }
 
   get QueryInterface() {
-    return ChromeUtils.generateQI(["nsILoginManagerPrompter"]);
+    return ChromeUtils.generateQI([
+      "nsILoginManagerPrompter",
+      "nsILoginManagerPrompter153",
+    ]);
+  }
+
+  /* ---------- nsILoginManagerPrompter (52) ---------- */
+
+  _browser52 = null;
+  _opener52 = null;
+
+  init(aWindow) {
+    this._browser52 = null;
+    this._opener52 = null;
+    if (aWindow && !aWindow.isChromeWindow) {
+      // A content window: use the <browser> showing it. Chrome windows need
+      // the browser set explicitly.
+      this._browser52 = aWindow.browsingContext?.top.embedderElement ?? null;
+    }
+  }
+
+  get browser() {
+    return this._browser52;
+  }
+
+  set browser(aBrowser) {
+    this._browser52 = aBrowser;
+  }
+
+  get opener() {
+    return this._opener52;
+  }
+
+  set opener(aOpener) {
+    this._opener52 = aOpener;
+  }
+
+  _browserForPrompt52() {
+    let browser = this._browser52;
+    if (!browser) {
+      throw Components.Exception(
+        "The prompter has no browser to show the prompt on",
+        Cr.NS_ERROR_NOT_AVAILABLE
+      );
+    }
+    // Some sites pop up a temporary login window: prompt in the opener's
+    // browser when the window has no chrome and no history.
+    let openerBrowser = this._opener52?.browsingContext?.top.embedderElement;
+    if (
+      openerBrowser &&
+      browser.ownerDocument.documentElement.getAttribute("chromehidden") &&
+      !browser.canGoBack
+    ) {
+      return openerBrowser;
+    }
+    return browser;
+  }
+
+  promptToSavePassword(aLogin) {
+    this.promptToSavePassword153(this._browserForPrompt52(), aLogin);
+  }
+
+  promptToChangePassword(aOldLogin, aNewLogin) {
+    this.promptToChangePassword153(
+      this._browserForPrompt52(),
+      aOldLogin,
+      aNewLogin
+    );
+  }
+
+  promptToChangePasswordWithUsernames(logins, _count, aNewLogin) {
+    this.promptToChangePasswordWithUsernames153(
+      this._browserForPrompt52(),
+      logins,
+      aNewLogin
+    );
   }
 
   /**
@@ -111,7 +186,7 @@ export class LoginManagerPrompter {
    * @param {Set<string>} possibleValues.usernames
    * @param {Set<string>} possibleValues.passwords
    */
-  promptToSavePassword(
+  promptToSavePassword153(
     aBrowser,
     aLogin,
     dismissed = false,
@@ -751,7 +826,7 @@ export class LoginManagerPrompter {
    * @param {Set<string>} possibleValues.usernames
    * @param {Set<string>} possibleValues.passwords
    */
-  promptToChangePassword(
+  promptToChangePassword153(
     aBrowser,
     aOldLogin,
     aNewLogin,
@@ -820,7 +895,7 @@ export class LoginManagerPrompter {
    *       function fills in .username and .usernameField with the values
    *       from the login selected by the user.
    */
-  async promptToChangePasswordWithUsernames(browser, logins, aNewLogin) {
+  async promptToChangePasswordWithUsernames153(browser, logins, aNewLogin) {
     lazy.log.debug(
       `Prompting user to change passowrd for username with count: ${logins.length}.`
     );

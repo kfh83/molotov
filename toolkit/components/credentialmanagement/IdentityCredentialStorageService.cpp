@@ -148,8 +148,9 @@ nsresult IdentityCredentialStorageService::Init() {
 
   // We should only allow this service to start before its
   // shutdown barrier is closed, so it never leaks.
-  bool closed;
-  nsresult rv = asc->GetIsClosed(&closed);
+  nsCOMPtr<nsIAsyncShutdownClient153> asc153 = do_QueryInterface(asc);
+  bool closed = true;
+  nsresult rv = asc153 ? asc153->GetIsClosed(&closed) : NS_ERROR_FAILURE;
   if (closed || NS_WARN_IF(NS_FAILED(rv))) {
     MonitorAutoLock lock(mMonitor);
     mShuttingDown.Flip();
