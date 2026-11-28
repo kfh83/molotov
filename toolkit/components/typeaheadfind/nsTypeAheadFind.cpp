@@ -466,7 +466,10 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
           if (!editor) {
             break;
           }
-          editor->GetSelectionController(getter_AddRefs(selectionController));
+          nsCOMPtr<nsISelectionController> selectionController52;
+          editor->GetSelectionController(
+              getter_AddRefs(selectionController52));
+          selectionController = do_QueryInterface(selectionController52);
           if (selectionController) {
             selection = selectionController->GetSelection(
                 nsISelectionController::SELECTION_NORMAL);

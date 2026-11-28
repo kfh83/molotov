@@ -491,13 +491,13 @@ nsContentPolicyType ScriptLoadRequestToContentPolicyType(
     if (aRequest->IsModuleRequest()) {
       switch (aRequest->AsModuleRequest()->mModuleType) {
         case JS::ModuleType::JavaScript:
-          return nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD;
+          return nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD;
         case JS::ModuleType::JSON:
-          return nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD;
+          return nsIContentPolicy153::TYPE_INTERNAL_JSON_PRELOAD;
         case JS::ModuleType::CSS:
           return nsIContentPolicy::TYPE_INTERNAL_STYLESHEET_PRELOAD;
         case JS::ModuleType::Text:
-          return nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD;
+          return nsIContentPolicy153::TYPE_INTERNAL_TEXT_PRELOAD;
         case JS::ModuleType::Bytes:
         case JS::ModuleType::Unknown:
           MOZ_ASSERT_UNREACHABLE("Unknown module type");
@@ -513,13 +513,13 @@ nsContentPolicyType ScriptLoadRequestToContentPolicyType(
       case JS::ModuleType::Bytes:
         MOZ_CRASH("Unexpected module type");
       case JS::ModuleType::JavaScript:
-        return nsIContentPolicy::TYPE_INTERNAL_MODULE;
+        return nsIContentPolicy153::TYPE_INTERNAL_MODULE;
       case JS::ModuleType::JSON:
-        return nsIContentPolicy::TYPE_JSON;
+        return nsIContentPolicy153::TYPE_JSON;
       case JS::ModuleType::CSS:
         return nsIContentPolicy::TYPE_STYLESHEET;
       case JS::ModuleType::Text:
-        return nsIContentPolicy::TYPE_TEXT;
+        return nsIContentPolicy153::TYPE_TEXT;
     }
   }
 
@@ -778,7 +778,7 @@ static nsresult CreateChannelForScriptLoading(
   nsCOMPtr<nsILoadGroup> loadGroup = aDocument->GetDocumentLoadGroup();
   nsCOMPtr<nsPIDOMWindowOuter> window = aDocument->GetWindow();
   NS_ENSURE_TRUE(window, NS_ERROR_NULL_POINTER);
-  nsIDocShell* docshell = window->GetDocShell();
+  nsIDocShell153* docshell = window->GetDocShell();
   nsCOMPtr<nsIInterfaceRequestor> prompter(do_QueryInterface(docshell));
 
   return NS_NewChannelWithTriggeringPrincipal(
@@ -1142,8 +1142,8 @@ static bool CSPAllowsInlineScript(nsIScriptElement* aElement,
                                   const nsAString& aSourceText,
                                   const nsAString& aNonce,
                                   Document* aDocument) {
-  nsCOMPtr<nsIContentSecurityPolicy> csp =
-      PolicyContainer::GetCSP(aDocument->GetPolicyContainer());
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
+      do_QueryInterface(PolicyContainer::GetCSP(aDocument->GetPolicyContainer()));
   if (!csp) {
     // no CSP --> allow
     return true;
@@ -1155,7 +1155,7 @@ static bool CSPAllowsInlineScript(nsIScriptElement* aElement,
 
   bool allowInlineScript = false;
   nsresult rv = csp->GetAllowsInline(
-      nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE,
+      nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE,
       false /* aHasUnsafeHash */, aNonce, parserCreated, element,
       nullptr /* nsICSPEventListener */, aSourceText,
       aElement->GetScriptLineNumber(),

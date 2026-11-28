@@ -39,7 +39,7 @@ class GeolocationPositionError final : public nsIDOMGeoPositionError,
 
   int16_t Code() const { return mCode; }
 
-  void GetMessage(nsAString& aMessage) const;
+  void GetMessage153(nsAString& aMessage) const;
 
   MOZ_CAN_RUN_SCRIPT
   void NotifyCallback(const GeoPositionErrorCallback& callback);

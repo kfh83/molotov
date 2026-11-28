@@ -790,12 +790,12 @@
       let filter = Cc[
         "@mozilla.org/appshell/component/browser-status-filter;1"
       ].createInstance(Ci.nsIWebProgress);
-      filter.addProgressListener(tabListener, Ci.nsIWebProgress.NOTIFY_ALL);
+      filter.addProgressListener(tabListener, Ci.nsIWebProgress153.NOTIFY_ALL);
       this.#tabListeners.set(tab, tabListener);
       this.#tabFilters.set(tab, filter);
       browser.webProgress.addProgressListener(
         filter,
-        Ci.nsIWebProgress.NOTIFY_ALL
+        Ci.nsIWebProgress153.NOTIFY_ALL
       );
     }
 
@@ -875,7 +875,7 @@
       gPermissionPanel.hidePopup();
 
       if (document.hasValidTransientUserGestureActivation) {
-        reloadFlags |= Ci.nsIWebNavigation.LOAD_FLAGS_USER_ACTIVATION;
+        reloadFlags |= Ci.nsIWebNavigation153.LOAD_FLAGS_USER_ACTIVATION;
       }
 
       for (const tab of unchangedRemoteness) {
@@ -2373,7 +2373,7 @@
 
       let dwu = window.windowUtils;
       let isRTL =
-        dwu.getDirectionFromText(aLabel) == Ci.nsIDOMWindowUtils.DIRECTION_RTL;
+        dwu.getDirectionFromText(aLabel) == Ci.nsIDOMWindowUtils153.DIRECTION_RTL;
 
       aTab.setAttribute("label", aLabel);
       aTab.setAttribute("labeldirection", isRTL ? "rtl" : "ltr");
@@ -2652,12 +2652,12 @@
         ].createInstance(Ci.nsIWebProgress);
         this.#tabFilters.set(tab, filter);
       }
-      filter.addProgressListener(listener, Ci.nsIWebProgress.NOTIFY_ALL);
+      filter.addProgressListener(listener, Ci.nsIWebProgress153.NOTIFY_ALL);
 
       // Restore the progress listener.
       aBrowser.webProgress.addProgressListener(
         filter,
-        Ci.nsIWebProgress.NOTIFY_ALL
+        Ci.nsIWebProgress153.NOTIFY_ALL
       );
 
       // Restore the securityUI state.
@@ -2988,10 +2988,10 @@
       const filter = Cc[
         "@mozilla.org/appshell/component/browser-status-filter;1"
       ].createInstance(Ci.nsIWebProgress);
-      filter.addProgressListener(tabListener, Ci.nsIWebProgress.NOTIFY_ALL);
+      filter.addProgressListener(tabListener, Ci.nsIWebProgress153.NOTIFY_ALL);
       browser.webProgress.addProgressListener(
         filter,
-        Ci.nsIWebProgress.NOTIFY_ALL
+        Ci.nsIWebProgress153.NOTIFY_ALL
       );
       this.#tabListeners.set(aTab, tabListener);
       this.#tabFilters.set(aTab, filter);
@@ -6596,7 +6596,7 @@
       );
       otherTabBrowser._setTabProgressListener(aOtherTab, tabListener);
 
-      const notifyAll = Ci.nsIWebProgress.NOTIFY_ALL;
+      const notifyAll = Ci.nsIWebProgress153.NOTIFY_ALL;
       filter.addProgressListener(tabListener, notifyAll);
       otherBrowser.webProgress.addProgressListener(filter, notifyAll);
     }
@@ -6663,7 +6663,7 @@
       );
       this.#tabListeners.set(aOurTab, tabListener);
 
-      const notifyAll = Ci.nsIWebProgress.NOTIFY_ALL;
+      const notifyAll = Ci.nsIWebProgress153.NOTIFY_ALL;
       filter.addProgressListener(tabListener, notifyAll);
       ourBrowser.webProgress.addProgressListener(filter, notifyAll);
     }
@@ -9048,12 +9048,12 @@
             requestCount
           );
           this.#tabListeners.set(tab, listener);
-          filter.addProgressListener(listener, Ci.nsIWebProgress.NOTIFY_ALL);
+          filter.addProgressListener(listener, Ci.nsIWebProgress153.NOTIFY_ALL);
 
           // Restore the progress listener.
           browser.webProgress.addProgressListener(
             filter,
-            Ci.nsIWebProgress.NOTIFY_ALL
+            Ci.nsIWebProgress153.NOTIFY_ALL
           );
 
           let cbEvent = browser.getContentBlockingEvents();
@@ -9177,7 +9177,7 @@
       ) {
         return undefined;
       }
-      let currentEntry = sessionHistory.getEntryAtIndex(sessionHistory.index);
+      let currentEntry = sessionHistory.getEntryAtIndex153(sessionHistory.index);
       let triggeringPrincipal = currentEntry?.triggeringPrincipal;
       return triggeringPrincipal;
     }
@@ -9573,7 +9573,7 @@
       );
       if (topLevel) {
         let isReload = !!(
-          aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_RELOAD
+          aFlags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_RELOAD
         );
         let isErrorPage = !!(
           aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_ERROR_PAGE
@@ -9790,6 +9790,7 @@
   }
   TabProgressListener.prototype.QueryInterface = ChromeUtils.generateQI([
     "nsIWebProgressListener",
+    "nsIWebProgressListener153",
     "nsIWebProgressListener2",
     "nsISupportsWeakReference",
   ]);
@@ -9823,7 +9824,7 @@
         fixupFlags |= Ci.nsIURIFixup.FIXUP_FLAG_FIX_SCHEME_TYPOS;
       }
       if (PrivateBrowsingUtils.isBrowserPrivate(browser)) {
-        fixupFlags |= Ci.nsIURIFixup.FIXUP_FLAG_PRIVATE_CONTEXT;
+        fixupFlags |= Ci.nsIURIFixup153.FIXUP_FLAG_PRIVATE_CONTEXT;
       }
       return fixupFlags;
     },
@@ -9841,13 +9842,13 @@
       // to `newURI`.
       // Right now this happens in nsDocShellLoadState code.
       try {
-        let fixupInfo = Services.uriFixup.getFixupURIInfo(
+        let fixupInfo = Services.uriFixup.getFixupURIInfo153(
           uriString,
           fixupFlags
         );
         return fixupInfo.preferredURI;
       } catch (e) {
-        // getFixupURIInfo may throw. Just return null, our caller will deal.
+        // getFixupURIInfo153 may throw. Just return null, our caller will deal.
       }
       return null;
     },
@@ -9865,7 +9866,7 @@
         try {
           // Browser may access URL after fixing it up, then store the URL into DB.
           // To match with it, fix the link up explicitly.
-          const triggeringSponsoredURL = Services.uriFixup.getFixupURIInfo(
+          const triggeringSponsoredURL = Services.uriFixup.getFixupURIInfo153(
             globalHistoryOptions.triggeringSponsoredURL,
             this._loadFlagsToFixupFlags(browser, loadFlags)
           ).fixedURI.spec;
@@ -9944,7 +9945,7 @@
       try {
         // Should more generally prefer loadURI here - see bug 1815509.
         if (startedWithURI) {
-          browser.webNavigation.loadURI(uri, loadURIOptions);
+          browser.webNavigation.loadURI153(uri, loadURIOptions);
         } else {
           browser.webNavigation.fixupAndLoadURIString(
             uriString,

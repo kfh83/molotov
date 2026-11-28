@@ -98,19 +98,19 @@ interface mixin MozImageLoadingContent {
   [ChromeOnly]
   const long PENDING_REQUEST = 1;
 
-  [ChromeOnly]
+  [ChromeOnly, BinaryName="loadingEnabled153"]
   attribute boolean loadingEnabled;
   /**
    * Same as addNativeObserver but intended for scripted observers or observers
    * from another or without a document.
    */
-  [ChromeOnly]
+  [ChromeOnly, BinaryName="addObserver153"]
   undefined addObserver(imgINotificationObserver aObserver);
   /**
    * Same as removeNativeObserver but intended for scripted observers or
    * observers from another or without a document.
    */
-  [ChromeOnly]
+  [ChromeOnly, BinaryName="removeObserver153"]
   undefined removeObserver(imgINotificationObserver aObserver);
   [ChromeOnly,Throws]
   imgIRequest? getRequest(long aRequestType);

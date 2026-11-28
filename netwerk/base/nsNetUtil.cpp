@@ -293,7 +293,7 @@ nsresult NS_NewChannelInternal(
 
   if (aLoadInfo &&
       aLoadInfo->InternalContentPolicyType() ==
-          nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
+          nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
       !mozilla::StaticPrefs::dom_fetch_allow_force_allowed_dtd()) {
     return NS_ERROR_CONTENT_BLOCKED;
   }
@@ -365,8 +365,8 @@ void AssertLoadingPrincipalAndClientInfoMatch(
       (aType == nsIContentPolicy::TYPE_INTERNAL_WORKER ||
        aType == nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER ||
        aType == nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER ||
-       aType == nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS ||
-       aType == nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE)) {
+       aType == nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS ||
+       aType == nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE)) {
     return;
   }
 
@@ -464,7 +464,7 @@ nsresult NS_NewChannelInternal(
     uint32_t aSandboxFlags /* = 0 */) {
   NS_ENSURE_ARG_POINTER(outChannel);
 
-  if (aContentPolicyType == nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
+  if (aContentPolicyType == nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
       !mozilla::StaticPrefs::dom_fetch_allow_force_allowed_dtd()) {
     return NS_ERROR_CONTENT_BLOCKED;
   }
@@ -998,8 +998,8 @@ bool NS_LoadGroupMatchesPrincipal(nsILoadGroup* aLoadGroup,
     return false;
   }
 
-  nsCOMPtr<nsILoadContext> loadContext;
-  NS_QueryNotificationCallbacks(nullptr, aLoadGroup, NS_GET_IID(nsILoadContext),
+  nsCOMPtr<nsILoadContext153> loadContext;
+  NS_QueryNotificationCallbacks(nullptr, aLoadGroup, NS_GET_IID(nsILoadContext153),
                                 getter_AddRefs(loadContext));
   NS_ENSURE_TRUE(loadContext, false);
 
@@ -3236,7 +3236,7 @@ nsresult NS_GetSecureUpgradedURI(nsIURI* aURI, nsIURI** aUpgradedURI) {
 nsresult NS_CompareLoadInfoAndLoadContext(nsIChannel* aChannel) {
   nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(aChannel, loadContext);
   if (!loadContext) {
     return NS_OK;
@@ -3967,11 +3967,11 @@ nsContentPolicyType AsValueToContentPolicy(const nsAttrValue& aValue) {
     case DESTINATION_STYLE:
       return nsIContentPolicy::TYPE_STYLESHEET;
     case DESTINATION_FETCH:
-      return nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD;
+      return nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD;
     case DESTINATION_JSON:
-      return nsIContentPolicy::TYPE_JSON;
+      return nsIContentPolicy153::TYPE_JSON;
     case DESTINATION_TEXT:
-      return nsIContentPolicy::TYPE_TEXT;
+      return nsIContentPolicy153::TYPE_TEXT;
   }
   return nsIContentPolicy::TYPE_INVALID;
 }
@@ -4016,8 +4016,8 @@ bool CheckPreloadAttrs(const nsAttrValue& aAs, const nsAString& aType,
     return true;
   }
 
-  if (policyType == nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD ||
-      policyType == nsIContentPolicy::TYPE_TEXT) {
+  if (policyType == nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD ||
+      policyType == nsIContentPolicy153::TYPE_TEXT) {
     return true;
   }
 
@@ -4050,7 +4050,7 @@ bool CheckPreloadAttrs(const nsAttrValue& aAs, const nsAString& aType,
   if (policyType == nsIContentPolicy::TYPE_STYLESHEET) {
     return type.EqualsASCII("text/css");
   }
-  if (policyType == nsIContentPolicy::TYPE_JSON) {
+  if (policyType == nsIContentPolicy153::TYPE_JSON) {
     return nsContentUtils::IsJsonMimeType(type);
   }
   return false;

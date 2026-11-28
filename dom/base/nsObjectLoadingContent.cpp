@@ -187,14 +187,14 @@ void nsObjectLoadingContent::SetupFrameLoader() {
 }
 
 // Helper to spawn the frameloader and return a pointer to its docshell.
-already_AddRefed<nsIDocShell> nsObjectLoadingContent::SetupDocShell(
+already_AddRefed<nsIDocShell153> nsObjectLoadingContent::SetupDocShell(
     nsIURI* aRecursionCheckURI) {
   SetupFrameLoader();
   if (!mFrameLoader) {
     return nullptr;
   }
 
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
 
   if (aRecursionCheckURI) {
     nsresult rv = mFrameLoader->CheckForRecursiveLoad(aRecursionCheckURI);
@@ -1378,7 +1378,7 @@ nsresult nsObjectLoadingContent::LoadObject(bool aNotify, bool aForceLoad,
         break;
       }
 
-      nsCOMPtr<nsIDocShell> docShell = SetupDocShell(mURI);
+      nsCOMPtr<nsIDocShell153> docShell = SetupDocShell(mURI);
       if (!docShell) {
         rv = NS_ERROR_FAILURE;
         break;

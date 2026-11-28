@@ -676,7 +676,7 @@ nsresult CompareNetwork::Initialize(nsIPrincipal* aPrincipal,
 
   nsContentPolicyType contentPolicyType =
       mIsMainScript ? nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER
-                    : nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS;
+                    : nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS;
 
   // Create a new cookieJarSettings.
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings =

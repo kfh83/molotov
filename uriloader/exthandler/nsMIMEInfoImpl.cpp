@@ -386,7 +386,7 @@ nsMIMEInfoBase::LaunchWithURI(nsIURI* aURI,
   if (mPreferredAction == nsIHandlerInfo::useSystemDefault) {
     // First, ensure we're not accidentally going to call ourselves.
     // That'd lead to an infinite loop (see bug 215554).
-    nsCOMPtr<nsIExternalProtocolService> extProtService =
+    nsCOMPtr<nsIExternalProtocolService153> extProtService =
         do_GetService(NS_EXTERNALPROTOCOLSERVICE_CONTRACTID);
     if (!extProtService) {
       return NS_ERROR_FAILURE;
@@ -439,7 +439,7 @@ nsMIMEInfoBase::LaunchWithURI(nsIURI* aURI,
 NS_IMETHODIMP
 nsMIMEInfoBase::LaunchWithURI(nsIURI* aURI,
                               nsIInterfaceRequestor* aWindowContext) {
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(aWindowContext);
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(aWindowContext);
   RefPtr<mozilla::dom::BrowsingContext> bc =
       docShell ? docShell->GetBrowsingContext() : nullptr;
   return LaunchWithURI(aURI, bc);

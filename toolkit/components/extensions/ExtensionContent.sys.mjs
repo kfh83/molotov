@@ -1397,8 +1397,14 @@ export var ExtensionContent = {
 
     // The CLD2 library can analyze HTML, but that uses more memory, and
     // emscripten can't shrink its heap, so we use plain text instead.
-    let encoder = Cu.createDocumentEncoder("text/plain");
-    encoder.init(doc, "text/plain", Ci.nsIDocumentEncoder.SkipInvisibleContent);
+    let encoder = Cu.createDocumentEncoder("text/plain").QueryInterface(
+      Ci.nsIDocumentEncoder153
+    );
+    encoder.init153(
+      doc,
+      "text/plain",
+      Ci.nsIDocumentEncoder153.SkipInvisibleContent
+    );
 
     let result = await lazy.LanguageDetector.detectLanguage({
       language:

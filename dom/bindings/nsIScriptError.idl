@@ -34,8 +34,108 @@ interface nsIScriptErrorNote : nsISupports
     AUTF8String toString();
 };
 
-[scriptable, uuid(63eb4d3e-7d99-4150-b4f3-11314f9d82a9)]
+[scriptable, uuid(361be358-76f0-47aa-b37b-6ad833599e8d)]
 interface nsIScriptError : nsIConsoleMessage
+{
+    /** pseudo-flag for default case */
+    const unsigned long errorFlag = 0x0;
+
+    /** message is warning */
+    const unsigned long warningFlag = 0x1;
+
+    /** exception was thrown for this case - exception-aware hosts can ignore */
+    const unsigned long exceptionFlag = 0x2;
+
+    // XXX check how strict is implemented these days.
+    /** error or warning is due to strict option */
+    const unsigned long strictFlag = 0x4;
+
+    /** just a log message */
+    const unsigned long infoFlag = 0x8;
+
+    /**
+     * The error message without any context/line number information.
+     *
+     * @note nsIConsoleMessage.message will return the error formatted
+     *       with file/line information.
+     */
+    readonly attribute AString errorMessage;
+
+    readonly attribute AString sourceName;
+    readonly attribute AString sourceLine;
+    readonly attribute uint32_t lineNumber;
+    readonly attribute uint32_t columnNumber;
+    readonly attribute uint32_t flags;
+
+    /**
+     * Categories I know about -
+     * XUL javascript
+     * content javascript (both of these from nsDocShell, currently)
+     * system javascript (errors in JS components and other system JS)
+     */
+    readonly attribute string category;
+
+    /* Get the window id this was initialized with.  Zero will be
+       returned if init() was used instead of initWithWindowID(). */
+    readonly attribute unsigned long long outerWindowID;
+
+    /* Get the inner window id this was initialized with.  Zero will be
+       returned if init() was used instead of initWithWindowID(). */
+    readonly attribute unsigned long long innerWindowID;
+
+    readonly attribute boolean isFromPrivateWindow;
+
+    attribute jsval stack;
+
+    /**
+     * The name of a template string, as found in js.msg, associated with the
+     * error message.
+     */
+    attribute AString errorMessageName;
+
+
+    void init(in AString message,
+              in AString sourceName,
+              in AString sourceLine,
+              in uint32_t lineNumber,
+              in uint32_t columnNumber,
+              in uint32_t flags,
+              in string category);
+
+    /* This should be called instead of nsIScriptError.init to
+       initialize with a window id.  The window id should be for the
+       inner window associated with this error. */
+    void initWithWindowID(in AString message,
+                          in AString sourceName,
+                          in AString sourceLine,
+                          in uint32_t lineNumber,
+                          in uint32_t columnNumber,
+                          in uint32_t flags,
+                          in ACString category,
+                          in unsigned long long innerWindowID);
+%{C++
+    // This overload allows passing a literal string for category.
+    template<uint32_t N>
+    nsresult InitWithWindowID(const nsAString& message,
+                              const nsAString& sourceName,
+                              const nsAString& sourceLine,
+                              uint32_t lineNumber,
+                              uint32_t columnNumber,
+                              uint32_t flags,
+                              const char (&c)[N],
+                              uint64_t aInnerWindowID)
+    {
+        nsDependentCString category(c, N - 1);
+        return InitWithWindowID(message, sourceName, sourceLine, lineNumber,
+                                columnNumber, flags, category, aInnerWindowID);
+    }
+%}
+
+};
+
+/** The later (153) declaration of nsIScriptError. */
+[scriptable, uuid(063b758b-61be-48e8-85b7-5dfd28cc0f4c)]
+interface nsIScriptError153 : nsIConsoleMessage
 {
     /** pseudo-flag for default case */
     const unsigned long errorFlag = 0x0;
@@ -54,7 +154,7 @@ interface nsIScriptError : nsIConsoleMessage
      */
     readonly attribute AString errorMessage;
 
-    readonly attribute ACString sourceName;
+    [binaryname(SourceName)] readonly attribute ACString sourceName153;
 
     /**
      * Unique identifier within the process for the script source this error is
@@ -126,14 +226,15 @@ interface nsIScriptError : nsIConsoleMessage
      */
     attribute AString cssSelectors;
 
-    void init(in AString message,
-              in ACString sourceName,
-              in uint32_t lineNumber,
-              in uint32_t columnNumber,
-              in uint32_t flags,
-              in ACString category,
-              [optional] in boolean fromPrivateWindow,
-              [optional] in boolean fromChromeContext);
+    [binaryname(Init)]
+    void init153(in AString message,
+                 in ACString sourceName,
+                 in uint32_t lineNumber,
+                 in uint32_t columnNumber,
+                 in uint32_t flags,
+                 in ACString category,
+                 [optional] in boolean fromPrivateWindow,
+                 [optional] in boolean fromChromeContext);
 
     /* This should be called instead of nsIScriptError.init to
      * initialize with a window id.  The window id should be for the
@@ -147,14 +248,15 @@ interface nsIScriptError : nsIConsoleMessage
      * replacing paswords with ***
      * (e.g. https://USERNAME:****@example.com/some/path).
      */
-    void initWithWindowID(in AString message,
-                          in ACString sourceName,
-                          in uint32_t lineNumber,
-                          in uint32_t columnNumber,
-                          in uint32_t flags,
-                          in ACString category,
-                          in unsigned long long innerWindowID,
-                          [optional] in boolean fromChromeContext);
+    [binaryname(InitWithWindowID)]
+    void initWithWindowID153(in AString message,
+                             in ACString sourceName,
+                             in uint32_t lineNumber,
+                             in uint32_t columnNumber,
+                             in uint32_t flags,
+                             in ACString category,
+                             in unsigned long long innerWindowID,
+                             [optional] in boolean fromChromeContext);
 
     /* This is the same function as initWithWindowID, but it expects an already
      * sanitized sourceName.

@@ -24,6 +24,7 @@
 #include "nsCOMPtr.h"
 #include "nsComponentManagerUtils.h"
 #include "nsGlobalWindowInner.h"
+#include "nsIDOMElement.h"
 #include "nsIMutableArray.h"
 #include "nsIPrincipal.h"
 #include "nsISupportsPrimitives.h"
@@ -122,7 +123,8 @@ bool ContentPermissionRequestParent::IsBeingDestroyed() {
   return !contentParent->IsAlive();
 }
 
-NS_IMPL_ISUPPORTS(ContentPermissionType, nsIContentPermissionType)
+NS_IMPL_ISUPPORTS(ContentPermissionType, nsIContentPermissionType,
+                  nsIContentPermissionType153)
 
 ContentPermissionType::ContentPermissionType(
     const nsACString& aType, const nsTArray<nsString>& aOptions) {
@@ -135,6 +137,14 @@ ContentPermissionType::~ContentPermissionType() = default;
 NS_IMETHODIMP
 ContentPermissionType::GetType(nsACString& aType) {
   aType = mType;
+  return NS_OK;
+}
+
+// 153 requests carry no access; 52's requests used "unused" when they had
+// none either.
+NS_IMETHODIMP
+ContentPermissionType::GetAccess(nsACString& aAccess) {
+  aAccess.AssignLiteral("unused");
   return NS_OK;
 }
 
@@ -175,7 +185,8 @@ uint32_t nsContentPermissionUtils::ConvertPermissionRequestToArray(
   for (uint32_t i = 0; i < len; i++) {
     RefPtr<ContentPermissionType> cpt =
         new ContentPermissionType(aSrcArray[i].type(), aSrcArray[i].options());
-    aDesArray->AppendElement(cpt, false);
+    aDesArray->AppendElement(static_cast<nsIContentPermissionType*>(cpt),
+                             false);
   }
   return len;
 }
@@ -234,7 +245,8 @@ nsresult nsContentPermissionUtils::CreatePermissionArray(
   nsCOMPtr<nsIMutableArray> types = do_CreateInstance(NS_ARRAY_CONTRACTID);
   RefPtr<ContentPermissionType> permType =
       new ContentPermissionType(aType, aOptions);
-  types->AppendElement(permType, false);
+  types->AppendElement(static_cast<nsIContentPermissionType*>(permType),
+                       false);
   types.forget(aTypesArray);
 
   return NS_OK;
@@ -267,7 +279,7 @@ void nsContentPermissionUtils::InitContentPermissionRequestParent(
 
 /* static */
 nsresult nsContentPermissionUtils::AskPermission(
-    nsIContentPermissionRequest* aRequest, nsPIDOMWindowInner* aWindow) {
+    nsIContentPermissionRequest153* aRequest, nsPIDOMWindowInner* aWindow) {
   // for content process
   if (XRE_IsContentProcess()) {
     NS_ENSURE_STATE(aWindow && aWindow->IsCurrentInnerWindow());
@@ -326,7 +338,9 @@ nsresult nsContentPermissionUtils::AskPermission(
   nsCOMPtr<nsIContentPermissionPrompt> prompt =
       do_GetService(NS_CONTENT_PERMISSION_PROMPT_CONTRACTID);
   if (prompt) {
-    if (NS_FAILED(prompt->Prompt(aRequest))) {
+    nsCOMPtr<nsIContentPermissionRequest> request = do_QueryInterface(aRequest);
+    NS_ENSURE_TRUE(request, NS_ERROR_NO_INTERFACE);
+    if (NS_FAILED(prompt->Prompt(request))) {
       return NS_ERROR_FAILURE;
     }
   }
@@ -399,11 +413,12 @@ static nsIPrincipal* GetTopLevelPrincipal(nsPIDOMWindowInner* aWindow) {
 }
 
 NS_IMPL_CYCLE_COLLECTION(ContentPermissionRequestBase, mPrincipal,
-                         mTopLevelPrincipal, mWindow)
+                         mTopLevelPrincipal, mWindow, mRequester)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(ContentPermissionRequestBase)
-  NS_INTERFACE_MAP_ENTRY_CONCRETE(nsISupports)
-  NS_INTERFACE_MAP_ENTRY_CONCRETE(nsIContentPermissionRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIContentPermissionRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIContentPermissionRequest153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIContentPermissionRequest153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(ContentPermissionRequestBase)
@@ -491,6 +506,38 @@ NS_IMETHODIMP
 ContentPermissionRequestBase::GetElement(Element** aElement) {
   NS_ENSURE_ARG_POINTER(aElement);
   *aElement = nullptr;
+  return NS_OK;
+}
+
+static nsresult ElementTo52(Element* aElement, nsIDOMElement** aResult) {
+  *aResult = nullptr;
+  if (!aElement) {
+    return NS_OK;
+  }
+  return CallQueryInterface(aElement, aResult);
+}
+
+NS_IMETHODIMP
+ContentPermissionRequestBase::GetElement(nsIDOMElement** aElement) {
+  NS_ENSURE_ARG_POINTER(aElement);
+  RefPtr<Element> element;
+  nsresult rv = GetElement(getter_AddRefs(element));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return ElementTo52(element, aElement);
+}
+
+NS_IMETHODIMP
+ContentPermissionRequestBase::GetRequester(
+    nsIContentPermissionRequester** aRequester) {
+  NS_ENSURE_ARG_POINTER(aRequester);
+  *aRequester = nullptr;
+  if (!mWindow) {
+    return NS_OK;
+  }
+  if (!mRequester) {
+    mRequester = new nsContentPermissionRequester(mWindow);
+  }
+  NS_ADDREF(*aRequester = mRequester);
   return NS_OK;
 }
 
@@ -592,9 +639,11 @@ class RequestAllowEvent : public Runnable {
   NS_IMETHOD Run() override {
     // MOZ_KnownLive is OK, because we never drop the ref to mRequest.
     if (mAllow) {
-      MOZ_KnownLive(mRequest)->Allow(JS::UndefinedHandleValue);
+      static_cast<nsIContentPermissionRequest153*>(MOZ_KnownLive(mRequest))
+          ->Allow(JS::UndefinedHandleValue);
     } else {
-      MOZ_KnownLive(mRequest)->Cancel();
+      static_cast<nsIContentPermissionRequest153*>(MOZ_KnownLive(mRequest))
+          ->Cancel();
     }
     return NS_OK;
   }
@@ -670,6 +719,123 @@ nsresult TranslateChoices(
   return NS_OK;
 }
 
+// Firefox 52's visibility requester.
+
+#define kVisibilityChange "visibilitychange"
+
+NS_IMPL_ISUPPORTS(VisibilityChangeListener, nsIDOMEventListener153)
+
+VisibilityChangeListener::VisibilityChangeListener(
+    nsPIDOMWindowInner* aWindow) {
+  MOZ_ASSERT(aWindow);
+
+  mWindow = do_GetWeakReference(aWindow);
+  RefPtr<Document> doc = aWindow->GetExtantDoc();
+  if (doc) {
+    doc->AddSystemEventListener(nsLiteralString(u"" kVisibilityChange),
+                                /* listener */ this,
+                                /* use capture */ true,
+                                /* wants untrusted */ false);
+  }
+}
+
+NS_IMETHODIMP
+VisibilityChangeListener::HandleEvent(Event* aEvent) {
+  nsAutoString type;
+  aEvent->GetType(type);
+  if (!type.EqualsLiteral(kVisibilityChange)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<Document> doc = do_QueryInterface(aEvent->GetTarget());
+  MOZ_ASSERT(doc);
+
+  if (mCallback && doc) {
+    mCallback->NotifyVisibility(!doc->Hidden());
+  }
+
+  return NS_OK;
+}
+
+void VisibilityChangeListener::RemoveListener() {
+  nsCOMPtr<nsPIDOMWindowInner> window = do_QueryReferent(mWindow);
+  if (!window) {
+    return;
+  }
+
+  RefPtr<Document> doc = window->GetExtantDoc();
+  if (doc) {
+    doc->RemoveSystemEventListener(nsLiteralString(u"" kVisibilityChange),
+                                   /* listener */ this,
+                                   /* use capture */ true);
+  }
+}
+
+void VisibilityChangeListener::SetCallback(
+    nsIContentPermissionRequestCallback* aCallback) {
+  mCallback = aCallback;
+}
+
+already_AddRefed<nsIContentPermissionRequestCallback>
+VisibilityChangeListener::GetCallback() {
+  nsCOMPtr<nsIContentPermissionRequestCallback> callback = mCallback;
+  return callback.forget();
+}
+
+NS_IMPL_ISUPPORTS(nsContentPermissionRequester, nsIContentPermissionRequester)
+
+nsContentPermissionRequester::nsContentPermissionRequester(
+    nsPIDOMWindowInner* aWindow)
+    : mWindow(do_GetWeakReference(aWindow)),
+      mListener(new VisibilityChangeListener(aWindow)) {}
+
+nsContentPermissionRequester::~nsContentPermissionRequester() {
+  mListener->RemoveListener();
+  mListener = nullptr;
+}
+
+NS_IMETHODIMP
+nsContentPermissionRequester::GetVisibility(
+    nsIContentPermissionRequestCallback* aCallback) {
+  NS_ENSURE_ARG_POINTER(aCallback);
+
+  nsCOMPtr<nsPIDOMWindowInner> window = do_QueryReferent(mWindow);
+  if (!window) {
+    return NS_ERROR_FAILURE;
+  }
+
+  BrowsingContext* bc = window->GetBrowsingContext();
+  if (!bc) {
+    return NS_ERROR_FAILURE;
+  }
+
+  aCallback->NotifyVisibility(bc->IsActive());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsContentPermissionRequester::SetOnVisibilityChange(
+    nsIContentPermissionRequestCallback* aCallback) {
+  mListener->SetCallback(aCallback);
+
+  if (!aCallback) {
+    mListener->RemoveListener();
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsContentPermissionRequester::GetOnVisibilityChange(
+    nsIContentPermissionRequestCallback** aCallback) {
+  NS_ENSURE_ARG_POINTER(aCallback);
+
+  nsCOMPtr<nsIContentPermissionRequestCallback> callback =
+      mListener->GetCallback();
+  callback.forget(aCallback);
+  return NS_OK;
+}
+
 }  // namespace mozilla::dom
 
 nsContentPermissionRequestProxy::nsContentPermissionRequestProxy(
@@ -696,7 +862,40 @@ nsresult nsContentPermissionRequestProxy::Init(
 
 void nsContentPermissionRequestProxy::OnParentDestroyed() { mParent = nullptr; }
 
-NS_IMPL_ISUPPORTS(nsContentPermissionRequestProxy, nsIContentPermissionRequest)
+NS_IMPL_ISUPPORTS(nsContentPermissionRequestProxy, nsIContentPermissionRequest,
+                  nsIContentPermissionRequest153)
+
+NS_IMETHODIMP
+nsContentPermissionRequestProxy::GetElement(nsIDOMElement** aElement) {
+  NS_ENSURE_ARG_POINTER(aElement);
+  RefPtr<Element> element;
+  nsresult rv = GetElement(getter_AddRefs(element));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return mozilla::dom::ElementTo52(element, aElement);
+}
+
+// The requesting content window lives in the child process; the requester
+// reports the visibility of the window holding the requesting frame.
+NS_IMETHODIMP
+nsContentPermissionRequestProxy::GetRequester(
+    nsIContentPermissionRequester** aRequester) {
+  NS_ENSURE_ARG_POINTER(aRequester);
+  *aRequester = nullptr;
+  if (mParent == nullptr) {
+    return NS_ERROR_FAILURE;
+  }
+  if (!mRequester) {
+    nsCOMPtr<Element> element = mParent->mElement;
+    nsPIDOMWindowInner* window =
+        element ? element->OwnerDoc()->GetInnerWindow() : nullptr;
+    if (!window) {
+      return NS_OK;
+    }
+    mRequester = new mozilla::dom::nsContentPermissionRequester(window);
+  }
+  NS_ADDREF(*aRequester = mRequester);
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 nsContentPermissionRequestProxy::GetTypes(nsIArray** aTypes) {
@@ -850,7 +1049,7 @@ nsContentPermissionRequestProxy::Allow(JS::Handle<JS::Value> aChoices) {
 // RemotePermissionRequest
 
 RemotePermissionRequest::RemotePermissionRequest(
-    nsIContentPermissionRequest* aRequest, nsPIDOMWindowInner* aWindow)
+    nsIContentPermissionRequest153* aRequest, nsPIDOMWindowInner* aWindow)
     : mRequest(aRequest),
       mWindow(aWindow),
       mIPCOpen(false),
@@ -864,13 +1063,13 @@ RemotePermissionRequest::~RemotePermissionRequest() {
 
 void RemotePermissionRequest::DoCancel() {
   NS_ASSERTION(mRequest, "We need a request");
-  nsCOMPtr<nsIContentPermissionRequest> request(mRequest);
+  nsCOMPtr<nsIContentPermissionRequest153> request(mRequest);
   request->Cancel();
 }
 
 void RemotePermissionRequest::DoAllow(JS::Handle<JS::Value> aChoices) {
   NS_ASSERTION(mRequest, "We need a request");
-  nsCOMPtr<nsIContentPermissionRequest> request(mRequest);
+  nsCOMPtr<nsIContentPermissionRequest153> request(mRequest);
   request->Allow(aChoices);
 }
 

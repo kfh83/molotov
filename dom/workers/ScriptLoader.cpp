@@ -591,17 +591,17 @@ nsContentPolicyType WorkerScriptLoader::GetContentPolicyType(
   }
   if (aRequest->IsModuleRequest()) {
     if (aRequest->AsModuleRequest()->mModuleType == JS::ModuleType::Text) {
-      return nsIContentPolicy::TYPE_TEXT;
+      return nsIContentPolicy153::TYPE_TEXT;
     }
 
     if (aRequest->AsModuleRequest()->IsDynamicImport()) {
       if (aRequest->AsModuleRequest()->mModuleType ==
           JS::ModuleType::JavaScript) {
-        return nsIContentPolicy::TYPE_INTERNAL_MODULE;
+        return nsIContentPolicy153::TYPE_INTERNAL_MODULE;
       } else {
         MOZ_ASSERT(aRequest->AsModuleRequest()->mModuleType ==
                    JS::ModuleType::JSON);
-        return nsIContentPolicy::TYPE_JSON;
+        return nsIContentPolicy153::TYPE_JSON;
       }
     }
 
@@ -611,10 +611,10 @@ nsContentPolicyType WorkerScriptLoader::GetContentPolicyType(
     // We need a special subresource type in order to correctly implement
     // the graph fetch, where the destination is set to "worker" or
     // "sharedworker".
-    return nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE;
+    return nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE;
   }
   // For script imported in worker's importScripts().
-  return nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS;
+  return nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS;
 }
 
 already_AddRefed<ScriptLoadRequest> WorkerScriptLoader::CreateScriptLoadRequest(
@@ -952,7 +952,7 @@ nsresult WorkerScriptLoader::LoadScript(
   if (topWorkerPrivate->IsDedicatedWorker()) {
     nsCOMPtr<nsPIDOMWindowInner> window = topWorkerPrivate->GetWindow();
     if (window) {
-      nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+      nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
       if (docShell) {
         nsresult rv = docShell->GetDefaultLoadFlags(&loadFlags);
         NS_ENSURE_SUCCESS(rv, rv);
@@ -1047,7 +1047,7 @@ nsresult WorkerScriptLoader::LoadScript(
 
     bool requiresStrictMimeCheck =
         GetContentPolicyType(request) ==
-            nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS ||
+            nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS ||
         request->IsModuleRequest();
 
     headerProcessor = MakeRefPtr<ScriptResponseHeaderProcessor>(

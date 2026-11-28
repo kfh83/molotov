@@ -105,7 +105,7 @@ void FontFaceSetWorkerImpl::InitializeOnMainThread() {
   if (topWorkerPrivate->IsDedicatedWorker()) {
     nsCOMPtr<nsPIDOMWindowInner> window = topWorkerPrivate->GetWindow();
     if (window) {
-      nsCOMPtr<nsIDocShell> docShell = window->GetDocShell();
+      nsCOMPtr<nsIDocShell153> docShell = window->GetDocShell();
       if (docShell) {
         docShell->GetDefaultLoadFlags(&loadFlags);
         docShell->GetLoadType(&loadType);
@@ -118,7 +118,7 @@ void FontFaceSetWorkerImpl::InitializeOnMainThread() {
   // doesn't seem too important. This matches the behaviour from
   // FontFaceSetDocumentImpl::Initialize.
   mBypassCache =
-      ((loadType >> 16) & nsIWebNavigation::LOAD_FLAGS_BYPASS_CACHE) ||
+      ((loadType >> 16) & nsIWebNavigation153::LOAD_FLAGS_BYPASS_CACHE) ||
       (loadFlags & nsIRequest::LOAD_BYPASS_CACHE);
 
   // Same for the "private browsing" flag.
@@ -354,7 +354,7 @@ nsresult FontFaceSetWorkerImpl::CreateChannelForSyncLoadFontData(
       mWorkerRef->Private()->GetLoadingPrincipal(),
       principal ? principal->NodePrincipal() : nullptr,
       nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
-      aFontFaceSrc->mUseOriginPrincipal ? nsIContentPolicy::TYPE_UA_FONT
+      aFontFaceSrc->mUseOriginPrincipal ? nsIContentPolicy153::TYPE_UA_FONT
                                         : nsIContentPolicy::TYPE_FONT);
 }
 

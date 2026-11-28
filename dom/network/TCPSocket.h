@@ -71,6 +71,7 @@ class TCPSocket final : public DOMEventTargetHelper,
                         public nsIObserver,
                         public nsSupportsWeakReference,
                         public nsITCPSocketCallback,
+                        public nsITCPSocketCallback153,
                         public nsIProtocolProxyCallback {
  public:
   TCPSocket(nsIGlobalObject* aGlobal, const nsAString& aHost, uint16_t aPort,
@@ -85,7 +86,10 @@ class TCPSocket final : public DOMEventTargetHelper,
   NS_DECL_NSITRANSPORTEVENTSINK
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSITCPSOCKETCALLBACK
+  NS_DECL_NSITCPSOCKETCALLBACK153
+  // nsITCPSocketCallback; the other members serve both twins.
+  NS_IMETHOD FireErrorEvent(const nsAString& aName,
+                            const nsAString& aType) override;
   NS_DECL_NSIPROTOCOLPROXYCALLBACK
 
   virtual JSObject* WrapObject(JSContext* aCx,

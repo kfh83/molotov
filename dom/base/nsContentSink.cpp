@@ -137,7 +137,7 @@ nsresult nsContentSink::Init(Document* aDoc, nsIURI* aURI,
       uint32_t loadType = 0;
       mDocShell->GetLoadType(&loadType);
       mDocument->SetChangeScrollPosWhenScrollingToRef(
-          (loadType & nsIDocShell::LOAD_CMD_HISTORY) == 0);
+          (loadType & nsIDocShell153::LOAD_CMD_HISTORY) == 0);
     }
 
     ProcessHTTPHeaders(aChannel);
@@ -388,7 +388,8 @@ nsresult nsContentSink::ProcessStyleLinkFromHeader(
 void nsContentSink::PrefetchHref(const nsAString& aHref, const nsAString& aAs,
                                  const nsAString& aType,
                                  const nsAString& aMedia) {
-  nsCOMPtr<nsIPrefetchService> prefetchService(components::Prefetch::Service());
+  nsCOMPtr<nsIPrefetchService153> prefetchService(
+      components::Prefetch::Service());
   if (prefetchService) {
     // construct URI using document charset
     auto encoding = mDocument->GetDocumentCharacterSet();

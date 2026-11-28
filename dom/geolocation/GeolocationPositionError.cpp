@@ -28,7 +28,7 @@ GeolocationPositionError::GeolocationPositionError(Geolocation* aParent,
 
 GeolocationPositionError::~GeolocationPositionError() = default;
 
-void GeolocationPositionError::GetMessage(nsAString& aMessage) const {
+void GeolocationPositionError::GetMessage153(nsAString& aMessage) const {
   switch (mCode) {
     case GeolocationPositionError_Binding::PERMISSION_DENIED:
       aMessage = u"User denied geolocation prompt"_ns;
@@ -48,6 +48,12 @@ NS_IMETHODIMP
 GeolocationPositionError::GetCode(int16_t* aCode) {
   NS_ENSURE_ARG_POINTER(aCode);
   *aCode = Code();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+GeolocationPositionError::GetMessage(nsAString& aMessage) {
+  GetMessage153(aMessage);
   return NS_OK;
 }
 

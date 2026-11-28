@@ -87,7 +87,7 @@ class WebProgressData;
   {0x58a5775d, 0xba05, 0x45bf, {0xbd, 0xb8, 0xd7, 0x61, 0xf9, 0x01, 0x01, 0x31}}
 
 class BrowserChildMessageManager : public ContentFrameMessageManager,
-                                   public nsIMessageSender,
+                                   public nsIMessageSender153,
                                    public nsSupportsWeakReference {
  public:
   explicit BrowserChildMessageManager(BrowserChild* aBrowserChild);
@@ -102,10 +102,11 @@ class BrowserChildMessageManager : public ContentFrameMessageManager,
                        JS::Handle<JSObject*> aGivenProto) override;
 
   Nullable<WindowProxyHolder> GetContent(ErrorResult& aError) override;
-  already_AddRefed<nsIDocShell> GetDocShell(ErrorResult& aError) override;
+  already_AddRefed<nsIDocShell153> GetDocShell(ErrorResult& aError) override;
   already_AddRefed<nsIEventTarget> GetTabEventTarget() override;
 
-  NS_FORWARD_SAFE_NSIMESSAGESENDER(mMessageManager)
+  // Firefox 52's message manager interfaces are answered by mMessageManager
+  // (see NS_INTERFACE_MAP_ENTRIES_MESSAGEMANAGER52).
 
   void GetEventTargetParent(EventChainPreVisitor& aVisitor) override {
     aVisitor.mForceContentDispatch = true;
@@ -133,9 +134,10 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
                            public nsSupportsWeakReference,
                            public nsIBrowserChild,
                            public nsIObserver,
-                           public nsIWebProgressListener,
+                           public nsIWebProgressListener153,
                            public TabContext,
                            public nsITooltipListener,
+                           public nsITooltipListener153,
                            public mozilla::ipc::IShmemAllocator {
   using PuppetWidget = mozilla::widget::PuppetWidget;
   using CoalescedMouseData = mozilla::dom::CoalescedMouseData;
@@ -190,7 +192,13 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   NS_DECL_NSIBROWSERCHILD
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIWEBPROGRESSLISTENER
-  NS_DECL_NSITOOLTIPLISTENER
+  NS_DECL_NSIWEBPROGRESSLISTENER153
+  NS_DECL_NSITOOLTIPLISTENER153
+  // Firefox 52's nsITooltipListener: onHideTooltip is shared with the 153
+  // twin, onShowTooltip takes wide C strings.
+  NS_IMETHOD OnShowTooltip(int32_t aXCoords, int32_t aYCoords,
+                           const char16_t* aTipText,
+                           const char16_t* aTipDir) override;
 
   NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(BrowserChild,
                                                          nsIBrowserChild)
@@ -446,7 +454,7 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
 
   RefPtr<VsyncMainChild> GetVsyncChild();
 
-  nsIWebNavigation* WebNavigation() const { return mWebNav; }
+  nsIWebNavigation153* WebNavigation() const { return mWebNav; }
 
   PuppetWidget* WebWidget() { return mPuppetWidget; }
 
@@ -478,7 +486,7 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
 
   ContentChild* Manager() const { return mManager; }
 
-  static inline BrowserChild* GetFrom(nsIDocShell* aDocShell) {
+  static inline BrowserChild* GetFrom(nsIDocShell153* aDocShell) {
     if (!aDocShell) {
       return nullptr;
     }
@@ -488,14 +496,14 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   }
 
   static inline BrowserChild* GetFrom(mozIDOMWindow* aWindow) {
-    nsCOMPtr<nsIWebNavigation> webNav = do_GetInterface(aWindow);
-    nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(webNav);
+    nsCOMPtr<nsIWebNavigation153> webNav = do_GetInterface(aWindow);
+    nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(webNav);
     return GetFrom(docShell);
   }
 
   static inline BrowserChild* GetFrom(mozIDOMWindowProxy* aWindow) {
-    nsCOMPtr<nsIWebNavigation> webNav = do_GetInterface(aWindow);
-    nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(webNav);
+    nsCOMPtr<nsIWebNavigation153> webNav = do_GetInterface(aWindow);
+    nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(webNav);
     return GetFrom(docShell);
   }
 
@@ -517,8 +525,8 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   void NotifyJankedAnimations(const nsTArray<uint64_t>& aJankedAnimations);
 
   static inline BrowserChild* GetFrom(nsIDOMWindow* aWindow) {
-    nsCOMPtr<nsIWebNavigation> webNav = do_GetInterface(aWindow);
-    nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(webNav);
+    nsCOMPtr<nsIWebNavigation153> webNav = do_GetInterface(aWindow);
+    nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(webNav);
     return GetFrom(docShell);
   }
 
@@ -851,7 +859,7 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   RefPtr<BrowserChildMessageManager> mBrowserChildMessageManager;
   TextureFactoryIdentifier mTextureFactoryIdentifier;
   RefPtr<nsWebBrowser> mWebBrowser;
-  nsCOMPtr<nsIWebNavigation> mWebNav;
+  nsCOMPtr<nsIWebNavigation153> mWebNav;
   RefPtr<PuppetWidget> mPuppetWidget;
   nsCOMPtr<nsIURI> mLastURI;
   RefPtr<ContentChild> mManager;

@@ -1865,7 +1865,7 @@ HttpBaseChannel::SetChannelId(uint64_t aChannelId) {
 
 NS_IMETHODIMP HttpBaseChannel::GetTopLevelContentWindowId(uint64_t* aWindowId) {
   if (!mContentWindowId) {
-    nsCOMPtr<nsILoadContext> loadContext;
+    nsCOMPtr<nsILoadContext153> loadContext;
     GetCallback(loadContext);
     if (loadContext) {
       nsCOMPtr<mozIDOMWindowProxy> topWindow;
@@ -3124,7 +3124,7 @@ nsresult EnsureMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
 
   const auto internalPolicyType = aLoadInfo->InternalContentPolicyType();
   if (internalPolicyType ==
-          nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE &&
+          nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE &&
       nsContentUtils::IsJsonMimeType(typeString)) {
     // script and json are both allowed
     glean::http::script_block_incorrect_mime
@@ -3137,16 +3137,16 @@ nsresult EnsureMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
     case nsIContentPolicy::TYPE_SCRIPT:
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT:
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
-    case nsIContentPolicy::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
       glean::http::script_block_incorrect_mime
           .EnumGet(glean::http::ScriptBlockIncorrectMimeLabel::eScriptLoad)
           .Add();
       break;
     case nsIContentPolicy::TYPE_INTERNAL_WORKER:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE:
     case nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER:
       glean::http::script_block_incorrect_mime
           .EnumGet(glean::http::ScriptBlockIncorrectMimeLabel::eWorkerLoad)
@@ -3158,14 +3158,14 @@ nsresult EnsureMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
               glean::http::ScriptBlockIncorrectMimeLabel::eServiceworkerLoad)
           .Add();
       break;
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
       glean::http::script_block_incorrect_mime
           .EnumGet(
               glean::http::ScriptBlockIncorrectMimeLabel::eImportscriptLoad)
           .Add();
       break;
-    case nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET:
-    case nsIContentPolicy::TYPE_INTERNAL_PAINTWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_PAINTWORKLET:
       glean::http::script_block_incorrect_mime
           .EnumGet(glean::http::ScriptBlockIncorrectMimeLabel::eWorkletLoad)
           .Add();
@@ -3294,13 +3294,13 @@ nsresult EnsureMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
   nsContentPolicyType internalType = aLoadInfo->InternalContentPolicyType();
 
   // We restrict importScripts() in worker code to JavaScript MIME types.
-  if (internalType == nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS) {
+  if (internalType == nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS) {
     ReportMimeTypeMismatch(aChannel, "BlockImportScriptsWithWrongMimeType",
                            aURI, contentType, Report::Error);
     return NS_ERROR_CORRUPTED_CONTENT;
   }
 
-  if (internalType == nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE) {
+  if (internalType == nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE) {
 #ifdef NIGHTLY_BUILD
     if (StaticPrefs::javascript_options_experimental_wasm_esm_integration()) {
       if (nsContentUtils::HasWasmMimeTypeEssence(typeString)) {
@@ -3334,8 +3334,8 @@ nsresult EnsureMIMEOfScript(HttpBaseChannel* aChannel, nsIURI* aURI,
   }
 
   // ES6 modules require a strict MIME type check.
-  if (internalType == nsIContentPolicy::TYPE_INTERNAL_MODULE ||
-      internalType == nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD) {
+  if (internalType == nsIContentPolicy153::TYPE_INTERNAL_MODULE ||
+      internalType == nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD) {
 #ifdef NIGHTLY_BUILD
     if (StaticPrefs::javascript_options_experimental_wasm_esm_integration()) {
       if (nsContentUtils::HasWasmMimeTypeEssence(typeString)) {
@@ -4628,7 +4628,7 @@ void HttpBaseChannel::RemoveAsNonTailRequest() {
 
 #ifdef DEBUG
 void HttpBaseChannel::AssertPrivateBrowsingId() {
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(this, loadContext);
 
   if (!loadContext) {
@@ -4682,7 +4682,7 @@ already_AddRefed<nsILoadInfo153> HttpBaseChannel::CloneLoadInfoForRedirect(
 
   if (isTopLevelDoc) {
     // re-compute the origin attributes of the loadInfo if it's top-level load.
-    nsCOMPtr<nsILoadContext> loadContext;
+    nsCOMPtr<nsILoadContext153> loadContext;
     NS_QueryNotificationCallbacks(this, loadContext);
     OriginAttributes docShellAttrs;
     if (loadContext) {
@@ -6274,7 +6274,7 @@ nsIURI* HttpBaseChannel::GetReferringPage() {
 }
 
 nsPIDOMWindowInner* HttpBaseChannel::GetInnerDOMWindow() {
-  nsCOMPtr<nsILoadContext> loadContext;
+  nsCOMPtr<nsILoadContext153> loadContext;
   NS_QueryNotificationCallbacks(this, loadContext);
   if (!loadContext) {
     return nullptr;

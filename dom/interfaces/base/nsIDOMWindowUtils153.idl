@@ -4,6 +4,7 @@
 
 #include "nsISupports.idl"
 #include "domstubs.idl"
+#include "nsIDOMWindowUtils.idl"
 
 /**
  * nsIDOMWindowUtils is intended for infrequently-used methods related

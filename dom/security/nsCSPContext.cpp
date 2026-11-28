@@ -34,6 +34,8 @@
 #include "nsIAsyncVerifyRedirectCallback.h"
 #include "nsIClassInfoImpl.h"
 #include "nsIContentPolicy.h"
+#include "nsIDOMDocument.h"
+#include "nsIDocShell.h"
 #include "nsIEventTarget.h"
 #include "nsIHttpChannel.h"
 #include "nsIInterfaceRequestor.h"
@@ -165,8 +167,8 @@ nsCSPContext::ShouldLoad(nsContentPolicyType aContentType,
 
   // If the content type doesn't map to a CSP directive, there's nothing for
   // CSP to do.
-  CSPDirective dir = CSP_ContentTypeToDirective(aContentType);
-  if (dir == nsIContentSecurityPolicy::NO_DIRECTIVE) {
+  CSPDirective153 dir = CSP_ContentTypeToDirective(aContentType);
+  if (dir == nsIContentSecurityPolicy153::NO_DIRECTIVE) {
     return NS_OK;
   }
 
@@ -192,7 +194,7 @@ nsCSPContext::ShouldLoad(nsContentPolicyType aContentType,
 }
 
 bool nsCSPContext::permitsInternal(
-    CSPDirective aDir, Element* aTriggeringElement,
+    CSPDirective153 aDir, Element* aTriggeringElement,
     nsICSPEventListener* aCSPEventListener, nsILoadInfo153* aLoadInfo,
     nsIURI* aContentLocation, nsIURI* aOriginalURIIfRedirect, bool aSpecific,
     bool aSendViolationReports, bool aSendContentLocationInViolationReports) {
@@ -251,7 +253,174 @@ bool nsCSPContext::permitsInternal(
 
 NS_IMPL_CLASSINFO(nsCSPContext, nullptr, 0, NS_CSPCONTEXT_CID)
 
-NS_IMPL_ISUPPORTS_CI(nsCSPContext, nsIContentSecurityPolicy, nsISerializable)
+NS_IMPL_ADDREF(nsCSPContext)
+NS_IMPL_RELEASE(nsCSPContext)
+NS_INTERFACE_MAP_BEGIN(nsCSPContext)
+  NS_INTERFACE_MAP_ENTRY(nsIContentSecurityPolicy)
+  NS_INTERFACE_MAP_ENTRY(nsIContentSecurityPolicy153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISerializable, nsIContentSecurityPolicy)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIContentSecurityPolicy)
+  NS_IMPL_QUERY_CLASSINFO(nsCSPContext)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsCSPContext, nsIContentSecurityPolicy,
+                            nsIContentSecurityPolicy153, nsISerializable)
+
+/* ===== 52 nsIContentSecurityPolicy members ===== */
+
+// The later directive for a 52 directive number; false for the 52 referrer
+// and require-sri-for directives, which later versions dropped.
+static bool CSPDirectiveFrom52(uint16_t aDir, CSPDirective153* aResult) {
+  switch (aDir) {
+    case nsIContentSecurityPolicy::NO_DIRECTIVE:
+    case nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::OBJECT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::STYLE_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::IMG_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::MEDIA_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::FRAME_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::FONT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::CONNECT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy::REPORT_URI_DIRECTIVE:
+    case nsIContentSecurityPolicy::FRAME_ANCESTORS_DIRECTIVE:
+    case nsIContentSecurityPolicy::REFLECTED_XSS_DIRECTIVE:
+    case nsIContentSecurityPolicy::BASE_URI_DIRECTIVE:
+    case nsIContentSecurityPolicy::FORM_ACTION_DIRECTIVE:
+      // Numbered alike.
+      *aResult = static_cast<CSPDirective153>(aDir);
+      return true;
+    case nsIContentSecurityPolicy::WEB_MANIFEST_SRC_DIRECTIVE:
+      *aResult = nsIContentSecurityPolicy153::WEB_MANIFEST_SRC_DIRECTIVE;
+      return true;
+    case nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE:
+      *aResult = nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE;
+      return true;
+    case nsIContentSecurityPolicy::CHILD_SRC_DIRECTIVE:
+      *aResult = nsIContentSecurityPolicy153::CHILD_SRC_DIRECTIVE;
+      return true;
+    case nsIContentSecurityPolicy::BLOCK_ALL_MIXED_CONTENT:
+      *aResult = nsIContentSecurityPolicy153::BLOCK_ALL_MIXED_CONTENT;
+      return true;
+    case nsIContentSecurityPolicy::SANDBOX_DIRECTIVE:
+      *aResult = nsIContentSecurityPolicy153::SANDBOX_DIRECTIVE;
+      return true;
+    default:
+      return false;
+  }
+}
+
+NS_IMETHODIMP
+nsCSPContext::GetReferrerPolicy(uint32_t* aPolicy, bool* aIsSet) {
+  // Later versions no longer parse the referrer directive, so no policy sets
+  // one; 52 answered its default policy then.
+  *aPolicy = nsIHttpChannel::REFERRER_POLICY_NO_REFERRER_WHEN_DOWNGRADE;
+  *aIsSet = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCSPContext::GetAllowsInline(nsContentPolicyType aContentType,
+                              const nsAString& aNonce, bool aParserCreated,
+                              const nsAString& aContent, uint32_t aLineNumber,
+                              bool* aAllowsInline) {
+  CSPDirective153 directive;
+  if (aContentType == nsIContentPolicy::TYPE_SCRIPT) {
+    directive = nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE;
+  } else if (aContentType == nsIContentPolicy::TYPE_STYLESHEET) {
+    directive = nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE;
+  } else {
+    MOZ_ASSERT(false, "can only allow inline for script or style");
+    *aAllowsInline = true;
+    return NS_OK;
+  }
+  // The later check also reports the violation, which 52 callers asked for
+  // through logViolationDetails.
+  return static_cast<nsIContentSecurityPolicy153*>(this)->GetAllowsInline(
+      directive, false, aNonce, aParserCreated, nullptr, nullptr, aContent,
+      aLineNumber, 1, aAllowsInline);
+}
+
+NS_IMETHODIMP
+nsCSPContext::LogViolationDetails(uint16_t aViolationType,
+                                  const nsAString& aSourceFile,
+                                  const nsAString& aScriptSample,
+                                  int32_t aLineNum, const nsAString& aNonce,
+                                  const nsAString& aContent) {
+  if (aViolationType != nsIContentSecurityPolicy::VIOLATION_TYPE_EVAL) {
+    // Inline, nonce and hash violations were already reported by
+    // getAllowsInline; require-sri-for no longer exists.
+    return NS_OK;
+  }
+  return static_cast<nsIContentSecurityPolicy153*>(this)->LogViolationDetails(
+      nsIContentSecurityPolicy153::VIOLATION_TYPE_EVAL, nullptr, nullptr,
+      NS_ConvertUTF16toUTF8(aSourceFile), aScriptSample, aLineNum, 1, aNonce,
+      aContent);
+}
+
+NS_IMETHODIMP
+nsCSPContext::SetRequestContext(nsIDOMDocument* aDocument,
+                                nsIPrincipal* aPrincipal) {
+  NS_ENSURE_ARG(aDocument || aPrincipal);
+  if (aDocument) {
+    nsCOMPtr<Document> doc = do_QueryInterface(aDocument);
+    NS_ENSURE_ARG(doc);
+    return SetRequestContextWithDocument(doc);
+  }
+  nsCOMPtr<nsIURI> selfURI;
+  BasePrincipal::Cast(aPrincipal)->GetURI(getter_AddRefs(selfURI));
+  return SetRequestContextWithPrincipal(aPrincipal, selfURI, ""_ns, 0);
+}
+
+NS_IMETHODIMP
+nsCSPContext::RequireSRIForType(nsContentPolicyType aContentType,
+                                bool* aRequiresSRI) {
+  // Later versions no longer parse require-sri-for.
+  *aRequiresSRI = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCSPContext::PermitsAncestry(nsIDocShell* aDocShell, bool* aPermitsAncestry) {
+  // Can't check ancestry without a docShell.
+  if (!aDocShell) {
+    return NS_ERROR_FAILURE;
+  }
+  nsCOMPtr<nsPIDOMWindowOuter> window = do_GetInterface(aDocShell);
+  NS_ENSURE_TRUE(window, NS_ERROR_FAILURE);
+  RefPtr<BrowsingContext> context = window->GetBrowsingContext();
+  // 52 checked the ancestors of the docshell holding the protected resource.
+  return PermitsAncestryFrom(context ? context->GetParent() : nullptr,
+                             aPermitsAncestry);
+}
+
+NS_IMETHODIMP
+nsCSPContext::Permits(nsIURI* aURI, ::CSPDirective aDir, bool aSpecific,
+                      bool* aPermits) {
+  CSPDirective153 directive;
+  if (!CSPDirectiveFrom52(aDir, &directive)) {
+    // No later policy holds such a directive.
+    NS_ENSURE_ARG(aURI);
+    *aPermits = true;
+    return NS_OK;
+  }
+  return static_cast<nsIContentSecurityPolicy153*>(this)->Permits(
+      nullptr, nullptr, aURI, directive, aSpecific, true, aPermits);
+}
+
+NS_IMETHODIMP
+nsCSPContext::ShouldLoad(nsContentPolicyType aContentType,
+                         nsIURI* aContentLocation, nsIURI* aRequestOrigin,
+                         nsISupports* aContext,
+                         const nsACString& aMimeTypeGuess, nsISupports* aExtra,
+                         int16_t* aDecision) {
+  NS_ENSURE_ARG(aContentLocation);
+  // aExtra is the original URI of a redirected load. 52 requests carry no
+  // load info, so nonces and parser-created state are not consulted.
+  nsCOMPtr<nsIURI> originalURI = do_QueryInterface(aExtra);
+  return static_cast<nsIContentSecurityPolicy153*>(this)->ShouldLoad(
+      aContentType, nullptr, nullptr, aContentLocation, originalURI,
+      !nsContentUtils::IsPreloadType(aContentType), aDecision);
+}
 
 nsCSPContext::nsCSPContext()
     : mInnerWindowID(0),
@@ -387,7 +556,7 @@ nsCSPContext::GetUpgradeInsecureRequests(bool* outUpgradeRequest) {
   *outUpgradeRequest = false;
   for (uint32_t i = 0; i < mPolicies.Length(); i++) {
     if (mPolicies[i]->hasDirective(
-            nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE) &&
+            nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE) &&
         !mPolicies[i]->getReportOnlyFlag()) {
       *outUpgradeRequest = true;
       return NS_OK;
@@ -403,7 +572,7 @@ nsCSPContext::GetBlockAllMixedContent(bool* outBlockAllMixedContent) {
   for (uint32_t i = 0; i < mPolicies.Length(); i++) {
     if (!mPolicies[i]->getReportOnlyFlag() &&
         mPolicies[i]->hasDirective(
-            nsIContentSecurityPolicy::BLOCK_ALL_MIXED_CONTENT)) {
+            nsIContentSecurityPolicy153::BLOCK_ALL_MIXED_CONTENT)) {
       *outBlockAllMixedContent = true;
       return NS_OK;
     }
@@ -418,7 +587,7 @@ nsCSPContext::GetEnforcesFrameAncestors(bool* outEnforcesFrameAncestors) {
   for (uint32_t i = 0; i < mPolicies.Length(); i++) {
     if (!mPolicies[i]->getReportOnlyFlag() &&
         mPolicies[i]->hasDirective(
-            nsIContentSecurityPolicy::FRAME_ANCESTORS_DIRECTIVE)) {
+            nsIContentSecurityPolicy153::FRAME_ANCESTORS_DIRECTIVE)) {
       *outEnforcesFrameAncestors = true;
       return NS_OK;
     }
@@ -459,7 +628,7 @@ nsCSPContext::AppendPolicy(const nsAString& aPolicyString, bool aReportOnly,
       mSuppressParserLogMessages);
   if (policy) {
     if (policy->hasDirective(
-            nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE)) {
+            nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE)) {
       nsAutoCString selfURIspec;
       if (mSelfURI) {
         mSelfURI->GetAsciiSpec(selfURIspec);
@@ -470,7 +639,7 @@ nsCSPContext::AppendPolicy(const nsAString& aPolicyString, bool aReportOnly,
            selfURIspec.get(), mReferrer.get()));
     }
     if (policy->hasDirective(
-            nsIContentSecurityPolicy::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE)) {
+            nsIContentSecurityPolicy153::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE)) {
       if (mRequireTrustedTypesForDirectiveState !=
           RequireTrustedTypesForDirectiveState::ENFORCE) {
         mRequireTrustedTypesForDirectiveState =
@@ -520,9 +689,9 @@ nsCSPContext::GetAllowsEval(bool* outShouldReportViolation,
 
   for (uint32_t i = 0; i < mPolicies.Length(); i++) {
     if (!(trustedTypesRequired &&
-          mPolicies[i]->allows(SCRIPT_SRC_DIRECTIVE, CSP_TRUSTED_TYPES_EVAL,
+          mPolicies[i]->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE, CSP_TRUSTED_TYPES_EVAL,
                                u""_ns)) &&
-        !mPolicies[i]->allows(SCRIPT_SRC_DIRECTIVE, CSP_UNSAFE_EVAL, u""_ns)) {
+        !mPolicies[i]->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE, CSP_UNSAFE_EVAL, u""_ns)) {
       // policy is violated: must report the violation and allow the inline
       // script if the policy is report-only.
       *outShouldReportViolation = true;
@@ -543,9 +712,9 @@ nsCSPContext::GetAllowsWasmEval(bool* outShouldReportViolation,
 
   for (uint32_t i = 0; i < mPolicies.Length(); i++) {
     // Either 'unsafe-eval' or 'wasm-unsafe-eval' can allow this
-    if (!mPolicies[i]->allows(SCRIPT_SRC_DIRECTIVE, CSP_WASM_UNSAFE_EVAL,
+    if (!mPolicies[i]->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE, CSP_WASM_UNSAFE_EVAL,
                               u""_ns) &&
-        !mPolicies[i]->allows(SCRIPT_SRC_DIRECTIVE, CSP_UNSAFE_EVAL, u""_ns)) {
+        !mPolicies[i]->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE, CSP_UNSAFE_EVAL, u""_ns)) {
       // policy is violated: must report the violation and allow the inline
       // script if the policy is report-only.
       *outShouldReportViolation = true;
@@ -560,11 +729,11 @@ nsCSPContext::GetAllowsWasmEval(bool* outShouldReportViolation,
 
 // Helper function to report inline violations
 void nsCSPContext::ReportInlineViolation(
-    CSPDirective aDirective, Element* aTriggeringElement,
+    CSPDirective153 aDirective, Element* aTriggeringElement,
     nsICSPEventListener* aCSPEventListener, const nsAString& aNonce,
     bool aReportSample, const nsAString& aSourceCode,
     const nsAString& aViolatedDirective,
-    const nsAString& aViolatedDirectiveString, CSPDirective aEffectiveDirective,
+    const nsAString& aViolatedDirectiveString, CSPDirective153 aEffectiveDirective,
     uint32_t aViolatedPolicyIndex,  // TODO, use report only flag for that
     uint32_t aLineNumber, uint32_t aColumnNumber) {
   nsString observerSubject;
@@ -572,15 +741,15 @@ void nsCSPContext::ReportInlineViolation(
   // let's report the hash error; no need to report the unsafe-inline error
   // anymore.
   if (!aNonce.IsEmpty()) {
-    observerSubject = (aDirective == SCRIPT_SRC_ELEM_DIRECTIVE ||
-                       aDirective == SCRIPT_SRC_ATTR_DIRECTIVE)
+    observerSubject = (aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE ||
+                       aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE)
                           ? NS_LITERAL_STRING_FROM_CSTRING(
                                 SCRIPT_NONCE_VIOLATION_OBSERVER_TOPIC)
                           : NS_LITERAL_STRING_FROM_CSTRING(
                                 STYLE_NONCE_VIOLATION_OBSERVER_TOPIC);
   } else {
-    observerSubject = (aDirective == SCRIPT_SRC_ELEM_DIRECTIVE ||
-                       aDirective == SCRIPT_SRC_ATTR_DIRECTIVE)
+    observerSubject = (aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE ||
+                       aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE)
                           ? NS_LITERAL_STRING_FROM_CSTRING(
                                 SCRIPT_HASH_VIOLATION_OBSERVER_TOPIC)
                           : NS_LITERAL_STRING_FROM_CSTRING(
@@ -632,7 +801,7 @@ void nsCSPContext::ReportInlineViolation(
 }
 
 NS_IMETHODIMP
-nsCSPContext::GetAllowsInline(CSPDirective aDirective, bool aHasUnsafeHash,
+nsCSPContext::GetAllowsInline(CSPDirective153 aDirective, bool aHasUnsafeHash,
                               const nsAString& aNonce, bool aParserCreated,
                               Element* aTriggeringElement,
                               nsICSPEventListener* aCSPEventListener,
@@ -641,10 +810,10 @@ nsCSPContext::GetAllowsInline(CSPDirective aDirective, bool aHasUnsafeHash,
                               bool* outAllowsInline) {
   *outAllowsInline = true;
 
-  if (aDirective != SCRIPT_SRC_ELEM_DIRECTIVE &&
-      aDirective != SCRIPT_SRC_ATTR_DIRECTIVE &&
-      aDirective != STYLE_SRC_ELEM_DIRECTIVE &&
-      aDirective != STYLE_SRC_ATTR_DIRECTIVE) {
+  if (aDirective != nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE &&
+      aDirective != nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE &&
+      aDirective != nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE &&
+      aDirective != nsIContentSecurityPolicy153::STYLE_SRC_ATTR_DIRECTIVE) {
     MOZ_ASSERT(false,
                "can only allow inline for (script/style)-src-(attr/elem)");
     return NS_OK;
@@ -665,13 +834,13 @@ nsCSPContext::GetAllowsInline(CSPDirective aDirective, bool aHasUnsafeHash,
 
     // Step 2. If type is "script" or "style", and §6.7.3.1 Is element
     // nonceable? returns "Nonceable" when executed upon element:
-    if ((aDirective == SCRIPT_SRC_ELEM_DIRECTIVE ||
-         aDirective == STYLE_SRC_ELEM_DIRECTIVE) &&
+    if ((aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE ||
+         aDirective == nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE) &&
         aTriggeringElement && !aNonce.IsEmpty()) {
 #ifdef DEBUG
       // NOTE: Folllowing Chrome "Is element nonceable?" doesn't apply to
       // <style>.
-      if (aDirective == SCRIPT_SRC_ELEM_DIRECTIVE) {
+      if (aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE) {
         // Our callers should have checked this.
         MOZ_ASSERT(nsContentSecurityUtils::GetIsElementNonceableNonce(
                        *aTriggeringElement) == aNonce);
@@ -717,8 +886,8 @@ nsCSPContext::GetAllowsInline(CSPDirective aDirective, bool aHasUnsafeHash,
     // TODO(Bug 1844290): Figure out how/if strict-dynamic for inline scripts is
     // specified
     bool allowed = false;
-    if ((aDirective == SCRIPT_SRC_ELEM_DIRECTIVE ||
-         aDirective == SCRIPT_SRC_ATTR_DIRECTIVE) &&
+    if ((aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE ||
+         aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE) &&
         mPolicies[i]->allows(aDirective, CSP_STRICT_DYNAMIC, u""_ns)) {
       allowed = !aParserCreated;
     }
@@ -781,13 +950,13 @@ nsCSPContext::LogViolationDetails(
   CSPViolationData::BlockedContentSource blockedContentSource;
   enum CSPKeyword keyword;
   nsAutoString observerSubject;
-  if (aViolationType == nsIContentSecurityPolicy::VIOLATION_TYPE_EVAL) {
+  if (aViolationType == nsIContentSecurityPolicy153::VIOLATION_TYPE_EVAL) {
     blockedContentSource = CSPViolationData::BlockedContentSource::Eval;
     keyword = CSP_UNSAFE_EVAL;
     observerSubject.AssignLiteral(EVAL_VIOLATION_OBSERVER_TOPIC);
   } else {
     NS_ASSERTION(
-        aViolationType == nsIContentSecurityPolicy::VIOLATION_TYPE_WASM_EVAL,
+        aViolationType == nsIContentSecurityPolicy153::VIOLATION_TYPE_WASM_EVAL,
         "unexpected aViolationType");
     blockedContentSource = CSPViolationData::BlockedContentSource::WasmEval;
     keyword = CSP_WASM_UNSAFE_EVAL;
@@ -797,14 +966,14 @@ nsCSPContext::LogViolationDetails(
   for (uint32_t p = 0; p < mPolicies.Length(); p++) {
     NS_ASSERTION(mPolicies[p], "null pointer in nsTArray<nsCSPPolicy>");
 
-    if (mPolicies[p]->allows(SCRIPT_SRC_DIRECTIVE, keyword, u""_ns)) {
+    if (mPolicies[p]->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE, keyword, u""_ns)) {
       continue;
     }
 
     CSPViolationData cspViolationData{
         p,
         CSPViolationData::Resource{blockedContentSource},
-        /* aEffectiveDirective */ CSPDirective::SCRIPT_SRC_DIRECTIVE,
+        /* aEffectiveDirective */ CSPDirective153::SCRIPT_SRC_DIRECTIVE,
         aSourceFile,
         static_cast<uint32_t>(aLineNum),
         static_cast<uint32_t>(aColumnNum),
@@ -1713,18 +1882,18 @@ class CSPReportSenderRunnable final : public Runnable {
       case CSPViolationData::BlockedContentSource::Inline: {
         const char* errorName = nullptr;
         if (mCSPViolationData.mEffectiveDirective ==
-                CSPDirective::STYLE_SRC_ATTR_DIRECTIVE ||
+                CSPDirective153::STYLE_SRC_ATTR_DIRECTIVE ||
             mCSPViolationData.mEffectiveDirective ==
-                CSPDirective::STYLE_SRC_ELEM_DIRECTIVE) {
+                CSPDirective153::STYLE_SRC_ELEM_DIRECTIVE) {
           errorName = mReportOnlyFlag ? "CSPROInlineStyleViolation2"
                                       : "CSPInlineStyleViolation2";
         } else if (mCSPViolationData.mEffectiveDirective ==
-                   CSPDirective::SCRIPT_SRC_ATTR_DIRECTIVE) {
+                   CSPDirective153::SCRIPT_SRC_ATTR_DIRECTIVE) {
           errorName = mReportOnlyFlag ? "CSPROEventHandlerScriptViolation2"
                                       : "CSPEventHandlerScriptViolation2";
         } else {
           MOZ_ASSERT(mCSPViolationData.mEffectiveDirective ==
-                     CSPDirective::SCRIPT_SRC_ELEM_DIRECTIVE);
+                     CSPDirective153::SCRIPT_SRC_ELEM_DIRECTIVE);
           errorName = mReportOnlyFlag ? "CSPROInlineScriptViolation2"
                                       : "CSPInlineScriptViolation2";
         }
@@ -1807,15 +1976,15 @@ class CSPReportSenderRunnable final : public Runnable {
 
         const char* errorName = nullptr;
         switch (mCSPViolationData.mEffectiveDirective) {
-          case CSPDirective::STYLE_SRC_ELEM_DIRECTIVE:
+          case CSPDirective153::STYLE_SRC_ELEM_DIRECTIVE:
             errorName =
                 mReportOnlyFlag ? "CSPROStyleViolation" : "CSPStyleViolation";
             break;
-          case CSPDirective::SCRIPT_SRC_ELEM_DIRECTIVE:
+          case CSPDirective153::SCRIPT_SRC_ELEM_DIRECTIVE:
             errorName =
                 mReportOnlyFlag ? "CSPROScriptViolation" : "CSPScriptViolation";
             break;
-          case CSPDirective::WORKER_SRC_DIRECTIVE:
+          case CSPDirective153::WORKER_SRC_DIRECTIVE:
             errorName =
                 mReportOnlyFlag ? "CSPROWorkerViolation" : "CSPWorkerViolation";
             break;
@@ -1885,12 +2054,18 @@ NS_IMETHODIMP
 nsCSPContext::PermitsAncestry(nsILoadInfo* aLoadInfo52,
                               bool* outPermitsAncestry) {
   nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
+  RefPtr<mozilla::dom::BrowsingContext> ctx;
+  aLoadInfo->GetBrowsingContext(getter_AddRefs(ctx));
+  return PermitsAncestryFrom(ctx, outPermitsAncestry);
+}
+
+nsresult nsCSPContext::PermitsAncestryFrom(
+    mozilla::dom::BrowsingContext* aContext, bool* outPermitsAncestry) {
   nsresult rv;
 
   *outPermitsAncestry = true;
 
-  RefPtr<mozilla::dom::BrowsingContext> ctx;
-  aLoadInfo->GetBrowsingContext(getter_AddRefs(ctx));
+  RefPtr<mozilla::dom::BrowsingContext> ctx = aContext;
 
   // extract the ancestry as an array
   nsCOMArray<nsIURI> ancestorsArray;
@@ -1959,7 +2134,7 @@ nsCSPContext::PermitsAncestry(nsILoadInfo* aLoadInfo52,
         NS_SecurityCompareURIs(ancestorsArray[a], mSelfURI, true);
 
     bool permits =
-        permitsInternal(nsIContentSecurityPolicy::FRAME_ANCESTORS_DIRECTIVE,
+        permitsInternal(nsIContentSecurityPolicy153::FRAME_ANCESTORS_DIRECTIVE,
                         nullptr,  // triggering element
                         nullptr,  // nsICSPEventListener
                         nullptr,  // nsILoadInfo153
@@ -1978,7 +2153,7 @@ nsCSPContext::PermitsAncestry(nsILoadInfo* aLoadInfo52,
 NS_IMETHODIMP
 nsCSPContext::Permits(Element* aTriggeringElement,
                       nsICSPEventListener* aCSPEventListener, nsIURI* aURI,
-                      CSPDirective aDir, bool aSpecific,
+                      CSPDirective153 aDir, bool aSpecific,
                       bool aSendViolationReports, bool* outPermits) {
   // Can't perform check without aURI
   if (aURI == nullptr) {

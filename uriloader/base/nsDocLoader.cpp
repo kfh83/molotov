@@ -426,7 +426,8 @@ nsDocLoader::OnStartRequest(nsIRequest* request) {
   // Some docloaders deal with background requests in their OnStartRequest
   // override, but here we don't want to do anything with them, so return early.
   if (loadFlags & nsIRequest::LOAD_BACKGROUND) {
-    if (nsCOMPtr<nsIScriptChannel> scriptChannel = do_QueryInterface(request)) {
+    if (nsCOMPtr<nsIScriptChannel153> scriptChannel =
+            do_QueryInterface(request)) {
       if (scriptChannel->GetIsDocumentLoad()) {
         RefPtr<Document> doc = do_GetInterface(GetAsSupports(this));
         // https://html.spec.whatwg.org/#navigate-to-a-javascript:-url
@@ -852,7 +853,7 @@ void nsDocLoader::DocLoaderIsEmpty(bool aFlushLayout,
           nsCOMPtr<nsISupports> elem;
           requests->GetNext(getter_AddRefs(elem));
 
-          nsCOMPtr<nsIScriptChannel> scriptChannel(do_QueryInterface(elem));
+          nsCOMPtr<nsIScriptChannel153> scriptChannel(do_QueryInterface(elem));
           if (scriptChannel && scriptChannel->GetIsDocumentLoad()) {
             if (nsCOMPtr<nsIRequest> request = do_QueryInterface(elem)) {
               bool isPending = false;

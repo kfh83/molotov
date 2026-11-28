@@ -65,6 +65,9 @@
 #include "nsPrintfCString.h"
 #include "nsSandboxFlags.h"
 #include "nsScreen.h"
+#include "mozilla/EventListener52Adapter.h"
+#include "nsIXPConnect.h"
+#include "nsQueryObject.h"
 #include "xpcpublic.h"
 
 namespace mozilla {
@@ -670,7 +673,7 @@ void EventListenerManager::ProcessApzAwareEventListenerAdd(nsAtom* aEvent) {
       // through layout invalidation, display-list rebuild and a WebRender
       // scene swap that would otherwise let touchmoves arrive at APZ before
       // the new listener is visible in the compositor scene (bug 2031963).
-      nsIDocShell* docShell = doc->GetDocShell();
+      nsIDocShell153* docShell = doc->GetDocShell();
       if (RefPtr<dom::BrowserChild> browserChild =
               dom::BrowserChild::GetFrom(docShell)) {
         MOZ_LOG(sApzFastPathLog, LogLevel::Debug,
@@ -1047,8 +1050,8 @@ nsresult EventListenerManager::SetEventHandler(nsAtom* aName,
     }
 
     // Perform CSP check
-    nsCOMPtr<nsIContentSecurityPolicy> csp =
-        PolicyContainer::GetCSP(doc->GetPolicyContainer());
+    nsCOMPtr<nsIContentSecurityPolicy153> csp =
+        do_QueryInterface(PolicyContainer::GetCSP(doc->GetPolicyContainer()));
     uint32_t lineNum = 0;
     JS::ColumnNumberOneOrigin columnNum;
 
@@ -1060,7 +1063,7 @@ nsresult EventListenerManager::SetEventHandler(nsAtom* aName,
     if (csp) {
       bool allowsInlineScript = true;
       rv = csp->GetAllowsInline(
-          nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE,
+          nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE,
           true,    // aHasUnsafeHash
           u""_ns,  // aNonce
           true,    // aParserCreated (true because attribute event handler)
@@ -1804,6 +1807,27 @@ void EventListenerManager::RemoveListenerForAllEvents(
                               true);
 }
 
+void EventListenerManager::AddListenerForAllEvents(
+    nsIDOMEventListener153* aListener, bool aUseCapture, bool aWantsUntrusted,
+    bool aSystemEventGroup) {
+  EventListenerFlags flags;
+  flags.mCapture = aUseCapture;
+  flags.mAllowUntrustedEvents = aWantsUntrusted;
+  flags.mInSystemGroup = aSystemEventGroup;
+  AddEventListenerInternal(EventListenerHolder(aListener), eAllEvents, nullptr,
+                           flags, false, true);
+}
+
+void EventListenerManager::RemoveListenerForAllEvents(
+    nsIDOMEventListener153* aListener, bool aUseCapture,
+    bool aSystemEventGroup) {
+  EventListenerFlags flags;
+  flags.mCapture = aUseCapture;
+  flags.mInSystemGroup = aSystemEventGroup;
+  RemoveEventListenerInternal(EventListenerHolder(aListener), nullptr, flags,
+                              true);
+}
+
 bool EventListenerManager::HasListenersFor(const nsAString& aEventName) const {
   RefPtr<nsAtom> atom = NS_Atomize(u"on"_ns + aEventName);
   return HasListenersFor(atom);
@@ -1908,7 +1932,7 @@ bool EventListenerManager::HasListeners() const {
 }
 
 nsresult EventListenerManager::GetListenerInfo(
-    nsTArray<RefPtr<nsIEventListenerInfo>>& aList) {
+    nsTArray<RefPtr<nsIEventListenerInfo153>>& aList) {
   nsCOMPtr<EventTarget> target = mTarget;
   NS_ENSURE_STATE(target);
   aList.Clear();
@@ -1952,6 +1976,23 @@ nsresult EventListenerManager::GetListenerInfo(
           // This will be null for cross-compartment event listeners
           // which have been destroyed.
           continue;
+        }
+      } else if (listener.mListenerType == Listener::eNativeListener) {
+        // A Firefox 52 listener (JS through XPConnect) registered via an
+        // adapter: report its JS object as 52 did for wrapped JS listeners.
+        nsCOMPtr<nsIDOMEventListener153> native =
+            listener.mListener.GetXPCOMCallback();
+        RefPtr<EventListener52Adapter> adapter = do_QueryObject(native);
+        nsCOMPtr<nsIXPConnectWrappedJS> wrappedJS;
+        if (adapter) {
+          wrappedJS = do_QueryInterface(adapter->Listener52());
+        }
+        if (wrappedJS) {
+          callback = wrappedJS->GetJSObject();
+          callbackGlobal = wrappedJS->GetJSObjectGlobal();
+          if (!callbackGlobal) {
+            callback = nullptr;
+          }
         }
       }
 

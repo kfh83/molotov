@@ -329,9 +329,11 @@ function eventMatchesKey(aEvent, aKey) {
 // NOTE: Keep this in sync with _gatherTextUnder in
 // browser/actors/ContextMenuChild.sys.mjs
 function gatherTextUnder(root) {
-  const encoder = Cu.createDocumentEncoder("text/plain");
-  encoder.init(root.ownerDocument, "text/plain", 0);
-  encoder.setContainerNode(root);
+  const encoder = Cu.createDocumentEncoder("text/plain").QueryInterface(
+    Ci.nsIDocumentEncoder153
+  );
+  encoder.init153(root.ownerDocument, "text/plain", 0);
+  encoder.setContainerNode153(root);
   return encoder.encodeToString().trim();
 }
 

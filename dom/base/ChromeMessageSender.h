@@ -27,7 +27,7 @@ class ChromeMessageSender final : public MessageSender {
                        bool aRunInGlobalScope, mozilla::ErrorResult& aError) {
     LoadScript(aUrl, aAllowDelayedLoad, aRunInGlobalScope, aError);
   }
-  void RemoveDelayedFrameScript(const nsAString& aURL) {
+  void RemoveDelayedFrameScript153(const nsAString& aURL) {
     RemoveDelayedScript(aURL);
   }
   using nsFrameMessageManager::GetDelayedFrameScripts;

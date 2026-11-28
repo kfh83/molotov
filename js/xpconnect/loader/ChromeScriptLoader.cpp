@@ -365,7 +365,7 @@ nsresult AsyncScriptCompiler::Start(
   rv = NS_NewChannel(
       getter_AddRefs(channel), uri, aPrincipal,
       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-      nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT);
+      nsIContentPolicy153::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // allow deprecated HTTP request from SystemPrincipal

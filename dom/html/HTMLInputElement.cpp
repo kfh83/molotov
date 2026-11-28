@@ -1064,7 +1064,8 @@ nsresult UploadLastDir::FetchDirectoryAndDisplayPicker(
   nsIURI* docURI = aDoc->GetDocumentURI();
   MOZ_ASSERT(docURI, "docURI is null");
 
-  nsCOMPtr<nsILoadContext> loadContext = aDoc->GetLoadContext();
+  nsCOMPtr<nsILoadContext> loadContext =
+      do_QueryInterface(aDoc->GetLoadContext());
   nsCOMPtr<nsIContentPrefCallback2> prefCallback =
       new UploadLastDir::ContentPrefCallback(aFilePicker, aFpCallback);
 
@@ -1115,7 +1116,8 @@ nsresult UploadLastDir::StoreLastUsedDirectory(Document* aDoc, nsIFile* aDir) {
   // Use the document's current load context to ensure that the content pref
   // service doesn't persistently store this directory for this domain if the
   // user is using private browsing:
-  nsCOMPtr<nsILoadContext> loadContext = aDoc->GetLoadContext();
+  nsCOMPtr<nsILoadContext> loadContext =
+      do_QueryInterface(aDoc->GetLoadContext());
   return contentPrefService->Set(spec, CPS_PREF_NAME, prefValue, loadContext,
                                  nullptr);
 }
@@ -1271,11 +1273,15 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN_INHERITED(HTMLInputElement,
   // XXX should unlink more?
 NS_IMPL_CYCLE_COLLECTION_UNLINK_END
 
-NS_IMPL_ISUPPORTS_CYCLE_COLLECTION_INHERITED(HTMLInputElement,
-                                             TextControlElement,
-                                             imgINotificationObserver,
-                                             nsIImageLoadingContent,
-                                             nsIConstraintValidation)
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(HTMLInputElement)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver,
+                                   nsIImageLoadingContent)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent153)
+  NS_INTERFACE_MAP_ENTRY(nsIConstraintValidation)
+NS_INTERFACE_MAP_END_INHERITING(TextControlElement)
+NS_IMPL_ADDREF_INHERITED(HTMLInputElement, TextControlElement)
+NS_IMPL_RELEASE_INHERITED(HTMLInputElement, TextControlElement)
 
 // nsINode
 
@@ -2612,7 +2618,7 @@ TextEditor* HTMLInputElement::GetExtantTextEditor() const {
   return state->GetExtantTextEditor();
 }
 
-nsISelectionController* HTMLInputElement::GetSelectionController() {
+nsISelectionController153* HTMLInputElement::GetSelectionController() {
   TextControlState* state = GetEditorState();
   if (state) {
     return state->GetSelectionController();
@@ -3281,7 +3287,7 @@ void HTMLInputElement::Select() {
     }
 
     if (RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager()) {
-      fm->SetFocus(this, nsIFocusManager::FLAG_NOSCROLL);
+      fm->SetFocus(this, nsIFocusManager153::FLAG_NOSCROLL);
     }
   }
 
@@ -7616,7 +7622,7 @@ void HTMLInputElement::MaybeFireInputPasswordRemoved() {
   // from the DOM tree, not when it is released (ex, tab is closed). So don't
   // fire an event when the password input field doesn't have a docshell.
   Document* doc = GetComposedDoc();
-  nsIDocShell* container = doc ? doc->GetDocShell() : nullptr;
+  nsIDocShell153* container = doc ? doc->GetDocShell() : nullptr;
   if (!container) {
     return;
   }

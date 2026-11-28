@@ -363,6 +363,7 @@
 #include "nsICookieService.h"
 #include "nsIDNSService.h"
 #include "nsIDOMDocument.h"
+#include "nsIDOMEventTarget.h"
 #include "nsIDOMXULCommandDispatcher.h"
 #include "nsIDocShell.h"
 #include "nsIDocShellTreeItem.h"
@@ -1079,7 +1080,7 @@ nsresult ExternalResourceMap::PendingLoad::SetupViewer(
       new LoadgroupCallbacks(callbacks);
   newLoadGroup->SetNotificationCallbacks(newCallbacks);
 
-  nsCOMPtr<nsIDocumentLoaderFactory> docLoaderFactory =
+  nsCOMPtr<nsIDocumentLoaderFactory153> docLoaderFactory =
       nsContentUtils::FindInternalDocumentViewer(type);
   NS_ENSURE_TRUE(docLoaderFactory, NS_ERROR_NOT_AVAILABLE);
 
@@ -1151,7 +1152,7 @@ nsresult ExternalResourceMap::PendingLoad::StartLoad(
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), aURI, aRequestingNode,
                      nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
-                     nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE,
+                     nsIContentPolicy153::TYPE_INTERNAL_EXTERNAL_RESOURCE,
                      nullptr,  // aPerformanceStorage
                      loadGroup);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -1193,7 +1194,7 @@ NS_IMPL_ISUPPORTS(ExternalResourceMap::LoadgroupCallbacks,
 #define IMPL_SHIM(_i) \
   NS_IMPL_ISUPPORTS(ExternalResourceMap::LoadgroupCallbacks::_i##Shim, _i)
 
-IMPL_SHIM(nsILoadContext)
+IMPL_SHIM(nsILoadContext153)
 IMPL_SHIM(nsIProgressEventSink153)
 IMPL_SHIM(nsIChannelEventSink)
 
@@ -1224,7 +1225,7 @@ ExternalResourceMap::LoadgroupCallbacks::GetInterface(const nsIID& aIID,
 
   *aSink = nullptr;
 
-  TRY_SHIM(nsILoadContext);
+  TRY_SHIM(nsILoadContext153);
   TRY_SHIM(nsIProgressEventSink153);
   TRY_SHIM(nsIChannelEventSink);
 
@@ -1943,7 +1944,7 @@ void Document::ReportPageLoadEvent() {
     return;
   }
 
-  nsIDocShell* docshell = window->GetDocShell();
+  nsIDocShell153* docshell = window->GetDocShell();
   if (!docshell) {
     return;
   }
@@ -2055,7 +2056,7 @@ void Document::ReportPageLoadEvent() {
   nsresult rv = NS_OK;
   if (tldService) {
     if (mReferrerInfo &&
-        (docshell->GetLoadType() & nsIDocShell::LOAD_CMD_NORMAL)) {
+        (docshell->GetLoadType() & nsIDocShell153::LOAD_CMD_NORMAL)) {
       nsAutoCString currentBaseDomain, referrerBaseDomain;
       nsCOMPtr<nsIURI> referrerURI = mReferrerInfo->GetComputedReferrer();
       if (referrerURI) {
@@ -2441,6 +2442,7 @@ NS_INTERFACE_TABLE_HEAD(Document)
   NS_INTERFACE_TABLE_END
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(Document)
   NS_INTERFACE_MAP_ENTRY_NSIDOMNODE_FROM_NSINODE
+  NS_INTERFACE_MAP_ENTRY_NSIDOMEVENTTARGET_FROM_EVENTTARGET
   // Firefox 52's nsIDOMDocument, member-less for now like nsIDOMNode.
   if (aIID.Equals(NS_GET_IID(nsIDOMDocument)))
     foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
@@ -2966,7 +2968,7 @@ void Document::ResetToURI(nsIURI* aURI, nsILoadGroup* aLoadGroup,
     nsCOMPtr<nsIInterfaceRequestor> callbacks;
     aLoadGroup->GetNotificationCallbacks(getter_AddRefs(callbacks));
     if (callbacks) {
-      nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(callbacks);
+      nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(callbacks);
       if (loadContext) {
         // This is asserting that if we previously set mIsInPrivateBrowsing
         // to true from the channel in Document::Reset, that the loadContext
@@ -3016,7 +3018,7 @@ void Document::ResetToURI(nsIURI* aURI, nsILoadGroup* aLoadGroup,
     nsIScriptSecurityManager* securityManager =
         nsContentUtils::GetSecurityManager();
     if (securityManager) {
-      nsCOMPtr<nsILoadContext> loadContext(mDocumentContainer);
+      nsCOMPtr<nsILoadContext153> loadContext(mDocumentContainer);
 
       if (!loadContext && aLoadGroup) {
         nsCOMPtr<nsIInterfaceRequestor> cbs;
@@ -3327,7 +3329,7 @@ void Document::SetCompatibilityMode(nsCompatibility aMode) {
   mViewportType = Unknown;
 }
 
-static void WarnIfSandboxIneffective(nsIDocShell* aDocShell,
+static void WarnIfSandboxIneffective(nsIDocShell153* aDocShell,
                                      uint32_t aSandboxFlags,
                                      nsIChannel* aChannel) {
   // If the document permits allow-top-navigation and
@@ -3364,7 +3366,7 @@ static void WarnIfSandboxIneffective(nsIDocShell* aDocShell,
       return;
     }
 
-    nsCOMPtr<nsIDocShell> parentDocShell = parentBC->GetDocShell();
+    nsCOMPtr<nsIDocShell153> parentDocShell = parentBC->GetDocShell();
     MOZ_ASSERT(parentDocShell);
 
     nsCOMPtr<nsIChannel> parentChannel;
@@ -3533,7 +3535,7 @@ nsresult Document::StartDocumentLoad(const char* aCommand, nsIChannel* aChannel,
   // If this document is being loaded by a docshell, copy its sandbox flags
   // to the document, and store the fullscreen enabled flag. These are
   // immutable after being set here.
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aContainer);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aContainer);
 
   // If this is an error page, don't inherit sandbox flags
   nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
@@ -4846,7 +4848,7 @@ nsCommandManager* Document::GetMidasCommandManager() {
     return nullptr;
   }
 
-  nsIDocShell* docshell = window->GetDocShell();
+  nsIDocShell153* docshell = window->GetDocShell();
   if (!docshell) {
     return nullptr;
   }
@@ -5767,7 +5769,7 @@ bool Document::ExecCommand(const nsAString& aHTMLCommandName, bool aShowUI,
     //     this and this seems that it's not good behavior from point of view
     //     of security.  We should treat this issue in another bug.
     if (commandData.IsCutOrCopyCommand()) {
-      nsCOMPtr<nsIDocShell> docShell(mDocumentContainer);
+      nsCOMPtr<nsIDocShell153> docShell(mDocumentContainer);
       if (!docShell) {
         return false;
       }
@@ -6246,7 +6248,7 @@ nsresult Document::TurnEditingOff() {
     return NS_ERROR_FAILURE;
   }
 
-  nsIDocShell* docshell = GetDocShell();
+  nsIDocShell153* docshell = GetDocShell();
   if (!docshell || docshell->IsBeingDestroyed()) {
     return NS_ERROR_FAILURE;
   }
@@ -6278,7 +6280,7 @@ HTMLEditor* Document::GetHTMLEditor() const {
     return nullptr;
   }
 
-  nsIDocShell* docshell = window->GetDocShell();
+  nsIDocShell153* docshell = window->GetDocShell();
   if (!docshell) {
     return nullptr;
   }
@@ -6357,7 +6359,7 @@ nsresult Document::EditingStateChanged() {
     return NS_ERROR_FAILURE;
   }
 
-  nsIDocShell* docshell = GetDocShell();
+  nsIDocShell153* docshell = GetDocShell();
   if (!docshell || docshell->IsBeingDestroyed()) {
     return NS_ERROR_FAILURE;
   }
@@ -7530,7 +7532,7 @@ already_AddRefed<PresShell> Document::CreatePresShell(
       MediaFeatureChangePropagation::JustThisDocument);
 
   // Make sure to never paint if we belong to an invisible DocShell.
-  nsCOMPtr<nsIDocShell> docShell(mDocumentContainer);
+  nsCOMPtr<nsIDocShell153> docShell(mDocumentContainer);
   if (docShell && docShell->IsInvisible()) {
     presShell->SetNeverPainting(true);
   }
@@ -8263,7 +8265,7 @@ void Document::SetContainer(nsDocShell* aContainer) {
 }
 
 nsISupports* Document::GetContainer() const {
-  return static_cast<nsIDocShell*>(mDocumentContainer);
+  return static_cast<nsIDocShell153*>(mDocumentContainer);
 }
 
 void Document::SetScriptGlobalObject(
@@ -8342,10 +8344,10 @@ void Document::SetScriptGlobalObject(
     mHasHadDefaultView = true;
 
     if (mAllowDNSPrefetch) {
-      nsCOMPtr<nsIDocShell> docShell(mDocumentContainer);
+      nsCOMPtr<nsIDocShell153> docShell(mDocumentContainer);
       if (docShell) {
 #ifdef DEBUG
-        nsCOMPtr<nsIWebNavigation> webNav =
+        nsCOMPtr<nsIWebNavigation153> webNav =
             do_GetInterface(aScriptGlobalObject);
         NS_ASSERTION(SameCOMIdentity(webNav, docShell),
                      "Unexpected container or script global?");
@@ -8474,7 +8476,7 @@ nsPIDOMWindowOuter* Document::GetWindowInternal() const {
   nsCOMPtr<nsPIDOMWindowOuter> win;
   if (mRemovedFromDocShell) {
     // The docshell returns the outer window we are done.
-    nsCOMPtr<nsIDocShell> kungFuDeathGrip(mDocumentContainer);
+    nsCOMPtr<nsIDocShell153> kungFuDeathGrip(mDocumentContainer);
     if (kungFuDeathGrip) {
       win = kungFuDeathGrip->GetWindow();
     }
@@ -10089,7 +10091,7 @@ void Document::MaybeInitializeFinalizeFrameLoaders() {
   }
 }
 
-void Document::TryCancelFrameLoaderInitialization(nsIDocShell* aShell) {
+void Document::TryCancelFrameLoaderInitialization(nsIDocShell153* aShell) {
   uint32_t length = mInitializableFrameLoaders.Length();
   for (uint32_t i = 0; i < length; ++i) {
     if (mInitializableFrameLoaders[i]->GetExistingDocShell() == aShell) {
@@ -10366,7 +10368,7 @@ Document* Document::Open(const Optional<nsAString>& /* unused */,
   // navigation.
   if (shell && IsCurrentActiveDocument()) {
     if (shell->GetIsAttemptingToNavigate()) {
-      shell->Stop(nsIWebNavigation::STOP_NETWORK);
+      shell->Stop(nsIWebNavigation153::STOP_NETWORK);
 
       // The Stop call may have cancelled the onload blocker request or
       // prevented it from getting added, so we need to make sure it gets added
@@ -12349,7 +12351,7 @@ void Document::RemovedFromDocShell() {
     child->SaveSubtreeState();
   }
 
-  nsIDocShell* docShell = GetDocShell();
+  nsIDocShell153* docShell = GetDocShell();
   if (docShell) {
     docShell->SynchronizeLayoutHistoryState();
   }
@@ -12361,7 +12363,7 @@ already_AddRefed<nsILayoutHistoryState> Document::GetLayoutHistoryState()
   if (!mScriptGlobalObject) {
     state = mLayoutHistoryState;
   } else {
-    nsCOMPtr<nsIDocShell> docShell(mDocumentContainer);
+    nsCOMPtr<nsIDocShell153> docShell(mDocumentContainer);
     if (docShell) {
       docShell->GetLayoutHistoryState(getter_AddRefs(state));
     }
@@ -14234,7 +14236,7 @@ static void CachePrintSelectionRanges(const Document& aSourceDoc,
 }
 
 already_AddRefed<Document> Document::CreateStaticClone(
-    nsIDocShell* aCloneContainer, nsIDocumentViewer* aViewer,
+    nsIDocShell153* aCloneContainer, nsIDocumentViewer* aViewer,
     nsIPrintSettings* aPrintSettings, bool* aOutHasInProcessPrintCallbacks) {
   MOZ_ASSERT(!mCreatingStaticClone);
   MOZ_ASSERT(!GetProperty(nsGkAtoms::adoptedsheetclones));
@@ -16598,11 +16600,11 @@ bool IsInFocusedTab(Document* aDoc) {
   if (XRE_IsParentProcess()) {
     // Keep dom/tests/mochitest/chrome/test_MozDomFullscreen_event.xhtml happy
     // by retaining the old code path for the parent process.
-    nsIDocShell* docshell = aDoc->GetDocShell();
+    nsIDocShell153* docshell = aDoc->GetDocShell();
     if (!docshell) {
       return false;
     }
-    nsCOMPtr<nsIDocShellTreeItem> rootItem;
+    nsCOMPtr<nsIDocShellTreeItem153> rootItem;
     docshell->GetInProcessRootTreeItem(getter_AddRefs(rootItem));
     if (!rootItem) {
       return false;
@@ -16805,11 +16807,11 @@ Document::ElementReadyCheckResult Document::FullscreenElementReadyCheck(
 
 static nsCOMPtr<nsPIDOMWindowOuter> GetRootWindow(Document* aDoc) {
   MOZ_ASSERT(XRE_IsParentProcess());
-  nsIDocShell* docShell = aDoc->GetDocShell();
+  nsIDocShell153* docShell = aDoc->GetDocShell();
   if (!docShell) {
     return nullptr;
   }
-  nsCOMPtr<nsIDocShellTreeItem> rootItem;
+  nsCOMPtr<nsIDocShellTreeItem153> rootItem;
   docShell->GetInProcessRootTreeItem(getter_AddRefs(rootItem));
   return rootItem ? rootItem->GetWindow() : nullptr;
 }
@@ -17587,17 +17589,17 @@ already_AddRefed<XPathResult> Document::Evaluate(
 }
 
 already_AddRefed<nsIAppWindow> Document::GetAppWindowIfToplevelChrome() const {
-  nsCOMPtr<nsIDocShellTreeItem> item = GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> item = GetDocShell();
   if (!item) {
     return nullptr;
   }
-  nsCOMPtr<nsIDocShellTreeOwner> owner;
+  nsCOMPtr<nsIDocShellTreeOwner153> owner;
   item->GetTreeOwner(getter_AddRefs(owner));
   nsCOMPtr<nsIAppWindow> appWin = do_GetInterface(owner);
   if (!appWin) {
     return nullptr;
   }
-  nsCOMPtr<nsIDocShell> appWinShell;
+  nsCOMPtr<nsIDocShell153> appWinShell;
   appWin->GetDocShell(getter_AddRefs(appWinShell));
   if (!SameCOMIdentity(appWinShell, item)) {
     return nullptr;
@@ -18471,17 +18473,18 @@ XPathEvaluator* Document::XPathEvaluator() {
   return mXPathEvaluator.get();
 }
 
-already_AddRefed<nsIDocumentEncoder> Document::GetCachedEncoder() {
+already_AddRefed<nsIDocumentEncoder153> Document::GetCachedEncoder() {
   return mCachedEncoder.forget();
 }
 
-void Document::SetCachedEncoder(already_AddRefed<nsIDocumentEncoder> aEncoder) {
+void Document::SetCachedEncoder(
+    already_AddRefed<nsIDocumentEncoder153> aEncoder) {
   mCachedEncoder = aEncoder;
 }
 
-nsILoadContext* Document::GetLoadContext() const { return mDocumentContainer; }
+nsILoadContext153* Document::GetLoadContext() const { return mDocumentContainer; }
 
-nsIDocShell* Document::GetDocShell() const { return mDocumentContainer; }
+nsIDocShell153* Document::GetDocShell() const { return mDocumentContainer; }
 
 void Document::SetStateObject(nsIStructuredCloneContainer* scContainer) {
   mStateObjectContainer = scContainer;

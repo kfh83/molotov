@@ -90,6 +90,13 @@ class nsImageLoadingContent : public nsIImageLoadingContent,
   // Web IDL binding methods.
 
   bool LoadingEnabled() const { return mLoadingEnabled; }
+  bool LoadingEnabled153() const { return mLoadingEnabled; }
+  void AddObserver153(imgINotificationObserver* aObserver) {
+    AddObserver(aObserver);
+  }
+  void RemoveObserver153(imgINotificationObserver* aObserver) {
+    RemoveObserver(aObserver);
+  }
   already_AddRefed<imgIRequest> GetRequest(int32_t aRequestType,
                                            mozilla::ErrorResult& aError);
   int32_t GetRequestType(imgIRequest* aRequest, mozilla::ErrorResult& aError);

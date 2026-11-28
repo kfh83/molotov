@@ -2346,7 +2346,9 @@ mozilla::ipc::IPCResult ContentChild::RecvAsyncMessage(
   RefPtr<nsFrameMessageManager> cpm =
       nsFrameMessageManager::GetChildProcessManager();
   if (cpm) {
-    cpm->ReceiveMessage(cpm, nullptr, aMsg, false, aData, nullptr);
+    cpm->ReceiveMessage(
+        NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, cpm.get()), nullptr,
+        aMsg, false, aData, nullptr);
   }
   return IPC_OK();
 }

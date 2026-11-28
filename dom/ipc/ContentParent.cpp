@@ -1179,7 +1179,7 @@ LoadedOriginSet* ContentParent::LoadedOrigins() const {
   return ThreadsafeHandle()->LoadedOrigins();
 }
 
-static nsIDocShell* GetOpenerDocShellHelper(Element* aFrameElement) {
+static nsIDocShell153* GetOpenerDocShellHelper(Element* aFrameElement) {
   // Propagate the private-browsing status of the element's parent
   // docshell to the remote docshell, via the chrome flags.
   MOZ_ASSERT(aFrameElement);
@@ -1188,7 +1188,7 @@ static nsIDocShell* GetOpenerDocShellHelper(Element* aFrameElement) {
     NS_WARNING("Remote frame has no window");
     return nullptr;
   }
-  nsIDocShell* docShell = win->GetDocShell();
+  nsIDocShell153* docShell = win->GetDocShell();
   if (!docShell) {
     NS_WARNING("Remote frame has no docshell");
     return nullptr;
@@ -1406,7 +1406,7 @@ already_AddRefed<RemoteBrowser> ContentParent::CreateBrowser(
 
   TabId tabId(nsContentUtils::GenerateTabId());
 
-  nsIDocShell* docShell = GetOpenerDocShellHelper(aFrameElement);
+  nsIDocShell153* docShell = GetOpenerDocShellHelper(aFrameElement);
   TabId openerTabId;
   if (docShell) {
     openerTabId = BrowserParent::GetTabIdFrom(docShell);
@@ -1437,7 +1437,7 @@ already_AddRefed<RemoteBrowser> ContentParent::CreateBrowser(
   // process for this BrowsingContextGroup.
   aBrowsingContext->Group()->EnsureHostProcess(constructorSender.get());
 
-  nsCOMPtr<nsIDocShellTreeOwner> treeOwner;
+  nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   docShell->GetTreeOwner(getter_AddRefs(treeOwner));
   if (!treeOwner) {
     return nullptr;
@@ -1450,7 +1450,7 @@ already_AddRefed<RemoteBrowser> ContentParent::CreateBrowser(
   uint32_t chromeFlags = 0;
   wbc->GetChromeFlags(&chromeFlags);
 
-  nsCOMPtr<nsILoadContext> loadContext = do_QueryInterface(docShell);
+  nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(docShell);
   if (loadContext && loadContext->UsePrivateBrowsing()) {
     chromeFlags |= nsIWebBrowserChrome::CHROME_PRIVATE_WINDOW;
   }
@@ -3673,6 +3673,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(ContentParent)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsIDOMGeoPositionCallback)
   NS_INTERFACE_MAP_ENTRY(nsIDOMGeoPositionErrorCallback)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMGeoPositionErrorCallback153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncShutdownBlocker)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMProcessParent)
@@ -4121,6 +4122,11 @@ ContentParent::GetInterface(const nsIID& aIID, void** aResult) {
     mm.forget(aResult);
     return NS_OK;
   }
+  if (aIID.Equals(NS_GET_IID(nsIMessageSender153))) {
+    nsCOMPtr<nsIMessageSender153> mm = GetMessageManager();
+    mm.forget(aResult);
+    return NS_OK;
+  }
 
   return NS_NOINTERFACE;
 }
@@ -4321,7 +4327,7 @@ mozilla::ipc::IPCResult ContentParent::RecvConstructPopupBrowser(
 
     // We must ensure that the private browsing and remoteness flags
     // match those of the opener.
-    nsCOMPtr<nsILoadContext> loadContext = opener->GetLoadContext();
+    nsCOMPtr<nsILoadContext153> loadContext = opener->GetLoadContext();
     if (!loadContext) {
       return IPC_FAIL(this, "Missing Opener LoadContext");
     }
@@ -4813,7 +4819,7 @@ mozilla::ipc::IPCResult ContentParent::RecvLoadURIExternal(
     return PrincipalValidationIpcFail(aRedirectPrincipal, this, __func__);
   }
 
-  nsCOMPtr<nsIExternalProtocolService> extProtService(
+  nsCOMPtr<nsIExternalProtocolService153> extProtService(
       do_GetService(NS_EXTERNALPROTOCOLSERVICE_CONTRACTID));
   if (!extProtService) {
     return IPC_OK();
@@ -4862,7 +4868,9 @@ mozilla::ipc::IPCResult ContentParent::RecvSyncMessage(
 
   RefPtr<nsFrameMessageManager> ppm = mMessageManager;
   if (ppm) {
-    ppm->ReceiveMessage(ppm, nullptr, aMsg, true, aData, aRetvals);
+    ppm->ReceiveMessage(
+        NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, ppm.get()), nullptr,
+        aMsg, true, aData, aRetvals);
   }
   return IPC_OK();
 }
@@ -4875,7 +4883,9 @@ mozilla::ipc::IPCResult ContentParent::RecvAsyncMessage(
 
   RefPtr<nsFrameMessageManager> ppm = mMessageManager;
   if (ppm) {
-    ppm->ReceiveMessage(ppm, nullptr, aMsg, false, aData, nullptr);
+    ppm->ReceiveMessage(
+        NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, ppm.get()), nullptr,
+        aMsg, false, aData, nullptr);
   }
   return IPC_OK();
 }
@@ -4933,6 +4943,15 @@ ContentParent::HandleEvent(nsIDOMGeoPosition* postion) {
 NS_IMETHODIMP
 ContentParent::HandleEvent(GeolocationPositionError* positionError) {
   (void)SendGeolocationError(positionError->Code());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ContentParent::HandleEvent(nsIDOMGeoPositionError* positionError) {
+  int16_t errorCode;
+  nsresult rv = positionError->GetCode(&errorCode);
+  NS_ENSURE_SUCCESS(rv, rv);
+  (void)SendGeolocationError(errorCode);
   return NS_OK;
 }
 
@@ -5039,7 +5058,8 @@ mozilla::ipc::IPCResult ContentParent::RecvScriptErrorInternal(
 
   msg->SetIsForwardedFromContentProcess(true);
 
-  consoleService->LogMessageWithMode(msg, nsIConsoleService153::SuppressLog);
+  consoleService->LogMessageWithMode(static_cast<nsIScriptError*>(msg.get()),
+                                     nsIConsoleService153::SuppressLog);
   return IPC_OK();
 }
 
@@ -5406,7 +5426,7 @@ mozilla::ipc::IPCResult ContentParent::CommonCreateWindow(
     }
   }
 
-  nsCOMPtr<nsIBrowserDOMWindow> browserDOMWin;
+  nsCOMPtr<nsIBrowserDOMWindow153> browserDOMWin;
   if (topParent) {
     browserDOMWin = topParent->GetBrowserDOMWindow();
   }
@@ -5436,11 +5456,11 @@ mozilla::ipc::IPCResult ContentParent::CommonCreateWindow(
   aOpenLocation = nsWindowWatcher::GetWindowOpenLocation(
       outerWin, aChromeFlags, aModifiers, aCalledFromJS, aForPrinting);
 
-  MOZ_ASSERT(aOpenLocation == nsIBrowserDOMWindow::OPEN_NEWTAB ||
-             aOpenLocation == nsIBrowserDOMWindow::OPEN_NEWTAB_BACKGROUND ||
-             aOpenLocation == nsIBrowserDOMWindow::OPEN_NEWTAB_FOREGROUND ||
-             aOpenLocation == nsIBrowserDOMWindow::OPEN_NEWWINDOW ||
-             aOpenLocation == nsIBrowserDOMWindow::OPEN_PRINT_BROWSER);
+  MOZ_ASSERT(aOpenLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB ||
+             aOpenLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB_BACKGROUND ||
+             aOpenLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB_FOREGROUND ||
+             aOpenLocation == nsIBrowserDOMWindow153::OPEN_NEWWINDOW ||
+             aOpenLocation == nsIBrowserDOMWindow153::OPEN_PRINT_BROWSER);
 
   if (NS_WARN_IF(!browserDOMWin)) {
 #ifdef MOZ_GECKOVIEW
@@ -5449,17 +5469,17 @@ mozilla::ipc::IPCResult ContentParent::CommonCreateWindow(
     return IPC_OK();
 #else
     // Opening in the same window or headless requires an nsIBrowserDOMWindow.
-    aOpenLocation = nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+    aOpenLocation = nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
 #endif
   }
 
-  if (aOpenLocation == nsIBrowserDOMWindow::OPEN_NEWTAB ||
-      aOpenLocation == nsIBrowserDOMWindow::OPEN_NEWTAB_BACKGROUND ||
-      aOpenLocation == nsIBrowserDOMWindow::OPEN_NEWTAB_FOREGROUND ||
-      aOpenLocation == nsIBrowserDOMWindow::OPEN_PRINT_BROWSER) {
+  if (aOpenLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB ||
+      aOpenLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB_BACKGROUND ||
+      aOpenLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB_FOREGROUND ||
+      aOpenLocation == nsIBrowserDOMWindow153::OPEN_PRINT_BROWSER) {
     RefPtr<Element> openerElement = do_QueryObject(frame);
 
-    nsCOMPtr<nsIOpenURIInFrameParams> params =
+    nsCOMPtr<nsIOpenURIInFrameParams153> params =
         new nsOpenURIInFrameParams(openInfo, openerElement);
     params->SetReferrerInfo(aReferrerInfo);
     MOZ_ASSERT(aTriggeringPrincipal, "need a valid triggeringPrincipal");
@@ -5469,7 +5489,7 @@ mozilla::ipc::IPCResult ContentParent::CommonCreateWindow(
     RefPtr<Element> el;
 
     aResult = browserDOMWin->CreateContentWindowInFrame(
-        aURIToLoad, params, aOpenLocation, nsIBrowserDOMWindow::OPEN_NEW,
+        aURIToLoad, params, aOpenLocation, nsIBrowserDOMWindow153::OPEN_NEW,
         VoidString(), getter_AddRefs(el));
     RefPtr<nsFrameLoaderOwner> frameLoaderOwner = do_QueryObject(el);
     if (NS_SUCCEEDED(aResult) && frameLoaderOwner) {
@@ -5486,14 +5506,14 @@ mozilla::ipc::IPCResult ContentParent::CommonCreateWindow(
     } else if (NS_SUCCEEDED(aResult) && !frameLoaderOwner) {
       // Fall through to the normal window opening code path when there is no
       // window which we can open a new tab in.
-      aOpenLocation = nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+      aOpenLocation = nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
     } else {
       *aWindowIsNew = false;
     }
 
     // If we didn't retarget our window open into a new window, we should return
     // now.
-    if (aOpenLocation != nsIBrowserDOMWindow::OPEN_NEWWINDOW) {
+    if (aOpenLocation != nsIBrowserDOMWindow153::OPEN_NEWWINDOW) {
       return IPC_OK();
     }
   }
@@ -5650,7 +5670,7 @@ mozilla::ipc::IPCResult ContentParent::RecvCreateWindow(
   BrowserParent::AutoUseNewTab aunt(newTab);
 
   nsCOMPtr<nsIRemoteTab> newRemoteTab;
-  int32_t openLocation = nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+  int32_t openLocation = nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
   mozilla::ipc::IPCResult ipcResult = CommonCreateWindow(
       aThisTab, *parent, newBCOpenerId != 0, aChromeFlags, aCalledFromJS,
       aForPrinting, aForWindowDotPrint, aIsTopLevelCreatedByWebContent,
@@ -5672,9 +5692,9 @@ mozilla::ipc::IPCResult ContentParent::RecvCreateWindow(
   // This used to happen in the child - there may now be a better place to
   // do this work.
   MOZ_ALWAYS_SUCCEEDS(newBC->SetHasSiblings(
-      openLocation == nsIBrowserDOMWindow::OPEN_NEWTAB ||
-      openLocation == nsIBrowserDOMWindow::OPEN_NEWTAB_BACKGROUND ||
-      openLocation == nsIBrowserDOMWindow::OPEN_NEWTAB_FOREGROUND));
+      openLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB ||
+      openLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB_BACKGROUND ||
+      openLocation == nsIBrowserDOMWindow153::OPEN_NEWTAB_FOREGROUND));
 
   newTab->SwapFrameScriptsFrom(cwi.frameScripts());
   newTab->MaybeShowFrame();
@@ -7774,7 +7794,7 @@ mozilla::ipc::IPCResult ContentParent::RecvRemoveFromBFCache(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsISHistory> shistory = frameLoader->GetMaybePendingBrowsingContext()
+  nsCOMPtr<nsISHistory153> shistory = frameLoader->GetMaybePendingBrowsingContext()
                                        ->Canonical()
                                        ->GetSessionHistory();
   if (!shistory) {
@@ -7783,7 +7803,7 @@ mozilla::ipc::IPCResult ContentParent::RecvRemoveFromBFCache(
 
   uint32_t count = shistory->GetCount();
   for (uint32_t i = 0; i < count; ++i) {
-    nsCOMPtr<nsISHEntry> entry;
+    nsCOMPtr<nsISHEntry153> entry;
     shistory->GetEntryAtIndex(i, getter_AddRefs(entry));
     RefPtr she = entry->GetAsSessionHistoryEntry();
     if (RefPtr<nsFrameLoader> frameLoader = she->GetFrameLoader()) {
@@ -7866,7 +7886,7 @@ mozilla::ipc::IPCResult ContentParent::RecvHistoryReload(
       return IPC_OK();
     }
 
-    nsCOMPtr<nsISHistory> shistory = canonical->GetSessionHistory();
+    nsCOMPtr<nsISHistory153> shistory = canonical->GetSessionHistory();
     if (shistory) {
       shistory->Reload(aReloadFlags);
     }

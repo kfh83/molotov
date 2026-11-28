@@ -601,6 +601,26 @@ NS_IMPL_CYCLE_COLLECTION_WEAK_PTR_INHERITED(nsDocShell, nsDocLoader,
 NS_IMPL_ADDREF_INHERITED(nsDocShell, nsDocLoader)
 NS_IMPL_RELEASE_INHERITED(nsDocShell, nsDocLoader)
 
+// Script sees both declarations of the docshell interfaces. Where a member
+// name is shared, the first interface listed answers it: 52's nsIDocShell and
+// nsIDocShellTreeItem (writable charset and itemType), 153's
+// nsIWebNavigation (goBack/goForward/gotoIndex with their optional
+// arguments).
+#define NS_DOCSHELL_CLASSINFO_CID                  \
+  {0xac82ff5c,                                     \
+   0x0be4,                                         \
+   0x4d23,                                         \
+   {0x8b, 0x55, 0xd2, 0x19, 0xf6, 0x55, 0xc2, 0x03}}
+NS_IMPL_CLASSINFO(nsDocShell, nullptr, 0, NS_DOCSHELL_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsDocShell, nsIDocShell, nsIDocShell153,
+                            nsIDocShellTreeItem, nsIDocShellTreeItem153,
+                            nsIWebNavigation153, nsIWebNavigation,
+                            nsILoadContext153, nsILoadContext,
+                            nsIRefreshURI153, nsIRefreshURI,
+                            nsIWebPageDescriptor153, nsIWebPageDescriptor,
+                            nsIWebProgress153, nsIWebProgressListener153,
+                            nsIInterfaceRequestor)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
   NS_INTERFACE_MAP_ENTRY(nsIDocShell153)
   NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem153)
@@ -608,6 +628,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
   NS_INTERFACE_MAP_ENTRY(nsIRefreshURI153)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIWebPageDescriptor153)
   NS_INTERFACE_MAP_ENTRY(nsIAuthPromptProvider)
@@ -637,7 +658,9 @@ nsDocShell::GetInterface(const nsIID& aIID, void** aSink) {
     NS_ENSURE_SUCCESS(EnsureCommandHandler(), NS_ERROR_FAILURE);
     *aSink = static_cast<nsICommandManager*>(mCommandManager.get());
   } else if (aIID.Equals(NS_GET_IID(nsIURIContentListener))) {
-    *aSink = mContentListener;
+    *aSink = static_cast<nsIURIContentListener*>(mContentListener.get());
+  } else if (aIID.Equals(NS_GET_IID(nsIURIContentListener153))) {
+    *aSink = static_cast<nsIURIContentListener153*>(mContentListener.get());
   } else if ((aIID.Equals(NS_GET_IID(nsIScriptGlobalObject)) ||
               aIID.Equals(NS_GET_IID(nsIGlobalObject)) ||
               aIID.Equals(NS_GET_IID(nsPIDOMWindowOuter)) ||
@@ -1549,7 +1572,7 @@ nsDocShell::SetCurrentURIForSessionStore(nsIURI* aURI) {
                 /* aIsInitialAboutBlank */
                 false,
                 /* aLocationFlags */
-                nsIWebProgressListener::LOCATION_CHANGE_SESSION_STORE);
+                nsIWebProgressListener153::LOCATION_CHANGE_SESSION_STORE);
   return NS_OK;
 }
 
@@ -2733,7 +2756,7 @@ nsDocShell::SetTreeOwner(nsIDocShellTreeOwner153* aTreeOwner) {
 
       if (newListener) {
         webProgress->AddProgressListener(newListener,
-                                         nsIWebProgress::NOTIFY_ALL);
+                                         nsIWebProgress153::NOTIFY_ALL);
       }
     }
   }
@@ -5810,7 +5833,7 @@ already_AddRefed<nsIWebProgressListener> nsDocShell::BCWebProgressListener() {
       mBCWebProgressStatusFilter = MakeRefPtr<nsBrowserStatusFilter>(
           /* aDisableStateChangeFilters */ true);
       mBCWebProgressStatusFilter->AddProgressListener(
-          innerListener, nsIWebProgress::NOTIFY_ALL);
+          innerListener, nsIWebProgress153::NOTIFY_ALL);
     }
   }
 
@@ -7615,7 +7638,7 @@ nsresult nsDocShell::PerformRetargeting(nsDocShellLoadState* aLoadState) {
         if (shouldLoad == nsIContentPolicy::REJECT_TYPE) {
           return NS_ERROR_CONTENT_BLOCKED_SHOW_ALT;
         }
-        if (shouldLoad == nsIContentPolicy::REJECT_POLICY) {
+        if (shouldLoad == nsIContentPolicy153::REJECT_POLICY) {
           return NS_ERROR_BLOCKED_BY_POLICY;
         }
       }
@@ -10123,6 +10146,18 @@ nsresult nsDocShell::DoURILoad(nsDocShellLoadState* aLoadState,
                  mBrowsingContext, aLoadState, loadInfo, this, this,
                  GetOriginAttributes(), loadFlags, cacheKey, rv,
                  getter_AddRefs(channel))) {
+    if (rv == NS_ERROR_UNKNOWN_PROTOCOL && mContentListener) {
+      // This is a uri with a protocol scheme we don't know how
+      // to handle.  Embedders might still be interested in
+      // handling the load, though, so we fire a notification
+      // before throwing the load away.
+      bool abort = false;
+      nsresult rv2 = mContentListener->OnStartURIOpen(uri, &abort);
+      if (NS_SUCCEEDED(rv2) && abort) {
+        // Hey, they're handling the load for us!  How convenient!
+        return NS_OK;
+      }
+    }
     return rv;
   }
 
@@ -10435,7 +10470,7 @@ static nsresult AppendSegmentToString(nsIInputStream* aIn, void* aClosure,
   }
 
   if (!aIsDocumentLoad) {
-    openFlags |= nsIURILoader::IS_OBJECT_EMBED;
+    openFlags |= nsIURILoader153::IS_OBJECT_EMBED;
 
     // Unless the pref is set, object/embed loads always specify DONT_RETARGET.
     // See bug 1868001 for details.
@@ -10535,7 +10570,7 @@ nsresult nsDocShell::OpenRedirectedChannel(nsDocShellLoadState* aLoadState) {
   uint32_t documentOpenInfoFlags = nsIURILoader::DONT_RETARGET;
   if (loadInfo->GetExternalContentPolicyType() ==
       ExtContentPolicy::TYPE_OBJECT) {
-    documentOpenInfoFlags |= nsIURILoader::IS_OBJECT_EMBED;
+    documentOpenInfoFlags |= nsIURILoader153::IS_OBJECT_EMBED;
   }
 
   RefPtr loader =

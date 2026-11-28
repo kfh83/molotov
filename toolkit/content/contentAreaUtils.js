@@ -561,7 +561,8 @@ function internalPersist(persistArgs) {
       persistArgs.sourcePostData,
       null,
       targetFileURL,
-      persistArgs.contentPolicyType || Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+      persistArgs.contentPolicyType ||
+        Ci.nsIContentPolicy153.TYPE_SAVEAS_DOWNLOAD,
       persistArgs.isPrivate
     );
   }
@@ -1247,7 +1248,8 @@ function openURL(aURL) {
         "nsISupportsWeakReference",
       ]),
     };
-    loadgroup.QueryInterface(Ci.nsILoadGroup153).groupObserver153 = loadListener;
+    loadgroup.QueryInterface(Ci.nsILoadGroup153).groupObserver153 =
+      loadListener;
 
     var uriListener = {
       onStartURIOpen() {

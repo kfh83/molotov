@@ -24,6 +24,7 @@
 #include "nsTHashtable.h"
 #include "nsHashKeys.h"
 #include "nsISecureBrowserUI.h"
+#include "nsIDOMWindowUtils.h"
 
 class nsIBrowserDOMWindow153;
 class nsISHistory153;

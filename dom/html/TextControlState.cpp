@@ -340,8 +340,19 @@ class TextInputSelectionController final : public nsSupportsWeakReference,
 NS_IMPL_CYCLE_COLLECTING_ADDREF(TextInputSelectionController)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(TextInputSelectionController)
 NS_INTERFACE_TABLE_HEAD(TextInputSelectionController)
-  NS_INTERFACE_TABLE(TextInputSelectionController, nsISelectionController,
-                     nsISelectionDisplay, nsISupportsWeakReference)
+  NS_INTERFACE_TABLE_BEGIN
+    NS_INTERFACE_TABLE_ENTRY(TextInputSelectionController,
+                             nsISelectionController)
+    NS_INTERFACE_TABLE_ENTRY(TextInputSelectionController,
+                             nsISelectionController153)
+    NS_INTERFACE_TABLE_ENTRY(TextInputSelectionController,
+                             nsISupportsWeakReference)
+    NS_INTERFACE_TABLE_ENTRY_AMBIGUOUS(TextInputSelectionController,
+                                       nsISelectionDisplay,
+                                       nsISelectionController)
+    NS_INTERFACE_TABLE_ENTRY_AMBIGUOUS(TextInputSelectionController,
+                                       nsISupports, nsISelectionController)
+  NS_INTERFACE_TABLE_END
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(TextInputSelectionController)
 NS_INTERFACE_MAP_END
 

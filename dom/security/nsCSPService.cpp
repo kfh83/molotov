@@ -32,7 +32,8 @@ CSPService::CSPService() = default;
 
 CSPService::~CSPService() = default;
 
-NS_IMPL_ISUPPORTS(CSPService, nsIContentPolicy, nsIChannelEventSink)
+NS_IMPL_ISUPPORTS(CSPService, nsIContentPolicy, nsIContentPolicy153, nsIChannelEventSink)
+NS_IMPL_NSICONTENTPOLICY_52(CSPService)
 
 static bool SubjectToCSP(nsILoadInfo153* aLoadInfo, nsIURI* aURI,
                          nsContentPolicyType aContentType) {
@@ -157,7 +158,9 @@ static bool SubjectToCSP(nsILoadInfo153* aLoadInfo, nsIURI* aURI,
   bool isPreload = nsContentUtils::IsPreloadType(contentType);
 
   if (isPreload) {
-    nsCOMPtr<nsIContentSecurityPolicy> preloadCsp = aLoadInfo->GetPreloadCsp();
+    nsCOMPtr<nsIContentSecurityPolicy153> preloadCsp =
+        do_QueryInterface(
+            nsCOMPtr<nsIContentSecurityPolicy>(aLoadInfo->GetPreloadCsp()).get());
     if (preloadCsp) {
       // obtain the enforcement decision
       rv = preloadCsp->ShouldLoad(
@@ -183,8 +186,8 @@ static bool SubjectToCSP(nsILoadInfo153* aLoadInfo, nsIURI* aURI,
   // document's CSP.
   nsCOMPtr<nsIPolicyContainer> policyContainer =
       aLoadInfo->GetPolicyContainer();
-  nsCOMPtr<nsIContentSecurityPolicy> csp =
-      PolicyContainer::GetCSP(policyContainer);
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
+      do_QueryInterface(PolicyContainer::GetCSP(policyContainer));
 
   if (csp) {
     // Generally aOriginalURI denotes the URI before a redirect and hence
@@ -358,7 +361,9 @@ nsresult CSPService::ConsultCSPForRedirect(nsIURI* aOriginalURI,
 
   // 1) Apply speculative CSP for preloads
   if (isPreload) {
-    nsCOMPtr<nsIContentSecurityPolicy> preloadCsp = aLoadInfo->GetPreloadCsp();
+    nsCOMPtr<nsIContentSecurityPolicy153> preloadCsp =
+        do_QueryInterface(
+            nsCOMPtr<nsIContentSecurityPolicy>(aLoadInfo->GetPreloadCsp()).get());
     if (preloadCsp) {
       // Pass  originalURI to indicate the redirect
       preloadCsp->ShouldLoad(
@@ -381,8 +386,8 @@ nsresult CSPService::ConsultCSPForRedirect(nsIURI* aOriginalURI,
   // 2) Apply actual CSP to all loads
   nsCOMPtr<nsIPolicyContainer> policyContainer =
       aLoadInfo->GetPolicyContainer();
-  nsCOMPtr<nsIContentSecurityPolicy> csp =
-      PolicyContainer::GetCSP(policyContainer);
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
+      do_QueryInterface(PolicyContainer::GetCSP(policyContainer));
   if (csp) {
     // Pass  originalURI to indicate the redirect
     csp->ShouldLoad(policyType,  // load type per nsIContentPolicy (uint32_t)

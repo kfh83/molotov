@@ -129,7 +129,7 @@ static bool IsISO88591(const nsString& aString) {
 
 static nsIScriptGlobalObject* GetGlobalObject(nsIChannel* aChannel) {
   // Get the global object owner from the channel
-  nsCOMPtr<nsIDocShell> docShell;
+  nsCOMPtr<nsIDocShell153> docShell;
   NS_QueryNotificationCallbacks(aChannel, docShell);
   if (!docShell) {
     NS_WARNING("Unable to get a docShell from the channel!");
@@ -171,7 +171,8 @@ static bool AllowedByCSP(nsIContentSecurityPolicy* aCSP,
   bool allowsInlineScript = true;
 
   nsresult rv =
-      aCSP->GetAllowsInline(nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE,
+      nsCOMPtr<nsIContentSecurityPolicy153>(do_QueryInterface(aCSP))
+          ->GetAllowsInline(nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE,
                             true,     // aHasUnsafeHash
                             u""_ns,   // aNonce
                             true,     // aParserCreated
@@ -480,6 +481,7 @@ class nsJSChannel : public nsIChannel,
                     public nsIStreamListener153,
                     public nsIStreamListener,
                     public nsIScriptChannel,
+                    public nsIScriptChannel153,
                     public nsIPropertyBag2 {
  public:
   nsJSChannel();
@@ -491,7 +493,8 @@ class nsJSChannel : public nsIChannel,
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
-  NS_DECL_NSISCRIPTCHANNEL
+  // Every nsIScriptChannel (52) member shares the 153 signature.
+  NS_DECL_NSISCRIPTCHANNEL153
   NS_FORWARD_SAFE_NSIPROPERTYBAG(mPropertyBag)
   NS_FORWARD_SAFE_NSIPROPERTYBAG2(mPropertyBag)
 
@@ -538,7 +541,7 @@ nsJSChannel::nsJSChannel()
       mLoadFlags(LOAD_NORMAL),
       mActualLoadFlags(LOAD_NORMAL),
       mPopupState(mozilla::dom::PopupBlocker::openOverridden),
-      mExecutionPolicy(NO_EXECUTION),
+      mExecutionPolicy(nsIScriptChannel153::NO_EXECUTION),
       mIsAsync(true),
       mIsActive(false),
       mOpenedStreamChannel(false) {}
@@ -547,12 +550,12 @@ nsJSChannel::~nsJSChannel() = default;
 
 nsresult nsJSChannel::StopAll() {
   nsresult rv = NS_ERROR_UNEXPECTED;
-  nsCOMPtr<nsIWebNavigation> webNav;
+  nsCOMPtr<nsIWebNavigation153> webNav;
   NS_QueryNotificationCallbacks(mStreamChannel, webNav);
 
   NS_ASSERTION(webNav, "Can't get nsIWebNavigation from channel!");
   if (webNav) {
-    rv = webNav->Stop(nsIWebNavigation::STOP_ALL);
+    rv = webNav->Stop(nsIWebNavigation153::STOP_ALL);
   }
 
   return rv;
@@ -600,8 +603,8 @@ nsJSChannel::GetIsDocument(bool* aIsDocument) {
 //
 
 NS_IMPL_ISUPPORTS(nsJSChannel, nsIChannel, nsIRequest, nsIRequestObserver153,
-                  nsIStreamListener153, nsIScriptChannel, nsIPropertyBag,
-                  nsIPropertyBag2, nsIChannel153, nsIRequest153,
+                  nsIStreamListener153, nsIScriptChannel, nsIScriptChannel153,
+                  nsIPropertyBag, nsIPropertyBag2, nsIChannel153, nsIRequest153,
                   nsIStreamListener, nsIRequestObserver)
 
 //
@@ -892,7 +895,7 @@ void nsJSChannel::EvaluateScript() {
     // the result. If we go on, we'll blow away the current document. Make
     // sure that's ok. If so, stop all pending network loads.
 
-    nsCOMPtr<nsIDocShell> docShell;
+    nsCOMPtr<nsIDocShell153> docShell;
     NS_QueryNotificationCallbacks(mStreamChannel, docShell);
     if (docShell) {
       nsCOMPtr<nsIDocumentViewer> viewer;
@@ -1211,7 +1214,7 @@ nsJSChannel::OnStopRequest(nsIRequest* aRequest, nsresult aStatus) {
 
 NS_IMETHODIMP
 nsJSChannel::SetExecutionPolicy(uint32_t aPolicy) {
-  NS_ENSURE_ARG(aPolicy <= EXECUTE_NORMAL);
+  NS_ENSURE_ARG(aPolicy <= nsIScriptChannel153::EXECUTE_NORMAL);
 
   mExecutionPolicy = aPolicy;
   return NS_OK;

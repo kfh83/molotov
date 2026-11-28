@@ -158,7 +158,7 @@ NS_IMETHODIMP nsExtProtocolChannel::GetURI(nsIURI** aURI) {
 
 nsresult nsExtProtocolChannel::OpenURL() {
   nsresult rv = NS_ERROR_FAILURE;
-  nsCOMPtr<nsIExternalProtocolService> extProtService(
+  nsCOMPtr<nsIExternalProtocolService153> extProtService(
       do_GetService(NS_EXTERNALPROTOCOLSERVICE_CONTRACTID));
 
   auto cleanup = mozilla::MakeScopeExit([&] {

@@ -33,7 +33,7 @@
 
 class nsExternalAppHandler;
 class nsIMIMEInfo;
-class nsITransfer;
+class nsITransfer153;
 class nsIPrincipal;
 class MaybeCloseWindowHelper;
 
@@ -46,18 +46,28 @@ class MaybeCloseWindowHelper;
  * on a per-OS basis to implement some methods.
  */
 class nsExternalHelperAppService : public nsIExternalHelperAppService,
+                                   public nsIExternalHelperAppService153,
                                    public nsPIExternalAppLauncher,
+                                   public nsPIExternalAppLauncher153,
                                    public nsIExternalProtocolService,
+                                   public nsIExternalProtocolService153,
                                    public nsIMIMEService,
                                    public nsIMIMEService153,
                                    public nsIObserver,
                                    public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIEXTERNALHELPERAPPSERVICE
-  NS_DECL_NSPIEXTERNALAPPLAUNCHER
+  NS_DECL_NSIEXTERNALHELPERAPPSERVICE153
+  NS_DECL_NSPIEXTERNALAPPLAUNCHER153
   NS_DECL_NSIMIMESERVICE153
   NS_DECL_NSIOBSERVER
+
+  // nsIExternalHelperAppService (52): takes a request instead of a channel.
+  NS_IMETHOD DoContent(const nsACString& aMimeContentType,
+                       nsIRequest* aRequest,
+                       nsIInterfaceRequestor* aContentContext, bool aForceSave,
+                       nsIInterfaceRequestor* aWindowContext,
+                       nsIStreamListener** _retval) override;
 
   nsExternalHelperAppService();
 
@@ -78,6 +88,14 @@ class nsExternalHelperAppService : public nsIExternalHelperAppService,
   NS_IMETHOD GetProtocolHandlerInfo(const nsACString& aScheme,
                                     nsIHandlerInfo** aHandlerInfo) override;
 
+  // Declared by both nsIExternalProtocolService twins and implemented by the
+  // per-OS subclasses; redeclared so calls from this class are unambiguous.
+  NS_IMETHOD GetProtocolHandlerInfoFromOS(const nsACString& aProtocolScheme,
+                                          bool* aFound,
+                                          nsIHandlerInfo** _retval) override = 0;
+  NS_IMETHOD GetApplicationDescription(const nsACString& aScheme,
+                                       nsAString& _retval) override = 0;
+
   NS_IMETHOD LoadURI(nsIURI* aURI, nsIPrincipal* aTriggeringPrincipal,
                      nsIPrincipal* aRedirectPrincipal,
                      mozilla::dom::BrowsingContext* aBrowsingContext,
@@ -86,6 +104,12 @@ class nsExternalHelperAppService : public nsIExternalHelperAppService,
                      bool aNewWindowTarget) override;
   NS_IMETHOD SetProtocolHandlerDefaults(nsIHandlerInfo* aHandlerInfo,
                                         bool aOSHandlerExists) override;
+
+  // nsIExternalProtocolService (52): loads without a principal, parenting
+  // dialogs against the window behind aWindowContext.
+  NS_IMETHOD LoadUrl(nsIURI* aURL) override;
+  NS_IMETHOD LoadURI(nsIURI* aURI,
+                     nsIInterfaceRequestor* aWindowContext) override;
 
   /**
    * Given a string identifying an application, create an nsIFile representing
@@ -283,6 +307,7 @@ class nsExternalHelperAppService : public nsIExternalHelperAppService,
 class nsExternalAppHandler final : public nsIStreamListener,
                                    public nsIStreamListener153,
                                    public nsIHelperAppLauncher,
+                                   public nsIHelperAppLauncher153,
                                    public nsIBackgroundFileSaverObserver,
                                    public nsINamed {
  public:
@@ -290,10 +315,17 @@ class nsExternalAppHandler final : public nsIStreamListener,
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
-  NS_DECL_NSIHELPERAPPLAUNCHER
+  NS_DECL_NSIHELPERAPPLAUNCHER153
   NS_DECL_NSICANCELABLE
   NS_DECL_NSIBACKGROUNDFILESAVEROBSERVER
   NS_DECL_NSINAMED
+
+  // nsIHelperAppLauncher (52), implemented on top of the 153 members.
+  NS_IMETHOD SaveToDisk(nsIFile* aNewFileLocation,
+                        bool aRememberThisPreference) override;
+  NS_IMETHOD LaunchWithApplication(nsIFile* aApplication,
+                                   bool aRememberThisPreference) override;
+  NS_IMETHOD SaveDestinationAvailable(nsIFile* aFile) override;
 
   NS_INLINE_DECL_STATIC_IID(EXTERNAL_APP_HANDLER_IID)
 
@@ -317,7 +349,7 @@ class nsExternalAppHandler final : public nsIStreamListener,
                        nsIInterfaceRequestor* aWindowContext,
                        nsExternalHelperAppService* aExtProtSvc,
                        const nsAString& aSuggestedFileName,
-                       nsIHelperAppLauncherDialog::reason aReason,
+                       nsIHelperAppLauncherDialog153::reason aReason,
                        bool aForceSave);
 
   /**
@@ -411,7 +443,7 @@ class nsExternalAppHandler final : public nsIStreamListener,
    * reason the dialog was shown (unknown content type, server requested it,
    * etc).
    */
-  nsIHelperAppLauncherDialog::reason mReason;
+  nsIHelperAppLauncherDialog153::reason mReason;
 
   /**
    * Indicates if the nsContentSecurityUtils rate this download as
@@ -560,9 +592,27 @@ class nsExternalAppHandler final : public nsIStreamListener,
    * Set once the user has chosen an action. This is null after the download
    * has been canceled or completes.
    */
-  nsCOMPtr<nsITransfer> mTransfer;
+  nsCOMPtr<nsITransfer153> mTransfer;
 
-  nsCOMPtr<nsIHelperAppLauncherDialog> mDialog;
+  /**
+   * The helper app dialog: an nsIHelperAppLauncherDialog153, or a 52 dialog
+   * that only implements nsIHelperAppLauncherDialog.
+   */
+  nsCOMPtr<nsISupports> mDialog;
+
+  /**
+   * Shows the helper app dialog (mDialog), through whichever twin it
+   * implements.
+   */
+  nsresult ShowDialog(nsIInterfaceRequestor* aDialogParent);
+
+  /**
+   * Asks mDialog for a save destination, through whichever twin it
+   * implements.
+   */
+  nsresult PromptDialogForSaveToFile(nsIInterfaceRequestor* aDialogParent,
+                                     const nsString& aDefaultFile,
+                                     const nsString& aFileExtension);
 
   /**
 

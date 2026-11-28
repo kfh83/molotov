@@ -159,7 +159,9 @@ nsresult TextServicesDocument::InitWithEditor(nsIEditor* aEditor) {
   // Check to see if we already have an mSelCon. If we do, it
   // better be the same one the editor uses!
 
-  nsresult rv = aEditor->GetSelectionController(getter_AddRefs(selCon));
+  nsCOMPtr<nsISelectionController> selCon52;
+  nsresult rv = aEditor->GetSelectionController(getter_AddRefs(selCon52));
+  selCon = do_QueryInterface(selCon52);
 
   if (NS_FAILED(rv)) {
     return rv;

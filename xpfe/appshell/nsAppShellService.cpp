@@ -7,6 +7,7 @@
 #include "nsIObserverService.h"
 #include "nsIObserver.h"
 #include "nsIXULRuntime.h"
+#include "nsIClassInfoImpl.h"
 
 #include "nsIWindowMediator.h"
 #include "nsPIWindowWatcher.h"
@@ -339,6 +340,16 @@ class WindowlessBrowser final : public nsIWindowlessBrowser,
 NS_IMPL_ADDREF(WindowlessBrowser)
 NS_IMPL_RELEASE(WindowlessBrowser)
 
+// Class info lets script reach 52's nsIWebNavigation members (`document`)
+// through the tear-off, as 52's nsIWindowlessBrowser inherited them.
+#define WINDOWLESSBROWSER_CLASSINFO_CID \
+  {0x9a5cbcf5, 0xf92a, 0x4bd0, {0xb4, 0x4e, 0xd1, 0xce, 0x19, 0xd3, 0x4b, 0x98}}
+NS_IMPL_CLASSINFO(WindowlessBrowser, nullptr, 0,
+                  WINDOWLESSBROWSER_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(WindowlessBrowser, nsIWindowlessBrowser,
+                            nsIWebNavigation153, nsIWebNavigation,
+                            nsIInterfaceRequestor)
+
 NS_INTERFACE_MAP_BEGIN(WindowlessBrowser)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWindowlessBrowser)
   NS_INTERFACE_MAP_ENTRY(nsIWindowlessBrowser)
@@ -346,6 +357,7 @@ NS_INTERFACE_MAP_BEGIN(WindowlessBrowser)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
                                  new nsWebNavigation52(this))
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
+  NS_IMPL_QUERY_CLASSINFO(WindowlessBrowser)
 NS_INTERFACE_MAP_END
 
 NS_IMETHODIMP

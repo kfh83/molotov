@@ -975,6 +975,10 @@ with modules["URILOADER"]:
     # starting, the error is NS_BINDING_CANCELLED_OLD_LOAD.
     errors["NS_BINDING_CANCELLED_OLD_LOAD"] = FAILURE(39)
 
+    # This success code indicates that a refresh header was found and
+    # successfully setup.
+    errors["NS_REFRESHURI_HEADER_FOUND"] = SUCCESS(2)
+
 
 # =======================================================================
 # 25: NS_ERROR_MODULE_CONTENT

@@ -4,6 +4,15 @@
 
 #include "nsFrameMessageManager.h"
 
+// Firefox 52 nsIMessageManager.idl members.
+#include "js/Array.h"  // JS::NewArrayObject
+#include "mozilla/IntentionalCrash.h"
+#include "mozilla/dom/BindingUtils.h"  // SequenceRooter
+#include "nsIXPConnect.h"              // nsIXPConnectWrappedJS
+#ifdef XP_WIN
+#  include <windows.h>
+#endif
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -213,19 +222,424 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN(nsFrameMessageManager)
 NS_IMPL_CYCLE_COLLECTION_UNLINK_END
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsFrameMessageManager)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIContentFrameMessageManager)
 
-  /* Message managers in child process implement nsIMessageSender.
-     Message managers in the chrome process are
+  /* Firefox 52: nsFrameMessageManager implements nsIMessageSender and
+   * nsIMessageBroadcaster, both of which descend from
+   * nsIMessageListenerManager, so that entry needs an explicit cast. */
+  NS_INTERFACE_MAP_ENTRY_AGGREGATED(
+      nsIMessageListenerManager,
+      (mIsBroadcaster ? static_cast<nsIMessageListenerManager*>(
+                            static_cast<nsIMessageBroadcaster*>(this))
+                      : static_cast<nsIMessageListenerManager*>(
+                            static_cast<nsIMessageSender*>(this))))
+
+  /* Message managers in child process implement nsIMessageSender and
+     nsISyncMessageSender.  Message managers in the chrome process are
      either broadcasters (if they have subordinate/child message
      managers) or they're simple message senders. */
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsISyncMessageSender, !mChrome)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMessageSender,
                                      !mChrome || !mIsBroadcaster)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMessageSender153,
+                                     !mChrome || !mIsBroadcaster)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMessageBroadcaster,
+                                     mChrome && mIsBroadcaster)
+
+  /* nsIContentFrameMessageManager is accessible only in content frames. */
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIMessageManagerGlobal,
+                                     !mChrome && !mIsProcessManager)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIContentFrameMessageManager,
+                                     !mChrome && !mIsProcessManager)
+
+  /* Frame message managers (non-process message managers) support
+     nsIFrameScriptLoader. */
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIFrameScriptLoader,
+                                     mChrome && !mIsProcessManager)
+
+  /* Process message managers support nsIProcessScriptLoader. */
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIProcessScriptLoader,
+                                     mChrome && mIsProcessManager)
+
+  /* Global process message managers support nsIGlobalProcessScriptLoader. */
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(
+      nsIGlobalProcessScriptLoader,
+      mChrome && mIsProcessManager && mIsBroadcaster)
+
+  /* Message senders in the chrome process support nsIProcessChecker. */
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIProcessChecker,
+                                     mChrome && !mIsBroadcaster)
 
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsFrameMessageManager)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsFrameMessageManager)
+
+/*
+ * Firefox 52 message manager XPCOM members.  They run on the 153 (WebIDL)
+ * implementation; a 52 nsIMessageListener is a JS function or object, which
+ * becomes a WebIDL MessageListener callback.
+ */
+
+static already_AddRefed<MessageListener> ToMessageListener(
+    nsIMessageListener* aListener) {
+  nsCOMPtr<nsIXPConnectWrappedJS> wrappedJS = do_QueryInterface(aListener);
+  if (!wrappedJS) {
+    // nsIMessageListener is JS-only, as in 52.
+    return nullptr;
+  }
+  AutoJSAPI jsapi;
+  if (!jsapi.Init(wrappedJS->GetJSObjectGlobal())) {
+    return nullptr;
+  }
+  JSContext* cx = jsapi.cx();
+  JS::Rooted<JSObject*> callback(cx, wrappedJS->GetJSObject());
+  JS::Rooted<JSObject*> global(cx, wrappedJS->GetJSObjectGlobal());
+  RefPtr<MessageListener> listener =
+      new MessageListener(cx, callback, global, nullptr);
+  return listener.forget();
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::AddMessageListener(const nsAString& aMessageName,
+                                          nsIMessageListener* aListener,
+                                          bool aListenWhenClosed) {
+  RefPtr<MessageListener> listener = ToMessageListener(aListener);
+  NS_ENSURE_TRUE(listener, NS_ERROR_INVALID_ARG);
+  ErrorResult rv;
+  AddMessageListener(aMessageName, *listener, aListenWhenClosed, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::RemoveMessageListener(const nsAString& aMessageName,
+                                             nsIMessageListener* aListener) {
+  RefPtr<MessageListener> listener = ToMessageListener(aListener);
+  if (!listener) {
+    return NS_OK;
+  }
+  ErrorResult rv;
+  RemoveMessageListener(aMessageName, *listener, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::AddWeakMessageListener(const nsAString& aMessageName,
+                                              nsIMessageListener* aListener) {
+  nsWeakPtr weak = do_GetWeakReference(aListener);
+  NS_ENSURE_TRUE(weak, NS_ERROR_NO_INTERFACE);
+
+  auto* const listeners = mListeners.GetOrInsertNew(aMessageName);
+  uint32_t len = listeners->Length();
+  for (uint32_t i = 0; i < len; ++i) {
+    if (listeners->ElementAt(i).mWeakListener == weak) {
+      return NS_OK;
+    }
+  }
+
+  nsMessageListenerInfo* entry = listeners->AppendElement();
+  entry->mWeakListener = weak;
+  entry->mListenWhenClosed = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::RemoveWeakMessageListener(
+    const nsAString& aMessageName, nsIMessageListener* aListener) {
+  nsWeakPtr weak = do_GetWeakReference(aListener);
+  NS_ENSURE_TRUE(weak, NS_OK);
+
+  nsAutoTObserverArray<nsMessageListenerInfo, 1>* listeners =
+      mListeners.Get(aMessageName);
+  if (!listeners) {
+    return NS_OK;
+  }
+
+  uint32_t len = listeners->Length();
+  for (uint32_t i = 0; i < len; ++i) {
+    if (listeners->ElementAt(i).mWeakListener == weak) {
+      listeners->RemoveElementAt(i);
+      return NS_OK;
+    }
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::SendAsyncMessage(const nsAString& aMessageName,
+                                        JS::Handle<JS::Value> aObj,
+                                        JS::Handle<JS::Value> aObjects,
+                                        nsIPrincipal* aPrincipal,
+                                        JS::Handle<JS::Value> aTransfers,
+                                        JSContext* aCx, uint8_t aArgc) {
+  // 153 has no CPOWs and no per-message principal: |objects| and |principal|
+  // are ignored.
+  ErrorResult rv;
+  DispatchAsyncMessage(aCx, aMessageName,
+                       aArgc >= 2 ? aObj : JS::UndefinedHandleValue,
+                       aArgc >= 5 ? aTransfers : JS::UndefinedHandleValue, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetProcessMessageManager(nsIMessageSender** aPMM) {
+  *aPMM = nullptr;
+  ErrorResult rv;
+  RefPtr<ProcessMessageManager> pmm = GetProcessMessageManager(rv);
+  if (rv.Failed()) {
+    return rv.StealNSResult();
+  }
+  if (!pmm) {
+    return NS_OK;
+  }
+  return pmm->QueryInterface(NS_GET_IID(nsIMessageSender),
+                             reinterpret_cast<void**>(aPMM));
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::BroadcastAsyncMessage(const nsAString& aMessageName,
+                                             JS::Handle<JS::Value> aObj,
+                                             JS::Handle<JS::Value> aObjects,
+                                             JSContext* aCx, uint8_t aArgc) {
+  ErrorResult rv;
+  DispatchAsyncMessage(aCx, aMessageName,
+                       aArgc >= 2 ? aObj : JS::UndefinedHandleValue,
+                       JS::UndefinedHandleValue, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetChildCount(uint32_t* aChildCount) {
+  *aChildCount = mChildManagers.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetChildAt(uint32_t aIndex,
+                                  nsIMessageListenerManager** aMM) {
+  *aMM = nullptr;
+  RefPtr<nsFrameMessageManager> child = mChildManagers.SafeElementAt(aIndex);
+  if (!child) {
+    return NS_OK;
+  }
+  return child->QueryInterface(NS_GET_IID(nsIMessageListenerManager),
+                               reinterpret_cast<void**>(aMM));
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::SendSyncMessage(const nsAString& aMessageName,
+                                       JS::Handle<JS::Value> aObj,
+                                       JS::Handle<JS::Value> aObjects,
+                                       nsIPrincipal* aPrincipal,
+                                       JSContext* aCx, uint8_t aArgc,
+                                       JS::MutableHandle<JS::Value> aRetval) {
+  aRetval.setUndefined();
+  JS::RootedVector<JS::Value> result(aCx);
+  {
+    nsTArray<JS::Value> values;
+    SequenceRooter<JS::Value> rooter(aCx, &values);
+    ErrorResult rv;
+    SendSyncMessage(aCx, aMessageName,
+                    aArgc >= 2 ? aObj : JS::UndefinedHandleValue, values, rv);
+    if (rv.Failed()) {
+      return rv.StealNSResult();
+    }
+    if (!result.append(values.Elements(), values.Length())) {
+      return NS_ERROR_OUT_OF_MEMORY;
+    }
+  }
+  JS::Rooted<JSObject*> array(aCx, JS::NewArrayObject(aCx, result));
+  NS_ENSURE_TRUE(array, NS_ERROR_OUT_OF_MEMORY);
+  aRetval.setObject(*array);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::SendRpcMessage(const nsAString& aMessageName,
+                                      JS::Handle<JS::Value> aObj,
+                                      JS::Handle<JS::Value> aObjects,
+                                      nsIPrincipal* aPrincipal, JSContext* aCx,
+                                      uint8_t aArgc,
+                                      JS::MutableHandle<JS::Value> aRetval) {
+  // 153 has no RPC messages; they are sent as sync messages.
+  return SendSyncMessage(aMessageName, aObj, aObjects, aPrincipal, aCx, aArgc,
+                         aRetval);
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::Dump(const nsAString& aStr) {
+#ifdef ANDROID
+  __android_log_print(ANDROID_LOG_INFO, "Gecko", "%s",
+                      NS_ConvertUTF16toUTF8(aStr).get());
+#endif
+#ifdef XP_WIN
+  if (IsDebuggerPresent()) {
+    OutputDebugStringW(PromiseFlatString(aStr).get());
+  }
+#endif
+  fputs(NS_ConvertUTF16toUTF8(aStr).get(), stdout);
+  fflush(stdout);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::PrivateNoteIntentionalCrash() {
+  if (XRE_IsContentProcess()) {
+    NoteIntentionalCrash("tab");
+    return NS_OK;
+  }
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::Atob(const nsAString& aAsciiString,
+                            nsAString& aBinaryData) {
+  return nsContentUtils::Atob(aAsciiString, aBinaryData);
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::Btoa(const nsAString& aBinaryData,
+                            nsAString& aAsciiBase64String) {
+  return nsContentUtils::Btoa(aBinaryData, aAsciiBase64String);
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetContent(mozIDOMWindowProxy** aContent) {
+  *aContent = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetDocShell(nsIDocShell** aDocShell) {
+  *aDocShell = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::LoadFrameScript(const nsAString& aURL,
+                                       bool aAllowDelayedLoad,
+                                       bool aRunInGlobalScope) {
+  ErrorResult rv;
+  LoadScript(aURL, aAllowDelayedLoad, aRunInGlobalScope, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::RemoveDelayedFrameScript(const nsAString& aURL) {
+  RemoveDelayedScript(aURL);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetDelayedFrameScripts(
+    JSContext* aCx, JS::MutableHandle<JS::Value> aList) {
+  // Frame message managers may return an incomplete list because scripts
+  // that were loaded after it was connected are not added to the list.
+  if (!IsGlobal() && !IsBroadcaster()) {
+    NS_WARNING(
+        "Cannot retrieve list of pending frame scripts for frame"
+        "message managers as it may be incomplete");
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+
+  JS::Rooted<JSObject*> array(
+      aCx, JS::NewArrayObject(aCx, mPendingScripts.Length()));
+  NS_ENSURE_TRUE(array, NS_ERROR_OUT_OF_MEMORY);
+
+  JS::Rooted<JS::Value> url(aCx);
+  JS::Rooted<JSObject*> pair(aCx);
+  for (uint32_t i = 0; i < mPendingScripts.Length(); ++i) {
+    NS_ENSURE_TRUE(ToJSValue(aCx, mPendingScripts[i], &url),
+                   NS_ERROR_OUT_OF_MEMORY);
+
+    JS::RootedVector<JS::Value> pairElts(aCx);
+    NS_ENSURE_TRUE(pairElts.append(url), NS_ERROR_OUT_OF_MEMORY);
+    NS_ENSURE_TRUE(
+        pairElts.append(JS::BooleanValue(mPendingScriptsGlobalStates[i])),
+        NS_ERROR_OUT_OF_MEMORY);
+
+    pair = JS::NewArrayObject(aCx, pairElts);
+    NS_ENSURE_TRUE(pair, NS_ERROR_OUT_OF_MEMORY);
+
+    NS_ENSURE_TRUE(JS_DefineElement(aCx, array, i, pair, JSPROP_ENUMERATE),
+                   NS_ERROR_OUT_OF_MEMORY);
+  }
+
+  aList.setObject(*array);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::LoadProcessScript(const nsAString& aURL,
+                                         bool aAllowDelayedLoad) {
+  ErrorResult rv;
+  LoadScript(aURL, aAllowDelayedLoad, false, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::RemoveDelayedProcessScript(const nsAString& aURL) {
+  RemoveDelayedScript(aURL);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetDelayedProcessScripts(
+    JSContext* aCx, JS::MutableHandle<JS::Value> aList) {
+  return GetDelayedFrameScripts(aCx, aList);
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::GetInitialProcessData(
+    JSContext* aCx, JS::MutableHandle<JS::Value> aInitialProcessData) {
+  ErrorResult rv;
+  GetInitialProcessData(aCx, aInitialProcessData, rv);
+  return rv.StealNSResult();
+}
+
+// nsIProcessChecker: 153 has no app processes or permission checks over the
+// message manager callback; the checks fail without killing the child.
+
+NS_IMETHODIMP
+nsFrameMessageManager::KillChild(bool* aValid) {
+  *aValid = false;
+  return mCallback ? NS_OK : NS_ERROR_NOT_AVAILABLE;
+}
+
+nsresult nsFrameMessageManager::AssertProcessCheck52(bool* aValid) {
+  *aValid = false;
+  // This API is only supported for message senders in the chrome process.
+  if (!mChrome || mIsBroadcaster) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  if (!mCallback) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::AssertPermission(const nsAString& aPermission,
+                                        bool* aHasPermission) {
+  return AssertProcessCheck52(aHasPermission);
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::AssertContainApp(const nsAString& aManifestURL,
+                                        bool* aHasManifestURL) {
+  return AssertProcessCheck52(aHasManifestURL);
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::AssertAppHasPermission(const nsAString& aPermission,
+                                              bool* aHasPermission) {
+  return AssertProcessCheck52(aHasPermission);
+}
+
+NS_IMETHODIMP
+nsFrameMessageManager::AssertAppHasStatus(uint16_t aStatus, bool* aHasStatus) {
+  return AssertProcessCheck52(aHasStatus);
+}
 
 void MessageManagerCallback::DoGetRemoteType(nsACString& aRemoteType,
                                              ErrorResult& aError) const {
@@ -360,7 +774,7 @@ bool nsFrameMessageManager::GetParamsForMessage(
       do_GetService(NS_CONSOLESERVICE_CONTRACTID));
   if (console) {
     auto location = JSCallingLocation::Get(aCx);
-    nsCOMPtr<nsIScriptError> error(
+    nsCOMPtr<nsIScriptError153> error(
         do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
     error->Init(
         u"Sending message that cannot be cloned. Are "
@@ -586,7 +1000,8 @@ void nsFrameMessageManager::ReceiveMessage(
     // BrowserChildMessageManager, so this may no longer be relevant?
     nsCOMPtr<nsISupports> thisValue;
     if (mChrome) {
-      thisValue = do_QueryObject(current);
+      thisValue = do_QueryInterface(
+          static_cast<nsIContentFrameMessageManager*>(current.get()));
     } else {
       thisValue = aTarget;
     }
@@ -602,6 +1017,12 @@ void nsFrameMessageManager::ReceiveMessage(
         auto& listenerInfo = iter.GetNext();
 
         RefPtr<MessageListener> listener = listenerInfo.mListener;
+        if (!listener && listenerInfo.mWeakListener) {
+          // A Firefox 52 weak listener: skip it once it has gone away.
+          nsCOMPtr<nsIMessageListener> weakListener =
+              do_QueryReferent(listenerInfo.mWeakListener);
+          listener = ToMessageListener(weakListener);
+        }
 
         // NOTE: This is intentionally accessing `mClosed` not
         // `current->mClosed`, as we only care about whether the explicit target
@@ -630,7 +1051,7 @@ void nsFrameMessageManager::ReceiveMessage(
             nsCOMPtr<nsIConsoleService> console(
                 do_GetService(NS_CONSOLESERVICE_CONTRACTID));
             if (console) {
-              nsCOMPtr<nsIScriptError> error(
+              nsCOMPtr<nsIScriptError153> error(
                   do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
               error->Init(msg, ""_ns, 0, 0, nsIScriptError::warningFlag,
                           "chrome javascript"_ns,
@@ -685,7 +1106,9 @@ void nsFrameMessageManager::Close() {
   if (!mClosed) {
     if (nsCOMPtr<nsIObserverService153> obs =
             mozilla::services::GetObserverService153()) {
-      obs->NotifyWhenScriptSafe(this, "message-manager-close", nullptr);
+      obs->NotifyWhenScriptSafe(
+          NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, this),
+          "message-manager-close", nullptr);
     }
   }
   mClosed = true;
@@ -700,7 +1123,9 @@ void nsFrameMessageManager::Disconnect(bool aRemoveFromParent) {
   if (!mDisconnected) {
     if (nsCOMPtr<nsIObserverService153> obs =
             mozilla::services::GetObserverService153()) {
-      obs->NotifyWhenScriptSafe(this, "message-manager-disconnect", nullptr);
+      obs->NotifyWhenScriptSafe(
+          NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, this),
+          "message-manager-disconnect", nullptr);
     }
   }
 
@@ -940,7 +1365,9 @@ nsFrameMessageManager::GetGlobalMessageManager() {
 }
 
 nsresult NS_NewGlobalMessageManager(nsISupports** aResult) {
-  *aResult = nsFrameMessageManager::GetGlobalMessageManager().take();
+  *aResult = NS_ISUPPORTS_CAST(
+      nsIContentFrameMessageManager*,
+      nsFrameMessageManager::GetGlobalMessageManager().take());
   return NS_OK;
 }
 
@@ -1105,7 +1532,7 @@ nsMessageManagerScriptExecutor::TryCacheLoadAndCompileScript(
     NS_NewChannel(getter_AddRefs(channel), uri,
                   nsContentUtils::GetSystemPrincipal(),
                   nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-                  nsIContentPolicy::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT);
+                  nsIContentPolicy153::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT);
 
     if (!channel) {
       return nullptr;
@@ -1218,7 +1645,8 @@ class nsAsyncMessageToSameProcessChild : public nsSameProcessAsyncMessageBase,
   NS_IMETHOD Run() override {
     nsFrameMessageManager* ppm =
         nsFrameMessageManager::GetChildProcessManager();
-    ReceiveMessage(ppm, nullptr, ppm);
+    ReceiveMessage(NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, ppm),
+                   nullptr, ppm);
     return NS_OK;
   }
 };
@@ -1303,7 +1731,8 @@ class nsAsyncMessageToSameProcessParent
   nsresult HandleMessage() override {
     nsFrameMessageManager* ppm =
         nsFrameMessageManager::sSameProcessParentManager;
-    ReceiveMessage(ppm, nullptr, ppm);
+    ReceiveMessage(NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, ppm),
+                   nullptr, ppm);
     return NS_OK;
   }
 };
@@ -1329,7 +1758,9 @@ class SameChildProcessMessageManagerCallback : public MessageManagerCallback {
     if (nsFrameMessageManager::sSameProcessParentManager) {
       RefPtr<nsFrameMessageManager> ppm =
           nsFrameMessageManager::sSameProcessParentManager;
-      ppm->ReceiveMessage(ppm, nullptr, aMessage, true, aData, aRetVal);
+      ppm->ReceiveMessage(
+          NS_ISUPPORTS_CAST(nsIContentFrameMessageManager*, ppm.get()),
+          nullptr, aMessage, true, aData, aRetVal);
     }
     return true;
   }
@@ -1405,18 +1836,22 @@ nsresult NS_NewChildProcessMessageManager(nsISupports** aResult) {
   return CallQueryInterface(global, aResult);
 }
 
-void nsFrameMessageManager::MarkForCC() {
+NS_IMETHODIMP_(bool)
+nsFrameMessageManager::MarkForCC() {
   for (const auto& entry : mListeners) {
     nsAutoTObserverArray<nsMessageListenerInfo, 1>* listeners = entry.GetWeak();
     uint32_t count = listeners->Length();
     for (uint32_t i = 0; i < count; i++) {
-      listeners->ElementAt(i).mListener->MarkForCC();
+      if (MessageListener* listener = listeners->ElementAt(i).mListener) {
+        listener->MarkForCC();
+      }
     }
   }
 
   if (mRefCnt.IsPurple()) {
     mRefCnt.RemovePurple();
   }
+  return true;
 }
 
 nsresult nsSameProcessAsyncMessageBase::Init(

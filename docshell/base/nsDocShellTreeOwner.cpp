@@ -4,6 +4,7 @@
 
 // Local Includes
 #include "nsDocShellTreeOwner.h"
+#include "nsDocShell52.h"
 #include "nsWebBrowser.h"
 
 // Helper Classes
@@ -21,6 +22,7 @@
 // Interfaces needed to be included
 #include "nsPresContext.h"
 #include "nsITooltipListener.h"
+#include "nsIDOMNode.h"
 #include "nsINode.h"
 #include "Link.h"
 #include "mozilla/dom/Document.h"
@@ -92,19 +94,22 @@ NS_IMPL_ADDREF(nsDocShellTreeOwner)
 NS_IMPL_RELEASE(nsDocShellTreeOwner)
 
 NS_INTERFACE_MAP_BEGIN(nsDocShellTreeOwner)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocShellTreeOwner)
-  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeOwner)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocShellTreeOwner153)
+  NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeOwner153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeOwner,
+                                 new nsDocShellTreeOwner52(this))
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
 
 // The class that listens to the chrome events and tells the embedding chrome to
 // show tooltips, as appropriate. Handles registering itself with the DOM with
 // AddChromeListeners() and removing itself with RemoveChromeListeners().
-class ChromeTooltipListener final : public nsIDOMEventListener {
+class ChromeTooltipListener final : public nsIDOMEventListener153 {
  protected:
   virtual ~ChromeTooltipListener();
 
@@ -114,7 +119,7 @@ class ChromeTooltipListener final : public nsIDOMEventListener {
   ChromeTooltipListener(nsWebBrowser* aInBrowser,
                         nsIWebBrowserChrome* aInChrome);
 
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_IMETHOD MouseMove(mozilla::dom::Event* aMouseEvent);
 
   // Add/remove the relevant listeners, based on what interfaces the embedding
@@ -136,11 +141,15 @@ class ChromeTooltipListener final : public nsIDOMEventListener {
   NS_IMETHOD ShowTooltip(int32_t aInXCoords, int32_t aInYCoords,
                          const nsAString& aInTipText,
                          const nsAString& aDirText);
-  nsITooltipTextProvider* GetTooltipTextProvider();
+  // Asks the tooltip text provider for the text of aNode.
+  bool GetTooltipText(nsINode* aNode, nsString& aText, nsString& aDirection);
 
   nsWebBrowser* mWebBrowser;
   nsCOMPtr<mozilla::dom::EventTarget> mEventTarget;
-  nsCOMPtr<nsITooltipTextProvider> mTooltipTextProvider;
+  nsCOMPtr<nsITooltipTextProvider153> mTooltipTextProvider;
+  // Set instead when the registered provider implements only the Firefox 52
+  // interface.
+  nsCOMPtr<nsITooltipTextProvider> mTooltipTextProvider52;
 
   // This must be a strong ref in order to make sure we can hide the tooltip if
   // the window goes away while we're displaying one. If we don't hold a strong
@@ -302,7 +311,7 @@ void nsDocShellTreeOwner::EnsureContentTreeOwner() {
 }
 
 NS_IMETHODIMP
-nsDocShellTreeOwner::ContentShellAdded(nsIDocShellTreeItem* aContentShell,
+nsDocShellTreeOwner::ContentShellAdded(nsIDocShellTreeItem153* aContentShell,
                                        bool aPrimary) {
   if (mTreeOwner) return mTreeOwner->ContentShellAdded(aContentShell, aPrimary);
 
@@ -317,7 +326,7 @@ nsDocShellTreeOwner::ContentShellAdded(nsIDocShellTreeItem* aContentShell,
 }
 
 NS_IMETHODIMP
-nsDocShellTreeOwner::ContentShellRemoved(nsIDocShellTreeItem* aContentShell) {
+nsDocShellTreeOwner::ContentShellRemoved(nsIDocShellTreeItem153* aContentShell) {
   if (mTreeOwner) {
     return mTreeOwner->ContentShellRemoved(aContentShell);
   }
@@ -330,14 +339,14 @@ nsDocShellTreeOwner::ContentShellRemoved(nsIDocShellTreeItem* aContentShell) {
 }
 
 NS_IMETHODIMP
-nsDocShellTreeOwner::GetPrimaryContentShell(nsIDocShellTreeItem** aShell) {
+nsDocShellTreeOwner::GetPrimaryContentShell(nsIDocShellTreeItem153** aShell) {
   NS_ENSURE_ARG_POINTER(aShell);
 
   if (mTreeOwner) {
     return mTreeOwner->GetPrimaryContentShell(aShell);
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> shell;
+  nsCOMPtr<nsIDocShellTreeItem153> shell;
   if (!mPrimaryRemoteTab) {
     shell =
         mPrimaryContentShell ? mPrimaryContentShell : mWebBrowser->mDocShell;
@@ -427,13 +436,13 @@ nsDocShellTreeOwner::SetRootShellSize(int32_t aWidth, int32_t aHeight) {
 }
 
 NS_IMETHODIMP
-nsDocShellTreeOwner::SizeShellTo(nsIDocShellTreeItem* aShellItem, int32_t aCX,
+nsDocShellTreeOwner::SizeShellTo(nsIDocShellTreeItem153* aShellItem, int32_t aCX,
                                  int32_t aCY) {
   nsCOMPtr<nsIWebBrowserChrome> webBrowserChrome = GetWebBrowserChrome();
 
   NS_ENSURE_STATE(mTreeOwner || webBrowserChrome);
 
-  if (nsCOMPtr<nsIDocShellTreeOwner> treeOwner = mTreeOwner) {
+  if (nsCOMPtr<nsIDocShellTreeOwner153> treeOwner = mTreeOwner) {
     return treeOwner->SizeShellTo(aShellItem, aCX, aCY);
   }
 
@@ -741,7 +750,7 @@ void nsDocShellTreeOwner::WebBrowser(nsWebBrowser* aWebBrowser) {
 nsWebBrowser* nsDocShellTreeOwner::WebBrowser() { return mWebBrowser; }
 
 NS_IMETHODIMP
-nsDocShellTreeOwner::SetTreeOwner(nsIDocShellTreeOwner* aTreeOwner) {
+nsDocShellTreeOwner::SetTreeOwner(nsIDocShellTreeOwner153* aTreeOwner) {
   if (aTreeOwner) {
     nsCOMPtr<nsIWebBrowserChrome> webBrowserChrome(do_GetInterface(aTreeOwner));
     NS_ENSURE_TRUE(webBrowserChrome, NS_ERROR_INVALID_ARG);
@@ -804,9 +813,11 @@ nsDocShellTreeOwner::AddChromeListeners() {
 
   // install tooltips
   if (!mChromeTooltipListener) {
-    nsCOMPtr<nsITooltipListener> tooltipListener(
+    nsCOMPtr<nsITooltipListener153> tooltipListener(
         do_QueryInterface(webBrowserChrome));
-    if (tooltipListener) {
+    nsCOMPtr<nsITooltipListener> tooltipListener52(
+        do_QueryInterface(webBrowserChrome));
+    if (tooltipListener || tooltipListener52) {
       mChromeTooltipListener =
           MakeRefPtr<ChromeTooltipListener>(mWebBrowser, webBrowserChrome);
       rv = mChromeTooltipListener->AddChromeListeners();
@@ -865,7 +876,7 @@ nsDocShellTreeOwner::HandleEvent(Event* aEvent) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDroppedLinkHandler> handler =
+  nsCOMPtr<nsIDroppedLinkHandler153> handler =
       do_GetService("@mozilla.org/content/dropped-link-handler;1");
   if (!handler) {
     return NS_OK;
@@ -880,8 +891,8 @@ nsDocShellTreeOwner::HandleEvent(Event* aEvent) {
       aEvent->PreventDefault();
     }
   } else if (eventType.EqualsLiteral("drop")) {
-    nsCOMPtr<nsIWebNavigation> webnav =
-        static_cast<nsIWebNavigation*>(mWebBrowser);
+    nsCOMPtr<nsIWebNavigation153> webnav =
+        static_cast<nsIWebNavigation153*>(mWebBrowser);
 
     // The page might have cancelled the dragover event itself, so check to
     // make sure that the link can be dropped first.
@@ -968,7 +979,7 @@ nsDocShellTreeOwner::GetOwnerRequestor() {
   return req.forget();
 }
 
-NS_IMPL_ISUPPORTS(ChromeTooltipListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(ChromeTooltipListener, nsIDOMEventListener153)
 
 ChromeTooltipListener::ChromeTooltipListener(nsWebBrowser* aInBrowser,
                                              nsIWebBrowserChrome* aInChrome)
@@ -984,17 +995,32 @@ ChromeTooltipListener::~ChromeTooltipListener() {
   }
 }
 
-nsITooltipTextProvider* ChromeTooltipListener::GetTooltipTextProvider() {
-  if (!mTooltipTextProvider) {
-    mTooltipTextProvider = do_GetService(NS_TOOLTIPTEXTPROVIDER_CONTRACTID);
+bool ChromeTooltipListener::GetTooltipText(nsINode* aNode, nsString& aText,
+                                           nsString& aDirection) {
+  if (!mTooltipTextProvider && !mTooltipTextProvider52) {
+    nsCOMPtr<nsISupports> provider =
+        do_GetService(NS_TOOLTIPTEXTPROVIDER_CONTRACTID);
+    mTooltipTextProvider = do_QueryInterface(provider);
+    if (!mTooltipTextProvider) {
+      mTooltipTextProvider52 = do_QueryInterface(provider);
+    }
   }
 
-  if (!mTooltipTextProvider) {
+  if (!mTooltipTextProvider && !mTooltipTextProvider52) {
     mTooltipTextProvider =
         do_GetService(NS_DEFAULTTOOLTIPTEXTPROVIDER_CONTRACTID);
   }
 
-  return mTooltipTextProvider;
+  bool textFound = false;
+  if (mTooltipTextProvider) {
+    mTooltipTextProvider->GetNodeText(aNode, getter_Copies(aText),
+                                      getter_Copies(aDirection), &textFound);
+  } else if (mTooltipTextProvider52) {
+    nsCOMPtr<nsIDOMNode> node = do_QueryInterface(aNode);
+    mTooltipTextProvider52->GetNodeText(node, getter_Copies(aText),
+                                        getter_Copies(aDirection), &textFound);
+  }
+  return textFound;
 }
 
 // Hook up things to the chrome like context menus and tooltips, if the chrome
@@ -1008,9 +1034,11 @@ ChromeTooltipListener::AddChromeListeners() {
   // Register the appropriate events for tooltips, but only if
   // the embedding chrome cares.
   nsresult rv = NS_OK;
-  nsCOMPtr<nsITooltipListener> tooltipListener(
+  nsCOMPtr<nsITooltipListener153> tooltipListener(
       do_QueryInterface(mWebBrowserChrome));
-  if (tooltipListener && !mTooltipListenerInstalled) {
+  nsCOMPtr<nsITooltipListener> tooltipListener52(
+      do_QueryInterface(mWebBrowserChrome));
+  if ((tooltipListener || tooltipListener52) && !mTooltipListenerInstalled) {
     rv = AddTooltipListener();
     if (NS_FAILED(rv)) {
       return rv;
@@ -1167,14 +1195,20 @@ ChromeTooltipListener::ShowTooltip(int32_t aInXCoords, int32_t aInYCoords,
   nsresult rv = NS_OK;
 
   // do the work to call the client
-  nsCOMPtr<nsITooltipListener> tooltipListener(
+  nsCOMPtr<nsITooltipListener153> tooltipListener(
+      do_QueryInterface(mWebBrowserChrome));
+  nsCOMPtr<nsITooltipListener> tooltipListener52(
       do_QueryInterface(mWebBrowserChrome));
   if (tooltipListener) {
     rv = tooltipListener->OnShowTooltip(aInXCoords, aInYCoords, aInTipText,
                                         aTipDir);
-    if (NS_SUCCEEDED(rv)) {
-      mShowingTooltip = true;
-    }
+  } else if (tooltipListener52) {
+    rv = tooltipListener52->OnShowTooltip(
+        aInXCoords, aInYCoords, PromiseFlatString(aInTipText).get(),
+        PromiseFlatString(aTipDir).get());
+  }
+  if ((tooltipListener || tooltipListener52) && NS_SUCCEEDED(rv)) {
+    mShowingTooltip = true;
   }
 
   return rv;
@@ -1197,10 +1231,13 @@ ChromeTooltipListener::HideTooltip() {
 
   // if we're showing the tip, tell the chrome to hide it
   if (mShowingTooltip) {
-    nsCOMPtr<nsITooltipListener> tooltipListener(
+    nsCOMPtr<nsITooltipListener153> tooltipListener(
         do_QueryInterface(mWebBrowserChrome));
-    if (tooltipListener) {
-      rv = tooltipListener->OnHideTooltip();
+    nsCOMPtr<nsITooltipListener> tooltipListener52(
+        do_QueryInterface(mWebBrowserChrome));
+    if (tooltipListener || tooltipListener52) {
+      rv = tooltipListener ? tooltipListener->OnHideTooltip()
+                           : tooltipListener52->OnHideTooltip();
       if (NS_SUCCEEDED(rv)) {
         mShowingTooltip = false;
       }
@@ -1212,8 +1249,8 @@ ChromeTooltipListener::HideTooltip() {
 
 bool ChromeTooltipListener::WebProgressShowedTooltip(
     nsIWebProgress* aWebProgress) {
-  nsCOMPtr<nsIDocShell> docshell = do_QueryInterface(aWebProgress);
-  nsCOMPtr<nsIDocShell> lastUsed = do_QueryReferent(mLastDocshell);
+  nsCOMPtr<nsIDocShell153> docshell = do_QueryInterface(aWebProgress);
+  nsCOMPtr<nsIDocShell153> lastUsed = do_QueryReferent(mLastDocshell);
   while (lastUsed) {
     if (lastUsed == docshell) {
       return true;
@@ -1266,7 +1303,7 @@ void ChromeTooltipListener::sTooltipCallback(nsITimer* aTimer,
     }
   }
 
-  nsCOMPtr<nsIDocShell> docShell =
+  nsCOMPtr<nsIDocShell153> docShell =
       do_GetInterface(static_cast<nsIWebBrowser*>(self->mWebBrowser));
   if (!docShell || !docShell->GetBrowsingContext()->IsActive()) {
     return;
@@ -1274,16 +1311,10 @@ void ChromeTooltipListener::sTooltipCallback(nsITimer* aTimer,
 
   // if there is text associated with the node, show the tip and fire
   // off a timer to auto-hide it.
-  nsITooltipTextProvider* tooltipProvider = self->GetTooltipTextProvider();
-  if (!tooltipProvider) {
-    return;
-  }
   nsString tooltipText;
   nsString directionText;
-  bool textFound = false;
-  tooltipProvider->GetNodeText(self->mPossibleTooltipNode,
-                               getter_Copies(tooltipText),
-                               getter_Copies(directionText), &textFound);
+  bool textFound = self->GetTooltipText(self->mPossibleTooltipNode,
+                                        tooltipText, directionText);
 
   if (self->mPossibleTooltipNode && textFound &&
       (!self->mTooltipShownOnce ||

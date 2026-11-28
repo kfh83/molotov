@@ -83,7 +83,7 @@ struct MOZ_STACK_CLASS SendPingInfo {
   bool requireSameHost;
   nsIURI* target;
   nsIReferrerInfo* referrerInfo;
-  nsIDocShell* docShell;
+  nsIDocShell153* docShell;
 };
 
 static void SendPing(void* aClosure, nsIContent* aContent, nsIURI* aURI,
@@ -290,7 +290,7 @@ static void ForEachPing(nsIContent* aContent, ForEachPingCallback aCallback,
 }
 
 // Spec: http://whatwg.org/specs/web-apps/current-work/#ping
-/*static*/ void nsPingListener::DispatchPings(nsIDocShell* aDocShell,
+/*static*/ void nsPingListener::DispatchPings(nsIDocShell153* aDocShell,
                                               nsIContent* aContent,
                                               nsIURI* aTarget,
                                               nsIReferrerInfo* aReferrerInfo) {

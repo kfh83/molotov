@@ -371,6 +371,7 @@ interface mixin FrameScriptLoader
   /**
    * Removes |url| from the list of scripts which support delayed load.
    */
+  [BinaryName="removeDelayedFrameScript153"]
   undefined removeDelayedFrameScript(DOMString url);
 
   /**
@@ -397,6 +398,7 @@ interface mixin ProcessScriptLoader
   /**
    * Removes |url| from the list of scripts which support delayed load.
    */
+  [BinaryName="removeDelayedProcessScript153"]
   undefined removeDelayedProcessScript(DOMString url);
 
   /**

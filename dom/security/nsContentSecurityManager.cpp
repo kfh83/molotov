@@ -57,8 +57,19 @@
 using namespace mozilla;
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(nsContentSecurityManager, nsIContentSecurityManager,
-                  nsIChannelEventSink)
+NS_IMPL_ADDREF(nsContentSecurityManager)
+NS_IMPL_RELEASE(nsContentSecurityManager)
+NS_INTERFACE_MAP_BEGIN(nsContentSecurityManager)
+  NS_INTERFACE_MAP_ENTRY(nsIContentSecurityManager)
+  // nsIContentSecurityManager153 is the leading part of
+  // nsIContentSecurityManager, so the nsIContentSecurityManager pointer
+  // answers for it.
+  if (aIID.Equals(NS_GET_IID(nsIContentSecurityManager153))) {
+    foundInterface = static_cast<nsIContentSecurityManager*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIContentSecurityManager)
+NS_INTERFACE_MAP_END
 
 mozilla::LazyLogModule sCSMLog("CSMLog");
 mozilla::LazyLogModule sUELLog("UnexpectedLoad");
@@ -253,7 +264,7 @@ static bool IsImageLoadInEditorAppType(nsILoadInfo153* aLoadInfo) {
     return false;
   }
 
-  auto appType = nsIDocShell::APP_TYPE_UNKNOWN;
+  auto appType = nsIDocShell153::APP_TYPE_UNKNOWN;
   nsINode* node = aLoadInfo->LoadingNode();
   if (!node) {
     return false;
@@ -263,26 +274,26 @@ static bool IsImageLoadInEditorAppType(nsILoadInfo153* aLoadInfo) {
     return false;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> docShellTreeItem = doc->GetDocShell();
+  nsCOMPtr<nsIDocShellTreeItem153> docShellTreeItem = doc->GetDocShell();
   if (!docShellTreeItem) {
     return false;
   }
 
-  nsCOMPtr<nsIDocShellTreeItem> root;
+  nsCOMPtr<nsIDocShellTreeItem153> root;
   docShellTreeItem->GetInProcessRootTreeItem(getter_AddRefs(root));
-  nsCOMPtr<nsIDocShell> docShell(do_QueryInterface(root));
+  nsCOMPtr<nsIDocShell153> docShell(do_QueryInterface(root));
   if (docShell) {
     appType = docShell->GetAppType();
   }
 
-  return appType == nsIDocShell::APP_TYPE_EDITOR;
+  return appType == nsIDocShell153::APP_TYPE_EDITOR;
 }
 
 static nsresult DoCheckLoadURIChecks(nsIURI* aURI, nsILoadInfo153* aLoadInfo) {
   // In practice, these DTDs are just used for localization, so applying the
   // same principal check as Fluent.
   if (aLoadInfo->InternalContentPolicyType() ==
-          nsIContentPolicy::TYPE_INTERNAL_DTD &&
+          nsIContentPolicy153::TYPE_INTERNAL_DTD &&
       mozilla::StaticPrefs::dom_fetch_allow_force_allowed_dtd()) {
     RefPtr<Document> doc;
     aLoadInfo->GetLoadingDocument(getter_AddRefs(doc));
@@ -297,7 +308,7 @@ static nsresult DoCheckLoadURIChecks(nsIURI* aURI, nsILoadInfo153* aLoadInfo) {
   // that need to access localization DTDs. We just allow through
   // TYPE_INTERNAL_FORCE_ALLOWED_DTD no matter what the triggering principal is.
   if (aLoadInfo->InternalContentPolicyType() ==
-          nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
+          nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
       mozilla::StaticPrefs::dom_fetch_allow_force_allowed_dtd()) {
     return NS_OK;
   }
@@ -538,7 +549,7 @@ static nsresult DoContentSecurityChecks(nsIChannel* aChannel,
         // for docshell loads we might have to return SHOW_ALT.
         return NS_ERROR_CONTENT_BLOCKED_SHOW_ALT;
       }
-      if (shouldLoad == nsIContentPolicy::REJECT_POLICY) {
+      if (shouldLoad == nsIContentPolicy153::REJECT_POLICY) {
         return NS_ERROR_BLOCKED_BY_POLICY;
       }
     }
@@ -1762,6 +1773,17 @@ nsContentSecurityManager::PerformSecurityCheck(
   NS_ENSURE_SUCCESS(rv, rv);
 
   *outStreamListener = NS_StreamListener52(inAndOutListener).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsContentSecurityManager::IsOriginPotentiallyTrustworthy(
+    nsIPrincipal* aPrincipal, bool* aIsTrustWorthy) {
+  MOZ_ASSERT(NS_IsMainThread());
+  NS_ENSURE_ARG_POINTER(aPrincipal);
+  NS_ENSURE_ARG_POINTER(aIsTrustWorthy);
+
+  *aIsTrustWorthy = aPrincipal->GetIsOriginPotentiallyTrustworthy();
   return NS_OK;
 }
 

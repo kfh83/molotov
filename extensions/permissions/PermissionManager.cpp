@@ -3303,7 +3303,7 @@ NS_IMETHODIMP PermissionManager::Observe(nsISupports* aSubject,
       // The "browsing-context-discarded" notification always passes a
       // BrowsingContext via ToSupports(). QI to nsILoadContext to safely
       // verify the type before casting.
-      nsCOMPtr<nsILoadContext> loadContext = do_QueryInterface(aSubject);
+      nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(aSubject);
       if (loadContext) {
         auto* bc = static_cast<BrowsingContext*>(loadContext.get());
         discardedBrowserId = bc->BrowserId();

@@ -59,15 +59,18 @@
 #include "nsGkAtoms.h"
 #include "nsIContent.h"
 #include "nsIContentInlines.h"
+#include "nsIDOMDocument.h"
 #include "nsIDocumentEncoder.h"
 #include "nsIFrameInlines.h"
 #include "nsINamed.h"
+#include "nsISelection.h"
 #include "nsISelectionController.h"  //for the enums
 #include "nsISelectionListener.h"
 #include "nsITableCellLayout.h"
 #include "nsITimer.h"
 #include "nsLayoutUtils.h"
 #include "nsPIDOMWindow.h"
+#include "nsQueryObject.h"
 #include "nsPresContext.h"
 #include "nsRange.h"
 #include "nsRefreshDriver.h"
@@ -319,7 +322,7 @@ nsCString SelectionChangeReasonsToCString(int16_t aReasons) {
         ReasonData(nsISelectionListener::COLLAPSETOEND_REASON,
                    "COLLAPSETOEND_REASON"),
         ReasonData(nsISelectionListener::IME_REASON, "IME_REASON"),
-        ReasonData(nsISelectionListener::JS_REASON, "JS_REASON")}) {
+        ReasonData(nsISelectionListener153::JS_REASON, "JS_REASON")}) {
     if (aReasons & reason.mReason) {
       EnsureSeparator(reasons);
       reasons.Append(reason.mReasonStr);
@@ -571,7 +574,7 @@ void Selection::Stringify(nsAString& aResult, CallerType aCallerType,
     if (mFrameSelection &&
         !mFrameSelection->GetIndependentSelectionRootElement()) {
       // NonSystem and non-independent selection
-      flags |= nsIDocumentEncoder::MimicChromeToStringBehaviour;
+      flags |= nsIDocumentEncoder153::MimicChromeToStringBehaviour;
     }
   }
 
@@ -584,7 +587,7 @@ void Selection::Stringify(nsAString& aResult, CallerType aCallerType,
 void Selection::ToStringWithFormat(const nsAString& aFormatType,
                                    uint32_t aFlags, int32_t aWrapCol,
                                    nsAString& aReturn, ErrorResult& aRv) {
-  nsCOMPtr<nsIDocumentEncoder> encoder =
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
       do_createDocumentEncoder(NS_ConvertUTF16toUTF8(aFormatType).get());
   if (!encoder) {
     aRv.Throw(NS_ERROR_FAILURE);
@@ -611,7 +614,7 @@ void Selection::ToStringWithFormat(const nsAString& aFormatType,
 
   Selection* selectionToEncode = this;
 
-  if (aFlags & nsIDocumentEncoder::MimicChromeToStringBehaviour) {
+  if (aFlags & nsIDocumentEncoder153::MimicChromeToStringBehaviour) {
     if (const nsFrameSelection* sel =
             presShell->GetLastSelectionForToString()) {
       MOZ_ASSERT(StaticPrefs::dom_selection_mimic_chrome_tostring_enabled());
@@ -899,6 +902,10 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(Selection)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
+  // Firefox 52's nsISelection, member-less for now like nsIDOMNode.
+  if (aIID.Equals(NS_GET_IID(nsISelection)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(Selection)
@@ -3836,14 +3843,78 @@ nsresult Selection::ScrollIntoView(SelectionRegion aRegion,
   return NS_OK;
 }
 
-void Selection::AddSelectionListener(nsISelectionListener* aNewListener) {
+namespace {
+
+#define SELECTION_LISTENER_52_ADAPTER_IID \
+  {0x9dac5019, 0xdb4e, 0x4a53, {0x8c, 0xfe, 0x05, 0x0a, 0xf0, 0x5c, 0x02, 0xf3}}
+
+// Forwards the 153 notification to a Firefox 52 nsISelectionListener (a JS
+// listener added through the chrome-only WebIDL addSelectionListener).
+class SelectionListener52Adapter final : public nsISelectionListener153 {
+ public:
+  NS_INLINE_DECL_STATIC_IID(SELECTION_LISTENER_52_ADAPTER_IID)
+  NS_DECL_CYCLE_COLLECTING_ISUPPORTS
+  NS_DECL_CYCLE_COLLECTION_CLASS(SelectionListener52Adapter)
+
+  explicit SelectionListener52Adapter(nsISelectionListener* aListener)
+      : mListener(aListener) {}
+
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD NotifySelectionChanged(
+      Document* aDoc, Selection* aSel, int16_t aReason,
+      int32_t aAmount) override {
+    nsCOMPtr<nsIDOMDocument> doc = do_QueryInterface(ToSupports(aDoc));
+    nsCOMPtr<nsISelection> sel =
+        do_QueryInterface(static_cast<nsISupports*>(aSel));
+    nsCOMPtr<nsISelectionListener> listener = mListener;
+    return listener->NotifySelectionChanged(doc, sel, aReason);
+  }
+
+  nsISelectionListener* Listener() const { return mListener; }
+
+ private:
+  ~SelectionListener52Adapter() = default;
+
+  nsCOMPtr<nsISelectionListener> mListener;
+};
+
+NS_IMPL_CYCLE_COLLECTION(SelectionListener52Adapter, mListener)
+NS_IMPL_CYCLE_COLLECTING_ADDREF(SelectionListener52Adapter)
+NS_IMPL_CYCLE_COLLECTING_RELEASE(SelectionListener52Adapter)
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(SelectionListener52Adapter)
+  NS_INTERFACE_MAP_ENTRY(nsISelectionListener153)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(SelectionListener52Adapter)
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
+
+}  // namespace
+
+void Selection::AddSelectionListener(nsISelectionListener153* aNewListener) {
   MOZ_ASSERT(aNewListener);
   mSelectionListeners.AppendElement(aNewListener);  // AddRefs
 }
 
 void Selection::RemoveSelectionListener(
-    nsISelectionListener* aListenerToRemove) {
+    nsISelectionListener153* aListenerToRemove) {
   mSelectionListeners.RemoveElement(aListenerToRemove);  // Releases
+}
+
+void Selection::AddSelectionListener(nsISelectionListener* aNewListener) {
+  MOZ_ASSERT(aNewListener);
+  RefPtr<SelectionListener52Adapter> adapter =
+      new SelectionListener52Adapter(aNewListener);
+  mSelectionListeners.AppendElement(adapter);  // AddRefs
+}
+
+void Selection::RemoveSelectionListener(
+    nsISelectionListener* aListenerToRemove) {
+  for (size_t i = 0; i < mSelectionListeners.Length(); ++i) {
+    RefPtr<SelectionListener52Adapter> adapter =
+        do_QueryObject(mSelectionListeners[i]);
+    if (adapter && SameCOMIdentity(adapter->Listener(), aListenerToRemove)) {
+      mSelectionListeners.RemoveElementAt(i);  // Releases
+      return;
+    }
+  }
 }
 
 Element* Selection::StyledRanges::GetCommonEditingHost() const {
@@ -3920,8 +3991,8 @@ void Selection::StyledRanges::MaybeFocusCommonEditingHost(
       // have focus.  Additionally, although when an element gets focus, we
       // usually scroll to the element, but in this case, we shouldn't do it
       // because Chrome does not do so.
-      fm->SetFocus(newEditingHost, nsIFocusManager::FLAG_NOSWITCHFRAME |
-                                       nsIFocusManager::FLAG_NOSCROLL);
+      fm->SetFocus(newEditingHost, nsIFocusManager153::FLAG_NOSWITCHFRAME |
+                                       nsIFocusManager153::FLAG_NOSCROLL);
     }
   }
 }
@@ -3992,13 +4063,13 @@ void Selection::NotifySelectionListeners() {
   // We've notified all selection listeners even when some of them are removed
   // (and may be destroyed) during notifying one of them.  Therefore, we should
   // copy all listeners to the local variable first.
-  const CopyableAutoTArray<nsCOMPtr<nsISelectionListener>, 5>
+  const CopyableAutoTArray<nsCOMPtr<nsISelectionListener153>, 5>
       selectionListeners = mSelectionListeners;
 
   int32_t amount = static_cast<int32_t>(frameSelection->GetCaretMoveAmount());
   int16_t reason = frameSelection->PopChangeReasons();
   if (calledByJSRestorer.SavedValue()) {
-    reason |= nsISelectionListener::JS_REASON;
+    reason |= nsISelectionListener153::JS_REASON;
   }
   if (mSelectionType == SelectionType::eNormal) {
     if (mNotifyAutoCopy) {

@@ -465,7 +465,7 @@ CanonicalBrowsingContext::GetParentProcessWidgetContaining() {
   return widget.forget();
 }
 
-already_AddRefed<nsIBrowserDOMWindow>
+already_AddRefed<nsIBrowserDOMWindow153>
 CanonicalBrowsingContext::GetBrowserDOMWindow() {
   RefPtr<CanonicalBrowsingContext> chromeTop = TopCrossChromeBoundary();
   nsGlobalWindowOuter* topWin;
@@ -513,7 +513,7 @@ Nullable<WindowProxyHolder> CanonicalBrowsingContext::GetTopChromeWindow() {
   return nullptr;
 }
 
-nsISHistory* CanonicalBrowsingContext::GetSessionHistory() {
+nsISHistory153* CanonicalBrowsingContext::GetSessionHistory() {
   if (!IsTop()) {
     return Cast(Top())->GetSessionHistory();
   }
@@ -567,7 +567,7 @@ void CanonicalBrowsingContext::AddLoadingSessionHistoryEntry(
 
 void CanonicalBrowsingContext::GetLoadingSessionHistoryInfoFromParent(
     Maybe<LoadingSessionHistoryInfo>& aLoadingInfo) {
-  nsISHistory* shistory = GetSessionHistory();
+  nsISHistory153* shistory = GetSessionHistory();
   if (!shistory || !GetParent()) {
     return;
   }
@@ -871,7 +871,7 @@ using PrintPromise = CanonicalBrowsingContext::PrintPromise;
 // Clients must call StaticCloneForPrintingCreated or
 // NoStaticCloneForPrintingWillBeCreated before the underlying promise can
 // resolve.
-class PrintListenerAdapter final : public nsIWebProgressListener {
+class PrintListenerAdapter final : public nsIWebProgressListener153 {
  public:
   explicit PrintListenerAdapter(PrintPromise::Private* aPromise)
       : mPromise(aPromise) {}
@@ -947,7 +947,8 @@ class PrintListenerAdapter final : public nsIWebProgressListener {
   bool mPrintJobFinished = false;
 };
 
-NS_IMPL_ISUPPORTS(PrintListenerAdapter, nsIWebProgressListener)
+NS_IMPL_ISUPPORTS(PrintListenerAdapter, nsIWebProgressListener,
+                  nsIWebProgressListener153)
 #endif
 
 already_AddRefed<Promise> CanonicalBrowsingContext::PrintJS(
@@ -1272,7 +1273,7 @@ void CanonicalBrowsingContext::SessionHistoryCommit(
         }
 
         if (LOAD_TYPE_HAS_FLAGS(aLoadType,
-                                nsIWebNavigation::LOAD_FLAGS_REPLACE_HISTORY)) {
+                                nsIWebNavigation153::LOAD_FLAGS_REPLACE_HISTORY)) {
           // Replace the current entry with the new entry.
           int32_t index = shistory->GetTargetIndexForHistoryOperation();
 
@@ -1287,7 +1288,7 @@ void CanonicalBrowsingContext::SessionHistoryCommit(
           }
           mActiveEntry = newActiveEntry;
         } else if (LOAD_TYPE_HAS_FLAGS(
-                       aLoadType, nsIWebNavigation::LOAD_FLAGS_IS_REFRESH) &&
+                       aLoadType, nsIWebNavigation153::LOAD_FLAGS_IS_REFRESH) &&
                    !ShouldAddEntryForRefresh(newActiveEntry) && mActiveEntry) {
           MOZ_LOG_FMT(gSHLog, LogLevel::Verbose,
                       "IsTop: Refresh without adding entry");
@@ -1340,9 +1341,9 @@ void CanonicalBrowsingContext::SessionHistoryCommit(
         } else if (addEntry) {
           if (mActiveEntry) {
             if (LOAD_TYPE_HAS_FLAGS(
-                    aLoadType, nsIWebNavigation::LOAD_FLAGS_REPLACE_HISTORY) ||
+                    aLoadType, nsIWebNavigation153::LOAD_FLAGS_REPLACE_HISTORY) ||
                 (LOAD_TYPE_HAS_FLAGS(aLoadType,
-                                     nsIWebNavigation::LOAD_FLAGS_IS_REFRESH) &&
+                                     nsIWebNavigation153::LOAD_FLAGS_IS_REFRESH) &&
                  !ShouldAddEntryForRefresh(newActiveEntry))) {
               // FIXME We need to make sure that when we create the info we
               //       make a copy of the shared state.
@@ -1414,7 +1415,7 @@ void CanonicalBrowsingContext::NotifyOnHistoryReload(
   MOZ_DIAGNOSTIC_ASSERT(!aLoadState);
 
   aCanReload = true;
-  nsISHistory* shistory = GetSessionHistory();
+  nsISHistory153* shistory = GetSessionHistory();
   NS_ENSURE_TRUE_VOID(shistory);
 
   shistory->NotifyOnHistoryReload(&aCanReload);
@@ -1659,7 +1660,7 @@ void CanonicalBrowsingContext::SetActiveSessionHistoryEntry(
     const Maybe<nsPoint>& aPreviousScrollPos, SessionHistoryInfo* aInfo,
     uint32_t aLoadType, uint32_t aUpdatedCacheKey, const nsID& aChangeID,
     bool aKeepSharedState) {
-  nsISHistory* shistory = GetSessionHistory();
+  nsISHistory153* shistory = GetSessionHistory();
   if (!shistory) {
     return;
   }
@@ -1745,7 +1746,7 @@ void CanonicalBrowsingContext::ReplaceActiveSessionHistoryEntry(
 }
 
 void CanonicalBrowsingContext::RemoveDynEntriesFromActiveSessionHistoryEntry() {
-  nsISHistory* shistory = GetSessionHistory();
+  nsISHistory153* shistory = GetSessionHistory();
   // In theory shistory can be null here if the method is called right after
   // CanonicalBrowsingContext::ReplacedBy call.
   NS_ENSURE_TRUE_VOID(shistory);
@@ -2313,7 +2314,7 @@ void CanonicalBrowsingContext::Stop(uint32_t aStopFlags) {
   }
 
   // Stop any known network loads if necessary.
-  if (mCurrentLoad && (aStopFlags & nsIWebNavigation::STOP_NETWORK)) {
+  if (mCurrentLoad && (aStopFlags & nsIWebNavigation153::STOP_NETWORK)) {
     mCurrentLoad->Cancel(NS_BINDING_ABORTED,
                          "CanonicalBrowsingContext::Stop"_ns);
   }
@@ -2404,7 +2405,7 @@ nsresult CanonicalBrowsingContext::PendingRemotenessChange::FinishTopContent() {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIBrowser> browser = browserElement->AsBrowser();
+  nsCOMPtr<nsIBrowser153> browser = browserElement->AsBrowser();
   if (!browser) {
     return NS_ERROR_FAILURE;
   }
@@ -2784,7 +2785,7 @@ CanonicalBrowsingContext::ChangeRemoteness(
   // Call `prepareToChangeRemoteness` in parallel with starting a new process
   // for <browser> loads.
   if (IsTop() && GetEmbedderElement()) {
-    nsCOMPtr<nsIBrowser> browser = GetEmbedderElement()->AsBrowser();
+    nsCOMPtr<nsIBrowser153> browser = GetEmbedderElement()->AsBrowser();
     if (!browser) {
       change->Cancel(NS_ERROR_FAILURE);
       return promise.forget();
@@ -2900,7 +2901,7 @@ void CanonicalBrowsingContext::MaybeSetPermanentKey(Element* aEmbedder) {
   MOZ_DIAGNOSTIC_ASSERT(IsTop());
 
   if (aEmbedder) {
-    if (nsCOMPtr<nsIBrowser> browser = aEmbedder->AsBrowser()) {
+    if (nsCOMPtr<nsIBrowser153> browser = aEmbedder->AsBrowser()) {
       JS::Rooted<JS::Value> key(RootingCx());
       if (NS_SUCCEEDED(browser->GetPermanentKey(&key)) && key.isObject()) {
         mPermanentKey = key;
@@ -3035,7 +3036,7 @@ void CanonicalBrowsingContext::EndDocumentLoad(bool aContinueNavigating) {
 
 already_AddRefed<nsIURI> CanonicalBrowsingContext::GetCurrentURI() const {
   nsCOMPtr<nsIURI> currentURI;
-  if (nsIDocShell* docShell = GetDocShell()) {
+  if (nsIDocShell153* docShell = GetDocShell()) {
     MOZ_ALWAYS_SUCCEEDS(
         nsDocShell::Cast(docShell)->GetCurrentURI(getter_AddRefs(currentURI)));
   } else {
@@ -3070,7 +3071,7 @@ void CanonicalBrowsingContext::HistoryCommitIndexAndLength(
     return;
   }
 
-  nsCOMPtr<nsISHistory> shistory = GetSessionHistory();
+  nsCOMPtr<nsISHistory153> shistory = GetSessionHistory();
   if (!shistory) {
     return;
   }
@@ -3184,7 +3185,7 @@ void CanonicalBrowsingContext::ReactivateDocuments(
 void CanonicalBrowsingContext::SynchronizeLayoutHistoryState() {
   if (mActiveEntry) {
     if (IsInProcess()) {
-      nsIDocShell* docShell = GetDocShell();
+      nsIDocShell153* docShell = GetDocShell();
       if (docShell) {
         docShell->PersistLayoutHistoryState();
 
@@ -3975,7 +3976,7 @@ void CanonicalBrowsingContext::StopApzAutoscroll(nsViewID aScrollId,
   widget->StopAsyncAutoscroll(guid);
 }
 
-already_AddRefed<nsISHEntry>
+already_AddRefed<nsISHEntry153>
 CanonicalBrowsingContext::GetMostRecentLoadingSessionHistoryEntry() {
   if (mLoadingEntries.IsEmpty()) {
     return nullptr;

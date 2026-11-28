@@ -160,7 +160,7 @@ nsresult nsConsoleService::MaybeForwardScriptError(nsIConsoleMessage* aMessage,
                                                    bool* sent) {
   *sent = false;
 
-  nsCOMPtr<nsIScriptError> scriptError = do_QueryInterface(aMessage);
+  nsCOMPtr<nsIScriptError153> scriptError = do_QueryInterface(aMessage);
   if (!scriptError) {
     // Not an nsIScriptError
     return NS_OK;

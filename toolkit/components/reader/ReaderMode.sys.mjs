@@ -153,7 +153,7 @@ export var ReaderMode = {
     if (originalUrl) {
       let uriObj;
       try {
-        uriObj = Services.uriFixup.getFixupURIInfo(originalUrl).preferredURI;
+        uriObj = Services.uriFixup.getFixupURIInfo153(originalUrl).preferredURI;
       } catch (ex) {
         return null;
       }
@@ -405,8 +405,8 @@ export var ReaderMode = {
     delete article.uri;
 
     let flags =
-      Ci.nsIDocumentEncoder.OutputSelectionOnly |
-      Ci.nsIDocumentEncoder.OutputAbsoluteLinks;
+      Ci.nsIDocumentEncoder153.OutputSelectionOnly |
+      Ci.nsIDocumentEncoder153.OutputAbsoluteLinks;
     article.title = Cc["@mozilla.org/parserutils;1"]
       .getService(Ci.nsIParserUtils)
       .convertToPlainText(article.title, flags, 0);

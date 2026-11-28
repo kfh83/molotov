@@ -15,5 +15,6 @@ interface GeolocationPositionError {
   const unsigned short POSITION_UNAVAILABLE = 2;
   const unsigned short TIMEOUT = 3;
   readonly attribute unsigned short code;
+  [BinaryName="message153"]
   readonly attribute DOMString message;
 };

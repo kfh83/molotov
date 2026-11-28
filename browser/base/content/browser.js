@@ -1234,9 +1234,9 @@ var gKeywordURIFixup = {
   },
 
   observe(fixupInfo) {
-    fixupInfo.QueryInterface(Ci.nsIURIFixupInfo);
+    fixupInfo.QueryInterface(Ci.nsIURIFixupInfo153);
 
-    let browser = fixupInfo.consumer?.top?.embedderElement;
+    let browser = fixupInfo.consumer153?.top?.embedderElement;
     if (!browser || browser.documentGlobal != window) {
       return;
     }
@@ -1584,7 +1584,7 @@ function FillHistoryMenu(event) {
 
     for (let j = end - 1; j >= start; j--) {
       let entry = ssInParent
-        ? sessionHistory.getEntryAtIndex(j)
+        ? sessionHistory.getEntryAtIndex153(j)
         : sessionHistory.entries[j];
       // Explicitly check for "false" to stay backwards-compatible with session histories
       // from before the hasUserInteraction was implemented.
@@ -1605,7 +1605,7 @@ function FillHistoryMenu(event) {
           : document.createXULElement("menuitem");
 
       item.setAttribute("uri", uri);
-      item.setAttribute("label", entry.title || uri);
+      item.setAttribute("label", (ssInParent ? entry.title153 : entry.title) || uri);
       item.setAttribute("index", j);
 
       // Cache this so that BrowserCommands.gotoHistoryIndex doesn't need the
@@ -1908,6 +1908,7 @@ var XULBrowserWindow = {
 
   QueryInterface: ChromeUtils.generateQI([
     "nsIWebProgressListener",
+    "nsIWebProgressListener153",
     "nsIWebProgressListener2",
     "nsISupportsWeakReference",
     "nsIXULBrowserWindow",
@@ -2230,7 +2231,7 @@ var XULBrowserWindow = {
     }
 
     let isSessionRestore = !!(
-      aFlags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SESSION_STORE
+      aFlags & Ci.nsIWebProgressListener153.LOCATION_CHANGE_SESSION_STORE
     );
 
     // Don't update URL for document PiP window as it shows its opener url
@@ -2537,7 +2538,7 @@ var XULBrowserWindow = {
     let uriOverride = this._securityURIOverride(gBrowser.selectedBrowser);
     if (uriOverride) {
       uri = uriOverride;
-      aState |= Ci.nsIWebProgressListener.STATE_IDENTITY_ASSOCIATED;
+      aState |= Ci.nsIWebProgressListener153.STATE_IDENTITY_ASSOCIATED;
     }
 
     if (window.browsingContext.isDocumentPiP) {
@@ -3802,9 +3803,9 @@ var MailIntegration = {
   _launchExternalUrl(aURL) {
     var extProtocolSvc = Cc[
       "@mozilla.org/uriloader/external-protocol-service;1"
-    ].getService(Ci.nsIExternalProtocolService);
+    ].getService(Ci.nsIExternalProtocolService153);
     if (extProtocolSvc) {
-      extProtocolSvc.loadURI(
+      extProtocolSvc.loadURI153(
         aURL,
         Services.scriptSecurityManager.getSystemPrincipal()
       );

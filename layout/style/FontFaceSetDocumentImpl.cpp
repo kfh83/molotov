@@ -394,7 +394,7 @@ nsresult FontFaceSetDocumentImpl::CreateChannelForSyncLoadFontData(
       aOutChannel, aFontFaceSrc->mURI->get(), mDocument,
       principal ? principal->NodePrincipal() : nullptr,
       nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
-      aFontFaceSrc->mUseOriginPrincipal ? nsIContentPolicy::TYPE_UA_FONT
+      aFontFaceSrc->mUseOriginPrincipal ? nsIContentPolicy153::TYPE_UA_FONT
                                         : nsIContentPolicy::TYPE_FONT);
 }
 

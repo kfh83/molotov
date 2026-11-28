@@ -67,7 +67,8 @@ enum MixedContentHSTSState {
 
 nsMixedContentBlocker::~nsMixedContentBlocker() = default;
 
-NS_IMPL_ISUPPORTS(nsMixedContentBlocker, nsIContentPolicy, nsIChannelEventSink)
+NS_IMPL_ISUPPORTS(nsMixedContentBlocker, nsIContentPolicy, nsIContentPolicy153, nsIChannelEventSink)
+NS_IMPL_NSICONTENTPOLICY_52(nsMixedContentBlocker)
 
 static void LogMixedContentMessage(
     MixedContentTypes aClassification, nsIURI* aContentLocation,
@@ -178,7 +179,7 @@ nsMixedContentBlocker::AsyncOnChannelRedirect(
     }
   }
 
-  int16_t decision = REJECT_REQUEST;
+  int16_t decision = nsIContentPolicy::REJECT_REQUEST;
   rv = ShouldLoad(newUri, loadInfo, &decision);
   if (NS_FAILED(rv)) {
     autoCallback.DontCallback();
@@ -456,7 +457,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   bool isWorkerType =
       internalContentType == nsIContentPolicy::TYPE_INTERNAL_WORKER ||
       internalContentType ==
-          nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE ||
+          nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE ||
       internalContentType == nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER ||
       internalContentType == nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER;
   ExtContentPolicyType contentType =
@@ -465,7 +466,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   // Assume active (high risk) content and blocked by default
   MixedContentTypes classification = eMixedScript;
   // Make decision to block/reject by default
-  *aDecision = REJECT_REQUEST;
+  *aDecision = nsIContentPolicy::REJECT_REQUEST;
 
   // Notes on non-obvious decisions:
   //
@@ -522,13 +523,13 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   switch (contentType) {
     // The top-level document cannot be mixed content by definition
     case ExtContentPolicy::TYPE_DOCUMENT:
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
     // Creating insecure websocket connections in a secure page is blocked
     // already in the websocket constructor. We don't need to check the blocking
     // here and we don't want to un-block
     case ExtContentPolicy::TYPE_WEBSOCKET:
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
 
       // TYPE_SAVEAS_DOWNLOAD: Save-link-as feature is used to download a
@@ -540,7 +541,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
       // but still using the same loading principal.
 
     case ExtContentPolicy::TYPE_SAVEAS_DOWNLOAD:
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
       break;
 
@@ -548,7 +549,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
     // content blocking, since those connections are peer-to-peer and will
     // therefore almost never match the origin.
     case ExtContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA:
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
 
     // Static display content is considered moderate risk for mixed content so
@@ -596,7 +597,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   nsCOMPtr<nsIURI> innerContentLocation = NS_GetInnermostURI(aContentLocation);
   if (!innerContentLocation) {
     NS_ERROR("Can't get innerURI from aContentLocation");
-    *aDecision = REJECT_REQUEST;
+    *aDecision = nsIContentPolicy::REJECT_REQUEST;
     MOZ_LOG(sMCBLog, LogLevel::Verbose,
             ("  -> decision: Request will be rejected because the innermost "
              "URI could not be "
@@ -610,7 +611,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   // redirect, and if it did, we can't treat this as a secure subresource.
   if (!aHadInsecureImageRedirect &&
       URISafeToBeLoadedInSecureContext(innerContentLocation)) {
-    *aDecision = ACCEPT;
+    *aDecision = nsIContentPolicy::ACCEPT;
     return NS_OK;
   }
 
@@ -631,13 +632,13 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   // load is not subject to mixed content blocking.
   if (triggeringPrincipal) {
     if (triggeringPrincipal->IsSystemPrincipal()) {
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
     }
     nsCOMPtr<nsIExpandedPrincipal> expanded =
         do_QueryInterface(triggeringPrincipal);
     if (expanded) {
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
     }
   }
@@ -655,7 +656,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   // 3) Giving up. We still don't have a requesting location, therefore we can't
   // tell if this is a mixed content load. Deny to be safe.
   if (!requestingLocation) {
-    *aDecision = REJECT_REQUEST;
+    *aDecision = nsIContentPolicy::REJECT_REQUEST;
     MOZ_LOG(sMCBLog, LogLevel::Verbose,
             ("  -> decision: Request will be rejected because no requesting "
              "location could be "
@@ -669,7 +670,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
       NS_GetInnermostURI(requestingLocation);
   if (!innerRequestingLocation) {
     NS_ERROR("Can't get innerURI from requestingLocation");
-    *aDecision = REJECT_REQUEST;
+    *aDecision = nsIContentPolicy::REJECT_REQUEST;
     MOZ_LOG(sMCBLog, LogLevel::Verbose,
             ("  -> decision: Request will be rejected because the innermost "
              "URI of the "
@@ -679,7 +680,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
 
   bool parentIsHttps = NS_URISchemeIs(innerRequestingLocation, "https");
   if (!parentIsHttps) {
-    *aDecision = ACCEPT;
+    *aDecision = nsIContentPolicy::ACCEPT;
     MOZ_LOG(sMCBLog, LogLevel::Verbose,
             ("  -> decision: Request will be allowed because the requesting "
              "location is not using "
@@ -698,7 +699,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
     bool isHttpsScheme = innerContentLocation->SchemeIs("https");
     MOZ_ASSERT(!isHttpsScheme);
 #endif
-    *aDecision = REJECT_REQUEST;
+    *aDecision = nsIContentPolicy::REJECT_REQUEST;
     MOZ_LOG(sMCBLog, LogLevel::Verbose,
             ("  -> decision: Request will be rejected, trying to load a worker "
              "from an insecure origin."));
@@ -707,13 +708,13 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
 
   bool isHttpScheme = NS_URISchemeIs(innerContentLocation, "http");
   if (isHttpScheme && IsPotentiallyTrustworthyOrigin(innerContentLocation)) {
-    *aDecision = ACCEPT;
+    *aDecision = nsIContentPolicy::ACCEPT;
     return NS_OK;
   }
 
   // Check if https-only mode upgrades this later anyway
   if (nsHTTPSOnlyUtils::IsSafeToAcceptCORSOrMixedContent(aLoadInfo)) {
-    *aDecision = ACCEPT;
+    *aDecision = nsIContentPolicy::ACCEPT;
     return NS_OK;
   }
 
@@ -734,7 +735,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   if (XRE_IsParentProcess() && !requestingWindow &&
       (contentType == ExtContentPolicy::TYPE_IMAGE ||
        contentType == ExtContentPolicy::TYPE_MEDIA)) {
-    *aDecision = ACCEPT;
+    *aDecision = nsIContentPolicy::ACCEPT;
     return NS_OK;
   }
 
@@ -742,8 +743,8 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   // that previously happened via the code above.
   // TODO(Bug 2008728) - Remove this exception.
   if (internalContentType ==
-      nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION) {
-    *aDecision = ACCEPT;
+      nsIContentPolicy153::TYPE_INTERNAL_IMAGE_NOTIFICATION) {
+    *aDecision = nsIContentPolicy::ACCEPT;
     return NS_OK;
   }
 
@@ -751,7 +752,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
   NS_ENSURE_TRUE(requestingWindow, NS_OK);
 
   if (isHttpScheme && aLoadInfo->GetUpgradeInsecureRequests()) {
-    *aDecision = ACCEPT;
+    *aDecision = nsIContentPolicy::ACCEPT;
     return NS_OK;
   }
 
@@ -764,7 +765,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
         StaticPrefs::security_mixed_content_upgrade_display_content() &&
         IsUpgradableContentType(internalContentType);
     if (isUpgradableContentType) {
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
     }
   }
@@ -792,7 +793,7 @@ nsresult nsMixedContentBlocker::ShouldLoad(bool aHadInsecureImageRedirect,
                         nsIScriptError::errorFlag, "blockAllMixedContent"_ns,
                         requestingWindow->Id(),
                         aLoadInfo->GetOriginAttributes().IsPrivateBrowsing());
-    *aDecision = REJECT_REQUEST;
+    *aDecision = nsIContentPolicy::REJECT_REQUEST;
     MOZ_LOG(
         sMCBLog, LogLevel::Verbose,
         ("  -> decision: Request will be rejected because the CSP directive "
@@ -974,13 +975,13 @@ nsMixedContentBlocker::ShouldProcess(nsIURI* aContentLocation,
     // associated URI resource
     if (aLoadInfo->GetExternalContentPolicyType() ==
         ExtContentPolicyType::TYPE_OBJECT) {
-      *aDecision = ACCEPT;
+      *aDecision = nsIContentPolicy::ACCEPT;
       return NS_OK;
     }
 
     NS_SetRequestBlockingReason(aLoadInfo,
                                 nsILoadInfo153::BLOCKING_REASON_MIXED_BLOCKED);
-    *aDecision = REJECT_REQUEST;
+    *aDecision = nsIContentPolicy::REJECT_REQUEST;
     return NS_ERROR_FAILURE;
   }
 

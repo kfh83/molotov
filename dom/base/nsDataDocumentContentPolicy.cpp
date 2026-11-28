@@ -22,7 +22,8 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsDataDocumentContentPolicy, nsIContentPolicy)
+NS_IMPL_ISUPPORTS(nsDataDocumentContentPolicy, nsIContentPolicy, nsIContentPolicy153)
+NS_IMPL_NSICONTENTPOLICY_52(nsDataDocumentContentPolicy)
 
 // Helper method for ShouldLoad()
 // Checks a URI for the given flags.  Returns true if the URI has the flags,

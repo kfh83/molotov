@@ -86,13 +86,13 @@ static nsIURI* GetDocumentURI(EditorBase* aEditor) {
   return doc->GetDocumentURI();
 }
 
-static nsILoadContext* GetLoadContext(nsIEditor* aEditor) {
+static nsCOMPtr<nsILoadContext> GetLoadContext(nsIEditor* aEditor) {
   Document* doc = aEditor->AsEditorBase()->GetDocument();
   if (NS_WARN_IF(!doc)) {
     return nullptr;
   }
 
-  return doc->GetLoadContext();
+  return do_QueryInterface(doc->GetLoadContext());
 }
 
 static nsCString DictionariesToString(
@@ -198,7 +198,7 @@ class ContentPrefInitializerRunnable final : public Runnable {
 
     rv = contentPrefService->GetByDomainAndName(
         NS_ConvertUTF8toUTF16(docUriSpec), CPS_PREF_NAME,
-        GetLoadContext(mEditorBase), mCallback);
+        GetLoadContext(mEditorBase).get(), mCallback);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       mCallback->HandleError(rv);
       return NS_OK;
@@ -252,7 +252,7 @@ static nsresult StoreCurrentDictionaries(
 
   return contentPrefService->Set(NS_ConvertUTF8toUTF16(docUriSpec),
                                  CPS_PREF_NAME, prefValue,
-                                 GetLoadContext(aEditorBase), nullptr);
+                                 GetLoadContext(aEditorBase).get(), nullptr);
 }
 
 /**
@@ -278,7 +278,7 @@ static nsresult ClearCurrentDictionaries(EditorBase* aEditorBase) {
 
   return contentPrefService->RemoveByDomainAndName(
       NS_ConvertUTF8toUTF16(docUriSpec), CPS_PREF_NAME,
-      GetLoadContext(aEditorBase), nullptr);
+      GetLoadContext(aEditorBase).get(), nullptr);
 }
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(EditorSpellCheck)

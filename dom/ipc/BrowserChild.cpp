@@ -102,6 +102,7 @@
 #include "nsISHistory.h"
 #include "nsIScreenManager.h"
 #include "nsIScriptError.h"
+#include "nsITabChild.h"
 #include "nsIURI.h"
 #include "nsIURIMutator.h"
 #include "nsIWeakReferenceUtils.h"
@@ -218,7 +219,7 @@ class MOZ_RAII AutoSynthesizedEventResponder final {
 }  // namespace
 
 already_AddRefed<Document> BrowserChild::GetTopLevelDocument() const {
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation());
   nsCOMPtr<Document> doc = docShell ? docShell->GetExtantDocument() : nullptr;
   return doc.forget();
 }
@@ -494,11 +495,11 @@ nsresult BrowserChild::Init(mozIDOMWindowProxy* aParent,
   // by default. But here we really want it, so enable it explicitly
   mWebBrowser->SetAllowDNSPrefetch(true);
 
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation());
   MOZ_ASSERT(docShell);
 
 #ifdef DEBUG
-  nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(WebNavigation());
   MOZ_ASSERT(loadContext);
   MOZ_ASSERT(loadContext->UseRemoteTabs() ==
              !!(mChromeFlags & nsIWebBrowserChrome::CHROME_REMOTE_WINDOW));
@@ -583,10 +584,17 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowserChild)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWindowProvider)
   NS_INTERFACE_MAP_ENTRY(nsIBrowserChild)
+  // Firefox 52's nsITabChild, member-less for now like nsIDOMNode: the
+  // nsIBrowserChild pointer (its later rename) serves it.
+  if (aIID.Equals(NS_GET_IID(nsITabChild)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsIBrowserChild*>(this));
+  else
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsITooltipListener)
+  NS_INTERFACE_MAP_ENTRY(nsITooltipListener153)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIBrowserChild)
 NS_INTERFACE_MAP_END
 
@@ -730,7 +738,7 @@ BrowserChild::ProvideWindow(nsIOpenWindowInfo* aOpenWindowInfo,
 
   // If it turns out we're opening in the current browser, just hand over the
   // current browser's docshell.
-  if (openLocation == nsIBrowserDOMWindow::OPEN_CURRENTWINDOW) {
+  if (openLocation == nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW) {
     nsCOMPtr<nsIWebBrowser> browser = do_GetInterface(WebNavigation());
     *aWindowIsNew = false;
 
@@ -861,7 +869,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvLoadURL(
   nsAutoCString spec;
   aLoadState->URI()->GetSpec(spec);
 
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation());
   if (!docShell) {
     NS_WARNING("WebNavigation does not have a docshell");
     return IPC_OK();
@@ -887,7 +895,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvCreateAboutBlankDocumentViewer(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation());
   if (!docShell) {
     MOZ_ASSERT_UNREACHABLE("WebNavigation does not have a docshell");
     return IPC_OK();
@@ -937,7 +945,7 @@ nsresult BrowserChild::CloneDocumentTreeIntoSelf(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIDocShell> ourDocShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> ourDocShell = do_GetInterface(WebNavigation());
   if (NS_WARN_IF(!ourDocShell)) {
     return NS_ERROR_FAILURE;
   }
@@ -1001,7 +1009,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvCloneDocumentTreeIntoSelf(
 nsresult BrowserChild::UpdateRemotePrintSettings(
     const embedding::PrintData& aPrintData) {
 #ifdef NS_PRINTING
-  nsCOMPtr<nsIDocShell> ourDocShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> ourDocShell = do_GetInterface(WebNavigation());
   if (NS_WARN_IF(!ourDocShell)) {
     return NS_ERROR_FAILURE;
   }
@@ -1032,7 +1040,7 @@ nsresult BrowserChild::UpdateRemotePrintSettings(
   printSettingsSvc->DeserializeToPrintSettings(aPrintData, printSettings);
 
   bc->PreOrderWalk([&](BrowsingContext* aBc) {
-    if (nsCOMPtr<nsIDocShell> inProcess = aBc->GetDocShell()) {
+    if (nsCOMPtr<nsIDocShell153> inProcess = aBc->GetDocShell()) {
       nsCOMPtr<nsIDocumentViewer> viewer;
       inProcess->GetDocViewer(getter_AddRefs(viewer));
       if (NS_WARN_IF(!viewer)) {
@@ -1146,7 +1154,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvScrollbarPreferenceChanged(
   MOZ_ASSERT(!mIsTopLevel,
              "Scrollbar visibility should be derived from chrome flags for "
              "top-level windows");
-  if (nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation())) {
+  if (nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation())) {
     nsDocShell::Cast(docShell)->SetScrollbarPreference(aPreference);
   }
   return IPC_OK();
@@ -2741,7 +2749,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvPasteTransferable(
       false /* aFilterUnknownFlavors */);
   NS_ENSURE_SUCCESS(rv, IPC_OK());
 
-  nsCOMPtr<nsIDocShell> ourDocShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> ourDocShell = do_GetInterface(WebNavigation());
   if (NS_WARN_IF(!ourDocShell)) {
     return IPC_OK();
   }
@@ -2837,7 +2845,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvAsyncMessage(
 
 mozilla::ipc::IPCResult BrowserChild::RecvSwappedWithOtherRemoteLoader(
     const IPCTabContext& aContext) {
-  nsCOMPtr<nsIDocShell> ourDocShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> ourDocShell = do_GetInterface(WebNavigation());
   if (NS_WARN_IF(!ourDocShell)) {
     return IPC_OK();
   }
@@ -2951,7 +2959,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvPrintPreview(
   }
   printSettingsSvc->DeserializeToPrintSettings(aPrintData, printSettings);
 
-  nsCOMPtr<nsIDocShell> docShellToCloneInto;
+  nsCOMPtr<nsIDocShell153> docShellToCloneInto;
   if (!aSourceBC.IsNull()) {
     docShellToCloneInto = do_GetInterface(WebNavigation());
     if (NS_WARN_IF(!docShellToCloneInto)) {
@@ -3144,7 +3152,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvRenderLayers(const bool& aEnabled) {
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation());
   if (!docShell) {
     return IPC_OK();
   }
@@ -3195,22 +3203,22 @@ mozilla::ipc::IPCResult BrowserChild::RecvNavigateByKey(
     uint32_t type =
         aForward
             ? (aForDocumentNavigation
-                   ? static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_FIRSTDOC)
-                   : static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_FIRST))
+                   ? static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_FIRSTDOC)
+                   : static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_FIRST))
             : (aForDocumentNavigation
-                   ? static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_LASTDOC)
-                   : static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_LAST));
-    uint32_t flags = nsIFocusManager::FLAG_BYKEY;
+                   ? static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_LASTDOC)
+                   : static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_LAST));
+    uint32_t flags = nsIFocusManager153::FLAG_BYKEY;
     if (aForward || aForDocumentNavigation) {
-      flags |= nsIFocusManager::FLAG_NOSCROLL;
+      flags |= nsIFocusManager153::FLAG_NOSCROLL;
     }
     fm->MoveFocus(window, nullptr, type, flags, getter_AddRefs(result));
   }
 
   // No valid root element was found, so move to the first focusable element.
   if (!result && aForward && !aForDocumentNavigation) {
-    fm->MoveFocus(window, nullptr, nsIFocusManager::MOVEFOCUS_FIRST,
-                  nsIFocusManager::FLAG_BYKEY, getter_AddRefs(result));
+    fm->MoveFocus(window, nullptr, nsIFocusManager153::MOVEFOCUS_FIRST,
+                  nsIFocusManager153::FLAG_BYKEY, getter_AddRefs(result));
   }
 
   SendRequestFocus(false, CallerType::System);
@@ -3352,7 +3360,7 @@ IPCResult BrowserChild::RecvUpdateEffects(const EffectsInfo& aEffects) {
   UpdateVisibility();
 
   if (needInvalidate) {
-    if (nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation())) {
+    if (nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation())) {
       // We don't use BrowserChildBase::GetPresShell() here because that would
       // create a content viewer if one doesn't exist yet. Creating a content
       // viewer can cause JS to run, which we want to avoid.
@@ -3462,7 +3470,7 @@ void BrowserChild::PresShellActivenessMaybeChanged() {
   // because we don't want to change the visibility state of the document, which
   // has side effects like firing events to content, unblocking media playback,
   // unthrottling timeouts... PresShell activeness has a lot less side effects.
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation());
   if (!docShell) {
     return;
   }
@@ -3542,7 +3550,7 @@ BrowserChild* BrowserChild::GetFrom(PresShell* aPresShell) {
   if (!doc) {
     return nullptr;
   }
-  nsCOMPtr<nsIDocShell> docShell(doc->GetDocShell());
+  nsCOMPtr<nsIDocShell153> docShell(doc->GetDocShell());
   return GetFrom(docShell);
 }
 
@@ -3584,7 +3592,7 @@ void BrowserChild::ClearCachedResources() {
 }
 
 void BrowserChild::SchedulePaint() {
-  nsCOMPtr<nsIDocShell> docShell = do_GetInterface(WebNavigation());
+  nsCOMPtr<nsIDocShell153> docShell = do_GetInterface(WebNavigation());
   if (!docShell) {
     return;
   }
@@ -3683,6 +3691,20 @@ BrowserChild::OnShowTooltip(int32_t aXCoords, int32_t aYCoords,
   nsString dir(aTipDir);
   SendShowTooltip(aXCoords, aYCoords, str, dir);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+BrowserChild::OnShowTooltip(int32_t aXCoords, int32_t aYCoords,
+                            const char16_t* aTipText, const char16_t* aTipDir) {
+  nsAutoString text;
+  nsAutoString dir;
+  if (aTipText) {
+    text.Assign(aTipText);
+  }
+  if (aTipDir) {
+    dir.Assign(aTipDir);
+  }
+  return OnShowTooltip(aXCoords, aYCoords, text, dir);
 }
 
 NS_IMETHODIMP
@@ -3903,14 +3925,14 @@ NS_IMETHODIMP BrowserChild::OnStateChange(nsIWebProgress* aWebProgress,
   // We shouldn't need to notify the parent of redirect state changes, since
   // with DocumentChannel that only happens when we switch to the real channel,
   // and that's an implementation detail that we can hide.
-  if (aStateFlags & nsIWebProgressListener::STATE_IS_REDIRECTED_DOCUMENT) {
+  if (aStateFlags & nsIWebProgressListener153::STATE_IS_REDIRECTED_DOCUMENT) {
     return NS_OK;
   }
 
   // Our OnStateChange call must have provided the nsIDocShell which the source
   // comes from. We'll use this to locate the corresponding BrowsingContext in
   // the parent process.
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aWebProgress);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aWebProgress);
   if (!docShell) {
     MOZ_ASSERT_UNREACHABLE("aWebProgress is null or not a nsIDocShell?");
     return NS_ERROR_UNEXPECTED;
@@ -3981,7 +4003,7 @@ NS_IMETHODIMP BrowserChild::OnLocationChange(nsIWebProgress* aWebProgress,
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aWebProgress);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aWebProgress);
   if (!docShell) {
     MOZ_ASSERT_UNREACHABLE("aWebProgress is null or not a nsIDocShell?");
     return NS_ERROR_UNEXPECTED;
@@ -4133,7 +4155,7 @@ nsresult BrowserChild::PrepareRequestData(nsIRequest* aRequest,
 nsresult BrowserChild::PrepareProgressListenerData(
     nsIWebProgress* aWebProgress, nsIRequest* aRequest,
     WebProgressData& aWebProgressData, RequestData& aRequestData) {
-  nsCOMPtr<nsIDocShell> docShell = do_QueryInterface(aWebProgress);
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aWebProgress);
   if (!docShell) {
     MOZ_ASSERT_UNREACHABLE("aWebProgress is null or not a nsIDocShell?");
     return NS_ERROR_UNEXPECTED;
@@ -4291,7 +4313,8 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_BEGIN_INHERITED(BrowserChildMessageManager,
 NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowserChildMessageManager)
-  NS_INTERFACE_MAP_ENTRY(nsIMessageSender)
+  NS_INTERFACE_MAP_ENTRY(nsIMessageSender153)
+  NS_INTERFACE_MAP_ENTRIES_MESSAGEMANAGER52(mMessageManager)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(ContentFrameMessageManager)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END_INHERITING(DOMEventTargetHelper)
@@ -4317,20 +4340,20 @@ void BrowserChildMessageManager::MarkForCC() {
 
 Nullable<WindowProxyHolder> BrowserChildMessageManager::GetContent(
     ErrorResult& aError) {
-  nsCOMPtr<nsIDocShell> docShell = GetDocShell(aError);
+  nsCOMPtr<nsIDocShell153> docShell = GetDocShell(aError);
   if (!docShell) {
     return nullptr;
   }
   return WindowProxyHolder(docShell->GetBrowsingContext());
 }
 
-already_AddRefed<nsIDocShell> BrowserChildMessageManager::GetDocShell(
+already_AddRefed<nsIDocShell153> BrowserChildMessageManager::GetDocShell(
     ErrorResult& aError) {
   if (!mBrowserChild) {
     aError.Throw(NS_ERROR_NULL_POINTER);
     return nullptr;
   }
-  nsCOMPtr<nsIDocShell> window =
+  nsCOMPtr<nsIDocShell153> window =
       do_GetInterface(mBrowserChild->WebNavigation());
   return window.forget();
 }

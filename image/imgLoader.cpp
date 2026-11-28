@@ -770,7 +770,7 @@ static bool ShouldLoadCachedImage(imgRequest* aImgRequest,
     // mixed content blocker only bails if upgrade-insecure-requests is set on
     // the doc and the resource load is http: which would result in an incorrect
     // mixed content warning.
-    nsCOMPtr<nsIDocShell> docShell =
+    nsCOMPtr<nsIDocShell153> docShell =
         NS_CP_GetDocShellFromContext(ToSupports(aLoadingDocument));
     if (docShell) {
       Document* document = docShell->GetDocument();

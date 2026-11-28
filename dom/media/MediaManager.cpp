@@ -53,6 +53,7 @@
 #include "nsHashPropertyBag.h"
 #include "nsIEventTarget.h"
 #include "nsIPermissionManager.h"
+#include "nsPIDOMWindowInlines.h"
 #include "nsIUUIDGenerator.h"
 #include "nsJSUtils.h"
 #include "nsNetCID.h"

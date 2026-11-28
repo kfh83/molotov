@@ -2499,7 +2499,7 @@ nsresult nsHttpHandler::SpeculativeConnectInternal(
     Maybe<OriginAttributes>&& aOriginAttributes,
     nsIInterfaceRequestor* aCallbacks, bool anonymous) {
   if (IsNeckoChild()) {
-    nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(aCallbacks);
+    nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(aCallbacks);
 
     gNeckoChild->SendSpeculativeConnect(
         nullptr, IPC::SerializedLoadContext(loadContext), aURI, aPrincipal,
@@ -2515,7 +2515,7 @@ nsresult nsHttpHandler::SpeculativeConnectInternal(
   bool isStsHost = false;
   if (!sss) return NS_OK;
 
-  nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(aCallbacks);
+  nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(aCallbacks);
   OriginAttributes originAttributes;
   // If the principal is given, we use the originAttributes from this
   // principal. Otherwise, we use the originAttributes from the loadContext.

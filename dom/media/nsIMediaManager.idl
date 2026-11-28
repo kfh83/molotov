@@ -6,10 +6,33 @@
 
 interface nsIArray;
 interface nsIDOMWindow;
-interface nsIMediaDevice;
+
+%{C++
+#define NS_MEDIAMANAGERSERVICE_CID {0xabc622ea, 0x9655, 0x4123, {0x80, 0xd9, 0x22, 0x62, 0x1b, 0xdd, 0x54, 0x65}}
+#define MEDIAMANAGERSERVICE_CONTRACTID "@mozilla.org/mediaManagerService;1"
+%}
 
 [scriptable, builtinclass, uuid(24b23e01-33fd-401f-ba25-6e52658750b0)]
 interface nsIMediaManagerService : nsISupports
+{
+  /* return a array of inner windows that have active captures */
+  readonly attribute nsIArray activeMediaCaptureWindows;
+
+  /* Get the capture state for the given window and all descendant windows (iframes, etc) */
+  void mediaCaptureWindowState(in nsIDOMWindow aWindow, out boolean aVideo, out boolean aAudio,
+                               [optional] out boolean aScreenShare, [optional] out boolean aWindowShare,
+                               [optional] out boolean aAppShare, [optional] out boolean aBrowserShare);
+
+  /* Clear per-orgin list of persistent DeviceIds stored for enumerateDevices
+     sinceTime is milliseconds since 1 January 1970 00:00:00 UTC. 0 = clear all */
+  void sanitizeDeviceIds(in long long sinceWhen);
+};
+
+interface nsIMediaDevice153;
+
+/** nsIMediaManagerService as later versions declare it. */
+[scriptable, builtinclass, uuid(df415be3-42c8-4f2c-9d05-cf0bba78b7fa)]
+interface nsIMediaManagerService153 : nsISupports
 {
   /* return a array of inner windows that have active captures */
   readonly attribute nsIArray activeMediaCaptureWindows;
@@ -23,13 +46,14 @@ interface nsIMediaManagerService : nsISupports
    * descendants, such as iframes. Callers who need to check descendants should
    * iterate descendants manually and call this on each.
    */
-  void mediaCaptureWindowState(in nsIDOMWindow aWindow,
-                               out unsigned short aCamera,
-                               out unsigned short aMicrophone,
-                               out unsigned short aScreenShare,
-                               out unsigned short aWindowShare,
-                               out unsigned short aBrowserShare,
-                               out Array<nsIMediaDevice> devices);
+  [binaryname(MediaCaptureWindowState)]
+  void mediaCaptureWindowState153(in nsIDOMWindow aWindow,
+                                  out unsigned short aCamera,
+                                  out unsigned short aMicrophone,
+                                  out unsigned short aScreenShare,
+                                  out unsigned short aWindowShare,
+                                  out unsigned short aBrowserShare,
+                                  out Array<nsIMediaDevice153> devices);
 
   /* Clear per-orgin list of persistent DeviceIds stored for enumerateDevices
      sinceTime is milliseconds since 1 January 1970 00:00:00 UTC. 0 = clear all */

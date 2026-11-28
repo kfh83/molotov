@@ -5,8 +5,20 @@
 #include "nsISupports.idl"
 #include "nsIVariant.idl"
 
-[scriptable, builtinclass, uuid(d16af630-2fca-11ec-932f-0800200c9a66)]
+[scriptable, builtinclass, uuid(ba3b2e08-1c07-4cd3-8822-f4d7e35ff2ae)]
 interface nsIMediaDevice : nsISupports
+{
+  readonly attribute DOMString type;
+  readonly attribute DOMString name;
+  readonly attribute DOMString id;
+  readonly attribute DOMString mediaSource;
+  readonly attribute DOMString rawId;
+  readonly attribute boolean scary;
+};
+
+/** nsIMediaDevice as later versions declare it. */
+[scriptable, builtinclass, uuid(86676f40-2225-433b-8b8e-9f17e74e4bad)]
+interface nsIMediaDevice153 : nsISupports
 {
   readonly attribute AString type;
   readonly attribute AString mediaSource;

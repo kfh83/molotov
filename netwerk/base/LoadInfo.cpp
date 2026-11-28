@@ -308,7 +308,7 @@ LoadInfo::LoadInfo(
           do_QueryObject(aLoadingContext);
       RefPtr<nsFrameLoader> fl =
           frameLoaderOwner ? frameLoaderOwner->GetFrameLoader() : nullptr;
-      nsCOMPtr<nsIDocShell> docShell =
+      nsCOMPtr<nsIDocShell153> docShell =
           fl ? fl->GetDocShell(IgnoreErrors()) : nullptr;
       nsCOMPtr<nsPIDOMWindowOuter> outerWindow = do_GetInterface(docShell);
       RefPtr<dom::BrowsingContext> bc =
@@ -364,9 +364,9 @@ LoadInfo::LoadInfo(
   // We need to do this after inheriting the document's origin attributes
   // above, in case the loading principal ends up being the system principal.
   if (aLoadingContext) {
-    nsCOMPtr<nsILoadContext> loadContext =
+    nsCOMPtr<nsILoadContext153> loadContext =
         aLoadingContext->OwnerDoc()->GetLoadContext();
-    nsCOMPtr<nsIDocShell> docShell = aLoadingContext->OwnerDoc()->GetDocShell();
+    nsCOMPtr<nsIDocShell153> docShell = aLoadingContext->OwnerDoc()->GetDocShell();
     if (loadContext && docShell &&
         docShell->GetBrowsingContext()->IsContent()) {
       bool usePrivateBrowsing;
@@ -437,7 +437,7 @@ LoadInfo::LoadInfo(nsPIDOMWindowOuter* aOuterWindow, nsIURI* aURI,
   }
 
   // get the docshell from the outerwindow, and then get the originattributes
-  nsCOMPtr<nsIDocShell> docShell = aOuterWindow->GetDocShell();
+  nsCOMPtr<nsIDocShell153> docShell = aOuterWindow->GetDocShell();
   MOZ_ASSERT(docShell);
   mOriginAttributes = nsDocShell::Cast(docShell)->GetOriginAttributes();
 
@@ -1185,7 +1185,7 @@ already_AddRefed<nsICookieJarSettings> CreateCookieJarSettings(
   // and save-as requests must send cookies. Anything else should not
   // send/receive cookies.
   if (aContentPolicyType == nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON ||
-      aContentPolicyType == nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD) {
+      aContentPolicyType == nsIContentPolicy153::TYPE_SAVEAS_DOWNLOAD) {
     return aIsPrivate ? CookieJarSettings::Create(CookieJarSettings::ePrivate,
                                                   aShouldResistFingerprinting)
                       : CookieJarSettings::Create(CookieJarSettings::eRegular,
@@ -1944,7 +1944,7 @@ NS_IMETHODIMP
 LoadInfo::GetIsUserTriggeredSave(bool* aIsUserTriggeredSave) {
   *aIsUserTriggeredSave =
       mIsUserTriggeredSave ||
-      mInternalContentPolicyType == nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD;
+      mInternalContentPolicyType == nsIContentPolicy153::TYPE_SAVEAS_DOWNLOAD;
   return NS_OK;
 }
 

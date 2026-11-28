@@ -6795,8 +6795,8 @@ ${
   get #selectedText() {
     return this.editor.selection.toStringWithFormat(
       "text/plain",
-      Ci.nsIDocumentEncoder.OutputPreformatted |
-        Ci.nsIDocumentEncoder.OutputRaw,
+      Ci.nsIDocumentEncoder153.OutputPreformatted |
+        Ci.nsIDocumentEncoder153.OutputRaw,
       0
     );
   }

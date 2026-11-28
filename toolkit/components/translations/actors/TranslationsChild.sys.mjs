@@ -86,17 +86,19 @@ export class TranslationsChild extends JSWindowActorChild {
 
         const { sufficientLength } = data;
 
-        const encoder = Cu.createDocumentEncoder("text/plain");
-        encoder.init(
+        const encoder = Cu.createDocumentEncoder("text/plain").QueryInterface(
+          Ci.nsIDocumentEncoder153
+        );
+        encoder.init153(
           document,
           "text/plain",
-          Ci.nsIDocumentEncoder.OutputBodyOnly |
-            Ci.nsIDocumentEncoder.SkipInvisibleContent |
-            Ci.nsIDocumentEncoder.AllowCrossShadowBoundary |
-            Ci.nsIDocumentEncoder.OutputForPlainTextClipboardCopy |
-            Ci.nsIDocumentEncoder.OutputDisallowLineBreaking |
-            Ci.nsIDocumentEncoder.OutputDropInvisibleBreak |
-            Ci.nsIDocumentEncoder.OutputLFLineBreak
+          Ci.nsIDocumentEncoder153.OutputBodyOnly |
+            Ci.nsIDocumentEncoder153.SkipInvisibleContent |
+            Ci.nsIDocumentEncoder153.AllowCrossShadowBoundary |
+            Ci.nsIDocumentEncoder153.OutputForPlainTextClipboardCopy |
+            Ci.nsIDocumentEncoder153.OutputDisallowLineBreaking |
+            Ci.nsIDocumentEncoder153.OutputDropInvisibleBreak |
+            Ci.nsIDocumentEncoder153.OutputLFLineBreak
         );
 
         return encoder.encodeToStringWithMaxLength(sufficientLength);

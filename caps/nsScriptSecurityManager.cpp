@@ -518,6 +518,7 @@ bool nsScriptSecurityManager::ContentSecurityPolicyPermitsJSAction(
       return true;
     }
   }
+  nsCOMPtr<nsIContentSecurityPolicy153> csp153 = do_QueryInterface(csp);
 
   nsCOMPtr<nsICSPEventListener> cspEventListener;
   if (!NS_IsMainThread()) {
@@ -538,7 +539,7 @@ bool nsScriptSecurityManager::ContentSecurityPolicyPermitsJSAction(
       return true;
     }
   } else {
-    if (NS_FAILED(csp->GetAllowsWasmEval(&reportViolation, &evalOK))) {
+    if (NS_FAILED(csp153->GetAllowsWasmEval(&reportViolation, &evalOK))) {
       return false;
     }
     if (!evalOK) {
@@ -563,12 +564,13 @@ bool nsScriptSecurityManager::ContentSecurityPolicyPermitsJSAction(
     }
     uint16_t violationType =
         aKind == JS::RuntimeCode::JS
-            ? nsIContentSecurityPolicy::VIOLATION_TYPE_EVAL
-            : nsIContentSecurityPolicy::VIOLATION_TYPE_WASM_EVAL;
-    csp->LogViolationDetails(violationType,
-                             nullptr,  // triggering element
-                             cspEventListener, caller.FileName(), scriptSample,
-                             caller.mLine, caller.mColumn, u""_ns, u""_ns);
+            ? nsIContentSecurityPolicy153::VIOLATION_TYPE_EVAL
+            : nsIContentSecurityPolicy153::VIOLATION_TYPE_WASM_EVAL;
+    csp153->LogViolationDetails(violationType,
+                                nullptr,  // triggering element
+                                cspEventListener, caller.FileName(),
+                                scriptSample, caller.mLine, caller.mColumn,
+                                u""_ns, u""_ns);
   }
 
   *aOutCanCompileStrings = evalOK;
@@ -1163,7 +1165,8 @@ nsresult nsScriptSecurityManager::ReportError(const char* aMessageTag,
   nsCOMPtr<nsIConsoleService> console(
       do_GetService(NS_CONSOLESERVICE_CONTRACTID));
   NS_ENSURE_TRUE(console, NS_ERROR_FAILURE);
-  nsCOMPtr<nsIScriptError> error(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> error(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   NS_ENSURE_TRUE(error, NS_ERROR_FAILURE);
 
   // using category of "SOP" so we can link to MDN
@@ -1220,7 +1223,7 @@ nsScriptSecurityManager::CheckLoadURIStrWithPrincipal(
   // Now start testing fixup -- since aTargetURIStr is a string, not
   // an nsIURI, we may well end up fixing it up before loading.
   // Note: This needs to stay in sync with the nsIURIFixup api.
-  nsCOMPtr<nsIURIFixup> fixup = components::URIFixup::Service();
+  nsCOMPtr<nsIURIFixup153> fixup = components::URIFixup::Service();
   if (!fixup) {
     return rv;
   }
@@ -1229,13 +1232,13 @@ nsScriptSecurityManager::CheckLoadURIStrWithPrincipal(
   // can skip testing them. This simplifies our life because this code can be
   // invoked from the content process where the search service would not be
   // available.
-  uint32_t flags[] = {nsIURIFixup::FIXUP_FLAG_NONE,
-                      nsIURIFixup::FIXUP_FLAG_FIX_SCHEME_TYPOS};
+  uint32_t flags[] = {nsIURIFixup153::FIXUP_FLAG_NONE,
+                      nsIURIFixup153::FIXUP_FLAG_FIX_SCHEME_TYPOS};
   for (unsigned int fixupFlags : flags) {
     if (aPrincipal->OriginAttributesRef().IsPrivateBrowsing()) {
-      fixupFlags |= nsIURIFixup::FIXUP_FLAG_PRIVATE_CONTEXT;
+      fixupFlags |= nsIURIFixup153::FIXUP_FLAG_PRIVATE_CONTEXT;
     }
-    nsCOMPtr<nsIURIFixupInfo> fixupInfo;
+    nsCOMPtr<nsIURIFixupInfo153> fixupInfo;
     rv = fixup->GetFixupURIInfo(aTargetURIStr, fixupFlags,
                                 getter_AddRefs(fixupInfo));
     NS_ENSURE_SUCCESS(rv, rv);
@@ -1401,7 +1404,7 @@ nsScriptSecurityManager::CreateNullPrincipal(
 
 NS_IMETHODIMP
 nsScriptSecurityManager::GetLoadContextContentPrincipal(
-    nsIURI* aURI, nsILoadContext* aLoadContext, nsIPrincipal** aPrincipal) {
+    nsIURI* aURI, nsILoadContext153* aLoadContext, nsIPrincipal** aPrincipal) {
   NS_ENSURE_STATE(aLoadContext);
   OriginAttributes docShellAttrs;
   aLoadContext->GetOriginAttributes(docShellAttrs);
@@ -1414,7 +1417,7 @@ nsScriptSecurityManager::GetLoadContextContentPrincipal(
 
 NS_IMETHODIMP
 nsScriptSecurityManager::GetDocShellContentPrincipal(
-    nsIURI* aURI, nsIDocShell* aDocShell, nsIPrincipal** aPrincipal) {
+    nsIURI* aURI, nsIDocShell153* aDocShell, nsIPrincipal** aPrincipal) {
   nsCOMPtr<nsIPrincipal> prin = BasePrincipal::CreateContentPrincipal(
       aURI, nsDocShell::Cast(aDocShell)->GetOriginAttributes());
   prin.forget(aPrincipal);

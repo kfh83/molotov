@@ -139,6 +139,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(TCPSocket)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsITCPSocketCallback)
+  NS_INTERFACE_MAP_ENTRY(nsITCPSocketCallback153)
   NS_INTERFACE_MAP_ENTRY(nsIProtocolProxyCallback)
 NS_INTERFACE_MAP_END_INHERITING(DOMEventTargetHelper)
 
@@ -394,7 +395,8 @@ nsresult TCPSocket::EnsureCopying() {
   rv = copier->Init(stream, mSocketOutputStream, target,
                     true,               /* source buffered */
                     false,              /* sink buffered */
-                    BUFFER_SIZE, false, /* close source */
+                    nsITCPSocketCallback153::BUFFER_SIZE,
+                    false, /* close source */
                     false);             /* close sink */
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -516,6 +518,12 @@ void TCPSocket::ActivateTLSHelper() {
   if (tlsSocketControl) {
     tlsSocketControl->StartTLS();
   }
+}
+
+NS_IMETHODIMP
+TCPSocket::FireErrorEvent(const nsAString& aName, const nsAString& aType) {
+  // 52 error events carried no error code.
+  return FireErrorEvent(aName, aType, NS_OK);
 }
 
 NS_IMETHODIMP
@@ -878,7 +886,7 @@ bool TCPSocket::Send(const ArrayBuffer& aData, uint32_t aByteOffset,
 
 bool TCPSocket::Send(nsIInputStream* aStream, uint32_t aByteLength) {
   uint64_t newBufferedAmount = BufferedAmount() + aByteLength;
-  bool bufferFull = newBufferedAmount > BUFFER_SIZE;
+  bool bufferFull = newBufferedAmount > nsITCPSocketCallback153::BUFFER_SIZE;
   if (bufferFull) {
     // If we buffered more than some arbitrary amount of data,
     // (65535 right now) we should tell the caller so they can

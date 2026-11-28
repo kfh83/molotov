@@ -1350,7 +1350,7 @@ class nsCORSPreflightListener final : public nsIStreamListener153,
  public:
   nsCORSPreflightListener(nsIPrincipal* aReferrerPrincipal,
                           nsICorsPreflightCallback* aCallback,
-                          nsILoadContext* aLoadContext, bool aWithCredentials,
+                          nsILoadContext153* aLoadContext, bool aWithCredentials,
                           const nsCString& aPreflightMethod,
                           const nsTArray<nsCString>& aPreflightHeaders)
       : mPreflightMethod(aPreflightMethod),
@@ -1377,7 +1377,7 @@ class nsCORSPreflightListener final : public nsIStreamListener153,
   nsTArray<nsCString> mPreflightHeaders;
   nsCOMPtr<nsIPrincipal> mReferrerPrincipal;
   nsCOMPtr<nsICorsPreflightCallback> mCallback;
-  nsCOMPtr<nsILoadContext> mLoadContext;
+  nsCOMPtr<nsILoadContext153> mLoadContext;
   bool mWithCredentials;
 };
 
@@ -1694,8 +1694,12 @@ nsresult nsCORSPreflightListener::CheckPreflightRequestApproved(
 
 NS_IMETHODIMP
 nsCORSPreflightListener::GetInterface(const nsIID& aIID, void** aResult) {
+  // Firefox 52 callers ask for the 52 nsILoadContext.
   if (aIID.Equals(NS_GET_IID(nsILoadContext)) && mLoadContext) {
-    nsCOMPtr<nsILoadContext> copy = mLoadContext;
+    return mLoadContext->QueryInterface(aIID, aResult);
+  }
+  if (aIID.Equals(NS_GET_IID(nsILoadContext153)) && mLoadContext) {
+    nsCOMPtr<nsILoadContext153> copy = mLoadContext;
     copy.forget(aResult);
     return NS_OK;
   }
@@ -1789,7 +1793,7 @@ nsresult nsCORSListenerProxy::StartCORSPreflight(
   nsCOMPtr<nsIInterfaceRequestor> callbacks;
   rv = aRequestChannel->GetNotificationCallbacks(getter_AddRefs(callbacks));
   NS_ENSURE_SUCCESS(rv, rv);
-  nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(callbacks);
+  nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(callbacks);
 
   // Preflight requests should never be intercepted by service workers and
   // are always anonymous.

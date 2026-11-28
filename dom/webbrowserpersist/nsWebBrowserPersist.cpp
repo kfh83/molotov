@@ -37,18 +37,22 @@
 #include "nsIFileURL.h"
 #include "nsIHttpChannel.h"
 #include "nsIInterfaceRequestorUtils.h"
+#include "nsILoadContext.h"
 #include "nsIMIMEInfo.h"
 #include "nsIPrivateBrowsingChannel.h"
 #include "nsIPrompt.h"
 #include "nsIProtocolHandler.h"
+#include "nsISHEntry.h"
 #include "nsISeekableStream.h"
 #include "nsIStorageStream.h"
 #include "nsIStringBundle.h"
 #include "nsIStringEnumerator.h"
+#include "nsISupportsPrimitives.h"
 #include "nsIThreadRetargetableRequest.h"
 #include "nsIURIMutator.h"
 #include "nsIURL.h"
 #include "nsIUploadChannel.h"
+#include "nsIWebPageDescriptor.h"
 #include "nsIWebProgressListener.h"
 #include "nsNetCID.h"
 #include "nsNetUtil.h"
@@ -157,7 +161,8 @@ struct nsWebBrowserPersist::CleanupData {
 };
 
 class nsWebBrowserPersist::OnWalk final
-    : public nsIWebBrowserPersistResourceVisitor {
+    : public nsIWebBrowserPersistResourceVisitor,
+      public nsIWebBrowserPersistResourceVisitor153 {
  public:
   OnWalk(nsWebBrowserPersist* aParent, nsIURI* aFile, nsIFile* aDataPath)
       : mParent(aParent),
@@ -166,7 +171,10 @@ class nsWebBrowserPersist::OnWalk final
         mPendingDocuments(1),
         mStatus(NS_OK) {}
 
-  NS_DECL_NSIWEBBROWSERPERSISTRESOURCEVISITOR
+  NS_DECL_NSIWEBBROWSERPERSISTRESOURCEVISITOR153
+  // nsIWebBrowserPersistResourceVisitor; the other members serve both twins.
+  NS_IMETHOD VisitResource(nsIWebBrowserPersistDocument* aDoc,
+                           const nsACString& aURI) override;
   NS_DECL_ISUPPORTS
  private:
   RefPtr<nsWebBrowserPersist> mParent;
@@ -180,7 +188,8 @@ class nsWebBrowserPersist::OnWalk final
 };
 
 NS_IMPL_ISUPPORTS(nsWebBrowserPersist::OnWalk,
-                  nsIWebBrowserPersistResourceVisitor)
+                  nsIWebBrowserPersistResourceVisitor,
+                  nsIWebBrowserPersistResourceVisitor153)
 
 class nsWebBrowserPersist::OnRemoteWalk final
     : public nsIWebBrowserPersistDocumentReceiver {
@@ -352,7 +361,8 @@ NS_IMPL_RELEASE(nsWebBrowserPersist)
 NS_INTERFACE_MAP_BEGIN(nsWebBrowserPersist)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebBrowserPersist)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersist)
-  NS_INTERFACE_MAP_ENTRY(nsICancelable)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersist153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsICancelable, nsIWebBrowserPersist)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
@@ -405,19 +415,19 @@ NS_IMETHODIMP nsWebBrowserPersist::GetPersistFlags(uint32_t* aPersistFlags) {
 }
 NS_IMETHODIMP nsWebBrowserPersist::SetPersistFlags(uint32_t aPersistFlags) {
   mPersistFlags = aPersistFlags;
-  mReplaceExisting = (mPersistFlags & PERSIST_FLAGS_REPLACE_EXISTING_FILES);
-  mSerializingOutput = (mPersistFlags & PERSIST_FLAGS_SERIALIZE_OUTPUT);
+  mReplaceExisting = (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_REPLACE_EXISTING_FILES);
+  mSerializingOutput = (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_SERIALIZE_OUTPUT);
   return NS_OK;
 }
 
 NS_IMETHODIMP nsWebBrowserPersist::GetCurrentState(uint32_t* aCurrentState) {
   NS_ENSURE_ARG_POINTER(aCurrentState);
   if (mCompleted) {
-    *aCurrentState = PERSIST_STATE_FINISHED;
+    *aCurrentState = nsIWebBrowserPersist::PERSIST_STATE_FINISHED;
   } else if (mFirstAndOnlyUse) {
-    *aCurrentState = PERSIST_STATE_SAVING;
+    *aCurrentState = nsIWebBrowserPersist::PERSIST_STATE_SAVING;
   } else {
-    *aCurrentState = PERSIST_STATE_READY;
+    *aCurrentState = nsIWebBrowserPersist::PERSIST_STATE_READY;
   }
   return NS_OK;
 }
@@ -458,11 +468,81 @@ NS_IMETHODIMP nsWebBrowserPersist::SaveURI(
   NS_ENSURE_SUCCESS(rv, NS_ERROR_INVALID_ARG);
 
   // SaveURIInternal doesn't like broken uris.
-  mPersistFlags |= PERSIST_FLAGS_FAIL_ON_BROKEN_LINKS;
+  mPersistFlags |= nsIWebBrowserPersist153::PERSIST_FLAGS_FAIL_ON_BROKEN_LINKS;
   rv = SaveURIInternal(aURI, aPrincipal, aContentPolicy, aCacheKey,
                        aReferrerInfo, aCookieJarSettings, aPostData,
                        aExtraHeaders, fileAsURI, false, aIsPrivate);
   return NS_FAILED(rv) ? rv : NS_OK;
+}
+
+// The cache key of a 52 saveURI caller: an nsISupportsPRUint32, a session
+// history entry, or a web page descriptor of one.
+static uint32_t CacheKeyFrom52(nsISupports* aCacheKey) {
+  nsCOMPtr<nsISupports> cacheKey = aCacheKey;
+  if (nsCOMPtr<nsIWebPageDescriptor> descriptor =
+          do_QueryInterface(cacheKey)) {
+    nsCOMPtr<nsISupports> currentDescriptor;
+    descriptor->GetCurrentDescriptor(getter_AddRefs(currentDescriptor));
+    if (currentDescriptor) {
+      cacheKey = currentDescriptor;
+    }
+  }
+  uint32_t key = 0;
+  if (nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(cacheKey)) {
+    entry->GetCacheKey(&key);
+  } else if (nsCOMPtr<nsISupportsPRUint32> number =
+                 do_QueryInterface(cacheKey)) {
+    number->GetData(&key);
+  }
+  return key;
+}
+
+nsresult NS_SaveURI52(nsIWebBrowserPersist153* aPersist, nsIURI* aURI,
+                      nsISupports* aCacheKey, nsIURI* aReferrer,
+                      uint32_t aReferrerPolicy, nsIInputStream* aPostData,
+                      const char* aExtraHeaders, nsISupports* aFile,
+                      bool aIsPrivate) {
+  nsCOMPtr<nsIReferrerInfo> referrerInfo;
+  if (aReferrer) {
+    // 52 numbered referrer policies from no-referrer-when-downgrade; later
+    // versions number them from the empty policy. Anything else is 52's
+    // "unset".
+    nsIReferrerInfo::ReferrerPolicyIDL policy = nsIReferrerInfo::EMPTY;
+    if (aReferrerPolicy <=
+        nsIHttpChannel::REFERRER_POLICY_STRICT_ORIGIN_WHEN_XORIGIN) {
+      policy =
+          static_cast<nsIReferrerInfo::ReferrerPolicyIDL>(aReferrerPolicy + 1);
+    }
+    RefPtr<ReferrerInfo> info = new ReferrerInfo();
+    nsresult rv = info->Init(policy, true, aReferrer);
+    NS_ENSURE_SUCCESS(rv, rv);
+    referrerInfo = info;
+  }
+  return aPersist->SaveURI(aURI, nsContentUtils::GetSystemPrincipal(),
+                           CacheKeyFrom52(aCacheKey), referrerInfo, nullptr,
+                           aPostData, aExtraHeaders, aFile,
+                           nsIContentPolicy::TYPE_OTHER, aIsPrivate);
+}
+
+NS_IMETHODIMP nsWebBrowserPersist::SaveURI(
+    nsIURI* aURI, nsISupports* aCacheKey, nsIURI* aReferrer,
+    uint32_t aReferrerPolicy, nsIInputStream* aPostData,
+    const char* aExtraHeaders, nsISupports* aFile,
+    nsILoadContext* aPrivacyContext) {
+  bool isPrivate = false;
+  if (aPrivacyContext) {
+    aPrivacyContext->GetUsePrivateBrowsing(&isPrivate);
+  }
+  return NS_SaveURI52(this, aURI, aCacheKey, aReferrer, aReferrerPolicy,
+                      aPostData, aExtraHeaders, aFile, isPrivate);
+}
+
+NS_IMETHODIMP nsWebBrowserPersist::SavePrivacyAwareURI(
+    nsIURI* aURI, nsISupports* aCacheKey, nsIURI* aReferrer,
+    uint32_t aReferrerPolicy, nsIInputStream* aPostData,
+    const char* aExtraHeaders, nsISupports* aFile, bool aIsPrivate) {
+  return NS_SaveURI52(this, aURI, aCacheKey, aReferrer, aReferrerPolicy,
+                      aPostData, aExtraHeaders, aFile, aIsPrivate);
 }
 
 NS_IMETHODIMP nsWebBrowserPersist::SaveChannel(nsIChannel* aChannel,
@@ -479,7 +559,7 @@ NS_IMETHODIMP nsWebBrowserPersist::SaveChannel(nsIChannel* aChannel,
   NS_ENSURE_SUCCESS(rv, rv);
 
   // SaveChannelInternal doesn't like broken uris.
-  mPersistFlags |= PERSIST_FLAGS_FAIL_ON_BROKEN_LINKS;
+  mPersistFlags |= nsIWebBrowserPersist153::PERSIST_FLAGS_FAIL_ON_BROKEN_LINKS;
   rv = SaveChannelInternal(aChannel, fileAsURI, false);
   return NS_FAILED(rv) ? rv : NS_OK;
 }
@@ -539,8 +619,11 @@ NS_IMETHODIMP nsWebBrowserPersist::SaveDocument(nsISupports* aDocument,
     }
   }
 
+  // 52 documents (script ones) have no isClosed.
   bool closed = false;
-  if (doc && NS_SUCCEEDED(doc->GetIsClosed(&closed)) && !closed) {
+  nsCOMPtr<nsIWebBrowserPersistDocument153> doc153 = do_QueryInterface(doc);
+  if (doc &&
+      (!doc153 || (NS_SUCCEEDED(doc153->GetIsClosed(&closed)) && !closed))) {
     rv = SaveDocumentInternal(doc, fileAsURI, datapathAsURI);
   }
 
@@ -855,14 +938,14 @@ NS_IMETHODIMP nsWebBrowserPersist::OnStartRequest(nsIRequest* request) {
     // try to determine whether this channel needs to apply Content-Encoding
     // conversions.
     NS_ASSERTION(
-        !((mPersistFlags & PERSIST_FLAGS_AUTODETECT_APPLY_CONVERSION) &&
-          (mPersistFlags & PERSIST_FLAGS_NO_CONVERSION)),
+        !((mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_AUTODETECT_APPLY_CONVERSION) &&
+          (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_NO_CONVERSION)),
         "Conflict in persist flags: both AUTODETECT and NO_CONVERSION set");
-    if (mPersistFlags & PERSIST_FLAGS_AUTODETECT_APPLY_CONVERSION)
+    if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_AUTODETECT_APPLY_CONVERSION)
       SetApplyConversionIfNeeded(channel);
 
     if (data->mCalcFileExt &&
-        !(mPersistFlags & PERSIST_FLAGS_DONT_CHANGE_FILENAMES)) {
+        !(mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_DONT_CHANGE_FILENAMES)) {
       nsCOMPtr<nsIURI> uriWithExt;
       // this is the first point at which the server can tell us the mimetype
       nsresult rv = CalculateAndAppendFileExt(
@@ -1364,9 +1447,9 @@ nsresult nsWebBrowserPersist::SaveURIInternal(
   mReferrerInfo = aReferrerInfo;
 
   nsLoadFlags loadFlags = nsIRequest::LOAD_NORMAL;
-  if (mPersistFlags & PERSIST_FLAGS_BYPASS_CACHE) {
+  if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_BYPASS_CACHE) {
     loadFlags |= nsIRequest::LOAD_BYPASS_CACHE;
-  } else if (mPersistFlags & PERSIST_FLAGS_FROM_CACHE) {
+  } else if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_FROM_CACHE) {
     loadFlags |= nsIRequest::LOAD_FROM_CACHE;
   }
 
@@ -1415,7 +1498,7 @@ nsresult nsWebBrowserPersist::SaveURIInternal(
   }
 
   // Disable content conversion
-  if (mPersistFlags & PERSIST_FLAGS_NO_CONVERSION) {
+  if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_NO_CONVERSION) {
     nsCOMPtr<nsIEncodedChannel> encodedChannel(do_QueryInterface(inputChannel));
     if (encodedChannel) {
       encodedChannel->SetApplyConversion(false);
@@ -1424,7 +1507,8 @@ nsresult nsWebBrowserPersist::SaveURIInternal(
 
   nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(inputChannel);
   loadInfo->SetIsUserTriggeredSave(true);
-  if (mPersistFlags & nsIWebBrowserPersist::PERSIST_FLAGS_DISABLE_HTTPS_ONLY) {
+  if (mPersistFlags &
+      nsIWebBrowserPersist153::PERSIST_FLAGS_DISABLE_HTTPS_ONLY) {
     loadInfo->SetHttpsOnlyStatus(nsILoadInfo153::HTTPS_ONLY_EXEMPT);
   }
 
@@ -1515,7 +1599,7 @@ nsresult nsWebBrowserPersist::SaveChannelInternal(nsIChannel* aChannel,
 
   if (NS_FAILED(rv)) {
     // Opening failed, but do we care?
-    if (mPersistFlags & PERSIST_FLAGS_FAIL_ON_BROKEN_LINKS) {
+    if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_FAIL_ON_BROKEN_LINKS) {
       SendErrorStatusChange(true, rv, aChannel, aFile);
       EndDownload(NS_ERROR_FAILURE);
       return NS_ERROR_FAILURE;
@@ -1582,8 +1666,22 @@ nsresult nsWebBrowserPersist::SaveDocumentInternal(
   rv = aDocument->GetIsPrivate(&mIsPrivate);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = aDocument->GetReferrerInfo(getter_AddRefs(mReferrerInfo));
-  NS_ENSURE_SUCCESS(rv, rv);
+  if (nsCOMPtr<nsIWebBrowserPersistDocument153> doc153 =
+          do_QueryInterface(aDocument)) {
+    rv = doc153->GetReferrerInfo(getter_AddRefs(mReferrerInfo));
+    NS_ENSURE_SUCCESS(rv, rv);
+  } else {
+    // 52 documents carry the referrer as a string.
+    nsAutoString referrer;
+    rv = aDocument->GetReferrer(referrer);
+    NS_ENSURE_SUCCESS(rv, rv);
+    nsCOMPtr<nsIURI> referrerURI;
+    if (!referrer.IsEmpty()) {
+      rv = NS_NewURI(getter_AddRefs(referrerURI), referrer);
+      NS_ENSURE_SUCCESS(rv, rv);
+    }
+    mReferrerInfo = new ReferrerInfo(referrerURI);
+  }
 
   // See if we can get the local file representation of this URI
   nsCOMPtr<nsIFile> localFile;
@@ -1715,6 +1813,12 @@ nsWebBrowserPersist::OnWalk::VisitResource(
 }
 
 NS_IMETHODIMP
+nsWebBrowserPersist::OnWalk::VisitResource(nsIWebBrowserPersistDocument* aDoc,
+                                           const nsACString& aURI) {
+  return VisitResource(aDoc, aURI, nsIContentPolicy::TYPE_OTHER);
+}
+
+NS_IMETHODIMP
 nsWebBrowserPersist::OnWalk::VisitDocument(
     nsIWebBrowserPersistDocument* aDoc, nsIWebBrowserPersistDocument* aSubDoc) {
   URIData* data = nullptr;
@@ -1828,7 +1932,7 @@ void nsWebBrowserPersist::FinishSaveDocumentInternal(nsIURI* aFile,
         EndDownload(NS_ERROR_FAILURE);
         return;
       }
-      if (mPersistFlags & PERSIST_FLAGS_CLEANUP_ON_FAILURE) {
+      if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_CLEANUP_ON_FAILURE) {
         // Add to list of things to delete later if all goes wrong
         auto* cleanupData = new CleanupData;
         cleanupData->mFile = aDataPath;
@@ -2148,7 +2252,7 @@ nsresult nsWebBrowserPersist::MakeFilenameFromURI(nsIURI* aURI,
   if (url) {
     nsAutoCString nameFromURL;
     url->GetFileName(nameFromURL);
-    if (mPersistFlags & PERSIST_FLAGS_DONT_CHANGE_FILENAMES) {
+    if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_DONT_CHANGE_FILENAMES) {
       CopyASCIItoUTF16(NS_UnescapeURL(nameFromURL), fileName);
       aFilename = fileName;
       return NS_OK;
@@ -2280,7 +2384,7 @@ nsresult nsWebBrowserPersist::MakeOutputStreamFromFile(
                                   BUFFERED_OUTPUT_SIZE);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  if (mPersistFlags & PERSIST_FLAGS_CLEANUP_ON_FAILURE) {
+  if (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_CLEANUP_ON_FAILURE) {
     // Add to cleanup list in event of failure
     auto* cleanupData = new CleanupData;
     cleanupData->mFile = aFile;
@@ -2370,7 +2474,7 @@ void nsWebBrowserPersist::EndDownloadInternal(nsresult aResult) {
 
   // Do file cleanup if required
   if (NS_FAILED(aResult) &&
-      (mPersistFlags & PERSIST_FLAGS_CLEANUP_ON_FAILURE)) {
+      (mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_CLEANUP_ON_FAILURE)) {
     CleanupLocalFiles();
   }
 
@@ -2483,7 +2587,7 @@ nsresult nsWebBrowserPersist::FixRedirectedChannelEntry(
     NS_ENSURE_TRUE(outputData, NS_ERROR_FAILURE);
 
     // Store data again with new channel unless told to ignore redirects.
-    if (!(mPersistFlags & PERSIST_FLAGS_IGNORE_REDIRECTED_DATA)) {
+    if (!(mPersistFlags & nsIWebBrowserPersist153::PERSIST_FLAGS_IGNORE_REDIRECTED_DATA)) {
       nsCOMPtr<nsISupports> keyPtr = do_QueryInterface(aNewChannel);
       mOutputMap.InsertOrUpdate(keyPtr, std::move(outputData));
     }
@@ -2807,8 +2911,14 @@ nsresult nsWebBrowserPersist::MakeAndStoreLocalFilenameInURIMap(
   data->mRelativeDocumentURI = mTargetBaseURI;
   data->mCharset = mCurrentCharset;
 
-  aDoc->GetPrincipal(getter_AddRefs(data->mTriggeringPrincipal));
-  aDoc->GetCookieJarSettings(getter_AddRefs(data->mCookieJarSettings));
+  if (nsCOMPtr<nsIWebBrowserPersistDocument153> doc153 =
+          do_QueryInterface(aDoc)) {
+    doc153->GetPrincipal(getter_AddRefs(data->mTriggeringPrincipal));
+    doc153->GetCookieJarSettings(getter_AddRefs(data->mCookieJarSettings));
+  } else {
+    // 52 documents have no principal; 52 saved with the system principal.
+    data->mTriggeringPrincipal = nsContentUtils::GetSystemPrincipal();
+  }
 
   if (aNeedsPersisting) mCurrentThingsToPersist++;
 

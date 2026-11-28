@@ -2594,7 +2594,7 @@ nsresult nsIOService::SpeculativeConnectInternal(
   }
 
   if (IsNeckoChild()) {
-    nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(aCallbacks);
+    nsCOMPtr<nsILoadContext153> loadContext = do_GetInterface(aCallbacks);
 
     gNeckoChild->SendSpeculativeConnect(
         nullptr, IPC::SerializedLoadContext(loadContext), aURI, aPrincipal,
@@ -2633,7 +2633,7 @@ nsresult nsIOService::SpeculativeConnectInternal(
     nsCOMPtr<nsILoadInfo153> httpsOnlyCheckLoadInfo = MOZ_TRY(
         LoadInfo::Create(loadingPrincipal, loadingPrincipal, nullptr,
                          nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
-                         nsIContentPolicy::TYPE_SPECULATIVE));
+                         nsIContentPolicy153::TYPE_SPECULATIVE));
 
     // Check if https-only, or https-first would upgrade the request
     if (nsHTTPSOnlyUtils::ShouldUpgradeRequest(aURI, httpsOnlyCheckLoadInfo) ||
@@ -2658,7 +2658,7 @@ nsresult nsIOService::SpeculativeConnectInternal(
       loadingPrincipal,
       nullptr,  // aTriggeringPrincipal,
       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
-      nsIContentPolicy::TYPE_SPECULATIVE, getter_AddRefs(channel));
+      nsIContentPolicy153::TYPE_SPECULATIVE, getter_AddRefs(channel));
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (aAnonymous) {

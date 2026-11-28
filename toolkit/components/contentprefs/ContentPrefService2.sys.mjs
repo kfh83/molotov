@@ -341,7 +341,17 @@ ContentPrefService2.prototype = {
     return prefs[0] || null;
   },
 
-  getCachedBySubdomainAndName: function CPS2_getCachedBySubdomainAndName(
+  // nsIContentPrefService2 (52): the out `len` carries the array length, as
+  // 52 set it; nsIContentPrefService2153 returns the bare Array.
+  getCachedBySubdomainAndName(group, name, context, len) {
+    let prefs = this.getCachedBySubdomainAndName153(group, name, context);
+    if (len) {
+      len.value = prefs.length;
+    }
+    return prefs;
+  },
+
+  getCachedBySubdomainAndName153: function CPS2_getCachedBySubdomainAndName(
     group,
     name,
     context

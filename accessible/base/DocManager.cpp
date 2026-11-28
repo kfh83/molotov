@@ -291,7 +291,8 @@ void DocManager::Shutdown() {
 ////////////////////////////////////////////////////////////////////////////////
 // nsISupports
 
-NS_IMPL_ISUPPORTS(DocManager, nsIWebProgressListener, nsIDOMEventListener,
+NS_IMPL_ISUPPORTS(DocManager, nsIWebProgressListener,
+                  nsIWebProgressListener153, nsIDOMEventListener153,
                   nsISupportsWeakReference)
 
 ////////////////////////////////////////////////////////////////////////////////

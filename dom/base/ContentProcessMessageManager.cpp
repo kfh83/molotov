@@ -27,7 +27,7 @@ ContentProcessMessageManager::~ContentProcessMessageManager() {
 }
 
 ContentProcessMessageManager* ContentProcessMessageManager::Get() {
-  nsCOMPtr<nsIMessageSender> service =
+  nsCOMPtr<nsIMessageSender153> service =
       do_GetService("@mozilla.org/childprocessmessagemanager;1");
   if (!service) {
     return nullptr;
