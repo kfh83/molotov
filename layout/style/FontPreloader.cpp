@@ -10,7 +10,7 @@
 namespace mozilla {
 
 FontPreloader::FontPreloader()
-    : FetchPreloader(nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD) {}
+    : FetchPreloader(nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD) {}
 
 nsresult FontPreloader::CreateChannel(
     nsIChannel** aChannel, nsIURI* aURI, const CORSMode aCORSMode,

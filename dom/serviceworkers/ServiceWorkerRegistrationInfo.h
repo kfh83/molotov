@@ -20,7 +20,8 @@ namespace mozilla::dom {
 class ServiceWorkerRegistrationListener;
 
 class ServiceWorkerRegistrationInfo final
-    : public nsIServiceWorkerRegistrationInfo {
+    : public nsIServiceWorkerRegistrationInfo,
+      public nsIServiceWorkerRegistrationInfo153 {
   nsCOMPtr<nsIPrincipal> mPrincipal;
   ServiceWorkerRegistrationDescriptor mDescriptor;
   nsTArray<nsCOMPtr<nsIServiceWorkerRegistrationInfoListener>> mListeners;
@@ -75,7 +76,9 @@ class ServiceWorkerRegistrationInfo final
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISERVICEWORKERREGISTRATIONINFO
+  // Every nsIServiceWorkerRegistrationInfo (52) member shares the 153
+  // signature.
+  NS_DECL_NSISERVICEWORKERREGISTRATIONINFO153
 
   using TryToActivateCallback = std::function<void()>;
 
@@ -300,6 +303,11 @@ class ServiceWorkerRegistrationInfo final
 
   void CheckQuotaUsage();
 };
+
+// Both interface twins derive from nsISupports; the 52 one is canonical.
+inline nsISupports* ToSupports(ServiceWorkerRegistrationInfo* aInfo) {
+  return static_cast<nsIServiceWorkerRegistrationInfo*>(aInfo);
+}
 
 }  // namespace mozilla::dom
 

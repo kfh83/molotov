@@ -79,7 +79,7 @@ add_task(async function test_paste_transferable_plain_text() {
 
     let trans = getTransferableFromClipboard(false);
     let DOMWindowUtils = EventUtils._getDOMWindowUtils(window);
-    DOMWindowUtils.sendContentCommandEvent("pasteTransferable", trans);
+    DOMWindowUtils.sendContentCommandEvent153("pasteTransferable", trans);
 
     await SpecialPowers.spawn(browser, [], async function () {
       let textArea = content.document.querySelector("#textarea");
@@ -117,7 +117,7 @@ add_task(async function test_paste_transferable_html() {
 
     let trans = getTransferableFromClipboard(true);
     let DOMWindowUtils = EventUtils._getDOMWindowUtils(window);
-    DOMWindowUtils.sendContentCommandEvent("pasteTransferable", trans);
+    DOMWindowUtils.sendContentCommandEvent153("pasteTransferable", trans);
 
     await SpecialPowers.spawn(browser, [], async function () {
       let textArea = content.document.querySelector("div");

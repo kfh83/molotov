@@ -24,7 +24,7 @@ var policy = {
     iid = SpecialPowers.wrap(iid);
     if (iid.equals(Ci.nsISupports) ||
         iid.equals(Ci.nsIFactory) ||
-        iid.equals(Ci.nsIContentPolicy))
+        iid.equals(Ci.nsIContentPolicy153))
       return this;
 
     throw SpecialPowers.Cr.NS_ERROR_NO_INTERFACE;
@@ -36,11 +36,11 @@ var policy = {
   },
 
   // nsIContentPolicy implementation
-  shouldLoad: function(contentLocation, loadInfo) {
+  shouldLoad153: function(contentLocation, loadInfo) {
     info(`shouldLoad is invoked for ${SpecialPowers.wrap(contentLocation).spec}`);
     return Ci.nsIContentPolicy.ACCEPT;
   },
-  shouldProcess: function(contentLocation, loadInfo) {
+  shouldProcess153: function(contentLocation, loadInfo) {
     return Ci.nsIContentPolicy.ACCEPT;
   }
 }

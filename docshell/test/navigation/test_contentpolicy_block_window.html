@@ -39,7 +39,7 @@ var policy = {
     iid = SpecialPowers.wrap(iid);
     if (iid.equals(Ci.nsISupports) ||
         iid.equals(Ci.nsIFactory) ||
-        iid.equals(Ci.nsIContentPolicy))
+        iid.equals(Ci.nsIContentPolicy153))
       return this;
     throw SpecialPowers.Cr.NS_ERROR_NO_INTERFACE;
   },
@@ -50,7 +50,7 @@ var policy = {
   },
 
   // nsIContentPolicy implementation
-  shouldLoad(contentLocation, loadInfo) {
+  shouldLoad153(contentLocation, loadInfo) {
     let contentType = loadInfo.externalContentPolicyType;
     let context = loadInfo.loadingContext;
 
@@ -78,7 +78,7 @@ var policy = {
     return Ci.nsIContentPolicy.REJECT_REQUEST;
   },
 
-  shouldProcess() {
+  shouldProcess153() {
     return Ci.nsIContentPolicy.ACCEPT;
   },
 };

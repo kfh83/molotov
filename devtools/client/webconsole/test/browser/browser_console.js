@@ -164,9 +164,9 @@ async function testMessages() {
 
   // Check messages logged with Services.console.logMessage
   const scriptErrorMessage = Cc["@mozilla.org/scripterror;1"].createInstance(
-    Ci.nsIScriptError
+    Ci.nsIScriptError153
   );
-  scriptErrorMessage.initWithWindowID(
+  scriptErrorMessage.initWithWindowID153(
     "Error from Services.console.logMessage",
     gBrowser.currentURI.prePath,
     0,

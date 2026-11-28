@@ -117,9 +117,9 @@ function verifyRedirect(channel, redirectUri, finalUrl, addonId) {
   if (
     isServiceWorkerScript &&
     (channel.loadInfo?.internalContentPolicyType ===
-      Ci.nsIContentPolicy.TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS ||
+      Ci.nsIContentPolicy153.TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS ||
       channel.loadInfo?.internalContentPolicyType ===
-        Ci.nsIContentPolicy.TYPE_INTERNAL_WORKER_STATIC_MODULE) &&
+        Ci.nsIContentPolicy153.TYPE_INTERNAL_WORKER_STATIC_MODULE) &&
     !ALLOWED_SERVICEWORKER_SCHEMES.includes(redirectUri?.scheme)
   ) {
     throw new Error(

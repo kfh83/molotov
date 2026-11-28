@@ -1,11 +1,11 @@
 function test() {
   var tabCount = gBrowser.tabs.length;
   gBrowser.selectedBrowser.focus();
-  window.browserDOMWindow.openURI(
+  window.browserDOMWindow.openURI153(
     makeURI("about:blank"),
     null,
-    Ci.nsIBrowserDOMWindow.OPEN_NEWTAB,
-    Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+    Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB,
+    Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL,
     Services.scriptSecurityManager.getSystemPrincipal()
   );
   is(

@@ -25,6 +25,8 @@ firefox-appdir = "browser"
 
 ["test_import_base_uri.js"]
 
+["test_nsIServiceWorkerManager_52.js"]
+
 ["test_nsIWorkerDebugger_52.js"]
 
 ["test_remoteworker_launch_new_process.js"]

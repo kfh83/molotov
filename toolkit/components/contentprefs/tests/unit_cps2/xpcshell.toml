@@ -32,3 +32,5 @@ support-files = ["AsyncRunner.sys.mjs"]
 ["test_removeByName.js"]
 
 ["test_setGet.js"]
+
+["test_nsIContentPrefService2_52.js"]

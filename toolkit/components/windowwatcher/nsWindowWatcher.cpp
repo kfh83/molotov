@@ -478,7 +478,7 @@ nsWindowWatcher::OpenWindowWithRemoteTab(
     float aOpenerFullZoom, nsIOpenWindowInfo* aOpenWindowInfo,
     nsIRemoteTab** aResult) {
 #ifdef MOZ_GECKOVIEW
-  MOZ_ASSERT(false, "GeckoView should use nsIBrowserDOMWindow instead");
+  MOZ_ASSERT(false, "GeckoView should use nsIBrowserDOMWindow153 instead");
   return NS_ERROR_NOT_IMPLEMENTED;
 #else
   MOZ_ASSERT(XRE_IsParentProcess());
@@ -2559,9 +2559,9 @@ bool nsWindowWatcher::IsWindowOpenLocationModified(
       loadInBackground = !loadInBackground;
     }
     if (loadInBackground) {
-      *aLocation = nsIBrowserDOMWindow::OPEN_NEWTAB_BACKGROUND;
+      *aLocation = nsIBrowserDOMWindow153::OPEN_NEWTAB_BACKGROUND;
     } else {
-      *aLocation = nsIBrowserDOMWindow::OPEN_NEWTAB_FOREGROUND;
+      *aLocation = nsIBrowserDOMWindow153::OPEN_NEWTAB_FOREGROUND;
     }
     return true;
   }
@@ -2570,7 +2570,7 @@ bool nsWindowWatcher::IsWindowOpenLocationModified(
   // GeckoView doesn't support new window.
   bool middleUsesNewWindow = StaticPrefs::middlemouse_openNewWindow();
   if (shiftKey || (middleMouse && !middleUsesTabs && middleUsesNewWindow)) {
-    *aLocation = nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+    *aLocation = nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
     return true;
   }
 #endif
@@ -2592,7 +2592,7 @@ int32_t nsWindowWatcher::GetWindowOpenLocation(
   // These windows are not actually visible to the user, so we return the thing
   // that we can always handle.
   if (aIsForPrinting) {
-    return nsIBrowserDOMWindow::OPEN_PRINT_BROWSER;
+    return nsIBrowserDOMWindow153::OPEN_PRINT_BROWSER;
   }
 
   int32_t modifiedLocation = 0;
@@ -2605,7 +2605,7 @@ int32_t nsWindowWatcher::GetWindowOpenLocation(
   if (NS_FAILED(
           Preferences::GetInt("browser.link.open_newwindow", &containerPref))) {
     // We couldn't read the user preference, so fall back on the default.
-    return nsIBrowserDOMWindow::OPEN_NEWTAB;
+    return nsIBrowserDOMWindow153::OPEN_NEWTAB;
   }
 
   bool isDisabledOpenNewWindow =
@@ -2614,18 +2614,18 @@ int32_t nsWindowWatcher::GetWindowOpenLocation(
           "browser.link.open_newwindow.disabled_in_fullscreen");
 
   if (isDisabledOpenNewWindow &&
-      (containerPref == nsIBrowserDOMWindow::OPEN_NEWWINDOW)) {
-    containerPref = nsIBrowserDOMWindow::OPEN_NEWTAB;
+      (containerPref == nsIBrowserDOMWindow153::OPEN_NEWWINDOW)) {
+    containerPref = nsIBrowserDOMWindow153::OPEN_NEWTAB;
   }
 
-  if (containerPref != nsIBrowserDOMWindow::OPEN_NEWTAB &&
-      containerPref != nsIBrowserDOMWindow::OPEN_CURRENTWINDOW) {
+  if (containerPref != nsIBrowserDOMWindow153::OPEN_NEWTAB &&
+      containerPref != nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW) {
 #ifdef MOZ_GECKOVIEW
     // GeckoView doesn't support new window. Just open a new tab.
-    return nsIBrowserDOMWindow::OPEN_NEWTAB;
+    return nsIBrowserDOMWindow153::OPEN_NEWTAB;
 #else
     // Just open a window normally
-    return nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+    return nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
 #endif
   }
 
@@ -2652,7 +2652,7 @@ int32_t nsWindowWatcher::GetWindowOpenLocation(
     }
 
     if (restrictionPref == 1) {
-      return nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+      return nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
     }
 
     if (restrictionPref == 2) {
@@ -2666,13 +2666,13 @@ int32_t nsWindowWatcher::GetWindowOpenLocation(
                          nsIWebBrowserChrome::CHROME_NON_PRIVATE_WINDOW |
                          nsIWebBrowserChrome::CHROME_PRIVATE_LIFETIME);
       if (uiChromeFlags != nsIWebBrowserChrome::CHROME_ALL) {
-        return nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+        return nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
       }
     }
   }
 
   if (aChromeFlags & nsIWebBrowserChrome::CHROME_DOCUMENT_PIP) {
-    return nsIBrowserDOMWindow::OPEN_NEWWINDOW;
+    return nsIBrowserDOMWindow153::OPEN_NEWWINDOW;
   }
 #endif
 

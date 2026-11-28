@@ -1281,9 +1281,9 @@ nsresult nsFrameLoader::SwapWithOtherRemoteLoader(
     return rv;
   }
 
-  nsCOMPtr<nsIBrowserDOMWindow> otherBrowserDOMWindow =
+  nsCOMPtr<nsIBrowserDOMWindow153> otherBrowserDOMWindow =
       otherBrowserParent->GetBrowserDOMWindow();
-  nsCOMPtr<nsIBrowserDOMWindow> browserDOMWindow =
+  nsCOMPtr<nsIBrowserDOMWindow153> browserDOMWindow =
       browserParent->GetBrowserDOMWindow();
 
   if (!!otherBrowserDOMWindow != !!browserDOMWindow) {

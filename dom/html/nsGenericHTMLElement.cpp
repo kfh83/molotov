@@ -2586,7 +2586,7 @@ Result<bool, nsresult> nsGenericHTMLElement::PerformAccesskey(
   // It's hard to say what HTML4 wants us to do in all cases.
   bool focused = true;
   if (RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager()) {
-    fm->SetFocus(this, nsIFocusManager::FLAG_BYKEY);
+    fm->SetFocus(this, nsIFocusManager153::FLAG_BYKEY);
 
     // Return true if the element became the current focus within its window.
     nsPIDOMWindowOuter* window = OwnerDoc()->GetWindow();

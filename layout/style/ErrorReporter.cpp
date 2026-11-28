@@ -222,7 +222,7 @@ void ErrorReporter::OutputError(const nsACString& aSelectors,
   }
 
   nsresult rv;
-  nsCOMPtr<nsIScriptError> errorObject =
+  nsCOMPtr<nsIScriptError153> errorObject =
       do_CreateInstance(sScriptErrorFactory, &rv);
 
   if (NS_SUCCEEDED(rv)) {

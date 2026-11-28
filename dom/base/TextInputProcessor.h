@@ -12,6 +12,7 @@
 #include "mozilla/TextEventDispatcher.h"
 #include "mozilla/TextEventDispatcherListener.h"
 #include "nsITextInputProcessor.h"
+#include "nsITextInputProcessor153.h"
 #include "nsITextInputProcessorCallback.h"
 #include "nsTArray.h"
 
@@ -24,6 +25,7 @@ class KeyboardEvent;
 }  // namespace dom
 
 class TextInputProcessor final : public nsITextInputProcessor,
+                                 public nsITextInputProcessor153,
                                  public widget::TextEventDispatcherListener {
   using IMENotification = mozilla::widget::IMENotification;
   using IMENotificationRequest = mozilla::widget::IMENotificationRequest;
@@ -34,7 +36,28 @@ class TextInputProcessor final : public nsITextInputProcessor,
   TextInputProcessor();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSITEXTINPUTPROCESSOR
+  NS_DECL_NSITEXTINPUTPROCESSOR153
+
+  // Firefox 52's nsITextInputProcessor members whose key event argument is the
+  // 52 nsIDOMKeyEvent; the members both twins share are declared above.
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD StartComposition(nsIDOMKeyEvent* aKeyboardEvent,
+                              uint32_t aKeyFlags, uint8_t _argc,
+                              bool* _retval) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD FlushPendingComposition(nsIDOMKeyEvent* aKeyboardEvent,
+                                     uint32_t aKeyFlags, uint8_t _argc,
+                                     bool* _retval) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CommitComposition(nsIDOMKeyEvent* aKeyboardEvent,
+                               uint32_t aKeyFlags, uint8_t _argc) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CommitCompositionWith(const nsAString& aCommitString,
+                                   nsIDOMKeyEvent* aKeyboardEvent,
+                                   uint32_t aKeyFlags, uint8_t _argc,
+                                   bool* _retval) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CancelComposition(nsIDOMKeyEvent* aKeyboardEvent,
+                               uint32_t aKeyFlags, uint8_t _argc) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD Keydown(nsIDOMKeyEvent* aKeyboardEvent, uint32_t aKeyFlags,
+                     uint8_t _argc, uint32_t* _retval) override;
+  NS_IMETHOD Keyup(nsIDOMKeyEvent* aKeyboardEvent, uint32_t aKeyFlags,
+                   uint8_t _argc, bool* _retval) override;
 
   // TextEventDispatcherListener
   MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD

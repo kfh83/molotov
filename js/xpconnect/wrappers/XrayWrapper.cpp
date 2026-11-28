@@ -256,7 +256,7 @@ bool ReportWrapperDenial(JSContext* cx, HandleId id, WrapperDenialType type,
   nsCOMPtr<nsIConsoleService> consoleService =
       do_GetService(NS_CONSOLESERVICE_CONTRACTID);
   NS_ENSURE_TRUE(consoleService, true);
-  nsCOMPtr<nsIScriptError> errorObject =
+  nsCOMPtr<nsIScriptError153> errorObject =
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID);
   NS_ENSURE_TRUE(errorObject, true);
 

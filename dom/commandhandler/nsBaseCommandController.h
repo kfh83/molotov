@@ -16,7 +16,8 @@ class nsControllerCommandTable;
 // The base editor controller is used for both text widgets, and all other text
 // and html editing
 class nsBaseCommandController final : public nsIController,
-                                      public nsICommandController {
+                                      public nsICommandController,
+                                      public nsICommandController153 {
  public:
   explicit nsBaseCommandController(nsControllerCommandTable*);
   void SetContext(nsISupportsWeakReference* aContext) {
@@ -25,7 +26,11 @@ class nsBaseCommandController final : public nsIController,
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTROLLER
-  NS_DECL_NSICOMMANDCONTROLLER
+  NS_DECL_NSICOMMANDCONTROLLER153
+  // nsICommandController (52): getSupportedCommands as an out-array; the
+  // other members share the 153 signature.
+  NS_IMETHOD GetSupportedCommands(uint32_t* aCount,
+                                  char*** aCommands) override;
   NS_INLINE_DECL_STATIC_IID(NS_BASECOMMANDCONTROLLER_IID)
 
   static already_AddRefed<nsBaseCommandController> CreateWindowController();

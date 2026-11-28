@@ -26,7 +26,7 @@ export class ContentDelegateParent extends GeckoViewActorParent {
 
       case "GeckoView:DOMFullscreenRequest": {
         this.#requestOrigin = this;
-        this.window.windowUtils.remoteFrameFullscreenChanged(this.browser);
+        this.window.windowUtils.remoteFrameFullscreenChanged153(this.browser);
         return null;
       }
 

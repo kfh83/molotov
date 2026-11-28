@@ -43,7 +43,7 @@ async function runDnd(
     targetElement: "dropTarget",
     sourceBrowsingCxt,
     targetBrowsingCxt,
-    id: SpecialPowers.Ci.nsIDOMWindowUtils.DEFAULT_MOUSE_POINTER_ID,
+    id: SpecialPowers.Ci.nsIDOMWindowUtils153.DEFAULT_MOUSE_POINTER_ID,
     contextLabel: testName,
     info,
     record,

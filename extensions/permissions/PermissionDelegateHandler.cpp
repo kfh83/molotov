@@ -110,7 +110,7 @@ PermissionDelegateHandler::MaybeUnsafePermissionDelegate(
 
 /* static */
 nsresult PermissionDelegateHandler::GetDelegatePrincipal(
-    const nsACString& aType, nsIContentPermissionRequest* aRequest,
+    const nsACString& aType, nsIContentPermissionRequest153* aRequest,
     nsIPrincipal** aResult) {
   MOZ_ASSERT(aRequest);
 

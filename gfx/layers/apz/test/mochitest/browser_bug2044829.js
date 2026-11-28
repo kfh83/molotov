@@ -56,7 +56,7 @@ async function runTest() {
           const start = content.performance.now();
           while (content.performance.now() - start < 3000) {
             const samples =
-              utils.getCompositorAPZTestData().sampledResults || [];
+              utils.getCompositorAPZTestData153().sampledResults || [];
             for (const sample of samples) {
               if (SpecialPowers.wrap(sample).scrollOffsetY > 0) {
                 resolve(true);

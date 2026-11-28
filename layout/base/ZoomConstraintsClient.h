@@ -20,11 +20,11 @@ class EventTarget;
 }  // namespace dom
 }  // namespace mozilla
 
-class ZoomConstraintsClient final : public nsIDOMEventListener,
+class ZoomConstraintsClient final : public nsIDOMEventListener153,
                                     public nsIObserver {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIOBSERVER
 
   ZoomConstraintsClient();

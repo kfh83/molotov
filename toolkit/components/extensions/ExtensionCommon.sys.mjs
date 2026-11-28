@@ -39,8 +39,8 @@ const lazy = XPCOMUtils.declareLazy({
 
 const ScriptError = Components.Constructor(
   "@mozilla.org/scripterror;1",
-  "nsIScriptError",
-  "initWithWindowID"
+  "nsIScriptError153",
+  "initWithWindowID153"
 );
 
 import { ExtensionUtils } from "resource://gre/modules/ExtensionUtils.sys.mjs";
@@ -3000,9 +3000,9 @@ function ignoreEvent(context, name) {
       let frame = Components.stack.caller;
       let msg = `In add-on ${id}, attempting to use listener "${name}", which is unimplemented.`;
       let scriptError = Cc["@mozilla.org/scripterror;1"].createInstance(
-        Ci.nsIScriptError
+        Ci.nsIScriptError153
       );
-      scriptError.init(
+      scriptError.init153(
         msg,
         frame.filename,
         frame.lineNumber,

@@ -541,12 +541,12 @@ var FullScreen = {
 
   _logWarningPermissionPromptFS(actionStringKey) {
     let consoleMsg = Cc["@mozilla.org/scripterror;1"].createInstance(
-      Ci.nsIScriptError
+      Ci.nsIScriptError153
     );
     let message = gBrowserBundle.GetStringFromName(
       `permissions.fullscreen.${actionStringKey}`
     );
-    consoleMsg.initWithWindowID(
+    consoleMsg.initWithWindowID153(
       message,
       gBrowser.currentURI.spec,
       0,

@@ -9,7 +9,7 @@ export function ContentPref(domain, name, value) {
 }
 
 ContentPref.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIContentPref"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIContentPref", "nsIContentPref153"]),
 };
 
 export function cbHandleResult(callback, pref) {

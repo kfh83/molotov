@@ -257,9 +257,9 @@ IdpSandbox.prototype = {
   _logError(e) {
     let winID = this.window.windowGlobalChild.innerWindowId;
     let scriptError = Cc["@mozilla.org/scripterror;1"].createInstance(
-      Ci.nsIScriptError
+      Ci.nsIScriptError153
     );
-    scriptError.initWithWindowID(
+    scriptError.initWithWindowID153(
       e.message,
       e.fileName,
       e.lineNumber,

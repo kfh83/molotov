@@ -221,14 +221,16 @@ export class FindContent {
           if (!noScroll) {
             let node = foundRange.startContainer;
             let editableNode = this.highlighter._getEditableNode(node);
-            let controller = editableNode
-              ? editableNode.editor.selectionController
-              : this.finder._getSelectionController(node.documentGlobal);
+            let controller = (
+              editableNode
+                ? editableNode.editor.selectionController
+                : this.finder._getSelectionController(node.documentGlobal)
+            ).QueryInterface(Ci.nsISelectionController153);
 
-            controller.scrollSelectionIntoView(
-              controller.SELECTION_FIND,
-              controller.SELECTION_ON,
-              controller.SCROLL_VERTICAL_CENTER
+            controller.scrollSelectionIntoView153(
+              Ci.nsISelectionController153.SELECTION_FIND,
+              Ci.nsISelectionController153.SELECTION_ON,
+              Ci.nsISelectionController153.SCROLL_VERTICAL_CENTER
             );
           }
         } else {

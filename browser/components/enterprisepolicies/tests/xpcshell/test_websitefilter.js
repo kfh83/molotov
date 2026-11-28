@@ -49,7 +49,7 @@ add_task(async function test_host_normalization() {
 
 add_task(async function test_reader_mode() {
   function shouldLoadDocument(url) {
-    return WebsiteFilter.shouldLoad(Services.io.newURI(url), {
+    return WebsiteFilter.shouldLoad153(Services.io.newURI(url), {
       externalContentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
     });
   }
@@ -59,7 +59,7 @@ add_task(async function test_reader_mode() {
 
   equal(
     shouldLoadDocument(`about:reader?e=1&url=${BLOCKED}`),
-    Ci.nsIContentPolicy.REJECT_POLICY,
+    Ci.nsIContentPolicy153.REJECT_POLICY,
     "Blocked article should be found after another query parameter"
   );
   equal(
@@ -69,7 +69,7 @@ add_task(async function test_reader_mode() {
   );
   equal(
     shouldLoadDocument("about:reader?e=1"),
-    Ci.nsIContentPolicy.REJECT_POLICY,
+    Ci.nsIContentPolicy153.REJECT_POLICY,
     "Reader Mode URL without an article should be blocked"
   );
 });

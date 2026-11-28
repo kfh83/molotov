@@ -146,7 +146,7 @@ class TypedEventHandler {
 #define NS_JSEVENTHANDLER_IID \
   {0x4f486881, 0x1956, 0x4079, {0x8c, 0xa0, 0xf3, 0xbd, 0x60, 0x5c, 0xc2, 0x79}}
 
-class JSEventHandler : public nsIDOMEventListener {
+class JSEventHandler : public nsIDOMEventListener153 {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_JSEVENTHANDLER_IID)
 
@@ -156,7 +156,7 @@ class JSEventHandler : public nsIDOMEventListener {
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
 
   // nsIDOMEventListener interface
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   void Disconnect() { mTarget = nullptr; }
 

@@ -120,7 +120,7 @@ nsresult AccessibleCaretManager::OnSelectionChanged(Document* aDoc,
 
   // Move the cursor by JavaScript or unknown internal call.
   if (aReason == nsISelectionListener::NO_REASON ||
-      aReason == nsISelectionListener::JS_REASON) {
+      aReason == nsISelectionListener153::JS_REASON) {
     auto mode = static_cast<ScriptUpdateMode>(
         StaticPrefs::layout_accessiblecaret_script_change_update_mode());
     if (mode == kScriptAlwaysShow ||
@@ -980,7 +980,7 @@ void AccessibleCaretManager::ChangeFocusToOrClearOldFocus(
     nsIContent* focusableContent = aFrame->GetContent();
     MOZ_ASSERT(focusableContent, "Focusable frame must have content!");
     RefPtr<Element> focusableElement = Element::FromNode(focusableContent);
-    fm->SetFocus(focusableElement, nsIFocusManager::FLAG_BYLONGPRESS);
+    fm->SetFocus(focusableElement, nsIFocusManager153::FLAG_BYLONGPRESS);
   } else if (nsCOMPtr<nsPIDOMWindowOuter> win =
                  mPresShell->GetDocument()->GetWindow()) {
     fm->ClearFocus(win);

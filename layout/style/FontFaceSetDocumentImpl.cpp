@@ -33,7 +33,7 @@ using namespace mozilla::dom;
   MOZ_LOG_TEST(gfxUserFontSet::GetUserFontsLog(), LogLevel::Debug)
 
 NS_IMPL_ISUPPORTS_INHERITED(FontFaceSetDocumentImpl, FontFaceSetImpl,
-                            nsIDOMEventListener, nsICSSLoaderObserver)
+                            nsIDOMEventListener153, nsICSSLoaderObserver)
 
 FontFaceSetDocumentImpl::FontFaceSetDocumentImpl(FontFaceSet* aOwner,
                                                  dom::Document* aDocument)

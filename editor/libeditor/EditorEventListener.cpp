@@ -278,7 +278,7 @@ bool EditorEventListener::EditorHasFocus() {
   return focusedElement && focusedElement->IsInComposedDoc();
 }
 
-NS_IMPL_ISUPPORTS(EditorEventListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(EditorEventListener, nsIDOMEventListener153)
 
 bool EditorEventListener::DetachedFromEditor() const { return !mEditorBase; }
 

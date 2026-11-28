@@ -333,7 +333,7 @@ already_AddRefed<Selection> nsWebBrowserFind::UpdateSelection(
     }
   }
 
-  const nsCOMPtr<nsISelectionController> selCon =
+  const nsCOMPtr<nsISelectionController153> selCon =
       frameForStartContainer->GetSelectionController();
   selCon->SetDisplaySelection(nsISelectionController::SELECTION_ON);
   RefPtr<Selection> selection =
@@ -347,11 +347,11 @@ already_AddRefed<Selection> nsWebBrowserFind::UpdateSelection(
   if (RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager()) {
     if (tcFrame) {
       RefPtr<Element> newFocusedElement = Element::FromNode(content);
-      fm->SetFocus(newFocusedElement, nsIFocusManager::FLAG_NOSCROLL);
+      fm->SetFocus(newFocusedElement, nsIFocusManager153::FLAG_NOSCROLL);
     } else {
       RefPtr<Element> result;
-      fm->MoveFocus(aWindow, nullptr, nsIFocusManager::MOVEFOCUS_CARET,
-                    nsIFocusManager::FLAG_NOSCROLL, getter_AddRefs(result));
+      fm->MoveFocus(aWindow, nullptr, nsIFocusManager153::MOVEFOCUS_CARET,
+                    nsIFocusManager153::FLAG_NOSCROLL, getter_AddRefs(result));
     }
   }
   return selection.forget();
@@ -685,7 +685,7 @@ already_AddRefed<Selection> nsWebBrowserFind::GetFrameSelection(
       // selection for the document.  nsIFrame::GetSelectionController()
       // returns the independent selection controller if and only if it's a
       // TextControlFrame.
-      if (nsISelectionController* const selCon =
+      if (nsISelectionController153* const selCon =
               focusedFrame->GetSelectionController()) {
         Selection* const sel =
             selCon->GetSelection(nsISelectionController::SELECTION_NORMAL);

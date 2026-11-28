@@ -10,13 +10,15 @@
 
 #include "nsNoDataProtocolContentPolicy.h"
 
+#include "nsContentPolicyUtils.h"
 #include "nsContentUtils.h"
 #include "nsIProtocolHandler.h"
 #include "nsIURI.h"
 #include "nsNetUtil.h"
 #include "nsString.h"
 
-NS_IMPL_ISUPPORTS(nsNoDataProtocolContentPolicy, nsIContentPolicy)
+NS_IMPL_ISUPPORTS(nsNoDataProtocolContentPolicy, nsIContentPolicy, nsIContentPolicy153)
+NS_IMPL_NSICONTENTPOLICY_52(nsNoDataProtocolContentPolicy)
 
 NS_IMETHODIMP
 nsNoDataProtocolContentPolicy::ShouldLoad(nsIURI* aContentLocation,

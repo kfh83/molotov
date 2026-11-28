@@ -42,7 +42,7 @@
 #include "nsContentUtils.h"  // for nsAutoScriptBlocker
 #include "nsROCSSPrimitiveValue.h"
 
-class nsIDOMEventListener;
+class nsIDOMEventListener153;
 
 namespace mozilla {
 
@@ -236,7 +236,7 @@ ManualNACPtr HTMLEditor::CreateAnonymousElement(nsAtom* aTag,
 
 // Removes event listener and calls DeleteRefToAnonymousNode.
 void HTMLEditor::RemoveListenerAndDeleteRef(const nsAString& aEvent,
-                                            nsIDOMEventListener* aListener,
+                                            nsIDOMEventListener153* aListener,
                                             bool aUseCapture,
                                             ManualNACPtr aElement,
                                             PresShell* aPresShell) {

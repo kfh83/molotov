@@ -505,7 +505,7 @@ ConsoleListener::Observe(nsIConsoleMessage* aMessage) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIScriptError> scriptError = do_QueryInterface(aMessage);
+  nsCOMPtr<nsIScriptError153> scriptError = do_QueryInterface(aMessage);
   if (scriptError) {
     nsAutoString msg;
     nsAutoCString sourceName;
@@ -4292,7 +4292,7 @@ mozilla::ipc::IPCResult ContentChild::RecvScriptError(
       do_GetService(NS_CONSOLESERVICE_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, IPC_FAIL(this, "Failed to get console service"));
 
-  nsCOMPtr<nsIScriptError> scriptError(
+  nsCOMPtr<nsIScriptError153> scriptError(
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   NS_ENSURE_TRUE(scriptError,
                  IPC_FAIL(this, "Failed to construct nsIScriptError"));

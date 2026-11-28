@@ -23,14 +23,14 @@ namespace a11y {
  * RootAccessible is a top-level content document in this process, which is
  * either a tab document or an out-of-process iframe.
  */
-class RootAccessible : public DocAccessibleWrap, public nsIDOMEventListener {
+class RootAccessible : public DocAccessibleWrap, public nsIDOMEventListener153 {
   NS_DECL_ISUPPORTS_INHERITED
 
  public:
   RootAccessible(dom::Document* aDocument, PresShell* aPresShell);
 
   // nsIDOMEventListener
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   // LocalAccessible
   virtual void Shutdown() override;

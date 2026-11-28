@@ -26,10 +26,10 @@ class MockMVMContext : public MVMContext {
  public:
   // MVMContext methods we don't care to implement.
   MOCK_METHOD3(AddEventListener,
-               void(const nsAString& aType, nsIDOMEventListener* aListener,
+               void(const nsAString& aType, nsIDOMEventListener153* aListener,
                     bool aUseCapture));
   MOCK_METHOD3(RemoveEventListener,
-               void(const nsAString& aType, nsIDOMEventListener* aListener,
+               void(const nsAString& aType, nsIDOMEventListener153* aListener,
                     bool aUseCapture));
   MOCK_METHOD3(AddObserver, void(nsIObserver* aObserver, const char* aTopic,
                                  bool aOwnsWeak));

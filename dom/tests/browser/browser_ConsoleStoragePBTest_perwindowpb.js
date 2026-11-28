@@ -15,7 +15,7 @@ async function doTest(aIsPrivateMode) {
   });
 
   const ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-    Ci.nsIConsoleAPIStorage
+    Ci.nsIConsoleAPIStorage153
   );
 
   const innerID = getInnerWindowId(window);

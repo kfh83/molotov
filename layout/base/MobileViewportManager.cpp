@@ -20,7 +20,7 @@ mozilla::LazyLogModule MobileViewportManager::gLog("apz.mobileviewport");
 #define MVM_LOG(...) \
   MOZ_LOG(MobileViewportManager::gLog, LogLevel::Debug, (__VA_ARGS__))
 
-NS_IMPL_ISUPPORTS(MobileViewportManager, nsIDOMEventListener, nsIObserver)
+NS_IMPL_ISUPPORTS(MobileViewportManager, nsIDOMEventListener153, nsIObserver)
 
 #define DOM_META_ADDED u"DOMMetaAdded"_ns
 #define DOM_META_CHANGED u"DOMMetaChanged"_ns

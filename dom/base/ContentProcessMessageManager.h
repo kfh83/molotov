@@ -29,7 +29,7 @@ class SharedMap;
  * corresponding ParentProcessMessageManager on the parent side.
  */
 
-class ContentProcessMessageManager : public nsIMessageSender,
+class ContentProcessMessageManager : public nsIMessageSender153,
                                      public nsMessageManagerScriptExecutor,
                                      public nsSupportsWeakReference,
                                      public ipc::MessageManagerCallback,
@@ -48,7 +48,7 @@ class ContentProcessMessageManager : public nsIMessageSender,
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(
-      ContentProcessMessageManager, nsIMessageSender)
+      ContentProcessMessageManager, nsIMessageSender153)
 
   void MarkForCC();
 
@@ -73,7 +73,8 @@ class ContentProcessMessageManager : public nsIMessageSender,
 
   already_AddRefed<ipc::SharedMap> GetSharedData();
 
-  NS_FORWARD_SAFE_NSIMESSAGESENDER(mMessageManager)
+  // Firefox 52's message manager interfaces are answered by mMessageManager
+  // (see NS_INTERFACE_MAP_ENTRIES_MESSAGEMANAGER52).
 
   nsIGlobalObject* GetParentObject() const {
     return xpc::NativeGlobal(xpc::PrivilegedJunkScope());

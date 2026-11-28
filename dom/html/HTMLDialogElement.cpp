@@ -39,7 +39,7 @@ HTMLDialogElement::~HTMLDialogElement() = default;
 
 NS_IMPL_ELEMENT_CLONE(HTMLDialogElement)
 
-class DialogCloseWatcherListener : public nsIDOMEventListener {
+class DialogCloseWatcherListener : public nsIDOMEventListener153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -83,7 +83,7 @@ class DialogCloseWatcherListener : public nsIDOMEventListener {
   virtual ~DialogCloseWatcherListener() = default;
   nsWeakPtr mDialog;
 };
-NS_IMPL_ISUPPORTS(DialogCloseWatcherListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(DialogCloseWatcherListener, nsIDOMEventListener153)
 
 // https://html.spec.whatwg.org/#computed-closed-by-state
 void HTMLDialogElement::GetClosedBy(nsAString& aResult) const {

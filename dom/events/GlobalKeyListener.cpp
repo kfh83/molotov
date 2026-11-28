@@ -42,7 +42,7 @@ using namespace mozilla::layers;
 GlobalKeyListener::GlobalKeyListener(dom::EventTarget* aTarget)
     : mTarget(aTarget), mHandler(nullptr) {}
 
-NS_IMPL_ISUPPORTS(GlobalKeyListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(GlobalKeyListener, nsIDOMEventListener153)
 
 static void BuildHandlerChain(nsIContent* aContent, KeyEventHandler** aResult) {
   *aResult = nullptr;
@@ -576,7 +576,7 @@ void XULKeySetGlobalKeyListener::DetachKeyHandler(
     return;
   }
 
-  nsIDOMEventListener* handler = static_cast<nsIDOMEventListener*>(
+  nsIDOMEventListener153* handler = static_cast<nsIDOMEventListener153*>(
       aElementTarget->GetProperty(nsGkAtoms::listener));
   if (!handler) {
     return;

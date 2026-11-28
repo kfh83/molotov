@@ -223,7 +223,7 @@ add_task(async function setSetsCurrentDate() {
 });
 
 add_task(async function maxLength() {
-  const MAX_LENGTH = Ci.nsIContentPrefService2.GROUP_NAME_MAX_LENGTH;
+  const MAX_LENGTH = Ci.nsIContentPrefService2153.GROUP_NAME_MAX_LENGTH;
 
   let count = Math.ceil(MAX_LENGTH / "subdomain.".length);
   const HTTP_URL = `http://${"subdomain.".repeat(count)}.com`;

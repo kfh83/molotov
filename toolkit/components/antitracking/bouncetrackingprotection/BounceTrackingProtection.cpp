@@ -833,7 +833,7 @@ nsresult BounceTrackingProtection::LogBounceTrackersClassifiedToWebConsole(
 
     // Log to the console via nsIScriptError object.
     nsresult rv = NS_OK;
-    nsCOMPtr<nsIScriptError> error =
+    nsCOMPtr<nsIScriptError153> error =
         do_CreateInstance(NS_SCRIPTERROR_CONTRACTID, &rv);
     NS_ENSURE_SUCCESS(rv, rv);
 

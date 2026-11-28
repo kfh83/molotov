@@ -12,12 +12,12 @@
 namespace mozilla::dom {
 
 class FontFaceSetDocumentImpl final : public FontFaceSetImpl,
-                                      public nsIDOMEventListener,
+                                      public nsIDOMEventListener153,
                                       public nsICSSLoaderObserver {
   NS_DECL_ISUPPORTS_INHERITED
 
  public:
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   FontFaceSetDocumentImpl(FontFaceSet* aOwner, dom::Document* aDocument);
 

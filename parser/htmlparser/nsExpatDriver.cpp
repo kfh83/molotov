@@ -912,13 +912,13 @@ nsresult nsExpatDriver::OpenInputStreamFromExternalDTD(const char16_t* aFPIStr,
         mSink == nsCOMPtr<nsIExpatSink>(do_QueryInterface(mOriginalSink)),
         "In nsExpatDriver::OpenInputStreamFromExternalDTD: "
         "mOriginalSink not the same object as mSink?");
-    nsContentPolicyType policyType = nsIContentPolicy::TYPE_INTERNAL_DTD;
+    nsContentPolicyType policyType = nsIContentPolicy153::TYPE_INTERNAL_DTD;
     if (mOriginalSink) {
       nsCOMPtr<Document> doc;
       doc = do_QueryInterface(mOriginalSink->GetTarget());
       if (doc) {
         if (doc->SkipDTDSecurityChecks()) {
-          policyType = nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD;
+          policyType = nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD;
         }
         rv = NS_NewChannel(
             getter_AddRefs(channel), uri, doc,
@@ -1125,7 +1125,8 @@ nsresult nsExpatDriver::HandleError() {
   }
 
   // Try to create and initialize the script error.
-  nsCOMPtr<nsIScriptError> serr(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> serr(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   nsresult rv = NS_ERROR_FAILURE;
   if (serr) {
     rv = serr->InitWithSourceURI(
@@ -1140,7 +1141,9 @@ nsresult nsExpatDriver::HandleError() {
 
   // mSink might be null here if our parser was terminated.
   if (mSink && shouldReportError) {
-    rv = mSink->ReportError(errorText.get(), sourceText.get(), serr,
+    // nsIExpatSink.reportError takes the 52 nsIScriptError.
+    nsCOMPtr<nsIScriptError> serr52 = do_QueryInterface(serr);
+    rv = mSink->ReportError(errorText.get(), sourceText.get(), serr52,
                             &shouldReportError);
     if (NS_FAILED(rv)) {
       shouldReportError = true;

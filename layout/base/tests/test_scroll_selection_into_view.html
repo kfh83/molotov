@@ -11,14 +11,14 @@
 <script class="testbody" type="text/javascript">
 
 var win;
-const nsISelectionController = SpecialPowers.Ci.nsISelectionController;
+const nsISelectionController = SpecialPowers.Ci.nsISelectionController153;
 
 function controllerForWindow(aWin) {
   return SpecialPowers.wrap(aWin)
     .docShell
     .QueryInterface(SpecialPowers.Ci.nsIInterfaceRequestor)
     .getInterface(SpecialPowers.Ci.nsISelectionDisplay)
-    .QueryInterface(SpecialPowers.Ci.nsISelectionController);
+    .QueryInterface(SpecialPowers.Ci.nsISelectionController153);
 }
 
 function testCollapsed(id, flags, startAt, expected) {
@@ -31,11 +31,11 @@ function testCollapsed(id, flags, startAt, expected) {
   } else {
     controller = controllerForWindow(win);
   }
-  var selection = controller.getSelection(nsISelectionController.SELECTION_NORMAL);
+  var selection = controller.getSelection153(nsISelectionController.SELECTION_NORMAL);
   selection.collapse(target.parentNode, 0);
   c.scrollTop = startAt;
   try {
-    controller.scrollSelectionIntoView(
+    controller.scrollSelectionIntoView153(
       nsISelectionController.SELECTION_NORMAL,
       nsISelectionController.SELECTION_FOCUS_REGION,
       nsISelectionController.SCROLL_SYNCHRONOUS | flags

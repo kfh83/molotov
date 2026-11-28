@@ -24,10 +24,10 @@ class XULTreeElement;
 class WidgetKeyboardEvent;
 }  // namespace mozilla
 
-class nsXULTooltipListener final : public nsIDOMEventListener {
+class nsXULTooltipListener final : public nsIDOMEventListener153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   void MouseOut(mozilla::dom::Event* aEvent);
   void MouseMove(mozilla::dom::Event* aEvent);

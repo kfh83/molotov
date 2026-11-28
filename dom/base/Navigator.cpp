@@ -716,7 +716,7 @@ uint64_t Navigator::HardwareConcurrency() {
 
 namespace {
 
-class VibrateWindowListener : public nsIDOMEventListener {
+class VibrateWindowListener : public nsIDOMEventListener153 {
  public:
   VibrateWindowListener(nsPIDOMWindowInner* aWindow, Document* aDocument)
       : mWindow(do_GetWeakReference(aWindow)), mDocument(aDocument) {
@@ -729,7 +729,7 @@ class VibrateWindowListener : public nsIDOMEventListener {
   void RemoveListener();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
  private:
   virtual ~VibrateWindowListener() = default;
@@ -738,7 +738,7 @@ class VibrateWindowListener : public nsIDOMEventListener {
   WeakPtr<Document> mDocument;
 };
 
-NS_IMPL_ISUPPORTS(VibrateWindowListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(VibrateWindowListener, nsIDOMEventListener153)
 
 StaticRefPtr<VibrateWindowListener> gVibrateWindowListener;
 

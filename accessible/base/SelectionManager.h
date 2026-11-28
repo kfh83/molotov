@@ -43,13 +43,13 @@ class HyperTextAccessible;
 
 struct SelData;
 
-class SelectionManager : public nsISelectionListener {
+class SelectionManager : public nsISelectionListener153 {
  public:
   // nsISupports
   // implemented by derived nsAccessibilityService
 
   // nsISelectionListener
-  NS_DECL_NSISELECTIONLISTENER
+  NS_DECL_NSISELECTIONLISTENER153
 
   // SelectionManager
   void Shutdown() { ClearControlSelectionListener(); }

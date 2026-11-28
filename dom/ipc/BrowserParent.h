@@ -33,7 +33,7 @@ class imgIContainer;
 class nsCycleCollectionTraversalCallback;
 class nsDocShellLoadState;
 class nsFrameLoader;
-class nsIBrowser;
+class nsIBrowser153;
 class nsIContent;
 class nsIDocShell;
 class nsILoadContext;
@@ -82,7 +82,7 @@ class StructuredCloneData;
  * PBrowser for more information.
  */
 class BrowserParent final : public PBrowserParent,
-                            public nsIDOMEventListener,
+                            public nsIDOMEventListener153,
                             public nsIAuthPromptProvider,
                             public nsSupportsWeakReference,
                             public TabContext,
@@ -101,9 +101,9 @@ class BrowserParent final : public PBrowserParent,
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_NSIAUTHPROMPTPROVIDER
   // nsIDOMEventListener interfaces
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
-  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(BrowserParent, nsIDOMEventListener)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(BrowserParent, nsIDOMEventListener153)
 
   BrowserParent(ContentParent* aManager, const TabId& aTabId,
                 const TabContext& aContext,
@@ -141,7 +141,7 @@ class BrowserParent final : public PBrowserParent,
 
   Element* GetOwnerElement() const { return mFrameElement; }
 
-  nsIBrowserDOMWindow* GetBrowserDOMWindow() const { return mBrowserDOMWindow; }
+  nsIBrowserDOMWindow153* GetBrowserDOMWindow() const { return mBrowserDOMWindow; }
 
   already_AddRefed<nsPIDOMWindowOuter> GetParentWindowOuter();
 
@@ -251,7 +251,7 @@ class BrowserParent final : public PBrowserParent,
 
   void SetOwnerElement(Element* aElement);
 
-  void SetBrowserDOMWindow(nsIBrowserDOMWindow* aBrowserDOMWindow) {
+  void SetBrowserDOMWindow(nsIBrowserDOMWindow153* aBrowserDOMWindow) {
     mBrowserDOMWindow = aBrowserDOMWindow;
   }
 
@@ -317,7 +317,7 @@ class BrowserParent final : public PBrowserParent,
 
   mozilla::ipc::IPCResult RecvNavigationFinished();
 
-  already_AddRefed<nsIBrowser> GetBrowser();
+  already_AddRefed<nsIBrowser153> GetBrowser();
 
   bool ReceiveProgressListenerData(const WebProgressData& aWebProgressData,
                                    const RequestData& aRequestData,
@@ -889,7 +889,7 @@ class BrowserParent final : public PBrowserParent,
   // The root browsing context loaded in this BrowserParent.
   RefPtr<CanonicalBrowsingContext> mBrowsingContext;
   RefPtr<Element> mFrameElement;
-  nsCOMPtr<nsIBrowserDOMWindow> mBrowserDOMWindow;
+  nsCOMPtr<nsIBrowserDOMWindow153> mBrowserDOMWindow;
   // We keep a strong reference to the frameloader after we've sent the
   // Destroy message and before we've received __delete__. This allows us to
   // dispatch message manager messages during this time.

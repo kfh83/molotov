@@ -80,7 +80,7 @@ static void CrossRealmTransformSendError(JSContext* aCx, MessagePort* aPort,
 }
 
 class SetUpTransformWritableMessageEventListener final
-    : public nsIDOMEventListener {
+    : public nsIDOMEventListener153 {
  public:
   SetUpTransformWritableMessageEventListener(
       WritableStreamDefaultController* aController, Promise* aPromise)
@@ -204,11 +204,11 @@ NS_IMPL_CYCLE_COLLECTING_ADDREF(SetUpTransformWritableMessageEventListener)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(SetUpTransformWritableMessageEventListener)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(
     SetUpTransformWritableMessageEventListener)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
 NS_INTERFACE_MAP_END
 
 class SetUpTransformWritableMessageErrorEventListener final
-    : public nsIDOMEventListener {
+    : public nsIDOMEventListener153 {
  public:
   SetUpTransformWritableMessageErrorEventListener(
       WritableStreamDefaultController* aController, MessagePort* aPort)
@@ -274,7 +274,7 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(
     SetUpTransformWritableMessageErrorEventListener)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(
     SetUpTransformWritableMessageErrorEventListener)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
 NS_INTERFACE_MAP_END
 
 // https://streams.spec.whatwg.org/#abstract-opdef-packandpostmessagehandlingerror
@@ -484,7 +484,7 @@ MOZ_CAN_RUN_SCRIPT static void SetUpCrossRealmTransformWritable(
 }
 
 class SetUpTransformReadableMessageEventListener final
-    : public nsIDOMEventListener {
+    : public nsIDOMEventListener153 {
  public:
   SetUpTransformReadableMessageEventListener(
       ReadableStreamDefaultController* aController, MessagePort* aPort)
@@ -614,11 +614,11 @@ NS_IMPL_CYCLE_COLLECTING_ADDREF(SetUpTransformReadableMessageEventListener)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(SetUpTransformReadableMessageEventListener)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(
     SetUpTransformReadableMessageEventListener)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
 NS_INTERFACE_MAP_END
 
 class SetUpTransformReadableMessageErrorEventListener final
-    : public nsIDOMEventListener {
+    : public nsIDOMEventListener153 {
  public:
   SetUpTransformReadableMessageErrorEventListener(
       ReadableStreamDefaultController* aController, MessagePort* aPort)
@@ -682,7 +682,7 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(
     SetUpTransformReadableMessageErrorEventListener)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(
     SetUpTransformReadableMessageErrorEventListener)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
 NS_INTERFACE_MAP_END
 
 // https://streams.spec.whatwg.org/#abstract-opdef-setupcrossrealmtransformreadable

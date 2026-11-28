@@ -102,11 +102,11 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=524674
     while (eventChanges.hasMoreElements() && i < expectedEventChanges.length) {
       var current;
       try {
-        current = eventChanges.getNext().QueryInterface(Ci.nsIEventListenerChange);
+        current = eventChanges.getNext().QueryInterface(Ci.nsIEventListenerChange153);
         var expected = expectedEventChanges[i];
 
-        if (current.target == expected.target) {
-          is(current.target, expected.target, current.target + " = " + expected.target);
+        if (current.target153 == expected.target) {
+          is(current.target153, expected.target, current.target153 + " = " + expected.target);
           ++i;
         }
       } catch(ex) {

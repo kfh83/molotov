@@ -9338,15 +9338,15 @@ bool nsIFrame::IsSelfEmpty() {
   return IsHiddenByContentVisibilityOfInFlowParentForLayout();
 }
 
-nsISelectionController* nsIFrame::GetSelectionController() const {
+nsISelectionController153* nsIFrame::GetSelectionController() const {
   if (nsTextControlFrame* const tcf = GetContainingTextControlFrame()) {
     return tcf->ControlElement()->GetSelectionController();
   }
-  return static_cast<nsISelectionController*>(PresShell());
+  return static_cast<nsISelectionController153*>(PresShell());
 }
 
 int16_t nsIFrame::GetDisplaySelection() const {
-  nsISelectionController* const selCon = GetSelectionController();
+  nsISelectionController153* const selCon = GetSelectionController();
   if (MOZ_UNLIKELY(!selCon)) {
     return nsISelectionController::SELECTION_OFF;
   }

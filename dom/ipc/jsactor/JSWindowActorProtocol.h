@@ -34,10 +34,10 @@ class JSActorProtocolUtils;
  */
 class JSWindowActorProtocol final : public JSActorProtocol,
                                     public nsIObserver,
-                                    public nsIDOMEventListener {
+                                    public nsIDOMEventListener153 {
  public:
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(JSWindowActorProtocol, nsIObserver)
 

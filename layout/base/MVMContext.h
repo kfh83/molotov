@@ -12,7 +12,7 @@
 #include "nsStringFwd.h"
 #include "nsViewportInfo.h"
 
-class nsIDOMEventListener;
+class nsIDOMEventListener153;
 class nsIObserver;
 class nsISupports;
 
@@ -34,10 +34,10 @@ class MVMContext {
 
  public:
   virtual void AddEventListener(const nsAString& aType,
-                                nsIDOMEventListener* aListener,
+                                nsIDOMEventListener153* aListener,
                                 bool aUseCapture) = 0;
   virtual void RemoveEventListener(const nsAString& aType,
-                                   nsIDOMEventListener* aListener,
+                                   nsIDOMEventListener153* aListener,
                                    bool aUseCapture) = 0;
   virtual void AddObserver(nsIObserver* aObserver, const char* aTopic,
                            bool aOwnsWeak) = 0;

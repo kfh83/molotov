@@ -36,7 +36,7 @@ class DragEvent;
 class MouseEvent;
 }  // namespace dom
 
-class EditorEventListener : public nsIDOMEventListener {
+class EditorEventListener : public nsIDOMEventListener153 {
  public:
   EditorEventListener();
 

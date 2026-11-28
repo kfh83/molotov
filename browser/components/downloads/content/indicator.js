@@ -580,7 +580,7 @@ const DownloadsIndicatorView = {
       return;
     }
 
-    let links = Services.droppedLinkHandler.dropLinks(aEvent);
+    let links = Services.droppedLinkHandler.dropLinks153(aEvent);
     if (!links.length) {
       return;
     }

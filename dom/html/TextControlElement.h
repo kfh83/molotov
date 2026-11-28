@@ -11,7 +11,7 @@
 #include "nsGenericHTMLElement.h"
 
 class nsIContent;
-class nsISelectionController;
+class nsISelectionController153;
 class nsFrameSelection;
 class nsTextControlFrame;
 
@@ -146,7 +146,7 @@ class TextControlElement : public nsGenericHTMLFormControlElementWithState {
    * The return value is null if the control does not support an editor
    * (for example, if it is a checkbox.)
    */
-  virtual nsISelectionController* GetSelectionController() = 0;
+  virtual nsISelectionController153* GetSelectionController() = 0;
 
   virtual nsFrameSelection* GetIndependentFrameSelection() const = 0;
 

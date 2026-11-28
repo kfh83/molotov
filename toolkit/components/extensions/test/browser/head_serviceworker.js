@@ -17,15 +17,15 @@ async function assert_background_serviceworker_pref_enabled() {
 // Return the name of the enum corresponding to the worker's state (ex: "STATE_ACTIVATED")
 // because nsIServiceWorkerInfo doesn't currently provide a comparable string-returning getter.
 function getServiceWorkerState(workerInfo) {
-  const map = Object.keys(workerInfo)
+  const map = Object.keys(Ci.nsIServiceWorkerInfo153)
     .filter(k => k.startsWith("STATE_"))
     .reduce((map, name) => {
-      map.set(workerInfo[name], name);
+      map.set(Ci.nsIServiceWorkerInfo153[name], name);
       return map;
     }, new Map());
-  return map.has(workerInfo.state)
-    ? map.get(workerInfo.state)
-    : "state: ${workerInfo.state}";
+  return map.has(workerInfo.state153)
+    ? map.get(workerInfo.state153)
+    : "state: ${workerInfo.state153}";
 }
 
 function getServiceWorkerInfo(swRegInfo) {

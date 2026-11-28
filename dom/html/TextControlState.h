@@ -17,7 +17,7 @@
 #include "nsITimer.h"
 
 class nsTextControlFrame;
-class nsISelectionController;
+class nsISelectionController153;
 class nsFrameSelection;
 class nsFrame;
 
@@ -207,7 +207,7 @@ class TextControlState final : public SupportsWeakPtr {
 
   MOZ_CAN_RUN_SCRIPT TextEditor* GetTextEditor();
   TextEditor* GetExtantTextEditor() const;
-  nsISelectionController* GetSelectionController() const;
+  nsISelectionController153* GetSelectionController() const;
   nsFrameSelection* GetIndependentFrameSelection() const;
   nsresult InitializeSelection(PresShell*);
   MOZ_CAN_RUN_SCRIPT void DeinitSelection();

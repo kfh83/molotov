@@ -20,7 +20,7 @@ add_task(async function test_main() {
     let getResolution = function () {
       return content.window.SpecialPowers.getDOMWindowUtils(
         content.window
-      ).getResolution();
+      ).getResolution153();
     };
 
     let doZoomIn = async function () {

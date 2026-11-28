@@ -28,11 +28,27 @@ interface nsICommandParams;
 [scriptable, uuid(EEC0B435-7F53-44FE-B00A-CF3EED65C01A)]
 interface nsICommandController : nsISupports
 {
+  
+  void        getCommandStateWithParams( in string command, in nsICommandParams aCommandParams);
+    
+  void        doCommandWithParams(in string command, in nsICommandParams aCommandParams);
+
+  void getSupportedCommands(out unsigned long count,
+                            [array, size_is(count), retval] out string commands);
+};
+
+/**
+ * The later (153) declaration of nsICommandController.
+ */
+[scriptable, uuid(e150bd33-877e-422a-a03e-6406d6aea84f)]
+interface nsICommandController153 : nsISupports
+{
 
   void        getCommandStateWithParams( in string command, in nsICommandParams aCommandParams);
 
   [can_run_script]
   void        doCommandWithParams(in string command, in nsICommandParams aCommandParams);
 
-  Array<ACString> getSupportedCommands();
+  [binaryname(GetSupportedCommands)]
+  Array<ACString> getSupportedCommands153();
 };

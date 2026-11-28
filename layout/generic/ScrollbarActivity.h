@@ -57,7 +57,7 @@ namespace layout {
  * ActivityStarted().
  */
 
-class ScrollbarActivity final : public nsIDOMEventListener {
+class ScrollbarActivity final : public nsIDOMEventListener153 {
  public:
   explicit ScrollbarActivity(nsIScrollbarMediator* aScrollableFrame)
       : mScrollableFrame(aScrollableFrame) {
@@ -65,7 +65,7 @@ class ScrollbarActivity final : public nsIDOMEventListener {
   }
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   void Destroy();
 

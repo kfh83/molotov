@@ -12,7 +12,7 @@ function getSelectRect() {
 
     const relativeOffset = getRelativeViewportOffset(window);
 
-    let resolution = SpecialPowers.getDOMWindowUtils(window).getResolution();
+    let resolution = SpecialPowers.getDOMWindowUtils(window).getResolution153();
     x = resolution * (x - relativeOffset.x);
     y = resolution * (y - relativeOffset.y);
 

@@ -396,7 +396,7 @@ IPCResult DocumentChannelChild::RecvUpgradeObjectLoad(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIObjectLoadingContent> loadingContent;
+  nsCOMPtr<nsIObjectLoadingContent153> loadingContent;
   NS_QueryNotificationCallbacks(this, loadingContent);
   if (!loadingContent) {
     return IPC_FAIL(this, "Channel is not for ObjectLoadingContent!");

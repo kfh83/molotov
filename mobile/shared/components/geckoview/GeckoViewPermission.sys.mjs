@@ -54,6 +54,7 @@ export class GeckoViewPermission {
   }
 
   async prompt(aRequest) {
+    aRequest.QueryInterface(Ci.nsIContentPermissionRequest153);
     const result = await this.promptPermission(aRequest);
     if (!result.allow) {
       aRequest.cancel();
@@ -155,7 +156,7 @@ export class GeckoViewPermission {
 
     const window = aRequest.window
       ? aRequest.window
-      : aRequest.element.documentGlobal;
+      : aRequest.element153.documentGlobal;
 
     const actor = window.browsingContext.currentWindowGlobal.getActor(
       "GeckoViewPermission"

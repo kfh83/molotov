@@ -82,7 +82,13 @@ export class ControllersParent extends JSWindowActorParent {
     this.sendAsyncMessage("ControllerCommands:DoWithParams", cmd);
   }
 
+  // nsICommandController (52) takes an out count object; the 153 twin returns
+  // an array. Neither is implemented here.
   getSupportedCommands() {
+    throw Components.Exception("Not implemented", Cr.NS_ERROR_NOT_IMPLEMENTED);
+  }
+
+  getSupportedCommands153() {
     throw Components.Exception("Not implemented", Cr.NS_ERROR_NOT_IMPLEMENTED);
   }
 
@@ -93,4 +99,5 @@ ControllersParent.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIBrowserController",
   "nsIController",
   "nsICommandController",
+  "nsICommandController153",
 ]);

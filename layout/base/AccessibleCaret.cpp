@@ -34,7 +34,7 @@ using namespace dom;
 #define AC_LOGV(message, ...) \
   AC_LOGV_BASE("AccessibleCaret (%p): " message, this, ##__VA_ARGS__);
 
-NS_IMPL_ISUPPORTS(AccessibleCaret::DummyTouchListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(AccessibleCaret::DummyTouchListener, nsIDOMEventListener153)
 
 static constexpr auto kTextOverlayElementId = u"text-overlay"_ns;
 static constexpr auto kCaretImageElementId = u"image"_ns;

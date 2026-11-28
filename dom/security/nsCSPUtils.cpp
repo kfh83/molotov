@@ -228,7 +228,8 @@ void CSP_LogMessage(const nsAString& aMessage, const nsACString& aSourceName,
   nsCOMPtr<nsIConsoleService> console(
       do_GetService(NS_CONSOLESERVICE_CONTRACTID));
 
-  nsCOMPtr<nsIScriptError> error(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> error(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
 
   if (!console || !error) {
     return;
@@ -314,8 +315,8 @@ CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_PRELOAD:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON:
-    case nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION:
-    case nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE:
+    case nsIContentPolicy153::TYPE_INTERNAL_IMAGE_NOTIFICATION:
+    case nsIContentPolicy153::TYPE_INTERNAL_EXTERNAL_RESOURCE:
       return nsIContentSecurityPolicy153::IMG_SRC_DIRECTIVE;
 
     // BLock XSLT as script, see bug 910139
@@ -323,13 +324,13 @@ CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_SCRIPT:
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT:
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
-    case nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET:
-    case nsIContentPolicy::TYPE_INTERNAL_PAINTWORKLET:
-    case nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
-    case nsIContentPolicy::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
+    case nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_PAINTWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
       // (https://github.com/w3c/webappsec-csp/issues/554)
       // Some of these types are not explicitly defined in the spec.
       //
@@ -342,7 +343,7 @@ CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
       return nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_FONT:
-    case nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD:
       return nsIContentSecurityPolicy153::FONT_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_MEDIA:
@@ -355,7 +356,7 @@ CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
       return nsIContentSecurityPolicy153::WEB_MANIFEST_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_INTERNAL_WORKER:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE:
     case nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER:
     case nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER:
       return nsIContentSecurityPolicy153::WORKER_SRC_DIRECTIVE;
@@ -370,16 +371,16 @@ CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_BEACON:
     case nsIContentPolicy::TYPE_PING:
     case nsIContentPolicy::TYPE_FETCH:
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
     case nsIContentPolicy::TYPE_INTERNAL_EVENTSOURCE:
-    case nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD:
-    case nsIContentPolicy::TYPE_WEB_IDENTITY:
-    case nsIContentPolicy::TYPE_WEB_TRANSPORT:
-    case nsIContentPolicy::TYPE_JSON:
-    case nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD:
-    case nsIContentPolicy::TYPE_TEXT:
-    case nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD:
+    case nsIContentPolicy153::TYPE_WEB_IDENTITY:
+    case nsIContentPolicy153::TYPE_WEB_TRANSPORT:
+    case nsIContentPolicy153::TYPE_JSON:
+    case nsIContentPolicy153::TYPE_INTERNAL_JSON_PRELOAD:
+    case nsIContentPolicy153::TYPE_TEXT:
+    case nsIContentPolicy153::TYPE_INTERNAL_TEXT_PRELOAD:
       return nsIContentSecurityPolicy153::CONNECT_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_OBJECT:
@@ -389,13 +390,13 @@ CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
 
     case nsIContentPolicy::TYPE_DTD:
     case nsIContentPolicy::TYPE_OTHER:
-    case nsIContentPolicy::TYPE_SPECULATIVE:
-    case nsIContentPolicy::TYPE_INTERNAL_DTD:
-    case nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
+    case nsIContentPolicy153::TYPE_SPECULATIVE:
+    case nsIContentPolicy153::TYPE_INTERNAL_DTD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
       return nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE;
 
     // CSP does not apply to webrtc connections
-    case nsIContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA:
+    case nsIContentPolicy153::TYPE_PROXIED_WEBRTC_MEDIA:
     // csp shold not block top level loads, e.g. in case
     // of a redirect.
     case nsIContentPolicy::TYPE_DOCUMENT:
@@ -403,8 +404,8 @@ CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_CSP_REPORT:
       return nsIContentSecurityPolicy153::NO_DIRECTIVE;
 
-    case nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD:
-    case nsIContentPolicy::TYPE_UA_FONT:
+    case nsIContentPolicy153::TYPE_SAVEAS_DOWNLOAD:
+    case nsIContentPolicy153::TYPE_UA_FONT:
       return nsIContentSecurityPolicy153::NO_DIRECTIVE;
 
     // Fall through to error for all other directives

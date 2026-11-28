@@ -119,7 +119,7 @@ class SMILTimeValueSpec {
 
   TimeReferenceTracker mReferencedElement;
 
-  class EventListener final : public nsIDOMEventListener {
+  class EventListener final : public nsIDOMEventListener153 {
     ~EventListener() = default;
 
    public:
@@ -127,7 +127,7 @@ class SMILTimeValueSpec {
     void Disconnect() { mSpec = nullptr; }
 
     NS_DECL_ISUPPORTS
-    NS_DECL_NSIDOMEVENTLISTENER
+    NS_DECL_NSIDOMEVENTLISTENER153
 
    private:
     SMILTimeValueSpec* mSpec;

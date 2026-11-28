@@ -142,7 +142,7 @@ export class DOMFullscreenParent extends JSWindowActorParent {
         this.waitingForChildExitFullscreen = false;
         this.requestOrigin = this;
         this.addListeners(window);
-        window.windowUtils.remoteFrameFullscreenChanged(
+        window.windowUtils.remoteFrameFullscreenChanged153(
           browser,
           this.fullscreenKeyboardLock == "browser"
         );

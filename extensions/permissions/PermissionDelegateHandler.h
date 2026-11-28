@@ -32,7 +32,7 @@
 #include "nsCOMPtr.h"
 
 class nsIPrincipal;
-class nsIContentPermissionRequest;
+class nsIContentPermissionRequest153;
 
 namespace mozilla {
 namespace dom {
@@ -151,7 +151,7 @@ class PermissionDelegateHandler final : public nsIPermissionDelegateHandler {
    *                will return from this function.
    */
   static nsresult GetDelegatePrincipal(const nsACString& aType,
-                                       nsIContentPermissionRequest* aRequest,
+                                       nsIContentPermissionRequest153* aRequest,
                                        nsIPrincipal** aResult);
 
   /**

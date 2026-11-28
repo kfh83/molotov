@@ -515,7 +515,7 @@ class ChromeActions {
       cancelable: false,
       detail,
     });
-    windowUtils.dispatchEventToChromeOnly(this.domWindow, event);
+    windowUtils.dispatchEventToChromeOnly153(this.domWindow, event);
   }
 
   reportTelemetry(data) {

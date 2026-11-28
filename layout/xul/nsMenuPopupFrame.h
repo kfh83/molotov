@@ -107,7 +107,7 @@ class nsMenuPopupFrame;
 
 // this class is used for dispatching popupshown events asynchronously.
 class nsXULPopupShownEvent final : public mozilla::Runnable,
-                                   public nsIDOMEventListener {
+                                   public nsIDOMEventListener153 {
  public:
   nsXULPopupShownEvent(nsIContent* aPopup, nsPresContext* aPresContext)
       : mozilla::Runnable("nsXULPopupShownEvent"),
@@ -116,7 +116,7 @@ class nsXULPopupShownEvent final : public mozilla::Runnable,
 
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIRUNNABLE
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   void CancelListener();
 

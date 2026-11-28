@@ -146,7 +146,7 @@ constexpr nsLiteralCString kLiteralString_UTF_8 = "UTF-8"_ns;
 #define NS_PROGRESS_EVENT_INTERVAL 50
 #define MAX_SYNC_TIMEOUT_WHEN_UNLOADING 10000 /* 10 secs */
 
-NS_IMPL_ISUPPORTS(nsXHRParseEndListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(nsXHRParseEndListener, nsIDOMEventListener153)
 
 class nsResumeTimeoutsEvent : public Runnable {
  public:
@@ -2664,8 +2664,8 @@ nsresult XMLHttpRequestMainThread::CreateChannel() {
   nsresult rv;
   nsCOMPtr<Document> responsibleDocument = GetDocumentIfCurrent();
   auto contentPolicyType =
-      mFlagSynchronous ? nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC
-                       : nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC;
+      mFlagSynchronous ? nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC
+                       : nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC;
   if (responsibleDocument &&
       responsibleDocument->NodePrincipal() == mPrincipal) {
     rv = NS_NewChannel(getter_AddRefs(mChannel), mRequestURL,

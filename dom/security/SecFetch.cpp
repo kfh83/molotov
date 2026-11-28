@@ -24,35 +24,35 @@ nsCString MapInternalContentPolicyTypeToDest(nsContentPolicyType aType) {
       return "empty"_ns;
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT:
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
-    case nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
-    case nsIContentPolicy::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
+    case nsIContentPolicy153::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
     case nsIContentPolicy::TYPE_SCRIPT:
       return "script"_ns;
-    case nsIContentPolicy::TYPE_JSON:
-    case nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD:
+    case nsIContentPolicy153::TYPE_JSON:
+    case nsIContentPolicy153::TYPE_INTERNAL_JSON_PRELOAD:
       return "json"_ns;
-    case nsIContentPolicy::TYPE_TEXT:
-    case nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD:
+    case nsIContentPolicy153::TYPE_TEXT:
+    case nsIContentPolicy153::TYPE_INTERNAL_TEXT_PRELOAD:
       return "text"_ns;
     case nsIContentPolicy::TYPE_INTERNAL_WORKER:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE:
       return "worker"_ns;
     case nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER:
       return "sharedworker"_ns;
     case nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER:
       return "serviceworker"_ns;
-    case nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET:
       return "audioworklet"_ns;
-    case nsIContentPolicy::TYPE_INTERNAL_PAINTWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_PAINTWORKLET:
       return "paintworklet"_ns;
     case nsIContentPolicy::TYPE_IMAGESET:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_PRELOAD:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON:
-    case nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION:
+    case nsIContentPolicy153::TYPE_INTERNAL_IMAGE_NOTIFICATION:
     case nsIContentPolicy::TYPE_IMAGE:
       return "image"_ns;
     case nsIContentPolicy::TYPE_STYLESHEET:
@@ -74,18 +74,18 @@ nsCString MapInternalContentPolicyTypeToDest(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_PING:
       return "empty"_ns;
     case nsIContentPolicy::TYPE_XMLHTTPREQUEST:
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
       return "empty"_ns;
     case nsIContentPolicy::TYPE_INTERNAL_EVENTSOURCE:
       return "empty"_ns;
     case nsIContentPolicy::TYPE_DTD:
-    case nsIContentPolicy::TYPE_INTERNAL_DTD:
-    case nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
+    case nsIContentPolicy153::TYPE_INTERNAL_DTD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
       return "empty"_ns;
     case nsIContentPolicy::TYPE_FONT:
-    case nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD:
-    case nsIContentPolicy::TYPE_UA_FONT:
+    case nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD:
+    case nsIContentPolicy153::TYPE_UA_FONT:
       return "font"_ns;
     case nsIContentPolicy::TYPE_MEDIA:
       return "empty"_ns;
@@ -104,21 +104,21 @@ nsCString MapInternalContentPolicyTypeToDest(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_BEACON:
       return "empty"_ns;
     case nsIContentPolicy::TYPE_FETCH:
-    case nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD:
       return "empty"_ns;
     case nsIContentPolicy::TYPE_WEB_MANIFEST:
       return "manifest"_ns;
-    case nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD:
+    case nsIContentPolicy153::TYPE_SAVEAS_DOWNLOAD:
       return "empty"_ns;
-    case nsIContentPolicy::TYPE_SPECULATIVE:
+    case nsIContentPolicy153::TYPE_SPECULATIVE:
       return "empty"_ns;
-    case nsIContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA:
+    case nsIContentPolicy153::TYPE_PROXIED_WEBRTC_MEDIA:
       return "empty"_ns;
-    case nsIContentPolicy::TYPE_WEB_IDENTITY:
+    case nsIContentPolicy153::TYPE_WEB_IDENTITY:
       return "webidentity"_ns;
-    case nsIContentPolicy::TYPE_WEB_TRANSPORT:
+    case nsIContentPolicy153::TYPE_WEB_TRANSPORT:
       return "webtransport"_ns;
-    case nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE:
+    case nsIContentPolicy153::TYPE_INTERNAL_EXTERNAL_RESOURCE:
       return "image"_ns;
     case nsIContentPolicy::TYPE_INVALID:
       break;

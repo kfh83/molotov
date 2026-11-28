@@ -164,7 +164,7 @@ async function setupTabsAndOneForForeground(num_tabs) {
 
 function doContentRunNextCollectionTimer() {
   content.windowUtils.pokeGC("PAGE_HIDE");
-  content.windowUtils.runNextCollectorTimer("PAGE_HIDE");
+  content.windowUtils.runNextCollectorTimer153("PAGE_HIDE");
 }
 
 function startNextCollection(

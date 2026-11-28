@@ -62,7 +62,7 @@ class ContentSessionStore {
 #define NS_TABLISTENER_IID \
   {0x14426f68, 0x3948, 0x4c18, {0x9c, 0xf6, 0x20, 0x74, 0x37, 0xcb, 0xb9, 0x87}}
 
-class TabListener : public nsIDOMEventListener,
+class TabListener : public nsIDOMEventListener153,
                     public nsIObserver,
                     public nsIPrivacyTransitionObserver,
                     public nsIWebProgressListener,
@@ -86,9 +86,9 @@ class TabListener : public nsIDOMEventListener,
   void SetOwnerContent(Element* aElement);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(TabListener, nsIDOMEventListener)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(TabListener, nsIDOMEventListener153)
 
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIPRIVACYTRANSITIONOBSERVER
   NS_DECL_NSIWEBPROGRESSLISTENER

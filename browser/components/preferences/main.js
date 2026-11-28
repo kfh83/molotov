@@ -87,7 +87,7 @@ const ICON_URL_APP =
 const APP_ICON_ATTR_NAME = "appHandlerIcon";
 
 const OPEN_EXTERNAL_LINK_NEXT_TO_ACTIVE_TAB_VALUE =
-  Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT;
+  Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_AFTER_CURRENT;
 
 /**
  * @param {Setting} featureSetting

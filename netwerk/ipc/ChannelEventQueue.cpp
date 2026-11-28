@@ -190,7 +190,7 @@ bool ChannelEventQueue::MaybeSuspendIfEventsAreSuppressed() {
   if (!mHasCheckedForAsyncXMLHttpRequest) {
     nsContentPolicyType contentType = loadInfo->InternalContentPolicyType();
     mForAsyncXMLHttpRequest =
-        contentType == nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC;
+        contentType == nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC;
     mHasCheckedForAsyncXMLHttpRequest = true;
 
     if (!mForAsyncXMLHttpRequest) {

@@ -33,3 +33,7 @@ LOCAL_INCLUDES += [
 ]
 
 FINAL_LIBRARY = "xul"
+
+XPCOM_MANIFESTS += [
+    "components.conf",
+]

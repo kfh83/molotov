@@ -136,7 +136,10 @@ export class ContentPrefsChild extends JSProcessActorChild {
 }
 
 export var ContentPrefServiceChild = {
-  QueryInterface: ChromeUtils.generateQI(["nsIContentPrefService2"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIContentPrefService2",
+    "nsIContentPrefService2153",
+  ]),
 
   addObserverForName: (name, observer) => {
     ChromeUtils.domProcessChild
@@ -151,6 +154,7 @@ export var ContentPrefServiceChild = {
 
   getCachedByDomainAndName: NYI,
   getCachedBySubdomainAndName: NYI,
+  getCachedBySubdomainAndName153: NYI,
   getCachedGlobal: NYI,
   extractDomain: NYI,
 };

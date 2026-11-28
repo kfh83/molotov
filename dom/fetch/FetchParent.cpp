@@ -130,7 +130,7 @@ IPCResult FetchParent::RecvFetchOp(FetchOpArgs&& aArgs) {
 
   if (contentHandle &&
       aArgs.request().contentPolicyType() ==
-          nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
+          nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD &&
       !StaticPrefs::dom_fetch_allow_force_allowed_dtd()) {
     return IPC_FAIL(this,
                     "RecvFetchOp FORCE_ALLOWED_DTD not allowed from content");

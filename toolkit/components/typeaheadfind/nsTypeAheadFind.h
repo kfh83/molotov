@@ -62,7 +62,7 @@ class nsTypeAheadFind : public nsITypeAheadFind,
                              bool* aIsStartingLink);
 
   void GetSelection(mozilla::PresShell* aPresShell,
-                    nsISelectionController** aSelCon,
+                    nsISelectionController153** aSelCon,
                     mozilla::dom::Selection** aDomSel);
   bool IsRangeVisible(nsRange* aRange, bool aMustBeVisible,
                       bool aGetTopVisibleLeaf, bool* aUsesIndependentSelection);
@@ -72,7 +72,7 @@ class nsTypeAheadFind : public nsITypeAheadFind,
                      bool aIsFirstVisiblePreferred, bool aDontIterateFrames,
                      uint16_t* aResult);
   nsresult GetSearchContainers(nsISupports* aContainer,
-                               nsISelectionController* aSelectionController,
+                               nsISelectionController153* aSelectionController,
                                bool aIsFirstVisiblePreferred, bool aFindPrev,
                                mozilla::PresShell** aPresShell,
                                nsPresContext** aPresContext);

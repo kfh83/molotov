@@ -1977,7 +1977,7 @@ async function nativeScroll(component, offsetX, offsetY, scrollDelta) {
   await new Promise(resolve => {
     info("waiting for mousemove");
     window.addEventListener("mousemove", resolve, { once: true });
-    utils.sendNativeMouseEvent(
+    utils.sendNativeMouseEvent153(
       x * window.devicePixelRatio,
       y * window.devicePixelRatio,
       utils.NATIVE_MOUSE_MESSAGE_MOVE,
@@ -1991,7 +1991,7 @@ async function nativeScroll(component, offsetX, offsetY, scrollDelta) {
   await new Promise(resolve => {
     info("waiting for wheel");
     window.addEventListener("wheel", resolve, { once: true });
-    utils.sendNativeMouseScrollEvent(
+    utils.sendNativeMouseScrollEvent153(
       x * window.devicePixelRatio,
       y * window.devicePixelRatio,
       // nativeVerticalWheelEventMsg is defined in apz_test_native_event_utils.js

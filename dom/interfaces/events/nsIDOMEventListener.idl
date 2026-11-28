@@ -4,18 +4,40 @@
 
 #include "domstubs.idl"
 
+interface nsIDOMEvent;
+
 webidl Event;
 
 /**
  * The nsIDOMEventListener interface is a callback interface for
  * listening to events in the Document Object Model.
  *
- * For more information on this interface please see
+ * For more information on this interface please see 
  * http://www.w3.org/TR/DOM-Level-2-Events/
  */
 
-[uuid(df31c120-ded6-11d1-bd85-00805f8ae3f4)]
+[scriptable, function, uuid(df31c120-ded6-11d1-bd85-00805f8ae3f4)]
 interface nsIDOMEventListener : nsISupports
+{
+  /**
+   * This method is called whenever an event occurs of the type for which 
+   * the EventListener interface was registered.
+   *
+   * @param   evt The Event contains contextual information about the 
+   *              event. It also contains the stopPropagation and 
+   *              preventDefault methods which are used in determining the 
+   *              event's flow and default action.
+   */
+  void                      handleEvent(in nsIDOMEvent event);
+};
+
+/**
+ * The later (Firefox 153) declaration: the native listener interface the
+ * event listener manager stores. 52 listeners reach it through
+ * mozilla::EventListener52Adapter.
+ */
+[uuid(88a1b57b-a69d-4210-8545-860d267d8b96)]
+interface nsIDOMEventListener153 : nsISupports
 {
   /**
    * This method is called whenever an event occurs of the type for which

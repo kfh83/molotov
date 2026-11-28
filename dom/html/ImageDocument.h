@@ -19,7 +19,7 @@ class HTMLImageElement;
 
 class ImageDocument final : public MediaDocument,
                             public imgINotificationObserver,
-                            public nsIDOMEventListener {
+                            public nsIDOMEventListener153 {
  public:
   ImageDocument();
 
@@ -45,7 +45,7 @@ class ImageDocument final : public MediaDocument,
   NS_DECL_IMGINOTIFICATIONOBSERVER
 
   // nsIDOMEventListener
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   NS_DECL_CYCLE_COLLECTION_CLASS_INHERITED(ImageDocument, MediaDocument)
 

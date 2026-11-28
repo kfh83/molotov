@@ -38,7 +38,7 @@ add_task(async function test_dragging_zoom_handling() {
     tab2.linkedBrowser,
     [],
     () => {
-      return content.window.windowUtils.getResolution();
+      return content.window.windowUtils.getResolution153();
     }
   );
 
@@ -67,7 +67,7 @@ add_task(async function test_dragging_zoom_handling() {
     win1.gBrowser.selectedBrowser,
     [],
     () => {
-      return content.window.windowUtils.getResolution();
+      return content.window.windowUtils.getResolution153();
     }
   );
 
@@ -89,7 +89,7 @@ add_task(async function test_dragging_zoom_handling() {
     win1.gBrowser.selectedBrowser,
     [],
     () => {
-      return content.window.windowUtils.getResolution();
+      return content.window.windowUtils.getResolution153();
     }
   );
 

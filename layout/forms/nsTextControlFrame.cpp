@@ -275,7 +275,7 @@ void nsTextControlFrame::HandleReadonlyOrDisabledChange() {
   if (!editor) {
     return;
   }
-  nsISelectionController* const selCon = el->GetSelectionController();
+  nsISelectionController153* const selCon = el->GetSelectionController();
   if (!selCon) {
     return;
   }

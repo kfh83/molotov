@@ -367,7 +367,7 @@ static_assert(
         nsIContentPolicy::TYPE_INTERNAL_AUDIO == 30 &&
         nsIContentPolicy::TYPE_INTERNAL_VIDEO == 31 &&
         nsIContentPolicy::TYPE_INTERNAL_TRACK == 32 &&
-        nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC == 33 &&
+        nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC == 33 &&
         nsIContentPolicy::TYPE_INTERNAL_EVENTSOURCE == 34 &&
         nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER == 35 &&
         nsIContentPolicy::TYPE_INTERNAL_SCRIPT_PRELOAD == 36 &&
@@ -376,30 +376,30 @@ static_assert(
         nsIContentPolicy::TYPE_INTERNAL_STYLESHEET == 39 &&
         nsIContentPolicy::TYPE_INTERNAL_STYLESHEET_PRELOAD == 40 &&
         nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON == 41 &&
-        nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS == 42 &&
-        nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD == 43 &&
-        nsIContentPolicy::TYPE_SPECULATIVE == 44 &&
-        nsIContentPolicy::TYPE_INTERNAL_MODULE == 45 &&
-        nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD == 46 &&
-        nsIContentPolicy::TYPE_INTERNAL_DTD == 47 &&
-        nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD == 48 &&
-        nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET == 49 &&
-        nsIContentPolicy::TYPE_INTERNAL_PAINTWORKLET == 50 &&
-        nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD == 51 &&
-        nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT == 52 &&
-        nsIContentPolicy::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT == 53 &&
-        nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD == 54 &&
-        nsIContentPolicy::TYPE_UA_FONT == 55 &&
-        nsIContentPolicy::TYPE_WEB_IDENTITY == 57 &&
-        nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE == 58 &&
-        nsIContentPolicy::TYPE_WEB_TRANSPORT == 59 &&
-        nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC == 60 &&
-        nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE == 61 &&
-        nsIContentPolicy::TYPE_JSON == 62 &&
-        nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD == 63 &&
-        nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION == 64 &&
-        nsIContentPolicy::TYPE_TEXT == 65 &&
-        nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD == 66,
+        nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS == 42 &&
+        nsIContentPolicy153::TYPE_SAVEAS_DOWNLOAD == 43 &&
+        nsIContentPolicy153::TYPE_SPECULATIVE == 44 &&
+        nsIContentPolicy153::TYPE_INTERNAL_MODULE == 45 &&
+        nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD == 46 &&
+        nsIContentPolicy153::TYPE_INTERNAL_DTD == 47 &&
+        nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD == 48 &&
+        nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET == 49 &&
+        nsIContentPolicy153::TYPE_INTERNAL_PAINTWORKLET == 50 &&
+        nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD == 51 &&
+        nsIContentPolicy153::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT == 52 &&
+        nsIContentPolicy153::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT == 53 &&
+        nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD == 54 &&
+        nsIContentPolicy153::TYPE_UA_FONT == 55 &&
+        nsIContentPolicy153::TYPE_WEB_IDENTITY == 57 &&
+        nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE == 58 &&
+        nsIContentPolicy153::TYPE_WEB_TRANSPORT == 59 &&
+        nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC == 60 &&
+        nsIContentPolicy153::TYPE_INTERNAL_EXTERNAL_RESOURCE == 61 &&
+        nsIContentPolicy153::TYPE_JSON == 62 &&
+        nsIContentPolicy153::TYPE_INTERNAL_JSON_PRELOAD == 63 &&
+        nsIContentPolicy153::TYPE_INTERNAL_IMAGE_NOTIFICATION == 64 &&
+        nsIContentPolicy153::TYPE_TEXT == 65 &&
+        nsIContentPolicy153::TYPE_INTERNAL_TEXT_PRELOAD == 66,
     "nsContentPolicyType values are as expected");
 
 namespace {

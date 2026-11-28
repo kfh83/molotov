@@ -22,7 +22,7 @@ class nsIContent;
 class nsIDocumentEncoder;
 class nsIOutputStream;
 class nsIPrincipal;
-class nsISelectionController;
+class nsISelectionController153;
 class nsITransferable;
 
 namespace mozilla {
@@ -71,7 +71,7 @@ class TextEditor final : public EditorBase,
    */
   MOZ_CAN_RUN_SCRIPT_BOUNDARY nsresult
   Init(Document& aDocument, Element& aAnonymousDivElement,
-       nsISelectionController& aSelectionController, uint32_t aFlags,
+       nsISelectionController153& aSelectionController, uint32_t aFlags,
        UniquePtr<PasswordMaskData>&& aPasswordMaskData);
 
   /**

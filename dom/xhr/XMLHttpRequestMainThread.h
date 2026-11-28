@@ -853,7 +853,7 @@ class XMLHttpRequestDoneNotifier : public Runnable {
   RefPtr<XMLHttpRequestMainThread> mXHR;
 };
 
-class nsXHRParseEndListener : public nsIDOMEventListener {
+class nsXHRParseEndListener : public nsIDOMEventListener153 {
  public:
   NS_DECL_ISUPPORTS
   NS_IMETHOD HandleEvent(Event* event) override {

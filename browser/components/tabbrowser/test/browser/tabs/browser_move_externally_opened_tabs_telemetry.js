@@ -15,11 +15,11 @@ let resetTelemetry = async () => {
  */
 async function openExternalLink() {
   const tabOpen = BrowserTestUtils.waitForEvent(window, "TabOpen");
-  window.browserDOMWindow.openURI(
+  window.browserDOMWindow.openURI153(
     Services.io.newURI("data:text/plain,external%20URL"),
     null,
-    Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW,
-    Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+    Ci.nsIBrowserDOMWindow153.OPEN_DEFAULTWINDOW,
+    Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL,
     Services.scriptSecurityManager.createNullPrincipal({})
   );
   return (await tabOpen).target;
@@ -117,7 +117,7 @@ add_task(async function test_move_exterally_opened_link_next_to_active_tab() {
     set: [
       [
         "browser.link.open_newwindow.override.external",
-        Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT,
+        Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_AFTER_CURRENT,
       ],
     ],
   });

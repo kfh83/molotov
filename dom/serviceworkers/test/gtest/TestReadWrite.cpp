@@ -235,7 +235,7 @@ TEST(ServiceWorkerRegistrar, TestReadData)
   buffer.AppendLiteral("https://scope_0.org\ncurrentWorkerURL 0\n");
   buffer.Append(SERVICEWORKERREGISTRAR_TRUE "\n");
   buffer.AppendLiteral("cacheName 0\n");
-  buffer.AppendInt(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  buffer.AppendInt(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
                    16);
   buffer.AppendLiteral("\n");
   buffer.AppendInt(0);
@@ -263,7 +263,7 @@ TEST(ServiceWorkerRegistrar, TestReadData)
   buffer.AppendLiteral("https://scope_1.org\ncurrentWorkerURL 1\n");
   buffer.Append(SERVICEWORKERREGISTRAR_FALSE "\n");
   buffer.AppendLiteral("cacheName 1\n");
-  buffer.AppendInt(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL, 16);
+  buffer.AppendInt(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL, 16);
   buffer.AppendLiteral("\n");
   PRTime ts = PR_Now();
   buffer.AppendInt(ts);
@@ -316,7 +316,7 @@ TEST(ServiceWorkerRegistrar, TestReadData)
   ASSERT_TRUE(data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -343,7 +343,7 @@ TEST(ServiceWorkerRegistrar, TestReadData)
   ASSERT_FALSE(data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)ts, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)ts, data[1].mRegistration.currentWorkerActivatedTime());
@@ -385,7 +385,7 @@ TEST(ServiceWorkerRegistrar, TestWriteData)
     reg.currentWorkerHandlesFetch() = true;
     reg.cacheName() = u"cacheName write 0"_ns;
     reg.updateViaCache() =
-        nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+        nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
     reg.currentWorkerInstalledTime() = PR_Now();
     reg.currentWorkerActivatedTime() = PR_Now();
@@ -434,7 +434,7 @@ TEST(ServiceWorkerRegistrar, TestWriteData)
   ASSERT_STREQ("cacheName write 0",
                NS_ConvertUTF16toUTF8(data.mRegistration.cacheName()).get());
 
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data.mRegistration.updateViaCache());
 
   ASSERT_NE((int64_t)0, data.mRegistration.currentWorkerInstalledTime());
@@ -489,7 +489,7 @@ TEST(ServiceWorkerRegistrar, TestVersion2Migration)
   ASSERT_EQ(true, data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("activeCache 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -512,7 +512,7 @@ TEST(ServiceWorkerRegistrar, TestVersion2Migration)
   ASSERT_EQ(true, data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("activeCache 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerActivatedTime());
@@ -564,7 +564,7 @@ TEST(ServiceWorkerRegistrar, TestVersion3Migration)
   ASSERT_EQ(true, data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -587,7 +587,7 @@ TEST(ServiceWorkerRegistrar, TestVersion3Migration)
   ASSERT_EQ(true, data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerActivatedTime());
@@ -640,7 +640,7 @@ TEST(ServiceWorkerRegistrar, TestVersion4Migration)
   ASSERT_EQ(true, data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -664,7 +664,7 @@ TEST(ServiceWorkerRegistrar, TestVersion4Migration)
   ASSERT_EQ(true, data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerActivatedTime());
@@ -718,7 +718,7 @@ TEST(ServiceWorkerRegistrar, TestVersion5Migration)
   ASSERT_TRUE(data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -741,7 +741,7 @@ TEST(ServiceWorkerRegistrar, TestVersion5Migration)
   ASSERT_FALSE(data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerActivatedTime());
@@ -799,7 +799,7 @@ TEST(ServiceWorkerRegistrar, TestVersion6Migration)
   ASSERT_TRUE(data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -822,7 +822,7 @@ TEST(ServiceWorkerRegistrar, TestVersion6Migration)
   ASSERT_FALSE(data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerActivatedTime());
@@ -893,7 +893,7 @@ TEST(ServiceWorkerRegistrar, TestVersion7Migration)
   ASSERT_TRUE(data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -916,7 +916,7 @@ TEST(ServiceWorkerRegistrar, TestVersion7Migration)
   ASSERT_FALSE(data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)ts, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)ts, data[1].mRegistration.currentWorkerActivatedTime());
@@ -985,7 +985,7 @@ TEST(ServiceWorkerRegistrar, TestDedupeRead)
   ASSERT_EQ(true, data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 0",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -1008,7 +1008,7 @@ TEST(ServiceWorkerRegistrar, TestDedupeRead)
   ASSERT_EQ(true, data[1].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName 1",
                NS_ConvertUTF16toUTF8(data[1].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[1].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[1].mRegistration.currentWorkerActivatedTime());
@@ -1030,7 +1030,7 @@ TEST(ServiceWorkerRegistrar, TestDedupeWrite)
       reg.cacheName() =
           NS_ConvertUTF8toUTF16(nsPrintfCString("cacheName write %d", i));
       reg.updateViaCache() =
-          nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+          nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
       nsAutoCString spec;
       spec.AppendPrintf("spec write dedupe/%d", i);
@@ -1076,7 +1076,7 @@ TEST(ServiceWorkerRegistrar, TestDedupeWrite)
   ASSERT_EQ(true, data[0].mRegistration.currentWorkerHandlesFetch());
   ASSERT_STREQ("cacheName write 1",
                NS_ConvertUTF16toUTF8(data[0].mRegistration.cacheName()).get());
-  ASSERT_EQ(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  ASSERT_EQ(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
             data[0].mRegistration.updateViaCache());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerInstalledTime());
   ASSERT_EQ((int64_t)0, data[0].mRegistration.currentWorkerActivatedTime());
@@ -1093,7 +1093,7 @@ TEST(ServiceWorkerRegistrar, TestLoadHandler)
   buffer.AppendLiteral("https://scope_0.org\ncurrentWorkerURL 0\n");
   buffer.Append(SERVICEWORKERREGISTRAR_TRUE "\n");
   buffer.AppendLiteral("cacheName 0\n");
-  buffer.AppendInt(nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
+  buffer.AppendInt(nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
                    16);
   buffer.AppendLiteral("\n");
   buffer.AppendInt(0);

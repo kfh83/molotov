@@ -51,7 +51,7 @@ class nsIBaseWindow;
 class nsIContent;
 class nsICSSDeclaration;
 class nsIDocShellTreeOwner;
-class nsIDOMWindowUtils;
+class nsIDOMWindowUtils153;
 class nsIControllers;
 class nsIPrintSettings;
 class nsIScriptContext;
@@ -626,13 +626,13 @@ class nsGlobalWindowOuter final : public mozilla::dom::EventTarget,
 
   // ChromeWindow bits.  Do NOT call these unless your window is in
   // fact chrome.
-  nsIBrowserDOMWindow* GetBrowserDOMWindow();
-  void SetBrowserDOMWindowOuter(nsIBrowserDOMWindow* aBrowserWindow);
+  nsIBrowserDOMWindow153* GetBrowserDOMWindow();
+  void SetBrowserDOMWindowOuter(nsIBrowserDOMWindow153* aBrowserWindow);
   void SetCursorOuter(const nsACString& aCursor, mozilla::ErrorResult& aError);
 
   already_AddRefed<nsWindowRoot> GetWindowRootOuter();
 
-  nsIDOMWindowUtils* WindowUtils();
+  nsIDOMWindowUtils153* WindowUtils();
 
   virtual bool IsInSyncOperation() override;
 
@@ -1075,7 +1075,7 @@ class nsGlobalWindowOuter final : public mozilla::dom::EventTarget,
   // Members in the mChromeFields member should only be used in chrome windows.
   // All accesses to this field should be guarded by a check of mIsChrome.
   struct ChromeFields {
-    nsCOMPtr<nsIBrowserDOMWindow> mBrowserDOMWindow;
+    nsCOMPtr<nsIBrowserDOMWindow153> mBrowserDOMWindow;
     // A weak pointer to the PresShell that we are doing fullscreen for.
     // The pointer being set indicates we've set the IsInFullscreenChange
     // flag on this pres shell.

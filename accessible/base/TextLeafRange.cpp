@@ -2518,8 +2518,8 @@ bool TextLeafRange::SetSelection(int32_t aSelectionNum, bool aSetFocus) const {
       nsCOMPtr<nsPIDOMWindowOuter> window = domDoc->GetWindow();
       RefPtr<dom::Element> result;
       DOMFocusManager->MoveFocus(
-          window, nullptr, nsIFocusManager::MOVEFOCUS_CARET,
-          nsIFocusManager::FLAG_BYMOVEFOCUS, getter_AddRefs(result));
+          window, nullptr, nsIFocusManager153::MOVEFOCUS_CARET,
+          nsIFocusManager153::FLAG_BYMOVEFOCUS, getter_AddRefs(result));
     }
   }
   return true;

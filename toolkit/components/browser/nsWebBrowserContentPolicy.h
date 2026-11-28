@@ -14,7 +14,7 @@
 #define NS_WEBBROWSERCONTENTPOLICY_CONTRACTID \
   "@mozilla.org/embedding/browser/content-policy;1"
 
-class nsWebBrowserContentPolicy : public nsIContentPolicy {
+class nsWebBrowserContentPolicy : public nsIContentPolicy, public nsIContentPolicy153 {
  protected:
   virtual ~nsWebBrowserContentPolicy();
 
@@ -23,6 +23,7 @@ class nsWebBrowserContentPolicy : public nsIContentPolicy {
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTENTPOLICY
+  NS_DECL_NSICONTENTPOLICY153
 };
 
 #endif  // TOOLKIT_COMPONENTS_BROWSER_NSWEBBROWSERCONTENTPOLICY_H_

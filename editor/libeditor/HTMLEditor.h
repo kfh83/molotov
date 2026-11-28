@@ -123,7 +123,7 @@ class HTMLEditor final : public EditorBase,
   NS_DECL_NSITABLEEDITOR
 
   // nsISelectionListener overrides
-  NS_DECL_NSISELECTIONLISTENER
+  NS_DECL_NSISELECTIONLISTENER153
 
   /**
    * @param aDocument   The document whose content will be editable.
@@ -4294,7 +4294,7 @@ class HTMLEditor final : public EditorBase,
                                                      bool aSelected);
 
   void RemoveListenerAndDeleteRef(const nsAString& aEvent,
-                                  nsIDOMEventListener* aListener,
+                                  nsIDOMEventListener153* aListener,
                                   bool aUseCapture, ManualNACPtr aElement,
                                   PresShell* aPresShell);
   void DeleteRefToAnonymousNode(ManualNACPtr aContent, PresShell* aPresShell);

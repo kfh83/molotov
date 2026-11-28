@@ -104,13 +104,13 @@ async function recordReflows(testPromise, win = window) {
       dirtyFrame(win);
     }
   };
-  Services.els.addListenerForAllEvents(win, dirtyFrameFn, true);
+  Services.els.addListenerForAllEvents153(win, dirtyFrameFn, true);
 
   try {
     dirtyFrame(win);
     await testPromise;
   } finally {
-    Services.els.removeListenerForAllEvents(win, dirtyFrameFn, true);
+    Services.els.removeListenerForAllEvents153(win, dirtyFrameFn, true);
     docShell.removeWeakReflowObserver(observer);
   }
 

@@ -312,7 +312,7 @@ function onConsoleMessage(subject) {
 }
 
 const ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-  Ci.nsIConsoleAPIStorage
+  Ci.nsIConsoleAPIStorage153
 );
 
 ConsoleAPIStorage.addLogEventListener(
@@ -2088,7 +2088,7 @@ function waitForPresShell(context) {
     const winUtils = SpecialPowers.getDOMWindowUtils(content);
     await ContentTaskUtils.waitForCondition(() => {
       try {
-        return !!winUtils.getPresShellId();
+        return !!winUtils.getPresShellId153();
       } catch (e) {
         return false;
       }

@@ -412,7 +412,7 @@ nsresult DragDataProducer::Produce(DataTransfer* aDataTransfer, bool* aCanDrag,
   RefPtr<TextControlElement> textControlElement =
       TextControlElement::GetTextControlElementFromEditingHost(editingElement);
   if (textControlElement) {
-    nsISelectionController* selcon =
+    nsISelectionController153* selcon =
         textControlElement->GetSelectionController();
     if (selcon) {
       selection =

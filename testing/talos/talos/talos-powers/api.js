@@ -387,7 +387,7 @@ TalosPowersService.prototype = {
 
     // arg: handle from startFrameTimeRecording. return: array with composition intervals
     stopFrameTimeRecording(arg, callback, win) {
-      var rv = win.windowUtils.stopFrameTimeRecording(arg);
+      var rv = win.windowUtils.stopFrameTimeRecording153(arg);
       callback(rv);
     },
 

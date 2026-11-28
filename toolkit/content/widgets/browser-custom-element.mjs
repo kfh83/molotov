@@ -153,7 +153,7 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
         }
 
         let linkHandler = Services.droppedLinkHandler;
-        if (linkHandler.canDropLink(event, false)) {
+        if (linkHandler.canDropLink153(event, false)) {
           event.preventDefault();
         }
       },
@@ -240,12 +240,12 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
 
         let linkHandler = Services.droppedLinkHandler;
         try {
-          if (!linkHandler.canDropLink(event, false)) {
+          if (!linkHandler.canDropLink153(event, false)) {
             return;
           }
 
           // Pass true to prevent the dropping of javascript:/data: URIs
-          var links = linkHandler.dropLinks(event, true);
+          var links = linkHandler.dropLinks153(event, true);
         } catch (ex) {
           return;
         }
@@ -1588,6 +1588,16 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
     }
   }
 
+  // nsIBrowser (Firefox 52): the browser whose content parent new tab
+  // parents of this browser should share, if any.
+  get relatedBrowser() {
+    return this._relatedBrowser || null;
+  }
+
+  set relatedBrowser(val) {
+    this._relatedBrowser = val;
+  }
+
   closeBrowser() {
     // The request comes from a XPCOM component, we'd want to redirect
     // the request to tabbrowser.
@@ -1870,7 +1880,13 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
     }
   }
 
-  dropLinks(aLinks, aTriggeringPrincipal) {
+  // nsIBrowser (Firefox 52): links come as a flat url/name/type array with
+  // its length; content dropped them, so content's principal triggers them.
+  dropLinks(aLinksCount, aLinks) {
+    return this.dropLinks153(aLinks.slice(0, aLinksCount), this.contentPrincipal);
+  }
+
+  dropLinks153(aLinks, aTriggeringPrincipal) {
     if (!this.droppedLinkHandler) {
       return false;
     }
@@ -2028,5 +2044,8 @@ export class MozBrowser extends MozElements.MozElementMixin(XULFrameElement) {
   }
 }
 
-MozXULElement.implementCustomInterface(MozBrowser, [Ci.nsIBrowser]);
+MozXULElement.implementCustomInterface(MozBrowser, [
+  Ci.nsIBrowser,
+  Ci.nsIBrowser153,
+]);
 customElements.define("browser", MozBrowser);

@@ -1774,24 +1774,24 @@ nsresult nsFrameSelection::ScrollSelectionIntoView(SelectionType aSelectionType,
   }
 
   const auto vScroll = [&]() -> WhereToScroll {
-    if (aFlags & nsISelectionController::SCROLL_VERTICAL_START) {
+    if (aFlags & nsISelectionController153::SCROLL_VERTICAL_START) {
       return WhereToScroll::Start;
     }
-    if (aFlags & nsISelectionController::SCROLL_VERTICAL_END) {
+    if (aFlags & nsISelectionController153::SCROLL_VERTICAL_END) {
       return WhereToScroll::End;
     }
-    if (aFlags & nsISelectionController::SCROLL_VERTICAL_CENTER) {
+    if (aFlags & nsISelectionController153::SCROLL_VERTICAL_CENTER) {
       return WhereToScroll::Center;
     }
     return WhereToScroll::Nearest;
   }();
 
-  auto mode = aFlags & nsISelectionController::SCROLL_SYNCHRONOUS
+  auto mode = aFlags & nsISelectionController153::SCROLL_SYNCHRONOUS
                   ? SelectionScrollMode::SyncFlush
                   : SelectionScrollMode::Async;
 
   auto scrollFlags = ScrollFlags::None;
-  if (aFlags & nsISelectionController::SCROLL_OVERFLOW_HIDDEN) {
+  if (aFlags & nsISelectionController153::SCROLL_OVERFLOW_HIDDEN) {
     scrollFlags |= ScrollFlags::ScrollOverflowHidden;
   }
 
@@ -2021,7 +2021,7 @@ nsresult nsFrameSelection::PageMove(bool aForward, bool aExtend,
   }
   return ScrollSelectionIntoView(SelectionType::eNormal,
                                  nsISelectionController::SELECTION_FOCUS_REGION,
-                                 nsISelectionController::SCROLL_SYNCHRONOUS);
+                                 nsISelectionController153::SCROLL_SYNCHRONOUS);
 }
 
 nsresult nsFrameSelection::PhysicalMove(int16_t aDirection, int16_t aAmount,
@@ -2169,6 +2169,45 @@ nsresult nsFrameSelection::IntraLineMove(bool aForward, bool aExtend) {
 nsresult nsFrameSelection::ParagraphMove(bool aForward, bool aExtend) {
   return MoveCaret(aForward ? eDirNext : eDirPrevious, ExtendSelection(aExtend),
                    eSelectParagraph, eLogical);
+}
+
+nsresult nsFrameSelection::CharacterExtendForDelete() {
+  return MoveCaret(eDirNext, ExtendSelection::Yes, eSelectCluster, eLogical);
+}
+
+nsresult nsFrameSelection::CharacterExtendForBackspace() {
+  return MoveCaret(eDirPrevious, ExtendSelection::Yes, eSelectCharacter,
+                   eLogical);
+}
+
+nsresult nsFrameSelection::WordExtendForDelete(bool aForward) {
+  return MoveCaret(aForward ? eDirNext : eDirPrevious, ExtendSelection::Yes,
+                   eSelectWord, eLogical);
+}
+
+nsresult nsFrameSelection::SelectAll() {
+  nsCOMPtr<nsIContent> rootContent =
+      GetAncestorLimiterOrIndependentSelectionRootElement();
+  if (!rootContent) {
+    if (!mPresShell) {
+      return NS_ERROR_FAILURE;
+    }
+    Document* doc = mPresShell->GetDocument();
+    if (!doc) {
+      return NS_ERROR_FAILURE;
+    }
+    rootContent = doc->GetRootElement();
+    if (!rootContent) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  const RefPtr<Selection> selection = GetSelection(SelectionType::eNormal);
+  if (!selection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  ErrorResult rv;
+  selection->SelectAllChildren(*rootContent, rv);
+  return rv.StealNSResult();
 }
 
 // static
@@ -3377,7 +3416,7 @@ void AutoCopyListener::OnSelectionChange(Document* aDocument,
   // For now, we should prevent any updates caused by a call of Selection API.
   // We should allow this in some cases later, though. See the valid usage in
   // bug 1567160.
-  if (aReason & nsISelectionListener::JS_REASON) {
+  if (aReason & nsISelectionListener153::JS_REASON) {
     return;
   }
 

@@ -7,6 +7,7 @@
 
 #include "mozilla/dom/ipc/StructuredCloneData.h"
 #include "nsIStructuredCloneContainer.h"
+#include "nsIStructuredCloneContainer153.h"
 #include "nsISupports.h"
 
 #define NS_STRUCTUREDCLONECONTAINER_CONTRACTID \
@@ -18,8 +19,11 @@
    0x46f0,                                    \
    {0xb8, 0x5f, 0x13, 0xce, 0xd8, 0x89, 0xee, 0xec}}
 
+// The 52 interface's members are a superset of the 153 twin's with the same
+// signatures, so NS_DECL_NSISTRUCTUREDCLONECONTAINER serves both vtables.
 class nsStructuredCloneContainer final
     : public nsIStructuredCloneContainer,
+      public nsIStructuredCloneContainer153,
       public mozilla::dom::ipc::StructuredCloneData {
  public:
   nsStructuredCloneContainer();

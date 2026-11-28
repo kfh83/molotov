@@ -206,13 +206,13 @@ function test_needsFlushWithThrottledAnimations() {
 
     // FIXME! Bug 1442861: We should make sure needsFlush() returns true
     // before flusing layout.
-    //ok(utils.needsFlush(SpecialPowers.Ci.nsIDOMWindowUtils.FLUSH_STYLE),
+    //ok(utils.needsFlush(SpecialPowers.Ci.nsIDOMWindowUtils153.FLUSH_STYLE),
     //   "needsFlush should return true if there is an animation on the compositor");
 
     // Flush layout.
     document.documentElement.getBoundingClientRect();
 
-    ok(!utils.needsFlush(SpecialPowers.Ci.nsIDOMWindowUtils.FLUSH_STYLE),
+    ok(!utils.needsFlush(SpecialPowers.Ci.nsIDOMWindowUtils153.FLUSH_STYLE),
         "needsFlush should return false after flushing layout");
 
     div.remove();

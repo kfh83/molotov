@@ -35,6 +35,8 @@ class ChromeMessageBroadcaster final : public MessageBroadcaster {
   void RemoveDelayedFrameScript(const nsAString& aURL) {
     RemoveDelayedScript(aURL);
   }
+  using nsFrameMessageManager::GetDelayedFrameScripts;
+  using nsFrameMessageManager::LoadFrameScript;
   void GetDelayedFrameScripts(JSContext* aCx,
                               nsTArray<nsTArray<JS::Value>>& aScripts,
                               mozilla::ErrorResult& aError) {

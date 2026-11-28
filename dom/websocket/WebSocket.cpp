@@ -407,7 +407,7 @@ void WebSocketImpl::PrintErrorOnConsole(const char* aBundleURI,
       do_GetService(NS_CONSOLESERVICE_CONTRACTID, &rv));
   NS_ENSURE_SUCCESS_VOID(rv);
 
-  nsCOMPtr<nsIScriptError> errorObject(
+  nsCOMPtr<nsIScriptError153> errorObject(
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID, &rv));
   NS_ENSURE_SUCCESS_VOID(rv);
 

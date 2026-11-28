@@ -159,6 +159,9 @@
 #include "nsHashKeys.h"
 #include "nsIBaseWindow.h"
 #include "nsIContent.h"
+#include "nsIDOMNode.h"
+#include "nsISelection.h"
+#include "nsTextFrame.h"
 #include "nsIDOMXULMenuListElement.h"
 #include "nsIDOMXULMultSelectCntrlEl.h"
 #include "nsIDOMXULSelectCntrlItemEl.h"
@@ -750,7 +753,9 @@ NS_INTERFACE_TABLE_HEAD(PresShell)
     NS_INTERFACE_TABLE_ENTRY(PresShell, PresShell)
     NS_INTERFACE_TABLE_ENTRY(PresShell, nsIDocumentObserver)
     NS_INTERFACE_TABLE_ENTRY(PresShell, nsISelectionController)
-    NS_INTERFACE_TABLE_ENTRY(PresShell, nsISelectionDisplay)
+    NS_INTERFACE_TABLE_ENTRY(PresShell, nsISelectionController153)
+    NS_INTERFACE_TABLE_ENTRY_AMBIGUOUS(PresShell, nsISelectionDisplay,
+                                       nsISelectionController)
     NS_INTERFACE_TABLE_ENTRY(PresShell, nsIObserver)
     NS_INTERFACE_TABLE_ENTRY(PresShell, nsISupportsWeakReference)
     NS_INTERFACE_TABLE_ENTRY(PresShell, nsIMutationObserver)
@@ -1573,7 +1578,7 @@ PresShell::ScrollSelectionIntoView(RawSelectionType aRawSelectionType,
 }
 
 NS_IMETHODIMP
-PresShell::RepaintSelection(RawSelectionType aRawSelectionType) {
+PresShell::RepaintSelection153(RawSelectionType aRawSelectionType) {
   if (!mSelection) {
     return NS_ERROR_NULL_POINTER;
   }
@@ -1584,6 +1589,123 @@ PresShell::RepaintSelection(RawSelectionType aRawSelectionType) {
 
   RefPtr<nsFrameSelection> frameSelection = mSelection;
   return frameSelection->RepaintSelection(ToSelectionType(aRawSelectionType));
+}
+
+NS_IMETHODIMP
+PresShell::GetSelection(RawSelectionType aRawSelectionType52,
+                        nsISelection** aSelection) {
+  if (!aSelection || !mSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+
+  RefPtr<Selection> selection =
+      mSelection->GetSelection(ToSelectionTypeFrom52(aRawSelectionType52));
+  if (!selection) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  nsCOMPtr<nsISelection> result =
+      do_QueryInterface(static_cast<nsISupports*>(selection));
+  result.forget(aSelection);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PresShell::ScrollSelectionIntoView(RawSelectionType aRawSelectionType52,
+                                   SelectionRegion aRegion, int16_t aFlags52) {
+  if (!mSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+
+  RefPtr<nsFrameSelection> frameSelection = mSelection;
+  return frameSelection->ScrollSelectionIntoView(
+      ToSelectionTypeFrom52(aRawSelectionType52), aRegion,
+      ToControllerScrollFlagsFrom52(aFlags52));
+}
+
+NS_IMETHODIMP
+PresShell::RepaintSelection(RawSelectionType aRawSelectionType52) {
+  if (!mSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+
+  if (MOZ_UNLIKELY(mIsDestroying)) {
+    return NS_OK;
+  }
+
+  RefPtr<nsFrameSelection> frameSelection = mSelection;
+  return frameSelection->RepaintSelection(
+      ToSelectionTypeFrom52(aRawSelectionType52));
+}
+
+NS_IMETHODIMP
+PresShell::CharacterExtendForDelete() {
+  RefPtr<nsFrameSelection> frameSelection = mSelection;
+  return frameSelection->CharacterExtendForDelete();
+}
+
+NS_IMETHODIMP
+PresShell::CharacterExtendForBackspace() {
+  RefPtr<nsFrameSelection> frameSelection = mSelection;
+  return frameSelection->CharacterExtendForBackspace();
+}
+
+NS_IMETHODIMP
+PresShell::WordExtendForDelete(bool aForward) {
+  RefPtr<nsFrameSelection> frameSelection = mSelection;
+  return frameSelection->WordExtendForDelete(aForward);
+}
+
+NS_IMETHODIMP
+PresShell::SelectAll() {
+  RefPtr<nsFrameSelection> frameSelection = mSelection;
+  return frameSelection->SelectAll();
+}
+
+// Firefox 52's frame visibility check: text in the range is visible if one of
+// the text frames mapping the node has a selectable character.
+static void DoCheckVisibility(nsIContent* aNode, bool* aRetval) {
+  nsIFrame* frame = aNode->GetPrimaryFrame();
+  if (!frame || !frame->IsTextFrame()) {
+    // No (text) frame to look at so it must not be visible.
+    return;
+  }
+  for (nsTextFrame* f = static_cast<nsTextFrame*>(frame); f;
+       f = f->GetNextContinuation()) {
+    int32_t dummyOffset = 0;
+    if (f->PeekOffsetNoAmount(true, &dummyOffset) == nsIFrame::FOUND) {
+      *aRetval = true;
+      return;
+    }
+  }
+}
+
+NS_IMETHODIMP
+PresShell::CheckVisibility(nsIDOMNode* aNode, int16_t aStartOffset,
+                           int16_t aEndOffset, bool* aRetval) {
+  if (!aNode || aStartOffset > aEndOffset || !aRetval || aStartOffset < 0 ||
+      aEndOffset < 0) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  *aRetval = false;
+  nsCOMPtr<nsIContent> content = do_QueryInterface(aNode);
+  if (!content) {
+    return NS_ERROR_FAILURE;
+  }
+  DoCheckVisibility(content, aRetval);
+  return NS_OK;
+}
+
+nsresult PresShell::CheckVisibilityContent(nsIContent* aNode,
+                                           int16_t aStartOffset,
+                                           int16_t aEndOffset, bool* aRetval) {
+  if (!aNode || aStartOffset > aEndOffset || !aRetval || aStartOffset < 0 ||
+      aEndOffset < 0) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  *aRetval = false;
+  DoCheckVisibility(aNode, aRetval);
+  return NS_OK;
 }
 
 void PresShell::RepaintPseudoElementStyledSelections() {
@@ -10116,9 +10238,9 @@ bool PresShell::EventHandler::PrepareToUseCaretPosition(
   // the correct menu at a weird place than the wrong menu.
   // After ScrollSelectionIntoView(), the pending notifications might be
   // flushed and PresShell/PresContext/Frames may be dead. See bug 418470.
-  const nsCOMPtr<nsISelectionController> selCon =
+  const nsCOMPtr<nsISelectionController153> selCon =
       frame ? frame->GetSelectionController()
-            : static_cast<nsISelectionController*>(mPresShell);
+            : static_cast<nsISelectionController153*>(mPresShell);
   if (selCon) {
     rv = selCon->ScrollSelectionIntoView(
         SelectionType::eNormal, nsISelectionController::SELECTION_FOCUS_REGION,

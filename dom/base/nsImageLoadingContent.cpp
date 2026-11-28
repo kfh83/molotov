@@ -410,10 +410,62 @@ nsIFrame* nsImageLoadingContent::GetOurPrimaryImageFrame() {
  * nsIImageLoadingContent impl
  */
 
-void nsImageLoadingContent::SetLoadingEnabled(bool aLoadingEnabled) {
+void nsImageLoadingContent::SetLoadingEnabled153(bool aLoadingEnabled) {
   if (nsContentUtils::GetImgLoaderForChannel(nullptr, nullptr)) {
     mLoadingEnabled = aLoadingEnabled;
   }
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::GetLoadingEnabled(bool* aLoadingEnabled) {
+  *aLoadingEnabled = mLoadingEnabled;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::SetLoadingEnabled(bool aLoadingEnabled) {
+  SetLoadingEnabled153(aLoadingEnabled);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::GetImageBlockingStatus(int16_t* aStatus) {
+  // Firefox 153 no longer records the content policy decision of the current
+  // load; a blocked load leaves no current request, which 52 reported with the
+  // REJECT_* status.
+  *aStatus = nsIContentPolicy::ACCEPT;
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(bool)
+nsImageLoadingContent::CurrentRequestHasSize() {
+  return HaveSize(mCurrentRequest);
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::ForceReload(bool aNotify, uint8_t aArgc) {
+  ErrorResult rv;
+  ForceReload(aArgc ? aNotify : true, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::ForceImageState(bool aForce, uint64_t aState) {
+  // Firefox 52's test hook forced the EventStates bits returned by
+  // ImageState(); 153's ElementState bits differ and the hook is gone.
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::GetNaturalWidth(uint32_t* aNaturalWidth) {
+  *aNaturalWidth = NaturalSize().width;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsImageLoadingContent::GetNaturalHeight(uint32_t* aNaturalHeight) {
+  *aNaturalHeight = NaturalSize().height;
+  return NS_OK;
 }
 
 nsresult nsImageLoadingContent::GetSyncDecodingHint(bool* aHint) {
@@ -736,9 +788,10 @@ void nsImageLoadingContent::RemoveNativeObserver(
 #endif
 }
 
-void nsImageLoadingContent::AddObserver(imgINotificationObserver* aObserver) {
+NS_IMETHODIMP
+nsImageLoadingContent::AddObserver(imgINotificationObserver* aObserver) {
   if (NS_WARN_IF(!aObserver)) {
-    return;
+    return NS_OK;
   }
 
   RefPtr<imgRequestProxy> currentReq;
@@ -749,7 +802,7 @@ void nsImageLoadingContent::AddObserver(imgINotificationObserver* aObserver) {
     nsresult rv =
         mCurrentRequest->Clone(aObserver, nullptr, getter_AddRefs(currentReq));
     if (NS_FAILED(rv)) {
-      return;
+      return NS_OK;
     }
   }
 
@@ -760,22 +813,23 @@ void nsImageLoadingContent::AddObserver(imgINotificationObserver* aObserver) {
         mPendingRequest->Clone(aObserver, nullptr, getter_AddRefs(pendingReq));
     if (NS_FAILED(rv)) {
       mCurrentRequest->CancelAndForgetObserver(NS_BINDING_ABORTED);
-      return;
+      return NS_OK;
     }
   }
 
   mScriptedObservers.AppendElement(new ScriptedImageObserver(
       aObserver, std::move(currentReq), std::move(pendingReq)));
+  return NS_OK;
 }
 
-void nsImageLoadingContent::RemoveObserver(
-    imgINotificationObserver* aObserver) {
+NS_IMETHODIMP
+nsImageLoadingContent::RemoveObserver(imgINotificationObserver* aObserver) {
   if (NS_WARN_IF(!aObserver)) {
-    return;
+    return NS_OK;
   }
 
   if (NS_WARN_IF(mScriptedObservers.IsEmpty())) {
-    return;
+    return NS_OK;
   }
 
   RefPtr<ScriptedImageObserver> observer;
@@ -790,12 +844,13 @@ void nsImageLoadingContent::RemoveObserver(
   } while (i > 0);
 
   if (NS_WARN_IF(!observer)) {
-    return;
+    return NS_OK;
   }
 
   // If the cancel causes a mutation, it will be harmless, because we have
   // already removed the observer from the list.
   observer->CancelRequests();
+  return NS_OK;
 }
 
 void nsImageLoadingContent::ClearScriptedRequests(int32_t aRequestType,
@@ -811,10 +866,10 @@ void nsImageLoadingContent::ClearScriptedRequests(int32_t aRequestType,
 
     RefPtr<imgRequestProxy> req;
     switch (aRequestType) {
-      case CURRENT_REQUEST:
+      case nsIImageLoadingContent::CURRENT_REQUEST:
         req = std::move(observers[i]->mCurrentRequest);
         break;
-      case PENDING_REQUEST:
+      case nsIImageLoadingContent::PENDING_REQUEST:
         req = std::move(observers[i]->mPendingRequest);
         break;
       default:
@@ -887,10 +942,10 @@ already_AddRefed<imgIRequest> nsImageLoadingContent::GetRequest(
     int32_t aRequestType, ErrorResult& aError) {
   nsCOMPtr<imgIRequest> request;
   switch (aRequestType) {
-    case CURRENT_REQUEST:
+    case nsIImageLoadingContent::CURRENT_REQUEST:
       request = mCurrentRequest;
       break;
-    case PENDING_REQUEST:
+    case nsIImageLoadingContent::PENDING_REQUEST:
       request = mPendingRequest;
       break;
     default:
@@ -975,16 +1030,16 @@ nsContentPolicyType nsImageLoadingContent::PolicyTypeForLoad(
 int32_t nsImageLoadingContent::GetRequestType(imgIRequest* aRequest,
                                               ErrorResult& aError) {
   if (aRequest == mCurrentRequest) {
-    return CURRENT_REQUEST;
+    return nsIImageLoadingContent::CURRENT_REQUEST;
   }
 
   if (aRequest == mPendingRequest) {
-    return PENDING_REQUEST;
+    return nsIImageLoadingContent::PENDING_REQUEST;
   }
 
   NS_ERROR("Unknown request");
   aError.Throw(NS_ERROR_UNEXPECTED);
-  return UNKNOWN_REQUEST;
+  return nsIImageLoadingContent::UNKNOWN_REQUEST;
 }
 
 NS_IMETHODIMP
@@ -1049,7 +1104,8 @@ nsImageLoadingContent::LoadImageWithChannel(nsIChannel* aChannel,
   nsCOMPtr<nsIURI> uri;
   aChannel->GetOriginalURI(getter_AddRefs(uri));
   RefPtr<imgRequestProxy>& req = PrepareNextRequest(eImageLoadType_Normal, uri);
-  nsresult rv = loader->LoadImageWithChannel(aChannel, this, doc, aListener,
+  nsresult rv = loader->LoadImageWithChannel(aChannel, AsImageObserver(), doc,
+                                             aListener,
                                              getter_AddRefs(req));
   if (NS_SUCCEEDED(rv)) {
     CloneScriptedRequests(req);
@@ -1211,7 +1267,8 @@ nsresult nsImageLoadingContent::LoadImage(nsIURI* aNewURI, bool aForce,
   auto referrerInfo = MakeRefPtr<ReferrerInfo>(*element);
   auto fetchPriority = GetFetchPriorityForImage();
   nsresult rv = nsContentUtils::LoadImage(
-      aNewURI, element, aDocument, triggeringPrincipal, 0, referrerInfo, this,
+      aNewURI, element, aDocument, triggeringPrincipal, 0, referrerInfo,
+      AsImageObserver(),
       loadFlags, element->LocalName(), getter_AddRefs(req), policyType,
       mUseUrgentStartForChannel, /* aLinkPreload */ false,
       /* aEarlyHintPreloaderId */ 0, fetchPriority);
@@ -1333,7 +1390,7 @@ already_AddRefed<Promise> nsImageLoadingContent::RecognizeCurrentImageText(
   TextRecognition::FindText(*image, languages)
       ->Then(
           GetCurrentSerialEventTarget(), __func__,
-          [weak = RefPtr{do_GetWeakReference(this)},
+          [weak = RefPtr{do_GetWeakReference(AsImageObserver())},
            request = RefPtr{mCurrentRequest}, domPromise](
               TextRecognition::NativePromise::ResolveOrRejectValue&& aValue) {
             if (aValue.IsReject()) {
@@ -1716,7 +1773,7 @@ void nsImageLoadingContent::ClearCurrentRequest(
 
   // Clean up the request.
   UntrackImage(mCurrentRequest, aNonvisibleAction);
-  ClearScriptedRequests(CURRENT_REQUEST, aReason);
+  ClearScriptedRequests(nsIImageLoadingContent::CURRENT_REQUEST, aReason);
   mCurrentRequest->CancelAndForgetObserver(aReason);
   mCurrentRequest = nullptr;
   mCurrentRequestFlags = 0;
@@ -1732,7 +1789,7 @@ void nsImageLoadingContent::ClearPendingRequest(
                                         &mPendingRequestRegistered);
 
   UntrackImage(mPendingRequest, aNonvisibleAction);
-  ClearScriptedRequests(PENDING_REQUEST, aReason);
+  ClearScriptedRequests(nsIImageLoadingContent::PENDING_REQUEST, aReason);
   mPendingRequest->CancelAndForgetObserver(aReason);
   mPendingRequest = nullptr;
   mPendingRequestFlags = 0;

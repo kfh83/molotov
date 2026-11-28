@@ -77,7 +77,7 @@ add_task(async () => {
       }
       // <textarea>A[]</textarea>
       await promiseConstructingPromiseToWaitForInput("A");
-      windowUtils.sendContentCommandEvent(
+      windowUtils.sendContentCommandEvent153(
         "replaceText",
         null,
         "A",
@@ -116,7 +116,7 @@ add_task(async () => {
       }
       // <textarea>A B[]</textarea>
       await promiseConstructingPromiseToWaitForInput("B");
-      windowUtils.sendContentCommandEvent(
+      windowUtils.sendContentCommandEvent153(
         "replaceText",
         null,
         "B",

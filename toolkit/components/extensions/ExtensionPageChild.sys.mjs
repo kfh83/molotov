@@ -40,9 +40,9 @@ const initializeBackgroundPage = context => {
   /** @param {{ text, filename, lineNumber?, columnNumber? }} options */
   function logWarningMessage({ text, filename, lineNumber, columnNumber }) {
     let consoleMsg = Cc["@mozilla.org/scripterror;1"].createInstance(
-      Ci.nsIScriptError
+      Ci.nsIScriptError153
     );
-    consoleMsg.initWithWindowID(
+    consoleMsg.initWithWindowID153(
       text,
       filename,
       lineNumber,

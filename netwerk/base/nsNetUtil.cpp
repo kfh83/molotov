@@ -679,7 +679,7 @@ nsresult NS_GetIsDocumentChannel(nsIChannel* aChannel, bool* aIsDocument) {
   nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (nsContentUtils::HtmlObjectContentTypeForMIMEType(
           mimeType, loadInfo->GetSandboxFlags()) ==
-      nsIObjectLoadingContent::TYPE_DOCUMENT) {
+      nsIObjectLoadingContent153::TYPE_DOCUMENT) {
     *aIsDocument = true;
     return NS_OK;
   }

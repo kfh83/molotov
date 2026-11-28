@@ -35,7 +35,7 @@
 #include "nsIContent.h"
 #include "nsICookieJarSettings.h"
 #include "nsIDOMNode.h"
-#include "nsIDOMWindowUtils.h"
+#include "nsIDOMWindowUtils153.h"
 #include "nsIDocumentEncoder.h"
 #include "nsILoadContext.h"
 #include "nsIProtocolHandler.h"
@@ -167,7 +167,7 @@ WebBrowserPersistLocalDocument::GetContentDisposition(nsAString& aCD) {
     aCD.SetIsVoid(true);
     return NS_OK;
   }
-  nsCOMPtr<nsIDOMWindowUtils> utils =
+  nsCOMPtr<nsIDOMWindowUtils153> utils =
       nsGlobalWindowOuter::Cast(window)->WindowUtils();
   nsresult rv = utils->GetDocumentMetadata(u"content-disposition"_ns, aCD);
   if (NS_WARN_IF(NS_FAILED(rv))) {

@@ -662,7 +662,7 @@ nsresult ServiceWorkerRegistrar::ReadData() {
           return rv;
         }
         if (entry->mRegistration.updateViaCache() >
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_NONE) {
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_NONE) {
           return NS_ERROR_INVALID_ARG;
         }
 
@@ -800,7 +800,7 @@ nsresult ServiceWorkerRegistrar::ReadData() {
           return rv;
         }
         if (entry->mRegistration.updateViaCache() >
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_NONE) {
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_NONE) {
           return NS_ERROR_INVALID_ARG;
         }
 
@@ -858,8 +858,8 @@ nsresult ServiceWorkerRegistrar::ReadData() {
         GET_LINE(loadFlags);
         entry->mRegistration.updateViaCache() =
             loadFlags.ToInteger(&rv, 16) == nsIRequest::LOAD_NORMAL
-                ? nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL
-                : nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+                ? nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL
+                : nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
         if (NS_WARN_IF(NS_FAILED(rv))) {
           return rv;
@@ -919,8 +919,8 @@ nsresult ServiceWorkerRegistrar::ReadData() {
         GET_LINE(loadFlags);
         entry->mRegistration.updateViaCache() =
             loadFlags.ToInteger(&rv, 16) == nsIRequest::LOAD_NORMAL
-                ? nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL
-                : nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+                ? nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL
+                : nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
         if (NS_WARN_IF(NS_FAILED(rv))) {
           return rv;
@@ -960,7 +960,7 @@ nsresult ServiceWorkerRegistrar::ReadData() {
         CopyUTF8toUTF16(cacheName, entry->mRegistration.cacheName());
 
         entry->mRegistration.updateViaCache() =
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
         entry->mRegistration.currentWorkerInstalledTime() = 0;
         entry->mRegistration.currentWorkerActivatedTime() = 0;
@@ -990,7 +990,7 @@ nsresult ServiceWorkerRegistrar::ReadData() {
         CopyUTF8toUTF16(cacheName, entry->mRegistration.cacheName());
 
         entry->mRegistration.updateViaCache() =
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
         entry->mRegistration.currentWorkerInstalledTime() = 0;
         entry->mRegistration.currentWorkerActivatedTime() = 0;
@@ -1020,7 +1020,7 @@ nsresult ServiceWorkerRegistrar::ReadData() {
         CopyUTF8toUTF16(cacheName, entry->mRegistration.cacheName());
 
         entry->mRegistration.updateViaCache() =
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
         entry->mRegistration.currentWorkerInstalledTime() = 0;
         entry->mRegistration.currentWorkerActivatedTime() = 0;
@@ -1057,7 +1057,7 @@ nsresult ServiceWorkerRegistrar::ReadData() {
         GET_LINE(unused);
 
         entry->mRegistration.updateViaCache() =
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS;
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS;
 
         entry->mRegistration.currentWorkerInstalledTime() = 0;
         entry->mRegistration.currentWorkerActivatedTime() = 0;
@@ -1473,11 +1473,11 @@ nsresult ServiceWorkerRegistrar::WriteData(
     buffer.Append('\n');
     MOZ_DIAGNOSTIC_ASSERT(
         data.mRegistration.updateViaCache() ==
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS ||
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS ||
         data.mRegistration.updateViaCache() ==
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL ||
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL ||
         data.mRegistration.updateViaCache() ==
-            nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_NONE);
+            nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_NONE);
 
     static_assert(nsIRequest::LOAD_NORMAL == 0,
                   "LOAD_NORMAL matches serialized value.");

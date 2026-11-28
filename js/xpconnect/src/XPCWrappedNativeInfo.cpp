@@ -207,7 +207,7 @@ already_AddRefed<XPCNativeInterface> XPCNativeInterface::NewInstance(
                                intfNameChars);
 
       auto location = JSCallingLocation::Get(cx);
-      nsCOMPtr<nsIScriptError> error(
+      nsCOMPtr<nsIScriptError153> error(
           do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
       error->Init(NS_ConvertUTF8toUTF16(errorMsg), location.FileName(),
                   location.mLine, location.mColumn, nsIScriptError::warningFlag,

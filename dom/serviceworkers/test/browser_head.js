@@ -364,6 +364,11 @@ function waitForUnregister(scope) {
 function waitForQuotaUsageCheckFinish(scope) {
   return new Promise(function (resolve) {
     let listener = {
+      // onQuotaUsageCheckFinish is reached through the 153 listener twin.
+      QueryInterface: ChromeUtils.generateQI([
+        "nsIServiceWorkerManagerListener",
+        "nsIServiceWorkerManagerListener153",
+      ]),
       onQuotaUsageCheckFinish(registration) {
         if (registration.scope !== scope) {
           return;

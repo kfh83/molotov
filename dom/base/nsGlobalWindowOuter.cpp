@@ -6007,7 +6007,7 @@ class nsCloseEvent : public Runnable {
 
 bool nsGlobalWindowOuter::CanClose() {
   if (mIsChrome) {
-    nsCOMPtr<nsIBrowserDOMWindow> bwin = GetBrowserDOMWindow();
+    nsCOMPtr<nsIBrowserDOMWindow153> bwin = GetBrowserDOMWindow();
 
     bool canClose = true;
     if (bwin && NS_SUCCEEDED(bwin->CanClose(&canClose))) {
@@ -6724,6 +6724,12 @@ nsresult nsGlobalWindowOuter::GetInterfaceInternal(const nsIID& aIID,
   else if (aIID.Equals(NS_GET_IID(nsILoadContext))) {
     nsCOMPtr<nsILoadContext> loadContext(do_QueryInterface(mDocShell));
     loadContext.forget(aSink);
+  } else if (aIID.Equals(NS_GET_IID(nsIDOMWindowUtils)) ||
+             aIID.Equals(NS_GET_IID(nsIDOMWindowUtils153))) {
+    // Firefox 52 front-end code reaches nsIDOMWindowUtils through
+    // getInterface; 153 code uses window.windowUtils.
+    WindowUtils();
+    return mWindowUtils->QueryInterface(aIID, aSink);
   }
 
   return *aSink ? NS_OK : NS_ERROR_NO_INTERFACE;
@@ -7198,7 +7204,7 @@ already_AddRefed<nsWindowRoot> nsGlobalWindowOuter::GetWindowRootOuter() {
   return root.forget().downcast<nsWindowRoot>();
 }
 
-nsIDOMWindowUtils* nsGlobalWindowOuter::WindowUtils() {
+nsIDOMWindowUtils153* nsGlobalWindowOuter::WindowUtils() {
   if (!mWindowUtils) {
     mWindowUtils = new nsDOMWindowUtils(this);
   }
@@ -7245,13 +7251,13 @@ void nsGlobalWindowOuter::SetCursorOuter(const nsACString& aCursor,
   }
 }
 
-nsIBrowserDOMWindow* nsGlobalWindowOuter::GetBrowserDOMWindow() {
+nsIBrowserDOMWindow153* nsGlobalWindowOuter::GetBrowserDOMWindow() {
   MOZ_RELEASE_ASSERT(IsChromeWindow());
   return mChromeFields.mBrowserDOMWindow;
 }
 
 void nsGlobalWindowOuter::SetBrowserDOMWindowOuter(
-    nsIBrowserDOMWindow* aBrowserWindow) {
+    nsIBrowserDOMWindow153* aBrowserWindow) {
   MOZ_ASSERT(IsChromeWindow());
   mChromeFields.mBrowserDOMWindow = aBrowserWindow;
 }

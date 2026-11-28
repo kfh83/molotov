@@ -55,7 +55,7 @@ class StartModuleLoadRunnable final : public Runnable {
     MOZ_ASSERT(mParentRuntime);
     xpc::SetPrefableContextOptions(mContextOptions);
     if (aWorkletImpl->ContentPolicyType() ==
-        nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET) {
+        nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET) {
       // AudioWorklets disable denormals in wasm code for performance reasons.
       mContextOptions.setWasmDisablesDenormals();
     }

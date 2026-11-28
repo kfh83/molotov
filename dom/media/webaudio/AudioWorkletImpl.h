@@ -31,7 +31,7 @@ class AudioWorkletImpl final : public WorkletImpl {
   nsresult SendControlMessage(already_AddRefed<nsIRunnable> aRunnable) override;
 
   nsContentPolicyType ContentPolicyType() const override {
-    return nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET;
+    return nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET;
   }
 
   // Execution thread only.

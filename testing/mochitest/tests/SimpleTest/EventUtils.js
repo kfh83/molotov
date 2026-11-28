@@ -1270,7 +1270,7 @@ function synthesizeWheelAtPoint(
         ? Math.floor(aEvent.deltaY)
         : Math.ceil(aEvent.deltaY);
 
-  utils.sendWheelEvent(
+  utils.sendWheelEvent153(
     aLeft,
     aTop,
     aEvent.deltaX,
@@ -1385,7 +1385,7 @@ function _sendWheelAndPaint(
         waitForPaints,
         "apz-repaints-flushed"
       );
-      if (!utils.flushApzRepaints()) {
+      if (!utils.flushApzRepaints153()) {
         waitForPaints();
       }
     }, 0);
@@ -1509,7 +1509,7 @@ function synthesizeNativeTap(
     (aWindow.mozInnerScreenY + rect.top + aOffsetY) * scale
   );
 
-  utils.sendNativeTouchTap(x, y, aLongTap, aCallback);
+  utils.sendNativeTouchTap153(x, y, aLongTap, aCallback);
 }
 
 /**
@@ -1645,7 +1645,7 @@ function synthesizeNativeMouseEvent(aParams, aCallback = null) {
   const modifierFlags = _parseNativeModifiers(modifiers);
 
   if (type === "click") {
-    utils.sendNativeMouseEvent(
+    utils.sendNativeMouseEvent153(
       x,
       y,
       utils.NATIVE_MOUSE_MESSAGE_BUTTON_DOWN,
@@ -1653,7 +1653,7 @@ function synthesizeNativeMouseEvent(aParams, aCallback = null) {
       modifierFlags,
       elementOnWidget,
       function () {
-        utils.sendNativeMouseEvent(
+        utils.sendNativeMouseEvent153(
           x,
           y,
           utils.NATIVE_MOUSE_MESSAGE_BUTTON_UP,
@@ -1666,7 +1666,7 @@ function synthesizeNativeMouseEvent(aParams, aCallback = null) {
     );
     return;
   }
-  utils.sendNativeMouseEvent(
+  utils.sendNativeMouseEvent153(
     x,
     y,
     (() => {
@@ -1935,64 +1935,64 @@ function synthesizeAndWaitKey(
 function _parseNativeModifiers(aModifiers, aWindow = window) {
   let modifiers = 0;
   if (aModifiers.capsLockKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CAPS_LOCK;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CAPS_LOCK;
   }
   if (aModifiers.numLockKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_NUM_LOCK;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_NUM_LOCK;
   }
   if (aModifiers.shiftKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_SHIFT_LEFT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_SHIFT_LEFT;
   }
   if (aModifiers.shiftRightKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_SHIFT_RIGHT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_SHIFT_RIGHT;
   }
   if (aModifiers.ctrlKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_LEFT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_LEFT;
   }
   if (aModifiers.ctrlRightKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_RIGHT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_RIGHT;
   }
   if (aModifiers.altKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_LEFT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_LEFT;
   }
   if (aModifiers.altRightKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_RIGHT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_RIGHT;
   }
   if (aModifiers.metaKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_LEFT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_LEFT;
   }
   if (aModifiers.metaRightKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_RIGHT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_RIGHT;
   }
   if (aModifiers.helpKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_HELP;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_HELP;
   }
   if (aModifiers.fnKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_FUNCTION;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_FUNCTION;
   }
   if (aModifiers.numericKeyPadKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_NUMERIC_KEY_PAD;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_NUMERIC_KEY_PAD;
   }
 
   if (aModifiers.accelKey) {
     modifiers |= _EU_isMac(aWindow)
-      ? SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_LEFT
-      : SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_LEFT;
+      ? SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_LEFT
+      : SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_LEFT;
   }
   if (aModifiers.accelRightKey) {
     modifiers |= _EU_isMac(aWindow)
-      ? SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_RIGHT
-      : SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_RIGHT;
+      ? SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_RIGHT
+      : SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_RIGHT;
   }
   if (aModifiers.altGrKey) {
     modifiers |= _EU_isMac(aWindow)
-      ? SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_LEFT
-      : SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_GRAPH;
+      ? SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_LEFT
+      : SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_GRAPH;
   }
   return modifiers;
 }
@@ -2199,7 +2199,7 @@ function synthesizeNativeKey(
     return false;
   }
 
-  utils.sendNativeKeyEvent(
+  utils.sendNativeKeyEvent153(
     nativeKeyboardLayout,
     aNativeKeyCode,
     _parseNativeModifiers(aModifiers, aWindow),
@@ -2367,7 +2367,7 @@ function _getDOMWindowUtils(aWindow = window) {
 function _getTopWindowResolution(aWindow) {
   let resolution = 1.0;
   try {
-    resolution = _getDOMWindowUtils(aWindow.top).getResolution();
+    resolution = _getDOMWindowUtils(aWindow.top).getResolution153();
   } catch (e) {
     // XXX How to get mobile viewport scale on Fission+xorigin since
     //     window.top access isn't allowed due to cross-origin?
@@ -2462,7 +2462,7 @@ function _getTIP(aWindow, aCallback) {
     tip = TIPMap.get(aWindow);
   } else {
     tip = _EU_Cc["@mozilla.org/text-input-processor;1"].createInstance(
-      _EU_Ci.nsITextInputProcessor
+      _EU_Ci.nsITextInputProcessor153
     );
     TIPMap.set(aWindow, tip);
   }
@@ -2701,10 +2701,10 @@ function _createKeyboardEventDictionary(
   }
   if (aKeyEvent.doNotMarkKeydownAsProcessed) {
     result.flags |=
-      _EU_Ci.nsITextInputProcessor.KEY_DONT_MARK_KEYDOWN_AS_PROCESSED;
+      _EU_Ci.nsITextInputProcessor153.KEY_DONT_MARK_KEYDOWN_AS_PROCESSED;
   }
   if (aKeyEvent.markKeyupAsProcessed) {
-    result.flags |= _EU_Ci.nsITextInputProcessor.KEY_MARK_KEYUP_AS_PROCESSED;
+    result.flags |= _EU_Ci.nsITextInputProcessor153.KEY_MARK_KEYUP_AS_PROCESSED;
   }
   result.dictionary = {
     key: keyName,
@@ -2894,13 +2894,13 @@ function synthesizeComposition(aEvent, aWindow = window, aCallback) {
   try {
     switch (aEvent.type) {
       case "compositionstart":
-        TIP.startComposition(keyEvent, keyEventDict.flags);
+        TIP.startComposition153(keyEvent, keyEventDict.flags);
         break;
       case "compositioncommitasis":
-        TIP.commitComposition(keyEvent, keyEventDict.flags);
+        TIP.commitComposition153(keyEvent, keyEventDict.flags);
         break;
       case "compositioncommit":
-        TIP.commitCompositionWith(aEvent.data, keyEvent, keyEventDict.flags);
+        TIP.commitCompositionWith153(aEvent.data, keyEvent, keyEventDict.flags);
         break;
     }
   } finally {
@@ -3041,7 +3041,7 @@ function synthesizeCompositionChange(aEvent, aWindow = window, aCallback) {
       );
       keyEvent = new KeyboardEvent("", keyEventDict.dictionary);
     }
-    TIP.flushPendingComposition(keyEvent, keyEventDict.flags);
+    TIP.flushPendingComposition153(keyEvent, keyEventDict.flags);
   } finally {
     _emulateToInactivateModifiers(TIP, modifiers, aWindow);
   }

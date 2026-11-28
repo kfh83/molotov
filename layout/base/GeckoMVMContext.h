@@ -26,10 +26,10 @@ enum class InteractiveWidget : uint8_t;
 class GeckoMVMContext final : public MVMContext {
  public:
   explicit GeckoMVMContext(dom::Document* aDocument, PresShell* aPresShell);
-  void AddEventListener(const nsAString& aType, nsIDOMEventListener* aListener,
+  void AddEventListener(const nsAString& aType, nsIDOMEventListener153* aListener,
                         bool aUseCapture) override;
   void RemoveEventListener(const nsAString& aType,
-                           nsIDOMEventListener* aListener,
+                           nsIDOMEventListener153* aListener,
                            bool aUseCapture) override;
   void AddObserver(nsIObserver* aObserver, const char* aTopic,
                    bool aOwnsWeak) override;

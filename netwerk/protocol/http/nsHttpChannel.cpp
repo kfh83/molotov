@@ -5134,9 +5134,9 @@ nsresult nsHttpChannel::OpenCacheEntryInternal(bool isHttps) {
        mLoadInfo->InternalContentPolicyType() ==
            nsIContentPolicy::TYPE_XMLHTTPREQUEST ||
        mLoadInfo->InternalContentPolicyType() ==
-           nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC ||
+           nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC ||
        mLoadInfo->InternalContentPolicyType() ==
-           nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC)) {
+           nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC)) {
     mCacheIdExtension.Append("FETCH");
   }
 
@@ -9789,7 +9789,8 @@ nsresult nsHttpChannel::LogConsoleError(const char* aTag) {
       PropertiesFile::NECKO_PROPERTIES, aTag, errorText);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIScriptError> error(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> error(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   NS_ENSURE_TRUE(error, NS_ERROR_OUT_OF_MEMORY);
 
   rv =

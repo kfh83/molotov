@@ -49,18 +49,18 @@ async function test() {
   let startHandledPromise = handleTouchStart();
   let endHandledPromise = handleTouchEnd();
   var pt = await coordinatesRelativeToScreen({ offsetX: 25, offsetY: 5, target: v });
-  utils.sendNativeTouchPoint(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT, pt.x, pt.y, 1, 90, null);
+  utils.sendNativeTouchPoint153(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT, pt.x, pt.y, 1, 90, null);
   await startHandledPromise;
-  utils.sendNativeTouchPoint(0, SpecialPowers.DOMWindowUtils.TOUCH_REMOVE, pt.x, pt.y, 1, 90, null);
+  utils.sendNativeTouchPoint153(0, SpecialPowers.DOMWindowUtils.TOUCH_REMOVE, pt.x, pt.y, 1, 90, null);
   await endHandledPromise;
   ok(v._gotTouchend, "Touchend was received on video element");
 
   startHandledPromise = handleTouchStart();
   endHandledPromise = handleTouchEnd();
   pt = await coordinatesRelativeToScreen({ offsetX: 25, offsetY: 5, target: d });
-  utils.sendNativeTouchPoint(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT, pt.x, pt.y, 1, 90, null);
+  utils.sendNativeTouchPoint153(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT, pt.x, pt.y, 1, 90, null);
   await startHandledPromise;
-  utils.sendNativeTouchPoint(0, SpecialPowers.DOMWindowUtils.TOUCH_REMOVE, pt.x, pt.y, 1, 90, null);
+  utils.sendNativeTouchPoint153(0, SpecialPowers.DOMWindowUtils.TOUCH_REMOVE, pt.x, pt.y, 1, 90, null);
   await endHandledPromise;
   ok(d._gotTouchend, "Touchend was received on div element");
 }

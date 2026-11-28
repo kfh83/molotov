@@ -94,10 +94,10 @@ function isInvalidBoundLikeQuery(sql) {
 // Displays a script error message
 function logScriptError(message) {
   let consoleMessage = Cc["@mozilla.org/scripterror;1"].createInstance(
-    Ci.nsIScriptError
+    Ci.nsIScriptError153
   );
   let stack = new Error();
-  consoleMessage.init(
+  consoleMessage.init153(
     message,
     stack.fileName,
     stack.lineNumber,

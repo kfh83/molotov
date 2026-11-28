@@ -56,7 +56,7 @@ class nsFileControlFrame final : public nsBlockFrame,
  protected:
   class MouseListener;
   friend class MouseListener;
-  class MouseListener : public nsIDOMEventListener {
+  class MouseListener : public nsIDOMEventListener153 {
    public:
     NS_DECL_ISUPPORTS
 

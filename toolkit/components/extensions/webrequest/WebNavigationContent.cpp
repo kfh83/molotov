@@ -44,7 +44,7 @@ already_AddRefed<WebNavigationContent> WebNavigationContent::GetSingleton() {
   return do_AddRef(sSingleton);
 }
 
-NS_IMPL_ISUPPORTS(WebNavigationContent, nsIObserver, nsIDOMEventListener,
+NS_IMPL_ISUPPORTS(WebNavigationContent, nsIObserver, nsIDOMEventListener153,
                   nsIWebProgressListener, nsISupportsWeakReference)
 
 void WebNavigationContent::Init() {

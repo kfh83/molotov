@@ -26,6 +26,8 @@ MOCHITEST_CHROME_MANIFESTS += [
 
 TEST_DIRS += ["test/gtest"]
 
+XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
+
 XPIDL_SOURCES += [
     "nsIEventListenerService.idl",
 ]
@@ -36,6 +38,7 @@ EXPORTS.mozilla += [
     "AsyncEventDispatcher.h",
     "DOMEventTargetHelper.h",
     "EventDispatcher.h",
+    "EventListener52Adapter.h",
     "EventListenerManager.h",
     "EventNameList.inc",
     "EventStateManager.h",
@@ -124,6 +127,7 @@ UNIFIED_SOURCES += [
     "DragEvent.cpp",
     "Event.cpp",
     "EventDispatcher.cpp",
+    "EventListener52Adapter.cpp",
     "EventListenerManager.cpp",
     "EventListenerService.cpp",
     "EventTarget.cpp",

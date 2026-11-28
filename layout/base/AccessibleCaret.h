@@ -175,7 +175,7 @@ class AccessibleCaret {
     return aRect.TopLeft() + nsPoint(aRect.width / 2, 0);
   }
 
-  class DummyTouchListener final : public nsIDOMEventListener {
+  class DummyTouchListener final : public nsIDOMEventListener153 {
    public:
     NS_DECL_ISUPPORTS
     NS_IMETHOD HandleEvent(mozilla::dom::Event* aEvent) override {

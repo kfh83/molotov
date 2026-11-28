@@ -26,7 +26,7 @@ const HELPER_MODULE =
 // should be keyed by that window's ID so inner-window-destroyed clears it.
 add_task(async function test_argument_global_is_window() {
   let storage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-    Ci.nsIConsoleAPIStorage
+    Ci.nsIConsoleAPIStorage153
   );
 
   let win = await BrowserTestUtils.openNewBrowserWindow();
@@ -65,7 +65,7 @@ add_task(async function test_argument_global_is_window() {
 // destroyed window's global alive.
 add_task(async function test_late_event_for_destroyed_window() {
   let storage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-    Ci.nsIConsoleAPIStorage
+    Ci.nsIConsoleAPIStorage153
   );
 
   let win = await BrowserTestUtils.openNewBrowserWindow();
@@ -75,7 +75,7 @@ add_task(async function test_late_event_for_destroyed_window() {
   obj.toString = () => "leak test object";
 
   // Sanity check: while the window is alive, recordEvent caches the event.
-  storage.recordEvent(winId, {
+  storage.recordEvent153(winId, {
     level: "warn",
     arguments: ["early event"],
     timeStamp: Date.now(),
@@ -96,7 +96,7 @@ add_task(async function test_late_event_for_destroyed_window() {
   );
 
   // Simulate a late console message arriving after inner-window-destroyed.
-  storage.recordEvent(winId, {
+  storage.recordEvent153(winId, {
     level: "warn",
     arguments: [obj],
     timeStamp: Date.now(),
@@ -115,7 +115,7 @@ add_task(async function test_late_event_for_destroyed_window() {
 // window's ID.
 add_task(async function test_argument_global_is_sandbox() {
   let storage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-    Ci.nsIConsoleAPIStorage
+    Ci.nsIConsoleAPIStorage153
   );
 
   let win = await BrowserTestUtils.openNewBrowserWindow();

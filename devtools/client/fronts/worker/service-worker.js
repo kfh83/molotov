@@ -35,17 +35,17 @@ class ServiceWorkerFront extends FrontClassWithSpec(serviceWorkerSpec) {
 
   get stateText() {
     switch (this.state) {
-      case Ci.nsIServiceWorkerInfo.STATE_PARSED:
+      case Ci.nsIServiceWorkerInfo153.STATE_PARSED:
         return L10N.getStr("serviceWorkerInfo.parsed");
-      case Ci.nsIServiceWorkerInfo.STATE_INSTALLING:
+      case Ci.nsIServiceWorkerInfo153.STATE_INSTALLING:
         return L10N.getStr("serviceWorkerInfo.installing");
-      case Ci.nsIServiceWorkerInfo.STATE_INSTALLED:
+      case Ci.nsIServiceWorkerInfo153.STATE_INSTALLED:
         return L10N.getStr("serviceWorkerInfo.installed");
-      case Ci.nsIServiceWorkerInfo.STATE_ACTIVATING:
+      case Ci.nsIServiceWorkerInfo153.STATE_ACTIVATING:
         return L10N.getStr("serviceWorkerInfo.activating");
-      case Ci.nsIServiceWorkerInfo.STATE_ACTIVATED:
+      case Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED:
         return L10N.getStr("serviceWorkerInfo.activated");
-      case Ci.nsIServiceWorkerInfo.STATE_REDUNDANT:
+      case Ci.nsIServiceWorkerInfo153.STATE_REDUNDANT:
         return L10N.getStr("serviceWorkerInfo.redundant");
       default:
         return L10N.getStr("serviceWorkerInfo.unknown");

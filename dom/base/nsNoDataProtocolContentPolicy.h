@@ -19,12 +19,13 @@
 
 #include "nsIContentPolicy.h"
 
-class nsNoDataProtocolContentPolicy final : public nsIContentPolicy {
+class nsNoDataProtocolContentPolicy final : public nsIContentPolicy, public nsIContentPolicy153 {
   ~nsNoDataProtocolContentPolicy() = default;
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTENTPOLICY
+  NS_DECL_NSICONTENTPOLICY153
 
   nsNoDataProtocolContentPolicy() = default;
 };

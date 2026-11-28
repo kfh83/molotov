@@ -15,9 +15,9 @@ function waitForATick() {
 
 add_task(async function customScriptError() {
   const scriptError = Cc["@mozilla.org/scripterror;1"].createInstance(
-    Ci.nsIScriptError
+    Ci.nsIScriptError153
   );
-  scriptError.init(
+  scriptError.init153(
     "foo",
     "file.js",
     1,

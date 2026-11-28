@@ -571,10 +571,10 @@ function sendConsoleAPIMessage(aConsole, aLevel, aFrame, aArgs, aOptions = {}) {
   }
 
   let ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-    Ci.nsIConsoleAPIStorage
+    Ci.nsIConsoleAPIStorage153
   );
   if (ConsoleAPIStorage) {
-    ConsoleAPIStorage.recordEvent("jsm", consoleEvent);
+    ConsoleAPIStorage.recordEvent153("jsm", consoleEvent);
   }
 }
 

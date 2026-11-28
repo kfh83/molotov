@@ -19,7 +19,7 @@
 import { clearTimeout, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 
 const ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-  Ci.nsIConsoleAPIStorage
+  Ci.nsIConsoleAPIStorage153
 );
 
 /**

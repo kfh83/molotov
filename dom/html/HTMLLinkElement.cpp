@@ -480,7 +480,7 @@ void HTMLLinkElement::
 
   if (linkTypes & eCOMPRESSION_DICTIONARY) {
     if (nsCOMPtr<nsIURI> uri = GetURI()) {
-      StartPreload(nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD);
+      StartPreload(nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD);
       return;
     }
   }

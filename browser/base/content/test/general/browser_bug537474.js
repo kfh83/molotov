@@ -4,10 +4,10 @@ add_task(async function () {
     false,
     "about:mozilla"
   );
-  window.browserDOMWindow.openURI(
+  window.browserDOMWindow.openURI153(
     makeURI("about:mozilla"),
     null,
-    Ci.nsIBrowserDOMWindow.OPEN_CURRENTWINDOW,
+    Ci.nsIBrowserDOMWindow153.OPEN_CURRENTWINDOW,
     null,
     Services.scriptSecurityManager.getSystemPrincipal()
   );

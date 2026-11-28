@@ -46,7 +46,7 @@ for (const { content, res_restore } of TESTS) {
       await setTouchAndMetaViewportSupport(ui, true);
     },
     async function rdmPostTask({ browser }) {
-      const resolution = browser.documentGlobal.windowUtils.getResolution();
+      const resolution = browser.documentGlobal.windowUtils.getResolution153();
       const res_target = res_restore ? res_restore : 1.0;
 
       const res_min = res_target * RESOLUTION_FACTOR_MIN;

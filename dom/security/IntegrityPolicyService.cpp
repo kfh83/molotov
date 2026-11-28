@@ -15,6 +15,7 @@
 #include "mozilla/dom/RequestBinding.h"
 #include "mozilla/dom/SRIMetadata.h"
 #include "mozilla/net/SFVService.h"
+#include "nsContentPolicyUtils.h"
 #include "nsContentSecurityManager.h"
 #include "nsContentSecurityUtils.h"
 #include "nsContentUtils.h"
@@ -371,7 +372,8 @@ void dom::IntegrityPolicyService::ReportViolation(
   }
 }
 
-NS_IMPL_ISUPPORTS(IntegrityPolicyService, nsIContentPolicy)
+NS_IMPL_ISUPPORTS(IntegrityPolicyService, nsIContentPolicy, nsIContentPolicy153)
+NS_IMPL_NSICONTENTPOLICY_52(IntegrityPolicyService)
 
 }  // namespace mozilla::dom
 

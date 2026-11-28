@@ -150,7 +150,7 @@ function StartTestURI(type, uri, uriTargetType, timeout) {
   // The GC is only able to clean up compartments after the CC runs. Since
   // the JS ref tests disable the normal browser chrome and do not otherwise
   // create substatial DOM garbage, the CC tends not to run enough normally.
-  windowUtils().runNextCollectorTimer();
+  windowUtils().runNextCollectorTimer153();
 
   gCurrentTestType = type;
   gCurrentURL = uri;
@@ -927,7 +927,7 @@ function WaitForTestEnd(
         var willSnapshot = IsSnapshottableTestType();
         CheckForLivenessOfContentRootElement();
         var noFlush = !shouldNotFlush(contentRootElement);
-        if (noFlush && willSnapshot && windowUtils().flushApzRepaints()) {
+        if (noFlush && willSnapshot && windowUtils().flushApzRepaints153()) {
           LogInfo("MakeProgress: done requesting APZ flush");
         } else {
           LogInfo("MakeProgress: APZ flush not required");

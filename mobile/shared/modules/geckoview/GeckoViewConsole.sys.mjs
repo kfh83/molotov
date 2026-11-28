@@ -30,7 +30,7 @@ export var GeckoViewConsole = {
     this._isEnabled = !!aVal;
     const ConsoleAPIStorage = Cc[
       "@mozilla.org/consoleAPI-storage;1"
-    ].getService(Ci.nsIConsoleAPIStorage);
+    ].getService(Ci.nsIConsoleAPIStorage153);
     if (this._isEnabled) {
       this._consoleMessageListener = this._handleConsoleMessage.bind(this);
       ConsoleAPIStorage.addLogEventListener(
@@ -65,9 +65,9 @@ export var GeckoViewConsole = {
           ? Ci.nsIScriptError.errorFlag
           : Ci.nsIScriptError.warningFlag;
       const consoleMsg = Cc["@mozilla.org/scripterror;1"].createInstance(
-        Ci.nsIScriptError
+        Ci.nsIScriptError153
       );
-      consoleMsg.init(joinedArguments, null, 0, 0, flag, "content javascript");
+      consoleMsg.init153(joinedArguments, null, 0, 0, flag, "content javascript");
       Services.console.logMessage(consoleMsg);
     } else if (aMessage.level == "trace") {
       const args = aMessage.arguments;

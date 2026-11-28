@@ -1442,4 +1442,4 @@ bool nsSliderFrame::GetEventPoint(WidgetGUIEvent* aEvent,
   return true;
 }
 
-NS_IMPL_ISUPPORTS(nsSliderMediator, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(nsSliderMediator, nsIDOMEventListener153)

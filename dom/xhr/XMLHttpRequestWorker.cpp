@@ -85,7 +85,7 @@ using Events = XMLHttpRequest::Events;
  *  inner/outer channel ids.
  */
 
-class Proxy final : public nsIDOMEventListener {
+class Proxy final : public nsIDOMEventListener153 {
  public:
   // Read on multiple threads.
   RefPtr<ThreadSafeWorkerRef> mWorkerRef;
@@ -157,7 +157,7 @@ class Proxy final : public nsIDOMEventListener {
         mInOpen(false) {}
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   // This method is called in OpenRunnable::MainThreadRunInternal(). The
   // OpenRunnable has to provide a valid WorkerPrivate for the Proxy's
@@ -332,7 +332,7 @@ class AsyncTeardownRunnable final : public Runnable {
 };
 
 class LoadStartDetectionRunnable final : public Runnable,
-                                         public nsIDOMEventListener {
+                                         public nsIDOMEventListener153 {
   RefPtr<Proxy> mProxy;
   RefPtr<XMLHttpRequest> mXHR;
   uint32_t mChannelId;
@@ -385,7 +385,7 @@ class LoadStartDetectionRunnable final : public Runnable,
 
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIRUNNABLE
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   bool RegisterAndDispatch() {
     AssertIsOnMainThread();
@@ -863,7 +863,7 @@ bool Proxy::AddRemoveEventListeners(bool aUpload, bool aAdd) {
   return true;
 }
 
-NS_IMPL_ISUPPORTS(Proxy, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(Proxy, nsIDOMEventListener153)
 
 NS_IMETHODIMP
 Proxy::HandleEvent(Event* aEvent) {
@@ -941,7 +941,7 @@ Proxy::HandleEvent(Event* aEvent) {
 }
 
 NS_IMPL_ISUPPORTS_INHERITED(LoadStartDetectionRunnable, Runnable,
-                            nsIDOMEventListener)
+                            nsIDOMEventListener153)
 
 NS_IMETHODIMP
 LoadStartDetectionRunnable::Run() {

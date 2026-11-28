@@ -34,12 +34,12 @@ class WindowContext;
 class SessionStoreChangeListener final : public nsINamed,
                                          public nsIObserver,
                                          public nsITimerCallback,
-                                         public nsIDOMEventListener {
+                                         public nsIDOMEventListener153 {
  public:
   NS_DECL_NSINAMED
   NS_DECL_NSIOBSERVER
   NS_DECL_NSITIMERCALLBACK
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(SessionStoreChangeListener,
                                            nsIObserver)

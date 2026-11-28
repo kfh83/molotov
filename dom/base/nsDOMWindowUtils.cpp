@@ -70,6 +70,7 @@
 #include "nsPIDOMWindowInlines.h"
 #include "nsPresContext.h"
 #include "nsQueryContentEventResult.h"
+#include "nsIClassInfoImpl.h"
 #include "nsQueryObject.h"
 #include "nsRefreshDriver.h"
 #include "nsStyleUtil.h"
@@ -223,11 +224,25 @@ already_AddRefed<nsIRunnable> NativeInputRunnable::Create(
 
 constinit LinkedList<OldWindowSize> OldWindowSize::sList;
 
+// Class info lets script wrappers flatten both twins whichever interface a
+// caller reached the object through.
+#define NS_DOMWINDOWUTILS_CLASSINFO_CID              \
+  {0xbe787126,                                       \
+   0x091a,                                           \
+   0x49f3,                                           \
+   {0xa9, 0x02, 0xda, 0x11, 0x54, 0x33, 0x5c, 0x39}}
+
+NS_IMPL_CLASSINFO(nsDOMWindowUtils, nullptr, 0, NS_DOMWINDOWUTILS_CLASSINFO_CID)
+
 NS_INTERFACE_MAP_BEGIN(nsDOMWindowUtils)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMWindowUtils)
   NS_INTERFACE_MAP_ENTRY(nsIDOMWindowUtils)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMWindowUtils153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_IMPL_QUERY_CLASSINFO(nsDOMWindowUtils)
 NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsDOMWindowUtils, nsIDOMWindowUtils,
+                            nsIDOMWindowUtils153)
 
 NS_IMPL_ADDREF(nsDOMWindowUtils)
 NS_IMPL_RELEASE(nsDOMWindowUtils)
@@ -827,73 +842,73 @@ nsDOMWindowUtils::SendWheelEvent(float aX, float aY, double aDeltaX,
 
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::CAPS_LOCK) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_CAPS_LOCK),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_CAPS_LOCK),
     "Need to sync CapsLock value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::NUM_LOCK) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_NUM_LOCK),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_NUM_LOCK),
     "Need to sync NumLock value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::SHIFT_L) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_SHIFT_LEFT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_SHIFT_LEFT),
     "Need to sync ShiftLeft value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::SHIFT_R) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_SHIFT_RIGHT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_SHIFT_RIGHT),
     "Need to sync ShiftRight value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::CTRL_L) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_CONTROL_LEFT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_CONTROL_LEFT),
     "Need to sync ControlLeft value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::CTRL_R) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_CONTROL_RIGHT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_CONTROL_RIGHT),
     "Need to sync ControlRight value between nsIWidget::NativeModifiers "
     "and nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::ALT_L) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_ALT_LEFT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_ALT_LEFT),
     "Need to sync AltLeft value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::ALT_R) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_ALT_RIGHT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_ALT_RIGHT),
     "Need to sync AltRight value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::COMMAND_L) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_COMMAND_LEFT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_COMMAND_LEFT),
     "Need to sync CommandLeft value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::COMMAND_R) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_COMMAND_RIGHT),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_COMMAND_RIGHT),
     "Need to sync CommandRight value between nsIWidget::NativeModifiers "
     "and nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::HELP) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_HELP),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_HELP),
     "Need to sync Help value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::ALTGRAPH) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_ALT_GRAPH),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_ALT_GRAPH),
     "Need to sync AltGraph value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::FUNCTION) ==
-        static_cast<uint32_t>(nsIDOMWindowUtils::NATIVE_MODIFIER_FUNCTION),
+        static_cast<uint32_t>(nsIDOMWindowUtils153::NATIVE_MODIFIER_FUNCTION),
     "Need to sync Function value between nsIWidget::NativeModifiers and "
     "nsIDOMWindowUtils");
 static_assert(
     static_cast<uint32_t>(nsIWidget::NativeModifiers::NUMERIC_KEY_PAD) ==
         static_cast<uint32_t>(
-            nsIDOMWindowUtils::NATIVE_MODIFIER_NUMERIC_KEY_PAD),
+            nsIDOMWindowUtils153::NATIVE_MODIFIER_NUMERIC_KEY_PAD),
     "Need to sync NumericKeyPad value between nsIWidget::NativeModifiers "
     "and nsIDOMWindowUtils");
 
@@ -4101,8 +4116,11 @@ nsDOMWindowUtils::XpconnectArgument(nsISupports* aObj) {
 NS_IMETHODIMP
 nsDOMWindowUtils::AskPermission(nsIContentPermissionRequest* aRequest) {
   nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow);
+  nsCOMPtr<nsIContentPermissionRequest153> request =
+      do_QueryInterface(aRequest);
+  NS_ENSURE_TRUE(request, NS_ERROR_NO_INTERFACE);
   return nsContentPermissionUtils::AskPermission(
-      aRequest, window->GetCurrentInnerWindow());
+      request, window->GetCurrentInnerWindow());
 }
 
 NS_IMETHODIMP
@@ -4270,13 +4288,13 @@ nsDOMWindowUtils::GetDirectionFromText(const nsAString& aString,
       ::GetDirectionFromText(aString.BeginReading(), aString.Length(), nullptr);
   switch (dir) {
     case Directionality::Unset:
-      *aRetval = nsIDOMWindowUtils::DIRECTION_NOT_SET;
+      *aRetval = nsIDOMWindowUtils153::DIRECTION_NOT_SET;
       break;
     case Directionality::Rtl:
-      *aRetval = nsIDOMWindowUtils::DIRECTION_RTL;
+      *aRetval = nsIDOMWindowUtils153::DIRECTION_RTL;
       break;
     case Directionality::Ltr:
-      *aRetval = nsIDOMWindowUtils::DIRECTION_LTR;
+      *aRetval = nsIDOMWindowUtils153::DIRECTION_LTR;
       break;
     case Directionality::Auto:
       MOZ_ASSERT_UNREACHABLE(

@@ -36,7 +36,7 @@ class KeyEventHandler;
  * key events from a target. Responsible for executing the appropriate handler
  * when a keyboard event is received.
  */
-class GlobalKeyListener : public nsIDOMEventListener {
+class GlobalKeyListener : public nsIDOMEventListener153 {
  public:
   explicit GlobalKeyListener(dom::EventTarget* aTarget);
 
@@ -46,7 +46,7 @@ class GlobalKeyListener : public nsIDOMEventListener {
       EventListenerManager* aEventListenerManager);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
  protected:
   virtual ~GlobalKeyListener() = default;

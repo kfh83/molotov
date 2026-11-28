@@ -20,6 +20,8 @@ include("/tools/fuzzing/libfuzzer-config.mozbuild")
 XPIDL_SOURCES += [
     "mozIDOMWindow.idl",
     "nsIContentPolicy.idl",
+    "nsIContentPolicy153.idl",
+    "nsIContentPolicyBase.idl",
     "nsIDroppedLinkHandler.idl",
     "nsIEventSourceEventService.idl",
     "nsIFrameLoader.idl",
@@ -528,6 +530,7 @@ SOURCES += [
     "nsContentUtils.cpp",
     # this file doesn't like windows.h
     "nsDOMWindowUtils.cpp",
+    "nsDOMWindowUtils52.cpp",
     # Conflicts with windows.h's definition of SendMessage.
     "nsFrameMessageManager.cpp",
     # These files have a #error "Never include unwrapped windows.h in this file!"

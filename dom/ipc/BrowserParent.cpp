@@ -267,8 +267,8 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowserParent)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(BrowserParent)
   NS_INTERFACE_MAP_ENTRY(nsIAuthPromptProvider)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTION_CLASS(BrowserParent)
@@ -597,7 +597,7 @@ ParentShowInfo BrowserParent::GetShowInfo() {
 }
 
 already_AddRefed<nsIPrincipal> BrowserParent::GetContentPrincipal() const {
-  nsCOMPtr<nsIBrowser> browser =
+  nsCOMPtr<nsIBrowser153> browser =
       mFrameElement ? mFrameElement->AsBrowser() : nullptr;
   NS_ENSURE_TRUE(browser, nullptr);
 
@@ -941,14 +941,14 @@ mozilla::ipc::IPCResult BrowserParent::RecvMoveFocus(
         aForward
             ? (aForDocumentNavigation
                    ? static_cast<uint32_t>(
-                         nsIFocusManager::MOVEFOCUS_FORWARDDOC)
-                   : static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_FORWARD))
+                         nsIFocusManager153::MOVEFOCUS_FORWARDDOC)
+                   : static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_FORWARD))
             : (aForDocumentNavigation
                    ? static_cast<uint32_t>(
-                         nsIFocusManager::MOVEFOCUS_BACKWARDDOC)
+                         nsIFocusManager153::MOVEFOCUS_BACKWARDDOC)
                    : static_cast<uint32_t>(
-                         nsIFocusManager::MOVEFOCUS_BACKWARD));
-    fm->MoveFocus(nullptr, mFrameElement, type, nsIFocusManager::FLAG_BYKEY,
+                         nsIFocusManager153::MOVEFOCUS_BACKWARD));
+    fm->MoveFocus(nullptr, mFrameElement, type, nsIFocusManager153::FLAG_BYKEY,
                   getter_AddRefs(dummy));
   }
   return IPC_OK();
@@ -956,7 +956,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvMoveFocus(
 
 mozilla::ipc::IPCResult BrowserParent::RecvDropLinks(
     nsTArray<nsString>&& aLinks) {
-  nsCOMPtr<nsIBrowser> browser =
+  nsCOMPtr<nsIBrowser153> browser =
       mFrameElement ? mFrameElement->AsBrowser() : nullptr;
   if (browser) {
     // Verify that links have not been modified by the child. If links have
@@ -1739,7 +1739,7 @@ bool BrowserParent::QueryDropLinksForVerification() {
     return false;
   }
 
-  nsCOMPtr<nsIDroppedLinkHandler> dropHandler =
+  nsCOMPtr<nsIDroppedLinkHandler153> dropHandler =
       do_GetService("@mozilla.org/content/dropped-link-handler;1");
   if (!dropHandler) {
     NS_WARNING("No dropHandler to query links for verification");
@@ -2434,9 +2434,9 @@ bool BrowserParent::SendHandleTap(
     if (RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager()) {
       if (RefPtr<nsFrameLoader> frameLoader = GetFrameLoader()) {
         if (RefPtr<Element> element = frameLoader->GetOwnerContent()) {
-          fm->SetFocus(element, nsIFocusManager::FLAG_BYMOUSE |
-                                    nsIFocusManager::FLAG_BYTOUCH |
-                                    nsIFocusManager::FLAG_NOSCROLL);
+          fm->SetFocus(element, nsIFocusManager153::FLAG_BYMOUSE |
+                                    nsIFocusManager153::FLAG_BYTOUCH |
+                                    nsIFocusManager153::FLAG_NOSCROLL);
         }
       }
     }
@@ -3092,7 +3092,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvOnStateChange(
           "Unexpected WebProgressStateChangeData for non toplevel webProgress");
     }
 
-    if (nsCOMPtr<nsIBrowser> browser = GetBrowser()) {
+    if (nsCOMPtr<nsIBrowser153> browser = GetBrowser()) {
       (void)browser->SetIsNavigating(aStateChangeData->isNavigating());
       (void)browser->SetMayEnableCharacterEncodingMenu(
           aStateChangeData->mayEnableCharacterEncodingMenu());
@@ -3146,7 +3146,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvOnLocationChange(
 
   browsingContext->SetCurrentRemoteURI(aLocation);
 
-  nsCOMPtr<nsIBrowser> browser = GetBrowser();
+  nsCOMPtr<nsIBrowser153> browser = GetBrowser();
   if (aLocationChangeData.isSome()) {
     if (!browsingContext->IsTopContent()) {
       return IPC_FAIL(this,
@@ -3201,7 +3201,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvOnStatusChange(
 }
 
 mozilla::ipc::IPCResult BrowserParent::RecvNavigationFinished() {
-  nsCOMPtr<nsIBrowser> browser =
+  nsCOMPtr<nsIBrowser153> browser =
       mFrameElement ? mFrameElement->AsBrowser() : nullptr;
 
   if (browser) {
@@ -3251,8 +3251,8 @@ mozilla::ipc::IPCResult BrowserParent::RecvNotifyContentBlockingEvent(
   return IPC_OK();
 }
 
-already_AddRefed<nsIBrowser> BrowserParent::GetBrowser() {
-  nsCOMPtr<nsIBrowser> browser;
+already_AddRefed<nsIBrowser153> BrowserParent::GetBrowser() {
+  nsCOMPtr<nsIBrowser153> browser;
   RefPtr<Element> currentElement = mFrameElement;
 
   // In Responsive Design Mode, mFrameElement will be the <iframe mozbrowser>,
@@ -4257,7 +4257,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvLookUpDictionary(
 
 mozilla::ipc::IPCResult BrowserParent::RecvShowCanvasPermissionPrompt(
     const nsCString& aOrigin, const bool& aHideDoorHanger) {
-  nsCOMPtr<nsIBrowser> browser =
+  nsCOMPtr<nsIBrowser153> browser =
       mFrameElement ? mFrameElement->AsBrowser() : nullptr;
   if (!browser) {
     // If the tab is being closed, the browser may not be available.

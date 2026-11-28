@@ -60,7 +60,7 @@ function runTest() {
   var point = doc.defaultView.getSelection().getRangeAt(0).startOffset;
   ok(point==0, "Cursor should be at editor start before paste");
 
-  utils.sendContentCommandEvent("pasteTransferable", trans);
+  utils.sendContentCommandEvent153("pasteTransferable", trans);
 
   point = doc.defaultView.getSelection().getRangeAt(0).startOffset;
   ok(point>0, "Cursor should not be at editor start after paste");

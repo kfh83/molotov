@@ -107,10 +107,61 @@ inline const char* NS_CP_ContentTypeName(ExtContentPolicyType contentType) {
   return NS_CP_ContentTypeName(static_cast<nsContentPolicyType>(contentType));
 }
 
+/**
+ * Firefox 52's nsIContentPolicy (content type, origin URI, context, MIME
+ * guess, extra, request principal) beside 153's nsIContentPolicy153 (load
+ * info). A 52 call reaches a 153 policy through a load info built from the
+ * 52 arguments; a 153 check reaches a policy that only implements the 52
+ * interface (52 chrome and add-ons) with arguments taken from the load info.
+ */
+nsresult NS_CP_LoadInfoFrom52(nsContentPolicyType aContentType,
+                              nsIURI* aContentLocation, nsISupports* aContext,
+                              nsIPrincipal* aRequestPrincipal,
+                              nsILoadInfo** aLoadInfo);
+
+nsresult NS_CP_Check52Policy(nsIContentPolicy* aPolicy, bool aShouldLoad,
+                             nsIURI* aContentLocation,
+                             nsILoadInfo153* aLoadInfo, int16_t* aDecision);
+
+/**
+ * Defines the 52 nsIContentPolicy methods of a class that implements both
+ * twins: they call the class's nsIContentPolicy153 methods.
+ */
+#define NS_IMPL_NSICONTENTPOLICY_52(_class)                                   \
+  NS_IMETHODIMP                                                               \
+  _class::ShouldLoad(nsContentPolicyType aContentType,                        \
+                     nsIURI* aContentLocation, nsIURI* aRequestOrigin,        \
+                     nsISupports* aContext, const nsACString& aMimeTypeGuess, \
+                     nsISupports* aExtra, nsIPrincipal* aRequestPrincipal,    \
+                     int16_t* aDecision) {                                    \
+    nsCOMPtr<nsILoadInfo> loadInfo;                                           \
+    nsresult rv =                                                             \
+        NS_CP_LoadInfoFrom52(aContentType, aContentLocation, aContext,        \
+                             aRequestPrincipal, getter_AddRefs(loadInfo));    \
+    NS_ENSURE_SUCCESS(rv, rv);                                                \
+    return static_cast<nsIContentPolicy153*>(this)->ShouldLoad(               \
+        aContentLocation, loadInfo, aDecision);                               \
+  }                                                                           \
+                                                                              \
+  NS_IMETHODIMP                                                               \
+  _class::ShouldProcess(nsContentPolicyType aContentType,                     \
+                        nsIURI* aContentLocation, nsIURI* aRequestOrigin,     \
+                        nsISupports* aContext, const nsACString& aMimeType,   \
+                        nsISupports* aExtra, nsIPrincipal* aRequestPrincipal, \
+                        int16_t* aDecision) {                                 \
+    nsCOMPtr<nsILoadInfo> loadInfo;                                           \
+    nsresult rv =                                                             \
+        NS_CP_LoadInfoFrom52(aContentType, aContentLocation, aContext,        \
+                             aRequestPrincipal, getter_AddRefs(loadInfo));    \
+    NS_ENSURE_SUCCESS(rv, rv);                                                \
+    return static_cast<nsIContentPolicy153*>(this)->ShouldProcess(            \
+        aContentLocation, loadInfo, aDecision);                               \
+  }
+
 /* Passes on parameters from its "caller"'s context. */
 #define CHECK_CONTENT_POLICY(action)                          \
   PR_BEGIN_MACRO                                              \
-  nsCOMPtr<nsIContentPolicy> policy =                         \
+  nsCOMPtr<nsIContentPolicy153> policy =                      \
       do_GetService(NS_CONTENTPOLICY_CONTRACTID);             \
   if (!policy) return NS_ERROR_FAILURE;                       \
                                                               \
@@ -142,7 +193,7 @@ inline const char* NS_CP_ContentTypeName(ExtContentPolicyType contentType) {
       return NS_OK;                                                           \
     }                                                                         \
     if (contentType != nsIContentPolicy::TYPE_DOCUMENT &&                     \
-        contentType != nsIContentPolicy::TYPE_UA_FONT) {                      \
+        contentType != nsIContentPolicy153::TYPE_UA_FONT) {                   \
       *decision = nsIContentPolicy::ACCEPT;                                   \
       nsCOMPtr<nsINode> n = do_QueryInterface(context);                       \
       if (!n) {                                                               \
@@ -153,7 +204,7 @@ inline const char* NS_CP_ContentTypeName(ExtContentPolicyType contentType) {
         mozilla::dom::Document* d = n->OwnerDoc();                            \
         if (d->IsLoadedAsData() || d->IsBeingUsedAsImage() ||                 \
             d->IsResourceDoc()) {                                             \
-          nsCOMPtr<nsIContentPolicy> dataPolicy =                             \
+          nsCOMPtr<nsIContentPolicy153> dataPolicy =                          \
               do_GetService("@mozilla.org/data-document-content-policy;1");   \
           if (dataPolicy) {                                                   \
             dataPolicy->action(contentLocation, loadInfo, decision);          \
@@ -177,7 +228,7 @@ inline const char* NS_CP_ContentTypeName(ExtContentPolicyType contentType) {
  */
 inline nsresult NS_CheckContentLoadPolicy(
     nsIURI* contentLocation, nsILoadInfo153* loadInfo, int16_t* decision,
-    nsIContentPolicy* policyService = nullptr) {
+    nsIContentPolicy153* policyService = nullptr) {
   nsIPrincipal* loadingPrincipal = loadInfo->GetLoadingPrincipal();
   nsCOMPtr<nsISupports> context = loadInfo->GetLoadingContext();
   nsContentPolicyType contentType = loadInfo->InternalContentPolicyType();
@@ -193,7 +244,7 @@ inline nsresult NS_CheckContentLoadPolicy(
  */
 inline nsresult NS_CheckContentProcessPolicy(
     nsIURI* contentLocation, nsILoadInfo153* loadInfo, int16_t* decision,
-    nsIContentPolicy* policyService = nullptr) {
+    nsIContentPolicy153* policyService = nullptr) {
   nsIPrincipal* loadingPrincipal = loadInfo->GetLoadingPrincipal();
   nsCOMPtr<nsISupports> context = loadInfo->GetLoadingContext();
   nsContentPolicyType contentType = loadInfo->InternalContentPolicyType();

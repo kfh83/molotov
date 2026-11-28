@@ -172,7 +172,7 @@ class ServiceWorkerRegistrationActor extends Actor {
     const originAttributes = ChromeUtils.originAttributesToSuffix(
       principal.originAttributes
     );
-    swm.sendPushEvent(originAttributes, scope);
+    swm.sendPushEvent153(originAttributes, scope);
   }
 
   /**

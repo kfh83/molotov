@@ -17,7 +17,7 @@ export class TestSupportChild extends GeckoViewActorChild {
             resolve();
           };
           Services.obs.addObserver(repaintDone, "apz-repaints-flushed");
-          if (this.contentWindow.windowUtils.flushApzRepaints()) {
+          if (this.contentWindow.windowUtils.flushApzRepaints153()) {
             debug`Flushed APZ repaints, waiting for callback...`;
           } else {
             debug`Flushing APZ repaints was a no-op, triggering callback directly...`;

@@ -266,16 +266,16 @@ RequestDestination InternalRequest::MapContentPolicyTypeToRequestDestination(
       return RequestDestination::_empty;
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT:
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD:
     case nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
-    case nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
-    case nsIContentPolicy::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
+    case nsIContentPolicy153::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
     case nsIContentPolicy::TYPE_SCRIPT:
       return RequestDestination::Script;
     case nsIContentPolicy::TYPE_INTERNAL_WORKER:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE:
       return RequestDestination::Worker;
     case nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER:
       return RequestDestination::Sharedworker;
@@ -283,7 +283,7 @@ RequestDestination InternalRequest::MapContentPolicyTypeToRequestDestination(
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_PRELOAD:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON:
-    case nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION:
+    case nsIContentPolicy153::TYPE_INTERNAL_IMAGE_NOTIFICATION:
     case nsIContentPolicy::TYPE_IMAGE:
       return RequestDestination::Image;
     case nsIContentPolicy::TYPE_STYLESHEET:
@@ -305,18 +305,18 @@ RequestDestination InternalRequest::MapContentPolicyTypeToRequestDestination(
     case nsIContentPolicy::TYPE_PING:
       return RequestDestination::_empty;
     case nsIContentPolicy::TYPE_XMLHTTPREQUEST:
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
       return RequestDestination::_empty;
     case nsIContentPolicy::TYPE_INTERNAL_EVENTSOURCE:
       return RequestDestination::_empty;
     case nsIContentPolicy::TYPE_DTD:
-    case nsIContentPolicy::TYPE_INTERNAL_DTD:
-    case nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
+    case nsIContentPolicy153::TYPE_INTERNAL_DTD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
       return RequestDestination::_empty;
     case nsIContentPolicy::TYPE_FONT:
-    case nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD:
-    case nsIContentPolicy::TYPE_UA_FONT:
+    case nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD:
+    case nsIContentPolicy153::TYPE_UA_FONT:
       return RequestDestination::Font;
     case nsIContentPolicy::TYPE_MEDIA:
       return RequestDestination::_empty;
@@ -335,31 +335,31 @@ RequestDestination InternalRequest::MapContentPolicyTypeToRequestDestination(
     case nsIContentPolicy::TYPE_BEACON:
       return RequestDestination::_empty;
     case nsIContentPolicy::TYPE_FETCH:
-    case nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD:
       return RequestDestination::_empty;
     case nsIContentPolicy::TYPE_WEB_MANIFEST:
       return RequestDestination::Manifest;
-    case nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD:
+    case nsIContentPolicy153::TYPE_SAVEAS_DOWNLOAD:
       return RequestDestination::_empty;
-    case nsIContentPolicy::TYPE_SPECULATIVE:
+    case nsIContentPolicy153::TYPE_SPECULATIVE:
       return RequestDestination::_empty;
-    case nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET:
       return RequestDestination::Audioworklet;
-    case nsIContentPolicy::TYPE_INTERNAL_PAINTWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_PAINTWORKLET:
       return RequestDestination::Paintworklet;
-    case nsIContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA:
+    case nsIContentPolicy153::TYPE_PROXIED_WEBRTC_MEDIA:
       return RequestDestination::_empty;
-    case nsIContentPolicy::TYPE_WEB_IDENTITY:
+    case nsIContentPolicy153::TYPE_WEB_IDENTITY:
       return RequestDestination::_empty;
-    case nsIContentPolicy::TYPE_WEB_TRANSPORT:
+    case nsIContentPolicy153::TYPE_WEB_TRANSPORT:
       return RequestDestination::_empty;
-    case nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE:
+    case nsIContentPolicy153::TYPE_INTERNAL_EXTERNAL_RESOURCE:
       return RequestDestination::Image;
-    case nsIContentPolicy::TYPE_JSON:
-    case nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD:
+    case nsIContentPolicy153::TYPE_JSON:
+    case nsIContentPolicy153::TYPE_INTERNAL_JSON_PRELOAD:
       return RequestDestination::Json;
-    case nsIContentPolicy::TYPE_TEXT:
-    case nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD:
+    case nsIContentPolicy153::TYPE_TEXT:
+    case nsIContentPolicy153::TYPE_INTERNAL_TEXT_PRELOAD:
       return RequestDestination::Text;
     case nsIContentPolicy::TYPE_INVALID:
       break;

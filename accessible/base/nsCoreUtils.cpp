@@ -246,10 +246,11 @@ nsresult nsCoreUtils::ScrollSubstringTo(nsIFrame* aFrame, nsRange* aRange,
   }
 
   const RefPtr<dom::Selection> selection = [&]() -> dom::Selection* {
-    nsISelectionController* const selCon = aFrame->GetSelectionController();
+    nsISelectionController153* const selCon =
+        aFrame->GetSelectionController();
     NS_ENSURE_TRUE(selCon, nullptr);
     return selCon->GetSelection(
-        nsISelectionController::SELECTION_ACCESSIBILITY);
+        nsISelectionController153::SELECTION_ACCESSIBILITY);
   }();
   if (MOZ_UNLIKELY(!selection)) {
     return NS_ERROR_FAILURE;

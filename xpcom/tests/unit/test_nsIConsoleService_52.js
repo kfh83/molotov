@@ -48,9 +48,9 @@ add_task(function test_console_message() {
 
 add_task(function test_script_error() {
   const error = Cc["@mozilla.org/scripterror;1"].createInstance(
-    Ci.nsIScriptError
+    Ci.nsIScriptError153
   );
-  error.init(
+  error.init153(
     "test_nsIConsoleService_52 error",
     "file.js",
     1,
@@ -61,7 +61,8 @@ add_task(function test_script_error() {
     true
   );
   Assert.ok(error instanceof Ci.nsIConsoleMessage);
-  Assert.ok(!("microSecondTimeStamp" in error));
+  // Script errors carry class info listing both console message twins.
+  Assert.ok("microSecondTimeStamp" in error);
   Assert.ok(error.message.includes("test_nsIConsoleService_52 error"));
   Assert.equal(error.logLevel, Ci.nsIConsoleMessage.warn);
 

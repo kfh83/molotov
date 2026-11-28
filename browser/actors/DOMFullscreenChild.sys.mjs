@@ -27,7 +27,7 @@ export class DOMFullscreenChild extends JSWindowActorChild {
             break;
           }
           this._isNotTheRequestSource = true;
-          windowUtils.remoteFrameFullscreenChanged(remoteFrame);
+          windowUtils.remoteFrameFullscreenChanged153(remoteFrame);
         } else {
           this._waitForMozAfterPaint = true;
           this._lastTransactionId = windowUtils.lastTransactionId;
@@ -59,7 +59,7 @@ export class DOMFullscreenChild extends JSWindowActorChild {
           // exiting fullscreen, it is okay to not ask it to exit fullscreen.
           if (windowUtils) {
             this._lastTransactionId = windowUtils.lastTransactionId;
-            windowUtils.exitFullscreen();
+            windowUtils.exitFullscreen153();
           }
         } else if (isNotTheRequestSource) {
           // If we are not the request source and have exited fullscreen, reply

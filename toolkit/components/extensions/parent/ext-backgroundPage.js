@@ -234,8 +234,8 @@ class BackgroundWorker {
     return new Promise((resolve, reject) => {
       const resolveOnActive = () => {
         if (
-          registrationInfo.activeWorker?.state ===
-          Ci.nsIServiceWorkerInfo.STATE_ACTIVATED
+          registrationInfo.activeWorker?.state153 ===
+          Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED
         ) {
           resolve();
           return true;

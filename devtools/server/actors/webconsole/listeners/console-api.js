@@ -75,7 +75,7 @@ class ConsoleAPIListener {
   init() {
     const ConsoleAPIStorage = Cc[
       "@mozilla.org/consoleAPI-storage;1"
-    ].getService(Ci.nsIConsoleAPIStorage);
+    ].getService(Ci.nsIConsoleAPIStorage153);
 
     // Note that the listener is process-wide. We will filter the messages as
     // needed, see onConsoleAPILogEvent().
@@ -213,7 +213,7 @@ class ConsoleAPIListener {
     let messages = [];
     const ConsoleAPIStorage = Cc[
       "@mozilla.org/consoleAPI-storage;1"
-    ].getService(Ci.nsIConsoleAPIStorage);
+    ].getService(Ci.nsIConsoleAPIStorage153);
 
     // if !this.window, we're in a browser console. Retrieve all events
     // for filtering based on privacy.
@@ -248,7 +248,7 @@ class ConsoleAPIListener {
   destroy() {
     const ConsoleAPIStorage = Cc[
       "@mozilla.org/consoleAPI-storage;1"
-    ].getService(Ci.nsIConsoleAPIStorage);
+    ].getService(Ci.nsIConsoleAPIStorage153);
     ConsoleAPIStorage.removeLogEventListener(this.onConsoleAPILogEvent);
     this.window = this.handler = null;
   }

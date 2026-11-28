@@ -19,10 +19,10 @@ XPCOMUtils.defineLazyScriptGetter(
 // in some cases and causes timeouts.
 function BrowserDOMWindow() {}
 BrowserDOMWindow.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIBrowserDOMWindow"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIBrowserDOMWindow153"]),
 
   _maybeOpen(aOpenWindowInfo, aWhere) {
-    if (aWhere == Ci.nsIBrowserDOMWindow.OPEN_PRINT_BROWSER) {
+    if (aWhere == Ci.nsIBrowserDOMWindow153.OPEN_PRINT_BROWSER) {
       return PrintUtils.handleStaticCloneCreatedForPrint(aOpenWindowInfo);
     }
     return null;
@@ -32,7 +32,7 @@ BrowserDOMWindow.prototype = {
     return this._maybeOpen(aOpenWindowInfo, aWhere)?.browsingContext;
   },
 
-  openURI(aURI, aOpenWindowInfo, aWhere) {
+  openURI153(aURI, aOpenWindowInfo, aWhere) {
     return this._maybeOpen(aOpenWindowInfo, aWhere)?.browsingContext;
   },
 
@@ -40,7 +40,7 @@ BrowserDOMWindow.prototype = {
     return this._maybeOpen(aParams.openWindowInfo, aWhere);
   },
 
-  openURIInFrame(aURI, aParams, aWhere) {
+  openURIInFrame153(aURI, aParams, aWhere) {
     return this._maybeOpen(aParams.openWindowInfo, aWhere);
   },
 

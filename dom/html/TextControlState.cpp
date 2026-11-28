@@ -45,6 +45,8 @@
 #include "nsIController.h"
 #include "nsIControllers.h"
 #include "nsIDOMEventListener.h"
+#include "nsIDOMNode.h"
+#include "nsISelection.h"
 #include "nsIDocumentEncoder.h"
 #include "nsIWidget.h"
 #include "nsPIDOMWindow.h"
@@ -237,7 +239,8 @@ static bool SuppressEventHandlers(Element* aElement) {
  *****************************************************************************/
 
 class TextInputSelectionController final : public nsSupportsWeakReference,
-                                           public nsISelectionController {
+                                           public nsISelectionController,
+                                           public nsISelectionController153 {
   ~TextInputSelectionController() = default;
 
  public:
@@ -266,7 +269,7 @@ class TextInputSelectionController final : public nsSupportsWeakReference,
   MOZ_CAN_RUN_SCRIPT NS_IMETHOD ScrollSelectionIntoView(
       RawSelectionType aRawSelectionType, SelectionRegion aRegion,
       ControllerScrollFlags aFlags) override;
-  NS_IMETHOD RepaintSelection(RawSelectionType aRawSelectionType) override;
+  NS_IMETHOD RepaintSelection153(RawSelectionType aRawSelectionType) override;
   nsresult RepaintSelection(nsPresContext* aPresContext,
                             SelectionType aSelectionType);
   NS_IMETHOD SetCaretEnabled(bool enabled) override;
@@ -294,7 +297,25 @@ class TextInputSelectionController final : public nsSupportsWeakReference,
   NS_IMETHOD ScrollCharacter(bool aRight) override;
   void SelectionWillTakeFocus() override;
   void SelectionWillLoseFocus() override;
-  using nsISelectionController::ScrollSelectionIntoView;
+  using nsISelectionController153::ScrollSelectionIntoView;
+
+  // Firefox 52 nsISelectionController members whose selection types and
+  // scroll flags use the 52 values; they translate to the 153 ones.
+  NS_IMETHOD GetSelection(RawSelectionType aRawSelectionType52,
+                          nsISelection** aSelection) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD ScrollSelectionIntoView(
+      RawSelectionType aRawSelectionType52, SelectionRegion aRegion,
+      int16_t aFlags52) override;
+  NS_IMETHOD RepaintSelection(RawSelectionType aRawSelectionType52) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CharacterExtendForDelete() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CharacterExtendForBackspace() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD WordExtendForDelete(
+      bool aForward) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SelectAll() override;
+  NS_IMETHOD CheckVisibility(nsIDOMNode* aNode, int16_t aStartOffset,
+                             int16_t aEndOffset, bool* aRetval) override;
+  nsresult CheckVisibilityContent(nsIContent* aNode, int16_t aStartOffset,
+                                  int16_t aEndOffset, bool* aRetval) override;
 
   ScrollContainerFrame* GetScrollFrame() const {
     if (!mFrameSelection) {
@@ -429,7 +450,7 @@ TextInputSelectionController::ScrollSelectionIntoView(
 }
 
 NS_IMETHODIMP
-TextInputSelectionController::RepaintSelection(
+TextInputSelectionController::RepaintSelection153(
     RawSelectionType aRawSelectionType) {
   if (!mFrameSelection) {
     return NS_ERROR_NULL_POINTER;
@@ -445,6 +466,113 @@ nsresult TextInputSelectionController::RepaintSelection(
   }
   RefPtr<nsFrameSelection> frameSelection = mFrameSelection;
   return frameSelection->RepaintSelection(aSelectionType);
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::GetSelection(RawSelectionType aRawSelectionType52,
+                                           nsISelection** aSelection) {
+  if (!mFrameSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+
+  RefPtr<Selection> selection =
+      mFrameSelection->GetSelection(ToSelectionTypeFrom52(aRawSelectionType52));
+  // GetSelection() fails only when aRawSelectionType52 is invalid value.
+  if (!selection) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  nsCOMPtr<nsISelection> result =
+      do_QueryInterface(static_cast<nsISupports*>(selection));
+  result.forget(aSelection);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::ScrollSelectionIntoView(
+    RawSelectionType aRawSelectionType52, SelectionRegion aRegion,
+    int16_t aFlags52) {
+  if (!mFrameSelection) {
+    return NS_ERROR_FAILURE;
+  }
+  RefPtr<nsFrameSelection> frameSelection = mFrameSelection;
+  return frameSelection->ScrollSelectionIntoView(
+      ToSelectionTypeFrom52(aRawSelectionType52), aRegion,
+      ToControllerScrollFlagsFrom52(aFlags52));
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::RepaintSelection(
+    RawSelectionType aRawSelectionType52) {
+  if (!mFrameSelection) {
+    return NS_ERROR_FAILURE;
+  }
+  RefPtr<nsFrameSelection> frameSelection = mFrameSelection;
+  return frameSelection->RepaintSelection(
+      ToSelectionTypeFrom52(aRawSelectionType52));
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::CharacterExtendForDelete() {
+  if (!mFrameSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  RefPtr<nsFrameSelection> frameSelection = mFrameSelection;
+  return frameSelection->CharacterExtendForDelete();
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::CharacterExtendForBackspace() {
+  if (!mFrameSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  RefPtr<nsFrameSelection> frameSelection = mFrameSelection;
+  return frameSelection->CharacterExtendForBackspace();
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::WordExtendForDelete(bool aForward) {
+  if (!mFrameSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  RefPtr<nsFrameSelection> frameSelection = mFrameSelection;
+  return frameSelection->WordExtendForDelete(aForward);
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::SelectAll() {
+  if (!mFrameSelection) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  RefPtr<nsFrameSelection> frameSelection = mFrameSelection;
+  return frameSelection->SelectAll();
+}
+
+NS_IMETHODIMP
+TextInputSelectionController::CheckVisibility(nsIDOMNode* aNode,
+                                              int16_t aStartOffset,
+                                              int16_t aEndOffset,
+                                              bool* aRetval) {
+  if (!mPresShellWeak) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  nsCOMPtr<nsISelectionController> shell = do_QueryReferent(mPresShellWeak);
+  if (!shell) {
+    return NS_ERROR_FAILURE;
+  }
+  return shell->CheckVisibility(aNode, aStartOffset, aEndOffset, aRetval);
+}
+
+nsresult TextInputSelectionController::CheckVisibilityContent(
+    nsIContent* aNode, int16_t aStartOffset, int16_t aEndOffset,
+    bool* aRetval) {
+  if (!mPresShellWeak) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  nsCOMPtr<nsISelectionController> shell = do_QueryReferent(mPresShellWeak);
+  NS_ENSURE_TRUE(shell, NS_ERROR_FAILURE);
+  return shell->CheckVisibilityContent(aNode, aStartOffset, aEndOffset,
+                                       aRetval);
 }
 
 NS_IMETHODIMP
@@ -725,8 +853,8 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(TextInputListener)
 
 NS_INTERFACE_MAP_BEGIN(TextInputListener)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener153)
   NS_INTERFACE_MAP_ENTRIES_CYCLE_COLLECTION(TextInputListener)
 NS_INTERFACE_MAP_END
 
@@ -1431,7 +1559,7 @@ TextEditor* TextControlState::GetExtantTextEditor() const {
   return mTextEditor;
 }
 
-nsISelectionController* TextControlState::GetSelectionController() const {
+nsISelectionController153* TextControlState::GetSelectionController() const {
   return mSelCon;
 }
 
@@ -1910,7 +2038,8 @@ void TextControlState::SetSelectionRange(uint32_t aStart, uint32_t aEnd,
     aStart = std::min(aStart, textLength);
     aEnd = std::min(aEnd, textLength);
     auto result = selection->SetStartAndEndInLimiter(
-        *text, aStart, *text, aEnd, direction, nsISelectionListener::JS_REASON);
+        *text, aStart, *text, aEnd, direction,
+        nsISelectionListener153::JS_REASON);
     if (result.isErr()) {
       return aRv.Throw(result.unwrapErr());
     }
@@ -2131,7 +2260,7 @@ void TextControlState::SetRangeText(const nsAString& aReplacement,
       // `selection` will be grabbed by selectionBatcher itself.  Thus, we don't
       // need to grab it by ourselves.
       MOZ_KnownLive(selection), __FUNCTION__,
-      nsISelectionListener::JS_REASON);  // no-op if nullptr
+      nsISelectionListener153::JS_REASON);  // no-op if nullptr
 
   MOZ_ASSERT(aStart <= aEnd);
   value.Replace(aStart, aEnd - aStart, aReplacement);

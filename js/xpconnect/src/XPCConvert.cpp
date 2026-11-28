@@ -1183,7 +1183,7 @@ static nsresult JSErrorToXPCException(JSContext* cx, const char* toStringResult,
                                          : nsIScriptError::errorFlag;
 
     data = new nsScriptError();
-    data->nsIScriptError::InitWithWindowID(
+    data->nsIScriptError153::InitWithWindowID(
         bestMessage,
         nsDependentCString(report->filename ? report->filename.c_str() : ""),
         report->lineno, report->column.oneOriginValue(), flags,

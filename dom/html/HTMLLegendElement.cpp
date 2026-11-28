@@ -86,8 +86,8 @@ void HTMLLegendElement::Focus(const FocusOptions& aOptions,
   }
 
   RefPtr<Element> result;
-  aError = fm->MoveFocus(nullptr, this, nsIFocusManager::MOVEFOCUS_FORWARD,
-                         nsIFocusManager::FLAG_NOPARENTFRAME |
+  aError = fm->MoveFocus(nullptr, this, nsIFocusManager153::MOVEFOCUS_FORWARD,
+                         nsIFocusManager153::FLAG_NOPARENTFRAME |
                              nsFocusManager::ProgrammaticFocusFlags(aOptions),
                          getter_AddRefs(result));
 }

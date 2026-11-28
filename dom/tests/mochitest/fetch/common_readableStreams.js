@@ -293,7 +293,7 @@ async function test_codeExecution(compartment) {
 function addConsoleStorageListener(listener) {
   const ConsoleAPIStorage = SpecialPowers.Cc[
     "@mozilla.org/consoleAPI-storage;1"
-  ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage);
+  ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage153);
   listener.__handler = (message, id) => {
     listener.observe(message, id);
   };
@@ -306,7 +306,7 @@ function addConsoleStorageListener(listener) {
 function removeConsoleStorageListener(listener) {
   const ConsoleAPIStorage = SpecialPowers.Cc[
     "@mozilla.org/consoleAPI-storage;1"
-  ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage);
+  ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage153);
   ConsoleAPIStorage.removeLogEventListener(listener.__handler);
 }
 

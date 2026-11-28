@@ -481,7 +481,7 @@ export var ScreenshotsUtils = {
       Math.min(Math.max(top, contentTop), windowBottom)
     );
 
-    win.windowUtils.sendNativeMouseEvent(
+    win.windowUtils.sendNativeMouseEvent153(
       parsedLeft,
       parsedTop,
       win.windowUtils.NATIVE_MOUSE_MESSAGE_MOVE,

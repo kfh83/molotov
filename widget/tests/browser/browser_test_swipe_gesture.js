@@ -808,7 +808,7 @@ add_task(async () => {
       const scrollId = SpecialPowers.DOMWindowUtils.getViewId(
         content.document.scrollingElement
       );
-      const data = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData();
+      const data = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData153();
       return data.additionalData.some(entry => {
         return (
           entry.key == scrollId &&
@@ -1032,7 +1032,7 @@ add_task(async () => {
       const scrollId = SpecialPowers.DOMWindowUtils.getViewId(
         content.document.scrollingElement
       );
-      const data = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData();
+      const data = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData153();
       return data.additionalData.some(entry => {
         return entry.key == scrollId && entry.value.includes("overscrolled");
       });

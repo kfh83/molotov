@@ -68,7 +68,7 @@ export class CredentialChooserService {
       headers: [["Accept", "application/json"]],
     });
     // This overrides the Sec-Fetch-Dest to `webidentity` rather than `empty`
-    request.overrideContentPolicyType(Ci.nsIContentPolicy.TYPE_WEB_IDENTITY);
+    request.overrideContentPolicyType(Ci.nsIContentPolicy153.TYPE_WEB_IDENTITY);
     try {
       let response = await fetch(request);
       return response.json();
@@ -102,7 +102,7 @@ export class CredentialChooserService {
       headers: [["Accept", "application/json"]],
     });
     // This overrides the Sec-Fetch-Dest to `webidentity` rather than `empty`
-    request.overrideContentPolicyType(Ci.nsIContentPolicy.TYPE_WEB_IDENTITY);
+    request.overrideContentPolicyType(Ci.nsIContentPolicy153.TYPE_WEB_IDENTITY);
     try {
       let response = await fetch(request);
       return response.json();
@@ -132,7 +132,7 @@ export class CredentialChooserService {
       headers: [["Accept", "application/json"]],
     });
     // This overrides the Sec-Fetch-Dest to `webidentity` rather than `empty`
-    request.overrideContentPolicyType(Ci.nsIContentPolicy.TYPE_WEB_IDENTITY);
+    request.overrideContentPolicyType(Ci.nsIContentPolicy153.TYPE_WEB_IDENTITY);
     try {
       let response = await fetch(request);
       return response.json();
@@ -161,7 +161,7 @@ export class CredentialChooserService {
       headers: [["Content-type", "application/x-www-form-urlencoded"]],
     });
     // This overrides the Sec-Fetch-Dest to `webidentity` rather than `empty`
-    request.overrideContentPolicyType(Ci.nsIContentPolicy.TYPE_WEB_IDENTITY);
+    request.overrideContentPolicyType(Ci.nsIContentPolicy153.TYPE_WEB_IDENTITY);
     try {
       let response = await fetch(request);
       return response.json();
@@ -190,7 +190,7 @@ export class CredentialChooserService {
       headers: [["Content-type", "application/x-www-form-urlencoded"]],
     });
     // This overrides the Sec-Fetch-Dest to `webidentity` rather than `empty`
-    request.overrideContentPolicyType(Ci.nsIContentPolicy.TYPE_WEB_IDENTITY);
+    request.overrideContentPolicyType(Ci.nsIContentPolicy153.TYPE_WEB_IDENTITY);
     try {
       let response = await fetch(request);
       return response.json();

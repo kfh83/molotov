@@ -145,10 +145,10 @@ function test_open_with_dialog() {
 // when "browser.link.open_newwindow" is nsIBrowserDOMWindow.OPEN_NEWWINDOW
 function test_open_when_open_new_window_by_pref() {
   const PREF_NAME = "browser.link.open_newwindow";
-  Services.prefs.setIntPref(PREF_NAME, Ci.nsIBrowserDOMWindow.OPEN_NEWWINDOW);
+  Services.prefs.setIntPref(PREF_NAME, Ci.nsIBrowserDOMWindow153.OPEN_NEWWINDOW);
   is(
     Services.prefs.getIntPref(PREF_NAME),
-    Ci.nsIBrowserDOMWindow.OPEN_NEWWINDOW,
+    Ci.nsIBrowserDOMWindow153.OPEN_NEWWINDOW,
     PREF_NAME + " is nsIBrowserDOMWindow.OPEN_NEWWINDOW at this time"
   );
 

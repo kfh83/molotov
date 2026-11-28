@@ -66,7 +66,7 @@
         let entry = zoom_out[i];
         for (let j = 0; j < entry.length; j++) {
           await new Promise(resolve => {
-            utils.sendNativeTouchPoint(
+            utils.sendNativeTouchPoint153(
               touchIds[j],
               utils.TOUCH_CONTACT,
               entry[j].x,
@@ -83,7 +83,7 @@
         if (i == zoom_out.length - 1) {
           for (let j = 0; j < entry.length; j++) {
             await new Promise(resolve => {
-              utils.sendNativeTouchPoint(
+              utils.sendNativeTouchPoint153(
                 touchIds[j],
                 utils.TOUCH_REMOVE,
                 entry[j].x,

@@ -1243,12 +1243,12 @@ var gXPInstallObserver = {
   logWarningFullScreenInstallBlocked() {
     // If notifications have been removed, log a warning to the website console
     let consoleMsg = Cc["@mozilla.org/scripterror;1"].createInstance(
-      Ci.nsIScriptError
+      Ci.nsIScriptError153
     );
     const message = lazy.l10n.formatValueSync(
       "addon-install-full-screen-blocked"
     );
-    consoleMsg.initWithWindowID(
+    consoleMsg.initWithWindowID153(
       message,
       gBrowser.currentURI.spec,
       0,

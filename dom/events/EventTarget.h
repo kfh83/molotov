@@ -10,7 +10,7 @@
 #include "nsISupports.h"
 #include "nsWrapperCache.h"
 
-class nsIDOMEventListener;
+class nsIDOMEventListener153;
 class nsIGlobalObject;
 class nsINode;
 class nsPIDOMWindowInner;
@@ -77,7 +77,7 @@ class EventTarget : public nsISupports, public nsWrapperCache {
    * has a "use capture" boolean, not an EventListenerOptions.
    */
   nsresult AddEventListener(const nsAString& aType,
-                            nsIDOMEventListener* aListener, bool aUseCapture,
+                            nsIDOMEventListener153* aListener, bool aUseCapture,
                             const Nullable<bool>& aWantsUntrusted);
 
  public:
@@ -86,11 +86,11 @@ class EventTarget : public nsISupports, public nsWrapperCache {
    * AddEventListener simpler to call for consumers.
    */
   nsresult AddEventListener(const nsAString& aType,
-                            nsIDOMEventListener* aListener, bool aUseCapture) {
+                            nsIDOMEventListener153* aListener, bool aUseCapture) {
     return AddEventListener(aType, aListener, aUseCapture, Nullable<bool>());
   }
   nsresult AddEventListener(const nsAString& aType,
-                            nsIDOMEventListener* aListener, bool aUseCapture,
+                            nsIDOMEventListener153* aListener, bool aUseCapture,
                             bool aWantsUntrusted) {
     return AddEventListener(aType, aListener, aUseCapture,
                             Nullable<bool>(aWantsUntrusted));
@@ -102,20 +102,20 @@ class EventTarget : public nsISupports, public nsWrapperCache {
    * standard RemoveEventListener.
    */
   void RemoveEventListener(const nsAString& aType,
-                           nsIDOMEventListener* aListener, bool aUseCapture);
+                           nsIDOMEventListener153* aListener, bool aUseCapture);
   /**
    * RemoveSystemEventListener() should be used if you have used
    * AddSystemEventListener().
    */
   void RemoveSystemEventListener(const nsAString& aType,
-                                 nsIDOMEventListener* aListener,
+                                 nsIDOMEventListener153* aListener,
                                  bool aUseCapture);
 
   /**
    * Add a system event listener with the default wantsUntrusted value.
    */
   nsresult AddSystemEventListener(const nsAString& aType,
-                                  nsIDOMEventListener* aListener,
+                                  nsIDOMEventListener153* aListener,
                                   bool aUseCapture) {
     return AddSystemEventListener(aType, aListener, aUseCapture,
                                   Nullable<bool>());
@@ -125,7 +125,7 @@ class EventTarget : public nsISupports, public nsWrapperCache {
    * Add a system event listener with the given wantsUntrusted value.
    */
   nsresult AddSystemEventListener(const nsAString& aType,
-                                  nsIDOMEventListener* aListener,
+                                  nsIDOMEventListener153* aListener,
                                   bool aUseCapture, bool aWantsUntrusted) {
     return AddSystemEventListener(aType, aListener, aUseCapture,
                                   Nullable<bool>(aWantsUntrusted));
@@ -363,7 +363,7 @@ class EventTarget : public nsISupports, public nsWrapperCache {
    *                         Null if you want the default behavior.
    */
   nsresult AddSystemEventListener(const nsAString& aType,
-                                  nsIDOMEventListener* aListener,
+                                  nsIDOMEventListener153* aListener,
                                   bool aUseCapture,
                                   const Nullable<bool>& aWantsUntrusted);
 };

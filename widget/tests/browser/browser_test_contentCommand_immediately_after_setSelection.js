@@ -29,7 +29,7 @@ add_task(async function () {
         // a[b]c
         window.windowUtils.sendSelectionSetEvent("a".length, "b".length);
         // a[]c or a[B]c
-        window.windowUtils.sendContentCommandEvent(
+        window.windowUtils.sendContentCommandEvent153(
           test.command,
           null,
           test.data

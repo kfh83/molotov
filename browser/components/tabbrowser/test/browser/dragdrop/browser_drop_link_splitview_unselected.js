@@ -6,7 +6,7 @@
 
 async function checkDropUrl(browser, url) {
   const loaded = BrowserTestUtils.browserLoaded(browser, false, url);
-  browser.dropLinks(
+  browser.dropLinks153(
     [url, "", ""],
     Services.scriptSecurityManager.getSystemPrincipal()
   );

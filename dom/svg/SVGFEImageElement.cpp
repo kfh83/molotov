@@ -51,10 +51,14 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 //----------------------------------------------------------------------
 // nsISupports methods
 
-NS_IMPL_ISUPPORTS_CYCLE_COLLECTION_INHERITED(SVGFEImageElement,
-                                             SVGFEImageElementBase,
-                                             imgINotificationObserver,
-                                             nsIImageLoadingContent)
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(SVGFEImageElement)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver,
+                                   nsIImageLoadingContent)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent153)
+NS_INTERFACE_MAP_END_INHERITING(SVGFEImageElementBase)
+NS_IMPL_ADDREF_INHERITED(SVGFEImageElement, SVGFEImageElementBase)
+NS_IMPL_RELEASE_INHERITED(SVGFEImageElement, SVGFEImageElementBase)
 
 //----------------------------------------------------------------------
 // Implementation

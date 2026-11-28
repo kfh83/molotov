@@ -39,7 +39,7 @@ class nsFormFillController final : public nsIFormFillController,
                                    public nsIAutoCompleteInput,
                                    public nsIAutoCompleteSearch,
                                    public nsIFormFillCompleteObserver,
-                                   public nsIDOMEventListener,
+                                   public nsIDOMEventListener153,
                                    public nsIObserver,
                                    public nsMultiMutationObserver {
  public:
@@ -48,7 +48,7 @@ class nsFormFillController final : public nsIFormFillController,
   NS_DECL_NSIAUTOCOMPLETESEARCH
   NS_DECL_NSIAUTOCOMPLETEINPUT
   NS_DECL_NSIFORMFILLCOMPLETEOBSERVER
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIMUTATIONOBSERVER
 

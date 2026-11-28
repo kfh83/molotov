@@ -93,7 +93,7 @@ class NodePicker {
     const winUtils = win.windowUtils;
     const rectSize = 1;
     const elements = Array.from(
-      winUtils.nodesFromRect(
+      winUtils.nodesFromRect153(
         // aX
         event.clientX,
         // aY

@@ -11,7 +11,7 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsCommandParams, nsICommandParams)
+NS_IMPL_ISUPPORTS(nsCommandParams, nsICommandParams, nsICommandParams153)
 
 nsCommandParams::nsCommandParams() = default;
 
@@ -23,22 +23,22 @@ nsCommandParams::GetValueType(const char* aName, int16_t* aRetVal) {
 
   auto foundEntry = mValuesHash.Lookup(nsDependentCString(aName));
   if (!foundEntry) {
-    *aRetVal = eNoType;
+    *aRetVal = nsICommandParams153::eNoType;
     return NS_ERROR_FAILURE;
   }
 
   if (foundEntry->is<bool>()) {
-    *aRetVal = eBooleanType;
+    *aRetVal = nsICommandParams153::eBooleanType;
   } else if (foundEntry->is<int32_t>()) {
-    *aRetVal = eLongType;
+    *aRetVal = nsICommandParams153::eLongType;
   } else if (foundEntry->is<double>()) {
-    *aRetVal = eDoubleType;
+    *aRetVal = nsICommandParams153::eDoubleType;
   } else if (foundEntry->is<nsString>()) {
-    *aRetVal = eWStringType;
+    *aRetVal = nsICommandParams153::eWStringType;
   } else if (foundEntry->is<nsCString>()) {
-    *aRetVal = eStringType;
+    *aRetVal = nsICommandParams153::eStringType;
   } else if (foundEntry->is<nsCOMPtr<nsISupports>>()) {
-    *aRetVal = eISupportsType;
+    *aRetVal = nsICommandParams153::eISupportsType;
   } else {
     MOZ_ASSERT_UNREACHABLE("unknown type");
   }
@@ -100,6 +100,17 @@ nsresult nsCommandParams::GetString(const char* aName,
 NS_IMETHODIMP
 nsCommandParams::GetCStringValue(const char* aName, nsACString& aRetVal) {
   return GetCString(aName, aRetVal);
+}
+
+NS_IMETHODIMP
+nsCommandParams::GetCStringValue(const char* aName, char** aRetVal) {
+  nsAutoCString value;
+  nsresult rv = GetCString(aName, value);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *aRetVal = ToNewCString(value);
+  return NS_OK;
 }
 
 nsresult nsCommandParams::GetCString(const char* aName,
@@ -174,6 +185,11 @@ nsresult nsCommandParams::SetString(const char* aName,
 NS_IMETHODIMP
 nsCommandParams::SetCStringValue(const char* aName, const nsACString& aValue) {
   return SetCString(aName, aValue);
+}
+
+NS_IMETHODIMP
+nsCommandParams::SetCStringValue(const char* aName, const char* aValue) {
+  return SetCString(aName, nsDependentCString(aValue ? aValue : ""));
 }
 
 nsresult nsCommandParams::SetCString(const char* aName,

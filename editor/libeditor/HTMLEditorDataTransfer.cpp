@@ -1920,7 +1920,7 @@ nsresult HTMLEditor::BlobReader::OnError(const nsAString& aError) {
   return NS_OK;
 }
 
-class SlurpBlobEventListener final : public nsIDOMEventListener {
+class SlurpBlobEventListener final : public nsIDOMEventListener153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS(SlurpBlobEventListener)
@@ -1940,7 +1940,7 @@ NS_IMPL_CYCLE_COLLECTION(SlurpBlobEventListener, mListener)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(SlurpBlobEventListener)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(SlurpBlobEventListener)

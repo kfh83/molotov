@@ -8,7 +8,7 @@ async function getResolution() {
   // Use window.top to get the root content window which is what has
   // the resolution.
   resolution = await SpecialPowers.spawn(window.top, [], () => {
-    return SpecialPowers.getDOMWindowUtils(content.window).getResolution();
+    return SpecialPowers.getDOMWindowUtils(content.window).getResolution153();
   });
   return resolution;
 }
@@ -139,64 +139,64 @@ function nativeScrollUnits(aTarget, aDimen) {
 function parseNativeModifiers(aModifiers, aWindow = window) {
   let modifiers = 0;
   if (aModifiers.capsLockKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CAPS_LOCK;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CAPS_LOCK;
   }
   if (aModifiers.numLockKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_NUM_LOCK;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_NUM_LOCK;
   }
   if (aModifiers.shiftKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_SHIFT_LEFT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_SHIFT_LEFT;
   }
   if (aModifiers.shiftRightKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_SHIFT_RIGHT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_SHIFT_RIGHT;
   }
   if (aModifiers.ctrlKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_LEFT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_LEFT;
   }
   if (aModifiers.ctrlRightKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_RIGHT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_RIGHT;
   }
   if (aModifiers.altKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_LEFT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_LEFT;
   }
   if (aModifiers.altRightKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_RIGHT;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_RIGHT;
   }
   if (aModifiers.metaKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_LEFT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_LEFT;
   }
   if (aModifiers.metaRightKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_RIGHT;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_RIGHT;
   }
   if (aModifiers.helpKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_HELP;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_HELP;
   }
   if (aModifiers.fnKey) {
-    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_FUNCTION;
+    modifiers |= SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_FUNCTION;
   }
   if (aModifiers.numericKeyPadKey) {
     modifiers |=
-      SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_NUMERIC_KEY_PAD;
+      SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_NUMERIC_KEY_PAD;
   }
 
   if (aModifiers.accelKey) {
     modifiers |= _EU_isMac(aWindow)
-      ? SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_LEFT
-      : SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_LEFT;
+      ? SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_LEFT
+      : SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_LEFT;
   }
   if (aModifiers.accelRightKey) {
     modifiers |= _EU_isMac(aWindow)
-      ? SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_COMMAND_RIGHT
-      : SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_CONTROL_RIGHT;
+      ? SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_COMMAND_RIGHT
+      : SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_CONTROL_RIGHT;
   }
   if (aModifiers.altGrKey) {
     modifiers |= _EU_isMac(aWindow)
-      ? SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_LEFT
-      : SpecialPowers.Ci.nsIDOMWindowUtils.NATIVE_MODIFIER_ALT_GRAPH;
+      ? SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_LEFT
+      : SpecialPowers.Ci.nsIDOMWindowUtils153.NATIVE_MODIFIER_ALT_GRAPH;
   }
   return modifiers;
 }
@@ -431,7 +431,7 @@ async function synthesizeNativeWheel(
     : nativeVerticalWheelEventMsg();
   var utils = utilsForTarget(aTarget);
   var element = elementForTarget(aTarget);
-  utils.sendNativeMouseScrollEvent(
+  utils.sendNativeMouseScrollEvent153(
     pt.x,
     pt.y,
     msg,
@@ -485,7 +485,7 @@ async function synthesizeNativePanGestureEvent(
 
   var element = elementForTarget(aTarget);
   var utils = utilsForTarget(aTarget);
-  utils.sendNativeMouseScrollEvent(
+  utils.sendNativeMouseScrollEvent153(
     pt.x,
     pt.y,
     aPhase,
@@ -504,7 +504,7 @@ async function synthesizeNativePanGestureEvent(
 // Sends a native touchpad pan event and resolve the returned promise once the
 // request has been successfully made to the OS.
 // NOTE: This works only on Windows and Linux.
-// You can specify nsIDOMWindowUtils.PHASE_BEGIN, PHASE_UPDATE and PHASE_END
+// You can specify nsIDOMWindowUtils153.PHASE_BEGIN, PHASE_UPDATE and PHASE_END
 // for |aPhase|.
 async function promiseNativeTouchpadPanEventAndWaitForObserver(
   aTarget,
@@ -792,7 +792,7 @@ async function synthesizeNativeTouch(
     target: aTarget,
   });
   var utils = utilsForTarget(aTarget);
-  utils.sendNativeTouchPoint(
+  utils.sendNativeTouchPoint153(
     aTouchId,
     aType,
     pt.x,
@@ -818,7 +818,7 @@ function sendBasicNativePointerInput(
 ) {
   switch (aPointerType) {
     case "touch":
-      utils.sendNativeTouchPoint(
+      utils.sendNativeTouchPoint153(
         aId,
         aState,
         aX,
@@ -1135,7 +1135,7 @@ async function synthesizeNativeTap(aTarget, aX, aY, aObserver = null) {
     target: aTarget,
   });
   let utils = utilsForTarget(aTarget);
-  utils.sendNativeTouchTap(pt.x, pt.y, false, aObserver);
+  utils.sendNativeTouchTap153(pt.x, pt.y, false, aObserver);
   return true;
 }
 
@@ -1224,7 +1224,7 @@ async function synthesizeNativeMouseEventWithAPZ(aParams, aObserver = null) {
   const element = elementForTarget(target);
   const modifierFlags = parseNativeModifiers(modifiers);
   if (type === "click") {
-    utils.sendNativeMouseEvent(
+    utils.sendNativeMouseEvent153(
       pt.x,
       pt.y,
       utils.NATIVE_MOUSE_MESSAGE_BUTTON_DOWN,
@@ -1232,7 +1232,7 @@ async function synthesizeNativeMouseEventWithAPZ(aParams, aObserver = null) {
       modifierFlags,
       element,
       function () {
-        utils.sendNativeMouseEvent(
+        utils.sendNativeMouseEvent153(
           pt.x,
           pt.y,
           utils.NATIVE_MOUSE_MESSAGE_BUTTON_UP,
@@ -1246,7 +1246,7 @@ async function synthesizeNativeMouseEventWithAPZ(aParams, aObserver = null) {
     return;
   }
 
-  utils.sendNativeMouseEvent(
+  utils.sendNativeMouseEvent153(
     pt.x,
     pt.y,
     (() => {

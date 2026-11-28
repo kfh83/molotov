@@ -269,7 +269,7 @@ add_task(async function test_elementSelectedOnEnter() {
         (window.mozInnerScreenY + (window.innerHeight - browser.clientHeight)) *
         window.devicePixelRatio;
 
-      window.windowUtils.sendNativeMouseEvent(
+      window.windowUtils.sendNativeMouseEvent153(
         windowMiddleX,
         windowMiddleY + contentTop,
         window.windowUtils.NATIVE_MOUSE_MESSAGE_MOVE,
@@ -378,7 +378,7 @@ add_task(async function test_createRegionWithKeyboard() {
 
       info(JSON.stringify({ window100X, window100Y }));
 
-      window.windowUtils.sendNativeMouseEvent(
+      window.windowUtils.sendNativeMouseEvent153(
         Math.floor(window100X),
         Math.floor(window100Y),
         window.windowUtils.NATIVE_MOUSE_MESSAGE_MOVE,
@@ -469,7 +469,7 @@ add_task(async function test_createRegionWithKeyboardWithShift() {
 
       info(JSON.stringify({ window100X, window100Y }));
 
-      window.windowUtils.sendNativeMouseEvent(
+      window.windowUtils.sendNativeMouseEvent153(
         window100X,
         window100Y,
         window.windowUtils.NATIVE_MOUSE_MESSAGE_MOVE,

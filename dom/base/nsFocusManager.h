@@ -41,6 +41,7 @@ struct nsDelayedBlurOrFocusEvent;
  */
 
 class nsFocusManager final : public nsIFocusManager,
+                             public nsIFocusManager153,
                              public nsIObserver,
                              public nsSupportsWeakReference {
   using InputContextAction = mozilla::widget::InputContextAction;
@@ -52,7 +53,61 @@ class nsFocusManager final : public nsIFocusManager,
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsFocusManager, nsIFocusManager)
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSIFOCUSMANAGER
+  NS_DECL_NSIFOCUSMANAGER153
+
+  // Constants declared by both twins carry the 153 values inside the class.
+  using nsIFocusManager153::FLAG_RAISE;
+  using nsIFocusManager153::FLAG_NOSCROLL;
+  using nsIFocusManager153::FLAG_NOSWITCHFRAME;
+  using nsIFocusManager153::FLAG_NOPARENTFRAME;
+  using nsIFocusManager153::FLAG_BYMOUSE;
+  using nsIFocusManager153::FLAG_BYKEY;
+  using nsIFocusManager153::FLAG_BYMOVEFOCUS;
+  using nsIFocusManager153::FLAG_SHOWRING;
+  using nsIFocusManager153::FLAG_BYTOUCH;
+  using nsIFocusManager153::MOVEFOCUS_FORWARD;
+  using nsIFocusManager153::MOVEFOCUS_BACKWARD;
+  using nsIFocusManager153::MOVEFOCUS_FORWARDDOC;
+  using nsIFocusManager153::MOVEFOCUS_BACKWARDDOC;
+  using nsIFocusManager153::MOVEFOCUS_FIRST;
+  using nsIFocusManager153::MOVEFOCUS_LAST;
+  using nsIFocusManager153::MOVEFOCUS_ROOT;
+  using nsIFocusManager153::MOVEFOCUS_CARET;
+  using nsIFocusManager153::MOVEFOCUS_FIRSTDOC;
+  using nsIFocusManager153::MOVEFOCUS_LASTDOC;
+
+  // nsIFocusManager (Firefox 52). Members whose C++ signature matches the
+  // 153 twin (activeWindow getter, focusedWindow, clearFocus,
+  // moveCaretToFocus) are shared; the rest adapt the 52 nsIDOMElement types
+  // and the 52 FLAG_SHOWRING/FLAG_BYTOUCH values.
+  NS_IMETHOD SetActiveWindow(mozIDOMWindowProxy* aActiveWindow) override;
+  NS_IMETHOD GetFocusedElement(nsIDOMElement** aFocusedElement) override;
+  NS_IMETHOD GetLastFocusMethod(mozIDOMWindowProxy* aWindow,
+                                uint32_t* _retval) override;
+  NS_IMETHOD SetFocus(nsIDOMElement* aElement, uint32_t aFlags) override;
+  NS_IMETHOD MoveFocus(mozIDOMWindowProxy* aWindow,
+                       nsIDOMElement* aStartElement, uint32_t aType,
+                       uint32_t aFlags, nsIDOMElement** _retval) override;
+  NS_IMETHOD GetFocusedElementForWindow(mozIDOMWindowProxy* aWindow,
+                                        bool aDeep,
+                                        mozIDOMWindowProxy** aFocusedWindow,
+                                        nsIDOMElement** _retval) override;
+  NS_IMETHOD ElementIsFocusable(nsIDOMElement* aElement, uint32_t aFlags,
+                                bool* _retval) override;
+  NS_IMETHOD WindowRaised(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD WindowLowered(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD WindowShown(mozIDOMWindowProxy* aWindow,
+                         bool aNeedsFocus) override;
+  NS_IMETHOD WindowHidden(mozIDOMWindowProxy* aWindow) override;
+  NS_IMETHOD FireDelayedEvents(nsIDocument* aDocument) override;
+  NS_IMETHOD FocusPlugin(nsIContent* aPlugin) override;
+  NS_IMETHOD ParentActivated(mozIDOMWindowProxy* aWindow,
+                             bool aActive) override;
+
+  // Maps the 52 FLAG_SHOWRING/FLAG_BYTOUCH bits to their 153 values and
+  // back; every other bit passes through unchanged.
+  static uint32_t FlagsFrom52(uint32_t aFlags);
+  static uint32_t FlagsTo52(uint32_t aFlags);
 
   // called to initialize and stop the focus manager at startup and shutdown
   static nsresult Init();
@@ -264,8 +319,8 @@ class nsFocusManager final : public nsIFocusManager,
    * If aNeedsFocus is true, then focus events are expected to be fired on the
    * window if this window is in the focused window chain.
    */
-  MOZ_CAN_RUN_SCRIPT void WindowShown(mozIDOMWindowProxy* aWindow,
-                                      bool aNeedsFocus);
+  MOZ_CAN_RUN_SCRIPT void WindowShown153(mozIDOMWindowProxy* aWindow,
+                                         bool aNeedsFocus);
 
   /**
    * Called when a document in a window has been hidden or otherwise can no

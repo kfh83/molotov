@@ -32,7 +32,7 @@ namespace mozilla::net {
 class nsProtocolProxyService;  // forward declaration
 }  // namespace mozilla::net
 
-class nsMixedContentBlocker : public nsIContentPolicy,
+class nsMixedContentBlocker : public nsIContentPolicy, public nsIContentPolicy153,
                               public nsIChannelEventSink {
  private:
   virtual ~nsMixedContentBlocker();
@@ -40,6 +40,7 @@ class nsMixedContentBlocker : public nsIContentPolicy,
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTENTPOLICY
+  NS_DECL_NSICONTENTPOLICY153
   NS_DECL_NSICHANNELEVENTSINK
 
   nsMixedContentBlocker() = default;

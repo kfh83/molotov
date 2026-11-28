@@ -9,6 +9,7 @@ interface mozIDOMWindow;
 interface nsPIDOMWindowInner;
 interface mozIDOMWindowProxy;
 interface nsIArray;
+interface nsIDocument;
 interface nsIInterceptedChannel;
 interface nsIPrincipal;
 interface nsIPushSubscription;
@@ -43,6 +44,32 @@ interface nsIWorkerDebugger;
 interface nsIServiceWorkerInfo : nsISupports
 {
   // State values below should match the ServiceWorkerState enumeration.
+  const unsigned short STATE_INSTALLING = 0;
+  const unsigned short STATE_INSTALLED = 1;
+  const unsigned short STATE_ACTIVATING = 2;
+  const unsigned short STATE_ACTIVATED = 3;
+  const unsigned short STATE_REDUNDANT = 4;
+  const unsigned short STATE_UNKNOWN = 5;
+
+  readonly attribute DOMString scriptSpec;
+  readonly attribute DOMString cacheName;
+
+  readonly attribute unsigned short state;
+
+  readonly attribute nsIWorkerDebugger debugger;
+
+  void attachDebugger();
+
+  void detachDebugger();
+};
+
+/**
+ * The later (153) declaration of nsIServiceWorkerInfo.
+ */
+[scriptable, builtinclass, uuid(6b35ce30-1f28-4201-bb54-d9e516685e0f)]
+interface nsIServiceWorkerInfo153 : nsISupports
+{
+  // State values below should match the ServiceWorkerState enumeration.
   const unsigned short STATE_PARSED = 0;
   const unsigned short STATE_INSTALLING = 1;
   const unsigned short STATE_INSTALLED = 2;
@@ -62,7 +89,7 @@ interface nsIServiceWorkerInfo : nsISupports
   // installed or updated ServiceWorker.
   readonly attribute unsigned long launchCount;
 
-  readonly attribute unsigned short state;
+  readonly attribute unsigned short state153;
 
   readonly attribute nsIWorkerDebugger debugger;
 
@@ -118,6 +145,33 @@ interface nsIServiceWorkerRegistrationInfoListener : nsISupports
 
 [scriptable, builtinclass, uuid(ddbc1fd4-2f2e-4fca-a395-6e010bbedfe3)]
 interface nsIServiceWorkerRegistrationInfo : nsISupports
+{
+  readonly attribute nsIPrincipal principal;
+
+  readonly attribute DOMString scope;
+  readonly attribute DOMString scriptSpec;
+
+  readonly attribute nsIServiceWorkerInfo installingWorker;
+  readonly attribute nsIServiceWorkerInfo waitingWorker;
+  readonly attribute nsIServiceWorkerInfo activeWorker;
+
+  // Allows to get the related nsIServiceWorkerInfo for a given
+  // nsIWorkerDebugger. Over time we shouldn't need this anymore,
+  // and instead always control then nsIWorkerDebugger from
+  // nsIServiceWorkerInfo and not the other way around.  Returns
+  // null if the service worker is no longer registered.
+  nsIServiceWorkerInfo getWorkerByID(in unsigned long long aID);
+
+  void addListener(in nsIServiceWorkerRegistrationInfoListener listener);
+
+  void removeListener(in nsIServiceWorkerRegistrationInfoListener listener);
+};
+
+/**
+ * The later (153) declaration of nsIServiceWorkerRegistrationInfo.
+ */
+[scriptable, builtinclass, uuid(8a850f81-78cb-43a1-9a27-32964cde98d3)]
+interface nsIServiceWorkerRegistrationInfo153 : nsISupports
 {
   // State values below should match the ServiceWorkerUpdateViaCache enumeration.
   const unsigned short UPDATE_VIA_CACHE_IMPORTS = 0;
@@ -188,6 +242,17 @@ interface nsIServiceWorkerManagerListener : nsISupports
   void onRegister(in nsIServiceWorkerRegistrationInfo aInfo);
 
   void onUnregister(in nsIServiceWorkerRegistrationInfo aInfo);
+};
+
+/**
+ * The later (153) declaration of nsIServiceWorkerManagerListener.
+ */
+[scriptable, uuid(9da24dfc-6729-44b3-a7e2-f8ebb80e40a2)]
+interface nsIServiceWorkerManagerListener153 : nsISupports
+{
+  void onRegister(in nsIServiceWorkerRegistrationInfo aInfo);
+
+  void onUnregister(in nsIServiceWorkerRegistrationInfo aInfo);
 
   /**
    * Called by ServiceWorker bypass mitigations when checking whether an
@@ -202,6 +267,144 @@ interface nsIServiceWorkerManagerListener : nsISupports
 
 [scriptable, builtinclass, uuid(7404c8e8-4d47-4449-8ed1-47d1261d4e33)]
 interface nsIServiceWorkerManager : nsISupports
+{
+  /**
+   * Registers a ServiceWorker with script loaded from `aScriptURI` to act as
+   * the ServiceWorker for aScope.  Requires a valid entry settings object on
+   * the stack. This means you must call this from content code 'within'
+   * a window.
+   *
+   * Returns a Promise.
+   */
+  nsISupports register(in mozIDOMWindow aWindow, in nsIURI aScope, in nsIURI aScriptURI);
+
+  /**
+   * Unregister an existing ServiceWorker registration for `aScope`.
+   * It keeps aCallback alive until the operation is concluded.
+   */
+  void unregister(in nsIPrincipal aPrincipal,
+                  in nsIServiceWorkerUnregisterCallback aCallback,
+                  in DOMString aScope);
+
+  // Returns a Promise
+  nsISupports getRegistrations(in mozIDOMWindow aWindow);
+
+  // Returns a Promise
+  nsISupports getRegistration(in mozIDOMWindow aWindow, in DOMString aScope);
+
+  // Returns a Promise
+  nsISupports getReadyPromise(in mozIDOMWindow aWindow);
+
+  // Remove ready pending Promise
+  void removeReadyPromise(in mozIDOMWindow aWindow);
+
+  nsIServiceWorkerRegistrationInfo getRegistrationByPrincipal(in nsIPrincipal aPrincipal,
+                                                              in DOMString aScope);
+
+  /**
+   * Call this to request that document `aDoc` be controlled by a ServiceWorker
+   * if a registration exists for it's scope.
+   *
+   * This MUST only be called once per document!
+   */
+  [notxpcom,nostdcall] void MaybeStartControlling(in nsIDocument aDoc, in DOMString aDocumentId);
+
+  /**
+   * Documents that have called MaybeStartControlling() should call this when
+   * they are destroyed. This function may be called multiple times, and is
+   * idempotent.
+   */
+  [notxpcom,nostdcall] void MaybeStopControlling(in nsIDocument aDoc);
+
+  /*
+   * Returns a ServiceWorker.
+   * window is the window of the caller. scope is the registration's scope and must be
+   * a valid entry that window is allowed to load, otherwise this will return nullptr.
+   * These are only meant to be called from ServiceWorkerRegistration instances.
+   */
+  [noscript] nsISupports GetInstalling(in nsPIDOMWindowInner aWindow, in DOMString aScope);
+  [noscript] nsISupports GetWaiting(in nsPIDOMWindowInner aWindow, in DOMString aScope);
+  [noscript] nsISupports GetActive(in nsPIDOMWindowInner aWindow, in DOMString aScope);
+
+  /*
+   * Returns a ServiceWorker object representing the active worker controlling this
+   * window.
+   */
+  [noscript] nsISupports GetDocumentController(in nsPIDOMWindowInner aWindow);
+
+  /*
+   * Clears ServiceWorker registrations from memory and disk for the specified
+   * host.
+   * - All ServiceWorker instances change their state to redundant.
+   * - Existing ServiceWorker instances handling fetches will keep running.
+   * - All documents will immediately stop being controlled.
+   * - Unregister jobs will be queued for all registrations.
+   *   This eventually results in the registration being deleted from disk too.
+   */
+  void removeAndPropagate(in AUTF8String aHost);
+
+  // Testing
+  DOMString getScopeForUrl(in nsIPrincipal aPrincipal, in DOMString aPath);
+
+  // Note: This is meant to be used only by about:serviceworkers.
+  // It returns an array of nsIServiceWorkerRegistrationInfos.
+  nsIArray getAllRegistrations();
+
+  // Note: This is meant to be used only by about:serviceworkers.
+  // It calls softUpdate() for each child process.
+  [implicit_jscontext] void propagateSoftUpdate(in jsval aOriginAttributes,
+                                                in DOMString aScope);
+
+  // Note: This is meant to be used only by about:serviceworkers.
+  // It calls unregister() in each child process. The callback is used to
+  // inform when unregister() is completed on the current process.
+  void propagateUnregister(in nsIPrincipal aPrincipal,
+                           in nsIServiceWorkerUnregisterCallback aCallback,
+                           in DOMString aScope);
+
+  void sendNotificationClickEvent(in ACString aOriginSuffix,
+                                  in ACString scope,
+                                  in AString aID,
+                                  in AString aTitle,
+                                  in AString aDir,
+                                  in AString aLang,
+                                  in AString aBody,
+                                  in AString aTag,
+                                  in AString aIcon,
+                                  in AString aData,
+                                  in AString aBehavior);
+
+  void sendNotificationCloseEvent(in ACString aOriginSuffix,
+                                  in ACString scope,
+                                  in AString aID,
+                                  in AString aTitle,
+                                  in AString aDir,
+                                  in AString aLang,
+                                  in AString aBody,
+                                  in AString aTag,
+                                  in AString aIcon,
+                                  in AString aData,
+                                  in AString aBehavior);
+
+  [optional_argc] void sendPushEvent(in ACString aOriginAttributes,
+                                     in ACString aScope,
+                                     [optional] in uint32_t aDataLength,
+                                     [optional, array, size_is(aDataLength)] in uint8_t aDataBytes);
+  void sendPushSubscriptionChangeEvent(in ACString aOriginAttributes,
+                                       in ACString scope);
+
+  void addListener(in nsIServiceWorkerManagerListener aListener);
+
+  void removeListener(in nsIServiceWorkerManagerListener aListener);
+
+  bool shouldReportToWindow(in mozIDOMWindowProxy aWindow, in ACString aScope);
+};
+
+/**
+ * The later (153) declaration of nsIServiceWorkerManager.
+ */
+[scriptable, builtinclass, uuid(f28f14ac-ec12-4b30-8159-ed54408e0a03)]
+interface nsIServiceWorkerManager153 : nsISupports
 {
   /**
    * A testing helper that is meant to only be used in xpcshell-test to test behaviors
@@ -309,12 +512,14 @@ interface nsIServiceWorkerManager : nsISupports
                                   in AString scope,
                                   in const_IPCNotificationRef aNotification);
 
-  [optional_argc] void sendPushEvent(in ACString aOriginAttributes,
-                                     in ACString aScope,
-                                     [optional] in Array<uint8_t> aDataBytes);
-  void sendPushSubscriptionChangeEvent(in ACString aOriginAttributes,
-                                       in ACString scope,
-                                       [optional] in nsIPushSubscription aOldSubscription);
+  [optional_argc, binaryname(SendPushEvent)]
+  void sendPushEvent153(in ACString aOriginAttributes,
+                        in ACString aScope,
+                        [optional] in Array<uint8_t> aDataBytes);
+  [binaryname(SendPushSubscriptionChangeEvent)]
+  void sendPushSubscriptionChangeEvent153(in ACString aOriginAttributes,
+                                          in ACString scope,
+                                          [optional] in nsIPushSubscription aOldSubscription);
 
   void addListener(in nsIServiceWorkerManagerListener aListener);
 

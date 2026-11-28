@@ -555,7 +555,7 @@ nsresult MemoryTelemetry::FinishGatheringTotalMemory(
 
   uint32_t total = 0;
   for (const auto& window : SimpleEnumerator<nsPIDOMWindowOuter>(enumerator)) {
-    nsCOMPtr<nsIBrowserDOMWindow> browserWin =
+    nsCOMPtr<nsIBrowserDOMWindow153> browserWin =
         nsGlobalWindowOuter::Cast(window)->GetBrowserDOMWindow();
 
     NS_ENSURE_TRUE(browserWin, Err(NS_ERROR_UNEXPECTED));

@@ -48,7 +48,8 @@ enum class FetchPriority : uint8_t;
 #  undef LoadImage
 #endif
 
-class nsImageLoadingContent : public nsIImageLoadingContent {
+class nsImageLoadingContent : public nsIImageLoadingContent,
+                              public nsIImageLoadingContent153 {
  protected:
   friend class ImageLoadTask;
   template <typename T>
@@ -62,17 +63,33 @@ class nsImageLoadingContent : public nsIImageLoadingContent {
   nsImageLoadingContent();
   virtual ~nsImageLoadingContent();
 
+  // Two nsISupports bases (nsIImageLoadingContent and its 153 twin): the
+  // concrete element classes implement these once for both.
+  NS_IMETHOD QueryInterface(REFNSIID aIID, void** aInstancePtr) override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) AddRef() override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) Release() override = 0;
+
   NS_DECL_IMGINOTIFICATIONOBSERVER
+  // Firefox 52 nsIImageLoadingContent; its members shared with
+  // nsIImageLoadingContent153 (getRequest, frameCreated, frameDestroyed,
+  // getRequestType, currentURI, loadImageWithChannel, onVisibilityChange)
+  // serve both vtables.
   NS_DECL_NSIIMAGELOADINGCONTENT
 
+  // nsIImageLoadingContent153 members that the 52 interface lacks.
+  void SetLoadingEnabled153(bool aEnabled) override;
+  void AddNativeObserver(imgINotificationObserver* aObserver) override;
+  void RemoveNativeObserver(imgINotificationObserver* aObserver) override;
+  NS_IMETHOD GetSyncDecodingHint(bool* aSyncDecodingHint) override;
+
+  // The imgINotificationObserver this content passes to image loads.
+  imgINotificationObserver* AsImageObserver() {
+    return static_cast<nsIImageLoadingContent*>(this);
+  }
+
   // Web IDL binding methods.
-  // Note that the XPCOM SetLoadingEnabled method is OK for Web IDL bindings
-  // to use as well, since it does not throw when called via the Web IDL
-  // bindings.
 
   bool LoadingEnabled() const { return mLoadingEnabled; }
-  void AddObserver(imgINotificationObserver* aObserver);
-  void RemoveObserver(imgINotificationObserver* aObserver);
   already_AddRefed<imgIRequest> GetRequest(int32_t aRequestType,
                                            mozilla::ErrorResult& aError);
   int32_t GetRequestType(imgIRequest* aRequest, mozilla::ErrorResult& aError);

@@ -77,7 +77,7 @@ addRDMTask(TEST_URL, async function ({ ui, manager }) {
 
   // Check initial resolution value.
   const initial_resolution = await spawnViewportTask(ui, {}, () => {
-    return content.windowUtils.getResolution();
+    return content.windowUtils.getResolution153();
   });
 
   is(
@@ -101,7 +101,7 @@ addRDMTask(TEST_URL, async function ({ ui, manager }) {
     await promiseContentReflow(ui);
 
     const resolution = await spawnViewportTask(ui, {}, () => {
-      return content.windowUtils.getResolution();
+      return content.windowUtils.getResolution153();
     });
 
     is(

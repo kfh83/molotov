@@ -503,11 +503,11 @@ nsContentTreeOwner::ProvideWindow(
       parent->GetDOMWindow(), aChromeFlags, aModifiers, aCalledFromJS,
       aOpenWindowInfo->GetIsForPrinting());
 
-  if (openLocation != nsIBrowserDOMWindow::OPEN_NEWTAB &&
-      openLocation != nsIBrowserDOMWindow::OPEN_NEWTAB_BACKGROUND &&
-      openLocation != nsIBrowserDOMWindow::OPEN_NEWTAB_FOREGROUND &&
-      openLocation != nsIBrowserDOMWindow::OPEN_CURRENTWINDOW &&
-      openLocation != nsIBrowserDOMWindow::OPEN_PRINT_BROWSER) {
+  if (openLocation != nsIBrowserDOMWindow153::OPEN_NEWTAB &&
+      openLocation != nsIBrowserDOMWindow153::OPEN_NEWTAB_BACKGROUND &&
+      openLocation != nsIBrowserDOMWindow153::OPEN_NEWTAB_FOREGROUND &&
+      openLocation != nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW &&
+      openLocation != nsIBrowserDOMWindow153::OPEN_PRINT_BROWSER) {
     // Just open a window normally
     return NS_OK;
   }
@@ -520,23 +520,23 @@ nsContentTreeOwner::ProvideWindow(
     return NS_OK;
   }
 
-  nsCOMPtr<nsIBrowserDOMWindow> browserDOMWin =
+  nsCOMPtr<nsIBrowserDOMWindow153> browserDOMWin =
       nsGlobalWindowOuter::Cast(domWin)->GetBrowserDOMWindow();
   if (!browserDOMWin) {
     return NS_OK;
   }
 
-  *aWindowIsNew = (openLocation != nsIBrowserDOMWindow::OPEN_CURRENTWINDOW);
+  *aWindowIsNew = (openLocation != nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW);
 
   {
     dom::AutoNoJSAPI nojsapi;
 
-    uint32_t flags = nsIBrowserDOMWindow::OPEN_NEW;
+    uint32_t flags = nsIBrowserDOMWindow153::OPEN_NEW;
     if (aForceNoOpener) {
-      flags |= nsIBrowserDOMWindow::OPEN_NO_OPENER;
+      flags |= nsIBrowserDOMWindow153::OPEN_NO_OPENER;
     }
     if (aForceNoReferrer) {
-      flags |= nsIBrowserDOMWindow::OPEN_NO_REFERRER;
+      flags |= nsIBrowserDOMWindow153::OPEN_NO_REFERRER;
     }
 
     // Get a new rendering area from the browserDOMWin.

@@ -46,8 +46,14 @@ SVGElement::StringInfo SVGImageElement::sStringInfo[2] = {
 //----------------------------------------------------------------------
 // nsISupports methods
 
-NS_IMPL_ISUPPORTS_INHERITED(SVGImageElement, SVGImageElementBase,
-                            imgINotificationObserver, nsIImageLoadingContent)
+NS_INTERFACE_MAP_BEGIN(SVGImageElement)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver,
+                                   nsIImageLoadingContent)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent153)
+NS_INTERFACE_MAP_END_INHERITING(SVGImageElementBase)
+NS_IMPL_ADDREF_INHERITED(SVGImageElement, SVGImageElementBase)
+NS_IMPL_RELEASE_INHERITED(SVGImageElement, SVGImageElementBase)
 
 //----------------------------------------------------------------------
 // Implementation

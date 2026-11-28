@@ -52,7 +52,7 @@ add_task(async function () {
   // so we ensure the lazy event creation is done.
   await simulateWidgetOpen();
 
-  let listeners = Services.els.getListenerInfoFor(panelView);
+  let listeners = Services.els.getListenerInfoFor153(panelView);
   ok(
     listeners.some(info => info.type == "ViewShowing"),
     "ViewShowing event added"
@@ -65,7 +65,7 @@ add_task(async function () {
   await simulateWidgetClose();
   CustomizableUI.destroyWidget("test-widget");
 
-  listeners = Services.els.getListenerInfoFor(panelView);
+  listeners = Services.els.getListenerInfoFor153(panelView);
   // Ensure the events got removed after destorying the widget.
   ok(
     !listeners.some(info => info.type == "ViewShowing"),
@@ -82,7 +82,7 @@ add_task(async function () {
   // We need to do this again because we destroyed the widget.
   await simulateWidgetOpen();
 
-  listeners = Services.els.getListenerInfoFor(panelView);
+  listeners = Services.els.getListenerInfoFor153(panelView);
   ok(
     listeners.some(info => info.type == "ViewShowing"),
     "ViewShowing event added again"

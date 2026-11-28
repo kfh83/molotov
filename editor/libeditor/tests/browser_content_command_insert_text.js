@@ -33,7 +33,7 @@ function promiseResettingSearchBarAndFocus() {
       () =>
         gDOMWindowUtils.IMEStatus === Ci.nsIDOMWindowUtils.IME_STATUS_ENABLED &&
         gDOMWindowUtils.inputContextOrigin ===
-          Ci.nsIDOMWindowUtils.INPUT_CONTEXT_ORIGIN_MAIN
+          Ci.nsIDOMWindowUtils153.INPUT_CONTEXT_ORIGIN_MAIN
     ),
   ]);
 }
@@ -43,7 +43,7 @@ function promiseIMEStateEnabledByRemote() {
     () =>
       gDOMWindowUtils.IMEStatus === Ci.nsIDOMWindowUtils.IME_STATUS_ENABLED &&
       gDOMWindowUtils.inputContextOrigin ===
-        Ci.nsIDOMWindowUtils.INPUT_CONTEXT_ORIGIN_CONTENT
+        Ci.nsIDOMWindowUtils153.INPUT_CONTEXT_ORIGIN_CONTENT
   );
 }
 
@@ -65,7 +65,7 @@ add_task(async function test_text_editor_in_chrome() {
     events.push(event);
   }
   searchBar.inputField.addEventListener("beforeinput", logEvent);
-  gDOMWindowUtils.sendContentCommandEvent("insertText", null, "XYZ");
+  gDOMWindowUtils.sendContentCommandEvent153("insertText", null, "XYZ");
 
   is(
     searchBar.inputField.value,
@@ -151,7 +151,7 @@ add_task(async function test_text_editor_in_content() {
         "input"
       );
       await promiseContentTick(browser); // Ensure "input" event listener in the remote process
-      gDOMWindowUtils.sendContentCommandEvent("insertText", null, "XYZ");
+      gDOMWindowUtils.sendContentCommandEvent153("insertText", null, "XYZ");
       await waitForBeforeInputEvent;
       await waitForInputEvent;
 
@@ -250,7 +250,7 @@ add_task(async function test_html_editor_in_content() {
         "input"
       );
       await promiseContentTick(browser); // Ensure "input" event listener in the remote process
-      gDOMWindowUtils.sendContentCommandEvent("insertText", null, "XYZ");
+      gDOMWindowUtils.sendContentCommandEvent153("insertText", null, "XYZ");
       await waitForBeforeInputEvent;
       await waitForInputEvent;
 

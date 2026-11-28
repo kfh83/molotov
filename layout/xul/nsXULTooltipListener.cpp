@@ -54,7 +54,7 @@ nsXULTooltipListener::~nsXULTooltipListener() {
   HideTooltip();
 }
 
-NS_IMPL_ISUPPORTS(nsXULTooltipListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(nsXULTooltipListener, nsIDOMEventListener153)
 
 void nsXULTooltipListener::MouseOut(Event* aEvent) {
   // This listener is a process-wide singleton, so mouseouts of nodes we are not
@@ -641,7 +641,7 @@ nsresult nsXULTooltipListener::GetTooltipFor(nsIContent* aTarget,
 }
 
 nsresult nsXULTooltipListener::DestroyTooltip() {
-  nsCOMPtr<nsIDOMEventListener> kungFuDeathGrip(this);
+  nsCOMPtr<nsIDOMEventListener153> kungFuDeathGrip(this);
   nsCOMPtr<nsIContent> currentTooltip = do_QueryReferent(mCurrentTooltip);
   if (currentTooltip) {
     // release tooltip before removing listener to prevent our destructor from

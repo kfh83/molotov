@@ -36,7 +36,7 @@
 
     // Get the displayport of the fixed-position element as of the last paint.
     function getCurrentFixedPosDisplayport() {
-      let data = convertEntries(utils.getContentAPZTestData().additionalData);
+      let data = convertEntries(utils.getContentAPZTestData153().additionalData);
       let key = "fixedPosDisplayport";
       ok(key in data, "should have computed a fixed-pos display port");
       return parseRect(data[key]);

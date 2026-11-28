@@ -46,7 +46,7 @@ for (const { content, res_target } of TESTS) {
       await promiseRDMZoom(ui, browser, zoom);
 
       const resolution = await spawnViewportTask(ui, {}, () => {
-        return content.windowUtils.getResolution();
+        return content.windowUtils.getResolution153();
       });
 
       const res_min = res_target * RESOLUTION_FACTOR_MIN;

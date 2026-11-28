@@ -31,7 +31,7 @@ function setImplicitPointerCapture(capture, callback) {
   );
 }
 
-var utils = SpecialPowers.Ci.nsIDOMWindowUtils;
+var utils = SpecialPowers.Ci.nsIDOMWindowUtils153;
 
 // Mouse Event Helper Object
 var MouseEventHelper = (function () {

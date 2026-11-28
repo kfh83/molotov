@@ -118,12 +118,12 @@ mozilla::ipc::IPCResult BrowserBridgeChild::RecvMoveFocus(
   uint32_t type =
       aForward
           ? (aForDocumentNavigation
-                 ? static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_FORWARDDOC)
-                 : static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_FORWARD))
+                 ? static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_FORWARDDOC)
+                 : static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_FORWARD))
           : (aForDocumentNavigation
-                 ? static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_BACKWARDDOC)
-                 : static_cast<uint32_t>(nsIFocusManager::MOVEFOCUS_BACKWARD));
-  fm->MoveFocus(nullptr, owner, type, nsIFocusManager::FLAG_BYKEY,
+                 ? static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_BACKWARDDOC)
+                 : static_cast<uint32_t>(nsIFocusManager153::MOVEFOCUS_BACKWARD));
+  fm->MoveFocus(nullptr, owner, type, nsIFocusManager153::FLAG_BYKEY,
                 getter_AddRefs(dummy));
   return IPC_OK();
 }

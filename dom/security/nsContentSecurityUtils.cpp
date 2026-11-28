@@ -789,7 +789,8 @@ void nsContentSecurityUtils::NotifyEvalUsage(bool aIsSystemPrincipal,
   if (!console) {
     return;
   }
-  nsCOMPtr<nsIScriptError> error(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> error(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   if (!error) {
     return;
   }

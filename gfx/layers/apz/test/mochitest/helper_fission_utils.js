@@ -12,7 +12,7 @@ async function hitTestOOPIF(point, iframeElement) {
   let getIframeCompositorTestData = async iframe => {
     let data = await SpecialPowers.spawn(iframe, [], () => {
       let utils = SpecialPowers.getDOMWindowUtils(content.window);
-      return JSON.stringify(utils.getCompositorAPZTestData());
+      return JSON.stringify(utils.getCompositorAPZTestData153());
     });
 
     return JSON.parse(data);
@@ -22,7 +22,7 @@ async function hitTestOOPIF(point, iframeElement) {
 
   // Get the test data before doing the actual hit-test, to get a baseline
   // of what we can ignore.
-  let oldParentTestData = utils.getCompositorAPZTestData();
+  let oldParentTestData = utils.getCompositorAPZTestData153();
   let oldIframeTestData = await getIframeCompositorTestData(iframeElement);
 
   let hittestPromise = SpecialPowers.spawnChrome([], () => {
@@ -51,7 +51,7 @@ async function hitTestOOPIF(point, iframeElement) {
   await hittestPromise;
 
   // Collect the new test data
-  let newParentTestData = utils.getCompositorAPZTestData();
+  let newParentTestData = utils.getCompositorAPZTestData153();
   let newIframeTestData = await getIframeCompositorTestData(iframeElement);
 
   // See which test data has new hit results

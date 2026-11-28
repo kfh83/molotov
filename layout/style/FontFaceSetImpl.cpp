@@ -640,7 +640,7 @@ nsresult FontFaceSetImpl::LogMessage(gfxUserFontEntry* aUserFontEntry,
   }
 
   nsresult rv;
-  nsCOMPtr<nsIScriptError> scriptError =
+  nsCOMPtr<nsIScriptError153> scriptError =
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 

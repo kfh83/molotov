@@ -17,7 +17,7 @@ class PaintWorkletImpl final : public WorkletImpl {
       nsPIDOMWindowInner* aWindow, nsIPrincipal* aPrincipal);
 
   nsContentPolicyType ContentPolicyType() const override {
-    return nsIContentPolicy::TYPE_INTERNAL_PAINTWORKLET;
+    return nsIContentPolicy153::TYPE_INTERNAL_PAINTWORKLET;
   }
 
  protected:

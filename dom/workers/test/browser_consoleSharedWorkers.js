@@ -21,7 +21,7 @@ add_task(async function test() {
   let promise = new Promise(resolve => {
     const ConsoleAPIStorage = SpecialPowers.Cc[
       "@mozilla.org/consoleAPI-storage;1"
-    ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage);
+    ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage153);
 
     function consoleListener() {
       this.onConsoleLogEvent = this.onConsoleLogEvent.bind(this);

@@ -60,7 +60,7 @@ add_task(async function () {
     tab.linkedBrowser,
     [],
     () => {
-      return content.window.windowUtils.getResolution();
+      return content.window.windowUtils.getResolution153();
     }
   );
 
@@ -100,7 +100,7 @@ add_task(async function () {
     tab.linkedBrowser,
     [],
     () => {
-      return content.window.windowUtils.getResolution();
+      return content.window.windowUtils.getResolution153();
     }
   );
 

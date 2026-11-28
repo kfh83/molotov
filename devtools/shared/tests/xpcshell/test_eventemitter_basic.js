@@ -293,7 +293,7 @@ function onConsoleWarningLogged(warningMessage) {
   return new Promise(resolve => {
     const ConsoleAPIStorage = Cc[
       "@mozilla.org/consoleAPI-storage;1"
-    ].getService(Ci.nsIConsoleAPIStorage);
+    ].getService(Ci.nsIConsoleAPIStorage153);
 
     const observer = subject => {
       // This is the first argument passed to console.warn()

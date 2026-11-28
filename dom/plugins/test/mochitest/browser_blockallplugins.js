@@ -27,7 +27,7 @@ add_task(async function () {
     );
     Assert.equal(
       objectElt.displayedType,
-      Ci.nsIObjectLoadingContent.TYPE_FALLBACK,
+      Ci.nsIObjectLoadingContent153.TYPE_FALLBACK,
       "object should be blocked"
     );
 
@@ -39,7 +39,7 @@ add_task(async function () {
     );
     Assert.equal(
       embedElt.displayedType,
-      Ci.nsIObjectLoadingContent.TYPE_FALLBACK,
+      Ci.nsIObjectLoadingContent153.TYPE_FALLBACK,
       "embed should be blocked"
     );
   });

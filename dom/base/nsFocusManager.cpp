@@ -58,6 +58,8 @@
 #include "nsIDOMXULMenuListElement.h"
 #include "nsIDocShell.h"
 #include "nsIDocShellTreeOwner.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMElement.h"
 #include "nsIFormControl.h"
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIObserverService.h"
@@ -163,12 +165,24 @@ static nsIContent* GetOpenPopoverInvoker(const nsIContent* aContent) {
   return nullptr;
 }
 
+// Class info flattens both twins onto Services.focus and getService results;
+// the 52 interface comes first so wrappers resolve shared names to it.
+#define NS_FOCUSMANAGER_CLASSINFO_CID               \
+  {0x2cca92a7,                                      \
+   0x65ce,                                          \
+   0x4ee9,                                          \
+   {0xb9, 0x32, 0x1f, 0xe9, 0xbf, 0xbf, 0x27, 0x8f}}
+NS_IMPL_CLASSINFO(nsFocusManager, nullptr, nsIClassInfo::SINGLETON,
+                  NS_FOCUSMANAGER_CLASSINFO_CID)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsFocusManager)
   NS_INTERFACE_MAP_ENTRY(nsIFocusManager)
+  NS_INTERFACE_MAP_ENTRY(nsIFocusManager153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIFocusManager)
+  NS_IMPL_QUERY_CLASSINFO(nsFocusManager)
 NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsFocusManager, nsIFocusManager, nsIFocusManager153)
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsFocusManager)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsFocusManager)
@@ -352,13 +366,13 @@ Element* nsFocusManager::GetFocusedDescendant(
 // static
 InputContextAction::Cause nsFocusManager::GetFocusMoveActionCause(
     uint32_t aFlags) {
-  if (aFlags & nsIFocusManager::FLAG_BYTOUCH) {
+  if (aFlags & nsIFocusManager153::FLAG_BYTOUCH) {
     return InputContextAction::CAUSE_TOUCH;
-  } else if (aFlags & nsIFocusManager::FLAG_BYMOUSE) {
+  } else if (aFlags & nsIFocusManager153::FLAG_BYMOUSE) {
     return InputContextAction::CAUSE_MOUSE;
-  } else if (aFlags & nsIFocusManager::FLAG_BYKEY) {
+  } else if (aFlags & nsIFocusManager153::FLAG_BYKEY) {
     return InputContextAction::CAUSE_KEY;
-  } else if (aFlags & nsIFocusManager::FLAG_BYLONGPRESS) {
+  } else if (aFlags & nsIFocusManager153::FLAG_BYLONGPRESS) {
     return InputContextAction::CAUSE_LONGPRESS;
   }
   return InputContextAction::CAUSE_UNKNOWN;
@@ -484,8 +498,8 @@ uint32_t nsFocusManager::GetLastFocusMethod(nsPIDOMWindowOuter* aWindow) const {
 }
 
 NS_IMETHODIMP
-nsFocusManager::GetLastFocusMethod(mozIDOMWindowProxy* aWindow,
-                                   uint32_t* aLastFocusMethod) {
+nsFocusManager::GetLastFocusMethod153(mozIDOMWindowProxy* aWindow,
+                                      uint32_t* aLastFocusMethod) {
   *aLastFocusMethod = GetLastFocusMethod(nsPIDOMWindowOuter::From(aWindow));
   return NS_OK;
 }
@@ -1172,8 +1186,8 @@ nsresult nsFocusManager::ContentRemoved(Document* aDocument,
   return NS_OK;
 }
 
-void nsFocusManager::WindowShown(mozIDOMWindowProxy* aWindow,
-                                 bool aNeedsFocus) {
+void nsFocusManager::WindowShown153(mozIDOMWindowProxy* aWindow,
+                                    bool aNeedsFocus) {
   if (!aWindow) {
     return;
   }
@@ -1480,11 +1494,11 @@ static bool ShouldMatchFocusVisible(nsPIDOMWindowOuter* aWindow,
                                     const Element& aElement,
                                     int32_t aFocusFlags) {
   // If we were explicitly requested to show the ring, do it.
-  if (aFocusFlags & nsIFocusManager::FLAG_SHOWRING) {
+  if (aFocusFlags & nsIFocusManager153::FLAG_SHOWRING) {
     return true;
   }
 
-  if (aFocusFlags & nsIFocusManager::FLAG_NOSHOWRING) {
+  if (aFocusFlags & nsIFocusManager153::FLAG_NOSHOWRING) {
     return false;
   }
 
@@ -5728,7 +5742,7 @@ bool nsFocusManager::CanSkipFocus(nsIContent* aContent) {
 
 static IsFocusableFlags FocusManagerFlagsToIsFocusableFlags(uint32_t aFlags) {
   auto flags = IsFocusableFlags(0);
-  if (aFlags & nsIFocusManager::FLAG_BYMOUSE) {
+  if (aFlags & nsIFocusManager153::FLAG_BYMOUSE) {
     flags |= IsFocusableFlags::WithMouse;
   }
   return flags;
@@ -5807,5 +5821,177 @@ bool nsFocusManager::IsAreaElementFocusable(HTMLAreaElement& aArea) {
 
 nsresult NS_NewFocusManager(nsIFocusManager** aResult) {
   NS_IF_ADDREF(*aResult = nsFocusManager::GetFocusManager());
+  return NS_OK;
+}
+
+// nsIFocusManager (Firefox 52) over the 153 implementation.
+
+/* static */
+uint32_t nsFocusManager::FlagsFrom52(uint32_t aFlags) {
+  uint32_t flags = aFlags & ~(nsIFocusManager::FLAG_SHOWRING |
+                              nsIFocusManager::FLAG_BYTOUCH);
+  if (aFlags & nsIFocusManager::FLAG_SHOWRING) {
+    flags |= nsIFocusManager153::FLAG_SHOWRING;
+  }
+  if (aFlags & nsIFocusManager::FLAG_BYTOUCH) {
+    flags |= nsIFocusManager153::FLAG_BYTOUCH;
+  }
+  return flags;
+}
+
+/* static */
+uint32_t nsFocusManager::FlagsTo52(uint32_t aFlags) {
+  uint32_t flags = aFlags & ~(nsIFocusManager153::FLAG_SHOWRING |
+                              nsIFocusManager153::FLAG_BYTOUCH);
+  if (aFlags & nsIFocusManager153::FLAG_SHOWRING) {
+    flags |= nsIFocusManager::FLAG_SHOWRING;
+  }
+  if (aFlags & nsIFocusManager153::FLAG_BYTOUCH) {
+    flags |= nsIFocusManager::FLAG_BYTOUCH;
+  }
+  return flags;
+}
+
+static nsresult ElementFrom52(nsIDOMElement* aElement, Element** aResult) {
+  *aResult = nullptr;
+  if (!aElement) {
+    return NS_OK;
+  }
+  nsCOMPtr<Element> element = do_QueryInterface(aElement);
+  NS_ENSURE_TRUE(element, NS_ERROR_INVALID_ARG);
+  element.forget(aResult);
+  return NS_OK;
+}
+
+static nsresult ElementTo52(Element* aElement, nsIDOMElement** aResult) {
+  *aResult = nullptr;
+  if (!aElement) {
+    return NS_OK;
+  }
+  return CallQueryInterface(aElement, aResult);
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::SetActiveWindow(mozIDOMWindowProxy* aWindow) {
+  NS_ENSURE_STATE(aWindow);
+
+  // only top-level windows can be made active
+  nsCOMPtr<nsPIDOMWindowOuter> piWindow = nsPIDOMWindowOuter::From(aWindow);
+  NS_ENSURE_TRUE(piWindow && (piWindow == piWindow->GetPrivateRoot()),
+                 NS_ERROR_INVALID_ARG);
+
+  RaiseWindow(piWindow, CallerType::System, GenerateFocusActionId());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsFocusManager::GetFocusedElement(nsIDOMElement** aFocusedElement) {
+  return ElementTo52(mFocusedElement, aFocusedElement);
+}
+
+NS_IMETHODIMP
+nsFocusManager::GetLastFocusMethod(mozIDOMWindowProxy* aWindow,
+                                   uint32_t* aLastFocusMethod) {
+  *aLastFocusMethod =
+      FlagsTo52(GetLastFocusMethod(nsPIDOMWindowOuter::From(aWindow)));
+  return NS_OK;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::SetFocus(nsIDOMElement* aElement, uint32_t aFlags) {
+  RefPtr<Element> element;
+  nsresult rv = ElementFrom52(aElement, getter_AddRefs(element));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return SetFocus(element, FlagsFrom52(aFlags));
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::MoveFocus(mozIDOMWindowProxy* aWindow,
+                          nsIDOMElement* aStartElement, uint32_t aType,
+                          uint32_t aFlags, nsIDOMElement** aElement) {
+  *aElement = nullptr;
+  RefPtr<Element> start;
+  nsresult rv = ElementFrom52(aStartElement, getter_AddRefs(start));
+  NS_ENSURE_SUCCESS(rv, rv);
+  RefPtr<Element> result;
+  rv = MoveFocus(aWindow, start, aType, FlagsFrom52(aFlags),
+                 getter_AddRefs(result));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return ElementTo52(result, aElement);
+}
+
+NS_IMETHODIMP
+nsFocusManager::GetFocusedElementForWindow(mozIDOMWindowProxy* aWindow,
+                                           bool aDeep,
+                                           mozIDOMWindowProxy** aFocusedWindow,
+                                           nsIDOMElement** aElement) {
+  *aElement = nullptr;
+  RefPtr<Element> element;
+  nsresult rv = GetFocusedElementForWindow(aWindow, aDeep, aFocusedWindow,
+                                           getter_AddRefs(element));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return ElementTo52(element, aElement);
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::ElementIsFocusable(nsIDOMElement* aElement, uint32_t aFlags,
+                                   bool* aIsFocusable) {
+  RefPtr<Element> element;
+  nsresult rv = ElementFrom52(aElement, getter_AddRefs(element));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return ElementIsFocusable(element, FlagsFrom52(aFlags), aIsFocusable);
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::WindowRaised(mozIDOMWindowProxy* aWindow) {
+  WindowRaised(aWindow, GenerateFocusActionId());
+  return NS_OK;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::WindowLowered(mozIDOMWindowProxy* aWindow) {
+  WindowLowered(aWindow, GenerateFocusActionId());
+  return NS_OK;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::WindowShown(mozIDOMWindowProxy* aWindow, bool aNeedsFocus) {
+  WindowShown153(aWindow, aNeedsFocus);
+  return NS_OK;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::WindowHidden(mozIDOMWindowProxy* aWindow) {
+  WindowHidden(aWindow, GenerateFocusActionId(), false);
+  return NS_OK;
+}
+
+// 52's nsIDocument is 153's mozilla::dom::Document.
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::FireDelayedEvents(nsIDocument* aDocument) {
+  NS_ENSURE_ARG(aDocument);
+  RefPtr<Document> document = reinterpret_cast<Document*>(aDocument);
+  FireDelayedEvents(document);
+  return NS_OK;
+}
+
+// Focus the plugin element without changing the widget focus, as 52 did.
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::FocusPlugin(nsIContent* aPlugin) {
+  NS_ENSURE_ARG(aPlugin);
+  RefPtr<Element> element = Element::FromNode(aPlugin);
+  NS_ENSURE_TRUE(element, NS_ERROR_INVALID_ARG);
+  SetFocusInner(element, 0, true, false);
+  return NS_OK;
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsFocusManager::ParentActivated(mozIDOMWindowProxy* aWindow, bool aActive) {
+  NS_ENSURE_ARG(aWindow);
+  if (aActive) {
+    WindowRaised(aWindow, GenerateFocusActionId());
+  } else {
+    WindowLowered(aWindow, GenerateFocusActionId());
+  }
   return NS_OK;
 }

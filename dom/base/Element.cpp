@@ -569,7 +569,7 @@ void Element::Focus(const FocusOptions& aOptions, CallerType aCallerType,
   }
   uint32_t fmFlags = nsFocusManager::ProgrammaticFocusFlags(aOptions);
   if (aCallerType == CallerType::NonSystem) {
-    fmFlags |= nsIFocusManager::FLAG_NONSYSTEMCALLER;
+    fmFlags |= nsIFocusManager153::FLAG_NONSYSTEMCALLER;
   }
   aError = fm->SetFocus(kungFuDeathGrip, fmFlags);
 }
@@ -4640,8 +4640,8 @@ nsresult Element::PostHandleEventForLinks(EventChainPostVisitor& aVisitor) {
                targetElement->GetEditingHost() == this)) {
             if (RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager()) {
               RefPtr<Element> kungFuDeathGrip(this);
-              fm->SetFocus(kungFuDeathGrip, nsIFocusManager::FLAG_BYMOUSE |
-                                                nsIFocusManager::FLAG_NOSCROLL);
+              fm->SetFocus(kungFuDeathGrip, nsIFocusManager153::FLAG_BYMOUSE |
+                                                nsIFocusManager153::FLAG_NOSCROLL);
             }
           }
         }
@@ -6106,8 +6106,8 @@ Element::AsXULSelectControlItem() {
   return value.forget();
 }
 
-already_AddRefed<nsIBrowser> Element::AsBrowser() {
-  nsCOMPtr<nsIBrowser> value;
+already_AddRefed<nsIBrowser153> Element::AsBrowser() {
+  nsCOMPtr<nsIBrowser153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }

@@ -4,6 +4,7 @@
 
 #include "ImageBlocker.h"
 #include "nsIPermissionManager.h"
+#include "nsContentPolicyUtils.h"
 #include "nsContentUtils.h"
 #include "mozilla/StaticPrefs_permissions.h"
 #include "nsNetUtil.h"
@@ -11,7 +12,8 @@
 using namespace mozilla;
 using namespace mozilla::image;
 
-NS_IMPL_ISUPPORTS(ImageBlocker, nsIContentPolicy)
+NS_IMPL_ISUPPORTS(ImageBlocker, nsIContentPolicy, nsIContentPolicy153)
+NS_IMPL_NSICONTENTPOLICY_52(ImageBlocker)
 
 NS_IMETHODIMP
 ImageBlocker::ShouldLoad(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo52,

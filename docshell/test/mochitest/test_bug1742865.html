@@ -21,7 +21,7 @@
     let tolerance;
     function setup() {
       return SpecialPowers.spawn(window.top, [], () => {
-        return SpecialPowers.getDOMWindowUtils(content.window).getResolution();
+        return SpecialPowers.getDOMWindowUtils(content.window).getResolution153();
       }).then(resolution => {
         // Allow a half pixel difference if the top document's resolution is lower
         // than 1.0 because the scroll position is aligned with screen pixels

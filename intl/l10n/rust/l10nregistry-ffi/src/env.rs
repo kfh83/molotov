@@ -108,7 +108,7 @@ fn log_simple_console_error(
         xpcom::get_service::<interfaces::nsIConsoleService>(cstr!("@mozilla.org/consoleservice;1"))
             .ok_or(NS_ERROR_NOT_AVAILABLE)?;
     let script_error =
-        xpcom::create_instance::<interfaces::nsIScriptError>(cstr!("@mozilla.org/scripterror;1"))
+        xpcom::create_instance::<interfaces::nsIScriptError153>(cstr!("@mozilla.org/scripterror;1"))
             .ok_or(NS_ERROR_NOT_AVAILABLE)?;
     let category = nsCStr::from("l10n");
     unsafe {

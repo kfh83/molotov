@@ -18,8 +18,8 @@ using namespace mozilla::hal;
 namespace mozilla::dom {
 
 NS_INTERFACE_MAP_BEGIN(WakeLock)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMEventListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIWakeLock)
 NS_INTERFACE_MAP_END

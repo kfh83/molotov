@@ -18,12 +18,13 @@ namespace image {
    0x4416,                                    \
    {0xb0, 0x01, 0x9c, 0x8c, 0x39, 0x3f, 0xd9, 0x3b}}
 
-class ImageBlocker final : public nsIContentPolicy {
+class ImageBlocker final : public nsIContentPolicy, public nsIContentPolicy153 {
   ~ImageBlocker() = default;
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTENTPOLICY
+  NS_DECL_NSICONTENTPOLICY153
 
   static bool ShouldBlock(nsIURI* aContentLocation);
 };

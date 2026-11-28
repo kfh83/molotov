@@ -404,7 +404,7 @@ void xpc::ErrorReport::LogToConsoleWithStack(
     errorObject->AddNote(noteObject);
   }
 
-  consoleService->LogMessage(errorObject);
+  consoleService->LogMessage(static_cast<nsIScriptError*>(errorObject.get()));
 }
 
 /* static */

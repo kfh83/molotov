@@ -152,6 +152,7 @@ struct SingleCanvasBackground {
 
 class PresShell final : public nsStubDocumentObserver,
                         public nsISelectionController,
+                        public nsISelectionController153,
                         public nsIObserver,
                         public nsSupportsWeakReference {
   typedef dom::Document Document;
@@ -1342,8 +1343,26 @@ class PresShell final : public nsStubDocumentObserver,
   MOZ_CAN_RUN_SCRIPT NS_IMETHOD ScrollSelectionIntoView(
       RawSelectionType aRawSelectionType, SelectionRegion aRegion,
       ControllerScrollFlags aFlags) override;
-  using nsISelectionController::ScrollSelectionIntoView;
-  NS_IMETHOD RepaintSelection(RawSelectionType aRawSelectionType) override;
+  using nsISelectionController153::ScrollSelectionIntoView;
+  NS_IMETHOD RepaintSelection153(RawSelectionType aRawSelectionType) override;
+
+  // Firefox 52 nsISelectionController members whose selection types and
+  // scroll flags use the 52 values; they translate to the 153 ones.
+  NS_IMETHOD GetSelection(RawSelectionType aRawSelectionType52,
+                          nsISelection** aSelection) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD ScrollSelectionIntoView(
+      RawSelectionType aRawSelectionType52, SelectionRegion aRegion,
+      int16_t aFlags52) override;
+  NS_IMETHOD RepaintSelection(RawSelectionType aRawSelectionType52) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CharacterExtendForDelete() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD CharacterExtendForBackspace() override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD WordExtendForDelete(
+      bool aForward) override;
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD SelectAll() override;
+  NS_IMETHOD CheckVisibility(nsIDOMNode* aNode, int16_t aStartOffset,
+                             int16_t aEndOffset, bool* aRetval) override;
+  nsresult CheckVisibilityContent(nsIContent* aNode, int16_t aStartOffset,
+                                  int16_t aEndOffset, bool* aRetval) override;
 
   /**
    * Repaint highlight pseudo-element selections (::selection, ::target-text,

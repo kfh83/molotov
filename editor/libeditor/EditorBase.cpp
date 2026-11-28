@@ -366,7 +366,7 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_BEGIN(EditorBase)
 NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(EditorBase)
-  NS_INTERFACE_MAP_ENTRY(nsISelectionListener)
+  NS_INTERFACE_MAP_ENTRY(nsISelectionListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIEditor)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIEditor)
@@ -376,7 +376,7 @@ NS_IMPL_CYCLE_COLLECTING_ADDREF(EditorBase)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(EditorBase)
 
 nsresult EditorBase::InitInternal(Document& aDocument, Element* aRootElement,
-                                  nsISelectionController& aSelectionController,
+                                  nsISelectionController153& aSelectionController,
                                   uint32_t aFlags) {
   MOZ_ASSERT_IF(
       !mEditActionData ||
@@ -924,7 +924,11 @@ NS_IMETHODIMP EditorBase::GetSelectionController(
   if (NS_WARN_IF(!aSelectionController)) {
     return NS_ERROR_INVALID_ARG;
   }
-  *aSelectionController = do_AddRef(GetSelectionController()).take();
+  // The nsIEditor attribute is Firefox 52's nsISelectionController; the
+  // stored controller (PresShell or TextInputSelectionController) answers it.
+  nsCOMPtr<nsISelectionController> selectionController =
+      do_QueryInterface(GetSelectionController());
+  selectionController.forget(aSelectionController);
   return NS_WARN_IF(!*aSelectionController) ? NS_ERROR_FAILURE : NS_OK;
 }
 
@@ -953,7 +957,7 @@ nsresult EditorBase::GetSelection(SelectionType aSelectionType,
     *aSelection = do_AddRef(&SelectionRef()).take();
     return NS_OK;
   }
-  nsISelectionController* selectionController = GetSelectionController();
+  nsISelectionController153* selectionController = GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
     *aSelection = nullptr;
     return NS_ERROR_NOT_INITIALIZED;
@@ -3474,7 +3478,7 @@ void EditorBase::CloneAttributesWithTransaction(Element& aDestElement,
 }
 
 nsresult EditorBase::ScrollSelectionFocusIntoView() const {
-  nsISelectionController* selectionController = GetSelectionController();
+  nsISelectionController153* selectionController = GetSelectionController();
   if (!selectionController) {
     return NS_OK;
   }
@@ -6068,7 +6072,7 @@ nsresult EditorBase::InitializeSelection(
     return NS_OK;
   }
 
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
     return NS_ERROR_FAILURE;
@@ -6146,7 +6150,7 @@ nsresult EditorBase::InitializeSelection(
 }
 
 nsresult EditorBase::FinalizeSelection() {
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
     return NS_ERROR_FAILURE;
@@ -7745,7 +7749,7 @@ already_AddRefed<nsCaret> EditorBase::GetCaretForSelection() const {
   return presShell->GetOriginalCaret();
 }
 
-nsISelectionController* EditorBase::GetSelectionController() const {
+nsISelectionController153* EditorBase::GetSelectionController() const {
   if (mSelectionController) {
     return mSelectionController;
   }

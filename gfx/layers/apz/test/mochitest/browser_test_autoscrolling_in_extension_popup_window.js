@@ -127,7 +127,7 @@ add_task(async () => {
         screenX: content.window.mozInnerScreenX * content.devicePixelRatio,
         screenY: content.window.mozInnerScreenY * content.devicePixelRatio,
         viewId: winUtils.getViewId(content.document.documentElement),
-        presShellId: winUtils.getPresShellId(),
+        presShellId: winUtils.getPresShellId153(),
       };
     }
   );

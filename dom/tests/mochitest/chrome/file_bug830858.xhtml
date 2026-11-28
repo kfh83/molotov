@@ -43,12 +43,12 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=830858
     window.arguments[0].is(winListenerCalled, 2, "Normal dispatch to Window");
     window.arguments[0].is(iframeListenerCalled, 2, "Normal dispatch to Window");
 
-    wu.dispatchEventToChromeOnly(doc, new Event("foo"));
+    wu.dispatchEventToChromeOnly153(doc, new Event("foo"));
     window.arguments[0].is(docListenerCalled, 1, "Chrome-only dispatch to Document");
     window.arguments[0].is(winListenerCalled, 2, "Chrome-only dispatch to Document");
     window.arguments[0].is(iframeListenerCalled, 3, "Chrome-only dispatch to Document");
 
-    wu.dispatchEventToChromeOnly(win, new Event("foo"));
+    wu.dispatchEventToChromeOnly153(win, new Event("foo"));
     window.arguments[0].is(docListenerCalled, 1, "Chrome-only dispatch to Window");
     window.arguments[0].is(winListenerCalled, 2, "Chrome-only dispatch to Window");
     window.arguments[0].is(iframeListenerCalled, 4, "Chrome-only dispatch to Window");

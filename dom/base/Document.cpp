@@ -6487,7 +6487,7 @@ nsresult Document::EditingStateChanged() {
 
   // Resync the editor's spellcheck state.
   if (spellRecheckAll) {
-    nsCOMPtr<nsISelectionController> selectionController =
+    nsCOMPtr<nsISelectionController153> selectionController =
         htmlEditor->GetSelectionController();
     if (NS_WARN_IF(!selectionController)) {
       return NS_ERROR_FAILURE;

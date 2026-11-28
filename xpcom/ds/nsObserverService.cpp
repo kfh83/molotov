@@ -201,7 +201,7 @@ nsresult nsObserverService::FilterHttpOnTopics(const char* aTopic) {
       strcmp(aTopic, "http-on-stop-request")) {
     nsCOMPtr<nsIConsoleService> console(
         do_GetService(NS_CONSOLESERVICE_CONTRACTID));
-    nsCOMPtr<nsIScriptError> error(
+    nsCOMPtr<nsIScriptError153> error(
         do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
     error->Init(u"http-on-* observers only work in the parent process"_ns,
                 ""_ns, 0, 0, nsIScriptError::warningFlag,

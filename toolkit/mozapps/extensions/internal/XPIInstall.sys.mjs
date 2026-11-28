@@ -2622,7 +2622,7 @@ var DownloadAddonInstall = class extends AddonInstall {
         uri: this.sourceURI,
         securityFlags:
           Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
-        contentPolicyType: Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+        contentPolicyType: Ci.nsIContentPolicy153.TYPE_SAVEAS_DOWNLOAD,
         loadingPrincipal: this.loadingPrincipal,
       });
       this.channel.notificationCallbacks = this;

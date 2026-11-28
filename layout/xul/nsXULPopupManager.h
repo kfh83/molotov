@@ -367,7 +367,7 @@ class nsXULMenuCommandEvent : public mozilla::Runnable {
   CloseMenuMode mCloseMenuMode;
 };
 
-class nsXULPopupManager final : public nsIDOMEventListener,
+class nsXULPopupManager final : public nsIDOMEventListener153,
                                 public nsIRollupListener,
                                 public nsIObserver,
                                 public mozilla::widget::NativeMenu::Observer {
@@ -382,7 +382,7 @@ class nsXULPopupManager final : public nsIDOMEventListener,
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   // nsIRollupListener
   MOZ_CAN_RUN_SCRIPT_BOUNDARY

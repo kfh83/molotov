@@ -409,9 +409,117 @@ nsObjectLoadingContent::GetActualType(nsACString& aType) {
 }
 
 NS_IMETHODIMP
-nsObjectLoadingContent::GetDisplayedType(uint32_t* aType) {
+nsObjectLoadingContent::GetDisplayedType153(uint32_t* aType) {
   *aType = DisplayedType();
   return NS_OK;
+}
+
+// Firefox 52 nsIObjectLoadingContent.  Firefox 153 has no NPAPI plugins: the
+// plugin members give 52's answers for content without a plugin.
+
+static uint32_t ToObjectType52(nsObjectLoadingContent::ObjectType aType) {
+  switch (aType) {
+    case nsObjectLoadingContent::ObjectType::Loading:
+      return nsIObjectLoadingContent::TYPE_LOADING;
+    case nsObjectLoadingContent::ObjectType::Document:
+      return nsIObjectLoadingContent::TYPE_DOCUMENT;
+    case nsObjectLoadingContent::ObjectType::Fallback:
+      break;
+  }
+  return nsIObjectLoadingContent::TYPE_NULL;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetDisplayedType(uint32_t* aType) {
+  *aType = ToObjectType52(mType);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetContentTypeForMIMEType(const nsACString& aMIMEType,
+                                                  uint32_t* aType) {
+  *aType = ToObjectType52(GetTypeOfContent(PromiseFlatCString(aMIMEType)));
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetBaseURI(nsIURI** aResult) {
+  NS_IF_ADDREF(*aResult = mBaseURI);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetPluginInstance(nsNPAPIPluginInstance** aInstance) {
+  *aInstance = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::HasNewFrame(nsIObjectFrame* aFrame) { return NS_OK; }
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetPrintFrame(nsIFrame** aFrame) {
+  *aFrame = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::PluginDestroyed() { return NS_OK; }
+
+NS_IMETHODIMP
+nsObjectLoadingContent::PluginCrashed(nsIPluginTag* aPluginTag,
+                                      const nsAString& aPluginDumpID,
+                                      const nsAString& aBrowserDumpID,
+                                      bool aSubmittedCrashReport) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::PlayPlugin() { return NS_OK; }
+
+NS_IMETHODIMP
+nsObjectLoadingContent::Reload(bool aClearActivation) {
+  return LoadObject(true, true);
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetActivated(bool* aActivated) {
+  *aActivated = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::StopPluginInstance() { return NS_OK; }
+
+NS_IMETHODIMP
+nsObjectLoadingContent::SyncStartPluginInstance() {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::AsyncStartPluginInstance() { return NS_OK; }
+
+NS_IMETHODIMP
+nsObjectLoadingContent::InitializeFromChannel(nsIRequest* aRequest) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetPluginFallbackType(uint32_t* aType) {
+  *aType = nsIObjectLoadingContent::PLUGIN_UNSUPPORTED;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetHasRunningPlugin(bool* aHasRunningPlugin) {
+  *aHasRunningPlugin = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsObjectLoadingContent::GetRunID(uint32_t* aRunID) {
+  // 52: no out-of-process plugin instance, hence no run ID.
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 // nsIInterfaceRequestor
@@ -473,6 +581,9 @@ ObjectInterfaceRequestorShim::GetInterface(const nsIID& aIID, void** aResult) {
     *aResult = olc;
     NS_ADDREF(olc);
     return NS_OK;
+  }
+  if (aIID.Equals(NS_GET_IID(nsIObjectLoadingContent153))) {
+    return mContent->QueryInterface(aIID, aResult);
   }
   return NS_NOINTERFACE;
 }

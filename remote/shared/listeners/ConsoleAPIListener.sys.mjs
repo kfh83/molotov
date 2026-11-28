@@ -10,7 +10,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 ChromeUtils.defineLazyGetter(lazy, "ConsoleAPIStorage", () => {
   return Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-    Ci.nsIConsoleAPIStorage
+    Ci.nsIConsoleAPIStorage153
   );
 });
 

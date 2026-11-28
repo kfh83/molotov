@@ -17,6 +17,7 @@ XPIDL_SOURCES += [
     "nsIDOMGlobalPropertyInitializer.idl",
     "nsIDOMWindow.idl",
     "nsIDOMWindowUtils.idl",
+    "nsIDOMWindowUtils153.idl",
     "nsIFocusManager.idl",
     "nsIGeckoViewServiceWorker.idl",
     "nsIPermissionDelegateHandler.idl",
@@ -24,10 +25,13 @@ XPIDL_SOURCES += [
     "nsIRemoteTab.idl",
     "nsIServiceWorkerManager.idl",
     "nsIStructuredCloneContainer.idl",
+    "nsIStructuredCloneContainer153.idl",
     "nsITabChild.idl",
     "nsITabParent.idl",
     "nsITextInputProcessor.idl",
+    "nsITextInputProcessor153.idl",
     "nsITextInputProcessorCallback.idl",
+    "nsITextInputProcessorNotification153.idl",
 ]
 
 XPIDL_MODULE = "dom_base"

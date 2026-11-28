@@ -47,7 +47,7 @@ window.addEventListener("MozReftestInvalidate", async () => {
       };
       SpecialPowers.Services.obs.addObserver(repaintDone,
                                              "apz-repaints-flushed");
-      if (!utils.flushApzRepaints()) {
+      if (!utils.flushApzRepaints153()) {
         repaintDone();
       }
     });

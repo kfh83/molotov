@@ -1290,7 +1290,7 @@ export let BrowserUsageTelemetry = {
       lazy.NimbusFeatures.externalLinkHandling.getVariable("openBehavior");
     return (
       externalLinkOpeningBehavior ==
-      Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT
+      Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_AFTER_CURRENT
     );
   },
 

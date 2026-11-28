@@ -110,7 +110,7 @@ nsresult HTMLTextAreaElement::Clone(dom::NodeInfo* aNodeInfo,
 void HTMLTextAreaElement::Select() {
   if (FocusState() != FocusTristate::eUnfocusable) {
     if (RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager()) {
-      fm->SetFocus(this, nsIFocusManager::FLAG_NOSCROLL);
+      fm->SetFocus(this, nsIFocusManager153::FLAG_NOSCROLL);
     }
   }
 
@@ -184,7 +184,7 @@ TextEditor* HTMLTextAreaElement::GetExtantTextEditor() const {
   return mState->GetExtantTextEditor();
 }
 
-nsISelectionController* HTMLTextAreaElement::GetSelectionController() {
+nsISelectionController153* HTMLTextAreaElement::GetSelectionController() {
   MOZ_ASSERT(mState);
   return mState->GetSelectionController();
 }

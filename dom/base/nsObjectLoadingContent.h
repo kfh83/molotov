@@ -39,19 +39,20 @@ class nsObjectLoadingContent : public nsIStreamListener153,
                                public nsIStreamListener,
                                public nsFrameLoaderOwner,
                                public nsIObjectLoadingContent,
+                               public nsIObjectLoadingContent153,
                                public nsIChannelEventSink {
   friend class AutoSetLoadingToFalse;
 
  public:
   // This enum's values must be the same as the constants on
-  // nsIObjectLoadingContent
+  // nsIObjectLoadingContent153
   enum class ObjectType : uint8_t {
     // Loading, type not yet known. We may be waiting for a channel to open.
-    Loading = TYPE_LOADING,
+    Loading = nsIObjectLoadingContent153::TYPE_LOADING,
     // Content is a subdocument, possibly SVG
-    Document = TYPE_DOCUMENT,
+    Document = nsIObjectLoadingContent153::TYPE_DOCUMENT,
     // Content is unknown and should be represented by an empty element.
-    Fallback = TYPE_FALLBACK
+    Fallback = nsIObjectLoadingContent153::TYPE_FALLBACK
   };
 
   nsObjectLoadingContent();
@@ -60,7 +61,14 @@ class nsObjectLoadingContent : public nsIStreamListener153,
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  // Firefox 52 nsIObjectLoadingContent (plugin members answer as 52 did with
+  // no plugin); actualType and srcURI also serve nsIObjectLoadingContent153.
   NS_DECL_NSIOBJECTLOADINGCONTENT
+  // nsIObjectLoadingContent153 members that the 52 interface lacks.
+  NS_IMETHOD GetDisplayedType153(uint32_t* aDisplayedType) override;
+  NS_IMETHOD UpgradeLoadToDocument(
+      nsIChannel* aChannel,
+      mozilla::dom::BrowsingContext** aBrowsingContext) override;
   NS_DECL_NSICHANNELEVENTSINK
 
   ObjectType Type() const { return mType; }

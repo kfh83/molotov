@@ -753,14 +753,14 @@ class PermissionPromptForRequest extends PermissionPrompt {
     // In the e10s-case, the <xul:browser> will be at request.element.
     // In the single-process case, we have to use some XPCOM incantations
     // to resolve to the <xul:browser>.
-    if (this.request.element) {
-      return this.request.element;
+    if (this.request.element153) {
+      return this.request.element153;
     }
     return this.request.window.docShell.chromeEventHandler;
   }
 
   get principal() {
-    let request = this.request.QueryInterface(Ci.nsIContentPermissionRequest);
+    let request = this.request.QueryInterface(Ci.nsIContentPermissionRequest153);
     return request.getDelegatePrincipal(this.type);
   }
 
@@ -803,8 +803,8 @@ class SitePermsAddonInstallRequest extends PermissionPromptForRequest {
         this.getInstallErrorMessage(err) ||
         `${this.permName} access was rejected: ${err.message}`;
 
-      let scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError);
-      scriptError.initWithWindowID(
+      let scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError153);
+      scriptError.initWithWindowID153(
         errorMessage,
         null,
         0,
@@ -1169,9 +1169,9 @@ class LNAPermissionPromptBase extends PermissionPromptForRequest {
 
     this.#timeoutTimer = lazy.setTimeout(() => {
       let scriptError = Cc["@mozilla.org/scripterror;1"].createInstance(
-        Ci.nsIScriptError
+        Ci.nsIScriptError153
       );
-      scriptError.initWithWindowID(
+      scriptError.initWithWindowID153(
         `LNA permission prompt timed out after ${lazy.lnaPromptTimeoutMs / 1000} seconds`,
         null,
         0,

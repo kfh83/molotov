@@ -91,7 +91,7 @@ export class CookieBannerParent extends JSWindowActorParent {
         windowContext: this.manager,
       },
     });
-    windowUtils.dispatchEventToChromeOnly(chromeWin, event);
+    windowUtils.dispatchEventToChromeOnly153(chromeWin, event);
   }
 
   /**
@@ -99,7 +99,7 @@ export class CookieBannerParent extends JSWindowActorParent {
    */
   async #logCookieBannerHandledToWebConsole() {
     let consoleMsg = Cc["@mozilla.org/scripterror;1"].createInstance(
-      Ci.nsIScriptError
+      Ci.nsIScriptError153
     );
     let [message] = await lazy.CookieBannerL10n.formatMessages([
       { id: "cookie-banner-handled-webconsole" },
@@ -108,7 +108,7 @@ export class CookieBannerParent extends JSWindowActorParent {
     if (!this.manager?.innerWindowId) {
       return;
     }
-    consoleMsg.initWithWindowID(
+    consoleMsg.initWithWindowID153(
       message.value,
       this.manager.documentURI?.spec,
       0,

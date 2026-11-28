@@ -16,6 +16,8 @@ skip-if = [
 
 ["test_formatting.js"]
 
+["test_nsIConsoleAPIStorage_52.js"]
+
 ["test_reportForServiceWorkerScope.js"]
 
 ["test_worker.js"]

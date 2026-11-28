@@ -1302,7 +1302,7 @@ nsresult EventSourceImpl::PrintErrorOnConsole(
       do_GetService(NS_CONSOLESERVICE_CONTRACTID, &rv));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIScriptError> errObj(
+  nsCOMPtr<nsIScriptError153> errObj(
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID, &rv));
   NS_ENSURE_SUCCESS(rv, rv);
 

@@ -25,11 +25,11 @@ class EventTarget;
 }  // namespace dom
 }  // namespace mozilla
 
-class MobileViewportManager final : public nsIDOMEventListener,
+class MobileViewportManager final : public nsIDOMEventListener153,
                                     public nsIObserver {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIOBSERVER
 
   /* The MobileViewportManager might be required to handle meta-viewport tags

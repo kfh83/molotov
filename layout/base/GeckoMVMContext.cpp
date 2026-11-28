@@ -30,7 +30,7 @@ GeckoMVMContext::GeckoMVMContext(dom::Document* aDocument,
 }
 
 void GeckoMVMContext::AddEventListener(const nsAString& aType,
-                                       nsIDOMEventListener* aListener,
+                                       nsIDOMEventListener153* aListener,
                                        bool aUseCapture) {
   if (mEventTarget) {
     mEventTarget->AddEventListener(aType, aListener, aUseCapture);
@@ -38,7 +38,7 @@ void GeckoMVMContext::AddEventListener(const nsAString& aType,
 }
 
 void GeckoMVMContext::RemoveEventListener(const nsAString& aType,
-                                          nsIDOMEventListener* aListener,
+                                          nsIDOMEventListener153* aListener,
                                           bool aUseCapture) {
   if (mEventTarget) {
     mEventTarget->RemoveEventListener(aType, aListener, aUseCapture);

@@ -4,11 +4,11 @@
 
 "use strict";
 
-const CLUSTER_AMOUNT = Ci.nsISelectionListener.CLUSTER_AMOUNT;
-const WORD_AMOUNT = Ci.nsISelectionListener.WORD_AMOUNT;
-const LINE_AMOUNT = Ci.nsISelectionListener.LINE_AMOUNT;
-const BEGINLINE_AMOUNT = Ci.nsISelectionListener.BEGINLINE_AMOUNT;
-const ENDLINE_AMOUNT = Ci.nsISelectionListener.ENDLINE_AMOUNT;
+const CLUSTER_AMOUNT = Ci.nsISelectionListener153.CLUSTER_AMOUNT;
+const WORD_AMOUNT = Ci.nsISelectionListener153.WORD_AMOUNT;
+const LINE_AMOUNT = Ci.nsISelectionListener153.LINE_AMOUNT;
+const BEGINLINE_AMOUNT = Ci.nsISelectionListener153.BEGINLINE_AMOUNT;
+const ENDLINE_AMOUNT = Ci.nsISelectionListener153.ENDLINE_AMOUNT;
 
 const isMac = AppConstants.platform == "macosx";
 

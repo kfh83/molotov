@@ -22,6 +22,9 @@
 #include "nsError.h"
 #include "nsString.h"
 #include "nscore.h"
+#include "nsContentUtils.h"
+#include "nsIVariant.h"
+#include "nsIXPConnect.h"
 
 using namespace mozilla;
 using namespace mozilla::dom;
@@ -33,7 +36,8 @@ NS_IMPL_RELEASE_INHERITED(nsStructuredCloneContainer,
 
 NS_INTERFACE_MAP_BEGIN(nsStructuredCloneContainer)
   NS_INTERFACE_MAP_ENTRY(nsIStructuredCloneContainer)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIStructuredCloneContainer153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStructuredCloneContainer)
 NS_INTERFACE_MAP_END
 
 nsStructuredCloneContainer::nsStructuredCloneContainer()
@@ -100,6 +104,34 @@ nsresult nsStructuredCloneContainer::DeserializeToJsval(
   }
 
   aValue.set(jsStateObj);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsStructuredCloneContainer::DeserializeToVariant(JSContext* aCx,
+                                                 nsIVariant** aData) {
+  NS_ENSURE_ARG_POINTER(aData);
+  *aData = nullptr;
+
+  if (!HasData()) {
+    return NS_ERROR_FAILURE;
+  }
+
+  // Deserialize to a JS::Value.
+  JS::Rooted<JS::Value> jsStateObj(aCx);
+  nsresult rv = DeserializeToJsval(aCx, &jsStateObj);
+  if (NS_WARN_IF(NS_FAILED(rv))) {
+    return rv;
+  }
+
+  // Now wrap the JS::Value as an nsIVariant.
+  nsCOMPtr<nsIVariant> varStateObj;
+  nsIXPConnect* xpconnect = nsContentUtils::XPConnect();
+  NS_ENSURE_STATE(xpconnect);
+  xpconnect->JSValToVariant(aCx, jsStateObj, getter_AddRefs(varStateObj));
+  NS_ENSURE_STATE(varStateObj);
+
+  varStateObj.forget(aData);
   return NS_OK;
 }
 

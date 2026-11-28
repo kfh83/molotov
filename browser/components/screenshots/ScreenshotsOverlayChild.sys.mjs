@@ -1180,7 +1180,7 @@ export class ScreenshotsOverlay {
    * @param {object} detail Extra details to send to the child actor
    */
   #dispatchEvent(eventType, detail) {
-    this.window.windowUtils.dispatchEventToChromeOnly(
+    this.window.windowUtils.dispatchEventToChromeOnly153(
       this.window,
       new CustomEvent(eventType, {
         bubbles: true,

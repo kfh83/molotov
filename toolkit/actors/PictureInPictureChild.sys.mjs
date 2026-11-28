@@ -228,7 +228,7 @@ export class PictureInPictureLauncherChild extends JSWindowActorChild {
           detail: { reason },
         }
       );
-      this.contentWindow.windowUtils.dispatchEventToChromeOnly(
+      this.contentWindow.windowUtils.dispatchEventToChromeOnly153(
         video,
         stopPipEvent
       );
@@ -749,7 +749,7 @@ export class PictureInPictureToggleChild extends JSWindowActorChild {
           detail: { reason: "UrlBar", eventExtraKeys },
         }
       );
-      this.contentWindow.windowUtils.dispatchEventToChromeOnly(video, pipEvent);
+      this.contentWindow.windowUtils.dispatchEventToChromeOnly153(video, pipEvent);
     }
   }
 
@@ -1098,7 +1098,7 @@ export class PictureInPictureToggleChild extends JSWindowActorChild {
       // We pass the aOnlyVisible boolean argument to check that the video isn't
       // occluded by anything visible at the point of mousedown. If it is, we'll
       // ignore the mousedown.
-      let elements = winUtils.nodesFromRect(
+      let elements = winUtils.nodesFromRect153(
         clientX,
         clientY,
         1,
@@ -1142,7 +1142,7 @@ export class PictureInPictureToggleChild extends JSWindowActorChild {
         detail: { reason: "Toggle" },
       }
     );
-    this.contentWindow.windowUtils.dispatchEventToChromeOnly(video, pipEvent);
+    this.contentWindow.windowUtils.dispatchEventToChromeOnly153(video, pipEvent);
 
     // Since we've initiated Picture-in-Picture, we can go ahead and
     // hide the toggle now.
@@ -1253,7 +1253,7 @@ export class PictureInPictureToggleChild extends JSWindowActorChild {
     // We use winUtils.nodesFromRect instead of document.elementsFromPoint,
     // since document.elementsFromPoint always flushes layout. The 1's in that
     // function call are for the size of the rect that we want, which is 1x1.
-    let elements = winUtils.nodesFromRect(
+    let elements = winUtils.nodesFromRect153(
       clientX,
       clientY,
       1,

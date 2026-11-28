@@ -4025,16 +4025,16 @@ void EventStateManager::PostHandleKeyboardEvent(
           uint32_t dir =
               aKeyboardEvent->IsShift()
                   ? (isDocMove ? static_cast<uint32_t>(
-                                     nsIFocusManager::MOVEFOCUS_BACKWARDDOC)
+                                     nsIFocusManager153::MOVEFOCUS_BACKWARDDOC)
                                : static_cast<uint32_t>(
-                                     nsIFocusManager::MOVEFOCUS_BACKWARD))
+                                     nsIFocusManager153::MOVEFOCUS_BACKWARD))
                   : (isDocMove ? static_cast<uint32_t>(
-                                     nsIFocusManager::MOVEFOCUS_FORWARDDOC)
+                                     nsIFocusManager153::MOVEFOCUS_FORWARDDOC)
                                : static_cast<uint32_t>(
-                                     nsIFocusManager::MOVEFOCUS_FORWARD));
+                                     nsIFocusManager153::MOVEFOCUS_FORWARD));
           RefPtr<Element> result;
           fm->MoveFocus(mDocument->GetWindow(), nullptr, dir,
-                        nsIFocusManager::FLAG_BYKEY, getter_AddRefs(result));
+                        nsIFocusManager153::FLAG_BYKEY, getter_AddRefs(result));
         }
       }
       return;
@@ -4248,11 +4248,11 @@ nsresult EventStateManager::PostHandleEvent(nsPresContext* aPresContext,
             // doesn't unexpectedly scroll when clicking an element that is
             // only half visible
             uint32_t flags =
-                nsIFocusManager::FLAG_BYMOUSE | nsIFocusManager::FLAG_NOSCROLL;
+                nsIFocusManager153::FLAG_BYMOUSE | nsIFocusManager153::FLAG_NOSCROLL;
             // If this was a touch-generated event, pass that information:
             if (mouseEvent->mInputSource ==
                 MouseEvent_Binding::MOZ_SOURCE_TOUCH) {
-              flags |= nsIFocusManager::FLAG_BYTOUCH;
+              flags |= nsIFocusManager153::FLAG_BYTOUCH;
             }
             fm->SetFocus(newFocus, flags);
           } else if (!suppressBlur) {

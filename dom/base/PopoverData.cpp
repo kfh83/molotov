@@ -12,7 +12,7 @@
 
 namespace mozilla::dom {
 
-class PopoverCloseWatcherListener : public nsIDOMEventListener {
+class PopoverCloseWatcherListener : public nsIDOMEventListener153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -37,7 +37,7 @@ class PopoverCloseWatcherListener : public nsIDOMEventListener {
   virtual ~PopoverCloseWatcherListener() = default;
   nsWeakPtr mPopover;
 };
-NS_IMPL_ISUPPORTS(PopoverCloseWatcherListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(PopoverCloseWatcherListener, nsIDOMEventListener153)
 
 void PopoverData::EnsureCloseWatcher(nsGenericHTMLElement* aElement) {
   if (!mCloseWatcher) {

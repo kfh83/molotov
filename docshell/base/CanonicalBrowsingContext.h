@@ -25,7 +25,7 @@
 #include "nsHashKeys.h"
 #include "nsISecureBrowserUI.h"
 
-class nsIBrowserDOMWindow;
+class nsIBrowserDOMWindow153;
 class nsISHistory;
 class nsIWidget;
 class nsIPrintSettings;
@@ -116,7 +116,7 @@ class CanonicalBrowsingContext final : public BrowsingContext {
   WindowGlobalParent* GetTopWindowContext();
 
   already_AddRefed<nsIWidget> GetParentProcessWidgetContaining();
-  already_AddRefed<nsIBrowserDOMWindow> GetBrowserDOMWindow();
+  already_AddRefed<nsIBrowserDOMWindow153> GetBrowserDOMWindow();
 
   // Same as `GetParentWindowContext`, but will also cross <browser> and
   // content/chrome boundaries.

@@ -10,6 +10,7 @@
 #include "mozilla/Preferences.h"
 #include "mozilla/SchedulerGroup.h"
 #include "mozilla/StaticPrefs_dom.h"
+#include "nsIClassInfoImpl.h"
 
 namespace mozilla::dom {
 
@@ -156,8 +157,17 @@ void ServiceWorkerRegistrationInfo::SetUnregistered() {
   NotifyChromeRegistrationListeners();
 }
 
-NS_IMPL_ISUPPORTS(ServiceWorkerRegistrationInfo,
-                  nsIServiceWorkerRegistrationInfo)
+#define SERVICEWORKERREGISTRATIONINFO_CID         \
+  {0x3ba6f868,                                    \
+   0x4672,                                        \
+   0x4213,                                        \
+   {0x82, 0xac, 0xe2, 0x6d, 0x2a, 0xbf, 0x1a, 0xe6}}
+
+NS_IMPL_CLASSINFO(ServiceWorkerRegistrationInfo, nullptr, 0,
+                  SERVICEWORKERREGISTRATIONINFO_CID)
+NS_IMPL_ISUPPORTS_CI(ServiceWorkerRegistrationInfo,
+                     nsIServiceWorkerRegistrationInfo,
+                     nsIServiceWorkerRegistrationInfo153)
 
 NS_IMETHODIMP
 ServiceWorkerRegistrationInfo::GetPrincipal(nsIPrincipal** aPrincipal) {

@@ -1,3 +1,5 @@
 [DEFAULT]
 
 ["test_nsIDOMXULCommandDispatcher_52.js"]
+
+["test_nsICommandController_52.js"]

@@ -95,10 +95,14 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_BEGIN_INHERITED(HTMLImageElement,
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mForm, mResponsiveSelector)
 NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 
-NS_IMPL_ISUPPORTS_CYCLE_COLLECTION_INHERITED(HTMLImageElement,
-                                             nsGenericHTMLElement,
-                                             nsIImageLoadingContent,
-                                             imgINotificationObserver)
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(HTMLImageElement)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent)
+  NS_INTERFACE_MAP_ENTRY(nsIImageLoadingContent153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(imgINotificationObserver,
+                                   nsIImageLoadingContent)
+NS_INTERFACE_MAP_END_INHERITING(nsGenericHTMLElement)
+NS_IMPL_ADDREF_INHERITED(HTMLImageElement, nsGenericHTMLElement)
+NS_IMPL_RELEASE_INHERITED(HTMLImageElement, nsGenericHTMLElement)
 
 NS_IMPL_ELEMENT_CLONE(HTMLImageElement)
 

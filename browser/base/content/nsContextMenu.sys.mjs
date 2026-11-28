@@ -2055,7 +2055,7 @@ export class nsContextMenu {
     var channel = lazy.NetUtil.newChannel({
       uri: this.window.makeURI(linkURL),
       loadingPrincipal: this.principal,
-      contentPolicyType: Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+      contentPolicyType: Ci.nsIContentPolicy153.TYPE_SAVEAS_DOWNLOAD,
       securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     });
 

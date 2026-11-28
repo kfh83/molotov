@@ -6,7 +6,7 @@ ChromeUtils.defineESModuleGetters(this, {
   Sqlite: "resource://gre/modules/Sqlite.sys.mjs",
 });
 
-const MAX_LENGTH = Ci.nsIContentPrefService2.GROUP_NAME_MAX_LENGTH;
+const MAX_LENGTH = Ci.nsIContentPrefService2153.GROUP_NAME_MAX_LENGTH;
 const LONG_DATA_URL = `data:,${new Array(MAX_LENGTH).fill("x").join("")}`;
 
 // Dump of version we migrate from

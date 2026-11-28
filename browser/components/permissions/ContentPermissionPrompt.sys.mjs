@@ -97,11 +97,13 @@ ContentPermissionPrompt.prototype = {
    *        The request that we're to show a prompt for.
    */
   prompt(request) {
-    if (request.element && request.element.fxrPermissionPrompt) {
+    // Native requests expose their 153 members once queried for them.
+    request.QueryInterface(Ci.nsIContentPermissionRequest153);
+    if (request.element153 && request.element153.fxrPermissionPrompt) {
       // For Firefox Reality on Desktop, switch to a different mechanism to
       // prompt the user since fewer permissions are available and since many
       // UI dependencies are not availabe.
-      request.element.fxrPermissionPrompt(request);
+      request.element153.fxrPermissionPrompt(request);
       return;
     }
 

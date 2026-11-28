@@ -48,7 +48,7 @@
 #include "nsXULPopupManager.h"
 #include "nsFocusManager.h"
 #include "mozilla/dom/ContentList.h"
-#include "nsIDOMWindowUtils.h"
+#include "nsIDOMWindowUtils153.h"
 #include "nsServiceManagerUtils.h"
 
 #include "prenv.h"
@@ -1726,7 +1726,7 @@ nsresult AppWindow::MaybeSaveEarlyWindowPersistentValues(
   Element* urlbarEl = doc->GetElementById(u"urlbar"_ns);
 
   nsCOMPtr<nsPIDOMWindowOuter> window = mDocShell->GetWindow();
-  nsCOMPtr<nsIDOMWindowUtils> utils =
+  nsCOMPtr<nsIDOMWindowUtils153> utils =
       nsGlobalWindowOuter::Cast(window)->WindowUtils();
   RefPtr<dom::DOMRect> urlbarRect;
   rv = utils->GetBoundsWithoutFlushing(urlbarEl, getter_AddRefs(urlbarRect));

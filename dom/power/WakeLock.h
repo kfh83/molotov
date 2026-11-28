@@ -20,11 +20,11 @@ class ErrorResult;
 namespace dom {
 class Document;
 
-class WakeLock final : public nsIDOMEventListener,
+class WakeLock final : public nsIDOMEventListener153,
                        public nsSupportsWeakReference,
                        public nsIWakeLock {
  public:
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIWAKELOCK
 
   NS_DECL_ISUPPORTS

@@ -25,7 +25,7 @@ async function testReplaceText(INPUT_TESTS, TEXTAREA_TESTS, CONTENTEDITABLE_TEST
   await SimpleTest.promiseFocus();
 
   const flags = aPreventSetSelection ?
-    Ci.nsIDOMWindowUtils.CONTENT_COMMAND_FLAG_PREVENT_SET_SELECTION :
+    Ci.nsIDOMWindowUtils153.CONTENT_COMMAND_FLAG_PREVENT_SET_SELECTION :
     0;
 
   const input = document.querySelector("input");
@@ -55,7 +55,7 @@ async function testReplaceText(INPUT_TESTS, TEXTAREA_TESTS, CONTENTEDITABLE_TEST
            "inputType must be insertReplacementText by replaceText");
         resolve();
       }, { once: true } ));
-    gDOMWindowUtils.sendContentCommandEvent(
+    gDOMWindowUtils.sendContentCommandEvent153(
       "replaceText",
       null,
       TEST.replace.value,
@@ -99,7 +99,7 @@ async function testReplaceText(INPUT_TESTS, TEXTAREA_TESTS, CONTENTEDITABLE_TEST
            "inputType must be insertReplacementText by replaceText");
         resolve();
       }, { once: true } ));
-    gDOMWindowUtils.sendContentCommandEvent(
+    gDOMWindowUtils.sendContentCommandEvent153(
       "replaceText",
       null,
       TEST.replace.value,
@@ -156,7 +156,7 @@ async function testReplaceText(INPUT_TESTS, TEXTAREA_TESTS, CONTENTEDITABLE_TEST
            "inputType must be insertReplacementText by replaceText");
         resolve();
       }, { once: true } ));
-    gDOMWindowUtils.sendContentCommandEvent(
+    gDOMWindowUtils.sendContentCommandEvent153(
       "replaceText",
       null,
       TEST.replace.value,
@@ -343,7 +343,7 @@ add_task(async function testReplaceTextWithCompositionText() {
     isnot(e.inputType, "insertReplacementText",
           "Don't fire insertReplacementText input event by replaceText");
   }, { once: true } );
-  gDOMWindowUtils.sendContentCommandEvent("replaceText", null, "bar", 1, "o");
+  gDOMWindowUtils.sendContentCommandEvent153("replaceText", null, "bar", 1, "o");
   await new Promise(resolve => SimpleTest.executeSoon(resolve));
 
   promise = new Promise(resolve => input.addEventListener("compositionend", resolve, { once: true }));
@@ -372,7 +372,7 @@ add_task(async function testReplaceTextBeforeCallingPreventDefault() {
     e.preventDefault();
     resolve();
   }, { once: true }));
-  gDOMWindowUtils.sendContentCommandEvent("replaceText", null, "bar", 1, "o");
+  gDOMWindowUtils.sendContentCommandEvent153("replaceText", null, "bar", 1, "o");
   await promise;
 
   is(input.value, "foo",
@@ -392,7 +392,7 @@ add_task(async function testReplaceTextWithoutMatch() {
   input.selectionStart = 1
   input.selectionEnd = 2;
 
-  gDOMWindowUtils.sendContentCommandEvent("replaceText", null, "bar", 1, "a");
+  gDOMWindowUtils.sendContentCommandEvent153("replaceText", null, "bar", 1, "a");
   await new Promise(resolve => SimpleTest.executeSoon(resolve));
 
   is(input.value, "foo",

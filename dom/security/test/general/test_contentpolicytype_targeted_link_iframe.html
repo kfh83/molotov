@@ -27,7 +27,7 @@ function createChromeScript() {
     // nsISupports implementation
     QueryInterface: ChromeUtils.generateQI([
        "nsIFactory",
-       "nsIContentPolicy",
+       "nsIContentPolicy153",
     ]),
 
     // nsIFactory implementation
@@ -36,7 +36,7 @@ function createChromeScript() {
     },
 
     // nsIContentPolicy implementation
-    shouldLoad(contentLocation, loadInfo) {
+    shouldLoad153(contentLocation, loadInfo) {
       if (contentLocation.asciiSpec === EXPECTED_URL) {
         sendAsyncMessage("loadBlocked", { policyType: loadInfo.externalContentPolicyType});
         Services.catMan.deleteCategoryEntry(
@@ -50,7 +50,7 @@ function createChromeScript() {
       return Ci.nsIContentPolicy.ACCEPT;
     },
 
-    shouldProcess() {
+    shouldProcess153() {
       return Ci.nsIContentPolicy.ACCEPT;
     }
   };

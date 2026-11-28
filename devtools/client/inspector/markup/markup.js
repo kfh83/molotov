@@ -1152,7 +1152,7 @@ class MarkupView extends EventEmitter {
   }
 
   /**
-   * @returns {nsISelectionController}
+   * @returns {nsISelectionController153}
    */
   _getSelectionController() {
     if (!this._selectionController) {
@@ -1160,7 +1160,7 @@ class MarkupView extends EventEmitter {
       this._selectionController = this.win.docShell
         .QueryInterface(Ci.nsIInterfaceRequestor)
         .getInterface(Ci.nsISelectionDisplay)
-        .QueryInterface(Ci.nsISelectionController);
+        .QueryInterface(Ci.nsISelectionController153);
     }
     return this._selectionController;
   }
@@ -1226,7 +1226,7 @@ class MarkupView extends EventEmitter {
           selection.addRange(range);
 
           const selectionController = this._getSelectionController();
-          selectionController.scrollSelectionIntoView(
+          selectionController.scrollSelectionIntoView153(
             selectionController.SELECTION_NORMAL,
             selectionController.SELECTION_ON,
             selectionController.SCROLL_SYNCHRONOUS |

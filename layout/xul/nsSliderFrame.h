@@ -26,7 +26,7 @@ class ScrollContainerFrame;
 nsIFrame* NS_NewSliderFrame(mozilla::PresShell* aPresShell,
                             mozilla::ComputedStyle* aStyle);
 
-class nsSliderMediator final : public nsIDOMEventListener {
+class nsSliderMediator final : public nsIDOMEventListener153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -36,7 +36,7 @@ class nsSliderMediator final : public nsIDOMEventListener {
 
   void SetSlider(nsSliderFrame* aSlider) { mSlider = aSlider; }
 
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
  protected:
   virtual ~nsSliderMediator() = default;

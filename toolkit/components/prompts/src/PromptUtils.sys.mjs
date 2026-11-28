@@ -19,7 +19,7 @@ export var PromptUtils = {
     }
     let event = new domWin.CustomEvent(eventName, eventOptions);
     let winUtils = domWin.windowUtils;
-    winUtils.dispatchEventToChromeOnly(target, event);
+    winUtils.dispatchEventToChromeOnly153(target, event);
   },
 
   objectToPropBag(obj) {

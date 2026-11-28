@@ -22,7 +22,8 @@ void LogToBrowserConsole(uint32_t aLogLevel, const nsAString& aMsg) {
     return;
   }
 
-  nsCOMPtr<nsIScriptError> error(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> error(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   error->Init(aMsg, ""_ns, 0, 0, aLogLevel, "chrome javascript"_ns,
               false /* from private window */, true /* from chrome context */);
   console->LogMessage(error);

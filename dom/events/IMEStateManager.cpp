@@ -1888,7 +1888,7 @@ MOZ_CAN_RUN_SCRIPT static bool IsNextFocusableElementTextControl(
   const nsCOMPtr<nsPIDOMWindowOuter> outerWindow =
       aInputContent->OwnerDoc()->GetWindow();
   nsresult rv = fm->DetermineElementToMoveFocus(
-      outerWindow, inputContent, nsIFocusManager::MOVEFOCUS_FORWARD, true,
+      outerWindow, inputContent, nsIFocusManager153::MOVEFOCUS_FORWARD, true,
       false, getter_AddRefs(nextContent));
   if (NS_WARN_IF(NS_FAILED(rv)) || !nextContent) {
     return false;

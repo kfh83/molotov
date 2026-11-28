@@ -24,7 +24,7 @@ function setMocksInGlobal() {
   global.Ci = {
     // sw states from
     // mozilla-central/source/dom/interfaces/base/nsIServiceWorkerManager.idl
-    nsIServiceWorkerInfo: {
+    nsIServiceWorkerInfo153: {
       STATE_PARSED: 0,
       STATE_INSTALLING: 1,
       STATE_INSTALLED: 2,

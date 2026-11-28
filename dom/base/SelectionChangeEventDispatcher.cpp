@@ -126,7 +126,7 @@ void SelectionChangeEventDispatcher::OnSelectionChange(Document* aDoc,
   // run script because selection limit may have already been changed by it.
   const RefPtr<Element> textControlElement = [&]() -> Element* {
     if (!(maybeHasFormSelectEventListeners &&
-          (aReason & nsISelectionListener::JS_REASON)) &&
+          (aReason & nsISelectionListener153::JS_REASON)) &&
         !maybeHasSelectionChangeEventListeners) {
       return nullptr;
     }
@@ -143,7 +143,7 @@ void SelectionChangeEventDispatcher::OnSelectionChange(Document* aDoc,
   // Selection changes with non-JS reason only cares about whether the new
   // selection is collapsed or not. See TextInputListener::OnSelectionChange.
   if (textControlElement && maybeHasFormSelectEventListeners &&
-      (aReason & nsISelectionListener::JS_REASON)) {
+      (aReason & nsISelectionListener153::JS_REASON)) {
     RefPtr<AsyncEventDispatcher> asyncDispatcher = new AsyncEventDispatcher(
         textControlElement, eFormSelect, CanBubble::eYes);
     asyncDispatcher->PostDOMEvent();

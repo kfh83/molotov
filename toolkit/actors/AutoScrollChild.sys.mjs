@@ -209,7 +209,7 @@ export class AutoScrollChild extends JSWindowActorChild {
     } catch (e) {
       // No view ID - leave this._scrollId as null. Receiving side will check.
     }
-    let presShellId = domUtils.getPresShellId();
+    let presShellId = domUtils.getPresShellId153();
 
     // APZ notifies us of a rejection over a different channel than the reply
     // below, so the two are not ordered. Observe before asking, otherwise a

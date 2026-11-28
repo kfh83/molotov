@@ -972,7 +972,7 @@ auto DocumentLoadListener::Open(nsDocShellLoadState* aLoadState,
 
     if (window) {
       promise = window->OnLoadRequest(
-          aLoadState->URI(), nsIBrowserDOMWindow::OPEN_CURRENTWINDOW,
+          aLoadState->URI(), nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW,
           aLoadState->InternalLoadFlags(), aLoadState->TriggeringPrincipal(),
           aLoadState->HasValidUserGestureActivation(),
           documentContext->IsTopContent());
@@ -1252,7 +1252,7 @@ void DocumentLoadListener::FireStateChange(uint32_t aStateFlags,
 
 static void SetNavigating(CanonicalBrowsingContext* aBrowsingContext,
                           bool aNavigating) {
-  nsCOMPtr<nsIBrowser> browser;
+  nsCOMPtr<nsIBrowser153> browser;
   if (RefPtr<Element> currentElement = aBrowsingContext->GetEmbedderElement()) {
     browser = currentElement->AsBrowser();
   }
@@ -1809,35 +1809,35 @@ static bool IsFirstLoadInWindow(nsIChannel* aChannel) {
 static int32_t GetWhereToOpen(nsIChannel* aChannel, bool aIsDocumentLoad) {
   // Ignore content disposition for loads from an object or embed element.
   if (!aIsDocumentLoad) {
-    return nsIBrowserDOMWindow::OPEN_CURRENTWINDOW;
+    return nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW;
   }
 
   // Always continue in the same window if we're not loading an attachment.
   uint32_t disposition = nsIChannel::DISPOSITION_INLINE;
   if (NS_FAILED(aChannel->GetContentDisposition(&disposition)) ||
       disposition != nsIChannel::DISPOSITION_ATTACHMENT) {
-    return nsIBrowserDOMWindow::OPEN_CURRENTWINDOW;
+    return nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW;
   }
 
   // If the channel is for a new window target, continue in the same window.
   if (IsFirstLoadInWindow(aChannel)) {
-    return nsIBrowserDOMWindow::OPEN_CURRENTWINDOW;
+    return nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW;
   }
 
   // Respect the user's preferences with browser.link.open_newwindow
   // FIXME: There should probably be a helper for this, as the logic is
   // duplicated in a few places.
   int32_t where = Preferences::GetInt("browser.link.open_newwindow",
-                                      nsIBrowserDOMWindow::OPEN_NEWTAB);
-  if (where == nsIBrowserDOMWindow::OPEN_CURRENTWINDOW ||
-      where == nsIBrowserDOMWindow::OPEN_NEWWINDOW ||
-      where == nsIBrowserDOMWindow::OPEN_NEWTAB) {
+                                      nsIBrowserDOMWindow153::OPEN_NEWTAB);
+  if (where == nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW ||
+      where == nsIBrowserDOMWindow153::OPEN_NEWWINDOW ||
+      where == nsIBrowserDOMWindow153::OPEN_NEWTAB) {
     return where;
   }
   // NOTE: nsIBrowserDOMWindow::OPEN_NEWTAB_BACKGROUND and
   //       nsIBrowserDOMWindow::OPEN_NEWTAB_FOREGROUND are not allowed as pref
   //       values.
-  return nsIBrowserDOMWindow::OPEN_NEWTAB;
+  return nsIBrowserDOMWindow153::OPEN_NEWTAB;
 }
 
 static bool ContextCanProcessSwitch(CanonicalBrowsingContext* aBrowsingContext,
@@ -1905,10 +1905,10 @@ static bool ContextCanProcessSwitch(CanonicalBrowsingContext* aBrowsingContext,
 
 static RefPtr<dom::BrowsingContextCallbackReceivedPromise> SwitchToNewTab(
     CanonicalBrowsingContext* aLoadingBrowsingContext, int32_t aWhere) {
-  MOZ_ASSERT(aWhere == nsIBrowserDOMWindow::OPEN_NEWTAB ||
-                 aWhere == nsIBrowserDOMWindow::OPEN_NEWTAB_BACKGROUND ||
-                 aWhere == nsIBrowserDOMWindow::OPEN_NEWTAB_FOREGROUND ||
-                 aWhere == nsIBrowserDOMWindow::OPEN_NEWWINDOW,
+  MOZ_ASSERT(aWhere == nsIBrowserDOMWindow153::OPEN_NEWTAB ||
+                 aWhere == nsIBrowserDOMWindow153::OPEN_NEWTAB_BACKGROUND ||
+                 aWhere == nsIBrowserDOMWindow153::OPEN_NEWTAB_FOREGROUND ||
+                 aWhere == nsIBrowserDOMWindow153::OPEN_NEWWINDOW,
              "Unsupported open location");
 
   auto promise =
@@ -1916,11 +1916,11 @@ static RefPtr<dom::BrowsingContextCallbackReceivedPromise> SwitchToNewTab(
           __func__);
 
   // Get the nsIBrowserDOMWindow for the given BrowsingContext's tab.
-  nsCOMPtr<nsIBrowserDOMWindow> browserDOMWindow =
+  nsCOMPtr<nsIBrowserDOMWindow153> browserDOMWindow =
       aLoadingBrowsingContext->GetBrowserDOMWindow();
   if (NS_WARN_IF(!browserDOMWindow)) {
     MOZ_LOG(gProcessIsolationLog, LogLevel::Warning,
-            ("Process Switch Abort: Unable to get nsIBrowserDOMWindow"));
+            ("Process Switch Abort: Unable to get nsIBrowserDOMWindow153"));
     promise->Reject(NS_ERROR_FAILURE, __func__);
     return promise;
   }
@@ -1947,7 +1947,7 @@ static RefPtr<dom::BrowsingContextCallbackReceivedPromise> SwitchToNewTab(
         RefPtr<BrowsingContext> bc;
         nsresult rv = browserDOMWindow->CreateContentWindow(
             /* uri */ nullptr, openInfo, aWhere,
-            nsIBrowserDOMWindow::OPEN_NO_REFERRER, triggeringPrincipal,
+            nsIBrowserDOMWindow153::OPEN_NO_REFERRER, triggeringPrincipal,
             /* policyContainer */ nullptr, getter_AddRefs(bc));
         if (NS_WARN_IF(NS_FAILED(rv))) {
           MOZ_LOG(gProcessIsolationLog, LogLevel::Warning,
@@ -1979,7 +1979,7 @@ bool DocumentLoadListener::MaybeTriggerProcessSwitch(
 
   // Check if we should handle this load in a different tab or window.
   int32_t where = GetWhereToOpen(mChannel, mIsDocumentLoad);
-  bool switchToNewTab = where != nsIBrowserDOMWindow::OPEN_CURRENTWINDOW;
+  bool switchToNewTab = where != nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW;
 
   // Get the loading BrowsingContext. This may not be the context which will be
   // switching processes when switching to a new tab, and in the case of an
@@ -3279,7 +3279,7 @@ DocumentLoadListener::AsyncOnChannelRedirect(
   if (window && !nsExternalHelperAppService::ExternalProtocolIsBlockedBySandbox(
                     bc, false)) {
     promise = window->OnLoadRequest(uriBeingLoaded,
-                                    nsIBrowserDOMWindow::OPEN_CURRENTWINDOW,
+                                    nsIBrowserDOMWindow153::OPEN_CURRENTWINDOW,
                                     nsIWebNavigation::LOAD_FLAGS_IS_REDIRECT,
                                     nullptr, false, bc->IsTopContent());
   }

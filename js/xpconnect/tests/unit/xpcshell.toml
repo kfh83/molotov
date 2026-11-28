@@ -325,6 +325,8 @@ skip-if = [
 
 ["test_nonscriptable_interface_types.js"]
 
+["test_nsIScriptError_52.js"]
+
 ["test_nuke_sandbox.js"]
 
 ["test_nuke_sandbox_event_listeners.js"]

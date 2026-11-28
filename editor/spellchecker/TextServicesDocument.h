@@ -18,7 +18,7 @@
 class nsIContent;
 class nsIEditor;
 class nsINode;
-class nsISelectionController;
+class nsISelectionController153;
 class nsRange;
 
 namespace mozilla {
@@ -199,7 +199,7 @@ class TextServicesDocument final : public nsIEditActionListener {
   };
 
   RefPtr<dom::Document> mDocument;
-  nsCOMPtr<nsISelectionController> mSelCon;
+  nsCOMPtr<nsISelectionController153> mSelCon;
   RefPtr<EditorBase> mEditorBase;
   RefPtr<FilteredContentIterator> mFilteredIter;
   nsCOMPtr<nsIContent> mPrevTextBlock;

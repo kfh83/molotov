@@ -88,7 +88,7 @@ add_task(async () => {
   const utils = SpecialPowers.DOMWindowUtils;
   for (let x = 0; x < 20; x++) {
     await new Promise(resolve => {
-      utils.sendNativeMouseEvent(
+      utils.sendNativeMouseEvent153(
         10 + x,
         10,
         utils.NATIVE_MOUSE_MESSAGE_MOVE,

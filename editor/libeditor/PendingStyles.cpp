@@ -176,7 +176,7 @@ void PendingStyles::OnSelectionChange(const HTMLEditor& aHTMLEditor,
       (aReason & (nsISelectionListener::KEYPRESS_REASON |
                   nsISelectionListener::COLLAPSETOSTART_REASON |
                   nsISelectionListener::COLLAPSETOEND_REASON)) &&
-      !(aReason & nsISelectionListener::JS_REASON);
+      !(aReason & nsISelectionListener153::JS_REASON);
 
   Command lastSelectionCommand = mLastSelectionCommand;
   if (causedByFrameSelectionMoveCaret) {
@@ -283,7 +283,7 @@ void PendingStyles::OnSelectionChange(const HTMLEditor& aHTMLEditor,
         // but otherwise, i.e., clicked outside the link, we should stop
         // treating inputting content as content in the link.
         unlink = !mouseEventFiredInLinkElement;
-      } else if (aReason & nsISelectionListener::JS_REASON) {
+      } else if (aReason & nsISelectionListener153::JS_REASON) {
         // If this is caused by a call of Selection API or something similar
         // API, we should not contain new inserting content to the link.
         unlink = true;

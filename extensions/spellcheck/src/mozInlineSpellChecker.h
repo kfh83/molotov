@@ -143,7 +143,7 @@ class mozInlineSpellStatus {
 };
 
 class mozInlineSpellChecker final : public nsIInlineSpellChecker,
-                                    public nsIDOMEventListener,
+                                    public nsIDOMEventListener153,
                                     public nsSupportsWeakReference {
  private:
   friend class mozInlineSpellStatus;
@@ -207,9 +207,9 @@ class mozInlineSpellChecker final : public nsIInlineSpellChecker,
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_NSIINLINESPELLCHECKER
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(mozInlineSpellChecker,
-                                           nsIDOMEventListener)
+                                           nsIDOMEventListener153)
 
   mozilla::EditorSpellCheck* GetEditorSpellCheck();
 

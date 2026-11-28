@@ -19,6 +19,7 @@
 #include "nsContentPermissionHelper.h"
 #include "nsContentUtils.h"
 #include "nsIArray.h"
+#include "nsIDOMElement.h"
 #include "nsThreadUtils.h"
 #include "xpcpublic.h"
 
@@ -27,7 +28,8 @@ namespace mozilla::dom {
 constexpr uint32_t kPermissionDeniedBaseDelayMs = 3000;
 constexpr uint32_t kPermissionDeniedMaxRandomDelayMs = 10000;
 
-NS_IMPL_ISUPPORTS(SerialPermissionRequest, nsIContentPermissionRequest)
+NS_IMPL_ISUPPORTS(SerialPermissionRequest, nsIContentPermissionRequest,
+                  nsIContentPermissionRequest153)
 
 SerialPermissionRequest::SerialPermissionRequest(
     WindowGlobalParent* aWindowGlobalParent, bool aAutoselect,
@@ -225,6 +227,36 @@ SerialPermissionRequest::GetElement(Element** aElement) {
   NS_ENSURE_ARG_POINTER(aElement);
   RefPtr<Element> element = mWindowGlobalParent->GetRootOwnerElement();
   element.forget(aElement);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SerialPermissionRequest::GetElement(nsIDOMElement** aElement) {
+  NS_ENSURE_ARG_POINTER(aElement);
+  *aElement = nullptr;
+  RefPtr<Element> element = mWindowGlobalParent->GetRootOwnerElement();
+  if (!element) {
+    return NS_OK;
+  }
+  return CallQueryInterface(element.get(), aElement);
+}
+
+// The requesting window lives in a content process; the requester reports
+// the visibility of the window holding its browser.
+NS_IMETHODIMP
+SerialPermissionRequest::GetRequester(
+    nsIContentPermissionRequester** aRequester) {
+  NS_ENSURE_ARG_POINTER(aRequester);
+  *aRequester = nullptr;
+  RefPtr<Element> element = mWindowGlobalParent->GetRootOwnerElement();
+  nsPIDOMWindowInner* window =
+      element ? element->OwnerDoc()->GetInnerWindow() : nullptr;
+  if (!window) {
+    return NS_OK;
+  }
+  nsCOMPtr<nsIContentPermissionRequester> requester =
+      new nsContentPermissionRequester(window);
+  requester.forget(aRequester);
   return NS_OK;
 }
 

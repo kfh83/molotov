@@ -13,41 +13,51 @@
 #include "mozilla/dom/Promise.h"
 #include "mozilla/dom/RemoteWorkerTypes.h"
 #include "mozilla/dom/WorkerPrivate.h"
+#include "nsIClassInfoImpl.h"
 
 namespace mozilla::dom {
 
 using mozilla::ipc::PrincipalInfo;
 
-static_assert(nsIServiceWorkerInfo::STATE_PARSED ==
+static_assert(nsIServiceWorkerInfo153::STATE_PARSED ==
                   static_cast<uint16_t>(ServiceWorkerState::Parsed),
               "ServiceWorkerState enumeration value should match state values "
               "from nsIServiceWorkerInfo.");
-static_assert(nsIServiceWorkerInfo::STATE_INSTALLING ==
+static_assert(nsIServiceWorkerInfo153::STATE_INSTALLING ==
                   static_cast<uint16_t>(ServiceWorkerState::Installing),
               "ServiceWorkerState enumeration value should match state values "
               "from nsIServiceWorkerInfo.");
-static_assert(nsIServiceWorkerInfo::STATE_INSTALLED ==
+static_assert(nsIServiceWorkerInfo153::STATE_INSTALLED ==
                   static_cast<uint16_t>(ServiceWorkerState::Installed),
               "ServiceWorkerState enumeration value should match state values "
               "from nsIServiceWorkerInfo.");
-static_assert(nsIServiceWorkerInfo::STATE_ACTIVATING ==
+static_assert(nsIServiceWorkerInfo153::STATE_ACTIVATING ==
                   static_cast<uint16_t>(ServiceWorkerState::Activating),
               "ServiceWorkerState enumeration value should match state values "
               "from nsIServiceWorkerInfo.");
-static_assert(nsIServiceWorkerInfo::STATE_ACTIVATED ==
+static_assert(nsIServiceWorkerInfo153::STATE_ACTIVATED ==
                   static_cast<uint16_t>(ServiceWorkerState::Activated),
               "ServiceWorkerState enumeration value should match state values "
               "from nsIServiceWorkerInfo.");
-static_assert(nsIServiceWorkerInfo::STATE_REDUNDANT ==
+static_assert(nsIServiceWorkerInfo153::STATE_REDUNDANT ==
                   static_cast<uint16_t>(ServiceWorkerState::Redundant),
               "ServiceWorkerState enumeration value should match state values "
               "from nsIServiceWorkerInfo.");
-static_assert(nsIServiceWorkerInfo::STATE_UNKNOWN ==
+static_assert(nsIServiceWorkerInfo153::STATE_UNKNOWN ==
                   ContiguousEnumSize<ServiceWorkerState>::value,
               "ServiceWorkerState enumeration value should match state values "
               "from nsIServiceWorkerInfo.");
 
-NS_IMPL_ISUPPORTS(ServiceWorkerInfo, nsIServiceWorkerInfo)
+#define SERVICEWORKERINFO_CID                     \
+  {0xbdd53aa4,                                    \
+   0xc35e,                                        \
+   0x4132,                                        \
+   {0xb4, 0xa6, 0x74, 0x9c, 0xef, 0xd2, 0x92, 0xf5}}
+
+NS_IMPL_CLASSINFO(ServiceWorkerInfo, nullptr, 0, SERVICEWORKERINFO_CID)
+// The 52 interface comes first so JS sees the 52 |state| values.
+NS_IMPL_ISUPPORTS_CI(ServiceWorkerInfo, nsIServiceWorkerInfo,
+                     nsIServiceWorkerInfo153)
 
 NS_IMETHODIMP
 ServiceWorkerInfo::GetId(nsAString& aId) {
@@ -78,8 +88,37 @@ ServiceWorkerInfo::GetLaunchCount(uint32_t* aLaunchCount) {
   return NS_OK;
 }
 
+// 52 had no "parsed" state: a worker that has not started installing reports
+// STATE_UNKNOWN, as 52's freshly created ServiceWorkerInfo did.
 NS_IMETHODIMP
 ServiceWorkerInfo::GetState(uint16_t* aState) {
+  MOZ_ASSERT(aState);
+  MOZ_ASSERT(NS_IsMainThread());
+  switch (State()) {
+    case ServiceWorkerState::Installing:
+      *aState = nsIServiceWorkerInfo::STATE_INSTALLING;
+      break;
+    case ServiceWorkerState::Installed:
+      *aState = nsIServiceWorkerInfo::STATE_INSTALLED;
+      break;
+    case ServiceWorkerState::Activating:
+      *aState = nsIServiceWorkerInfo::STATE_ACTIVATING;
+      break;
+    case ServiceWorkerState::Activated:
+      *aState = nsIServiceWorkerInfo::STATE_ACTIVATED;
+      break;
+    case ServiceWorkerState::Redundant:
+      *aState = nsIServiceWorkerInfo::STATE_REDUNDANT;
+      break;
+    default:
+      *aState = nsIServiceWorkerInfo::STATE_UNKNOWN;
+      break;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ServiceWorkerInfo::GetState153(uint16_t* aState) {
   MOZ_ASSERT(aState);
   MOZ_ASSERT(NS_IsMainThread());
   *aState = static_cast<uint16_t>(State());

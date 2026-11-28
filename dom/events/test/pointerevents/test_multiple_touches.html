@@ -156,7 +156,7 @@ add_task(async function ShouldNotSendDuplicatedPointerDown() {
       [target0, "pointerup"],
     ],
     function() {
-      var defaultId = SpecialPowers.Ci.nsIDOMWindowUtils.DEFAULT_TOUCH_POINTER_ID;
+      var defaultId = SpecialPowers.Ci.nsIDOMWindowUtils153.DEFAULT_TOUCH_POINTER_ID;
       synthesizeTouchStart(target0, defaultId, 10, 10);
       synthesizeTouchStart(target1, defaultId + 1, 10, 10);
       synthesizeTouchEnd(target1, defaultId + 1, 10, 10);
@@ -179,7 +179,7 @@ add_task(async function ShouldNotSendDuplicatedPointerMove() {
       [target0, "pointerup"],
     ],
     function() {
-      var defaultId = SpecialPowers.Ci.nsIDOMWindowUtils.DEFAULT_TOUCH_POINTER_ID;
+      var defaultId = SpecialPowers.Ci.nsIDOMWindowUtils153.DEFAULT_TOUCH_POINTER_ID;
       synthesizeTouchStart(target0, defaultId, 10, 10);
       synthesizeTouchStart(target1, defaultId + 1, 10, 10);
       synthesizeTouchMove(target1, defaultId + 1, 11, 11);

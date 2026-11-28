@@ -1341,7 +1341,7 @@ nsXPCComponents_Utils::ReportError(HandleValue error, HandleValue stack,
     exception = Nothing();
   }
 
-  nsCOMPtr<nsIScriptError> scripterr;
+  nsCOMPtr<nsIScriptError153> scripterr;
   RootedObject errorObj(cx, error.isObject() ? &error.toObject() : nullptr);
   if (errorObj) {
     JS::RootedObject stackVal(cx);

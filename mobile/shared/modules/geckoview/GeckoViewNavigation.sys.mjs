@@ -336,8 +336,8 @@ export class GeckoViewNavigation extends GeckoViewModule {
 
   #isNewTab(aWhere) {
     return [
-      Ci.nsIBrowserDOMWindow.OPEN_NEWTAB,
-      Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_BACKGROUND,
+      Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB,
+      Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_BACKGROUND,
     ].includes(aWhere);
   }
 
@@ -486,7 +486,7 @@ export class GeckoViewNavigation extends GeckoViewModule {
                                        where=${aWhere} flags=${aFlags}
                                        name=${aName}`;
 
-    if (aWhere === Ci.nsIBrowserDOMWindow.OPEN_PRINT_BROWSER) {
+    if (aWhere === Ci.nsIBrowserDOMWindow153.OPEN_PRINT_BROWSER) {
       return this.window.moduleManager.onPrintWindow(aParams);
     }
 
@@ -548,10 +548,10 @@ export class GeckoViewNavigation extends GeckoViewModule {
 
     const browser = await (async () => {
       if (
-        where === Ci.nsIBrowserDOMWindow.OPEN_NEWWINDOW ||
-        where === Ci.nsIBrowserDOMWindow.OPEN_NEWTAB ||
-        where === Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_BACKGROUND ||
-        where === Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_FOREGROUND
+        where === Ci.nsIBrowserDOMWindow153.OPEN_NEWWINDOW ||
+        where === Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB ||
+        where === Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_BACKGROUND ||
+        where === Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_FOREGROUND
       ) {
         return await this._handleNewSessionAsync({
           aUri: uri,
@@ -600,7 +600,7 @@ export class GeckoViewNavigation extends GeckoViewModule {
   }
 
   // nsIBrowserDOMWindow.
-  openURI(
+  openURI153(
     aUri,
     aOpenWindowInfo,
     aWhere,
@@ -626,7 +626,7 @@ export class GeckoViewNavigation extends GeckoViewModule {
   }
 
   // nsIBrowserDOMWindow.
-  openURIInFrame(aUri, aParams, aWhere, aFlags, aName) {
+  openURIInFrame153(aUri, aParams, aWhere, aFlags, aName) {
     const browser = this._handleOpenUri({
       uri: aUri,
       openWindowInfo: aParams.openWindowInfo,

@@ -45,12 +45,12 @@
 #include "prclist.h"
 
 class nsIArray;
-class nsIBrowserDOMWindow;
+class nsIBrowserDOMWindow153;
 class nsIBaseWindow;
 class nsIContent;
 class nsICookieJarSettings;
 class nsIDocShellTreeOwner;
-class nsIDOMWindowUtils;
+class nsIDOMWindowUtils153;
 class nsIControllers;
 class nsIScriptContext;
 class nsIScriptTimeoutHandler;
@@ -911,8 +911,8 @@ class nsGlobalWindowInner final : public mozilla::dom::EventTarget,
   // fact chrome.
   uint16_t WindowState();
   bool IsFullyOccluded();
-  nsIBrowserDOMWindow* GetBrowserDOMWindow(mozilla::ErrorResult& aError);
-  void SetBrowserDOMWindow(nsIBrowserDOMWindow* aBrowserWindow,
+  nsIBrowserDOMWindow153* GetBrowserDOMWindow(mozilla::ErrorResult& aError);
+  void SetBrowserDOMWindow(nsIBrowserDOMWindow153* aBrowserWindow,
                            mozilla::ErrorResult& aError);
   void GetAttention(mozilla::ErrorResult& aError);
   void GetAttentionWithCycleCount(int32_t aCycleCount,
@@ -944,7 +944,7 @@ class nsGlobalWindowInner final : public mozilla::dom::EventTarget,
 
   void GetInstallTrigger(JSContext* aCx, JS::MutableHandle<JSObject*> aResult);
 
-  nsIDOMWindowUtils* GetWindowUtils(mozilla::ErrorResult& aRv);
+  nsIDOMWindowUtils153* GetWindowUtils(mozilla::ErrorResult& aRv);
 
   void UpdateTopInnerWindow();
 

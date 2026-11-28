@@ -72,11 +72,11 @@ add_task(async function external_load() {
   };
 
   let loaded = BrowserTestUtils.browserLoaded(gBrowser.selectedBrowser);
-  window.browserDOMWindow.openURI(
+  window.browserDOMWindow.openURI153(
     makeURI(`${TEST_PATH}file_dummy_link.html`),
     null,
-    Ci.nsIBrowserDOMWindow.OPEN_CURRENTWINDOW,
-    Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+    Ci.nsIBrowserDOMWindow153.OPEN_CURRENTWINDOW,
+    Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL,
     Services.scriptSecurityManager.getSystemPrincipal()
   );
   await loaded;
@@ -118,11 +118,11 @@ add_task(async function external_load() {
   loaded = BrowserTestUtils.waitForNewWindow({
     url: "https://example.com/newwindow",
   });
-  window.browserDOMWindow.openURI(
+  window.browserDOMWindow.openURI153(
     makeURI("https://example.com/newwindow"),
     null,
-    Ci.nsIBrowserDOMWindow.OPEN_NEWWINDOW,
-    Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+    Ci.nsIBrowserDOMWindow153.OPEN_NEWWINDOW,
+    Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL,
     Services.scriptSecurityManager.getSystemPrincipal()
   );
   win = await loaded;

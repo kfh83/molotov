@@ -267,7 +267,7 @@ Tart.prototype = {
         Profiler.mark("End: " + (isReportResult ? name : "[warmup]"), true);
       }
       if (self.USE_RECORDING_API) {
-        return window.windowUtils.stopFrameTimeRecording(recordingHandle);
+        return window.windowUtils.stopFrameTimeRecording153(recordingHandle);
       }
 
       _abortRecording = true;

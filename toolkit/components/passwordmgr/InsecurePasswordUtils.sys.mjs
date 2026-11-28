@@ -45,9 +45,9 @@ export const InsecurePasswordUtils = {
     let bundle = Services.strings.createBundle(STRINGS_URI);
     let message = bundle.GetStringFromName(messageTag);
     let consoleMsg = Cc["@mozilla.org/scripterror;1"].createInstance(
-      Ci.nsIScriptError
+      Ci.nsIScriptError153
     );
-    consoleMsg.initWithWindowID(
+    consoleMsg.initWithWindowID153(
       message,
       domDoc.location.href,
       0,

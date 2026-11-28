@@ -13,7 +13,10 @@ export function ContentAreaDropListener() {}
 
 ContentAreaDropListener.prototype = {
   classID: Components.ID("{1f34bc80-1bc7-11d6-a384-d705dd0746fc}"),
-  QueryInterface: ChromeUtils.generateQI(["nsIDroppedLinkHandler"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIDroppedLinkHandler153",
+    "nsIDroppedLinkHandler",
+  ]),
 
   _addLink(links, url, name, type) {
     links.push({ url, name, type });
@@ -242,6 +245,7 @@ ContentAreaDropListener.prototype = {
     return null;
   },
 
+  // nsIDroppedLinkHandler (52) and nsIDroppedLinkHandler153 share this.
   canDropLink(aEvent, aAllowSameDocument) {
     if (this._eventTargetIsDisabled(aEvent)) {
       return false;
@@ -279,7 +283,36 @@ ContentAreaDropListener.prototype = {
     return true;
   },
 
-  dropLinks(aEvent, aDisallowInherit) {
+  canDropLink153(aEvent, aAllowSameDocument) {
+    return this.canDropLink(aEvent, aAllowSameDocument);
+  },
+
+  // nsIDroppedLinkHandler (52)
+  dropLink(aEvent, aName, aDisallowInherit) {
+    aName.value = "";
+    let links = this.dropLinks153(aEvent, aDisallowInherit);
+    let url = "";
+    if (links.length) {
+      url = links[0].url;
+      let name = links[0].name;
+      if (name) {
+        aName.value = name;
+      }
+    }
+
+    return url;
+  },
+
+  // nsIDroppedLinkHandler (52): aCount is the out count of the 52 array.
+  dropLinks(aEvent, aDisallowInherit, aCount) {
+    let links = this.dropLinks153(aEvent, aDisallowInherit);
+    if (aCount) {
+      aCount.value = links.length;
+    }
+    return links;
+  },
+
+  dropLinks153(aEvent, aDisallowInherit) {
     if (aEvent && this._eventTargetIsDisabled(aEvent)) {
       return [];
     }

@@ -67,6 +67,7 @@ ConsoleAPIStorageService.prototype = {
   classID: CONSOLEAPISTORAGE_CID,
   QueryInterface: ChromeUtils.generateQI([
     "nsIConsoleAPIStorage",
+    "nsIConsoleAPIStorage153",
     "nsIObserver",
   ]),
 
@@ -161,6 +162,23 @@ ConsoleAPIStorageService.prototype = {
   },
 
   /**
+   * nsIConsoleAPIStorage (52): record an event associated with the given
+   * window ID and notify the 52 observer topics.
+   *
+   * @param string aId
+   *        The ID of the inner window for which the event occurred or "jsm" for
+   *        messages logged from JavaScript modules..
+   * @param string aOuterId
+   *        This ID is used as 3rd parameters for the console-api-log-event
+   *        notification.
+   * @param object aEvent
+   *        A JavaScript object you want to store.
+   */
+  recordEvent: function CS_recordEvent(aId, aOuterId, aEvent) {
+    this._record(aId, aEvent, aOuterId);
+  },
+
+  /**
    * Record an event associated with the given window ID.
    *
    * @param string aId
@@ -169,7 +187,15 @@ ConsoleAPIStorageService.prototype = {
    * @param object aEvent
    *        A JavaScript object you want to store.
    */
-  recordEvent: function CS_recordEvent(aId, aEvent) {
+  recordEvent153: function CS_recordEvent153(aId, aEvent) {
+    // 52 chrome listens for console-api-log-event with the outer window ID,
+    // which 153 console events carry as |ID|.
+    let outerId = aEvent && aEvent.ID != null ? String(aEvent.ID) : aId;
+    this._record(aId, aEvent, outerId);
+  },
+
+  /** @private */
+  _record: function CS_record(aId, aEvent, aOuterId) {
     // Skip the cache for late events from already-destroyed inner windows:
     // caching would keep the destroyed window's global alive. Listeners
     // (e.g. devtools) are still notified.
@@ -200,6 +226,10 @@ ConsoleAPIStorageService.prototype = {
         console.error(e);
       }
     }
+
+    // The notifications nsIConsoleAPIStorage (52) consumers observe.
+    Services.obs.notifyObservers(aEvent, "console-api-log-event", aOuterId);
+    Services.obs.notifyObservers(aEvent, "console-storage-cache-event", aId);
   },
 
   /**

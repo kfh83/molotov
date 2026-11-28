@@ -21,7 +21,7 @@ add_task(async function() {
   await new Promise(resolve => embed.addEventListener("load", resolve, { once: true }));
   is(
     SpecialPowers.wrap(embed).displayedType,
-    SpecialPowers.Ci.nsIObjectLoadingContent.TYPE_DOCUMENT,
+    SpecialPowers.Ci.nsIObjectLoadingContent153.TYPE_DOCUMENT,
     `image load should have document type`
   );
 
@@ -33,7 +33,7 @@ add_task(async function() {
   await new Promise(resolve => embed.addEventListener("load", resolve, { once: true }));
   is(
     SpecialPowers.wrap(embed).displayedType,
-    SpecialPowers.Ci.nsIObjectLoadingContent.TYPE_DOCUMENT,
+    SpecialPowers.Ci.nsIObjectLoadingContent153.TYPE_DOCUMENT,
     "document load should have document type"
   );
   ok(SpecialPowers.wrap(embed).frameLoader, "should have frameloader");
@@ -56,7 +56,7 @@ add_task(async function() {
   await new Promise(resolve => embed.addEventListener("load", resolve, { once: true }));
   is(
     SpecialPowers.wrap(embed).displayedType,
-    SpecialPowers.Ci.nsIObjectLoadingContent.TYPE_DOCUMENT,
+    SpecialPowers.Ci.nsIObjectLoadingContent153.TYPE_DOCUMENT,
     "image load via location should have document type"
   );
   ok(SpecialPowers.wrap(embed).frameLoader, "should have frameloader");
@@ -67,7 +67,7 @@ add_task(async function() {
   await new Promise(resolve => embed.addEventListener("load", resolve, { once: true }));
   is(
     SpecialPowers.wrap(embed).displayedType,
-    SpecialPowers.Ci.nsIObjectLoadingContent.TYPE_DOCUMENT,
+    SpecialPowers.Ci.nsIObjectLoadingContent153.TYPE_DOCUMENT,
     `image load should have document type`
   );
 

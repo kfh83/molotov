@@ -283,7 +283,7 @@ void nsMenuChainItem::CheckForAnchorChange() {
   }
 }
 
-NS_IMPL_ISUPPORTS(nsXULPopupManager, nsIDOMEventListener, nsIObserver)
+NS_IMPL_ISUPPORTS(nsXULPopupManager, nsIDOMEventListener153, nsIObserver)
 
 nsXULPopupManager::nsXULPopupManager()
     : mActiveMenuBar(nullptr), mPopups(nullptr), mPendingPopup(nullptr) {
@@ -1373,7 +1373,7 @@ void nsXULPopupManager::HideMenu(nsIContent* aMenu) {
 }
 
 // This is used to hide the popup after a transition finishes.
-class TransitionEnder final : public nsIDOMEventListener {
+class TransitionEnder final : public nsIDOMEventListener153 {
  private:
   // Effectively const but is cycle collected
   MOZ_KNOWN_LIVE RefPtr<Element> mElement;
@@ -1414,7 +1414,7 @@ class TransitionEnder final : public nsIDOMEventListener {
 NS_IMPL_CYCLE_COLLECTING_ADDREF(TransitionEnder)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(TransitionEnder)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(TransitionEnder)
-  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMEventListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 

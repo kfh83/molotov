@@ -23,7 +23,7 @@ namespace dom {
 class Selection;
 }  // namespace dom
 
-class TextInputListener final : public nsIDOMEventListener,
+class TextInputListener final : public nsIDOMEventListener153,
                                 public nsSupportsWeakReference {
  public:
   explicit TextInputListener(TextControlElement*);
@@ -57,8 +57,8 @@ class TextInputListener final : public nsIDOMEventListener,
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(TextInputListener,
-                                           nsIDOMEventListener)
-  NS_DECL_NSIDOMEVENTLISTENER
+                                           nsIDOMEventListener153)
+  NS_DECL_NSIDOMEVENTLISTENER153
 
  protected:
   virtual ~TextInputListener() = default;

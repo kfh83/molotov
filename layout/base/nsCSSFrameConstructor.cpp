@@ -3654,19 +3654,19 @@ const nsCSSFrameConstructor::FrameConstructionData*
 nsCSSFrameConstructor::FindObjectData(const Element& aElement,
                                       ComputedStyle& aStyle) {
   uint32_t type;
-  nsCOMPtr<nsIObjectLoadingContent> objContent =
+  nsCOMPtr<nsIObjectLoadingContent153> objContent =
       do_QueryInterface(const_cast<Element*>(&aElement));
   NS_ASSERTION(objContent,
                "embed and object must implement "
-               "nsIObjectLoadingContent!");
-  objContent->GetDisplayedType(&type);
+               "nsIObjectLoadingContent153!");
+  objContent->GetDisplayedType153(&type);
 
   static constexpr FrameConstructionDataByInt sObjectData[] = {
       // TODO(emilio): Can we remove the NS_NewEmptyFrame case and just use a
       // subdocument frame here?
-      SIMPLE_INT_CREATE(nsIObjectLoadingContent::TYPE_LOADING,
+      SIMPLE_INT_CREATE(nsIObjectLoadingContent153::TYPE_LOADING,
                         NS_NewEmptyFrame),
-      SIMPLE_INT_CREATE(nsIObjectLoadingContent::TYPE_DOCUMENT,
+      SIMPLE_INT_CREATE(nsIObjectLoadingContent153::TYPE_DOCUMENT,
                         NS_NewSubDocumentFrame),
       // Nothing for TYPE_FALLBACK so we'll construct frames by display there
   };

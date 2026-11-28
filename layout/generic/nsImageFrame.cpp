@@ -441,7 +441,7 @@ bool nsImageFrame::ShouldShowBrokenImageIcon() const {
            (imageStatus & imgIRequest::STATUS_ERROR);
   }
 
-  nsCOMPtr<nsIImageLoadingContent> imageLoader = do_QueryInterface(mContent);
+  nsCOMPtr<nsIImageLoadingContent153> imageLoader = do_QueryInterface(mContent);
   MOZ_ASSERT(imageLoader);
   // Show the broken image icon only if we've tried to perform a load at all
   // (that is, if we have a current uri).
@@ -525,7 +525,8 @@ void nsImageFrame::Destroy(DestroyContext& aContext) {
   if (mKind == Kind::ImageLoadingContent) {
     MOZ_ASSERT(!mOwnedRequest);
     MOZ_ASSERT(!mOwnedRequestRegistered);
-    nsCOMPtr<nsIImageLoadingContent> imageLoader = do_QueryInterface(mContent);
+    nsCOMPtr<nsIImageLoadingContent153> imageLoader =
+        do_QueryInterface(mContent);
     MOZ_ASSERT(imageLoader);
 
     // Notify our image loading content that we are going away so it can
@@ -736,7 +737,8 @@ void nsImageFrame::Init(nsIContent* aContent, nsContainerFrame* aParent,
 
   nsPresContext* pc = PresContext();
   if (mKind == Kind::ImageLoadingContent) {
-    nsCOMPtr<nsIImageLoadingContent> imageLoader = do_QueryInterface(aContent);
+    nsCOMPtr<nsIImageLoadingContent153> imageLoader =
+        do_QueryInterface(aContent);
     MOZ_ASSERT(imageLoader);
     imageLoader->AddNativeObserver(mListener);
     // We have a PresContext now, so we need to notify the image content node
@@ -2307,7 +2309,7 @@ void nsImageFrame::AssertSyncDecodingHintIsInSync() const {
   if (!IsForImageLoadingContent()) {
     return;
   }
-  nsCOMPtr<nsIImageLoadingContent> imageLoader = do_QueryInterface(mContent);
+  nsCOMPtr<nsIImageLoadingContent153> imageLoader = do_QueryInterface(mContent);
   MOZ_ASSERT(imageLoader);
 
   // The opposite is not true, we might have some other heuristics which force

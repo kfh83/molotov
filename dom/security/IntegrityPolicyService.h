@@ -15,10 +15,11 @@
 
 namespace mozilla::dom {
 
-class IntegrityPolicyService : public nsIContentPolicy {
+class IntegrityPolicyService : public nsIContentPolicy, public nsIContentPolicy153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTENTPOLICY
+  NS_DECL_NSICONTENTPOLICY153
 
   IntegrityPolicyService() = default;
 

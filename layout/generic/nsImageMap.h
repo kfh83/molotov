@@ -28,7 +28,7 @@ class HTMLAreaElement;
 }  // namespace mozilla
 
 class nsImageMap final : public nsStubMutationObserver,
-                         public nsIDOMEventListener {
+                         public nsIDOMEventListener153 {
   typedef mozilla::gfx::DrawTarget DrawTarget;
   typedef mozilla::gfx::ColorPattern ColorPattern;
   typedef mozilla::gfx::StrokeOptions StrokeOptions;
@@ -74,7 +74,7 @@ class nsImageMap final : public nsStubMutationObserver,
   NS_DECL_NSIMUTATIONOBSERVER_PARENTCHAINCHANGED
 
   // nsIDOMEventListener
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   nsresult GetBoundsForAreaContent(nsIContent* aContent, nsRect& aBounds);
 

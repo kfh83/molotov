@@ -395,7 +395,7 @@ a11y::AccType nsFileControlFrame::AccessibleType() {
 }
 #endif
 
-NS_IMPL_ISUPPORTS(nsFileControlFrame::MouseListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(nsFileControlFrame::MouseListener, nsIDOMEventListener153)
 
 class FileControlLabelFrame final : public MiddleCroppingBlockFrame {
  public:

@@ -8,14 +8,17 @@
 #include "nsCategoryCache.h"
 #include "nsIContentPolicy.h"
 
+class nsILoadInfo153;
+
 /*
  * Implementation of the "@mozilla.org/layout/content-policy;1" contract.
  */
 
-class nsContentPolicy : public nsIContentPolicy {
+class nsContentPolicy : public nsIContentPolicy, public nsIContentPolicy153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTENTPOLICY
+  NS_DECL_NSICONTENTPOLICY153
 
   nsContentPolicy();
 
@@ -23,15 +26,13 @@ class nsContentPolicy : public nsIContentPolicy {
   virtual ~nsContentPolicy();
 
  private:
-  // Array of policies
-  nsCategoryCache<nsIContentPolicy> mPolicies;
+  // Array of policies. Entries implement nsIContentPolicy153 or, for 52
+  // chrome and add-ons, only the 52 nsIContentPolicy.
+  nsCategoryCache<nsISupports> mPolicies;
 
-  // Helper type for CheckPolicy
-  using CPMethod = decltype(&nsIContentPolicy::ShouldProcess);
-
-  // Helper method that applies policyMethod across all policies in mPolicies
-  // with the given parameters
-  nsresult CheckPolicy(CPMethod policyMethod, nsIURI* aURI,
+  // Helper method that applies ShouldLoad (aShouldLoad) or ShouldProcess
+  // across all policies in mPolicies with the given parameters
+  nsresult CheckPolicy(bool aShouldLoad, nsIURI* aURI,
                        nsILoadInfo153* aLoadInfo, int16_t* decision);
 };
 

@@ -30,11 +30,11 @@ const gWindowUtils = window.windowUtils;
  */
 function assertNoFlushesRequired() {
   Assert.ok(
-    !gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils.FLUSH_STYLE),
+    !gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils153.FLUSH_STYLE),
     "No style flushes are required."
   );
   Assert.ok(
-    !gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils.FLUSH_LAYOUT),
+    !gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils153.FLUSH_LAYOUT),
     "No layout flushes are required."
   );
 }
@@ -45,11 +45,11 @@ function assertNoFlushesRequired() {
  */
 function assertFlushesRequired() {
   Assert.ok(
-    gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils.FLUSH_STYLE),
+    gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils153.FLUSH_STYLE),
     "Style flush required."
   );
   Assert.ok(
-    gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils.FLUSH_LAYOUT),
+    gWindowUtils.needsFlush(Ci.nsIDOMWindowUtils153.FLUSH_LAYOUT),
     "Layout flush required."
   );
 }

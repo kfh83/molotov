@@ -476,7 +476,7 @@ nsAccessibilityService::ListenersChanged(nsIArray* aEventChanges) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   for (uint32_t i = 0; i < targetCount; i++) {
-    nsCOMPtr<nsIEventListenerChange> change =
+    nsCOMPtr<nsIEventListenerChange153> change =
         do_QueryElementAt(aEventChanges, i);
 
     RefPtr<EventTarget> target;
@@ -543,7 +543,7 @@ nsAccessibilityService::ListenersChanged(nsIArray* aEventChanges) {
 
 NS_IMPL_ISUPPORTS_INHERITED(nsAccessibilityService, DocManager, nsIObserver,
                             nsIListenerChangeListener,
-                            nsISelectionListener)  // from SelectionManager
+                            nsISelectionListener153)  // from SelectionManager
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsIObserver

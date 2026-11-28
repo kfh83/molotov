@@ -8210,7 +8210,7 @@ nsRect nsTextFrame::WebRenderBounds() {
 }
 
 int16_t nsTextFrame::GetSelectionStatus(int16_t* aSelectionFlags) {
-  nsISelectionController* const selCon = GetSelectionController();
+  nsISelectionController153* const selCon = GetSelectionController();
   if (MOZ_UNLIKELY(!selCon)) {
     return nsISelectionController::SELECTION_OFF;
   }

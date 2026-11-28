@@ -119,7 +119,7 @@ void ConsoleUtils::ReportForServiceWorkerScopeInternal(
     return;
   }
 
-  nsCOMPtr<nsIConsoleAPIStorage> storage =
+  nsCOMPtr<nsIConsoleAPIStorage153> storage =
       do_GetService("@mozilla.org/consoleAPI-storage;1");
 
   if (NS_WARN_IF(!storage)) {

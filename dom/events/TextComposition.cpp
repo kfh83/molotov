@@ -815,7 +815,7 @@ RawRangeBoundary TextComposition::FirstIMESelectionStartRef() const {
     return RawRangeBoundary();
   }
 
-  nsISelectionController* selectionController =
+  nsISelectionController153* selectionController =
       editorBase->GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
     return RawRangeBoundary();
@@ -876,7 +876,7 @@ RawRangeBoundary TextComposition::LastIMESelectionEndRef() const {
     return RawRangeBoundary();
   }
 
-  nsISelectionController* selectionController =
+  nsISelectionController153* selectionController =
       editorBase->GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
     return RawRangeBoundary();

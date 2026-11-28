@@ -251,9 +251,9 @@ add_task(async function privateBrowsing() {
 });
 
 add_task(async function erroneous() {
-  do_check_throws(() => cps.getCachedBySubdomainAndName(null, "foo", null));
-  do_check_throws(() => cps.getCachedBySubdomainAndName("", "foo", null));
-  do_check_throws(() => cps.getCachedBySubdomainAndName("a.com", "", null));
-  do_check_throws(() => cps.getCachedBySubdomainAndName("a.com", null, null));
+  do_check_throws(() => cps.getCachedBySubdomainAndName153(null, "foo", null));
+  do_check_throws(() => cps.getCachedBySubdomainAndName153("", "foo", null));
+  do_check_throws(() => cps.getCachedBySubdomainAndName153("a.com", "", null));
+  do_check_throws(() => cps.getCachedBySubdomainAndName153("a.com", null, null));
   await reset();
 });

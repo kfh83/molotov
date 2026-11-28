@@ -77,10 +77,29 @@ struct nsMessageListenerInfo {
   }
 
   RefPtr<mozilla::dom::MessageListener> mListener;
+  // Firefox 52 nsIMessageListenerManager::addWeakMessageListener.
+  nsWeakPtr mWeakListener;
   bool mListenWhenClosed;
 };
 
-class nsFrameMessageManager : public nsIMessageSender {
+// Content-side message manager globals answer Firefox 52's message manager
+// interfaces through their nsFrameMessageManager (52's TabChildGlobal and
+// ProcessGlobal forwarded every member to it).  Use inside an interface map.
+#define NS_INTERFACE_MAP_ENTRIES_MESSAGEMANAGER52(_mm)                       \
+  if ((_mm) && (aIID.Equals(NS_GET_IID(nsIMessageListenerManager)) ||        \
+                aIID.Equals(NS_GET_IID(nsIMessageSender)) ||                 \
+                aIID.Equals(NS_GET_IID(nsISyncMessageSender)) ||             \
+                aIID.Equals(NS_GET_IID(nsIMessageManagerGlobal)) ||          \
+                aIID.Equals(NS_GET_IID(nsIContentFrameMessageManager)))) {   \
+    return (_mm)->QueryInterface(aIID, aInstancePtr);                        \
+  } else
+
+class nsFrameMessageManager : public nsIContentFrameMessageManager,
+                              public nsIMessageBroadcaster,
+                              public nsIFrameScriptLoader,
+                              public nsIGlobalProcessScriptLoader,
+                              public nsIProcessChecker,
+                              public nsIMessageSender153 {
   friend class mozilla::dom::MessageManagerReporter;
   using StructuredCloneData = mozilla::dom::ipc::StructuredCloneData;
 
@@ -98,9 +117,21 @@ class nsFrameMessageManager : public nsIMessageSender {
       : nsFrameMessageManager(aCallback, MessageManagerFlags::MM_NONE) {}
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS(nsFrameMessageManager)
+  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(
+      nsFrameMessageManager, nsIContentFrameMessageManager)
 
-  void MarkForCC();
+  // Firefox 52 message manager XPCOM members, implemented over the WebIDL
+  // (153) methods below.  MarkForCC comes from nsIMessageListenerManager.
+  NS_DECL_NSIMESSAGELISTENERMANAGER
+  NS_DECL_NSIMESSAGESENDER
+  NS_DECL_NSIMESSAGEBROADCASTER
+  NS_DECL_NSISYNCMESSAGESENDER
+  NS_DECL_NSIMESSAGEMANAGERGLOBAL
+  NS_DECL_NSICONTENTFRAMEMESSAGEMANAGER
+  NS_DECL_NSIFRAMESCRIPTLOADER
+  NS_DECL_NSIPROCESSSCRIPTLOADER
+  NS_DECL_NSIGLOBALPROCESSSCRIPTLOADER
+  NS_DECL_NSIPROCESSCHECKER
 
   // MessageListenerManager
   void AddMessageListener(const nsAString& aMessageName,
@@ -134,7 +165,7 @@ class nsFrameMessageManager : public nsIMessageSender {
 
   mozilla::dom::ipc::WritableSharedMap* SharedData();
 
-  NS_DECL_NSIMESSAGESENDER
+  // The 52 nsIMessageSender members are declared above.
 
   static mozilla::dom::ProcessMessageManager* NewProcessMessageManager(
       bool aIsRemote);
@@ -205,6 +236,9 @@ class nsFrameMessageManager : public nsIMessageSender {
 
   // We keep the message listeners as arrays in a hastable indexed by the
   // message name. That gives us fast lookups in ReceiveMessage().
+  // Shared precondition of the Firefox 52 nsIProcessChecker members.
+  nsresult AssertProcessCheck52(bool* aValid);
+
   nsClassHashtable<nsStringHashKey,
                    nsAutoTObserverArray<nsMessageListenerInfo, 1>>
       mListeners;

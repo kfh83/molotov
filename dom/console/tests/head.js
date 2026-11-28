@@ -5,7 +5,7 @@
 
 const ConsoleAPIStorage = SpecialPowers.Cc[
   "@mozilla.org/consoleAPI-storage;1"
-].getService(SpecialPowers.Ci.nsIConsoleAPIStorage);
+].getService(SpecialPowers.Ci.nsIConsoleAPIStorage153);
 
 // This is intended to just be a drop-in replacement for an old observer
 // notification.

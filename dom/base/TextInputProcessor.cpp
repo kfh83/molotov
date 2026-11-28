@@ -15,8 +15,12 @@
 #include "mozilla/dom/KeyboardEvent.h"
 #include "mozilla/widget/IMEData.h"
 #include "nsContentUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "nsIDocShell.h"
+#include "nsIDOMKeyEvent.h"
+#include "nsITextInputProcessorNotification153.h"
 #include "nsIWidget.h"
+#include "nsQueryObject.h"
 #include "nsPIDOMWindow.h"
 #include "nsPresContext.h"
 
@@ -31,7 +35,8 @@ namespace mozilla {
  ******************************************************************************/
 
 class TextInputProcessorNotification final
-    : public nsITextInputProcessorNotification {
+    : public nsITextInputProcessorNotification,
+      public nsITextInputProcessorNotification153 {
   using SelectionChangeData = IMENotification::SelectionChangeData;
   using SelectionChangeDataBase = IMENotification::SelectionChangeDataBase;
   using TextChangeData = IMENotification::TextChangeData;
@@ -279,15 +284,44 @@ class TextInputProcessorNotification final
   TextInputProcessorNotification() : mTextChangeData() {}
 };
 
-NS_IMPL_ISUPPORTS(TextInputProcessorNotification,
-                  nsITextInputProcessorNotification)
+// Class info lets script wrappers flatten both twins: JS callbacks receive
+// these objects typed as the 52 interfaces and read the 153 members too.
+#define TEXT_INPUT_PROCESSOR_NOTIFICATION_CLASSINFO_CID \
+  {0x98e26800,                                         \
+   0x82ab,                                             \
+   0x4c9e,                                             \
+   {0x9c, 0x40, 0x6b, 0x32, 0x0a, 0x00, 0x14, 0x2d}}
+
+NS_IMPL_CLASSINFO(TextInputProcessorNotification, nullptr, 0,
+                  TEXT_INPUT_PROCESSOR_NOTIFICATION_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(TextInputProcessorNotification,
+                     nsITextInputProcessorNotification,
+                     nsITextInputProcessorNotification153)
 
 /******************************************************************************
  * TextInputProcessor
  ******************************************************************************/
 
-NS_IMPL_ISUPPORTS(TextInputProcessor, nsITextInputProcessor,
-                  TextEventDispatcherListener, nsISupportsWeakReference)
+#define TEXT_INPUT_PROCESSOR_CLASSINFO_CID          \
+  {0xc8bf42b5,                                     \
+   0xb7ec,                                         \
+   0x4f08,                                         \
+   {0x9c, 0xed, 0xce, 0x94, 0xc4, 0x20, 0x47, 0x96}}
+
+NS_IMPL_CLASSINFO(TextInputProcessor, nullptr, 0,
+                  TEXT_INPUT_PROCESSOR_CLASSINFO_CID)
+NS_IMPL_ADDREF(TextInputProcessor)
+NS_IMPL_RELEASE(TextInputProcessor)
+NS_INTERFACE_MAP_BEGIN(TextInputProcessor)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITextInputProcessor)
+  NS_INTERFACE_MAP_ENTRY(nsITextInputProcessor)
+  NS_INTERFACE_MAP_ENTRY(nsITextInputProcessor153)
+  NS_INTERFACE_MAP_ENTRY(TextEventDispatcherListener)
+  NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_IMPL_QUERY_CLASSINFO(TextInputProcessor)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(TextInputProcessor, nsITextInputProcessor,
+                            nsITextInputProcessor153)
 
 TextInputProcessor::TextInputProcessor()
     : mDispatcher(nullptr), mForTests(false) {}
@@ -637,10 +671,10 @@ TextInputProcessor::AppendClauseToPendingComposition(uint32_t aLength,
   RefPtr<TextEventDispatcher> kungFuDeathGrip(mDispatcher);
   TextRangeType textRangeType;
   switch (aAttribute) {
-    case ATTR_RAW_CLAUSE:
-    case ATTR_SELECTED_RAW_CLAUSE:
-    case ATTR_CONVERTED_CLAUSE:
-    case ATTR_SELECTED_CLAUSE:
+    case nsITextInputProcessor153::ATTR_RAW_CLAUSE:
+    case nsITextInputProcessor153::ATTR_SELECTED_RAW_CLAUSE:
+    case nsITextInputProcessor153::ATTR_CONVERTED_CLAUSE:
+    case nsITextInputProcessor153::ATTR_SELECTED_CLAUSE:
       textRangeType = ToTextRangeType(aAttribute);
       break;
     default:
@@ -858,6 +892,116 @@ nsresult TextInputProcessor::CancelCompositionInternal(
   return NS_OK;
 }
 
+/******************************************************************************
+ * Firefox 52's nsITextInputProcessor members taking nsIDOMKeyEvent.  In 52,
+ * the keydown events dispatched around composition kept their key values; 153
+ * marks them as "Process" unless KEY_DONT_MARK_KEYDOWN_AS_PROCESSED is set.
+ ******************************************************************************/
+
+static already_AddRefed<Event> ToEvent(nsIDOMKeyEvent* aDOMKeyEvent,
+                                       nsresult& aRv) {
+  aRv = NS_OK;
+  if (!aDOMKeyEvent) {
+    return nullptr;
+  }
+  RefPtr<Event> event = do_QueryObject(aDOMKeyEvent);
+  if (NS_WARN_IF(!event)) {
+    aRv = NS_ERROR_INVALID_ARG;
+  }
+  return event.forget();
+}
+
+// Returns the 153 key flags and optional argument count that give the 52
+// behavior for a composition method's optional key event.
+static uint32_t KeyFlagsForComposition52(Event* aEvent, uint32_t aKeyFlags,
+                                         uint8_t& aOptionalArgc) {
+  if (!aEvent || !aOptionalArgc) {
+    return aKeyFlags;
+  }
+  if (aOptionalArgc < 2) {
+    aKeyFlags = 0;
+    aOptionalArgc = 2;
+  }
+  return aKeyFlags | nsITextInputProcessor153::KEY_DONT_MARK_KEYDOWN_AS_PROCESSED;
+}
+
+NS_IMETHODIMP
+TextInputProcessor::StartComposition(nsIDOMKeyEvent* aDOMKeyEvent,
+                                     uint32_t aKeyFlags, uint8_t aOptionalArgc,
+                                     bool* aSucceeded) {
+  nsresult rv;
+  RefPtr<Event> event = ToEvent(aDOMKeyEvent, rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint32_t flags = KeyFlagsForComposition52(event, aKeyFlags, aOptionalArgc);
+  return StartComposition(event, flags, aOptionalArgc, aSucceeded);
+}
+
+NS_IMETHODIMP
+TextInputProcessor::FlushPendingComposition(nsIDOMKeyEvent* aDOMKeyEvent,
+                                            uint32_t aKeyFlags,
+                                            uint8_t aOptionalArgc,
+                                            bool* aSucceeded) {
+  nsresult rv;
+  RefPtr<Event> event = ToEvent(aDOMKeyEvent, rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint32_t flags = KeyFlagsForComposition52(event, aKeyFlags, aOptionalArgc);
+  return FlushPendingComposition(event, flags, aOptionalArgc, aSucceeded);
+}
+
+NS_IMETHODIMP
+TextInputProcessor::CommitComposition(nsIDOMKeyEvent* aDOMKeyEvent,
+                                      uint32_t aKeyFlags,
+                                      uint8_t aOptionalArgc) {
+  nsresult rv;
+  RefPtr<Event> event = ToEvent(aDOMKeyEvent, rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint32_t flags = KeyFlagsForComposition52(event, aKeyFlags, aOptionalArgc);
+  return CommitComposition(event, flags, aOptionalArgc);
+}
+
+NS_IMETHODIMP
+TextInputProcessor::CommitCompositionWith(const nsAString& aCommitString,
+                                          nsIDOMKeyEvent* aDOMKeyEvent,
+                                          uint32_t aKeyFlags,
+                                          uint8_t aOptionalArgc,
+                                          bool* aSucceeded) {
+  nsresult rv;
+  RefPtr<Event> event = ToEvent(aDOMKeyEvent, rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint32_t flags = KeyFlagsForComposition52(event, aKeyFlags, aOptionalArgc);
+  return CommitCompositionWith(aCommitString, event, flags, aOptionalArgc,
+                               aSucceeded);
+}
+
+NS_IMETHODIMP
+TextInputProcessor::CancelComposition(nsIDOMKeyEvent* aDOMKeyEvent,
+                                      uint32_t aKeyFlags,
+                                      uint8_t aOptionalArgc) {
+  nsresult rv;
+  RefPtr<Event> event = ToEvent(aDOMKeyEvent, rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint32_t flags = KeyFlagsForComposition52(event, aKeyFlags, aOptionalArgc);
+  return CancelComposition(event, flags, aOptionalArgc);
+}
+
+NS_IMETHODIMP
+TextInputProcessor::Keydown(nsIDOMKeyEvent* aDOMKeyEvent, uint32_t aKeyFlags,
+                            uint8_t aOptionalArgc, uint32_t* aConsumedFlags) {
+  nsresult rv;
+  RefPtr<Event> event = ToEvent(aDOMKeyEvent, rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return Keydown(event, aKeyFlags, aOptionalArgc, aConsumedFlags);
+}
+
+NS_IMETHODIMP
+TextInputProcessor::Keyup(nsIDOMKeyEvent* aDOMKeyEvent, uint32_t aKeyFlags,
+                          uint8_t aOptionalArgc, bool* aDoDefault) {
+  nsresult rv;
+  RefPtr<Event> event = ToEvent(aDOMKeyEvent, rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return Keyup(event, aKeyFlags, aOptionalArgc, aDoDefault);
+}
+
 NS_IMETHODIMP
 TextInputProcessor::NotifyIME(TextEventDispatcher* aTextEventDispatcher,
                               const IMENotification& aNotification) {
@@ -967,16 +1111,16 @@ nsresult TextInputProcessor::PrepareKeyboardEventToDispatch(
   if (NS_WARN_IF(aKeyboardEvent.mCodeNameIndex == CODE_NAME_INDEX_USE_STRING)) {
     return NS_ERROR_INVALID_ARG;
   }
-  if ((aKeyFlags & KEY_NON_PRINTABLE_KEY) &&
+  if ((aKeyFlags & nsITextInputProcessor153::KEY_NON_PRINTABLE_KEY) &&
       NS_WARN_IF(aKeyboardEvent.mKeyNameIndex == KEY_NAME_INDEX_USE_STRING)) {
     return NS_ERROR_INVALID_ARG;
   }
-  if ((aKeyFlags & KEY_FORCE_PRINTABLE_KEY) &&
+  if ((aKeyFlags & nsITextInputProcessor153::KEY_FORCE_PRINTABLE_KEY) &&
       aKeyboardEvent.mKeyNameIndex != KEY_NAME_INDEX_USE_STRING) {
     aKeyboardEvent.GetDOMKeyName(aKeyboardEvent.mKeyValue);
     aKeyboardEvent.mKeyNameIndex = KEY_NAME_INDEX_USE_STRING;
   }
-  if (aKeyFlags & KEY_KEEP_KEY_LOCATION_STANDARD) {
+  if (aKeyFlags & nsITextInputProcessor153::KEY_KEEP_KEY_LOCATION_STANDARD) {
     // If .location is initialized with specific value, using
     // KEY_KEEP_KEY_LOCATION_STANDARD must be a bug of the caller.
     // Let's throw an exception for notifying the developer of this bug.
@@ -991,7 +1135,7 @@ nsresult TextInputProcessor::PrepareKeyboardEventToDispatch(
             aKeyboardEvent.mCodeNameIndex);
   }
 
-  if (aKeyFlags & KEY_KEEP_KEYCODE_ZERO) {
+  if (aKeyFlags & nsITextInputProcessor153::KEY_KEEP_KEYCODE_ZERO) {
     // If .keyCode is initialized with specific value, using
     // KEY_KEEP_KEYCODE_ZERO must be a bug of the caller.  Let's throw an
     // exception for notifying the developer of such bug.
@@ -1090,7 +1234,7 @@ nsresult TextInputProcessor::Keydown(const WidgetKeyboardEvent& aKeyboardEvent,
 nsresult TextInputProcessor::KeydownInternal(
     const WidgetKeyboardEvent& aKeyboardEvent, uint32_t aKeyFlags,
     bool aAllowToDispatchKeypress, uint32_t& aConsumedFlags) {
-  aConsumedFlags = KEYEVENT_NOT_CONSUMED;
+  aConsumedFlags = nsITextInputProcessor153::KEYEVENT_NOT_CONSUMED;
 
   // We shouldn't modify the internal WidgetKeyboardEvent.
   WidgetKeyboardEvent keyEvent(aKeyboardEvent);
@@ -1101,8 +1245,9 @@ nsresult TextInputProcessor::KeydownInternal(
     return rv;
   }
 
-  aConsumedFlags = (aKeyFlags & KEY_DEFAULT_PREVENTED) ? KEYDOWN_IS_CONSUMED
-                                                       : KEYEVENT_NOT_CONSUMED;
+  aConsumedFlags = (aKeyFlags & nsITextInputProcessor153::KEY_DEFAULT_PREVENTED)
+                       ? nsITextInputProcessor153::KEYDOWN_IS_CONSUMED
+                       : nsITextInputProcessor153::KEYEVENT_NOT_CONSUMED;
 
   if (WidgetKeyboardEvent::GetModifierForKeyName(keyEvent.mKeyNameIndex)) {
     ModifierKeyData modifierKeyData(keyEvent);
@@ -1115,10 +1260,10 @@ nsresult TextInputProcessor::KeydownInternal(
       // event should indicate the releasing modifier is active.
       ActivateModifierKey(modifierKeyData);
     }
-    if (aKeyFlags & KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT) {
+    if (aKeyFlags & nsITextInputProcessor153::KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT) {
       return NS_OK;
     }
-  } else if (NS_WARN_IF(aKeyFlags & KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT)) {
+  } else if (NS_WARN_IF(aKeyFlags & nsITextInputProcessor153::KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT)) {
     return NS_ERROR_INVALID_ARG;
   }
   keyEvent.mModifiers = GetActiveModifiers();
@@ -1144,8 +1289,8 @@ nsresult TextInputProcessor::KeydownInternal(
   }
 
   aConsumedFlags |= (status == nsEventStatus_eConsumeNoDefault)
-                        ? KEYDOWN_IS_CONSUMED
-                        : KEYEVENT_NOT_CONSUMED;
+                        ? nsITextInputProcessor153::KEYDOWN_IS_CONSUMED
+                        : nsITextInputProcessor153::KEYEVENT_NOT_CONSUMED;
 
   if (!aAllowToDispatchKeypress) {
     return NS_OK;
@@ -1168,8 +1313,8 @@ nsresult TextInputProcessor::KeydownInternal(
   }
   if (kungFuDeathGrip->MaybeDispatchKeypressEvents(keyEvent, status)) {
     aConsumedFlags |= (status == nsEventStatus_eConsumeNoDefault)
-                          ? KEYPRESS_IS_CONSUMED
-                          : KEYEVENT_NOT_CONSUMED;
+                          ? nsITextInputProcessor153::KEYPRESS_IS_CONSUMED
+                          : nsITextInputProcessor153::KEYEVENT_NOT_CONSUMED;
   }
 
   return NS_OK;
@@ -1215,7 +1360,7 @@ nsresult TextInputProcessor::KeyupInternal(
     return rv;
   }
 
-  aDoDefault = !(aKeyFlags & KEY_DEFAULT_PREVENTED);
+  aDoDefault = !(aKeyFlags & nsITextInputProcessor153::KEY_DEFAULT_PREVENTED);
 
   if (WidgetKeyboardEvent::GetModifierForKeyName(keyEvent.mKeyNameIndex)) {
     if (!WidgetKeyboardEvent::IsLockableModifier(keyEvent.mKeyNameIndex)) {
@@ -1223,10 +1368,10 @@ nsresult TextInputProcessor::KeyupInternal(
       // event shouldn't indicate the releasing modifier is active.
       InactivateModifierKey(ModifierKeyData(keyEvent));
     }
-    if (aKeyFlags & KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT) {
+    if (aKeyFlags & nsITextInputProcessor153::KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT) {
       return NS_OK;
     }
-  } else if (NS_WARN_IF(aKeyFlags & KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT)) {
+  } else if (NS_WARN_IF(aKeyFlags & nsITextInputProcessor153::KEY_DONT_DISPATCH_MODIFIER_KEY_EVENT)) {
     return NS_ERROR_INVALID_ARG;
   }
   keyEvent.mModifiers = GetActiveModifiers();
@@ -1269,7 +1414,7 @@ TextInputProcessor::InsertTextWithKeyPress(const nsAString& aString,
   if (aOptionalArgc < 2) {
     aKeyFlags = 0;
   }
-  *aDoDefault = !(aKeyFlags & KEY_DEFAULT_PREVENTED);
+  *aDoDefault = !(aKeyFlags & nsITextInputProcessor153::KEY_DEFAULT_PREVENTED);
 
   WidgetKeyboardEvent* const originalKeyEvent =
       aDOMKeyEvent ? aDOMKeyEvent->WidgetEventPtr()->AsKeyboardEvent()

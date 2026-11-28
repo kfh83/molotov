@@ -170,7 +170,7 @@ class SVGParseCompleteListener final : public nsStubDocumentObserver {
 
 NS_IMPL_ISUPPORTS(SVGParseCompleteListener, nsIDocumentObserver)
 
-class SVGLoadEventListener final : public nsIDOMEventListener {
+class SVGLoadEventListener final : public nsIDOMEventListener153 {
  public:
   NS_DECL_ISUPPORTS
 
@@ -227,7 +227,7 @@ class SVGLoadEventListener final : public nsIDOMEventListener {
   VectorImage* const mImage;  // Raw pointer to owner.
 };
 
-NS_IMPL_ISUPPORTS(SVGLoadEventListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(SVGLoadEventListener, nsIDOMEventListener153)
 
 SVGDrawingCallback::SVGDrawingCallback(SVGDocumentWrapper* aSVGDocumentWrapper,
                                        const IntSize& aViewportSize,

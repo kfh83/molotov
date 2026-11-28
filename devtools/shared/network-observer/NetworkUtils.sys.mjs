@@ -76,14 +76,14 @@ const LOAD_CAUSE_STRINGS = {
   [Ci.nsIContentPolicy.TYPE_FONT]: "font",
   [Ci.nsIContentPolicy.TYPE_MEDIA]: "media",
   [Ci.nsIContentPolicy.TYPE_WEBSOCKET]: "websocket",
-  [Ci.nsIContentPolicy.TYPE_WEB_TRANSPORT]: "webtransport",
+  [Ci.nsIContentPolicy153.TYPE_WEB_TRANSPORT]: "webtransport",
   [Ci.nsIContentPolicy.TYPE_CSP_REPORT]: "csp",
   [Ci.nsIContentPolicy.TYPE_XSLT]: "xslt",
   [Ci.nsIContentPolicy.TYPE_BEACON]: "beacon",
   [Ci.nsIContentPolicy.TYPE_FETCH]: "fetch",
   [Ci.nsIContentPolicy.TYPE_IMAGESET]: "imageset",
   [Ci.nsIContentPolicy.TYPE_WEB_MANIFEST]: "webManifest",
-  [Ci.nsIContentPolicy.TYPE_WEB_IDENTITY]: "webidentity",
+  [Ci.nsIContentPolicy153.TYPE_WEB_IDENTITY]: "webidentity",
 };
 
 const REDIRECT_CODES = [
@@ -221,12 +221,12 @@ function isPreloadRequest(channel) {
   const type = channel.loadInfo.internalContentPolicyType;
   return (
     type == Ci.nsIContentPolicy.TYPE_INTERNAL_SCRIPT_PRELOAD ||
-    type == Ci.nsIContentPolicy.TYPE_INTERNAL_MODULE_PRELOAD ||
+    type == Ci.nsIContentPolicy153.TYPE_INTERNAL_MODULE_PRELOAD ||
     type == Ci.nsIContentPolicy.TYPE_INTERNAL_IMAGE_PRELOAD ||
     type == Ci.nsIContentPolicy.TYPE_INTERNAL_STYLESHEET_PRELOAD ||
-    type == Ci.nsIContentPolicy.TYPE_INTERNAL_FONT_PRELOAD ||
-    type == Ci.nsIContentPolicy.TYPE_INTERNAL_JSON_PRELOAD ||
-    type == Ci.nsIContentPolicy.TYPE_INTERNAL_TEXT_PRELOAD
+    type == Ci.nsIContentPolicy153.TYPE_INTERNAL_FONT_PRELOAD ||
+    type == Ci.nsIContentPolicy153.TYPE_INTERNAL_JSON_PRELOAD ||
+    type == Ci.nsIContentPolicy153.TYPE_INTERNAL_TEXT_PRELOAD
   );
 }
 

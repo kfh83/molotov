@@ -229,9 +229,9 @@ nsresult nsXULCommandDispatcher::MoveFocusIntoSubtree(Element* aElt,
     return NS_OK;
   }
   auto flags = nsFocusManager::ProgrammaticFocusFlags(dom::FocusOptions()) |
-               nsIFocusManager::FLAG_BYMOVEFOCUS;
-  auto type = aForward ? nsIFocusManager::MOVEFOCUS_FORWARD
-                       : nsIFocusManager::MOVEFOCUS_BACKWARD;
+               nsIFocusManager153::FLAG_BYMOVEFOCUS;
+  auto type = aForward ? nsIFocusManager153::MOVEFOCUS_FORWARD
+                       : nsIFocusManager153::MOVEFOCUS_BACKWARD;
   return fm->MoveFocus(win, aElt, type, flags, getter_AddRefs(result));
 }
 

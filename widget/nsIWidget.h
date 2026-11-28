@@ -31,6 +31,7 @@
 #include "nsDebug.h"
 #include "nsID.h"
 #include "nsIDOMWindowUtils.h"
+#include "nsIDOMWindowUtils153.h"
 #include "nsISupports.h"
 #include "nsITheme.h"
 #include "nsITimer.h"

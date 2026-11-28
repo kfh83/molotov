@@ -35,7 +35,7 @@ ImageAccessible::ImageAccessible(nsIContent* aContent, DocAccessible* aDoc)
     : LinkableAccessible(aContent, aDoc),
       mImageRequestStatus(imgIRequest::STATUS_NONE) {
   mType = eImageType;
-  nsCOMPtr<nsIImageLoadingContent> content(do_QueryInterface(mContent));
+  nsCOMPtr<nsIImageLoadingContent153> content(do_QueryInterface(mContent));
   if (content) {
     content->AddNativeObserver(this);
     nsCOMPtr<imgIRequest> imageRequest;
@@ -53,7 +53,7 @@ ImageAccessible::~ImageAccessible() = default;
 // LocalAccessible public
 
 void ImageAccessible::Shutdown() {
-  nsCOMPtr<nsIImageLoadingContent> content(do_QueryInterface(mContent));
+  nsCOMPtr<nsIImageLoadingContent153> content(do_QueryInterface(mContent));
   if (content) {
     content->RemoveNativeObserver(this);
   }

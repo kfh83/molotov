@@ -453,7 +453,7 @@ static constexpr size_t kPropertiesFileCount =
 
 static StaticRefPtr<nsIStringBundle> sStringBundles[kPropertiesFileCount];
 
-nsIContentPolicy* nsContentUtils::sContentPolicyService;
+nsIContentPolicy153* nsContentUtils::sContentPolicyService;
 bool nsContentUtils::sTriedToGetContentPolicy = false;
 StaticRefPtr<nsIBidiKeyboard> nsContentUtils::sBidiKeyboard;
 uint32_t nsContentUtils::sScriptBlockerCount = 0;
@@ -5421,7 +5421,7 @@ void nsContentUtils::LogSimpleConsoleError(const nsAString& aErrorText,
                                            bool aFromPrivateWindow,
                                            bool aFromChromeContext,
                                            uint32_t aErrorFlags) {
-  nsCOMPtr<nsIScriptError> scriptError =
+  nsCOMPtr<nsIScriptError153> scriptError =
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID);
   if (scriptError) {
     nsCOMPtr<nsIConsoleService> console =
@@ -5483,7 +5483,7 @@ nsresult nsContentUtils::ReportToConsoleByWindowID(
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
-  nsCOMPtr<nsIScriptError> errorObject =
+  nsCOMPtr<nsIScriptError153> errorObject =
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -5596,7 +5596,7 @@ bool nsContentUtils::IsInChromeDocshell(const Document* aDocument) {
 }
 
 // static
-nsIContentPolicy* nsContentUtils::GetContentPolicy() {
+nsIContentPolicy153* nsContentUtils::GetContentPolicy() {
   if (!sTriedToGetContentPolicy) {
     CallGetService(NS_CONTENTPOLICY_CONTRACTID, &sContentPolicyService);
     // It's OK to not have a content policy service
@@ -6045,13 +6045,13 @@ void nsContentUtils::RequestFrameFocus(Element& aFrameElement, bool aCanRaise,
     return;
   }
 
-  uint32_t flags = nsIFocusManager::FLAG_NOSCROLL;
+  uint32_t flags = nsIFocusManager153::FLAG_NOSCROLL;
   if (aCanRaise) {
-    flags |= nsIFocusManager::FLAG_RAISE;
+    flags |= nsIFocusManager153::FLAG_RAISE;
   }
 
   if (aCallerType == CallerType::NonSystem) {
-    flags |= nsIFocusManager::FLAG_NONSYSTEMCALLER;
+    flags |= nsIFocusManager153::FLAG_NONSYSTEMCALLER;
   }
 
   fm->SetFocus(target, flags);
@@ -10273,13 +10273,13 @@ bool nsContentUtils::LinkContextIsURI(const nsAString& aAnchor,
 /* static */
 bool nsContentUtils::IsPreloadType(nsContentPolicyType aType) {
   return (aType == nsIContentPolicy::TYPE_INTERNAL_SCRIPT_PRELOAD ||
-          aType == nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD ||
+          aType == nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD ||
           aType == nsIContentPolicy::TYPE_INTERNAL_IMAGE_PRELOAD ||
           aType == nsIContentPolicy::TYPE_INTERNAL_STYLESHEET_PRELOAD ||
-          aType == nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD ||
-          aType == nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD ||
-          aType == nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD ||
-          aType == nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD);
+          aType == nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD ||
+          aType == nsIContentPolicy153::TYPE_INTERNAL_JSON_PRELOAD ||
+          aType == nsIContentPolicy153::TYPE_INTERNAL_TEXT_PRELOAD ||
+          aType == nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD);
 }
 
 // static
@@ -12181,7 +12181,7 @@ bool nsContentUtils::ShouldBlockReservedKeys(WidgetKeyboardEvent* aKeyEvent) {
   nsCOMPtr<nsIPrincipal> principal;
   RefPtr<Element> targetElement =
       Element::FromEventTargetOrNull(aKeyEvent->mOriginalTarget);
-  nsCOMPtr<nsIBrowser> targetBrowser;
+  nsCOMPtr<nsIBrowser153> targetBrowser;
   if (targetElement) {
     targetBrowser = targetElement->AsBrowser();
   }
@@ -12252,11 +12252,11 @@ static bool HtmlObjectContentSupportsDocument(const nsCString& aMimeType) {
 uint32_t nsContentUtils::HtmlObjectContentTypeForMIMEType(
     const nsCString& aMIMEType, bool aIsSandboxed) {
   if (aMIMEType.IsEmpty()) {
-    return nsIObjectLoadingContent::TYPE_FALLBACK;
+    return nsIObjectLoadingContent153::TYPE_FALLBACK;
   }
 
   if (imgLoader::SupportImageWithMimeType(aMIMEType)) {
-    return nsIObjectLoadingContent::TYPE_DOCUMENT;
+    return nsIObjectLoadingContent153::TYPE_DOCUMENT;
   }
 
   // Faking support of the PDF content as a document for EMBED tags
@@ -12264,15 +12264,15 @@ uint32_t nsContentUtils::HtmlObjectContentTypeForMIMEType(
   if (aMIMEType.LowerCaseEqualsLiteral(APPLICATION_PDF) && IsPDFJSEnabled()) {
     // Sandboxed iframes are just never allowed to display plugins. In the
     // modern world, this just means "application/pdf".
-    return aIsSandboxed ? nsIObjectLoadingContent::TYPE_FALLBACK
-                        : nsIObjectLoadingContent::TYPE_DOCUMENT;
+    return aIsSandboxed ? nsIObjectLoadingContent153::TYPE_FALLBACK
+                        : nsIObjectLoadingContent153::TYPE_DOCUMENT;
   }
 
   if (HtmlObjectContentSupportsDocument(aMIMEType)) {
-    return nsIObjectLoadingContent::TYPE_DOCUMENT;
+    return nsIObjectLoadingContent153::TYPE_DOCUMENT;
   }
 
-  return nsIObjectLoadingContent::TYPE_FALLBACK;
+  return nsIObjectLoadingContent153::TYPE_FALLBACK;
 }
 
 /* static */

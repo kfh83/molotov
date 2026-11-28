@@ -182,7 +182,7 @@ Preferences.addSetting({
    *   value of 7 (nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT).
    */
   get: prefVal => {
-    return prefVal == Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT;
+    return prefVal == Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_AFTER_CURRENT;
   },
   /**
    * This pref has at least 8 valid values but we are offering a checkbox
@@ -196,7 +196,7 @@ Preferences.addSetting({
    */
   set: (checked, _, setting) => {
     return checked
-      ? Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT
+      ? Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_AFTER_CURRENT
       : setting.pref.defaultValue;
   },
   onUserChange: checked => {

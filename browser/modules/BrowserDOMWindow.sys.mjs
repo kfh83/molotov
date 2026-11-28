@@ -129,9 +129,9 @@ export class BrowserDOMWindow {
     //   * a link with `target="_blank"`, without modifiers
     //   * `window.open` without features, without modifiers
     let loadInBackground;
-    if (aWhere === Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_BACKGROUND) {
+    if (aWhere === Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_BACKGROUND) {
       loadInBackground = true;
-    } else if (aWhere === Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_FOREGROUND) {
+    } else if (aWhere === Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_FOREGROUND) {
       loadInBackground = false;
     } else {
       loadInBackground = lazy.loadDivertedInBackground;
@@ -153,7 +153,7 @@ export class BrowserDOMWindow {
     };
 
     let tab;
-    if (aWhere == Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT) {
+    if (aWhere == Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_AFTER_CURRENT) {
       tab = win.gBrowser.addAdjacentTab(
         win.gBrowser.selectedTab,
         uriString,
@@ -195,9 +195,54 @@ export class BrowserDOMWindow {
   }
 
   /**
-   * @type {nsIBrowserDOMWindow["openURI"]}
+   * nsIBrowserDOMWindow (Firefox 52): opens aURI for the in-process window
+   * aOpener and returns the window it was opened in. 52 treated any aWhere
+   * other than the default, new window and new tab as the current window.
+   *
+   * @param {nsIURI} aURI
+   * @param {mozIDOMWindowProxy} aOpener
+   * @param {i16} aWhere
+   * @param {i32} aFlags
+   * @returns {mozIDOMWindowProxy}
    */
-  openURI(
+  openURI(aURI, aOpener, aWhere, aFlags) {
+    const BDW = Ci.nsIBrowserDOMWindow153;
+    if (
+      aWhere != BDW.OPEN_DEFAULTWINDOW &&
+      aWhere != BDW.OPEN_NEWWINDOW &&
+      aWhere != BDW.OPEN_NEWTAB
+    ) {
+      aWhere = BDW.OPEN_CURRENTWINDOW;
+    }
+    if (aFlags & Ci.nsIBrowserDOMWindow.OPEN_NO_OPENER) {
+      aOpener = null;
+    }
+    let triggeringPrincipal =
+      aOpener?.document?.nodePrincipal ??
+      Services.scriptSecurityManager.getSystemPrincipal();
+    let browsingContext = aURI
+      ? this.openURI153(aURI, null, aWhere, aFlags, triggeringPrincipal)
+      : this.createContentWindow(null, null, aWhere, aFlags, triggeringPrincipal);
+    return browsingContext ? browsingContext.window : null;
+  }
+
+  /**
+   * nsIBrowserDOMWindow (Firefox 52): whether aWindow is the content window
+   * of one of this window's tabs.
+   *
+   * @param {mozIDOMWindowProxy} aWindow
+   * @returns {boolean}
+   */
+  isTabContentWindow(aWindow) {
+    return this.win.gBrowser.browsers.some(
+      browser => browser.contentWindow == aWindow
+    );
+  }
+
+  /**
+   * @type {nsIBrowserDOMWindow153["openURI153"]}
+   */
+  openURI153(
     aURI,
     aOpenWindowInfo,
     aWhere,
@@ -240,7 +285,7 @@ export class BrowserDOMWindow {
     aSkipLoad
   ) {
     var browsingContext = null;
-    var isExternal = !!(aFlags & Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL);
+    var isExternal = !!(aFlags & Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL);
     var guessUserContextIdEnabled =
       isExternal &&
       !Services.prefs.getBoolPref(
@@ -271,7 +316,7 @@ export class BrowserDOMWindow {
       });
     }
 
-    if (aWhere == Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW) {
+    if (aWhere == Ci.nsIBrowserDOMWindow153.OPEN_DEFAULTWINDOW) {
       /** @type {number} proxy for `browser.link.open_newwindow.override.external` */
       const externalLinkOpeningBehavior =
         lazy.NimbusFeatures.externalLinkHandling.getVariable("openBehavior");
@@ -283,7 +328,7 @@ export class BrowserDOMWindow {
     }
 
     let referrerInfo;
-    if (aFlags & Ci.nsIBrowserDOMWindow.OPEN_NO_REFERRER) {
+    if (aFlags & Ci.nsIBrowserDOMWindow153.OPEN_NO_REFERRER) {
       referrerInfo = new lazy.ReferrerInfo(
         Ci.nsIReferrerInfo.EMPTY,
         false,
@@ -312,7 +357,7 @@ export class BrowserDOMWindow {
       : PrivateBrowsingUtils.isWindowPrivate(this.win);
 
     switch (aWhere) {
-      case Ci.nsIBrowserDOMWindow.OPEN_NEWWINDOW: {
+      case Ci.nsIBrowserDOMWindow153.OPEN_NEWWINDOW: {
         // FIXME: Bug 408379. So how come this doesn't send the
         // referrer like the other loads do?
         var url = aURI && aURI.spec;
@@ -357,10 +402,10 @@ export class BrowserDOMWindow {
         }
         break;
       }
-      case Ci.nsIBrowserDOMWindow.OPEN_NEWTAB:
-      case Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_BACKGROUND:
-      case Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_FOREGROUND:
-      case Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_AFTER_CURRENT: {
+      case Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB:
+      case Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_BACKGROUND:
+      case Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_FOREGROUND:
+      case Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_AFTER_CURRENT: {
         // If we have an opener, that means that the caller is expecting access
         // to the nsIDOMWindow of the opened tab right away. For e10s windows,
         // this means forcing the newly opened browser to be non-remote so that
@@ -391,7 +436,7 @@ export class BrowserDOMWindow {
         }
         break;
       }
-      case Ci.nsIBrowserDOMWindow.OPEN_PRINT_BROWSER: {
+      case Ci.nsIBrowserDOMWindow153.OPEN_PRINT_BROWSER: {
         let browser =
           this.win.PrintUtils.handleStaticCloneCreatedForPrint(aOpenWindowInfo);
         if (browser) {
@@ -447,9 +492,58 @@ export class BrowserDOMWindow {
   }
 
   /**
-   * @type {nsIBrowserDOMWindow["openURIInFrame"]}
+   * nsIBrowserDOMWindow (Firefox 52): opens aURI in a new tab described by
+   * the 52 nsIOpenURIInFrameParams and returns its frame loader owner.
+   *
+   * @param {nsIURI} aURI
+   * @param {nsIOpenURIInFrameParams} aParams
+   * @param {i16} aWhere
+   * @param {i32} aFlags
+   * @returns {Element}
    */
-  openURIInFrame(aURI, aParams, aWhere, aFlags, aName) {
+  openURIInFrame(aURI, aParams, aWhere, aFlags) {
+    if (aWhere != Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB) {
+      dump("Error: openURIInFrame can only open in new tabs");
+      return null;
+    }
+
+    var isExternal = !!(aFlags & Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL);
+
+    var userContextId =
+      aParams.openerOriginAttributes &&
+      "userContextId" in aParams.openerOriginAttributes
+        ? aParams.openerOriginAttributes.userContextId
+        : Ci.nsIScriptSecurityManager.DEFAULT_USER_CONTEXT_ID;
+
+    let referrerInfo = aParams.referrer
+      ? new lazy.ReferrerInfo(
+          Ci.nsIReferrerInfo.EMPTY,
+          true,
+          Services.io.newURI(aParams.referrer)
+        )
+      : null;
+
+    return this.#openURIInNewTab(
+      aURI,
+      referrerInfo,
+      aParams.isPrivate,
+      isExternal,
+      false,
+      userContextId,
+      null,
+      null,
+      Services.scriptSecurityManager.getSystemPrincipal(),
+      "",
+      null,
+      false,
+      aWhere
+    );
+  }
+
+  /**
+   * @type {nsIBrowserDOMWindow153["openURIInFrame153"]}
+   */
+  openURIInFrame153(aURI, aParams, aWhere, aFlags, aName) {
     return this.#getContentWindowOrOpenURIInFrame(
       aURI,
       aParams,
@@ -477,22 +571,22 @@ export class BrowserDOMWindow {
     aName,
     aSkipLoad
   ) {
-    if (aWhere == Ci.nsIBrowserDOMWindow.OPEN_PRINT_BROWSER) {
+    if (aWhere == Ci.nsIBrowserDOMWindow153.OPEN_PRINT_BROWSER) {
       return this.win.PrintUtils.handleStaticCloneCreatedForPrint(
         aParams.openWindowInfo
       );
     }
 
     if (
-      aWhere != Ci.nsIBrowserDOMWindow.OPEN_NEWTAB &&
-      aWhere != Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_BACKGROUND &&
-      aWhere != Ci.nsIBrowserDOMWindow.OPEN_NEWTAB_FOREGROUND
+      aWhere != Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB &&
+      aWhere != Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_BACKGROUND &&
+      aWhere != Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB_FOREGROUND
     ) {
       dump("Error: openURIInFrame can only open in new tabs or print");
       return null;
     }
 
-    var isExternal = !!(aFlags & Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL);
+    var isExternal = !!(aFlags & Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL);
 
     var userContextId =
       aParams.openerOriginAttributes &&
@@ -534,4 +628,5 @@ export class BrowserDOMWindow {
 
 BrowserDOMWindow.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIBrowserDOMWindow",
+  "nsIBrowserDOMWindow153",
 ]);

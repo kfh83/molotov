@@ -355,12 +355,12 @@ nsresult CompositionTransaction::SetIMESelection(
 
   // First, remove all selections of IME composition.
   static const RawSelectionType kIMESelections[] = {
-      nsISelectionController::SELECTION_IME_RAWINPUT,
-      nsISelectionController::SELECTION_IME_SELECTEDRAWTEXT,
-      nsISelectionController::SELECTION_IME_CONVERTEDTEXT,
-      nsISelectionController::SELECTION_IME_SELECTEDCONVERTEDTEXT};
+      nsISelectionController153::SELECTION_IME_RAWINPUT,
+      nsISelectionController153::SELECTION_IME_SELECTEDRAWTEXT,
+      nsISelectionController153::SELECTION_IME_CONVERTEDTEXT,
+      nsISelectionController153::SELECTION_IME_SELECTEDCONVERTEDTEXT};
 
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       aEditorBase.GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
     return NS_ERROR_NOT_INITIALIZED;

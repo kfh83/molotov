@@ -280,7 +280,7 @@ var gViewSourceUtils = {
             null,
             null,
             file,
-            Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+            Ci.nsIContentPolicy153.TYPE_SAVEAS_DOWNLOAD,
             data.isPrivate
           );
 

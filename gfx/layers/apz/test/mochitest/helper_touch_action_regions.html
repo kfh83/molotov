@@ -215,18 +215,18 @@ function* test(testDriver) {
   // Set up the child process events and callbacks
   var scroller = document.getElementById("scroller");
   var utils = utilsForTarget(window);
-  utils.sendNativeTouchPoint(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT,
+  utils.sendNativeTouchPoint153(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT,
                              scrollerPosition.x + 10, scrollerPosition.y + 110,
                              1, 90, null);
   RunAfterProcessedQueuedInputEvents(testDriver);
   for (let i = 1; i < 10; i++) {
-    utils.sendNativeTouchPoint(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT,
+    utils.sendNativeTouchPoint153(0, SpecialPowers.DOMWindowUtils.TOUCH_CONTACT,
                                scrollerPosition.x + 10,
                                scrollerPosition.y + 110 - (i * 10),
                                1, 90, null);
     RunAfterProcessedQueuedInputEvents(testDriver);
   }
-  utils.sendNativeTouchPoint(0, SpecialPowers.DOMWindowUtils.TOUCH_REMOVE,
+  utils.sendNativeTouchPoint153(0, SpecialPowers.DOMWindowUtils.TOUCH_REMOVE,
                              scrollerPosition.x + 10,
                              scrollerPosition.y + 10,
                              1, 90, null);

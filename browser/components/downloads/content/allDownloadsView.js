@@ -332,7 +332,7 @@ DownloadsPlacesView.prototype = {
 
     let rlbRect = this._richlistbox.getBoundingClientRect();
     let winUtils = window.windowUtils;
-    let nodes = winUtils.nodesFromRect(
+    let nodes = winUtils.nodesFromRect153(
       rlbRect.left,
       rlbRect.top,
       0,
@@ -870,7 +870,7 @@ DownloadsPlacesView.prototype = {
       return;
     }
 
-    let links = Services.droppedLinkHandler.dropLinks(aEvent);
+    let links = Services.droppedLinkHandler.dropLinks153(aEvent);
     if (!links.length) {
       return;
     }

@@ -475,7 +475,7 @@ export class TouchBarHelper {
           gBuiltInInputs.OpenLocation.image =
             "chrome://browser/skin/fullscreen-exit.svg";
           gBuiltInInputs.OpenLocation.callback = () => {
-            TouchBarHelper.window.windowUtils.exitFullscreen();
+            TouchBarHelper.window.windowUtils.exitFullscreen153();
           };
         } else {
           gBuiltInInputs.OpenLocation.title = "open-location";

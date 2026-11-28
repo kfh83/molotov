@@ -110,7 +110,7 @@ SimpleTest.waitForFocus(async () => {
   info(`devicePixelRatio=${window.devicePixelRatio}`);
   try {
     info(`top.mozInnerScreen={${SpecialPowers.wrap(window.top).mozInnerScreenX}, ${SpecialPowers.wrap(window.top).mozInnerScreenY}}`);
-    info(`top.getResolution()=${SpecialPowers.wrap(window.top).windowUtils.getResolution()}`);
+    info(`top.getResolution()=${SpecialPowers.wrap(window.top).windowUtils.getResolution153()}`);
   } catch (e) {}
   info(`target0.getBoundingClientRect()={${target0.getBoundingClientRect().x}, ${target0.getBoundingClientRect().y}}`);
 

@@ -81,7 +81,7 @@ class HTMLTextAreaElement final : public TextControlElement,
   void GetTextEditorValue(nsAString& aValue) const override;
   MOZ_CAN_RUN_SCRIPT TextEditor* GetTextEditor() override;
   TextEditor* GetExtantTextEditor() const override;
-  nsISelectionController* GetSelectionController() override;
+  nsISelectionController153* GetSelectionController() override;
   nsFrameSelection* GetIndependentFrameSelection() const override;
   TextControlState* GetTextControlState() const override { return mState; }
   void SetAutofillState(const nsAString& aState) override {

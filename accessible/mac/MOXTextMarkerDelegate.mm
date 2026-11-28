@@ -52,7 +52,7 @@ constinit static nsTHashMap<nsPtrHashKey<mozilla::a11y::Accessible>,
     mGeckoDocAccessible = aDoc;
   }
 
-  mCaretMoveGranularity = nsISelectionListener::NO_AMOUNT;
+  mCaretMoveGranularity = nsISelectionListener153::NO_AMOUNT;
 
   return self;
 }
@@ -172,26 +172,26 @@ mozAccessible* GetEditableNativeFromGeckoAccessible(Accessible* aAcc) {
 
   int32_t granularity = AXTextSelectionGranularityUnknown;
   switch (mCaretMoveGranularity) {
-    case nsISelectionListener::CHARACTER_AMOUNT:
-    case nsISelectionListener::CLUSTER_AMOUNT:
+    case nsISelectionListener153::CHARACTER_AMOUNT:
+    case nsISelectionListener153::CLUSTER_AMOUNT:
       granularity = AXTextSelectionGranularityCharacter;
       break;
-    case nsISelectionListener::WORD_AMOUNT:
-    case nsISelectionListener::WORDNOSPACE_AMOUNT:
+    case nsISelectionListener153::WORD_AMOUNT:
+    case nsISelectionListener153::WORDNOSPACE_AMOUNT:
       granularity = AXTextSelectionGranularityWord;
       break;
-    case nsISelectionListener::LINE_AMOUNT:
+    case nsISelectionListener153::LINE_AMOUNT:
       granularity = AXTextSelectionGranularityLine;
       break;
-    case nsISelectionListener::BEGINLINE_AMOUNT:
+    case nsISelectionListener153::BEGINLINE_AMOUNT:
       direction = AXTextSelectionDirectionBeginning;
       granularity = AXTextSelectionGranularityLine;
       break;
-    case nsISelectionListener::ENDLINE_AMOUNT:
+    case nsISelectionListener153::ENDLINE_AMOUNT:
       direction = AXTextSelectionDirectionEnd;
       granularity = AXTextSelectionGranularityLine;
       break;
-    case nsISelectionListener::PARAGRAPH_AMOUNT:
+    case nsISelectionListener153::PARAGRAPH_AMOUNT:
       granularity = AXTextSelectionGranularityParagraph;
       break;
     default:

@@ -226,7 +226,10 @@ export class Push {
     let type = {
       type: "desktop-notification",
       options: [],
-      QueryInterface: ChromeUtils.generateQI(["nsIContentPermissionType"]),
+      QueryInterface: ChromeUtils.generateQI([
+      "nsIContentPermissionType",
+      "nsIContentPermissionType153",
+    ]),
     };
     let typeArray = Cc["@mozilla.org/array;1"].createInstance(
       Ci.nsIMutableArray
@@ -235,7 +238,10 @@ export class Push {
 
     // create a nsIContentPermissionRequest
     let request = {
-      QueryInterface: ChromeUtils.generateQI(["nsIContentPermissionRequest"]),
+      QueryInterface: ChromeUtils.generateQI([
+      "nsIContentPermissionRequest",
+      "nsIContentPermissionRequest153",
+    ]),
       types: typeArray,
       principal: this._principal,
       hasValidTransientUserGestureActivation,

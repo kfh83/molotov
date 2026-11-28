@@ -18,7 +18,7 @@ function promiseURLBarFocus() {
       () =>
         gDOMWindowUtils.IMEStatus === Ci.nsIDOMWindowUtils.IME_STATUS_ENABLED &&
         gDOMWindowUtils.inputContextOrigin ===
-          Ci.nsIDOMWindowUtils.INPUT_CONTEXT_ORIGIN_MAIN
+          Ci.nsIDOMWindowUtils153.INPUT_CONTEXT_ORIGIN_MAIN
     ),
   ]);
 }
@@ -28,7 +28,7 @@ function promiseIMEStateEnabledByRemote() {
     () =>
       gDOMWindowUtils.IMEStatus === Ci.nsIDOMWindowUtils.IME_STATUS_ENABLED &&
       gDOMWindowUtils.inputContextOrigin ===
-        Ci.nsIDOMWindowUtils.INPUT_CONTEXT_ORIGIN_CONTENT
+        Ci.nsIDOMWindowUtils153.INPUT_CONTEXT_ORIGIN_CONTENT
   );
 }
 

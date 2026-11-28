@@ -94,7 +94,7 @@ struct IMEState;
  * implementation.
  */
 class EditorBase : public nsIEditor,
-                   public nsISelectionListener,
+                   public nsISelectionListener153,
                    public nsSupportsWeakReference {
  public:
   /****************************************************************************
@@ -123,7 +123,7 @@ class EditorBase : public nsIEditor,
   NS_DECL_NSIEDITOR
 
   // nsISelectionListener method
-  NS_DECL_NSISELECTIONLISTENER
+  NS_DECL_NSISELECTIONLISTENER153
 
   /**
    * The default constructor. This should suffice. the setting of the
@@ -196,7 +196,7 @@ class EditorBase : public nsIEditor,
 
   already_AddRefed<nsIWidget> GetWidget() const;
 
-  nsISelectionController* GetSelectionController() const;
+  nsISelectionController153* GetSelectionController() const;
 
   nsresult GetSelection(SelectionType aSelectionType,
                         Selection** aSelection) const;
@@ -207,7 +207,7 @@ class EditorBase : public nsIEditor,
         IsEditActionDataAvailable()) {
       return &SelectionRef();
     }
-    nsISelectionController* sc = GetSelectionController();
+    nsISelectionController153* sc = GetSelectionController();
     if (!sc) {
       return nullptr;
     }
@@ -2419,7 +2419,8 @@ class EditorBase : public nsIEditor,
    */
   MOZ_CAN_RUN_SCRIPT nsresult
   InitInternal(Document& aDocument, Element* aRootElement,
-               nsISelectionController& aSelectionController, uint32_t aFlags);
+               nsISelectionController153& aSelectionController,
+               uint32_t aFlags);
 
   /**
    * PostCreateInternal() should be called after InitInternal(), and is the time
@@ -2893,7 +2894,7 @@ class EditorBase : public nsIEditor,
       nsITransferable& aTransferable) = 0;
 
  private:
-  nsCOMPtr<nsISelectionController> mSelectionController;
+  nsCOMPtr<nsISelectionController153> mSelectionController;
   RefPtr<Document> mDocument;
 
   AutoEditActionDataSetter* mEditActionData;

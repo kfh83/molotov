@@ -865,7 +865,7 @@ async function setTouchAndMetaViewportSupport(ui, value) {
 async function testViewportZoomWidthAndHeight(msg, ui, zoom, width, height) {
   if (typeof zoom !== "undefined") {
     const resolution = await spawnViewportTask(ui, {}, function () {
-      return content.windowUtils.getResolution();
+      return content.windowUtils.getResolution153();
     });
     is(resolution, zoom, msg + " should have expected zoom.");
   }

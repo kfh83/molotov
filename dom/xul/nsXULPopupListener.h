@@ -20,7 +20,7 @@ class Element;
 class MouseEvent;
 }  // namespace mozilla::dom
 
-class nsXULPopupListener : public nsIDOMEventListener {
+class nsXULPopupListener : public nsIDOMEventListener153 {
  public:
   // aElement is the element that the popup is attached to. If aIsContext is
   // false, the popup opens on left click on aElement or a descendant. If
@@ -31,7 +31,7 @@ class nsXULPopupListener : public nsIDOMEventListener {
   // nsISupports
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_SKIPPABLE_CLASS(nsXULPopupListener)
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
  protected:
   virtual ~nsXULPopupListener(void);

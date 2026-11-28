@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIDOMWindow;
+interface nsIDOMEventTarget;
 
 webidl EventTarget;
 
@@ -22,6 +23,16 @@ interface nsISlowScriptDebuggerStartupCallback : nsISupports
 
 [scriptable, function, uuid(dbee14b0-8fa0-11e4-b4a9-0800200c9a66)]
 interface nsISlowScriptDebugRemoteCallback : nsISupports
+{
+  void handleSlowScriptDebug(in nsIDOMEventTarget aBrowser,
+                             in nsISlowScriptDebuggerStartupCallback aCallback);
+};
+
+/**
+ * The later (153) declaration of nsISlowScriptDebugRemoteCallback.
+ */
+[scriptable, function, uuid(dace621b-42fe-46e8-a70c-bab98e35d1be)]
+interface nsISlowScriptDebugRemoteCallback153 : nsISupports
 {
   void handleSlowScriptDebug(in EventTarget aBrowser,
                              in nsISlowScriptDebuggerStartupCallback aCallback);

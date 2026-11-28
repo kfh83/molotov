@@ -390,7 +390,7 @@ add_task(async function test_cookieBannerHandled() {
   const win = await BrowserTestUtils.openNewBrowserWindow();
   win.focus();
   let eventWait = BrowserTestUtils.waitForEvent(win, "cookiebannerhandled");
-  win.windowUtils.dispatchEventToChromeOnly(
+  win.windowUtils.dispatchEventToChromeOnly153(
     win,
     new CustomEvent("cookiebannerhandled", {
       bubbles: true,

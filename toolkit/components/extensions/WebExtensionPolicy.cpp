@@ -1073,7 +1073,8 @@ void MozDocumentMatcher::LogMozExtExecuteScriptDeprecationWarning(
       do_GetService(NS_CONSOLESERVICE_CONTRACTID));
   NS_ENSURE_TRUE_VOID(console);
 
-  nsCOMPtr<nsIScriptError> error(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> error(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   NS_ENSURE_TRUE_VOID(error);
 
   nsPrintfCString warnMsg(

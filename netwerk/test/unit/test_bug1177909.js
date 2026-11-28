@@ -237,7 +237,7 @@ add_task(async function testProxyHttpsToTurnTcpWorks() {
     fakeContentPrincipal,
     Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     // This is what allows this to avoid mixed content blocking
-    Ci.nsIContentPolicy.TYPE_PROXIED_WEBRTC_MEDIA
+    Ci.nsIContentPolicy153.TYPE_PROXIED_WEBRTC_MEDIA
   );
 
   const pi = await TestProxyType(chan, proxyFlags);

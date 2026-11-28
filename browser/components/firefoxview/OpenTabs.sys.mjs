@@ -157,9 +157,9 @@ class OpenTabsTarget extends EventTarget {
   haveListenersForEvent(eventType) {
     switch (eventType) {
       case "TabChange":
-        return Services.els.hasListenersFor(this, "TabChange");
+        return Services.els.hasListenersFor153(this, "TabChange");
       case "TabRecencyChange":
-        return Services.els.hasListenersFor(this, "TabRecencyChange");
+        return Services.els.hasListenersFor153(this, "TabRecencyChange");
       default:
         return false;
     }

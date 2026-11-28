@@ -2809,7 +2809,7 @@ void nsGlobalWindowInner::GetInstallTrigger(
   aResult.set(nullptr);
 }
 
-nsIDOMWindowUtils* nsGlobalWindowInner::GetWindowUtils(ErrorResult& aRv) {
+nsIDOMWindowUtils153* nsGlobalWindowInner::GetWindowUtils(ErrorResult& aRv) {
   FORWARD_TO_OUTER_OR_THROW(WindowUtils, (), aRv, nullptr);
 }
 
@@ -4628,19 +4628,19 @@ void nsGlobalWindowInner::SetFocusedElement(Element* aElement,
   if (mFocusedElement != aElement) {
     mFocusedElement = aElement;
     // TODO: Maybe this should be set on refocus too?
-    mFocusMethod = aFocusMethod & nsIFocusManager::METHOD_MASK;
+    mFocusMethod = aFocusMethod & nsIFocusManager153::METHOD_MASK;
   }
 
   if (mFocusedElement) {
     // if a node was focused by a keypress, turn on focus rings for the
     // window.
-    if (mFocusMethod & nsIFocusManager::FLAG_BYKEY) {
+    if (mFocusMethod & nsIFocusManager153::FLAG_BYKEY) {
       mUnknownFocusMethodShouldShowOutline = true;
       mFocusByKeyOccurred = true;
     } else if (nsFocusManager::GetFocusMoveActionCause(mFocusMethod) !=
                widget::InputContextAction::CAUSE_UNKNOWN) {
       mUnknownFocusMethodShouldShowOutline = false;
-    } else if (aFocusMethod & nsIFocusManager::FLAG_NOSHOWRING) {
+    } else if (aFocusMethod & nsIFocusManager153::FLAG_NOSHOWRING) {
       // If we get focused via script, and script has explicitly opted out of
       // outlines via FLAG_NOSHOWRING, we don't want to make a refocus start
       // showing outlines.
@@ -4669,7 +4669,7 @@ bool nsGlobalWindowInner::TakeFocus(bool aFocus, uint32_t aFocusMethod) {
   }
 
   if (aFocus) {
-    mFocusMethod = aFocusMethod & nsIFocusManager::METHOD_MASK;
+    mFocusMethod = aFocusMethod & nsIFocusManager153::METHOD_MASK;
   }
 
   // if mNeedsFocus is true, then the document has not yet received a
@@ -4692,7 +4692,7 @@ void nsGlobalWindowInner::SetReadyForFocus() {
 
   if (RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager()) {
     nsCOMPtr<nsPIDOMWindowOuter> outerWindow = GetOuterWindow();
-    fm->WindowShown(outerWindow, oldNeedsFocus);
+    fm->WindowShown153(outerWindow, oldNeedsFocus);
   }
 }
 
@@ -7513,13 +7513,13 @@ void nsGlobalWindowInner::SetCursor(const nsACString& aCursor,
   FORWARD_TO_OUTER_OR_THROW(SetCursorOuter, (aCursor, aError), aError, );
 }
 
-nsIBrowserDOMWindow* nsGlobalWindowInner::GetBrowserDOMWindow(
+nsIBrowserDOMWindow153* nsGlobalWindowInner::GetBrowserDOMWindow(
     ErrorResult& aError) {
   FORWARD_TO_OUTER_OR_THROW(GetBrowserDOMWindow, (), aError, nullptr);
 }
 
 void nsGlobalWindowInner::SetBrowserDOMWindow(
-    nsIBrowserDOMWindow* aBrowserWindow, ErrorResult& aError) {
+    nsIBrowserDOMWindow153* aBrowserWindow, ErrorResult& aError) {
   FORWARD_TO_OUTER_OR_THROW(SetBrowserDOMWindowOuter, (aBrowserWindow),
                             aError, );
 }

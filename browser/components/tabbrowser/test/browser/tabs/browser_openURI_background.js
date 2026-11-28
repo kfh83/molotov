@@ -15,11 +15,11 @@ add_task(async function () {
   ];
 
   for (const [flag, isBackground] of tests) {
-    window.browserDOMWindow.openURI(
+    window.browserDOMWindow.openURI153(
       makeURI("about:blank"),
       null,
-      Ci.nsIBrowserDOMWindow[flag],
-      Ci.nsIBrowserDOMWindow.OPEN_NEW,
+      Ci.nsIBrowserDOMWindow153[flag],
+      Ci.nsIBrowserDOMWindow153.OPEN_NEW,
       Services.scriptSecurityManager.getSystemPrincipal()
     );
 

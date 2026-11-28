@@ -104,7 +104,7 @@ class Worker extends PureComponent {
   }
 
   isActive() {
-    return this.props.worker.state === Ci.nsIServiceWorkerInfo.STATE_ACTIVATED;
+    return this.props.worker.state === Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED;
   }
 
   getLocalizedStatus() {
@@ -122,13 +122,13 @@ class Worker extends PureComponent {
     const { state } = this.props.worker;
 
     switch (state) {
-      case Ci.nsIServiceWorkerInfo.STATE_PARSED:
-      case Ci.nsIServiceWorkerInfo.STATE_INSTALLING:
+      case Ci.nsIServiceWorkerInfo153.STATE_PARSED:
+      case Ci.nsIServiceWorkerInfo153.STATE_INSTALLING:
         return "worker__status--installing";
-      case Ci.nsIServiceWorkerInfo.STATE_INSTALLED:
-      case Ci.nsIServiceWorkerInfo.STATE_ACTIVATING:
+      case Ci.nsIServiceWorkerInfo153.STATE_INSTALLED:
+      case Ci.nsIServiceWorkerInfo153.STATE_ACTIVATING:
         return "worker__status--waiting";
-      case Ci.nsIServiceWorkerInfo.STATE_ACTIVATED:
+      case Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED:
         return "worker__status--active";
     }
 

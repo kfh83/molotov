@@ -125,7 +125,7 @@ void nsCaret::Terminate() {
   mCaretPosition = {};
 }
 
-NS_IMPL_ISUPPORTS(nsCaret, nsISelectionListener)
+NS_IMPL_ISUPPORTS(nsCaret, nsISelectionListener153)
 
 Selection* nsCaret::GetSelection() { return mDomSelectionWeak; }
 

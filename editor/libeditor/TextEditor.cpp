@@ -164,7 +164,7 @@ nsresult TextEditor::CollapseSelectionToEndOfTextNode() {
 }
 
 nsresult TextEditor::Init(Document& aDocument, Element& aAnonymousDivElement,
-                          nsISelectionController& aSelectionController,
+                          nsISelectionController153& aSelectionController,
                           uint32_t aFlags,
                           UniquePtr<PasswordMaskData>&& aPasswordMaskData) {
   MOZ_ASSERT(!mInitSucceeded,

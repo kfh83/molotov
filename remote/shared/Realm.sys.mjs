@@ -397,9 +397,9 @@ export class WindowRealm extends Realm {
     const { column, line } = stack;
 
     const scriptErrorClass = Cc["@mozilla.org/scripterror;1"];
-    const scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError);
+    const scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError153);
 
-    scriptError.initWithWindowID(
+    scriptError.initWithWindowID153(
       message,
       this.#window.document.baseURI,
       line,

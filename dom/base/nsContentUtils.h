@@ -1557,7 +1557,7 @@ class nsContentUtils {
   /**
    * Return the content policy service
    */
-  static nsIContentPolicy* GetContentPolicy();
+  static nsIContentPolicy153* GetContentPolicy();
 
   /**
    * Map internal content policy types to external ones.
@@ -3790,7 +3790,7 @@ class nsContentUtils {
   static nsIStringBundleService* sStringBundleService;
   class nsContentUtilsReporter;
 
-  static nsIContentPolicy* sContentPolicyService;
+  static nsIContentPolicy153* sContentPolicyService;
   static bool sTriedToGetContentPolicy;
 
   static mozilla::StaticRefPtr<nsIBidiKeyboard> sBidiKeyboard;
@@ -3846,17 +3846,17 @@ nsContentUtils::InternalContentPolicyTypeToExternal(nsContentPolicyType aType) {
   switch (aType) {
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT:
     case nsIContentPolicy::TYPE_INTERNAL_SCRIPT_PRELOAD:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE:
-    case nsIContentPolicy::TYPE_INTERNAL_MODULE_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_MODULE_PRELOAD:
     case nsIContentPolicy::TYPE_INTERNAL_WORKER:
     case nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER:
     case nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
-    case nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE:
-    case nsIContentPolicy::TYPE_INTERNAL_AUDIOWORKLET:
-    case nsIContentPolicy::TYPE_INTERNAL_PAINTWORKLET:
-    case nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
-    case nsIContentPolicy::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_IMPORT_SCRIPTS:
+    case nsIContentPolicy153::TYPE_INTERNAL_WORKER_STATIC_MODULE:
+    case nsIContentPolicy153::TYPE_INTERNAL_AUDIOWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_PAINTWORKLET:
+    case nsIContentPolicy153::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT:
+    case nsIContentPolicy153::TYPE_INTERNAL_FRAME_MESSAGEMANAGER_SCRIPT:
       return ExtContentPolicy::TYPE_SCRIPT;
 
     case nsIContentPolicy::TYPE_INTERNAL_EMBED:
@@ -3872,38 +3872,38 @@ nsContentUtils::InternalContentPolicyTypeToExternal(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_INTERNAL_TRACK:
       return ExtContentPolicy::TYPE_MEDIA;
 
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
-    case nsIContentPolicy::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_ASYNC:
+    case nsIContentPolicy153::TYPE_INTERNAL_XMLHTTPREQUEST_SYNC:
     case nsIContentPolicy::TYPE_INTERNAL_EVENTSOURCE:
       return ExtContentPolicy::TYPE_XMLHTTPREQUEST;
 
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_PRELOAD:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON:
-    case nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION:
+    case nsIContentPolicy153::TYPE_INTERNAL_IMAGE_NOTIFICATION:
       return ExtContentPolicy::TYPE_IMAGE;
 
     case nsIContentPolicy::TYPE_INTERNAL_STYLESHEET:
     case nsIContentPolicy::TYPE_INTERNAL_STYLESHEET_PRELOAD:
       return ExtContentPolicy::TYPE_STYLESHEET;
 
-    case nsIContentPolicy::TYPE_INTERNAL_DTD:
-    case nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
+    case nsIContentPolicy153::TYPE_INTERNAL_DTD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
       return ExtContentPolicy::TYPE_DTD;
 
-    case nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD:
       return ExtContentPolicy::TYPE_FONT;
 
-    case nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD:
       return ExtContentPolicy::TYPE_FETCH;
 
-    case nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE:
+    case nsIContentPolicy153::TYPE_INTERNAL_EXTERNAL_RESOURCE:
       return ExtContentPolicy::TYPE_OTHER;
 
-    case nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_JSON_PRELOAD:
       return ExtContentPolicy::TYPE_JSON;
 
-    case nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD:
+    case nsIContentPolicy153::TYPE_INTERNAL_TEXT_PRELOAD:
       return ExtContentPolicy::TYPE_TEXT;
 
     case nsIContentPolicy::TYPE_INVALID:
@@ -3926,14 +3926,14 @@ nsContentUtils::InternalContentPolicyTypeToExternal(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_FETCH:
     case nsIContentPolicy::TYPE_IMAGESET:
     case nsIContentPolicy::TYPE_WEB_MANIFEST:
-    case nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD:
-    case nsIContentPolicy::TYPE_SPECULATIVE:
-    case nsIContentPolicy::TYPE_UA_FONT:
-    case nsIContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA:
-    case nsIContentPolicy::TYPE_WEB_IDENTITY:
-    case nsIContentPolicy::TYPE_WEB_TRANSPORT:
-    case nsIContentPolicy::TYPE_JSON:
-    case nsIContentPolicy::TYPE_TEXT:
+    case nsIContentPolicy153::TYPE_SAVEAS_DOWNLOAD:
+    case nsIContentPolicy153::TYPE_SPECULATIVE:
+    case nsIContentPolicy153::TYPE_UA_FONT:
+    case nsIContentPolicy153::TYPE_PROXIED_WEBRTC_MEDIA:
+    case nsIContentPolicy153::TYPE_WEB_IDENTITY:
+    case nsIContentPolicy153::TYPE_WEB_TRANSPORT:
+    case nsIContentPolicy153::TYPE_JSON:
+    case nsIContentPolicy153::TYPE_TEXT:
       // NOTE: When adding something here make sure the enumerator is defined!
       return static_cast<ExtContentPolicyType>(aType);
 

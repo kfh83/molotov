@@ -139,7 +139,7 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP PostMessageEvent::Run() {
           errorText, PropertiesFile::DOM_PROPERTIES,
           "TargetPrincipalDoesNotMatch", providedOrigin, targetOrigin);
 
-      nsCOMPtr<nsIScriptError> errorObject =
+      nsCOMPtr<nsIScriptError153> errorObject =
           do_CreateInstance(NS_SCRIPTERROR_CONTRACTID, &rv);
       NS_ENSURE_SUCCESS(rv, rv);
 

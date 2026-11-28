@@ -3997,7 +3997,8 @@ nsresult HttpBaseChannel::AddSecurityMessage(
       NS_ConvertUTF16toUTF8(aMessageTag).get(), errorText);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIScriptError> error(do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
+  nsCOMPtr<nsIScriptError153> error(
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID));
   error->InitWithSourceURI(errorText, mURI, 0, 0, nsIScriptError::warningFlag,
                            NS_ConvertUTF16toUTF8(aMessageCategory),
                            innerWindowID);

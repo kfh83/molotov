@@ -76,7 +76,7 @@ class Registration extends PureComponent {
   isActive() {
     const { workers } = this.props.registration;
     return workers.some(
-      x => x.state === Ci.nsIServiceWorkerInfo.STATE_ACTIVATED
+      x => x.state === Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED
     );
   }
 

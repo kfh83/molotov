@@ -568,7 +568,7 @@ const SimpleTest = window.opener.SimpleTest;
 // each paint.
 function getAsyncScrollOffsets(aPaintsToIgnore) {
   var offsets = [];
-  var compositorTestData = SpecialPowers.getDOMWindowUtils(window).getCompositorAPZTestData();
+  var compositorTestData = SpecialPowers.getDOMWindowUtils(window).getCompositorAPZTestData153();
   var buckets = compositorTestData.paints.slice(aPaintsToIgnore);
   ok(buckets.length >= 3, "Expected at least three paints in the compositor test data");
   var childIsLayerized = false;
@@ -599,7 +599,7 @@ async function test() {
   // The APZ test data accumulates whenever a test turns it on. We just want
   // the data for this test, so we check how many frames are already recorded
   // and discard those later.
-  var framesToSkip = SpecialPowers.getDOMWindowUtils(window).getCompositorAPZTestData().paints.length;
+  var framesToSkip = SpecialPowers.getDOMWindowUtils(window).getCompositorAPZTestData153().paints.length;
 
   var elm = document.getElementsByClassName("inner")[0];
   // Set a zero-margin displayport to ensure that the element is async-scrollable

@@ -283,14 +283,14 @@ function getFilePath(file) {
 
 function* assertEventuallyHasFileInfo(name, id) {
   yield* assertEventuallyWithGC(
-    () => utils.getFileReferences(name, id),
+    () => utils.getFileReferences153(name, id),
     `Expect existing DatabaseFileInfo for ${name}/${id}`
   );
 }
 
 function* assertEventuallyHasNoFileInfo(name, id) {
   yield* assertEventuallyWithGC(
-    () => !utils.getFileReferences(name, id),
+    () => !utils.getFileReferences153(name, id),
     `Expect no existing DatabaseFileInfo for ${name}/${id}`
   );
 }
@@ -298,14 +298,14 @@ function* assertEventuallyHasNoFileInfo(name, id) {
 function* assertEventuallyFileRefCount(name, id, expectedCount) {
   yield* assertEventuallyWithGC(() => {
     let count = {};
-    utils.getFileReferences(name, id, count);
+    utils.getFileReferences153(name, id, count);
     return count.value == expectedCount;
   }, `Expect ${expectedCount} existing references for ${name}/${id}`);
 }
 
 function getFileDBRefCount(name, id) {
   let count = {};
-  utils.getFileReferences(name, id, {}, count);
+  utils.getFileReferences153(name, id, {}, count);
   return count.value;
 }
 

@@ -19,12 +19,13 @@
 
 #include "nsIContentPolicy.h"
 
-class nsDataDocumentContentPolicy final : public nsIContentPolicy {
+class nsDataDocumentContentPolicy final : public nsIContentPolicy, public nsIContentPolicy153 {
   ~nsDataDocumentContentPolicy() = default;
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTENTPOLICY
+  NS_DECL_NSICONTENTPOLICY153
 
   nsDataDocumentContentPolicy() = default;
 };

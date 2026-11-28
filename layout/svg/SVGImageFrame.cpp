@@ -75,7 +75,7 @@ NS_IMPL_FRAMEARENA_HELPERS(SVGImageFrame)
 SVGImageFrame::~SVGImageFrame() {
   // set the frame to null so we don't send messages to a dead object.
   if (mListener) {
-    nsCOMPtr<nsIImageLoadingContent> imageLoader =
+    nsCOMPtr<nsIImageLoadingContent153> imageLoader =
         do_QueryInterface(GetContent());
     if (imageLoader) {
       imageLoader->RemoveNativeObserver(mListener);
@@ -106,7 +106,7 @@ void SVGImageFrame::Init(nsIContent* aContent, nsContainerFrame* aParent,
   }
 
   mListener = new SVGImageListener(this);
-  nsCOMPtr<nsIImageLoadingContent> imageLoader =
+  nsCOMPtr<nsIImageLoadingContent153> imageLoader =
       do_QueryInterface(GetContent());
   if (!imageLoader) {
     MOZ_CRASH("Why is this not an image loading content?");

@@ -11,7 +11,7 @@
 #include "nsString.h"
 #include "nsTHashMap.h"
 
-class nsCommandParams : public nsICommandParams {
+class nsCommandParams : public nsICommandParams, public nsICommandParams153 {
   using ErrorResult = mozilla::ErrorResult;
   using IgnoredErrorResult = mozilla::IgnoredErrorResult;
 
@@ -19,7 +19,22 @@ class nsCommandParams : public nsICommandParams {
   nsCommandParams();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICOMMANDPARAMS
+  NS_DECL_NSICOMMANDPARAMS153
+
+  // nsICommandParams (52): the C-string accessors use raw strings; every other
+  // member shares the 153 signature.
+  NS_IMETHOD GetCStringValue(const char* aName, char** _retval) override;
+  NS_IMETHOD SetCStringValue(const char* aName, const char* aValue) override;
+
+  // nsICommandParams (52) is scriptable without builtinclass, so a pointer to
+  // it may be a script object; only the native class answers the 153 twin.
+  static nsCommandParams* FromInterface(nsICommandParams* aParams) {
+    if (!aParams) {
+      return nullptr;
+    }
+    nsCOMPtr<nsICommandParams153> params = do_QueryInterface(aParams);
+    return params ? params->AsCommandParams() : nullptr;
+  }
 
   bool GetBool(const char* aName, ErrorResult& aRv) const;
   inline bool GetBool(const char* aName) const {
@@ -73,11 +88,11 @@ class nsCommandParams : public nsICommandParams {
   nsTHashMap<nsCString, EntryVariant> mValuesHash;
 };
 
-nsCommandParams* nsICommandParams::AsCommandParams() {
+nsCommandParams* nsICommandParams153::AsCommandParams() {
   return static_cast<nsCommandParams*>(this);
 }
 
-const nsCommandParams* nsICommandParams::AsCommandParams() const {
+const nsCommandParams* nsICommandParams153::AsCommandParams() const {
   return static_cast<const nsCommandParams*>(this);
 }
 

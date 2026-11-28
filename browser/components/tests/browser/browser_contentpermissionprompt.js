@@ -26,7 +26,10 @@ function MockContentPermissionType(type) {
 }
 
 MockContentPermissionType.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIContentPermissionType"]),
+  QueryInterface: ChromeUtils.generateQI([
+      "nsIContentPermissionType",
+      "nsIContentPermissionType153",
+    ]),
   // We expose the wrappedJSObject so that we can be sure
   // in some of our tests that we're passing the right
   // nsIContentPermissionType around.
@@ -49,7 +52,10 @@ function MockContentPermissionRequest(typesArray) {
 }
 
 MockContentPermissionRequest.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIContentPermissionRequest"]),
+  QueryInterface: ChromeUtils.generateQI([
+      "nsIContentPermissionRequest",
+      "nsIContentPermissionRequest153",
+    ]),
   // We expose the wrappedJSObject so that we can be sure
   // in some of our tests that we're passing the right
   // nsIContentPermissionRequest around.

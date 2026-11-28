@@ -9,7 +9,9 @@
 #include "mozilla/dom/PContentPermissionRequestChild.h"
 #include "mozilla/dom/ipc/IdType.h"
 #include "nsIContentPermissionPrompt.h"
+#include "nsIDOMEventListener.h"
 #include "nsIMutableArray.h"
+#include "nsIWeakReferenceUtils.h"
 #include "nsTArray.h"
 
 // Microsoft's API Name hackery sucks
@@ -17,6 +19,7 @@
 // https://bugzilla.mozilla.org/show_bug.cgi?id=932421#c3 for why.
 #undef LoadImage
 
+class nsIDOMElement;
 class nsPIDOMWindowInner;
 class nsContentPermissionRequestProxy;
 
@@ -27,10 +30,14 @@ class PermissionRequest;
 class ContentPermissionRequestParent;
 class PContentPermissionRequestParent;
 
-class ContentPermissionType : public nsIContentPermissionType {
+class ContentPermissionType : public nsIContentPermissionType,
+                              public nsIContentPermissionType153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICONTENTPERMISSIONTYPE
+  // nsIContentPermissionType153's type and options serve both twins.
+  NS_DECL_NSICONTENTPERMISSIONTYPE153
+  // nsIContentPermissionType (Firefox 52)
+  NS_IMETHOD GetAccess(nsACString& aAccess) override;
 
   ContentPermissionType(const nsACString& aType,
                         const nsTArray<nsString>& aOptions);
@@ -71,7 +78,7 @@ class nsContentPermissionUtils {
       PContentPermissionRequestParent* aActor,
       nsTArray<PermissionRequest>&& aRequests);
 
-  static nsresult AskPermission(nsIContentPermissionRequest* aRequest,
+  static nsresult AskPermission(nsIContentPermissionRequest153* aRequest,
                                 nsPIDOMWindowInner* aWindow);
 
   static nsTArray<PContentPermissionRequestParent*>
@@ -92,10 +99,52 @@ nsresult TranslateChoices(
     const nsTArray<PermissionRequest>& aPermissionRequests,
     nsTArray<PermissionChoice>& aTranslatedChoices);
 
-class ContentPermissionRequestBase : public nsIContentPermissionRequest {
+// Firefox 52's requester: reports the visibility of the requesting window
+// and notifies a callback when it changes.
+class VisibilityChangeListener final : public nsIDOMEventListener153 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIDOMEVENTLISTENER153
+
+  explicit VisibilityChangeListener(nsPIDOMWindowInner* aWindow);
+
+  void RemoveListener();
+  void SetCallback(nsIContentPermissionRequestCallback* aCallback);
+  already_AddRefed<nsIContentPermissionRequestCallback> GetCallback();
+
+ private:
+  virtual ~VisibilityChangeListener() = default;
+
+  nsWeakPtr mWindow;
+  nsCOMPtr<nsIContentPermissionRequestCallback> mCallback;
+};
+
+class nsContentPermissionRequester final
+    : public nsIContentPermissionRequester {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSICONTENTPERMISSIONREQUESTER
+
+  explicit nsContentPermissionRequester(nsPIDOMWindowInner* aWindow);
+
+ private:
+  virtual ~nsContentPermissionRequester();
+
+  nsWeakPtr mWindow;
+  RefPtr<VisibilityChangeListener> mListener;
+};
+
+class ContentPermissionRequestBase : public nsIContentPermissionRequest,
+                                     public nsIContentPermissionRequest153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_CLASS(ContentPermissionRequestBase)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(ContentPermissionRequestBase,
+                                           nsIContentPermissionRequest153)
+
+  // nsIContentPermissionRequest (Firefox 52); the other members are shared
+  // with the 153 twin.
+  NS_IMETHOD GetElement(nsIDOMElement** aElement) override;
+  NS_IMETHOD GetRequester(nsIContentPermissionRequester** aRequester) override;
 
   NS_IMETHOD GetTypes(nsIArray** aTypes) override;
   NS_IMETHOD GetPrincipal(nsIPrincipal** aPrincipal) override;
@@ -147,6 +196,7 @@ class ContentPermissionRequestBase : public nsIContentPermissionRequest {
   nsCOMPtr<nsIPrincipal> mTopLevelPrincipal;
   nsCOMPtr<nsPIDOMWindowInner> mWindow;
   RefPtr<PermissionDelegateHandler> mPermissionHandler;
+  nsCOMPtr<nsIContentPermissionRequester> mRequester;
 
   // The prefix of a pref which allows tests to bypass showing the prompt.
   // Tests will have to set both of
@@ -169,10 +219,14 @@ class ContentPermissionRequestBase : public nsIContentPermissionRequest {
 
 using mozilla::dom::ContentPermissionRequestParent;
 
-class nsContentPermissionRequestProxy : public nsIContentPermissionRequest {
+class nsContentPermissionRequestProxy : public nsIContentPermissionRequest,
+                                        public nsIContentPermissionRequest153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICONTENTPERMISSIONREQUEST
+  NS_DECL_NSICONTENTPERMISSIONREQUEST153
+  // nsIContentPermissionRequest (Firefox 52)
+  NS_IMETHOD GetElement(nsIDOMElement** aElement) override;
+  NS_IMETHOD GetRequester(nsIContentPermissionRequester** aRequester) override;
 
   explicit nsContentPermissionRequestProxy(
       ContentPermissionRequestParent* parent);
@@ -188,6 +242,7 @@ class nsContentPermissionRequestProxy : public nsIContentPermissionRequest {
   // this proxy.
   ContentPermissionRequestParent* mParent;
   nsTArray<mozilla::dom::PermissionRequest> mPermissionRequests;
+  nsCOMPtr<nsIContentPermissionRequester> mRequester;
 };
 
 /**
@@ -199,7 +254,7 @@ class RemotePermissionRequest final
  public:
   NS_INLINE_DECL_REFCOUNTING(RemotePermissionRequest)
 
-  RemotePermissionRequest(nsIContentPermissionRequest* aRequest,
+  RemotePermissionRequest(nsIContentPermissionRequest153* aRequest,
                           nsPIDOMWindowInner* aWindow);
 
   // It will be called when prompt dismissed.  MOZ_CAN_RUN_SCRIPT_BOUNDARY
@@ -230,7 +285,7 @@ class RemotePermissionRequest final
   MOZ_CAN_RUN_SCRIPT
   void DoCancel();
 
-  nsCOMPtr<nsIContentPermissionRequest> mRequest;
+  nsCOMPtr<nsIContentPermissionRequest153> mRequest;
   nsCOMPtr<nsPIDOMWindowInner> mWindow;
   bool mIPCOpen;
   bool mDestroyed;

@@ -31,7 +31,7 @@
 
 namespace mozilla::dom {
 
-NS_IMPL_ISUPPORTS(MenuBarListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(MenuBarListener, nsIDOMEventListener153)
 
 MenuBarListener::MenuBarListener(XULMenuBarElement& aElement)
     : mMenuBar(&aElement),

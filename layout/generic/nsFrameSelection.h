@@ -747,6 +747,17 @@ class nsFrameSelection final {
   MOZ_CAN_RUN_SCRIPT nsresult ParagraphMove(bool aForward, bool aExtend);
 
   /**
+   * Firefox 52 nsISelectionController helpers.  CharacterExtendForDelete and
+   * CharacterExtendForBackspace extend the selection one character cell
+   * forward / backward; WordExtendForDelete one word; SelectAll selects all
+   * children of the limiter (or the document root element).
+   */
+  MOZ_CAN_RUN_SCRIPT nsresult CharacterExtendForDelete();
+  MOZ_CAN_RUN_SCRIPT nsresult CharacterExtendForBackspace();
+  MOZ_CAN_RUN_SCRIPT nsresult WordExtendForDelete(bool aForward);
+  MOZ_CAN_RUN_SCRIPT nsresult SelectAll();
+
+  /**
    * CreateRangeExtendedToNextGraphemeClusterBoundary() returns range which is
    * extended from normal selection range to start of next grapheme cluster
    * boundary.

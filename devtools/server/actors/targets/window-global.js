@@ -1050,8 +1050,8 @@ class WindowGlobalTargetActor extends BaseTargetActor {
   logInPage(request) {
     const { text, category, flags } = request;
     const scriptErrorClass = Cc["@mozilla.org/scripterror;1"];
-    const scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError);
-    scriptError.initWithWindowID(
+    const scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError153);
+    scriptError.initWithWindowID153(
       text,
       null,
       0,

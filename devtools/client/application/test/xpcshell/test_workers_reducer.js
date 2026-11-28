@@ -50,14 +50,14 @@ add_task(async function () {
       workers: [
         {
           id: "w1",
-          state: Ci.nsIServiceWorkerInfo.STATE_ACTIVATED,
+          state: Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED,
           url: "https://example.com/w1.js",
           workerDescriptorFront: { foo: "bar" },
           stateText: "activated",
         },
         {
           id: "w2",
-          state: Ci.nsIServiceWorkerInfo.STATE_INSTALLED,
+          state: Ci.nsIServiceWorkerInfo153.STATE_INSTALLED,
           url: "https://example.com/w2.js",
           workerDescriptorFront: undefined,
           stateText: "installed",
@@ -78,7 +78,7 @@ add_task(async function () {
           url: "https://example.com/w1.js",
           workerDescriptorFront: rawData[0].workers[0].workerDescriptorFront,
           registrationFront: rawData[0].registration,
-          state: Ci.nsIServiceWorkerInfo.STATE_ACTIVATED,
+          state: Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED,
           stateText: "activated",
         },
         {
@@ -86,7 +86,7 @@ add_task(async function () {
           url: "https://example.com/w2.js",
           workerDescriptorFront: undefined,
           registrationFront: rawData[0].registration,
-          state: Ci.nsIServiceWorkerInfo.STATE_INSTALLED,
+          state: Ci.nsIServiceWorkerInfo153.STATE_INSTALLED,
           stateText: "installed",
         },
       ],

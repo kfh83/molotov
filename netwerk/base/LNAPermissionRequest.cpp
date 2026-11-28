@@ -221,7 +221,7 @@ nsresult LNAPermissionRequest::RequestPermission() {
   // long after the page that created the notification is gone, so there is no
   // context to prompt in either.
   bool isNotificationIcon = mLoadInfo->InternalContentPolicyType() ==
-                            nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION;
+                            nsIContentPolicy153::TYPE_INTERNAL_IMAGE_NOTIFICATION;
   Maybe<dom::ClientInfo> clientInfo = mLoadInfo->GetClientInfo();
   if (isNotificationIcon ||
       (clientInfo.isSome() &&

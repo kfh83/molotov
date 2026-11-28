@@ -11,12 +11,12 @@
 
 const State = {
   BYTECHECK: -1,
-  PARSED: Ci.nsIServiceWorkerInfo.STATE_PARSED,
-  INSTALLING: Ci.nsIServiceWorkerInfo.STATE_INSTALLING,
-  INSTALLED: Ci.nsIServiceWorkerInfo.STATE_INSTALLED,
-  ACTIVATING: Ci.nsIServiceWorkerInfo.STATE_ACTIVATING,
-  ACTIVATED: Ci.nsIServiceWorkerInfo.STATE_ACTIVATED,
-  REDUNDANT: Ci.nsIServiceWorkerInfo.STATE_REDUNDANT
+  PARSED: Ci.nsIServiceWorkerInfo153.STATE_PARSED,
+  INSTALLING: Ci.nsIServiceWorkerInfo153.STATE_INSTALLING,
+  INSTALLED: Ci.nsIServiceWorkerInfo153.STATE_INSTALLED,
+  ACTIVATING: Ci.nsIServiceWorkerInfo153.STATE_ACTIVATING,
+  ACTIVATED: Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED,
+  REDUNDANT: Ci.nsIServiceWorkerInfo153.STATE_REDUNDANT
 };
 let swm = Cc["@mozilla.org/serviceworkers/manager;1"].
           getService(Ci.nsIServiceWorkerManager);
@@ -141,8 +141,8 @@ function verifyServiceWorkTime(aSWRInfo, resolve) {
 
   ok(!!swInfo);
 
-  is(expectedResult.state, swInfo.state,
-     "The service worker's state should be " + swInfo.state + ", but got " +
+  is(expectedResult.state, swInfo.state153,
+     "The service worker's state should be " + swInfo.state153 + ", but got " +
      expectedResult.state);
 
   is(expectedResult.installedTimeRecorded, !!swInfo.installedTime,

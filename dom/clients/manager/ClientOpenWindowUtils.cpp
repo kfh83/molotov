@@ -310,7 +310,7 @@ bool OpenWindow(const ClientOpenWindowArgsParsed& aArgsValidated,
     return false;
   }
 
-  nsCOMPtr<nsIBrowserDOMWindow> bwin =
+  nsCOMPtr<nsIBrowserDOMWindow153> bwin =
       nsGlobalWindowOuter::Cast(browserWindow)->GetBrowserDOMWindow();
 
   if (NS_WARN_IF(!bwin)) {
@@ -318,8 +318,8 @@ bool OpenWindow(const ClientOpenWindowArgsParsed& aArgsValidated,
     return false;
   }
   nsresult rv = bwin->CreateContentWindow(
-      nullptr, aOpenInfo, nsIBrowserDOMWindow::OPEN_DEFAULTWINDOW,
-      nsIBrowserDOMWindow::OPEN_NEW, aArgsValidated.principal,
+      nullptr, aOpenInfo, nsIBrowserDOMWindow153::OPEN_DEFAULTWINDOW,
+      nsIBrowserDOMWindow153::OPEN_NEW, aArgsValidated.principal,
       aArgsValidated.policyContainer, aBC);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     aRv.ThrowTypeError("Unable to open window");

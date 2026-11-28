@@ -146,7 +146,7 @@ add_task(async function test_object() {
         el.data = url;
         content.document.body.appendChild(el);
         await ContentTaskUtils.waitForCondition(
-          () => el.displayedType != Ci.nsIObjectLoadingContent.TYPE_LOADING,
+          () => el.displayedType != Ci.nsIObjectLoadingContent153.TYPE_LOADING,
           "Wait for the element to finish loading"
         );
         let type = el.displayedType;
@@ -157,8 +157,8 @@ add_task(async function test_object() {
     is(
       displayedType,
       blocked
-        ? Ci.nsIObjectLoadingContent.TYPE_FALLBACK
-        : Ci.nsIObjectLoadingContent.TYPE_DOCUMENT,
+        ? Ci.nsIObjectLoadingContent153.TYPE_FALLBACK
+        : Ci.nsIObjectLoadingContent153.TYPE_DOCUMENT,
       `<object> loading ${page} should ${blocked ? "" : "not "}be blocked`
     );
   }

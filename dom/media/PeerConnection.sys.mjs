@@ -26,8 +26,8 @@ const PC_COREQUEST_CID = Components.ID(
 
 function logWebRTCMsg(msg, file, line, flag, win) {
   let scriptErrorClass = Cc["@mozilla.org/scripterror;1"];
-  let scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError);
-  scriptError.initWithWindowID(
+  let scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError153);
+  scriptError.initWithWindowID153(
     `WebRTC: ${msg}`,
     file,
     line,

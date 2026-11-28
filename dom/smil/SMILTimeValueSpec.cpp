@@ -26,7 +26,7 @@ namespace mozilla {
 //----------------------------------------------------------------------
 // Nested class: EventListener
 
-NS_IMPL_ISUPPORTS(SMILTimeValueSpec::EventListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(SMILTimeValueSpec::EventListener, nsIDOMEventListener153)
 
 NS_IMETHODIMP
 SMILTimeValueSpec::EventListener::HandleEvent(Event* aEvent) {

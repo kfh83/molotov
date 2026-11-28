@@ -32,7 +32,7 @@ namespace dom {
 class InProcessBrowserChildMessageManager final
     : public ContentFrameMessageManager,
       public nsMessageManagerScriptExecutor,
-      public nsIInProcessContentFrameMessageManager,
+      public nsIInProcessContentFrameMessageManager153,
       public nsSupportsWeakReference,
       public mozilla::dom::ipc::MessageManagerCallback {
   using StructuredCloneData = mozilla::dom::ipc::StructuredCloneData;
@@ -61,9 +61,9 @@ class InProcessBrowserChildMessageManager final
   }
   virtual already_AddRefed<nsIEventTarget> GetTabEventTarget() override;
 
-  NS_FORWARD_SAFE_NSIMESSAGESENDER(mMessageManager)
-
-  NS_DECL_NSIINPROCESSCONTENTFRAMEMESSAGEMANAGER
+  // Firefox 52's message manager interfaces are answered by mMessageManager
+  // (see NS_INTERFACE_MAP_ENTRIES_MESSAGEMANAGER52).
+  NS_DECL_NSIINPROCESSCONTENTFRAMEMESSAGEMANAGER153
 
   void CacheFrameLoader(nsFrameLoader* aFrameLoader);
 

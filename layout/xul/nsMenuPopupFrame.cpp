@@ -481,7 +481,7 @@ void nsXULPopupShownEvent::CancelListener() {
 }
 
 NS_IMPL_ISUPPORTS_INHERITED(nsXULPopupShownEvent, Runnable,
-                            nsIDOMEventListener);
+                            nsIDOMEventListener153);
 
 void nsMenuPopupFrame::DidSetComputedStyle(ComputedStyle* aOldStyle) {
   nsBlockFrame::DidSetComputedStyle(aOldStyle);

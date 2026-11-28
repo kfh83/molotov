@@ -17,7 +17,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 export var ToolbarDropHandler = {
-  _canDropLink: aEvent => Services.droppedLinkHandler.canDropLink(aEvent, true),
+  _canDropLink: aEvent =>
+    Services.droppedLinkHandler.canDropLink153(aEvent, true),
 
   onDragOver(aEvent) {
     if (this._canDropLink(aEvent)) {
@@ -59,7 +60,7 @@ export var ToolbarDropHandler = {
 
   onDropHomeButtonObserver(aEvent) {
     // disallow setting home pages that inherit the principal
-    let links = Services.droppedLinkHandler.dropLinks(aEvent, true);
+    let links = Services.droppedLinkHandler.dropLinks153(aEvent, true);
     if (links.length) {
       let urls = [];
       for (let link of links) {
@@ -83,7 +84,7 @@ export var ToolbarDropHandler = {
 
   async onDropNewTabButtonObserver(aEvent) {
     const win = aEvent.target.documentGlobal;
-    let links = Services.droppedLinkHandler.dropLinks(aEvent);
+    let links = Services.droppedLinkHandler.dropLinks153(aEvent);
     if (
       links.length >=
       Services.prefs.getIntPref("browser.tabs.maxOpenBeforeWarn")
@@ -119,7 +120,7 @@ export var ToolbarDropHandler = {
 
   async onDropNewWindowButtonObserver(aEvent) {
     const win = aEvent.target.documentGlobal;
-    let links = Services.droppedLinkHandler.dropLinks(aEvent);
+    let links = Services.droppedLinkHandler.dropLinks153(aEvent);
     if (
       links.length >=
       Services.prefs.getIntPref("browser.tabs.maxOpenBeforeWarn")

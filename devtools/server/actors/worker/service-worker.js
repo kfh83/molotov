@@ -24,14 +24,14 @@ class ServiceWorkerActor extends Actor {
     // handlesFetchEvents is not available if the worker's main script is in the
     // evaluating state.
     const isEvaluating =
-      this._worker.state == Ci.nsIServiceWorkerInfo.STATE_PARSED;
+      this._worker.state153 == Ci.nsIServiceWorkerInfo153.STATE_PARSED;
     const fetch = isEvaluating ? undefined : this._worker.handlesFetchEvents;
 
     return {
       actor: this.actorID,
       url: this._worker.scriptSpec,
       origin: this._origin,
-      state: this._worker.state,
+      state: this._worker.state153,
       fetch,
       id: this._worker.id,
     };

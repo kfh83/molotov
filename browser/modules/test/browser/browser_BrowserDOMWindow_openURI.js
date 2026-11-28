@@ -30,11 +30,11 @@ add_task(async function test_popupWindowOpensNewTabsInParent() {
     });
 
     const win = await windowPromise;
-    const context = win.browserDOMWindow.openURI(
+    const context = win.browserDOMWindow.openURI153(
       Services.io.newURI(BASE_URL),
       null,
       0,
-      Ci.nsIBrowserDOMWindow.OPEN_NEWTAB,
+      Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB,
       Services.scriptSecurityManager.getSystemPrincipal()
     );
     is(
@@ -59,11 +59,11 @@ add_task(async function test_taskbarTabWindowOpensNewTabsInParent() {
   const { taskbarTab } = await TaskbarTabs.findOrCreateTaskbarTab(uri, 0);
   const win = await TaskbarTabs.openWindow(taskbarTab);
 
-  const context = win.browserDOMWindow.openURI(
+  const context = win.browserDOMWindow.openURI153(
     uri,
     null,
     0,
-    Ci.nsIBrowserDOMWindow.OPEN_NEWTAB,
+    Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB,
     Services.scriptSecurityManager.getSystemPrincipal()
   );
   is(

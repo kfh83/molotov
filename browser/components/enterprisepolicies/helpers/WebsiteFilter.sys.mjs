@@ -156,7 +156,7 @@ export let WebsiteFilter = {
     callback.onRedirectVerifyCallback(Cr.NS_OK);
   },
 
-  shouldLoad(contentLocation, loadInfo) {
+  shouldLoad153(contentLocation, loadInfo) {
     let contentType = loadInfo.externalContentPolicyType;
     let url = contentLocation.spec;
     if (contentLocation.scheme == "view-source") {
@@ -170,12 +170,12 @@ export let WebsiteFilter = {
       contentType == Ci.nsIContentPolicy.TYPE_OBJECT
     ) {
       if (!url || !this.isAllowed(url)) {
-        return Ci.nsIContentPolicy.REJECT_POLICY;
+        return Ci.nsIContentPolicy153.REJECT_POLICY;
       }
     }
     return Ci.nsIContentPolicy.ACCEPT;
   },
-  shouldProcess() {
+  shouldProcess153() {
     return Ci.nsIContentPolicy.ACCEPT;
   },
   observe(subject) {
@@ -210,7 +210,7 @@ export let WebsiteFilter = {
   contractID: "@mozilla-org/policy-engine-file-content-policy-service;1",
   classID: Components.ID("{c0bbb557-813e-4e25-809d-b46a531a258f}"),
   QueryInterface: ChromeUtils.generateQI([
-    "nsIContentPolicy",
+    "nsIContentPolicy153",
     "nsIChannelEventSink",
     "nsIObserver",
     "nsISupportsWeakReference",

@@ -2,7 +2,7 @@
    http://creativecommons.org/publicdomain/zero/1.0/ */
 
 const ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-  Ci.nsIConsoleAPIStorage
+  Ci.nsIConsoleAPIStorage153
 );
 
 const { WebExtensionPolicy } = Cu.getGlobalForObject(

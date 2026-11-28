@@ -32,14 +32,18 @@ using SerialChooserPromise =
 //
 // On user grant the request resolves its chooser promise with the picked
 // port; on cancel/error it rejects with a RequestPortReason.
-class SerialPermissionRequest final : public nsIContentPermissionRequest {
+class SerialPermissionRequest final : public nsIContentPermissionRequest,
+                                      public nsIContentPermissionRequest153 {
  public:
   SerialPermissionRequest(WindowGlobalParent* aWindowGlobalParent,
                           bool aAutoselect,
                           nsTArray<IPCSerialPortInfo>&& aPorts);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICONTENTPERMISSIONREQUEST
+  NS_DECL_NSICONTENTPERMISSIONREQUEST153
+  // nsIContentPermissionRequest (Firefox 52)
+  NS_IMETHOD GetElement(nsIDOMElement** aElement) override;
+  NS_IMETHOD GetRequester(nsIContentPermissionRequester** aRequester) override;
 
   // Begin the request: runs sitepermsaddon checks, then either auto-resolves
   // or invokes nsContentPermissionUtils::AskPermission to show the chooser.

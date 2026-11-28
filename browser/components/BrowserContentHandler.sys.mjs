@@ -530,7 +530,7 @@ nsBrowserContentHandler.prototype = {
         let { uri, principal } = resolveURIInternal(cmdLine, uriparam);
         handURIToExistingBrowser(
           uri,
-          Ci.nsIBrowserDOMWindow.OPEN_NEWTAB,
+          Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB,
           cmdLine,
           false,
           principal
@@ -617,7 +617,7 @@ nsBrowserContentHandler.prototype = {
         }
         handURIToExistingBrowser(
           resolvedInfo.uri,
-          Ci.nsIBrowserDOMWindow.OPEN_NEWTAB,
+          Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB,
           cmdLine,
           forcePrivate,
           resolvedInfo.principal
@@ -1193,7 +1193,7 @@ nsBrowserContentHandler.prototype = {
     request.QueryInterface(Ci.nsIChannel);
     handURIToExistingBrowser(
       request.URI,
-      Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW,
+      Ci.nsIBrowserDOMWindow153.OPEN_DEFAULTWINDOW,
       null,
       false,
       request.loadInfo.triggeringPrincipal
@@ -1278,11 +1278,11 @@ function handURIToExistingBrowser(
   }
 
   let openInWindow = ({ browserDOMWindow }) => {
-    browserDOMWindow.openURI(
+    browserDOMWindow.openURI153(
       uri,
       null,
       location,
-      Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+      Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL,
       triggeringPrincipal
     );
   };
@@ -1705,7 +1705,7 @@ nsDefaultCommandLineHandler.prototype = {
         try {
           handURIToExistingBrowser(
             urilist[0],
-            Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW,
+            Ci.nsIBrowserDOMWindow153.OPEN_DEFAULTWINDOW,
             cmdLine,
             false,
             principalList[0] ?? lazy.gSystemPrincipal

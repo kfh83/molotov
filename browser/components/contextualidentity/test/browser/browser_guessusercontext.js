@@ -99,11 +99,11 @@ add_task(async function test() {
 });
 
 async function openURIFromExternal(spec) {
-  let browsingContext = window.browserDOMWindow.openURI(
+  let browsingContext = window.browserDOMWindow.openURI153(
     makeURI(spec),
     null,
-    Ci.nsIBrowserDOMWindow.OPEN_NEWTAB,
-    Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+    Ci.nsIBrowserDOMWindow153.OPEN_NEWTAB,
+    Ci.nsIBrowserDOMWindow153.OPEN_EXTERNAL,
     Services.scriptSecurityManager.getSystemPrincipal()
   );
   await BrowserTestUtils.browserLoaded(browsingContext.embedderElement);

@@ -24,13 +24,13 @@ namespace extensions {
 class FrameTransitionData;
 
 class WebNavigationContent final : public nsIObserver,
-                                   public nsIDOMEventListener,
+                                   public nsIDOMEventListener153,
                                    public nsIWebProgressListener,
                                    public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIOBSERVER
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIWEBPROGRESSLISTENER
 
   static already_AddRefed<WebNavigationContent> GetSingleton();

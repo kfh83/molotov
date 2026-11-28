@@ -105,25 +105,25 @@ ScreenOrientation::~ScreenOrientation() {
 }
 
 class ScreenOrientation::FullscreenEventListener final
-    : public nsIDOMEventListener {
+    : public nsIDOMEventListener153 {
   ~FullscreenEventListener() = default;
 
  public:
   FullscreenEventListener() = default;
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 };
 
 class ScreenOrientation::VisibleEventListener final
-    : public nsIDOMEventListener {
+    : public nsIDOMEventListener153 {
   ~VisibleEventListener() = default;
 
  public:
   VisibleEventListener() = default;
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 };
 
 class ScreenOrientation::LockOrientationTask final : public nsIRunnable {
@@ -330,7 +330,7 @@ already_AddRefed<Promise> ScreenOrientation::Lock(
 }
 
 // Wait for document entered fullscreen.
-class FullscreenWaitListener final : public nsIDOMEventListener {
+class FullscreenWaitListener final : public nsIDOMEventListener153 {
  private:
   ~FullscreenWaitListener() = default;
 
@@ -433,7 +433,7 @@ class FullscreenWaitListener final : public nsIDOMEventListener {
   RefPtr<Document> mDocument;
 };
 
-NS_IMPL_ISUPPORTS(FullscreenWaitListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(FullscreenWaitListener, nsIDOMEventListener153)
 
 void ScreenOrientation::AbortInProcessOrientationPromises(
     BrowsingContext* aBrowsingContext) {
@@ -952,7 +952,7 @@ JSObject* ScreenOrientation::WrapObject(JSContext* aCx,
   return ScreenOrientation_Binding::Wrap(aCx, this, aGivenProto);
 }
 
-NS_IMPL_ISUPPORTS(ScreenOrientation::VisibleEventListener, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(ScreenOrientation::VisibleEventListener, nsIDOMEventListener153)
 
 NS_IMETHODIMP
 ScreenOrientation::VisibleEventListener::HandleEvent(Event* aEvent) {
@@ -993,7 +993,7 @@ ScreenOrientation::VisibleEventListener::HandleEvent(Event* aEvent) {
 }
 
 NS_IMPL_ISUPPORTS(ScreenOrientation::FullscreenEventListener,
-                  nsIDOMEventListener)
+                  nsIDOMEventListener153)
 
 NS_IMETHODIMP
 ScreenOrientation::FullscreenEventListener::HandleEvent(Event* aEvent) {

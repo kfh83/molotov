@@ -642,7 +642,7 @@ nsresult nsXPCWrappedJS::CheckForException(XPCCallContext& ccx,
       nsCOMPtr<nsIConsoleService> consoleService(
           do_GetService(XPC_CONSOLE_CONTRACTID));
       if (nullptr != consoleService) {
-        nsCOMPtr<nsIScriptError> scriptError =
+        nsCOMPtr<nsIScriptError153> scriptError =
             do_QueryInterface(xpc_exception->GetData());
 
         if (nullptr == scriptError) {

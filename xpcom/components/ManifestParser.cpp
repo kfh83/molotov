@@ -141,7 +141,8 @@ void LogMessageWithContext(FileLocation& aFile, uint32_t aLineNumber,
   nsCString file;
   aFile.GetURIString(file);
 
-  nsCOMPtr<nsIScriptError> error = do_CreateInstance(NS_SCRIPTERROR_CONTRACTID);
+  nsCOMPtr<nsIScriptError153> error =
+      do_CreateInstance(NS_SCRIPTERROR_CONTRACTID);
   if (!error) {
     // This can happen early in component registration. Fall back to a
     // generic console message.

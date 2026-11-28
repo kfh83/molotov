@@ -454,7 +454,7 @@ Result<bool, nsresult> nsXULElement::PerformAccesskey(bool aKeyCausesActivation,
       }
 
       if (elementToFocus) {
-        fm->SetFocus(elementToFocus, nsIFocusManager::FLAG_BYKEY);
+        fm->SetFocus(elementToFocus, nsIFocusManager153::FLAG_BYKEY);
 
         // Return true if the element became focused.
         nsPIDOMWindowOuter* window = OwnerDoc()->GetWindow();
@@ -971,7 +971,7 @@ nsresult nsXULElement::AddPopupListener(nsAtom* aName) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDOMEventListener> listener =
+  nsCOMPtr<nsIDOMEventListener153> listener =
       new nsXULPopupListener(this, isContext);
 
   // Add the popup as a listener on this element.

@@ -104,7 +104,7 @@ void EventTarget::AddEventListener(
 }
 
 nsresult EventTarget::AddEventListener(const nsAString& aType,
-                                       nsIDOMEventListener* aListener,
+                                       nsIDOMEventListener153* aListener,
                                        bool aUseCapture,
                                        const Nullable<bool>& aWantsUntrusted) {
   ErrorResult rv;
@@ -129,7 +129,7 @@ void EventTarget::RemoveEventListener(
 }
 
 void EventTarget::RemoveEventListener(const nsAString& aType,
-                                      nsIDOMEventListener* aListener,
+                                      nsIDOMEventListener153* aListener,
                                       bool aUseCapture) {
   EventListenerManager* elm = GetExistingListenerManager();
   if (elm) {
@@ -138,7 +138,7 @@ void EventTarget::RemoveEventListener(const nsAString& aType,
 }
 
 nsresult EventTarget::AddSystemEventListener(
-    const nsAString& aType, nsIDOMEventListener* aListener, bool aUseCapture,
+    const nsAString& aType, nsIDOMEventListener153* aListener, bool aUseCapture,
     const Nullable<bool>& aWantsUntrusted) {
   ErrorResult rv;
   bool wantsUntrusted = ComputeWantsUntrusted(aWantsUntrusted, nullptr, rv);
@@ -158,7 +158,7 @@ nsresult EventTarget::AddSystemEventListener(
 }
 
 void EventTarget::RemoveSystemEventListener(const nsAString& aType,
-                                            nsIDOMEventListener* aListener,
+                                            nsIDOMEventListener153* aListener,
                                             bool aUseCapture) {
   EventListenerManager* elm = GetExistingListenerManager();
   if (elm) {

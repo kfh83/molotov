@@ -119,6 +119,7 @@ class ETPPermissionObserver final : public nsIObserver {
  * }
  */
 class ServiceWorkerManager final : public nsIServiceWorkerManager,
+                                   public nsIServiceWorkerManager153,
                                    public nsIObserver {
   friend class GetRegistrationsRunnable;
   friend class GetRegistrationRunnable;
@@ -132,8 +133,58 @@ class ServiceWorkerManager final : public nsIServiceWorkerManager,
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISERVICEWORKERMANAGER
+  NS_DECL_NSISERVICEWORKERMANAGER153
   NS_DECL_NSIOBSERVER
+
+  // nsIServiceWorkerManager (52) members the 153 twin lacks; the shared ones
+  // (unregister, getRegistrationByPrincipal, getScopeForUrl,
+  // getAllRegistrations, propagateUnregister, addListener, removeListener)
+  // serve both vtables.
+  NS_IMETHOD Register(mozIDOMWindow* aWindow, nsIURI* aScope,
+                      nsIURI* aScriptURI, nsISupports** _retval) override;
+  NS_IMETHOD GetRegistrations(mozIDOMWindow* aWindow,
+                              nsISupports** _retval) override;
+  NS_IMETHOD GetRegistration(mozIDOMWindow* aWindow, const nsAString& aScope,
+                             nsISupports** _retval) override;
+  NS_IMETHOD GetReadyPromise(mozIDOMWindow* aWindow,
+                             nsISupports** _retval) override;
+  NS_IMETHOD RemoveReadyPromise(mozIDOMWindow* aWindow) override;
+  void MaybeStartControlling(nsIDocument* aDoc,
+                             const nsAString& aDocumentId) override;
+  void MaybeStopControlling(nsIDocument* aDoc) override;
+  NS_IMETHOD GetInstalling(nsPIDOMWindowInner* aWindow,
+                           const nsAString& aScope,
+                           nsISupports** _retval) override;
+  NS_IMETHOD GetWaiting(nsPIDOMWindowInner* aWindow, const nsAString& aScope,
+                        nsISupports** _retval) override;
+  NS_IMETHOD GetActive(nsPIDOMWindowInner* aWindow, const nsAString& aScope,
+                       nsISupports** _retval) override;
+  NS_IMETHOD GetDocumentController(nsPIDOMWindowInner* aWindow,
+                                   nsISupports** _retval) override;
+  NS_IMETHOD RemoveAndPropagate(const nsACString& aHost) override;
+  NS_IMETHOD PropagateSoftUpdate(JS::Handle<JS::Value> aOriginAttributes,
+                                 const nsAString& aScope,
+                                 JSContext* cx) override;
+  NS_IMETHOD SendNotificationClickEvent(
+      const nsACString& aOriginSuffix, const nsACString& aScope,
+      const nsAString& aID, const nsAString& aTitle, const nsAString& aDir,
+      const nsAString& aLang, const nsAString& aBody, const nsAString& aTag,
+      const nsAString& aIcon, const nsAString& aData,
+      const nsAString& aBehavior) override;
+  NS_IMETHOD SendNotificationCloseEvent(
+      const nsACString& aOriginSuffix, const nsACString& aScope,
+      const nsAString& aID, const nsAString& aTitle, const nsAString& aDir,
+      const nsAString& aLang, const nsAString& aBody, const nsAString& aTag,
+      const nsAString& aIcon, const nsAString& aData,
+      const nsAString& aBehavior) override;
+  NS_IMETHOD SendPushEvent(const nsACString& aOriginAttributes,
+                           const nsACString& aScope, uint32_t aDataLength,
+                           uint8_t* aDataBytes, uint8_t _argc) override;
+  NS_IMETHOD SendPushSubscriptionChangeEvent(
+      const nsACString& aOriginAttributes, const nsACString& aScope) override;
+  NS_IMETHOD ShouldReportToWindow(mozIDOMWindowProxy* aWindow,
+                                  const nsACString& aScope,
+                                  bool* _retval) override;
 
   // Determine the correct lifetime extension to use for a given client.  This
   // will work for ServiceWorker clients, but ideally you should have a

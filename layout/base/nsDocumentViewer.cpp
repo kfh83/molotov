@@ -151,13 +151,13 @@ class nsDocumentViewer;
 
 // a small delegate class used to avoid circular references
 
-class nsDocViewerSelectionListener final : public nsISelectionListener {
+class nsDocViewerSelectionListener final : public nsISelectionListener153 {
  public:
   // nsISupports interface...
   NS_DECL_ISUPPORTS
 
   // nsISelectionListerner interface
-  NS_DECL_NSISELECTIONLISTENER
+  NS_DECL_NSISELECTIONLISTENER153
 
   explicit nsDocViewerSelectionListener(nsDocumentViewer* aDocViewer)
       : mDocViewer(aDocViewer), mSelectionWasCollapsed(true) {}
@@ -2236,7 +2236,7 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsDocumentViewer::GetContentSize(
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsDocViewerSelectionListener, nsISelectionListener)
+NS_IMPL_ISUPPORTS(nsDocViewerSelectionListener, nsISelectionListener153)
 
 /*
  * GetPopupNode, GetPopupLinkNode and GetPopupImageNode are helpers

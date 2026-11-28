@@ -25,7 +25,7 @@
 static mozilla::LazyLogModule sApzZoomLog("apz.zoom");
 #define ZCC_LOG(...) MOZ_LOG(sApzZoomLog, LogLevel::Debug, (__VA_ARGS__))
 
-NS_IMPL_ISUPPORTS(ZoomConstraintsClient, nsIDOMEventListener, nsIObserver)
+NS_IMPL_ISUPPORTS(ZoomConstraintsClient, nsIDOMEventListener153, nsIObserver)
 
 #define DOM_META_ADDED u"DOMMetaAdded"_ns
 #define DOM_META_CHANGED u"DOMMetaChanged"_ns

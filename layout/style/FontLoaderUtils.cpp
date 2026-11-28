@@ -44,7 +44,7 @@ namespace mozilla {
                        CORSMode::CORS_NONE, aCorsMapping) |
                    nsILoadInfo153::SEC_ALLOW_CHROME;
 
-  aContentPolicyType = aIsPreload ? nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD
+  aContentPolicyType = aIsPreload ? nsIContentPolicy153::TYPE_INTERNAL_FONT_PRELOAD
                                   : nsIContentPolicy::TYPE_FONT;
 }
 

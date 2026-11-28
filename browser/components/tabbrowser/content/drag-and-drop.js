@@ -621,7 +621,7 @@
         // Pass true to disallow dropping javascript: or data: urls
         let links;
         try {
-          links = Services.droppedLinkHandler.dropLinks(event, true);
+          links = Services.droppedLinkHandler.dropLinks153(event, true);
         } catch (ex) {}
 
         if (!links || links.length === 0) {
@@ -2727,7 +2727,7 @@
         }
       }
 
-      if (Services.droppedLinkHandler.canDropLink(event, true)) {
+      if (Services.droppedLinkHandler.canDropLink153(event, true)) {
         return "link";
       }
       return "none";

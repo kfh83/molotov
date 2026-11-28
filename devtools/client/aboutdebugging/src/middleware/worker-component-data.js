@@ -29,7 +29,7 @@ const workerComponentDataMiddleware = () => next => action => {
 };
 
 function getServiceWorkerStatus(worker) {
-  const isActive = worker.state === Ci.nsIServiceWorkerInfo.STATE_ACTIVATED;
+  const isActive = worker.state === Ci.nsIServiceWorkerInfo153.STATE_ACTIVATED;
   const isRunning = !!worker.workerDescriptorFront;
 
   if (isActive && isRunning) {

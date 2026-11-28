@@ -2603,7 +2603,7 @@ DownloadCopySaver.prototype = {
         if (download.source.loadingPrincipal) {
           channel = lazy.NetUtil.newChannel({
             uri: download.source.url,
-            contentPolicyType: Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+            contentPolicyType: Ci.nsIContentPolicy153.TYPE_SAVEAS_DOWNLOAD,
             loadingPrincipal: download.source.loadingPrincipal,
             // triggeringPrincipal must be the system principal to prevent the
             // request from being mistaken as a third-party request.
@@ -2615,7 +2615,7 @@ DownloadCopySaver.prototype = {
         } else {
           channel = lazy.NetUtil.newChannel({
             uri: download.source.url,
-            contentPolicyType: Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+            contentPolicyType: Ci.nsIContentPolicy153.TYPE_SAVEAS_DOWNLOAD,
             loadUsingSystemPrincipal: true,
           });
         }

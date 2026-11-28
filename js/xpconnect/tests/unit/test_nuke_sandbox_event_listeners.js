@@ -81,7 +81,7 @@ add_task(async function() {
   await fromTestPromise;
   info("Got event from test");
 
-  let listeners = Services.els.getListenerInfoFor(window);
+  let listeners = Services.els.getListenerInfoFor153(window);
   ok(!listeners.some(info => info.type == "FromTest"),
      "No 'FromTest' listeners returned for nuked sandbox");
 

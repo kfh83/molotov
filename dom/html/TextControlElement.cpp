@@ -313,7 +313,7 @@ static bool SelectTextFieldOnFocus() {
 
 void TextControlElement::ScrollSelectionIntoViewAsync(
     ScrollAncestors aScrollAncestors) {
-  nsCOMPtr<nsISelectionController> selCon = GetSelectionController();
+  nsCOMPtr<nsISelectionController153> selCon = GetSelectionController();
   if (!selCon) {
     return;
   }
@@ -328,7 +328,7 @@ void TextControlElement::ScrollSelectionIntoViewAsync(
 }
 
 void TextControlElement::ShowSelection() {
-  nsISelectionController* selCon = GetSelectionController();
+  nsISelectionController153* selCon = GetSelectionController();
   if (!selCon) {
     return;
   }
@@ -412,13 +412,13 @@ void TextControlElement::WillFocus(const WidgetEvent& aFocusEvent) {
       SelectTextFieldOnFocus()) {
     uint32_t lastFocusMethod = fm->GetLastFocusMethod(OwnerDoc()->GetWindow());
     const bool shouldSelectAllOnFocus = [&] {
-      if (lastFocusMethod & nsIFocusManager::FLAG_BYMOVEFOCUS) {
+      if (lastFocusMethod & nsIFocusManager153::FLAG_BYMOVEFOCUS) {
         return true;
       }
-      if (lastFocusMethod & nsIFocusManager::FLAG_BYJS) {
+      if (lastFocusMethod & nsIFocusManager153::FLAG_BYJS) {
         return false;
       }
-      return bool(lastFocusMethod & nsIFocusManager::FLAG_BYKEY);
+      return bool(lastFocusMethod & nsIFocusManager153::FLAG_BYKEY);
     }();
     if (shouldSelectAllOnFocus) {
       SelectAll();

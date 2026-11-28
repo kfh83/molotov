@@ -30,7 +30,8 @@ class StructuredCloneData;
  * _GetNewestWorker(serviceWorkerRegistration)", we represent the description
  * by this class and spawn a ServiceWorker in the right global when required.
  */
-class ServiceWorkerInfo final : public nsIServiceWorkerInfo {
+class ServiceWorkerInfo final : public nsIServiceWorkerInfo,
+                                public nsIServiceWorkerInfo153 {
  private:
   nsCOMPtr<nsIPrincipal> mPrincipal;
   ServiceWorkerDescriptor mDescriptor;
@@ -77,7 +78,9 @@ class ServiceWorkerInfo final : public nsIServiceWorkerInfo {
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISERVICEWORKERINFO
+  NS_DECL_NSISERVICEWORKERINFO153
+  // nsIServiceWorkerInfo (52): every other member shares the 153 signature.
+  NS_IMETHOD GetState(uint16_t* aState) override;
 
   void PostMessage(ipc::StructuredCloneData* aData,
                    const PostMessageSource& aSource);
@@ -185,6 +188,11 @@ class ServiceWorkerInfo final : public nsIServiceWorkerInfo {
     mActivatedTime = aTime;
   }
 };
+
+// Both interface twins derive from nsISupports; the 52 one is canonical.
+inline nsISupports* ToSupports(ServiceWorkerInfo* aInfo) {
+  return static_cast<nsIServiceWorkerInfo*>(aInfo);
+}
 
 }  // namespace mozilla::dom
 

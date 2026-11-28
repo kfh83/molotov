@@ -56,7 +56,7 @@ export class GeckoViewPrompter {
         true,
         true
       );
-      winUtils.dispatchEventToChromeOnly(this._domWin, event);
+      winUtils.dispatchEventToChromeOnly153(this._domWin, event);
 
       if (aEntering) {
         winUtils.enterModalState();

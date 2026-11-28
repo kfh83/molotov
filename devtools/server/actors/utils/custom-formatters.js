@@ -355,10 +355,10 @@ exports.customFormatterBody = customFormatterBody;
  */
 function logCustomFormatterError(window, errorMsg, script) {
   const scriptErrorClass = Cc["@mozilla.org/scripterror;1"];
-  const scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError);
+  const scriptError = scriptErrorClass.createInstance(Ci.nsIScriptError153);
   const { url, startLine, startColumn } = script ?? {};
 
-  scriptError.initWithWindowID(
+  scriptError.initWithWindowID153(
     `Custom formatter failed: ${errorMsg}`,
     url,
     startLine,

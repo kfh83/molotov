@@ -82,7 +82,7 @@ const BrowserListener = {
     let { windowUtils } = content;
 
     for (let url of this.stylesheets) {
-      windowUtils.addSheet(
+      windowUtils.addSheet153(
         ExtensionCommon.stylesheetMap.get(url),
         windowUtils.AUTHOR_SHEET
       );

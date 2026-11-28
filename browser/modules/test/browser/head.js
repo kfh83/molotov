@@ -77,7 +77,10 @@ let typeInSearchField = async function (browser, text, fieldName) {
 function makeMockPermissionRequest(browser) {
   let type = {
     options: Cc["@mozilla.org/array;1"].createInstance(Ci.nsIArray),
-    QueryInterface: ChromeUtils.generateQI(["nsIContentPermissionType"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsIContentPermissionType",
+      "nsIContentPermissionType153",
+    ]),
   };
   let types = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
   types.appendElement(type, false);
@@ -99,13 +102,17 @@ function makeMockPermissionRequest(browser) {
     getDelegatePrincipal() {
       return principal;
     },
-    QueryInterface: ChromeUtils.generateQI(["nsIContentPermissionRequest"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsIContentPermissionRequest",
+      "nsIContentPermissionRequest153",
+    ]),
   };
 
   // In the e10s-case, nsIContentPermissionRequest will have
   // element defined. window is defined otherwise.
   if (browser.isRemoteBrowser) {
     result.element = browser;
+    result.element153 = browser;
   } else {
     result.window = browser.contentWindow;
   }

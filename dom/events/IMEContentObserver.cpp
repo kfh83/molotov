@@ -224,7 +224,7 @@ dom::Selection* IMEContentObserver::GetSelection() const {
       NS_WARN_IF(!mRootEditableNodeOrTextControlElement)) {
     return nullptr;
   }
-  nsCOMPtr<nsISelectionController> selCon;
+  nsCOMPtr<nsISelectionController153> selCon;
   if (mRootEditableNodeOrTextControlElement->IsElement()) {
     selCon = mEditorBase->GetSelectionController();
   } else {

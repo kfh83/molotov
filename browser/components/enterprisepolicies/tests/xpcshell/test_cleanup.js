@@ -27,7 +27,7 @@ async function checkMessages(expectedResult) {
   Services.console.registerListener(errorListener);
 
   const ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-    Ci.nsIConsoleAPIStorage
+    Ci.nsIConsoleAPIStorage153
   );
   ConsoleAPIStorage.addLogEventListener(
     errorListener.observe,

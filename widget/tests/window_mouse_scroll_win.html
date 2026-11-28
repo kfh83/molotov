@@ -1480,7 +1480,7 @@ function runNextTest(aTests, aIndex) {
         ((test.message == WM_MOUSEWHEEL) || (test.message == WM_VSCROLL));
       var deltaX = !isVertical ? test.delta : 0;
       var deltaY = isVertical ? test.delta : 0;
-      utils.sendNativeMouseScrollEvent(ptInScreen.x,
+      utils.sendNativeMouseScrollEvent153(ptInScreen.x,
                                        ptInScreen.y,
                                        test.message, deltaX, deltaY, 0,
                                        test.modifiers,

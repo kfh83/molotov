@@ -16,10 +16,15 @@
 #include "nsArray.h"
 #include "nsArrayUtils.h"
 #include "nsCOMArray.h"
+#include "nsComponentManagerUtils.h"
 #include "nsINode.h"
 #include "nsJSUtils.h"
+#include "nsIDOMEventListener.h"
+#include "nsIDOMEventTarget.h"
+#include "nsISupportsPrimitives.h"
 #include "nsServiceManagerUtils.h"
 #include "nsThreadUtils.h"
+#include "mozilla/EventListener52Adapter.h"
 
 namespace mozilla {
 
@@ -29,7 +34,8 @@ using namespace dom;
  * mozilla::EventListenerChange
  ******************************************************************************/
 
-NS_IMPL_ISUPPORTS(EventListenerChange, nsIEventListenerChange)
+NS_IMPL_ISUPPORTS(EventListenerChange, nsIEventListenerChange,
+                  nsIEventListenerChange153)
 
 EventListenerChange::~EventListenerChange() = default;
 
@@ -44,6 +50,32 @@ NS_IMETHODIMP
 EventListenerChange::GetTarget(EventTarget** aTarget) {
   NS_ENSURE_ARG_POINTER(aTarget);
   NS_ADDREF(*aTarget = mTarget);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EventListenerChange::GetTarget(nsIDOMEventTarget** aTarget) {
+  NS_ENSURE_ARG_POINTER(aTarget);
+  nsCOMPtr<nsIDOMEventTarget> target = do_QueryInterface(mTarget);
+  target.forget(aTarget);
+  return NS_OK;
+}
+
+// Firefox 52 listed nsIAtom objects named "on<event>"; nsIAtom is gone, so
+// each name comes as an nsISupportsString holding the same "on<event>" text.
+NS_IMETHODIMP
+EventListenerChange::GetChangedListenerNames(nsIArray** aEventNames) {
+  NS_ENSURE_ARG_POINTER(aEventNames);
+
+  nsCOMPtr<nsIMutableArray> names = nsArrayBase::Create();
+  for (nsAtom* name : mChangedListenerNames) {
+    nsCOMPtr<nsISupportsString> str =
+        do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID);
+    NS_ENSURE_TRUE(str, NS_ERROR_OUT_OF_MEMORY);
+    str->SetData(nsDependentAtomString(name));
+    names->AppendElement(str, false);
+  }
+  names.forget(aEventNames);
   return NS_OK;
 }
 
@@ -101,7 +133,8 @@ NS_IMPL_CYCLE_COLLECTION_WITH_JS_MEMBERS(EventListenerInfo, (mListenerManager),
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(EventListenerInfo)
   NS_INTERFACE_MAP_ENTRY(nsIEventListenerInfo)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIEventListenerInfo153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIEventListenerInfo153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(EventListenerInfo)
@@ -159,7 +192,8 @@ EventListenerInfo::GetListenerObject(JSContext* aCx,
  * mozilla::EventListenerService
  ******************************************************************************/
 
-NS_IMPL_ISUPPORTS(EventListenerService, nsIEventListenerService)
+NS_IMPL_ISUPPORTS(EventListenerService, nsIEventListenerService,
+                  nsIEventListenerService153)
 
 bool EventListenerInfo::GetJSVal(JSContext* aCx, Maybe<JSAutoRealm>& aAr,
                                  JS::MutableHandle<JS::Value> aJSVal) {
@@ -207,7 +241,7 @@ EventListenerService::~EventListenerService() {
 NS_IMETHODIMP
 EventListenerService::GetListenerInfoFor(
     EventTarget* aEventTarget,
-    nsTArray<RefPtr<nsIEventListenerInfo>>& aOutArray) {
+    nsTArray<RefPtr<nsIEventListenerInfo153>>& aOutArray) {
   NS_ENSURE_ARG_POINTER(aEventTarget);
 
   EventListenerManager* elm = aEventTarget->GetExistingListenerManager();
@@ -219,12 +253,173 @@ EventListenerService::GetListenerInfoFor(
 }
 
 NS_IMETHODIMP
+EventListenerService::GetListenerInfoFor(nsIDOMEventTarget* aEventTarget,
+                                         uint32_t* aCount,
+                                         nsIEventListenerInfo*** aOutArray) {
+  NS_ENSURE_ARG_POINTER(aEventTarget);
+  *aCount = 0;
+  *aOutArray = nullptr;
+  nsCOMPtr<EventTarget> eventTarget = do_QueryInterface(aEventTarget);
+  NS_ENSURE_TRUE(eventTarget, NS_ERROR_NO_INTERFACE);
+
+  nsTArray<RefPtr<nsIEventListenerInfo153>> infos;
+  nsresult rv = GetListenerInfoFor(eventTarget, infos);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  uint32_t count = infos.Length();
+  if (!count) {
+    return NS_OK;
+  }
+
+  *aOutArray = static_cast<nsIEventListenerInfo**>(
+      moz_xmalloc(sizeof(nsIEventListenerInfo*) * count));
+  for (uint32_t i = 0; i < count; ++i) {
+    nsCOMPtr<nsIEventListenerInfo> info = do_QueryInterface(infos[i]);
+    info.forget(&(*aOutArray)[i]);
+  }
+  *aCount = count;
+  return NS_OK;
+}
+
+// EventDispatcher::Dispatch with a void event runs no script; it only
+// collects the targets.
+MOZ_CAN_RUN_SCRIPT_BOUNDARY static nsresult CollectEventTargetChain(
+    EventTarget* aTarget, bool aComposed, nsTArray<EventTarget*>& aTargets) {
+  WidgetEvent event(true, eVoidEvent);
+  event.SetComposed(aComposed);
+  return EventDispatcher::Dispatch(MOZ_KnownLive(aTarget), nullptr, &event,
+                                   nullptr, nullptr, nullptr, &aTargets);
+}
+
+NS_IMETHODIMP
+EventListenerService::GetEventTargetChainFor(nsIDOMEventTarget* aEventTarget,
+                                             bool aComposed, uint32_t* aCount,
+                                             nsIDOMEventTarget*** aOutArray) {
+  *aCount = 0;
+  *aOutArray = nullptr;
+  nsCOMPtr<EventTarget> eventTarget = do_QueryInterface(aEventTarget);
+  NS_ENSURE_ARG(eventTarget);
+  nsTArray<EventTarget*> targets;
+  nsresult rv = CollectEventTargetChain(eventTarget, aComposed, targets);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint32_t count = targets.Length();
+  if (count == 0) {
+    return NS_OK;
+  }
+
+  *aOutArray = static_cast<nsIDOMEventTarget**>(
+      moz_xmalloc(sizeof(nsIDOMEventTarget*) * count));
+  for (uint32_t i = 0; i < count; ++i) {
+    nsCOMPtr<nsIDOMEventTarget> target = do_QueryInterface(targets[i]);
+    target.forget(&(*aOutArray)[i]);
+  }
+  *aCount = count;
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 EventListenerService::HasListenersFor(EventTarget* aEventTarget,
                                       const nsAString& aType, bool* aRetVal) {
   NS_ENSURE_TRUE(aEventTarget, NS_ERROR_UNEXPECTED);
 
   EventListenerManager* elm = aEventTarget->GetExistingListenerManager();
   *aRetVal = elm && elm->HasListenersFor(aType);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EventListenerService::HasListenersFor(nsIDOMEventTarget* aEventTarget,
+                                      const nsAString& aType, bool* aRetVal) {
+  nsCOMPtr<EventTarget> eventTarget = do_QueryInterface(aEventTarget);
+  return HasListenersFor(eventTarget, aType, aRetVal);
+}
+
+NS_IMETHODIMP
+EventListenerService::AddSystemEventListener(nsIDOMEventTarget* aTarget,
+                                             const nsAString& aType,
+                                             nsIDOMEventListener* aListener,
+                                             bool aUseCapture) {
+  MOZ_ASSERT(aTarget, "Missing target");
+  MOZ_ASSERT(aListener, "Missing listener");
+
+  nsCOMPtr<EventTarget> eventTarget = do_QueryInterface(aTarget);
+  NS_ENSURE_TRUE(eventTarget, NS_ERROR_NO_INTERFACE);
+
+  EventListenerManager* manager = eventTarget->GetOrCreateListenerManager();
+  NS_ENSURE_STATE(manager);
+
+  RefPtr<EventListener52Adapter> adapter =
+      EventListener52Adapter::GetOrCreate(aListener);
+  NS_ENSURE_ARG(adapter);
+
+  EventListenerFlags flags = aUseCapture ? TrustedEventsAtSystemGroupCapture()
+                                         : TrustedEventsAtSystemGroupBubble();
+  manager->AddEventListenerByType(adapter, aType, flags);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EventListenerService::RemoveSystemEventListener(nsIDOMEventTarget* aTarget,
+                                                const nsAString& aType,
+                                                nsIDOMEventListener* aListener,
+                                                bool aUseCapture) {
+  MOZ_ASSERT(aTarget, "Missing target");
+  MOZ_ASSERT(aListener, "Missing listener");
+
+  nsCOMPtr<EventTarget> eventTarget = do_QueryInterface(aTarget);
+  NS_ENSURE_TRUE(eventTarget, NS_ERROR_NO_INTERFACE);
+
+  EventListenerManager* manager = eventTarget->GetExistingListenerManager();
+  RefPtr<EventListener52Adapter> adapter =
+      EventListener52Adapter::Get(aListener);
+  if (manager && adapter) {
+    EventListenerFlags flags = aUseCapture
+                                   ? TrustedEventsAtSystemGroupCapture()
+                                   : TrustedEventsAtSystemGroupBubble();
+    manager->RemoveEventListenerByType(adapter, aType, flags);
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EventListenerService::AddListenerForAllEvents(nsIDOMEventTarget* aTarget,
+                                              nsIDOMEventListener* aListener,
+                                              bool aUseCapture,
+                                              bool aWantsUntrusted,
+                                              bool aSystemEventGroup) {
+  NS_ENSURE_STATE(aTarget && aListener);
+
+  nsCOMPtr<EventTarget> eventTarget = do_QueryInterface(aTarget);
+  NS_ENSURE_TRUE(eventTarget, NS_ERROR_NO_INTERFACE);
+
+  EventListenerManager* manager = eventTarget->GetOrCreateListenerManager();
+  NS_ENSURE_STATE(manager);
+
+  RefPtr<EventListener52Adapter> adapter =
+      EventListener52Adapter::GetOrCreate(aListener);
+  manager->AddListenerForAllEvents(adapter, aUseCapture, aWantsUntrusted,
+                                   aSystemEventGroup);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EventListenerService::RemoveListenerForAllEvents(
+    nsIDOMEventTarget* aTarget, nsIDOMEventListener* aListener,
+    bool aUseCapture, bool aSystemEventGroup) {
+  NS_ENSURE_STATE(aTarget && aListener);
+
+  nsCOMPtr<EventTarget> eventTarget = do_QueryInterface(aTarget);
+  NS_ENSURE_TRUE(eventTarget, NS_ERROR_NO_INTERFACE);
+
+  EventListenerManager* manager = eventTarget->GetExistingListenerManager();
+  RefPtr<EventListener52Adapter> adapter =
+      EventListener52Adapter::Get(aListener);
+  if (manager && adapter) {
+    manager->RemoveListenerForAllEvents(adapter, aUseCapture,
+                                        aSystemEventGroup);
+  }
   return NS_OK;
 }
 
@@ -313,7 +508,8 @@ void EventListenerService::NotifyAboutMainThreadListenerChangeInternal(
   RefPtr<EventListenerChange> changes =
       mPendingListenerChangesSet.LookupOrInsertWith(aTarget, [&] {
         auto c = MakeRefPtr<EventListenerChange>(aTarget);
-        mPendingListenerChanges->AppendElement(c, false);
+        mPendingListenerChanges->AppendElement(
+            static_cast<nsIEventListenerChange*>(c.get()), false);
         return c;
       });
   changes->AddChangedListenerName(aName);

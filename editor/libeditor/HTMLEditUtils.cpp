@@ -828,13 +828,13 @@ bool HTMLEditUtils::IsReplacedElement(const Element& aElement) {
   // <object> is a special element, it shows its subtree when it does not load
   // its content.
   if (aElement.IsHTMLElement(nsGkAtoms::object)) {
-    const nsCOMPtr<nsIObjectLoadingContent> objectLoadingContent =
+    const nsCOMPtr<nsIObjectLoadingContent153> objectLoadingContent =
         do_QueryInterface(const_cast<Element*>(&aElement));
-    uint32_t displayedType = nsIObjectLoadingContent::TYPE_FALLBACK;
+    uint32_t displayedType = nsIObjectLoadingContent153::TYPE_FALLBACK;
     if (MOZ_LIKELY(objectLoadingContent)) {
-      objectLoadingContent->GetDisplayedType(&displayedType);
+      objectLoadingContent->GetDisplayedType153(&displayedType);
     }
-    return displayedType != nsIObjectLoadingContent::TYPE_FALLBACK;
+    return displayedType != nsIObjectLoadingContent153::TYPE_FALLBACK;
   }
   return aElement.IsAnyOfHTMLElements(
       nsGkAtoms::audio,

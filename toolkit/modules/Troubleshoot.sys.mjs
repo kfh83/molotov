@@ -887,12 +887,12 @@ var dataProviders = {
     data.currentPreferredSampleRate = winUtils.currentPreferredSampleRate;
     data.audioOutputDevices = convertDevices(
       winUtils
-        .audioDevices(Ci.nsIDOMWindowUtils.AUDIO_OUTPUT)
+        .audioDevices(Ci.nsIDOMWindowUtils153.AUDIO_OUTPUT)
         .QueryInterface(Ci.nsIArray)
     );
     data.audioInputDevices = convertDevices(
       winUtils
-        .audioDevices(Ci.nsIDOMWindowUtils.AUDIO_INPUT)
+        .audioDevices(Ci.nsIDOMWindowUtils153.AUDIO_INPUT)
         .QueryInterface(Ci.nsIArray)
     );
 

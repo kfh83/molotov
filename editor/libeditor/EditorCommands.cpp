@@ -55,7 +55,7 @@ nsresult EditorCommand::DoCommand(const nsACString& aCommandName,
   if (NS_WARN_IF(!editor)) {
     return NS_ERROR_INVALID_ARG;
   }
-  nsCommandParams* params = aParams ? aParams->AsCommandParams() : nullptr;
+  nsCommandParams* params = nsCommandParams::FromInterface(aParams);
   Command command = GetInternalCommand(aCommandName, params);
   EditorCommandParamType paramType = EditorCommand::GetParamType(command);
   if (paramType == EditorCommandParamType::None) {
@@ -212,17 +212,20 @@ void EditorCommand::GetCommandStateParams(const nsACString& aCommandName,
                                           nsICommandParams* aParams,
                                           nsISupports* aCommandRefCon) {
   MOZ_ASSERT(aParams);
+  nsCommandParams* params = nsCommandParams::FromInterface(aParams);
+  if (NS_WARN_IF(!params)) {
+    return;
+  }
   if (nsCOMPtr<nsIEditor> editor = do_QueryInterface(aCommandRefCon)) {
     GetCommandStateParams(GetInternalCommand(aCommandName),
-                          MOZ_KnownLive(*aParams->AsCommandParams()),
+                          MOZ_KnownLive(*params),
                           MOZ_KnownLive(editor->AsEditorBase()), nullptr);
     return;
   }
   nsCOMPtr<nsIEditingSession> editingSession =
       do_QueryInterface(aCommandRefCon);
   GetCommandStateParams(GetInternalCommand(aCommandName),
-                        MOZ_KnownLive(*aParams->AsCommandParams()), nullptr,
-                        editingSession);
+                        MOZ_KnownLive(*params), nullptr, editingSession);
 }
 
 /******************************************************************************
@@ -681,36 +684,36 @@ bool SelectionMoveCommands::IsCommandEnabled(Command aCommand,
 static const struct ScrollCommand {
   Command mReverseScroll;
   Command mForwardScroll;
-  nsresult (NS_STDCALL nsISelectionController::*scroll)(bool);
+  nsresult (NS_STDCALL nsISelectionController153::*scroll)(bool);
 } scrollCommands[] = {{Command::ScrollTop, Command::ScrollBottom,
-                       &nsISelectionController::CompleteScroll},
+                       &nsISelectionController153::CompleteScroll},
                       {Command::ScrollPageUp, Command::ScrollPageDown,
-                       &nsISelectionController::ScrollPage},
+                       &nsISelectionController153::ScrollPage},
                       {Command::ScrollLineUp, Command::ScrollLineDown,
-                       &nsISelectionController::ScrollLine}};
+                       &nsISelectionController153::ScrollLine}};
 
 static const struct MoveCommand {
   Command mReverseMove;
   Command mForwardMove;
   Command mReverseSelect;
   Command mForwardSelect;
-  nsresult (NS_STDCALL nsISelectionController::*move)(bool, bool);
+  nsresult (NS_STDCALL nsISelectionController153::*move)(bool, bool);
 } moveCommands[] = {
     {Command::CharPrevious, Command::CharNext, Command::SelectCharPrevious,
-     Command::SelectCharNext, &nsISelectionController::CharacterMove},
+     Command::SelectCharNext, &nsISelectionController153::CharacterMove},
     {Command::LinePrevious, Command::LineNext, Command::SelectLinePrevious,
-     Command::SelectLineNext, &nsISelectionController::LineMove},
+     Command::SelectLineNext, &nsISelectionController153::LineMove},
     {Command::WordPrevious, Command::WordNext, Command::SelectWordPrevious,
-     Command::SelectWordNext, &nsISelectionController::WordMove},
+     Command::SelectWordNext, &nsISelectionController153::WordMove},
     {Command::BeginLine, Command::EndLine, Command::SelectBeginLine,
-     Command::SelectEndLine, &nsISelectionController::IntraLineMove},
+     Command::SelectEndLine, &nsISelectionController153::IntraLineMove},
     {Command::BeginParagraph, Command::EndParagraph,
      Command::SelectBeginParagraph, Command::SelectEndParagraph,
-     &nsISelectionController::ParagraphMove},
+     &nsISelectionController153::ParagraphMove},
     {Command::MovePageUp, Command::MovePageDown, Command::SelectPageUp,
-     Command::SelectPageDown, &nsISelectionController::PageMove},
+     Command::SelectPageDown, &nsISelectionController153::PageMove},
     {Command::MoveTop, Command::MoveBottom, Command::SelectTop,
-     Command::SelectBottom, &nsISelectionController::CompleteMove}};
+     Command::SelectBottom, &nsISelectionController153::CompleteMove}};
 
 static const struct PhysicalCommand {
   Command mMove;
@@ -747,7 +750,7 @@ nsresult SelectionMoveCommands::DoCommand(Command aCommand,
     document->FlushPendingNotifications(FlushType::Layout);
   }
 
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       aEditorBase.GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
     return NS_ERROR_FAILURE;

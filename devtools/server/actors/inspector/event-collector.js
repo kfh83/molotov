@@ -269,7 +269,7 @@ class MainEventCollector {
     }
 
     for (const el of listenersTargets) {
-      const elListeners = Services.els.getListenerInfoFor(el);
+      const elListeners = Services.els.getListenerInfoFor153(el);
       if (!elListeners) {
         continue;
       }

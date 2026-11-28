@@ -77,7 +77,7 @@ function logAccessDeniedWarning(window, callerInfo, extensionPolicy) {
     : window.document.nodePrincipal;
 
   const error = Cc["@mozilla.org/scripterror;1"].createInstance(
-    Ci.nsIScriptError
+    Ci.nsIScriptError153
   );
 
   const msg = `The extension "${name}" is not allowed to access ${reportedURIorPrincipal.spec}`;
@@ -98,7 +98,7 @@ function logAccessDeniedWarning(window, callerInfo, extensionPolicy) {
     lineNumber = null;
   }
 
-  error.initWithWindowID(
+  error.initWithWindowID153(
     msg,
     url,
     lineNumber,

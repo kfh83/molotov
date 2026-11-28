@@ -4,11 +4,33 @@
 
 #include "nsISupports.idl"
 
+interface nsIDOMDocument;
+interface nsISelection;
+
 webidl Document;
 webidl Selection;
 
 [scriptable, uuid(45686299-ae2b-46bc-9502-c56c35691ab9)]
 interface nsISelectionListener : nsISupports
+{
+  const short NO_REASON=0;
+  const short DRAG_REASON=1;
+  const short MOUSEDOWN_REASON=2;/*bitflags*/
+  const short MOUSEUP_REASON=4;/*bitflags*/
+  const short KEYPRESS_REASON=8;/*bitflags*/
+  const short SELECTALL_REASON=16;
+  const short COLLAPSETOSTART_REASON=32;
+  const short COLLAPSETOEND_REASON=64;
+  const short IME_REASON=128;
+
+	void			notifySelectionChanged(in nsIDOMDocument doc, in nsISelection sel, in short reason);
+};
+
+/**
+ * The later (Firefox 153) declaration of nsISelectionListener.
+ */
+[scriptable, uuid(fd34b444-1423-4b3f-b0fb-32b51c2390f1)]
+interface nsISelectionListener153 : nsISupports
 {
   const short NO_REASON=0;
   const short DRAG_REASON=1;

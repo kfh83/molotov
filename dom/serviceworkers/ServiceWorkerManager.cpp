@@ -67,6 +67,8 @@
 #include "nsComponentManagerUtils.h"
 #include "nsContentUtils.h"
 #include "nsDebug.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIXPConnect.h"
 #include "nsIClearDataService.h"
 #include "nsICookieJarSettings.h"
 #include "nsIDUtils.h"
@@ -149,16 +151,16 @@ static_assert(
     "RequestCache enumeration value should match Necko Cache mode value.");
 
 static_assert(static_cast<uint16_t>(ServiceWorkerUpdateViaCache::Imports) ==
-                  nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_IMPORTS,
-              "nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_*"
+                  nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_IMPORTS,
+              "nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_*"
               " should match ServiceWorkerUpdateViaCache enumeration.");
 static_assert(static_cast<uint16_t>(ServiceWorkerUpdateViaCache::All) ==
-                  nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_ALL,
-              "nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_*"
+                  nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_ALL,
+              "nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_*"
               " should match ServiceWorkerUpdateViaCache enumeration.");
 static_assert(static_cast<uint16_t>(ServiceWorkerUpdateViaCache::None) ==
-                  nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_NONE,
-              "nsIServiceWorkerRegistrationInfo::UPDATE_VIA_CACHE_*"
+                  nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_NONE,
+              "nsIServiceWorkerRegistrationInfo153::UPDATE_VIA_CACHE_*"
               " should match ServiceWorkerUpdateViaCache enumeration.");
 
 static StaticRefPtr<ServiceWorkerManager> gInstance;
@@ -443,10 +445,23 @@ struct ServiceWorkerManager::RegistrationDataPerPrincipal final {
 NS_IMPL_ADDREF(ServiceWorkerManager)
 NS_IMPL_RELEASE(ServiceWorkerManager)
 
+#define SERVICEWORKERMANAGER_CID                  \
+  {0x6cd18b6d,                                    \
+   0x554e,                                        \
+   0x4dc3,                                        \
+   {0xb4, 0x09, 0xc5, 0x1e, 0x56, 0xe6, 0x74, 0x46}}
+
+NS_IMPL_CLASSINFO(ServiceWorkerManager, nullptr, 0, SERVICEWORKERMANAGER_CID)
+// The 52 interface comes first so JS sees the 52 members where names collide.
+NS_IMPL_CI_INTERFACE_GETTER(ServiceWorkerManager, nsIServiceWorkerManager,
+                            nsIServiceWorkerManager153, nsIObserver)
+
 NS_INTERFACE_MAP_BEGIN(ServiceWorkerManager)
   NS_INTERFACE_MAP_ENTRY(nsIServiceWorkerManager)
+  NS_INTERFACE_MAP_ENTRY(nsIServiceWorkerManager153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIServiceWorkerManager)
+  NS_IMPL_QUERY_CLASSINFO(ServiceWorkerManager)
 NS_INTERFACE_MAP_END
 
 ServiceWorkerManager::ServiceWorkerManager()
@@ -3239,7 +3254,7 @@ ServiceWorkerManager::GetAllRegistrations(nsIArray** aResult) {
     for (ServiceWorkerRegistrationInfo* reg : info->mInfos.Values()) {
       MOZ_ASSERT(reg);
 
-      array->AppendElement(reg, false);
+      array->AppendElement(ToSupports(reg), false);
     }
   }
 
@@ -3411,7 +3426,12 @@ void ServiceWorkerManager::NotifyListenersOnQuotaUsageCheckFinish(
   nsTArray<nsCOMPtr<nsIServiceWorkerManagerListener>> listeners(
       mListeners.Clone());
   for (size_t index = 0; index < listeners.Length(); ++index) {
-    listeners[index]->OnQuotaUsageCheckFinish(aRegistration);
+    // onQuotaUsageCheckFinish only exists on the 153 listener twin.
+    nsCOMPtr<nsIServiceWorkerManagerListener153> listener =
+        do_QueryInterface(listeners[index]);
+    if (listener) {
+      listener->OnQuotaUsageCheckFinish(aRegistration);
+    }
   }
 }
 
@@ -3696,5 +3716,450 @@ void ETPPermissionObserver::UnregisterObserverEvents() {
 }
 
 NS_IMPL_ISUPPORTS(ETPPermissionObserver, nsIObserver, nsISupports)
+
+/////////////////////////////////////////////////
+// nsIServiceWorkerManager (52) adapters        //
+/////////////////////////////////////////////////
+
+namespace {
+
+// Resolves a DOM promise in aGlobal with the ServiceWorkerRegistration for
+// the descriptor a 153 registration MozPromise settles with.
+void ResolveRegistrationPromise(
+    RefPtr<ServiceWorkerRegistrationPromise>&& aPromise,
+    nsIGlobalObject* aGlobal, Promise* aOuter, bool aNotFoundIsUndefined) {
+  RefPtr<Promise> outer = aOuter;
+  nsCOMPtr<nsIGlobalObject> global = aGlobal;
+  aPromise->Then(
+      GetMainThreadSerialEventTarget(), __func__,
+      [outer, global](const ServiceWorkerRegistrationDescriptor& aDescriptor) {
+        RefPtr<ServiceWorkerRegistration> reg =
+            global->GetOrCreateServiceWorkerRegistration(aDescriptor);
+        if (!reg) {
+          outer->MaybeReject(NS_ERROR_DOM_INVALID_STATE_ERR);
+          return;
+        }
+        outer->MaybeResolve(reg);
+      },
+      [outer, aNotFoundIsUndefined](const CopyableErrorResult& aRv) {
+        // GetRegistration rejects with NS_OK for "not found".
+        if (aNotFoundIsUndefined && !aRv.Failed()) {
+          outer->MaybeResolveWithUndefined();
+          return;
+        }
+        outer->MaybeReject(CopyableErrorResult(aRv));
+      });
+}
+
+nsresult PrepareWindowPromise(mozIDOMWindow* aWindow,
+                              nsCOMPtr<nsIGlobalObject>& aGlobal,
+                              Maybe<ClientInfo>& aClientInfo,
+                              RefPtr<Promise>& aPromise) {
+  nsCOMPtr<nsPIDOMWindowInner> inner = nsPIDOMWindowInner::From(aWindow);
+  if (NS_WARN_IF(!inner)) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+  aGlobal = inner->AsGlobal();
+  aClientInfo = inner->GetClientInfo();
+  if (NS_WARN_IF(aClientInfo.isNothing())) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+  ErrorResult rv;
+  aPromise = Promise::Create(aGlobal, rv);
+  return rv.StealNSResult();
+}
+
+// 52 returned DOM promises as nsISupports. A 153 Promise is not an
+// nsISupports, so hand out an XPCOM wrapper of its JS object; XPConnect
+// unwraps it back to the promise when it reaches JS.
+nsresult PromiseToSupports(nsIGlobalObject* aGlobal, Promise* aPromise,
+                           nsISupports** aResult) {
+  AutoJSAPI jsapi;
+  if (NS_WARN_IF(!jsapi.Init(aGlobal))) {
+    return NS_ERROR_FAILURE;
+  }
+  JS::Rooted<JSObject*> promiseObj(jsapi.cx(), aPromise->PromiseObj());
+  return nsContentUtils::XPConnect()->WrapJS(
+      jsapi.cx(), promiseObj, NS_GET_IID(nsISupports),
+      reinterpret_cast<void**>(aResult));
+}
+
+}  // namespace
+
+NS_IMETHODIMP
+ServiceWorkerManager::Register(mozIDOMWindow* aWindow, nsIURI* aScope,
+                               nsIURI* aScriptURI, nsISupports** aPromise) {
+  MOZ_ASSERT(NS_IsMainThread());
+  NS_ENSURE_ARG(aScope);
+  NS_ENSURE_ARG(aScriptURI);
+
+  nsCOMPtr<nsIGlobalObject> global;
+  Maybe<ClientInfo> clientInfo;
+  RefPtr<Promise> promise;
+  MOZ_TRY(PrepareWindowPromise(aWindow, global, clientInfo, promise));
+
+  nsAutoCString scope;
+  MOZ_TRY(aScope->GetSpec(scope));
+  nsAutoCString script;
+  MOZ_TRY(aScriptURI->GetSpec(script));
+
+  ResolveRegistrationPromise(
+      Register(clientInfo.ref(), scope, WorkerType::Classic, script,
+               ServiceWorkerUpdateViaCache::Imports),
+      global, promise, false);
+  return PromiseToSupports(global, promise, aPromise);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetRegistrations(mozIDOMWindow* aWindow,
+                                       nsISupports** aPromise) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  nsCOMPtr<nsIGlobalObject> global;
+  Maybe<ClientInfo> clientInfo;
+  RefPtr<Promise> promise;
+  MOZ_TRY(PrepareWindowPromise(aWindow, global, clientInfo, promise));
+
+  GetRegistrations(clientInfo.ref())
+      ->Then(
+          GetMainThreadSerialEventTarget(), __func__,
+          [promise, global](
+              const CopyableTArray<ServiceWorkerRegistrationDescriptor>&
+                  aList) {
+            nsTArray<RefPtr<ServiceWorkerRegistration>> regList;
+            for (const auto& desc : aList) {
+              RefPtr<ServiceWorkerRegistration> reg =
+                  global->GetOrCreateServiceWorkerRegistration(desc);
+              if (reg) {
+                regList.AppendElement(std::move(reg));
+              }
+            }
+            promise->MaybeResolve(regList);
+          },
+          [promise](const CopyableErrorResult& aRv) {
+            promise->MaybeReject(CopyableErrorResult(aRv));
+          });
+  return PromiseToSupports(global, promise, aPromise);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetRegistration(mozIDOMWindow* aWindow,
+                                      const nsAString& aScope,
+                                      nsISupports** aPromise) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  nsCOMPtr<nsIGlobalObject> global;
+  Maybe<ClientInfo> clientInfo;
+  RefPtr<Promise> promise;
+  MOZ_TRY(PrepareWindowPromise(aWindow, global, clientInfo, promise));
+
+  ResolveRegistrationPromise(
+      GetRegistration(clientInfo.ref(), NS_ConvertUTF16toUTF8(aScope)), global,
+      promise, true);
+  return PromiseToSupports(global, promise, aPromise);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetReadyPromise(mozIDOMWindow* aWindow,
+                                      nsISupports** aPromise) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  nsCOMPtr<nsIGlobalObject> global;
+  Maybe<ClientInfo> clientInfo;
+  RefPtr<Promise> promise;
+  MOZ_TRY(PrepareWindowPromise(aWindow, global, clientInfo, promise));
+
+  ResolveRegistrationPromise(WhenReady(clientInfo.ref()), global, promise,
+                             false);
+  return PromiseToSupports(global, promise, aPromise);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::RemoveReadyPromise(mozIDOMWindow* aWindow) {
+  // The 153 manager drops a pending ready promise itself once the client
+  // that asked for it goes away.
+  return NS_OK;
+}
+
+void ServiceWorkerManager::MaybeStartControlling(nsIDocument* aDoc,
+                                                 const nsAString& aDocumentId) {
+  // Documents are controlled through their ClientSource (StartControlling) in
+  // the 153 engine; nsIDocument is no longer a type callers can pass.
+}
+
+void ServiceWorkerManager::MaybeStopControlling(nsIDocument* aDoc) {
+  // See MaybeStartControlling: controlled clients stop being controlled when
+  // their ClientSource goes away.
+}
+
+namespace {
+
+enum class WhichServiceWorker52 { Installing, Waiting, Active };
+
+}  // namespace
+
+static nsresult GetServiceWorkerForScope52(ServiceWorkerManager* aSWM,
+                                           nsPIDOMWindowInner* aWindow,
+                                           const nsAString& aScope,
+                                           WhichServiceWorker52 aWhich,
+                                           nsISupports** aServiceWorker) {
+  if (NS_WARN_IF(!aWindow)) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+
+  RefPtr<Document> doc = aWindow->GetExtantDoc();
+  if (NS_WARN_IF(!doc)) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+
+  NS_ConvertUTF16toUTF8 scope(aScope);
+  nsCOMPtr<nsIURI> scopeURI;
+  // Scopes obtained from ServiceWorkerRegistrations are fully qualified URIs.
+  if (NS_WARN_IF(NS_FAILED(NS_NewURI(getter_AddRefs(scopeURI), scope)))) {
+    return NS_ERROR_DOM_SECURITY_ERR;
+  }
+
+  nsCOMPtr<nsIPrincipal> documentPrincipal = doc->NodePrincipal();
+  if (NS_WARN_IF(NS_FAILED(documentPrincipal->CheckMayLoad(
+          scopeURI, false /* allowIfInheritsPrincipal */)))) {
+    return NS_ERROR_DOM_SECURITY_ERR;
+  }
+
+  RefPtr<ServiceWorkerRegistrationInfo> registration =
+      aSWM->GetRegistration(documentPrincipal, scope);
+  if (NS_WARN_IF(!registration)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  RefPtr<ServiceWorkerInfo> info;
+  switch (aWhich) {
+    case WhichServiceWorker52::Installing:
+      info = registration->GetInstalling();
+      break;
+    case WhichServiceWorker52::Waiting:
+      info = registration->GetWaiting();
+      break;
+    case WhichServiceWorker52::Active:
+      info = registration->GetActive();
+      break;
+  }
+
+  if (NS_WARN_IF(!info)) {
+    return NS_ERROR_DOM_NOT_FOUND_ERR;
+  }
+
+  RefPtr<ServiceWorker> serviceWorker =
+      aWindow->AsGlobal()->GetOrCreateServiceWorker(info->Descriptor());
+  if (NS_WARN_IF(!serviceWorker)) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+  serviceWorker.forget(aServiceWorker);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetInstalling(nsPIDOMWindowInner* aWindow,
+                                    const nsAString& aScope,
+                                    nsISupports** aServiceWorker) {
+  return GetServiceWorkerForScope52(this, aWindow, aScope,
+                                    WhichServiceWorker52::Installing,
+                                    aServiceWorker);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetWaiting(nsPIDOMWindowInner* aWindow,
+                                 const nsAString& aScope,
+                                 nsISupports** aServiceWorker) {
+  return GetServiceWorkerForScope52(this, aWindow, aScope,
+                                    WhichServiceWorker52::Waiting,
+                                    aServiceWorker);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetActive(nsPIDOMWindowInner* aWindow,
+                                const nsAString& aScope,
+                                nsISupports** aServiceWorker) {
+  return GetServiceWorkerForScope52(this, aWindow, aScope,
+                                    WhichServiceWorker52::Active,
+                                    aServiceWorker);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetDocumentController(nsPIDOMWindowInner* aWindow,
+                                            nsISupports** aServiceWorker) {
+  if (NS_WARN_IF(!aWindow)) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+
+  Maybe<ServiceWorkerDescriptor> controller = aWindow->GetController();
+  if (controller.isNothing()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  RefPtr<ServiceWorker> serviceWorker =
+      aWindow->AsGlobal()->GetOrCreateServiceWorker(controller.ref());
+  if (NS_WARN_IF(!serviceWorker)) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+  serviceWorker.forget(aServiceWorker);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::RemoveAndPropagate(const nsACString& aHost) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  // The 153 manager lives only in the parent process, so there is nothing to
+  // propagate; unregister every registration whose scope host is aHost or one
+  // of its subdomains, as 52's Remove() did.
+  nsTArray<std::pair<RegistrationDataPerPrincipal*,
+                     RefPtr<ServiceWorkerRegistrationInfo>>>
+      matches;
+  for (const auto& data : mRegistrationInfos.Values()) {
+    for (const auto& reg : data->mInfos.Values()) {
+      nsCOMPtr<nsIURI> scopeURI;
+      if (NS_FAILED(NS_NewURI(getter_AddRefs(scopeURI), reg->Scope()))) {
+        continue;
+      }
+      nsAutoCString host;
+      if (NS_FAILED(scopeURI->GetHost(host))) {
+        continue;
+      }
+      if (host.Equals(aHost) ||
+          (host.Length() > aHost.Length() &&
+           StringEndsWith(host, aHost) &&
+           host.CharAt(host.Length() - aHost.Length() - 1) == '.')) {
+        matches.AppendElement(std::make_pair(data.get(), reg));
+      }
+    }
+  }
+
+  for (auto& match : matches) {
+    ForceUnregister(match.first, match.second, nullptr);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::PropagateSoftUpdate(
+    JS::Handle<JS::Value> aOriginAttributes, const nsAString& aScope,
+    JSContext* aCx) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  OriginAttributes attrs;
+  if (!aOriginAttributes.isObject() || !attrs.Init(aCx, aOriginAttributes)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  SoftUpdate(attrs, NS_ConvertUTF16toUTF8(aScope));
+  return NS_OK;
+}
+
+static void BuildNotification52(const nsAString& aID, const nsAString& aTitle,
+                                const nsAString& aDir, const nsAString& aLang,
+                                const nsAString& aBody, const nsAString& aTag,
+                                const nsAString& aIcon, const nsAString& aData,
+                                IPCNotification& aNotification) {
+  IPCNotificationOptions& options = aNotification.options();
+  aNotification.id() = aID;
+  options.title() = aTitle;
+  options.dir() = StringToEnum<NotificationDirection>(aDir).valueOr(
+      NotificationDirection::Auto);
+  options.lang() = aLang;
+  options.body() = aBody;
+  options.tag() = aTag;
+  if (!aIcon.IsEmpty()) {
+    nsCOMPtr<nsIURI> icon;
+    if (NS_SUCCEEDED(NS_NewURI(getter_AddRefs(icon), aIcon))) {
+      options.icon() = icon;
+    }
+  }
+  // 52's aBehavior (vibration/sound overrides) has no 153 counterpart.
+  options.dataSerialized() = aData;
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::SendNotificationClickEvent(
+    const nsACString& aOriginSuffix, const nsACString& aScope,
+    const nsAString& aID, const nsAString& aTitle, const nsAString& aDir,
+    const nsAString& aLang, const nsAString& aBody, const nsAString& aTag,
+    const nsAString& aIcon, const nsAString& aData,
+    const nsAString& aBehavior) {
+  IPCNotification notification;
+  BuildNotification52(aID, aTitle, aDir, aLang, aBody, aTag, aIcon, aData,
+                      notification);
+  return SendNotificationClickEvent(aOriginSuffix,
+                                    NS_ConvertUTF8toUTF16(aScope),
+                                    notification, u""_ns);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::SendNotificationCloseEvent(
+    const nsACString& aOriginSuffix, const nsACString& aScope,
+    const nsAString& aID, const nsAString& aTitle, const nsAString& aDir,
+    const nsAString& aLang, const nsAString& aBody, const nsAString& aTag,
+    const nsAString& aIcon, const nsAString& aData,
+    const nsAString& aBehavior) {
+  IPCNotification notification;
+  BuildNotification52(aID, aTitle, aDir, aLang, aBody, aTag, aIcon, aData,
+                      notification);
+  return SendNotificationCloseEvent(
+      aOriginSuffix, NS_ConvertUTF8toUTF16(aScope), notification);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::SendPushEvent(const nsACString& aOriginAttributes,
+                                    const nsACString& aScope,
+                                    uint32_t aDataLength, uint8_t* aDataBytes,
+                                    uint8_t optional_argc) {
+  if (optional_argc == 2) {
+    nsTArray<uint8_t> data;
+    if (!data.AppendElements(aDataBytes, aDataLength, fallible)) {
+      return NS_ERROR_OUT_OF_MEMORY;
+    }
+    return SendPushEvent(aOriginAttributes, aScope, u""_ns,
+                         Some(std::move(data)));
+  }
+  MOZ_ASSERT(optional_argc == 0);
+  return SendPushEvent(aOriginAttributes, aScope, u""_ns, Nothing());
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::SendPushSubscriptionChangeEvent(
+    const nsACString& aOriginAttributes, const nsACString& aScope) {
+  return SendPushSubscriptionChangeEvent(aOriginAttributes, aScope, nullptr);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::ShouldReportToWindow(mozIDOMWindowProxy* aWindow,
+                                           const nsACString& aScope,
+                                           bool* aResult) {
+  MOZ_ASSERT(NS_IsMainThread());
+  MOZ_ASSERT(aResult);
+
+  *aResult = false;
+
+  // 52 reported to windows controlled by, or registering, the scope. The 153
+  // engine tracks controlled clients, so report to the top window when its
+  // document is controlled by a worker of aScope.
+  nsCOMPtr<nsPIDOMWindowOuter> targetWin = nsPIDOMWindowOuter::From(aWindow);
+  if (NS_WARN_IF(!targetWin)) {
+    return NS_OK;
+  }
+
+  targetWin = targetWin->GetInProcessScriptableTop();
+  if (!targetWin) {
+    return NS_OK;
+  }
+
+  nsPIDOMWindowInner* inner = targetWin->GetCurrentInnerWindow();
+  if (!inner) {
+    return NS_OK;
+  }
+
+  Maybe<ServiceWorkerDescriptor> controller = inner->GetController();
+  *aResult = controller.isSome() && controller.ref().Scope().Equals(aScope);
+  return NS_OK;
+}
 
 }  // namespace mozilla::dom

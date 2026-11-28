@@ -204,21 +204,21 @@ void nsTypeAheadFind::SetCurrentWindow(nsPIDOMWindowInner* aWindow) {
 
 NS_IMETHODIMP
 nsTypeAheadFind::SetSelectionModeAndRepaint(int16_t aToggle) {
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       do_QueryReferent(mSelectionController);
   if (!selectionController) {
     return NS_OK;
   }
 
   selectionController->SetDisplaySelection(aToggle);
-  selectionController->RepaintSelection(
+  selectionController->RepaintSelection153(
       nsISelectionController::SELECTION_NORMAL);
 
   return NS_OK;
 }
 
 MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsTypeAheadFind::CollapseSelection() {
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       do_QueryReferent(mSelectionController);
   if (!selectionController) {
     return NS_OK;
@@ -271,7 +271,7 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
   NS_ENSURE_TRUE(presContext, NS_ERROR_FAILURE);
 
   RefPtr<Selection> selection;
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       do_QueryReferent(mSelectionController);
   if (!selectionController) {
     GetSelection(presShell, getter_AddRefs(selectionController),
@@ -509,9 +509,9 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
 
       if (!mFoundEditable && fm) {
         fm->MoveFocus(window->GetOuterWindow(), nullptr,
-                      nsIFocusManager::MOVEFOCUS_CARET,
-                      nsIFocusManager::FLAG_NOSCROLL |
-                          nsIFocusManager::FLAG_NOSWITCHFRAME,
+                      nsIFocusManager153::MOVEFOCUS_CARET,
+                      nsIFocusManager153::FLAG_NOSCROLL |
+                          nsIFocusManager153::FLAG_NOSWITCHFRAME,
                       getter_AddRefs(mFoundLink));
       }
 
@@ -635,7 +635,7 @@ nsTypeAheadFind::GetCurrentWindow(mozIDOMWindow** aCurrentWindow) {
 }
 
 nsresult nsTypeAheadFind::GetSearchContainers(
-    nsISupports* aContainer, nsISelectionController* aSelectionController,
+    nsISupports* aContainer, nsISelectionController153* aSelectionController,
     bool aIsFirstVisiblePreferred, bool aFindPrev, PresShell** aPresShell,
     nsPresContext** aPresContext) {
   NS_ENSURE_ARG_POINTER(aContainer);
@@ -838,7 +838,7 @@ nsresult nsTypeAheadFind::FindInternal(uint32_t aMode,
   NS_ENSURE_TRUE(presShell, NS_ERROR_FAILURE);
 
   RefPtr<Selection> selection;
-  nsCOMPtr<nsISelectionController> selectionController =
+  nsCOMPtr<nsISelectionController153> selectionController =
       do_QueryReferent(mSelectionController);
   if (!selectionController) {
     GetSelection(presShell, getter_AddRefs(selectionController),
@@ -957,7 +957,7 @@ nsresult nsTypeAheadFind::FindInternal(uint32_t aMode,
 }
 
 void nsTypeAheadFind::GetSelection(PresShell* aPresShell,
-                                   nsISelectionController** aSelCon,
+                                   nsISelectionController153** aSelCon,
                                    Selection** aDOMSel) {
   *aSelCon = nullptr;
   *aDOMSel = nullptr;
@@ -976,7 +976,7 @@ void nsTypeAheadFind::GetSelection(PresShell* aPresShell,
     return;
   }
 
-  nsCOMPtr<nsISelectionController> selCon = frame->GetSelectionController();
+  nsCOMPtr<nsISelectionController153> selCon = frame->GetSelectionController();
   RefPtr<Selection> sel;
   if (selCon) {
     sel = selCon->GetSelection(nsISelectionController::SELECTION_NORMAL);

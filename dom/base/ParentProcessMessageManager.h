@@ -29,6 +29,8 @@ class ParentProcessMessageManager final : public MessageBroadcaster {
   void RemoveDelayedProcessScript(const nsAString& aURL) {
     RemoveDelayedScript(aURL);
   }
+  using nsFrameMessageManager::GetDelayedProcessScripts;
+  using nsFrameMessageManager::LoadProcessScript;
   void GetDelayedProcessScripts(JSContext* aCx,
                                 nsTArray<nsTArray<JS::Value>>& aScripts,
                                 mozilla::ErrorResult& aError) {

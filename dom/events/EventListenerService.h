@@ -23,7 +23,8 @@ class EventTarget;
 template <typename T>
 class Maybe;
 
-class EventListenerChange final : public nsIEventListenerChange {
+class EventListenerChange final : public nsIEventListenerChange,
+                                  public nsIEventListenerChange153 {
  public:
   explicit EventListenerChange(dom::EventTarget* aTarget);
 
@@ -31,6 +32,7 @@ class EventListenerChange final : public nsIEventListenerChange {
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIEVENTLISTENERCHANGE
+  NS_DECL_NSIEVENTLISTENERCHANGE153
 
  protected:
   virtual ~EventListenerChange();
@@ -38,7 +40,8 @@ class EventListenerChange final : public nsIEventListenerChange {
   nsTArray<RefPtr<nsAtom>> mChangedListenerNames;
 };
 
-class EventListenerInfo final : public nsIEventListenerInfo {
+class EventListenerInfo final : public nsIEventListenerInfo,
+                                public nsIEventListenerInfo153 {
  public:
   EventListenerInfo(EventListenerManager* aListenerManager,
                     const nsAString& aType,
@@ -48,8 +51,10 @@ class EventListenerInfo final : public nsIEventListenerInfo {
                     bool aInSystemEventGroup, bool aIsHandler);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
-  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS(EventListenerInfo)
-  NS_DECL_NSIEVENTLISTENERINFO
+  NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_AMBIGUOUS(
+      EventListenerInfo, nsIEventListenerInfo153)
+  // One set of methods serves both twins; the 153 one adds `enabled`.
+  NS_DECL_NSIEVENTLISTENERINFO153
 
  protected:
   virtual ~EventListenerInfo();
@@ -71,13 +76,41 @@ class EventListenerInfo final : public nsIEventListenerInfo {
   bool mIsHandler;
 };
 
-class EventListenerService final : public nsIEventListenerService {
+class EventListenerService final : public nsIEventListenerService,
+                                   public nsIEventListenerService153 {
   ~EventListenerService();
 
  public:
   EventListenerService();
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIEVENTLISTENERSERVICE
+  NS_DECL_NSIEVENTLISTENERSERVICE153
+
+  // nsIEventListenerService (Firefox 52); addListenerChangeListener and
+  // removeListenerChangeListener are shared with the 153 declaration.
+  NS_IMETHOD GetListenerInfoFor(nsIDOMEventTarget* aEventTarget,
+                                uint32_t* aCount,
+                                nsIEventListenerInfo*** aOutArray) override;
+  NS_IMETHOD GetEventTargetChainFor(nsIDOMEventTarget* aEventTarget,
+                                    bool aComposed, uint32_t* aCount,
+                                    nsIDOMEventTarget*** aOutArray) override;
+  NS_IMETHOD HasListenersFor(nsIDOMEventTarget* aEventTarget,
+                             const nsAString& aType, bool* aRetVal) override;
+  NS_IMETHOD AddSystemEventListener(nsIDOMEventTarget* aTarget,
+                                    const nsAString& aType,
+                                    nsIDOMEventListener* aListener,
+                                    bool aUseCapture) override;
+  NS_IMETHOD RemoveSystemEventListener(nsIDOMEventTarget* aTarget,
+                                       const nsAString& aType,
+                                       nsIDOMEventListener* aListener,
+                                       bool aUseCapture) override;
+  NS_IMETHOD AddListenerForAllEvents(nsIDOMEventTarget* aTarget,
+                                     nsIDOMEventListener* aListener,
+                                     bool aUseCapture, bool aWantsUntrusted,
+                                     bool aSystemEventGroup) override;
+  NS_IMETHOD RemoveListenerForAllEvents(nsIDOMEventTarget* aTarget,
+                                        nsIDOMEventListener* aListener,
+                                        bool aUseCapture,
+                                        bool aSystemEventGroup) override;
 
   static void NotifyAboutMainThreadListenerChange(dom::EventTarget* aTarget,
                                                   nsAtom* aName) {

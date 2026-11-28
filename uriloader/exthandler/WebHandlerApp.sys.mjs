@@ -183,11 +183,11 @@ nsWebHandlerApp.prototype = {
     // above, so for now we don't catch the exception.
 
     // openURI
-    win.browserDOMWindow.openURI(
+    win.browserDOMWindow.openURI153(
       uriToSend,
       null, // no window.opener
-      Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW,
-      Ci.nsIBrowserDOMWindow.OPEN_NEW,
+      Ci.nsIBrowserDOMWindow153.OPEN_DEFAULTWINDOW,
+      Ci.nsIBrowserDOMWindow153.OPEN_NEW,
       Services.scriptSecurityManager.getSystemPrincipal()
     );
   },

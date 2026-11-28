@@ -6096,7 +6096,7 @@ ${
       return;
     }
 
-    if (!Services.droppedLinkHandler.canDropLink(event, true)) {
+    if (!Services.droppedLinkHandler.canDropLink153(event, true)) {
       event.dataTransfer.dropEffect = "none";
     }
   }
@@ -6282,7 +6282,7 @@ ${
 function getDroppableData(event) {
   let links;
   try {
-    links = Services.droppedLinkHandler.dropLinks(event);
+    links = Services.droppedLinkHandler.dropLinks153(event);
   } catch (ex) {
     // This is either an unexpected failure or a security exception; in either
     // case we should always return null.

@@ -93,7 +93,7 @@ class nsSelectionCommandsBase : public ControllerCommand {
   static nsresult GetPresShellFromWindow(nsPIDOMWindowOuter* aWindow,
                                          PresShell** aPresShell);
   static nsresult GetSelectionControllerFromWindow(
-      nsPIDOMWindowOuter* aWindow, nsISelectionController** aSelCon);
+      nsPIDOMWindowOuter* aWindow, nsISelectionController153** aSelCon);
 
   // no member variables, please, we're stateless!
 };
@@ -146,7 +146,7 @@ nsresult nsSelectionCommandsBase::GetPresShellFromWindow(
 }
 
 nsresult nsSelectionCommandsBase::GetSelectionControllerFromWindow(
-    nsPIDOMWindowOuter* aWindow, nsISelectionController** aSelCon) {
+    nsPIDOMWindowOuter* aWindow, nsISelectionController153** aSelCon) {
   RefPtr<PresShell> presShell;
   GetPresShellFromWindow(aWindow, getter_AddRefs(presShell));
   if (!presShell) {
@@ -163,13 +163,13 @@ static void AdjustFocusAfterCaretMove(nsPIDOMWindowOuter* aWindow) {
   nsFocusManager* fm = nsFocusManager::GetFocusManager();
   if (fm) {
     RefPtr<dom::Element> result;
-    fm->MoveFocus(aWindow, nullptr, nsIFocusManager::MOVEFOCUS_CARET,
-                  nsIFocusManager::FLAG_NOSCROLL, getter_AddRefs(result));
+    fm->MoveFocus(aWindow, nullptr, nsIFocusManager153::MOVEFOCUS_CARET,
+                  nsIFocusManager153::FLAG_NOSCROLL, getter_AddRefs(result));
   }
 }
 
 static bool IsCaretOnInWindow(nsPIDOMWindowOuter* aWindow,
-                              nsISelectionController* aSelCont) {
+                              nsISelectionController153* aSelCont) {
   // We allow the caret to be moved with arrow keys on any window for which
   // the caret is enabled. In particular, this includes caret-browsing mode
   // in non-chrome documents.
@@ -190,51 +190,51 @@ static bool IsCaretOnInWindow(nsPIDOMWindowOuter* aWindow,
 static constexpr struct BrowseCommand {
   Command reverse, forward;
   KeyboardScrollAction::KeyboardScrollActionType scrollAction;
-  nsresult (NS_STDCALL nsISelectionController::*scroll)(bool);
-  nsresult (NS_STDCALL nsISelectionController::*move)(bool, bool);
+  nsresult (NS_STDCALL nsISelectionController153::*scroll)(bool);
+  nsresult (NS_STDCALL nsISelectionController153::*move)(bool, bool);
 } browseCommands[] = {
     {Command::ScrollTop, Command::ScrollBottom,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll},
+     &nsISelectionController153::CompleteScroll},
     {Command::ScrollPageUp, Command::ScrollPageDown,
-     KeyboardScrollAction::eScrollPage, &nsISelectionController::ScrollPage},
+     KeyboardScrollAction::eScrollPage, &nsISelectionController153::ScrollPage},
     {Command::ScrollLineUp, Command::ScrollLineDown,
-     KeyboardScrollAction::eScrollLine, &nsISelectionController::ScrollLine},
+     KeyboardScrollAction::eScrollLine, &nsISelectionController153::ScrollLine},
     {Command::ScrollLeft, Command::ScrollRight,
      KeyboardScrollAction::eScrollCharacter,
-     &nsISelectionController::ScrollCharacter},
+     &nsISelectionController153::ScrollCharacter},
     {Command::MoveTop, Command::MoveBottom,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll,
-     &nsISelectionController::CompleteMove},
+     &nsISelectionController153::CompleteScroll,
+     &nsISelectionController153::CompleteMove},
     {Command::MovePageUp, Command::MovePageDown,
-     KeyboardScrollAction::eScrollPage, &nsISelectionController::ScrollPage,
-     &nsISelectionController::PageMove},
+     KeyboardScrollAction::eScrollPage, &nsISelectionController153::ScrollPage,
+     &nsISelectionController153::PageMove},
     {Command::LinePrevious, Command::LineNext,
-     KeyboardScrollAction::eScrollLine, &nsISelectionController::ScrollLine,
-     &nsISelectionController::LineMove},
+     KeyboardScrollAction::eScrollLine, &nsISelectionController153::ScrollLine,
+     &nsISelectionController153::LineMove},
     {Command::WordPrevious, Command::WordNext,
      KeyboardScrollAction::eScrollCharacter,
-     &nsISelectionController::ScrollCharacter,
-     &nsISelectionController::WordMove},
+     &nsISelectionController153::ScrollCharacter,
+     &nsISelectionController153::WordMove},
     {Command::CharPrevious, Command::CharNext,
      KeyboardScrollAction::eScrollCharacter,
-     &nsISelectionController::ScrollCharacter,
-     &nsISelectionController::CharacterMove},
+     &nsISelectionController153::ScrollCharacter,
+     &nsISelectionController153::CharacterMove},
     {Command::BeginLine, Command::EndLine,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll,
-     &nsISelectionController::IntraLineMove},
+     &nsISelectionController153::CompleteScroll,
+     &nsISelectionController153::IntraLineMove},
     {Command::BeginParagraph, Command::EndParagraph,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll,
-     &nsISelectionController::ParagraphMove}};
+     &nsISelectionController153::CompleteScroll,
+     &nsISelectionController153::ParagraphMove}};
 
 nsresult nsSelectMoveScrollCommand::DoCommand(const nsACString& aCommandName,
                                               nsICommandParams*,
                                               nsISupports* aCommandContext) {
   nsCOMPtr<nsPIDOMWindowOuter> piWindow(do_QueryInterface(aCommandContext));
-  nsCOMPtr<nsISelectionController> selCont;
+  nsCOMPtr<nsISelectionController153> selCont;
   GetSelectionControllerFromWindow(piWindow, getter_AddRefs(selCont));
   NS_ENSURE_TRUE(selCont, NS_ERROR_NOT_INITIALIZED);
 
@@ -275,43 +275,43 @@ static const struct PhysicalBrowseCommand {
   Command command;
   int16_t direction, amount;
   KeyboardScrollAction::KeyboardScrollActionType scrollAction;
-  nsresult (NS_STDCALL nsISelectionController::*scroll)(bool);
+  nsresult (NS_STDCALL nsISelectionController153::*scroll)(bool);
 } physicalBrowseCommands[] = {
     {Command::MoveLeft, nsISelectionController::MOVE_LEFT, 0,
      KeyboardScrollAction::eScrollCharacter,
-     &nsISelectionController::ScrollCharacter},
+     &nsISelectionController153::ScrollCharacter},
     {Command::MoveRight, nsISelectionController::MOVE_RIGHT, 0,
      KeyboardScrollAction::eScrollCharacter,
-     &nsISelectionController::ScrollCharacter},
+     &nsISelectionController153::ScrollCharacter},
     {Command::MoveUp, nsISelectionController::MOVE_UP, 0,
-     KeyboardScrollAction::eScrollLine, &nsISelectionController::ScrollLine},
+     KeyboardScrollAction::eScrollLine, &nsISelectionController153::ScrollLine},
     {Command::MoveDown, nsISelectionController::MOVE_DOWN, 0,
-     KeyboardScrollAction::eScrollLine, &nsISelectionController::ScrollLine},
+     KeyboardScrollAction::eScrollLine, &nsISelectionController153::ScrollLine},
     {Command::MoveLeft2, nsISelectionController::MOVE_LEFT, 1,
      KeyboardScrollAction::eScrollCharacter,
-     &nsISelectionController::ScrollCharacter},
+     &nsISelectionController153::ScrollCharacter},
     {Command::MoveRight2, nsISelectionController::MOVE_RIGHT, 1,
      KeyboardScrollAction::eScrollCharacter,
-     &nsISelectionController::ScrollCharacter},
+     &nsISelectionController153::ScrollCharacter},
     {Command::MoveUp2, nsISelectionController::MOVE_UP, 1,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll},
+     &nsISelectionController153::CompleteScroll},
     {Command::MoveDown2, nsISelectionController::MOVE_DOWN, 1,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll},
+     &nsISelectionController153::CompleteScroll},
     {Command::MoveLeft3, nsISelectionController::MOVE_LEFT, 2,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll},
+     &nsISelectionController153::CompleteScroll},
     {Command::MoveRight3, nsISelectionController::MOVE_RIGHT, 2,
      KeyboardScrollAction::eScrollComplete,
-     &nsISelectionController::CompleteScroll},
+     &nsISelectionController153::CompleteScroll},
 };
 
 nsresult nsPhysicalSelectMoveScrollCommand::DoCommand(
     const nsACString& aCommandName, nsICommandParams*,
     nsISupports* aCommandContext) {
   nsCOMPtr<nsPIDOMWindowOuter> piWindow(do_QueryInterface(aCommandContext));
-  nsCOMPtr<nsISelectionController> selCont;
+  nsCOMPtr<nsISelectionController153> selCont;
   GetSelectionControllerFromWindow(piWindow, getter_AddRefs(selCont));
   NS_ENSURE_TRUE(selCont, NS_ERROR_NOT_INITIALIZED);
 
@@ -348,28 +348,28 @@ nsresult nsPhysicalSelectMoveScrollCommand::DoCommand(
 
 static const struct SelectCommand {
   Command reverse, forward;
-  nsresult (NS_STDCALL nsISelectionController::*select)(bool, bool);
+  nsresult (NS_STDCALL nsISelectionController153::*select)(bool, bool);
 } selectCommands[] = {
     {Command::SelectCharPrevious, Command::SelectCharNext,
-     &nsISelectionController::CharacterMove},
+     &nsISelectionController153::CharacterMove},
     {Command::SelectWordPrevious, Command::SelectWordNext,
-     &nsISelectionController::WordMove},
+     &nsISelectionController153::WordMove},
     {Command::SelectBeginLine, Command::SelectEndLine,
-     &nsISelectionController::IntraLineMove},
+     &nsISelectionController153::IntraLineMove},
     {Command::SelectBeginParagraph, Command::SelectEndParagraph,
-     &nsISelectionController::ParagraphMove},
+     &nsISelectionController153::ParagraphMove},
     {Command::SelectLinePrevious, Command::SelectLineNext,
-     &nsISelectionController::LineMove},
+     &nsISelectionController153::LineMove},
     {Command::SelectPageUp, Command::SelectPageDown,
-     &nsISelectionController::PageMove},
+     &nsISelectionController153::PageMove},
     {Command::SelectTop, Command::SelectBottom,
-     &nsISelectionController::CompleteMove}};
+     &nsISelectionController153::CompleteMove}};
 
 nsresult nsSelectCommand::DoCommand(const nsACString& aCommandName,
                                     nsICommandParams*,
                                     nsISupports* aCommandContext) {
   nsCOMPtr<nsPIDOMWindowOuter> piWindow(do_QueryInterface(aCommandContext));
-  nsCOMPtr<nsISelectionController> selCont;
+  nsCOMPtr<nsISelectionController153> selCont;
   GetSelectionControllerFromWindow(piWindow, getter_AddRefs(selCont));
   NS_ENSURE_TRUE(selCont, NS_ERROR_NOT_INITIALIZED);
 
@@ -416,7 +416,7 @@ nsresult nsPhysicalSelectCommand::DoCommand(const nsACString& aCommandName,
                                             nsICommandParams* aParams,
                                             nsISupports* aCommandContext) {
   nsCOMPtr<nsPIDOMWindowOuter> piWindow(do_QueryInterface(aCommandContext));
-  nsCOMPtr<nsISelectionController> selCont;
+  nsCOMPtr<nsISelectionController153> selCont;
   GetSelectionControllerFromWindow(piWindow, getter_AddRefs(selCont));
   NS_ENSURE_TRUE(selCont, NS_ERROR_NOT_INITIALIZED);
 
@@ -619,8 +619,8 @@ nsresult nsClipboardImageCommands::DoClipboardCommand(
   }
   int32_t copyFlags = nsIDocumentViewerEdit::COPY_IMAGE_DATA |
                       nsIDocumentViewerEdit::COPY_IMAGE_HTML;
-  if (aParams) {
-    copyFlags = aParams->AsCommandParams()->GetInt("imageCopy");
+  if (nsCommandParams* params = nsCommandParams::FromInterface(aParams)) {
+    copyFlags = params->GetInt("imageCopy");
   }
   return aEdit->CopyImage(copyFlags);
 }
@@ -655,10 +655,10 @@ nsresult nsLookUpDictionaryCommand::DoCommand(const nsACString& aCommandName,
   if (NS_WARN_IF(!nsContentUtils::IsSafeToRunScript())) {
     return NS_ERROR_NOT_AVAILABLE;
   }
-  if (!aParams) {
+  nsCommandParams* params = nsCommandParams::FromInterface(aParams);
+  if (!params) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
-  nsCommandParams* params = aParams->AsCommandParams();
 
   ErrorResult error;
   int32_t x = params->GetInt("x", error);

@@ -39,7 +39,12 @@ class nsScriptErrorNote final : public nsIScriptErrorNote {
 };
 
 // Definition of nsScriptError..
-class nsScriptErrorBase : public nsIScriptError, public nsIConsoleMessage153 {
+// Both nsIScriptError twins derive from the 52 nsIConsoleMessage, so the class
+// holds two nsIConsoleMessage subobjects; nsIScriptError names the canonical
+// one.
+class nsScriptErrorBase : public nsIScriptError,
+                          public nsIScriptError153,
+                          public nsIConsoleMessage153 {
  public:
   nsScriptErrorBase();
 
@@ -49,7 +54,22 @@ class nsScriptErrorBase : public nsIScriptError, public nsIConsoleMessage153 {
 
   NS_DECL_NSICONSOLEMESSAGE153
   NS_IMETHOD GetMessageMoz(char16_t** aMessage) override;
-  NS_DECL_NSISCRIPTERROR
+  NS_DECL_NSISCRIPTERROR153
+
+  // 52 nsIScriptError members whose C++ signatures differ from the 153 ones;
+  // the remaining 52 members share the 153 methods.
+  NS_IMETHOD GetSourceName(nsAString& aSourceName) override;
+  NS_IMETHOD GetSourceLine(nsAString& aSourceLine) override;
+  NS_IMETHOD Init(const nsAString& message, const nsAString& sourceName,
+                  const nsAString& sourceLine, uint32_t lineNumber,
+                  uint32_t columnNumber, uint32_t flags,
+                  const char* category) override;
+  NS_IMETHOD InitWithWindowID(const nsAString& message,
+                              const nsAString& sourceName,
+                              const nsAString& sourceLine, uint32_t lineNumber,
+                              uint32_t columnNumber, uint32_t flags,
+                              const nsACString& category,
+                              uint64_t aInnerWindowID) override;
 
   void AddNote(nsIScriptErrorNote* note);
 
@@ -71,6 +91,8 @@ class nsScriptErrorBase : public nsIScriptError, public nsIConsoleMessage153 {
   nsString mMessage;
   nsString mMessageName;
   nsCString mSourceName;
+  // 52 nsIScriptError.sourceLine; only the 52 init methods set it.
+  nsString mSourceLine;
   nsString mCssSelectors;
   uint32_t mSourceId;
   uint32_t mLineNumber;

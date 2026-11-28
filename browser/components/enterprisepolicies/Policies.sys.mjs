@@ -4177,7 +4177,7 @@ function blockAboutPage(manager, feature) {
 }
 
 let ChromeURLBlockPolicy = {
-  shouldLoad(contentLocation, loadInfo) {
+  shouldLoad153(contentLocation, loadInfo) {
     let contentType = loadInfo.externalContentPolicyType;
     if (
       (contentLocation.scheme != "chrome" &&
@@ -4193,17 +4193,17 @@ let ChromeURLBlockPolicy = {
         return contentLocationSpec.startsWith(aboutPage.toLowerCase());
       })
     ) {
-      return Ci.nsIContentPolicy.REJECT_POLICY;
+      return Ci.nsIContentPolicy153.REJECT_POLICY;
     }
     return Ci.nsIContentPolicy.ACCEPT;
   },
-  shouldProcess() {
+  shouldProcess153() {
     return Ci.nsIContentPolicy.ACCEPT;
   },
   classDescription: "Policy Engine Content Policy",
   contractID: "@mozilla-org/policy-engine-content-policy-service;1",
   classID: Components.ID("{ba7b9118-cabc-4845-8b26-4215d2a59ed7}"),
-  QueryInterface: ChromeUtils.generateQI(["nsIContentPolicy"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIContentPolicy153"]),
   createInstance(aOuter, iid) {
     return this.QueryInterface(iid);
   },

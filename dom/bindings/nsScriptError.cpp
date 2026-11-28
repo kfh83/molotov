@@ -16,6 +16,7 @@
 #include "nsContentUtils.h"
 #include "nsGlobalWindowInner.h"
 #include "nsIMutableArray.h"
+#include "nsIClassInfoImpl.h"
 #include "nsIScriptError.h"
 #include "nsNetUtil.h"
 #include "nsPIDOMWindow.h"
@@ -112,6 +113,18 @@ nsScriptErrorBase::GetErrorMessage(nsAString& aResult) {
 NS_IMETHODIMP
 nsScriptErrorBase::GetSourceName(nsACString& aResult) {
   aResult.Assign(mSourceName);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsScriptErrorBase::GetSourceName(nsAString& aResult) {
+  CopyUTF8toUTF16(mSourceName, aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsScriptErrorBase::GetSourceLine(nsAString& aResult) {
+  aResult.Assign(mSourceLine);
   return NS_OK;
 }
 
@@ -267,6 +280,41 @@ nsScriptErrorBase::InitWithWindowID(const nsAString& message,
 
   if (aInnerWindowID && NS_IsMainThread()) InitializeOnMainThread();
 
+  return NS_OK;
+}
+
+// 52 nsIScriptError init methods: they forward to the 153 ones (through the
+// virtual 153 entry points, so nsScriptErrorWithStack's override runs) and
+// keep the 52 source line.
+NS_IMETHODIMP
+nsScriptErrorBase::Init(const nsAString& message, const nsAString& sourceName,
+                        const nsAString& sourceLine, uint32_t lineNumber,
+                        uint32_t columnNumber, uint32_t flags,
+                        const char* category) {
+  nsAutoCString categoryString;
+  if (category) {
+    categoryString.Assign(category);
+  }
+  nsresult rv = static_cast<nsIScriptError153*>(this)->Init(
+      message, NS_ConvertUTF16toUTF8(sourceName), lineNumber, columnNumber,
+      flags, categoryString, false, false);
+  NS_ENSURE_SUCCESS(rv, rv);
+  mSourceLine.Assign(sourceLine);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsScriptErrorBase::InitWithWindowID(const nsAString& message,
+                                    const nsAString& sourceName,
+                                    const nsAString& sourceLine,
+                                    uint32_t lineNumber, uint32_t columnNumber,
+                                    uint32_t flags, const nsACString& category,
+                                    uint64_t aInnerWindowID) {
+  nsresult rv = static_cast<nsIScriptError153*>(this)->InitWithWindowID(
+      message, NS_ConvertUTF16toUTF8(sourceName), lineNumber, columnNumber,
+      flags, category, aInnerWindowID, false);
+  NS_ENSURE_SUCCESS(rv, rv);
+  mSourceLine.Assign(sourceLine);
   return NS_OK;
 }
 
@@ -467,8 +515,24 @@ bool nsScriptErrorBase::ComputeIsFromChromeContext(
   return winPrincipal->IsSystemPrincipal();
 }
 
-NS_IMPL_ISUPPORTS(nsScriptError, nsIConsoleMessage, nsIConsoleMessage153,
-                  nsIScriptError)
+NS_IMPL_CLASSINFO(nsScriptError, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_SCRIPTERROR_CID)
+
+NS_IMPL_ADDREF(nsScriptError)
+NS_IMPL_RELEASE(nsScriptError)
+
+NS_INTERFACE_MAP_BEGIN(nsScriptError)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIScriptError)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIConsoleMessage, nsIScriptError)
+  NS_INTERFACE_MAP_ENTRY(nsIConsoleMessage153)
+  NS_INTERFACE_MAP_ENTRY(nsIScriptError)
+  NS_INTERFACE_MAP_ENTRY(nsIScriptError153)
+  NS_IMPL_QUERY_CLASSINFO(nsScriptError)
+NS_INTERFACE_MAP_END
+
+// The 52 twins come first so wrappers resolve shared names to the 52 members.
+NS_IMPL_CI_INTERFACE_GETTER(nsScriptError, nsIScriptError, nsIScriptError153,
+                            nsIConsoleMessage, nsIConsoleMessage153)
 
 nsScriptErrorNote::nsScriptErrorNote()
     : mSourceId(0), mLineNumber(0), mColumnNumber(0) {}

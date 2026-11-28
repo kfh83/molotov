@@ -75,9 +75,9 @@ function logConsoleMessage(options = {}) {
     };
 
     const scriptError = Cc["@mozilla.org/scripterror;1"].createInstance(
-      Ci.nsIScriptError
+      Ci.nsIScriptError153
     );
-    scriptError.initWithWindowID(
+    scriptError.initWithWindowID153(
       _options.message,
       _options.sourceName || "sourceName",
       _options.lineNumber || 0,

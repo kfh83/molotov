@@ -50,7 +50,7 @@ async function doTest() {
           screenX: content.mozInnerScreenX * content.devicePixelRatio,
           screenY: content.mozInnerScreenY * content.devicePixelRatio,
           viewId: winUtils.getViewId(content.document.documentElement),
-          presShellId: winUtils.getPresShellId(),
+          presShellId: winUtils.getPresShellId153(),
         };
       }
     );

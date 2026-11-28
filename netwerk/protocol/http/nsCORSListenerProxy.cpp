@@ -1898,7 +1898,7 @@ void nsCORSListenerProxy::LogBlockedCORSRequest(
     return;
   }
 
-  nsCOMPtr<nsIScriptError> scriptError =
+  nsCOMPtr<nsIScriptError153> scriptError =
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID, &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("Failed to log blocked cross-site request (no scriptError)");

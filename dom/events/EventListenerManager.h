@@ -17,7 +17,7 @@
 #include "nsTArray.h"
 #include "nsTObserverArray.h"
 
-class nsIEventListenerInfo;
+class nsIEventListenerInfo153;
 class nsPIDOMWindowInner;
 class JSTracer;
 
@@ -36,7 +36,7 @@ class Element;
 }  // namespace dom
 
 using EventListenerHolder =
-    dom::CallbackObjectHolder<dom::EventListener, nsIDOMEventListener>;
+    dom::CallbackObjectHolder<dom::EventListener, nsIDOMEventListener153>;
 
 struct EventListenerFlags {
   friend class EventListenerManager;
@@ -348,7 +348,8 @@ class EventListenerManager final : public EventListenerManagerBase {
 
   NS_DECL_CYCLE_COLLECTION_NATIVE_CLASS(EventListenerManager)
 
-  void AddEventListener(const nsAString& aType, nsIDOMEventListener* aListener,
+  void AddEventListener(const nsAString& aType,
+                        nsIDOMEventListener153* aListener,
                         bool aUseCapture, bool aWantsUntrusted) {
     AddEventListener(aType, EventListenerHolder(aListener), aUseCapture,
                      aWantsUntrusted);
@@ -360,7 +361,8 @@ class EventListenerManager final : public EventListenerManagerBase {
                      aWantsUntrusted);
   }
   void RemoveEventListener(const nsAString& aType,
-                           nsIDOMEventListener* aListener, bool aUseCapture) {
+                           nsIDOMEventListener153* aListener,
+                           bool aUseCapture) {
     RemoveEventListener(aType, EventListenerHolder(aListener), aUseCapture);
   }
   void RemoveEventListener(const nsAString& aType,
@@ -373,12 +375,18 @@ class EventListenerManager final : public EventListenerManagerBase {
                                bool aWantsUntrusted, bool aSystemEventGroup);
   void RemoveListenerForAllEvents(dom::EventListener* aListener,
                                   bool aUseCapture, bool aSystemEventGroup);
+  // Native (nsIDOMEventListener153) forms, used for Firefox 52 listeners.
+  void AddListenerForAllEvents(nsIDOMEventListener153* aListener,
+                               bool aUseCapture, bool aWantsUntrusted,
+                               bool aSystemEventGroup);
+  void RemoveListenerForAllEvents(nsIDOMEventListener153* aListener,
+                                  bool aUseCapture, bool aSystemEventGroup);
 
   /**
    * Sets events listeners of all types.
    * @param an event listener
    */
-  void AddEventListenerByType(nsIDOMEventListener* aListener,
+  void AddEventListenerByType(nsIDOMEventListener153* aListener,
                               const nsAString& type,
                               const EventListenerFlags& aFlags) {
     AddEventListenerByType(EventListenerHolder(aListener), type, aFlags);
@@ -393,7 +401,7 @@ class EventListenerManager final : public EventListenerManagerBase {
       const EventListenerFlags& aFlags,
       const dom::Optional<bool>& aPassive = dom::Optional<bool>(),
       dom::AbortSignal* aSignal = nullptr);
-  void RemoveEventListenerByType(nsIDOMEventListener* aListener,
+  void RemoveEventListenerByType(nsIDOMEventListener153* aListener,
                                  const nsAString& type,
                                  const EventListenerFlags& aFlags) {
     RemoveEventListenerByType(EventListenerHolder(aListener), type, aFlags);
@@ -506,7 +514,7 @@ class EventListenerManager final : public EventListenerManagerBase {
    * Sets aList to the list of nsIEventListenerInfo objects representing the
    * listeners managed by this listener manager.
    */
-  nsresult GetListenerInfo(nsTArray<RefPtr<nsIEventListenerInfo>>& aList);
+  nsresult GetListenerInfo(nsTArray<RefPtr<nsIEventListenerInfo153>>& aList);
 
   nsresult IsListenerEnabled(nsAString& aType, JSObject* aListener,
                              bool aCapturing, bool aAllowsUntrusted,

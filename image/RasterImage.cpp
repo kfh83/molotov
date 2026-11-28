@@ -1744,7 +1744,7 @@ void RasterImage::NotifyDecodeComplete(
 void RasterImage::ReportDecoderError() {
   nsCOMPtr<nsIConsoleService> consoleService =
       do_GetService(NS_CONSOLESERVICE_CONTRACTID);
-  nsCOMPtr<nsIScriptError> errorObject =
+  nsCOMPtr<nsIScriptError153> errorObject =
       do_CreateInstance(NS_SCRIPTERROR_CONTRACTID);
 
   if (consoleService && errorObject) {

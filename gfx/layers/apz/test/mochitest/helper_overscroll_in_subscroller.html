@@ -46,7 +46,7 @@
 
   // A utility function to collect overscrolled scroll container information.
   function collectOverscrolledData() {
-    const apzData = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData().additionalData;
+    const apzData = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData153().additionalData;
     return apzData.filter(data => {
       return SpecialPowers.wrap(data).value.split(",").includes("overscrolled");
     });

@@ -74,7 +74,7 @@ add_task(async () => {
       // <textarea>A[]</textarea>
       {
         const waitForSelectionChange = promiseSelectionChange();
-        windowUtils.sendContentCommandEvent("insertText", null, "A");
+        windowUtils.sendContentCommandEvent153("insertText", null, "A");
         info(`Waiting for a selection change after inserting "A"...`);
         await waitForSelectionChange;
         info(`Waiting for <textarea> value...`);
@@ -121,7 +121,7 @@ add_task(async () => {
       // <textarea>A B[]</textarea>
       {
         const waitForSelectionChange = promiseSelectionChange();
-        windowUtils.sendContentCommandEvent("insertText", null, "B");
+        windowUtils.sendContentCommandEvent153("insertText", null, "B");
         info(`Waiting for a selection change after inserting "B"...`);
         await waitForSelectionChange;
         info(`Waiting for <textarea> value...`);

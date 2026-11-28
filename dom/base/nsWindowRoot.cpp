@@ -344,14 +344,33 @@ void nsWindowRoot::GetEnabledDisabledCommandsForControllers(
     nsCOMPtr<nsIController> controller;
     aControllers->GetControllerAt(c, getter_AddRefs(controller));
 
+    // Native controllers answer the 153 twin; script controllers written
+    // against 52 only implement nsICommandController.
+    nsCOMPtr<nsICommandController153> commandController153(
+        do_QueryInterface(controller));
     nsCOMPtr<nsICommandController> commandController(
         do_QueryInterface(controller));
-    if (commandController) {
+    if (commandController153 || commandController) {
       // All of our default command controllers have 20-60 commands.  Let's just
       // leave enough space here for all of them so we probably don't need to
       // heap-allocate.
       AutoTArray<nsCString, 64> commands;
-      if (NS_SUCCEEDED(commandController->GetSupportedCommands(commands))) {
+      nsresult rv;
+      if (commandController153) {
+        rv = commandController153->GetSupportedCommands(commands);
+      } else {
+        uint32_t count = 0;
+        char** rawCommands = nullptr;
+        rv = commandController->GetSupportedCommands(&count, &rawCommands);
+        if (NS_SUCCEEDED(rv)) {
+          for (uint32_t i = 0; i < count; ++i) {
+            commands.AppendElement(nsDependentCString(rawCommands[i]));
+            free(rawCommands[i]);
+          }
+          free(rawCommands);
+        }
+      }
+      if (NS_SUCCEEDED(rv)) {
         for (auto& commandStr : commands) {
           // Use a hash to determine which commands have already been handled by
           // earlier controllers, as the earlier controller's result should get

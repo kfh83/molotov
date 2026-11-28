@@ -352,7 +352,7 @@ function promiseStartLegacyDownload(aSourceUrl, aOptions) {
           null,
           null,
           targetFile,
-          Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
+          Ci.nsIContentPolicy153.TYPE_SAVEAS_DOWNLOAD,
           isPrivate
         );
       })

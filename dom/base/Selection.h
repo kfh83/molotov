@@ -616,6 +616,11 @@ class Selection final : public nsSupportsWeakReference,
   void ToStringWithFormat(const nsAString& aFormatType, uint32_t aFlags,
                           int32_t aWrapColumn, nsAString& aReturn,
                           mozilla::ErrorResult& aRv);
+  // Native listeners implement nsISelectionListener153; the 52
+  // nsISelectionListener overloads (the chrome-only WebIDL entry points) wrap
+  // a 52 listener in an adapter that forwards the 153 notification.
+  void AddSelectionListener(nsISelectionListener153* aListener);
+  void RemoveSelectionListener(nsISelectionListener153* aListener);
   void AddSelectionListener(nsISelectionListener* aListener);
   void RemoveSelectionListener(nsISelectionListener* aListener);
 
@@ -1169,7 +1174,7 @@ class Selection final : public nsSupportsWeakReference,
   RefPtr<AccessibleCaretEventHub> mAccessibleCaretEventHub;
   RefPtr<SelectionChangeEventDispatcher> mSelectionChangeEventDispatcher;
   RefPtr<AutoScroller> mAutoScroller;
-  nsTArray<nsCOMPtr<nsISelectionListener>> mSelectionListeners;
+  nsTArray<nsCOMPtr<nsISelectionListener153>> mSelectionListeners;
   nsRevocableEventPtr<ScrollSelectionIntoViewEvent> mScrollEvent;
   CachedOffsetForFrame* mCachedOffsetForFrame;
   nsDirection mDirection;
@@ -1272,8 +1277,8 @@ class MOZ_RAII AutoHideSelectionChanges final {
 }  // namespace dom
 
 constexpr bool IsValidRawSelectionType(RawSelectionType aRawSelectionType) {
-  return aRawSelectionType >= nsISelectionController::SELECTION_NONE &&
-         aRawSelectionType <= nsISelectionController::SELECTION_TARGET_TEXT;
+  return aRawSelectionType >= nsISelectionController153::SELECTION_NONE &&
+         aRawSelectionType <= nsISelectionController153::SELECTION_TARGET_TEXT;
 }
 
 constexpr SelectionType ToSelectionType(RawSelectionType aRawSelectionType) {
@@ -1298,6 +1303,64 @@ constexpr SelectionTypeMask ToSelectionTypeMask(SelectionType aSelectionType) {
              ? 0
              : static_cast<SelectionTypeMask>(
                    1 << (static_cast<uint8_t>(aSelectionType) - 1));
+}
+
+/**
+ * Firefox 52's nsISelectionController::SELECTION_* values are bit flags
+ * (NORMAL=1, SPELLCHECK=2, IME_RAWINPUT=4, ..., URLSTRIKEOUT=512).  This maps
+ * them to SelectionType for the 52 nsISelectionController members.
+ */
+constexpr SelectionType ToSelectionTypeFrom52(
+    RawSelectionType aRawSelectionType52) {
+  switch (aRawSelectionType52) {
+    case nsISelectionController::SELECTION_NONE:
+      return SelectionType::eNone;
+    case nsISelectionController::SELECTION_NORMAL:
+      return SelectionType::eNormal;
+    case nsISelectionController::SELECTION_SPELLCHECK:
+      return SelectionType::eSpellCheck;
+    case nsISelectionController::SELECTION_IME_RAWINPUT:
+      return SelectionType::eIMERawClause;
+    case nsISelectionController::SELECTION_IME_SELECTEDRAWTEXT:
+      return SelectionType::eIMESelectedRawClause;
+    case nsISelectionController::SELECTION_IME_CONVERTEDTEXT:
+      return SelectionType::eIMEConvertedClause;
+    case nsISelectionController::SELECTION_IME_SELECTEDCONVERTEDTEXT:
+      return SelectionType::eIMESelectedClause;
+    case nsISelectionController::SELECTION_ACCESSIBILITY:
+      return SelectionType::eAccessibility;
+    case nsISelectionController::SELECTION_FIND:
+      return SelectionType::eFind;
+    case nsISelectionController::SELECTION_URLSECONDARY:
+      return SelectionType::eURLSecondary;
+    case nsISelectionController::SELECTION_URLSTRIKEOUT:
+      return SelectionType::eURLStrikeout;
+    default:
+      return SelectionType::eInvalid;
+  }
+}
+
+/**
+ * Converts Firefox 52's nsISelectionController::SCROLL_* flags to
+ * nsISelectionController153::ControllerScrollFlags.  SCROLL_FOR_CARET_MOVE
+ * only fed telemetry in 52 and has no counterpart.
+ */
+constexpr nsISelectionController153::ControllerScrollFlags
+ToControllerScrollFlagsFrom52(int16_t aFlags52) {
+  uint8_t flags = 0;
+  if (aFlags52 & nsISelectionController::SCROLL_SYNCHRONOUS) {
+    flags |= nsISelectionController153::SCROLL_SYNCHRONOUS;
+  }
+  if (aFlags52 & nsISelectionController::SCROLL_FIRST_ANCESTOR_ONLY) {
+    flags |= nsISelectionController153::SCROLL_FIRST_ANCESTOR_ONLY;
+  }
+  if (aFlags52 & nsISelectionController::SCROLL_CENTER_VERTICALLY) {
+    flags |= nsISelectionController153::SCROLL_VERTICAL_CENTER;
+  }
+  if (aFlags52 & nsISelectionController::SCROLL_OVERFLOW_HIDDEN) {
+    flags |= nsISelectionController153::SCROLL_OVERFLOW_HIDDEN;
+  }
+  return static_cast<nsISelectionController153::ControllerScrollFlags>(flags);
 }
 
 inline std::ostream& operator<<(
@@ -1338,7 +1401,7 @@ class SelectionChangeGuard {
 
 }  // namespace mozilla
 
-inline nsresult nsISelectionController::ScrollSelectionIntoView(
+inline nsresult nsISelectionController153::ScrollSelectionIntoView(
     mozilla::SelectionType aType, SelectionRegion aRegion,
     const mozilla::AxisScrollParams& aVertical = mozilla::AxisScrollParams(),
     const mozilla::AxisScrollParams& aHorizontal = mozilla::AxisScrollParams(),
@@ -1352,7 +1415,7 @@ inline nsresult nsISelectionController::ScrollSelectionIntoView(
                                    aScrollFlags, aMode);
 }
 
-inline nsresult nsISelectionController::ScrollSelectionIntoView(
+inline nsresult nsISelectionController153::ScrollSelectionIntoView(
     mozilla::SelectionType aType, SelectionRegion aRegion,
     mozilla::SelectionScrollMode aMode) {
   return ScrollSelectionIntoView(aType, aRegion, mozilla::AxisScrollParams(),

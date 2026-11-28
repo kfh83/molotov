@@ -30,7 +30,7 @@ class DrawTarget;
 }  // namespace mozilla
 
 //-----------------------------------------------------------------------------
-class nsCaret final : public nsISelectionListener {
+class nsCaret final : public nsISelectionListener153 {
   typedef mozilla::gfx::DrawTarget DrawTarget;
 
  public:
@@ -134,7 +134,7 @@ class nsCaret final : public nsISelectionListener {
                   const nsPoint& aOffset);
 
   // nsISelectionListener interface
-  NS_DECL_NSISELECTIONLISTENER
+  NS_DECL_NSISELECTIONLISTENER153
 
   /** The current caret position. */
   struct CaretPosition {

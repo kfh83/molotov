@@ -10,7 +10,7 @@
 #include "nsString.h"
 
 NS_IMPL_ISUPPORTS(nsBaseCommandController, nsIController, nsICommandController,
-                  nsBaseCommandController);
+                  nsICommandController153, nsBaseCommandController);
 
 nsBaseCommandController::nsBaseCommandController(
     nsControllerCommandTable* aControllerCommandTable)
@@ -95,6 +95,22 @@ NS_IMETHODIMP
 nsBaseCommandController::GetSupportedCommands(nsTArray<nsCString>& aCommands) {
   NS_ENSURE_STATE(mCommandTable);
   mCommandTable->GetSupportedCommands(aCommands);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsBaseCommandController::GetSupportedCommands(uint32_t* aCount,
+                                              char*** aCommands) {
+  NS_ENSURE_STATE(mCommandTable);
+  nsTArray<nsCString> commands;
+  mCommandTable->GetSupportedCommands(commands);
+  char** result =
+      static_cast<char**>(moz_xmalloc(sizeof(char*) * commands.Length()));
+  for (uint32_t i = 0; i < commands.Length(); ++i) {
+    result[i] = ToNewCString(commands[i]);
+  }
+  *aCount = commands.Length();
+  *aCommands = result;
   return NS_OK;
 }
 

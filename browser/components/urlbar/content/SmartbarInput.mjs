@@ -7060,7 +7060,7 @@ ${
 function getDroppableData(event) {
   let links;
   try {
-    links = Services.droppedLinkHandler.dropLinks(event);
+    links = Services.droppedLinkHandler.dropLinks153(event);
   } catch (ex) {
     // This is either an unexpected failure or a security exception; in either
     // case we should always return null.

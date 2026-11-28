@@ -110,7 +110,7 @@ class nsAtom;
 class nsView;
 class nsFrameSelection;
 class nsIWidget;
-class nsISelectionController;
+class nsISelectionController153;
 class nsILineIterator;
 class nsTextControlFrame;
 class gfxSkipChars;
@@ -4119,7 +4119,7 @@ class nsIFrame : public nsQueryFrame {
   /**
    * Called to retrieve the SelectionController associated with the frame.
    */
-  nsISelectionController* GetSelectionController() const;
+  nsISelectionController153* GetSelectionController() const;
 
   /**
    * Return the display value of selections which is default to SELECTION_OFF if

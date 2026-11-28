@@ -369,8 +369,8 @@ export class FormAutofillChild extends JSWindowActorChild {
       return;
     }
 
-    const method = Services.focus.getLastFocusMethod(this.contentWindow);
-    const isProgrammatic = !!(method & Ci.nsIFocusManager.FLAG_BYJS);
+    const method = Services.focus.getLastFocusMethod153(this.contentWindow);
+    const isProgrammatic = !!(method & Ci.nsIFocusManager153.FLAG_BYJS);
     const skipCheck = Services.prefs.getBoolPref(
       "extensions.formautofill.skipProgrammaticCheckForTests",
       false

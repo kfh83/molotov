@@ -113,7 +113,7 @@ add_task(async function test_new_window() {
   // in new windows instead of new tabs.
   Services.prefs.setIntPref(
     OPEN_LOCATION_PREF,
-    Ci.nsIBrowserDOMWindow.OPEN_NEWWINDOW
+    Ci.nsIBrowserDOMWindow153.OPEN_NEWWINDOW
   );
 
   for (let testWindow of [normalWindow, privateWindow]) {

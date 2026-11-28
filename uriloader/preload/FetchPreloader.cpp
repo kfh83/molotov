@@ -33,7 +33,7 @@ NS_IMPL_ISUPPORTS(FetchPreloader, nsIStreamListener153, nsIStreamListener,
                   nsIRequestObserver153, nsIRequestObserver)
 
 FetchPreloader::FetchPreloader()
-    : FetchPreloader(nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD) {}
+    : FetchPreloader(nsIContentPolicy153::TYPE_INTERNAL_FETCH_PRELOAD) {}
 
 FetchPreloader::FetchPreloader(nsContentPolicyType aContentPolicyType)
     : mContentPolicyType(aContentPolicyType) {}

@@ -12,7 +12,8 @@ nsWebBrowserContentPolicy::nsWebBrowserContentPolicy() = default;
 
 nsWebBrowserContentPolicy::~nsWebBrowserContentPolicy() = default;
 
-NS_IMPL_ISUPPORTS(nsWebBrowserContentPolicy, nsIContentPolicy)
+NS_IMPL_ISUPPORTS(nsWebBrowserContentPolicy, nsIContentPolicy, nsIContentPolicy153)
+NS_IMPL_NSICONTENTPOLICY_52(nsWebBrowserContentPolicy)
 
 NS_IMETHODIMP
 nsWebBrowserContentPolicy::ShouldLoad(nsIURI* aContentLocation,

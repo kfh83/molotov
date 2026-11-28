@@ -15,7 +15,7 @@
 
     const scrollId =
       SpecialPowers.DOMWindowUtils.getViewId(document.scrollingElement);
-    const data = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData();
+    const data = SpecialPowers.DOMWindowUtils.getCompositorAPZTestData153();
     for (apzcData of data.additionalData) {
       if (apzcData.key == scrollId) {
         ok(apzcData.value.split(",").includes("overscrolled"));

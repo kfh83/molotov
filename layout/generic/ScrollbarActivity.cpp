@@ -24,7 +24,7 @@ namespace mozilla::layout {
 
 using mozilla::dom::Element;
 
-NS_IMPL_ISUPPORTS(ScrollbarActivity, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(ScrollbarActivity, nsIDOMEventListener153)
 
 static bool DisplayOnMouseMove() {
   return LookAndFeel::GetInt(LookAndFeel::IntID::ScrollbarDisplayOnMouseMove);

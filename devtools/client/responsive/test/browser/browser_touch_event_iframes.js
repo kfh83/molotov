@@ -161,7 +161,7 @@ for (const mvcontent of META_VIEWPORT_CONTENTS) {
                 const scale = win.devicePixelRatio;
 
                 return new Promise(resolve => {
-                  utils.sendNativeMouseEvent(
+                  utils.sendNativeMouseEvent153(
                     screenX * scale,
                     screenY * scale,
                     utils.NATIVE_MOUSE_MESSAGE_BUTTON_DOWN,
@@ -169,7 +169,7 @@ for (const mvcontent of META_VIEWPORT_CONTENTS) {
                     0,
                     win.document.documentElement,
                     () => {
-                      utils.sendNativeMouseEvent(
+                      utils.sendNativeMouseEvent153(
                         screenX * scale,
                         screenY * scale,
                         utils.NATIVE_MOUSE_MESSAGE_BUTTON_UP,

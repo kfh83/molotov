@@ -39,7 +39,7 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner,
                                   public nsIBaseWindow,
                                   public nsIInterfaceRequestor,
                                   public nsIWebProgressListener,
-                                  public nsIDOMEventListener,
+                                  public nsIDOMEventListener153,
                                   public nsSupportsWeakReference {
   friend class nsWebBrowser;
 
@@ -48,7 +48,7 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner,
 
   NS_DECL_NSIBASEWINDOW
   NS_DECL_NSIDOCSHELLTREEOWNER
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBPROGRESSLISTENER
 

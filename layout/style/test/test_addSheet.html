@@ -24,7 +24,7 @@ function test(win, sheet) {
   let cs = win.getComputedStyle(win.document.body);
   is(cs.getPropertyValue("color"), "rgb(0, 0, 0)", "should have default color");
   var windowUtils = SpecialPowers.getDOMWindowUtils(win);
-  windowUtils.addSheet(sheet, SpecialPowers.Ci.nsIDOMWindowUtils.USER_SHEET);
+  windowUtils.addSheet153(sheet, SpecialPowers.Ci.nsIDOMWindowUtils.USER_SHEET);
   is(cs.getPropertyValue("color"), "rgb(255, 0, 0)", "should have changed color to red");
 }
 
@@ -74,8 +74,8 @@ add_task(async function test_addSheet_order_in_new_frame() {
       // of the styles is delayed until Document::FillStyleSet is called:
       // https://bugzilla.mozilla.org/show_bug.cgi?id=1961064#c5
       let windowUtils = SpecialPowers.getDOMWindowUtils(doc.defaultView);
-      windowUtils.addSheet(sheet1, USER_SHEET);
-      windowUtils.addSheet(sheet2, USER_SHEET);
+      windowUtils.addSheet153(sheet1, USER_SHEET);
+      windowUtils.addSheet153(sheet2, USER_SHEET);
       resolve();
     });
   });
@@ -91,8 +91,8 @@ add_task(async function test_addSheet_order_in_new_frame() {
   // At this point, mStyleSetFilled == true, so the style sheets are applied
   // immediately.
   let windowUtils = SpecialPowers.getDOMWindowUtils(f.contentWindow);
-  windowUtils.addSheet(sheet3, USER_SHEET);
-  windowUtils.addSheet(sheet4, USER_SHEET);
+  windowUtils.addSheet153(sheet3, USER_SHEET);
+  windowUtils.addSheet153(sheet4, USER_SHEET);
   is(cs.getPropertyValue("--css-var"), "4", "Last addSheet (4) applies last");
 
   f.remove();

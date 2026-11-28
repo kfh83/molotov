@@ -128,7 +128,7 @@ export class ContextMenuChild extends JSWindowActorChild {
                   },
                   this.contentWindow
                 );
-                this.contentWindow.windowUtils.dispatchEventToChromeOnly(
+                this.contentWindow.windowUtils.dispatchEventToChromeOnly153(
                   media,
                   event
                 );
@@ -473,7 +473,7 @@ export class ContextMenuChild extends JSWindowActorChild {
       return null;
     }
 
-    let elements = this.contentWindow.windowUtils.nodesFromRect(
+    let elements = this.contentWindow.windowUtils.nodesFromRect153(
       clientX,
       clientY,
       1,

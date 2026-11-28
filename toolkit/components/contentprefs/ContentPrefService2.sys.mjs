@@ -1129,7 +1129,7 @@ ContentPrefService2.prototype = {
     } catch (err) {}
     return groupStr.substring(
       0,
-      Ci.nsIContentPrefService2.GROUP_NAME_MAX_LENGTH - 1
+      Ci.nsIContentPrefService2153.GROUP_NAME_MAX_LENGTH - 1
     );
   },
 
@@ -1279,6 +1279,7 @@ ContentPrefService2.prototype = {
 
   QueryInterface: ChromeUtils.generateQI([
     "nsIContentPrefService2",
+    "nsIContentPrefService2153",
     "nsIObserver",
   ]),
 
@@ -1553,7 +1554,7 @@ ContentPrefService2.prototype = {
       WHERE LENGTH(name) > :maxlen
       `,
       {
-        maxlen: Ci.nsIContentPrefService2.GROUP_NAME_MAX_LENGTH,
+        maxlen: Ci.nsIContentPrefService2153.GROUP_NAME_MAX_LENGTH,
       }
     );
   },

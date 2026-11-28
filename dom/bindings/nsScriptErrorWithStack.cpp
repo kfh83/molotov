@@ -14,6 +14,7 @@
 #include "mozilla/HoldDropJSObjects.h"
 #include "mozilla/dom/ScriptSettings.h"
 #include "nsCycleCollectionParticipant.h"
+#include "nsIClassInfoImpl.h"
 #include "nsGlobalWindowInner.h"
 #include "nsJSUtils.h"
 #include "nsScriptError.h"
@@ -60,12 +61,21 @@ NS_IMPL_CYCLE_COLLECTION_TRACE_END
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsScriptErrorWithStack)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsScriptErrorWithStack)
 
+NS_IMPL_CLASSINFO(nsScriptErrorWithStack, nullptr, 0, {0})
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsScriptErrorWithStack)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIScriptError)
-  NS_INTERFACE_MAP_ENTRY(nsIConsoleMessage)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIConsoleMessage, nsIScriptError)
   NS_INTERFACE_MAP_ENTRY(nsIConsoleMessage153)
   NS_INTERFACE_MAP_ENTRY(nsIScriptError)
+  NS_INTERFACE_MAP_ENTRY(nsIScriptError153)
+  NS_IMPL_QUERY_CLASSINFO(nsScriptErrorWithStack)
 NS_INTERFACE_MAP_END
+
+// The 52 twins come first so wrappers resolve shared names to the 52 members.
+NS_IMPL_CI_INTERFACE_GETTER(nsScriptErrorWithStack, nsIScriptError,
+                            nsIScriptError153, nsIConsoleMessage,
+                            nsIConsoleMessage153)
 
 nsScriptErrorWithStack::nsScriptErrorWithStack(
     JS::Handle<mozilla::Maybe<JS::Value>> aException,

@@ -15,13 +15,13 @@ class KeyboardEvent;
 class XULMenuBarElement;
 class XULButtonElement;
 
-class MenuBarListener final : public nsIDOMEventListener {
+class MenuBarListener final : public nsIDOMEventListener153 {
  public:
   explicit MenuBarListener(XULMenuBarElement&);
 
   NS_DECL_ISUPPORTS
 
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   // Should be called when unbound from the document and so on.
   void Detach();

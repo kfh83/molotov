@@ -107,7 +107,7 @@ export class GeckoViewContentChild extends GeckoViewActorChild {
             break;
           }
 
-          windowUtils.remoteFrameFullscreenChanged(remoteFrame);
+          windowUtils.remoteFrameFullscreenChanged153(remoteFrame);
           break;
         }
 
@@ -125,7 +125,7 @@ export class GeckoViewContentChild extends GeckoViewActorChild {
       case "GeckoView:DOMFullscreenExited": {
         // During fullscreen, window size is changed. So don't restore viewport size.
         const restoreViewSize = this.orientation() == this.lastOrientation;
-        this.contentWindow?.windowUtils.exitFullscreen(!restoreViewSize);
+        this.contentWindow?.windowUtils.exitFullscreen153(!restoreViewSize);
         break;
       }
       case "GeckoView:ZoomToInput": {
@@ -133,7 +133,7 @@ export class GeckoViewContentChild extends GeckoViewActorChild {
         const dwu = contentWindow.windowUtils;
 
         const zoomToFocusedInput = function () {
-          if (!dwu.flushApzRepaints()) {
+          if (!dwu.flushApzRepaints153()) {
             dwu.zoomToFocusedInput();
             return;
           }

@@ -30,7 +30,7 @@ add_task(async function () {
 
   const windowId = await SpecialPowers.spawn(browser, [], async function () {
     let ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-      Ci.nsIConsoleAPIStorage
+      Ci.nsIConsoleAPIStorage153
     );
 
     let observerPromise = new Promise(resolve => {
@@ -97,7 +97,7 @@ add_task(async function () {
 
   await SpecialPowers.spawn(browser, [windowId], function (windowId) {
     var ConsoleAPIStorage = Cc["@mozilla.org/consoleAPI-storage;1"].getService(
-      Ci.nsIConsoleAPIStorage
+      Ci.nsIConsoleAPIStorage153
     );
     is(
       ConsoleAPIStorage.getEvents(windowId).length,

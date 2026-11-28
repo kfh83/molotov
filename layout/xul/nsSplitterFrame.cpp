@@ -98,13 +98,13 @@ static ResizeType ResizeTypeFromAttribute(const Element& aElement,
   return ResizeType::Closest;
 }
 
-class nsSplitterFrameInner final : public nsIDOMEventListener {
+class nsSplitterFrameInner final : public nsIDOMEventListener153 {
  protected:
   virtual ~nsSplitterFrameInner();
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOMEVENTLISTENER
+  NS_DECL_NSIDOMEVENTLISTENER153
 
   explicit nsSplitterFrameInner(nsSplitterFrame* aSplitter)
       : mOuter(aSplitter) {}
@@ -166,7 +166,7 @@ class nsSplitterFrameInner final : public nsIDOMEventListener {
   }
 };
 
-NS_IMPL_ISUPPORTS(nsSplitterFrameInner, nsIDOMEventListener)
+NS_IMPL_ISUPPORTS(nsSplitterFrameInner, nsIDOMEventListener153)
 
 ResizeType nsSplitterFrameInner::GetResizeBefore() {
   return ResizeTypeFromAttribute(*SplitterElement(), nsGkAtoms::resizebefore);
@@ -767,7 +767,7 @@ nsresult nsSplitterFrameInner::MouseMove(Event* aMouseEvent) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIDOMEventListener> kungfuDeathGrip(this);
+  nsCOMPtr<nsIDOMEventListener153> kungfuDeathGrip(this);
   mOuter->mContent->AsElement()->SetAttr(kNameSpaceID_None, nsGkAtoms::state,
                                          u"dragging"_ns, true);
 

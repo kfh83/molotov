@@ -254,7 +254,7 @@ class MainThreadConsoleData final {
   // All members, except for mRefCnt, are accessed only on the main thread,
   // except in MainThreadConsoleData destruction, at which point there are no
   // other references.
-  nsCOMPtr<nsIConsoleAPIStorage> mStorage;
+  nsCOMPtr<nsIConsoleAPIStorage153> mStorage;
   RefPtr<JSObjectHolder> mSandbox;
   nsTArray<nsString> mGroupStack;
 };

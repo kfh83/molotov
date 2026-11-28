@@ -14,7 +14,7 @@ const WORKLET_SCRIPT = "dynamic_import.js";
 function configureTest() {
   const ConsoleAPIStorage = SpecialPowers.Cc[
     "@mozilla.org/consoleAPI-storage;1"
-  ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage);
+  ].getService(SpecialPowers.Ci.nsIConsoleAPIStorage153);
 
   // We use console API to check if a TypeError has been thrown, as worklets
   // have limitations to post the result back to the main document:

@@ -58,7 +58,7 @@ async function runTest() {
   //    top level document which doesn't have any meta viewport either.
   // To avoid these situations we forcibly set the zoom level 1 here.
   const resolution = await SpecialPowers.spawn(window.top, [], () => {
-    return SpecialPowers.getDOMWindowUtils(content.window).getResolution();
+    return SpecialPowers.getDOMWindowUtils(content.window).getResolution153();
   });
 
   SimpleTest.registerCleanupFunction(async () => {
@@ -71,7 +71,7 @@ async function runTest() {
   });
   await SimpleTest.promiseWaitForCondition(async () => {
     const resolution = await SpecialPowers.spawn(window.top, [], () => {
-      return SpecialPowers.getDOMWindowUtils(content.window).getResolution();
+      return SpecialPowers.getDOMWindowUtils(content.window).getResolution153();
     });
     return resolution == 1.0;
   }, "Waiting for zoom level 1.0");

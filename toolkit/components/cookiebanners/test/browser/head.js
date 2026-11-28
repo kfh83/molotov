@@ -542,7 +542,7 @@ async function runEventTest({ mode, detectOnly, initFn, triggerFn, testURL }) {
       bubbles: true,
       cancelable: false,
     });
-    window.windowUtils.dispatchEventToChromeOnly(window, event);
+    window.windowUtils.dispatchEventToChromeOnly153(window, event);
   }
 
   await promiseEventDetected;

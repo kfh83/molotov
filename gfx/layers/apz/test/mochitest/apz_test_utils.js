@@ -225,7 +225,7 @@ function findRcdNode(apzcTree) {
 // element, and not in the content descriptions of other elements.
 function isLayerized(elementId) {
   var contentTestData =
-    SpecialPowers.getDOMWindowUtils(window).getContentAPZTestData();
+    SpecialPowers.getDOMWindowUtils(window).getContentAPZTestData153();
   var nonEmptyBucket = getLastNonemptyBucket(contentTestData.paints);
   ok(nonEmptyBucket != null, "expected at least one nonempty paint");
   var seqno = nonEmptyBucket.sequenceNumber;
@@ -250,7 +250,7 @@ function getLastContentDisplayportFor(
 ) {
   var contentTestData = SpecialPowers.getDOMWindowUtils(
     aOptions.popupElement ? aOptions.popupElement.documentGlobal : window
-  ).getContentAPZTestData(aOptions.popupElement);
+  ).getContentAPZTestData153(aOptions.popupElement);
   if (contentTestData == undefined) {
     ok(!aOptions.expectPainted, "expected to have apz test data (1)");
     return null;
@@ -278,7 +278,7 @@ function getLastContentDisplayportFor(
 // Return the APZC tree (as produced by buildApzcTree) for the last
 // non-empty paint received by the compositor.
 function getLastApzcTree() {
-  let data = SpecialPowers.getDOMWindowUtils(window).getCompositorAPZTestData();
+  let data = SpecialPowers.getDOMWindowUtils(window).getCompositorAPZTestData153();
   if (data == undefined) {
     ok(false, "expected to have compositor apz test data");
     return null;
@@ -327,7 +327,7 @@ function promiseOnlyApzControllerFlushedWithoutSetTimeout(
       resolve(!fail);
     };
     SpecialPowers.Services.obs.addObserver(repaintDone, "apz-repaints-flushed");
-    if (SpecialPowers.getDOMWindowUtils(aWindow).flushApzRepaints(aElement)) {
+    if (SpecialPowers.getDOMWindowUtils(aWindow).flushApzRepaints153(aElement)) {
       dump(
         "PromiseApzRepaintsFlushed: Flushed APZ repaints, waiting for callback...\n"
       );
@@ -803,7 +803,7 @@ function hitTest(point, popupElement = null) {
   var utils = getHitTestConfig().utils;
   dump("Hit-testing point (" + point.x + ", " + point.y + ")\n");
   utils.sendMozMouseHitTestEvent(point.x, point.y, popupElement);
-  var data = utils.getCompositorAPZTestData(popupElement);
+  var data = utils.getCompositorAPZTestData153(popupElement);
   ok(
     data.hitResults.length >= 1,
     "Expected at least one hit result in the APZTestData"
@@ -1116,7 +1116,7 @@ function visualViewportAsZoomedRect() {
 // in order for the test data to be logged.
 function assertNotCheckerboarded(utils, scrollerId, msgPrefix) {
   utils.advanceTimeAndRefresh(0);
-  var data = utils.getCompositorAPZTestData();
+  var data = utils.getCompositorAPZTestData153();
   //dump(JSON.stringify(data, null, 4));
   var found = false;
   for (apzcData of data.additionalData) {
@@ -1194,7 +1194,7 @@ async function promiseApzFlushedRepaintsInPopup(popup) {
         repaintDone,
         "apz-repaints-flushed"
       );
-      if (utils.flushApzRepaints()) {
+      if (utils.flushApzRepaints153()) {
         dump("Flushed APZ repaints, waiting for callback...\n");
       } else {
         dump(
@@ -1225,7 +1225,7 @@ function collectSampledScrollOffsets(aElement, aPopupElement = null) {
   const utils = SpecialPowers.getDOMWindowUtils(
     aPopupElement ? aPopupElement.documentGlobal : window
   );
-  let data = utils.getCompositorAPZTestData(aPopupElement);
+  let data = utils.getCompositorAPZTestData153(aPopupElement);
   let sampledResults = data.sampledResults;
 
   const layersId = utils.getLayersId(aPopupElement);
@@ -1310,7 +1310,7 @@ async function ensureApzReadyForPopup(
 ) {
   let retry = 0;
   while (
-    !SpecialPowers.getDOMWindowUtils(aWindow).flushApzRepaints(aPopupElement)
+    !SpecialPowers.getDOMWindowUtils(aWindow).flushApzRepaints153(aPopupElement)
   ) {
     await promiseFrame();
     retry++;

@@ -390,7 +390,7 @@ void WorkerErrorReport::LogErrorToConsole(const ErrorData& aReport,
     nsAutoCString category("Web Worker");
     uint32_t flags = aReport.isWarning() ? nsIScriptError::warningFlag
                                          : nsIScriptError::errorFlag;
-    if (NS_FAILED(scriptError->nsIScriptError::InitWithWindowID(
+    if (NS_FAILED(scriptError->nsIScriptError153::InitWithWindowID(
             aReport.message(), aReport.filename(), aReport.lineNumber(),
             aReport.columnNumber(), flags, category, aInnerWindowId))) {
       NS_WARNING("Failed to init script error!");
@@ -411,7 +411,8 @@ void WorkerErrorReport::LogErrorToConsole(const ErrorData& aReport,
 
   if (consoleService) {
     if (scriptError) {
-      if (NS_SUCCEEDED(consoleService->LogMessage(scriptError))) {
+      if (NS_SUCCEEDED(consoleService->LogMessage(
+              static_cast<nsIScriptError*>(scriptError.get())))) {
         return;
       }
       NS_WARNING("LogMessage failed!");

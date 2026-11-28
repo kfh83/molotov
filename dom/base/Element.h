@@ -73,7 +73,7 @@ class nsGlobalWindowInner;
 class nsGlobalWindowOuter;
 class nsImageLoadingContent;
 class nsIAutoCompletePopup;
-class nsIBrowser;
+class nsIBrowser153;
 class nsIDOMXULButtonElement;
 class nsIDOMXULContainerElement153;
 class nsIDOMXULContainerItemElement153;
@@ -2229,7 +2229,7 @@ class Element : public FragmentOrElement {
   already_AddRefed<nsIDOMXULSelectControlElement153> AsXULSelectControl();
   already_AddRefed<nsIDOMXULSelectControlItemElement153>
   AsXULSelectControlItem();
-  already_AddRefed<nsIBrowser> AsBrowser();
+  already_AddRefed<nsIBrowser153> AsBrowser();
   already_AddRefed<nsIAutoCompletePopup> AsAutoCompletePopup();
 
   /**

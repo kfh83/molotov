@@ -40,8 +40,8 @@ const Timer = Components.Constructor(
 
 const ScriptError = Components.Constructor(
   "@mozilla.org/scripterror;1",
-  "nsIScriptError",
-  "initWithWindowID"
+  "nsIScriptError153",
+  "initWithWindowID153"
 );
 
 import {
