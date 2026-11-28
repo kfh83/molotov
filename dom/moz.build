@@ -8,6 +8,7 @@ with Files("**"):
 
 interfaces = [
     "base",
+    "core",
     "events",
     "sidebar",
     "xul",
