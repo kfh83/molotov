@@ -244,7 +244,7 @@ function promiseStartLegacyDownload(aSourceUrl, aOptions) {
 
   let persist = Cc[
     "@mozilla.org/embedding/browser/nsWebBrowserPersist;1"
-  ].createInstance(Ci.nsIWebBrowserPersist);
+  ].createInstance(Ci.nsIWebBrowserPersist153);
   if (aOptions) {
     aOptions.outPersist = persist;
   }
@@ -343,7 +343,7 @@ function promiseStartLegacyDownload(aSourceUrl, aOptions) {
         persist.progressListener = transfer;
 
         // Start the actual download process.
-        persist.saveURI(
+        persist.saveURI153(
           sourceURI,
           Services.scriptSecurityManager.getSystemPrincipal(),
           0,

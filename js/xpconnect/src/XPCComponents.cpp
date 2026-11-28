@@ -2467,8 +2467,10 @@ NS_IMETHODIMP
 nsXPCComponents_Utils::CreateDocumentEncoder(
     const char* aContentType, nsIDocumentEncoder** aDocumentEncoder) {
   NS_ENSURE_ARG_POINTER(aDocumentEncoder);
-  nsCOMPtr<nsIDocumentEncoder> encoder = do_createDocumentEncoder(aContentType);
-  encoder.forget(aDocumentEncoder);
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
+      do_createDocumentEncoder(aContentType);
+  nsCOMPtr<nsIDocumentEncoder> encoder52 = do_QueryInterface(encoder);
+  encoder52.forget(aDocumentEncoder);
   return NS_OK;
 }
 
@@ -2476,8 +2478,9 @@ NS_IMETHODIMP
 nsXPCComponents_Utils::CreateHTMLCopyEncoder(
     nsIDocumentEncoder** aDocumentEncoder) {
   NS_ENSURE_ARG_POINTER(aDocumentEncoder);
-  nsCOMPtr<nsIDocumentEncoder> encoder = do_createHTMLCopyEncoder();
-  encoder.forget(aDocumentEncoder);
+  nsCOMPtr<nsIDocumentEncoder153> encoder = do_createHTMLCopyEncoder();
+  nsCOMPtr<nsIDocumentEncoder> encoder52 = do_QueryInterface(encoder);
+  encoder52.forget(aDocumentEncoder);
   return NS_OK;
 }
 

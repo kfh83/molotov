@@ -1457,7 +1457,8 @@ nsresult WorkerPrivate::SetCsp(nsIContentSecurityPolicy* aCSP) {
   if (!aCSP) {
     return NS_OK;
   }
-  aCSP->EnsureEventTarget(mMainThreadEventTarget);
+  nsCOMPtr<nsIContentSecurityPolicy153>(do_QueryInterface(aCSP))
+      ->EnsureEventTarget(mMainThreadEventTarget);
 
   mLoadInfo.mCSP = aCSP;
   auto ctx = OffThreadCSPContext::CreateFromCSP(aCSP);
@@ -1478,7 +1479,7 @@ nsresult WorkerPrivate::SetCSPFromHeaderValues(
   NS_ConvertASCIItoUTF16 cspROHeaderValue(aCSPReportOnlyHeaderValue);
 
   nsresult rv;
-  nsCOMPtr<nsIContentSecurityPolicy> csp = new nsCSPContext();
+  RefPtr<nsCSPContext> csp = new nsCSPContext();
 
   // First, we try to query the URI from the Principal, but
   // in case selfURI remains empty (e.g in case the Principal

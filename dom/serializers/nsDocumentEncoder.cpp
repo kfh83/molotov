@@ -38,12 +38,16 @@
 #include "nsIContent.h"
 #include "nsIContentInlines.h"
 #include "nsIContentSerializer.h"
+#include "nsIDOMDocument.h"
+#include "nsIDOMNode.h"
+#include "nsIDOMRange.h"
 #include "nsIDocumentEncoder.h"
 #include "nsIFrame.h"
 #include "nsINode.h"
 #include "nsIOutputStream.h"
 #include "nsIScriptContext.h"
 #include "nsIScriptGlobalObject.h"
+#include "nsISelection.h"
 #include "nsISupports.h"
 #include "nsITransferable.h"
 #include "nsLayoutUtils.h"
@@ -214,7 +218,8 @@ struct ContextInfoDepth {
   uint32_t mEnd = 0;
 };
 
-class nsDocumentEncoder : public nsIDocumentEncoder {
+class nsDocumentEncoder : public nsIDocumentEncoder,
+                          public nsIDocumentEncoder153 {
  protected:
   class RangeNodeContext {
    public:
@@ -239,8 +244,20 @@ class nsDocumentEncoder : public nsIDocumentEncoder {
 
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_CLASS(nsDocumentEncoder)
-  NS_DECL_NSIDOCUMENTENCODER
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsDocumentEncoder,
+                                           nsIDocumentEncoder)
+  NS_DECL_NSIDOCUMENTENCODER153
+  // nsIDocumentEncoder; the other members serve both twins.
+  NS_IMETHOD Init(nsIDOMDocument* aDocument, const nsAString& aMimeType,
+                  uint32_t aFlags) override;
+  NS_IMETHOD NativeInit(Document* aDocument, const nsAString& aMimeType,
+                        uint32_t aFlags) override;
+  NS_IMETHOD SetSelection(nsISelection* aSelection) override;
+  NS_IMETHOD SetRange(nsIDOMRange* aRange) override;
+  NS_IMETHOD SetNode(nsIDOMNode* aNode) override;
+  NS_IMETHOD SetNativeNode(nsINode* aNode) override;
+  NS_IMETHOD SetContainerNode(nsIDOMNode* aContainer) override;
+  NS_IMETHOD SetNativeContainerNode(nsINode* aContainer) override;
 
  protected:
   virtual ~nsDocumentEncoder();
@@ -270,7 +287,7 @@ class nsDocumentEncoder : public nsIDocumentEncoder {
    */
   static bool IsInvisibleNodeAndShouldBeSkipped(const nsINode& aNode,
                                                 const uint32_t aFlags) {
-    if (aFlags & SkipInvisibleContent) {
+    if (aFlags & nsIDocumentEncoder153::SkipInvisibleContent) {
       // Treat the visibility of the ShadowRoot as if it were
       // the host content.
       //
@@ -320,7 +337,7 @@ class nsDocumentEncoder : public nsIDocumentEncoder {
         : mEncoder(aEncoder) {}
 
     ~AutoReleaseDocumentIfNeeded() {
-      if (mEncoder->mFlags & RequiresReinitAfterOutput) {
+      if (mEncoder->mFlags & nsIDocumentEncoder153::RequiresReinitAfterOutput) {
         const bool clearCachedSerializer = false;
         mEncoder->ReleaseDocumentReferenceAndInitialize(clearCachedSerializer);
       }
@@ -335,7 +352,7 @@ class nsDocumentEncoder : public nsIDocumentEncoder {
   nsCOMPtr<nsIContentSerializer> mSerializer;
 
   Maybe<TextStreamer> mTextStreamer;
-  nsCOMPtr<nsIDocumentEncoderNodeFixup> mNodeFixup;
+  nsCOMPtr<nsIDocumentEncoderNodeFixup153> mNodeFixup;
 
   nsString mMimeType;
   const Encoding* mEncoding;
@@ -357,7 +374,7 @@ class nsDocumentEncoder : public nsIDocumentEncoder {
     NodeSerializer(const bool& aNeedsPreformatScanning,
                    const nsCOMPtr<nsIContentSerializer>& aSerializer,
                    const uint32_t& aFlags,
-                   const nsCOMPtr<nsIDocumentEncoderNodeFixup>& aNodeFixup,
+                   const nsCOMPtr<nsIDocumentEncoderNodeFixup153>& aNodeFixup,
                    Maybe<TextStreamer>& aTextStreamer)
         : mNeedsPreformatScanning{aNeedsPreformatScanning},
           mSerializer{aSerializer},
@@ -389,7 +406,7 @@ class nsDocumentEncoder : public nsIDocumentEncoder {
     const nsCOMPtr<nsIContentSerializer>& mSerializer;
     // Multiple of the flags defined in nsIDocumentEncoder.idl.
     const uint32_t& mFlags;
-    const nsCOMPtr<nsIDocumentEncoderNodeFixup>& mNodeFixup;
+    const nsCOMPtr<nsIDocumentEncoderNodeFixup153>& mNodeFixup;
     Maybe<TextStreamer>& mTextStreamer;
   };
 
@@ -523,7 +540,8 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE_WITH_LAST_RELEASE(
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocumentEncoder)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentEncoder)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIDocumentEncoder153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocumentEncoder)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTION(
@@ -575,7 +593,7 @@ static bool ParentIsTR(nsIContent* aContent) {
 
 static AllowRangeCrossShadowBoundary GetAllowRangeCrossShadowBoundary(
     const uint32_t aFlags) {
-  return (aFlags & nsIDocumentEncoder::AllowCrossShadowBoundary)
+  return (aFlags & nsIDocumentEncoder153::AllowCrossShadowBoundary)
              ? AllowRangeCrossShadowBoundary::Yes
              : AllowRangeCrossShadowBoundary::No;
 }
@@ -696,7 +714,8 @@ nsresult nsDocumentEncoder::SerializeNode() {
   nsresult rv = NS_OK;
   nsINode* node = mEncodingScope.mNode;
   const bool nodeIsContainer = mEncodingScope.mNodeIsContainer;
-  if (!mNodeFixup && !(mFlags & SkipInvisibleContent) && !mTextStreamer &&
+  if (!mNodeFixup && !(mFlags & nsIDocumentEncoder153::SkipInvisibleContent) &&
+      !mTextStreamer &&
       nodeIsContainer) {
     rv = mNodeSerializer.SerializeToStringIterative(node);
   } else {
@@ -776,6 +795,58 @@ nsDocumentEncoder::SetContainerNode(nsINode* aContainer) {
 }
 
 NS_IMETHODIMP
+nsDocumentEncoder::Init(nsIDOMDocument* aDocument, const nsAString& aMimeType,
+                        uint32_t aFlags) {
+  nsCOMPtr<Document> doc = do_QueryInterface(aDocument);
+  return Init(doc, aMimeType, aFlags);
+}
+
+NS_IMETHODIMP
+nsDocumentEncoder::NativeInit(Document* aDocument, const nsAString& aMimeType,
+                              uint32_t aFlags) {
+  return Init(aDocument, aMimeType, aFlags);
+}
+
+NS_IMETHODIMP
+nsDocumentEncoder::SetSelection(nsISelection* aSelection) {
+  // Selection answers nsISelection with its nsISupports pointer.
+  return SetSelection(
+      static_cast<Selection*>(static_cast<nsISupports*>(aSelection)));
+}
+
+NS_IMETHODIMP
+nsDocumentEncoder::SetRange(nsIDOMRange* aRange) {
+  // nsRange answers nsIDOMRange with its AbstractRange's nsISupports pointer.
+  nsRange* range = nullptr;
+  if (aRange) {
+    AbstractRange* abstractRange =
+        static_cast<AbstractRange*>(static_cast<nsISupports*>(aRange));
+    range = abstractRange->AsDynamicRange();
+  }
+  return SetRange(range);
+}
+
+NS_IMETHODIMP
+nsDocumentEncoder::SetNode(nsIDOMNode* aNode) {
+  nsCOMPtr<nsINode> node = do_QueryInterface(aNode);
+  return SetNode(node.get());
+}
+
+NS_IMETHODIMP
+nsDocumentEncoder::SetNativeNode(nsINode* aNode) { return SetNode(aNode); }
+
+NS_IMETHODIMP
+nsDocumentEncoder::SetContainerNode(nsIDOMNode* aContainer) {
+  nsCOMPtr<nsINode> container = do_QueryInterface(aContainer);
+  return SetContainerNode(container.get());
+}
+
+NS_IMETHODIMP
+nsDocumentEncoder::SetNativeContainerNode(nsINode* aContainer) {
+  return SetContainerNode(aContainer);
+}
+
+NS_IMETHODIMP
 nsDocumentEncoder::SetCharset(const nsACString& aCharset) {
   const Encoding* encoding = Encoding::ForLabel(aCharset);
   if (!encoding) {
@@ -793,7 +864,7 @@ nsDocumentEncoder::GetMimeType(nsAString& aMimeType) {
 
 class FixupNodeDeterminer {
  public:
-  FixupNodeDeterminer(nsIDocumentEncoderNodeFixup* aNodeFixup,
+  FixupNodeDeterminer(nsIDocumentEncoderNodeFixup153* aNodeFixup,
                       nsINode* aFixupNode, nsINode& aOriginalNode)
       : mIsSerializationOfFixupChildrenNeeded{false},
         mNodeFixup(aNodeFixup),
@@ -823,7 +894,7 @@ class FixupNodeDeterminer {
 
  private:
   bool mIsSerializationOfFixupChildrenNeeded;
-  nsIDocumentEncoderNodeFixup* mNodeFixup;
+  nsIDocumentEncoderNodeFixup153* mNodeFixup;
   nsCOMPtr<nsINode> mFixupNode;
   nsINode& mOriginalNode;
 };
@@ -943,7 +1014,7 @@ nsresult nsDocumentEncoder::NodeSerializer::SerializeToStringRecursive(
   nsINode* maybeFixedNode =
       &fixupNodeDeterminer.GetFixupNodeFallBackToOriginalNode();
 
-  if (mFlags & SkipInvisibleContent) {
+  if (mFlags & nsIDocumentEncoder153::SkipInvisibleContent) {
     if (aNode->IsContent()) {
       if (nsIFrame* frame = aNode->AsContent()->GetPrimaryFrame()) {
         if (!frame->IsSelectable()) {
@@ -1353,7 +1424,7 @@ nsresult nsDocumentEncoder::RangeContextSerializer::SerializeRangeContextEnd() {
 
 bool nsDocumentEncoder::RangeSerializer::HasInvisibleParentAndShouldBeSkipped(
     nsINode& aNode) const {
-  if (!(mFlags & SkipInvisibleContent)) {
+  if (!(mFlags & nsIDocumentEncoder153::SkipInvisibleContent)) {
     return false;
   }
 
@@ -1514,7 +1585,7 @@ nsDocumentEncoder::EncodeToStringWithMaxLength(uint32_t aMaxLength,
 
   bool rewriteEncodingDeclaration =
       !mEncodingScope.IsLimited() &&
-      !(mFlags & OutputDontRewriteEncodingDeclaration);
+      !(mFlags & nsIDocumentEncoder153::OutputDontRewriteEncodingDeclaration);
   mSerializer->Init(mFlags, mWrapColumn, mEncoding, mIsCopying,
                     rewriteEncodingDeclaration, &mNeedsPreformatScanning,
                     output);
@@ -1584,9 +1655,44 @@ nsDocumentEncoder::EncodeToStringWithContext(nsAString& aContextString,
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
+namespace {
+
+// Lets the encoder call a 52 node fixup, which takes and returns nsIDOMNode.
+class NodeFixup52Adapter final : public nsIDocumentEncoderNodeFixup153 {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit NodeFixup52Adapter(nsIDocumentEncoderNodeFixup* aFixup)
+      : mFixup(aFixup) {}
+
+  NS_IMETHOD FixupNode(nsINode* aNode, bool* aSerializeCloneKids,
+                       nsINode** aResult) override {
+    nsCOMPtr<nsIDOMNode> node = do_QueryInterface(aNode);
+    nsCOMPtr<nsIDOMNode> fixedUp;
+    nsresult rv = mFixup->FixupNode(node, aSerializeCloneKids,
+                                    getter_AddRefs(fixedUp));
+    NS_ENSURE_SUCCESS(rv, rv);
+    nsCOMPtr<nsINode> result = do_QueryInterface(fixedUp);
+    result.forget(aResult);
+    return NS_OK;
+  }
+
+ private:
+  ~NodeFixup52Adapter() = default;
+
+  nsCOMPtr<nsIDocumentEncoderNodeFixup> mFixup;
+};
+
+NS_IMPL_ISUPPORTS(NodeFixup52Adapter, nsIDocumentEncoderNodeFixup153)
+
+}  // namespace
+
 NS_IMETHODIMP
 nsDocumentEncoder::SetNodeFixup(nsIDocumentEncoderNodeFixup* aFixup) {
-  mNodeFixup = aFixup;
+  mNodeFixup = do_QueryInterface(aFixup);
+  if (aFixup && !mNodeFixup) {
+    mNodeFixup = new NodeFixup52Adapter(aFixup);
+  }
   return NS_OK;
 }
 
@@ -1602,12 +1708,16 @@ bool do_getDocumentTypeSupportedForEncoding(const char* aContentType) {
   return false;
 }
 
-already_AddRefed<nsIDocumentEncoder> do_createDocumentEncoder(
+already_AddRefed<nsIDocumentEncoder153> do_createDocumentEncoder(
     const char* aContentType) {
   if (do_getDocumentTypeSupportedForEncoding(aContentType)) {
     return do_AddRef(new nsDocumentEncoder);
   }
   return nullptr;
+}
+
+already_AddRefed<nsIDocumentEncoder153> do_createTextEncoder() {
+  return do_AddRef(new nsDocumentEncoder);
 }
 
 class nsHTMLCopyEncoder final : public nsDocumentEncoder {
@@ -1623,10 +1733,12 @@ class nsHTMLCopyEncoder final : public nsDocumentEncoder {
   nsHTMLCopyEncoder();
   ~nsHTMLCopyEncoder();
 
+  using nsDocumentEncoder::Init;
   NS_IMETHOD Init(Document* aDocument, const nsAString& aMimeType,
                   uint32_t aFlags) override;
 
   // overridden methods from nsDocumentEncoder
+  using nsDocumentEncoder::SetSelection;
   MOZ_CAN_RUN_SCRIPT_BOUNDARY
   NS_IMETHOD SetSelection(Selection* aSelection) override;
   NS_IMETHOD EncodeToStringWithContext(nsAString& aContextString,
@@ -1636,7 +1748,7 @@ class nsHTMLCopyEncoder final : public nsDocumentEncoder {
 
  protected:
   [[nodiscard]] TreeKind GetTreeKind() const {
-    return mFlags & nsIDocumentEncoder::AllowCrossShadowBoundary
+    return mFlags & nsIDocumentEncoder153::AllowCrossShadowBoundary
                ? TreeKind::Flat
                : TreeKind::DOM;
   }
@@ -1776,9 +1888,11 @@ nsHTMLCopyEncoder::Init(Document* aDocument, const nsAString& aMimeType,
 
   // Make all links absolute when copying
   // (see related bugs #57296, #41924, #58646, #32768)
-  mFlags = aFlags | OutputAbsoluteLinks;
+  mFlags = aFlags | nsIDocumentEncoder153::OutputAbsoluteLinks;
 
-  if (!mDocument->IsScriptEnabled()) mFlags |= OutputNoScriptContent;
+  if (!mDocument->IsScriptEnabled()) {
+    mFlags |= nsIDocumentEncoder153::OutputNoScriptContent;
+  }
 
   return NS_OK;
 }
@@ -2564,7 +2678,7 @@ bool nsHTMLCopyEncoder::ChildIsLastNode(const RawRangeBoundary& aPoint) {
   return true;
 }
 
-already_AddRefed<nsIDocumentEncoder> do_createHTMLCopyEncoder() {
+already_AddRefed<nsIDocumentEncoder153> do_createHTMLCopyEncoder() {
   return do_AddRef(new nsHTMLCopyEncoder);
 }
 

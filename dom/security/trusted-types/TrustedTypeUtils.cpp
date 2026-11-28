@@ -76,7 +76,8 @@ void ReportSinkTypeMismatchViolations(nsIContentSecurityPolicy* aCSP,
                                       const nsAString& aSource) {
   MOZ_ASSERT(aSinkGroup == kTrustedTypesOnlySinkGroup);
   MOZ_ASSERT(aCSP);
-  MOZ_ASSERT(aCSP->GetRequireTrustedTypesForDirectiveState() !=
+  nsCOMPtr<nsIContentSecurityPolicy153> csp153 = do_QueryInterface(aCSP);
+  MOZ_ASSERT(csp153->GetRequireTrustedTypesForDirectiveState() !=
              RequireTrustedTypesForDirectiveState::NONE);
 
   uint32_t numPolicies = 0;
@@ -120,14 +121,14 @@ void ReportSinkTypeMismatchViolations(nsIContentSecurityPolicy* aCSP,
         i,
         CSPViolationData::Resource{
             CSPViolationData::BlockedContentSource::TrustedTypesSink},
-        nsIContentSecurityPolicy::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE,
+        nsIContentSecurityPolicy153::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE,
         aFileName,
         aLine,
         aColumn,
         /* aElement */ nullptr,
         sample};
 
-    aCSP->LogTrustedTypesViolationDetailsUnchecked(
+    csp153->LogTrustedTypesViolationDetailsUnchecked(
         std::move(cspViolationData),
         NS_LITERAL_STRING_FROM_CSTRING(
             REQUIRE_TRUSTED_TYPES_FOR_SCRIPT_OBSERVER_TOPIC),
@@ -491,7 +492,8 @@ inline bool PrepareExecutionOfTrustedTypesDefaultPolicy(
       return false;
     }
     requireTrustedTypesForDirectiveState =
-        csp->GetRequireTrustedTypesForDirectiveState();
+        nsCOMPtr<nsIContentSecurityPolicy153>(do_QueryInterface(csp))
+            ->GetRequireTrustedTypesForDirectiveState();
     // The following assert is guaranteed by above calls to
     // HasPolicyWithRequireTrustedTypesForDirective.
     MOZ_ASSERT(requireTrustedTypesForDirectiveState !=

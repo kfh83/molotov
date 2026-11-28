@@ -140,7 +140,7 @@ nsresult nsContentAreaDragDropDataProvider::SaveURIToFile(
 
   // we rely on the fact that the WPB is refcounted by the channel etc,
   // so we don't keep a ref to it. It will die when finished.
-  nsCOMPtr<nsIWebBrowserPersist> persist = do_CreateInstance(
+  nsCOMPtr<nsIWebBrowserPersist153> persist = do_CreateInstance(
       "@mozilla.org/embedding/browser/nsWebBrowserPersist;1", &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -149,7 +149,7 @@ nsresult nsContentAreaDragDropDataProvider::SaveURIToFile(
       // Do not HTTPS-Only/-First upgrade this request. If we reach this point,
       // any potential upgrades should have already happened, or the URI may
       // have already been exempt.
-      nsIWebBrowserPersist::PERSIST_FLAGS_DISABLE_HTTPS_ONLY);
+      nsIWebBrowserPersist153::PERSIST_FLAGS_DISABLE_HTTPS_ONLY);
 
   // referrer policy can be anything since the referrer is nullptr
   return persist->SaveURI(inSourceURI, inTriggeringPrincipal, 0, nullptr,

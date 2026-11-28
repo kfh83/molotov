@@ -11,6 +11,12 @@
 
 #include "domstubs.idl"
 
+%{C++
+#include "nsTArrayForwardDeclare.h"
+%}
+[ref] native nsUint8TArrayRef(nsTArray<uint8_t>);
+[ptr] native JSContextPtr(JSContext);
+
 
 /*
  * This interface is implemented in TCPSocket.cpp as an internal interface
@@ -24,13 +30,52 @@ interface nsITCPSocketCallback : nsISupports {
   const unsigned long BUFFER_SIZE = 65536;
 
   // Dispatch an "error" event at this object with the given name and type.
-  void fireErrorEvent(in AString name, in AString type, in nsresult errorCode);
+  void fireErrorEvent(in AString name, in AString type);
+
+  // Dispatch a "data" event at this object with a string
+  void fireDataStringEvent(in DOMString type, in ACString data);
+
+  // Dispatch a "data" event at this object with an Array
+  void fireDataArrayEvent(in DOMString type, [const] in nsUint8TArrayRef data);
+
+  // Dispatch an event of the given type at this object.
+  void fireEvent(in DOMString type);
+
+  // Update the DOM object's readyState.
+  // @param readyState
+  //        new ready state
+  void updateReadyState(in unsigned long readystate);
+
+  // Update the DOM object's bufferedAmount value with a tracking number to
+  // to allow tracking of which writes are "in-flight"
+  // @param bufferedAmount
+  //        TCPSocket parent's bufferedAmount.
+  // @param trackingNumber
+  //        A number to ensure the bufferedAmount is updated after data
+  //        from child are sent to parent.
+  void updateBufferedAmount(in uint32_t bufferedAmount,
+                            in uint32_t trackingNumber);
+};
+
+/*
+ * nsITCPSocketCallback as later versions declare it, with the error code and
+ * a scriptable data array.
+ */
+[scriptable, uuid(b2f28ae1-9efc-4198-a20a-eb315f366f76)]
+interface nsITCPSocketCallback153 : nsISupports {
+  // Limitation of TCPSocket's buffer size.
+  const unsigned long BUFFER_SIZE = 65536;
+
+  // Dispatch an "error" event at this object with the given name and type.
+  [binaryname(FireErrorEvent)]
+  void fireErrorEvent153(in AString name, in AString type, in nsresult errorCode);
 
   // Dispatch a "data" event at this object with a string
   void fireDataStringEvent(in AString type, in ACString data);
 
   // Dispatch a "data" event at this object with an Array
-  void fireDataArrayEvent(in AString type, in Array<uint8_t> data);
+  [binaryname(FireDataArrayEvent)]
+  void fireDataArrayEvent153(in AString type, in Array<uint8_t> data);
 
   // Dispatch an event of the given type at this object.
   void fireEvent(in AString type);

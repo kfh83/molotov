@@ -84,7 +84,7 @@ nsresult runTest(
   NS_ENSURE_TRUE(selfURIPrincipal, NS_ERROR_FAILURE);
 
   // create a CSP object
-  nsCOMPtr<nsIContentSecurityPolicy> csp =
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
       do_CreateInstance(NS_CSPCONTEXT_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 

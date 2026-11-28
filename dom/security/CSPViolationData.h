@@ -42,7 +42,7 @@ struct CSPViolationData {
   // inline scripts and styles.
   //                    https://w3c.github.io/webappsec-csp/#grammardef-hash-source
   CSPViolationData(uint32_t aViolatedPolicyIndex, Resource&& aResource,
-                   const CSPDirective aEffectiveDirective,
+                   const CSPDirective153 aEffectiveDirective,
                    const nsACString& aSourceFile, uint32_t aLineNumber,
                    uint32_t aColumnNumber, Element* aElement,
                    const nsAString& aSample,
@@ -56,7 +56,7 @@ struct CSPViolationData {
 
   uint32_t mViolatedPolicyIndex;
   Resource mResource;
-  CSPDirective mEffectiveDirective;
+  CSPDirective153 mEffectiveDirective;
   // String representation of the URL. The empty string represents a null-URL.
   nsCString mSourceFile;
   uint32_t mLineNumber;

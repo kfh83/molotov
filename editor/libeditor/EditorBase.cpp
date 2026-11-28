@@ -1575,7 +1575,7 @@ nsresult EditorBase::ComputeValueInternal(const nsAString& aFormatType,
     charset.AssignLiteral("windows-1252");  // XXX Why don't we use "UTF-8"?
   }
 
-  nsCOMPtr<nsIDocumentEncoder> encoder =
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
       GetAndInitDocEncoder(aFormatType, aDocumentEncoderFlags, charset);
   if (!encoder) {
     NS_WARNING("EditorBase::GetAndInitDocEncoder() failed");
@@ -1588,12 +1588,12 @@ nsresult EditorBase::ComputeValueInternal(const nsAString& aFormatType,
   return rv;
 }
 
-already_AddRefed<nsIDocumentEncoder> EditorBase::GetAndInitDocEncoder(
+already_AddRefed<nsIDocumentEncoder153> EditorBase::GetAndInitDocEncoder(
     const nsAString& aFormatType, uint32_t aDocumentEncoderFlags,
     const nsACString& aCharset) const {
   MOZ_ASSERT(IsEditActionDataAvailable());
 
-  nsCOMPtr<nsIDocumentEncoder> docEncoder;
+  nsCOMPtr<nsIDocumentEncoder153> docEncoder;
   if (!mCachedDocumentEncoder ||
       !mCachedDocumentEncoderType.Equals(aFormatType)) {
     nsAutoCString formatType;
@@ -1613,7 +1613,7 @@ already_AddRefed<nsIDocumentEncoder> EditorBase::GetAndInitDocEncoder(
 
   nsresult rv = docEncoder->Init(
       doc, aFormatType,
-      aDocumentEncoderFlags | nsIDocumentEncoder::RequiresReinitAfterOutput);
+      aDocumentEncoderFlags | nsIDocumentEncoder153::RequiresReinitAfterOutput);
   if (NS_FAILED(rv)) {
     NS_WARNING("nsIDocumentEncoder::NativeInit() failed");
     return nullptr;

@@ -1265,13 +1265,13 @@ nsresult SetSandboxCSP(nsISupports* prinOrSop, const nsAString& cspString) {
       expanded->AllowList(), expanded->OriginAttributesRef());
   MOZ_ASSERT(clonedPrincipal);
 
-  csp = new nsCSPContext();
-  MOZ_TRY(
-      csp->SetRequestContextWithPrincipal(clonedPrincipal, selfURI, ""_ns, 0));
+  RefPtr<nsCSPContext> cspContext = new nsCSPContext();
+  MOZ_TRY(cspContext->SetRequestContextWithPrincipal(clonedPrincipal, selfURI,
+                                                     ""_ns, 0));
 
-  MOZ_TRY(csp->AppendPolicy(cspString, false, false));
+  MOZ_TRY(cspContext->AppendPolicy(cspString, false, false));
 
-  expanded->SetCsp(csp);
+  expanded->SetCsp(cspContext);
   return NS_OK;
 }
 

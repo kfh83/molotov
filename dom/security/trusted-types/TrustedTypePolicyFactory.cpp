@@ -47,25 +47,26 @@ static void ReportPolicyCreationViolations(
     const nsTArray<nsString>& aCreatedPolicyNames,
     const nsAString& aPolicyName) {
   MOZ_ASSERT(aCSP);
+  nsCOMPtr<nsIContentSecurityPolicy153> csp153 = do_QueryInterface(aCSP);
   uint32_t numPolicies = 0;
   aCSP->GetPolicyCount(&numPolicies);
   for (uint32_t i = 0; i < numPolicies; ++i) {
     const nsCSPPolicy* policy = aCSP->GetPolicy(i);
     if (policy->hasDirective(
-            nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE)) {
+            nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE)) {
       if (policy->ShouldCreateViolationForNewTrustedTypesPolicy(
               aPolicyName, aCreatedPolicyNames)) {
         CSPViolationData cspViolationData{
             i,
             CSPViolationData::Resource{
                 CSPViolationData::BlockedContentSource::TrustedTypesPolicy},
-            nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE,
+            nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE,
             aFileName,
             aLine,
             aColumn,
             /* aElement */ nullptr,
             CSPViolationData::MaybeTruncateSample(aPolicyName)};
-        aCSP->LogTrustedTypesViolationDetailsUnchecked(
+        csp153->LogTrustedTypesViolationDetailsUnchecked(
             std::move(cspViolationData),
             NS_LITERAL_STRING_FROM_CSTRING(
                 TRUSTED_TYPES_VIOLATION_OBSERVER_TOPIC),
@@ -118,7 +119,7 @@ auto TrustedTypePolicyFactory::ShouldTrustedTypePolicyCreationBeBlockedByCSP(
     -> PolicyCreation {
   auto shouldBlock = [this, &aPolicyName](const nsCSPPolicy* aPolicy) {
     return aPolicy->hasDirective(
-               nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE) &&
+               nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE) &&
            aPolicy->getDisposition() == nsCSPPolicy::Disposition::Enforce &&
            aPolicy->ShouldCreateViolationForNewTrustedTypesPolicy(
                aPolicyName, mCreatedPolicyNames);

@@ -1461,7 +1461,7 @@ static nsLiteralCString sConnectSrcHttpsHostAllowList[] = {"about:logging"_ns};
 
 class DisallowingVisitor : public nsCSPSrcVisitor {
  public:
-  DisallowingVisitor(CSPDirective aDirective, nsACString& aURL)
+  DisallowingVisitor(CSPDirective153 aDirective, nsACString& aURL)
       : mDirective(aDirective), mURL(aURL) {}
 
   bool visit(const nsCSPPolicy* aPolicy) {
@@ -1523,14 +1523,14 @@ class DisallowingVisitor : public nsCSPSrcVisitor {
         mURL.get(), CSP_CSPDirectiveToString(mDirective), srcStrUtf8.get());
   }
 
-  CSPDirective mDirective;
+  CSPDirective153 mDirective;
   nsCString mURL;
 };
 
 // Only allows loads from chrome:, moz-src: and resource: URLs:
 class AllowBuiltinSrcVisitor : public DisallowingVisitor {
  public:
-  AllowBuiltinSrcVisitor(CSPDirective aDirective, nsACString& aURL)
+  AllowBuiltinSrcVisitor(CSPDirective153 aDirective, nsACString& aURL)
       : DisallowingVisitor(aDirective, aURL) {}
 
   bool visitSchemeSrc(const nsCSPSchemeSrc& src) override {
@@ -1571,9 +1571,9 @@ class AllowBuiltinSrcVisitor : public DisallowingVisitor {
 
 class StyleSrcVisitor : public AllowBuiltinSrcVisitor {
  public:
-  StyleSrcVisitor(CSPDirective aDirective, nsACString& aURL)
+  StyleSrcVisitor(CSPDirective153 aDirective, nsACString& aURL)
       : AllowBuiltinSrcVisitor(aDirective, aURL) {
-    MOZ_ASSERT(aDirective == CSPDirective::STYLE_SRC_DIRECTIVE);
+    MOZ_ASSERT(aDirective == CSPDirective153::STYLE_SRC_DIRECTIVE);
   }
 
   bool visitSchemeSrc(const nsCSPSchemeSrc& src) override {
@@ -1602,9 +1602,9 @@ class StyleSrcVisitor : public AllowBuiltinSrcVisitor {
 
 class ImgSrcVisitor : public AllowBuiltinSrcVisitor {
  public:
-  ImgSrcVisitor(CSPDirective aDirective, nsACString& aURL)
+  ImgSrcVisitor(CSPDirective153 aDirective, nsACString& aURL)
       : AllowBuiltinSrcVisitor(aDirective, aURL) {
-    MOZ_ASSERT(aDirective == CSPDirective::IMG_SRC_DIRECTIVE);
+    MOZ_ASSERT(aDirective == CSPDirective153::IMG_SRC_DIRECTIVE);
   }
 
   bool visitSchemeSrc(const nsCSPSchemeSrc& src) override {
@@ -1666,9 +1666,9 @@ class ImgSrcVisitor : public AllowBuiltinSrcVisitor {
 
 class MediaSrcVisitor : public AllowBuiltinSrcVisitor {
  public:
-  MediaSrcVisitor(CSPDirective aDirective, nsACString& aURL)
+  MediaSrcVisitor(CSPDirective153 aDirective, nsACString& aURL)
       : AllowBuiltinSrcVisitor(aDirective, aURL) {
-    MOZ_ASSERT(aDirective == CSPDirective::MEDIA_SRC_DIRECTIVE);
+    MOZ_ASSERT(aDirective == CSPDirective153::MEDIA_SRC_DIRECTIVE);
   }
 
   bool visitHostSrc(const nsCSPHostSrc& src) override {
@@ -1679,9 +1679,9 @@ class MediaSrcVisitor : public AllowBuiltinSrcVisitor {
 
 class ConnectSrcVisitor : public AllowBuiltinSrcVisitor {
  public:
-  ConnectSrcVisitor(CSPDirective aDirective, nsACString& aURL)
+  ConnectSrcVisitor(CSPDirective153 aDirective, nsACString& aURL)
       : AllowBuiltinSrcVisitor(aDirective, aURL) {
-    MOZ_ASSERT(aDirective == CSPDirective::CONNECT_SRC_DIRECTIVE);
+    MOZ_ASSERT(aDirective == CSPDirective153::CONNECT_SRC_DIRECTIVE);
   }
 
   bool visitSchemeSrc(const nsCSPSchemeSrc& src) override {
@@ -1711,10 +1711,10 @@ class ConnectSrcVisitor : public AllowBuiltinSrcVisitor {
 
 class AddonSrcVisitor : public AllowBuiltinSrcVisitor {
  public:
-  AddonSrcVisitor(CSPDirective aDirective, nsACString& aURL)
+  AddonSrcVisitor(CSPDirective153 aDirective, nsACString& aURL)
       : AllowBuiltinSrcVisitor(aDirective, aURL) {
-    MOZ_ASSERT(aDirective == CSPDirective::DEFAULT_SRC_DIRECTIVE ||
-               aDirective == CSPDirective::SCRIPT_SRC_DIRECTIVE);
+    MOZ_ASSERT(aDirective == CSPDirective153::DEFAULT_SRC_DIRECTIVE ||
+               aDirective == CSPDirective153::SCRIPT_SRC_DIRECTIVE);
   }
 
   bool visitHostSrc(const nsCSPHostSrc& src) override {
@@ -1727,7 +1727,7 @@ class AddonSrcVisitor : public AllowBuiltinSrcVisitor {
   }
 
   bool visitHashSrc(const nsCSPHashSrc& src) override {
-    if (mDirective == CSPDirective::SCRIPT_SRC_DIRECTIVE) {
+    if (mDirective == CSPDirective153::SCRIPT_SRC_DIRECTIVE) {
       return true;
     }
     return AllowBuiltinSrcVisitor::visitHashSrc(src);
@@ -1736,7 +1736,7 @@ class AddonSrcVisitor : public AllowBuiltinSrcVisitor {
 
 #  define CHECK_DIR(DIR, VISITOR)                                           \
     do {                                                                    \
-      VISITOR visitor(CSPDirective::DIR, spec);                             \
+      VISITOR visitor(CSPDirective153::DIR, spec);                             \
       /* We don't assert here, because we know that the default fallback is \
        * secure. */                                                         \
       visitor.visit(policy);                                                \
@@ -1782,7 +1782,7 @@ void nsContentSecurityUtils::AssertAboutPageHasCSP(Document* aDocument) {
       const nsCSPPolicy* policy = csp->GetPolicy(i);
 
       foundDefaultSrc =
-          policy->hasDirective(CSPDirective::DEFAULT_SRC_DIRECTIVE);
+          policy->hasDirective(CSPDirective153::DEFAULT_SRC_DIRECTIVE);
       if (foundDefaultSrc) {
         break;
       }
@@ -1841,14 +1841,14 @@ void nsContentSecurityUtils::AssertAboutPageHasCSP(Document* aDocument) {
     const nsCSPPolicy* policy = csp->GetPolicy(1);
 
     {
-      AddonSrcVisitor visitor(CSPDirective::DEFAULT_SRC_DIRECTIVE, spec);
+      AddonSrcVisitor visitor(CSPDirective153::DEFAULT_SRC_DIRECTIVE, spec);
       if (!visitor.visit(policy)) {
         MOZ_ASSERT(false, "about: page must contain a secure default-src");
       }
     }
 
     {
-      DisallowingVisitor visitor(CSPDirective::OBJECT_SRC_DIRECTIVE, spec);
+      DisallowingVisitor visitor(CSPDirective153::OBJECT_SRC_DIRECTIVE, spec);
       if (!visitor.visit(policy)) {
         MOZ_ASSERT(
             false,
@@ -1886,14 +1886,14 @@ void nsContentSecurityUtils::AssertAboutPageHasCSP(Document* aDocument) {
 
   const nsCSPPolicy* policy = csp->GetPolicy(hasBaselineCSP ? 1 : 0);
   {
-    AllowBuiltinSrcVisitor visitor(CSPDirective::DEFAULT_SRC_DIRECTIVE, spec);
+    AllowBuiltinSrcVisitor visitor(CSPDirective153::DEFAULT_SRC_DIRECTIVE, spec);
     if (!visitor.visit(policy)) {
       MOZ_ASSERT(false, "about: page must contain a secure default-src");
     }
   }
 
   {
-    DisallowingVisitor visitor(CSPDirective::OBJECT_SRC_DIRECTIVE, spec);
+    DisallowingVisitor visitor(CSPDirective153::OBJECT_SRC_DIRECTIVE, spec);
     if (!visitor.visit(policy)) {
       MOZ_ASSERT(
           false,
@@ -1981,7 +1981,7 @@ void nsContentSecurityUtils::AssertChromePageHasCSP(Document* aDocument) {
   const nsCSPPolicy* policy =
       static_cast<nsCSPContext*>(csp.get())->GetPolicy(hasBaselineCSP ? 1 : 0);
   {
-    AllowBuiltinSrcVisitor visitor(CSPDirective::DEFAULT_SRC_DIRECTIVE, spec);
+    AllowBuiltinSrcVisitor visitor(CSPDirective153::DEFAULT_SRC_DIRECTIVE, spec);
     if (!visitor.visit(policy)) {
       MOZ_CRASH_UNSAFE_PRINTF("Document (%s) CSP does not have a default-src!",
                               spec.get());

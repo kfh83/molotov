@@ -356,7 +356,8 @@ bool nsStyleUtil::CSPAllowsInlineStyle(
   }
 
   // Hack to allow Devtools to edit inline styles
-  if (csp->GetSkipAllowInlineStyleCheck()) {
+  nsCOMPtr<nsIContentSecurityPolicy153> csp153 = do_QueryInterface(csp);
+  if (csp153->GetSkipAllowInlineStyleCheck()) {
     return true;
   }
 
@@ -373,9 +374,9 @@ bool nsStyleUtil::CSPAllowsInlineStyle(
   }
 
   bool allowInlineStyle = true;
-  rv = csp->GetAllowsInline(
-      isStyleElement ? nsIContentSecurityPolicy::STYLE_SRC_ELEM_DIRECTIVE
-                     : nsIContentSecurityPolicy::STYLE_SRC_ATTR_DIRECTIVE,
+  rv = csp153->GetAllowsInline(
+      isStyleElement ? nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE
+                     : nsIContentSecurityPolicy153::STYLE_SRC_ATTR_DIRECTIVE,
       !isStyleElement /* aHasUnsafeHash */, nonce,
       false,              // aParserCreated only applies to scripts
       aElement, nullptr,  // nsICSPEventListener

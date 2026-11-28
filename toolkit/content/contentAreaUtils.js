@@ -117,7 +117,10 @@ function saveBrowser(aBrowser, aSkipPrompt, aBrowsingContext = null) {
   let stack = Components.stack.caller;
   persistable.startPersistence(aBrowsingContext, {
     onDocumentReady(document) {
-      if (!document || !(document instanceof Ci.nsIWebBrowserPersistDocument)) {
+      if (
+        !document ||
+        !(document instanceof Ci.nsIWebBrowserPersistDocument153)
+      ) {
         throw new Error("Must have an nsIWebBrowserPersistDocument!");
       }
 
@@ -472,7 +475,7 @@ function internalPersist(persistArgs) {
   var persist = makeWebBrowserPersist();
 
   // Calculate persist flags.
-  const nsIWBP = Ci.nsIWebBrowserPersist;
+  const nsIWBP = Ci.nsIWebBrowserPersist153;
   const flags = nsIWBP.PERSIST_FLAGS_REPLACE_EXISTING_FILES;
   if (persistArgs.bypassCache) {
     persist.persistFlags = flags | nsIWBP.PERSIST_FLAGS_BYPASS_CACHE;
@@ -549,7 +552,7 @@ function internalPersist(persistArgs) {
       kWrapColumn
     );
   } else {
-    persist.saveURI(
+    persist.saveURI153(
       persistArgs.sourceURI,
       persistArgs.sourcePrincipal,
       persistArgs.sourceCacheKey,
@@ -993,7 +996,7 @@ function getPostData(aDocument) {
 function makeWebBrowserPersist() {
   const persistContractID =
     "@mozilla.org/embedding/browser/nsWebBrowserPersist;1";
-  const persistIID = Ci.nsIWebBrowserPersist;
+  const persistIID = Ci.nsIWebBrowserPersist153;
   return Cc[persistContractID].createInstance(persistIID);
 }
 

@@ -998,7 +998,8 @@ abort:
   return (_status);
 }
 
-NS_IMPL_ISUPPORTS(NrUdpSocketIpcProxy, nsIUDPSocketInternal)
+NS_IMPL_ISUPPORTS(NrUdpSocketIpcProxy, nsIUDPSocketInternal,
+                  nsIUDPSocketInternal153)
 
 nsresult NrUdpSocketIpcProxy::Init(const RefPtr<NrUdpSocketIpc>& socket) {
   nsresult rv;
@@ -1030,6 +1031,14 @@ NS_IMETHODIMP NrUdpSocketIpcProxy::CallListenerError(const nsACString& message,
 NS_IMETHODIMP NrUdpSocketIpcProxy::CallListenerReceivedData(
     const nsACString& host, uint16_t port, const nsTArray<uint8_t>& data) {
   return socket_->CallListenerReceivedData(host, port, data);
+}
+
+NS_IMETHODIMP NrUdpSocketIpcProxy::CallListenerReceivedData(
+    const nsACString& host, uint16_t port, const uint8_t* data,
+    uint32_t dataLength) {
+  nsTArray<uint8_t> array;
+  array.AppendElements(data, dataLength);
+  return socket_->CallListenerReceivedData(host, port, array);
 }
 
 // callback while UDP socket is opened

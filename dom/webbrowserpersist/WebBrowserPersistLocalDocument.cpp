@@ -34,6 +34,7 @@
 #include "nsGlobalWindowOuter.h"
 #include "nsIContent.h"
 #include "nsICookieJarSettings.h"
+#include "nsIDOMNode.h"
 #include "nsIDOMWindowUtils.h"
 #include "nsIDocumentEncoder.h"
 #include "nsILoadContext.h"
@@ -53,7 +54,8 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(WebBrowserPersistLocalDocument)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(WebBrowserPersistLocalDocument)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersistDocument)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersistDocument153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebBrowserPersistDocument)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTION(WebBrowserPersistLocalDocument, mDocument)
@@ -139,6 +141,14 @@ WebBrowserPersistLocalDocument::GetReferrerInfo(
     nsIReferrerInfo** aReferrerInfo) {
   *aReferrerInfo = mDocument->GetReferrerInfo();
   NS_IF_ADDREF(*aReferrerInfo);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WebBrowserPersistLocalDocument::GetReferrer(nsAString& aReferrer) {
+  nsAutoCString referrer;
+  mDocument->GetReferrer(referrer);
+  CopyUTF8toUTF16(referrer, aReferrer);
   return NS_OK;
 }
 
@@ -230,6 +240,9 @@ class ResourceReader final : public nsIWebBrowserPersistDocumentReceiver {
  private:
   RefPtr<WebBrowserPersistLocalDocument> mParent;
   nsCOMPtr<nsIWebBrowserPersistResourceVisitor> mVisitor;
+  // Null for 52 visitors, which get no content policy types or cross-process
+  // browsing contexts.
+  nsCOMPtr<nsIWebBrowserPersistResourceVisitor153> mVisitor153;
   nsCOMPtr<nsIURI> mCurrentBaseURI;
   uint32_t mPersistFlags;
 
@@ -262,6 +275,7 @@ ResourceReader::ResourceReader(WebBrowserPersistLocalDocument* aParent,
                                nsIWebBrowserPersistResourceVisitor* aVisitor)
     : mParent(aParent),
       mVisitor(aVisitor),
+      mVisitor153(do_QueryInterface(aVisitor)),
       mCurrentBaseURI(aParent->GetBaseURI()),
       mPersistFlags(aParent->GetPersistFlags()),
       mOutstandingDocuments(1),
@@ -291,7 +305,9 @@ nsresult ResourceReader::OnWalkSubframe(nsINode* aNode) {
   NS_ENSURE_STATE(context);
 
   if (loader->IsRemoteFrame()) {
-    mVisitor->VisitBrowsingContext(mParent, context);
+    if (mVisitor153) {
+      mVisitor153->VisitBrowsingContext(mParent, context);
+    }
     return NS_OK;
   }
 
@@ -338,7 +354,10 @@ nsresult ResourceReader::OnWalkURI(nsIURI* aURI,
   nsAutoCString stringURI;
   rv = aURI->GetSpec(stringURI);
   NS_ENSURE_SUCCESS(rv, rv);
-  return mVisitor->VisitResource(mParent, stringURI, aContentPolicyType);
+  if (!mVisitor153) {
+    return mVisitor->VisitResource(mParent, stringURI);
+  }
+  return mVisitor153->VisitResource(mParent, stringURI, aContentPolicyType);
 }
 
 nsresult ResourceReader::OnWalkURI(const nsACString& aURISpec,
@@ -555,13 +574,16 @@ nsresult ResourceReader::OnWalkDOMNode(nsINode* aNode) {
 }
 
 // Helper class for node rewriting in writeContent().
-class PersistNodeFixup final : public nsIDocumentEncoderNodeFixup {
+class PersistNodeFixup final : public nsIDocumentEncoderNodeFixup,
+                               public nsIDocumentEncoderNodeFixup153 {
  public:
   PersistNodeFixup(WebBrowserPersistLocalDocument* aParent,
                    nsIWebBrowserPersistURIMap* aMap, nsIURI* aTargetURI);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDOCUMENTENCODERNODEFIXUP
+  NS_DECL_NSIDOCUMENTENCODERNODEFIXUP153
+  NS_IMETHOD FixupNode(nsIDOMNode* aNodeIn, bool* aSerializeCloneKids,
+                       nsIDOMNode** aNodeOut) override;
  private:
   virtual ~PersistNodeFixup() = default;
   RefPtr<WebBrowserPersistLocalDocument> mParent;
@@ -586,7 +608,8 @@ class PersistNodeFixup final : public nsIDocumentEncoderNodeFixup {
   using IWBP = nsIWebBrowserPersist;
 };
 
-NS_IMPL_ISUPPORTS(PersistNodeFixup, nsIDocumentEncoderNodeFixup)
+NS_IMPL_ISUPPORTS(PersistNodeFixup, nsIDocumentEncoderNodeFixup,
+                  nsIDocumentEncoderNodeFixup153)
 
 PersistNodeFixup::PersistNodeFixup(WebBrowserPersistLocalDocument* aParent,
                                    nsIWebBrowserPersistURIMap* aMap,
@@ -825,6 +848,19 @@ nsresult PersistNodeFixup::FixupXMLStyleSheetLink(
     aPI->SetData(newData, IgnoreErrors());
   }
 
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PersistNodeFixup::FixupNode(nsIDOMNode* aNodeIn, bool* aSerializeCloneKids,
+                            nsIDOMNode** aNodeOut) {
+  nsCOMPtr<nsINode> node = do_QueryInterface(aNodeIn);
+  NS_ENSURE_ARG_POINTER(node);
+  nsCOMPtr<nsINode> fixedUp;
+  nsresult rv = FixupNode(node, aSerializeCloneKids, getter_AddRefs(fixedUp));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIDOMNode> result = do_QueryInterface(fixedUp);
+  result.forget(aNodeOut);
   return NS_OK;
 }
 
@@ -1207,7 +1243,8 @@ static uint32_t ConvertEncoderFlags(uint32_t aEncoderFlags) {
     encoderFlags |= nsIDocumentEncoder::OutputNoScriptContent;
   if (aEncoderFlags & nsIWebBrowserPersist::ENCODE_FLAGS_NOFRAMES_CONTENT)
     encoderFlags |= nsIDocumentEncoder::OutputNoFramesContent;
-  if (aEncoderFlags & nsIWebBrowserPersist::ENCODE_FLAGS_DISALLOW_LINE_BREAKING)
+  if (aEncoderFlags &
+      nsIWebBrowserPersist153::ENCODE_FLAGS_DISALLOW_LINE_BREAKING)
     encoderFlags |= nsIDocumentEncoder::OutputDisallowLineBreaking;
 
   return encoderFlags;
@@ -1235,8 +1272,8 @@ void WebBrowserPersistLocalDocument::DecideContentType(
 
 nsresult WebBrowserPersistLocalDocument::GetDocEncoder(
     const nsACString& aContentType, uint32_t aEncoderFlags,
-    nsIDocumentEncoder** aEncoder) {
-  nsCOMPtr<nsIDocumentEncoder> encoder =
+    nsIDocumentEncoder153** aEncoder) {
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
       do_createDocumentEncoder(PromiseFlatCString(aContentType).get());
   NS_ENSURE_TRUE(encoder, NS_ERROR_FAILURE);
 
@@ -1264,7 +1301,7 @@ WebBrowserPersistLocalDocument::WriteContent(
   nsAutoCString contentType(aRequestedContentType);
   DecideContentType(contentType);
 
-  nsCOMPtr<nsIDocumentEncoder> encoder;
+  nsCOMPtr<nsIDocumentEncoder153> encoder;
   nsresult rv =
       GetDocEncoder(contentType, aEncoderFlags, getter_AddRefs(encoder));
   NS_ENSURE_SUCCESS(rv, rv);

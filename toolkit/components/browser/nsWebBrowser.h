@@ -63,6 +63,7 @@ class nsWebBrowser final : public nsIWebBrowser,
                            public nsIBaseWindow,
                            public nsIInterfaceRequestor,
                            public nsIWebBrowserPersist,
+                           public nsIWebBrowserPersist153,
                            public nsIWebProgressListener,
                            public nsSupportsWeakReference {
   friend class nsDocShellTreeOwner;
@@ -76,7 +77,17 @@ class nsWebBrowser final : public nsIWebBrowser,
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBBROWSER
   NS_DECL_NSIWEBNAVIGATION
-  NS_DECL_NSIWEBBROWSERPERSIST
+  NS_DECL_NSIWEBBROWSERPERSIST153
+  // nsIWebBrowserPersist; the other members serve both twins.
+  NS_IMETHOD SaveURI(nsIURI* aURI, nsISupports* aCacheKey, nsIURI* aReferrer,
+                     uint32_t aReferrerPolicy, nsIInputStream* aPostData,
+                     const char* aExtraHeaders, nsISupports* aFile,
+                     nsILoadContext* aPrivacyContext) override;
+  NS_IMETHOD SavePrivacyAwareURI(nsIURI* aURI, nsISupports* aCacheKey,
+                                 nsIURI* aReferrer, uint32_t aReferrerPolicy,
+                                 nsIInputStream* aPostData,
+                                 const char* aExtraHeaders, nsISupports* aFile,
+                                 bool aIsPrivate) override;
   NS_DECL_NSICANCELABLE
   NS_DECL_NSIWEBPROGRESSLISTENER
 
@@ -121,7 +132,7 @@ class nsWebBrowser final : public nsIWebBrowser,
   nscolor mBackgroundColor;
 
   // persistence object
-  nsCOMPtr<nsIWebBrowserPersist> mPersist;
+  nsCOMPtr<nsIWebBrowserPersist153> mPersist;
   uint32_t mPersistCurrentState;
   nsresult mPersistResult;
   uint32_t mPersistFlags;

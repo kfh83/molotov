@@ -35,6 +35,7 @@ using ClosePromise = mozilla::MozPromise<nsresult, nsresult, true>;
 
 class nsWebBrowserPersist final : public nsIInterfaceRequestor,
                                   public nsIWebBrowserPersist,
+                                  public nsIWebBrowserPersist153,
                                   public nsIThreadRetargetableStreamListener153,
                                   public nsIStreamListener,
                                   public nsIThreadRetargetableStreamListener,
@@ -50,7 +51,17 @@ class nsWebBrowserPersist final : public nsIInterfaceRequestor,
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICANCELABLE
-  NS_DECL_NSIWEBBROWSERPERSIST
+  NS_DECL_NSIWEBBROWSERPERSIST153
+  // nsIWebBrowserPersist; the other members serve both twins.
+  NS_IMETHOD SaveURI(nsIURI* aURI, nsISupports* aCacheKey, nsIURI* aReferrer,
+                     uint32_t aReferrerPolicy, nsIInputStream* aPostData,
+                     const char* aExtraHeaders, nsISupports* aFile,
+                     nsILoadContext* aPrivacyContext) override;
+  NS_IMETHOD SavePrivacyAwareURI(nsIURI* aURI, nsISupports* aCacheKey,
+                                 nsIURI* aReferrer, uint32_t aReferrerPolicy,
+                                 nsIInputStream* aPostData,
+                                 const char* aExtraHeaders, nsISupports* aFile,
+                                 bool aIsPrivate) override;
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153

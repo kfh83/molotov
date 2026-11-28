@@ -28,6 +28,7 @@ struct ConsoleMsgQueueElem;
 
 namespace mozilla {
 namespace dom {
+class BrowsingContext;
 class Element;
 }
 namespace ipc {
@@ -35,11 +36,38 @@ class ContentSecurityPolicy;
 }
 }  // namespace mozilla
 
-class nsCSPContext : public nsIContentSecurityPolicy {
+class nsCSPContext : public nsIContentSecurityPolicy,
+                     public nsIContentSecurityPolicy153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICONTENTSECURITYPOLICY
+  NS_DECL_NSICONTENTSECURITYPOLICY153
   NS_DECL_NSISERIALIZABLE
+
+  // nsIContentSecurityPolicy, over the later members; the other members serve
+  // both twins. 52 directives (CSPDirective) are numbered as 52 numbered them.
+  NS_IMETHOD GetReferrerPolicy(uint32_t* aPolicy, bool* aIsSet) override;
+  NS_IMETHOD GetAllowsInline(nsContentPolicyType aContentType,
+                             const nsAString& aNonce, bool aParserCreated,
+                             const nsAString& aContent, uint32_t aLineNumber,
+                             bool* aAllowsInline) override;
+  NS_IMETHOD LogViolationDetails(uint16_t aViolationType,
+                                 const nsAString& aSourceFile,
+                                 const nsAString& aScriptSample,
+                                 int32_t aLineNum, const nsAString& aNonce,
+                                 const nsAString& aContent) override;
+  NS_IMETHOD SetRequestContext(nsIDOMDocument* aDocument,
+                               nsIPrincipal* aPrincipal) override;
+  NS_IMETHOD RequireSRIForType(nsContentPolicyType aContentType,
+                               bool* aRequiresSRI) override;
+  NS_IMETHOD PermitsAncestry(nsIDocShell* aDocShell,
+                             bool* aPermitsAncestry) override;
+  NS_IMETHOD Permits(nsIURI* aURI, ::CSPDirective aDir, bool aSpecific,
+                     bool* aPermits) override;
+  NS_IMETHOD ShouldLoad(nsContentPolicyType aContentType,
+                        nsIURI* aContentLocation, nsIURI* aRequestOrigin,
+                        nsISupports* aContext,
+                        const nsACString& aMimeTypeGuess, nsISupports* aExtra,
+                        int16_t* aDecision) override;
 
   NS_DEFINE_STATIC_CID_ACCESSOR(NS_CSPCONTEXT_CID)
 
@@ -184,7 +212,10 @@ class nsCSPContext : public nsIContentSecurityPolicy {
       const mozilla::dom::SecurityPolicyViolationEventInit&
           aViolationEventInit);
 
-  bool permitsInternal(CSPDirective aDir,
+  nsresult PermitsAncestryFrom(mozilla::dom::BrowsingContext* aContext,
+                               bool* aPermitsAncestry);
+
+  bool permitsInternal(CSPDirective153 aDir,
                        mozilla::dom::Element* aTriggeringElement,
                        nsICSPEventListener* aCSPEventListener,
                        nsILoadInfo153* aLoadInfo, nsIURI* aContentLocation,
@@ -193,14 +224,14 @@ class nsCSPContext : public nsIContentSecurityPolicy {
                        bool aSendContentLocationInViolationReports);
 
   // helper to report inline script/style violations
-  void ReportInlineViolation(CSPDirective aDirective,
+  void ReportInlineViolation(CSPDirective153 aDirective,
                              mozilla::dom::Element* aTriggeringElement,
                              nsICSPEventListener* aCSPEventListener,
                              const nsAString& aNonce, bool aReportSample,
                              const nsAString& aSourceCode,
                              const nsAString& aViolatedDirective,
                              const nsAString& aViolatedDirectiveString,
-                             CSPDirective aEffectiveDirective,
+                             CSPDirective153 aEffectiveDirective,
                              uint32_t aViolatedPolicyIndex,
                              uint32_t aLineNumber, uint32_t aColumnNumber);
 

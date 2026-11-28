@@ -582,7 +582,7 @@ MOZ_CAN_RUN_SCRIPT_FOR_DEFINITION bool ContentSecurityPolicyAllows(
     if (OffThreadCSPContext* ctx = worker->GetCSPContext()) {
       evalOK = ctx->IsEvalAllowed(reportViolation);
     }
-    violationType = nsIContentSecurityPolicy::VIOLATION_TYPE_EVAL;
+    violationType = nsIContentSecurityPolicy153::VIOLATION_TYPE_EVAL;
   } else {
     if (OffThreadCSPContext* ctx = worker->GetCSPContext()) {
       evalOK = ctx->IsWasmEvalAllowed(reportViolation);
@@ -600,7 +600,7 @@ MOZ_CAN_RUN_SCRIPT_FOR_DEFINITION bool ContentSecurityPolicyAllows(
       reportViolation = true;
     }
 
-    violationType = nsIContentSecurityPolicy::VIOLATION_TYPE_WASM_EVAL;
+    violationType = nsIContentSecurityPolicy153::VIOLATION_TYPE_WASM_EVAL;
   }
 
   if (reportViolation) {
@@ -2314,7 +2314,8 @@ bool LogViolationDetailsRunnable::MainThreadRun() {
   AssertIsOnMainThread();
   MOZ_ASSERT(mWorkerRef);
 
-  nsIContentSecurityPolicy* csp = mWorkerRef->Private()->GetCsp();
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
+      do_QueryInterface(mWorkerRef->Private()->GetCsp());
   if (csp) {
     csp->LogViolationDetails(mViolationType,
                              nullptr,  // triggering element

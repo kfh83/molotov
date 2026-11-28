@@ -10,7 +10,7 @@
 
 class nsIInputStream;
 class nsIPrincipal;
-class nsIUDPSocketInternal;
+class nsIUDPSocketInternal153;
 
 namespace mozilla::dom {
 
@@ -27,14 +27,14 @@ class UDPSocketChild : public mozilla::net::PUDPSocketChild {
 
   // Tell the chrome process to bind the UDP socket to a given local host and
   // port
-  nsresult Bind(nsIUDPSocketInternal* aSocket, nsIPrincipal* aPrincipal,
+  nsresult Bind(nsIUDPSocketInternal153* aSocket, nsIPrincipal* aPrincipal,
                 const nsACString& aHost, uint16_t aPort, bool aAddressReuse,
                 bool aLoopback, uint32_t recvBufferSize,
                 uint32_t sendBufferSize);
 
   // Tell the chrome process to connect the UDP socket to a given remote host
   // and port
-  void Connect(nsIUDPSocketInternal* aSocket, const nsACString& aHost,
+  void Connect(nsIUDPSocketInternal153* aSocket, const nsACString& aHost,
                uint16_t aPort);
 
   // Send the given data to the given address.
@@ -69,7 +69,7 @@ class UDPSocketChild : public mozilla::net::PUDPSocketChild {
   nsresult SendDataInternal(const UDPSocketAddr& aAddr, const uint8_t* aData,
                             const uint32_t aByteLength);
 
-  nsCOMPtr<nsIUDPSocketInternal> mSocket;
+  nsCOMPtr<nsIUDPSocketInternal153> mSocket;
   uint16_t mLocalPort;
   nsCString mLocalAddress;
   nsCString mFilterName;

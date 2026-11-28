@@ -1,3 +1,5 @@
 [DEFAULT]
 
 ["test_tcpsocket_starttls.js"]
+
+["test_nsITCPSocketCallback_52.js"]

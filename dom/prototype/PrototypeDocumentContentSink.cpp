@@ -1020,8 +1020,8 @@ nsresult PrototypeDocumentContentSink::ExecuteScript(
 
   if (!aScript->mOutOfLine) {
     // Check if CSP allows loading of inline scripts.
-    if (nsCOMPtr<nsIContentSecurityPolicy> csp =
-            PolicyContainer::GetCSP(mDocument->GetPolicyContainer())) {
+    if (nsCOMPtr<nsIContentSecurityPolicy153> csp = do_QueryInterface(
+            PolicyContainer::GetCSP(mDocument->GetPolicyContainer()))) {
       nsAutoJSString content;
       JS::Rooted<JSString*> decompiled(cx,
                                        JS_DecompileScript(cx, scriptObject));
@@ -1031,7 +1031,7 @@ nsresult PrototypeDocumentContentSink::ExecuteScript(
 
       bool allowInlineScript = false;
       rv = csp->GetAllowsInline(
-          nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE,
+          nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE,
           /* aHasUnsafeHash */ false, /* aNonce */ u""_ns,
           /* aParserCreated */ true,
           /* aTriggeringElement */ nullptr,

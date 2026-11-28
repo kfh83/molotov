@@ -337,7 +337,7 @@ void EarlyHintPreloader::MaybeCreateAndInsertPreload(
   if (aCSPHeader.Length() != 0) {
     // If the CSP header is present then create a new CSP and apply the header
     // directives to it
-    nsCOMPtr<nsIContentSecurityPolicy> csp = new nsCSPContext();
+    RefPtr<nsCSPContext> csp = new nsCSPContext();
     nsresult rv = csp->SetRequestContextWithPrincipal(
         aPrincipal, aBaseURI, ""_ns, 0 /* aInnerWindowId */);
     NS_ENSURE_SUCCESS_VOID(rv);

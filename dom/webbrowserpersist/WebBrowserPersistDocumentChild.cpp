@@ -36,6 +36,14 @@ void WebBrowserPersistDocumentChild::Start(
     SendInitFailure(NS_ERROR_FAILURE);
     return;
   }
+  // Subdocuments come from WebBrowserPersistLocalDocument, which implements
+  // both twins.
+  nsCOMPtr<nsIWebBrowserPersistDocument153> document =
+      do_QueryInterface(aDocument);
+  if (!document) {
+    SendInitFailure(NS_ERROR_NO_INTERFACE);
+    return;
+  }
 
   nsCOMPtr<nsIPrincipal> principal;
   nsCOMPtr<nsIReferrerInfo> referrerInfo;
@@ -58,16 +66,16 @@ void WebBrowserPersistDocumentChild::Start(
   ENSURE(aDocument->GetTitle(attrs.title()));
   ENSURE(aDocument->GetContentDisposition(attrs.contentDisposition()));
 
-  attrs.sessionHistoryCacheKey() = aDocument->GetCacheKey();
+  attrs.sessionHistoryCacheKey() = document->GetCacheKey();
 
   ENSURE(aDocument->GetPersistFlags(&(attrs.persistFlags())));
 
-  ENSURE(aDocument->GetPrincipal(getter_AddRefs(principal)));
+  ENSURE(document->GetPrincipal(getter_AddRefs(principal)));
 
-  ENSURE(aDocument->GetReferrerInfo(getter_AddRefs(referrerInfo)));
+  ENSURE(document->GetReferrerInfo(getter_AddRefs(referrerInfo)));
   attrs.referrerInfo() = referrerInfo;
 
-  ENSURE(aDocument->GetCookieJarSettings(getter_AddRefs(cookieJarSettings)));
+  ENSURE(document->GetCookieJarSettings(getter_AddRefs(cookieJarSettings)));
   net::CookieJarSettings::Cast(cookieJarSettings)
       ->Serialize(attrs.cookieJarSettings());
 

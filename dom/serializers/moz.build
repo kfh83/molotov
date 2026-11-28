@@ -11,6 +11,10 @@ XPIDL_SOURCES += [
 
 XPIDL_MODULE = "dom_serializers"
 
+XPCOM_MANIFESTS += [
+    "components.conf",
+]
+
 EXPORTS += [
     "nsDOMSerializer.h",
     "nsHTMLContentSerializer.h",

@@ -22,7 +22,7 @@ UDPSocketChild::UDPSocketChild() : mLocalPort(0) {}
 
 UDPSocketChild::~UDPSocketChild() = default;
 
-nsresult UDPSocketChild::Bind(nsIUDPSocketInternal* aSocket,
+nsresult UDPSocketChild::Bind(nsIUDPSocketInternal153* aSocket,
                               nsIPrincipal* aPrincipal, const nsACString& aHost,
                               uint16_t aPort, bool aAddressReuse,
                               bool aLoopback, uint32_t recvBufferSize,
@@ -59,7 +59,7 @@ nsresult UDPSocketChild::Bind(nsIUDPSocketInternal* aSocket,
   return NS_OK;
 }
 
-void UDPSocketChild::Connect(nsIUDPSocketInternal* aSocket,
+void UDPSocketChild::Connect(nsIUDPSocketInternal153* aSocket,
                              const nsACString& aHost, uint16_t aPort) {
   UDPSOCKET_LOG(
       ("%s: %s:%u", __FUNCTION__, PromiseFlatCString(aHost).get(), aPort));

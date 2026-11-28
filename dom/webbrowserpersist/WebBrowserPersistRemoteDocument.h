@@ -29,10 +29,13 @@ namespace mozilla {
 class WebBrowserPersistDocumentParent;
 
 class WebBrowserPersistRemoteDocument final
-    : public nsIWebBrowserPersistDocument {
+    : public nsIWebBrowserPersistDocument,
+      public nsIWebBrowserPersistDocument153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIWEBBROWSERPERSISTDOCUMENT
+  NS_DECL_NSIWEBBROWSERPERSISTDOCUMENT153
+  // nsIWebBrowserPersistDocument; the other members serve both twins.
+  NS_IMETHOD GetReferrer(nsAString& aReferrer) override;
 
  private:
   using Attrs = WebBrowserPersistDocumentAttrs;

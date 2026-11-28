@@ -11,7 +11,7 @@
 #include "nsCOMPtr.h"
 #include "nsCycleCollectionParticipant.h"
 
-class nsITCPSocketCallback;
+class nsITCPSocketCallback153;
 
 namespace IPC {
 bool DeserializeArrayBuffer(JSContext* cx, const nsTArray<uint8_t>& aBuffer,
@@ -34,7 +34,7 @@ class TCPSocketChildBase : public nsISupports {
   TCPSocketChildBase();
   virtual ~TCPSocketChildBase();
 
-  nsCOMPtr<nsITCPSocketCallback> mSocket;
+  nsCOMPtr<nsITCPSocketCallback153> mSocket;
   bool mIPCOpen;
 };
 
@@ -47,7 +47,7 @@ class TCPSocketChild : public mozilla::net::PTCPSocketChild,
                  nsISerialEventTarget* aTarget);
   ~TCPSocketChild();
 
-  void SendOpen(nsITCPSocketCallback* aSocket, bool aUseSSL,
+  void SendOpen(nsITCPSocketCallback153* aSocket, bool aUseSSL,
                 bool aUseArrayBuffers);
   void SendSend(const nsACString& aData);
   void SendSend(nsTArray<uint8_t>&& aData);

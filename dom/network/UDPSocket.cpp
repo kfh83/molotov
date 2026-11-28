@@ -21,7 +21,7 @@
 namespace mozilla::dom {
 
 NS_IMPL_ISUPPORTS(UDPSocket::ListenerProxy, nsIUDPSocketListener,
-                  nsIUDPSocketInternal)
+                  nsIUDPSocketInternal, nsIUDPSocketInternal153)
 
 NS_IMPL_CYCLE_COLLECTION_CLASS(UDPSocket)
 
@@ -43,6 +43,7 @@ NS_IMPL_RELEASE_INHERITED(UDPSocket, DOMEventTargetHelper)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(UDPSocket)
   NS_INTERFACE_MAP_ENTRY(nsIUDPSocketListener)
   NS_INTERFACE_MAP_ENTRY(nsIUDPSocketInternal)
+  NS_INTERFACE_MAP_ENTRY(nsIUDPSocketInternal153)
 NS_INTERFACE_MAP_END_INHERITING(DOMEventTargetHelper)
 
 /* static */
@@ -663,6 +664,15 @@ UDPSocket::CallListenerReceivedData(const nsACString& aRemoteAddress,
   HandleReceivedData(aRemoteAddress, aRemotePort, aData);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+UDPSocket::CallListenerReceivedData(const nsACString& aRemoteAddress,
+                                    uint16_t aRemotePort, const uint8_t* aData,
+                                    uint32_t aDataLength) {
+  nsTArray<uint8_t> data;
+  data.AppendElements(aData, aDataLength);
+  return CallListenerReceivedData(aRemoteAddress, aRemotePort, data);
 }
 
 NS_IMETHODIMP

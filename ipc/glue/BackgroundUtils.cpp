@@ -234,7 +234,8 @@ nsresult CSPToCSPInfo(nsIContentSecurityPolicy* aCSP, CSPInfo* aCSPInfo) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIPrincipal> requestPrincipal = aCSP->GetRequestPrincipal();
+  nsCOMPtr<nsIContentSecurityPolicy153> csp153 = do_QueryInterface(aCSP);
+  nsCOMPtr<nsIPrincipal> requestPrincipal = csp153->GetRequestPrincipal();
 
   PrincipalInfo requestingPrincipalInfo;
   nsresult rv =
@@ -243,20 +244,20 @@ nsresult CSPToCSPInfo(nsIContentSecurityPolicy* aCSP, CSPInfo* aCSPInfo) {
     return rv;
   }
 
-  nsCOMPtr<nsIURI> selfURI = aCSP->GetSelfURI();
+  nsCOMPtr<nsIURI> selfURI = csp153->GetSelfURI();
   nsAutoCString selfURISpec;
   if (selfURI) {
     selfURI->GetSpec(selfURISpec);
   }
 
   nsAutoCString referrer;
-  aCSP->GetReferrer(referrer);
+  csp153->GetReferrer(referrer);
 
-  uint64_t windowID = aCSP->GetInnerWindowID();
-  bool skipAllowInlineStyleCheck = aCSP->GetSkipAllowInlineStyleCheck();
+  uint64_t windowID = csp153->GetInnerWindowID();
+  bool skipAllowInlineStyleCheck = csp153->GetSkipAllowInlineStyleCheck();
 
   RequireTrustedTypesForDirectiveState requireTrustedTypesForDirectiveState =
-      aCSP->GetRequireTrustedTypesForDirectiveState();
+      csp153->GetRequireTrustedTypesForDirectiveState();
 
   nsTArray<ContentSecurityPolicy> policies;
   static_cast<nsCSPContext*>(aCSP)->SerializePolicies(policies);

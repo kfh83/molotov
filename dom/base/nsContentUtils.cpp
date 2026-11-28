@@ -6824,7 +6824,8 @@ nsresult nsContentUtils::ConvertToPlainText(const nsAString& aSourceBuffer,
       !(aFlags & nsIDocumentEncoder::OutputNoScriptContent));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIDocumentEncoder> encoder = do_createDocumentEncoder("text/plain");
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
+      do_createDocumentEncoder("text/plain");
 
   rv = encoder->Init(document, u"text/plain"_ns, aFlags);
   NS_ENSURE_SUCCESS(rv, rv);

@@ -3589,8 +3589,8 @@ nsresult Document::StartDocumentLoad(const char* aCommand, nsIChannel* aChannel,
   // https://bugzilla.mozilla.org/show_bug.cgi?id=1793560#ch-8
   nsCOMPtr<nsIPolicyContainer> policyContainer =
       loadInfo->GetPolicyContainerToInherit();
-  nsCOMPtr<nsIContentSecurityPolicy> cspToInherit =
-      PolicyContainer::GetCSP(policyContainer);
+  nsCOMPtr<nsIContentSecurityPolicy153> cspToInherit =
+      do_QueryInterface(PolicyContainer::GetCSP(policyContainer));
   if (cspToInherit) {
     cspToInherit->EnsureIPCPoliciesRead();
   }
@@ -3670,7 +3670,8 @@ void Document::SetPreloadCsp(nsIContentSecurityPolicy* aPreloadCSP) {
 void Document::GetCspJSON(nsString& aJSON) {
   aJSON.Truncate();
 
-  nsIContentSecurityPolicy* csp = PolicyContainer::GetCSP(mPolicyContainer);
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
+      do_QueryInterface(PolicyContainer::GetCSP(mPolicyContainer));
   if (!csp) {
     dom::CSPPolicies jsonPolicies;
     jsonPolicies.ToJSON(aJSON);
@@ -3776,7 +3777,8 @@ nsresult Document::InitPolicyContainer(nsIChannel* aChannel) {
 
 void Document::SetPolicyContainer(nsIPolicyContainer* aPolicyContainer) {
   mPolicyContainer = PolicyContainer::Cast(aPolicyContainer);
-  nsIContentSecurityPolicy* csp = PolicyContainer::GetCSP(mPolicyContainer);
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
+      do_QueryInterface(PolicyContainer::GetCSP(mPolicyContainer));
   mHasPolicyWithRequireTrustedTypesForDirective =
       csp && csp->GetRequireTrustedTypesForDirectiveState() !=
                  RequireTrustedTypesForDirectiveState::NONE;
@@ -3820,13 +3822,15 @@ nsresult Document::InitCSP(nsIChannel* aChannel) {
     mHasPolicyWithRequireTrustedTypesForDirective = false;
   } else {
     mHasPolicyWithRequireTrustedTypesForDirective =
-        csp->GetRequireTrustedTypesForDirectiveState() !=
+        nsCOMPtr<nsIContentSecurityPolicy153>(do_QueryInterface(csp))
+            ->GetRequireTrustedTypesForDirectiveState() !=
         RequireTrustedTypesForDirectiveState::NONE;
   }
 
   // Always overwrite the requesting context of the CSP so that any new
   // 'self' keyword added to an inherited CSP translates correctly.
-  nsresult rv = csp->SetRequestContextWithDocument(this);
+  nsresult rv = nsCOMPtr<nsIContentSecurityPolicy153>(do_QueryInterface(csp))
+                    ->SetRequestContextWithDocument(this);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }

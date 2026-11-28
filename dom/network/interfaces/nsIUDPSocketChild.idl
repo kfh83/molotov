@@ -13,7 +13,7 @@ interface nsIEventTarget;
 /*
  * Internal interface for callback from chrome process
  */
-[scriptable, builtinclass, uuid(613dd3ad-598b-4da9-ad63-bbda50c20098)]
+[scriptable, uuid(613dd3ad-598b-4da9-ad63-bbda50c20098)]
 interface nsIUDPSocketInternal : nsISupports
 {
   // callback while socket is opened. localPort and localAddress is ready until this time.
@@ -24,7 +24,29 @@ interface nsIUDPSocketInternal : nsISupports
   void callListenerClosed();
   // callback while incoming packet is received.
   void callListenerReceivedData(in AUTF8String host, in unsigned short port,
-                                in Array<uint8_t> data);
+                                [const, array, size_is(dataLength)] in uint8_t data,
+                                in unsigned long dataLength);
+  // callback while any error happened.
+  void callListenerError(in AUTF8String message, in AUTF8String filename, in uint32_t lineNumber);
+};
+
+/*
+ * nsIUDPSocketInternal as later versions declare it, receiving the data as
+ * an array.
+ */
+[scriptable, builtinclass, uuid(dfb367e1-c1e5-4dd5-9550-f20664777333)]
+interface nsIUDPSocketInternal153 : nsISupports
+{
+  // callback while socket is opened. localPort and localAddress is ready until this time.
+  void callListenerOpened();
+  // callback while socket is connected.
+  void callListenerConnected();
+  // callback while socket is closed.
+  void callListenerClosed();
+  // callback while incoming packet is received.
+  [binaryname(CallListenerReceivedData)]
+  void callListenerReceivedData153(in AUTF8String host, in unsigned short port,
+                                   in Array<uint8_t> data);
   // callback while any error happened.
   void callListenerError(in AUTF8String message, in AUTF8String filename, in uint32_t lineNumber);
 };

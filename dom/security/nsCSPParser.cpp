@@ -422,13 +422,13 @@ nsCSPBaseSrc* nsCSPParser::keywordSource() {
 
   if (CSP_IsKeyword(mCurToken, CSP_STRICT_DYNAMIC)) {
     if (!CSP_IsDirective(mCurDir[0],
-                         nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE) &&
+                         nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE) &&
         !CSP_IsDirective(mCurDir[0],
-                         nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE) &&
+                         nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE) &&
         !CSP_IsDirective(mCurDir[0],
-                         nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE) &&
+                         nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE) &&
         !CSP_IsDirective(mCurDir[0],
-                         nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE)) {
+                         nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE)) {
       AutoTArray<nsString, 1> params = {u"strict-dynamic"_ns};
       logWarningErrorToConsole(nsIScriptError::warningFlag,
                                "ignoringStrictDynamic", params);
@@ -1028,12 +1028,12 @@ nsCSPDirective* nsCSPParser::directiveName() {
                 NS_ConvertUTF16toUTF8(mCurValue).get()));
 
   // Check if it is a valid directive
-  CSPDirective directive = CSP_StringToCSPDirective(mCurToken);
-  if (directive == nsIContentSecurityPolicy::NO_DIRECTIVE ||
+  CSPDirective153 directive = CSP_StringToCSPDirective(mCurToken);
+  if (directive == nsIContentSecurityPolicy153::NO_DIRECTIVE ||
       (!StaticPrefs::dom_security_trusted_types_enabled() &&
        (directive ==
-            nsIContentSecurityPolicy::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE ||
-        directive == nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE))) {
+            nsIContentSecurityPolicy153::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE ||
+        directive == nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE))) {
     AutoTArray<nsString, 1> params = {mCurToken};
     logWarningErrorToConsole(nsIScriptError::warningFlag,
                              "couldNotProcessUnknownDirective", params);
@@ -1044,7 +1044,7 @@ nsCSPDirective* nsCSPParser::directiveName() {
   // http://www.w3.org/TR/2014/WD-CSP11-20140211/#reflected-xss
   // Currently we are not supporting that directive, hence we log a
   // warning to the console and ignore the directive including its values.
-  if (directive == nsIContentSecurityPolicy::REFLECTED_XSS_DIRECTIVE) {
+  if (directive == nsIContentSecurityPolicy153::REFLECTED_XSS_DIRECTIVE) {
     AutoTArray<nsString, 1> params = {mCurToken};
     logWarningErrorToConsole(nsIScriptError::warningFlag,
                              "notSupportingDirective", params);
@@ -1064,9 +1064,9 @@ nsCSPDirective* nsCSPParser::directiveName() {
   // report-uri, frame-ancestors, and sandbox, see:
   // http://www.w3.org/TR/CSP11/#delivery-html-meta-element
   if (mDeliveredViaMetaTag &&
-      ((directive == nsIContentSecurityPolicy::REPORT_URI_DIRECTIVE) ||
-       (directive == nsIContentSecurityPolicy::FRAME_ANCESTORS_DIRECTIVE) ||
-       (directive == nsIContentSecurityPolicy::SANDBOX_DIRECTIVE))) {
+      ((directive == nsIContentSecurityPolicy153::REPORT_URI_DIRECTIVE) ||
+       (directive == nsIContentSecurityPolicy153::FRAME_ANCESTORS_DIRECTIVE) ||
+       (directive == nsIContentSecurityPolicy153::SANDBOX_DIRECTIVE))) {
     // log to the console to indicate that meta CSP is ignoring the directive
     AutoTArray<nsString, 1> params = {mCurToken};
     logWarningErrorToConsole(nsIScriptError::warningFlag,
@@ -1075,7 +1075,7 @@ nsCSPDirective* nsCSPParser::directiveName() {
   }
 
   // special case handling for block-all-mixed-content
-  if (directive == nsIContentSecurityPolicy::BLOCK_ALL_MIXED_CONTENT) {
+  if (directive == nsIContentSecurityPolicy153::BLOCK_ALL_MIXED_CONTENT) {
     // If mixed content upgrade is enabled for display content, then
     // block-all-mixed-content is obsolete.
     if (mozilla::StaticPrefs::
@@ -1090,26 +1090,26 @@ nsCSPDirective* nsCSPParser::directiveName() {
   }
 
   // special case handling for upgrade-insecure-requests
-  if (directive == nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE) {
+  if (directive == nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE) {
     return new nsUpgradeInsecureDirective(directive);
   }
 
   // if we have a child-src, cache it as a fallback for
   //   * workers (if worker-src is not explicitly specified)
   //   * frames  (if frame-src is not explicitly specified)
-  if (directive == nsIContentSecurityPolicy::CHILD_SRC_DIRECTIVE) {
+  if (directive == nsIContentSecurityPolicy153::CHILD_SRC_DIRECTIVE) {
     mChildSrc = new nsCSPChildSrcDirective(directive);
     return mChildSrc;
   }
 
   // if we have a frame-src, cache it so we can discard child-src for frames
-  if (directive == nsIContentSecurityPolicy::FRAME_SRC_DIRECTIVE) {
+  if (directive == nsIContentSecurityPolicy153::FRAME_SRC_DIRECTIVE) {
     mFrameSrc = new nsCSPDirective(directive);
     return mFrameSrc;
   }
 
   // if we have a worker-src, cache it so we can discard child-src for workers
-  if (directive == nsIContentSecurityPolicy::WORKER_SRC_DIRECTIVE) {
+  if (directive == nsIContentSecurityPolicy153::WORKER_SRC_DIRECTIVE) {
     mWorkerSrc = new nsCSPDirective(directive);
     return mWorkerSrc;
   }
@@ -1117,14 +1117,14 @@ nsCSPDirective* nsCSPParser::directiveName() {
   // if we have a script-src, cache it as a fallback for worker-src
   // in case child-src is not present. It is also used as a fallback for
   // script-src-elem and script-src-attr.
-  if (directive == nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE) {
+  if (directive == nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE) {
     mScriptSrc = new nsCSPScriptSrcDirective(directive);
     return mScriptSrc;
   }
 
   // If we have a style-src, cache it as a fallback for style-src-elem and
   // style-src-attr.
-  if (directive == nsIContentSecurityPolicy::STYLE_SRC_DIRECTIVE) {
+  if (directive == nsIContentSecurityPolicy153::STYLE_SRC_DIRECTIVE) {
     mStyleSrc = new nsCSPStyleSrcDirective(directive);
     return mStyleSrc;
   }
@@ -1165,7 +1165,7 @@ void nsCSPParser::directive() {
 
   // special case handling for block-all-mixed-content, which is only specified
   // by a directive name but does not include any srcs.
-  if (cspDir->equals(nsIContentSecurityPolicy::BLOCK_ALL_MIXED_CONTENT)) {
+  if (cspDir->equals(nsIContentSecurityPolicy153::BLOCK_ALL_MIXED_CONTENT)) {
     if (mCurDir.Length() > 1) {
       AutoTArray<nsString, 1> params = {u"block-all-mixed-content"_ns};
       logWarningErrorToConsole(nsIScriptError::warningFlag,
@@ -1178,7 +1178,7 @@ void nsCSPParser::directive() {
 
   // special case handling for upgrade-insecure-requests, which is only
   // specified by a directive name but does not include any srcs.
-  if (cspDir->equals(nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE)) {
+  if (cspDir->equals(nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE)) {
     if (mCurDir.Length() > 1) {
       AutoTArray<nsString, 1> params = {u"upgrade-insecure-requests"_ns};
       logWarningErrorToConsole(nsIScriptError::warningFlag,
@@ -1193,7 +1193,7 @@ void nsCSPParser::directive() {
   // special case handling for report-uri directive (since it doesn't contain
   // a valid source list but rather actual URIs)
   if (CSP_IsDirective(mCurDir[0],
-                      nsIContentSecurityPolicy::REPORT_URI_DIRECTIVE)) {
+                      nsIContentSecurityPolicy153::REPORT_URI_DIRECTIVE)) {
     reportURIList(cspDir);
     return;
   }
@@ -1201,7 +1201,7 @@ void nsCSPParser::directive() {
   // special case handling for report-to directive (since it doesn't contain
   // a valid source list but rather an endpoint group)
   if (CSP_IsDirective(mCurDir[0],
-                      nsIContentSecurityPolicy::REPORT_TO_DIRECTIVE)) {
+                      nsIContentSecurityPolicy153::REPORT_TO_DIRECTIVE)) {
     reportGroup(cspDir);
     return;
   }
@@ -1209,7 +1209,7 @@ void nsCSPParser::directive() {
   // special case handling for sandbox directive (since it doe4sn't contain
   // a valid source list but rather special sandbox flags)
   if (CSP_IsDirective(mCurDir[0],
-                      nsIContentSecurityPolicy::SANDBOX_DIRECTIVE)) {
+                      nsIContentSecurityPolicy153::SANDBOX_DIRECTIVE)) {
     sandboxFlagList(cspDir);
     return;
   }
@@ -1217,12 +1217,12 @@ void nsCSPParser::directive() {
   // Special case handling since these directives don't contain source lists.
   if (CSP_IsDirective(
           mCurDir[0],
-          nsIContentSecurityPolicy::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE)) {
+          nsIContentSecurityPolicy153::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE)) {
     handleRequireTrustedTypesForDirective(cspDir);
     return;
   }
 
-  if (cspDir->equals(nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE)) {
+  if (cspDir->equals(nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE)) {
     handleTrustedTypesDirective(cspDir);
     return;
   }
@@ -1235,7 +1235,7 @@ void nsCSPParser::directive() {
   mUnsafeInlineKeywordSrc = nullptr;
 
   mParsingFrameAncestorsDir = CSP_IsDirective(
-      mCurDir[0], nsIContentSecurityPolicy::FRAME_ANCESTORS_DIRECTIVE);
+      mCurDir[0], nsIContentSecurityPolicy153::FRAME_ANCESTORS_DIRECTIVE);
 
   // Try to parse all the srcs by handing the array off to directiveValue
   nsTArray<nsCSPBaseSrc*> srcs;
@@ -1263,7 +1263,7 @@ void nsCSPParser::MaybeWarnAboutIgnoredSources(
   // If policy contains 'strict-dynamic' warn about ignored sources.
   if (mStrictDynamic &&
       !CSP_IsDirective(mCurDir[0],
-                       nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE)) {
+                       nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE)) {
     for (uint32_t i = 0; i < aSrcs.Length(); i++) {
       nsAutoString srcStr;
       aSrcs[i]->toString(srcStr);
@@ -1298,12 +1298,12 @@ void nsCSPParser::MaybeWarnAboutUnsafeInline(const nsCSPDirective& aDirective) {
   // should not apply.
   if (mHasHashOrNonce && mUnsafeInlineKeywordSrc &&
       (aDirective.isDefaultDirective() ||
-       aDirective.equals(nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE) ||
-       aDirective.equals(nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE) ||
-       aDirective.equals(nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE) ||
-       aDirective.equals(nsIContentSecurityPolicy::STYLE_SRC_DIRECTIVE) ||
-       aDirective.equals(nsIContentSecurityPolicy::STYLE_SRC_ELEM_DIRECTIVE) ||
-       aDirective.equals(nsIContentSecurityPolicy::STYLE_SRC_ATTR_DIRECTIVE))) {
+       aDirective.equals(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE) ||
+       aDirective.equals(nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE) ||
+       aDirective.equals(nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE) ||
+       aDirective.equals(nsIContentSecurityPolicy153::STYLE_SRC_DIRECTIVE) ||
+       aDirective.equals(nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE) ||
+       aDirective.equals(nsIContentSecurityPolicy153::STYLE_SRC_ATTR_DIRECTIVE))) {
     // Log to the console that unsafe-inline will be ignored.
     AutoTArray<nsString, 2> params = {u"'unsafe-inline'"_ns, mCurDir[0]};
     logWarningErrorToConsole(nsIScriptError::warningFlag,
@@ -1313,9 +1313,9 @@ void nsCSPParser::MaybeWarnAboutUnsafeInline(const nsCSPDirective& aDirective) {
 
 void nsCSPParser::MaybeWarnAboutUnsafeEval(const nsCSPDirective& aDirective) {
   if (mHasAnyUnsafeEval &&
-      (aDirective.equals(nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE) ||
+      (aDirective.equals(nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE) ||
        aDirective.equals(
-           nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE))) {
+           nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE))) {
     // Log to the console that (wasm-)unsafe-eval will be ignored.
     AutoTArray<nsString, 1> params = {mCurDir[0]};
     logWarningErrorToConsole(nsIScriptError::warningFlag, "ignoringUnsafeEval",
@@ -1380,28 +1380,28 @@ nsCSPPolicy* nsCSPParser::policy() {
   // If script-src is specified and script-src-elem is not specified, then
   // script-src has to govern script requests and script blocks.
   if (mScriptSrc && !mPolicy->hasDirective(
-                        nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE)) {
+                        nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE)) {
     mScriptSrc->setRestrictScriptElem();
   }
 
   // If script-src is specified and script-src-attr is not specified, then
   // script-src has to govern script attr (event handlers).
   if (mScriptSrc && !mPolicy->hasDirective(
-                        nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE)) {
+                        nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE)) {
     mScriptSrc->setRestrictScriptAttr();
   }
 
   // If style-src is specified and style-src-elem is not specified, then
   // style-src serves as a fallback.
   if (mStyleSrc && !mPolicy->hasDirective(
-                       nsIContentSecurityPolicy::STYLE_SRC_ELEM_DIRECTIVE)) {
+                       nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE)) {
     mStyleSrc->setRestrictStyleElem();
   }
 
   // If style-src is specified and style-attr-elem is not specified, then
   // style-src serves as a fallback.
   if (mStyleSrc && !mPolicy->hasDirective(
-                       nsIContentSecurityPolicy::STYLE_SRC_ATTR_DIRECTIVE)) {
+                       nsIContentSecurityPolicy153::STYLE_SRC_ATTR_DIRECTIVE)) {
     mStyleSrc->setRestrictStyleAttr();
   }
 
@@ -1443,8 +1443,8 @@ nsCSPPolicy* nsCSPParser::parseContentSecurityPolicy(
   // Check that report-only policies define a report-uri, otherwise log warning.
   if (aReportOnly) {
     policy->setReportOnlyFlag(true);
-    if (!policy->hasDirective(nsIContentSecurityPolicy::REPORT_TO_DIRECTIVE) &&
-        !policy->hasDirective(nsIContentSecurityPolicy::REPORT_URI_DIRECTIVE) &&
+    if (!policy->hasDirective(nsIContentSecurityPolicy153::REPORT_TO_DIRECTIVE) &&
+        !policy->hasDirective(nsIContentSecurityPolicy153::REPORT_URI_DIRECTIVE) &&
         !CSP_IsBrowserXHTML(aSelfURI)) {
       nsAutoCString prePath;
       nsresult rv = aSelfURI->GetPrePath(prePath);

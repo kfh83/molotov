@@ -82,7 +82,7 @@ static nsresult AppendImagePromise(nsITransferable* aTransferable,
                                    nsINode* aImageNode);
 #endif
 
-static nsresult EncodeForTextPlain(nsIDocumentEncoder& aEncoder,
+static nsresult EncodeForTextPlain(nsIDocumentEncoder153& aEncoder,
                                    Document& aDocument, Selection* aSelection,
                                    uint32_t aAdditionalEncoderFlags,
                                    bool& aCanBeEncodedAsTextHTML,
@@ -148,7 +148,7 @@ static nsresult EncodeForTextPlain(nsIDocumentEncoder& aEncoder,
           (aAdditionalEncoderFlags &
            (nsIDocumentEncoder::OutputNoScriptContent |
             nsIDocumentEncoder::OutputRubyAnnotation |
-            nsIDocumentEncoder::AllowCrossShadowBoundary));
+            nsIDocumentEncoder153::AllowCrossShadowBoundary));
 
   mimeType.AssignLiteral(kTextMime);
   rv = aEncoder.Init(&aDocument, mimeType, flags);
@@ -162,7 +162,7 @@ static nsresult EncodeForTextPlain(nsIDocumentEncoder& aEncoder,
 }
 
 static nsresult EncodeAsTextHTMLWithContext(
-    nsIDocumentEncoder& aEncoder, Document& aDocument, Selection* aSelection,
+    nsIDocumentEncoder153& aEncoder, Document& aDocument, Selection* aSelection,
     uint32_t aEncoderFlags, nsAutoString& aTextHTMLEncodingResult,
     nsAutoString& aHTMLParentsBufResult, nsAutoString& aHTMLInfoBufResult) {
   nsAutoString mimeType;
@@ -207,7 +207,7 @@ static nsresult EncodeDocumentWithContext(
     Document& aDocument, Selection* aSelection,
     uint32_t aAdditionalEncoderFlags,
     EncodedDocumentWithContext& aEncodedDocumentWithContext) {
-  nsCOMPtr<nsIDocumentEncoder> docEncoder = do_createHTMLCopyEncoder();
+  nsCOMPtr<nsIDocumentEncoder153> docEncoder = do_createHTMLCopyEncoder();
 
   bool canBeEncodedAsTextHTML{false};
   nsAutoString serializationForTextPlain;
@@ -368,7 +368,7 @@ nsresult nsCopySupport::EncodeDocumentWithContextAndPutToClipboard(
   NS_ENSURE_TRUE(aDoc, NS_ERROR_NULL_POINTER);
 
   uint32_t additionalFlags = nsIDocumentEncoder::SkipInvisibleContent |
-                             nsIDocumentEncoder::AllowCrossShadowBoundary;
+                             nsIDocumentEncoder153::AllowCrossShadowBoundary;
 
   if (aWithRubyAnnotation) {
     additionalFlags |= nsIDocumentEncoder::OutputRubyAnnotation;
@@ -426,7 +426,7 @@ nsresult nsCopySupport::GetTransferableForSelection(
   NS_ENSURE_TRUE(aTransferable, NS_ERROR_NULL_POINTER);
 
   const uint32_t additionalFlags = nsIDocumentEncoder::SkipInvisibleContent |
-                                   nsIDocumentEncoder::AllowCrossShadowBoundary;
+                                   nsIDocumentEncoder153::AllowCrossShadowBoundary;
 
   return EncodeDocumentWithContextAndCreateTransferable(
       *aDoc, aSel, additionalFlags, aTransferable);
@@ -462,7 +462,7 @@ nsresult nsCopySupport::GetTransferableForNode(
 nsresult nsCopySupport::GetContents(const nsACString& aMimeType,
                                     uint32_t aFlags, Selection* aSel,
                                     Document* aDoc, nsAString& outdata) {
-  nsCOMPtr<nsIDocumentEncoder> docEncoder =
+  nsCOMPtr<nsIDocumentEncoder153> docEncoder =
       do_createDocumentEncoder(PromiseFlatCString(aMimeType).get());
   NS_ENSURE_TRUE(docEncoder, NS_ERROR_FAILURE);
 
@@ -588,7 +588,7 @@ static nsresult AppendDOMNode(nsITransferable* aTransferable,
   nsresult rv;
 
   // serializer
-  nsCOMPtr<nsIDocumentEncoder> docEncoder = do_createHTMLCopyEncoder();
+  nsCOMPtr<nsIDocumentEncoder153> docEncoder = do_createHTMLCopyEncoder();
 
   // get document for the encoder
   nsCOMPtr<Document> document = aDOMNode->OwnerDoc();

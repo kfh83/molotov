@@ -66,7 +66,7 @@ static const char* allowedHostSchemes[] = {"http", "https", "moz-extension",
  */
 class CSPValidator final : public nsCSPSrcVisitor {
  public:
-  CSPValidator(nsAString& aURL, CSPDirective aDirective,
+  CSPValidator(nsAString& aURL, CSPDirective153 aDirective,
                bool aDirectiveRequired = true, uint32_t aPermittedPolicy = 0)
       : mURL(aURL),
         mDirective(CSP_CSPDirectiveToString(aDirective)),
@@ -323,7 +323,7 @@ AddonContentPolicy::ValidateAddonCSP(const nsAString& aPolicyString,
 
   const nsCSPPolicy* policy = csp->GetPolicy(0);
   if (!policy) {
-    CSPValidator validator(url, nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE,
+    CSPValidator validator(url, nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE,
                            true, aPermittedPolicy);
     aResult.Assign(validator.GetError());
     return NS_OK;
@@ -332,7 +332,7 @@ AddonContentPolicy::ValidateAddonCSP(const nsAString& aPolicyString,
   bool haveValidDefaultSrc = false;
   bool hasValidScriptSrc = false;
   {
-    CSPDirective directive = nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE;
+    CSPDirective153 directive = nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE;
     CSPValidator validator(url, directive);
 
     haveValidDefaultSrc = policy->visitDirectiveSrcs(directive, &validator);
@@ -340,7 +340,7 @@ AddonContentPolicy::ValidateAddonCSP(const nsAString& aPolicyString,
 
   aResult.SetIsVoid(true);
   {
-    CSPDirective directive = nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE;
+    CSPDirective153 directive = nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE;
     CSPValidator validator(url, directive, !haveValidDefaultSrc,
                            aPermittedPolicy);
 
@@ -355,7 +355,7 @@ AddonContentPolicy::ValidateAddonCSP(const nsAString& aPolicyString,
   }
 
   if (aResult.IsVoid()) {
-    CSPDirective directive = nsIContentSecurityPolicy::WORKER_SRC_DIRECTIVE;
+    CSPDirective153 directive = nsIContentSecurityPolicy153::WORKER_SRC_DIRECTIVE;
     CSPValidator validator(url, directive,
                            !haveValidDefaultSrc && !hasValidScriptSrc,
                            aPermittedPolicy);

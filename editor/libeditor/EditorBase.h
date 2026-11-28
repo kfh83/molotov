@@ -47,7 +47,7 @@ class mozInlineSpellChecker;
 class nsAtom;
 class nsCaret;
 class nsIContent;
-class nsIDocumentEncoder;
+class nsIDocumentEncoder153;
 class nsIDocumentStateListener;
 class nsIEditActionListener;
 class nsINode;
@@ -2529,7 +2529,7 @@ class EditorBase : public nsIEditor,
    * @param aDocumentEncoderFlags   Flags of nsIDocumentEncoder.
    * @param aCharset                Encoding of the document.
    */
-  already_AddRefed<nsIDocumentEncoder> GetAndInitDocEncoder(
+  already_AddRefed<nsIDocumentEncoder153> GetAndInitDocEncoder(
       const nsAString& aFormatType, uint32_t aDocumentEncoderFlags,
       const nsACString& aCharset) const;
 
@@ -3071,7 +3071,7 @@ class EditorBase : public nsIEditor,
   // These members cache last encoder and its type for the performance in
   // TextEditor::ComputeTextValue() which is the implementation of
   // `<input>.value` and `<textarea>.value`.  See `GetAndInitDocEncoder()`.
-  mutable nsCOMPtr<nsIDocumentEncoder> mCachedDocumentEncoder;
+  mutable nsCOMPtr<nsIDocumentEncoder153> mCachedDocumentEncoder;
   mutable nsString mCachedDocumentEncoderType;
 
   // Listens to all low level actions on the doc.

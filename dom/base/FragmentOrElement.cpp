@@ -1956,7 +1956,7 @@ void FragmentOrElement::GetMarkup(bool aIncludeSelf, nsAString& aMarkup) {
   doc->GetContentType(contentType);
   bool tryToCacheEncoder = !aIncludeSelf;
 
-  nsCOMPtr<nsIDocumentEncoder> docEncoder = doc->GetCachedEncoder();
+  nsCOMPtr<nsIDocumentEncoder153> docEncoder = doc->GetCachedEncoder();
   if (!docEncoder) {
     docEncoder = do_createDocumentEncoder(
         PromiseFlatCString(NS_ConvertUTF16toUTF8(contentType)).get());

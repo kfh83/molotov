@@ -152,7 +152,7 @@ class nsICookieJarSettings;
 class nsIDOMXULCommandDispatcher;
 class nsIDocShell;
 class nsIDocShellTreeItem;
-class nsIDocumentEncoder;
+class nsIDocumentEncoder153;
 class nsIDocumentObserver;
 class nsIEventTarget;
 class nsIFrame;
@@ -2738,9 +2738,9 @@ class Document : public nsINode,
 
   void SetMayStartLayout(bool aMayStartLayout);
 
-  already_AddRefed<nsIDocumentEncoder> GetCachedEncoder();
+  already_AddRefed<nsIDocumentEncoder153> GetCachedEncoder();
 
-  void SetCachedEncoder(already_AddRefed<nsIDocumentEncoder> aEncoder);
+  void SetCachedEncoder(already_AddRefed<nsIDocumentEncoder153> aEncoder);
 
   // In case of failure, the document really can't initialize the frame loader.
   nsresult InitializeFrameLoader(nsFrameLoader* aLoader);
@@ -5514,7 +5514,7 @@ class Document : public nsINode,
   // updated on every set of mScriptGlobalObject.
   nsPIDOMWindowInner* mWindow;
 
-  nsCOMPtr<nsIDocumentEncoder> mCachedEncoder;
+  nsCOMPtr<nsIDocumentEncoder153> mCachedEncoder;
 
   dom::FrameRequestManager mFrameRequestManager;
 

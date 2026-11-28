@@ -95,8 +95,8 @@ inline nsresult nsContentPolicy::CheckPolicy(CPMethod policyMethod,
   nsresult rv;
   const nsCOMArray<nsIContentPolicy>& entries = mPolicies.GetCachedEntries();
   if (doc) {
-    if (nsCOMPtr<nsIContentSecurityPolicy> csp =
-            PolicyContainer::GetCSP(doc->GetPolicyContainer())) {
+    if (nsCOMPtr<nsIContentSecurityPolicy153> csp = do_QueryInterface(
+            PolicyContainer::GetCSP(doc->GetPolicyContainer()))) {
       csp->EnsureEventTarget(mozilla::GetMainThreadSerialEventTarget());
     }
   }

@@ -9597,7 +9597,8 @@ nsresult nsDocShell::PerformTrustedTypesPreNavigationCheck(
   MOZ_ASSERT(aWindow);
   RefPtr<nsIContentSecurityPolicy> csp =
       PolicyContainer::GetCSP(aWindow->GetPolicyContainer());
-  if (csp->GetRequireTrustedTypesForDirectiveState() ==
+  nsCOMPtr<nsIContentSecurityPolicy153> csp153 = do_QueryInterface(csp);
+  if (csp153->GetRequireTrustedTypesForDirectiveState() ==
       RequireTrustedTypesForDirectiveState::NONE) {
     return NS_OK;
   }
@@ -9613,7 +9614,7 @@ nsresult nsDocShell::PerformTrustedTypesPreNavigationCheck(
   // If disposion is enforce for require-trusted-types-for, then we return
   // errors in order to block navigation. If it's report-only, errors are
   // ignored and the URL is unchanged.
-  bool shouldBlockOnError = csp->GetRequireTrustedTypesForDirectiveState() ==
+  bool shouldBlockOnError = csp153->GetRequireTrustedTypesForDirectiveState() ==
                             RequireTrustedTypesForDirectiveState::ENFORCE;
 
   // 2. Let urlString be the result of running the URL serializer on
@@ -10233,8 +10234,8 @@ nsresult nsDocShell::CompleteInitialAboutBlankLoad(
   MOZ_ASSERT(doc->GetReadyStateEnum() == Document::READYSTATE_COMPLETE);
   MOZ_ASSERT(!mIsLoadingDocument);
 
-  if (nsIContentSecurityPolicy* csp =
-          PolicyContainer::GetCSP(doc->GetPolicyContainer())) {
+  if (nsCOMPtr<nsIContentSecurityPolicy153> csp = do_QueryInterface(
+          PolicyContainer::GetCSP(doc->GetPolicyContainer()))) {
     // We do this here rather than when inheriting the CSP in
     // CreateAboutBlankDocumentViewer so that client source and parsed policies
     // use the parent's URI as self (bug 2021482, 2035423).

@@ -50,7 +50,8 @@ static nsresult SanitizeWith(const nsAString& aInput, nsAString& aOutput,
 
   aDoSanitize(document.get());
 
-  nsCOMPtr<nsIDocumentEncoder> encoder = do_createDocumentEncoder("text/html");
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
+      do_createDocumentEncoder("text/html");
   encoder->Init(document, u"text/html"_ns,
                 nsIDocumentEncoder::OutputDontRewriteEncodingDeclaration |
                     nsIDocumentEncoder::OutputNoScriptContent |

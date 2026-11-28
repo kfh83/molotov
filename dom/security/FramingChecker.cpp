@@ -72,7 +72,8 @@ static bool ShouldIgnoreFrameOptions(nsIChannel* aChannel,
   }
 
   bool enforcesFrameAncestors = false;
-  aCSP->GetEnforcesFrameAncestors(&enforcesFrameAncestors);
+  nsCOMPtr<nsIContentSecurityPolicy153>(do_QueryInterface(aCSP))
+      ->GetEnforcesFrameAncestors(&enforcesFrameAncestors);
   if (!enforcesFrameAncestors) {
     // if CSP does not contain frame-ancestors, then there
     // is nothing to do here.

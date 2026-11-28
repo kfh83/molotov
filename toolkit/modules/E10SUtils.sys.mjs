@@ -148,7 +148,7 @@ export var E10SUtils = {
 
     try {
       let csp = lazy.serializationHelper.deserializeObject(csp_b64);
-      csp.QueryInterface(Ci.nsIContentSecurityPolicy);
+      csp.QueryInterface(Ci.nsIContentSecurityPolicy153);
       return csp;
     } catch (e) {
       this.log().error(`Failed to deserialize csp_b64 '${csp_b64}' ${e}`);

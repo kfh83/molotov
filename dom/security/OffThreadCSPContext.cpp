@@ -40,9 +40,9 @@ bool OffThreadCSPContext::IsEvalAllowed(bool& aReportViolation) {
 
   for (const UniquePtr<const nsCSPPolicy>& policy : Policies()) {
     if (!(trustedTypesRequired &&
-          policy->allows(nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE,
+          policy->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE,
                          CSP_TRUSTED_TYPES_EVAL, u""_ns)) &&
-        !policy->allows(nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE,
+        !policy->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE,
                         CSP_UNSAFE_EVAL, u""_ns)) {
       aReportViolation = true;
       if (!policy->getReportOnlyFlag()) {
@@ -57,9 +57,9 @@ bool OffThreadCSPContext::IsWasmEvalAllowed(bool& aReportViolation) {
   MOZ_ASSERT(!aReportViolation);
   for (const UniquePtr<const nsCSPPolicy>& policy : Policies()) {
     // Either 'unsafe-eval' or 'wasm-unsafe-eval' can allow this
-    if (!policy->allows(nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE,
+    if (!policy->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE,
                         CSP_WASM_UNSAFE_EVAL, u""_ns) &&
-        !policy->allows(nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE,
+        !policy->allows(nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE,
                         CSP_UNSAFE_EVAL, u""_ns)) {
       aReportViolation = true;
       if (!policy->getReportOnlyFlag()) {

@@ -12,7 +12,7 @@
 #include "nsIURI.h"
 #include "nsIWebBrowserPersistDocument.h"
 
-class nsIDocumentEncoder;
+class nsIDocumentEncoder153;
 class nsISHEntry;
 
 namespace mozilla {
@@ -22,7 +22,8 @@ class Document;
 }
 
 class WebBrowserPersistLocalDocument final
-    : public nsIWebBrowserPersistDocument {
+    : public nsIWebBrowserPersistDocument,
+      public nsIWebBrowserPersistDocument153 {
  public:
   explicit WebBrowserPersistLocalDocument(dom::Document* aDocument);
 
@@ -31,9 +32,12 @@ class WebBrowserPersistLocalDocument final
   nsIURI* GetBaseURI() const;
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSIWEBBROWSERPERSISTDOCUMENT
+  NS_DECL_NSIWEBBROWSERPERSISTDOCUMENT153
+  // nsIWebBrowserPersistDocument; the other members serve both twins.
+  NS_IMETHOD GetReferrer(nsAString& aReferrer) override;
 
-  NS_DECL_CYCLE_COLLECTION_CLASS(WebBrowserPersistLocalDocument)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(WebBrowserPersistLocalDocument,
+                                           nsIWebBrowserPersistDocument)
 
  private:
   RefPtr<dom::Document> mDocument;
@@ -41,7 +45,7 @@ class WebBrowserPersistLocalDocument final
 
   void DecideContentType(nsACString& aContentType);
   nsresult GetDocEncoder(const nsACString& aContentType, uint32_t aEncoderFlags,
-                         nsIDocumentEncoder** aEncoder);
+                         nsIDocumentEncoder153** aEncoder);
 
   virtual ~WebBrowserPersistLocalDocument();
 };

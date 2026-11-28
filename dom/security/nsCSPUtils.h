@@ -98,11 +98,11 @@ static const char* CSPStrDirectives[] = {
     "report-to",                  // REPORT_TO_DIRECTIVE
 };
 
-inline const char* CSP_CSPDirectiveToString(CSPDirective aDir) {
+inline const char* CSP_CSPDirectiveToString(CSPDirective153 aDir) {
   return CSPStrDirectives[static_cast<uint32_t>(aDir)];
 }
 
-CSPDirective CSP_StringToCSPDirective(const nsAString& aDir);
+CSPDirective153 CSP_StringToCSPDirective(const nsAString& aDir);
 
 #define FOR_EACH_CSP_KEYWORD(MACRO)                 \
   MACRO(CSP_SELF, "'self'")                         \
@@ -202,10 +202,10 @@ class nsCSPHostSrc;
 nsCSPHostSrc* CSP_CreateHostSrcFromSelfURI(nsIURI* aSelfURI);
 bool CSP_IsEmptyDirective(const nsAString& aValue, const nsAString& aDir);
 bool CSP_IsInvalidDirectiveValue(mozilla::Span<const char16_t> aValue);
-bool CSP_IsDirective(const nsAString& aValue, CSPDirective aDir);
+bool CSP_IsDirective(const nsAString& aValue, CSPDirective153 aDir);
 bool CSP_IsKeyword(const nsAString& aValue, enum CSPKeyword aKey);
 bool CSP_IsQuotelessKeyword(const nsAString& aKey);
-CSPDirective CSP_ContentTypeToDirective(nsContentPolicyType aType);
+CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType);
 
 class nsCSPSrcVisitor;
 
@@ -482,15 +482,15 @@ class nsCSPSrcVisitor {
 
 class nsCSPDirective {
  public:
-  explicit nsCSPDirective(CSPDirective aDirective);
+  explicit nsCSPDirective(CSPDirective153 aDirective);
   virtual ~nsCSPDirective();
 
-  virtual bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo,
+  virtual bool permits(CSPDirective153 aDirective, nsILoadInfo153* aLoadInfo,
                        nsIURI* aUri, bool aWasRedirected, bool aReportOnly,
                        bool aUpgradeInsecure) const;
   virtual bool allows(enum CSPKeyword aKeyword,
                       const nsAString& aHashOrNonce) const;
-  bool allowsAllInlineBehavior(CSPDirective aDir) const;
+  bool allowsAllInlineBehavior(CSPDirective153 aDir) const;
 
   // Implements step 2.1 to 2.7 of
   // <https://w3c.github.io/trusted-types/dist/spec/#should-block-create-policy>.
@@ -512,7 +512,7 @@ class nsCSPDirective {
 
   bool isDefaultDirective() const;
 
-  virtual bool equals(CSPDirective aDirective) const;
+  virtual bool equals(CSPDirective153 aDirective) const;
 
   void getReportURIs(nsTArray<nsString>& outReportURIs) const;
 
@@ -529,7 +529,7 @@ class nsCSPDirective {
       const nsAString& aPolicyName) const;
 
  protected:
-  CSPDirective mDirective;
+  CSPDirective153 mDirective;
   nsTArray<nsCSPBaseSrc*> mSrcs;
 };
 
@@ -543,14 +543,14 @@ class nsCSPDirective {
  */
 class nsCSPChildSrcDirective : public nsCSPDirective {
  public:
-  explicit nsCSPChildSrcDirective(CSPDirective aDirective);
+  explicit nsCSPChildSrcDirective(CSPDirective153 aDirective);
   virtual ~nsCSPChildSrcDirective();
 
   void setRestrictFrames() { mRestrictFrames = true; }
 
   void setRestrictWorkers() { mRestrictWorkers = true; }
 
-  virtual bool equals(CSPDirective aDirective) const override;
+  virtual bool equals(CSPDirective153 aDirective) const override;
 
  private:
   bool mRestrictFrames;
@@ -566,14 +566,14 @@ class nsCSPChildSrcDirective : public nsCSPDirective {
  */
 class nsCSPScriptSrcDirective : public nsCSPDirective {
  public:
-  explicit nsCSPScriptSrcDirective(CSPDirective aDirective);
+  explicit nsCSPScriptSrcDirective(CSPDirective153 aDirective);
   virtual ~nsCSPScriptSrcDirective();
 
   void setRestrictWorkers() { mRestrictWorkers = true; }
   void setRestrictScriptElem() { mRestrictScriptElem = true; }
   void setRestrictScriptAttr() { mRestrictScriptAttr = true; }
 
-  bool equals(CSPDirective aDirective) const override;
+  bool equals(CSPDirective153 aDirective) const override;
 
  private:
   bool mRestrictWorkers = false;
@@ -589,13 +589,13 @@ class nsCSPScriptSrcDirective : public nsCSPDirective {
  */
 class nsCSPStyleSrcDirective : public nsCSPDirective {
  public:
-  explicit nsCSPStyleSrcDirective(CSPDirective aDirective);
+  explicit nsCSPStyleSrcDirective(CSPDirective153 aDirective);
   virtual ~nsCSPStyleSrcDirective();
 
   void setRestrictStyleElem() { mRestrictStyleElem = true; }
   void setRestrictStyleAttr() { mRestrictStyleAttr = true; }
 
-  bool equals(CSPDirective aDirective) const override;
+  bool equals(CSPDirective153 aDirective) const override;
 
  private:
   bool mRestrictStyleElem = false;
@@ -606,10 +606,10 @@ class nsCSPStyleSrcDirective : public nsCSPDirective {
 
 class nsBlockAllMixedContentDirective : public nsCSPDirective {
  public:
-  explicit nsBlockAllMixedContentDirective(CSPDirective aDirective);
+  explicit nsBlockAllMixedContentDirective(CSPDirective153 aDirective);
   ~nsBlockAllMixedContentDirective();
 
-  bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
+  bool permits(CSPDirective153 aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
                bool aWasRedirected, bool aReportOnly,
                bool aUpgradeInsecure) const override {
     return false;
@@ -664,10 +664,10 @@ class nsBlockAllMixedContentDirective : public nsCSPDirective {
  */
 class nsUpgradeInsecureDirective : public nsCSPDirective {
  public:
-  explicit nsUpgradeInsecureDirective(CSPDirective aDirective);
+  explicit nsUpgradeInsecureDirective(CSPDirective153 aDirective);
   ~nsUpgradeInsecureDirective();
 
-  bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
+  bool permits(CSPDirective153 aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
                bool aWasRedirected, bool aReportOnly,
                bool aUpgradeInsecure) const override {
     return false;
@@ -696,18 +696,18 @@ class nsCSPPolicy {
   nsCSPPolicy();
   virtual ~nsCSPPolicy();
 
-  bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
+  bool permits(CSPDirective153 aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
                bool aWasRedirected, bool aSpecific,
                nsAString& outViolatedDirective,
                nsAString& outViolatedDirectiveString) const;
-  bool allows(CSPDirective aDirective, enum CSPKeyword aKeyword,
+  bool allows(CSPDirective153 aDirective, enum CSPKeyword aKeyword,
               const nsAString& aHashOrNonce) const;
   void toString(nsAString& outStr) const;
   void toDomCSPStruct(mozilla::dom::CSP& outCSP) const;
 
   inline void addDirective(nsCSPDirective* aDir) {
     if (aDir->equals(
-            nsIContentSecurityPolicy::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE)) {
+            nsIContentSecurityPolicy153::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE)) {
       mHasRequireTrustedTypesForDirective = true;
     }
     mDirectives.AppendElement(aDir);
@@ -718,7 +718,7 @@ class nsCSPPolicy {
     addDirective(aDir);
   }
 
-  bool hasDirective(CSPDirective aDir) const;
+  bool hasDirective(CSPDirective153 aDir) const;
 
   inline void setDeliveredViaMetaTagFlag(bool aFlag) {
     mDeliveredViaMetaTag = aFlag;
@@ -748,7 +748,7 @@ class nsCSPPolicy {
 
   void getReportGroup(nsAString& outReportGroup) const;
 
-  void getViolatedDirectiveInformation(CSPDirective aDirective,
+  void getViolatedDirectiveInformation(CSPDirective153 aDirective,
                                        nsAString& aDirectiveName,
                                        nsAString& aDirectiveNameAndValue,
                                        bool* aReportSample) const;
@@ -759,9 +759,9 @@ class nsCSPPolicy {
 
   void getDirectiveNames(nsTArray<nsString>& outDirectives) const;
 
-  bool visitDirectiveSrcs(CSPDirective aDir, nsCSPSrcVisitor* aVisitor) const;
+  bool visitDirectiveSrcs(CSPDirective153 aDir, nsCSPSrcVisitor* aVisitor) const;
 
-  bool allowsAllInlineBehavior(CSPDirective aDir) const;
+  bool allowsAllInlineBehavior(CSPDirective153 aDir) const;
 
   /*
    * Implements step 2.1 to 2.7 of
@@ -782,7 +782,7 @@ class nsCSPPolicy {
   bool AreTrustedTypesForSinkGroupRequired(const nsAString& aSinkGroup) const;
 
  private:
-  nsCSPDirective* matchingOrDefaultDirective(CSPDirective aDirective) const;
+  nsCSPDirective* matchingOrDefaultDirective(CSPDirective153 aDirective) const;
 
   nsUpgradeInsecureDirective* mUpgradeInsecDir;
   nsTArray<nsCSPDirective*> mDirectives;

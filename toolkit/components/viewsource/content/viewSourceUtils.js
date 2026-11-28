@@ -14,7 +14,7 @@ ChromeUtils.defineESModuleGetters(this, {
 });
 
 var gViewSourceUtils = {
-  mnsIWebBrowserPersist: Ci.nsIWebBrowserPersist,
+  mnsIWebBrowserPersist: Ci.nsIWebBrowserPersist153,
   mnsIWebProgress: Ci.nsIWebProgress,
   mnsIWebPageDescriptor: Ci.nsIWebPageDescriptor,
 
@@ -271,7 +271,7 @@ var gViewSourceUtils = {
             data.uri,
             browser ? browser.contentPrincipal.originAttributes : {}
           );
-          webBrowserPersist.saveURI(
+          webBrowserPersist.saveURI153(
             uri,
             principal,
             null,

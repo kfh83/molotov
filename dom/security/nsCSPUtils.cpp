@@ -273,7 +273,7 @@ void CSP_LogMessage(const nsAString& aMessage, const nsACString& aSourceName,
   console->LogMessage(error);
 }
 
-CSPDirective CSP_StringToCSPDirective(const nsAString& aDir) {
+CSPDirective153 CSP_StringToCSPDirective(const nsAString& aDir) {
   nsString lowerDir = PromiseFlatString(aDir);
   ToLowerCase(lowerDir);
 
@@ -281,10 +281,10 @@ CSPDirective CSP_StringToCSPDirective(const nsAString& aDir) {
 
   for (uint32_t i = 1; i < numDirs; i++) {
     if (lowerDir.EqualsASCII(CSPStrDirectives[i])) {
-      return static_cast<CSPDirective>(i);
+      return static_cast<CSPDirective153>(i);
     }
   }
-  return nsIContentSecurityPolicy::NO_DIRECTIVE;
+  return nsIContentSecurityPolicy153::NO_DIRECTIVE;
 }
 
 /**
@@ -307,7 +307,7 @@ void CSP_LogLocalizedStr(const char* aName, const nsTArray<nsString>& aParams,
 // https://w3c.github.io/webappsec-csp/#effective-directive-for-a-request.
 // However the spec doesn't currently cover all request destinations, which
 // we roughly represent using nsContentPolicyType.
-CSPDirective CSP_ContentTypeToDirective(nsContentPolicyType aType) {
+CSPDirective153 CSP_ContentTypeToDirective(nsContentPolicyType aType) {
   switch (aType) {
     case nsIContentPolicy::TYPE_IMAGE:
     case nsIContentPolicy::TYPE_IMAGESET:
@@ -316,7 +316,7 @@ CSPDirective CSP_ContentTypeToDirective(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_FAVICON:
     case nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION:
     case nsIContentPolicy::TYPE_INTERNAL_EXTERNAL_RESOURCE:
-      return nsIContentSecurityPolicy::IMG_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::IMG_SRC_DIRECTIVE;
 
     // BLock XSLT as script, see bug 910139
     case nsIContentPolicy::TYPE_XSLT:
@@ -334,36 +334,36 @@ CSPDirective CSP_ContentTypeToDirective(nsContentPolicyType aType) {
       // Some of these types are not explicitly defined in the spec.
       //
       // Chrome seems to use script-src-elem for worklet!
-      return nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE;
+      return nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_STYLESHEET:
     case nsIContentPolicy::TYPE_INTERNAL_STYLESHEET:
     case nsIContentPolicy::TYPE_INTERNAL_STYLESHEET_PRELOAD:
-      return nsIContentSecurityPolicy::STYLE_SRC_ELEM_DIRECTIVE;
+      return nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_FONT:
     case nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD:
-      return nsIContentSecurityPolicy::FONT_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::FONT_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_MEDIA:
     case nsIContentPolicy::TYPE_INTERNAL_AUDIO:
     case nsIContentPolicy::TYPE_INTERNAL_VIDEO:
     case nsIContentPolicy::TYPE_INTERNAL_TRACK:
-      return nsIContentSecurityPolicy::MEDIA_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::MEDIA_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_WEB_MANIFEST:
-      return nsIContentSecurityPolicy::WEB_MANIFEST_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::WEB_MANIFEST_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_INTERNAL_WORKER:
     case nsIContentPolicy::TYPE_INTERNAL_WORKER_STATIC_MODULE:
     case nsIContentPolicy::TYPE_INTERNAL_SHARED_WORKER:
     case nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER:
-      return nsIContentSecurityPolicy::WORKER_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::WORKER_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_SUBDOCUMENT:
     case nsIContentPolicy::TYPE_INTERNAL_FRAME:
     case nsIContentPolicy::TYPE_INTERNAL_IFRAME:
-      return nsIContentSecurityPolicy::FRAME_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::FRAME_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_WEBSOCKET:
     case nsIContentPolicy::TYPE_XMLHTTPREQUEST:
@@ -380,19 +380,19 @@ CSPDirective CSP_ContentTypeToDirective(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_INTERNAL_JSON_PRELOAD:
     case nsIContentPolicy::TYPE_TEXT:
     case nsIContentPolicy::TYPE_INTERNAL_TEXT_PRELOAD:
-      return nsIContentSecurityPolicy::CONNECT_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::CONNECT_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_OBJECT:
     case nsIContentPolicy::TYPE_INTERNAL_EMBED:
     case nsIContentPolicy::TYPE_INTERNAL_OBJECT:
-      return nsIContentSecurityPolicy::OBJECT_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::OBJECT_SRC_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_DTD:
     case nsIContentPolicy::TYPE_OTHER:
     case nsIContentPolicy::TYPE_SPECULATIVE:
     case nsIContentPolicy::TYPE_INTERNAL_DTD:
     case nsIContentPolicy::TYPE_INTERNAL_FORCE_ALLOWED_DTD:
-      return nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE;
+      return nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE;
 
     // CSP does not apply to webrtc connections
     case nsIContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA:
@@ -401,18 +401,18 @@ CSPDirective CSP_ContentTypeToDirective(nsContentPolicyType aType) {
     case nsIContentPolicy::TYPE_DOCUMENT:
     // CSP can not block csp reports
     case nsIContentPolicy::TYPE_CSP_REPORT:
-      return nsIContentSecurityPolicy::NO_DIRECTIVE;
+      return nsIContentSecurityPolicy153::NO_DIRECTIVE;
 
     case nsIContentPolicy::TYPE_SAVEAS_DOWNLOAD:
     case nsIContentPolicy::TYPE_UA_FONT:
-      return nsIContentSecurityPolicy::NO_DIRECTIVE;
+      return nsIContentSecurityPolicy153::NO_DIRECTIVE;
 
     // Fall through to error for all other directives
     case nsIContentPolicy::TYPE_INVALID:
-      MOZ_ASSERT(false, "Can not map nsContentPolicyType to CSPDirective");
+      MOZ_ASSERT(false, "Can not map nsContentPolicyType to CSPDirective153");
       // Do not add default: so that compilers can catch the missing case.
   }
-  return nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE;
+  return nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE;
 }
 
 already_AddRefed<nsIContentSecurityPolicy> CSP_CreateFromHeader(
@@ -482,7 +482,7 @@ bool CSP_IsInvalidDirectiveValue(mozilla::Span<const char16_t> aValue) {
   return false;
 }
 
-bool CSP_IsDirective(const nsAString& aValue, CSPDirective aDir) {
+bool CSP_IsDirective(const nsAString& aValue, CSPDirective153 aDir) {
   return aValue.LowerCaseEqualsASCII(CSP_CSPDirectiveToString(aDir));
 }
 
@@ -1143,7 +1143,7 @@ void nsCSPTrustedTypesDirectiveInvalidToken::toString(
 
 /* ===== nsCSPDirective ====================== */
 
-nsCSPDirective::nsCSPDirective(CSPDirective aDirective) {
+nsCSPDirective::nsCSPDirective(CSPDirective153 aDirective) {
   mDirective = aDirective;
 }
 
@@ -1223,7 +1223,7 @@ static nsTArray<SRIMetadata> ParseSRIMetadata(const nsAString& aMetadata) {
   return result;
 }
 
-bool nsCSPDirective::permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo,
+bool nsCSPDirective::permits(CSPDirective153 aDirective, nsILoadInfo153* aLoadInfo,
                              nsIURI* aUri, bool aWasRedirected,
                              bool aReportOnly, bool aUpgradeInsecure) const {
   MOZ_ASSERT(equals(aDirective) || isDefaultDirective());
@@ -1236,7 +1236,7 @@ bool nsCSPDirective::permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo,
 
   if (aLoadInfo) {
     // https://w3c.github.io/webappsec-csp/#style-src-elem-pre-request
-    if (aDirective == CSPDirective::STYLE_SRC_ELEM_DIRECTIVE) {
+    if (aDirective == CSPDirective153::STYLE_SRC_ELEM_DIRECTIVE) {
       // Step 3. If the result of executing §6.7.2.3 Does nonce match source
       // list? on request’s cryptographic nonce metadata and this directive’s
       // value is "Matches", return "Allowed".
@@ -1248,8 +1248,8 @@ bool nsCSPDirective::permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo,
 
     // https://w3c.github.io/webappsec-csp/#script-pre-request
     // Step 1. If request’s destination is script-like:
-    else if (aDirective == CSPDirective::SCRIPT_SRC_ELEM_DIRECTIVE ||
-             aDirective == CSPDirective::WORKER_SRC_DIRECTIVE) {
+    else if (aDirective == CSPDirective153::SCRIPT_SRC_ELEM_DIRECTIVE ||
+             aDirective == CSPDirective153::WORKER_SRC_DIRECTIVE) {
       // Step 1.1. If the result of executing §6.7.2.3 Does nonce match source
       // list? on request’s cryptographic nonce metadata and this directive’s
       // value is "Matches", return "Allowed".
@@ -1386,7 +1386,7 @@ bool nsCSPDirective::allows(enum CSPKeyword aKeyword,
 }
 
 // https://w3c.github.io/webappsec-csp/#allow-all-inline
-bool nsCSPDirective::allowsAllInlineBehavior(CSPDirective aDir) const {
+bool nsCSPDirective::allowsAllInlineBehavior(CSPDirective153 aDir) const {
   // Step 1. Let allow all inline be false.
   bool allowAll = false;
 
@@ -1401,8 +1401,8 @@ bool nsCSPDirective::allowsAllInlineBehavior(CSPDirective aDir) const {
     // Step 2.2. If type is "script", "script attribute" or "navigation" and
     // expression matches the keyword-source "'strict-dynamic'", return "Does
     // Not Allow".
-    if ((aDir == nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE ||
-         aDir == nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE) &&
+    if ((aDir == nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE ||
+         aDir == nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE) &&
         src->isKeyword(CSP_STRICT_DYNAMIC)) {
       return false;
     }
@@ -1424,9 +1424,9 @@ static constexpr auto kWildcard = u"*"_ns;
 bool nsCSPDirective::ShouldCreateViolationForNewTrustedTypesPolicy(
     const nsAString& aPolicyName,
     const nsTArray<nsString>& aCreatedPolicyNames) const {
-  MOZ_ASSERT(mDirective == nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE);
+  MOZ_ASSERT(mDirective == nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE);
 
-  if (mDirective == nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE) {
+  if (mDirective == nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE) {
     if (allows(CSP_NONE, EmptyString())) {
       // Step 2.4: if directive’s value only contains a tt-keyword which is a
       // match for a value 'none', set createViolation to true.
@@ -1490,113 +1490,113 @@ void nsCSPDirective::toDomCSPStruct(mozilla::dom::CSP& outCSP) const {
   }
 
   switch (mDirective) {
-    case nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE:
       outCSP.mDefault_src.Construct();
       outCSP.mDefault_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::SCRIPT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::SCRIPT_SRC_DIRECTIVE:
       outCSP.mScript_src.Construct();
       outCSP.mScript_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::OBJECT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::OBJECT_SRC_DIRECTIVE:
       outCSP.mObject_src.Construct();
       outCSP.mObject_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::STYLE_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::STYLE_SRC_DIRECTIVE:
       outCSP.mStyle_src.Construct();
       outCSP.mStyle_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::IMG_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::IMG_SRC_DIRECTIVE:
       outCSP.mImg_src.Construct();
       outCSP.mImg_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::MEDIA_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::MEDIA_SRC_DIRECTIVE:
       outCSP.mMedia_src.Construct();
       outCSP.mMedia_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::FRAME_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::FRAME_SRC_DIRECTIVE:
       outCSP.mFrame_src.Construct();
       outCSP.mFrame_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::FONT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::FONT_SRC_DIRECTIVE:
       outCSP.mFont_src.Construct();
       outCSP.mFont_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::CONNECT_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::CONNECT_SRC_DIRECTIVE:
       outCSP.mConnect_src.Construct();
       outCSP.mConnect_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::REPORT_URI_DIRECTIVE:
+    case nsIContentSecurityPolicy153::REPORT_URI_DIRECTIVE:
       outCSP.mReport_uri.Construct();
       outCSP.mReport_uri.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::FRAME_ANCESTORS_DIRECTIVE:
+    case nsIContentSecurityPolicy153::FRAME_ANCESTORS_DIRECTIVE:
       outCSP.mFrame_ancestors.Construct();
       outCSP.mFrame_ancestors.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::WEB_MANIFEST_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::WEB_MANIFEST_SRC_DIRECTIVE:
       outCSP.mManifest_src.Construct();
       outCSP.mManifest_src.Value() = std::move(srcs);
       return;
       // not supporting REFLECTED_XSS_DIRECTIVE
 
-    case nsIContentSecurityPolicy::BASE_URI_DIRECTIVE:
+    case nsIContentSecurityPolicy153::BASE_URI_DIRECTIVE:
       outCSP.mBase_uri.Construct();
       outCSP.mBase_uri.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::FORM_ACTION_DIRECTIVE:
+    case nsIContentSecurityPolicy153::FORM_ACTION_DIRECTIVE:
       outCSP.mForm_action.Construct();
       outCSP.mForm_action.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::BLOCK_ALL_MIXED_CONTENT:
+    case nsIContentSecurityPolicy153::BLOCK_ALL_MIXED_CONTENT:
       outCSP.mBlock_all_mixed_content.Construct();
       // does not have any srcs
       return;
 
-    case nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE:
+    case nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE:
       outCSP.mUpgrade_insecure_requests.Construct();
       // does not have any srcs
       return;
 
-    case nsIContentSecurityPolicy::CHILD_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::CHILD_SRC_DIRECTIVE:
       outCSP.mChild_src.Construct();
       outCSP.mChild_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::SANDBOX_DIRECTIVE:
+    case nsIContentSecurityPolicy153::SANDBOX_DIRECTIVE:
       outCSP.mSandbox.Construct();
       outCSP.mSandbox.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::WORKER_SRC_DIRECTIVE:
+    case nsIContentSecurityPolicy153::WORKER_SRC_DIRECTIVE:
       outCSP.mWorker_src.Construct();
       outCSP.mWorker_src.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE:
+    case nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE:
       outCSP.mScript_src_elem.Construct();
       outCSP.mScript_src_elem.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE:
+    case nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE:
       outCSP.mScript_src_attr.Construct();
       outCSP.mScript_src_attr.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE:
+    case nsIContentSecurityPolicy153::REQUIRE_TRUSTED_TYPES_FOR_DIRECTIVE:
       outCSP.mRequire_trusted_types_for.Construct();
 
       // Here, the srcs represent the sink group
@@ -1604,14 +1604,14 @@ void nsCSPDirective::toDomCSPStruct(mozilla::dom::CSP& outCSP) const {
       outCSP.mRequire_trusted_types_for.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE:
+    case nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE:
       outCSP.mTrusted_types.Construct();
       // Here, "srcs" represents tt-expressions
       // (https://w3c.github.io/trusted-types/dist/spec/#trusted-types-csp-directive).
       outCSP.mTrusted_types.Value() = std::move(srcs);
       return;
 
-    case nsIContentSecurityPolicy::REPORT_TO_DIRECTIVE:
+    case nsIContentSecurityPolicy153::REPORT_TO_DIRECTIVE:
       outCSP.mReport_to.Construct();
       outCSP.mReport_to.Value() = std::move(srcs);
       return;
@@ -1622,11 +1622,11 @@ void nsCSPDirective::toDomCSPStruct(mozilla::dom::CSP& outCSP) const {
 }
 
 bool nsCSPDirective::isDefaultDirective() const {
-  return mDirective == nsIContentSecurityPolicy::DEFAULT_SRC_DIRECTIVE;
+  return mDirective == nsIContentSecurityPolicy153::DEFAULT_SRC_DIRECTIVE;
 }
 
 void nsCSPDirective::getReportURIs(nsTArray<nsString>& outReportURIs) const {
-  NS_ASSERTION((mDirective == nsIContentSecurityPolicy::REPORT_URI_DIRECTIVE),
+  NS_ASSERTION((mDirective == nsIContentSecurityPolicy153::REPORT_URI_DIRECTIVE),
                "not a report-uri directive");
 
   // append uris
@@ -1639,7 +1639,7 @@ void nsCSPDirective::getReportURIs(nsTArray<nsString>& outReportURIs) const {
 }
 
 void nsCSPDirective::getReportGroup(nsAString& outReportGroup) const {
-  NS_ASSERTION((mDirective == nsIContentSecurityPolicy::REPORT_TO_DIRECTIVE),
+  NS_ASSERTION((mDirective == nsIContentSecurityPolicy153::REPORT_TO_DIRECTIVE),
                "not a report-to directive");
 
   MOZ_ASSERT(mSrcs.Length() <= 1);
@@ -1655,7 +1655,7 @@ bool nsCSPDirective::visitSrcs(nsCSPSrcVisitor* aVisitor) const {
   return true;
 }
 
-bool nsCSPDirective::equals(CSPDirective aDirective) const {
+bool nsCSPDirective::equals(CSPDirective153 aDirective) const {
   return (mDirective == aDirective);
 }
 
@@ -1675,9 +1675,9 @@ bool nsCSPDirective::hasReportSampleKeyword() const {
 
 bool nsCSPDirective::ContainsTrustedTypesDirectivePolicyName(
     const nsAString& aPolicyName) const {
-  MOZ_ASSERT(mDirective == nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE);
+  MOZ_ASSERT(mDirective == nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE);
 
-  if (mDirective == nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE) {
+  if (mDirective == nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE) {
     for (const auto* src : mSrcs) {
       if (src->isTrustedTypesDirectivePolicyName()) {
         const auto& name =
@@ -1695,18 +1695,18 @@ bool nsCSPDirective::ContainsTrustedTypesDirectivePolicyName(
 
 /* =============== nsCSPChildSrcDirective ============= */
 
-nsCSPChildSrcDirective::nsCSPChildSrcDirective(CSPDirective aDirective)
+nsCSPChildSrcDirective::nsCSPChildSrcDirective(CSPDirective153 aDirective)
     : nsCSPDirective(aDirective),
       mRestrictFrames(false),
       mRestrictWorkers(false) {}
 
 nsCSPChildSrcDirective::~nsCSPChildSrcDirective() = default;
 
-bool nsCSPChildSrcDirective::equals(CSPDirective aDirective) const {
-  if (aDirective == nsIContentSecurityPolicy::FRAME_SRC_DIRECTIVE) {
+bool nsCSPChildSrcDirective::equals(CSPDirective153 aDirective) const {
+  if (aDirective == nsIContentSecurityPolicy153::FRAME_SRC_DIRECTIVE) {
     return mRestrictFrames;
   }
-  if (aDirective == nsIContentSecurityPolicy::WORKER_SRC_DIRECTIVE) {
+  if (aDirective == nsIContentSecurityPolicy153::WORKER_SRC_DIRECTIVE) {
     return mRestrictWorkers;
   }
   return (mDirective == aDirective);
@@ -1714,19 +1714,19 @@ bool nsCSPChildSrcDirective::equals(CSPDirective aDirective) const {
 
 /* =============== nsCSPScriptSrcDirective ============= */
 
-nsCSPScriptSrcDirective::nsCSPScriptSrcDirective(CSPDirective aDirective)
+nsCSPScriptSrcDirective::nsCSPScriptSrcDirective(CSPDirective153 aDirective)
     : nsCSPDirective(aDirective) {}
 
 nsCSPScriptSrcDirective::~nsCSPScriptSrcDirective() = default;
 
-bool nsCSPScriptSrcDirective::equals(CSPDirective aDirective) const {
-  if (aDirective == nsIContentSecurityPolicy::WORKER_SRC_DIRECTIVE) {
+bool nsCSPScriptSrcDirective::equals(CSPDirective153 aDirective) const {
+  if (aDirective == nsIContentSecurityPolicy153::WORKER_SRC_DIRECTIVE) {
     return mRestrictWorkers;
   }
-  if (aDirective == nsIContentSecurityPolicy::SCRIPT_SRC_ELEM_DIRECTIVE) {
+  if (aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ELEM_DIRECTIVE) {
     return mRestrictScriptElem;
   }
-  if (aDirective == nsIContentSecurityPolicy::SCRIPT_SRC_ATTR_DIRECTIVE) {
+  if (aDirective == nsIContentSecurityPolicy153::SCRIPT_SRC_ATTR_DIRECTIVE) {
     return mRestrictScriptAttr;
   }
   return mDirective == aDirective;
@@ -1734,16 +1734,16 @@ bool nsCSPScriptSrcDirective::equals(CSPDirective aDirective) const {
 
 /* =============== nsCSPStyleSrcDirective ============= */
 
-nsCSPStyleSrcDirective::nsCSPStyleSrcDirective(CSPDirective aDirective)
+nsCSPStyleSrcDirective::nsCSPStyleSrcDirective(CSPDirective153 aDirective)
     : nsCSPDirective(aDirective) {}
 
 nsCSPStyleSrcDirective::~nsCSPStyleSrcDirective() = default;
 
-bool nsCSPStyleSrcDirective::equals(CSPDirective aDirective) const {
-  if (aDirective == nsIContentSecurityPolicy::STYLE_SRC_ELEM_DIRECTIVE) {
+bool nsCSPStyleSrcDirective::equals(CSPDirective153 aDirective) const {
+  if (aDirective == nsIContentSecurityPolicy153::STYLE_SRC_ELEM_DIRECTIVE) {
     return mRestrictStyleElem;
   }
-  if (aDirective == nsIContentSecurityPolicy::STYLE_SRC_ATTR_DIRECTIVE) {
+  if (aDirective == nsIContentSecurityPolicy153::STYLE_SRC_ATTR_DIRECTIVE) {
     return mRestrictStyleAttr;
   }
   return mDirective == aDirective;
@@ -1752,36 +1752,36 @@ bool nsCSPStyleSrcDirective::equals(CSPDirective aDirective) const {
 /* =============== nsBlockAllMixedContentDirective ============= */
 
 nsBlockAllMixedContentDirective::nsBlockAllMixedContentDirective(
-    CSPDirective aDirective)
+    CSPDirective153 aDirective)
     : nsCSPDirective(aDirective) {}
 
 nsBlockAllMixedContentDirective::~nsBlockAllMixedContentDirective() = default;
 
 void nsBlockAllMixedContentDirective::toString(nsAString& outStr) const {
   outStr.AppendASCII(CSP_CSPDirectiveToString(
-      nsIContentSecurityPolicy::BLOCK_ALL_MIXED_CONTENT));
+      nsIContentSecurityPolicy153::BLOCK_ALL_MIXED_CONTENT));
 }
 
 void nsBlockAllMixedContentDirective::getDirName(nsAString& outStr) const {
   outStr.AppendASCII(CSP_CSPDirectiveToString(
-      nsIContentSecurityPolicy::BLOCK_ALL_MIXED_CONTENT));
+      nsIContentSecurityPolicy153::BLOCK_ALL_MIXED_CONTENT));
 }
 
 /* =============== nsUpgradeInsecureDirective ============= */
 
-nsUpgradeInsecureDirective::nsUpgradeInsecureDirective(CSPDirective aDirective)
+nsUpgradeInsecureDirective::nsUpgradeInsecureDirective(CSPDirective153 aDirective)
     : nsCSPDirective(aDirective) {}
 
 nsUpgradeInsecureDirective::~nsUpgradeInsecureDirective() = default;
 
 void nsUpgradeInsecureDirective::toString(nsAString& outStr) const {
   outStr.AppendASCII(CSP_CSPDirectiveToString(
-      nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE));
+      nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE));
 }
 
 void nsUpgradeInsecureDirective::getDirName(nsAString& outStr) const {
   outStr.AppendASCII(CSP_CSPDirectiveToString(
-      nsIContentSecurityPolicy::UPGRADE_IF_INSECURE_DIRECTIVE));
+      nsIContentSecurityPolicy153::UPGRADE_IF_INSECURE_DIRECTIVE));
 }
 
 /* ===== nsCSPPolicy ========================= */
@@ -1801,7 +1801,7 @@ nsCSPPolicy::~nsCSPPolicy() {
   }
 }
 
-bool nsCSPPolicy::permits(CSPDirective aDir, nsILoadInfo153* aLoadInfo,
+bool nsCSPPolicy::permits(CSPDirective153 aDir, nsILoadInfo153* aLoadInfo,
                           nsIURI* aUri, bool aWasRedirected, bool aSpecific,
                           nsAString& outViolatedDirective,
                           nsAString& outViolatedDirectiveString) const {
@@ -1852,7 +1852,7 @@ bool nsCSPPolicy::permits(CSPDirective aDir, nsILoadInfo153* aLoadInfo,
   return true;
 }
 
-bool nsCSPPolicy::allows(CSPDirective aDirective, enum CSPKeyword aKeyword,
+bool nsCSPPolicy::allows(CSPDirective153 aDirective, enum CSPKeyword aKeyword,
                          const nsAString& aHashOrNonce) const {
   CSPUTILSLOG(("nsCSPPolicy::allows, aKeyWord: %s, a HashOrNonce: %s",
                CSP_EnumToUTF8Keyword(aKeyword),
@@ -1872,7 +1872,7 @@ bool nsCSPPolicy::allows(CSPDirective aDirective, enum CSPKeyword aKeyword,
 }
 
 nsCSPDirective* nsCSPPolicy::matchingOrDefaultDirective(
-    CSPDirective aDirective) const {
+    CSPDirective153 aDirective) const {
   nsCSPDirective* defaultDir = nullptr;
 
   // Try to find a matching directive
@@ -1904,7 +1904,7 @@ void nsCSPPolicy::toDomCSPStruct(mozilla::dom::CSP& outCSP) const {
   }
 }
 
-bool nsCSPPolicy::hasDirective(CSPDirective aDir) const {
+bool nsCSPPolicy::hasDirective(CSPDirective153 aDir) const {
   for (uint32_t i = 0; i < mDirectives.Length(); i++) {
     if (mDirectives[i]->equals(aDir)) {
       return true;
@@ -1913,7 +1913,7 @@ bool nsCSPPolicy::hasDirective(CSPDirective aDir) const {
   return false;
 }
 
-bool nsCSPPolicy::allowsAllInlineBehavior(CSPDirective aDir) const {
+bool nsCSPPolicy::allowsAllInlineBehavior(CSPDirective153 aDir) const {
   nsCSPDirective* directive = matchingOrDefaultDirective(aDir);
   if (!directive) {
     // No matching or default directive found thus allow the all inline
@@ -1928,7 +1928,7 @@ bool nsCSPPolicy::ShouldCreateViolationForNewTrustedTypesPolicy(
     const nsAString& aPolicyName,
     const nsTArray<nsString>& aCreatedPolicyNames) const {
   for (const auto* directive : mDirectives) {
-    if (directive->equals(nsIContentSecurityPolicy::TRUSTED_TYPES_DIRECTIVE)) {
+    if (directive->equals(nsIContentSecurityPolicy153::TRUSTED_TYPES_DIRECTIVE)) {
       return directive->ShouldCreateViolationForNewTrustedTypesPolicy(
           aPolicyName, aCreatedPolicyNames);
     }
@@ -1951,7 +1951,7 @@ bool nsCSPPolicy::AreTrustedTypesForSinkGroupRequired(
  * ::permits() function family.
  */
 void nsCSPPolicy::getViolatedDirectiveInformation(
-    CSPDirective aDirective, nsAString& aDirectiveName,
+    CSPDirective153 aDirective, nsAString& aDirectiveName,
     nsAString& aDirectiveNameAndValue, bool* aReportSample) const {
   *aReportSample = false;
   nsCSPDirective* directive = matchingOrDefaultDirective(aDirective);
@@ -1974,7 +1974,7 @@ void nsCSPPolicy::getViolatedDirectiveInformation(
  */
 uint32_t nsCSPPolicy::getSandboxFlags() const {
   for (uint32_t i = 0; i < mDirectives.Length(); i++) {
-    if (mDirectives[i]->equals(nsIContentSecurityPolicy::SANDBOX_DIRECTIVE)) {
+    if (mDirectives[i]->equals(nsIContentSecurityPolicy153::SANDBOX_DIRECTIVE)) {
       nsAutoString flags;
       mDirectives[i]->toString(flags);
 
@@ -1995,7 +1995,7 @@ uint32_t nsCSPPolicy::getSandboxFlags() const {
 void nsCSPPolicy::getReportURIs(nsTArray<nsString>& outReportURIs) const {
   for (uint32_t i = 0; i < mDirectives.Length(); i++) {
     if (mDirectives[i]->equals(
-            nsIContentSecurityPolicy::REPORT_URI_DIRECTIVE)) {
+            nsIContentSecurityPolicy153::REPORT_URI_DIRECTIVE)) {
       mDirectives[i]->getReportURIs(outReportURIs);
       return;
     }
@@ -2004,7 +2004,7 @@ void nsCSPPolicy::getReportURIs(nsTArray<nsString>& outReportURIs) const {
 
 void nsCSPPolicy::getReportGroup(nsAString& outReportGroup) const {
   for (uint32_t i = 0; i < mDirectives.Length(); i++) {
-    if (mDirectives[i]->equals(nsIContentSecurityPolicy::REPORT_TO_DIRECTIVE)) {
+    if (mDirectives[i]->equals(nsIContentSecurityPolicy153::REPORT_TO_DIRECTIVE)) {
       mDirectives[i]->getReportGroup(outReportGroup);
       return;
     }
@@ -2019,7 +2019,7 @@ void nsCSPPolicy::getDirectiveNames(nsTArray<nsString>& outDirectives) const {
   }
 }
 
-bool nsCSPPolicy::visitDirectiveSrcs(CSPDirective aDir,
+bool nsCSPPolicy::visitDirectiveSrcs(CSPDirective153 aDir,
                                      nsCSPSrcVisitor* aVisitor) const {
   for (uint32_t i = 0; i < mDirectives.Length(); i++) {
     if (mDirectives[i]->equals(aDir)) {

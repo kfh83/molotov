@@ -38,12 +38,18 @@ class UDPSocketChild;
 
 class UDPSocket final : public DOMEventTargetHelper,
                         public nsIUDPSocketListener,
-                        public nsIUDPSocketInternal {
+                        public nsIUDPSocketInternal,
+                        public nsIUDPSocketInternal153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_CYCLE_COLLECTION_CLASS_INHERITED(UDPSocket, DOMEventTargetHelper)
   NS_DECL_NSIUDPSOCKETLISTENER
-  NS_DECL_NSIUDPSOCKETINTERNAL
+  NS_DECL_NSIUDPSOCKETINTERNAL153
+  // nsIUDPSocketInternal; the other members serve both twins.
+  NS_IMETHOD CallListenerReceivedData(const nsACString& aRemoteAddress,
+                                      uint16_t aRemotePort,
+                                      const uint8_t* aData,
+                                      uint32_t aDataLength) override;
 
  public:
   nsIGlobalObject* GetParentObject() const { return GetRelevantGlobal(); }
@@ -98,11 +104,20 @@ class UDPSocket final : public DOMEventTargetHelper,
 
  private:
   class ListenerProxy : public nsIUDPSocketListener,
-                        public nsIUDPSocketInternal {
+                        public nsIUDPSocketInternal,
+                        public nsIUDPSocketInternal153 {
    public:
     NS_DECL_ISUPPORTS
     NS_FORWARD_SAFE_NSIUDPSOCKETLISTENER(mSocket)
-    NS_FORWARD_SAFE_NSIUDPSOCKETINTERNAL(mSocket)
+    NS_FORWARD_SAFE_NSIUDPSOCKETINTERNAL153(mSocket)
+    NS_IMETHOD CallListenerReceivedData(const nsACString& aRemoteAddress,
+                                        uint16_t aRemotePort,
+                                        const uint8_t* aData,
+                                        uint32_t aDataLength) override {
+      return !mSocket ? NS_ERROR_NULL_POINTER
+                      : mSocket->CallListenerReceivedData(
+                            aRemoteAddress, aRemotePort, aData, aDataLength);
+    }
 
     explicit ListenerProxy(UDPSocket* aSocket) : mSocket(aSocket) {}
 

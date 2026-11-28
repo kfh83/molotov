@@ -1408,14 +1408,14 @@ void nsHtml5TreeOpExecutor::SetSpeculationBase(const nsAString& aURL) {
   }
 
   // Check the document's CSP usually delivered via the CSP header.
-  if (nsCOMPtr<nsIContentSecurityPolicy> csp =
-          PolicyContainer::GetCSP(mDocument->GetPolicyContainer())) {
+  if (nsCOMPtr<nsIContentSecurityPolicy153> csp = do_QueryInterface(
+          PolicyContainer::GetCSP(mDocument->GetPolicyContainer()))) {
     // base-uri should not fallback to the default-src and preloads should not
     // trigger violation reports.
     bool cspPermitsBaseURI = true;
     nsresult rv = csp->Permits(
         nullptr, nullptr, newBaseURI,
-        nsIContentSecurityPolicy::BASE_URI_DIRECTIVE, true /* aSpecific */,
+        nsIContentSecurityPolicy153::BASE_URI_DIRECTIVE, true /* aSpecific */,
         false /* aSendViolationReports */, &cspPermitsBaseURI);
     if (NS_FAILED(rv) || !cspPermitsBaseURI) {
       return;
@@ -1424,11 +1424,12 @@ void nsHtml5TreeOpExecutor::SetSpeculationBase(const nsAString& aURL) {
 
   // Also check the CSP discovered from the <meta> tag during speculative
   // parsing.
-  if (nsCOMPtr<nsIContentSecurityPolicy> csp = mDocument->GetPreloadCsp()) {
+  if (nsCOMPtr<nsIContentSecurityPolicy153> csp =
+          do_QueryInterface(mDocument->GetPreloadCsp())) {
     bool cspPermitsBaseURI = true;
     nsresult rv = csp->Permits(
         nullptr, nullptr, newBaseURI,
-        nsIContentSecurityPolicy::BASE_URI_DIRECTIVE, true /* aSpecific */,
+        nsIContentSecurityPolicy153::BASE_URI_DIRECTIVE, true /* aSpecific */,
         false /* aSendViolationReports */, &cspPermitsBaseURI);
     if (NS_FAILED(rv) || !cspPermitsBaseURI) {
       return;
@@ -1453,7 +1454,7 @@ void nsHtml5TreeOpExecutor::AddSpeculationCSP(const nsAString& aCSP) {
     RefPtr<nsCSPContext> csp = new nsCSPContext();
     csp->SuppressParserLogMessages();
     preloadCsp = csp;
-    rv = preloadCsp->SetRequestContextWithDocument(mDocument);
+    rv = csp->SetRequestContextWithDocument(mDocument);
     NS_ENSURE_SUCCESS_VOID(rv);
   }
 

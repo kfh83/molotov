@@ -170,7 +170,8 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsWebBrowser)
   NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersist)
-  NS_INTERFACE_MAP_ENTRY(nsICancelable)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersist153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsICancelable, nsIWebBrowserPersist)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
@@ -703,6 +704,29 @@ nsWebBrowser::SetProgressListener(nsIWebProgressListener* aProgressListener) {
 }
 
 NS_IMETHODIMP
+nsWebBrowser::SaveURI(nsIURI* aURI, nsISupports* aCacheKey, nsIURI* aReferrer,
+                      uint32_t aReferrerPolicy, nsIInputStream* aPostData,
+                      const char* aExtraHeaders, nsISupports* aFile,
+                      nsILoadContext* aPrivacyContext) {
+  bool isPrivate = false;
+  if (aPrivacyContext) {
+    aPrivacyContext->GetUsePrivateBrowsing(&isPrivate);
+  }
+  return NS_SaveURI52(this, aURI, aCacheKey, aReferrer, aReferrerPolicy,
+                      aPostData, aExtraHeaders, aFile, isPrivate);
+}
+
+NS_IMETHODIMP
+nsWebBrowser::SavePrivacyAwareURI(nsIURI* aURI, nsISupports* aCacheKey,
+                                  nsIURI* aReferrer, uint32_t aReferrerPolicy,
+                                  nsIInputStream* aPostData,
+                                  const char* aExtraHeaders,
+                                  nsISupports* aFile, bool aIsPrivate) {
+  return NS_SaveURI52(this, aURI, aCacheKey, aReferrer, aReferrerPolicy,
+                      aPostData, aExtraHeaders, aFile, aIsPrivate);
+}
+
+NS_IMETHODIMP
 nsWebBrowser::SaveURI(nsIURI* aURI, nsIPrincipal* aPrincipal,
                       uint32_t aCacheKey, nsIReferrerInfo* aReferrerInfo,
                       nsICookieJarSettings* aCookieJarSettings,
@@ -712,7 +736,7 @@ nsWebBrowser::SaveURI(nsIURI* aURI, nsIPrincipal* aPrincipal,
   if (mPersist) {
     uint32_t currentState;
     mPersist->GetCurrentState(&currentState);
-    if (currentState == PERSIST_STATE_FINISHED) {
+    if (currentState == nsIWebBrowserPersist153::PERSIST_STATE_FINISHED) {
       mPersist = nullptr;
     } else {
       // You can't save again until the last save has completed
@@ -752,7 +776,7 @@ nsWebBrowser::SaveChannel(nsIChannel* aChannel, nsISupports* aFile) {
   if (mPersist) {
     uint32_t currentState;
     mPersist->GetCurrentState(&currentState);
-    if (currentState == PERSIST_STATE_FINISHED) {
+    if (currentState == nsIWebBrowserPersist153::PERSIST_STATE_FINISHED) {
       mPersist = nullptr;
     } else {
       // You can't save again until the last save has completed
@@ -782,7 +806,7 @@ nsWebBrowser::SaveDocument(nsISupports* aDocumentish, nsISupports* aFile,
   if (mPersist) {
     uint32_t currentState;
     mPersist->GetCurrentState(&currentState);
-    if (currentState == PERSIST_STATE_FINISHED) {
+    if (currentState == nsIWebBrowserPersist153::PERSIST_STATE_FINISHED) {
       mPersist = nullptr;
     } else {
       // You can't save again until the last save has completed
@@ -809,7 +833,7 @@ nsWebBrowser::SaveDocument(nsISupports* aDocumentish, nsISupports* aFile,
   nsresult rv;
   mPersist = do_CreateInstance(NS_WEBBROWSERPERSIST_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
-  RefPtr<nsIWebBrowserPersist> localPersist(mPersist);
+  RefPtr<nsIWebBrowserPersist153> localPersist(mPersist);
   (void)localPersist;
   mPersist->SetProgressListener(this);
   mPersist->SetPersistFlags(mPersistFlags);

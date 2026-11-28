@@ -79,7 +79,7 @@ function makeTest(id, expectedJSON, useReportOnlyPolicy, callback) {
 
   // set up a new CSP instance for each test.
   var csp = Cc["@mozilla.org/cspcontext;1"].createInstance(
-    Ci.nsIContentSecurityPolicy
+    Ci.nsIContentSecurityPolicy153
   );
   var policy =
     "default-src 'none' 'report-sample'; " +
@@ -131,8 +131,8 @@ function run_test() {
     false,
     function (csp) {
       let inlineOK = true;
-      inlineOK = csp.getAllowsInline(
-        Ci.nsIContentSecurityPolicy.SCRIPT_SRC_ELEM_DIRECTIVE,
+      inlineOK = csp.getAllowsInline153(
+        Ci.nsIContentSecurityPolicy153.SCRIPT_SRC_ELEM_DIRECTIVE,
         false, // aHasUnsafeHash
         "", // aNonce
         false, // aParserCreated
@@ -171,8 +171,8 @@ function run_test() {
 
       if (oReportViolation.value) {
         // force the logging, since the getter doesn't.
-        csp.logViolationDetails(
-          Ci.nsIContentSecurityPolicy.VIOLATION_TYPE_EVAL,
+        csp.logViolationDetails153(
+          Ci.nsIContentSecurityPolicy153.VIOLATION_TYPE_EVAL,
           null, // aTriggeringElement
           null, // nsICSPEventListener
           selfuri.asciiSpec,
@@ -193,7 +193,7 @@ function run_test() {
     false,
     function (csp) {
       // shouldLoad creates and sends out the report here.
-      csp.shouldLoad(
+      csp.shouldLoad153(
         Ci.nsIContentPolicy.TYPE_SCRIPT,
         null, // nsICSPEventListener
         null, // aLoadInfo
@@ -211,8 +211,8 @@ function run_test() {
     true,
     function (csp) {
       let inlineOK = true;
-      inlineOK = csp.getAllowsInline(
-        Ci.nsIContentSecurityPolicy.SCRIPT_SRC_ELEM_DIRECTIVE,
+      inlineOK = csp.getAllowsInline153(
+        Ci.nsIContentSecurityPolicy153.SCRIPT_SRC_ELEM_DIRECTIVE,
         false, // aHasUnsafeHash
         "", // aNonce
         false, // aParserCreated
@@ -241,8 +241,8 @@ function run_test() {
 
     if (oReportViolation.value) {
       // force the logging, since the getter doesn't.
-      csp.logViolationDetails(
-        Ci.nsIContentSecurityPolicy.VIOLATION_TYPE_EVAL,
+      csp.logViolationDetails153(
+        Ci.nsIContentSecurityPolicy153.VIOLATION_TYPE_EVAL,
         null, // aTriggeringElement
         null, // nsICSPEventListener
         selfuri.asciiSpec,
@@ -259,7 +259,7 @@ function run_test() {
       "iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12" +
       "P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==";
     // shouldLoad creates and sends out the report here.
-    csp.shouldLoad(
+    csp.shouldLoad153(
       Ci.nsIContentPolicy.TYPE_IMAGE,
       null, // nsICSPEventListener
       null, // nsILoadInfo
@@ -272,7 +272,7 @@ function run_test() {
   // test that only the uri's scheme is reported for globally unique identifiers
   makeTest(6, { "blocked-uri": "intent" }, false, function (csp) {
     // shouldLoad creates and sends out the report here.
-    csp.shouldLoad(
+    csp.shouldLoad153(
       Ci.nsIContentPolicy.TYPE_SUBDOCUMENT,
       null, // nsICSPEventListener
       null, // nsILoadInfo
@@ -287,7 +287,7 @@ function run_test() {
     REPORT_SERVER_URI + ":" + REPORT_SERVER_PORT + "/foo/self/foo.js";
   makeTest(7, { "blocked-uri": selfSpec }, false, function (csp) {
     // shouldLoad creates and sends out the report here.
-    csp.shouldLoad(
+    csp.shouldLoad153(
       Ci.nsIContentPolicy.TYPE_SCRIPT,
       null, // nsICSPEventListener
       null, // nsILoadInfo

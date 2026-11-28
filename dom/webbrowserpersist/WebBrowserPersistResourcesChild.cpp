@@ -11,7 +11,8 @@
 namespace mozilla {
 
 NS_IMPL_ISUPPORTS(WebBrowserPersistResourcesChild,
-                  nsIWebBrowserPersistResourceVisitor)
+                  nsIWebBrowserPersistResourceVisitor,
+                  nsIWebBrowserPersistResourceVisitor153)
 
 WebBrowserPersistResourcesChild::WebBrowserPersistResourcesChild() = default;
 
@@ -24,6 +25,12 @@ WebBrowserPersistResourcesChild::VisitResource(
   nsCString copiedURI(aURI);  // Yay, XPIDL/IPDL mismatch.
   SendVisitResource(copiedURI, aContentPolicyType);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+WebBrowserPersistResourcesChild::VisitResource(
+    nsIWebBrowserPersistDocument* aDocument, const nsACString& aURI) {
+  return VisitResource(aDocument, aURI, nsIContentPolicy::TYPE_OTHER);
 }
 
 NS_IMETHODIMP

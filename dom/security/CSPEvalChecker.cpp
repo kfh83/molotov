@@ -53,11 +53,12 @@ nsresult CheckInternal(nsIContentSecurityPolicy* aCSP,
   }
 
   if (reportViolation) {
-    aCSP->LogViolationDetails(nsIContentSecurityPolicy::VIOLATION_TYPE_EVAL,
-                              nullptr,  // triggering element
-                              aCSPEventListener, aCaller.FileName(),
-                              aExpression, aCaller.mLine, aCaller.mColumn,
-                              u""_ns, u""_ns);
+    nsCOMPtr<nsIContentSecurityPolicy153> csp153 = do_QueryInterface(aCSP);
+    csp153->LogViolationDetails(
+        nsIContentSecurityPolicy153::VIOLATION_TYPE_EVAL,
+        nullptr,  // triggering element
+        aCSPEventListener, aCaller.FileName(), aExpression, aCaller.mLine,
+        aCaller.mColumn, u""_ns, u""_ns);
   }
 
   return NS_OK;

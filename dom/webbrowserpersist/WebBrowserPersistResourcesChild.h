@@ -13,11 +13,15 @@ namespace mozilla {
 
 class WebBrowserPersistResourcesChild final
     : public PWebBrowserPersistResourcesChild,
-      public nsIWebBrowserPersistResourceVisitor {
+      public nsIWebBrowserPersistResourceVisitor,
+      public nsIWebBrowserPersistResourceVisitor153 {
  public:
   WebBrowserPersistResourcesChild();
 
-  NS_DECL_NSIWEBBROWSERPERSISTRESOURCEVISITOR
+  NS_DECL_NSIWEBBROWSERPERSISTRESOURCEVISITOR153
+  // nsIWebBrowserPersistResourceVisitor; the other members serve both twins.
+  NS_IMETHOD VisitResource(nsIWebBrowserPersistDocument* aDocument,
+                           const nsACString& aURI) override;
   NS_DECL_ISUPPORTS
  private:
   virtual ~WebBrowserPersistResourcesChild();

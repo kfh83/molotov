@@ -33,7 +33,7 @@ TEST(TestParser, TestParserMain)
     if (rv2.Failed()) break;
 
     // Serialize it back to HTML source again.
-    nsCOMPtr<nsIDocumentEncoder> encoder =
+    nsCOMPtr<nsIDocumentEncoder153> encoder =
         do_createDocumentEncoder("text/html");
     if (!encoder) break;
     nsresult rv =

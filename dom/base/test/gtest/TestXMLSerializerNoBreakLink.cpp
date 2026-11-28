@@ -52,7 +52,7 @@ TEST(TestXMLSerializerNoBreakLink, TestXMLSerializerNoBreakLinkMain)
         nsIDocumentEncoder::OutputFormatted | nsIDocumentEncoder::OutputWrap};
     for (uint32_t flags : flagsToTest) {
       // Serialize doc back to HTML source again.
-      nsCOMPtr<nsIDocumentEncoder> encoder =
+      nsCOMPtr<nsIDocumentEncoder153> encoder =
           do_createDocumentEncoder(contentType.get());
       ASSERT_TRUE(encoder);
       nsresult rv =

@@ -19,7 +19,9 @@ NS_IMPL_ISUPPORTS(WebBrowserPersistResourcesParent,
 WebBrowserPersistResourcesParent::WebBrowserPersistResourcesParent(
     nsIWebBrowserPersistDocument* aDocument,
     nsIWebBrowserPersistResourceVisitor* aVisitor)
-    : mDocument(aDocument), mVisitor(aVisitor) {
+    : mDocument(aDocument),
+      mVisitor(aVisitor),
+      mVisitor153(do_QueryInterface(aVisitor)) {
   MOZ_ASSERT(aDocument);
   MOZ_ASSERT(aVisitor);
 }
@@ -38,18 +40,24 @@ void WebBrowserPersistResourcesParent::ActorDestroy(ActorDestroyReason aWhy) {
     NS_DispatchToCurrentThread(errorLater);
   }
   mVisitor = nullptr;
+  mVisitor153 = nullptr;
 }
 
 mozilla::ipc::IPCResult WebBrowserPersistResourcesParent::Recv__delete__(
     const nsresult& aStatus) {
   mVisitor->EndVisit(mDocument, aStatus);
   mVisitor = nullptr;
+  mVisitor153 = nullptr;
   return IPC_OK();
 }
 
 mozilla::ipc::IPCResult WebBrowserPersistResourcesParent::RecvVisitResource(
     const nsACString& aURI, const nsContentPolicyType& aContentPolicyType) {
-  mVisitor->VisitResource(mDocument, aURI, aContentPolicyType);
+  if (!mVisitor153) {
+    mVisitor->VisitResource(mDocument, aURI);
+    return IPC_OK();
+  }
+  mVisitor153->VisitResource(mDocument, aURI, aContentPolicyType);
   return IPC_OK();
 }
 
@@ -75,7 +83,9 @@ WebBrowserPersistResourcesParent::RecvVisitBrowsingContext(
     return IPC_OK();
   }
 
-  mVisitor->VisitBrowsingContext(mDocument, aContext.get());
+  if (mVisitor153) {
+    mVisitor153->VisitBrowsingContext(mDocument, aContext.get());
+  }
   return IPC_OK();
 }
 

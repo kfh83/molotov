@@ -52,7 +52,7 @@ add_task(async function test_csp_is_present_and_enforced() {
       );
       Assert.equal(csp.policyCount, 1, "exactly one parsed CSP policy");
 
-      const D = Ci.nsIContentSecurityPolicy;
+      const D = Ci.nsIContentSecurityPolicy153;
       // Non-pdf.js URIs go through the real CSP checks. resource://pdf.js/*
       // is short-circuited inside nsCSPContext::Permits (see hotfix there),
       // so it can't be used to probe the policy.
@@ -60,7 +60,7 @@ add_task(async function test_csp_is_present_and_enforced() {
       const resourceURI = Services.io.newURI("resource://gre/modules/x.js");
 
       Assert.ok(
-        !csp.permits(
+        !csp.permits153(
           null,
           null,
           httpsURI,
@@ -71,7 +71,7 @@ add_task(async function test_csp_is_present_and_enforced() {
         "script-src blocks https:"
       );
       Assert.ok(
-        csp.permits(
+        csp.permits153(
           null,
           null,
           resourceURI,
@@ -82,7 +82,7 @@ add_task(async function test_csp_is_present_and_enforced() {
         "script-src allows resource:"
       );
       Assert.ok(
-        csp.permits(
+        csp.permits153(
           null,
           null,
           resourceURI,
@@ -93,11 +93,18 @@ add_task(async function test_csp_is_present_and_enforced() {
         "worker-src allows resource:"
       );
       Assert.ok(
-        !csp.permits(null, null, httpsURI, D.BASE_URI_DIRECTIVE, true, false),
+        !csp.permits153(
+          null,
+          null,
+          httpsURI,
+          D.BASE_URI_DIRECTIVE,
+          true,
+          false
+        ),
         "base-uri is locked down"
       );
       Assert.ok(
-        !csp.permits(
+        !csp.permits153(
           null,
           null,
           httpsURI,
@@ -111,7 +118,7 @@ add_task(async function test_csp_is_present_and_enforced() {
       const shouldReport = {};
       Assert.ok(!csp.getAllowsEval(shouldReport), "eval is disallowed");
       Assert.ok(
-        !csp.getAllowsInline(
+        !csp.getAllowsInline153(
           D.SCRIPT_SRC_ELEM_DIRECTIVE,
           false,
           "",
@@ -125,7 +132,7 @@ add_task(async function test_csp_is_present_and_enforced() {
         "inline <script> is disallowed"
       );
       Assert.ok(
-        !csp.getAllowsInline(
+        !csp.getAllowsInline153(
           D.STYLE_SRC_ATTR_DIRECTIVE,
           false,
           "",

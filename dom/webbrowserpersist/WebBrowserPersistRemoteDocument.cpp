@@ -16,7 +16,8 @@
 
 namespace mozilla {
 
-NS_IMPL_ISUPPORTS(WebBrowserPersistRemoteDocument, nsIWebBrowserPersistDocument)
+NS_IMPL_ISUPPORTS(WebBrowserPersistRemoteDocument, nsIWebBrowserPersistDocument,
+                  nsIWebBrowserPersistDocument153)
 
 WebBrowserPersistRemoteDocument ::WebBrowserPersistRemoteDocument(
     WebBrowserPersistDocumentParent* aActor, Attrs&& aAttrs,
@@ -96,6 +97,20 @@ WebBrowserPersistRemoteDocument::GetReferrerInfo(
     nsIReferrerInfo** aReferrerInfo) {
   *aReferrerInfo = mAttrs.referrerInfo();
   NS_IF_ADDREF(*aReferrerInfo);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WebBrowserPersistRemoteDocument::GetReferrer(nsAString& aReferrer) {
+  aReferrer.Truncate();
+  RefPtr<nsIReferrerInfo> referrerInfo = mAttrs.referrerInfo();
+  if (!referrerInfo) {
+    return NS_OK;
+  }
+  nsAutoCString referrer;
+  nsresult rv = referrerInfo->GetComputedReferrerSpec(referrer);
+  NS_ENSURE_SUCCESS(rv, rv);
+  CopyUTF8toUTF16(referrer, aReferrer);
   return NS_OK;
 }
 

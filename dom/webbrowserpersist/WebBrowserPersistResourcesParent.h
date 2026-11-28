@@ -46,6 +46,9 @@ class WebBrowserPersistResourcesParent final
   // visitation is finished.
   nsCOMPtr<nsIWebBrowserPersistDocument> mDocument;
   nsCOMPtr<nsIWebBrowserPersistResourceVisitor> mVisitor;
+  // Null for 52 visitors, which get no content policy types or cross-process
+  // browsing contexts.
+  nsCOMPtr<nsIWebBrowserPersistResourceVisitor153> mVisitor153;
 
   virtual ~WebBrowserPersistResourcesParent();
 };

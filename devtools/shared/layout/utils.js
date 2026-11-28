@@ -854,7 +854,7 @@ function isFrameBlockedByCSP(node) {
     return false;
   }
 
-  const res = node.ownerDocument.policyContainer.csp.shouldLoad(
+  const res = node.ownerDocument.policyContainer.csp.shouldLoad153(
     Ci.nsIContentPolicy.TYPE_SUBDOCUMENT,
     null, // nsICSPEventListener
     null, // nsILoadInfo

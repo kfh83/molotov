@@ -16,9 +16,9 @@ using namespace mozilla;
 
 nsDOMSerializer::nsDOMSerializer() = default;
 
-static already_AddRefed<nsIDocumentEncoder> SetUpEncoder(
+static already_AddRefed<nsIDocumentEncoder153> SetUpEncoder(
     nsINode& aRoot, const nsAString& aCharset, ErrorResult& aRv) {
-  nsCOMPtr<nsIDocumentEncoder> encoder =
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
       do_createDocumentEncoder("application/xhtml+xml");
   if (!encoder) {
     aRv.Throw(NS_ERROR_FAILURE);
@@ -72,7 +72,7 @@ void nsDOMSerializer::SerializeToString(nsINode& aRoot, nsAString& aStr,
     return;
   }
 
-  nsCOMPtr<nsIDocumentEncoder> encoder = SetUpEncoder(aRoot, u""_ns, aRv);
+  nsCOMPtr<nsIDocumentEncoder153> encoder = SetUpEncoder(aRoot, u""_ns, aRv);
   if (aRv.Failed()) {
     return;
   }
@@ -97,7 +97,8 @@ void nsDOMSerializer::SerializeToStream(nsINode& aRoot,
 
   // No point doing a CanCallerAccess check, because we can only be
   // called by system JS or C++.
-  nsCOMPtr<nsIDocumentEncoder> encoder = SetUpEncoder(aRoot, aCharset, aRv);
+  nsCOMPtr<nsIDocumentEncoder153> encoder =
+      SetUpEncoder(aRoot, aCharset, aRv);
   if (aRv.Failed()) {
     return;
   }

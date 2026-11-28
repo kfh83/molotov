@@ -56,8 +56,82 @@ interface nsIWebBrowserPersistURIMap : nsISupports
  * changes made to the underlying document; most of these are
  * self-explanatory from their names and types.
  */
-[scriptable, builtinclass, uuid(74aa4918-5d15-46b6-9ccf-74f9696d721d)]
+[scriptable, uuid(74aa4918-5d15-46b6-9ccf-74f9696d721d)]
 interface nsIWebBrowserPersistDocument : nsISupports
+{
+  readonly attribute boolean isPrivate;
+  readonly attribute AUTF8String documentURI;
+  readonly attribute AUTF8String baseURI;
+  readonly attribute ACString contentType;
+  readonly attribute ACString characterSet;
+  readonly attribute AString title;
+  readonly attribute AString referrer;
+  readonly attribute AString contentDisposition;
+  readonly attribute nsIInputStream postData;
+
+  /**
+   * The cache key.  Unlike in nsISHEntry, where it's wrapped in an
+   * nsISupportsPRUint32, this is just the integer.
+   */
+  readonly attribute unsigned long cacheKey;
+
+  /**
+   * This attribute is set by nsIWebBrowserPersist implementations to
+   * propagate persist flags that apply to the DOM traversal and
+   * serialization (rather than to managing file I/O).
+   */
+  attribute unsigned long persistFlags;
+
+  /**
+   * Walk the DOM searching for external resources needed to render it.
+   * The visitor callbacks may be called either before or after
+   * readResources returns.
+   *
+   * @see nsIWebBrowserPersistResourceVisitor
+   */
+  void readResources(in nsIWebBrowserPersistResourceVisitor aVisitor);
+
+  /**
+   * Serialize the document's DOM.
+   *
+   * @param aStream       The output stream to write the document to.
+   *
+   * @param aURIMap       Optional; specifies URI rewriting to perform on
+   *                      external references (as read by readResources).
+   *                      If given, also causes relative hyperlinks to be
+   *                      converted to absolute in the written text.
+   *
+   * @param aRequestedContentType
+   *                      The desired MIME type to save the document as;
+   *                      optional and defaults to the document's type.
+   *                      (If no encoder exists for that type, "text/html"
+   *                      is used instead.)
+   *
+   * @param aEncoderFlags Flags to pass to the encoder.
+   *
+   * @param aWrapColumn   Desired text width, ignored if wrapping is not
+   *                      specified by the encoding flags, or if 0.
+   *
+   * @param aCompletion   Callback invoked when writing is complete.
+   *                      It may be called either before or after writeContent
+   *                      returns.
+   *
+   * @see nsIDocumentEncoder
+   */
+  void writeContent(in nsIOutputStream aStream,
+                    in nsIWebBrowserPersistURIMap aURIMap,
+                    in ACString aRequestedContentType,
+                    in unsigned long aEncoderFlags,
+                    in unsigned long aWrapColumn,
+                    in nsIWebBrowserPersistWriteCompletion aCompletion);
+};
+
+/**
+ * nsIWebBrowserPersistDocument as later versions declare it, with the
+ * principal, referrer info, cookie jar settings and close().
+ */
+[scriptable, builtinclass, uuid(cdbfe9e8-ad6e-4028-89cb-b525f4f35f94)]
+interface nsIWebBrowserPersistDocument153 : nsISupports
 {
   readonly attribute boolean isClosed;
 
@@ -152,11 +226,47 @@ interface nsIWebBrowserPersistResourceVisitor : nsISupports
    *
    * @param aDocument   The document containing the reference.
    * @param aURI        The absolute URI spec for the referenced resource.
-   * @param aContentPolicyType The type of resource.
    */
   void visitResource(in nsIWebBrowserPersistDocument aDocument,
-                     in AUTF8String aURI,
-                     in nsContentPolicyType aContentPolicyType);
+                     in AUTF8String aURI);
+  /**
+   * Indicates a subdocument resource; e.g., a frame or iframe.
+   *
+   * @param aDocument     The document containing the reference.
+   * @param aSubDocument  The referenced document.
+   */
+  void visitDocument(in nsIWebBrowserPersistDocument aDocument,
+                     in nsIWebBrowserPersistDocument aSubDocument);
+
+  /**
+   * Indicates that the document traversal is complete.
+   *
+   * @param aDocument   The document that was being traversed.
+   * @param aStatus     Indicates whether the traversal encountered an error.
+   */
+  void endVisit(in nsIWebBrowserPersistDocument aDocument,
+                in nsresult aStatus);
+};
+
+/**
+ * nsIWebBrowserPersistResourceVisitor as later versions declare it, with
+ * content policy types and cross-process browsing contexts.
+ */
+[scriptable, uuid(15212bdf-5f09-43e3-832d-c10972c49517)]
+interface nsIWebBrowserPersistResourceVisitor153 : nsISupports
+{
+  /**
+   * Indicates a resource that is not a document; e.g., an image, script,
+   * or stylesheet.
+   *
+   * @param aDocument   The document containing the reference.
+   * @param aURI        The absolute URI spec for the referenced resource.
+   * @param aContentPolicyType The type of resource.
+   */
+  [binaryname(VisitResource)]
+  void visitResource153(in nsIWebBrowserPersistDocument aDocument,
+                        in AUTF8String aURI,
+                        in nsContentPolicyType aContentPolicyType);
 
   /**
    * Indicates a subdocument resource; e.g., a frame or iframe.

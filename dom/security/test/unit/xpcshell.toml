@@ -22,3 +22,7 @@ skip-if = [
   "appname == 'thunderbird'", # The test doesn't work with security.allow_eval_in_parent_process true
   "debug", #  Using eval in debug builds triggers an assert.
 ]
+
+["test_nsIContentSecurityManager_52.js"]
+
+["test_nsIContentSecurityPolicy_52.js"]

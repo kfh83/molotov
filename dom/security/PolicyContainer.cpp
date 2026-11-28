@@ -46,7 +46,7 @@ PolicyContainer::Read(nsIObjectInputStream* aStream) {
 
       RefPtr<nsCSPContext> csp = new nsCSPContext();
       MOZ_TRY(csp->PolicyContainerRead(aStream));
-      csp.forget(aOutCSP);
+      nsCOMPtr<nsIContentSecurityPolicy>(std::move(csp)).forget(aOutCSP);
     }
 
     return NS_OK;

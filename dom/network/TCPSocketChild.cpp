@@ -82,7 +82,7 @@ TCPSocketChild::TCPSocketChild(const nsAString& aHost, const uint16_t& aPort,
                                nsISerialEventTarget* aTarget)
     : mHost(aHost), mPort(aPort), mIPCEventTarget(aTarget) {}
 
-void TCPSocketChild::SendOpen(nsITCPSocketCallback* aSocket, bool aUseSSL,
+void TCPSocketChild::SendOpen(nsITCPSocketCallback153* aSocket, bool aUseSSL,
                               bool aUseArrayBuffers) {
   mSocket = aSocket;
 

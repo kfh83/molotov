@@ -20,7 +20,7 @@ static int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
       mozilla::BasePrincipal::CreateContentPrincipal(selfURI, attrs);
   if (!selfURIPrincipal) return 0;
 
-  nsCOMPtr<nsIContentSecurityPolicy> csp =
+  nsCOMPtr<nsIContentSecurityPolicy153> csp =
       do_CreateInstance(NS_CSPCONTEXT_CONTRACTID, &ret);
   if (ret != NS_OK) return 0;
 

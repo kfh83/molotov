@@ -290,10 +290,15 @@ class NrUdpSocketIpc : public NrSocketIpc {
 
 // The socket child holds onto one of these, which just passes callbacks
 // through and makes sure the ref to the NrSocketIpc is released on STS.
-class NrUdpSocketIpcProxy : public nsIUDPSocketInternal {
+class NrUdpSocketIpcProxy : public nsIUDPSocketInternal,
+                            public nsIUDPSocketInternal153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIUDPSOCKETINTERNAL
+  NS_DECL_NSIUDPSOCKETINTERNAL153
+  // nsIUDPSocketInternal; the other members serve both twins.
+  NS_IMETHOD CallListenerReceivedData(const nsACString& host, uint16_t port,
+                                      const uint8_t* data,
+                                      uint32_t dataLength) override;
 
   nsresult Init(const RefPtr<NrUdpSocketIpc>& socket);
 

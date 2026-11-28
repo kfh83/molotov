@@ -93,8 +93,8 @@ static void SetBaseURIUsingFirstBaseWithHref(Document* aDocument,
       }
 
       // Check if CSP allows this base-uri
-      nsCOMPtr<nsIContentSecurityPolicy> csp =
-          PolicyContainer::GetCSP(aDocument->GetPolicyContainer());
+      nsCOMPtr<nsIContentSecurityPolicy153> csp = do_QueryInterface(
+          PolicyContainer::GetCSP(aDocument->GetPolicyContainer()));
       if (csp && newBaseURI) {
         // base-uri is only enforced if explicitly defined in the
         // policy - do *not* consult default-src, see:
@@ -102,7 +102,7 @@ static void SetBaseURIUsingFirstBaseWithHref(Document* aDocument,
         bool cspPermitsBaseURI = true;
         nsresult rv = csp->Permits(
             child->AsElement(), nullptr /* nsICSPEventListener */, newBaseURI,
-            nsIContentSecurityPolicy::BASE_URI_DIRECTIVE, true /* aSpecific */,
+            nsIContentSecurityPolicy153::BASE_URI_DIRECTIVE, true /* aSpecific */,
             true /* aSendViolationReports */, &cspPermitsBaseURI);
         if (NS_FAILED(rv) || !cspPermitsBaseURI) {
           newBaseURI = nullptr;

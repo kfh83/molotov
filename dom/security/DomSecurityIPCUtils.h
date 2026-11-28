@@ -28,11 +28,11 @@ struct ParamTraits<nsILoadInfo153::SchemelessInputType>
 
 template <>
 struct ParamTraits<
-    nsIContentSecurityPolicy::RequireTrustedTypesForDirectiveState>
+    nsIContentSecurityPolicy153::RequireTrustedTypesForDirectiveState>
     : public ContiguousEnumSerializerInclusive<
-          nsIContentSecurityPolicy::RequireTrustedTypesForDirectiveState,
-          nsIContentSecurityPolicy::RequireTrustedTypesForDirectiveState::NONE,
-          nsIContentSecurityPolicy::RequireTrustedTypesForDirectiveState::
+          nsIContentSecurityPolicy153::RequireTrustedTypesForDirectiveState,
+          nsIContentSecurityPolicy153::RequireTrustedTypesForDirectiveState::NONE,
+          nsIContentSecurityPolicy153::RequireTrustedTypesForDirectiveState::
               ENFORCE> {};
 
 }  // namespace IPC
