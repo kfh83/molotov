@@ -327,7 +327,7 @@ def print_header(idl, fd, filename, relpath):
             write_webidl(p, fd)
             continue
         if p.kind == "forward":
-            fd.write(forward_decl.format(name=p.name))
+            fd.write(forward_decl.format(name=xpidl.cxxName(p.name)))
             continue
         if p.kind == "interface":
             write_interface(p, fd)
@@ -587,23 +587,24 @@ def write_interface(iface, fd):
             fd.write(f"  {runScriptAnnotation(a)}{attributeAsNative(a, False)} = 0;\n")
         fd.write("\n")
 
-    defname = iface.name.upper()
-    if iface.name[0:2] == "ns":
+    cxxname = xpidl.cxxName(iface.name)
+    defname = cxxname.upper()
+    if cxxname[0:2] == "ns":
         defname = "NS_" + defname[2:]
 
     names = uuid_decoder.match(iface.attributes.uuid).groupdict()
     m3str = names["m3"] + names["m4"]
     names["m3joined"] = ", ".join([f"0x{m3str[i : i + 2]}" for i in range(0, 16, 2)])
 
-    if iface.name[2] == "I":
-        implclass = iface.name[:2] + iface.name[3:]
+    if cxxname[2] == "I":
+        implclass = cxxname[:2] + cxxname[3:]
     else:
         implclass = "_MYCLASS_"
 
     names.update({
         "defname": defname,
-        "macroname": iface.name.upper(),
-        "name": iface.name,
+        "macroname": cxxname.upper(),
+        "name": cxxname,
         "iid": iface.attributes.uuid,
         "implclass": implclass,
     })
@@ -611,6 +612,23 @@ def write_interface(iface, fd):
     fd.write(iface_header.format(**names))
 
     printComments(fd, iface.doccomments, "")
+
+    # The %{C++ code of a restored 52 interface (one listed in
+    # CXX_RENAMED_INTERFACES, or one whose 153 twin this file declares) names
+    # the 52 interfaces by their IDL names.
+    cdata_renames = []
+    if iface.name in xpidl.CXX_RENAMED_INTERFACES or any(
+        p.kind == "interface" and p.name == iface.name + "153"
+        for p in iface.idl.productions
+    ):
+        cdata = "".join(m.data for m in iface.members if isinstance(m, xpidl.CDATA))
+        cdata_renames = sorted(
+            n
+            for n in xpidl.CXX_RENAMED_INTERFACES
+            if re.search(rf"\b{n}\b", cdata)
+        )
+    for n in cdata_renames:
+        fd.write(f"#define {n} {xpidl.cxxName(n)}\n")
 
     fd.write("class ")
     foundcdata = False
@@ -621,9 +639,9 @@ def write_interface(iface, fd):
     if not foundcdata:
         fd.write("NS_NO_VTABLE ")
 
-    fd.write(iface.name)
+    fd.write(cxxname)
     if iface.base:
-        fd.write(f" : public {iface.base}")
+        fd.write(f" : public {xpidl.cxxName(iface.base)}")
     fd.write(iface_prolog.format(**names))
 
     if iface.attributes.scriptable:
@@ -646,6 +664,8 @@ def write_interface(iface, fd):
                     raise Exception(f"Unexpected interface member: {member}")
 
     fd.write(iface_epilog.format(**names))
+    for n in cdata_renames:
+        fd.write(f"#undef {n}\n")
 
     if iface.attributes.rust_sync:
         fd.write(iface_threadsafe_tmpl.format(**names))
@@ -659,7 +679,7 @@ def write_interface(iface, fd):
             if isinstance(member, xpidl.Attribute):
                 if member.infallible:
                     fd.write(
-                        f"\\\n  using {iface.name}::{attributeNativeName(member, True)}; "
+                        f"\\\n  using {cxxname}::{attributeNativeName(member, True)}; "
                     )
                 fd.write(f"\\\n  {attributeAsNative(member, True, declType)}{suffix}; ")
                 if not member.readonly:
@@ -685,7 +705,7 @@ def write_interface(iface, fd):
             if isinstance(member, xpidl.Attribute):
                 if forward_infallible and member.infallible:
                     fd.write(
-                        f"\\\n  using {iface.name}::{attributeNativeName(member, True)}; "
+                        f"\\\n  using {cxxname}::{attributeNativeName(member, True)}; "
                     )
                 attr_tmpl = tmpl_notxpcom if member.notxpcom else tmpl
                 fd.write(

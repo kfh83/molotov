@@ -45,6 +45,102 @@ def rustPreventForward(s):
     )
 
 
+# Firefox 52 interfaces restored beside a 153 twin that keeps the C++ and Rust
+# class name: IDL nsIFoo is C++ nsIFoo52 and IDL nsIFoo153 is C++ nsIFoo.
+# Script and the typelib use the IDL names.
+CXX_RENAMED_INTERFACES = frozenset((
+    "imgIContainer",
+    "imgINotificationObserver",
+    "imgIRequest",
+    "mozIStorageAsyncConnection",
+    "mozIStorageAsyncStatement",
+    "mozIStorageBaseStatement",
+    "mozIStorageBindingParams",
+    "mozIStorageConnection",
+    "mozIStorageService",
+    "mozIStorageStatement",
+    "nsIAccessibleEvent",
+    "nsIAddonContentPolicy",
+    "nsIAddonPolicyService",
+    "nsICertOverrideService",
+    "nsICertTree",
+    "nsICertTreeItem",
+    "nsICertVerificationCallback",
+    "nsICertificateDialogs",
+    "nsIContentSignatureVerifier",
+    "nsIAppShellService",
+    "nsIDomainPolicy",
+    "nsIDomainSet",
+    "nsIEditActionListener",
+    "nsIEditingSession",
+    "nsIEditor",
+    "nsIExpandedPrincipal",
+    "nsIFind",
+    "nsIGfxInfo",
+    "nsINavHistoryContainerResultNode",
+    "nsINavHistoryQuery",
+    "nsINavHistoryQueryOptions",
+    "nsINavHistoryQueryResultNode",
+    "nsINavHistoryResult",
+    "nsINavHistoryResultNode",
+    "nsINavHistoryResultObserver",
+    "nsINavHistoryService",
+    "nsIPrefBranch",
+    "nsIPrefService",
+    "nsIOpenSignedAppFileCallback",
+    "nsIPrincipal",
+    "nsIScriptSecurityManager",
+    "nsIPrintSettings",
+    "nsIPromptService",
+    "nsIShellService",
+    "nsIStringBundle",
+    "nsIStringBundleService",
+    "nsITelemetry",
+    "nsIToolkitProfile",
+    "nsIToolkitProfileService",
+    "nsITransportSecurityInfo",
+    "nsIWebBrowser",
+    "nsIWebBrowserChrome",
+    "nsIWebBrowserFind",
+    "nsIWebBrowserPrint",
+    "nsIWindowCreator",
+    "nsIWindowMediator",
+    "nsIWindowMediatorListener",
+    "nsIWindowProvider",
+    "nsIWindowWatcher",
+    "nsIX509Cert",
+    "nsIX509CertDB",
+    "nsIX509CertValidity",
+    "nsIWindowlessBrowser",
+    "nsIWindowsShellService",
+    "nsIXULBrowserWindow",
+    "nsIXPCScriptable",
+    "nsPIWindowWatcher",
+))
+
+
+def cxxName(name):
+    """The C++ and Rust class name of the interface named `name` in IDL."""
+    if name in CXX_RENAMED_INTERFACES:
+        return name + "52"
+    if name.endswith("153") and name[:-3] in CXX_RENAMED_INTERFACES:
+        return name[:-3]
+    return name
+
+
+# C++/Rust names of methods of restored 52 interfaces that would clash with a
+# 153 member of the same C++ name, keyed by (IDL interface, C++ name).
+CXX_RENAMED_MEMBERS = {
+    ("nsILoadInfo", "LoadingPrincipal"): "LoadingPrincipal52",
+    ("nsILoadInfo", "PrincipalToInherit"): "PrincipalToInherit52",
+    ("nsILoadInfo", "TriggeringPrincipal"): "TriggeringPrincipal52",
+}
+
+
+def firstCap(str):
+    return str[0].upper() + str[1:]
+
+
 def attlistToIDL(attlist):
     if len(attlist) == 0:
         return ""
@@ -584,18 +680,20 @@ class Forward:
         parent.setName(self)
 
     def nativeType(self, calltype):
+        name = cxxName(self.name)
         if calltype == "element":
-            return f"RefPtr<{self.name}>"
+            return f"RefPtr<{name}>"
         suffix = "*" if "out" in calltype else ""
-        return f"{self.name} *{suffix}"
+        return f"{name} *{suffix}"
 
     def rustType(self, calltype):
         if rustPreventForward(self.name):
             raise RustNoncompat(f"forward declaration {self.name} is unsupported")
+        name = cxxName(self.name)
         if calltype == "element":
-            return f"Option<RefPtr<{self.name}>>"
+            return f"Option<RefPtr<{name}>>"
         prefix = "*mut " if "out" in calltype else ""
-        return f"{prefix}*const {self.name}"
+        return f"{prefix}*const {name}"
 
     def tsType(self):
         return self.name
@@ -976,17 +1074,19 @@ class Interface:
             )
 
     def nativeType(self, calltype, const=False):
+        name = cxxName(self.name)
         if calltype == "element":
-            return f"RefPtr<{self.name}>"
+            return f"RefPtr<{name}>"
         prefix = "const " if const else ""
         suffix = "*" if "out" in calltype else ""
-        return f"{prefix}{self.name} *{suffix}"
+        return f"{prefix}{name} *{suffix}"
 
     def rustType(self, calltype, const=False):
+        name = cxxName(self.name)
         if calltype == "element":
-            return f"Option<RefPtr<{self.name}>>"
+            return f"Option<RefPtr<{name}>>"
         prefix = "*mut " if "out" in calltype else ""
-        return f"{prefix}*const {self.name}"
+        return f"{prefix}*const {name}"
 
     def __str__(self):
         l = [f"interface {self.name}\n"]
@@ -1260,7 +1360,7 @@ class CEnum:
 
     def nativeType(self, calltype):
         suffix = "*" if "out" in calltype else ""
-        return f"{self.iface.name}::{self.basename} {suffix}"
+        return f"{cxxName(self.iface.name)}::{self.basename} {suffix}"
 
     def rustType(self, calltype):
         prefix = "*mut " if "out" in calltype else ""
@@ -1500,6 +1600,11 @@ class Method:
 
     def resolve(self, iface):
         self.iface = iface
+        renamed = CXX_RENAMED_MEMBERS.get(
+            (iface.name, self.binaryname or firstCap(self.name))
+        )
+        if renamed:
+            self.binaryname = renamed
         self.realtype = self.iface.idl.getName(self.type, self.location)
 
         for p in self.params:

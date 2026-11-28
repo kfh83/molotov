@@ -56,7 +56,8 @@ def write_interface(iface, fd):
 
     assert iface.base or (iface.name == "nsISupports")
 
-    base = f'Some("{iface.base}")' if iface.base is not None else "None"
+    name = xpidl.cxxName(iface.name)
+    base = f'Some("{xpidl.cxxName(iface.base)}")' if iface.base is not None else "None"
     try:
         methods = ""
         for member in iface.members:
@@ -72,7 +73,7 @@ def write_interface(iface, fd):
                 methods += f"{methodAsMethodStruct(iface, member)},\n\n"
         fd.write(
             derive_iface_tmpl.format(
-                name=iface.name,
+                name=name,
                 base=base,
                 sync="true" if iface.attributes.rust_sync else "false",
                 methods=f"Ok(&[\n{methods}])",
@@ -81,7 +82,7 @@ def write_interface(iface, fd):
     except xpidl.RustNoncompat as reason:
         fd.write(
             derive_iface_tmpl.format(
-                name=iface.name,
+                name=name,
                 base=base,
                 sync="false",
                 methods=f'Err("{reason}")',

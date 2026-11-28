@@ -190,7 +190,7 @@ def attributeRawParamList(iface, a, getter):
 
 
 def attributeParamList(iface, a, getter):
-    l = ["this: *const " + iface.name]
+    l = ["this: *const " + xpidl.cxxName(iface.name)]
     l += [f"{name}: {ty}" for name, ty in attributeRawParamList(iface, a, getter)]
     return ", ".join(l)
 
@@ -238,7 +238,7 @@ def methodRawParamList(iface, m):
 
 
 def methodParamList(iface, m):
-    l = [f"this: *const {iface.name}"]
+    l = [f"this: *const {xpidl.cxxName(iface.name)}"]
     l += [f"{name}: {ty}" for name, ty in methodRawParamList(iface, m)]
     return ", ".join(l)
 
@@ -561,7 +561,9 @@ def write_interface(iface, fd):
     names = uuid_decoder.match(iface.attributes.uuid).groupdict()
     m3str = names["m3"] + names["m4"]
     names["m3joined"] = ", ".join([f"0x{m3str[i : i + 2]}" for i in range(0, 16, 2)])
-    names["name"] = iface.name
+    name = xpidl.cxxName(iface.name)
+    base = xpidl.cxxName(iface.base) if iface.base is not None else None
+    names["name"] = name
 
     if printdoccomments:
         if iface.base is not None:
@@ -572,13 +574,13 @@ def write_interface(iface, fd):
     fd.write(struct_tmpl.format(**names))
 
     if iface.attributes.rust_sync:
-        fd.write(sendsync_tmpl.format(name=iface.name))
+        fd.write(sendsync_tmpl.format(name=name))
 
     if iface.base is not None:
         fd.write(
             deref_tmpl.format(
-                name=iface.name,
-                base=iface.base,
+                name=name,
+                base=base,
             )
         )
 
@@ -609,8 +611,8 @@ def write_interface(iface, fd):
 
     fd.write(
         vtable_tmpl.format(
-            name=iface.name,
-            base=base_vtable_tmpl.format(name=iface.base)
+            name=name,
+            base=base_vtable_tmpl.format(name=base)
             if iface.base is not None
             else "",
             entries="\n".join(entries),
@@ -672,7 +674,7 @@ def write_interface(iface, fd):
 
     fd.write(
         wrapper_tmpl.format(
-            name=iface.name,
+            name=name,
             consts="\n".join(consts),
             methods="\n".join(methods),
         )
