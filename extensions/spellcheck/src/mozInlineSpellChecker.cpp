@@ -789,7 +789,8 @@ mozInlineSpellChecker::SetEnableRealTimeSpell(bool aEnabled) {
 
   mPendingInitEditorSpellCheckCallback = new InitEditorSpellCheckCallback(this);
   nsresult rv = mPendingSpellCheck->InitSpellChecker(
-      mEditorBase, false, mPendingInitEditorSpellCheckCallback);
+      static_cast<nsIEditor*>(mEditorBase.get()), false,
+      mPendingInitEditorSpellCheckCallback);
   if (NS_FAILED(rv)) {
     mPendingSpellCheck = nullptr;
     mPendingInitEditorSpellCheckCallback = nullptr;
@@ -2099,7 +2100,7 @@ nsresult mozInlineSpellChecker::CurrentDictionaryUpdated() {
              "UpdateCurrentDictionary call!");
   ChangeNumPendingSpellChecks(-1);
 
-  nsresult rv = SpellCheckRange(nullptr);
+  nsresult rv = SpellCheckRange(static_cast<nsRange*>(nullptr));
   NS_ENSURE_SUCCESS(rv, rv);
 
   return NS_OK;
@@ -2196,4 +2197,10 @@ mozInlineSpellChecker::IgnoreWords(const char16_t** aWordsToIgnore,
     words.AppendElement(nsDependentString(aWordsToIgnore[i]));
   }
   return IgnoreWords(words);
+}
+
+NS_IMETHODIMP
+mozInlineSpellChecker::Init(nsIEditor52* aEditor) {
+  nsCOMPtr<nsIEditor> editor = do_QueryInterface(aEditor);
+  return Init(editor);
 }

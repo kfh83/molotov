@@ -277,6 +277,29 @@ class Image : public imgIContainer {
     *aY = 0;
     return NS_OK;
   }
+
+  // The 52 imgIContainer members the later interface lacks, as adapters to
+  // the later ones (Image.cpp), so every image implements both interfaces.
+  using imgIContainer::Draw;
+  using imgIContainer::GetIntrinsicRatio;
+  using imgIContainer::GetIntrinsicSize;
+  using imgIContainer::RequestDecodeForSize;
+  using imgIContainer::StartDecoding;
+  NS_IMETHOD GetIntrinsicSize(nsSize* aIntrinsicSize) override;
+  NS_IMETHOD GetIntrinsicRatio(nsSize* aIntrinsicRatio) override;
+  NS_IMETHOD_(already_AddRefed<layers::ImageContainer>)
+  GetImageContainer(WindowRenderer* aManager, uint32_t aFlags) override;
+  NS_IMETHOD_(ImgDrawResult)
+  Draw(gfxContext* aContext, const nsIntSize& aSize, const ImageRegion& aRegion,
+       uint32_t aWhichFrame, gfx::SamplingFilter aSamplingFilter,
+       const Maybe<SVGImageContext>& aSVGContext, uint32_t aFlags) override;
+  NS_IMETHOD StartDecoding() override {
+    return StartDecoding(FLAG_NONE, FRAME_CURRENT);
+  }
+  NS_IMETHOD RequestDecodeForSize(const nsIntSize& aSize,
+                                  uint32_t aFlags) override {
+    return RequestDecodeForSize(aSize, aFlags, FRAME_CURRENT);
+  }
 };
 
 class ImageResource : public Image {

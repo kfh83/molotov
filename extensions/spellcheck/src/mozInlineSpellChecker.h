@@ -216,6 +216,7 @@ class mozInlineSpellChecker final : public nsIInlineSpellChecker,
                                          int32_t aStartOffset,
                                          nsIDOMNode* aEndNode,
                                          int32_t aEndOffset) override;
+  NS_IMETHOD Init(nsIEditor52* aEditor) override;
   NS_IMETHOD SpellCheckRange(nsIDOMRange* aSelection) override;
   NS_IMETHOD GetMisspelledWord(nsIDOMNode* aNode, int32_t aOffset,
                                nsIDOMRange** aResult) override;

@@ -5737,7 +5737,7 @@ SurfaceFromElementResult CanvasRenderingContext2D::CachedSurfaceFromElement(
   }
 
   nsCOMPtr<imgIRequest> imgRequest;
-  imageLoader->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imageLoader))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                           getter_AddRefs(imgRequest));
   if (!imgRequest) {
     return res;

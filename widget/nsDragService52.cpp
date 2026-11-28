@@ -18,6 +18,7 @@
 #include "nsISelection.h"
 #include "nsITransferable.h"
 #include "nsPrimitiveHelpers.h"
+#include "nsQueryObject.h"
 #include "nsXULAppAPI.h"
 
 using namespace mozilla;

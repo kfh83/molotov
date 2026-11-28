@@ -41,6 +41,9 @@ class EditorSpellCheck final : public nsIEditorSpellCheck,
 
   NS_DECL_NSIEDITORSPELLCHECK153
 
+  NS_IMETHOD InitSpellChecker(nsIEditor52* aEditor,
+                              bool aEnableSelectionChecking,
+                              nsIEditorSpellCheckCallback* aCallback) override;
   MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD
   GetNextMisspelledWord(char16_t** aNextMisspelledWord) override;
   NS_IMETHOD GetSuggestedWord(char16_t** aSuggestedWord) override;

@@ -1290,7 +1290,7 @@ void nsPresContext::SetImgAnimations(nsIContent* aParent, uint16_t aMode) {
   nsCOMPtr<nsIImageLoadingContent> imgContent(do_QueryInterface(aParent));
   if (imgContent) {
     nsCOMPtr<imgIRequest> imgReq;
-    imgContent->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+    nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imgContent))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                            getter_AddRefs(imgReq));
     SetImgAnimModeOnImgReq(imgReq, aMode);
   }

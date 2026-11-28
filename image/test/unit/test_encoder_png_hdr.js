@@ -16,7 +16,7 @@ const WIDTH = 5;
 const HEIGHT = 4;
 
 function strideForFormat(format) {
-  if (format == Ci.imgIEncoder.INPUT_FORMAT_R10G10B10A2) {
+  if (format == Ci.imgIEncoder153.INPUT_FORMAT_R10G10B10A2) {
     return WIDTH * 4;
   }
   return WIDTH * 8;
@@ -209,7 +209,7 @@ function makeF16TestPixels() {
 function encodeAndVerify(pixels, format, options, expectedColorType) {
   var encoder = Cc[
     "@mozilla.org/image/encoder;2?type=image/png"
-  ].createInstance(Ci.imgIEncoder);
+  ].createInstance(Ci.imgIEncoder153);
 
   encoder.initFromData153(
     pixels,
@@ -233,7 +233,7 @@ function encodeAndVerify(pixels, format, options, expectedColorType) {
 function encodeDecodeVerify(pixels, format) {
   var encoder = Cc[
     "@mozilla.org/image/encoder;2?type=image/png"
-  ].createInstance(Ci.imgIEncoder);
+  ].createInstance(Ci.imgIEncoder153);
 
   encoder.initFromData153(
     pixels,
@@ -260,70 +260,70 @@ function run_test() {
   dump("test R10G10B10A2...\n");
   encodeAndVerify(
     makeR10G10B10A2TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_R10G10B10A2,
+    Ci.imgIEncoder153.INPUT_FORMAT_R10G10B10A2,
     "",
     6
   );
   dump("test U10 RGBA...\n");
   encodeAndVerify(
     makeU10TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_U10,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U10,
     "",
     6
   );
   dump("test U12 RGBA...\n");
   encodeAndVerify(
     makeU12TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_U12,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U12,
     "",
     6
   );
   dump("test U16 RGBA...\n");
   encodeAndVerify(
     makeU16TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_U16,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U16,
     "",
     6
   );
   dump("test F16 RGBA...\n");
   encodeAndVerify(
     makeF16TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_F16,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_F16,
     "",
     6
   );
   dump("test R10G10B10A2 RGB (no transparency)...\n");
   encodeAndVerify(
     makeR10G10B10A2TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_R10G10B10A2,
+    Ci.imgIEncoder153.INPUT_FORMAT_R10G10B10A2,
     "transparency=none",
     2
   );
   dump("test U10 RGB (no transparency)...\n");
   encodeAndVerify(
     makeU10TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_U10,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U10,
     "transparency=none",
     2
   );
   dump("test U12 RGB (no transparency)...\n");
   encodeAndVerify(
     makeU12TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_U12,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U12,
     "transparency=none",
     2
   );
   dump("test U16 RGB (no transparency)...\n");
   encodeAndVerify(
     makeU16TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_U16,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U16,
     "transparency=none",
     2
   );
   dump("test F16 RGB (no transparency)...\n");
   encodeAndVerify(
     makeF16TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_F16,
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_F16,
     "transparency=none",
     2
   );
@@ -334,28 +334,40 @@ function run_test() {
   dump("test R10G10B10A2 roundtrip decode...\n");
   encodeDecodeVerify(
     makeR10G10B10A2TestPixels(),
-    Ci.imgIEncoder.INPUT_FORMAT_R10G10B10A2
+    Ci.imgIEncoder153.INPUT_FORMAT_R10G10B10A2
   );
   dump("test U10 roundtrip decode...\n");
-  encodeDecodeVerify(makeU10TestPixels(), Ci.imgIEncoder.INPUT_FORMAT_RGBA_U10);
+  encodeDecodeVerify(
+    makeU10TestPixels(),
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U10
+  );
   dump("test U12 roundtrip decode...\n");
-  encodeDecodeVerify(makeU12TestPixels(), Ci.imgIEncoder.INPUT_FORMAT_RGBA_U12);
+  encodeDecodeVerify(
+    makeU12TestPixels(),
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U12
+  );
   dump("test U16 roundtrip decode...\n");
-  encodeDecodeVerify(makeU16TestPixels(), Ci.imgIEncoder.INPUT_FORMAT_RGBA_U16);
+  encodeDecodeVerify(
+    makeU16TestPixels(),
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U16
+  );
   dump("test F16 roundtrip decode...\n");
-  encodeDecodeVerify(makeF16TestPixels(), Ci.imgIEncoder.INPUT_FORMAT_RGBA_F16);
+  encodeDecodeVerify(
+    makeF16TestPixels(),
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_F16
+  );
 }
 
 function test_cicp_chunk() {
   dump("test_cicp_chunk\n");
   var encoder = Cc[
     "@mozilla.org/image/encoder;2?type=image/png"
-  ].createInstance(Ci.imgIEncoder);
+  ].createInstance(Ci.imgIEncoder153);
 
   encoder.setColorSpaceInfo(
-    Ci.imgIEncoder.CP_BT2020,
-    Ci.imgIEncoder.TC_SMPTE2084,
-    Ci.imgIEncoder.MC_IDENTITY,
+    Ci.imgIEncoder153.CP_BT2020,
+    Ci.imgIEncoder153.TC_SMPTE2084,
+    Ci.imgIEncoder153.MC_IDENTITY,
     true
   );
 
@@ -365,8 +377,8 @@ function test_cicp_chunk() {
     pixels.length,
     WIDTH,
     HEIGHT,
-    strideForFormat(Ci.imgIEncoder.INPUT_FORMAT_RGBA_U16),
-    Ci.imgIEncoder.INPUT_FORMAT_RGBA_U16,
+    strideForFormat(Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U16),
+    Ci.imgIEncoder153.INPUT_FORMAT_RGBA_U16,
     "",
     null
   );
@@ -401,12 +413,12 @@ function test_setColorSpaceInfo_on_all_encoders() {
   for (var type of types) {
     var encoder = Cc[
       "@mozilla.org/image/encoder;2?type=" + type
-    ].createInstance(Ci.imgIEncoder);
+    ].createInstance(Ci.imgIEncoder153);
     // Should not throw on any encoder.
     encoder.setColorSpaceInfo(
-      Ci.imgIEncoder.CP_BT709,
-      Ci.imgIEncoder.TC_SRGB,
-      Ci.imgIEncoder.MC_IDENTITY,
+      Ci.imgIEncoder153.CP_BT709,
+      Ci.imgIEncoder153.TC_SRGB,
+      Ci.imgIEncoder153.MC_IDENTITY,
       true
     );
   }

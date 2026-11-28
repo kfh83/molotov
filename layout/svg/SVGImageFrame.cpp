@@ -151,7 +151,7 @@ void SVGImageFrame::DidSetComputedStyle(ComputedStyle* aOldStyle) {
   nsCOMPtr<nsIImageLoadingContent> imageLoader =
       do_QueryInterface(GetContent());
   if (imageLoader) {
-    imageLoader->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+    nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imageLoader))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                             getter_AddRefs(currentRequest));
   }
 
@@ -320,7 +320,7 @@ void SVGImageFrame::PaintSVG(gfxContext& aContext, const gfxMatrix& aTransform,
     nsCOMPtr<nsIImageLoadingContent> imageLoader =
         do_QueryInterface(GetContent());
     if (imageLoader) {
-      imageLoader->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+      nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imageLoader))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                               getter_AddRefs(currentRequest));
     }
 
@@ -785,7 +785,7 @@ already_AddRefed<imgIRequest> SVGImageFrame::GetCurrentRequest() const {
   nsCOMPtr<nsIImageLoadingContent> imageLoader =
       do_QueryInterface(GetContent());
   if (imageLoader) {
-    imageLoader->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+    nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imageLoader))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                             getter_AddRefs(request));
   }
   return request.forget();

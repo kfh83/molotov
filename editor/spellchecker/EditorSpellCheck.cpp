@@ -710,6 +710,14 @@ EditorSpellCheck::SetFilterType(uint32_t aFilterType) {
 }
 
 NS_IMETHODIMP
+EditorSpellCheck::InitSpellChecker(nsIEditor52* aEditor,
+                                   bool aEnableSelectionChecking,
+                                   nsIEditorSpellCheckCallback* aCallback) {
+  nsCOMPtr<nsIEditor> editor = do_QueryInterface(aEditor);
+  return InitSpellChecker(editor, aEnableSelectionChecking, aCallback);
+}
+
+NS_IMETHODIMP
 EditorSpellCheck::GetNextMisspelledWord(char16_t** aNextMisspelledWord) {
   nsAutoString word;
   nsresult rv = GetNextMisspelledWord(word);

@@ -5034,7 +5034,7 @@ already_AddRefed<imgIContainer> nsContentUtils::GetImageFromContent(
   NS_ENSURE_TRUE(aContent, nullptr);
 
   nsCOMPtr<imgIRequest> imgRequest;
-  aContent->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(aContent))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                        getter_AddRefs(imgRequest));
   if (!imgRequest) {
     return nullptr;
@@ -5077,7 +5077,7 @@ static bool HasImageRequest(nsIContent& aContent) {
   }
 
   nsCOMPtr<imgIRequest> imgRequest;
-  imageContent->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imageContent))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                            getter_AddRefs(imgRequest));
 
   // XXXbz It may be draggable even if the request resulted in an error.  Why?

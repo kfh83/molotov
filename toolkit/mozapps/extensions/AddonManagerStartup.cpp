@@ -768,7 +768,7 @@ RegistryEntries::Destruct() {
     // When we remove dynamic entries from the registry, we need to rebuild it
     // in order to ensure a consistent state. See comments in Observe().
     RefPtr<nsChromeRegistry> cr = nsChromeRegistry::GetSingleton();
-    return cr->CheckForNewChrome();
+    return static_cast<nsIChromeRegistry153*>(cr.get())->CheckForNewChrome();
   }
   return NS_OK;
 }

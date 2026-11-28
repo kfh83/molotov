@@ -249,7 +249,7 @@ static already_AddRefed<imgIContainer> GetImageContainer(dom::Element* aImage) {
     return nullptr;
   }
 
-  ilc->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(ilc))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                   getter_AddRefs(request));
   if (!request) {
     return nullptr;

@@ -8,6 +8,7 @@
 #include "Cookie.h"
 #include "CookieStorage.h"
 #include "mozIStorageCompletionCallback.h"
+#include "mozIStorageConnection.h"
 #include "mozIStorageStatement.h"
 #include "mozIStorageStatementCallback.h"
 #include "mozilla/Atomics.h"

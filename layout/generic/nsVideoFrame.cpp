@@ -450,7 +450,7 @@ bool nsVideoFrame::ShouldDisplayPoster() const {
   NS_ENSURE_TRUE(imgContent, false);
 
   nsCOMPtr<imgIRequest> request;
-  nsresult res = imgContent->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  nsresult res = nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imgContent))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                                         getter_AddRefs(request));
   if (NS_FAILED(res) || !request) {
     return false;

@@ -698,7 +698,7 @@ nsWindowsShellService::SetDesktopBackground(dom::Element* aElement,
 
   // get the image container
   nsCOMPtr<imgIRequest> request;
-  rv = imageContent->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  rv = nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imageContent))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                                 getter_AddRefs(request));
   if (!request) return rv;
 

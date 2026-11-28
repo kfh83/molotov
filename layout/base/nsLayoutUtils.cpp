@@ -7189,7 +7189,7 @@ SurfaceFromElementResult nsLayoutUtils::SurfaceFromElement(
   nsresult rv;
 
   nsCOMPtr<imgIRequest> imgRequest;
-  rv = aElement->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  rv = nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(aElement))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                             getter_AddRefs(imgRequest));
   if (NS_FAILED(rv)) {
     return result;
