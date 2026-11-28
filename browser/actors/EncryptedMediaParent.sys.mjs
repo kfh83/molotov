@@ -53,7 +53,7 @@ export class EncryptedMediaParent extends JSWindowActorParent {
 
   getMessageWithBrandName(aNotificationId) {
     let msgId = "emeNotifications." + aNotificationId + ".message";
-    return lazy.gNavigatorBundle.formatStringFromName(msgId, [
+    return lazy.gNavigatorBundle.formatStringFromName153(msgId, [
       lazy.gBrandBundle.GetStringFromName("brandShortName"),
     ]);
   }

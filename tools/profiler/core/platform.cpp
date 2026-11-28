@@ -365,7 +365,7 @@ class GeckoJavaSampler
   static void StopProfiler(jni::Object::Param aGeckoResult) {
     auto result = java::GeckoResult::LocalRef(aGeckoResult);
     profiler_pause();
-    nsCOMPtr<nsIProfiler> nsProfiler(
+    nsCOMPtr<nsIProfiler153> nsProfiler(
         do_GetService("@mozilla.org/tools/profiler;1"));
     nsProfiler->GetProfileDataAsGzippedArrayBufferAndroid(0)->Then(
         GetMainThreadSerialEventTarget(), __func__,
@@ -5699,7 +5699,7 @@ static void NotifyObservers(const char* aTopic,
     filtersArray.AppendElement(aFilters[i]);
   }
 
-  nsCOMPtr<nsIProfilerStartParams> params = new nsProfilerStartParams(
+  nsCOMPtr<nsIProfilerStartParams153> params = new nsProfilerStartParams(
       aCapacity.Value(), aDuration, aInterval, aFeatures,
       std::move(filtersArray), aActiveTabID);
 
@@ -5929,7 +5929,7 @@ void profiler_dump_and_stop() {
   // We are probably not the main thread, but check anyway, and dispatch
   // directly.
   if (NS_IsMainThread()) {
-    nsCOMPtr<nsIProfiler> nsProfiler(
+    nsCOMPtr<nsIProfiler153> nsProfiler(
         do_GetService("@mozilla.org/tools/profiler;1"));
     nsProfiler->DumpProfileToFileAsyncNoJs(path.value(), 0)
         ->Then(
@@ -5951,7 +5951,7 @@ void profiler_dump_and_stop() {
     // gathered all the profile data.
     NS_DispatchToMainThread(
         NS_NewRunnableFunction("WriteProfileDataToFile", [=] {
-          nsCOMPtr<nsIProfiler> nsProfiler(
+          nsCOMPtr<nsIProfiler153> nsProfiler(
               do_GetService("@mozilla.org/tools/profiler;1"));
           nsProfiler->DumpProfileToFileAsyncNoJs(path.value(), 0)
               ->Then(

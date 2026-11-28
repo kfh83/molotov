@@ -6,6 +6,7 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "DOM: Events")
 
 XPIDL_SOURCES += [
+    "nsIDOMDataTransfer.idl",
     "nsIDOMDragEvent.idl",
     "nsIDOMEvent.idl",
     "nsIDOMEventListener.idl",

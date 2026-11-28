@@ -79,7 +79,7 @@ async function runProfilerWithFileIO(features, filename) {
   const entries = 10000;
   const interval = 10;
   const threads = [];
-  await Services.profiler.StartProfiler(entries, interval, features, threads);
+  await Services.profiler.StartProfiler153(entries, interval, features, threads);
 
   info("Get the file");
   const file = await IOUtils.getFile(PathUtils.tempDir, filename);

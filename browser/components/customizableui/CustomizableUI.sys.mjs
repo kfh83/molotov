@@ -2761,7 +2761,7 @@ var CustomizableUIInternal = {
     try {
       if (Array.isArray(aFormatArgs) && aFormatArgs.length) {
         return (
-          lazy.gWidgetsBundle.formatStringFromName(name, aFormatArgs) || def
+          lazy.gWidgetsBundle.formatStringFromName153(name, aFormatArgs) || def
         );
       }
       return lazy.gWidgetsBundle.GetStringFromName(name) || def;

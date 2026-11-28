@@ -37,7 +37,7 @@ var DocumentWalker = class {
   #onlyWantElements = true;
   #showAnonymousContent = false;
   #walker = Cc["@mozilla.org/inspector/deep-tree-walker;1"].createInstance(
-    Ci.inIDeepTreeWalker
+    Ci.inIDeepTreeWalker153
   );
 
   constructor(
@@ -55,7 +55,7 @@ var DocumentWalker = class {
     this.#walker.showAnonymousContent = showAnonymousContent;
     this.#walker.showSubDocuments = true;
     this.#walker.showDocumentsAsNodes = true;
-    this.#walker.init(node);
+    this.#walker.init153(node);
 
     this.filter = filter;
     this.#onlyWantElements = onlyWantElements;

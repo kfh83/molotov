@@ -135,7 +135,7 @@ ImageObjectProcessor.prototype.process = function (
 
     // Tell developer about unknown purposes...
     if (unknownPurposes.size) {
-      const warn = domBundle.formatStringFromName(
+      const warn = domBundle.formatStringFromName153(
         "ManifestImageUnsupportedPurposes",
         [aMemberName, index, [...unknownPurposes].join(" ")]
       );
@@ -144,7 +144,7 @@ ImageObjectProcessor.prototype.process = function (
 
     // Tell developer about repeated purposes...
     if (repeatedPurposes.size) {
-      const warn = domBundle.formatStringFromName(
+      const warn = domBundle.formatStringFromName153(
         "ManifestImageRepeatedPurposes",
         [aMemberName, index, [...repeatedPurposes].join(" ")]
       );
@@ -152,7 +152,7 @@ ImageObjectProcessor.prototype.process = function (
     }
 
     if (purposes.size === 0) {
-      const warn = domBundle.formatStringFromName("ManifestImageUnusable", [
+      const warn = domBundle.formatStringFromName153("ManifestImageUnusable", [
         aMemberName,
         index,
       ]);
@@ -200,7 +200,7 @@ ImageObjectProcessor.prototype.process = function (
       try {
         url = new URL(value, aBaseURL).href;
       } catch (e) {
-        const warn = domBundle.formatStringFromName(
+        const warn = domBundle.formatStringFromName153(
           "ManifestImageURLIsInvalid",
           [aMemberName, index, "src", value]
         );

@@ -35,7 +35,7 @@ export class ValueExtractor {
     const type = isArray ? "array" : typeof value;
     if (type !== expectedType) {
       if (type !== "undefined") {
-        const warn = this.domBundle.formatStringFromName(
+        const warn = this.domBundle.formatStringFromName153(
           "ManifestInvalidType",
           [objectName, property, expectedType]
         );
@@ -69,7 +69,7 @@ export class ValueExtractor {
           .toString(16)
           .padStart(2, "0");
     } else if (value) {
-      const warn = this.domBundle.formatStringFromName(
+      const warn = this.domBundle.formatStringFromName153(
         "ManifestInvalidCSSColor",
         [spec.property, value]
       );
@@ -85,7 +85,7 @@ export class ValueExtractor {
       try {
         langTag = Intl.getCanonicalLocales(value)[0];
       } catch (err) {
-        const warn = this.domBundle.formatStringFromName(
+        const warn = this.domBundle.formatStringFromName153(
           "ManifestLangIsInvalid",
           [spec.property, value]
         );

@@ -16,6 +16,8 @@ support-files = ["data/**"]
 
 ["test_bug415367.js"]
 
+["test_chrome_registry_52.js"]
+
 ["test_create_channel_chrome_url.js"]
 
 ["test_crlf.js"]

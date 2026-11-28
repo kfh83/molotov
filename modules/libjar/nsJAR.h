@@ -71,6 +71,7 @@ class nsJAR final : public nsIZipReader {
  protected:
   nsresult LoadEntry(const nsACString& aFilename, nsCString& aBuf);
   int32_t ReadLine(const char** src);
+  nsresult ParseManifest();
 
   // used by nsZipReaderCache for flushing entries; access is locked by
   // nsZipReaderCache's mLock
@@ -86,6 +87,8 @@ class nsJAR final : public nsIZipReader {
   RefPtr<nsZipArchive> mZip MOZ_GUARDED_BY(mLock);
   // if cached, this points to the cache it's contained in
   nsZipReaderCache* mCache MOZ_GUARDED_BY(mLock);
+  bool mParsedManifest MOZ_GUARDED_BY(mLock);
+  uint32_t mTotalItemsInManifest MOZ_GUARDED_BY(mLock);
 };
 
 /**
@@ -147,13 +150,14 @@ class nsJAREnumerator final : public nsStringEnumeratorBase {
 #endif
 
 class nsZipReaderCache : public nsIZipReaderCache,
+                         public nsIZipReaderCache153,
                          public nsIObserver,
                          public nsSupportsWeakReference {
   friend class nsJAR;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIZIPREADERCACHE
+  NS_DECL_NSIZIPREADERCACHE153
   NS_DECL_NSIOBSERVER
 
   nsZipReaderCache();

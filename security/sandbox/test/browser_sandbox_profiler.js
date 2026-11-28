@@ -48,7 +48,7 @@ async function waitForMaybeSandboxProfilerData(
   try {
     await TestUtils.waitForCondition(
       async () => {
-        profile = await Services.profiler.getProfileDataAsync();
+        profile = await Services.profiler.getProfileDataAsync153();
         intercepted = profile.processes
           .flatMap(ps => {
             let sandboxThreads = ps.threads.filter(
@@ -116,7 +116,7 @@ add_task(async () => {
     /* withStacks */ true,
     /* enabled */ true
   );
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });
 
 add_task(async () => {
@@ -127,7 +127,7 @@ add_task(async () => {
     /* withStacks */ false,
     /* enabled */ true
   );
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });
 
 add_task(async () => {
@@ -138,7 +138,7 @@ add_task(async () => {
     /* withStacks */ true,
     /* enabled */ false
   );
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });
 
 add_task(async () => {
@@ -149,5 +149,5 @@ add_task(async () => {
     /* withStacks */ false,
     /* enabled */ false
   );
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });

@@ -227,12 +227,12 @@ StartupRecorder.prototype = {
         return;
       }
 
-      Services.profiler.getProfileDataAsync().then(profileData => {
+      Services.profiler.getProfileDataAsync153().then(profileData => {
         this.data.profile = profileData;
         // There's no equivalent StartProfiler call in this file because the
         // profiler is started using the MOZ_PROFILER_STARTUP environment
         // variable in browser/base/content/test/performance/browser.toml
-        Services.profiler.StopProfiler();
+        Services.profiler.StopProfiler153();
 
         this._resolve();
         this._resolve = null;

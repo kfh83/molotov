@@ -118,12 +118,10 @@ TalosPowersService.prototype = {
    *          The thread names to sample.
    */
   profilerBegin(data) {
-    Services.profiler.StartProfiler(
-      data.entries,
-      data.interval,
-      data.featuresArray,
-      data.threadsArray
-    );
+    Services.profiler.StartProfiler153(data.entries,
+    data.interval,
+    data.featuresArray,
+    data.threadsArray);
   },
 
   /**
@@ -143,12 +141,12 @@ TalosPowersService.prototype = {
     const profilePath = PathUtils.join(profileDir, profileFile);
     return new Promise((resolve, reject) => {
       Services.profiler.Pause();
-      Services.profiler.getProfileDataAsync().then(
+      Services.profiler.getProfileDataAsync153().then(
         profile =>
           IOUtils.writeJSON(profilePath, profile, {
             tmpPath: `${profilePath}.tmp`,
           }).then(() => {
-            Services.profiler.StopProfiler();
+            Services.profiler.StopProfiler153();
             resolve();
             Services.obs.notifyObservers(null, "talos-profile-gathered");
           }),

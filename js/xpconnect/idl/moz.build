@@ -4,10 +4,12 @@
 
 XPIDL_SOURCES += [
     "mozIJSSubScriptLoader.idl",
+    "nsIAddonInterposition.idl",
     "nsIXPCScriptable.idl",
     "xpccomponents.idl",
     "xpcIJSGetFactory.idl",
     "xpcIJSWeakReference.idl",
+    "xpcjsid.idl",
 ]
 
 XPIDL_MODULE = "xpconnect"

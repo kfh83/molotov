@@ -14,7 +14,7 @@ registerCleanupFunction(async () => {
     info(
       "The profiler was found to still be running at the end of the test, which means that some error likely occured. Let's stop it to prevent issues with following tests!"
     );
-    await Services.profiler.StopProfiler();
+    await Services.profiler.StopProfiler153();
   }
 });
 

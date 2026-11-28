@@ -8,7 +8,9 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "DOM: Core & HTML")
 
 XPIDL_SOURCES += [
+    "nsIDOMCharacterData.idl",
     "nsIDOMDocument.idl",
+    "nsIDOMDocumentFragment.idl",
     "nsIDOMElement.idl",
     "nsIDOMNode.idl",
     "nsIDOMNodeList.idl",

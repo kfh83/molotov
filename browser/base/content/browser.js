@@ -765,7 +765,7 @@ var gNavigatorBundle = {
     return gBrowserBundle.GetStringFromName(key);
   },
   getFormattedString(key, array) {
-    return gBrowserBundle.formatStringFromName(key, array);
+    return gBrowserBundle.formatStringFromName153(key, array);
   },
 };
 
@@ -1985,7 +1985,7 @@ var XULBrowserWindow = {
     );
 
     if (url) {
-      url = Services.textToSubURI.unEscapeURIForUI(url);
+      url = Services.textToSubURI.unEscapeURIForUI153(url);
 
       /**
        * Encode bidirectional formatting characters.

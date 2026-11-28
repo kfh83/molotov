@@ -18,6 +18,7 @@
 #include "mozilla/ipc/URIUtils.h"
 #include "nsCOMPtr.h"
 #include "nsIConsoleService.h"
+#include "nsIDOMStyleSheet.h"
 #include "nsISimpleEnumerator.h"
 #include "nsISupportsPrimitives.h"
 #include "nsIURI.h"
@@ -49,7 +50,8 @@ nsStyleSheetService::~nsStyleSheetService() {
   nsLayoutStatics::Release();
 }
 
-NS_IMPL_ISUPPORTS(nsStyleSheetService, nsIStyleSheetService, nsIMemoryReporter)
+NS_IMPL_ISUPPORTS(nsStyleSheetService, nsIStyleSheetService,
+                  nsIStyleSheetService153, nsIMemoryReporter)
 
 static bool SheetHasOriginalURI(StyleSheet* aSheet, nsIURI* aSheetURI) {
   MOZ_ASSERT(aSheetURI);
@@ -191,6 +193,23 @@ nsStyleSheetService::PreloadSheet(nsIURI* aSheetURI, uint32_t aSheetType,
   auto sheet = MakeRefPtr<PreloadedStyleSheet>(aSheetURI, origin);
   MOZ_TRY(sheet->Preload());
   sheet.forget(aSheet);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsStyleSheetService::PreloadSheet(nsIURI* aSheetURI, uint32_t aSheetType,
+                                  nsIDOMStyleSheet** aSheet) {
+  MOZ_ASSERT(aSheet, "Null out param");
+  NS_ENSURE_ARG_POINTER(aSheetURI);
+
+  StyleOrigin origin;
+  MOZ_TRY(GetSheetOrigin(aSheetType, &origin));
+
+  auto preloaded = MakeRefPtr<PreloadedStyleSheet>(aSheetURI, origin);
+  MOZ_TRY(preloaded->Preload());
+  StyleSheet* sheet = MOZ_TRY(preloaded->GetSheet());
+  nsCOMPtr<nsIDOMStyleSheet> domSheet = do_QueryInterface(sheet);
+  domSheet.forget(aSheet);
   return NS_OK;
 }
 

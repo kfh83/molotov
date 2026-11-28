@@ -9,7 +9,7 @@ add_task(async function test() {
     "Test the WebChannel mechanism that it changes the preset to firefox-platform"
   );
   await makeSureProfilerPopupIsDisabled();
-  const supportedFeatures = Services.profiler.GetFeatures();
+  const supportedFeatures = Services.profiler.GetFeatures153();
 
   // This test assumes that the Web Developer preset is set by default, which is
   // not the case on Nightly and custom builds.

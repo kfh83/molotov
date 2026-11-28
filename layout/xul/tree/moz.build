@@ -5,7 +5,11 @@
 with Files("**"):
     BUG_COMPONENT = ("Core", "XUL")
 
+XPCSHELL_TESTS_MANIFESTS += ["test/xpcshell/xpcshell.toml"]
+
 XPIDL_SOURCES += [
+    "nsITreeBoxObject.idl",
+    "nsITreeColumns.idl",
     "nsITreeSelection.idl",
     "nsITreeView.idl",
 ]
@@ -15,6 +19,7 @@ XPIDL_MODULE = "layout_xul_tree"
 EXPORTS += [
     "nsTreeColumns.h",
     "nsTreeUtils.h",
+    "TreeViewAdapters.h",
 ]
 
 UNIFIED_SOURCES += [
@@ -25,6 +30,7 @@ UNIFIED_SOURCES += [
     "nsTreeSelection.cpp",
     "nsTreeStyleCache.cpp",
     "nsTreeUtils.cpp",
+    "TreeViewAdapters.cpp",
 ]
 
 include("/ipc/chromium/chromium-config.mozbuild")

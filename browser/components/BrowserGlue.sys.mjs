@@ -458,7 +458,7 @@ BrowserGlue.prototype = {
     // prompt the user to confirm
     let productName = lazy.gBrandBundle.GetStringFromName("brandShortName");
     let strings = lazy.gBrowserBundle;
-    let promptTitle = strings.formatStringFromName(
+    let promptTitle = strings.formatStringFromName153(
       "troubleshootModeRestartPromptTitle",
       [productName]
     );
@@ -532,11 +532,11 @@ BrowserGlue.prototype = {
 
     let message;
     if (reason == "unused") {
-      message = resetBundle.formatStringFromName("resetUnusedProfile.message", [
+      message = resetBundle.formatStringFromName153("resetUnusedProfile.message", [
         productName,
       ]);
     } else if (reason == "uninstall") {
-      message = resetBundle.formatStringFromName("resetUninstalled.message", [
+      message = resetBundle.formatStringFromName153("resetUninstalled.message", [
         productName,
       ]);
     } else {
@@ -546,7 +546,7 @@ BrowserGlue.prototype = {
     }
     let buttons = [
       {
-        label: resetBundle.formatStringFromName(
+        label: resetBundle.formatStringFromName153(
           "refreshProfile.resetButton.label",
           [productName]
         ),

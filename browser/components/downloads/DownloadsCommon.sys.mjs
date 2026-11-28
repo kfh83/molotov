@@ -173,7 +173,7 @@ export var DownloadsCommon = {
       if (stringName in kDownloadsStringsRequiringFormatting) {
         strings[stringName] = function () {
           // Convert "arguments" to a real array before calling into XPCOM.
-          return sb.formatStringFromName(stringName, Array.from(arguments));
+          return sb.formatStringFromName153(stringName, Array.from(arguments));
         };
       } else {
         strings[stringName] = string.value;

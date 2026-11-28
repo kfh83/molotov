@@ -9,6 +9,7 @@
 
 #include "mozilla/dom/CharacterData.h"
 
+#include "nsIDOMCharacterData.h"
 #include "mozAutoDocUpdate.h"
 #include "mozilla/AsyncEventDispatcher.h"
 #include "mozilla/Sprintf.h"
@@ -96,6 +97,10 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_END
 
 NS_INTERFACE_MAP_BEGIN(CharacterData)
   NS_INTERFACE_MAP_ENTRIES_CYCLE_COLLECTION(CharacterData)
+  if (aIID.Equals(NS_GET_IID(nsIDOMCharacterData)) &&
+      NodeType() != DOCUMENT_TYPE_NODE)
+    foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+  else
 NS_INTERFACE_MAP_END_INHERITING(nsIContent)
 
 void CharacterData::GetNodeValueInternal(nsAString& aNodeValue) {

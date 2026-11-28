@@ -6,13 +6,22 @@
 #include "nsIScriptableUConv.h"
 #include "nsScriptableUConv.h"
 #include "nsComponentManagerUtils.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIInputStream.h"
+#include "nsStringStream.h"
 
 #include <tuple>
 
 using namespace mozilla;
 
 /* Implementation file */
-NS_IMPL_ISUPPORTS(nsScriptableUnicodeConverter, nsIScriptableUnicodeConverter)
+// Script sees both declarations; the members both declare with one JS name
+// are identical.
+NS_IMPL_CLASSINFO(nsScriptableUnicodeConverter, nullptr, 0,
+                  NS_ISCRIPTABLEUNICODECONVERTER_CID)
+NS_IMPL_ISUPPORTS_CI(nsScriptableUnicodeConverter,
+                     nsIScriptableUnicodeConverter,
+                     nsIScriptableUnicodeConverter153)
 
 nsScriptableUnicodeConverter::nsScriptableUnicodeConverter()
     : mIsInternal(false) {}
@@ -158,7 +167,68 @@ nsScriptableUnicodeConverter::GetCharset(nsACString& aCharset) {
 
 NS_IMETHODIMP
 nsScriptableUnicodeConverter::SetCharset(const nsACString& aCharset) {
+  mCharset = aCharset;
   return InitConverter(aCharset);
+}
+
+NS_IMETHODIMP
+nsScriptableUnicodeConverter::ConvertFromByteArray(const uint8_t* aData,
+                                                   uint32_t aCount,
+                                                   nsAString& _retval) {
+  return ConvertToUnicode(
+      nsDependentCSubstring(reinterpret_cast<const char*>(aData), aCount),
+      _retval);
+}
+
+NS_IMETHODIMP
+nsScriptableUnicodeConverter::ConvertToByteArray(const nsAString& aString,
+                                                 uint32_t* aLen,
+                                                 uint8_t** _aData) {
+  nsAutoCString str;
+  nsresult rv = ConvertFromUnicode(aString, str);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsAutoCString finish;
+  rv = Finish(finish);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  str.Append(finish);
+
+  *_aData = static_cast<uint8_t*>(moz_xmalloc(str.Length()));
+  memcpy(*_aData, str.get(), str.Length());
+  *aLen = str.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsScriptableUnicodeConverter::ConvertToInputStream(const nsAString& aString,
+                                                   nsIInputStream** _retval) {
+  nsAutoCString str;
+  nsresult rv = ConvertFromUnicode(aString, str);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsAutoCString finish;
+  rv = Finish(finish);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  str.Append(finish);
+  return NS_NewCStringInputStream(_retval, std::move(str));
+}
+
+NS_IMETHODIMP
+nsScriptableUnicodeConverter::GetCharset(char** aCharset) {
+  *aCharset = ToNewCString(mCharset);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsScriptableUnicodeConverter::SetCharset(const char* aCharset) {
+  NS_ENSURE_ARG_POINTER(aCharset);
+  return SetCharset(nsDependentCString(aCharset));
 }
 
 NS_IMETHODIMP

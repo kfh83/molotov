@@ -394,6 +394,8 @@ head = "head_ongc.js"
 
 ["test_subScriptLoader.js"]
 
+["test_subscriptloader_52.js"]
+
 ["test_symbols_as_weak_keys.js"]
 skip-if = [
   "!nightly_build",
@@ -447,6 +449,8 @@ head = "head_watchdog.js"
 ["test_wrapped_js_enumerator.js"]
 
 ["test_xpcomutils.js"]
+
+["test_xpccomponents_52.js"]
 
 ["test_xpcwn_instanceof.js"]
 

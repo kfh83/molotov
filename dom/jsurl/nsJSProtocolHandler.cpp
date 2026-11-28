@@ -1267,7 +1267,7 @@ NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsJSProtocolHandler)
   aUTF8Spec.Truncate();
 
   nsAutoString uStr;
-  nsresult rv = nsTextToSubURI::UnEscapeNonAsciiURI(
+  nsresult rv = nsTextToSubURI::UnEscapeNonAsciiURIStatic(
       nsDependentCString(aCharset), aSpec, uStr);
   NS_ENSURE_SUCCESS(rv, rv);
 

@@ -74,7 +74,9 @@ nsresult nsJARInputStream::InitFile(nsZipHandle* aFd, const uint8_t* aData,
   return NS_OK;
 }
 
-nsresult nsJARInputStream::InitDirectory(nsJAR* aJar, const char* aDir) {
+nsresult nsJARInputStream::InitDirectory(nsJAR* aJar,
+                                         const nsACString& aJarDirSpec,
+                                         const char* aDir) {
   MOZ_ASSERT(aJar, "Argument may not be null");
   MOZ_ASSERT(aDir, "Argument may not be null");
 
@@ -137,6 +139,11 @@ nsresult nsJARInputStream::InitDirectory(nsJAR* aJar, const char* aDir) {
   // Sort it
   mArray.Sort();
 
+  if (!aJarDirSpec.IsVoid()) {
+    mBuffer.AssignLiteral("300: ");
+    mBuffer.Append(aJarDirSpec);
+    mBuffer.Append('\n');
+  }
   mBuffer.AppendLiteral(
       "200: filename content-length last-modified file-type\n");
 

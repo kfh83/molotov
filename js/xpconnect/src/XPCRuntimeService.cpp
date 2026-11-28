@@ -17,9 +17,19 @@
 
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(SystemGlobal, nsIXPCScriptable, nsIGlobalObject, nsIClassInfo,
-                  nsIClassInfo153, nsIScriptObjectPrincipal,
-                  nsISupportsWeakReference)
+NS_IMPL_ADDREF(SystemGlobal)
+NS_IMPL_RELEASE(SystemGlobal)
+
+NS_INTERFACE_MAP_BEGIN(SystemGlobal)
+  NS_INTERFACE_MAP_ENTRY(nsIXPCScriptable)
+  NS_INTERFACE_MAP_ENTRY_XPCSCRIPTABLE52
+  NS_INTERFACE_MAP_ENTRY(nsIGlobalObject)
+  NS_INTERFACE_MAP_ENTRY(nsIClassInfo)
+  NS_INTERFACE_MAP_ENTRY(nsIClassInfo153)
+  NS_INTERFACE_MAP_ENTRY(nsIScriptObjectPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIXPCScriptable)
+NS_INTERFACE_MAP_END
 
 SystemGlobal::SystemGlobal()
     : mAgentClusterId(nsID::GenerateUUID()),

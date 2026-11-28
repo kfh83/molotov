@@ -3,6 +3,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 function run_test() {
-  var profilerFeatures = Services.profiler.GetFeatures();
+  var profilerFeatures = Services.profiler.GetFeatures153();
   Assert.notEqual(profilerFeatures, null);
 }

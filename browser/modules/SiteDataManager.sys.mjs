@@ -601,7 +601,7 @@ export var SiteDataManager = {
     let title = lazy.gStringBundle.GetStringFromName(
       "clearSiteDataPromptTitle"
     );
-    let text = lazy.gStringBundle.formatStringFromName(
+    let text = lazy.gStringBundle.formatStringFromName153(
       "clearSiteDataPromptText",
       [brandName]
     );

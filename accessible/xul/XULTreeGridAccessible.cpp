@@ -137,7 +137,7 @@ bool XULTreeGridAccessible::IsColSelected(uint32_t aColIdx) {
 bool XULTreeGridAccessible::IsRowSelected(uint32_t aRowIdx) {
   if (!mTreeView) return false;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   nsresult rv = mTreeView->GetSelection(getter_AddRefs(selection));
   NS_ENSURE_SUCCESS(rv, false);
 
@@ -215,7 +215,7 @@ XULTreeGridAccessible::CreateTreeItemAccessible(int32_t aRow) const {
 
 XULTreeGridRowAccessible::XULTreeGridRowAccessible(
     nsIContent* aContent, DocAccessible* aDoc, LocalAccessible* aTreeAcc,
-    dom::XULTreeElement* aTree, nsITreeView* aTreeView, int32_t aRow)
+    dom::XULTreeElement* aTree, nsITreeView153* aTreeView, int32_t aRow)
     : XULTreeItemAccessibleBase(aContent, aDoc, aTreeAcc, aTree, aTreeView,
                                 aRow),
       mAccessibleCache(kDefaultTreeCacheLength) {
@@ -352,7 +352,7 @@ void XULTreeGridRowAccessible::RowInvalidated(int32_t aStartColIdx,
 XULTreeGridCellAccessible::XULTreeGridCellAccessible(
     nsIContent* aContent, DocAccessible* aDoc,
     XULTreeGridRowAccessible* aRowAcc, dom::XULTreeElement* aTree,
-    nsITreeView* aTreeView, int32_t aRow, nsTreeColumn* aColumn)
+    nsITreeView153* aTreeView, int32_t aRow, nsTreeColumn* aColumn)
     : LeafAccessible(aContent, aDoc),
       mTree(aTree),
       mTreeView(aTreeView),
@@ -508,7 +508,7 @@ void XULTreeGridCellAccessible::ColHeaderCells(
 }
 
 bool XULTreeGridCellAccessible::Selected() {
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   nsresult rv = mTreeView->GetSelection(getter_AddRefs(selection));
   NS_ENSURE_SUCCESS(rv, false);
 
@@ -547,7 +547,7 @@ uint64_t XULTreeGridCellAccessible::NativeState() const {
   uint64_t states =
       states::SELECTABLE;  // keep in sync with NativeInteractiveState
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     bool isSelected = false;

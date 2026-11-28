@@ -82,7 +82,7 @@ function findDuplicates(loginList) {
 
 function getLocalizedString(key, ...formatArgs) {
   if (formatArgs.length) {
-    return lazy.passwordMgrBundle.formatStringFromName(key, formatArgs);
+    return lazy.passwordMgrBundle.formatStringFromName153(key, formatArgs);
   }
   return lazy.passwordMgrBundle.GetStringFromName(key);
 }

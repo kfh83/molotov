@@ -77,7 +77,7 @@ export async function getProfileDataAsGzippedArrayBufferThenStop() {
   } finally {
     // We're purposefully not using `await`, to minimize the time the user has
     // to wait until the result is returned.
-    Services.profiler.StopProfiler();
+    Services.profiler.StopProfiler153();
   }
 }
 

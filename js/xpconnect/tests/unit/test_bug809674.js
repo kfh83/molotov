@@ -4,9 +4,9 @@
 
 
 var Bug809674 = {
-  QueryInterface: ChromeUtils.generateQI(["nsIXPCTestBug809674"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIXPCTestBug809674153"]),
 
-  /* nsIXPCTestBug809674 */
+  /* nsIXPCTestBug809674153 */
   methodWithOptionalArgc() {},
 
   addArgs(x, y) {
@@ -35,7 +35,7 @@ var Bug809674 = {
 
 function run_test() {
   // XPConnect wrap the object
-  var o = xpcWrap(Bug809674, Ci.nsIXPCTestBug809674);
+  var o = xpcWrap(Bug809674, Ci.nsIXPCTestBug809674153);
 
   // Methods marked [implicit_jscontext].
 

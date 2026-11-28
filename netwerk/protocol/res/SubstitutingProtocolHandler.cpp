@@ -402,6 +402,7 @@ NS_INTERFACE_MAP_BEGIN(SubstitutingJARURI)
   NS_INTERFACE_MAP_ENTRY(nsIURIWithQuery)
   NS_INTERFACE_MAP_ENTRY(nsIURI153)
   NS_INTERFACE_MAP_ENTRY(nsIURL153)
+  NS_INTERFACE_MAP_ENTRY(nsIJARURI153)
   NS_INTERFACE_MAP_ENTRY(nsIStandardURL)
   // nsIStandardURL153 only declares constants; nsIStandardURL serves it.
   if (aIID.Equals(NS_GET_IID(nsIStandardURL153))) {
@@ -420,8 +421,9 @@ NS_INTERFACE_MAP_END
 
 NS_IMPL_CI_INTERFACE_GETTER(SubstitutingJARURI, nsIURI, nsIURIWithQuery,
                             nsIJARURI, nsIURL, nsIStandardURL, nsIMutable,
-                            nsIURI153, nsIURL153, nsISerializable,
-                            nsIIPCSerializableURI, nsIURIWithSizeOf)
+                            nsIURI153, nsIURL153, nsIJARURI153,
+                            nsISerializable, nsIIPCSerializableURI,
+                            nsIURIWithSizeOf)
 
 NS_IMPL_NSIURIMUTATOR_ISUPPORTS(SubstitutingJARURI::Mutator, nsIURISetters,
                                 nsIURIMutator, nsISerializable)

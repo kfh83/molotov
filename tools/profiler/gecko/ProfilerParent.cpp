@@ -878,7 +878,7 @@ static RefPtr<GenericPromise> SendAndConvertPromise(
 
 /* static */
 RefPtr<GenericPromise> ProfilerParent::ProfilerStarted(
-    nsIProfilerStartParams* aParams) {
+    nsIProfilerStartParams153* aParams) {
   if (!NS_IsMainThread()) {
     return GenericPromise::CreateAndResolve(/* unused */ true, __func__);
   }

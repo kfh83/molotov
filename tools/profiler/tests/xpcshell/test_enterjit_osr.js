@@ -8,7 +8,7 @@ add_task(async function test() {
   Assert.ok(!Services.profiler.IsActive());
 
   const ms = 5;
-  await Services.profiler.StartProfiler(10000, ms, ["js"]);
+  await Services.profiler.StartProfiler153(10000, ms, ["js"]);
 
   function has_arbitrary_name_in_stack() {
     // A frame for |arbitrary_name| has been pushed.  Do a sequence of
@@ -48,5 +48,5 @@ add_task(async function test() {
     has_arbitrary_name_in_stack(),
     "A JS frame was found before the test timeout."
   );
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });

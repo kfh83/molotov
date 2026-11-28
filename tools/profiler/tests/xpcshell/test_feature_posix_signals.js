@@ -14,7 +14,7 @@ async function cleanupAfterTest() {
   await IOUtils.remove(profile, { ignoreAbsent: true });
 
   // Make sure the profiler is fully stopped, even if the test failed
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 }
 
 add_task(async () => {
@@ -46,7 +46,7 @@ add_task(async () => {
   info("Waiting a periodic sampling completed");
 
   // Stop the profiler
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
   Assert.ok(
     !Services.profiler.IsActive(),
     "The profiler should now be inactive."
@@ -68,7 +68,7 @@ add_task(async () => {
   const features = [];
 
   // Start the profiler, and ensure that it's active
-  await Services.profiler.StartProfiler(entries, interval, threads, features);
+  await Services.profiler.StartProfiler153(entries, interval, threads, features);
   Assert.ok(Services.profiler.IsActive(), "The profiler should now be active.");
 
   // Get the process ID
@@ -111,7 +111,7 @@ add_task(async () => {
   let profile = await getFullProfilePath(pid);
 
   // Start the profiler, and ensure that it's active
-  await Services.profiler.StartProfiler(entries, interval, threads, features);
+  await Services.profiler.StartProfiler153(entries, interval, threads, features);
   Assert.ok(Services.profiler.IsActive(), "The profiler should now be active.");
 
   // Set up an observer to watch for the profiler stopping

@@ -31,7 +31,7 @@ class ProfilerTracingListener {
     let profile;
     try {
       // Attempt to pull out the data.
-      profile = await Services.profiler.getProfileDataAsync();
+      profile = await Services.profiler.getProfileDataAsync153();
 
       if (Object.keys(profile).length === 0) {
         console.error(
@@ -46,7 +46,7 @@ class ProfilerTracingListener {
       console.error(`There was an error fetching a profile`, e);
     }
 
-    Services.profiler.StopProfiler();
+    Services.profiler.StopProfiler153();
 
     return profile;
   }
@@ -65,16 +65,14 @@ class ProfilerTracingListener {
     if (!enabled) {
       this.traceActor.stopTracing();
     } else {
-      Services.profiler.StartProfiler(
-        // Note that this is the same default as profiler ones defined in:
-        // devtools/client/performance-new/shared/background.sys.mjs
-        128 * 1024 * 1024,
-        1,
-        ["screenshots", "tracing"],
-        ["GeckoMain", "DOM Worker"],
-        this.targetActor.sessionContext.browserId,
-        0
-      );
+      Services.profiler.StartProfiler153(// Note that this is the same default as profiler ones defined in:
+      // devtools/client/performance-new/shared/background.sys.mjs
+      128 * 1024 * 1024,
+      1,
+      ["screenshots", "tracing"],
+      ["GeckoMain", "DOM Worker"],
+      this.targetActor.sessionContext.browserId,
+      0);
     }
     return false;
   }

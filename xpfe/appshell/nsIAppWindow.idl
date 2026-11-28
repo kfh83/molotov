@@ -29,7 +29,7 @@ webidl BrowsingContext;
 
 native LiveResizeListenerArray(nsTArray<RefPtr<mozilla::LiveResizeListener>>);
 
-[builtinclass, scriptable, uuid(d6d7a014-e28d-4c9d-8727-1cf6d870619b)]
+[builtinclass, scriptable, uuid(b374fe6b-7ca9-4b8d-b220-73cba65eaa3a)]
 interface nsIAppWindow : nsISupports
 {
   /**

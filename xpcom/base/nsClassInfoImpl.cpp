@@ -3,6 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsIClassInfoImpl.h"
+#include "nsCOMPtr.h"
+#include "nsIXPCScriptable.h"
 #include "nsReadableUtils.h"
 #include "nsString.h"
 
@@ -46,6 +48,18 @@ nsresult NS_ClassInfo52GetClassDescription(nsIClassInfo153* aInfo,
   nsAutoCString description;
   nsresult rv = aInfo->GetClassDescription(description);
   return ClassInfoStringTo52(rv, description, aClassDescription);
+}
+
+nsresult NS_ClassInfo52GetScriptableHelper(nsIClassInfo153* aInfo,
+                                           nsIXPCScriptable52** aHelper) {
+  *aHelper = nullptr;
+  nsCOMPtr<nsIXPCScriptable> helper;
+  nsresult rv = aInfo->GetScriptableHelper(getter_AddRefs(helper));
+  if (NS_FAILED(rv) || !helper) {
+    return rv;
+  }
+  NS_ADDREF(*aHelper = NS_NewXPCScriptable52TearOff(helper));
+  return NS_OK;
 }
 
 NS_IMETHODIMP_(MozExternalRefCountType)

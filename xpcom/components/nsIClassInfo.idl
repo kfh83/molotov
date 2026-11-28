@@ -6,6 +6,7 @@
 #include "nsISupports.idl"
 
 interface nsIXPCScriptable;
+interface nsIXPCScriptable153;
 
 /**
  * Provides information about a specific implementation class.  If you want
@@ -103,7 +104,7 @@ interface nsIClassInfo153 : nsISupports
      * Return an object to assist XPConnect in supplying JavaScript-specific
      * behavior to callers of the instance object, or null if not needed.
      */
-    [noscript] nsIXPCScriptable getScriptableHelper();
+    [noscript] nsIXPCScriptable153 getScriptableHelper();
 
     /**
      * A contract ID through which an instance of this class can be created

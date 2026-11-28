@@ -576,8 +576,13 @@ nsIXPCScriptable* XPCWrappedNative::GatherProtoScriptable(
     nsIClassInfo* classInfo) {
   MOZ_ASSERT(classInfo, "bad param");
 
+  nsCOMPtr<nsIClassInfo153> classInfo153 = do_QueryInterface(classInfo);
+  if (!classInfo153) {
+    return nullptr;
+  }
+
   nsCOMPtr<nsIXPCScriptable> helper;
-  nsresult rv = classInfo->GetScriptableHelper(getter_AddRefs(helper));
+  nsresult rv = classInfo153->GetScriptableHelper(getter_AddRefs(helper));
   if (NS_SUCCEEDED(rv) && helper) {
     return helper;
   }

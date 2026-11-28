@@ -64,14 +64,14 @@ function ensureProfilerInitialized() {
 }
 
 function stopProfiler() {
-  Services.profiler.StopProfiler();
+  Services.profiler.StopProfiler153();
 }
 
 function startProfiler() {
   // Starting and stopping the profiler with the "stackwalk" flag will cause the
   // profiler's stackwalking features to be synchronously initialized. This
   // should prevent us from not initializing BHR quickly enough.
-  Services.profiler.StartProfiler(1000, 10, ["stackwalk"]);
+  Services.profiler.StartProfiler153(1000, 10, ["stackwalk"]);
 }
 
 /**

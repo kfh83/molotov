@@ -75,7 +75,7 @@ class XULTreeGridRowAccessible final : public XULTreeItemAccessibleBase {
 
   XULTreeGridRowAccessible(nsIContent* aContent, DocAccessible* aDoc,
                            LocalAccessible* aParent, dom::XULTreeElement* aTree,
-                           nsITreeView* aTreeView, int32_t aRow);
+                           nsITreeView153* aTreeView, int32_t aRow);
 
   // nsISupports and cycle collection
   NS_DECL_ISUPPORTS_INHERITED
@@ -116,8 +116,9 @@ class XULTreeGridCellAccessible : public LeafAccessible,
  public:
   XULTreeGridCellAccessible(nsIContent* aContent, DocAccessible* aDoc,
                             XULTreeGridRowAccessible* aRowAcc,
-                            dom::XULTreeElement* aTree, nsITreeView* aTreeView,
-                            int32_t aRow, nsTreeColumn* aColumn);
+                            dom::XULTreeElement* aTree,
+                            nsITreeView153* aTreeView, int32_t aRow,
+                            nsTreeColumn* aColumn);
 
   // nsISupports
   NS_DECL_ISUPPORTS_INHERITED
@@ -177,7 +178,7 @@ class XULTreeGridCellAccessible : public LeafAccessible,
   enum { eAction_Click = 0 };
 
   RefPtr<dom::XULTreeElement> mTree;
-  nsITreeView* mTreeView;
+  nsITreeView153* mTreeView;
 
   int32_t mRow;
   RefPtr<nsTreeColumn> mColumn;

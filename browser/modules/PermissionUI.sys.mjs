@@ -923,13 +923,13 @@ class GeolocationPermissionPrompt extends PermissionPromptForRequest {
     }
 
     if (this.request.isRequestDelegatedToUnsafeThirdParty) {
-      return lazy.gBrowserBundle.formatStringFromName(
+      return lazy.gBrowserBundle.formatStringFromName153(
         "geolocation.shareWithSiteUnsafeDelegation2",
         ["<>", "{}"]
       );
     }
 
-    return lazy.gBrowserBundle.formatStringFromName(
+    return lazy.gBrowserBundle.formatStringFromName153(
       "geolocation.shareWithSite4",
       ["<>"]
     );
@@ -939,14 +939,14 @@ class GeolocationPermissionPrompt extends PermissionPromptForRequest {
     let productName = lazy.gBrandBundle.GetStringFromName("brandShortName");
 
     if (this.systemPermissionMsg == "sysdlg") {
-      return lazy.gBrowserBundle.formatStringFromName(
+      return lazy.gBrowserBundle.formatStringFromName153(
         "geolocation.systemWillRequestPermission",
         [productName]
       );
     }
 
     if (this.systemPermissionMsg == "syssetting") {
-      return lazy.gBrowserBundle.formatStringFromName(
+      return lazy.gBrowserBundle.formatStringFromName153(
         "geolocation.needsSystemSetting",
         [productName]
       );
@@ -1071,7 +1071,7 @@ class XRPermissionPrompt extends PermissionPromptForRequest {
       return lazy.gBrowserBundle.GetStringFromName("xr.shareWithFile4");
     }
 
-    return lazy.gBrowserBundle.formatStringFromName("xr.shareWithSite4", [
+    return lazy.gBrowserBundle.formatStringFromName153("xr.shareWithSite4", [
       "<>",
     ]);
   }
@@ -1256,7 +1256,7 @@ class LoopbackNetworkPermissionPrompt extends LNAPermissionPromptBase {
   }
 
   get message() {
-    return lazy.gBrowserBundle.formatStringFromName(
+    return lazy.gBrowserBundle.formatStringFromName153(
       "localhost.allowWithSite2",
       ["<>"]
     );
@@ -1340,7 +1340,7 @@ class DesktopNotificationPermissionPrompt extends PermissionPromptForRequest {
   }
 
   get message() {
-    return lazy.gBrowserBundle.formatStringFromName(
+    return lazy.gBrowserBundle.formatStringFromName153(
       "webNotifications.receiveFromSite3",
       ["<>"]
     );
@@ -1571,7 +1571,7 @@ class LocalNetworkPermissionPrompt extends LNAPermissionPromptBase {
   }
 
   get message() {
-    return lazy.gBrowserBundle.formatStringFromName(
+    return lazy.gBrowserBundle.formatStringFromName153(
       "localNetwork.allowWithSite2",
       ["<>"]
     );
@@ -1651,7 +1651,7 @@ class PersistentStoragePermissionPrompt extends PermissionPromptForRequest {
   }
 
   get message() {
-    return lazy.gBrowserBundle.formatStringFromName(
+    return lazy.gBrowserBundle.formatStringFromName153(
       "persistentStorage.allowWithSite2",
       ["<>"]
     );
@@ -1751,12 +1751,12 @@ class MIDIPermissionPrompt extends SitePermsAddonInstallRequest {
         message = lazy.gBrowserBundle.GetStringFromName("midi.shareWithFile");
       }
     } else if (this.isSysexPerm) {
-      message = lazy.gBrowserBundle.formatStringFromName(
+      message = lazy.gBrowserBundle.formatStringFromName153(
         "midi.shareSysexWithSite",
         ["<>"]
       );
     } else {
-      message = lazy.gBrowserBundle.formatStringFromName("midi.shareWithSite", [
+      message = lazy.gBrowserBundle.formatStringFromName153("midi.shareWithSite", [
         "<>",
       ]);
     }
@@ -2040,7 +2040,7 @@ class SerialPermissionPrompt extends SitePermsAddonInstallRequest {
     if (this.principal.schemeIs("file")) {
       message = lazy.gBrowserBundle.GetStringFromName("serial.shareWithFile");
     } else {
-      message = lazy.gBrowserBundle.formatStringFromName(
+      message = lazy.gBrowserBundle.formatStringFromName153(
         "serial.shareWithSite",
         ["<>"]
       );
@@ -2123,7 +2123,7 @@ class StorageAccessPermissionPrompt extends PermissionPromptForRequest {
       Services.urlFormatter.formatURLPref("app.support.baseURL") +
       "third-party-cookies";
     let hostPort = this.prettifyHostPort(this.principal.hostPort);
-    let hintText = lazy.gBrowserBundle.formatStringFromName(
+    let hintText = lazy.gBrowserBundle.formatStringFromName153(
       "storageAccess1.hintText",
       [hostPort]
     );
@@ -2150,7 +2150,7 @@ class StorageAccessPermissionPrompt extends PermissionPromptForRequest {
       embeddingHost = this.siteOption.split("://").at(-1);
     }
 
-    return lazy.gBrowserBundle.formatStringFromName("storageAccess4.message", [
+    return lazy.gBrowserBundle.formatStringFromName153("storageAccess4.message", [
       this.prettifyHostPort(this.principal.hostPort),
       this.prettifyHostPort(embeddingHost),
     ]);

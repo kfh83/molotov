@@ -230,7 +230,7 @@ class UpdateState extends MozLitElement {
         let bundle = Services.strings.createBundle(
           "chrome://browser/locale/browser.properties"
         );
-        let buttonLabel = bundle.formatStringFromName(
+        let buttonLabel = bundle.formatStringFromName153(
           "update.downloadAndInstallButton.label",
           [this.updateVersion]
         );

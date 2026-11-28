@@ -23,7 +23,7 @@ add_task(async function () {
 
   // Stop the profiler manually through the Gecko Profiler interface.
   const profilerStopped = once(front, "profiler-stopped");
-  geckoProfiler.StopProfiler();
+  geckoProfiler.StopProfiler153();
   await profilerStopped;
   is(
     await front.isActive(),

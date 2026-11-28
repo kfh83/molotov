@@ -34,6 +34,8 @@ support-files = [
   "data/testPrefLocked.js", "data/testPrefLockedUser.js",
 ]
 
+["test_nsIPrefBranch_52.js"]
+
 ["test_nsPrefOverrideMap.js"]
 
 ["test_parsePrefs.js"]

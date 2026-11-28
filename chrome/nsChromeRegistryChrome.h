@@ -31,6 +31,9 @@ class nsChromeRegistryChrome : public nsChromeRegistry {
                                   nsIUTF8StringEnumerator** aResult) override;
   NS_IMETHOD IsLocaleRTL(const nsACString& package, bool* aResult) override;
   nsresult GetSelectedLocale(const nsACString& aPackage, nsACString& aLocale);
+  NS_IMETHOD CheckForOSAccessibility() override;
+  NS_IMETHOD GetSelectedLocale(const nsACString& aPackage, bool aAsBCP47,
+                               nsACString& aLocale) override;
   NS_IMETHOD Observe(nsISupports* aSubject, const char* aTopic,
                      const char16_t* someData) override;
 

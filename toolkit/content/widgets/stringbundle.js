@@ -52,7 +52,7 @@
 
     getFormattedString(aStringKey, aStringsArray) {
       try {
-        return this.stringBundle.formatStringFromName(
+        return this.stringBundle.formatStringFromName153(
           aStringKey,
           aStringsArray
         );

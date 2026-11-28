@@ -24,20 +24,29 @@ class LoadSubScriptOptions;
 
 class nsIIOService;
 
-class mozJSSubScriptLoader : public mozIJSSubScriptLoader {
+class mozJSSubScriptLoader : public mozIJSSubScriptLoader,
+                             public mozIJSSubScriptLoader153 {
  public:
   mozJSSubScriptLoader();
 
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
-  NS_DECL_MOZIJSSUBSCRIPTLOADER
+  NS_DECL_MOZIJSSUBSCRIPTLOADER153
+
+  // The 52 members: loadSubScript with a charset, and precompileScript.
+  NS_IMETHOD LoadSubScript(const nsAString& url, JS::HandleValue obj,
+                           const nsAString& charset, JSContext* cx,
+                           JS::MutableHandleValue _retval) override;
+  NS_IMETHOD PrecompileScript(nsIURI* uri, nsIPrincipal52* principal,
+                              nsIObserver* observer) override;
 
  private:
   virtual ~mozJSSubScriptLoader();
 
   bool ReadStencil(JS::Stencil** stencilOut, nsIURI* uri, JSContext* cx,
                    const JS::ReadOnlyCompileOptions& options,
-                   nsIIOService* serv, bool useCompilationScope);
+                   nsIIOService* serv, bool useCompilationScope,
+                   const nsAString& charset, bool* decodedAsUTF8);
 
   nsresult ReadScriptAsync(nsIURI* uri, JS::HandleObject targetObj,
                            JS::HandleObject loadScope, nsIIOService* serv,

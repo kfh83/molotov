@@ -2,14 +2,12 @@
 
 (function () {
   async function startProfiler(settings) {
-    let startPromise = Services.profiler.StartProfiler(
-      settings.entries,
-      settings.interval,
-      settings.features,
-      settings.threads,
-      0,
-      settings.duration
-    );
+    let startPromise = Services.profiler.StartProfiler153(settings.entries,
+    settings.interval,
+    settings.features,
+    settings.threads,
+    0,
+    settings.duration);
 
     info("Parent Profiler has started");
 
@@ -32,7 +30,7 @@
   }
 
   async function stopProfiler() {
-    let stopPromise = Services.profiler.StopProfiler();
+    let stopPromise = Services.profiler.StopProfiler153();
     info("Parent profiler has stopped");
     await stopPromise;
     info("Child profilers have stopped");

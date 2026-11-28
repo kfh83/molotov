@@ -27,6 +27,14 @@
 #include "mozilla/StyleSheet.h"
 #include "mozilla/StyleSheetInlines.h"
 #include "mozilla/dom/Location.h"
+#include "mozilla/dom/BrowsingContext.h"
+#include "mozilla/css/Loader.h"
+#include "mozilla/SharedStyleSheetCache.h"
+#include "nsDocShell.h"
+#include "nsISimpleEnumerator.h"
+#include "nsIWebNavigation.h"
+#include "nsIWindowMediator.h"
+#include "nsPIDOMWindow.h"
 
 nsChromeRegistry* nsChromeRegistry::gChromeRegistry;
 
@@ -90,6 +98,9 @@ NS_INTERFACE_MAP_BEGIN(nsChromeRegistry)
   NS_INTERFACE_MAP_ENTRY(nsIChromeRegistry)
   NS_INTERFACE_MAP_ENTRY(nsIXULChromeRegistry)
   NS_INTERFACE_MAP_ENTRY(nsIToolkitChromeRegistry)
+  NS_INTERFACE_MAP_ENTRY(nsIChromeRegistry153)
+  NS_INTERFACE_MAP_ENTRY(nsIXULChromeRegistry153)
+  NS_INTERFACE_MAP_ENTRY(nsIToolkitChromeRegistry153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIChromeRegistry)
@@ -280,6 +291,120 @@ void nsChromeRegistry::FlushAllCaches() {
                           nullptr);
 }
 
+void nsChromeRegistry::FlushSkinCaches() {
+  nsCOMPtr<nsIObserverService> obsSvc = mozilla::services::GetObserverService();
+  NS_ASSERTION(obsSvc, "Couldn't get observer service.");
+
+  mozilla::SharedStyleSheetCache::Clear(mozilla::Some(true));
+  obsSvc->NotifyObservers(static_cast<nsIChromeRegistry*>(this),
+                          NS_CHROME_FLUSH_SKINS_TOPIC, nullptr);
+}
+
+NS_IMETHODIMP
+nsChromeRegistry::RefreshSkins() {
+  nsCOMPtr<nsIWindowMediator> windowMediator(
+      do_GetService(NS_WINDOWMEDIATOR_CONTRACTID));
+  if (!windowMediator) return NS_OK;
+
+  FlushSkinCaches();
+
+  nsCOMPtr<nsISimpleEnumerator> windowEnumerator;
+  windowMediator->GetEnumerator(nullptr, getter_AddRefs(windowEnumerator));
+  if (!windowEnumerator) return NS_OK;
+  bool more;
+  windowEnumerator->HasMoreElements(&more);
+  while (more) {
+    nsCOMPtr<nsISupports> protoWindow;
+    windowEnumerator->GetNext(getter_AddRefs(protoWindow));
+    if (protoWindow) {
+      nsCOMPtr<nsPIDOMWindowOuter> domWindow = do_QueryInterface(protoWindow);
+      if (domWindow) RefreshWindow(domWindow);
+    }
+    windowEnumerator->HasMoreElements(&more);
+  }
+
+  return NS_OK;
+}
+
+nsresult nsChromeRegistry::RefreshWindow(nsPIDOMWindowOuter* aWindow) {
+  // Deal with our subframes first.
+  if (RefPtr<mozilla::dom::BrowsingContext> bc = aWindow->GetBrowsingContext()) {
+    for (const auto& child : bc->Children()) {
+      if (nsCOMPtr<nsPIDOMWindowOuter> childWin = child->GetDOMWindow()) {
+        RefreshWindow(childWin);
+      }
+    }
+  }
+
+  RefPtr<Document> document = aWindow->GetDoc();
+  if (!document) return NS_OK;
+
+  // Reload the document's non-inline chrome sheets in place.
+  size_t count = document->SheetCount();
+  nsTArray<RefPtr<StyleSheet>> oldSheets(count);
+  for (size_t i = 0; i < count; i++) {
+    oldSheets.AppendElement(document->SheetAt(i));
+  }
+
+  for (size_t i = 0; i < oldSheets.Length(); i++) {
+    StyleSheet* sheet = oldSheets[i];
+    nsIURI* uri = sheet->GetOriginalURI();
+    if (sheet->IsInline() || !NS_URISchemeIs(uri, "chrome")) {
+      continue;
+    }
+    auto result = document->EnsureCSSLoader().LoadSheetSync(
+        uri, mozilla::StyleOrigin::Author,
+        mozilla::css::Loader::UseSystemPrincipal::Yes);
+    if (result.isErr()) {
+      continue;
+    }
+    RefPtr<StyleSheet> newSheet = result.unwrap();
+    document->RemoveStyleSheet(*sheet);
+    document->InsertSheetAt(i, *newSheet);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsChromeRegistry::ReloadChrome() {
+  FlushAllCaches();
+  // Do a reload of all top level windows.
+  nsresult rv = NS_OK;
+
+  nsCOMPtr<nsIWindowMediator> windowMediator(
+      do_GetService(NS_WINDOWMEDIATOR_CONTRACTID));
+  if (windowMediator) {
+    nsCOMPtr<nsISimpleEnumerator> windowEnumerator;
+
+    rv = windowMediator->GetEnumerator(nullptr,
+                                       getter_AddRefs(windowEnumerator));
+    if (NS_SUCCEEDED(rv)) {
+      bool more;
+      rv = windowEnumerator->HasMoreElements(&more);
+      if (NS_FAILED(rv)) return rv;
+      while (more) {
+        nsCOMPtr<nsISupports> protoWindow;
+        rv = windowEnumerator->GetNext(getter_AddRefs(protoWindow));
+        if (NS_SUCCEEDED(rv)) {
+          nsCOMPtr<nsPIDOMWindowOuter> domWindow =
+              do_QueryInterface(protoWindow);
+          if (domWindow) {
+            nsCOMPtr<nsIWebNavigation> nav =
+                do_QueryInterface(domWindow->GetDocShell());
+            if (nav) {
+              rv = nav->Reload(nsIWebNavigation::LOAD_FLAGS_NONE);
+              if (NS_FAILED(rv)) return rv;
+            }
+          }
+        }
+        rv = windowEnumerator->HasMoreElements(&more);
+        if (NS_FAILED(rv)) return rv;
+      }
+    }
+  }
+  return rv;
+}
+
 NS_IMETHODIMP
 nsChromeRegistry::AllowScriptsForPackage(nsIURI* aChromeURI, bool* aResult) {
   nsresult rv;
@@ -326,6 +451,83 @@ nsChromeRegistry::AllowContentToAccess(nsIURI* aURI, bool* aResult) {
     *aResult = !!(flags & CONTENT_ACCESSIBLE);
   }
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsChromeRegistry::CanLoadURLRemotely(nsIURI* aURI, bool* aResult) {
+  nsresult rv;
+
+  *aResult = false;
+
+  nsCOMPtr<nsIURL> url = do_QueryInterface(aURI);
+  if (!url) {
+    NS_ERROR("Chrome URL doesn't implement nsIURL.");
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  nsAutoCString package;
+  rv = url->GetHostPort(package);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  uint32_t flags;
+  rv = GetFlagsFromPackage(package, &flags);
+
+  if (NS_SUCCEEDED(rv)) {
+    *aResult = !!(flags & REMOTE_ALLOWED);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsChromeRegistry::MustLoadURLRemotely(nsIURI* aURI, bool* aResult) {
+  nsresult rv;
+
+  *aResult = false;
+
+  nsCOMPtr<nsIURL> url = do_QueryInterface(aURI);
+  if (!url) {
+    NS_ERROR("Chrome URL doesn't implement nsIURL.");
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  nsAutoCString package;
+  rv = url->GetHostPort(package);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  uint32_t flags;
+  rv = GetFlagsFromPackage(package, &flags);
+
+  if (NS_SUCCEEDED(rv)) {
+    *aResult = !!(flags & REMOTE_REQUIRED);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(bool)
+nsChromeRegistry::WrappersEnabled(nsIURI* aURI) {
+  nsCOMPtr<nsIURL> chromeURL(do_QueryInterface(aURI));
+  if (!chromeURL || !NS_URISchemeIs(chromeURL, "chrome")) return false;
+
+  nsAutoCString package;
+  nsresult rv = chromeURL->GetHostPort(package);
+  if (NS_FAILED(rv)) return false;
+
+  uint32_t flags;
+  rv = GetFlagsFromPackage(package, &flags);
+  return NS_SUCCEEDED(rv) && (flags & XPCNATIVEWRAPPERS);
+}
+
+void nsChromeRegistry::SanitizeForBCP47(nsACString& aLocale) {
+  // The only non-BCP47 locale code 52 shipped; ICU's uloc_toLanguageTag gave
+  // this form for it.
+  if (aLocale.EqualsLiteral("ja-JP-mac")) {
+    aLocale.AssignLiteral("ja-JP-x-lvariant-mac");
+    return;
+  }
+  nsAutoCString locale(aLocale);
+  if (mozilla::intl::LocaleService::CanonicalizeLanguageId(locale)) {
+    aLocale = locale;
+  }
 }
 
 already_AddRefed<nsChromeRegistry> nsChromeRegistry::GetSingleton() {

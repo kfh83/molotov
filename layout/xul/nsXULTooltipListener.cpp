@@ -444,7 +444,7 @@ nsresult nsXULTooltipListener::ShowTooltip() {
 
 static void SetTitletipLabel(XULTreeElement* aTree, Element* aTooltip,
                              int32_t aRow, nsTreeColumn* aCol) {
-  nsCOMPtr<nsITreeView> view = aTree->GetView();
+  nsCOMPtr<nsITreeView153> view = aTree->GetView();
   if (view) {
     nsAutoString label;
 #ifdef DEBUG

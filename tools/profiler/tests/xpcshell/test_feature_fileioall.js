@@ -110,12 +110,10 @@ async function startProfilerAndTriggerFileIO({
 }) {
   const entries = 10000;
   const interval = 10;
-  await Services.profiler.StartProfiler(
-    entries,
-    interval,
-    features,
-    threadsFilter
-  );
+  await Services.profiler.StartProfiler153(entries,
+  interval,
+  features,
+  threadsFilter);
 
   const path = PathUtils.join(PathUtils.tempDir, filename);
 

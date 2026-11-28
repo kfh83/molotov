@@ -71,7 +71,7 @@ export class UrlbarProviderBookmarkKeywords extends UrlbarProvider {
     if (entry.url.host && searchString) {
       // If we have a search string, the result has the title
       // "host: searchString".
-      title = UrlbarUtils.strings.formatStringFromName(
+      title = UrlbarUtils.strings.formatStringFromName153(
         "bookmarkKeywordSearch",
         [
           entry.url.host,

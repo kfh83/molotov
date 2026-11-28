@@ -13,6 +13,8 @@
 #include "mozilla/dom/InspectorUtils.h"
 #include "mozilla/dom/NodeFilterBinding.h"
 #include "nsIContent.h"
+#include "nsIDOMNode.h"
+#include "nsIDOMNodeFilter.h"
 #include "nsServiceManagerUtils.h"
 #include "nsString.h"
 
@@ -29,7 +31,74 @@ using mozilla::dom::InspectorUtils;
 inDeepTreeWalker::inDeepTreeWalker() = default;
 inDeepTreeWalker::~inDeepTreeWalker() = default;
 
-NS_IMPL_ISUPPORTS(inDeepTreeWalker, inIDeepTreeWalker)
+NS_IMPL_ISUPPORTS(inDeepTreeWalker, inIDeepTreeWalker, inIDeepTreeWalker153)
+
+////////////////////////////////////////////////////
+// inIDeepTreeWalker's 52 members, on the nsINode ones.
+
+static already_AddRefed<nsINode> NodeFrom52(nsIDOMNode* aNode) {
+  nsCOMPtr<nsINode> node = do_QueryInterface(aNode);
+  return node.forget();
+}
+
+static nsresult Node52(nsresult aRv, nsINode* aNode, nsIDOMNode** aResult) {
+  NS_ENSURE_SUCCESS(aRv, aRv);
+  nsCOMPtr<nsIDOMNode> node = do_QueryInterface(aNode);
+  node.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+inDeepTreeWalker::Init(nsIDOMNode* aRoot, uint32_t aWhatToShow) {
+  nsCOMPtr<nsINode> root = NodeFrom52(aRoot);
+  MOZ_TRY(Init(root));
+  mWhatToShow = aWhatToShow;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+inDeepTreeWalker::GetRoot(nsIDOMNode** aRoot) {
+  return Node52(NS_OK, mRoot, aRoot);
+}
+
+NS_IMETHODIMP
+inDeepTreeWalker::GetWhatToShow(uint32_t* aWhatToShow) {
+  *aWhatToShow = mWhatToShow;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+inDeepTreeWalker::GetFilter(nsIDOMNodeFilter** aFilter) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+inDeepTreeWalker::GetCurrentNode(nsIDOMNode** aCurrentNode) {
+  return Node52(NS_OK, mCurrentNode, aCurrentNode);
+}
+
+NS_IMETHODIMP
+inDeepTreeWalker::SetCurrentNode(nsIDOMNode* aCurrentNode) {
+  nsCOMPtr<nsINode> node = NodeFrom52(aCurrentNode);
+  return SetCurrentNode(node);
+}
+
+#define IN_DEEPTREEWALKER_NODE52(_method)                         \
+  NS_IMETHODIMP inDeepTreeWalker::_method(nsIDOMNode** aResult) { \
+    nsCOMPtr<nsINode> node;                                       \
+    nsresult rv = _method(getter_AddRefs(node));                  \
+    return Node52(rv, node, aResult);                             \
+  }
+
+IN_DEEPTREEWALKER_NODE52(ParentNode)
+IN_DEEPTREEWALKER_NODE52(FirstChild)
+IN_DEEPTREEWALKER_NODE52(LastChild)
+IN_DEEPTREEWALKER_NODE52(PreviousSibling)
+IN_DEEPTREEWALKER_NODE52(NextSibling)
+IN_DEEPTREEWALKER_NODE52(PreviousNode)
+IN_DEEPTREEWALKER_NODE52(NextNode)
+
+#undef IN_DEEPTREEWALKER_NODE52
 
 ////////////////////////////////////////////////////
 // inIDeepTreeWalker

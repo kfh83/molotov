@@ -28,7 +28,7 @@ add_task(async function test() {
   PrefsPresets.changePreset(
     "aboutprofiling",
     "web-developer",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   await setProfilerFrontendUrl(FRONTEND_BASE_HOST, FRONTEND_BASE_PATH);
@@ -64,7 +64,7 @@ add_task(async function test_in_private_window() {
   PrefsPresets.changePreset(
     "aboutprofiling",
     "web-developer",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   await setProfilerFrontendUrl(FRONTEND_BASE_HOST, FRONTEND_BASE_PATH);

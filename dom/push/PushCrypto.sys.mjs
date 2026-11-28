@@ -66,7 +66,7 @@ class CryptoError extends Error {
    */
   format(scope) {
     let params = [scope, ...this.params].map(String);
-    return lazy.gDOMBundle.formatStringFromName(this.property, params);
+    return lazy.gDOMBundle.formatStringFromName153(this.property, params);
   }
 }
 

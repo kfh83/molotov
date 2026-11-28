@@ -50,6 +50,7 @@ PlacesTreeView.prototype = {
 
   QueryInterface: ChromeUtils.generateQI([
     "nsITreeView",
+    "nsITreeView153",
     "nsINavHistoryResultObserver",
     "nsISupportsWeakReference",
   ]),

@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 add_task(async () => {
-  if (!Services.profiler.GetFeatures().includes("nativeallocations")) {
+  if (!Services.profiler.GetFeatures153().includes("nativeallocations")) {
     Assert.ok(
       true,
       "Native allocations are not supported by this build, " +

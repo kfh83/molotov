@@ -40,7 +40,7 @@ XULTreeAccessible::XULTreeAccessible(nsIContent* aContent, DocAccessible* aDoc,
   mType = eXULTreeType;
   mGenericTypes |= eSelect;
 
-  nsCOMPtr<nsITreeView> view = aTreeFrame->GetExistingView();
+  nsCOMPtr<nsITreeView153> view = aTreeFrame->GetExistingView();
   mTreeView = view;
 
   mTree = nsCoreUtils::GetTree(aContent);
@@ -81,7 +81,7 @@ uint64_t XULTreeAccessible::NativeState() const {
   // multiselectable state.
   if (!mTreeView) return state;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   NS_ENSURE_TRUE(selection, state);
 
@@ -99,7 +99,7 @@ void XULTreeAccessible::Value(nsString& aValue) const {
   if (!mTreeView) return;
 
   // Return the value is the first selected child.
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (!selection) return;
 
@@ -192,7 +192,7 @@ LocalAccessible* XULTreeAccessible::LocalChildAtPoint(
 LocalAccessible* XULTreeAccessible::CurrentItem() const {
   if (!mTreeView) return nullptr;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     int32_t currentIndex = -1;
@@ -210,7 +210,7 @@ void XULTreeAccessible::SetCurrentItem(const LocalAccessible* aItem) {
 void XULTreeAccessible::SelectedItems(nsTArray<Accessible*>* aItems) {
   if (!mTreeView) return;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (!selection) return;
 
@@ -229,7 +229,7 @@ void XULTreeAccessible::SelectedItems(nsTArray<Accessible*>* aItems) {
 uint32_t XULTreeAccessible::SelectedItemCount() {
   if (!mTreeView) return 0;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     int32_t count = 0;
@@ -243,7 +243,7 @@ uint32_t XULTreeAccessible::SelectedItemCount() {
 bool XULTreeAccessible::AddItemToSelection(uint32_t aIndex) {
   if (!mTreeView) return false;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     bool isSelected = false;
@@ -258,7 +258,7 @@ bool XULTreeAccessible::AddItemToSelection(uint32_t aIndex) {
 bool XULTreeAccessible::RemoveItemFromSelection(uint32_t aIndex) {
   if (!mTreeView) return false;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     bool isSelected = false;
@@ -273,7 +273,7 @@ bool XULTreeAccessible::RemoveItemFromSelection(uint32_t aIndex) {
 bool XULTreeAccessible::IsItemSelected(uint32_t aIndex) {
   if (!mTreeView) return false;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     bool isSelected = false;
@@ -286,7 +286,7 @@ bool XULTreeAccessible::IsItemSelected(uint32_t aIndex) {
 bool XULTreeAccessible::UnselectAll() {
   if (!mTreeView) return false;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (!selection) return false;
 
@@ -297,7 +297,7 @@ bool XULTreeAccessible::UnselectAll() {
 Accessible* XULTreeAccessible::GetSelectedItem(uint32_t aIndex) {
   if (!mTreeView) return nullptr;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (!selection) return nullptr;
 
@@ -321,7 +321,7 @@ bool XULTreeAccessible::SelectAll() {
   // see if we are multiple select if so set ourselves as such
   if (!mTreeView) return false;
 
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     bool single = false;
@@ -528,7 +528,7 @@ void XULTreeAccessible::TreeViewInvalidated(int32_t aStartRow, int32_t aEndRow,
   }
 }
 
-void XULTreeAccessible::TreeViewChanged(nsITreeView* aView) {
+void XULTreeAccessible::TreeViewChanged(nsITreeView153* aView) {
   if (IsDefunct()) return;
 
   // Fire reorder event on tree accessible on accessible tree (do not fire
@@ -565,7 +565,7 @@ XULTreeAccessible::CreateTreeItemAccessible(int32_t aRow) const {
 
 XULTreeItemAccessibleBase::XULTreeItemAccessibleBase(
     nsIContent* aContent, DocAccessible* aDoc, LocalAccessible* aParent,
-    dom::XULTreeElement* aTree, nsITreeView* aTreeView, int32_t aRow)
+    dom::XULTreeElement* aTree, nsITreeView153* aTreeView, int32_t aRow)
     : AccessibleWrap(aContent, aDoc),
       mTree(aTree),
       mTreeView(aTreeView),
@@ -632,7 +632,7 @@ nsRect XULTreeItemAccessibleBase::BoundsInAppUnits() const {
 }
 
 void XULTreeItemAccessibleBase::SetSelected(bool aSelect) {
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     bool isSelected = false;
@@ -642,7 +642,7 @@ void XULTreeItemAccessibleBase::SetSelected(bool aSelect) {
 }
 
 void XULTreeItemAccessibleBase::TakeFocus() const {
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) selection->SetCurrentIndex(mRow);
 
@@ -784,7 +784,7 @@ uint64_t XULTreeItemAccessibleBase::NativeState() const {
   }
 
   // selected state
-  nsCOMPtr<nsITreeSelection> selection;
+  nsCOMPtr<nsITreeSelection153> selection;
   mTreeView->GetSelection(getter_AddRefs(selection));
   if (selection) {
     bool isSelected;
@@ -898,7 +898,7 @@ void XULTreeItemAccessibleBase::GetCellName(nsTreeColumn* aColumn,
 
 XULTreeItemAccessible::XULTreeItemAccessible(
     nsIContent* aContent, DocAccessible* aDoc, LocalAccessible* aParent,
-    dom::XULTreeElement* aTree, nsITreeView* aTreeView, int32_t aRow)
+    dom::XULTreeElement* aTree, nsITreeView153* aTreeView, int32_t aRow)
     : XULTreeItemAccessibleBase(aContent, aDoc, aParent, aTree, aTreeView,
                                 aRow) {
   mStateFlags |= eNoKidsFromDOM;
@@ -981,7 +981,7 @@ LocalAccessible* XULTreeColumAccessible::GetSiblingAtOffset(
 
   RefPtr<dom::XULTreeElement> tree = nsCoreUtils::GetTree(mContent);
   if (tree) {
-    nsCOMPtr<nsITreeView> treeView = tree->GetView(FlushType::None);
+    nsCOMPtr<nsITreeView153> treeView = tree->GetView(FlushType::None);
     if (treeView) {
       int32_t rowCount = 0;
       treeView->GetRowCount(&rowCount);

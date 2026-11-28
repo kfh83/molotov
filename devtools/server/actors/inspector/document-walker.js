@@ -61,11 +61,11 @@ class DocumentWalker {
 
     this.walker = Cc[
       "@mozilla.org/inspector/deep-tree-walker;1"
-    ].createInstance(Ci.inIDeepTreeWalker);
+    ].createInstance(Ci.inIDeepTreeWalker153);
     this.walker.showAnonymousContent = showAnonymousContent;
     this.walker.showSubDocuments = true;
     this.walker.showDocumentsAsNodes = true;
-    this.walker.init(rootWin.document);
+    this.walker.init153(rootWin.document);
     this.filter = filter;
 
     // Make sure that the walker knows about the initial node (which could

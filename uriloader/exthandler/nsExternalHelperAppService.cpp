@@ -162,7 +162,7 @@ static nsresult UnescapeFragment(const nsACString& aFragment, nsIURI* aURI,
                                  nsAString& aResult) {
   // We need the unescaper
   nsresult rv;
-  nsCOMPtr<nsITextToSubURI> textToSubURI =
+  nsCOMPtr<nsITextToSubURI153> textToSubURI =
       do_GetService(NS_ITEXTTOSUBURI_CONTRACTID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 

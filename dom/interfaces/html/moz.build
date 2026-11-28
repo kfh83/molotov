@@ -10,6 +10,7 @@ with Files("**"):
 XPIDL_SOURCES += [
     "nsIDOMHTMLCanvasElement.idl",
     "nsIDOMHTMLElement.idl",
+    "nsIDOMHTMLInputElement.idl",
 ]
 
 XPIDL_MODULE = "dom_html"

@@ -392,12 +392,12 @@ add_task(async function test_browserOpenNewtabStart() {
   let interval = 1;
   let threads = ["GeckoMain"];
   let features = [];
-  await Services.profiler.StartProfiler(entries, interval, features, threads);
+  await Services.profiler.StartProfiler153(entries, interval, features, threads);
   instance.browserOpenNewtabStart();
 
   let profileArrayBuffer =
     await Services.profiler.getProfileDataAsArrayBuffer();
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 
   let profileUint8Array = new Uint8Array(profileArrayBuffer);
   let textDecoder = new TextDecoder("utf-8", { fatal: true });

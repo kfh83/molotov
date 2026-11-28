@@ -38,7 +38,7 @@ export function getString(name) {
       return gStringBundle.GetStringFromName(name);
     }
     const rest = Array.prototype.slice.call(arguments, 1);
-    return gStringBundle.formatStringFromName(name, rest);
+    return gStringBundle.formatStringFromName153(name, rest);
   } catch (ex) {
     console.error(ex);
     throw new Error(

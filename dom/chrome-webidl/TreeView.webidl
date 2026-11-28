@@ -121,6 +121,15 @@ interface mixin TreeView
   DOMString getImageSrc(long row, TreeColumn column);
 
   /**
+   * Firefox 52's progress mode of a cell in a |progressmeter| column.
+   */
+  const short PROGRESS_NORMAL = 1;
+  const short PROGRESS_UNDETERMINED = 2;
+  const short PROGRESS_NONE = 3;
+  [Throws]
+  long getProgressMode(long row, TreeColumn column);
+
+  /**
    * The value for a given cell. This method is only called for columns
    * of type other than |text|.
    */
@@ -155,6 +164,7 @@ interface mixin TreeView
   /**
    * Should be called from a XUL onselect handler whenever the selection changes.
    */
+  [BinaryName="selectionChanged153"]
   undefined selectionChanged();
 
   /**
@@ -171,6 +181,12 @@ interface mixin TreeView
   boolean isEditable(long row, TreeColumn column);
 
   /**
+   * Firefox 52's isSelectable: whether the cell is selectable.
+   */
+  [Throws]
+  boolean isSelectable(long row, TreeColumn column);
+
+  /**
    * setCellValue is called when the value of the cell has been set by the user.
    * This method is only called for columns of type other than |text|.
    */
@@ -182,4 +198,11 @@ interface mixin TreeView
    */
   [Throws]
   undefined setCellText(long row, TreeColumn column, DOMString value);
+
+  /**
+   * Firefox 52's command API on the view, a row or a cell.
+   */
+  undefined performAction(DOMString action);
+  undefined performActionOnRow(DOMString action, long row);
+  undefined performActionOnCell(DOMString action, long row, TreeColumn column);
 };

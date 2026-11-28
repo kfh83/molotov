@@ -21,7 +21,7 @@ add_task(async () => {
 
   let profile;
   await TestUtils.waitForCondition(async () => {
-    profile = await Services.profiler.getProfileDataAsync();
+    profile = await Services.profiler.getProfileDataAsync153();
     return (
       // Search for process name to not be disturbed by other types of utility
       // e.g. Utility AudioDecoder
@@ -67,7 +67,7 @@ add_task(async () => {
     "The parent process should have only one thread"
   );
 
-  Services.profiler.StopProfiler();
+  Services.profiler.StopProfiler153();
 
   await cleanUtilityProcessShutdown();
 });

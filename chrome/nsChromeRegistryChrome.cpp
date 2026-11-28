@@ -166,6 +166,25 @@ nsresult nsChromeRegistryChrome::GetSelectedLocale(const nsACString& aPackage,
   return NS_OK;
 }
 
+NS_IMETHODIMP
+nsChromeRegistryChrome::GetSelectedLocale(const nsACString& aPackage,
+                                          bool aAsBCP47,
+                                          nsACString& aLocale) {
+  nsresult rv = GetSelectedLocale(aPackage, aLocale);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (aAsBCP47) {
+    SanitizeForBCP47(aLocale);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsChromeRegistryChrome::CheckForOSAccessibility() {
+  // 52 forced the classic/1.0 skin for accessibility themes; that is the only
+  // skin this registry selects.
+  return NS_OK;
+}
+
 nsresult nsChromeRegistryChrome::OverrideLocalePackage(
     const nsACString& aPackage, nsACString& aOverride) {
   const nsACString& pref = nsLiteralCString(PACKAGE_OVERRIDE_BRANCH) + aPackage;

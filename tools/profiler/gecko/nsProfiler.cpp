@@ -26,8 +26,11 @@
 #include "mozilla/dom/TypedArray.h"
 #include "mozilla/Preferences.h"
 #include "nsComponentManagerUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIInterfaceRequestorUtils.h"
+#include "nsIXPConnect.h"
+#include "nsProfilerCIID.h"
 #include "nsILoadContext.h"
 #include "nsIWebNavigation.h"
 #include "nsProfilerStartParams.h"
@@ -54,7 +57,11 @@ static constexpr size_t scLengthMax = size_t(JS::MaxStringLength);
 // for the log and to close the profile.
 static constexpr size_t scLengthAccumulationThreshold = scLengthMax - 16 * 1024;
 
-NS_IMPL_ISUPPORTS(nsProfiler, nsIProfiler)
+NS_IMPL_ADDREF(nsProfiler)
+NS_IMPL_RELEASE(nsProfiler)
+NS_IMPL_CLASSINFO(nsProfiler, nullptr, 0, NS_PROFILER_CID)
+NS_IMPL_QUERY_INTERFACE_CI(nsProfiler, nsIProfiler, nsIProfiler153)
+NS_IMPL_CI_INTERFACE_GETTER(nsProfiler, nsIProfiler, nsIProfiler153)
 
 nsProfiler::nsProfiler() : mGathering(false) {}
 

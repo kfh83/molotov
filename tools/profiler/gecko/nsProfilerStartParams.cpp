@@ -4,8 +4,10 @@
 
 #include "nsProfilerStartParams.h"
 #include "ipc/IPCMessageUtils.h"
+#include "mozilla/ProfilerState.h"
 
-NS_IMPL_ISUPPORTS(nsProfilerStartParams, nsIProfilerStartParams)
+NS_IMPL_ISUPPORTS(nsProfilerStartParams, nsIProfilerStartParams,
+                  nsIProfilerStartParams153)
 
 nsProfilerStartParams::nsProfilerStartParams(
     uint32_t aEntries, const mozilla::Maybe<double>& aDuration,
@@ -16,7 +18,14 @@ nsProfilerStartParams::nsProfilerStartParams(
       mInterval(aInterval),
       mFeatures(aFeatures),
       mFilters(std::move(aFilters)),
-      mActiveTabID(aActiveTabID) {}
+      mActiveTabID(aActiveTabID) {
+#define APPEND_IF_SET(n_, str_, Name_, desc_)    \
+  if (ProfilerFeature::Has##Name_(aFeatures)) { \
+    mFeatureNames.AppendElement(str_);          \
+  }
+  PROFILER_FOR_EACH_FEATURE(APPEND_IF_SET)
+#undef APPEND_IF_SET
+}
 
 nsProfilerStartParams::~nsProfilerStartParams() = default;
 
@@ -24,6 +33,12 @@ NS_IMETHODIMP
 nsProfilerStartParams::GetEntries(uint32_t* aEntries) {
   NS_ENSURE_ARG_POINTER(aEntries);
   *aEntries = mEntries;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfilerStartParams::SetEntries(uint32_t aEntries) {
+  mEntries = aEntries;
   return NS_OK;
 }
 
@@ -46,6 +61,12 @@ nsProfilerStartParams::GetInterval(double* aInterval) {
 }
 
 NS_IMETHODIMP
+nsProfilerStartParams::SetInterval(double aInterval) {
+  mInterval = aInterval;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsProfilerStartParams::GetFeatures(uint32_t* aFeatures) {
   NS_ENSURE_ARG_POINTER(aFeatures);
   *aFeatures = mFeatures;
@@ -53,6 +74,14 @@ nsProfilerStartParams::GetFeatures(uint32_t* aFeatures) {
 }
 
 const nsTArray<nsCString>& nsProfilerStartParams::GetFilters() {
+  return mFilters;
+}
+
+const nsTArray<nsCString>& nsProfilerStartParams::GetFeatures() {
+  return mFeatureNames;
+}
+
+const nsTArray<nsCString>& nsProfilerStartParams::GetThreadFilterNames() {
   return mFilters;
 }
 

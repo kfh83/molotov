@@ -182,7 +182,7 @@ declare namespace MockedExports {
     };
     prefs: nsIPrefBranch;
     profiler: {
-      StartProfiler: (
+      StartProfiler153: (
         entryCount: number,
         interval: number,
         features: string[],
@@ -190,15 +190,15 @@ declare namespace MockedExports {
         activeTabId?: number,
         duration?: number
       ) => void;
-      StopProfiler: () => void;
+      StopProfiler153: () => void;
       IsPaused: () => boolean;
       Pause: () => void;
       Resume: () => void;
       IsSamplingPaused: () => boolean;
-      PauseSampling: () => void;
-      ResumeSampling: () => void;
-      GetFeatures: () => string[];
-      getProfileDataAsync: (sinceTime?: number) => Promise<object>;
+      PauseSampling153: () => void;
+      ResumeSampling153: () => void;
+      GetFeatures153: () => string[];
+      getProfileDataAsync153: (sinceTime?: number) => Promise<object>;
       getProfileDataAsArrayBuffer: (sinceTime?: number) => Promise<ArrayBuffer>;
       getProfileDataAsGzippedArrayBuffer: (
         sinceTime?: number

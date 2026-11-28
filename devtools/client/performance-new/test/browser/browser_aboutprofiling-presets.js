@@ -7,7 +7,7 @@
 add_task(async function test() {
   info("Test that about:profiling presets configure the profiler");
 
-  if (!Services.profiler.GetFeatures().includes("stackwalk")) {
+  if (!Services.profiler.GetFeatures153().includes("stackwalk")) {
     ok(true, "This platform does not support stackwalking, skip this test.");
     return;
   }
@@ -16,7 +16,7 @@ add_task(async function test() {
   PrefsPresets.changePreset(
     "aboutprofiling",
     "web-developer",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   await withAboutProfiling(async document => {

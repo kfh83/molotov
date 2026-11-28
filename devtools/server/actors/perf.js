@@ -95,14 +95,12 @@ exports.PerfActor = class PerfActor extends Actor {
 
     try {
       // This can throw an error if the profiler is in the wrong state.
-      Services.profiler.StartProfiler(
-        settings.entries,
-        settings.interval,
-        settings.features,
-        settings.threads,
-        settings.activeTabID,
-        settings.duration
-      );
+      Services.profiler.StartProfiler153(settings.entries,
+      settings.interval,
+      settings.features,
+      settings.threads,
+      settings.activeTabID,
+      settings.duration);
     } catch (e) {
       // In case any errors get triggered, bailout with a false.
       return false;
@@ -115,7 +113,7 @@ exports.PerfActor = class PerfActor extends Actor {
     if (!IS_SUPPORTED_PLATFORM) {
       return null;
     }
-    return Services.profiler.StopProfiler();
+    return Services.profiler.StopProfiler153();
   }
 
   /**
@@ -254,7 +252,7 @@ exports.PerfActor = class PerfActor extends Actor {
     // events in the perf actor.
     switch (topic) {
       case "profiler-started": {
-        const param = subject.QueryInterface(Ci.nsIProfilerStartParams);
+        const param = subject.QueryInterface(Ci.nsIProfilerStartParams153);
         this.emit(
           topic,
           param.entries,
@@ -280,6 +278,6 @@ exports.PerfActor = class PerfActor extends Actor {
     if (!IS_SUPPORTED_PLATFORM) {
       return [];
     }
-    return Services.profiler.GetFeatures();
+    return Services.profiler.GetFeatures153();
   }
 };

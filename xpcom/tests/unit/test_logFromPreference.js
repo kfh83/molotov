@@ -13,13 +13,13 @@ add_task(async () => {
   const interval = 1;
   const threads = ["GeckoMain"];
   const features = ["nostacksampling"];
-  await Services.profiler.StartProfiler(entries, interval, features, threads);
+  await Services.profiler.StartProfiler153(entries, interval, features, threads);
   // We need to pause the profiler here, otherwise we get crashes.
   // This seems to be a combination of json streaming + markers from Rust.
   // See Bug 1920704 for more details.
   await Services.profiler.Pause();
-  const profileData = await Services.profiler.getProfileDataAsync();
-  await Services.profiler.StopProfiler();
+  const profileData = await Services.profiler.getProfileDataAsync153();
+  await Services.profiler.StopProfiler153();
   const { markers, stringTable } = profileData.threads[0];
   // The "prof" log module is enabled via kPrefName = "logging.prof". Profiler
   // operations (e.g. profiler_pause) emit MOZ_LOG calls to this module while

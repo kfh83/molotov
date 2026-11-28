@@ -16,6 +16,8 @@ BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
 
 XPIDL_SOURCES += [
     "nsIPrefBranch.idl",
+    "nsIPrefBranch2.idl",
+    "nsIPrefBranchInternal.idl",
     "nsIPrefLocalizedString.idl",
     "nsIPrefOverrideMap.idl",
     "nsIPrefService.idl",

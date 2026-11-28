@@ -37,9 +37,9 @@ function f_size_and_iid(aSize, aIID, a, bSize, bIID, b, rvSize, rvIID) {
 }
 
 TestParams.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIXPCTestParams"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIXPCTestParams153"]),
 
-  /* nsIXPCTestParams */
+  /* nsIXPCTestParams153 */
   testBoolean: f,
   testOctet: f,
   testShort: f,
@@ -125,7 +125,7 @@ function run_test() {
 }
 
 function test_component(obj) {
-  var o = obj.QueryInterface(Ci.nsIXPCTestParams);
+  var o = obj.QueryInterface(Ci.nsIXPCTestParams153);
 
   // Possible comparator functions.
   var standardComparator = function(a,b) {return a == b;};

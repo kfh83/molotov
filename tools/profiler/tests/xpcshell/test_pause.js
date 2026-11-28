@@ -6,7 +6,7 @@ add_task(async () => {
   Assert.ok(!Services.profiler.IsActive());
   Assert.ok(!Services.profiler.IsPaused());
 
-  let startPromise = Services.profiler.StartProfiler(1000, 10, []);
+  let startPromise = Services.profiler.StartProfiler153(1000, 10, []);
 
   // Default: Active and not paused.
   Assert.ok(Services.profiler.IsActive());
@@ -31,7 +31,7 @@ add_task(async () => {
   Assert.ok(Services.profiler.IsSamplingPaused());
 
   // While fully paused, pause and resume sampling only, no expected changes.
-  let pauseSamplingPromise = Services.profiler.PauseSampling();
+  let pauseSamplingPromise = Services.profiler.PauseSampling153();
 
   Assert.ok(Services.profiler.IsActive());
   Assert.ok(Services.profiler.IsPaused());
@@ -42,7 +42,7 @@ add_task(async () => {
   Assert.ok(Services.profiler.IsPaused());
   Assert.ok(Services.profiler.IsSamplingPaused());
 
-  let resumeSamplingPromise = Services.profiler.ResumeSampling();
+  let resumeSamplingPromise = Services.profiler.ResumeSampling153();
 
   Assert.ok(Services.profiler.IsActive());
   Assert.ok(Services.profiler.IsPaused());
@@ -66,7 +66,7 @@ add_task(async () => {
   Assert.ok(!Services.profiler.IsSamplingPaused());
 
   // Pause sampling only.
-  let pauseSampling2Promise = Services.profiler.PauseSampling();
+  let pauseSampling2Promise = Services.profiler.PauseSampling153();
 
   Assert.ok(Services.profiler.IsActive());
   Assert.ok(!Services.profiler.IsPaused());
@@ -102,7 +102,7 @@ add_task(async () => {
   Assert.ok(Services.profiler.IsSamplingPaused());
 
   // Resume sampling only.
-  let resumeSampling2Promise = Services.profiler.ResumeSampling();
+  let resumeSampling2Promise = Services.profiler.ResumeSampling153();
 
   Assert.ok(Services.profiler.IsActive());
   Assert.ok(!Services.profiler.IsPaused());
@@ -113,7 +113,7 @@ add_task(async () => {
   Assert.ok(!Services.profiler.IsPaused());
   Assert.ok(!Services.profiler.IsSamplingPaused());
 
-  let stopPromise = Services.profiler.StopProfiler();
+  let stopPromise = Services.profiler.StopProfiler153();
   Assert.ok(!Services.profiler.IsActive());
   // Stopping is not pausing.
   Assert.ok(!Services.profiler.IsPaused());

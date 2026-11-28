@@ -10,7 +10,7 @@ async function waitForClipboard() {
 
 // Before starting the test, let's find out which features are selected from the
 // Graphics preset.
-const supportedFeatures = Services.profiler.GetFeatures();
+const supportedFeatures = Services.profiler.GetFeatures153();
 const { presets } = ChromeUtils.importESModule(
   "resource://devtools/shared/performance-new/prefs-presets.sys.mjs"
 );

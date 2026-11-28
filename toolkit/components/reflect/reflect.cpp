@@ -10,7 +10,14 @@
 
 namespace mozilla::reflect {
 
-NS_IMPL_ISUPPORTS(Module, nsIXPCScriptable)
+NS_IMPL_ADDREF(Module)
+NS_IMPL_RELEASE(Module)
+
+NS_INTERFACE_MAP_BEGIN(Module)
+  NS_INTERFACE_MAP_ENTRY(nsIXPCScriptable)
+  NS_INTERFACE_MAP_ENTRY_XPCSCRIPTABLE52
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
 
 Module::Module() = default;
 

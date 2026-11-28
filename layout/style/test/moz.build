@@ -18,6 +18,7 @@ MOCHITEST_MANIFESTS += [
 ]
 BROWSER_CHROME_MANIFESTS += ["browser.toml"]
 MOCHITEST_CHROME_MANIFESTS += ["chrome/chrome.toml"]
+XPCSHELL_TESTS_MANIFESTS += ["xpcshell/xpcshell.toml"]
 
 TEST_HARNESS_FILES.testing.mochitest.tests.layout.style.test.chrome += [
     "chrome/display_mode_reflow_iframe.html",

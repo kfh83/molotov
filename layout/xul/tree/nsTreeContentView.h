@@ -13,6 +13,7 @@
 #include "nsStubDocumentObserver.h"
 #include "nsTArray.h"
 #include "nsWrapperCache.h"
+#include "TreeViewAdapters.h"
 
 class nsSelection;
 class nsTreeColumn;
@@ -29,9 +30,10 @@ class XULTreeElement;
 }  // namespace dom
 }  // namespace mozilla
 
-nsresult NS_NewTreeContentView(nsITreeView** aResult);
+nsresult NS_NewTreeContentView(nsITreeView153** aResult);
 
-class nsTreeContentView final : public nsITreeView,
+class nsTreeContentView final : public nsINativeTreeView,
+                                public nsITreeView153,
                                 public nsStubDocumentObserver,
                                 public nsWrapperCache {
   typedef mozilla::dom::Element Element;
@@ -80,7 +82,7 @@ class nsTreeContentView final : public nsITreeView,
                mozilla::ErrorResult& aError);
   void ToggleOpenState(int32_t aRow, mozilla::ErrorResult& aError);
   void CycleHeader(nsTreeColumn& aColumn, mozilla::ErrorResult& aError);
-  void SelectionChanged() {}
+  void SelectionChanged153() {}
   void CycleCell(int32_t aRow, nsTreeColumn& aColumn) {}
   bool IsEditable(int32_t aRow, nsTreeColumn& aColumn,
                   mozilla::ErrorResult& aError);
@@ -88,10 +90,35 @@ class nsTreeContentView final : public nsITreeView,
                     const nsAString& aValue, mozilla::ErrorResult& aError);
   void SetCellText(int32_t aRow, nsTreeColumn& aColumn, const nsAString& aText,
                    mozilla::ErrorResult& aError);
+  int32_t GetProgressMode(int32_t aRow, nsTreeColumn& aColumn,
+                          mozilla::ErrorResult& aError);
+  bool IsSelectable(int32_t aRow, nsTreeColumn& aColumn,
+                    mozilla::ErrorResult& aError);
+  void PerformAction(const nsAString& aAction) {}
+  void PerformActionOnRow(const nsAString& aAction, int32_t aRow) {}
+  void PerformActionOnCell(const nsAString& aAction, int32_t aRow,
+                           nsTreeColumn& aColumn) {}
   Element* GetItemAtIndex(int32_t aRow, mozilla::ErrorResult& aError);
   int32_t GetIndexOfItem(Element* aItem);
 
-  NS_DECL_NSITREEVIEW
+  NS_DECL_NSITREEVIEW153
+  NS_DECL_NSITREEVIEW52_ADAPTERS
+
+  // The nsITreeView members that nsITreeView153 lacks or types differently.
+  NS_IMETHOD GetSelection(nsITreeSelection** aSelection) override;
+  NS_IMETHOD SetSelection(nsITreeSelection* aSelection) override;
+  NS_IMETHOD GetProgressMode(int32_t aRow, nsITreeColumn* aCol,
+                             int32_t* aResult) override;
+  NS_IMETHOD IsSelectable(int32_t aRow, nsITreeColumn* aCol,
+                          bool* aResult) override;
+  NS_IMETHOD PerformAction(const char16_t* aAction) override;
+  NS_IMETHOD PerformActionOnRow(const char16_t* aAction,
+                                int32_t aRow) override;
+  NS_IMETHOD PerformActionOnCell(const char16_t* aAction, int32_t aRow,
+                                 nsITreeColumn* aCol) override;
+
+  // nsINativeTreeView: Untrusted code can use us
+  NS_IMETHOD EnsureNative() override { return NS_OK; }
 
   // nsIDocumentObserver
   NS_DECL_NSIMUTATIONOBSERVER_ATTRIBUTECHANGED

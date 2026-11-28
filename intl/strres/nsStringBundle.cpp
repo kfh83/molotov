@@ -24,6 +24,12 @@
 #include "nsQueryObject.h"
 #include "nsSimpleEnumerator.h"
 #include "nsStringStream.h"
+#include "nsIClassInfoImpl.h"
+#include "nsICategoryManager.h"
+#include "nsISupportsPrimitives.h"
+#include "nsDocLoader.h"
+#include "mozilla/StaticPtr.h"
+#include "mozilla/intl/Localization.h"
 #include "mozilla/ipc/SharedMemoryHandle.h"
 #include "mozilla/BinarySearch.h"
 #include "mozilla/ClearOnShutdown.h"
@@ -106,7 +112,7 @@ namespace {
  * memory instance, and callers which already have an instance of the proxy
  * are redirected to the new instance.
  */
-class StringBundleProxy : public nsIStringBundle {
+class StringBundleProxy : public nsStringBundle52Adapter {
   NS_DECL_THREADSAFE_ISUPPORTS
 
   NS_INLINE_DECL_STATIC_IID(STRINGBUNDLEPROXY_IID)
@@ -118,6 +124,10 @@ class StringBundleProxy : public nsIStringBundle {
     MutexAutoLock automon(mMutex);
     mTarget = aTarget;
   }
+
+  using nsStringBundle52Adapter::FormatStringFromName;
+  using nsStringBundle52Adapter::GetStringFromID;
+  using nsStringBundle52Adapter::GetStringFromName;
 
   // Forward nsIStringBundle methods (other than the `SizeOf*` methods) to
   // `Target()`.
@@ -173,7 +183,23 @@ class StringBundleProxy : public nsIStringBundle {
   }
 };
 
-NS_IMPL_ISUPPORTS(StringBundleProxy, nsIStringBundle, StringBundleProxy)
+// {92f6b6c0-922e-495a-a86c-793e7632efdf}
+#define STRINGBUNDLEPROXY_CLASSINFO_CID \
+  {0x92f6b6c0, 0x922e, 0x495a, {0xa8, 0x6c, 0x79, 0x3e, 0x76, 0x32, 0xef, 0xdf}}
+
+NS_IMPL_CLASSINFO(StringBundleProxy, nullptr, nsIClassInfo::THREADSAFE,
+                  STRINGBUNDLEPROXY_CLASSINFO_CID)
+NS_IMPL_ADDREF(StringBundleProxy)
+NS_IMPL_RELEASE(StringBundleProxy)
+NS_INTERFACE_MAP_BEGIN(StringBundleProxy)
+  NS_INTERFACE_MAP_ENTRY(nsIStringBundle)
+  NS_INTERFACE_MAP_ENTRY(nsIStringBundle52)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(StringBundleProxy)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStringBundle)
+  NS_IMPL_QUERY_CLASSINFO(StringBundleProxy)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(StringBundleProxy, nsIStringBundle52,
+                            nsIStringBundle)
 
 #define SHAREDSTRINGBUNDLE_IID \
   {0x7a8df5f7, 0x9e50, 0x44f6, {0xbf, 0x89, 0xc7, 0xad, 0x6c, 0x17, 0xf8, 0x5f}}
@@ -280,6 +306,27 @@ class StringMapEnumerator final : public nsSimpleEnumerator {
   uint32_t mIndex = 0;
 };
 
+/**
+ * 52's string bundle over the bundles registered in a category, answering
+ * from the first bundle that has the string.
+ */
+class nsExtensibleStringBundle final : public nsIStringBundle52 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSISTRINGBUNDLE52
+
+  nsExtensibleStringBundle() = default;
+
+  nsresult Init(const char* aCategory, nsStringBundleService* aBundleService);
+
+ private:
+  ~nsExtensibleStringBundle() = default;
+
+  nsCOMArray<nsIStringBundle52> mBundles;
+};
+
+NS_IMPL_ISUPPORTS(nsExtensibleStringBundle, nsIStringBundle52)
+
 template <typename T, typename... Args>
 already_AddRefed<T> MakeBundle(Args... args) {
   return nsStringBundleBase::Create<T>(args...);
@@ -292,7 +339,20 @@ RefPtr<T> MakeBundleRefPtr(Args... args) {
 
 }  // anonymous namespace
 
-NS_IMPL_ISUPPORTS(nsStringBundleBase, nsIStringBundle, nsIMemoryReporter)
+// {f0589402-55b6-4e0d-937d-49e528ea9dec}
+#define NS_STRINGBUNDLE_CLASSINFO_CID \
+  {0xf0589402, 0x55b6, 0x4e0d, {0x93, 0x7d, 0x49, 0xe5, 0x28, 0xea, 0x9d, 0xec}}
+
+// Script sees both declarations; the members both declare with one JS name
+// are identical.
+NS_IMPL_CLASSINFO(nsStringBundleBase, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_STRINGBUNDLE_CLASSINFO_CID)
+NS_IMPL_ADDREF(nsStringBundleBase)
+NS_IMPL_RELEASE(nsStringBundleBase)
+NS_IMPL_QUERY_INTERFACE_CI(nsStringBundleBase, nsIStringBundle,
+                           nsIStringBundle52, nsIMemoryReporter)
+NS_IMPL_CI_INTERFACE_GETTER(nsStringBundleBase, nsIStringBundle52,
+                            nsIStringBundle)
 
 NS_IMPL_ISUPPORTS_INHERITED0(nsStringBundle, nsStringBundleBase)
 NS_IMPL_ISUPPORTS_INHERITED(SharedStringBundle, nsStringBundleBase,
@@ -699,6 +759,180 @@ nsresult nsStringBundleBase::FormatString(const char16_t* aFormatStr,
   return NS_OK;
 }
 
+static nsresult FormatParams52(const char16_t* aFormatStr,
+                               const char16_t** aParams, uint32_t aLength,
+                               char16_t** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  NS_ENSURE_ARG(aLength <= 10);
+  nsTArray<nsString> params(aLength);
+  for (uint32_t i = 0; i < aLength; ++i) {
+    nsString* param = params.AppendElement();
+    if (aParams[i]) {
+      param->Assign(aParams[i]);
+    }
+  }
+  nsAutoString result;
+  nsresult rv = nsStringBundleBase::FormatString(aFormatStr, params, result);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *aResult = ToNewUnicode(result);
+  return NS_OK;
+}
+
+static nsresult FormatFromName52(nsIStringBundle* aBundle, const char* aName,
+                                 const char16_t** aParams, uint32_t aLength,
+                                 char16_t** aResult) {
+  nsAutoString formatStr;
+  nsresult rv = aBundle->GetStringFromName(aName, formatStr);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return FormatParams52(formatStr.get(), aParams, aLength, aResult);
+}
+
+NS_IMETHODIMP
+nsStringBundle52Adapter::GetStringFromID(int32_t aID, char16_t** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  nsAutoString result;
+  nsresult rv = GetStringFromID(aID, result);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *aResult = ToNewUnicode(result);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsStringBundle52Adapter::GetStringFromName(const char16_t* aName,
+                                           char16_t** aResult) {
+  NS_ENSURE_ARG_POINTER(aName);
+  NS_ENSURE_ARG_POINTER(aResult);
+  nsAutoString result;
+  nsresult rv = GetStringFromName(NS_ConvertUTF16toUTF8(aName).get(), result);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *aResult = ToNewUnicode(result);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsStringBundle52Adapter::FormatStringFromID(int32_t aID,
+                                            const char16_t** aParams,
+                                            uint32_t aLength,
+                                            char16_t** aResult) {
+  nsAutoCString idStr;
+  idStr.AppendInt(aID, 10);
+  return FormatFromName52(this, idStr.get(), aParams, aLength, aResult);
+}
+
+NS_IMETHODIMP
+nsStringBundle52Adapter::FormatStringFromName(const char16_t* aName,
+                                              const char16_t** aParams,
+                                              uint32_t aLength,
+                                              char16_t** aResult) {
+  NS_ENSURE_ARG_POINTER(aName);
+  return FormatFromName52(this, NS_ConvertUTF16toUTF8(aName).get(), aParams,
+                          aLength, aResult);
+}
+
+nsresult nsExtensibleStringBundle::Init(const char* aCategory,
+                                        nsStringBundleService* aBundleService) {
+  nsresult rv;
+  nsCOMPtr<nsICategoryManager> catman =
+      do_GetService(NS_CATEGORYMANAGER_CONTRACTID, &rv);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  nsCOMPtr<nsISimpleEnumerator> enumerator;
+  rv = catman->EnumerateCategory(aCategory, getter_AddRefs(enumerator));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  bool hasMore;
+  while (NS_SUCCEEDED(enumerator->HasMoreElements(&hasMore)) && hasMore) {
+    nsCOMPtr<nsISupports> supports;
+    rv = enumerator->GetNext(getter_AddRefs(supports));
+    if (NS_FAILED(rv)) {
+      continue;
+    }
+
+    nsCOMPtr<nsISupportsCString> supStr = do_QueryInterface(supports, &rv);
+    if (NS_FAILED(rv)) {
+      continue;
+    }
+
+    nsAutoCString name;
+    rv = supStr->GetData(name);
+    if (NS_FAILED(rv)) {
+      continue;
+    }
+
+    nsCOMPtr<nsIStringBundle52> bundle;
+    rv = aBundleService->CreateBundle(name.get(), getter_AddRefs(bundle));
+    if (NS_FAILED(rv)) {
+      continue;
+    }
+
+    mBundles.AppendObject(bundle);
+  }
+
+  return rv;
+}
+
+NS_IMETHODIMP
+nsExtensibleStringBundle::GetStringFromID(int32_t aID, char16_t** aResult) {
+  for (nsIStringBundle52* bundle : mBundles) {
+    if (NS_SUCCEEDED(bundle->GetStringFromID(aID, aResult))) {
+      return NS_OK;
+    }
+  }
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsExtensibleStringBundle::GetStringFromName(const char16_t* aName,
+                                            char16_t** aResult) {
+  for (nsIStringBundle52* bundle : mBundles) {
+    if (NS_SUCCEEDED(bundle->GetStringFromName(aName, aResult))) {
+      return NS_OK;
+    }
+  }
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsExtensibleStringBundle::FormatStringFromID(int32_t aID,
+                                             const char16_t** aParams,
+                                             uint32_t aLength,
+                                             char16_t** aResult) {
+  nsAutoString idStr;
+  idStr.AppendInt(aID, 10);
+  return FormatStringFromName(idStr.get(), aParams, aLength, aResult);
+}
+
+NS_IMETHODIMP
+nsExtensibleStringBundle::FormatStringFromName(const char16_t* aName,
+                                               const char16_t** aParams,
+                                               uint32_t aLength,
+                                               char16_t** aResult) {
+  nsString formatStr;
+  nsresult rv = GetStringFromName(aName, getter_Copies(formatStr));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return FormatParams52(formatStr.get(), aParams, aLength, aResult);
+}
+
+NS_IMETHODIMP
+nsExtensibleStringBundle::GetSimpleEnumeration(nsISimpleEnumerator** aResult) {
+  *aResult = nullptr;
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
 /////////////////////////////////////////////////////////////////////////////////////////
 
 #define MAX_CACHED_BUNDLES 16
@@ -715,8 +949,15 @@ struct bundleCacheEntry_t final : public LinkedListElement<bundleCacheEntry_t> {
 nsStringBundleService::nsStringBundleService()
     : mBundleMap(MAX_CACHED_BUNDLES) {}
 
-NS_IMPL_ISUPPORTS(nsStringBundleService, nsIStringBundleService, nsIObserver,
-                  nsISupportsWeakReference, nsIMemoryReporter)
+NS_IMPL_CLASSINFO(nsStringBundleService, nullptr, nsIClassInfo::SINGLETON,
+                  NS_STRINGBUNDLESERVICE_CID)
+NS_IMPL_ADDREF(nsStringBundleService)
+NS_IMPL_RELEASE(nsStringBundleService)
+NS_IMPL_QUERY_INTERFACE_CI(nsStringBundleService, nsIStringBundleService,
+                           nsIStringBundleService52, nsIObserver,
+                           nsISupportsWeakReference, nsIMemoryReporter)
+NS_IMPL_CI_INTERFACE_GETTER(nsStringBundleService, nsIStringBundleService52,
+                            nsIStringBundleService)
 
 nsStringBundleService::~nsStringBundleService() {
   UnregisterWeakMemoryReporter(this);
@@ -884,6 +1125,130 @@ nsStringBundleService::CreateBundle(const char* aURLSpec,
   *aResult = cacheEntry->mBundle;
   NS_ADDREF(*aResult);
 
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsStringBundleService::CreateBundle(const char* aURLSpec,
+                                    nsIStringBundle52** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  nsCOMPtr<nsIStringBundle> bundle;
+  nsresult rv = CreateBundle(aURLSpec, getter_AddRefs(bundle));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return CallQueryInterface(bundle, aResult);
+}
+
+NS_IMETHODIMP
+nsStringBundleService::CreateExtensibleBundle(const char* aCategory,
+                                              nsIStringBundle52** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+
+  RefPtr<nsExtensibleStringBundle> bundle = new nsExtensibleStringBundle();
+  nsresult rv = bundle->Init(aCategory, this);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  bundle.forget(aResult);
+  return NS_OK;
+}
+
+#define GLOBAL_PROPERTIES "chrome://global/locale/global-strres.properties"
+
+static nsresult FormatWithBundle52(nsIStringBundle* aBundle, nsresult aStatus,
+                                   const nsTArray<nsString>& aArgs,
+                                   nsAString& aResult) {
+  // Look up the message by the status code, else the default error message
+  // ("An unknown error has occurred (0x804B0003)").
+  nsAutoCString key;
+  key.AppendInt(NS_ERROR_GET_CODE(aStatus), 10);
+  nsAutoString formatStr;
+  if (NS_SUCCEEDED(aBundle->GetStringFromName(key.get(), formatStr))) {
+    return nsStringBundleBase::FormatString(formatStr.get(), aArgs, aResult);
+  }
+
+  key.Truncate();
+  key.AppendInt(NS_ERROR_GET_CODE(NS_ERROR_FAILURE), 10);
+  nsresult rv = aBundle->GetStringFromName(key.get(), formatStr);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  AutoTArray<nsString, 1> otherArgs;
+  otherArgs.AppendElement()->AppendInt(static_cast<uint32_t>(aStatus), 16);
+  return nsStringBundleBase::FormatString(formatStr.get(), otherArgs, aResult);
+}
+
+static StaticRefPtr<mozilla::intl::Localization> sStatusL10n;
+
+NS_IMETHODIMP
+nsStringBundleService::FormatStatusMessage(nsresult aStatus,
+                                           const char16_t* aStatusArg,
+                                           char16_t** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+
+  // Mailnews passes messages it has already formatted.
+  if (aStatus == NS_OK && aStatusArg) {
+    *aResult = NS_xstrdup(aStatusArg);
+    return NS_OK;
+  }
+
+  if (aStatus == NS_OK) {
+    return NS_ERROR_FAILURE;
+  }
+
+  const nsDependentString args(aStatusArg ? aStatusArg : u"");
+  nsTArray<nsString> argArray;
+  int32_t offset = 0;
+  for (;;) {
+    int32_t pos = args.FindChar(u'\n', offset);
+    if (pos == -1) {
+      argArray.AppendElement(Substring(args, offset));
+      break;
+    }
+    argArray.AppendElement(Substring(args, offset, pos - offset));
+    offset = pos + 1;
+  }
+  NS_ENSURE_ARG(argArray.Length() <= 10);
+
+  // The modules 52 registered with its error service.
+  const char* moduleBundle = nullptr;
+  switch (NS_ERROR_GET_MODULE(aStatus)) {
+    case NS_ERROR_MODULE_NETWORK:
+      moduleBundle = "chrome://necko/locale/necko.properties";
+      break;
+    case NS_ERROR_MODULE_XSLT:
+      moduleBundle = "chrome://global/locale/xslt/xslt.properties";
+      break;
+  }
+
+  nsAutoString result;
+  nsresult rv = NS_ERROR_FAILURE;
+  nsCOMPtr<nsIStringBundle> bundle;
+  if (moduleBundle) {
+    rv = CreateBundle(moduleBundle, getter_AddRefs(bundle));
+    if (NS_SUCCEEDED(rv)) {
+      rv = FormatWithBundle52(bundle, aStatus, argArray, result);
+    }
+  }
+  if (NS_FAILED(rv) && NS_ERROR_GET_MODULE(aStatus) == NS_ERROR_MODULE_NETWORK) {
+    // 153's necko.properties lacks the status strings; they are in Fluent.
+    rv = nsDocLoader::FormatStatusMessage(aStatus, argArray[0], result,
+                                          sStatusL10n);
+  }
+  if (NS_FAILED(rv)) {
+    rv = CreateBundle(GLOBAL_PROPERTIES, getter_AddRefs(bundle));
+    if (NS_SUCCEEDED(rv)) {
+      rv = FormatWithBundle52(bundle, aStatus, argArray, result);
+    }
+  }
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  *aResult = ToNewUnicode(result);
   return NS_OK;
 }
 

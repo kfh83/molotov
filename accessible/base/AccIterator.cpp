@@ -409,7 +409,7 @@ Accessible* ItemIterator::Next() {
 ////////////////////////////////////////////////////////////////////////////////
 
 XULTreeItemIterator::XULTreeItemIterator(const XULTreeAccessible* aXULTree,
-                                         nsITreeView* aTreeView,
+                                         nsITreeView153* aTreeView,
                                          int32_t aRowIdx)
     : mXULTree(aXULTree),
       mTreeView(aTreeView),

@@ -12,7 +12,7 @@ add_task(async () => {
   const threads = [];
   const features = ["java"];
 
-  Services.profiler.StartProfiler(entries, interval, features, threads);
+  Services.profiler.StartProfiler153(entries, interval, features, threads);
   Assert.ok(Services.profiler.IsActive());
 
   await ProfilerTestUtils.captureAtLeastOneJsSample();

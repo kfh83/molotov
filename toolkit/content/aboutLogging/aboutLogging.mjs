@@ -856,7 +856,7 @@ function startLogging() {
       gProfileSaveOrUpload.reset();
     }
 
-    const supportedFeatures = Services.profiler.GetFeatures();
+    const supportedFeatures = Services.profiler.GetFeatures153();
     if (
       gLoggingSettings.loggingPreset != "custom" ||
       gLoggingSettings.profilerPreset
@@ -887,7 +887,7 @@ function startLogging() {
     let { entries, interval, features, threads, duration } =
       lazy.ProfilerPrefsPresets.getRecordingSettings(
         "aboutlogging",
-        Services.profiler.GetFeatures()
+        Services.profiler.GetFeatures153()
       );
 
     if (gLoggingSettings.profilerThreads) {
@@ -906,14 +906,12 @@ function startLogging() {
 
     maybeEnsureButtonInNavbar();
 
-    gProfilerPromise = Services.profiler.StartProfiler(
-      entries,
-      interval,
-      features,
-      threads,
-      lazy.RecordingUtils.getActiveBrowserID(),
-      duration
-    );
+    gProfilerPromise = Services.profiler.StartProfiler153(entries,
+    interval,
+    features,
+    threads,
+    lazy.RecordingUtils.getActiveBrowserID(),
+    duration);
   } else {
     setLogFile();
   }

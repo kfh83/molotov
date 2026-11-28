@@ -4,6 +4,7 @@
 
 #include "DataTransfer.h"
 
+#include "nsIDOMDataTransfer.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/BasicEvents.h"
 #include "mozilla/CheckedInt.h"
@@ -89,6 +90,9 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(DataTransfer)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(DataTransfer)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(mozilla::dom::DataTransfer)
+  if (aIID.Equals(NS_GET_IID(nsIDOMDataTransfer)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 

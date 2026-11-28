@@ -17,7 +17,7 @@ const TEST_VIOLATIONS =
 const bundle = Services.strings.createBundle(
   "chrome://global/locale/security/csp.properties"
 );
-const CSP_VIOLATION_MSG = bundle.formatStringFromName(
+const CSP_VIOLATION_MSG = bundle.formatStringFromName153(
   "CSPInlineStyleViolation2",
   [
     "style-src 'none'",

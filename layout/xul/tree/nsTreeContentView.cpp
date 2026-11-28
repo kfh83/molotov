@@ -89,7 +89,7 @@ nsTreeContentView::~nsTreeContentView(void) {
   }
 }
 
-nsresult NS_NewTreeContentView(nsITreeView** aResult) {
+nsresult NS_NewTreeContentView(nsITreeView153** aResult) {
   *aResult = new nsTreeContentView;
   if (!*aResult) {
     return NS_ERROR_OUT_OF_MEMORY;
@@ -106,6 +106,8 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(nsTreeContentView)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsTreeContentView)
   NS_INTERFACE_MAP_ENTRY(nsITreeView)
+  NS_INTERFACE_MAP_ENTRY(nsINativeTreeView)
+  NS_INTERFACE_MAP_ENTRY(nsITreeView153)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentObserver)
   NS_INTERFACE_MAP_ENTRY(nsIMutationObserver)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITreeView)
@@ -133,6 +135,13 @@ nsTreeContentView::GetSelection(nsITreeSelection** aSelection) {
   return NS_OK;
 }
 
+NS_IMETHODIMP
+nsTreeContentView::GetSelection(nsITreeSelection153** aSelection) {
+  nsCOMPtr<nsITreeSelection153> selection = do_QueryInterface(mSelection);
+  selection.forget(aSelection);
+  return NS_OK;
+}
+
 bool nsTreeContentView::CanTrustTreeSelection(nsISupports* aValue) {
   // Untrusted content is only allowed to specify known-good views
   if (nsContentUtils::LegacyIsCallerChromeOrNativeCode()) {
@@ -147,6 +156,15 @@ nsTreeContentView::SetSelection(nsITreeSelection* aSelection) {
   ErrorResult rv;
   SetSelection(aSelection, rv);
   return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsTreeContentView::SetSelection(nsITreeSelection153* aSelection) {
+  nsCOMPtr<nsITreeSelection> selection = do_QueryInterface(aSelection);
+  if (aSelection && !selection) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetSelection(selection.get());
 }
 
 void nsTreeContentView::SetSelection(nsITreeSelection* aSelection,
@@ -706,6 +724,96 @@ nsTreeContentView::SetCellText(int32_t aRow, nsTreeColumn* aCol,
   SetCellText(aRow, *aCol, aValue, rv);
   return rv.StealNSResult();
 }
+
+int32_t nsTreeContentView::GetProgressMode(int32_t aRow, nsTreeColumn& aColumn,
+                                           ErrorResult& aError) {
+  if (!IsValidRowIndex(aRow)) {
+    aError.Throw(NS_ERROR_INVALID_ARG);
+    return 0;
+  }
+
+  int32_t mode = nsITreeView::PROGRESS_NONE;
+
+  Row* row = mRows[aRow].get();
+
+  nsIContent* realRow =
+      nsTreeUtils::GetImmediateChild(row->mContent, nsGkAtoms::treerow);
+  if (realRow) {
+    Element* cell = GetCell(realRow, aColumn);
+    if (cell) {
+      if (cell->AttrValueIs(kNameSpaceID_None, nsGkAtoms::mode, u"normal"_ns,
+                            eCaseMatters)) {
+        mode = nsITreeView::PROGRESS_NORMAL;
+      } else if (cell->AttrValueIs(kNameSpaceID_None, nsGkAtoms::mode,
+                                   u"undetermined"_ns, eCaseMatters)) {
+        mode = nsITreeView::PROGRESS_UNDETERMINED;
+      }
+    }
+  }
+
+  return mode;
+}
+
+NS_IMETHODIMP
+nsTreeContentView::GetProgressMode(int32_t aRow, nsITreeColumn* aCol,
+                                   int32_t* aResult) {
+  NS_TREEVIEW52_COLUMN(aCol, col)
+
+  ErrorResult rv;
+  *aResult = GetProgressMode(aRow, *col, rv);
+  return rv.StealNSResult();
+}
+
+bool nsTreeContentView::IsSelectable(int32_t aRow, nsTreeColumn& aColumn,
+                                     ErrorResult& aError) {
+  if (!IsValidRowIndex(aRow)) {
+    aError.Throw(NS_ERROR_INVALID_ARG);
+    return false;
+  }
+
+  Row* row = mRows[aRow].get();
+
+  nsIContent* realRow =
+      nsTreeUtils::GetImmediateChild(row->mContent, nsGkAtoms::treerow);
+  if (realRow) {
+    Element* cell = GetCell(realRow, aColumn);
+    if (cell) {
+      RefPtr<nsAtom> selectable = NS_Atomize(u"selectable"_ns);
+      if (cell->AttrValueIs(kNameSpaceID_None, selectable, nsGkAtoms::_false,
+                            eCaseMatters)) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+NS_IMETHODIMP
+nsTreeContentView::IsSelectable(int32_t aRow, nsITreeColumn* aCol,
+                                bool* aResult) {
+  NS_TREEVIEW52_COLUMN(aCol, col)
+
+  ErrorResult rv;
+  *aResult = IsSelectable(aRow, *col, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsTreeContentView::PerformAction(const char16_t* aAction) { return NS_OK; }
+
+NS_IMETHODIMP
+nsTreeContentView::PerformActionOnRow(const char16_t* aAction, int32_t aRow) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTreeContentView::PerformActionOnCell(const char16_t* aAction, int32_t aRow,
+                                       nsITreeColumn* aCol) {
+  return NS_OK;
+}
+
+NS_IMPL_NSITREEVIEW52_ADAPTERS(nsTreeContentView)
 
 Element* nsTreeContentView::GetItemAtIndex(int32_t aIndex,
                                            ErrorResult& aError) {

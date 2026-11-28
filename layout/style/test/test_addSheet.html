@@ -18,7 +18,7 @@ let gIOService = SpecialPowers.Cc["@mozilla.org/network/io-service;1"]
   .getService(SpecialPowers.Ci.nsIIOService);
 
 let gSSService = SpecialPowers.Cc["@mozilla.org/content/style-sheet-service;1"]
-  .getService(SpecialPowers.Ci.nsIStyleSheetService);
+  .getService(SpecialPowers.Ci.nsIStyleSheetService153);
 
 function test(win, sheet) {
   let cs = win.getComputedStyle(win.document.body);
@@ -47,7 +47,7 @@ add_setup(async () => loadedPromise);
 
 add_task(async function test_addSheet_in_existing_frame() {
   var uri = gIOService.newURI("data:text/css,body{color:red;}");
-  let sheet = gSSService.preloadSheet(uri, SpecialPowers.Ci.nsIStyleSheetService.USER_SHEET);
+  let sheet = gSSService.preloadSheet153(uri, SpecialPowers.Ci.nsIStyleSheetService.USER_SHEET);
 
   test(document.getElementById("iframe1").contentWindow, sheet);
   test(document.getElementById("iframe2").contentWindow, sheet);
@@ -60,10 +60,10 @@ add_task(async function test_addSheet_order_in_new_frame() {
   var uri2 = gIOService.newURI("data:text/css,body{--css-var:2;}");
   var uri3 = gIOService.newURI("data:text/css,body{--css-var:3;}");
   var uri4 = gIOService.newURI("data:text/css,body{--css-var:4;}");
-  let sheet1 = gSSService.preloadSheet(uri1, USER_SHEET);
-  let sheet2 = gSSService.preloadSheet(uri2, USER_SHEET);
-  let sheet3 = gSSService.preloadSheet(uri3, USER_SHEET);
-  let sheet4 = gSSService.preloadSheet(uri4, USER_SHEET);
+  let sheet1 = gSSService.preloadSheet153(uri1, USER_SHEET);
+  let sheet2 = gSSService.preloadSheet153(uri2, USER_SHEET);
+  let sheet3 = gSSService.preloadSheet153(uri3, USER_SHEET);
+  let sheet4 = gSSService.preloadSheet153(uri4, USER_SHEET);
 
   let f = document.createElement("iframe");
   f.src = "additional_sheets_helper.html?frame";

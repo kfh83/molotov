@@ -26,7 +26,7 @@ export class PromptCollection {
     let resendLabel;
     try {
       if (brandName) {
-        message = this.stringBundles.app.formatStringFromName(
+        message = this.stringBundles.app.formatStringFromName153(
           "confirmRepostPrompt",
           [brandName]
         );
@@ -114,7 +114,7 @@ export class PromptCollection {
           "OnBeforeUnloadAboutNewProfileTitle"
         );
         let defaultName = lazy.SelectableProfileService.currentProfile.name;
-        message = this.stringBundles.dom.formatStringFromName(
+        message = this.stringBundles.dom.formatStringFromName153(
           "OnBeforeUnloadAboutNewProfileMessage",
           [defaultName]
         );
@@ -219,7 +219,7 @@ export class PromptCollection {
       title = this.stringBundles.dom.GetStringFromName(
         "FolderUploadPrompt.title"
       );
-      message = this.stringBundles.dom.formatStringFromName(
+      message = this.stringBundles.dom.formatStringFromName153(
         "FolderUploadPrompt.message",
         [directoryName]
       );

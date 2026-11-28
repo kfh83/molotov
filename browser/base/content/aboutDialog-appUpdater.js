@@ -235,7 +235,7 @@ appUpdater.prototype = {
     let button = panel.querySelector("button");
     if (button) {
       if (aChildID == "downloadAndInstall") {
-        button.label = this.bundle.formatStringFromName(
+        button.label = this.bundle.formatStringFromName153(
           "update.downloadAndInstallButton.label",
           [updateVersion]
         );

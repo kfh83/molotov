@@ -32,15 +32,22 @@ class nsIURL;
   {0x47049e42, 0x1d87, 0x482a, {0x98, 0x4d, 0x56, 0xae, 0x18, 0x5e, 0x36, 0x7a}}
 
 class nsChromeRegistry : public nsIToolkitChromeRegistry,
+                         public nsIToolkitChromeRegistry153,
                          public nsIObserver,
                          public nsSupportsWeakReference {
  public:
   NS_DECL_ISUPPORTS
 
   // nsIXULChromeRegistry methods:
+  NS_IMETHOD ReloadChrome() override;
+  NS_IMETHOD RefreshSkins() override;
   NS_IMETHOD AllowScriptsForPackage(nsIURI* url, bool* _retval) override;
   NS_IMETHOD AllowContentToAccess(nsIURI* url, bool* _retval) override;
+  NS_IMETHOD CanLoadURLRemotely(nsIURI* url, bool* _retval) override;
+  NS_IMETHOD MustLoadURLRemotely(nsIURI* url, bool* _retval) override;
 
+  // nsIChromeRegistry methods:
+  NS_IMETHOD_(bool) WrappersEnabled(nsIURI* aURI) override;
   NS_IMETHOD ConvertChromeURL(nsIURI* aChromeURI, nsIURI** aResult) override;
 
   // nsChromeRegistry methods:
@@ -77,6 +84,7 @@ class nsChromeRegistry : public nsIToolkitChromeRegistry,
   static nsresult RefreshWindow(nsPIDOMWindowOuter* aWindow);
   static nsresult GetProviderAndPath(nsIURI* aChromeURL, nsACString& aProvider,
                                      nsACString& aPath);
+  static void SanitizeForBCP47(nsACString& aLocale);
 
  public:
   static already_AddRefed<nsChromeRegistry> GetSingleton();
@@ -116,6 +124,12 @@ class nsChromeRegistry : public nsIToolkitChromeRegistry,
 
     // Content script may access files in this package
     CONTENT_ACCESSIBLE = 1 << 2,
+
+    // Package may be loaded remotely
+    REMOTE_ALLOWED = 1 << 3,
+
+    // Package must be loaded remotely
+    REMOTE_REQUIRED = 1 << 4,
   };
 
   bool mInitialized;

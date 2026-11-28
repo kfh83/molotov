@@ -6,7 +6,7 @@
 add_task(async () => {
   Assert.ok(!Services.profiler.IsActive());
 
-  await Services.profiler.StartProfiler(100, 10, []);
+  await Services.profiler.StartProfiler153(100, 10, []);
 
   Assert.ok(Services.profiler.IsActive());
 
@@ -25,6 +25,6 @@ add_task(async () => {
   // NOTE: The number of samples will be empty since we
   //       don't have any labels in the xpcshell code
 
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
   Assert.ok(!Services.profiler.IsActive());
 });

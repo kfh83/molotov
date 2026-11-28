@@ -41,10 +41,8 @@ class XULTreeElement final : public nsXULElement {
 
   already_AddRefed<nsTreeColumns> GetColumns(FlushType = FlushType::Frames);
 
-  already_AddRefed<nsITreeView> GetView(CallerType /* unused */) {
-    return GetView();
-  }
-  already_AddRefed<nsITreeView> GetView(FlushType = FlushType::Frames);
+  already_AddRefed<nsITreeView> GetView(CallerType /* unused */);
+  already_AddRefed<nsITreeView153> GetView(FlushType = FlushType::Frames);
 
   void SetView(nsITreeView* arg, CallerType aCallerType, ErrorResult& aRv);
 
@@ -113,7 +111,7 @@ class XULTreeElement final : public nsXULElement {
   int32_t mCachedFirstVisibleRow;
 
   nsTreeBodyFrame* mTreeBody;
-  nsCOMPtr<nsITreeView> mView;
+  nsCOMPtr<nsITreeView153> mView;
 
   virtual ~XULTreeElement() = default;
 

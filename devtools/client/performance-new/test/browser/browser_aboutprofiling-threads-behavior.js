@@ -13,7 +13,7 @@ add_task(async function test() {
   PrefsPresets.changePreset(
     "aboutprofiling",
     "web-developer",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   await withAboutProfiling(async document => {

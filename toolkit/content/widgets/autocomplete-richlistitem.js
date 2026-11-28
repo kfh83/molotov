@@ -380,7 +380,7 @@
     }
 
     _unescapeUrl(url) {
-      return Services.textToSubURI.unEscapeURIForUI(url);
+      return Services.textToSubURI.unEscapeURIForUI153(url);
     }
 
     _reuseAcItem() {
@@ -801,7 +801,7 @@
           .GetStringFromName("brandShorterName");
         this.__autoSaveString = Services.strings
           .createBundle("chrome://passwordmgr/locale/passwordmgr.properties")
-          .formatStringFromName("generatedPasswordWillBeSaved", [
+          .formatStringFromName153("generatedPasswordWillBeSaved", [
             brandShorterName,
           ]);
       }

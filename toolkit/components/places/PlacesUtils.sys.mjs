@@ -596,7 +596,7 @@ export var PlacesUtils = {
   },
 
   getFormattedString: function PU_getFormattedString(key, params) {
-    return lazy.bundle.formatStringFromName(key, params);
+    return lazy.bundle.formatStringFromName153(key, params);
   },
 
   getString: function PU_getString(key) {

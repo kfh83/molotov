@@ -64,7 +64,7 @@ const { require } = ChromeUtils.importESModule(
           "with the use of MOZ_PROFILER_STARTUP. " +
           "Stopping the profiler before starting the test."
       );
-      Services.profiler.StopProfiler();
+      Services.profiler.StopProfiler153();
     } else {
       throw new Error(
         "The profiler must not be active before starting it in a test."

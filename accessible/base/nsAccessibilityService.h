@@ -24,7 +24,7 @@
 
 class nsImageFrame;
 class nsIArray;
-class nsITreeView;
+class nsITreeView153;
 
 namespace mozilla {
 
@@ -219,7 +219,7 @@ class nsAccessibilityService final : public mozilla::a11y::DocManager,
    * Update XUL:tree accessible tree when treeview is changed.
    */
   void TreeViewChanged(mozilla::PresShell* aPresShell, nsIContent* aContent,
-                       nsITreeView* aView);
+                       nsITreeView153* aView);
 
   /**
    * Notify of input@type="element" value change.

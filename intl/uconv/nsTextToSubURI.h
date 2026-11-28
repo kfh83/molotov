@@ -9,17 +9,22 @@
 #include "nsTArray.h"
 #include "mozilla/net/IDNBlocklistUtils.h"
 
-class nsTextToSubURI : public nsITextToSubURI {
+class nsTextToSubURI : public nsITextToSubURI, public nsITextToSubURI153 {
   NS_DECL_ISUPPORTS
   NS_DECL_NSITEXTTOSUBURI
+  NS_DECL_NSITEXTTOSUBURI153
 
   // Thread-safe function for C++ callers
-  static nsresult UnEscapeNonAsciiURI(const nsACString& aCharset,
-                                      const nsACString& aURIFragment,
-                                      nsAString& _retval);
+  static nsresult UnEscapeNonAsciiURIStatic(const nsACString& aCharset,
+                                            const nsACString& aURIFragment,
+                                            nsAString& _retval);
 
  private:
   virtual ~nsTextToSubURI();
+
+  nsresult UnEscapeURIForUIImpl(const nsACString& aCharset,
+                                const nsACString& aURIFragment,
+                                bool aDontEscape, nsAString& _retval);
 
   // We assume that the URI is encoded as UTF-8.
   static nsresult convertURItoUnicode(const nsCString& aCharset,

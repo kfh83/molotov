@@ -77,23 +77,19 @@ this.geckoProfiler = class extends ExtensionAPI {
 
           Services.prefs.setBoolPref(PREF_ASYNC_STACK, false);
           if (threads) {
-            Services.profiler.StartProfiler(
-              bufferSize,
-              interval,
-              features,
-              threads,
-              0,
-              windowLength
-            );
+            Services.profiler.StartProfiler153(bufferSize,
+            interval,
+            features,
+            threads,
+            0,
+            windowLength);
           } else {
-            Services.profiler.StartProfiler(
-              bufferSize,
-              interval,
-              features,
-              [],
-              0,
-              windowLength
-            );
+            Services.profiler.StartProfiler153(bufferSize,
+            interval,
+            features,
+            [],
+            0,
+            windowLength);
           }
         },
 
@@ -102,7 +98,7 @@ this.geckoProfiler = class extends ExtensionAPI {
             Services.prefs.setBoolPref(PREF_ASYNC_STACK, ASYNC_STACKS_ENABLED);
           }
 
-          Services.profiler.StopProfiler();
+          Services.profiler.StopProfiler153();
         },
 
         async pause() {
@@ -145,7 +141,7 @@ this.geckoProfiler = class extends ExtensionAPI {
             );
           }
 
-          return Services.profiler.getProfileDataAsync();
+          return Services.profiler.getProfileDataAsync153();
         },
 
         async getProfileAsArrayBuffer() {

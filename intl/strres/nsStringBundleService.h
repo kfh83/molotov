@@ -19,6 +19,7 @@
 struct bundleCacheEntry_t;
 
 class nsStringBundleService : public nsIStringBundleService,
+                              public nsIStringBundleService52,
                               public nsIObserver,
                               public nsSupportsWeakReference,
                               public nsIMemoryReporter {
@@ -31,6 +32,13 @@ class nsStringBundleService : public nsIStringBundleService,
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSISTRINGBUNDLESERVICE
+
+  NS_IMETHOD CreateBundle(const char* aURLSpec,
+                          nsIStringBundle52** _retval) override;
+  NS_IMETHOD CreateExtensibleBundle(const char* aRegistryKey,
+                                    nsIStringBundle52** _retval) override;
+  NS_IMETHOD FormatStatusMessage(nsresult aStatus, const char16_t* aStatusArg,
+                                 char16_t** _retval) override;
   NS_DECL_NSIOBSERVER
 
   NS_IMETHOD CollectReports(nsIHandleReportCallback* aHandleReport,

@@ -38,7 +38,7 @@ export function NarrateControls(win, languagePromise) {
   toggleButton.dataset.telemetryId = "reader-listen";
   let tip = win.document.createElement("span");
   let shortcutNarrateKey = gStrings.GetStringFromName("narrate-key-shortcut");
-  let labelText = gStrings.formatStringFromName("read-aloud-label", [
+  let labelText = gStrings.formatStringFromName153("read-aloud-label", [
     shortcutNarrateKey,
   ]);
   tip.textContent = labelText;
@@ -149,7 +149,7 @@ export function NarrateControls(win, languagePromise) {
     } else {
       shortcut = gStrings.GetStringFromName(keyShortcut);
     }
-    let label = gStrings.formatStringFromName(stringID, [shortcut]);
+    let label = gStrings.formatStringFromName153(stringID, [shortcut]);
 
     dropdown.querySelector(selector).setAttribute("title", label);
   }
@@ -347,14 +347,14 @@ NarrateControls.prototype = {
     let skipPreviousShortcut = "←";
     let skipNextShortcut = "→";
 
-    startStopButton.title = gStrings.formatStringFromName(
+    startStopButton.title = gStrings.formatStringFromName153(
       speaking ? "stop-label" : "start-label",
       [narrateShortcutId]
     );
-    skipPreviousButton.title = gStrings.formatStringFromName("previous-label", [
+    skipPreviousButton.title = gStrings.formatStringFromName153("previous-label", [
       skipPreviousShortcut,
     ]);
-    skipNextButton.title = gStrings.formatStringFromName("next-label", [
+    skipNextButton.title = gStrings.formatStringFromName153("next-label", [
       skipNextShortcut,
     ]);
   },
@@ -371,7 +371,7 @@ NarrateControls.prototype = {
         // On Linux, the name is usually the unlocalized language name.
         // Use a localized language name, and have the language tag in
         // parenthisis. This is to avoid six languages called "English".
-        return gStrings.formatStringFromName("voiceLabel", [
+        return gStrings.formatStringFromName153("voiceLabel", [
           this._getLanguageName(voice.lang) || voice.name,
           voice.lang,
         ]);
@@ -379,7 +379,7 @@ NarrateControls.prototype = {
         // On Mac the language is not included in the name, find a localized
         // language name or show the tag if none exists.
         // This is the ideal naming scheme so it is also the "default".
-        return gStrings.formatStringFromName("voiceLabel", [
+        return gStrings.formatStringFromName153("voiceLabel", [
           voice.name,
           this._getLanguageName(voice.lang) || voice.lang,
         ]);

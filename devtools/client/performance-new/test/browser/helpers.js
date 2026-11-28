@@ -621,7 +621,7 @@ async function devToolsActiveConfigurationHasFeature(document, feature) {
  * @returns {string}
  */
 function _adaptCustomPresetExpectationToCustomBuild(fixture) {
-  const supportedFeatures = Services.profiler.GetFeatures();
+  const supportedFeatures = Services.profiler.GetFeatures153();
   info("Supported features are: " + supportedFeatures.join(", "));
 
   // Some platforms do not support stack walking, we can adjust the passed

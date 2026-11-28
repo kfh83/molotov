@@ -14,7 +14,7 @@ add_task(async () => {
   const threads = [];
   const features = ["stackwalk"];
 
-  await Services.profiler.StartProfiler(entries, interval, features, threads);
+  await Services.profiler.StartProfiler153(entries, interval, features, threads);
   const sampleIndex = await ProfilerTestUtils.captureAtLeastOneJsSample();
 
   const profile = await ProfilerTestUtils.stopNowAndGetProfile();

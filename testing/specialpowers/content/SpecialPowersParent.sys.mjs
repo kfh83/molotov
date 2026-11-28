@@ -883,7 +883,7 @@ export class SpecialPowersParent extends JSWindowActorParent {
               let filename = Services.env.get("MOZ_PROFILER_SHUTDOWN");
               if (filename) {
                 await Services.profiler.dumpProfileToFileAsync(filename);
-                await Services.profiler.StopProfiler();
+                await Services.profiler.StopProfiler153();
               }
             }
             Cu.exitIfInAutomation();

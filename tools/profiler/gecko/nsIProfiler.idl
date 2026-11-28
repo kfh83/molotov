@@ -23,8 +23,92 @@ native ProfileFileDumpMozPromise(RefPtr<mozilla::MozPromise<mozilla::void_t, nsr
  * which, unfortunately, means we need to implement nsISupports in order to
  * go through it.
  */
-[scriptable, builtinclass, uuid(0a175ba7-8fcf-4ce9-9c4b-ccc6272f4425)]
+[uuid(0a175ba7-8fcf-4ce9-9c4b-ccc6272f4425)]
 interface nsIProfilerStartParams : nsISupports
+{
+  attribute uint32_t entries;
+  attribute double interval;
+
+  [noscript, notxpcom, nostdcall] StringArrayRef getFeatures();
+  [noscript, notxpcom, nostdcall] StringArrayRef getThreadFilterNames();
+};
+
+[scriptable, uuid(ead3f75c-0e0e-4fbb-901c-1e5392ef5b2a)]
+interface nsIProfiler : nsISupports
+{
+  boolean CanProfile();
+  void StartProfiler(in uint32_t aEntries, in double aInterval,
+                      [array, size_is(aFeatureCount)] in string aFeatures,
+                      in uint32_t aFeatureCount,
+                      [array, size_is(aFilterCount), optional] in string aThreadNameFilters,
+                      [optional] in uint32_t aFilterCount);
+  void StopProfiler();
+  boolean IsPaused();
+  void PauseSampling();
+  void ResumeSampling();
+  void AddMarker(in string aMarker);
+  /*
+   * Returns the JSON string of the profile. If aSinceTime is passed, only
+   * report samples taken at >= aSinceTime.
+   */
+  string GetProfile([optional] in double aSinceTime);
+
+  /*
+   * Returns a JS object of the profile. If aSinceTime is passed, only report
+   * samples taken at >= aSinceTime.
+   */
+  [implicit_jscontext]
+  jsval getProfileData([optional] in double aSinceTime);
+
+  [implicit_jscontext]
+  nsISupports getProfileDataAsync([optional] in double aSinceTime);
+
+  boolean IsActive();
+  void GetFeatures(out uint32_t aCount, [retval, array, size_is(aCount)] out string aFeatures);
+
+  /**
+   * The starting parameters that were sent to the profiler for sampling.
+   * If the profiler is not currently sampling, this will return null.
+   */
+  readonly attribute nsIProfilerStartParams startParams;
+
+  /**
+   * The profileGatherer will be null if the profiler is not currently
+   * active.
+   */
+  readonly attribute nsISupports profileGatherer;
+
+  void GetBufferInfo(out uint32_t aCurrentPosition, out uint32_t aTotalSize,
+                     out uint32_t aGeneration);
+
+  /**
+   * Returns the elapsed time, in milliseconds, since the profiler's epoch.
+   * The epoch is guaranteed to be constant for the duration of the
+   * process, but is otherwise arbitrary.
+   */
+  double getElapsedTime();
+
+  /**
+   * Returns a JSON string of an array of shared library objects.
+   * Every object has three properties: start, end, and name.
+   * start and end are integers describing the address range that the library
+   * occupies in memory. name is the path of the library as a string.
+   *
+   * On Windows profiling builds, the shared library objects will have
+   * additional pdbSignature and pdbAge properties for uniquely identifying
+   * shared library versions for stack symbolication.
+   */
+  AString getSharedLibraryInformation();
+
+  /**
+   * Dump the collected profile to a file.
+   */
+  void dumpProfileToFile(in string aFilename);
+};
+
+/** Later declaration of nsIProfilerStartParams. */
+[scriptable, builtinclass, uuid(46e99866-0a8e-40b4-8cd2-c68875ebeb96)]
+interface nsIProfilerStartParams153 : nsISupports
 {
   readonly attribute uint32_t entries;
   readonly attribute double duration;
@@ -35,32 +119,33 @@ interface nsIProfilerStartParams : nsISupports
   [noscript, notxpcom, nostdcall] StringArrayRef getFilters();
 };
 
-[scriptable, builtinclass, uuid(ead3f75c-0e0e-4fbb-901c-1e5392ef5b2a)]
-interface nsIProfiler : nsISupports
+/** Later declaration of nsIProfiler. */
+[scriptable, builtinclass, uuid(3a19e657-c7d8-4d4d-8be4-d78c5da960f4)]
+interface nsIProfiler153 : nsISupports
 {
   /*
    * Control functions return as soon as this process' profiler has done its
    * work. The returned promise gets resolved when sub-processes have completed
    * their operation, or immediately if there are no sub-processes.
    */
-  [implicit_jscontext]
-  Promise StartProfiler(in uint32_t aEntries, in double aInterval,
-                        in Array<AUTF8String> aFeatures,
-                        [optional] in Array<AUTF8String> aFilters,
-                        [optional] in uint64_t aActiveTabID,
-                        [optional] in double aDuration);
-  [implicit_jscontext]
-  Promise StopProfiler();
+  [implicit_jscontext, binaryname(StartProfiler)]
+  Promise StartProfiler153(in uint32_t aEntries, in double aInterval,
+                           in Array<AUTF8String> aFeatures,
+                           [optional] in Array<AUTF8String> aFilters,
+                           [optional] in uint64_t aActiveTabID,
+                           [optional] in double aDuration);
+  [implicit_jscontext, binaryname(StopProfiler)]
+  Promise StopProfiler153();
   boolean IsPaused();
   [implicit_jscontext]
   Promise Pause();
   [implicit_jscontext]
   Promise Resume();
   boolean IsSamplingPaused();
-  [implicit_jscontext]
-  Promise PauseSampling();
-  [implicit_jscontext]
-  Promise ResumeSampling();
+  [implicit_jscontext, binaryname(PauseSampling)]
+  Promise PauseSampling153();
+  [implicit_jscontext, binaryname(ResumeSampling)]
+  Promise ResumeSampling153();
 
   /*
    * Resolves the returned promise after at least one full periodic sampling in
@@ -86,8 +171,8 @@ interface nsIProfiler : nsISupports
   [implicit_jscontext]
   jsval getProfileData([optional] in double aSinceTime);
 
-  [implicit_jscontext]
-  Promise getProfileDataAsync([optional] in double aSinceTime);
+  [implicit_jscontext, binaryname(GetProfileDataAsync)]
+  Promise getProfileDataAsync153([optional] in double aSinceTime);
 
   [implicit_jscontext]
   Promise getProfileDataAsArrayBuffer([optional] in double aSinceTime);
@@ -138,7 +223,8 @@ interface nsIProfiler : nsISupports
    * Returns an array of the features that are supported in this build.
    * Features may vary depending on platform and build flags.
    */
-  Array<AUTF8String> GetFeatures();
+  [binaryname(GetFeatures)]
+  Array<AUTF8String> GetFeatures153();
 
   /**
    * Returns a JavaScript object that contains a description of the currently configured

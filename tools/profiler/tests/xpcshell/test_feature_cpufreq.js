@@ -16,7 +16,7 @@ add_task(async () => {
       AppConstants.platform
     );
     Assert.equal(
-      Services.profiler.GetFeatures().includes("cpufreq"),
+      Services.profiler.GetFeatures153().includes("cpufreq"),
       shouldBeEnabled,
       "the CPU Frequency feature should only be enabled on some platforms."
     );
@@ -91,7 +91,7 @@ async function runProfilerWithCPUSpeed(features) {
   const entries = 10000;
   const interval = 10;
   const threads = [];
-  await Services.profiler.StartProfiler(entries, interval, features, threads);
+  await Services.profiler.StartProfiler153(entries, interval, features, threads);
 
   const profile = await ProfilerTestUtils.waitSamplingAndStopAndGetProfile();
   const mainThread = profile.threads.find(({ name }) => name === "GeckoMain");

@@ -165,6 +165,8 @@ support-files = [
 
 ["test_input_stream.js"]
 
+["test_uconv_52.js"]
+
 ["test_unEscapeNonAsciiURI.js"]
 
 ["test_unEscapeURIForUI.js"]

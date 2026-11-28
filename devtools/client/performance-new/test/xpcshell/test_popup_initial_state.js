@@ -11,7 +11,7 @@ add_task(function test() {
   info("Test that we get the default preference values from the browser.");
   const preferences = PrefsPresets.getRecordingSettings(
     "aboutprofiling",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   Assert.notEqual(
@@ -65,7 +65,7 @@ add_task(function test() {
   const { getRecordingSettings, setRecordingSettings, changePreset } =
     PrefsPresets;
 
-  const supportedFeatures = Services.profiler.GetFeatures();
+  const supportedFeatures = Services.profiler.GetFeatures153();
 
   changePreset("aboutprofiling", "custom", supportedFeatures);
 

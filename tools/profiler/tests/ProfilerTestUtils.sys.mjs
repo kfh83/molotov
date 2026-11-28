@@ -33,7 +33,7 @@ export var ProfilerTestUtils = {
             "with the use of MOZ_PROFILER_STARTUP. " +
             "Stopping the profiler before starting the test."
         );
-        await Services.profiler.StopProfiler();
+        await Services.profiler.StopProfiler153();
       } else {
         throw new Error(
           "The profiler must not be active before starting it in a test."
@@ -75,14 +75,12 @@ export var ProfilerTestUtils = {
     };
     await this.assertProfilerInactive();
     const settings = Object.assign({}, defaultSettings, callersSettings);
-    return Services.profiler.StartProfiler(
-      settings.entries,
-      settings.interval,
-      settings.features,
-      settings.threads,
-      settings.activeTabId,
-      settings.duration
-    );
+    return Services.profiler.StartProfiler153(settings.entries,
+    settings.interval,
+    settings.features,
+    settings.threads,
+    settings.activeTabId,
+    settings.duration);
   },
 
   /**
@@ -305,7 +303,7 @@ export var ProfilerTestUtils = {
 
     const profileArrayBuffer =
       await Services.profiler.getProfileDataAsArrayBuffer();
-    await Services.profiler.StopProfiler();
+    await Services.profiler.StopProfiler153();
 
     const profileUint8Array = new Uint8Array(profileArrayBuffer);
     const textDecoder = new TextDecoder("utf-8", { fatal: true });

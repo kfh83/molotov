@@ -552,7 +552,7 @@ void nsPrintJob::GetDisplayTitleAndURL(Document& aDoc,
       return;
     }
 
-    nsCOMPtr<nsITextToSubURI> textToSubURI =
+    nsCOMPtr<nsITextToSubURI153> textToSubURI =
         do_GetService(NS_ITEXTTOSUBURI_CONTRACTID, &rv);
     if (NS_FAILED(rv)) {
       return;

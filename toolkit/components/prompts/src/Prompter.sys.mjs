@@ -706,7 +706,7 @@ Prompter.prototype = {
 var InternalPromptUtils = {
   getLocalizedString(key, formatArgs) {
     if (formatArgs) {
-      return this.strBundle.formatStringFromName(key, formatArgs);
+      return this.strBundle.formatStringFromName153(key, formatArgs);
     }
     return this.strBundle.GetStringFromName(key);
   },

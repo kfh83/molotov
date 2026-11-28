@@ -57,12 +57,10 @@ async function startProfiler() {
       threads: ["GeckoMain", "IPDL Background"],
     };
 
-    await Services.profiler.StartProfiler(
-      settings.entries,
-      settings.interval,
-      settings.features,
-      settings.threads
-    );
+    await Services.profiler.StartProfiler153(settings.entries,
+    settings.interval,
+    settings.features,
+    settings.threads);
 
     sendAsyncMessage("started");
   });
@@ -78,8 +76,8 @@ async function startProfiler() {
 async function stopProfiler() {
   let script = SpecialPowers.loadChromeScript(async () => {
     await Services.profiler.Pause();
-    const profileData = await Services.profiler.getProfileDataAsync();
-    await Services.profiler.StopProfiler();
+    const profileData = await Services.profiler.getProfileDataAsync153();
+    await Services.profiler.StopProfiler153();
     sendAsyncMessage("done", profileData);
   });
 

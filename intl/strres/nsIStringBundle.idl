@@ -23,20 +23,80 @@ class ContentParent;
 
 #define NS_STRINGBUNDLE_CONTRACTID "@mozilla.org/intl/stringbundle;1"
 
+/** 
+ * observer needs to check if the bundle handle matches
+ */
+#define NS_STRBUNDLE_LOADED_TOPIC "strbundle-loaded"
+
 %}
 
+native nsStrBundleLoadedFunc(nsStrBundleLoadedFunc);
 [ptr] native ContentParent(mozilla::dom::ContentParent);
 native ReadOnlySharedMemoryHandle(mozilla::ipc::ReadOnlySharedMemoryHandle&&);
 native MallocSizeOf(mozilla::MallocSizeOf);
 
-[scriptable, builtinclass, uuid(D85A17C2-AA7C-11d2-9B8C-00805F8A16D9)]
+[scriptable, uuid(D85A17C2-AA7C-11d2-9B8C-00805F8A16D9)]
 interface nsIStringBundle : nsISupports
 {
-  AString GetStringFromID(in long aID);
+  wstring GetStringFromID(in long aID);
+  wstring GetStringFromName(in wstring aName);
+
+  // this is kind of like smprintf - except that you can
+  // only pass it unicode strings, using the %S formatting character.
+  // the id or name should refer to a string in the bundle that
+  // uses %S.. do NOT try to use any other types.
+  // this uses nsTextFormatter::smprintf to do the dirty work.
+  wstring formatStringFromID(in long aID,
+                             [array, size_is(length)] in wstring params,
+                             in unsigned long length);
+  wstring formatStringFromName(in wstring aName,
+                               [array, size_is(length)] in wstring params,
+                               in unsigned long length);
+  /*
+  Implements nsISimpleEnumerator, replaces nsIEnumerator 
+  */
+  nsISimpleEnumerator getSimpleEnumeration();
+
+};
+
+[scriptable, uuid(D85A17C0-AA7C-11d2-9B8C-00805F8A16D9)]
+interface nsIStringBundleService : nsISupports
+{
+  nsIStringBundle createBundle(in string aURLSpec);
+  nsIStringBundle createExtensibleBundle(in string aRegistryKey);
+
+  /**
+   * Formats a message string from a status code and status arguments.
+   * @param aStatus - The status code. This is mapped into a string ID and
+   *            and used in the string lookup process (see nsIErrorService).
+   * @param aStatusArg - The status message argument(s). Multiple arguments
+   *            can be separated by newline ('\n') characters.
+   * @return the formatted message
+   */
+  wstring formatStatusMessage(in nsresult aStatus, in wstring aStatusArg);
+
+  /**
+   * flushes the string bundle cache - useful when the locale changes or
+   * when we need to get some extra memory back
+   * 
+   * at some point, we might want to make this flush all the bundles,
+   * because any bundles that are floating around when the locale changes
+   * will suddenly contain bad data
+   *
+   */
+  void flushBundles();
+};
+
+/** The later declaration of nsIStringBundle. */
+[scriptable, builtinclass, uuid(ad91fd91-3d80-4e78-a5ac-db9ec14eabf9)]
+interface nsIStringBundle153 : nsISupports
+{
+  [binaryname(GetStringFromID)]
+  AString GetStringFromID153(in long aID);
 
   // This method is mostly used from JS, where AUTF8String is appropriate.
   [binaryname(GetStringFromAUTF8Name)]
-  AString GetStringFromName(in AUTF8String aName);
+  AString GetStringFromName153(in AUTF8String aName);
 
   // This method is mostly used from C++, where |string| is appropriate because
   // the names are most often 8-bit string literals (normally ASCII, though
@@ -46,7 +106,7 @@ interface nsIStringBundle : nsISupports
 
   // This method is mostly used from JS, where AUTF8String is appropriate.
   [binaryname(FormatStringFromAUTF8Name)]
-  AString formatStringFromName(in AUTF8String aName, in Array<AString> params);
+  AString formatStringFromName153(in AUTF8String aName, in Array<AString> params);
 
   // This method is mostly used from C++, where |string| is appropriate because
   // the names are most often 8-bit string literals (normally ASCII, though
@@ -65,10 +125,11 @@ interface nsIStringBundle : nsISupports
   [notxpcom, nostdcall] size_t SizeOfIncludingThisIfUnshared(in MallocSizeOf aMallocSizeOf);
 };
 
-[scriptable, builtinclass, uuid(D85A17C0-AA7C-11d2-9B8C-00805F8A16D9)]
-interface nsIStringBundleService : nsISupports
+/** The later declaration of nsIStringBundleService. */
+[scriptable, builtinclass, uuid(8e89e2cf-6b1e-40bc-a907-bb9b46f3cc3d)]
+interface nsIStringBundleService153 : nsISupports
 {
-  nsIStringBundle createBundle(in string aURLSpec);
+  nsIStringBundle153 createBundle(in string aURLSpec);
 
   /**
    * flushes the string bundle cache - useful when the locale changes or

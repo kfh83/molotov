@@ -10,7 +10,7 @@ add_task(async function test_change_in_popup() {
   PrefsPresets.changePreset(
     "aboutprofiling",
     "web-developer",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   info(
@@ -135,7 +135,7 @@ add_task(async function test_change_in_about_profiling() {
   PrefsPresets.changePreset(
     "aboutprofiling",
     "web-developer",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   info(
@@ -320,7 +320,7 @@ add_task(async function test_change_in_devtools_panel() {
   PrefsPresets.changePreset(
     "aboutprofiling",
     "web-developer",
-    Services.profiler.GetFeatures()
+    Services.profiler.GetFeatures153()
   );
 
   info(

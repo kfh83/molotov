@@ -211,7 +211,7 @@ export const LoginManagerContextMenu = {
    */
   _getLocalizedString(key, formatArgs) {
     if (formatArgs) {
-      return this._stringBundle.formatStringFromName(key, formatArgs);
+      return this._stringBundle.formatStringFromName153(key, formatArgs);
     }
     return this._stringBundle.GetStringFromName(key);
   },

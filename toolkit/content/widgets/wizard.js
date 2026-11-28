@@ -417,7 +417,7 @@
           if (AppConstants.platform == "macosx") {
             label = this._bundle.GetStringFromName("default-first-title-mac");
           } else {
-            label = this._bundle.formatStringFromName("default-first-title", [
+            label = this._bundle.formatStringFromName153("default-first-title", [
               this.title,
             ]);
           }
@@ -425,7 +425,7 @@
           if (AppConstants.platform == "macosx") {
             label = this._bundle.GetStringFromName("default-last-title-mac");
           } else {
-            label = this._bundle.formatStringFromName("default-last-title", [
+            label = this._bundle.formatStringFromName153("default-last-title", [
               this.title,
             ]);
           }

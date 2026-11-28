@@ -54,10 +54,13 @@ class xpcTestObjectReadWrite final : public nsIXPCTestObjectReadWrite {
   PRTime timeProperty;
 };
 
-class nsXPCTestParams final : public nsIXPCTestParams {
+class nsXPCTestParams final : public nsIXPCTestParams,
+                              public nsIXPCTestParams153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIXPCTESTPARAMS
+  NS_DECL_NSIXPCTESTPARAMS153
+  NS_IMETHOD TestDOMString(const nsAString& a, nsAString& b,
+                           nsAString& _retval) override;
 
   nsXPCTestParams() = default;
 

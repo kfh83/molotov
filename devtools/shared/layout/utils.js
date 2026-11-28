@@ -350,11 +350,11 @@ function safelyGetContentWindow(frame) {
   }
 
   const walker = Cc["@mozilla.org/inspector/deep-tree-walker;1"].createInstance(
-    Ci.inIDeepTreeWalker
+    Ci.inIDeepTreeWalker153
   );
   walker.showSubDocuments = true;
   walker.showDocumentsAsNodes = true;
-  walker.init(frame);
+  walker.init153(frame);
   walker.currentNode = frame;
 
   const document = walker.nextNode();

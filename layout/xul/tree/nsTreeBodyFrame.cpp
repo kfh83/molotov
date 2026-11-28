@@ -312,8 +312,8 @@ void nsTreeBodyFrame::Destroy(DestroyContext& aContext) {
 
   RefPtr tree = mTree;
 
-  if (nsCOMPtr<nsITreeView> view = std::move(mView)) {
-    nsCOMPtr<nsITreeSelection> sel;
+  if (nsCOMPtr<nsITreeView153> view = std::move(mView)) {
+    nsCOMPtr<nsITreeSelection153> sel;
     view->GetSelection(getter_AddRefs(sel));
     if (sel) {
       sel->SetTree(nullptr);
@@ -352,7 +352,7 @@ void nsTreeBodyFrame::EnsureView() {
   if (!tree) {
     return;
   }
-  nsCOMPtr<nsITreeView> treeView = tree->GetView();
+  nsCOMPtr<nsITreeView153> treeView = tree->GetView();
   if (!treeView || !weakFrame.IsAlive()) {
     return;
   }
@@ -428,7 +428,7 @@ bool nsTreeBodyFrame::ReflowFinished() {
                            nsGkAtoms::_true, eCaseMatters)) {
       // make sure that the current selected item is still
       // visible after the tree changes size.
-      if (nsCOMPtr<nsITreeSelection> sel = GetSelection()) {
+      if (nsCOMPtr<nsITreeSelection153> sel = GetSelection()) {
         int32_t currentIndex;
         sel->GetCurrentIndex(&currentIndex);
         if (currentIndex != -1) {
@@ -450,7 +450,7 @@ void nsTreeBodyFrame::ReflowCallbackCanceled() {
   mReflowCallbackPosted = false;
 }
 
-nsresult nsTreeBodyFrame::GetView(nsITreeView** aView) {
+nsresult nsTreeBodyFrame::GetView(nsITreeView153** aView) {
   *aView = nullptr;
   AutoWeakFrame weakFrame(this);
   EnsureView();
@@ -459,17 +459,17 @@ nsresult nsTreeBodyFrame::GetView(nsITreeView** aView) {
   return NS_OK;
 }
 
-nsresult nsTreeBodyFrame::SetView(nsITreeView* aView) {
+nsresult nsTreeBodyFrame::SetView(nsITreeView153* aView) {
   if (aView == mView) {
     return NS_OK;
   }
 
   // First clear out the old view.
-  nsCOMPtr<nsITreeView> oldView = std::move(mView);
+  nsCOMPtr<nsITreeView153> oldView = std::move(mView);
   if (oldView) {
     AutoWeakFrame weakFrame(this);
 
-    nsCOMPtr<nsITreeSelection> sel;
+    nsCOMPtr<nsITreeSelection153> sel;
     oldView->GetSelection(getter_AddRefs(sel));
     if (sel) {
       sel->SetTree(nullptr);
@@ -504,7 +504,7 @@ nsresult nsTreeBodyFrame::SetView(nsITreeView* aView) {
   if (aView) {
     // Give the view a new empty selection object to play with, but only if it
     // doesn't have one already.
-    nsCOMPtr<nsITreeSelection> sel;
+    nsCOMPtr<nsITreeSelection153> sel;
     aView->GetSelection(getter_AddRefs(sel));
     if (sel) {
       sel->SetTree(treeContent);
@@ -531,9 +531,9 @@ nsresult nsTreeBodyFrame::SetView(nsITreeView* aView) {
   return NS_OK;
 }
 
-already_AddRefed<nsITreeSelection> nsTreeBodyFrame::GetSelection() const {
-  nsCOMPtr<nsITreeSelection> sel;
-  if (nsCOMPtr<nsITreeView> view = GetExistingView()) {
+already_AddRefed<nsITreeSelection153> nsTreeBodyFrame::GetSelection() const {
+  nsCOMPtr<nsITreeSelection153> sel;
+  if (nsCOMPtr<nsITreeView153> view = GetExistingView()) {
     view->GetSelection(getter_AddRefs(sel));
   }
   return sel.forget();
@@ -542,7 +542,7 @@ already_AddRefed<nsITreeSelection> nsTreeBodyFrame::GetSelection() const {
 nsresult nsTreeBodyFrame::SetFocused(bool aFocused) {
   if (mFocused != aFocused) {
     mFocused = aFocused;
-    if (nsCOMPtr<nsITreeSelection> sel = GetSelection()) {
+    if (nsCOMPtr<nsITreeSelection153> sel = GetSelection()) {
       sel->InvalidateSelection();
     }
   }
@@ -574,7 +574,7 @@ Maybe<CSSIntRegion> nsTreeBodyFrame::GetSelectionRegion() {
   }
 
   AutoWeakFrame wf(this);
-  nsCOMPtr<nsITreeSelection> selection = GetSelection();
+  nsCOMPtr<nsITreeSelection153> selection = GetSelection();
   if (!selection || !wf.IsAlive()) {
     return Nothing();
   }
@@ -951,7 +951,7 @@ nsresult nsTreeBodyFrame::GetCoordsForCellItem(int32_t aRow, nsTreeColumn* aCol,
 
   nsPresContext* presContext = PresContext();
 
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
 
   for (nsTreeColumn* currCol = mColumns->GetFirstColumn(); currCol;
        currCol = currCol->GetNext()) {
@@ -1174,7 +1174,7 @@ void nsTreeBodyFrame::AdjustForCellText(nsAutoString& aText, int32_t aRowIndex,
   bool widthIsGreater = nsLayoutUtils::StringWidthIsGreaterThan(
       aText, aFontMetrics, drawTarget, maxWidth);
 
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   if (aColumn->Overflow()) {
     DebugOnly<nsresult> rv;
     nsTreeColumn* nextColumn = aColumn->GetNext();
@@ -1249,7 +1249,7 @@ PseudoStyleType nsTreeBodyFrame::GetItemWithinCellAt(nscoord aX,
   // Obtain the properties for our cell.
   PrefillPropertyArray(aRowIndex, aColumn);
   nsAutoString properties;
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   view->GetCellProperties(aRowIndex, aColumn, properties);
   nsTreeUtils::TokenizeProperties(properties, mScratchArray);
 
@@ -1469,7 +1469,7 @@ nsresult nsTreeBodyFrame::GetCellWidth(int32_t aRow, nsTreeColumn* aCol,
 
   aCurrentSize = cellRect.width;
   aDesiredSize = bp.left + bp.right;
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
 
   if (aCol->IsPrimary()) {
     // If the current Column is a Primary, then we need to take into account
@@ -1586,7 +1586,7 @@ nsresult nsTreeBodyFrame::RowCountChanged(int32_t aIndex, int32_t aCount) {
   AutoWeakFrame weakFrame(this);
 
   // Adjust our selection.
-  if (nsCOMPtr<nsITreeSelection> sel = GetSelection()) {
+  if (nsCOMPtr<nsITreeSelection153> sel = GetSelection()) {
     sel->AdjustSelection(aIndex, aCount);
   }
 
@@ -1663,7 +1663,7 @@ nsresult nsTreeBodyFrame::EndUpdateBatch() {
     return NS_OK;
   }
 
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   if (!view) {
     return NS_OK;
   }
@@ -1710,7 +1710,7 @@ void nsTreeBodyFrame::PrefillPropertyArray(int32_t aRowIndex,
       mScratchArray.AppendElement(nsGkAtoms::hover);
     }
 
-    nsCOMPtr<nsITreeSelection> selection = GetSelection();
+    nsCOMPtr<nsITreeSelection153> selection = GetSelection();
     if (selection) {
       // selected
       bool isSelected;
@@ -2570,7 +2570,7 @@ ImgDrawResult nsTreeBodyFrame::PaintColumn(nsTreeColumn* aColumn,
   PrefillPropertyArray(-1, aColumn);
   nsAutoString properties;
 
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   view->GetColumnProperties(aColumn, properties);
   nsTreeUtils::TokenizeProperties(properties, mScratchArray);
 
@@ -2601,7 +2601,7 @@ ImgDrawResult nsTreeBodyFrame::PaintRow(int32_t aRowIndex,
   // background.
 
   // Without a view, we have no data. Check for this up front.
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   if (!view) {
     return ImgDrawResult::SUCCESS;
   }
@@ -2795,7 +2795,7 @@ ImgDrawResult nsTreeBodyFrame::PaintCell(
   // leaf, selected, focused, and the col ID.
   PrefillPropertyArray(aRowIndex, aColumn);
   nsAutoString properties;
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   view->GetCellProperties(aRowIndex, aColumn, properties);
   nsTreeUtils::TokenizeProperties(properties, mScratchArray);
 
@@ -2982,7 +2982,7 @@ ImgDrawResult nsTreeBodyFrame::PaintTwisty(
   // Paint the twisty, but only if we are a non-empty container.
   bool shouldPaint = false;
   bool isContainer = false;
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   view->IsContainer(aRowIndex, &isContainer);
   if (isContainer) {
     bool isContainerEmpty = false;
@@ -3235,7 +3235,7 @@ ImgDrawResult nsTreeBodyFrame::PaintText(
 
   // Now obtain the text for our cell.
   nsAutoString text;
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   view->GetCellText(aRowIndex, aColumn, text);
 
   // We're going to paint this text so we need to ensure bidi is enabled if
@@ -3451,7 +3451,7 @@ ImgDrawResult nsTreeBodyFrame::PaintDropFeedback(
   ImgDrawResult result = ImgDrawResult::SUCCESS;
 
   // Paint only if it is visible.
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   if (feedbackContext->StyleVisibility()->IsVisibleOrCollapsed()) {
     int32_t level;
     view->GetLevel(mSlots->mDropRow, &level);
@@ -3750,7 +3750,7 @@ nsresult nsTreeBodyFrame::ClearStyleAndImageCaches() {
 void nsTreeBodyFrame::RemoveImageCacheEntry(int32_t aRowIndex,
                                             nsTreeColumn* aCol) {
   nsAutoString imageSrc;
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   if (!view || NS_FAILED(view->GetImageSrc(aRowIndex, aCol, imageSrc))) {
     return;
   }
@@ -3849,7 +3849,7 @@ void nsTreeBodyFrame::ComputeDropPosition(WidgetGUIEvent* aEvent, int32_t* aRow,
   int32_t xTwips = pt.x - mInnerBox.x;
   int32_t yTwips = pt.y - mInnerBox.y;
 
-  nsCOMPtr<nsITreeView> view = GetExistingView();
+  nsCOMPtr<nsITreeView153> view = GetExistingView();
   *aRow = GetRowAtInternal(xTwips, yTwips);
   if (*aRow >= 0) {
     // Compute the top/bottom of the row in question.
@@ -3909,7 +3909,7 @@ void nsTreeBodyFrame::OpenCallback(nsITimer* aTimer, void* aClosure) {
   aTimer->Cancel();
   self->mSlots->mTimer = nullptr;
 
-  nsCOMPtr<nsITreeView> view = self->GetExistingView();
+  nsCOMPtr<nsITreeView153> view = self->GetExistingView();
   if (self->mSlots->mDropRow >= 0) {
     self->mSlots->mArray.AppendElement(self->mSlots->mDropRow);
     view->ToggleOpenState(self->mSlots->mDropRow);
@@ -3925,7 +3925,7 @@ void nsTreeBodyFrame::CloseCallback(nsITimer* aTimer, void* aClosure) {
   aTimer->Cancel();
   self->mSlots->mTimer = nullptr;
 
-  nsCOMPtr<nsITreeView> view = self->GetExistingView();
+  nsCOMPtr<nsITreeView153> view = self->GetExistingView();
   auto array = std::move(self->mSlots->mArray);
   if (!view) {
     return;

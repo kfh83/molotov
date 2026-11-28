@@ -8,7 +8,7 @@ registerCleanupFunction(() => {
 // It is not guarantee 100% hit since the profiler probes stacks every 1ms,
 // but it will happen often enough.
 add_task(async () => {
-  await Services.profiler.StartProfiler(10, 1, ["js"], ["GeckoMain"]);
+  await Services.profiler.StartProfiler153(10, 1, ["js"], ["GeckoMain"]);
   Assert.ok(Services.profiler.IsActive());
 
 /* Wasm module that is tested:
@@ -57,11 +57,11 @@ add_task(async () => {
   }
   
   Assert.ok(true, "Done");
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });
 
 add_task(async () => {
-  await Services.profiler.StartProfiler(10, 1, ["js"], ["GeckoMain"]);
+  await Services.profiler.StartProfiler153(10, 1, ["js"], ["GeckoMain"]);
   Assert.ok(Services.profiler.IsActive());
 
 /* Wasm modules that are tested:
@@ -110,7 +110,7 @@ add_task(async () => {
   }
 
   Assert.ok(true, "Done");
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });
 
 /**

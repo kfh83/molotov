@@ -9,7 +9,7 @@ add_task(async function test() {
     "Test that features that are disabled on the platform are disabled in about:profiling."
   );
 
-  const supportedFeatures = Services.profiler.GetFeatures();
+  const supportedFeatures = Services.profiler.GetFeatures153();
   const allFeatures = Services.profiler.GetAllFeatures();
   const unsupportedFeatures = allFeatures.filter(
     feature => !supportedFeatures.includes(feature)

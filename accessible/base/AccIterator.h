@@ -14,7 +14,7 @@
 
 #include <memory>
 
-class nsITreeView;
+class nsITreeView153;
 
 namespace mozilla {
 namespace dom {
@@ -292,8 +292,8 @@ class ItemIterator : public AccIterable {
  */
 class XULTreeItemIterator : public AccIterable {
  public:
-  XULTreeItemIterator(const XULTreeAccessible* aXULTree, nsITreeView* aTreeView,
-                      int32_t aRowIdx);
+  XULTreeItemIterator(const XULTreeAccessible* aXULTree,
+                      nsITreeView153* aTreeView, int32_t aRowIdx);
   virtual ~XULTreeItemIterator() = default;
 
   XULTreeItemIterator() = delete;
@@ -304,7 +304,7 @@ class XULTreeItemIterator : public AccIterable {
 
  private:
   const XULTreeAccessible* mXULTree;
-  nsITreeView* mTreeView;
+  nsITreeView153* mTreeView;
   int32_t mRowCount;
   int32_t mContainerLevel;
   int32_t mCurrRowIdx;

@@ -29,7 +29,7 @@ add_task(async function test_js_sources_in_profile_additional_info() {
     Services.profiler.Pause();
     const profileData =
       await Services.profiler.getProfileDataAsGzippedArrayBuffer();
-    await Services.profiler.StopProfiler();
+    await Services.profiler.StopProfiler153();
 
     // Verify we got profile data
     Assert.ok(!!profileData, "Should receive profile data");
@@ -102,7 +102,7 @@ add_task(async function test_js_sources_different_types() {
     Services.profiler.Pause();
     const profileData =
       await Services.profiler.getProfileDataAsGzippedArrayBuffer();
-    await Services.profiler.StopProfiler();
+    await Services.profiler.StopProfiler153();
 
     const sources = profileData.additionalInformation.jsSources;
     Assert.ok(!!sources, "Additional info should contain jsSources");
@@ -169,7 +169,7 @@ add_task(async function test_js_sources_external_scripts() {
     Services.profiler.Pause();
     const profileData =
       await Services.profiler.getProfileDataAsGzippedArrayBuffer();
-    await Services.profiler.StopProfiler();
+    await Services.profiler.StopProfiler153();
 
     const sources = profileData.additionalInformation.jsSources;
     Assert.ok(!!sources, "Additional info should contain jsSources");
@@ -256,7 +256,7 @@ add_task(async function test_js_sources_unavailable_are_omitted() {
     Services.profiler.Pause();
     const profileData =
       await Services.profiler.getProfileDataAsGzippedArrayBuffer();
-    await Services.profiler.StopProfiler();
+    await Services.profiler.StopProfiler153();
 
     Assert.ok(
       !!profileData.additionalInformation,

@@ -11,10 +11,14 @@
 #include "nsComponentManagerUtils.h"
 #include "nsGkAtoms.h"
 #include "nsIContent.h"
+#include "nsINode.h"
+#include "nsITreeBoxObject.h"
+#include "nsITreeColumns.h"
 #include "nsITreeView.h"
 #include "nsNameSpaceManager.h"
 #include "nsString.h"
 #include "nsTreeColumns.h"
+#include "TreeViewAdapters.h"
 
 using namespace mozilla;
 using dom::XULTreeElement;
@@ -274,7 +278,7 @@ nsTreeSelection::~nsTreeSelection() {
   }
 }
 
-NS_IMPL_CYCLE_COLLECTION(nsTreeSelection, mTree)
+NS_IMPL_CYCLE_COLLECTION(nsTreeSelection, mTree, mCurrentColumn)
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsTreeSelection)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsTreeSelection)
@@ -282,8 +286,24 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(nsTreeSelection)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsTreeSelection)
   NS_INTERFACE_MAP_ENTRY(nsITreeSelection)
   NS_INTERFACE_MAP_ENTRY(nsINativeTreeSelection)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsITreeSelection153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsINativeTreeSelection)
 NS_INTERFACE_MAP_END
+
+NS_IMETHODIMP nsTreeSelection::GetTree(nsITreeBoxObject** aTree) {
+  nsCOMPtr<nsITreeBoxObject> tree =
+      do_QueryInterface(static_cast<nsINode*>(mTree.get()));
+  tree.forget(aTree);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsTreeSelection::SetTree(nsITreeBoxObject* aTree) {
+  XULTreeElement* tree = NS_TreeElementFrom52(aTree);
+  if (aTree && !tree) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetTree(tree);
+}
 
 NS_IMETHODIMP nsTreeSelection::GetTree(XULTreeElement** aTree) {
   NS_IF_ADDREF(*aTree = mTree);
@@ -531,12 +551,16 @@ NS_IMETHODIMP nsTreeSelection::ClearSelection() {
   return NS_OK;
 }
 
+NS_IMETHODIMP nsTreeSelection::InvertSelection() {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
 NS_IMETHODIMP nsTreeSelection::SelectAll() {
   if (!mTree) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsITreeView> view = mTree->GetView();
+  nsCOMPtr<nsITreeView153> view = mTree->GetView();
   if (!view) {
     return NS_OK;
   }
@@ -657,6 +681,44 @@ NS_IMETHODIMP nsTreeSelection::SetCurrentIndex(int32_t aIndex) {
       mTree, (aIndex != -1 ? DOMMenuItemActive : DOMMenuItemInactive),
       CanBubble::eYes, ChromeOnlyDispatch::eNo);
   return asyncDispatcher->PostDOMEvent();
+}
+
+NS_IMETHODIMP nsTreeSelection::GetCurrentColumn(
+    nsITreeColumn** aCurrentColumn) {
+  NS_IF_ADDREF(*aCurrentColumn = mCurrentColumn);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsTreeSelection::SetCurrentColumn(
+    nsITreeColumn* aCurrentColumn) {
+  if (!mTree) {
+    return NS_ERROR_UNEXPECTED;
+  }
+  if (mCurrentColumn == aCurrentColumn) {
+    return NS_OK;
+  }
+
+  if (nsTreeColumn* col = NS_TreeColumnFrom52(mCurrentColumn)) {
+    if (mFirstRange) {
+      mTree->InvalidateCell(mFirstRange->mMin, col);
+    }
+    if (mCurrentIndex != -1) {
+      mTree->InvalidateCell(mCurrentIndex, col);
+    }
+  }
+
+  mCurrentColumn = aCurrentColumn;
+
+  if (nsTreeColumn* col = NS_TreeColumnFrom52(mCurrentColumn)) {
+    if (mFirstRange) {
+      mTree->InvalidateCell(mFirstRange->mMin, col);
+    }
+    if (mCurrentIndex != -1) {
+      mTree->InvalidateCell(mCurrentIndex, col);
+    }
+  }
+
+  return NS_OK;
 }
 
 #define ADD_NEW_RANGE(macro_range, macro_selection, macro_start, macro_end) \
@@ -810,7 +872,7 @@ void nsTreeSelection::SelectCallback(nsITimer* aTimer, void* aClosure) {
 ///////////////////////////////////////////////////////////////////////////////////
 
 nsresult NS_NewTreeSelection(XULTreeElement* aTree,
-                             nsITreeSelection** aResult) {
+                             nsITreeSelection153** aResult) {
   *aResult = new nsTreeSelection(aTree);
   if (!*aResult) {
     return NS_ERROR_OUT_OF_MEMORY;

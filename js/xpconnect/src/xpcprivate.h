@@ -1919,10 +1919,19 @@ class nsXPCException {
 /***************************************************************************/
 // 'Components' object implementation.
 
-class nsXPCComponents final : public nsIXPCComponents {
+class nsXPCComponents final : public nsIXPCComponents,
+                              public nsIXPCComponents153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIXPCCOMPONENTS
+  NS_DECL_NSIXPCCOMPONENTS153
+
+  // The 52 members that later versions removed or changed.
+  NS_IMETHOD GetInterfacesByID(
+      nsIXPCComponents_InterfacesByID** aInterfacesByID) override;
+  NS_IMETHOD GetClassesByID(
+      nsIXPCComponents_ClassesByID** aClassesByID) override;
+  NS_IMETHOD GetUtils(nsIXPCComponents_Utils** aUtils) override;
+  NS_IMETHOD ReportError(JS::HandleValue error, JSContext* cx) override;
 
  public:
   void SystemIsBeingShutDown() { ClearMembers(); }
@@ -1944,6 +1953,8 @@ class nsXPCComponents final : public nsIXPCComponents {
   RefPtr<nsXPCComponents_Exception> mException;
   RefPtr<nsXPCComponents_Constructor> mConstructor;
   RefPtr<nsXPCComponents_Utils> mUtils;
+  RefPtr<nsXPCComponents_InterfacesByID> mInterfacesByID;
+  RefPtr<nsXPCComponents_ClassesByID> mClassesByID;
 
   friend class XPCWrappedNativeScope;
 };
@@ -2179,6 +2190,12 @@ inline JSContext* xpc_GetSafeJSContext() {
 }
 
 namespace xpc {
+
+// Reflect a registered class ID into JS, as Firefox 52's
+// Components.classesByID did: a ContractID object whose name is the "{...}"
+// string of the class ID. Unwrap with xpc::JSValue2ID.
+bool ClassID2JSValue(JSContext* aCx, const nsCID& aCID,
+                     JS::MutableHandle<JS::Value> aVal);
 
 // JSNatives to expose atob and btoa in various non-DOM XPConnect scopes.
 bool Atob(JSContext* cx, unsigned argc, JS::Value* vp);

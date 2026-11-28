@@ -15,6 +15,12 @@
 
 namespace JS {
 class CallArgs;
+typedef RootedIdVector AutoIdVector;
+}
+
+typedef JS::GCContext JSFreeOp;
+namespace js {
+typedef JSClass Class;
 }
 
 %}
@@ -24,8 +30,11 @@ interface nsIXPConnectWrappedNative;
 [ptr] native JSContextPtr(JSContext);
 [ptr] native JSObjectPtr(JSObject);
 [ptr] native JSValPtr(JS::Value);
+[ptr] native JSFreeOpPtr(JSFreeOp);
 [ptr] native JSGCContextPtr(JS::GCContext);
 [ref] native JSCallArgsRef(const JS::CallArgs);
+[ref] native JSAutoIdVector(JS::AutoIdVector);
+[ptr] native jsClassPtr(const js::Class);
 [ptr] native JSClassPtr(const JSClass);
       native JSMutableHandleIdVector(JS::MutableHandleVector<JS::PropertyKey>);
 
@@ -63,6 +72,100 @@ interface nsIXPConnectWrappedNative;
  */
 [uuid(19b70b26-7c3f-437f-a04a-2a8f9e28b617)]
 interface nsIXPCScriptable : nsISupports
+{
+    /* bitflags used for 'flags' (only 32 bits available!) */
+
+    const uint32_t WANT_PRECREATE                   = 1 <<  0;
+    // unused bit here
+    // unused bit here
+    const uint32_t WANT_ADDPROPERTY                 = 1 <<  3;
+    // unused bit here
+    const uint32_t WANT_GETPROPERTY                 = 1 <<  5;
+    const uint32_t WANT_SETPROPERTY                 = 1 <<  6;
+    const uint32_t WANT_ENUMERATE                   = 1 <<  7;
+    const uint32_t WANT_NEWENUMERATE                = 1 <<  8;
+    const uint32_t WANT_RESOLVE                     = 1 <<  9;
+    // unused bit here
+    const uint32_t WANT_FINALIZE                    = 1 << 11;
+    // unused bit here!
+    const uint32_t WANT_CALL                        = 1 << 13;
+    const uint32_t WANT_CONSTRUCT                   = 1 << 14;
+    const uint32_t WANT_HASINSTANCE                 = 1 << 15;
+    // Unused bit here!
+    const uint32_t USE_JSSTUB_FOR_ADDPROPERTY       = 1 << 17;
+    const uint32_t USE_JSSTUB_FOR_DELPROPERTY       = 1 << 18;
+    const uint32_t USE_JSSTUB_FOR_SETPROPERTY       = 1 << 19;
+    // Unused bit here!
+    const uint32_t DONT_ENUM_QUERY_INTERFACE        = 1 << 21;
+    const uint32_t DONT_ASK_INSTANCE_FOR_SCRIPTABLE = 1 << 22;
+    const uint32_t CLASSINFO_INTERFACES_ONLY        = 1 << 23;
+    const uint32_t ALLOW_PROP_MODS_DURING_RESOLVE   = 1 << 24;
+    const uint32_t ALLOW_PROP_MODS_TO_PROTOTYPE     = 1 << 25;
+    const uint32_t IS_GLOBAL_OBJECT                 = 1 << 26;
+    const uint32_t DONT_REFLECT_INTERFACE_NAMES     = 1 << 27;
+
+    // The high order bit is RESERVED for consumers of these flags. 
+    // No implementor of this interface should ever return flags 
+    // with this bit set.
+    const uint32_t RESERVED                         = 1 << 31;
+
+    readonly attribute string   className;
+    [notxpcom,nostdcall] uint32_t getScriptableFlags();
+    [notxpcom,nostdcall] jsClassPtr getClass();
+
+    void   preCreate(in nsISupports nativeObj, in JSContextPtr cx,
+                     in JSObjectPtr globalObj, out JSObjectPtr parentObj);
+
+    boolean addProperty(in nsIXPConnectWrappedNative wrapper,
+                       in JSContextPtr cx, in JSObjectPtr obj, in jsid id,
+                       in jsval val);
+
+    boolean getProperty(in nsIXPConnectWrappedNative wrapper,
+                       in JSContextPtr cx, in JSObjectPtr obj, in jsid id,
+                       in JSValPtr vp);
+
+    boolean setProperty(in nsIXPConnectWrappedNative wrapper,
+                       in JSContextPtr cx, in JSObjectPtr obj, in jsid id,
+                       in JSValPtr vp);
+
+    boolean enumerate(in nsIXPConnectWrappedNative wrapper,
+                     in JSContextPtr cx, in JSObjectPtr obj);
+
+    boolean newEnumerate(in nsIXPConnectWrappedNative wrapper,
+                        in JSContextPtr cx, in JSObjectPtr obj,
+                        in JSAutoIdVector properties);
+
+    boolean resolve(in nsIXPConnectWrappedNative wrapper,
+                    in JSContextPtr cx, in JSObjectPtr obj, in jsid id,
+                    out boolean resolvedp);
+
+    void   finalize(in nsIXPConnectWrappedNative wrapper,
+                    in JSFreeOpPtr fop, in JSObjectPtr obj);
+
+    boolean call(in nsIXPConnectWrappedNative wrapper,
+                in JSContextPtr cx, in JSObjectPtr obj,
+                in JSCallArgsRef args);
+
+    boolean construct(in nsIXPConnectWrappedNative wrapper,
+                     in JSContextPtr cx, in JSObjectPtr obj,
+                     in JSCallArgsRef args);
+
+    boolean hasInstance(in nsIXPConnectWrappedNative wrapper,
+                       in JSContextPtr cx, in JSObjectPtr obj,
+                       in jsval val, out boolean bp);
+
+    void postCreatePrototype(in JSContextPtr cx, in JSObjectPtr proto);
+};
+
+/**
+ * nsIXPCScriptable as later versions declare it (C++ name nsIXPCScriptable).
+ * Note: This is not really an XPCOM interface.  For example, callers must
+ * guarantee that they set the *_retval of the various methods that return a
+ * boolean to PR_TRUE before making the call.  Implementations may skip writing
+ * to *_retval unless they want to return PR_FALSE.
+ */
+[uuid(36692113-d1ae-4a1c-81f6-0b23eb28ddca)]
+interface nsIXPCScriptable153 : nsISupports
 {
     readonly attribute AUTF8String className;
     [notxpcom,nostdcall] uint32_t getScriptableFlags();
@@ -118,3 +221,15 @@ interface nsIXPCScriptable : nsISupports
     #undef GET_IT
 %}
 };
+
+%{C++
+// A tear-off answering the 52 nsIXPCScriptable over a later one; returned
+// with a zero refcount, for interface-map entries.
+nsIXPCScriptable52* NS_NewXPCScriptable52TearOff(nsIXPCScriptable* aInner);
+
+#define NS_INTERFACE_MAP_ENTRY_XPCSCRIPTABLE52                              \
+  if (aIID.Equals(NS_GET_IID(nsIXPCScriptable52))) {                        \
+    foundInterface =                                                        \
+        NS_NewXPCScriptable52TearOff(static_cast<nsIXPCScriptable*>(this)); \
+  } else
+%}

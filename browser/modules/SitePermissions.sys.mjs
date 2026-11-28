@@ -714,7 +714,7 @@ export var SitePermissions = {
       return key;
     }
     let labelID = gPermissions.get(id).labelID || id;
-    return gStringBundle.formatStringFromName(`permission.${labelID}.label`, [
+    return gStringBundle.formatStringFromName153(`permission.${labelID}.label`, [
       key,
     ]);
   },

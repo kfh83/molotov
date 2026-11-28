@@ -4,6 +4,7 @@
 
 XPIDL_SOURCES += [
     "nsIFontEnumerator.idl",
+    "nsIScriptableRegion.idl",
 ]
 
 XPIDL_MODULE = "gfx"

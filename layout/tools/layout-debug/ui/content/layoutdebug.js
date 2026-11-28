@@ -533,12 +533,10 @@ function OnLDBLoad() {
             "profile will not be symbolicated.\n"
         );
       }
-      Services.profiler.StartProfiler(
-        1 << 20,
-        1,
-        ["default"],
-        ["GeckoMain", "Compositor", "Renderer", "RenderBackend", "StyleThread"]
-      );
+      Services.profiler.StartProfiler153(1 << 20,
+      1,
+      ["default"],
+      ["GeckoMain", "Compositor", "Renderer", "RenderBackend", "StyleThread"]);
       if (gArgs.url) {
         // Switch to the right kind of content process, and wait a bit so that
         // the profiler has had a chance to attach to it.

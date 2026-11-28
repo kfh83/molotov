@@ -1,0 +1,4 @@
+content test52a test/
+content test52b test/ remoteenabled=yes
+content test52c test/ remoteenabled=yes remoterequired=yes
+locale test52a en-US test/

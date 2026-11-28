@@ -77,7 +77,7 @@ add_task(
     Services.profiler.Pause();
     const profileData =
       await Services.profiler.getProfileDataAsGzippedArrayBuffer();
-    await Services.profiler.StopProfiler();
+    await Services.profiler.StopProfiler153();
 
     Assert.ok(
       !!profileData.additionalInformation,

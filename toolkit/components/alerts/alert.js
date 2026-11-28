@@ -57,14 +57,14 @@ function prefillAlertInfo() {
         let label = document.getElementById("alertSourceLabel");
         label.setAttribute(
           "value",
-          ALERT_BUNDLE.formatStringFromName("source.label", [hostPort])
+          ALERT_BUNDLE.formatStringFromName153("source.label", [hostPort])
         );
         let doNotDisturbMenuItem = document.getElementById(
           "doNotDisturbMenuItem"
         );
         doNotDisturbMenuItem.setAttribute(
           "label",
-          ALERT_BUNDLE.formatStringFromName("pauseNotifications.label", [
+          ALERT_BUNDLE.formatStringFromName153("pauseNotifications.label", [
             BRAND_NAME,
           ])
         );
@@ -73,7 +73,7 @@ function prefillAlertInfo() {
         );
         disableForOrigin.setAttribute(
           "label",
-          ALERT_BUNDLE.formatStringFromName(
+          ALERT_BUNDLE.formatStringFromName153(
             "webActions.disableForOrigin.label",
             [hostPort]
           )

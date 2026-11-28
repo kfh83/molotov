@@ -10,16 +10,28 @@
 #include "nsITimer.h"
 #include "nsITreeSelection.h"
 
+class nsITreeBoxObject;
+class nsITreeColumn;
 class nsTreeColumn;
 struct nsTreeRange;
 
-class nsTreeSelection final : public nsINativeTreeSelection {
+class nsTreeSelection final : public nsINativeTreeSelection,
+                              public nsITreeSelection153 {
  public:
   explicit nsTreeSelection(mozilla::dom::XULTreeElement* aTree);
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_CLASS(nsTreeSelection)
-  NS_DECL_NSITREESELECTION
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsTreeSelection,
+                                           nsINativeTreeSelection)
+  NS_DECL_NSITREESELECTION153
+
+  // The nsITreeSelection members that nsITreeSelection153 lacks or types
+  // differently.
+  NS_IMETHOD GetTree(nsITreeBoxObject** aTree) override;
+  NS_IMETHOD SetTree(nsITreeBoxObject* aTree) override;
+  NS_IMETHOD InvertSelection() override;
+  NS_IMETHOD GetCurrentColumn(nsITreeColumn** aCurrentColumn) override;
+  NS_IMETHOD SetCurrentColumn(nsITreeColumn* aCurrentColumn) override;
 
   // nsINativeTreeSelection: Untrusted code can use us
   NS_IMETHOD EnsureNative() override { return NS_OK; }
@@ -45,9 +57,11 @@ class nsTreeSelection final : public nsINativeTreeSelection {
   nsTreeRange* mFirstRange;  // Our list of ranges.
 
   nsCOMPtr<nsITimer> mSelectTimer;
+
+  nsCOMPtr<nsITreeColumn> mCurrentColumn;
 };
 
 nsresult NS_NewTreeSelection(mozilla::dom::XULTreeElement* aTree,
-                             nsITreeSelection** aResult);
+                             nsITreeSelection153** aResult);
 
 #endif

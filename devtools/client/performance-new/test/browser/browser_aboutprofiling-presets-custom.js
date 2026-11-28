@@ -8,7 +8,7 @@ add_task(async function test() {
   info(
     "Test that about:profiling presets override the individual settings when changed."
   );
-  const supportedFeatures = Services.profiler.GetFeatures();
+  const supportedFeatures = Services.profiler.GetFeatures153();
 
   if (!supportedFeatures.includes("stackwalk")) {
     ok(true, "This platform does not support stackwalking, skip this test.");

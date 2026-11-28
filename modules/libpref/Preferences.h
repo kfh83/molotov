@@ -90,8 +90,10 @@ static const int kPrefMapFileDescriptor = 9;
 enum class PrefValueKind : uint8_t { Default, User };
 
 class Preferences final : public nsIPrefService,
+                          public nsIPrefService52,
                           public nsIObserver,
                           public nsIPrefBranch,
+                          public nsIPrefBranch52,
                           public nsSupportsWeakReference {
   friend class ::nsPrefBranch;
 
@@ -102,6 +104,27 @@ class Preferences final : public nsIPrefService,
   NS_DECL_NSIPREFSERVICE
   NS_FORWARD_NSIPREFBRANCH(mRootBranch->)
   NS_DECL_NSIOBSERVER
+
+  // nsIPrefService52 members that differ from nsIPrefService.
+  NS_IMETHOD ReadUserPrefs(nsIFile* aFile) override;
+  NS_IMETHOD ResetUserPrefs() override;
+  NS_IMETHOD GetBranch(const char* aPrefRoot,
+                       nsIPrefBranch52** aRetVal) override;
+  NS_IMETHOD GetDefaultBranch(const char* aPrefRoot,
+                              nsIPrefBranch52** aRetVal) override;
+
+  // nsIPrefBranch52 members that differ from nsIPrefBranch.
+  NS_IMETHOD GetRoot(char** aRoot) override;
+  NS_IMETHOD GetPrefType(const char* aPrefName, int32_t* aRetVal) override;
+  NS_IMETHOD GetCharPref(const char* aPrefName, char** aRetVal) override;
+  NS_IMETHOD SetCharPref(const char* aPrefName, const char* aValue) override;
+  NS_IMETHOD ResetBranch(const char* aStartingAt) override;
+  NS_IMETHOD GetChildList(const char* aStartingAt, uint32_t* aCount,
+                          char*** aChildArray) override;
+  NS_IMETHOD AddObserver(const char* aDomain, nsIObserver* aObserver,
+                         bool aHoldWeak) override;
+  NS_IMETHOD RemoveObserver(const char* aDomain,
+                            nsIObserver* aObserver) override;
 
   Preferences();
 
@@ -467,8 +490,6 @@ class Preferences final : public nsIPrefService,
       nsIFile* aFile, SaveMethod aSaveMethod,
       UniquePtr<MozPromiseHolder<WritePrefFilePromise>> aPromise = nullptr,
       const nsIPrefOverrideMap* aPrefOverrideMap = nullptr);
-
-  nsresult ResetUserPrefs();
 
   // Helpers for implementing
   // Register(Prefix)Callback/Unregister(Prefix)Callback.

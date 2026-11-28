@@ -9,13 +9,19 @@
 #include "nsString.h"
 #include "nsTArray.h"
 
-class nsProfilerStartParams : public nsIProfilerStartParams {
+class nsProfilerStartParams : public nsIProfilerStartParams,
+                              public nsIProfilerStartParams153 {
  public:
   // This class can be used on multiple threads. For example, it's used for the
   // observer notification from profiler_start, which can run on any thread but
   // posts the notification to the main thread.
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIPROFILERSTARTPARAMS
+  NS_DECL_NSIPROFILERSTARTPARAMS153
+
+  NS_IMETHOD SetEntries(uint32_t aEntries) override;
+  NS_IMETHOD SetInterval(double aInterval) override;
+  virtual const nsTArray<nsCString>& GetFeatures() override;
+  virtual const nsTArray<nsCString>& GetThreadFilterNames() override;
 
   nsProfilerStartParams(uint32_t aEntries,
                         const mozilla::Maybe<double>& aDuration,
@@ -29,6 +35,7 @@ class nsProfilerStartParams : public nsIProfilerStartParams {
   double mInterval;
   uint32_t mFeatures;
   nsTArray<nsCString> mFilters;
+  nsTArray<nsCString> mFeatureNames;
   uint64_t mActiveTabID;
 };
 

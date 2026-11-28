@@ -111,7 +111,7 @@ export class ShieldFrameChild extends JSWindowActorChild {
           strings[str.key] = str.value;
         }
         const brandName = lazy.gBrandBundle.GetStringFromName("brandShortName");
-        strings.enabledList = lazy.gStringBundle.formatStringFromName(
+        strings.enabledList = lazy.gStringBundle.formatStringFromName153(
           "enabledList",
           [brandName]
         );

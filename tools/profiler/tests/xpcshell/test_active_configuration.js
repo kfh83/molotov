@@ -21,13 +21,11 @@ add_task(async () => {
     const threads = ["GeckoMain"];
     const features = ["js"];
     const activeTabID = 123;
-    await Services.profiler.StartProfiler(
-      entries,
-      interval,
-      features,
-      threads,
-      activeTabID
-    );
+    await Services.profiler.StartProfiler153(entries,
+    interval,
+    features,
+    threads,
+    activeTabID);
 
     info("Generate the activeConfiguration.");
     const { activeConfiguration } = Services.profiler;
@@ -66,15 +64,13 @@ add_task(async () => {
     const duration = 20;
 
     info("Restart the profiler with a new configuration.");
-    await Services.profiler.StartProfiler(
-      entries,
-      interval,
-      features,
-      threads,
-      activeTabID,
-      // Also start it with duration, this property is optional.
-      duration
-    );
+    await Services.profiler.StartProfiler153(entries,
+    interval,
+    features,
+    threads,
+    activeTabID,
+    // Also start it with duration, this property is optional.
+    duration);
 
     info("Generate the activeConfiguration.");
     const { activeConfiguration } = Services.profiler;
@@ -105,7 +101,7 @@ add_task(async () => {
     );
   }
 
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 
   equal(
     Services.profiler.activeConfiguration,

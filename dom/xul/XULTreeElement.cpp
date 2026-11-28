@@ -12,14 +12,23 @@
 #include "mozilla/dom/XULTreeElementBinding.h"
 #include "nsCOMPtr.h"
 #include "nsError.h"
+#include "nsITreeBoxObject.h"
 #include "nsITreeSelection.h"
 #include "nsScrollbarFrame.h"
 #include "nsTreeBodyFrame.h"
 #include "nsTreeContentView.h"
+#include "TreeViewAdapters.h"
 
 namespace mozilla::dom {
 
-NS_IMPL_ISUPPORTS_CYCLE_COLLECTION_INHERITED_0(XULTreeElement, nsXULElement)
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(XULTreeElement)
+  // Firefox 52's tree box object, member-less for now: the tree answers it.
+  if (aIID.Equals(NS_GET_IID(nsITreeBoxObject)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+  else
+NS_INTERFACE_MAP_END_INHERITING(nsXULElement)
+NS_IMPL_ADDREF_INHERITED(XULTreeElement, nsXULElement)
+NS_IMPL_RELEASE_INHERITED(XULTreeElement, nsXULElement)
 NS_IMPL_CYCLE_COLLECTION_INHERITED(XULTreeElement, nsXULElement, mView)
 
 JSObject* XULTreeElement::WrapNode(JSContext* aCx,
@@ -30,7 +39,7 @@ JSObject* XULTreeElement::WrapNode(JSContext* aCx,
 void XULTreeElement::UnbindFromTree(UnbindContext& aContext) {
   // Drop the view's ref to us.
   if (mView) {
-    nsCOMPtr<nsITreeSelection> sel;
+    nsCOMPtr<nsITreeSelection153> sel;
     mView->GetSelection(getter_AddRefs(sel));
     if (sel) {
       sel->SetTree(nullptr);
@@ -45,7 +54,7 @@ void XULTreeElement::UnbindFromTree(UnbindContext& aContext) {
 void XULTreeElement::DestroyContent() {
   // Drop the view's ref to us.
   if (mView) {
-    nsCOMPtr<nsITreeSelection> sel;
+    nsCOMPtr<nsITreeSelection153> sel;
     mView->GetSelection(getter_AddRefs(sel));
     if (sel) {
       sel->SetTree(nullptr);
@@ -105,14 +114,20 @@ nsTreeBodyFrame* XULTreeElement::GetTreeBodyFrame(FlushType aFlushType) {
   return mTreeBody;
 }
 
-already_AddRefed<nsITreeView> XULTreeElement::GetView(FlushType aFlushType) {
+already_AddRefed<nsITreeView> XULTreeElement::GetView(CallerType) {
+  nsCOMPtr<nsITreeView153> view = GetView();
+  return NS_TreeView52(view);
+}
+
+already_AddRefed<nsITreeView153> XULTreeElement::GetView(
+    FlushType aFlushType) {
   if (!mTreeBody) {
     if (!GetTreeBodyFrame(aFlushType)) {
       return nullptr;
     }
 
     if (mView) {
-      nsCOMPtr<nsITreeView> view;
+      nsCOMPtr<nsITreeView153> view;
       // Our new frame needs to initialise itself
       mTreeBody->GetView(getter_AddRefs(view));
       return view.forget();
@@ -139,10 +154,17 @@ void XULTreeElement::SetView(nsITreeView* aView, CallerType aCallerType,
     return;
   }
 
-  mView = aView;
+  nsCOMPtr<nsITreeView153> view;
+  nsCOMPtr<nsITreeView> current = NS_TreeView52(mView);
+  if (aView && SameCOMIdentity(current, aView)) {
+    view = mView;
+  } else {
+    view = NS_TreeView153(aView);
+  }
+  mView = view;
   nsTreeBodyFrame* body = GetTreeBodyFrame();
   if (body) {
-    body->SetView(aView);
+    body->SetView(view);
   }
 }
 

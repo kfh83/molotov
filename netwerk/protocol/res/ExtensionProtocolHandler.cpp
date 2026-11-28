@@ -375,7 +375,8 @@ void ExtensionStreamGetter::OnFD(const FileDescriptor& aFD) {
   }
 
   RefPtr<FileDescriptorFile> fdFile = new FileDescriptorFile(aFD, mJarFile);
-  mJarChannel->SetJarFile(fdFile);
+  nsCOMPtr<nsIJARChannel153>(do_QueryInterface(mJarChannel))
+      ->SetJarFile(fdFile);
   nsresult rv = NS_AsyncOpen153(mJarChannel, listener);
   if (NS_FAILED(rv)) {
     CancelRequest(listener, channel, rv);
@@ -1014,7 +1015,8 @@ Result<Ok, nsresult> ExtensionProtocolHandler::SubstituteRemoteJarChannel(
   MOZ_TRY(rv);
 
   bool isCached = false;
-  MOZ_TRY(jarChannel->EnsureCached(&isCached));
+  nsCOMPtr<nsIJARChannel153> jarChannel153 = do_QueryInterface(jarChannel);
+  MOZ_TRY(jarChannel153->EnsureCached(&isCached));
   if (MOZ_LOG_TEST(gExtProtocolLog, LogLevel::Debug)) {
     (void)LogCacheCheck(jarChannel, jarURI, isCached);
   }

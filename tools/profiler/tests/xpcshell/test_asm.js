@@ -11,7 +11,7 @@ add_task(async () => {
   }
 
   const ms = 10;
-  await Services.profiler.StartProfiler(10000, ms, ["js"]);
+  await Services.profiler.StartProfiler153(10000, ms, ["js"]);
 
   let stack = null;
   function ffi_function() {
@@ -72,5 +72,5 @@ add_task(async () => {
   Assert.less(i2, i3);
   Assert.less(i3, i4);
 
-  await Services.profiler.StopProfiler();
+  await Services.profiler.StopProfiler153();
 });

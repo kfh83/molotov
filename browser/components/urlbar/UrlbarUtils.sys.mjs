@@ -1954,7 +1954,7 @@ export var UrlbarUtils = {
   unEscapeURIForUI(uri) {
     return uri.length > this.MAX_TEXT_LENGTH
       ? uri
-      : Services.textToSubURI.unEscapeURIForUI(uri);
+      : Services.textToSubURI.unEscapeURIForUI153(uri);
   },
 
   /**

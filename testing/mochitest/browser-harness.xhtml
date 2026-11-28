@@ -336,7 +336,7 @@
           }
           Services.profiler
             .dumpProfileToFileAsync(filename)
-            .then(() => Services.profiler.StopProfiler())
+            .then(() => Services.profiler.StopProfiler153())
             .then(() => Cu.exitIfInAutomation());
         } else {
           Services.startup.quit(Ci.nsIAppStartup.eForceQuit);

@@ -1079,7 +1079,7 @@ function getDefaultFileName(
       } catch (e) {}
     }
     if (fileName) {
-      return Services.textToSubURI.unEscapeURIForUI(
+      return Services.textToSubURI.unEscapeURIForUI153(
         fileName,
         /* dontEscape = */ true
       );
@@ -1106,7 +1106,7 @@ function getDefaultFileName(
     var url = aURI.QueryInterface(Ci.nsIURL);
     if (url.fileName != "") {
       // 3) Use the actual file name, if present
-      return Services.textToSubURI.unEscapeURIForUI(
+      return Services.textToSubURI.unEscapeURIForUI153(
         url.fileName,
         /* dontEscape = */ true
       );

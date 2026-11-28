@@ -959,7 +959,7 @@ void nsAccessibilityService::UpdateText(PresShell* aPresShell,
 
 void nsAccessibilityService::TreeViewChanged(PresShell* aPresShell,
                                              nsIContent* aContent,
-                                             nsITreeView* aView) {
+                                             nsITreeView153* aView) {
   DocAccessible* document = GetDocAccessible(aPresShell);
   if (document) {
     LocalAccessible* accessible = document->GetAccessible(aContent);

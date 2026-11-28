@@ -32,6 +32,7 @@ UNIFIED_SOURCES += [
     "XPCMaps.cpp",
     "XPCModule.cpp",
     "XPCRuntimeService.cpp",
+    "XPCScriptable52.cpp",
     "XPCSelfHostedShmem.cpp",
     "XPCShellImpl.cpp",
     "XPCString.cpp",

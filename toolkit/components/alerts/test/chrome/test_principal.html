@@ -97,7 +97,7 @@ async function testNodePrincipal() {
   var stringBundle = Services.strings.createBundle(
     "chrome://alerts/locale/alert.properties"
   );
-  var localizedSource = stringBundle.formatStringFromName(
+  var localizedSource = stringBundle.formatStringFromName153(
     "source.label", [principal.hostPort]);
   is(source, localizedSource, "Should include source for node principal");
 }

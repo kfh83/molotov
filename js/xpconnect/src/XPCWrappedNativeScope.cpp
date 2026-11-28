@@ -101,7 +101,7 @@ bool XPCWrappedNativeScope::GetComponentsJSObject(JSContext* cx,
   }
 
   RootedValue val(cx);
-  xpcObjectHelper helper(mComponents);
+  xpcObjectHelper helper(NS_ISUPPORTS_CAST(nsIXPCComponents*, mComponents));
   bool ok = XPCConvert::NativeInterface2JSObject(cx, &val, helper, nullptr,
                                                  false, nullptr);
   if (NS_WARN_IF(!ok)) {

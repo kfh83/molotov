@@ -100,7 +100,7 @@ var gSafeBrowsing = {
             Services.prompt.alert(
               window,
               bundle.GetStringFromName("errorReportFalseDeceptiveTitle"),
-              bundle.formatStringFromName("errorReportFalseDeceptiveMessage", [
+              bundle.formatStringFromName153("errorReportFalseDeceptiveMessage", [
                 data.blockedInfo.provider,
               ])
             );

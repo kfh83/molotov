@@ -8,7 +8,7 @@
 #include "mozilla/PProfilerParent.h"
 #include "mozilla/RefPtr.h"
 
-class nsIProfilerStartParams;
+class nsIProfilerStartParams153;
 
 namespace mozilla {
 
@@ -73,7 +73,7 @@ class ProfilerParent final : public PProfilerParent {
   // will be resolved when all child have completed their operation
   // (successfully or not.)
   [[nodiscard]] static RefPtr<GenericPromise> ProfilerStarted(
-      nsIProfilerStartParams* aParams);
+      nsIProfilerStartParams153* aParams);
   static void ProfilerWillStopIfStarted();
   [[nodiscard]] static RefPtr<GenericPromise> ProfilerStopped();
   [[nodiscard]] static RefPtr<GenericPromise> ProfilerPaused();

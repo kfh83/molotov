@@ -19,7 +19,7 @@ add_task(async function () {
     const TEST_VIOLATION =
       "https://example.com/browser/devtools/client/webconsole/" +
       "test/browser/test-csp-violation.html";
-    const CSP_VIOLATION_MSG = bundle.formatStringFromName(
+    const CSP_VIOLATION_MSG = bundle.formatStringFromName153(
       "CSPGenericViolation",
       [
         "img-src https://example.com",
@@ -43,7 +43,7 @@ add_task(async function () {
     const TEST_VIOLATION =
       "https://example.com/browser/devtools/client/webconsole/" +
       "test/browser/test-csp-violation-inline.html";
-    const CSP_VIOLATION_HTML = bundle.formatStringFromName(
+    const CSP_VIOLATION_HTML = bundle.formatStringFromName153(
       "CSPInlineStyleViolation2",
       [
         "style-src 'self'",
@@ -51,7 +51,7 @@ add_task(async function () {
         "2YwGc88jHsmwFRHOYQiYrTWXjjokG0k/LG89vhXpsCc=",
       ]
     );
-    const CSP_VIOLATION_JS = bundle.formatStringFromName(
+    const CSP_VIOLATION_JS = bundle.formatStringFromName153(
       "CSPInlineStyleViolation2",
       [
         "style-src 'self'",
@@ -92,7 +92,7 @@ add_task(async function () {
     const TEST_VIOLATION =
       "https://example.com/browser/devtools/client/webconsole/" +
       "test/browser/test-csp-violation-base-uri.html";
-    const CSP_VIOLATION = bundle.formatStringFromName("CSPGenericViolation", [
+    const CSP_VIOLATION = bundle.formatStringFromName153("CSPGenericViolation", [
       "base-uri 'self'",
       "https://evil.com/",
       "base-uri",
@@ -122,7 +122,7 @@ add_task(async function () {
     const TEST_VIOLATION =
       "https://example.com/browser/devtools/client/webconsole/" +
       "test/browser/test-csp-violation-form-action.html";
-    const CSP_VIOLATION = bundle.formatStringFromName("CSPGenericViolation", [
+    const CSP_VIOLATION = bundle.formatStringFromName153("CSPGenericViolation", [
       "form-action 'self'",
       "https://evil.com/evil.com",
       "form-action",
@@ -145,7 +145,7 @@ add_task(async function () {
     const TEST_VIOLATION =
       "https://example.com/browser/devtools/client/webconsole/" +
       "test/browser/test-csp-violation-frame-ancestor-parent.html";
-    const CSP_VIOLATION = bundle.formatStringFromName("CSPGenericViolation", [
+    const CSP_VIOLATION = bundle.formatStringFromName153("CSPGenericViolation", [
       "frame-ancestors 'none'",
       TEST_VIOLATION,
       "frame-ancestors",
@@ -161,7 +161,7 @@ add_task(async function () {
       "https://example.com/browser/devtools/client/webconsole/" +
       "test/browser/test-csp-violation-event-handler.html";
     const CSP_VIOLATION =
-      bundle.formatStringFromName("CSPEventHandlerScriptViolation2", [
+      bundle.formatStringFromName153("CSPEventHandlerScriptViolation2", [
         "script-src 'self'",
         "script-src-attr",
         "iQunOC0AqvwRlqLYRHadzdj8cEGCEZ48o1eX4M5ORzg=",

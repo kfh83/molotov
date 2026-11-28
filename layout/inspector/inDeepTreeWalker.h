@@ -10,10 +10,30 @@
 #include "nsINode.h"
 #include "nsTArray.h"
 
-class inDeepTreeWalker final : public inIDeepTreeWalker {
+class nsIDOMNode;
+class nsIDOMNodeFilter;
+
+class inDeepTreeWalker final : public inIDeepTreeWalker,
+                               public inIDeepTreeWalker153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_INIDEEPTREEWALKER
+  NS_DECL_INIDEEPTREEWALKER153
+
+  // The inIDeepTreeWalker members that inIDeepTreeWalker153 lacks or types
+  // differently.
+  NS_IMETHOD Init(nsIDOMNode* aRoot, uint32_t aWhatToShow) override;
+  NS_IMETHOD GetRoot(nsIDOMNode** aRoot) override;
+  NS_IMETHOD GetWhatToShow(uint32_t* aWhatToShow) override;
+  NS_IMETHOD GetFilter(nsIDOMNodeFilter** aFilter) override;
+  NS_IMETHOD GetCurrentNode(nsIDOMNode** aCurrentNode) override;
+  NS_IMETHOD SetCurrentNode(nsIDOMNode* aCurrentNode) override;
+  NS_IMETHOD ParentNode(nsIDOMNode** aResult) override;
+  NS_IMETHOD FirstChild(nsIDOMNode** aResult) override;
+  NS_IMETHOD LastChild(nsIDOMNode** aResult) override;
+  NS_IMETHOD PreviousSibling(nsIDOMNode** aResult) override;
+  NS_IMETHOD NextSibling(nsIDOMNode** aResult) override;
+  NS_IMETHOD PreviousNode(nsIDOMNode** aResult) override;
+  NS_IMETHOD NextNode(nsIDOMNode** aResult) override;
 
   inDeepTreeWalker();
 
@@ -29,6 +49,7 @@ class inDeepTreeWalker final : public inIDeepTreeWalker {
   bool mShowAnonymousContent = false;
   bool mShowSubDocuments = false;
   bool mShowDocumentsAsNodes = false;
+  uint32_t mWhatToShow = 0xFFFFFFFF;  // NodeFilter.SHOW_ALL
 
   // The root node. previousNode and parentNode will return
   // null from here.

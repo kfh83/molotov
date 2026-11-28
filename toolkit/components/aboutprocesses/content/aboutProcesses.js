@@ -1637,12 +1637,10 @@ var Control = {
     if (Services.profiler.IsActive()) {
       return;
     }
-    Services.profiler.StartProfiler(
-      10000000,
-      1,
-      ["default", "ipcmessages", "power"],
-      ["pid:" + target.parentNode.parentNode.process.pid]
-    );
+    Services.profiler.StartProfiler153(10000000,
+    1,
+    ["default", "ipcmessages", "power"],
+    ["pid:" + target.parentNode.parentNode.process.pid]);
     target.classList.add("profiler-active");
     target.setAttribute("aria-pressed", "true");
     setTimeout(() => {

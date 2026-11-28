@@ -103,12 +103,10 @@ var Profiler;
     beginTest: function Profiler__beginTest(testName) {
       currentTest = testName;
       if (_profiler && enabled) {
-        _profiler.StartProfiler(
-          profiler_entries,
-          profiler_interval,
-          profiler_featuresArray,
-          profiler_threadsArray
-        );
+        _profiler.StartProfiler153(profiler_entries,
+        profiler_interval,
+        profiler_featuresArray,
+        profiler_threadsArray);
       }
     },
     finishTest: function Profiler__finishTest() {
@@ -117,13 +115,13 @@ var Profiler;
         _profiler.dumpProfileToFile(
           profiler_dir + "/" + currentTest + ".profile"
         );
-        _profiler.StopProfiler();
+        _profiler.StopProfiler153();
       }
     },
     finishStartupProfiling: function Profiler__finishStartupProfiling() {
       if (_profiler && enabled) {
         _profiler.dumpProfileToFile(profiler_dir + "/startup.profile");
-        _profiler.StopProfiler();
+        _profiler.StopProfiler153();
       }
     },
 

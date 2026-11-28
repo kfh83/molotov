@@ -25,12 +25,28 @@ namespace Json {
 class Value;
 }  // namespace Json
 
-class nsProfiler final : public nsIProfiler {
+class nsProfiler final : public nsIProfiler, public nsIProfiler153 {
  public:
   nsProfiler();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPROFILER
+  NS_DECL_NSIPROFILER153
+
+  NS_IMETHOD CanProfile(bool* aCanProfile) override;
+  NS_IMETHOD StartProfiler(uint32_t aEntries, double aInterval,
+                           const char** aFeatures, uint32_t aFeatureCount,
+                           const char** aThreadNameFilters,
+                           uint32_t aFilterCount) override;
+  NS_IMETHOD StopProfiler() override;
+  NS_IMETHOD PauseSampling() override;
+  NS_IMETHOD ResumeSampling() override;
+  NS_IMETHOD AddMarker(const char* aMarker) override;
+  NS_IMETHOD GetProfileDataAsync(double aSinceTime, JSContext* aCx,
+                                 nsISupports** aResult) override;
+  NS_IMETHOD GetFeatures(uint32_t* aCount, char*** aFeatures) override;
+  NS_IMETHOD GetStartParams(nsIProfilerStartParams** aStartParams) override;
+  NS_IMETHOD GetProfileGatherer(nsISupports** aProfileGatherer) override;
+  NS_IMETHOD GetSharedLibraryInformation(nsAString& aResult) override;
 
   nsresult Init();
 

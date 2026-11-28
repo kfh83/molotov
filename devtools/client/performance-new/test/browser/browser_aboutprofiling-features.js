@@ -8,7 +8,7 @@ add_task(async function test() {
   info("Test that about:profiling can be loaded, and the features changed.");
 
   ok(
-    Services.profiler.GetFeatures().includes("js"),
+    Services.profiler.GetFeatures153().includes("js"),
     "This test assumes that the JavaScript feature is available on every platform."
   );
 

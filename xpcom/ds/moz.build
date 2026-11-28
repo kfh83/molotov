@@ -5,6 +5,7 @@
 XPIDL_SOURCES += [
     "nsIArray.idl",
     "nsIArrayExtensions.idl",
+    "nsIAtom.idl",
     "nsIINIParser.idl",
     "nsIMutableArray.idl",
     "nsIObserver.idl",

@@ -55,6 +55,7 @@
 #include "nsCRT.h"
 #include "nsTHashMap.h"
 #include "nsDirectoryServiceDefs.h"
+#include "nsIClassInfoImpl.h"
 #include "nsIConsoleService.h"
 #include "nsIFile.h"
 #include "nsIMemoryReporter.h"
@@ -63,6 +64,7 @@
 #include "nsIOutputStream.h"
 #include "nsIPrefBranch.h"
 #include "nsIPrefLocalizedString.h"
+#include "nsIPrefBranchInternal.h"
 #include "nsIPrefOverrideMap.h"
 #include "nsIRelativeFilePref.h"
 #include "nsISafeOutputStream.h"
@@ -2296,6 +2298,7 @@ class PrefCallback : public PLDHashEntryHdr {
 };
 
 class nsPrefBranch final : public nsIPrefBranch,
+                           public nsIPrefBranch52,
                            public nsIObserver,
                            public nsSupportsWeakReference {
   friend class mozilla::PreferenceServiceReporter;
@@ -2304,6 +2307,19 @@ class nsPrefBranch final : public nsIPrefBranch,
   NS_DECL_ISUPPORTS
   NS_DECL_NSIPREFBRANCH
   NS_DECL_NSIOBSERVER
+
+  // nsIPrefBranch52 members that differ from nsIPrefBranch.
+  NS_IMETHOD GetRoot(char** aRoot) override;
+  NS_IMETHOD GetPrefType(const char* aPrefName, int32_t* aRetVal) override;
+  NS_IMETHOD GetCharPref(const char* aPrefName, char** aRetVal) override;
+  NS_IMETHOD SetCharPref(const char* aPrefName, const char* aValue) override;
+  NS_IMETHOD ResetBranch(const char* aStartingAt) override;
+  NS_IMETHOD GetChildList(const char* aStartingAt, uint32_t* aCount,
+                          char*** aChildArray) override;
+  NS_IMETHOD AddObserver(const char* aDomain, nsIObserver* aObserver,
+                         bool aHoldWeak) override;
+  NS_IMETHOD RemoveObserver(const char* aDomain,
+                            nsIObserver* aObserver) override;
 
   nsPrefBranch(const char* aPrefRoot, PrefValueKind aKind);
   nsPrefBranch() = delete;
@@ -2350,13 +2366,20 @@ class nsPrefBranch final : public nsIPrefBranch,
   nsClassHashtable<PrefCallback, PrefCallback> mObservers;
 };
 
-class nsPrefLocalizedString final : public nsIPrefLocalizedString {
+class nsPrefLocalizedString final : public nsIPrefLocalizedString,
+                                    public nsIPrefLocalizedString153 {
  public:
   nsPrefLocalizedString();
 
   NS_DECL_ISUPPORTS
   NS_FORWARD_NSISUPPORTSPRIMITIVE(mUnicodeString->)
   NS_FORWARD_NSISUPPORTSSTRING(mUnicodeString->)
+
+  // nsIPrefLocalizedString members that differ from nsISupportsString.
+  NS_IMETHOD GetData(char16_t** aRetVal) override;
+  NS_IMETHOD SetData(const char16_t* aData) override;
+  NS_IMETHOD SetDataWithLength(uint32_t aLength,
+                               const char16_t* aData) override;
 
   nsresult Init();
 
@@ -2384,13 +2407,116 @@ nsPrefBranch::nsPrefBranch(const char* aPrefRoot, PrefValueKind aKind)
 
 nsPrefBranch::~nsPrefBranch() { FreeObserverList(); }
 
-NS_IMPL_ISUPPORTS(nsPrefBranch, nsIPrefBranch, nsIObserver,
-                  nsISupportsWeakReference)
+// {b3d4550b-b3d2-474b-b142-bd8bd5e7d3a7}
+#define NS_PREFBRANCH_CLASSINFO_CID                  \
+  {                                                  \
+    0xb3d4550b, 0xb3d2, 0x474b, {                    \
+      0xb1, 0x42, 0xbd, 0x8b, 0xd5, 0xe7, 0xd3, 0xa7 \
+    }                                                \
+  }
+
+NS_IMPL_ADDREF(nsPrefBranch)
+NS_IMPL_RELEASE(nsPrefBranch)
+// Class info lists nsIPrefBranch153 first so that wrappers resolve its
+// optional-argument getters and addObserver before the 52 ones.
+NS_IMPL_CLASSINFO(nsPrefBranch, nullptr, 0, NS_PREFBRANCH_CLASSINFO_CID)
+NS_INTERFACE_MAP_BEGIN(nsPrefBranch)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefBranch)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefBranch52)
+  if (aIID.Equals(NS_GET_IID(nsIPrefBranch2)) ||
+      aIID.Equals(NS_GET_IID(nsIPrefBranchInternal))) {
+    foundInterface = static_cast<nsIPrefBranch52*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsIObserver)
+  NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPrefBranch)
+  NS_IMPL_QUERY_CLASSINFO(nsPrefBranch)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsPrefBranch, nsIPrefBranch, nsIPrefBranch52,
+                            nsIPrefBranch2, nsIPrefBranchInternal)
 
 NS_IMETHODIMP
 nsPrefBranch::GetRoot(nsACString& aRoot) {
   aRoot = mPrefRoot;
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrefBranch::GetRoot(char** aRoot) {
+  NS_ENSURE_ARG_POINTER(aRoot);
+  *aRoot = ToNewCString(mPrefRoot);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrefBranch::GetPrefType(const char* aPrefName, int32_t* aRetVal) {
+  nsIPrefBranch::PreferenceType type;
+  nsresult rv = GetPrefType(aPrefName, &type);
+  if (NS_SUCCEEDED(rv)) {
+    *aRetVal = int32_t(type);
+  }
+  return rv;
+}
+
+NS_IMETHODIMP
+nsPrefBranch::GetCharPref(const char* aPrefName, char** aRetVal) {
+  nsAutoCString value;
+  nsresult rv = GetCharPref(aPrefName, value);
+  if (NS_SUCCEEDED(rv)) {
+    *aRetVal = ToNewCString(value);
+  }
+  return rv;
+}
+
+NS_IMETHODIMP
+nsPrefBranch::SetCharPref(const char* aPrefName, const char* aValue) {
+  NS_ENSURE_ARG(aValue);
+  return SetCharPref(aPrefName, nsDependentCString(aValue));
+}
+
+NS_IMETHODIMP
+nsPrefBranch::ResetBranch(const char* aStartingAt) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsPrefBranch::GetChildList(const char* aStartingAt, uint32_t* aCount,
+                           char*** aChildArray) {
+  NS_ENSURE_ARG_POINTER(aCount);
+  NS_ENSURE_ARG_POINTER(aChildArray);
+
+  *aChildArray = nullptr;
+  *aCount = 0;
+
+  nsTArray<nsCString> children;
+  nsresult rv = GetChildList(aStartingAt, children);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  if (!children.IsEmpty()) {
+    char** array =
+        static_cast<char**>(moz_xmalloc(children.Length() * sizeof(char*)));
+    for (uint32_t i = 0; i < children.Length(); ++i) {
+      array[i] = ToNewCString(children[i]);
+    }
+    *aChildArray = array;
+  }
+  *aCount = children.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrefBranch::AddObserver(const char* aDomain, nsIObserver* aObserver,
+                          bool aHoldWeak) {
+  NS_ENSURE_ARG(aDomain);
+  return AddObserverImpl(nsDependentCString(aDomain), aObserver, aHoldWeak);
+}
+
+NS_IMETHODIMP
+nsPrefBranch::RemoveObserver(const char* aDomain, nsIObserver* aObserver) {
+  NS_ENSURE_ARG(aDomain);
+  return RemoveObserverImpl(nsDependentCString(aDomain), aObserver);
 }
 
 NS_IMETHODIMP
@@ -2565,8 +2691,9 @@ nsPrefBranch::GetComplexValue(const char* aPrefName, const nsIID& aType,
   nsAutoCString utf8String;
 
   // We have to do this one first because it's different to all the rest.
-  if (aType.Equals(NS_GET_IID(nsIPrefLocalizedString))) {
-    nsCOMPtr<nsIPrefLocalizedString> theString(
+  if (aType.Equals(NS_GET_IID(nsIPrefLocalizedString)) ||
+      aType.Equals(NS_GET_IID(nsIPrefLocalizedString153))) {
+    nsCOMPtr<nsIPrefLocalizedString153> theString(
         do_CreateInstance(NS_PREFLOCALIZEDSTRING_CONTRACTID, &rv));
     if (NS_FAILED(rv)) {
       return rv;
@@ -2601,7 +2728,7 @@ nsPrefBranch::GetComplexValue(const char* aPrefName, const nsIID& aType,
     }
 
     if (NS_SUCCEEDED(rv)) {
-      theString.forget(reinterpret_cast<nsIPrefLocalizedString**>(aRetVal));
+      rv = theString->QueryInterface(aType, aRetVal);
     }
 
     return rv;
@@ -2662,6 +2789,16 @@ nsPrefBranch::GetComplexValue(const char* aPrefName, const nsIID& aType,
 
     relativePref.forget(reinterpret_cast<nsIRelativeFilePref**>(aRetVal));
     return NS_OK;
+  }
+
+  if (aType.Equals(NS_GET_IID(nsISupportsString))) {
+    nsCOMPtr<nsISupportsString> theString(
+        do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID, &rv));
+    if (NS_SUCCEEDED(rv)) {
+      theString->SetData(NS_ConvertUTF8toUTF16(utf8String));
+      theString.forget(reinterpret_cast<nsISupportsString**>(aRetVal));
+    }
+    return rv;
   }
 
   NS_WARNING("nsPrefBranch::GetComplexValue - Unsupported interface type");
@@ -2771,22 +2908,25 @@ nsPrefBranch::SetComplexValue(const char* aPrefName, const nsIID& aType,
     return SetCharPrefNoLengthCheck(aPrefName, descriptorString);
   }
 
-  if (aType.Equals(NS_GET_IID(nsIPrefLocalizedString))) {
-    nsCOMPtr<nsISupportsString> theString = do_QueryInterface(aValue);
-
-    if (theString) {
-      nsString wideString;
-
+  if (aType.Equals(NS_GET_IID(nsISupportsString)) ||
+      aType.Equals(NS_GET_IID(nsIPrefLocalizedString)) ||
+      aType.Equals(NS_GET_IID(nsIPrefLocalizedString153))) {
+    nsString wideString;
+    if (nsCOMPtr<nsISupportsString> theString = do_QueryInterface(aValue)) {
       rv = theString->GetData(wideString);
-      if (NS_SUCCEEDED(rv)) {
-        // Check sanity of string length before any lengthy conversion
-        rv = CheckSanityOfStringLength(aPrefName, wideString);
-        if (NS_FAILED(rv)) {
-          return rv;
-        }
-        rv = SetCharPrefNoLengthCheck(aPrefName,
-                                      NS_ConvertUTF16toUTF8(wideString));
+    } else if (nsCOMPtr<nsIPrefLocalizedString> theString =
+                   do_QueryInterface(aValue)) {
+      rv = theString->GetData(getter_Copies(wideString));
+    }
+
+    if (NS_SUCCEEDED(rv)) {
+      // Check sanity of string length before any lengthy conversion
+      rv = CheckSanityOfStringLength(aPrefName, wideString);
+      if (NS_FAILED(rv)) {
+        return rv;
       }
+      rv = SetCharPrefNoLengthCheck(aPrefName,
+                                    NS_ConvertUTF16toUTF8(wideString));
     }
     return rv;
   }
@@ -3226,14 +3366,55 @@ nsPrefLocalizedString::nsPrefLocalizedString() = default;
 
 nsPrefLocalizedString::~nsPrefLocalizedString() = default;
 
-NS_IMPL_ISUPPORTS(nsPrefLocalizedString, nsIPrefLocalizedString,
-                  nsISupportsString)
+NS_IMPL_ADDREF(nsPrefLocalizedString)
+NS_IMPL_RELEASE(nsPrefLocalizedString)
+// Class info lists the 52 interface first so that wrappers resolve its
+// writable wstring |data|.
+NS_IMPL_CLASSINFO(nsPrefLocalizedString, nullptr, 0,
+                  NS_PREFLOCALIZEDSTRING_CID)
+NS_INTERFACE_MAP_BEGIN(nsPrefLocalizedString)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefLocalizedString)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefLocalizedString153)
+  NS_INTERFACE_MAP_ENTRY(nsISupportsString)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPrefLocalizedString)
+  NS_IMPL_QUERY_CLASSINFO(nsPrefLocalizedString)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsPrefLocalizedString, nsIPrefLocalizedString,
+                            nsIPrefLocalizedString153)
 
 nsresult nsPrefLocalizedString::Init() {
   nsresult rv;
   mUnicodeString = do_CreateInstance(NS_SUPPORTS_STRING_CONTRACTID, &rv);
 
   return rv;
+}
+
+NS_IMETHODIMP
+nsPrefLocalizedString::GetData(char16_t** aRetVal) {
+  nsAutoString data;
+  nsresult rv = GetData(data);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *aRetVal = ToNewUnicode(data);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrefLocalizedString::SetData(const char16_t* aData) {
+  if (!aData) {
+    return SetData(nsString());
+  }
+  return SetData(nsDependentString(aData));
+}
+
+NS_IMETHODIMP
+nsPrefLocalizedString::SetDataWithLength(uint32_t aLength,
+                                         const char16_t* aData) {
+  if (!aData) {
+    return SetData(nsString());
+  }
+  return SetData(Substring(aData, aLength));
 }
 
 //----------------------------------------------------------------------------
@@ -4082,8 +4263,30 @@ Preferences::~Preferences() {
   PrefNameArena().Clear();
 }
 
-NS_IMPL_ISUPPORTS(Preferences, nsIPrefService, nsIObserver, nsIPrefBranch,
-                  nsISupportsWeakReference)
+NS_IMPL_ADDREF(Preferences)
+NS_IMPL_RELEASE(Preferences)
+// Class info lists the 153 twins first so that wrappers resolve their
+// optional-argument getters and observers before the 52 ones.
+NS_IMPL_CLASSINFO(Preferences, nullptr,
+                  nsIClassInfo::SINGLETON | nsIClassInfo::THREADSAFE,
+                  NS_PREFSERVICE_CID)
+NS_INTERFACE_MAP_BEGIN(Preferences)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefService)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefService52)
+  NS_INTERFACE_MAP_ENTRY(nsIObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefBranch)
+  NS_INTERFACE_MAP_ENTRY(nsIPrefBranch52)
+  if (aIID.Equals(NS_GET_IID(nsIPrefBranch2)) ||
+      aIID.Equals(NS_GET_IID(nsIPrefBranchInternal))) {
+    foundInterface = static_cast<nsIPrefBranch52*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPrefService)
+  NS_IMPL_QUERY_CLASSINFO(Preferences)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(Preferences, nsIPrefBranch, nsIPrefService,
+                            nsIPrefBranch52, nsIPrefBranch2,
+                            nsIPrefBranchInternal, nsIPrefService52)
 
 /* static */
 void Preferences::SerializePreferences(nsCString& aStr,
@@ -4274,6 +4477,33 @@ Preferences::ReadUserPrefsFromFile(nsIFile* aFile) {
 }
 
 NS_IMETHODIMP
+Preferences::ReadUserPrefs(nsIFile* aFile) {
+  ENSURE_PARENT_PROCESS("Preferences::ReadUserPrefs", "all prefs");
+
+  if (!aFile) {
+    nsCOMPtr<nsIFile> prefsFile = ReadSavedPrefs();
+    ReadUserOverridePrefs();
+    if (!prefsFile) {
+      return NS_ERROR_FAILURE;
+    }
+    mCurrentFile = std::move(prefsFile);
+    NotifyServiceObservers(NS_PREFSERVICE_READ_TOPIC_ID);
+    return NS_OK;
+  }
+
+  if (mCurrentFile == aFile) {
+    return NS_OK;
+  }
+  mCurrentFile = aFile;
+
+  nsresult rv = openPrefFile(aFile, PrefValueKind::User);
+  if (NS_FAILED(rv) && rv != NS_ERROR_FILE_NOT_FOUND) {
+    MakeBackupPrefFile(aFile);
+  }
+  return rv;
+}
+
+NS_IMETHODIMP
 Preferences::ResetPrefs() {
   ENSURE_PARENT_PROCESS("Preferences::ResetPrefs", "all prefs");
 
@@ -4281,6 +4511,7 @@ Preferences::ResetPrefs() {
     return NS_ERROR_NOT_AVAILABLE;
   }
 
+  NotifyServiceObservers(NS_PREFSERVICE_RESET_TOPIC_ID);
   HashTable()->clearAndCompact();
   (void)HashTable()->reserve(kHashTableInitialLengthParent);
 
@@ -4289,7 +4520,8 @@ Preferences::ResetPrefs() {
   return InitInitialObjects(/* isStartup */ false);
 }
 
-nsresult Preferences::ResetUserPrefs() {
+NS_IMETHODIMP
+Preferences::ResetUserPrefs() {
   ENSURE_PARENT_PROCESS("Preferences::ResetUserPrefs", "all prefs");
   NS_ENSURE_TRUE(InitStaticMembers(), NS_ERROR_NOT_AVAILABLE);
   MOZ_ASSERT(NS_IsMainThread());
@@ -4536,6 +4768,72 @@ Preferences::GetDefaultBranch(const char* aPrefRoot, nsIPrefBranch** aRetVal) {
 
   prefBranch.forget(aRetVal);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+Preferences::GetBranch(const char* aPrefRoot, nsIPrefBranch52** aRetVal) {
+  nsCOMPtr<nsIPrefBranch> branch;
+  nsresult rv = GetBranch(aPrefRoot, getter_AddRefs(branch));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(branch, aRetVal);
+}
+
+NS_IMETHODIMP
+Preferences::GetDefaultBranch(const char* aPrefRoot,
+                              nsIPrefBranch52** aRetVal) {
+  nsCOMPtr<nsIPrefBranch> branch;
+  nsresult rv = GetDefaultBranch(aPrefRoot, getter_AddRefs(branch));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(branch, aRetVal);
+}
+
+NS_IMETHODIMP
+Preferences::GetRoot(char** aRoot) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())->GetRoot(aRoot);
+}
+
+NS_IMETHODIMP
+Preferences::GetPrefType(const char* aPrefName, int32_t* aRetVal) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())
+      ->GetPrefType(aPrefName, aRetVal);
+}
+
+NS_IMETHODIMP
+Preferences::GetCharPref(const char* aPrefName, char** aRetVal) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())
+      ->GetCharPref(aPrefName, aRetVal);
+}
+
+NS_IMETHODIMP
+Preferences::SetCharPref(const char* aPrefName, const char* aValue) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())
+      ->SetCharPref(aPrefName, aValue);
+}
+
+NS_IMETHODIMP
+Preferences::ResetBranch(const char* aStartingAt) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())
+      ->ResetBranch(aStartingAt);
+}
+
+NS_IMETHODIMP
+Preferences::GetChildList(const char* aStartingAt, uint32_t* aCount,
+                          char*** aChildArray) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())
+      ->GetChildList(aStartingAt, aCount, aChildArray);
+}
+
+NS_IMETHODIMP
+Preferences::AddObserver(const char* aDomain, nsIObserver* aObserver,
+                         bool aHoldWeak) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())
+      ->AddObserver(aDomain, aObserver, aHoldWeak);
+}
+
+NS_IMETHODIMP
+Preferences::RemoveObserver(const char* aDomain, nsIObserver* aObserver) {
+  return static_cast<nsPrefBranch*>(mRootBranch.get())
+      ->RemoveObserver(aDomain, aObserver);
 }
 
 NS_IMETHODIMP
@@ -5480,9 +5778,9 @@ nsresult Preferences::GetLocalizedString(const char* aPrefName,
                                          nsAString& aResult,
                                          PrefValueKind aKind) {
   NS_ENSURE_TRUE(InitStaticMembers(), NS_ERROR_NOT_AVAILABLE);
-  nsCOMPtr<nsIPrefLocalizedString> prefLocalString;
+  nsCOMPtr<nsIPrefLocalizedString153> prefLocalString;
   nsresult rv = GetRootBranch(aKind)->GetComplexValue(
-      aPrefName, NS_GET_IID(nsIPrefLocalizedString),
+      aPrefName, NS_GET_IID(nsIPrefLocalizedString153),
       getter_AddRefs(prefLocalString));
   if (NS_SUCCEEDED(rv)) {
     MOZ_ASSERT(prefLocalString, "Succeeded but the result is NULL");
@@ -5686,23 +5984,23 @@ nsIPrefBranch::PreferenceType Preferences::GetType(const char* aPrefName) {
   NS_ENSURE_TRUE(InitStaticMembers(), nsIPrefBranch::PREF_INVALID);
 
   if (!HashTable()) {
-    return PREF_INVALID;
+    return nsIPrefBranch::PREF_INVALID;
   }
 
   Maybe<PrefWrapper> pref = pref_Lookup(aPrefName);
   if (!pref.isSome()) {
-    return PREF_INVALID;
+    return nsIPrefBranch::PREF_INVALID;
   }
 
   switch (pref->Type()) {
     case PrefType::String:
-      return PREF_STRING;
+      return nsIPrefBranch::PREF_STRING;
 
     case PrefType::Int:
-      return PREF_INT;
+      return nsIPrefBranch::PREF_INT;
 
     case PrefType::Bool:
-      return PREF_BOOL;
+      return nsIPrefBranch::PREF_BOOL;
 
     case PrefType::None:
       if (IsPreferenceSanitized(aPrefName)) {
@@ -5714,7 +6012,7 @@ nsIPrefBranch::PreferenceType Preferences::GetType(const char* aPrefName) {
               "Should not access the preference '%s' in the Content Processes",
               aPrefName);
         } else {
-          return PREF_INVALID;
+          return nsIPrefBranch::PREF_INVALID;
         }
       }
       [[fallthrough]];
@@ -6413,7 +6711,7 @@ static void InitStaticPrefsFromShared() {
 NS_IMPL_COMPONENT_FACTORY(nsPrefLocalizedString) {
   auto str = MakeRefPtr<nsPrefLocalizedString>();
   if (NS_SUCCEEDED(str->Init())) {
-    return str.forget().downcast<nsISupports>();
+    return str.forget().downcast<nsIPrefLocalizedString>();
   }
   return nullptr;
 }

@@ -17,6 +17,7 @@
 #include "nsDOMString.h"
 #include "nsError.h"
 #include "nsIDOMEventTarget.h"
+#include "nsIDOMDocumentFragment.h"
 #include "nsIDOMNode.h"
 #include "nsNodeInfoManager.h"
 #include "nsPIDOMWindow.h"
@@ -107,6 +108,9 @@ NS_INTERFACE_MAP_BEGIN(DocumentFragment)
   NS_INTERFACE_MAP_ENTRY(nsIContent)
   NS_INTERFACE_MAP_ENTRY(nsINode)
   NS_INTERFACE_MAP_ENTRY_NSIDOMNODE_FROM_NSINODE
+  if (aIID.Equals(NS_GET_IID(nsIDOMDocumentFragment)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+  else
   NS_INTERFACE_MAP_ENTRY_NSIDOMEVENTTARGET_FROM_EVENTTARGET
   NS_INTERFACE_MAP_ENTRY(mozilla::dom::EventTarget)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsISupportsWeakReference,

@@ -835,7 +835,7 @@ this.downloads = class extends ExtensionAPIPersistent {
               let uri = Services.io.newURI(options.url);
               if (uri instanceof Ci.nsIURL) {
                 filename = DownloadPaths.sanitize(
-                  Services.textToSubURI.unEscapeURIForUI(
+                  Services.textToSubURI.unEscapeURIForUI153(
                     uri.fileName,
                     /* dontEscape = */ true
                   )

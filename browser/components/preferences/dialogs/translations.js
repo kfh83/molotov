@@ -84,7 +84,7 @@ Tree.prototype = {
   getCellProperties() {
     return "";
   },
-  QueryInterface: ChromeUtils.generateQI(["nsITreeView"]),
+  QueryInterface: ChromeUtils.generateQI(["nsITreeView", "nsITreeView153"]),
 };
 
 function Lang(aCode, label) {

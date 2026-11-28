@@ -3727,7 +3727,7 @@ nsDocShell::DisplayLoadError(nsresult aError, nsIURI* aURI,
         aURI->GetSpec(spec);
       }
 
-      nsCOMPtr<nsITextToSubURI> textToSubURI(
+      nsCOMPtr<nsITextToSubURI153> textToSubURI(
           do_GetService(NS_ITEXTTOSUBURI_CONTRACTID, &rv));
       if (NS_SUCCEEDED(rv)) {
         rv = textToSubURI->UnEscapeURIForUI(spec, nextFormatStr);

@@ -43,6 +43,8 @@ class nsXPCComponents_ID;
 class nsXPCComponents_Exception;
 class nsXPCComponents_Constructor;
 class nsXPCComponents_Utils;
+class nsXPCComponents_InterfacesByID;
+class nsXPCComponents_ClassesByID;
 
 class AutoMarkingPtr;
 

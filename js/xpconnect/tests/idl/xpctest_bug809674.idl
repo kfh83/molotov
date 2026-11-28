@@ -16,6 +16,12 @@
 
 [scriptable, uuid(2df46559-da21-49bf-b863-0d7b7bbcbc73)]
 interface nsIXPCTestBug809674 : nsISupports {
+	[implicit_jscontext] attribute jsval jsvalProperty;
+};
+
+/* nsIXPCTestBug809674 as later versions declare it. */
+[scriptable, uuid(89e91322-e69d-465b-9b9c-fa4f9f368c71)]
+interface nsIXPCTestBug809674153 : nsISupports {
     // Various interesting [implicit_jscontext] cases.
     [implicit_jscontext] unsigned long addArgs(in unsigned long x, in unsigned long y);
     [implicit_jscontext] unsigned long addSubMulArgs(in unsigned long x, in unsigned long y,

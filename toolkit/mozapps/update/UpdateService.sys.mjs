@@ -2460,7 +2460,7 @@ class Update {
       // "<App Name> <Update App Version>"
       let brandBundle = Services.strings.createBundle(URI_BRAND_PROPERTIES);
       let appName = brandBundle.GetStringFromName("brandShortName");
-      this.name = lazy.gUpdateBundle.formatStringFromName("updateName", [
+      this.name = lazy.gUpdateBundle.formatStringFromName153("updateName", [
         appName,
         this.displayVersion,
       ]);

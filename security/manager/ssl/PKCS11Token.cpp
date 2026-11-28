@@ -7,6 +7,7 @@
 #include "mozilla/Casting.h"
 #include "mozilla/Logging.h"
 #include "nsISupports.h"
+#include "nsIPK11Token.h"
 #include "nsNSSCertHelper.h"
 #include "nsNSSComponent.h"
 #include "nsPromiseFlatString.h"
@@ -17,7 +18,16 @@
 
 extern mozilla::LazyLogModule gPIPNSSLog;
 
-NS_IMPL_ISUPPORTS(PKCS11Token, nsIPKCS11Token)
+NS_IMPL_ADDREF(PKCS11Token)
+NS_IMPL_RELEASE(PKCS11Token)
+
+NS_INTERFACE_MAP_BEGIN(PKCS11Token)
+  NS_INTERFACE_MAP_ENTRY(nsIPKCS11Token)
+  if (aIID.Equals(NS_GET_IID(nsIPK11Token)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
 
 PKCS11Token::PKCS11Token() : mUIContext(new PipUIContext()) {}
 

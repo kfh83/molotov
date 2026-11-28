@@ -146,7 +146,7 @@ if (window.location.hash !== "#remote") {
     () => {
       const isSupportedPlatform = "nsIProfiler" in Ci;
       const supportedFeatures = isSupportedPlatform
-        ? Services.profiler.GetFeatures()
+        ? Services.profiler.GetFeatures153()
         : [];
       gInit("aboutprofiling", isSupportedPlatform, supportedFeatures);
     },

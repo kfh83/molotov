@@ -14,7 +14,30 @@
 
 class nsIPersistentProperties153;
 
-class nsStringBundleBase : public nsIStringBundle, public nsIMemoryReporter {
+// Serves the 52 nsIStringBundle members from the 153 ones.
+class nsStringBundle52Adapter : public nsIStringBundle,
+                                public nsIStringBundle52 {
+ public:
+  NS_IMETHOD QueryInterface(REFNSIID aIID, void** aResult) override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) AddRef() override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) Release() override = 0;
+
+  using nsIStringBundle::FormatStringFromName;
+  using nsIStringBundle::GetStringFromID;
+  using nsIStringBundle::GetStringFromName;
+
+  NS_IMETHOD GetStringFromID(int32_t aID, char16_t** _retval) override;
+  NS_IMETHOD GetStringFromName(const char16_t* aName,
+                               char16_t** _retval) override;
+  NS_IMETHOD FormatStringFromID(int32_t aID, const char16_t** aParams,
+                                uint32_t aLength, char16_t** _retval) override;
+  NS_IMETHOD FormatStringFromName(const char16_t* aName,
+                                  const char16_t** aParams, uint32_t aLength,
+                                  char16_t** _retval) override;
+};
+
+class nsStringBundleBase : public nsStringBundle52Adapter,
+                           public nsIMemoryReporter {
  public:
   MOZ_DEFINE_MALLOC_SIZE_OF(MallocSizeOf)
 
@@ -23,6 +46,10 @@ class nsStringBundleBase : public nsIStringBundle, public nsIMemoryReporter {
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISTRINGBUNDLE
   NS_DECL_NSIMEMORYREPORTER
+
+  using nsStringBundle52Adapter::FormatStringFromName;
+  using nsStringBundle52Adapter::GetStringFromID;
+  using nsStringBundle52Adapter::GetStringFromName;
 
   virtual nsresult LoadProperties() = 0;
 

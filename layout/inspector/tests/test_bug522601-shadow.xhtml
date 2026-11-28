@@ -46,10 +46,10 @@ function testFunc(walker, func, expectedNode, str) {
 addLoadEvent(function() {
  var walkerSubDocument =
     SpecialPowers.Cc["@mozilla.org/inspector/deep-tree-walker;1"]
-              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker);
+              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker153);
   walkerSubDocument.showAnonymousContent = false;
   walkerSubDocument.showSubDocuments = true;
-  walkerSubDocument.init($("frame1"));
+  walkerSubDocument.init153($("frame1"));
 
   is(SpecialPowers.unwrap(walkerSubDocument.currentNode), $("frame1"), "Unexpected sub-doc root");
   testFunc(walkerSubDocument, "firstChild", $("frame1").contentDocument.doctype,
@@ -59,11 +59,11 @@ addLoadEvent(function() {
 
   walkerSubDocument =
     SpecialPowers.Cc["@mozilla.org/inspector/deep-tree-walker;1"]
-              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker);
+              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker153);
   walkerSubDocument.showAnonymousContent = false;
   walkerSubDocument.showSubDocuments = true;
   walkerSubDocument.showDocumentsAsNodes = true;
-  walkerSubDocument.init($("frame1"));
+  walkerSubDocument.init153($("frame1"));
 
   is(SpecialPowers.unwrap(walkerSubDocument.currentNode), $("frame1"), "Unexpected sub-doc root");
   testFunc(walkerSubDocument, "firstChild", $("frame1").contentDocument,
@@ -81,10 +81,10 @@ addLoadEvent(function() {
 
   var walkerFrameChild =
     SpecialPowers.Cc["@mozilla.org/inspector/deep-tree-walker;1"]
-              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker);
+              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker153);
   walkerFrameChild.showAnonymousContent = false;
   walkerFrameChild.showSubDocuments = false;
-  walkerFrameChild.init($("frame1"));
+  walkerFrameChild.init153($("frame1"));
 
   is(SpecialPowers.unwrap(walkerFrameChild.currentNode), $("frame1"), "Unexpected sub-doc root");
   testFunc(walkerFrameChild, "firstChild", $("frame1").firstChild,
@@ -92,8 +92,8 @@ addLoadEvent(function() {
 
   var walkerNonAnon =
     SpecialPowers.Cc["@mozilla.org/inspector/deep-tree-walker;1"]
-              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker);
-  walkerNonAnon.init($("display"));
+              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker153);
+  walkerNonAnon.init153($("display"));
   walkerNonAnon.showAnonymousContent = false;
 
   is(SpecialPowers.unwrap(walkerNonAnon.currentNode), $("display"), "Unexpected non-anon root");
@@ -183,9 +183,9 @@ addLoadEvent(function() {
 
   var walkerAnon =
     SpecialPowers.Cc["@mozilla.org/inspector/deep-tree-walker;1"]
-              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker);
+              .createInstance(SpecialPowers.Ci.inIDeepTreeWalker153);
   walkerAnon.showAnonymousContent = true;
-  walkerAnon.init($("display"));
+  walkerAnon.init153($("display"));
 
   is(SpecialPowers.unwrap(walkerAnon.currentNode), $("display"), "Unexpected anon root");
   testFunc(walkerAnon, "nextNode", $("display").shadowRoot,

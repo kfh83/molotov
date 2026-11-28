@@ -38,11 +38,20 @@ static LazyLogModule gJarLog("nsJAR");
 nsJAR::nsJAR()
     : mReleaseTime(PR_INTERVAL_NO_TIMEOUT),
       mLock("nsJAR::mLock"),
-      mCache(nullptr) {}
+      mCache(nullptr),
+      mParsedManifest(false),
+      mTotalItemsInManifest(0) {}
 
 nsJAR::~nsJAR() { Close(); }
 
-NS_IMPL_QUERY_INTERFACE(nsJAR, nsIZipReader)
+NS_INTERFACE_MAP_BEGIN(nsJAR)
+  NS_INTERFACE_MAP_ENTRY(nsIZipReader)
+  // nsIZipReader153's vtable is a prefix of nsIZipReader's.
+  if (aIID.Equals(NS_GET_IID(nsIZipReader153))) {
+    foundInterface = static_cast<nsIZipReader*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
 NS_IMPL_ADDREF(nsJAR)
 
 // Custom Release method works with nsZipReaderCache...
@@ -181,6 +190,8 @@ nsJAR::Close() {
   }
 
   mZip = nullptr;
+  mParsedManifest = false;
+  mTotalItemsInManifest = 0;
   return NS_OK;
 }
 
@@ -287,6 +298,13 @@ nsJAR::FindEntries(const nsACString& aPattern,
 
 NS_IMETHODIMP
 nsJAR::GetInputStream(const nsACString& aEntryName, nsIInputStream** result) {
+  return GetInputStreamWithSpec(VoidCString(), aEntryName, result);
+}
+
+NS_IMETHODIMP
+nsJAR::GetInputStreamWithSpec(const nsACString& aJarDirSpec,
+                              const nsACString& aEntryName,
+                              nsIInputStream** result) {
   NS_ENSURE_ARG_POINTER(result);
   RecursiveMutexAutoLock lock(mLock);
   if (!mZip) {
@@ -306,7 +324,7 @@ nsJAR::GetInputStream(const nsACString& aEntryName, nsIInputStream** result) {
 
   nsresult rv = NS_OK;
   if (!item || item->IsDirectory()) {
-    rv = jis->InitDirectory(this, entry.get());
+    rv = jis->InitDirectory(this, aJarDirSpec, entry.get());
   } else {
     RefPtr<nsZipHandle> fd = mZip->GetFD();
     rv = jis->InitFile(fd, mZip->GetData(item), item);
@@ -316,6 +334,36 @@ nsJAR::GetInputStream(const nsACString& aEntryName, nsIInputStream** result) {
     *result = jis.forget().take();
   }
   return rv;
+}
+
+NS_IMETHODIMP
+nsJAR::GetSigningCert(const nsACString& aFilename,
+                      nsIX509Cert52** aSigningCert) {
+  if (!aSigningCert) {
+    return NS_ERROR_NULL_POINTER;
+  }
+  *aSigningCert = nullptr;
+
+  // Don't check signatures in the omnijar - this is only
+  // interesting for extensions/XPIs.
+  if (Omnijar::IsInitialized()) {
+    RefPtr<nsZipArchive> greOmni = Omnijar::GetReader(Omnijar::GRE);
+    RefPtr<nsZipArchive> appOmni = Omnijar::GetReader(Omnijar::APP);
+    RecursiveMutexAutoLock lock(mLock);
+    if (mZip == greOmni || mZip == appOmni) {
+      return NS_OK;
+    }
+  }
+
+  // Without a data signature verifier 52 treated every archive as unsigned.
+  return ParseManifest();
+}
+
+NS_IMETHODIMP
+nsJAR::GetManifestEntriesCount(uint32_t* count) {
+  RecursiveMutexAutoLock lock(mLock);
+  *count = mTotalItemsInManifest;
+  return NS_OK;
 }
 
 nsresult nsJAR::GetFullJarPath(nsACString& aResult) {
@@ -414,6 +462,67 @@ int32_t nsJAR::ReadLine(const char** src) {
       *src = eol + 1;
   }
   return length;
+}
+
+#define JAR_MF_SEARCH_STRING "(M|/M)ETA-INF/(M|m)(ANIFEST|anifest).(MF|mf)$"
+#define JAR_MF_HEADER "Manifest-Version: 1.0"
+
+nsresult nsJAR::ParseManifest() {
+  RecursiveMutexAutoLock lock(mLock);
+  if (mParsedManifest) {
+    return NS_OK;
+  }
+
+  nsCOMPtr<nsIUTF8StringEnumerator> files;
+  nsresult rv = FindEntries(nsLiteralCString(JAR_MF_SEARCH_STRING),
+                            getter_AddRefs(files));
+  if (!files) rv = NS_ERROR_FAILURE;
+  if (NS_FAILED(rv)) return rv;
+
+  bool more;
+  rv = files->HasMore(&more);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!more) {
+    mParsedManifest = true;
+    return NS_OK;
+  }
+
+  nsAutoCString manifestFilename;
+  rv = files->GetNext(manifestFilename);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  rv = files->HasMore(&more);
+  if (NS_FAILED(rv)) return rv;
+  if (more) {
+    mParsedManifest = true;
+    return NS_ERROR_FILE_CORRUPTED;
+  }
+
+  nsCString manifestBuffer;
+  rv = LoadEntry(manifestFilename, manifestBuffer);
+  if (NS_FAILED(rv)) return rv;
+
+  // Count the manifest sections as 52's ParseOneFile did for the MF file.
+  const char* nextLineStart = manifestBuffer.get();
+  int32_t linelen = ReadLine(&nextLineStart);
+  if (!Substring(manifestBuffer, 0, linelen).EqualsLiteral(JAR_MF_HEADER)) {
+    return NS_ERROR_FILE_CORRUPTED;
+  }
+  do {
+    linelen = ReadLine(&nextLineStart);
+  } while (linelen > 0);
+  for (;;) {
+    linelen = ReadLine(&nextLineStart);
+    if (linelen == 0) {
+      mTotalItemsInManifest++;
+      if (!nextLineStart) {
+        break;
+      }
+    }
+  }
+
+  mParsedManifest = true;
+  return NS_OK;
 }
 
 NS_IMPL_ISUPPORTS(nsJAREnumerator, nsIUTF8StringEnumerator, nsIStringEnumerator,
@@ -559,8 +668,8 @@ nsJARItem::GetPermissions(uint32_t* aPermissions) {
 ////////////////////////////////////////////////////////////////////////////////
 // nsIZipReaderCache
 
-NS_IMPL_ISUPPORTS(nsZipReaderCache, nsIZipReaderCache, nsIObserver,
-                  nsISupportsWeakReference)
+NS_IMPL_ISUPPORTS(nsZipReaderCache, nsIZipReaderCache, nsIZipReaderCache153,
+                  nsIObserver, nsISupportsWeakReference)
 
 nsZipReaderCache::nsZipReaderCache()
     : mLock("nsZipReaderCache.mLock"),

@@ -336,14 +336,14 @@ add_task(function test_userpass_confirmation_strings() {
     "chrome://necko/locale/necko.properties"
   );
   Assert.equal(
-    bundle.formatStringFromName("SuperfluousAuth", ["example.com", "user"]),
+    bundle.formatStringFromName153("SuperfluousAuth", ["example.com", "user"]),
     "You are about to log in to the site “example.com” with the username " +
       "“user”, but the website does not require authentication. This may " +
       "be an attempt to trick you.\n\nIs “example.com” the site you want " +
       "to visit?"
   );
   Assert.equal(
-    bundle.formatStringFromName("AutomaticAuth", ["example.com", "user"]),
+    bundle.formatStringFromName153("AutomaticAuth", ["example.com", "user"]),
     "You are about to log in to the site “example.com” with the username " +
       "“user”."
   );

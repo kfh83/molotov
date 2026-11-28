@@ -802,25 +802,25 @@ class PromptDelegate {
     );
     let text;
     if (isProxy) {
-      text = bundle.formatStringFromName("EnterLoginForProxy3", [
+      text = bundle.formatStringFromName153("EnterLoginForProxy3", [
         realm,
         displayHost,
       ]);
     } else if (isPassOnly) {
-      text = bundle.formatStringFromName("EnterPasswordFor", [
+      text = bundle.formatStringFromName153("EnterPasswordFor", [
         username,
         displayHost,
       ]);
     } else if (isCrossOrig) {
-      text = bundle.formatStringFromName("EnterUserPasswordForCrossOrigin2", [
+      text = bundle.formatStringFromName153("EnterUserPasswordForCrossOrigin2", [
         displayHost,
       ]);
     } else if (!realm) {
-      text = bundle.formatStringFromName("EnterUserPasswordFor2", [
+      text = bundle.formatStringFromName153("EnterUserPasswordFor2", [
         displayHost,
       ]);
     } else {
-      text = bundle.formatStringFromName("EnterLoginForRealm3", [
+      text = bundle.formatStringFromName153("EnterLoginForRealm3", [
         realm,
         displayHost,
       ]);

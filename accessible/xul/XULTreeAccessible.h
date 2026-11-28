@@ -103,7 +103,7 @@ class XULTreeAccessible : public AccessibleWrap {
   /**
    * Invalidates children created for previous tree view.
    */
-  void TreeViewChanged(nsITreeView* aView);
+  void TreeViewChanged(nsITreeView153* aView);
 
  protected:
   virtual ~XULTreeAccessible();
@@ -115,7 +115,7 @@ class XULTreeAccessible : public AccessibleWrap {
       int32_t aRow) const;
 
   RefPtr<dom::XULTreeElement> mTree;
-  nsITreeView* mTreeView;
+  nsITreeView153* mTreeView;
   mutable nsRefPtrHashtable<nsPtrHashKey<const void>, XULTreeItemAccessibleBase>
       mAccessibleCache;
 };
@@ -128,8 +128,8 @@ class XULTreeItemAccessibleBase : public AccessibleWrap {
  public:
   XULTreeItemAccessibleBase(nsIContent* aContent, DocAccessible* aDoc,
                             LocalAccessible* aParent,
-                            dom::XULTreeElement* aTree, nsITreeView* aTreeView,
-                            int32_t aRow);
+                            dom::XULTreeElement* aTree,
+                            nsITreeView153* aTreeView, int32_t aRow);
 
   // nsISupports and cycle collection
   NS_DECL_ISUPPORTS_INHERITED
@@ -202,7 +202,7 @@ class XULTreeItemAccessibleBase : public AccessibleWrap {
   void GetCellName(nsTreeColumn* aColumn, nsAString& aName) const;
 
   RefPtr<dom::XULTreeElement> mTree;
-  nsITreeView* mTreeView;
+  nsITreeView153* mTreeView;
   int32_t mRow;
 };
 
@@ -213,7 +213,7 @@ class XULTreeItemAccessible : public XULTreeItemAccessibleBase {
  public:
   XULTreeItemAccessible(nsIContent* aContent, DocAccessible* aDoc,
                         LocalAccessible* aParent, dom::XULTreeElement* aTree,
-                        nsITreeView* aTreeView, int32_t aRow);
+                        nsITreeView153* aTreeView, int32_t aRow);
 
   // nsISupports and cycle collection
   NS_DECL_ISUPPORTS_INHERITED

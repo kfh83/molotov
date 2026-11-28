@@ -167,7 +167,7 @@ function initialize(toggleProfilerKeyShortcuts) {
         Services.profiler.IsActive() &&
         (!Cu.isInAutomation || !Services.env.exists("MOZ_PROFILER_STARTUP"))
       ) {
-        Services.profiler.StopProfiler();
+        Services.profiler.StopProfiler153();
       }
     }
   }

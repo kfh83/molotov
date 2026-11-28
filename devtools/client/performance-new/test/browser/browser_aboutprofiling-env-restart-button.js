@@ -9,7 +9,7 @@ add_task(async function test() {
     "Test that the popup offers to restart the browser to set an enviroment flag."
   );
 
-  if (!Services.profiler.GetFeatures().includes("jstracer")) {
+  if (!Services.profiler.GetFeatures153().includes("jstracer")) {
     ok(
       true,
       "JS tracer is not supported on this platform, or is currently disabled. Skip the rest of the test."

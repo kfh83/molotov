@@ -92,16 +92,21 @@ nsresult NS_ClassInfo52GetContractID(nsIClassInfo153* aInfo,
                                      char** aContractID);
 nsresult NS_ClassInfo52GetClassDescription(nsIClassInfo153* aInfo,
                                            char** aClassDescription);
+nsresult NS_ClassInfo52GetScriptableHelper(nsIClassInfo153* aInfo,
+                                           nsIXPCScriptable52** aHelper);
 
-#define NS_DECL_NSICLASSINFO_52_ADAPTERS                                 \
-  NS_IMETHOD GetInterfaces(uint32_t* aCount, nsIID*** aArray) override { \
-    return NS_ClassInfo52GetInterfaces(this, aCount, aArray);            \
-  }                                                                      \
-  NS_IMETHOD GetContractID(char** aContractID) override {                \
-    return NS_ClassInfo52GetContractID(this, aContractID);               \
-  }                                                                      \
-  NS_IMETHOD GetClassDescription(char** aClassDescription) override {    \
-    return NS_ClassInfo52GetClassDescription(this, aClassDescription);   \
+#define NS_DECL_NSICLASSINFO_52_ADAPTERS                                   \
+  NS_IMETHOD GetInterfaces(uint32_t* aCount, nsIID*** aArray) override {   \
+    return NS_ClassInfo52GetInterfaces(this, aCount, aArray);              \
+  }                                                                        \
+  NS_IMETHOD GetScriptableHelper(nsIXPCScriptable52** aHelper) override {  \
+    return NS_ClassInfo52GetScriptableHelper(this, aHelper);               \
+  }                                                                        \
+  NS_IMETHOD GetContractID(char** aContractID) override {                  \
+    return NS_ClassInfo52GetContractID(this, aContractID);                 \
+  }                                                                        \
+  NS_IMETHOD GetClassDescription(char** aClassDescription) override {      \
+    return NS_ClassInfo52GetClassDescription(this, aClassDescription);     \
   }
 
 class GenericClassInfo : public nsIClassInfo, public nsIClassInfo153 {

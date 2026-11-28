@@ -14,6 +14,7 @@
 #include "nsIDOMElement.h"
 #include "nsIDOMHTMLCanvasElement.h"
 #include "nsIDOMHTMLElement.h"
+#include "nsIDOMHTMLInputElement.h"
 #include "nsIDOMXULElement.h"
 #include "nsIFrameLoader.h"
 
@@ -420,13 +421,15 @@ Element::QueryInterface(REFNSIID aIID, void** aInstancePtr) {
     return NS_OK;
   }
 
-  // Firefox 52's nsIDOMElement, nsIDOMHTMLElement, nsIDOMHTMLCanvasElement
-  // and nsIDOMXULElement, member-less for now like nsIDOMNode: the nsINode
-  // pointer serves them.
+  // Firefox 52's nsIDOMElement, nsIDOMHTMLElement, nsIDOMHTMLCanvasElement,
+  // nsIDOMHTMLInputElement and nsIDOMXULElement, member-less for now like
+  // nsIDOMNode: the nsINode pointer serves them.
   if (aIID.Equals(NS_GET_IID(nsIDOMElement)) ||
       (aIID.Equals(NS_GET_IID(nsIDOMHTMLElement)) && IsHTMLElement()) ||
       (aIID.Equals(NS_GET_IID(nsIDOMHTMLCanvasElement)) &&
        IsHTMLElement(nsGkAtoms::canvas)) ||
+      (aIID.Equals(NS_GET_IID(nsIDOMHTMLInputElement)) &&
+       IsHTMLElement(nsGkAtoms::input)) ||
       (aIID.Equals(NS_GET_IID(nsIDOMXULElement)) && IsXULElement())) {
     NS_ADDREF_THIS();
     *aInstancePtr = static_cast<nsISupports*>(static_cast<nsINode*>(this));

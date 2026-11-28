@@ -280,7 +280,7 @@ void MediaDocument::GetFileName(nsAString& aResult, nsIChannel* aChannel) {
   }
 
   nsresult rv;
-  nsCOMPtr<nsITextToSubURI> textToSubURI =
+  nsCOMPtr<nsITextToSubURI153> textToSubURI =
       do_GetService(NS_ITEXTTOSUBURI_CONTRACTID, &rv);
   if (NS_SUCCEEDED(rv)) {
     // UnEscapeURIForUI always succeeds

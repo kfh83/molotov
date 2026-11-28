@@ -12,6 +12,7 @@
 #include "mozilla/dom/XULTreeElement.h"
 #include "nsContentUtils.h"
 #include "nsGkAtoms.h"
+#include "nsITreeColumns.h"
 #include "nsNameSpaceManager.h"
 #include "nsTreeBodyFrame.h"
 #include "nsTreeUtils.h"
@@ -56,6 +57,9 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(nsTreeColumn)
 // QueryInterface implementation for nsTreeColumn
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsTreeColumn)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
+  if (aIID.Equals(NS_GET_IID(nsITreeColumn)))
+    foundInterface = static_cast<nsISupports*>(this);
+  else
   NS_INTERFACE_MAP_ENTRY(nsISupports)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsTreeColumn)
 NS_INTERFACE_MAP_END

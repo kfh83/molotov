@@ -186,7 +186,7 @@ NS_IMPL_ISUPPORTS_INHERITED(nsJARChannel, nsHashPropertyBag, nsIRequest,
                             nsIThreadRetargetableRequest153,
                             nsIThreadRetargetableStreamListener,
                             nsIThreadRetargetableStreamListener153,
-                            nsIJARChannel)
+                            nsIJARChannel, nsIJARChannel153)
 
 nsresult nsJARChannel::Init(nsIURI* uri) {
   LOG(("nsJARChannel::Init [this=%p]\n", this));
@@ -1226,6 +1226,13 @@ nsJARChannel::AsyncOpen(nsIStreamListener153* aListener) {
 // nsIJARChannel
 //-----------------------------------------------------------------------------
 NS_IMETHODIMP
+nsJARChannel::GetIsUnsafe(bool* aIsUnsafe) {
+  // Only local JARs remain, so there is no remote content type to distrust.
+  *aIsUnsafe = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsJARChannel::GetJarFile(nsIFile** aFile) {
   NS_IF_ADDREF(*aFile = mJarFile);
   return NS_OK;
@@ -1266,7 +1273,8 @@ nsJARChannel::EnsureCached(bool* aIsCached) {
   rv = innerFileURL->GetFile(getter_AddRefs(jarFile));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIZipReaderCache> jarCache = nsJARProtocolHandler::GetJarCache();
+  nsCOMPtr<nsIZipReaderCache> cache = nsJARProtocolHandler::GetJarCache();
+  nsCOMPtr<nsIZipReaderCache153> jarCache = do_QueryInterface(cache);
   if (NS_WARN_IF(!jarCache)) {
     return NS_ERROR_ILLEGAL_DURING_SHUTDOWN;
   }

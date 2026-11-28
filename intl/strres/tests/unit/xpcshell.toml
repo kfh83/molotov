@@ -8,3 +8,5 @@ support-files = [
 ["test_bug378839.js"]
 
 ["test_bug397093.js"]
+
+["test_stringbundle_52.js"]

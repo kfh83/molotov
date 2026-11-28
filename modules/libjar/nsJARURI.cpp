@@ -24,7 +24,8 @@ using namespace mozilla::ipc;
 
 NS_IMPL_CLASSINFO(nsJARURI, nullptr, nsIClassInfo::THREADSAFE, NS_JARURI_CID)
 NS_IMPL_CI_INTERFACE_GETTER(nsJARURI, nsIURI, nsIURIWithQuery, nsIURL,
-                            nsIJARURI, nsIMutable, nsIURI153, nsIURL153)
+                            nsIJARURI, nsIMutable, nsIURI153, nsIURL153,
+                            nsIJARURI153)
 
 nsJARURI::nsJARURI() = default;
 
@@ -41,6 +42,7 @@ NS_INTERFACE_MAP_BEGIN(nsJARURI)
   NS_INTERFACE_MAP_ENTRY(nsIJARURI)
   NS_INTERFACE_MAP_ENTRY(nsIURI153)
   NS_INTERFACE_MAP_ENTRY(nsIURL153)
+  NS_INTERFACE_MAP_ENTRY(nsIJARURI153)
   NS_INTERFACE_MAP_ENTRY(nsIJSMutableURI)
   NS_INTERFACE_MAP_ENTRY(nsIMutable)
   NS_INTERFACE_MAP_ENTRY(nsISerializable)
@@ -355,7 +357,7 @@ nsresult nsJARURI::SetSpecWithBase(const nsACString& aSpec, nsIURI* aBaseURL) {
   while (delim_end != end && *delim_end == '/') ++delim_end;
 
   aSpec.EndReading(end);  // set to the original 'end'
-  return SetJAREntry(Substring(delim_end, end));
+  return SetJAREntryInternal(Substring(delim_end, end));
 }
 
 NS_IMETHODIMP
@@ -697,9 +699,28 @@ nsJARURI::GetJAREntry(nsACString& entryPath) {
   return NS_OK;
 }
 
-nsresult nsJARURI::SetJAREntry(const nsACString& entryPath) {
+NS_IMETHODIMP
+nsJARURI::SetJAREntry(const nsACString& entryPath) {
+  NS_ENSURE_SUCCESS(mJSMutability.EnsureMutable(), NS_ERROR_ABORT);
+  return SetJAREntryInternal(entryPath);
+}
+
+nsresult nsJARURI::SetJAREntryInternal(const nsACString& entryPath) {
   return CreateEntryURL(entryPath, mCharsetHint.get(),
                         getter_AddRefs(mJAREntry));
+}
+
+NS_IMETHODIMP
+nsJARURI::CloneWithJARFile(nsIURI* jarFile, nsIJARURI** result) {
+  if (!jarFile) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  RefPtr<nsJARURI> uri = new nsJARURI();
+  uri->mJARFile = jarFile;
+  uri->mJAREntry = mJAREntry;
+  uri.forget(result);
+  return NS_OK;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

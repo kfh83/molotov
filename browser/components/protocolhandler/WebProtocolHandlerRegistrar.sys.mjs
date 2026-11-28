@@ -45,7 +45,7 @@ WebProtocolHandlerRegistrar.prototype = {
   },
 
   _getFormattedString(key, params) {
-    return this.stringBundle.formatStringFromName(key, params);
+    return this.stringBundle.formatStringFromName153(key, params);
   },
 
   _getString(key) {

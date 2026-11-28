@@ -38,7 +38,7 @@
    {0xb2, 0xc9, 0xfc, 0xb8, 0x29, 0x6d, 0x6d, 0xcd}}
 
 class nsJARURI final : public nsIJARURI,
-                       public nsIURL153,
+                       public nsIJARURI153,
                        public nsIJSMutableURI,
                        public nsISerializable,
                        public nsINestedURI,
@@ -71,7 +71,7 @@ class nsJARURI final : public nsIJARURI,
  protected:
   nsJARURI();
   virtual ~nsJARURI();
-  nsresult SetJAREntry(const nsACString& entryPath);
+  nsresult SetJAREntryInternal(const nsACString& entryPath);
   nsresult Init(const char* charsetHint);
   nsresult SetSpecWithBase(const nsACString& aSpec, nsIURI* aBaseURL);
 

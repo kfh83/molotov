@@ -279,7 +279,7 @@
         this.removeAttribute("src");
       }
 
-      let headerText = this.bundle.formatStringFromName("searchHeader", [
+      let headerText = this.bundle.formatStringFromName153("searchHeader", [
         engine.name,
       ]);
       this.searchbarEngineName.setAttribute("value", headerText);

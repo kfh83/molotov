@@ -2239,7 +2239,7 @@ export class nsContextMenu {
     // Let's try to unescape it using a character set
     // in case the address is not ASCII.
     try {
-      addresses = Services.textToSubURI.unEscapeURIForUI(addresses);
+      addresses = Services.textToSubURI.unEscapeURIForUI153(addresses);
     } catch (ex) {
       // Do nothing.
     }
@@ -2259,7 +2259,7 @@ export class nsContextMenu {
     // Let's try to unescape it using a character set
     // in case the phone number is not ASCII.
     try {
-      phone = Services.textToSubURI.unEscapeURIForUI(phone);
+      phone = Services.textToSubURI.unEscapeURIForUI153(phone);
     } catch (ex) {
       // Do nothing.
     }

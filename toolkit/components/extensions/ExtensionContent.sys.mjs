@@ -19,7 +19,7 @@ const lazy = XPCOMUtils.declareLazy({
 
   styleSheetService: {
     service: "@mozilla.org/content/style-sheet-service;1",
-    iid: Ci.nsIStyleSheetService,
+    iid: Ci.nsIStyleSheetService153,
   },
   isContentScriptProcess: () =>
     Services.appinfo.processType === Services.appinfo.PROCESS_TYPE_CONTENT ||

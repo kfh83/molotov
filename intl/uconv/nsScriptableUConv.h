@@ -7,12 +7,17 @@
 
 #include "nsIScriptableUConv.h"
 #include "nsCOMPtr.h"
+#include "nsString.h"
 #include "mozilla/Encoding.h"
 
-class nsScriptableUnicodeConverter : public nsIScriptableUnicodeConverter {
+class nsScriptableUnicodeConverter : public nsIScriptableUnicodeConverter,
+                                     public nsIScriptableUnicodeConverter153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSISCRIPTABLEUNICODECONVERTER
+
+  NS_IMETHOD GetCharset(nsACString& aCharset) override;
+  NS_IMETHOD SetCharset(const nsACString& aCharset) override;
 
   nsScriptableUnicodeConverter();
 
@@ -21,11 +26,9 @@ class nsScriptableUnicodeConverter : public nsIScriptableUnicodeConverter {
 
   mozilla::UniquePtr<mozilla::Encoder> mEncoder;
   mozilla::UniquePtr<mozilla::Decoder> mDecoder;
+  // The label last set through either charset attribute.
+  nsCString mCharset;
   bool mIsInternal;
-
-  nsresult FinishWithLength(char** _retval, int32_t* aLength);
-  nsresult ConvertFromUnicodeWithLength(const nsAString& aSrc, int32_t* aOutLen,
-                                        char** _retval);
 
   nsresult InitConverter(const nsACString& aCharset);
 };

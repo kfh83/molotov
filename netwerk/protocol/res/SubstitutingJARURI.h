@@ -25,7 +25,7 @@ namespace net {
 // Provides a Substituting URI for resource://-like substitutions which
 // allows consumers to access the underlying jar resource.
 class SubstitutingJARURI : public nsIJARURI,
-                           public nsIURL153,
+                           public nsIJARURI153,
                            public nsIStandardURL,
                            public nsISerializable,
                            public nsIIPCSerializableURI,

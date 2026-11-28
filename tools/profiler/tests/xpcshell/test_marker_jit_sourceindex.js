@@ -10,7 +10,7 @@ add_task(async () => {
   // We need the jssources feature for sourceId to be included in the profile.
   const features = ["js", "nostacksampling", "jssources"];
 
-  await Services.profiler.StartProfiler(entries, interval, features, threads);
+  await Services.profiler.StartProfiler153(entries, interval, features, threads);
 
   const markerName = "TestMarkerWithJITFrames";
 

@@ -187,7 +187,7 @@ window.onload = async function() {
     features: ["js"],
     threads: ["GeckoMain"],
   };
-  Services.profiler.StartProfiler(
+  Services.profiler.StartProfiler153(
     settings.entries,
     settings.interval,
     settings.features,
@@ -216,7 +216,7 @@ window.onload = async function() {
 
   const file = new FileUtils.File(PathUtils.join(PathUtils.tempDir, `test_render_perf_${Date.now()}.json`));
   Services.profiler.dumpProfileToFile(file.path);
-  Services.profiler.StopProfiler();
+  Services.profiler.StopProfiler153();
 
   info(`
 

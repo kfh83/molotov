@@ -25,12 +25,12 @@ const TEST_VIOLATION =
 const bundle = Services.strings.createBundle(
   "chrome://global/locale/security/csp.properties"
 );
-const CSP_VIOLATION_MSG = bundle.formatStringFromName("CSPGenericViolation", [
+const CSP_VIOLATION_MSG = bundle.formatStringFromName153("CSPGenericViolation", [
   "img-src 'self'",
   "http://some.example.com/cspro.png",
   "img-src",
 ]);
-const CSP_REPORT_MSG = bundle.formatStringFromName("CSPROScriptViolation", [
+const CSP_REPORT_MSG = bundle.formatStringFromName153("CSPROScriptViolation", [
   "script-src 'self'",
   "http://some.example.com/cspro.js",
   "script-src-elem",

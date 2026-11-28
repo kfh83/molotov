@@ -114,7 +114,7 @@ Finder.prototype = {
     let foundLink = this._fastFind.foundLink;
     let linkURL = null;
     if (foundLink) {
-      linkURL = Services.textToSubURI.unEscapeURIForUI(foundLink.href);
+      linkURL = Services.textToSubURI.unEscapeURIForUI153(foundLink.href);
     }
 
     options.linkURL = linkURL;

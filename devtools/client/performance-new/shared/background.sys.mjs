@@ -148,7 +148,7 @@ export async function captureProfile(pageContext) {
 export function startProfiler(pageContext) {
   const { entries, interval, features, threads, mozLogs, duration } = lazy
     .PrefsPresets()
-    .getRecordingSettings(pageContext, Services.profiler.GetFeatures());
+    .getRecordingSettings(pageContext, Services.profiler.GetFeatures153());
 
   // Get the active Browser ID from browser.
   const { getActiveBrowserID } = lazy.RecordingUtils();
@@ -158,14 +158,12 @@ export function startProfiler(pageContext) {
     updateMozLogs(mozLogs);
   }
 
-  Services.profiler.StartProfiler(
-    entries,
-    interval,
-    features,
-    threads,
-    activeTabID,
-    duration
-  );
+  Services.profiler.StartProfiler153(entries,
+  interval,
+  features,
+  threads,
+  activeTabID,
+  duration);
 }
 
 /**
@@ -200,7 +198,7 @@ function updateMozLogs(mozLogs) {
  * @type {() => void}
  */
 export function stopProfiler() {
-  Services.profiler.StopProfiler();
+  Services.profiler.StopProfiler153();
 
   cleanupMozLogs();
 }
@@ -308,7 +306,7 @@ async function getResponseForMessage(request, browser) {
       // via web channel. If user goes through profiler.firefox.com to enable
       // it, it means that either user is a platform developer or filing a bug
       // report for performance engineers to look at.
-      const supportedFeatures = Services.profiler.GetFeatures();
+      const supportedFeatures = Services.profiler.GetFeatures153();
       lazy
         .PrefsPresets()
         .changePreset("aboutprofiling", "firefox-platform", supportedFeatures);

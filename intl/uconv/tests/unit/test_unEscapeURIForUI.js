@@ -16,7 +16,7 @@ function run_test() {
 
   for (const t of tests) {
     Assert.equal(
-      Services.textToSubURI.unEscapeURIForUI(t.input, t.dontEscape),
+      Services.textToSubURI.unEscapeURIForUI153(t.input, t.dontEscape),
       t.expected
     );
   }

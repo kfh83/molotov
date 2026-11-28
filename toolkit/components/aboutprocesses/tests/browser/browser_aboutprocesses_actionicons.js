@@ -107,7 +107,7 @@ add_task(async function test_profiler_icon_button() {
       "Pressing Space on a Profile button changes its status to pressed"
     );
 
-    Services.profiler.StopProfiler();
+    Services.profiler.StopProfiler153();
   }
 
   BrowserTestUtils.removeTab(gBrowser.selectedTab);

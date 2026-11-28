@@ -123,7 +123,7 @@ function createViewControllers(state, elements) {
       const { presets, getRecordingSettings } = lazy.PrefsPresets();
       const { presetName } = getRecordingSettings(
         "aboutprofiling",
-        Services.profiler.GetFeatures()
+        Services.profiler.GetFeatures153()
       );
       const preset = presets[presetName];
       if (preset) {
@@ -288,7 +288,7 @@ function addPopupEventHandlers(state, elements, view) {
       .changePreset(
         "aboutprofiling",
         elements.presetsMenuList.value,
-        Services.profiler.GetFeatures()
+        Services.profiler.GetFeatures153()
       );
     view.updatePresets();
   });

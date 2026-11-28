@@ -211,9 +211,17 @@ Maybe<nsID> JSValue2ID(JSContext* aCx, HandleValue aVal) {
     const nsXPTInterfaceInfo* info = GetInterfaceInfo(obj);
     id.emplace(info->IID());
   } else if (JS::GetClass(obj) == &sCID_Class) {
-    // ContractID objects store a ContractID string.
+    // ContractID objects store a ContractID string, or the "{...}" string of
+    // a class ID for objects made by ClassID2JSValue.
     JS::UniqueChars contractId = JS_EncodeStringToLatin1(
         aCx, JS::GetReservedSlot(obj, kCID_ContractSlot).toString());
+    if (contractId && contractId[0] == '{') {
+      nsID cid;
+      if (cid.Parse(contractId.get())) {
+        id.emplace(cid);
+      }
+      return id;
+    }
 
     // NOTE(nika): If we directly access the nsComponentManager, we can do
     // this with a more-basic pointer lookup:
@@ -307,6 +315,25 @@ bool ContractID2JSValue(JSContext* aCx, JSString* aContract,
 
   // The Contract is stored in a reserved slot.
   JS::SetReservedSlot(obj, kCID_ContractSlot, StringValue(jsContract));
+  aVal.setObject(*obj);
+  return true;
+}
+
+bool ClassID2JSValue(JSContext* aCx, const nsCID& aCID,
+                     MutableHandleValue aVal) {
+  char cidStr[NSID_LENGTH];
+  aCID.ToProvidedString(cidStr);
+  RootedString jsCID(aCx, JS_NewStringCopyZ(aCx, cidStr));
+  if (!jsCID) {
+    return false;
+  }
+
+  RootedObject obj(aCx, NewIDObjectHelper(aCx, &sCID_Class));
+  if (!obj) {
+    return false;
+  }
+
+  JS::SetReservedSlot(obj, kCID_ContractSlot, StringValue(jsCID));
   aVal.setObject(*obj);
   return true;
 }
@@ -594,16 +621,27 @@ static bool CIGSHelper(JSContext* aCx, unsigned aArgc, Value* aVp,
     return Throw(aCx, NS_ERROR_XPC_BAD_CONVERT_JS);
   }
 
-  // Invoke CreateInstance or GetService with our ContractID.
+  // Invoke CreateInstance or GetService with our ContractID, or with the
+  // class ID of a Components.classesByID object.
+  Maybe<nsCID> cid;
+  if (contractID && contractID[0] == '{') {
+    cid.emplace();
+    if (!cid->Parse(contractID.get())) {
+      return Throw(aCx, NS_ERROR_XPC_BAD_CONVERT_JS);
+    }
+  }
   nsresult rv;
   nsCOMPtr<nsISupports> result;
   if (aGetService) {
-    rv = CallGetService(contractID.get(), *iid, getter_AddRefs(result));
+    rv = cid ? CallGetService(*cid, *iid, getter_AddRefs(result))
+             : CallGetService(contractID.get(), *iid, getter_AddRefs(result));
     if (NS_FAILED(rv) || !result) {
       return Throw(aCx, NS_ERROR_XPC_GS_RETURNED_FAILURE);
     }
   } else {
-    rv = CallCreateInstance(contractID.get(), *iid, getter_AddRefs(result));
+    rv = cid ? CallCreateInstance(*cid, *iid, getter_AddRefs(result))
+             : CallCreateInstance(contractID.get(), *iid,
+                                  getter_AddRefs(result));
     if (NS_FAILED(rv) || !result) {
       return Throw(aCx, NS_ERROR_XPC_CI_RETURNED_FAILURE);
     }

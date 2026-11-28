@@ -16,8 +16,8 @@ function ensureProfilerInitialized() {
   // profiler's stackwalking features to be synchronously initialized. This
   // should prevent us from not initializing BHR quickly enough.
   let features = ["stackwalk"];
-  Services.profiler.StartProfiler(1000, 10, features);
-  Services.profiler.StopProfiler();
+  Services.profiler.StartProfiler153(1000, 10, features);
+  Services.profiler.StopProfiler153();
 }
 
 add_task(async function test_BHRObserver() {

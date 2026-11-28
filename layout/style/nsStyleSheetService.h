@@ -26,15 +26,24 @@ class StyleSheet;
   "@mozilla.org/content/style-sheet-service;1"
 
 class nsStyleSheetService final : public nsIStyleSheetService,
+                                  public nsIStyleSheetService153,
                                   public nsIMemoryReporter {
  public:
   typedef nsTArray<RefPtr<mozilla::StyleSheet>> SheetArray;
 
+  using nsIStyleSheetService::AGENT_SHEET;
+  using nsIStyleSheetService::AUTHOR_SHEET;
+  using nsIStyleSheetService::USER_SHEET;
+
   nsStyleSheetService();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISTYLESHEETSERVICE
+  NS_DECL_NSISTYLESHEETSERVICE153
   NS_DECL_NSIMEMORYREPORTER
+
+  // nsIStyleSheetService's preloadSheet, which returns the style sheet.
+  NS_IMETHOD PreloadSheet(nsIURI* aSheetURI, uint32_t aSheetType,
+                          nsIDOMStyleSheet** aSheet) override;
 
   nsresult Init();
 

@@ -19,7 +19,7 @@ const lazy = XPCOMUtils.declareLazy({
   Schemas: "resource://gre/modules/Schemas.sys.mjs",
   styleSheetService: {
     service: "@mozilla.org/content/style-sheet-service;1",
-    iid: Ci.nsIStyleSheetService,
+    iid: Ci.nsIStyleSheetService153,
   },
   wptEnabled: {
     pref: "extensions.wpt.enabled",
@@ -3019,7 +3019,7 @@ function ignoreEvent(context, name) {
 
 const stylesheetMap = new DefaultMap(url => {
   let uri = Services.io.newURI(url);
-  return lazy.styleSheetService.preloadSheet(
+  return lazy.styleSheetService.preloadSheet153(
     uri,
     // Note: keep in sync with ext-browser-content.js. This used to be
     // AGENT_SHEET, but changed to AUTHOR_SHEET, see bug 1873024.

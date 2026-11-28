@@ -35,8 +35,15 @@
 #include "mozilla/scache/StartupCache.h"
 #include "mozilla/scache/StartupCacheUtils.h"
 #include "mozilla/Utf8.h"  // mozilla::Utf8Unit
+#include "mozilla/Encoding.h"
+#include "mozilla/Latin1.h"
+#include "mozilla/dom/ScriptSettings.h"
 #include "nsContentUtils.h"
 #include "nsContentSecurityUtils.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIObserver.h"
+#include "nsIPrincipal.h"
+#include "nsIStreamLoader.h"
 #include "nsString.h"
 
 using namespace mozilla::scache;
@@ -49,16 +56,18 @@ class MOZ_STACK_CLASS LoadSubScriptOptions : public OptionsBase {
  public:
   explicit LoadSubScriptOptions(JSContext* cx = xpc_GetSafeJSContext(),
                                 JSObject* options = nullptr)
-      : OptionsBase(cx, options), target(cx) {}
+      : OptionsBase(cx, options), target(cx), charset(VoidString()) {}
 
   virtual bool Parse() override {
     return ParseObject("target", &target) &&
+           ParseString("charset", charset) &&
            ParseBoolean("ignoreCache", &ignoreCache) &&
            ParseBoolean("wantReturnValue", &wantReturnValue) &&
            ParseBoolean("allowUnsafeURL", &allowUnsafeURL);
   }
 
   RootedObject target;
+  nsString charset;
   bool ignoreCache = false;
   bool wantReturnValue = false;
   bool allowUnsafeURL = false;
@@ -77,19 +86,32 @@ mozJSSubScriptLoader::mozJSSubScriptLoader() = default;
 
 mozJSSubScriptLoader::~mozJSSubScriptLoader() = default;
 
-NS_IMPL_ISUPPORTS(mozJSSubScriptLoader, mozIJSSubScriptLoader)
+NS_IMPL_CLASSINFO(mozJSSubScriptLoader, nullptr, 0, MOZ_JSSUBSCRIPTLOADER_CID)
+// Class info lists the 52 interface first, so script reaches the 52
+// loadSubScript, which also takes a charset.
+NS_IMPL_ISUPPORTS_CI(mozJSSubScriptLoader, mozIJSSubScriptLoader,
+                     mozIJSSubScriptLoader153)
 
 #define JSSUB_CACHE_PREFIX(aScopeType, aCompilationTarget) \
   "jssubloader/" aScopeType "/" aCompilationTarget
 
 static void SubscriptCachePath(JSContext* cx, nsIURI* uri,
-                               JS::HandleObject targetObj,
+                               JS::HandleObject targetObj, bool wantReturnValue,
                                nsACString& cachePath,
                                scache::ResourceType* aResourceType) {
   // StartupCache must distinguish between non-syntactic vs global when
-  // computing the cache key.
+  // computing the cache key, and between scripts compiled for their
+  // completion value and the others.
   if (!JS_IsGlobalObject(targetObj)) {
-    PathifyURI(JSSUB_CACHE_PREFIX("non-syntactic", "script"), uri, cachePath,
+    if (wantReturnValue) {
+      PathifyURI(JSSUB_CACHE_PREFIX("non-syntactic", "script-rval"), uri,
+                 cachePath, aResourceType);
+    } else {
+      PathifyURI(JSSUB_CACHE_PREFIX("non-syntactic", "script"), uri, cachePath,
+                 aResourceType);
+    }
+  } else if (wantReturnValue) {
+    PathifyURI(JSSUB_CACHE_PREFIX("global", "script-rval"), uri, cachePath,
                aResourceType);
   } else {
     PathifyURI(JSSUB_CACHE_PREFIX("global", "script"), uri, cachePath,
@@ -126,8 +148,9 @@ static void ReportError(JSContext* cx, const char* origMsg, nsIURI* uri) {
 
 static bool EvalStencil(JSContext* cx, HandleObject targetObj,
                         HandleObject loadScope, MutableHandleValue retval,
-                        nsIURI* uri, bool storeIntoStartupCache,
-                        bool storeIntoPreloadCache, JS::Stencil* stencil) {
+                        nsIURI* uri, bool wantReturnValue,
+                        bool storeIntoStartupCache, bool storeIntoPreloadCache,
+                        JS::Stencil* stencil) {
   MOZ_ASSERT(!js::IsWrapper(targetObj));
 
   JS::InstantiateOptions options;
@@ -189,7 +212,8 @@ static bool EvalStencil(JSContext* cx, HandleObject targetObj,
   if (script && (storeIntoStartupCache || storeIntoPreloadCache)) {
     nsAutoCString cachePath;
     scache::ResourceType resourceType;
-    SubscriptCachePath(cx, uri, targetObj, cachePath, &resourceType);
+    SubscriptCachePath(cx, uri, targetObj, wantReturnValue, cachePath,
+                       &resourceType);
 
     nsCString uriStr;
     if (storeIntoPreloadCache && NS_SUCCEEDED(uri->GetSpec(uriStr))) {
@@ -208,7 +232,7 @@ static bool EvalStencil(JSContext* cx, HandleObject targetObj,
 bool mozJSSubScriptLoader::ReadStencil(
     JS::Stencil** stencilOut, nsIURI* uri, JSContext* cx,
     const JS::ReadOnlyCompileOptions& options, nsIIOService* serv,
-    bool useCompilationScope) {
+    bool useCompilationScope, const nsAString& charset, bool* decodedAsUTF8) {
   // We create a channel and call SetContentType, to avoid expensive MIME type
   // lookups (bug 632490).
   nsCOMPtr<nsIChannel> chan;
@@ -269,13 +293,47 @@ bool mozJSSubScriptLoader::ReadStencil(
     ar.emplace(cx, xpc::CompilationScope());
   }
 
-  JS::SourceText<Utf8Unit> srcBuf;
-  if (!srcBuf.init(cx, buf.get(), len, JS::SourceOwnership::Borrowed)) {
-    return false;
-  }
+  // Firefox 52 decoded the script with the given charset, and read it as
+  // Latin-1 without one; scripts without a charset that are valid UTF-8 are
+  // read as UTF-8.
+  RefPtr<JS::Stencil> stencil;
+  Span<const char> bytes(buf.get(), size_t(len));
+  *decodedAsUTF8 = charset.IsVoid() && IsUtf8(bytes);
+  if (*decodedAsUTF8) {
+    JS::SourceText<Utf8Unit> srcBuf;
+    if (!srcBuf.init(cx, buf.get(), len, JS::SourceOwnership::Borrowed)) {
+      return false;
+    }
+    stencil = JS::CompileGlobalScriptToStencil(cx, options, srcBuf);
+  } else {
+    nsAutoString chars;
+    if (charset.IsVoid()) {
+      if (!chars.SetLength(len, fallible)) {
+        JS_ReportOutOfMemory(cx);
+        return false;
+      }
+      ConvertLatin1toUtf16(bytes,
+                           Span<char16_t>(chars.BeginWriting(), chars.Length()));
+    } else {
+      const Encoding* encoding = Encoding::ForLabel(charset);
+      if (!encoding) {
+        encoding = WINDOWS_1252_ENCODING;
+      }
+      nsresult decodeRv =
+          std::get<0>(encoding->Decode(AsBytes(bytes), chars));
+      if (NS_FAILED(decodeRv)) {
+        ReportError(cx, LOAD_ERROR_BADCHARSET, uri);
+        return false;
+      }
+    }
 
-  RefPtr<JS::Stencil> stencil =
-      JS::CompileGlobalScriptToStencil(cx, options, srcBuf);
+    JS::SourceText<char16_t> srcBuf;
+    if (!srcBuf.init(cx, chars.get(), chars.Length(),
+                     JS::SourceOwnership::Borrowed)) {
+      return false;
+    }
+    stencil = JS::CompileGlobalScriptToStencil(cx, options, srcBuf);
+  }
   stencil.forget(stencilOut);
   return *stencilOut;
 }
@@ -300,6 +358,18 @@ mozJSSubScriptLoader::LoadSubScript(const nsAString& url, HandleValue target,
 }
 
 NS_IMETHODIMP
+mozJSSubScriptLoader::LoadSubScript(const nsAString& url, HandleValue target,
+                                    const nsAString& charset, JSContext* cx,
+                                    MutableHandleValue retval) {
+  // As in Firefox 52, the script's completion value is returned.
+  LoadSubScriptOptions options(cx);
+  options.target = target.isObject() ? &target.toObject() : nullptr;
+  options.charset = charset;
+  options.wantReturnValue = true;
+  return DoLoadSubScriptWithOptions(url, options, cx, retval);
+}
+
+NS_IMETHODIMP
 mozJSSubScriptLoader::LoadSubScriptWithOptions(const nsAString& url,
                                                HandleValue optionsVal,
                                                JSContext* cx,
@@ -308,7 +378,9 @@ mozJSSubScriptLoader::LoadSubScriptWithOptions(const nsAString& url,
     return NS_ERROR_INVALID_ARG;
   }
 
+  // Firefox 52 returned the script's completion value unless told otherwise.
   LoadSubScriptOptions options(cx, &optionsVal.toObject());
+  options.wantReturnValue = true;
   if (!options.Parse()) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -319,6 +391,12 @@ mozJSSubScriptLoader::LoadSubScriptWithOptions(const nsAString& url,
 static bool CheckAllowedURI(JSContext* aCx, bool aAllowUnsafe, nsIURI* aURI) {
   // Trusted schemes like moz-src: are always ok.
   if (nsContentSecurityUtils::IsTrustedScheme(aURI)) {
+    return true;
+  }
+
+  // Firefox 52 also loaded any local file (file:, or jar: inside one).
+  nsCOMPtr<nsIURI> innerURI = NS_GetInnermostURI(aURI);
+  if (innerURI && NS_URISchemeIs(innerURI, "file")) {
     return true;
   }
 
@@ -435,13 +513,16 @@ nsresult mozJSSubScriptLoader::DoLoadSubScriptWithOptions(
       isSystem = true;
     }
   }
-  bool ignoreCache = options.ignoreCache || !isSystem;
+  // A charset other than UTF-8 makes a different script from the same file.
+  bool ignoreCache =
+      options.ignoreCache || !isSystem || !options.charset.IsVoid();
 
   StartupCache* cache = ignoreCache ? nullptr : StartupCache::GetSingleton();
 
   nsAutoCString cachePath;
   scache::ResourceType resourceType;
-  SubscriptCachePath(cx, uri, targetObj, cachePath, &resourceType);
+  SubscriptCachePath(cx, uri, targetObj, options.wantReturnValue, cachePath,
+                     &resourceType);
 
   JS::DecodeOptions decodeOptions;
   ScriptPreloader::FillDecodeOptionsForCachedStencil(decodeOptions);
@@ -470,6 +551,7 @@ nsresult mozJSSubScriptLoader::DoLoadSubScriptWithOptions(
   }
 
   bool storeIntoStartupCache = false;
+  bool cacheable = true;
   if (!stencil) {
     // Store into startup cache only when the script isn't come from any cache.
     storeIntoStartupCache = cache && shouldUseCache;
@@ -484,9 +566,10 @@ nsresult mozJSSubScriptLoader::DoLoadSubScriptWithOptions(
     }
 
     if (!ReadStencil(getter_AddRefs(stencil), uri, cx, compileOptions, serv,
-                     useCompilationScope)) {
+                     useCompilationScope, options.charset, &cacheable)) {
       return NS_OK;
     }
+    storeIntoStartupCache = storeIntoStartupCache && cacheable;
 
 #ifdef DEBUG
     // The above shouldn't touch any options for instantiation.
@@ -497,9 +580,118 @@ nsresult mozJSSubScriptLoader::DoLoadSubScriptWithOptions(
 
   // As a policy choice, we don't store scripts that want return values
   // into the preload cache.
-  bool storeIntoPreloadCache = shouldUseCache && !options.wantReturnValue;
+  bool storeIntoPreloadCache =
+      shouldUseCache && cacheable && !options.wantReturnValue;
 
   (void)EvalStencil(cx, targetObj, loadScope, retval, uri,
-                    storeIntoStartupCache, storeIntoPreloadCache, stencil);
+                    options.wantReturnValue, storeIntoStartupCache,
+                    storeIntoPreloadCache, stencil);
+  return NS_OK;
+}
+
+/*
+ * Firefox 52's precompileScript: loads the script asynchronously, compiles it
+ * into the startup cache for a later loadSubScript into a global, and then
+ * notifies the observer with 'script-precompiled' whatever the outcome.
+ */
+class ScriptPrecompiler final : public nsIStreamLoaderObserver {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSISTREAMLOADEROBSERVER
+
+  ScriptPrecompiler(nsIObserver* aObserver, nsIURI* aURI)
+      : mObserver(aObserver), mURI(aURI) {}
+
+  void SendObserverNotification() {
+    mObserver->Observe(mURI, "script-precompiled", nullptr);
+  }
+
+ private:
+  ~ScriptPrecompiler() = default;
+
+  void Compile(const uint8_t* aData, uint32_t aLength);
+
+  nsCOMPtr<nsIObserver> mObserver;
+  nsCOMPtr<nsIURI> mURI;
+};
+
+NS_IMPL_ISUPPORTS(ScriptPrecompiler, nsIStreamLoaderObserver)
+
+void ScriptPrecompiler::Compile(const uint8_t* aData, uint32_t aLength) {
+  const char* chars = reinterpret_cast<const char*>(aData);
+  StartupCache* cache = StartupCache::GetSingleton();
+  if (!cache || !IsUtf8(Span<const char>(chars, aLength))) {
+    return;
+  }
+
+  dom::AutoJSAPI jsapi;
+  if (!jsapi.Init(xpc::CompilationScope())) {
+    return;
+  }
+  JSContext* cx = jsapi.cx();
+  RootedObject global(cx, xpc::CompilationScope());
+
+  nsAutoCString cachePath;
+  scache::ResourceType resourceType;
+  SubscriptCachePath(cx, mURI, global, /* wantReturnValue = */ true, cachePath,
+                     &resourceType);
+  if (resourceType != scache::ResourceType::Gre &&
+      resourceType != scache::ResourceType::App) {
+    return;
+  }
+
+  nsAutoCString spec;
+  if (NS_FAILED(mURI->GetSpec(spec))) {
+    return;
+  }
+
+  JS::CompileOptions options(cx);
+  ScriptPreloader::FillCompileOptionsForCachedStencil(options);
+  options.setFileAndLine(spec.get(), 1);
+  options.setNoScriptRval(false);
+
+  JS::SourceText<Utf8Unit> srcBuf;
+  if (!srcBuf.init(cx, chars, aLength, JS::SourceOwnership::Borrowed)) {
+    return;
+  }
+  RefPtr<JS::Stencil> stencil =
+      JS::CompileGlobalScriptToStencil(cx, options, srcBuf);
+  if (stencil) {
+    WriteCachedStencil(cache, cachePath, cx, stencil);
+  }
+}
+
+NS_IMETHODIMP
+ScriptPrecompiler::OnStreamComplete(nsIStreamLoader* aLoader,
+                                    nsISupports* aContext, nsresult aStatus,
+                                    uint32_t aLength, const uint8_t* aString) {
+  if (NS_SUCCEEDED(aStatus) && aLength) {
+    Compile(aString, aLength);
+  }
+  SendObserverNotification();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+mozJSSubScriptLoader::PrecompileScript(nsIURI* aURI, nsIPrincipal52* aPrincipal,
+                                       nsIObserver* aObserver) {
+  NS_ENSURE_ARG(aURI);
+  NS_ENSURE_ARG(aObserver);
+
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  if (!principal) {
+    principal = nsContentUtils::GetSystemPrincipal();
+  }
+
+  RefPtr<ScriptPrecompiler> loadObserver =
+      new ScriptPrecompiler(aObserver, aURI);
+  nsCOMPtr<nsIStreamLoader153> loader;
+  nsresult rv = NS_NewStreamLoader(
+      getter_AddRefs(loader), aURI, loadObserver, principal,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsIContentPolicy::TYPE_OTHER);
+  if (NS_FAILED(rv)) {
+    loadObserver->SendObserverNotification();
+  }
   return NS_OK;
 }

@@ -191,7 +191,7 @@ function displayError(funcname, message) {
     );
 
     var title = bundle.GetStringFromName("autoConfigTitle");
-    var msg = bundle.formatStringFromName("autoConfigMsg", [funcname]);
+    var msg = bundle.formatStringFromName153("autoConfigMsg", [funcname]);
     Services.prompt.alert(null, title, msg + " " + message);
   } catch (e) {}
 }

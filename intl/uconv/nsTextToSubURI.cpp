@@ -2,6 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 #include "nsString.h"
+#include "nsIClassInfoImpl.h"
+#include "nsReadableUtils.h"
 #include "nsITextToSubURI.h"
 #include "nsEscape.h"
 #include "nsTextToSubURI.h"
@@ -15,7 +17,44 @@ using namespace mozilla;
 
 nsTextToSubURI::~nsTextToSubURI() = default;
 
-NS_IMPL_ISUPPORTS(nsTextToSubURI, nsITextToSubURI)
+// Script sees both declarations; the members both declare with one JS name
+// are identical.
+NS_IMPL_CLASSINFO(nsTextToSubURI, nullptr, nsIClassInfo::SINGLETON,
+                  NS_TEXTTOSUBURI_CID)
+NS_IMPL_ISUPPORTS_CI(nsTextToSubURI, nsITextToSubURI, nsITextToSubURI153)
+
+NS_IMETHODIMP
+nsTextToSubURI::ConvertAndEscape(const char* aCharset, const char16_t* aText,
+                                 char** _retval) {
+  NS_ENSURE_ARG_POINTER(aCharset);
+  NS_ENSURE_ARG_POINTER(aText);
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = nullptr;
+  nsAutoCString out;
+  nsresult rv = ConvertAndEscape(nsDependentCString(aCharset),
+                                 nsDependentString(aText), out);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *_retval = ToNewCString(out);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTextToSubURI::UnEscapeAndConvert(const char* aCharset, const char* aText,
+                                   char16_t** _retval) {
+  NS_ENSURE_ARG_POINTER(aCharset);
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = nullptr;
+  nsAutoString out;
+  nsresult rv = UnEscapeAndConvert(nsDependentCString(aCharset),
+                                   nsDependentCString(aText ? aText : ""), out);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *_retval = ToNewUnicode(out);
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 nsTextToSubURI::ConvertAndEscape(const nsACString& aCharset,
@@ -98,9 +137,22 @@ nsresult nsTextToSubURI::convertURItoUnicode(const nsCString& aCharset,
   return encoding->DecodeWithoutBOMHandlingAndWithoutReplacement(aURI, aOut);
 }
 
+NS_IMETHODIMP nsTextToSubURI::UnEscapeURIForUI(const nsACString& aCharset,
+                                               const nsACString& aURIFragment,
+                                               nsAString& _retval) {
+  return UnEscapeURIForUIImpl(aCharset, aURIFragment, false, _retval);
+}
+
 NS_IMETHODIMP nsTextToSubURI::UnEscapeURIForUI(const nsACString& aURIFragment,
                                                bool aDontEscape,
                                                nsAString& _retval) {
+  return UnEscapeURIForUIImpl("UTF-8"_ns, aURIFragment, aDontEscape, _retval);
+}
+
+nsresult nsTextToSubURI::UnEscapeURIForUIImpl(const nsACString& aCharset,
+                                              const nsACString& aURIFragment,
+                                              bool aDontEscape,
+                                              nsAString& _retval) {
   nsAutoCString unescapedSpec;
   // skip control octets (0x00 - 0x1f and 0x7f) when unescaping
   NS_UnescapeURL(PromiseFlatCString(aURIFragment),
@@ -109,7 +161,8 @@ NS_IMETHODIMP nsTextToSubURI::UnEscapeURIForUI(const nsACString& aURIFragment,
   // in case of failure, return escaped URI
   // Test for != NS_OK rather than NS_FAILED, because incomplete multi-byte
   // sequences are also considered failure in this context
-  if (convertURItoUnicode("UTF-8"_ns, unescapedSpec, _retval) != NS_OK) {
+  if (convertURItoUnicode(PromiseFlatCString(aCharset), unescapedSpec,
+                          _retval) != NS_OK) {
     // assume UTF-8 instead of ASCII  because hostname (IDN) may be in UTF-8
     CopyUTF8toUTF16(aURIFragment, _retval);
   }
@@ -140,16 +193,23 @@ NS_IMETHODIMP nsTextToSubURI::UnEscapeURIForUI(const nsACString& aURIFragment,
 }
 
 NS_IMETHODIMP
+nsTextToSubURI::UnEscapeNonAsciiURI(const nsACString& aCharset,
+                                    const nsACString& aURIFragment,
+                                    nsAString& _retval) {
+  return UnEscapeNonAsciiURIStatic(aCharset, aURIFragment, _retval);
+}
+
+NS_IMETHODIMP
 nsTextToSubURI::UnEscapeNonAsciiURIJS(const nsACString& aCharset,
                                       const nsACString& aURIFragment,
                                       nsAString& _retval) {
-  return UnEscapeNonAsciiURI(aCharset, aURIFragment, _retval);
+  return UnEscapeNonAsciiURIStatic(aCharset, aURIFragment, _retval);
 }
 
 // static
-nsresult nsTextToSubURI::UnEscapeNonAsciiURI(const nsACString& aCharset,
-                                             const nsACString& aURIFragment,
-                                             nsAString& _retval) {
+nsresult nsTextToSubURI::UnEscapeNonAsciiURIStatic(
+    const nsACString& aCharset, const nsACString& aURIFragment,
+    nsAString& _retval) {
   nsAutoCString unescapedSpec;
   NS_UnescapeURL(PromiseFlatCString(aURIFragment),
                  esc_AlwaysCopy | esc_OnlyNonASCII, unescapedSpec);

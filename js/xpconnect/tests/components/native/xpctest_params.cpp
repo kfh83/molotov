@@ -13,7 +13,7 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsXPCTestParams, nsIXPCTestParams)
+NS_IMPL_ISUPPORTS(nsXPCTestParams, nsIXPCTestParams, nsIXPCTestParams153)
 
 #define GENERIC_METHOD_IMPL \
   {                         \
@@ -168,6 +168,11 @@ NS_IMETHODIMP nsXPCTestParams::TestWstring(const char16_t* a, char16_t** b,
 
 NS_IMETHODIMP nsXPCTestParams::TestAString(const nsAString& a, nsAString& b,
                                            nsAString& _retval) {
+  STRING_METHOD_IMPL;
+}
+
+NS_IMETHODIMP nsXPCTestParams::TestDOMString(const nsAString& a, nsAString& b,
+                                             nsAString& _retval) {
   STRING_METHOD_IMPL;
 }
 
@@ -386,7 +391,7 @@ nsXPCTestParams::TestOptionalSequence(const nsTArray<uint8_t>& aInArr,
 }
 
 NS_IMETHODIMP
-nsXPCTestParams::TestOmittedOptionalOut(nsIXPCTestParams* aJSObj,
+nsXPCTestParams::TestOmittedOptionalOut(nsIXPCTestParams153* aJSObj,
                                         nsIURI** aOut) {
   MOZ_ASSERT(!(*aOut), "Unexpected value received");
   // Call the js component, to check XPConnect won't crash when passing nullptr

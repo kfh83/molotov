@@ -5,6 +5,7 @@
 if CONFIG["ENABLE_TESTS"]:
     MOCHITEST_CHROME_MANIFESTS += ["tests/chrome/chrome.toml"]
     MOCHITEST_MANIFESTS += ["tests/mochitest.toml"]
+    XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
 
 XPIDL_SOURCES += [
     "inIDeepTreeWalker.idl",

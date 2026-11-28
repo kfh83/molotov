@@ -28,7 +28,7 @@ var { ExtensionError } = ExtensionUtils;
 
 const _ = (key, ...args) => {
   if (args.length) {
-    return strBundle.formatStringFromName(key, args);
+    return strBundle.formatStringFromName153(key, args);
   }
   return strBundle.GetStringFromName(key);
 };

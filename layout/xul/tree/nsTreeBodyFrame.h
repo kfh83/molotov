@@ -71,13 +71,13 @@ class nsTreeBodyFrame final : public mozilla::SimpleXULLeafFrame,
     RefPtr<nsTreeColumns> cols = mColumns;
     return cols.forget();
   }
-  already_AddRefed<nsITreeView> GetExistingView() const {
-    nsCOMPtr<nsITreeView> view = mView;
+  already_AddRefed<nsITreeView153> GetExistingView() const {
+    nsCOMPtr<nsITreeView153> view = mView;
     return view.forget();
   }
-  already_AddRefed<nsITreeSelection> GetSelection() const;
-  nsresult GetView(nsITreeView** aView);
-  nsresult SetView(nsITreeView* aView);
+  already_AddRefed<nsITreeSelection153> GetSelection() const;
+  nsresult GetView(nsITreeView153** aView);
+  nsresult SetView(nsITreeView153* aView);
   bool GetFocused() const { return mFocused; }
   nsresult SetFocused(bool aFocused);
   nsresult GetTreeBody(mozilla::dom::Element** aElement);
@@ -508,7 +508,7 @@ class nsTreeBodyFrame final : public mozilla::SimpleXULLeafFrame,
 
   // The current view for this tree widget.  We get all of our row and cell data
   // from the view.
-  nsCOMPtr<nsITreeView> mView;
+  nsCOMPtr<nsITreeView153> mView;
 
   // A cache of all the ComputedStyles we have seen for rows and cells of the
   // tree.  This is a mapping from a list of atoms to a corresponding

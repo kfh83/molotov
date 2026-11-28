@@ -186,7 +186,7 @@ export class PluginParent extends JSWindowActorParent {
     };
     buttons.push(learnMoreLink);
 
-    let messageString = lazy.gNavigatorBundle.formatStringFromName(
+    let messageString = lazy.gNavigatorBundle.formatStringFromName153(
       "crashedpluginsMessage.title",
       [report.pluginName]
     );
