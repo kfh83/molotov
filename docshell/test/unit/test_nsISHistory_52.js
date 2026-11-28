@@ -73,6 +73,12 @@ add_task(async function test_52_history() {
     Ci.nsISHistoryListener.number
   );
 
+  // httpd.js serves no https; HTTPS-First would upgrade and downgrade loads.
+  Services.prefs.setBoolPref("dom.security.https_first", false);
+  registerCleanupFunction(() =>
+    Services.prefs.clearUserPref("dom.security.https_first")
+  );
+
   let page = await XPCShellContentUtils.loadContentPage(
     "http://example.com/?a",
     { remote: true }

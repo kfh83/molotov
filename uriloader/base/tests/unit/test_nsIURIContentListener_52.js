@@ -113,6 +113,10 @@ add_task(function test_open_channel_asks_onStartURIOpen() {
         0,
         windowContext(contentListener(true, opened))
       ),
+    // NS_ERROR_WONT_HANDLE_CONTENT. Components.results and exception
+    // messages only know the codes in js/xpconnect/src/xpc.msg, which lacks
+    // this one (in 52 as well), so match the number.
+    e => e.result == 0x805d0001
   );
   Assert.deepEqual(opened, ["data:text/plain,hello"]);
 
