@@ -18,7 +18,7 @@ import unittest
 
 import mozunit
 
-from xpidl import header, jsonxpt, typescript, xpidl
+from xpidl import header, jsonxpt, rust, typescript, xpidl
 
 
 class TestParser(unittest.TestCase):
@@ -200,7 +200,8 @@ attribute long bar;
             self.assertEqual("builtinclass" in flags["foo"], builtin)
 
     def testNoscriptInterface(self):
-        # Firefox 52's [noscript] on an interface means "not scriptable".
+        # Firefox 52's [noscript] on an interface means "not scriptable": the
+        # typelib records it flagged nonscriptable, with its methods hidden.
         i = self.p.parse(
             """
         [scriptable, uuid(aaa)] interface nsISupports {};
@@ -209,8 +210,44 @@ attribute long bar;
             filename="f",
         )
         i.resolve([], self.p, {})
-        names = [t["name"] for t in jsonxpt.build_typelib(i)]
-        self.assertNotIn("foo", names)
+        foo = {t["name"]: t for t in jsonxpt.build_typelib(i)}["foo"]
+        self.assertIn("nonscriptable", foo["flags"])
+        self.assertEqual([m["flags"] for m in foo["methods"]], [["hidden"]])
+
+    def testNonScriptableInterfaceType(self):
+        # Firefox 52 scriptable members take non-scriptable interface types
+        # (nsIDOMEventListener.handleEvent takes nsIDOMEvent): the typelib
+        # records both, and the type names the non-scriptable interface.
+        i = self.p.parse(
+            """
+        [scriptable, uuid(aaa)] interface nsISupports {};
+        [builtinclass, uuid(abc)] interface nsIEvent : nsISupports {
+          const long C = 1;
+          readonly attribute long a;
+        };
+        [scriptable, function, uuid(def)] interface nsIListener : nsISupports {
+          void handle(in nsIEvent e);
+        };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+        typelib = {t["name"]: t for t in jsonxpt.build_typelib(i)}
+        event = typelib["nsIEvent"]
+        self.assertEqual(event["flags"], ["builtinclass", "nonscriptable"])
+        self.assertEqual([c["name"] for c in event["consts"]], ["C"])
+        self.assertEqual(
+            [(m["name"], m["flags"]) for m in event["methods"]],
+            [("a", ["getter", "hidden", "hasretval"])],
+        )
+        listener = typelib["nsIListener"]
+        self.assertEqual(listener["flags"], ["function"])
+        self.assertEqual(listener["needs_scriptable"], [])
+        (handle,) = listener["methods"]
+        self.assertEqual(handle["flags"], [])
+        self.assertEqual(
+            handle["params"][0]["type"], {"tag": "TD_INTERFACE_TYPE", "name": "nsIEvent"}
+        )
 
     def testDeprecated(self):
         # Firefox 52 IDL marks interfaces, methods and attributes [deprecated].
@@ -300,6 +337,67 @@ attribute long bar;
             self.assertTrue(False, "Must detect undefined symbols")
         except xpidl.IDLError as e:
             self.assertEqual(e.args[0], ("cannot find symbol 'Y'"))
+
+    def testCEnumTypedefConst(self):
+        # Firefox 52's nsIContentPolicyBase declares its TYPE_* constants as
+        # `const nsContentPolicyType`, which 153 typedefs to a cenum.
+        i = self.p.parse(
+            """
+        [scriptable, uuid(00000000-0000-0000-c000-000000000046)]
+        interface nsISupports {};
+        [scriptable, uuid(7c2f1a52-3b8e-4f0c-9d6a-1e2b3c4d5e6f)]
+        interface foo : nsISupports {
+          cenum kind : 8 { A = 1, B = 2 };
+        };
+        typedef foo_kind kindType;
+        [scriptable, uuid(8d3e2b63-4c9f-4a1d-8e7b-2f3c4d5e6f70)]
+        interface bar : nsISupports {
+          const kindType X = 2;
+          const unsigned long Y = 3;
+        };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+
+        class FdMock:
+            def __init__(self):
+                self.data = ""
+
+            def write(self, s):
+                self.data += s
+
+        fd = FdMock()
+        header.print_header(i, fd, filename="f", relpath="f")
+        self.assertIn("static constexpr foo::kind X = foo::kind(2);", fd.data)
+        self.assertIn("Y = 3U", fd.data)
+
+        consts = {t["name"]: t["consts"] for t in jsonxpt.build_typelib(i)}["bar"]
+        self.assertEqual(
+            [(c["name"], c["type"]["tag"], c["value"]) for c in consts],
+            [("X", "TD_UINT8", 2), ("Y", "TD_UINT32", 3)],
+        )
+
+        fd = FdMock()
+        rust.print_rust_bindings(i, fd, "f")
+        self.assertIn("pub const X: u8 = 2;", fd.data)
+
+        i = self.p.parse(
+            """
+        [scriptable, uuid(aaa)] interface nsISupports {};
+        [scriptable, uuid(abc)] interface foo : nsISupports {
+          cenum kind : 8 { A = 1 };
+        };
+        typedef foo_kind kindType;
+        [scriptable, uuid(def)] interface bar : nsISupports {
+          const kindType X = 256;
+        };
+        """,
+            filename="f",
+        )
+        with self.assertRaises(xpidl.IDLError) as e:
+            i.resolve([], self.p, {})
+        self.assertIn("must fit within uint8_t", e.exception.args[0])
 
 
 class TestTypescript(unittest.TestCase):

@@ -1159,6 +1159,14 @@ class ConstMember:
         basetype = self.realtype
         while isinstance(basetype, Typedef):
             basetype = basetype.realtype
+        # A const typed by a typedef of a cenum (Firefox 52's
+        # nsIContentPolicyBase TYPE_* constants, typed by 153's
+        # nsContentPolicyType): the typelib stores the cenum's unsigned width,
+        # C++ sees the enum type.
+        self.cenum = None
+        if isinstance(basetype, CEnum):
+            self.cenum = basetype
+            basetype = builtinMap[f"uint{basetype.width}_t"]
         if not isinstance(basetype, Builtin) or not basetype.maybeConst:
             raise IDLError(
                 f"const may only be an integer type, not {self.type.name}",
@@ -1171,8 +1179,10 @@ class ConstMember:
 
         min_val = -(2**31) if basetype.signed else 0
         max_val = 2**31 - 1 if basetype.signed else 2**32 - 1
+        if self.cenum:
+            max_val = 2**self.cenum.width - 1
         if self.value < min_val or self.value > max_val:
-            nativetype = "int32_t" if basetype.signed else "uint32_t"
+            nativetype = "int32_t" if basetype.signed else basetype.nativename
             raise IDLError(
                 f"xpidl constants must fit within {nativetype}",
                 self.location,
