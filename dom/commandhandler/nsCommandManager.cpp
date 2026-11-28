@@ -43,10 +43,19 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(nsCommandManager)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsCommandManager)
   NS_INTERFACE_MAP_ENTRY(nsICommandManager)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_INTERFACE_MAP_ENTRY(nsPICommandUpdater)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsICommandManager)
 NS_INTERFACE_MAP_END
 
-void nsCommandManager::CommandStatusChanged(const char* aCommandName) {
+NS_IMETHODIMP
+nsCommandManager::Init(mozIDOMWindowProxy* aWindow) {
+  NS_ENSURE_ARG_POINTER(aWindow);
+  mWindow = aWindow;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCommandManager::CommandStatusChanged(const char* aCommandName) {
   ObserverList* commandObservers;
   mObserversTable.Get(aCommandName, &commandObservers);
 
@@ -60,6 +69,7 @@ void nsCommandManager::CommandStatusChanged(const char* aCommandName) {
                         aCommandName, u"command_status_changed");
     }
   }
+  return NS_OK;
 }
 
 #if 0

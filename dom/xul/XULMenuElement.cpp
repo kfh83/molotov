@@ -10,10 +10,19 @@
 #include "mozilla/dom/XULButtonElement.h"
 #include "mozilla/dom/XULMenuElementBinding.h"
 #include "mozilla/dom/XULPopupElement.h"
+#include "nsIMenuBoxObject.h"
 #include "nsMenuPopupFrame.h"
 #include "nsXULPopupManager.h"
 
 namespace mozilla::dom {
+
+NS_INTERFACE_MAP_BEGIN(XULMenuElement)
+  if (aIID.Equals(NS_GET_IID(nsIMenuBoxObject)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+  else
+NS_INTERFACE_MAP_END_INHERITING(XULButtonElement)
+NS_IMPL_ADDREF_INHERITED(XULMenuElement, XULButtonElement)
+NS_IMPL_RELEASE_INHERITED(XULMenuElement, XULButtonElement)
 
 JSObject* XULMenuElement::WrapNode(JSContext* aCx,
                                    JS::Handle<JSObject*> aGivenProto) {

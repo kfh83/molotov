@@ -5,6 +5,8 @@
 #include "xpcAccessiblePivot.h"
 #include "xpcAccessible52.h"
 #include "xpcAccessibleDocument.h"
+#include "xpcAccEvents.h"
+#include "nsCoreUtils.h"
 
 #include "ARIAMap.h"
 #include "HyperTextAccessibleBase.h"
@@ -959,6 +961,18 @@ bool xpcAccessiblePivot::NotifyOfPivotChange(Accessible* aOldPosition,
        mObservers.ForwardRange()) {
     obs->OnPivotChanged(this, xpcOldPos, aOldStart, aOldEnd, aReason,
                         aIsFromUserInput);
+  }
+
+  // 52's document fired a virtual cursor change event for every move.
+  if (nsCoreUtils::AccEventObserversExist()) {
+    Accessible* root = Root();
+    nsCOMPtr<nsIAccessibleDocument> doc = do_QueryInterface(mRoot);
+    nsINode* node =
+        root && root->IsLocal() ? root->AsLocal()->GetNode() : nullptr;
+    RefPtr<nsIAccessibleEvent> event = new xpcAccVirtualCursorChangeEvent(
+        kEventVirtualCursorChanged153, mRoot, doc, node, aIsFromUserInput,
+        xpcOldPos, aOldStart, aOldEnd, aReason);
+    nsCoreUtils::DispatchAccEvent(std::move(event));
   }
 
   return true;

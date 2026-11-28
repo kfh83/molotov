@@ -3,6 +3,7 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 UNIFIED_SOURCES += [
+    "xptiInterfaceInfoManager.cpp",
     "xptinfo.cpp",
 ]
 
@@ -10,8 +11,23 @@ SOURCES += [
     "!xptdata.cpp",
 ]
 
+XPIDL_SOURCES += [
+    "nsIInterfaceInfo.idl",
+    "nsIInterfaceInfoManager.idl",
+]
+
+XPIDL_MODULE = "xpcom_xpti"
+
 EXPORTS += [
     "xptinfo.h",
+]
+
+EXPORTS.mozilla += [
+    "XPTInterfaceInfoManager.h",
+]
+
+XPCOM_MANIFESTS += [
+    "components.conf",
 ]
 
 include("/ipc/chromium/chromium-config.mozbuild")

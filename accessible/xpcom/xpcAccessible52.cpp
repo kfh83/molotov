@@ -374,6 +374,8 @@ uint32_t ToEventType52(uint32_t aEventType) {
       return nsIAccessibleEvent52::EVENT_OBJECT_ATTRIBUTE_CHANGED;
     case nsIAccessibleEvent::EVENT_TEXT_VALUE_CHANGE:
       return nsIAccessibleEvent52::EVENT_TEXT_VALUE_CHANGE;
+    case kEventVirtualCursorChanged153:
+      return nsIAccessibleEvent52::EVENT_VIRTUALCURSOR_CHANGED;
     default:
       return 0;
   }

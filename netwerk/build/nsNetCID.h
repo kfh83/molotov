@@ -350,6 +350,24 @@
    0x4d4b,                                    \
    {0xa5, 0xbF, 0x02, 0x48, 0xe5, 0x12, 0xc3, 0x09}}
 
+#define NS_PARTIALLOCALFILEINPUTSTREAM_CONTRACTID \
+  "@mozilla.org/network/partial-file-input-stream;1"
+#define NS_PARTIALLOCALFILEINPUTSTREAM_CID    \
+  {/* 8738afd6-162a-418d-a99b-75b3a6b10a56 */ \
+   0x8738afd6,                                \
+   0x162a,                                    \
+   0x418d,                                    \
+   {0xa9, 0x9b, 0x75, 0xb3, 0xa6, 0xb1, 0x0a, 0x56}}
+
+// component implementing nsIFileStream
+#define NS_LOCALFILESTREAM_CONTRACTID "@mozilla.org/network/file-stream;1"
+#define NS_LOCALFILESTREAM_CID                \
+  {/* f8a69bd7-176c-4a60-9a05-b6d92f8f229a */ \
+   0xf8a69bd7,                                \
+   0x176c,                                    \
+   0x4a60,                                    \
+   {0x9a, 0x05, 0xb6, 0xd9, 0x2f, 0x8f, 0x22, 0x9a}}
+
 #define NS_BUFFEREDINPUTSTREAM_CONTRACTID \
   "@mozilla.org/network/buffered-input-stream;1"
 #define NS_BUFFEREDINPUTSTREAM_CID            \

@@ -15,16 +15,22 @@ XPIDL_SOURCES += [
     "nsIDocumentStateListener.idl",
     "nsIEditActionListener.idl",
     "nsIEditor.idl",
+    "nsIEditorIMESupport.idl",
     "nsIEditorMailSupport.idl",
     "nsIEditorObserver.idl",
     "nsIEditorSpellCheck.idl",
+    "nsIEditorStyleSheets.idl",
+    "nsIEditorUtils.idl",
     "nsIHTMLAbsPosEditor.idl",
     "nsIHTMLEditor.idl",
     "nsIHTMLEditor153.idl",
     "nsIHTMLInlineTableEditor.idl",
     "nsIHTMLObjectResizeListener.idl",
     "nsIHTMLObjectResizer.idl",
+    "nsIPlaintextEditor.idl",
     "nsITableEditor.idl",
+    "nsIURIRefObject.idl",
+    "nsPIEditorTransaction.idl",
 ]
 
 XPIDL_MODULE = "editor"

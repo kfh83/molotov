@@ -22,7 +22,7 @@
 #include "nsDOMString.h"
 #include "nsError.h"
 #include "nsIContentInlines.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 #include "nsIDOMNode.h"
 #include "nsNameSpaceManager.h"
 #include "nsTextNode.h"

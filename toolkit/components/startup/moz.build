@@ -16,6 +16,18 @@ UNIFIED_SOURCES += [
     "StartupTimeline.cpp",
 ]
 
+if CONFIG["OS_ARCH"] == "WINNT":
+    EXPORTS += [
+        "nsUserInfo.h",
+    ]
+    SOURCES += [
+        "nsUserInfoWin.cpp",
+    ]
+    OS_LIBS += [
+        "netapi32",
+        "secur32",
+    ]
+
 FINAL_LIBRARY = "xul"
 
 include("/ipc/chromium/chromium-config.mozbuild")

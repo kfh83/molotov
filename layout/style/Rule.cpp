@@ -12,6 +12,7 @@
 #include "mozilla/dom/CSSImportRule.h"
 #include "mozilla/dom/Document.h"
 #include "mozilla/dom/DocumentOrShadowRoot.h"
+#include "mozilla/CSSOM52.h"
 #include "nsCCUncollectableMarker.h"
 #include "nsWrapperCacheInlines.h"
 
@@ -26,6 +27,8 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(Rule)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(Rule)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(Rule)
+  NS_INTERFACE_MAP_ENTRY_CSSOM52
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE_WEAK_PTR(Rule)

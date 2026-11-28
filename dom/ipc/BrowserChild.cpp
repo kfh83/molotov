@@ -97,6 +97,7 @@
 #include "nsIDocShell.h"
 #include "nsIFrame.h"
 #include "nsILoadContext.h"
+#include "nsIMessageManager.h"
 #include "nsIOpenWindowInfo.h"
 #include "nsISHEntry.h"
 #include "nsISHistory.h"
@@ -107,6 +108,7 @@
 #include "nsIURIMutator.h"
 #include "nsIWeakReferenceUtils.h"
 #include "nsIWebBrowser.h"
+#include "nsIWebBrowserChrome3.h"
 #include "nsIWebProgress.h"
 #include "nsIXULRuntime.h"
 #include "nsLayoutUtils.h"
@@ -559,6 +561,7 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN(BrowserChild)
   tmp->nsMessageManagerScriptExecutor::Unlink();
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mWebBrowser)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mWebNav)
+  NS_IMPL_CYCLE_COLLECTION_UNLINK(mWebBrowserChrome3)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mBrowsingContext)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mSessionStoreChild)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mContentTransformPromise)
@@ -569,6 +572,7 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_BEGIN(BrowserChild)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mBrowserChildMessageManager)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mWebBrowser)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mWebNav)
+  NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mWebBrowserChrome3)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mBrowsingContext)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mSessionStoreChild)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mContentTransformPromise)
@@ -586,11 +590,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowserChild)
   NS_INTERFACE_MAP_ENTRY(nsIWindowProvider)
   NS_INTERFACE_MAP_ENTRY(nsIWindowProvider52)
   NS_INTERFACE_MAP_ENTRY(nsIBrowserChild)
-  // Firefox 52's nsITabChild, member-less for now like nsIDOMNode: the
-  // nsIBrowserChild pointer (its later rename) serves it.
-  if (aIID.Equals(NS_GET_IID(nsITabChild)))
-    foundInterface = static_cast<nsISupports*>(static_cast<nsIBrowserChild*>(this));
-  else
+  NS_INTERFACE_MAP_ENTRY(nsITabChild)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsITooltipListener)
@@ -776,9 +776,72 @@ BrowserChild::ProvideWindow(mozIDOMWindowProxy* aParent, uint32_t aChromeFlags,
 
 NS_IMETHODIMP
 BrowserChild::GetInterface(const nsIID& aIID, void** aSink) {
+  if (aIID.Equals(NS_GET_IID(nsIWebBrowserChrome3))) {
+    NS_IF_ADDREF(*aSink = mWebBrowserChrome3.get());
+    return NS_OK;
+  }
   // XXXbz should we restrict the set of interfaces we hand out here?
   // See bug 537429
   return QueryInterface(aIID, aSink);
+}
+
+NS_IMETHODIMP
+BrowserChild::GetMessageManager(
+    nsIContentFrameMessageManager** aMessageManager) {
+  NS_ENSURE_ARG_POINTER(aMessageManager);
+  *aMessageManager = nullptr;
+  NS_ENSURE_STATE(mBrowserChildMessageManager);
+  return mBrowserChildMessageManager->QueryInterface(
+      NS_GET_IID(nsIContentFrameMessageManager),
+      reinterpret_cast<void**>(aMessageManager));
+}
+
+NS_IMETHODIMP
+BrowserChild::GetWebBrowserChrome(nsIWebBrowserChrome3** aWebBrowserChrome) {
+  NS_IF_ADDREF(*aWebBrowserChrome = mWebBrowserChrome3.get());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+BrowserChild::SetWebBrowserChrome(nsIWebBrowserChrome3* aWebBrowserChrome) {
+  mWebBrowserChrome3 = aWebBrowserChrome;
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(void)
+BrowserChild::SendRequestFocus(bool aCanFocus) {
+  SendRequestFocus(aCanFocus, CallerType::NonSystem);
+}
+
+// 153's PBrowser has no GetTabCount message.
+NS_IMETHODIMP_(void)
+BrowserChild::SendGetTabCount(uint32_t* aTabCount) { *aTabCount = 0; }
+
+NS_IMETHODIMP_(void)
+BrowserChild::EnableDisableCommands(const nsAString& aAction,
+                                    nsTArray<nsCString>& aEnabledCommands,
+                                    nsTArray<nsCString>& aDisabledCommands) {
+  PBrowserChild::SendEnableDisableCommands(mBrowsingContext,
+                                           PromiseFlatString(aAction),
+                                           aEnabledCommands, aDisabledCommands);
+}
+
+// 153's PBrowser has no SizeShellTo message.
+NS_IMETHODIMP
+BrowserChild::RemoteSizeShellTo(int32_t aWidth, int32_t aHeight,
+                                int32_t aShellItemWidth,
+                                int32_t aShellItemHeight) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+BrowserChild::RemoteDropLinks(uint32_t aLinksCount,
+                              nsIDroppedLinkItem** aLinks) {
+  nsTArray<RefPtr<nsIDroppedLinkItem>> links(aLinksCount);
+  for (uint32_t i = 0; i < aLinksCount; i++) {
+    links.AppendElement(aLinks[i]);
+  }
+  return RemoteDropLinks(links);
 }
 
 NS_IMETHODIMP

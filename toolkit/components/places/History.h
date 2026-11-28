@@ -7,6 +7,7 @@
 
 #include "Database.h"
 #include "mozIAsyncHistory.h"
+#include "nsIDownloadHistory.h"
 #include "mozIStorageConnection.h"
 #include "mozilla/BaseHistory.h"
 #include "mozilla/MemoryReporting.h"
@@ -42,11 +43,13 @@ class VisitedQuery;
 class History final : public BaseHistory,
                       public mozIAsyncHistory,
                       public mozIAsyncHistory153,
+                      public nsIDownloadHistory,
                       public nsIObserver,
                       public nsIMemoryReporter {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_MOZIASYNCHISTORY
+  NS_DECL_NSIDOWNLOADHISTORY
   // mozIAsyncHistory153 (isURIVisited is shared with mozIAsyncHistory)
   NS_IMETHOD UpdatePlaces(JS::Handle<JS::Value> aPlaceInfo,
                           mozIVisitInfoCallback153* aCallback,

@@ -6,8 +6,11 @@
 #include "ScopedNSSTypes.h"
 #include "mozilla/Casting.h"
 #include "mozilla/Logging.h"
+#include "nsICertOverrideService.h"
+#include "nsIClientAuthRememberService.h"
+#include "nsIObserverService.h"
 #include "nsISupports.h"
-#include "nsIPK11Token.h"
+#include "mozilla/Services.h"
 #include "nsNSSCertHelper.h"
 #include "nsNSSComponent.h"
 #include "nsPromiseFlatString.h"
@@ -23,10 +26,8 @@ NS_IMPL_RELEASE(PKCS11Token)
 
 NS_INTERFACE_MAP_BEGIN(PKCS11Token)
   NS_INTERFACE_MAP_ENTRY(nsIPKCS11Token)
-  if (aIID.Equals(NS_GET_IID(nsIPK11Token)))
-    foundInterface = static_cast<nsISupports*>(this);
-  else
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIPK11Token)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPKCS11Token)
 NS_INTERFACE_MAP_END
 
 PKCS11Token::PKCS11Token() : mUIContext(new PipUIContext()) {}
@@ -93,6 +94,11 @@ nsresult PKCS11Token::refreshTokenInfo() {
         ccManID, strnlen(ccManID, sizeof(tokInfo.manufacturerID)));
     mTokenManufacturerID.Trim(" ", false, true);
   }
+
+  const char* ccLabel =
+      mozilla::BitwiseCast<char*, CK_UTF8CHAR*>(tokInfo.label);
+  mTokenLabel.Assign(ccLabel, strnlen(ccLabel, sizeof(tokInfo.label)));
+  mTokenLabel.Trim(" ", false, true);
 
   // Set the Hardware Version field
   mTokenHWVersion.Truncate();
@@ -242,5 +248,147 @@ PKCS11Token::GetHasPassword(bool* hasPassword) {
   // A token has a password if CKF_LOGIN_REQUIRED is set and
   // CKF_USER_PIN_INITIALIZED is set.
   *hasPassword = PK11_NeedLogin(mSlot.get()) && !PK11_NeedUserInit(mSlot.get());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::GetTokenLabel(nsACString& aTokenLabel) {
+  return GetAttributeHelper(mTokenLabel, aTokenLabel);
+}
+
+NS_IMETHODIMP
+PKCS11Token::IsLoggedIn(bool* _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  return GetIsLoggedIn(_retval);
+}
+
+NS_IMETHODIMP
+PKCS11Token::Login(bool force) {
+  if (force && PK11_NeedLogin(mSlot.get())) {
+    nsresult rv = LogoutSimple();
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  return Login();
+}
+
+NS_IMETHODIMP
+PKCS11Token::LogoutSimple() { return Logout(); }
+
+NS_IMETHODIMP
+PKCS11Token::LogoutAndDropAuthenticatedResources() {
+  nsresult rv = Logout();
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  nsCOMPtr<nsICertOverrideService52> overrides =
+      do_GetService("@mozilla.org/security/certoverride;1");
+  if (overrides) {
+    overrides->ClearValidityOverride("all:temporary-certificates"_ns, 0);
+  }
+
+  nsCOMPtr<nsIClientAuthRememberService> clientAuthRemember =
+      do_GetService(NS_CLIENTAUTHREMEMBERSERVICE_CONTRACTID);
+  if (clientAuthRemember) {
+    clientAuthRemember->ClearRememberedDecisions();
+  }
+
+  nsCOMPtr<nsINSSComponent> nssComponent(
+      do_GetService(PSM_COMPONENT_CONTRACTID));
+  if (!nssComponent) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+  rv = nssComponent->ClearTLSCacheAndCancelAllConnections();
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  nsCOMPtr<nsIObserverService> os = mozilla::services::GetObserverService();
+  if (os) {
+    os->NotifyObservers(nullptr, "net:prune-dead-connections", nullptr);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::GetMinimumPasswordLength(int32_t* aMinimumPasswordLength) {
+  NS_ENSURE_ARG_POINTER(aMinimumPasswordLength);
+  *aMinimumPasswordLength = PK11_GetMinimumPwdLength(mSlot.get());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::GetNeedsUserInit(bool* aNeedsUserInit) {
+  NS_ENSURE_ARG_POINTER(aNeedsUserInit);
+  *aNeedsUserInit = PK11_NeedUserInit(mSlot.get());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::CheckPassword(const nsACString& password, bool* _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  SECStatus srv =
+      PK11_CheckUserPassword(mSlot.get(), PromiseFlatCString(password).get());
+  if (srv != SECSuccess) {
+    *_retval = false;
+    PRErrorCode error = PR_GetError();
+    if (error != SEC_ERROR_BAD_PASSWORD) {
+      return mozilla::psm::GetXPCOMFromNSSError(error);
+    }
+  } else {
+    *_retval = true;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::InitPassword(const nsACString& initialPassword) {
+  return mozilla::MapSECStatus(PK11_InitPin(
+      mSlot.get(), "", PromiseFlatCString(initialPassword).get()));
+}
+
+NS_IMETHODIMP
+PKCS11Token::GetAskPasswordTimes(int32_t* askTimes) {
+  NS_ENSURE_ARG_POINTER(askTimes);
+  int askTimeout;
+  PK11_GetSlotPWValues(mSlot.get(), askTimes, &askTimeout);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::GetAskPasswordTimeout(int32_t* askTimeout) {
+  NS_ENSURE_ARG_POINTER(askTimeout);
+  int askTimes;
+  PK11_GetSlotPWValues(mSlot.get(), &askTimes, askTimeout);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::SetAskPasswordDefaults(const int32_t askTimes,
+                                    const int32_t askTimeout) {
+  PK11_SetSlotPWValues(mSlot.get(), askTimes, askTimeout);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::IsHardwareToken(bool* _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = PK11_IsHW(mSlot.get());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::NeedsLogin(bool* _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = PK11_NeedLogin(mSlot.get());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11Token::IsFriendly(bool* _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = PK11_IsFriendly(mSlot.get());
   return NS_OK;
 }

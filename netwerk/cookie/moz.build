@@ -11,6 +11,7 @@ XPIDL_SOURCES += [
     "nsICookie2.idl",
     "nsICookieJarSettings.idl",
     "nsICookieManager.idl",
+    "nsICookieManager2.idl",
     "nsICookieNotification.idl",
     "nsICookiePermission.idl",
     "nsICookieService.idl",

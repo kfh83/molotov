@@ -4,6 +4,7 @@
 
 #include "mozilla/dom/PaintRequest.h"
 
+#include "Events52.h"
 #include "mozilla/dom/DOMRect.h"
 #include "mozilla/dom/PaintRequestBinding.h"
 #include "mozilla/dom/PaintRequestListBinding.h"
@@ -19,6 +20,9 @@ NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE(PaintRequest, mParent)
 NS_INTERFACE_TABLE_HEAD(PaintRequest)
   NS_WRAPPERCACHE_INTERFACE_TABLE_ENTRY
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(PaintRequest)
+  if (NS_SUCCEEDED(QueryPaintRequest52(this, aIID, aInstancePtr))) {
+    return NS_OK;
+  } else
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(PaintRequest)

@@ -91,7 +91,8 @@ nsLoadGroup::~nsLoadGroup() {
 
 NS_IMPL_ISUPPORTS(nsLoadGroup, nsILoadGroup, nsILoadGroup153,
                   nsILoadGroupChild, nsIRequest, nsIRequest153,
-                  nsISupportsPriority, nsISupportsWeakReference, nsIObserver)
+                  nsPILoadGroupInternal, nsISupportsPriority,
+                  nsISupportsWeakReference, nsIObserver)
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsIRequest methods:
@@ -783,6 +784,12 @@ nsLoadGroup::GetRootLoadGroup(nsILoadGroup** aRootLoadGroup) {
   *aRootLoadGroup = do_AddRef(this).take();
   return NS_OK;
 }
+
+////////////////////////////////////////////////////////////////////////////////
+// nsPILoadGroupInternal methods:
+
+NS_IMETHODIMP
+nsLoadGroup::OnEndPageLoad(nsIChannel* aDefaultChannel) { return NS_OK; }
 
 ////////////////////////////////////////////////////////////////////////////////
 // nsISupportsPriority methods:

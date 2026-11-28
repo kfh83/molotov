@@ -10,6 +10,7 @@
 #include "nsString.h"
 #include "nsCRT.h"
 #include "nsIFile.h"
+#include "nsIHashable.h"
 #include "nsILocalFileWin.h"
 #include "nsIClassInfoImpl.h"
 #include "nsWindowsHelpers.h"
@@ -20,7 +21,9 @@
 
 #include <sys/stat.h>
 
-class nsLocalFile final : public nsILocalFileWin, public nsILocalFileWin153 {
+class nsLocalFile final : public nsILocalFileWin,
+                          public nsILocalFileWin153,
+                          public nsIHashable {
  public:
   NS_DEFINE_STATIC_CID_ACCESSOR(NS_LOCAL_FILE_CID)
 
@@ -55,6 +58,9 @@ class nsLocalFile final : public nsILocalFileWin, public nsILocalFileWin153 {
   NS_IMETHOD SetShortcut(nsIFile* aTargetFile, nsIFile* aWorkingDir,
                          const char16_t* aArgs, const char16_t* aDescription,
                          nsIFile* aIconFile, int32_t aIconIndex) override;
+
+  // nsIHashable interface
+  NS_DECL_NSIHASHABLE
 
  public:
   // Removes registry command handler parameters, quotes, and expands

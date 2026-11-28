@@ -14,6 +14,8 @@ NS_IMPL_ADDREF(DNSListenerProxy)
 NS_IMPL_RELEASE(DNSListenerProxy)
 NS_INTERFACE_MAP_BEGIN(DNSListenerProxy)
   NS_INTERFACE_MAP_ENTRY(nsIDNSListener)
+  NS_INTERFACE_MAP_ENTRY(nsIDNSListenerProxy)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDNSListener)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(DNSListenerProxy)
 NS_INTERFACE_MAP_END
 
@@ -46,6 +48,12 @@ DNSListenerProxy::OnLookupComplete(nsICancelable* aRequest,
     NS_WARNING("DNSListenerProxy::OnLookupComplete dispatch failed.");
   }
   return rv;
+}
+
+NS_IMETHODIMP
+DNSListenerProxy::GetOriginalListener(nsIDNSListener** aOriginalListener) {
+  NS_IF_ADDREF(*aOriginalListener = mListener);
+  return NS_OK;
 }
 
 }  // namespace net

@@ -4,6 +4,7 @@
 
 #include "mozilla/dom/CSSFontFaceRule.h"
 
+#include "mozilla/CSSOM52.h"
 #include "mozilla/ServoBindings.h"
 #include "mozilla/dom/CSSFontFaceDescriptorsBinding.h"
 #include "mozilla/dom/CSSFontFaceRuleBinding.h"
@@ -27,6 +28,7 @@ NS_INTERFACE_MAP_BEGIN(CSSFontFaceRuleDecl)
       aIID.Equals(NS_GET_IID(nsXPCOMCycleCollectionParticipant))) {
     return ContainingRule()->QueryInterface(aIID, aInstancePtr);
   } else
+  NS_INTERFACE_MAP_ENTRY_CSSOM52
 NS_INTERFACE_MAP_END
 
 NS_IMPL_ADDREF_USING_AGGREGATOR(CSSFontFaceRuleDecl, ContainingRule())

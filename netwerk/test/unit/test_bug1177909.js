@@ -100,7 +100,7 @@ add_task(async function testDirectProxy() {
     .finalize();
   let uri = proxyURI.mutate().setScheme("https").finalize();
 
-  let chan = Services.io.newChannelFromURIWithProxyFlags(
+  let chan = Services.io.newChannelFromURIWithProxyFlags153(
     uri,
     proxyURI,
     0,
@@ -128,7 +128,7 @@ add_task(async function testWebSocketProxy() {
     Ci.nsIProtocolProxyService.RESOLVE_PREFER_HTTPS_PROXY |
     Ci.nsIProtocolProxyService.RESOLVE_ALWAYS_TUNNEL;
 
-  let chan = Services.io.newChannelFromURIWithProxyFlags(
+  let chan = Services.io.newChannelFromURIWithProxyFlags153(
     uri,
     proxyURI,
     proxyFlags,
@@ -152,7 +152,7 @@ add_task(async function testPreferHttpsProxy() {
     .finalize();
   let proxyFlags = Ci.nsIProtocolProxyService.RESOLVE_PREFER_HTTPS_PROXY;
 
-  let chan = Services.io.newChannelFromURIWithProxyFlags(
+  let chan = Services.io.newChannelFromURIWithProxyFlags153(
     uri,
     null,
     proxyFlags,
@@ -181,7 +181,7 @@ add_task(async function testProxyHttpsToHttpIsBlocked() {
       "https://example.com"
     );
 
-  const chan = Services.io.newChannelFromURIWithProxyFlags(
+  const chan = Services.io.newChannelFromURIWithProxyFlags153(
     turnUri,
     null,
     proxyFlags,
@@ -228,7 +228,7 @@ add_task(async function testProxyHttpsToTurnTcpWorks() {
       "https://example.com"
     );
 
-  const chan = Services.io.newChannelFromURIWithProxyFlags(
+  const chan = Services.io.newChannelFromURIWithProxyFlags153(
     turnUri,
     null,
     proxyFlags,

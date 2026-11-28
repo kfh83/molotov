@@ -69,8 +69,11 @@ class JumpListBuilder : public nsIJumpListBuilder153,
  private:
   // The 52 API's destination list, created on the main thread on first use.
   ICustomDestinationList* JumpListMgr52();
-  nsresult ItemsToObjectArray52(nsIArray* aItems,
+  nsresult ItemsToObjectArray52(nsIArray* aItems, bool aTasks,
                                 RefPtr<IObjectArray>& aObjArray);
+  void TransferIObjectArrayToIMutableArray52(IObjectArray* objArray,
+                                             nsIMutableArray* removedItems);
+  void RemoveIconCacheForItems52(nsIMutableArray* items);
 
   // These all run on the lazy helper thread.
   void DoSetupBackend();

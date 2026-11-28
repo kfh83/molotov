@@ -6,12 +6,16 @@
 #define nsParserUtils_h
 
 #include "nsIParserUtils.h"
+#include "nsIScriptableUnescapeHTML.h"
 
-class nsParserUtils final : public nsIParserUtils, public nsIParserUtils153 {
+class nsParserUtils final : public nsIScriptableUnescapeHTML,
+                            public nsIParserUtils,
+                            public nsIParserUtils153 {
   ~nsParserUtils() = default;
 
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSISCRIPTABLEUNESCAPEHTML
   NS_DECL_NSIPARSERUTILS153
 
   NS_IMETHOD ParseFragment(const nsAString& aFragment, uint32_t aFlags,

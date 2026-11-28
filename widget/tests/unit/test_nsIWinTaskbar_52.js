@@ -124,11 +124,44 @@ add_task(function test_jumplistbuilder_52() {
         ),
         false
       );
+      items.appendElement(
+        Cc["@mozilla.org/windows-jumplistseparator;1"].createInstance(
+          Ci.nsIJumpListSeparator
+        ),
+        false
+      );
+      Assert.equal(
+        typeof builder.addListToBuild(builder.JUMPLIST_CATEGORY_TASKS, items),
+        "boolean",
+        "Elements that aren't nsIJumpListItem are skipped; separators are added"
+      );
+      let link = Cc["@mozilla.org/windows-jumplistlink;1"].createInstance(
+        Ci.nsIJumpListLink
+      );
+      link.uri = Services.io.newURI("https://example.com/");
+      link.uriTitle = "Example";
+      let custom = newArray();
+      custom.appendElement(
+        Cc["@mozilla.org/windows-jumplistseparator;1"].createInstance(
+          Ci.nsIJumpListSeparator
+        ),
+        false
+      );
+      Assert.equal(
+        typeof builder.addListToBuild(
+          builder.JUMPLIST_CATEGORY_CUSTOMLIST,
+          custom,
+          "Custom"
+        ),
+        "boolean",
+        "Items convert to shell objects in custom lists"
+      );
+      let tasks = newArray();
+      tasks.appendElement(link, false);
       Assert.throws(
-        () =>
-          builder.addListToBuild(builder.JUMPLIST_CATEGORY_TASKS, items),
-        /NS_ERROR_NOT_IMPLEMENTED/,
-        "nsIJumpListItem objects can't be read yet"
+        () => builder.addListToBuild(builder.JUMPLIST_CATEGORY_TASKS, tasks),
+        /NS_ERROR_ILLEGAL_VALUE/,
+        "Task lists only take shortcuts and separators"
       );
       builder.abortListBuild();
     }

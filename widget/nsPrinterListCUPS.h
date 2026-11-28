@@ -14,6 +14,7 @@ class Maybe;
 }  // namespace mozilla
 
 class nsPrinterListCUPS final : public nsPrinterListBase {
+  using nsPrinterListBase::InitPrintSettingsFromPrinter;
   NS_IMETHOD InitPrintSettingsFromPrinter(const nsAString&,
                                           nsIPrintSettings*) final;
 

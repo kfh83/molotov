@@ -980,5 +980,98 @@ void StartupCacheDebugOutputStream::PutBuffer(char* aBuffer, uint32_t aLength) {
 }
 #endif  // DEBUG
 
+StartupCacheWrapper* StartupCacheWrapper::gStartupCacheWrapper = nullptr;
+
+NS_IMPL_ISUPPORTS(StartupCacheWrapper, nsIStartupCache)
+
+StartupCacheWrapper::~StartupCacheWrapper() {
+  MOZ_ASSERT(gStartupCacheWrapper == this);
+  gStartupCacheWrapper = nullptr;
+}
+
+already_AddRefed<StartupCacheWrapper> StartupCacheWrapper::GetSingleton() {
+  if (!gStartupCacheWrapper) {
+    gStartupCacheWrapper = new StartupCacheWrapper();
+  }
+  return do_AddRef(gStartupCacheWrapper);
+}
+
+nsresult StartupCacheWrapper::GetBuffer(const char* id, char** outbuf,
+                                        uint32_t* length) {
+  StartupCache* sc = StartupCache::GetSingleton();
+  if (!sc) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  const char* buf;
+  nsresult rv = sc->GetBuffer(id, &buf, length);
+  NS_ENSURE_SUCCESS(rv, rv);
+  auto copy = MakeUnique<char[]>(*length);
+  memcpy(copy.get(), buf, *length);
+  *outbuf = copy.release();
+  return NS_OK;
+}
+
+nsresult StartupCacheWrapper::PutBuffer(const char* id, const char* inbuf,
+                                        uint32_t length) {
+  StartupCache* sc = StartupCache::GetSingleton();
+  if (!sc) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  UniqueFreePtr<char[]> buf(static_cast<char*>(moz_xmalloc(length)));
+  memcpy(buf.get(), inbuf, length);
+  return sc->PutBuffer(id, std::move(buf), length);
+}
+
+nsresult StartupCacheWrapper::InvalidateCache() {
+  StartupCache* sc = StartupCache::GetSingleton();
+  if (!sc) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  sc->InvalidateCache();
+  return NS_OK;
+}
+
+nsresult StartupCacheWrapper::IgnoreDiskCache() {
+  StartupCache::IgnoreDiskCache();
+  return NS_OK;
+}
+
+nsresult StartupCacheWrapper::GetDebugObjectOutputStream(
+    nsIObjectOutputStream* stream, nsIObjectOutputStream** outStream) {
+  StartupCache* sc = StartupCache::GetSingleton();
+  if (!sc) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  return sc->GetDebugObjectOutputStream(stream, outStream);
+}
+
+nsresult StartupCacheWrapper::StartupWriteComplete(bool* complete) {
+  StartupCache* sc = StartupCache::GetSingleton();
+  if (!sc) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  *complete = sc->StartupWriteComplete();
+  return NS_OK;
+}
+
+nsresult StartupCacheWrapper::ResetStartupWriteTimer() {
+  StartupCache* sc = StartupCache::GetSingleton();
+  return sc ? sc->ResetStartupWriteTimerAndLock() : NS_ERROR_NOT_INITIALIZED;
+}
+
+nsresult StartupCacheWrapper::GetObserver(nsIObserver** obv) {
+  StartupCache* sc = StartupCache::GetSingleton();
+  if (!sc) {
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  NS_IF_ADDREF(*obv = sc->mListener.get());
+  return NS_OK;
+}
+
+nsresult StartupCacheWrapper::RecordAgesAlways() {
+  StartupCache* sc = StartupCache::GetSingleton();
+  return sc ? NS_OK : NS_ERROR_NOT_INITIALIZED;
+}
+
 }  // namespace scache
 }  // namespace mozilla

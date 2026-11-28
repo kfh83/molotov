@@ -38,6 +38,8 @@
 #include "nsTextNode.h"
 #include "nscore.h"
 #include <algorithm>
+#include "nsIDOMElement.h"
+#include "nsIHTMLObjectResizeListener.h"
 
 #define kTopLeft u"nw"_ns
 #define kTop u"n"_ns
@@ -650,6 +652,13 @@ void HTMLEditor::HideShadowAndInfo() {
 
 nsresult HTMLEditor::StartResizing(Element& aHandleElement) {
   mIsResizing = true;
+  if (!mObjectResizeEventListeners52.IsEmpty() && mResizedObject) {
+    nsCOMPtr<nsIDOMElement> element =
+        do_QueryInterface(static_cast<nsINode*>(mResizedObject.get()));
+    for (auto& listener : mObjectResizeEventListeners52.Clone()) {
+      listener->OnStartResizing(element);
+    }
+  }
   mActivatedHandle = &aHandleElement;
   mActivatedHandle->ClassList()->Add(u"active"_ns, IgnoreErrors());
   if (NS_WARN_IF(Destroyed())) {
@@ -1431,6 +1440,15 @@ nsresult HTMLEditor::SetFinalSizeWithTransaction(int32_t aX, int32_t aY) {
             "CSSEditUtils::RemoveCSSPropertyWithTransaction(nsGkAtoms::height) "
             "failed, but ignored");
       }
+    }
+  }
+
+  if (!mObjectResizeEventListeners52.IsEmpty()) {
+    nsCOMPtr<nsIDOMElement> element =
+        do_QueryInterface(static_cast<nsINode*>(resizedElement.get()));
+    for (auto& listener : mObjectResizeEventListeners52.Clone()) {
+      listener->OnEndResizing(element, mResizedObjectWidth,
+                              mResizedObjectHeight, width, height);
     }
   }
 

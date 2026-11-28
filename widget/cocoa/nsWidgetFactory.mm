@@ -68,9 +68,6 @@ NS_IMPL_COMPONENT_FACTORY(nsIClipboard153) {
     return nullptr;                                   \
   }
 
-#define MAKE_GENERIC_SINGLETON_CTOR(iface_, func_) \
-  NS_IMPL_COMPONENT_FACTORY(iface_) { return func_(); }
-
 MAKE_GENERIC_CTOR(nsFilePicker, nsIFilePicker)
 MAKE_GENERIC_CTOR(nsColorPicker, nsIColorPicker)
 MAKE_GENERIC_CTOR(nsSound, nsISound)
@@ -82,7 +79,9 @@ MAKE_GENERIC_CTOR(nsDeviceContextSpecX, nsIDeviceContextSpec)
 MAKE_GENERIC_CTOR(nsPrinterListCUPS, nsIPrinterList)
 MAKE_GENERIC_CTOR_INIT(nsPrintSettingsServiceX, nsIPrintSettingsService, Init)
 MAKE_GENERIC_CTOR_INIT(nsPrintDialogServiceX, nsIPrintDialogService, Init)
-MAKE_GENERIC_SINGLETON_CTOR(nsUserIdleServiceX, nsUserIdleServiceX::GetInstance)
+NS_IMPL_COMPONENT_FACTORY(nsUserIdleServiceX) {
+  return nsUserIdleServiceX::GetInstance().downcast<nsIUserIdleService>();
+}
 NS_IMPL_COMPONENT_FACTORY(ScreenManager) {
   return ScreenManager::GetAddRefedSingleton().downcast<nsIScreenManager>();
 }

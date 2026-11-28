@@ -18,7 +18,7 @@ interface nsIClientAuthDialogCallback : nsISupports
 /**
  * Provides UI when a server requests a TLS client authentication certificate.
  */
-[scriptable, uuid(fa4c7520-1433-11d5-ba24-00108303b117)]
+[scriptable, uuid(f49e6d92-9cb9-4c8f-9ea4-6d05596120b8)]
 interface nsIClientAuthDialogService : nsISupports
 {
   /**

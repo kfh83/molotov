@@ -8,6 +8,8 @@ with Files("**"):
 if CONFIG["MOZ_BUILD_APP"] == "browser":
     DEFINES["MOZ_BREAK_XUL_OVERLAYS"] = True
 
+DIRS += ["templates"]
+
 MOCHITEST_CHROME_MANIFESTS += ["test/chrome.toml"]
 MOCHITEST_MANIFESTS += ["test/mochitest.toml"]
 XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
@@ -62,6 +64,7 @@ XPIDL_SOURCES += [
     "nsIBrowserController.idl",
     "nsIController.idl",
     "nsIControllers.idl",
+    "nsIXULOverlayProvider.idl",
 ]
 
 XPIDL_MODULE = "xul"

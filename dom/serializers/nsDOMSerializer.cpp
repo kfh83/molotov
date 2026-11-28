@@ -10,6 +10,7 @@
 #include "nsContentUtils.h"
 #include "nsError.h"
 #include "nsIDocumentEncoder.h"
+#include "nsIDOMNode.h"
 #include "nsINode.h"
 
 using namespace mozilla;
@@ -107,4 +108,27 @@ void nsDOMSerializer::SerializeToStream(nsINode& aRoot,
   if (NS_FAILED(rv)) {
     aRv.Throw(rv);
   }
+}
+
+NS_IMPL_ISUPPORTS(nsDOMSerializer52, nsIDOMSerializer)
+
+NS_IMETHODIMP
+nsDOMSerializer52::SerializeToString(nsIDOMNode* aRoot, nsAString& aResult) {
+  nsCOMPtr<nsINode> root = do_QueryInterface(aRoot);
+  NS_ENSURE_ARG(root);
+  ErrorResult rv;
+  mSerializer.SerializeToString(*root, aResult, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+nsDOMSerializer52::SerializeToStream(nsIDOMNode* aRoot,
+                                     nsIOutputStream* aStream,
+                                     const nsACString& aCharset) {
+  nsCOMPtr<nsINode> root = do_QueryInterface(aRoot);
+  NS_ENSURE_ARG(root);
+  ErrorResult rv;
+  mSerializer.SerializeToStream(*root, aStream, NS_ConvertUTF8toUTF16(aCharset),
+                                rv);
+  return rv.StealNSResult();
 }

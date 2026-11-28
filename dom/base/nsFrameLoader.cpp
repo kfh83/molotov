@@ -102,6 +102,7 @@
 #include "nsIScriptGlobalObject.h"
 #include "nsIScriptSecurityManager.h"
 #include "nsIURI.h"
+#include "nsIWebBrowserPersistable.h"
 #include "nsIWebNavigation.h"
 #include "nsIWebProgress.h"
 #include "nsIWidget.h"
@@ -155,10 +156,41 @@ NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE_WEAK_PTR(
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsFrameLoader)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsFrameLoader)
 
+// Firefox 52's nsIWebBrowserPersistable, as a tear-off.
+class nsFrameLoaderPersistable final : public nsIWebBrowserPersistable {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit nsFrameLoaderPersistable(nsFrameLoader* aFrameLoader)
+      : mFrameLoader(aFrameLoader) {}
+
+  NS_IMETHOD StartPersistence(
+      uint64_t aOuterWindowID,
+      nsIWebBrowserPersistDocumentReceiver* aRecv) override {
+    NS_ENSURE_ARG(aRecv);
+    ErrorResult rv;
+    mFrameLoader->StartPersistence(aOuterWindowID, aRecv, rv);
+    return rv.StealNSResult();
+  }
+
+ private:
+  ~nsFrameLoaderPersistable() = default;
+
+  RefPtr<nsFrameLoader> mFrameLoader;
+};
+
+NS_IMPL_ADDREF(nsFrameLoaderPersistable)
+NS_IMPL_RELEASE(nsFrameLoaderPersistable)
+NS_INTERFACE_MAP_BEGIN(nsFrameLoaderPersistable)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPersistable)
+NS_INTERFACE_MAP_END_AGGREGATED(mFrameLoader)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsFrameLoader)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsFrameLoader)
   NS_INTERFACE_MAP_ENTRY(nsIMutationObserver)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebBrowserPersistable,
+                                 new nsFrameLoaderPersistable(this))
   NS_INTERFACE_MAP_ENTRY(nsISupports)
   // Firefox 52's nsIFrameLoader, member-less for now like nsIDOMNode.
   if (aIID.Equals(NS_GET_IID(nsIFrameLoader)))
@@ -3489,6 +3521,28 @@ void nsFrameLoader::StartPersistence(
         new mozilla::WebBrowserPersistLocalDocument(foundDoc);
     aRecv->OnDocumentReady(pdoc);
   }
+}
+
+void nsFrameLoader::StartPersistence(
+    uint64_t aOuterWindowID, nsIWebBrowserPersistDocumentReceiver* aRecv,
+    ErrorResult& aRv) {
+  MOZ_ASSERT(aRecv);
+  RefPtr<BrowsingContext> context;
+  if (aOuterWindowID) {
+    if (RefPtr<BrowsingContext> root = GetBrowsingContext()) {
+      root->PreOrderWalk([&](BrowsingContext* aContext) {
+        WindowContext* wc = aContext->GetCurrentWindowContext();
+        if (!context && wc && wc->OuterWindowId() == aOuterWindowID) {
+          context = aContext;
+        }
+      });
+    }
+    if (!context) {
+      aRecv->OnError(NS_ERROR_NO_CONTENT);
+      return;
+    }
+  }
+  StartPersistence(context, aRecv, aRv);
 }
 
 void nsFrameLoader::MaybeUpdatePrimaryBrowserParent(

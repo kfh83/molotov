@@ -6,9 +6,11 @@ DIRS += [
     "about",
     "data",
     "file",
+    "ftp",
     "http",
     "res",
     "viewsource",
     "websocket",
     "webtransport",
+    "wyciwyg",
 ]

@@ -1315,10 +1315,8 @@ nsDOMWindowUtils::AddSheet(nsIDOMStyleSheet* aSheet, uint32_t aSheetType) {
   RefPtr<Document> doc = GetDocument();
   NS_ENSURE_TRUE(doc, NS_ERROR_FAILURE);
 
-  // Only StyleSheet answers nsIDOMStyleSheet.
-  nsCOMPtr<nsICSSLoaderObserver> observer = do_QueryInterface(aSheet);
-  NS_ENSURE_TRUE(observer, NS_ERROR_FAILURE);
-  RefPtr<StyleSheet> sheet = static_cast<StyleSheet*>(observer.get());
+  RefPtr<StyleSheet> sheet = do_QueryObject(aSheet);
+  NS_ENSURE_TRUE(sheet, NS_ERROR_FAILURE);
   if (sheet->GetAssociatedDocument()) {
     return NS_ERROR_INVALID_ARG;
   }

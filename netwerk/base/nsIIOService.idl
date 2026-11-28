@@ -473,7 +473,8 @@ interface nsIIOService153 : nsISupports
      * then loadingPrincipal must be equal to loadingNode->NodePrincipal().
      * But less error prone is to just supply a loadingNode.
      */
-    nsIChannel newChannelFromURIWithProxyFlags(in nsIURI aURI,
+    [binaryname(NewChannelFromURIWithProxyFlags)]
+    nsIChannel newChannelFromURIWithProxyFlags153(in nsIURI aURI,
                                                in nsIURI aProxyURI,
                                                in unsigned long aProxyFlags,
                                                in Node aLoadingNode,

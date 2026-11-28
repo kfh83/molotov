@@ -12,6 +12,7 @@
 #include "MultipartBlobImpl.h"
 #include "XMLHttpRequestUpload.h"
 #include "js/ArrayBuffer.h"  // JS::{Create,Release}MappedArrayBufferContents,New{,Mapped}ArrayBufferWithContents
+#include "js/CallAndConstruct.h"  // JS::IsCallable
 #include "js/JSON.h"         // JS_ParseJSON
 #include "js/MemoryFunctions.h"
 #include "js/RootingAPI.h"  // JS::{{,Mutable}Handle,Rooted}
@@ -47,12 +48,14 @@
 #include "mozilla/dom/FileBinding.h"
 #include "mozilla/dom/FileCreatorHelper.h"
 #include "mozilla/dom/FormData.h"
+#include "mozilla/dom/FormDataBinding.h"
 #include "mozilla/dom/MutableBlobStorage.h"
 #include "mozilla/dom/ProgressEvent.h"
 #include "mozilla/dom/Promise.h"
 #include "mozilla/dom/PromiseNativeHandler.h"
 #include "mozilla/dom/ReferrerInfo.h"
 #include "mozilla/dom/URLSearchParams.h"
+#include "mozilla/dom/URLSearchParamsBinding.h"
 #include "mozilla/dom/UserActivation.h"
 #include "mozilla/dom/WorkerError.h"
 #include "mozilla/dom/XMLDocument.h"
@@ -60,6 +63,7 @@
 #include "mozilla/dom/quota/QuotaCommon.h"
 #include "mozilla/glean/DomMetrics.h"
 #include "mozilla/net/ContentRange.h"
+#include "mozilla/net/CookieJarSettings.h"
 #include "nsAsyncRedirectVerifyHelper.h"
 #include "nsCharSeparatedTokenizer.h"
 #include "nsContentUtils.h"
@@ -75,6 +79,7 @@
 #include "nsIClassifiedChannel.h"
 #include "nsIContentPolicy.h"
 #include "nsICookieJarSettings.h"
+#include "nsIDOMDocument.h"
 #include "nsIDOMEventListener.h"
 #include "nsIFileChannel.h"
 #include "nsIHttpChannel.h"
@@ -91,6 +96,7 @@
 #include "nsIURI.h"
 #include "nsIURIMutator.h"
 #include "nsIUploadChannel.h"
+#include "nsISupportsPrimitives.h"
 #include "nsIUploadChannel2.h"
 #include "nsIWindowWatcher.h"
 #include "nsMimeTypes.h"
@@ -108,6 +114,7 @@
 #include "nsXPCOM.h"
 #include "nsZipArchive.h"
 #include "private/pprio.h"
+#include "xpcpublic.h"
 
 // Undefine the macro of CreateFile to avoid FileCreatorHelper#CreateFile being
 // replaced by FileCreatorHelper#CreateFileW.
@@ -467,6 +474,8 @@ bool XMLHttpRequestMainThread::IsCertainlyAliveForCC() const {
 
 // QueryInterface implementation for XMLHttpRequestMainThread
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(XMLHttpRequestMainThread)
+  NS_INTERFACE_MAP_ENTRY(nsIXMLHttpRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIJSXMLHttpRequest)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)

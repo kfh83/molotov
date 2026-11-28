@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsMemory.h"
+#include "nsMemoryImpl.h"
 #include "nsThreadUtils.h"
 
 #include "nsIObserver.h"
@@ -127,4 +128,24 @@ static nsresult FlushMemory(const char16_t* aReason, bool aImmediate) {
 
 nsresult nsMemory::HeapMinimize(bool aImmediate) {
   return FlushMemory(u"heap-minimize", aImmediate);
+}
+
+static nsMemoryImpl sGlobalMemory;
+
+NS_IMPL_QUERY_INTERFACE(nsMemoryImpl, nsIMemory)
+
+NS_IMETHODIMP
+nsMemoryImpl::HeapMinimize(bool aImmediate) {
+  return nsMemory::HeapMinimize(aImmediate);
+}
+
+NS_IMETHODIMP
+nsMemoryImpl::IsLowMemoryPlatform(bool* aResult) {
+  *aResult = nsMemory::IsLowMemoryPlatform();
+  return NS_OK;
+}
+
+/* static */
+already_AddRefed<nsMemoryImpl> nsMemoryImpl::GetSingleton() {
+  return do_AddRef(&sGlobalMemory);
 }

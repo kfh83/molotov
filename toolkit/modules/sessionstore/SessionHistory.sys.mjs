@@ -360,7 +360,7 @@ var SessionHistoryInternal = {
         shEntry.hasUserInteraction = entry.hasUserInteraction;
       }
 
-      history.addEntry(shEntry);
+      history.addEntry153(shEntry);
     }
 
     // Select the right history entry.

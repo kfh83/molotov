@@ -30,8 +30,12 @@
 #include "nsIInterfaceRequestor.h"
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIRemoteTab.h"
+#include "nsITabChild.h"
 #include "nsITooltipListener.h"
 #include "nsIWebBrowserChrome.h"
+#include "nsIWebBrowserChrome2.h"
+#include "nsIEmbeddingSiteWindow.h"
+#include "nsIWebBrowserChromeFocus.h"
 #include "nsIWebNavigation.h"
 #include "nsIWebProgressListener.h"
 #include "nsIWindowProvider.h"
@@ -129,12 +133,15 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
                            public ipc::MessageManagerCallback,
                            public PBrowserChild,
                            public nsIWebBrowserChrome,
-                           public nsIWebBrowserChrome52,
+                           public nsIWebBrowserChrome2,
+                           public nsIEmbeddingSiteWindow,
+                           public nsIWebBrowserChromeFocus,
                            public nsIInterfaceRequestor,
                            public nsIWindowProvider,
                            public nsIWindowProvider52,
                            public nsSupportsWeakReference,
                            public nsIBrowserChild,
+                           public nsITabChild,
                            public nsIObserver,
                            public nsIWebProgressListener153,
                            public TabContext,
@@ -199,7 +206,38 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   NS_IMETHOD DestroyBrowserWindow() override;
   NS_IMETHOD SizeBrowserTo(int32_t aCX, int32_t aCY) override;
   NS_IMETHOD ExitModalEventLoop(nsresult aStatus) override;
+  NS_DECL_NSIWEBBROWSERCHROME2
+  // nsIEmbeddingSiteWindow; blur() is shared with nsIWebBrowserChrome.
+  NS_IMETHOD SetDimensions(uint32_t aFlags, int32_t aX, int32_t aY,
+                           int32_t aCx, int32_t aCy) override;
+  NS_IMETHOD GetDimensions(uint32_t aFlags, int32_t* aX, int32_t* aY,
+                           int32_t* aCx, int32_t* aCy) override;
+  NS_IMETHOD SetFocus() override;
+  NS_IMETHOD GetVisibility(bool* aVisibility) override;
+  NS_IMETHOD SetVisibility(bool aVisibility) override;
+  NS_IMETHOD GetTitle(char16_t** aTitle) override;
+  NS_IMETHOD SetTitle(const char16_t* aTitle) override;
+  NS_IMETHOD GetSiteWindow(void** aSiteWindow) override;
+  NS_DECL_NSIWEBBROWSERCHROMEFOCUS
   NS_DECL_NSIBROWSERCHILD
+  // Firefox 52's nsITabChild; tabId is shared with nsIBrowserChild.
+  NS_IMETHOD GetMessageManager(
+      nsIContentFrameMessageManager** aMessageManager) override;
+  NS_IMETHOD GetWebBrowserChrome(
+      nsIWebBrowserChrome3** aWebBrowserChrome) override;
+  NS_IMETHOD SetWebBrowserChrome(
+      nsIWebBrowserChrome3* aWebBrowserChrome) override;
+  NS_IMETHOD_(void) SendRequestFocus(bool aCanFocus) override;
+  NS_IMETHOD_(void) SendGetTabCount(uint32_t* aTabCount) override;
+  NS_IMETHOD_(void)
+  EnableDisableCommands(const nsAString& aAction,
+                        nsTArray<nsCString>& aEnabledCommands,
+                        nsTArray<nsCString>& aDisabledCommands) override;
+  NS_IMETHOD RemoteSizeShellTo(int32_t aWidth, int32_t aHeight,
+                               int32_t aShellItemWidth,
+                               int32_t aShellItemHeight) override;
+  NS_IMETHOD RemoteDropLinks(uint32_t aLinksCount,
+                             nsIDroppedLinkItem** aLinks) override;
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIWEBPROGRESSLISTENER
   NS_DECL_NSIWEBPROGRESSLISTENER153
@@ -870,6 +908,7 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   TextureFactoryIdentifier mTextureFactoryIdentifier;
   RefPtr<nsWebBrowser> mWebBrowser;
   nsCOMPtr<nsIWebNavigation153> mWebNav;
+  nsCOMPtr<nsIWebBrowserChrome3> mWebBrowserChrome3;
   RefPtr<PuppetWidget> mPuppetWidget;
   nsCOMPtr<nsIURI> mLastURI;
   RefPtr<ContentChild> mManager;

@@ -39,3 +39,5 @@ headless = true
 run-if = [
   "os == 'win'",
 ]
+
+["test_widget_52.js"]

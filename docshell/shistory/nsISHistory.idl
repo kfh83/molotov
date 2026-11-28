@@ -366,7 +366,7 @@ interface nsISHistory153: nsISupports
    *
    * @param aEntry            The entry to add.
    */
-  void addEntry(in nsISHEntry153 aEntry);
+  [binaryname(AddEntry)] void addEntry153(in nsISHEntry153 aEntry);
 
   /**
    * Update the index maintained by sessionHistory
@@ -387,7 +387,7 @@ interface nsISHistory153: nsISupports
    *
    * @return                  Whether the operation can proceed.
    */
-  boolean notifyOnHistoryReload();
+  [binaryname(NotifyOnHistoryReload)] boolean notifyOnHistoryReload153();
 
   /**
    * Notifies all registered session history listeners that history has been

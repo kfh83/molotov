@@ -25,6 +25,10 @@ enum class StyleCssRuleType : uint8_t;
 namespace css {
 class GroupRule;
 
+// f81b1c98-ea25-42aa-be89-5091929aa1fb
+#define MOZILLA_CSS_RULE_IID \
+  {0xf81b1c98, 0xea25, 0x42aa, {0xbe, 0x89, 0x50, 0x91, 0x92, 0x9a, 0xa1, 0xfb}}
+
 class Rule : public nsISupports, public nsWrapperCache, public SupportsWeakPtr {
  protected:
   Rule(StyleSheet* aSheet, Rule* aParentRule, uint32_t aLineNumber,
@@ -51,6 +55,8 @@ class Rule : public nsISupports, public nsWrapperCache, public SupportsWeakPtr {
   virtual ~Rule() = default;
 
  public:
+  NS_INLINE_DECL_STATIC_IID(MOZILLA_CSS_RULE_IID)
+
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_SKIPPABLE_WRAPPERCACHE_CLASS(Rule)
   // Return true if this rule is known to be a cycle collection leaf, in the

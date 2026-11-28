@@ -5,6 +5,7 @@
 #ifndef nsAutoConfig_h
 #define nsAutoConfig_h
 
+#include "nsIAutoConfig.h"
 #include "nsITimer.h"
 #include "nsIFile.h"
 #include "nsINamed.h"
@@ -15,7 +16,8 @@
 
 class nsIPrefBranch;
 
-class nsAutoConfig final : public nsITimerCallback,
+class nsAutoConfig final : public nsIAutoConfig,
+                           public nsITimerCallback,
                            public nsIStreamListener,
                            public nsIStreamListener153,
                            public nsIObserver,
@@ -25,6 +27,7 @@ class nsAutoConfig final : public nsITimerCallback,
 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSIAUTOCONFIG
   NS_DECL_NSIREQUESTOBSERVER153
   NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSISTREAMLISTENER_52_ADAPTER
@@ -34,8 +37,6 @@ class nsAutoConfig final : public nsITimerCallback,
 
   nsAutoConfig();
   nsresult Init();
-
-  void SetConfigURL(const char* aConfigURL);
 
  protected:
   virtual ~nsAutoConfig();

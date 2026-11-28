@@ -38,6 +38,8 @@ XPIDL_SOURCES += [
     "nsIAccessibleTextSelectionChangeEvent.idl",
     "nsIAccessibleTypes.idl",
     "nsIAccessibleValue.idl",
+    "nsIAccessibleVirtualCursorChangeEvent.idl",
+    "nsIXBLAccessible.idl",
 ]
 
 XPIDL_MODULE = "accessibility"

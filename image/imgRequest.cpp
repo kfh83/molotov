@@ -74,6 +74,7 @@ imgRequest::imgRequest(imgLoader* aLoader, const ImageCacheKey& aCacheKey)
       mDecodeRequested(false),
       mNewPartPending(false),
       mHadInsecureRedirect(false),
+      mGotData(false),
       mInnerWindowId(0) {
   LOG_FUNC(gImgLog, "imgRequest::imgRequest()");
 }
@@ -293,6 +294,16 @@ uint64_t imgRequest::InnerWindowID() const {
 void imgRequest::SetInnerWindowID(uint64_t aInnerWindowId) {
   MutexAutoLock lock(mMutex);
   mInnerWindowId = aInnerWindowId;
+}
+
+nsresult imgRequest::GetSecurityInfo(nsISupports** aSecurityInfoOut) {
+  NS_IF_ADDREF(*aSecurityInfoOut = mSecurityInfo);
+  return NS_OK;
+}
+
+bool imgRequest::HasTransferredData() const {
+  MutexAutoLock lock(mMutex);
+  return mGotData;
 }
 
 void imgRequest::CancelAndAbort(nsresult aStatus) {
@@ -696,6 +707,8 @@ imgRequest::OnStartRequest(nsIRequest* aRequest) {
 
   nsCOMPtr<nsIChannel> channel(do_QueryInterface(aRequest));
   if (channel) {
+    channel->GetSecurityInfo(getter_AddRefs(mSecurityInfo));
+
     /* Get our principal */
     nsCOMPtr<nsIScriptSecurityManager> secMan =
         nsContentUtils::GetSecurityManager();
@@ -1041,6 +1054,7 @@ imgRequest::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* aInStr,
   // Retrieve and update our state.
   {
     MutexAutoLock lock(mMutex);
+    mGotData = true;
     image = mImage;
     progressTracker = mProgressTracker;
     isMultipart = mIsMultiPartChannel;

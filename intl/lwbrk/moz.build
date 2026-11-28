@@ -4,6 +4,12 @@
 
 TEST_DIRS += ["gtest"]
 
+XPIDL_SOURCES += [
+    "nsISemanticUnitScanner.idl",
+]
+
+XPIDL_MODULE = "lwbrk"
+
 EXPORTS.mozilla.intl += [
     "LineBreakCache.h",
     "LineBreaker.h",
@@ -16,6 +22,14 @@ UNIFIED_SOURCES += [
     "LineBreaker.cpp",
     "Segmenter.cpp",
     "WordBreaker.cpp",
+]
+
+SOURCES += [
+    "nsSemanticUnitScanner.cpp",
+]
+
+XPCOM_MANIFESTS += [
+    "components.conf",
 ]
 
 LOCAL_INCLUDES += [

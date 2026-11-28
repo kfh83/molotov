@@ -1,3 +1,7 @@
 [DEFAULT]
 
+["test_cssom_52.js"]
+
 ["test_nsIStyleSheetService_52.js"]
+
+["test_nsICSSUnprefixingService_52.js"]

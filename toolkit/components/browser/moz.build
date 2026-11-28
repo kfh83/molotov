@@ -8,8 +8,19 @@ with Files("**"):
 DIRS += ["build"]
 
 XPIDL_SOURCES += [
+    "nsICommandHandler.idl",
+    "nsIContextMenuListener.idl",
+    "nsIContextMenuListener2.idl",
+    "nsIEmbeddingSiteWindow.idl",
+    "nsIPrintingPromptService.idl",
     "nsIWebBrowser.idl",
     "nsIWebBrowserChrome.idl",
+    "nsIWebBrowserChrome2.idl",
+    "nsIWebBrowserChrome3.idl",
+    "nsIWebBrowserChromeFocus.idl",
+    "nsIWebBrowserFocus.idl",
+    "nsIWebBrowserSetup.idl",
+    "nsIWebBrowserStream.idl",
 ]
 
 XPIDL_SOURCES += [

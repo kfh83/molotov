@@ -12,6 +12,8 @@ SOURCES += [
 
 SOURCES += [
     "nsGIOService.cpp",
+    "nsGSettingsService.cpp",
+    "nsPackageKitService.cpp",
 ]
 
 XPCOM_MANIFESTS += [

@@ -16,7 +16,11 @@ DIRS += [
 TEST_DIRS += ["test"]
 
 XPIDL_SOURCES += [
+    "amIAddonManager.idl",
     "amIAddonManagerStartup.idl",
+    "amIAddonPathService.idl",
+    "amIWebInstaller.idl",
+    "amIWebInstallListener.idl",
     "amIWebInstallPrompt.idl",
 ]
 

@@ -10,6 +10,7 @@ BROWSER_CHROME_MANIFESTS += ["tests/mochitest/browser.toml"]
 
 XPIDL_SOURCES += [
     "nsIExpatSink.idl",
+    "nsIExtendedExpatSink.idl",
 ]
 
 XPIDL_MODULE = "htmlparser"

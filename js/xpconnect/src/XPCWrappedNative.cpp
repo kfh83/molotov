@@ -5,6 +5,7 @@
 /* Wrapper object for reflecting native xpcom objects into JavaScript. */
 
 #include "xpcprivate.h"
+#include "mozilla/XPTInterfaceInfoManager.h"
 #include "nsIJSMutableURI.h"
 #include "mozilla/AutoRestore.h"
 #include "XPCMaps.h"
@@ -1696,15 +1697,59 @@ void CallMethodHelper::trace(JSTracer* aTrc) {
 
 JSObject* XPCWrappedNative::GetJSObject() { return GetFlatJSObject(); }
 
-XPCWrappedNative* nsIXPConnectWrappedNative::AsXPCWrappedNative() {
-  return static_cast<XPCWrappedNative*>(this);
+NS_IMETHODIMP
+XPCWrappedNative::GetNative(nsISupports** aNative) {
+  nsCOMPtr<nsISupports> identity = GetIdentityObject();
+  identity.forget(aNative);
+  return NS_OK;
 }
 
-nsresult nsIXPConnectWrappedNative::DebugDump(int16_t depth) {
-  return AsXPCWrappedNative()->DebugDump(depth);
+NS_IMETHODIMP
+XPCWrappedNative::GetJSObjectPrototype(JSObject** aJSObj) {
+  *aJSObj = HasProto() ? GetProto()->GetJSProtoObject() : GetFlatJSObject();
+  return NS_OK;
 }
 
-nsresult XPCWrappedNative::DebugDump(int16_t depth) {
+NS_IMETHODIMP
+XPCWrappedNative::FindInterfaceWithMember(JS::HandleId name,
+                                          nsIInterfaceInfo** _retval) {
+  RefPtr<XPCNativeInterface> iface;
+  XPCNativeMember* member;
+
+  if (GetSet()->FindMember(name, &member, &iface) && iface) {
+    *_retval =
+        XPTInterfaceInfoManager::InfoFor(iface->GetInterfaceInfo()).take();
+  } else {
+    *_retval = nullptr;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+XPCWrappedNative::FindInterfaceWithName(JS::HandleId name,
+                                        nsIInterfaceInfo** _retval) {
+  *_retval = nullptr;
+  XPCNativeSet* set = GetSet();
+  for (uint16_t i = 0; i < set->GetInterfaceCount(); i++) {
+    XPCNativeInterface* iface = set->GetInterfaceAt(i);
+    if (iface->GetName() == name.get()) {
+      *_retval =
+          XPTInterfaceInfoManager::InfoFor(iface->GetInterfaceInfo()).take();
+      break;
+    }
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(bool)
+XPCWrappedNative::HasNativeMember(JS::HandleId name) {
+  XPCNativeMember* member = nullptr;
+  uint16_t ignored;
+  return GetSet()->FindMember(name, &member, &ignored) && !!member;
+}
+
+NS_IMETHODIMP
+XPCWrappedNative::DebugDump(int16_t depth) {
 #ifdef DEBUG
   depth--;
   XPC_LOG_ALWAYS(

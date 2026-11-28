@@ -4,6 +4,12 @@
 
 DIRS += ["resources"]
 
+XPIDL_SOURCES += [
+    "nsIASN1Tree.idl",
+]
+
+XPIDL_MODULE = "pippki"
+
 UNIFIED_SOURCES += [
     "nsNSSDialogHelper.cpp",
     "nsNSSDialogs.cpp",

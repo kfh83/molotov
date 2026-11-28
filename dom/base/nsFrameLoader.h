@@ -244,6 +244,10 @@ class nsFrameLoader final : public nsStubMutationObserver,
   void StartPersistence(BrowsingContext* aContext,
                         nsIWebBrowserPersistDocumentReceiver* aRecv,
                         mozilla::ErrorResult& aRv);
+  // Firefox 52's nsIWebBrowserPersistable form; 0 persists the top document.
+  void StartPersistence(uint64_t aOuterWindowID,
+                        nsIWebBrowserPersistDocumentReceiver* aRecv,
+                        mozilla::ErrorResult& aRv);
 
   // WebIDL getters
 

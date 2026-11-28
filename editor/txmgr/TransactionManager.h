@@ -67,31 +67,51 @@ class TransactionManager final : public nsITransactionManager,
   void Attach(HTMLEditor& aHTMLEditor);
   void Detach(const HTMLEditor& aHTMLEditor);
 
-  MOZ_CAN_RUN_SCRIPT void DidDoNotify(nsITransaction& aTransaction,
-                                      nsresult aDoResult);
-  MOZ_CAN_RUN_SCRIPT void DidUndoNotify(nsITransaction& aTransaction,
-                                        nsresult aUndoResult);
-  MOZ_CAN_RUN_SCRIPT void DidRedoNotify(nsITransaction& aTransaction,
-                                        nsresult aRedoResult);
+  MOZ_CAN_RUN_SCRIPT nsresult DidDoNotify(nsITransaction& aTransaction,
+                                          nsresult aDoResult);
+  MOZ_CAN_RUN_SCRIPT nsresult DidUndoNotify(nsITransaction& aTransaction,
+                                            nsresult aUndoResult);
+  MOZ_CAN_RUN_SCRIPT nsresult DidRedoNotify(nsITransaction& aTransaction,
+                                            nsresult aRedoResult);
+
+  // 52 nsITransactionListener notifications.
+  MOZ_CAN_RUN_SCRIPT nsresult WillDoNotify(nsITransaction* aTransaction,
+                                           bool* aInterrupt);
+  MOZ_CAN_RUN_SCRIPT nsresult WillUndoNotify(nsITransaction* aTransaction,
+                                             bool* aInterrupt);
+  MOZ_CAN_RUN_SCRIPT nsresult WillRedoNotify(nsITransaction* aTransaction,
+                                             bool* aInterrupt);
+  MOZ_CAN_RUN_SCRIPT nsresult WillBeginBatchNotify(bool* aInterrupt);
+  MOZ_CAN_RUN_SCRIPT nsresult DidBeginBatchNotify(nsresult aResult);
+  MOZ_CAN_RUN_SCRIPT nsresult WillEndBatchNotify(bool* aInterrupt);
+  MOZ_CAN_RUN_SCRIPT nsresult DidEndBatchNotify(nsresult aResult);
+  MOZ_CAN_RUN_SCRIPT nsresult WillMergeNotify(nsITransaction* aTop,
+                                              nsITransaction* aTransaction,
+                                              bool* aInterrupt);
+  MOZ_CAN_RUN_SCRIPT nsresult DidMergeNotify(nsITransaction* aTop,
+                                             nsITransaction* aTransaction,
+                                             bool aDidMerge,
+                                             nsresult aMergeResult);
 
   /**
    * Exposing non-virtual methods of nsITransactionManager methods.
    */
   MOZ_CAN_RUN_SCRIPT nsresult BeginBatchInternal(nsISupports* aData);
-  nsresult EndBatchInternal(bool aAllowEmpty);
+  MOZ_CAN_RUN_SCRIPT nsresult EndBatchInternal(bool aAllowEmpty);
 
  private:
   virtual ~TransactionManager() = default;
 
   MOZ_CAN_RUN_SCRIPT nsresult BeginTransaction(nsITransaction* aTransaction,
                                                nsISupports* aData);
-  nsresult EndTransaction(bool aAllowEmpty);
+  MOZ_CAN_RUN_SCRIPT nsresult EndTransaction(bool aAllowEmpty);
 
   int32_t mMaxTransactionCount;
   TransactionStack mDoStack;
   TransactionStack mUndoStack;
   TransactionStack mRedoStack;
   RefPtr<HTMLEditor> mHTMLEditor;
+  nsCOMArray<nsITransactionListener> mListeners;
 };
 
 }  // namespace mozilla

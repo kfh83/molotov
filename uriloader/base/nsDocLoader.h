@@ -19,6 +19,7 @@
 #include "nsIInterfaceRequestor.h"
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIChannelEventSink.h"
+#include "nsISecurityEventSink.h"
 #include "nsISupportsPriority.h"
 #include "nsCOMPtr.h"
 #include "PLDHashTable.h"
@@ -55,6 +56,7 @@ class nsDocLoader : public nsIDocumentLoader,
                     public nsIInterfaceRequestor,
                     public nsIChannelEventSink,
                     public nsIChannelEventSink153,
+                    public nsISecurityEventSink,
                     public nsISupportsPriority {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_THIS_DOCLOADER_IMPL_CID)
@@ -92,6 +94,7 @@ class nsDocLoader : public nsIDocumentLoader,
 
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK
+  NS_DECL_NSISECURITYEVENTSINK
   NS_DECL_NSISUPPORTSPRIORITY;  // semicolon for clang-format bug 1629756
 
   // Implementation specific methods...
@@ -115,15 +118,6 @@ class nsDocLoader : public nsIDocumentLoader,
     // Mask indicating which notifications the listener wants to receive.
     unsigned long mNotifyMask;
   };
-
-  /**
-   * Fired when a security change occurs due to page transitions,
-   * or end document load. This interface should be called by
-   * a security package (eg Netscape Personal Security Manager)
-   * to notify nsIWebProgressListeners that security state has
-   * changed. State flags are in nsIWebProgressListener.idl
-   */
-  void OnSecurityChange(nsISupports* aContext, uint32_t aState);
 
   void SetDocumentOpenedButNotLoaded() { mDocumentOpenedButNotLoaded = true; }
 

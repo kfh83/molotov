@@ -76,6 +76,7 @@ UNIFIED_SOURCES += [
     "IEnumFE.cpp",
     "IMMHandler.cpp",
     "JumpListBuilder.cpp",
+    "JumpListItem.cpp",
     "KeyboardLayout.cpp",
     "LSPAnnotator.cpp",
     "nsAppShell.cpp",

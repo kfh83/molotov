@@ -31,6 +31,14 @@ const MSG_INSTALL_CLEANUP = "WebAPICleanup";
 const MSG_ADDON_EVENT_REQ = "WebAPIAddonEventRequest";
 const MSG_ADDON_EVENT = "WebAPIAddonEvent";
 
+// Firefox 52's XPInstall status codes for amIInstallCallback.
+const EXECUTION_ERROR = -203;
+const CANT_READ_ARCHIVE = -207;
+const USER_CANCELLED = -210;
+const DOWNLOAD_ERROR = -228;
+const UNSUPPORTED_TYPE = -244;
+const SUCCESS = 0;
+
 var AddonManager, AddonManagerPrivate;
 
 export function amManager() {
@@ -189,8 +197,90 @@ amManager.prototype = {
     mm.sendAsyncMessage(MSG_INSTALL_EVENT, data);
   },
 
+  // Firefox 52 amIAddonManager.
+  mapURIToAddonID(uri, id) {
+    id.value = WebExtensionPolicy.getByURI(uri)?.id ?? "";
+    return !!id.value;
+  },
+
+  // Firefox 52 amIWebInstaller.
+  isInstallEnabled(aMimetype) {
+    return AddonManager.isInstallEnabled(aMimetype);
+  },
+
+  installAddonsFromWebpage(
+    aMimetype,
+    aBrowser,
+    aReferer,
+    aUris,
+    aHashes,
+    aNames,
+    aIcons,
+    aCallback
+  ) {
+    if (!aUris.length) {
+      return false;
+    }
+    let principal = aReferer
+      ? Services.scriptSecurityManager.createContentPrincipal(aReferer, {})
+      : Services.scriptSecurityManager.createNullPrincipal({});
+    let retval = true;
+    if (!AddonManager.isInstallAllowed(aMimetype, principal)) {
+      aCallback = null;
+      retval = false;
+    }
+    let callCallback = (uri, status) => {
+      try {
+        aCallback?.onInstallEnded(uri, status);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    aUris.forEach(async (uri, i) => {
+      let install = null;
+      try {
+        install = await AddonManager.getInstallForURL(uri, {
+          hash: aHashes[i],
+          name: aNames[i],
+          icons: aIcons[i] ? { 32: aIcons[i] } : null,
+          browser: aBrowser,
+          triggeringPrincipal: principal,
+          telemetryInfo: { source: "unknown" },
+        });
+      } catch (e) {}
+      if (!install) {
+        callCallback(uri, UNSUPPORTED_TYPE);
+        return;
+      }
+      install.addListener({
+        onDownloadCancelled: () => callCallback(uri, USER_CANCELLED),
+        onDownloadFailed: inst =>
+          callCallback(
+            uri,
+            inst.error == AddonManager.ERROR_CORRUPT_FILE
+              ? CANT_READ_ARCHIVE
+              : DOWNLOAD_ERROR
+          ),
+        onInstallFailed: () => callCallback(uri, EXECUTION_ERROR),
+        onInstallEnded: () => callCallback(uri, SUCCESS),
+      });
+      AddonManager.installAddonFromWebpage(
+        aMimetype,
+        aBrowser,
+        principal,
+        install
+      );
+    });
+    return retval;
+  },
+
   classID: Components.ID("{4399533d-08d1-458c-a87a-235f74451cfa}"),
-  QueryInterface: ChromeUtils.generateQI(["nsITimerCallback", "nsIObserver"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsITimerCallback",
+    "nsIObserver",
+    "amIAddonManager",
+    "amIWebInstaller",
+  ]),
 };
 
 const BLOCKLIST_SYS_MJS = "resource://gre/modules/Blocklist.sys.mjs";

@@ -11,8 +11,11 @@
 #endif
 %}
 
-// Interim declaration with the 52 IID; the members come with the nsIDOM* restore.
 [uuid(2580b4a2-6d85-4ca6-9be2-98f3406ad296)]
 interface nsIDOMNSEvent : nsISupports
 {
+  const long ALT_MASK     = 0x00000001;
+  const long CONTROL_MASK = 0x00000002;
+  const long SHIFT_MASK   = 0x00000004;
+  const long META_MASK    = 0x00000008;
 };

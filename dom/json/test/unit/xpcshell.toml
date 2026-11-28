@@ -1,0 +1,13 @@
+[DEFAULT]
+support-files = [
+  "decodeFromStream-01.json",
+  "decodeFromStream-small.json",
+]
+
+["test_decodeFromStream.js"]
+
+["test_decode_long_input.js"]
+
+["test_encode.js"]
+
+["test_json_52.js"]

@@ -7,16 +7,78 @@
 #include "mozilla/ControllerCommand.h"
 #include "nsControllerCommandTable.h"
 #include "nsIWeakReferenceUtils.h"
+#include "nsQueryObject.h"
 #include "nsString.h"
 
 NS_IMPL_ISUPPORTS(nsBaseCommandController, nsIController, nsICommandController,
-                  nsICommandController153, nsBaseCommandController);
+                  nsICommandController153, nsIControllerContext,
+                  nsIInterfaceRequestor, nsBaseCommandController);
 
 nsBaseCommandController::nsBaseCommandController(
     nsControllerCommandTable* aControllerCommandTable)
     : mCommandTable(aControllerCommandTable) {}
 
 nsBaseCommandController::~nsBaseCommandController() = default;
+
+already_AddRefed<nsISupports> nsBaseCommandController::GetCommandContext()
+    const {
+  if (mRawContext) {
+    return do_AddRef(mRawContext);
+  }
+  nsCOMPtr<nsISupports> context = do_QueryReferent(mContext);
+  return context.forget();
+}
+
+/* =======================================================================
+ * nsIControllerContext
+ * ======================================================================= */
+
+NS_IMETHODIMP
+nsBaseCommandController::Init(nsIControllerCommandTable* aCommandTable) {
+  if (!aCommandTable) {
+    mCommandTable = new nsControllerCommandTable();
+    return NS_OK;
+  }
+  RefPtr<nsControllerCommandTable> table = do_QueryObject(aCommandTable);
+  // The table must be the engine's; script tables are not supported.
+  NS_ENSURE_TRUE(table, NS_ERROR_INVALID_ARG);
+  mCommandTable = std::move(table);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsBaseCommandController::SetCommandContext(nsISupports* aCommandContext) {
+  mContext = nullptr;
+  mRawContext = nullptr;
+  if (!aCommandContext) {
+    return NS_OK;
+  }
+  nsCOMPtr<nsISupportsWeakReference> weak = do_QueryInterface(aCommandContext);
+  if (weak) {
+    return weak->GetWeakReference(getter_AddRefs(mContext));
+  }
+  mRawContext = aCommandContext;
+  return NS_OK;
+}
+
+/* =======================================================================
+ * nsIInterfaceRequestor
+ * ======================================================================= */
+
+NS_IMETHODIMP
+nsBaseCommandController::GetInterface(const nsIID& aIID, void** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  if (NS_SUCCEEDED(QueryInterface(aIID, aResult))) {
+    return NS_OK;
+  }
+  if (aIID.Equals(NS_GET_IID(nsIControllerCommandTable))) {
+    if (mCommandTable) {
+      return mCommandTable->QueryInterface(aIID, aResult);
+    }
+    return NS_ERROR_NOT_INITIALIZED;
+  }
+  return NS_NOINTERFACE;
+}
 
 /* =======================================================================
  * nsIController
@@ -27,7 +89,7 @@ nsBaseCommandController::IsCommandEnabled(const char* aCommand, bool* aResult) {
   NS_ENSURE_ARG_POINTER(aCommand);
   NS_ENSURE_ARG_POINTER(aResult);
   NS_ENSURE_STATE(mCommandTable);
-  nsCOMPtr<nsISupports> context = do_QueryReferent(mContext);
+  nsCOMPtr<nsISupports> context = GetCommandContext();
   *aResult =
       mCommandTable->IsCommandEnabled(nsDependentCString(aCommand), context);
   return NS_OK;
@@ -47,7 +109,7 @@ nsBaseCommandController::DoCommand(const char* aCommand) {
   NS_ENSURE_ARG_POINTER(aCommand);
   NS_ENSURE_STATE(mCommandTable);
 
-  nsCOMPtr<nsISupports> context = do_QueryReferent(mContext);
+  nsCOMPtr<nsISupports> context = GetCommandContext();
   RefPtr<nsControllerCommandTable> table = mCommandTable;
   nsDependentCString command(aCommand);
   if (RefPtr handler = table->FindCommandHandler(command)) {
@@ -62,7 +124,7 @@ nsBaseCommandController::DoCommandWithParams(const char* aCommand,
   NS_ENSURE_ARG_POINTER(aCommand);
   NS_ENSURE_STATE(mCommandTable);
 
-  nsCOMPtr<nsISupports> context = do_QueryReferent(mContext);
+  nsCOMPtr<nsISupports> context = GetCommandContext();
   RefPtr<nsControllerCommandTable> table = mCommandTable;
   nsDependentCString command(aCommand);
   if (RefPtr handler = table->FindCommandHandler(command)) {
@@ -77,7 +139,7 @@ nsBaseCommandController::GetCommandStateWithParams(const char* aCommand,
   NS_ENSURE_ARG_POINTER(aCommand);
   NS_ENSURE_STATE(mCommandTable);
 
-  nsCOMPtr<nsISupports> context = do_QueryReferent(mContext);
+  nsCOMPtr<nsISupports> context = GetCommandContext();
   nsDependentCString command(aCommand);
   if (RefPtr handler = mCommandTable->FindCommandHandler(command)) {
     handler->GetCommandStateParams(command, aParams, context);

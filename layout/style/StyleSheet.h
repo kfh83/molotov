@@ -100,6 +100,10 @@ enum class StyleSheetState : uint8_t {
 
 MOZ_MAKE_ENUM_CLASS_BITWISE_OPERATORS(StyleSheetState)
 
+// 5a5fe569-1531-41b0-ad5d-0b899a585d4f
+#define MOZILLA_STYLESHEET_IID \
+  {0x5a5fe569, 0x1531, 0x41b0, {0xad, 0x5d, 0x0b, 0x89, 0x9a, 0x58, 0x5d, 0x4f}}
+
 class StyleSheet final : public nsICSSLoaderObserver, public nsWrapperCache {
   StyleSheet(const StyleSheet& aCopy, StyleSheet* aParentSheetToUse,
              dom::DocumentOrShadowRoot* aDocOrShadowRootToUse,
@@ -115,6 +119,8 @@ class StyleSheet final : public nsICSSLoaderObserver, public nsWrapperCache {
   static already_AddRefed<StyleSheet> Constructor(const dom::GlobalObject&,
                                                   const dom::CSSStyleSheetInit&,
                                                   ErrorResult&);
+
+  NS_INLINE_DECL_STATIC_IID(MOZILLA_STYLESHEET_IID)
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_WRAPPERCACHE_CLASS(StyleSheet)

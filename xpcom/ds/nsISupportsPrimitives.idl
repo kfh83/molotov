@@ -236,6 +236,17 @@ interface nsISupportsDouble : nsISupportsPrimitive
 };
 
 /**
+ * Scriptable storage for generic pointers
+ */
+
+[scriptable, uuid(464484f0-568d-11d3-baf8-00805f8a5dd7)]
+interface nsISupportsVoid : nsISupportsPrimitive
+{
+    [noscript] attribute voidPtr data;
+    string toString();
+};
+
+/**
  * Scriptable storage for other XPCOM objects
  */
 

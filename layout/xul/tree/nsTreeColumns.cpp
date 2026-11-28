@@ -16,6 +16,7 @@
 #include "nsNameSpaceManager.h"
 #include "nsTreeBodyFrame.h"
 #include "nsTreeUtils.h"
+#include "TreeViewAdapters.h"
 
 using namespace mozilla;
 using namespace mozilla::dom;
@@ -58,7 +59,7 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(nsTreeColumn)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsTreeColumn)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   if (aIID.Equals(NS_GET_IID(nsITreeColumn)))
-    foundInterface = static_cast<nsISupports*>(this);
+    foundInterface = NS_NewTreeColumn52(this);
   else
   NS_INTERFACE_MAP_ENTRY(nsISupports)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsTreeColumn)
@@ -251,6 +252,9 @@ NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE(nsTreeColumns, mFirstColumn)
 // QueryInterface implementation for nsTreeColumns
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsTreeColumns)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
+  if (aIID.Equals(NS_GET_IID(nsITreeColumns)))
+    foundInterface = NS_NewTreeColumns52(this);
+  else
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 

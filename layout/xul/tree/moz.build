@@ -10,6 +10,7 @@ XPCSHELL_TESTS_MANIFESTS += ["test/xpcshell/xpcshell.toml"]
 XPIDL_SOURCES += [
     "nsITreeBoxObject.idl",
     "nsITreeColumns.idl",
+    "nsITreeContentView.idl",
     "nsITreeSelection.idl",
     "nsITreeView.idl",
 ]
@@ -31,6 +32,10 @@ UNIFIED_SOURCES += [
     "nsTreeStyleCache.cpp",
     "nsTreeUtils.cpp",
     "TreeViewAdapters.cpp",
+]
+
+SOURCES += [
+    "TreeBoxObjects52.cpp",
 ]
 
 include("/ipc/chromium/chromium-config.mozbuild")

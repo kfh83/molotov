@@ -5,6 +5,7 @@
 #ifndef MOZSTORAGESTATEMENTPARAMS_H
 #define MOZSTORAGESTATEMENTPARAMS_H
 
+#include "mozIStorageStatementParams.h"
 #include "nsPIDOMWindow.h"
 #include "nsWrapperCache.h"
 
@@ -15,7 +16,8 @@ namespace storage {
 
 class Statement;
 
-class StatementParams final : public nsISupports, public nsWrapperCache {
+class StatementParams final : public mozIStorageStatementParams,
+                              public nsWrapperCache {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_WRAPPERCACHE_CLASS(StatementParams)

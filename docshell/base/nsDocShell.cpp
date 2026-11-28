@@ -184,6 +184,7 @@
 
 #include "nsCommandManager.h"
 #include "nsPIDOMWindow.h"
+#include "nsPILoadGroupInternal.h"
 #include "nsPIWindowRoot.h"
 
 #include "IHistory.h"
@@ -335,7 +336,8 @@ nsDocShell::nsDocShell(BrowsingContext* aBrowsingContext,
       mBrowsingContext(aBrowsingContext),
       mParentCharset(nullptr),
       mTreeOwner(nullptr),
-      mScrollbarPref(ScrollbarPreference::Auto),
+      mScrollbarPrefs52(nsIScrollable::Scrollbar_Auto,
+                        nsIScrollable::Scrollbar_Auto),
       mCharsetReloadState(eCharsetReloadInit),
       mParentCharsetSource(0),
       mFrameMargins(-1, -1),
@@ -635,6 +637,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
   NS_INTERFACE_MAP_ENTRY(nsIWebPageDescriptor153)
   NS_INTERFACE_MAP_ENTRY(nsIAuthPromptProvider)
   NS_INTERFACE_MAP_ENTRY(nsILoadContext153)
+  NS_INTERFACE_MAP_ENTRY(nsIDeprecationWarner)
   // The 52 declarations are tear-offs (nsDocShell52.h).
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShell, new nsDocShell52(this))
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeItem, new nsDocShell52(this))
@@ -643,6 +646,12 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
                                  new nsWebNavigation52(this))
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsILoadContext, new nsLoadContext52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIScrollable, new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsITextScroll, new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocCharset, new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIContentViewerContainer,
+                                 new nsDocShell52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIClipboardCommands, new nsDocShell52(this))
   NS_IMPL_QUERY_CLASSINFO(nsDocShell)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsINetworkInterceptController,
                                      mInterceptController)
@@ -4991,10 +5000,17 @@ void nsDocShell::RestoreScrollPositionFromTargetSessionHistoryInfo(
 }
 
 void nsDocShell::SetScrollbarPreference(mozilla::ScrollbarPreference aPref) {
-  if (mScrollbarPref == aPref) {
+  int32_t pref = aPref == ScrollbarPreference::Never
+                     ? nsIScrollable::Scrollbar_Never
+                     : nsIScrollable::Scrollbar_Auto;
+  SetScrollbarPreferences52(nsIntPoint(pref, pref));
+}
+
+void nsDocShell::SetScrollbarPreferences52(const nsIntPoint& aPrefs) {
+  if (mScrollbarPrefs52 == aPrefs) {
     return;
   }
-  mScrollbarPref = aPref;
+  mScrollbarPrefs52 = aPrefs;
   auto* ps = GetPresShell();
   if (!ps) {
     return;
@@ -6353,6 +6369,11 @@ nsresult nsDocShell::EndPageLoad(nsIWebProgress* aProgress,
     if (NS_SUCCEEDED(rv) && !channelCreationTime.IsNull()) {
       glean::performance_page::total_content_page_load.AccumulateRawDuration(
           TimeStamp::Now() - channelCreationTime);
+      nsCOMPtr<nsPILoadGroupInternal> internalLoadGroup =
+          do_QueryInterface(mLoadGroup);
+      if (internalLoadGroup) {
+        internalLoadGroup->OnEndPageLoad(aChannel);
+      }
     }
   }
 
@@ -12013,6 +12034,21 @@ nsDocShell::InterfaceRequestorProxy::GetInterface(const nsIID& aIID,
   }
   *aSink = nullptr;
   return NS_NOINTERFACE;
+}
+
+//*****************************************************************************
+// nsDocShell::nsIDeprecationWarner
+//*****************************************************************************
+
+NS_IMETHODIMP
+nsDocShell::IssueWarning(uint32_t aWarning, bool aAsError) {
+  if (aWarning >= uint32_t(DeprecatedOperations::eDeprecatedOperationCount)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  if (RefPtr<Document> doc = GetDocument()) {
+    doc->WarnOnceAbout(DeprecatedOperations(aWarning), aAsError);
+  }
+  return NS_OK;
 }
 
 //*****************************************************************************

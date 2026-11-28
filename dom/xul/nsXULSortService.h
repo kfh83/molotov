@@ -11,6 +11,7 @@
 
 #include "nsAString.h"
 #include "nsError.h"
+#include "nsIXULSortService.h"
 
 namespace mozilla {
 
@@ -37,5 +38,15 @@ nsresult XULWidgetSort(dom::Element* aNode, const nsAString& aSortKey,
                        const nsAString& aSortHints);
 
 }  // namespace mozilla
+
+// Firefox 52's @mozilla.org/xul/xul-sort-service;1.
+class nsXULSortService52 final : public nsIXULSortService {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIXULSORTSERVICE
+
+ private:
+  ~nsXULSortService52() = default;
+};
 
 #endif  // nsXULSortService_h

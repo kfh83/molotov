@@ -800,6 +800,28 @@ SECStatus SSLGetClientAuthDataHook(void* arg, PRFileDesc* socket,
     return SECSuccess;
   }
 
+  // If a client cert preference was set on the socket info, use that and skip
+  // the client cert UI and/or search of the user's past cert decisions.
+  nsCOMPtr<nsIX509Cert52> socketClientCert;
+  info->GetClientCert(getter_AddRefs(socketClientCert));
+  if (socketClientCert) {
+    UniqueCERTCertificate cert(socketClientCert->GetCert());
+    if (!cert) {
+      PR_SetError(SEC_ERROR_LIBRARY_FAILURE, 0);
+      return SECFailure;
+    }
+    UniqueSECKEYPrivateKey privKey(
+        PK11_FindKeyByAnyCert(cert.get(), nullptr));
+    if (!privKey) {
+      PR_SetError(SEC_ERROR_LIBRARY_FAILURE, 0);
+      return SECFailure;
+    }
+    *pRetCert = cert.release();
+    *pRetKey = privKey.release();
+    info->SetSentClientCert();
+    return SECSuccess;
+  }
+
   // If the connection corresponding to this socket hasn't been claimed, it is
   // a speculative connection. The connection will block until the "choose a
   // client auth certificate" dialog has been shown. The dialog will only be

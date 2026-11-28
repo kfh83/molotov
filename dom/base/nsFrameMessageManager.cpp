@@ -430,7 +430,7 @@ NS_IMETHODIMP
 nsFrameMessageManager::SendSyncMessage(const nsAString& aMessageName,
                                        JS::Handle<JS::Value> aObj,
                                        JS::Handle<JS::Value> aObjects,
-                                       nsIPrincipal* aPrincipal,
+                                       nsIPrincipal52* aPrincipal,
                                        JSContext* aCx, uint8_t aArgc,
                                        JS::MutableHandle<JS::Value> aRetval) {
   aRetval.setUndefined();
@@ -458,7 +458,8 @@ NS_IMETHODIMP
 nsFrameMessageManager::SendRpcMessage(const nsAString& aMessageName,
                                       JS::Handle<JS::Value> aObj,
                                       JS::Handle<JS::Value> aObjects,
-                                      nsIPrincipal* aPrincipal, JSContext* aCx,
+                                      nsIPrincipal52* aPrincipal,
+                                      JSContext* aCx,
                                       uint8_t aArgc,
                                       JS::MutableHandle<JS::Value> aRetval) {
   // 153 has no RPC messages; they are sent as sync messages.

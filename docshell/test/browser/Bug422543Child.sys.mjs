@@ -71,7 +71,7 @@ export class Bug422543Child extends JSWindowActorChild {
 
   notifyReload() {
     let history = this.shistory.legacySHistory;
-    let rval = history.notifyOnHistoryReload();
+    let rval = history.notifyOnHistoryReload153();
     return { rval };
   }
 

@@ -22,6 +22,7 @@
 #include "nsDocLoader.h"
 #include "nsIAuthPromptProvider.h"
 #include "nsIBaseWindow.h"
+#include "nsIDeprecationWarner.h"
 #include "nsIDocShell.h"
 #include "nsIDocShellTreeItem.h"
 #include "nsIDocumentViewer.h"
@@ -29,6 +30,7 @@
 #include "nsILoadContext.h"
 #include "nsINetworkInterceptController.h"
 #include "nsIRefreshURI.h"
+#include "nsIScrollable.h"
 #include "nsIWebNavigation.h"
 #include "nsIWebPageDescriptor.h"
 #include "nsIWebProgressListener.h"
@@ -114,6 +116,7 @@ class nsDocShell final : public nsDocLoader,
                          public nsILoadContext153,
                          public nsINetworkInterceptController,
                          public nsINetworkInterceptController153,
+                         public nsIDeprecationWarner,
                          public mozilla::SupportsWeakPtr {
  public:
   enum InternalLoad : uint32_t {
@@ -175,8 +178,10 @@ class nsDocShell final : public nsDocLoader,
   NS_DECL_NSIAUTHPROMPTPROVIDER
   NS_DECL_NSINETWORKINTERCEPTCONTROLLER153
   NS_DECL_NSINETWORKINTERCEPTCONTROLLER_52_ADAPTER
+  NS_DECL_NSIDEPRECATIONWARNER
 
   using nsIBaseWindow153::GetMainWidget;
+  using nsDocLoader::OnSecurityChange;
 
   // Create a new nsDocShell object.
   static already_AddRefed<nsDocShell> Create(
@@ -199,9 +204,15 @@ class nsDocShell final : public nsDocLoader,
   }
 
   mozilla::ScrollbarPreference ScrollbarPreference() const {
-    return mScrollbarPref;
+    return mScrollbarPrefs52.x == nsIScrollable::Scrollbar_Never &&
+                   mScrollbarPrefs52.y == nsIScrollable::Scrollbar_Never
+               ? mozilla::ScrollbarPreference::Never
+               : mozilla::ScrollbarPreference::Auto;
   }
   void SetScrollbarPreference(mozilla::ScrollbarPreference);
+  // 52 nsIScrollable preferences, x for the horizontal scrollbar.
+  nsIntPoint ScrollbarPreferences52() const { return mScrollbarPrefs52; }
+  void SetScrollbarPreferences52(const nsIntPoint& aPrefs);
 
   /*
    * The size, in CSS pixels, of the margins for the <body> of an HTML document
@@ -1287,7 +1298,9 @@ class nsDocShell final : public nsDocLoader,
 
   RefPtr<mozilla::dom::EventTarget> mChromeEventHandler;
 
-  mozilla::ScrollbarPreference mScrollbarPref;  // persistent across doc loads
+  // 52 nsIScrollable preferences (Scrollbar_Auto/Never/Always) per axis,
+  // persistent across doc loads.
+  nsIntPoint mScrollbarPrefs52;
 
   eCharsetReloadState mCharsetReloadState;
 

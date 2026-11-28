@@ -6,8 +6,10 @@
 #include "domstubs.idl"
 #include "nsIDOMMouseEvent.idl"
 
-// Interim declaration with the 52 IID; the members come with the nsIDOM* restore.
+interface nsIDOMDataTransfer;
+
 [builtinclass, uuid(d5c0d4c2-c646-4b4b-836e-48408b9c7b80)]
 interface nsIDOMDragEvent : nsIDOMMouseEvent
 {
+  readonly attribute nsIDOMDataTransfer dataTransfer;
 };

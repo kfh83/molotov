@@ -6,8 +6,13 @@
 #define nsControllerCommandTable_h_
 
 #include "nsHashKeys.h"
+#include "nsIControllerCommandTable.h"
 #include "nsISupportsImpl.h"
 #include "nsRefPtrHashtable.h"
+#include "nsWeakReference.h"
+
+#define NS_CONTROLLERCOMMANDTABLE_IID \
+  {0x5f67579e, 0x0edd, 0x4898, {0x84, 0x13, 0xbc, 0x5b, 0xe8, 0x4a, 0xea, 0xa5}}
 
 namespace mozilla {
 class ControllerCommand;
@@ -15,11 +20,14 @@ class ControllerCommand;
 
 class nsICommandParams;
 
-class nsControllerCommandTable final {
+class nsControllerCommandTable final : public nsIControllerCommandTable,
+                                       public nsSupportsWeakReference {
  public:
   nsControllerCommandTable();
 
-  NS_INLINE_DECL_REFCOUNTING(nsControllerCommandTable);
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSICONTROLLERCOMMANDTABLE
+  NS_INLINE_DECL_STATIC_IID(NS_CONTROLLERCOMMANDTABLE_IID)
 
   static nsControllerCommandTable* EditorCommandTable();
   static nsControllerCommandTable* EditingCommandTable();
@@ -34,7 +42,6 @@ class nsControllerCommandTable final {
   bool SupportsCommand(const nsACString& aName) const {
     return !!FindCommandHandler(aName);
   }
-  void MakeImmutable() { mMutable = false; }
   void GetSupportedCommands(nsTArray<nsCString>&) const;
 
  private:

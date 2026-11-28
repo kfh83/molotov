@@ -979,7 +979,8 @@ interface nsIPromptService153 : nsISupports
    *
    * @resolves nsIPropertyBag { ok: boolean }
    */
-  Promise asyncPromptAuth(in BrowsingContext aBrowsingContext,
+  [binaryname(AsyncPromptAuth)]
+  Promise asyncPromptAuth153(in BrowsingContext aBrowsingContext,
                       in unsigned long modalType,
                       in nsIChannel aChannel,
                       in uint32_t level,

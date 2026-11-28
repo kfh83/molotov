@@ -23,8 +23,13 @@
 #include "nsDeviceContext.h"
 #include "nsFrameSelection.h"
 #include "nsGenericHTMLElement.h"
+#include "nsIClassInfoImpl.h"
 #include "nsIContent.h"
 #include "nsIContentViewer.h"
+#include "nsIContentViewerEdit.h"
+#include "nsIContentViewerFile.h"
+#include "nsIDOMDocument.h"
+#include "nsIDOMNode.h"
 #include "nsIDocumentViewer.h"
 #include "nsIDocumentViewerPrint.h"
 #include "nsIFrame.h"
@@ -286,6 +291,7 @@ class nsDocumentViewer final : public nsIDocumentViewer,
   friend class nsDocViewerSelectionListener;
   friend class nsPagePrintTimer;
   friend class nsPrintJob;
+  friend class nsContentViewer52;
 
  public:
   nsDocumentViewer();
@@ -441,6 +447,27 @@ class nsDocumentViewer final : public nsIDocumentViewer,
   bool mHidden;
 };
 
+// Firefox 52's nsIContentViewer, nsIContentViewerEdit and nsIContentViewerFile
+// of a document viewer, as a tear-off: COM identity stays the viewer's.
+class nsContentViewer52 final : public nsIContentViewer,
+                                public nsIContentViewerEdit,
+                                public nsIContentViewerFile {
+ public:
+  explicit nsContentViewer52(nsDocumentViewer* aViewer) : mViewer(aViewer) {}
+
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSICONTENTVIEWER
+  NS_DECL_NSICONTENTVIEWEREDIT
+  NS_DECL_NSICONTENTVIEWERFILE
+
+ private:
+  ~nsContentViewer52() = default;
+
+  BrowsingContext* GetBrowsingContext() const;
+
+  const RefPtr<nsDocumentViewer> mViewer;
+};
+
 class nsDocumentShownDispatcher : public Runnable {
  public:
   explicit nsDocumentShownDispatcher(nsCOMPtr<Document> aDocument)
@@ -518,16 +545,28 @@ nsDocumentViewer::nsDocumentViewer()
 NS_IMPL_ADDREF(nsDocumentViewer)
 NS_IMPL_RELEASE(nsDocumentViewer)
 
+// Script sees the 52 members where a name is shared with the 153 declarations.
+#define NS_DOCUMENTVIEWER_CLASSINFO_CID              \
+  {0xb4f294b2,                                       \
+   0x737b,                                           \
+   0x422a,                                           \
+   {0xa6, 0x9f, 0x6e, 0x7e, 0x5e, 0x74, 0x5d, 0xef}}
+NS_IMPL_CLASSINFO(nsDocumentViewer, nullptr, 0, NS_DOCUMENTVIEWER_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsDocumentViewer, nsIContentViewer,
+                            nsIContentViewerEdit, nsIContentViewerFile,
+                            nsIDocumentViewer, nsIDocumentViewerEdit)
+
 NS_INTERFACE_MAP_BEGIN(nsDocumentViewer)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentViewer)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentViewerEdit)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentViewerPrint)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocumentViewer)
-  // Firefox 52's nsIContentViewer, member-less for now like nsIDOMNode.
-  if (aIID.Equals(NS_GET_IID(nsIContentViewer)))
-    foundInterface = static_cast<nsISupports*>(
-        static_cast<nsIDocumentViewer*>(this));
-  else
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIContentViewer, new nsContentViewer52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIContentViewerEdit,
+                                 new nsContentViewer52(this))
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIContentViewerFile,
+                                 new nsContentViewer52(this))
+  NS_IMPL_QUERY_CLASSINFO(nsDocumentViewer)
 #ifdef NS_PRINTING
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPrint)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPrint52)
@@ -3001,7 +3040,8 @@ void nsDocumentViewer::OnDonePrinting() {
 #  else
   bool closeWindowAfterPrint = GetCloseWindowAfterPrint();
 #  endif
-  if (closeWindowAfterPrint) {
+  if (closeWindowAfterPrint || mDeferredWindowClose) {
+    mDeferredWindowClose = false;
     if (mContainer) {
       if (nsCOMPtr<nsPIDOMWindowOuter> win = mContainer->GetWindow()) {
         win->Close();

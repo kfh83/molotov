@@ -28,6 +28,7 @@
 #include "nsIOService.h"
 #include "nsIPipe.h"
 #include "nsISocketProvider.h"
+#include "nsISSLSocketControl.h"
 #include "nsITLSSocketControl.h"
 #include "nsNetAddr.h"
 #include "nsNetCID.h"
@@ -1232,11 +1233,19 @@ nsresult nsSocketTransport::BuildSocket(PRFileDesc*& fd, bool& proxyTransparent,
     bool isSSL = mTypes[i].EqualsLiteral("ssl");
     if (isSSL || mTypes[i].EqualsLiteral("starttls")) {
       // remember security info
+      nsCOMPtr<nsIInterfaceRequestor> callbacks;
       {
         MutexAutoLock lock(mLock);
         mTLSSocketControl = tlsSocketControl;
+        callbacks = mCallbacks;
         SOCKET_LOG(("  [tlsSocketControl=%p callbacks=%p]\n",
                     mTLSSocketControl.get(), mCallbacks.get()));
+      }
+      // don't call into PSM while holding mLock!!
+      nsCOMPtr<nsISSLSocketControl> secCtrl(
+          do_QueryInterface(tlsSocketControl));
+      if (secCtrl) {
+        secCtrl->SetNotificationCallbacks(callbacks);
       }
       // remember if socket type is SSL so we can ProxyStartSSL if need be.
       usingSSL = isSSL;
@@ -2349,6 +2358,19 @@ void nsSocketTransport::OnSocketDetached(PRFileDesc* fd) {
     mDNSRecord->ReportUnusable(SocketPort());
   }
 
+  // break any potential reference cycle between the security info object
+  // and ourselves by resetting its notification callbacks object.  see
+  // bug 285991 for details.
+  nsCOMPtr<nsITLSSocketControl> tlsSocketControl;
+  {
+    MutexAutoLock lock(mLock);
+    tlsSocketControl = mTLSSocketControl;
+  }
+  nsCOMPtr<nsISSLSocketControl> secCtrl(do_QueryInterface(tlsSocketControl));
+  if (secCtrl) {
+    secCtrl->SetNotificationCallbacks(nullptr);
+  }
+
   // finally, release our reference to the socket (must do this within
   // the transport lock) possibly closing the socket. Also release our
   // listeners to break potential refcount cycles.
@@ -2580,10 +2602,21 @@ nsSocketTransport::SetSecurityCallbacks(nsIInterfaceRequestor* callbacks) {
   NS_NewNotificationCallbacksAggregation(callbacks, nullptr,
                                          GetCurrentSerialEventTarget(),
                                          getter_AddRefs(threadsafeCallbacks));
-  MutexAutoLock lock(mLock);
-  mCallbacks = threadsafeCallbacks;
-  SOCKET_LOG(("Reset callbacks for tlsSocketInfo=%p callbacks=%p\n",
-              mTLSSocketControl.get(), mCallbacks.get()));
+  nsCOMPtr<nsITLSSocketControl> tlsSocketControl;
+  {
+    MutexAutoLock lock(mLock);
+    mCallbacks = threadsafeCallbacks;
+    tlsSocketControl = mTLSSocketControl;
+    SOCKET_LOG(("Reset callbacks for tlsSocketInfo=%p callbacks=%p\n",
+                mTLSSocketControl.get(), mCallbacks.get()));
+  }
+
+  // don't call into PSM while holding mLock!!
+  nsCOMPtr<nsISSLSocketControl> secCtrl(do_QueryInterface(tlsSocketControl));
+  if (secCtrl) {
+    secCtrl->SetNotificationCallbacks(threadsafeCallbacks);
+  }
+
   return NS_OK;
 }
 

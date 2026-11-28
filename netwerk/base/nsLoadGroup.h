@@ -11,6 +11,7 @@
 #include "nsCOMPtr.h"
 #include "nsWeakReference.h"
 #include "nsISupportsPriority.h"
+#include "nsPILoadGroupInternal.h"
 #include "nsTHashSet.h"
 #include "mozilla/TimeStamp.h"
 
@@ -27,6 +28,7 @@ class nsLoadGroup : public nsILoadGroup,
                     public nsILoadGroup153,
                     public nsILoadGroupChild,
                     public nsIObserver,
+                    public nsPILoadGroupInternal,
                     public nsISupportsPriority,
                     public nsSupportsWeakReference {
  public:
@@ -56,6 +58,10 @@ class nsLoadGroup : public nsILoadGroup,
   ////////////////////////////////////////////////////////////////////////////
   // nsISupportsPriority methods:
   NS_DECL_NSISUPPORTSPRIORITY
+
+  ////////////////////////////////////////////////////////////////////////////
+  // nsPILoadGroupInternal methods:
+  NS_DECL_NSPILOADGROUPINTERNAL
 
   ////////////////////////////////////////////////////////////////////////////
   // nsIObserver methods:

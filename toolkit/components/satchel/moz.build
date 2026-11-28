@@ -12,6 +12,8 @@ BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
 XPIDL_SOURCES += [
     "nsIFormAutoComplete.idl",
     "nsIFormFillController.idl",
+    "nsIFormHistory.idl",
+    "nsIInputListAutoComplete.idl",
 ]
 
 XPIDL_MODULE = "satchel"

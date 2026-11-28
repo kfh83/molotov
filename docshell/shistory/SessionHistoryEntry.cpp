@@ -556,6 +556,8 @@ NS_INTERFACE_MAP_BEGIN(SessionHistoryEntry)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISHEntry153)
   NS_INTERFACE_MAP_ENTRY(nsISHEntry153)
   NS_INTERFACE_MAP_ENTRY(nsISHEntry)
+  NS_INTERFACE_MAP_ENTRY(nsISHContainer)
+  NS_INTERFACE_MAP_ENTRY(nsISHEntryInternal)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(SessionHistoryEntry)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_IMPL_QUERY_CLASSINFO(SessionHistoryEntry)
@@ -563,7 +565,8 @@ NS_INTERFACE_MAP_END
 // The 153 interface comes first so script sees its writable URI and
 // isSubFrame; every other member both declare is either identical or
 // renamed in nsISHEntry153.
-NS_IMPL_CI_INTERFACE_GETTER(SessionHistoryEntry, nsISHEntry153, nsISHEntry)
+NS_IMPL_CI_INTERFACE_GETTER(SessionHistoryEntry, nsISHEntry153, nsISHEntry,
+                            nsISHContainer, nsISHEntryInternal)
 
 NS_IMETHODIMP
 SessionHistoryEntry::GetURI(nsIURI** aURI) {
@@ -1931,6 +1934,59 @@ SessionHistoryEntry::SharesDocumentWith(nsISHEntry* aEntry, bool* aResult) {
   nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(aEntry);
   NS_ENSURE_ARG(entry);
   return SharesDocumentWith(entry, aResult);
+}
+
+// nsISHContainer (52)
+
+NS_IMETHODIMP
+SessionHistoryEntry::AddChild(nsISHEntry* aChild, int32_t aOffset) {
+  nsCOMPtr<nsISHEntry153> child = do_QueryInterface(aChild);
+  if (aChild && !child) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return AddChild(child, aOffset, false);
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::RemoveChild(nsISHEntry* aChild) {
+  nsCOMPtr<nsISHEntry153> child = do_QueryInterface(aChild);
+  NS_ENSURE_ARG(child);
+  return RemoveChild(child);
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetChildAt(int32_t aIndex, nsISHEntry** aChild) {
+  RefPtr<SessionHistoryEntry> child;
+  GetChildAt(aIndex, getter_AddRefs(child));
+  *aChild = do_AddRef(static_cast<nsISHEntry*>(child.get())).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::ReplaceChild(nsISHEntry* aNewChild) {
+  nsCOMPtr<nsISHEntry153> child = do_QueryInterface(aNewChild);
+  NS_ENSURE_ARG(child);
+  return ReplaceChild(child);
+}
+
+// nsISHEntryInternal (52)
+
+NS_IMETHODIMP_(void)
+SessionHistoryEntry::RemoveFromBFCacheAsync() {
+  nsSHEntryShared::Get(SharedInfo())->RemoveFromBFCacheAsync();
+}
+
+NS_IMETHODIMP_(void)
+SessionHistoryEntry::RemoveFromBFCacheSync() {
+  nsSHEntryShared::Get(SharedInfo())->RemoveFromBFCacheSync();
+}
+
+NS_IMETHODIMP_(nsSHEntryShared*)
+SessionHistoryEntry::GetSharedState() {
+  if (!mSharedState52 || mSharedState52->State() != SharedInfo()) {
+    mSharedState52 = nsSHEntryShared::Get(SharedInfo());
+  }
+  return mSharedState52;
 }
 
 void SessionHistoryEntry::ReplaceWith(const SessionHistoryEntry& aSource) {

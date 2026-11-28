@@ -6,6 +6,7 @@ DEFINES["MOZ_REPLACE_MALLOC_PREFIX"] = "profiler"
 XPIDL_MODULE = "profiler"
 XPIDL_SOURCES += [
     "gecko/nsIProfiler.idl",
+    "gecko/nsIProfileSaveEvent.idl",
 ]
 EXPORTS += [
     "public/GeckoProfilerReporter.h",

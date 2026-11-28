@@ -13,14 +13,20 @@ XPIDL_MODULE = "places"
 
 if CONFIG["MOZ_PLACES"]:
     XPIDL_SOURCES += [
+        "mozIAsyncFavicons.idl",
         "mozIAsyncHistory.idl",
+        "mozIAsyncLivemarks.idl",
+        "mozIColorAnalyzer.idl",
         "mozIPlacesAutoComplete.idl",
         "mozIPlacesPendingOperation.idl",
         "mozISyncedBookmarksMirror.idl",
+        "nsIAnnotationService.idl",
+        "nsIBrowserHistory.idl",
         "nsIFaviconService.idl",
         "nsINavBookmarksService.idl",
         "nsIPlacesPreviewsHelperService.idl",
         "nsITaggingService.idl",
+        "nsPIPlacesDatabase.idl",
     ]
 
     EXPORTS.mozilla.places = [
@@ -68,6 +74,7 @@ if CONFIG["MOZ_PLACES"]:
         "Bookmarks.sys.mjs",
         "ExtensionSearchHandler.sys.mjs",
         "History.sys.mjs",
+        "Places52.sys.mjs",
         "PlacesBackups.sys.mjs",
         "PlacesDBUtils.sys.mjs",
         "PlacesExpiration.sys.mjs",

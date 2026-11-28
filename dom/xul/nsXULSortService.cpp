@@ -10,6 +10,7 @@
 
 #include "mozilla/dom/Element.h"
 #include "mozilla/intl/AppCollator.h"
+#include "nsIDOMNode.h"
 #include "nsWhitespaceTokenizer.h"
 #include "nsXULContentUtils.h"
 
@@ -369,4 +370,14 @@ nsresult mozilla::XULWidgetSort(Element* aNode, const nsAString& aSortKey,
   rv = SortContainer(aNode, sortState);
 
   return rv;
+}
+
+NS_IMPL_ISUPPORTS(nsXULSortService52, nsIXULSortService)
+
+NS_IMETHODIMP
+nsXULSortService52::Sort(nsIDOMNode* aNode, const nsAString& aSortKey,
+                         const nsAString& aSortHints) {
+  nsCOMPtr<Element> element = do_QueryInterface(aNode);
+  NS_ENSURE_ARG(element);
+  return mozilla::XULWidgetSort(element, aSortKey, aSortHints);
 }

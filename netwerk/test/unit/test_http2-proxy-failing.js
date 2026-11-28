@@ -50,7 +50,7 @@ function createPrincipal(url) {
 }
 
 function make_channel(url) {
-  return Services.io.newChannelFromURIWithProxyFlags(
+  return Services.io.newChannelFromURIWithProxyFlags153(
     Services.io.newURI(url),
     null,
     16,

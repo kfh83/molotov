@@ -4,7 +4,7 @@
 
 #include "nsIUserIdleService.idl"
 
-[scriptable, uuid(7b89a2e7-ed12-42e0-b86d-4984239abd7b)]
+[scriptable, uuid(74d8865b-7aa2-46b5-bf97-bca54df4190c)]
 interface nsIUserIdleServiceInternal : nsIUserIdleService
 {
  /**

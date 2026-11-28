@@ -338,6 +338,7 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN(EditorBase)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mActionListeners)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mDocStateListeners)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mDocStateListeners52)
+  NS_IMPL_CYCLE_COLLECTION_UNLINK(mEditorObservers52)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mEventTarget)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mPlaceholderTransaction)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mCachedDocumentEncoder)
@@ -362,6 +363,7 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_BEGIN(EditorBase)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mActionListeners)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mDocStateListeners)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mDocStateListeners52)
+  NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mEditorObservers52)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mEventTarget)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mEventListener)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mPlaceholderTransaction)
@@ -383,6 +385,8 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(EditorBase)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIEditor)
   NS_INTERFACE_MAP_ENTRY(nsIEditor52)
+  NS_INTERFACE_MAP_ENTRY(nsIEditorIMESupport)
+  NS_INTERFACE_MAP_ENTRY(nsIPlaintextEditor)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIEditor)
   NS_IMPL_QUERY_CLASSINFO(EditorBase)
 NS_INTERFACE_MAP_END
@@ -2928,6 +2932,10 @@ void EditorBase::NotifyEditorObservers(
         observer->OnEditActionHandled();
       }
 
+      for (auto& observer : mEditorObservers52.Clone()) {
+        observer->EditAction();
+      }
+
       if (!mDispatchInputEvent || IsEditActionAborted() ||
           IsEditActionCanceled()) {
         MOZ_LOG(
@@ -2954,6 +2962,10 @@ void EditorBase::NotifyEditorObservers(
         RefPtr<IMEContentObserver> observer = mIMEContentObserver;
         observer->BeforeEditAction();
       }
+
+      for (auto& observer : mEditorObservers52.Clone()) {
+        observer->BeforeEditAction();
+      }
       return;
     case eNotifyEditorObserversOfCancel:
       mIsInEditSubAction = false;
@@ -2964,6 +2976,10 @@ void EditorBase::NotifyEditorObservers(
 
       if (mIMEContentObserver) {
         RefPtr<IMEContentObserver> observer = mIMEContentObserver;
+        observer->CancelEditAction();
+      }
+
+      for (auto& observer : mEditorObservers52.Clone()) {
         observer->CancelEditAction();
       }
       break;

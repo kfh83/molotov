@@ -218,3 +218,5 @@ run-if = [
   "os == 'win'",
 ]
 run-sequentially = ["true"] # Mock Windows registry interferes with normal operations
+
+["test_xpcom_ds_52.js"]

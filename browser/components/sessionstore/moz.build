@@ -8,6 +8,13 @@ MARIONETTE_MANIFESTS += ["test/marionette/manifest.toml"]
 
 JAR_MANIFESTS += ["jar.mn"]
 
+XPIDL_SOURCES += [
+    "nsISessionStartup.idl",
+    "nsISessionStore.idl",
+]
+
+XPIDL_MODULE = "browser_sessionstore"
+
 EXTRA_JS_MODULES.sessionstore = [
     "GlobalState.sys.mjs",
     "PageWireframes.sys.mjs",

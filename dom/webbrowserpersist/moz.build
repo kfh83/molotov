@@ -8,6 +8,7 @@ with Files("**"):
 
 XPIDL_SOURCES += [
     "nsIWebBrowserPersist.idl",
+    "nsIWebBrowserPersistable.idl",
     "nsIWebBrowserPersistDocument.idl",
 ]
 

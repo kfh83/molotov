@@ -10,6 +10,8 @@
 #include "mozilla/intl/Localization.h"
 #include "mozilla/Maybe.h"
 #include "mozilla/RefPtr.h"
+#include "nsReadableUtils.h"
+#include "nsStringEnumerator.h"
 #include "xpcpublic.h"
 
 using namespace mozilla;
@@ -26,11 +28,46 @@ NS_IMPL_CYCLE_COLLECTION(nsPrinterListBase, mPrintersPromise)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsPrinterListBase)
   NS_INTERFACE_MAP_ENTRY(nsIPrinterList)
+  NS_INTERFACE_MAP_ENTRY(nsIPrinterEnumerator)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPrinterList)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsPrinterListBase)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsPrinterListBase)
+
+NS_IMETHODIMP nsPrinterListBase::GetDefaultPrinterName(char16_t** aName) {
+  NS_ENSURE_ARG_POINTER(aName);
+  nsAutoString name;
+  nsresult rv = SystemDefaultPrinterName(name);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aName = ToNewUnicode(name);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrinterListBase::InitPrintSettingsFromPrinter(
+    const char16_t* aPrinterName, nsIPrintSettings52* aPrintSettings) {
+  NS_ENSURE_ARG_POINTER(aPrinterName);
+  NS_ENSURE_ARG_POINTER(aPrintSettings);
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aPrintSettings);
+  NS_ENSURE_TRUE(settings, NS_ERROR_INVALID_ARG);
+  return static_cast<nsIPrinterList*>(this)->InitPrintSettingsFromPrinter(
+      nsDependentString(aPrinterName), settings);
+}
+
+NS_IMETHODIMP nsPrinterListBase::GetPrinterNameList(
+    nsIStringEnumerator** aPrinterNameList) {
+  NS_ENSURE_ARG_POINTER(aPrinterNameList);
+  nsTArray<PrinterInfo> printers = Printers();
+  auto* names = new nsTArray<nsString>(printers.Length());
+  for (PrinterInfo& info : printers) {
+    names->AppendElement(info.mName);
+    if (info.mCupsHandle) {
+      // The printer takes ownership of the CUPS handle and frees it.
+      RefPtr<nsIPrinter> printer = CreatePrinter(std::move(info));
+    }
+  }
+  return NS_NewAdoptingStringEnumerator(aPrinterNameList, names);
+}
 
 namespace mozilla {
 

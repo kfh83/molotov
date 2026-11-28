@@ -125,6 +125,12 @@ class BlobURLProtocolHandler final : public nsIProtocolHandler,
       const nsACString& aSpecIgnoringRef, bool* aRevoked,
       BlobURLNullOriginEntry** aNullOriginEntry);
 
+  // The principal and BlobImpl registered for aSpecIgnoringRef, without load
+  // checks (52 nsIURIWithPrincipal/nsIURIWithBlobImpl).
+  static void GetDataEntryForURI(const nsACString& aSpecIgnoringRef,
+                                 nsIPrincipal** aPrincipal,
+                                 BlobImpl** aBlobImpl);
+
  private:
   ~BlobURLProtocolHandler();
 

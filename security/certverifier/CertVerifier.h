@@ -75,6 +75,7 @@ enum class VerifyUsage {
   EmailSigner = 5,
   EmailRecipient = 6,
   EmailCA = 7,
+  ObjectSigner = 8,
 };
 
 // Describes the source of the associated issuer.

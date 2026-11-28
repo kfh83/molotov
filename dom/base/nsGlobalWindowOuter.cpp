@@ -60,7 +60,7 @@
 #include "nsGlobalWindowOuter.h"
 #include "nsHistory.h"
 #include "nsICookieService.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 #include "nsIDOMStorageManager.h"
 #include "nsIDocShellTreeOwner.h"
 #include "nsIInterfaceRequestorUtils.h"

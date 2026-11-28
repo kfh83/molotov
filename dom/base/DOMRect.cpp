@@ -19,17 +19,53 @@
 using namespace mozilla;
 using namespace mozilla::dom;
 
+namespace mozilla::dom {
+
+// Firefox 52's nsIDOMClientRect, as a tear-off forwarding other IIDs.
+class DOMRect52 final : public nsIDOMClientRect {
+ public:
+  explicit DOMRect52(DOMRectReadOnly* aRect) : mRect(aRect) {}
+
+  NS_DECL_CYCLE_COLLECTING_ISUPPORTS
+  NS_DECL_CYCLE_COLLECTION_CLASS(DOMRect52)
+  NS_DECL_NSIDOMCLIENTRECT
+
+ private:
+  ~DOMRect52() = default;
+
+  RefPtr<DOMRectReadOnly> mRect;
+};
+
+NS_IMPL_CYCLE_COLLECTION(DOMRect52, mRect)
+NS_IMPL_CYCLE_COLLECTING_ADDREF(DOMRect52)
+NS_IMPL_CYCLE_COLLECTING_RELEASE(DOMRect52)
+
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(DOMRect52)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMClientRect)
+NS_INTERFACE_MAP_END_AGGREGATED(mRect)
+
+#define DOMRECT52_GETTER(_name)                    \
+  NS_IMETHODIMP DOMRect52::Get##_name(float* aResult) { \
+    *aResult = float(mRect->_name());              \
+    return NS_OK;                                  \
+  }
+DOMRECT52_GETTER(Left)
+DOMRECT52_GETTER(Top)
+DOMRECT52_GETTER(Right)
+DOMRECT52_GETTER(Bottom)
+DOMRECT52_GETTER(Width)
+DOMRECT52_GETTER(Height)
+#undef DOMRECT52_GETTER
+
+}  // namespace mozilla::dom
+
 NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE(DOMRectReadOnly, mParent)
 NS_IMPL_CYCLE_COLLECTING_ADDREF(DOMRectReadOnly)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(DOMRectReadOnly)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(DOMRectReadOnly)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsISupports)
-  // Firefox 52's nsIDOMClientRect (implemented by 52's DOMRect), member-less
-  // for now like nsIDOMNode.
-  if (aIID.Equals(NS_GET_IID(nsIDOMClientRect)))
-    foundInterface = static_cast<nsISupports*>(this);
-  else
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDOMClientRect, new DOMRect52(this))
 NS_INTERFACE_MAP_END
 
 JSObject* DOMRectReadOnly::WrapObject(JSContext* aCx,

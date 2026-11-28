@@ -48,7 +48,9 @@ if toolkit != "cocoa":
     ]
 
 XPIDL_SOURCES += [
+    "nsIOSFileConstantsService.idl",
     "nsIOSPermissionRequest.idl",
+    "nsISystemUpdateProvider.idl",
 ]
 
 XPIDL_MODULE = "dom_system"

@@ -27,6 +27,8 @@ XPIDL_SOURCES += [
     "mozIStorageService.idl",
     "mozIStorageStatement.idl",
     "mozIStorageStatementCallback.idl",
+    "mozIStorageStatementParams.idl",
+    "mozIStorageStatementRow.idl",
     "mozIStorageVacuumParticipant.idl",
     "mozIStorageValueArray.idl",
 ]

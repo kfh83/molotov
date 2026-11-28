@@ -52,7 +52,7 @@
 #include "nsFocusManager.h"
 #include "nsIAnonymousContentCreator.h"
 #include "nsIControllers.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 #include "nsIDOMNode.h"
 #include "nsIDOMNodeList.h"
 #include "nsIDocumentEncoder.h"

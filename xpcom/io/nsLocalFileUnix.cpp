@@ -41,6 +41,7 @@
 #include "nsDirectoryServiceDefs.h"
 #include "nsCOMPtr.h"
 #include "nsIFile.h"
+#include "nsHashKeys.h"
 #include "nsString.h"
 #include "nsIDirectoryEnumerator.h"
 #include "nsSimpleEnumerator.h"
@@ -274,9 +275,10 @@ nsLocalFile::nsLocalFile() = default;
 nsLocalFile::nsLocalFile(const nsLocalFile& aOther) : mPath(aOther.mPath) {}
 
 #ifdef MOZ_WIDGET_COCOA
-NS_IMPL_ISUPPORTS(nsLocalFile, nsILocalFileMac, nsIFile, nsIFile153)
+NS_IMPL_ISUPPORTS(nsLocalFile, nsILocalFileMac, nsIFile, nsIFile153,
+                  nsIHashable)
 #else
-NS_IMPL_ISUPPORTS(nsLocalFile, nsIFile, nsILocalFile, nsIFile153)
+NS_IMPL_ISUPPORTS(nsLocalFile, nsIFile, nsILocalFile, nsIFile153, nsIHashable)
 #endif
 
 nsresult nsLocalFile::nsLocalFileConstructor(const nsIID& aIID,
@@ -2510,6 +2512,25 @@ nsLocalFile::RenameToNative(nsIFile* aNewParentDir,
 
 nsresult nsLocalFile::GetTarget(nsAString& aResult) {
   GET_UCS(GetNativeTarget, aResult);
+}
+
+// nsIHashable
+
+NS_IMETHODIMP
+nsLocalFile::Equals(nsIHashable* aOther, bool* aResult) {
+  nsCOMPtr<nsIFile> otherFile(do_QueryInterface(aOther));
+  if (!otherFile) {
+    *aResult = false;
+    return NS_OK;
+  }
+
+  return Equals(otherFile, aResult);
+}
+
+NS_IMETHODIMP
+nsLocalFile::GetHashCode(uint32_t* aResult) {
+  *aResult = HashString(mPath);
+  return NS_OK;
 }
 
 nsresult NS_NewLocalFile(const nsAString& aPath, nsIFile** aResult) {

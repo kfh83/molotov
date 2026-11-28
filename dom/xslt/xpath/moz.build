@@ -5,6 +5,7 @@
 EXPORTS.mozilla.dom += [
     "txIXPathContext.h",
     "XPathEvaluator.h",
+    "XPathEvaluator52.h",
     "XPathExpression.h",
     "XPathResult.h",
 ]
@@ -43,8 +44,13 @@ UNIFIED_SOURCES += [
     "txVariableRefExpr.cpp",
     "txXPathOptimizer.cpp",
     "XPathEvaluator.cpp",
+    "XPathEvaluator52.cpp",
     "XPathExpression.cpp",
     "XPathResult.cpp",
+]
+
+XPCOM_MANIFESTS += [
+    "components.conf",
 ]
 
 LOCAL_INCLUDES += [

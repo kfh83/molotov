@@ -842,7 +842,7 @@ NS_IMETHODIMP
 txTransformNotifier::ScriptAvailable(nsresult aResult,
                                      nsIScriptElement* aElement,
                                      bool aIsInlineClassicScript, nsIURI* aURI,
-                                     uint32_t aLineNo) {
+                                     int32_t aLineNo) {
   if (NS_FAILED(aResult) && mScriptElements.RemoveElement(aElement)) {
     SignalTransformEnd();
   }

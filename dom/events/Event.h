@@ -51,6 +51,7 @@ class EventMessageAutoOverride;
 class ExtendableEvent;
 class KeyboardEvent;
 class MouseEvent;
+class NotifyPaintEvent;
 class MessageEvent;
 class PointerEvent;
 class TimeEvent;
@@ -137,6 +138,8 @@ class Event : public nsISupports, public nsWrapperCache {
 
   // ToggleEvent has a non-autogeneratable initToggleEvent.
   virtual ToggleEvent* AsToggleEvent() { return nullptr; }
+
+  virtual NotifyPaintEvent* AsNotifyPaintEvent() { return nullptr; }
 
   void InitEvent(const nsAString& aEventTypeArg, bool aCanBubble,
                  bool aCancelable) {
@@ -407,6 +410,7 @@ class Event : public nsISupports, public nsWrapperCache {
   nsIContent* GetExplicitTargetFromFrame();
 
   friend class EventMessageAutoOverride;
+  friend class Event52;
   friend class PopupBlocker;
   friend class WantsPopupControlCheck;
   void SetWantsPopupControlCheck(bool aCheck) {

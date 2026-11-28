@@ -9,6 +9,15 @@
 #include "nsUnicodeProperties.h"
 #include "nsCRT.h"
 
+NS_IMPL_CYCLE_COLLECTING_ADDREF(mozEnglishWordUtils)
+NS_IMPL_CYCLE_COLLECTING_RELEASE(mozEnglishWordUtils)
+
+NS_INTERFACE_MAP_BEGIN(mozEnglishWordUtils)
+  NS_INTERFACE_MAP_ENTRY(mozISpellI18NUtil)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, mozISpellI18NUtil)
+  NS_INTERFACE_MAP_ENTRIES_CYCLE_COLLECTION(mozEnglishWordUtils)
+NS_INTERFACE_MAP_END
+
 NS_IMPL_CYCLE_COLLECTION(mozEnglishWordUtils, mURLDetector)
 
 mozEnglishWordUtils::mozEnglishWordUtils() {
@@ -97,4 +106,120 @@ bool mozEnglishWordUtils::FindNextWord(const nsAString& aWord, uint32_t offset,
   *begin = startWord - word;
   *end = p - word;
   return true;
+}
+
+NS_IMETHODIMP mozEnglishWordUtils::GetLanguage(char16_t** aLanguage) {
+  NS_ENSURE_ARG_POINTER(aLanguage);
+  *aLanguage = NS_xstrdup(u"en");
+  return NS_OK;
+}
+
+static char16_t** AllocWords(const nsTArray<nsString>& aWords) {
+  char16_t** words =
+      static_cast<char16_t**>(moz_xmalloc(sizeof(char16_t*) * aWords.Length()));
+  for (uint32_t i = 0; i < aWords.Length(); i++) {
+    words[i] = ToNewUnicode(aWords[i]);
+  }
+  return words;
+}
+
+// return the possible root forms of aWord.
+NS_IMETHODIMP mozEnglishWordUtils::GetRootForm(const char16_t* aWord,
+                                               uint32_t aType,
+                                               char16_t*** aWords,
+                                               uint32_t* aCount) {
+  nsAutoString word(aWord);
+  AutoTArray<nsString, 3> roots;
+
+  switch (captype(word)) {
+    case HuhCap:
+    case NoCap:
+      roots.AppendElement(word);
+      break;
+    case AllCap: {
+      nsAutoString lower;
+      ToLowerCase(word, lower);
+      roots.AppendElement(lower);
+      nsAutoString init(lower);
+      if (!init.IsEmpty()) {
+        init.Replace(0, 1, char16_t(ToUpperCase(uint32_t(init[0]))));
+      }
+      roots.AppendElement(init);
+      roots.AppendElement(word);
+      break;
+    }
+    case InitCap: {
+      nsAutoString lower;
+      ToLowerCase(word, lower);
+      roots.AppendElement(lower);
+      roots.AppendElement(word);
+      break;
+    }
+  }
+
+  *aWords = AllocWords(roots);
+  *aCount = roots.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP mozEnglishWordUtils::FindNextWord(const char16_t* aWord,
+                                                uint32_t aLength,
+                                                uint32_t aOffset,
+                                                int32_t* aBegin,
+                                                int32_t* aEnd) {
+  FindNextWord(nsDependentSubstring(aWord, aLength), aOffset, aBegin, aEnd);
+  return NS_OK;
+}
+
+mozEnglishWordUtils::myspCapitalization mozEnglishWordUtils::captype(
+    const nsString& aWord) {
+  nsAutoString upper;
+  ToUpperCase(aWord, upper);
+  if (aWord.Equals(upper)) {
+    return AllCap;
+  }
+
+  nsAutoString lower;
+  ToLowerCase(aWord, lower);
+  if (aWord.Equals(lower)) {
+    return NoCap;
+  }
+  if (Substring(aWord, 1).Equals(Substring(lower, 1))) {
+    return InitCap;
+  }
+  return HuhCap;
+}
+
+// Convert the list of words in aIwords to the same capitalization as aWord.
+NS_IMETHODIMP mozEnglishWordUtils::FromRootForm(const char16_t* aWord,
+                                                const char16_t** aIwords,
+                                                uint32_t aIcount,
+                                                char16_t*** aOwords,
+                                                uint32_t* aOcount) {
+  nsAutoString word(aWord);
+  myspCapitalization ct = captype(word);
+
+  nsTArray<nsString> results(aIcount);
+  for (uint32_t i = 0; i < aIcount; ++i) {
+    nsString& result = *results.AppendElement(nsDependentString(aIwords[i]));
+    if (captype(result) != NoCap) {
+      continue;
+    }
+    switch (ct) {
+      case AllCap:
+        ToUpperCase(result);
+        break;
+      case InitCap:
+        if (!result.IsEmpty()) {
+          result.Replace(0, 1, char16_t(ToUpperCase(uint32_t(result[0]))));
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  *aOwords = AllocWords(results);
+  *aOcount = aIcount;
+  return NS_OK;
 }

@@ -6,7 +6,7 @@
 #define nsIOService_h_
 
 #include "nsStringFwd.h"
-#include "nsIIOService.h"
+#include "nsIIOService2.h"
 #include "nsTArray.h"
 #include "nsCOMPtr.h"
 #include "nsIObserver.h"
@@ -48,7 +48,7 @@ class SocketProcessHost;
 class SocketProcessMemoryReporter;
 union NetAddr;
 
-class nsIOService final : public nsIIOService,
+class nsIOService final : public nsIIOService2,
                           public nsIIOService153,
                           public nsIObserver,
                           public nsINetUtil,
@@ -91,6 +91,16 @@ class nsIOService final : public nsIIOService,
   NS_IMETHOD NewChannelFromURI(nsIURI* aURI, nsIChannel** _retval) override;
   NS_IMETHOD NewChannel(const nsACString& aSpec, const char* aOriginCharset,
                         nsIURI* aBaseURI, nsIChannel** _retval) override;
+
+  // nsIIOService2 (52).
+  NS_IMETHOD NewChannelFromURIWithProxyFlags2(
+      nsIURI* aURI, nsIURI* aProxyURI, uint32_t aProxyFlags,
+      nsIDOMNode* aLoadingNode, nsIPrincipal52* aLoadingPrincipal,
+      nsIPrincipal52* aTriggeringPrincipal, uint32_t aSecurityFlags,
+      uint32_t aContentPolicyType, nsIChannel** _retval) override;
+  NS_IMETHOD NewChannelFromURIWithProxyFlags(nsIURI* aURI, nsIURI* aProxyURI,
+                                             uint32_t aProxyFlags,
+                                             nsIChannel** _retval) override;
 
   // nsINetUtil members only the 52 declaration has, or whose flags are
   // nsIProtocolHandler (52) flags.

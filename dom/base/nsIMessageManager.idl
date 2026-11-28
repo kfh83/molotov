@@ -10,7 +10,6 @@ interface nsIDocShell;
 interface nsIContent;
 interface nsIFrameLoader;
 interface nsIPrincipal;
-interface nsIPrincipal153;
 
 /**
  * Message managers provide a way for chrome-privileged JS code to
@@ -342,7 +341,7 @@ interface nsISyncMessageSender : nsIMessageSender
   jsval sendSyncMessage([optional] in AString messageName,
                         [optional] in jsval obj,
                         [optional] in jsval objects,
-                        [optional] in nsIPrincipal153 principal);
+                        [optional] in nsIPrincipal principal);
 
   /**
    * Like |sendSyncMessage()|, except re-entrant. New RPC messages may be
@@ -357,7 +356,7 @@ interface nsISyncMessageSender : nsIMessageSender
   jsval sendRpcMessage([optional] in AString messageName,
                        [optional] in jsval obj,
                        [optional] in jsval objects,
-                       [optional] in nsIPrincipal153 principal);
+                       [optional] in nsIPrincipal principal);
 };
 
 [scriptable, builtinclass, uuid(13f3555f-769e-44ea-b607-5239230c3162)]

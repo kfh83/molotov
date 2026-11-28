@@ -66,6 +66,8 @@ class nsContentShellInfo;
 
 namespace mozilla {
 
+class XULWindow52;
+
 class AppWindow final : public nsIBaseWindow,
                         public nsIBaseWindow153,
                         public nsIInterfaceRequestor,
@@ -74,6 +76,7 @@ class AppWindow final : public nsIBaseWindow,
                         public nsIWebProgressListener153 {
   friend class ::nsChromeTreeOwner;
   friend class ::nsContentTreeOwner;
+  friend class XULWindow52;
 
  public:
   // The implementation of non-refcounted nsIWidgetListener, which would hold a
@@ -322,6 +325,8 @@ class AppWindow final : public nsIBaseWindow,
   nsCOMPtr<nsIPrompt> mPrompter;
   nsCOMPtr<nsIAuthPrompt> mAuthPrompter;
   nsCOMPtr<nsIXULBrowserWindow> mXULBrowserWindow;
+  // The 52 nsIXULWindow.XULBrowserWindow, when set through that interface.
+  nsCOMPtr<nsIXULBrowserWindow52> mXULBrowserWindow52;
   nsCOMPtr<nsIDocShellTreeItem153> mPrimaryContentShell;
   nsresult mModalStatus;
   FullscreenChangeState mFullscreenChangeState;
@@ -348,6 +353,7 @@ class AppWindow final : public nsIBaseWindow,
   PersistentAttributes mPersistentAttributesDirty;
   PersistentAttributes mPersistentAttributesMask;
   uint32_t mChromeFlags;
+  uint32_t mContextFlags = 0;
   nsCOMPtr<nsIOpenWindowInfo> mInitialOpenWindowInfo;
   nsString mTitle;
 

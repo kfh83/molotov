@@ -240,7 +240,7 @@
 #include "nsICookieJarSettings.h"
 #include "nsICookieService.h"
 #include "nsID.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 #include "nsIDOMStorageManager.h"
 #include "nsIDOMXULControlElement.h"
 #include "nsIDeviceSensors.h"

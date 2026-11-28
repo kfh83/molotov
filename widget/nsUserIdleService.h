@@ -5,6 +5,7 @@
 #ifndef nsUserIdleService_h_
 #define nsUserIdleService_h_
 
+#include "nsIIdleServiceInternal.h"
 #include "nsIUserIdleServiceInternal.h"
 #include "nsCOMPtr.h"
 #include "nsITimer.h"
@@ -103,7 +104,8 @@ class nsUserIdleServiceDaily : public nsIObserver,
   int32_t mIdleDailyTriggerWait;
 };
 
-class nsUserIdleService : public nsIUserIdleServiceInternal {
+class nsUserIdleService : public nsIUserIdleServiceInternal,
+                          public nsIIdleServiceInternal {
  public:
   NS_DECL_ISUPPORTS
  NS_DECL_NSIUSERIDLESERVICE NS_DECL_NSIUSERIDLESERVICEINTERNAL

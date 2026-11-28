@@ -22,6 +22,17 @@ interfaces = [
     "notification",
     "push",
     "payments",
+    "apps",
+    "canvas",
+    "css",
+    "json",
+    "offline",
+    "permission",
+    "settings",
+    "smil",
+    "svg",
+    "xbl",
+    "xpath",
 ]
 
 DIRS += ["interfaces/" + i for i in interfaces]
@@ -56,6 +67,7 @@ DIRS += [
     "geolocation",
     "grid",
     "html",
+    "json",
     "jsurl",
     "onnx",
     "mathml",
@@ -117,6 +129,9 @@ DIRS += [
     "webscheduling",
     "navigation",
     "plugins/base",
+    "browser-element",
+    "presentation/interfaces",
+    "time",
 ]
 
 

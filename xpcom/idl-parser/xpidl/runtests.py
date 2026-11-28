@@ -161,6 +161,69 @@ attribute long bar;
         except xpidl.IDLError as e:
             self.assertEqual(e.args[0], "Interface 'foo' must inherit from nsISupports")
 
+    def testParentlessWithMethodRejected(self):
+        i = self.p.parse(
+            """
+        [uuid(abc)] interface foo { const long A = 1; void bar(); };
+        """,
+            filename="f",
+        )
+        with self.assertRaises(xpidl.IDLError) as cm:
+            i.resolve([], self.p, {})
+        self.assertEqual(
+            cm.exception.args[0], "Interface 'foo' must inherit from nsISupports"
+        )
+
+    def testParentlessConstOnly(self):
+        # Firefox 52's nsICache: a parentless interface holding constants.
+        i = self.p.parse(
+            """
+        typedef long nsCacheAccessMode;
+        [scriptable, uuid(d6c67f38-b39a-4582-8a48-4c4f8a56dfd0)]
+        interface nsICache {
+          const nsCacheAccessMode ACCESS_READ = 1;
+          const unsigned long NO_EXPIRATION_TIME = 0xFFFFFFFF;
+        };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+
+        class FdMock:
+            def __init__(self):
+                self.data = ""
+
+            def write(self, s):
+                self.data += s
+
+        fd = FdMock()
+        header.print_header(i, fd, filename="f", relpath="f")
+        self.assertIn("class NS_NO_VTABLE nsICache {", fd.data)
+        self.assertIn("NS_INLINE_DECL_STATIC_IID(NS_ICACHE_IID)", fd.data)
+        self.assertIn("ACCESS_READ = 1", fd.data)
+        self.assertIn("NO_EXPIRATION_TIME = 4294967295U", fd.data)
+
+        fd = FdMock()
+        rust.print_rust_bindings(i, fd, "f")
+        self.assertIn("pub enum nsICache {}", fd.data)
+        self.assertIn("pub const IID: nsIID = nsID(0xd6c67f38,", fd.data)
+        self.assertIn("pub const ACCESS_READ: nsCacheAccessMode = 1;", fd.data)
+        self.assertIn("pub const NO_EXPIRATION_TIME: u32 = 4294967295;", fd.data)
+        self.assertNotIn("nsICacheVTable", fd.data)
+        self.assertNotIn("RefCounted", fd.data)
+
+        fd = FdMock()
+        rust_macros.print_rust_macros_bindings(i, fd, "f")
+        self.assertNotIn("nsICache", fd.data)
+
+        typelib = {t["name"]: t for t in jsonxpt.build_typelib(i)}["nsICache"]
+        self.assertIsNone(typelib["parent"])
+        self.assertEqual(typelib["methods"], [])
+        self.assertEqual(
+            [(c["name"], c["type"]["tag"], c["value"]) for c in typelib["consts"]],
+            [("ACCESS_READ", "TD_INT32", 1), ("NO_EXPIRATION_TIME", "TD_UINT32", 4294967295)],
+        )
+
     def testBuiltinClassParent(self):
         i = self.p.parse(
             """
@@ -263,6 +326,37 @@ attribute long bar;
         )
         i.resolve([], self.p, {})
         self.assertEqual(i.namemap["foo"].namemap["m"].kind, "method")
+
+    def testDOMStringConversions52(self):
+        # Firefox 52's [Null(...)] and [Undefined(...)] are accepted and
+        # validated on attributes and parameters.
+        i = self.p.parse(
+            """
+        [scriptable, uuid(aaa)] interface nsISupports {};
+        [ref, astring] native DOMString(ignored);
+        [uuid(abc)] interface foo : nsISupports {
+          [Null(Stringify)] attribute DOMString a;
+          [Undefined(Empty)] attribute DOMString b;
+          boolean m([Null(Stringify)] in DOMString s,
+                    [Undefined(Null)] in DOMString t);
+        };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+        self.assertEqual(i.namemap["foo"].namemap["m"].kind, "method")
+        for member in (
+            "[Null(Bogus)] attribute DOMString a;",
+            "void m([Undefined(Stringify)] in DOMString s);",
+        ):
+            with self.assertRaises(xpidl.IDLError):
+                self.p.parse(
+                    """
+                [uuid(abc)] interface foo : nsISupports { %s };
+                """
+                    % member,
+                    filename="f",
+                )
 
     def testScriptableNotXPCOM(self):
         # notxpcom/nostdcall members are allowed without builtinclass (Firefox

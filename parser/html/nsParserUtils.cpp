@@ -31,12 +31,30 @@
 
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(nsParserUtils, nsIParserUtils, nsIParserUtils153)
+NS_IMPL_ISUPPORTS(nsParserUtils, nsIScriptableUnescapeHTML, nsIParserUtils,
+                  nsIParserUtils153)
 
 NS_IMETHODIMP
 nsParserUtils::ConvertToPlainText(const nsAString& aFromStr, uint32_t aFlags,
                                   uint32_t aWrapCol, nsAString& aToStr) {
   return nsContentUtils::ConvertToPlainText(aFromStr, aToStr, aFlags, aWrapCol);
+}
+
+NS_IMETHODIMP
+nsParserUtils::Unescape(const nsAString& aFromStr, nsAString& aToStr) {
+  return nsContentUtils::ConvertToPlainText(
+      aFromStr, aToStr,
+      nsIDocumentEncoder::OutputSelectionOnly |
+          nsIDocumentEncoder::OutputAbsoluteLinks,
+      0);
+}
+
+NS_IMETHODIMP
+nsParserUtils::ParseFragment(const nsAString& aFragment, bool aIsXML,
+                             nsIURI* aBaseURI, nsIDOMElement* aContextElement,
+                             nsIDOMDocumentFragment** aReturn) {
+  return ParseFragment(aFragment, 0, aIsXML, aBaseURI, aContextElement,
+                       aReturn);
 }
 
 template <typename Callable>

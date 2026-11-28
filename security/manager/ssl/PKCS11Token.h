@@ -7,6 +7,7 @@
 #define PKCS11Token_h
 
 #include "nsCOMPtr.h"
+#include "nsIPK11Token.h"
 #include "nsIPKCS11Token.h"
 #include "nsISupports.h"
 #include "nsNSSHelper.h"
@@ -14,10 +15,27 @@
 #include "pk11func.h"
 #include "ScopedNSSTypes.h"
 
-class PKCS11Token : public nsIPKCS11Token {
+class PKCS11Token : public nsIPKCS11Token, public nsIPK11Token {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIPKCS11TOKEN
+
+  NS_IMETHOD GetTokenLabel(nsACString& aTokenLabel) override;
+  NS_IMETHOD IsLoggedIn(bool* _retval) override;
+  NS_IMETHOD Login(bool force) override;
+  NS_IMETHOD LogoutSimple() override;
+  NS_IMETHOD LogoutAndDropAuthenticatedResources() override;
+  NS_IMETHOD GetMinimumPasswordLength(int32_t* aMinimumPasswordLength) override;
+  NS_IMETHOD GetNeedsUserInit(bool* aNeedsUserInit) override;
+  NS_IMETHOD CheckPassword(const nsACString& password, bool* _retval) override;
+  NS_IMETHOD InitPassword(const nsACString& initialPassword) override;
+  NS_IMETHOD GetAskPasswordTimes(int32_t* _retval) override;
+  NS_IMETHOD GetAskPasswordTimeout(int32_t* _retval) override;
+  NS_IMETHOD SetAskPasswordDefaults(const int32_t askTimes,
+                                    const int32_t timeout) override;
+  NS_IMETHOD IsHardwareToken(bool* _retval) override;
+  NS_IMETHOD NeedsLogin(bool* _retval) override;
+  NS_IMETHOD IsFriendly(bool* _retval) override;
 
   explicit PKCS11Token(PK11SlotInfo* slot);
 
@@ -31,6 +49,7 @@ class PKCS11Token : public nsIPKCS11Token {
   nsresult refreshTokenInfo();
 
   nsCString mTokenName;
+  nsCString mTokenLabel;
   nsCString mTokenManufacturerID;
   nsCString mTokenHWVersion;
   nsCString mTokenFWVersion;

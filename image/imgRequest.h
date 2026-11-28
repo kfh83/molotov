@@ -111,6 +111,9 @@ class imgRequest final : public nsIStreamListener,
   // point during loading. This does not consider the final URI.
   bool HadInsecureRedirect() const;
 
+  bool HasTransferredData() const;
+  nsresult GetSecurityInfo(nsISupports** aSecurityInfoOut);
+
   // The CORS mode for which we loaded this image.
   mozilla::CORSMode GetCORSMode() const { return mCORSMode; }
 
@@ -250,6 +253,7 @@ class imgRequest final : public nsIStreamListener,
   // The principal of this image.
   nsCOMPtr<nsIPrincipal> mPrincipal;
   nsCOMPtr<nsIProperties> mProperties;
+  nsCOMPtr<nsISupports> mSecurityInfo;
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsIInterfaceRequestor> mPrevChannelSink;
 
@@ -309,6 +313,7 @@ class imgRequest final : public nsIStreamListener,
   bool mDecodeRequested : 1 MOZ_GUARDED_BY(mMutex);
   bool mNewPartPending : 1 MOZ_GUARDED_BY(mMutex);
   bool mHadInsecureRedirect : 1 MOZ_GUARDED_BY(mMutex);
+  bool mGotData : 1 MOZ_GUARDED_BY(mMutex);
   // The ID of the inner window origin, used for error reporting.
   uint64_t mInnerWindowId MOZ_GUARDED_BY(mMutex);
 };

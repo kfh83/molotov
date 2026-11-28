@@ -6,7 +6,7 @@
 #define mozilla_net_CookieService_h
 
 #include "nsICookieService.h"
-#include "nsICookieManager.h"
+#include "nsICookieManager2.h"
 #include "nsIObserver.h"
 #include "nsWeakReference.h"
 
@@ -42,7 +42,7 @@ class CookieStorage;
 
 class CookieService final : public nsICookieService,
                             public nsICookieService153,
-                            public nsICookieManager,
+                            public nsICookieManager2,
                             public nsICookieManager153,
                             public nsIObserver,
                             public nsSupportsWeakReference,
@@ -70,6 +70,36 @@ class CookieService final : public nsICookieService,
                OriginAttributes* aOriginAttributes) override;
   NS_IMETHOD UsePrivateMode(bool aIsPrivate,
                             nsIPrivateModeCallback* aCallback) override;
+
+  // nsICookieManager2 (52); removeCookiesWithOriginAttributes is shared with
+  // nsICookieManager153.
+  NS_IMETHOD Add(const nsACString& aHost, const nsACString& aPath,
+                 const nsACString& aName, const nsACString& aValue,
+                 bool aIsSecure, bool aIsHttpOnly, bool aIsSession,
+                 int64_t aExpiry, JS::Handle<JS::Value> aOriginAttributes,
+                 JSContext* aCx, uint8_t aArgc) override;
+  NS_IMETHOD_(nsresult)
+  AddNative(const nsACString& aHost, const nsACString& aPath,
+            const nsACString& aName, const nsACString& aValue, bool aIsSecure,
+            bool aIsHttpOnly, bool aIsSession, int64_t aExpiry,
+            OriginAttributes* aOriginAttributes) override;
+  NS_IMETHOD CookieExists(nsICookie2* aCookie,
+                          JS::Handle<JS::Value> aOriginAttributes,
+                          JSContext* aCx, uint8_t aArgc,
+                          bool* aFoundCookie) override;
+  NS_IMETHOD_(nsresult)
+  CookieExistsNative(nsICookie2* aCookie, OriginAttributes* aOriginAttributes,
+                     bool* aFoundCookie) override;
+  NS_IMETHOD CountCookiesFromHost(const nsACString& aHost,
+                                  uint32_t* aCountFromHost) override;
+  NS_IMETHOD GetCookiesFromHost(const nsACString& aHost,
+                                JS::Handle<JS::Value> aOriginAttributes,
+                                JSContext* aCx, uint8_t aArgc,
+                                nsISimpleEnumerator** aEnumerator) override;
+  NS_IMETHOD ImportCookies(nsIFile* aCookieFile) override;
+  NS_IMETHOD GetCookiesWithOriginAttributes(
+      const nsAString& aPattern, const nsACString& aHost,
+      nsISimpleEnumerator** aEnumerator) override;
 
   static already_AddRefed<CookieService> GetSingleton();
 

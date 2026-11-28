@@ -7,7 +7,6 @@ with Files("**"):
 
 EXPORTS += [
     "nsIScriptElement.h",
-    "nsIScriptLoaderObserver.h",
 ]
 
 EXPORTS.mozilla.dom += [

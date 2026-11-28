@@ -7,6 +7,7 @@ TEST_DIRS += ["tests"]
 XPIDL_SOURCES += [
     "nsIScriptableUConv.idl",
     "nsITextToSubURI.idl",
+    "nsIUTF8ConverterService.idl",
 ]
 
 XPIDL_MODULE = "uconv"
@@ -21,6 +22,7 @@ UNIFIED_SOURCES += [
     "nsConverterOutputStream.cpp",
     "nsScriptableUConv.cpp",
     "nsTextToSubURI.cpp",
+    "nsUTF8ConverterService.cpp",
 ]
 
 XPCOM_MANIFESTS += [

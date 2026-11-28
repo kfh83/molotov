@@ -5,6 +5,8 @@
 #ifndef nsFileStreams_h_
 #define nsFileStreams_h_
 
+#include <algorithm>
+
 #include "mozilla/UniquePtr.h"
 #include "nsIFileStreams.h"
 #include "nsIFile.h"
@@ -194,6 +196,40 @@ class nsFileInputStream : public nsFileStreamBase,
 
 ////////////////////////////////////////////////////////////////////////////////
 
+class nsPartialFileInputStream : public nsFileInputStream,
+                                 public nsIPartialFileInputStream {
+ public:
+  using nsFileInputStream::Init;
+  NS_DECL_ISUPPORTS_INHERITED
+  NS_DECL_NSIPARTIALFILEINPUTSTREAM
+
+  nsPartialFileInputStream() = default;
+
+  NS_IMETHOD Tell(int64_t* aResult) override;
+  NS_IMETHOD Available(uint64_t* aResult) override;
+  NS_IMETHOD Read(char* aBuf, uint32_t aCount, uint32_t* aResult) override;
+  NS_IMETHOD Seek(int32_t aWhence, int64_t aOffset) override;
+
+  static nsresult Create(REFNSIID aIID, void** aResult);
+
+ protected:
+  ~nsPartialFileInputStream() = default;
+
+  inline nsresult DoPendingSeek();
+
+ private:
+  uint64_t TruncateSize(uint64_t aSize) {
+    return std::min<uint64_t>(mLength - mPosition, aSize);
+  }
+
+  uint64_t mStart{0};
+  uint64_t mLength{0};
+  uint64_t mPosition{0};
+  bool mDeferredSeek{false};
+};
+
+////////////////////////////////////////////////////////////////////////////////
+
 class nsFileOutputStream : public nsFileStreamBase,
                            public nsIFileOutputStream,
                            public nsIOutputStream153 {
@@ -258,6 +294,7 @@ class nsSafeFileOutputStream : public nsAtomicFileOutputStream {
 
 class nsFileRandomAccessStream : public nsFileStreamBase,
                                  public nsIFileRandomAccessStream,
+                                 public nsIFileStream,
                                  public nsIInputStream,
                                  public nsIInputStream153,
                                  public nsIOutputStream,

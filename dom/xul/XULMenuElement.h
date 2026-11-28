@@ -18,6 +18,8 @@ class XULMenuElement final : public XULButtonElement {
   explicit XULMenuElement(already_AddRefed<mozilla::dom::NodeInfo> aNodeInfo)
       : XULButtonElement(std::move(aNodeInfo)) {}
 
+  NS_DECL_ISUPPORTS_INHERITED
+
   MOZ_CAN_RUN_SCRIPT void SetActiveMenuChild(Element*);
   Element* GetActiveMenuChild();
 

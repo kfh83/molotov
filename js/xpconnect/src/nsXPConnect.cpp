@@ -881,8 +881,8 @@ already_AddRefed<nsISupports> xpc::ReflectorToISupportsDynamic(
                                /* stopAtWindowProxy = */ false));
 }
 
-nsresult nsIXPConnect::CreateSandbox(JSContext* cx, nsIPrincipal* principal,
-                                     JSObject** _retval) {
+nsresult xpc::CreateSandbox(JSContext* cx, nsIPrincipal* principal,
+                            JSObject** _retval) {
   *_retval = nullptr;
 
   RootedValue rval(cx);
@@ -898,10 +898,20 @@ nsresult nsIXPConnect::CreateSandbox(JSContext* cx, nsIPrincipal* principal,
   return rv;
 }
 
-nsresult nsIXPConnect::EvalInSandboxObject(const nsAString& source,
-                                           const char* filename, JSContext* cx,
-                                           JSObject* sandboxArg,
-                                           MutableHandleValue rval) {
+NS_IMETHODIMP
+nsXPConnect::CreateSandbox(JSContext* cx, nsIPrincipal52* principal,
+                           JSObject** _retval) {
+  nsCOMPtr<nsIPrincipal> principal153 = do_QueryInterface(principal);
+  if (principal && !principal153) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return xpc::CreateSandbox(cx, principal153, _retval);
+}
+
+NS_IMETHODIMP
+nsXPConnect::EvalInSandboxObject(const nsAString& source, const char* filename,
+                                 JSContext* cx, JSObject* sandboxArg,
+                                 int32_t version, MutableHandleValue rval) {
   if (!sandboxArg) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -917,7 +927,8 @@ nsresult nsIXPConnect::EvalInSandboxObject(const nsAString& source,
                        /* enforceFilenameRestrictions */ true, rval);
 }
 
-nsresult nsIXPConnect::DebugDump(int16_t depth) {
+NS_IMETHODIMP
+nsXPConnect::DebugDump(int16_t depth) {
 #ifdef DEBUG
   auto* self = static_cast<nsXPConnect*>(this);
 
@@ -933,7 +944,8 @@ nsresult nsIXPConnect::DebugDump(int16_t depth) {
   return NS_OK;
 }
 
-nsresult nsIXPConnect::DebugDumpObject(nsISupports* aCOMObj, int16_t depth) {
+NS_IMETHODIMP
+nsXPConnect::DebugDumpObject(nsISupports* aCOMObj, int16_t depth) {
 #ifdef DEBUG
   if (!depth) {
     return NS_OK;

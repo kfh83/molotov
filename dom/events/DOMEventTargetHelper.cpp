@@ -13,7 +13,7 @@
 #include "mozilla/dom/Event.h"
 #include "nsContentUtils.h"
 #include "nsGlobalWindowInner.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 
 namespace mozilla {
 

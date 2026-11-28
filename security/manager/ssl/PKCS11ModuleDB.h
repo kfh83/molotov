@@ -6,6 +6,7 @@
 #define PKCS11ModuleDB_h
 
 #include "mozilla/MozPromise.h"
+#include "nsICryptoFIPSInfo.h"
 #include "nsIPKCS11Module.h"
 #include "nsIPKCS11ModuleDB.h"
 #include "nsTLiteralString.h"
@@ -20,13 +21,16 @@ namespace psm {
 #define NS_PKCS11MODULEDB_CID \
   {0xff9fbcd7, 0x9517, 0x4334, {0xb9, 0x7a, 0xce, 0xed, 0x78, 0x90, 0x99, 0x74}}
 
-class PKCS11ModuleDB : public nsIPKCS11ModuleDB, public nsIPKCS11ModuleDB153 {
+class PKCS11ModuleDB : public nsIPKCS11ModuleDB,
+                       public nsIPKCS11ModuleDB153,
+                       public nsICryptoFIPSInfo {
  public:
   PKCS11ModuleDB();
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIPKCS11MODULEDB
   NS_DECL_NSIPKCS11MODULEDB153
+  NS_DECL_NSICRYPTOFIPSINFO
 
   static already_AddRefed<PKCS11ModuleDB> GetSingleton();
 

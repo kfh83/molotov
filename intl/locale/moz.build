@@ -22,6 +22,10 @@ elif toolkit == "android":
 XPIDL_SOURCES += [
     "mozILocaleService.idl",
     "mozIOSPreferences.idl",
+    "nsICollation.idl",
+    "nsILocale.idl",
+    "nsILocaleService.idl",
+    "nsIScriptableDateFormat.idl",
 ]
 
 XPIDL_MODULE = "locale"
@@ -47,9 +51,16 @@ UNIFIED_SOURCES += [
     "EncodingToLang.cpp",
     "LocaleService.cpp",
     "nsLanguageAtomService.cpp",
+    "nsLocale.cpp",
+    "nsLocaleService.cpp",
+    "nsScriptableDateFormat.cpp",
     "nsUConvPropertySearch.cpp",
     "OSPreferences.cpp",
     "Quotes.cpp",
+]
+
+SOURCES += [
+    "nsCollation.cpp",
 ]
 
 EXTRA_JS_MODULES += [

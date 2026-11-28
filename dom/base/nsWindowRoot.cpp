@@ -28,7 +28,7 @@
 #include "nsIContent.h"
 #include "nsIController.h"
 #include "nsIControllers.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 #include "nsPIDOMWindow.h"
 #include "nsPresContext.h"
 #include "nsQueryActor.h"

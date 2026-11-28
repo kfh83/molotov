@@ -203,6 +203,18 @@ interface nsIWindowMediator: nsISupports
   void removeListener(in nsIWindowMediatorListener aListener);
 };
 
+// XXXcatalinb: This should be merged to nsIWindowMediator. Using this
+// to avoid UUID change in aurora.
+[scriptable, uuid(b9ed4063-39a2-4302-8e5c-7287eef021fe)]
+interface nsIWindowMediator_44 : nsIWindowMediator
+{
+  /**
+   * Same as getMostRecentWindow, but ignores private browsing
+   * windows.
+   */
+  mozIDOMWindowProxy getMostRecentNonPBWindow(in wstring aWindowType);
+};
+
 /** The later (Firefox 153) declaration of nsIWindowMediator. */
 [scriptable, uuid(36b31243-cc0f-47d6-9508-81ee62f0de2f)]
 interface nsIWindowMediator153: nsISupports

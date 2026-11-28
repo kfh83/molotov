@@ -5,6 +5,12 @@
 with Files("**"):
     BUG_COMPONENT = ("Core", "DOM: Networking")
 
+XPIDL_SOURCES += [
+    "nsIXMLHttpRequest.idl",
+]
+
+XPIDL_MODULE = "dom_xhr"
+
 EXPORTS.mozilla.dom += [
     "XMLHttpRequest.h",
     "XMLHttpRequestEventTarget.h",

@@ -6,6 +6,7 @@
 #define nsSecureBrowserUIImpl_h
 
 #include "nsCOMPtr.h"
+#include "nsISSLStatusProvider.h"
 #include "nsISecureBrowserUI.h"
 #include "nsITransportSecurityInfo.h"
 #include "nsIWebProgressListener.h"
@@ -27,6 +28,7 @@ class CanonicalBrowsingContext;
 
 class nsSecureBrowserUI : public nsISecureBrowserUI,
                           public nsISecureBrowserUI153,
+                          public nsISSLStatusProvider,
                           public nsSupportsWeakReference {
  public:
   explicit nsSecureBrowserUI(
@@ -39,6 +41,7 @@ class nsSecureBrowserUI : public nsISecureBrowserUI,
   // nsISecureBrowserUI (52); GetState is declared above.
   NS_IMETHOD Init(mozIDOMWindowProxy* aWindow) override;
   NS_IMETHOD SetDocShell(nsIDocShell* aDocShell) override;
+  NS_DECL_NSISSLSTATUSPROVIDER
 
   void RecomputeSecurityFlags();
 

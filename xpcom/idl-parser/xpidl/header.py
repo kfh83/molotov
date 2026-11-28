@@ -327,7 +327,10 @@ def print_header(idl, fd, filename, relpath):
             write_webidl(p, fd)
             continue
         if p.kind == "forward":
-            fd.write(forward_decl.format(name=xpidl.cxxName(p.name)))
+            # Firefox 52 IDL forward-declares its string classes, which are
+            # aliases now.
+            if p.name not in ("nsAString", "nsACString"):
+                fd.write(forward_decl.format(name=xpidl.cxxName(p.name)))
             continue
         if p.kind == "interface":
             write_interface(p, fd)

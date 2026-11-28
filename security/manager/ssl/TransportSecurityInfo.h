@@ -11,10 +11,13 @@
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/Components.h"
 #include "mozilla/Maybe.h"
+#include "mozilla/Mutex.h"
 #include "mozilla/RefPtr.h"
 #include "mozilla/ipc/TransportSecurityInfoUtils.h"
 #include "mozpkix/pkixtypes.h"
 #include "nsIObjectInputStream.h"
+#include "nsISSLStatus.h"
+#include "nsISSLStatusProvider.h"
 #include "nsITransportSecurityInfo.h"
 #include "nsIX509Cert.h"
 #include "nsString.h"
@@ -28,7 +31,8 @@ namespace psm {
 // instantiated directly, but rather accessed via
 // nsITLSSocketControl.securityInfo.
 class TransportSecurityInfo : public nsITransportSecurityInfo52,
-                              public nsITransportSecurityInfo {
+                              public nsITransportSecurityInfo,
+                              public nsISSLStatusProvider {
  public:
   TransportSecurityInfo(
       uint32_t aSecurityState, PRErrorCode aErrorCode,
@@ -46,6 +50,7 @@ class TransportSecurityInfo : public nsITransportSecurityInfo52,
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORTSECURITYINFO
+  NS_DECL_NSISSLSTATUSPROVIDER
   NS_IMETHOD GetErrorMessage(char16_t** aErrorMessage) override;
   NS_IMETHOD GetFailedCertChain(nsIX509CertList** aFailedCertChain) override;
 
@@ -83,6 +88,9 @@ class TransportSecurityInfo : public nsITransportSecurityInfo52,
   const bool mResumed;
   const bool mIsBuiltCertChainRootBuiltInRoot;
   const nsCString mPeerId;
+
+  mozilla::Mutex mSSLStatusLock{"TransportSecurityInfo::mSSLStatusLock"};
+  nsCOMPtr<nsISSLStatus> mSSLStatus MOZ_GUARDED_BY(mSSLStatusLock);
 
   static nsresult ReadOldOverridableErrorBits(
       nsIObjectInputStream* aStream,

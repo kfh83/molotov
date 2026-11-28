@@ -6,6 +6,7 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "DOM: Core & HTML")
 
 XPIDL_SOURCES += [
+    "nsIWebContentHandlerRegistrar.idl",
     "nsIWebProtocolHandlerRegistrar.idl",
 ]
 

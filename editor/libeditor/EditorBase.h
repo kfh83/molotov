@@ -30,6 +30,9 @@
 #include "nsIClipboard.h"            // for nsIClipboard::ClipboardType
 #include "nsIContentInlines.h"       // for nsINode::IsEditable()
 #include "nsIEditor.h"               // for nsIEditor, etc.
+#include "nsIEditorIMESupport.h"
+#include "nsIEditorObserver.h"
+#include "nsIPlaintextEditor.h"
 #include "nsISelectionController.h"  // for nsISelectionController constants
 #include "nsISelectionListener.h"    // for nsISelectionListener
 #include "nsISupportsImpl.h"         // for EditorBase::Release, etc.
@@ -97,6 +100,8 @@ struct IMEState;
  */
 class EditorBase : public nsIEditor,
                    public nsIEditor52,
+                   public nsIEditorIMESupport,
+                   public nsIPlaintextEditor,
                    public nsISelectionListener153,
                    public nsSupportsWeakReference {
  public:
@@ -137,6 +142,32 @@ class EditorBase : public nsIEditor,
   using nsIEditor::eToEndOfLine;
   using nsIEditor::eStrip;
   using nsIEditor::eNoStrip;
+  using nsIEditor::eEditorPlaintextMask;
+  using nsIEditor::eEditorSingleLineMask;
+  using nsIEditor::eEditorPasswordMask;
+  using nsIEditor::eEditorReadonlyMask;
+  using nsIEditor::eEditorMailMask;
+  using nsIEditor::eEditorEnableWrapHackMask;
+  using nsIEditor::eEditorAllowInteraction;
+  using nsIEditor::eEditorRightToLeft;
+  using nsIEditor::eEditorLeftToRight;
+  using nsIEditor::eEditorSkipSpellCheck;
+  using nsIEditor::eNewlinesPasteIntact;
+  using nsIEditor::eNewlinesPasteToFirst;
+  using nsIEditor::eNewlinesReplaceWithSpaces;
+  using nsIEditor::eNewlinesStrip;
+  using nsIEditor::eNewlinesReplaceWithCommas;
+  using nsIEditor::eNewlinesStripSurroundingWhitespace;
+
+  // 52 nsIEditorIMESupport and nsIPlaintextEditor members whose C++
+  // signature differs from the 153 nsIEditor ones (EditorBase52.cpp).
+  NS_IMETHOD GetPreferredIMEState(widget::IMEState* aState) override;
+  NS_IMETHOD GetTextLength(int32_t* aTextLength) override;
+  NS_IMETHOD GetMaxTextLength(int32_t* aMaxTextLength) override;
+  NS_IMETHOD SetMaxTextLength(int32_t aMaxTextLength) override;
+  NS_IMETHOD GetWrapWidth(int32_t* aWrapWidth) override;
+  NS_IMETHOD SetWrapWidth(int32_t aWrapWidth) override;
+  NS_IMETHOD SetWrapColumn(int32_t aWrapColumn) override;
 
   // 52 nsIEditor (C++ nsIEditor52) members whose C++ signature differs from
   // the 153 one, adapted in EditorBase52.cpp.  PostCreate() is implemented by
@@ -3202,6 +3233,8 @@ class EditorBase : public nsIEditor,
   // 52 document state listeners (nsIDocumentStateListener), notified next to
   // mDocStateListeners, including NotifyDocumentCreated().
   AutoTArray<OwningNonNull<nsIDocumentStateListener>, 0> mDocStateListeners52;
+  // 52 nsIEditorObserver observers.
+  AutoTArray<OwningNonNull<nsIEditorObserver>, 0> mEditorObservers52;
 
   // Number of modifications (for undo/redo stack).
   uint32_t mModCount;

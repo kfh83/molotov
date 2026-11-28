@@ -14,6 +14,7 @@
 #include "nsCOMPtr.h"
 #include "nsFrameLoader.h"
 #include "nsIBrowser.h"
+#include "nsIBrowserBoxObject.h"
 #include "nsIContent.h"
 #include "nsIOpenWindowInfo.h"
 
@@ -33,8 +34,16 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN_INHERITED(XULFrameElement, nsXULElement)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mOpenWindowInfo)
 NS_IMPL_CYCLE_COLLECTION_UNLINK_END
 
-NS_IMPL_ISUPPORTS_CYCLE_COLLECTION_INHERITED(XULFrameElement, nsXULElement,
-                                             nsFrameLoaderOwner)
+NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(XULFrameElement)
+  NS_INTERFACE_MAP_ENTRY(nsFrameLoaderOwner)
+  if (aIID.Equals(NS_GET_IID(nsIContainerBoxObject)) ||
+      (aIID.Equals(NS_GET_IID(nsIBrowserBoxObject)) &&
+       IsXULElement(nsGkAtoms::browser)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+  else
+NS_INTERFACE_MAP_END_INHERITING(nsXULElement)
+NS_IMPL_ADDREF_INHERITED(XULFrameElement, nsXULElement)
+NS_IMPL_RELEASE_INHERITED(XULFrameElement, nsXULElement)
 
 JSObject* XULFrameElement::WrapNode(JSContext* aCx,
                                     JS::Handle<JSObject*> aGivenProto) {

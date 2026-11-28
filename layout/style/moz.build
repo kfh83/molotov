@@ -40,6 +40,7 @@ DIRS += ["typedom"]
 TEST_DIRS += ["test"]
 
 XPIDL_SOURCES += [
+    "nsICSSUnprefixingService.idl",
     "nsIPreloadedStyleSheet.idl",
     "nsIStyleSheetService.idl",
 ]
@@ -86,6 +87,7 @@ EXPORTS.mozilla += [
     "CachedInheritingStyles.h",
     "ComputedStyle.h",
     "ComputedStyleInlines.h",
+    "CSSOM52.h",
     "CSSEnabledState.h",
     "CSSPropertyId.h",
     "CSSPropFlags.h",
@@ -196,6 +198,7 @@ UNIFIED_SOURCES += [
     "CounterStyleManager.cpp",
     "CSS.cpp",
     "CSSAppearanceBaseRule.cpp",
+    "CSSOM52.cpp",
     "CSSContainerRule.cpp",
     "CSSCounterStyleRule.cpp",
     "CSSCustomMediaRule.cpp",

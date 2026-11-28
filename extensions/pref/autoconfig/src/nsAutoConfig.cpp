@@ -21,6 +21,7 @@
 #include "nsCRT.h"
 #include "nsNetCID.h"
 #include "nsNetUtil.h"
+#include "nsReadableUtils.h"
 #include "mozilla/net/StreamListenerAdapters.h"
 #include "nspr.h"
 #include <algorithm>
@@ -36,7 +37,8 @@ mozilla::LazyLogModule MCD("MCD");
 
 // nsISupports Implementation
 
-NS_IMPL_ISUPPORTS(nsAutoConfig, nsITimerCallback, nsIStreamListener,
+NS_IMPL_ISUPPORTS(nsAutoConfig, nsIAutoConfig, nsITimerCallback,
+                  nsIStreamListener,
                   nsIStreamListener153, nsIObserver, nsIRequestObserver,
                   nsIRequestObserver153, nsISupportsWeakReference,
                   nsINamed)
@@ -61,8 +63,23 @@ nsresult nsAutoConfig::Init() {
 
 nsAutoConfig::~nsAutoConfig() = default;
 
-void nsAutoConfig::SetConfigURL(const char* aConfigURL) {
+NS_IMETHODIMP nsAutoConfig::GetConfigURL(char** aConfigURL) {
+  if (!aConfigURL) return NS_ERROR_NULL_POINTER;
+
+  if (mConfigURL.IsEmpty()) {
+    *aConfigURL = nullptr;
+    return NS_OK;
+  }
+
+  *aConfigURL = ToNewCString(mConfigURL);
+  if (!*aConfigURL) return NS_ERROR_OUT_OF_MEMORY;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsAutoConfig::SetConfigURL(const char* aConfigURL) {
+  if (!aConfigURL) return NS_ERROR_NULL_POINTER;
   mConfigURL.Assign(aConfigURL);
+  return NS_OK;
 }
 
 NS_IMETHODIMP

@@ -5,6 +5,7 @@
 #ifndef mozilla_storage_mozStorageAsyncStatementParams_h_
 #define mozilla_storage_mozStorageAsyncStatementParams_h_
 
+#include "mozIStorageStatementParams.h"
 #include "nsPIDOMWindow.h"
 #include "nsWrapperCache.h"
 
@@ -15,7 +16,8 @@ namespace storage {
 
 class AsyncStatement;
 
-class AsyncStatementParams final : public nsISupports, public nsWrapperCache {
+class AsyncStatementParams final : public mozIStorageStatementParams,
+                                   public nsWrapperCache {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_WRAPPERCACHE_CLASS(AsyncStatementParams)

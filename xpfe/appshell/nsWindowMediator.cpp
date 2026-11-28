@@ -430,7 +430,8 @@ nsWindowMediator::UpdateWindowTimeStamp(nsIAppWindow* inWindow) {
 
 NS_IMPL_CLASSINFO(nsWindowMediator, nullptr, nsIClassInfo::SINGLETON,
                   NS_WINDOWMEDIATOR_CID)
-NS_IMPL_ISUPPORTS_CI(nsWindowMediator, nsIWindowMediator52, nsIWindowMediator,
+NS_IMPL_ISUPPORTS_CI(nsWindowMediator, nsIWindowMediator_44,
+                     nsIWindowMediator52, nsIWindowMediator,
                      nsIObserver, nsISupportsWeakReference)
 
 NS_IMETHODIMP

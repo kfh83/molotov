@@ -14,6 +14,8 @@ XPIDL_SOURCES += [
     "nsIContentDispatchChooser.idl",
     "nsIExternalHelperAppService.idl",
     "nsIExternalProtocolService.idl",
+    "nsIExternalSharingAppService.idl",
+    "nsIExternalURLHandlerService.idl",
     "nsIHandlerService.idl",
     "nsIHelperAppLauncherDialog.idl",
     "nsISharingHandlerApp.idl",

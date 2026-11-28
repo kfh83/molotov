@@ -21,6 +21,10 @@ namespace a11y {
 uint32_t ToRole52(uint32_t aRole);
 uint32_t ToEventType52(uint32_t aEventType);
 
+// 153 has no virtual cursor event; the restored 52 one carries this type, past
+// 153's last event type, through the 153 interface.
+const uint32_t kEventVirtualCursorChanged153 = 0x002b;
+
 void GetStringRole52(uint32_t aRole52, nsAString& aString);
 void GetStringEventType52(uint32_t aEventType52, nsAString& aString);
 

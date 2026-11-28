@@ -10,6 +10,7 @@
 #include "mozilla/DeclarationBlock.h"
 #include "mozilla/ProfilerLabels.h"
 #include "mozilla/StyleSheetInlines.h"
+#include "mozilla/CSSOM52.h"
 #include "mozilla/Try.h"
 #include "mozilla/css/Rule.h"
 #include "mozilla/dom/BindingUtils.h"
@@ -27,7 +28,11 @@ JSObject* nsDOMCSSDeclaration::WrapObject(JSContext* aCx,
   return CSSStyleProperties_Binding::Wrap(aCx, this, aGivenProto);
 }
 
-NS_IMPL_QUERY_INTERFACE(nsDOMCSSDeclaration, nsICSSDeclaration)
+NS_INTERFACE_MAP_BEGIN(nsDOMCSSDeclaration)
+  NS_INTERFACE_MAP_ENTRY(nsICSSDeclaration)
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY_CSSOM52
+NS_INTERFACE_MAP_END
 
 void nsDOMCSSDeclaration::GetPropertyValue(const NonCustomCSSPropertyId aPropId,
                                            nsACString& aValue) {

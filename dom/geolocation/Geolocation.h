@@ -125,6 +125,7 @@ class Geolocation final : public nsIGeolocationUpdate,
                           public nsWrapperCache,
                           public SupportsWeakPtr {
   friend class ::nsGeolocationService;
+  friend class Geolocation52;
 
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL

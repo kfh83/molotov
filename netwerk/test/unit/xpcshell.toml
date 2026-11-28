@@ -1393,6 +1393,8 @@ skip-if = [
   "os == 'win' && os_version == '11.26200' && arch == 'x86_64'", # Bug 732363: test fails on windows for unknown reasons.
 ]
 
+["test_netwerk_removed_interfaces_52.js"]
+
 ["test_network_connectivity_service.js"]
 
 ["test_networking_over_socket_process.js"]

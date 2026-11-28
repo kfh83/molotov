@@ -41,6 +41,8 @@
 
 #include "nsEmbedCID.h"
 #include "nsIWebBrowser.h"
+#include "nsIWebBrowserChrome2.h"
+#include "nsIEmbeddingSiteWindow.h"
 #include "nsIDocShell.h"
 
 #include "nsWebBrowser.h"
@@ -181,7 +183,8 @@ nsAppShellService::CreateTopLevelWindow(nsIAppWindow* aParent, nsIURI* aUrl,
  * by nsAppShellService::CreateWindowlessBrowser
  */
 class WebBrowserChrome2Stub final : public nsIWebBrowserChrome,
-                                    public nsIWebBrowserChrome52,
+                                    public nsIWebBrowserChrome2,
+                                    public nsIEmbeddingSiteWindow,
                                     public nsIInterfaceRequestor,
                                     public nsSupportsWeakReference {
  protected:
@@ -199,6 +202,18 @@ class WebBrowserChrome2Stub final : public nsIWebBrowserChrome,
   NS_IMETHOD DestroyBrowserWindow() override;
   NS_IMETHOD SizeBrowserTo(int32_t aCX, int32_t aCY) override;
   NS_IMETHOD ExitModalEventLoop(nsresult aStatus) override;
+  NS_DECL_NSIWEBBROWSERCHROME2
+  // nsIEmbeddingSiteWindow; blur() is shared with nsIWebBrowserChrome.
+  NS_IMETHOD SetDimensions(uint32_t aFlags, int32_t aX, int32_t aY,
+                           int32_t aCX, int32_t aCY) override;
+  NS_IMETHOD GetDimensions(uint32_t aFlags, int32_t* aX, int32_t* aY,
+                           int32_t* aCX, int32_t* aCY) override;
+  NS_IMETHOD SetFocus() override;
+  NS_IMETHOD GetVisibility(bool* aVisibility) override;
+  NS_IMETHOD SetVisibility(bool aVisibility) override;
+  NS_IMETHOD GetTitle(char16_t** aTitle) override;
+  NS_IMETHOD SetTitle(const char16_t* aTitle) override;
+  NS_IMETHOD GetSiteWindow(void** aSiteWindow) override;
   NS_DECL_NSIINTERFACEREQUESTOR
 };
 
@@ -206,6 +221,8 @@ NS_INTERFACE_MAP_BEGIN(WebBrowserChrome2Stub)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebBrowserChrome)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome52)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome2)
+  NS_INTERFACE_MAP_ENTRY(nsIEmbeddingSiteWindow)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
@@ -318,6 +335,53 @@ NS_IMETHODIMP
 WebBrowserChrome2Stub::ExitModalEventLoop(nsresult aStatus) {
   MOZ_ASSERT_UNREACHABLE(
       "WebBrowserChrome2Stub::ExitModalEventLoop is not supported");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SetStatusWithContext(uint32_t aStatusType,
+                                            const nsAString& aStatusText,
+                                            nsISupports* aStatusContext) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::GetDimensions(uint32_t aFlags, int32_t* aX,
+                                     int32_t* aY, int32_t* aCX, int32_t* aCY) {
+  return GetDimensions(DimensionKind::Outer, aX, aY, aCX, aCY);
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SetDimensions(uint32_t aFlags, int32_t aX, int32_t aY,
+                                     int32_t aCX, int32_t aCY) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SetFocus() { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::GetVisibility(bool* aVisibility) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SetVisibility(bool aVisibility) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::GetTitle(char16_t** aTitle) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SetTitle(const char16_t* aTitle) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::GetSiteWindow(void** aSiteWindow) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

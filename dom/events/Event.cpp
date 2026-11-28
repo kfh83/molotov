@@ -41,12 +41,7 @@
 #include "nsGlobalWindowInner.h"
 #include "nsIContent.h"
 #include "nsIContentInlines.h"
-#include "nsIDOMDragEvent.h"
-#include "nsIDOMEvent.h"
-#include "nsIDOMKeyEvent.h"
-#include "nsIDOMNSEvent.h"
-#include "nsIDOMSimpleGestureEvent.h"
-#include "nsIDOMWheelEvent.h"
+#include "Events52.h"
 #include "nsIFrame.h"
 #include "nsJSEnvironment.h"
 #include "nsLayoutUtils.h"
@@ -136,21 +131,10 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(Event)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsISupports)
   NS_INTERFACE_MAP_ENTRY(Event)
-  // Firefox 52's nsIDOM*Event interfaces, member-less for now like
-  // nsIDOMNode: the Event pointer serves the ones the event's class
-  // implemented in 52.
-  if (aIID.Equals(NS_GET_IID(nsIDOMEvent)) ||
-      aIID.Equals(NS_GET_IID(nsIDOMNSEvent)) ||
-      (aIID.Equals(NS_GET_IID(nsIDOMUIEvent)) && AsUIEvent()) ||
-      (aIID.Equals(NS_GET_IID(nsIDOMMouseEvent)) && AsMouseEvent()) ||
-      (aIID.Equals(NS_GET_IID(nsIDOMDragEvent)) && AsDragEvent()) ||
-      (aIID.Equals(NS_GET_IID(nsIDOMKeyEvent)) && AsKeyboardEvent()) ||
-      (aIID.Equals(NS_GET_IID(nsIDOMWheelEvent)) &&
-       mEvent->mClass == eWheelEventClass) ||
-      (aIID.Equals(NS_GET_IID(nsIDOMSimpleGestureEvent)) &&
-       mEvent->mClass == eSimpleGestureEventClass))
-    foundInterface = static_cast<nsISupports*>(this);
-  else
+  // Firefox 52's nsIDOM*Event interfaces, through a tear-off.
+  if (NS_SUCCEEDED(QueryEvent52(this, aIID, aInstancePtr))) {
+    return NS_OK;
+  } else
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(Event)

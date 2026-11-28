@@ -8,6 +8,7 @@
 #include "nsClassHashtable.h"
 #include "nsCycleCollectionParticipant.h"
 #include "nsICommandManager.h"
+#include "nsPICommandUpdater.h"
 #include "nsString.h"
 #include "nsWeakReference.h"
 
@@ -16,11 +17,13 @@ template <class E>
 class nsCOMArray;
 
 class nsCommandManager final : public nsICommandManager,
+                               public nsPICommandUpdater,
                                public nsSupportsWeakReference {
  public:
   using ObserverList = nsTArray<nsCOMPtr<nsIObserver>>;
 
-  nsCommandManager() = delete;
+  // For the 52 contract; nsPICommandUpdater::Init supplies the window.
+  nsCommandManager() : mWindow(nullptr) {}
 
   /**
    * @param aWindow     An window which is what this command manager lives on.
@@ -37,7 +40,7 @@ class nsCommandManager final : public nsICommandManager,
    * have changed from enabled to disabled, or vice versa, or become toggled
    * etc.
    */
-  void CommandStatusChanged(const char* aCommandName);
+  NS_DECL_NSPICOMMANDUPDATER
 
   bool IsCommandEnabled(const nsCString& aCommandName,
                         mozIDOMWindowProxy* aTargetWindow);

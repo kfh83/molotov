@@ -8,7 +8,9 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "DOM: CSS Object Model")
 
 XPIDL_SOURCES += [
+    "nsIDOMMediaList.idl",
     "nsIDOMStyleSheet.idl",
+    "nsIDOMStyleSheetList.idl",
 ]
 
 XPIDL_MODULE = "dom_stylesheets"

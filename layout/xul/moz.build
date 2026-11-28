@@ -10,6 +10,18 @@ if CONFIG["ENABLE_TESTS"]:
     MOCHITEST_CHROME_MANIFESTS += ["test/chrome.toml"]
     BROWSER_CHROME_MANIFESTS += ["test/browser.toml"]
 
+XPIDL_SOURCES += [
+    "nsIBoxObject.idl",
+    "nsIBrowserBoxObject.idl",
+    "nsIContainerBoxObject.idl",
+    "nsIListBoxObject.idl",
+    "nsIMenuBoxObject.idl",
+    "nsIScrollBoxObject.idl",
+    "nsISliderListener.idl",
+]
+
+XPIDL_MODULE = "layout_xul"
+
 EXPORTS += [
     "nsIPopupContainer.h",
     "nsIScrollbarMediator.h",

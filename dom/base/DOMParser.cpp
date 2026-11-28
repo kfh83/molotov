@@ -20,6 +20,7 @@
 #include "nsDOMJSUtils.h"
 #include "nsDOMString.h"
 #include "nsError.h"
+#include "nsIDOMDocument.h"
 #include "nsIScriptGlobalObject.h"
 #include "nsIStreamListener.h"
 #include "nsNetUtil.h"
@@ -46,6 +47,7 @@ DOMParser::~DOMParser() = default;
 // QueryInterface implementation for DOMParser
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(DOMParser)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
+  NS_INTERFACE_MAP_ENTRY(nsIDOMParser)
   NS_INTERFACE_MAP_ENTRY(nsISupports)
 NS_INTERFACE_MAP_END
 
@@ -314,6 +316,141 @@ already_AddRefed<DOMParser> DOMParser::CreateWithoutGlobal(ErrorResult& aRv) {
   return domParser.forget();
 }
 
+// static
+already_AddRefed<DOMParser> DOMParser::CreateForXPCOM() {
+  nsCOMPtr<nsIPrincipal> docPrincipal =
+      NullPrincipal::Create(OriginAttributes());
+  nsCOMPtr<nsIURI> documentURI = docPrincipal->GetURI();
+  if (!documentURI) {
+    return nullptr;
+  }
+  RefPtr<DOMParser> domParser =
+      new DOMParser(nullptr, docPrincipal, documentURI);
+  return domParser.forget();
+}
+
+static Maybe<SupportedType> SupportedTypeFrom52(const char* aContentType) {
+  if (!aContentType) {
+    return Nothing();
+  }
+  for (SupportedType type :
+       {SupportedType::Text_html, SupportedType::Text_xml,
+        SupportedType::Application_xml, SupportedType::Application_xhtml_xml,
+        SupportedType::Image_svg_xml}) {
+    if (GetEnumString(type).Equals(aContentType)) {
+      return Some(type);
+    }
+  }
+  return Nothing();
+}
+
+static nsresult ReturnDocument52(already_AddRefed<Document> aDoc,
+                                 ErrorResult& aRv, nsIDOMDocument** aResult) {
+  RefPtr<Document> doc = aDoc;
+  if (aRv.Failed()) {
+    return aRv.StealNSResult();
+  }
+  if (!doc) {
+    return NS_ERROR_FAILURE;
+  }
+  return CallQueryInterface(ToSupports(doc), aResult);
+}
+
+NS_IMETHODIMP
+DOMParser::ParseFromString(const char16_t* aStr, const char* aContentType,
+                           nsIDOMDocument** aResult) {
+  NS_ENSURE_ARG(aStr);
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  Maybe<SupportedType> type = SupportedTypeFrom52(aContentType);
+  if (!type) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  ErrorResult rv;
+  return ReturnDocument52(
+      ParseFromStringInternal(nsDependentString(aStr), *type, rv), rv,
+      aResult);
+}
+
+NS_IMETHODIMP
+DOMParser::ParseFromBuffer(const uint8_t* aBuf, uint32_t aBufLen,
+                           const char* aContentType,
+                           nsIDOMDocument** aResult) {
+  NS_ENSURE_ARG_POINTER(aBuf);
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  Maybe<SupportedType> type = SupportedTypeFrom52(aContentType);
+  if (!type) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  ErrorResult rv;
+  return ReturnDocument52(
+      ParseFromBuffer(Span<const uint8_t>(aBuf, aBufLen), *type, rv), rv,
+      aResult);
+}
+
+NS_IMETHODIMP
+DOMParser::ParseFromStream(nsIInputStream* aStream, const char* aCharset,
+                           int32_t aContentLength, const char* aContentType,
+                           nsIDOMDocument** aResult) {
+  NS_ENSURE_ARG(aStream);
+  NS_ENSURE_ARG(aContentType);
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  Maybe<SupportedType> type = SupportedTypeFrom52(aContentType);
+  if (!type || *type == SupportedType::Text_html) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  nsAutoString charset;
+  if (aCharset) {
+    CopyUTF8toUTF16(MakeStringSpan(aCharset), charset);
+  } else {
+    charset.SetIsVoid(true);
+  }
+  ErrorResult rv;
+  return ReturnDocument52(
+      ParseFromStream(aStream, charset, aContentLength, *type, rv), rv,
+      aResult);
+}
+
+NS_IMETHODIMP
+DOMParser::Init(nsIPrincipal52* aPrincipal52, nsIURI* aDocumentURI,
+                nsIURI* aBaseURI, nsIGlobalObject* aScriptObject) {
+  NS_ENSURE_STATE(!mAttemptedInit);
+  mAttemptedInit = true;
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal52);
+  NS_ENSURE_ARG(principal || aDocumentURI);
+
+  nsCOMPtr<nsIURI> documentURI = aDocumentURI;
+  if (!documentURI) {
+    documentURI = principal->GetURI();
+    if (!documentURI && !principal->IsSystemPrincipal()) {
+      return NS_ERROR_INVALID_ARG;
+    }
+  }
+
+  if (!principal) {
+    principal = BasePrincipal::CreateContentPrincipal(documentURI,
+                                                      OriginAttributes());
+    NS_ENSURE_TRUE(principal, NS_ERROR_FAILURE);
+  } else if (principal->IsSystemPrincipal()) {
+    ForceEnableXULXBL();
+    principal = NullPrincipal::Create(OriginAttributes());
+    if (!documentURI) {
+      documentURI = principal->GetURI();
+      NS_ENSURE_TRUE(documentURI, NS_ERROR_FAILURE);
+    }
+  }
+
+  mPrincipal = principal;
+  mDocumentURI = documentURI;
+  mBaseURI = aBaseURI;
+  if (aScriptObject) {
+    mGlobal = aScriptObject;
+  }
+  return NS_OK;
+}
+
 already_AddRefed<Document> DOMParser::SetUpDocument(DocumentFlavor aFlavor,
                                                     ErrorResult& aRv) {
   // We should really just use mGlobal here, but Document gets confused
@@ -330,8 +467,9 @@ already_AddRefed<Document> DOMParser::SetUpDocument(DocumentFlavor aFlavor,
 
   nsCOMPtr<Document> doc;
   nsresult rv = NS_NewDOMDocument(
-      getter_AddRefs(doc), u""_ns, u""_ns, nullptr, mDocumentURI, mDocumentURI,
-      mPrincipal, LoadedAsData::AsData, scriptHandlingObject, aFlavor);
+      getter_AddRefs(doc), u""_ns, u""_ns, nullptr, mDocumentURI,
+      mBaseURI ? mBaseURI : mDocumentURI, mPrincipal, LoadedAsData::AsData,
+      scriptHandlingObject, aFlavor);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     aRv.Throw(rv);
     return nullptr;

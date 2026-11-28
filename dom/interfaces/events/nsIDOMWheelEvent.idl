@@ -6,8 +6,10 @@
 
 #include "nsIDOMMouseEvent.idl"
 
-// Interim declaration with the 52 IID; the members come with the nsIDOM* restore.
 [builtinclass, uuid(d320d075-b29d-4edd-b3a3-3ffd460640de)]
 interface nsIDOMWheelEvent : nsIDOMMouseEvent
 {
+  const unsigned long DOM_DELTA_PIXEL = 0x00;
+  const unsigned long DOM_DELTA_LINE  = 0x01;
+  const unsigned long DOM_DELTA_PAGE  = 0x02;
 };

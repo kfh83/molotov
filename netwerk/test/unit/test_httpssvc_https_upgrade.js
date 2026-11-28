@@ -342,7 +342,7 @@ add_task(async function testHTTPSRRUpgradeWithOriginHeader() {
   const url = "http://test.httpssvc.com:80/origin_header";
   const originURL = "http://example.com";
   let chan = Services.io
-    .newChannelFromURIWithProxyFlags(
+    .newChannelFromURIWithProxyFlags153(
       Services.io.newURI(url),
       null,
       Ci.nsIProtocolProxyService.RESOLVE_ALWAYS_TUNNEL,

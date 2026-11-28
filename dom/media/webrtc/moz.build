@@ -44,6 +44,12 @@ LOCAL_INCLUDES += [
     "/dom/media/systemservices",
 ]
 
+XPIDL_SOURCES += [
+    "nsITabSource.idl",
+]
+
+XPIDL_MODULE = "content_webrtc"
+
 if CONFIG["MOZ_WEBRTC"]:
     EXPORTS += [
         "MediaEngineRemoteVideoSource.h",

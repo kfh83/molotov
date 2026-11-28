@@ -6,7 +6,13 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "Plug-ins")
 
 XPIDL_SOURCES += [
+    "nsIHTTPHeaderListener.idl",
+    "nsIPluginDocument.idl",
+    "nsIPluginHost.idl",
+    "nsIPluginInputStream.idl",
+    "nsIPluginInstanceOwner.idl",
     "nsIPluginTag.idl",
+    "nspluginroot.idl",
 ]
 
 XPIDL_MODULE = "plugin"

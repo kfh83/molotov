@@ -6,17 +6,19 @@
 #define nsJARProtocolHandler_h_
 
 #include "mozilla/StaticPtr.h"
+#include "nsIJARProtocolHandler.h"
 #include "nsIProtocolHandler.h"
 #include "nsIZipReader.h"
 #include "nsIMIMEService.h"
 #include "nsWeakReference.h"
 #include "nsCOMPtr.h"
 
-class nsJARProtocolHandler final : public nsIProtocolHandler,
+class nsJARProtocolHandler final : public nsIJARProtocolHandler,
                                    public nsIProtocolHandler153,
                                    public nsSupportsWeakReference {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSIJARPROTOCOLHANDLER
   NS_DECL_NSIPROTOCOLHANDLER153
   NS_DECL_NSIPROTOCOLHANDLER_52ADAPTERS
 

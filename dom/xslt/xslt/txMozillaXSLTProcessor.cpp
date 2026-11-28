@@ -14,6 +14,9 @@
 #include "mozilla/dom/XSLTProcessorBinding.h"
 #include "mozilla/intl/Localization.h"
 #include "nsError.h"
+#include "nsIDOMDocument.h"
+#include "nsIDOMDocumentFragment.h"
+#include "nsIDOMNode.h"
 #include "nsIPrincipal.h"
 #include "nsIURI.h"
 #include "nsIXPConnect.h"
@@ -956,6 +959,254 @@ void txMozillaXSLTProcessor::SetFlags(uint32_t aFlags, SystemCallerGuarantee) {
 }
 
 uint32_t txMozillaXSLTProcessor::Flags(SystemCallerGuarantee) { return mFlags; }
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::ImportStylesheet(nsIDOMNode* aStyle) {
+  nsCOMPtr<nsINode> style = do_QueryInterface(aStyle);
+  NS_ENSURE_ARG(style);
+  ErrorResult rv;
+  ImportStylesheet(*style, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::TransformToFragment(nsIDOMNode* aSource,
+                                            nsIDOMDocument* aOutput,
+                                            nsIDOMDocumentFragment** aResult) {
+  *aResult = nullptr;
+  nsCOMPtr<nsINode> source = do_QueryInterface(aSource);
+  nsCOMPtr<Document> output = do_QueryInterface(aOutput);
+  NS_ENSURE_ARG(source);
+  NS_ENSURE_ARG(output);
+  ErrorResult rv;
+  RefPtr<DocumentFragment> frag = TransformToFragment(*source, *output, rv);
+  if (rv.Failed()) {
+    return rv.StealNSResult();
+  }
+  nsCOMPtr<nsIDOMDocumentFragment> result =
+      do_QueryInterface(static_cast<nsINode*>(frag));
+  result.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::TransformToDocument(nsIDOMNode* aSource,
+                                            nsIDOMDocument** aResult) {
+  *aResult = nullptr;
+  nsCOMPtr<nsINode> source = do_QueryInterface(aSource);
+  NS_ENSURE_ARG(source);
+  ErrorResult rv;
+  RefPtr<Document> doc = TransformToDocument(*source, rv);
+  if (rv.Failed()) {
+    return rv.StealNSResult();
+  }
+  nsCOMPtr<nsIDOMDocument> result =
+      do_QueryInterface(static_cast<nsINode*>(doc));
+  result.forget(aResult);
+  return NS_OK;
+}
+
+static bool CanAccessNode52(nsISupports* aSupports, nsINode** aNode) {
+  nsCOMPtr<nsINode> node = do_QueryInterface(aSupports);
+  if (!node || !nsContentUtils::CanCallerAccess(node)) {
+    return false;
+  }
+  node.forget(aNode);
+  return true;
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::SetParameter(const nsAString& aNamespaceURI,
+                                     const nsAString& aLocalName,
+                                     nsIVariant* aValue) {
+  NS_ENSURE_ARG(aValue);
+  nsCOMPtr<nsIVariant153> value = do_QueryInterface(aValue);
+  NS_ENSURE_ARG(value);
+  if (mState != State::None) {
+    return NS_ERROR_DOM_INVALID_STATE_ERR;
+  }
+
+  auto owning = MakeUnique<OwningXSLTParameterValue>();
+  nsresult rv;
+  switch (value->GetDataType()) {
+    case nsIDataType::VTYPE_INT8:
+    case nsIDataType::VTYPE_INT16:
+    case nsIDataType::VTYPE_INT32:
+    case nsIDataType::VTYPE_INT64:
+    case nsIDataType::VTYPE_UINT8:
+    case nsIDataType::VTYPE_UINT16:
+    case nsIDataType::VTYPE_UINT32:
+    case nsIDataType::VTYPE_UINT64:
+    case nsIDataType::VTYPE_FLOAT:
+    case nsIDataType::VTYPE_DOUBLE: {
+      double d;
+      rv = value->GetAsDouble(&d);
+      NS_ENSURE_SUCCESS(rv, rv);
+      owning->SetAsUnrestrictedDouble() = d;
+      break;
+    }
+    case nsIDataType::VTYPE_BOOL: {
+      bool b;
+      rv = value->GetAsBool(&b);
+      NS_ENSURE_SUCCESS(rv, rv);
+      owning->SetAsBoolean() = b;
+      break;
+    }
+    case nsIDataType::VTYPE_CHAR:
+    case nsIDataType::VTYPE_WCHAR:
+    case nsIDataType::VTYPE_CHAR_STR:
+    case nsIDataType::VTYPE_WCHAR_STR:
+    case nsIDataType::VTYPE_STRING_SIZE_IS:
+    case nsIDataType::VTYPE_WSTRING_SIZE_IS:
+    case nsIDataType::VTYPE_UTF8STRING:
+    case nsIDataType::VTYPE_CSTRING:
+    case nsIDataType::VTYPE_ASTRING: {
+      rv = value->GetAsAString(owning->SetAsString());
+      NS_ENSURE_SUCCESS(rv, rv);
+      break;
+    }
+    case nsIDataType::VTYPE_INTERFACE:
+    case nsIDataType::VTYPE_INTERFACE_IS: {
+      nsCOMPtr<nsISupports> supports;
+      rv = value->GetAsISupports(getter_AddRefs(supports));
+      NS_ENSURE_SUCCESS(rv, rv);
+      nsCOMPtr<nsINode> node;
+      if (!CanAccessNode52(supports, getter_AddRefs(node))) {
+        return NS_ERROR_ILLEGAL_VALUE;
+      }
+      owning->SetAsNode() = node.forget();
+      break;
+    }
+    case nsIDataType::VTYPE_ARRAY: {
+      uint16_t type;
+      nsIID iid;
+      uint32_t count;
+      void* array;
+      rv = value->GetAsArray(&type, &iid, &count, &array);
+      NS_ENSURE_SUCCESS(rv, rv);
+      if (type != nsIDataType::VTYPE_INTERFACE &&
+          type != nsIDataType::VTYPE_INTERFACE_IS) {
+        free(array);
+        return NS_ERROR_ILLEGAL_VALUE;
+      }
+      nsISupports** values = static_cast<nsISupports**>(array);
+      Sequence<OwningNonNull<nsINode>>& nodes = owning->SetAsNodeSequence();
+      rv = NS_OK;
+      for (uint32_t i = 0; i < count; ++i) {
+        nsCOMPtr<nsINode> node;
+        if (NS_SUCCEEDED(rv) &&
+            !CanAccessNode52(values[i], getter_AddRefs(node))) {
+          rv = NS_ERROR_ILLEGAL_VALUE;
+        }
+        if (NS_SUCCEEDED(rv) && !nodes.AppendElement(*node, fallible)) {
+          rv = NS_ERROR_OUT_OF_MEMORY;
+        }
+        NS_IF_RELEASE(values[i]);
+      }
+      free(array);
+      NS_ENSURE_SUCCESS(rv, rv);
+      break;
+    }
+    case nsIDataType::VTYPE_EMPTY_ARRAY: {
+      owning->SetAsNodeSequence();
+      break;
+    }
+    default:
+      return NS_ERROR_ILLEGAL_VALUE;
+  }
+
+  int32_t nsId = kNameSpaceID_Unknown;
+  rv =
+      nsNameSpaceManager::GetInstance()->RegisterNameSpace(aNamespaceURI, nsId);
+  NS_ENSURE_SUCCESS(rv, rv);
+  RefPtr<nsAtom> localName = NS_Atomize(aLocalName);
+  txExpandedName varName(nsId, localName);
+
+  txVariable* var = static_cast<txVariable*>(mVariables.get(varName));
+  if (var) {
+    var->setValue(std::move(owning));
+    return NS_OK;
+  }
+  return mVariables.add(varName, new txVariable(std::move(owning)));
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::GetParameter(const nsAString& aNamespaceURI,
+                                     const nsAString& aLocalName,
+                                     nsIVariant** aResult) {
+  *aResult = nullptr;
+  ErrorResult rv;
+  Nullable<OwningXSLTParameterValue> value;
+  GetParameter(aNamespaceURI, aLocalName, value, rv);
+  if (rv.Failed()) {
+    return rv.StealNSResult();
+  }
+  if (value.IsNull()) {
+    return NS_OK;
+  }
+  RefPtr<nsVariant> variant = new nsVariant();
+  const OwningXSLTParameterValue& v = value.Value();
+  if (v.IsUnrestrictedDouble()) {
+    variant->SetAsDouble(v.GetAsUnrestrictedDouble());
+  } else if (v.IsBoolean()) {
+    variant->SetAsBool(v.GetAsBoolean());
+  } else if (v.IsString()) {
+    variant->SetAsAString(v.GetAsString());
+  } else if (v.IsNode()) {
+    variant->SetAsISupports(ToSupports(v.GetAsNode().get()));
+  } else if (v.IsXPathResult()) {
+    variant->SetAsISupports(static_cast<nsIMutationObserver*>(
+        v.GetAsXPathResult().get()));
+  } else {
+    const Sequence<OwningNonNull<nsINode>>& nodes = v.GetAsNodeSequence();
+    nsTArray<nsISupports*> array(nodes.Length());
+    for (const auto& node : nodes) {
+      array.AppendElement(ToSupports(node.get()));
+    }
+    if (array.IsEmpty()) {
+      variant->SetAsEmptyArray();
+    } else {
+      variant->SetAsArray(nsIDataType::VTYPE_INTERFACE,
+                          &NS_GET_IID(nsISupports),
+                          array.Length(), array.Elements());
+    }
+  }
+  return CallQueryInterface(variant.get(), aResult);
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::RemoveParameter(const nsAString& aNamespaceURI,
+                                        const nsAString& aLocalName) {
+  ErrorResult rv;
+  RemoveParameter(aNamespaceURI, aLocalName, rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::ClearParameters() {
+  ErrorResult rv;
+  ClearParameters(rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::Reset() {
+  ErrorResult rv;
+  Reset(rv);
+  return rv.StealNSResult();
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::GetFlags(uint32_t* aFlags) {
+  *aFlags = mFlags;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+txMozillaXSLTProcessor::SetFlags(uint32_t aFlags) {
+  mFlags = aFlags;
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 txMozillaXSLTProcessor::LoadStyleSheet(nsIURI* aUri,

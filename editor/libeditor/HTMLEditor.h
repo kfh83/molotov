@@ -26,6 +26,8 @@
 #include "nsIHTMLEditor153.h"
 #include "nsIHTMLInlineTableEditor.h"
 #include "nsIHTMLObjectResizer.h"
+#include "nsIContentFilter.h"
+#include "nsIHTMLObjectResizeListener.h"
 #include "nsIPrincipal.h"
 #include "nsITableEditor.h"
 #include "nsPoint.h"
@@ -344,6 +346,7 @@ class HTMLEditor final : public EditorBase,
 
   bool CanPaste(nsIClipboard153::ClipboardType aClipboardType) const final;
   using EditorBase::CanPaste;
+  using EditorBase::GetPreferredIMEState;
 
   MOZ_CAN_RUN_SCRIPT NS_IMETHOD DeleteNode(nsINode* aNode,
                                            bool aPreseveSelection,
@@ -4844,6 +4847,10 @@ class HTMLEditor final : public EditorBase,
   ManualNACPtr mResizingInfo;
 
   RefPtr<Element> mResizedObject;
+  // 52 nsIHTMLObjectResizeListener and nsIContentFilter registrations.
+  nsTArray<OwningNonNull<nsIHTMLObjectResizeListener>>
+      mObjectResizeEventListeners52;
+  nsTArray<OwningNonNull<nsIContentFilter>> mContentFilters52;
 
   int32_t mOriginalX;
   int32_t mOriginalY;

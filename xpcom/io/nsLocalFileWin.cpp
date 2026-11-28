@@ -991,7 +991,7 @@ nsresult nsLocalFile::nsLocalFileConstructor(const nsIID& aIID,
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(nsLocalFile, nsIFile, nsILocalFile, nsILocalFileWin,
-                  nsIFile153, nsILocalFileWin153)
+                  nsIFile153, nsILocalFileWin153, nsIHashable)
 
 //-----------------------------------------------------------------------------
 // nsLocalFile <private>
@@ -3664,6 +3664,29 @@ nsLocalFile::Launch() {
     return NS_ERROR_FILE_EXECUTION_FAILED;
   }
 
+  return NS_OK;
+}
+
+// nsIHashable
+
+NS_IMETHODIMP
+nsLocalFile::Equals(nsIHashable* aOther, bool* aResult) {
+  nsCOMPtr<nsIFile> otherfile(do_QueryInterface(aOther));
+  if (!otherfile) {
+    *aResult = false;
+    return NS_OK;
+  }
+
+  return Equals(otherfile, aResult);
+}
+
+NS_IMETHODIMP
+nsLocalFile::GetHashCode(uint32_t* aResult) {
+  // In order for short and long path names to hash to the same value we
+  // always hash on the short pathname.
+  EnsureShortPath();
+
+  *aResult = mozilla::HashString(mShortWorkingPath);
   return NS_OK;
 }
 

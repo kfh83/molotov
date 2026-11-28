@@ -34,6 +34,7 @@ Prompter.prototype = {
     "nsIPromptFactory",
     "nsIPromptService153",
     "nsIPromptService",
+    "nsIPromptService2",
   ]),
 
   /* ----------  private members  ---------- */
@@ -689,9 +690,34 @@ Prompter.prototype = {
    *          false: Authentication should be cancelled, usually because the
    *          user did not provide username/password.
    */
-  promptAuth(domWin, channel, level, authInfo) {
+  promptAuth(domWin, channel, level, authInfo, checkLabel, checkValue) {
     let p = this.pickPrompter({ domWin });
-    return p.promptAuth(channel, level, authInfo);
+    return p.promptAuth(channel, level, authInfo, checkLabel, checkValue);
+  },
+
+  /**
+   * Firefox 52's nsIPromptService2.asyncPromptAuth.
+   */
+  asyncPromptAuth(
+    domWin,
+    channel,
+    callback,
+    context,
+    level,
+    authInfo,
+    checkLabel,
+    checkValue
+  ) {
+    let p = this.pickPrompter({ domWin });
+    return p.asyncPromptAuth(
+      channel,
+      callback,
+      context,
+      level,
+      authInfo,
+      checkLabel,
+      checkValue
+    );
   },
 
   /**
@@ -732,7 +758,7 @@ Prompter.prototype = {
    * @returns {Promise<nsIPropertyBag<{ok: boolean}>>}
    *          A promise which resolves when the prompt is dismissed.
    */
-  asyncPromptAuth(browsingContext, modalType, ...promptArgs) {
+  asyncPromptAuth153(browsingContext, modalType, ...promptArgs) {
     let p = this.pickPrompter({ browsingContext, modalType, async: true });
     return p.promptAuth(...promptArgs);
   },
@@ -1782,7 +1808,7 @@ class ModalPrompter {
 
   /* ----------  nsIAuthPrompt2  ---------- */
 
-  promptAuth(channel, level, authInfo) {
+  promptAuth(channel, level, authInfo, checkLabel = null, checkValue = null) {
     let message = InternalPromptUtils.makeAuthMessage(this, channel, authInfo);
 
     let [username, password] = InternalPromptUtils.getAuthInfo(authInfo);
@@ -1792,14 +1818,23 @@ class ModalPrompter {
 
     let result;
     if (authInfo.flags & Ci.nsIAuthInformation.ONLY_PASSWORD) {
-      result = this.nsIPrompt_promptPassword(channel, null, message, passParam);
+      result = this.nsIPrompt_promptPassword(
+        channel,
+        null,
+        message,
+        passParam,
+        checkLabel,
+        checkValue
+      );
     } else {
       result = this.nsIPrompt_promptUsernameAndPassword(
         channel,
         null,
         message,
         userParam,
-        passParam
+        passParam,
+        checkLabel,
+        checkValue
       );
     }
 

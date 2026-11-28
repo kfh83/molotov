@@ -20,7 +20,7 @@ interface nsIX509Cert153;
 // a TLS handshake.
 // NB: The implementations of this interface may only be used on the socket
 // thread (except for asyncGetSecurityInfo);
-[scriptable, builtinclass, uuid(418265c8-654e-4fbb-ba62-4eed27de1f03)]
+[scriptable, builtinclass, uuid(956bbcbf-786d-4ea1-a22c-f6d4e3c9679a)]
 interface nsITLSSocketControl : nsISupports {
     [noscript] void proxyStartSSL();
     [noscript] void StartTLS();

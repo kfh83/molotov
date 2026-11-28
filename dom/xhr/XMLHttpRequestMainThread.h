@@ -43,6 +43,7 @@
 #include "nsISupportsUtils.h"
 #include "nsITimer.h"
 #include "nsIURI.h"
+#include "nsIXMLHttpRequest.h"
 #include "nsJSUtils.h"
 #include "nsTArray.h"
 
@@ -182,6 +183,8 @@ class XMLHttpRequestDoneNotifier;
 // nsXMLHttpRequestXPCOMifier.
 class XMLHttpRequestMainThread final : public XMLHttpRequest,
                                        public SupportsWeakPtr,
+                                       public nsIXMLHttpRequest,
+                                       public nsIJSXMLHttpRequest,
                                        public nsIStreamListener153,
                                        public nsIStreamListener,
                                        public nsIChannelEventSink,
@@ -211,6 +214,8 @@ class XMLHttpRequestMainThread final : public XMLHttpRequest,
 
   explicit XMLHttpRequestMainThread(nsIGlobalObject* aGlobalObject);
 
+  static already_AddRefed<XMLHttpRequestMainThread> CreateForXPCOM();
+
   void Construct(nsIPrincipal* aPrincipal,
                  nsICookieJarSettings* aCookieJarSettings, bool aForWorker,
                  nsIURI* aBaseURI = nullptr, nsILoadGroup* aLoadGroup = nullptr,
@@ -231,6 +236,10 @@ class XMLHttpRequestMainThread final : public XMLHttpRequest,
   void SetAssociatedBrowsingContextID(uint64_t aId);
 
   NS_DECL_ISUPPORTS_INHERITED
+
+  NS_DECL_NSIXMLHTTPREQUEST
+  using XMLHttpRequest::GetOnreadystatechange;
+  using XMLHttpRequest::SetOnreadystatechange;
 
   // nsIStreamListener
   NS_DECL_NSISTREAMLISTENER153

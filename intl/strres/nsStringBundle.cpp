@@ -37,6 +37,7 @@
 #include "mozilla/Try.h"
 #include "mozilla/dom/ContentParent.h"
 #include "mozilla/dom/ipc/SharedStringMap.h"
+#include "nsStringBundleTextOverride.h"
 
 // for async loading
 #ifdef ASYNC_LOADING
@@ -51,6 +52,51 @@ using mozilla::dom::StringBundleDescriptor;
 using mozilla::dom::ipc::SharedStringMap;
 using mozilla::dom::ipc::SharedStringMapBuilder;
 using mozilla::ipc::FileDescriptor;
+
+// The override service exists only when custom-strings.txt does; it is
+// consulted on the main thread, before the bundle's own strings.
+static StaticRefPtr<nsIStringBundleOverride> sOverrideStrings;
+
+static nsresult GetCombinedEnumeration(nsIStringBundleOverride* aOverrides,
+                                       const nsACString& aURL,
+                                       nsISimpleEnumerator* aProps,
+                                       nsISimpleEnumerator** aResult) {
+  nsCOMArray<nsISupports> resultArray;
+
+  nsCOMPtr<nsISimpleEnumerator> overrideEnumerator;
+  nsresult rv = aOverrides->EnumerateKeysInBundle(
+      aURL, getter_AddRefs(overrideEnumerator));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  bool hasMore;
+  while (NS_SUCCEEDED(overrideEnumerator->HasMoreElements(&hasMore)) &&
+         hasMore) {
+    nsCOMPtr<nsISupports> supports;
+    if (NS_SUCCEEDED(overrideEnumerator->GetNext(getter_AddRefs(supports)))) {
+      resultArray.AppendObject(supports);
+    }
+  }
+
+  while (NS_SUCCEEDED(aProps->HasMoreElements(&hasMore)) && hasMore) {
+    nsCOMPtr<nsISupports> supports;
+    if (NS_FAILED(aProps->GetNext(getter_AddRefs(supports)))) {
+      continue;
+    }
+    nsCOMPtr<nsIPropertyElement> propElement = do_QueryInterface(supports);
+    if (!propElement) {
+      continue;
+    }
+    nsAutoCString key;
+    propElement->GetKey(key);
+    nsAutoString value;
+    if (NS_FAILED(aOverrides->GetStringFromName(aURL, key, value))) {
+      resultArray.AppendObject(propElement);
+    }
+  }
+
+  return NS_NewArrayEnumerator(aResult, resultArray,
+                               NS_GET_IID(nsIPropertyElement));
+}
 
 /**
  * A set of string bundle URLs which are loaded by content processes, and
@@ -641,6 +687,12 @@ NS_IMETHODIMP
 nsStringBundleBase::GetStringFromName(const char* aName, nsAString& aResult) {
   NS_ENSURE_ARG_POINTER(aName);
 
+  if (sOverrideStrings && NS_IsMainThread() &&
+      NS_SUCCEEDED(sOverrideStrings->GetStringFromName(
+          mPropertiesURL, nsDependentCString(aName), aResult))) {
+    return NS_OK;
+  }
+
   MutexAutoLock autolock(mMutex);
 
   return GetStringImpl(nsDependentCString(aName), aResult);
@@ -691,6 +743,13 @@ nsStringBundleBase::FormatStringFromName(const char* aName,
 NS_IMETHODIMP
 nsStringBundleBase::GetSimpleEnumeration(nsISimpleEnumerator** aElements) {
   NS_ENSURE_ARG_POINTER(aElements);
+
+  if (sOverrideStrings && NS_IsMainThread()) {
+    nsCOMPtr<nsISimpleEnumerator> props;
+    MOZ_TRY(GetSimpleEnumerationImpl(getter_AddRefs(props)));
+    return GetCombinedEnumeration(sOverrideStrings, mPropertiesURL, props,
+                                  aElements);
+  }
 
   return GetSimpleEnumerationImpl(aElements);
 }
@@ -974,6 +1033,13 @@ nsresult nsStringBundleService::Init() {
   }
 
   RegisterWeakMemoryReporter(this);
+
+  nsCOMPtr<nsIStringBundleOverride> overrides =
+      do_GetService(NS_STRINGBUNDLETEXTOVERRIDE_CONTRACTID);
+  if (overrides) {
+    sOverrideStrings = overrides;
+    ClearOnShutdown(&sOverrideStrings);
+  }
 
   return NS_OK;
 }

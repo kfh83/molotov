@@ -5,6 +5,7 @@
 #ifndef MOZSTORAGESTATEMENTROW_H
 #define MOZSTORAGESTATEMENTROW_H
 
+#include "mozIStorageStatementRow.h"
 #include "nsPIDOMWindow.h"
 #include "nsWrapperCache.h"
 
@@ -15,7 +16,8 @@ namespace storage {
 
 class Statement;
 
-class StatementRow final : public nsISupports, public nsWrapperCache {
+class StatementRow final : public mozIStorageStatementRow,
+                           public nsWrapperCache {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_WRAPPERCACHE_CLASS(StatementRow)

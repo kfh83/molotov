@@ -16,7 +16,7 @@
 #include "nsContentUtils.h"  // for NS_INTERFACE_MAP_ENTRY_TEAROFF
 #include "nsDOMString.h"
 #include "nsError.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 #include "nsIDOMDocumentFragment.h"
 #include "nsIDOMNode.h"
 #include "nsNodeInfoManager.h"

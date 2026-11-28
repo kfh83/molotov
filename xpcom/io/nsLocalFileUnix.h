@@ -13,6 +13,7 @@
 
 #include "nscore.h"
 #include "nsString.h"
+#include "nsIHashable.h"
 #ifdef MOZ_WIDGET_COCOA
 #  include "nsILocalFileMac.h"
 #else
@@ -40,7 +41,8 @@ class nsLocalFile final
 #else
     : public nsILocalFile,
 #endif
-      public nsIFile153 {
+      public nsIFile153,
+      public nsIHashable {
  public:
   NS_DEFINE_STATIC_CID_ACCESSOR(NS_LOCAL_FILE_CID)
 
@@ -64,6 +66,9 @@ class nsLocalFile final
 #ifdef MOZ_WIDGET_COCOA
   NS_DECL_NSILOCALFILEMAC
 #endif
+
+  // nsIHashable interface
+  NS_DECL_NSIHASHABLE
 
  private:
   nsLocalFile(const nsLocalFile& aOther);

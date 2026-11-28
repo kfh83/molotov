@@ -30,6 +30,8 @@ class NotifyPaintEvent : public Event {
                  bool aSerializeInterfaceType) override;
   bool Deserialize(IPC::MessageReader* aReader) override;
 
+  NotifyPaintEvent* AsNotifyPaintEvent() override { return this; }
+
   virtual JSObject* WrapObjectInternal(
       JSContext* aCx, JS::Handle<JSObject*> aGivenProto) override {
     return NotifyPaintEvent_Binding::Wrap(aCx, this, aGivenProto);

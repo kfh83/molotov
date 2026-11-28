@@ -723,6 +723,145 @@ nsFileInputStream::Clone(nsIInputStream** aResult) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// nsPartialFileInputStream
+
+NS_IMPL_ADDREF_INHERITED(nsPartialFileInputStream, nsFileStreamBase)
+NS_IMPL_RELEASE_INHERITED(nsPartialFileInputStream, nsFileStreamBase)
+
+NS_IMPL_CLASSINFO(nsPartialFileInputStream, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_PARTIALLOCALFILEINPUTSTREAM_CID)
+
+// Don't forward to nsFileInputStream as we don't want to QI to
+// nsIFileInputStream
+NS_INTERFACE_MAP_BEGIN(nsPartialFileInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStream153)
+  NS_INTERFACE_MAP_ENTRY(nsIPartialFileInputStream)
+  NS_INTERFACE_MAP_ENTRY(nsILineInputStream)
+  NS_IMPL_QUERY_CLASSINFO(nsPartialFileInputStream)
+NS_INTERFACE_MAP_END_INHERITING(nsFileStreamBase)
+
+NS_IMPL_CI_INTERFACE_GETTER(nsPartialFileInputStream, nsIInputStream,
+                            nsIPartialFileInputStream, nsISeekableStream,
+                            nsILineInputStream, nsIInputStream153,
+                            nsISeekableStream153, nsITellableStream)
+
+nsresult nsPartialFileInputStream::Create(REFNSIID aIID, void** aResult) {
+  RefPtr<nsPartialFileInputStream> stream = new nsPartialFileInputStream();
+  return stream->QueryInterface(aIID, aResult);
+}
+
+NS_IMETHODIMP
+nsPartialFileInputStream::Init(nsIFile* aFile, uint64_t aStart,
+                               uint64_t aLength, int32_t aIOFlags,
+                               int32_t aPerm, int32_t aBehaviorFlags) {
+  mStart = aStart;
+  mLength = aLength;
+  mPosition = 0;
+
+  nsresult rv = nsFileInputStream::Init(aFile, aIOFlags, aPerm, aBehaviorFlags);
+
+  // aFile is a partial file, it must exist.
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  mDeferredSeek = true;
+
+  return rv;
+}
+
+NS_IMETHODIMP
+nsPartialFileInputStream::Tell(int64_t* aResult) {
+  int64_t tell = 0;
+
+  nsresult rv = DoPendingSeek();
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  rv = nsFileInputStream::Tell(&tell);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  *aResult = tell - mStart;
+  return rv;
+}
+
+NS_IMETHODIMP
+nsPartialFileInputStream::Available(uint64_t* aResult) {
+  uint64_t available = 0;
+
+  nsresult rv = DoPendingSeek();
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  rv = nsFileInputStream::Available(&available);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  *aResult = TruncateSize(available);
+  return rv;
+}
+
+NS_IMETHODIMP
+nsPartialFileInputStream::Read(char* aBuf, uint32_t aCount,
+                               uint32_t* aResult) {
+  nsresult rv = DoPendingSeek();
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  uint32_t readsize = (uint32_t)TruncateSize(aCount);
+  if (readsize == 0 && mBehaviorFlags & nsIFileInputStream::CLOSE_ON_EOF) {
+    Close();
+    *aResult = 0;
+    return NS_OK;
+  }
+
+  rv = nsFileInputStream::Read(aBuf, readsize, aResult);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  mPosition += readsize;
+  return rv;
+}
+
+NS_IMETHODIMP
+nsPartialFileInputStream::Seek(int32_t aWhence, int64_t aOffset) {
+  nsresult rv = DoPendingSeek();
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  int64_t offset;
+  switch (aWhence) {
+    case nsISeekableStream::NS_SEEK_SET:
+      offset = mStart + aOffset;
+      break;
+    case nsISeekableStream::NS_SEEK_CUR:
+      offset = mStart + mPosition + aOffset;
+      break;
+    case nsISeekableStream::NS_SEEK_END:
+      offset = mStart + mLength + aOffset;
+      break;
+    default:
+      return NS_ERROR_ILLEGAL_VALUE;
+  }
+
+  if (offset < (int64_t)mStart || offset > (int64_t)(mStart + mLength)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  rv = nsFileInputStream::Seek(nsISeekableStream::NS_SEEK_SET, offset);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  mPosition = offset - mStart;
+  return rv;
+}
+
+nsresult nsPartialFileInputStream::DoPendingSeek() {
+  if (!mDeferredSeek) {
+    return NS_OK;
+  }
+
+  mDeferredSeek = false;
+
+  // This is the first time to open the file, don't clear mLineBuffer.
+  // mLineBuffer might be already initialized by ReadLine().
+  return nsFileInputStream::SeekInternal(nsISeekableStream::NS_SEEK_SET,
+                                         mStart, false);
+}
+
+////////////////////////////////////////////////////////////////////////////////
 // nsFileOutputStream
 
 NS_IMPL_ISUPPORTS_INHERITED(nsFileOutputStream, nsFileStreamBase,
@@ -956,8 +1095,8 @@ nsresult nsFileRandomAccessStream::Create(REFNSIID aIID, void** aResult) {
 
 NS_IMPL_ISUPPORTS_INHERITED(nsFileRandomAccessStream, nsFileStreamBase,
                             nsIRandomAccessStream, nsIFileRandomAccessStream,
-                            nsIInputStream, nsIInputStream153, nsIOutputStream,
-                            nsIOutputStream153)
+                            nsIFileStream, nsIInputStream, nsIInputStream153,
+                            nsIOutputStream, nsIOutputStream153)
 
 NS_IMETHODIMP
 nsFileRandomAccessStream::GetInputStream(nsIInputStream** aInputStream) {

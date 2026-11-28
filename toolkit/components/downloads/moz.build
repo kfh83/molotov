@@ -11,6 +11,10 @@ TEST_HARNESS_FILES.xpcshell.toolkit.components.downloads.test.data += [
 
 XPIDL_SOURCES += [
     "mozIDownloadPlatform.idl",
+    "nsIDownload.idl",
+    "nsIDownloadManager.idl",
+    "nsIDownloadManagerUI.idl",
+    "nsIDownloadProgressListener.idl",
 ]
 
 XPIDL_MODULE = "downloads"

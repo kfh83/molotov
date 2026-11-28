@@ -363,7 +363,7 @@
 #include "nsICookieService.h"
 #include "nsIDNSService.h"
 #include "nsIDOMDocument.h"
-#include "nsIDOMEventTarget.h"
+#include "mozilla/dom/DOMEventTarget52.h"
 #include "nsIDOMXULCommandDispatcher.h"
 #include "nsIDocShell.h"
 #include "nsIDocShellTreeItem.h"

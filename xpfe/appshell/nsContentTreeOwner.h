@@ -15,24 +15,27 @@
 #include "nsIDocShellTreeOwner.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIInterfaceRequestorUtils.h"
-#include "nsIWebBrowserChrome.h"
+#include "nsIWebBrowserChrome3.h"
 #include "nsIWindowProvider.h"
 #include "nsWeakReference.h"
 
 namespace mozilla {
 class AppWindow;
 }
+class nsIXULBrowserWindow52;
+class nsSiteWindow;
 
 class nsContentTreeOwner final : public nsIDocShellTreeOwner153,
                                  public nsIBaseWindow,
                                  public nsIBaseWindow153,
                                  public nsIInterfaceRequestor,
                                  public nsIWebBrowserChrome,
-                                 public nsIWebBrowserChrome52,
+                                 public nsIWebBrowserChrome3,
                                  public nsIWindowProvider,
                                  public nsIWindowProvider52,
                                  public nsSupportsWeakReference {
   friend class mozilla::AppWindow;
+  friend class nsSiteWindow;
 
  public:
   NS_DECL_ISUPPORTS
@@ -59,18 +62,22 @@ class nsContentTreeOwner final : public nsIDocShellTreeOwner153,
   NS_IMETHOD SizeBrowserTo(int32_t aCX, int32_t aCY) override;
   NS_IMETHOD ExitModalEventLoop(nsresult aStatus) override;
 
+  NS_DECL_NSIWEBBROWSERCHROME2
+  NS_DECL_NSIWEBBROWSERCHROME3
   NS_DECL_NSIWINDOWPROVIDER52
 
  protected:
   explicit nsContentTreeOwner(bool fPrimary);
-  virtual ~nsContentTreeOwner() = default;
+  virtual ~nsContentTreeOwner();
 
   void AppWindow(mozilla::AppWindow* aAppWindow);
   mozilla::AppWindow* AppWindow();
+  already_AddRefed<nsIXULBrowserWindow52> GetXULBrowserWindow52();
 
  protected:
   mozilla::AppWindow* mAppWindow;
   bool mPrimary;
+  nsSiteWindow* mSiteWindow;
 };
 
 #endif /* nsContentTreeOwner_h_ */

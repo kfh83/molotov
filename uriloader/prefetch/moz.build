@@ -6,6 +6,7 @@ with Files("**"):
     BUG_COMPONENT = ("Core", "Networking: Cache")
 
 XPIDL_SOURCES += [
+    "nsIOfflineCacheUpdate.idl",
     "nsIPrefetchService.idl",
 ]
 

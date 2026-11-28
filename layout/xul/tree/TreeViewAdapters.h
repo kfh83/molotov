@@ -16,7 +16,11 @@
 class nsIDOMDataTransfer;
 class nsITreeBoxObject;
 class nsITreeColumn;
+class nsITreeColumns;
+class nsITreeContentView;
 class nsTreeColumn;
+class nsTreeColumns;
+class nsTreeContentView;
 
 namespace mozilla::dom {
 class DataTransfer;
@@ -29,12 +33,19 @@ already_AddRefed<nsITreeView153> NS_TreeView153(nsITreeView* aView);
 // The 52 view of a 153 tree view (the wrapped object for script views).
 already_AddRefed<nsITreeView> NS_TreeView52(nsITreeView153* aView);
 
-// The objects behind the 52 interim column, box object and data transfer
-// types (null if the argument is not one); the argument keeps them alive.
+// The objects behind the 52 column, box object and data transfer types (null
+// if the argument is not one); the argument keeps them alive.
 nsTreeColumn* NS_TreeColumnFrom52(nsITreeColumn* aColumn);
 mozilla::dom::XULTreeElement* NS_TreeElementFrom52(nsITreeBoxObject* aTree);
 mozilla::dom::DataTransfer* NS_DataTransferFrom52(
     nsIDOMDataTransfer* aDataTransfer);
+
+// Tear-offs answering the 52 tree interfaces for 153 objects, for QI maps
+// (unreferenced; the map adds the reference).
+nsITreeColumn* NS_NewTreeColumn52(nsTreeColumn* aColumn);
+nsITreeColumns* NS_NewTreeColumns52(nsTreeColumns* aColumns);
+nsITreeBoxObject* NS_NewTreeBoxObject52(mozilla::dom::XULTreeElement* aTree);
+nsITreeContentView* NS_NewTreeContentView52(nsTreeContentView* aView);
 
 // The nsITreeView members whose 52 C++ signature differs from the 153 one,
 // for native views implementing both twins: NS_DECL_NSITREEVIEW153 declares

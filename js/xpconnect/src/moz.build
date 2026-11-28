@@ -4,7 +4,6 @@
 
 EXPORTS += [
     "JSServices.h",
-    "nsIXPConnect.h",
     "SystemGlobal.h",
     "XPCJSMemoryReporter.h",
     "xpcObjectHelper.h",

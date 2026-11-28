@@ -16,6 +16,7 @@
 #include "nsITimer.h"
 #include "nsIMemoryReporter.h"
 #include "nsIObserverService.h"
+#include "nsIStartupCache.h"
 #include "nsIObserver.h"
 #include "nsIObjectOutputStream.h"
 #include "nsIFile.h"
@@ -214,6 +215,7 @@ class StartupCache : public nsIMemoryReporter {
   virtual ~StartupCache();
 
   friend class StartupCacheInfo;
+  friend class StartupCacheWrapper;
 
   enum class WriteType : uint8_t {
     // Only used when no cache file exists. The initial write happens promptly
@@ -338,6 +340,18 @@ class StartupCacheDebugOutputStream final : public nsIObjectOutputStream,
   nsCOMPtr<nsIBinaryOutputStream153> mBinaryStream153;
 };
 #endif  // DEBUG
+
+// XPCOM wrapper interface provided for tests only.
+class StartupCacheWrapper final : public nsIStartupCache {
+  ~StartupCacheWrapper();
+
+ public:
+  NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSISTARTUPCACHE
+
+  static already_AddRefed<StartupCacheWrapper> GetSingleton();
+  static StartupCacheWrapper* gStartupCacheWrapper;
+};
 
 }  // namespace scache
 }  // namespace mozilla

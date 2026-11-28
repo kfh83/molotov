@@ -106,7 +106,8 @@ interface nsIDocumentViewer : nsISupports
    *
    * ATTENTION: This call may destroy the docshell that owns this viewer.
    */
-  boolean permitUnload([optional] in nsIDocumentViewer_PermitUnloadAction aAction);
+  [binaryname(PermitUnload)]
+  boolean permitUnload153([optional] in nsIDocumentViewer_PermitUnloadAction aAction);
 
   /**
    * Exposes whether we're blocked in a call to permitUnload.
@@ -135,7 +136,7 @@ interface nsIDocumentViewer : nsISupports
    * content viewer begins, and destroy() should be called when the next
    * content viewer replaces this one.
    */
-  void close();
+  [binaryname(Close)] void close153();
   void destroy();
 
   void stop();
@@ -181,7 +182,7 @@ interface nsIDocumentViewer : nsISupports
   /**
    * Attach the content viewer to its DOM window and docshell.
    */
-  void open();
+  [binaryname(Open)] void open153();
 
   /**
    * Clears the current history entry.  This is used if we need to clear out
@@ -267,11 +268,12 @@ interface nsIDocumentViewer : nsISupports
    *
    * All input and output values are in CSS pixels.
    */
-  void getContentSize(in long maxWidth,
-                      in long maxHeight,
-                      in long prefWidth,
-                      out long width,
-                      out long height);
+  [binaryname(GetContentSize)]
+  void getContentSize153(in long maxWidth,
+                         in long maxHeight,
+                         in long prefWidth,
+                         out long width,
+                         out long height);
 
 %{C++
   mozilla::Maybe<mozilla::CSSIntSize> GetContentSize(int32_t aMaxWidth = 0, int32_t aMaxHeight = 0, int32_t aPrefWidth = 0) {

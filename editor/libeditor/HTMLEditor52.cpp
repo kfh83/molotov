@@ -285,11 +285,17 @@ NS_IMETHODIMP HTMLEditor::GetLinkedObjects(nsIArray** aNodeList) {
 }
 
 NS_IMETHODIMP HTMLEditor::AddInsertionListener(nsIContentFilter* aFilter) {
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_TRUE(aFilter, NS_ERROR_NULL_POINTER);
+  if (!mContentFilters52.Contains(aFilter)) {
+    mContentFilters52.AppendElement(*aFilter);
+  }
+  return NS_OK;
 }
 
 NS_IMETHODIMP HTMLEditor::RemoveInsertionListener(nsIContentFilter* aFilter) {
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_TRUE(aFilter, NS_ERROR_FAILURE);
+  mContentFilters52.RemoveElement(aFilter);
+  return NS_OK;
 }
 
 NS_IMETHODIMP HTMLEditor::CreateAnonymousElement(const nsAString& aTag,
@@ -379,12 +385,18 @@ NS_IMETHODIMP HTMLEditor::MouseMove(nsIDOMEvent* aMouseEvent) {
 
 NS_IMETHODIMP HTMLEditor::AddObjectResizeEventListener(
     nsIHTMLObjectResizeListener* aListener) {
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_ARG_POINTER(aListener);
+  if (!mObjectResizeEventListeners52.Contains(aListener)) {
+    mObjectResizeEventListeners52.AppendElement(*aListener);
+  }
+  return NS_OK;
 }
 
 NS_IMETHODIMP HTMLEditor::RemoveObjectResizeEventListener(
     nsIHTMLObjectResizeListener* aListener) {
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_ARG_POINTER(aListener);
+  mObjectResizeEventListeners52.RemoveElement(aListener);
+  return NS_OK;
 }
 
 /*****************************************************************************

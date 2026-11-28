@@ -10,6 +10,7 @@
 #include "nsStringFwd.h"
 class nsISupports;
 class nsICommandParams;
+class nsIControllerCommand;
 
 namespace mozilla {
 
@@ -48,6 +49,9 @@ class ControllerCommand {
   virtual nsresult DoCommand(const nsACString& aCommandName,
                              nsICommandParams* aParams,
                              nsISupports* aCommandContext) = 0;
+
+  // The script/XPCOM command this one forwards to, if any.
+  virtual nsIControllerCommand* AsXPCOMCommand() { return nullptr; }
 
  protected:
   virtual ~ControllerCommand() = default;

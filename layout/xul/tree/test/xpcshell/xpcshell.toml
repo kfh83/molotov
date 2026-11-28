@@ -1,3 +1,5 @@
 [DEFAULT]
 
 ["test_nsITreeView_52.js"]
+
+["test_xul_box_52.js"]

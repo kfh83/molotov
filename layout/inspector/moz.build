@@ -8,7 +8,14 @@ if CONFIG["ENABLE_TESTS"]:
     XPCSHELL_TESTS_MANIFESTS += ["tests/xpcshell/xpcshell.toml"]
 
 XPIDL_SOURCES += [
+    "inICSSValueSearch.idl",
     "inIDeepTreeWalker.idl",
+    "inIDOMUtils.idl",
+    "inIDOMView.idl",
+    "inISearchObserver.idl",
+    "inISearchProcess.idl",
+    "nsIDOMFontFace.idl",
+    "nsIDOMFontFaceList.idl",
 ]
 
 XPIDL_MODULE = "inspector"
@@ -25,11 +32,18 @@ EXPORTS.mozilla.dom += [
 
 UNIFIED_SOURCES += [
     "inDeepTreeWalker.cpp",
+    "inDOMUtils.cpp",
     "inLayoutUtils.cpp",
     "InspectorCSSParser.cpp",
     "InspectorFontFace.cpp",
     "InspectorUtils.cpp",
+    "nsFontFace.cpp",
+    "nsFontFaceList.cpp",
     "ServoStyleRuleMap.cpp",
+]
+
+XPCOM_MANIFESTS += [
+    "components.conf",
 ]
 
 include("/ipc/chromium/chromium-config.mozbuild")

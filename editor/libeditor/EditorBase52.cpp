@@ -10,6 +10,7 @@
 #include "EditorBase.h"
 
 #include "EditAction.h"
+#include "EditorUtils.h"
 #include "HTMLEditor.h"
 #include "TextEditor.h"
 #include "mozilla/Encoding.h"
@@ -583,13 +584,86 @@ NS_IMETHODIMP EditorBase::OutputToStream(nsIOutputStream* aStream,
 }
 
 NS_IMETHODIMP EditorBase::AddEditorObserver(nsIEditorObserver* aObserver) {
-  // nsIEditorObserver has no members until its 52 declaration is restored,
-  // so there is nothing to notify.
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_TRUE(aObserver, NS_ERROR_NULL_POINTER);
+  if (!mEditorObservers52.Contains(aObserver)) {
+    mEditorObservers52.AppendElement(*aObserver);
+  }
+  return NS_OK;
 }
 
 NS_IMETHODIMP EditorBase::RemoveEditorObserver(nsIEditorObserver* aObserver) {
+  NS_ENSURE_TRUE(aObserver, NS_ERROR_FAILURE);
+  mEditorObservers52.RemoveElement(aObserver);
+  return NS_OK;
+}
+
+/*****************************************************************************
+ * nsIEditorIMESupport and nsIPlaintextEditor (52)
+ *****************************************************************************/
+
+NS_IMETHODIMP EditorBase::GetPreferredIMEState(widget::IMEState* aState) {
+  NS_ENSURE_ARG_POINTER(aState);
+  Result<widget::IMEState, nsresult> state = GetPreferredIMEState();
+  if (state.isErr()) {
+    return state.unwrapErr();
+  }
+  *aState = state.unwrap();
+  return NS_OK;
+}
+
+NS_IMETHODIMP EditorBase::GetTextLength(int32_t* aTextLength) {
+  NS_ENSURE_ARG_POINTER(aTextLength);
+  *aTextLength = 0;
+  if (IsTextEditor()) {
+    uint32_t length = 0;
+    nsresult rv = AsTextEditor()->GetTextLength(&length);
+    NS_ENSURE_SUCCESS(rv, rv);
+    *aTextLength = static_cast<int32_t>(length);
+    return NS_OK;
+  }
+  // 52 counted the editable text of the root element.
+  Element* rootElement = GetRoot();
+  if (!rootElement) {
+    return NS_OK;
+  }
+  uint32_t totalLength = 0;
+  for (nsIContent* content = rootElement; content;
+       content = content->GetNextNode(rootElement)) {
+    if (content->IsText() &&
+        EditorUtils::IsEditableContent(*content, EditorType::HTML)) {
+      totalLength += content->AsText()->TextDataLength();
+    }
+  }
+  *aTextLength = static_cast<int32_t>(totalLength);
+  return NS_OK;
+}
+
+NS_IMETHODIMP EditorBase::GetMaxTextLength(int32_t* aMaxTextLength) {
+  NS_ENSURE_ARG_POINTER(aMaxTextLength);
+  *aMaxTextLength = IsTextEditor() ? AsTextEditor()->MaxTextLength() : -1;
+  return NS_OK;
+}
+
+NS_IMETHODIMP EditorBase::SetMaxTextLength(int32_t aMaxTextLength) {
+  // TextEditor overrides this; 153 HTML editors have no text length limit.
   return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP EditorBase::GetWrapWidth(int32_t* aWrapWidth) {
+  NS_ENSURE_ARG_POINTER(aWrapWidth);
+  *aWrapWidth = WrapWidth();
+  return NS_OK;
+}
+
+NS_IMETHODIMP EditorBase::SetWrapWidth(int32_t aWrapWidth) {
+  // 153 text controls wrap through their frame's style.
+  mWrapColumn = aWrapWidth;
+  return NS_OK;
+}
+
+NS_IMETHODIMP EditorBase::SetWrapColumn(int32_t aWrapColumn) {
+  mWrapColumn = aWrapColumn;
+  return NS_OK;
 }
 
 NS_IMETHODIMP EditorBase::AddEditActionListener(

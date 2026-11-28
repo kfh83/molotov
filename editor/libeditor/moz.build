@@ -97,6 +97,11 @@ SOURCES += [
     "EditorBase52.cpp",
 ]
 
+EXTRA_COMPONENTS += [
+    "EditorUtils.js",
+    "EditorUtils.manifest",
+]
+
 LOCAL_INCLUDES += [
     "/dom/base",
     "/dom/html",

@@ -9,9 +9,12 @@
 #include "CertVerifier.h"
 #include "TransportSecurityInfo.h"
 #include "mozilla/Maybe.h"
+#include "mozilla/Mutex.h"
 #include "mozilla/net/SSLTokensCache.h"
 #include "nsIInterfaceRequestor.h"
+#include "nsISSLSocketControl.h"
 #include "nsITLSSocketControl.h"
+#include "nsIX509Cert.h"
 #include "nsSocketTransportService2.h"
 
 #if defined(MOZ_DIAGNOSTIC_ASSERT_ENABLED)
@@ -33,10 +36,20 @@
 // (and only the main thread)). This is enforced via the macro
 // COMMON_SOCKET_CONTROL_ASSERT_ON_OWNING_THREAD() that should be called at the
 // beginning of every function in this class and all subclasses.
-class CommonSocketControl : public nsITLSSocketControl {
+class CommonSocketControl : public nsITLSSocketControl,
+                            public nsISSLSocketControl {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITLSSOCKETCONTROL
+
+  NS_IMETHOD GetNotificationCallbacks(
+      nsIInterfaceRequestor** aNotificationCallbacks) override;
+  NS_IMETHOD SetNotificationCallbacks(
+      nsIInterfaceRequestor* aNotificationCallbacks) override;
+  NS_IMETHOD GetNegotiatedNPN(nsACString& aNegotiatedNPN) override;
+  NS_IMETHOD GetClientCert(nsIX509Cert52** aClientCert) override;
+  NS_IMETHOD SetClientCert(nsIX509Cert52* aClientCert) override;
+  NS_IMETHOD GetBypassAuthentication(bool* aBypassAuthentication) override;
 
   CommonSocketControl(const nsCString& aHostName, int32_t aPort,
                       uint32_t aProviderFlags);
@@ -135,6 +148,10 @@ class CommonSocketControl : public nsITLSSocketControl {
     return mCanceled;
   }
   int32_t GetErrorCode();
+  void SetSentClientCert() {
+    COMMON_SOCKET_CONTROL_ASSERT_ON_OWNING_THREAD();
+    mSentClientCert = true;
+  }
 
  protected:
   virtual ~CommonSocketControl() = default;
@@ -178,6 +195,11 @@ class CommonSocketControl : public nsITLSSocketControl {
   bool mResumed;
   bool mIsBuiltCertChainRootBuiltInRoot;
   nsCString mPeerId;
+
+  mozilla::Mutex mSSLSocketControlMutex;
+  nsCOMPtr<nsIInterfaceRequestor> mNotificationCallbacks
+      MOZ_GUARDED_BY(mSSLSocketControlMutex);
+  nsCOMPtr<nsIX509Cert52> mClientCert MOZ_GUARDED_BY(mSSLSocketControlMutex);
 
 #if defined(MOZ_DIAGNOSTIC_ASSERT_ENABLED)
   const PRThread* mOwningThread;

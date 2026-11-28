@@ -56,10 +56,18 @@ already_AddRefed<nsIMIMEService> nsJARProtocolHandler::GetMimeService() {
   return do_AddRef(gJarHandler->MimeService());
 }
 
-NS_IMPL_ISUPPORTS(nsJARProtocolHandler, nsIProtocolHandler,
-                  nsIProtocolHandler153, nsISupportsWeakReference)
+NS_IMPL_ISUPPORTS(nsJARProtocolHandler, nsIJARProtocolHandler,
+                  nsIProtocolHandler, nsIProtocolHandler153,
+                  nsISupportsWeakReference)
 
 NS_IMPL_NSIPROTOCOLHANDLER_52ADAPTERS(nsJARProtocolHandler)
+
+NS_IMETHODIMP
+nsJARProtocolHandler::GetJARCache(nsIZipReaderCache** result) {
+  *result = mJARCache;
+  NS_ADDREF(*result);
+  return NS_OK;
+}
 
 already_AddRefed<nsJARProtocolHandler> nsJARProtocolHandler::GetSingleton() {
   if (!gJarHandler) {

@@ -25,6 +25,7 @@
 #include "mozilla/ipc/MessageChannel.h"
 #include "nsComponentManagerUtils.h"
 #include "nsContentPermissionHelper.h"
+#include "nsIDOMGeoGeolocation.h"
 #include "nsContentUtils.h"
 #include "nsGlobalWindowInner.h"
 #include "nsINamed.h"
@@ -1042,10 +1043,73 @@ void nsGeolocationService::MoveLocators(nsGeolocationService* aService) {
 // Geolocation
 ////////////////////////////////////////////////////
 
+namespace mozilla::dom {
+
+// Firefox 52's nsIDOMGeoGeolocation, the C++ entry points Geolocation
+// implemented directly in 52.
+class Geolocation52 final : public nsIDOMGeoGeolocation {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit Geolocation52(Geolocation* aGeo) : mGeo(aGeo) {}
+
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD WatchPosition(
+      nsIDOMGeoPositionCallback* aCallback,
+      nsIDOMGeoPositionErrorCallback* aErrorCallback,
+      UniquePtr<PositionOptions>&& aOptions, int32_t* aRetval) override {
+    NS_ENSURE_ARG(aCallback);
+    RefPtr<Geolocation> geo = mGeo;
+    ErrorResult rv;
+    *aRetval = geo->WatchPosition(GeoPositionCallback(aCallback),
+                                  GeoPositionErrorCallback(aErrorCallback),
+                                  std::move(aOptions), CallerType::System, rv);
+    return rv.StealNSResult();
+  }
+
+  MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHOD GetCurrentPosition(
+      nsIDOMGeoPositionCallback* aCallback,
+      nsIDOMGeoPositionErrorCallback* aErrorCallback,
+      UniquePtr<PositionOptions>&& aOptions) override {
+    NS_ENSURE_ARG(aCallback);
+    RefPtr<Geolocation> geo = mGeo;
+    return geo->GetCurrentPosition(GeoPositionCallback(aCallback),
+                                   GeoPositionErrorCallback(aErrorCallback),
+                                   std::move(aOptions), CallerType::System);
+  }
+
+  NS_IMETHOD ClearWatch(int32_t aWatchId) override {
+    mGeo->ClearWatch(aWatchId);
+    return NS_OK;
+  }
+
+ private:
+  ~Geolocation52() = default;
+
+  RefPtr<Geolocation> mGeo;
+};
+
+NS_IMPL_ADDREF(Geolocation52)
+NS_IMPL_RELEASE(Geolocation52)
+
+NS_IMETHODIMP
+Geolocation52::QueryInterface(REFNSIID aIID, void** aResult) {
+  if (aIID.Equals(NS_GET_IID(nsIDOMGeoGeolocation))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIDOMGeoGeolocation*>(this);
+    return NS_OK;
+  }
+  return mGeo->QueryInterface(aIID, aResult);
+}
+
+}  // namespace mozilla::dom
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(Geolocation)
   NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
   NS_INTERFACE_MAP_ENTRY(nsISupports)
   NS_INTERFACE_MAP_ENTRY(nsIGeolocationUpdate)
+  if (aIID.Equals(NS_GET_IID(nsIDOMGeoGeolocation))) {
+    foundInterface = new Geolocation52(this);
+  } else
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(Geolocation)

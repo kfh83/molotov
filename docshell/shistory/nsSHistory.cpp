@@ -21,6 +21,7 @@
 #include "nsIObserverService.h"
 #include "nsISHEntry.h"
 #include "nsISHistoryListener.h"
+#include "nsISHTransaction.h"
 #include "nsIURI.h"
 #include "nsIXULRuntime.h"
 #include "nsPIDOMWindowInlines.h"
@@ -354,12 +355,14 @@ NS_INTERFACE_MAP_BEGIN(nsSHistory)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISHistory153)
   NS_INTERFACE_MAP_ENTRY(nsISHistory153)
   NS_INTERFACE_MAP_ENTRY(nsISHistory)
+  NS_INTERFACE_MAP_ENTRY(nsISHistoryInternal)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_IMPL_QUERY_CLASSINFO(nsSHistory)
 NS_INTERFACE_MAP_END
 // The 153 interface comes first so script sees its writable index; every
 // other member both declare is either identical or renamed in nsISHistory153.
-NS_IMPL_CI_INTERFACE_GETTER(nsSHistory, nsISHistory153, nsISHistory)
+NS_IMPL_CI_INTERFACE_GETTER(nsSHistory, nsISHistory153, nsISHistory,
+                            nsISHistoryInternal)
 
 // static
 uint32_t nsSHistory::CalcMaxTotalViewers() {
@@ -1220,6 +1223,209 @@ nsSHistory::OnAttachGroupedSessionHistory(int32_t aOffset) {
   // Grouped session history (nsIGroupedSHistory) no longer exists, so a
   // history cannot become partial.
   return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+// 52's nsISHTransaction: a link of the list of root entries, which is now
+// the history's entry array. prev and next are the neighbouring entries.
+class nsSHTransaction final : public nsISHTransaction {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSISHTRANSACTION
+
+  nsSHTransaction(nsSHistory* aSHistory, SessionHistoryEntry* aEntry)
+      : mSHistory(aSHistory), mEntry(aEntry) {}
+
+ private:
+  ~nsSHTransaction() = default;
+
+  already_AddRefed<nsISHTransaction> Neighbour(int32_t aDelta) {
+    int32_t index = mSHistory->GetIndexOfEntry(mEntry);
+    return index < 0 ? nullptr
+                     : mSHistory->GetTransactionAtIndex(index + aDelta);
+  }
+
+  RefPtr<nsSHistory> mSHistory;
+  RefPtr<SessionHistoryEntry> mEntry;
+};
+
+NS_IMPL_ISUPPORTS(nsSHTransaction, nsISHTransaction)
+
+NS_IMETHODIMP
+nsSHTransaction::GetSHEntry(nsISHEntry** aSHEntry) {
+  *aSHEntry = do_AddRef(static_cast<nsISHEntry*>(mEntry.get())).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHTransaction::SetSHEntry(nsISHEntry* aSHEntry) {
+  nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(aSHEntry);
+  NS_ENSURE_ARG(entry);
+  int32_t index = mSHistory->GetIndexOfEntry(mEntry);
+  if (index < 0) {
+    return NS_ERROR_FAILURE;
+  }
+  nsresult rv = mSHistory->ReplaceEntry(index, entry);
+  NS_ENSURE_SUCCESS(rv, rv);
+  mEntry = entry->GetAsSessionHistoryEntry();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHTransaction::GetPrev(nsISHTransaction** aPrev) {
+  *aPrev = Neighbour(-1).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHTransaction::GetNext(nsISHTransaction** aNext) {
+  *aNext = Neighbour(1).take();
+  return NS_OK;
+}
+
+// The order of the list is the history's; links can't be rewired.
+NS_IMETHODIMP
+nsSHTransaction::SetPrev(nsISHTransaction* aPrev) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsSHTransaction::SetNext(nsISHTransaction* aNext) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsSHTransaction::Create(nsISHEntry* aSHEntry, nsISHTransaction* aPrev) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsSHTransaction::GetPersist(bool* aPersist) {
+  *aPersist = !mEntry->IsTransient();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHTransaction::SetPersist(bool aPersist) {
+  mEntry->SetPersist52(aPersist);
+  return NS_OK;
+}
+
+already_AddRefed<nsISHTransaction> nsSHistory::GetTransactionAtIndex(
+    int32_t aIndex) {
+  if (aIndex < 0 || aIndex >= Length()) {
+    return nullptr;
+  }
+  return mozilla::MakeAndAddRef<nsSHTransaction>(this, mEntries[aIndex]);
+}
+
+// nsISHistoryInternal (52)
+
+NS_IMETHODIMP
+nsSHistory::AddEntry(nsISHEntry* aEntry, bool aPersist) {
+  nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(aEntry);
+  NS_ENSURE_ARG(entry);
+  // A non-persistent entry is replaced by the next one added.
+  entry->GetAsSessionHistoryEntry()->SetPersist52(aPersist);
+  return AddEntry(entry);
+}
+
+NS_IMETHODIMP
+nsSHistory::GetRootTransaction(nsISHTransaction** aResult) {
+  *aResult = GetTransactionAtIndex(0).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::SetRootDocShell(nsIDocShell* aRootDocShell) {
+  RefPtr<BrowsingContext> bc;
+  if (nsCOMPtr<nsIDocShellTreeItem153> item =
+          do_QueryInterface(aRootDocShell)) {
+    bc = item->GetBrowsingContext();
+  }
+  if (aRootDocShell && (!bc || !bc->IsTop())) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  SetBrowsingContext(bc);
+  if (bc) {
+    mRootDocShellID = bc->GetHistoryID();
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::ReplaceEntry(int32_t aIndex, nsISHEntry* aReplaceEntry) {
+  nsCOMPtr<nsISHEntry153> entry = do_QueryInterface(aReplaceEntry);
+  NS_ENSURE_ARG(entry);
+  return ReplaceEntry(aIndex, entry);
+}
+
+NS_IMETHODIMP
+nsSHistory::NotifyOnHistoryReload(nsIURI* aReloadURI, uint32_t aReloadFlags,
+                                  bool* aCanReload) {
+  bool canReload = true;
+  NotifyListeners(
+      mListeners,
+      [&canReload](auto l) {
+        bool retval = true;
+        if (NS_SUCCEEDED(l->OnHistoryReload(&retval)) && !retval) {
+          canReload = false;
+        }
+      },
+      [&](auto l) {
+        bool retval = true;
+        if (NS_SUCCEEDED(l->OnHistoryReload(aReloadURI, aReloadFlags,
+                                            &retval)) &&
+            !retval) {
+          canReload = false;
+        }
+      });
+  *aCanReload = canReload;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::EvictOutOfRangeContentViewers(int32_t aIndex) {
+  return EvictOutOfRangeDocumentViewers(aIndex);
+}
+
+NS_IMETHODIMP
+nsSHistory::EvictExpiredContentViewerForEntry(nsIBFCacheEntry* aEntry) {
+  for (const RefPtr<SessionHistoryEntry>& entry : mEntries.Clone()) {
+    if (entry->HasBFCacheEntry(aEntry)) {
+      RefPtr<SHEntrySharedParentState> state = entry->SharedInfo();
+      EvictExpiredDocumentViewerForEntry(state);
+      return NS_OK;
+    }
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSHistory::EvictAllContentViewers() { return EvictAllDocumentViewers(); }
+
+static void CollectDocshellIDs52(SessionHistoryEntry* aEntry,
+                                 const nsTArray<uint64_t>& aIDs52,
+                                 nsTArray<nsID>& aIDs) {
+  uint64_t id52;
+  aEntry->GetDocshellID(&id52);
+  if (aIDs52.Contains(id52) && !aIDs.Contains(aEntry->DocshellID())) {
+    aIDs.AppendElement(aEntry->DocshellID());
+  }
+  for (SessionHistoryEntry* child : aEntry->Children()) {
+    if (child) {
+      CollectDocshellIDs52(child, aIDs52, aIDs);
+    }
+  }
+}
+
+NS_IMETHODIMP_(void)
+nsSHistory::RemoveEntries(nsTArray<uint64_t>& aIDs, int32_t aStartIndex) {
+  // 52 docshell IDs are the first 64 bits of the 153 ones.
+  nsTArray<nsID> ids;
+  for (SessionHistoryEntry* entry : mEntries) {
+    CollectDocshellIDs52(entry, aIDs, ids);
+  }
+  RemoveEntries(ids, aStartIndex);
 }
 
 static void LogEntry(SessionHistoryEntry* aEntry, int32_t aIndex,

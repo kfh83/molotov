@@ -70,6 +70,7 @@ UNIFIED_SOURCES += [
     "nsFontMetrics.cpp",
     "nsRect.cpp",
     "nsRegion.cpp",
+    "nsScriptableRegion.cpp",
     "nsThebesFontEnumerator.cpp",
     "nsTransform2D.cpp",
 ]

@@ -15,6 +15,8 @@
 #  include <unistd.h>
 #endif
 
+NS_IMPL_ISUPPORTS(nsGZFileWriter, nsIGZFileWriter)
+
 nsGZFileWriter::nsGZFileWriter()
     : mInitialized(false), mFinished(false), mGZFile(nullptr) {
   mZStream.avail_out = sizeof(mBuffer);
@@ -27,7 +29,7 @@ nsGZFileWriter::~nsGZFileWriter() {
   }
 }
 
-nsresult nsGZFileWriter::Init(nsIFile* aFile) {
+NS_IMETHODIMP nsGZFileWriter::Init(nsIFile* aFile) {
   if (NS_WARN_IF(mInitialized) || NS_WARN_IF(mFinished)) {
     return NS_ERROR_FAILURE;
   }
@@ -43,7 +45,7 @@ nsresult nsGZFileWriter::Init(nsIFile* aFile) {
   return InitANSIFileDesc(file);
 }
 
-nsresult nsGZFileWriter::InitANSIFileDesc(FILE* aFile) {
+NS_IMETHODIMP nsGZFileWriter::InitANSIFileDesc(FILE* aFile) {
   if (NS_WARN_IF(mInitialized) || NS_WARN_IF(mFinished)) {
     return NS_ERROR_FAILURE;
   }
@@ -60,7 +62,7 @@ nsresult nsGZFileWriter::InitANSIFileDesc(FILE* aFile) {
   return NS_OK;
 }
 
-nsresult nsGZFileWriter::Write(const nsACString& aStr) {
+NS_IMETHODIMP nsGZFileWriter::Write(const nsACString& aStr) {
   if (NS_WARN_IF(!mInitialized) || NS_WARN_IF(mFinished)) {
     return NS_ERROR_FAILURE;
   }
@@ -104,7 +106,7 @@ nsresult nsGZFileWriter::Write(const nsACString& aStr) {
   return NS_OK;
 }
 
-nsresult nsGZFileWriter::Finish() {
+NS_IMETHODIMP nsGZFileWriter::Finish() {
   if (NS_WARN_IF(!mInitialized) || NS_WARN_IF(mFinished)) {
     return NS_ERROR_FAILURE;
   }

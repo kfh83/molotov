@@ -193,6 +193,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocLoader)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink153)
+  NS_INTERFACE_MAP_ENTRY(nsISecurityEventSink)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsDocLoader)
 NS_INTERFACE_MAP_END
@@ -1656,7 +1657,8 @@ NS_IMETHODIMP nsDocLoader::AsyncOnChannelRedirect(
   return NS_OK;
 }
 
-void nsDocLoader::OnSecurityChange(nsISupports* aContext, uint32_t aState) {
+NS_IMETHODIMP nsDocLoader::OnSecurityChange(nsISupports* aContext,
+                                            uint32_t aState) {
   //
   // Fire progress notifications out to any registered nsIWebProgressListeners.
   //
@@ -1671,6 +1673,7 @@ void nsDocLoader::OnSecurityChange(nsISupports* aContext, uint32_t aState) {
   if (mParent) {
     mParent->OnSecurityChange(aContext, aState);
   }
+  return NS_OK;
 }
 
 /*

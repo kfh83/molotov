@@ -124,6 +124,12 @@ class TextEditor final : public EditorBase,
   MOZ_CAN_RUN_SCRIPT NS_IMETHOD EndOfDocument() final;
   MOZ_CAN_RUN_SCRIPT NS_IMETHOD InsertLineBreak() final;
   NS_IMETHOD GetTextLength(uint32_t* aCount) final;
+  NS_IMETHOD SetMaxTextLength(int32_t aLength) final {
+    mMaxTextLength = aLength;
+    return NS_OK;
+  }
+  using EditorBase::GetPreferredIMEState;
+  using EditorBase::GetTextLength;
 
   // Shouldn't be used internally, but we need these using declarations for
   // avoiding warnings of clang.
@@ -158,13 +164,6 @@ class TextEditor final : public EditorBase,
    *   default: -1 (unlimited).
    */
   int32_t MaxTextLength() const { return mMaxTextLength; }
-  void SetMaxTextLength(int32_t aLength) { mMaxTextLength = aLength; }
-
-  /**
-   * This updates the wrap width used for initializing a document encoder within
-   * a call of EditorBase::GetAndInitDocEncoder().
-   */
-  void SetWrapColumn(int32_t aWrapColumn) { mWrapColumn = aWrapColumn; }
 
   /**
    * Replace existed string with a string.

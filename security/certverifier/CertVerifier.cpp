@@ -779,6 +779,21 @@ Result CertVerifier::VerifyCert(
       break;
     }
 
+    case VerifyUsage::ObjectSigner: {
+      NSSCertDBTrustDomain trustDomain(
+          trustObjectSigning, defaultRevCheckMode, mOCSPCache,
+          mSignatureCache.get(), mTrustCache.get(), pinArg, mOCSPTimeoutSoft,
+          mOCSPTimeoutHard, mCertShortLifetimeInDays, MIN_RSA_BITS_WEAK,
+          mCRLiteMode, originAttributes, mThirdPartyRootInputs,
+          mThirdPartyIntermediateInputs, extraCertificates, sctsFromTLSInput,
+          mCTVerifier, builtChain, nullptr, nullptr);
+      rv = BuildCertChain(
+          trustDomain, certDER, time, EndEntityOrCA::MustBeEndEntity,
+          KeyUsage::digitalSignature, KeyPurposeId::id_kp_codeSigning,
+          CertPolicyId::anyPolicy, stapledOCSPResponse);
+      break;
+    }
+
     case VerifyUsage::EmailRecipient: {
       // TODO: The higher level S/MIME processing should pass in which key
       // usage it is trying to verify for, and base its algorithm choices

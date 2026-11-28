@@ -795,7 +795,7 @@ LoginManagerAuthPrompter.prototype = {
         );
       }
 
-      ok = await Services.prompt.asyncPromptAuth(
+      ok = await Services.prompt.asyncPromptAuth153(
         this._browser?.browsingContext,
         Ci.nsIPrompt153.MODAL_TYPE_TAB,
         aChannel,

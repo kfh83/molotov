@@ -1060,7 +1060,8 @@ nsIOService::SocketProcessTelemetryPing() {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsIOService, nsIIOService, nsIIOService153, nsINetUtil,
+NS_IMPL_ISUPPORTS(nsIOService, nsIIOService, nsIIOService2, nsIIOService153,
+                  nsINetUtil,
                   nsINetUtil153, nsISpeculativeConnect,
                   nsISpeculativeConnect153, nsIObserver, nsIIOServiceInternal,
                   nsISupportsWeakReference, nsIObserverService153,
@@ -1604,6 +1605,36 @@ nsIOService::NewChannel(const nsACString& aSpec, const char* aCharset,
                     nsContentUtils::GetSystemPrincipal(), nullptr,
                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                     nsIContentPolicy::TYPE_OTHER, result);
+}
+
+NS_IMETHODIMP
+nsIOService::NewChannelFromURIWithProxyFlags2(
+    nsIURI* aURI, nsIURI* aProxyURI, uint32_t aProxyFlags,
+    nsIDOMNode* aLoadingNode, nsIPrincipal52* aLoadingPrincipal,
+    nsIPrincipal52* aTriggeringPrincipal, uint32_t aSecurityFlags,
+    uint32_t aContentPolicyType, nsIChannel** result) {
+  nsCOMPtr<nsINode> loadingNode = do_QueryInterface(aLoadingNode);
+  if (aLoadingNode && !loadingNode) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  nsCOMPtr<nsIPrincipal> loadingPrincipal = do_QueryInterface(aLoadingPrincipal);
+  nsCOMPtr<nsIPrincipal> triggeringPrincipal =
+      do_QueryInterface(aTriggeringPrincipal);
+  return NewChannelFromURIWithProxyFlags(
+      aURI, aProxyURI, aProxyFlags, loadingNode, loadingPrincipal,
+      triggeringPrincipal, aSecurityFlags,
+      static_cast<nsContentPolicyType>(aContentPolicyType), result);
+}
+
+NS_IMETHODIMP
+nsIOService::NewChannelFromURIWithProxyFlags(nsIURI* aURI, nsIURI* aProxyURI,
+                                             uint32_t aProxyFlags,
+                                             nsIChannel** result) {
+  return NewChannelFromURIWithProxyFlags(
+      aURI, aProxyURI, aProxyFlags, nullptr,
+      nsContentUtils::GetSystemPrincipal(), nullptr,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsIContentPolicy::TYPE_OTHER, result);
 }
 
 NS_IMETHODIMP

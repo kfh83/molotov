@@ -8,10 +8,12 @@
 #include "mozilla/RefPtr.h"
 #include "nsAutoConfig.h"
 #include "nsIObserver.h"
+#include "nsIReadConfig.h"
 
-class nsReadConfig final : public nsIObserver {
+class nsReadConfig final : public nsIReadConfig, public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSIREADCONFIG
   NS_DECL_NSIOBSERVER
 
   nsReadConfig();

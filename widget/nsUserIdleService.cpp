@@ -415,7 +415,8 @@ nsUserIdleService::~nsUserIdleService() {
 }
 
 NS_IMPL_ISUPPORTS(nsUserIdleService, nsIUserIdleService,
-                  nsIUserIdleServiceInternal)
+                  nsIUserIdleServiceInternal, nsIIdleService,
+                  nsIIdleServiceInternal)
 
 void nsUserIdleService::SetDisabledForShutdown() {
   SetDisabled(true);
@@ -611,7 +612,8 @@ nsUserIdleService::ResetIdleTimeOut(uint32_t idleDeltaInMS) {
                         notifyList[numberOfPendingNotifications]);
 #endif
     notifyList[numberOfPendingNotifications]->Observe(
-        this, OBSERVER_TOPIC_ACTIVE, timeStr.get());
+        static_cast<nsIUserIdleService*>(this), OBSERVER_TOPIC_ACTIVE,
+        timeStr.get());
   }
   return NS_OK;
 }
@@ -799,8 +801,9 @@ void nsUserIdleService::IdleTimerCallback(void) {
     nsAutoCString timeCStr;
     timeCStr.AppendInt(currentIdleTimeInS);
     AUTO_PROFILER_MARKER_TEXT("UserIdle::IdleCallback", OTHER, {}, timeCStr);
-    notifyList[numberOfPendingNotifications]->Observe(this, OBSERVER_TOPIC_IDLE,
-                                                      timeStr.get());
+    notifyList[numberOfPendingNotifications]->Observe(
+        static_cast<nsIUserIdleService*>(this), OBSERVER_TOPIC_IDLE,
+        timeStr.get());
   }
 }
 

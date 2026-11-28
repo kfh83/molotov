@@ -197,9 +197,27 @@ class nsXPConnect final : public nsIXPConnect {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
+  NS_DECL_NSIXPCONNECT
+
+  nsIPrincipal* GetPrincipal(JSObject* obj,
+                             bool allowShortCircuit) const override;
+  char* DebugPrintJSStack(bool showArgs, bool showLocals,
+                          bool showThisProps) override;
 
   // non-interface implementation
  public:
+  // This gets a non-addref'd pointer.
+  static nsXPConnect* XPConnect() {
+    // Do a release-mode assert that we're not doing anything significant in
+    // XPConnect off the main thread. If you're an extension developer hitting
+    // this, you need to change your code. See bug 716167.
+    if (!MOZ_LIKELY(NS_IsMainThread())) {
+      MOZ_CRASH();
+    }
+
+    return gSelf;
+  }
+
   static XPCJSRuntime* GetRuntimeInstance();
   XPCJSContext* GetContext() { return mContext; }
 
@@ -234,8 +252,6 @@ class nsXPConnect final : public nsIXPConnect {
 
   XPCJSContext* mContext = nullptr;
   XPCJSRuntime* mRuntime = nullptr;
-
-  friend class nsIXPConnect;
 
  public:
   static nsIScriptSecurityManager* gScriptSecurityManager;
@@ -1319,6 +1335,7 @@ class XPCWrappedNative final : public nsIXPConnectWrappedNative {
   NS_DECL_CYCLE_COLLECTION_CLASS(XPCWrappedNative)
 
   JSObject* GetJSObject() override;
+  NS_DECL_NSIXPCONNECTWRAPPEDNATIVE
 
   bool IsValid() const { return mFlatJSObject.hasFlag(FLAT_JS_OBJECT_VALID); }
 
@@ -1330,8 +1347,6 @@ class XPCWrappedNative final : public nsIXPConnectWrappedNative {
   void ClearMayHoldJSMutableURI() {
     mFlatJSObject.unsetFlags(MAY_HOLD_JS_MUTABLE_URI);
   }
-
-  nsresult DebugDump(int16_t depth);
 
 #define XPC_SCOPE_WORD(s) (intptr_t(s))
 #define XPC_SCOPE_MASK (intptr_t(0x3))
@@ -1571,6 +1586,13 @@ class nsXPCWrappedJS final : protected nsAutoXPTCStub,
       nsXPCWrappedJS, nsIXPConnectWrappedJS)
 
   JSObject* GetJSObject() override;
+  NS_DECL_NSIXPCONNECTWRAPPEDJS
+
+  // Returns the global object for our JS object. If this object is a
+  // cross-compartment wrapper, returns the compartment's first global.
+  // The global we return is guaranteed to be same-compartment with the
+  // object.
+  JSObject* GetJSObjectGlobal();
 
   // This method is defined in XPCWrappedJSClass.cpp to preserve VCS blame.
   NS_IMETHOD CallMethod(uint16_t methodIndex, const nsXPTMethodInfo* info,
@@ -1586,8 +1608,6 @@ class nsXPCWrappedJS final : protected nsAutoXPTCStub,
                                REFNSIID aIID, nsXPCWrappedJS** wrapper);
 
   nsISomeInterface* GetXPTCStub() { return mXPTCStub; }
-
-  nsresult DebugDump(int16_t depth);
 
   /**
    * This getter does not change the color of the JSObject meaning that the

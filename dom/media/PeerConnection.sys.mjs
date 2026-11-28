@@ -113,6 +113,11 @@ export class GlobalPCList {
     }
   }
 
+  hasActivePeerConnection(winID) {
+    _globalPCList.removeNullRefs(winID);
+    return !!_globalPCList._list[winID];
+  }
+
   handleGMPCrash(data) {
     let broadcastPluginCrash = function (list, winID, pluginID, pluginName) {
       if (list.hasOwnProperty(winID)) {
@@ -207,7 +212,10 @@ export class GlobalPCList {
 }
 
 setupPrototype(GlobalPCList, {
-  QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIObserver",
+    "IPeerConnectionManager",
+  ]),
   classID: PC_MANAGER_CID,
 });
 

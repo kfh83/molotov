@@ -512,6 +512,20 @@ unsafe impl Sync for {name} {{}}
 """
 
 
+const_holder_tmpl = """\
+// A parentless interface that only holds constants (as Firefox 52 allowed):
+// no object implements it and it has no vtable, so this type only carries the
+// IID and the constants.
+pub enum {name} {{}}
+
+impl {name} {{
+    pub const IID: nsIID = nsID(0x{m0}, 0x{m1}, 0x{m2},
+                                [{m3joined}]);
+}}
+
+"""
+
+
 wrapper_tmpl = """\
 // The implementations of the function wrappers which are exposed to rust code.
 // Call these methods rather than manually calling through the VTable struct.
@@ -555,7 +569,7 @@ def write_interface(iface, fd):
     if iface.namemap is None:
         raise Exception("Interface was not resolved.")
 
-    assert iface.base or (iface.name == "nsISupports")
+    assert iface.base or (iface.name == "nsISupports") or iface.isConstOnly()
 
     # Extract the UUID's information so that it can be written into the struct definition
     names = uuid_decoder.match(iface.attributes.uuid).groupdict()
@@ -571,7 +585,10 @@ def write_interface(iface, fd):
         else:
             fd.write(f"/// `interface {iface.name}`\n///\n")
     printComments(fd, iface.doccomments, "")
-    fd.write(struct_tmpl.format(**names))
+    if iface.isConstHolder():
+        fd.write(const_holder_tmpl.format(**names))
+    else:
+        fd.write(struct_tmpl.format(**names))
 
     if iface.attributes.rust_sync:
         fd.write(sendsync_tmpl.format(name=name))
@@ -609,15 +626,16 @@ def write_interface(iface, fd):
                 )
             )
 
-    fd.write(
-        vtable_tmpl.format(
-            name=name,
-            base=base_vtable_tmpl.format(name=base)
-            if iface.base is not None
-            else "",
-            entries="\n".join(entries),
+    if not iface.isConstHolder():
+        fd.write(
+            vtable_tmpl.format(
+                name=name,
+                base=base_vtable_tmpl.format(name=base)
+                if iface.base is not None
+                else "",
+                entries="\n".join(entries),
+            )
         )
-    )
 
     # Get all of the constants
     consts = []

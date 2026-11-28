@@ -105,7 +105,8 @@ def print_rust_macros_bindings(idl, fd, relpath):
     fd.write("{static D: &[Interface] = &[\n")
 
     for p in idl.productions:
-        if p.kind == "interface":
+        # Const holders have no vtable, so #[xpcom] can't implement them.
+        if p.kind == "interface" and not p.isConstHolder():
             write_interface(p, fd)
 
     fd.write("]; D}\n")

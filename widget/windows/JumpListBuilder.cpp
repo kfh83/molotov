@@ -8,15 +8,19 @@
 #include <propvarutil.h>
 #include <shellapi.h>
 #include "JumpListBuilder.h"
+#include "JumpListItem.h"
 #include "mozilla/CmdLineAndEnvUtils.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/dom/Promise.h"
 #include "mozilla/dom/WindowsJumpListShortcutDescriptionBinding.h"
 #include "mozilla/mscom/EnsureMTA.h"
+#include "nsArrayUtils.h"
 #include "nsIArray.h"
+#include "nsIMutableArray.h"
 #include "nsIFile.h"
 #include "nsIObserverService.h"
 #include "nsServiceManagerUtils.h"
+#include "nsThreadUtils.h"
 #include "WinTaskbar.h"
 #include "WinUtils.h"
 
@@ -269,13 +273,19 @@ NS_IMETHODIMP JumpListBuilder::InitListBuild(nsIMutableArray* removedItems,
 
   if (sBuildingList) AbortListBuild();
 
-  // 52 returned the items the user removed as nsIJumpListShortcut and
-  // nsIJumpListLink objects; without those interfaces removedItems stays
-  // empty.
+  // The returned objArray of removed items are for manually removed items.
+  // This does not return items which are removed because they were previously
+  // part of the jump list but are no longer part of the jump list.
   RefPtr<IObjectArray> objArray;
   if (SUCCEEDED(jumpListMgr->BeginList(
           &mMaxItems, IID_PPV_ARGS(static_cast<IObjectArray**>(
                           getter_AddRefs(objArray)))))) {
+    if (objArray) {
+      TransferIObjectArrayToIMutableArray52(objArray, removedItems);
+    }
+
+    RemoveIconCacheForItems52(removedItems);
+
     sBuildingList = true;
     *_retval = true;
   }
@@ -283,22 +293,118 @@ NS_IMETHODIMP JumpListBuilder::InitListBuild(nsIMutableArray* removedItems,
   return NS_OK;
 }
 
-// 52 converted nsIJumpListItem objects (shortcuts, links, separators) into
-// shell links and items. Those interfaces are not available, so only lists
-// without items can be built.
-nsresult JumpListBuilder::ItemsToObjectArray52(
-    nsIArray* aItems, RefPtr<IObjectArray>& aObjArray) {
+// Ensures that we don't have old ICO files that aren't in our jump lists
+// anymore left over in the cache.
+void JumpListBuilder::RemoveIconCacheForItems52(nsIMutableArray* items) {
   uint32_t length = 0;
-  aItems->GetLength(&length);
-  if (length) {
-    return NS_ERROR_NOT_IMPLEMENTED;
-  }
+  items->GetLength(&length);
+  for (uint32_t i = 0; i < length; ++i) {
+    nsCOMPtr<nsIJumpListShortcut> shortcut = do_QueryElementAt(items, i);
+    if (!shortcut) continue;
 
+    nsCOMPtr<nsIURI> uri;
+    nsresult rv = shortcut->GetFaviconPageUri(getter_AddRefs(uri));
+    if (NS_FAILED(rv) || !uri) continue;
+
+    // The local file path of the icon is stored inside the nsIURI.
+    nsAutoCString spec;
+    if (NS_FAILED(uri->GetSpec(spec))) continue;
+
+    nsAutoString iconPath = NS_ConvertUTF8toUTF16(spec);
+    mIOThread->Dispatch(
+        NS_NewRunnableFunction(
+            "JumpListBuilder::DeleteIcon52",
+            [iconPath]() {
+              nsCOMPtr<nsIFile> icoFile;
+              if (NS_FAILED(NS_NewLocalFile(iconPath, getter_AddRefs(icoFile))))
+                return;
+              // Check that we aren't deleting some arbitrary file that is not
+              // an icon.
+              bool exists = false;
+              if (StringTail(iconPath, 4).LowerCaseEqualsASCII(".ico") &&
+                  NS_SUCCEEDED(icoFile->Exists(&exists)) && exists) {
+                icoFile->Remove(false);
+              }
+            }),
+        NS_DISPATCH_NORMAL);
+
+    // The shortcut was generated from an IShellLinkW so IShellLinkW can
+    // only tell us what the original icon is and not the URI.
+    // So this field was used only temporarily as the actual icon file
+    // path.  It should be cleared.
+    shortcut->SetFaviconPageUri(nullptr);
+  }
+}
+
+// Converts the items the user removed into nsIJumpListShortcut and
+// nsIJumpListLink objects.
+void JumpListBuilder::TransferIObjectArrayToIMutableArray52(
+    IObjectArray* objArray, nsIMutableArray* removedItems) {
+  uint32_t count = 0;
+  objArray->GetCount(&count);
+
+  for (uint32_t idx = 0; idx < count; idx++) {
+    nsresult rv = NS_ERROR_UNEXPECTED;
+    nsCOMPtr<nsIJumpListItem> item;
+    RefPtr<IShellLinkW> pLink;
+    RefPtr<IShellItem> pItem;
+
+    if (SUCCEEDED(objArray->GetAt(idx, IID_IShellLinkW, getter_AddRefs(pLink)))) {
+      nsCOMPtr<nsIJumpListShortcut> shortcut = new JumpListShortcut();
+      rv = JumpListShortcut::GetJumpListShortcut(pLink, shortcut);
+      item = shortcut;
+    } else if (SUCCEEDED(objArray->GetAt(idx, IID_IShellItem,
+                                         getter_AddRefs(pItem)))) {
+      nsCOMPtr<nsIJumpListLink> link = new JumpListLink();
+      rv = JumpListLink::GetJumpListLink(pItem, link);
+      item = link;
+    }
+
+    if (NS_SUCCEEDED(rv)) {
+      removedItems->AppendElement(item, false);
+    }
+  }
+}
+
+// Converts nsIJumpListItem objects into shell links (shortcuts, separators)
+// and shell items (links). Task lists only take shell links.
+nsresult JumpListBuilder::ItemsToObjectArray52(
+    nsIArray* aItems, bool aTasks, RefPtr<IObjectArray>& aObjArray) {
+  nsresult rv;
   RefPtr<IObjectCollection> collection;
   HRESULT hr = CoCreateInstance(CLSID_EnumerableObjectCollection, nullptr,
                                 CLSCTX_INPROC_SERVER, IID_IObjectCollection,
                                 getter_AddRefs(collection));
   if (FAILED(hr)) return NS_ERROR_UNEXPECTED;
+
+  uint32_t length = 0;
+  aItems->GetLength(&length);
+  for (uint32_t i = 0; i < length; ++i) {
+    nsCOMPtr<nsIJumpListItem> item = do_QueryElementAt(aItems, i);
+    if (!item) continue;
+    int16_t type;
+    if (NS_FAILED(item->GetType(&type))) {
+      if (aTasks) return NS_ERROR_INVALID_ARG;
+      continue;
+    }
+
+    if (type == nsIJumpListItem::JUMPLIST_ITEM_SEPARATOR) {
+      RefPtr<IShellLinkW> link;
+      rv = JumpListSeparator::GetSeparator(link);
+      if (NS_FAILED(rv)) return rv;
+      collection->AddObject(link);
+    } else if (type == nsIJumpListItem::JUMPLIST_ITEM_LINK && !aTasks) {
+      RefPtr<IShellItem2> shellItem;
+      rv = JumpListLink::GetShellItem(item, shellItem);
+      if (NS_FAILED(rv)) return rv;
+      collection->AddObject(shellItem);
+    } else if (type == nsIJumpListItem::JUMPLIST_ITEM_SHORTCUT || aTasks) {
+      RefPtr<IShellLinkW> link;
+      rv = JumpListShortcut::GetShellLink(item, link, mIOThread);
+      if (NS_FAILED(rv)) return rv;
+      collection->AddObject(link);
+    }
+  }
 
   hr = collection->QueryInterface(IID_IObjectArray, getter_AddRefs(aObjArray));
   if (FAILED(hr)) return NS_ERROR_UNEXPECTED;
@@ -322,7 +428,7 @@ NS_IMETHODIMP JumpListBuilder::AddListToBuild(int16_t aCatType,
       NS_ENSURE_ARG_POINTER(items);
 
       RefPtr<IObjectArray> pArray;
-      rv = ItemsToObjectArray52(items, pArray);
+      rv = ItemsToObjectArray52(items, true, pArray);
       if (NS_FAILED(rv)) return rv;
 
       // Add the tasks

@@ -1,0 +1,26 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#ifndef nsErrorService_h__
+#define nsErrorService_h__
+
+#include "nsIErrorService.h"
+#include "nsClassHashtable.h"
+#include "nsHashKeys.h"
+#include "nsString.h"
+
+class nsErrorService final : public nsIErrorService {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIERRORSERVICE
+
+  nsErrorService() = default;
+
+ private:
+  ~nsErrorService() = default;
+
+  nsClassHashtable<nsUint32HashKey, nsCString> mErrorStringBundleURLMap;
+};
+
+#endif  // nsErrorService_h__

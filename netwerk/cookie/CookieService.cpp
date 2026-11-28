@@ -30,6 +30,7 @@
 #include "mozilla/StoragePrincipalHelper.h"
 #include "mozIThirdPartyUtil.h"
 #include "nsArrayEnumerator.h"
+#include "nsILineInputStream.h"
 #include "nsCOMArray.h"
 #include "nsContentUtils.h"
 #include "nsICookiePermission.h"
@@ -239,7 +240,7 @@ already_AddRefed<CookieService> CookieService::GetSingleton() {
  ******************************************************************************/
 
 NS_IMPL_ISUPPORTS(CookieService, nsICookieService, nsICookieService153,
-                  nsICookieManager, nsICookieManager153,
+                  nsICookieManager, nsICookieManager2, nsICookieManager153,
                   nsIObserver, nsISupportsWeakReference, nsIMemoryReporter)
 
 CookieService::CookieService() = default;
@@ -1135,6 +1136,52 @@ void CookieService::SetCookieStringInternal(nsIURI* aHostURI,
                      isForeign, bc);
 }
 
+// 52's optional originAttributes argument: missing means the default
+// attributes, with a console warning.
+static nsresult InitOriginAttributes52(OriginAttributes& aAttrs,
+                                       JS::Handle<JS::Value> aOriginAttributes,
+                                       JSContext* aCx, uint8_t aArgc,
+                                       const char16_t* aMethod) {
+  if (aArgc == 0) {
+    nsAutoString message(u"\u201C"_ns);
+    message.Append(aMethod);
+    message.AppendLiteral(
+        u"\u201D is changed. Update your code and pass the correct "
+        u"originAttributes.");
+    nsContentUtils::ReportToConsoleNonLocalized(
+        message, nsIScriptError::warningFlag, "Cookie Manager"_ns, nullptr);
+    return NS_OK;
+  }
+  if (!aOriginAttributes.isObject() || !aAttrs.Init(aCx, aOriginAttributes)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return NS_OK;
+}
+
+// 52 expiries are in seconds and were not capped; clamp to the max-age cap so
+// validation keeps the cookie.
+static int64_t ExpiryInMSec52(int64_t aExpiry, bool aIsSession) {
+  int64_t expiry = aExpiry > INT64_MAX / PR_MSEC_PER_SEC   ? INT64_MAX
+                   : aExpiry < INT64_MIN / PR_MSEC_PER_SEC ? INT64_MIN
+                                                           : aExpiry * PR_MSEC_PER_SEC;
+  int64_t maxageCap = StaticPrefs::network_cookie_maxageCap();
+  if (!aIsSession && maxageCap) {
+    expiry = std::min(expiry,
+                      PR_Now() / PR_USEC_PER_MSEC + maxageCap * PR_MSEC_PER_SEC);
+  }
+  return expiry;
+}
+
+static nsresult NewCookieEnumerator52(
+    const nsTArray<RefPtr<nsICookie153>>& aCookies,
+    nsISimpleEnumerator** aEnumerator) {
+  nsCOMArray<nsICookie> cookieList(aCookies.Length());
+  for (nsICookie153* cookie : aCookies) {
+    cookieList.AppendObject(static_cast<Cookie*>(cookie));
+  }
+  return NS_NewArrayEnumerator(aEnumerator, cookieList, NS_GET_IID(nsICookie));
+}
+
 NS_IMETHODIMP
 CookieService::GetEnumerator(nsISimpleEnumerator** aEnumerator) {
   if (!IsInitialized()) {
@@ -1150,13 +1197,7 @@ CookieService::GetEnumerator(nsISimpleEnumerator** aEnumerator) {
   nsTArray<RefPtr<nsICookie153>> cookies;
   storage->GetCookies(cookies);
 
-  nsCOMArray<nsICookie> cookieList(cookies.Length());
-  for (nsICookie153* cookie : cookies) {
-    cookieList.AppendObject(static_cast<Cookie*>(cookie));
-  }
-
-  return NS_NewArrayEnumerator(aEnumerator, cookieList,
-                               NS_GET_IID(nsICookie));
+  return NewCookieEnumerator52(cookies, aEnumerator);
 }
 
 NS_IMETHODIMP
@@ -1230,6 +1271,202 @@ CookieService::UsePrivateMode(bool aIsPrivate,
   mUsePrivateMode = aIsPrivate;
 
   return aCallback->Callback();
+}
+
+NS_IMETHODIMP
+CookieService::Add(const nsACString& aHost, const nsACString& aPath,
+                   const nsACString& aName, const nsACString& aValue,
+                   bool aIsSecure, bool aIsHttpOnly, bool aIsSession,
+                   int64_t aExpiry, JS::Handle<JS::Value> aOriginAttributes,
+                   JSContext* aCx, uint8_t aArgc) {
+  OriginAttributes attrs;
+  nsresult rv = InitOriginAttributes52(attrs, aOriginAttributes, aCx, aArgc,
+                                       u"nsICookieManager2.add()");
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  return AddNative(aHost, aPath, aName, aValue, aIsSecure, aIsHttpOnly,
+                   aIsSession, aExpiry, &attrs);
+}
+
+NS_IMETHODIMP_(nsresult)
+CookieService::AddNative(const nsACString& aHost, const nsACString& aPath,
+                         const nsACString& aName, const nsACString& aValue,
+                         bool aIsSecure, bool aIsHttpOnly, bool aIsSession,
+                         int64_t aExpiry, OriginAttributes* aOriginAttributes) {
+  if (NS_WARN_IF(!aOriginAttributes)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<nsICookieValidation> validation;
+  nsresult rv = AddInternal(
+      nullptr, aHost, aPath, aName, aValue, aIsSecure, aIsHttpOnly, aIsSession,
+      ExpiryInMSec52(aExpiry, aIsSession), aOriginAttributes,
+      nsICookie153::SAMESITE_UNSET, nsICookie153::SCHEME_UNSET,
+      /* partitioned: */ false, /* from http: */ true, nullptr,
+      getter_AddRefs(validation));
+  // 52 dropped invalid cookies silently.
+  if (rv == NS_ERROR_ILLEGAL_VALUE) {
+    return NS_OK;
+  }
+  return rv;
+}
+
+NS_IMETHODIMP
+CookieService::CookieExists(nsICookie2* aCookie,
+                            JS::Handle<JS::Value> aOriginAttributes,
+                            JSContext* aCx, uint8_t aArgc,
+                            bool* aFoundCookie) {
+  NS_ENSURE_ARG_POINTER(aCookie);
+  NS_ENSURE_ARG_POINTER(aCx);
+  NS_ENSURE_ARG_POINTER(aFoundCookie);
+
+  OriginAttributes attrs;
+  nsresult rv = InitOriginAttributes52(attrs, aOriginAttributes, aCx, aArgc,
+                                       u"nsICookieManager2.cookieExists()");
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  return CookieExistsNative(aCookie, &attrs, aFoundCookie);
+}
+
+NS_IMETHODIMP_(nsresult)
+CookieService::CookieExistsNative(nsICookie2* aCookie,
+                                  OriginAttributes* aOriginAttributes,
+                                  bool* aFoundCookie) {
+  NS_ENSURE_ARG_POINTER(aCookie);
+
+  nsAutoCString host, name, path;
+  nsresult rv = aCookie->GetHost(host);
+  NS_ENSURE_SUCCESS(rv, rv);
+  rv = aCookie->GetName(name);
+  NS_ENSURE_SUCCESS(rv, rv);
+  rv = aCookie->GetPath(path);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  return CookieExistsNative(host, path, name, aOriginAttributes, aFoundCookie);
+}
+
+NS_IMETHODIMP
+CookieService::CountCookiesFromHost(const nsACString& aHost,
+                                    uint32_t* aCountFromHost) {
+  OriginAttributes attrs;
+  return CountCookiesFromHostNative(aHost, &attrs, aCountFromHost);
+}
+
+NS_IMETHODIMP
+CookieService::GetCookiesFromHost(const nsACString& aHost,
+                                  JS::Handle<JS::Value> aOriginAttributes,
+                                  JSContext* aCx, uint8_t aArgc,
+                                  nsISimpleEnumerator** aEnumerator) {
+  OriginAttributes attrs;
+  nsresult rv = InitOriginAttributes52(attrs, aOriginAttributes, aCx, aArgc,
+                                       u"nsICookieManager2.getCookiesFromHost()");
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsTArray<RefPtr<nsICookie153>> cookies;
+  rv = GetCookiesFromHostNative(aHost, &attrs, false, cookies);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  return NewCookieEnumerator52(cookies, aEnumerator);
+}
+
+NS_IMETHODIMP
+CookieService::GetCookiesWithOriginAttributes(
+    const nsAString& aPattern, const nsACString& aHost,
+    nsISimpleEnumerator** aEnumerator) {
+  nsTArray<RefPtr<nsICookie153>> cookies;
+  nsresult rv = GetCookiesWithOriginAttributes(aPattern, aHost, false, cookies);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  return NewCookieEnumerator52(cookies, aEnumerator);
+}
+
+NS_IMETHODIMP
+CookieService::ImportCookies(nsIFile* aCookieFile) {
+  if (!IsInitialized()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  // 52 refused to import cookies into a private browsing session.
+  if (mUsePrivateMode) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  nsCOMPtr<nsIInputStream> fileInputStream;
+  nsresult rv =
+      NS_NewLocalFileInputStream(getter_AddRefs(fileInputStream), aCookieFile);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsCOMPtr<nsILineInputStream> lineInputStream =
+      do_QueryInterface(fileInputStream, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  mPersistentStorage->EnsureInitialized();
+
+  // Netscape cookies.txt lines:
+  //   host \t isDomain \t path \t secure \t expires \t name \t cookie
+  // with "#HttpOnly_" prefixed to the host of HttpOnly cookies.
+  constexpr auto kHttpOnlyPrefix = "#HttpOnly_"_ns;
+  const int64_t currentTime = PR_Now() / PR_USEC_PER_SEC;
+  OriginAttributes attrs;
+  nsAutoCString buffer;
+  bool isMore = true;
+  while (isMore && NS_SUCCEEDED(lineInputStream->ReadLine(buffer, &isMore))) {
+    bool isHttpOnly = false;
+    int32_t hostIndex = 0;
+    if (StringBeginsWith(buffer, kHttpOnlyPrefix)) {
+      isHttpOnly = true;
+      hostIndex = int32_t(kHttpOnlyPrefix.Length());
+    } else if (buffer.IsEmpty() || buffer.First() == '#') {
+      continue;
+    }
+
+    int32_t isDomainIndex, pathIndex, secureIndex, expiresIndex, nameIndex,
+        cookieIndex;
+    if ((isDomainIndex = buffer.FindChar('\t', hostIndex) + 1) == 0 ||
+        (pathIndex = buffer.FindChar('\t', isDomainIndex) + 1) == 0 ||
+        (secureIndex = buffer.FindChar('\t', pathIndex) + 1) == 0 ||
+        (expiresIndex = buffer.FindChar('\t', secureIndex) + 1) == 0 ||
+        (nameIndex = buffer.FindChar('\t', expiresIndex) + 1) == 0 ||
+        (cookieIndex = buffer.FindChar('\t', nameIndex) + 1) == 0) {
+      continue;
+    }
+
+    nsresult ec;
+    int64_t expires =
+        nsAutoCString(
+            Substring(buffer, expiresIndex, nameIndex - expiresIndex - 1))
+            .ToInteger64(&ec);
+    if (NS_FAILED(ec) || expires < currentTime) {
+      continue;
+    }
+
+    bool isDomain =
+        Substring(buffer, isDomainIndex, pathIndex - isDomainIndex - 1)
+            .EqualsLiteral("TRUE");
+    nsAutoCString host(
+        Substring(buffer, hostIndex, isDomainIndex - hostIndex - 1));
+    // Discard bad legacy cookies: domain without a leading dot, or a port.
+    if ((isDomain && !host.IsEmpty() && host.First() != '.') ||
+        host.Contains(':')) {
+      continue;
+    }
+
+    bool isSecure =
+        Substring(buffer, secureIndex, expiresIndex - secureIndex - 1)
+            .EqualsLiteral("TRUE");
+
+    nsCOMPtr<nsICookieValidation> validation;
+    (void)AddInternal(
+        nullptr, host, Substring(buffer, pathIndex, secureIndex - pathIndex - 1),
+        Substring(buffer, nameIndex, cookieIndex - nameIndex - 1),
+        Substring(buffer, cookieIndex, buffer.Length() - cookieIndex), isSecure,
+        isHttpOnly, /* session: */ false, ExpiryInMSec52(expires, false), &attrs,
+        nsICookie153::SAMESITE_UNSET, nsICookie153::SCHEME_UNSET,
+        /* partitioned: */ false, /* from http: */ true, nullptr,
+        getter_AddRefs(validation));
+  }
+
+  return NS_OK;
 }
 
 void CookieService::GetCookiesForURI(

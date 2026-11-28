@@ -75,6 +75,7 @@ class nsDeviceContextSpecWin : public nsIDeviceContextSpec {
 //-------------------------------------------------------------------------
 class nsPrinterListWin final : public nsPrinterListBase {
  public:
+  using nsPrinterListBase::InitPrintSettingsFromPrinter;
   NS_IMETHOD InitPrintSettingsFromPrinter(const nsAString&,
                                           nsIPrintSettings*) final;
 

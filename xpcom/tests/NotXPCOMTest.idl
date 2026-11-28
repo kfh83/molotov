@@ -5,12 +5,36 @@
 #include "nsISupports.idl"
 
 [scriptable, uuid(93142a4f-e4cf-424a-b833-e638f87d2607)]
+interface ScriptableOK : nsISupports
+{
+  void method1();
+};
+
+[scriptable, uuid(237d01a3-771e-4c6e-adf9-c97f9aab2950)]
+interface ScriptableWithNotXPCOM : nsISupports
+{
+  [notxpcom] void method2();
+};
+
+[scriptable, uuid(4f06ec60-3bb3-4712-ab18-b2b595285558)]
+interface ScriptableWithNotXPCOMBase : ScriptableWithNotXPCOM
+{
+  void method3();
+};
+
+/**
+ * ScriptableOK as later versions declare it.
+ */
+[scriptable, uuid(beb9f67d-c53b-4ea5-ab27-e392dd2b5893)]
 interface nsIScriptableOK : nsISupports
 {
   void method1();
 };
 
-[scriptable, builtinclass, uuid(237d01a3-771e-4c6e-adf9-c97f9aab2950)]
+/**
+ * ScriptableWithNotXPCOM as later versions declare it.
+ */
+[scriptable, builtinclass, uuid(ff825e6c-7f75-4330-b351-6b7cf90fc008)]
 interface nsIScriptableWithNotXPCOM : nsISupports
 {
   [notxpcom] void method2();

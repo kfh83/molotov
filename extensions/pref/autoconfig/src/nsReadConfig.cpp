@@ -66,7 +66,7 @@ static nsresult DisplayError(void) {
 
 // nsISupports Implementation
 
-NS_IMPL_ISUPPORTS(nsReadConfig, nsIObserver)
+NS_IMPL_ISUPPORTS(nsReadConfig, nsIReadConfig, nsIObserver)
 
 nsReadConfig::nsReadConfig() : mRead(false) {}
 

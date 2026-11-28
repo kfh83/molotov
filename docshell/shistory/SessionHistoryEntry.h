@@ -11,6 +11,7 @@
 #include "mozilla/dom/NavigationBinding.h"
 #include "nsIInputStream.h"
 #include "nsILayoutHistoryState.h"
+#include "nsISHContainer.h"
 #include "nsISHEntry.h"
 #include "nsSHEntryShared.h"
 #include "nsStructuredCloneContainer.h"
@@ -435,6 +436,8 @@ class HistoryEntryCounterForBrowsingContext {
 
 class SessionHistoryEntry : public nsISHEntry153,
                             public nsISHEntry,
+                            public nsISHContainer,
+                            public nsISHEntryInternal,
                             public nsSupportsWeakReference {
  public:
   SessionHistoryEntry(nsDocShellLoadState* aLoadState, nsIChannel* aChannel);
@@ -502,6 +505,20 @@ class SessionHistoryEntry : public nsISHEntry153,
   NS_IMETHOD AdoptBFCacheEntry(nsISHEntry* aEntry) override;
   NS_IMETHOD AbandonBFCacheEntry() override;
   NS_IMETHOD SharesDocumentWith(nsISHEntry* aEntry, bool* aResult) override;
+
+  // nsISHContainer and nsISHEntryInternal (52). childCount and lastTouched
+  // are the nsISHEntry153 methods.
+  NS_IMETHOD AddChild(nsISHEntry* aChild, int32_t aOffset) override;
+  NS_IMETHOD RemoveChild(nsISHEntry* aChild) override;
+  NS_IMETHOD GetChildAt(int32_t aIndex, nsISHEntry** aChild) override;
+  NS_IMETHOD ReplaceChild(nsISHEntry* aNewChild) override;
+  NS_IMETHOD_(void) RemoveFromBFCacheAsync() override;
+  NS_IMETHOD_(void) RemoveFromBFCacheSync() override;
+  NS_IMETHOD_(nsSHEntryShared*) GetSharedState() override;
+
+  // nsISHTransaction.persist (52) of a root entry: a non-persistent entry is
+  // a transient one.
+  void SetPersist52(bool aPersist) { mInfo->mTransient = !aPersist; }
 
   // A SessionHistoryEntry (or null) converts to both entry interfaces; these
   // pick the 153 member for it.
@@ -610,6 +627,8 @@ class SessionHistoryEntry : public nsISHEntry153,
   UniquePtr<SessionHistoryInfo> mInfo;
   nsWeakPtr mParent;
   uint32_t mID;
+  // Keeps the object GetSharedState() hands out alive.
+  RefPtr<nsSHEntryShared> mSharedState52;
   nsTArray<RefPtr<SessionHistoryEntry>> mChildren;
   Maybe<Wireframe> mWireframe;
 

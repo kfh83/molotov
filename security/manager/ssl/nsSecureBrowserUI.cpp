@@ -46,10 +46,11 @@ nsSecureBrowserUI::nsSecureBrowserUI()
 }
 
 // The class info lists both twins so every wrapper sees the 52 members
-// (init, setDocShell) and the later ones (isSecureContext, secInfo).
+// (init, setDocShell, SSLStatus) and the later ones (isSecureContext, secInfo).
 NS_IMPL_CLASSINFO(nsSecureBrowserUI, nullptr, 0, NS_SECURE_BROWSER_UI_CID)
 NS_IMPL_ISUPPORTS_CI(nsSecureBrowserUI, nsISecureBrowserUI153,
-                     nsISecureBrowserUI, nsISupportsWeakReference)
+                     nsISecureBrowserUI, nsISSLStatusProvider,
+                     nsISupportsWeakReference)
 
 // The security state is computed by the object the top-level
 // CanonicalBrowsingContext owns (RecomputeSecurityFlags). A standalone object
@@ -232,6 +233,30 @@ nsSecureBrowserUI::GetSecInfo(nsITransportSecurityInfo** result) {
 
   *result = nullptr;
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSecureBrowserUI::GetSSLStatus(nsISSLStatus** aSSLStatus) {
+  MOZ_ASSERT(NS_IsMainThread());
+  NS_ENSURE_ARG_POINTER(aSSLStatus);
+  *aSSLStatus = nullptr;
+
+  uint32_t state = 0;
+  nsresult rv = GetState(&state);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!(state & (nsIWebProgressListener::STATE_IS_SECURE |
+                 nsIWebProgressListener::STATE_IS_BROKEN))) {
+    return NS_OK;
+  }
+
+  nsCOMPtr<nsITransportSecurityInfo> securityInfo;
+  rv = GetSecInfo(getter_AddRefs(securityInfo));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsISSLStatusProvider> provider = do_QueryInterface(securityInfo);
+  if (!provider) {
+    return NS_OK;
+  }
+  return provider->GetSSLStatus(aSSLStatus);
 }
 
 WindowGlobalParent* nsSecureBrowserUI::GetCurrentWindow() {

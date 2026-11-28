@@ -27,7 +27,7 @@ class nsIXULWindow;
 struct nsWindowInfo;
 
 class nsWindowMediator : public nsIWindowMediator,
-                         public nsIWindowMediator52,
+                         public nsIWindowMediator_44,
                          public nsIObserver,
                          public nsSupportsWeakReference {
   friend class nsAppShellWindowEnumerator;

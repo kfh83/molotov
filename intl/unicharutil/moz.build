@@ -2,10 +2,31 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-DIRS += ["util"]
+DIRS += ["tables", "util"]
+
+XPIDL_SOURCES += [
+    "nsIEntityConverter.idl",
+    "nsISaveAsCharset.idl",
+    "nsIUnicodeNormalizer.idl",
+]
+
+XPIDL_MODULE = "unicharutil"
 
 EXPORTS += [
     "nsUGenCategory.h",
+]
+
+UNIFIED_SOURCES += [
+    "nsEntityConverter.cpp",
+    "nsSaveAsCharset.cpp",
+]
+
+EXTRA_JS_MODULES += [
+    "UnicodeNormalizer.sys.mjs",
+]
+
+XPCOM_MANIFESTS += [
+    "components.conf",
 ]
 
 FINAL_LIBRARY = "xul"

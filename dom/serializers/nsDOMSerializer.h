@@ -7,6 +7,7 @@
 
 #include "mozilla/dom/NonRefcountedDOMObject.h"
 #include "mozilla/dom/XMLSerializerBinding.h"
+#include "nsIDOMSerializer.h"
 
 class nsINode;
 class nsIOutputStream;
@@ -36,6 +37,18 @@ class nsDOMSerializer final : public mozilla::dom::NonRefcountedDOMObject {
     return mozilla::dom::XMLSerializer_Binding::Wrap(aCx, this, aGivenProto,
                                                      aReflector);
   }
+};
+
+// Firefox 52's @mozilla.org/xmlextras/xmlserializer;1.
+class nsDOMSerializer52 final : public nsIDOMSerializer {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIDOMSERIALIZER
+
+ private:
+  ~nsDOMSerializer52() = default;
+
+  nsDOMSerializer mSerializer;
 };
 
 #endif

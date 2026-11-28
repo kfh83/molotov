@@ -38,7 +38,8 @@ using mozilla::dom::Promise;
 namespace mozilla {
 namespace psm {
 
-NS_IMPL_ISUPPORTS(PKCS11ModuleDB, nsIPKCS11ModuleDB, nsIPKCS11ModuleDB153)
+NS_IMPL_ISUPPORTS(PKCS11ModuleDB, nsIPKCS11ModuleDB, nsIPKCS11ModuleDB153,
+                  nsICryptoFIPSInfo)
 
 PKCS11ModuleDB::PKCS11ModuleDB() {
   MOZ_ASSERT(NS_IsMainThread());
@@ -706,6 +707,11 @@ PKCS11ModuleDB::GetIsFIPSEnabled(bool* aIsFIPSEnabled) {
   }
   RefPtr<FIPSUtils> fipsUtils = new FIPSUtils();
   return fipsUtils->GetIsFIPSEnabled(aIsFIPSEnabled);
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::GetIsFIPSModeActive(bool* aIsFIPSModeActive) {
+  return GetIsFIPSEnabled(aIsFIPSModeActive);
 }
 
 const nsLiteralCString kBuiltInModuleNames[] = {

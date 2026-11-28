@@ -10,6 +10,7 @@
 #include "mozilla/dom/Document.h"
 #include "mozilla/dom/TypedArray.h"
 #include "nsCOMPtr.h"
+#include "nsIDOMParser.h"
 #include "nsWrapperCache.h"
 
 class nsIGlobalObject;
@@ -22,7 +23,7 @@ namespace dom {
 
 class TrustedHTMLOrString;
 
-class DOMParser final : public nsISupports, public nsWrapperCache {
+class DOMParser final : public nsIDOMParser, public nsWrapperCache {
   typedef mozilla::dom::GlobalObject GlobalObject;
 
   ~DOMParser();
@@ -30,6 +31,10 @@ class DOMParser final : public nsISupports, public nsWrapperCache {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS_FINAL
   NS_DECL_CYCLE_COLLECTION_WRAPPERCACHE_CLASS(DOMParser)
+  NS_DECL_NSIDOMPARSER
+
+  // XPCOM constructor (52's @mozilla.org/xmlextras/domparser;1).
+  static already_AddRefed<DOMParser> CreateForXPCOM();
 
   // WebIDL API
   static already_AddRefed<DOMParser> Constructor(const GlobalObject& aOwner,
@@ -90,9 +95,11 @@ class DOMParser final : public nsISupports, public nsWrapperCache {
   nsCOMPtr<nsIGlobalObject> mGlobal;
   nsCOMPtr<nsIPrincipal> mPrincipal;
   nsCOMPtr<nsIURI> mDocumentURI;
+  nsCOMPtr<nsIURI> mBaseURI;
 
   bool mForceEnableXULXBL;
   bool mForceEnableDTD;
+  bool mAttemptedInit = false;
 };
 
 }  // namespace dom

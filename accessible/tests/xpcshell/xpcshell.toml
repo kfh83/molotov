@@ -1,3 +1,5 @@
 [DEFAULT]
 
+["test_accessible_vc_52.js"]
+
 ["test_nsIAccessible_52.js"]

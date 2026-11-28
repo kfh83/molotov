@@ -53,4 +53,6 @@ skip-if = [
 
 ["test_privacy_transition.js"]
 
+["test_shistory_52.js"]
+
 ["test_subframe_stop_after_parent_error.js"]

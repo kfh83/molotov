@@ -12,6 +12,7 @@
 #include "mozilla/dom/XULTreeElement.h"
 #include "nsError.h"
 #include "nsGkAtoms.h"
+#include "nsITreeContentView.h"
 #include "nsNameSpaceManager.h"
 #include "nsServiceManagerUtils.h"
 #include "nsTreeBodyFrame.h"
@@ -108,6 +109,9 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsTreeContentView)
   NS_INTERFACE_MAP_ENTRY(nsITreeView)
   NS_INTERFACE_MAP_ENTRY(nsINativeTreeView)
   NS_INTERFACE_MAP_ENTRY(nsITreeView153)
+  if (aIID.Equals(NS_GET_IID(nsITreeContentView)))
+    foundInterface = NS_NewTreeContentView52(this);
+  else
   NS_INTERFACE_MAP_ENTRY(nsIDocumentObserver)
   NS_INTERFACE_MAP_ENTRY(nsIMutationObserver)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITreeView)

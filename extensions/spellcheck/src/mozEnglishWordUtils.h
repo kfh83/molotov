@@ -7,14 +7,25 @@
 
 #include "nsCOMPtr.h"
 #include "nsString.h"
+#include "mozISpellI18NUtil.h"
 
 #include "mozITXTToHTMLConv.h"
 #include "nsCycleCollectionParticipant.h"
 
-class mozEnglishWordUtils final {
+class mozEnglishWordUtils final : public mozISpellI18NUtil {
  public:
-  NS_INLINE_DECL_CYCLE_COLLECTING_NATIVE_REFCOUNTING(mozEnglishWordUtils)
-  NS_DECL_CYCLE_COLLECTION_NATIVE_CLASS(mozEnglishWordUtils)
+  NS_DECL_CYCLE_COLLECTING_ISUPPORTS
+  NS_DECL_CYCLE_COLLECTION_CLASS(mozEnglishWordUtils)
+
+  NS_IMETHOD GetLanguage(char16_t** aLanguage) override;
+  NS_IMETHOD GetRootForm(const char16_t* aWord, uint32_t aType,
+                         char16_t*** aWords, uint32_t* aCount) override;
+  NS_IMETHOD FromRootForm(const char16_t* aWord, const char16_t** aIwords,
+                          uint32_t aIcount, char16_t*** aOwords,
+                          uint32_t* aOcount) override;
+  NS_IMETHOD FindNextWord(const char16_t* aWord, uint32_t aLength,
+                          uint32_t aOffset, int32_t* aBegin,
+                          int32_t* aEnd) override;
 
   mozEnglishWordUtils();
 
@@ -31,6 +42,9 @@ class mozEnglishWordUtils final {
   virtual ~mozEnglishWordUtils();
 
   static bool ucIsAlpha(char16_t aChar);
+
+  enum myspCapitalization { NoCap, InitCap, AllCap, HuhCap };
+  static myspCapitalization captype(const nsString& aWord);
 
   nsCOMPtr<mozITXTToHTMLConv>
       mURLDetector;  // used to detect urls so the spell checker can skip them.

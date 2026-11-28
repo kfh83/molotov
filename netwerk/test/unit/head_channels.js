@@ -526,7 +526,7 @@ function makeHTTPChannel(url, with_proxy) {
 
   if (with_proxy) {
     return Services.io
-      .newChannelFromURIWithProxyFlags(
+      .newChannelFromURIWithProxyFlags153(
         Services.io.newURI(url),
         null,
         Ci.nsIProtocolProxyService.RESOLVE_ALWAYS_TUNNEL,

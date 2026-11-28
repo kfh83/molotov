@@ -22,9 +22,8 @@
 namespace mozilla::dom {
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(XULTreeElement)
-  // Firefox 52's tree box object, member-less for now: the tree answers it.
   if (aIID.Equals(NS_GET_IID(nsITreeBoxObject)))
-    foundInterface = static_cast<nsISupports*>(static_cast<nsINode*>(this));
+    foundInterface = NS_NewTreeBoxObject52(this);
   else
 NS_INTERFACE_MAP_END_INHERITING(nsXULElement)
 NS_IMPL_ADDREF_INHERITED(XULTreeElement, nsXULElement)

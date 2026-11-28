@@ -26,6 +26,7 @@ XPCOM_MANIFESTS += [
 XPIDL_MODULE = "startupcache"
 
 XPIDL_SOURCES += [
+    "nsIStartupCache.idl",
     "nsIStartupCacheInfo.idl",
 ]
 

@@ -10,8 +10,15 @@
 /**
  * Listener to handle cross partial nsISHistory navigation requests.
  */
-// Interim declaration with the 52 IID; the members come with the removed-interface restore.
 [scriptable, uuid(be0cd2b6-6f03-4366-9fe2-184c914ff3df)]
 interface nsIPartialSHistoryListener : nsISupports
 {
+  /**
+   * Called when the navigation target belongs to another nsISHistory within
+   * the same nsIGroupedSHistory, and it needs to initiate cross nsISHistory
+   * navigation.
+   *
+   * @param aIndex The index of complete history to navigate to.
+   */
+   void onRequestCrossBrowserNavigation(in unsigned long aIndex);
 };

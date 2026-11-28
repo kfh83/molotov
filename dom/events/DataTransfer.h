@@ -57,6 +57,7 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
   NS_DECL_CYCLE_COLLECTION_WRAPPERCACHE_CLASS(DataTransfer)
 
   friend class mozilla::EventStateManager;
+  friend class DataTransfer52;
 
   /// An enum which represents which "Drag Data Store Mode" the DataTransfer is
   /// in according to the spec.

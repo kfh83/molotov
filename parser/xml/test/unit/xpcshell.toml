@@ -7,3 +7,7 @@ support-files = ["results.js"]
 ["test_sanitizer_style.js"]
 
 ["test_nsIParserUtils_52.js"]
+
+["test_nsIScriptableUnescapeHTML_52.js"]
+
+["test_saxparser_52.js"]

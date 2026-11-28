@@ -16,6 +16,7 @@ XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
 
 XPIDL_SOURCES += [
     "nsIJARChannel.idl",
+    "nsIJARProtocolHandler.idl",
     "nsIJARURI.idl",
     "nsIZipReader.idl",
 ]

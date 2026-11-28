@@ -112,7 +112,7 @@ function resetListeners() {
 }
 
 function notifyReload(browser) {
-  return browser.browsingContext.sessionHistory.notifyOnHistoryReload();
+  return browser.browsingContext.sessionHistory.notifyOnHistoryReload153();
 }
 
 function setListenerRetval(num, val) {

@@ -9,6 +9,7 @@
 #include "imgIRequest.h"
 
 #include "nsIPrincipal.h"
+#include "nsISecurityInfoProvider.h"
 #include "nsISupportsPriority.h"
 #include "nsITimedChannel.h"
 #include "nsCOMPtr.h"
@@ -44,6 +45,7 @@ class imgRequestProxy : public mozilla::PreloaderBase,
                         public imgIRequest,
                         public mozilla::image::IProgressObserver,
                         public nsISupportsPriority,
+                        public nsISecurityInfoProvider,
                         public nsITimedChannel,
                         public nsITimedChannel153,
                         public nsIRequest153 {
@@ -63,6 +65,7 @@ class imgRequestProxy : public mozilla::PreloaderBase,
   using imgIRequest::GetURI;
   NS_DECL_NSIREQUEST153
   NS_DECL_NSISUPPORTSPRIORITY
+  NS_DECL_NSISECURITYINFOPROVIDER
   // nsITimedChannel declared below
 
   imgRequestProxy();

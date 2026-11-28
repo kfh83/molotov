@@ -14,11 +14,16 @@
 // the object, so COM identity stays the object's.
 
 #include "nsCOMPtr.h"
+#include "nsIClipboardCommands.h"
+#include "nsIContentViewerContainer.h"
+#include "nsIDocCharset.h"
 #include "nsIDocShell.h"
 #include "nsIDocShellTreeItem.h"
 #include "nsIDocShellTreeOwner.h"
 #include "nsILoadContext.h"
 #include "nsIRefreshURI.h"
+#include "nsIScrollable.h"
+#include "nsITextScroll.h"
 #include "nsIWebNavigation.h"
 #include "nsIWebPageDescriptor.h"
 #include "mozilla/RefPtr.h"
@@ -31,11 +36,17 @@ inline uint64_t DocShellHistoryID52(const nsID& aID) {
   return (uint64_t(aID.m0) << 32) | (uint64_t(aID.m1) << 16) | aID.m2;
 }
 
-// 52 nsIDocShell (with its nsIDocShellTreeItem parent), nsIRefreshURI and
-// nsIWebPageDescriptor of a docshell.
+// 52 nsIDocShell (with its nsIDocShellTreeItem parent), nsIRefreshURI,
+// nsIWebPageDescriptor, nsIScrollable, nsITextScroll, nsIDocCharset,
+// nsIContentViewerContainer and nsIClipboardCommands of a docshell.
 class nsDocShell52 final : public nsIDocShell,
                            public nsIRefreshURI,
-                           public nsIWebPageDescriptor {
+                           public nsIWebPageDescriptor,
+                           public nsIScrollable,
+                           public nsITextScroll,
+                           public nsIDocCharset,
+                           public nsIContentViewerContainer,
+                           public nsIClipboardCommands {
  public:
   explicit nsDocShell52(nsDocShell* aDocShell);
 
@@ -44,6 +55,10 @@ class nsDocShell52 final : public nsIDocShell,
   NS_DECL_NSIDOCSHELLTREEITEM
   NS_DECL_NSIREFRESHURI
   NS_DECL_NSIWEBPAGEDESCRIPTOR
+  NS_DECL_NSISCROLLABLE
+  NS_DECL_NSITEXTSCROLL
+  NS_DECL_NSICONTENTVIEWERCONTAINER
+  NS_DECL_NSICLIPBOARDCOMMANDS
 
  private:
   ~nsDocShell52();

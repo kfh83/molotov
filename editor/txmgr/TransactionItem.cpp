@@ -71,6 +71,26 @@ already_AddRefed<nsITransaction> TransactionItem::GetTransaction() {
   return do_AddRef(mTransaction);
 }
 
+nsresult TransactionItem::GetChild(size_t aIndex, TransactionItem** aChild) {
+  MOZ_ASSERT(aChild);
+  *aChild = nullptr;
+  if (aIndex >= NumberOfChildren()) {
+    return NS_ERROR_FAILURE;
+  }
+
+  // Children are expected to be in the order they were added,
+  // so the child first added would be at the bottom of the undo
+  // stack, or if there are no items on the undo stack, it would
+  // be at the top of the redo stack.
+  const size_t numberOfUndoItems = NumberOfUndoItems();
+  RefPtr<TransactionItem> child =
+      aIndex < numberOfUndoItems
+          ? mUndoStack->GetItemAt(aIndex)
+          : mRedoStack->GetItemAt(aIndex - numberOfUndoItems);
+  child.forget(aChild);
+  return *aChild ? NS_OK : NS_ERROR_FAILURE;
+}
+
 nsresult TransactionItem::DoTransaction() {
   if (!mTransaction) {
     return NS_OK;
@@ -131,6 +151,15 @@ nsresult TransactionItem::UndoChildren(
     }
 
     nsCOMPtr<nsITransaction> transaction = transactionItem->GetTransaction();
+    bool doInterrupt = false;
+    rv = aTransactionManager->WillUndoNotify(transaction, &doInterrupt);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+    if (doInterrupt) {
+      return NS_OK;
+    }
+
     rv = transactionItem->UndoTransaction(aTransactionManager);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                          "TransactionItem::UndoTransaction() failed");
@@ -140,7 +169,10 @@ nsresult TransactionItem::UndoChildren(
     }
 
     if (transaction) {
-      aTransactionManager->DidUndoNotify(*transaction, rv);
+      nsresult rv2 = aTransactionManager->DidUndoNotify(*transaction, rv);
+      if (NS_SUCCEEDED(rv)) {
+        rv = rv2;
+      }
     }
   }
   // NS_OK if there is no Undo items or all methods work fine, otherwise,
@@ -189,6 +221,15 @@ nsresult TransactionItem::RedoChildren(
     }
 
     nsCOMPtr<nsITransaction> transaction = transactionItem->GetTransaction();
+    bool doInterrupt = false;
+    rv = aTransactionManager->WillRedoNotify(transaction, &doInterrupt);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+    if (doInterrupt) {
+      return NS_OK;
+    }
+
     rv = transactionItem->RedoTransaction(aTransactionManager);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                          "TransactionItem::RedoTransaction() failed");
@@ -199,7 +240,10 @@ nsresult TransactionItem::RedoChildren(
 
     // XXX Shouldn't this DidRedoNotify()? (bug 1311626)
     if (transaction) {
-      aTransactionManager->DidUndoNotify(*transaction, rv);
+      nsresult rv2 = aTransactionManager->DidUndoNotify(*transaction, rv);
+      if (NS_SUCCEEDED(rv)) {
+        rv = rv2;
+      }
     }
   }
   // NS_OK if there is no Redo items or all methods work fine, otherwise,

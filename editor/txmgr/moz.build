@@ -30,6 +30,7 @@ UNIFIED_SOURCES += [
     "TransactionItem.cpp",
     "TransactionManager.cpp",
     "TransactionStack.cpp",
+    "nsTransactionList.cpp",
 ]
 
 FINAL_LIBRARY = "xul"

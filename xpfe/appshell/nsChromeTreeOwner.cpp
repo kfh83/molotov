@@ -6,6 +6,7 @@
 // Local Includes
 #include "nsChromeTreeOwner.h"
 #include "AppWindow.h"
+#include "nsIXULWindow.h"
 #include "nsDocShell52.h"
 
 // Helper Classes
@@ -15,6 +16,7 @@
 // Interfaces needed to include
 #include "nsIPrompt.h"
 #include "nsIAuthPrompt.h"
+#include "nsIEmbeddingSiteWindow.h"
 #include "nsIWebProgress.h"
 #include "nsIWidget.h"
 #include "mozilla/Try.h"
@@ -78,11 +80,13 @@ NS_IMETHODIMP nsChromeTreeOwner::GetInterface(const nsIID& aIID, void** aSink) {
     return mAppWindow->GetInterface(aIID, aSink);
   }
   if (aIID.Equals(NS_GET_IID(nsIWebBrowserChrome)) ||
-      aIID.Equals(NS_GET_IID(nsIWebBrowserChrome52))) {
+      aIID.Equals(NS_GET_IID(nsIWebBrowserChrome52)) ||
+      aIID.Equals(NS_GET_IID(nsIEmbeddingSiteWindow))) {
     NS_ENSURE_STATE(mAppWindow);
     return mAppWindow->GetInterface(aIID, aSink);
   }
-  if (aIID.Equals(NS_GET_IID(nsIAppWindow))) {
+  if (aIID.Equals(NS_GET_IID(nsIAppWindow)) ||
+      aIID.Equals(NS_GET_IID(nsIXULWindow))) {
     NS_ENSURE_STATE(mAppWindow);
     return mAppWindow->QueryInterface(aIID, aSink);
   }

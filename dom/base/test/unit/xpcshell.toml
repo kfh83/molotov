@@ -128,3 +128,5 @@ head = "head_xml.js"
 ["test_nsISelectionController_52.js"]
 
 ["test_nsISelectionListener_52.js"]
+
+["test_dom_interfaces_misc_52.js"]

@@ -24,7 +24,8 @@ using namespace mozilla;
 
 extern LazyLogModule gPIPNSSLog;
 
-NS_IMPL_ISUPPORTS(CommonSocketControl, nsITLSSocketControl)
+NS_IMPL_ISUPPORTS(CommonSocketControl, nsITLSSocketControl,
+                  nsISSLSocketControl)
 
 CommonSocketControl::CommonSocketControl(const nsCString& aHostName,
                                          int32_t aPort, uint32_t aProviderFlags)
@@ -45,7 +46,8 @@ CommonSocketControl::CommonSocketControl(const nsCString& aHostName,
       mUsedPrivateDNS(aProviderFlags & nsISocketProvider153::USED_PRIVATE_DNS),
       mNPNCompleted(false),
       mResumed(false),
-      mIsBuiltCertChainRootBuiltInRoot(false) {
+      mIsBuiltCertChainRootBuiltInRoot(false),
+      mSSLSocketControlMutex("CommonSocketControl::mSSLSocketControlMutex") {
 #if defined(MOZ_DIAGNOSTIC_ASSERT_ENABLED)
   mOwningThread = PR_GetCurrentThread();
 #endif
@@ -120,6 +122,57 @@ CommonSocketControl::ProxyStartSSL(void) { return NS_ERROR_NOT_IMPLEMENTED; }
 
 NS_IMETHODIMP
 CommonSocketControl::StartTLS(void) { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+CommonSocketControl::GetNotificationCallbacks(
+    nsIInterfaceRequestor** aNotificationCallbacks) {
+  MutexAutoLock lock(mSSLSocketControlMutex);
+  *aNotificationCallbacks = do_AddRef(mNotificationCallbacks).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+CommonSocketControl::SetNotificationCallbacks(
+    nsIInterfaceRequestor* aNotificationCallbacks) {
+  nsCOMPtr<nsIInterfaceRequestor> old;
+  {
+    MutexAutoLock lock(mSSLSocketControlMutex);
+    old = std::move(mNotificationCallbacks);
+    mNotificationCallbacks = aNotificationCallbacks;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+CommonSocketControl::GetNegotiatedNPN(nsACString& aNegotiatedNPN) {
+  if (!mNPNCompleted) {
+    return NS_ERROR_NOT_CONNECTED;
+  }
+
+  aNegotiatedNPN = mNegotiatedNPN;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+CommonSocketControl::GetClientCert(nsIX509Cert52** aClientCert) {
+  NS_ENSURE_ARG_POINTER(aClientCert);
+  MutexAutoLock lock(mSSLSocketControlMutex);
+  *aClientCert = do_AddRef(mClientCert).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+CommonSocketControl::SetClientCert(nsIX509Cert52* aClientCert) {
+  MutexAutoLock lock(mSSLSocketControlMutex);
+  mClientCert = aClientCert;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+CommonSocketControl::GetBypassAuthentication(bool* aBypassAuthentication) {
+  *aBypassAuthentication = false;
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 CommonSocketControl::AsyncStartTLS(JSContext* aCx,

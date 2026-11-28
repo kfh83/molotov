@@ -15,7 +15,7 @@ interface nsIObserver;
  * user starts using their computer again.
  */
 
-[scriptable, uuid(cc52f19a-63ae-4a1c-9cc3-e79eace0b471)]
+[scriptable, uuid(7cac5b93-09f0-4c1d-88e4-6cf831d3b7ea)]
 interface nsIUserIdleService : nsISupports
 {
     /**

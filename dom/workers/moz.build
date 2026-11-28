@@ -5,7 +5,7 @@
 with Files("**"):
     BUG_COMPONENT = ("Core", "DOM: Workers")
 
-DIRS += ["remoteworkers", "sharedworkers", "loader"]
+DIRS += ["remoteworkers", "sharedworkers", "loader", "test/extensions/traditional"]
 
 # Public stuff.
 EXPORTS.mozilla.dom += [

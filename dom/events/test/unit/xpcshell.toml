@@ -1,5 +1,7 @@
 [DEFAULT]
 
+["test_events_52.js"]
+
 ["test_nsIDOMEventListener_52.js"]
 
 ["test_nsIEventListenerService_52.js"]

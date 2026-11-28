@@ -10,6 +10,7 @@
 #include "nsExpirationTracker.h"
 #include "nsIDocumentViewer.h"
 #include "nsISHistory.h"
+#include "nsISHistoryInternal.h"
 #include "nsSHEntryShared.h"
 #include "nsSimpleEnumerator.h"
 #include "nsTObserverArray.h"
@@ -34,6 +35,7 @@ class LoadSHEntryResult;
 class nsSHistory : public mozilla::LinkedListElement<nsSHistory>,
                    public nsISHistory153,
                    public nsISHistory,
+                   public nsISHistoryInternal,
                    public nsSupportsWeakReference {
   using SessionHistoryEntry = mozilla::dom::SessionHistoryEntry;
 
@@ -97,6 +99,29 @@ class nsSHistory : public mozilla::LinkedListElement<nsSHistory>,
                                            int32_t aTargetIndex) override;
   NS_IMETHOD OnPartialSessionHistoryDeactive() override;
   NS_IMETHOD OnAttachGroupedSessionHistory(int32_t aOffset) override;
+
+  // nsISHistoryInternal (52). updateIndex is the nsISHistory153 method.
+  NS_IMETHOD AddEntry(nsISHEntry* aEntry, bool aPersist) override;
+  NS_IMETHOD GetRootTransaction(nsISHTransaction** aResult) override;
+  NS_IMETHOD SetRootDocShell(nsIDocShell* aRootDocShell) override;
+  NS_IMETHOD ReplaceEntry(int32_t aIndex, nsISHEntry* aReplaceEntry) override;
+  NS_IMETHOD NotifyOnHistoryReload(nsIURI* aReloadURI, uint32_t aReloadFlags,
+                                   bool* aCanReload) override;
+  NS_IMETHOD EvictOutOfRangeContentViewers(int32_t aIndex) override;
+  NS_IMETHOD EvictExpiredContentViewerForEntry(
+      nsIBFCacheEntry* aEntry) override;
+  NS_IMETHOD EvictAllContentViewers() override;
+  NS_IMETHOD_(void) RemoveEntries(nsTArray<uint64_t>& aIDs,
+                                  int32_t aStartIndex) override;
+
+  // A SessionHistoryEntry converts to both entry interfaces; this picks the
+  // 153 member for it.
+  nsresult ReplaceEntry(int32_t aIndex, SessionHistoryEntry* aReplaceEntry) {
+    return ReplaceEntry(aIndex, static_cast<nsISHEntry153*>(aReplaceEntry));
+  }
+
+  // The 52 transaction for the entry at aIndex, or null if out of range.
+  already_AddRefed<nsISHTransaction> GetTransactionAtIndex(int32_t aIndex);
 
   // One time initialization method
   static nsresult Startup();

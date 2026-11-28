@@ -21,6 +21,7 @@
 #include "nsNSSComponent.h"
 #include "nsNSSHelper.h"
 #include "nsReadableUtils.h"
+#include "nsSSLStatus.h"
 #include "nsServiceManagerUtils.h"
 #include "nsStringStream.h"
 #include "nsXULAppAPI.h"
@@ -105,7 +106,22 @@ static NS_DEFINE_CID(kTransportSecurityInfoCID, TRANSPORTSECURITYINFO_CID);
 NS_IMPL_CLASSINFO(TransportSecurityInfo, nullptr, nsIClassInfo::THREADSAFE,
                   TRANSPORTSECURITYINFO_CID)
 NS_IMPL_ISUPPORTS_CI(TransportSecurityInfo, nsITransportSecurityInfo52,
-                     nsITransportSecurityInfo)
+                     nsITransportSecurityInfo, nsISSLStatusProvider)
+
+NS_IMETHODIMP
+TransportSecurityInfo::GetSSLStatus(nsISSLStatus** aSSLStatus) {
+  NS_ENSURE_ARG_POINTER(aSSLStatus);
+  MutexAutoLock lock(mSSLStatusLock);
+  if (!mSSLStatus) {
+    mSSLStatus =
+        new nsSSLStatus(mServerCert, mCipherSuite, mProtocolVersion,
+                        mCertificateTransparencyStatus,
+                        mOverridableErrorCategory, mIsEV);
+  }
+  nsCOMPtr<nsISSLStatus> status = mSSLStatus;
+  status.forget(aSSLStatus);
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 TransportSecurityInfo::GetErrorMessage(char16_t** aErrorMessage) {

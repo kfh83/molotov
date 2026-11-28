@@ -5,6 +5,12 @@
 with Files("**"):
     BUG_COMPONENT = ("Firefox", "New Tab Page")
 
+XPIDL_SOURCES += [
+    "nsIAboutNewTabService.idl",
+]
+
+XPIDL_MODULE = "browser-newtab"
+
 EXTRA_JS_MODULES += [
     "AboutHomeStartupCache.sys.mjs",
     "AboutNewTabRedirector.sys.mjs",

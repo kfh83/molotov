@@ -16,6 +16,7 @@
 #include "nsITransaction.h"
 #include "nsIWeakReference.h"
 #include "TransactionItem.h"
+#include "nsTransactionList.h"
 
 namespace mozilla {
 
@@ -29,6 +30,7 @@ NS_IMPL_CYCLE_COLLECTION_CLASS(TransactionManager)
 
 NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN(TransactionManager)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mHTMLEditor)
+  NS_IMPL_CYCLE_COLLECTION_UNLINK(mListeners)
   tmp->mDoStack.DoUnlink();
   tmp->mUndoStack.DoUnlink();
   tmp->mRedoStack.DoUnlink();
@@ -37,6 +39,7 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_END
 
 NS_IMPL_CYCLE_COLLECTION_TRAVERSE_BEGIN(TransactionManager)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mHTMLEditor)
+  NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mListeners)
   tmp->mDoStack.DoTraverse(cb);
   tmp->mUndoStack.DoTraverse(cb);
   tmp->mRedoStack.DoTraverse(cb);
@@ -70,7 +73,16 @@ TransactionManager::DoTransaction(nsITransaction* aTransaction) {
   }
   OwningNonNull<nsITransaction> transaction = *aTransaction;
 
-  nsresult rv = BeginTransaction(transaction, nullptr);
+  bool doInterrupt = false;
+  nsresult rv = WillDoNotify(transaction, &doInterrupt);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (doInterrupt) {
+    return NS_OK;
+  }
+
+  rv = BeginTransaction(transaction, nullptr);
   if (NS_FAILED(rv)) {
     NS_WARNING("TransactionManager::BeginTransaction() failed");
     DidDoNotify(transaction, rv);
@@ -81,7 +93,10 @@ TransactionManager::DoTransaction(nsITransaction* aTransaction) {
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "TransactionManager::EndTransaction() failed");
 
-  DidDoNotify(transaction, rv);
+  nsresult rv2 = DidDoNotify(transaction, rv);
+  if (NS_SUCCEEDED(rv)) {
+    rv = rv2;
+  }
   return rv;
 }
 
@@ -107,7 +122,16 @@ nsresult TransactionManager::Undo() {
   }
 
   nsCOMPtr<nsITransaction> transaction = transactionItem->GetTransaction();
-  nsresult rv = transactionItem->UndoTransaction(this);
+  bool doInterrupt = false;
+  nsresult rv = WillUndoNotify(transaction, &doInterrupt);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (doInterrupt) {
+    return NS_OK;
+  }
+
+  rv = transactionItem->UndoTransaction(this);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "TransactionItem::UndoTransaction() failed");
   if (NS_SUCCEEDED(rv)) {
@@ -116,7 +140,10 @@ nsresult TransactionManager::Undo() {
   }
 
   if (transaction) {
-    DidUndoNotify(*transaction, rv);
+    nsresult rv2 = DidUndoNotify(*transaction, rv);
+    if (NS_SUCCEEDED(rv)) {
+      rv = rv2;
+    }
   }
   return rv;
 }
@@ -144,7 +171,16 @@ nsresult TransactionManager::Redo() {
   }
 
   nsCOMPtr<nsITransaction> transaction = transactionItem->GetTransaction();
-  nsresult rv = transactionItem->RedoTransaction(this);
+  bool doInterrupt = false;
+  nsresult rv = WillRedoNotify(transaction, &doInterrupt);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (doInterrupt) {
+    return NS_OK;
+  }
+
+  rv = transactionItem->RedoTransaction(this);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "TransactionItem::RedoTransaction() failed");
   if (NS_SUCCEEDED(rv)) {
@@ -153,7 +189,10 @@ nsresult TransactionManager::Redo() {
   }
 
   if (transaction) {
-    DidRedoNotify(*transaction, rv);
+    nsresult rv2 = DidRedoNotify(*transaction, rv);
+    if (NS_SUCCEEDED(rv)) {
+      rv = rv2;
+    }
   }
   return rv;
 }
@@ -170,17 +209,32 @@ NS_IMETHODIMP TransactionManager::BeginBatch(nsISupports* aData) {
 }
 
 nsresult TransactionManager::BeginBatchInternal(nsISupports* aData) {
+  bool doInterrupt = false;
+  nsresult rv = WillBeginBatchNotify(&doInterrupt);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (doInterrupt) {
+    return NS_OK;
+  }
+
   // We can batch independent transactions together by simply pushing
   // a dummy transaction item on the do stack. This dummy transaction item
   // will be popped off the do stack, and then pushed on the undo stack
   // in EndBatch().
-  nsresult rv = BeginTransaction(nullptr, aData);
+  rv = BeginTransaction(nullptr, aData);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "TransactionManager::BeginTransaction() failed");
+
+  nsresult rv2 = DidBeginBatchNotify(rv);
+  if (NS_SUCCEEDED(rv)) {
+    rv = rv2;
+  }
   return rv;
 }
 
-NS_IMETHODIMP TransactionManager::EndBatch(bool aAllowEmpty) {
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+TransactionManager::EndBatch(bool aAllowEmpty) {
   nsresult rv = EndBatchInternal(aAllowEmpty);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "TransactionManager::EndBatchInternal() failed");
@@ -207,9 +261,23 @@ nsresult TransactionManager::EndBatchInternal(bool aAllowEmpty) {
     return NS_ERROR_FAILURE;
   }
 
-  nsresult rv = EndTransaction(aAllowEmpty);
+  bool doInterrupt = false;
+  nsresult rv = WillEndBatchNotify(&doInterrupt);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (doInterrupt) {
+    return NS_OK;
+  }
+
+  rv = EndTransaction(aAllowEmpty);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "TransactionManager::EndTransaction() failed");
+
+  nsresult rv2 = DidEndBatchNotify(rv);
+  if (NS_SUCCEEDED(rv)) {
+    rv = rv2;
+  }
   return rv;
 }
 
@@ -392,28 +460,172 @@ NS_IMETHODIMP TransactionManager::ClearRedoStack() {
   return NS_OK;
 }
 
-void TransactionManager::DidDoNotify(nsITransaction& aTransaction,
-                                     nsresult aDoResult) {
+nsresult TransactionManager::DidDoNotify(nsITransaction& aTransaction,
+                                         nsresult aDoResult) {
   if (mHTMLEditor) {
     RefPtr<HTMLEditor> htmlEditor(mHTMLEditor);
     htmlEditor->DidDoTransaction(*this, aTransaction, aDoResult);
   }
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->DidDo(this, &aTransaction, aDoResult);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  return NS_OK;
 }
 
-void TransactionManager::DidUndoNotify(nsITransaction& aTransaction,
-                                       nsresult aUndoResult) {
+nsresult TransactionManager::DidUndoNotify(nsITransaction& aTransaction,
+                                           nsresult aUndoResult) {
   if (mHTMLEditor) {
     RefPtr<HTMLEditor> htmlEditor(mHTMLEditor);
     htmlEditor->DidUndoTransaction(*this, aTransaction, aUndoResult);
   }
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->DidUndo(this, &aTransaction, aUndoResult);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  return NS_OK;
 }
 
-void TransactionManager::DidRedoNotify(nsITransaction& aTransaction,
-                                       nsresult aRedoResult) {
+nsresult TransactionManager::DidRedoNotify(nsITransaction& aTransaction,
+                                           nsresult aRedoResult) {
   if (mHTMLEditor) {
     RefPtr<HTMLEditor> htmlEditor(mHTMLEditor);
     htmlEditor->DidRedoTransaction(*this, aTransaction, aRedoResult);
   }
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->DidRedo(this, &aTransaction, aRedoResult);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::WillDoNotify(nsITransaction* aTransaction,
+                                          bool* aInterrupt) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->WillDo(this, aTransaction, aInterrupt);
+    if (NS_FAILED(rv) || *aInterrupt) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::WillUndoNotify(nsITransaction* aTransaction,
+                                            bool* aInterrupt) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->WillUndo(this, aTransaction, aInterrupt);
+    if (NS_FAILED(rv) || *aInterrupt) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::WillRedoNotify(nsITransaction* aTransaction,
+                                            bool* aInterrupt) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->WillRedo(this, aTransaction, aInterrupt);
+    if (NS_FAILED(rv) || *aInterrupt) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::WillBeginBatchNotify(bool* aInterrupt) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->WillBeginBatch(this, aInterrupt);
+    if (NS_FAILED(rv) || *aInterrupt) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::DidBeginBatchNotify(nsresult aResult) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->DidBeginBatch(this, aResult);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::WillEndBatchNotify(bool* aInterrupt) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->WillEndBatch(this, aInterrupt);
+    if (NS_FAILED(rv) || *aInterrupt) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::DidEndBatchNotify(nsresult aResult) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->DidEndBatch(this, aResult);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::WillMergeNotify(nsITransaction* aTop,
+                                             nsITransaction* aTransaction,
+                                             bool* aInterrupt) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->WillMerge(this, aTop, aTransaction, aInterrupt);
+    if (NS_FAILED(rv) || *aInterrupt) {
+      return rv;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TransactionManager::DidMergeNotify(nsITransaction* aTop,
+                                            nsITransaction* aTransaction,
+                                            bool aDidMerge,
+                                            nsresult aMergeResult) {
+  for (int32_t i = 0, count = mListeners.Count(); i < count; i++) {
+    nsCOMPtr<nsITransactionListener> listener = mListeners[i];
+    NS_ENSURE_TRUE(listener, NS_ERROR_FAILURE);
+    nsresult rv = listener->DidMerge(this, aTop, aTransaction, aDidMerge,
+                                     aMergeResult);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+  return NS_OK;
 }
 
 nsresult TransactionManager::BeginTransaction(nsITransaction* aTransaction,
@@ -495,12 +707,24 @@ nsresult TransactionManager::EndTransaction(bool aAllowEmpty) {
     nsCOMPtr<nsITransaction> topTransaction =
         topTransactionItem->GetTransaction();
     if (topTransaction) {
-      nsresult rv = topTransaction->Merge(transaction, &didMerge);
-      if (didMerge) {
+      bool doInterrupt = false;
+      nsresult rv = WillMergeNotify(topTransaction, transaction, &doInterrupt);
+      if (NS_FAILED(rv)) {
         return rv;
       }
-      NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
-                           "nsITransaction::Merge() failed, but ignored");
+      if (!doInterrupt) {
+        rv = topTransaction->Merge(transaction, &didMerge);
+        nsresult rv2 =
+            DidMergeNotify(topTransaction, transaction, didMerge, rv);
+        if (NS_SUCCEEDED(rv)) {
+          rv = rv2;
+        }
+        if (didMerge) {
+          return rv;
+        }
+        NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
+                             "nsITransaction::Merge() failed, but ignored");
+      }
     }
   }
 
@@ -516,26 +740,30 @@ nsresult TransactionManager::EndTransaction(bool aAllowEmpty) {
   return NS_OK;
 }
 
-// 52's transaction lists and listeners (nsITransactionList,
-// nsITransactionListener) have no members left to serve.
 NS_IMETHODIMP TransactionManager::GetUndoList(nsITransactionList** aUndoList) {
-  *aUndoList = nullptr;
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_ARG_POINTER(aUndoList);
+  RefPtr<nsTransactionList> list = new nsTransactionList(this, &mUndoStack);
+  list.forget(aUndoList);
+  return NS_OK;
 }
 
 NS_IMETHODIMP TransactionManager::GetRedoList(nsITransactionList** aRedoList) {
-  *aRedoList = nullptr;
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_ARG_POINTER(aRedoList);
+  RefPtr<nsTransactionList> list = new nsTransactionList(this, &mRedoStack);
+  list.forget(aRedoList);
+  return NS_OK;
 }
 
 NS_IMETHODIMP TransactionManager::AddListener(
     nsITransactionListener* aListener) {
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_TRUE(aListener, NS_ERROR_NULL_POINTER);
+  return mListeners.AppendObject(aListener) ? NS_OK : NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP TransactionManager::RemoveListener(
     nsITransactionListener* aListener) {
-  return NS_ERROR_NOT_IMPLEMENTED;
+  NS_ENSURE_TRUE(aListener, NS_ERROR_NULL_POINTER);
+  return mListeners.RemoveObject(aListener) ? NS_OK : NS_ERROR_FAILURE;
 }
 
 }  // namespace mozilla

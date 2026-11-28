@@ -404,38 +404,6 @@ interface nsIContentPref : nsISupports
   readonly attribute nsIVariant value;
 };
 
-[scriptable, uuid(43635c53-b445-4c4e-8cc5-562697299b55)]
-interface nsIContentPrefObserver : nsISupports
-{
-  /**
-   * Called when a content pref is set to a different value.
-   *
-   * @param    aGroup      the group to which the pref belongs, or null
-   *                       if it's a global pref (applies to all sites)
-   * @param    aName       the name of the pref that was set
-   * @param    aValue      the new value of the pref
-   * @param    aIsPrivate  an optional flag determining whether the
-   *                       original context is private or not
-   */
-  void onContentPrefSet(in AString aGroup,
-                        in AString aName,
-                        in nsIVariant aValue,
-                        [optional] in boolean aIsPrivate);
-
-  /**
-   * Called when a content pref is removed.
-   *
-   * @param    aGroup      the group to which the pref belongs, or null
-   *                       if it's a global pref (applies to all sites)
-   * @param    aName       the name of the pref that was removed
-   * @param    aIsPrivate  an optional flag determining whether the
-   *                       original context is private or not
-   */
-  void onContentPrefRemoved(in AString aGroup,
-                            in AString aName,
-                            [optional] in boolean aIsPrivate);
-};
-
 /** The later (Firefox 153) declaration of nsIContentPrefService2. */
 [scriptable, uuid(d14eaf7b-ff9d-4927-af50-418dc2553419)]
 interface nsIContentPrefService2153 : nsISupports

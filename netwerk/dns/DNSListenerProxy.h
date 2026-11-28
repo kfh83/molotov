@@ -19,7 +19,8 @@ namespace net {
 #define DNS_LISTENER_PROXY_IID \
   {0x8f172ca3, 0x7a7f, 0x4941, {0xa7, 0x0b, 0xbc, 0x72, 0x80, 0x2e, 0x9d, 0x9b}}
 
-class DNSListenerProxy final : public nsIDNSListener {
+class DNSListenerProxy final : public nsIDNSListener,
+                               public nsIDNSListenerProxy {
  public:
   DNSListenerProxy(nsIDNSListener* aListener, nsIEventTarget* aTargetThread)
       // We want to make sure that |aListener| is only accessed on the target
@@ -33,6 +34,7 @@ class DNSListenerProxy final : public nsIDNSListener {
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIDNSLISTENER
+  NS_DECL_NSIDNSLISTENERPROXY
   NS_INLINE_DECL_STATIC_IID(DNS_LISTENER_PROXY_IID)
 
   uintptr_t GetOriginalListenerAddress() const { return mListenerAddress; }

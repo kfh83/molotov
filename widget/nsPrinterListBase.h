@@ -5,6 +5,7 @@
 #ifndef nsPrinterListBase_h_
 #define nsPrinterListBase_h_
 
+#include "nsIPrinterEnumerator.h"
 #include "nsIPrinterList.h"
 
 #include "nsCycleCollectionParticipant.h"
@@ -12,12 +13,14 @@
 #include "nsPaper.h"
 #include "nsString.h"
 
-class nsPrinterListBase : public nsIPrinterList {
+class nsPrinterListBase : public nsIPrinterList, public nsIPrinterEnumerator {
  public:
   using Promise = mozilla::dom::Promise;
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_CYCLE_COLLECTION_CLASS(nsPrinterListBase)
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsPrinterListBase, nsIPrinterList)
+  NS_DECL_NSIPRINTERENUMERATOR
+  using nsIPrinterList::InitPrintSettingsFromPrinter;
   NS_IMETHOD GetSystemDefaultPrinterName(nsAString& aName) final {
     return SystemDefaultPrinterName(aName);
   }

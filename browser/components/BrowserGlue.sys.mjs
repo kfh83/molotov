@@ -1814,7 +1814,16 @@ BrowserGlue.prototype = {
     }
   },
 
+  // nsIBrowserGlue (52)
+  sanitize(aParentWindow) {
+    const { Sanitizer } = ChromeUtils.importESModule(
+      "resource:///modules/Sanitizer.sys.mjs"
+    );
+    Sanitizer.showUI(aParentWindow);
+  },
+
   QueryInterface: ChromeUtils.generateQI([
+    "nsIBrowserGlue",
     "nsIObserver",
     "nsISupportsWeakReference",
   ]),

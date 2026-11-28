@@ -850,6 +850,82 @@ already_AddRefed<mozIVisitInfoCallback153> ToVisitInfoCallback153(
 }
 
 /**
+ * Stores the download destination as the page's destinationFileURI
+ * annotation once its download visit is in the database.
+ */
+class SetDownloadAnnotations final : public mozIVisitInfoCallback153 {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit SetDownloadAnnotations(nsIURI* aDestination)
+      : mDestination(aDestination) {}
+
+  NS_IMETHOD HandleError(nsresult aResultCode,
+                         mozIPlaceInfo* aPlaceInfo) override {
+    return NS_OK;
+  }
+
+  NS_IMETHOD HandleResult(mozIPlaceInfo* aPlaceInfo) override {
+    int64_t placeId;
+    nsresult rv = aPlaceInfo->GetPlaceId(&placeId);
+    NS_ENSURE_SUCCESS(rv, rv);
+    nsAutoCString destination;
+    rv = mDestination->GetSpec(destination);
+    NS_ENSURE_SUCCESS(rv, rv);
+
+    RefPtr<Database> db = Database::GetDatabase();
+    NS_ENSURE_STATE(db);
+    nsCOMPtr<mozIStorageAsyncStatement> attrStmt = db->GetAsyncStatement(
+        "INSERT OR IGNORE INTO moz_anno_attributes (name) VALUES (:anno_name)");
+    NS_ENSURE_STATE(attrStmt);
+    rv = attrStmt->BindUTF8StringByName("anno_name"_ns,
+                                        DESTINATIONFILEURI_ANNO);
+    NS_ENSURE_SUCCESS(rv, rv);
+    nsCOMPtr<mozIStoragePendingStatement> ps;
+    rv = attrStmt->ExecuteAsync(nullptr, getter_AddRefs(ps));
+    NS_ENSURE_SUCCESS(rv, rv);
+
+    nsCOMPtr<mozIStorageAsyncStatement> annoStmt = db->GetAsyncStatement(
+        "INSERT OR REPLACE INTO moz_annos "
+        "(place_id, anno_attribute_id, content, flags, expiration, type, "
+        "dateAdded, lastModified) "
+        "VALUES (:page_id, "
+        "(SELECT id FROM moz_anno_attributes WHERE name = :anno_name), "
+        ":content, 0, 4, 3, :date, :date)");
+    NS_ENSURE_STATE(annoStmt);
+    rv = annoStmt->BindInt64ByName("page_id"_ns, placeId);
+    NS_ENSURE_SUCCESS(rv, rv);
+    rv = annoStmt->BindUTF8StringByName("anno_name"_ns,
+                                        DESTINATIONFILEURI_ANNO);
+    NS_ENSURE_SUCCESS(rv, rv);
+    rv = annoStmt->BindUTF8StringByName("content"_ns, destination);
+    NS_ENSURE_SUCCESS(rv, rv);
+    rv = annoStmt->BindInt64ByName("date"_ns, PR_Now());
+    NS_ENSURE_SUCCESS(rv, rv);
+    return annoStmt->ExecuteAsync(nullptr, getter_AddRefs(ps));
+  }
+
+  NS_IMETHOD HandleCompletion(uint32_t aUpdatedItems) override {
+    return NS_OK;
+  }
+  NS_IMETHOD GetIgnoreResults(bool* aIgnoreResults) override {
+    *aIgnoreResults = false;
+    return NS_OK;
+  }
+  NS_IMETHOD GetIgnoreErrors(bool* aIgnoreErrors) override {
+    *aIgnoreErrors = true;
+    return NS_OK;
+  }
+
+ private:
+  ~SetDownloadAnnotations() = default;
+
+  nsCOMPtr<nsIURI> mDestination;
+};
+
+NS_IMPL_ISUPPORTS(SetDownloadAnnotations, mozIVisitInfoCallback153)
+
+/**
  * Checks to see if we can add aURI to history, and dispatches an error to
  * aCallback (if provided) if we cannot.
  *
@@ -2306,6 +2382,90 @@ History::SetURITitle(nsIURI* aURI, const nsAString& aTitle) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+//// nsIDownloadHistory
+
+NS_IMETHODIMP
+History::AddDownload(nsIURI* aSource, nsIURI* aReferrer, PRTime aStartTime,
+                     nsIURI* aDestination) {
+  MOZ_ASSERT(NS_IsMainThread());
+  NS_ENSURE_ARG(aSource);
+
+  if (IsShuttingDown()) {
+    return NS_OK;
+  }
+
+  if (XRE_IsContentProcess()) {
+    NS_ERROR("Cannot add downloads to history from content process!");
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  nsNavHistory* navHistory = nsNavHistory::GetHistoryService();
+  NS_ENSURE_TRUE(navHistory, NS_ERROR_OUT_OF_MEMORY);
+
+  bool canAdd;
+  nsresult rv = navHistory->CanAddURI(aSource, &canAdd);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!canAdd) {
+    return NS_OK;
+  }
+
+  nsTArray<VisitData> placeArray(1);
+  placeArray.AppendElement(VisitData(aSource, aReferrer));
+  VisitData& place = placeArray.ElementAt(0);
+  NS_ENSURE_FALSE(place.spec.IsEmpty(), NS_ERROR_INVALID_ARG);
+
+  place.visitTime = aStartTime ? aStartTime : PR_Now();
+  place.SetTransitionType(nsINavHistoryService::TRANSITION_DOWNLOAD);
+  place.hidden = false;
+
+  mozIStorageConnection* dbConn = GetDBConn();
+  NS_ENSURE_STATE(dbConn);
+
+  nsCOMPtr<mozIVisitInfoCallback153> callback;
+  if (aDestination) {
+    callback = new SetDownloadAnnotations(aDestination);
+  }
+  return InsertVisitedURIs::Start(dbConn, std::move(placeArray), callback);
+}
+
+NS_IMETHODIMP
+History::RemoveAllDownloads() {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  if (IsShuttingDown()) {
+    return NS_OK;
+  }
+
+  if (XRE_IsContentProcess()) {
+    NS_ERROR("Cannot remove downloads from history from content process!");
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  NS_ENSURE_STATE(GetDBConn());
+  RefPtr<Database> db = Database::GetDatabase();
+  NS_ENSURE_STATE(db);
+
+  nsCOMPtr<mozIStorageAsyncStatement> recalcStmt = db->GetAsyncStatement(
+      "UPDATE moz_places SET recalc_frecency = 1 WHERE id IN "
+      "(SELECT place_id FROM moz_historyvisits WHERE visit_type = :type)");
+  NS_ENSURE_STATE(recalcStmt);
+  nsresult rv = recalcStmt->BindInt32ByName(
+      "type"_ns, nsINavHistoryService::TRANSITION_DOWNLOAD);
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<mozIStoragePendingStatement> ps;
+  rv = recalcStmt->ExecuteAsync(nullptr, getter_AddRefs(ps));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsCOMPtr<mozIStorageAsyncStatement> removeStmt = db->GetAsyncStatement(
+      "DELETE FROM moz_historyvisits WHERE visit_type = :type");
+  NS_ENSURE_STATE(removeStmt);
+  rv = removeStmt->BindInt32ByName("type"_ns,
+                                   nsINavHistoryService::TRANSITION_DOWNLOAD);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return removeStmt->ExecuteAsync(nullptr, getter_AddRefs(ps));
+}
+
+////////////////////////////////////////////////////////////////////////////////
 //// mozIAsyncHistory
 
 NS_IMETHODIMP
@@ -2638,11 +2798,12 @@ NS_INTERFACE_MAP_BEGIN(History)
   NS_INTERFACE_MAP_ENTRY(mozIAsyncHistory)
   NS_INTERFACE_MAP_ENTRY(mozIAsyncHistory153)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIDownloadHistory)
   NS_INTERFACE_MAP_ENTRY(nsIMemoryReporter)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, IHistory)
   NS_IMPL_QUERY_CLASSINFO(History)
 NS_INTERFACE_MAP_END
 NS_IMPL_CI_INTERFACE_GETTER(History, mozIAsyncHistory, mozIAsyncHistory153,
-                            nsIObserver, nsIMemoryReporter)
+                            nsIDownloadHistory, nsIObserver, nsIMemoryReporter)
 
 }  // namespace mozilla::places

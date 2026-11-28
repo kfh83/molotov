@@ -6,11 +6,14 @@
 // Local Includes
 #include "nsContentTreeOwner.h"
 #include "AppWindow.h"
+#include "nsIXULWindow.h"
 
 // Interfaces needed to be included
 #include "nsGlobalWindowOuter.h"
 #include "nsIDOMWindow.h"
 #include "nsIBrowserDOMWindow.h"
+#include "nsIDOMElement.h"
+#include "nsIEmbeddingSiteWindow.h"
 #include "nsIOpenWindowInfo.h"
 #include "nsIPrompt.h"
 #include "nsIAuthPrompt.h"
@@ -44,12 +47,33 @@
 
 using namespace mozilla;
 
+class nsSiteWindow : public nsIEmbeddingSiteWindow {
+  // nsSiteWindow shares a lifetime with nsContentTreeOwner, and proxies its
+  // AddRef and Release calls to said object.
+  friend class nsContentTreeOwner;
+
+ public:
+  explicit nsSiteWindow(nsContentTreeOwner* aAggregator)
+      : mAggregator(aAggregator) {}
+
+  NS_DECL_ISUPPORTS_INHERITED
+  NS_DECL_NSIEMBEDDINGSITEWINDOW
+
+ private:
+  virtual ~nsSiteWindow() = default;
+  nsContentTreeOwner* mAggregator;
+};
+
 //*****************************************************************************
 //***    nsContentTreeOwner: Object Management
 //*****************************************************************************
 
 nsContentTreeOwner::nsContentTreeOwner(bool fPrimary)
-    : mAppWindow(nullptr), mPrimary(fPrimary) {}
+    : mAppWindow(nullptr), mPrimary(fPrimary) {
+  mSiteWindow = new nsSiteWindow(this);
+}
+
+nsContentTreeOwner::~nsContentTreeOwner() { delete mSiteWindow; }
 
 //*****************************************************************************
 // nsContentTreeOwner::nsISupports
@@ -65,10 +89,15 @@ NS_INTERFACE_MAP_BEGIN(nsContentTreeOwner)
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome52)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome2)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome3)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWindowProvider)
   NS_INTERFACE_MAP_ENTRY(nsIWindowProvider52)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  // Aggregated: nsIBaseWindow and nsIEmbeddingSiteWindow share member names
+  // (setFocus) that must behave differently.
+  NS_INTERFACE_MAP_ENTRY_AGGREGATED(nsIEmbeddingSiteWindow, mSiteWindow)
 NS_INTERFACE_MAP_END
 
 //*****************************************************************************
@@ -109,7 +138,8 @@ NS_IMETHODIMP nsContentTreeOwner::GetInterface(const nsIID& aIID,
     return NS_ERROR_FAILURE;
   }
 
-  if (aIID.Equals(NS_GET_IID(nsIAppWindow))) {
+  if (aIID.Equals(NS_GET_IID(nsIAppWindow)) ||
+      aIID.Equals(NS_GET_IID(nsIXULWindow))) {
     NS_ENSURE_STATE(mAppWindow);
     return mAppWindow->QueryInterface(aIID, aSink);
   }
@@ -307,6 +337,9 @@ NS_IMETHODIMP nsContentTreeOwner::SetLinkStatus(const nsAString& aStatusText) {
 
   if (xulBrowserWindow) {
     xulBrowserWindow->SetOverLink(aStatusText);
+  } else if (nsCOMPtr<nsIXULBrowserWindow52> xulBrowserWindow52 =
+                 GetXULBrowserWindow52()) {
+    xulBrowserWindow52->SetOverLink(aStatusText, nullptr);
   }
 
   return NS_OK;
@@ -335,15 +368,9 @@ NS_IMETHODIMP nsContentTreeOwner::IsWindowModal(bool* _retval) {
 
 NS_IMETHODIMP nsContentTreeOwner::SetStatus(uint32_t aStatusType,
                                             const char16_t* aStatus) {
-  // 153 dropped window.status, so only link status reaches the window.
-  if (aStatusType != nsIWebBrowserChrome52::STATUS_LINK) {
-    return NS_OK;
-  }
-  nsAutoString status;
-  if (aStatus) {
-    status.Assign(aStatus);
-  }
-  return SetLinkStatus(status);
+  return SetStatusWithContext(aStatusType,
+                              nsDependentString(aStatus ? aStatus : u""),
+                              nullptr);
 }
 
 NS_IMETHODIMP nsContentTreeOwner::SetWebBrowser(nsIWebBrowser52* aWebBrowser) {
@@ -371,6 +398,87 @@ NS_IMETHODIMP nsContentTreeOwner::SizeBrowserTo(int32_t aCX, int32_t aCY) {
 NS_IMETHODIMP nsContentTreeOwner::ExitModalEventLoop(nsresult aStatus) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->ExitModalLoop(aStatus);
+}
+
+//*****************************************************************************
+// nsContentTreeOwner::nsIWebBrowserChrome2
+//*****************************************************************************
+
+NS_IMETHODIMP nsContentTreeOwner::SetStatusWithContext(
+    uint32_t aStatusType, const nsAString& aStatusText,
+    nsISupports* aStatusContext) {
+  // We only allow the status to be set from the primary content shell
+  if (!mPrimary && aStatusType != nsIWebBrowserChrome52::STATUS_LINK) {
+    return NS_OK;
+  }
+
+  NS_ENSURE_STATE(mAppWindow);
+
+  nsCOMPtr<nsIXULBrowserWindow52> xulBrowserWindow = GetXULBrowserWindow52();
+  if (!xulBrowserWindow) {
+    // 153's XULBrowserWindow only shows link status.
+    if (aStatusType == nsIWebBrowserChrome52::STATUS_LINK) {
+      return SetLinkStatus(aStatusText);
+    }
+    return NS_OK;
+  }
+
+  switch (aStatusType) {
+    case nsIWebBrowserChrome52::STATUS_SCRIPT:
+      xulBrowserWindow->SetJSStatus(aStatusText);
+      break;
+    case nsIWebBrowserChrome52::STATUS_LINK: {
+      nsCOMPtr<nsIDOMElement> element = do_QueryInterface(aStatusContext);
+      xulBrowserWindow->SetOverLink(aStatusText, element);
+      break;
+    }
+  }
+
+  return NS_OK;
+}
+
+//*****************************************************************************
+// nsContentTreeOwner::nsIWebBrowserChrome3
+//*****************************************************************************
+
+NS_IMETHODIMP nsContentTreeOwner::OnBeforeLinkTraversal(
+    const nsAString& originalTarget, nsIURI* linkURI, nsIDOMNode* linkNode,
+    bool isAppTab, nsAString& _retval) {
+  NS_ENSURE_STATE(mAppWindow);
+
+  if (nsCOMPtr<nsIXULBrowserWindow52> xulBrowserWindow =
+          GetXULBrowserWindow52()) {
+    return xulBrowserWindow->OnBeforeLinkTraversal(originalTarget, linkURI,
+                                                   linkNode, isAppTab, _retval);
+  }
+
+  _retval = originalTarget;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::ShouldLoadURI(nsIDocShell* aDocShell,
+                                                nsIURI* aURI,
+                                                nsIURI* aReferrer,
+                                                bool* _retval) {
+  NS_ENSURE_STATE(mAppWindow);
+
+  if (nsCOMPtr<nsIXULBrowserWindow52> xulBrowserWindow =
+          GetXULBrowserWindow52()) {
+    return xulBrowserWindow->ShouldLoadURI(aDocShell, aURI, aReferrer,
+                                           _retval);
+  }
+
+  *_retval = true;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::ReloadInFreshProcess(nsIDocShell* aDocShell,
+                                                       nsIURI* aURI,
+                                                       nsIURI* aReferrer,
+                                                       bool* aRetVal) {
+  NS_WARNING("Cannot reload in fresh process from a nsContentTreeOwner!");
+  *aRetVal = false;
+  return NS_OK;
 }
 
 //*****************************************************************************
@@ -658,6 +766,19 @@ void nsContentTreeOwner::AppWindow(mozilla::AppWindow* aAppWindow) {
 
 mozilla::AppWindow* nsContentTreeOwner::AppWindow() { return mAppWindow; }
 
+already_AddRefed<nsIXULBrowserWindow52>
+nsContentTreeOwner::GetXULBrowserWindow52() {
+  if (!mAppWindow) {
+    return nullptr;
+  }
+  nsCOMPtr<nsIXULBrowserWindow52> xulBrowserWindow =
+      mAppWindow->mXULBrowserWindow52;
+  if (!xulBrowserWindow) {
+    xulBrowserWindow = do_QueryInterface(mAppWindow->mXULBrowserWindow);
+  }
+  return xulBrowserWindow.forget();
+}
+
 /* this implementation focuses another window. if there isn't another
    window to focus, we do nothing. */
 NS_IMETHODIMP
@@ -717,4 +838,66 @@ nsContentTreeOwner::Blur() {
     if (domWindow) domWindow->Focus(mozilla::dom::CallerType::System);
   }
   return NS_OK;
+}
+
+//*****************************************************************************
+//*** nsSiteWindow implementation
+//*****************************************************************************
+
+NS_IMPL_ADDREF_USING_AGGREGATOR(nsSiteWindow, mAggregator)
+NS_IMPL_RELEASE_USING_AGGREGATOR(nsSiteWindow, mAggregator)
+
+NS_INTERFACE_MAP_BEGIN(nsSiteWindow)
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIEmbeddingSiteWindow)
+NS_INTERFACE_MAP_END_AGGREGATED(mAggregator)
+
+NS_IMETHODIMP
+nsSiteWindow::SetDimensions(uint32_t aFlags, int32_t aX, int32_t aY,
+                            int32_t aCX, int32_t aCY) {
+  // XXX we're ignoring aFlags
+  return mAggregator->SetPositionAndSize(aX, aY, aCX, aCY,
+                                         nsIBaseWindow153::eRepaint);
+}
+
+NS_IMETHODIMP
+nsSiteWindow::GetDimensions(uint32_t aFlags, int32_t* aX, int32_t* aY,
+                            int32_t* aCX, int32_t* aCY) {
+  // XXX we're ignoring aFlags
+  return mAggregator->GetPositionAndSize(aX, aY, aCX, aCY);
+}
+
+NS_IMETHODIMP
+nsSiteWindow::SetFocus() {
+  // nsGlobalWindow::Focus uses this as a hook for MDI embedders; focusing a
+  // document here would get in its way.
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSiteWindow::Blur() { return mAggregator->Blur(); }
+
+NS_IMETHODIMP
+nsSiteWindow::GetVisibility(bool* aVisibility) {
+  return mAggregator->GetVisibility(aVisibility);
+}
+
+NS_IMETHODIMP
+nsSiteWindow::SetVisibility(bool aVisibility) {
+  return mAggregator->SetVisibility(aVisibility);
+}
+
+NS_IMETHODIMP
+nsSiteWindow::GetTitle(char16_t** aTitle) {
+  return mAggregator->GetTitle(aTitle);
+}
+
+NS_IMETHODIMP
+nsSiteWindow::SetTitle(const char16_t* aTitle) {
+  return mAggregator->SetTitle(aTitle);
+}
+
+NS_IMETHODIMP
+nsSiteWindow::GetSiteWindow(void** aSiteWindow) {
+  return mAggregator->GetParentNativeWindow(aSiteWindow);
 }

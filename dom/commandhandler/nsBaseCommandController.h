@@ -6,6 +6,8 @@
 #define nsBaseCommandController_h_
 
 #include "nsIController.h"
+#include "nsIControllerContext.h"
+#include "nsIInterfaceRequestor.h"
 #include "nsIWeakReferenceUtils.h"
 
 #define NS_BASECOMMANDCONTROLLER_IID \
@@ -17,16 +19,23 @@ class nsControllerCommandTable;
 // and html editing
 class nsBaseCommandController final : public nsIController,
                                       public nsICommandController,
-                                      public nsICommandController153 {
+                                      public nsICommandController153,
+                                      public nsIControllerContext,
+                                      public nsIInterfaceRequestor {
  public:
+  // For the 52 contract; nsIControllerContext::Init supplies the table.
+  nsBaseCommandController() = default;
   explicit nsBaseCommandController(nsControllerCommandTable*);
   void SetContext(nsISupportsWeakReference* aContext) {
     mContext = do_GetWeakReference(aContext);
+    mRawContext = nullptr;
   }
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSICONTROLLER
   NS_DECL_NSICOMMANDCONTROLLER153
+  NS_DECL_NSICONTROLLERCONTEXT
+  NS_DECL_NSIINTERFACEREQUESTOR
   // nsICommandController (52): getSupportedCommands as an out-array; the
   // other members share the 153 signature.
   NS_IMETHOD GetSupportedCommands(uint32_t* aCount,
@@ -44,7 +53,11 @@ class nsBaseCommandController final : public nsIController,
   virtual ~nsBaseCommandController();
 
  private:
+  already_AddRefed<nsISupports> GetCommandContext() const;
+
   nsWeakPtr mContext;
+  // Contexts without weak reference support, unowned as in 52.
+  nsISupports* mRawContext = nullptr;
 
   // Our reference to the command manager
   RefPtr<nsControllerCommandTable> mCommandTable;

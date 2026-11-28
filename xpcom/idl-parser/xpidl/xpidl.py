@@ -42,6 +42,8 @@ def rustPreventForward(s):
         "nsIDocument",
         "nsIContent",
         "nsIObjectFrame",
+        "nsAString",
+        "nsACString",
     )
 
 
@@ -574,7 +576,7 @@ class CDATA:
     def resolve(self, parent):
         # This can be a false-positive if the word `virtual` is included in a
         # comment, however this doesn't seem to happen very often.
-        if isinstance(parent, Interface) and re.search(r"\bvirtual\b", self.data):
+        if isinstance(parent, Interface) and re.search(r"(?<!-)\bvirtual\b", self.data):
             # Firefox 52's nsIWeakReference declares one this way. A trailing
             # one only adds slots after every XPIDL method, which XPConnect and
             # the Rust bindings never index, as long as no interface derives
@@ -1055,7 +1057,10 @@ class Interface:
                     f"interface '{self.name}' is rust_sync but is not builtinclass",
                     self.location,
                 )
-        elif self.name != "nsISupports":
+        elif self.name != "nsISupports" and not self.isConstOnly():
+            # Firefox 52 accepted a parentless interface that only holds
+            # constants (e.g. nsICache): it has no vtable, only an IID and
+            # the constants, reachable from script as Ci.<name>.<CONST>.
             raise IDLError(
                 f"Interface '{self.name}' must inherit from nsISupports",
                 self.location,
@@ -1157,10 +1162,23 @@ class Interface:
 
     def hasCppVirtuals(self):
         """Whether a %{C++ block of this interface declares virtual members."""
+        def code(text):
+            return re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+
         return any(
-            m.kind == "cdata" and re.search(r"\bvirtual\b", m.data)
+            m.kind == "cdata" and re.search(r"\bvirtual\b", code(m.data))
             for m in self.members
         )
+
+    def isConstOnly(self):
+        """Whether the members are constants (or cenums of them) only."""
+        return bool(self.members) and all(
+            m.kind in ("const", "cenum") for m in self.members
+        )
+
+    def isConstHolder(self):
+        """A parentless const-only interface other than nsISupports."""
+        return self.base is None and self.name != "nsISupports"
 
     def tsType(self):
         return self.name
@@ -1427,6 +1445,22 @@ def isByValueNative(type):
 # interface, so XPConnect fails such calls at runtime.
 
 
+# Firefox 52's DOMString conversion attributes only drove its quick stubs:
+# accepted and validated, otherwise ignored.
+DOMSTRING_CONVERSIONS_52 = {
+    "Null": ("Empty", "Null", "Stringify"),
+    "Undefined": ("Empty", "Null"),
+}
+
+
+def check_domstring_conversion_52(name, value, aloc):
+    if value not in DOMSTRING_CONVERSIONS_52[name]:
+        raise IDLError(
+            f"'{name}' value must be one of {', '.join(DOMSTRING_CONVERSIONS_52[name])}",
+            aloc,
+        )
+
+
 class Attribute:
     kind = "attribute"
     noscript = False
@@ -1459,6 +1493,10 @@ class Attribute:
                     raise IDLError("binaryname attribute requires a value", aloc)
 
                 self.binaryname = value
+                continue
+
+            if attr_name in DOMSTRING_CONVERSIONS_52:
+                check_domstring_conversion_52(attr_name, value, aloc)
                 continue
 
             if value is not None:
@@ -1715,6 +1753,8 @@ class Param:
                 if value is None:
                     raise IDLError("'default' must specify a default value", aloc)
                 self.default_value = value
+            elif attr_name in DOMSTRING_CONVERSIONS_52:
+                check_domstring_conversion_52(attr_name, value, aloc)
             else:
                 if value is not None:
                     raise IDLError(

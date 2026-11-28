@@ -10,6 +10,12 @@
 #include <algorithm>
 #include "nsIXULWindow.h"
 #include "nsIClassInfoImpl.h"
+#include "nsFrameLoader.h"
+#include "nsFrameLoaderOwner.h"
+#include "nsIDocShell.h"
+#include "nsIFrame.h"
+#include "nsITabParent.h"
+#include "nsOpenWindowInfo.h"
 
 // Helper classes
 #include "nsPrintfCString.h"
@@ -31,6 +37,7 @@
 #include "mozilla/dom/CanonicalBrowsingContext.h"
 #include "nsPIDOMWindow.h"
 #include "nsScreen.h"
+#include "nsIEmbeddingSiteWindow.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIIOService.h"
@@ -148,19 +155,302 @@ AppWindow::~AppWindow() {
 NS_IMPL_ADDREF(AppWindow)
 NS_IMPL_RELEASE(AppWindow)
 
-// Script reaches a window passed as 52's nsIXULWindow (window mediator
-// listeners, app shell service) with its nsIAppWindow members.
+// 52's nsIXULWindow members on 153's AppWindow; chrome flags in 52's layout.
+static const uint32_t kChromeFlags153Only =
+    nsIWebBrowserChrome::CHROME_ALERT |
+    nsIWebBrowserChrome::CHROME_ALWAYS_ON_TOP |
+    nsIWebBrowserChrome::CHROME_FISSION_WINDOW |
+    nsIWebBrowserChrome::CHROME_DOCUMENT_PIP;
+
+// A 52 XULBrowserWindow seen through the 153 interface the engine calls.
+class XULBrowserWindow52Adapter final : public nsIXULBrowserWindow {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit XULBrowserWindow52Adapter(nsIXULBrowserWindow52* aWindow)
+      : mWindow(aWindow) {}
+
+  NS_IMETHOD SetOverLink(const nsAString& aLink) override {
+    return mWindow->SetOverLink(aLink, nullptr);
+  }
+
+  // 153 passes screen device pixels; 52 took CSS pixels relative to the
+  // browser.
+  NS_IMETHOD ShowTooltip(int32_t aX, int32_t aY, const nsAString& aTooltip,
+                         const nsAString& aDirection,
+                         Element* aBrowser) override {
+    int32_t x = aX, y = aY;
+    if (nsIFrame* frame = aBrowser ? aBrowser->GetPrimaryFrame() : nullptr) {
+      float scale = frame->PresContext()->CSSToDevPixelScale().scale;
+      CSSIntRect rect = frame->GetScreenRect();
+      x = NSToIntRound(aX / scale) - rect.x;
+      y = NSToIntRound(aY / scale) - rect.y;
+    }
+    return mWindow->ShowTooltip(x, y, aTooltip, aDirection);
+  }
+
+  NS_IMETHOD HideTooltip() override { return mWindow->HideTooltip(); }
+
+ private:
+  ~XULBrowserWindow52Adapter() = default;
+
+  nsCOMPtr<nsIXULBrowserWindow52> mWindow;
+};
+
+NS_IMPL_ISUPPORTS(XULBrowserWindow52Adapter, nsIXULBrowserWindow)
+
+// 52's nsIXULWindow, a tear-off of AppWindow (the later declaration).
+class XULWindow52 final : public nsIXULWindow {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIXULWINDOW
+
+  explicit XULWindow52(AppWindow* aWindow) : mWindow(aWindow) {}
+
+ private:
+  ~XULWindow52() = default;
+
+  RefPtr<AppWindow> mWindow;
+};
+
+NS_IMPL_ADDREF(XULWindow52)
+NS_IMPL_RELEASE(XULWindow52)
+
+NS_IMETHODIMP
+XULWindow52::QueryInterface(REFNSIID aIID, void** aResult) {
+  if (aIID.Equals(NS_GET_IID(nsIXULWindow))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIXULWindow*>(this);
+    return NS_OK;
+  }
+  return mWindow->QueryInterface(aIID, aResult);
+}
+
+NS_IMETHODIMP XULWindow52::GetDocShell(nsIDocShell** aDocShell) {
+  NS_ENSURE_ARG_POINTER(aDocShell);
+  *aDocShell = nullptr;
+  if (!mWindow->mDocShell) {
+    return NS_OK;
+  }
+  return CallQueryInterface(
+      static_cast<nsIDocShell153*>(mWindow->mDocShell.get()), aDocShell);
+}
+
+NS_IMETHODIMP XULWindow52::GetIntrinsicallySized(bool* aResult) {
+  return mWindow->GetIntrinsicallySized(aResult);
+}
+
+NS_IMETHODIMP XULWindow52::SetIntrinsicallySized(bool aValue) {
+  return mWindow->SetIntrinsicallySized(aValue);
+}
+
+NS_IMETHODIMP XULWindow52::GetPrimaryContentShell(
+    nsIDocShellTreeItem** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  if (!mWindow->mPrimaryContentShell) {
+    return NS_OK;
+  }
+  return CallQueryInterface(mWindow->mPrimaryContentShell.get(), aResult);
+}
+
+NS_IMETHODIMP XULWindow52::GetPrimaryTabParent(nsITabParent** aTab) {
+  NS_ENSURE_ARG_POINTER(aTab);
+  *aTab = nullptr;
+  if (!mWindow->mPrimaryBrowserParent) {
+    return NS_OK;
+  }
+  return CallQueryInterface(mWindow->mPrimaryBrowserParent.get(), aTab);
+}
+
+NS_IMETHODIMP XULWindow52::TabParentAdded(nsITabParent* aTab, bool aPrimary) {
+  nsCOMPtr<nsIRemoteTab> tab = do_QueryInterface(aTab);
+  NS_ENSURE_ARG(tab);
+  return mWindow->RemoteTabAdded(tab, aPrimary);
+}
+
+NS_IMETHODIMP XULWindow52::TabParentRemoved(nsITabParent* aTab) {
+  nsCOMPtr<nsIRemoteTab> tab = do_QueryInterface(aTab);
+  NS_ENSURE_ARG(tab);
+  return mWindow->RemoteTabRemoved(tab);
+}
+
+// 52 kept the content shells of the window's type="content" frames by id.
+NS_IMETHODIMP XULWindow52::GetContentShellById(const char16_t* aID,
+                                               nsIDocShellTreeItem** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  RefPtr<Element> root = mWindow->GetWindowDOMElement();
+  if (!root || !aID) {
+    return NS_ERROR_FAILURE;
+  }
+  RefPtr<Element> element =
+      root->OwnerDoc()->GetElementById(nsDependentString(aID));
+  RefPtr<nsFrameLoaderOwner> owner = do_QueryObject(element);
+  RefPtr<nsFrameLoader> loader = owner ? owner->GetFrameLoader() : nullptr;
+  RefPtr<nsDocShell> shell = loader ? loader->GetExistingDocShell() : nullptr;
+  if (!shell || shell->ItemType() != nsIDocShellTreeItem153::typeContent) {
+    return NS_ERROR_FAILURE;
+  }
+  return CallQueryInterface(static_cast<nsIDocShell153*>(shell.get()),
+                            aResult);
+}
+
+// 52 did not track child windows either.
+NS_IMETHODIMP XULWindow52::AddChildWindow(nsIXULWindow* aChild) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::RemoveChildWindow(nsIXULWindow* aChild) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::Center(nsIXULWindow* aRelative, bool aScreen,
+                                  bool aAlert) {
+  nsCOMPtr<nsIAppWindow> relative = do_QueryInterface(aRelative);
+  return mWindow->Center(relative, aScreen, aAlert);
+}
+
+NS_IMETHODIMP XULWindow52::ShowModal() { return mWindow->ShowModal(); }
+
+NS_IMETHODIMP XULWindow52::GetZLevel(uint32_t* aLevel) {
+  NS_ENSURE_ARG_POINTER(aLevel);
+  nsCOMPtr<nsIWindowMediator52> mediator(
+      do_GetService(NS_WINDOWMEDIATOR_CONTRACTID));
+  if (mediator) {
+    mediator->GetZLevel(this, aLevel);
+  } else {
+    *aLevel = normalZ;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::SetZLevel(uint32_t aLevel) {
+  nsCOMPtr<nsIWindowMediator52> mediator(
+      do_GetService(NS_WINDOWMEDIATOR_CONTRACTID));
+  if (!mediator) {
+    return NS_ERROR_FAILURE;
+  }
+
+  uint32_t zLevel;
+  mediator->GetZLevel(this, &zLevel);
+  if (zLevel == aLevel) {
+    return NS_OK;
+  }
+
+  /* refuse to raise a maximized window above the normal browser level,
+     for fear it could hide newly opened browser windows */
+  if (aLevel > normalZ && mWindow->mWindow) {
+    nsSizeMode sizeMode = mWindow->mWindow->SizeMode();
+    if (sizeMode == nsSizeMode_Maximized || sizeMode == nsSizeMode_Fullscreen) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+
+  nsresult rv = mediator->SetZLevel(this, aLevel);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  if (RefPtr<Document> doc =
+          mWindow->mDocShell ? mWindow->mDocShell->GetDocument() : nullptr) {
+    nsContentUtils::DispatchTrustedEvent(doc, doc, u"windowZLevel"_ns,
+                                         CanBubble::eYes, Cancelable::eNo);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::GetContextFlags(uint32_t* aContextFlags) {
+  NS_ENSURE_ARG_POINTER(aContextFlags);
+  *aContextFlags = mWindow->mContextFlags;
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::SetContextFlags(uint32_t aContextFlags) {
+  mWindow->mContextFlags = aContextFlags;
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::GetChromeFlags(uint32_t* aChromeFlags) {
+  NS_ENSURE_ARG_POINTER(aChromeFlags);
+  uint32_t flags;
+  nsresult rv = mWindow->GetChromeFlags(&flags);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aChromeFlags = flags & ~kChromeFlags153Only;
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::SetChromeFlags(uint32_t aChromeFlags) {
+  uint32_t flags;
+  nsresult rv = mWindow->GetChromeFlags(&flags);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return mWindow->SetChromeFlags((flags & kChromeFlags153Only) |
+                                 NS_ChromeFlagsFrom52(aChromeFlags));
+}
+
+NS_IMETHODIMP XULWindow52::AssumeChromeFlagsAreFrozen() {
+  return mWindow->AssumeChromeFlagsAreFrozen();
+}
+
+NS_IMETHODIMP XULWindow52::CreateNewWindow(int32_t aChromeFlags,
+                                           nsITabParent* aOpeningTab,
+                                           mozIDOMWindowProxy* aOpener,
+                                           nsIXULWindow** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  uint32_t flags = NS_ChromeFlagsFrom52(aChromeFlags);
+  RefPtr<nsOpenWindowInfo> info;
+  if (!(flags & nsIWebBrowserChrome::CHROME_OPENAS_CHROME)) {
+    info = new nsOpenWindowInfo();
+    info->mIsRemote = !!aOpeningTab;
+    if (nsCOMPtr<nsPIDOMWindowOuter> opener = nsPIDOMWindowOuter::From(aOpener)) {
+      info->mParent = opener->GetBrowsingContext();
+    }
+  }
+  nsCOMPtr<nsIAppWindow> window;
+  nsresult rv = mWindow->CreateNewWindow(flags, info, getter_AddRefs(window));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(window.get(), _retval);
+}
+
+NS_IMETHODIMP XULWindow52::GetXULBrowserWindow(
+    nsIXULBrowserWindow52** aXULBrowserWindow) {
+  NS_ENSURE_ARG_POINTER(aXULBrowserWindow);
+  NS_IF_ADDREF(*aXULBrowserWindow = mWindow->mXULBrowserWindow52);
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::SetXULBrowserWindow(
+    nsIXULBrowserWindow52* aXULBrowserWindow) {
+  nsCOMPtr<nsIXULBrowserWindow> window = do_QueryInterface(aXULBrowserWindow);
+  if (!window && aXULBrowserWindow) {
+    window = new XULBrowserWindow52Adapter(aXULBrowserWindow);
+  }
+  mWindow->mXULBrowserWindow = window;
+  mWindow->mXULBrowserWindow52 = aXULBrowserWindow;
+  return NS_OK;
+}
+
+NS_IMETHODIMP XULWindow52::ApplyChromeFlags() {
+  mWindow->ApplyChromeFlags();
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(void)
+XULWindow52::SizeShellToWithLimit(int32_t aDesiredWidth, int32_t aDesiredHeight,
+                                  int32_t shellItemWidth,
+                                  int32_t shellItemHeight) {
+  mWindow->SizeShellToWithLimit(aDesiredWidth, aDesiredHeight, shellItemWidth,
+                                shellItemHeight);
+}
+
+// Script sees the 52 nsIXULWindow members first, as on 52's nsXULWindow.
 #define APPWINDOW_CLASSINFO_CID \
   {0x73bde159, 0x8bd6, 0x4512, {0xa8, 0xeb, 0xee, 0x44, 0xc9, 0xd7, 0x47, 0x0b}}
 NS_IMPL_CLASSINFO(AppWindow, nullptr, 0, APPWINDOW_CLASSINFO_CID)
-NS_IMPL_CI_INTERFACE_GETTER(AppWindow, nsIAppWindow, nsIXULWindow)
+NS_IMPL_CI_INTERFACE_GETTER(AppWindow, nsIXULWindow, nsIAppWindow)
 
 NS_INTERFACE_MAP_BEGIN(AppWindow)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIAppWindow)
   NS_INTERFACE_MAP_ENTRY(nsIAppWindow)
-  if (aIID.Equals(NS_GET_IID(nsIXULWindow)))
-    foundInterface = static_cast<nsISupports*>(static_cast<nsIAppWindow*>(this));
-  else
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIXULWindow, new XULWindow52(this))
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
@@ -295,7 +585,8 @@ NS_IMETHODIMP AppWindow::GetInterface(const nsIID& aIID, void** aSink) {
     return rv;
   }
   if ((aIID.Equals(NS_GET_IID(nsIWebBrowserChrome)) ||
-       aIID.Equals(NS_GET_IID(nsIWebBrowserChrome52))) &&
+       aIID.Equals(NS_GET_IID(nsIWebBrowserChrome52)) ||
+       aIID.Equals(NS_GET_IID(nsIEmbeddingSiteWindow))) &&
       NS_SUCCEEDED(EnsureContentTreeOwner()) &&
       NS_SUCCEEDED(mContentTreeOwner->QueryInterface(aIID, aSink))) {
     return NS_OK;
@@ -2624,6 +2915,7 @@ NS_IMETHODIMP AppWindow::GetXULBrowserWindow(
 NS_IMETHODIMP AppWindow::SetXULBrowserWindow(
     nsIXULBrowserWindow* aXULBrowserWindow) {
   mXULBrowserWindow = aXULBrowserWindow;
+  mXULBrowserWindow52 = do_QueryInterface(aXULBrowserWindow);
   return NS_OK;
 }
 

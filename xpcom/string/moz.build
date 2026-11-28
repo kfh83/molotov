@@ -17,6 +17,7 @@ EXPORTS += [
     "nsPromiseFlatString.h",
     "nsReadableUtils.h",
     "nsString.h",
+    "nsStringBuffer.h",
     "nsStringFlags.h",
     "nsStringFwd.h",
     "nsStringIterator.h",

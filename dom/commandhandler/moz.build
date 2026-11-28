@@ -17,6 +17,10 @@ EXPORTS.mozilla += ["ControllerCommand.h"]
 XPIDL_SOURCES += [
     "nsICommandManager.idl",
     "nsICommandParams.idl",
+    "nsIControllerCommand.idl",
+    "nsIControllerCommandTable.idl",
+    "nsIControllerContext.idl",
+    "nsPICommandUpdater.idl",
 ]
 
 XPIDL_MODULE = "commandhandler"
