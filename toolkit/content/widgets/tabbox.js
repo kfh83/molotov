@@ -610,6 +610,7 @@
 
   MozXULElement.implementCustomInterface(MozTabpanels, [
     Ci.nsIDOMXULRelatedElement,
+    Ci.nsIDOMXULRelatedElement153,
   ]);
   customElements.define("tabpanels", MozTabpanels);
 
@@ -675,7 +676,7 @@
 
       var isTabFocused = false;
       try {
-        isTabFocused = document.commandDispatcher.focusedElement == this;
+        isTabFocused = document.commandDispatcher.focusedElement153 == this;
       } catch (e) {}
 
       // Set '-moz-user-focus' to 'ignore' so that PostHandleEvent() can't
@@ -807,6 +808,7 @@
 
   MozXULElement.implementCustomInterface(MozElements.MozTab, [
     Ci.nsIDOMXULSelectControlItemElement,
+    Ci.nsIDOMXULSelectControlItemElement153,
   ]);
   customElements.define("tab", MozElements.MozTab);
 
@@ -1141,19 +1143,19 @@
       var isTabFocused = false;
       try {
         isTabFocused =
-          document.commandDispatcher.focusedElement == this.selectedItem;
+          document.commandDispatcher.focusedElement153 == this.selectedItem;
       } catch (e) {}
       this.selectedItem = aNewTab;
       if (isTabFocused) {
         aNewTab.focus();
       } else if (this.getAttribute("setfocus") != "false") {
         let selectedPanel = this.tabbox.selectedPanel;
-        document.commandDispatcher.advanceFocusIntoSubtree(selectedPanel);
+        document.commandDispatcher.advanceFocusIntoSubtree153(selectedPanel);
 
         // Make sure that the focus doesn't move outside the tabbox
         if (this.tabbox) {
           try {
-            let el = document.commandDispatcher.focusedElement;
+            let el = document.commandDispatcher.focusedElement153;
             while (el && el != this.tabbox.tabpanels) {
               if (el == this.tabbox || el == selectedPanel) {
                 return;
@@ -1230,7 +1232,9 @@
 
   MozXULElement.implementCustomInterface(TabsBase, [
     Ci.nsIDOMXULSelectControlElement,
+    Ci.nsIDOMXULSelectControlElement153,
     Ci.nsIDOMXULRelatedElement,
+    Ci.nsIDOMXULRelatedElement153,
   ]);
 
   MozElements.TabsBase = TabsBase;

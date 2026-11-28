@@ -10,6 +10,7 @@ if CONFIG["MOZ_BUILD_APP"] == "browser":
 
 MOCHITEST_CHROME_MANIFESTS += ["test/chrome.toml"]
 MOCHITEST_MANIFESTS += ["test/mochitest.toml"]
+XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
 
 EXPORTS += [
     "nsXULCommandDispatcher.h",

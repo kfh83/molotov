@@ -1,27 +1,55 @@
+/* -*- Mode: IDL; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsISupports.idl"
 
+interface nsIDOMElement;
 interface nsIController;
 interface nsIControllers;
 interface mozIDOMWindowProxy;
 
-webidl Element;
 
 [scriptable, uuid(a9fa9fd3-8d62-4f94-9ed8-3ea9c3cf0773)]
 interface nsIDOMXULCommandDispatcher : nsISupports
 {
-  [setter_can_run_script]
-  attribute Element focusedElement;
+            attribute nsIDOMElement    focusedElement;
+            attribute mozIDOMWindowProxy focusedWindow;
+
+  void                      addCommandUpdater(in nsIDOMElement updater,
+                                              in DOMString events,
+                                              in DOMString targets);
+  void                      removeCommandUpdater(in nsIDOMElement updater);
+
+  void                      updateCommands(in DOMString eventName);
+
+  nsIController             getControllerForCommand(in string command);
+  nsIControllers            getControllers();
+
+  void advanceFocus();
+  void rewindFocus();
+  void advanceFocusIntoSubtree(in nsIDOMElement elt);
+  attribute boolean suppressFocusScroll;
+};
+
+webidl Element;
+
+/** The later (Firefox 153) declaration of nsIDOMXULCommandDispatcher. */
+[scriptable, uuid(7bbe42bd-7013-400b-8041-2adf7d2553a7)]
+interface nsIDOMXULCommandDispatcher153 : nsISupports
+{
+  [setter_can_run_script, binaryname(FocusedElement)]
+  attribute Element focusedElement153;
   [setter_can_run_script]
   attribute mozIDOMWindowProxy focusedWindow;
 
-  void                      addCommandUpdater(in Element updater,
-                                              in AString events,
-                                              in AString targets);
-  void                      removeCommandUpdater(in Element updater);
+  [binaryname(AddCommandUpdater)]
+  void                      addCommandUpdater153(in Element updater,
+                                                 in AString events,
+                                                 in AString targets);
+  [binaryname(RemoveCommandUpdater)]
+  void                      removeCommandUpdater153(in Element updater);
 
   [can_run_script]
   void                      updateCommands(in AString eventName);
@@ -31,7 +59,8 @@ interface nsIDOMXULCommandDispatcher : nsISupports
 
   void advanceFocus();
   void rewindFocus();
-  void advanceFocusIntoSubtree(in Element elt);
+  [binaryname(AdvanceFocusIntoSubtree)]
+  void advanceFocusIntoSubtree153(in Element elt);
 
   // When locked, command updating is batched until unlocked. Always ensure that
   // lock and unlock is called in a pair.

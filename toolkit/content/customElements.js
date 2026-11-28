@@ -716,6 +716,7 @@
 
     MozXULElement.implementCustomInterface(BaseControl, [
       Ci.nsIDOMXULControlElement,
+      Ci.nsIDOMXULControlElement153,
     ]);
     return BaseControl;
   };

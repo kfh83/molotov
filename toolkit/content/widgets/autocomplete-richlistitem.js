@@ -510,7 +510,10 @@
 
   MozXULElement.implementCustomInterface(
     MozElements.MozAutocompleteRichlistitem,
-    [Ci.nsIDOMXULSelectControlItemElement]
+    [
+      Ci.nsIDOMXULSelectControlItemElement,
+      Ci.nsIDOMXULSelectControlItemElement153,
+    ]
   );
 
   class MozAutocompleteRichlistitemInsecureWarning

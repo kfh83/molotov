@@ -709,7 +709,7 @@ export var ScreenshotsUtils = {
       prevFocus.removeAttribute("refocused-by-panel");
       let focusedElement;
       try {
-        focusedElement = document.commandDispatcher.focusedElement;
+        focusedElement = document.commandDispatcher.focusedElement153;
         if (!focusedElement) {
           focusedElement = document.activeElement;
         }
@@ -727,7 +727,7 @@ export var ScreenshotsUtils = {
     // by a user action which resulted in focus moving
     let nowFocus;
     try {
-      nowFocus = document.commandDispatcher.focusedElement;
+      nowFocus = document.commandDispatcher.focusedElement153;
     } catch (e) {
       nowFocus = document.activeElement;
     }
@@ -832,7 +832,7 @@ export var ScreenshotsUtils = {
     let document = browser.ownerDocument;
     let focusedElement;
     try {
-      focusedElement = document.commandDispatcher.focusedElement;
+      focusedElement = document.commandDispatcher.focusedElement153;
       if (!focusedElement) {
         focusedElement = document.activeElement;
       }

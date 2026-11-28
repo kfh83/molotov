@@ -443,7 +443,7 @@ Result<bool, nsresult> nsXULElement::PerformAccesskey(bool aKeyCausesActivation,
       RefPtr<Element> elementToFocus = this;
       // for radio buttons, focus the radiogroup instead
       if (IsXULElement(nsGkAtoms::radio)) {
-        if (nsCOMPtr<nsIDOMXULSelectControlItemElement> controlItem =
+        if (nsCOMPtr<nsIDOMXULSelectControlItemElement153> controlItem =
                 AsXULSelectControlItem()) {
           bool disabled;
           controlItem->GetDisabled(&disabled);

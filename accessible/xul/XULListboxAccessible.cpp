@@ -107,7 +107,7 @@ role XULListboxAccessible::NativeRole() const {
 uint32_t XULListboxAccessible::ColCount() const { return 0; }
 
 uint32_t XULListboxAccessible::RowCount() {
-  nsCOMPtr<nsIDOMXULSelectControlElement> element = Elm()->AsXULSelectControl();
+  nsCOMPtr<nsIDOMXULSelectControlElement153> element = Elm()->AsXULSelectControl();
 
   uint32_t itemCount = 0;
   if (element) element->GetItemCount(&itemCount);
@@ -117,7 +117,7 @@ uint32_t XULListboxAccessible::RowCount() {
 
 LocalAccessible* XULListboxAccessible::CellAt(uint32_t aRowIndex,
                                               uint32_t aColumnIndex) {
-  nsCOMPtr<nsIDOMXULSelectControlElement> control = Elm()->AsXULSelectControl();
+  nsCOMPtr<nsIDOMXULSelectControlElement153> control = Elm()->AsXULSelectControl();
   NS_ENSURE_TRUE(control, nullptr);
 
   RefPtr<dom::Element> element;
@@ -131,7 +131,7 @@ LocalAccessible* XULListboxAccessible::CellAt(uint32_t aRowIndex,
 }
 
 bool XULListboxAccessible::IsColSelected(uint32_t aColIdx) {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> control =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> control =
       Elm()->AsXULMultiSelectControl();
   NS_ASSERTION(control,
                "Doesn't implement nsIDOMXULMultiSelectControlElement.");
@@ -144,7 +144,7 @@ bool XULListboxAccessible::IsColSelected(uint32_t aColIdx) {
 }
 
 bool XULListboxAccessible::IsRowSelected(uint32_t aRowIdx) {
-  nsCOMPtr<nsIDOMXULSelectControlElement> control = Elm()->AsXULSelectControl();
+  nsCOMPtr<nsIDOMXULSelectControlElement153> control = Elm()->AsXULSelectControl();
   NS_ASSERTION(control, "Doesn't implement nsIDOMXULSelectControlElement.");
 
   RefPtr<dom::Element> element;
@@ -154,7 +154,7 @@ bool XULListboxAccessible::IsRowSelected(uint32_t aRowIdx) {
     return false;
   }
 
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> item =
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> item =
       element->AsXULSelectControlItem();
 
   bool isSelected = false;
@@ -167,7 +167,7 @@ bool XULListboxAccessible::IsCellSelected(uint32_t aRowIdx, uint32_t aColIdx) {
 }
 
 uint32_t XULListboxAccessible::SelectedCellCount() {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> control =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> control =
       Elm()->AsXULMultiSelectControl();
   NS_ASSERTION(control,
                "Doesn't implement nsIDOMXULMultiSelectControlElement.");
@@ -182,7 +182,7 @@ uint32_t XULListboxAccessible::SelectedCellCount() {
 }
 
 uint32_t XULListboxAccessible::SelectedColCount() {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> control =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> control =
       Elm()->AsXULMultiSelectControl();
   NS_ASSERTION(control,
                "Doesn't implement nsIDOMXULMultiSelectControlElement.");
@@ -198,7 +198,7 @@ uint32_t XULListboxAccessible::SelectedColCount() {
 }
 
 uint32_t XULListboxAccessible::SelectedRowCount() {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> control =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> control =
       Elm()->AsXULMultiSelectControl();
   NS_ASSERTION(control,
                "Doesn't implement nsIDOMXULMultiSelectControlElement.");
@@ -211,7 +211,7 @@ uint32_t XULListboxAccessible::SelectedRowCount() {
 }
 
 void XULListboxAccessible::SelectedCells(nsTArray<Accessible*>* aCells) {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> control =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> control =
       Elm()->AsXULMultiSelectControl();
   NS_ASSERTION(control,
                "Doesn't implement nsIDOMXULMultiSelectControlElement.");
@@ -237,7 +237,7 @@ void XULListboxAccessible::SelectedCells(nsTArray<Accessible*>* aCells) {
 }
 
 void XULListboxAccessible::SelectedCellIndices(nsTArray<uint32_t>* aCells) {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> control =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> control =
       Elm()->AsXULMultiSelectControl();
   NS_ASSERTION(control,
                "Doesn't implement nsIDOMXULMultiSelectControlElement.");
@@ -256,7 +256,7 @@ void XULListboxAccessible::SelectedCellIndices(nsTArray<uint32_t>* aCells) {
        selItemsIdx++) {
     nsIContent* itemContent = selectedItems->Item(selItemsIdx);
 
-    nsCOMPtr<nsIDOMXULSelectControlItemElement> item =
+    nsCOMPtr<nsIDOMXULSelectControlItemElement153> item =
         itemContent->AsElement()->AsXULSelectControlItem();
     if (item) {
       int32_t itemIdx = -1;
@@ -280,7 +280,7 @@ void XULListboxAccessible::SelectedColIndices(nsTArray<uint32_t>* aCols) {
 }
 
 void XULListboxAccessible::SelectedRowIndices(nsTArray<uint32_t>* aRows) {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> control =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> control =
       Elm()->AsXULMultiSelectControl();
   NS_ASSERTION(control,
                "Doesn't implement nsIDOMXULMultiSelectControlElement.");
@@ -298,7 +298,7 @@ void XULListboxAccessible::SelectedRowIndices(nsTArray<uint32_t>* aRows) {
 
   for (uint32_t rowIdx = 0; rowIdx < rowCount; rowIdx++) {
     nsIContent* itemContent = selectedItems->Item(rowIdx);
-    nsCOMPtr<nsIDOMXULSelectControlItemElement> item =
+    nsCOMPtr<nsIDOMXULSelectControlItemElement153> item =
         itemContent->AsElement()->AsXULSelectControlItem();
 
     if (item) {
@@ -367,7 +367,7 @@ XULListitemAccessible::~XULListitemAccessible() = default;
 LocalAccessible* XULListitemAccessible::GetListAccessible() const {
   if (IsDefunct()) return nullptr;
 
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> listItem =
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> listItem =
       Elm()->AsXULSelectControlItem();
   if (!listItem) return nullptr;
 
@@ -419,7 +419,7 @@ uint64_t XULListitemAccessible::NativeState() const {
 
   uint64_t states = NativeInteractiveState();
 
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> listItem =
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> listItem =
       Elm()->AsXULSelectControlItem();
   if (listItem) {
     bool isSelected;

@@ -1336,7 +1336,7 @@ nsPoint nsMenuPopupFrame::AdjustPositionForAnchorAlign(
 nsIFrame* nsMenuPopupFrame::GetSelectedItemForAlignment() const {
   // This method adjusts a menulist's popup such that the selected item is under
   // the cursor, aligned with the menulist label.
-  nsCOMPtr<nsIDOMXULSelectControlElement> select;
+  nsCOMPtr<nsIDOMXULSelectControlElement153> select;
   if (mAnchorContent) {
     select = mAnchorContent->AsElement()->AsXULSelectControl();
   }

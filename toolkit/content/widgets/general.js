@@ -12,13 +12,13 @@
       if (this.getAttribute("commandupdater") === "true") {
         const events = this.getAttribute("events") || "*";
         const targets = this.getAttribute("targets") || "*";
-        document.commandDispatcher.addCommandUpdater(this, events, targets);
+        document.commandDispatcher.addCommandUpdater153(this, events, targets);
       }
     }
 
     disconnectedCallback() {
       if (this.getAttribute("commandupdater") === "true") {
-        document.commandDispatcher.removeCommandUpdater(this);
+        document.commandDispatcher.removeCommandUpdater153(this);
       }
     }
   }

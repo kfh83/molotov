@@ -6048,14 +6048,15 @@ already_AddRefed<nsIDOMXULButtonElement> Element::AsXULButton() {
   return value.forget();
 }
 
-already_AddRefed<nsIDOMXULContainerElement> Element::AsXULContainer() {
-  nsCOMPtr<nsIDOMXULContainerElement> value;
+already_AddRefed<nsIDOMXULContainerElement153> Element::AsXULContainer() {
+  nsCOMPtr<nsIDOMXULContainerElement153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }
 
-already_AddRefed<nsIDOMXULContainerItemElement> Element::AsXULContainerItem() {
-  nsCOMPtr<nsIDOMXULContainerItemElement> value;
+already_AddRefed<nsIDOMXULContainerItemElement153>
+Element::AsXULContainerItem() {
+  nsCOMPtr<nsIDOMXULContainerItemElement153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }
@@ -6066,15 +6067,15 @@ already_AddRefed<nsIDOMXULControlElement> Element::AsXULControl() {
   return value.forget();
 }
 
-already_AddRefed<nsIDOMXULMenuListElement> Element::AsXULMenuList() {
-  nsCOMPtr<nsIDOMXULMenuListElement> value;
+already_AddRefed<nsIDOMXULMenuListElement153> Element::AsXULMenuList() {
+  nsCOMPtr<nsIDOMXULMenuListElement153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }
 
-already_AddRefed<nsIDOMXULMultiSelectControlElement>
+already_AddRefed<nsIDOMXULMultiSelectControlElement153>
 Element::AsXULMultiSelectControl() {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> value;
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }
@@ -6085,21 +6086,22 @@ already_AddRefed<nsIDOMXULRadioGroupElement> Element::AsXULRadioGroup() {
   return value.forget();
 }
 
-already_AddRefed<nsIDOMXULRelatedElement> Element::AsXULRelated() {
-  nsCOMPtr<nsIDOMXULRelatedElement> value;
+already_AddRefed<nsIDOMXULRelatedElement153> Element::AsXULRelated() {
+  nsCOMPtr<nsIDOMXULRelatedElement153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }
 
-already_AddRefed<nsIDOMXULSelectControlElement> Element::AsXULSelectControl() {
-  nsCOMPtr<nsIDOMXULSelectControlElement> value;
+already_AddRefed<nsIDOMXULSelectControlElement153>
+Element::AsXULSelectControl() {
+  nsCOMPtr<nsIDOMXULSelectControlElement153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }
 
-already_AddRefed<nsIDOMXULSelectControlItemElement>
+already_AddRefed<nsIDOMXULSelectControlItemElement153>
 Element::AsXULSelectControlItem() {
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> value;
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> value;
   GetCustomInterface(getter_AddRefs(value));
   return value.forget();
 }

@@ -1249,7 +1249,7 @@ function doCopy() {
     return;
   }
 
-  var elem = document.commandDispatcher.focusedElement;
+  var elem = document.commandDispatcher.focusedElement153;
 
   if (elem && elem.localName == "tree") {
     var view = elem.view;

@@ -49,7 +49,9 @@
     }
     MozXULElement.implementCustomInterface(MozMenuItemBase, [
       Ci.nsIDOMXULSelectControlItemElement,
+      Ci.nsIDOMXULSelectControlItemElement153,
       Ci.nsIDOMXULContainerItemElement,
+      Ci.nsIDOMXULContainerItemElement153,
     ]);
     return MozMenuItemBase;
   };
@@ -124,6 +126,7 @@
     }
     MozXULElement.implementCustomInterface(MozMenuBase, [
       Ci.nsIDOMXULContainerElement,
+      Ci.nsIDOMXULContainerElement153,
     ]);
     return MozMenuBase;
   };

@@ -150,7 +150,7 @@ var tabPreviewPanelHelper = {
     host.panel.addEventListener("popupshown", handler);
     host.panel.addEventListener("popuphiding", handler);
 
-    host._prevFocus = document.commandDispatcher.focusedElement;
+    host._prevFocus = document.commandDispatcher.focusedElement153;
   },
   _generateHandler(host) {
     var self = this;

@@ -10177,7 +10177,7 @@ void PresShell::EventHandler::GetCurrentItemAndPositionForElement(
   // the element is not a list, or there is no selection, leave the position
   // as is.
   nsCOMPtr<Element> item;
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelect =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelect =
       aFocusedElement->AsXULMultiSelectControl();
   if (multiSelect) {
     checkLineHeight = false;
@@ -10218,10 +10218,10 @@ void PresShell::EventHandler::GetCurrentItemAndPositionForElement(
     }
   } else {
     // don't check menulists as the selected item will be inside a popup.
-    nsCOMPtr<nsIDOMXULMenuListElement> menulist =
+    nsCOMPtr<nsIDOMXULMenuListElement153> menulist =
         aFocusedElement->AsXULMenuList();
     if (!menulist) {
-      nsCOMPtr<nsIDOMXULSelectControlElement> select =
+      nsCOMPtr<nsIDOMXULSelectControlElement153> select =
           aFocusedElement->AsXULSelectControl();
       if (select) {
         checkLineHeight = false;

@@ -179,7 +179,7 @@ bool XULDropmarkerAccessible::DropmarkerOpen(bool aToggleOpen) const {
       return isOpen;
     }
 
-    nsCOMPtr<nsIDOMXULMenuListElement> parentMenuListElement =
+    nsCOMPtr<nsIDOMXULMenuListElement153> parentMenuListElement =
         parent->AsElement()->AsXULMenuList();
     if (parentMenuListElement) {
       parentMenuListElement->GetOpen(&isOpen);

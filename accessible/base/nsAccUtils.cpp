@@ -50,13 +50,13 @@ void nsAccUtils::SetAccGroupAttrs(AccAttributes* aAttributes,
 }
 
 int32_t nsAccUtils::GetLevelForXULContainerItem(nsIContent* aContent) {
-  nsCOMPtr<nsIDOMXULContainerItemElement> item =
+  nsCOMPtr<nsIDOMXULContainerItemElement153> item =
       aContent->AsElement()->AsXULContainerItem();
   if (!item) return 0;
 
   nsCOMPtr<dom::Element> containerElement;
   item->GetParentContainer(getter_AddRefs(containerElement));
-  nsCOMPtr<nsIDOMXULContainerElement> container =
+  nsCOMPtr<nsIDOMXULContainerElement153> container =
       containerElement ? containerElement->AsXULContainer() : nullptr;
   if (!container) return 0;
 

@@ -60,7 +60,7 @@ uint64_t XULTabAccessible::NativeState() const {
   uint64_t state = AccessibleWrap::NativeState();
 
   // Check whether the tab is selected and/or pinned
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> tab =
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> tab =
       Elm()->AsXULSelectControlItem();
   if (tab) {
     bool selected = false;
@@ -102,7 +102,7 @@ Relation XULTabAccessible::RelationByType(RelationType aType) const {
   nsIContent* parent = mContent->AsElement()->Closest("tabs"_ns, rv);
   if (!parent) return rel;
 
-  nsCOMPtr<nsIDOMXULRelatedElement> tabsElm =
+  nsCOMPtr<nsIDOMXULRelatedElement153> tabsElm =
       parent->AsElement()->AsXULRelated();
   if (!tabsElm) return rel;
 
@@ -215,7 +215,7 @@ Relation XULTabpanelAccessible::RelationByType(RelationType aType) const {
   // Expose 'LABELLED_BY' relation on tabpanel accessible for tab accessible.
   if (!mContent->GetParent()) return rel;
 
-  nsCOMPtr<nsIDOMXULRelatedElement> tabpanelsElm =
+  nsCOMPtr<nsIDOMXULRelatedElement153> tabpanelsElm =
       mContent->GetParent()->AsElement()->AsXULRelated();
   if (!tabpanelsElm) return rel;
 

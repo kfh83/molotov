@@ -639,6 +639,7 @@
   MozHTMLElement.implementCustomInterface(AutocompleteInput, [
     Ci.nsIAutoCompleteInput,
     Ci.nsIDOMXULMenuListElement,
+    Ci.nsIDOMXULMenuListElement153,
   ]);
   customElements.define("autocomplete-input", AutocompleteInput, {
     extends: "input",

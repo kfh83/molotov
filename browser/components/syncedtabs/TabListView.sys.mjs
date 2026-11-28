@@ -472,7 +472,7 @@ TabListView.prototype = {
 
   handleTabsFilterContextMenuShown(event) {
     let document = event.target.ownerDocument;
-    let focusedElement = document.commandDispatcher.focusedElement;
+    let focusedElement = document.commandDispatcher.focusedElement153;
     if (focusedElement != this.tabsFilter.inputField) {
       this.tabsFilter.focus();
     }

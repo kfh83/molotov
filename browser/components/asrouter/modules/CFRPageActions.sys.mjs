@@ -247,7 +247,7 @@ export class PageAction {
   _popupStateChange(state) {
     if (state === "shown") {
       if (this._autoFocus) {
-        this.window.document.commandDispatcher.advanceFocusIntoSubtree(
+        this.window.document.commandDispatcher.advanceFocusIntoSubtree153(
           this.currentNotification.owner.panel
         );
         this._autoFocus = false;

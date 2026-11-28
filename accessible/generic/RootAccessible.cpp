@@ -331,7 +331,7 @@ void RootAccessible::ProcessDOMEvent(Event* aDOMEvent, nsINode* aTarget) {
     // any context info. We should integrate into nsTreeSelection instead.
     // If multiselect tree, we should fire selectionadd or selection removed
     if (FocusMgr()->HasDOMFocus(targetNode)) {
-      nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSel =
+      nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSel =
           targetNode->AsElement()->AsXULMultiSelectControl();
       if (!multiSel) {
         // This shouldn't be possible. All XUL trees should have

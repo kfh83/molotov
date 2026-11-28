@@ -226,7 +226,7 @@ function compareEvents(expectedEvents, expectedWindow, expectedElement, testid)
   var cdwindow = getTopWindow(expectedWindow);
   if (cdwindow.document.commandDispatcher) {
     is(cdwindow.document.commandDispatcher.focusedWindow, expectedWindow, testid + " commandDispatcher focusedWindow");
-    is(cdwindow.document.commandDispatcher.focusedElement, focusedElement, testid + " commandDispatcher focusedElement");
+    is(cdwindow.document.commandDispatcher.focusedElement153, focusedElement, testid + " commandDispatcher focusedElement");
   }
 
   if (gLastFocusMethod != -1) {
@@ -854,23 +854,23 @@ function doCommandDispatcherTests()
   gLastFocus = t19;
   gEvents = "";
 
-  expectFocusShift(() => document.commandDispatcher.focusedElement = getById("o9"),
+  expectFocusShift(() => document.commandDispatcher.focusedElement153 = getById("o9"),
                    null, getById("o9"), true, "command dispatcher set focusedElement");
   expectFocusShift(() => document.commandDispatcher.advanceFocus(),
                    null, getById("o13"), true, "command dispatcher advanceFocus");
   expectFocusShift(() => document.commandDispatcher.rewindFocus(),
                    null, getById("o9"), true, "command dispatcher rewindFocus");
-  expectFocusShift(() => document.commandDispatcher.focusedElement = null,
+  expectFocusShift(() => document.commandDispatcher.focusedElement153 = null,
                    null, null, true, "command dispatcher set focusedElement to null");
   expectFocusShift(() => document.commandDispatcher.focusedWindow = gChildWindow,
                    null, getById("t19"), true, "command dispatcher set focusedElement to null");
-  expectFocusShift(() => document.commandDispatcher.focusedElement = null,
+  expectFocusShift(() => document.commandDispatcher.focusedElement153 = null,
                    gChildWindow, null, true, "command dispatcher set focusedElement to null in child");
-  expectFocusShift(() => document.commandDispatcher.advanceFocusIntoSubtree(getById("t19")),
+  expectFocusShift(() => document.commandDispatcher.advanceFocusIntoSubtree153(getById("t19")),
                    null, getById("t20"), true, "command dispatcher advanceFocusIntoSubtree child");
-  expectFocusShift(() => document.commandDispatcher.advanceFocusIntoSubtree(null),
+  expectFocusShift(() => document.commandDispatcher.advanceFocusIntoSubtree153(null),
                    null, getById("t21"), true, "command dispatcher advanceFocusIntoSubtree null child");
-  expectFocusShift(() => document.commandDispatcher.advanceFocusIntoSubtree(getById("o9").parentNode),
+  expectFocusShift(() => document.commandDispatcher.advanceFocusIntoSubtree153(getById("o9").parentNode),
                    null, getById("o9"), true, "command dispatcher advanceFocusIntoSubtree parent");
 }
 
@@ -1078,7 +1078,7 @@ function otherWindowFocused(otherWindow)
   is(focusedWindow.value, window, "when lowered getFocusedElementForWindow frame");
   is(document.activeElement.id, expectedElement.id, "when lowered activeElement");
   is(window.document.commandDispatcher.focusedWindow, window, " commandDispatcher in other window focusedWindow");
-  is(window.document.commandDispatcher.focusedElement, expectedElement, " commandDispatcher in other window focusedElement");
+  is(window.document.commandDispatcher.focusedElement153, expectedElement, " commandDispatcher in other window focusedElement");
 
   compareEvents("deactivate: outer-document-window blur: t9 blur: outer-document blur: outer-window",
                 otherWindow, null, "other window opened");

@@ -981,7 +981,7 @@ var FullScreen = {
 
     // a textbox in chrome is focused (location bar anyone?): don't collapse chrome
     // unless we are kiosk mode
-    let focused = document.commandDispatcher.focusedElement;
+    let focused = document.commandDispatcher.focusedElement153;
     if (
       focused &&
       focused.ownerDocument == document &&

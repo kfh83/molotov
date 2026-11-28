@@ -861,7 +861,7 @@ void LocalAccessible::XULElmName(DocAccessible* aDocument, nsIContent* aElm,
   // CASE #1 (via label attribute) -- great majority of the cases
   // Only do this if this is not a select control element, which uses label
   // attribute to indicate, which option is selected.
-  nsCOMPtr<nsIDOMXULSelectControlElement> select =
+  nsCOMPtr<nsIDOMXULSelectControlElement153> select =
       aElm->AsElement()->AsXULSelectControl();
   if (!select) {
     aElm->AsElement()->GetAttr(nsGkAtoms::label, aName);

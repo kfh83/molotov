@@ -1681,6 +1681,7 @@
 
   MozXULElement.implementCustomInterface(MozTree, [
     Ci.nsIDOMXULMultiSelectControlElement,
+    Ci.nsIDOMXULMultiSelectControlElement153,
   ]);
   customElements.define("tree", MozTree);
 }

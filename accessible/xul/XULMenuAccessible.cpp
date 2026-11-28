@@ -72,7 +72,7 @@ uint64_t XULMenuitemAccessible::NativeState() const {
   if (isComboboxOption) {
     // Is selected?
     bool isSelected = false;
-    nsCOMPtr<nsIDOMXULSelectControlItemElement> item =
+    nsCOMPtr<nsIDOMXULSelectControlItemElement153> item =
         Elm()->AsXULSelectControlItem();
     NS_ENSURE_TRUE(item, state);
     item->GetSelected(&isSelected);
@@ -231,7 +231,7 @@ KeyBinding XULMenuitemAccessible::KeyboardShortcut() const {
 }
 
 role XULMenuitemAccessible::NativeRole() const {
-  nsCOMPtr<nsIDOMXULContainerElement> xulContainer = Elm()->AsXULContainer();
+  nsCOMPtr<nsIDOMXULContainerElement153> xulContainer = Elm()->AsXULContainer();
   if (xulContainer) return roles::PARENT_MENUITEM;
 
   LocalAccessible* widget = ContainerWidget();
@@ -338,7 +338,7 @@ XULMenupopupAccessible::XULMenupopupAccessible(nsIContent* aContent,
 
   // May be the anonymous <menupopup> inside <menulist> (a combobox)
   auto* parent = mContent->GetParentElement();
-  nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+  nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
       parent ? parent->AsXULSelectControl() : nullptr;
   if (selectControl) {
     mSelectControl = parent;

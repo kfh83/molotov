@@ -40,7 +40,7 @@ void XULSelectControlAccessible::Shutdown() {
 
 void XULSelectControlAccessible::SelectedItems(nsTArray<Accessible*>* aItems) {
   // For XUL multi-select control
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> xulMultiSelect =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> xulMultiSelect =
       mSelectControl->AsXULMultiSelectControl();
   if (xulMultiSelect) {
     int32_t length = 0;
@@ -52,7 +52,7 @@ void XULSelectControlAccessible::SelectedItems(nsTArray<Accessible*>* aItems) {
       if (item) aItems->AppendElement(item);
     }
   } else {  // Single select?
-    nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+    nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
         mSelectControl->AsXULSelectControl();
     RefPtr<dom::Element> element;
     selectControl->GetSelectedItem(getter_AddRefs(element));
@@ -64,14 +64,14 @@ void XULSelectControlAccessible::SelectedItems(nsTArray<Accessible*>* aItems) {
 }
 
 Accessible* XULSelectControlAccessible::GetSelectedItem(uint32_t aIndex) {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       mSelectControl->AsXULMultiSelectControl();
 
   RefPtr<dom::Element> element;
   if (multiSelectControl) {
     multiSelectControl->MultiGetSelectedItem(aIndex, getter_AddRefs(element));
   } else if (aIndex == 0) {
-    nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+    nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
         mSelectControl->AsXULSelectControl();
     if (selectControl) {
       selectControl->GetSelectedItem(getter_AddRefs(element));
@@ -83,7 +83,7 @@ Accessible* XULSelectControlAccessible::GetSelectedItem(uint32_t aIndex) {
 
 uint32_t XULSelectControlAccessible::SelectedItemCount() {
   // For XUL multi-select control
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       mSelectControl->AsXULMultiSelectControl();
   if (multiSelectControl) {
     int32_t count = 0;
@@ -92,7 +92,7 @@ uint32_t XULSelectControlAccessible::SelectedItemCount() {
   }
 
   // For XUL single-select control/menulist
-  nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+  nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
       mSelectControl->AsXULSelectControl();
   if (selectControl) {
     int32_t index = -1;
@@ -107,7 +107,7 @@ bool XULSelectControlAccessible::AddItemToSelection(uint32_t aIndex) {
   LocalAccessible* item = LocalChildAt(aIndex);
   if (!item || !item->GetContent()) return false;
 
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> itemElm =
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> itemElm =
       item->GetContent()->AsElement()->AsXULSelectControlItem();
   if (!itemElm) return false;
 
@@ -115,13 +115,13 @@ bool XULSelectControlAccessible::AddItemToSelection(uint32_t aIndex) {
   itemElm->GetSelected(&isItemSelected);
   if (isItemSelected) return true;
 
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       mSelectControl->AsXULMultiSelectControl();
 
   if (multiSelectControl) {
     multiSelectControl->AddItemToSelection(itemElm);
   } else {
-    nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+    nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
         mSelectControl->AsXULSelectControl();
     if (selectControl) {
       selectControl->SetSelectedItem(item->Elm());
@@ -135,7 +135,7 @@ bool XULSelectControlAccessible::RemoveItemFromSelection(uint32_t aIndex) {
   LocalAccessible* item = LocalChildAt(aIndex);
   if (!item || !item->GetContent()) return false;
 
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> itemElm =
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> itemElm =
       item->GetContent()->AsElement()->AsXULSelectControlItem();
   if (!itemElm) return false;
 
@@ -143,13 +143,13 @@ bool XULSelectControlAccessible::RemoveItemFromSelection(uint32_t aIndex) {
   itemElm->GetSelected(&isItemSelected);
   if (!isItemSelected) return true;
 
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       mSelectControl->AsXULMultiSelectControl();
 
   if (multiSelectControl) {
     multiSelectControl->RemoveItemFromSelection(itemElm);
   } else {
-    nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+    nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
         mSelectControl->AsXULSelectControl();
     if (selectControl) {
       selectControl->SetSelectedItem(nullptr);
@@ -163,7 +163,7 @@ bool XULSelectControlAccessible::IsItemSelected(uint32_t aIndex) {
   LocalAccessible* item = LocalChildAt(aIndex);
   if (!item || !item->GetContent()) return false;
 
-  nsCOMPtr<nsIDOMXULSelectControlItemElement> itemElm =
+  nsCOMPtr<nsIDOMXULSelectControlItemElement153> itemElm =
       item->GetContent()->AsElement()->AsXULSelectControlItem();
   if (!itemElm) return false;
 
@@ -173,12 +173,12 @@ bool XULSelectControlAccessible::IsItemSelected(uint32_t aIndex) {
 }
 
 bool XULSelectControlAccessible::UnselectAll() {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       mSelectControl->AsXULMultiSelectControl();
   if (multiSelectControl) {
     multiSelectControl->ClearSelection();
   } else {
-    nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+    nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
         mSelectControl->AsXULSelectControl();
     if (selectControl) {
       selectControl->SetSelectedIndex(-1);
@@ -189,7 +189,7 @@ bool XULSelectControlAccessible::UnselectAll() {
 }
 
 bool XULSelectControlAccessible::SelectAll() {
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       mSelectControl->AsXULMultiSelectControl();
   if (multiSelectControl) {
     multiSelectControl->SelectAll();
@@ -213,12 +213,12 @@ LocalAccessible* XULSelectControlAccessible::CurrentItem() const {
   if (!mSelectControl) return nullptr;
 
   RefPtr<dom::Element> currentItemElm;
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       mSelectControl->AsXULMultiSelectControl();
   if (multiSelectControl) {
     multiSelectControl->GetCurrentItem(getter_AddRefs(currentItemElm));
   } else {
-    nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+    nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
         mSelectControl->AsXULSelectControl();
     if (selectControl) {
       selectControl->GetSelectedItem(getter_AddRefs(currentItemElm));
@@ -237,12 +237,12 @@ void XULSelectControlAccessible::SetCurrentItem(const LocalAccessible* aItem) {
   if (!mSelectControl) return;
 
   nsCOMPtr<dom::Element> itemElm = aItem->Elm();
-  nsCOMPtr<nsIDOMXULMultiSelectControlElement> multiSelectControl =
+  nsCOMPtr<nsIDOMXULMultiSelectControlElement153> multiSelectControl =
       itemElm->AsXULMultiSelectControl();
   if (multiSelectControl) {
     multiSelectControl->SetCurrentItem(itemElm);
   } else {
-    nsCOMPtr<nsIDOMXULSelectControlElement> selectControl =
+    nsCOMPtr<nsIDOMXULSelectControlElement153> selectControl =
         mSelectControl->AsXULSelectControl();
     if (selectControl) {
       selectControl->SetSelectedItem(itemElm);

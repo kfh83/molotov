@@ -42,7 +42,7 @@ uint64_t XULComboboxAccessible::NativeState() const {
   // Get focus status from base class
   uint64_t state = LocalAccessible::NativeState();
 
-  nsCOMPtr<nsIDOMXULMenuListElement> menuList = Elm()->AsXULMenuList();
+  nsCOMPtr<nsIDOMXULMenuListElement153> menuList = Elm()->AsXULMenuList();
   if (menuList) {
     bool isOpen = false;
     menuList->GetOpen(&isOpen);
@@ -62,7 +62,7 @@ EDescriptionValueFlag XULComboboxAccessible::Description(
     nsString& aDescription) const {
   aDescription.Truncate();
   // Use description of currently focused option
-  nsCOMPtr<nsIDOMXULMenuListElement> menuListElm = Elm()->AsXULMenuList();
+  nsCOMPtr<nsIDOMXULMenuListElement153> menuListElm = Elm()->AsXULMenuList();
   if (!menuListElm) return eDescriptionOK;
 
   nsCOMPtr<dom::Element> focusedOptionItem;
@@ -81,7 +81,7 @@ void XULComboboxAccessible::Value(nsString& aValue) const {
   aValue.Truncate();
 
   // The value is the option or text shown entered in the combobox.
-  nsCOMPtr<nsIDOMXULMenuListElement> menuList = Elm()->AsXULMenuList();
+  nsCOMPtr<nsIDOMXULMenuListElement153> menuList = Elm()->AsXULMenuList();
   if (menuList) menuList->GetLabel(aValue);
 }
 
@@ -91,7 +91,7 @@ bool XULComboboxAccessible::DoAction(uint8_t aIndex) const {
   if (aIndex != XULComboboxAccessible::eAction_Click) return false;
 
   // Programmaticaly toggle the combo box.
-  nsCOMPtr<nsIDOMXULMenuListElement> menuList = Elm()->AsXULMenuList();
+  nsCOMPtr<nsIDOMXULMenuListElement153> menuList = Elm()->AsXULMenuList();
   if (!menuList) return false;
 
   bool isDroppedDown = false;
@@ -104,7 +104,7 @@ void XULComboboxAccessible::ActionNameAt(uint8_t aIndex, nsAString& aName) {
   aName.Truncate();
   if (aIndex != XULComboboxAccessible::eAction_Click) return;
 
-  nsCOMPtr<nsIDOMXULMenuListElement> menuList = Elm()->AsXULMenuList();
+  nsCOMPtr<nsIDOMXULMenuListElement153> menuList = Elm()->AsXULMenuList();
   if (!menuList) return;
 
   bool isDroppedDown = false;
@@ -136,7 +136,7 @@ bool XULComboboxAccessible::IsActiveWidget() const {
 }
 
 bool XULComboboxAccessible::AreItemsOperable() const {
-  nsCOMPtr<nsIDOMXULMenuListElement> menuListElm = Elm()->AsXULMenuList();
+  nsCOMPtr<nsIDOMXULMenuListElement153> menuListElm = Elm()->AsXULMenuList();
   if (menuListElm) {
     bool isOpen = false;
     menuListElm->GetOpen(&isOpen);

@@ -20,6 +20,8 @@
 #include "nsContentUtils.h"
 #include "nsError.h"
 #include "nsFocusManager.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMElement.h"
 #include "nsIContent.h"
 #include "nsIControllers.h"
 #include "nsIScriptGlobalObject.h"
@@ -45,11 +47,25 @@ nsXULCommandDispatcher::~nsXULCommandDispatcher() { Disconnect(); }
 
 // QueryInterface implementation for nsXULCommandDispatcher
 
+#define NS_XULCOMMANDDISPATCHER_CID                  \
+  {0xddae9989,                                       \
+   0x6675,                                           \
+   0x406c,                                           \
+   {0xa6, 0xe3, 0x3f, 0xfb, 0x23, 0xa0, 0x5c, 0x9b}}
+
+// Class info flattens both twins onto document.commandDispatcher; the 52
+// interface comes first so wrappers resolve the 52 members it shares by name.
+NS_IMPL_CLASSINFO(nsXULCommandDispatcher, nullptr, 0,
+                  NS_XULCOMMANDDISPATCHER_CID)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsXULCommandDispatcher)
   NS_INTERFACE_MAP_ENTRY(nsIDOMXULCommandDispatcher)
+  NS_INTERFACE_MAP_ENTRY(nsIDOMXULCommandDispatcher153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDOMXULCommandDispatcher)
+  NS_IMPL_QUERY_CLASSINFO(nsXULCommandDispatcher)
 NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsXULCommandDispatcher, nsIDOMXULCommandDispatcher,
+                            nsIDOMXULCommandDispatcher153)
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsXULCommandDispatcher)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsXULCommandDispatcher)
@@ -189,7 +205,7 @@ nsXULCommandDispatcher::SetFocusedWindow(mozIDOMWindowProxy* aWindow) {
 
 NS_IMETHODIMP
 nsXULCommandDispatcher::AdvanceFocus() {
-  return AdvanceFocusIntoSubtree(nullptr);
+  return MoveFocusIntoSubtree(nullptr, /* aForward = */ true);
 }
 
 NS_IMETHODIMP
@@ -430,5 +446,70 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsXULCommandDispatcher::Unlock() {
     }
   }
 
+  return NS_OK;
+}
+
+// nsIDOMXULCommandDispatcher (52): nsIDOMElement members over the 153 ones.
+
+NS_IMETHODIMP
+nsXULCommandDispatcher::GetFocusedElement(nsIDOMElement** aFocusedElement) {
+  *aFocusedElement = nullptr;
+  RefPtr<Element> element;
+  nsresult rv = GetFocusedElement(getter_AddRefs(element));
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!element) {
+    return NS_OK;
+  }
+  return CallQueryInterface(element.get(), aFocusedElement);
+}
+
+MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP
+nsXULCommandDispatcher::SetFocusedElement(nsIDOMElement* aFocusedElement) {
+  nsCOMPtr<Element> element = do_QueryInterface(aFocusedElement);
+  if (aFocusedElement && !element) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetFocusedElement(element);
+}
+
+NS_IMETHODIMP
+nsXULCommandDispatcher::AddCommandUpdater(nsIDOMElement* aUpdater,
+                                          const nsAString& aEvents,
+                                          const nsAString& aTargets) {
+  nsCOMPtr<Element> element = do_QueryInterface(aUpdater);
+  if (aUpdater && !element) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return AddCommandUpdater(element, aEvents, aTargets);
+}
+
+NS_IMETHODIMP
+nsXULCommandDispatcher::RemoveCommandUpdater(nsIDOMElement* aUpdater) {
+  nsCOMPtr<Element> element = do_QueryInterface(aUpdater);
+  if (aUpdater && !element) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return RemoveCommandUpdater(element);
+}
+
+NS_IMETHODIMP
+nsXULCommandDispatcher::AdvanceFocusIntoSubtree(nsIDOMElement* aElt) {
+  nsCOMPtr<Element> element = do_QueryInterface(aElt);
+  if (aElt && !element) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return MoveFocusIntoSubtree(element, /* aForward = */ true);
+}
+
+// 52 kept suppressFocusScroll only for compatibility: always false, and
+// setting it does nothing.
+NS_IMETHODIMP
+nsXULCommandDispatcher::GetSuppressFocusScroll(bool* aSuppressFocusScroll) {
+  *aSuppressFocusScroll = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXULCommandDispatcher::SetSuppressFocusScroll(bool aSuppressFocusScroll) {
   return NS_OK;
 }

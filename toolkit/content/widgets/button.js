@@ -218,6 +218,7 @@
 
   MozXULElement.implementCustomInterface(MozButtonBase, [
     Ci.nsIDOMXULButtonElement,
+    Ci.nsIDOMXULButtonElement153,
   ]);
 
   MozElements.ButtonBase = MozButtonBase;

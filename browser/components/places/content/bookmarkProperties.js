@@ -390,7 +390,7 @@ var BookmarkPropertiesPanel = {
 
   onDialogAccept() {
     // We must blur current focused element to save its changes correctly
-    document.commandDispatcher.focusedElement?.blur();
+    document.commandDispatcher.focusedElement153?.blur();
 
     // Get the states to compare bookmark and editedBookmark
     window.arguments[0].bookmarkState = gEditItemOverlay._bookmarkState;

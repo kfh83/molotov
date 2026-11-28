@@ -2245,8 +2245,8 @@ void nsXULPopupManager::UpdateMenuItems(Element* aPopup) {
   }
 
   // When a menu is opened, make sure that command updating is unlocked first.
-  nsCOMPtr<nsIDOMXULCommandDispatcher> commandDispatcher =
-      document->GetCommandDispatcher();
+  nsCOMPtr<nsIDOMXULCommandDispatcher153> commandDispatcher =
+      do_QueryInterface(document->GetCommandDispatcher());
   if (commandDispatcher) {
     commandDispatcher->Unlock();
   }

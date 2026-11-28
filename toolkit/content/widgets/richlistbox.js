@@ -864,7 +864,9 @@
 
   MozXULElement.implementCustomInterface(MozElements.RichListBox, [
     Ci.nsIDOMXULSelectControlElement,
+    Ci.nsIDOMXULSelectControlElement153,
     Ci.nsIDOMXULMultiSelectControlElement,
+    Ci.nsIDOMXULMultiSelectControlElement153,
   ]);
 
   customElements.define("richlistbox", MozElements.RichListBox);
@@ -1034,6 +1036,7 @@
 
   MozXULElement.implementCustomInterface(MozElements.MozRichlistitem, [
     Ci.nsIDOMXULSelectControlItemElement,
+    Ci.nsIDOMXULSelectControlItemElement153,
   ]);
 
   customElements.define("richlistitem", MozElements.MozRichlistitem);

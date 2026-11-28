@@ -531,7 +531,7 @@ export class VariablesView extends EventEmitter {
    *         The focused scope, variable or property, or null if nothing is found.
    */
   getFocusedItem() {
-    const focused = this.document.commandDispatcher.focusedElement;
+    const focused = this.document.commandDispatcher.focusedElement153;
     return this.getItemForNode(focused);
   }
 
@@ -603,7 +603,7 @@ export class VariablesView extends EventEmitter {
    */
   _focusChange(aDirection) {
     const commandDispatcher = this.document.commandDispatcher;
-    const prevFocusedElement = commandDispatcher.focusedElement;
+    const prevFocusedElement = commandDispatcher.focusedElement153;
     let currFocusedItem = null;
 
     do {

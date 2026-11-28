@@ -1384,7 +1384,7 @@ var DownloadsViewController = {
     }
     // If the blocked subview is not showing, then determine if focus is on a
     // control in the downloads list.
-    let element = document.commandDispatcher.focusedElement;
+    let element = document.commandDispatcher.focusedElement153;
     while (element && element != DownloadsView.richListBox) {
       element = element.parentNode;
     }

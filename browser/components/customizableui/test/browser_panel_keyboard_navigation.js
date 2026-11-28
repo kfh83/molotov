@@ -26,7 +26,7 @@ add_task(async function testUpDownKeys() {
     }
     EventUtils.synthesizeKey("KEY_ArrowDown");
     Assert.equal(
-      document.commandDispatcher.focusedElement,
+      document.commandDispatcher.focusedElement153,
       button,
       "The correct button should be focused after navigating downward"
     );
@@ -34,7 +34,7 @@ add_task(async function testUpDownKeys() {
 
   EventUtils.synthesizeKey("KEY_ArrowDown");
   Assert.equal(
-    document.commandDispatcher.focusedElement,
+    document.commandDispatcher.focusedElement153,
     buttons[0],
     "Pressing upwards should cycle around and select the first button again"
   );
@@ -46,7 +46,7 @@ add_task(async function testUpDownKeys() {
     }
     EventUtils.synthesizeKey("KEY_ArrowUp");
     Assert.equal(
-      document.commandDispatcher.focusedElement,
+      document.commandDispatcher.focusedElement153,
       button,
       "The first button should be focused after navigating upward"
     );
@@ -67,14 +67,14 @@ add_task(async function testHomeEndKeys() {
 
   EventUtils.synthesizeKey("KEY_End");
   Assert.equal(
-    document.commandDispatcher.focusedElement,
+    document.commandDispatcher.focusedElement153,
     lastButton,
     "The last button should be focused after pressing End"
   );
 
   EventUtils.synthesizeKey("KEY_Home");
   Assert.equal(
-    document.commandDispatcher.focusedElement,
+    document.commandDispatcher.focusedElement153,
     firstButton,
     "The first button should be focused after pressing Home"
   );
@@ -89,7 +89,7 @@ add_task(async function testEnterKeyBehaviors() {
 
   // Navigate to the 'Help' button, which points to a subview.
   EventUtils.synthesizeKey("KEY_ArrowUp");
-  let focusedElement = document.commandDispatcher.focusedElement;
+  let focusedElement = document.commandDispatcher.focusedElement153;
   Assert.equal(
     focusedElement,
     buttons[buttons.length - 1],
@@ -103,7 +103,7 @@ add_task(async function testEnterKeyBehaviors() {
     focusedElement.id != kHelpButtonId
   ) {
     EventUtils.synthesizeKey("KEY_ArrowUp");
-    focusedElement = document.commandDispatcher.focusedElement;
+    focusedElement = document.commandDispatcher.focusedElement153;
   }
   EventUtils.synthesizeKey("KEY_Enter");
 
@@ -120,7 +120,7 @@ add_task(async function testEnterKeyBehaviors() {
   // When opening a subview, the first control *after* the Back button gets
   // focus.
   EventUtils.synthesizeKey("KEY_ArrowUp");
-  focusedElement = document.commandDispatcher.focusedElement;
+  focusedElement = document.commandDispatcher.focusedElement153;
   Assert.equal(
     focusedElement,
     helpButtons[0],
@@ -132,7 +132,7 @@ add_task(async function testEnterKeyBehaviors() {
       continue;
     }
     EventUtils.synthesizeKey("KEY_ArrowUp");
-    focusedElement = document.commandDispatcher.focusedElement;
+    focusedElement = document.commandDispatcher.focusedElement153;
     Assert.equal(
       focusedElement,
       button,
@@ -143,7 +143,7 @@ add_task(async function testEnterKeyBehaviors() {
   // Make sure the back button is in focus again.
   while (focusedElement != helpButtons[0]) {
     EventUtils.synthesizeKey("KEY_ArrowDown");
-    focusedElement = document.commandDispatcher.focusedElement;
+    focusedElement = document.commandDispatcher.focusedElement153;
   }
 
   // The first button is the back button. Hittin Enter should navigate us back.
@@ -152,7 +152,7 @@ add_task(async function testEnterKeyBehaviors() {
   await promise;
 
   // Let's test a 'normal' command button.
-  focusedElement = document.commandDispatcher.focusedElement;
+  focusedElement = document.commandDispatcher.focusedElement153;
   const kFindButtonId = "appMenu-find-button2";
   while (
     !focusedElement ||
@@ -160,7 +160,7 @@ add_task(async function testEnterKeyBehaviors() {
     focusedElement.id != kFindButtonId
   ) {
     EventUtils.synthesizeKey("KEY_ArrowUp");
-    focusedElement = document.commandDispatcher.focusedElement;
+    focusedElement = document.commandDispatcher.focusedElement153;
   }
   let findBarPromise = gBrowser.isFindBarInitialized()
     ? null
@@ -184,14 +184,14 @@ add_task(async function testLeftRightKeys() {
   await gCUITestUtils.openMainMenu();
 
   // Navigate to the 'Help' button, which points to a subview.
-  let focusedElement = document.commandDispatcher.focusedElement;
+  let focusedElement = document.commandDispatcher.focusedElement153;
   while (
     !focusedElement ||
     !focusedElement.id ||
     focusedElement.id != kHelpButtonId
   ) {
     EventUtils.synthesizeKey("KEY_ArrowUp");
-    focusedElement = document.commandDispatcher.focusedElement;
+    focusedElement = document.commandDispatcher.focusedElement153;
   }
   Assert.equal(
     focusedElement.id,
@@ -210,7 +210,7 @@ add_task(async function testLeftRightKeys() {
   EventUtils.synthesizeKey("KEY_ArrowLeft");
   await promise;
 
-  focusedElement = document.commandDispatcher.focusedElement;
+  focusedElement = document.commandDispatcher.focusedElement153;
   Assert.equal(
     focusedElement.id,
     kHelpButtonId,
@@ -231,7 +231,7 @@ add_task(async function testTabKey() {
     }
     EventUtils.synthesizeKey("KEY_Tab");
     Assert.equal(
-      document.commandDispatcher.focusedElement,
+      document.commandDispatcher.focusedElement153,
       button,
       "The correct button should be focused after tabbing"
     );
@@ -239,7 +239,7 @@ add_task(async function testTabKey() {
 
   EventUtils.synthesizeKey("KEY_Tab");
   Assert.equal(
-    document.commandDispatcher.focusedElement,
+    document.commandDispatcher.focusedElement153,
     buttons[0],
     "Pressing tab should cycle around and select the first button again"
   );
@@ -251,7 +251,7 @@ add_task(async function testTabKey() {
     }
     EventUtils.synthesizeKey("KEY_Tab", { shiftKey: true });
     Assert.equal(
-      document.commandDispatcher.focusedElement,
+      document.commandDispatcher.focusedElement153,
       button,
       "The correct button should be focused after shift + tabbing"
     );
@@ -259,7 +259,7 @@ add_task(async function testTabKey() {
 
   EventUtils.synthesizeKey("KEY_Tab", { shiftKey: true });
   Assert.equal(
-    document.commandDispatcher.focusedElement,
+    document.commandDispatcher.focusedElement153,
     buttons[buttons.length - 1],
     "Pressing shift + tab should cycle around and select the last button again"
   );
@@ -286,7 +286,7 @@ add_task(async function testInterleavedTabAndArrowKeys() {
   }
 
   Assert.equal(
-    document.commandDispatcher.focusedElement,
+    document.commandDispatcher.focusedElement153,
     buttons[buttons.length - 1],
     "The last button should be focused after a mix of Tab and ArrowDown"
   );
@@ -311,7 +311,7 @@ add_task(async function testSpaceDownAfterTabNavigation() {
   }
 
   Assert.equal(
-    document.commandDispatcher.focusedElement,
+    document.commandDispatcher.focusedElement153,
     button,
     "Help button should be focused after tabbing to it."
   );

@@ -75,15 +75,15 @@ class nsImageLoadingContent;
 class nsIAutoCompletePopup;
 class nsIBrowser;
 class nsIDOMXULButtonElement;
-class nsIDOMXULContainerElement;
-class nsIDOMXULContainerItemElement;
+class nsIDOMXULContainerElement153;
+class nsIDOMXULContainerItemElement153;
 class nsIDOMXULControlElement;
-class nsIDOMXULMenuListElement;
-class nsIDOMXULMultiSelectControlElement;
+class nsIDOMXULMenuListElement153;
+class nsIDOMXULMultiSelectControlElement153;
 class nsIDOMXULRadioGroupElement;
-class nsIDOMXULRelatedElement;
-class nsIDOMXULSelectControlElement;
-class nsIDOMXULSelectControlItemElement;
+class nsIDOMXULRelatedElement153;
+class nsIDOMXULSelectControlElement153;
+class nsIDOMXULSelectControlItemElement153;
 class nsIFrame;
 class nsIPrincipal;
 class nsIScreen;
@@ -2214,18 +2214,21 @@ class Element : public FragmentOrElement {
   void ClearDataset();
 
   // A number of methods to cast to various XUL interfaces. They return a
-  // pointer only if the element implements that interface.
+  // pointer only if the element implements that interface. Where the 52
+  // interface was restored beside the later one, the 153 twin is returned when
+  // callers use its signatures.
   already_AddRefed<nsIDOMXULButtonElement> AsXULButton();
-  already_AddRefed<nsIDOMXULContainerElement> AsXULContainer();
-  already_AddRefed<nsIDOMXULContainerItemElement> AsXULContainerItem();
+  already_AddRefed<nsIDOMXULContainerElement153> AsXULContainer();
+  already_AddRefed<nsIDOMXULContainerItemElement153> AsXULContainerItem();
   already_AddRefed<nsIDOMXULControlElement> AsXULControl();
-  already_AddRefed<nsIDOMXULMenuListElement> AsXULMenuList();
-  already_AddRefed<nsIDOMXULMultiSelectControlElement>
+  already_AddRefed<nsIDOMXULMenuListElement153> AsXULMenuList();
+  already_AddRefed<nsIDOMXULMultiSelectControlElement153>
   AsXULMultiSelectControl();
   already_AddRefed<nsIDOMXULRadioGroupElement> AsXULRadioGroup();
-  already_AddRefed<nsIDOMXULRelatedElement> AsXULRelated();
-  already_AddRefed<nsIDOMXULSelectControlElement> AsXULSelectControl();
-  already_AddRefed<nsIDOMXULSelectControlItemElement> AsXULSelectControlItem();
+  already_AddRefed<nsIDOMXULRelatedElement153> AsXULRelated();
+  already_AddRefed<nsIDOMXULSelectControlElement153> AsXULSelectControl();
+  already_AddRefed<nsIDOMXULSelectControlItemElement153>
+  AsXULSelectControlItem();
   already_AddRefed<nsIBrowser> AsBrowser();
   already_AddRefed<nsIAutoCompletePopup> AsAutoCompletePopup();
 

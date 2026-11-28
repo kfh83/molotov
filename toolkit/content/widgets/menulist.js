@@ -423,7 +423,9 @@
 
   MenuBaseControl.implementCustomInterface(MozMenuList, [
     Ci.nsIDOMXULMenuListElement,
+    Ci.nsIDOMXULMenuListElement153,
     Ci.nsIDOMXULSelectControlElement,
+    Ci.nsIDOMXULSelectControlElement153,
   ]);
 
   customElements.define("menulist", MozMenuList);

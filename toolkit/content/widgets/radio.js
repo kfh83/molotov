@@ -434,6 +434,7 @@
 
   MozXULElement.implementCustomInterface(MozRadiogroup, [
     Ci.nsIDOMXULSelectControlElement,
+    Ci.nsIDOMXULSelectControlElement153,
     Ci.nsIDOMXULRadioGroupElement,
   ]);
 
@@ -541,6 +542,7 @@
 
   MozXULElement.implementCustomInterface(MozRadio, [
     Ci.nsIDOMXULSelectControlItemElement,
+    Ci.nsIDOMXULSelectControlItemElement153,
   ]);
   customElements.define("radio", MozRadio);
 })();

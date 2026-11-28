@@ -85,7 +85,7 @@
 
       this.menupopup.addEventListener("popupshowing", event => {
         let input = this._input;
-        if (document.commandDispatcher.focusedElement != input) {
+        if (document.commandDispatcher.focusedElement153 != input) {
           input.focus();
         }
         this._doPopupItemEnabling(event);

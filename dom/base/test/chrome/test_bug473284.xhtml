@@ -9,42 +9,42 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=473284
 onload="
 var result = '';
 try {
-  document.commandDispatcher.advanceFocusIntoSubtree({});
+  document.commandDispatcher.advanceFocusIntoSubtree153({});
   result += '1';
 } catch (ex) {
   result += '.';
 }
 
 try {
-  document.commandDispatcher.advanceFocusIntoSubtree(document.documentElement);
+  document.commandDispatcher.advanceFocusIntoSubtree153(document.documentElement);
   result += '2';
 } catch (ex) {
   result += '.';
 }
 
 try {
-  document.commandDispatcher.advanceFocusIntoSubtree(null);
+  document.commandDispatcher.advanceFocusIntoSubtree153(null);
   result += '3';
 } catch (ex) {
   result += '.';
 }
 
 try {
-  document.commandDispatcher.focusedElement = {};
+  document.commandDispatcher.focusedElement153 = {};
   result += '4';
 } catch (ex) {
   result += '.';
 }
 
 try {
-  document.commandDispatcher.focusedElement = document.documentElement;
+  document.commandDispatcher.focusedElement153 = document.documentElement;
   result += '5';
 } catch (ex) {
   result += '.';
 }
 
 try {
-  document.commandDispatcher.focusedElement = null;
+  document.commandDispatcher.focusedElement153 = null;
   result += '6';
 } catch (ex) {
   result += '.';
