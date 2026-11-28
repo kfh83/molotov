@@ -537,16 +537,27 @@ def write_interface(iface, fd):
             record_name(methodNativeName(m))
 
     def write_const_decls(g):
-        fd.write("  enum {\n")
-        enums = []
+        g = list(g)
+        plain = [c for c in g if not c.cenum]
+        if plain:
+            fd.write("  enum {\n")
+            enums = []
+            for c in plain:
+                printComments(fd, c.doccomments, "  ")
+                basetype = c.basetype
+                value = c.getValue()
+                signed = (not basetype.signed) and "U" or ""
+                enums.append(f"    {c.name} = {value}{signed}")
+            fd.write(",\n".join(enums))
+            fd.write("\n  };\n\n")
         for c in g:
-            printComments(fd, c.doccomments, "  ")
-            basetype = c.basetype
-            value = c.getValue()
-            signed = (not basetype.signed) and "U" or ""
-            enums.append(f"    {c.name} = {value}{signed}")
-        fd.write(",\n".join(enums))
-        fd.write("\n  };\n\n")
+            if c.cenum:
+                printComments(fd, c.doccomments, "  ")
+                enumtype = c.cenum.nativeType("in").strip()
+                fd.write(
+                    f"  static constexpr {enumtype} {c.name} = "
+                    f"{enumtype}({c.getValue()});\n\n"
+                )
 
     def write_cenum_decl(b):
         fd.write(f"  enum {b.basename} : uint{b.width}_t {{\n")

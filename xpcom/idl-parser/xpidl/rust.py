@@ -624,7 +624,9 @@ def write_interface(iface, fd):
             consts.append(
                 const_wrapper_tmpl.format(
                     docs=doccomments(member.doccomments),
-                    type=member.realtype.rustType("in"),
+                    type=(member.basetype if member.cenum else member.realtype).rustType(
+                        "in"
+                    ),
                     name=member.name,
                     val=member.getValue(),
                 )
