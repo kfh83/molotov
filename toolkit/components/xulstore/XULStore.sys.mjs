@@ -49,6 +49,7 @@ XULStore.prototype = {
     "nsINamed",
     "nsIObserver",
     "nsIXULStore",
+    "nsIXULStore153",
     "nsISupportsWeakReference",
   ]),
 

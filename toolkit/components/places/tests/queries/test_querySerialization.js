@@ -281,8 +281,8 @@ const querySwitches = [
   {
     desc: "tests nsINavHistoryQuery.getTransitions",
     matches(aQuery1, aQuery2) {
-      var q1Trans = aQuery1.getTransitions();
-      var q2Trans = aQuery2.getTransitions();
+      var q1Trans = aQuery1.getTransitions153();
+      var q2Trans = aQuery2.getTransitions153();
       if (q1Trans.length !== q2Trans.length) {
         return false;
       }
@@ -300,13 +300,13 @@ const querySwitches = [
     },
     runs: [
       function (aQuery) {
-        aQuery.setTransitions([]);
+        aQuery.setTransitions153([]);
       },
       function (aQuery) {
-        aQuery.setTransitions([Ci.nsINavHistoryService.TRANSITION_DOWNLOAD]);
+        aQuery.setTransitions153([Ci.nsINavHistoryService.TRANSITION_DOWNLOAD]);
       },
       function (aQuery) {
-        aQuery.setTransitions([
+        aQuery.setTransitions153([
           Ci.nsINavHistoryService.TRANSITION_TYPED,
           Ci.nsINavHistoryService.TRANSITION_BOOKMARK,
         ]);

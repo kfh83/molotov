@@ -20,6 +20,7 @@
 #include "History.h"
 #include "Helpers.h"
 #include "NotifyRankingChanged.h"
+#include "nsNavHistory52.h"
 
 #include "mozIStorageValueArray.h"
 #include "nsTArray.h"
@@ -94,6 +95,8 @@ NS_IMPL_CLASSINFO(nsNavHistory, nullptr, nsIClassInfo::SINGLETON,
                   NS_NAVHISTORYSERVICE_CID)
 NS_INTERFACE_MAP_BEGIN(nsNavHistory)
   NS_INTERFACE_MAP_ENTRY(nsINavHistoryService)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryService52,
+                                   new nsNavHistoryService52(this))
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(mozIStorageVacuumParticipant)
@@ -103,7 +106,8 @@ NS_INTERFACE_MAP_BEGIN(nsNavHistory)
 NS_INTERFACE_MAP_END
 
 // We don't care about flattening everything
-NS_IMPL_CI_INTERFACE_GETTER(nsNavHistory, nsINavHistoryService)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistory, nsINavHistoryService,
+                            nsINavHistoryService52)
 
 namespace {
 
@@ -723,6 +727,10 @@ static bool IsOptimizableHistoryQuery(
   if (aQuery->Tags().Length() > 0) return false;
 
   if (aQuery->Transitions().Length() > 0) return false;
+
+  if (aQuery->OnlyBookmarked() || !aQuery->Annotation().IsEmpty()) {
+    return false;
+  }
 
   return true;
 }
@@ -1454,6 +1462,12 @@ nsresult PlacesSQLQueryBuilder::OrderBy() {
     case nsINavHistoryQueryOptions::SORT_BY_FRECENCY_DESCENDING:
       OrderByColumnIndexDesc(nsNavHistory::kGetInfoIndex_Frecency);
       break;
+    // 52's keyword and annotation sorts keep the natural order.
+    case nsINavHistoryQueryOptions52::SORT_BY_KEYWORD_ASCENDING:
+    case nsINavHistoryQueryOptions52::SORT_BY_KEYWORD_DESCENDING:
+    case nsINavHistoryQueryOptions52::SORT_BY_ANNOTATION_ASCENDING:
+    case nsINavHistoryQueryOptions52::SORT_BY_ANNOTATION_DESCENDING:
+      break;
     default:
       MOZ_ASSERT_UNREACHABLE("Invalid sorting mode");
   }
@@ -2155,6 +2169,30 @@ nsresult nsNavHistory::QueryToSelectClause(
         ")");
   }
 
+  // only bookmarked (52)
+  if (aQuery->OnlyBookmarked()) {
+    clause.Condition("EXISTS (SELECT b.fk FROM moz_bookmarks b WHERE b.type = ")
+        .Str(nsPrintfCString("%d", nsINavBookmarksService::TYPE_BOOKMARK).get())
+        .Str("AND b.fk = h.id)");
+  }
+
+  // annotation (52): pages with, or without, the page annotation.
+  if (!aQuery->Annotation().IsEmpty()) {
+    clause.Condition("");
+    if (aQuery->AnnotationIsNot()) clause.Str("NOT");
+    clause
+        .Str(
+            "EXISTS "
+            "(SELECT h.id "
+            "FROM moz_annos anno "
+            "JOIN moz_anno_attributes annoname "
+            "ON anno.anno_attribute_id = annoname.id "
+            "WHERE anno.place_id = h.id "
+            "AND annoname.name = ")
+        .Param(":anno")
+        .Str(")");
+  }
+
   if (excludeQueries) {
     // Serching by terms implicitly exclude queries and folder shortcuts.
     clause.Condition(
@@ -2273,6 +2311,12 @@ nsresult nsNavHistory::BindQueryClauseParameters(
   for (uint32_t i = 0; i < parents.Length(); ++i) {
     nsPrintfCString paramName("parentguid%d_", i);
     rv = statement->BindUTF8StringByName(paramName, parents[i]);
+    NS_ENSURE_SUCCESS(rv, rv);
+  }
+
+  // annotation (52)
+  if (!aQuery->Annotation().IsEmpty()) {
+    rv = statement->BindUTF8StringByName("anno"_ns, aQuery->Annotation());
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
@@ -2566,6 +2610,9 @@ nsresult nsNavHistory::RowToResult(mozIStorageValueArray* aRow,
     rv = aRow->GetInt64(kGetInfoIndex_VisitId, &resultNode->mVisitId);
     NS_ENSURE_SUCCESS(rv, rv);
 
+    rv = aRow->GetInt64(kGetInfoIndex_FromVisitId, &resultNode->mFromVisitId);
+    NS_ENSURE_SUCCESS(rv, rv);
+
     resultNode->mTransitionType = aRow->AsInt32(kGetInfoIndex_VisitType);
 
     resultNode.forget(aResult);
@@ -2715,7 +2762,8 @@ static Maybe<nsCString> GetSimpleBookmarksQueryParent(
       (NS_SUCCEEDED(aQuery->GetHasEndTime(&hasIt)) && hasIt) ||
       !aQuery->Domain().IsVoid() || aQuery->Uri() ||
       !aQuery->SearchTerms().IsEmpty() || aQuery->Tags().Length() > 0 ||
-      aOptions->MaxResults() > 0 || !IsValidGUID(aQuery->Parents()[0])) {
+      aOptions->MaxResults() > 0 || !IsValidGUID(aQuery->Parents()[0]) ||
+      aQuery->OnlyBookmarked() || !aQuery->Annotation().IsEmpty()) {
     return Nothing();
   }
 

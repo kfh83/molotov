@@ -29,7 +29,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "gUrlUtil",
   "@mozilla.org/url-classifier/utils;1",
-  Ci.nsIUrlClassifierUtils
+  Ci.nsIUrlClassifierUtils153
 );
 
 let loggingEnabled = false;
@@ -191,6 +191,7 @@ export class HashCompleter {
 
   classID = Components.ID("{9111de73-9322-4bfc-8b65-2b727f3e6ec8}");
   QueryInterface = ChromeUtils.generateQI([
+    "nsIUrlClassifierHashCompleter153",
     "nsIUrlClassifierHashCompleter",
     "nsIRunnable",
     "nsIObserver",
@@ -200,7 +201,23 @@ export class HashCompleter {
   // This is mainly how the HashCompleter interacts with other components.
   // Even though it only takes one partial hash and callback, subsequent
   // calls are made into the same HTTP request by using a thread dispatch.
-  complete(aPartialHash, aGethashUrl, aTableName, aCallback) {
+  complete(aPartialHash, aGethashUrl, aCallback) {
+    this.complete153(aPartialHash, aGethashUrl, "", {
+      completionV2(aHash, aTable, aChunkId) {
+        aCallback.completion(aHash, aTable, aChunkId);
+      },
+      completionV4(aHash, aTable, aDuration, aFullHashes) {
+        for (let match of aFullHashes.enumerate(Ci.nsIFullHashMatch)) {
+          aCallback.completion(match.fullHash, match.tableName, 0);
+        }
+      },
+      completionFinished(aStatus) {
+        aCallback.completionFinished(aStatus);
+      },
+    });
+  }
+
+  complete153(aPartialHash, aGethashUrl, aTableName, aCallback) {
     if (!aGethashUrl) {
       throw Components.Exception("", Cr.NS_ERROR_NOT_INITIALIZED);
     }

@@ -70,7 +70,7 @@ class BackupTestBase(MarionetteTestCase):
                         """
                         let name = arguments[0];
                         let profileSvc = Cc["@mozilla.org/toolkit/profile-service;1"]
-                            .getService(Ci.nsIToolkitProfileService);
+                            .getService(Ci.nsIToolkitProfileService153);
                         let profile = profileSvc.getProfileByName(name);
                         profile.remove(false);
                         profileSvc.flush();
@@ -148,8 +148,8 @@ class BackupTestBase(MarionetteTestCase):
             let profD = Services.dirsvc.get("ProfD", Ci.nsIFile);
             let profileName = arguments[0];
             let profileSvc = Cc["@mozilla.org/toolkit/profile-service;1"]
-                .getService(Ci.nsIToolkitProfileService);
-            profileSvc.createProfile(profD, profileName, "backup-legacy-source");
+                .getService(Ci.nsIToolkitProfileService153);
+            profileSvc.createProfile153(profD, profileName, "backup-legacy-source");
             let { ProfileAge } = ChromeUtils.importESModule(
                 "resource://gre/modules/ProfileAge.sys.mjs"
             );

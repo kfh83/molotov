@@ -36,7 +36,7 @@ add_task(async function () {
 
   ok(newBookmark, "A bookmark was added");
   PlacesUtils.tagging.tagURI(TEST_URL, ["foo"]);
-  let tags = PlacesUtils.tagging.getTagsForURI(TEST_URL);
+  let tags = PlacesUtils.tagging.getTagsForURI153(TEST_URL);
   is(tags[0], "foo", "tag is foo");
 
   // focus the new tag
@@ -58,7 +58,7 @@ add_task(async function () {
   ok(histNode, "histNode exists: " + histNode.title);
 
   // check to see if the history node is tagged!
-  tags = PlacesUtils.tagging.getTagsForURI(MOZURISPEC);
+  tags = PlacesUtils.tagging.getTagsForURI153(MOZURISPEC);
   Assert.equal(tags.length, 1, "history node is tagged: " + tags.length);
 
   // check if a bookmark was created
@@ -82,7 +82,7 @@ add_task(async function () {
   // Remove new Places data we created.
   PlacesUtils.tagging.untagURI(MOZURISPEC, ["foo"]);
   PlacesUtils.tagging.untagURI(TEST_URL, ["foo"]);
-  tags = PlacesUtils.tagging.getTagsForURI(TEST_URL);
+  tags = PlacesUtils.tagging.getTagsForURI153(TEST_URL);
   is(tags.length, 0, "tags are gone");
 
   await PlacesUtils.bookmarks.eraseEverything();

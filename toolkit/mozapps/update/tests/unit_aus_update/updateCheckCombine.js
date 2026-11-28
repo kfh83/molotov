@@ -23,8 +23,8 @@ add_task(async function setup() {
 
 add_task(async function testUpdateCheckCombine() {
   gUpdateCheckCount = 0;
-  let check1 = gUpdateChecker.checkForUpdates(gUpdateChecker.FOREGROUND_CHECK);
-  let check2 = gUpdateChecker.checkForUpdates(gUpdateChecker.FOREGROUND_CHECK);
+  let check1 = gUpdateChecker.checkForUpdates153(gUpdateChecker.FOREGROUND_CHECK);
+  let check2 = gUpdateChecker.checkForUpdates153(gUpdateChecker.FOREGROUND_CHECK);
 
   let result1 = await check1.result;
   let result2 = await check2.result;

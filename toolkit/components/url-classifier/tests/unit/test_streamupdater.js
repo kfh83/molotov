@@ -197,17 +197,15 @@ function testReset() {
 
   var dataUpdate = "data:," + encodeURIComponent(mozUpdate);
 
-  streamUpdater.downloadUpdates(
-    mozTables,
-    "",
-    "",
-    true,
-    "test",
-    dataUpdate,
-    () => {},
-    updateError,
-    updateError
-  );
+  streamUpdater.downloadUpdates153(mozTables,
+  "",
+  "",
+  true,
+  "test",
+  dataUpdate,
+  () => {},
+  updateError,
+  updateError);
 
   var addUrls1 = ["foo-reset.com/a", "foo-reset.com/b"];
   var update1 = buildPhishingUpdate([{ chunkNum: 1, urls: addUrls1 }]);

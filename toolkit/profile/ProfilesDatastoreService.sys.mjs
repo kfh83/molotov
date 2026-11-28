@@ -415,7 +415,7 @@ class ProfilesDatastoreServiceClass {
     this.#profileService =
       profileService ??
       Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-        Ci.nsIToolkitProfileService
+        Ci.nsIToolkitProfileService153
       );
     await this.init();
   }
@@ -431,7 +431,7 @@ class ProfilesDatastoreServiceClass {
     );
     this.#profileService = Cc[
       "@mozilla.org/toolkit/profile-service;1"
-    ].getService(Ci.nsIToolkitProfileService);
+    ].getService(Ci.nsIToolkitProfileService153);
   }
 
   /**

@@ -739,6 +739,83 @@ nsresult TelemetryEvent::RecordChildEvents(
   return NS_OK;
 }
 
+// Records an event given by name in this process, or forwards it to the
+// parent process, and reports problems to the console.
+static RecordEventResult RecordEventByName(const nsCString& category,
+                                           const nsCString& method,
+                                           const nsCString& object,
+                                           const mozilla::Maybe<nsCString>& value,
+                                           const ExtraArray& extra) {
+  PROFILER_MARKER("Event", TELEMETRY, {}, EventMarker, category, method, object,
+                  value);
+
+  RecordEventResult res;
+  if (!XRE_IsParentProcess()) {
+    {
+      StaticMutexAutoLock lock(gTelemetryEventsMutex);
+      res = ::ShouldRecordChildEvent(lock, category, method, object);
+    }
+
+    if (res == RecordEventResult::Ok) {
+      TelemetryIPCAccumulator::RecordChildEvent(TimeStamp::NowLoRes(), category,
+                                                method, object, value, extra);
+    }
+  } else {
+    StaticMutexAutoLock lock(gTelemetryEventsMutex);
+
+    if (!gTelemetryEventInitDone) {
+      return RecordEventResult::CannotRecord;
+    }
+
+    // Get the current time.
+    double timestamp = -1;
+    if (NS_WARN_IF(NS_FAILED(MsSinceProcessStart(&timestamp)))) {
+      return RecordEventResult::CannotRecord;
+    }
+
+    res = ::RecordEvent(lock, ProcessID::Parent, timestamp, category, method,
+                        object, value, extra);
+  }
+
+  // Trigger warnings or errors where needed.
+  switch (res) {
+    case RecordEventResult::UnknownEvent: {
+      nsPrintfCString msg(R"(Unknown event: ["%s", "%s", "%s"])",
+                          category.get(), method.get(), object.get());
+      LogToBrowserConsole(nsIScriptError::errorFlag,
+                          NS_ConvertUTF8toUTF16(msg));
+      PROFILER_MARKER_TEXT("EventError", TELEMETRY,
+                           mozilla::MarkerStack::Capture(), msg);
+      break;
+    }
+    case RecordEventResult::InvalidExtraKey: {
+      nsPrintfCString msg(R"(Invalid extra key for event ["%s", "%s", "%s"].)",
+                          category.get(), method.get(), object.get());
+      LogToBrowserConsole(nsIScriptError::warningFlag,
+                          NS_ConvertUTF8toUTF16(msg));
+      PROFILER_MARKER_TEXT("EventError", TELEMETRY,
+                           mozilla::MarkerStack::Capture(), msg);
+      break;
+    }
+    case RecordEventResult::StorageLimitReached: {
+      LogToBrowserConsole(nsIScriptError::warningFlag,
+                          u"Event storage limit reached."_ns);
+      if (NS_IsMainThread()) {
+        nsCOMPtr<nsIObserverService> serv =
+            mozilla::services::GetObserverService();
+        if (serv) {
+          serv->NotifyObservers(
+              nullptr, "event-telemetry-storage-limit-reached", nullptr);
+        }
+      }
+      break;
+    }
+    default:
+      break;
+  }
+  return res;
+}
+
 void TelemetryEvent::RecordEventNative(
     mozilla::Telemetry::EventID aId, const mozilla::Maybe<nsCString>& aValue,
     const mozilla::Maybe<ExtraArray>& aExtra) {
@@ -764,77 +841,109 @@ void TelemetryEvent::RecordEventNative(
   }
 
   const EventInfo& info = gEventInfo[static_cast<uint32_t>(aId)];
-  const nsCString category(info.common_info.category());
-  const nsCString method(info.method());
-  const nsCString object(info.object());
+  RecordEventByName(nsCString(info.common_info.category()),
+                    nsCString(info.method()), nsCString(info.object()), value,
+                    extra);
+}
 
-  PROFILER_MARKER("Event", TELEMETRY, {}, EventMarker, category, method, object,
-                  value);
-
-  RecordEventResult res;
-  if (!XRE_IsParentProcess()) {
-    {
-      StaticMutexAutoLock lock(gTelemetryEventsMutex);
-      res = ::ShouldRecordChildEvent(lock, category, method, object);
-    }
-
-    if (res == RecordEventResult::Ok) {
-      TelemetryIPCAccumulator::RecordChildEvent(TimeStamp::NowLoRes(), category,
-                                                method, object, value, extra);
-    }
-  } else {
-    StaticMutexAutoLock lock(gTelemetryEventsMutex);
-
-    if (!gTelemetryEventInitDone) {
-      return;
-    }
-
-    // Get the current time.
-    double timestamp = -1;
-    if (NS_WARN_IF(NS_FAILED(MsSinceProcessStart(&timestamp)))) {
-      return;
-    }
-
-    res = ::RecordEvent(lock, ProcessID::Parent, timestamp, category, method,
-                        object, value, extra);
+nsresult TelemetryEvent::RecordEvent52(const nsACString& aCategory,
+                                       const nsACString& aMethod,
+                                       const nsACString& aObject,
+                                       JS::Handle<JS::Value> aValue,
+                                       JS::Handle<JS::Value> aExtra,
+                                       JSContext* cx, uint8_t optional_argc) {
+  // Check value argument.
+  if ((optional_argc > 0) && !aValue.isNull() && !aValue.isString()) {
+    LogToBrowserConsole(nsIScriptError::warningFlag,
+                        u"Invalid type for value parameter."_ns);
+    return NS_OK;
   }
 
-  // Trigger warnings or errors where needed.
-  switch (res) {
-    case RecordEventResult::UnknownEvent: {
-      nsPrintfCString msg(R"(Unknown event: ["%s", "%s", "%s"])",
-                          category.get(), method.get(), object.get());
-      LogToBrowserConsole(nsIScriptError::errorFlag,
-                          NS_ConvertUTF8toUTF16(msg));
-      PROFILER_MARKER_TEXT("EventError", TELEMETRY,
-                           mozilla::MarkerStack::Capture(), msg);
-      return;
-    }
-    case RecordEventResult::InvalidExtraKey: {
-      nsPrintfCString msg(R"(Invalid extra key for event ["%s", "%s", "%s"].)",
-                          category.get(), method.get(), object.get());
+  // Extract value parameter.
+  mozilla::Maybe<nsCString> value;
+  if (aValue.isString()) {
+    nsAutoJSString jsStr;
+    if (!jsStr.init(cx, aValue)) {
       LogToBrowserConsole(nsIScriptError::warningFlag,
-                          NS_ConvertUTF8toUTF16(msg));
-      PROFILER_MARKER_TEXT("EventError", TELEMETRY,
-                           mozilla::MarkerStack::Capture(), msg);
-      return;
+                          u"Invalid string value for value parameter."_ns);
+      return NS_OK;
     }
-    case RecordEventResult::StorageLimitReached: {
+
+    nsCString str = NS_ConvertUTF16toUTF8(jsStr);
+    if (str.Length() > kMaxValueByteLength) {
+      LogToBrowserConsole(
+          nsIScriptError::warningFlag,
+          u"Value parameter exceeds maximum string length, truncating."_ns);
+      TruncateToByteLength(str, kMaxValueByteLength);
+    }
+    value = mozilla::Some(str);
+  }
+
+  // Check extra argument.
+  if ((optional_argc > 1) && !aExtra.isNull() && !aExtra.isObject()) {
+    LogToBrowserConsole(nsIScriptError::warningFlag,
+                        u"Invalid type for extra parameter."_ns);
+    return NS_OK;
+  }
+
+  // Extract extra dictionary.
+  ExtraArray extra;
+  if (aExtra.isObject()) {
+    JS::Rooted<JSObject*> obj(cx, &aExtra.toObject());
+    JS::Rooted<JS::IdVector> ids(cx, JS::IdVector(cx));
+    if (!JS_Enumerate(cx, obj, &ids)) {
       LogToBrowserConsole(nsIScriptError::warningFlag,
-                          u"Event storage limit reached."_ns);
-      if (NS_IsMainThread()) {
-        nsCOMPtr<nsIObserverService> serv =
-            mozilla::services::GetObserverService();
-        if (serv) {
-          serv->NotifyObservers(
-              nullptr, "event-telemetry-storage-limit-reached", nullptr);
-        }
+                          u"Failed to enumerate object."_ns);
+      return NS_OK;
+    }
+
+    for (size_t i = 0, n = ids.length(); i < n; i++) {
+      nsAutoJSString key;
+      if (!key.init(cx, ids[i])) {
+        LogToBrowserConsole(
+            nsIScriptError::warningFlag,
+            u"Extra dictionary should only contain string keys."_ns);
+        return NS_OK;
       }
-      return;
+
+      JS::Rooted<JS::Value> extraValue(cx);
+      if (!JS_GetPropertyById(cx, obj, ids[i], &extraValue)) {
+        LogToBrowserConsole(nsIScriptError::warningFlag,
+                            u"Failed to get extra property."_ns);
+        return NS_OK;
+      }
+
+      nsAutoJSString jsStr;
+      if (!extraValue.isString() || !jsStr.init(cx, extraValue)) {
+        LogToBrowserConsole(
+            nsIScriptError::warningFlag,
+            u"Extra properties should have string values."_ns);
+        return NS_OK;
+      }
+
+      nsCString str = NS_ConvertUTF16toUTF8(jsStr);
+      if (str.Length() > kMaxExtraValueByteLength) {
+        LogToBrowserConsole(
+            nsIScriptError::warningFlag,
+            u"Extra value exceeds maximum string length, truncating."_ns);
+        TruncateToByteLength(str, kMaxExtraValueByteLength);
+      }
+
+      extra.AppendElement(EventExtraEntry{NS_ConvertUTF16toUTF8(key), str});
     }
-    default:
-      return;
   }
+
+  RecordEventResult res =
+      RecordEventByName(nsCString(aCategory), nsCString(aMethod),
+                        nsCString(aObject), value, extra);
+  if (res == RecordEventResult::UnknownEvent) {
+    JS_ReportErrorASCII(cx, R"(Unknown event: ["%s", "%s", "%s"])",
+                        PromiseFlatCString(aCategory).get(),
+                        PromiseFlatCString(aMethod).get(),
+                        PromiseFlatCString(aObject).get());
+    return NS_ERROR_INVALID_ARG;
+  }
+  return NS_OK;
 }
 
 static bool GetArrayPropertyValues(JSContext* cx, JS::Handle<JSObject*> obj,

@@ -35,7 +35,7 @@ async function clear_state() {
   Services.prefs.clearUserPref(PREF_LAST_ETAG);
 
   // Clear events snapshot.
-  Services.telemetry.snapshotEvents(Ci.nsITelemetry.DATASET_ALL_CHANNELS, true);
+  Services.telemetry.snapshotEvents(Ci.nsITelemetry153.DATASET_ALL_CHANNELS, true);
   Services.fog.testResetFOG();
   enableUptakeMetric();
 
@@ -850,7 +850,7 @@ add_task(
 
     // Clear events snapshot.
     Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_ALL_CHANNELS,
+      Ci.nsITelemetry153.DATASET_ALL_CHANNELS,
       true
     );
     Services.fog.testResetFOG();

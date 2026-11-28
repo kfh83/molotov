@@ -79,7 +79,7 @@ add_task(async function test_tags() {
     await promiseNotification;
 
     for (let j = 0; j < uris.length; j++) {
-      let tags = PlacesUtils.tagging.getTagsForURI(uris[j]);
+      let tags = PlacesUtils.tagging.getTagsForURI153(uris[j]);
       if (j <= i) {
         Assert.equal(
           tags.length,

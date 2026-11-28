@@ -5,6 +5,8 @@
 
 #include "nsISupports.idl"
 
+[scriptable, uuid(20d8eb40-c494-497f-b2a6-aaa32f807ebd)]
+
 /**
  * An object containing metainfo for a login stored by the login manager.
  *
@@ -14,7 +16,6 @@
  * using modifyLogin() with a nsIPropertyBag]. When deleting a login or
  * comparing logins, these properties are ignored.
  */
-[scriptable, uuid(20d8eb40-c494-497f-b2a6-aaa32f807ebd)]
 interface nsILoginMetaInfo : nsISupports {
   /**
    * The GUID to uniquely identify the login. This can be any arbitrary
@@ -51,7 +52,13 @@ interface nsILoginMetaInfo : nsISupports {
    * an HTTP auth session.
    */
   attribute unsigned long timesUsed;
+};
 
+/**
+ * nsILoginMetaInfo as later versions declare it, with the breach alert time.
+ */
+[scriptable, uuid(bcb4d7ad-91b6-44a5-b1a7-546dc5977c09)]
+interface nsILoginMetaInfo153 : nsILoginMetaInfo {
   /**
    * The time, in Unix Epoch milliseconds, when the user last dismissed the
    * breach alert for this login. Null if never dismissed.

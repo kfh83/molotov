@@ -202,7 +202,7 @@ add_test(function test_local_list() {
 
   let streamUpdater = Cc[
     "@mozilla.org/url-classifier/streamupdater;1"
-  ].getService(Ci.nsIUrlClassifierStreamUpdater);
+  ].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
   // Load up some update chunks for the safebrowsing server to serve.
   // This chunk contains the hash of blocklisted.com/.
@@ -222,7 +222,7 @@ add_test(function test_local_list() {
   function handleError(aEvent) {
     do_throw("We didn't download or update correctly: " + aEvent);
   }
-  streamUpdater.downloadUpdates(
+  streamUpdater.downloadUpdates153(
     "goog-downloadwhite-digest256,goog-badbinurl-shavar",
     "goog-downloadwhite-digest256,goog-badbinurl-shavar;\n",
     "",

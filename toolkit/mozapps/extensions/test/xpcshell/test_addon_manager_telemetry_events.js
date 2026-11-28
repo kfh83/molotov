@@ -32,7 +32,7 @@ const FAKE_INSTALL_TELEMETRY_INFO = {
 function getTelemetryEvents(includeMethods = EVENT_METHODS) {
   ok(SHOULD_TEST_NON_GLEAN_TELEMETRY, "Expecting telemetry events");
   const snapshot = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     true
   );
 
@@ -64,7 +64,7 @@ function assertNoTelemetryEvents() {
     return;
   }
   const snapshot = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     true
   );
 

@@ -19,7 +19,7 @@ const ALL_ROOT_GUIDS = [
 add_task(async function setup() {
   await setupPlacesDatabase([
     "migration",
-    `places_v${Ci.nsINavHistoryService.DATABASE_SCHEMA_VERSION}.sqlite`,
+    `places_v${Ci.nsINavHistoryService153.DATABASE_SCHEMA_VERSION}.sqlite`,
   ]);
 
   // Prepare database contents by removing the tolbar and mobile folders.

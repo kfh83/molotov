@@ -210,7 +210,7 @@ function initUpdateTimerManager() {
   }
 
   Cc["@mozilla.org/updates/timer-manager;1"]
-    .getService(Ci.nsIUpdateTimerManager)
+    .getService(Ci.nsIUpdateTimerManager153)
     .QueryInterface(Ci.nsIObserver)
     .observe(null, "utm-test-init", "");
 }

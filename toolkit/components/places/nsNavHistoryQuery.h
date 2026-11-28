@@ -46,6 +46,18 @@ class nsNavHistoryQuery final : public nsINavHistoryQuery {
 
   const nsTArray<uint32_t>& Transitions() const { return mTransitions; }
 
+  // 52's onlyBookmarked and annotation conditions.
+  bool OnlyBookmarked() const { return mOnlyBookmarked; }
+  void SetOnlyBookmarked(bool aOnlyBookmarked) {
+    mOnlyBookmarked = aOnlyBookmarked;
+  }
+  const nsCString& Annotation() const { return mAnnotation; }
+  void SetAnnotation(const nsACString& aAnnotation) {
+    mAnnotation = aAnnotation;
+  }
+  bool AnnotationIsNot() const { return mAnnotationIsNot; }
+  void SetAnnotationIsNot(bool aIsNot) { mAnnotationIsNot = aIsNot; }
+
   nsresult Clone(nsNavHistoryQuery** _clone);
 
   static nsresult QueryStringToQuery(const nsACString& aQueryString,
@@ -72,6 +84,9 @@ class nsNavHistoryQuery final : public nsINavHistoryQuery {
   nsTArray<nsString> mTags;
   bool mTagsAreNot;
   nsTArray<uint32_t> mTransitions;
+  bool mOnlyBookmarked;
+  nsCString mAnnotation;
+  bool mAnnotationIsNot;
 };
 
 // nsNavHistoryQueryOptions
@@ -99,6 +114,16 @@ class nsNavHistoryQueryOptions final : public nsINavHistoryQueryOptions {
   uint16_t QueryType() const { return mQueryType; }
   bool AsyncEnabled() const { return mAsyncEnabled; }
 
+  // 52's sortingAnnotation and excludeReadOnlyFolders.
+  const nsCString& SortingAnnotation() const { return mSortingAnnotation; }
+  void SetSortingAnnotation(const nsACString& aAnnotation) {
+    mSortingAnnotation = aAnnotation;
+  }
+  bool ExcludeReadOnlyFolders() const { return mExcludeReadOnlyFolders; }
+  void SetExcludeReadOnlyFolders(bool aExclude) {
+    mExcludeReadOnlyFolders = aExclude;
+  }
+
   nsresult Clone(nsNavHistoryQueryOptions** _clone);
 
  private:
@@ -120,6 +145,8 @@ class nsNavHistoryQueryOptions final : public nsINavHistoryQueryOptions {
   uint32_t mMaxResults;
   uint16_t mQueryType;
   bool mAsyncEnabled;
+  nsCString mSortingAnnotation;
+  bool mExcludeReadOnlyFolders;
 };
 
 #endif  // nsNavHistoryQuery_h_

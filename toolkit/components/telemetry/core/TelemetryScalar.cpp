@@ -4,7 +4,10 @@
 
 #include "TelemetryScalar.h"
 
+#include <cmath>
+
 #include "ipc/TelemetryIPCAccumulator.h"
+#include "js/Conversions.h"
 #include "js/Array.h"               // JS::GetArrayLength, JS::IsArrayObject
 #include "js/PropertyAndElement.h"  // JS_DefineProperty, JS_DefineUCProperty, JS_Enumerate, JS_GetElement, JS_GetProperty, JS_GetPropertyById, JS_HasProperty
 #include "mozilla/dom/ContentParent.h"
@@ -17,6 +20,7 @@
 #include "nsContentUtils.h"
 #include "nsHashKeys.h"
 #include "nsITelemetry.h"
+#include "nsIScriptError.h"
 #include "nsIVariant.h"
 #include "nsIXPConnect.h"
 #include "nsJSUtils.h"
@@ -311,6 +315,7 @@ class ScalarBase {
   }
   virtual void SetValue(bool aValue) { (void)HandleUnsupported(); }
   virtual void AddValue(uint32_t aValue) { (void)HandleUnsupported(); }
+  virtual void SetMaximum(uint32_t aValue) { (void)HandleUnsupported(); }
 
   // GetValue is used to get the value of the scalar when persisting it to JS.
   virtual nsresult GetValue(const nsACString& aStoreName, bool aClearStore,
@@ -421,6 +426,7 @@ class ScalarUnsigned : public ScalarBase {
 
   void SetValue(uint32_t aValue) final;
   void AddValue(uint32_t aValue) final;
+  void SetMaximum(uint32_t aValue) final;
   nsresult GetValue(const nsACString& aStoreName, bool aClearStore,
                     nsCOMPtr<nsIVariant>& aResult) final;
   size_t SizeOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf) const final;
@@ -443,6 +449,15 @@ void ScalarUnsigned::SetValue(uint32_t aValue) {
 void ScalarUnsigned::AddValue(uint32_t aValue) {
   for (auto& val : mStorage) {
     val += aValue;
+  }
+  SetValueInStores();
+}
+
+void ScalarUnsigned::SetMaximum(uint32_t aValue) {
+  for (auto& val : mStorage) {
+    if (aValue > val) {
+      val = aValue;
+    }
   }
   SetValueInStores();
 }
@@ -666,6 +681,8 @@ class KeyedScalar {
                 bool aValue);
   void AddValue(const StaticMutexAutoLock& locker, const nsAString& aKey,
                 uint32_t aValue);
+  void SetMaximum(const StaticMutexAutoLock& locker, const nsAString& aKey,
+                  uint32_t aValue);
 
   // GetValue is used to get the key-value pairs stored in the keyed scalar
   // when persisting it to JS.
@@ -735,6 +752,18 @@ void KeyedScalar::AddValue(const StaticMutexAutoLock& locker,
   }
 
   return scalar->AddValue(aValue);
+}
+
+void KeyedScalar::SetMaximum(const StaticMutexAutoLock& locker,
+                             const nsAString& aKey, uint32_t aValue) {
+  ScalarBase* scalar = nullptr;
+  ScalarResult sr = GetScalarForKey(locker, aKey, &scalar);
+
+  if (sr != ScalarResult::Ok) {
+    return;
+  }
+
+  return scalar->SetMaximum(aValue);
 }
 
 /**
@@ -1626,6 +1655,15 @@ void internal_ApplyScalarActions(
         scalar->AddValue(upd.mData->as<uint32_t>());
         break;
       }
+      case ScalarActionType::eSetMaximum: {
+        if (scalarType != nsITelemetry::SCALAR_TYPE_COUNT ||
+            !upd.mData->is<uint32_t>()) {
+          NS_WARNING("Attempting to set the maximum of a non count scalar.");
+          continue;
+        }
+        scalar->SetMaximum(upd.mData->as<uint32_t>());
+        break;
+      }
       default:
         NS_WARNING("Unsupported action coming from scalar child updates.");
     }
@@ -1726,6 +1764,16 @@ void internal_ApplyKeyedScalarActions(
         }
         scalar->AddValue(lock, NS_ConvertUTF8toUTF16(upd.mKey),
                          upd.mData->as<uint32_t>());
+        break;
+      }
+      case ScalarActionType::eSetMaximum: {
+        if (scalarType != nsITelemetry::SCALAR_TYPE_COUNT ||
+            !upd.mData->is<uint32_t>()) {
+          NS_WARNING("Attempting to set the maximum of a non count scalar.");
+          continue;
+        }
+        scalar->SetMaximum(lock, NS_ConvertUTF8toUTF16(upd.mKey),
+                           upd.mData->as<uint32_t>());
         break;
       }
       default:
@@ -2615,5 +2663,127 @@ nsresult TelemetryScalar::GetAllStores(StringHashSet& set) {
     }
   }
 
+  return NS_OK;
+}
+
+nsresult TelemetryScalar::Record52(ScalarActionType aAction,
+                                   const nsACString& aName,
+                                   const nsAString* aKey,
+                                   JS::Handle<JS::Value> aVal,
+                                   JSContext* aCx) {
+  ScalarKey uniqueId{0, false};
+  uint32_t kind;
+  {
+    StaticMutexAutoLock locker(gTelemetryScalarsMutex);
+    nsresult rv = internal_GetEnumByScalarName(locker, aName, &uniqueId);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+    if (internal_IsKeyedScalar(locker, uniqueId) != !!aKey) {
+      return NS_ERROR_ILLEGAL_VALUE;
+    }
+    kind = internal_GetScalarInfo(locker, uniqueId).kind;
+  }
+
+  if (aAction != ScalarActionType::eSet &&
+      kind != nsITelemetry::SCALAR_TYPE_COUNT) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  // 52 converted the value through an nsIVariant: unsigned scalars take
+  // numbers (negative ones are ignored, fractions truncated), boolean ones
+  // booleans or integers, string ones strings.
+  mozilla::Maybe<ScalarVariant> value;
+  switch (kind) {
+    case nsITelemetry::SCALAR_TYPE_COUNT: {
+      double number;
+      if (aVal.isBoolean()) {
+        number = aVal.toBoolean() ? 1 : 0;
+      } else if (aVal.isNumber()) {
+        number = aVal.toNumber();
+      } else if (aVal.isString()) {
+        if (!JS::ToNumber(aCx, aVal, &number)) {
+          return NS_ERROR_FAILURE;
+        }
+      } else {
+        return NS_ERROR_ILLEGAL_VALUE;
+      }
+      if (std::isnan(number) || number >= 4294967296.0) {
+        return NS_ERROR_ILLEGAL_VALUE;
+      }
+      if (number < 0) {
+        LogToBrowserConsole(
+            nsIScriptError::warningFlag,
+            NS_ConvertUTF8toUTF16(aName) +
+                u" - Trying to set an unsigned scalar to a negative number."_ns);
+        return NS_OK;
+      }
+      if (aVal.isDouble()) {
+        LogToBrowserConsole(
+            nsIScriptError::warningFlag,
+            NS_ConvertUTF8toUTF16(aName) +
+                u" - Truncating float/double number."_ns);
+      }
+      value = Some(ScalarVariant(uint32_t(number)));
+      break;
+    }
+    case nsITelemetry::SCALAR_TYPE_STRING: {
+      nsAutoJSString str;
+      if (!aVal.isString() || !str.init(aCx, aVal)) {
+        return NS_ERROR_ILLEGAL_VALUE;
+      }
+      value = Some(ScalarVariant(nsString(str)));
+      break;
+    }
+    case nsITelemetry::SCALAR_TYPE_BOOLEAN: {
+      if (aVal.isBoolean()) {
+        value = Some(ScalarVariant(aVal.toBoolean()));
+      } else if (aVal.isInt32()) {
+        value = Some(ScalarVariant(aVal.toInt32() != 0));
+      } else {
+        return NS_ERROR_ILLEGAL_VALUE;
+      }
+      break;
+    }
+    default:
+      return NS_ERROR_ILLEGAL_VALUE;
+  }
+
+  StaticMutexAutoLock locker(gTelemetryScalarsMutex);
+  if (internal_CanRecordScalar(locker, uniqueId, !!aKey) != ScalarResult::Ok) {
+    return NS_OK;
+  }
+
+  if (!XRE_IsParentProcess()) {
+    if (aKey) {
+      TelemetryIPCAccumulator::RecordChildKeyedScalarAction(
+          uniqueId.id, uniqueId.dynamic, *aKey, aAction, value.ref());
+    } else {
+      TelemetryIPCAccumulator::RecordChildScalarAction(
+          uniqueId.id, uniqueId.dynamic, aAction, value.ref());
+    }
+    return NS_OK;
+  }
+
+  if (aKey) {
+    nsTArray<KeyedScalarAction> actions;
+    KeyedScalarAction* action = actions.AppendElement();
+    action->mId = uniqueId.id;
+    action->mDynamic = uniqueId.dynamic;
+    action->mActionType = aAction;
+    action->mData = value;
+    action->mProcessType = ProcessID::Parent;
+    action->mKey = NS_ConvertUTF16toUTF8(*aKey);
+    internal_ApplyKeyedScalarActions(locker, actions);
+  } else {
+    nsTArray<ScalarAction> actions;
+    ScalarAction* action = actions.AppendElement();
+    action->mId = uniqueId.id;
+    action->mDynamic = uniqueId.dynamic;
+    action->mActionType = aAction;
+    action->mData = value;
+    action->mProcessType = ProcessID::Parent;
+    internal_ApplyScalarActions(locker, actions);
+  }
   return NS_OK;
 }

@@ -154,7 +154,7 @@ class TestNoWindowUpdateRestart(MarionetteTestCase):
                 Services.prefs.setBoolPref("app.update.disabledForTesting", false);
 
                 const UM =
-                    Cc["@mozilla.org/updates/update-manager;1"].getService(Ci.nsIUpdateManager);
+                    Cc["@mozilla.org/updates/update-manager;1"].getService(Ci.nsIUpdateManager153);
                 const history = await UM.getHistory();
                 if (!history.length) {
                     return null;
@@ -180,7 +180,7 @@ class TestNoWindowUpdateRestart(MarionetteTestCase):
             let [resolve] = arguments;
 
             (async () => {
-                let UM = Cc["@mozilla.org/updates/update-manager;1"].getService(Ci.nsIUpdateManager);
+                let UM = Cc["@mozilla.org/updates/update-manager;1"].getService(Ci.nsIUpdateManager153);
                 await UM.internal.reload(true);
 
                 let { UpdateListener } = ChromeUtils.importESModule(

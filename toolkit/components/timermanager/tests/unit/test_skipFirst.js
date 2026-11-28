@@ -11,7 +11,7 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "gUpdateTimerManager",
   "@mozilla.org/updates/timer-manager;1",
-  Ci.nsIUpdateTimerManager
+  Ci.nsIUpdateTimerManager153
 );
 
 const PREF_APP_UPDATE_LASTUPDATETIME_FMT = "app.update.lastUpdateTime.%ID%";
@@ -22,7 +22,7 @@ add_task(async function () {
   const testInterval = 100000000; // Just needs to be longer than the test.
 
   Services.prefs.clearUserPref(testPref);
-  gUpdateTimerManager.registerTimer(
+  gUpdateTimerManager.registerTimer153(
     testId,
     {},
     testInterval,

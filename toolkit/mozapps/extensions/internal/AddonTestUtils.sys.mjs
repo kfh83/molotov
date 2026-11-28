@@ -1909,7 +1909,7 @@ export var AddonTestUtils = {
   getAMTelemetryEvents() {
     // This duplicates some logic from TelemetryTestUtils.
     let snapshots = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       /* clear = */ true
     );
     let events = (snapshots.parent ?? [])

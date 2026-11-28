@@ -25,7 +25,7 @@ const UPDATE_URL_V2 = "http://mochi.test:8888/tests/toolkit/components/url-class
 const UPDATE_URL_V4 = "http://mochi.test:8888/tests/toolkit/components/url-classifier/dummyV4";
 
 let listmanager = Cc["@mozilla.org/url-classifier/listmanager;1"].
-                    getService(Ci.nsIUrlListManager);
+                    getService(Ci.nsIUrlListManager153);
 
 let pushPrefs = (...p) => SpecialPowers.pushPrefEnv({set: p});
 

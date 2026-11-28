@@ -5,7 +5,8 @@
 #include "nsParentalControlsService.h"
 #include "nsIFile.h"
 
-NS_IMPL_ISUPPORTS(nsParentalControlsService, nsIParentalControlsService)
+NS_IMPL_ISUPPORTS(nsParentalControlsService, nsIParentalControlsService,
+                  nsIParentalControlsService153)
 
 nsParentalControlsService::nsParentalControlsService() : mEnabled(false) {
   (void)mEnabled;
@@ -32,6 +33,18 @@ nsParentalControlsService::GetLoggingEnabled(bool* aResult) {
 NS_IMETHODIMP
 nsParentalControlsService::Log(int16_t aEntryType, bool blocked,
                                nsIURI* aSource, nsIFile* aTarget) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsParentalControlsService::RequestURIOverride(
+    nsIURI* aTarget, nsIInterfaceRequestor* aWindowContext, bool* _retval) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsParentalControlsService::RequestURIOverrides(
+    nsIArray* aTargets, nsIInterfaceRequestor* aWindowContext, bool* _retval) {
   return NS_ERROR_NOT_AVAILABLE;
 }
 

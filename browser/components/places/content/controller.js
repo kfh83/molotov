@@ -421,7 +421,7 @@ PlacesController.prototype = {
             case Ci.nsINavHistoryQueryOptions.RESULTS_AS_DATE_QUERY:
               nodeData.query_day = true;
               break;
-            case Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT:
+            case Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT:
               nodeData.query_tag = true;
           }
         }
@@ -853,7 +853,7 @@ PlacesController.prototype = {
         node.parent &&
         PlacesUtils.nodeIsQuery(node.parent) &&
         PlacesUtils.asQuery(node.parent).queryOptions.resultType ==
-          Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT
+          Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT
       ) {
         // This is a tag container.
         // Untag all URIs tagged with this tag only if the tag container is

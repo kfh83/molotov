@@ -61,6 +61,7 @@ class AntiTrackingChannelClassifierUtils;
 // This is a proxy class that just creates a background thread and delegates
 // calls to the background thread.
 class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
+                                       public nsIUrlClassifierDBService153,
                                        public nsIURIClassifier,
                                        public nsIURIClassifier153,
                                        public nsIUrlClassifierInfo,
@@ -82,7 +83,13 @@ class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
   NS_INLINE_DECL_STATIC_IID(NS_URLCLASSIFIERDBSERVICE_CID)
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURLCLASSIFIERDBSERVICE
+  NS_DECL_NSIURLCLASSIFIERDBSERVICE153
+  NS_IMETHOD Lookup(nsIPrincipal52* principal, const nsACString& tables,
+                    nsIUrlClassifierCallback* c) override;
+  NS_IMETHOD SetLastUpdateTime(const nsACString& tableName,
+                               uint64_t lastUpdateTime) override;
+  NS_IMETHOD BeginUpdate(nsIUrlClassifierUpdateObserver* updater,
+                         const nsACString& tables) override;
   NS_DECL_NSIURICLASSIFIER
   NS_DECL_NSIURICLASSIFIER153
   NS_DECL_NSIURLCLASSIFIERINFO
@@ -98,7 +105,7 @@ class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
   // control over how lookup results are handled (e.g., coordinating multiple
   // lookups or processing results off the main thread).
   nsresult LookupURIWithoutProxy(const nsACString& aKey, FeatureHolder* aHolder,
-                                 nsIUrlClassifierLookupCallback* aCallback);
+                                 nsIUrlClassifierLookupCallback153* aCallback);
 
   static nsIThread153* BackgroundThread();
 
@@ -160,13 +167,14 @@ class nsUrlClassifierDBService final : public nsIUrlClassifierDBService,
   static nsIThread153* gDbBackgroundThread;
 };
 
-class nsUrlClassifierDBServiceWorker final : public nsIUrlClassifierDBService {
+class nsUrlClassifierDBServiceWorker final
+    : public nsIUrlClassifierDBService153 {
  public:
   nsUrlClassifierDBServiceWorker();
   nsUrlClassifierDBServiceWorker(nsUrlClassifierDBServiceWorker&) = delete;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURLCLASSIFIERDBSERVICE
+  NS_DECL_NSIURLCLASSIFIERDBSERVICE153
 
   nsresult Init(uint32_t aGethashNoise, nsCOMPtr<nsIFile> aCacheDir,
                 nsUrlClassifierDBService* aDBService);
@@ -174,7 +182,7 @@ class nsUrlClassifierDBServiceWorker final : public nsIUrlClassifierDBService {
   // Queue a lookup for the worker to perform, called in the main thread.
   nsresult QueueLookup(const nsACString& aLookupKey,
                        nsUrlClassifierDBService::FeatureHolder* aFeatureHolder,
-                       nsIUrlClassifierLookupCallback* aLallback);
+                       nsIUrlClassifierLookupCallback153* aLallback);
 
   // Handle any queued-up lookups.  We call this function during long-running
   // update operations to prevent lookups from blocking for too long.
@@ -230,7 +238,7 @@ class nsUrlClassifierDBServiceWorker final : public nsIUrlClassifierDBService {
   // Perform a classifier lookup for a given url.
   nsresult DoLookup(const nsACString& spec,
                     nsUrlClassifierDBService::FeatureHolder* aFeatureHolder,
-                    nsIUrlClassifierLookupCallback* c);
+                    nsIUrlClassifierLookupCallback153* c);
 
   nsresult AddNoise(const Prefix aPrefix, const nsCString tableName,
                     uint32_t aCount, LookupResultArray& results);
@@ -281,7 +289,7 @@ class nsUrlClassifierDBServiceWorker final : public nsIUrlClassifierDBService {
     mozilla::TimeStamp mStartTime;
     nsCString mKey;
     RefPtr<nsUrlClassifierDBService::FeatureHolder> mFeatureHolder;
-    nsCOMPtr<nsIUrlClassifierLookupCallback> mCallback;
+    nsCOMPtr<nsIUrlClassifierLookupCallback153> mCallback;
   };
 
   // list of pending lookups

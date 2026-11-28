@@ -7,10 +7,105 @@
 interface nsISimpleEnumerator;
 interface nsIFile;
 interface nsIToolkitProfile;
+interface nsIToolkitProfile153;
 interface nsIProfileLock;
 
-[scriptable, builtinclass, uuid(e3909911-5518-4bec-bbb1-37b54f36f162)]
+[scriptable, uuid(1947899b-f369-48fa-89da-f7c37bb1e6bc)]
 interface nsIToolkitProfileService : nsISupports
+{
+    attribute boolean startWithLastProfile;
+    attribute boolean startOffline;
+
+    readonly attribute nsISimpleEnumerator /*nsIToolkitProfile*/ profiles;
+
+    /**
+     * The currently selected profile (the one used or about to be used by the
+     * browser).
+     */
+    attribute nsIToolkitProfile selectedProfile;
+
+    /**
+     * The default profile (the one used or about to be used by the
+     * browser if no other profile is specified at runtime). This is the profile
+     * marked with Default=1 in profiles.ini and is usually the same as
+     * selectedProfile, except on Developer Edition.
+     *
+     * Developer Edition uses a profile named "dev-edition-default" as the
+     * default profile (which it creates if it doesn't exist), unless a special
+     * empty file named "ignore-dev-edition-profile" is present next to
+     * profiles.ini. In that case Developer Edition behaves the same as any
+     * other build of Firefox.
+     */
+    attribute nsIToolkitProfile defaultProfile;
+
+    /**
+     * Get a profile by name. This is mainly for use by the -P
+     * commandline flag.
+     *
+     * @param aName The profile name to find.
+     */
+    nsIToolkitProfile getProfileByName(in AUTF8String aName);
+
+    /**
+     * Lock an arbitrary path as a profile. If the path does not exist, it
+     * will be created and the defaults copied from the application directory.
+     */
+    nsIProfileLock lockProfilePath(in nsIFile aDirectory,
+                                   in nsIFile aTempDirectory);
+
+    /**
+     * Create a new profile.
+     *
+     * The profile temporary directory will be chosen based on where the
+     * profile directory is located.
+     * 
+     * @param aRootDir
+     *        The profile directory. May be null, in which case a suitable
+     *        default will be chosen based on the profile name.
+     * @param aName
+     *        The profile name.
+     */
+    nsIToolkitProfile createProfile(in nsIFile aRootDir,
+                                    in AUTF8String aName);
+
+    /**
+     * Create the default profile for an application.
+     *
+     * The profile will be typically in
+     * {Application Data}/.profilename/{salt}.default or
+     * {Application Data}/.appname/{salt}.default
+     * or if aVendorName is provided
+     * {Application Data}/.vendor/appname/{salt}.default
+     *
+     * @note Either aProfileName or aAppName must be non-empty
+     *
+     * @param  aProfileName
+     *         The name of the profile
+     * @param  aAppName
+     *         The name of the application
+     * @param  aVendorName
+     *         The name of the vendor
+     * @return The created profile.
+     */                                    
+    nsIToolkitProfile createDefaultProfileForApp(in AUTF8String aProfileName,
+                                                 in AUTF8String aAppName,
+                                                 in AUTF8String aVendorName);
+
+    /**
+     * Returns the number of profiles.
+     * @return 0, 1, or 2. More than 2 profiles will always return 2.
+     */
+    readonly attribute unsigned long profileCount;
+
+    /**
+     * Flush the profiles list file.
+     */
+    void flush();
+};
+
+/** The later (153) declaration of nsIToolkitProfileService. */
+[scriptable, builtinclass, uuid(f069366a-d2dc-491b-b8b2-31b353009b85)]
+interface nsIToolkitProfileService153 : nsISupports
 {
     /**
      * Tests whether the profile lists on disk have changed since they were
@@ -62,7 +157,7 @@ interface nsIToolkitProfileService : nsISupports
      * for determining where to store data. Use the `ProfD` directory service
      * key instead.
      */
-    [infallible] readonly attribute nsIToolkitProfile currentProfile;
+    [infallible] readonly attribute nsIToolkitProfile153 currentProfile;
 
     /**
      * The default profile for this build.
@@ -72,7 +167,7 @@ interface nsIToolkitProfileService : nsISupports
      * Attempting to change the default may throw an exception on builds that do
      * not support changing the default profile, such as developer edition.
      */
-    attribute nsIToolkitProfile defaultProfile;
+    attribute nsIToolkitProfile153 defaultProfile;
 
     /**
      * Selects or creates a profile to use based on the profiles database, any
@@ -95,7 +190,7 @@ interface nsIToolkitProfileService : nsISupports
                                  in boolean aIsResetting, in AUTF8String aUpdateChannel,
                                  in AUTF8String aLegacyInstallHash,
                                  out nsIFile aRootDir, out nsIFile aLocalDir,
-                                 out nsIToolkitProfile aProfile);
+                                 out nsIToolkitProfile153 aProfile);
 
     /**
      * Get a profile by name. This is mainly for use by the -P
@@ -103,7 +198,7 @@ interface nsIToolkitProfileService : nsISupports
      *
      * @param aName The profile name to find.
      */
-    nsIToolkitProfile getProfileByName(in AUTF8String aName);
+    nsIToolkitProfile153 getProfileByName(in AUTF8String aName);
 
     /**
      * Get a profile by directory. Finds a profile with the matching root directory
@@ -111,7 +206,7 @@ interface nsIToolkitProfileService : nsISupports
      * @param aRootDir The root directory to match against.
      * @param aLocalDir And optional local directory to also match against.
      */
-    nsIToolkitProfile getProfileByDir(in nsIFile aRootDir, [optional] in nsIFile aLocalDir);
+    nsIToolkitProfile153 getProfileByDir(in nsIFile aRootDir, [optional] in nsIFile aLocalDir);
 
     /**
      * Create a new profile.
@@ -130,7 +225,8 @@ interface nsIToolkitProfileService : nsISupports
      * @param aSource
      *        The source for the new profile, used in telemetry reporting.
      */
-    nsIToolkitProfile createProfile(in nsIFile aRootDir,
+    [binaryname(CreateProfile)]
+    nsIToolkitProfile153 createProfile153(in nsIFile aRootDir,
                                     in AUTF8String aName,
                                     in AUTF8String aSource);
 
@@ -150,7 +246,7 @@ interface nsIToolkitProfileService : nsISupports
      * @param aSource
      *        The source for the new profile, used in telemetry reporting.
      */
-    nsIToolkitProfile createUniqueProfile(in nsIFile aRootDir,
+    nsIToolkitProfile153 createUniqueProfile(in nsIFile aRootDir,
                                           in AUTF8String aNamePrefix,
                                           in AUTF8String aSource);
 

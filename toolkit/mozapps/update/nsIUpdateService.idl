@@ -4,6 +4,8 @@
 
 #include "nsISupports.idl"
 
+interface nsIDOMDocument;
+interface nsIDOMElement;
 interface nsIRequest;
 interface nsIRequestObserver;
 interface nsISimpleEnumerator;
@@ -19,6 +21,72 @@ webidl Document;
  */
 [scriptable, uuid(dc8fb8a9-3a53-4031-9469-2a5197ea30e7)]
 interface nsIUpdatePatch : nsISupports
+{
+  /**
+   * The type of this patch:
+   * "partial"      A binary difference between two application versions
+   * "complete"     A complete patch containing all of the replacement files
+   *                to update to the new version
+   */
+  attribute AString type;
+
+  /**
+   * The URL this patch was being downloaded from
+   */
+  attribute AString URL;
+
+  /**
+   * The final URL this patch was being downloaded from
+   */
+  attribute AString finalURL;
+
+  /**
+   * The hash function to use when determining this file's integrity
+   */
+  attribute AString hashFunction;
+
+  /**
+   * The value of the hash function named above that should be computed if
+   * this file is not corrupt.
+   */
+  attribute AString hashValue;
+
+  /**
+   * The size of this file, in bytes.
+   */
+  attribute unsigned long size;
+
+  /**
+   * The state of this patch
+   */
+  attribute AString state;
+
+  /**
+   * true if this patch is currently selected as the patch to be downloaded and
+   * installed for this update transaction, false if another patch from this
+   * update has been selected.
+   */
+  attribute boolean selected;
+
+  /**
+   * Serializes this patch object into a DOM Element
+   * @param   updates
+   *          The document to serialize into
+   * @returns The DOM Element created by the serialization process
+   */
+  nsIDOMElement serialize(in nsIDOMDocument updates);
+};
+
+/**
+ * An interface that describes an object representing a patch file that can
+ * be downloaded and applied to a version of this application so that it
+ * can be updated.
+ */
+/**
+ * nsIUpdatePatch as later versions declare it.
+ */
+[scriptable, uuid(f6226eb5-904a-4cd1-b19a-9a544dcf890b)]
+interface nsIUpdatePatch153 : nsISupports
 {
   /**
    * The type of this patch:
@@ -84,6 +152,191 @@ interface nsIUpdatePatch : nsISupports
  */
 [scriptable, uuid(e094c045-f4ff-41fd-92da-cd2effd2c7c9)]
 interface nsIUpdate : nsISupports
+{
+  /**
+   * The type of update:
+   *   "major"  A major new version of the Application
+   *   "minor"  A minor update to the Application (e.g. security update)
+   */
+  attribute AString type;
+
+  /**
+   * The name of the update, or "<Application Name> <Update Version>"
+   */
+  attribute AString name;
+
+  /**
+   * The string to display in the user interface for the version. If you want
+   * a real version number use appVersion.
+   */
+  attribute AString displayVersion;
+
+  /**
+   * The Application version of this update.
+   */
+  attribute AString appVersion;
+
+  /**
+   * The Application version prior to the application being updated.
+   */
+  attribute AString previousAppVersion;
+
+  /**
+   * The Build ID of this update. Used to determine a particular build, down
+   * to the hour, minute and second of its creation. This allows the system
+   * to differentiate between several nightly builds with the same |version|
+   * for example.
+   */
+  attribute AString buildID;
+
+  /**
+   * The URL to a page which offers details about the content of this
+   * update. Ideally, this page is not the release notes but some other page
+   * that summarizes the differences between this update and the previous,
+   * which also links to the release notes.
+   */
+  attribute AString detailsURL;
+
+  /**
+   * The URL to the Update Service that supplied this update.
+   */
+  attribute AString serviceURL;
+
+  /**
+   * The channel used to retrieve this update from the Update Service.
+   */
+  attribute AString channel;
+
+  /**
+   * Whether to show the update prompt which requires user confirmation when an
+   * update is found during a background update check. This overrides the
+   * default setting to download the update in the background.
+   */
+  attribute boolean showPrompt;
+
+  /**
+   * Whether to show the "No Thanks" button in the update prompt. This allows
+   * the user to never receive a notification for that specific update version
+   * again.
+   */
+  attribute boolean showNeverForVersion;
+
+  /**
+   * Whether the update is no longer supported on this system.
+   */
+  attribute boolean unsupported;
+  
+  /**
+   * Allows overriding the default amount of time in seconds before prompting the
+   * user to apply an update. If not specified, the value of
+   * app.update.promptWaitTime will be used.
+   */
+  attribute long long promptWaitTime;
+
+  /**
+   * Whether or not the update being downloaded is a complete replacement of
+   * the user's existing installation or a patch representing the difference
+   * between the new version and the previous version.
+   */
+  attribute boolean isCompleteUpdate;
+
+  /**
+   * Whether or not the update is a security update or not. If this is true,
+   * then we present more serious sounding user interface messages to the
+   * user.
+   */
+  attribute boolean isSecurityUpdate;
+
+  /**
+   * Whether or not the update being downloaded is an OS update. This is
+   * generally only possible in Gonk right now.
+   */
+  attribute boolean isOSUpdate;
+
+  /**
+   * When the update was installed.
+   */
+  attribute long long installDate;
+
+  /**
+   * A message associated with this update, if any.
+   */
+  attribute AString statusText;
+
+  /**
+   * The currently selected patch for this update.
+   */
+  readonly attribute nsIUpdatePatch selectedPatch;
+
+  /**
+   * The state of the selected patch:
+   *   "downloading"        The update is being downloaded.
+   *   "pending"            The update is ready to be applied.
+   *   "pending-service"    The update is ready to be applied with the service.
+   *   "pending-elevate"    The update is ready to be applied but requires elevation.
+   *   "applying"           The update is being applied.
+   *   "applied"            The update is ready to be switched to.
+   *   "applied-os"         The update is OS update and to be installed.
+   *   "applied-service"    The update is ready to be switched to with the service.
+   *   "succeeded"          The update was successfully applied.
+   *   "download-failed"    The update failed to be downloaded.
+   *   "failed"             The update failed to be applied.
+   */
+  attribute AString state;
+
+  /**
+   * A numeric error code that conveys additional information about the state
+   * of a failed update or failed certificate attribute check during an update
+   * check. If the update is not in the "failed" state or the certificate
+   * attribute check has not failed the value is zero.
+   *
+   * TODO: Define typical error codes (for now, see updater/errors.h and the
+   *       CERT_ATTR_CHECK_FAILED_* values in nsUpdateService.js)
+   */
+  attribute long errorCode;
+
+  /**
+   * Whether an elevation failure has been encountered for this update.
+   */
+  attribute boolean elevationFailure;
+
+  /**
+   * The number of patches supplied by this update.
+   */
+  readonly attribute unsigned long patchCount;
+
+  /**
+   * Retrieves a patch.
+   * @param   index
+   *          The index of the patch to retrieve.
+   * @returns The nsIUpdatePatch at the specified index.
+   */
+  nsIUpdatePatch getPatchAt(in unsigned long index);
+
+  /**
+   * Serializes this update object into a DOM Element
+   * @param   updates
+   *          The document to serialize into
+   * @returns The DOM Element created by the serialization process
+   */
+  nsIDOMElement serialize(in nsIDOMDocument updates);
+};
+
+/**
+ * An interface that describes an object representing an available update to
+ * the current application - this update may have several available patches
+ * from which one must be selected to download and install, for example we
+ * might select a binary difference patch first and attempt to apply that,
+ * then if the application process fails fall back to downloading a complete
+ * file-replace patch. This object also contains information about the update
+ * that the front end and other application services can use to learn more
+ * about what is going on.
+ */
+/**
+ * nsIUpdate as later versions declare it.
+ */
+[scriptable, uuid(8703bdfb-a6fb-43c2-981b-cb8fe1926add)]
+interface nsIUpdate153 : nsISupports
 {
   /**
    * The type of update:
@@ -176,7 +429,7 @@ interface nsIUpdate : nsISupports
   /**
    * The currently selected patch for this update.
    */
-  readonly attribute nsIUpdatePatch selectedPatch;
+  readonly attribute nsIUpdatePatch153 selectedPatch;
 
   /**
    * The state of the selected patch:
@@ -217,7 +470,7 @@ interface nsIUpdate : nsISupports
    *          The index of the patch to retrieve.
    * @returns The nsIUpdatePatch at the specified index.
    */
-  nsIUpdatePatch getPatchAt(in unsigned long index);
+  nsIUpdatePatch153 getPatchAt(in unsigned long index);
 
   /**
    * Serializes this update object into a DOM Element
@@ -226,6 +479,39 @@ interface nsIUpdate : nsISupports
    * @returns The DOM Element created by the serialization process
    */
   Element serialize(in Document updates);
+};
+
+/**
+ * An interface describing an object that listens to the progress of an update
+ * check operation. This object is notified as the check continues, finishes
+ * and if it has an error.
+ */
+[scriptable, uuid(4aa2b4bb-39ea-407b-98ff-89f19134d4c0)]
+interface nsIUpdateCheckListener : nsISupports
+{
+  /**
+   * The update check was completed.
+   * @param   request
+   *          The XMLHttpRequest handling the update check.
+   * @param   updates
+   *          An array of nsIUpdate objects listing available updates.
+   * @param   updateCount
+   *          The size of the |updates| array.
+   */
+  void onCheckComplete(in jsval request,
+                       [array, size_is(updateCount)] in nsIUpdate updates,
+                       in unsigned long updateCount);
+
+  /**
+   * An error occurred while loading the remote update service file.
+   * @param   request
+   *          The XMLHttpRequest handling the update check.
+   * @param   update
+   *          A nsIUpdate object that contains details about the
+   *          error in its |statusText| property.
+   */
+  void onError(in jsval request,
+               in nsIUpdate update);
 };
 
 /**
@@ -263,7 +549,7 @@ interface nsIUpdateCheckResult : nsISupports
    * `statusText` will be set to values that describe the error encountered when
    * checking for updates.
    */
-  readonly attribute Array<nsIUpdate> updates;
+  readonly attribute Array<nsIUpdate153> updates;
 };
 
 /**
@@ -307,13 +593,58 @@ interface nsIUpdateCheckerInternal : nsISupports
 };
 
 /**
+ * An interface describing an object that knows how to check for updates.
+ */
+[scriptable, uuid(877ace25-8bc5-452a-8586-9c1cf2871994)]
+interface nsIUpdateChecker : nsISupports
+{
+  /**
+   * Checks for available updates, notifying a listener of the results.
+   * @param   listener
+   *          An object implementing nsIUpdateCheckListener which is notified
+   *          of the results of an update check.
+   * @param   force
+   *          Forces the checker to check for updates, regardless of the
+   *          current value of the user's update settings. This is used by
+   *          any piece of UI that offers the user the imperative option to
+   *          check for updates now, regardless of their update settings.
+   *          force will not work if the system administrator has locked
+   *          the app.update.enabled preference.
+   */
+  void checkForUpdates(in nsIUpdateCheckListener listener, in boolean force);
+
+  /**
+   * Constants for the |stopChecking| function that tell the Checker how long
+   * to stop checking:
+   *
+   * CURRENT_CHECK:     Stops the current (active) check only
+   * CURRENT_SESSION:   Stops all checking for the current session
+   * ANY_CHECKS:        Stops all checking, any session from now on
+   *                    (disables update checking preferences)
+   */
+  const unsigned short CURRENT_CHECK    = 1;
+  const unsigned short CURRENT_SESSION  = 2;
+  const unsigned short ANY_CHECKS       = 3;
+
+  /**
+   * Ends any pending update check.
+   * @param   duration
+   *          A value representing the set of checks to stop doing.
+   */
+  void stopChecking(in unsigned short duration);
+};
+
+/**
  * An interface describing an object that knows how to check for updates. It can
  * perform multiple update checks simultaneously or consolidate multiple check
  * requests into a single web request, depending on whether the parameters
  * specified for update checking match.
  */
-[scriptable, uuid(877ace25-8bc5-452a-8586-9c1cf2871994)]
-interface nsIUpdateChecker : nsISupports
+/**
+ * nsIUpdateChecker as later versions declare it.
+ */
+[scriptable, uuid(02dd76f7-afcd-4dc5-9f84-7fe4e17ae2bd)]
+interface nsIUpdateChecker153 : nsISupports
 {
   /**
    * Enumerated constants. See the `checkType` parameter of `checkForUpdates`
@@ -346,7 +677,8 @@ interface nsIUpdateChecker : nsISupports
    * @returns An nsIUpdateCheck object that describes the update check and
    *          provides a Promise that resolves to the update check results.
    */
-  nsIUpdateCheck checkForUpdates(in long checkType);
+  [binaryname(CheckForUpdates)]
+  nsIUpdateCheck checkForUpdates153(in long checkType);
 
   /**
    * Gets the update URL.
@@ -846,9 +1178,31 @@ interface nsIApplicationUpdateService153 : nsISupports
 interface nsIUpdateProcessor : nsISupports
 {
   /**
+   * Processes the update which has been downloaded.
+   * This happens without restarting the application.
+   * On Windows, this can also be used for switching to an applied
+   * update request.
+   * @param update The update being applied, or null if this is a switch
+   *               to updated application request.  Must be non-null on GONK.
+   */
+  void processUpdate(in nsIUpdate update);
+};
+
+/**
+ * An interface describing a component which handles the job of processing
+ * an update after it's been downloaded.
+ */
+/**
+ * nsIUpdateProcessor as later versions declare it.
+ */
+[scriptable, uuid(9618f502-5b63-405f-80d5-80e8d7c4713b)]
+interface nsIUpdateProcessor153 : nsISupports
+{
+  /**
    * Stages an update while the application is running.
    */
-  void processUpdate();
+  [binaryname(ProcessUpdate)]
+  void processUpdate153();
 
   /**
    * The installer writes an installation-specific registry key if the
@@ -1022,14 +1376,14 @@ interface nsIUpdateManagerInternal : nsISupports
    * `nsIUpdateManager`, but these versions do not ensure the update system has
    * been initialized before being called.
    */
-  Array<nsIUpdate> getHistory();
-  void addUpdateToHistory(in nsIUpdate update);
+  Array<nsIUpdate153> getHistory();
+  void addUpdateToHistory(in nsIUpdate153 update);
   // Corresponds to `nsIUpdateManager.getReadyUpdate()`, but also provides
   // write access.
-  attribute nsIUpdate readyUpdate;
+  attribute nsIUpdate153 readyUpdate;
   // Corresponds to `nsIUpdateManager.getDownloadingUpdate()`, but also provides
   // write access.
-  attribute nsIUpdate downloadingUpdate;
+  attribute nsIUpdate153 downloadingUpdate;
   Promise refreshUpdateStatus();
 };
 
@@ -1039,6 +1393,56 @@ interface nsIUpdateManagerInternal : nsISupports
  */
 [scriptable, uuid(0f1098e9-a447-4af9-b030-6f8f35c85f89)]
 interface nsIUpdateManager : nsISupports
+{
+  /**
+   * Gets the update at the specified index
+   * @param   index
+   *          The index within the updates array
+   * @returns The nsIUpdate object at the specified index
+   */
+  nsIUpdate getUpdateAt(in long index);
+
+  /**
+   * Gets the total number of updates in the history list.
+   */
+  readonly attribute long updateCount;
+
+  /**
+   * The active (current) update. The active update is not in the history list.
+   */
+  attribute nsIUpdate activeUpdate;
+
+  /**
+   * Saves all updates to disk.
+   */
+  void saveUpdates();
+
+  /**
+   * Refresh the update status based on the information in update.status.
+   */
+  void refreshUpdateStatus();
+
+  /**
+   * The user agreed to proceed with an elevated update and we are now
+   * permitted to show an elevation prompt.
+   */
+  void elevationOptedIn();
+
+  /**
+   * Clean up and remove the active update without applying it.
+   */
+  void cleanupActiveUpdate();
+};
+
+/**
+ * An interface describing a global application service that maintains a list
+ * of updates previously performed as well as the current active update.
+ */
+/**
+ * nsIUpdateManager as later versions declare it.
+ */
+[scriptable, uuid(3250f8d5-c534-4b8e-9dff-ab10f351133a)]
+interface nsIUpdateManager153 : nsISupports
 {
   /**
    * @returns Promise<Array<nsIUpdate>>
@@ -1087,7 +1491,7 @@ interface nsIUpdateManager : nsISupports
    *        The update to add to the history.
    * @returns Promise<undefined>
    */
-  Promise addUpdateToHistory(in nsIUpdate update);
+  Promise addUpdateToHistory(in nsIUpdate153 update);
 
   /**
    * Saves all updates to disk.
@@ -1099,7 +1503,8 @@ interface nsIUpdateManager : nsISupports
    *
    * @returns A Promise that resolves after the update status is refreshed.
    */
-  Promise refreshUpdateStatus();
+  [binaryname(RefreshUpdateStatus)]
+  Promise refreshUpdateStatus153();
 
   /**
    * The user agreed to proceed with an elevated update and we are now
@@ -1107,7 +1512,8 @@ interface nsIUpdateManager : nsISupports
    *
    * @returns Promise<undefined>
    */
-  Promise elevationOptedIn();
+  [binaryname(ElevationOptedIn)]
+  Promise elevationOptedIn153();
 
   /**
    * These functions clean up and remove an active update without applying

@@ -126,7 +126,7 @@ add_task(async function test_bookmark_pages() {
           "Should have created the bookmark in the right folder."
         );
 
-        const tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(url));
+        const tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(url));
         Assert.deepEqual(
           tags,
           ["tag1", "tag2", "tag3"],
@@ -214,7 +214,7 @@ add_task(async function test_bookmark_pages_with_existing_tags() {
           "Should have created the bookmark in the right folder."
         );
 
-        const tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(url));
+        const tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(url));
         Assert.deepEqual(tags, expectedTags, "Found the expected tags");
       }
     }

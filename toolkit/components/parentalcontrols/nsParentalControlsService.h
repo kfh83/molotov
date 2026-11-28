@@ -14,7 +14,8 @@
 #  include <wpcevent.h>
 #endif
 
-class nsParentalControlsService : public nsIParentalControlsService {
+class nsParentalControlsService : public nsIParentalControlsService,
+                                  public nsIParentalControlsService153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIPARENTALCONTROLSSERVICE

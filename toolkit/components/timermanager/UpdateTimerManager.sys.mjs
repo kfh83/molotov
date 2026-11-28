@@ -331,10 +331,19 @@ TimerManager.prototype = {
     }
   },
 
+  registerTimer(id, callback, interval) {
+    this.registerTimer153(id, callback, interval, false);
+  },
+
   /**
    * See nsIUpdateTimerManager.idl
    */
-  registerTimer: function TM_registerTimer(id, callback, interval, skipFirst) {
+  registerTimer153: function TM_registerTimer(
+    id,
+    callback,
+    interval,
+    skipFirst
+  ) {
     let markerText = `timerID: ${id} interval: ${interval}s`;
     if (skipFirst) {
       markerText += " skipFirst";
@@ -407,5 +416,6 @@ TimerManager.prototype = {
     "nsIObserver",
     "nsITimerCallback",
     "nsIUpdateTimerManager",
+    "nsIUpdateTimerManager153",
   ]),
 };

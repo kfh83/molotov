@@ -2642,7 +2642,7 @@ tests.push({
       PlacesUtils.bookmarks.TYPE_SEPARATOR
     );
 
-    Assert.equal(PlacesUtils.tagging.getTagsForURI(this._uri1).length, 1);
+    Assert.equal(PlacesUtils.tagging.getTagsForURI153(this._uri1).length, 1);
     Assert.equal(
       (await PlacesUtils.keywords.fetch({ url: this._uri1.spec })).keyword,
       "testkeyword"

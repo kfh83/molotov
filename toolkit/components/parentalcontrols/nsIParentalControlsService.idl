@@ -48,7 +48,7 @@ interface nsIParentalControlsService : nsISupports
   /**
    * @returns true if the current user account parental controls
    * restrictions include the blocking of all file downloads.
-   */
+   */ 
   readonly attribute boolean blockFileDownloadsEnabled;
 
   /**
@@ -61,16 +61,29 @@ interface nsIParentalControlsService : nsISupports
    boolean isAllowed(in short aAction, [optional] in nsIURI aUri);
 
   /**
+   * Request that blocked URI(s) be allowed through parental
+   * control filters. Returns true if the URI was successfully
+   * overriden. Note, may block while native UI is shown.
+   *
+   * @param aTarget(s)          URI to be overridden. In the case of
+   *                            multiple URI, the first URI in the array
+   *                            should be the root URI of the site.
+   * @param window              Window that generates the event.
+   */
+  boolean requestURIOverride(in nsIURI aTarget, [optional] in nsIInterfaceRequestor aWindowContext);
+  boolean requestURIOverrides(in nsIArray aTargets, [optional] in nsIInterfaceRequestor aWindowContext);
+
+  /**
    * @returns true if the current user account has parental controls
    * logging enabled. If true, applications should log relevent events
    * using 'log'.
-   */
+   */ 
   readonly attribute boolean loggingEnabled;
 
   /**
    * Log entry types. Additional types can be defined and implemented
    * as needed. Other possible event types might include email events,
-   * media related events, and IM events.
+   * media related events, and IM events. 
    */
   const short ePCLog_URIVisit = 1;    /* Web content */
   const short ePCLog_FileDownload = 2;  /* File downloads */
@@ -86,5 +99,46 @@ interface nsIParentalControlsService : nsISupports
    * @param aTarget          The location the content was saved to if
    *                         no blocking occurred.
    */
+  void log(in short aEntryType, in boolean aFlag, in nsIURI aSource, [optional] in nsIFile aTarget);
+};
+
+/**
+ * nsIParentalControlsService as later versions declare it, without the URI
+ * override requests.
+ */
+[scriptable, uuid(4a1545c7-d951-4b40-9c7c-32ebf6312175)]
+interface nsIParentalControlsService153 : nsISupports
+{
+  const short DOWNLOAD = 1;
+  const short INSTALL_EXTENSION = 2;
+  const short INSTALL_APP = 3;
+  const short BROWSE = 4;
+  const short SHARE = 5;
+  const short BOOKMARK = 6;
+  const short ADD_CONTACT = 7;
+  const short SET_IMAGE = 8;
+  const short MODIFY_ACCOUNTS = 9;
+  const short REMOTE_DEBUGGING = 10;
+  const short IMPORT_SETTINGS = 11;
+  const short PRIVATE_BROWSING = 12;
+  const short DATA_CHOICES = 13;
+  const short CLEAR_HISTORY = 14;
+  const short MASTER_PASSWORD = 15;
+  const short GUEST_BROWSING = 16;
+  const short ADVANCED_SETTINGS = 17;
+  const short CAMERA_MICROPHONE = 18;
+  const short BLOCK_LIST = 19;
+  const short TELEMETRY = 20;
+  const short HEALTH_REPORT = 21;
+  const short DEFAULT_THEME = 22;
+
+  readonly attribute boolean parentalControlsEnabled;
+  readonly attribute boolean blockFileDownloadsEnabled;
+  boolean isAllowed(in short aAction, [optional] in nsIURI aUri);
+  readonly attribute boolean loggingEnabled;
+
+  const short ePCLog_URIVisit = 1;
+  const short ePCLog_FileDownload = 2;
+
   void log(in short aEntryType, in boolean aFlag, in nsIURI aSource, [optional] in nsIFile aTarget);
 };

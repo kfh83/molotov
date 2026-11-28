@@ -228,7 +228,7 @@ export var BackgroundUpdate = {
       let serviceRegKeyExists = false;
       try {
         serviceRegKeyExists = Cc["@mozilla.org/updates/update-processor;1"]
-          .createInstance(Ci.nsIUpdateProcessor)
+          .createInstance(Ci.nsIUpdateProcessor153)
           .getServiceRegKeyExists();
       } catch (ex) {
         lazy.log.error(

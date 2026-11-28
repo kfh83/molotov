@@ -191,7 +191,7 @@ function getProfileLocation() {
     // crashes on initialisation.
     const profd = Services.dirsvc.get("ProfD", Ci.nsIFile);
     const profservice = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-      Ci.nsIToolkitProfileService
+      Ci.nsIToolkitProfileService153
     );
     if (profservice.currentProfile) {
       return profservice.currentProfile.name;

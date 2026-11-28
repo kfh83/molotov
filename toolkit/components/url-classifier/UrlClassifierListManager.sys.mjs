@@ -170,6 +170,20 @@ class PROT_ListManager {
     }
   }
 
+  safeLookup(key, callback) {
+    try {
+      log("safeLookup: " + key);
+      this.dbService_.lookup(
+        key,
+        Object.keys(this.tablesData).join(","),
+        tables => callback.handleEvent(tables)
+      );
+    } catch (e) {
+      log("safeLookup masked failure for key " + key + ": " + e);
+      callback.handleEvent("");
+    }
+  }
+
   getGethashUrl(tableName) {
     if (this.tablesData[tableName] && this.tablesData[tableName].gethashUrl) {
       return this.tablesData[tableName].gethashUrl;
@@ -575,11 +589,11 @@ class PROT_ListManager {
       log("stateArray: " + stateArray);
 
       let urlUtils = Cc["@mozilla.org/url-classifier/utils;1"].getService(
-        Ci.nsIUrlClassifierUtils
+        Ci.nsIUrlClassifierUtils153
       );
 
       if (provider === "google4") {
-        streamerMap.requestPayload = urlUtils.makeUpdateRequestV4(
+        streamerMap.requestPayload = urlUtils.makeUpdateRequestV4153(
           tableArray,
           stateArray
         );
@@ -598,7 +612,7 @@ class PROT_ListManager {
         // Setting isPostRequest to true to use GET method for v5 requests.
         streamerMap.isPostRequest = true;
       } else if (provider === "test") {
-        streamerMap.requestPayload = urlUtils.makeUpdateRequestV4(
+        streamerMap.requestPayload = urlUtils.makeUpdateRequestV4153(
           tableArray,
           stateArray
         );
@@ -668,13 +682,13 @@ class PROT_ListManager {
         "\n"
     );
     let streamer = Cc["@mozilla.org/url-classifier/streamupdater;1"].getService(
-      Ci.nsIUrlClassifierStreamUpdater
+      Ci.nsIUrlClassifierStreamUpdater153
     );
 
     this.#requestBackoffs[updateUrl].noteRequest();
 
     if (
-      !streamer.downloadUpdates(
+      !streamer.downloadUpdates153(
         tableList,
         requestPayload,
         requestQueryParameters,
@@ -866,6 +880,7 @@ class PROT_ListManager {
   }
 
   QueryInterface = ChromeUtils.generateQI([
+    "nsIUrlListManager153",
     "nsIUrlListManager",
     "nsIObserver",
     "nsITimerCallback",

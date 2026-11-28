@@ -2524,8 +2524,8 @@ async function stageUpdate(
   try {
     // Stage the update.
     Cc["@mozilla.org/updates/update-processor;1"]
-      .createInstance(Ci.nsIUpdateProcessor)
-      .processUpdate();
+      .createInstance(Ci.nsIUpdateProcessor153)
+      .processUpdate153();
   } catch (e) {
     Assert.ok(
       false,
@@ -4586,7 +4586,7 @@ function checkFilesInDirRecursive(aDir, aCallback) {
  *          once the update check is complete.
  */
 async function waitForUpdateCheck(aSuccess, aExpectedValues = {}) {
-  let check = gUpdateChecker.checkForUpdates(gUpdateChecker.FOREGROUND_CHECK);
+  let check = gUpdateChecker.checkForUpdates153(gUpdateChecker.FOREGROUND_CHECK);
   let result = await check.result;
   Assert.ok(result.checksAllowed, "We should be able to check for updates");
   Assert.equal(
@@ -5909,7 +5909,7 @@ async function downloadUpdate({
     updateAvailablePromise = new Promise(resolve => {
       let observer = (subject, topic, status) => {
         Services.obs.removeObserver(observer, "update-available");
-        subject.QueryInterface(Ci.nsIUpdate);
+        subject.QueryInterface(Ci.nsIUpdate153);
         resolve({ update: subject, status });
       };
       Services.obs.addObserver(observer, "update-available");

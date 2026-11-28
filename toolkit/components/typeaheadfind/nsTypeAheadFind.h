@@ -31,6 +31,7 @@ class Selection;
 }  // namespace mozilla
 
 class nsTypeAheadFind : public nsITypeAheadFind,
+                        public nsITypeAheadFind153,
                         public nsIObserver,
                         public nsSupportsWeakReference,
                         public mozilla::GlobalTeardownObserver {
@@ -38,7 +39,19 @@ class nsTypeAheadFind : public nsITypeAheadFind,
   nsTypeAheadFind();
 
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
-  NS_DECL_NSITYPEAHEADFIND
+  NS_DECL_NSITYPEAHEADFIND153
+
+  NS_IMETHOD Init(nsIDocShell* aDocShell) override;
+  NS_IMETHOD Find(const nsAString& aSearchString, bool aLinksOnly,
+                  uint16_t* aResult) override;
+  NS_IMETHOD FindAgain(bool aFindBackwards, bool aLinksOnly,
+                       uint16_t* aResult) override;
+  NS_IMETHOD GetFoundRange(nsIDOMRange** aFoundRange) override;
+  NS_IMETHOD SetDocShell(nsIDocShell* aDocShell) override;
+  NS_IMETHOD IsRangeVisible(nsIDOMRange* aRange, bool aMustBeInViewPort,
+                            bool* aResult) override;
+  NS_IMETHOD GetFoundLink(nsIDOMElement** aFoundLink) override;
+  NS_IMETHOD GetFoundEditable(nsIDOMElement** aFoundEditable) override;
   NS_DECL_NSIOBSERVER
 
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsTypeAheadFind, nsITypeAheadFind)

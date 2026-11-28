@@ -171,7 +171,7 @@ addMessageListener("getTelemetryEvents", options => {
     options
   );
   let snapshots = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     options.clear
   );
   let events = options.process in snapshots ? snapshots[options.process] : [];

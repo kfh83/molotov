@@ -241,7 +241,7 @@ var server;
 const COMPLETE_LENGTH = 32;
 
 var completer = Cc["@mozilla.org/url-classifier/hashcompleter;1"].getService(
-  Ci.nsIUrlClassifierHashCompleter
+  Ci.nsIUrlClassifierHashCompleter153
 );
 
 var gethashUrl;
@@ -313,12 +313,10 @@ function runNextCompletion() {
   // Number of finished completions for this set.
   finishedCompletions = 0;
   for (let completion of completionSets[currentCompletionSet]) {
-    completer.complete(
-      completion.hash.substring(0, 4),
-      gethashUrl,
-      "test-phish-shavar", // Could be arbitrary v2 table name.
-      new callback(completion)
-    );
+    completer.complete153(completion.hash.substring(0, 4),
+    gethashUrl,
+    "test-phish-shavar", // Could be arbitrary v2 table name.
+    new callback(completion));
   }
 }
 

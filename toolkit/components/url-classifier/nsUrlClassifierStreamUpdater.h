@@ -20,6 +20,7 @@ class nsIURI;
 
 class nsUrlClassifierStreamUpdater final
     : public nsIUrlClassifierStreamUpdater,
+      public nsIUrlClassifierStreamUpdater153,
       public nsIUrlClassifierUpdateObserver,
       public nsIStreamListener153,
       public nsIStreamListener,
@@ -33,6 +34,7 @@ class nsUrlClassifierStreamUpdater final
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIURLCLASSIFIERSTREAMUPDATER
+  NS_DECL_NSIURLCLASSIFIERSTREAMUPDATER153
   NS_DECL_NSIURLCLASSIFIERUPDATEOBSERVER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIREQUESTOBSERVER153
@@ -98,7 +100,7 @@ class nsUrlClassifierStreamUpdater final
   nsCString mStreamTable;
 
   nsCOMPtr<nsIChannel> mChannel;
-  nsCOMPtr<nsIUrlClassifierDBService> mDBService;
+  nsCOMPtr<nsIUrlClassifierDBService153> mDBService;
 
   // In v2, a update response might contain redirection and this
   // timer is for fetching the redirected update.

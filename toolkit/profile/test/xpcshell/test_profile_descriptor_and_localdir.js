@@ -4,7 +4,7 @@
 "use strict";
 add_task(async () => {
   let svc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let nonRelativeRoot = gDataHome.parent.clone();

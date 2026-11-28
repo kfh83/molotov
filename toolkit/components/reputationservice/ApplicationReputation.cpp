@@ -840,7 +840,7 @@ nsresult PendingDBLookup::LookupSpecInternal(const nsACString& aSpec) {
   // Check local lists to see if the URI has already been whitelisted or
   // blacklisted.
   LOG(("Checking DB service for principal %s [this = %p]", mSpec.get(), this));
-  nsCOMPtr<nsIUrlClassifierDBService> dbService =
+  nsCOMPtr<nsIUrlClassifierDBService153> dbService =
       mozilla::components::UrlClassifierDB::Service(&rv);
   NS_ENSURE_SUCCESS(rv, rv);
 

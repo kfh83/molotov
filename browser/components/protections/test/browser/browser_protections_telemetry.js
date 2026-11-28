@@ -95,7 +95,7 @@ add_task(async function checkTelemetryLoadEvents() {
   Services.telemetry.clearEvents();
   await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return !events || !events.length;
@@ -108,7 +108,7 @@ add_task(async function checkTelemetryLoadEvents() {
 
   let loadEvents = await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     if (events && events.length) {
@@ -126,7 +126,7 @@ add_task(async function checkTelemetryLoadEvents() {
   await BrowserTestUtils.reloadTab(tab);
   loadEvents = await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     if (events && events.length) {
@@ -149,7 +149,7 @@ function waitForTelemetryEventCount(count) {
   info("waiting for telemetry event count of " + count);
   return TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       false
     ).content;
     if (!events) {
@@ -189,7 +189,7 @@ add_task(async function checkTelemetryClickEvents() {
   Services.telemetry.clearEvents();
   await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return !events || !events.length;
@@ -791,7 +791,7 @@ add_task(async function checkTelemetryLoadEventForEntrypoint() {
   Services.telemetry.clearEvents();
   await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return !events || !events.length;
@@ -805,7 +805,7 @@ add_task(async function checkTelemetryLoadEventForEntrypoint() {
 
   let loadEvents = await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     if (events && events.length) {
@@ -837,7 +837,7 @@ add_task(async function checkTelemetryLoadEventForEntrypoint() {
 
   loadEvents = await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     if (events && events.length) {
@@ -874,7 +874,7 @@ add_task(async function checkTelemetryClickEventsVPN() {
   Services.telemetry.clearEvents();
   await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return !events || !events.length;
@@ -1036,7 +1036,7 @@ add_task(async function checkTelemetryEventsVPNBanner() {
   Services.telemetry.clearEvents();
   await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return !events || !events.length;

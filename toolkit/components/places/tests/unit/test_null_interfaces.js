@@ -14,6 +14,7 @@ var testServices = [
     ["nsINavHistoryService"],
     [
       "queryStringToQuery",
+      "queryStringToQueries",
       "removePagesByTimeframe",
       "removePagesFromHost",
       "getObservers",

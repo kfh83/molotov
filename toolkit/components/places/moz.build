@@ -47,6 +47,7 @@ if CONFIG["MOZ_PLACES"]:
         "nsFaviconService.cpp",
         "nsNavBookmarks.cpp",
         "nsNavHistory.cpp",
+        "nsNavHistory52.cpp",
         "nsNavHistoryQuery.cpp",
         "nsNavHistoryResult.cpp",
         "PageIconProtocolHandler.cpp",

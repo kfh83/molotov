@@ -51,6 +51,7 @@
 #include "nsCOMPtr.h"
 #include "nsTHashMap.h"
 #include "nsHashKeys.h"
+#include "nsIClassInfoImpl.h"
 #include "nsIDirectoryEnumerator.h"
 #include "nsDirectoryServiceDefs.h"
 #include "nsIFileStreams.h"
@@ -110,13 +111,79 @@ void ClearIOReporting() {
   sTelemetryIOObserver = nullptr;
 }
 
-class TelemetryImpl final : public nsITelemetry,
+class TelemetryImpl final : public nsITelemetry52,
+                            public nsITelemetry,
                             public nsIMemoryReporter,
                             public nsIObserver {
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITELEMETRY
   NS_DECL_NSIMEMORYREPORTER
   NS_DECL_NSIOBSERVER
+
+  // The 52 members; the ones 153 kept share NS_DECL_NSITELEMETRY's methods.
+  NS_IMETHOD GetHistogramSnapshots(JSContext* cx,
+                                   JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD SnapshotSubsessionHistograms(
+      bool aClear, JSContext* cx, JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD GetWebrtcStats(JSContext* cx,
+                            JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD GetMaximalNumberOfConcurrentThreads(uint32_t* ret) override;
+  NS_IMETHOD GetChromeHangs(JSContext* cx,
+                            JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD GetThreadHangStats(JSContext* cx,
+                                JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD GetLateWrites(JSContext* cx,
+                           JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD RegisteredHistograms(uint32_t aDataset, uint32_t* aCount,
+                                  char*** aHistograms) override;
+  NS_IMETHOD GetKeyedHistogramSnapshots(
+      JSContext* cx, JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD RegisteredKeyedHistograms(uint32_t aDataset, uint32_t* aCount,
+                                       char*** aHistograms) override;
+  NS_IMETHOD RegisterAddonHistogram(const nsACString& aAddonId,
+                                    const nsACString& aName,
+                                    uint32_t aHistogramType, uint32_t aMin,
+                                    uint32_t aMax, uint32_t aBucketCount,
+                                    uint8_t aArgc) override;
+  NS_IMETHOD GetAddonHistogram(const nsACString& aAddonId,
+                               const nsACString& aName, JSContext* cx,
+                               JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD UnregisterAddonHistograms(const nsACString& aAddonId) override;
+  NS_IMETHOD SetHistogramRecordingEnabled(const nsACString& aId,
+                                          bool aEnabled) override;
+  NS_IMETHOD GetAddonHistogramSnapshots(
+      JSContext* cx, JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD ScalarAdd(const nsACString& aName, JS::Handle<JS::Value> aValue,
+                       JSContext* cx) override;
+  NS_IMETHOD ScalarSet(const nsACString& aName, JS::Handle<JS::Value> aValue,
+                       JSContext* cx) override;
+  NS_IMETHOD ScalarSetMaximum(const nsACString& aName,
+                              JS::Handle<JS::Value> aValue,
+                              JSContext* cx) override;
+  NS_IMETHOD SnapshotScalars(uint32_t aDataset, bool aClear, JSContext* cx,
+                             uint8_t aArgc,
+                             JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD KeyedScalarAdd(const nsACString& aName, const nsAString& aKey,
+                            JS::Handle<JS::Value> aValue,
+                            JSContext* cx) override;
+  NS_IMETHOD KeyedScalarSet(const nsACString& aName, const nsAString& aKey,
+                            JS::Handle<JS::Value> aValue,
+                            JSContext* cx) override;
+  NS_IMETHOD KeyedScalarSetMaximum(const nsACString& aName,
+                                   const nsAString& aKey,
+                                   JS::Handle<JS::Value> aValue,
+                                   JSContext* cx) override;
+  NS_IMETHOD SnapshotKeyedScalars(uint32_t aDataset, bool aClear,
+                                  JSContext* cx, uint8_t aArgc,
+                                  JS::MutableHandle<JS::Value> ret) override;
+  NS_IMETHOD RecordEvent(const nsACString& aCategory, const nsACString& aMethod,
+                         const nsACString& aObject,
+                         JS::Handle<JS::Value> aValue,
+                         JS::Handle<JS::Value> aExtra, JSContext* cx,
+                         uint8_t aArgc) override;
+  NS_IMETHOD SnapshotBuiltinEvents(uint32_t aDataset, bool aClear,
+                                   JSContext* cx, uint8_t aArgc,
+                                   JS::MutableHandle<JS::Value> ret) override;
 
  public:
   void InitMemoryReporter();
@@ -1114,7 +1181,271 @@ bool TelemetryImpl::CanRecordReleaseData() { return CanRecordBase(); }
 
 bool TelemetryImpl::CanRecordPrereleaseData() { return CanRecordExtended(); }
 
-NS_IMPL_ISUPPORTS(TelemetryImpl, nsITelemetry, nsIMemoryReporter, nsIObserver)
+// {aea477f2-b3a2-469c-aa29-0a82d132b829}, the CID in components.conf.
+#define NS_TELEMETRY_CID                             \
+  {0xaea477f2,                                       \
+   0xb3a2,                                           \
+   0x469c,                                           \
+   {0xaa, 0x29, 0x0a, 0x82, 0xd1, 0x32, 0xb8, 0x29}}
+
+NS_IMPL_ADDREF(TelemetryImpl)
+NS_IMPL_RELEASE(TelemetryImpl)
+NS_IMPL_CLASSINFO(TelemetryImpl, nullptr,
+                  nsIClassInfo::SINGLETON | nsIClassInfo::THREADSAFE,
+                  NS_TELEMETRY_CID)
+NS_INTERFACE_MAP_BEGIN(TelemetryImpl)
+  NS_INTERFACE_MAP_ENTRY(nsITelemetry52)
+  NS_INTERFACE_MAP_ENTRY(nsITelemetry)
+  NS_INTERFACE_MAP_ENTRY(nsIMemoryReporter)
+  NS_INTERFACE_MAP_ENTRY(nsIObserver)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITelemetry)
+  NS_IMPL_QUERY_CLASSINFO(TelemetryImpl)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(TelemetryImpl, nsITelemetry52, nsITelemetry)
+
+NS_IMETHODIMP
+TelemetryImpl::GetHistogramSnapshots(JSContext* cx,
+                                     JS::MutableHandle<JS::Value> ret) {
+  return TelemetryHistogram::CreateHistogramSnapshots52(cx, ret, false, false);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::SnapshotSubsessionHistograms(bool aClear, JSContext* cx,
+                                            JS::MutableHandle<JS::Value> ret) {
+  return TelemetryHistogram::CreateHistogramSnapshots52(cx, ret, false,
+                                                        aClear);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::GetKeyedHistogramSnapshots(JSContext* cx,
+                                          JS::MutableHandle<JS::Value> ret) {
+  return TelemetryHistogram::CreateHistogramSnapshots52(cx, ret, true, false);
+}
+
+// 153 no longer collects ICE candidate statistics: 52's empty report.
+NS_IMETHODIMP
+TelemetryImpl::GetWebrtcStats(JSContext* cx, JS::MutableHandle<JS::Value> ret) {
+  JS::Rooted<JSObject*> root(cx, JS_NewPlainObject(cx));
+  JS::Rooted<JSObject*> ice(cx, JS_NewPlainObject(cx));
+  JS::Rooted<JSObject*> webrtc(cx, JS_NewPlainObject(cx));
+  if (!root || !ice || !webrtc ||
+      !JS_DefineProperty(cx, root, "IceCandidatesStats", ice,
+                         JSPROP_ENUMERATE) ||
+      !JS_DefineProperty(cx, ice, "webrtc", webrtc, JSPROP_ENUMERATE)) {
+    return NS_ERROR_FAILURE;
+  }
+  ret.setObject(*root);
+  return NS_OK;
+}
+
+// 153's thread manager does not track the highest thread count.
+NS_IMETHODIMP
+TelemetryImpl::GetMaximalNumberOfConcurrentThreads(uint32_t* ret) {
+  *ret = 0;
+  return NS_OK;
+}
+
+// 153 records no chrome hangs: 52's report with no entries.
+NS_IMETHODIMP
+TelemetryImpl::GetChromeHangs(JSContext* cx, JS::MutableHandle<JS::Value> ret) {
+  JS::Rooted<JSObject*> report(cx, CreateJSStackObject(cx, CombinedStacks()));
+  if (!report) {
+    return NS_ERROR_FAILURE;
+  }
+  for (const char* name :
+       {"durations", "systemUptime", "firefoxUptime", "annotations"}) {
+    JS::Rooted<JSObject*> array(cx, JS::NewArrayObject(cx, 0));
+    if (!array ||
+        !JS_DefineProperty(cx, report, name, array, JSPROP_ENUMERATE)) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  ret.setObject(*report);
+  return NS_OK;
+}
+
+// 153's hang monitor reports through its own pings: no thread hang stats.
+NS_IMETHODIMP
+TelemetryImpl::GetThreadHangStats(JSContext* cx,
+                                  JS::MutableHandle<JS::Value> ret) {
+  JS::Rooted<JSObject*> array(cx, JS::NewArrayObject(cx, 0));
+  if (!array) {
+    return NS_ERROR_FAILURE;
+  }
+  ret.setObject(*array);
+  return NS_OK;
+}
+
+// 153 no longer records late writes: 52's report with no stacks.
+NS_IMETHODIMP
+TelemetryImpl::GetLateWrites(JSContext* cx, JS::MutableHandle<JS::Value> ret) {
+  JSObject* report = CreateJSStackObject(cx, CombinedStacks());
+  if (!report) {
+    return NS_ERROR_FAILURE;
+  }
+  ret.setObject(*report);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TelemetryImpl::RegisteredHistograms(uint32_t aDataset, uint32_t* aCount,
+                                    char*** aHistograms) {
+  return TelemetryHistogram::RegisteredHistograms52(aDataset, false, aCount,
+                                                    aHistograms);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::RegisteredKeyedHistograms(uint32_t aDataset, uint32_t* aCount,
+                                         char*** aHistograms) {
+  return TelemetryHistogram::RegisteredHistograms52(aDataset, true, aCount,
+                                                    aHistograms);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::RegisterAddonHistogram(const nsACString& aAddonId,
+                                      const nsACString& aName,
+                                      uint32_t aHistogramType, uint32_t aMin,
+                                      uint32_t aMax, uint32_t aBucketCount,
+                                      uint8_t aArgc) {
+  return TelemetryHistogram::RegisterAddonHistogram(
+      aAddonId, aName, aHistogramType, aMin, aMax, aBucketCount, aArgc);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::GetAddonHistogram(const nsACString& aAddonId,
+                                 const nsACString& aName, JSContext* cx,
+                                 JS::MutableHandle<JS::Value> ret) {
+  return TelemetryHistogram::GetAddonHistogram(aAddonId, aName, cx, ret);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::UnregisterAddonHistograms(const nsACString& aAddonId) {
+  return TelemetryHistogram::UnregisterAddonHistograms(aAddonId);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::SetHistogramRecordingEnabled(const nsACString& aId,
+                                            bool aEnabled) {
+  return TelemetryHistogram::SetHistogramRecordingEnabled52(aId, aEnabled);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::GetAddonHistogramSnapshots(JSContext* cx,
+                                          JS::MutableHandle<JS::Value> ret) {
+  return TelemetryHistogram::GetAddonHistogramSnapshots(cx, ret);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::ScalarAdd(const nsACString& aName, JS::Handle<JS::Value> aValue,
+                         JSContext* cx) {
+  return TelemetryScalar::Record52(Telemetry::ScalarActionType::eAdd, aName,
+                                   nullptr, aValue, cx);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::ScalarSet(const nsACString& aName, JS::Handle<JS::Value> aValue,
+                         JSContext* cx) {
+  return TelemetryScalar::Record52(Telemetry::ScalarActionType::eSet, aName,
+                                   nullptr, aValue, cx);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::ScalarSetMaximum(const nsACString& aName,
+                                JS::Handle<JS::Value> aValue, JSContext* cx) {
+  return TelemetryScalar::Record52(Telemetry::ScalarActionType::eSetMaximum,
+                                   aName, nullptr, aValue, cx);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::KeyedScalarAdd(const nsACString& aName, const nsAString& aKey,
+                              JS::Handle<JS::Value> aValue, JSContext* cx) {
+  return TelemetryScalar::Record52(Telemetry::ScalarActionType::eAdd, aName,
+                                   &aKey, aValue, cx);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::KeyedScalarSet(const nsACString& aName, const nsAString& aKey,
+                              JS::Handle<JS::Value> aValue, JSContext* cx) {
+  return TelemetryScalar::Record52(Telemetry::ScalarActionType::eSet, aName,
+                                   &aKey, aValue, cx);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::KeyedScalarSetMaximum(const nsACString& aName,
+                                     const nsAString& aKey,
+                                     JS::Handle<JS::Value> aValue,
+                                     JSContext* cx) {
+  return TelemetryScalar::Record52(Telemetry::ScalarActionType::eSetMaximum,
+                                   aName, &aKey, aValue, cx);
+}
+
+// 52's snapshots held the parent process only, without the process level.
+static nsresult ParentProcessSnapshot52(JSContext* cx,
+                                        JS::Handle<JS::Value> aSnapshot,
+                                        bool aArray,
+                                        JS::MutableHandle<JS::Value> aResult) {
+  JS::Rooted<JS::Value> parent(cx);
+  if (aSnapshot.isObject()) {
+    JS::Rooted<JSObject*> obj(cx, &aSnapshot.toObject());
+    if (!JS_GetProperty(cx, obj, "parent", &parent)) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  if (parent.isObject()) {
+    aResult.set(parent);
+    return NS_OK;
+  }
+  JSObject* empty = aArray ? JS::NewArrayObject(cx, 0) : JS_NewPlainObject(cx);
+  if (!empty) {
+    return NS_ERROR_FAILURE;
+  }
+  aResult.setObject(*empty);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TelemetryImpl::SnapshotScalars(uint32_t aDataset, bool aClear, JSContext* cx,
+                               uint8_t aArgc,
+                               JS::MutableHandle<JS::Value> ret) {
+  JS::Rooted<JS::Value> snapshot(cx);
+  nsresult rv = TelemetryScalar::CreateSnapshots(
+      aDataset, aArgc && aClear, cx, 1, &snapshot, false, "main"_ns);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return ParentProcessSnapshot52(cx, snapshot, false, ret);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::SnapshotKeyedScalars(uint32_t aDataset, bool aClear,
+                                    JSContext* cx, uint8_t aArgc,
+                                    JS::MutableHandle<JS::Value> ret) {
+  JS::Rooted<JS::Value> snapshot(cx);
+  nsresult rv = TelemetryScalar::CreateKeyedSnapshots(
+      aDataset, aArgc && aClear, cx, 1, &snapshot, false, "main"_ns);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return ParentProcessSnapshot52(cx, snapshot, false, ret);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::RecordEvent(const nsACString& aCategory,
+                           const nsACString& aMethod,
+                           const nsACString& aObject,
+                           JS::Handle<JS::Value> aValue,
+                           JS::Handle<JS::Value> aExtra, JSContext* cx,
+                           uint8_t aArgc) {
+  return TelemetryEvent::RecordEvent52(aCategory, aMethod, aObject, aValue,
+                                       aExtra, cx, aArgc);
+}
+
+NS_IMETHODIMP
+TelemetryImpl::SnapshotBuiltinEvents(uint32_t aDataset, bool aClear,
+                                     JSContext* cx, uint8_t aArgc,
+                                     JS::MutableHandle<JS::Value> ret) {
+  JS::Rooted<JS::Value> snapshot(cx);
+  nsresult rv = TelemetryEvent::CreateSnapshots(aDataset, aArgc && aClear, 0,
+                                                cx, 1, &snapshot);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return ParentProcessSnapshot52(cx, snapshot, true, ret);
+}
 
 NS_IMETHODIMP
 TelemetryImpl::GetFileIOReports(JSContext* cx,

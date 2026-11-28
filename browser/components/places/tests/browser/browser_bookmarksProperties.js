@@ -66,7 +66,7 @@ gTests.push({
 
     // Add a tag to this bookmark.
     PlacesUtils.tagging.tagURI(Services.io.newURI(TEST_URL), ["testTag"]);
-    var tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL));
+    var tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL));
     Assert.equal(tags[0], "testTag", "Correctly added a tag");
   },
 
@@ -165,7 +165,7 @@ gTests.push({
 
   async cleanup() {
     // Check tags have not changed.
-    var tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL));
+    var tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL));
     Assert.equal(tags[0], "testTag", "Tag on node has not changed");
 
     // Cleanup.
@@ -195,7 +195,7 @@ gTests.push({
 
     // Add a tag to this bookmark.
     PlacesUtils.tagging.tagURI(Services.io.newURI(TEST_URL), ["testTag"]);
-    var tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL));
+    var tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL));
     Assert.equal(tags[0], "testTag", "Correctly added a tag");
   },
 
@@ -292,7 +292,7 @@ gTests.push({
 
   async cleanup() {
     // Check tags have not changed.
-    var tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL));
+    var tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL));
     Assert.equal(tags[0], "testTag", "Tag on node has not changed");
 
     // Cleanup.

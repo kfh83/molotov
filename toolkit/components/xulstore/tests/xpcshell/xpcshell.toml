@@ -4,3 +4,5 @@ skip-if = [
 ]
 
 ["test_XULStore.js"]
+
+["test_nsIXULStore_52.js"]

@@ -38,7 +38,7 @@ async function test_update_pin(pinString, pinIsValid = true) {
   );
 
   let checker = Cc["@mozilla.org/updates/update-checker;1"].getService(
-    Ci.nsIUpdateChecker
+    Ci.nsIUpdateChecker153
   );
   let updateURL = await checker.getUpdateURL(checker.BACKGROUND_CHECK);
 

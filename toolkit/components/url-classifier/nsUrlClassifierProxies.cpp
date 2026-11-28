@@ -19,7 +19,8 @@ static nsresult DispatchToWorkerThread(nsIRunnable* r) {
   return t->Dispatch(r, NS_DISPATCH_NORMAL);
 }
 
-NS_IMPL_ISUPPORTS(UrlClassifierDBServiceWorkerProxy, nsIUrlClassifierDBService)
+NS_IMPL_ISUPPORTS(UrlClassifierDBServiceWorkerProxy,
+                  nsIUrlClassifierDBService153)
 
 NS_IMETHODIMP
 UrlClassifierDBServiceWorkerProxy::Lookup(nsIPrincipal* aPrincipal,
@@ -226,7 +227,14 @@ UrlClassifierDBServiceWorkerProxy::GetCacheInfoCallbackRunnable::Run() {
 }
 
 NS_IMPL_ISUPPORTS(UrlClassifierLookupCallbackProxy,
+                  nsIUrlClassifierLookupCallback153,
                   nsIUrlClassifierLookupCallback)
+
+NS_IMETHODIMP
+UrlClassifierLookupCallbackProxy::LookupComplete(
+    nsTArray<mozilla::safebrowsing::LookupResult>* aResults) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
 
 NS_IMETHODIMP
 UrlClassifierLookupCallbackProxy::LookupComplete(

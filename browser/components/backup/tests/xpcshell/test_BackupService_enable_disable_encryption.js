@@ -81,7 +81,7 @@ add_setup(async () => {
   xreDirProvider.setUserDataDirectory(gDataHomeLocal, true);
 
   let profileSvc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let createdProfile = {};

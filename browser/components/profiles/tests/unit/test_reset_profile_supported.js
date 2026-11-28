@@ -9,7 +9,7 @@ let { ResetProfile } = ChromeUtils.importESModule(
 
 add_task(async function test_resetSupportForProfiles() {
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
   let currentToolkitProfile = profileService.currentProfile;
 

@@ -16,7 +16,7 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "ProfileService",
   "@mozilla.org/toolkit/profile-service;1",
-  Ci.nsIToolkitProfileService
+  Ci.nsIToolkitProfileService153
 );
 
 async function flush() {

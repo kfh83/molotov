@@ -210,6 +210,10 @@ prefs = ["security.storage.encryption.sqlite.enabled=false"]
 
 ["test_nsIFaviconService_52.js"]
 
+["test_nsINavBookmarksService_52.js"]
+
+["test_nsINavHistoryService_52.js"]
+
 ["test_nsINavHistoryViewer.js"]
 
 ["test_null_interfaces.js"]

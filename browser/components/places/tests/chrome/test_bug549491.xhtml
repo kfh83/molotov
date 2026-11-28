@@ -65,7 +65,7 @@
         tree.place = queryURI;
 
         let rootNode = tree.result.root;
-        let obs = tree.view.QueryInterface(Ci.nsINavHistoryResultObserver);
+        let obs = tree.view.QueryInterface(Ci.nsINavHistoryResultObserver153);
         obs.nodeHistoryDetailsChanged(rootNode, rootNode.time, rootNode.accessCount);
         obs.nodeTitleChanged(rootNode, rootNode.title);
         ok(true, "No exceptions thrown");

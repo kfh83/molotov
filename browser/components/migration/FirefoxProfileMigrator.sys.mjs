@@ -59,7 +59,7 @@ export class FirefoxProfileMigrator extends MigratorBase {
     let allProfiles = new Map();
     let profileService = Cc[
       "@mozilla.org/toolkit/profile-service;1"
-    ].getService(Ci.nsIToolkitProfileService);
+    ].getService(Ci.nsIToolkitProfileService153);
     for (let profile of profileService.profiles) {
       let rootDir = profile.rootDir;
       let path = rootDir.path;

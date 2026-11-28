@@ -84,9 +84,9 @@ export var Bookmarks = Object.freeze({
    * Sync status constants, stored for each item.
    */
   SYNC_STATUS: {
-    UNKNOWN: Ci.nsINavBookmarksService.SYNC_STATUS_UNKNOWN,
-    NEW: Ci.nsINavBookmarksService.SYNC_STATUS_NEW,
-    NORMAL: Ci.nsINavBookmarksService.SYNC_STATUS_NORMAL,
+    UNKNOWN: Ci.nsINavBookmarksService153.SYNC_STATUS_UNKNOWN,
+    NEW: Ci.nsINavBookmarksService153.SYNC_STATUS_NEW,
+    NORMAL: Ci.nsINavBookmarksService153.SYNC_STATUS_NORMAL,
   },
 
   /**
@@ -110,9 +110,9 @@ export var Bookmarks = Object.freeze({
     SYNC: Ci.nsINavBookmarksService.SOURCE_SYNC,
     IMPORT: Ci.nsINavBookmarksService.SOURCE_IMPORT,
     SYNC_REPARENT_REMOVED_FOLDER_CHILDREN:
-      Ci.nsINavBookmarksService.SOURCE_SYNC_REPARENT_REMOVED_FOLDER_CHILDREN,
-    RESTORE: Ci.nsINavBookmarksService.SOURCE_RESTORE,
-    RESTORE_ON_STARTUP: Ci.nsINavBookmarksService.SOURCE_RESTORE_ON_STARTUP,
+      Ci.nsINavBookmarksService153.SOURCE_SYNC_REPARENT_REMOVED_FOLDER_CHILDREN,
+    RESTORE: Ci.nsINavBookmarksService153.SOURCE_RESTORE,
+    RESTORE_ON_STARTUP: Ci.nsINavBookmarksService153.SOURCE_RESTORE_ON_STARTUP,
   },
 
   /**

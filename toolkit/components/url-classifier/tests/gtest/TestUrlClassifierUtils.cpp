@@ -265,7 +265,7 @@ TEST(UrlClassifierUtils, MakeUpdateRequestV5)
   listNames.AppendElement("goog-unwanted-proto");
   states.AppendElement(nsDependentCString(kTestState));
 
-  nsCOMPtr<nsIUrlClassifierUtils> utils =
+  nsCOMPtr<nsIUrlClassifierUtils153> utils =
       do_GetService("@mozilla.org/url-classifier/utils;1");
 
   nsCString request;
@@ -305,7 +305,7 @@ TEST(UrlClassifierUtils, makeFindFullHashRequestV5)
   EXPECT_EQ(rv, NS_OK);
   hashPrefixes.AppendElement(hashPrefixesEncoded);
 
-  nsCOMPtr<nsIUrlClassifierUtils> utils =
+  nsCOMPtr<nsIUrlClassifierUtils153> utils =
       do_GetService("@mozilla.org/url-classifier/utils;1");
 
   nsCString request;

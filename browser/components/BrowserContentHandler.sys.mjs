@@ -53,7 +53,7 @@ function canOpenAsSmartWindow(forcePrivate = false) {
 }
 
 XPCOMUtils.defineLazyServiceGetters(lazy, {
-  UpdateManager: ["@mozilla.org/updates/update-manager;1", Ci.nsIUpdateManager],
+  UpdateManager: ["@mozilla.org/updates/update-manager;1", Ci.nsIUpdateManager153],
   WinTaskbar: ["@mozilla.org/windows-taskbar;1", Ci.nsIWinTaskbar153],
   WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils153],
 });

@@ -72,7 +72,7 @@
         }
 
         this._fastFind = Cc["@mozilla.org/typeaheadfind;1"].createInstance(
-          Ci.nsITypeAheadFind
+          Ci.nsITypeAheadFind153
         );
         this._fastFind.init(this.docShell);
       }

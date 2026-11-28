@@ -19,7 +19,7 @@ function init() {
   gParams = window.arguments[0].QueryInterface(Ci.nsIDialogParamBlock);
   let hasSync =
     AppConstants.MOZ_SERVICES_SYNC &&
-    gParams.GetInt(0) & Ci.nsIToolkitProfileService.hasSync;
+    gParams.GetInt(0) & Ci.nsIToolkitProfileService153.hasSync;
 
   document.getElementById("sync").hidden = !hasSync;
   document.getElementById("nosync").hidden = hasSync;
@@ -30,11 +30,11 @@ function init() {
 }
 
 function quit() {
-  gParams.SetInt(1, Ci.nsIToolkitProfileService.quit);
+  gParams.SetInt(1, Ci.nsIToolkitProfileService153.quit);
 }
 
 function createProfile() {
-  gParams.SetInt(1, Ci.nsIToolkitProfileService.createNewProfile);
+  gParams.SetInt(1, Ci.nsIToolkitProfileService153.createNewProfile);
   window.close();
 }
 

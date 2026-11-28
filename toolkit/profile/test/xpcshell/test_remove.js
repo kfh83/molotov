@@ -56,15 +56,15 @@ add_task(async () => {
   let profiles = [];
   compareLists(service, profiles);
 
-  profiles.push(service.createProfile(null, "profile1", "tests"));
-  profiles.push(service.createProfile(null, "profile2", "tests"));
-  profiles.push(service.createProfile(null, "profile3", "tests"));
-  profiles.push(service.createProfile(null, "profile4", "tests"));
-  profiles.push(service.createProfile(null, "profile5", "tests"));
-  profiles.push(service.createProfile(null, "profile6", "tests"));
-  profiles.push(service.createProfile(null, "profile7", "tests"));
-  profiles.push(service.createProfile(null, "profile8", "tests"));
-  profiles.push(service.createProfile(null, "profile9", "tests"));
+  profiles.push(service.createProfile153(null, "profile1", "tests"));
+  profiles.push(service.createProfile153(null, "profile2", "tests"));
+  profiles.push(service.createProfile153(null, "profile3", "tests"));
+  profiles.push(service.createProfile153(null, "profile4", "tests"));
+  profiles.push(service.createProfile153(null, "profile5", "tests"));
+  profiles.push(service.createProfile153(null, "profile6", "tests"));
+  profiles.push(service.createProfile153(null, "profile7", "tests"));
+  profiles.push(service.createProfile153(null, "profile8", "tests"));
+  profiles.push(service.createProfile153(null, "profile9", "tests"));
   compareLists(service, profiles);
 
   // Test removing the first profile.

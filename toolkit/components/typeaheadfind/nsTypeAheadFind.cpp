@@ -39,6 +39,8 @@
 #include "mozilla/StaticPrefs_accessibility.h"
 #include "nsLayoutUtils.h"
 #include "nsRange.h"
+#include "nsIDOMElement.h"
+#include "nsIDOMRange.h"
 
 #include "nsTypeAheadFind.h"
 
@@ -47,6 +49,7 @@ using namespace mozilla::dom;
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsTypeAheadFind)
   NS_INTERFACE_MAP_ENTRY(nsITypeAheadFind)
+  NS_INTERFACE_MAP_ENTRY(nsITypeAheadFind153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITypeAheadFind)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
@@ -178,6 +181,20 @@ nsTypeAheadFind::SetDocShell(nsIDocShell153* aDocShell) {
   return NS_OK;
 }
 
+NS_IMETHODIMP
+nsTypeAheadFind::Init(nsIDocShell* aDocShell) {
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aDocShell);
+  NS_ENSURE_ARG(docShell);
+  return Init(docShell);
+}
+
+NS_IMETHODIMP
+nsTypeAheadFind::SetDocShell(nsIDocShell* aDocShell) {
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aDocShell);
+  NS_ENSURE_ARG(docShell);
+  return SetDocShell(docShell);
+}
+
 void nsTypeAheadFind::ReleaseStrongMemberVariables() {
   mStartFindRange = nullptr;
   mStartPointRange = nullptr;
@@ -256,7 +273,7 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
                                     bool aIsFirstVisiblePreferred,
                                     bool aDontIterateFrames,
                                     uint16_t* aResult) {
-  *aResult = FIND_NOTFOUND;
+  *aResult = nsITypeAheadFind153::FIND_NOTFOUND;
   ReleaseFoundResultsAndDisconnect();
   RefPtr<Document> startingDocument = GetDocument();
   NS_ENSURE_TRUE(startingDocument, NS_ERROR_FAILURE);
@@ -548,7 +565,8 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
               }));
 
       SetCurrentWindow(window);
-      *aResult = hasWrapped ? FIND_WRAPPED : FIND_FOUND;
+      *aResult = hasWrapped ? nsITypeAheadFind153::FIND_WRAPPED
+                            : nsITypeAheadFind153::FIND_FOUND;
       return NS_OK;
     }
 
@@ -627,6 +645,26 @@ nsTypeAheadFind::GetFoundEditable(Element** aFoundEditable) {
   *aFoundEditable = mFoundEditable;
   NS_IF_ADDREF(*aFoundEditable);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTypeAheadFind::GetFoundLink(nsIDOMElement** aFoundLink) {
+  NS_ENSURE_ARG_POINTER(aFoundLink);
+  *aFoundLink = nullptr;
+  if (!mFoundLink) {
+    return NS_OK;
+  }
+  return CallQueryInterface(mFoundLink.get(), aFoundLink);
+}
+
+NS_IMETHODIMP
+nsTypeAheadFind::GetFoundEditable(nsIDOMElement** aFoundEditable) {
+  NS_ENSURE_ARG_POINTER(aFoundEditable);
+  *aFoundEditable = nullptr;
+  if (!mFoundEditable) {
+    return NS_OK;
+  }
+  return CallQueryInterface(mFoundEditable.get(), aFoundEditable);
 }
 
 NS_IMETHODIMP
@@ -811,10 +849,10 @@ void nsTypeAheadFind::RangeStartsInsideLink(nsRange* aRange,
 MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsTypeAheadFind::Find(
     const nsAString& aSearchString, bool aLinksOnly, uint32_t aMode,
     bool aDontIterateFrames, uint16_t* aResult) {
-  if (aMode == nsITypeAheadFind::FIND_PREVIOUS ||
-      aMode == nsITypeAheadFind::FIND_NEXT) {
+  if (aMode == nsITypeAheadFind153::FIND_PREVIOUS ||
+      aMode == nsITypeAheadFind153::FIND_NEXT) {
     if (mTypeAheadBuffer.IsEmpty()) {
-      *aResult = FIND_NOTFOUND;
+      *aResult = nsITypeAheadFind153::FIND_NOTFOUND;
     } else {
       FindItNow(aMode, aLinksOnly, false, aDontIterateFrames, aResult);
     }
@@ -825,14 +863,30 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsTypeAheadFind::Find(
   // Find again ignores error return values, so do so here as well.
   nsresult rv = FindInternal(aMode, aSearchString, aLinksOnly,
                              aDontIterateFrames, aResult);
-  return (aMode == nsITypeAheadFind::FIND_INITIAL) ? rv : NS_OK;
+  return (aMode == nsITypeAheadFind153::FIND_INITIAL) ? rv : NS_OK;
+}
+
+NS_IMETHODIMP
+nsTypeAheadFind::Find(const nsAString& aSearchString, bool aLinksOnly,
+                      uint16_t* aResult) {
+  return Find(aSearchString, aLinksOnly, nsITypeAheadFind153::FIND_INITIAL,
+              false, aResult);
+}
+
+NS_IMETHODIMP
+nsTypeAheadFind::FindAgain(bool aFindBackwards, bool aLinksOnly,
+                           uint16_t* aResult) {
+  return Find(mTypeAheadBuffer, aLinksOnly,
+              aFindBackwards ? nsITypeAheadFind153::FIND_PREVIOUS
+                             : nsITypeAheadFind153::FIND_NEXT,
+              false, aResult);
 }
 
 nsresult nsTypeAheadFind::FindInternal(uint32_t aMode,
                                        const nsAString& aSearchString,
                                        bool aLinksOnly, bool aDontIterateFrames,
                                        uint16_t* aResult) {
-  *aResult = FIND_NOTFOUND;
+  *aResult = nsITypeAheadFind153::FIND_NOTFOUND;
 
   RefPtr<Document> doc = GetDocument();
   NS_ENSURE_TRUE(doc, NS_ERROR_FAILURE);
@@ -864,12 +918,12 @@ nsresult nsTypeAheadFind::FindInternal(uint32_t aMode,
     mStartFindRange = nullptr;
     mSelectionController = nullptr;
 
-    *aResult = FIND_FOUND;
+    *aResult = nsITypeAheadFind153::FIND_FOUND;
     return NS_OK;
   }
 
   bool atEnd = false;
-  bool isInitial = aMode == nsITypeAheadFind::FIND_INITIAL;
+  bool isInitial = aMode == nsITypeAheadFind153::FIND_INITIAL;
   if (isInitial) {
     if (mTypeAheadBuffer.Length()) {
       const nsAString& oldStr =
@@ -1005,6 +1059,36 @@ nsTypeAheadFind::IsRangeVisible(nsRange* aRange, bool aMustBeInViewPort,
                                 bool* aResult) {
   *aResult = IsRangeVisible(aRange, aMustBeInViewPort, false, nullptr);
   return NS_OK;
+}
+
+static nsRange* RangeFrom52(nsIDOMRange* aRange) {
+  if (!aRange) {
+    return nullptr;
+  }
+  AbstractRange* abstractRange =
+      static_cast<AbstractRange*>(static_cast<nsISupports*>(aRange));
+  return abstractRange->AsDynamicRange();
+}
+
+NS_IMETHODIMP
+nsTypeAheadFind::GetFoundRange(nsIDOMRange** aFoundRange) {
+  NS_ENSURE_ARG_POINTER(aFoundRange);
+  *aFoundRange = nullptr;
+  RefPtr<nsRange> range;
+  nsresult rv = GetFoundRange(getter_AddRefs(range));
+  if (NS_FAILED(rv) || !range) {
+    return rv;
+  }
+  return range->QueryInterface(NS_GET_IID(nsIDOMRange),
+                               reinterpret_cast<void**>(aFoundRange));
+}
+
+NS_IMETHODIMP
+nsTypeAheadFind::IsRangeVisible(nsIDOMRange* aRange, bool aMustBeInViewPort,
+                                bool* aResult) {
+  nsRange* range = RangeFrom52(aRange);
+  NS_ENSURE_ARG(range);
+  return IsRangeVisible(range, aMustBeInViewPort, aResult);
 }
 
 bool nsTypeAheadFind::IsRangeVisible(nsRange* aRange, bool aMustBeInViewPort,

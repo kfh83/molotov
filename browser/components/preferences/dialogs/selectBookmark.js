@@ -41,7 +41,7 @@ var SelectBookmarkDialog = {
   init: function SBD_init() {
     let bookmarks = document.getElementById("bookmarks");
     bookmarks.place =
-      "place:type=" + Ci.nsINavHistoryQueryOptions.RESULTS_AS_ROOTS_QUERY;
+      "place:type=" + Ci.nsINavHistoryQueryOptions153.RESULTS_AS_ROOTS_QUERY;
     bookmarks.addEventListener("dblclick", () => this.onItemDblClick());
     bookmarks.addEventListener("select", () => this.selectionChanged());
 

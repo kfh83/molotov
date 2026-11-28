@@ -358,7 +358,7 @@ async function checkItem(aExpected, aNode) {
       case "tags": {
         let uri = Services.io.newURI(aNode.uri);
         Assert.deepEqual(
-          PlacesUtils.tagging.getTagsForURI(uri),
+          PlacesUtils.tagging.getTagsForURI153(uri),
           aExpected.tags,
           "should have the expected tags"
         );

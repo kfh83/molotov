@@ -18,7 +18,7 @@ export async function runBackgroundTask(commandLine) {
   console.log(`runBackgroundTask: automaticrestart ${pid}: '${s}'`);
   let updateProcessor = Cc[
     "@mozilla.org/updates/update-processor;1"
-  ].createInstance(Ci.nsIUpdateProcessor);
+  ].createInstance(Ci.nsIUpdateProcessor153);
   // When this background task is first called by test_backgroundtask_automaticrestart.js,
   // it will enter the else-if "no-wait" block and launch a new background task. That
   // task then re-enters this code in the if "restart-pid" block, and writes to the file.

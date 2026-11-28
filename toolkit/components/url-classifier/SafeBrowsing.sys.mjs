@@ -372,7 +372,7 @@ export var SafeBrowsing = {
   registerTableWithURLs(listname) {
     let listManager = Cc[
       "@mozilla.org/url-classifier/listmanager;1"
-    ].getService(Ci.nsIUrlListManager);
+    ].getService(Ci.nsIUrlListManager153);
 
     let providerName = this.listToProvider[listname];
     let provider = this.providers[providerName];
@@ -407,7 +407,7 @@ export var SafeBrowsing = {
   unregisterTables(obsoleteLists) {
     let listManager = Cc[
       "@mozilla.org/url-classifier/listmanager;1"
-    ].getService(Ci.nsIUrlListManager);
+    ].getService(Ci.nsIUrlListManager153);
 
     obsoleteLists.forEach(list => {
       list.forEach(table => {
@@ -675,7 +675,7 @@ export var SafeBrowsing = {
 
     let listManager = Cc[
       "@mozilla.org/url-classifier/listmanager;1"
-    ].getService(Ci.nsIUrlListManager);
+    ].getService(Ci.nsIUrlListManager153);
 
     listManager.disableAllUpdates();
 

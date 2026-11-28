@@ -36,13 +36,13 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "UM",
   "@mozilla.org/updates/update-manager;1",
-  Ci.nsIUpdateManager
+  Ci.nsIUpdateManager153
 );
 XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "CheckSvc",
   "@mozilla.org/updates/update-checker;1",
-  Ci.nsIUpdateChecker
+  Ci.nsIUpdateChecker153
 );
 XPCOMUtils.defineLazyServiceGetter(
   lazy,
@@ -2204,6 +2204,20 @@ class UpdatePatch {
     return patch;
   }
 
+  get hashFunction() {
+    return this.getProperty("hashFunction") ?? "";
+  }
+  set hashFunction(value) {
+    this.setProperty("hashFunction", value);
+  }
+
+  get hashValue() {
+    return this.getProperty("hashValue") ?? "";
+  }
+  set hashValue(value) {
+    this.setProperty("hashValue", value);
+  }
+
   /**
    * See nsIWritablePropertyBag.idl
    */
@@ -2294,6 +2308,7 @@ class UpdatePatch {
 
   QueryInterface = ChromeUtils.generateQI([
     Ci.nsIUpdatePatch,
+    Ci.nsIUpdatePatch153,
     Ci.nsIPropertyBag,
     Ci.nsIWritablePropertyBag,
   ]);
@@ -2530,6 +2545,39 @@ class Update {
     return null;
   }
 
+  #getBoolProperty(name) {
+    let value = this.getProperty(name);
+    return value === true || value == "true";
+  }
+
+  get showPrompt() {
+    return this.#getBoolProperty("showPrompt");
+  }
+  set showPrompt(value) {
+    this.setProperty("showPrompt", value);
+  }
+
+  get showNeverForVersion() {
+    return this.#getBoolProperty("showNeverForVersion");
+  }
+  set showNeverForVersion(value) {
+    this.setProperty("showNeverForVersion", value);
+  }
+
+  get isSecurityUpdate() {
+    return this.#getBoolProperty("isSecurityUpdate");
+  }
+  set isSecurityUpdate(value) {
+    this.setProperty("isSecurityUpdate", value);
+  }
+
+  get isOSUpdate() {
+    return this.#getBoolProperty("isOSUpdate");
+  }
+  set isOSUpdate(value) {
+    this.setProperty("isOSUpdate", value);
+  }
+
   /**
    * See nsIUpdateService.idl
    */
@@ -2667,6 +2715,7 @@ class Update {
 
   QueryInterface = ChromeUtils.generateQI([
     Ci.nsIUpdate,
+    Ci.nsIUpdate153,
     Ci.nsIPropertyBag,
     Ci.nsIWritablePropertyBag,
   ]);
@@ -3753,7 +3802,7 @@ export class UpdateService {
         AUSTLMY.pingCheckCode(this._pingSuffix, AUSTLMY.CHK_UNABLE_TO_CHECK);
       }
 
-      let check = lazy.CheckSvc.checkForUpdates(lazy.CheckSvc.BACKGROUND_CHECK);
+      let check = lazy.CheckSvc.checkForUpdates153(lazy.CheckSvc.BACKGROUND_CHECK);
       await this.onCheckComplete(await check.result);
     })();
 
@@ -5113,10 +5162,50 @@ export class UpdateManager {
     return Promise.all(promises);
   }
 
+  getUpdateAt(index) {
+    return this._getUpdates()[index];
+  }
+
+  get updateCount() {
+    return this._getUpdates().length;
+  }
+
+  get activeUpdate() {
+    return this._downloadingUpdate ?? this._readyUpdate;
+  }
+
+  set activeUpdate(update) {
+    if (!update) {
+      let active = this.activeUpdate;
+      if (active) {
+        this.#addUpdateToHistory(active);
+      }
+      this._downloadingUpdate = null;
+      this._readyUpdate = null;
+    } else if (update.state == STATE_DOWNLOADING) {
+      this._downloadingUpdate = update;
+    } else {
+      this._readyUpdate = update;
+    }
+    this.saveUpdates();
+  }
+
+  refreshUpdateStatus() {
+    this.#refreshUpdateStatus().catch(console.error);
+  }
+
+  elevationOptedIn() {
+    this.elevationOptedIn153().catch(console.error);
+  }
+
+  cleanupActiveUpdate() {
+    this.cleanupActiveUpdates().catch(console.error);
+  }
+
   /**
    * See nsIUpdateService.idl
    */
-  async refreshUpdateStatus() {
+  async refreshUpdateStatus153() {
     return this.#refreshUpdateStatus();
   }
 
@@ -5259,7 +5348,7 @@ export class UpdateManager {
   /**
    * See nsIUpdateService.idl
    */
-  async elevationOptedIn() {
+  async elevationOptedIn153() {
     // The user has been been made aware that the update requires elevation.
     await lazy.AUS.init();
     let update = this._readyUpdate;
@@ -5382,7 +5471,10 @@ export class UpdateManager {
   }
 
   classID = Components.ID("{093C2356-4843-4C65-8709-D7DBCBBE7DFB}");
-  QueryInterface = ChromeUtils.generateQI([Ci.nsIUpdateManager]);
+  QueryInterface = ChromeUtils.generateQI([
+    Ci.nsIUpdateManager,
+    Ci.nsIUpdateManager153,
+  ]);
 }
 
 /**
@@ -5426,8 +5518,8 @@ export class CheckerService {
    */
   #validUpdateCheckType(checkType) {
     return [
-      Ci.nsIUpdateChecker.BACKGROUND_CHECK,
-      Ci.nsIUpdateChecker.FOREGROUND_CHECK,
+      Ci.nsIUpdateChecker153.BACKGROUND_CHECK,
+      Ci.nsIUpdateChecker153.FOREGROUND_CHECK,
     ].includes(checkType);
   }
 
@@ -5545,7 +5637,7 @@ export class CheckerService {
 
     url = await lazy.UpdateUtils.formatUpdateURL(url);
 
-    if (checkType == Ci.nsIUpdateChecker.FOREGROUND_CHECK) {
+    if (checkType == Ci.nsIUpdateChecker153.FOREGROUND_CHECK) {
       url += (url.includes("?") ? "&" : "?") + "force=1";
     }
 
@@ -5564,10 +5656,45 @@ export class CheckerService {
     return url;
   }
 
+  #checksStoppedForSession = false;
+
+  checkForUpdates(listener, force) {
+    if (this.#checksStoppedForSession) {
+      return;
+    }
+    let check = this.#checkForUpdates(
+      force
+        ? Ci.nsIUpdateChecker153.FOREGROUND_CHECK
+        : Ci.nsIUpdateChecker153.BACKGROUND_CHECK,
+      false
+    );
+    check.result.then(result => {
+      if (!result.checksAllowed) {
+        return;
+      }
+      if (result.succeeded) {
+        listener.onCheckComplete(
+          result.request,
+          result.updates,
+          result.updates.length
+        );
+      } else {
+        listener.onError(result.request, result.updates[0]);
+      }
+    });
+  }
+
+  stopChecking(duration) {
+    if (duration != Ci.nsIUpdateChecker.CURRENT_CHECK) {
+      this.#checksStoppedForSession = true;
+    }
+    this.stopAllChecks();
+  }
+
   /**
    * See nsIUpdateService.idl
    */
-  checkForUpdates(checkType) {
+  checkForUpdates153(checkType) {
     return this.#checkForUpdates(checkType, false);
   }
 
@@ -5593,7 +5720,7 @@ export class CheckerService {
       return this.#getChecksNotAllowedObject(checkId);
     }
     if (
-      checkType == Ci.nsIUpdateChecker.BACKGROUND_CHECK &&
+      checkType == Ci.nsIUpdateChecker153.BACKGROUND_CHECK &&
       !lazy.AUS.canCheckForUpdates
     ) {
       LOG("CheckerService:checkForUpdates - !canCheckForUpdates");
@@ -5963,7 +6090,10 @@ export class CheckerService {
   }
 
   classID = Components.ID("{898CDC9B-E43F-422F-9CC4-2F6291B415A3}");
-  QueryInterface = ChromeUtils.generateQI([Ci.nsIUpdateChecker]);
+  QueryInterface = ChromeUtils.generateQI([
+    Ci.nsIUpdateChecker,
+    Ci.nsIUpdateChecker153,
+  ]);
 }
 
 class Downloader {
@@ -7331,8 +7461,8 @@ class Downloader {
         let stagingStarted = true;
         try {
           Cc["@mozilla.org/updates/update-processor;1"]
-            .createInstance(Ci.nsIUpdateProcessor)
-            .processUpdate();
+            .createInstance(Ci.nsIUpdateProcessor153)
+            .processUpdate153();
         } catch (e) {
           LOG(
             "Downloader:onStopRequest - failed to stage update. Exception: " + e

@@ -71,7 +71,7 @@ add_task(async function bookmark_all_tabs() {
           "Should have created the bookmark in the right folder."
         );
 
-        const tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(url));
+        const tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(url));
         Assert.deepEqual(
           tags,
           ["tag1", "tag2", "tag3"],

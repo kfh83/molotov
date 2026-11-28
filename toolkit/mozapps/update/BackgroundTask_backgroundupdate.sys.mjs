@@ -401,7 +401,7 @@ export async function runActions(
       // the background update continues from where it was before the restart.
       try {
         Cc["@mozilla.org/updates/update-processor;1"]
-          .createInstance(Ci.nsIUpdateProcessor)
+          .createInstance(Ci.nsIUpdateProcessor153)
           .attemptAutomaticApplicationRestartWithLaunchArgs([
             "-automatic-restart",
           ]);

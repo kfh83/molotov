@@ -13,12 +13,15 @@
 // This is a default implementation of the nsINativeAppSupport interface
 // declared in mozilla/xpfe/appshell/public/nsINativeAppSupport.h.
 
-class nsNativeAppSupportBase : public nsINativeAppSupport {
+class nsNativeAppSupportBase : public nsINativeAppSupport,
+                               public nsINativeAppSupport153 {
  public:
   nsNativeAppSupportBase();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSINATIVEAPPSUPPORT
+  NS_DECL_NSINATIVEAPPSUPPORT153
+  NS_IMETHOD Stop(bool* aResult) override;
+  NS_IMETHOD Quit() override;
 
  protected:
   virtual ~nsNativeAppSupportBase();

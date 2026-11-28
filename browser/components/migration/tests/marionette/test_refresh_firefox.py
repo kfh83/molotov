@@ -645,7 +645,7 @@ class TestFirefoxRefresh(MarionetteTestCase):
             """
           window.global = {};
           global.LoginInfo = Components.Constructor("@mozilla.org/login-manager/loginInfo;1", "nsILoginInfo", "init");
-          global.profSvc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(Ci.nsIToolkitProfileService);
+          global.profSvc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(Ci.nsIToolkitProfileService153);
           global.Preferences = ChromeUtils.importESModule(
             "resource://gre/modules/Preferences.sys.mjs"
           ).Preferences;
@@ -729,7 +729,7 @@ class TestFirefoxRefresh(MarionetteTestCase):
           // Ensure the current (temporary) profile is in profiles.ini:
           let profD = Services.dirsvc.get("ProfD", Ci.nsIFile);
           let profileName = arguments[1];
-          let myProfile = global.profSvc.createProfile(profD, profileName, "pre-reset");
+          let myProfile = global.profSvc.createProfile153(profD, profileName, "pre-reset");
           global.profSvc.flush()
 
           // Now add the reset parameters:
@@ -894,7 +894,7 @@ class TestSelectableProfileFirefoxRefresh(TestFirefoxRefresh):
           // Ensure the current (temporary) profile is in profiles.ini:
           let profD = Services.dirsvc.get("ProfD", Ci.nsIFile);
           let profileName = arguments[1];
-          let myProfile = global.profSvc.createProfile(profD, profileName, "pre-reset");
+          let myProfile = global.profSvc.createProfile153(profD, profileName, "pre-reset");
           global.profSvc.flush()
 
           // Now add the reset parameters:

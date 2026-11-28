@@ -33,6 +33,37 @@ interface nsIUrlClassifierHashCompleterCallback : nsISupports
    * nsIUrlClassifierCompleter::complete() call.
    *
    * @param hash
+   *        The 128-bit hash that was discovered.
+   * @param table
+   *        The name of the table that this hash belongs to.
+   * @param chunkId
+   *        The database chunk that this hash belongs to.
+   */
+  void completion(in ACString hash,
+                  in ACString table,
+                  in uint32_t chunkId);
+
+  /**
+   * The completion is complete.  This method is called once per
+   * nsIUrlClassifierCompleter::complete() call, after all completion()
+   * calls are finished.
+   *
+   * @param status
+   *        NS_OK if the request completed successfully, or an error code.
+   */
+  void completionFinished(in nsresult status);
+};
+
+/** The later declaration of nsIUrlClassifierHashCompleterCallback. */
+[scriptable, uuid(baac944f-5778-4ed5-82c0-e2cbd4a9387e)]
+interface nsIUrlClassifierHashCompleterCallback153 : nsISupports
+{
+  /**
+   * A complete hash has been found that matches the partial hash.
+   * This method may be called 0-n times for a given
+   * nsIUrlClassifierCompleter::complete() call.
+   *
+   * @param hash
    *        The 256-bit hash that was discovered.
    * @param table
    *        The name of the table that this hash belongs to.
@@ -74,7 +105,7 @@ interface nsIUrlClassifierHashCompleterCallback : nsISupports
 
 /**
  * Clients updating the url-classifier database have the option of sending
- * partial (32-bit) hashes of URL fragments to be blocklisted.  If the
+ * partial (32-bit) hashes of URL fragments to be blacklisted.  If the
  * url-classifier encounters one of these truncated hashes, it will ask an
  * nsIUrlClassifierCompleter instance to asynchronously provide the complete
  * hash, along with some associated metadata.
@@ -91,13 +122,33 @@ interface nsIUrlClassifierHashCompleter : nsISupports
    *        The 32-bit hash encountered by the url-classifier.
    * @param gethashUrl
    *        The gethash url to use.
-   * @param tableName
-   *        The table where we matched the partial hash.
    * @param callback
    *        An nsIUrlClassifierCompleterCallback instance.
    */
   void complete(in ACString partialHash,
                 in ACString gethashUrl,
-                in ACString tableName,
                 in nsIUrlClassifierHashCompleterCallback callback);
+};
+
+/** The later declaration of nsIUrlClassifierHashCompleter. */
+[scriptable, uuid(d978f72c-118c-4e37-8b15-da7218e617c6)]
+interface nsIUrlClassifierHashCompleter153 : nsISupports
+{
+  /**
+   * Request a completed hash from the given gethash url.
+   *
+   * @param partialHash
+   *        The 32-bit hash encountered by the url-classifier.
+   * @param gethashUrl
+   *        The gethash url to use.
+   * @param tableName
+   *        The table where we matched the partial hash.
+   * @param callback
+   *        An nsIUrlClassifierCompleterCallback instance.
+   */
+  [binaryname(Complete)]
+  void complete153(in ACString partialHash,
+                   in ACString gethashUrl,
+                   in ACString tableName,
+                   in nsIUrlClassifierHashCompleterCallback153 callback);
 };

@@ -577,7 +577,7 @@ NavHistoryResultObserver.prototype = {
   nodeTitleChanged() {},
   nodeURIChanged() {},
   sortingChanged() {},
-  QueryInterface: ChromeUtils.generateQI(["nsINavHistoryResultObserver"]),
+  QueryInterface: ChromeUtils.generateQI(["nsINavHistoryResultObserver153"]),
 };
 
 function checkBookmarkObject(info) {

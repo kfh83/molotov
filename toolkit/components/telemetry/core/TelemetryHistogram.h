@@ -81,6 +81,26 @@ nsresult GetKeyedHistogramSnapshots(JSContext* aCx,
                                     bool aClearSubsession,
                                     bool aFilterTest = false);
 
+// 52's API: parent-process snapshots of the "main" store in 52's shape, with
+// child-process histograms under "#content"/"#gpu" suffixed names.
+nsresult CreateHistogramSnapshots52(JSContext* aCx,
+                                    JS::MutableHandle<JS::Value> aResult,
+                                    bool aKeyed, bool aClear);
+nsresult RegisteredHistograms52(uint32_t aDataset, bool aKeyed,
+                                uint32_t* aCount, char*** aHistograms);
+nsresult SetHistogramRecordingEnabled52(const nsACString& aName,
+                                        bool aEnabled);
+nsresult RegisterAddonHistogram(const nsACString& aAddonId,
+                                const nsACString& aName,
+                                uint32_t aHistogramType, uint32_t aMin,
+                                uint32_t aMax, uint32_t aBucketCount,
+                                uint8_t aOptArgCount);
+nsresult GetAddonHistogram(const nsACString& aAddonId, const nsACString& aName,
+                           JSContext* cx, JS::MutableHandle<JS::Value> ret);
+nsresult UnregisterAddonHistograms(const nsACString& aAddonId);
+nsresult GetAddonHistogramSnapshots(JSContext* aCx,
+                                    JS::MutableHandle<JS::Value> aResult);
+
 size_t GetHistogramSizesOfIncludingThis(mozilla::MallocSizeOf aMallocSizeOf);
 
 }  // namespace TelemetryHistogram

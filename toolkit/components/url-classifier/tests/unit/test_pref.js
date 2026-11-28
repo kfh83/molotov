@@ -1,6 +1,6 @@
 function run_test() {
   let urlUtils = Cc["@mozilla.org/url-classifier/utils;1"].getService(
-    Ci.nsIUrlClassifierUtils
+    Ci.nsIUrlClassifierUtils153
   );
 
   // The google protocol version should be "2.2" until we enable SB v4

@@ -241,7 +241,7 @@ TaggingService.prototype = {
     if (!aTags) {
       // Passing null should clear all tags for aURI, see the IDL.
       // XXXmano: write a perf-sensitive version of this code path...
-      aTags = this.getTagsForURI(aURI);
+      aTags = this.getTagsForURI153(aURI);
     }
 
     // This also does some input validation.
@@ -267,8 +267,8 @@ TaggingService.prototype = {
     }
   },
 
-  // nsITaggingService
-  getTagsForURI: function TS_getTagsForURI(aURI) {
+  // nsITaggingService153
+  getTagsForURI153: function TS_getTagsForURI153(aURI) {
     if (!aURI) {
       throw Components.Exception("Invalid uri", Cr.NS_ERROR_INVALID_ARG);
     }
@@ -300,6 +300,61 @@ TaggingService.prototype = {
       return a.toLowerCase().localeCompare(b.toLowerCase());
     });
     return tags;
+  },
+
+  // nsITaggingService
+  getTagsForURI: function TS_getTagsForURI(aURI, aCount) {
+    let tags = this.getTagsForURI153(aURI);
+    if (aCount) {
+      aCount.value = tags.length;
+    }
+    return tags;
+  },
+
+  // nsITaggingService
+  getURIsForTag: function TS_getURIsForTag(aTagName) {
+    if (!aTagName || !aTagName.length) {
+      throw Components.Exception("Invalid tag name", Cr.NS_ERROR_INVALID_ARG);
+    }
+
+    let uris = [];
+    let tagId = this._getItemIdForTag(aTagName);
+    if (tagId == -1) {
+      return uris;
+    }
+
+    let db = PlacesUtils.history.DBConnection;
+    let stmt = db.createStatement(
+      `SELECT h.url FROM moz_places h
+       JOIN moz_bookmarks b ON b.fk = h.id
+       WHERE b.parent = :tag_id`
+    );
+    stmt.params.tag_id = tagId;
+    try {
+      while (stmt.executeStep()) {
+        try {
+          uris.push(Services.io.newURI(stmt.row.url));
+        } catch (ex) {}
+      }
+    } finally {
+      stmt.finalize();
+    }
+
+    return uris;
+  },
+
+  // nsITaggingService
+  get allTags() {
+    let allTags = Object.values(this._tagFolders);
+    allTags.sort(function (a, b) {
+      return a.toLowerCase().localeCompare(b.toLowerCase());
+    });
+    return allTags;
+  },
+
+  // nsITaggingService
+  get hasTags() {
+    return this._tagFolders.length > 0;
   },
 
   __tagFolders: null,
@@ -445,7 +500,11 @@ TaggingService.prototype = {
 
   classID: Components.ID("{bbc23860-2553-479d-8b78-94d9038334f7}"),
 
-  QueryInterface: ChromeUtils.generateQI(["nsITaggingService", "nsIObserver"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsITaggingService153",
+    "nsITaggingService",
+    "nsIObserver",
+  ]),
 };
 
 /**

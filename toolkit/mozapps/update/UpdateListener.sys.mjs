@@ -24,7 +24,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "UpdateManager",
   "@mozilla.org/updates/update-manager;1",
-  Ci.nsIUpdateManager
+  Ci.nsIUpdateManager153
 );
 
 const PREF_APP_UPDATE_UNSUPPORTED_URL = "app.update.unsupported.url";
@@ -496,7 +496,7 @@ export var UpdateListener = {
   },
 
   async observe(subject, topic, status) {
-    let update = subject && subject.QueryInterface(Ci.nsIUpdate);
+    let update = subject && subject.QueryInterface(Ci.nsIUpdate153);
 
     switch (topic) {
       case "update-available":

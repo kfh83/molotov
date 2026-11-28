@@ -1706,7 +1706,7 @@ add_task(async function test_prefChange() {
   }) {
     Services.fog.testResetFOG();
     Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       /* clear = */ true
     );
 

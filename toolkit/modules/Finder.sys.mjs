@@ -31,7 +31,7 @@ const activeFinderRoots = new WeakSet();
 
 export function Finder(docShell) {
   this._fastFind = Cc["@mozilla.org/typeaheadfind;1"].createInstance(
-    Ci.nsITypeAheadFind
+    Ci.nsITypeAheadFind153
   );
   this._fastFind.init(docShell);
 
@@ -111,7 +111,7 @@ Finder.prototype = {
       this.clipboardSearchString = options.searchString;
     }
 
-    let foundLink = this._fastFind.foundLink;
+    let foundLink = this._fastFind.foundLink153;
     let linkURL = null;
     if (foundLink) {
       linkURL = Services.textToSubURI.unEscapeURIForUI153(foundLink.href);
@@ -208,10 +208,10 @@ Finder.prototype = {
     let searchLengthened =
       aSearchString.length > this._fastFind.searchString.length;
 
-    this._lastFindResult = this._fastFind.find(
+    this._lastFindResult = this._fastFind.find153(
       aSearchString,
       aLinksOnly,
-      Ci.nsITypeAheadFind.FIND_INITIAL,
+      Ci.nsITypeAheadFind153.FIND_INITIAL,
       false
     );
     let searchString = this._fastFind.searchString;
@@ -253,9 +253,9 @@ Finder.prototype = {
    */
   findAgain(aSearchString, aFindBackwards, aLinksOnly, aDrawOutline) {
     let mode = aFindBackwards
-      ? Ci.nsITypeAheadFind.FIND_PREVIOUS
-      : Ci.nsITypeAheadFind.FIND_NEXT;
-    this._lastFindResult = this._fastFind.find(
+      ? Ci.nsITypeAheadFind153.FIND_PREVIOUS
+      : Ci.nsITypeAheadFind153.FIND_NEXT;
+    this._lastFindResult = this._fastFind.find153(
       aFindBackwards,
       aLinksOnly,
       mode,
@@ -302,7 +302,7 @@ Finder.prototype = {
     this.entireWord = options.entireWord;
     this.matchDiacritics = options.matchDiacritics;
 
-    this._lastFindResult = this._fastFind.find(
+    this._lastFindResult = this._fastFind.find153(
       options.searchString,
       options.linksOnly,
       options.mode,
@@ -313,8 +313,8 @@ Finder.prototype = {
       searchString,
       result: this._lastFindResult,
       findBackwards:
-        options.mode == Ci.nsITypeAheadFind.FIND_PREVIOUS ||
-        options.mode == Ci.nsITypeAheadFind.FIND_LAST,
+        options.mode == Ci.nsITypeAheadFind153.FIND_PREVIOUS ||
+        options.mode == Ci.nsITypeAheadFind153.FIND_LAST,
       findAgain: options.findAgain,
       drawOutline: options.drawOutline,
       linksOnly: options.linksOnly,
@@ -489,14 +489,14 @@ Finder.prototype = {
       // Try to find the best possible match that should receive focus and
       // block scrolling on focus since find already scrolls. Further
       // scrolling is due to user action, so don't override this.
-      if (fastFind.foundLink) {
+      if (fastFind.foundLink153) {
         Services.focus.setFocus(
-          fastFind.foundLink,
+          fastFind.foundLink153,
           Services.focus.FLAG_NOSCROLL
         );
-      } else if (fastFind.foundEditable) {
+      } else if (fastFind.foundEditable153) {
         Services.focus.setFocus(
-          fastFind.foundEditable,
+          fastFind.foundEditable153,
           Services.focus.FLAG_NOSCROLL
         );
         fastFind.collapseSelection();
@@ -540,9 +540,9 @@ Finder.prototype = {
 
     switch (aEvent.keyCode) {
       case aEvent.DOM_VK_RETURN:
-        if (this._fastFind.foundLink) {
-          let view = this._fastFind.foundLink.documentGlobal;
-          this._fastFind.foundLink.dispatchEvent(
+        if (this._fastFind.foundLink153) {
+          let view = this._fastFind.foundLink153.documentGlobal;
+          this._fastFind.foundLink153.dispatchEvent(
             new view.PointerEvent("click", {
               view,
               cancelable: true,
@@ -618,7 +618,7 @@ Finder.prototype = {
       });
     }
 
-    this._currentFoundRange = this._fastFind.getFoundRange();
+    this._currentFoundRange = this._fastFind.getFoundRange153();
 
     let params = {
       caseSensitive: this._fastFind.caseSensitive,
@@ -767,7 +767,7 @@ Finder.prototype = {
   },
 
   _outlineLink(aDrawOutline) {
-    let foundLink = this._fastFind.foundLink;
+    let foundLink = this._fastFind.foundLink153;
 
     // Optimization: We are drawing outlines and we matched
     // the same link before, so don't duplicate work.

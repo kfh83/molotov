@@ -27,7 +27,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "timerManager",
   "@mozilla.org/updates/timer-manager;1",
-  Ci.nsIUpdateTimerManager
+  Ci.nsIUpdateTimerManager153
 );
 
 // Constants used by `nsIUpdateTimerManager` for a cross-session timer.
@@ -179,7 +179,7 @@ class RelevancyManager {
         PREF_TIMER_INTERVAL,
         DEFAULT_TIMER_INTERVAL_SECONDS
       );
-    lazy.timerManager.registerTimer(
+    lazy.timerManager.registerTimer153(
       TIMER_ID,
       this,
       interval,

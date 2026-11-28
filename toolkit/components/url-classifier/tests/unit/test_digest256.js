@@ -82,7 +82,7 @@ function handleError(aEvent) {
 add_test(function test_update() {
   let streamUpdater = Cc[
     "@mozilla.org/url-classifier/streamupdater;1"
-  ].getService(Ci.nsIUrlClassifierStreamUpdater);
+  ].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
   // Load up some update chunks for the safebrowsing server to serve.
   registerTableUpdate("goog-downloadwhite-digest256", "data/digest1.chunk");
@@ -96,17 +96,15 @@ add_test(function test_update() {
     info("All data processed");
     run_next_test();
   }
-  streamUpdater.downloadUpdates(
-    "goog-downloadwhite-digest256",
-    "goog-downloadwhite-digest256;\n",
-    "",
-    true,
-    "test",
-    "http://localhost:4444/downloads",
-    updateSuccess,
-    handleError,
-    handleError
-  );
+  streamUpdater.downloadUpdates153("goog-downloadwhite-digest256",
+  "goog-downloadwhite-digest256;\n",
+  "",
+  true,
+  "test",
+  "http://localhost:4444/downloads",
+  updateSuccess,
+  handleError,
+  handleError);
 });
 
 add_test(function test_url_not_whitelisted() {

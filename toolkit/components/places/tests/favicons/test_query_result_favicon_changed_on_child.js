@@ -52,7 +52,7 @@ add_task(async function test_query_result_favicon_changed_on_child() {
     },
   };
   Object.setPrototypeOf(resultObserver, NavHistoryResultObserver.prototype);
-  result.addObserver(resultObserver);
+  result.addObserver153(resultObserver);
 
   // Open the container and wait for containerStateChanged. We should start
   // observing before setting |containerOpen| as that's caused by the
@@ -67,7 +67,7 @@ add_task(async function test_query_result_favicon_changed_on_child() {
   // notifications that came from the asynchronous thread, before we can be
   // sure that nodeIconChanged was not invoked in the meantime.
   await PlacesTestUtils.promiseAsyncUpdates();
-  result.removeObserver(resultObserver);
+  result.removeObserver153(resultObserver);
 
   // Free the resources immediately.
   result.root.containerOpen = false;

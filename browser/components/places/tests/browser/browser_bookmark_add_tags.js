@@ -94,12 +94,12 @@ add_task(async function test_add_bookmark_tags_from_bookmarkProperties() {
   await hideBookmarksPanel(() => doneButton.click());
   await promiseNotification;
   Assert.equal(
-    PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL)).length,
+    PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL)).length,
     1,
     "Found the right number of tags"
   );
   Assert.deepEqual(
-    PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL)),
+    PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL)),
     ["tag1"]
   );
 
@@ -118,12 +118,12 @@ add_task(async function test_add_bookmark_tags_from_bookmarkProperties() {
   );
   Assert.equal(bookmarks.length, 1, "Only one bookmark should exist");
   Assert.equal(
-    PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL)).length,
+    PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL)).length,
     3,
     "Found the right number of tags"
   );
   Assert.deepEqual(
-    PlacesUtils.tagging.getTagsForURI(Services.io.newURI(TEST_URL)),
+    PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(TEST_URL)),
     ["tag1", "tag2", "tag3"]
   );
 
@@ -172,7 +172,7 @@ add_task(async function test_add_bookmark_tags_from_library() {
   );
 
   // Check the tag change has been completed.
-  let tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(uri));
+  let tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(uri));
   Assert.equal(tags.length, 2, "Found the right number of tags");
   Assert.deepEqual(tags, ["tag1", "tag2"], "Found the expected tags");
 
@@ -206,7 +206,7 @@ add_task(async function test_add_bookmark_tags_from_sidebar() {
       },
       async function test(dialogWin) {
         PlacesUtils.tagging.tagURI(makeURI(TEST_URL), tagValue);
-        let tags = PlacesUtils.tagging.getTagsForURI(
+        let tags = PlacesUtils.tagging.getTagsForURI153(
           Services.io.newURI(TEST_URL)
         );
 

@@ -6,7 +6,7 @@ const { AppConstants } = ChromeUtils.importESModule(
 );
 
 let urlUtils = Cc["@mozilla.org/url-classifier/utils;1"].getService(
-  Ci.nsIUrlClassifierUtils
+  Ci.nsIUrlClassifierUtils153
 );
 
 function testMobileOnlyThreats() {
@@ -14,15 +14,11 @@ function testMobileOnlyThreats() {
   //   - goog-harmful-proto (POTENTIALLY_HARMFUL_APPLICATION)
 
   (function testUpdateRequest() {
-    let requestWithPHA = urlUtils.makeUpdateRequestV4(
-      ["goog-phish-proto", "goog-harmful-proto"],
-      ["AAAAAA", "AAAAAA"]
-    );
+    let requestWithPHA = urlUtils.makeUpdateRequestV4153(["goog-phish-proto", "goog-harmful-proto"],
+    ["AAAAAA", "AAAAAA"]);
 
-    let requestNoPHA = urlUtils.makeUpdateRequestV4(
-      ["goog-phish-proto"],
-      ["AAAAAA"]
-    );
+    let requestNoPHA = urlUtils.makeUpdateRequestV4153(["goog-phish-proto"],
+    ["AAAAAA"]);
 
     if (AppConstants.platform === "android") {
       notEqual(
@@ -73,15 +69,11 @@ function testDesktopOnlyThreats() {
   //   - goog-downloadwhite-proto (CSD_WHITELIST)
   //   - goog-badbinurl-proto (MALICIOUS_BINARY)
 
-  let requestWithDesktopOnlyThreats = urlUtils.makeUpdateRequestV4(
-    ["goog-phish-proto", "goog-downloadwhite-proto", "goog-badbinurl-proto"],
-    ["", "", ""]
-  );
+  let requestWithDesktopOnlyThreats = urlUtils.makeUpdateRequestV4153(["goog-phish-proto", "goog-downloadwhite-proto", "goog-badbinurl-proto"],
+  ["", "", ""]);
 
-  let requestNoDesktopOnlyThreats = urlUtils.makeUpdateRequestV4(
-    ["goog-phish-proto"],
-    [""]
-  );
+  let requestNoDesktopOnlyThreats = urlUtils.makeUpdateRequestV4153(["goog-phish-proto"],
+  [""]);
 
   if (AppConstants.platform === "android") {
     equal(

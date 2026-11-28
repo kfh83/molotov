@@ -22,7 +22,7 @@ async function assertPurgingCaches() {
   const onInvalidateContainer = new Promise(resolve => {
     const resultObserver = new NavHistoryResultObserver();
     resultObserver.invalidateContainer = resolve;
-    result.addObserver(resultObserver, false);
+    result.addObserver153(resultObserver, false);
   });
 
   await PlacesDBUtils.maintenanceOnIdle();

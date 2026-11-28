@@ -76,7 +76,7 @@ add_task(async function test_remove_tags_from_BookmarkStar() {
   doneButton.click();
   await promiseTagsChange;
 
-  let tags = PlacesUtils.tagging.getTagsForURI(TEST_URI);
+  let tags = PlacesUtils.tagging.getTagsForURI153(TEST_URI);
   Assert.deepEqual(
     tags,
     ["tag1", "tag2", "tag3"],
@@ -142,7 +142,7 @@ add_task(async function test_remove_tags_from_Toolbar() {
       EventUtils.synthesizeKey("VK_RETURN", {}, dialogWin);
       await promiseTagsChange;
 
-      let tags = PlacesUtils.tagging.getTagsForURI(TEST_URI);
+      let tags = PlacesUtils.tagging.getTagsForURI153(TEST_URI);
       Assert.deepEqual(
         tags,
         ["tag1", "tag2"],
@@ -196,7 +196,7 @@ add_task(async function test_remove_tags_from_Sidebar() {
         EventUtils.synthesizeKey("VK_RETURN", {}, dialogWin);
         await promiseTagsChange;
 
-        let tags = PlacesUtils.tagging.getTagsForURI(TEST_URI);
+        let tags = PlacesUtils.tagging.getTagsForURI153(TEST_URI);
         Assert.deepEqual(
           tags,
           ["tag1"],
@@ -214,7 +214,7 @@ add_task(async function test_remove_tags_from_Library() {
     title: TEST_URL,
   });
   PlacesUtils.tagging.tagURI(TEST_URI, [TEST_TAG]);
-  const getTags = () => PlacesUtils.tagging.getTagsForURI(TEST_URI);
+  const getTags = () => PlacesUtils.tagging.getTagsForURI153(TEST_URI);
 
   await withLibraryWindow("place:tag=" + TEST_TAG, async ({ right }) => {
     let doc = right.ownerDocument;

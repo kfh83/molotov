@@ -58,7 +58,7 @@ export class ProfileSelector extends MozLitElement {
 
     this.#startupParams.SetInt(
       0,
-      Ci.nsIToolkitProfileService.launchWithProfile
+      Ci.nsIToolkitProfileService153.launchWithProfile
     );
     // Set start offline to false.
     this.#startupParams.SetInt(1, 0);

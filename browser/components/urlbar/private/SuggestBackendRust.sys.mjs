@@ -44,7 +44,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "timerManager",
   "@mozilla.org/updates/timer-manager;1",
-  Ci.nsIUpdateTimerManager
+  Ci.nsIUpdateTimerManager153
 );
 
 const SUGGEST_DATA_STORE_BASENAME = "suggest.sqlite";
@@ -596,7 +596,7 @@ export class SuggestBackendRust extends SuggestBackend {
     );
 
     // Register the ingest timer.
-    lazy.timerManager.registerTimer(
+    lazy.timerManager.registerTimer153(
       INGEST_TIMER_ID,
       this,
       lazy.UrlbarPrefs.get("quicksuggest.rustIngestIntervalSeconds"),

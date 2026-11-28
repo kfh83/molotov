@@ -73,7 +73,7 @@ XPCOMUtils.defineLazyServiceGetters(this, {
 
   listManager: [
     "@mozilla.org/url-classifier/listmanager;1",
-    Ci.nsIUrlListManager,
+    Ci.nsIUrlListManager153,
   ],
   gHandlerService: [
     "@mozilla.org/uriloader/handler-service;1",

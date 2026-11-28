@@ -49,7 +49,7 @@ let cleanup;
 add_setup(async () => {
   info("Setting up profile service");
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let taskProfD = do_get_profile();

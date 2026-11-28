@@ -4,3 +4,5 @@ head = ""
 ["consumerNotifications.js"]
 
 ["test_skipFirst.js"]
+
+["test_nsIUpdateTimerManager_52.js"]

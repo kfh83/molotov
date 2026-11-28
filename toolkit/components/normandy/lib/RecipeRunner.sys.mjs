@@ -11,7 +11,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "timerManager",
   "@mozilla.org/updates/timer-manager;1",
-  Ci.nsIUpdateTimerManager
+  Ci.nsIUpdateTimerManager153
 );
 
 ChromeUtils.defineESModuleGetters(lazy, {

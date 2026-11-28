@@ -37,7 +37,7 @@ async function checkTelemetryClickEvents(useFelt) {
   Services.telemetry.clearEvents();
   await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return !events || !events.length;
@@ -76,7 +76,7 @@ async function checkTelemetryClickEvents(useFelt) {
 
       let loadEvents = await TestUtils.waitForCondition(() => {
         let events = Services.telemetry.snapshotEvents(
-          Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+          Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
           true
         ).content;
         if (events && events.length) {
@@ -163,7 +163,7 @@ async function checkTelemetryClickEvents(useFelt) {
 
       let clickEvents = await TestUtils.waitForCondition(() => {
         let events = Services.telemetry.snapshotEvents(
-          Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+          Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
           true
         ).content;
         if (events && events.length) {

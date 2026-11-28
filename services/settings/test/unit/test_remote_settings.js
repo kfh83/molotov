@@ -26,7 +26,7 @@ async function clear_state() {
   await clientWithDump.db.clear();
 
   // Clear events snapshot.
-  Services.telemetry.snapshotEvents(Ci.nsITelemetry.DATASET_ALL_CHANNELS, true);
+  Services.telemetry.snapshotEvents(Ci.nsITelemetry153.DATASET_ALL_CHANNELS, true);
   Services.fog.testResetFOG();
   enableUptakeMetric();
 }

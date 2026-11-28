@@ -617,7 +617,7 @@ class DownloadHistoryList extends DownloadList {
       query.value,
       options.value
     );
-    result.addObserver(this);
+    result.addObserver153(this);
 
     // Our history result observer is long lived for fast shared views, so free
     // the reference on shutdown to prevent leaks.
@@ -649,7 +649,7 @@ class DownloadHistoryList extends DownloadList {
     }
 
     if (this._result) {
-      this._result.removeObserver(this);
+      this._result.removeObserver153(this);
       this._result.root.containerOpen = false;
     }
 

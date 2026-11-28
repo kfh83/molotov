@@ -11,7 +11,7 @@ function accumulateNotifications(
   let resultObserver = new Proxy(NavHistoryResultObserver, {
     get(target, name) {
       if (name == "check") {
-        result.removeObserver(resultObserver, false);
+        result.removeObserver153(resultObserver, false);
         return expectedNotifications =>
           Assert.deepEqual(notifications, expectedNotifications);
       }
@@ -27,7 +27,7 @@ function accumulateNotifications(
       };
     },
   });
-  result.addObserver(resultObserver, false);
+  result.addObserver153(resultObserver, false);
   return resultObserver;
 }
 

@@ -3221,6 +3221,15 @@ static ReturnAbortOnError ShowProfileDialog(
       int32_t startOffline;
       rv = ioParamBlock->GetInt(1, &startOffline);
       offline = NS_SUCCEEDED(rv) && startOffline == 1;
+      // The 52 profile manager reports offline startup through the service.
+      nsCOMPtr<nsIToolkitProfileService52> profileSvc52 =
+          do_QueryInterface(aProfileSvc);
+      bool serviceOffline = false;
+      if (profileSvc52 &&
+          NS_SUCCEEDED(profileSvc52->GetStartOffline(&serviceOffline)) &&
+          serviceOffline) {
+        offline = true;
+      }
 
       rv = dlgArray->QueryElementAt(0, NS_GET_IID(nsIFile),
                                     getter_AddRefs(profD));
@@ -6072,7 +6081,7 @@ nsresult XREMain::XRE_mainRun() {
         xpc::InitializeJSContext();
         initializedJSContext = true;
 
-        nsCOMPtr<nsIProfileMigrator> pm(
+        nsCOMPtr<nsIProfileMigrator153> pm(
             do_CreateInstance(NS_PROFILEMIGRATOR_CONTRACTID));
         if (pm) {
           nsAutoCString aKey;

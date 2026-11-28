@@ -35,7 +35,7 @@ window.addEventListener("load", () => {
 
   let view = document.getElementById("bookmarks-view");
   view.place =
-    "place:type=" + Ci.nsINavHistoryQueryOptions.RESULTS_AS_ROOTS_QUERY;
+    "place:type=" + Ci.nsINavHistoryQueryOptions153.RESULTS_AS_ROOTS_QUERY;
   view.addEventListener("keypress", event =>
     PlacesUIUtils.onSidebarTreeKeyPress(event)
   );

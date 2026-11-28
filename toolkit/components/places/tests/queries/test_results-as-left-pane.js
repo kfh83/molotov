@@ -13,12 +13,12 @@ const expectedRoots = [
   },
   {
     title: "TagsFolderTitle",
-    uri: `place:sort=${Ci.nsINavHistoryQueryOptions.SORT_BY_TITLE_ASCENDING}&type=${Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT}`,
+    uri: `place:sort=${Ci.nsINavHistoryQueryOptions.SORT_BY_TITLE_ASCENDING}&type=${Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT}`,
     guid: "tags_______v",
   },
   {
     title: "OrganizerQueryAllBookmarks",
-    uri: `place:type=${Ci.nsINavHistoryQueryOptions.RESULTS_AS_ROOTS_QUERY}`,
+    uri: `place:type=${Ci.nsINavHistoryQueryOptions153.RESULTS_AS_ROOTS_QUERY}`,
     guid: "allbms_____v",
   },
 ];

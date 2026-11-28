@@ -754,7 +754,7 @@ nsresult ProcessUpdates(nsIFile* greDir, nsIFile* appDir, nsIFile* updRootDir,
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsUpdateProcessor, nsIUpdateProcessor)
+NS_IMPL_ISUPPORTS(nsUpdateProcessor, nsIUpdateProcessor, nsIUpdateProcessor153)
 
 nsUpdateProcessor::nsUpdateProcessor() : mUpdaterPID(0) {}
 
@@ -763,6 +763,9 @@ nsUpdateProcessor::~nsUpdateProcessor() { mProcessWatcher.Stop(); }
 #else
 nsUpdateProcessor::~nsUpdateProcessor() = default;
 #endif
+
+NS_IMETHODIMP
+nsUpdateProcessor::ProcessUpdate(nsIUpdate* aUpdate) { return ProcessUpdate(); }
 
 NS_IMETHODIMP
 nsUpdateProcessor::ProcessUpdate() {
@@ -903,7 +906,7 @@ void nsUpdateProcessor::WaitForProcess() {
 void nsUpdateProcessor::UpdateDone() {
   MOZ_ASSERT(NS_IsMainThread(), "not main thread");
 
-  nsCOMPtr<nsIUpdateManager> um =
+  nsCOMPtr<nsIUpdateManager153> um =
       do_GetService("@mozilla.org/updates/update-manager;1");
   if (um) {
     // This completes asynchronously, but nothing else that we are doing in this

@@ -12,7 +12,7 @@ wrong place could result in an incorrect value being given. The correct command
 is:
 
 ```JS
-const checker = Cc["@mozilla.org/updates/update-checker;1"].getService(Ci.nsIUpdateChecker);
+const checker = Cc["@mozilla.org/updates/update-checker;1"].getService(Ci.nsIUpdateChecker153);
 await checker.wrappedJSObject.getUpdateURL(checker.BACKGROUND_CHECK);
 ```
 

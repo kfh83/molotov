@@ -5,7 +5,7 @@ http://creativecommons.org/publicdomain/zero/1.0/ */
 
 function canonicalize(url) {
   let urlUtils = Cc["@mozilla.org/url-classifier/utils;1"].getService(
-    Ci.nsIUrlClassifierUtils
+    Ci.nsIUrlClassifierUtils153
   );
 
   let uri = Services.io.newURI(url);

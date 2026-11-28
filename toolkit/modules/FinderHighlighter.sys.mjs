@@ -332,7 +332,7 @@ FinderHighlighter.prototype = {
     // Save a clean params set for use later in the `update()` method.
     dict.lastIteratorParams = params;
     if (!this.useModal()) {
-      this.hide(window, this.finder._fastFind.getFoundRange());
+      this.hide(window, this.finder._fastFind.getFoundRange153());
     }
     this.clear(window);
   },
@@ -495,7 +495,7 @@ FinderHighlighter.prototype = {
   async update(data, foundInThisFrame) {
     let window = this.finder._getWindow();
     let dict = this.getForWindow(window);
-    let foundRange = this.finder._fastFind.getFoundRange();
+    let foundRange = this.finder._fastFind.getFoundRange153();
 
     if (
       data.result == Ci.nsITypeAheadFind.FIND_NOTFOUND ||
@@ -1535,7 +1535,7 @@ FinderHighlighter.prototype = {
 
       let DOMRect = window.DOMRect;
       for (let [range, rectsAndTexts] of dict.modalHighlightRectsMap) {
-        if (!this.finder._fastFind.isRangeVisible(range, false)) {
+        if (!this.finder._fastFind.isRangeVisible153(range, false)) {
           continue;
         }
 

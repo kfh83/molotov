@@ -10,6 +10,8 @@
 #include "nsIOutputStream.h"
 #include "nsTArray.h"
 #include "nsString.h"
+#include "nsNetUtil.h"
+#include "nsIFile.h"
 #include "mozilla/Logging.h"
 #include "mozilla/StaticPrefs_browser.h"
 
@@ -22,7 +24,48 @@ static LazyLogModule gUrlClassifierPrefixSetLog("UrlClassifierPrefixSet");
 #define LOG_ENABLED() \
   MOZ_LOG_TEST(gUrlClassifierPrefixSetLog, mozilla::LogLevel::Debug)
 
-NS_IMPL_ISUPPORTS(nsUrlClassifierPrefixSet, nsIUrlClassifierPrefixSet)
+NS_INTERFACE_MAP_BEGIN(nsUrlClassifierPrefixSet)
+  NS_INTERFACE_MAP_ENTRY(nsIUrlClassifierPrefixSet)
+  // nsIUrlClassifierPrefixSet153 is a prefix of the 52 vtable.
+  if (aIID.Equals(NS_GET_IID(nsIUrlClassifierPrefixSet153))) {
+    foundInterface = static_cast<nsIUrlClassifierPrefixSet*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
+
+NS_IMPL_ADDREF(nsUrlClassifierPrefixSet)
+NS_IMPL_RELEASE(nsUrlClassifierPrefixSet)
+
+NS_IMETHODIMP
+nsUrlClassifierPrefixSet::LoadFromFile(nsIFile* aFile) {
+  nsCOMPtr<nsIInputStream> localInFile;
+  nsresult rv = NS_NewLocalFileInputStream(getter_AddRefs(localInFile), aFile,
+                                           PR_RDONLY | nsIFile::OS_READAHEAD);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsCOMPtr<nsIInputStream> in;
+  rv = NS_NewBufferedInputStream(getter_AddRefs(in), localInFile.forget(),
+                                 64 * 1024);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return LoadPrefixes(in);
+}
+
+NS_IMETHODIMP
+nsUrlClassifierPrefixSet::StoreToFile(nsIFile* aFile) {
+  nsCOMPtr<nsIOutputStream> localOutFile;
+  nsresult rv = NS_NewLocalFileOutputStream(
+      getter_AddRefs(localOutFile), aFile,
+      PR_WRONLY | PR_TRUNCATE | PR_CREATE_FILE);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsCOMPtr<nsIOutputStream> out;
+  rv = NS_NewBufferedOutputStream(getter_AddRefs(out), localOutFile.forget(),
+                                  64 * 1024);
+  NS_ENSURE_SUCCESS(rv, rv);
+  rv = WritePrefixes(out);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return out->Close();
+}
 
 nsUrlClassifierPrefixSet::nsUrlClassifierPrefixSet()
     : mLock("nsUrlClassifierPrefixSet.mLock"), mTotalPrefixes(0) {}

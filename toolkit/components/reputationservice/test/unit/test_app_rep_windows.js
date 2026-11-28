@@ -271,7 +271,7 @@ function waitForUpdates() {
 
     let streamUpdater = Cc[
       "@mozilla.org/url-classifier/streamupdater;1"
-    ].getService(Ci.nsIUrlClassifierStreamUpdater);
+    ].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
     // Load up some update chunks for the safebrowsing server to serve. This
     // particular chunk contains the hash of whitelisted.com/ and
@@ -291,7 +291,7 @@ function waitForUpdates() {
       do_throw("We didn't download or update correctly: " + aEvent);
       reject();
     }
-    streamUpdater.downloadUpdates(
+    streamUpdater.downloadUpdates153(
       "goog-downloadwhite-digest256",
       "goog-downloadwhite-digest256;\n",
       "",

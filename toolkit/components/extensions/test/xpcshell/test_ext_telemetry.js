@@ -546,7 +546,7 @@ if (AppConstants.MOZ_BUILD_APP === "browser") {
     });
 
     const snapshot = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     );
     if ("parent" in snapshot) {
@@ -593,7 +593,7 @@ if (AppConstants.MOZ_BUILD_APP === "browser") {
     });
 
     const snapshot = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     );
     const testEvents =

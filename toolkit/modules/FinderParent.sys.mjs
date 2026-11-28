@@ -281,11 +281,11 @@ FinderParent.prototype = {
       }
     }
 
-    let mode = Ci.nsITypeAheadFind.FIND_INITIAL;
+    let mode = Ci.nsITypeAheadFind153.FIND_INITIAL;
     if (aFindNext) {
       mode = aArgs.findBackwards
-        ? Ci.nsITypeAheadFind.FIND_PREVIOUS
-        : Ci.nsITypeAheadFind.FIND_NEXT;
+        ? Ci.nsITypeAheadFind153.FIND_PREVIOUS
+        : Ci.nsITypeAheadFind153.FIND_NEXT;
     }
     aArgs.findAgain = aFindNext;
 
@@ -370,8 +370,8 @@ FinderParent.prototype = {
       }
 
       mode = aArgs.findBackwards
-        ? Ci.nsITypeAheadFind.FIND_LAST
-        : Ci.nsITypeAheadFind.FIND_FIRST;
+        ? Ci.nsITypeAheadFind153.FIND_LAST
+        : Ci.nsITypeAheadFind153.FIND_FIRST;
     }
 
     if (response) {

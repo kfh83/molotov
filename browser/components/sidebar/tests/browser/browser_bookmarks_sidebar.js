@@ -1339,7 +1339,7 @@ add_task(async function test_bookmarks_smart_bookmark_renders_as_folder() {
   const tagsSmart = await PlacesUtils.bookmarks.insert({
     parentGuid: PlacesUtils.bookmarks.toolbarGuid,
     title: "Recent Tags",
-    url: `place:type=${Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT}&sort=1&maxResults=10`,
+    url: `place:type=${Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT}&sort=1&maxResults=10`,
   });
 
   const { component } = await showBookmarksSidebar();
@@ -1432,7 +1432,7 @@ add_task(async function test_bookmarks_smart_bookmark_drag_disabled() {
   const tagsSmart = await PlacesUtils.bookmarks.insert({
     parentGuid: PlacesUtils.bookmarks.toolbarGuid,
     title: "Recent Tags",
-    url: `place:type=${Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT}&sort=1&maxResults=10`,
+    url: `place:type=${Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT}&sort=1&maxResults=10`,
   });
 
   // A regular bookmark used as the drag source for the drop-into attempts.
@@ -1600,7 +1600,7 @@ add_task(async function test_bookmarks_smart_bookmark_context_menu() {
   const tagsSmart = await PlacesUtils.bookmarks.insert({
     parentGuid: PlacesUtils.bookmarks.toolbarGuid,
     title: "Recent Tags",
-    url: `place:type=${Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT}&sort=1&maxResults=10`,
+    url: `place:type=${Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT}&sort=1&maxResults=10`,
   });
 
   const { component } = await showBookmarksSidebar();

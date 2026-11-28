@@ -18,7 +18,7 @@ const lazy = XPCOMUtils.declareLazy({
   WindowsLaunchOnLogin: "resource://gre/modules/WindowsLaunchOnLogin.sys.mjs",
   profileService: {
     service: "@mozilla.org/toolkit/profile-service;1",
-    iid: Ci.nsIToolkitProfileService,
+    iid: Ci.nsIToolkitProfileService153,
   },
 });
 

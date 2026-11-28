@@ -38,7 +38,7 @@ function startup() {
     gDialogParams.SetInt(2, 0);
 
     gProfileService = C[ToolkitProfileService].getService(
-      I.nsIToolkitProfileService
+      I.nsIToolkitProfileService153
     );
 
     gProfileManagerBundle = document.getElementById("bundle_profileManager");
@@ -48,7 +48,7 @@ function startup() {
 
     var profilesElement = document.getElementById("profiles");
 
-    for (let profile of gProfileService.profiles.entries(I.nsIToolkitProfile)) {
+    for (let profile of gProfileService.profiles.entries(I.nsIToolkitProfile153)) {
       var listitem = profilesElement.appendItem(profile.name, "");
 
       var tooltiptext = gProfileManagerBundle.getFormattedString(
@@ -166,8 +166,8 @@ async function flush(cancelled) {
       gDialogParams.SetInt(
         0,
         result == 0
-          ? Ci.nsIToolkitProfileService.restart
-          : Ci.nsIToolkitProfileService.exit
+          ? Ci.nsIToolkitProfileService153.restart
+          : Ci.nsIToolkitProfileService153.exit
       );
       return;
     }
@@ -177,8 +177,8 @@ async function flush(cancelled) {
   gDialogParams.SetInt(
     0,
     cancelled
-      ? Ci.nsIToolkitProfileService.exit
-      : Ci.nsIToolkitProfileService.launchWithProfile
+      ? Ci.nsIToolkitProfileService153.exit
+      : Ci.nsIToolkitProfileService153.launchWithProfile
   );
 }
 

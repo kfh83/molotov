@@ -230,7 +230,7 @@ Test.prototype = {
         }
       },
     };
-    this.result.addObserver(this.observer);
+    this.result.addObserver153(this.observer);
 
     print("Opening container");
     this.result.root.containerOpen = true;
@@ -271,7 +271,7 @@ Test.prototype = {
    * the next test.
    */
   success() {
-    this.result.removeObserver(this.observer);
+    this.result.removeObserver153(this.observer);
 
     // Resolve the promise object that indicates that the next test can be run.
     this.deferNextTest.resolve();

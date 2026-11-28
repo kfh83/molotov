@@ -1,6 +1,6 @@
 function run_test() {
   let urlUtils = Cc["@mozilla.org/url-classifier/utils;1"].getService(
-    Ci.nsIUrlClassifierUtils
+    Ci.nsIUrlClassifierUtils153
   );
 
   // Test list name to threat type conversion.

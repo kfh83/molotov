@@ -20,7 +20,7 @@ function nowSecs() {
 }
 
 const gUTM = Cc["@mozilla.org/updates/timer-manager;1"].getService(
-  Ci.nsIUpdateTimerManager
+  Ci.nsIUpdateTimerManager153
 );
 
 function skewTimestampForVisibilityInTest() {

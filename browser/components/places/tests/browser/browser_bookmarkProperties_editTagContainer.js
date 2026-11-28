@@ -83,7 +83,7 @@ add_task(async function editTagContainer() {
   );
 
   // Check the tag change hasn't changed
-  let tags = PlacesUtils.tagging.getTagsForURI(uri);
+  let tags = PlacesUtils.tagging.getTagsForURI153(uri);
   Assert.equal(tags.length, 1, "EditBookmark: Found the right number of tags");
   Assert.deepEqual(
     tags,
@@ -130,7 +130,7 @@ add_task(async function editTagContainer() {
     }
   );
 
-  tags = PlacesUtils.tagging.getTagsForURI(uri);
+  tags = PlacesUtils.tagging.getTagsForURI153(uri);
   Assert.equal(tags.length, 1, "EditBookmark: Found the right number of tags");
   Assert.deepEqual(
     tags,

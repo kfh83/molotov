@@ -3082,7 +3082,7 @@ export class BackupService extends EventTarget {
    */
   async #createBackupManifest() {
     let profileSvc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-      Ci.nsIToolkitProfileService
+      Ci.nsIToolkitProfileService153
     );
     let profileName;
     if (!profileSvc.currentProfile) {
@@ -3702,7 +3702,7 @@ export class BackupService extends EventTarget {
       // Okay, we have a valid backup-manifest.json. Let's create a new profile
       // and start invoking the recover() method on each BackupResource.
       let profileSvc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-        Ci.nsIToolkitProfileService
+        Ci.nsIToolkitProfileService153
       );
       let profile;
       try {

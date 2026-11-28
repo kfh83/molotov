@@ -14,7 +14,7 @@ async function resetTelemetry() {
   Services.telemetry.clearEvents();
   await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return !events || !events.length;
@@ -24,7 +24,7 @@ async function resetTelemetry() {
 async function checkTelemetry(expectedIssuedByCCA) {
   let loadEvent = await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       true
     ).content;
     return events?.find(e => e[1] == "security.ui.certerror" && e[2] == "load");

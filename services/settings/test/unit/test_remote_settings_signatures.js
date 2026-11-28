@@ -386,7 +386,7 @@ add_task(async function test_check_synchronization_with_signatures() {
   registerHandlers(emptyCollectionResponses);
 
   // Clear events snapshot.
-  Services.telemetry.snapshotEvents(Ci.nsITelemetry.DATASET_ALL_CHANNELS, true);
+  Services.telemetry.snapshotEvents(Ci.nsITelemetry153.DATASET_ALL_CHANNELS, true);
   Services.fog.testResetFOG();
   enableUptakeMetric();
 
@@ -591,7 +591,7 @@ add_task(async function test_check_synchronization_with_signatures() {
   };
 
   registerHandlers(badSigGoodSigResponses);
-  Services.telemetry.snapshotEvents(Ci.nsITelemetry.DATASET_ALL_CHANNELS, true);
+  Services.telemetry.snapshotEvents(Ci.nsITelemetry153.DATASET_ALL_CHANNELS, true);
   Services.fog.testResetFOG();
   enableUptakeMetric();
 
@@ -723,7 +723,7 @@ add_task(async function test_check_synchronization_with_signatures() {
   });
 
   // Clear events snapshot.
-  Services.telemetry.snapshotEvents(Ci.nsITelemetry.DATASET_ALL_CHANNELS, true);
+  Services.telemetry.snapshotEvents(Ci.nsITelemetry153.DATASET_ALL_CHANNELS, true);
   Services.fog.testResetFOG();
   enableUptakeMetric();
 
@@ -816,7 +816,7 @@ add_task(async function test_check_synchronization_with_signatures() {
   };
 
   // Reset telemetry capture.
-  Services.telemetry.snapshotEvents(Ci.nsITelemetry.DATASET_ALL_CHANNELS, true);
+  Services.telemetry.snapshotEvents(Ci.nsITelemetry153.DATASET_ALL_CHANNELS, true);
   Services.fog.testResetFOG();
   enableUptakeMetric();
 

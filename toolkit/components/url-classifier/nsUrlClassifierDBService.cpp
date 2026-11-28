@@ -321,7 +321,8 @@ nsIThread153* nsUrlClassifierDBService::gDbBackgroundThread = nullptr;
 // thread.
 static Atomic<bool> gShuttingDownThread(false);
 
-NS_IMPL_ISUPPORTS(nsUrlClassifierDBServiceWorker, nsIUrlClassifierDBService)
+NS_IMPL_ISUPPORTS(nsUrlClassifierDBServiceWorker,
+                  nsIUrlClassifierDBService153)
 
 nsUrlClassifierDBServiceWorker::nsUrlClassifierDBServiceWorker()
     : mUpdateObserverLock("nsUrlClassifierDBServerWorker::mUpdateObserverLock"),
@@ -350,7 +351,7 @@ nsresult nsUrlClassifierDBServiceWorker::Init(
 nsresult nsUrlClassifierDBServiceWorker::QueueLookup(
     const nsACString& aKey,
     nsUrlClassifierDBService::FeatureHolder* aFeatureHolder,
-    nsIUrlClassifierLookupCallback* aCallback) {
+    nsIUrlClassifierLookupCallback153* aCallback) {
   MOZ_ASSERT(aFeatureHolder);
   MOZ_ASSERT(aCallback);
 
@@ -410,7 +411,7 @@ nsresult nsUrlClassifierDBServiceWorker::DoSingleLocalLookupWithURIFragments(
 nsresult nsUrlClassifierDBServiceWorker::DoLookup(
     const nsACString& spec,
     nsUrlClassifierDBService::FeatureHolder* aFeatureHolder,
-    nsIUrlClassifierLookupCallback* c) {
+    nsIUrlClassifierLookupCallback153* c) {
   // Make sure the callback is invoked when a failure occurs,
   // otherwise we will not be able to load any url.
   auto scopeExit = MakeScopeExit([&c]() { c->LookupComplete(nullptr); });
@@ -1200,10 +1201,14 @@ bool nsUrlClassifierDBServiceWorker::IsSameAsLastResults(
 // SafeBrowsing server.
 
 class nsUrlClassifierHashCompleterBase
-    : public nsIUrlClassifierHashCompleterCallback {
+    : public nsIUrlClassifierHashCompleterCallback153,
+      public nsIUrlClassifierHashCompleterCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURLCLASSIFIERHASHCOMPLETERCALLBACK
+  NS_DECL_NSIURLCLASSIFIERHASHCOMPLETERCALLBACK153
+  NS_IMETHOD Completion(const nsACString& aCompleteHash,
+                        const nsACString& aTableName,
+                        uint32_t aChunkId) override;
 
  protected:
   nsUrlClassifierHashCompleterBase(nsUrlClassifierDBService* aDBService,
@@ -1235,7 +1240,15 @@ class nsUrlClassifierHashCompleterBase
 };
 
 NS_IMPL_ISUPPORTS(nsUrlClassifierHashCompleterBase,
+                  nsIUrlClassifierHashCompleterCallback153,
                   nsIUrlClassifierHashCompleterCallback)
+
+NS_IMETHODIMP
+nsUrlClassifierHashCompleterBase::Completion(const nsACString& aCompleteHash,
+                                             const nsACString& aTableName,
+                                             uint32_t aChunkId) {
+  return CompletionV2(aCompleteHash, aTableName, aChunkId);
+}
 
 nsUrlClassifierHashCompleterBase::~nsUrlClassifierHashCompleterBase() {
   if (mCallback) {
@@ -1271,8 +1284,14 @@ nsresult nsUrlClassifierHashCompleterBase::RequestHashCompletions(
                                    getter_AddRefs(completer))) {
         // Bug 1323953 - Send the first 4 bytes for completion no matter how
         // long we matched the prefix.
-        rv = completer->Complete(result->PartialHash(), gethashUrl,
-                                 result->mTableName, this);
+        nsCOMPtr<nsIUrlClassifierHashCompleter153> completer153 =
+            do_QueryInterface(completer);
+        if (completer153) {
+          rv = completer153->Complete(result->PartialHash(), gethashUrl,
+                                      result->mTableName, this);
+        } else {
+          rv = completer->Complete(result->PartialHash(), gethashUrl, this);
+        }
         if (NS_SUCCEEDED(rv)) {
           mPendingCompletions++;
         }
@@ -1471,10 +1490,11 @@ nsresult nsUrlClassifierHashCompleterBase::OnAllCompletionsFinished() {
 
 class nsUrlClassifierLookupCallback final
     : public nsUrlClassifierHashCompleterBase,
-      public nsIUrlClassifierLookupCallback {
+      public nsIUrlClassifierLookupCallback153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIURLCLASSIFIERLOOKUPCALLBACK
+  NS_DECL_NSIURLCLASSIFIERLOOKUPCALLBACK153
 
   NS_IMETHOD CompletionV2(const nsACString& aCompleteHash,
                           const nsACString& aTableName,
@@ -1498,7 +1518,14 @@ class nsUrlClassifierLookupCallback final
 
 NS_IMPL_ISUPPORTS_INHERITED(nsUrlClassifierLookupCallback,
                             nsUrlClassifierHashCompleterBase,
+                            nsIUrlClassifierLookupCallback153,
                             nsIUrlClassifierLookupCallback)
+
+NS_IMETHODIMP
+nsUrlClassifierLookupCallback::LookupComplete(
+    nsTArray<LookupResult>* results) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
 
 NS_IMETHODIMP
 nsUrlClassifierLookupCallback::LookupComplete(
@@ -1586,10 +1613,11 @@ nsresult nsUrlClassifierLookupCallback::CacheMisses() {
 
 class nsUrlClassifierRealTimeLookupHandler final
     : public nsUrlClassifierHashCompleterBase,
-      public nsIUrlClassifierLookupCallback {
+      public nsIUrlClassifierLookupCallback153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIURLCLASSIFIERLOOKUPCALLBACK
+  NS_DECL_NSIURLCLASSIFIERLOOKUPCALLBACK153
 
   nsUrlClassifierRealTimeLookupHandler(nsUrlClassifierDBService* aDBService,
                                        nsIUrlClassifierCallback* aCallback,
@@ -1639,7 +1667,14 @@ class nsUrlClassifierRealTimeLookupHandler final
 
 NS_IMPL_ISUPPORTS_INHERITED(nsUrlClassifierRealTimeLookupHandler,
                             nsUrlClassifierHashCompleterBase,
+                            nsIUrlClassifierLookupCallback153,
                             nsIUrlClassifierLookupCallback)
+
+NS_IMETHODIMP
+nsUrlClassifierRealTimeLookupHandler::LookupComplete(
+    nsTArray<LookupResult>* aResults) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
 
 nsresult nsUrlClassifierRealTimeLookupHandler::StartRealTimeLookup(
     nsIPrincipal* aPrincipal) {
@@ -1970,6 +2005,8 @@ NS_IMPL_RELEASE(nsUrlClassifierDBService)
 NS_INTERFACE_MAP_BEGIN(nsUrlClassifierDBService)
   // Only nsIURIClassifier is supported in the content process!
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIUrlClassifierDBService,
+                                     XRE_IsParentProcess())
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIUrlClassifierDBService153,
                                      XRE_IsParentProcess())
   NS_INTERFACE_MAP_ENTRY(nsIURIClassifier)
   NS_INTERFACE_MAP_ENTRY(nsIURIClassifier153)
@@ -2548,6 +2585,15 @@ nsUrlClassifierDBService::SendThreatHitReport(nsIChannel* aChannel,
 }
 
 NS_IMETHODIMP
+nsUrlClassifierDBService::Lookup(nsIPrincipal52* aPrincipal,
+                                 const nsACString& aTables,
+                                 nsIUrlClassifierCallback* aCallback) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(principal);
+  return Lookup(principal, aTables, aCallback);
+}
+
+NS_IMETHODIMP
 nsUrlClassifierDBService::Lookup(nsIPrincipal* aPrincipal,
                                  const nsACString& aTables,
                                  nsIUrlClassifierCallback* aCallback) {
@@ -2600,7 +2646,7 @@ nsUrlClassifierDBService::Lookup(nsIPrincipal* aPrincipal,
 
 nsresult nsUrlClassifierDBService::LookupURIWithoutProxy(
     const nsACString& aKey, FeatureHolder* aHolder,
-    nsIUrlClassifierLookupCallback* aCallback) {
+    nsIUrlClassifierLookupCallback153* aCallback) {
   MOZ_ASSERT(aHolder);
   MOZ_ASSERT(aCallback);
 
@@ -2627,10 +2673,10 @@ nsresult nsUrlClassifierDBService::LookupURI(
   // Create an nsUrlClassifierLookupCallback object.  This object will
   // take care of confirming partial hash matches if necessary before
   // calling the client's callback.
-  nsCOMPtr<nsIUrlClassifierLookupCallback> callback =
+  nsCOMPtr<nsIUrlClassifierLookupCallback153> callback =
       new nsUrlClassifierLookupCallback(this, aCallback);
 
-  nsCOMPtr<nsIUrlClassifierLookupCallback> proxyCallback =
+  nsCOMPtr<nsIUrlClassifierLookupCallback153> proxyCallback =
       new UrlClassifierLookupCallbackProxy(callback);
 
   // Queue this lookup and call the lookup function to flush the queue if
@@ -2671,6 +2717,18 @@ nsUrlClassifierDBService::ClearLastResults() {
   NS_ENSURE_TRUE(gDbBackgroundThread, NS_ERROR_NOT_INITIALIZED);
 
   return mWorkerProxy->ClearLastResults();
+}
+
+NS_IMETHODIMP
+nsUrlClassifierDBService::SetLastUpdateTime(const nsACString& aTableName,
+                                            uint64_t aLastUpdateTime) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsUrlClassifierDBService::BeginUpdate(nsIUrlClassifierUpdateObserver* observer,
+                                      const nsACString& updateTables) {
+  return BeginUpdate(observer, updateTables, ""_ns);
 }
 
 NS_IMETHODIMP

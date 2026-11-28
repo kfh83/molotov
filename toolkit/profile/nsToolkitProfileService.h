@@ -33,6 +33,7 @@ struct IniData {
 
 class nsToolkitProfile final
     : public nsIToolkitProfile,
+      public nsIToolkitProfile52,
       public mozilla::LinkedListElement<RefPtr<nsToolkitProfile>> {
  public:
   NS_DECL_ISUPPORTS
@@ -83,11 +84,30 @@ class nsToolkitProfileLock final : public nsIProfileLock {
 };
 
 class nsToolkitProfileService final : public nsIToolkitProfileService,
+                                      public nsIToolkitProfileService52,
                                       public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITOOLKITPROFILESERVICE
   NS_DECL_NSIOBSERVER
+
+  // nsIToolkitProfileService52 members that differ from the 153 ones.
+  NS_IMETHOD GetStartOffline(bool* aStartOffline) override;
+  NS_IMETHOD SetStartOffline(bool aStartOffline) override;
+  NS_IMETHOD GetSelectedProfile(nsIToolkitProfile52** aProfile) override;
+  NS_IMETHOD SetSelectedProfile(nsIToolkitProfile52* aProfile) override;
+  NS_IMETHOD GetDefaultProfile(nsIToolkitProfile52** aProfile) override;
+  NS_IMETHOD SetDefaultProfile(nsIToolkitProfile52* aProfile) override;
+  NS_IMETHOD GetProfileByName(const nsACString& aName,
+                              nsIToolkitProfile52** aResult) override;
+  NS_IMETHOD LockProfilePath(nsIFile* aDirectory, nsIFile* aTempDirectory,
+                             nsIProfileLock** aResult) override;
+  NS_IMETHOD CreateProfile(nsIFile* aRootDir, const nsACString& aName,
+                           nsIToolkitProfile52** aResult) override;
+  NS_IMETHOD CreateDefaultProfileForApp(const nsACString& aProfileName,
+                                        const nsACString& aAppName,
+                                        const nsACString& aVendorName,
+                                        nsIToolkitProfile52** aResult) override;
 
   nsresult SelectStartupProfile(int* aArgc, char* aArgv[], bool aIsResetting,
                                 nsIFile** aRootDir, nsIFile** aLocalDir,
@@ -177,6 +197,8 @@ class nsToolkitProfileService final : public nsIToolkitProfileService,
   nsCString mLegacyInstallSection;
   // Whether to start with the selected profile by default.
   bool mStartWithLast;
+  // Set by the 52 profile manager (nsIToolkitProfileService52.startOffline).
+  bool mStartOffline;
   // True if during startup it appeared that this is the first run.
   bool mIsFirstRun;
   // True if the default profile is the separate dev-edition-profile.

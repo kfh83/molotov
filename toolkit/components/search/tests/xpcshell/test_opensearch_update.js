@@ -14,7 +14,7 @@ add_setup(async function () {
   await SearchService.init();
 
   timerManager = Cc["@mozilla.org/updates/timer-manager;1"].getService(
-    Ci.nsIUpdateTimerManager
+    Ci.nsIUpdateTimerManager153
   );
 });
 

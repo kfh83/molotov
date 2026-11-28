@@ -48,7 +48,7 @@ add_task(async function test_tags() {
 
   await PlacesTestUtils.promiseAsyncUpdates();
 
-  let tags = PlacesUtils.tagging.getTagsForURI(TEST_URI);
+  let tags = PlacesUtils.tagging.getTagsForURI153(TEST_URI);
 
   Assert.equal(tags.length, 0, "There should be no tags for the URI");
 

@@ -41,7 +41,7 @@ const SECOND_UPDATE_VERSION = "999999.0";
  * prompt isn't shown.
  */
 async function testUpdateDoesNotDownload() {
-  let check = gUpdateChecker.checkForUpdates(gUpdateChecker.BACKGROUND_CHECK);
+  let check = gUpdateChecker.checkForUpdates153(gUpdateChecker.BACKGROUND_CHECK);
   let result = await check.result;
   Assert.ok(result.checksAllowed, "Should be able to check for updates");
   Assert.ok(result.succeeded, "Update check should have succeeded");

@@ -6,7 +6,7 @@
 // service and restart it.
 var tagssvc = Cc["@mozilla.org/browser/tagging-service;1"]
   .createInstance()
-  .QueryInterface(Ci.nsITaggingService);
+  .QueryInterface(Ci.nsITaggingService153);
 
 function run_test() {
   var options = PlacesUtils.history.getNewQueryOptions();
@@ -50,11 +50,11 @@ function run_test() {
   Assert.equal(tag1node.childCount, 2);
 
   // test getTagsForURI
-  var uri1tags = tagssvc.getTagsForURI(uri1);
+  var uri1tags = tagssvc.getTagsForURI153(uri1);
   Assert.equal(uri1tags.length, 2);
   Assert.equal(uri1tags[0], "Tag 1");
   Assert.equal(uri1tags[1], "Tag 2");
-  var uri2tags = tagssvc.getTagsForURI(uri2);
+  var uri2tags = tagssvc.getTagsForURI153(uri2);
   Assert.equal(uri2tags.length, 1);
   Assert.equal(uri2tags[0], "Tag 1");
 
@@ -84,14 +84,14 @@ function run_test() {
   // as well as non-id numeric tags
   var uri3 = uri("http://testuri/3");
   tagssvc.tagURI(uri3, [tagId, "tag 3", "456"]);
-  var tags = tagssvc.getTagsForURI(uri3);
+  var tags = tagssvc.getTagsForURI153(uri3);
   Assert.ok(tags.includes(tagTitle));
   Assert.ok(tags.includes("tag 3"));
   Assert.ok(tags.includes("456"));
 
   // test mixed id/name tagging
   tagssvc.untagURI(uri3, [tagId, "tag 3", "456"]);
-  tags = tagssvc.getTagsForURI(uri3);
+  tags = tagssvc.getTagsForURI153(uri3);
   Assert.equal(tags.length, 0);
 
   // Terminate tagging service, fire up a new instance and check that existing
@@ -101,9 +101,9 @@ function run_test() {
   tagssvc.tagURI(uri4, [tagId, "tag 3", "456"]);
   tagssvc = null;
   tagssvc = Cc["@mozilla.org/browser/tagging-service;1"].getService(
-    Ci.nsITaggingService
+    Ci.nsITaggingService153
   );
-  var uri4Tags = tagssvc.getTagsForURI(uri4);
+  var uri4Tags = tagssvc.getTagsForURI153(uri4);
   Assert.equal(uri4Tags.length, 3);
   Assert.ok(uri4Tags.includes(tagTitle));
   Assert.ok(uri4Tags.includes("tag 3"));
@@ -176,11 +176,11 @@ function run_test() {
   let exampleURI = uri("http://www.example.com/");
   PlacesUtils.tagging.tagURI(exampleURI, [" test "]);
 
-  let exampleTags = PlacesUtils.tagging.getTagsForURI(exampleURI);
+  let exampleTags = PlacesUtils.tagging.getTagsForURI153(exampleURI);
   Assert.equal(exampleTags.length, 1);
   Assert.equal(exampleTags[0], "test");
 
   PlacesUtils.tagging.untagURI(exampleURI, ["test"]);
-  exampleTags = PlacesUtils.tagging.getTagsForURI(exampleURI);
+  exampleTags = PlacesUtils.tagging.getTagsForURI153(exampleURI);
   Assert.equal(exampleTags.length, 0);
 }

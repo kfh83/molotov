@@ -36,7 +36,7 @@ const gUpdateElevationDialog = {
       .getString("brandShortName");
 
     let um = Cc["@mozilla.org/updates/update-manager;1"].getService(
-      Ci.nsIUpdateManager
+      Ci.nsIUpdateManager153
     );
     let update = await um.getReadyUpdate();
     let updateFinishedName = document.getElementById("updateFinishedName");
@@ -91,7 +91,7 @@ const gUpdateElevationDialog = {
   async onNoThanks() {
     Services.obs.notifyObservers(null, "update-canceled");
     let um = Cc["@mozilla.org/updates/update-manager;1"].getService(
-      Ci.nsIUpdateManager
+      Ci.nsIUpdateManager153
     );
     let update = await um.getReadyUpdate();
     um.cleanupReadyUpdate();
@@ -123,9 +123,9 @@ const gUpdateElevationDialog = {
     // This dialog was shown because elevation was required so there is no need
     // to check if elevation is required again.
     let um = Cc["@mozilla.org/updates/update-manager;1"].getService(
-      Ci.nsIUpdateManager
+      Ci.nsIUpdateManager153
     );
-    await um.elevationOptedIn();
+    await um.elevationOptedIn153();
 
     // Notify all windows that an application quit has been requested.
     let cancelQuit = Cc["@mozilla.org/supports-PRBool;1"].createInstance(

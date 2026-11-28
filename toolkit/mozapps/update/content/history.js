@@ -12,7 +12,7 @@ var gUpdateHistory = {
     this._view = document.getElementById("historyItems");
 
     var um = Cc["@mozilla.org/updates/update-manager;1"].getService(
-      Ci.nsIUpdateManager
+      Ci.nsIUpdateManager153
     );
     const updateHistory = await um.getHistory();
     if (updateHistory.length) {

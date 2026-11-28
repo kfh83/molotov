@@ -17,7 +17,7 @@ export async function runBackgroundTask(commandLine) {
   await EnterprisePolicyTesting.setupPolicyEngineWithJson(filePath);
 
   let checker = Cc["@mozilla.org/updates/update-checker;1"].getService(
-    Ci.nsIUpdateChecker
+    Ci.nsIUpdateChecker153
   );
   let actual = await checker.getUpdateURL(checker.BACKGROUND_CHECK);
   let expected = commandLine.getArgument(1);

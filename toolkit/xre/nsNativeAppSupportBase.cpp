@@ -8,7 +8,8 @@ nsNativeAppSupportBase::nsNativeAppSupportBase() = default;
 
 nsNativeAppSupportBase::~nsNativeAppSupportBase() = default;
 
-NS_IMPL_ISUPPORTS(nsNativeAppSupportBase, nsINativeAppSupport)
+NS_IMPL_ISUPPORTS(nsNativeAppSupportBase, nsINativeAppSupport,
+                  nsINativeAppSupport153)
 
 // Start answer defaults to OK.
 NS_IMETHODIMP
@@ -19,6 +20,16 @@ nsNativeAppSupportBase::Start(bool* result) {
 
 NS_IMETHODIMP
 nsNativeAppSupportBase::Enable() { return NS_OK; }
+
+// Stop answer defaults to OK.
+NS_IMETHODIMP
+nsNativeAppSupportBase::Stop(bool* result) {
+  *result = true;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsNativeAppSupportBase::Quit() { return NS_OK; }
 
 NS_IMETHODIMP
 nsNativeAppSupportBase::ReOpen() { return NS_OK; }

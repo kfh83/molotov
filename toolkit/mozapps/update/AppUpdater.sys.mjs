@@ -307,7 +307,7 @@ export class AppUpdater {
       }
       this.#setStatus(AppUpdater.STATUS.CHECKING);
       LOG("AppUpdater:check - starting update check");
-      let check = this.checker.checkForUpdates(this.checker.FOREGROUND_CHECK);
+      let check = this.checker.checkForUpdates153(this.checker.FOREGROUND_CHECK);
       let result;
       try {
         result = await makeAbortable(check.result);
@@ -788,13 +788,13 @@ XPCOMUtils.defineLazyServiceGetter(
   AppUpdater.prototype,
   "checker",
   "@mozilla.org/updates/update-checker;1",
-  Ci.nsIUpdateChecker
+  Ci.nsIUpdateChecker153
 );
 XPCOMUtils.defineLazyServiceGetter(
   AppUpdater.prototype,
   "um",
   "@mozilla.org/updates/update-manager;1",
-  Ci.nsIUpdateManager
+  Ci.nsIUpdateManager153
 );
 
 AppUpdater.STATUS = {

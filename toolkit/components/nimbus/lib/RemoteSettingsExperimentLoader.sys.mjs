@@ -38,7 +38,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "timerManager",
   "@mozilla.org/updates/timer-manager;1",
-  Ci.nsIUpdateTimerManager
+  Ci.nsIUpdateTimerManager153
 );
 
 const COLLECTION_ID_PREF = "messaging-system.rsexperimentloader.collection_id";

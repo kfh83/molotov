@@ -1212,7 +1212,7 @@ export class SidebarBookmarks extends SidebarPage {
       node.isPlaceContainer = true;
       node.isTagsRoot =
         optionsRef.value.resultType ===
-        Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT;
+        Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT;
     } finally {
       if (!wasOpen) {
         result.root.containerOpen = false;

@@ -48,6 +48,19 @@ interface nsINativeAppSupport : nsISupports {
     // Startup/shutdown.
     boolean start();
     void    enable();
+    boolean stop();
+    void    quit();
+
+    void onLastWindowClosing();
+    void ReOpen();
+};
+
+/** The later (153) declaration of nsINativeAppSupport. */
+[scriptable, uuid(314eebe0-6359-4f60-a51a-8455f7223672)]
+interface nsINativeAppSupport153 : nsISupports {
+    // Startup/shutdown.
+    boolean start();
+    void    enable();
 
     void onLastWindowClosing();
     void ReOpen();

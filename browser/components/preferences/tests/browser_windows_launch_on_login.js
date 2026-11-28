@@ -15,7 +15,7 @@ const { MockRegistry } = ChromeUtils.importESModule(
 );
 
 let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-  Ci.nsIToolkitProfileService
+  Ci.nsIToolkitProfileService153
 );
 let startWithLastProfileOriginal = profileService.startWithLastProfile;
 let registry = null;
@@ -211,7 +211,7 @@ add_task(async function delete_external_regkey() {
 
 add_task(async function testDisablingLaunchOnLogin() {
   Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   ).startWithLastProfile = false;
 
   await openPreferencesViaOpenPreferencesAPI(STARTUP_PANE, {

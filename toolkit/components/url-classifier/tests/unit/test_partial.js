@@ -9,9 +9,12 @@ function DummyCompleter() {
 }
 
 DummyCompleter.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIUrlClassifierHashCompleter"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIUrlClassifierHashCompleter153",
+    "nsIUrlClassifierHashCompleter",
+  ]),
 
-  complete(partialHash, gethashUrl, tableName, cb) {
+  complete153(partialHash, gethashUrl, tableName, cb) {
     this.queries.push(partialHash);
     var fragments = this.fragments;
     var self = this;

@@ -108,7 +108,10 @@ add_task(async function test_custom_tracker_lists_force_update() {
 
   let forcedTables = [];
   let mockListManager = {
-    QueryInterface: ChromeUtils.generateQI(["nsIUrlListManager"]),
+    QueryInterface: ChromeUtils.generateQI([
+      "nsIUrlListManager153",
+      "nsIUrlListManager",
+    ]),
     forceUpdates(tables) {
       forcedTables.push(tables);
       return true;

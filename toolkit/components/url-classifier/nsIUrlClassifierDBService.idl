@@ -9,10 +9,12 @@
 #include "LookupCache.h"
 #include "mozilla/UniquePtr.h"
 %}
-native ResultArray(mozilla::UniquePtr<mozilla::safebrowsing::LookupResultArray>);
+[ptr] native ResultArray(nsTArray<mozilla::safebrowsing::LookupResult>);
+native ResultArray153(mozilla::UniquePtr<mozilla::safebrowsing::LookupResultArray>);
 
 interface nsIUrlClassifierHashCompleter;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 
 // Interface for JS function callbacks
 [scriptable, function, uuid(4ca27b6b-a674-4b3d-ab30-d21e2da2dffb)]
@@ -109,6 +111,13 @@ interface nsIUrlClassifierDBService : nsISupports
                         in nsIUrlClassifierHashCompleter completer);
 
   /**
+   * Set the last update time for the given table. We use this to
+   * remember freshness past restarts. Time is in milliseconds since epoch.
+   */
+  void setLastUpdateTime(in ACString tableName,
+                         in unsigned long long lastUpdateTime);
+
+  /**
    * Forget the results that were used in the last DB update.
    */
   void clearLastResults();
@@ -139,11 +148,9 @@ interface nsIUrlClassifierDBService : nsISupports
    *
    * @param updater The update observer tied to this update.
    * @param tables A comma-separated list of tables included in this update.
-   * @param provider The provider of the update.
    */
   void beginUpdate(in nsIUrlClassifierUpdateObserver updater,
-                   in ACString tables,
-                   in ACString provider);
+                   in ACString tables);
 
   /**
    * Begin a stream update.  This should be called once per url being
@@ -201,6 +208,60 @@ interface nsIUrlClassifierDBService : nsISupports
    * for use in tests.
    */
   void reloadDatabase();
+};
+
+/** The later declaration of nsIUrlClassifierDBService. */
+[scriptable, uuid(7455b43b-5903-4d57-8ca9-3608d226c315)]
+interface nsIUrlClassifierDBService153 : nsISupports
+{
+  /**
+   * Looks up a URI in the specified tables.
+   *
+   * @param principal: The principal containing the URI to search.
+   * @param c: The callback will be called with a comma-separated list
+   *        of tables to which the key belongs.
+   */
+  [binaryname(Lookup)]
+  void lookup153(in nsIPrincipal153 principal,
+                 in ACString tables,
+                 in nsIUrlClassifierCallback c);
+
+  /**
+   * Lists the tables along with their meta info.
+   */
+  void getTables(in nsIUrlClassifierCallback c);
+
+  /**
+   * Set the nsIUrlClassifierCompleter object for a given table.
+   */
+  void setHashCompleter(in ACString tableName,
+                        in nsIUrlClassifierHashCompleter completer);
+
+  /**
+   * Forget the results that were used in the last DB update.
+   */
+  void clearLastResults();
+
+  /**
+   * Begin an update process.  Will throw NS_ERROR_NOT_AVAILABLE if there
+   * is already an update in progress.
+   *
+   * @param updater The update observer tied to this update.
+   * @param tables A comma-separated list of tables included in this update.
+   * @param provider The provider of the update.
+   */
+  [binaryname(BeginUpdate)]
+  void beginUpdate153(in nsIUrlClassifierUpdateObserver updater,
+                      in ACString tables,
+                      in ACString provider);
+
+  void beginStream(in ACString table);
+  void updateStream(in ACString updateChunk);
+  void finishStream();
+  void finishUpdate();
+  void cancelUpdate();
+  void resetDatabase();
+  void reloadDatabase();
 
   /**
    * Empty all the caches.
@@ -239,6 +300,17 @@ interface nsIUrlClassifierLookupCallback : nsISupports
    *        this array.
    */
   void lookupComplete(in ResultArray results);
+};
+
+/** The later declaration of nsIUrlClassifierLookupCallback. */
+[uuid(30bd2eb2-82cd-49fc-9d2d-bc1b235e0625)]
+interface nsIUrlClassifierLookupCallback153 : nsIUrlClassifierLookupCallback
+{
+  /**
+   * The lookup process is complete; null results means no match.
+   */
+  [binaryname(LookupComplete)]
+  void lookupComplete153(in ResultArray153 results);
 };
 
 /**

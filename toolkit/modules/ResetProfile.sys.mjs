@@ -72,7 +72,7 @@ export var ResetProfile = {
 
     let profileService = Cc[
       "@mozilla.org/toolkit/profile-service;1"
-    ].getService(Ci.nsIToolkitProfileService);
+    ].getService(Ci.nsIToolkitProfileService153);
     if (profileService.currentProfile) {
       return true;
     }

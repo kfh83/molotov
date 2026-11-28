@@ -109,11 +109,11 @@ var allTables =
 var mozTables = "moz-phish-simple";
 
 var dbservice = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-  Ci.nsIUrlClassifierDBService
+  Ci.nsIUrlClassifierDBService153
 );
 var streamUpdater = Cc[
   "@mozilla.org/url-classifier/streamupdater;1"
-].getService(Ci.nsIUrlClassifierStreamUpdater);
+].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
 /*
  * Builds an update from an object that looks like:
@@ -195,7 +195,7 @@ function doSimpleUpdate(updateText, success, failure) {
     },
   };
 
-  dbservice.beginUpdate(listener, allTables, "");
+  dbservice.beginUpdate153(listener, allTables, "");
   dbservice.beginStream("", "");
   dbservice.updateStream(updateText);
   dbservice.finishStream();
@@ -219,7 +219,7 @@ function doErrorUpdate(tables, success, failure) {
     },
   };
 
-  dbservice.beginUpdate(listener, tables, "");
+  dbservice.beginUpdate153(listener, tables, "");
   dbservice.beginStream("", "");
   dbservice.cancelUpdate();
 }
@@ -235,17 +235,15 @@ function doStreamUpdate(updateText, success, failure, downloadFailure) {
     downloadFailure = failure;
   }
 
-  streamUpdater.downloadUpdates(
-    allTables,
-    "",
-    "",
-    true,
-    "test",
-    dataUpdate,
-    success,
-    failure,
-    downloadFailure
-  );
+  streamUpdater.downloadUpdates153(allTables,
+  "",
+  "",
+  true,
+  "test",
+  dataUpdate,
+  success,
+  failure,
+  downloadFailure);
 }
 
 var gAssertions = {
@@ -275,15 +273,13 @@ var gAssertions = {
           Services.io.newURI("http://" + fragment),
           {}
         );
-        dbservice.lookup(
-          principal,
-          tables,
-          function (arg) {
-            Assert.equal(expected, arg);
-            doLookup();
-          },
-          true
-        );
+        dbservice.lookup153(principal,
+        tables,
+        function (arg) {
+          Assert.equal(expected, arg);
+          doLookup();
+        },
+        true);
       } else {
         cb();
       }
@@ -296,22 +292,20 @@ var gAssertions = {
       Services.io.newURI("http://" + url),
       {}
     );
-    dbservice.lookup(
-      principal,
-      allTables,
-      function (tables) {
-        // Rebuild tables in a predictable order.
-        var parts = tables.split(",");
-        while (parts[parts.length - 1] == "") {
-          parts.pop();
-        }
-        parts.sort();
-        tables = parts.join(",");
-        Assert.equal(tables, expected);
-        cb();
-      },
-      true
-    );
+    dbservice.lookup153(principal,
+    allTables,
+    function (tables) {
+      // Rebuild tables in a predictable order.
+      var parts = tables.split(",");
+      while (parts[parts.length - 1] == "") {
+        parts.pop();
+      }
+      parts.sort();
+      tables = parts.join(",");
+      Assert.equal(tables, expected);
+      cb();
+    },
+    true);
   },
 
   urlsDontExist(urls, cb) {
@@ -481,7 +475,7 @@ LFSRgenerator.prototype = {
 
 function waitUntilMetaDataSaved(expectedState, expectedChecksum, callback) {
   let dbService = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-    Ci.nsIUrlClassifierDBService
+    Ci.nsIUrlClassifierDBService153
   );
 
   dbService.getTables(metaData => {

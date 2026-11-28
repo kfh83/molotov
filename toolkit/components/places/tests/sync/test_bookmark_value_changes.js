@@ -267,7 +267,7 @@ add_task(async function test_value_combo() {
     PlacesUtils.bookmarks.toolbarGuid,
     "Should add Firefox bookmark to toolbar"
   );
-  let fxTags = PlacesUtils.tagging.getTagsForURI(
+  let fxTags = PlacesUtils.tagging.getTagsForURI153(
     Services.io.newURI("http://getfirefox.com")
   );
   deepEqual(fxTags, ["browsers", "taggy"], "Should tag new Firefox bookmark");
@@ -1973,12 +1973,12 @@ add_task(async function test_tags() {
     "Should upload record for D with tags removed"
   );
 
-  let tagsForA = PlacesUtils.tagging.getTagsForURI(
+  let tagsForA = PlacesUtils.tagging.getTagsForURI153(
     Services.io.newURI("http://example.com/a")
   );
   deepEqual(tagsForA, ["one", "ten", "two"], "Should change tags for A");
 
-  let tagsForB = PlacesUtils.tagging.getTagsForURI(
+  let tagsForB = PlacesUtils.tagging.getTagsForURI153(
     Services.io.newURI("http://example.com/b")
   );
   deepEqual(tagsForB, [], "Should remove all tags from B");
@@ -2606,7 +2606,7 @@ add_task(async function test_duplicate_local_tags() {
     }
   }
 
-  let tagsForA = PlacesUtils.tagging.getTagsForURI(
+  let tagsForA = PlacesUtils.tagging.getTagsForURI153(
     Services.io.newURI("http://example.com/a")
   );
   deepEqual(

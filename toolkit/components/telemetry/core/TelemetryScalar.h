@@ -22,6 +22,7 @@ struct ScalarAction;
 struct KeyedScalarAction;
 struct DiscardedData;
 struct DynamicScalarDefinition;
+enum class ScalarActionType : uint32_t;
 }  // namespace Telemetry
 }  // namespace mozilla
 
@@ -60,6 +61,11 @@ void Set(mozilla::Telemetry::ScalarID aId, const nsAString& aKey, bool aValue);
 
 nsresult RegisterScalars(const nsACString& aCategoryName,
                          JS::Handle<JS::Value> aScalarData, JSContext* cx);
+
+// 52's JS API: scalarAdd/Set/SetMaximum by name, keyed when aKey is given.
+nsresult Record52(mozilla::Telemetry::ScalarActionType aAction,
+                  const nsACString& aName, const nsAString* aKey,
+                  JS::Handle<JS::Value> aVal, JSContext* aCx);
 
 // Only to be used for testing.
 void ClearScalars();

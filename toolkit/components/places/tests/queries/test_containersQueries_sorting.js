@@ -26,7 +26,7 @@ var resultTypes = [
     name: "RESULTS_AS_DATE_SITE_QUERY",
   },
   {
-    value: Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT,
+    value: Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT,
     name: "RESULTS_AS_TAGS_ROOT",
   },
 ];
@@ -175,7 +175,7 @@ function test_query_callback(aSequence) {
 
   // Skip invalid combinations sorting queries by none.
   if (
-    resultType.value == Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT &&
+    resultType.value == Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT &&
     (sortingMode.value == Ci.nsINavHistoryQueryOptions.SORT_BY_DATE_ASCENDING ||
       sortingMode.value == Ci.nsINavHistoryQueryOptions.SORT_BY_DATE_DESCENDING)
   ) {
@@ -250,7 +250,7 @@ function test_query_callback(aSequence) {
     );
     innerContainer.containerOpen = false;
   } else if (
-    resultType.value == Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT
+    resultType.value == Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT
   ) {
     // Sorting mode for tag contents is hardcoded for now, to allow for faster
     // duplicates filtering.

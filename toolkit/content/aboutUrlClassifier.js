@@ -327,7 +327,7 @@ var Provider = {
 
       let listmanager = Cc[
         "@mozilla.org/url-classifier/listmanager;1"
-      ].getService(Ci.nsIUrlListManager);
+      ].getService(Ci.nsIUrlListManager153);
       let bot = listmanager.getBackOffTime(provider);
       values["col-backofftime"] = bot ? new Date(bot * 1) : null;
 
@@ -347,7 +347,7 @@ var Provider = {
   update(provider) {
     let listmanager = Cc[
       "@mozilla.org/url-classifier/listmanager;1"
-    ].getService(Ci.nsIUrlListManager);
+    ].getService(Ci.nsIUrlListManager153);
 
     let pref = "browser.safebrowsing.provider." + provider + ".lists";
     let tables = Services.prefs.getCharPref(pref, "");
@@ -374,7 +374,7 @@ var Provider = {
 
     let listmanager = Cc[
       "@mozilla.org/url-classifier/listmanager;1"
-    ].getService(Ci.nsIUrlListManager);
+    ].getService(Ci.nsIUrlListManager153);
 
     let pref = "browser.safebrowsing.provider." + provider + ".lists";
     let tables = Services.prefs.getCharPref(pref, "").split(",");
@@ -424,7 +424,7 @@ var Cache = {
     let clearBtn = document.getElementById("clear-cache-btn");
     clearBtn.addEventListener("click", () => {
       let dbservice = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-        Ci.nsIUrlClassifierDBService
+        Ci.nsIUrlClassifierDBService153
       );
       dbservice.clearCache();
       // Since clearCache is async call, we just simply assume it will be

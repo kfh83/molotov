@@ -20,7 +20,7 @@ add_task(async function nimbus_whats_new_page_disable() {
   );
 
   let um = Cc["@mozilla.org/updates/update-manager;1"].getService(
-    Ci.nsIUpdateManager
+    Ci.nsIUpdateManager153
   );
   await TestUtils.waitForCondition(
     async () => !(await um.getReadyUpdate()),
@@ -94,6 +94,6 @@ add_task(async function nimbus_whats_new_page_disable() {
 
   updatesFile.remove(false);
   await Cc["@mozilla.org/updates/update-manager;1"]
-    .getService(Ci.nsIUpdateManager)
+    .getService(Ci.nsIUpdateManager153)
     .internal.reload(false);
 });

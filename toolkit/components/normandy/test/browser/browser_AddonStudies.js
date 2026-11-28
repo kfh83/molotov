@@ -126,7 +126,7 @@ decorate_task(
       "init sets the study end date if a study's add-on is not installed."
     );
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       false
     );
     events = (events.parent || []).filter(e => e[1] == "normandy");

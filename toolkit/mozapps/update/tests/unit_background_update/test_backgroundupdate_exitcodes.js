@@ -56,7 +56,7 @@ add_task(async function test_default_profile_does_not_exist() {
 add_task(async function test_default_profile_cannot_be_locked() {
   // Now, lock the default profile.
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let file = do_get_profile();

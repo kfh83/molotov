@@ -35,7 +35,7 @@ add_setup(() => {
  */
 add_task(async function test_NimbusIntegration_enable() {
   gSandbox.spy(ContentRelevancyManager, "notify");
-  gSandbox.spy(TimerManager.prototype, "registerTimer");
+  gSandbox.spy(TimerManager.prototype, "registerTimer153");
 
   await ExperimentAPI.ready();
   const doExperimentCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
@@ -52,7 +52,7 @@ add_task(async function test_NimbusIntegration_enable() {
 
   Assert.ok(ContentRelevancyManager.shouldEnable, "Should enable via Nimbus");
   Assert.ok(
-    TimerManager.prototype.registerTimer.calledWith(
+    TimerManager.prototype.registerTimer153.calledWith(
       ContentRelevancyManager.TIMER_ID
     ),
     "Should register timer when enabled"
@@ -71,7 +71,7 @@ add_task(async function test_NimbusIntegration_enable() {
  * Test Nimbus integration - disable.
  */
 add_task(async function test_NimbusIntegration_disable() {
-  gSandbox.spy(TimerManager.prototype, "registerTimer");
+  gSandbox.spy(TimerManager.prototype, "registerTimer153");
 
   await ExperimentAPI.ready();
   const doExperimentCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
@@ -88,7 +88,7 @@ add_task(async function test_NimbusIntegration_disable() {
 
   Assert.ok(!ContentRelevancyManager.shouldEnable, "Should disable via Nimbus");
   Assert.ok(
-    !TimerManager.prototype.registerTimer.calledWith(
+    !TimerManager.prototype.registerTimer153.calledWith(
       ContentRelevancyManager.TIMER_ID
     ),
     "Should not register timer"

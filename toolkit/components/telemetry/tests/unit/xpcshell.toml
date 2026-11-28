@@ -247,3 +247,5 @@ run-if = [
 skip-if = [
   "appname == 'thunderbird'", # Test requires modules from browser
 ]
+
+["test_nsITelemetry_52.js"]

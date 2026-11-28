@@ -37,7 +37,7 @@ interface nsIProfileStartup : nsISupports
  * @obtainable service, contractid("@mozilla.org/toolkit/profile-migrator;1")
  */
 [scriptable, uuid(3df284a5-2258-4d46-a664-761ecdc04c22)]
-interface nsIProfileMigrator : nsISupports
+interface nsIProfileMigrator : nsISupports 
 {
   /**
    * Migrate data from an outside source, if possible.  Does nothing
@@ -59,6 +59,14 @@ interface nsIProfileMigrator : nsISupports
    *
    * @note The startup code ignores COM exceptions thrown from this method.
    */
+  void migrate(in nsIProfileStartup aStartup, in ACString aKey,
+               [optional] in ACString aProfileName);
+};
+
+/** The later (153) declaration of nsIProfileMigrator. */
+[scriptable, uuid(9dece428-211a-4c13-814f-17a58389aa92)]
+interface nsIProfileMigrator153 : nsISupports
+{
   void migrate(in nsIProfileStartup aStartup, in ACString aKey,
                [optional] in AUTF8String aProfileName);
 };

@@ -136,7 +136,7 @@ async function stubGeneratedPasswordForBrowsingContextId(id) {
 function checkEditTelemetryRecorded(expectedCount, msg) {
   info("Check that expected telemetry event was recorded");
   const snapshot = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     false
   );
   let resultsCount = 0;

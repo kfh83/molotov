@@ -14,6 +14,7 @@
 #define TESTING_TABLE_PROVIDER_NAME "test"
 
 class nsUrlClassifierUtils final : public nsIUrlClassifierUtils,
+                                   public nsIUrlClassifierUtils153,
                                    public nsIObserver {
  public:
   typedef nsClassHashtable<nsCStringHashKey, nsCString> ProviderDictType;
@@ -21,7 +22,10 @@ class nsUrlClassifierUtils final : public nsIUrlClassifierUtils,
   nsUrlClassifierUtils(const nsUrlClassifierUtils&) = delete;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURLCLASSIFIERUTILS
+  NS_DECL_NSIURLCLASSIFIERUTILS153
+  NS_IMETHOD MakeUpdateRequestV4(const char** aListNames,
+                                 const char** aStatesBase64, uint32_t aCount,
+                                 nsACString& _retval) override;
   NS_DECL_NSIOBSERVER
 
   static already_AddRefed<nsUrlClassifierUtils> GetXPCOMSingleton();

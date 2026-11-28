@@ -252,7 +252,7 @@ async function testCreateBackupHelper(sandbox, taskFn) {
   let originalProfileName = currentProfile.name;
 
   let profileSvc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
   // make our current profile default
   profileSvc.defaultProfile = currentProfile;

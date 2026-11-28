@@ -16,6 +16,7 @@
 #include "nsNetUtil.h"
 #include "nsProfileLock.h"
 #include "nsStringFwd.h"
+#include "nsIClassInfoImpl.h"
 
 #include <cstdio>
 #include <prprf.h>
@@ -325,7 +326,14 @@ nsToolkitProfile::nsToolkitProfile(const nsACString& aName, nsIFile* aRootDir,
   }
 }
 
-NS_IMPL_ISUPPORTS(nsToolkitProfile, nsIToolkitProfile)
+#define NS_TOOLKITPROFILE_CLASSINFO_CID              \
+  {0x2f15615f,                                       \
+   0xf2a3,                                           \
+   0x44e4,                                           \
+   {0xaf, 0x07, 0xb4, 0x15, 0xac, 0x12, 0x8a, 0x81}}
+
+NS_IMPL_CLASSINFO(nsToolkitProfile, nullptr, 0, NS_TOOLKITPROFILE_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(nsToolkitProfile, nsIToolkitProfile, nsIToolkitProfile52)
 
 NS_IMETHODIMP
 nsToolkitProfile::GetRootDir(nsIFile** aResult) {
@@ -561,7 +569,8 @@ nsresult nsToolkitProfile::RemoveInternal(bool aRemoveFiles,
     nsToolkitProfileService::gService->mDevEditionDefault = nullptr;
   }
   if (nsToolkitProfileService::gService->mDedicatedProfile == this) {
-    nsToolkitProfileService::gService->SetDefaultProfile(nullptr);
+    nsToolkitProfileService::gService->SetDefaultProfile(
+        static_cast<nsIToolkitProfile*>(nullptr));
   }
 
   return NS_OK;
@@ -678,12 +687,22 @@ nsToolkitProfileLock::~nsToolkitProfileLock() {
 
 nsToolkitProfileService* nsToolkitProfileService::gService = nullptr;
 
-NS_IMPL_ISUPPORTS(nsToolkitProfileService, nsIToolkitProfileService,
-                  nsIObserver)
+#define NS_TOOLKITPROFILESERVICE_CLASSINFO_CID       \
+  {0x87c5d2de,                                       \
+   0xaef5,                                           \
+   0x4e72,                                           \
+   {0x93, 0xde, 0x3b, 0x9c, 0x3c, 0x09, 0x97, 0x6b}}
+
+NS_IMPL_CLASSINFO(nsToolkitProfileService, nullptr,
+                  nsIClassInfo::SINGLETON | nsIClassInfo::THREADSAFE,
+                  NS_TOOLKITPROFILESERVICE_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(nsToolkitProfileService, nsIToolkitProfileService,
+                     nsIToolkitProfileService52, nsIObserver)
 
 nsToolkitProfileService::nsToolkitProfileService()
     : mStartupProfileSelected(false),
       mStartWithLast(true),
+      mStartOffline(false),
       mIsFirstRun(true),
       mUseDevEditionProfile(false),
 #ifdef MOZ_DEDICATED_PROFILES
@@ -961,7 +980,7 @@ nsresult nsToolkitProfileService::MaybeMakeDefaultDedicatedProfile(
   }
 
   // Set this as the default profile for this install.
-  SetDefaultProfile(aProfile);
+  SetDefaultProfile(static_cast<nsIToolkitProfile*>(aProfile));
 
   // SetDefaultProfile will have locked this profile to this install so no
   // other installs will steal it, but this was auto-selected so we want to
@@ -1356,7 +1375,7 @@ NS_IMETHODIMP
 nsToolkitProfileService::ProfileEnumerator::GetNext(nsISupports** aResult) {
   if (!mCurrent) return NS_ERROR_FAILURE;
 
-  NS_ADDREF(*aResult = mCurrent);
+  NS_ADDREF(*aResult = NS_ISUPPORTS_CAST(nsIToolkitProfile*, mCurrent));
 
   mCurrent = mCurrent->getNext();
   return NS_OK;
@@ -1373,6 +1392,43 @@ nsToolkitProfileService::GetDefaultProfile(nsIToolkitProfile** aResult) {
   RefPtr<nsToolkitProfile> profile = GetDefaultProfile();
   profile.forget(aResult);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::GetStartOffline(bool* aResult) {
+  *aResult = mStartOffline;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::SetStartOffline(bool aValue) {
+  mStartOffline = aValue;
+  return NS_OK;
+}
+
+// 52's selected profile is the one the profile manager picks, which 153
+// persists as the default profile.
+NS_IMETHODIMP
+nsToolkitProfileService::GetSelectedProfile(nsIToolkitProfile52** aResult) {
+  return GetDefaultProfile(aResult);
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::SetSelectedProfile(nsIToolkitProfile52* aProfile) {
+  return SetDefaultProfile(aProfile);
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::GetDefaultProfile(nsIToolkitProfile52** aResult) {
+  RefPtr<nsToolkitProfile> profile = GetDefaultProfile();
+  profile.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::SetDefaultProfile(nsIToolkitProfile52* aProfile) {
+  return SetDefaultProfile(static_cast<nsIToolkitProfile*>(
+      static_cast<nsToolkitProfile*>(aProfile)));
 }
 
 already_AddRefed<nsToolkitProfile>
@@ -1502,7 +1558,7 @@ nsresult nsToolkitProfileService::CreateDefaultProfile(
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (mUseDedicatedProfile) {
-    SetDefaultProfile(mCurrent);
+    SetDefaultProfile(static_cast<nsIToolkitProfile*>(mCurrent));
   } else if (mUseDevEditionProfile) {
     mDevEditionDefault = mCurrent;
   } else {
@@ -2153,7 +2209,7 @@ nsresult nsToolkitProfileService::ApplyResetProfile(
       wasLocked = val.Equals("1");
     }
 
-    SetDefaultProfile(mCurrent);
+    SetDefaultProfile(static_cast<nsIToolkitProfile*>(mCurrent));
 
     // Make the locked state match if necessary.
     if (!wasLocked) {
@@ -2332,6 +2388,46 @@ nsToolkitProfileService::CreateProfile(nsIFile* aRootDir,
       CreateProfile(aRootDir, aName, aSource, getter_AddRefs(profile));
   profile.forget(aResult);
   return rv;
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::GetProfileByName(const nsACString& aName,
+                                          nsIToolkitProfile52** aResult) {
+  RefPtr<nsToolkitProfile> profile = GetProfileByName(aName);
+  if (profile) {
+    profile.forget(aResult);
+    return NS_OK;
+  }
+
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::LockProfilePath(nsIFile* aDirectory,
+                                         nsIFile* aTempDirectory,
+                                         nsIProfileLock** aResult) {
+  return NS_LockProfilePath(aDirectory, aTempDirectory, nullptr, aResult);
+}
+
+NS_IMETHODIMP
+nsToolkitProfileService::CreateProfile(nsIFile* aRootDir,
+                                       const nsACString& aName,
+                                       nsIToolkitProfile52** aResult) {
+  RefPtr<nsToolkitProfile> profile;
+  nsresult rv =
+      CreateProfile(aRootDir, aName, "profile-manager"_ns,
+                    getter_AddRefs(profile));
+  profile.forget(aResult);
+  return rv;
+}
+
+// 153 keeps one profile database per installation; profiles for other
+// applications can't be created.
+NS_IMETHODIMP
+nsToolkitProfileService::CreateDefaultProfileForApp(
+    const nsACString& aProfileName, const nsACString& aAppName,
+    const nsACString& aVendorName, nsIToolkitProfile52** aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 nsresult nsToolkitProfileService::CreateProfile(nsIFile* aRootDir,

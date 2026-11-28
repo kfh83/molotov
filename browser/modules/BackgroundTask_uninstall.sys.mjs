@@ -27,7 +27,7 @@ export async function runBackgroundTask() {
   console.log("Cleaning up update files.");
   try {
     await Cc["@mozilla.org/updates/update-manager;1"]
-      .getService(Ci.nsIUpdateManager)
+      .getService(Ci.nsIUpdateManager153)
       .doUninstallCleanup();
   } catch (ex) {
     console.error(ex);

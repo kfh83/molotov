@@ -311,7 +311,7 @@ class BackupTest(MarionetteTestCase):
             """
           let [newProfileName, outerResolve] = arguments;
           let profileSvc = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-            Ci.nsIToolkitProfileService
+            Ci.nsIToolkitProfileService153
           );
           let profile = profileSvc.getProfileByName(newProfileName);
           profile.remove(true);

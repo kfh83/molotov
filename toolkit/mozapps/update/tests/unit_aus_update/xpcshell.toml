@@ -151,3 +151,5 @@ reason = "Update directory migration is currently Windows only"
 skip-if = [
   "socketprocess_networking", # Bug 1759035
 ]
+
+["test_nsIUpdateService_52.js"]

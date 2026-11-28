@@ -1770,7 +1770,7 @@ var fetchBookmarkItem = async function (db, bookmarkItem) {
     item.title = "";
   }
 
-  item.tags = lazy.PlacesUtils.tagging.getTagsForURI(
+  item.tags = lazy.PlacesUtils.tagging.getTagsForURI153(
     lazy.PlacesUtils.toURI(bookmarkItem.url)
   );
 

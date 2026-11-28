@@ -41,6 +41,11 @@ void RecordEventNative(
     const mozilla::Maybe<CopyableTArray<EventExtraEntry>>& aExtra);
 
 // JS API Endpoints.
+// 52's recordEvent.
+nsresult RecordEvent52(const nsACString& aCategory, const nsACString& aMethod,
+                       const nsACString& aObject, JS::Handle<JS::Value> aValue,
+                       JS::Handle<JS::Value> aExtra, JSContext* cx,
+                       uint8_t optional_argc);
 nsresult RegisterBuiltinEvents(const nsACString& aCategory,
                                JS::Handle<JS::Value> aEventData, JSContext* cx);
 

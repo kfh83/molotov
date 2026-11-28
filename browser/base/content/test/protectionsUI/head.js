@@ -130,7 +130,7 @@ async function closeProtectionsPanel(win = window) {
 
 function checkClickTelemetry(objectName, value, source = "protectionspopup") {
   let events = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS
   ).parent;
   let buttonEvents = events.filter(
     e =>

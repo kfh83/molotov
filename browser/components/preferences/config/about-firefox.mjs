@@ -74,7 +74,7 @@ const UpdatesHelpers = {
       Ci.nsIApplicationUpdateService
     );
     let um = Cc["@mozilla.org/updates/update-manager;1"].getService(
-      Ci.nsIUpdateManager
+      Ci.nsIUpdateManager153
     );
     // We don't want to see an idle state just because the updater hasn't
     // initialized yet.

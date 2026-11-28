@@ -16,14 +16,14 @@
  * Thread proxy from the main thread to the worker thread.
  */
 class UrlClassifierDBServiceWorkerProxy final
-    : public nsIUrlClassifierDBService {
+    : public nsIUrlClassifierDBService153 {
  public:
   explicit UrlClassifierDBServiceWorkerProxy(
       nsUrlClassifierDBServiceWorker* aTarget)
       : mTarget(aTarget) {}
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIURLCLASSIFIERDBSERVICE
+  NS_DECL_NSIURLCLASSIFIERDBSERVICE153
 
   class LookupRunnable : public mozilla::Runnable {
    public:
@@ -203,20 +203,21 @@ class UrlClassifierDBServiceWorkerProxy final
 // The remaining classes here are all proxies to the main thread
 
 class UrlClassifierLookupCallbackProxy final
-    : public nsIUrlClassifierLookupCallback {
+    : public nsIUrlClassifierLookupCallback153 {
  public:
   explicit UrlClassifierLookupCallbackProxy(
-      nsIUrlClassifierLookupCallback* aTarget)
-      : mTarget(new nsMainThreadPtrHolder<nsIUrlClassifierLookupCallback>(
+      nsIUrlClassifierLookupCallback153* aTarget)
+      : mTarget(new nsMainThreadPtrHolder<nsIUrlClassifierLookupCallback153>(
             "UrlClassifierLookupCallbackProxy::mTarget", aTarget)) {}
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIURLCLASSIFIERLOOKUPCALLBACK
+  NS_DECL_NSIURLCLASSIFIERLOOKUPCALLBACK153
 
   class LookupCompleteRunnable : public mozilla::Runnable {
    public:
     LookupCompleteRunnable(
-        const nsMainThreadPtrHandle<nsIUrlClassifierLookupCallback>& aTarget,
+        const nsMainThreadPtrHandle<nsIUrlClassifierLookupCallback153>& aTarget,
         mozilla::UniquePtr<mozilla::safebrowsing::LookupResultArray> aResults)
         : mozilla::Runnable(
               "UrlClassifierLookupCallbackProxy::LookupCompleteRunnable"),
@@ -226,14 +227,14 @@ class UrlClassifierLookupCallbackProxy final
     NS_DECL_NSIRUNNABLE
 
    private:
-    const nsMainThreadPtrHandle<nsIUrlClassifierLookupCallback> mTarget;
+    const nsMainThreadPtrHandle<nsIUrlClassifierLookupCallback153> mTarget;
     mozilla::UniquePtr<mozilla::safebrowsing::LookupResultArray> mResults;
   };
 
  private:
   ~UrlClassifierLookupCallbackProxy() = default;
 
-  const nsMainThreadPtrHandle<nsIUrlClassifierLookupCallback> mTarget;
+  const nsMainThreadPtrHandle<nsIUrlClassifierLookupCallback153> mTarget;
 };
 
 class UrlClassifierCallbackProxy final : public nsIUrlClassifierCallback {

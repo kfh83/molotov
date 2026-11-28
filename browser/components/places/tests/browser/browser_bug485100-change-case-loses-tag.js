@@ -46,7 +46,7 @@ add_task(async function test() {
       await promiseNotification;
 
       // test that the tag has been added in the backend
-      is(PlacesUtils.tagging.getTagsForURI(testURI)[0], testTag, "tags match");
+      is(PlacesUtils.tagging.getTagsForURI153(testURI)[0], testTag, "tags match");
 
       // change the tag
       await TestUtils.waitForCondition(
@@ -65,7 +65,7 @@ add_task(async function test() {
 
       // test that the tag has been added in the backend
       is(
-        PlacesUtils.tagging.getTagsForURI(testURI)[0],
+        PlacesUtils.tagging.getTagsForURI153(testURI)[0],
         testTagUpper,
         "tags match"
       );

@@ -22,7 +22,7 @@ async function clearTelemetry() {
   Services.telemetry.clearEvents();
   return TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_ALL_CHANNELS,
+      Ci.nsITelemetry153.DATASET_ALL_CHANNELS,
       true
     ).content;
     return !events || !events.length;

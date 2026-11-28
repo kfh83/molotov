@@ -181,7 +181,7 @@ Preferences.addSetting(
     _getLaunchOnLoginEnabledValue: false,
     get startWithLastProfile() {
       return Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-        Ci.nsIToolkitProfileService
+        Ci.nsIToolkitProfileService153
       ).startWithLastProfile;
     },
     get() {
@@ -265,7 +265,7 @@ Preferences.addSetting({
     }
     let startWithLastProfile = Cc[
       "@mozilla.org/toolkit/profile-service;1"
-    ].getService(Ci.nsIToolkitProfileService).startWithLastProfile;
+    ].getService(Ci.nsIToolkitProfileService153).startWithLastProfile;
 
     return !startWithLastProfile && windowsLaunchOnLoginEnabled.value;
   },
@@ -280,7 +280,7 @@ Preferences.addSetting({
     }
     let startWithLastProfile = Cc[
       "@mozilla.org/toolkit/profile-service;1"
-    ].getService(Ci.nsIToolkitProfileService).startWithLastProfile;
+    ].getService(Ci.nsIToolkitProfileService153).startWithLastProfile;
 
     return (
       startWithLastProfile &&

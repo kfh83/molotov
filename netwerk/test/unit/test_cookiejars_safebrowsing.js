@@ -121,7 +121,7 @@ function run_test() {
 add_test(function test_safebrowsing_update() {
   var streamUpdater = Cc[
     "@mozilla.org/url-classifier/streamupdater;1"
-  ].getService(Ci.nsIUrlClassifierStreamUpdater);
+  ].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
   function onSuccess() {
     run_next_test();
@@ -133,37 +133,33 @@ add_test(function test_safebrowsing_update() {
     do_throw("ERROR: received onDownloadError!");
   }
 
-  streamUpdater.downloadUpdates(
-    "test-phish-simple,test-malware-simple",
-    "",
-    "",
-    true,
-    "test",
-    URL + safebrowsingUpdatePath,
-    onSuccess,
-    onUpdateError,
-    onDownloadError
-  );
+  streamUpdater.downloadUpdates153("test-phish-simple,test-malware-simple",
+  "",
+  "",
+  true,
+  "test",
+  URL + safebrowsingUpdatePath,
+  onSuccess,
+  onUpdateError,
+  onDownloadError);
 });
 
 add_test(function test_safebrowsing_gethash() {
   var hashCompleter = Cc[
     "@mozilla.org/url-classifier/hashcompleter;1"
-  ].getService(Ci.nsIUrlClassifierHashCompleter);
+  ].getService(Ci.nsIUrlClassifierHashCompleter153);
 
-  hashCompleter.complete(
-    "aaaa",
-    URL + safebrowsingGethashPath,
-    "test-phish-simple",
-    {
-      completionV2() {},
-
-      completionFinished(status) {
-        Assert.equal(status, Cr.NS_OK);
-        run_next_test();
-      },
-    }
-  );
+  hashCompleter.complete153("aaaa",
+  URL + safebrowsingGethashPath,
+  "test-phish-simple",
+  {
+    completionV2() {},
+  
+    completionFinished(status) {
+      Assert.equal(status, Cr.NS_OK);
+      run_next_test();
+    },
+  });
 });
 
 add_test(function test_non_safebrowsing_cookie() {

@@ -23,7 +23,7 @@ async function assertTagForURLs(tag, urls, message) {
 }
 
 function assertURLHasTags(url, tags, message) {
-  let actualTags = PlacesUtils.tagging.getTagsForURI(uri(url));
+  let actualTags = PlacesUtils.tagging.getTagsForURI153(uri(url));
   deepEqual(actualTags.sort(compareAscending), tags, message);
 }
 

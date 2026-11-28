@@ -26,7 +26,7 @@ function validateResults() {
   toolbar.containerOpen = false;
 
   // test for our tag
-  var tags = PlacesUtils.tagging.getTagsForURI(Services.io.newURI(ITEM_URL));
+  var tags = PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(ITEM_URL));
   Assert.equal(tags.length, 1);
   Assert.equal(tags[0], TAG_NAME);
 }

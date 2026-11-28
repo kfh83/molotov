@@ -46,7 +46,7 @@
     function runTest() {
       // Setup the places tree contents.
       let tree = document.getElementById("tree");
-      tree.place = `place:type=${Ci.nsINavHistoryQueryOptions.RESULTS_AS_LEFT_PANE_QUERY}&excludeItems=1&expandQueries=0`;
+      tree.place = `place:type=${Ci.nsINavHistoryQueryOptions153.RESULTS_AS_LEFT_PANE_QUERY}&excludeItems=1&expandQueries=0`;
 
       // The query-property is set on the title column for each row.
       let titleColumn = tree.columns.getColumnAt(0);
@@ -55,7 +55,7 @@
       tree.selectItems([PlacesUtils.virtualAllBookmarksGuid]);
       PlacesUtils.asContainer(tree.selectedNode).containerOpen = true;
       is(tree.selectedNode.uri,
-         "place:type=" + Ci.nsINavHistoryQueryOptions.RESULTS_AS_ROOTS_QUERY,
+         "place:type=" + Ci.nsINavHistoryQueryOptions153.RESULTS_AS_ROOTS_QUERY,
          "Opened All Bookmarks");
 
       const topLevelGuids = [

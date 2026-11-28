@@ -19,6 +19,8 @@
 #include "nsQueryObject.h"
 #include "prprf.h"
 #include "nsVariant.h"
+#include "nsIClassInfoImpl.h"
+#include "nsNavHistory52.h"
 
 using namespace mozilla;
 using namespace mozilla::places;
@@ -101,6 +103,13 @@ static void SetOptionsKeyUint32(const nsCString& aValue,
 #define QUERYKEY_NOTTAGS "!tags"
 #define QUERYKEY_ASYNC_ENABLED "asyncEnabled"
 #define QUERYKEY_TRANSITION "transition"
+// 52's keys.
+#define QUERYKEY_ONLY_BOOKMARKED "onlyBookmarked"
+#define QUERYKEY_FOLDER "folder"
+#define QUERYKEY_NOTANNOTATION "!annotation"
+#define QUERYKEY_ANNOTATION "annotation"
+#define QUERYKEY_SORTING_ANNOTATION "sortingAnnotation"
+#define QUERYKEY_EXCLUDE_READ_ONLY_FOLDERS "excludeReadOnlyFolders"
 
 inline void AppendAmpersandIfNonempty(nsACString& aString) {
   if (!aString.IsEmpty()) aString.Append('&');
@@ -257,11 +266,47 @@ nsNavHistory::QueryToQueryString(nsINavHistoryQuery* aQuery,
     AppendInt64(queryString, transitions[i]);
   }
 
+  // only bookmarked (52)
+  if (query->OnlyBookmarked()) {
+    AppendAmpersandIfNonempty(queryString);
+    queryString += nsLiteralCString(QUERYKEY_ONLY_BOOKMARKED "=1");
+  }
+
+  // annotation (52)
+  if (!query->Annotation().IsEmpty()) {
+    nsAutoCString escaped;
+    if (!NS_Escape(query->Annotation(), escaped, url_XAlphas)) {
+      return NS_ERROR_OUT_OF_MEMORY;
+    }
+    AppendAmpersandIfNonempty(queryString);
+    if (query->AnnotationIsNot()) {
+      queryString += nsLiteralCString(QUERYKEY_NOTANNOTATION "=");
+    } else {
+      queryString += nsLiteralCString(QUERYKEY_ANNOTATION "=");
+    }
+    queryString += escaped;
+  }
+
   // sorting
   if (options->SortingMode() != nsINavHistoryQueryOptions::SORT_BY_NONE) {
     AppendAmpersandIfNonempty(queryString);
     queryString += nsLiteralCString(QUERYKEY_SORT "=");
     AppendInt16(queryString, static_cast<int16_t>(options->SortingMode()));
+  }
+
+  // sorting annotation (52)
+  if (!options->SortingAnnotation().IsEmpty() &&
+      (options->SortingMode() ==
+           nsINavHistoryQueryOptions52::SORT_BY_ANNOTATION_ASCENDING ||
+       options->SortingMode() ==
+           nsINavHistoryQueryOptions52::SORT_BY_ANNOTATION_DESCENDING)) {
+    nsAutoCString escaped;
+    if (!NS_Escape(options->SortingAnnotation(), escaped, url_XAlphas)) {
+      return NS_ERROR_OUT_OF_MEMORY;
+    }
+    AppendAmpersandIfNonempty(queryString);
+    queryString += nsLiteralCString(QUERYKEY_SORTING_ANNOTATION "=");
+    queryString += escaped;
   }
 
   // result type
@@ -313,6 +358,12 @@ nsNavHistory::QueryToQueryString(nsINavHistoryQuery* aQuery,
   if (options->AsyncEnabled()) {
     AppendAmpersandIfNonempty(queryString);
     queryString += nsLiteralCString(QUERYKEY_ASYNC_ENABLED "=1");
+  }
+
+  // exclude read-only folders (52)
+  if (options->ExcludeReadOnlyFolders()) {
+    AppendAmpersandIfNonempty(queryString);
+    queryString += nsLiteralCString(QUERYKEY_EXCLUDE_READ_ONLY_FOLDERS "=1");
   }
 
   aQueryString.AssignLiteral("place:");
@@ -467,6 +518,44 @@ nsresult nsNavHistory::TokensToQuery(const nsTArray<QueryKeyValuePair>& aTokens,
     } else if (kvp.key.EqualsLiteral(QUERYKEY_ASYNC_ENABLED)) {
       SetOptionsKeyBool(kvp.value, aOptions,
                         &nsINavHistoryQueryOptions::SetAsyncEnabled);
+
+      // 52's folders, by item id or root name
+    } else if (kvp.key.EqualsLiteral(QUERYKEY_FOLDER)) {
+      nsAutoCString guid;
+      if (NS_SUCCEEDED(FolderToGuid52(kvp.value, guid))) {
+        parents.AppendElement(guid);
+      } else {
+        NS_WARNING("folders value in query is invalid, ignoring");
+      }
+
+      // only bookmarked (52)
+    } else if (kvp.key.EqualsLiteral(QUERYKEY_ONLY_BOOKMARKED)) {
+      bool value;
+      if (NS_SUCCEEDED(ParseQueryBooleanString(kvp.value, &value))) {
+        aQuery->SetOnlyBookmarked(value);
+      }
+
+      // annotations (52)
+    } else if (kvp.key.EqualsLiteral(QUERYKEY_NOTANNOTATION) ||
+               kvp.key.EqualsLiteral(QUERYKEY_ANNOTATION)) {
+      nsAutoCString unescaped(kvp.value);
+      NS_UnescapeURL(unescaped);  // modifies input
+      aQuery->SetAnnotationIsNot(kvp.key.EqualsLiteral(QUERYKEY_NOTANNOTATION));
+      aQuery->SetAnnotation(unescaped);
+
+      // sorting annotation (52)
+    } else if (kvp.key.EqualsLiteral(QUERYKEY_SORTING_ANNOTATION)) {
+      nsAutoCString unescaped(kvp.value);
+      NS_UnescapeURL(unescaped);  // modifies input
+      aOptions->SetSortingAnnotation(unescaped);
+
+      // exclude read-only folders (52)
+    } else if (kvp.key.EqualsLiteral(QUERYKEY_EXCLUDE_READ_ONLY_FOLDERS)) {
+      bool value;
+      if (NS_SUCCEEDED(ParseQueryBooleanString(kvp.value, &value))) {
+        aOptions->SetExcludeReadOnlyFolders(value);
+      }
+
       // unknown key
     } else {
       NS_WARNING("TokensToQueries(), ignoring unknown key: ");
@@ -509,7 +598,24 @@ nsresult ParseQueryBooleanString(const nsCString& aString, bool* aValue) {
 
 // nsINavHistoryQuery **********************************************************
 
-NS_IMPL_ISUPPORTS(nsNavHistoryQuery, nsNavHistoryQuery, nsINavHistoryQuery)
+#define NS_NAVHISTORYQUERY_CLASSINFO_CID \
+  {0x67dc2697, 0xdf9f, 0x45de, {0xa4, 0xdd, 0xed, 0x59, 0x77, 0xc7, 0xb7, 0xf5}}
+NS_IMPL_CLASSINFO(nsNavHistoryQuery, nullptr, 0,
+                  NS_NAVHISTORYQUERY_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistoryQuery, nsINavHistoryQuery,
+                            nsINavHistoryQuery52)
+
+NS_IMPL_ADDREF(nsNavHistoryQuery)
+NS_IMPL_RELEASE(nsNavHistoryQuery)
+
+NS_INTERFACE_MAP_BEGIN(nsNavHistoryQuery)
+  NS_INTERFACE_MAP_ENTRY(nsNavHistoryQuery)
+  NS_INTERFACE_MAP_ENTRY(nsINavHistoryQuery)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryQuery52,
+                                   new nsNavHistoryQuery52(this))
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_IMPL_QUERY_CLASSINFO(nsNavHistoryQuery)
+NS_INTERFACE_MAP_END
 
 // nsINavHistoryQuery::nsNavHistoryQuery
 //
@@ -525,7 +631,9 @@ nsNavHistoryQuery::nsNavHistoryQuery()
       mEndTime(0),
       mEndTimeReference(TIME_RELATIVE_EPOCH),
       mDomainIsHost(false),
-      mTagsAreNot(false) {
+      mTagsAreNot(false),
+      mOnlyBookmarked(false),
+      mAnnotationIsNot(false) {
   // differentiate not set (IsVoid) from empty string (local files)
   mDomain.SetIsVoid(true);
 }
@@ -544,7 +652,10 @@ nsNavHistoryQuery::nsNavHistoryQuery(const nsNavHistoryQuery& aOther)
       mParents(aOther.mParents.Clone()),
       mTags(aOther.mTags.Clone()),
       mTagsAreNot(aOther.mTagsAreNot),
-      mTransitions(aOther.mTransitions.Clone()) {}
+      mTransitions(aOther.mTransitions.Clone()),
+      mOnlyBookmarked(aOther.mOnlyBookmarked),
+      mAnnotation(aOther.mAnnotation),
+      mAnnotationIsNot(aOther.mAnnotationIsNot) {}
 
 NS_IMETHODIMP nsNavHistoryQuery::GetBeginTime(PRTime* aBeginTime) {
   *aBeginTime = mBeginTime;
@@ -869,8 +980,25 @@ nsresult nsNavHistoryQuery::QueryStringToQuery(
 }
 
 // nsNavHistoryQueryOptions
-NS_IMPL_ISUPPORTS(nsNavHistoryQueryOptions, nsNavHistoryQueryOptions,
-                  nsINavHistoryQueryOptions)
+#define NS_NAVHISTORYQUERYOPTIONS_CLASSINFO_CID \
+  {0xb9edfec2, 0x5ba4, 0x4a7d, {0xba, 0x82, 0xfb, 0xc3, 0xec, 0x48, 0xfd, 0x5b}}
+NS_IMPL_CLASSINFO(nsNavHistoryQueryOptions, nullptr, 0,
+                  NS_NAVHISTORYQUERYOPTIONS_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistoryQueryOptions,
+                            nsINavHistoryQueryOptions,
+                            nsINavHistoryQueryOptions52)
+
+NS_IMPL_ADDREF(nsNavHistoryQueryOptions)
+NS_IMPL_RELEASE(nsNavHistoryQueryOptions)
+
+NS_INTERFACE_MAP_BEGIN(nsNavHistoryQueryOptions)
+  NS_INTERFACE_MAP_ENTRY(nsNavHistoryQueryOptions)
+  NS_INTERFACE_MAP_ENTRY(nsINavHistoryQueryOptions)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryQueryOptions52,
+                                   new nsNavHistoryQueryOptions52(this))
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_IMPL_QUERY_CLASSINFO(nsNavHistoryQueryOptions)
+NS_INTERFACE_MAP_END
 
 nsNavHistoryQueryOptions::nsNavHistoryQueryOptions()
     : mSort(0),
@@ -881,7 +1009,8 @@ nsNavHistoryQueryOptions::nsNavHistoryQueryOptions()
       mIncludeHidden(false),
       mMaxResults(0),
       mQueryType(nsINavHistoryQueryOptions::QUERY_TYPE_HISTORY),
-      mAsyncEnabled(false) {}
+      mAsyncEnabled(false),
+      mExcludeReadOnlyFolders(false) {}
 
 nsNavHistoryQueryOptions::nsNavHistoryQueryOptions(
     const nsNavHistoryQueryOptions& other)
@@ -893,7 +1022,9 @@ nsNavHistoryQueryOptions::nsNavHistoryQueryOptions(
       mIncludeHidden(other.mIncludeHidden),
       mMaxResults(other.mMaxResults),
       mQueryType(other.mQueryType),
-      mAsyncEnabled(other.mAsyncEnabled) {}
+      mAsyncEnabled(other.mAsyncEnabled),
+      mSortingAnnotation(other.mSortingAnnotation),
+      mExcludeReadOnlyFolders(other.mExcludeReadOnlyFolders) {}
 
 // sortingMode
 NS_IMETHODIMP
@@ -916,11 +1047,16 @@ nsNavHistoryQueryOptions::GetResultType(uint16_t* aType) {
 }
 NS_IMETHODIMP
 nsNavHistoryQueryOptions::SetResultType(uint16_t aType) {
+  // 52 ran its never implemented RESULTS_AS_FULL_VISIT as visits.
+  if (aType == nsINavHistoryQueryOptions52::RESULTS_AS_FULL_VISIT) {
+    aType = RESULTS_AS_VISIT;
+  }
   if (aType > RESULTS_AS_LEFT_PANE_QUERY) return NS_ERROR_INVALID_ARG;
   // Tag queries, containers and the roots query are bookmarks related, so we
   // set the QueryType accordingly.
+  // 52 also forced tag contents to bookmarks.
   if (aType == RESULTS_AS_TAGS_ROOT || aType == RESULTS_AS_ROOTS_QUERY ||
-      aType == RESULTS_AS_LEFT_PANE_QUERY) {
+      aType == RESULTS_AS_LEFT_PANE_QUERY || aType == RESULTS_AS_TAG_CONTENTS) {
     mQueryType = QUERY_TYPE_BOOKMARKS;
   }
   mResultType = aType;
@@ -998,7 +1134,8 @@ nsNavHistoryQueryOptions::SetQueryType(uint16_t aQueryType) {
   // resultType is set.
   if (mResultType == RESULTS_AS_TAGS_ROOT ||
       mResultType == RESULTS_AS_LEFT_PANE_QUERY ||
-      mResultType == RESULTS_AS_ROOTS_QUERY) {
+      mResultType == RESULTS_AS_ROOTS_QUERY ||
+      mResultType == RESULTS_AS_TAG_CONTENTS) {
     return NS_OK;
   }
   mQueryType = aQueryType;

@@ -38,6 +38,8 @@ run-sequentially = ["true"] # fails 85% of the time in parallel
 
 ["test_malwaretable_pref.js"]
 
+["test_nsIUrlClassifier_52.js"]
+
 ["test_partial.js"]
 
 ["test_platform_specific_threats.js"]

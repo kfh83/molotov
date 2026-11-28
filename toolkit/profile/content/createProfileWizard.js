@@ -26,7 +26,7 @@ var gProfileDisplay;
 function initWizard() {
   try {
     gProfileService = C[ToolkitProfileService].getService(
-      I.nsIToolkitProfileService
+      I.nsIToolkitProfileService153
     );
     gProfileManagerBundle = document.getElementById("bundle_profileManager");
 
@@ -248,7 +248,7 @@ function onFinish(event) {
 
   // Create profile named profileName in profileRoot.
   try {
-    profile = gProfileService.createProfile(gProfileRoot, profileName, source);
+    profile = gProfileService.createProfile153(gProfileRoot, profileName, source);
   } catch (e) {
     var profileCreationFailed = gProfileManagerBundle.getString(
       "profileCreationFailed"

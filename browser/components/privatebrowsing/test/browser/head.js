@@ -92,7 +92,7 @@ function waitForTelemetryEvent(category, value) {
   info("waiting for telemetry event");
   return TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       false
     ).content;
 
@@ -117,7 +117,7 @@ function waitForTelemetryEvent(category, value) {
 async function setupMSExperimentWithMessage(message) {
   Services.telemetry.clearEvents();
   Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     true
   );
   let doExperimentCleanup = await NimbusTestUtils.enrollWithFeatureConfig(

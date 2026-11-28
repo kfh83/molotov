@@ -73,7 +73,7 @@ export var UpdatePing = {
     // previous assumptions, we can simply get the channel from the update and assume
     // it matches with the state previous to the update.
     let updateManager = Cc["@mozilla.org/updates/update-manager;1"].getService(
-      Ci.nsIUpdateManager
+      Ci.nsIUpdateManager153
     );
     let update = updateManager
       ? await updateManager.updateInstalledAtStartup()
@@ -136,7 +136,7 @@ export var UpdatePing = {
     // Get the information about the update we're going to apply from the
     // update manager.
     let updateManager = Cc["@mozilla.org/updates/update-manager;1"].getService(
-      Ci.nsIUpdateManager
+      Ci.nsIUpdateManager153
     );
     let update = updateManager ? await updateManager.getReadyUpdate() : null;
     if (!update) {

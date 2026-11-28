@@ -17,7 +17,7 @@ add_task(async function test_app_update_URL() {
   );
 
   let checker = Cc["@mozilla.org/updates/update-checker;1"].getService(
-    Ci.nsIUpdateChecker
+    Ci.nsIUpdateChecker153
   );
   let expected = await checker.getUpdateURL(checker.BACKGROUND_CHECK);
 

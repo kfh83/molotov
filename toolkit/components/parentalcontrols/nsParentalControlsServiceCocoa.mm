@@ -8,7 +8,8 @@
 
 #import <Cocoa/Cocoa.h>
 
-NS_IMPL_ISUPPORTS(nsParentalControlsService, nsIParentalControlsService)
+NS_IMPL_ISUPPORTS(nsParentalControlsService, nsIParentalControlsService,
+                  nsIParentalControlsService153)
 
 nsParentalControlsService::nsParentalControlsService() : mEnabled(false) {
   mEnabled = CFPreferencesAppValueIsForced(
@@ -40,6 +41,18 @@ nsParentalControlsService::Log(int16_t aEntryType, bool blocked,
                                nsIURI* aSource, nsIFile* aTarget) {
   // silently drop on the floor
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsParentalControlsService::RequestURIOverride(
+    nsIURI* aTarget, nsIInterfaceRequestor* aWindowContext, bool* _retval) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsParentalControlsService::RequestURIOverrides(
+    nsIArray* aTargets, nsIInterfaceRequestor* aWindowContext, bool* _retval) {
+  return NS_ERROR_NOT_AVAILABLE;
 }
 
 NS_IMETHODIMP

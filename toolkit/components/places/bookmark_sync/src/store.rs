@@ -11,7 +11,7 @@ use dogear::{
 use nsstring::nsString;
 use storage::{Conn, Step};
 use url::Url;
-use xpcom::interfaces::{mozISyncedBookmarksMerger, nsINavBookmarksService};
+use xpcom::interfaces::{mozISyncedBookmarksMerger, nsINavBookmarksService153};
 
 use crate::driver::{AbortController, Driver};
 use crate::error::{Error, Result};
@@ -175,11 +175,11 @@ impl<'s> Store<'s> {
 
         let typ: i64 = step.get_by_name("type")?;
         let kind = match u16::try_from(typ) {
-            Ok(nsINavBookmarksService::TYPE_BOOKMARK) => match url.as_ref() {
+            Ok(nsINavBookmarksService153::TYPE_BOOKMARK) => match url.as_ref() {
                 Some(u) if u.scheme() == "place" => Kind::Query,
                 _ => Kind::Bookmark,
             },
-            Ok(nsINavBookmarksService::TYPE_FOLDER) => {
+            Ok(nsINavBookmarksService153::TYPE_FOLDER) => {
                 let is_livemark: i64 = step.get_by_name("isLivemark")?;
                 if is_livemark == 1 {
                     Kind::Livemark
@@ -187,7 +187,7 @@ impl<'s> Store<'s> {
                     Kind::Folder
                 }
             }
-            Ok(nsINavBookmarksService::TYPE_SEPARATOR) => Kind::Separator,
+            Ok(nsINavBookmarksService153::TYPE_SEPARATOR) => Kind::Separator,
             _ => return Err(Error::UnknownItemType(typ)),
         };
 
@@ -206,7 +206,7 @@ impl<'s> Store<'s> {
         } else {
             let sync_status: i64 = step.get_by_name("syncStatus")?;
             match u16::try_from(sync_status) {
-                Ok(nsINavBookmarksService::SYNC_STATUS_NORMAL) => None,
+                Ok(nsINavBookmarksService153::SYNC_STATUS_NORMAL) => None,
                 _ => match kind {
                     Kind::Bookmark | Kind::Query => {
                         let raw_title: nsString = step.get_by_name("title")?;
@@ -594,11 +594,11 @@ fn update_local_items_in_places<'t>(
             }),
             mozISyncedBookmarksMerger::KIND_BOOKMARK,
             mozISyncedBookmarksMerger::KIND_QUERY,
-            nsINavBookmarksService::TYPE_BOOKMARK,
+            nsINavBookmarksService153::TYPE_BOOKMARK,
             mozISyncedBookmarksMerger::KIND_FOLDER,
             mozISyncedBookmarksMerger::KIND_LIVEMARK,
-            nsINavBookmarksService::TYPE_FOLDER,
-            nsINavBookmarksService::TYPE_SEPARATOR,
+            nsINavBookmarksService153::TYPE_FOLDER,
+            nsINavBookmarksService153::TYPE_SEPARATOR,
         ))?;
         for (index, op) in chunk.iter().enumerate() {
             controller.err_if_aborted()?;
@@ -640,7 +640,7 @@ fn update_local_items_in_places<'t>(
                 let sync_status = if op.merged_node.remote_guid_changed() {
                     None
                 } else {
-                    Some(nsINavBookmarksService::SYNC_STATUS_NORMAL)
+                    Some(nsINavBookmarksService153::SYNC_STATUS_NORMAL)
                 };
                 write!(
                     f,
@@ -891,7 +891,7 @@ fn apply_remote_items(db: &Conn, driver: &Driver, controller: &AbortController) 
               and *before* inserting new ones, so that the above DELETEs select
               the correct affected items. */
            fk = excluded.fk",
-        syncStatusNormal = nsINavBookmarksService::SYNC_STATUS_NORMAL
+        syncStatusNormal = nsINavBookmarksService153::SYNC_STATUS_NORMAL
     ))?;
     // The roots are never in `itemsToApply` but still need to (well, at least
     // *should*) have a syncStatus of NORMAL after a reconcilliation. The
@@ -902,7 +902,7 @@ fn apply_remote_items(db: &Conn, driver: &Driver, controller: &AbortController) 
          WHERE guid IN {user_roots} OR
                guid = '{root}'
                ",
-        syncStatusNormal = nsINavBookmarksService::SYNC_STATUS_NORMAL,
+        syncStatusNormal = nsINavBookmarksService153::SYNC_STATUS_NORMAL,
         root = dogear::ROOT_GUID,
         user_roots = user_roots_as_sql_set(),
     ))?;

@@ -37,7 +37,7 @@ const lazy = XPCOMUtils.declareLazy({
   },
   listManager: {
     service: "@mozilla.org/url-classifier/listmanager;1",
-    iid: Ci.nsIUrlListManager,
+    iid: Ci.nsIUrlListManager153,
   },
   gParentalControlsService: () =>
     "@mozilla.org/parental-controls-service;1" in Cc

@@ -21,7 +21,8 @@
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsParentalControlsService, nsIParentalControlsService)
+NS_IMPL_ISUPPORTS(nsParentalControlsService, nsIParentalControlsService,
+                  nsIParentalControlsService153)
 
 // Get the SID string for the user associated with this process's token.
 static nsAutoString GetUserSid() {
@@ -180,14 +181,126 @@ nsParentalControlsService::Log(int16_t aEntryType, bool blocked,
   }
 
   switch (aEntryType) {
-    case ePCLog_URIVisit:
+    case nsIParentalControlsService::ePCLog_URIVisit:
       // Not needed, Vista's web content filter handles this for us
       break;
-    case ePCLog_FileDownload:
+    case nsIParentalControlsService::ePCLog_FileDownload:
       LogFileDownload(blocked, aSource, aTarget);
       break;
     default:
       break;
+  }
+
+  return NS_OK;
+}
+
+static HWND OverrideParentWindow(nsIInterfaceRequestor* aWindowContext) {
+  HWND hWnd = nullptr;
+  nsCOMPtr<nsIWidget> widget(do_GetInterface(aWindowContext));
+  if (widget) {
+    hWnd = (HWND)widget->GetNativeData(NS_NATIVE_WINDOW);
+  }
+  return hWnd ? hWnd : GetDesktopWindow();
+}
+
+NS_IMETHODIMP
+nsParentalControlsService::RequestURIOverride(
+    nsIURI* aTarget, nsIInterfaceRequestor* aWindowContext, bool* _retval) {
+  *_retval = false;
+
+  if (!mEnabled || !mPC) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  NS_ENSURE_ARG_POINTER(aTarget);
+
+  nsAutoCString spec;
+  aTarget->GetSpec(spec);
+  if (spec.IsEmpty()) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  HWND hWnd = OverrideParentWindow(aWindowContext);
+
+  BOOL ret;
+  RefPtr<IWPCWebSettings> wpcws;
+  if (SUCCEEDED(mPC->GetWebSettings(nullptr, getter_AddRefs(wpcws)))) {
+    wpcws->RequestURLOverride(hWnd, NS_ConvertUTF8toUTF16(spec).get(), 0,
+                              nullptr, &ret);
+    *_retval = ret;
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsParentalControlsService::RequestURIOverrides(
+    nsIArray* aTargets, nsIInterfaceRequestor* aWindowContext, bool* _retval) {
+  *_retval = false;
+
+  if (!mEnabled || !mPC) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  NS_ENSURE_ARG_POINTER(aTargets);
+
+  uint32_t arrayLength = 0;
+  aTargets->GetLength(&arrayLength);
+  if (!arrayLength) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  if (arrayLength == 1) {
+    nsCOMPtr<nsIURI> uri = do_QueryElementAt(aTargets, 0);
+    if (!uri) {
+      return NS_ERROR_INVALID_ARG;
+    }
+    return RequestURIOverride(uri, aWindowContext, _retval);
+  }
+
+  HWND hWnd = OverrideParentWindow(aWindowContext);
+
+  nsAutoCString rootSpec;
+  nsCOMPtr<nsIURI> rootURI = do_QueryElementAt(aTargets, 0);
+  if (!rootURI) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  rootURI->GetSpec(rootSpec);
+  if (rootSpec.IsEmpty()) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  nsTArray<nsString> subURIs;
+  for (uint32_t idx = 1; idx < arrayLength; idx++) {
+    nsCOMPtr<nsIURI> uri = do_QueryElementAt(aTargets, idx);
+    if (!uri) {
+      continue;
+    }
+
+    nsAutoCString subURI;
+    if (NS_FAILED(uri->GetSpec(subURI))) {
+      continue;
+    }
+
+    subURIs.AppendElement(NS_ConvertUTF8toUTF16(subURI));
+  }
+
+  if (subURIs.IsEmpty()) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  nsTArray<LPCWSTR> arrUrls;
+  for (const nsString& subURI : subURIs) {
+    arrUrls.AppendElement(subURI.get());
+  }
+
+  BOOL ret;
+  RefPtr<IWPCWebSettings> wpcws;
+  if (SUCCEEDED(mPC->GetWebSettings(nullptr, getter_AddRefs(wpcws)))) {
+    wpcws->RequestURLOverride(hWnd, NS_ConvertUTF8toUTF16(rootSpec).get(),
+                              arrUrls.Length(), arrUrls.Elements(), &ret);
+    *_retval = ret;
   }
 
   return NS_OK;

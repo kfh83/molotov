@@ -2,10 +2,10 @@
  * http://creativecommons.org/publicdomain/zero/1.0/ */
 
 var dbService = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-  Ci.nsIUrlClassifierDBService
+  Ci.nsIUrlClassifierDBService153
 );
 var listmanager = Cc["@mozilla.org/url-classifier/listmanager;1"].getService(
-  Ci.nsIUrlListManager
+  Ci.nsIUrlListManager153
 );
 
 var timer;
@@ -32,11 +32,9 @@ function doUpdate(update) {
   };
 
   try {
-    dbService.beginUpdate(
-      listener,
-      "test-malware-simple,test-unwanted-simple",
-      ""
-    );
+    dbService.beginUpdate153(listener,
+    "test-malware-simple,test-unwanted-simple",
+    "");
     dbService.beginStream("", "");
     dbService.updateStream(update);
     dbService.finishStream();

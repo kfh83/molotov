@@ -147,7 +147,7 @@ function getDialogId(dialogDoc) {
 
 function assertTelemetryRecorded(events) {
   let snapshot = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     true
   );
 

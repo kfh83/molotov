@@ -116,6 +116,8 @@ skip-if = [
 
 ["test_logins_metainfo.js"]
 
+["test_nsILoginMetaInfo_52.js"]
+
 ["test_logins_search.js"]
 
 ["test_maybeImportLogin.js"]

@@ -48,7 +48,7 @@ class PlacesViewBase {
   _nativeView = false;
 
   static interfaces = [
-    Ci.nsINavHistoryResultObserver,
+    Ci.nsINavHistoryResultObserver153,
     Ci.nsISupportsWeakReference,
   ];
 
@@ -66,7 +66,7 @@ class PlacesViewBase {
       options = {};
     history.queryStringToQuery(val, query, options);
     let result = history.executeQuery(query.value, options.value);
-    result.addObserver(this);
+    result.addObserver153(this);
   }
 
   _result = null;
@@ -79,7 +79,7 @@ class PlacesViewBase {
     }
 
     if (this._result) {
-      this._result.removeObserver(this);
+      this._result.removeObserver153(this);
       this._resultNode.containerOpen = false;
     }
 
@@ -661,7 +661,7 @@ class PlacesViewBase {
 
   uninit() {
     if (this._result) {
-      this._result.removeObserver(this);
+      this._result.removeObserver153(this);
       this._resultNode.containerOpen = false;
       this._resultNode = null;
       this._result = null;

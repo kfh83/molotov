@@ -144,7 +144,7 @@ async function getBrowserWithPrincipal(principal) {
 
 function testInstallEvent(expectTelemetry) {
   const snapshot = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     true
   );
 

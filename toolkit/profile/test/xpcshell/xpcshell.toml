@@ -60,6 +60,8 @@ skip-if = [
 
 ["test_new_profile_ping_skipped.js"]
 
+["test_nsIToolkitProfileService_52.js"]
+
 ["test_previous_dedicated.js"]
 
 ["test_profile_descriptor_and_localdir.js"]

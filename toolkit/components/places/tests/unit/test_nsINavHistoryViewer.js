@@ -81,7 +81,7 @@ add_task(async function check_history_query() {
   options.resultType = options.RESULTS_AS_VISIT;
   let query = PlacesUtils.history.getNewQuery();
   let result = PlacesUtils.history.executeQuery(query, options);
-  result.addObserver(resultObserver);
+  result.addObserver153(resultObserver);
   let root = result.root;
   root.containerOpen = true;
 
@@ -125,7 +125,7 @@ add_task(async function check_history_query() {
 
   root.containerOpen = false;
   Assert.equal(resultObserver.closedContainer, resultObserver.openedContainer);
-  result.removeObserver(resultObserver);
+  result.removeObserver153(resultObserver);
   resultObserver.reset();
   await PlacesTestUtils.promiseAsyncUpdates();
 });
@@ -135,7 +135,7 @@ add_task(async function check_bookmarks_query() {
   let query = PlacesUtils.history.getNewQuery();
   query.setParents([PlacesUtils.bookmarks.menuGuid]);
   let result = PlacesUtils.history.executeQuery(query, options);
-  result.addObserver(resultObserver);
+  result.addObserver153(resultObserver);
   let root = result.root;
   root.containerOpen = true;
 
@@ -193,7 +193,7 @@ add_task(async function check_bookmarks_query() {
 
   root.containerOpen = false;
   Assert.equal(resultObserver.closedContainer, resultObserver.openedContainer);
-  result.removeObserver(resultObserver);
+  result.removeObserver153(resultObserver);
   resultObserver.reset();
   await PlacesTestUtils.promiseAsyncUpdates();
 });
@@ -202,7 +202,7 @@ add_task(async function check_mixed_query() {
   let options = PlacesUtils.history.getNewQueryOptions();
   let query = PlacesUtils.history.getNewQuery();
   let result = PlacesUtils.history.executeQuery(query, options);
-  result.addObserver(resultObserver);
+  result.addObserver153(resultObserver);
   let root = result.root;
   root.containerOpen = true;
 
@@ -210,7 +210,7 @@ add_task(async function check_mixed_query() {
 
   root.containerOpen = false;
   Assert.equal(resultObserver.closedContainer, resultObserver.openedContainer);
-  result.removeObserver(resultObserver);
+  result.removeObserver153(resultObserver);
   resultObserver.reset();
   await PlacesTestUtils.promiseAsyncUpdates();
 });
@@ -219,7 +219,7 @@ add_task(async function check_a_batch_process() {
   const options = PlacesUtils.history.getNewQueryOptions();
   const query = PlacesUtils.history.getNewQuery();
   const result = PlacesUtils.history.executeQuery(query, options);
-  result.addObserver(resultObserver);
+  result.addObserver153(resultObserver);
 
   info("Check initial state");
   Assert.equal(resultObserver.inBatchMode, false);
@@ -235,7 +235,7 @@ add_task(async function check_a_batch_process() {
   Assert.equal(resultObserver.inBatchMode, false);
   Assert.equal(resultObserver.batchingCallCount, 2);
 
-  result.removeObserver(resultObserver);
+  result.removeObserver153(resultObserver);
   resultObserver.reset();
   await PlacesTestUtils.promiseAsyncUpdates();
 });
@@ -244,7 +244,7 @@ add_task(async function check_multi_batch_processes() {
   const options = PlacesUtils.history.getNewQueryOptions();
   const query = PlacesUtils.history.getNewQuery();
   const result = PlacesUtils.history.executeQuery(query, options);
-  result.addObserver(resultObserver);
+  result.addObserver153(resultObserver);
 
   info("Check initial state");
   Assert.equal(resultObserver.inBatchMode, false);
@@ -276,7 +276,7 @@ add_task(async function check_multi_batch_processes() {
   Assert.equal(resultObserver.inBatchMode, false);
   Assert.equal(resultObserver.batchingCallCount, 2);
 
-  result.removeObserver(resultObserver);
+  result.removeObserver153(resultObserver);
   resultObserver.reset();
   await PlacesTestUtils.promiseAsyncUpdates();
 });

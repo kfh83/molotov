@@ -45,7 +45,7 @@ add_task(async function test_bulk_tag_from_library() {
   // Verify that the bookmarks were tagged successfully.
   for (const url of TEST_URLS) {
     Assert.deepEqual(
-      PlacesUtils.tagging.getTagsForURI(Services.io.newURI(url)),
+      PlacesUtils.tagging.getTagsForURI153(Services.io.newURI(url)),
       ["some", "tag"],
       url + " should have the correct tags."
     );

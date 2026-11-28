@@ -59,7 +59,7 @@ function runDeletionTask(rootDir, localDir, timeout) {
 // Test that in-process file deletion works.
 add_task(async () => {
   let service = getProfileService();
-  let profile = service.createProfile(null, "Test2", "tests");
+  let profile = service.createProfile153(null, "Test2", "tests");
 
   // Basic test that file deletion works.
   await service.removeProfileFilesByPath(profile.rootDir, profile.localDir, 0);
@@ -81,7 +81,7 @@ add_task(
   },
   async () => {
     let service = getProfileService();
-    let profile = service.createProfile(null, "Test3", "tests");
+    let profile = service.createProfile153(null, "Test3", "tests");
 
     let testRootFile = PathUtils.join(profile.rootDir.path, "test.txt");
     await IOUtils.writeUTF8(testRootFile, "hello");
@@ -113,7 +113,7 @@ add_task(
   },
   async () => {
     let service = getProfileService();
-    let profile = service.createProfile(null, "Test4", "tests");
+    let profile = service.createProfile153(null, "Test4", "tests");
 
     let testRootFile = PathUtils.join(profile.rootDir.path, "test.txt");
     await IOUtils.writeUTF8(testRootFile, "hello");
@@ -167,7 +167,7 @@ add_task(
   },
   async () => {
     let service = getProfileService();
-    let profile = service.createProfile(null, "Test5", "tests");
+    let profile = service.createProfile153(null, "Test5", "tests");
 
     let testRootFile = PathUtils.join(profile.rootDir.path, "test.txt");
     await IOUtils.writeUTF8(testRootFile, "hello");

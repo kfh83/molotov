@@ -226,7 +226,7 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
   ],
   UpdateCheckSvc: [
     "@mozilla.org/updates/update-checker;1",
-    Ci.nsIUpdateChecker,
+    Ci.nsIUpdateChecker153,
   ],
 });
 
@@ -343,7 +343,7 @@ function CheckBrowserNeedsUpdate(
         return false;
       }
       this._lastUpdated = now;
-      let check = lazy.UpdateCheckSvc.checkForUpdates(
+      let check = lazy.UpdateCheckSvc.checkForUpdates153(
         lazy.UpdateCheckSvc.FOREGROUND_CHECK
       );
       let result = await check.result;

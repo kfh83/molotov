@@ -25,7 +25,7 @@ class TestApplyUpdate(MarionetteTestCase):
         update_url = self.marionette.execute_async_script(
             """
             (async function() {
-                const checker = Cc["@mozilla.org/updates/update-checker;1"].getService(Ci.nsIUpdateChecker);
+                const checker = Cc["@mozilla.org/updates/update-checker;1"].getService(Ci.nsIUpdateChecker153);
                 let url = await checker.wrappedJSObject.getUpdateURL(checker.BACKGROUND_CHECK);
                 return url;
             })().then(arguments[0]);

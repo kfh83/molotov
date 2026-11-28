@@ -99,7 +99,7 @@ add_task(async function test_record_update_environment() {
 
 async function do_readTargeting(content, beforeNextSubmitCallback) {
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let file = do_get_profile();

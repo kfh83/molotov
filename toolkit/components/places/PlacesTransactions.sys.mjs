@@ -1076,7 +1076,7 @@ PT.NewBookmark.prototype = {
     let info = { parentGuid, index, url, title };
     // Filter tags to exclude already existing ones.
     if (tags.length) {
-      let currentTags = PlacesUtils.tagging.getTagsForURI(url.URI);
+      let currentTags = PlacesUtils.tagging.getTagsForURI153(url.URI);
       tags = tags.filter(t => !currentTags.includes(t));
     }
 
@@ -1291,7 +1291,7 @@ PT.EditUrl.prototype = {
 
     let uri = url.URI;
     let originalURI = originalInfo.url.URI;
-    let originalTags = PlacesUtils.tagging.getTagsForURI(originalURI);
+    let originalTags = PlacesUtils.tagging.getTagsForURI153(originalURI);
     let updatedInfo = { guid, url };
     let newURIAdditionalTags = null;
 
@@ -1303,7 +1303,7 @@ PT.EditUrl.prototype = {
         if (!(await PlacesUtils.bookmarks.fetch({ url: originalInfo.url }))) {
           PlacesUtils.tagging.untagURI(originalURI, originalTags);
         }
-        let currentNewURITags = PlacesUtils.tagging.getTagsForURI(uri);
+        let currentNewURITags = PlacesUtils.tagging.getTagsForURI153(uri);
         newURIAdditionalTags = originalTags.filter(
           t => !currentNewURITags.includes(t)
         );
@@ -1526,7 +1526,7 @@ PT.Tag.prototype = {
         onRedo.push(createTxn.redo.bind(createTxn));
       } else {
         let uri = url.URI;
-        let currentTags = PlacesUtils.tagging.getTagsForURI(uri);
+        let currentTags = PlacesUtils.tagging.getTagsForURI153(uri);
         let newTags = tags.filter(t => !currentTags.includes(t));
         if (newTags.length) {
           PlacesUtils.tagging.tagURI(uri, newTags);
@@ -1571,7 +1571,7 @@ PT.Untag.prototype = {
     for (let url of urls) {
       let uri = url.URI;
       let tagsToRemove;
-      let tagsSet = PlacesUtils.tagging.getTagsForURI(uri);
+      let tagsSet = PlacesUtils.tagging.getTagsForURI153(uri);
       if (tags.length) {
         tagsToRemove = tags.filter(t => tagsSet.includes(t));
       } else {

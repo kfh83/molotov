@@ -4,7 +4,7 @@ const { TelemetryTestUtils } = ChromeUtils.importESModule(
   "resource://testing-common/TelemetryTestUtils.sys.mjs"
 );
 
-const ALL_CHANNELS = Ci.nsITelemetry.DATASET_ALL_CHANNELS;
+const ALL_CHANNELS = Ci.nsITelemetry153.DATASET_ALL_CHANNELS;
 
 add_task(async function () {
   if (Services.prefs.getBoolPref("telemetry.fog.artifact_build", false)) {

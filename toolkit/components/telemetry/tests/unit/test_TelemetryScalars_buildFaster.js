@@ -111,7 +111,7 @@ add_task(async function test_keyedDynamicBuiltin() {
   // Register the built-in scalars (let's not take the I/O hit).
   Telemetry.registerBuiltinScalars("telemetry.test", {
     builtin_dynamic_keyed: {
-      kind: Ci.nsITelemetry.SCALAR_TYPE_COUNT,
+      kind: Ci.nsITelemetry153.SCALAR_TYPE_COUNT,
       expired: false,
       record_on_release: false,
       keyed: true,

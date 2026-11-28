@@ -19,16 +19,16 @@
   const finder =
     SpecialPowers
       .Cc["@mozilla.org/typeaheadfind;1"]
-      .getService(SpecialPowers.Ci.nsITypeAheadFind);
+      .getService(SpecialPowers.Ci.nsITypeAheadFind153);
 
   finder.init(SpecialPowers.wrap(window).docShell);
 
   async function runTests() {
     for (let i = 0; i < 9; i++) {
       let which = i == 0
-        ? SpecialPowers.Ci.nsITypeAheadFind.FIND_FIRST
-        : SpecialPowers.Ci.nsITypeAheadFind.FIND_NEXT;
-      finder.find("abc", false, which, true);
+        ? SpecialPowers.Ci.nsITypeAheadFind153.FIND_FIRST
+        : SpecialPowers.Ci.nsITypeAheadFind153.FIND_NEXT;
+      finder.find153("abc", false, which, true);
       // Wait until layout flush as the bug repro needs it
       await new Promise(requestAnimationFrame);
       is(input.selectionStart, (i * 19) + 1);

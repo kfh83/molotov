@@ -277,7 +277,7 @@ add_task(async function test_no_update() {
 add_test(function test_update() {
   let streamUpdater = Cc[
     "@mozilla.org/url-classifier/streamupdater;1"
-  ].getService(Ci.nsIUrlClassifierStreamUpdater);
+  ].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
   // Download some updates, and don't continue until the downloads are done.
   function updateSuccess(aEvent) {
@@ -290,17 +290,15 @@ add_test(function test_update() {
     do_throw("We didn't download or update correctly: " + aEvent);
   }
 
-  streamUpdater.downloadUpdates(
-    "content-fingerprinting-track-digest256",
-    "content-fingerprinting-track-digest256;\n",
-    "",
-    true,
-    "test",
-    "moz-sbrs://remote-setting",
-    updateSuccess,
-    handleError,
-    handleError
-  );
+  streamUpdater.downloadUpdates153("content-fingerprinting-track-digest256",
+  "content-fingerprinting-track-digest256;\n",
+  "",
+  true,
+  "test",
+  "moz-sbrs://remote-setting",
+  updateSuccess,
+  handleError,
+  handleError);
 });
 
 add_test(function test_url_not_denylisted() {
@@ -339,7 +337,7 @@ add_test(function test_url_denylisted() {
 add_test(function test_update_download_error() {
   let streamUpdater = Cc[
     "@mozilla.org/url-classifier/streamupdater;1"
-  ].getService(Ci.nsIUrlClassifierStreamUpdater);
+  ].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
   // Download some updates, and don't continue until the downloads are done.
   function updateSuccessOrError() {
@@ -350,23 +348,21 @@ add_test(function test_update_download_error() {
     run_next_test();
   }
 
-  streamUpdater.downloadUpdates(
-    "social-track-digest256",
-    "social-track-digest256;\n",
-    "",
-    true,
-    "test",
-    "moz-sbrs://remote-setting",
-    updateSuccessOrError,
-    updateSuccessOrError,
-    downloadError
-  );
+  streamUpdater.downloadUpdates153("social-track-digest256",
+  "social-track-digest256;\n",
+  "",
+  true,
+  "test",
+  "moz-sbrs://remote-setting",
+  updateSuccessOrError,
+  updateSuccessOrError,
+  downloadError);
 });
 
 add_test(function test_update_update_error() {
   let streamUpdater = Cc[
     "@mozilla.org/url-classifier/streamupdater;1"
-  ].getService(Ci.nsIUrlClassifierStreamUpdater);
+  ].getService(Ci.nsIUrlClassifierStreamUpdater153);
 
   // Download some updates, and don't continue until the downloads are done.
   function updateSuccessOrDownloadError() {
@@ -377,17 +373,15 @@ add_test(function test_update_update_error() {
     run_next_test();
   }
 
-  streamUpdater.downloadUpdates(
-    "analytic-track-digest256",
-    "analytic-track-digest256;\n",
-    "",
-    true,
-    "test",
-    "moz-sbrs://remote-setting",
-    updateSuccessOrDownloadError,
-    updateError,
-    updateSuccessOrDownloadError
-  );
+  streamUpdater.downloadUpdates153("analytic-track-digest256",
+  "analytic-track-digest256;\n",
+  "",
+  true,
+  "test",
+  "moz-sbrs://remote-setting",
+  updateSuccessOrDownloadError,
+  updateError,
+  updateSuccessOrDownloadError);
 });
 
 add_task(async function test_update_large_file() {

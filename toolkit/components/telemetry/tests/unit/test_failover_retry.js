@@ -126,7 +126,7 @@ function checkEvent() {
     },
   ];
   let snapshot = Telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_ALL_CHANNELS,
+    Ci.nsITelemetry153.DATASET_ALL_CHANNELS,
     false
   );
 

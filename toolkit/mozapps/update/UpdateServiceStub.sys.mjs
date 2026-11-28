@@ -121,9 +121,9 @@ export class UpdateServiceStub {
       Ci.nsIApplicationUpdateService
     );
     await Cc["@mozilla.org/updates/update-manager;1"]
-      .getService(Ci.nsIUpdateManager)
+      .getService(Ci.nsIUpdateManager153)
       .internal.reload(false);
-    Cc["@mozilla.org/updates/update-checker;1"].getService(Ci.nsIUpdateChecker);
+    Cc["@mozilla.org/updates/update-checker;1"].getService(Ci.nsIUpdateChecker153);
 
     // Run update service initialization
     await aus.internal.init(false);

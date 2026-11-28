@@ -277,7 +277,7 @@ nsresult CreateRoot(nsCOMPtr<mozIStorageConnection>& aDBConn,
   rv = stmt->BindUTF8StringByName("guid"_ns, aGuid);
   if (NS_FAILED(rv)) return rv;
   rv = stmt->BindInt32ByName("sync_status"_ns,
-                             nsINavBookmarksService::SYNC_STATUS_NEW);
+                             nsINavBookmarksService153::SYNC_STATUS_NEW);
   if (NS_FAILED(rv)) return rv;
   rv = stmt->Execute();
   if (NS_FAILED(rv)) return rv;
@@ -1689,7 +1689,7 @@ nsresult Database::EnsureBookmarkRoots(const int32_t startPosition,
       if (NS_FAILED(rv)) return rv;
 
       rv = mobileRootSyncStatusStmt->BindInt32ByName(
-          "sync_status"_ns, nsINavBookmarksService::SYNC_STATUS_NEW);
+          "sync_status"_ns, nsINavBookmarksService153::SYNC_STATUS_NEW);
       if (NS_FAILED(rv)) return rv;
       rv = mobileRootSyncStatusStmt->BindInt64ByName("id"_ns, mobileRootId);
       if (NS_FAILED(rv)) return rv;

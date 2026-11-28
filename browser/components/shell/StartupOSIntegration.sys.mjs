@@ -18,7 +18,7 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
   BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler153],
   profileService: [
     "@mozilla.org/toolkit/profile-service;1",
-    Ci.nsIToolkitProfileService,
+    Ci.nsIToolkitProfileService153,
   ],
 });
 

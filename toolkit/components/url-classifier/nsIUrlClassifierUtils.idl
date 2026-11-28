@@ -66,6 +66,71 @@ interface nsIUrlClassifierUtils : nsISupports
   ACString getProvider(in ACString tableName);
 
   /**
+   * Get the protocol version for the given provider.
+   *
+   * @param provider String the provider name. e.g. "google"
+   *
+   * @returns String to indicate the protocol version. e.g. "2.2"
+   */
+  ACString getProtocolVersion(in ACString provider);
+
+  /**
+   * Convert threat type to list name.
+   *
+   * @param Integer to indicate threat type.
+   *
+   * @returns The list names separated by ','. For example,
+   *          'goog-phish-proto,test-phish-proto'.
+   */
+  ACString convertThreatTypeToListNames(in uint32_t threatType);
+
+  /**
+   * Convert list name to threat type.
+   *
+   * @param The list name.
+   *
+   * @returns The threat type in integer.
+   */
+  uint32_t convertListNameToThreatType(in ACString listName);
+
+  /**
+   * Make update request for given lists and their states.
+   *
+   * @param aListNames An array of list name represented in string.
+   * @param aState An array of states (encoded in base64 format) for each list.
+   * @param aCount The array length of aList and aState.
+   *
+   * @returns A base64url encoded string.
+   */
+  ACString makeUpdateRequestV4([array, size_is(aCount)] in string aListNames,
+                               [array, size_is(aCount)] in string aStatesBase64,
+                               in uint32_t aCount);
+};
+
+/** The later declaration of nsIUrlClassifierUtils. */
+[scriptable, uuid(7003dd86-aab8-4d06-af55-89a892914f94)]
+interface nsIUrlClassifierUtils153 : nsISupports
+{
+  /**
+   * Get the lookup string for a given URI.  This normalizes the hostname,
+   * url-decodes the string, and strips off the protocol.
+   *
+   * @param uri URI to get the lookup key for.
+   *
+   * @returns String containing the canonicalized URI.
+   */
+  ACString getKeyForURI(in nsIURI uri);
+
+  /**
+   * Get the provider by table name.
+   *
+   * @param tableName The table name that we want to lookup
+   *
+   * @returns the provider name that the given table belongs.
+   */
+  ACString getProvider(in ACString tableName);
+
+  /**
    * Get the provider used for Telemetry.
    * Because recording Telemetry will leak user-controlled strings,
    * only built-in providers should be recorded.
@@ -144,8 +209,9 @@ interface nsIUrlClassifierUtils : nsISupports
    *
    * @returns A base64url encoded string.
    */
-  ACString makeUpdateRequestV4(in Array<ACString> aListNames,
-                               in Array<ACString> aStatesBase64);
+  [binaryname(MakeUpdateRequestV4)]
+  ACString makeUpdateRequestV4153(in Array<ACString> aListNames,
+                                  in Array<ACString> aStatesBase64);
 
   /**
    * Make update request of V5 protocol for given lists and their states.

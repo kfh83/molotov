@@ -38,7 +38,7 @@ add_setup(() => {
 
 add_task(async function test_backgroundtask_profile_is_slim() {
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let profD = do_get_profile();

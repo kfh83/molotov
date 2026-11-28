@@ -184,6 +184,13 @@ skip-if = [
 
 ["test_sqlite_shutdown.js"]
 
+["test_nsIParentalControlsService_52.js"]
+run-if = [
+  "os == 'win'", # The service is built where parental controls are enabled
+]
+
+["test_nsITypeAheadFind_52.js"]
+
 ["test_timer.js"]
 
 ["test_web_channel.js"]

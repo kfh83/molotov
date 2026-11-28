@@ -27,6 +27,8 @@
 #include "mozilla/dom/PlacesBookmarkUrl.h"
 #include "mozilla/dom/PlacesFavicon.h"
 #include "mozilla/intl/AppCollator.h"
+#include "nsIClassInfoImpl.h"
+#include "nsNavHistory52.h"
 
 #include "nsCycleCollectionParticipant.h"
 
@@ -303,9 +305,21 @@ inline int32_t CompareIntegers(uint32_t a, uint32_t b) {
 
 NS_IMPL_CYCLE_COLLECTION(nsNavHistoryResultNode, mParent)
 
+// Script sees both declarations of the node interfaces; the 52 ones are
+// tear-offs (nsNavHistory52.h).
+#define NS_NAVHISTORYRESULTNODE_CLASSINFO_CID \
+  {0x3b189a4b, 0x7e3a, 0x4e73, {0x92, 0xa6, 0x5b, 0xb7, 0x6d, 0x15, 0xf5, 0x89}}
+NS_IMPL_CLASSINFO(nsNavHistoryResultNode, nullptr, 0,
+                  NS_NAVHISTORYRESULTNODE_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistoryResultNode, nsINavHistoryResultNode,
+                            nsINavHistoryResultNode52)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsNavHistoryResultNode)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsINavHistoryResultNode)
   NS_INTERFACE_MAP_ENTRY(nsINavHistoryResultNode)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryResultNode52,
+                                   new nsNavHistoryResultNode52(this))
+  NS_IMPL_QUERY_CLASSINFO(nsNavHistoryResultNode)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsNavHistoryResultNode)
@@ -323,6 +337,7 @@ nsNavHistoryResultNode::nsNavHistoryResultNode(const nsACString& aURI,
       mBookmarkIndex(-1),
       mItemId(-1),
       mVisitId(-1),
+      mFromVisitId(-1),
       mDateAdded(0),
       mLastModified(0),
       mIndentLevel(-1),
@@ -438,9 +453,21 @@ NS_IMPL_ADDREF_INHERITED(nsNavHistoryContainerResultNode,
 NS_IMPL_RELEASE_INHERITED(nsNavHistoryContainerResultNode,
                           nsNavHistoryResultNode)
 
+#define NS_NAVHISTORYCONTAINERRESULTNODE_CLASSINFO_CID \
+  {0x85fbe0a5, 0x8147, 0x4284, {0xbb, 0x03, 0x76, 0x8d, 0xa0, 0x28, 0xc6, 0x60}}
+NS_IMPL_CLASSINFO(nsNavHistoryContainerResultNode, nullptr, 0,
+                  NS_NAVHISTORYCONTAINERRESULTNODE_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistoryContainerResultNode,
+                            nsINavHistoryContainerResultNode,
+                            nsINavHistoryContainerResultNode52,
+                            nsINavHistoryResultNode, nsINavHistoryResultNode52)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsNavHistoryContainerResultNode)
   NS_INTERFACE_MAP_STATIC_AMBIGUOUS(nsNavHistoryContainerResultNode)
   NS_INTERFACE_MAP_ENTRY(nsINavHistoryContainerResultNode)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryContainerResultNode52,
+                                   new nsNavHistoryResultNode52(this))
+  NS_IMPL_QUERY_CLASSINFO(nsNavHistoryContainerResultNode)
 NS_INTERFACE_MAP_END_INHERITING(nsNavHistoryResultNode)
 
 nsNavHistoryContainerResultNode::nsNavHistoryContainerResultNode(
@@ -794,6 +821,13 @@ nsNavHistoryContainerResultNode::GetSortingComparator(uint16_t aSortType) {
       return &SortComparison_FrecencyLess;
     case nsINavHistoryQueryOptions::SORT_BY_FRECENCY_DESCENDING:
       return &SortComparison_FrecencyGreater;
+    // 52's keyword and annotation sorts: 153's nodes carry neither, so the
+    // natural order stays.
+    case nsINavHistoryQueryOptions52::SORT_BY_KEYWORD_ASCENDING:
+    case nsINavHistoryQueryOptions52::SORT_BY_KEYWORD_DESCENDING:
+    case nsINavHistoryQueryOptions52::SORT_BY_ANNOTATION_ASCENDING:
+    case nsINavHistoryQueryOptions52::SORT_BY_ANNOTATION_DESCENDING:
+      return &SortComparison_Bookmark;
     default:
       MOZ_ASSERT_UNREACHABLE("Bad sorting type");
       return nullptr;
@@ -1499,9 +1533,28 @@ nsNavHistoryContainerResultNode::GetChildIndex(nsINavHistoryResultNode* aNode,
  * a message without doing a requery.  For complex changes or complex queries,
  * we give up and requery.
  */
-NS_IMPL_ISUPPORTS_INHERITED(nsNavHistoryQueryResultNode,
-                            nsNavHistoryContainerResultNode,
-                            nsINavHistoryQueryResultNode)
+#define NS_NAVHISTORYQUERYRESULTNODE_CLASSINFO_CID \
+  {0x37f57258, 0xe805, 0x44a2, {0x8e, 0x1d, 0x77, 0xce, 0xf2, 0x79, 0x91, 0xbb}}
+NS_IMPL_CLASSINFO(nsNavHistoryQueryResultNode, nullptr, 0,
+                  NS_NAVHISTORYQUERYRESULTNODE_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistoryQueryResultNode,
+                            nsINavHistoryQueryResultNode,
+                            nsINavHistoryQueryResultNode52,
+                            nsINavHistoryContainerResultNode,
+                            nsINavHistoryContainerResultNode52,
+                            nsINavHistoryResultNode, nsINavHistoryResultNode52)
+
+NS_IMPL_ADDREF_INHERITED(nsNavHistoryQueryResultNode,
+                         nsNavHistoryContainerResultNode)
+NS_IMPL_RELEASE_INHERITED(nsNavHistoryQueryResultNode,
+                          nsNavHistoryContainerResultNode)
+
+NS_INTERFACE_MAP_BEGIN(nsNavHistoryQueryResultNode)
+  NS_INTERFACE_MAP_ENTRY(nsINavHistoryQueryResultNode)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryQueryResultNode52,
+                                   new nsNavHistoryResultNode52(this))
+  NS_IMPL_QUERY_CLASSINFO(nsNavHistoryQueryResultNode)
+NS_INTERFACE_MAP_END_INHERITING(nsNavHistoryContainerResultNode)
 
 nsNavHistoryQueryResultNode::nsNavHistoryQueryResultNode(
     const nsACString& aTitle, PRTime aTime, const nsACString& aQueryURI,
@@ -2511,10 +2564,29 @@ nsresult nsNavHistoryQueryResultNode::OnItemUrlChanged(int64_t aItemId,
  * an up-to-date list for the entire bookmark menu structure in every place
  * it is used.
  */
-NS_IMPL_ISUPPORTS_INHERITED(nsNavHistoryFolderResultNode,
-                            nsNavHistoryContainerResultNode,
+#define NS_NAVHISTORYFOLDERRESULTNODE_CLASSINFO_CID \
+  {0xfe217d5f, 0xb1db, 0x4e17, {0xae, 0xb7, 0xd7, 0x7d, 0xe8, 0x6b, 0x75, 0xac}}
+NS_IMPL_CLASSINFO(nsNavHistoryFolderResultNode, nullptr, 0,
+                  NS_NAVHISTORYFOLDERRESULTNODE_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistoryFolderResultNode,
                             nsINavHistoryQueryResultNode,
-                            mozIStorageStatementCallback)
+                            nsINavHistoryQueryResultNode52,
+                            nsINavHistoryContainerResultNode,
+                            nsINavHistoryContainerResultNode52,
+                            nsINavHistoryResultNode, nsINavHistoryResultNode52)
+
+NS_IMPL_ADDREF_INHERITED(nsNavHistoryFolderResultNode,
+                         nsNavHistoryContainerResultNode)
+NS_IMPL_RELEASE_INHERITED(nsNavHistoryFolderResultNode,
+                          nsNavHistoryContainerResultNode)
+
+NS_INTERFACE_MAP_BEGIN(nsNavHistoryFolderResultNode)
+  NS_INTERFACE_MAP_ENTRY(nsINavHistoryQueryResultNode)
+  NS_INTERFACE_MAP_ENTRY(mozIStorageStatementCallback)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryQueryResultNode52,
+                                   new nsNavHistoryResultNode52(this))
+  NS_IMPL_QUERY_CLASSINFO(nsNavHistoryFolderResultNode)
+NS_INTERFACE_MAP_END_INHERITING(nsNavHistoryContainerResultNode)
 
 nsNavHistoryFolderResultNode::nsNavHistoryFolderResultNode(
     int64_t aItemId, const nsACString& aBookmarkGuid,
@@ -3589,11 +3661,21 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsNavHistoryResult)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsNavHistoryResult)
 
+#define NS_NAVHISTORYRESULT_CLASSINFO_CID \
+  {0x784b775b, 0x185d, 0x4a28, {0xaf, 0x35, 0xf1, 0x6a, 0x78, 0x45, 0x13, 0x84}}
+NS_IMPL_CLASSINFO(nsNavHistoryResult, nullptr, 0,
+                  NS_NAVHISTORYRESULT_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsNavHistoryResult, nsINavHistoryResult,
+                            nsINavHistoryResult52)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsNavHistoryResult)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsINavHistoryResult)
   NS_INTERFACE_MAP_STATIC_AMBIGUOUS(nsNavHistoryResult)
   NS_INTERFACE_MAP_ENTRY(nsINavHistoryResult)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF52(nsINavHistoryResult52,
+                                   new nsNavHistoryResult52(this))
+  NS_IMPL_QUERY_CLASSINFO(nsNavHistoryResult)
 NS_INTERFACE_MAP_END
 
 nsNavHistoryResult::nsNavHistoryResult(

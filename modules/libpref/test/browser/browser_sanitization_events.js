@@ -21,7 +21,7 @@ async function waitForEventCount(
   await new Promise(resolve => setTimeout(resolve, 100));
   let returned_events = await TestUtils.waitForCondition(() => {
     let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       false
     )[process];
 

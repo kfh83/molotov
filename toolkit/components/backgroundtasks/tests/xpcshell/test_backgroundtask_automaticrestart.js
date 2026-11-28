@@ -33,7 +33,7 @@ add_task(async function test_backgroundtask_automatic_restart() {
 
   let updateProcessor = Cc[
     "@mozilla.org/updates/update-processor;1"
-  ].createInstance(Ci.nsIUpdateProcessor);
+  ].createInstance(Ci.nsIUpdateProcessor153);
   updateProcessor.waitForProcessExit(pid, restartTimeoutSec * 1000);
   let finalMessage = await IOUtils.readUTF8(path);
   ok(finalMessage.includes(`${pid}`), `New process message: ${finalMessage}`);

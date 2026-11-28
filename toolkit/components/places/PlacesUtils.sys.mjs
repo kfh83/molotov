@@ -48,10 +48,10 @@ function QI_node(aNode, aIID) {
   return null;
 }
 function asContainer(aNode) {
-  return QI_node(aNode, Ci.nsINavHistoryContainerResultNode);
+  return QI_node(aNode, Ci.nsINavHistoryContainerResultNode153);
 }
 function asQuery(aNode) {
-  return QI_node(aNode, Ci.nsINavHistoryQueryResultNode);
+  return QI_node(aNode, Ci.nsINavHistoryQueryResultNode153);
 }
 
 /**
@@ -951,7 +951,7 @@ export var PlacesUtils = {
     if (
       parent &&
       PlacesUtils.asQuery(parent).queryOptions.resultType ==
-        Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT
+        Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT
     ) {
       return true;
     }
@@ -2972,7 +2972,7 @@ function promiseKeywordsCache() {
 
 ChromeUtils.defineLazyGetter(PlacesUtils, "history", function () {
   let hs = Cc["@mozilla.org/browser/nav-history-service;1"].getService(
-    Ci.nsINavHistoryService
+    Ci.nsINavHistoryService153
   );
   return Object.freeze(
     new Proxy(hs, {
@@ -3014,7 +3014,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "bmsvc",
   "@mozilla.org/browser/nav-bookmarks-service;1",
-  Ci.nsINavBookmarksService
+  Ci.nsINavBookmarksService153
 );
 ChromeUtils.defineLazyGetter(PlacesUtils, "bookmarks", () => {
   return Object.freeze(
@@ -3031,7 +3031,7 @@ XPCOMUtils.defineLazyServiceGetter(
   PlacesUtils,
   "tagging",
   "@mozilla.org/browser/tagging-service;1",
-  Ci.nsITaggingService
+  Ci.nsITaggingService153
 );
 
 ChromeUtils.defineLazyGetter(lazy, "bundle", function () {

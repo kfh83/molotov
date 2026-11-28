@@ -490,13 +490,13 @@ var gEditItemOverlay = {
 
     let uris = [...this._paneInfo.uris];
     let firstURI = uris.shift();
-    let commonTags = new Set(PlacesUtils.tagging.getTagsForURI(firstURI));
+    let commonTags = new Set(PlacesUtils.tagging.getTagsForURI153(firstURI));
     if (commonTags.size == 0) {
       return (this._cachedCommonTags = []);
     }
 
     for (let uri of uris) {
-      let curentURITags = PlacesUtils.tagging.getTagsForURI(uri);
+      let curentURITags = PlacesUtils.tagging.getTagsForURI153(uri);
       for (let tag of commonTags) {
         if (!curentURITags.includes(tag)) {
           commonTags.delete(tag);
@@ -749,7 +749,7 @@ var gEditItemOverlay = {
         delete this._paneInfo._cachedCommonTags;
         const currentTags = this._paneInfo.bulkTagging
           ? this._getCommonTags()
-          : PlacesUtils.tagging.getTagsForURI(this._paneInfo.uri);
+          : PlacesUtils.tagging.getTagsForURI153(this._paneInfo.uri);
         this._initTextField(this._tagsField, currentTags.join(", "), false);
         await this._initAllTags();
       } else {
@@ -883,7 +883,7 @@ var gEditItemOverlay = {
       // breaks the view.
       const FOLDER_TREE_PLACE_URI =
         "place:excludeItems=1&excludeQueries=1&type=" +
-        Ci.nsINavHistoryQueryOptions.RESULTS_AS_ROOTS_QUERY;
+        Ci.nsINavHistoryQueryOptions153.RESULTS_AS_ROOTS_QUERY;
       this._folderTree.place = FOLDER_TREE_PLACE_URI;
 
       this._element("chooseFolderSeparator").hidden = this._element(
@@ -1239,7 +1239,7 @@ var gEditItemOverlay = {
   _initTagsField() {
     let tags;
     if (this._paneInfo.isURI) {
-      tags = PlacesUtils.tagging.getTagsForURI(this._paneInfo.uri);
+      tags = PlacesUtils.tagging.getTagsForURI153(this._paneInfo.uri);
     } else if (this._paneInfo.bulkTagging) {
       tags = this._getCommonTags();
     } else {

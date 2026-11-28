@@ -24,7 +24,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "ProfileService",
   "@mozilla.org/toolkit/profile-service;1",
-  Ci.nsIToolkitProfileService
+  Ci.nsIToolkitProfileService153
 );
 
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -68,11 +68,7 @@ export var BackgroundTasksUtils = {
         var tmpd = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
         tmpd.initWithPath(defaultProfilePath);
         // Sadly this writes to `profiles.ini`, but there's little to be done.
-        this._defaultProfile = lazy.ProfileService.createProfile(
-          tmpd,
-          `MOZ_BACKGROUNDTASKS_DEFAULT_PROFILE_PATH-${Date.now()}`,
-          "backgroundtasks"
-        );
+        this._defaultProfile = lazy.ProfileService.createProfile153(tmpd, `MOZ_BACKGROUNDTASKS_DEFAULT_PROFILE_PATH-${Date.now()}`, "backgroundtasks");
       } else if (noDefaultProfile) {
         lazy.log.info(`getDefaultProfile: setting default profile to null`);
         this._defaultProfile = null;

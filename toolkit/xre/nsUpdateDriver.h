@@ -73,12 +73,14 @@ nsresult WriteUpdateCompleteTestFile(nsIFile* updRootDir);
 // updater application for staging an update.
 // XXX ehsan this is living in this file in order to make use of the existing
 // stuff here, we might want to move it elsewhere in the future.
-class nsUpdateProcessor final : public nsIUpdateProcessor {
+class nsUpdateProcessor final : public nsIUpdateProcessor,
+                                public nsIUpdateProcessor153 {
  public:
   nsUpdateProcessor();
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIUPDATEPROCESSOR
+  NS_DECL_NSIUPDATEPROCESSOR153
 
  private:
   ~nsUpdateProcessor();

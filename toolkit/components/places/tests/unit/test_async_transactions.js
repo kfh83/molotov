@@ -336,7 +336,7 @@ function ensureItemsUrlChanged(...items) {
 }
 
 function ensureTagsForURI(aURI, aTags) {
-  let tagsSet = tagssvc.getTagsForURI(Services.io.newURI(aURI));
+  let tagsSet = tagssvc.getTagsForURI153(Services.io.newURI(aURI));
   Assert.equal(tagsSet.length, aTags.length);
   Assert.ok(aTags.every(t => tagsSet.includes(t)));
 }
@@ -1662,7 +1662,7 @@ add_task(async function test_untag_uri() {
 
     let preRemovalTags = new Map();
     for (let url of urls) {
-      preRemovalTags.set(url, tagssvc.getTagsForURI(Services.io.newURI(url)));
+      preRemovalTags.set(url, tagssvc.getTagsForURI153(Services.io.newURI(url)));
     }
 
     function ensureTagsSet() {

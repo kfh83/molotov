@@ -206,7 +206,7 @@
 
     get result() {
       try {
-        return this.view.QueryInterface(Ci.nsINavHistoryResultObserver).result;
+        return this.view.QueryInterface(Ci.nsINavHistoryResultObserver153).result;
       } catch (e) {
         return null;
       }
@@ -462,7 +462,7 @@
       // Observer removal is done within the view itself.  When the tree
       // goes away, view.setTree(null) is called, which then
       // calls removeObserver.
-      result.addObserver(treeView);
+      result.addObserver153(treeView);
       this.view = treeView;
 
       if (

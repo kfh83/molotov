@@ -87,7 +87,7 @@ function checkNoHost() {
       Services.io.newURI("data:text/html,<b>test</b>"),
       {}
     );
-    dbservice.lookup(principal, allTables);
+    dbservice.lookup153(principal, allTables);
 
     exception = false;
   } catch (e) {
@@ -201,7 +201,7 @@ function checkState() {
       Services.io.newURI("http://" + key),
       {}
     );
-    dbservice.lookup(principal, allTables, phishExists, true);
+    dbservice.lookup153(principal, allTables, phishExists, true);
     numExpecting++;
   }
 
@@ -210,7 +210,7 @@ function checkState() {
       Services.io.newURI("http://" + key),
       {}
     );
-    dbservice.lookup(principal, allTables, phishDoesntExist, true);
+    dbservice.lookup153(principal, allTables, phishDoesntExist, true);
     numExpecting++;
   }
 
@@ -219,7 +219,7 @@ function checkState() {
       Services.io.newURI("http://" + key),
       {}
     );
-    dbservice.lookup(principal, allTables, malwareExists, true);
+    dbservice.lookup153(principal, allTables, malwareExists, true);
     numExpecting++;
   }
 
@@ -228,7 +228,7 @@ function checkState() {
       Services.io.newURI("http://" + key),
       {}
     );
-    dbservice.lookup(principal, allTables, unwantedExists, true);
+    dbservice.lookup153(principal, allTables, unwantedExists, true);
     numExpecting++;
   }
 
@@ -237,7 +237,7 @@ function checkState() {
       Services.io.newURI("http://" + key),
       {}
     );
-    dbservice.lookup(principal, allTables, blockedExists, true);
+    dbservice.lookup153(principal, allTables, blockedExists, true);
     numExpecting++;
   }
 }

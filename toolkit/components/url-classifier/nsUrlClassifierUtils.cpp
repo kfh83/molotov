@@ -249,7 +249,22 @@ nsresult nsUrlClassifierUtils::Init() {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsUrlClassifierUtils, nsIUrlClassifierUtils, nsIObserver)
+NS_IMPL_ISUPPORTS(nsUrlClassifierUtils, nsIUrlClassifierUtils,
+                  nsIUrlClassifierUtils153, nsIObserver)
+
+NS_IMETHODIMP
+nsUrlClassifierUtils::MakeUpdateRequestV4(const char** aListNames,
+                                          const char** aStatesBase64,
+                                          uint32_t aCount,
+                                          nsACString& _retval) {
+  nsTArray<nsCString> listNames(aCount);
+  nsTArray<nsCString> states(aCount);
+  for (uint32_t i = 0; i < aCount; i++) {
+    listNames.AppendElement(aListNames[i]);
+    states.AppendElement(aStatesBase64[i]);
+  }
+  return MakeUpdateRequestV4(listNames, states, _retval);
+}
 
 /////////////////////////////////////////////////////////////////////////////
 // nsIUrlClassifierUtils

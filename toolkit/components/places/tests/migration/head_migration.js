@@ -16,7 +16,7 @@
 
 // Put any other stuff relative to this test folder below.
 
-const CURRENT_SCHEMA_VERSION = Ci.nsINavHistoryService.DATABASE_SCHEMA_VERSION;
+const CURRENT_SCHEMA_VERSION = Ci.nsINavHistoryService153.DATABASE_SCHEMA_VERSION;
 const FIRST_UPGRADABLE_SCHEMA_VERSION = 52;
 
 async function assertAnnotationsRemoved(db, expectedAnnos) {

@@ -52,7 +52,7 @@ function assertSearchTelemetryEmpty(search_hist) {
 
   // Also check events.
   let events = Services.telemetry.snapshotEvents(
-    Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+    Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
     false
   );
   events = (events.parent || []).filter(

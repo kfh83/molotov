@@ -337,7 +337,7 @@ function run_test() {
   }
 
   gUTM = Cc["@mozilla.org/updates/timer-manager;1"]
-    .getService(Ci.nsIUpdateTimerManager)
+    .getService(Ci.nsIUpdateTimerManager153)
     .QueryInterface(Ci.nsIObserver);
   gUTM.observe(null, "utm-test-init", "");
 

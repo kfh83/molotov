@@ -40,7 +40,7 @@ async function doOne(extraArgs = [], extraEnv = {}) {
 // task-specific default.
 add_task(async function test_backgroundtask_profile_service_configuration() {
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let profile = profileService.createUniqueProfile(

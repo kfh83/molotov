@@ -44,7 +44,7 @@ const lazy = XPCOMUtils.declareLazy({
     }),
   timerManager: {
     service: "@mozilla.org/updates/timer-manager;1",
-    iid: Ci.nsIUpdateTimerManager,
+    iid: Ci.nsIUpdateTimerManager153,
   },
   idleService: {
     service: "@mozilla.org/widget/useridleservice;1",
@@ -3969,7 +3969,7 @@ export const SearchService = new (class SearchService {
 
     if (engineWithUpdates) {
       lazy.logConsole.debug("Engine with updates found, setting update timer");
-      lazy.timerManager.registerTimer(
+      lazy.timerManager.registerTimer153(
         OPENSEARCH_UPDATE_TIMER_TOPIC,
         this,
         OPENSEARCH_UPDATE_TIMER_INTERVAL,

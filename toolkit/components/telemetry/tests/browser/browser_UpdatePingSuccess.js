@@ -148,7 +148,7 @@ function getActiveUpdateFile() {
  */
 async function reloadUpdateManagerData(skipFiles = false) {
   await Cc["@mozilla.org/updates/update-manager;1"]
-    .getService(Ci.nsIUpdateManager)
+    .getService(Ci.nsIUpdateManager153)
     .internal.reload(skipFiles);
 }
 

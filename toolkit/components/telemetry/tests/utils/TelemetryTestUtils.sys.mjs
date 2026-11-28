@@ -67,9 +67,9 @@ export var TelemetryTestUtils = {
     aProcessName,
     aKeyed = false,
     aClear = false,
-    aChannel = Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS
+    aChannel = Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS
   ) {
-    const extended = aChannel == Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS;
+    const extended = aChannel == Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS;
     const currentExtended = Services.telemetry.canRecordExtended;
     Services.telemetry.canRecordExtended = extended;
     const scalars = aKeyed
@@ -111,7 +111,7 @@ export var TelemetryTestUtils = {
   getEvents(filter = {}, { process = "parent" } = {}) {
     // Step 0: Snapshot and clear.
     let snapshots = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       false
     );
 
@@ -187,7 +187,7 @@ export var TelemetryTestUtils = {
   ) {
     // Step 0: Snapshot and clear.
     let snapshots = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
+      Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS,
       clear
     );
     if (expectedEvents.length === 0 && !(process in snapshots)) {

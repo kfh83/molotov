@@ -380,6 +380,8 @@ class nsNavHistoryResultNode : public nsINavHistoryResultNode {
   int32_t mBookmarkIndex;
   int64_t mItemId;
   int64_t mVisitId;
+  // The visit's referrer visit, read by 52's fromVisitId.
+  int64_t mFromVisitId;
   PRTime mDateAdded;
   PRTime mLastModified;
 

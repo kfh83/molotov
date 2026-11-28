@@ -15,7 +15,7 @@ setupProfileService();
 
 add_task(async function test_withProfileLock() {
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let profilePath = do_get_profile();
@@ -47,7 +47,7 @@ add_task(async function test_withProfileLock() {
 
 add_task(async function test_readPreferences() {
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let profilePath = do_get_profile();
@@ -105,7 +105,7 @@ add_task(async function test_readPreferences() {
 
 add_task(async function test_readTelemetryClientID() {
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let profilePath = do_get_profile();
@@ -149,7 +149,7 @@ add_task(
   async function test_readFirefoxMessagingSystemTargetingSnapshot() {
     let profileService = Cc[
       "@mozilla.org/toolkit/profile-service;1"
-    ].getService(Ci.nsIToolkitProfileService);
+    ].getService(Ci.nsIToolkitProfileService153);
 
     let profilePath = do_get_profile();
     profilePath.append(`test_readFirefoxMessagingSystemTargetingSnapshot`);

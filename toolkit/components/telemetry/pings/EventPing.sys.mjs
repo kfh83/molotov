@@ -63,8 +63,8 @@ export var TelemetryEventPing = {
 
   get dataset() {
     return Services.telemetry.canRecordPrereleaseData
-      ? Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS
-      : Ci.nsITelemetry.DATASET_ALL_CHANNELS;
+      ? Ci.nsITelemetry153.DATASET_PRERELEASE_CHANNELS
+      : Ci.nsITelemetry153.DATASET_ALL_CHANNELS;
   },
 
   startup() {

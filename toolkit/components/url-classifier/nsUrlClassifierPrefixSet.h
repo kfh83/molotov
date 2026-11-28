@@ -33,6 +33,8 @@ class nsUrlClassifierPrefixSet final : public nsIUrlClassifierPrefixSet {
   NS_IMETHOD GetPrefixes(uint32_t* aCount, uint32_t** aPrefixes) override;
   NS_IMETHOD Contains(uint32_t aPrefix, bool* aFound) override;
   NS_IMETHOD IsEmpty(bool* aEmpty) override;
+  NS_IMETHOD LoadFromFile(nsIFile* aFile) override;
+  NS_IMETHOD StoreToFile(nsIFile* aFile) override;
 
   nsresult GetPrefixesNative(FallibleTArray<uint32_t>& aOutArray);
   nsresult GetPrefixByIndex(uint32_t aIndex, uint32_t* aOutPrefix) const;

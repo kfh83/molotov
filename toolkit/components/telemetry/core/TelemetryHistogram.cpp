@@ -5,6 +5,7 @@
 #include "TelemetryHistogram.h"
 
 #include <limits>
+#include <cmath>
 #include "base/histogram.h"
 #include "ipc/TelemetryIPCAccumulator.h"
 #include "jsapi.h"
@@ -17,6 +18,7 @@
 #include "mozilla/gfx/GPUProcessManager.h"
 #include "mozilla/StartupTimeline.h"
 #include "mozilla/StaticMutex.h"
+#include "mozilla/StaticPtr.h"
 #include "nsClassHashtable.h"
 #include "nsString.h"
 #include "nsHashKeys.h"
@@ -31,6 +33,7 @@ using base::FlagHistogram;
 using base::LinearHistogram;
 using mozilla::MakeUnique;
 using mozilla::StaticMutex;
+using mozilla::StaticAutoPtr;
 using mozilla::StaticMutexAutoLock;
 using mozilla::UniquePtr;
 using mozilla::Telemetry::HistogramAccumulation;
@@ -402,6 +405,8 @@ void internal_SetKeyedHistogramInStorage(HistogramID aHistogramId,
 // Factory function for base::Histogram instances.
 base::Histogram* internal_CreateBaseHistogramInstance(const HistogramInfo& info,
                                                       int bucketsOffset);
+base::Histogram* internal_CreateBaseHistogramFromBuckets(
+    const HistogramInfo& info, const int* buckets);
 
 // Factory function for histogram instances.
 Histogram* internal_CreateHistogramInstance(HistogramID histogramId);
@@ -651,9 +656,12 @@ base::Histogram* internal_CreateBaseHistogramInstance(
   // We don't actually store data for expired histograms at all.
   MOZ_ASSERT(!IsExpiredVersion(passedInfo.expiration()));
 
-  HistogramInfo info = passedInfo;
-  const int* buckets = &gHistogramBucketLowerBounds[bucketsOffset];
+  return internal_CreateBaseHistogramFromBuckets(
+      passedInfo, &gHistogramBucketLowerBounds[bucketsOffset]);
+}
 
+base::Histogram* internal_CreateBaseHistogramFromBuckets(
+    const HistogramInfo& info, const int* buckets) {
   base::Histogram::Flags flags = base::Histogram::kNoFlags;
   base::Histogram* h = nullptr;
   switch (info.histogramType) {
@@ -857,6 +865,68 @@ nsresult internal_ReflectHistogramAndSamples(
   }
 
   return NS_OK;
+}
+
+// What a histogram snapshot object holds: 153's packed form, the packed form
+// with 52's fields as non-enumerable extras, or 52's form.
+enum class SnapshotShape { Packed, PackedWith52, Only52 };
+
+// 52's snapshot fields: min, max, histogram_type (categorical histograms were
+// linear ones), sum, and the full ranges and counts arrays.
+nsresult internal_Reflect52Fields(JSContext* cx, JS::Handle<JSObject*> obj,
+                                  const HistogramInfo& aHistogramInfo,
+                                  const HistogramSnapshotData& aSnapshot,
+                                  unsigned aAttrs) {
+  if (!(JS_DefineProperty(cx, obj, "min", aHistogramInfo.min, aAttrs) &&
+        JS_DefineProperty(cx, obj, "max", aHistogramInfo.max, aAttrs))) {
+    return NS_ERROR_FAILURE;
+  }
+  if (aAttrs & JSPROP_ENUMERATE) {
+    uint32_t type =
+        aHistogramInfo.histogramType == nsITelemetry::HISTOGRAM_CATEGORICAL
+            ? uint32_t(nsITelemetry::HISTOGRAM_LINEAR)
+            : uint32_t(aHistogramInfo.histogramType);
+    if (!(JS_DefineProperty(cx, obj, "histogram_type", type, aAttrs) &&
+          JS_DefineProperty(cx, obj, "sum", double(aSnapshot.mSampleSum),
+                            aAttrs))) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+
+  const size_t count = aSnapshot.mBucketCounts.Length();
+  JS::Rooted<JSObject*> ranges(cx, JS::NewArrayObject(cx, count));
+  if (!ranges || !JS_DefineProperty(cx, obj, "ranges", ranges, aAttrs)) {
+    return NS_ERROR_FAILURE;
+  }
+  JS::Rooted<JSObject*> counts(cx, JS::NewArrayObject(cx, count));
+  if (!counts || !JS_DefineProperty(cx, obj, "counts", counts, aAttrs)) {
+    return NS_ERROR_FAILURE;
+  }
+  for (size_t i = 0; i < count; i++) {
+    if (!(JS_DefineElement(cx, ranges, i, aSnapshot.mBucketRanges[i],
+                           JSPROP_ENUMERATE) &&
+          JS_DefineElement(cx, counts, i, aSnapshot.mBucketCounts[i],
+                           JSPROP_ENUMERATE))) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  return NS_OK;
+}
+
+nsresult internal_ReflectSnapshot(JSContext* cx, JS::Handle<JSObject*> obj,
+                                  const HistogramInfo& aHistogramInfo,
+                                  const HistogramSnapshotData& aSnapshot,
+                                  SnapshotShape aShape) {
+  if (aShape == SnapshotShape::Only52) {
+    return internal_Reflect52Fields(cx, obj, aHistogramInfo, aSnapshot,
+                                    JSPROP_ENUMERATE);
+  }
+  nsresult rv =
+      internal_ReflectHistogramAndSamples(cx, obj, aHistogramInfo, aSnapshot);
+  if (NS_FAILED(rv) || aShape == SnapshotShape::Packed) {
+    return rv;
+  }
+  return internal_Reflect52Fields(cx, obj, aHistogramInfo, aSnapshot, 0);
 }
 
 bool internal_ShouldReflectHistogram(const StaticMutexAutoLock& aLock,
@@ -1091,7 +1161,7 @@ namespace {
 
 nsresult internal_ReflectKeyedHistogram(
     const KeyedHistogramSnapshotData& aSnapshot, const HistogramInfo& info,
-    JSContext* aCx, JS::Handle<JSObject*> aObj) {
+    JSContext* aCx, JS::Handle<JSObject*> aObj, SnapshotShape aShape) {
   for (const auto& entry : aSnapshot) {
     const HistogramSnapshotData& keyData = entry.GetData();
 
@@ -1100,8 +1170,8 @@ nsresult internal_ReflectKeyedHistogram(
       return NS_ERROR_FAILURE;
     }
 
-    if (NS_FAILED(internal_ReflectHistogramAndSamples(aCx, histogramSnapshot,
-                                                      info, keyData))) {
+    if (NS_FAILED(internal_ReflectSnapshot(aCx, histogramSnapshot, info,
+                                           keyData, aShape))) {
       return NS_ERROR_FAILURE;
     }
 
@@ -1366,7 +1436,7 @@ nsresult KeyedHistogram::GetJSSnapshot(JSContext* cx, JS::Handle<JSObject*> obj,
 
   // Now that we have a copy of the data, mirror it to JS.
   return internal_ReflectKeyedHistogram(dataSnapshot, gHistogramInfos[mId], cx,
-                                        obj);
+                                        obj, SnapshotShape::PackedWith52);
 }
 
 /**
@@ -1742,6 +1812,9 @@ nsresult internal_JS_StoreFromObjectArgument(JSContext* cx,
                                              nsAutoString& aStoreName) {
   if (args.length() == 0) {
     aStoreName.AssignLiteral("main");
+  } else if (args.length() == 1 && args[0].isBoolean()) {
+    // 52's clear(onlySubsession).
+    aStoreName.AssignLiteral("main");
   } else if (args.length() == 1) {
     if (!args[0].isObject()) {
       JS_ReportErrorASCII(cx, "Expected object argument.");
@@ -1827,8 +1900,9 @@ bool internal_JSHistogram_Snapshot(JSContext* cx, unsigned argc,
     return false;
   }
 
-  if (NS_FAILED(internal_ReflectHistogramAndSamples(
-          cx, snapshot, gHistogramInfos[id], dataSnapshot))) {
+  if (NS_FAILED(internal_ReflectSnapshot(cx, snapshot, gHistogramInfos[id],
+                                         dataSnapshot,
+                                         SnapshotShape::PackedWith52))) {
     return false;
   }
 
@@ -1876,6 +1950,89 @@ bool internal_JSHistogram_Clear(JSContext* cx, unsigned argc, JS::Value* vp) {
   return true;
 }
 
+// 52's add() arguments: count histograms add 1 without an argument,
+// categorical histograms take a label, all others one number or boolean.
+bool internal_JS_HistogramValue52(JSContext* cx, const JS::CallArgs& args,
+                                  unsigned aIndex, const HistogramInfo& info,
+                                  uint32_t* aValue) {
+  if (info.histogramType == nsITelemetry::HISTOGRAM_COUNT &&
+      args.length() <= aIndex) {
+    *aValue = 1;
+    return true;
+  }
+
+  if (info.histogramType == nsITelemetry::HISTOGRAM_CATEGORICAL &&
+      args.length() > aIndex && args[aIndex].isString()) {
+    nsAutoJSString label;
+    if (!label.init(cx, args[aIndex])) {
+      JS_ReportErrorASCII(cx, "Invalid string parameter");
+      return false;
+    }
+    if (NS_FAILED(
+            info.label_id(NS_ConvertUTF16toUTF8(label).get(), aValue))) {
+      JS_ReportErrorASCII(cx, "Unknown label for categorical histogram");
+      return false;
+    }
+    return true;
+  }
+
+  if (args.length() <= aIndex) {
+    JS_ReportErrorASCII(cx, "Expected one argument");
+    return false;
+  }
+  if (!(args[aIndex].isNumber() || args[aIndex].isBoolean())) {
+    JS_ReportErrorASCII(cx, "Not a number");
+    return false;
+  }
+  if (!JS::ToUint32(cx, args[aIndex], aValue)) {
+    JS_ReportErrorASCII(cx, "Failed to convert argument");
+    return false;
+  }
+  return true;
+}
+
+bool internal_JSHistogram_Add(JSContext* cx, unsigned argc, JS::Value* vp) {
+  JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+
+  if (!args.thisv().isObject() ||
+      JS::GetClass(&args.thisv().toObject()) != &sJSHistogramClass) {
+    JS_ReportErrorASCII(cx, "Wrong JS class, expected JSHistogram class");
+    return false;
+  }
+
+  JSHistogramData* data = GetJSHistogramData(&args.thisv().toObject());
+  MOZ_ASSERT(data);
+  HistogramID id = data->histogramId;
+  MOZ_ASSERT(internal_IsHistogramEnumId(id));
+  args.rval().setUndefined();
+
+  uint32_t value = 0;
+  if (!internal_JS_HistogramValue52(cx, args, 0, gHistogramInfos[id],
+                                    &value)) {
+    return false;
+  }
+
+  StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+  internal_Accumulate(locker, id, value);
+  return true;
+}
+
+bool internal_JSHistogram_Dataset(JSContext* cx, unsigned argc,
+                                  JS::Value* vp) {
+  JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+
+  if (!args.thisv().isObject() ||
+      JS::GetClass(&args.thisv().toObject()) != &sJSHistogramClass) {
+    JS_ReportErrorASCII(cx, "Wrong JS class, expected JSHistogram class");
+    return false;
+  }
+
+  JSHistogramData* data = GetJSHistogramData(&args.thisv().toObject());
+  MOZ_ASSERT(data);
+  args.rval().setNumber(uint32_t(gHistogramInfos[data->histogramId].dataset));
+  return true;
+}
+
 // NOTE: Runs without protection from |gTelemetryHistogramMutex|.
 // See comment at the top of this section.
 nsresult internal_WrapAndReturnHistogram(HistogramID id, JSContext* cx,
@@ -1887,10 +2044,13 @@ nsresult internal_WrapAndReturnHistogram(HistogramID id, JSContext* cx,
 
   // The 3 functions that are wrapped up here are eventually called
   // by the same thread that runs this function.
-  if (!(JS_DefineFunction(cx, obj, "name", internal_JSHistogram_Name, 1, 0) &&
+  if (!(JS_DefineFunction(cx, obj, "add", internal_JSHistogram_Add, 1, 0) &&
+        JS_DefineFunction(cx, obj, "name", internal_JSHistogram_Name, 1, 0) &&
         JS_DefineFunction(cx, obj, "snapshot", internal_JSHistogram_Snapshot, 1,
                           0) &&
         JS_DefineFunction(cx, obj, "clear", internal_JSHistogram_Clear, 1,
+                          0) &&
+        JS_DefineFunction(cx, obj, "dataset", internal_JSHistogram_Dataset, 0,
                           0))) {
     return NS_ERROR_FAILURE;
   }
@@ -1951,6 +2111,40 @@ static JSHistogramData* GetJSKeyedHistogramData(JSObject* obj) {
       obj, HistogramObjectDataSlot);
 }
 
+// 52's snapshot(key): the 52-shaped snapshot of that key's histogram.
+bool internal_JSKeyedHistogram_SnapshotKey52(JSContext* cx,
+                                             const JS::CallArgs& args,
+                                             HistogramID id) {
+  nsAutoJSString key;
+  if (!key.init(cx, args[0])) {
+    return false;
+  }
+
+  HistogramSnapshotData dataSnapshot;
+  {
+    StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+    KeyedHistogram* keyed =
+        internal_GetKeyedHistogramById(id, ProcessID::Parent);
+    base::Histogram* h = nullptr;
+    if (!keyed || keyed->IsExpired() ||
+        NS_FAILED(keyed->GetHistogram(nsCString("main"_ns),
+                                      NS_ConvertUTF16toUTF8(key), &h)) ||
+        NS_FAILED(internal_GetHistogramAndSamples(locker, h, dataSnapshot))) {
+      JS_ReportErrorASCII(cx, "Failed to get histogram");
+      return false;
+    }
+  }
+
+  JS::Rooted<JSObject*> snapshot(cx, JS_NewPlainObject(cx));
+  if (!snapshot ||
+      NS_FAILED(internal_ReflectSnapshot(cx, snapshot, gHistogramInfos[id],
+                                         dataSnapshot, SnapshotShape::Only52))) {
+    return false;
+  }
+  args.rval().setObject(*snapshot);
+  return true;
+}
+
 bool internal_JSKeyedHistogram_Snapshot(JSContext* cx, unsigned argc,
                                         JS::Value* vp) {
   if (!XRE_IsParentProcess()) {
@@ -1976,6 +2170,10 @@ bool internal_JSKeyedHistogram_Snapshot(JSContext* cx, unsigned argc,
   // This function should always return |undefined| and never fail but
   // rather report failures using the console.
   args.rval().setUndefined();
+
+  if (args.length() == 1 && args[0].isString()) {
+    return internal_JSKeyedHistogram_SnapshotKey52(cx, args, id);
+  }
 
   // This is not good standard behavior given that we have histogram instances
   // covering multiple processes.
@@ -2159,6 +2357,68 @@ bool internal_JSKeyedHistogram_Clear(JSContext* cx, unsigned argc,
   return true;
 }
 
+bool internal_JSKeyedHistogram_Add(JSContext* cx, unsigned argc,
+                                   JS::Value* vp) {
+  JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+
+  if (!args.thisv().isObject() ||
+      JS::GetClass(&args.thisv().toObject()) != &sJSKeyedHistogramClass) {
+    JS_ReportErrorASCII(cx, "Wrong JS class, expected JSKeyedHistogram class");
+    return false;
+  }
+
+  JSHistogramData* data = GetJSKeyedHistogramData(&args.thisv().toObject());
+  MOZ_ASSERT(data);
+  HistogramID id = data->histogramId;
+  MOZ_ASSERT(internal_IsHistogramEnumId(id));
+  const HistogramInfo& info = gHistogramInfos[id];
+  args.rval().setUndefined();
+
+  if (args.length() < 1) {
+    JS_ReportErrorASCII(cx, "Expected one argument");
+    return false;
+  }
+
+  nsAutoJSString key;
+  if (!args[0].isString() || !key.init(cx, args[0])) {
+    JS_ReportErrorASCII(cx, "Not a string");
+    return false;
+  }
+
+  uint32_t value = 0;
+  if (!internal_JS_HistogramValue52(cx, args, 1, info, &value)) {
+    return false;
+  }
+
+  NS_ConvertUTF16toUTF8 utf8Key(key);
+  if (!info.allows_key(utf8Key)) {
+    nsPrintfCString msg("%s - key '%s' not allowed for this keyed histogram",
+                        info.name(), utf8Key.get());
+    LogToBrowserConsole(nsIScriptError::errorFlag, NS_ConvertUTF8toUTF16(msg));
+    return true;
+  }
+
+  StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+  internal_Accumulate(locker, id, utf8Key, value);
+  return true;
+}
+
+bool internal_JSKeyedHistogram_Dataset(JSContext* cx, unsigned argc,
+                                       JS::Value* vp) {
+  JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+
+  if (!args.thisv().isObject() ||
+      JS::GetClass(&args.thisv().toObject()) != &sJSKeyedHistogramClass) {
+    JS_ReportErrorASCII(cx, "Wrong JS class, expected JSKeyedHistogram class");
+    return false;
+  }
+
+  JSHistogramData* data = GetJSKeyedHistogramData(&args.thisv().toObject());
+  MOZ_ASSERT(data);
+  args.rval().setNumber(uint32_t(gHistogramInfos[data->histogramId].dataset));
+  return true;
+}
+
 // NOTE: Runs without protection from |gTelemetryHistogramMutex|.
 // See comment at the top of this section.
 nsresult internal_WrapAndReturnKeyedHistogram(
@@ -2167,14 +2427,18 @@ nsresult internal_WrapAndReturnKeyedHistogram(
   if (!obj) return NS_ERROR_FAILURE;
   // The functions that are wrapped up here are eventually called
   // by the same thread that runs this function.
-  if (!(JS_DefineFunction(cx, obj, "name", internal_JSKeyedHistogram_Name, 1,
+  if (!(JS_DefineFunction(cx, obj, "add", internal_JSKeyedHistogram_Add, 2,
+                          0) &&
+        JS_DefineFunction(cx, obj, "name", internal_JSKeyedHistogram_Name, 1,
                           0) &&
         JS_DefineFunction(cx, obj, "snapshot",
                           internal_JSKeyedHistogram_Snapshot, 1, 0) &&
         JS_DefineFunction(cx, obj, "keys", internal_JSKeyedHistogram_Keys, 1,
                           0) &&
         JS_DefineFunction(cx, obj, "clear", internal_JSKeyedHistogram_Clear, 1,
-                          0))) {
+                          0) &&
+        JS_DefineFunction(cx, obj, "dataset",
+                          internal_JSKeyedHistogram_Dataset, 0, 0))) {
     return NS_ERROR_FAILURE;
   }
 
@@ -2194,6 +2458,251 @@ void internal_JSKeyedHistogram_finalize(JS::GCContext* gcx, JSObject* obj) {
   JSHistogramData* data = GetJSKeyedHistogramData(obj);
   MOZ_ASSERT(data);
   delete data;
+}
+
+}  // namespace
+
+////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////
+//
+// PRIVATE: 52's add-on histograms
+
+namespace {
+
+struct AddonHistogramInfo {
+  HistogramInfo info;
+  nsTArray<int> ranges;
+  UniquePtr<base::Histogram> h;
+};
+
+typedef nsClassHashtable<nsCStringHashKey, AddonHistogramInfo>
+    AddonHistogramMapType;
+typedef nsClassHashtable<nsCStringHashKey, AddonHistogramMapType>
+    AddonMapType;
+
+StaticAutoPtr<AddonMapType> gAddonMap;
+
+AddonHistogramInfo* internal_GetAddonHistogram(const StaticMutexAutoLock& aLock,
+                                               const nsACString& aAddonId,
+                                               const nsACString& aName) {
+  if (!gAddonMap) {
+    return nullptr;
+  }
+  AddonHistogramMapType* histograms = gAddonMap->Get(aAddonId);
+  return histograms ? histograms->Get(aName) : nullptr;
+}
+
+// The bucket lower bounds parse_histograms.py computes for built-in
+// histograms, followed by INT_MAX and a 0 terminator.
+void internal_ComputeAddonRanges(const HistogramInfo& info,
+                                 nsTArray<int>& aRanges) {
+  const uint32_t n = info.bucketCount;
+  aRanges.SetLength(n + 2);
+  aRanges[0] = 0;
+  if (info.histogramType == nsITelemetry::HISTOGRAM_EXPONENTIAL) {
+    const double logMax = log(double(info.max));
+    int current = int(info.min);
+    aRanges[1] = current;
+    for (uint32_t i = 2; i < n; i++) {
+      double logCurrent = log(double(current));
+      double logRatio = (logMax - logCurrent) / double(n - i);
+      int next = int(floor(exp(logCurrent + logRatio) + 0.5));
+      current = next > current ? next : current + 1;
+      aRanges[i] = current;
+    }
+  } else {
+    for (uint32_t i = 1; i < n; i++) {
+      double linear =
+          (double(info.min) * double(n - 1 - i) + double(info.max) * (i - 1)) /
+          double(n - 2);
+      aRanges[i] = int(linear + 0.5);
+    }
+  }
+  aRanges[n] = INT_MAX;
+  aRanges[n + 1] = 0;
+}
+
+base::Histogram* internal_GetAddonBaseHistogram(
+    const StaticMutexAutoLock& aLock, AddonHistogramInfo& aAddon) {
+  if (!aAddon.h &&
+      aAddon.info.histogramType <= nsITelemetry::HISTOGRAM_CATEGORICAL) {
+    internal_ComputeAddonRanges(aAddon.info, aAddon.ranges);
+    aAddon.h.reset(internal_CreateBaseHistogramFromBuckets(
+        aAddon.info, aAddon.ranges.Elements()));
+  }
+  return aAddon.h.get();
+}
+
+struct JSAddonHistogramData {
+  nsCString addonId;
+  nsCString name;
+};
+
+void internal_JSAddonHistogram_finalize(JS::GCContext*, JSObject*);
+
+static const JSClassOps sJSAddonHistogramClassOps = {
+    .finalize = internal_JSAddonHistogram_finalize,
+};
+
+static const JSClass sJSAddonHistogramClass = {
+    "JSHistogram", /* name */
+    JSCLASS_HAS_RESERVED_SLOTS(HistogramObjectSlotCount) |
+        JSCLASS_FOREGROUND_FINALIZE, /* flags */
+    &sJSAddonHistogramClassOps};
+
+JSAddonHistogramData* internal_JSAddonHistogramData(JSContext* cx,
+                                                    const JS::CallArgs& args) {
+  if (!args.thisv().isObject() ||
+      JS::GetClass(&args.thisv().toObject()) != &sJSAddonHistogramClass) {
+    JS_ReportErrorASCII(cx, "Wrong JS class, expected JSHistogram class");
+    return nullptr;
+  }
+  return JS::GetMaybePtrFromReservedSlot<JSAddonHistogramData>(
+      &args.thisv().toObject(), HistogramObjectDataSlot);
+}
+
+bool internal_JSAddonHistogram_Add(JSContext* cx, unsigned argc,
+                                   JS::Value* vp) {
+  JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+  JSAddonHistogramData* data = internal_JSAddonHistogramData(cx, args);
+  if (!data) {
+    return false;
+  }
+  args.rval().setUndefined();
+
+  HistogramInfo info{};
+  {
+    StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+    AddonHistogramInfo* addon =
+        internal_GetAddonHistogram(locker, data->addonId, data->name);
+    if (!addon) {
+      return true;
+    }
+    info = addon->info;
+  }
+
+  uint32_t value = 0;
+  if (!internal_JS_HistogramValue52(cx, args, 0, info, &value)) {
+    return false;
+  }
+
+  // 52 recorded add-on histograms in the parent process, as extended data.
+  StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+  AddonHistogramInfo* addon =
+      internal_GetAddonHistogram(locker, data->addonId, data->name);
+  if (!addon || !XRE_IsParentProcess() || !internal_CanRecordBase() ||
+      !internal_CanRecordExtended()) {
+    return true;
+  }
+  base::Histogram* h = internal_GetAddonBaseHistogram(locker, *addon);
+  if (h) {
+    h->Add(value > uint32_t(INT_MAX) ? INT_MAX : int(value));
+  }
+  return true;
+}
+
+bool internal_JSAddonHistogram_Snapshot(JSContext* cx, unsigned argc,
+                                        JS::Value* vp) {
+  JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+  JSAddonHistogramData* data = internal_JSAddonHistogramData(cx, args);
+  if (!data) {
+    return false;
+  }
+
+  HistogramInfo info{};
+  HistogramSnapshotData dataSnapshot;
+  {
+    StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+    AddonHistogramInfo* addon =
+        internal_GetAddonHistogram(locker, data->addonId, data->name);
+    base::Histogram* h =
+        addon ? internal_GetAddonBaseHistogram(locker, *addon) : nullptr;
+    if (!h) {
+      JS_ReportErrorASCII(cx, "Add-on histogram is not registered");
+      return false;
+    }
+    info = addon->info;
+    if (NS_FAILED(internal_GetHistogramAndSamples(locker, h, dataSnapshot))) {
+      return false;
+    }
+  }
+
+  JS::Rooted<JSObject*> snapshot(cx, JS_NewPlainObject(cx));
+  if (!snapshot ||
+      NS_FAILED(internal_ReflectSnapshot(cx, snapshot, info, dataSnapshot,
+                                         SnapshotShape::Only52))) {
+    return false;
+  }
+  args.rval().setObject(*snapshot);
+  return true;
+}
+
+bool internal_JSAddonHistogram_Clear(JSContext* cx, unsigned argc,
+                                     JS::Value* vp) {
+  JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+  JSAddonHistogramData* data = internal_JSAddonHistogramData(cx, args);
+  if (!data) {
+    return false;
+  }
+  args.rval().setUndefined();
+
+  StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+  AddonHistogramInfo* addon =
+      internal_GetAddonHistogram(locker, data->addonId, data->name);
+  if (addon && addon->h) {
+    addon->h->Clear();
+  }
+  return true;
+}
+
+bool internal_JSAddonHistogram_Dataset(JSContext* cx, unsigned argc,
+                                       JS::Value* vp) {
+  JS_ReportErrorASCII(cx, "Add-on histograms have no dataset");
+  return false;
+}
+
+nsresult internal_WrapAndReturnAddonHistogram(
+    const nsACString& aAddonId, const nsACString& aName, JSContext* cx,
+    JS::MutableHandle<JS::Value> ret) {
+  JS::Rooted<JSObject*> obj(cx, JS_NewObject(cx, &sJSAddonHistogramClass));
+  if (!obj) {
+    return NS_ERROR_FAILURE;
+  }
+
+  if (!(JS_DefineFunction(cx, obj, "add", internal_JSAddonHistogram_Add, 1,
+                          0) &&
+        JS_DefineFunction(cx, obj, "snapshot",
+                          internal_JSAddonHistogram_Snapshot, 0, 0) &&
+        JS_DefineFunction(cx, obj, "clear", internal_JSAddonHistogram_Clear, 0,
+                          0) &&
+        JS_DefineFunction(cx, obj, "dataset",
+                          internal_JSAddonHistogram_Dataset, 0, 0))) {
+    return NS_ERROR_FAILURE;
+  }
+
+  auto* data = new JSAddonHistogramData{nsCString(aAddonId), nsCString(aName)};
+  JS::SetReservedSlot(obj, HistogramObjectDataSlot, JS::PrivateValue(data));
+  ret.setObject(*obj);
+  return NS_OK;
+}
+
+void internal_JSAddonHistogram_finalize(JS::GCContext* gcx, JSObject* obj) {
+  delete JS::GetMaybePtrFromReservedSlot<JSAddonHistogramData>(
+      obj, HistogramObjectDataSlot);
+}
+
+// 52 kept child-process histograms under suffixed names.
+const char* internal_ProcessSuffix52(ProcessID aProcess) {
+  switch (aProcess) {
+    case ProcessID::Parent:
+      return "";
+    case ProcessID::Content:
+      return "#content";
+    case ProcessID::Gpu:
+      return "#gpu";
+    default:
+      return nullptr;
+  }
 }
 
 }  // namespace
@@ -2236,6 +2745,7 @@ void TelemetryHistogram::DeInitializeGlobalState() {
   gTelemetryHistogramCanRecordBase = false;
   gTelemetryHistogramCanRecordExtended = false;
   gTelemetryHistogramInitDone = false;
+  gAddonMap = nullptr;
 
   // FactoryGet `new`s Histograms for us, but requires us to manually delete.
   if (XRE_IsParentProcess()) {
@@ -2640,8 +3150,8 @@ nsresult TelemetryHistogram::GetKeyedHistogramSnapshots(
         return NS_ERROR_FAILURE;
       }
 
-      if (!NS_SUCCEEDED(internal_ReflectKeyedHistogram(hData.data, info, aCx,
-                                                       snapshot))) {
+      if (!NS_SUCCEEDED(internal_ReflectKeyedHistogram(
+              hData.data, info, aCx, snapshot, SnapshotShape::Packed))) {
         return NS_ERROR_FAILURE;
       }
 
@@ -2651,6 +3161,253 @@ nsresult TelemetryHistogram::GetKeyedHistogramSnapshots(
       }
     }
   }
+  return NS_OK;
+}
+
+nsresult TelemetryHistogram::CreateHistogramSnapshots52(
+    JSContext* aCx, JS::MutableHandle<JS::Value> aResult, bool aKeyed,
+    bool aClear) {
+  if (!XRE_IsParentProcess()) {
+    return NS_ERROR_FAILURE;
+  }
+
+  JS::Rooted<JSObject*> root(aCx, JS_NewPlainObject(aCx));
+  if (!root) {
+    return NS_ERROR_FAILURE;
+  }
+  aResult.setObject(*root);
+
+  bool includeGPUProcess = internal_AttemptedGPUProcess();
+  HistogramProcessSnapshotsArray plain;
+  KeyedHistogramProcessSnapshotsArray keyed;
+  {
+    StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+    nsresult rv =
+        aKeyed ? internal_GetKeyedHistogramsSnapshot(
+                     locker, "main"_ns, nsITelemetry::DATASET_PRERELEASE_CHANNELS,
+                     aClear, includeGPUProcess, false, keyed)
+               : internal_GetHistogramsSnapshot(
+                     locker, "main"_ns, nsITelemetry::DATASET_PRERELEASE_CHANNELS,
+                     aClear, includeGPUProcess, false, plain);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+  }
+
+  for (uint32_t process = 0; process < uint32_t(ProcessID::Count); ++process) {
+    const char* suffix = internal_ProcessSuffix52(ProcessID(process));
+    if (!suffix) {
+      continue;
+    }
+
+    if (aKeyed) {
+      for (const KeyedHistogramSnapshotInfo& hData : keyed[process]) {
+        const HistogramInfo& info = gHistogramInfos[hData.histogramId];
+        JS::Rooted<JSObject*> snapshot(aCx, JS_NewPlainObject(aCx));
+        if (!snapshot ||
+            NS_FAILED(internal_ReflectKeyedHistogram(
+                hData.data, info, aCx, snapshot, SnapshotShape::Only52))) {
+          return NS_ERROR_FAILURE;
+        }
+        nsAutoCString name(info.name());
+        name.Append(suffix);
+        if (!JS_DefineProperty(aCx, root, name.get(), snapshot,
+                               JSPROP_ENUMERATE)) {
+          return NS_ERROR_FAILURE;
+        }
+      }
+    } else {
+      for (const HistogramSnapshotInfo& hData : plain[process]) {
+        const HistogramInfo& info = gHistogramInfos[hData.histogramID];
+        JS::Rooted<JSObject*> snapshot(aCx, JS_NewPlainObject(aCx));
+        if (!snapshot ||
+            NS_FAILED(internal_ReflectSnapshot(aCx, snapshot, info, hData.data,
+                                               SnapshotShape::Only52))) {
+          return NS_ERROR_FAILURE;
+        }
+        nsAutoCString name(info.name());
+        name.Append(suffix);
+        if (!JS_DefineProperty(aCx, root, name.get(), snapshot,
+                               JSPROP_ENUMERATE)) {
+          return NS_ERROR_FAILURE;
+        }
+      }
+    }
+  }
+  return NS_OK;
+}
+
+nsresult TelemetryHistogram::RegisteredHistograms52(uint32_t aDataset,
+                                                    bool aKeyed,
+                                                    uint32_t* aCount,
+                                                    char*** aHistograms) {
+  nsTArray<const char*> names;
+  for (size_t i = 0; i < HistogramCount; ++i) {
+    const HistogramInfo& info = gHistogramInfos[i];
+    if (IsExpiredVersion(info.expiration()) || info.keyed != aKeyed ||
+        !IsInDataset(info.dataset, aDataset)) {
+      continue;
+    }
+    names.AppendElement(info.name());
+  }
+
+  char** histograms =
+      static_cast<char**>(moz_xmalloc(names.Length() * sizeof(char*)));
+  for (uint32_t i = 0; i < names.Length(); ++i) {
+    histograms[i] = moz_xstrdup(names[i]);
+  }
+  *aHistograms = histograms;
+  *aCount = names.Length();
+  return NS_OK;
+}
+
+nsresult TelemetryHistogram::SetHistogramRecordingEnabled52(
+    const nsACString& aName, bool aEnabled) {
+  StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+  HistogramID id;
+  if (NS_FAILED(internal_GetHistogramIdByName(locker, aName, &id))) {
+    return NS_ERROR_FAILURE;
+  }
+  internal_SetHistogramRecordingEnabled(locker, id, aEnabled);
+  return NS_OK;
+}
+
+nsresult TelemetryHistogram::RegisterAddonHistogram(
+    const nsACString& aAddonId, const nsACString& aName,
+    uint32_t aHistogramType, uint32_t aMin, uint32_t aMax,
+    uint32_t aBucketCount, uint8_t aOptArgCount) {
+  if (aHistogramType == nsITelemetry::HISTOGRAM_EXPONENTIAL ||
+      aHistogramType == nsITelemetry::HISTOGRAM_LINEAR) {
+    if (aOptArgCount != 3) {
+      return NS_ERROR_INVALID_ARG;
+    }
+    if (aMax > uint32_t(INT_MAX) - 1) {
+      aMax = uint32_t(INT_MAX) - 1;
+    }
+    if (aMin >= aMax || aBucketCount <= 2 || aMin < 1 ||
+        aBucketCount >= base::Histogram::kBucketCount_MAX ||
+        aBucketCount > aMax - aMin + 2) {
+      return NS_ERROR_ILLEGAL_VALUE;
+    }
+  } else {
+    aMin = 1;
+    aMax = 2;
+    aBucketCount = 3;
+  }
+
+  StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+  if (!gAddonMap) {
+    gAddonMap = new AddonMapType();
+  }
+  AddonHistogramMapType* histograms = gAddonMap->GetOrInsertNew(aAddonId);
+  if (histograms->Contains(aName)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  auto addon = MakeUnique<AddonHistogramInfo>();
+  addon->info.min = aMin;
+  addon->info.max = aMax;
+  addon->info.bucketCount = aBucketCount;
+  addon->info.histogramType = uint8_t(aHistogramType);
+  addon->info.dataset = nsITelemetry::DATASET_PRERELEASE_CHANNELS;
+  histograms->InsertOrUpdate(aName, std::move(addon));
+  return NS_OK;
+}
+
+nsresult TelemetryHistogram::GetAddonHistogram(
+    const nsACString& aAddonId, const nsACString& aName, JSContext* cx,
+    JS::MutableHandle<JS::Value> ret) {
+  {
+    StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+    AddonHistogramInfo* addon =
+        internal_GetAddonHistogram(locker, aAddonId, aName);
+    if (!addon) {
+      return NS_ERROR_INVALID_ARG;
+    }
+    if (!internal_GetAddonBaseHistogram(locker, *addon)) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  // Runs without protection from |gTelemetryHistogramMutex|
+  return internal_WrapAndReturnAddonHistogram(aAddonId, aName, cx, ret);
+}
+
+nsresult TelemetryHistogram::UnregisterAddonHistograms(
+    const nsACString& aAddonId) {
+  StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+  if (gAddonMap) {
+    gAddonMap->Remove(aAddonId);
+  }
+  return NS_OK;
+}
+
+nsresult TelemetryHistogram::GetAddonHistogramSnapshots(
+    JSContext* aCx, JS::MutableHandle<JS::Value> aResult) {
+  struct AddonSnapshot {
+    nsCString addonId;
+    nsCString name;
+    HistogramInfo info;
+    HistogramSnapshotData data;
+  };
+  nsTArray<nsCString> addonIds;
+  nsTArray<AddonSnapshot> snapshots;
+  {
+    StaticMutexAutoLock locker(gTelemetryHistogramMutex);
+    if (gAddonMap) {
+      for (const auto& addonEntry : *gAddonMap) {
+        addonIds.AppendElement(addonEntry.GetKey());
+        for (const auto& entry : *addonEntry.GetWeak()) {
+          AddonHistogramInfo* addon = entry.GetWeak();
+          // Flag histograms are reported even when they were never accessed.
+          if (!addon->h &&
+              addon->info.histogramType != nsITelemetry::HISTOGRAM_FLAG) {
+            continue;
+          }
+          base::Histogram* h = internal_GetAddonBaseHistogram(locker, *addon);
+          if (!h || internal_IsEmpty(locker, h)) {
+            continue;
+          }
+          AddonSnapshot* snapshot = snapshots.AppendElement();
+          snapshot->addonId = addonEntry.GetKey();
+          snapshot->name = entry.GetKey();
+          snapshot->info = addon->info;
+          if (NS_FAILED(
+                  internal_GetHistogramAndSamples(locker, h, snapshot->data))) {
+            return NS_ERROR_FAILURE;
+          }
+        }
+      }
+    }
+  }
+
+  JS::Rooted<JSObject*> root(aCx, JS_NewPlainObject(aCx));
+  if (!root) {
+    return NS_ERROR_FAILURE;
+  }
+  for (const nsCString& addonId : addonIds) {
+    JS::Rooted<JSObject*> addonObj(aCx, JS_NewPlainObject(aCx));
+    if (!addonObj || !JS_DefineProperty(aCx, root, addonId.get(), addonObj,
+                                        JSPROP_ENUMERATE)) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  for (const AddonSnapshot& snapshot : snapshots) {
+    JS::Rooted<JS::Value> addonVal(aCx);
+    JS::Rooted<JSObject*> hobj(aCx, JS_NewPlainObject(aCx));
+    if (!hobj || !JS_GetProperty(aCx, root, snapshot.addonId.get(), &addonVal) ||
+        !addonVal.isObject() ||
+        NS_FAILED(internal_ReflectSnapshot(aCx, hobj, snapshot.info,
+                                           snapshot.data,
+                                           SnapshotShape::Only52))) {
+      return NS_ERROR_FAILURE;
+    }
+    JS::Rooted<JSObject*> addonObj(aCx, &addonVal.toObject());
+    if (!JS_DefineProperty(aCx, addonObj, snapshot.name.get(), hobj,
+                           JSPROP_ENUMERATE)) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  aResult.setObject(*root);
   return NS_OK;
 }
 

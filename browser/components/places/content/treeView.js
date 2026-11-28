@@ -51,7 +51,7 @@ PlacesTreeView.prototype = {
   QueryInterface: ChromeUtils.generateQI([
     "nsITreeView",
     "nsITreeView153",
-    "nsINavHistoryResultObserver",
+    "nsINavHistoryResultObserver153",
     "nsISupportsWeakReference",
   ]),
 
@@ -89,7 +89,7 @@ PlacesTreeView.prototype = {
     }
     // Break the reference cycle between the PlacesTreeView and result.
     if (this._result) {
-      this._result.removeObserver(this);
+      this._result.removeObserver153(this);
     }
   },
 
@@ -125,9 +125,9 @@ PlacesTreeView.prototype = {
       case Ci.nsINavHistoryQueryOptions.RESULTS_AS_DATE_QUERY:
       case Ci.nsINavHistoryQueryOptions.RESULTS_AS_SITE_QUERY:
       case Ci.nsINavHistoryQueryOptions.RESULTS_AS_DATE_SITE_QUERY:
-      case Ci.nsINavHistoryQueryOptions.RESULTS_AS_TAGS_ROOT:
-      case Ci.nsINavHistoryQueryOptions.RESULTS_AS_ROOTS_QUERY:
-      case Ci.nsINavHistoryQueryOptions.RESULTS_AS_LEFT_PANE_QUERY:
+      case Ci.nsINavHistoryQueryOptions153.RESULTS_AS_TAGS_ROOT:
+      case Ci.nsINavHistoryQueryOptions153.RESULTS_AS_ROOTS_QUERY:
+      case Ci.nsINavHistoryQueryOptions153.RESULTS_AS_LEFT_PANE_QUERY:
         return false;
     }
 
@@ -1190,7 +1190,7 @@ PlacesTreeView.prototype = {
   },
   set result(val) {
     if (this._result) {
-      this._result.removeObserver(this);
+      this._result.removeObserver153(this);
       this._rootNode.containerOpen = false;
     }
 

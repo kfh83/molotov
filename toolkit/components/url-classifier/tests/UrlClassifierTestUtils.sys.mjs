@@ -314,7 +314,7 @@ export var UrlClassifierTestUtils = {
   doV5Update(tableName, updateData) {
     return new Promise((resolve, reject) => {
       let dbService = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-        Ci.nsIUrlClassifierDBService
+        Ci.nsIUrlClassifierDBService153
       );
       let listener = {
         QueryInterface: iid => {
@@ -338,7 +338,7 @@ export var UrlClassifierTestUtils = {
       };
 
       try {
-        dbService.beginUpdate(listener, tableName, "google5");
+        dbService.beginUpdate153(listener, tableName, "google5");
         dbService.beginStream("", "");
         dbService.updateStream(updateData);
         dbService.finishStream();
@@ -366,7 +366,7 @@ export var UrlClassifierTestUtils = {
 
     return new Promise((resolve, reject) => {
       let dbService = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-        Ci.nsIUrlClassifierDBService
+        Ci.nsIUrlClassifierDBService153
       );
       let listener = {
         QueryInterface: iid => {
@@ -390,7 +390,7 @@ export var UrlClassifierTestUtils = {
       };
 
       try {
-        dbService.beginUpdate(listener, table.name, "");
+        dbService.beginUpdate153(listener, table.name, "");
         dbService.beginStream("", "");
         dbService.updateStream(table.update);
         dbService.finishStream();
@@ -462,14 +462,14 @@ export var UrlClassifierTestUtils = {
 
   cleanRealTimeSimulatorCache() {
     let dbService = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-      Ci.nsIUrlClassifierDBService
+      Ci.nsIUrlClassifierDBService153
     );
     dbService.cleanRealTimeSimulatorCache();
   },
 
   expireRealTimeSimulatorCache() {
     let dbService = Cc["@mozilla.org/url-classifier/dbservice;1"].getService(
-      Ci.nsIUrlClassifierDBService
+      Ci.nsIUrlClassifierDBService153
     );
     dbService.expireRealTimeSimulatorCache();
   },

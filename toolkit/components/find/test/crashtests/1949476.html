@@ -19,10 +19,10 @@
     sel.addRange(r);
 
     const finder = SpecialPowers.Cc["@mozilla.org/typeaheadfind;1"]
-                                .getService(SpecialPowers.Ci.nsITypeAheadFind);
+                                .getService(SpecialPowers.Ci.nsITypeAheadFind153);
     finder.init(SpecialPowers.wrap(window).docShell);
-    finder.find("f", false, SpecialPowers.Ci.nsITypeAheadFind.FIND_FIRST, true);
-    finder.find("fo", false, SpecialPowers.Ci.nsITypeAheadFind.FIND_NEXT, true);
+    finder.find153("f", false, SpecialPowers.Ci.nsITypeAheadFind153.FIND_FIRST, true);
+    finder.find153("fo", false, SpecialPowers.Ci.nsITypeAheadFind153.FIND_NEXT, true);
   </script>
 </body>
 </html>

@@ -93,6 +93,7 @@ nsUrlClassifierStreamUpdater::nsUrlClassifierStreamUpdater()
 }
 
 NS_IMPL_ISUPPORTS(nsUrlClassifierStreamUpdater, nsIUrlClassifierStreamUpdater,
+                  nsIUrlClassifierStreamUpdater153,
                   nsIUrlClassifierUpdateObserver, nsIRequestObserver153,
                   nsIStreamListener153, nsIRequestObserver, nsIStreamListener,
                   nsIObserver, nsIInterfaceRequestor, nsITimerCallback,
@@ -263,6 +264,19 @@ nsresult nsUrlClassifierStreamUpdater::FetchUpdate(
   LOG(("(post) Fetching update from %s\n", urlSpec.get()));
 
   return FetchUpdate(uri, aRequestPayload, aIsPostRequest, aStreamTable);
+}
+
+NS_IMETHODIMP
+nsUrlClassifierStreamUpdater::DownloadUpdates(
+    const nsACString& aRequestTables, const nsACString& aRequestPayload,
+    bool aIsPostRequest, const nsACString& aUpdateUrl,
+    nsIUrlClassifierCallback* aSuccessCallback,
+    nsIUrlClassifierCallback* aUpdateErrorCallback,
+    nsIUrlClassifierCallback* aDownloadErrorCallback, bool* _retval) {
+  return DownloadUpdates(aRequestTables, aRequestPayload, ""_ns,
+                         aIsPostRequest, ""_ns, aUpdateUrl, aSuccessCallback,
+                         aUpdateErrorCallback, aDownloadErrorCallback,
+                         _retval);
 }
 
 NS_IMETHODIMP

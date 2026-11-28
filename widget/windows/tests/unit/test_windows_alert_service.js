@@ -645,7 +645,7 @@ add_task(condition, async () => {
   );
 
   let profileService = Cc["@mozilla.org/toolkit/profile-service;1"].getService(
-    Ci.nsIToolkitProfileService
+    Ci.nsIToolkitProfileService153
   );
 
   let profilePath = do_get_profile();
