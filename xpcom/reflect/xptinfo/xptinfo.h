@@ -58,15 +58,23 @@ extern const uint16_t sInterfacesSize;
 
 /*
  * An Interface describes a single XPCOM interface, including all of its
- * methods. We don't record non-scriptable interfaces.
+ * methods. Non-scriptable interfaces are recorded only when scriptable members
+ * take or return them (or a scriptable interface derives from one), as Firefox
+ * 52 recorded them: their methods are all hidden, XPConnect passes objects of
+ * their types to script only as DOM reflectors, and script never implements
+ * them.
  */
 struct nsXPTInterfaceInfo {
-  // High efficiency getters for Interfaces based on perfect hashes.
+  // High efficiency getters for Interfaces based on perfect hashes. They only
+  // find scriptable interfaces: every caller (Components.interfaces, tear-offs,
+  // XPCWrappedJS, xptcall stubs) treats a non-scriptable one as unknown, as
+  // Firefox 52's IsScriptable() checks did. Interface types of members still
+  // reach non-scriptable interfaces through nsXPTType::GetInterface().
   static const nsXPTInterfaceInfo* ByIID(const nsIID& aIID) {
-    return xpt::detail::InterfaceByIID(aIID);
+    return OnlyScriptable(xpt::detail::InterfaceByIID(aIID));
   }
   static const nsXPTInterfaceInfo* ByName(const char* aName) {
-    return xpt::detail::InterfaceByName(aName);
+    return OnlyScriptable(xpt::detail::InterfaceByName(aName));
   }
 
   static const nsXPTInterfaceInfo* Get(nsXPTInterface aID) {
@@ -86,6 +94,7 @@ struct nsXPTInterfaceInfo {
   bool IsMainProcessScriptableOnly() const {
     return mMainProcessScriptableOnly;
   }
+  bool IsScriptable() const { return !mNonScriptable; }
 
   const char* Name() const { return xpt::detail::GetString(mName); }
   const nsIID& IID() const { return mIID; }
@@ -108,6 +117,13 @@ struct nsXPTInterfaceInfo {
   nsresult GetConstant(uint16_t aIndex, JS::MutableHandle<JS::Value> constant,
                        char** aName) const;
 
+ private:
+  static const nsXPTInterfaceInfo* OnlyScriptable(
+      const nsXPTInterfaceInfo* aInfo) {
+    return aInfo && aInfo->IsScriptable() ? aInfo : nullptr;
+  }
+
+ public:
   ////////////////////////////////////////////////////////////////
   // Ensure these fields are in the same order as xptcodegen.py //
   ////////////////////////////////////////////////////////////////
@@ -124,7 +140,7 @@ struct nsXPTInterfaceInfo {
 
   uint16_t mConsts : 14;  // Index into xpt::detail::sConsts
   uint16_t mFunction : 1;
-  // uint16_t unused : 1;
+  uint16_t mNonScriptable : 1;
 
   uint8_t mNumMethods;  // NOTE(24/04/18): largest=nsIDocShell (193)
   uint8_t mNumConsts;   // NOTE(24/04/18): largest=nsIAccessibleRole (175)

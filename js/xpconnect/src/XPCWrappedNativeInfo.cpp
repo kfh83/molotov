@@ -192,6 +192,12 @@ already_AddRefed<XPCNativeInterface> XPCNativeInterface::NewInstance(
   // Find out how often we create these objects w/o really looking at
   // (or using) the members.
 
+  // No tear-offs for non-scriptable interfaces, as in Firefox 52: script only
+  // ever sees objects of those types through their DOM reflectors.
+  if (!aInfo->IsScriptable()) {
+    return nullptr;
+  }
+
   if (aInfo->IsMainProcessScriptableOnly() && !XRE_IsParentProcess()) {
     nsCOMPtr<nsIConsoleService> console(
         do_GetService(NS_CONSOLESERVICE_CONTRACTID));

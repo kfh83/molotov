@@ -251,6 +251,14 @@ used in a scriptable method or attribute. An exception to the above rule is if
 a ``nsQIResult`` parameter has the ``iid_is`` property (a special case for some
 QueryInterface-like operations).
 
+Scriptable methods may also take and return non-scriptable interfaces, as
+Firefox 52's did (``nsIDOMEventListener.handleEvent`` takes ``nsIDOMEvent``).
+The typelib records such an interface, with its members hidden. XPConnect
+hands objects of that type to script only as their DOM reflectors, and from
+script it accepts DOM objects and wrapped natives that QueryInterface to it,
+but it never makes a script object implement it or builds a tear-off for it.
+``Components.interfaces`` doesn't list it.
+
 Methods and attributes are mangled on conversion to native code. If a method is
 declared ``notxpcom``, the mangling of the return type is prevented, so it is
 called mostly as it looks. Otherwise, the return type of the native method is

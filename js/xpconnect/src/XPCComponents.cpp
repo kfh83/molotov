@@ -181,7 +181,9 @@ nsXPCComponents_Interfaces::NewEnumerate(nsIXPConnectWrappedNative* wrapper,
   for (uint32_t index = 0; index < nsXPTInterfaceInfo::InterfaceCount();
        index++) {
     const nsXPTInterfaceInfo* interface = nsXPTInterfaceInfo::ByIndex(index);
-    if (!interface) {
+    // Components.interfaces doesn't expose non-scriptable interfaces (Resolve
+    // looks names up with ByName, which skips them), as in Firefox 52.
+    if (!interface || !interface->IsScriptable()) {
       continue;
     }
 

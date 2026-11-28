@@ -323,6 +323,8 @@ skip-if = [
 
 ["test_new_document_wrapper_preservation.js"]
 
+["test_nonscriptable_interface_types.js"]
+
 ["test_nuke_sandbox.js"]
 
 ["test_nuke_sandbox_event_listeners.js"]

@@ -46,6 +46,7 @@ nsXPTInterfaceInfo = mkstruct(
     "mMethods",
     "mConsts",
     "mFunction",
+    "mNonScriptable",
     "mNumMethods",
     "mNumConsts",
 )
@@ -335,7 +336,8 @@ def link_to_cpp(interfaces, fd, header_fd):
 
         if not reflectable and builtinclass:
             # Hide the parameters of methods that can't be called from JS and
-            # are on builtinclass interfaces to reduce the size of the file.
+            # are on builtinclass (or non-scriptable) interfaces to reduce the
+            # size of the file.
             paramidx = name = numparams = 0
         else:
             if isSymbol:
@@ -416,7 +418,10 @@ def link_to_cpp(interfaces, fd, header_fd):
         assert method_cnt < 250, "%s has too many methods" % iface["name"]
         assert const_cnt < 256, "%s has too many constants" % iface["name"]
 
-        builtinclass = "builtinclass" in iface["flags"]
+        nonscriptable = "nonscriptable" in iface["flags"]
+        # Script never implements a non-scriptable interface, so its
+        # (hidden) methods keep no parameters either.
+        builtinclass = "builtinclass" in iface["flags"] or nonscriptable
 
         # Store the lowered interface as 'cxx' on the iface object.
         iface["cxx"] = nsXPTInterfaceInfo(
@@ -429,9 +434,10 @@ def link_to_cpp(interfaces, fd, header_fd):
             mConsts=len(consts),
             mNumConsts=const_cnt,
             # Flags
-            mBuiltinClass=builtinclass,
+            mBuiltinClass="builtinclass" in iface["flags"],
             mMainProcessScriptableOnly="main_process_only" in iface["flags"],
             mFunction="function" in iface["flags"],
+            mNonScriptable=nonscriptable,
         )
 
         # Lower methods and constants used by this interface
@@ -589,11 +595,45 @@ const uint16_t sInterfacesSize = std::size(sInterfaces);
     )
 
 
+# Firefox 52's typelib recorded every interface. Only the non-scriptable ones
+# that scriptable members or interfaces reach, through an interface type or
+# inheritance, need an entry here: anything else is one XPConnect can't use
+# either way, which it treats the same as an unknown IID.
+def referenced_interfaces(interfaces):
+    by_name = {iface["name"]: iface for iface in interfaces}
+    keep = set()
+
+    def keep_with_ancestors(name):
+        while name and name not in keep and name in by_name:
+            keep.add(name)
+            name = by_name[name]["parent"]
+
+    def visit_type(type):
+        if type["tag"] == "TD_INTERFACE_TYPE":
+            keep_with_ancestors(type["name"])
+        elif type["tag"] in ("TD_ARRAY", "TD_LEGACY_ARRAY"):
+            visit_type(type["element"])
+
+    for iface in interfaces:
+        if "nonscriptable" in iface["flags"]:
+            continue
+        keep_with_ancestors(iface["name"])
+        for method in iface["methods"]:
+            if "hidden" in method["flags"]:
+                continue
+            for param in method["params"]:
+                visit_type(param["type"])
+
+    return [iface for iface in interfaces if iface["name"] in keep]
+
+
 def link_and_write(files, outfile, outheader):
     interfaces = []
     for file in files:
         with open(file) as fd:
             interfaces += json.load(fd)
+
+    interfaces = referenced_interfaces(interfaces)
 
     iids = set()
     names = set()

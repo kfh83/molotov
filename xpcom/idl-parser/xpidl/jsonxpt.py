@@ -157,9 +157,13 @@ def build_interface(iface):
     if iface.namemap is None:
         raise Exception("Interface was not resolved.")
 
-    assert iface.attributes.scriptable, (
-        "Don't generate XPT info for non-scriptable interfaces"
-    )
+    # Non-scriptable interfaces are recorded too, as in Firefox 52's typelib,
+    # so that scriptable members can take and return them: XPConnect passes
+    # objects of such types to script as their DOM reflectors and takes DOM
+    # objects and wrapped natives that QI to them, but script never implements
+    # them. Their members are all hidden (isScriptable() is false), and
+    # Components.interfaces doesn't expose them.
+    scriptable = iface.attributes.scriptable
 
     # State used while building an interface
     consts = []
@@ -241,9 +245,8 @@ def build_interface(iface):
         else:
             raise Exception(f"Unexpected interface member: {member}")
 
-    # A resolved non-scriptable interface links to the unknown-type sentinel,
-    # so XPConnect fails such calls at runtime, as Firefox 52 did (its
-    # nsIThreadInternal takes the non-scriptable nsIThreadObserver).
+    # A resolved interface needs no check: a non-scriptable one has its own
+    # typelib entry, flagged nonscriptable (see above).
     for ref in set(needs_scriptable):
         p = iface.idl.getName(xpidl.TypeId(ref), None)
         if isinstance(p, xpidl.Interface):
@@ -264,6 +267,7 @@ def build_interface(iface):
                 or iface.hasXPTCallUnsafeMembers(),
             ),
             ("main_process_only", iface.attributes.main_process_scriptable_only),
+            ("nonscriptable", not scriptable),
         ),
     }
 
@@ -275,11 +279,7 @@ def build_interface(iface):
 
 def build_typelib(idl):
     """Given a parsed IDL file, generate and return the typelib"""
-    return [
-        build_interface(p)
-        for p in idl.productions
-        if p.kind == "interface" and p.attributes.scriptable
-    ]
+    return [build_interface(p) for p in idl.productions if p.kind == "interface"]
 
 
 def link(typelibs):
