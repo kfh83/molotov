@@ -615,15 +615,15 @@ nsresult nsHttpConnectionMgr::ReclaimConnection(HttpConnectionBase* conn) {
 class nsCompleteUpgradeData : public ARefBase {
  public:
   nsCompleteUpgradeData(nsHttpTransaction* aTrans,
-                        nsIHttpUpgradeListener* aListener, bool aJsWrapped)
+                        nsIHttpUpgradeListener153* aListener, bool aJsWrapped)
       : mTrans(aTrans), mUpgradeListener(aListener), mJsWrapped(aJsWrapped) {}
 
   NS_INLINE_DECL_THREADSAFE_REFCOUNTING(nsCompleteUpgradeData, override)
 
   RefPtr<nsHttpTransaction> mTrans;
-  nsCOMPtr<nsIHttpUpgradeListener> mUpgradeListener;
+  nsCOMPtr<nsIHttpUpgradeListener153> mUpgradeListener;
 
-  nsCOMPtr<nsISocketTransport> mSocketTransport;
+  nsCOMPtr<nsISocketTransport153> mSocketTransport;
   nsCOMPtr<nsIAsyncInputStream> mSocketIn;
   nsCOMPtr<nsIAsyncOutputStream> mSocketOut;
 
@@ -637,7 +637,7 @@ class nsCompleteUpgradeData : public ARefBase {
 };
 
 nsresult nsHttpConnectionMgr::CompleteUpgrade(
-    HttpTransactionShell* aTrans, nsIHttpUpgradeListener* aUpgradeListener) {
+    HttpTransactionShell* aTrans, nsIHttpUpgradeListener153* aUpgradeListener) {
   // test if aUpgradeListener is a wrapped JsObject
   nsCOMPtr<nsIXPConnectWrappedJS> wrapper = do_QueryInterface(aUpgradeListener);
 
@@ -3696,13 +3696,14 @@ void nsHttpConnectionMgr::DoSpeculativeConnectionInternal(
     return;
   }
 
-  nsIHttpChannelInternal::ProxyDNSStrategy strategy = GetProxyDNSStrategyHelper(
-      aEnt->mConnInfo->ProxyType(), aEnt->mConnInfo->ProxyFlag());
+  nsIHttpChannelInternal153::ProxyDNSStrategy strategy =
+      GetProxyDNSStrategyHelper(aEnt->mConnInfo->ProxyType(),
+                                aEnt->mConnInfo->ProxyFlag());
   // Speculative connections can be triggered by non-Necko consumers,
   // so add an extra check to ensure HTTPS RR isn't fetched when a proxy is
   // used.
   if (aFetchHTTPSRR &&
-      strategy == nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN &&
+      strategy == nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN &&
       NS_SUCCEEDED(aTrans->FetchHTTPSRR())) {
     // nsHttpConnectionMgr::DoSpeculativeConnection will be called again
     // when HTTPS RR is available.

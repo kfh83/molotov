@@ -1055,7 +1055,7 @@ add_task(async function testUpgradeNotUsingHTTPSRR() {
   );
   await new Promise(resolve => {
     wsListener.finish = resolve;
-    chan.asyncOpen(uri, wssUri, {}, 0, wsListener, null);
+    chan.asyncOpen(uri, wssUri, 0, wsListener, null);
     certOverrideService.setDisableAllSecurityChecksAndLetAttackersInterceptMyData(
       true
     );

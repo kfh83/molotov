@@ -72,7 +72,7 @@ export class NetworkAuthListener {
         return;
       }
 
-      if (channel.canceled) {
+      if (channel.QueryInterface(Ci.nsIChannel153).canceled) {
         cancelAuthPrompt();
         return;
       }
@@ -98,7 +98,7 @@ export class NetworkAuthListener {
         return;
       }
 
-      if (channel.canceled) {
+      if (channel.QueryInterface(Ci.nsIChannel153).canceled) {
         cancelAuthPrompt();
         return;
       }

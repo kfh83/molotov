@@ -32,7 +32,7 @@ let proxyAuthinfo = {
 };
 
 // Let prompt_common know what kind of modal type is used for auth prompts.
-modalType = Ci.nsIPrompt.MODAL_TYPE_TAB;
+modalType = Ci.nsIPrompt153.MODAL_TYPE_TAB;
 
 let chromeScript = runInParent(() => {
   const promptFac = Cc[

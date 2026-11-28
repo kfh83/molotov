@@ -19,7 +19,7 @@ add_setup(async function () {
     set: [
       [
         "network.cookie.cookieBehavior",
-        Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+        Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
       ],
     ],
   });

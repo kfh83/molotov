@@ -35,8 +35,8 @@ onmessage = function(e) {
       : SpecialPowers.Services.prefs.getIntPref("network.cookie.cookieBehavior");
     window.allowListed =
       parts[0] === "true" &&
-      (cookieBehavior == SpecialPowers.Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER ||
-       cookieBehavior == SpecialPowers.Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN);
+      (cookieBehavior == SpecialPowers.Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER ||
+       cookieBehavior == SpecialPowers.Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN);
     data = parts[1];
   }
   let runnableStr = `(() => {return (${data});})();`;

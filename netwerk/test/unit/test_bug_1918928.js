@@ -81,7 +81,7 @@ ActivityObserver.prototype = {
         aType === Ci.nsIHttpActivityObserver.ACTIVITY_TYPE_HTTP_TRANSACTION &&
         aSubtype === Ci.nsIHttpActivityObserver.ACTIVITY_SUBTYPE_REQUEST_HEADER
       ) {
-        this.caps = aChannel.QueryInterface(Ci.nsIHttpChannelInternal).caps;
+        this.caps = aChannel.QueryInterface(Ci.nsIHttpChannelInternal153).caps;
       }
     } catch (_) {}
   },

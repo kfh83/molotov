@@ -39,8 +39,8 @@ add_task(async function run_test() {
     false, // isHttpOnly
     false, // isBrowserElement
     { partitionKey: "(https,example.com)" },
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     false // isPartitioned
   );
   schema14db.insertCookie(invalidFPCookie);
@@ -59,8 +59,8 @@ add_task(async function run_test() {
     false, // isHttpOnly
     false, // isBrowserElement
     { partitionKey: "(https,example.com)" },
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     true // isPartitioned
   );
   schema14db.insertCookie(valid1stCHIPS);
@@ -79,8 +79,8 @@ add_task(async function run_test() {
     false, // isHttpOnly
     false, // isBrowserElement
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     false // isPartitioned
   );
   schema14db.insertCookie(unpartitionedCookie);
@@ -99,8 +99,8 @@ add_task(async function run_test() {
     false, // isHttpOnly
     false, // isBrowserElement
     { partitionKey: "(https,example.org)" },
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     false // isPartitioned
   );
   schema14db.insertCookie(valid3rdTCPCookie);
@@ -119,8 +119,8 @@ add_task(async function run_test() {
     false, // isHttpOnly
     false, // isBrowserElement
     { partitionKey: "(https,example.org)" },
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     true // isPartitioned
   );
   schema14db.insertCookie(valid3rdCHIPSCookie);

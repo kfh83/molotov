@@ -14,12 +14,19 @@ namespace net {
 class WebSocketEventService;
 
 class WebSocketEventListenerParent final : public PWebSocketEventListenerParent,
-                                           public nsIWebSocketEventListener {
+                                           public nsIWebSocketEventListener,
+                                           public nsIWebSocketEventListener153 {
   friend class PWebSocketEventListenerParent;
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIWEBSOCKETEVENTLISTENER
+  NS_DECL_NSIWEBSOCKETEVENTLISTENER153
+
+  // nsIWebSocketEventListener::webSocketOpened, without the http channel id.
+  NS_IMETHOD WebSocketOpened(uint32_t aWebSocketSerialID,
+                             const nsAString& aEffectiveURI,
+                             const nsACString& aProtocols,
+                             const nsACString& aExtensions) override;
 
   explicit WebSocketEventListenerParent(uint64_t aInnerWindowID);
 

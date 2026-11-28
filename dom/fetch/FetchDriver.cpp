@@ -426,7 +426,7 @@ already_AddRefed<PreloaderBase> FetchDriver::FindPreload(nsIURI* aURI) {
 }
 
 void FetchDriver::UpdateReferrerInfoFromNewChannel(nsIChannel* aChannel) {
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(aChannel);
   if (!httpChannel) {
     return;
   }
@@ -790,7 +790,8 @@ nsresult FetchDriver::HttpFetch(
     // The next patch in this same bug prevents this from aborting the request.
     // Credentials checks for CORS are handled by nsCORSListenerProxy,
 
-    nsCOMPtr<nsIHttpChannelInternal> internalChan = do_QueryInterface(httpChan);
+    nsCOMPtr<nsIHttpChannelInternal153> internalChan =
+        do_QueryInterface(httpChan);
 
     rv = internalChan->SetRequestMode(mRequest->Mode());
     MOZ_ASSERT(NS_SUCCEEDED(rv));
@@ -930,7 +931,8 @@ nsresult FetchDriver::HttpFetch(
 
   NotifyNetworkMonitorAlternateStack(chan, std::move(mOriginStack));
   if (mObserver && httpChan) {
-    mObserver->OnNotifyNetworkMonitorAlternateStack(httpChan->ChannelId());
+    nsCOMPtr<nsIHttpChannel153> httpChan153 = do_QueryInterface(httpChan);
+    mObserver->OnNotifyNetworkMonitorAlternateStack(httpChan153->ChannelId());
   }
 
   // Should set a Content-Range header for blob scheme, and also slice the
@@ -1701,7 +1703,7 @@ NS_IMETHODIMP
 FetchDriver::AsyncOnChannelRedirect(nsIChannel* aOldChannel,
                                     nsIChannel* aNewChannel, uint32_t aFlags,
                                     nsIAsyncVerifyRedirectCallback* aCallback) {
-  nsCOMPtr<nsIHttpChannel> oldHttpChannel = do_QueryInterface(aOldChannel);
+  nsCOMPtr<nsIHttpChannel153> oldHttpChannel = do_QueryInterface(aOldChannel);
   nsCOMPtr<nsIHttpChannel> newHttpChannel = do_QueryInterface(aNewChannel);
   if (oldHttpChannel && newHttpChannel) {
     nsAutoCString method;

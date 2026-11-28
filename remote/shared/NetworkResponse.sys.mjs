@@ -80,7 +80,7 @@ export class NetworkResponse {
 
     if (memoryCacheKey && hasResponseCollector) {
       let charset = "";
-      const httpChannel = channel.QueryInterface(Ci.nsIHttpChannel);
+      const httpChannel = channel.QueryInterface(Ci.nsIHttpChannel153);
       if (httpChannel) {
         charset = httpChannel.classicScriptHintCharset || "";
       }
@@ -259,7 +259,9 @@ export class NetworkResponse {
       statusText = this.#channel.responseStatusText;
     }
 
-    this.#channel.setResponseStatus(status, statusText);
+    this.#channel
+      .QueryInterface(Ci.nsIHttpChannelInternal153)
+      .setResponseStatus(status, statusText);
 
     // Update the cached status and statusMessage.
     this.#status = this.#channel.responseStatus;

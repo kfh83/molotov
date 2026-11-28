@@ -7,6 +7,7 @@
 
 #include "nsINullChannel.h"
 #include "nsIHttpChannel.h"
+#include "mozilla/net/HttpChannel52.h"
 #include "nsITimedChannel.h"
 #include "nsIURI.h"
 #include "nsCOMPtr.h"
@@ -21,13 +22,18 @@ class nsProxyInfo;
 
 class NullHttpChannel final : public nsINullChannel,
                               public nsIHttpChannel,
-                              public nsITimedChannel {
+                              public nsIHttpChannel153,
+                              public nsITimedChannel,
+                              public nsITimedChannel153 {
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSINULLCHANNEL
-  NS_DECL_NSIHTTPCHANNEL
-  NS_DECL_NSITIMEDCHANNEL
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
+  NS_DECL_NSIHTTPCHANNEL153
+  NS_DECL_NSIHTTPCHANNEL_52_ADAPTER
+  NS_DECL_NSITIMEDCHANNEL153
+  NS_DECL_NSITIMEDCHANNEL_52_ADAPTER
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
   NS_DECL_NSIIDENTCHANNEL
 
   NullHttpChannel();

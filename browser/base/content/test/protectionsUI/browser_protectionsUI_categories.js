@@ -83,7 +83,7 @@ add_task(async function testCookieCategoryLabel() {
 
       Services.prefs.setIntPref(
         TPC_PREF,
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
       );
       await TestUtils.waitForCondition(
         () => categoryItem.classList.contains("blocked"),
@@ -100,7 +100,7 @@ add_task(async function testCookieCategoryLabel() {
 
       Services.prefs.setIntPref(
         TPC_PREF,
-        Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN
+        Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN
       );
       await TestUtils.waitForCondition(
         () => categoryItem.classList.contains("blocked"),

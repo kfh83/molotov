@@ -1026,7 +1026,7 @@ async function confirmRestartPrompt(
 
   let button = await Services.prompt.asyncConfirmEx(
     window.browsingContext,
-    Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+    Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
     title,
     msg,
     buttonFlags,

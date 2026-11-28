@@ -113,7 +113,7 @@ function overrideChannelInto404(channel) {
   replacedHttpResponse.responseBody = serializedDoc;
 
   channel
-    .QueryInterface(Ci.nsIHttpChannelInternal)
+    .QueryInterface(Ci.nsIHttpChannelInternal153)
     .setResponseOverride(replacedHttpResponse);
 }
 
@@ -175,7 +175,7 @@ async function overrideChannelWithDirectoryListing(channel, folderPath, file) {
   replacedHttpResponse.responseBody = serializedDoc;
 
   channel
-    .QueryInterface(Ci.nsIHttpChannelInternal)
+    .QueryInterface(Ci.nsIHttpChannelInternal153)
     .setResponseOverride(replacedHttpResponse);
 
   channel.resume();

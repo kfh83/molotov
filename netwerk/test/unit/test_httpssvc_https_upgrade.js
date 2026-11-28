@@ -353,7 +353,7 @@ add_task(async function testHTTPSRRUpgradeWithOriginHeader() {
       Ci.nsIContentPolicy.TYPE_DOCUMENT
     )
     .QueryInterface(Ci.nsIHttpChannel);
-  chan.referrerInfo = new ReferrerInfo(
+  chan.QueryInterface(Ci.nsIHttpChannel153).referrerInfo = new ReferrerInfo(
     Ci.nsIReferrerInfo.EMPTY,
     true,
     NetUtil.newURI(url)

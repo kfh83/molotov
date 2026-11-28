@@ -68,7 +68,7 @@ add_task(async function test_discovery() {
   let changed = TestUtils.topicObserved("cookie-changed", subject => {
     let cookie = subject
       .QueryInterface(Ci.nsICookieNotification)
-      .cookie.QueryInterface(Ci.nsICookie);
+      .cookie.QueryInterface(Ci.nsICookie153);
     equal(cookie.name, TAAR_COOKIE_NAME, "taar cookie exists");
     equal(cookie.host, uri.host, "cookie exists for host");
     equal(
@@ -126,7 +126,7 @@ add_task(async function test_discovery() {
     if (notification.action != Ci.nsICookieNotification.COOKIE_ADDED) {
       return false;
     }
-    let cookie = notification.cookie.QueryInterface(Ci.nsICookie);
+    let cookie = notification.cookie.QueryInterface(Ci.nsICookie153);
     equal(cookie.name, TAAR_COOKIE_NAME, "taar cookie exists");
     equal(cookie.host, uri.host, "cookie exists for host");
     return true;

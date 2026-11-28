@@ -357,7 +357,11 @@ export class PromptFactory {
   /* ----------  nsIPromptFactory  ---------- */
   getPrompt(aDOMWin, aIID) {
     // Delegated to login manager here, which in turn calls back into us via nsIPromptService.
-    if (aIID.equals(Ci.nsIAuthPrompt2) || aIID.equals(Ci.nsIAuthPrompt)) {
+    if (
+      aIID.equals(Ci.nsIAuthPrompt2) ||
+      aIID.equals(Ci.nsIAuthPrompt) ||
+      aIID.equals(Ci.nsIAuthPrompt153)
+    ) {
       try {
         const pwmgr = Cc[
           "@mozilla.org/passwordmanager/authpromptfactory;1"
@@ -439,10 +443,10 @@ export class PromptFactory {
     return this.callProxy("promptPassword", arguments);
   }
   select() {
-    return this.callProxy("select", arguments);
+    return this.callProxy("select153", arguments);
   }
   selectBC() {
-    return this.callProxy("select", arguments);
+    return this.callProxy("select153", arguments);
   }
   promptAuth() {
     return this.callProxy("promptAuth", arguments);
@@ -663,7 +667,19 @@ class PromptDelegate {
     return true;
   }
 
-  select(aTitle, aText, aSelectList, aOutSelection) {
+  promptPassword153(aTitle, aText, aPassword) {
+    return this.promptPassword(aTitle, aText, aPassword);
+  }
+
+  promptUsernameAndPassword153(aTitle, aText, aUsername, aPassword) {
+    return this.promptUsernameAndPassword(aTitle, aText, aUsername, aPassword);
+  }
+
+  select(aTitle, aText, aCount, aSelectList, aOutSelection) {
+    return this.select153(aTitle, aText, aSelectList, aOutSelection);
+  }
+
+  select153(aTitle, aText, aSelectList, aOutSelection) {
     const choices = Array.prototype.map.call(aSelectList, (item, index) => ({
       id: String(index),
       label: item,
@@ -814,4 +830,7 @@ class PromptDelegate {
   }
 }
 
-PromptDelegate.prototype.QueryInterface = ChromeUtils.generateQI(["nsIPrompt"]);
+PromptDelegate.prototype.QueryInterface = ChromeUtils.generateQI([
+  "nsIPrompt",
+  "nsIPrompt153",
+]);

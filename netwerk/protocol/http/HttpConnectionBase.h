@@ -23,7 +23,7 @@
 #include "nsIInterfaceRequestor.h"
 #include "nsITimer.h"
 
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsITLSSocketControl;
 
 namespace mozilla {
@@ -94,7 +94,7 @@ class HttpConnectionBase : public nsSupportsWeakReference {
                                                     nsHttpResponseHead*,
                                                     bool* reset) = 0;
 
-  [[nodiscard]] virtual nsresult TakeTransport(nsISocketTransport**,
+  [[nodiscard]] virtual nsresult TakeTransport(nsISocketTransport153**,
                                                nsIAsyncInputStream**,
                                                nsIAsyncOutputStream**) = 0;
 
@@ -168,12 +168,12 @@ class HttpConnectionBase : public nsSupportsWeakReference {
   PRIntervalTime Rtt() { return mRtt; }
   virtual void SetEvent(nsresult aStatus) = 0;
 
-  virtual nsISocketTransport* Transport() { return nullptr; }
+  virtual nsISocketTransport153* Transport() { return nullptr; }
 
   virtual nsresult GetSelfAddr(NetAddr* addr) = 0;
   virtual nsresult GetPeerAddr(NetAddr* addr) = 0;
   virtual bool ResolvedByTRR() = 0;
-  virtual nsIRequest::TRRMode EffectiveTRRMode() = 0;
+  virtual nsIRequest153::TRRMode EffectiveTRRMode() = 0;
   virtual TRRSkippedReason TRRSkipReason() = 0;
   virtual bool GetEchConfigUsed() = 0;
   virtual PRIntervalTime LastWriteTime() = 0;
@@ -265,7 +265,7 @@ class HttpConnectionBase : public nsSupportsWeakReference {
       nsAHttpTransaction*, nsHttpRequestHead*, nsHttpResponseHead*,            \
       bool* reset) override;                                                   \
   [[nodiscard]] nsresult TakeTransport(                                        \
-      nsISocketTransport**, nsIAsyncInputStream**, nsIAsyncOutputStream**)     \
+      nsISocketTransport153**, nsIAsyncInputStream**, nsIAsyncOutputStream**)  \
       override;                                                                \
   void Close(nsresult, bool aIsShutdown = false) override;                     \
   bool CanReuse() override;                                                    \

@@ -412,8 +412,8 @@ class BackupTest(MarionetteTestCase):
               false,
               Date.now() + 1000,
               {},
-              Ci.nsICookie.SAMESITE_UNSET,
-              Ci.nsICookie.SCHEME_HTTP
+              Ci.nsICookie153.SAMESITE_UNSET,
+              Ci.nsICookie153.SCHEME_HTTP
             );
           })().then(outerResolve);
         """

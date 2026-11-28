@@ -574,8 +574,8 @@ add_task(async function discopane_no_cookies() {
     false,
     Date.now() + 1000 * 600,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTP
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTP
   );
   is(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
   let win = await loadInitialView("discover");

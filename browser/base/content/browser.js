@@ -4243,7 +4243,7 @@ class TabDialogBox {
     let closedPromise = new Promise(resolve => (resolveClosed = resolve));
     // Get the dialog manager to open the prompt with.
     let dialogManager =
-      modalType === Ci.nsIPrompt.MODAL_TYPE_CONTENT
+      modalType === Ci.nsIPrompt153.MODAL_TYPE_CONTENT
         ? this.getContentDialogManager()
         : this._tabDialogManager;
 
@@ -4265,7 +4265,7 @@ class TabDialogBox {
       }
     };
 
-    if (modalType == Ci.nsIPrompt.MODAL_TYPE_CONTENT) {
+    if (modalType == Ci.nsIPrompt153.MODAL_TYPE_CONTENT) {
       sizeTo = "limitheight";
     }
 
@@ -4612,7 +4612,7 @@ var gDialogBox = {
       uri,
       {
         features: "resizable=no",
-        modalType: Ci.nsIPrompt.MODAL_TYPE_INTERNAL_WINDOW,
+        modalType: Ci.nsIPrompt153.MODAL_TYPE_INTERNAL_WINDOW,
         closedCallback: () => {
           this._closedCallback();
         },

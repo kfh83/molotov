@@ -15,7 +15,7 @@
 
 class nsIAsyncInputStream;
 class nsIAsyncOutputStream;
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsITLSSocketControl;
 
 namespace mozilla {
@@ -102,7 +102,7 @@ class nsAHttpConnection : public nsISupports {
 
   // get the transport level information for this connection. This may fail
   // if it is in use.
-  [[nodiscard]] virtual nsresult TakeTransport(nsISocketTransport**,
+  [[nodiscard]] virtual nsresult TakeTransport(nsISocketTransport153**,
                                                nsIAsyncInputStream**,
                                                nsIAsyncOutputStream**) = 0;
 
@@ -144,7 +144,7 @@ class nsAHttpConnection : public nsISupports {
 
   // Get the nsISocketTransport used by the connection without changing
   // references or ownership.
-  virtual nsISocketTransport* Transport() = 0;
+  virtual nsISocketTransport153* Transport() = 0;
 
   // The number of transaction bytes written out on this HTTP Connection, does
   // not count CONNECT tunnel setup
@@ -167,7 +167,7 @@ class nsAHttpConnection : public nsISupports {
   virtual nsresult GetSelfAddr(NetAddr* addr) = 0;
   virtual nsresult GetPeerAddr(NetAddr* addr) = 0;
   virtual bool ResolvedByTRR() = 0;
-  virtual nsIRequest::TRRMode EffectiveTRRMode() = 0;
+  virtual nsIRequest153::TRRMode EffectiveTRRMode() = 0;
   virtual nsITRRSkipReason::value TRRSkipReason() = 0;
   virtual bool GetEchConfigUsed() = 0;
   virtual PRIntervalTime LastWriteTime() = 0;
@@ -186,7 +186,7 @@ class nsAHttpConnection : public nsISupports {
       bool* reset) override;                                                 \
   void CloseTransaction(nsAHttpTransaction*, nsresult) override;             \
   [[nodiscard]] nsresult TakeTransport(                                      \
-      nsISocketTransport**, nsIAsyncInputStream**, nsIAsyncOutputStream**)   \
+      nsISocketTransport153**, nsIAsyncInputStream**, nsIAsyncOutputStream**) \
       override;                                                              \
   [[nodiscard]] WebTransportSessionBase* GetWebTransportSession(             \
       nsAHttpTransaction* aTransaction) override;                            \
@@ -231,7 +231,7 @@ class nsAHttpConnection : public nsISupports {
     if (!(fwdObject)) return NS_ERROR_FAILURE;                               \
     return (fwdObject)->ForceRecv();                                         \
   }                                                                          \
-  nsISocketTransport* Transport() override {                                 \
+  nsISocketTransport153* Transport() override {                              \
     if (!(fwdObject)) return nullptr;                                        \
     return (fwdObject)->Transport();                                         \
   }                                                                          \
@@ -269,8 +269,8 @@ class nsAHttpConnection : public nsISupports {
   bool ResolvedByTRR() override {                                            \
     return (!(fwdObject)) ? false : (fwdObject)->ResolvedByTRR();            \
   }                                                                          \
-  nsIRequest::TRRMode EffectiveTRRMode() override {                          \
-    return (!(fwdObject)) ? nsIRequest::TRR_DEFAULT_MODE                     \
+  nsIRequest153::TRRMode EffectiveTRRMode() override {                       \
+    return (!(fwdObject)) ? nsIRequest153::TRR_DEFAULT_MODE                  \
                           : (fwdObject)->EffectiveTRRMode();                 \
   }                                                                          \
   nsITRRSkipReason::value TRRSkipReason() override {                         \

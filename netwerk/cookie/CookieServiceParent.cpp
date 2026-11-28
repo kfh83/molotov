@@ -59,7 +59,7 @@ void CookieServiceParent::RemoveBatchDeletedCookies(nsIArray* aCookieList) {
   nsTArray<CookieStruct> cookieStructList;
   nsTArray<OriginAttributes> attrsList;
   for (uint32_t i = 0; i < len; i++) {
-    nsCOMPtr<nsICookie> xpcCookie = do_QueryElementAt(aCookieList, i);
+    nsCOMPtr<nsICookie153> xpcCookie = do_QueryElementAt(aCookieList, i);
     const auto& cookie = xpcCookie->AsCookie();
     attrs = cookie.OriginAttributesRef();
     cookieStruct = cookie.ToIPC();
@@ -149,7 +149,7 @@ void CookieServiceParent::TrackCookieLoad(nsIChannel* aChannel) {
   bool isSameSiteForeign =
       CookieCommons::IsSameSiteForeign(aChannel, uri, &hadCrossSiteRedirects);
 
-  nsCOMPtr<mozIThirdPartyUtil> thirdPartyUtil;
+  nsCOMPtr<mozIThirdPartyUtil153> thirdPartyUtil;
   thirdPartyUtil = do_GetService(THIRDPARTYUTIL_CONTRACTID);
 
   uint32_t rejectedReason = 0;

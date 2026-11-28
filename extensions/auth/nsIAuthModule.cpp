@@ -15,9 +15,9 @@
 #include "nsNSSComponent.h"
 
 // static
-already_AddRefed<nsIAuthModule> nsIAuthModule::CreateInstance(
+already_AddRefed<nsIAuthModule153> nsIAuthModule153::CreateInstance(
     const char* aType) {
-  nsCOMPtr<nsIAuthModule> auth;
+  nsCOMPtr<nsIAuthModule153> auth;
   if (!nsCRT::strcmp(aType, "kerb-gss")) {
     auth = new nsAuthGSSAPI(PACKAGE_TYPE_KERBEROS);
   } else if (!nsCRT::strcmp(aType, "negotiate-gss")) {

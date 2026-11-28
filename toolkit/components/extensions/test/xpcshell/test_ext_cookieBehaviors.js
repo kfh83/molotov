@@ -8,7 +8,7 @@ const {
   // cookieBehavior constants.
   BEHAVIOR_REJECT,
   BEHAVIOR_REJECT_TRACKER,
-} = Ci.nsICookieService;
+} = Ci.nsICookieService153;
 
 function createPage({ script, body = "" } = {}) {
   if (script) {
@@ -190,7 +190,7 @@ add_task(async function test_ext_page_allowed_storage() {
   ];
   equal(
     cookieBehaviors.length,
-    Ci.nsICookieService.BEHAVIOR_LAST,
+    Ci.nsICookieService153.BEHAVIOR_LAST,
     "all behaviors should be covered"
   );
 
@@ -201,13 +201,13 @@ add_task(async function test_ext_page_allowed_storage() {
       `Test extension page access to indexedDB & localStorage with ${behavior}`
     );
     ok(
-      behavior in Ci.nsICookieService,
+      behavior in Ci.nsICookieService153,
       `${behavior} is a valid CookieBehavior`
     );
 
     Services.prefs.setIntPref(
       "network.cookie.cookieBehavior",
-      Ci.nsICookieService[behavior]
+      Ci.nsICookieService153[behavior]
     );
 
     // Create a new extension to ensure that the cookieBehavior just set is going to be
@@ -394,12 +394,12 @@ add_task(async function test_ext_page_3rdparty_cookies() {
   for (const { behavior, cookiesCount } of tests) {
     info(`Test cookies on http requests with ${behavior}`);
     ok(
-      behavior in Ci.nsICookieService,
+      behavior in Ci.nsICookieService153,
       `${behavior} is a valid CookieBehavior`
     );
     Services.prefs.setIntPref(
       "network.cookie.cookieBehavior",
-      Ci.nsICookieService[behavior]
+      Ci.nsICookieService153[behavior]
     );
 
     // Create a new extension to ensure that the cookieBehavior just set is going to be

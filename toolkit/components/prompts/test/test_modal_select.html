@@ -49,7 +49,7 @@ function handlePrompt(state, action) {
 
 async function runTests(util) {
     // Select prompt does not support tab or content prompts yet. See Bug 1622817.
-    if(util.modalType != Ci.nsIPrompt.MODAL_TYPE_WINDOW) {
+    if(util.modalType != Ci.nsIPrompt153.MODAL_TYPE_WINDOW) {
         info('Skipping modal type for select prompt...');
         return;
     }

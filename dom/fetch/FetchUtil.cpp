@@ -194,11 +194,13 @@ nsresult FetchUtil::SetRequestReferrer(nsIPrincipal* aPrincipal, Document* aDoc,
     referrerInfo = new ReferrerInfo(referrerURI, policy);
   }
 
-  rv = aChannel->SetReferrerInfoWithoutClone(referrerInfo);
+  nsCOMPtr<nsIHttpChannel153> channel = do_QueryInterface(aChannel);
+  NS_ENSURE_STATE(channel);
+  rv = channel->SetReferrerInfoWithoutClone(referrerInfo);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsAutoCString computedReferrerSpec;
-  referrerInfo = aChannel->GetReferrerInfo();
+  referrerInfo = channel->GetReferrerInfo();
   if (referrerInfo) {
     (void)referrerInfo->GetComputedReferrerSpec(computedReferrerSpec);
   }

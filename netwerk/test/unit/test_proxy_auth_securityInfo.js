@@ -111,7 +111,7 @@ async function makeProxiedConnectionAndCheckSecurityInfo() {
       "the tunnel was established"
     );
 
-    let secInfo = req.QueryInterface(Ci.nsIChannel).securityInfo;
+    let secInfo = req.QueryInterface(Ci.nsIChannel153).securityInfo153;
     Assert.notEqual(secInfo, null, "channel should have securityInfo");
     secInfo.QueryInterface(Ci.nsITransportSecurityInfo);
     Assert.notEqual(

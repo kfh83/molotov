@@ -25,21 +25,33 @@ NS_IMPL_RELEASE(nsViewSourceChannel)
 */
 NS_INTERFACE_MAP_BEGIN(nsViewSourceChannel)
   NS_INTERFACE_MAP_ENTRY(nsIViewSourceChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIViewSourceChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIHttpChannel, mHttpChannel)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIHttpChannel153, mHttpChannel)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIIdentChannel, mHttpChannel)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIHttpChannelInternal,
                                      mHttpChannelInternal)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIHttpChannelInternal153,
+                                     mHttpChannelInternal)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICachingChannel, mCachingChannel)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICachingChannel153, mCachingChannel)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICacheInfoChannel, mCacheInfoChannel)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsICacheInfoChannel153, mCacheInfoChannel)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIUploadChannel, mUploadChannel)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIFormPOSTActionChannel, mPostChannel)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIChildChannel, mChildChannel)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIChildChannel153, mChildChannel)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIRequest, nsIViewSourceChannel)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIRequest153, nsIViewSourceChannel153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIChannel, nsIViewSourceChannel)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIChannel153, nsIViewSourceChannel153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIViewSourceChannel)
 NS_INTERFACE_MAP_END
 
@@ -93,12 +105,12 @@ nsresult nsViewSourceChannel::Init(nsIURI* uri, nsILoadInfo* aLoadInfo) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   rv = pService->NewChannelFromURIWithLoadInfo(newChannelURI, aLoadInfo,
-                                               getter_AddRefs(mChannel));
+                                               getter_AddRefs(mInnerChannel));
   NS_ENSURE_SUCCESS(rv, rv);
 
   mIsSrcdocChannel = false;
 
-  mChannel->SetOriginalURI(mOriginalURI);
+  mInnerChannel->SetOriginalURI(mOriginalURI);
   UpdateChannelInterfaces();
 
   return NS_OK;
@@ -124,15 +136,15 @@ nsresult nsViewSourceChannel::InitSrcdoc(nsIURI* aURI, nsIURI* aBaseURI,
   rv = NS_NewURI(getter_AddRefs(inStreamURI), u"about:srcdoc"_ns);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = NS_NewInputStreamChannelInternal(getter_AddRefs(mChannel), inStreamURI,
-                                        aSrcdoc, "text/html"_ns, aLoadInfo,
-                                        true);
+  rv = NS_NewInputStreamChannelInternal(getter_AddRefs(mInnerChannel),
+                                        inStreamURI, aSrcdoc, "text/html"_ns,
+                                        aLoadInfo, true);
 
   NS_ENSURE_SUCCESS(rv, rv);
   mOriginalURI = aURI;
   mIsSrcdocChannel = true;
 
-  mChannel->SetOriginalURI(mOriginalURI);
+  mInnerChannel->SetOriginalURI(mOriginalURI);
   UpdateChannelInterfaces();
 
   rv = UpdateLoadInfoResultPrincipalURI();
@@ -145,13 +157,14 @@ nsresult nsViewSourceChannel::InitSrcdoc(nsIURI* aURI, nsIURI* aBaseURI,
 }
 
 void nsViewSourceChannel::UpdateChannelInterfaces() {
-  mHttpChannel = do_QueryInterface(mChannel);
-  mHttpChannelInternal = do_QueryInterface(mChannel);
-  mCachingChannel = do_QueryInterface(mChannel);
-  mCacheInfoChannel = do_QueryInterface(mChannel);
-  mUploadChannel = do_QueryInterface(mChannel);
-  mPostChannel = do_QueryInterface(mChannel);
-  mChildChannel = do_QueryInterface(mChannel);
+  mChannel = do_QueryInterface(mInnerChannel);
+  mHttpChannel = do_QueryInterface(mInnerChannel);
+  mHttpChannelInternal = do_QueryInterface(mInnerChannel);
+  mCachingChannel = do_QueryInterface(mInnerChannel);
+  mCacheInfoChannel = do_QueryInterface(mInnerChannel);
+  mUploadChannel = do_QueryInterface(mInnerChannel);
+  mPostChannel = do_QueryInterface(mInnerChannel);
+  mChildChannel = do_QueryInterface(mInnerChannel);
 }
 
 void nsViewSourceChannel::ReleaseListeners() {
@@ -164,7 +177,7 @@ nsresult nsViewSourceChannel::UpdateLoadInfoResultPrincipalURI() {
 
   MOZ_ASSERT(mChannel);
 
-  nsCOMPtr<nsILoadInfo> channelLoadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> channelLoadInfo = mChannel->LoadInfo();
   nsCOMPtr<nsIURI> channelResultPrincipalURI;
   rv = channelLoadInfo->GetResultPrincipalURI(
       getter_AddRefs(channelResultPrincipalURI));
@@ -269,16 +282,16 @@ nsViewSourceChannel::GetStatus(nsresult* status) {
 
 NS_IMETHODIMP nsViewSourceChannel::SetCanceledReason(
     const nsACString& aReason) {
-  return nsIViewSourceChannel::SetCanceledReasonImpl(aReason);
+  return nsIViewSourceChannel153::SetCanceledReasonImpl(aReason);
 }
 
 NS_IMETHODIMP nsViewSourceChannel::GetCanceledReason(nsACString& aReason) {
-  return nsIViewSourceChannel::GetCanceledReasonImpl(aReason);
+  return nsIViewSourceChannel153::GetCanceledReasonImpl(aReason);
 }
 
 NS_IMETHODIMP nsViewSourceChannel::CancelWithReason(nsresult aStatus,
                                                     const nsACString& aReason) {
-  return nsIViewSourceChannel::CancelWithReasonImpl(aStatus, aReason);
+  return nsIViewSourceChannel153::CancelWithReasonImpl(aStatus, aReason);
 }
 
 NS_IMETHODIMP
@@ -345,7 +358,7 @@ nsViewSourceChannel::Open(nsIInputStream** aStream) {
 }
 
 NS_IMETHODIMP
-nsViewSourceChannel::AsyncOpen(nsIStreamListener* aListener) {
+nsViewSourceChannel::AsyncOpen(nsIStreamListener153* aListener) {
   // We can't ensure GetInitialSecurityCheckDone here
 
   NS_ENSURE_TRUE(mChannel, NS_ERROR_FAILURE);
@@ -435,13 +448,13 @@ nsViewSourceChannel::SetLoadFlags(uint32_t aLoadFlags) {
 }
 
 NS_IMETHODIMP
-nsViewSourceChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
-  return nsIViewSourceChannel::GetTRRModeImpl(aTRRMode);
+nsViewSourceChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
+  return nsIViewSourceChannel153::GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsViewSourceChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
-  return nsIViewSourceChannel::SetTRRModeImpl(aTRRMode);
+nsViewSourceChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
+  return nsIViewSourceChannel153::SetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
@@ -589,14 +602,14 @@ nsViewSourceChannel::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-nsViewSourceChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+nsViewSourceChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   NS_ENSURE_TRUE(mChannel, NS_ERROR_FAILURE);
 
   return mChannel->GetLoadInfo(aLoadInfo);
 }
 
 NS_IMETHODIMP
-nsViewSourceChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+nsViewSourceChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   NS_ENSURE_TRUE(mChannel, NS_ERROR_FAILURE);
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
   return mChannel->SetLoadInfo(aLoadInfo);
@@ -690,7 +703,7 @@ nsViewSourceChannel::SetBaseURI(nsIURI* aBaseURI) {
   return NS_OK;
 }
 
-nsIChannel* nsViewSourceChannel::GetInnerChannel() { return mChannel; }
+nsIChannel* nsViewSourceChannel::GetInnerChannel() { return mInnerChannel; }
 
 NS_IMETHODIMP
 nsViewSourceChannel::GetProtocolVersion(nsACString& aProtocolVersion) {
@@ -702,7 +715,7 @@ NS_IMETHODIMP
 nsViewSourceChannel::OnStartRequest(nsIRequest* aRequest) {
   NS_ENSURE_TRUE(mListener, NS_ERROR_FAILURE);
   // The channel may have gotten redirected... Time to update our info
-  mChannel = do_QueryInterface(aRequest);
+  mInnerChannel = do_QueryInterface(aRequest);
   UpdateChannelInterfaces();
 
   nsresult rv = UpdateLoadInfoResultPrincipalURI();
@@ -710,7 +723,7 @@ nsViewSourceChannel::OnStartRequest(nsIRequest* aRequest) {
     Cancel(rv);
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(static_cast<nsIViewSourceChannel*>(this));
 }
 
@@ -726,7 +739,7 @@ nsViewSourceChannel::OnStopRequest(nsIRequest* aRequest, nsresult aStatus) {
     }
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   nsresult rv = listener->OnStopRequest(
       static_cast<nsIViewSourceChannel*>(this), aStatus);
 
@@ -741,7 +754,7 @@ nsViewSourceChannel::OnDataAvailable(nsIRequest* aRequest,
                                      nsIInputStream* aInputStream,
                                      uint64_t aSourceOffset, uint32_t aLength) {
   NS_ENSURE_TRUE(mListener, NS_ERROR_FAILURE);
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(static_cast<nsIViewSourceChannel*>(this),
                                    aInputStream, aSourceOffset, aLength);
 }
@@ -1136,6 +1149,13 @@ void nsViewSourceChannel::DoDiagnosticAssertWhenOnStopNotCalledOnDestroy() {
 void nsViewSourceChannel::SetConnectionInfo(
     mozilla::net::nsHttpConnectionInfo* aInfo) {}
 
+NS_IMETHODIMP
+nsViewSourceChannel::GetApiRedirectToURI(nsIURI** aApiRedirectToURI) {
+  nsCOMPtr<nsIHttpChannelInternal> inner = do_QueryInterface(mInnerChannel);
+  NS_ENSURE_TRUE(inner, NS_ERROR_NULL_POINTER);
+  return inner->GetApiRedirectToURI(aApiRedirectToURI);
+}
+
 // nsIChildChannel methods
 
 NS_IMETHODIMP
@@ -1146,7 +1166,7 @@ nsViewSourceChannel::ConnectParent(uint32_t aRegistarId) {
 }
 
 NS_IMETHODIMP
-nsViewSourceChannel::CompleteRedirectSetup(nsIStreamListener* aListener) {
+nsViewSourceChannel::CompleteRedirectSetup(nsIStreamListener153* aListener) {
   NS_ENSURE_TRUE(mChildChannel, NS_ERROR_NULL_POINTER);
 
   mListener = aListener;
@@ -1246,10 +1266,9 @@ nsViewSourceChannel::SetDecompressDictionary(
 
 NS_IMETHODIMP
 nsViewSourceChannel::GetInterface(const nsIID& aIID, void** aResult) {
-  if (aIID.Equals(NS_GET_IID(nsIChannelEventSink))) {
-    nsCOMPtr<nsIChannelEventSink> self(this);
-    self.forget(aResult);
-    return NS_OK;
+  if (aIID.Equals(NS_GET_IID(nsIChannelEventSink)) ||
+      aIID.Equals(NS_GET_IID(nsIChannelEventSink153))) {
+    return QueryInterface(aIID, aResult);
   }
 
   if (mCallbacks) {

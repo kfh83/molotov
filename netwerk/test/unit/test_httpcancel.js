@@ -33,7 +33,7 @@ var observer = {
 
     // ENSURE_CALLED_BEFORE_CONNECT: setting values should still work
     try {
-      subject.QueryInterface(Ci.nsIHttpChannel);
+      subject.QueryInterface(Ci.nsIHttpChannel153);
       let currentReferrer = subject.getRequestHeader("Referer");
       Assert.equal(currentReferrer, "http://site1.com/");
       var uri = ios.newURI("http://site2.com");
@@ -58,7 +58,7 @@ let cancelDuringOnStartListener = {
 
     // ENSURE_CALLED_BEFORE_CONNECT: setting referrer should now fail
     try {
-      request.QueryInterface(Ci.nsIHttpChannel);
+      request.QueryInterface(Ci.nsIHttpChannel153);
       let currentReferrer = request.getRequestHeader("Referer");
       Assert.equal(currentReferrer, "http://site2.com/");
       var uri = ios.newURI("http://site3.com/");
@@ -121,7 +121,11 @@ function makeChan(url) {
 
   // ENSURE_CALLED_BEFORE_CONNECT: set original value
   var uri = ios.newURI("http://site1.com");
-  chan.referrerInfo = new ReferrerInfo(Ci.nsIReferrerInfo.EMPTY, true, uri);
+  chan.QueryInterface(Ci.nsIHttpChannel153).referrerInfo = new ReferrerInfo(
+    Ci.nsIReferrerInfo.EMPTY,
+    true,
+    uri
+  );
   return chan;
 }
 

@@ -324,10 +324,10 @@ const InterceptPhase = {
  * @enum {SameSite}
  */
 const NetworkCookieSameSiteType = {
-  [Ci.nsICookie.SAMESITE_NONE]: "none",
-  [Ci.nsICookie.SAMESITE_LAX]: "lax",
-  [Ci.nsICookie.SAMESITE_STRICT]: "strict",
-  [Ci.nsICookie.SAMESITE_UNSET]: "default",
+  [Ci.nsICookie153.SAMESITE_NONE]: "none",
+  [Ci.nsICookie153.SAMESITE_LAX]: "lax",
+  [Ci.nsICookie153.SAMESITE_STRICT]: "strict",
+  [Ci.nsICookie153.SAMESITE_UNSET]: "default",
 };
 
 /**
@@ -2966,7 +2966,7 @@ class NetworkModule extends RootBiDiModule {
 
     if (!cookie.isSession) {
       // expiry is in milliseconds, the spec expects seconds.
-      serialized.expiry = Math.round(cookie.expiry / 1000);
+      serialized.expiry = Math.round(cookie.expiry153 / 1000);
     }
 
     return serialized;

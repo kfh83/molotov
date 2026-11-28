@@ -167,7 +167,8 @@ class Http3FirstAltSvcMapping : public AltSvcMapping {
 };
 
 class AltSvcOverride : public nsIInterfaceRequestor,
-                       public nsISpeculativeConnectionOverrider {
+                       public nsISpeculativeConnectionOverrider,
+                       public nsISpeculativeConnectionOverrider153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISPECULATIVECONNECTIONOVERRIDER

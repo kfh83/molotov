@@ -207,7 +207,7 @@ add_task(async function test_retry_with_ipv4_disabled() {
   await registerDoHAnswers(host, ipv4answers, ipv6answers, httpsRecord);
 
   let chan = makeChan(`https://${host}`);
-  chan.QueryInterface(Ci.nsIHttpChannelInternal);
+  chan.QueryInterface(Ci.nsIHttpChannelInternal153);
   chan.setIPv4Disabled();
 
   await channelOpenPromise(chan, CL_EXPECT_FAILURE);
@@ -334,7 +334,7 @@ add_task(async function test_retry_with_0rtt() {
   await registerDoHAnswers(host, ipv4answers, ipv6answers, httpsRecord);
 
   let chan = makeChan(`https://${host}`);
-  chan.QueryInterface(Ci.nsIHttpChannelInternal);
+  chan.QueryInterface(Ci.nsIHttpChannelInternal153);
   chan.setIPv6Disabled();
 
   let [req] = await channelOpenPromise(chan);

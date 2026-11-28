@@ -248,7 +248,7 @@ export var SearchUIUtils = {
 
       Services.prompt.alertBC(
         browsingContext,
-        Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+        Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
         title,
         text
       );

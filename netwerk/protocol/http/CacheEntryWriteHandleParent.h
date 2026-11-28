@@ -23,13 +23,13 @@ class CacheEntryWriteHandleParent final : public nsICacheEntryWriteHandle,
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICACHEENTRYWRITEHANDLE
-  CacheEntryWriteHandleParent(nsICacheEntry* aCacheEntry,
+  CacheEntryWriteHandleParent(nsICacheEntry153* aCacheEntry,
                               const nsACString& aBindingOrigin);
 
  private:
   virtual ~CacheEntryWriteHandleParent() = default;
 
-  nsCOMPtr<nsICacheEntry> mCacheEntry;
+  nsCOMPtr<nsICacheEntry153> mCacheEntry;
   // Origin of the principal that requested this write handle, used to bind
   // any alt-data written through it to that principal.
   nsCString mBindingOrigin;

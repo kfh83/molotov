@@ -16,7 +16,7 @@ using nsILoadInfo153::CrossOriginOpenerPolicy from "nsILoadInfo.h";
 [RefCounted] using class nsIReferrerInfo from "nsIReferrerInfo.h";
 [RefCounted] using class nsITransportSecurityInfo from "nsITransportSecurityInfo.h";
 [RefCounted] using class nsIURI from "mozilla/ipc/URIUtils.h";
-using nsIRequest::TRRMode from "nsIRequest.h";
+using nsIRequest153::TRRMode from "nsIRequest.h";
 using mozilla::net::TRRSkippedReason from "nsITRRSkipReason.h";
 using nsICacheInfoChannel153::CacheDisposition from "nsICacheInfoChannel.h";
 

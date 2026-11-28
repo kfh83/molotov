@@ -207,8 +207,8 @@ const TESTS = [
         false,
         Date.now() + 10 * 60 * 60 * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
-        Ci.nsICookie.SCHEME_HTTPS
+        Ci.nsICookie153.SAMESITE_UNSET,
+        Ci.nsICookie153.SCHEME_HTTPS
       );
       Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
     },
@@ -237,8 +237,8 @@ const TESTS = [
         false,
         Date.now() + 10 * 60 * 60 * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
-        Ci.nsICookie.SCHEME_HTTPS
+        Ci.nsICookie153.SAMESITE_UNSET,
+        Ci.nsICookie153.SCHEME_HTTPS
       );
       Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
     },
@@ -268,8 +268,8 @@ const TESTS = [
         false,
         Date.now() + 10 * 60 * 60 * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
-        Ci.nsICookie.SCHEME_HTTPS
+        Ci.nsICookie153.SAMESITE_UNSET,
+        Ci.nsICookie153.SCHEME_HTTPS
       );
     },
     tearDown() {

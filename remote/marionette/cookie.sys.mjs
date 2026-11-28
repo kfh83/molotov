@@ -13,10 +13,10 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const IPV4_PORT_EXPR = /:\d+$/;
 
 const SAMESITE_MAP = new Map([
-  [Ci.nsICookie.SAMESITE_NONE, "None"],
-  [Ci.nsICookie.SAMESITE_LAX, "Lax"],
-  [Ci.nsICookie.SAMESITE_STRICT, "Strict"],
-  [Ci.nsICookie.SAMESITE_UNSET, "None"],
+  [Ci.nsICookie153.SAMESITE_NONE, "None"],
+  [Ci.nsICookie153.SAMESITE_LAX, "Lax"],
+  [Ci.nsICookie153.SAMESITE_STRICT, "Strict"],
+  [Ci.nsICookie153.SAMESITE_UNSET, "None"],
 ]);
 
 /** @namespace */
@@ -182,7 +182,7 @@ cookie.add = function (
   let sameSite = [...SAMESITE_MAP].find(
     ([, value]) => newCookie.sameSite === value
   );
-  newCookie.sameSite = sameSite ? sameSite[0] : Ci.nsICookie.SAMESITE_UNSET;
+  newCookie.sameSite = sameSite ? sameSite[0] : Ci.nsICookie153.SAMESITE_UNSET;
 
   let isIpAddress = false;
   try {
@@ -216,13 +216,13 @@ cookie.add = function (
     }
   }
 
-  let schemeType = Ci.nsICookie.SCHEME_UNSET;
+  let schemeType = Ci.nsICookie153.SCHEME_UNSET;
   switch (protocol) {
     case "http:":
-      schemeType = Ci.nsICookie.SCHEME_HTTP;
+      schemeType = Ci.nsICookie153.SCHEME_HTTP;
       break;
     case "https:":
-      schemeType = Ci.nsICookie.SCHEME_HTTPS;
+      schemeType = Ci.nsICookie153.SCHEME_HTTPS;
       break;
     default:
       // Any other protocol that is supported by the cookie service.
@@ -267,7 +267,7 @@ cookie.add = function (
  *     Cookie to remove.
  */
 cookie.remove = function (toDelete) {
-  cookie.manager.remove(
+  cookie.manager.remove153(
     toDelete.domain,
     toDelete.name,
     toDelete.path,
@@ -335,7 +335,7 @@ cookie.iter = function* (host, browsingContext = undefined, currentPath = "/") {
 
         if (!cookie.isSession) {
           // Internally expiry is in ms, WebDriver expects seconds.
-          data.expiry = Math.round(cookie.expiry / 1000);
+          data.expiry = Math.round(cookie.expiry153 / 1000);
         }
 
         data.sameSite = SAMESITE_MAP.get(cookie.sameSite) || "None";

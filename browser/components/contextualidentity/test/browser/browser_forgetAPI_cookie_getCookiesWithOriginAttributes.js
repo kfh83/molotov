@@ -66,7 +66,7 @@ add_task(async function test_cookie_getCookiesWithOriginAttributes() {
     JSON.stringify({}),
     TEST_HOST
   )) {
-    Services.cookies.remove(
+    Services.cookies.remove153(
       cookie.host,
       cookie.name,
       cookie.path,

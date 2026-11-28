@@ -278,7 +278,7 @@ void HttpTransactionParent::SetDNSWasRefreshed() {
 
 void HttpTransactionParent::GetNetworkAddresses(
     NetAddr& self, NetAddr& peer, bool& aResolvedByTRR,
-    nsIRequest::TRRMode& aEffectiveTRRMode, TRRSkippedReason& aSkipReason,
+    nsIRequest153::TRRMode& aEffectiveTRRMode, TRRSkippedReason& aSkipReason,
     bool& aEchConfigUsed) {
   self = mSelfAddr;
   peer = mPeerAddr;
@@ -443,7 +443,8 @@ mozilla::ipc::IPCResult HttpTransactionParent::RecvOnStartRequest(
     nsTArray<uint8_t>&& aDataForSniffer, const Maybe<nsCString>& aAltSvcUsed,
     const bool& aDataToChildProcess, const bool& aRestarted,
     const uint32_t& aHTTPSSVCReceivedStage, const bool& aSupportsHttp3,
-    const nsIRequest::TRRMode& aMode, const TRRSkippedReason& aTrrSkipReason,
+    const nsIRequest153::TRRMode& aMode,
+    const TRRSkippedReason& aTrrSkipReason,
     const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
     const HttpConnectionInfoCloneArgs& aArgs,
     const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace) {
@@ -497,7 +498,7 @@ void HttpTransactionParent::DoOnStartRequest(
     nsTArray<uint8_t>&& aDataForSniffer, const Maybe<nsCString>& aAltSvcUsed,
     const bool& aDataToChildProcess, const bool& aRestarted,
     const uint32_t& aHTTPSSVCReceivedStage, const bool& aSupportsHttp3,
-    const nsIRequest::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
+    const nsIRequest153::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
     const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
     nsHttpConnectionInfo* aConnInfo,
     const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace) {
@@ -908,13 +909,13 @@ HttpTransactionParent::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-HttpTransactionParent::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+HttpTransactionParent::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   MOZ_ASSERT(false, "Should not be called.");
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP
-HttpTransactionParent::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+HttpTransactionParent::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   MOZ_ASSERT(false, "Should not be called.");
   return NS_ERROR_NOT_IMPLEMENTED;
 }

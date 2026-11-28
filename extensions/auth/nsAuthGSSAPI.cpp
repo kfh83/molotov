@@ -247,7 +247,8 @@ void LogGssError(OM_uint32 maj_stat, OM_uint32 min_stat, const char* prefix) {
 
 //-----------------------------------------------------------------------------
 
-nsAuthGSSAPI::nsAuthGSSAPI(pType package) : mServiceFlags(REQ_DEFAULT) {
+nsAuthGSSAPI::nsAuthGSSAPI(pType package)
+    : mServiceFlags(nsIAuthModule153::REQ_DEFAULT) {
   OM_uint32 minstat;
   OM_uint32 majstat;
   gss_OID_set mech_set;
@@ -319,7 +320,7 @@ void nsAuthGSSAPI::Shutdown() {
 }
 
 /* Limitations apply to this class's thread safety. See the header file */
-NS_IMPL_ISUPPORTS(nsAuthGSSAPI, nsIAuthModule)
+NS_IMPL_ISUPPORTS(nsAuthGSSAPI, nsIAuthModule153, nsIAuthModule)
 
 NS_IMETHODIMP
 nsAuthGSSAPI::Init(const nsACString& serviceName, uint32_t serviceFlags,
@@ -343,8 +344,8 @@ nsAuthGSSAPI::Init(const nsACString& serviceName, uint32_t serviceFlags,
   if (!sTelemetrySent) {
     mozilla::glean::security::ntlm_module_used.AccumulateSingleSample(
         serviceFlags & nsIAuthModule::REQ_PROXY_AUTH
-            ? NTLM_MODULE_KERBEROS_PROXY
-            : NTLM_MODULE_KERBEROS_DIRECT);
+            ? nsIAuthModule153::NTLM_MODULE_KERBEROS_PROXY
+            : nsIAuthModule153::NTLM_MODULE_KERBEROS_DIRECT);
     sTelemetrySent = true;
   }
 
@@ -370,9 +371,13 @@ nsAuthGSSAPI::GetNextToken(const void* inToken, uint32_t inTokenLen,
   // If they've called us again after we're complete, reset to start afresh.
   if (mComplete) Reset();
 
-  if (mServiceFlags & REQ_DELEGATE) req_flags |= GSS_C_DELEG_FLAG;
+  if (mServiceFlags & nsIAuthModule153::REQ_DELEGATE) {
+    req_flags |= GSS_C_DELEG_FLAG;
+  }
 
-  if (mServiceFlags & REQ_MUTUAL_AUTH) req_flags |= GSS_C_MUTUAL_FLAG;
+  if (mServiceFlags & nsIAuthModule153::REQ_MUTUAL_AUTH) {
+    req_flags |= GSS_C_MUTUAL_FLAG;
+  }
 
   input_token.value = (void*)mServiceName.get();
   input_token.length = mServiceName.Length() + 1;

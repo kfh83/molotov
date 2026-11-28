@@ -21,7 +21,7 @@ nsCookieRule::nsCookieRule(bool aIsOptOut, const nsACString& aName,
                            const nsACString& aPath, int64_t aExpiryRelative,
                            const nsACString& aUnsetValue, bool aIsSecure,
                            bool aIsHttpOnly, bool aIsSession, int32_t aSameSite,
-                           nsICookie::schemeType aSchemeMap) {
+                           nsICookie153::schemeType aSchemeMap) {
   mExpiryRelative = aExpiryRelative;
   mUnsetValue = aUnsetValue;
 
@@ -80,8 +80,8 @@ NS_IMETHODIMP nsCookieRule::CopyForDomain(const nsACString& aDomain,
   return NS_OK;
 }
 
-/* readonly attribute nsICookie cookie; */
-NS_IMETHODIMP nsCookieRule::GetCookie(nsICookie** aCookie) {
+/* readonly attribute nsICookie153 cookie; */
+NS_IMETHODIMP nsCookieRule::GetCookie(nsICookie153** aCookie) {
   NS_ENSURE_ARG_POINTER(aCookie);
 
   // Copy cookie and update expiry, creation and last accessed time.

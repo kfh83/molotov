@@ -41,7 +41,7 @@ void ConnectionHandle::CloseTransaction(nsAHttpTransaction* trans,
   mConn->CloseTransaction(trans, reason);
 }
 
-nsresult ConnectionHandle::TakeTransport(nsISocketTransport** aTransport,
+nsresult ConnectionHandle::TakeTransport(nsISocketTransport153** aTransport,
                                          nsIAsyncInputStream** aInputStream,
                                          nsIAsyncOutputStream** aOutputStream) {
   return mConn->TakeTransport(aTransport, aInputStream, aOutputStream);

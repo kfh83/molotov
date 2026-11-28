@@ -24,10 +24,11 @@ namespace net {
 // Used to determine if the fuzzing target should use https:// in spec.
 static bool fuzzWSS = true;
 
-class FuzzingWebSocketListener final : public nsIWebSocketListener {
+class FuzzingWebSocketListener final : public nsIWebSocketListener,
+                                       public nsIWebSocketListener153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIWEBSOCKETLISTENER
+  NS_DECL_NSIWEBSOCKETLISTENER153
 
   FuzzingWebSocketListener() = default;
 
@@ -55,7 +56,8 @@ class FuzzingWebSocketListener final : public nsIWebSocketListener {
   bool mChannelAck = false;
 };
 
-NS_IMPL_ISUPPORTS(FuzzingWebSocketListener, nsIWebSocketListener)
+NS_IMPL_ISUPPORTS(FuzzingWebSocketListener, nsIWebSocketListener,
+                  nsIWebSocketListener153)
 
 NS_IMETHODIMP
 FuzzingWebSocketListener::OnStart(nsISupports* aContext) {
@@ -136,7 +138,7 @@ static int FuzzingRunNetworkWebsocket(const uint8_t* data, size_t size) {
     nsCOMPtr<nsIURI> url;
     nsAutoCString spec;
     RefPtr<FuzzingWebSocketListener> gWebSocketListener;
-    nsCOMPtr<nsIWebSocketChannel> gWebSocketChannel;
+    nsCOMPtr<nsIWebSocketChannel153> gWebSocketChannel;
 
     if (fuzzWSS) {
       spec = "https://127.0.0.1/";
@@ -208,7 +210,8 @@ static int FuzzingRunNetworkWebsocket(const uint8_t* data, size_t size) {
   SpinEventLoopUntil(
       "FuzzingRunNetworkWebsocket(channel == nullptr)"_ns, [&]() -> bool {
         nsCycleCollector_collect(CCReason::API, nullptr);
-        nsCOMPtr<nsIWebSocketChannel> channel = do_QueryReferent(channelRef);
+        nsCOMPtr<nsIWebSocketChannel153> channel =
+            do_QueryReferent(channelRef);
         return channel == nullptr;
       });
 

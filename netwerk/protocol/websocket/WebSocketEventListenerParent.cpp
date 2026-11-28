@@ -12,6 +12,7 @@ namespace net {
 NS_INTERFACE_MAP_BEGIN(WebSocketEventListenerParent)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebSocketEventListener)
   NS_INTERFACE_MAP_ENTRY(nsIWebSocketEventListener)
+  NS_INTERFACE_MAP_ENTRY(nsIWebSocketEventListener153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_ADDREF(WebSocketEventListenerParent)
@@ -21,7 +22,8 @@ WebSocketEventListenerParent::WebSocketEventListenerParent(
     uint64_t aInnerWindowID)
     : mService(WebSocketEventService::GetOrCreate()),
       mInnerWindowID(aInnerWindowID) {
-  DebugOnly<nsresult> rv = mService->AddListener(mInnerWindowID, this);
+  DebugOnly<nsresult> rv = mService->AddListener(
+      mInnerWindowID, static_cast<nsIWebSocketEventListener153*>(this));
   MOZ_ASSERT(NS_SUCCEEDED(rv));
 }
 
@@ -44,7 +46,8 @@ void WebSocketEventListenerParent::ActorDestroy(ActorDestroyReason aWhy) {
 
 void WebSocketEventListenerParent::UnregisterListener() {
   if (mService) {
-    DebugOnly<nsresult> rv = mService->RemoveListener(mInnerWindowID, this);
+    DebugOnly<nsresult> rv = mService->RemoveListener(
+        mInnerWindowID, static_cast<nsIWebSocketEventListener153*>(this));
     MOZ_ASSERT(NS_SUCCEEDED(rv));
     mService = nullptr;
   }
@@ -67,6 +70,15 @@ WebSocketEventListenerParent::WebSocketOpened(uint32_t aWebSocketSerialID,
   (void)SendWebSocketOpened(aWebSocketSerialID, aEffectiveURI, aProtocols,
                             aExtensions, aHttpChannelId);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+WebSocketEventListenerParent::WebSocketOpened(uint32_t aWebSocketSerialID,
+                                              const nsAString& aEffectiveURI,
+                                              const nsACString& aProtocols,
+                                              const nsACString& aExtensions) {
+  return WebSocketOpened(aWebSocketSerialID, aEffectiveURI, aProtocols,
+                         aExtensions, 0);
 }
 
 NS_IMETHODIMP

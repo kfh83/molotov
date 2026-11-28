@@ -17,7 +17,7 @@ const certOverrideService = Cc[
 ].getService(Ci.nsICertOverrideService);
 
 function checkSecurityInfo(chan, expectPrivateDNS, expectAcceptedECH) {
-  let securityInfo = chan.securityInfo;
+  let securityInfo = chan.QueryInterface(Ci.nsIChannel153).securityInfo153;
   Assert.equal(
     securityInfo.isAcceptedEch,
     expectAcceptedECH,
@@ -141,15 +141,15 @@ function checkHttpActivities(activites, expectECH) {
   let foundConnectionCreated = false;
   for (let activity of activites) {
     switch (activity.subType) {
-      case Ci.nsIHttpActivityObserver.ACTIVITY_SUBTYPE_DNSANDSOCKET_CREATED:
-      case Ci.nsIHttpActivityObserver
+      case Ci.nsIHttpActivityObserver153.ACTIVITY_SUBTYPE_DNSANDSOCKET_CREATED:
+      case Ci.nsIHttpActivityObserver153
         .ACTIVITY_SUBTYPE_SPECULATIVE_DNSANDSOCKET_CREATED:
         foundDNSAndSocket = true;
         break;
-      case Ci.nsIHttpActivityDistributor.ACTIVITY_SUBTYPE_ECH_SET:
+      case Ci.nsIHttpActivityDistributor153.ACTIVITY_SUBTYPE_ECH_SET:
         foundSettingECH = true;
         break;
-      case Ci.nsIHttpActivityDistributor.ACTIVITY_SUBTYPE_CONNECTION_CREATED:
+      case Ci.nsIHttpActivityDistributor153.ACTIVITY_SUBTYPE_CONNECTION_CREATED:
         foundConnectionCreated = true;
         break;
       default:
@@ -174,9 +174,9 @@ add_task(async function testConnectWithECH() {
 
   let observerService = Cc[
     "@mozilla.org/network/http-activity-distributor;1"
-  ].getService(Ci.nsIHttpActivityDistributor);
+  ].getService(Ci.nsIHttpActivityDistributor153);
   let observer = new ActivityObserver();
-  observerService.addObserver(observer);
+  observerService.addObserver153(observer);
   observerService.observeConnection = true;
 
   Services.prefs.setCharPref(
@@ -235,7 +235,7 @@ add_task(async function testConnectWithECH() {
     HandshakeTelemetryHelpers.checkEmpty(["_CONSERVATIVE", "_ECH_GREASE"]);
   }
 
-  observerService.removeObserver(observer);
+  observerService.removeObserver153(observer);
   observerService.observeConnection = false;
 
   let filtered = observer.activites.filter(
@@ -342,10 +342,10 @@ async function H3ECHTest(
 
   let observerService = Cc[
     "@mozilla.org/network/http-activity-distributor;1"
-  ].getService(Ci.nsIHttpActivityDistributor);
+  ].getService(Ci.nsIHttpActivityDistributor153);
   Services.obs.notifyObservers(null, "net:cancel-all-connections");
   let observer = new ActivityObserver();
-  observerService.addObserver(observer);
+  observerService.addObserver153(observer);
   observerService.observeConnection = true;
   // Clear activities for past connections
   observer.activites = [];
@@ -403,7 +403,7 @@ async function H3ECHTest(
   Assert.equal(req.protocolVersion, "h3");
   checkSecurityInfo(chan, true, advertiseECH);
 
-  observerService.removeObserver(observer);
+  observerService.removeObserver153(observer);
   observerService.observeConnection = false;
 
   let filtered = observer.activites.filter(

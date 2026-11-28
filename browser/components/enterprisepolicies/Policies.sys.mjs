@@ -898,10 +898,10 @@ export var Policies = {
           "reject-foreign": Ci.nsICookieService.BEHAVIOR_REJECT_FOREIGN,
           reject: Ci.nsICookieService.BEHAVIOR_REJECT,
           "limit-foreign": Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN,
-          "reject-tracker": Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+          "reject-tracker": Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
           "reject-tracker-and-partition-foreign":
-            Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-          "partition-foreign": Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+            Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+          "partition-foreign": Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
         };
         if ("Behavior" in param) {
           newCookieBehavior = behaviors[param.Behavior];
@@ -929,7 +929,7 @@ export var Policies = {
               newCookieBehavior = Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN;
             }
           } else if (param.RejectTracker) {
-            newCookieBehavior = Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER;
+            newCookieBehavior = Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER;
           }
         }
         // With the old cookie policy, we made private browsing the same.

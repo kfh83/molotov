@@ -34,8 +34,8 @@ function setCookie(name, value, expiry = 1000 * 60 * 5, host = "localhost") {
     false, // isSession
     Date.now() + expiry,
     {}, // originAttributes
-    Ci.nsICookie.SAMESITE_LAX,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_LAX,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
 }
 

@@ -9,6 +9,7 @@
 #include "CookieService.h"
 #include "CookieValidation.h"
 #include "mozilla/AppShutdown.h"
+#include "mozilla/AutoRestore.h"
 #include "mozilla/ClearOnShutdown.h"
 #include "mozilla/Components.h"
 #include "mozilla/ConsoleReportCollector.h"
@@ -28,8 +29,12 @@
 #include "mozilla/StaticPrefs_network.h"
 #include "mozilla/StoragePrincipalHelper.h"
 #include "mozIThirdPartyUtil.h"
+#include "nsArrayEnumerator.h"
+#include "nsCOMArray.h"
+#include "nsContentUtils.h"
 #include "nsICookiePermission.h"
 #include "nsIConsoleReportCollector.h"
+#include "nsIConsoleService.h"
 #include "nsIEffectiveTLDService.h"
 #include "nsIScriptError.h"
 #include "nsIScriptSecurityManager.h"
@@ -47,8 +52,8 @@ uint32_t MakeCookieBehavior(uint32_t aCookieBehavior) {
   bool isFirstPartyIsolated = OriginAttributes::IsFirstPartyEnabled();
 
   if (isFirstPartyIsolated &&
-      aCookieBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN) {
-    return nsICookieService::BEHAVIOR_REJECT_TRACKER;
+      aCookieBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) {
+    return nsICookieService153::BEHAVIOR_REJECT_TRACKER;
   }
   return aCookieBehavior;
 }
@@ -96,7 +101,7 @@ void MigrateCookieLifetimePrefs() {
 }  // anonymous namespace
 
 // static
-uint32_t nsICookieManager::GetCookieBehavior(bool aIsPrivate) {
+uint32_t nsICookieManager153::GetCookieBehavior(bool aIsPrivate) {
   if (aIsPrivate) {
     // To sync the cookieBehavior pref between regular and private mode in ETP
     // custom mode, we will return the regular cookieBehavior pref for private
@@ -145,20 +150,20 @@ bool ProcessSameSiteCookieForForeignRequest(nsIChannel* aChannel,
                                             bool aLaxByDefault) {
   // If it's a cross-site request and the cookie is same site only (strict)
   // don't send it.
-  if (aCookie->SameSite() == nsICookie::SAMESITE_STRICT) {
+  if (aCookie->SameSite() == nsICookie153::SAMESITE_STRICT) {
     return false;
   }
 
   // Explicit SameSite=None cookies are always processed. When laxByDefault
   // is OFF then so are default cookies.
-  if (aCookie->SameSite() == nsICookie::SAMESITE_NONE ||
-      (!aLaxByDefault && aCookie->SameSite() == nsICookie::SAMESITE_UNSET)) {
+  if (aCookie->SameSite() == nsICookie153::SAMESITE_NONE ||
+      (!aLaxByDefault && aCookie->SameSite() == nsICookie153::SAMESITE_UNSET)) {
     return true;
   }
 
   // Lax-by-default cookies are processed even with an intermediate
   // cross-site redirect (they are treated like aIsSameSiteForeign = false).
-  if (aLaxByDefault && aCookie->SameSite() == nsICookie::SAMESITE_UNSET &&
+  if (aLaxByDefault && aCookie->SameSite() == nsICookie153::SAMESITE_UNSET &&
       aHadCrossSiteRedirects &&
       StaticPrefs::
           network_cookie_sameSite_laxByDefault_allowBoomerangRedirect()) {
@@ -169,7 +174,7 @@ bool ProcessSameSiteCookieForForeignRequest(nsIChannel* aChannel,
 
   // 2 minutes of tolerance for 'SameSite=Lax by default' for cookies set
   // without a SameSite value when used for unsafe http methods.
-  if (aLaxByDefault && aCookie->SameSite() == nsICookie::SAMESITE_UNSET &&
+  if (aLaxByDefault && aCookie->SameSite() == nsICookie153::SAMESITE_UNSET &&
       StaticPrefs::network_cookie_sameSite_laxPlusPOST_timeout() > 0 &&
       currentTimeInUsec - aCookie->UpdateTimeInUSec() <=
           (StaticPrefs::network_cookie_sameSite_laxPlusPOST_timeout() *
@@ -179,8 +184,8 @@ bool ProcessSameSiteCookieForForeignRequest(nsIChannel* aChannel,
   }
 
   MOZ_ASSERT(
-      (aLaxByDefault && aCookie->SameSite() == nsICookie::SAMESITE_UNSET) ||
-      aCookie->SameSite() == nsICookie::SAMESITE_LAX);
+      (aLaxByDefault && aCookie->SameSite() == nsICookie153::SAMESITE_UNSET) ||
+      aCookie->SameSite() == nsICookie153::SAMESITE_LAX);
   // We only have SameSite=Lax or lax-by-default cookies at this point.  These
   // are processed only if it's a top-level navigation
   return aIsSafeTopLevelNav;
@@ -233,7 +238,8 @@ already_AddRefed<CookieService> CookieService::GetSingleton() {
  * public methods
  ******************************************************************************/
 
-NS_IMPL_ISUPPORTS(CookieService, nsICookieService, nsICookieManager,
+NS_IMPL_ISUPPORTS(CookieService, nsICookieService, nsICookieService153,
+                  nsICookieManager, nsICookieManager153,
                   nsIObserver, nsISupportsWeakReference, nsIMemoryReporter)
 
 CookieService::CookieService() = default;
@@ -361,7 +367,7 @@ CookieService::TestOpenCookieDB() {
 NS_IMETHODIMP
 CookieService::GetCookieBehavior(bool aIsPrivate, uint32_t* aCookieBehavior) {
   NS_ENSURE_ARG_POINTER(aCookieBehavior);
-  *aCookieBehavior = nsICookieManager::GetCookieBehavior(aIsPrivate);
+  *aCookieBehavior = nsICookieManager153::GetCookieBehavior(aIsPrivate);
   return NS_OK;
 }
 
@@ -569,7 +575,7 @@ CookieService::SetCookieStringFromHttp(nsIURI* aHostURI,
   bool mustBePartitioned =
       isForeignAndNotAddon &&
       cookieJarSettings->GetCookieBehavior() ==
-          nsICookieService::BEHAVIOR_PARTITION_FOREIGN &&
+          nsICookieService153::BEHAVIOR_PARTITION_FOREIGN &&
       !result.contains(ThirdPartyAnalysis::IsStorageAccessPermissionGranted);
 
   nsCString cookieHeader(aCookieHeader);
@@ -689,13 +695,19 @@ CookieService::RemoveAll() {
     return NS_ERROR_NOT_AVAILABLE;
   }
 
+  // 52's usePrivateMode callbacks clear the private cookies instead.
+  if (mUsePrivateMode) {
+    mPrivateStorage->RemoveAll();
+    return NS_OK;
+  }
+
   mPersistentStorage->EnsureInitialized();
   mPersistentStorage->RemoveAll();
   return NS_OK;
 }
 
 NS_IMETHODIMP
-CookieService::GetCookies(nsTArray<RefPtr<nsICookie>>& aCookies) {
+CookieService::GetCookies(nsTArray<RefPtr<nsICookie153>>& aCookies) {
   if (!IsInitialized()) {
     return NS_ERROR_NOT_AVAILABLE;
   }
@@ -709,7 +721,7 @@ CookieService::GetCookies(nsTArray<RefPtr<nsICookie>>& aCookies) {
 }
 
 NS_IMETHODIMP
-CookieService::GetSessionCookies(nsTArray<RefPtr<nsICookie>>& aCookies) {
+CookieService::GetSessionCookies(nsTArray<RefPtr<nsICookie153>>& aCookies) {
   if (!IsInitialized()) {
     return NS_ERROR_NOT_AVAILABLE;
   }
@@ -727,7 +739,7 @@ CookieService::Add(const nsACString& aHost, const nsACString& aPath,
                    const nsACString& aName, const nsACString& aValue,
                    bool aIsSecure, bool aIsHttpOnly, bool aIsSession,
                    int64_t aExpiry, JS::Handle<JS::Value> aOriginAttributes,
-                   int32_t aSameSite, nsICookie::schemeType aSchemeMap,
+                   int32_t aSameSite, nsICookie153::schemeType aSchemeMap,
                    bool aIsPartitioned, JSContext* aCx,
                    nsICookieValidation** aValidation) {
   NS_ENSURE_ARG_POINTER(aCx);
@@ -761,7 +773,7 @@ CookieService::AddNative(nsIURI* aCookieURI, const nsACString& aHost,
                          const nsACString& aValue, bool aIsSecure,
                          bool aIsHttpOnly, bool aIsSession, int64_t aExpiry,
                          OriginAttributes* aOriginAttributes, int32_t aSameSite,
-                         nsICookie::schemeType aSchemeMap, bool aIsPartitioned,
+                         nsICookie153::schemeType aSchemeMap, bool aIsPartitioned,
                          bool aFromHttp, const nsID* aOperationID,
                          nsICookieValidation** aValidation) {
   return AddInternal(aCookieURI, aHost, aPath, aName, aValue, aIsSecure,
@@ -775,7 +787,7 @@ nsresult CookieService::AddInternal(
     const nsACString& aName, const nsACString& aValue, bool aIsSecure,
     bool aIsHttpOnly, bool aIsSession, int64_t aExpiry,
     OriginAttributes* aOriginAttributes, int32_t aSameSite,
-    nsICookie::schemeType aSchemeMap, bool aIsPartitioned, bool aFromHttp,
+    nsICookie153::schemeType aSchemeMap, bool aIsPartitioned, bool aFromHttp,
     const nsID* aOperationID, nsICookieValidation** aValidation) {
   NS_ENSURE_ARG_POINTER(aValidation);
 
@@ -884,6 +896,338 @@ CookieService::RemoveNative(const nsACString& aHost, const nsACString& aName,
   }
 
   return NS_OK;
+}
+
+/******************************************************************************
+ * CookieService:
+ * 52 nsICookieService and nsICookieManager
+ ******************************************************************************/
+
+NS_IMETHODIMP
+CookieService::GetCookieString(nsIURI* aHostURI, nsIChannel* aChannel,
+                               char** aCookie) {
+  return GetCookieStringCommon(aHostURI, aChannel, false, aCookie);
+}
+
+NS_IMETHODIMP
+CookieService::GetCookieStringFromHttp(nsIURI* aHostURI, nsIURI* aFirstURI,
+                                       nsIChannel* aChannel, char** aCookie) {
+  return GetCookieStringCommon(aHostURI, aChannel, true, aCookie);
+}
+
+nsresult CookieService::GetCookieStringCommon(nsIURI* aHostURI,
+                                              nsIChannel* aChannel,
+                                              bool aHttpBound, char** aCookie) {
+  NS_ENSURE_ARG(aHostURI);
+  NS_ENSURE_ARG(aCookie);
+  *aCookie = nullptr;
+
+  nsAutoCString result;
+  if (aHttpBound && aChannel) {
+    nsresult rv = GetCookieStringFromHttp(aHostURI, aChannel, result);
+    NS_ENSURE_SUCCESS(rv, rv);
+  } else {
+    if (!CookieCommons::IsSchemeSupported(aHostURI)) {
+      return NS_OK;
+    }
+
+    // Determine whether the request is foreign. Failure is acceptable.
+    bool isForeign = true;
+    if (aChannel) {
+      mThirdPartyUtil->IsThirdPartyChannel(aChannel, aHostURI, &isForeign);
+    }
+
+    OriginAttributes attrs;
+    bool isSafeTopLevelNav = false;
+    bool isSameSiteForeign = false;
+    bool hadCrossSiteRedirects = false;
+    if (aChannel) {
+      StoragePrincipalHelper::GetOriginAttributes(
+          aChannel, attrs, StoragePrincipalHelper::eRegularPrincipal);
+      isSafeTopLevelNav = CookieCommons::IsSafeTopLevelNav(aChannel);
+      isSameSiteForeign = CookieCommons::IsSameSiteForeign(
+          aChannel, aHostURI, &hadCrossSiteRedirects);
+    }
+
+    AutoTArray<OriginAttributes, 1> originAttributesList;
+    originAttributesList.AppendElement(attrs);
+
+    AutoTArray<RefPtr<Cookie>, 8> foundCookieList;
+    GetCookiesForURI(aHostURI, aChannel, isForeign, false, false, false, 0,
+                     isSafeTopLevelNav, isSameSiteForeign,
+                     hadCrossSiteRedirects, aHttpBound, false,
+                     originAttributesList, foundCookieList);
+    CookieCommons::ComposeCookieString(foundCookieList, result);
+  }
+
+  *aCookie = result.IsEmpty() ? nullptr : ToNewCString(result);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+CookieService::SetCookieString(nsIURI* aHostURI, nsIPrompt* aPrompt,
+                               const char* aCookieHeader,
+                               nsIChannel* aChannel) {
+  // The aPrompt argument is deprecated and unused.
+  if (aPrompt) {
+    nsCOMPtr<nsIConsoleService> consoleService =
+        do_GetService("@mozilla.org/consoleservice;1");
+    if (consoleService) {
+      consoleService->LogStringMessage(
+          u"Non-null prompt ignored by nsCookieService.");
+    }
+  }
+  return SetCookieStringCommon(aHostURI, aCookieHeader, nullptr, aChannel,
+                               false);
+}
+
+NS_IMETHODIMP
+CookieService::SetCookieStringFromHttp(nsIURI* aHostURI, nsIURI* aFirstURI,
+                                       nsIPrompt* aPrompt,
+                                       const char* aCookieHeader,
+                                       const char* aServerTime,
+                                       nsIChannel* aChannel) {
+  // The aPrompt argument is deprecated and unused.
+  if (aPrompt) {
+    nsCOMPtr<nsIConsoleService> consoleService =
+        do_GetService("@mozilla.org/consoleservice;1");
+    if (consoleService) {
+      consoleService->LogStringMessage(
+          u"Non-null prompt ignored by nsCookieService.");
+    }
+  }
+  return SetCookieStringCommon(aHostURI, aCookieHeader, aServerTime, aChannel,
+                               true);
+}
+
+nsresult CookieService::SetCookieStringCommon(nsIURI* aHostURI,
+                                              const char* aCookieHeader,
+                                              const char* aServerTime,
+                                              nsIChannel* aChannel,
+                                              bool aFromHttp) {
+  NS_ENSURE_ARG(aHostURI);
+  NS_ENSURE_ARG(aCookieHeader);
+
+  if (!IsInitialized()) {
+    return NS_OK;
+  }
+
+  // 52 accepted several cookies separated by newlines in one string.
+  nsDependentCString cookieString(aCookieHeader);
+  nsDependentCString serverTime(aServerTime ? aServerTime : "");
+  for (const nsACString& header : cookieString.Split('\n')) {
+    if (header.IsEmpty()) {
+      continue;
+    }
+    if (aFromHttp && aChannel) {
+      SetCookieStringFromHttp(aHostURI, header, aChannel);
+    } else {
+      SetCookieStringInternal(aHostURI, header, serverTime, aChannel,
+                              aFromHttp);
+    }
+  }
+  return NS_OK;
+}
+
+void CookieService::SetCookieStringInternal(nsIURI* aHostURI,
+                                            const nsACString& aCookieHeader,
+                                            const nsACString& aServerTime,
+                                            nsIChannel* aChannel,
+                                            bool aFromHttp) {
+  if (!CookieCommons::IsSchemeSupported(aHostURI)) {
+    return;
+  }
+
+  // Determine whether the request is foreign. Failure is acceptable.
+  bool isForeign = true;
+  OriginAttributes attrs;
+  if (aChannel) {
+    mThirdPartyUtil->IsThirdPartyChannel(aChannel, aHostURI, &isForeign);
+    StoragePrincipalHelper::GetOriginAttributes(
+        aChannel, attrs, StoragePrincipalHelper::eRegularPrincipal);
+  }
+
+  bool requireHostMatch;
+  nsAutoCString baseDomain;
+  nsresult rv = CookieCommons::GetBaseDomain(mTLDService, aHostURI, baseDomain,
+                                             requireHostMatch);
+  if (NS_FAILED(rv)) {
+    COOKIE_LOGFAILURE(SET_COOKIE, aHostURI, aCookieHeader,
+                      "couldn't get base domain from URI");
+    return;
+  }
+
+  nsAutoCString hostFromURI;
+  nsContentUtils::GetHostOrIPv6WithBrackets(aHostURI, hostFromURI);
+
+  nsAutoCString baseDomainFromURI;
+  rv = CookieCommons::GetBaseDomainFromHost(mTLDService, hostFromURI,
+                                            baseDomainFromURI);
+  NS_ENSURE_SUCCESS_VOID(rv);
+
+  nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
+      CookieCommons::GetCookieJarSettings(aChannel);
+  nsCOMPtr<nsIConsoleReportCollector> crc = do_QueryInterface(aChannel);
+
+  uint32_t rejectedReason = 0;
+  CookieStatus cookieStatus =
+      CheckPrefs(crc, cookieJarSettings, aHostURI, isForeign, false, false,
+                 false, aCookieHeader, HasExistingCookies(baseDomainFromURI, attrs),
+                 attrs, &rejectedReason);
+
+  switch (cookieStatus) {
+    case STATUS_REJECTED:
+    case STATUS_REJECTED_WITH_ERROR:
+      CookieCommons::NotifyRejected(aHostURI, aChannel, rejectedReason,
+                                    OPERATION_WRITE);
+      return;
+    case STATUS_ACCEPTED:
+    case STATUS_ACCEPT_SESSION:
+      NotifyAccepted(aChannel);
+      break;
+    default:
+      break;
+  }
+
+  int64_t currentTimeInUsec =
+      aChannel ? CookieCommons::GetCurrentTimeInUSecFromChannel(aChannel)
+               : PR_Now();
+
+  nsCString cookieHeader(aCookieHeader);
+  CookieParser cookieParser(crc, aHostURI);
+  cookieParser.Parse(baseDomain, requireHostMatch, cookieStatus, cookieHeader,
+                     aServerTime, aFromHttp, isForeign, false,
+                     attrs.IsPrivateBrowsing(), false, currentTimeInUsec);
+  if (!cookieParser.ContainsCookie()) {
+    return;
+  }
+
+  // check permissions from site permission list.
+  if (!CookieCommons::CheckCookiePermission(aChannel,
+                                            cookieParser.CookieData())) {
+    COOKIE_LOGFAILURE(SET_COOKIE, aHostURI, aCookieHeader,
+                      "cookie rejected by permission manager");
+    CookieCommons::NotifyRejected(
+        aHostURI, aChannel,
+        nsIWebProgressListener::STATE_COOKIES_BLOCKED_BY_PERMISSION,
+        OPERATION_WRITE);
+    cookieParser.RejectCookie(CookieParser::RejectedByPermissionManager);
+    return;
+  }
+
+  RefPtr<Cookie> cookie = Cookie::Create(cookieParser.CookieData(), attrs);
+  MOZ_ASSERT(cookie);
+
+  cookie->SetLastAccessedInUSec(currentTimeInUsec);
+  cookie->SetCreationTimeInUSec(
+      Cookie::GenerateUniqueCreationTimeInUSec(currentTimeInUsec));
+  cookie->SetUpdateTimeInUSec(cookie->CreationTimeInUSec());
+
+  RefPtr<BrowsingContext> bc;
+  if (aChannel) {
+  }
+
+  CookieStorage* storage = PickStorage(attrs);
+  storage->AddCookie(&cookieParser, baseDomain, attrs, cookie,
+                     currentTimeInUsec, aHostURI, aCookieHeader, aFromHttp,
+                     isForeign, bc);
+}
+
+NS_IMETHODIMP
+CookieService::GetEnumerator(nsISimpleEnumerator** aEnumerator) {
+  if (!IsInitialized()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  CookieStorage* storage =
+      mUsePrivateMode ? mPrivateStorage.get() : mPersistentStorage.get();
+  if (!mUsePrivateMode) {
+    mPersistentStorage->EnsureInitialized();
+  }
+
+  nsTArray<RefPtr<nsICookie153>> cookies;
+  storage->GetCookies(cookies);
+
+  nsCOMArray<nsICookie> cookieList(cookies.Length());
+  for (nsICookie153* cookie : cookies) {
+    cookieList.AppendObject(static_cast<Cookie*>(cookie));
+  }
+
+  return NS_NewArrayEnumerator(aEnumerator, cookieList,
+                               NS_GET_IID(nsICookie));
+}
+
+NS_IMETHODIMP
+CookieService::Remove(const nsACString& aHost, const nsACString& aName,
+                      const nsACString& aPath, bool aBlocked,
+                      JS::Handle<JS::Value> aOriginAttributes, JSContext* aCx,
+                      uint8_t aArgc) {
+  OriginAttributes attrs;
+  if (aArgc == 0) {
+    // The originAttributes argument was optional in 52 so that add-ons kept
+    // working; it warned instead.
+    nsContentUtils::ReportToConsoleNonLocalized(
+        u"\u201CnsICookieManager.remove()\u201D is changed. Update your code "
+        u"and pass the correct originAttributes."_ns,
+        nsIScriptError::warningFlag, "Cookie Manager"_ns, nullptr);
+  } else if (!aOriginAttributes.isObject() ||
+             !attrs.Init(aCx, aOriginAttributes)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  return RemoveNative(aHost, aName, aPath, aBlocked, &attrs);
+}
+
+NS_IMETHODIMP_(nsresult)
+CookieService::RemoveNative(const nsACString& aHost, const nsACString& aName,
+                            const nsACString& aPath, bool aBlocked,
+                            OriginAttributes* aOriginAttributes) {
+  if (NS_WARN_IF(!aOriginAttributes)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsresult rv = Remove(aHost, *aOriginAttributes, aName, aPath,
+                       /* from http: */ true, nullptr);
+  if (NS_WARN_IF(NS_FAILED(rv))) {
+    return rv;
+  }
+
+  // check if we need to add the host to the permissions blacklist.
+  if (aBlocked) {
+    nsAutoCString host(aHost);
+    // strip off the domain dot, if necessary
+    if (!host.IsEmpty() && host.First() == '.') {
+      host.Cut(0, 1);
+    }
+    host.InsertLiteral("http://", 0);
+
+    nsCOMPtr<nsIURI> uri;
+    NS_NewURI(getter_AddRefs(uri), host);
+    nsCOMPtr<nsICookiePermission> permissionService =
+        do_GetService(NS_COOKIEPERMISSION_CONTRACTID);
+    if (uri && permissionService) {
+      permissionService->SetAccess(uri, nsICookiePermission::ACCESS_DENY);
+    }
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+CookieService::UsePrivateMode(bool aIsPrivate,
+                              nsIPrivateModeCallback* aCallback) {
+  if (!aCallback) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  if (!IsInitialized()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  AutoRestore<bool> savePrivateMode(mUsePrivateMode);
+  mUsePrivateMode = aIsPrivate;
+
+  return aCallback->Callback();
 }
 
 void CookieService::GetCookiesForURI(
@@ -1306,7 +1650,7 @@ CookieService::CookieExistsNative(const nsACString& aHost,
                                   const nsACString& aName,
                                   OriginAttributes* aOriginAttributes,
                                   bool* aFoundCookie) {
-  nsCOMPtr<nsICookie> cookie;
+  nsCOMPtr<nsICookie153> cookie;
   nsresult rv = GetCookieNative(aHost, aPath, aName, aOriginAttributes,
                                 getter_AddRefs(cookie));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -1320,7 +1664,7 @@ NS_IMETHODIMP_(nsresult)
 CookieService::GetCookieNative(const nsACString& aHost, const nsACString& aPath,
                                const nsACString& aName,
                                OriginAttributes* aOriginAttributes,
-                               nsICookie** aCookie) {
+                               nsICookie153** aCookie) {
   NS_ENSURE_ARG_POINTER(aOriginAttributes);
   NS_ENSURE_ARG_POINTER(aCookie);
 
@@ -1437,7 +1781,7 @@ NS_IMETHODIMP
 CookieService::GetCookiesFromHost(const nsACString& aHost,
                                   JS::Handle<JS::Value> aOriginAttributes,
                                   bool aSorted, JSContext* aCx,
-                                  nsTArray<RefPtr<nsICookie>>& aResult) {
+                                  nsTArray<RefPtr<nsICookie153>>& aResult) {
   OriginAttributes attrs;
   if (!aOriginAttributes.isObject() || !attrs.Init(aCx, aOriginAttributes)) {
     return NS_ERROR_INVALID_ARG;
@@ -1449,7 +1793,7 @@ CookieService::GetCookiesFromHost(const nsACString& aHost,
 NS_IMETHODIMP
 CookieService::GetCookiesFromHostNative(const nsACString& aHost,
                                         OriginAttributes* aAttrs, bool aSorted,
-                                        nsTArray<RefPtr<nsICookie>>& aResult) {
+                                        nsTArray<RefPtr<nsICookie153>>& aResult) {
   // first, normalize the hostname, and fail if it contains illegal characters.
   nsAutoCString host(aHost);
   nsresult rv = NormalizeHost(host);
@@ -1487,7 +1831,7 @@ CookieService::GetCookiesFromHostNative(const nsACString& aHost,
 NS_IMETHODIMP
 CookieService::GetCookiesWithOriginAttributes(
     const nsAString& aPattern, const nsACString& aHost, const bool aSorted,
-    nsTArray<RefPtr<nsICookie>>& aResult) {
+    nsTArray<RefPtr<nsICookie153>>& aResult) {
   OriginAttributesPattern pattern;
   if (!pattern.Init(aPattern)) {
     return NS_ERROR_INVALID_ARG;
@@ -1506,7 +1850,7 @@ CookieService::GetCookiesWithOriginAttributes(
 
 nsresult CookieService::GetCookiesWithOriginAttributes(
     const OriginAttributesPattern& aPattern, const nsCString& aBaseDomain,
-    bool aSorted, nsTArray<RefPtr<nsICookie>>& aResult) {
+    bool aSorted, nsTArray<RefPtr<nsICookie153>>& aResult) {
   CookieStorage* storage = PickStorage(aPattern);
   storage->GetCookiesWithOriginAttributes(aPattern, aBaseDomain, aSorted,
                                           aResult);
@@ -1584,7 +1928,7 @@ namespace {
 
 class RemoveAllSinceRunnable : public Runnable {
  public:
-  using CookieArray = nsTArray<RefPtr<nsICookie>>;
+  using CookieArray = nsTArray<RefPtr<nsICookie153>>;
   RemoveAllSinceRunnable(Promise* aPromise, CookieService* aSelf,
                          CookieArray&& aCookieArray, int64_t aSinceWhen)
       : Runnable("RemoveAllSinceRunnable"),
@@ -1646,7 +1990,7 @@ CookieService::RemoveAllSince(int64_t aSinceWhen, JSContext* aCx,
 
   mPersistentStorage->EnsureInitialized();
 
-  nsTArray<RefPtr<nsICookie>> cookieList;
+  nsTArray<RefPtr<nsICookie153>> cookieList;
 
   // We delete only non-private cookies.
   mPersistentStorage->GetAll(cookieList);
@@ -1663,12 +2007,12 @@ namespace {
 
 class CompareCookiesCreationTime {
  public:
-  static bool Equals(const nsICookie* aCookie1, const nsICookie* aCookie2) {
+  static bool Equals(const nsICookie153* aCookie1, const nsICookie153* aCookie2) {
     return static_cast<const Cookie*>(aCookie1)->CreationTimeInUSec() ==
            static_cast<const Cookie*>(aCookie2)->CreationTimeInUSec();
   }
 
-  static bool LessThan(const nsICookie* aCookie1, const nsICookie* aCookie2) {
+  static bool LessThan(const nsICookie153* aCookie1, const nsICookie153* aCookie2) {
     return static_cast<const Cookie*>(aCookie1)->CreationTimeInUSec() <
            static_cast<const Cookie*>(aCookie2)->CreationTimeInUSec();
   }
@@ -1678,7 +2022,7 @@ class CompareCookiesCreationTime {
 
 NS_IMETHODIMP
 CookieService::GetCookiesSince(int64_t aSinceWhen,
-                               nsTArray<RefPtr<nsICookie>>& aResult) {
+                               nsTArray<RefPtr<nsICookie153>>& aResult) {
   if (!IsInitialized()) {
     return NS_OK;
   }
@@ -1686,10 +2030,10 @@ CookieService::GetCookiesSince(int64_t aSinceWhen,
   mPersistentStorage->EnsureInitialized();
 
   // We expose only non-private cookies.
-  nsTArray<RefPtr<nsICookie>> cookieList;
+  nsTArray<RefPtr<nsICookie153>> cookieList;
   mPersistentStorage->GetAll(cookieList);
 
-  for (RefPtr<nsICookie>& cookie : cookieList) {
+  for (RefPtr<nsICookie153>& cookie : cookieList) {
     if (static_cast<Cookie*>(cookie.get())->CreationTimeInUSec() >=
         aSinceWhen) {
       aResult.AppendElement(cookie);

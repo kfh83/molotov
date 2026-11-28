@@ -257,7 +257,7 @@ nsresult HttpConnectionUDP::Init(nsHttpConnectionInfo* info,
 }
 
 nsresult HttpConnectionUDP::InitWithSocket(nsHttpConnectionInfo* info,
-                                           nsIUDPSocket* aSocket,
+                                           nsIUDPSocket153* aSocket,
                                            NetAddr aPeerAddr,
                                            nsIInterfaceRequestor* callbacks,
                                            uint32_t caps) {
@@ -274,7 +274,7 @@ nsresult HttpConnectionUDP::InitWithSocket(nsHttpConnectionInfo* info,
   return InitCommon(aSocket, aPeerAddr, callbacks, caps, true);
 }
 
-nsresult HttpConnectionUDP::InitCommon(nsIUDPSocket* aSocket,
+nsresult HttpConnectionUDP::InitCommon(nsIUDPSocket153* aSocket,
                                        const NetAddr& aPeerAddr,
                                        nsIInterfaceRequestor* callbacks,
                                        uint32_t caps, bool isInTunnel) {
@@ -320,25 +320,25 @@ nsresult HttpConnectionUDP::InitCommon(nsIUDPSocket* aSocket,
 
   uint32_t providerFlags = 0;
   if (caps & NS_HTTP_LOAD_ANONYMOUS) {
-    providerFlags |= nsISocketProvider::ANONYMOUS_CONNECT;
+    providerFlags |= nsISocketProvider153::ANONYMOUS_CONNECT;
   }
   mSocket->SetOriginAttributes(mConnInfo->GetOriginAttributes());
   if (mConnInfo->GetPrivate()) {
-    providerFlags |= nsISocketProvider::NO_PERMANENT_STORAGE;
+    providerFlags |= nsISocketProvider153::NO_PERMANENT_STORAGE;
   }
   if (((caps & NS_HTTP_BE_CONSERVATIVE) || mConnInfo->GetBeConservative()) &&
       gHttpHandler->ConnMgr()->BeConservativeIfProxied(
           mConnInfo->ProxyInfo())) {
-    providerFlags |= nsISocketProvider::BE_CONSERVATIVE;
+    providerFlags |= nsISocketProvider153::BE_CONSERVATIVE;
   }
   if ((caps & NS_HTTP_IS_RETRY) ||
       (mConnInfo->GetTlsFlags() &
-       nsIHttpChannelInternal::TLS_FLAG_CONFIGURE_AS_RETRY)) {
-    providerFlags |= nsISocketProvider::IS_RETRY;
+       nsIHttpChannelInternal153::TLS_FLAG_CONFIGURE_AS_RETRY)) {
+    providerFlags |= nsISocketProvider153::IS_RETRY;
   }
 
   if (mResolvedByTRR) {
-    providerFlags |= nsISocketProvider::USED_PRIVATE_DNS;
+    providerFlags |= nsISocketProvider153::USED_PRIVATE_DNS;
   }
 
   mPeerAddr = new nsNetAddr(&aPeerAddr);
@@ -669,7 +669,7 @@ void HttpConnectionUDP::Close(nsresult reason, bool aIsShutdown) {
     }
   }
 
-  nsCOMPtr<nsIUDPSocket> socket = std::move(mSocket);
+  nsCOMPtr<nsIUDPSocket153> socket = std::move(mSocket);
   if (socket) {
     socket->Close();
   }
@@ -878,7 +878,7 @@ void HttpConnectionUDP::ResetTransaction(nsHttpTransaction* aHttpTransaction) {
 bool HttpConnectionUDP::IsReused() { return mIsReused; }
 
 nsresult HttpConnectionUDP::TakeTransport(
-    nsISocketTransport** aTransport, nsIAsyncInputStream** aInputStream,
+    nsISocketTransport153** aTransport, nsIAsyncInputStream** aInputStream,
     nsIAsyncOutputStream** aOutputStream) {
   return NS_ERROR_FAILURE;
 }
@@ -1251,7 +1251,7 @@ nsresult HttpConnectionUDP::GetPeerAddr(NetAddr* addr) {
 
 bool HttpConnectionUDP::ResolvedByTRR() { return mResolvedByTRR; }
 
-nsIRequest::TRRMode HttpConnectionUDP::EffectiveTRRMode() {
+nsIRequest153::TRRMode HttpConnectionUDP::EffectiveTRRMode() {
   return mEffectiveTRRMode;
 }
 

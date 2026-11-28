@@ -4,7 +4,7 @@
 add_setup(function test_setup() {
   Services.prefs.setIntPref(
     "network.cookie.cookieBehavior",
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN
   );
   Services.prefs.setBoolPref(
     "network.cookieJarSettings.unblocked_for_testing",
@@ -68,8 +68,8 @@ function addChipsCookie(
     false, // http-only
     false, // in browser element
     { partitionKey: "(https,example.com)" },
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     true // isPartitioned
   );
   db.insertCookie(cookie);
@@ -152,8 +152,8 @@ add_task(async function test_purge_crash() {
     true, // isSession
     future,
     { partitionKey: "(https,example.com)" },
-    Ci.nsICookie.SAMESITE_UNSET, // SameSite
-    Ci.nsICookie.SCHEME_HTTPS,
+    Ci.nsICookie153.SAMESITE_UNSET, // SameSite
+    Ci.nsICookie153.SCHEME_HTTPS,
     true // partitioned
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");

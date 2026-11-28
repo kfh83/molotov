@@ -171,7 +171,7 @@ RefPtr<MediaMetadataBasePromise> MediaMetadata::FetchArtwork(
     return FetchArtwork(aMetadata, aDoc, aIndex + 1);
   }
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(channel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(channel)) {
     auto referrerInfo = MakeRefPtr<ReferrerInfo>(*aDoc);
     if (NS_FAILED(httpChannel->SetReferrerInfo(referrerInfo))) {
       return FetchArtwork(aMetadata, aDoc, aIndex + 1);

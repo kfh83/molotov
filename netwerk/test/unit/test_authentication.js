@@ -285,7 +285,7 @@ var listener = {
         // for each request we must use a unique channel ID.
         // See Bug 1820807
         var chan = request.QueryInterface(Ci.nsIIdentChannel);
-        Assert.notEqual(initialChannelId, chan.channelId);
+        Assert.notEqual(initialChannelId, chan.channelId153);
       }
 
       Assert.equal(request.responseStatus, this.expectedCode);
@@ -379,7 +379,9 @@ var ChannelCreationObserver = {
   QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
   observe(aSubject, aTopic) {
     if (aTopic == "http-on-opening-request") {
-      initialChannelId = aSubject.QueryInterface(Ci.nsIIdentChannel).channelId;
+      initialChannelId = aSubject.QueryInterface(
+        Ci.nsIIdentChannel
+      ).channelId153;
     }
   },
 };

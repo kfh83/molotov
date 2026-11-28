@@ -76,7 +76,7 @@ SessionHistoryInfo::SessionHistoryInfo(nsDocShellLoadState* aLoadState,
     MOZ_ASSERT_IF(mPostData, NS_InputStreamIsCloneable(mPostData));
   }
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(aChannel)) {
     mReferrerInfo = httpChannel->GetReferrerInfo();
   }
 
@@ -136,7 +136,7 @@ SessionHistoryInfo::SessionHistoryInfo(
 
   MaybeUpdateTitleFromURI();
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(aChannel)) {
     mReferrerInfo = httpChannel->GetReferrerInfo();
   }
 }

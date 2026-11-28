@@ -21,6 +21,7 @@ namespace net {
 
 class WebSocketChannelParent : public PWebSocketParent,
                                public nsIWebSocketListener,
+                               public nsIWebSocketListener153,
                                public nsIInterfaceRequestor {
   friend class PWebSocketParent;
 
@@ -28,7 +29,7 @@ class WebSocketChannelParent : public PWebSocketParent,
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIWEBSOCKETLISTENER
+  NS_DECL_NSIWEBSOCKETLISTENER153
   NS_DECL_NSIINTERFACEREQUESTOR
 
   WebSocketChannelParent(nsIAuthPromptProvider* aAuthProvider,
@@ -54,7 +55,7 @@ class WebSocketChannelParent : public PWebSocketParent,
   void ActorDestroy(ActorDestroyReason why) override;
 
   nsCOMPtr<nsIAuthPromptProvider> mAuthProvider;
-  nsCOMPtr<nsIWebSocketChannel> mChannel;
+  nsCOMPtr<nsIWebSocketChannel153> mChannel;
   nsCOMPtr<nsILoadContext> mLoadContext;
 
   uint32_t mSerial;

@@ -1343,16 +1343,16 @@ SettingGroupManager.registerGroups({
                 l10nId: "preferences-etp-custom-cookie-behavior-accept-all",
               },
               {
-                value: Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER.toString(),
+                value: Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER.toString(),
                 l10nId:
                   "preferences-etp-custom-cookie-behavior-block-cross-site-cookies",
                 hidden:
                   Services.prefs.getIntPref("network.cookie.cookieBehavior") !==
-                  Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+                  Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
               },
               {
                 value:
-                  Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN.toString(),
+                  Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN.toString(),
                 l10nId:
                   "preferences-etp-custom-cookie-behavior-isolate-cross-site-cookies",
               },

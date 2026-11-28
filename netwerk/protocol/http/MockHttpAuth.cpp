@@ -9,7 +9,7 @@
 
 namespace mozilla::net {
 
-NS_IMPL_ISUPPORTS(MockHttpAuth, nsIHttpAuthenticator)
+NS_IMPL_ISUPPORTS(MockHttpAuth, nsIHttpAuthenticator153, nsIHttpAuthenticator)
 
 NS_IMETHODIMP MockHttpAuth::ChallengeReceived(
     nsIHttpAuthenticableChannel* aChannel, const nsACString& aChallenge,
@@ -21,7 +21,7 @@ NS_IMETHODIMP MockHttpAuth::ChallengeReceived(
 
 NS_IMETHODIMP MockHttpAuth::GenerateCredentialsAsync(
     nsIHttpAuthenticableChannel* aChannel,
-    nsIHttpAuthenticatorCallback* aCallback, const nsACString& aChallenge,
+    nsIHttpAuthenticatorCallback153* aCallback, const nsACString& aChallenge,
     bool aProxyAuth, const nsAString& aDomain, const nsAString& aUser,
     const nsAString& aPassword, nsISupports* aSessionState,
     nsISupports* aContinuationState, nsICancelable** aCancel) {

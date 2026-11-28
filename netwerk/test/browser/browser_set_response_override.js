@@ -11,7 +11,7 @@ add_task(async function test_set_response_override() {
   let observer = {
     QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
     observe(aSubject, aTopic) {
-      aSubject = aSubject.QueryInterface(Ci.nsIHttpChannelInternal);
+      aSubject = aSubject.QueryInterface(Ci.nsIHttpChannelInternal153);
       if (
         aTopic == "http-on-before-connect" &&
         aSubject.URI.spec ==
@@ -91,7 +91,7 @@ add_task(async function test_set_response_override_redirects() {
   let observer = {
     QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
     observe(aSubject, aTopic) {
-      aSubject = aSubject.QueryInterface(Ci.nsIHttpChannelInternal);
+      aSubject = aSubject.QueryInterface(Ci.nsIHttpChannelInternal153);
       if (
         aTopic == "http-on-before-connect" &&
         aSubject.URI.spec ==
@@ -140,7 +140,7 @@ add_task(async function test_set_response_override_cors_preflight() {
   let observer = {
     QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
     observe(aSubject, aTopic) {
-      aSubject = aSubject.QueryInterface(Ci.nsIHttpChannelInternal);
+      aSubject = aSubject.QueryInterface(Ci.nsIHttpChannelInternal153);
       if (
         aTopic == "http-on-before-connect" &&
         aSubject.URI.spec == "https://example.org/cors"

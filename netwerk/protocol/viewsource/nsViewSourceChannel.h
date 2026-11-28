@@ -11,6 +11,7 @@
 #include "nsIChannelEventSink.h"
 #include "nsIFormPOSTActionChannel.h"
 #include "nsIHttpChannel.h"
+#include "mozilla/net/HttpChannel52.h"
 #include "nsIHttpChannelInternal.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIStreamListener.h"
@@ -20,31 +21,71 @@
 #include "nsString.h"
 
 class nsViewSourceChannel final : public nsIViewSourceChannel,
+                                  public nsIViewSourceChannel153,
                                   public nsIStreamListener,
+                                  public nsIStreamListener153,
                                   public nsIHttpChannel,
+                                  public nsIHttpChannel153,
                                   public nsIHttpChannelInternal,
+                                  public nsIHttpChannelInternal153,
                                   public nsICachingChannel,
+                                  public nsICachingChannel153,
                                   public nsIFormPOSTActionChannel,
                                   public nsIChildChannel,
+                                  public nsIChildChannel153,
                                   public nsIInterfaceRequestor,
-                                  public nsIChannelEventSink {
+                                  public nsIChannelEventSink,
+                                  public nsIChannelEventSink153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  // NS_DECL_NSICHANNEL_52_ADAPTER, through one of the two nsIChannel153 bases.
+  NS_IMETHOD GetSecurityInfo(nsISupports** aSecurityInfo) override {
+    return NS_ChannelGetSecurityInfo52(Channel153(), aSecurityInfo);
+  }
+  NS_IMETHOD GetLoadInfo(nsILoadInfo** aLoadInfo) override {
+    NS_ENSURE_ARG_POINTER(aLoadInfo);
+    nsCOMPtr<nsILoadInfo153> loadInfo;
+    nsresult rv = Channel153()->GetLoadInfo(getter_AddRefs(loadInfo));
+    *aLoadInfo = loadInfo.forget().take();
+    return rv;
+  }
+  NS_IMETHOD SetLoadInfo(nsILoadInfo* aLoadInfo) override {
+    return NS_ChannelSetLoadInfo52(Channel153(), aLoadInfo);
+  }
+  NS_IMETHOD Open2(nsIInputStream** aStream) override {
+    return Channel153()->Open(aStream);
+  }
+  NS_IMETHOD AsyncOpen(nsIStreamListener* aListener,
+                       nsISupports* aContext) override {
+    return NS_ChannelAsyncOpen52(Channel153(), aListener, aContext);
+  }
+  NS_IMETHOD AsyncOpen2(nsIStreamListener* aListener) override {
+    return NS_ChannelAsyncOpen52(Channel153(), aListener, nullptr);
+  }
+  nsIChannel153* Channel153() {
+    return static_cast<nsIViewSourceChannel153*>(this);
+  }
   NS_DECL_NSIIDENTCHANNEL
-  NS_DECL_NSIVIEWSOURCECHANNEL
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSIHTTPCHANNEL
-  NS_DECL_NSICHILDCHANNEL
+  NS_DECL_NSIVIEWSOURCECHANNEL153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSIHTTPCHANNEL153
+  NS_DECL_NSIHTTPCHANNEL_52_ADAPTER
+  NS_DECL_NSICHILDCHANNEL153
+  NS_DECL_NSICHILDCHANNEL_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK
-  NS_FORWARD_SAFE_NSICACHEINFOCHANNEL(mCacheInfoChannel)
-  NS_FORWARD_SAFE_NSICACHINGCHANNEL(mCachingChannel)
+  NS_FORWARD_SAFE_NSICACHEINFOCHANNEL153(mCacheInfoChannel)
+  NS_DECL_NSICACHEINFOCHANNEL_52_ADAPTER
+  NS_FORWARD_SAFE_NSICACHINGCHANNEL153(mCachingChannel)
+  NS_DECL_NSICACHINGCHANNEL_52_ADAPTER
   NS_FORWARD_SAFE_NSIUPLOADCHANNEL(mUploadChannel)
   NS_FORWARD_SAFE_NSIFORMPOSTACTIONCHANNEL(mPostChannel)
-  NS_FORWARD_SAFE_NSIHTTPCHANNELINTERNAL(mHttpChannelInternal)
+  NS_FORWARD_SAFE_NSIHTTPCHANNELINTERNAL153(mHttpChannelInternal)
+  NS_DECL_NSIHTTPCHANNELINTERNAL_52_ADAPTER
 
   // nsViewSourceChannel methods:
   nsViewSourceChannel() = default;
@@ -71,20 +112,23 @@ class nsViewSourceChannel final : public nsIViewSourceChannel,
   // Clones aURI and prefixes it with "view-source:" schema,
   nsresult BuildViewSourceURI(nsIURI* aURI, nsIURI** aResult);
 
-  // Called to update the forwarding channel members after the `mChannel` field
-  // has been changed to reflect the new inner channel.
+  // Called to update the forwarding channel members after the `mInnerChannel`
+  // field has been changed to reflect the new inner channel.
   void UpdateChannelInterfaces();
 
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
-  nsCOMPtr<nsIChannel> mChannel;
-  nsCOMPtr<nsIHttpChannel> mHttpChannel;
-  nsCOMPtr<nsIHttpChannelInternal> mHttpChannelInternal;
-  nsCOMPtr<nsICachingChannel> mCachingChannel;
-  nsCOMPtr<nsICacheInfoChannel> mCacheInfoChannel;
+  // The inner channel as created or reported by OnStartRequest; mChannel is
+  // its 153 view, which the forwarding methods use.
+  nsCOMPtr<nsIChannel> mInnerChannel;
+  nsCOMPtr<nsIChannel153> mChannel;
+  nsCOMPtr<nsIHttpChannel153> mHttpChannel;
+  nsCOMPtr<nsIHttpChannelInternal153> mHttpChannelInternal;
+  nsCOMPtr<nsICachingChannel153> mCachingChannel;
+  nsCOMPtr<nsICacheInfoChannel153> mCacheInfoChannel;
   nsCOMPtr<nsIUploadChannel> mUploadChannel;
   nsCOMPtr<nsIFormPOSTActionChannel> mPostChannel;
-  nsCOMPtr<nsIChildChannel> mChildChannel;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIChildChannel153> mChildChannel;
+  nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsIURI> mOriginalURI;
   nsCOMPtr<nsIURI> mBaseURI;
   nsCString mContentType;

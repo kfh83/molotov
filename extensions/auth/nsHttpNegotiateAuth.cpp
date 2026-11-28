@@ -139,8 +139,8 @@ static void GetServerCertDER(nsIHttpAuthenticableChannel* authChannel,
 }
 #endif
 
-already_AddRefed<nsIHttpAuthenticator> nsHttpNegotiateAuth::GetOrCreate() {
-  nsCOMPtr<nsIHttpAuthenticator> authenticator;
+already_AddRefed<nsIHttpAuthenticator153> nsHttpNegotiateAuth::GetOrCreate() {
+  nsCOMPtr<nsIHttpAuthenticator153> authenticator;
   if (gSingleton) {
     authenticator = gSingleton;
   } else {
@@ -163,7 +163,8 @@ nsHttpNegotiateAuth::GetAuthFlags(uint32_t* flags) {
   // to complete a sequence of transactions with the server over the same
   // connection.
   //
-  *flags = CONNECTION_BASED | IDENTITY_IGNORED;
+  *flags = nsIHttpAuthenticator153::CONNECTION_BASED |
+           nsIHttpAuthenticator153::IDENTITY_IGNORED;
   return NS_OK;
 }
 
@@ -183,12 +184,12 @@ nsHttpNegotiateAuth::ChallengeReceived(nsIHttpAuthenticableChannel* authChannel,
                                        bool* identityInvalid) {
   *identityInvalid = false;
   if (*continuationState) {
-    nsCOMPtr<nsIAuthModule> existing = do_QueryInterface(*continuationState);
+    nsCOMPtr<nsIAuthModule153> existing = do_QueryInterface(*continuationState);
     return existing ? NS_OK : NS_ERROR_UNEXPECTED;
   }
 
   nsresult rv;
-  nsCOMPtr<nsIAuthModule> module;
+  nsCOMPtr<nsIAuthModule153> module;
 
   nsCOMPtr<nsIURI> uri;
   rv = authChannel->GetURI(getter_AddRefs(uri));
@@ -251,7 +252,7 @@ nsHttpNegotiateAuth::ChallengeReceived(nsIHttpAuthenticableChannel* authChannel,
     authType = "negotiate-gss";
   }
 
-  MOZ_ALWAYS_TRUE(module = nsIAuthModule::CreateInstance(authType));
+  MOZ_ALWAYS_TRUE(module = nsIAuthModule153::CreateInstance(authType));
 
   rv = module->Init(service, req_flags, u""_ns, u""_ns, u""_ns);
 
@@ -263,7 +264,8 @@ nsHttpNegotiateAuth::ChallengeReceived(nsIHttpAuthenticableChannel* authChannel,
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsHttpNegotiateAuth, nsIHttpAuthenticator)
+NS_IMPL_ISUPPORTS(nsHttpNegotiateAuth, nsIHttpAuthenticator153,
+                  nsIHttpAuthenticator)
 
 // Shared by GenerateCredentials and the background runnable used by
 // GenerateCredentialsAsync. aCertDER is the DER encoded server certificate
@@ -292,7 +294,7 @@ class GetNextTokenCompleteEvent final : public nsIRunnable,
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  explicit GetNextTokenCompleteEvent(nsIHttpAuthenticatorCallback* aCallback)
+  explicit GetNextTokenCompleteEvent(nsIHttpAuthenticatorCallback153* aCallback)
       : mCallback(aCallback) {}
 
   nsresult DispatchSuccess(const nsACString& aCreds, uint32_t aFlags,
@@ -325,7 +327,7 @@ class GetNextTokenCompleteEvent final : public nsIRunnable,
     MOZ_ASSERT(NS_IsMainThread());
 
     if (!mCancelled) {
-      nsCOMPtr<nsIHttpAuthenticatorCallback> callback;
+      nsCOMPtr<nsIHttpAuthenticatorCallback153> callback;
       callback.swap(mCallback);
       callback->OnCredsGenerated(mCreds, mFlags, mResult, mSessionState,
                                  mContinuationState);
@@ -338,7 +340,7 @@ class GetNextTokenCompleteEvent final : public nsIRunnable,
     MOZ_ASSERT(NS_IsMainThread());
 
     mCancelled = true;
-    nsCOMPtr<nsIHttpAuthenticatorCallback> callback = std::move(mCallback);
+    nsCOMPtr<nsIHttpAuthenticatorCallback153> callback = std::move(mCallback);
     if (callback) {
       callback->OnCredsGenerated(mCreds, mFlags, aReason, nullptr, nullptr);
     }
@@ -348,7 +350,7 @@ class GetNextTokenCompleteEvent final : public nsIRunnable,
  private:
   virtual ~GetNextTokenCompleteEvent() = default;
 
-  nsCOMPtr<nsIHttpAuthenticatorCallback> mCallback;
+  nsCOMPtr<nsIHttpAuthenticatorCallback153> mCallback;
   nsCString mCreds;
   uint32_t mFlags = 0;
   nsresult mResult = NS_OK;
@@ -463,7 +465,7 @@ class GetNextTokenRunnable final : public mozilla::Runnable {
 NS_IMETHODIMP
 nsHttpNegotiateAuth::GenerateCredentialsAsync(
     nsIHttpAuthenticableChannel* authChannel,
-    nsIHttpAuthenticatorCallback* aCallback, const nsACString& challenge,
+    nsIHttpAuthenticatorCallback153* aCallback, const nsACString& challenge,
     bool isProxyAuth, const nsAString& domain, const nsAString& username,
     const nsAString& password, nsISupports* sessionState,
     nsISupports* continuationState, nsICancelable** aCancelable) {
@@ -531,7 +533,7 @@ static nsresult GenerateCredentialsInternal(
     nsISupports** continuationState, const nsTArray<uint8_t>& aCertDER,
     uint32_t* flags, nsACString& creds) {
   // ChallengeReceived must have been called previously.
-  nsCOMPtr<nsIAuthModule> module = do_QueryInterface(*continuationState);
+  nsCOMPtr<nsIAuthModule153> module = do_QueryInterface(*continuationState);
   NS_ENSURE_TRUE(module, NS_ERROR_NOT_INITIALIZED);
 
   *flags = nsIHttpAuthenticator::USING_INTERNAL_IDENTITY;

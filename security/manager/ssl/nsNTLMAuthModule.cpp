@@ -865,7 +865,7 @@ static nsresult GenerateType3Msg(const nsString& domain,
 
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsNTLMAuthModule, nsIAuthModule)
+NS_IMPL_ISUPPORTS(nsNTLMAuthModule, nsIAuthModule153, nsIAuthModule)
 
 nsNTLMAuthModule::~nsNTLMAuthModule() { ZapString(mPassword); }
 
@@ -891,8 +891,8 @@ nsNTLMAuthModule::Init(const nsACString& serviceName, uint32_t serviceFlags,
   if (!sTelemetrySent) {
     mozilla::glean::security::ntlm_module_used.AccumulateSingleSample(
         serviceFlags & nsIAuthModule::REQ_PROXY_AUTH
-            ? NTLM_MODULE_GENERIC_PROXY
-            : NTLM_MODULE_GENERIC_DIRECT);
+            ? nsIAuthModule153::NTLM_MODULE_GENERIC_PROXY
+            : nsIAuthModule153::NTLM_MODULE_GENERIC_DIRECT);
     sTelemetrySent = true;
   }
 

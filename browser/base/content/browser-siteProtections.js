@@ -749,8 +749,8 @@ let ThirdPartyCookies =
         // These values match the ones exposed under the Content Blocking section
         // of the Preferences UI.
         Ci.nsICookieService.BEHAVIOR_REJECT_FOREIGN, // Block all third-party cookies
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER, // Block third-party cookies from trackers
-        Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN, // Partition all third-party cookies
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER, // Block third-party cookies from trackers
+        Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN, // Partition all third-party cookies
         Ci.nsICookieService.BEHAVIOR_REJECT, // Block all cookies
       ];
 
@@ -788,8 +788,8 @@ let ThirdPartyCookies =
 
       if (
         [
-          Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-          Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+          Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+          Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
           Ci.nsICookieService.BEHAVIOR_ACCEPT,
         ].includes(this.behaviorPref)
       ) {
@@ -827,8 +827,8 @@ let ThirdPartyCookies =
           case Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN:
             l10nId = "content-blocking-cookies-blocking-unvisited-label";
             break;
-          case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
-          case Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN:
+          case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
+          case Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN:
             l10nId = "content-blocking-cookies-blocking-trackers-label";
             break;
           default:
@@ -964,8 +964,8 @@ let ThirdPartyCookies =
             this.subViewHeading.nextSibling.hidden = true;
           }
           break;
-        case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
-        case Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN:
+        case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
+        case Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN:
           l10nId = siteException
             ? "protections-not-blocking-cross-site-tracking-cookies"
             : "protections-blocking-cookies-trackers";
@@ -1207,8 +1207,8 @@ let SocialTracking =
         this.updateCategoryItem.bind(this),
         val =>
           [
-            Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-            Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+            Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+            Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
           ].includes(val)
       );
     }

@@ -22,10 +22,11 @@
  * NOTE: at time of writing, this requires patches to be added to the stock
  * Samba winbindd and ntlm_auth!
  */
-class nsAuthSambaNTLM final : public nsIAuthModule {
+class nsAuthSambaNTLM final : public nsIAuthModule153, public nsIAuthModule {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIAUTHMODULE
+  NS_DECL_NSIAUTHMODULE153
+  NS_DECL_NSIAUTHMODULE_52_ADAPTER
 
   nsAuthSambaNTLM();
 

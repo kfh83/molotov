@@ -35,7 +35,7 @@ function commonDialogOnLoad() {
   let dialog = document.getElementById("commonDialog");
 
   let needIconifiedHeader =
-    args.modalType == Ci.nsIPrompt.MODAL_TYPE_CONTENT ||
+    args.modalType == Ci.nsIPrompt153.MODAL_TYPE_CONTENT ||
     ["promptUserAndPass", "promptPassword"].includes(args.promptType) ||
     args.headerIconCSSValue;
   let root = document.documentElement;

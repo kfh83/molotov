@@ -28,7 +28,7 @@
 #include "nsITimer.h"
 #include "nsITlsHandshakeListener.h"
 
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsITLSSocketControl;
 
 namespace mozilla {
@@ -77,7 +77,8 @@ class nsHttpConnection final : public HttpConnectionBase,
   //                single transaction before it should no longer be kept
   //                alive.  a value of 0xffff indicates no limit.
   [[nodiscard]] virtual nsresult Init(nsHttpConnectionInfo* info,
-                                      uint16_t maxHangTime, nsISocketTransport*,
+                                      uint16_t maxHangTime,
+                                      nsISocketTransport153*,
                                       nsIAsyncInputStream*,
                                       nsIAsyncOutputStream*,
                                       bool connectedTransport, nsresult status,
@@ -193,13 +194,13 @@ class nsHttpConnection final : public HttpConnectionBase,
 
   int64_t BytesWritten() override { return mTotalBytesWritten; }
 
-  nsISocketTransport* Transport() override { return mSocketTransport; }
+  nsISocketTransport153* Transport() override { return mSocketTransport; }
 
   nsresult GetSelfAddr(NetAddr* addr) override;
   nsresult GetPeerAddr(NetAddr* addr) override;
   bool ResolvedByTRR() override;
   bool GetEchConfigUsed() override;
-  nsIRequest::TRRMode EffectiveTRRMode() override;
+  nsIRequest153::TRRMode EffectiveTRRMode() override;
   TRRSkippedReason TRRSkipReason() override;
   bool IsForWebSocket() { return mForWebSocket; }
 
@@ -386,7 +387,7 @@ class nsHttpConnection final : public HttpConnectionBase,
 
   nsresult mErrorBeforeConnect = NS_OK;
 
-  nsCOMPtr<nsISocketTransport> mSocketTransport;
+  nsCOMPtr<nsISocketTransport153> mSocketTransport;
 
   // This flag indicates if the connection is used for WebSocket.
   // - When true and mInSpdyTunnel is also true: WebSocket over HTTP/2.

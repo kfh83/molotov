@@ -502,7 +502,7 @@ export var SiteDataManager = {
 
   _removeCookies(site) {
     for (let cookie of site.cookies) {
-      Services.cookies.remove(
+      Services.cookies.remove153(
         cookie.host,
         cookie.name,
         cookie.path,

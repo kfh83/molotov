@@ -185,7 +185,7 @@ class nsAHttpTransaction : public nsSupportsWeakReference {
   virtual void ReuseConnectionOnRestartOK(bool) {}
   virtual void SetIsHttp2Websocket(bool) {}
   virtual bool IsHttp2Websocket() { return false; }
-  virtual void SetTRRInfo(nsIRequest::TRRMode aMode,
+  virtual void SetTRRInfo(nsIRequest153::TRRMode aMode,
                           TRRSkippedReason aSkipReason) {};
   virtual bool AllowedToConnectToIpAddressSpace(
       nsILoadInfo::IPAddressSpace aTargetIpAddressSpace) {

@@ -28,11 +28,11 @@ var innerId = window.windowGlobalChild.innerWindowId;
 ok(innerId, "We have a valid innerWindowID: " + innerId);
 
 var service = Cc["@mozilla.org/websocketevent/service;1"]
-                .getService(Ci.nsIWebSocketEventService);
-ok(!!service, "We have the nsIWebSocketEventService");
+                .getService(Ci.nsIWebSocketEventService153);
+ok(!!service, "We have the nsIWebSocketEventService153");
 
 var listener = {
-  QueryInterface: ChromeUtils.generateQI(["nsIWebSocketEventListener"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIWebSocketEventListener153"]),
 
   webSocketCreated(aWebSocketSerialID, aURI, aProtocols) {
     info("WebSocketCreated");
@@ -121,11 +121,11 @@ var listener = {
   }
 };
 
-service.addListener(innerId, listener);
+service.addListener153(innerId, listener);
 ok(true, "Listener added");
 
 function checkListener() {
-  service.removeListener(innerId, listener);
+  service.removeListener153(innerId, listener);
 
   ok(frameReceivedCounter, "We received some frames!");
   ok(frameSentCounter, "We sent some frames!");

@@ -1043,7 +1043,9 @@ nsresult CheckCSPFrameAncestorPolicy(nsIChannel* aChannel,
   nsAutoCString referrerSpec;
   if (httpChannel) {
     aChannel->GetURI(getter_AddRefs(selfURI));
-    nsCOMPtr<nsIReferrerInfo> referrerInfo = httpChannel->GetReferrerInfo();
+    nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+        do_QueryInterface(httpChannel);
+    nsCOMPtr<nsIReferrerInfo> referrerInfo = httpChannel153->GetReferrerInfo();
     if (referrerInfo) {
       referrerInfo->GetComputedReferrerSpec(referrerSpec);
     }

@@ -473,7 +473,7 @@ HttpTransactionChild::OnStartRequest(nsIRequest* aRequest) {
   Maybe<nsHttpResponseHead> proxyConnectResponseHead =
       connectHead ? Some(connectHead->Head()) : Nothing();
 
-  nsIRequest::TRRMode mode = nsIRequest::TRR_DEFAULT_MODE;
+  nsIRequest153::TRRMode mode = nsIRequest153::TRR_DEFAULT_MODE;
   TRRSkippedReason reason = nsITRRSkipReason::TRR_UNSET;
   {
     NetAddr selfAddr;
@@ -605,13 +605,13 @@ HttpTransactionChild::OnTransportStatus(nsITransport* aTransport,
     NetAddr peerAddr;
     bool isTrr = false;
     bool echConfigUsed = false;
-    nsIRequest::TRRMode mode = nsIRequest::TRR_DEFAULT_MODE;
+    nsIRequest153::TRRMode mode = nsIRequest153::TRR_DEFAULT_MODE;
     TRRSkippedReason reason = nsITRRSkipReason::TRR_UNSET;
     if (mTransaction) {
       mTransaction->GetNetworkAddresses(selfAddr, peerAddr, isTrr, mode, reason,
                                         echConfigUsed);
     } else {
-      nsCOMPtr<nsISocketTransport> socketTransport =
+      nsCOMPtr<nsISocketTransport153> socketTransport =
           do_QueryInterface(aTransport);
       if (socketTransport) {
         socketTransport->GetSelfAddr(&selfAddr);

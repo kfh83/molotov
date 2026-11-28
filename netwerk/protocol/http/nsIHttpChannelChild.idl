@@ -7,10 +7,17 @@
 %{ C++
 namespace mozilla {
 class OriginAttributes;
+template <class T> class Maybe;
+namespace net {
+class CorsPreflightArgs;
+} // net namespace
+// 52's IPDL union; 153 sends a Maybe.
+using OptionalCorsPreflightArgs = Maybe<net::CorsPreflightArgs>;
 } // mozilla namespace
 %}
 
 [ptr] native RequestHeaderTuples(mozilla::net::RequestHeaderTuples);
+[ref] native OptionalCorsPreflightArgsRef(mozilla::OptionalCorsPreflightArgs);
 [ref] native MaybeCorsPreflightArgsRef(mozilla::Maybe<mozilla::net::CorsPreflightArgs>);
 [ref] native const_OriginAttributes(const mozilla::OriginAttributes);
 
@@ -19,6 +26,32 @@ interface nsIURI;
 
 [uuid(d02b96ed-2789-4f42-a25c-7abe63de7c18)]
 interface nsIHttpChannelChild : nsISupports
+{
+  void addCookiesToRequest();
+
+  // Mark this channel as requiring an interception; this will propagate
+  // to the corresponding parent channel when a redirect occurs.
+  void forceIntercepted(in boolean postRedirectChannelShouldIntercept,
+                        in boolean postRedirectChannelShouldUpgrade);
+
+  // Headers that the channel client has set via SetRequestHeader.
+  readonly attribute RequestHeaderTuples clientSetRequestHeaders;
+
+  // Headers that the channel client has set via SetRequestHeader.
+  [notxpcom, nostdcall]
+  void GetClientSetCorsPreflightParameters(in OptionalCorsPreflightArgsRef args);
+
+  // This method is called by nsCORSListenerProxy if we need to remove
+  // an entry from the CORS preflight cache in the parent process.
+  void removeCorsPreflightCacheEntry(in nsIURI aURI, in nsIPrincipal aRequestingPrincipal);
+};
+
+/**
+ * nsIHttpChannelChild as later versions declare it, without forceIntercepted
+ * and removing preflight entries per origin attributes.
+ */
+[uuid(a54168a0-d306-4d28-ab6f-83e842bf5f94)]
+interface nsIHttpChannelChild153 : nsISupports
 {
   [must_use] void addCookiesToRequest();
 

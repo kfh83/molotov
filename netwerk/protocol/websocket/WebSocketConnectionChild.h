@@ -8,6 +8,7 @@
 #include "mozilla/net/PWebSocketConnectionChild.h"
 #include "mozilla/net/WebSocketConnectionListener.h"
 #include "nsIHttpChannelInternal.h"
+#include "mozilla/net/HttpChannel52.h"
 
 namespace mozilla {
 namespace net {
@@ -21,10 +22,12 @@ class WebSocketConnection;
 
 class WebSocketConnectionChild final : public PWebSocketConnectionChild,
                                        public nsIHttpUpgradeListener,
+                                       public nsIHttpUpgradeListener153,
                                        public WebSocketConnectionListener {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIHTTPUPGRADELISTENER
+  NS_DECL_NSIHTTPUPGRADELISTENER153
+  NS_DECL_NSIHTTPUPGRADELISTENER_52_ADAPTER
 
   WebSocketConnectionChild();
   void Init(uint32_t aListenerId);

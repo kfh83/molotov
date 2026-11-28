@@ -39,7 +39,7 @@ static NS_DEFINE_CID(kPrefServiceCID, NS_PREFSERVICE_CID);
 static const char kCookiesPermissions[] = "network.cookie.cookieBehavior";
 static const char kCookiesMaxPerHost[] = "network.cookie.maxPerHost";
 
-void SetACookieInternal(nsICookieService* aCookieService, const char* aSpec,
+void SetACookieInternal(nsICookieService153* aCookieService, const char* aSpec,
                         const nsTArray<const char*>& aCookieStrings,
                         bool aAllowed) {
   nsCOMPtr<nsIURI> uri;
@@ -78,27 +78,27 @@ void SetACookieInternal(nsICookieService* aCookieService, const char* aSpec,
   }
 }
 
-void SetACookieJarBlocked(nsICookieService* aCookieService, const char* aSpec,
+void SetACookieJarBlocked(nsICookieService153* aCookieService, const char* aSpec,
                           const char* aCookieString) {
   nsTArray<const char*> cookieStrings;
   cookieStrings.AppendElement(aCookieString);
   SetACookieInternal(aCookieService, aSpec, cookieStrings, false);
 }
 
-void SetACookie(nsICookieService* aCookieService, const char* aSpec,
+void SetACookie(nsICookieService153* aCookieService, const char* aSpec,
                 const char* aCookieString) {
   nsTArray<const char*> cookieStrings;
   cookieStrings.AppendElement(aCookieString);
   SetACookieInternal(aCookieService, aSpec, cookieStrings, true);
 }
 
-void SetACookie(nsICookieService* aCookieService, const char* aSpec,
+void SetACookie(nsICookieService153* aCookieService, const char* aSpec,
                 const nsTArray<const char*>& aCookieStrings) {
   SetACookieInternal(aCookieService, aSpec, aCookieStrings, true);
 }
 
 // The cookie string is returned via aCookie.
-void GetACookie(nsICookieService* aCookieService, const char* aSpec,
+void GetACookie(nsICookieService153* aCookieService, const char* aSpec,
                 nsACString& aCookie) {
   nsCOMPtr<nsIURI> uri;
   NS_NewURI(getter_AddRefs(uri), aSpec);
@@ -115,7 +115,7 @@ void GetACookie(nsICookieService* aCookieService, const char* aSpec,
 }
 
 // The cookie string is returned via aCookie.
-void GetACookieNoHttp(nsICookieService* aCookieService, const char* aSpec,
+void GetACookieNoHttp(nsICookieService153* aCookieService, const char* aSpec,
                       nsACString& aCookie) {
   nsCOMPtr<nsIURI> uri;
   NS_NewURI(getter_AddRefs(uri), aSpec);
@@ -204,7 +204,7 @@ TEST(TestCookie, TestCookieMain)
 {
   nsresult rv0;
 
-  nsCOMPtr<nsICookieService> cookieService =
+  nsCOMPtr<nsICookieService153> cookieService =
       do_GetService(kCookieServiceCID, &rv0);
   ASSERT_NS_SUCCEEDED(rv0);
 
@@ -768,11 +768,11 @@ TEST(TestCookie, TestCookieMain)
   EXPECT_TRUE(CheckResult(cookie.get(), MUST_CONTAIN, "test=non-security2"));
 
   // *** nsICookieManager interface tests
-  nsCOMPtr<nsICookieManager> cookieMgr =
+  nsCOMPtr<nsICookieManager153> cookieMgr =
       do_GetService(NS_COOKIEMANAGER_CONTRACTID, &rv0);
   ASSERT_NS_SUCCEEDED(rv0);
 
-  const nsCOMPtr<nsICookieManager>& cookieMgr2 = cookieMgr;
+  const nsCOMPtr<nsICookieManager153>& cookieMgr2 = cookieMgr;
   ASSERT_TRUE(cookieMgr2);
 
   nsCOMPtr<nsIURI> uri;
@@ -796,8 +796,8 @@ TEST(TestCookie, TestCookieMain)
                                                  true,       // is session
                                                  INT64_MAX,  // expiry time
                                                  &attrs,     // originAttributes
-                                                 nsICookie::SAMESITE_LAX,
-                                                 nsICookie::SCHEME_HTTP,
+                                                 nsICookie153::SAMESITE_LAX,
+                                                 nsICookie153::SCHEME_HTTP,
                                                  false,    // is partitioned
                                                  true,     // from http
                                                  nullptr,  // operation ID
@@ -816,7 +816,7 @@ TEST(TestCookie, TestCookieMain)
                             true,                                // is session
                             PR_Now() / PR_USEC_PER_MSEC + 2000,  // expiry time
                             &attrs,  // originAttributes
-                            nsICookie::SAMESITE_LAX, nsICookie::SCHEME_HTTP,
+                            nsICookie153::SAMESITE_LAX, nsICookie153::SCHEME_HTTP,
                             false,    // is partitioned
                             true,     // from http
                             nullptr,  // operation ID
@@ -834,8 +834,8 @@ TEST(TestCookie, TestCookieMain)
                                                  true,       // is session
                                                  INT64_MAX,  // expiry time
                                                  &attrs,     // originAttributes
-                                                 nsICookie::SAMESITE_LAX,
-                                                 nsICookie::SCHEME_HTTP,
+                                                 nsICookie153::SAMESITE_LAX,
+                                                 nsICookie153::SCHEME_HTTP,
                                                  false,    // is partitioned
                                                  true,     // from http
                                                  nullptr,  // operation ID
@@ -844,9 +844,9 @@ TEST(TestCookie, TestCookieMain)
   EXPECT_EQ(CookieValidation::Cast(cv)->Result(), nsICookieValidation::eOK);
 
   // confirm using enumerator
-  nsTArray<RefPtr<nsICookie>> cookies;
+  nsTArray<RefPtr<nsICookie153>> cookies;
   EXPECT_NS_SUCCEEDED(cookieMgr->GetCookies(cookies));
-  nsCOMPtr<nsICookie> expiredCookie, newDomainCookie;
+  nsCOMPtr<nsICookie153> expiredCookie, newDomainCookie;
   for (const auto& cookie : cookies) {
     nsAutoCString name;
     cookie->GetName(name);
@@ -982,19 +982,19 @@ TEST(TestCookie, TestCookieMain)
     int32_t sameSiteAttr;
     cookie->GetSameSite(&sameSiteAttr);
     if (name.EqualsLiteral("unset")) {
-      EXPECT_TRUE(sameSiteAttr == nsICookie::SAMESITE_UNSET);
+      EXPECT_TRUE(sameSiteAttr == nsICookie153::SAMESITE_UNSET);
     } else if (name.EqualsLiteral("unspecified")) {
-      EXPECT_TRUE(sameSiteAttr == nsICookie::SAMESITE_UNSET);
+      EXPECT_TRUE(sameSiteAttr == nsICookie153::SAMESITE_UNSET);
     } else if (name.EqualsLiteral("empty")) {
-      EXPECT_TRUE(sameSiteAttr == nsICookie::SAMESITE_UNSET);
+      EXPECT_TRUE(sameSiteAttr == nsICookie153::SAMESITE_UNSET);
     } else if (name.EqualsLiteral("bogus")) {
-      EXPECT_TRUE(sameSiteAttr == nsICookie::SAMESITE_UNSET);
+      EXPECT_TRUE(sameSiteAttr == nsICookie153::SAMESITE_UNSET);
     } else if (name.EqualsLiteral("none")) {
-      EXPECT_TRUE(sameSiteAttr == nsICookie::SAMESITE_NONE);
+      EXPECT_TRUE(sameSiteAttr == nsICookie153::SAMESITE_NONE);
     } else if (name.EqualsLiteral("strict")) {
-      EXPECT_TRUE(sameSiteAttr == nsICookie::SAMESITE_STRICT);
+      EXPECT_TRUE(sameSiteAttr == nsICookie153::SAMESITE_STRICT);
     } else if (name.EqualsLiteral("lax")) {
-      EXPECT_TRUE(sameSiteAttr == nsICookie::SAMESITE_LAX);
+      EXPECT_TRUE(sameSiteAttr == nsICookie153::SAMESITE_LAX);
     }
   }
 
@@ -1044,7 +1044,7 @@ TEST(TestCookie, InvalidCharsInNameAndValue)
 {
   nsresult rv;
 
-  nsCOMPtr<nsICookieManager> cookieMgr =
+  nsCOMPtr<nsICookieManager153> cookieMgr =
       do_GetService(NS_COOKIEMANAGER_CONTRACTID, &rv);
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -1060,7 +1060,7 @@ TEST(TestCookie, InvalidCharsInNameAndValue)
     EXPECT_EQ(                                                                 \
         cookieMgr->AddNative(uri, "cookiemgr.test"_ns, "/foo"_ns, name, value, \
                              false, false, true, INT64_MAX, &attrs,            \
-                             nsICookie::SAMESITE_LAX, nsICookie::SCHEME_HTTP,  \
+                             nsICookie153::SAMESITE_LAX, nsICookie153::SCHEME_HTTP,  \
                              false, true, nullptr, getter_AddRefs(cv)),        \
         NS_ERROR_ILLEGAL_VALUE);                                               \
     EXPECT_TRUE(!!cv);                                                         \
@@ -1087,7 +1087,7 @@ TEST(TestCookie, OnionSite)
   nsresult rv;
   nsCString cookie;
 
-  nsCOMPtr<nsICookieService> cookieService =
+  nsCOMPtr<nsICookieService153> cookieService =
       do_GetService(kCookieServiceCID, &rv);
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -1115,7 +1115,7 @@ TEST(TestCookie, HiddenPrefix)
   nsresult rv;
   nsCString cookie;
 
-  nsCOMPtr<nsICookieService> cookieService =
+  nsCOMPtr<nsICookieService153> cookieService =
       do_GetService(kCookieServiceCID, &rv);
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -1143,7 +1143,7 @@ TEST(TestCookie, BlockUnicode)
   nsresult rv;
   nsCString cookie;
 
-  nsCOMPtr<nsICookieService> cookieService =
+  nsCOMPtr<nsICookieService153> cookieService =
       do_GetService(kCookieServiceCID, &rv);
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -1161,7 +1161,7 @@ TEST(TestCookie, BlockUnicode)
   GetACookie(cookieService, "http://unicode.com/", cookie);
   EXPECT_TRUE(CheckResult(cookie.get(), MUST_EQUAL, "name=🍪"));
 
-  nsCOMPtr<nsICookieManager> cookieMgr =
+  nsCOMPtr<nsICookieManager153> cookieMgr =
       do_GetService(NS_COOKIEMANAGER_CONTRACTID);
   EXPECT_NS_SUCCEEDED(cookieMgr->RemoveAll());
 
@@ -1222,13 +1222,13 @@ TEST(TestCookie, MaxAgeParser)
   EXPECT_FALSE(cp.ParseMaxAgeAttribute("12🌊34"_ns, &value));
 
   nsresult rv;
-  nsCOMPtr<nsICookieManager> cookieMgr =
+  nsCOMPtr<nsICookieManager153> cookieMgr =
       do_GetService(NS_COOKIEMANAGER_CONTRACTID, &rv);
   ASSERT_NS_SUCCEEDED(rv);
 
   EXPECT_NS_SUCCEEDED(cookieMgr->RemoveAll());
 
-  nsCOMPtr<nsICookieService> cookieService =
+  nsCOMPtr<nsICookieService153> cookieService =
       do_GetService(kCookieServiceCID, &rv);
   ASSERT_NS_SUCCEEDED(rv);
 
@@ -1238,7 +1238,7 @@ TEST(TestCookie, MaxAgeParser)
   GetACookie(cookieService, "http://maxage.net/", cookieStr);
   EXPECT_TRUE(CheckResult(cookieStr.get(), MUST_EQUAL, "a=1"));
 
-  nsTArray<RefPtr<nsICookie>> cookies;
+  nsTArray<RefPtr<nsICookie153>> cookies;
   EXPECT_NS_SUCCEEDED(cookieMgr->GetCookies(cookies));
   EXPECT_EQ(cookies.Length(), (uint64_t)1);
 
@@ -1310,7 +1310,7 @@ TEST(TestCookie, RemoveOlderCookiesByBytesEntryFreed)
   cookieData.isSession() = true;
   cookieData.isSecure() = false;
   cookieData.isPartitioned() = true;
-  cookieData.sameSite() = nsICookie::SAMESITE_LAX;
+  cookieData.sameSite() = nsICookie153::SAMESITE_LAX;
   cookieData.schemeMap() = 2;
 
   RefPtr<Cookie> cookie = Cookie::Create(cookieData, attrs);
@@ -1381,7 +1381,7 @@ TEST(TestCookie, HasCookiesForSite)
     cookieData.isSession() = true;
     cookieData.isSecure() = false;
     cookieData.isPartitioned() = false;
-    cookieData.sameSite() = nsICookie::SAMESITE_LAX;
+    cookieData.sameSite() = nsICookie153::SAMESITE_LAX;
     cookieData.schemeMap() = 2;
 
     RefPtr<Cookie> cookie = Cookie::Create(cookieData, aAttrs);

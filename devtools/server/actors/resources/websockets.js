@@ -10,7 +10,7 @@ const {
 
 const webSocketEventService = Cc[
   "@mozilla.org/websocketevent/service;1"
-].getService(Ci.nsIWebSocketEventService);
+].getService(Ci.nsIWebSocketEventService153);
 
 class WebSocketWatcher {
   constructor() {
@@ -65,7 +65,7 @@ class WebSocketWatcher {
   startListening(innerWindowId) {
     if (!this.windowIds.has(innerWindowId)) {
       this.windowIds.add(innerWindowId);
-      webSocketEventService.addListener(innerWindowId, this);
+      webSocketEventService.addListener153(innerWindowId, this);
     }
   }
 
@@ -79,7 +79,7 @@ class WebSocketWatcher {
         );
         return;
       }
-      webSocketEventService.removeListener(innerWindowId, this);
+      webSocketEventService.removeListener153(innerWindowId, this);
     }
   }
 

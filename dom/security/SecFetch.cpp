@@ -284,7 +284,8 @@ bool IsUserTriggeredForSecFetchSite(nsIHttpChannel* aHTTPChannel) {
   // All web requests have a valid "original" referrer set in the
   // ReferrerInfo which we can use to determine whether a request
   // was triggered by a user or not.
-  nsCOMPtr<nsIReferrerInfo> referrerInfo = aHTTPChannel->GetReferrerInfo();
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(aHTTPChannel);
+  nsCOMPtr<nsIReferrerInfo> referrerInfo = httpChannel->GetReferrerInfo();
   if (referrerInfo) {
     nsCOMPtr<nsIURI> originalReferrer;
     referrerInfo->GetOriginalReferrer(getter_AddRefs(originalReferrer));

@@ -130,7 +130,7 @@ add_task(async function testRetryWithoutECH() {
 
   let chan = makeChan(`https://delegated-disabled.example.com`);
   await channelOpenPromise(chan, CL_ALLOW_UNKNOWN_CL);
-  let securityInfo = chan.securityInfo;
+  let securityInfo = chan.QueryInterface(Ci.nsIChannel153).securityInfo153;
 
   Assert.ok(
     !securityInfo.isAcceptedEch,

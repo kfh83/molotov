@@ -23,7 +23,7 @@
 
 #include "Http2Compression.h"
 
-class nsISocketTransport;
+class nsISocketTransport153;
 
 namespace mozilla {
 namespace net {
@@ -83,7 +83,7 @@ class Http2Session final : public ASpdySession,
   NS_DECL_NSAHTTPSEGMENTREADER
   NS_DECL_NSAHTTPSEGMENTWRITER
 
-  static Http2Session* CreateSession(nsISocketTransport*,
+  static Http2Session* CreateSession(nsISocketTransport153*,
                                      enum SpdyVersion version,
                                      bool attemptingEarlyData);
 
@@ -307,7 +307,7 @@ class Http2Session final : public ASpdySession,
   uint32_t SendingChunkSize() { return mSendingChunkSize; }
   uint32_t PushAllowance() { return mPushAllowance; }
   Http2Compressor* Compressor() { return &mCompressor; }
-  nsISocketTransport* SocketTransport() { return mSocketTransport; }
+  nsISocketTransport153* SocketTransport() { return mSocketTransport; }
   int64_t ServerSessionWindow() { return mServerSessionWindow; }
   void DecrementServerSessionWindow(uint32_t bytes) {
     mServerSessionWindow -= bytes;
@@ -344,7 +344,7 @@ class Http2Session final : public ASpdySession,
   void CleanupStream(Http2StreamBase*, nsresult, errorType);
 
  private:
-  Http2Session(nsISocketTransport*, enum SpdyVersion version,
+  Http2Session(nsISocketTransport153*, enum SpdyVersion version,
                bool attemptingEarlyData);
 
   static already_AddRefed<Http2StreamTunnel> CreateTunnelStreamFromConnInfo(
@@ -434,7 +434,7 @@ class Http2Session final : public ASpdySession,
   RefPtr<nsAHttpConnection> mConnection;
 
   // The underlying socket transport object is needed to propogate some events
-  nsISocketTransport* mSocketTransport;
+  nsISocketTransport153* mSocketTransport;
 
   // These are temporary state variables to hold the argument to
   // Read/WriteSegments so it can be accessed by On(read/write)segment

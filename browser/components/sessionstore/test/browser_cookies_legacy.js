@@ -8,7 +8,7 @@ function createTestState() {
     path: "/",
     name: `name${r}`,
     value: `value${r}`,
-    sameSite: Ci.nsICookie.SAMESITE_UNSET,
+    sameSite: Ci.nsICookie153.SAMESITE_UNSET,
   };
 
   let state = {
@@ -35,7 +35,7 @@ function waitForNewCookie({ host, name, value }) {
         return;
       }
 
-      let cookie = notification.cookie.QueryInterface(Ci.nsICookie);
+      let cookie = notification.cookie.QueryInterface(Ci.nsICookie153);
       if (cookie.host == host && cookie.name == name && cookie.value == value) {
         ok(true, "cookie added by the cookie service");
         Services.obs.removeObserver(observer, topic);

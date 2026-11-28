@@ -115,7 +115,7 @@ class WaitForHttp3Listener extends Http3CheckListener {
     // Not routed yet: mirror old behavior (log + supportsHTTP3 check + retry)
     dump("poll later for alt-svc mapping\n");
     if (httpVersion === "h2") {
-      request.QueryInterface(Ci.nsIHttpChannelInternal);
+      request.QueryInterface(Ci.nsIHttpChannelInternal153);
       Assert.ok(request.supportsHTTP3);
     }
 

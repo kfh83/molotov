@@ -125,11 +125,11 @@ class CookieCommons final {
   static bool IsSchemeSupported(nsIURI* aURI);
   static bool IsSchemeSupported(const nsACString& aScheme);
 
-  static nsICookie::schemeType URIToSchemeType(nsIURI* aURI);
+  static nsICookie153::schemeType URIToSchemeType(nsIURI* aURI);
 
-  static nsICookie::schemeType PrincipalToSchemeType(nsIPrincipal* aPrincipal);
+  static nsICookie153::schemeType PrincipalToSchemeType(nsIPrincipal* aPrincipal);
 
-  static nsICookie::schemeType SchemeToSchemeType(const nsACString& aScheme);
+  static nsICookie153::schemeType SchemeToSchemeType(const nsACString& aScheme);
 
   // Returns true if the channel is a safe top-level navigation or if it's a
   // download request

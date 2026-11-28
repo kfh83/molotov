@@ -58,8 +58,8 @@ add_task(async function test_purge_counting() {
     true, // isSession
     futureExpiry * 1000,
     {}, // OA
-    Ci.nsICookie.SAMESITE_UNSET, // SameSite
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET, // SameSite
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
 

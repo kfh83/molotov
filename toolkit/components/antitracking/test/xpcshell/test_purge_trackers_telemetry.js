@@ -27,7 +27,7 @@ XPCOMUtils.defineLazyServiceGetter(
 add_task(async function setup() {
   Services.prefs.setIntPref(
     "network.cookie.cookieBehavior",
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   Services.prefs.setBoolPref("privacy.purge_trackers.enabled", true);
   Services.prefs.setStringPref(

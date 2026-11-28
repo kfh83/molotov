@@ -65,7 +65,7 @@ class SingleDNSAddrRecord final : public nsIDNSAddrRecord {
   bool mResolvedInSocketProcess = false;
   double mTrrFetchDuration = 0.0;
   double mTrrFetchDurationNetworkOnly = 0.0;
-  nsIRequest::TRRMode mEffectiveTRRMode = nsIRequest::TRR_DEFAULT_MODE;
+  nsIRequest153::TRRMode mEffectiveTRRMode = nsIRequest153::TRR_DEFAULT_MODE;
   nsITRRSkipReason::value mTrrSkipReason = nsITRRSkipReason::TRR_UNSET;
   uint32_t mTTL = 60;
   mozilla::TimeStamp mLastUpdate = TimeStamp::Now();
@@ -128,7 +128,7 @@ SingleDNSAddrRecord::ReportUnusable(uint16_t aPort) {
 }
 
 NS_IMETHODIMP
-SingleDNSAddrRecord::GetEffectiveTRRMode(nsIRequest::TRRMode* aMode) {
+SingleDNSAddrRecord::GetEffectiveTRRMode(nsIRequest153::TRRMode* aMode) {
   *aMode = mEffectiveTRRMode;
   return NS_OK;
 }
@@ -390,13 +390,13 @@ bool TCPConnectionEstablisher::Start(DoneCallback&& aCallback) {
 void TCPConnectionEstablisher::ResetSpeculativeFlags() {
   uint32_t flags = 0;
   if (!mSocketTransport ||
-      NS_FAILED(mSocketTransport->GetConnectionFlags(&flags))) {
+      NS_FAILED(mSocketTransport->GetConnectionFlags153(&flags))) {
     return;
   }
 
-  flags &= ~nsISocketTransport::DISABLE_RFC1918;
-  flags &= ~nsISocketTransport::IS_SPECULATIVE_CONNECTION;
-  mSocketTransport->SetConnectionFlags(flags);
+  flags &= ~nsISocketTransport153::DISABLE_RFC1918;
+  flags &= ~nsISocketTransport153::IS_SPECULATIVE_CONNECTION;
+  mSocketTransport->SetConnectionFlags153(flags);
 }
 
 void TCPConnectionEstablisher::Close(nsresult aReason) {
@@ -464,8 +464,8 @@ nsresult TCPConnectionEstablisher::CreateAndConfigureSocketTransport() {
     }
   }
 
-  nsCOMPtr<nsISocketTransport> socketTransport;
-  nsCOMPtr<nsISocketTransportService> sts =
+  nsCOMPtr<nsISocketTransport153> socketTransport;
+  nsCOMPtr<nsISocketTransportService153> sts =
       components::SocketTransport::Service();
   if (!sts) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -479,7 +479,8 @@ nsresult TCPConnectionEstablisher::CreateAndConfigureSocketTransport() {
        mConnInfo->OriginPort(), mConnInfo->RoutedHost(),
        mConnInfo->RoutedPort()));
 
-  nsCOMPtr<nsIRoutedSocketTransportService> routedSTS(do_QueryInterface(sts));
+  nsCOMPtr<nsIRoutedSocketTransportService153> routedSTS(
+      do_QueryInterface(sts));
   if (routedSTS) {
     rv = routedSTS->CreateRoutedTransport(
         socketTypes, mConnInfo->GetOrigin(), mConnInfo->OriginPort(),
@@ -508,54 +509,54 @@ nsresult TCPConnectionEstablisher::CreateAndConfigureSocketTransport() {
 
   uint32_t tmpFlags = 0;
   if (mCaps & NS_HTTP_REFRESH_DNS) {
-    tmpFlags = nsISocketTransport::BYPASS_CACHE;
+    tmpFlags = nsISocketTransport153::BYPASS_CACHE;
   }
 
-  tmpFlags |= nsISocketTransport::GetFlagsFromTRRMode(
+  tmpFlags |= nsISocketTransport153::GetFlagsFromTRRMode(
       NS_HTTP_TRR_MODE_FROM_FLAGS(mCaps));
 
   if (mCaps & NS_HTTP_LOAD_ANONYMOUS) {
-    tmpFlags |= nsISocketTransport::ANONYMOUS_CONNECT;
+    tmpFlags |= nsISocketTransport153::ANONYMOUS_CONNECT;
   }
 
   // When we are making a speculative connection we do not propagate all flags
   // in mCaps, so we need to query nsHttpConnectionInfo directly as well.
   if ((mCaps & NS_HTTP_LOAD_ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT) ||
       mConnInfo->GetAnonymousAllowClientCert()) {
-    tmpFlags |= nsISocketTransport::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
+    tmpFlags |= nsISocketTransport153::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
   }
 
   if (mConnInfo->GetPrivate()) {
-    tmpFlags |= nsISocketTransport::NO_PERMANENT_STORAGE;
+    tmpFlags |= nsISocketTransport153::NO_PERMANENT_STORAGE;
   }
 
   if (mCaps & NS_HTTP_DISALLOW_ECH) {
-    tmpFlags |= nsISocketTransport::DONT_TRY_ECH;
+    tmpFlags |= nsISocketTransport153::DONT_TRY_ECH;
   }
 
   if (mCaps & NS_HTTP_IS_RETRY) {
-    tmpFlags |= nsISocketTransport::IS_RETRY;
+    tmpFlags |= nsISocketTransport153::IS_RETRY;
   }
 
   if (((mCaps & NS_HTTP_BE_CONSERVATIVE) || mConnInfo->GetBeConservative()) &&
       gHttpHandler->ConnMgr()->BeConservativeIfProxied(
           mConnInfo->ProxyInfo())) {
     LOG(("Setting Socket to BE_CONSERVATIVE"));
-    tmpFlags |= nsISocketTransport::BE_CONSERVATIVE;
+    tmpFlags |= nsISocketTransport153::BE_CONSERVATIVE;
   }
 
   // IP hint addresses from HTTPS records are handled by the Happy Eyeballs
   // state machine.
 
   if (!mAllow1918) {
-    tmpFlags |= nsISocketTransport::DISABLE_RFC1918;
+    tmpFlags |= nsISocketTransport153::DISABLE_RFC1918;
   }
 
   if (mSpeculative) {
-    tmpFlags |= nsISocketTransport::IS_SPECULATIVE_CONNECTION;
+    tmpFlags |= nsISocketTransport153::IS_SPECULATIVE_CONNECTION;
   }
 
-  socketTransport->SetConnectionFlags(tmpFlags);
+  socketTransport->SetConnectionFlags153(tmpFlags);
   socketTransport->SetTlsFlags(mConnInfo->GetTlsFlags());
   socketTransport->SetOriginAttributes(mConnInfo->GetOriginAttributes());
 

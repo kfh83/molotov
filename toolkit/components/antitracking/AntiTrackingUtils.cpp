@@ -792,7 +792,7 @@ uint64_t AntiTrackingUtils::GetTopLevelAntiTrackingWindowId(
   // a third-party subresource is inside the main frame, we need to return the
   // top-level window id to partition its cookies correctly.
   uint32_t behavior = *winContext->GetCookieBehavior();
-  if (behavior == nsICookieService::BEHAVIOR_REJECT_TRACKER &&
+  if (behavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER &&
       aBrowsingContext->IsTop()) {
     return 0;
   }

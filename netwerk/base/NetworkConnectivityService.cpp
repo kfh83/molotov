@@ -514,7 +514,7 @@ already_AddRefed<nsIChannel> NetworkConnectivityService::SetupIPCheckChannel(
   rv = request153->SetTRRMode(nsIRequest153::TRR_DISABLED_MODE);
   NS_ENSURE_SUCCESS(rv, nullptr);
 
-  if (nsCOMPtr<nsIHttpChannelInternal> internalChan =
+  if (nsCOMPtr<nsIHttpChannelInternal153> internalChan =
           do_QueryInterface(channel)) {
     if (ipv4) {
       internalChan->SetIPv6Disabled();

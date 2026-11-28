@@ -272,7 +272,7 @@ bool ValidationRequired(bool isForcedValid,
                         uint32_t loadFlags, bool allowStaleCacheContent,
                         bool forceValidateCacheContent, bool isImmutable,
                         bool customConditionalRequest,
-                        nsHttpRequestHead& requestHead, nsICacheEntry* entry,
+                        nsHttpRequestHead& requestHead, nsICacheEntry153* entry,
                         CacheControlParser& cacheControlRequest,
                         bool fromPreviousSession,
                         bool* performBackgroundRevalidation) {
@@ -416,7 +416,7 @@ bool ValidationRequired(bool isForcedValid,
 }
 
 nsresult GetHttpResponseHeadFromCacheEntry(
-    nsICacheEntry* entry, nsHttpResponseHead* cachedResponseHead) {
+    nsICacheEntry153* entry, nsHttpResponseHead* cachedResponseHead) {
   nsCString buf;
   // A "original-response-headers" metadata element holds network original
   // headers, i.e. the headers in the form as they arrieved from the network. We
@@ -448,7 +448,7 @@ nsresult GetHttpResponseHeadFromCacheEntry(
   return NS_OK;
 }
 
-nsresult CheckPartial(nsICacheEntry* aEntry, int64_t* aSize,
+nsresult CheckPartial(nsICacheEntry153* aEntry, int64_t* aSize,
                       int64_t* aContentLength,
                       nsHttpResponseHead* responseHead) {
   nsresult rv;
@@ -471,7 +471,7 @@ nsresult CheckPartial(nsICacheEntry* aEntry, int64_t* aSize,
   return NS_OK;
 }
 
-void DetermineFramingAndImmutability(nsICacheEntry* entry,
+void DetermineFramingAndImmutability(nsICacheEntry153* entry,
                                      nsHttpResponseHead* responseHead,
                                      bool isHttps, bool* weaklyFramed,
                                      bool* isImmutable) {
@@ -1169,19 +1169,19 @@ nsLiteralCString HttpVersionToTelemetryLabel(HttpVersion version) {
   return "unknown"_ns;
 }
 
-nsIHttpChannelInternal::ProxyDNSStrategy GetProxyDNSStrategyHelper(
+nsIHttpChannelInternal153::ProxyDNSStrategy GetProxyDNSStrategyHelper(
     const char* aType, uint32_t aFlag) {
   if (!aType) {
-    return nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN;
+    return nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN;
   }
 
   if (!(aFlag & nsIProxyInfo::TRANSPARENT_PROXY_RESOLVES_HOST)) {
     if (aType == kProxyType_SOCKS) {
-      return nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN;
+      return nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN;
     }
   }
 
-  return nsIHttpChannelInternal::PROXY_DNS_STRATEGY_PROXY;
+  return nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_PROXY;
 }
 
 }  // namespace net

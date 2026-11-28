@@ -6,11 +6,11 @@ function runTest(obj) {
         ["dom.ipc.processCount", 1],
         [
           "network.cookie.cookieBehavior",
-          Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+          Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
         ],
         [
           "network.cookie.cookieBehavior.pbmode",
-          Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+          Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
         ],
         ["privacy.trackingprotection.enabled", false],
         ["privacy.trackingprotection.pbmode.enabled", false],

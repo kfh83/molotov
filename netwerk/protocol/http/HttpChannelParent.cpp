@@ -1188,7 +1188,7 @@ HttpChannelParent::OnStartRequest(nsIRequest* aRequest) {
       multiPartID = Some(partID);
       multiPartChannel->GetIsFirstPart(&isFirstPartOfMultiPart);
       multiPartChannel->GetIsLastPart(&isLastPartOfMultiPart);
-    } else if (nsCOMPtr<nsIViewSourceChannel> viewSourceChannel =
+    } else if (nsCOMPtr<nsIViewSourceChannel153> viewSourceChannel =
                    do_QueryInterface(aRequest)) {
       chan = do_QueryObject(viewSourceChannel->GetInnerChannel());
     }

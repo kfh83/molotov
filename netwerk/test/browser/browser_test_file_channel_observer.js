@@ -53,7 +53,7 @@ async function waitForFileChannelNotification(
           channel.QueryInterface(Ci.nsIIdentChannel);
 
           is(
-            typeof channel.channelId,
+            typeof channel.channelId153,
             "number",
             "File channel has a valid channelId"
           );

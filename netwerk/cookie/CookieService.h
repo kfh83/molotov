@@ -26,6 +26,7 @@ class nsIEffectiveTLDService;
 class nsIURI;
 class nsIChannel;
 class mozIThirdPartyUtil;
+class mozIThirdPartyUtil153;
 
 namespace mozilla {
 namespace net {
@@ -40,7 +41,9 @@ class CookieStorage;
  ******************************************************************************/
 
 class CookieService final : public nsICookieService,
+                            public nsICookieService153,
                             public nsICookieManager,
+                            public nsICookieManager153,
                             public nsIObserver,
                             public nsSupportsWeakReference,
                             public nsIMemoryReporter {
@@ -51,8 +54,22 @@ class CookieService final : public nsICookieService,
   NS_DECL_ISUPPORTS
   NS_DECL_NSIOBSERVER
   NS_DECL_NSICOOKIESERVICE
-  NS_DECL_NSICOOKIEMANAGER
+  NS_DECL_NSICOOKIESERVICE153
+  NS_DECL_NSICOOKIEMANAGER153
   NS_DECL_NSIMEMORYREPORTER
+
+  // nsICookieManager (52); removeAll is shared with nsICookieManager153.
+  NS_IMETHOD GetEnumerator(nsISimpleEnumerator** aEnumerator) override;
+  NS_IMETHOD Remove(const nsACString& aHost, const nsACString& aName,
+                    const nsACString& aPath, bool aBlocked,
+                    JS::Handle<JS::Value> aOriginAttributes, JSContext* aCx,
+                    uint8_t aArgc) override;
+  NS_IMETHOD_(nsresult)
+  RemoveNative(const nsACString& aHost, const nsACString& aName,
+               const nsACString& aPath, bool aBlocked,
+               OriginAttributes* aOriginAttributes) override;
+  NS_IMETHOD UsePrivateMode(bool aIsPrivate,
+                            nsIPrivateModeCallback* aCallback) override;
 
   static already_AddRefed<CookieService> GetSingleton();
 
@@ -119,7 +136,7 @@ class CookieService final : public nsICookieService,
 
   nsresult GetCookiesWithOriginAttributes(
       const OriginAttributesPattern& aPattern, const nsCString& aBaseDomain,
-      bool aSorted, nsTArray<RefPtr<nsICookie>>& aResult);
+      bool aSorted, nsTArray<RefPtr<nsICookie153>>& aResult);
   nsresult RemoveCookiesWithOriginAttributes(
       const OriginAttributesPattern& aPattern, const nsCString& aBaseDomain);
 
@@ -131,7 +148,7 @@ class CookieService final : public nsICookieService,
                                       const OriginAttributesPattern& aPattern);
 
   // cached members.
-  nsCOMPtr<mozIThirdPartyUtil> mThirdPartyUtil;
+  nsCOMPtr<mozIThirdPartyUtil153> mThirdPartyUtil;
   nsCOMPtr<nsIEffectiveTLDService> mTLDService;
 
   ThirdPartyCookieBlockingExceptions mThirdPartyCookieBlockingExceptions;
@@ -148,15 +165,28 @@ class CookieService final : public nsICookieService,
 
   void RetirePersistentStorageForShutdown();
 
+  // Set by 52's nsICookieManager.usePrivateMode for its callback's duration.
+  bool mUsePrivateMode = false;
+
  private:
   nsresult AddInternal(nsIURI* aCookieURI, const nsACString& aHost,
                        const nsACString& aPath, const nsACString& aName,
                        const nsACString& aValue, bool aIsSecure,
                        bool aIsHttpOnly, bool aIsSession, int64_t aExpiry,
                        OriginAttributes* aOriginAttributes, int32_t aSameSite,
-                       nsICookie::schemeType aSchemeMap, bool aIsPartitioned,
+                       nsICookie153::schemeType aSchemeMap, bool aIsPartitioned,
                        bool aFromHttp, const nsID* aOperationID,
                        nsICookieValidation** aValidation);
+
+  // 52's nsICookieService cookie string helpers; the channel may be null.
+  nsresult GetCookieStringCommon(nsIURI* aHostURI, nsIChannel* aChannel,
+                                 bool aHttpBound, char** aCookie);
+  nsresult SetCookieStringCommon(nsIURI* aHostURI, const char* aCookieHeader,
+                                 const char* aServerTime, nsIChannel* aChannel,
+                                 bool aFromHttp);
+  void SetCookieStringInternal(nsIURI* aHostURI, const nsACString& aCookieHeader,
+                               const nsACString& aServerTime,
+                               nsIChannel* aChannel, bool aFromHttp);
 };
 
 }  // namespace net

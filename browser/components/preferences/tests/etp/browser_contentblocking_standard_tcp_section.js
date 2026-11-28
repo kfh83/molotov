@@ -13,7 +13,7 @@ const LEARN_MORE_URL =
   "total-cookie-protection";
 
 const { BEHAVIOR_REJECT_TRACKER, BEHAVIOR_PARTITION_FOREIGN } =
-  Ci.nsICookieService;
+  Ci.nsICookieService153;
 
 async function testTCPSection({ dFPIEnabled }) {
   info(

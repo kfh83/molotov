@@ -34,10 +34,10 @@ function makeChan(uri) {
 
 let gotTransport = false;
 var upgradeListener = {
-  onTransportAvailable: () => {
+  onTransportAvailable153: () => {
     gotTransport = true;
   },
-  QueryInterface: ChromeUtils.generateQI(["nsIHttpUpgradeListener"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIHttpUpgradeListener153"]),
 };
 
 add_task(async function test_connect_only_https() {
@@ -57,8 +57,8 @@ add_task(async function test_connect_only_https() {
   });
 
   let chan = makeChan(`https://localhost:${server.port()}/test`);
-  var internal = chan.QueryInterface(Ci.nsIHttpChannelInternal);
-  internal.HTTPUpgrade("webrtc", upgradeListener);
+  var internal = chan.QueryInterface(Ci.nsIHttpChannelInternal153);
+  internal.HTTPUpgrade153("webrtc", upgradeListener);
   internal.setConnectOnly(false);
   await new Promise(resolve => {
     chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));

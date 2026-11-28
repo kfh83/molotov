@@ -23,7 +23,10 @@ Http3Listener.prototype = {
     Assert.equal(request.status, Cr.NS_OK);
     Assert.equal(request.responseStatus, 200);
 
-    Assert.equal(request.securityInfo.keaGroupName, this.expectedKeaGroup);
+    Assert.equal(
+      request.QueryInterface(Ci.nsIChannel153).securityInfo153.keaGroupName,
+      this.expectedKeaGroup
+    );
   },
 
   onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
@@ -73,7 +76,7 @@ add_task(async function test_mlkem_on_retry() {
   let listener = new Http3Listener();
   listener.expectedKeaGroup = "mlkem768x25519";
   let chan = makeChan("https://foo.example.com");
-  chan.QueryInterface(Ci.nsIHttpChannelInternal).tlsFlags =
-    Ci.nsIHttpChannelInternal.TLS_FLAG_CONFIGURE_AS_RETRY;
+  chan.QueryInterface(Ci.nsIHttpChannelInternal153).tlsFlags =
+    Ci.nsIHttpChannelInternal153.TLS_FLAG_CONFIGURE_AS_RETRY;
   await chanPromise(chan, listener);
 });

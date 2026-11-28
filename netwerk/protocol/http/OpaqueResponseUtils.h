@@ -141,7 +141,7 @@ class nsCompressedAudioVideoImageDetector : public nsUnknownDecoder {
 
  public:
   nsCompressedAudioVideoImageDetector(
-      nsIStreamListener* aListener,
+      nsIStreamListener153* aListener,
       std::function<void(void*, const uint8_t*, uint32_t)>&& aCallback)
       : nsUnknownDecoder(aListener), mCallback(aCallback) {}
 

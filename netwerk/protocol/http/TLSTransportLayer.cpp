@@ -379,14 +379,16 @@ TLSTransportLayer::Release() {
 
 NS_INTERFACE_MAP_BEGIN(TLSTransportLayer)
   NS_INTERFACE_MAP_ENTRY(nsISocketTransport)
-  NS_INTERFACE_MAP_ENTRY(nsITransport)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport153)
+  NS_INTERFACE_MAP_ENTRY(nsITransport153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsITransport, nsISocketTransport)
   NS_INTERFACE_MAP_ENTRY(nsIInputStreamCallback)
   NS_INTERFACE_MAP_ENTRY(nsIOutputStreamCallback)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(TLSTransportLayer)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITransport)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISocketTransport)
 NS_INTERFACE_MAP_END
 
-TLSTransportLayer::TLSTransportLayer(nsISocketTransport* aTransport,
+TLSTransportLayer::TLSTransportLayer(nsISocketTransport153* aTransport,
                                      nsIAsyncInputStream* aInputStream,
                                      nsIAsyncOutputStream* aOutputStream,
                                      nsIInputStreamCallback* aOwner)
@@ -412,14 +414,15 @@ bool TLSTransportLayer::Init(const char* aTLSHost, int32_t aTLSPort,
                              const OriginAttributes& aOriginAttributes,
                              uint32_t aFlags, uint32_t aTlsFlags) {
   LOG(("TLSTransportLayer::Init this=[%p]", this));
-  nsCOMPtr<nsISocketProvider> provider;
+  nsCOMPtr<nsISocketProvider> provider52;
   nsCOMPtr<nsISocketProviderService> spserv =
       nsSocketProviderService::GetOrCreate();
   if (!spserv) {
     return false;
   }
 
-  spserv->GetSocketProvider("ssl", getter_AddRefs(provider));
+  spserv->GetSocketProvider("ssl", getter_AddRefs(provider52));
+  nsCOMPtr<nsISocketProvider153> provider = do_QueryInterface(provider52);
   if (!provider) {
     return false;
   }
@@ -634,7 +637,7 @@ TLSTransportLayer::ResolvedByTRR(bool* aResolvedByTRR) {
 }
 
 NS_IMETHODIMP TLSTransportLayer::GetEffectiveTRRMode(
-    nsIRequest::TRRMode* aEffectiveTRRMode) {
+    nsIRequest153::TRRMode* aEffectiveTRRMode) {
   if (!mSocketTransport) {
     return NS_ERROR_FAILURE;
   }
@@ -679,8 +682,8 @@ FWD_TS_PTR(GetSelfAddr, mozilla::net::NetAddr);
 FWD_TS_ADDREF(GetScriptablePeerAddr, nsINetAddr);
 FWD_TS_ADDREF(GetScriptableSelfAddr, nsINetAddr);
 FWD_TS_PTR(IsAlive, bool);
-FWD_TS_PTR(GetConnectionFlags, uint32_t);
-FWD_TS(SetConnectionFlags, uint32_t);
+FWD_TS_PTR(GetConnectionFlags153, uint32_t);
+FWD_TS(SetConnectionFlags153, uint32_t);
 FWD_TS(SetIsTRRConnection, bool);
 FWD_TS_PTR(GetIsTRRConnection, bool);
 FWD_TS_PTR(GetTlsFlags, uint32_t);

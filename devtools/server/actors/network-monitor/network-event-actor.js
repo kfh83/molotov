@@ -82,7 +82,7 @@ class NetworkEventActor extends Actor {
     this._onNetworkEventDestroy = onNetworkEventDestroy;
 
     // Store the channelId which will act as resource id.
-    this._channelId = channel.channelId;
+    this._channelId = channel.QueryInterface(Ci.nsIIdentChannel).channelId153;
 
     this._timings = {};
     this._serverTimings = [];
@@ -194,7 +194,9 @@ class NetworkEventActor extends Actor {
 
     // For websocket requests the serial is used instead of the channel id.
     const stacktraceResourceId =
-      cause.type == "websocket" ? wsChannel.serial : channel.channelId;
+      cause.type == "websocket"
+        ? wsChannel.serial
+        : channel.QueryInterface(Ci.nsIIdentChannel).channelId153;
 
     // If a timestamp was provided, it is a high resolution timestamp
     // corresponding to ACTIVITY_SUBTYPE_REQUEST_HEADER. Fallback to Date.now().
@@ -535,7 +537,7 @@ class NetworkEventActor extends Actor {
 
   addMemoryCacheData(channel, memoryCacheKey) {
     let charset = "";
-    if (channel instanceof Ci.nsIHttpChannel) {
+    if (channel instanceof Ci.nsIHttpChannel153) {
       charset = channel.classicScriptHintCharset || "";
     }
     this._memoryCacheData = {
@@ -678,7 +680,10 @@ class NetworkEventActor extends Actor {
       isRedirect: this._isRedirect,
       earlyHintsStatus: earlyHintsResponseRawHeaders ? "103" : "",
       waitingTime,
-      isResolvedByTRR: channel.isResolvedByTRR,
+      isResolvedByTRR:
+        channel instanceof Ci.nsIHttpChannelInternal153
+          ? channel.isResolvedByTRR
+          : undefined,
       priority,
       proxyHttpVersion: proxyInfo[0],
       proxyStatus: proxyInfo[1],

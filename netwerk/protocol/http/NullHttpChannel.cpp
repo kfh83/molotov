@@ -7,12 +7,14 @@
 #include "nsContentSecurityManager.h"
 #include "nsIScriptSecurityManager.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(NullHttpChannel, nsINullChannel, nsIChannel, nsIHttpChannel,
-                  nsIIdentChannel, nsITimedChannel)
+NS_IMPL_ISUPPORTS(NullHttpChannel, nsINullChannel, nsIChannel, nsIChannel153,
+                  nsIHttpChannel, nsIHttpChannel153, nsIIdentChannel,
+                  nsITimedChannel, nsITimedChannel153)
 
 NullHttpChannel::NullHttpChannel() {
   mChannelCreationTime = PR_Now();
@@ -367,7 +369,7 @@ NullHttpChannel::SetContentLength(int64_t aContentLength) {
 
 NS_IMETHODIMP
 NullHttpChannel::Open(nsIInputStream** aStream) {
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -376,8 +378,8 @@ NullHttpChannel::Open(nsIInputStream** aStream) {
 }
 
 NS_IMETHODIMP
-NullHttpChannel::AsyncOpen(nsIStreamListener* aListener) {
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+NullHttpChannel::AsyncOpen(nsIStreamListener153* aListener) {
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -413,12 +415,12 @@ NullHttpChannel::GetContentDispositionHeader(
 }
 
 NS_IMETHODIMP
-NullHttpChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+NullHttpChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP
-NullHttpChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+NullHttpChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -492,12 +494,12 @@ NullHttpChannel::GetLoadFlags(nsLoadFlags* aLoadFlags) {
 }
 
 NS_IMETHODIMP
-NullHttpChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+NullHttpChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP
-NullHttpChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+NullHttpChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -778,8 +780,8 @@ NullHttpChannel::SetAllRedirectsPassTimingAllowCheck(
 
 NS_IMETHODIMP
 NullHttpChannel::BodyInfoAccessAllowedCheck(nsIPrincipal* aOrigin,
-                                            BodyInfoAccess* _retval) {
-  *_retval = BodyInfoAccess::DISALLOWED;
+    nsITimedChannel153::BodyInfoAccess* _retval) {
+  *_retval = nsITimedChannel153::BodyInfoAccess::DISALLOWED;
   return NS_OK;
 }
 

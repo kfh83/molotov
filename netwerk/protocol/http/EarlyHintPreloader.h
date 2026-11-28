@@ -23,6 +23,7 @@ class nsAttrValue;
 class nsICookieJarSettings;
 class nsILoadContext;
 class nsIPrincipal;
+class nsIParentChannel153;
 class nsIReferrerInfo;
 
 namespace mozilla::dom {
@@ -68,6 +69,7 @@ class OngoingEarlyHints final {
 };
 
 class EarlyHintPreloader final : public nsIStreamListener,
+                                 public nsIStreamListener153,
                                  public nsIChannelEventSink,
                                  public nsIRedirectResultListener,
                                  public nsIInterfaceRequestor,
@@ -76,8 +78,9 @@ class EarlyHintPreloader final : public nsIStreamListener,
                                  public nsITimerCallback {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIREDIRECTRESULTLISTENER
   NS_DECL_NSIINTERFACEREQUESTOR
@@ -168,7 +171,7 @@ class EarlyHintPreloader final : public nsIStreamListener,
   bool mOnStartRequestCalled = false;
   // Set to true if we suspended mChannel in the OnStartRequest call
   bool mSuspended = false;
-  nsCOMPtr<nsIParentChannel> mParent;
+  nsCOMPtr<nsIParentChannel153> mParent;
   // Set to true after we've received the last OnStopRequest, and shouldn't
   // setup a reference from the ParentChannelListener to the replacement
   // channel.

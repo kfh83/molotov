@@ -15,13 +15,13 @@ LazyLogModule gCookieLog("cookie");
 
 static const char* SameSiteToString(uint32_t aSameSite) {
   switch (aSameSite) {
-    case nsICookie::SAMESITE_NONE:
+    case nsICookie153::SAMESITE_NONE:
       return "none";
-    case nsICookie::SAMESITE_LAX:
+    case nsICookie153::SAMESITE_LAX:
       return "lax";
-    case nsICookie::SAMESITE_STRICT:
+    case nsICookie153::SAMESITE_STRICT:
       return "strict";
-    case nsICookie::SAMESITE_UNSET:
+    case nsICookie153::SAMESITE_UNSET:
       return "unset";
     default:
       MOZ_CRASH("Invalid nsICookie sameSite value");
@@ -142,9 +142,9 @@ void CookieLogging::LogCookie(Cookie* aCookie) {
         gCookieLog, LogLevel::Debug,
         ("schemeMap %d (http: %s | https: %s | file: %s)\n",
          aCookie->SchemeMap(),
-         (aCookie->SchemeMap() & nsICookie::SCHEME_HTTP ? "true" : "false"),
-         (aCookie->SchemeMap() & nsICookie::SCHEME_HTTPS ? "true" : "false"),
-         (aCookie->SchemeMap() & nsICookie::SCHEME_FILE ? "true" : "false")));
+         (aCookie->SchemeMap() & nsICookie153::SCHEME_HTTP ? "true" : "false"),
+         (aCookie->SchemeMap() & nsICookie153::SCHEME_HTTPS ? "true" : "false"),
+         (aCookie->SchemeMap() & nsICookie153::SCHEME_FILE ? "true" : "false")));
 
     nsAutoCString suffix;
     aCookie->OriginAttributesRef().CreateSuffix(suffix);

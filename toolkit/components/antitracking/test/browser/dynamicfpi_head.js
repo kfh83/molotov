@@ -86,7 +86,7 @@ this.DynamicFPIHelper = {
       );
       is(
         browser.cookieJarSettings.cookieBehavior,
-        Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+        Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
         "The cookieJarSettings has the correct cookieBehavior"
       );
       is(

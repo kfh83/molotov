@@ -7538,7 +7538,8 @@ void HTMLMediaElement::SetRequestHeaders(nsIHttpChannel* aChannel) {
   // FIXME: Shouldn't this use the Element constructor? Though I guess it
   // doesn't matter as no HTMLMediaElement supports the referrerinfo attribute.
   auto referrerInfo = MakeRefPtr<ReferrerInfo>(*OwnerDoc());
-  rv = aChannel->SetReferrerInfoWithoutClone(referrerInfo);
+  nsCOMPtr<nsIHttpChannel153> channel = do_QueryInterface(aChannel);
+  rv = channel->SetReferrerInfoWithoutClone(referrerInfo);
   MOZ_ASSERT(NS_SUCCEEDED(rv));
 }
 

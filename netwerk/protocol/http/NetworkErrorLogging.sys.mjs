@@ -58,7 +58,7 @@ function channelPhase(aChannel) {
   const NS_NET_STATUS_WRITING = 0x4b0009;
 
   let lastStatus = aChannel.QueryInterface(
-    Ci.nsIHttpChannelInternal
+    Ci.nsIHttpChannelInternal153
   ).lastTransportStatus;
 
   switch (lastStatus) {

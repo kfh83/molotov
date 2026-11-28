@@ -323,7 +323,7 @@ void CookieParser::ParseAttributes(nsCString& aCookieHeader,
   mCookieData.isSecure() = false;
   mCookieData.isHttpOnly() = false;
   mCookieData.isPartitioned() = false;
-  mCookieData.sameSite() = nsICookie::SAMESITE_UNSET;
+  mCookieData.sameSite() = nsICookie153::SAMESITE_UNSET;
 
   nsDependentCSubstring tokenString(cookieStart, cookieStart);
   nsDependentCSubstring tokenValue(cookieStart, cookieStart);
@@ -390,14 +390,14 @@ void CookieParser::ParseAttributes(nsCString& aCookieHeader,
 
     } else if (tokenString.LowerCaseEqualsLiteral(kSameSite)) {
       if (tokenValue.LowerCaseEqualsLiteral(kSameSiteLax)) {
-        mCookieData.sameSite() = nsICookie::SAMESITE_LAX;
+        mCookieData.sameSite() = nsICookie153::SAMESITE_LAX;
       } else if (tokenValue.LowerCaseEqualsLiteral(kSameSiteStrict)) {
-        mCookieData.sameSite() = nsICookie::SAMESITE_STRICT;
+        mCookieData.sameSite() = nsICookie153::SAMESITE_STRICT;
       } else if (tokenValue.LowerCaseEqualsLiteral(kSameSiteNone)) {
-        mCookieData.sameSite() = nsICookie::SAMESITE_NONE;
+        mCookieData.sameSite() = nsICookie153::SAMESITE_NONE;
       } else {
         // Reset to Default if unknown token value (see Bug 1682450)
-        mCookieData.sameSite() = nsICookie::SAMESITE_UNSET;
+        mCookieData.sameSite() = nsICookie153::SAMESITE_UNSET;
         mWarnings.mInvalidSameSiteAttribute = true;
       }
     }

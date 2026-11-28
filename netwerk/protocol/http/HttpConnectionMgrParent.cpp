@@ -19,14 +19,14 @@
 
 namespace mozilla::net {
 
-constinit nsTHashMap<uint32_t, nsCOMPtr<nsIHttpUpgradeListener>>
+constinit nsTHashMap<uint32_t, nsCOMPtr<nsIHttpUpgradeListener153>>
     HttpConnectionMgrParent::sHttpUpgradeListenerMap;
 uint32_t HttpConnectionMgrParent::sListenerId = 0;
 StaticMutex HttpConnectionMgrParent::sLock;
 
 // static
 uint32_t HttpConnectionMgrParent::AddHttpUpgradeListenerToMap(
-    nsIHttpUpgradeListener* aListener) {
+    nsIHttpUpgradeListener153* aListener) {
   StaticMutexAutoLock lock(sLock);
   uint32_t id = sListenerId++;
   sHttpUpgradeListenerMap.InsertOrUpdate(id, nsCOMPtr{aListener});
@@ -40,7 +40,7 @@ void HttpConnectionMgrParent::RemoveHttpUpgradeListenerFromMap(uint32_t aId) {
 }
 
 // static
-Maybe<nsCOMPtr<nsIHttpUpgradeListener>>
+Maybe<nsCOMPtr<nsIHttpUpgradeListener153>>
 HttpConnectionMgrParent::GetAndRemoveHttpUpgradeListener(uint32_t aId) {
   StaticMutexAutoLock lock(sLock);
   return sHttpUpgradeListenerMap.Extract(aId);
@@ -276,7 +276,7 @@ nsresult HttpConnectionMgrParent::ClearConnectionHistory() {
 }
 
 nsresult HttpConnectionMgrParent::CompleteUpgrade(
-    HttpTransactionShell* aTrans, nsIHttpUpgradeListener* aUpgradeListener) {
+    HttpTransactionShell* aTrans, nsIHttpUpgradeListener153* aUpgradeListener) {
   MOZ_ASSERT(aTrans->AsHttpTransactionParent());
 
   if (!CanSend()) {
@@ -284,7 +284,7 @@ nsresult HttpConnectionMgrParent::CompleteUpgrade(
     nsCOMPtr<nsIEventTarget> target =
         do_GetService(NS_SOCKETTRANSPORTSERVICE_CONTRACTID);
     if (target) {
-      nsCOMPtr<nsIHttpUpgradeListener> listener = aUpgradeListener;
+      nsCOMPtr<nsIHttpUpgradeListener153> listener = aUpgradeListener;
       target->Dispatch(
           NS_NewRunnableFunction(
               "HttpConnectionMgrParent::CompleteUpgrade",

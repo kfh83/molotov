@@ -32,7 +32,9 @@ add_task(async function test_tls_conservative() {
 add_task(async function test_bypassProxy_default() {
   const request = new ServiceRequest();
   request.open("GET", "http://example.com", true);
-  const sr_channel = request.channel.QueryInterface(Ci.nsIHttpChannelInternal);
+  const sr_channel = request.channel.QueryInterface(
+    Ci.nsIHttpChannelInternal153
+  );
 
   ok(!sr_channel.bypassProxy, "bypassProxy is false on SR channel");
   ok(!request.bypassProxy, "bypassProxy is false for SR");
@@ -41,7 +43,9 @@ add_task(async function test_bypassProxy_default() {
 add_task(async function test_bypassProxy_true() {
   const request = new ServiceRequest();
   request.open("GET", "http://example.com", { bypassProxy: true });
-  const sr_channel = request.channel.QueryInterface(Ci.nsIHttpChannelInternal);
+  const sr_channel = request.channel.QueryInterface(
+    Ci.nsIHttpChannelInternal153
+  );
 
   ok(sr_channel.bypassProxy, "bypassProxy is true on SR channel");
   ok(request.bypassProxy, "bypassProxy is true for SR");
@@ -55,7 +59,9 @@ add_task(async function test_bypassProxy_disabled_by_pref() {
   ok(!request.bypassProxyEnabled, "bypassProxyEnabled is false");
 
   request.open("GET", "http://example.com", { bypassProxy: true });
-  const sr_channel = request.channel.QueryInterface(Ci.nsIHttpChannelInternal);
+  const sr_channel = request.channel.QueryInterface(
+    Ci.nsIHttpChannelInternal153
+  );
 
   ok(!sr_channel.bypassProxy, "bypassProxy is false on SR channel");
   ok(!request.bypassProxy, "bypassProxy is false for SR");

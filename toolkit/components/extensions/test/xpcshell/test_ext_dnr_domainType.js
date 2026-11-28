@@ -97,7 +97,7 @@ async function updateSessionRules(extension, opts) {
 
 function promiseHttpOnStopRequest(url, msg = `request ${url}`) {
   return TestUtils.topicObserved("http-on-stop-request", s => {
-    const chan = s.QueryInterface(Ci.nsIHttpChannel);
+    const chan = s.QueryInterface(Ci.nsIHttpChannel153);
     return chan.URI.spec === url;
   }).then(([chan]) => {
     if (!chan.QueryInterface(Ci.nsIChannel153).canceled) {

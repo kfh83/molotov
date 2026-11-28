@@ -27,6 +27,7 @@ class WebSocketFrame;
 class WebSocketEventListenerChild;
 
 class WebSocketEventService final : public nsIWebSocketEventService,
+                                    public nsIWebSocketEventService153,
                                     public nsIObserver {
   friend class WebSocketBaseRunnable;
 
@@ -34,6 +35,7 @@ class WebSocketEventService final : public nsIWebSocketEventService,
   NS_DECL_ISUPPORTS
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIWEBSOCKETEVENTSERVICE
+  NS_DECL_NSIWEBSOCKETEVENTSERVICE153
 
   static already_AddRefed<WebSocketEventService> Get();
   static already_AddRefed<WebSocketEventService> GetOrCreate();
@@ -90,7 +92,7 @@ class WebSocketEventService final : public nsIWebSocketEventService,
   bool HasListeners() const;
   void Shutdown();
 
-  using WindowListeners = nsTArray<nsCOMPtr<nsIWebSocketEventListener>>;
+  using WindowListeners = nsTArray<nsCOMPtr<nsIWebSocketEventListener153>>;
 
   nsTHashMap<nsUint32HashKey, nsWeakPtr> mWebSocketImplMap;
 

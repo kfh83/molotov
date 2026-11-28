@@ -15,7 +15,7 @@
 #include "HappyEyeballsTransaction.h"
 
 class nsIDNSAddrRecord;
-class nsISocketTransport;
+class nsISocketTransport153;
 
 namespace mozilla {
 namespace net {
@@ -25,7 +25,7 @@ struct DnsMetadata {
   bool mResolvedInSocketProcess = false;
   double mTrrFetchDuration = 0.0;
   double mTrrFetchDurationNetworkOnly = 0.0;
-  nsIRequest::TRRMode mEffectiveTRRMode = nsIRequest::TRR_DEFAULT_MODE;
+  nsIRequest153::TRRMode mEffectiveTRRMode = nsIRequest153::TRR_DEFAULT_MODE;
   nsITRRSkipReason::value mTrrSkipReason = nsITRRSkipReason::TRR_UNSET;
 
   void Fill(nsIDNSAddrRecord* aRecord);
@@ -43,7 +43,7 @@ class ConnectionEstablisher : public nsITransportEventSink,
       std::function<void(Result<RefPtr<HttpConnectionBase>, nsresult>)>;
   using TransportStatusCallback =
       std::function<void(nsITransport*, nsresult, int64_t)>;
-  using LnaCheckCallback = std::function<nsresult(nsISocketTransport*)>;
+  using LnaCheckCallback = std::function<nsresult(nsISocketTransport153*)>;
 
   ConnectionEstablisher(nsHttpConnectionInfo* aConnInfo, const NetAddr& aAddr,
                         uint32_t aCaps);
@@ -136,7 +136,7 @@ class TCPConnectionEstablisher : public ConnectionEstablisher,
   bool mSpeculative = false;
   bool mAllow1918 = false;
 
-  nsCOMPtr<nsISocketTransport> mSocketTransport;
+  nsCOMPtr<nsISocketTransport153> mSocketTransport;
   nsCOMPtr<nsIAsyncOutputStream> mStreamOut;
   nsCOMPtr<nsIAsyncInputStream> mStreamIn;
 };

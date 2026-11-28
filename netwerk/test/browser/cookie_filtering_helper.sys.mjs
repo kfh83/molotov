@@ -95,7 +95,7 @@ export function triggerSetCookieFromHttp(uri, cookie, fpd = "", ucd = 0) {
   if (ucd != 0) {
     channel.loadInfo.originAttributes = { userContextId: ucd };
   }
-  Services.cookies.setCookieStringFromHttp(uri, cookie, channel);
+  Services.cookies.setCookieStringFromHttp153(uri, cookie, channel);
 }
 
 export async function triggerSetCookieFromHttpPrivate(uri, cookie) {
@@ -107,7 +107,7 @@ export async function triggerSetCookieFromHttpPrivate(uri, cookie) {
   }).QueryInterface(Ci.nsIPrivateBrowsingChannel);
   channel.loadInfo.originAttributes = { privateBrowsingId: 1 };
   channel.setPrivate(true);
-  Services.cookies.setCookieStringFromHttp(uri, cookie, channel);
+  Services.cookies.setCookieStringFromHttp153(uri, cookie, channel);
 }
 
 // observer/listener function that will be run on the content processes

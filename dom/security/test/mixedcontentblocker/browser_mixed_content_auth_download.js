@@ -105,7 +105,7 @@ async function runTest(url, link, checkFunction, description) {
   // Wait for the auth prompt, enter the login details and close the prompt
   await PromptTestUtils.handleNextPrompt(
     gBrowser.selectedBrowser,
-    { modalType: Ci.nsIPrompt.MODAL_TYPE_TAB, promptType: "promptUserAndPass" },
+    { modalType: Ci.nsIPrompt153.MODAL_TYPE_TAB, promptType: "promptUserAndPass" },
     { buttonNumClick: 0, loginInput: "user", passwordInput: "pass" }
   );
   await checkPromise;

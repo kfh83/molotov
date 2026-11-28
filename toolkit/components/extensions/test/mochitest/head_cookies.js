@@ -129,10 +129,10 @@ async function testCookies(options) {
         false,
         options.expiry * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
+        Ci.nsICookie153.SAMESITE_UNSET,
         options.url.startsWith("https")
-          ? Ci.nsICookie.SCHEME_HTTPS
-          : Ci.nsICookie.SCHEME_HTTP
+          ? Ci.nsICookie153.SCHEME_HTTPS
+          : Ci.nsICookie153.SCHEME_HTTP
       );
       // This will be modified by the background script
       Services.cookies.add(
@@ -145,10 +145,10 @@ async function testCookies(options) {
         false,
         options.expiry * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
+        Ci.nsICookie153.SAMESITE_UNSET,
         options.url.startsWith("https")
-          ? Ci.nsICookie.SCHEME_HTTPS
-          : Ci.nsICookie.SCHEME_HTTP
+          ? Ci.nsICookie153.SCHEME_HTTPS
+          : Ci.nsICookie153.SCHEME_HTTP
       );
       // This will be deleted by the background script.
       Services.cookies.add(
@@ -161,10 +161,10 @@ async function testCookies(options) {
         false,
         options.expiry * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
+        Ci.nsICookie153.SAMESITE_UNSET,
         options.url.startsWith("https")
-          ? Ci.nsICookie.SCHEME_HTTPS
-          : Ci.nsICookie.SCHEME_HTTP
+          ? Ci.nsICookie153.SCHEME_HTTPS
+          : Ci.nsICookie153.SCHEME_HTTP
       );
       sendAsyncMessage("done");
     });
@@ -193,10 +193,10 @@ async function testCookies(options) {
         false,
         options.expiry * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
+        Ci.nsICookie153.SAMESITE_UNSET,
         options.url.startsWith("https")
-          ? Ci.nsICookie.SCHEME_HTTPS
-          : Ci.nsICookie.SCHEME_HTTP
+          ? Ci.nsICookie153.SCHEME_HTTPS
+          : Ci.nsICookie153.SCHEME_HTTP
       );
       // overwrite the latest cookie
       Services.cookies.add(
@@ -209,12 +209,12 @@ async function testCookies(options) {
         false,
         options.expiry * 1000,
         {},
-        Ci.nsICookie.SAMESITE_UNSET,
+        Ci.nsICookie153.SAMESITE_UNSET,
         options.url.startsWith("https")
-          ? Ci.nsICookie.SCHEME_HTTPS
-          : Ci.nsICookie.SCHEME_HTTP
+          ? Ci.nsICookie153.SCHEME_HTTPS
+          : Ci.nsICookie153.SCHEME_HTTP
       );
-      Services.cookies.remove(domain, "x", "/", {});
+      Services.cookies.remove153(domain, "x", "/", {});
       sendAsyncMessage("done");
     });
   });
@@ -274,7 +274,7 @@ async function testCookies(options) {
       }
 
       for (let cookie of cookies) {
-        cookieSvc.remove(cookie.host, cookie.name, "/", {});
+        cookieSvc.remove153(cookie.host, cookie.name, "/", {});
       }
       // Make sure we don't silently poison subsequent tests if something goes wrong.
       assert.equal(getCookies(options.domain).length, 0, "cookies cleared");

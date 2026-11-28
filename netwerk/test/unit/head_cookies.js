@@ -140,7 +140,7 @@ function do_load_profile(generator) {
 // Set a single session cookie using http and test the cookie count
 // against 'expected'
 function do_set_single_http_cookie(uri, channel, expected) {
-  Services.cookies.setCookieStringFromHttp(uri, "foo=bar", channel);
+  Services.cookies.setCookieStringFromHttp153(uri, "foo=bar", channel);
   Assert.equal(Services.cookies.countCookiesFromHost(uri.host, {}), expected);
 }
 
@@ -181,7 +181,7 @@ async function do_set_cookies(uri, channel, session, expected) {
   );
 
   // via http request
-  Services.cookies.setCookieStringFromHttp(uri, "hot=dog" + suffix, channel);
+  Services.cookies.setCookieStringFromHttp153(uri, "hot=dog" + suffix, channel);
   Assert.equal(
     Services.cookies.countCookiesFromHost(uri.host, {}),
     expected[1]
@@ -206,8 +206,8 @@ function Cookie(
   isHttpOnly,
   inBrowserElement = false,
   originAttributes = {},
-  sameSite = Ci.nsICookie.SAMESITE_UNSET,
-  schemeMap = Ci.nsICookie.SCHEME_UNSET,
+  sameSite = Ci.nsICookie153.SAMESITE_UNSET,
+  schemeMap = Ci.nsICookie153.SCHEME_UNSET,
   isPartitioned = false,
   updateTime = null
 ) {

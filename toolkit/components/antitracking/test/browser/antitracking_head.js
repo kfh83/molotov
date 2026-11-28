@@ -1411,7 +1411,7 @@ this.AntiTracking = {
       });
 
       channel
-        .QueryInterface(Ci.nsIHttpChannelInternal)
+        .QueryInterface(Ci.nsIHttpChannelInternal153)
         .setTopWindowURIIfUnknown(Services.io.newURI(topPage));
 
       function Listener() {}

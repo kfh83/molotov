@@ -56,7 +56,7 @@ function deleteCookies(onlyContext = null) {
     TEST_HOST
   )) {
     if (!onlyContext || cookie.originAttributes.userContextId == onlyContext) {
-      Services.cookies.remove(
+      Services.cookies.remove153(
         cookie.host,
         cookie.name,
         cookie.path,

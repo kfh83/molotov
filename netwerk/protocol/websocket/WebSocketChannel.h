@@ -17,6 +17,7 @@
 #include "nsIProtocolProxyCallback.h"
 #include "nsIChannelEventSink.h"
 #include "nsIHttpChannelInternal.h"
+#include "mozilla/net/HttpChannel52.h"
 #include "mozilla/net/WebSocketConnectionListener.h"
 #include "mozilla/Mutex.h"
 #include "BaseWebSocketChannel.h"
@@ -29,9 +30,9 @@
 class nsIAsyncVerifyRedirectCallback;
 class nsIDashboardEventNotifier;
 class nsIEventTarget;
-class nsIHttpChannel;
+class nsIHttpChannel153;
 class nsIRandomGenerator;
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsIURI;
 
 namespace mozilla {
@@ -63,6 +64,8 @@ enum wsConnectingState {
 
 class WebSocketChannel : public BaseWebSocketChannel,
                          public nsIHttpUpgradeListener,
+                         public nsIHttpUpgradeListener153,
+                         public nsIStreamListener153,
                          public nsIStreamListener,
                          public nsIInputStreamCallback,
                          public nsIOutputStreamCallback,
@@ -78,9 +81,11 @@ class WebSocketChannel : public BaseWebSocketChannel,
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIHTTPUPGRADELISTENER
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIHTTPUPGRADELISTENER153
+  NS_DECL_NSIHTTPUPGRADELISTENER_52_ADAPTER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIOUTPUTSTREAMCALLBACK
   NS_DECL_NSITIMERCALLBACK
@@ -91,16 +96,18 @@ class WebSocketChannel : public BaseWebSocketChannel,
   NS_DECL_NSIOBSERVER
   NS_DECL_NSINAMED
 
-  // nsIWebSocketChannel methods BaseWebSocketChannel didn't implement for us
+  // nsIWebSocketChannel153 methods BaseWebSocketChannel didn't implement for us
   //
+  using BaseWebSocketChannel::AsyncOpen;
+  using BaseWebSocketChannel::GetSecurityInfo;
   NS_IMETHOD AsyncOpen(nsIURI* aURI, const nsACString& aOrigin,
                        JS::Handle<JS::Value> aOriginAttributes,
-                       uint64_t aWindowID, nsIWebSocketListener* aListener,
+                       uint64_t aWindowID, nsIWebSocketListener153* aListener,
                        nsISupports* aContext, JSContext* aCx) override;
   NS_IMETHOD AsyncOpenNative(nsIURI* aURI, const nsACString& aOrigin,
                              const OriginAttributes& aOriginAttributes,
                              uint64_t aWindowID,
-                             nsIWebSocketListener* aListener,
+                             nsIWebSocketListener153* aListener,
                              nsISupports* aContext) override;
   NS_IMETHOD Close(uint16_t aCode, const nsACString& aReason) override;
   NS_IMETHOD SendMsg(const nsACString& aMsg) override;
@@ -225,7 +232,7 @@ class WebSocketChannel : public BaseWebSocketChannel,
   // Set in AsyncOpenNative and AsyncOnChannelRedirect, modified in
   // DoStopSession on IO thread (.forget()).   Probably ok...
   nsCOMPtr<nsIHttpChannelInternal> mChannel;
-  nsCOMPtr<nsIHttpChannel> mHttpChannel;
+  nsCOMPtr<nsIHttpChannel153> mHttpChannel;
 
   nsCOMPtr<nsICancelable> mCancelable MOZ_GUARDED_BY(mMutex);
   // Mainthread only
@@ -251,7 +258,7 @@ class WebSocketChannel : public BaseWebSocketChannel,
 
   // Set on MainThread before multithread use, used on IO thread, cleared on
   // IOThread
-  nsCOMPtr<nsISocketTransport> mTransport;
+  nsCOMPtr<nsISocketTransport153> mTransport;
   nsCOMPtr<nsIAsyncInputStream> mSocketIn;
   nsCOMPtr<nsIAsyncOutputStream> mSocketOut;
   RefPtr<WebSocketConnectionBase> mConnection;

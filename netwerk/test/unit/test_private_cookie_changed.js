@@ -36,9 +36,9 @@ function run_test() {
   let uri = NetUtil.newURI("http://foo.com/");
   let publicChan = makeChan(uri, false);
   let svc = Services.cookies.QueryInterface(Ci.nsICookieService);
-  svc.setCookieStringFromHttp(uri, "oh=hai", publicChan);
+  svc.setCookieStringFromHttp153(uri, "oh=hai", publicChan);
   let privateChan = makeChan(uri, true);
-  svc.setCookieStringFromHttp(uri, "oh=hai", privateChan);
+  svc.setCookieStringFromHttp153(uri, "oh=hai", privateChan);
   Assert.equal(publicNotifications, 1);
   Assert.equal(privateNotifications, 1);
 }

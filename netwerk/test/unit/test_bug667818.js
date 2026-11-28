@@ -35,7 +35,7 @@ add_task(async () => {
   );
 
   // Now sanity check
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     "test2=test2; path=/; domain=example.com;",
     channel

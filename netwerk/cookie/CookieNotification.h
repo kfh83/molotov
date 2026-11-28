@@ -20,8 +20,13 @@ class CookieNotification final : public nsICookieNotification {
   NS_DECL_ISUPPORTS
   NS_DECL_NSICOOKIENOTIFICATION
 
+  // 52 sent the cookie (or the array of deleted cookies) as the subject and
+  // the action as the data string; this returns that string.
+  static const char16_t* LegacyData(nsICookieNotification::Action aAction);
+
   explicit CookieNotification(nsICookieNotification::Action aAction,
-                              nsICookie* aCookie, const nsACString& aBaseDomain,
+                              nsICookie153* aCookie,
+                              const nsACString& aBaseDomain,
                               bool aIsThirdParty = false,
                               nsIArray* aBatchDeletedCookies = nullptr,
                               uint64_t aBrowsingContextId = 0,
@@ -39,7 +44,7 @@ class CookieNotification final : public nsICookieNotification {
 
  private:
   nsICookieNotification::Action mAction;
-  nsCOMPtr<nsICookie> mCookie;
+  nsCOMPtr<nsICookie153> mCookie;
   nsCString mBaseDomain;
   bool mIsThirdParty;
   nsCOMPtr<nsIArray> mBatchDeletedCookies;

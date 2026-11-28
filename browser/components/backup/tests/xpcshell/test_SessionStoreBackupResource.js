@@ -33,7 +33,7 @@ add_setup(async () => {
   });
   for (let i = 0; i < TOTAL_COOKIES; ++i) {
     uri = NetUtil.newURI("https://" + i + ".com/");
-    Services.cookies.setCookieStringFromHttp(uri, "oh=hai", channel);
+    Services.cookies.setCookieStringFromHttp153(uri, "oh=hai", channel);
   }
 
   Assert.equal(Services.cookies.sessionCookies.length, TOTAL_COOKIES);

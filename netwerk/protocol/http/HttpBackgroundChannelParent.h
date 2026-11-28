@@ -47,7 +47,7 @@ class HttpBackgroundChannelParent final : public PHttpBackgroundChannelParent {
                       const bool& aUseResponseHead,
                       const nsHttpHeaderArray& aRequestHeaders,
                       const HttpChannelOnStartRequestArgs& aArgs,
-                      const nsCOMPtr<nsICacheEntry>& aCacheEntry,
+                      const nsCOMPtr<nsICacheEntry153>& aCacheEntry,
                       TimeStamp aOnStartRequestStart);
 
   // To send OnTransportAndData message over background channel.

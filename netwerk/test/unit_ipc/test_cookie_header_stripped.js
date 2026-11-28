@@ -83,8 +83,8 @@ function run_test() {
       false,
       expiry,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_HTTPS
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_HTTPS
     );
     Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
     do_send_remote_message("set-cookie-done");

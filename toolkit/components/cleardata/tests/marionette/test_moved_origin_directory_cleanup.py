@@ -47,8 +47,8 @@ class MovedOriginDirectoryCleanupTestCase(MarionetteTestCase):
                     false,
                     Date.now() + 1000 * 24 * 60 * 60,
                     {},
-                    Ci.nsICookie.SAMESITE_UNSET,
-                    Ci.nsICookie.SCHEME_UNSET
+                    Ci.nsICookie153.SAMESITE_UNSET,
+                    Ci.nsICookie153.SCHEME_UNSET
                 );
                 return promise;
                 """

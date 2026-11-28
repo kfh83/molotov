@@ -442,7 +442,7 @@ mozilla::ipc::IPCResult SocketProcessChild::RecvUpdateDeviceModelId(
 mozilla::ipc::IPCResult
 SocketProcessChild::RecvOnHttpActivityDistributorActivated(
     const bool& aIsActivated) {
-  nsCOMPtr<nsIHttpActivityObserver> distributor;
+  nsCOMPtr<nsIHttpActivityObserver153> distributor;
   distributor = mozilla::components::HttpActivityDistributor::Service();
   if (distributor) {
     distributor->SetIsActive(aIsActivated);
@@ -453,7 +453,7 @@ SocketProcessChild::RecvOnHttpActivityDistributorActivated(
 mozilla::ipc::IPCResult
 SocketProcessChild::RecvOnHttpActivityDistributorObserveProxyResponse(
     const bool& aIsEnabled) {
-  nsCOMPtr<nsIHttpActivityDistributor> distributor;
+  nsCOMPtr<nsIHttpActivityDistributor153> distributor;
   distributor = mozilla::components::HttpActivityDistributor::Service();
   if (distributor) {
     (void)distributor->SetObserveProxyResponse(aIsEnabled);
@@ -464,7 +464,7 @@ SocketProcessChild::RecvOnHttpActivityDistributorObserveProxyResponse(
 mozilla::ipc::IPCResult
 SocketProcessChild::RecvOnHttpActivityDistributorObserveConnection(
     const bool& aIsEnabled) {
-  nsCOMPtr<nsIHttpActivityDistributor> distributor;
+  nsCOMPtr<nsIHttpActivityDistributor153> distributor;
   distributor = mozilla::components::HttpActivityDistributor::Service();
   if (distributor) {
     (void)distributor->SetObserveConnection(aIsEnabled);

@@ -60,7 +60,7 @@ add_task(async function test_tabdialog_content_prompts() {
 
       info("Open a content prompt");
       dialogBox.open(TEST_DIALOG_PATH, {
-        modalType: Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+        modalType: Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
       });
 
       contentPromptDialog = document.querySelector(".content-prompt-dialog");

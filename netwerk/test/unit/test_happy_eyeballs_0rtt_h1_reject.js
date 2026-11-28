@@ -105,7 +105,7 @@ function fetchResult(url) {
       onStopRequest153(req, status) {
         let resumed = false;
         try {
-          resumed = req.securityInfo.resumed;
+          resumed = req.QueryInterface(Ci.nsIChannel153).securityInfo153.resumed;
         } catch (_e) {}
         resolve({
           ok: Components.isSuccessCode(status),

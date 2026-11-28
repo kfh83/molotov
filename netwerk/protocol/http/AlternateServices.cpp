@@ -1125,8 +1125,15 @@ AltSvcOverride::GetAllow1918(bool* allow) {
 
 template class AltSvcTransaction<AltSvcTransactionChild>;
 
+NS_IMETHODIMP
+AltSvcOverride::GetIsFromPredictor(bool* aIsFromPredictor) {
+  *aIsFromPredictor = false;
+  return NS_OK;
+}
+
 NS_IMPL_ISUPPORTS(AltSvcOverride, nsIInterfaceRequestor,
-                  nsISpeculativeConnectionOverrider)
+                  nsISpeculativeConnectionOverrider,
+                  nsISpeculativeConnectionOverrider153)
 
 Http3FirstAltSvcMapping::Http3FirstAltSvcMapping(
     const nsACString& originScheme, const nsACString& originHost,

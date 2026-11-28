@@ -97,7 +97,7 @@ export class NetworkEventRecord {
         // Otherwise if there is no redirect count or if it is identical to the
         // previously detected request, this is an authentication attempt.
         previousEvent.notifyAuthenticationAttempt(
-          this.#request.channel.channelId
+          this.channelId
         );
       }
     }
@@ -124,7 +124,8 @@ export class NetworkEventRecord {
   }
 
   get channelId() {
-    return this.#request.channel.channelId;
+    return this.#request.channel.QueryInterface(Ci.nsIIdentChannel)
+      .channelId153;
   }
 
   get redirectCount() {
@@ -322,7 +323,7 @@ export class NetworkEventRecord {
 
     // Notify the decodedBodySizeMap about the authentication chain as well.
     this.#decodedBodySizeMap.setAuthenticationAttemptMapping(
-      this.#request.channel.channelId,
+      this.channelId,
       nextChannelId
     );
   }
@@ -408,7 +409,7 @@ export class NetworkEventRecord {
   #markRequestComplete() {
     this.#request.alreadyCompleted = true;
     this.#networkEventsMap.delete(this.#requestId);
-    this.#decodedBodySizeMap.delete(this.#request.channel.channelId);
+    this.#decodedBodySizeMap.delete(this.channelId);
 
     if (this.#wrappedChannel) {
       this.#wrappedChannel.removeEventListener(
@@ -439,7 +440,7 @@ export class NetworkEventRecord {
     const sizes = {};
     if (this.#request.isHttpChannel && !blockedReason) {
       sizes.decodedBodySize = this.#decodedBodySizeMap.getDecodedBodySize(
-        this.#request.channel.channelId
+        this.channelId
       );
       sizes.encodedBodySize = this.#request.channel.encodedBodySize;
       sizes.totalTransmittedSize = this.#request.channel.transferSize;

@@ -144,11 +144,11 @@ class nsNTLMContinuationState final : public nsISupports {
   NS_INLINE_DECL_STATIC_IID(NS_NTLMCONTINUATIONSTATE_IID)
   NS_DECL_ISUPPORTS
 
-  nsNTLMContinuationState(already_AddRefed<nsIAuthModule> aModule,
+  nsNTLMContinuationState(already_AddRefed<nsIAuthModule153> aModule,
                           bool aUseNative)
       : mModule(aModule), mUseNative(aUseNative) {}
 
-  const nsCOMPtr<nsIAuthModule> mModule;
+  const nsCOMPtr<nsIAuthModule153> mModule;
   // Whether mModule is the native NTLM implementation or the internal one.
   const bool mUseNative;
 };
@@ -156,8 +156,8 @@ NS_IMPL_ISUPPORTS(nsNTLMContinuationState, nsNTLMContinuationState)
 
 //-----------------------------------------------------------------------------
 
-already_AddRefed<nsIHttpAuthenticator> nsHttpNTLMAuth::GetOrCreate() {
-  nsCOMPtr<nsIHttpAuthenticator> authenticator;
+already_AddRefed<nsIHttpAuthenticator153> nsHttpNTLMAuth::GetOrCreate() {
+  nsCOMPtr<nsIHttpAuthenticator153> authenticator;
   if (gSingleton) {
     authenticator = gSingleton;
   } else {
@@ -169,7 +169,7 @@ already_AddRefed<nsIHttpAuthenticator> nsHttpNTLMAuth::GetOrCreate() {
   return authenticator.forget();
 }
 
-NS_IMPL_ISUPPORTS(nsHttpNTLMAuth, nsIHttpAuthenticator)
+NS_IMPL_ISUPPORTS(nsHttpNTLMAuth, nsIHttpAuthenticator153, nsIHttpAuthenticator)
 
 NS_IMETHODIMP
 nsHttpNTLMAuth::ChallengeReceived(nsIHttpAuthenticableChannel* channel,
@@ -188,7 +188,7 @@ nsHttpNTLMAuth::ChallengeReceived(nsIHttpAuthenticableChannel* channel,
   // If native NTLM auth apis are available and enabled through prefs,
   // try to use them.
   if (challenge.Equals("NTLM"_ns, nsCaseInsensitiveCStringComparator)) {
-    nsCOMPtr<nsIAuthModule> module;
+    nsCOMPtr<nsIAuthModule153> module;
 
     // Use the native NTLM if available
     bool useNative = true;
@@ -208,7 +208,7 @@ nsHttpNTLMAuth::ChallengeReceived(nsIHttpAuthenticableChannel* channel,
         // Try logging in with the user's default credentials. If
         // successful, |identityInvalid| is false, which will trigger
         // a default credentials attempt once we return.
-        module = nsIAuthModule::CreateInstance("sys-ntlm");
+        module = nsIAuthModule153::CreateInstance("sys-ntlm");
       }
 #  ifdef XP_WIN
       else {
@@ -218,7 +218,7 @@ nsHttpNTLMAuth::ChallengeReceived(nsIHttpAuthenticableChannel* channel,
         // password will be sent. We rely on windows internal apis to decide
         // whether we should support this older, less secure version of the
         // protocol.
-        module = nsIAuthModule::CreateInstance("sys-ntlm");
+        module = nsIAuthModule153::CreateInstance("sys-ntlm");
         *identityInvalid = true;
       }
 #  endif  // XP_WIN
@@ -244,7 +244,7 @@ nsHttpNTLMAuth::ChallengeReceived(nsIHttpAuthenticableChannel* channel,
       // Use our internal NTLM implementation. Note, this is less secure,
       // see bug 520607 for details.
       LOG(("Trying to fall back on internal ntlm auth.\n"));
-      module = nsIAuthModule::CreateInstance("ntlm");
+      module = nsIAuthModule153::CreateInstance("ntlm");
 
       useNative = false;
 
@@ -271,7 +271,7 @@ nsHttpNTLMAuth::ChallengeReceived(nsIHttpAuthenticableChannel* channel,
 NS_IMETHODIMP
 nsHttpNTLMAuth::GenerateCredentialsAsync(
     nsIHttpAuthenticableChannel* authChannel,
-    nsIHttpAuthenticatorCallback* aCallback, const nsACString& challenge,
+    nsIHttpAuthenticatorCallback153* aCallback, const nsACString& challenge,
     bool isProxyAuth, const nsAString& domain, const nsAString& username,
     const nsAString& password, nsISupports* sessionState,
     nsISupports* continuationState, nsICancelable** aCancellable) {
@@ -295,14 +295,16 @@ nsHttpNTLMAuth::GenerateCredentials(
   // identityInvalid = false, that means we are using default user
   // credentials; see  nsAuthSSPI::Init method for explanation of this
   // condition
-  if (user.IsEmpty() || pass.IsEmpty()) *aFlags = USING_INTERNAL_IDENTITY;
+  if (user.IsEmpty() || pass.IsEmpty()) {
+    *aFlags = nsIHttpAuthenticator153::USING_INTERNAL_IDENTITY;
+  }
 
   nsresult rv;
   RefPtr<nsNTLMContinuationState> state = do_QueryObject(*continuationState);
   if (!state || !state->mModule) {
     return NS_ERROR_UNEXPECTED;
   }
-  nsCOMPtr<nsIAuthModule> module = state->mModule;
+  nsCOMPtr<nsIAuthModule153> module = state->mModule;
   const bool useNative = state->mUseNative;
 
   void *inBuf, *outBuf;
@@ -430,7 +432,9 @@ nsHttpNTLMAuth::GenerateCredentials(
 
 NS_IMETHODIMP
 nsHttpNTLMAuth::GetAuthFlags(uint32_t* flags) {
-  *flags = CONNECTION_BASED | IDENTITY_INCLUDES_DOMAIN | IDENTITY_ENCRYPTED;
+  *flags = nsIHttpAuthenticator153::CONNECTION_BASED |
+           nsIHttpAuthenticator153::IDENTITY_INCLUDES_DOMAIN |
+           nsIHttpAuthenticator153::IDENTITY_ENCRYPTED;
   return NS_OK;
 }
 

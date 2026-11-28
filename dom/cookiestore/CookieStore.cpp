@@ -39,12 +39,12 @@ namespace {
 int32_t SameSiteToConst(const CookieSameSite& aSameSite) {
   switch (aSameSite) {
     case CookieSameSite::Strict:
-      return nsICookie::SAMESITE_STRICT;
+      return nsICookie153::SAMESITE_STRICT;
     case CookieSameSite::Lax:
-      return nsICookie::SAMESITE_LAX;
+      return nsICookie153::SAMESITE_LAX;
     default:
       MOZ_ASSERT(aSameSite == CookieSameSite::None);
-      return nsICookie::SAMESITE_NONE;
+      return nsICookie153::SAMESITE_NONE;
   }
 }
 

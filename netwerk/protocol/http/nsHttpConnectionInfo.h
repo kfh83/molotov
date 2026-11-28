@@ -250,8 +250,8 @@ class nsHttpConnectionInfo final : public ARefBase {
   }
   bool GetIsTrrServiceChannel() const { return mIsTrrServiceChannel; }
 
-  void SetTRRMode(nsIRequest::TRRMode aTRRMode);
-  nsIRequest::TRRMode GetTRRMode() const { return mTRRMode; }
+  void SetTRRMode(nsIRequest153::TRRMode aTRRMode);
+  nsIRequest153::TRRMode GetTRRMode() const { return mTRRMode; }
 
   void SetIPv4Disabled(bool aNoIPv4);
   bool GetIPv4Disabled() const { return mIPv4Disabled; }
@@ -344,7 +344,7 @@ class nsHttpConnectionInfo final : public ARefBase {
   nsCString mNPNToken;
   nsCString mProxyNPNToken;
   OriginAttributes mOriginAttributes;
-  nsIRequest::TRRMode mTRRMode;
+  nsIRequest153::TRRMode mTRRMode;
 
   uint32_t mTlsFlags = 0;
   uint16_t mIsTrrServiceChannel : 1;

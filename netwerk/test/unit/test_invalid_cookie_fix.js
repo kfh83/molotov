@@ -76,8 +76,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_NONE,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_NONE,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -97,8 +97,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_LAX,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_LAX,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -118,8 +118,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_STRICT,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_STRICT,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -139,8 +139,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -160,8 +160,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_NONE,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_NONE,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -181,8 +181,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -202,8 +202,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -223,8 +223,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -244,8 +244,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -265,8 +265,8 @@ add_task(async function test_invalid_cookie_fix() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET,
       nowInUSec
     )
   );
@@ -297,70 +297,70 @@ add_task(async function test_invalid_cookie_fix() {
     Assert.deepEqual(results, [
       {
         name: "",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: " test8",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test1",
-        sameSite: Ci.nsICookie.SAMESITE_NONE,
+        sameSite: Ci.nsICookie153.SAMESITE_NONE,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test2",
-        sameSite: Ci.nsICookie.SAMESITE_LAX,
+        sameSite: Ci.nsICookie153.SAMESITE_LAX,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test3",
-        sameSite: Ci.nsICookie.SAMESITE_STRICT,
+        sameSite: Ci.nsICookie153.SAMESITE_STRICT,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test4",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test5",
-        sameSite: Ci.nsICookie.SAMESITE_NONE,
+        sameSite: Ci.nsICookie153.SAMESITE_NONE,
         isSecure: 1,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test6",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: farFarInTheFutureInMSec,
       },
       {
         name: "test9",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "testA",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: farFarInThePastInUSec,
         expiry: nearFutureInMSec,
@@ -410,49 +410,49 @@ add_task(async function test_invalid_cookie_fix() {
     Assert.deepEqual(results, [
       {
         name: "test1",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test2",
-        sameSite: Ci.nsICookie.SAMESITE_LAX,
+        sameSite: Ci.nsICookie153.SAMESITE_LAX,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test3",
-        sameSite: Ci.nsICookie.SAMESITE_STRICT,
+        sameSite: Ci.nsICookie153.SAMESITE_STRICT,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test4",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test5",
-        sameSite: Ci.nsICookie.SAMESITE_NONE,
+        sameSite: Ci.nsICookie153.SAMESITE_NONE,
         isSecure: 1,
         creationTime: nowInUSec,
         expiry: nearFutureInMSec,
       },
       {
         name: "test6",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: nowInUSec,
         expiry: results.find(a => a.name === "test6").expiry,
       },
       {
         name: "testA",
-        sameSite: Ci.nsICookie.SAMESITE_UNSET,
+        sameSite: Ci.nsICookie153.SAMESITE_UNSET,
         isSecure: 0,
         creationTime: farFarInThePastInUSec,
         expiry: nearFutureInMSec,

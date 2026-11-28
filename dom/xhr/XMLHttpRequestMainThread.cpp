@@ -2712,7 +2712,7 @@ nsresult XMLHttpRequestMainThread::CreateChannel() {
     loadInfo->SetTriggeringThirdPartyClassificationFlags(flags.thirdPartyFlags);
   }
 
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(mChannel));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(mChannel));
   if (httpChannel) {
     rv = httpChannel->SetRequestMethod(mRequestMethod);
     NS_ENSURE_SUCCESS(rv, rv);
@@ -2815,7 +2815,9 @@ nsresult XMLHttpRequestMainThread::InitiateFetch(
       nsCOMPtr<Document> doc = owner ? owner->GetExtantDoc() : nullptr;
       nsCOMPtr<nsIReferrerInfo> referrerInfo =
           ReferrerInfo::CreateForFetch(mPrincipal, doc);
-      (void)httpChannel->SetReferrerInfoWithoutClone(referrerInfo);
+      nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+          do_QueryInterface(httpChannel);
+      (void)httpChannel153->SetReferrerInfoWithoutClone(referrerInfo);
     }
 
     if (uploadStream) {
@@ -3548,7 +3550,7 @@ void XMLHttpRequestMainThread::SetSource(
   if (!mChannel) {
     return;
   }
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel);
 
   if (httpChannel) {
     httpChannel->SetSource(std::move(aSource));
@@ -3640,7 +3642,9 @@ nsresult XMLHttpRequestMainThread::OnRedirectVerifyCallback(nsresult result,
 
   if (NS_SUCCEEDED(result)) {
     bool rewriteToGET = false;
-    nsCOMPtr<nsIHttpChannel> oldHttpChannel = GetCurrentHttpChannel();
+    nsCOMPtr<nsIHttpChannel> currentHttpChannel = GetCurrentHttpChannel();
+    nsCOMPtr<nsIHttpChannel153> oldHttpChannel =
+        do_QueryInterface(currentHttpChannel);
     // Fetch 4.4.11
     (void)oldHttpChannel->ShouldStripRequestBodyHeader(mRequestMethod,
                                                        &rewriteToGET);
@@ -4385,7 +4389,8 @@ void RequestHeaders::ApplyToChannel(nsIHttpChannel* aChannel,
 
     // Update referrerInfo to override referrer header in system privileged.
     if (header.mName.LowerCaseEqualsASCII("referer")) {
-      DebugOnly<nsresult> rv = aChannel->SetNewReferrerInfo(
+      nsCOMPtr<nsIHttpChannel153> channel = do_QueryInterface(aChannel);
+      DebugOnly<nsresult> rv = channel->SetNewReferrerInfo(
           header.mValue, nsIReferrerInfo::ReferrerPolicyIDL::UNSAFE_URL, true);
       MOZ_ASSERT(NS_SUCCEEDED(rv));
     }

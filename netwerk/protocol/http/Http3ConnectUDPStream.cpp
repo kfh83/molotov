@@ -17,7 +17,7 @@
 
 namespace mozilla::net {
 
-NS_IMPL_ISUPPORTS(Http3ConnectUDPStream, nsIUDPSocket)
+NS_IMPL_ISUPPORTS(Http3ConnectUDPStream, nsIUDPSocket, nsIUDPSocket153)
 
 Http3ConnectUDPStream::Http3ConnectUDPStream(nsAHttpTransaction* aTrans,
                                              Http3SessionBase* aSession,
@@ -198,6 +198,24 @@ NS_IMETHODIMP Http3ConnectUDPStream::SendWithAddr(nsINetAddr* addr,
                                                   const nsTArray<uint8_t>& data,
                                                   uint32_t* _retval) {
   return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP Http3ConnectUDPStream::Send(const nsACString& host, uint16_t port,
+                                          const uint8_t* data,
+                                          uint32_t dataLength,
+                                          uint32_t* _retval) {
+  nsTArray<uint8_t> array;
+  array.AppendElements(data, dataLength);
+  return Send(host, port, array, _retval);
+}
+
+NS_IMETHODIMP Http3ConnectUDPStream::SendWithAddr(nsINetAddr* addr,
+                                                  const uint8_t* data,
+                                                  uint32_t dataLength,
+                                                  uint32_t* _retval) {
+  nsTArray<uint8_t> array;
+  array.AppendElements(data, dataLength);
+  return SendWithAddr(addr, array, _retval);
 }
 
 NS_IMETHODIMP Http3ConnectUDPStream::RecvWithAddr(mozilla::net::NetAddr* addr,

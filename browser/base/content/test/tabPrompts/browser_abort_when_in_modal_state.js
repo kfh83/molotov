@@ -20,7 +20,7 @@ add_task(async function test_check_multiple_prompts() {
     setTimeout(() => {
       Services.prompt.alertBC(
         window.browsingContext,
-        Ci.nsIPrompt.MODAL_TYPE_WINDOW,
+        Ci.nsIPrompt153.MODAL_TYPE_WINDOW,
         "Some title",
         "some message"
       );

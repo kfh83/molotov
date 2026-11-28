@@ -19,7 +19,7 @@ registerCleanupFunction(() => {
 add_task(function test_FPI_off() {
   Services.prefs.setBoolPref(PREF_FPI, false);
 
-  for (let i = 0; i <= Ci.nsICookieService.BEHAVIOR_LAST; ++i) {
+  for (let i = 0; i <= Ci.nsICookieService153.BEHAVIOR_LAST; ++i) {
     Services.prefs.setIntPref(PREF_COOKIE_BEHAVIOR, i);
     equal(Services.prefs.getIntPref(PREF_COOKIE_BEHAVIOR), i);
     equal(Services.cookies.getCookieBehavior(false), i);
@@ -27,7 +27,7 @@ add_task(function test_FPI_off() {
 
   Services.prefs.clearUserPref(PREF_COOKIE_BEHAVIOR);
 
-  for (let i = 0; i <= Ci.nsICookieService.BEHAVIOR_LAST; ++i) {
+  for (let i = 0; i <= Ci.nsICookieService153.BEHAVIOR_LAST; ++i) {
     Services.prefs.setIntPref(PREF_COOKIE_BEHAVIOR_PBMODE, i);
     equal(Services.prefs.getIntPref(PREF_COOKIE_BEHAVIOR_PBMODE), i);
     equal(Services.cookies.getCookieBehavior(true), i);
@@ -37,26 +37,26 @@ add_task(function test_FPI_off() {
 add_task(function test_FPI_on() {
   Services.prefs.setBoolPref(PREF_FPI, true);
 
-  for (let i = 0; i <= Ci.nsICookieService.BEHAVIOR_LAST; ++i) {
+  for (let i = 0; i <= Ci.nsICookieService153.BEHAVIOR_LAST; ++i) {
     Services.prefs.setIntPref(PREF_COOKIE_BEHAVIOR, i);
     equal(Services.prefs.getIntPref(PREF_COOKIE_BEHAVIOR), i);
     equal(
       Services.cookies.getCookieBehavior(false),
-      i == Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN
-        ? Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+      i == Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN
+        ? Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
         : i
     );
   }
 
   Services.prefs.clearUserPref(PREF_COOKIE_BEHAVIOR);
 
-  for (let i = 0; i <= Ci.nsICookieService.BEHAVIOR_LAST; ++i) {
+  for (let i = 0; i <= Ci.nsICookieService153.BEHAVIOR_LAST; ++i) {
     Services.prefs.setIntPref(PREF_COOKIE_BEHAVIOR_PBMODE, i);
     equal(Services.prefs.getIntPref(PREF_COOKIE_BEHAVIOR_PBMODE), i);
     equal(
       Services.cookies.getCookieBehavior(true),
-      i == Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN
-        ? Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+      i == Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN
+        ? Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
         : i
     );
   }
@@ -68,7 +68,7 @@ add_task(function test_private_cookieBehavior_mirroring() {
   // Test that the private cookieBehavior getter will return the regular pref if
   // the regular pref has a user value and the private pref has a default value.
   Services.prefs.clearUserPref(PREF_COOKIE_BEHAVIOR_PBMODE);
-  for (let i = 0; i <= Ci.nsICookieService.BEHAVIOR_LAST; ++i) {
+  for (let i = 0; i <= Ci.nsICookieService153.BEHAVIOR_LAST; ++i) {
     Services.prefs.setIntPref(PREF_COOKIE_BEHAVIOR, i);
     if (!Services.prefs.prefHasUserValue(PREF_COOKIE_BEHAVIOR)) {
       continue;
@@ -79,13 +79,13 @@ add_task(function test_private_cookieBehavior_mirroring() {
 
   // Test that the private cookieBehavior getter will always return the private
   // pref if the private cookieBehavior has a user value.
-  for (let i = 0; i <= Ci.nsICookieService.BEHAVIOR_LAST; ++i) {
+  for (let i = 0; i <= Ci.nsICookieService153.BEHAVIOR_LAST; ++i) {
     Services.prefs.setIntPref(PREF_COOKIE_BEHAVIOR_PBMODE, i);
     if (!Services.prefs.prefHasUserValue(PREF_COOKIE_BEHAVIOR_PBMODE)) {
       continue;
     }
 
-    for (let j = 0; j <= Ci.nsICookieService.BEHAVIOR_LAST; ++j) {
+    for (let j = 0; j <= Ci.nsICookieService153.BEHAVIOR_LAST; ++j) {
       Services.prefs.setIntPref(PREF_COOKIE_BEHAVIOR, j);
 
       equal(Services.cookies.getCookieBehavior(true), i);

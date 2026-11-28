@@ -118,15 +118,15 @@ function checkHttpActivities(activites) {
   let foundConnectionCreated = false;
   for (let activity of activites) {
     switch (activity.subType) {
-      case Ci.nsIHttpActivityObserver.ACTIVITY_SUBTYPE_DNSANDSOCKET_CREATED:
-      case Ci.nsIHttpActivityObserver
+      case Ci.nsIHttpActivityObserver153.ACTIVITY_SUBTYPE_DNSANDSOCKET_CREATED:
+      case Ci.nsIHttpActivityObserver153
         .ACTIVITY_SUBTYPE_SPECULATIVE_DNSANDSOCKET_CREATED:
         foundDNSAndSocket = true;
         break;
-      case Ci.nsIHttpActivityDistributor.ACTIVITY_SUBTYPE_ECH_SET:
+      case Ci.nsIHttpActivityDistributor153.ACTIVITY_SUBTYPE_ECH_SET:
         foundSettingECH = true;
         break;
-      case Ci.nsIHttpActivityDistributor.ACTIVITY_SUBTYPE_CONNECTION_CREATED:
+      case Ci.nsIHttpActivityDistributor153.ACTIVITY_SUBTYPE_CONNECTION_CREATED:
         foundConnectionCreated = true;
         break;
       default:
@@ -151,9 +151,9 @@ async function testWrapper(alpnAdvertisement) {
 
   let observerService = Cc[
     "@mozilla.org/network/http-activity-distributor;1"
-  ].getService(Ci.nsIHttpActivityDistributor);
+  ].getService(Ci.nsIHttpActivityDistributor153);
   let observer = new ActivityObserver();
-  observerService.addObserver(observer);
+  observerService.addObserver153(observer);
   observerService.observeConnection = true;
 
   Services.prefs.setCharPref(
@@ -205,7 +205,7 @@ async function testWrapper(alpnAdvertisement) {
   HandshakeTelemetryHelpers.resetHistograms();
   let chan = makeChan(`https://ech-private.example.com`);
   await channelOpenPromise(chan, CL_ALLOW_UNKNOWN_CL);
-  let securityInfo = chan.securityInfo;
+  let securityInfo = chan.QueryInterface(Ci.nsIChannel153).securityInfo153;
   Assert.ok(securityInfo.isAcceptedEch, "This host should have accepted ECH");
 
   // Only check telemetry if network process is disabled.
@@ -215,7 +215,7 @@ async function testWrapper(alpnAdvertisement) {
   }
 
   await trrServer.stop();
-  observerService.removeObserver(observer);
+  observerService.removeObserver153(observer);
   observerService.observeConnection = false;
 
   let filtered = observer.activites.filter(

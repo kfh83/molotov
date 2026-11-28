@@ -475,7 +475,7 @@ BrowserGlue.prototype = {
 
     let rv = await Services.prompt.asyncConfirmEx(
       window.browsingContext,
-      Ci.nsIPrompt.MODAL_TYPE_INTERNAL_WINDOW,
+      Ci.nsIPrompt153.MODAL_TYPE_INTERNAL_WINDOW,
       promptTitle,
       promptMessage,
       buttonFlags,

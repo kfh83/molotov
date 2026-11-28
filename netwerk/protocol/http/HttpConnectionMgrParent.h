@@ -22,9 +22,9 @@ class HttpConnectionMgrParent final : public PHttpConnectionMgrParent,
   explicit HttpConnectionMgrParent() = default;
 
   static uint32_t AddHttpUpgradeListenerToMap(
-      nsIHttpUpgradeListener* aListener);
+      nsIHttpUpgradeListener153* aListener);
   static void RemoveHttpUpgradeListenerFromMap(uint32_t aId);
-  static Maybe<nsCOMPtr<nsIHttpUpgradeListener>>
+  static Maybe<nsCOMPtr<nsIHttpUpgradeListener153>>
   GetAndRemoveHttpUpgradeListener(uint32_t aId);
 
  private:
@@ -33,7 +33,7 @@ class HttpConnectionMgrParent final : public PHttpConnectionMgrParent,
   bool mShutDown{false};
   static uint32_t sListenerId MOZ_GUARDED_BY(sLock);
   static StaticMutex sLock;
-  static nsTHashMap<uint32_t, nsCOMPtr<nsIHttpUpgradeListener>>
+  static nsTHashMap<uint32_t, nsCOMPtr<nsIHttpUpgradeListener153>>
       sHttpUpgradeListenerMap MOZ_GUARDED_BY(sLock);
 };
 

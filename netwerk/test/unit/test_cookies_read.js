@@ -49,7 +49,7 @@ add_task(async () => {
   });
   for (let i = 0; i < CMAX; ++i) {
     uri = NetUtil.newURI("http://" + i + ".com/");
-    Services.cookies.setCookieStringFromHttp(
+    Services.cookies.setCookieStringFromHttp153(
       uri,
       "oh=hai; max-age=1000",
       channel
@@ -97,11 +97,11 @@ add_task(async () => {
   // remove some of the cookies, in both reverse and forward order
   for (let i = 100; i-- > 0; ) {
     let host = i.toString() + ".com";
-    Services.cookies.remove(host, "oh", "/", {});
+    Services.cookies.remove153(host, "oh", "/", {});
   }
   for (let i = CMAX - 100; i < CMAX; ++i) {
     let host = i.toString() + ".com";
-    Services.cookies.remove(host, "oh", "/", {});
+    Services.cookies.remove153(host, "oh", "/", {});
   }
 
   // check the count

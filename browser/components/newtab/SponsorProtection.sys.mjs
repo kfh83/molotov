@@ -185,7 +185,9 @@ export class _SponsorProtection {
     }
 
     // requestSize includes the request headers and payload
-    const requestSize = channel.requestSize;
+    const requestSize = channel.QueryInterface(
+      Ci.nsIHttpChannel153
+    ).requestSize;
 
     // transferSize includes the response headers and payload
     const responseSize = channel.transferSize;

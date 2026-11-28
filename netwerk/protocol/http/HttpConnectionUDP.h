@@ -25,7 +25,7 @@
 #include "Http3Session.h"
 
 class nsIDNSRecord;
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsITLSSocketControl;
 
 namespace mozilla {
@@ -64,7 +64,7 @@ class HttpConnectionUDP final : public HttpConnectionBase,
                               nsIDNSRecord* dnsRecord, nsresult status,
                               nsIInterfaceRequestor* callbacks, uint32_t caps);
   [[nodiscard]] nsresult InitWithSocket(nsHttpConnectionInfo* info,
-                                        nsIUDPSocket* aSocket,
+                                        nsIUDPSocket153* aSocket,
                                         NetAddr aPeerAddr,
                                         nsIInterfaceRequestor* callbacks,
                                         uint32_t caps);
@@ -84,7 +84,7 @@ class HttpConnectionUDP final : public HttpConnectionBase,
   nsresult GetSelfAddr(NetAddr* addr) override;
   nsresult GetPeerAddr(NetAddr* addr) override;
   bool ResolvedByTRR() override;
-  nsIRequest::TRRMode EffectiveTRRMode() override;
+  nsIRequest153::TRRMode EffectiveTRRMode() override;
   TRRSkippedReason TRRSkipReason() override;
   bool GetEchConfigUsed() override { return false; }
 
@@ -108,7 +108,7 @@ class HttpConnectionUDP final : public HttpConnectionBase,
   void SetDontExclude() override;
 
  private:
-  nsresult InitCommon(nsIUDPSocket* aSocket, const NetAddr& aPeerAddr,
+  nsresult InitCommon(nsIUDPSocket153* aSocket, const NetAddr& aPeerAddr,
                       nsIInterfaceRequestor* callbacks, uint32_t caps,
                       bool isInTunnel);
   [[nodiscard]] nsresult OnTransactionDone(nsresult reason);
@@ -138,12 +138,12 @@ class HttpConnectionUDP final : public HttpConnectionBase,
   nsCOMPtr<nsITimer> mForceSendTimer;
 
   PRIntervalTime mLastRequestBytesSentTime = 0;
-  nsCOMPtr<nsIUDPSocket> mSocket;
+  nsCOMPtr<nsIUDPSocket153> mSocket;
 
   nsCOMPtr<nsINetAddr> mSelfAddr;
   nsCOMPtr<nsINetAddr> mPeerAddr;
   bool mResolvedByTRR = false;
-  nsIRequest::TRRMode mEffectiveTRRMode = nsIRequest::TRR_DEFAULT_MODE;
+  nsIRequest153::TRRMode mEffectiveTRRMode = nsIRequest153::TRR_DEFAULT_MODE;
   TRRSkippedReason mTRRSkipReason = nsITRRSkipReason::TRR_UNSET;
 
  private:

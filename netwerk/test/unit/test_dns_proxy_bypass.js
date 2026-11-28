@@ -74,7 +74,7 @@ add_task(async function test_dns_websocket_channel() {
   );
 
   await new Promise(resolve =>
-    chan.asyncOpen(uri, url, {}, 0, new WSListener(resolve), null)
+    chan.asyncOpen(uri, url, 0, new WSListener(resolve), null)
   );
 });
 

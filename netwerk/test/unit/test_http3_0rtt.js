@@ -23,7 +23,7 @@ Http3Listener.prototype = {
     Assert.equal(request.status, Cr.NS_OK);
     Assert.equal(request.responseStatus, 200);
 
-    let secinfo = request.securityInfo;
+    let secinfo = request.QueryInterface(Ci.nsIChannel153).securityInfo153;
     Assert.equal(secinfo.resumed, this.resumed);
     Assert.notEqual(secinfo.serverCert, null);
   },

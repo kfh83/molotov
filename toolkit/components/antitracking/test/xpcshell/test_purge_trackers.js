@@ -709,8 +709,8 @@ add_task(async function () {
   const cookieBehaviors = [
     Ci.nsICookieService.BEHAVIOR_REJECT_FOREIGN,
     Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
   ];
 
   for (let cookieBehavior of cookieBehaviors) {

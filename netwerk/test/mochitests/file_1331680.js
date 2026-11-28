@@ -4,7 +4,7 @@ var observer = {
   observe(subject, topic) {
     if (topic == "cookie-changed") {
       let notification = subject.QueryInterface(Ci.nsICookieNotification);
-      let cookie = notification.cookie.QueryInterface(Ci.nsICookie);
+      let cookie = notification.cookie.QueryInterface(Ci.nsICookie153);
       sendAsyncMessage("cookieName", cookie.name + "=" + cookie.value);
       sendAsyncMessage("cookieOperation", notification.action);
     }

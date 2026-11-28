@@ -37,7 +37,7 @@ class RecordingChannelFilter {
     let isTRR = false;
     try {
       isTRR = channel.QueryInterface(
-        Ci.nsIHttpChannelInternal
+        Ci.nsIHttpChannelInternal153
       ).isTRRServiceChannel;
     } catch (e) {
       // Not an HTTP channel; leave isTRR false.

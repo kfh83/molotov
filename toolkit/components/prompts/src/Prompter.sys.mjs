@@ -16,7 +16,7 @@ const {
   MODAL_TYPE_CONTENT,
   MODAL_TYPE_WINDOW,
   MODAL_TYPE_INTERNAL_WINDOW,
-} = Ci.nsIPrompt;
+} = Ci.nsIPrompt153;
 
 const COMMON_DIALOG = "chrome://global/content/commonDialog.xhtml";
 const SELECT_DIALOG = "chrome://global/content/selectDialog.xhtml";
@@ -46,7 +46,11 @@ Prompter.prototype = {
   getPrompt(domWin, iid) {
     // This is still kind of dumb; the C++ code delegated to login manager
     // here, which in turn calls back into us via nsIPromptService.
-    if (iid.equals(Ci.nsIAuthPrompt2) || iid.equals(Ci.nsIAuthPrompt)) {
+    if (
+      iid.equals(Ci.nsIAuthPrompt2) ||
+      iid.equals(Ci.nsIAuthPrompt) ||
+      iid.equals(Ci.nsIAuthPrompt153)
+    ) {
       try {
         let pwmgr = Cc[
           "@mozilla.org/passwordmanager/authpromptfactory;1"
@@ -579,7 +583,7 @@ Prompter.prototype = {
    */
   select(domWin, title, text, list, selected) {
     let p = this.pickPrompter({ domWin });
-    return p.select(title, text, list, selected);
+    return p.select153(title, text, list, selected);
   },
 
   /**
@@ -599,7 +603,7 @@ Prompter.prototype = {
    */
   selectBC(browsingContext, modalType, ...promptArgs) {
     let p = this.pickPrompter({ browsingContext, modalType });
-    return p.select(...promptArgs);
+    return p.select153(...promptArgs);
   },
 
   /**
@@ -618,7 +622,7 @@ Prompter.prototype = {
    */
   asyncSelect(browsingContext, modalType, ...promptArgs) {
     let p = this.pickPrompter({ browsingContext, modalType, async: true });
-    return p.select(...promptArgs);
+    return p.select153(...promptArgs);
   },
 
   /**
@@ -968,7 +972,9 @@ class ModalPrompter {
 
     this.QueryInterface = ChromeUtils.generateQI([
       "nsIPrompt",
+      "nsIPrompt153",
       "nsIAuthPrompt",
+      "nsIAuthPrompt153",
       "nsIAuthPrompt2",
       "nsIWritablePropertyBag2",
     ]);
@@ -1307,9 +1313,7 @@ class ModalPrompter {
     // Both have 6 args, so use types.
     if (typeof arguments[2] == "object") {
       // Add the null channel:
-      let args = Array.from(arguments);
-      args.unshift(null);
-      return this.nsIPrompt_promptUsernameAndPassword.apply(this, args);
+      return this.nsIPrompt_promptUsernameAndPassword(null, ...arguments);
     }
     return this.nsIAuthPrompt_promptUsernameAndPassword.apply(this, arguments);
   }
@@ -1318,11 +1322,25 @@ class ModalPrompter {
     // Both have 5 args, so use types.
     if (typeof arguments[2] == "object") {
       // Add the null channel:
-      let args = Array.from(arguments);
-      args.unshift(null);
-      return this.nsIPrompt_promptPassword.apply(this, args);
+      return this.nsIPrompt_promptPassword(null, ...arguments);
     }
     return this.nsIAuthPrompt_promptPassword.apply(this, arguments);
+  }
+
+  /* ----------  nsIPrompt153  ---------- */
+
+  promptUsernameAndPassword153(title, text, user, pass) {
+    return this.nsIPrompt_promptUsernameAndPassword(
+      null,
+      title,
+      text,
+      user,
+      pass
+    );
+  }
+
+  promptPassword153(title, text, pass) {
+    return this.nsIPrompt_promptPassword(null, title, text, pass);
   }
 
   /* ----------  nsIPrompt  ---------- */
@@ -1473,11 +1491,11 @@ class ModalPrompter {
       }
     }
 
-    if (flags & Ci.nsIPrompt.BUTTON_POS_1_IS_SECONDARY) {
+    if (flags & Ci.nsIPrompt153.BUTTON_POS_1_IS_SECONDARY) {
       args.isExtra1Secondary = true;
     }
 
-    if (flags & Ci.nsIPrompt.SHOW_SPINNER) {
+    if (flags & Ci.nsIPrompt153.SHOW_SPINNER) {
       args.headerIconCSSValue = "url('chrome://global/skin/icons/loading.svg')";
     }
 
@@ -1529,7 +1547,15 @@ class ModalPrompter {
     return ok;
   }
 
-  nsIPrompt_promptUsernameAndPassword(channel, title, text, user, pass) {
+  nsIPrompt_promptUsernameAndPassword(
+    channel,
+    title,
+    text,
+    user,
+    pass,
+    checkLabel = null,
+    checkValue = null
+  ) {
     if (!title) {
       title = InternalPromptUtils.getLocalizedString(
         "PromptUsernameAndPassword3",
@@ -1548,6 +1574,12 @@ class ModalPrompter {
       ok: false,
     };
 
+    // The nsIPrompt flavor offers a checkbox.
+    if (checkValue) {
+      args.checkLabel = checkLabel;
+      args.checked = this.async ? checkValue : checkValue.value;
+    }
+
     if (this.async) {
       return this.openPromptAsync(args, result => ({
         user: result.user,
@@ -1561,6 +1593,9 @@ class ModalPrompter {
     // Did user click Ok or Cancel?
     let ok = args.ok;
     if (ok) {
+      if (checkValue) {
+        checkValue.value = args.checked;
+      }
       user.value = args.user;
       pass.value = args.pass;
     }
@@ -1568,7 +1603,14 @@ class ModalPrompter {
     return ok;
   }
 
-  nsIPrompt_promptPassword(channel, title, text, pass) {
+  nsIPrompt_promptPassword(
+    channel,
+    title,
+    text,
+    pass,
+    checkLabel = null,
+    checkValue = null
+  ) {
     if (!title) {
       title = InternalPromptUtils.getLocalizedString("PromptPassword3", [
         InternalPromptUtils.getBrandFullName(),
@@ -1585,6 +1627,12 @@ class ModalPrompter {
       ok: false,
     };
 
+    // The nsIPrompt flavor offers a checkbox.
+    if (checkValue) {
+      args.checkLabel = checkLabel;
+      args.checked = this.async ? checkValue : checkValue.value;
+    }
+
     if (this.async) {
       return this.openPromptAsync(args, result => ({
         pass: result.pass,
@@ -1597,13 +1645,20 @@ class ModalPrompter {
     // Did user click Ok or Cancel?
     let ok = args.ok;
     if (ok) {
+      if (checkValue) {
+        checkValue.value = args.checked;
+      }
       pass.value = args.pass;
     }
 
     return ok;
   }
 
-  select(title, text, list, selected) {
+  select(title, text, count, list, selected) {
+    return this.select153(title, text, list, selected);
+  }
+
+  select153(title, text, list, selected) {
     if (!title) {
       title = InternalPromptUtils.getLocalizedString("Select");
     }

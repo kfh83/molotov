@@ -95,7 +95,8 @@ URLFetcher.prototype = {
       if (
         this._xhr &&
         this._xhr.channel &&
-        this._xhr.channel.QueryInterface(Ci.nsIHttpChannelInternal).isProxyUsed
+        this._xhr.channel.QueryInterface(Ci.nsIHttpChannelInternal153)
+          .isProxyUsed
       ) {
         return true;
       }

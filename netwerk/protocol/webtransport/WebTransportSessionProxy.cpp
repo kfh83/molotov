@@ -132,7 +132,7 @@ nsresult WebTransportSessionProxy::AsyncConnectWithClient(
   NS_ENSURE_SUCCESS(rv, rv);
 
   // configure HTTP specific stuff
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel);
   if (!httpChannel) {
     mChannel = nullptr;
     return NS_ERROR_ABORT;
@@ -173,7 +173,7 @@ nsresult WebTransportSessionProxy::AsyncConnectWithClient(
     return rv;
   }
 
-  nsCOMPtr<nsIHttpChannelInternal> internalChannel =
+  nsCOMPtr<nsIHttpChannelInternal153> internalChannel =
       do_QueryInterface(mChannel);
   if (!internalChannel) {
     mChannel = nullptr;

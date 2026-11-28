@@ -92,7 +92,7 @@ class nsHttpTransaction final : public nsAHttpTransaction,
   bool IsHttp2Websocket() override { return mIsHttp2Websocket; }
   bool Closed() { return mClosed; }
 
-  void SetTRRInfo(nsIRequest::TRRMode aMode,
+  void SetTRRInfo(nsIRequest153::TRRMode aMode,
                   TRRSkippedReason aSkipReason) override {
     mEffectiveTRRMode = aMode;
     mTRRSkipReason = aSkipReason;
@@ -636,8 +636,8 @@ class nsHttpTransaction final : public nsAHttpTransaction,
   nsILoadInfo::IPAddressSpace mTargetIpAddressSpace{
       nsILoadInfo::IPAddressSpace::Unknown};
   bool mResolvedByTRR{false};
-  Atomic<nsIRequest::TRRMode, Relaxed> mEffectiveTRRMode{
-      nsIRequest::TRR_DEFAULT_MODE};
+  Atomic<nsIRequest153::TRRMode, Relaxed> mEffectiveTRRMode{
+      nsIRequest153::TRR_DEFAULT_MODE};
   Atomic<TRRSkippedReason, Relaxed> mTRRSkipReason{nsITRRSkipReason::TRR_UNSET};
   bool mEchConfigUsed = false;
 

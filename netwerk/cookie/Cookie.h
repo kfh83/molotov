@@ -5,7 +5,7 @@
 #ifndef mozilla_net_Cookie_h
 #define mozilla_net_Cookie_h
 
-#include "nsICookie.h"
+#include "nsICookie2.h"
 #include "nsIMemoryReporter.h"
 #include "nsString.h"
 
@@ -29,19 +29,37 @@ namespace net {
  * implementation
  ******************************************************************************/
 
-class Cookie final : public nsICookie {
+class Cookie final : public nsICookie2, public nsICookie153 {
   MOZ_DEFINE_MALLOC_SIZE_OF(MallocSizeOf)
 
  public:
   // nsISupports
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICOOKIE
+  NS_DECL_NSICOOKIE153
+
+  // nsICookie and nsICookie2 members the 153 declaration lacks or gives other
+  // units (52's expires and expiry are in seconds).
+  NS_IMETHOD GetExpires(uint64_t* aExpires) override;
+  NS_IMETHOD GetStatus(nsCookieStatus* aStatus) override;
+  NS_IMETHOD GetPolicy(nsCookiePolicy* aPolicy) override;
+  NS_IMETHOD GetExpiry(int64_t* aExpiry) override;
+
+  static Cookie* Cast(Cookie* aCookie) { return aCookie; }
+  static const Cookie* Cast(const Cookie* aCookie) { return aCookie; }
 
   static Cookie* Cast(nsICookie* aCookie) {
     return static_cast<Cookie*>(aCookie);
   }
 
   static const Cookie* Cast(const nsICookie* aCookie) {
+    return static_cast<const Cookie*>(aCookie);
+  }
+
+  static Cookie* Cast(nsICookie153* aCookie) {
+    return static_cast<Cookie*>(aCookie);
+  }
+
+  static const Cookie* Cast(const nsICookie153* aCookie) {
     return static_cast<const Cookie*>(aCookie);
   }
 
@@ -164,28 +182,36 @@ class Cookie final : public nsICookie {
   uint32_t mKeyHash{0};
 };
 
-// Comparator class for sorting cookies before sending to a server.
+// Cookie has two nsISupports bases (nsICookie2 and nsICookie153).
+inline nsISupports* ToSupports(Cookie* aCookie) {
+  return static_cast<nsICookie2*>(aCookie);
+}
+
+// Comparator class for sorting cookies before sending to a server. Elements
+// may be Cookie, nsICookie or nsICookie153 pointers.
 class CompareCookiesForSending {
  public:
-  bool Equals(const nsICookie* aCookie1, const nsICookie* aCookie2) const {
-    return Cookie::Cast(aCookie1)->CreationTimeInUSec() ==
-               Cookie::Cast(aCookie2)->CreationTimeInUSec() &&
-           Cookie::Cast(aCookie2)->Path().Length() ==
-               Cookie::Cast(aCookie1)->Path().Length();
+  template <typename T>
+  bool Equals(const T& aCookie1, const T& aCookie2) const {
+    return Cookie::Cast(&*aCookie1)->CreationTimeInUSec() ==
+               Cookie::Cast(&*aCookie2)->CreationTimeInUSec() &&
+           Cookie::Cast(&*aCookie2)->Path().Length() ==
+               Cookie::Cast(&*aCookie1)->Path().Length();
   }
 
-  bool LessThan(const nsICookie* aCookie1, const nsICookie* aCookie2) const {
+  template <typename T>
+  bool LessThan(const T& aCookie1, const T& aCookie2) const {
     // compare by cookie path length in accordance with RFC2109
-    int32_t result = Cookie::Cast(aCookie2)->Path().Length() -
-                     Cookie::Cast(aCookie1)->Path().Length();
+    int32_t result = Cookie::Cast(&*aCookie2)->Path().Length() -
+                     Cookie::Cast(&*aCookie1)->Path().Length();
     if (result != 0) return result < 0;
 
     // when path lengths match, older cookies should be listed first.  this is
     // required for backwards compatibility since some websites erroneously
     // depend on receiving cookies in the order in which they were sent to the
     // browser!  see bug 236772.
-    return Cookie::Cast(aCookie1)->CreationTimeInUSec() <
-           Cookie::Cast(aCookie2)->CreationTimeInUSec();
+    return Cookie::Cast(&*aCookie1)->CreationTimeInUSec() <
+           Cookie::Cast(&*aCookie2)->CreationTimeInUSec();
   }
 };
 

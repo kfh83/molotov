@@ -48,12 +48,12 @@ async function test_cookie_settings({
   channel.QueryInterface(Ci.nsIHttpChannelInternal).forceAllowThirdPartyCookie =
     true;
   Services.cookies.removeAll();
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     firstPartyURI,
     "key=value; SameSite=None; Secure;",
     channel
   );
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     thirdPartyURI,
     "key=value; SameSite=None; Secure;",
     channel
@@ -81,7 +81,7 @@ async function test_cookie_settings({
   // Add a cookie so we can check if it persists past the end of the session
   // but, first remove existing cookies set by this host to put us in a known state
   Services.cookies.removeAll();
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     firstPartyURI,
     "key=value; max-age=1000; SameSite=None; Secure;",
     channel

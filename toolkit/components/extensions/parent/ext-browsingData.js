@@ -108,7 +108,7 @@ const clearCookies = async function (options) {
             options.cookieStoreId)
       ) {
         // This cookie was created after our cutoff, clear it.
-        cookieMgr.remove(
+        cookieMgr.remove153(
           cookie.host,
           cookie.name,
           cookie.path,

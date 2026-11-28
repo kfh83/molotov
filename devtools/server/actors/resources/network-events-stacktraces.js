@@ -73,10 +73,13 @@ class NetworkEventStackTracesWatcher {
       return;
     }
 
-    const oldId = oldChannel.channelId;
+    const oldId = oldChannel.QueryInterface(Ci.nsIIdentChannel).channelId153;
     const stacktrace = this.stacktraces.get(oldId);
     if (stacktrace) {
-      this._setStackTrace(newChannel.channelId, stacktrace);
+      this._setStackTrace(
+        newChannel.QueryInterface(Ci.nsIIdentChannel).channelId153,
+        stacktrace
+      );
     }
   }
 
@@ -87,11 +90,11 @@ class NetworkEventStackTracesWatcher {
       // methods / attributes for later code that could assume we are dealing
       // with a nsIHttpChannel.
       channel = subject.QueryInterface(Ci.nsIHttpChannel);
-      id = channel.channelId;
+      id = channel.QueryInterface(Ci.nsIIdentChannel).channelId153;
     } catch (e1) {
       try {
         channel = subject.QueryInterface(Ci.nsIIdentChannel);
-        id = channel.channelId;
+        id = channel.channelId153;
       } catch (e2) {
         // WebSocketChannels do not have IDs, so use the serial. When a WebSocket is
         // opened in a content process, a channel is created locally but the HTTP

@@ -126,7 +126,7 @@ nsresult nsPrefetchNode::OpenChannel() {
   NS_ENSURE_SUCCESS(rv, rv);
 
   // configure HTTP specific stuff
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel);
   if (httpChannel) {
     DebugOnly<nsresult> success = httpChannel->SetReferrerInfo(mReferrerInfo);
     MOZ_ASSERT(NS_SUCCEEDED(success));

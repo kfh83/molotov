@@ -20,7 +20,8 @@
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(WebSocketConnectionChild, nsIHttpUpgradeListener)
+NS_IMPL_ISUPPORTS(WebSocketConnectionChild, nsIHttpUpgradeListener,
+                  nsIHttpUpgradeListener153)
 
 WebSocketConnectionChild::WebSocketConnectionChild() {
   LOG(("WebSocketConnectionChild ctor %p\n", this));
@@ -65,11 +66,11 @@ void WebSocketConnectionChild::Init(uint32_t aListenerId) {
 // nsIHttpUpgradeListener
 NS_IMETHODIMP
 WebSocketConnectionChild::OnTransportAvailable(
-    nsISocketTransport* aTransport, nsIAsyncInputStream* aSocketIn,
+    nsISocketTransport153* aTransport, nsIAsyncInputStream* aSocketIn,
     nsIAsyncOutputStream* aSocketOut) {
   LOG(("WebSocketConnectionChild::OnTransportAvailable %p\n", this));
   if (!OnSocketThread()) {
-    nsCOMPtr<nsISocketTransport> transport = aTransport;
+    nsCOMPtr<nsISocketTransport153> transport = aTransport;
     nsCOMPtr<nsIAsyncInputStream> inputStream = aSocketIn;
     nsCOMPtr<nsIAsyncOutputStream> outputStream = aSocketOut;
     RefPtr<WebSocketConnectionChild> self = this;

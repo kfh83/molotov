@@ -1,7 +1,7 @@
 "use strict";
 
 // eslint-disable-next-line mozilla/use-services
-let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager);
+let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager153);
 
 addMessageListener("getCookieCountAndClear", () => {
   let count = cs.cookies.length;

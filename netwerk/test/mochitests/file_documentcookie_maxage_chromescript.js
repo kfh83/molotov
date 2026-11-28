@@ -2,7 +2,7 @@
 
 function getCookieService() {
   // eslint-disable-next-line mozilla/use-services
-  return Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager);
+  return Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager153);
 }
 
 function getCookies(cs) {
@@ -13,7 +13,7 @@ function getCookies(cs) {
       path: cookie.path,
       name: cookie.name,
       value: cookie.value,
-      expires: cookie.expires,
+      expires: cookie.expires153,
     });
   }
   return cookies;

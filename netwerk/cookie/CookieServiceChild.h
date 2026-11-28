@@ -24,12 +24,14 @@ class CookieStruct;
 
 class CookieServiceChild final : public PCookieServiceChild,
                                  public nsICookieService,
+                                 public nsICookieService153,
                                  public nsSupportsWeakReference {
   friend class PCookieServiceChild;
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICOOKIESERVICE
+  NS_DECL_NSICOOKIESERVICE153
 
   typedef nsTArray<RefPtr<Cookie>> CookiesList;
   typedef nsClassHashtable<CookieKey, CookiesList> CookiesMap;
@@ -82,8 +84,16 @@ class CookieServiceChild final : public PCookieServiceChild,
                           const OriginAttributes& aAttrs,
                           const Maybe<nsID>& aOperationID);
 
+  // 52's nsICookieService cookie string helpers; the channel may be null.
+  nsresult GetCookieStringCommon(nsIURI* aHostURI, nsIChannel* aChannel,
+                                 bool aHttpBound, char** aCookie);
+  nsresult SetCookieStringCommon(nsIURI* aHostURI, nsIPrompt* aPrompt,
+                                 const char* aCookieHeader,
+                                 const char* aServerTime, nsIChannel* aChannel,
+                                 bool aFromHttp);
+
   CookiesMap mCookiesMap;
-  nsCOMPtr<mozIThirdPartyUtil> mThirdPartyUtil;
+  nsCOMPtr<mozIThirdPartyUtil153> mThirdPartyUtil;
   nsCOMPtr<nsIEffectiveTLDService> mTLDService;
 };
 

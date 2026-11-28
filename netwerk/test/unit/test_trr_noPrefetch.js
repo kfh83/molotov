@@ -83,11 +83,11 @@ add_task(async function test_failure() {
 
   equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST);
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).effectiveTRRMode,
     Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).trrSkipReason,
     Ci.nsITRRSkipReason.TRR_NO_ANSWERS
   );
 
@@ -101,11 +101,11 @@ add_task(async function test_failure() {
 
   equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST);
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).effectiveTRRMode,
     Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).trrSkipReason,
     Ci.nsITRRSkipReason.TRR_RCODE_FAIL
   );
 
@@ -119,11 +119,11 @@ add_task(async function test_failure() {
 
   equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST);
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).effectiveTRRMode,
     Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).trrSkipReason,
     Ci.nsITRRSkipReason.TRR_NXDOMAIN
   );
 });
@@ -149,11 +149,11 @@ add_task(async function test_success() {
 
   equal(req.status, Cr.NS_OK);
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).effectiveTRRMode,
     Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).trrSkipReason,
     Ci.nsITRRSkipReason.TRR_OK
   );
 
@@ -168,11 +168,11 @@ add_task(async function test_success() {
 
   equal(req.status, Cr.NS_OK);
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).effectiveTRRMode,
     Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
-    req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
+    req.QueryInterface(Ci.nsIHttpChannelInternal153).trrSkipReason,
     Ci.nsITRRSkipReason.TRR_OK
   );
 });

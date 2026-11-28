@@ -695,10 +695,12 @@ EventSourceImpl::OnStartRequest(nsIRequest* aRequest) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   {
+    nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+        do_QueryInterface(mHttpChannel);
     auto lock = mSharedData.Lock();
     lock->mOrigin = origin;
     lock->mServiceNotifier = MakeUnique<EventSourceServiceNotifier>(
-        this, mHttpChannel->ChannelId(), mInnerWindowID);
+        this, httpChannel153->ChannelId(), mInnerWindowID);
   }
   rv = Dispatch(NewRunnableMethod("dom::EventSourceImpl::AnnounceConnection",
                                   this, &EventSourceImpl::AnnounceConnection),
@@ -794,8 +796,9 @@ EventSourceImpl::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
   //  See Bug 1808511
   if (aStatusCode == NS_BINDING_ABORTED) {
     nsAutoCString cancelReason;
-    if (mHttpChannel) {
-      mHttpChannel->GetCanceledReason(cancelReason);
+    if (nsCOMPtr<nsIHttpChannel153> httpChannel =
+            do_QueryInterface(mHttpChannel)) {
+      httpChannel->GetCanceledReason(cancelReason);
     }
     if (cancelReason.EqualsLiteral("navigation")) {
       nsresult rv = Dispatch(NewRunnableMethod("dom::EventSourceImpl::Close",
@@ -1010,7 +1013,8 @@ nsresult EventSourceImpl::SetupReferrerInfo(
 
   if (aDocument) {
     auto referrerInfo = MakeRefPtr<ReferrerInfo>(*aDocument);
-    nsresult rv = mHttpChannel->SetReferrerInfoWithoutClone(referrerInfo);
+    nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mHttpChannel);
+    nsresult rv = httpChannel->SetReferrerInfoWithoutClone(referrerInfo);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 

@@ -23,7 +23,8 @@ using ObserverHolder = nsMainThreadPtrHolder<nsIHttpActivityObserver>;
 using ObserverHandle = nsMainThreadPtrHandle<nsIHttpActivityObserver>;
 
 NS_IMPL_ISUPPORTS(nsHttpActivityDistributor, nsIHttpActivityDistributor,
-                  nsIHttpActivityObserver)
+                  nsIHttpActivityObserver, nsIHttpActivityDistributor153,
+                  nsIHttpActivityObserver153)
 
 NS_IMETHODIMP
 nsHttpActivityDistributor::ObserveActivity(nsISupports* aHttpChannel,
@@ -41,9 +42,15 @@ nsHttpActivityDistributor::ObserveActivity(nsISupports* aHttpChannel,
     observers = mObservers.Clone();
   }
   for (size_t i = 0; i < observers.Length(); i++) {
-    (void)observers[i]->ObserveActivity(aHttpChannel, aActivityType,
-                                        aActivitySubtype, aTimestamp,
-                                        aExtraSizeData, aExtraStringData);
+    if (observers[i].m153) {
+      (void)observers[i].m153->ObserveActivity(
+          aHttpChannel, aActivityType, aActivitySubtype, aTimestamp,
+          aExtraSizeData, aExtraStringData);
+    } else {
+      (void)observers[i].m52->ObserveActivity(
+          aHttpChannel, aActivityType, aActivitySubtype, aTimestamp,
+          aExtraSizeData, aExtraStringData);
+    }
   }
   return NS_OK;
 }
@@ -62,9 +69,11 @@ nsHttpActivityDistributor::ObserveConnectionActivity(
     observers = mObservers.Clone();
   }
   for (size_t i = 0; i < observers.Length(); i++) {
-    (void)observers[i]->ObserveConnectionActivity(
-        aHost, aPort, aSSL, aHasECH, aIsHttp3, aActivityType, aActivitySubtype,
-        aTimestamp, aExtraStringData);
+    if (observers[i].m153) {
+      (void)observers[i].m153->ObserveConnectionActivity(
+          aHost, aPort, aSSL, aHasECH, aIsHttp3, aActivityType,
+          aActivitySubtype, aTimestamp, aExtraStringData);
+    }
   }
   return NS_OK;
 }
@@ -184,14 +193,39 @@ NS_IMETHODIMP nsHttpActivityDistributor::SetIsActive(bool aActived) {
 
 NS_IMETHODIMP
 nsHttpActivityDistributor::AddObserver(nsIHttpActivityObserver* aObserver) {
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(aObserver);
+  nsCOMPtr<nsIHttpActivityObserver153> observer153 =
+      do_QueryInterface(aObserver);
+  Observer observer{
+      nsMainThreadPtrHandle<nsISupports>(new nsMainThreadPtrHolder<nsISupports>(
+          "nsIHttpActivityObserver", identity)),
+      ObserverHandle(new ObserverHolder("nsIHttpActivityObserver", aObserver)),
+      nsMainThreadPtrHandle<nsIHttpActivityObserver153>(
+          new nsMainThreadPtrHolder<nsIHttpActivityObserver153>(
+              "nsIHttpActivityObserver153", observer153))};
+  return AddObserverEntry(std::move(observer));
+}
+
+NS_IMETHODIMP
+nsHttpActivityDistributor::AddObserver(nsIHttpActivityObserver153* aObserver) {
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(aObserver);
+  nsCOMPtr<nsIHttpActivityObserver> observer52 = do_QueryInterface(aObserver);
+  Observer observer{
+      nsMainThreadPtrHandle<nsISupports>(new nsMainThreadPtrHolder<nsISupports>(
+          "nsIHttpActivityObserver", identity)),
+      ObserverHandle(new ObserverHolder("nsIHttpActivityObserver", observer52)),
+      nsMainThreadPtrHandle<nsIHttpActivityObserver153>(
+          new nsMainThreadPtrHolder<nsIHttpActivityObserver153>(
+              "nsIHttpActivityObserver153", aObserver))};
+  return AddObserverEntry(std::move(observer));
+}
+
+nsresult nsHttpActivityDistributor::AddObserverEntry(Observer&& aObserver) {
   MOZ_ASSERT(XRE_IsParentProcess());
   if (!NS_IsMainThread()) {
     // We only support calling this from the main thread.
     return NS_ERROR_FAILURE;
   }
-
-  ObserverHandle observer(
-      new ObserverHolder("nsIHttpActivityObserver", aObserver));
 
   bool wasEmpty = false;
   {
@@ -199,7 +233,7 @@ nsHttpActivityDistributor::AddObserver(nsIHttpActivityObserver* aObserver) {
     wasEmpty = mObservers.IsEmpty();
     // XXX(Bug 1631371) Check if this should use a fallible operation as it
     // pretended earlier.
-    mObservers.AppendElement(observer);
+    mObservers.AppendElement(std::move(aObserver));
   }
 
   if (wasEmpty) {
@@ -220,14 +254,28 @@ nsHttpActivityDistributor::AddObserver(nsIHttpActivityObserver* aObserver) {
 
 NS_IMETHODIMP
 nsHttpActivityDistributor::RemoveObserver(nsIHttpActivityObserver* aObserver) {
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(aObserver);
+  return RemoveObserverEntry(identity);
+}
+
+NS_IMETHODIMP
+nsHttpActivityDistributor::RemoveObserver(
+    nsIHttpActivityObserver153* aObserver) {
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(aObserver);
+  return RemoveObserverEntry(identity);
+}
+
+nsresult nsHttpActivityDistributor::RemoveObserverEntry(
+    nsISupports* aObserver) {
   MOZ_ASSERT(XRE_IsParentProcess());
   if (!NS_IsMainThread()) {
     // We only support calling this from the main thread.
     return NS_ERROR_FAILURE;
   }
 
-  ObserverHandle observer(
-      new ObserverHolder("nsIHttpActivityObserver", aObserver));
+  Observer observer{nsMainThreadPtrHandle<nsISupports>(
+      new nsMainThreadPtrHolder<nsISupports>("nsIHttpActivityObserver",
+                                             aObserver))};
 
   {
     MutexAutoLock lock(mLock);

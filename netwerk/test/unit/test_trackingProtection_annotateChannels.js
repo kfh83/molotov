@@ -166,7 +166,7 @@ function makeChannel(path, loadingPrincipal, topWindowURI) {
   chan.requestMethod = "GET";
   if (topWindowURI) {
     chan
-      .QueryInterface(Ci.nsIHttpChannelInternal)
+      .QueryInterface(Ci.nsIHttpChannelInternal153)
       .setTopWindowURIIfUnknown(topWindowURI);
   }
   return chan;

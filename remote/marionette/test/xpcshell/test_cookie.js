@@ -245,7 +245,7 @@ add_task(function test_add() {
   equal(".domain", cookie.manager.cookies[0].host);
   equal("/", cookie.manager.cookies[0].path);
   Assert.greater(
-    cookie.manager.cookies[0].expiry,
+    cookie.manager.cookies[0].expiry153,
     new Date(Date.now()).getTime() / 1000
   );
 
@@ -293,7 +293,7 @@ add_task(function test_add() {
     domain: ".domain",
     expiry: tenDaysInTheFutureInSec,
   });
-  equal(tenDaysInTheFutureInSec * 1000, cookie.manager.cookies[5].expiry);
+  equal(tenDaysInTheFutureInSec * 1000, cookie.manager.cookies[5].expiry153);
 
   const two1000DaysInTheFutureInSec = nowInSec + aDayInSec * 2000;
   cookie.add({
@@ -310,14 +310,14 @@ add_task(function test_add() {
     const maxageCapMax = nowInSec + maxageCap + 3; /* secs */
 
     // Max allowed value: 400 days.
-    Assert.greater(maxageCapMax * 1000, cookie.manager.cookies[6].expiry);
-    Assert.greater(cookie.manager.cookies[6].expiry, maxageCapMin * 1000);
+    Assert.greater(maxageCapMax * 1000, cookie.manager.cookies[6].expiry153);
+    Assert.greater(cookie.manager.cookies[6].expiry153, maxageCapMin * 1000);
   }
 
   const sameSiteMap = new Map([
-    ["None", Ci.nsICookie.SAMESITE_NONE],
-    ["Lax", Ci.nsICookie.SAMESITE_LAX],
-    ["Strict", Ci.nsICookie.SAMESITE_STRICT],
+    ["None", Ci.nsICookie153.SAMESITE_NONE],
+    ["Lax", Ci.nsICookie153.SAMESITE_LAX],
+    ["Strict", Ci.nsICookie153.SAMESITE_STRICT],
   ]);
 
   Array.from(sameSiteMap.keys()).forEach((entry, index) => {

@@ -117,7 +117,7 @@ nsHttpConnection::~nsHttpConnection() {
 
 nsresult nsHttpConnection::Init(
     nsHttpConnectionInfo* info, uint16_t maxHangTime,
-    nsISocketTransport* transport, nsIAsyncInputStream* instream,
+    nsISocketTransport153* transport, nsIAsyncInputStream* instream,
     nsIAsyncOutputStream* outstream, bool connectedTransport, nsresult status,
     nsIInterfaceRequestor* callbacks, PRIntervalTime rtt, bool forWebSocket) {
   LOG1(("nsHttpConnection::Init this=%p sockettransport=%p forWebSocket=%d",
@@ -1294,7 +1294,7 @@ void nsHttpConnection::SetIsReusedAfter(uint32_t afterMilliseconds) {
   mConsiderReusedAfterInterval = PR_MillisecondsToInterval(afterMilliseconds);
 }
 
-nsresult nsHttpConnection::TakeTransport(nsISocketTransport** aTransport,
+nsresult nsHttpConnection::TakeTransport(nsISocketTransport153** aTransport,
                                          nsIAsyncInputStream** aInputStream,
                                          nsIAsyncOutputStream** aOutputStream) {
   if (mUsingSpdyVersion != SpdyVersion::NONE) return NS_ERROR_FAILURE;
@@ -2048,25 +2048,25 @@ void nsHttpConnection::SetupSecondaryTLS() {
 
   uint32_t controlFlags = 0;
   if (mTransactionCaps & NS_HTTP_LOAD_ANONYMOUS) {
-    controlFlags |= nsISocketProvider::ANONYMOUS_CONNECT;
+    controlFlags |= nsISocketProvider153::ANONYMOUS_CONNECT;
   }
   if ((mTransactionCaps & NS_HTTP_LOAD_ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT) ||
       ci->GetAnonymousAllowClientCert()) {
-    controlFlags |= nsISocketProvider::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
+    controlFlags |= nsISocketProvider153::ANONYMOUS_CONNECT_ALLOW_CLIENT_CERT;
   }
   if (ci->GetPrivate()) {
-    controlFlags |= nsISocketProvider::NO_PERMANENT_STORAGE;
+    controlFlags |= nsISocketProvider153::NO_PERMANENT_STORAGE;
   }
   if (mTransactionCaps & NS_HTTP_DISALLOW_ECH) {
-    controlFlags |= nsISocketProvider::DONT_TRY_ECH;
+    controlFlags |= nsISocketProvider153::DONT_TRY_ECH;
   }
   if (mTransactionCaps & NS_HTTP_IS_RETRY) {
-    controlFlags |= nsISocketProvider::IS_RETRY;
+    controlFlags |= nsISocketProvider153::IS_RETRY;
   }
   if (((mTransactionCaps & NS_HTTP_BE_CONSERVATIVE) ||
        ci->GetBeConservative()) &&
       gHttpHandler->ConnMgr()->BeConservativeIfProxied(ci->ProxyInfo())) {
-    controlFlags |= nsISocketProvider::BE_CONSERVATIVE;
+    controlFlags |= nsISocketProvider153::BE_CONSERVATIVE;
   }
 
   RefPtr<TLSTransportLayer> transportLayer =
@@ -2560,8 +2560,8 @@ bool nsHttpConnection::ResolvedByTRR() {
   return val;
 }
 
-nsIRequest::TRRMode nsHttpConnection::EffectiveTRRMode() {
-  nsIRequest::TRRMode mode = nsIRequest::TRR_DEFAULT_MODE;
+nsIRequest153::TRRMode nsHttpConnection::EffectiveTRRMode() {
+  nsIRequest153::TRRMode mode = nsIRequest153::TRR_DEFAULT_MODE;
   if (mSocketTransport) {
     mSocketTransport->GetEffectiveTRRMode(&mode);
   }

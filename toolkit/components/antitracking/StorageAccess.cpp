@@ -407,7 +407,7 @@ bool StoragePartitioningEnabled(StorageAccess aAccess,
                                 nsICookieJarSettings* aCookieJarSettings) {
   return aAccess == StorageAccess::ePartitionForeignOrDeny &&
          aCookieJarSettings->GetCookieBehavior() ==
-             nsICookieService::BEHAVIOR_PARTITION_FOREIGN;
+             nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
 }
 
 bool StoragePartitioningEnabled(uint32_t aRejectedReason,
@@ -416,7 +416,7 @@ bool StoragePartitioningEnabled(uint32_t aRejectedReason,
              static_cast<uint32_t>(
                  nsIWebProgressListener::STATE_COOKIES_PARTITIONED_FOREIGN) &&
          aCookieJarSettings->GetCookieBehavior() ==
-             nsICookieService::BEHAVIOR_PARTITION_FOREIGN;
+             nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
 }
 
 int32_t CookiesBehavior(Document* a3rdPartyDocument) {
@@ -537,8 +537,8 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
   // BEHAVIOR_REJECT_TRACKER and
   // BEHAVIOR_PARTITION_FOREIGN, third-partiness is
   // implicily checked later below.
-  if (behavior != nsICookieService::BEHAVIOR_REJECT_TRACKER &&
-      behavior != nsICookieService::BEHAVIOR_PARTITION_FOREIGN) {
+  if (behavior != nsICookieService153::BEHAVIOR_REJECT_TRACKER &&
+      behavior != nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) {
     // Let's check if this is a 3rd party context.
     if (!AntiTrackingUtils::IsThirdPartyWindow(aWindow, aURI)) {
       LOG(("Our window isn't a third-party window"));
@@ -562,13 +562,13 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
     return true;
   }
 
-  MOZ_ASSERT(behavior == nsICookieService::BEHAVIOR_REJECT_TRACKER ||
-             behavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN);
+  MOZ_ASSERT(behavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER ||
+             behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
 
   uint32_t blockedReason =
       nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER;
 
-  if (behavior == nsICookieService::BEHAVIOR_REJECT_TRACKER) {
+  if (behavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER) {
     if (!nsContentUtils::IsThirdPartyTrackingResourceWindow(aWindow)) {
       LOG(("Our window isn't a third-party tracking window"));
       return true;
@@ -585,7 +585,7 @@ bool ShouldAllowAccessFor(nsPIDOMWindowInner* aWindow, nsIURI* aURI,
             nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
       }
     }
-  } else if (behavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN) {
+  } else if (behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) {
     if (nsContentUtils::IsThirdPartyTrackingResourceWindow(aWindow) ||
         AntiTrackingUtils::IsThirdPartyWindow(aWindow, aURI)) {
       LOG(("We're in the third-party context, storage should be partitioned"));
@@ -747,8 +747,8 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
     return true;
   }
 
-  MOZ_ASSERT(behavior == nsICookieService::BEHAVIOR_REJECT_TRACKER ||
-             behavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN);
+  MOZ_ASSERT(behavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER ||
+             behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
 
   uint32_t blockedReason =
       nsIWebProgressListener::STATE_COOKIES_BLOCKED_TRACKER;
@@ -756,7 +756,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
   // Not a tracker.
   nsCOMPtr<nsIClassifiedChannel> classifiedChannel =
       do_QueryInterface(aChannel);
-  if (behavior == nsICookieService::BEHAVIOR_REJECT_TRACKER) {
+  if (behavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER) {
     if (classifiedChannel) {
       if (!classifiedChannel->IsThirdPartyTrackingResource()) {
         LOG(("Our channel isn't a third-party tracking channel"));
@@ -771,7 +771,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
             nsIWebProgressListener::STATE_COOKIES_BLOCKED_SOCIALTRACKER;
       }
     }
-  } else if (behavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN) {
+  } else if (behavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) {
     if ((classifiedChannel &&
          classifiedChannel->IsThirdPartyTrackingResource()) ||
         AntiTrackingUtils::IsThirdPartyChannel(aChannel)) {

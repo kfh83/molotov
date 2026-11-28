@@ -76,6 +76,7 @@ function setup_test() {
   Assert.equal(setOK, "foo");
 
   var uri = NetUtil.newURI("http://foo1.invalid:80");
+  channel.QueryInterface(Ci.nsIHttpChannel153);
   channel.referrerInfo = new ReferrerInfo(Ci.nsIReferrerInfo.EMPTY, true, uri);
   setOK = channel.getRequestHeader("Referer");
   Assert.equal(setOK, "http://foo1.invalid/");

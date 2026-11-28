@@ -30,10 +30,10 @@ async function realTest(noneRequiresSecure) {
 
     function sameSiteToString(sameSite) {
       switch (sameSite) {
-        case Ci.nsICookie.SAMESITE_NONE: return "none";
-        case Ci.nsICookie.SAMESITE_LAX: return "lax";
-        case Ci.nsICookie.SAMESITE_STRICT: return "strict";
-        case Ci.nsICookie.SAMESITE_UNSET: return "unset";
+        case Ci.nsICookie153.SAMESITE_NONE: return "none";
+        case Ci.nsICookie153.SAMESITE_LAX: return "lax";
+        case Ci.nsICookie153.SAMESITE_STRICT: return "strict";
+        case Ci.nsICookie153.SAMESITE_UNSET: return "unset";
         default: return "ERROR!";
       }
     }

@@ -8,6 +8,7 @@ with Files("**"):
 # export required interfaces, even if --disable-cookies has been given
 XPIDL_SOURCES += [
     "nsICookie.idl",
+    "nsICookie2.idl",
     "nsICookieJarSettings.idl",
     "nsICookieManager.idl",
     "nsICookieNotification.idl",
@@ -45,6 +46,7 @@ UNIFIED_SOURCES += [
     "CookieLogging.cpp",
     "CookieNotification.cpp",
     "CookieParser.cpp",
+    "CookiePermission.cpp",
     "CookiePersistentStorage.cpp",
     "CookiePrefixes.cpp",
     "CookiePrivateStorage.cpp",

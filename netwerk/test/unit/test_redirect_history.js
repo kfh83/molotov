@@ -68,7 +68,7 @@ function run_test() {
 
   var chan = make_channel(URL + redirects[0]);
   var uri = NetUtil.newURI("http://test.com");
-  var httpChan = chan.QueryInterface(Ci.nsIHttpChannel);
+  var httpChan = chan.QueryInterface(Ci.nsIHttpChannel153);
   httpChan.referrerInfo = new ReferrerInfo(Ci.nsIReferrerInfo.EMPTY, true, uri);
   chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null));
   do_test_pending();

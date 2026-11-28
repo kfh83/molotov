@@ -40,6 +40,9 @@
 #include "ThirdPartyUtil.h"
 #include "nsIConsoleReportCollector.h"
 #include "mozilla/dom/WindowGlobalChild.h"
+#include "mozilla/dom/nsMixedContentBlocker.h"
+#include "nsContentUtils.h"
+#include "nsIConsoleService.h"
 
 using namespace mozilla::ipc;
 
@@ -58,7 +61,7 @@ already_AddRefed<CookieServiceChild> CookieServiceChild::GetSingleton() {
   return do_AddRef(gCookieChildService);
 }
 
-NS_IMPL_ISUPPORTS(CookieServiceChild, nsICookieService,
+NS_IMPL_ISUPPORTS(CookieServiceChild, nsICookieService, nsICookieService153,
                   nsISupportsWeakReference)
 
 CookieServiceChild::CookieServiceChild() { NeckoChild::InitNeckoChild(); }
@@ -305,8 +308,8 @@ IPCResult CookieServiceChild::RecvTrackCookiesLoad(
   uint32_t cookieBehavior = cookieJarSettings->GetCookieBehavior();
   return cookieBehavior == nsICookieService::BEHAVIOR_REJECT_FOREIGN ||
          cookieBehavior == nsICookieService::BEHAVIOR_LIMIT_FOREIGN ||
-         cookieBehavior == nsICookieService::BEHAVIOR_REJECT_TRACKER ||
-         cookieBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN;
+         cookieBehavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER ||
+         cookieBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
 }
 
 CookieServiceChild::CookieNotificationAction
@@ -553,7 +556,7 @@ void CookieServiceChild::NotifyObservers(Cookie* aCookie,
   os->NotifyObservers(
       notification,
       aAttrs.IsPrivateBrowsing() ? "private-cookie-changed" : "cookie-changed",
-      u"");
+      CookieNotification::LegacyData(notificationAction));
 }
 
 }  // namespace net

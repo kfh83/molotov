@@ -81,7 +81,7 @@ export class ChannelMap {
     }
 
     this.#weakMap.delete(channel);
-    this.#refMap.delete(channel.channelId);
+    this.#refMap.delete(channel.QueryInterface(Ci.nsIIdentChannel).channelId153);
     this.#finalizationRegistry.unregister(entry.ref);
     return true;
   }
@@ -97,7 +97,9 @@ export class ChannelMap {
    *     Null if the channel did not match any known key.
    */
   get(channel) {
-    const ref = this.#refMap.get(channel.channelId);
+    const ref = this.#refMap.get(
+      channel.QueryInterface(Ci.nsIIdentChannel).channelId153
+    );
     const key = ref ? ref.deref() : null;
     if (!key) {
       return null;
@@ -117,12 +119,13 @@ export class ChannelMap {
   set(channel, value) {
     const ref = new WeakRef(channel);
     this.#weakMap.set(channel, { value, ref });
-    this.#refMap.set(channel.channelId, ref);
+    const channelId = channel.QueryInterface(Ci.nsIIdentChannel).channelId153;
+    this.#refMap.set(channelId, ref);
     this.#finalizationRegistry.register(
       channel,
       {
         refMap: this.#refMap,
-        id: channel.channelId,
+        id: channelId,
       },
       ref
     );

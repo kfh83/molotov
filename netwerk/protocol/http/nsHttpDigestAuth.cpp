@@ -35,8 +35,8 @@ namespace net {
 
 StaticRefPtr<nsHttpDigestAuth> nsHttpDigestAuth::gSingleton;
 
-already_AddRefed<nsIHttpAuthenticator> nsHttpDigestAuth::GetOrCreate() {
-  nsCOMPtr<nsIHttpAuthenticator> authenticator;
+already_AddRefed<nsIHttpAuthenticator153> nsHttpDigestAuth::GetOrCreate() {
+  nsCOMPtr<nsIHttpAuthenticator153> authenticator;
   if (gSingleton) {
     authenticator = gSingleton;
   } else {
@@ -52,7 +52,8 @@ already_AddRefed<nsIHttpAuthenticator> nsHttpDigestAuth::GetOrCreate() {
 // nsHttpDigestAuth::nsISupports
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsHttpDigestAuth, nsIHttpAuthenticator)
+NS_IMPL_ISUPPORTS(nsHttpDigestAuth, nsIHttpAuthenticator153,
+                  nsIHttpAuthenticator)
 
 //-----------------------------------------------------------------------------
 // nsHttpDigestAuth <protected>
@@ -188,7 +189,7 @@ nsHttpDigestAuth::ChallengeReceived(nsIHttpAuthenticableChannel* authChannel,
 NS_IMETHODIMP
 nsHttpDigestAuth::GenerateCredentialsAsync(
     nsIHttpAuthenticableChannel* authChannel,
-    nsIHttpAuthenticatorCallback* aCallback, const nsACString& challenge,
+    nsIHttpAuthenticatorCallback153* aCallback, const nsACString& challenge,
     bool isProxyAuth, const nsAString& domain, const nsAString& username,
     const nsAString& password, nsISupports* sessionState,
     nsISupports* continuationState, nsICancelable** aCancellable) {
@@ -417,7 +418,9 @@ nsHttpDigestAuth::GenerateCredentials(
 
 NS_IMETHODIMP
 nsHttpDigestAuth::GetAuthFlags(uint32_t* flags) {
-  *flags = REQUEST_BASED | REUSABLE_CHALLENGE | IDENTITY_ENCRYPTED;
+  *flags = nsIHttpAuthenticator153::REQUEST_BASED |
+           nsIHttpAuthenticator153::REUSABLE_CHALLENGE |
+           nsIHttpAuthenticator153::IDENTITY_ENCRYPTED;
   //
   // NOTE: digest auth credentials must be uniquely computed for each request,
   //       so we do not set the REUSABLE_CREDENTIALS flag.

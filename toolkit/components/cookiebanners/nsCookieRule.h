@@ -24,7 +24,7 @@ class nsCookieRule final : public nsICookieRule {
                         const nsACString& aPath, int64_t aExpiryRelative,
                         const nsACString& aUnsetValue, bool aIsSecure,
                         bool aIsHttpOnly, bool aIsSession, int32_t aSameSite,
-                        nsICookie::schemeType aSchemeMap);
+                        nsICookie153::schemeType aSchemeMap);
 
  private:
   explicit nsCookieRule(const nsCookieRule& aRule);

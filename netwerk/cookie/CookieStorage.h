@@ -16,6 +16,7 @@
 
 class nsIArray;
 class nsICookie;
+class nsICookie153;
 class nsICookieTransactionCallback;
 class nsIPrefBranch;
 
@@ -61,9 +62,9 @@ class CookieStorage : public nsIObserver, public nsSupportsWeakReference {
 
   size_t SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) const;
 
-  void GetCookies(nsTArray<RefPtr<nsICookie>>& aCookies) const;
+  void GetCookies(nsTArray<RefPtr<nsICookie153>>& aCookies) const;
 
-  void GetSessionCookies(nsTArray<RefPtr<nsICookie>>& aCookies) const;
+  void GetSessionCookies(nsTArray<RefPtr<nsICookie153>>& aCookies) const;
 
   already_AddRefed<Cookie> FindCookie(const nsACString& aBaseDomain,
                                       const OriginAttributes& aOriginAttributes,
@@ -74,7 +75,7 @@ class CookieStorage : public nsIObserver, public nsSupportsWeakReference {
   uint32_t CountCookieBytesNotMatchingCookie(const Cookie& cookie,
                                              const nsACString& baseDomain);
 
-  void GetAll(nsTArray<RefPtr<nsICookie>>& aResult) const;
+  void GetAll(nsTArray<RefPtr<nsICookie153>>& aResult) const;
 
   void GetCookiesFromHost(const nsACString& aBaseDomain,
                           const OriginAttributes& aOriginAttributes,
@@ -91,7 +92,7 @@ class CookieStorage : public nsIObserver, public nsSupportsWeakReference {
   void GetCookiesWithOriginAttributes(const OriginAttributesPattern& aPattern,
                                       const nsACString& aBaseDomain,
                                       bool aSorted,
-                                      nsTArray<RefPtr<nsICookie>>& aResult);
+                                      nsTArray<RefPtr<nsICookie153>>& aResult);
 
   void RemoveCookie(const nsACString& aBaseDomain,
                     const OriginAttributes& aOriginAttributes,

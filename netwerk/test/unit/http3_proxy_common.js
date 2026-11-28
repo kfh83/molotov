@@ -614,7 +614,7 @@ function createUpgradeHandlers({ writePayload = "hello" } = {}) {
   };
 
   const listener = {
-    onTransportAvailable(transport, socketIn, socketOut) {
+    onTransportAvailable153(transport, socketIn, socketOut) {
       Assert.ok(
         transport && socketIn && socketOut,
         "transport and streams present"
@@ -622,7 +622,7 @@ function createUpgradeHandlers({ writePayload = "hello" } = {}) {
       socketIn.asyncWait(handler, 0, 0, Services.tm.mainThread);
       socketOut.asyncWait(handler, 0, 0, Services.tm.mainThread);
     },
-    QueryInterface: ChromeUtils.generateQI(["nsIHttpUpgradeListener"]),
+    QueryInterface: ChromeUtils.generateQI(["nsIHttpUpgradeListener153"]),
   };
 
   return { upgradeListener: listener, connectHandler: handler };
@@ -651,8 +651,8 @@ async function test_http_connect_only() {
   const dataPromise = connectHandler.waitForData();
 
   let chan = makeChan(`http://localhost:${echo.port()}/`);
-  let internal = chan.QueryInterface(Ci.nsIHttpChannelInternal);
-  internal.HTTPUpgrade("webrtc", upgradeListener);
+  let internal = chan.QueryInterface(Ci.nsIHttpChannelInternal153);
+  internal.HTTPUpgrade153("webrtc", upgradeListener);
   internal.setConnectOnly(true);
 
   let [req] = await channelOpenPromise(
@@ -687,8 +687,8 @@ async function test_https_connect_only() {
   const dataPromise = connectHandler.waitForData();
 
   let chan = makeChan(`https://localhost:${echo.port()}/`);
-  let internal = chan.QueryInterface(Ci.nsIHttpChannelInternal);
-  internal.HTTPUpgrade("webrtc", upgradeListener);
+  let internal = chan.QueryInterface(Ci.nsIHttpChannelInternal153);
+  internal.HTTPUpgrade153("webrtc", upgradeListener);
   internal.setConnectOnly(true);
 
   let [req] = await channelOpenPromise(

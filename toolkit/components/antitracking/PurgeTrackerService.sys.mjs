@@ -341,8 +341,8 @@ PurgeTrackerService.prototype = {
     let activeWithCookieBehavior =
       cookieBehavior == Ci.nsICookieService.BEHAVIOR_REJECT_FOREIGN ||
       cookieBehavior == Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN ||
-      cookieBehavior == Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER ||
-      cookieBehavior == Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN;
+      cookieBehavior == Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER ||
+      cookieBehavior == Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN;
 
     if (!activeWithCookieBehavior || !purgeEnabled) {
       lazy.logger.log(

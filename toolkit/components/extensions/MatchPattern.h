@@ -135,7 +135,7 @@ class URLInfo final {
 // Similar to URLInfo, but for cookies.
 class MOZ_STACK_CLASS CookieInfo final {
  public:
-  MOZ_IMPLICIT CookieInfo(nsICookie* aCookie) : mCookie(aCookie) {}
+  MOZ_IMPLICIT CookieInfo(nsICookie153* aCookie) : mCookie(aCookie) {}
 
   bool IsSecure() const;
   bool IsDomain() const;
@@ -144,7 +144,7 @@ class MOZ_STACK_CLASS CookieInfo final {
   const nsCString& RawHost() const;
 
  private:
-  nsCOMPtr<nsICookie> mCookie;
+  nsCOMPtr<nsICookie153> mCookie;
 
   mutable Maybe<bool> mIsSecure;
   mutable Maybe<bool> mIsDomain;

@@ -17,7 +17,7 @@
 #include "NSSErrorsService.h"
 #include "nsIHttpChannelInternal.h"
 
-class nsICacheEntry;
+class nsICacheEntry153;
 
 namespace mozilla {
 
@@ -184,7 +184,7 @@ inline bool IsHttp3(SupportedAlpnRank aRank) {
 #define NS_HTTP_TRR_FLAGS_FROM_MODE(x) ((static_cast<uint32_t>(x) & 3) << 19)
 
 #define NS_HTTP_TRR_MODE_FROM_FLAGS(x) \
-  (static_cast<nsIRequest::TRRMode>((((x) & NS_HTTP_TRR_MODE_MASK) >> 19) & 3))
+  (static_cast<nsIRequest153::TRRMode>((((x) & NS_HTTP_TRR_MODE_MASK) >> 19) & 3))
 
 //-----------------------------------------------------------------------------
 // some default values
@@ -261,19 +261,19 @@ bool ValidationRequired(bool isForcedValid,
                         uint32_t loadFlags, bool allowStaleCacheContent,
                         bool forceValidateCacheContent, bool isImmutable,
                         bool customConditionalRequest,
-                        nsHttpRequestHead& requestHead, nsICacheEntry* entry,
+                        nsHttpRequestHead& requestHead, nsICacheEntry153* entry,
                         CacheControlParser& cacheControlRequest,
                         bool fromPreviousSession,
                         bool* performBackgroundRevalidation = nullptr);
 
 nsresult GetHttpResponseHeadFromCacheEntry(
-    nsICacheEntry* entry, nsHttpResponseHead* cachedResponseHead);
+    nsICacheEntry153* entry, nsHttpResponseHead* cachedResponseHead);
 
-nsresult CheckPartial(nsICacheEntry* aEntry, int64_t* aSize,
+nsresult CheckPartial(nsICacheEntry153* aEntry, int64_t* aSize,
                       int64_t* aContentLength,
                       nsHttpResponseHead* responseHead);
 
-void DetermineFramingAndImmutability(nsICacheEntry* entry,
+void DetermineFramingAndImmutability(nsICacheEntry153* entry,
                                      nsHttpResponseHead* cachedResponseHead,
                                      bool isHttps, bool* weaklyFramed,
                                      bool* isImmutable);
@@ -527,7 +527,7 @@ void DisallowHTTPSRR(uint32_t& aCaps);
 
 nsLiteralCString HttpVersionToTelemetryLabel(HttpVersion version);
 
-nsIHttpChannelInternal::ProxyDNSStrategy GetProxyDNSStrategyHelper(
+nsIHttpChannelInternal153::ProxyDNSStrategy GetProxyDNSStrategyHelper(
     const char* aType, uint32_t aFlag);
 
 }  // namespace net

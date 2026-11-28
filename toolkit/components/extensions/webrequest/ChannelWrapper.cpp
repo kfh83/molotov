@@ -253,7 +253,8 @@ void ChannelWrapper::RedirectTo(nsIURI* aURI, ErrorResult& aRv) {
 
 void ChannelWrapper::UpgradeToSecure(ErrorResult& aRv) {
   nsresult rv = NS_ERROR_UNEXPECTED;
-  if (nsCOMPtr<nsIHttpChannel> chan = MaybeHttpChannel()) {
+  nsCOMPtr<nsIHttpChannel> httpChan = MaybeHttpChannel();
+  if (nsCOMPtr<nsIHttpChannel153> chan = do_QueryInterface(httpChan)) {
     rv = chan->UpgradeToSecure();
   }
   if (NS_FAILED(rv)) {
@@ -1027,7 +1028,8 @@ uint64_t ChannelWrapper::ResponseSize() const {
 
 uint64_t ChannelWrapper::RequestSize() const {
   uint64_t result = 0;
-  if (nsCOMPtr<nsIHttpChannel> chan = MaybeHttpChannel()) {
+  nsCOMPtr<nsIHttpChannel> httpChan = MaybeHttpChannel();
+  if (nsCOMPtr<nsIHttpChannel153> chan = do_QueryInterface(httpChan)) {
     (void)chan->GetRequestSize(&result);
   }
   return result;

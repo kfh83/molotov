@@ -271,7 +271,7 @@ add_task(async function test_privacy_other_prefs() {
     Services.prefs.clearUserPref("security.tls.version.max");
   });
 
-  const cookieSvc = Ci.nsICookieService;
+  const cookieSvc = Ci.nsICookieService153;
 
   // Create an object to hold the values to which we will initialize the prefs.
   const SETTINGS = {

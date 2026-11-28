@@ -189,7 +189,7 @@ add_task(async function test_removeTab_skipPermitUnload() {
       const unloadDialogPromise = PromptTestUtils.handleNextPrompt(
         browser,
         {
-          modalType: Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+          modalType: Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
           promptType: "confirmEx",
         },
         // Click the ok button.

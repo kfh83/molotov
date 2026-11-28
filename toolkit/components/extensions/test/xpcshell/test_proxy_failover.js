@@ -60,7 +60,7 @@ function xhr(url, options = { beConservative: true, bypassProxy: false }) {
     req.open("GET", `${url}?t=${Math.random()}`);
     req.channel.QueryInterface(Ci.nsIHttpChannelInternal).beConservative =
       options.beConservative;
-    req.channel.QueryInterface(Ci.nsIHttpChannelInternal).bypassProxy =
+    req.channel.QueryInterface(Ci.nsIHttpChannelInternal153).bypassProxy =
       options.bypassProxy;
     req.onload = () => {
       resolve({ text: req.responseText, proxy: getProxyData(req.channel) });

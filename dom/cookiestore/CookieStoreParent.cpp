@@ -332,7 +332,7 @@ void CookieStoreParent::GetRequestOnMainThread(
   nsresult rv;
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsICookieService> service =
+  nsCOMPtr<nsICookieService153> service =
       do_GetService(NS_COOKIESERVICE_CONTRACTID);
   if (!service) {
     return;
@@ -492,7 +492,7 @@ CookieStoreParent::SetReturnType CookieStoreParent::SetRequestOnMainThread(
     return eSilentFailure;
   }
 
-  nsCOMPtr<nsICookieManager> service =
+  nsCOMPtr<nsICookieManager153> service =
       do_GetService(NS_COOKIEMANAGER_CONTRACTID);
   if (!service) {
     return eSilentFailure;
@@ -520,7 +520,7 @@ CookieStoreParent::SetReturnType CookieStoreParent::SetRequestOnMainThread(
       NS_ConvertUTF16toUTF8(aName), NS_ConvertUTF16toUTF8(aValue),
       /* secure: */ true,
       /* http-only: */ false, aSession, aSession ? INT64_MAX : aExpires, &attrs,
-      aSameSite, nsICookie::SCHEME_HTTPS, aPartitioned, /* from http: */ false,
+      aSameSite, nsICookie153::SCHEME_HTTPS, aPartitioned, /* from http: */ false,
       &aOperationID, getter_AddRefs(validation));
 
   if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -570,12 +570,12 @@ bool CookieStoreParent::DeleteRequestOnMainThread(
     return false;
   }
 
-  nsCOMPtr<nsICookieService> service =
+  nsCOMPtr<nsICookieService153> service =
       do_GetService(NS_COOKIESERVICE_CONTRACTID);
   if (!service) {
     return false;
   }
-  nsCOMPtr<nsICookieManager> cookieManager = do_QueryInterface(service);
+  nsCOMPtr<nsICookieManager153> cookieManager = do_QueryInterface(service);
 
   NS_ConvertUTF16toUTF8 matchName(aName);
   NS_ConvertUTF16toUTF8 matchPath(aPath);

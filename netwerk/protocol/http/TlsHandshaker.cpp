@@ -197,7 +197,7 @@ bool TlsHandshaker::EnsureNPNComplete() {
     return true;
   }
 
-  nsCOMPtr<nsISocketTransport> transport = mOwner->Transport();
+  nsCOMPtr<nsISocketTransport153> transport = mOwner->Transport();
   MOZ_ASSERT(transport);
   if (!transport) {
     // this cannot happen
@@ -346,7 +346,7 @@ void TlsHandshaker::ReportSecureConnectionStart() {
     return;
   }
 
-  nsCOMPtr<nsISocketTransport> transport = mOwner->Transport();
+  nsCOMPtr<nsISocketTransport153> transport = mOwner->Transport();
   if (transport) {
     transaction->OnTransportStatus(transport,
                                    NS_NET_STATUS_TLS_HANDSHAKE_STARTING, 0);

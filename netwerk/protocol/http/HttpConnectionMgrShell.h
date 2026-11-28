@@ -8,7 +8,7 @@
 #include "nsISupports.h"
 
 class nsIEventTarget;
-class nsIHttpUpgradeListener;
+class nsIHttpUpgradeListener153;
 class nsIInterfaceRequestor;
 
 namespace mozilla::net {
@@ -160,7 +160,7 @@ class HttpConnectionMgrShell : public nsISupports {
   //                take the transport of this connection.
   [[nodiscard]] virtual nsresult CompleteUpgrade(
       HttpTransactionShell* aTrans,
-      nsIHttpUpgradeListener* aUpgradeListener) = 0;
+      nsIHttpUpgradeListener153* aUpgradeListener) = 0;
 
   virtual nsHttpConnectionMgr* AsHttpConnectionMgr() = 0;
   virtual HttpConnectionMgrParent* AsHttpConnectionMgrParent() = 0;
@@ -207,9 +207,9 @@ class HttpConnectionMgrShell : public nsISupports {
   virtual void ExcludeHttp2(const nsHttpConnectionInfo* ci) override;          \
   virtual void ExcludeHttp3(const nsHttpConnectionInfo* ci) override;          \
   virtual nsresult ClearConnectionHistory() override;                          \
-  virtual nsresult CompleteUpgrade(HttpTransactionShell* aTrans,               \
-                                   nsIHttpUpgradeListener* aUpgradeListener)   \
-      override;                                                                \
+  virtual nsresult CompleteUpgrade(                                            \
+      HttpTransactionShell* aTrans,                                            \
+      nsIHttpUpgradeListener153* aUpgradeListener) override;                   \
   nsHttpConnectionMgr* AsHttpConnectionMgr() override;                         \
   HttpConnectionMgrParent* AsHttpConnectionMgrParent() override;
 

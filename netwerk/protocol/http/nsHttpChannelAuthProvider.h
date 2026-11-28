@@ -15,7 +15,7 @@
 #include "nsICancelable.h"
 
 class nsIHttpAuthenticableChannel;
-class nsIHttpAuthenticator;
+class nsIHttpAuthenticator153;
 class nsIURI;
 
 namespace mozilla {
@@ -25,14 +25,19 @@ class nsHttpHandler;
 struct nsHttpAtom;
 
 class nsHttpChannelAuthProvider final : public nsIHttpChannelAuthProvider,
+                                        public nsIHttpChannelAuthProvider153,
                                         public nsIAuthPromptCallback,
-                                        public nsIHttpAuthenticatorCallback {
+                                        public nsIHttpAuthenticatorCallback,
+                                        public nsIHttpAuthenticatorCallback153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICANCELABLE
-  NS_DECL_NSIHTTPCHANNELAUTHPROVIDER
+  NS_DECL_NSIHTTPCHANNELAUTHPROVIDER153
+  // nsIHttpChannelAuthProvider (52); the other members match the 153 ones.
+  NS_IMETHOD CheckForSuperfluousAuth() override;
   NS_DECL_NSIAUTHPROMPTCALLBACK
   NS_DECL_NSIHTTPAUTHENTICATORCALLBACK
+  NS_DECL_NSIHTTPAUTHENTICATORCALLBACK153
 
   nsHttpChannelAuthProvider();
 
@@ -55,14 +60,14 @@ class nsHttpChannelAuthProvider final : public nsIHttpChannelAuthProvider,
 
   [[nodiscard]] nsresult PrepareForAuthentication(bool proxyAuth);
   [[nodiscard]] nsresult GenCredsAndSetEntry(
-      nsIHttpAuthenticator*, bool proxyAuth, const nsACString& scheme,
+      nsIHttpAuthenticator153*, bool proxyAuth, const nsACString& scheme,
       const nsACString& host, int32_t port, const nsACString& dir,
       const nsACString& realm, const nsACString& challenge,
       const nsHttpAuthIdentity& ident, nsCOMPtr<nsISupports>& session,
       nsACString& result);
   [[nodiscard]] nsresult GetAuthenticator(const nsACString& aChallenge,
                                           nsCString& authType,
-                                          nsIHttpAuthenticator** auth);
+                                          nsIHttpAuthenticator153** auth);
   void ParseRealm(const nsACString&, nsACString& realm);
   void GetIdentityFromURI(uint32_t authFlags, nsHttpAuthIdentity&);
 
@@ -76,7 +81,7 @@ class nsHttpChannelAuthProvider final : public nsIHttpChannelAuthProvider,
                                         bool proxyAuth, nsCString& creds);
   [[nodiscard]] nsresult GetCredentialsForChallenge(
       const nsACString& aChallenge, const nsACString& aAuthType, bool proxyAuth,
-      nsIHttpAuthenticator* auth, nsCString& creds);
+      nsIHttpAuthenticator153* auth, nsCString& creds);
   [[nodiscard]] nsresult PromptForIdentity(uint32_t level, bool proxyAuth,
                                            const nsACString& realm,
                                            const nsACString& authType,
@@ -114,6 +119,10 @@ class nsHttpChannelAuthProvider final : public nsIHttpChannelAuthProvider,
    */
   [[nodiscard]] nsresult ProcessSTSHeader();
 
+  // Asks the user to confirm using the userpass of the URL (52); returns
+  // true when there is nothing to confirm or no way to ask.
+  bool ConfirmAuth(const char* aBundleKey, bool aDoYesNoPrompt);
+
   // Depending on the pref setting, the authentication dialog may be blocked
   // for all sub-resources, blocked for cross-origin sub-resources, or
   // always allowed for sub-resources.
@@ -122,7 +131,7 @@ class nsHttpChannelAuthProvider final : public nsIHttpChannelAuthProvider,
 
   // Store credentials to the cache when appropriate aFlags are set.
   [[nodiscard]] nsresult UpdateCache(
-      nsIHttpAuthenticator* aAuth, const nsACString& aScheme,
+      nsIHttpAuthenticator153* aAuth, const nsACString& aScheme,
       const nsACString& aHost, int32_t aPort, const nsACString& aDirectory,
       const nsACString& aRealm, const nsACString& aChallenge,
       const nsHttpAuthIdentity& aIdent, const nsACString& aCreds,
@@ -169,6 +178,7 @@ class nsHttpChannelAuthProvider final : public nsIHttpChannelAuthProvider,
   // In that case, the prompt text will be different to warn users.
   uint32_t mCrossOrigin : 1;
   uint32_t mConnectionBased : 1;
+  uint32_t mSuppressDefensiveAuth : 1;
 
   RefPtr<nsHttpHandler> mHttpHandler;  // keep gHttpHandler alive
 

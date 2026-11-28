@@ -1,4 +1,4 @@
-const BEHAVIOR_REJECT_TRACKER = Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER;
+const BEHAVIOR_REJECT_TRACKER = Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER;
 
 const TOP_DOMAIN = "http://mochi.test:8888/";
 const SW_DOMAIN = "https://example.org/";

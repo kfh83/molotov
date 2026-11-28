@@ -21,7 +21,7 @@ namespace mozilla {
 namespace net {
 
 ASpdySession* ASpdySession::NewSpdySession(net::SpdyVersion version,
-                                           nsISocketTransport* aTransport,
+                                           nsISocketTransport153* aTransport,
                                            bool attemptingEarlyData) {
   // This is a necko only interface, so we can enforce version
   // requests as a precondition

@@ -14,7 +14,7 @@
 #include "nsTArray.h"
 #include "nsISocketTransport.h"
 
-class nsISocketTransport;
+class nsISocketTransport153;
 
 namespace mozilla {
 namespace net {
@@ -29,7 +29,7 @@ class WebSocketConnection : public nsIInputStreamCallback,
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIOUTPUTSTREAMCALLBACK
 
-  explicit WebSocketConnection(nsISocketTransport* aTransport,
+  explicit WebSocketConnection(nsISocketTransport153* aTransport,
                                nsIAsyncInputStream* aInputStream,
                                nsIAsyncOutputStream* aOutputStream);
 
@@ -62,7 +62,7 @@ class WebSocketConnection : public nsIInputStreamCallback,
   };
 
   RefPtr<WebSocketConnectionListener> mListener;
-  nsCOMPtr<nsISocketTransport> mTransport;
+  nsCOMPtr<nsISocketTransport153> mTransport;
   nsCOMPtr<nsIAsyncInputStream> mSocketIn;
   nsCOMPtr<nsIAsyncOutputStream> mSocketOut;
   nsCOMPtr<nsIEventTarget> mSocketThread;

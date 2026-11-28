@@ -853,7 +853,7 @@ add_task(async function test_not_sending_cookie() {
     loadUsingSystemPrincipal: true,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   });
-  Services.cookies.setCookieStringFromHttp(uri, "test=test; path=/;", channel);
+  Services.cookies.setCookieStringFromHttp153(uri, "test=test; path=/;", channel);
 
   let res = new RESTRequest(server.baseURI + "/test");
   let response = await res.get();

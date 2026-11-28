@@ -141,7 +141,7 @@ nsresult nsAuthSSPI::MakeSN(const nsACString& principal, nsCString& result) {
 //-----------------------------------------------------------------------------
 
 nsAuthSSPI::nsAuthSSPI(pType package)
-    : mServiceFlags(REQ_DEFAULT),
+    : mServiceFlags(nsIAuthModule153::REQ_DEFAULT),
       mMaxTokenLen(0),
       mPackage(package),
       mCertDERData(nullptr),
@@ -174,7 +174,7 @@ void nsAuthSSPI::Reset() {
   }
 }
 
-NS_IMPL_ISUPPORTS(nsAuthSSPI, nsIAuthModule)
+NS_IMPL_ISUPPORTS(nsAuthSSPI, nsIAuthModule153, nsIAuthModule)
 
 NS_IMETHODIMP
 nsAuthSSPI::Init(const nsACString& aServiceName, uint32_t aServiceFlags,
@@ -263,8 +263,8 @@ nsAuthSSPI::Init(const nsACString& aServiceName, uint32_t aServiceFlags,
   if (!sTelemetrySent) {
     mozilla::glean::security::ntlm_module_used.AccumulateSingleSample(
         aServiceFlags & nsIAuthModule::REQ_PROXY_AUTH
-            ? NTLM_MODULE_WIN_API_PROXY
-            : NTLM_MODULE_WIN_API_DIRECT);
+            ? nsIAuthModule153::NTLM_MODULE_WIN_API_PROXY
+            : nsIAuthModule153::NTLM_MODULE_WIN_API_DIRECT);
     sTelemetrySent = true;
   }
 
@@ -406,8 +406,12 @@ nsAuthSSPI::GetNextToken(const void* inToken, uint32_t inTokenLen,
     return NS_ERROR_NOT_INITIALIZED;
   }
 
-  if (mServiceFlags & REQ_DELEGATE) ctxReq |= ISC_REQ_DELEGATE;
-  if (mServiceFlags & REQ_MUTUAL_AUTH) ctxReq |= ISC_REQ_MUTUAL_AUTH;
+  if (mServiceFlags & nsIAuthModule153::REQ_DELEGATE) {
+    ctxReq |= ISC_REQ_DELEGATE;
+  }
+  if (mServiceFlags & nsIAuthModule153::REQ_MUTUAL_AUTH) {
+    ctxReq |= ISC_REQ_MUTUAL_AUTH;
+  }
 
   ibd.ulVersion = SECBUFFER_VERSION;
   ibd.cBuffers = 0;

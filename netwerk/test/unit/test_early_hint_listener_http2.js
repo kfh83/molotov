@@ -47,7 +47,7 @@ function chanPromise(uri, listener, headers) {
       .QueryInterface(Ci.nsIHttpChannel)
       .setRequestHeader("link-to-set", headers, false);
     chan
-      .QueryInterface(Ci.nsIHttpChannelInternal)
+      .QueryInterface(Ci.nsIHttpChannelInternal153)
       .setEarlyHintObserver(listener);
     chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });

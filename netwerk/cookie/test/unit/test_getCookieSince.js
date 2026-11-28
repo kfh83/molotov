@@ -12,7 +12,7 @@ function setCookie(name, url) {
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   });
 
-  Services.cookies.setCookieStringFromHttp(url, value, channel);
+  Services.cookies.setCookieStringFromHttp153(url, value, channel);
 }
 
 async function sleep() {

@@ -277,10 +277,9 @@ class NetworkEventWatcher {
   }
 
   onNetworkEvent(networkEventOptions, channel) {
-    if (channel.channelId && this.networkEvents.has(channel.channelId)) {
-      throw new Error(
-        `Got notified about channel ${channel.channelId} more than once.`
-      );
+    const channelId = channel.QueryInterface(Ci.nsIIdentChannel).channelId153;
+    if (channelId && this.networkEvents.has(channelId)) {
+      throw new Error(`Got notified about channel ${channelId} more than once.`);
     }
 
     const actor = new NetworkEventActor(

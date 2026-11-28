@@ -52,7 +52,7 @@ function observer(subject) {
 
   let uri = channel.URI.spec;
   let origUri = channel.originalURI.spec;
-  let id = channel.channelId;
+  let id = channel.QueryInterface(Ci.nsIIdentChannel).channelId153;
   dump(`Parent detected channel: ${uri} (orig=${origUri}): channelId=${id}\n`);
 
   // did we expect a new channel?

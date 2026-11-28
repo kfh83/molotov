@@ -110,8 +110,8 @@ export var SiteDataTestUtils = {
       false,
       Date.now() + 24 * 60 * 60 * 1000,
       originAttributes,
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET
     );
     if (cv.result !== Ci.nsICookieValidation.eOK) {
       throw new Error(`Invalid cookie: ${cv.result}`);

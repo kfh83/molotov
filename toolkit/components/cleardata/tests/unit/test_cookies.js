@@ -19,8 +19,8 @@ add_task(async function test_all_cookies() {
     false /* session */,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_NONE,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_NONE,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
   Assert.equal(Services.cookies.countCookiesFromHost("example.net", {}), 1);
@@ -50,8 +50,8 @@ add_task(async function test_range_cookies() {
     false /* session */,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_NONE,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_NONE,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
   Assert.equal(Services.cookies.countCookiesFromHost("example.net", {}), 1);
@@ -103,8 +103,8 @@ add_task(async function test_principal_cookies() {
     false /* session */,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_NONE,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_NONE,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
   Assert.equal(Services.cookies.countCookiesFromHost("example.net", {}), 1);
@@ -158,8 +158,8 @@ add_task(async function test_localfile_cookies() {
     false /* session */,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTP
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTP
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
   Assert.notEqual(Services.cookies.countCookiesFromHost("", {}), 0);
@@ -409,8 +409,8 @@ function addCookiesForHost(host) {
     false /* session */,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_NONE,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_NONE,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
 }

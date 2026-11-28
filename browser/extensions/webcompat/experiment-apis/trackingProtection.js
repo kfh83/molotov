@@ -85,7 +85,9 @@ class Manager {
     this._classifierObserver.observe = (subject, topic) => {
       switch (topic) {
         case "http-on-stop-request": {
-          const { channelId } = subject.QueryInterface(Ci.nsIIdentChannel);
+          const { channelId153: channelId } = subject.QueryInterface(
+            Ci.nsIIdentChannel
+          );
           const isPrivateMode =
             subject.loadInfo.browsingContext?.originAttributes
               ?.privateBrowsingId;
@@ -192,7 +194,7 @@ function getChannelId(context, requestId) {
     context.extension.policy,
     context.xulBrowser.frameLoader.remoteTab
   );
-  return wrapper?.channel?.QueryInterface(Ci.nsIIdentChannel)?.channelId;
+  return wrapper?.channel?.QueryInterface(Ci.nsIIdentChannel)?.channelId153;
 }
 
 var dFPIPrefName = "network.cookie.cookieBehavior";

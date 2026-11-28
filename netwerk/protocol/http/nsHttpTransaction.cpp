@@ -3335,7 +3335,7 @@ nsHttpTransaction::OnOutputStreamReady(nsIAsyncOutputStream* out) {
 
 void nsHttpTransaction::GetNetworkAddresses(
     NetAddr& self, NetAddr& peer, bool& aResolvedByTRR,
-    nsIRequest::TRRMode& aEffectiveTRRMode, TRRSkippedReason& aSkipReason,
+    nsIRequest153::TRRMode& aEffectiveTRRMode, TRRSkippedReason& aSkipReason,
     bool& aEchConfigUsed) {
   MutexAutoLock lock(mLock);
   self = mSelfAddr;

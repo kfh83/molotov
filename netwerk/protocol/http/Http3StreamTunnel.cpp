@@ -306,8 +306,17 @@ Http3TransportLayer::OutputStreamTunnel::AsyncWait(
 // Http3TransportLayer impl
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(Http3TransportLayer, nsISocketTransport, nsITransport,
-                  nsIInputStreamCallback, nsIOutputStreamCallback)
+NS_IMPL_ADDREF(Http3TransportLayer)
+NS_IMPL_RELEASE(Http3TransportLayer)
+NS_INTERFACE_MAP_BEGIN(Http3TransportLayer)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport153)
+  NS_INTERFACE_MAP_ENTRY(nsITransport153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsITransport, nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsIInputStreamCallback)
+  NS_INTERFACE_MAP_ENTRY(nsIOutputStreamCallback)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsISocketTransport)
+NS_INTERFACE_MAP_END
 
 Http3TransportLayer::Http3TransportLayer(Http3StreamTunnel* aStream)
     : mStream(aStream), mInput(this), mOutput(this) {
@@ -446,7 +455,7 @@ Http3TransportLayer::ResolvedByTRR(bool* aResolvedByTRR) {
 }
 
 NS_IMETHODIMP Http3TransportLayer::GetEffectiveTRRMode(
-    nsIRequest::TRRMode* aEffectiveTRRMode) {
+    nsIRequest153::TRRMode* aEffectiveTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -474,8 +483,8 @@ FWD_H3ST_PTR(GetPort, int32_t);
 FWD_H3ST_PTR(GetSelfAddr, mozilla::net::NetAddr);
 FWD_H3ST_ADDREF(GetScriptablePeerAddr, nsINetAddr);
 FWD_H3ST_ADDREF(GetScriptableSelfAddr, nsINetAddr);
-FWD_H3ST_PTR(GetConnectionFlags, uint32_t);
-FWD_H3ST(SetConnectionFlags, uint32_t);
+FWD_H3ST_PTR(GetConnectionFlags153, uint32_t);
+FWD_H3ST(SetConnectionFlags153, uint32_t);
 FWD_H3ST(SetIsTRRConnection, bool);
 FWD_H3ST_PTR(GetIsTRRConnection, bool);
 FWD_H3ST_PTR(GetTlsFlags, uint32_t);

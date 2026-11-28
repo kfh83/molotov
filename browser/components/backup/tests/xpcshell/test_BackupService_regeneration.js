@@ -101,8 +101,8 @@ function addTestCookie(isSessionCookie) {
     isSessionCookie,
     Date.now() + 1000,
     COOKIE_ORIGIN_ATTRIBUTES,
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTP
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTP
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
 
@@ -565,7 +565,7 @@ add_task(async function test_cookies_removed() {
     }
 
     await expectRegeneration(async () => {
-      Services.cookies.remove(
+      Services.cookies.remove153(
         COOKIE_HOST,
         name,
         COOKIE_PATH,

@@ -5,7 +5,7 @@
 #ifndef nsBasicAuth_h_
 #define nsBasicAuth_h_
 
-#include "nsIHttpAuthenticator.h"
+#include "mozilla/net/HttpAuthenticator52.h"
 #include "mozilla/StaticPtr.h"
 
 namespace mozilla {
@@ -16,14 +16,16 @@ namespace net {
 // (optional)password pair, BASE64("user:pass").
 //-----------------------------------------------------------------------------
 
-class nsHttpBasicAuth : public nsIHttpAuthenticator {
+class nsHttpBasicAuth : public nsIHttpAuthenticator153,
+                        public nsIHttpAuthenticator {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHTTPAUTHENTICATOR
+  NS_DECL_NSIHTTPAUTHENTICATOR153
+  NS_DECL_NSIHTTPAUTHENTICATOR_52_ADAPTER
 
   nsHttpBasicAuth() = default;
 
-  static already_AddRefed<nsIHttpAuthenticator> GetOrCreate();
+  static already_AddRefed<nsIHttpAuthenticator153> GetOrCreate();
 
  private:
   virtual ~nsHttpBasicAuth() = default;

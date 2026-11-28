@@ -21,21 +21,23 @@ function makeRequest(uri) {
     loadUsingSystemPrincipal: true,
   });
   requestChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkResponse, requestChannel));
-  requestChannel.QueryInterface(Ci.nsIHttpChannel);
-  dump(`Child opened request: ${uri}, channelId=${requestChannel.channelId}\n`);
+  requestChannel.QueryInterface(Ci.nsIIdentChannel);
+  dump(
+    `Child opened request: ${uri}, channelId=${requestChannel.channelId153}\n`
+  );
 }
 
 function checkResponse(request, buffer, requestChannel) {
   // notify the parent process about the original request channel
-  requestChannel.QueryInterface(Ci.nsIHttpChannel);
-  do_send_remote_message(`request:${requestChannel.channelId}`);
+  requestChannel.QueryInterface(Ci.nsIIdentChannel);
+  do_send_remote_message(`request:${requestChannel.channelId153}`);
 
   // the response channel can be different (if it was redirected)
   let responseChannel = request.QueryInterface(Ci.nsIHttpChannel);
 
   let uri = responseChannel.URI.spec;
   let origUri = responseChannel.originalURI.spec;
-  let id = responseChannel.channelId;
+  let id = responseChannel.QueryInterface(Ci.nsIIdentChannel).channelId153;
   dump(`Child got response to: ${uri} (orig=${origUri}), channelId=${id}\n`);
 
   // notify the parent process about this channel's ID

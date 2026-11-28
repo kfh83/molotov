@@ -23,7 +23,7 @@ ObliviousHttpChannel::ObliviousHttpChannel(
     nsIHttpChannel* innerChannel)
     : mTargetURI(targetURI),
       mEncodedConfig(encodedConfig.Clone()),
-      mInnerChannel(innerChannel),
+      mInnerChannel(do_QueryInterface(innerChannel)),
       mInnerChannelInternal(do_QueryInterface(innerChannel)),
       mInnerChannelTimed(do_QueryInterface(innerChannel)) {
   LOG(("ObliviousHttpChannel ctor [this=%p]", this));
@@ -34,6 +34,13 @@ ObliviousHttpChannel::ObliviousHttpChannel(
 
 ObliviousHttpChannel::~ObliviousHttpChannel() {
   LOG(("ObliviousHttpChannel dtor [this=%p]", this));
+}
+
+NS_IMETHODIMP
+ObliviousHttpChannel::GetApiRedirectToURI(nsIURI** aApiRedirectToURI) {
+  nsCOMPtr<nsIHttpChannelInternal> inner = do_QueryInterface(mInnerChannel);
+  NS_ENSURE_TRUE(inner, NS_ERROR_NO_INTERFACE);
+  return inner->GetApiRedirectToURI(aApiRedirectToURI);
 }
 
 //-----------------------------------------------------------------------------
@@ -522,7 +529,7 @@ ObliviousHttpChannel::Open(nsIInputStream** aStream) {
 }
 
 NS_IMETHODIMP
-ObliviousHttpChannel::AsyncOpen(nsIStreamListener* aListener) {
+ObliviousHttpChannel::AsyncOpen(nsIStreamListener153* aListener) {
   LOG(("ObliviousHttpChannel::AsyncOpen [this=%p, listener=%p]", this,
        aListener));
   if (mStreamListener) {
@@ -646,12 +653,12 @@ ObliviousHttpChannel::GetContentDispositionHeader(
 }
 
 NS_IMETHODIMP
-ObliviousHttpChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+ObliviousHttpChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   return mInnerChannel->GetLoadInfo(aLoadInfo);
 }
 
 NS_IMETHODIMP
-ObliviousHttpChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+ObliviousHttpChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   return mInnerChannel->SetLoadInfo(aLoadInfo);
 }
 
@@ -744,7 +751,7 @@ nsresult ObliviousHttpChannel::ProcessOnStopRequest() {
 }
 
 void ObliviousHttpChannel::EmitOnDataAvailable(
-    nsIStreamListener* aStreamListener) {
+    nsIStreamListener153* aStreamListener) {
   if (!mBinaryHttpResponse) {
     return;
   }
@@ -775,7 +782,7 @@ ObliviousHttpChannel::OnStopRequest(nsIRequest* aRequest,
   LOG(("ObliviousHttpChannel::OnStopRequest [this=%p, request=%p, status=%u]",
        this, aRequest, (uint32_t)aStatusCode));
 
-  nsCOMPtr<nsIStreamListener> listener = std::move(mStreamListener);
+  nsCOMPtr<nsIStreamListener153> listener = std::move(mStreamListener);
 
   if (NS_SUCCEEDED(aStatusCode)) {
     bool requestSucceeded;
@@ -802,7 +809,8 @@ ObliviousHttpChannel::GetRelayChannel(nsIHttpChannel** aChannel) {
   if (!aChannel) {
     return NS_ERROR_INVALID_ARG;
   }
-  *aChannel = do_AddRef(mInnerChannel).take();
+  nsCOMPtr<nsIHttpChannel> relay = do_QueryInterface(mInnerChannel);
+  relay.forget(aChannel);
   return NS_OK;
 }
 

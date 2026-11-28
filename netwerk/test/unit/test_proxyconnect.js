@@ -92,7 +92,7 @@ var listener = {
 };
 
 var upgradeListener = {
-  onTransportAvailable: (transport, socketIn, socketOut) => {
+  onTransportAvailable153: (transport, socketIn, socketOut) => {
     if (!transport || !socketIn || !socketOut) {
       do_throw("on transport available failed");
     }
@@ -106,7 +106,7 @@ var upgradeListener = {
     socketIn.asyncWait(connectHandler, 0, 0, threadManager.mainThread);
     socketOut.asyncWait(connectHandler, 0, 0, threadManager.mainThread);
   },
-  QueryInterface: ChromeUtils.generateQI(["nsIHttpUpgradeListener"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIHttpUpgradeListener153"]),
 };
 
 var connectHandler = {
@@ -227,8 +227,8 @@ function makeChan(url) {
   });
   chan = chan.QueryInterface(Ci.nsIHttpChannel);
 
-  var internal = chan.QueryInterface(Ci.nsIHttpChannelInternal);
-  internal.HTTPUpgrade(ALPN, upgradeListener);
+  var internal = chan.QueryInterface(Ci.nsIHttpChannelInternal153);
+  internal.HTTPUpgrade153(ALPN, upgradeListener);
   internal.setConnectOnly(false);
 
   return chan;
@@ -334,26 +334,30 @@ function test_httpupgrade_rejects_header_injection() {
       Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
       Ci.nsILoadInfo.SEC_DONT_FOLLOW_REDIRECTS |
       Ci.nsILoadInfo.SEC_COOKIES_OMIT,
-  }).QueryInterface(Ci.nsIHttpChannelInternal);
+  }).QueryInterface(Ci.nsIHttpChannelInternal153);
 
   Assert.throws(
-    () => internal.HTTPUpgrade("webrtc\r\nX-Injected: evil", upgradeListener),
+    () =>
+      internal.HTTPUpgrade153("webrtc\r\nX-Injected: evil", upgradeListener),
     /NS_ERROR_ILLEGAL_VALUE/,
     "HTTPUpgrade rejects a CRLF in the protocol"
   );
   Assert.throws(
     () =>
-      internal.HTTPUpgrade("webrtc\r\n\r\nGET /evil HTTP/1.1", upgradeListener),
+      internal.HTTPUpgrade153(
+        "webrtc\r\n\r\nGET /evil HTTP/1.1",
+        upgradeListener
+      ),
     /NS_ERROR_ILLEGAL_VALUE/,
     "HTTPUpgrade rejects an injected request in the protocol"
   );
   Assert.throws(
-    () => internal.HTTPUpgrade("webrtc\0", upgradeListener),
+    () => internal.HTTPUpgrade153("webrtc\0", upgradeListener),
     /NS_ERROR_ILLEGAL_VALUE/,
     "HTTPUpgrade rejects a null byte in the protocol"
   );
   // A normal ALPN value is still accepted.
-  internal.HTTPUpgrade("webrtc,c-webrtc", upgradeListener);
+  internal.HTTPUpgrade153("webrtc,c-webrtc", upgradeListener);
 
   do_test_pending();
   nextTest();

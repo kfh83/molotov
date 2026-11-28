@@ -35,8 +35,8 @@ function createCookie(userContextId) {
     COOKIE.isSession,
     COOKIE.expiry * 1000,
     { userContextId },
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTP
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTP
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
 }

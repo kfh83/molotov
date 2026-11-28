@@ -109,7 +109,7 @@ already_AddRefed<WindowGlobalChild> WindowGlobalChild::Create(
   // parent process through window global child.
   nsCOMPtr<nsIChannel> chan = aWindow->GetDocument()->GetChannel();
   nsCOMPtr<nsILoadInfo153> loadInfo = chan ? NS_ChannelLoadInfo(chan) : nullptr;
-  nsCOMPtr<nsIHttpChannelInternal> httpChan = do_QueryInterface(chan);
+  nsCOMPtr<nsIHttpChannelInternal153> httpChan = do_QueryInterface(chan);
   nsILoadInfo153::CrossOriginOpenerPolicy policy;
   if (httpChan &&
       loadInfo->GetExternalContentPolicyType() ==

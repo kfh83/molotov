@@ -11,7 +11,7 @@ var { ExtensionPreferencesManager } = ChromeUtils.importESModule(
 var { ExtensionError } = ExtensionUtils;
 var { getSettingsAPI, getPrimedSettingsListener } = ExtensionPreferencesManager;
 
-const cookieSvc = Ci.nsICookieService;
+const cookieSvc = Ci.nsICookieService153;
 
 const getIntPref = p => Services.prefs.getIntPref(p, undefined);
 const getBoolPref = p => Services.prefs.getBoolPref(p, undefined);

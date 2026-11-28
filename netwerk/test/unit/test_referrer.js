@@ -21,6 +21,7 @@ function getTestReferrer(server_uri, referer_uri, isPrivate = false) {
   });
 
   chan.QueryInterface(Ci.nsIHttpChannel);
+  chan.QueryInterface(Ci.nsIHttpChannel153);
   chan.referrerInfo = new ReferrerInfo(
     Ci.nsIReferrerInfo.EMPTY,
     true,

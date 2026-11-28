@@ -15,7 +15,7 @@ nsAuthSASL::nsAuthSASL() { mSASLReady = false; }
 void nsAuthSASL::Reset() { mSASLReady = false; }
 
 /* Limitations apply to this class's thread safety. See the header file */
-NS_IMPL_ISUPPORTS(nsAuthSASL, nsIAuthModule)
+NS_IMPL_ISUPPORTS(nsAuthSASL, nsIAuthModule153, nsIAuthModule)
 
 NS_IMETHODIMP
 nsAuthSASL::Init(const nsACString& serviceName, uint32_t serviceFlags,
@@ -30,7 +30,7 @@ nsAuthSASL::Init(const nsACString& serviceName, uint32_t serviceFlags,
   mUsername = username;
 
   // If we're doing SASL, we should do mutual auth
-  serviceFlags |= REQ_MUTUAL_AUTH;
+  serviceFlags |= nsIAuthModule153::REQ_MUTUAL_AUTH;
 
   // Find out whether we should be trying SSPI or not
   const char* authType = "kerb-gss";
@@ -42,7 +42,7 @@ nsAuthSASL::Init(const nsACString& serviceName, uint32_t serviceFlags,
     if (NS_SUCCEEDED(rv) && val) authType = "kerb-sspi";
   }
 
-  MOZ_ALWAYS_TRUE(mInnerModule = nsIAuthModule::CreateInstance(authType));
+  MOZ_ALWAYS_TRUE(mInnerModule = nsIAuthModule153::CreateInstance(authType));
 
   mInnerModule->Init(serviceName, serviceFlags, u""_ns, u""_ns, u""_ns);
 

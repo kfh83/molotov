@@ -123,7 +123,10 @@ function stringToCauseType(value) {
 function isChannelFromSystemPrincipal(channel) {
   let principal;
   const channelURI = channel.originalURI || channel.URI;
-  if (channelURI?.spec.startsWith("view-source:") || channel.isDocument) {
+  if (
+    channelURI?.spec.startsWith("view-source:") ||
+    channel.QueryInterface(Ci.nsIChannel153).isDocument
+  ) {
     // The loadingPrincipal is the principal where the request will be used.
     principal = channel.loadInfo.loadingPrincipal;
   } else {
@@ -340,7 +343,7 @@ function getProtocol(channel) {
  * @returns {string}
  */
 function getReferrerPolicy(channel) {
-  return channel.referrerInfo
+  return channel instanceof Ci.nsIHttpChannel153 && channel.referrerInfo
     ? channel.referrerInfo.getReferrerPolicyString()
     : "";
 }

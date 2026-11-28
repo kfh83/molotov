@@ -121,7 +121,7 @@ class HttpTransactionShell : public nsISupports {
 
   virtual void GetNetworkAddresses(NetAddr& self, NetAddr& peer,
                                    bool& aResolvedByTRR,
-                                   nsIRequest::TRRMode& aEffectiveTRRMode,
+                                   nsIRequest153::TRRMode& aEffectiveTRRMode,
                                    TRRSkippedReason& aSkipReason,
                                    bool& aEchConfigUsed) = 0;
 
@@ -214,7 +214,7 @@ class HttpTransactionShell : public nsISupports {
       override;                                                                \
   virtual void GetNetworkAddresses(                                            \
       NetAddr& self, NetAddr& peer, bool& aResolvedByTRR,                      \
-      nsIRequest::TRRMode& aEffectiveTRRMode, TRRSkippedReason& aSkipReason,   \
+      nsIRequest153::TRRMode& aEffectiveTRRMode, TRRSkippedReason& aSkipReason, \
       bool& aEchConfigUsed) override;                                          \
   virtual mozilla::TimeStamp GetDomainLookupStart() override;                  \
   virtual mozilla::TimeStamp GetDomainLookupEnd() override;                    \

@@ -150,7 +150,7 @@ const uint8_t Http2Session::kMagicHello[] = {
     0x50, 0x52, 0x49, 0x20, 0x2a, 0x20, 0x48, 0x54, 0x54, 0x50, 0x2f, 0x32,
     0x2e, 0x30, 0x0d, 0x0a, 0x0d, 0x0a, 0x53, 0x4d, 0x0d, 0x0a, 0x0d, 0x0a};
 
-Http2Session* Http2Session::CreateSession(nsISocketTransport* aSocketTransport,
+Http2Session* Http2Session::CreateSession(nsISocketTransport153* aSocketTransport,
                                           enum SpdyVersion version,
                                           bool attemptingEarlyData) {
   if (!gHttpHandler) {
@@ -164,7 +164,7 @@ Http2Session* Http2Session::CreateSession(nsISocketTransport* aSocketTransport,
   return session;
 }
 
-Http2Session::Http2Session(nsISocketTransport* aSocketTransport,
+Http2Session::Http2Session(nsISocketTransport153* aSocketTransport,
                            enum SpdyVersion version, bool attemptingEarlyData)
     : mSocketTransport(aSocketTransport),
       mSegmentReader(nullptr),
@@ -4088,7 +4088,7 @@ void Http2Session::TransactionHasDataToRecv(Http2StreamBase* caller) {
 
 bool Http2Session::IsPersistent() { return true; }
 
-nsresult Http2Session::TakeTransport(nsISocketTransport**,
+nsresult Http2Session::TakeTransport(nsISocketTransport153**,
                                      nsIAsyncInputStream**,
                                      nsIAsyncOutputStream**) {
   MOZ_ASSERT(false, "TakeTransport of Http2Session");

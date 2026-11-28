@@ -49,8 +49,8 @@ function addCookie(cookie) {
     false,
     THE_FUTURE,
     cookie.originAttributes,
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
 
   Assert.strictEqual(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");

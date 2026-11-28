@@ -437,7 +437,7 @@ nsresult EarlyHintPreloader::OpenChannel(
   }
 
   // configure HTTP specific stuff
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel);
   if (!httpChannel) {
     mChannel = nullptr;
     return NS_ERROR_ABORT;
@@ -447,7 +447,9 @@ nsresult EarlyHintPreloader::OpenChannel(
   success = httpChannel->SetRequestHeader("X-Moz"_ns, "early hint"_ns, false);
   MOZ_ASSERT(NS_SUCCEEDED(success));
 
-  mParentListener = new ParentChannelListener(this, nullptr);
+  mParentListener =
+      new ParentChannelListener(static_cast<nsIStreamListener153*>(this),
+                                nullptr);
 
   PriorizeAsPreload();
 
@@ -630,7 +632,7 @@ void EarlyHintPreloader::OnParentReady(nsIParentChannel* aParent) {
     obs->NotifyObservers(mChannel, "earlyhints-connectback", nullptr);
   }
 
-  mParent = aParent;
+  mParent = do_QueryInterface(aParent);
 
   if (mTimer) {
     mTimer->Cancel();
@@ -697,6 +699,7 @@ void EarlyHintPreloader::InvokeStreamListenerFunctions() {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(EarlyHintPreloader, nsIRequestObserver, nsIStreamListener,
+                  nsIRequestObserver153, nsIStreamListener153,
                   nsIChannelEventSink, nsIInterfaceRequestor,
                   nsIRedirectResultListener, nsIMultiPartChannelListener,
                   nsINamed, nsITimerCallback);
@@ -725,7 +728,7 @@ EarlyHintPreloader::OnStartRequest(nsIRequest* aRequest) {
   nsresult status = NS_OK;
   (void)aRequest->GetStatus(&status);
 
-  if (nsCOMPtr<nsIParentChannel> parent = mParent) {
+  if (nsCOMPtr<nsIParentChannel153> parent = mParent) {
     SetParentChannel();
     parent->OnStartRequest(aRequest);
     InvokeStreamListenerFunctions();

@@ -29,7 +29,7 @@ add_task(async function test_file_url_external_domain_rejected() {
     loadUsingSystemPrincipal: true,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   });
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     exampleURI,
     "test=value; domain=.example.com; max-age=3600",
     exampleChannel
@@ -55,7 +55,7 @@ add_task(async function test_file_url_external_domain_rejected() {
   // named "test" should exist.  Without the fix it would be accepted, producing
   // a duplicate (name, host, path, OA) that corrupts the DB on the next write.
   const fileCookieWithExternalDomain = cookies.find(
-    c => c.name === "test" && c.schemeMap === Ci.nsICookie.SCHEME_FILE
+    c => c.name === "test" && c.schemeMap === Ci.nsICookie153.SCHEME_FILE
   );
   Assert.ok(
     !fileCookieWithExternalDomain,
@@ -65,11 +65,11 @@ add_task(async function test_file_url_external_domain_rejected() {
   // "local=1" (no explicit domain) must have been accepted.
   const localCookie = cookies.find(c => c.name === "local");
   Assert.ok(localCookie, "file:// cookie without explicit domain was accepted");
-  Assert.equal(localCookie.schemeMap, Ci.nsICookie.SCHEME_FILE);
+  Assert.equal(localCookie.schemeMap, Ci.nsICookie153.SCHEME_FILE);
 
   // The original HTTPS cookie must still be intact.
   const httpsCookie = cookies.find(
-    c => c.name === "test" && c.schemeMap === Ci.nsICookie.SCHEME_HTTPS
+    c => c.name === "test" && c.schemeMap === Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.ok(httpsCookie, "HTTPS cookie is still present");
 

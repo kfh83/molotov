@@ -19,7 +19,7 @@ const TEST_URL = BASE + "/" + TEST_FILE;
 // the test by mirroring, we set the private cookieBehavior to a non-default
 // value.
 const TEST_REGULAR_COOKIE_BEHAVIOR =
-  Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER;
+  Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER;
 const TEST_PRIVATE_COOKIE_BEHAVIOR = Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN;
 
 let downloadDir;

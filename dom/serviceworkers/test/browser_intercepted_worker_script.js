@@ -64,7 +64,7 @@ add_task(async function setupPrefs() {
       ["dom.serviceWorkers.testing.enabled", true],
       [
         "network.cookie.cookieBehavior",
-        Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+        Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
       ],
     ],
   });

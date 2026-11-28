@@ -85,7 +85,7 @@ function chanPromise(uri, listener) {
     });
 
     chan
-      .QueryInterface(Ci.nsIHttpChannelInternal)
+      .QueryInterface(Ci.nsIHttpChannelInternal153)
       .setEarlyHintObserver(listener);
     chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });

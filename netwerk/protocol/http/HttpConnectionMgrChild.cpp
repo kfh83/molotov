@@ -101,7 +101,8 @@ namespace {
 
 class SpeculativeConnectionOverrider final
     : public nsIInterfaceRequestor,
-      public nsISpeculativeConnectionOverrider {
+      public nsISpeculativeConnectionOverrider,
+      public nsISpeculativeConnectionOverrider153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIINTERFACEREQUESTOR
@@ -118,7 +119,8 @@ class SpeculativeConnectionOverrider final
 };
 
 NS_IMPL_ISUPPORTS(SpeculativeConnectionOverrider, nsIInterfaceRequestor,
-                  nsISpeculativeConnectionOverrider)
+                  nsISpeculativeConnectionOverrider,
+                  nsISpeculativeConnectionOverrider153)
 
 NS_IMETHODIMP
 SpeculativeConnectionOverrider::GetInterface(const nsIID& iid, void** result) {
@@ -144,6 +146,12 @@ SpeculativeConnectionOverrider::GetParallelSpeculativeConnectLimit(
 NS_IMETHODIMP
 SpeculativeConnectionOverrider::GetAllow1918(bool* aAllow) {
   *aAllow = mArgs.allow1918();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SpeculativeConnectionOverrider::GetIsFromPredictor(bool* aIsFromPredictor) {
+  *aIsFromPredictor = false;
   return NS_OK;
 }
 
@@ -173,8 +181,8 @@ mozilla::ipc::IPCResult HttpConnectionMgrChild::RecvStartWebSocketConnection(
     PHttpTransactionChild* aTransWithStickyConn, uint32_t aListenerId) {
   RefPtr<WebSocketConnectionChild> child = new WebSocketConnectionChild();
   child->Init(aListenerId);
-  nsCOMPtr<nsIHttpUpgradeListener> listener =
-      static_cast<nsIHttpUpgradeListener*>(child.get());
+  nsCOMPtr<nsIHttpUpgradeListener153> listener =
+      static_cast<nsIHttpUpgradeListener153*>(child.get());
   (void)mConnMgr->CompleteUpgrade(ToRealHttpTransaction(aTransWithStickyConn),
                                   listener);
   return IPC_OK();

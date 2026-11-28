@@ -173,13 +173,13 @@ nsresult nsCookieInjector::MaybeInjectCookies(nsIHttpChannel* aChannel,
   NS_ENSURE_ARG_POINTER(aTopic);
 
   // Skip non-document loads.
-  if (!aChannel->IsDocument()) {
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(aChannel);
+  if (!httpChannel || !httpChannel->IsDocument()) {
     MOZ_LOG(gCookieInjectorLog, LogLevel::Verbose,
             ("%s: Skip non-document load.", aTopic));
     return NS_OK;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
   NS_ENSURE_TRUE(loadInfo, NS_ERROR_FAILURE);
 
   // Skip non browser tab loads, e.g. extension panels.
@@ -260,12 +260,12 @@ nsresult nsCookieInjector::InjectCookiesFromRules(
           ("Injecting cookies for %s.", aHostPort.get()));
 
   // Write cookies from aRules to storage via the cookie manager.
-  nsCOMPtr<nsICookieManager> cookieManager =
+  nsCOMPtr<nsICookieManager153> cookieManager =
       do_GetService("@mozilla.org/cookiemanager;1");
   NS_ENSURE_TRUE(cookieManager, NS_ERROR_FAILURE);
 
   for (nsICookieRule* cookieRule : aRules) {
-    nsCOMPtr<nsICookie> cookie;
+    nsCOMPtr<nsICookie153> cookie;
     nsresult rv = cookieRule->GetCookie(getter_AddRefs(cookie));
     NS_ENSURE_SUCCESS(rv, rv);
     if (NS_WARN_IF(!cookie)) {
@@ -278,7 +278,7 @@ nsresult nsCookieInjector::InjectCookiesFromRules(
 
     // Check if the cookie is already set to avoid overwriting any custom
     // settings.
-    nsCOMPtr<nsICookie> existingCookie;
+    nsCOMPtr<nsICookie153> existingCookie;
     rv = cookieManager->GetCookieNative(c.Host(), c.Path(), c.Name(),
                                         &aOriginAttributes,
                                         getter_AddRefs(existingCookie));
@@ -329,7 +329,7 @@ nsresult nsCookieInjector::InjectCookiesFromRules(
     rv = cookieManager->AddNative(
         nullptr, c.Host(), c.Path(), c.Name(), c.Value(), c.IsSecure(),
         c.IsHttpOnly(), c.IsSession(), c.ExpiryInMSec(), &aOriginAttributes,
-        c.SameSite(), static_cast<nsICookie::schemeType>(c.SchemeMap()),
+        c.SameSite(), static_cast<nsICookie153::schemeType>(c.SchemeMap()),
         /* is partitioned: */ false, /* is from http: */ true, nullptr,
         getter_AddRefs(validation));
     if (rv == NS_ERROR_ILLEGAL_VALUE) {

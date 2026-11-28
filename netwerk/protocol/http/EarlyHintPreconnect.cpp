@@ -14,8 +14,10 @@
 namespace mozilla::net {
 
 namespace {
-class EarlyHintsPreConnectOverride : public nsIInterfaceRequestor,
-                                     public nsISpeculativeConnectionOverrider {
+class EarlyHintsPreConnectOverride
+    : public nsIInterfaceRequestor,
+      public nsISpeculativeConnectionOverrider,
+      public nsISpeculativeConnectionOverrider153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISPECULATIVECONNECTIONOVERRIDER
@@ -32,7 +34,8 @@ class EarlyHintsPreConnectOverride : public nsIInterfaceRequestor,
 };
 
 NS_IMPL_ISUPPORTS(EarlyHintsPreConnectOverride, nsIInterfaceRequestor,
-                  nsISpeculativeConnectionOverrider)
+                  nsISpeculativeConnectionOverrider,
+                  nsISpeculativeConnectionOverrider153)
 
 NS_IMETHODIMP
 EarlyHintsPreConnectOverride::GetInterface(const nsIID& iid, void** result) {
@@ -59,6 +62,12 @@ EarlyHintsPreConnectOverride::GetParallelSpeculativeConnectLimit(
 NS_IMETHODIMP
 EarlyHintsPreConnectOverride::GetAllow1918(bool* allow) {
   *allow = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+EarlyHintsPreConnectOverride::GetIsFromPredictor(bool* aIsFromPredictor) {
+  *aIsFromPredictor = false;
   return NS_OK;
 }
 

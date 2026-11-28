@@ -155,7 +155,7 @@ size_t CookieStorage::SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) const {
   return amount;
 }
 
-void CookieStorage::GetCookies(nsTArray<RefPtr<nsICookie>>& aCookies) const {
+void CookieStorage::GetCookies(nsTArray<RefPtr<nsICookie153>>& aCookies) const {
   aCookies.SetCapacity(mCookieCount);
   for (const auto& entry : mHostTable) {
     const CookieEntry::ArrayType& cookies = entry.GetCookies();
@@ -166,7 +166,7 @@ void CookieStorage::GetCookies(nsTArray<RefPtr<nsICookie>>& aCookies) const {
 }
 
 void CookieStorage::GetSessionCookies(
-    nsTArray<RefPtr<nsICookie>>& aCookies) const {
+    nsTArray<RefPtr<nsICookie153>>& aCookies) const {
   aCookies.SetCapacity(mCookieCount);
   for (const auto& entry : mHostTable) {
     const CookieEntry::ArrayType& cookies = entry.GetCookies();
@@ -295,7 +295,7 @@ uint32_t CookieStorage::CountCookieBytesNotMatchingCookie(
   return cookieBytes;
 }
 
-void CookieStorage::GetAll(nsTArray<RefPtr<nsICookie>>& aResult) const {
+void CookieStorage::GetAll(nsTArray<RefPtr<nsICookie153>>& aResult) const {
   aResult.SetCapacity(mCookieCount);
 
   for (const auto& entry : mHostTable) {
@@ -336,7 +336,7 @@ void CookieStorage::ForEachCookie(
 
 void CookieStorage::GetCookiesWithOriginAttributes(
     const OriginAttributesPattern& aPattern, const nsACString& aBaseDomain,
-    bool aSorted, nsTArray<RefPtr<nsICookie>>& aResult) {
+    bool aSorted, nsTArray<RefPtr<nsICookie153>>& aResult) {
   for (auto iter = mHostTable.Iter(); !iter.Done(); iter.Next()) {
     CookieEntry* entry = iter.Get();
 
@@ -382,7 +382,7 @@ void CookieStorage::RemoveCookie(const nsACString& aBaseDomain,
 
   if (cookie) {
     // Everything's done. Notify observers.
-    NotifyChanged(cookie, nsICookieNotification::COOKIE_DELETED, aBaseDomain,
+    NotifyChanged(ToSupports(cookie), nsICookieNotification::COOKIE_DELETED, aBaseDomain,
                   aOperationID);
   }
 }
@@ -413,7 +413,7 @@ void CookieStorage::RemoveCookiesWithOriginAttributes(
       RemoveCookieFromList(iter);
 
       if (cookie) {
-        NotifyChanged(cookie, nsICookieNotification::COOKIE_DELETED,
+        NotifyChanged(ToSupports(cookie), nsICookieNotification::COOKIE_DELETED,
                       aBaseDomain);
       }
     }
@@ -514,7 +514,7 @@ void CookieStorage::RemoveCookiesFromExactHost(
       RemoveCookieFromList(iter);
 
       if (cookie) {
-        NotifyChanged(cookie, nsICookieNotification::COOKIE_DELETED,
+        NotifyChanged(ToSupports(cookie), nsICookieNotification::COOKIE_DELETED,
                       aBaseDomain);
       }
     }
@@ -546,7 +546,7 @@ void CookieStorage::NotifyChanged(nsISupports* aSubject,
     return;
   }
 
-  nsCOMPtr<nsICookie> cookie;
+  nsCOMPtr<nsICookie153> cookie;
   nsCOMPtr<nsIArray> batchDeletedCookies;
 
   if (aAction == nsICookieNotification::COOKIES_BATCH_DELETED) {
@@ -564,7 +564,8 @@ void CookieStorage::NotifyChanged(nsISupports* aSubject,
       aAction, cookie, aBaseDomain, aIsThirdParty, batchDeletedCookies,
       browsingContextId, aOperationID);
   // Notify for topic "private-cookie-changed" or "cookie-changed"
-  os->NotifyObservers(notification, NotificationTopic(), u"");
+  os->NotifyObservers(notification, NotificationTopic(),
+                      CookieNotification::LegacyData(aAction));
 
   NotifyChangedInternal(notification, aOldCookieIsSession);
 }
@@ -810,7 +811,7 @@ void CookieStorage::AddCookie(CookieParser* aCookieParser,
       if (aCookie->IsExpired(currentTimeInMSec)) {
         COOKIE_LOGFAILURE(SET_COOKIE, aHostURI, aCookieHeader,
                           "previously stored cookie was deleted");
-        NotifyChanged(oldCookie, nsICookieNotification::COOKIE_DELETED,
+        NotifyChanged(ToSupports(oldCookie), nsICookieNotification::COOKIE_DELETED,
                       aBaseDomain, false, aBrowsingContext, oldCookieIsSession,
                       aOperationID);
         return;
@@ -952,7 +953,7 @@ void CookieStorage::AddCookie(CookieParser* aCookieParser,
   }
 
   // Notify for topic "private-cookie-changed" or "cookie-changed"
-  NotifyChanged(aCookie,
+  NotifyChanged(ToSupports(aCookie),
                 foundCookie ? nsICookieNotification::COOKIE_CHANGED
                             : nsICookieNotification::COOKIE_ADDED,
                 aBaseDomain, aIsThirdParty, aBrowsingContext,

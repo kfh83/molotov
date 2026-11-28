@@ -308,7 +308,7 @@ bool BounceTrackingState::ShouldCreateBounceTrackingStateForWebProgress(
   }
 
   bool isPrivate = browsingContext->UsePrivateBrowsing();
-  uint32_t cookieBehavior = nsICookieManager::GetCookieBehavior(isPrivate);
+  uint32_t cookieBehavior = nsICookieManager153::GetCookieBehavior(isPrivate);
   if (cookieBehavior == nsICookieService::BEHAVIOR_ACCEPT ||
       cookieBehavior == nsICookieService::BEHAVIOR_REJECT) {
     MOZ_LOG_FMT(gBounceTrackingProtectionLog, LogLevel::Verbose,

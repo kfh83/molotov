@@ -40,8 +40,8 @@ add_task(async function test_schema_17_migration() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_NONE,
-      Ci.nsICookie.SCHEME_UNSET
+      Ci.nsICookie153.SAMESITE_NONE,
+      Ci.nsICookie153.SCHEME_UNSET
     )
   );
 

@@ -5,20 +5,22 @@
 #ifndef nsHttpNTLMAuth_h_
 #define nsHttpNTLMAuth_h_
 
-#include "nsIHttpAuthenticator.h"
+#include "mozilla/net/HttpAuthenticator52.h"
 #include "mozilla/StaticPtr.h"
 
 namespace mozilla {
 namespace net {
 
-class nsHttpNTLMAuth : public nsIHttpAuthenticator {
+class nsHttpNTLMAuth : public nsIHttpAuthenticator153,
+                       public nsIHttpAuthenticator {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHTTPAUTHENTICATOR
+  NS_DECL_NSIHTTPAUTHENTICATOR153
+  NS_DECL_NSIHTTPAUTHENTICATOR_52_ADAPTER
 
   nsHttpNTLMAuth() = default;
 
-  static already_AddRefed<nsIHttpAuthenticator> GetOrCreate();
+  static already_AddRefed<nsIHttpAuthenticator153> GetOrCreate();
 
  private:
   virtual ~nsHttpNTLMAuth() = default;

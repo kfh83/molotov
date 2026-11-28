@@ -42,7 +42,7 @@ void nsAuthSambaNTLM::Shutdown() {
   }
 }
 
-NS_IMPL_ISUPPORTS(nsAuthSambaNTLM, nsIAuthModule)
+NS_IMPL_ISUPPORTS(nsAuthSambaNTLM, nsIAuthModule153, nsIAuthModule)
 
 [[nodiscard]] static bool CreatePipe(mozilla::UniqueFileHandle* aReadPipe,
                                      mozilla::UniqueFileHandle* aWritePipe) {
@@ -189,8 +189,8 @@ nsAuthSambaNTLM::Init(const nsACString& serviceName, uint32_t serviceFlags,
   if (!sTelemetrySent) {
     mozilla::glean::security::ntlm_module_used.AccumulateSingleSample(
         serviceFlags & nsIAuthModule::REQ_PROXY_AUTH
-            ? NTLM_MODULE_SAMBA_AUTH_PROXY
-            : NTLM_MODULE_SAMBA_AUTH_DIRECT);
+            ? nsIAuthModule153::NTLM_MODULE_SAMBA_AUTH_PROXY
+            : nsIAuthModule153::NTLM_MODULE_SAMBA_AUTH_DIRECT);
     sTelemetrySent = true;
   }
 

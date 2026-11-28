@@ -16,8 +16,8 @@ function setCookie(host, name, value) {
     true,
     Number.MAX_SAFE_INTEGER,
     {},
-    Ci.nsICookie.SAMESITE_LAX,
-    Ci.nsICookie.SCHEME_HTTP
+    Ci.nsICookie153.SAMESITE_LAX,
+    Ci.nsICookie153.SCHEME_HTTP
   );
 }
 

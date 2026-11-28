@@ -62,7 +62,7 @@ function serverStopListener() {
 function createHttpRequest(browserId, requestId) {
   let uri = baseURL;
   var chan = make_channel(uri);
-  chan.browserId = browserId;
+  chan.QueryInterface(Ci.nsIHttpChannel153).browserId = browserId;
   var listner = new HttpResponseListener(requestId);
   chan.setRequestHeader("X-ID", requestId, false);
   chan.setRequestHeader("Cache-control", "no-store", false);

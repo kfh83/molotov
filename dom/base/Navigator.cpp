@@ -565,15 +565,15 @@ bool Navigator::CookieEnabled() {
   // Note that the code for getting the URI here matches that in
   // nsHTMLDocument::SetCookie.
   if (!mWindow || !mWindow->GetDocShell()) {
-    return nsICookieManager::GetCookieBehavior(false) !=
+    return nsICookieManager153::GetCookieBehavior(false) !=
            nsICookieService::BEHAVIOR_REJECT;
   }
 
   nsCOMPtr<nsILoadContext> loadContext = do_GetInterface(mWindow);
   uint32_t cookieBehavior = loadContext
-                                ? nsICookieManager::GetCookieBehavior(
+                                ? nsICookieManager153::GetCookieBehavior(
                                       loadContext->UsePrivateBrowsing())
-                                : nsICookieManager::GetCookieBehavior(false);
+                                : nsICookieManager153::GetCookieBehavior(false);
   bool cookieEnabled = cookieBehavior != nsICookieService::BEHAVIOR_REJECT;
 
   nsCOMPtr<Document> doc = mWindow->GetExtantDoc();
@@ -1323,7 +1323,7 @@ bool Navigator::SendBeaconInternal(const nsAString& aUrl,
     return false;
   }
 
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(channel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(channel);
   if (!httpChannel) {
     // Beacon spec only supports HTTP requests at this time
     aRv.Throw(NS_ERROR_DOM_BAD_URI);
@@ -2197,7 +2197,8 @@ nsresult Navigator::GetUserAgent(nsPIDOMWindowInner* aWindow,
   if (!doc) {
     return NS_OK;
   }
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(doc->GetChannel());
+  nsCOMPtr<nsIHttpChannel153> httpChannel =
+      do_QueryInterface(doc->GetChannel());
   if (httpChannel) {
     bool IsUserAgentHeaderOutdated;
     (void)httpChannel->GetIsUserAgentHeaderOutdated(&IsUserAgentHeaderOutdated);

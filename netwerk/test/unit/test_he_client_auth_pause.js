@@ -97,7 +97,7 @@ function makeChan(uri, browserId) {
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
-  chan.browserId = browserId;
+  chan.QueryInterface(Ci.nsIHttpChannel153).browserId = browserId;
   return chan;
 }
 

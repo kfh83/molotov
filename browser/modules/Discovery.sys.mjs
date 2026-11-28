@@ -92,11 +92,11 @@ const DiscoveryInternal = {
   async update(reset = false) {
     if (reset || !Discovery.enabled) {
       for (let site of this.sites) {
-        Services.cookies.remove(site, TAAR_COOKIE_NAME, "/", {});
+        Services.cookies.remove153(site, TAAR_COOKIE_NAME, "/", {});
         lazy.ContextualIdentityService.getPublicIdentities().forEach(
           identity => {
             let { userContextId } = identity;
-            Services.cookies.remove(site, TAAR_COOKIE_NAME, "/", {
+            Services.cookies.remove153(site, TAAR_COOKIE_NAME, "/", {
               userContextId,
             });
           }
@@ -141,8 +141,8 @@ const DiscoveryInternal = {
             true, // session
             Number.MAX_SAFE_INTEGER,
             originAttributes,
-            Ci.nsICookie.SAMESITE_LAX,
-            Ci.nsICookie.SCHEME_HTTPS
+            Ci.nsICookie153.SAMESITE_LAX,
+            Ci.nsICookie153.SCHEME_HTTPS
           );
           if (cv.result != Ci.nsICookieValidation.eOK) {
             throw new Error("Invalid cookie!");

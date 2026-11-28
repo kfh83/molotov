@@ -10,7 +10,7 @@
 #include "nsISupportsImpl.h"
 #include "WebSocketConnectionBase.h"
 
-class nsIHttpUpgradeListener;
+class nsIHttpUpgradeListener153;
 
 namespace mozilla {
 namespace net {
@@ -28,7 +28,7 @@ class WebSocketConnectionParent final : public PWebSocketConnectionParent,
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  explicit WebSocketConnectionParent(nsIHttpUpgradeListener* aListener);
+  explicit WebSocketConnectionParent(nsIHttpUpgradeListener153* aListener);
 
   mozilla::ipc::IPCResult RecvOnTransportAvailable(
       nsITransportSecurityInfo* aSecurityInfo);
@@ -52,7 +52,7 @@ class WebSocketConnectionParent final : public PWebSocketConnectionParent,
  private:
   virtual ~WebSocketConnectionParent();
 
-  nsCOMPtr<nsIHttpUpgradeListener> mUpgradeListener;
+  nsCOMPtr<nsIHttpUpgradeListener153> mUpgradeListener;
   RefPtr<WebSocketConnectionListener> mListener;
   nsCOMPtr<nsISerialEventTarget> mBackgroundThread;
   nsCOMPtr<nsITransportSecurityInfo> mSecurityInfo MOZ_GUARDED_BY(mMutex);

@@ -49,8 +49,8 @@ add_task(async function test_schema_13_db() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET,
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET,
       !!(i % 2) // isPartitioned
     );
     schema13db.insertCookie(cookie);

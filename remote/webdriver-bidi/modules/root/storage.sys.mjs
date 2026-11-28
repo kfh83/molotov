@@ -32,7 +32,7 @@ ChromeUtils.defineLazyGetter(lazy, "cookieValuelessEnabled", () =>
 
 const CookieFieldsMapping = {
   domain: "host",
-  expiry: "expiry",
+  expiry: "expiry153",
   httpOnly: "isHttpOnly",
   name: "name",
   path: "path",
@@ -66,10 +66,10 @@ const PartitionKeyAttributes = ["sourceOrigin", "userContext"];
  * @enum {SameSiteType}
  */
 const SameSiteType = {
-  [Ci.nsICookie.SAMESITE_NONE]: "none",
-  [Ci.nsICookie.SAMESITE_LAX]: "lax",
-  [Ci.nsICookie.SAMESITE_STRICT]: "strict",
-  [Ci.nsICookie.SAMESITE_UNSET]: "default",
+  [Ci.nsICookie153.SAMESITE_NONE]: "none",
+  [Ci.nsICookie153.SAMESITE_LAX]: "lax",
+  [Ci.nsICookie153.SAMESITE_STRICT]: "strict",
+  [Ci.nsICookie153.SAMESITE_UNSET]: "default",
 };
 
 class StorageModule extends RootBiDiModule {
@@ -166,7 +166,7 @@ class StorageModule extends RootBiDiModule {
     const cookies = this.#getMatchingCookies(store, filter);
 
     for (const cookie of cookies) {
-      Services.cookies.remove(
+      Services.cookies.remove153(
         cookie.host,
         cookie.name,
         cookie.path,
@@ -303,9 +303,9 @@ class StorageModule extends RootBiDiModule {
 
     let schemeType;
     if (secure) {
-      schemeType = Ci.nsICookie.SCHEME_HTTPS;
+      schemeType = Ci.nsICookie153.SCHEME_HTTPS;
     } else {
-      schemeType = Ci.nsICookie.SCHEME_HTTP;
+      schemeType = Ci.nsICookie153.SCHEME_HTTP;
     }
 
     const isPartitioned = originAttributes.partitionKey?.length > 0;
@@ -612,7 +612,7 @@ class StorageModule extends RootBiDiModule {
           deserializedValue = lazy.deserializeBytesValue(value);
           break;
 
-        case "expiry":
+        case "expiry153":
           deserializedValue = value * 1000;
           break;
 
@@ -712,7 +712,7 @@ class StorageModule extends RootBiDiModule {
    * and do not return expiry in case it is.
    */
   #getCookieExpiry(cookie) {
-    const { expiry, isSession } = cookie;
+    const { expiry153: expiry, isSession } = cookie;
     return isSession ? null : expiry;
   }
 
@@ -788,17 +788,17 @@ class StorageModule extends RootBiDiModule {
   #getSameSitePlatformProperty(sameSite) {
     switch (sameSite) {
       case "lax": {
-        return Ci.nsICookie.SAMESITE_LAX;
+        return Ci.nsICookie153.SAMESITE_LAX;
       }
       case "strict": {
-        return Ci.nsICookie.SAMESITE_STRICT;
+        return Ci.nsICookie153.SAMESITE_STRICT;
       }
       case "none": {
-        return Ci.nsICookie.SAMESITE_NONE;
+        return Ci.nsICookie153.SAMESITE_NONE;
       }
     }
 
-    return Ci.nsICookie.SAMESITE_UNSET;
+    return Ci.nsICookie153.SAMESITE_UNSET;
   }
 
   /**
@@ -952,7 +952,7 @@ class StorageModule extends RootBiDiModule {
 
     if (
       cookieBehavior === Ci.nsICookieService.BEHAVIOR_REJECT_FOREIGN ||
-      cookieBehavior === Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN
+      cookieBehavior === Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN
     ) {
       return false;
     }
@@ -964,7 +964,7 @@ class StorageModule extends RootBiDiModule {
     const cookieBehavior = Services.prefs.getIntPref(PREF_COOKIE_BEHAVIOR);
 
     return (
-      cookieBehavior === Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN &&
+      cookieBehavior === Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN &&
       lazy.cookieCHIPSEnabled
     );
   }

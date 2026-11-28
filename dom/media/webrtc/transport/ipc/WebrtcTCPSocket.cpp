@@ -43,7 +43,8 @@ class WebrtcTCPData {
 };
 
 NS_IMPL_ISUPPORTS(WebrtcTCPSocket, nsIAuthPromptProvider,
-                  nsIHttpUpgradeListener, nsIInputStreamCallback,
+                  nsIHttpUpgradeListener, nsIHttpUpgradeListener153,
+                  nsIInputStreamCallback,
                   nsIInterfaceRequestor, nsIOutputStreamCallback,
                   nsIRequestObserver153, nsIStreamListener153,
                   nsIRequestObserver, nsIStreamListener,
@@ -473,11 +474,17 @@ nsresult WebrtcTCPSocket::OpenWithHttpProxy() {
     return NS_ERROR_FAILURE;
   }
 
-  rv = httpChannel->HTTPUpgrade("webrtc,c-webrtc"_ns, this);
+  nsCOMPtr<nsIHttpChannelInternal153> internalChannel =
+      do_QueryInterface(localChannel);
+  if (!internalChannel) {
+    return NS_ERROR_FAILURE;
+  }
+  rv = internalChannel->HTTPUpgrade(
+      "webrtc,c-webrtc"_ns, static_cast<nsIHttpUpgradeListener153*>(this));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
-  rv = httpChannel->SetConnectOnly(
+  rv = internalChannel->SetConnectOnly(
       mozilla::StaticPrefs::media_webrtc_tls_tunnel_for_all_proxy());
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -571,6 +578,18 @@ void WebrtcTCPSocket::InvokeOnRead(nsTArray<uint8_t>&& aReadData) {
 // nsIHttpUpgradeListener
 NS_IMETHODIMP
 WebrtcTCPSocket::OnTransportAvailable(nsISocketTransport* aTransport,
+                                      nsIAsyncInputStream* aSocketIn,
+                                      nsIAsyncOutputStream* aSocketOut) {
+  nsCOMPtr<nsISocketTransport153> transport = do_QueryInterface(aTransport);
+  if (!transport) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  return OnTransportAvailable(transport, aSocketIn, aSocketOut);
+}
+
+// nsIHttpUpgradeListener153
+NS_IMETHODIMP
+WebrtcTCPSocket::OnTransportAvailable(nsISocketTransport153* aTransport,
                                       nsIAsyncInputStream* aSocketIn,
                                       nsIAsyncOutputStream* aSocketOut) {
   // This is called only in the http proxy case, once we have connected to the

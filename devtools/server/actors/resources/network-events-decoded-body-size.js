@@ -76,7 +76,7 @@ class NetworkEventDecodedBodySizeWatcher {
 
     this.onDecodedBodySizeAvailable([
       {
-        resourceId: channel.channelId,
+        resourceId: channel.QueryInterface(Ci.nsIIdentChannel).channelId153,
         decodedBodySize: channel.decodedBodySize,
       },
     ]);

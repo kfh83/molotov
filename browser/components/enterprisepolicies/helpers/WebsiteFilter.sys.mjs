@@ -188,7 +188,7 @@ export let WebsiteFilter = {
       // LOAD_DOCUMENT_URI cleared.
       let contentType = channel.loadInfo.externalContentPolicyType;
       if (
-        !channel.isDocument &&
+        !channel.QueryInterface(Ci.nsIHttpChannel153).isDocument &&
         contentType != Ci.nsIContentPolicy.TYPE_DOCUMENT &&
         contentType != Ci.nsIContentPolicy.TYPE_SUBDOCUMENT &&
         contentType != Ci.nsIContentPolicy.TYPE_OBJECT

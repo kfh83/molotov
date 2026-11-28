@@ -47,7 +47,7 @@ async function test_cert_failure(server_or_proxy, server_cert) {
     chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
   equal(req.status, 0x805a1ff3); // SEC_ERROR_UNKNOWN_ISSUER
-  let secinfo = req.securityInfo;
+  let secinfo = req.QueryInterface(Ci.nsIChannel153).securityInfo153;
   secinfo.QueryInterface(Ci.nsITransportSecurityInfo);
   if (server_cert) {
     Assert.equal(secinfo.serverCert.commonName, " HTTP2 Test Cert");

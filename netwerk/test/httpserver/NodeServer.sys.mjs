@@ -1527,7 +1527,7 @@ export class WebSocketConnection {
   open(url) {
     this._ws = WebSocketConnection.makeWebSocketChan(url);
     let uri = Services.io.newURI(url);
-    this._ws.asyncOpen(uri, url, {}, 0, this, null);
+    this._ws.asyncOpen(uri, url, 0, this, null);
     return this._openPromise;
   }
   // Closes the inner websocket. code and reason arguments are optional.
@@ -1673,7 +1673,7 @@ export class NodeServer {
       AppConstants.platform == "android" ? "10.0.2.2" : "127.0.0.1";
     // eslint-disable-next-line sdl/no-insecure-url
     req.open("POST", `http://${serverIP}:${h2Port}${path}`);
-    req.channel.QueryInterface(Ci.nsIHttpChannelInternal).bypassProxy = true;
+    req.channel.QueryInterface(Ci.nsIHttpChannelInternal153).bypassProxy = true;
     req.channel.loadFlags |= Ci.nsIChannel.LOAD_BYPASS_URL_CLASSIFIER;
     // Prevent HTTPS-Only Mode from upgrading the request.
     req.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo.HTTPS_ONLY_EXEMPT;

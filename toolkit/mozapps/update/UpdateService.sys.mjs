@@ -5684,7 +5684,9 @@ export class CheckerService {
 
       // Set MitM pref.
       try {
-        let secInfo = request.channel.securityInfo;
+        let secInfo = request.channel.QueryInterface(
+          Ci.nsIChannel153
+        ).securityInfo153;
         if (
           secInfo.errorCodeString == "SEC_ERROR_UNKNOWN_ISSUER" &&
           secInfo.serverCert &&
@@ -5707,7 +5709,9 @@ export class CheckerService {
     // Check whether there is a mitm, i.e. check whether the root cert is
     // built-in or not.
     try {
-      let sslStatus = request.channel.securityInfo;
+      let sslStatus = request.channel?.QueryInterface(
+        Ci.nsIChannel153
+      ).securityInfo153;
       if (sslStatus) {
         Services.prefs.setBoolPref(
           "security.pki.mitm_detected",

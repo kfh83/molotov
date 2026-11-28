@@ -9,6 +9,7 @@
 #include "mozilla/net/PTransportProviderParent.h"
 #include "mozilla/net/PTransportProviderChild.h"
 #include "nsIHttpChannelInternal.h"
+#include "mozilla/net/HttpChannel52.h"
 #include "nsISocketTransport.h"
 #include "nsITransportProvider.h"
 
@@ -40,7 +41,7 @@
  * TransportProviderChild got on creation.
  */
 
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsIAsyncInputStream;
 class nsIAsyncOutputStream;
 
@@ -49,13 +50,15 @@ namespace net {
 
 class TransportProviderParent final : public PTransportProviderParent,
                                       public nsITransportProvider,
-                                      public nsIHttpUpgradeListener {
+                                      public nsIHttpUpgradeListener,
+                                      public nsIHttpUpgradeListener153 {
  public:
   TransportProviderParent() = default;
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSITRANSPORTPROVIDER
-  NS_DECL_NSIHTTPUPGRADELISTENER
+  NS_DECL_NSIHTTPUPGRADELISTENER153
+  NS_DECL_NSIHTTPUPGRADELISTENER_52_ADAPTER
 
   void ActorDestroy(ActorDestroyReason aWhy) override {}
 
@@ -64,8 +67,8 @@ class TransportProviderParent final : public PTransportProviderParent,
 
   void MaybeNotify();
 
-  nsCOMPtr<nsIHttpUpgradeListener> mListener;
-  nsCOMPtr<nsISocketTransport> mTransport;
+  nsCOMPtr<nsIHttpUpgradeListener153> mListener;
+  nsCOMPtr<nsISocketTransport153> mTransport;
   nsCOMPtr<nsIAsyncInputStream> mSocketIn;
   nsCOMPtr<nsIAsyncOutputStream> mSocketOut;
 };

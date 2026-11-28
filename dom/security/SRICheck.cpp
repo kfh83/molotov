@@ -36,7 +36,7 @@ static void GetChannelRequestURI(nsIChannel* aChannel, nsACString& aSourceUri) {
 }
 
 static void GetReferrerSpec(nsIChannel* aChannel, nsACString& aReferrer) {
-  nsCOMPtr<nsIHttpChannel> httpChan = do_QueryInterface(aChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChan = do_QueryInterface(aChannel);
   if (!httpChan) {
     return;
   }

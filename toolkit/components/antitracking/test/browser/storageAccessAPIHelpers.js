@@ -30,8 +30,8 @@ async function callRequestStorageAccess(callback, expectFail) {
   // We only grant storage exceptions when the reject tracker behavior is enabled.
   let rejectTrackers =
     [
-      SpecialPowers.Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-      SpecialPowers.Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+      SpecialPowers.Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+      SpecialPowers.Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
     ].includes(effectiveCookieBehavior) && !isOnContentBlockingAllowList();
   const TEST_ANOTHER_3RD_PARTY_ORIGIN = SpecialPowers.useRemoteSubframes
     ? "http://another-tracking.example.net"

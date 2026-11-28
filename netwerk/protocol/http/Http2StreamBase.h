@@ -16,7 +16,7 @@
 #include "nsISupportsImpl.h"
 #include "nsIURI.h"
 
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsIInputStream;
 class nsIOutputStream;
 
@@ -274,7 +274,7 @@ class Http2StreamBase : public nsISupports,
                                        bool forceCommitment);
 
   // The underlying socket transport object is needed to propogate some events
-  nsCOMPtr<nsISocketTransport> mSocketTransport;
+  nsCOMPtr<nsISocketTransport153> mSocketTransport;
 
   uint8_t mPriorityWeight = 0;       // h2 weight
   uint32_t mPriorityDependency = 0;  // h2 stream id this one depends on

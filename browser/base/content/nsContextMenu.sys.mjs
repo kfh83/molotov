@@ -2083,7 +2083,7 @@ export class nsContextMenu {
     channel.loadFlags |= flags;
 
     if (channel instanceof Ci.nsIHttpChannel) {
-      channel.referrerInfo = referrerInfo;
+      channel.QueryInterface(Ci.nsIHttpChannel153).referrerInfo = referrerInfo;
       if (channel instanceof Ci.nsIHttpChannelInternal) {
         channel.forceAllowThirdPartyCookie = true;
       }

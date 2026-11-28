@@ -6,7 +6,7 @@ const { PromptTestUtils } = ChromeUtils.importESModule(
 
 async function waitForExtensionModalPrompt(extension) {
   const dialog = await PromptTestUtils.waitForPrompt(gBrowser.selectedBrowser, {
-    modalType: Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+    modalType: Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
   });
   ok(dialog, "Got an active modal prompt dialog as expected");
   Assert.equal(

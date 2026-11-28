@@ -52,11 +52,11 @@ add_task(async () => {
     ""
   );
 
-  Assert.equal(Services.cookies.getCookieStringFromHttp(uri, channel), "");
+  Assert.equal(Services.cookies.getCookieStringFromHttp153(uri, channel), "");
 
   await CookieXPCShellUtils.setCookieToDocument(uri.spec, "oh2=hai");
 
-  Services.cookies.setCookieStringFromHttp(uri, "oh3=hai", channel);
+  Services.cookies.setCookieStringFromHttp153(uri, "oh3=hai", channel);
   Assert.equal(
     await CookieXPCShellUtils.getCookieStringFromDocument("http://foo.com/"),
     ""
@@ -81,14 +81,14 @@ add_task(async () => {
       false,
       0,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_HTTPS
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_HTTPS
     );
     Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
   }, Cr.NS_ERROR_NOT_AVAILABLE);
 
   do_check_throws(function () {
-    Services.cookies.remove("foo.com", "", "oh4", {});
+    Services.cookies.remove153("foo.com", "", "oh4", {});
   }, Cr.NS_ERROR_NOT_AVAILABLE);
 
   do_check_throws(function () {

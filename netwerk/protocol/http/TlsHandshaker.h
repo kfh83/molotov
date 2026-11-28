@@ -7,7 +7,7 @@
 
 #include "nsITlsHandshakeListener.h"
 
-class nsISocketTransport;
+class nsISocketTransport153;
 class nsITLSSocketControl;
 
 namespace mozilla::net {

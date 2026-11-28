@@ -76,7 +76,7 @@ function overrideChannelWithFilePath(channel, path, bypassCors = false) {
   }
 
   channel
-    .QueryInterface(Ci.nsIHttpChannelInternal)
+    .QueryInterface(Ci.nsIHttpChannelInternal153)
     .setResponseOverride(replacedHttpResponse);
 }
 

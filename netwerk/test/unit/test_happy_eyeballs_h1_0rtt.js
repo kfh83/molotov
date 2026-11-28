@@ -126,7 +126,8 @@ function fetchExpect200(url) {
             remote = httpChanInt.remoteAddress;
           } catch (e) {}
           try {
-            resumed = req.securityInfo.resumed;
+            resumed = req.QueryInterface(Ci.nsIChannel153).securityInfo153
+              .resumed;
           } catch (e) {}
           resolve({ status, remote, resumed });
         },

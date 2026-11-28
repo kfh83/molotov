@@ -50,7 +50,7 @@ class HttpTransactionParent final : public PHttpTransactionParent,
       nsTArray<uint8_t>&& aDataForSniffer, const Maybe<nsCString>& aAltSvcUsed,
       const bool& aDataToChildProcess, const bool& aRestarted,
       const uint32_t& aHTTPSSVCReceivedStage, const bool& aSupportsHttp3,
-      const nsIRequest::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
+      const nsIRequest153::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
       const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
       const HttpConnectionInfoCloneArgs& aArgs,
       const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace);
@@ -109,7 +109,7 @@ class HttpTransactionParent final : public PHttpTransactionParent,
       nsTArray<uint8_t>&& aDataForSniffer, const Maybe<nsCString>& aAltSvcUsed,
       const bool& aDataToChildProcess, const bool& aRestarted,
       const uint32_t& aHTTPSSVCReceivedStage, const bool& aSupportsHttp3,
-      const nsIRequest::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
+      const nsIRequest153::TRRMode& aMode, const TRRSkippedReason& aSkipReason,
       const uint32_t& aCaps, const TimeStamp& aOnStartRequestStartTime,
       nsHttpConnectionInfo* aConnInfo,
       const nsILoadInfo::IPAddressSpace& aTargetIPAddressSpace);
@@ -152,7 +152,7 @@ class HttpTransactionParent final : public PHttpTransactionParent,
   bool mOnStartRequestCalled{false};
   bool mOnStopRequestCalled{false};
   bool mResolvedByTRR{false};
-  nsIRequest::TRRMode mEffectiveTRRMode{nsIRequest::TRR_DEFAULT_MODE};
+  nsIRequest153::TRRMode mEffectiveTRRMode{nsIRequest153::TRR_DEFAULT_MODE};
   TRRSkippedReason mTRRSkipReason{nsITRRSkipReason::TRR_UNSET};
   bool mEchConfigUsed = false;
   RefPtr<ProxyConnectResponseHead> mProxyConnectResponseHead;

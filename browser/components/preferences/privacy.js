@@ -44,7 +44,7 @@ const CONTENT_BLOCKING_PREFS = [
 ];
 
 const PREF_PASSWORD_GENERATION_AVAILABLE = "signon.generation.available";
-const { BEHAVIOR_PARTITION_FOREIGN } = Ci.nsICookieService;
+const { BEHAVIOR_PARTITION_FOREIGN } = Ci.nsICookieService153;
 
 const PASSWORD_MANAGER_PREF_ID = "services.passwordSavingEnabled";
 
@@ -132,7 +132,7 @@ function initTCPStandardSection() {
   let updateTCPSectionVisibilityState = () => {
     document.getElementById("etpStandardTCPBox").hidden =
       cookieBehaviorPref.value !=
-      Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN;
+      Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN;
   };
 
   cookieBehaviorPref.on("change", updateTCPSectionVisibilityState);
@@ -956,7 +956,7 @@ var gPrivacyPane = {
           case Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN:
             rulesArray.push("cookieBehavior3");
             break;
-          case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
+          case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
             rulesArray.push("cookieBehavior4");
             break;
           case BEHAVIOR_PARTITION_FOREIGN:
@@ -981,7 +981,7 @@ var gPrivacyPane = {
           case Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN:
             rulesArray.push("cookieBehaviorPBM3");
             break;
-          case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
+          case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
             rulesArray.push("cookieBehaviorPBM4");
             break;
           case BEHAVIOR_PARTITION_FOREIGN:
@@ -1268,7 +1268,7 @@ var gPrivacyPane = {
       case Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN:
         blockCookiesMenu.value = "unvisited";
         break;
-      case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
+      case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
         blockCookiesMenu.value = "trackers";
         break;
       case BEHAVIOR_PARTITION_FOREIGN:
@@ -1499,7 +1499,7 @@ var gPrivacyPane = {
         return "always";
       case Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN:
         return "unvisited";
-      case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
+      case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
         return "trackers";
       case BEHAVIOR_PARTITION_FOREIGN:
         return "isolate";
@@ -1512,7 +1512,7 @@ var gPrivacyPane = {
     let block = document.getElementById("blockCookiesMenu").selectedItem;
     switch (block.value) {
       case "trackers":
-        return Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER;
+        return Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER;
       case "unvisited":
         return Ci.nsICookieService.BEHAVIOR_LIMIT_FOREIGN;
       case "always":
@@ -1520,7 +1520,7 @@ var gPrivacyPane = {
       case "all-third-parties":
         return Ci.nsICookieService.BEHAVIOR_REJECT_FOREIGN;
       case "isolate":
-        return Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN;
+        return Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN;
       default:
         return undefined;
     }

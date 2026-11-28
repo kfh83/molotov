@@ -75,7 +75,9 @@ add_task(async function test_transparent_redirect() {
     chan.suspend();
     Promise.resolve().then(() => {
       try {
-        chan.transparentRedirectTo(Services.io.newURI(successUrl));
+        chan
+          .QueryInterface(Ci.nsIHttpChannelInternal153)
+          .transparentRedirectTo(Services.io.newURI(successUrl));
       } catch (e) {
         do_throw(e);
       }

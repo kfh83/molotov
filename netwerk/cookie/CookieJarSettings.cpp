@@ -110,7 +110,7 @@ already_AddRefed<nsICookieJarSettings> CookieJarSettings::Create(
     case eRegular:
     case ePrivate:
       cookieJarSettings = new CookieJarSettings(
-          nsICookieManager::GetCookieBehavior(aMode == ePrivate),
+          nsICookieManager153::GetCookieBehavior(aMode == ePrivate),
           OriginAttributes::IsFirstPartyEnabled(), aShouldResistFingerprinting,
           eProgressive);
       break;
@@ -176,7 +176,7 @@ CookieJarSettings::CookieJarSettings(uint32_t aCookieBehavior,
       mTopLevelWindowContextId(0) {
   MOZ_ASSERT_IF(
       mIsFirstPartyIsolated,
-      mCookieBehavior != nsICookieService::BEHAVIOR_PARTITION_FOREIGN);
+      mCookieBehavior != nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
 }
 
 CookieJarSettings::~CookieJarSettings() {
@@ -228,7 +228,7 @@ NS_IMETHODIMP
 CookieJarSettings::InitWithURI(nsIURI* aURI, bool aIsPrivate) {
   NS_ENSURE_ARG(aURI);
 
-  mCookieBehavior = nsICookieManager::GetCookieBehavior(aIsPrivate);
+  mCookieBehavior = nsICookieManager153::GetCookieBehavior(aIsPrivate);
 
   SetPartitionKey(aURI);
   return NS_OK;
@@ -266,7 +266,7 @@ CookieJarSettings::GetLimitForeignContexts(bool* aLimitForeignContexts) {
   *aLimitForeignContexts =
       mCookieBehavior == nsICookieService::BEHAVIOR_LIMIT_FOREIGN ||
       (StaticPrefs::privacy_dynamic_firstparty_limitForeign() &&
-       mCookieBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN);
+       mCookieBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
   return NS_OK;
 }
 
@@ -292,7 +292,7 @@ CookieJarSettings::GetBlockingAllContexts(bool* aBlockingAllContexts) {
 NS_IMETHODIMP
 CookieJarSettings::GetPartitionForeign(bool* aPartitionForeign) {
   *aPartitionForeign =
-      mCookieBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN;
+      mCookieBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
   return NS_OK;
 }
 
@@ -303,7 +303,7 @@ CookieJarSettings::SetPartitionForeign(bool aPartitionForeign) {
   }
 
   if (aPartitionForeign) {
-    mCookieBehavior = nsICookieService::BEHAVIOR_PARTITION_FOREIGN;
+    mCookieBehavior = nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
   }
   return NS_OK;
 }
@@ -372,10 +372,11 @@ CookieJarSettings::CookiePermission(nsIPrincipal* aPrincipal,
   nsCOMPtr<nsIURI> uri;
   BasePrincipal::Cast(aPrincipal)->GetURI(getter_AddRefs(uri));
 
-  rv = NS_URIChainHasFlags(uri, nsIProtocolHandler::URI_FORBIDS_COOKIE_ACCESS,
+  rv = NS_URIChainHasFlags(uri,
+                           nsIProtocolHandler153::URI_FORBIDS_COOKIE_ACCESS,
                            &hasFlags);
   if (NS_FAILED(rv) || hasFlags) {
-    *aCookiePermission = PermissionManager::DENY_ACTION;
+    *aCookiePermission = nsIPermissionManager::DENY_ACTION;
     rv = NS_OK;  // Reset, so it's not caught as a bad status after the `else`.
   } else         // Note the tricky `else` which controls the call below.
 #endif
@@ -477,11 +478,11 @@ already_AddRefed<nsICookieJarSettings> CookieJarSettings::Merge(
   MOZ_RELEASE_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(
       mCookieBehavior == aData.cookieBehavior() ||
-      (mCookieBehavior == nsICookieService::BEHAVIOR_REJECT_TRACKER &&
+      (mCookieBehavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER &&
        aData.cookieBehavior() ==
-           nsICookieService::BEHAVIOR_PARTITION_FOREIGN) ||
-      (mCookieBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN &&
-       aData.cookieBehavior() == nsICookieService::BEHAVIOR_REJECT_TRACKER));
+           nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) ||
+      (mCookieBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN &&
+       aData.cookieBehavior() == nsICookieService153::BEHAVIOR_REJECT_TRACKER));
 
   if (mState == eFixed) {
     return do_AddRef(this);
@@ -492,30 +493,30 @@ already_AddRefed<nsICookieJarSettings> CookieJarSettings::Merge(
 
   // Merge cookie behavior pref values
   if (newCookieJarSettings->mCookieBehavior ==
-          nsICookieService::BEHAVIOR_REJECT_TRACKER &&
-      aData.cookieBehavior() == nsICookieService::BEHAVIOR_PARTITION_FOREIGN) {
+          nsICookieService153::BEHAVIOR_REJECT_TRACKER &&
+      aData.cookieBehavior() == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN) {
     // If the other side has decided to partition third-party cookies, update
     // our side when first-party isolation is disabled.
     if (!newCookieJarSettings->mIsFirstPartyIsolated) {
       newCookieJarSettings->mCookieBehavior =
-          nsICookieService::BEHAVIOR_PARTITION_FOREIGN;
+          nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
     }
   }
   if (newCookieJarSettings->mCookieBehavior ==
-          nsICookieService::BEHAVIOR_PARTITION_FOREIGN &&
-      aData.cookieBehavior() == nsICookieService::BEHAVIOR_REJECT_TRACKER) {
+          nsICookieService153::BEHAVIOR_PARTITION_FOREIGN &&
+      aData.cookieBehavior() == nsICookieService153::BEHAVIOR_REJECT_TRACKER) {
     // If we've decided to partition third-party cookies, the other side may not
     // have caught up yet unless it has first-party isolation enabled.
     if (aData.isFirstPartyIsolated()) {
       newCookieJarSettings->mCookieBehavior =
-          nsICookieService::BEHAVIOR_REJECT_TRACKER;
+          nsICookieService153::BEHAVIOR_REJECT_TRACKER;
       newCookieJarSettings->mIsFirstPartyIsolated = true;
     }
   }
   // Ignore all other cases.
   MOZ_ASSERT_IF(newCookieJarSettings->mIsFirstPartyIsolated,
                 newCookieJarSettings->mCookieBehavior !=
-                    nsICookieService::BEHAVIOR_PARTITION_FOREIGN);
+                    nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
 
   if (aData.shouldResistFingerprinting()) {
     newCookieJarSettings->mShouldResistFingerprinting = true;
@@ -617,8 +618,8 @@ void CookieJarSettings::UpdateIsOnContentBlockingAllowList(
 
 // static
 bool CookieJarSettings::IsRejectThirdPartyContexts(uint32_t aCookieBehavior) {
-  return aCookieBehavior == nsICookieService::BEHAVIOR_REJECT_TRACKER ||
-         aCookieBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN;
+  return aCookieBehavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER ||
+         aCookieBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN;
 }
 
 NS_IMETHODIMP

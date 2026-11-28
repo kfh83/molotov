@@ -52,7 +52,7 @@ function setupHeadlessExtractionTest(body) {
       if (topic !== "http-on-modify-request") {
         return;
       }
-      const channel = subject.QueryInterface(Ci.nsIHttpChannel);
+      const channel = subject.QueryInterface(Ci.nsIHttpChannel153);
       if (channel.URI.spec !== url) {
         return;
       }
@@ -77,10 +77,10 @@ function setupHeadlessExtractionTest(body) {
       true /* session */,
       expiry,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_HTTP
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_HTTP
     );
-    cleanupTasks.push(() => Services.cookies.remove(uri.host, name, "/", {}));
+    cleanupTasks.push(() => Services.cookies.remove153(uri.host, name, "/", {}));
   }
 
   async function cleanup() {

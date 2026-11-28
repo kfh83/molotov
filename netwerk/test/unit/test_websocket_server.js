@@ -392,7 +392,7 @@ function checkConnectionActivities(activites, host, port) {
     if (
       activity.host != host ||
       activity.subType !=
-        Ci.nsIHttpActivityDistributor.ACTIVITY_SUBTYPE_CONNECTION_CREATED
+        Ci.nsIHttpActivityDistributor153.ACTIVITY_SUBTYPE_CONNECTION_CREATED
     ) {
       continue;
     }
@@ -440,9 +440,9 @@ function checkConnectionActivities(activites, host, port) {
 async function test_websocket_fallback() {
   let observerService = Cc[
     "@mozilla.org/network/http-activity-distributor;1"
-  ].getService(Ci.nsIHttpActivityDistributor);
+  ].getService(Ci.nsIHttpActivityDistributor153);
   let observer = new ActivityObserver();
-  observerService.addObserver(observer);
+  observerService.addObserver153(observer);
   observerService.observeConnection = true;
 
   Services.prefs.setBoolPref("network.http.http2.websockets", true);

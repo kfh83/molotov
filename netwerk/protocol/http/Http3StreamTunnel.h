@@ -7,6 +7,7 @@
 
 #include "Http3Stream.h"
 #include "nsHttpConnection.h"
+#include "nsITLSSocketControl.h"
 #include "SimpleBuffer.h"
 
 namespace mozilla::net {
@@ -14,12 +15,14 @@ namespace mozilla::net {
 class Http3StreamTunnel;
 
 class Http3TransportLayer final : public nsISocketTransport,
+                                  public nsISocketTransport153,
                                   public nsIInputStreamCallback,
                                   public nsIOutputStreamCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORT
-  NS_DECL_NSISOCKETTRANSPORT
+  NS_DECL_NSISOCKETTRANSPORT153
+  NS_IMPL_NSISOCKETTRANSPORT_52_ADAPTERS
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIOUTPUTSTREAMCALLBACK
 

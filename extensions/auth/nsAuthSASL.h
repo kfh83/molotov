@@ -14,10 +14,11 @@
  * apply to this class
  */
 
-class nsAuthSASL final : public nsIAuthModule {
+class nsAuthSASL final : public nsIAuthModule153, public nsIAuthModule {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIAUTHMODULE
+  NS_DECL_NSIAUTHMODULE153
+  NS_DECL_NSIAUTHMODULE_52_ADAPTER
 
   nsAuthSASL();
 
@@ -26,7 +27,7 @@ class nsAuthSASL final : public nsIAuthModule {
 
   void Reset();
 
-  nsCOMPtr<nsIAuthModule> mInnerModule;
+  nsCOMPtr<nsIAuthModule153> mInnerModule;
   nsString mUsername;
   bool mSASLReady;
 };

@@ -33,10 +33,11 @@
  * last call are required as input to the next.
  */
 
-class nsAuthGSSAPI final : public nsIAuthModule {
+class nsAuthGSSAPI final : public nsIAuthModule153, public nsIAuthModule {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIAUTHMODULE
+  NS_DECL_NSIAUTHMODULE153
+  NS_DECL_NSIAUTHMODULE_52_ADAPTER
 
   explicit nsAuthGSSAPI(pType package);
 

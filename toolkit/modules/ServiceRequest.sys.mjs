@@ -125,8 +125,8 @@ export class ServiceRequest extends XMLHttpRequest {
   open(method, url, options) {
     super.open(method, url, true);
 
-    if (super.channel instanceof Ci.nsIHttpChannelInternal) {
-      let internal = super.channel.QueryInterface(Ci.nsIHttpChannelInternal);
+    if (super.channel instanceof Ci.nsIHttpChannelInternal153) {
+      let internal = super.channel.QueryInterface(Ci.nsIHttpChannelInternal153);
       // Disable cutting edge features, like TLS 1.3, where middleboxes might brick us
       internal.beConservative = true;
       // Disable use of proxy for this request if necessary.
@@ -138,7 +138,7 @@ export class ServiceRequest extends XMLHttpRequest {
 
   get bypassProxy() {
     let { channel } = this;
-    return channel.QueryInterface(Ci.nsIHttpChannelInternal).bypassProxy;
+    return channel.QueryInterface(Ci.nsIHttpChannelInternal153).bypassProxy;
   }
 
   get isProxied() {

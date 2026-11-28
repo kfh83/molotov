@@ -39,8 +39,9 @@ export class NetErrorChild extends RemotePageChild {
   }
 
   getHandshakeCertificates(docShell) {
-    let securityInfo =
-      docShell.failedChannel && docShell.failedChannel.securityInfo;
+    let securityInfo = docShell.failedChannel?.QueryInterface(
+      Ci.nsIChannel153
+    ).securityInfo153;
     if (!securityInfo) {
       return [];
     }
@@ -192,7 +193,7 @@ export class NetErrorChild extends RemotePageChild {
   RPMIsTRROnlyFailure() {
     // We will only show this in Firefox because the options may direct users to settings only available on Firefox Desktop
     let channel = this.contentWindow?.docShell?.failedChannel?.QueryInterface(
-      Ci.nsIHttpChannelInternal
+      Ci.nsIHttpChannelInternal153
     );
     if (!channel) {
       return false;
@@ -211,7 +212,7 @@ export class NetErrorChild extends RemotePageChild {
 
   _getTRRSkipReason() {
     let channel = this.contentWindow?.docShell?.failedChannel?.QueryInterface(
-      Ci.nsIHttpChannelInternal
+      Ci.nsIHttpChannelInternal153
     );
     return channel?.trrSkipReason ?? Ci.nsITRRSkipReason.TRR_UNSET;
   }

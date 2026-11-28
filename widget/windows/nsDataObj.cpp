@@ -95,7 +95,7 @@ nsresult nsDataObj::CStream::Init(nsIURI* pSourceURI,
                      nsIRequest::LOAD_FROM_CACHE);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel)) {
     rv = httpChannel->SetReferrerInfo(aReferrerInfo);
     (void)NS_WARN_IF(NS_FAILED(rv));
   }

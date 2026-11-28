@@ -19,7 +19,7 @@ function run_test() {
 
         // ENSURE_CALLED_BEFORE_CONNECT: setting values should still work
         try {
-          subject.QueryInterface(Ci.nsIHttpChannel);
+          subject.QueryInterface(Ci.nsIHttpChannel153);
           let currentReferrer = subject.getRequestHeader("Referer");
           Assert.equal(currentReferrer, "http://site1.com/");
           let uri = Services.io.newURI("http://site2.com");

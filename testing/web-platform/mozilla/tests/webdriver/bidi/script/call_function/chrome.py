@@ -13,7 +13,7 @@ pytestmark = pytest.mark.asyncio
             {"type": "string", "value": "Window"},
         ),
         (
-            "() => Ci.nsICookie.SAMESITE_STRICT",
+            "() => Ci.nsICookie153.SAMESITE_STRICT",
             {"type": "number", "value": 2},
         ),
     ],

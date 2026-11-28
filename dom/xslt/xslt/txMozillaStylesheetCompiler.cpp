@@ -414,7 +414,7 @@ nsresult txCompileObserver::startLoad(nsIURI* aUri,
 
   channel->SetContentType("text/xml"_ns);
 
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(channel));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(channel));
   if (httpChannel) {
     nsCOMPtr<nsIReferrerInfo> referrerInfo;
     nsresult rv = aReferrerPrincipal->CreateReferrerInfo(

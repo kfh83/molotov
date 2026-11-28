@@ -35,7 +35,7 @@ async function sendTraffic(browser, expectTelemetry) {
       const { browsingContext } = channel.loadInfo;
       return (
         browser === browsingContext?.top.embedderElement &&
-        channel.requestSize &&
+        channel.QueryInterface(Ci.nsIHttpChannel153).requestSize &&
         channel.transferSize
       );
     }

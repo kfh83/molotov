@@ -366,7 +366,7 @@ export class IPPChannelFilter {
       // sending DNS-over-HTTPS through the proxy creates a circular
       // resolution dependency that breaks all DNS.
       if (
-        channel instanceof Ci.nsIHttpChannelInternal &&
+        channel instanceof Ci.nsIHttpChannelInternal153 &&
         channel.isTRRServiceChannel
       ) {
         return true;

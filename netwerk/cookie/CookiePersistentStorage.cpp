@@ -533,7 +533,7 @@ void CookiePersistentStorage::NotifyChangedInternal(
   if (action == nsICookieNotification::COOKIE_CHANGED ||
       action == nsICookieNotification::COOKIE_DELETED ||
       action == nsICookieNotification::COOKIE_ADDED) {
-    nsCOMPtr<nsICookie> xpcCookie;
+    nsCOMPtr<nsICookie153> xpcCookie;
     DebugOnly<nsresult> rv =
         aNotification->GetCookie(getter_AddRefs(xpcCookie));
     MOZ_ASSERT(NS_SUCCEEDED(rv) && xpcCookie);
@@ -1578,13 +1578,13 @@ CookiePersistentStorage::OpenDBResult CookiePersistentStorage::TryInitDB(
         mozStorageStatementScoper scoper(update);
 
         rv =
-            update->BindInt32ByName("unsetValue"_ns, nsICookie::SAMESITE_UNSET);
+            update->BindInt32ByName("unsetValue"_ns, nsICookie153::SAMESITE_UNSET);
         MOZ_ASSERT(NS_SUCCEEDED(rv));
 
-        rv = update->BindInt32ByName("laxValue"_ns, nsICookie::SAMESITE_LAX);
+        rv = update->BindInt32ByName("laxValue"_ns, nsICookie153::SAMESITE_LAX);
         MOZ_ASSERT(NS_SUCCEEDED(rv));
 
-        rv = update->BindInt32ByName("noneValue"_ns, nsICookie::SAMESITE_NONE);
+        rv = update->BindInt32ByName("noneValue"_ns, nsICookie153::SAMESITE_NONE);
         MOZ_ASSERT(NS_SUCCEEDED(rv));
 
         bool hasResult;
@@ -2026,7 +2026,7 @@ UniquePtr<CookieStruct> CookiePersistentStorage::GetCookieFromRow(
       name, value, host, path, expiryInMSec, lastAccessedInUSec,
       creationTimeInUSec, updateTimeInUSec, isHttpOnly, false, isSecure,
       isPartitionedAttributeSet, sameSite,
-      static_cast<nsICookie::schemeType>(schemeMap));
+      static_cast<nsICookie153::schemeType>(schemeMap));
 }
 
 void CookiePersistentStorage::EnsureInitialized() {
@@ -2495,7 +2495,7 @@ void CookiePersistentStorage::RecordValidationTelemetry() {
               Cookie::Create(cookie->ToIPC(), entry.mOriginAttributes);
           MOZ_ASSERT(newCookie);
 
-          newCookie->SetSameSite(nsICookie::SAMESITE_UNSET);
+          newCookie->SetSameSite(nsICookie153::SAMESITE_UNSET);
           newCookie->SetCreationTimeInUSec(cookie->CreationTimeInUSec());
 
           listToAdd.AppendElement(CookieToAddOrRemove{

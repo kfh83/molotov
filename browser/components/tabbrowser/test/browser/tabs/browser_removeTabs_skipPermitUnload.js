@@ -70,7 +70,7 @@ add_task(async function test_runBeforeUnloadForTabs() {
   let unloadDialogPromise = PromptTestUtils.handleNextPrompt(
     win,
     {
-      modalType: Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+      modalType: Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
       promptType: "confirmEx",
     },
     // Click the cancel button.
@@ -89,7 +89,7 @@ add_task(async function test_runBeforeUnloadForTabs() {
   unloadDialogPromise = PromptTestUtils.handleNextPrompt(
     win,
     {
-      modalType: Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+      modalType: Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
       promptType: "confirmEx",
     },
     // Click the ok button.

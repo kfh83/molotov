@@ -990,7 +990,7 @@ add_task(async function testCookies() {
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   });
   Services.cookies.QueryInterface(Ci.nsICookieService);
-  Services.cookies.setCookieStringFromHttp(uri, "cookie-time=yes", channel);
+  Services.cookies.setCookieStringFromHttp153(uri, "cookie-time=yes", channel);
 
   const id = await TelemetryController.submitExternalPing(TEST_TYPE, {});
   let foundit = false;

@@ -99,7 +99,7 @@ nsresult Http3Session::Init(const nsHttpConnectionInfo* aConnInfo,
                             nsINetAddr* aSelfAddr, nsINetAddr* aPeerAddr,
                             HttpConnectionUDP* udpConn, uint32_t aProviderFlags,
                             nsIInterfaceRequestor* callbacks,
-                            nsIUDPSocket* socket, bool aIsTunnel) {
+                            nsIUDPSocket153* socket, bool aIsTunnel) {
   LOG3(("Http3Session::Init %p", this));
 
   MOZ_ASSERT(OnSocketThread(), "not on socket thread");
@@ -465,7 +465,7 @@ Http3Session::~Http3Session() {
 // A caller of this function will close the Http3 connection
 // in case of an error.
 // The only callers is Http3Session::RecvData.
-nsresult Http3Session::ProcessInput(nsIUDPSocket* socket) {
+nsresult Http3Session::ProcessInput(nsIUDPSocket153* socket) {
   MOZ_ASSERT(OnSocketThread(), "not on socket thread");
   MOZ_ASSERT(mUdpConn);
 
@@ -1154,7 +1154,7 @@ nsresult Http3Session::ProcessEvents() {
 //   1) HttpConnectionUDP::OnQuicTimeoutExpired
 //   2) HttpConnectionUDP::SendData ->
 //      Http3Session::SendData
-nsresult Http3Session::ProcessOutput(nsIUDPSocket* socket) {
+nsresult Http3Session::ProcessOutput(nsIUDPSocket153* socket) {
   MOZ_ASSERT(OnSocketThread(), "not on socket thread");
   MOZ_ASSERT(mUdpConn);
 
@@ -1248,7 +1248,7 @@ nsresult Http3Session::ProcessOutput(nsIUDPSocket* socket) {
 // It is called by HttpConnectionUDP::OnQuicTimeout.
 // If tihs function returns an error OnQuicTimeout will handle the error
 // properly and close the connection.
-nsresult Http3Session::ProcessOutputAndEvents(nsIUDPSocket* socket) {
+nsresult Http3Session::ProcessOutputAndEvents(nsIUDPSocket153* socket) {
   MOZ_ASSERT(OnSocketThread(), "not on socket thread");
 
   MOZ_ASSERT(mTimerShouldTrigger);
@@ -1961,7 +1961,7 @@ nsresult Http3Session::ReadSegments(nsAHttpSegmentReader* reader,
   return NS_ERROR_UNEXPECTED;
 }
 
-nsresult Http3Session::SendData(nsIUDPSocket* socket) {
+nsresult Http3Session::SendData(nsIUDPSocket153* socket) {
   MOZ_ASSERT(OnSocketThread(), "not on socket thread");
 
   RefPtr<Http3Session> self(this);
@@ -2086,7 +2086,7 @@ nsresult Http3Session::WriteSegments(nsAHttpSegmentWriter* writer,
   return NS_ERROR_UNEXPECTED;
 }
 
-nsresult Http3Session::RecvData(nsIUDPSocket* socket) {
+nsresult Http3Session::RecvData(nsIUDPSocket153* socket) {
   MOZ_ASSERT(OnSocketThread(), "not on socket thread");
 
   RefPtr<Http3Session> self(this);
@@ -2392,7 +2392,7 @@ void Http3Session::StreamStopSending(Http3WebTransportStream* aStream,
   mHttp3Connection->StreamStopSending(aStream->StreamId(), aErrorCode);
 }
 
-nsresult Http3Session::TakeTransport(nsISocketTransport**,
+nsresult Http3Session::TakeTransport(nsISocketTransport153**,
                                      nsIAsyncInputStream**,
                                      nsIAsyncOutputStream**) {
   MOZ_ASSERT(false, "TakeTransport of Http3Session");

@@ -63,7 +63,7 @@ bool GetTopLevelWindowId(BrowsingContext* aParentContext, uint32_t aBehavior,
   MOZ_ASSERT(aParentContext);
 
   aTopLevelInnerWindowId =
-      (aBehavior == nsICookieService::BEHAVIOR_REJECT_TRACKER)
+      (aBehavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER)
           ? AntiTrackingUtils::GetTopLevelStorageAreaWindowId(aParentContext)
           : AntiTrackingUtils::GetTopLevelAntiTrackingWindowId(aParentContext);
   return aTopLevelInnerWindowId != 0;
@@ -196,8 +196,8 @@ StorageAccessAPIHelper::AllowAccessForHelper(
         eAllowAutoGrant, __func__);
   }
 
-  MOZ_ASSERT(*aBehavior == nsICookieService::BEHAVIOR_REJECT_TRACKER ||
-             *aBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN);
+  MOZ_ASSERT(*aBehavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER ||
+             *aBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN);
 
   // No need to continue when we are already in the allow list.
   if (parentWindowContext->GetIsOnContentBlockingAllowList()) {
@@ -239,13 +239,13 @@ StorageAccessAPIHelper::AllowAccessForHelper(
 
   } else {
     // We should be a 3rd party source.
-    if (*aBehavior == nsICookieService::BEHAVIOR_REJECT_TRACKER &&
+    if (*aBehavior == nsICookieService153::BEHAVIOR_REJECT_TRACKER &&
         !parentWindowContext->GetIsThirdPartyTrackingResourceWindow()) {
       LOG(("Our window isn't a third-party tracking window"));
       return StorageAccessPermissionGrantPromise::CreateAndReject(false,
                                                                   __func__);
     }
-    if (*aBehavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN &&
+    if (*aBehavior == nsICookieService153::BEHAVIOR_PARTITION_FOREIGN &&
         !isParentThirdParty) {
       LOG(("Our window isn't a third-party window"));
       return StorageAccessPermissionGrantPromise::CreateAndReject(false,
@@ -1140,7 +1140,7 @@ Maybe<bool> StorageAccessAPIHelper::CheckBrowserSettingsDecidesStorageAccessAPI(
         return Some(true);
       }
       return Some(false);
-    case nsICookieService::BEHAVIOR_REJECT_TRACKER:
+    case nsICookieService153::BEHAVIOR_REJECT_TRACKER:
       if (!aIsThirdPartyTracker) {
         return Some(true);
       }
@@ -1148,7 +1148,7 @@ Maybe<bool> StorageAccessAPIHelper::CheckBrowserSettingsDecidesStorageAccessAPI(
         return Some(true);
       }
       return Nothing();
-    case nsICookieService::BEHAVIOR_PARTITION_FOREIGN:
+    case nsICookieService153::BEHAVIOR_PARTITION_FOREIGN:
       if (aIsOnThirdPartySkipList) {
         return Some(true);
       }

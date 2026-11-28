@@ -8,6 +8,7 @@
 #include "ObliviousHttpChannel.h"
 #include "mozilla/Base64.h"
 #include "mozilla/StaticPrefs_network.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIObserverService.h"
 #include "nsIPrefService.h"
 #include "nsNetUtil.h"
@@ -82,20 +83,20 @@ void ObliviousHttpService::FetchConfig(bool aConfigURIChanged) {
   }
   rv = channel->SetLoadFlags(
       nsIRequest::LOAD_ANONYMOUS | nsIRequest::INHIBIT_CACHING |
-      nsIRequest::LOAD_BYPASS_CACHE | nsIChannel::LOAD_BYPASS_URL_CLASSIFIER);
+      nsIRequest::LOAD_BYPASS_CACHE | nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER);
   if (NS_FAILED(rv)) {
     return;
   }
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(channel));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(channel));
   if (!httpChannel) {
     return;
   }
   // This connection should not use TRR
-  rv = httpChannel->SetTRRMode(nsIRequest::TRR_DISABLED_MODE);
+  rv = httpChannel->SetTRRMode(nsIRequest153::TRR_DISABLED_MODE);
   if (NS_FAILED(rv)) {
     return;
   }
-  nsCOMPtr<nsIStreamLoader> loader;
+  nsCOMPtr<nsIStreamLoader153> loader;
   rv = NS_NewStreamLoader(getter_AddRefs(loader), this);
   if (NS_FAILED(rv)) {
     return;

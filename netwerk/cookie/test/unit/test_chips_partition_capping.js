@@ -103,7 +103,7 @@ function setManyCookies(uri, channel, partitioned) {
     let cookie = name + "=" + value;
     cookieNames.push(name);
 
-    Services.cookies.setCookieStringFromHttp(
+    Services.cookies.setCookieStringFromHttp153(
       uri,
       headerify(cookie, i, partitioned),
       channel
@@ -129,13 +129,13 @@ add_task(async function test_chips_limit_parent_http_unpartitioned() {
   expected.cookieNames.push("exceeded");
 
   // pre-condition: check that all got added as expected
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected.cookieString);
   await checkReportedOverflow(0);
 
   // unpartitioned cookies, no limit here
   let cookie = "exceeded".concat("=").concat("x".repeat(240));
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     headerify(cookie, COOKIES_TO_SET_COUNT, false), // use count for uniqueness
     channel
@@ -144,7 +144,7 @@ add_task(async function test_chips_limit_parent_http_unpartitioned() {
   await checkReportedOverflow(0);
 
   // extract cookie names from string and compare to expected values
-  let second = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let second = Services.cookies.getCookieStringFromHttp153(uri, channel);
   let cookies = second.split("; ");
   for (let i = 0; i < cookies.length; i++) {
     cookies[i] = cookies[i].substr(0, cookies[i].indexOf("="));
@@ -169,14 +169,14 @@ add_task(async function test_chips_limit_parent_http_partitioned() {
   }
 
   // pre-condition: check that all got added as expected
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected.cookieString);
   await checkReportedOverflow(0); // no reporting until over the hard cap
 
   // adding 248 Bytes has excess of 208Bytes (3 cookies will be purged (FIFO))
   let cookie = "exceeded".concat("=").concat("x".repeat(240));
   let cookieNameValueLen = cookie.length - 1;
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     headerify(cookie, COOKIES_TO_SET_COUNT, true), // use count for uniqueness
     channel
@@ -187,7 +187,7 @@ add_task(async function test_chips_limit_parent_http_partitioned() {
   await checkReportedOverflow(expectedOverflow);
 
   // extract cookie names from string and compare to expected values
-  let second = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let second = Services.cookies.getCookieStringFromHttp153(uri, channel);
   let cookies = second.split("; ");
   for (let i = 0; i < cookies.length; i++) {
     cookies[i] = cookies[i].substr(0, cookies[i].indexOf("="));
@@ -210,7 +210,7 @@ add_task(async function test_chips_limit_overwrites_can_purge() {
   }
 
   // pre-condition: check that all got added as expected
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected.cookieString);
   await checkReportedOverflow(0);
 
@@ -219,7 +219,7 @@ add_task(async function test_chips_limit_overwrites_can_purge() {
   // So we are in excess by 104 bytes, means 2 cookies need purging (FIFO)
   let cookie = "c101".concat("=").concat("x".repeat(240)); // 244
   let cookieNameValueLen = cookie.length - 1;
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     headerify(cookie, COOKIES_TO_SET_COUNT, true), // use count for uniqueness
     channel
@@ -233,7 +233,7 @@ add_task(async function test_chips_limit_overwrites_can_purge() {
   await checkReportedOverflow(expectedOverflow);
 
   // extract cookie names from string and compare to expected values
-  let second = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let second = Services.cookies.getCookieStringFromHttp153(uri, channel);
   let cookies = second.split("; ");
   for (let i = 0; i < cookies.length; i++) {
     cookies[i] = cookies[i].substr(0, cookies[i].indexOf("="));
@@ -255,14 +255,14 @@ add_task(async function test_chips_limit_dry_run_no_purge() {
   expected.cookieNames.push("exceeded");
 
   // pre-condition: check that all got added as expected
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected.cookieString);
   await checkReportedOverflow(0);
 
   // adding 248 Bytes has excess of 208Bytes (3 cookies will be purged (FIFO))
   let cookie = "exceeded".concat("=").concat("x".repeat(240));
   let cookieNameValueLen = cookie.length - 1;
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     headerify(cookie, COOKIES_TO_SET_COUNT, true), // use count for uniqueness
     channel
@@ -274,7 +274,7 @@ add_task(async function test_chips_limit_dry_run_no_purge() {
   await checkReportedOverflow(expectedOverflow);
 
   // extract cookie names from string and compare to expected values
-  let second = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let second = Services.cookies.getCookieStringFromHttp153(uri, channel);
   let cookies = second.split("; ");
   for (let i = 0; i < cookies.length; i++) {
     cookies[i] = cookies[i].substr(0, cookies[i].indexOf("="));
@@ -300,13 +300,13 @@ add_task(async function test_chips_limit_chips_off() {
   expected.cookieNames.push("exceeded");
 
   // pre-condition: check that all got added as expected
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected.cookieString);
   await checkReportedOverflow(0);
 
   // shouldn't trigger purge when CHIPS disabled
   let cookie = "exceeded".concat("=").concat("x".repeat(240));
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     headerify(cookie, COOKIES_TO_SET_COUNT, true), // use count for uniqueness
     channel
@@ -316,7 +316,7 @@ add_task(async function test_chips_limit_chips_off() {
   await checkReportedOverflow(0);
 
   // extract cookie names from string and compare to expected values
-  let second = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let second = Services.cookies.getCookieStringFromHttp153(uri, channel);
   let cookies = second.split("; ");
   for (let i = 0; i < cookies.length; i++) {
     cookies[i] = cookies[i].substr(0, cookies[i].indexOf("="));
@@ -347,13 +347,13 @@ add_task(async function test_chips_limit_chips_limit_off() {
   expected.cookieNames.push("exceeded");
 
   // pre-condition: check that all got added as expected
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected.cookieString);
   await checkReportedOverflow(0);
 
   // shouldn't trigger purge when CHIPS limit disabled
   let cookie = "exceeded".concat("=").concat("x".repeat(240));
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     headerify(cookie, COOKIES_TO_SET_COUNT, true), // use count for uniqueness
     channel
@@ -363,7 +363,7 @@ add_task(async function test_chips_limit_chips_limit_off() {
   await checkReportedOverflow(0);
 
   // extract cookie names from string and compare to expected values
-  let second = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let second = Services.cookies.getCookieStringFromHttp153(uri, channel);
   let cookies = second.split("; ");
   for (let i = 0; i < cookies.length; i++) {
     cookies[i] = cookies[i].substr(0, cookies[i].indexOf("="));
@@ -385,13 +385,13 @@ add_task(async function test_chips_limit_non_chips_partitioned() {
   expected.cookieNames.push("exceeded");
 
   // pre-condition: check that all got added as expected
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected.cookieString);
   await checkReportedOverflow(0);
 
   // non-chips-partitioned cookies, should also have no limit
   let cookie = "exceeded".concat("=").concat("x".repeat(240));
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     uri,
     headerify(cookie, COOKIES_TO_SET_COUNT, false), // use count for uniqueness
     channel
@@ -400,7 +400,7 @@ add_task(async function test_chips_limit_non_chips_partitioned() {
   await checkReportedOverflow(0);
 
   // extract cookie names from string and compare to expected values
-  let second = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let second = Services.cookies.getCookieStringFromHttp153(uri, channel);
   let cookies = second.split("; ");
   for (let i = 0; i < cookies.length; i++) {
     cookies[i] = cookies[i].substr(0, cookies[i].indexOf("="));

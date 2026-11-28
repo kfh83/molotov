@@ -892,7 +892,7 @@ void nsLoadGroup::TelemetryReportChannel(nsITimedChannel* aTimedChannel,
   bool useHttp3 = false;
 #endif
   bool supportHttp3 = false;
-  nsCOMPtr<nsIHttpChannelInternal> httpChannel =
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannel =
       do_QueryInterface(aTimedChannel);
   if (httpChannel) {
     uint32_t major;

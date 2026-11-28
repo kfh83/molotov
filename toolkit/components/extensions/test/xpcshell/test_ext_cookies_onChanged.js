@@ -57,10 +57,10 @@ function addAndRemoveCookie({ isPrivate }) {
     cookie.session,
     cookie.expirationDate * 1000,
     originAttributes,
-    Ci.nsICookie.SAMESITE_LAX,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_LAX,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
-  Services.cookies.remove(
+  Services.cookies.remove153(
     cookie.domain,
     cookie.name,
     cookie.path,

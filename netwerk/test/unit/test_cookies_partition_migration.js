@@ -36,8 +36,8 @@ add_task(async function test_chips_migration() {
     false,
     false,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     false // isPartitioned
   );
   database.insertCookie(cookie);
@@ -56,8 +56,8 @@ add_task(async function test_chips_migration() {
     false,
     false,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     true // isPartitioned
   );
   database.insertCookie(cookie);
@@ -76,8 +76,8 @@ add_task(async function test_chips_migration() {
     false,
     false,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     true // isPartitioned
   );
   database.insertCookie(cookie);
@@ -96,8 +96,8 @@ add_task(async function test_chips_migration() {
     false,
     false,
     { partitionKey: "(https,example.com)" },
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_UNSET,
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_UNSET,
     true // isPartitioned
   );
   database.insertCookie(cookie);

@@ -277,11 +277,9 @@ ChromeUtils.defineLazyGetter(
  * Implements interfaces for prompting the user to enter/save/change auth info.
  *
  * nsIAuthPrompt: Used by SeaMonkey, Thunderbird, but not Firefox.
- *
- * Note this implementation no longer provides `nsIAuthPrompt.promptPassword()`
- * and `nsIAuthPrompt.promptUsernameAndPassword()`. Use their async
- * counterparts `asyncPromptPassword` and `asyncPromptUsernameAndPassword`
- * instead.
+ * `promptPassword()` and `promptUsernameAndPassword()` spin the event loop
+ * on their async counterparts `asyncPromptPassword` and
+ * `asyncPromptUsernameAndPassword`.
  *
  * nsIAuthPrompt2: Is invoked by a channel for protocol-based authentication
  * (eg HTTP Authenticate, FTP login).
@@ -295,6 +293,7 @@ LoginManagerAuthPrompter.prototype = {
   classID: Components.ID("{8aa66d77-1bbb-45a6-991e-b8f47751c291}"),
   QueryInterface: ChromeUtils.generateQI([
     "nsIAuthPrompt",
+    "nsIAuthPrompt153",
     "nsIAuthPrompt2",
     "nsILoginManagerAuthPrompter",
   ]),
@@ -603,6 +602,67 @@ LoginManagerAuthPrompter.prototype = {
     };
   },
 
+  promptUsernameAndPassword(
+    aDialogTitle,
+    aText,
+    aPasswordRealm,
+    aSavePassword,
+    aUsername,
+    aPassword
+  ) {
+    return this._waitFor(
+      this.asyncPromptUsernameAndPassword(
+        aDialogTitle,
+        aText,
+        aPasswordRealm,
+        aSavePassword,
+        aUsername,
+        aPassword
+      )
+    ).ok;
+  },
+
+  promptPassword(
+    aDialogTitle,
+    aText,
+    aPasswordRealm,
+    aSavePassword,
+    aPassword
+  ) {
+    return this._waitFor(
+      this.asyncPromptPassword(
+        aDialogTitle,
+        aText,
+        aPasswordRealm,
+        aSavePassword,
+        aPassword
+      )
+    ).ok;
+  },
+
+  _waitFor(aPromise) {
+    let done = false;
+    let result, error;
+    aPromise.then(
+      value => {
+        result = value;
+        done = true;
+      },
+      e => {
+        error = e;
+        done = true;
+      }
+    );
+    Services.tm.spinEventLoopUntil(
+      "LoginManagerAuthPrompter.sys.mjs:_waitFor",
+      () => done
+    );
+    if (error) {
+      throw error;
+    }
+    return result;
+  },
+
   /* ---------- nsIAuthPrompt helpers ---------- */
 
   /**
@@ -737,7 +797,7 @@ LoginManagerAuthPrompter.prototype = {
 
       ok = await Services.prompt.asyncPromptAuth(
         this._browser?.browsingContext,
-        Ci.nsIPrompt.MODAL_TYPE_TAB,
+        Ci.nsIPrompt153.MODAL_TYPE_TAB,
         aChannel,
         aLevel,
         aAuthInfo

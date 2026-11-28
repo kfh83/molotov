@@ -4750,7 +4750,7 @@ bool nsGlobalWindowOuter::AlertOrConfirm(bool aAlert, const nsAString& aMessage,
   // Always allow content modal prompts for alert and confirm.
   if (nsCOMPtr<nsIWritablePropertyBag2> promptBag = do_QueryInterface(prompt)) {
     promptBag->SetPropertyAsUint32(u"modalType"_ns,
-                                   nsIPrompt::MODAL_TYPE_CONTENT);
+                                   nsIPrompt153::MODAL_TYPE_CONTENT);
   }
 
   bool result = false;
@@ -4845,7 +4845,7 @@ void nsGlobalWindowOuter::PromptOuter(const nsAString& aMessage,
   // Always allow content modal prompts for prompt.
   if (nsCOMPtr<nsIWritablePropertyBag2> promptBag = do_QueryInterface(prompt)) {
     promptBag->SetPropertyAsUint32(u"modalType"_ns,
-                                   nsIPrompt::MODAL_TYPE_CONTENT);
+                                   nsIPrompt153::MODAL_TYPE_CONTENT);
   }
 
   // Pass in the default value, if any.

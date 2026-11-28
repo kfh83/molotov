@@ -355,7 +355,7 @@ already_AddRefed<Cookie> CookieCommons::CreateCookieFromDocument(
   bool mustBePartitioned =
       isForeignAndNotAddon &&
       aDocument->CookieJarSettings()->GetCookieBehavior() ==
-          nsICookieService::BEHAVIOR_PARTITION_FOREIGN &&
+          nsICookieService153::BEHAVIOR_PARTITION_FOREIGN &&
       !aDocument->UsingStorageAccess();
 
   // If we are here, we have been already accepted by the anti-tracking.
@@ -402,7 +402,7 @@ already_AddRefed<Cookie> CookieCommons::CreateCookieFromDocument(
                       : aDocument->EffectiveCookiePrincipal();
   MOZ_ASSERT(cookiePrincipal);
 
-  nsCOMPtr<nsICookieService> service =
+  nsCOMPtr<nsICookieService153> service =
       do_GetService(NS_COOKIESERVICE_CONTRACTID);
   if (!service) {
     return nullptr;
@@ -477,13 +477,13 @@ bool CookieCommons::ShouldIncludeCrossSiteCookie(
     nsIURI* aHostURI, int32_t aSameSiteAttr, bool aCookiePartitioned,
     bool aPartitionForeign, bool aInPrivateBrowsing, bool aUsingStorageAccess,
     bool aOn3pcbException) {
-  if (aSameSiteAttr == nsICookie::SAMESITE_UNSET) {
+  if (aSameSiteAttr == nsICookie153::SAMESITE_UNSET) {
     bool laxByDefault =
         StaticPrefs::network_cookie_sameSite_laxByDefault() &&
         !nsContentUtils::IsURIInPrefList(
             aHostURI, "network.cookie.sameSite.laxByDefault.disabledHosts");
     aSameSiteAttr =
-        laxByDefault ? nsICookie::SAMESITE_LAX : nsICookie::SAMESITE_NONE;
+        laxByDefault ? nsICookie153::SAMESITE_LAX : nsICookie153::SAMESITE_NONE;
   }
 
   // CHIPS - If a third-party has storage access it can access both it's
@@ -500,7 +500,7 @@ bool CookieCommons::ShouldIncludeCrossSiteCookie(
     return false;
   }
 
-  return aSameSiteAttr == nsICookie::SAMESITE_NONE;
+  return aSameSiteAttr == nsICookie153::SAMESITE_NONE;
 }
 
 // static
@@ -727,47 +727,47 @@ bool CookieCommons::IsSameSiteForeign(nsIChannel* aChannel, nsIURI* aHostURI,
 }
 
 // static
-nsICookie::schemeType CookieCommons::URIToSchemeType(nsIURI* aURI) {
+nsICookie153::schemeType CookieCommons::URIToSchemeType(nsIURI* aURI) {
   MOZ_ASSERT(aURI);
 
   nsAutoCString scheme;
   nsresult rv = aURI->GetScheme(scheme);
   if (NS_WARN_IF(NS_FAILED(rv))) {
-    return nsICookie::SCHEME_UNSET;
+    return nsICookie153::SCHEME_UNSET;
   }
 
   return SchemeToSchemeType(scheme);
 }
 
 // static
-nsICookie::schemeType CookieCommons::PrincipalToSchemeType(
+nsICookie153::schemeType CookieCommons::PrincipalToSchemeType(
     nsIPrincipal* aPrincipal) {
   MOZ_ASSERT(aPrincipal);
 
   nsAutoCString scheme;
   nsresult rv = aPrincipal->GetScheme(scheme);
   if (NS_WARN_IF(NS_FAILED(rv))) {
-    return nsICookie::SCHEME_UNSET;
+    return nsICookie153::SCHEME_UNSET;
   }
 
   return SchemeToSchemeType(scheme);
 }
 
 // static
-nsICookie::schemeType CookieCommons::SchemeToSchemeType(
+nsICookie153::schemeType CookieCommons::SchemeToSchemeType(
     const nsACString& aScheme) {
   MOZ_ASSERT(IsSchemeSupported(aScheme));
 
   if (aScheme.Equals("https")) {
-    return nsICookie::SCHEME_HTTPS;
+    return nsICookie153::SCHEME_HTTPS;
   }
 
   if (aScheme.Equals("http")) {
-    return nsICookie::SCHEME_HTTP;
+    return nsICookie153::SCHEME_HTTP;
   }
 
   if (aScheme.Equals("file")) {
-    return nsICookie::SCHEME_FILE;
+    return nsICookie153::SCHEME_FILE;
   }
 
   MOZ_CRASH("Unsupported scheme type");

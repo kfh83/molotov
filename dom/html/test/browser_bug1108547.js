@@ -92,7 +92,7 @@ function runPass(getterFile, finishedCallback) {
 
     // Clear all cookies.
     Cc["@mozilla.org/cookiemanager;1"]
-      .getService(Ci.nsICookieManager)
+      .getService(Ci.nsICookieManager153)
       .removeAll();
 
     // Open a new private window, this time to set a cookie inside it.

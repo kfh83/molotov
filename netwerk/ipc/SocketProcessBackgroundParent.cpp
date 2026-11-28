@@ -147,7 +147,7 @@ SocketProcessBackgroundParent::RecvInitWebSocketConnection(
   transportQueue->Dispatch(NS_NewRunnableFunction(
       "InitWebSocketConnection",
       [endpoint = std::move(aEndpoint), aListenerId]() mutable {
-        Maybe<nsCOMPtr<nsIHttpUpgradeListener>> listener =
+        Maybe<nsCOMPtr<nsIHttpUpgradeListener153>> listener =
             net::HttpConnectionMgrParent::GetAndRemoveHttpUpgradeListener(
                 aListenerId);
         if (!listener) {

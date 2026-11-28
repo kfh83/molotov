@@ -234,7 +234,7 @@ class HappyEyeballsConnectionAttempt final : public ConnectionAttempt,
       Result<RefPtr<HttpConnectionBase>, nsresult> aResult,
       UDPConnectionEstablisher* aEstablisher, uint64_t aId);
 
-  nsresult CheckLNA(nsISocketTransport* aTransport);
+  nsresult CheckLNA(nsISocketTransport153* aTransport);
   nsresult CheckLNAForAddr(const NetAddr& aAddr);
 
   // Timer

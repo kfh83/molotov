@@ -43,7 +43,7 @@ function handler(metadata, response) {
 
 function makeChan(url, tlsFlags) {
   let chan = NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true });
-  chan.QueryInterface(Ci.nsIHttpChannelInternal);
+  chan.QueryInterface(Ci.nsIHttpChannelInternal153);
   chan.tlsFlags = tlsFlags;
 
   return chan;
@@ -60,7 +60,7 @@ Listener.prototype = {
   onStartRequest153(request) {
     request
       .QueryInterface(Ci.nsIHttpChannel)
-      .QueryInterface(Ci.nsIHttpChannelInternal);
+      .QueryInterface(Ci.nsIHttpChannelInternal153);
 
     Assert.equal(request.tlsFlags, this.tlsFlags);
 

@@ -190,7 +190,7 @@ class Http3Session final : public Http3SessionBase,
   nsresult Init(const nsHttpConnectionInfo* aConnInfo, nsINetAddr* selfAddr,
                 nsINetAddr* peerAddr, HttpConnectionUDP* udpConn,
                 uint32_t aProviderFlags, nsIInterfaceRequestor* callbacks,
-                nsIUDPSocket* socket, bool aIsTunnel = false);
+                nsIUDPSocket153* socket, bool aIsTunnel = false);
 
   bool IsConnected() const { return mState == CONNECTED; }
   bool CanSendData() const {
@@ -254,15 +254,15 @@ class Http3Session final : public Http3SessionBase,
   // verification is done.
   void Authenticated(int32_t aError, bool aServCertHashesSucceeded = false);
 
-  nsresult ProcessOutputAndEvents(nsIUDPSocket* socket);
+  nsresult ProcessOutputAndEvents(nsIUDPSocket153* socket);
 
   void ReportHttp3Connection();
 
   int64_t GetBytesWritten() { return mTotalBytesWritten; }
   int64_t BytesRead() { return mTotalBytesRead; }
 
-  nsresult SendData(nsIUDPSocket* socket);
-  nsresult RecvData(nsIUDPSocket* socket);
+  nsresult SendData(nsIUDPSocket153* socket);
+  nsresult RecvData(nsIUDPSocket153* socket);
 
   void DoSetEchConfig(const nsACString& aEchConfig);
 
@@ -317,8 +317,8 @@ class Http3Session final : public Http3SessionBase,
   bool RealJoinConnection(const nsACString& hostname, int32_t port,
                           bool justKidding);
 
-  nsresult ProcessOutput(nsIUDPSocket* socket);
-  nsresult ProcessInput(nsIUDPSocket* socket);
+  nsresult ProcessOutput(nsIUDPSocket153* socket);
+  nsresult ProcessInput(nsIUDPSocket153* socket);
   nsresult ProcessEvents();
 
   nsresult ProcessTransactionRead(uint64_t stream_id);
@@ -497,7 +497,7 @@ class Http3Session final : public Http3SessionBase,
   // The lifetime of the UDP socket is managed by the HttpConnectionUDP. This
   // is only used in Http3Session::ProcessOutput. Using raw pointer here to
   // improve performance.
-  nsIUDPSocket* mSocket;
+  nsIUDPSocket153* mSocket;
   uint32_t mTrrStreams = 0;
   bool mIsInTunnel = false;
 };

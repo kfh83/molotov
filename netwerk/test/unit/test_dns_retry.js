@@ -53,7 +53,9 @@ function makeChan(url) {
   }).QueryInterface(Ci.nsIHttpChannel);
   chan.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE;
   chan.loadFlags |= Ci.nsIRequest.INHIBIT_CACHING;
-  chan.setTRRMode(Ci.nsIRequest.TRR_DEFAULT_MODE);
+  chan
+    .QueryInterface(Ci.nsIHttpChannel153)
+    .setTRRMode(Ci.nsIRequest153.TRR_DEFAULT_MODE);
   return chan;
 }
 

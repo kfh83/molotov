@@ -1414,7 +1414,7 @@ nsresult Loader::LoadSheetAsyncInternal(SheetLoadData& aLoadData,
 
   AdjustPriority(aLoadData, channel);
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(channel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(channel)) {
     if (nsCOMPtr<nsIReferrerInfo> referrerInfo = aLoadData.ReferrerInfo()) {
       rv = httpChannel->SetReferrerInfo(referrerInfo);
       (void)NS_WARN_IF(NS_FAILED(rv));
@@ -1464,7 +1464,7 @@ nsresult Loader::LoadSheetAsyncInternal(SheetLoadData& aLoadData,
   channel->SetNotificationCallbacks(streamLoader);
 
   if (aEarlyHintPreloaderId) {
-    nsCOMPtr<nsIHttpChannelInternal> channelInternal =
+    nsCOMPtr<nsIHttpChannelInternal153> channelInternal =
         do_QueryInterface(channel);
     NS_ENSURE_TRUE(channelInternal != nullptr, NS_ERROR_FAILURE);
 
@@ -1483,7 +1483,7 @@ nsresult Loader::LoadSheetAsyncInternal(SheetLoadData& aLoadData,
   }
 
 #ifdef MOZ_DIAGNOSTIC_ASSERT_ENABLED
-  if (nsCOMPtr<nsIHttpChannelInternal> hci = do_QueryInterface(channel)) {
+  if (nsCOMPtr<nsIHttpChannelInternal153> hci = do_QueryInterface(channel)) {
     hci->DoDiagnosticAssertWhenOnStopNotCalledOnDestroy();
   }
 #endif

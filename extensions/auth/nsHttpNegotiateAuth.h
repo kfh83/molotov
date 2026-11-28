@@ -5,19 +5,21 @@
 #ifndef nsHttpNegotiateAuth_h_
 #define nsHttpNegotiateAuth_h_
 
-#include "nsIHttpAuthenticator.h"
+#include "mozilla/net/HttpAuthenticator52.h"
 #include "nsIURI.h"
 #include "mozilla/StaticPtr.h"
 
 // The nsHttpNegotiateAuth class provides responses for the GSS-API Negotiate
 // method as specified by Microsoft in draft-brezak-spnego-http-04.txt
 
-class nsHttpNegotiateAuth final : public nsIHttpAuthenticator {
+class nsHttpNegotiateAuth final : public nsIHttpAuthenticator153,
+                                  public nsIHttpAuthenticator {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIHTTPAUTHENTICATOR
+  NS_DECL_NSIHTTPAUTHENTICATOR153
+  NS_DECL_NSIHTTPAUTHENTICATOR_52_ADAPTER
 
-  static already_AddRefed<nsIHttpAuthenticator> GetOrCreate();
+  static already_AddRefed<nsIHttpAuthenticator153> GetOrCreate();
 
  private:
   ~nsHttpNegotiateAuth() = default;

@@ -150,8 +150,8 @@ async function run_test_1() {
     cookie.isSession,
     cookie.expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
 
@@ -230,7 +230,7 @@ async function run_test_2() {
 
     for (let i = 0; i < 3000; ++i) {
       uri = NetUtil.newURI("http://" + i + ".com/");
-      Services.cookies.setCookieStringFromHttp(
+      Services.cookies.setCookieStringFromHttp153(
         uri,
         "oh=hai; max-age=1000",
         channel
@@ -293,7 +293,7 @@ async function run_test_3() {
       contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
     });
     for (let i = 0; i < 10; ++i) {
-      Services.cookies.setCookieStringFromHttp(
+      Services.cookies.setCookieStringFromHttp153(
         uri,
         "oh" + i + "=hai; max-age=1000",
         channel
@@ -306,7 +306,7 @@ async function run_test_3() {
       contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
     });
     for (let i = 10; i < 3000; ++i) {
-      Services.cookies.setCookieStringFromHttp(
+      Services.cookies.setCookieStringFromHttp153(
         uri,
         "oh" + i + "=hai; max-age=1000",
         channel
@@ -384,7 +384,7 @@ async function run_test_4() {
     });
     for (let i = 0; i < 3000; ++i) {
       uri = NetUtil.newURI("http://" + i + ".com/");
-      Services.cookies.setCookieStringFromHttp(
+      Services.cookies.setCookieStringFromHttp153(
         uri,
         "oh=hai; max-age=1000",
         channel
@@ -451,14 +451,14 @@ async function run_test_5() {
       loadUsingSystemPrincipal: true,
       contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
     });
-    Services.cookies.setCookieStringFromHttp(
+    Services.cookies.setCookieStringFromHttp153(
       uri,
       "oh=hai; path=/; max-age=1000",
       channel
     );
     for (let i = 0; i < 3000; ++i) {
       uri = NetUtil.newURI("http://" + i + ".com/");
-      Services.cookies.setCookieStringFromHttp(
+      Services.cookies.setCookieStringFromHttp153(
         uri,
         "oh=hai; max-age=1000",
         channel

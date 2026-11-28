@@ -17,7 +17,7 @@ interface nsICookieRule : nsISupports {
      * When calling this getter creation, expiry and last accessed time are
      * computed.
      */
-    readonly attribute nsICookie cookie;
+    readonly attribute nsICookie153 cookie;
 
     /**
      * Expiry time of the cookie in seconds relative to the injection time.

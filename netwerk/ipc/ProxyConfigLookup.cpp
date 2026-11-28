@@ -66,7 +66,7 @@ nsresult ProxyConfigLookup::DoProxyResolve(nsICancelable** aLookupCancellable) {
   // what it is; IPPChannelFilter relies on it to keep DoH out of the IP
   // Protection tunnel.
   if (mIsTRRServiceChannel) {
-    if (nsCOMPtr<nsIHttpChannelInternal> internal =
+    if (nsCOMPtr<nsIHttpChannelInternal153> internal =
             do_QueryInterface(channel)) {
       (void)internal->SetIsTRRServiceChannel(true);
     }

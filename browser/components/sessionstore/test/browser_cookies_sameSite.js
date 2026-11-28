@@ -36,8 +36,8 @@ async function verifyRestore(url, sameSiteSetting) {
     {},
     sameSiteSetting,
     url.startsWith("https:")
-      ? Ci.nsICookie.SCHEME_HTTPS
-      : Ci.nsICookie.SCHEME_HTTP
+      ? Ci.nsICookie153.SCHEME_HTTPS
+      : Ci.nsICookie153.SCHEME_HTTP
   );
   is(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
 
@@ -81,11 +81,11 @@ async function verifyRestore(url, sameSiteSetting) {
  */
 add_task(async function () {
   // Test for various possible values of cookie.sameSite and schemeMap.
-  await verifyRestore(TEST_HTTP_URL, Ci.nsICookie.SAMESITE_UNSET);
-  await verifyRestore(TEST_HTTP_URL, Ci.nsICookie.SAMESITE_LAX);
-  await verifyRestore(TEST_HTTP_URL, Ci.nsICookie.SAMESITE_STRICT);
+  await verifyRestore(TEST_HTTP_URL, Ci.nsICookie153.SAMESITE_UNSET);
+  await verifyRestore(TEST_HTTP_URL, Ci.nsICookie153.SAMESITE_LAX);
+  await verifyRestore(TEST_HTTP_URL, Ci.nsICookie153.SAMESITE_STRICT);
 
-  await verifyRestore(TEST_HTTPS_URL, Ci.nsICookie.SAMESITE_UNSET);
-  await verifyRestore(TEST_HTTPS_URL, Ci.nsICookie.SAMESITE_LAX);
-  await verifyRestore(TEST_HTTPS_URL, Ci.nsICookie.SAMESITE_STRICT);
+  await verifyRestore(TEST_HTTPS_URL, Ci.nsICookie153.SAMESITE_UNSET);
+  await verifyRestore(TEST_HTTPS_URL, Ci.nsICookie153.SAMESITE_LAX);
+  await verifyRestore(TEST_HTTPS_URL, Ci.nsICookie153.SAMESITE_STRICT);
 });

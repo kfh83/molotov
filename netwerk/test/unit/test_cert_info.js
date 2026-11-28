@@ -62,7 +62,7 @@ async function test_cert_failure(server_creator, https_proxy) {
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
-  let secinfo = req.securityInfo;
+  let secinfo = req.QueryInterface(Ci.nsIChannel153).securityInfo153;
   if (server_creator == NodeHTTPServer) {
     if (!https_proxy) {
       Assert.equal(secinfo, null);

@@ -32,8 +32,8 @@ add_task(async () => {
     true,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
   Assert.equal(cm.countCookiesFromHost("baz.com", {}), 1);
@@ -50,9 +50,9 @@ add_task(async () => {
   do_check_throws(function () {
     cm.countCookiesFromHost("..baz.com", {});
   }, Cr.NS_ERROR_ILLEGAL_VALUE);
-  cm.remove("BAZ.com.", "foo", "/", {});
+  cm.remove153("BAZ.com.", "foo", "/", {});
   Assert.equal(cm.countCookiesFromHost("baz.com", {}), 1);
-  cm.remove("baz.com", "foo", "/", {});
+  cm.remove153("baz.com", "foo", "/", {});
   Assert.equal(cm.countCookiesFromHost("baz.com", {}), 0);
 
   // Test that 'baz.com' and 'baz.com.' are treated differently
@@ -66,8 +66,8 @@ add_task(async () => {
     true,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
   Assert.equal(cm.countCookiesFromHost("baz.com", {}), 0);
@@ -75,9 +75,9 @@ add_task(async () => {
   Assert.equal(cm.countCookiesFromHost(".baz.com", {}), 0);
   Assert.equal(cm.countCookiesFromHost("baz.com.", {}), 1);
   Assert.equal(cm.countCookiesFromHost(".baz.com.", {}), 1);
-  cm.remove("baz.com", "foo", "/", {});
+  cm.remove153("baz.com", "foo", "/", {});
   Assert.equal(cm.countCookiesFromHost("baz.com.", {}), 1);
-  cm.remove("baz.com.", "foo", "/", {});
+  cm.remove153("baz.com.", "foo", "/", {});
   Assert.equal(cm.countCookiesFromHost("baz.com.", {}), 0);
 
   // test that domain cookies are illegal for IP addresses, aliases such as
@@ -92,8 +92,8 @@ add_task(async () => {
     true,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
   Assert.equal(cm.countCookiesFromHost("192.168.0.1", {}), 1);
@@ -115,8 +115,8 @@ add_task(async () => {
     true,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
   Assert.equal(cm.countCookiesFromHost("localhost", {}), 1);
@@ -138,8 +138,8 @@ add_task(async () => {
     true,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
   Assert.equal(cm.countCookiesFromHost("co.uk", {}), 1);
@@ -211,8 +211,8 @@ add_task(async () => {
     true,
     expiry,
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
   Assert.equal(getCookieCount(), 1);
@@ -227,17 +227,17 @@ add_task(async () => {
       true,
       expiry,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_HTTPS
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_HTTPS
     );
     Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
   }, Cr.NS_ERROR_ILLEGAL_VALUE);
   Assert.equal(getCookieCount(), 1);
 
-  cm.remove("", "foo2", "/", {});
+  cm.remove153("", "foo2", "/", {});
   Assert.equal(getCookieCount(), 0);
   do_check_throws(function () {
-    cm.remove(".", "foo3", "/", {});
+    cm.remove153(".", "foo3", "/", {});
   }, Cr.NS_ERROR_ILLEGAL_VALUE);
 
   // test that the 'domain' attribute accepts a leading dot for IP addresses,

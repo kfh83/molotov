@@ -39,10 +39,10 @@ add_task(async function test_schema_15_migration() {
     false,
     false,
     {},
-    Ci.nsICookie.SAMESITE_NONE,
-    Ci.nsICookie.SCHEME_UNSET
+    Ci.nsICookie153.SAMESITE_NONE,
+    Ci.nsICookie153.SCHEME_UNSET
   );
-  cookie.sameSite = Ci.nsICookie.SAMESITE_LAX;
+  cookie.sameSite = Ci.nsICookie153.SAMESITE_LAX;
   schema14db.insertCookie(cookie);
 
   schema14db.insertCookie(
@@ -59,8 +59,8 @@ add_task(async function test_schema_15_migration() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_UNSET
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_UNSET
     )
   );
 
@@ -78,8 +78,8 @@ add_task(async function test_schema_15_migration() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_LAX,
-      Ci.nsICookie.SCHEME_UNSET
+      Ci.nsICookie153.SAMESITE_LAX,
+      Ci.nsICookie153.SCHEME_UNSET
     )
   );
 
@@ -97,8 +97,8 @@ add_task(async function test_schema_15_migration() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_STRICT,
-      Ci.nsICookie.SCHEME_UNSET
+      Ci.nsICookie153.SAMESITE_STRICT,
+      Ci.nsICookie153.SCHEME_UNSET
     )
   );
 
@@ -116,8 +116,8 @@ add_task(async function test_schema_15_migration() {
       false,
       false,
       {},
-      Ci.nsICookie.SAMESITE_NONE,
-      Ci.nsICookie.SCHEME_UNSET
+      Ci.nsICookie153.SAMESITE_NONE,
+      Ci.nsICookie153.SCHEME_UNSET
     )
   );
 
@@ -135,10 +135,10 @@ add_task(async function test_schema_15_migration() {
     false,
     false,
     {},
-    Ci.nsICookie.SAMESITE_NONE,
-    Ci.nsICookie.SCHEME_UNSET
+    Ci.nsICookie153.SAMESITE_NONE,
+    Ci.nsICookie153.SCHEME_UNSET
   );
-  cookie.sameSite = Ci.nsICookie.SAMESITE_LAX;
+  cookie.sameSite = Ci.nsICookie153.SAMESITE_LAX;
   schema14db.insertCookie(cookie);
 
   schema14db.close();
@@ -159,12 +159,12 @@ add_task(async function test_schema_15_migration() {
     }
 
     Assert.deepEqual(results, [
-      { name: "test0", sameSite: Ci.nsICookie.SAMESITE_LAX },
-      { name: "test1", sameSite: Ci.nsICookie.SAMESITE_UNSET },
-      { name: "test2", sameSite: Ci.nsICookie.SAMESITE_LAX },
-      { name: "test3", sameSite: Ci.nsICookie.SAMESITE_STRICT },
-      { name: "test4", sameSite: Ci.nsICookie.SAMESITE_NONE },
-      { name: "test5", sameSite: Ci.nsICookie.SAMESITE_LAX },
+      { name: "test0", sameSite: Ci.nsICookie153.SAMESITE_LAX },
+      { name: "test1", sameSite: Ci.nsICookie153.SAMESITE_UNSET },
+      { name: "test2", sameSite: Ci.nsICookie153.SAMESITE_LAX },
+      { name: "test3", sameSite: Ci.nsICookie153.SAMESITE_STRICT },
+      { name: "test4", sameSite: Ci.nsICookie153.SAMESITE_NONE },
+      { name: "test5", sameSite: Ci.nsICookie153.SAMESITE_LAX },
     ]);
 
     stmt.finalize();
@@ -192,12 +192,12 @@ add_task(async function test_schema_15_migration() {
     }
 
     Assert.deepEqual(results, [
-      { name: "test0", sameSite: Ci.nsICookie.SAMESITE_UNSET },
-      { name: "test1", sameSite: Ci.nsICookie.SAMESITE_UNSET },
-      { name: "test2", sameSite: Ci.nsICookie.SAMESITE_LAX },
-      { name: "test3", sameSite: Ci.nsICookie.SAMESITE_STRICT },
-      { name: "test4", sameSite: Ci.nsICookie.SAMESITE_NONE },
-      { name: "test5", sameSite: Ci.nsICookie.SAMESITE_UNSET },
+      { name: "test0", sameSite: Ci.nsICookie153.SAMESITE_UNSET },
+      { name: "test1", sameSite: Ci.nsICookie153.SAMESITE_UNSET },
+      { name: "test2", sameSite: Ci.nsICookie153.SAMESITE_LAX },
+      { name: "test3", sameSite: Ci.nsICookie153.SAMESITE_STRICT },
+      { name: "test4", sameSite: Ci.nsICookie153.SAMESITE_NONE },
+      { name: "test5", sameSite: Ci.nsICookie153.SAMESITE_UNSET },
     ]);
 
     stmt.finalize();

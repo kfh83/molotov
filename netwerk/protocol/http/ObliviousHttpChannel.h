@@ -5,6 +5,7 @@
 #ifndef mozilla_net_ObliviousHttpChannel_h
 #define mozilla_net_ObliviousHttpChannel_h
 
+#include "mozilla/net/HttpChannel52.h"
 #include "nsIBinaryHttp.h"
 #include "nsIHttpChannel.h"
 #include "nsIHttpChannelInternal.h"
@@ -18,33 +19,40 @@
 namespace mozilla::net {
 
 class ObliviousHttpChannel final : public nsIObliviousHttpChannel,
+                                   public nsIHttpChannel153,
                                    public nsIHttpChannelInternal,
+                                   public nsIHttpChannelInternal153,
                                    public nsIStreamListener,
+                                   public nsIStreamListener153,
                                    public nsIUploadChannel2,
                                    public nsITimedChannel {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSICHANNEL
-  NS_DECL_NSIHTTPCHANNEL
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
+  NS_DECL_NSIHTTPCHANNEL153
+  NS_DECL_NSIHTTPCHANNEL_52_ADAPTER
   NS_DECL_NSIOBLIVIOUSHTTPCHANNEL
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIUPLOADCHANNEL2
+  NS_DECL_NSIHTTPCHANNELINTERNAL_52_ADAPTER
 
   ObliviousHttpChannel(nsIURI* targetURI,
                        const nsTArray<uint8_t>& encodedConfig,
                        nsIHttpChannel* innerChannel);
 
-  NS_FORWARD_SAFE_NSIREQUEST(mInnerChannel)
+  NS_FORWARD_SAFE_NSIREQUEST153(mInnerChannel)
   NS_FORWARD_SAFE_NSIIDENTCHANNEL(mInnerChannel)
-  NS_FORWARD_SAFE_NSIHTTPCHANNELINTERNAL(mInnerChannelInternal)
+  NS_FORWARD_SAFE_NSIHTTPCHANNELINTERNAL153(mInnerChannelInternal)
   NS_FORWARD_SAFE_NSITIMEDCHANNEL(mInnerChannelTimed)
 
  protected:
   ~ObliviousHttpChannel();
 
   nsresult ProcessOnStopRequest();
-  void EmitOnDataAvailable(nsIStreamListener*);
+  void EmitOnDataAvailable(nsIStreamListener153*);
 
   nsCOMPtr<nsIURI> mTargetURI;
   nsTArray<uint8_t> mEncodedConfig;
@@ -54,14 +62,13 @@ class ObliviousHttpChannel final : public nsIObliviousHttpChannel,
   nsTHashMap<nsCStringHashKey, nsCString> mHeaders;
   nsTArray<uint8_t> mContent;
 
-  nsCOMPtr<nsIHttpChannel> mInnerChannel;
-  nsCOMPtr<nsIHttpChannelInternal> mInnerChannelInternal;
+  nsCOMPtr<nsIHttpChannel153> mInnerChannel;
+  nsCOMPtr<nsIHttpChannelInternal153> mInnerChannelInternal;
   nsCOMPtr<nsITimedChannel> mInnerChannelTimed;
   nsCOMPtr<nsIObliviousHttpClientRequest> mEncapsulatedRequest;
   nsTArray<uint8_t> mRawResponse;
   nsCOMPtr<nsIBinaryHttpResponse> mBinaryHttpResponse;
-
-  nsCOMPtr<nsIStreamListener> mStreamListener;
+  nsCOMPtr<nsIStreamListener153> mStreamListener;
 };
 
 }  // namespace mozilla::net

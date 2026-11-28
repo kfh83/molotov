@@ -165,7 +165,7 @@ class TestFirefoxRefresh(MarionetteTestCase):
           let expireTime = Date.now() + 1000 * 15 * 60;
           Services.cookies.add(arguments[0], arguments[1], arguments[2], arguments[3],
                                true, false, false, expireTime, {},
-                               Ci.nsICookie.SAMESITE_UNSET, Ci.nsICookie.SCHEME_UNSET);
+                               Ci.nsICookie153.SAMESITE_UNSET, Ci.nsICookie153.SCHEME_UNSET);
         """,
             script_args=(
                 self._cookieHost,

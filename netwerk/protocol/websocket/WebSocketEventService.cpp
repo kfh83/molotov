@@ -15,6 +15,7 @@
 #include "nsThreadUtils.h"
 #include "mozilla/Services.h"
 #include "nsIWebSocketImpl.h"
+#include "nsQueryObject.h"
 
 namespace mozilla {
 namespace net {
@@ -56,7 +57,7 @@ class WebSocketBaseRunnable : public Runnable {
  protected:
   ~WebSocketBaseRunnable() = default;
 
-  virtual void DoWork(nsIWebSocketEventListener* aListener) = 0;
+  virtual void DoWork(nsIWebSocketEventListener153* aListener) = 0;
 
   uint32_t mWebSocketSerialID;
   uint64_t mInnerWindowID;
@@ -72,7 +73,7 @@ class WebSocketFrameRunnable final : public WebSocketBaseRunnable {
         mFrameSent(aFrameSent) {}
 
  private:
-  virtual void DoWork(nsIWebSocketEventListener* aListener) override {
+  virtual void DoWork(nsIWebSocketEventListener153* aListener) override {
     DebugOnly<nsresult> rv{};
     if (mFrameSent) {
       rv = aListener->FrameSent(mWebSocketSerialID, mFrame);
@@ -96,7 +97,7 @@ class WebSocketCreatedRunnable final : public WebSocketBaseRunnable {
         mProtocols(aProtocols) {}
 
  private:
-  virtual void DoWork(nsIWebSocketEventListener* aListener) override {
+  virtual void DoWork(nsIWebSocketEventListener153* aListener) override {
     DebugOnly<nsresult> rv =
         aListener->WebSocketCreated(mWebSocketSerialID, mURI, mProtocols);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "WebSocketCreated failed");
@@ -120,7 +121,7 @@ class WebSocketOpenedRunnable final : public WebSocketBaseRunnable {
         mHttpChannelId(aHttpChannelId) {}
 
  private:
-  virtual void DoWork(nsIWebSocketEventListener* aListener) override {
+  virtual void DoWork(nsIWebSocketEventListener153* aListener) override {
     DebugOnly<nsresult> rv =
         aListener->WebSocketOpened(mWebSocketSerialID, mEffectiveURI,
                                    mProtocols, mExtensions, mHttpChannelId);
@@ -144,7 +145,7 @@ class WebSocketMessageAvailableRunnable final : public WebSocketBaseRunnable {
         mMessageType(aMessageType) {}
 
  private:
-  virtual void DoWork(nsIWebSocketEventListener* aListener) override {
+  virtual void DoWork(nsIWebSocketEventListener153* aListener) override {
     DebugOnly<nsresult> rv = aListener->WebSocketMessageAvailable(
         mWebSocketSerialID, mData, mMessageType);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "WebSocketMessageAvailable failed");
@@ -165,7 +166,7 @@ class WebSocketClosedRunnable final : public WebSocketBaseRunnable {
         mReason(aReason) {}
 
  private:
-  virtual void DoWork(nsIWebSocketEventListener* aListener) override {
+  virtual void DoWork(nsIWebSocketEventListener153* aListener) override {
     DebugOnly<nsresult> rv = aListener->WebSocketClosed(
         mWebSocketSerialID, mWasClean, mCode, mReason);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv), "WebSocketClosed failed");
@@ -175,6 +176,78 @@ class WebSocketClosedRunnable final : public WebSocketBaseRunnable {
   uint16_t mCode;
   const nsString mReason;
 };
+
+// A 52 listener seen through nsIWebSocketEventListener153; webSocketOpened
+// reaches it without the http channel id.
+#define NS_WEBSOCKETEVENTLISTENER52TO153_IID       \
+  {0xe0a08aa2,                                     \
+   0xe09d,                                         \
+   0x42d1,                                         \
+   {0x93, 0x51, 0x45, 0xf2, 0xe4, 0x83, 0x4a, 0xf8}}
+
+class WebSocketEventListener52To153 final
+    : public nsIWebSocketEventListener153 {
+ public:
+  NS_INLINE_DECL_STATIC_IID(NS_WEBSOCKETEVENTLISTENER52TO153_IID)
+  NS_DECL_ISUPPORTS
+
+  explicit WebSocketEventListener52To153(nsIWebSocketEventListener* aListener)
+      : mListener(aListener) {}
+
+  nsIWebSocketEventListener* Inner() const { return mListener; }
+
+  NS_IMETHOD WebSocketCreated(uint32_t aWebSocketSerialID,
+                              const nsAString& aURI,
+                              const nsACString& aProtocols) override {
+    return mListener->WebSocketCreated(aWebSocketSerialID, aURI, aProtocols);
+  }
+
+  NS_IMETHOD WebSocketOpened(uint32_t aWebSocketSerialID,
+                             const nsAString& aEffectiveURI,
+                             const nsACString& aProtocols,
+                             const nsACString& aExtensions,
+                             uint64_t aHttpChannelId) override {
+    return mListener->WebSocketOpened(aWebSocketSerialID, aEffectiveURI,
+                                      aProtocols, aExtensions);
+  }
+
+  NS_IMETHOD WebSocketMessageAvailable(uint32_t aWebSocketSerialID,
+                                       const nsACString& aMessage,
+                                       uint16_t aType) override {
+    return mListener->WebSocketMessageAvailable(aWebSocketSerialID, aMessage,
+                                                aType);
+  }
+
+  NS_IMETHOD WebSocketClosed(uint32_t aWebSocketSerialID, bool aWasClean,
+                             uint16_t aCode,
+                             const nsAString& aReason) override {
+    return mListener->WebSocketClosed(aWebSocketSerialID, aWasClean, aCode,
+                                      aReason);
+  }
+
+  NS_IMETHOD FrameReceived(uint32_t aWebSocketSerialID,
+                           nsIWebSocketFrame* aFrame) override {
+    return mListener->FrameReceived(aWebSocketSerialID, aFrame);
+  }
+
+  NS_IMETHOD FrameSent(uint32_t aWebSocketSerialID,
+                       nsIWebSocketFrame* aFrame) override {
+    return mListener->FrameSent(aWebSocketSerialID, aFrame);
+  }
+
+ private:
+  ~WebSocketEventListener52To153() = default;
+
+  nsCOMPtr<nsIWebSocketEventListener> mListener;
+};
+
+NS_IMPL_ADDREF(WebSocketEventListener52To153)
+NS_IMPL_RELEASE(WebSocketEventListener52To153)
+NS_INTERFACE_MAP_BEGIN(WebSocketEventListener52To153)
+  NS_INTERFACE_MAP_ENTRY(nsIWebSocketEventListener153)
+  NS_INTERFACE_MAP_ENTRY_CONCRETE(WebSocketEventListener52To153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebSocketEventListener153)
+NS_INTERFACE_MAP_END
 
 /* static */
 already_AddRefed<WebSocketEventService> WebSocketEventService::Get() {
@@ -199,6 +272,7 @@ NS_INTERFACE_MAP_BEGIN(WebSocketEventService)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebSocketEventService)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsIWebSocketEventService)
+  NS_INTERFACE_MAP_ENTRY(nsIWebSocketEventService153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_ADDREF(WebSocketEventService)
@@ -357,7 +431,7 @@ WebSocketEventService::SendMessage(uint32_t aWebSocketSerialID,
 
 NS_IMETHODIMP
 WebSocketEventService::AddListener(uint64_t aInnerWindowID,
-                                   nsIWebSocketEventListener* aListener) {
+                                   nsIWebSocketEventListener153* aListener) {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (!aListener) {
@@ -391,7 +465,7 @@ WebSocketEventService::AddListener(uint64_t aInnerWindowID,
 
 NS_IMETHODIMP
 WebSocketEventService::RemoveListener(uint64_t aInnerWindowID,
-                                      nsIWebSocketEventListener* aListener) {
+                                      nsIWebSocketEventListener153* aListener) {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (!aListener) {
@@ -420,6 +494,53 @@ WebSocketEventService::RemoveListener(uint64_t aInnerWindowID,
   --mCountListeners;
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+WebSocketEventService::AddListener(uint64_t aInnerWindowID,
+                                   nsIWebSocketEventListener* aListener) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  if (!aListener) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<nsIWebSocketEventListener153> listener =
+      do_QueryInterface(aListener);
+  if (!listener) {
+    listener = new WebSocketEventListener52To153(aListener);
+  }
+  return AddListener(aInnerWindowID, listener);
+}
+
+NS_IMETHODIMP
+WebSocketEventService::RemoveListener(uint64_t aInnerWindowID,
+                                      nsIWebSocketEventListener* aListener) {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  if (!aListener) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<nsIWebSocketEventListener153> listener =
+      do_QueryInterface(aListener);
+  if (!listener) {
+    WindowListener* window = mWindows.Get(aInnerWindowID);
+    if (!window) {
+      return NS_ERROR_FAILURE;
+    }
+    for (const auto& entry : window->mListeners) {
+      RefPtr<WebSocketEventListener52To153> wrapper = do_QueryObject(entry);
+      if (wrapper && wrapper->Inner() == aListener) {
+        listener = entry;
+        break;
+      }
+    }
+    if (!listener) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  return RemoveListener(aInnerWindowID, listener);
 }
 
 NS_IMETHODIMP

@@ -60,7 +60,7 @@ async function checkDialog(
   openFn,
   expectedTitle,
   expectedIcon,
-  modalType = Ci.nsIPrompt.MODAL_TYPE_CONTENT
+  modalType = Ci.nsIPrompt153.MODAL_TYPE_CONTENT
 ) {
   return BrowserTestUtils.withNewTab(pageToLoad, async browser => {
     let promptPromise = PromptTestUtils.waitForPrompt(browser, {
@@ -189,7 +189,7 @@ add_task(async function test_check_auth() {
     browser => BrowserTestUtils.startLoadingURIString(browser, AUTH_URI),
     HOST,
     BROKEN_FAVICON,
-    Ci.nsIPrompt.MODAL_TYPE_TAB
+    Ci.nsIPrompt153.MODAL_TYPE_TAB
   );
 
   let subframeLoad = function (browser, uri) {
@@ -207,6 +207,6 @@ add_task(async function test_check_auth() {
     browser => subframeLoad(browser, AUTH_URI),
     HOST,
     BROKEN_FAVICON,
-    Ci.nsIPrompt.MODAL_TYPE_TAB
+    Ci.nsIPrompt153.MODAL_TYPE_TAB
   );
 });

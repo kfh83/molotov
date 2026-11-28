@@ -101,7 +101,7 @@ bool ThirdPartyCookieBlockingExceptions::CheckExceptionForURIs(
     return false;
   }
 
-  nsCOMPtr<nsIEffectiveTLDService> eTLDService =
+  nsCOMPtr<nsIEffectiveTLDService153> eTLDService =
       mozilla::components::EffectiveTLD::Service();
   NS_ENSURE_TRUE(eTLDService, false);
 
@@ -131,7 +131,7 @@ bool ThirdPartyCookieBlockingExceptions::CheckExceptionForChannel(
     return false;
   }
 
-  nsCOMPtr<nsIEffectiveTLDService> eTLDService =
+  nsCOMPtr<nsIEffectiveTLDService153> eTLDService =
       mozilla::components::EffectiveTLD::Service();
   NS_ENSURE_TRUE(eTLDService, false);
 

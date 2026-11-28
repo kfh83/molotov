@@ -19,7 +19,7 @@ namespace mozilla::net {
 NS_IMPL_ISUPPORTS(WebSocketConnection, nsIInputStreamCallback,
                   nsIOutputStreamCallback)
 
-WebSocketConnection::WebSocketConnection(nsISocketTransport* aTransport,
+WebSocketConnection::WebSocketConnection(nsISocketTransport153* aTransport,
                                          nsIAsyncInputStream* aInputStream,
                                          nsIAsyncOutputStream* aOutputStream)
     : mTransport(aTransport),

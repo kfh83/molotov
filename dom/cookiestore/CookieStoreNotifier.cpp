@@ -130,7 +130,7 @@ CookieStoreNotifier::Observe(nsISupports* aSubject, const char* aTopic,
     return NS_OK;
   }
 
-  nsCOMPtr<nsICookie> cookie;
+  nsCOMPtr<nsICookie153> cookie;
   rv = notification->GetCookie(getter_AddRefs(cookie));
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;

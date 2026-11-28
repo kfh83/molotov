@@ -132,7 +132,7 @@ add_task(async function test_trr_flags() {
       equal(chan.QueryInterface(Ci.nsIRequest153).getTRRMode(), flag);
       equal(
         expectTRR,
-        chan.QueryInterface(Ci.nsIHttpChannelInternal).isResolvedByTRR
+        chan.QueryInterface(Ci.nsIHttpChannelInternal153).isResolvedByTRR
       );
     }
   }

@@ -13,7 +13,7 @@
 // tunnels) so that a nsHttpConnection becomes fully established in
 // anticipation of a real transaction needing to use it soon.
 
-class nsIHttpActivityObserver;
+class nsIHttpActivityObserver153;
 
 namespace mozilla {
 namespace net {
@@ -77,7 +77,7 @@ class NullHttpTransaction : public nsAHttpTransaction {
   RefPtr<nsAHttpConnection> mConnection;
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
   RefPtr<nsHttpConnectionInfo> mConnectionInfo;
-  nsCOMPtr<nsIHttpActivityObserver> mActivityDistributor;
+  nsCOMPtr<nsIHttpActivityObserver153> mActivityDistributor;
 };
 
 }  // namespace net

@@ -113,7 +113,7 @@ async function test_hint_redirect(
       QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
       observe(aSubject, aTopic) {
         aSubject.QueryInterface(Ci.nsIIdentChannel);
-        let id = aSubject.channelId;
+        let id = aSubject.channelId153;
         if (observedChannelIds.includes(id)) {
           return;
         }

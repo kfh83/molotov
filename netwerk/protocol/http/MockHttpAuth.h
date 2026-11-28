@@ -5,20 +5,22 @@
 #ifndef MockHttpAuth_h_
 #define MockHttpAuth_h_
 
-#include "nsIHttpAuthenticator.h"
+#include "mozilla/net/HttpAuthenticator52.h"
 
 namespace mozilla::net {
 
 // This authenticator is only used for testing purposes.
-class MockHttpAuth : public nsIHttpAuthenticator {
+class MockHttpAuth : public nsIHttpAuthenticator153,
+                     public nsIHttpAuthenticator {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHTTPAUTHENTICATOR
+  NS_DECL_NSIHTTPAUTHENTICATOR153
+  NS_DECL_NSIHTTPAUTHENTICATOR_52_ADAPTER
 
   MockHttpAuth() = default;
 
-  static already_AddRefed<nsIHttpAuthenticator> Create() {
-    nsCOMPtr<nsIHttpAuthenticator> authenticator = new MockHttpAuth();
+  static already_AddRefed<nsIHttpAuthenticator153> Create() {
+    nsCOMPtr<nsIHttpAuthenticator153> authenticator = new MockHttpAuth();
     return authenticator.forget();
   }
 

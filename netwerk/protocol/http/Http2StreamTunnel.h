@@ -7,6 +7,7 @@
 
 #include "Http2StreamBase.h"
 #include "nsHttpConnection.h"
+#include "nsITLSSocketControl.h"
 #include "nsWeakReference.h"
 
 namespace mozilla::net {
@@ -18,12 +19,15 @@ class InputStreamTunnel;
 #define NS_HTTP2STREAMTUNNEL_IID \
   {0xc881f764, 0xa183, 0x45cb, {0x9d, 0xec, 0xd9, 0x87, 0x2b, 0x2f, 0x47, 0xb2}}
 
-class Http2StreamTunnel : public Http2StreamBase, public nsISocketTransport {
+class Http2StreamTunnel : public Http2StreamBase,
+                          public nsISocketTransport,
+                          public nsISocketTransport153 {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_HTTP2STREAMTUNNEL_IID)
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSITRANSPORT
-  NS_DECL_NSISOCKETTRANSPORT
+  NS_DECL_NSISOCKETTRANSPORT153
+  NS_IMPL_NSISOCKETTRANSPORT_52_ADAPTERS
 
   Http2StreamTunnel(Http2Session* session, int32_t priority, uint64_t bcId,
                     nsHttpConnectionInfo* aConnectionInfo);

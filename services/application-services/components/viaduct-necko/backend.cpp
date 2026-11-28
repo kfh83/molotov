@@ -562,7 +562,7 @@ void viaduct_necko_backend_send_request(const ViaductRequest* request,
         }
 
         // Get the HTTP channel interface
-        nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(channel);
+        nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(channel);
         if (!httpChannel) {
           guard.CompleteWithError(NS_ERROR_FAILURE,
                                   "Channel is not an HTTP channel");

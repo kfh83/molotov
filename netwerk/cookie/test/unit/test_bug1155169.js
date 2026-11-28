@@ -70,7 +70,7 @@ function setCookie(value, expected) {
       Assert.equal(notification.action, expectedInternal.type);
 
       // Check cookie details.
-      let cookie = notification.cookie.QueryInterface(Ci.nsICookie);
+      let cookie = notification.cookie.QueryInterface(Ci.nsICookie153);
       Assert.equal(cookie.isSession, expectedInternal.isSession);
       Assert.equal(cookie.isSecure, expectedInternal.isSecure);
       Assert.equal(cookie.isHttpOnly, expectedInternal.isHttpOnly);
@@ -84,7 +84,7 @@ function setCookie(value, expected) {
       contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
     });
 
-    Services.cookies.setCookieStringFromHttp(URI, valueInternal, channel);
+    Services.cookies.setCookieStringFromHttp153(URI, valueInternal, channel);
     Services.obs.removeObserver(observer, "cookie-changed");
   }
 

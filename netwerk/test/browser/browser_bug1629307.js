@@ -20,7 +20,7 @@ add_task(async function () {
   PromptTestUtils.handleNextPrompt(
     window,
     {
-      modalType: Ci.nsIPrompt.MODAL_TYPE_TAB,
+      modalType: Ci.nsIPrompt153.MODAL_TYPE_TAB,
       promptType: "promptUserAndPass",
     },
     { buttonNumClick: 1 }

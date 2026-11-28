@@ -101,7 +101,7 @@ void CookieValidation::ValidateInternal() {
   // If same-site is explicitly set to 'none' but this is not a secure context,
   // let's abort the parsing.
   if (!mCookieData.isSecure() &&
-      mCookieData.sameSite() == nsICookie::SAMESITE_NONE) {
+      mCookieData.sameSite() == nsICookie153::SAMESITE_NONE) {
     if (StaticPrefs::network_cookie_sameSite_noneRequiresSecure()) {
       mResult = eRejectedNoneRequiresSecure;
       return;
@@ -141,7 +141,7 @@ void CookieValidation::ValidateForHostInternal(nsIURI* aHostURI,
     return;
   }
 
-  if ((mCookieData.schemeMap() & nsICookie::SCHEME_FILE) &&
+  if ((mCookieData.schemeMap() & nsICookie153::SCHEME_FILE) &&
       !mCookieData.host().IsEmpty()) {
     mResult = eRejectedInvalidDomain;
     return;
@@ -174,7 +174,7 @@ void CookieValidation::ValidateForHostInternal(nsIURI* aHostURI,
     return;
   }
 
-  if (mCookieData.sameSite() == nsICookie::SAMESITE_UNSET) {
+  if (mCookieData.sameSite() == nsICookie153::SAMESITE_UNSET) {
     bool laxByDefault =
         StaticPrefs::network_cookie_sameSite_laxByDefault() &&
         !nsContentUtils::IsURIInPrefList(
@@ -206,12 +206,12 @@ void CookieValidation::ValidateInContextInternal(
       !nsContentUtils::IsURIInPrefList(
           aHostURI, "network.cookie.sameSite.laxByDefault.disabledHosts");
   uint32_t sameSite = mCookieData.sameSite();
-  if (sameSite == nsICookie::SAMESITE_UNSET) {
+  if (sameSite == nsICookie153::SAMESITE_UNSET) {
     sameSite =
-        laxByDefault ? nsICookie::SAMESITE_LAX : nsICookie::SAMESITE_NONE;
+        laxByDefault ? nsICookie153::SAMESITE_LAX : nsICookie153::SAMESITE_NONE;
   }
 
-  if (sameSite != nsICookie::SAMESITE_NONE && aIsForeignAndNotAddon) {
+  if (sameSite != nsICookie153::SAMESITE_NONE && aIsForeignAndNotAddon) {
     mResult = eRejectedForNonSameSiteness;
     return;
   }

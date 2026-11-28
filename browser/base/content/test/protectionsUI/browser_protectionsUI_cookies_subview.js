@@ -262,7 +262,7 @@ add_task(async function testCookiesSubView() {
   info("Testing cookies subview with reject tracking cookies.");
   Services.prefs.setIntPref(
     TPC_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   let testCaseIndex = 0;
   await assertSitesListed(testCaseIndex++);
@@ -285,7 +285,7 @@ add_task(async function testCookiesSubView() {
 add_task(async function testCookiesSubViewAllowed() {
   Services.prefs.setIntPref(
     TPC_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   let principal =
     Services.scriptSecurityManager.createContentPrincipalFromOrigin(
@@ -367,7 +367,7 @@ add_task(async function testCookiesSubViewAllowed() {
 add_task(async function testCookiesSubViewAllowedHeuristic() {
   Services.prefs.setIntPref(
     TPC_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   Services.prefs.setBoolPref(
     "privacy.restrict3rdpartystorage.heuristic.exclude_third_party_trackers",
@@ -488,7 +488,7 @@ add_task(async function testCookiesSubViewBlockedDoublyNested() {
 
   Services.prefs.setIntPref(
     TPC_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
 
   let promise = BrowserTestUtils.openNewForegroundTab({

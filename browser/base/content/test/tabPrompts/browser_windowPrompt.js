@@ -181,7 +181,7 @@ add_task(async function test_check_minimize_response() {
   // Use an async alert to avoid blocking.
   Services.prompt.asyncAlert(
     window.browsingContext,
-    Ci.nsIPrompt.MODAL_TYPE_INTERNAL_WINDOW,
+    Ci.nsIPrompt153.MODAL_TYPE_INTERNAL_WINDOW,
     "Some title",
     "some message"
   );

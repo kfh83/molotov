@@ -49,7 +49,7 @@ ChromeUtils.defineESModuleGetters(
 
 const gActivityDistributor = Cc[
   "@mozilla.org/network/http-activity-distributor;1"
-].getService(Ci.nsIHttpActivityDistributor);
+].getService(Ci.nsIHttpActivityDistributor153);
 
 function logPlatformEvent(eventName, channel, message = "") {
   if (!DEBUG_PLATFORM_EVENTS) {
@@ -57,7 +57,7 @@ function logPlatformEvent(eventName, channel, message = "") {
   }
   if (DEBUG_PLATFORM_EVENTS_FILTER(eventName, channel)) {
     dump(
-      `[netmonitor] ${channel.channelId} - ${eventName} ${message} - ${channel.URI.spec}\n`
+      `[netmonitor] ${channel.QueryInterface(Ci.nsIIdentChannel).channelId153} - ${eventName} ${message} - ${channel.URI.spec}\n`
     );
   }
 }
@@ -258,7 +258,7 @@ export class NetworkObserver {
 
     // Start all platform observers.
     if (Services.appinfo.processType != Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT) {
-      gActivityDistributor.addObserver(this);
+      gActivityDistributor.addObserver153(this);
       gActivityDistributor.observeProxyResponse = true;
 
       Services.obs.addObserver(
@@ -861,8 +861,8 @@ export class NetworkObserver {
     } else if (
       activityType === Ci.nsIHttpActivityObserver.ACTIVITY_TYPE_HTTP_TRANSACTION
     ) {
-      for (const name in Ci.nsIHttpActivityObserver) {
-        if (Ci.nsIHttpActivityObserver[name] === activitySubtype) {
+      for (const name in Ci.nsIHttpActivityObserver153) {
+        if (Ci.nsIHttpActivityObserver153[name] === activitySubtype) {
           return "HTTP_TRANSACTION:" + name.replace("ACTIVITY_SUBTYPE_", "");
         }
       }
@@ -1377,7 +1377,7 @@ export class NetworkObserver {
     }
 
     if (Services.appinfo.processType != Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT) {
-      gActivityDistributor.removeObserver(this);
+      gActivityDistributor.removeObserver153(this);
       Services.obs.removeObserver(
         this.#httpResponseExaminer,
         "http-on-examine-response"

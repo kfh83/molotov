@@ -15,7 +15,23 @@
 [scriptable, uuid(b4f96c89-5238-450c-8bda-e12c26f1d150)]
 interface nsIWellKnownOpportunisticUtils : nsISupports
 {
-    [must_use] void verify(in ACString aJSON,
+    void verify(in ACString aJSON,
+               in ACString  aOrigin,
+               in long      aAlternatePort);
+
+   readonly attribute bool valid;
+   readonly attribute bool mixed; /* mixed-scheme */
+   readonly attribute long lifetime;
+};
+
+/**
+ * nsIWellKnownOpportunisticUtils as later versions declare it: verify153
+ * without an alternate port, no mixed or lifetime.
+ */
+[scriptable, uuid(86ab0c6a-ad4d-47fb-8f5b-b82725c36068)]
+interface nsIWellKnownOpportunisticUtils153 : nsISupports
+{
+    [must_use, binaryname(Verify)] void verify153(in ACString aJSON,
                in ACString  aOrigin);
 
     [must_use] readonly attribute boolean valid;

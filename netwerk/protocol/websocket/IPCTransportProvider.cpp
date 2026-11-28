@@ -13,12 +13,12 @@ namespace mozilla {
 namespace net {
 
 NS_IMPL_ISUPPORTS(TransportProviderParent, nsITransportProvider,
-                  nsIHttpUpgradeListener)
+                  nsIHttpUpgradeListener, nsIHttpUpgradeListener153)
 
 NS_IMETHODIMP
 TransportProviderParent::SetListener(nsIHttpUpgradeListener* aListener) {
   MOZ_ASSERT(aListener);
-  mListener = aListener;
+  mListener = NS_HttpUpgradeListener153(aListener);
 
   MaybeNotify();
 
@@ -35,7 +35,7 @@ TransportProviderParent::GetIPCChild(
 
 NS_IMETHODIMP
 TransportProviderParent::OnTransportAvailable(
-    nsISocketTransport* aTransport, nsIAsyncInputStream* aSocketIn,
+    nsISocketTransport153* aTransport, nsIAsyncInputStream* aSocketIn,
     nsIAsyncOutputStream* aSocketOut) {
   MOZ_ASSERT(aTransport && aSocketOut && aSocketOut);
   mTransport = aTransport;

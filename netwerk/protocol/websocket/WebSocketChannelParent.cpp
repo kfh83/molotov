@@ -24,7 +24,7 @@ namespace mozilla {
 namespace net {
 
 NS_IMPL_ISUPPORTS(WebSocketChannelParent, nsIWebSocketListener,
-                  nsIInterfaceRequestor)
+                  nsIWebSocketListener153, nsIInterfaceRequestor)
 
 WebSocketChannelParent::WebSocketChannelParent(
     nsIAuthPromptProvider* aAuthProvider, nsILoadContext* aLoadContext,

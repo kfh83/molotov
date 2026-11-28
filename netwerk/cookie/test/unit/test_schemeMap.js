@@ -49,12 +49,12 @@ add_task(async _ => {
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
 
-  Services.cookies.setCookieStringFromHttp(uri, "a=b; sameSite=lax", channel);
+  Services.cookies.setCookieStringFromHttp153(uri, "a=b; sameSite=lax", channel);
 
   let cookies = Services.cookies.getCookiesFromHost("example.org", {});
   Assert.equal(cookies.length, 1, "We expect 1 cookie only");
 
-  Assert.equal(cookies[0].schemeMap, Ci.nsICookie.SCHEME_HTTP, "HTTP Scheme");
+  Assert.equal(cookies[0].schemeMap, Ci.nsICookie153.SCHEME_HTTP, "HTTP Scheme");
 
   info("Let's set a cookie from HTTPS example.org");
 
@@ -67,14 +67,14 @@ add_task(async _ => {
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
 
-  Services.cookies.setCookieStringFromHttp(uri, "a=b; sameSite=lax", channel);
+  Services.cookies.setCookieStringFromHttp153(uri, "a=b; sameSite=lax", channel);
 
   cookies = Services.cookies.getCookiesFromHost("example.org", {});
   Assert.equal(cookies.length, 1, "We expect 1 cookie only");
 
   Assert.equal(
     cookies[0].schemeMap,
-    Ci.nsICookie.SCHEME_HTTP | Ci.nsICookie.SCHEME_HTTPS,
+    Ci.nsICookie153.SCHEME_HTTP | Ci.nsICookie153.SCHEME_HTTPS,
     "HTTP + HTTPS Schemes"
   );
 
@@ -117,13 +117,13 @@ add_task(async _ => {
       contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
     });
 
-    Services.cookies.setCookieStringFromHttp(
+    Services.cookies.setCookieStringFromHttp153(
       https_uri,
       "a=b; sameSite=lax",
       same_site_channel
     );
 
-    let cookies = Services.cookies.getCookieStringFromHttp(
+    let cookies = Services.cookies.getCookieStringFromHttp153(
       https_uri,
       same_site_channel
     );
@@ -141,7 +141,7 @@ add_task(async _ => {
       contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
     });
 
-    cookies = Services.cookies.getCookieStringFromHttp(
+    cookies = Services.cookies.getCookieStringFromHttp153(
       http_uri,
       cross_site_channel
     );
@@ -186,14 +186,14 @@ add_task(async _ => {
     false,
     Date.now() + 1000 * 1000,
     {},
-    Ci.nsICookie.SAMESITE_LAX,
-    Ci.nsICookie.SCHEME_UNSET
+    Ci.nsICookie153.SAMESITE_LAX,
+    Ci.nsICookie153.SCHEME_UNSET
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
 
   let cookies = Services.cookies.getCookiesFromHost("example.org", {});
   Assert.equal(cookies.length, 1, "We expect 1 cookie only");
-  Assert.equal(cookies[0].schemeMap, Ci.nsICookie.SCHEME_UNSET, "Unset scheme");
+  Assert.equal(cookies[0].schemeMap, Ci.nsICookie153.SCHEME_UNSET, "Unset scheme");
 
   ["https", "http"].forEach(scheme => {
     let uri = NetUtil.newURI(scheme + "://example.org/");
@@ -208,7 +208,7 @@ add_task(async _ => {
       contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
     });
 
-    cookies = Services.cookies.getCookieStringFromHttp(uri, channel);
+    cookies = Services.cookies.getCookieStringFromHttp153(uri, channel);
     Assert.equal(cookies, "a=b", "Cookie for unset scheme");
   });
 

@@ -83,9 +83,9 @@ var SessionCookiesInternal = {
             cookie.originAttributes || {},
             // If sameSite is undefined, we are migrating from a pre bug 1955685 session).
             cookie.sameSite === undefined
-              ? Ci.nsICookie.SAMESITE_NONE
+              ? Ci.nsICookie153.SAMESITE_NONE
               : cookie.sameSite,
-            cookie.schemeMap || Ci.nsICookie.SCHEME_HTTPS,
+            cookie.schemeMap || Ci.nsICookie153.SCHEME_HTTPS,
             isPartitioned
           );
           if (cv.result !== Ci.nsICookieValidation.eOK) {
@@ -164,7 +164,7 @@ var SessionCookiesInternal = {
    * Adds a given cookie to the store.
    */
   _addCookie(cookie) {
-    cookie.QueryInterface(Ci.nsICookie);
+    cookie.QueryInterface(Ci.nsICookie153);
 
     // Store only session cookies, obey the privacy level.
     if (cookie.isSession && lazy.PrivacyLevel.canSave(cookie.isSecure)) {
@@ -176,7 +176,7 @@ var SessionCookiesInternal = {
    * Updates a given cookie.
    */
   _updateCookie(cookie) {
-    cookie.QueryInterface(Ci.nsICookie);
+    cookie.QueryInterface(Ci.nsICookie153);
 
     // Store only session cookies, obey the privacy level.
     if (cookie.isSession && lazy.PrivacyLevel.canSave(cookie.isSecure)) {
@@ -190,7 +190,7 @@ var SessionCookiesInternal = {
    * Removes a given cookie from the store.
    */
   _removeCookie(cookie) {
-    cookie.QueryInterface(Ci.nsICookie);
+    cookie.QueryInterface(Ci.nsICookie153);
 
     if (cookie.isSession) {
       CookieStore.delete(cookie);
@@ -202,7 +202,7 @@ var SessionCookiesInternal = {
    */
   _removeCookies(cookies) {
     for (let i = 0; i < cookies.length; i++) {
-      this._removeCookie(cookies.queryElementAt(i, Ci.nsICookie));
+      this._removeCookie(cookies.queryElementAt(i, Ci.nsICookie153));
     }
   },
 
@@ -259,8 +259,8 @@ var CookieStore = {
       jscookie.httponly = true;
     }
 
-    if (cookie.expiry < MAX_EXPIRY) {
-      jscookie.expiry = cookie.expiry;
+    if (cookie.expiry153 < MAX_EXPIRY) {
+      jscookie.expiry = cookie.expiry153;
     }
 
     if (cookie.originAttributes) {

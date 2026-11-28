@@ -12,7 +12,7 @@ add_task(async function check_proxy() {
 
   let { req, buff } = await channelOpenPromise(chan, CL_ALLOW_UNKNOWN_CL);
   equal(buff, "content");
-  equal(req.QueryInterface(Ci.nsIHttpChannelInternal).isProxyUsed, true);
+  equal(req.QueryInterface(Ci.nsIHttpChannelInternal153).isProxyUsed, true);
 });
 
 function channelOpenPromise(chan, flags) {

@@ -36,7 +36,7 @@ function responseHandler(request, buffer) {
   if (first) {
     // foo=bar should not be visible here
     Assert.equal(
-      Services.cookies.getCookieStringFromHttp(channel.URI, channel),
+      Services.cookies.getCookieStringFromHttp153(channel.URI, channel),
       ""
     );
     first = false;
@@ -48,7 +48,7 @@ function responseHandler(request, buffer) {
   } else {
     // validate that the pref is working
     Assert.equal(
-      Services.cookies.getCookieStringFromHttp(channel.URI, channel),
+      Services.cookies.getCookieStringFromHttp153(channel.URI, channel),
       "foo=bar"
     );
     httpserver.stop(do_test_finished);

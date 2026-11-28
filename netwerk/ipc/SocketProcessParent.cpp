@@ -225,7 +225,7 @@ mozilla::ipc::IPCResult SocketProcessParent::RecvObserveHttpActivity(
     const HttpActivityArgs& aArgs, const uint32_t& aActivityType,
     const uint32_t& aActivitySubtype, const PRTime& aTimestamp,
     const uint64_t& aExtraSizeData, const nsACString& aExtraStringData) {
-  nsCOMPtr<nsIHttpActivityDistributor> activityDistributor =
+  nsCOMPtr<nsIHttpActivityDistributor153> activityDistributor =
       components::HttpActivityDistributor::Service();
   MOZ_ASSERT(activityDistributor);
 

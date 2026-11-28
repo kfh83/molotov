@@ -1053,7 +1053,7 @@ add_task(async function test_shouldExclude_trr_service_channel() {
   );
 
   const trrChannel = makeChannel("https://doh.example.com/dns-query");
-  trrChannel.QueryInterface(Ci.nsIHttpChannelInternal).isTRRServiceChannel =
+  trrChannel.QueryInterface(Ci.nsIHttpChannelInternal153).isTRRServiceChannel =
     true;
   Assert.ok(
     filter.shouldExclude(trrChannel),

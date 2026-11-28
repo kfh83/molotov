@@ -3550,7 +3550,7 @@ mozilla::ipc::IPCResult ContentChild::RecvCrossProcessRedirect(
     return IPC_OK();
   }
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(newChannel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(newChannel)) {
     rv = httpChannel->SetChannelId(aArgs.channelId());
   }
   if (NS_FAILED(rv)) {

@@ -64,10 +64,11 @@ add_task(async function test_quic_token_not_reused_across_partitions() {
   // A's peerId.
   let chanA1 = makeChan("https://foo.example.com/30", "(https,a.example.com)");
   let reqA1 = await chanPromise(chanA1);
+  reqA1.QueryInterface(Ci.nsIChannel153);
   Assert.equal(reqA1.status, Cr.NS_OK, "first A connection succeeded");
   Assert.equal(reqA1.protocolVersion, "h3", "first A connection used H3");
   Assert.equal(
-    reqA1.securityInfo.resumed,
+    reqA1.securityInfo153.resumed,
     false,
     "first A connection not resumed (no prior token)"
   );
@@ -78,16 +79,17 @@ add_task(async function test_quic_token_not_reused_across_partitions() {
   // A's peerId must not be visible under B's peerId.
   let chanB = makeChan("https://foo.example.com/30", "(https,b.example.com)");
   let reqB = await chanPromise(chanB);
+  reqB.QueryInterface(Ci.nsIChannel153);
   Assert.equal(reqB.status, Cr.NS_OK, "B connection succeeded");
   Assert.equal(reqB.protocolVersion, "h3", "B connection used H3");
   Assert.equal(
-    reqB.securityInfo.resumed,
+    reqB.securityInfo153.resumed,
     false,
     "B connection not resumed (A's token must not be reused across partitions)"
   );
   Assert.notEqual(
-    reqA1.securityInfo.peerId,
-    reqB.securityInfo.peerId,
+    reqA1.securityInfo153.peerId,
+    reqB.securityInfo153.peerId,
     "A and B use distinct peerIds confirming they run on separate QUIC sessions"
   );
 
@@ -97,16 +99,17 @@ add_task(async function test_quic_token_not_reused_across_partitions() {
   // still cached under A's peerId, so this connection must be resumed.
   let chanA2 = makeChan("https://foo.example.com/30", "(https,a.example.com)");
   let reqA2 = await chanPromise(chanA2);
+  reqA2.QueryInterface(Ci.nsIChannel153);
   Assert.equal(reqA2.status, Cr.NS_OK, "second A connection succeeded");
   Assert.equal(reqA2.protocolVersion, "h3", "second A connection used H3");
   Assert.equal(
-    reqA2.securityInfo.resumed,
+    reqA2.securityInfo153.resumed,
     true,
     "second A connection resumed using A's own token"
   );
   Assert.equal(
-    reqA1.securityInfo.peerId,
-    reqA2.securityInfo.peerId,
+    reqA1.securityInfo153.peerId,
+    reqA2.securityInfo153.peerId,
     "A1 and A2 have the same peerId"
   );
 });

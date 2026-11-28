@@ -131,8 +131,8 @@ function areTrackersBlocked(isPrivateBrowsing) {
     isPrivateBrowsing ? TP_PB_PREF : TP_PREF
   );
   let blockedByTPC = [
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
   ].includes(Services.prefs.getIntPref(TPC_PREF));
   return blockedByTP || blockedByTPC;
 }
@@ -391,8 +391,8 @@ add_task(async function testThirdPartyCookies() {
   is(
     ThirdPartyCookies.enabled,
     [
-      Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-      Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+      Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+      Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
     ].includes(Services.prefs.getIntPref(TPC_PREF)),
     "TPC.enabled is based on the original pref value"
   );
@@ -401,7 +401,7 @@ add_task(async function testThirdPartyCookies() {
 
   Services.prefs.setIntPref(
     TPC_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   ok(ThirdPartyCookies.enabled, "TPC is enabled after setting the pref");
 

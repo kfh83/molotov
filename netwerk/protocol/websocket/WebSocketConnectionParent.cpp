@@ -17,7 +17,7 @@ namespace net {
 NS_IMPL_ISUPPORTS0(WebSocketConnectionParent)
 
 WebSocketConnectionParent::WebSocketConnectionParent(
-    nsIHttpUpgradeListener* aListener)
+    nsIHttpUpgradeListener153* aListener)
     : mUpgradeListener(aListener),
       mBackgroundThread(GetCurrentSerialEventTarget()) {
   LOG(("WebSocketConnectionParent ctor %p\n", this));

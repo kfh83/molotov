@@ -167,7 +167,7 @@ add_task(async function testNormalBrowsing() {
   ok(TrackingProtection.enabled, "TP is enabled after setting the pref");
   Services.prefs.setIntPref(
     NCB_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   ok(
     ThirdPartyCookies.enabled,
@@ -203,7 +203,7 @@ add_task(async function testPrivateBrowsing() {
   ok(TrackingProtection.enabled, "TP is enabled after setting the pref");
   Services.prefs.setIntPref(
     NCB_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   ok(
     ThirdPartyCookies.enabled,

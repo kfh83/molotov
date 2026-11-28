@@ -88,19 +88,19 @@ add_task(async function test_cookie_behaviors() {
       true
     );
     await runTestCookieBehavior(
-      Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+      Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
       pbId,
       true
     );
     await runTestCookieBehavior(
-      Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+      Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
       pbId,
       true
     );
   }
   Assert.equal(
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    Ci.nsICookieService.BEHAVIOR_LAST,
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    Ci.nsICookieService153.BEHAVIOR_LAST,
     "test covers all cookie behaviors"
   );
 });

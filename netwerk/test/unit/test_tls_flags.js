@@ -163,7 +163,9 @@ function storeCertOverride(port, cert) {
 function startClient(port, tlsFlags, expectSuccess) {
   let req = new XMLHttpRequest();
   req.open("GET", `https://${hostname}:${port}`);
-  let internalChannel = req.channel.QueryInterface(Ci.nsIHttpChannelInternal);
+  let internalChannel = req.channel.QueryInterface(
+    Ci.nsIHttpChannelInternal153
+  );
   internalChannel.tlsFlags = tlsFlags;
   return new Promise(resolve => {
     req.onload = () => {

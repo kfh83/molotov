@@ -148,11 +148,11 @@ add_task(async function test_privilege_api_with_reject_tracker() {
     set: [
       [
         "network.cookie.cookieBehavior",
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
       ],
       [
         "network.cookie.cookieBehavior.pbmode",
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
       ],
     ],
   });
@@ -251,11 +251,11 @@ add_task(async function test_privilege_api_with_dFPI() {
     set: [
       [
         "network.cookie.cookieBehavior",
-        Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+        Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
       ],
       [
         "network.cookie.cookieBehavior.pbmode",
-        Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+        Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
       ],
     ],
   });
@@ -370,11 +370,11 @@ add_task(async function test_prompt() {
       ["dom.storage_access.auto_grants", false],
       [
         "network.cookie.cookieBehavior",
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
       ],
       [
         "network.cookie.cookieBehavior.pbmode",
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
       ],
     ],
   });
@@ -473,11 +473,11 @@ add_task(async function test_prompt_no_user_activation() {
       ["dom.storage_access.auto_grants", true],
       [
         "network.cookie.cookieBehavior",
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
       ],
       [
         "network.cookie.cookieBehavior.pbmode",
-        Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
+        Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
       ],
     ],
   });

@@ -69,7 +69,7 @@ class NetworkModule extends WindowGlobalBiDiModule {
 
   #emitWindowGlobalNetworkResource(channel, request, response) {
     this.messageHandler.emitEvent("network._windowGlobalNetworkResource", {
-      channelId: channel.channelId,
+      channelId: channel.QueryInterface(Ci.nsIIdentChannel).channelId153,
       context: this.messageHandler.context,
       request: request.toJSON(),
       response: response.toJSON(),
@@ -78,7 +78,7 @@ class NetworkModule extends WindowGlobalBiDiModule {
 
   #onBeforeStopRequest = (event, data) => {
     this.messageHandler.emitEvent("network._beforeStopRequest", {
-      channelId: data.channel.channelId,
+      channelId: data.channel.QueryInterface(Ci.nsIIdentChannel).channelId153,
       contextId: this.messageHandler.contextId,
       decodedBodySize: data.decodedBodySize,
     });

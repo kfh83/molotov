@@ -86,7 +86,7 @@ function getCookieCount(cs) {
         " isSecure " +
         cookie.isSecure +
         " expires " +
-        cookie.expires
+        cookie.expires153
     );
     ++count;
   }
@@ -95,7 +95,7 @@ function getCookieCount(cs) {
 }
 
 addMessageListener("init", ({ domain }) => {
-  let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager);
+  let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager153);
 
   info("we are going to remove these cookies");
 
@@ -113,8 +113,8 @@ addMessageListener("init", ({ domain }) => {
     true,
     Math.pow(2, 62),
     {},
-    Ci.nsICookie.SAMESITE_UNSET,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_UNSET,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   is(
     cs.countCookiesFromHost(domain, {}),
@@ -127,7 +127,7 @@ addMessageListener("init", ({ domain }) => {
 });
 
 addMessageListener("getCookieCount", () => {
-  let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager);
+  let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager153);
   let count = getCookieCount(cs);
 
   cs.removeAll();
@@ -137,7 +137,7 @@ addMessageListener("getCookieCount", () => {
 addMessageListener("shutdown", () => {
   gObs.remove();
 
-  let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager);
+  let cs = Cc["@mozilla.org/cookiemanager;1"].getService(Ci.nsICookieManager153);
   cs.removeAll();
   sendAsyncMessage("shutdown:return");
 });

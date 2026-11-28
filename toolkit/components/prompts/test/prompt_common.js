@@ -39,15 +39,15 @@ async function runPromptCombinations(window, testFunc) {
   // Prompt service with dom window parent only supports window prompts
   util.usePromptService = true;
   util.useBrowsingContext = false;
-  util.modalType = Ci.nsIPrompt.MODAL_TYPE_WINDOW;
+  util.modalType = Ci.nsIPrompt153.MODAL_TYPE_WINDOW;
   modalType = util.modalType;
   util.useAsync = false;
   await run();
 
   let modalTypes = [
-    Ci.nsIPrompt.MODAL_TYPE_WINDOW,
-    Ci.nsIPrompt.MODAL_TYPE_TAB,
-    Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+    Ci.nsIPrompt153.MODAL_TYPE_WINDOW,
+    Ci.nsIPrompt153.MODAL_TYPE_TAB,
+    Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
   ];
 
   for (let type of modalTypes) {
@@ -122,6 +122,14 @@ class PromptTestUtil {
         args = [this.window];
       }
     } else {
+      // These take the nsIPrompt153 arguments.
+      if (
+        ["select", "promptPassword", "promptUsernameAndPassword"].includes(
+          funcName
+        )
+      ) {
+        funcName += "153";
+      }
       let bag = this.nsPrompt.QueryInterface(Ci.nsIWritablePropertyBag2);
       bag.setPropertyAsUint32("modalType", this.modalType);
     }
@@ -224,8 +232,8 @@ function checkPromptState(promptState, expectedState) {
   is(promptState.checkMsg, expectedState.checkMsg, "Checking checkbox label");
   is(promptState.checked, expectedState.checked, "Checking checkbox checked");
   if (
-    modalType === Ci.nsIPrompt.MODAL_TYPE_WINDOW ||
-    modalType === Ci.nsIPrompt.MODAL_TYPE_TAB
+    modalType === Ci.nsIPrompt153.MODAL_TYPE_WINDOW ||
+    modalType === Ci.nsIPrompt153.MODAL_TYPE_TAB
   ) {
     is(
       promptState.iconClass,

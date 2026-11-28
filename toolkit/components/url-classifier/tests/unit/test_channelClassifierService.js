@@ -34,7 +34,7 @@ function setupChannel(uri, topUri = TOP_LEVEL_DOMAIN) {
   });
 
   channel
-    .QueryInterface(Ci.nsIHttpChannelInternal)
+    .QueryInterface(Ci.nsIHttpChannelInternal153)
     .setTopWindowURIIfUnknown(Services.io.newURI(topUri));
 
   return channel;

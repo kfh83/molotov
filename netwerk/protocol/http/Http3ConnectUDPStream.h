@@ -33,10 +33,15 @@ class UDPPayload final {
 
 class Http3ConnectUDPStream final : public Http3TunnelStreamBase,
                                     public nsASocketHandler,
-                                    public nsIUDPSocket {
+                                    public nsIUDPSocket,
+                                    public nsIUDPSocket153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIUDPSOCKET
+  NS_DECL_NSIUDPSOCKET153
+  NS_IMETHOD Send(const nsACString& host, uint16_t port, const uint8_t* data,
+                  uint32_t dataLength, uint32_t* _retval) override;
+  NS_IMETHOD SendWithAddr(nsINetAddr* addr, const uint8_t* data,
+                          uint32_t dataLength, uint32_t* _retval) override;
 
   explicit Http3ConnectUDPStream(nsAHttpTransaction* aTrans,
                                  Http3SessionBase* aSession,

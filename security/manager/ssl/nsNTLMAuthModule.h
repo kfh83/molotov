@@ -8,10 +8,11 @@
 #include "nsIAuthModule.h"
 #include "nsString.h"
 
-class nsNTLMAuthModule : public nsIAuthModule {
+class nsNTLMAuthModule : public nsIAuthModule153, public nsIAuthModule {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIAUTHMODULE
+  NS_DECL_NSIAUTHMODULE153
+  NS_DECL_NSIAUTHMODULE_52_ADAPTER
 
   nsNTLMAuthModule() : mNTLMNegotiateSent(false) {}
 

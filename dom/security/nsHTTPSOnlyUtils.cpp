@@ -505,7 +505,7 @@ nsHTTPSOnlyUtils::PotentiallyDowngradeHttpsFirstRequest(
 
   // We're only downgrading if it's possible that the error was
   // caused by the upgrade.
-  nsCOMPtr<nsIHttpChannelInternal> httpChannelInternal(
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannelInternal(
       do_QueryInterface(channel));
   if (!httpChannelInternal) {
     return nullptr;
@@ -1085,7 +1085,7 @@ TestHTTPAnswerRunnable::OnStartRequest(nsIRequest* aRequest) {
         loadInfo->GetHttpsOnlyStatus() &
         nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
 
-    nsCOMPtr<nsIHttpChannelInternal> httpChannelInternal =
+    nsCOMPtr<nsIHttpChannelInternal153> httpChannelInternal =
         do_QueryInterface(httpsOnlyChannel);
     bool isAuthChannel = false;
     (void)httpChannelInternal->GetIsAuthChannel(&isAuthChannel);
@@ -1154,17 +1154,17 @@ TestHTTPAnswerRunnable::Run() {
     RefPtr<nsDNSPrefetch> resolver =
         new nsDNSPrefetch(mURI, originAttributes, origRequest153 ? origRequest153->GetTRRMode()
                        : nsIRequest153::TRR_DEFAULT_MODE);
-    nsCOMPtr<nsIHttpChannelInternal> internalChannel =
+    nsCOMPtr<nsIHttpChannelInternal153> internalChannel =
         do_QueryInterface(origChannel);
     // If the channel will be proxied and the proxy is responsible for DNS
     // resolution, skip the HTTPS RR lookup to avoid leaking the host name
-    nsIHttpChannelInternal::ProxyDNSStrategy dnsStrategy =
-        nsIHttpChannelInternal::PROXY_DNS_STRATEGY_ORIGIN;
+    nsIHttpChannelInternal153::ProxyDNSStrategy dnsStrategy =
+        nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_ORIGIN;
     if (internalChannel) {
       (void)internalChannel->GetProxyDNSStrategy(&dnsStrategy);
     }
     uint32_t caps;
-    if (dnsStrategy != nsIHttpChannelInternal::PROXY_DNS_STRATEGY_PROXY &&
+    if (dnsStrategy != nsIHttpChannelInternal153::PROXY_DNS_STRATEGY_PROXY &&
         internalChannel && NS_SUCCEEDED(internalChannel->GetCaps(&caps))) {
       (void)resolver->FetchHTTPSSVC(
           caps & NS_HTTP_REFRESH_DNS, false,

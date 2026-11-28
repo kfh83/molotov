@@ -76,7 +76,8 @@ function openChan(uri) {
           let httpChan = req.QueryInterface(Ci.nsIHttpChannel);
           let resumed = false;
           try {
-            resumed = req.securityInfo.resumed;
+            resumed = req.QueryInterface(Ci.nsIChannel153).securityInfo153
+              .resumed;
           } catch (e) {}
           resolve({
             status: httpChan.responseStatus,

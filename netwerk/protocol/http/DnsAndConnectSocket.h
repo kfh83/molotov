@@ -145,7 +145,7 @@ class DnsAndConnectSocket final : public ConnectionAttempt,
     bool mResetFamilyPreference = false;
     bool mSkipDnsResolution = false;
 
-    nsCOMPtr<nsISocketTransport> mSocketTransport;
+    nsCOMPtr<nsISocketTransport153> mSocketTransport;
     nsCOMPtr<nsIAsyncOutputStream> mStreamOut;
     nsCOMPtr<nsIAsyncInputStream> mStreamIn;
     TimeStamp mSynStarted;

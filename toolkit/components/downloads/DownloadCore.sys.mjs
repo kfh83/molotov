@@ -2621,7 +2621,7 @@ DownloadCopySaver.prototype = {
           channel.setPrivate(download.source.isPrivate);
         }
         if (
-          channel instanceof Ci.nsIHttpChannel &&
+          channel instanceof Ci.nsIHttpChannel153 &&
           download.source.referrerInfo
         ) {
           channel.referrerInfo = download.source.referrerInfo;
@@ -3115,7 +3115,7 @@ DownloadLegacySaver.prototype = {
     }
 
     // For legacy downloads, we must update the referrerInfo at this time.
-    if (aRequest instanceof Ci.nsIHttpChannel) {
+    if (aRequest instanceof Ci.nsIHttpChannel153) {
       this.download.source.referrerInfo = aRequest.referrerInfo;
     }
 

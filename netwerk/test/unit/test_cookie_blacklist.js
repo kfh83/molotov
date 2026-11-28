@@ -19,19 +19,19 @@ add_task(async () => {
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   });
 
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(
     cookieURI,
     "BadCookie1=\x01",
     channel
   );
-  Services.cookies.setCookieStringFromHttp(cookieURI, "BadCookie2=\v", channel);
-  Services.cookies.setCookieStringFromHttp(
+  Services.cookies.setCookieStringFromHttp153(cookieURI, "BadCookie2=\v", channel);
+  Services.cookies.setCookieStringFromHttp153(
     cookieURI,
     "Bad\x07Name=illegal",
     channel
   );
-  Services.cookies.setCookieStringFromHttp(cookieURI, GOOD_COOKIE, channel);
-  Services.cookies.setCookieStringFromHttp(cookieURI, SPACEY_COOKIE, channel);
+  Services.cookies.setCookieStringFromHttp153(cookieURI, GOOD_COOKIE, channel);
+  Services.cookies.setCookieStringFromHttp153(cookieURI, SPACEY_COOKIE, channel);
 
   CookieXPCShellUtils.createServer({ hosts: ["mozilla.org"] });
 

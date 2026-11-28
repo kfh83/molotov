@@ -29,9 +29,9 @@ add_task(async () => {
   let expected = "foo=bar; baz=foo";
   set
     .split("\n")
-    .forEach(s => Services.cookies.setCookieStringFromHttp(uri, s, channel));
+    .forEach(s => Services.cookies.setCookieStringFromHttp153(uri, s, channel));
 
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected);
 
   await CookieXPCShellUtils.setCookieToDocument("http://example.net/", set);

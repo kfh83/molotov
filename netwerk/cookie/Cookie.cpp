@@ -94,11 +94,11 @@ already_AddRefed<Cookie> Cookie::FromCookieStruct(
 
   // If sameSite value is not sensible reset to Default
   // cf. 5.4.7 in draft-ietf-httpbis-rfc6265bis-09
-  if (cookie->mData.sameSite() != nsICookie::SAMESITE_NONE &&
-      cookie->mData.sameSite() != nsICookie::SAMESITE_LAX &&
-      cookie->mData.sameSite() != nsICookie::SAMESITE_STRICT &&
-      cookie->mData.sameSite() != nsICookie::SAMESITE_UNSET) {
-    cookie->mData.sameSite() = nsICookie::SAMESITE_UNSET;
+  if (cookie->mData.sameSite() != nsICookie153::SAMESITE_NONE &&
+      cookie->mData.sameSite() != nsICookie153::SAMESITE_LAX &&
+      cookie->mData.sameSite() != nsICookie153::SAMESITE_STRICT &&
+      cookie->mData.sameSite() != nsICookie153::SAMESITE_UNSET) {
+    cookie->mData.sameSite() = nsICookie153::SAMESITE_UNSET;
   }
 
   // Enforce session cookie if the partition is session-only.
@@ -215,6 +215,10 @@ NS_IMETHODIMP Cookie::GetPath(nsACString& aPath) {
   return NS_OK;
 }
 NS_IMETHODIMP Cookie::GetExpiry(int64_t* aExpiry) {
+  *aExpiry = ExpiryInMSec() / PR_MSEC_PER_SEC;
+  return NS_OK;
+}
+NS_IMETHODIMP Cookie::GetExpiry153(int64_t* aExpiry) {
   *aExpiry = ExpiryInMSec();
   return NS_OK;
 }
@@ -254,8 +258,8 @@ NS_IMETHODIMP Cookie::GetSameSite(int32_t* aSameSite) {
   *aSameSite = SameSite();
   return NS_OK;
 }
-NS_IMETHODIMP Cookie::GetSchemeMap(nsICookie::schemeType* aSchemeMap) {
-  *aSchemeMap = static_cast<nsICookie::schemeType>(SchemeMap());
+NS_IMETHODIMP Cookie::GetSchemeMap(nsICookie153::schemeType* aSchemeMap) {
+  *aSchemeMap = static_cast<nsICookie153::schemeType>(SchemeMap());
   return NS_OK;
 }
 
@@ -274,9 +278,20 @@ const OriginAttributes& Cookie::OriginAttributesNative() {
 const Cookie& Cookie::AsCookie() { return *this; }
 
 // compatibility method, for use with the legacy nsICookie interface.
-// here, expires == 0 denotes a session cookie.
+// here, expires == 0 denotes a session cookie; 52 counts seconds.
 NS_IMETHODIMP
 Cookie::GetExpires(uint64_t* aExpires) {
+  if (IsSession()) {
+    *aExpires = 0;
+  } else {
+    int64_t expiry = ExpiryInMSec() / PR_MSEC_PER_SEC;
+    *aExpires = expiry > 0 ? expiry : 1;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Cookie::GetExpires153(uint64_t* aExpires) {
   if (IsSession()) {
     *aExpires = 0;
   } else {
@@ -285,11 +300,24 @@ Cookie::GetExpires(uint64_t* aExpires) {
   return NS_OK;
 }
 
+// 52 deprecated status and policy: always unknown.
+NS_IMETHODIMP
+Cookie::GetStatus(nsCookieStatus* aStatus) {
+  *aStatus = nsICookie::STATUS_UNKNOWN;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Cookie::GetPolicy(nsCookiePolicy* aPolicy) {
+  *aPolicy = nsICookie::POLICY_UNKNOWN;
+  return NS_OK;
+}
+
 already_AddRefed<Cookie> Cookie::Clone() const {
   return Create(mData, OriginAttributesRef());
 }
 
-NS_IMPL_ISUPPORTS(Cookie, nsICookie)
+NS_IMPL_ISUPPORTS(Cookie, nsICookie2, nsICookie, nsICookie153)
 
 }  // namespace net
 }  // namespace mozilla

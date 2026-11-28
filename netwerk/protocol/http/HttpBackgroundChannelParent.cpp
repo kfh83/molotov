@@ -146,7 +146,7 @@ bool HttpBackgroundChannelParent::OnStartRequest(
     nsHttpResponseHead&& aResponseHead, const bool& aUseResponseHead,
     const nsHttpHeaderArray& aRequestHeaders,
     const HttpChannelOnStartRequestArgs& aArgs,
-    const nsCOMPtr<nsICacheEntry>& aAltDataSource,
+    const nsCOMPtr<nsICacheEntry153>& aAltDataSource,
     TimeStamp aOnStartRequestStart) {
   LOG(("HttpBackgroundChannelParent::OnStartRequest [this=%p]\n", this));
   AssertIsInMainProcess();
@@ -161,7 +161,7 @@ bool HttpBackgroundChannelParent::OnStartRequest(
         NewRunnableMethod<nsHttpResponseHead&&, const bool,
                           const nsHttpHeaderArray,
                           const HttpChannelOnStartRequestArgs,
-                          const nsCOMPtr<nsICacheEntry>, TimeStamp>(
+                          const nsCOMPtr<nsICacheEntry153>, TimeStamp>(
             "net::HttpBackgroundChannelParent::OnStartRequest", this,
             &HttpBackgroundChannelParent::OnStartRequest,
             std::move(aResponseHead), aUseResponseHead, aRequestHeaders, aArgs,

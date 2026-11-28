@@ -99,7 +99,7 @@ void nsHttpConnectionInfo::Init(const nsACString& host, int32_t port,
   mOriginAttributes = originAttributes;
   mTlsFlags = 0x0;
   mIsTrrServiceChannel = false;
-  mTRRMode = nsIRequest::TRR_DEFAULT_MODE;
+  mTRRMode = nsIRequest153::TRR_DEFAULT_MODE;
   mIPv4Disabled = false;
   mIPv6Disabled = false;
   mHasIPHintAddress = false;
@@ -247,7 +247,7 @@ void nsHttpConnectionInfo::BuildHashKey() {
     }
   }
 
-  if (GetTRRMode() != nsIRequest::TRR_DEFAULT_MODE) {
+  if (GetTRRMode() != nsIRequest153::TRR_DEFAULT_MODE) {
     // When connecting with another TRR mode, we enforce a separate connection
     // hashkey so that we also can trigger a fresh DNS resolver that then
     // doesn't use TRR as the previous connection might have.
@@ -532,7 +532,7 @@ nsHttpConnectionInfo::DeserializeHttpConnectionInfoCloneArgs(
   cinfo->SetFallbackConnection(aInfoArgs.fallbackConnection());
   cinfo->SetTlsFlags(aInfoArgs.tlsFlags());
   cinfo->SetIsTrrServiceChannel(aInfoArgs.isTrrServiceChannel());
-  cinfo->SetTRRMode(static_cast<nsIRequest::TRRMode>(aInfoArgs.trrMode()));
+  cinfo->SetTRRMode(static_cast<nsIRequest153::TRRMode>(aInfoArgs.trrMode()));
   cinfo->SetIPv4Disabled(aInfoArgs.isIPv4Disabled());
   cinfo->SetIPv6Disabled(aInfoArgs.isIPv6Disabled());
   cinfo->SetHasIPHintAddress(aInfoArgs.hasIPHintAddress());
@@ -604,7 +604,7 @@ nsresult nsHttpConnectionInfo::CreateWildCard(nsHttpConnectionInfo** outParam) {
   return NS_OK;
 }
 
-void nsHttpConnectionInfo::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+void nsHttpConnectionInfo::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   if (mTRRMode != aTRRMode) {
     mTRRMode = aTRRMode;
     RebuildHashKey();

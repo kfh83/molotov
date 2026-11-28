@@ -16,8 +16,8 @@ namespace net {
 
 StaticRefPtr<nsHttpBasicAuth> nsHttpBasicAuth::gSingleton;
 
-already_AddRefed<nsIHttpAuthenticator> nsHttpBasicAuth::GetOrCreate() {
-  nsCOMPtr<nsIHttpAuthenticator> authenticator;
+already_AddRefed<nsIHttpAuthenticator153> nsHttpBasicAuth::GetOrCreate() {
+  nsCOMPtr<nsIHttpAuthenticator153> authenticator;
   if (gSingleton) {
     authenticator = gSingleton;
   } else {
@@ -33,7 +33,8 @@ already_AddRefed<nsIHttpAuthenticator> nsHttpBasicAuth::GetOrCreate() {
 // nsHttpBasicAuth::nsISupports
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsHttpBasicAuth, nsIHttpAuthenticator)
+NS_IMPL_ISUPPORTS(nsHttpBasicAuth, nsIHttpAuthenticator153,
+                  nsIHttpAuthenticator)
 
 //-----------------------------------------------------------------------------
 // nsHttpBasicAuth::nsIHttpAuthenticator
@@ -53,7 +54,7 @@ nsHttpBasicAuth::ChallengeReceived(nsIHttpAuthenticableChannel* authChannel,
 NS_IMETHODIMP
 nsHttpBasicAuth::GenerateCredentialsAsync(
     nsIHttpAuthenticableChannel* authChannel,
-    nsIHttpAuthenticatorCallback* aCallback, const nsACString& aChallenge,
+    nsIHttpAuthenticatorCallback153* aCallback, const nsACString& aChallenge,
     bool isProxyAuth, const nsAString& domain, const nsAString& username,
     const nsAString& password, nsISupports* sessionState,
     nsISupports* continuationState, nsICancelable** aCancellable) {
@@ -92,7 +93,9 @@ nsHttpBasicAuth::GenerateCredentials(
 
 NS_IMETHODIMP
 nsHttpBasicAuth::GetAuthFlags(uint32_t* flags) {
-  *flags = REQUEST_BASED | REUSABLE_CREDENTIALS | REUSABLE_CHALLENGE;
+  *flags = nsIHttpAuthenticator153::REQUEST_BASED |
+           nsIHttpAuthenticator153::REUSABLE_CREDENTIALS |
+           nsIHttpAuthenticator153::REUSABLE_CHALLENGE;
   return NS_OK;
 }
 

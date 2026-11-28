@@ -26,10 +26,11 @@ NS_IMPL_ADDREF_INHERITED(Http2StreamTunnel, Http2StreamBase)
 NS_IMPL_RELEASE_INHERITED(Http2StreamTunnel, Http2StreamBase)
 
 NS_INTERFACE_MAP_BEGIN(Http2StreamTunnel)
-  NS_INTERFACE_MAP_ENTRY(nsITransport)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(Http2StreamTunnel)
-  NS_INTERFACE_MAP_ENTRY(nsITransport)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsITransport, nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsITransport153)
   NS_INTERFACE_MAP_ENTRY(nsISocketTransport)
+  NS_INTERFACE_MAP_ENTRY(nsISocketTransport153)
 NS_INTERFACE_MAP_END
 
 Http2StreamTunnel::Http2StreamTunnel(Http2Session* session, int32_t priority,
@@ -153,7 +154,7 @@ Http2StreamTunnel::ResolvedByTRR(bool* aResolvedByTRR) {
 }
 
 NS_IMETHODIMP Http2StreamTunnel::GetEffectiveTRRMode(
-    nsIRequest::TRRMode* aEffectiveTRRMode) {
+    nsIRequest153::TRRMode* aEffectiveTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -193,8 +194,8 @@ FWD_TS_T_PTR(GetSelfAddr, mozilla::net::NetAddr);
 FWD_TS_T_ADDREF(GetScriptablePeerAddr, nsINetAddr);
 FWD_TS_T_ADDREF(GetScriptableSelfAddr, nsINetAddr);
 FWD_TS_T_ADDREF(GetTlsSocketControl, nsITLSSocketControl);
-FWD_TS_T_PTR(GetConnectionFlags, uint32_t);
-FWD_TS_T(SetConnectionFlags, uint32_t);
+FWD_TS_T_PTR(GetConnectionFlags153, uint32_t);
+FWD_TS_T(SetConnectionFlags153, uint32_t);
 FWD_TS_T(SetIsTRRConnection, bool);
 FWD_TS_T_PTR(GetIsTRRConnection, bool);
 FWD_TS_T_PTR(GetTlsFlags, uint32_t);

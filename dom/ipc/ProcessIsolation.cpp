@@ -466,7 +466,7 @@ static bool ShouldCrossOriginIsolate(nsIChannel* aChannel,
       nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE;
   if (aParentWindow) {
     coop = aParentWindow->BrowsingContext()->Top()->GetOpenerPolicy();
-  } else if (nsCOMPtr<nsIHttpChannelInternal> httpChannel =
+  } else if (nsCOMPtr<nsIHttpChannelInternal153> httpChannel =
                  do_QueryInterface(aChannel)) {
     MOZ_ALWAYS_SUCCEEDS(httpChannel->GetCrossOriginOpenerPolicy(&coop));
   }

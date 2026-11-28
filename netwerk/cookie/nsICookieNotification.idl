@@ -5,7 +5,7 @@
 
 #include "nsISupports.idl"
 
-interface nsICookie;
+interface nsICookie153;
 interface nsIArray;
 webidl BrowsingContext;
 
@@ -43,7 +43,7 @@ interface nsICookieNotification : nsISupports {
     /**
      * The cookie the notification is for, may be null depending on the action.
      */
-    [infallible] readonly attribute nsICookie cookie;
+    [infallible] readonly attribute nsICookie153 cookie;
 
     /**
      * Base domain of the cookie. May be empty if cookie is null.

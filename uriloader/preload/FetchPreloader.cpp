@@ -86,7 +86,7 @@ nsresult FetchPreloader::OpenChannel(const PreloadHashKey& aKey, nsIURI* aURI,
   NotifyOpen(aKey, channel, aDocument, true);
 
   if (aEarlyHintPreloaderId) {
-    nsCOMPtr<nsIHttpChannelInternal> channelInternal =
+    nsCOMPtr<nsIHttpChannelInternal153> channelInternal =
         do_QueryInterface(channel);
     NS_ENSURE_TRUE(channelInternal != nullptr, NS_ERROR_FAILURE);
 
@@ -119,7 +119,7 @@ nsresult FetchPreloader::CreateChannel(
 
   AdjustPriority(channel, aSupportsPriorityValue);
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(channel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(channel)) {
     nsCOMPtr<nsIReferrerInfo> referrerInfo = new dom::ReferrerInfo(
         aDocument->GetDocumentURIAsReferrer(), aReferrerPolicy);
     rv = httpChannel->SetReferrerInfoWithoutClone(referrerInfo);

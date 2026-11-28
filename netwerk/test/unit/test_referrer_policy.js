@@ -39,6 +39,7 @@ function test_policy(test) {
 
   var referrer = NetUtil.newURI(test.referrer);
   chan.QueryInterface(Ci.nsIHttpChannel);
+  chan.QueryInterface(Ci.nsIHttpChannel153);
   chan.referrerInfo = new ReferrerInfo(test.policy, true, referrer);
 
   if (test.expectedReferrerSpec === undefined) {

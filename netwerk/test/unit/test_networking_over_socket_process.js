@@ -115,7 +115,7 @@ async function doTestSimpleRequest(fromSocketProcess) {
   // Test if this request is done by h2.
   Assert.equal(req.getResponseHeader("x-connection-http2"), "yes");
 
-  let internal = chan.QueryInterface(Ci.nsIHttpChannelInternal);
+  let internal = chan.QueryInterface(Ci.nsIHttpChannelInternal153);
   Assert.equal(internal.isLoadedBySocketProcess, fromSocketProcess);
 }
 

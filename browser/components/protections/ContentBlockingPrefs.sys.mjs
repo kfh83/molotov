@@ -201,11 +201,11 @@ export let ContentBlockingPrefs = {
         break;
       case "cookieBehavior4":
         this.CATEGORY_PREFS[type]["network.cookie.cookieBehavior"] =
-          Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER;
+          Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER;
         break;
       case "cookieBehavior5":
         this.CATEGORY_PREFS[type]["network.cookie.cookieBehavior"] =
-          Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN;
+          Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN;
         break;
       case "cookieBehaviorPBM0":
         this.CATEGORY_PREFS[type]["network.cookie.cookieBehavior.pbmode"] =
@@ -225,11 +225,11 @@ export let ContentBlockingPrefs = {
         break;
       case "cookieBehaviorPBM4":
         this.CATEGORY_PREFS[type]["network.cookie.cookieBehavior.pbmode"] =
-          Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER;
+          Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER;
         break;
       case "cookieBehaviorPBM5":
         this.CATEGORY_PREFS[type]["network.cookie.cookieBehavior.pbmode"] =
-          Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN;
+          Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN;
         break;
       case "3pcd":
         this.CATEGORY_PREFS[type][

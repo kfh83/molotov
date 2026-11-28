@@ -76,8 +76,8 @@ async function testInstallWithCookie({
       true,
       Date.now() + 1000 * 60,
       {},
-      Ci.nsICookie.SAMESITE_UNSET,
-      Ci.nsICookie.SCHEME_HTTPS
+      Ci.nsICookie153.SAMESITE_UNSET,
+      Ci.nsICookie153.SCHEME_HTTPS
     );
     Assert.equal(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");
   }
@@ -135,7 +135,7 @@ async function testInstallWithCookie({
   });
 
   if (addCookie) {
-    Services.cookies.remove(
+    Services.cookies.remove153(
       "example.com",
       "xpinstall",
       "/browser/" + RELATIVE_DIR,

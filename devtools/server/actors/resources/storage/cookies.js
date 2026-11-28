@@ -225,7 +225,7 @@ class CookiesStorageActor extends BaseStorageActor {
       path: cookie.path || "",
 
       // because expires is in mseconds
-      expires: cookie.expires || 0,
+      expires: cookie.expires153 || 0,
 
       // because creationTime is in micro seconds
       creationTime: cookie.creationTime / 1000,
@@ -448,10 +448,10 @@ class CookiesStorageActor extends BaseStorageActor {
       false, // isSession,
       expiry, // expires,
       principal.originAttributes, // originAttributes
-      Ci.nsICookie.SAMESITE_LAX, // sameSite
+      Ci.nsICookie153.SAMESITE_LAX, // sameSite
       principal.scheme === "https" // schemeMap
-        ? Ci.nsICookie.SCHEME_HTTPS
-        : Ci.nsICookie.SCHEME_HTTP
+        ? Ci.nsICookie153.SCHEME_HTTPS
+        : Ci.nsICookie153.SCHEME_HTTP
     );
 
     if (cv.result != Ci.nsICookieValidation.eOK) {
@@ -520,7 +520,7 @@ class CookiesStorageActor extends BaseStorageActor {
           isSecure: nsiCookie.isSecure,
           isHttpOnly: nsiCookie.isHttpOnly,
           isSession: nsiCookie.isSession,
-          expires: nsiCookie.expires,
+          expires: nsiCookie.expires153,
           originAttributes: nsiCookie.originAttributes,
           sameSite: nsiCookie.sameSite,
           schemeMap: nsiCookie.schemeMap,
@@ -565,7 +565,7 @@ class CookiesStorageActor extends BaseStorageActor {
       case "name":
       case "path":
         // Remove the edited cookie.
-        Services.cookies.remove(
+        Services.cookies.remove153(
           origHost,
           origName,
           origPath,
@@ -649,7 +649,7 @@ class CookiesStorageActor extends BaseStorageActor {
         // for session cookie removal
         (!opts.session || (!cookie.expires && !cookie.maxAge))
       ) {
-        Services.cookies.remove(
+        Services.cookies.remove153(
           cookie.host,
           cookie.name,
           cookie.path,
@@ -687,11 +687,11 @@ class CookiesStorageActor extends BaseStorageActor {
         notification.batchDeletedCookies.QueryInterface(Ci.nsIArray);
       cookie = [];
       for (let i = 0; i < cookiesNoInterface.length; i++) {
-        cookie.push(cookiesNoInterface.queryElementAt(i, Ci.nsICookie));
+        cookie.push(cookiesNoInterface.queryElementAt(i, Ci.nsICookie153));
       }
     } else if (notification.cookie) {
       // Otherwise, get the single cookie affected by the operation.
-      cookie = notification.cookie.QueryInterface(Ci.nsICookie);
+      cookie = notification.cookie.QueryInterface(Ci.nsICookie153);
     }
 
     this.onCookieChanged(cookie, notification.action);

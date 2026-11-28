@@ -59,13 +59,14 @@ namespace mozilla {
         false);
     NS_ENSURE_SUCCESS(rv, rv);
 
+    nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(aHttpChannel);
     if (aReferrerInfo) {
-      rv = aHttpChannel->SetReferrerInfoWithoutClone(aReferrerInfo);
+      rv = httpChannel->SetReferrerInfoWithoutClone(aReferrerInfo);
       MOZ_ASSERT(NS_SUCCEEDED(rv));
     } else {
       MOZ_ASSERT(aFontFaceSrc);
 
-      rv = aHttpChannel->SetReferrerInfo(aFontFaceSrc->mReferrerInfo);
+      rv = httpChannel->SetReferrerInfo(aFontFaceSrc->mReferrerInfo);
       (void)NS_WARN_IF(NS_FAILED(rv));
 
       // For WOFF and WOFF2, we should tell servers/proxies/etc NOT to try
@@ -131,7 +132,9 @@ nsresult FontLoaderUtils::BuildChannel(
   if (httpChannel && !aFontFaceSrc) {
     referrerInfo = MakeAndAddRef<dom::ReferrerInfo>(
         aDocument->GetDocumentURIAsReferrer(), aReferrerPolicy);
-    rv = httpChannel->SetReferrerInfoWithoutClone(referrerInfo);
+    nsCOMPtr<nsIHttpChannel153> httpChannel153 =
+        do_QueryInterface(httpChannel);
+    rv = httpChannel153->SetReferrerInfoWithoutClone(referrerInfo);
     MOZ_ASSERT(NS_SUCCEEDED(rv));
   }
 

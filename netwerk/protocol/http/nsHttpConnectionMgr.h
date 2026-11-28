@@ -23,7 +23,7 @@
 #include "nsIObserver.h"
 #include "nsITimer.h"
 
-class nsIHttpUpgradeListener;
+class nsIHttpUpgradeListener153;
 
 namespace mozilla::net {
 class EventTokenBucket;

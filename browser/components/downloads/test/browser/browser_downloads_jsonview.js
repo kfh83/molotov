@@ -22,8 +22,8 @@ add_task(async function test_save_jsonview() {
     false,
     Date.now() + 24000 * 60 * 60,
     {},
-    Ci.nsICookie.SAMESITE_LAX,
-    Ci.nsICookie.SCHEME_HTTPS
+    Ci.nsICookie153.SAMESITE_LAX,
+    Ci.nsICookie153.SCHEME_HTTPS
   );
   Assert.equal(cv.result, Ci.nsICookieValidation.eOK);
 

@@ -7,7 +7,7 @@
 #define nsDigestAuth_h_
 
 #include "nsICryptoHash.h"
-#include "nsIHttpAuthenticator.h"
+#include "mozilla/net/HttpAuthenticator52.h"
 #include "nsStringFwd.h"
 #include "nsCOMPtr.h"
 #include "mozilla/StaticPtr.h"
@@ -35,14 +35,16 @@ namespace net {
 // nsHttpDigestAuth
 //-----------------------------------------------------------------------------
 
-class nsHttpDigestAuth final : public nsIHttpAuthenticator {
+class nsHttpDigestAuth final : public nsIHttpAuthenticator153,
+                               public nsIHttpAuthenticator {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIHTTPAUTHENTICATOR
+  NS_DECL_NSIHTTPAUTHENTICATOR153
+  NS_DECL_NSIHTTPAUTHENTICATOR_52_ADAPTER
 
   nsHttpDigestAuth() = default;
 
-  static already_AddRefed<nsIHttpAuthenticator> GetOrCreate();
+  static already_AddRefed<nsIHttpAuthenticator153> GetOrCreate();
 
   [[nodiscard]] static nsresult ParseChallenge(
       const nsACString& aChallenge, nsACString& realm, nsACString& domain,

@@ -4,8 +4,36 @@
 
 #include "nsISupports.idl"
 
-[uuid(d989cb03-e446-4086-b9e6-46842cb97bd5)]
+[scriptable, uuid(d989cb03-e446-4086-b9e6-46842cb97bd5)]
 interface nsIHttpAuthenticatorCallback : nsISupports
+{
+  /**
+   * Authentication data for a header is available.
+   *
+   * @param aCreds
+   *        Credentials which were obtained asynchonously.
+   * @param aFlags
+   *        Flags set by asynchronous call.
+   * @param aResult
+   *        Result status of credentials generation
+   * @param aSessionState
+   *        Modified session state to be passed to caller
+   * @param aContinuationState
+   *        Modified continuation state to be passed to caller
+   */
+  void onCredsGenerated(in string aCreds,
+                        in unsigned long aFlags,
+                        in nsresult aResult,
+                        in nsISupports aSessionsState,
+                        in nsISupports aContinuationState);
+
+};
+
+/**
+ * nsIHttpAuthenticatorCallback as later versions declare it, taking ACString.
+ */
+[uuid(09375edf-fba0-43b1-a81d-f8ef223247c2)]
+interface nsIHttpAuthenticatorCallback153 : nsISupports
 {
   /**
    * Authentication data for a header is available.

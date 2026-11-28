@@ -612,7 +612,7 @@ void HappyEyeballsConnectionAttempt::MaybeSendTransportStatus(
 }
 
 nsresult HappyEyeballsConnectionAttempt::CheckLNA(
-    nsISocketTransport* aTransport) {
+    nsISocketTransport153* aTransport) {
   if (!aTransport) {
     return NS_OK;
   }
@@ -924,7 +924,7 @@ nsresult HappyEyeballsConnectionAttempt::EstablishTCPConnection(
         self->MaybeSendTransportStatus(status, trans, progress);
       });
   establisher->SetLnaCheckCallback(
-      [self = RefPtr{this}](nsISocketTransport* aTransport) -> nsresult {
+      [self = RefPtr{this}](nsISocketTransport153* aTransport) -> nsresult {
         return self->CheckLNA(aTransport);
       });
 
@@ -1824,7 +1824,7 @@ nsresult HappyEyeballsConnectionAttempt::OnHTTPSRecord(nsIDNSRecord* aRecord,
   if (httpsIsTRR) {
     mDnsMetadata.mIsTRR = true;
     mDnsMetadata.mEffectiveTRRMode =
-        static_cast<nsIRequest::TRRMode>(StaticPrefs::network_trr_mode());
+        static_cast<nsIRequest153::TRRMode>(StaticPrefs::network_trr_mode());
     mDnsMetadata.mTrrSkipReason = nsITRRSkipReason::TRR_OK;
     if (mTransaction && !mTRRInfoForwarded) {
       mTransaction->SetTRRInfo(mDnsMetadata.mEffectiveTRRMode,

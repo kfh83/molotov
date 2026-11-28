@@ -118,7 +118,7 @@ add_task(async function testOpenPreferencesFromTrackersSubview() {
 add_task(async function testOpenPreferencesFromCookiesSubview() {
   Services.prefs.setIntPref(
     TPC_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
 
   let promise = BrowserTestUtils.openNewForegroundTab({

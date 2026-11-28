@@ -2301,7 +2301,7 @@ DocumentLoadListener::RedirectToRealChannel(
         CreateAndReject(ipc::ResponseRejectReason::SendError, __func__);
   }
   nsCOMPtr<nsIChannel> chan = mChannel;
-  if (nsCOMPtr<nsIViewSourceChannel> vsc = do_QueryInterface(chan)) {
+  if (nsCOMPtr<nsIViewSourceChannel153> vsc = do_QueryInterface(chan)) {
     chan = vsc->GetInnerChannel();
   }
   mRedirectChannelId = nsContentUtils::GenerateLoadIdentifier();

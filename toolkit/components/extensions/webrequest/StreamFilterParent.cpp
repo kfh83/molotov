@@ -133,7 +133,7 @@ auto StreamFilterParent::Create(dom::ContentParent* aContentParent,
   }
 
   // Disable alt-data for extension stream listeners.
-  nsCOMPtr<nsIHttpChannelInternal> internal(do_QueryObject(channel));
+  nsCOMPtr<nsIHttpChannelInternal153> internal(do_QueryObject(channel));
   internal->DisableAltDataCache();
 
   return chan->AttachStreamFilter();
@@ -189,7 +189,7 @@ void StreamFilterParent::Init(nsIChannel* aChannel) {
   nsCOMPtr<nsITraceableChannel153> traceable = do_QueryInterface(aChannel);
   if (MOZ_UNLIKELY(!traceable)) {
     // nsViewSourceChannel is not nsITraceableChannel, but wraps one. Unwrap it.
-    nsCOMPtr<nsIViewSourceChannel> vsc = do_QueryInterface(aChannel);
+    nsCOMPtr<nsIViewSourceChannel153> vsc = do_QueryInterface(aChannel);
     if (vsc) {
       traceable = do_QueryObject(vsc->GetInnerChannel());
       // OnStartRequest etc. is passed the unwrapped channel, so update mChannel

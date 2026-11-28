@@ -1172,7 +1172,7 @@ async function runTests(util) {
   action = {
     buttonClick: "ok",
   };
-  if (util.modalType === Ci.nsIPrompt.MODAL_TYPE_WINDOW && !isE10S) {
+  if (util.modalType === Ci.nsIPrompt153.MODAL_TYPE_WINDOW && !isE10S) {
     promptDone = handlePrompt(state, action);
 
     promptArgs = ["TestTitle", "This is the alert text."];
@@ -1212,7 +1212,7 @@ async function runTests(util) {
   action = {
     buttonClick: "pollOK",
   };
-  if (util.modalType === Ci.nsIPrompt.MODAL_TYPE_WINDOW) {
+  if (util.modalType === Ci.nsIPrompt153.MODAL_TYPE_WINDOW) {
     promptDone = handlePrompt(state, action);
 
     flags =
@@ -1255,7 +1255,7 @@ async function runTests(util) {
   };
 
   let msg =
-    util.modalType == Ci.nsIPrompt.MODAL_TYPE_TAB
+    util.modalType == Ci.nsIPrompt153.MODAL_TYPE_TAB
       ? "This site is asking you to sign in."
       : "http://example.com is requesting your username and password.";
   // =====
@@ -1296,7 +1296,7 @@ async function runTests(util) {
   // =====
   // (promptAuth is only accessible from the prompt service)
   msg =
-    util.modalType == Ci.nsIPrompt.MODAL_TYPE_TAB
+    util.modalType == Ci.nsIPrompt153.MODAL_TYPE_TAB
       ? "This site is asking you to sign in."
       : "http://example.com is requesting your username and password. The site " +
         "says: \u201cabcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi " +
@@ -1342,7 +1342,7 @@ async function runTests(util) {
   }
 
   msg =
-    util.modalType == Ci.nsIPrompt.MODAL_TYPE_TAB
+    util.modalType == Ci.nsIPrompt153.MODAL_TYPE_TAB
       ? ("This site is asking you to sign in. Warning: Your login information " +
         "will be shared with example.com, not the website you are currently visiting.")
       : ("http://example.com is requesting your username and password. " +

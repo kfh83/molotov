@@ -43,7 +43,7 @@ add_task(async function aboutDialog_foregroundCheck_apply_blocked() {
   let aboutDialog;
   let handlePromise = (async () => {
     let dialog = await PromptTestUtils.waitForPrompt(window, {
-      modalType: Ci.nsIPrompt.MODAL_TYPE_CONTENT,
+      modalType: Ci.nsIPrompt153.MODAL_TYPE_CONTENT,
       promptType: "confirmEx",
     });
     Assert.equal(

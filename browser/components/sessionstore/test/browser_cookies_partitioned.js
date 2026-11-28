@@ -37,8 +37,8 @@ add_task(async function runTest() {
     true,
     MAX_EXPIRY,
     { partitionKey: "(https,example.com)" },
-    Ci.nsICookie.SAMESITE_NONE,
-    Ci.nsICookie.SCHEME_HTTPS,
+    Ci.nsICookie153.SAMESITE_NONE,
+    Ci.nsICookie153.SCHEME_HTTPS,
     true
   );
   is(cv.result, Ci.nsICookieValidation.eOK, "Valid cookie");

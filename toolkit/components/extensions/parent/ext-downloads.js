@@ -750,7 +750,7 @@ this.downloads = class extends ExtensionAPIPersistent {
 
           // Handle method, headers and body options.
           function adjustChannel(channel) {
-            if (channel instanceof Ci.nsIHttpChannel) {
+            if (channel instanceof Ci.nsIHttpChannel153) {
               const method = options.method || "GET";
               channel.requestMethod = method;
 

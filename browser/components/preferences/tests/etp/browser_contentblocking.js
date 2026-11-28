@@ -88,8 +88,8 @@ add_task(async function testContentBlockingMainCategory() {
     [TP_PREF, false],
     [TP_PBM_PREF, true],
     [STP_PREF, false],
-    [NCB_PREF, Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER],
-    [NCBP_PREF, Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN],
+    [NCB_PREF, Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER],
+    [NCBP_PREF, Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN],
     [ISOLATE_UI_PREF, true],
     [FPI_PREF, false],
     [FPP_PREF, false],
@@ -206,13 +206,13 @@ add_task(async function testContentBlockingMainCategory() {
   ok(cookieMenuTrackers.selected, "The trackers item should be selected");
   is(
     Services.prefs.getIntPref(NCB_PREF),
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-    `${NCB_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER}`
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+    `${NCB_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER}`
   );
   is(
     Services.prefs.getIntPref(NCBP_PREF),
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    `${NCBP_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    `${NCBP_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
   );
   // Select block trackers and isolate
   cookieMenuTrackersPlusIsolate.click();
@@ -222,13 +222,13 @@ add_task(async function testContentBlockingMainCategory() {
   );
   is(
     Services.prefs.getIntPref(NCB_PREF),
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    `${NCB_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    `${NCB_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
   );
   is(
     Services.prefs.getIntPref(NCBP_PREF),
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    `${NCBP_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    `${NCBP_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
   );
   // Select block unvisited
   cookieMenuUnvisited.click();
@@ -240,8 +240,8 @@ add_task(async function testContentBlockingMainCategory() {
   );
   is(
     Services.prefs.getIntPref(NCBP_PREF),
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    `${NCBP_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    `${NCBP_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
   );
   // Select block all third party
   cookieMenuAllThirdParties.click();
@@ -256,8 +256,8 @@ add_task(async function testContentBlockingMainCategory() {
   );
   is(
     Services.prefs.getIntPref(NCBP_PREF),
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    `${NCBP_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    `${NCBP_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
   );
   // Select block all third party
   cookieMenuAll.click();
@@ -269,8 +269,8 @@ add_task(async function testContentBlockingMainCategory() {
   );
   is(
     Services.prefs.getIntPref(NCBP_PREF),
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    `${NCBP_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    `${NCBP_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
   );
 
   gBrowser.removeCurrentTab();
@@ -292,7 +292,7 @@ add_task(async function testContentBlockingMainCategory() {
   // Ensure the isolate option only shows in the dropdown if FPI is disabled.
   SpecialPowers.setIntPref(
     NCB_PREF,
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN
   );
   SpecialPowers.setBoolPref(FPI_PREF, true);
 
@@ -363,11 +363,11 @@ add_task(async function testContentBlockingStandardCategory() {
   Services.prefs.setBoolPref(TP_PBM_PREF, false);
   Services.prefs.setIntPref(
     NCB_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   Services.prefs.setIntPref(
     NCBP_PREF,
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER
   );
   Services.prefs.setBoolPref(STP_PREF, !Services.prefs.getBoolPref(STP_PREF));
   Services.prefs.setBoolPref(FP_PREF, !Services.prefs.getBoolPref(FP_PREF));
@@ -780,15 +780,15 @@ add_task(async function testContentBlockingStrictCategory() {
       case "cookieBehavior4":
         is(
           Services.prefs.getIntPref(NCB_PREF),
-          Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-          `${NCB_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER}`
+          Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+          `${NCB_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER}`
         );
         break;
       case "cookieBehavior5":
         is(
           Services.prefs.getIntPref(NCB_PREF),
-          Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-          `${NCB_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+          Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+          `${NCB_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
         );
         break;
       case "cookieBehaviorPBM0":
@@ -822,15 +822,15 @@ add_task(async function testContentBlockingStrictCategory() {
       case "cookieBehaviorPBM4":
         is(
           Services.prefs.getIntPref(NCBP_PREF),
-          Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-          `${NCBP_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER}`
+          Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+          `${NCBP_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER}`
         );
         break;
       case "cookieBehaviorPBM5":
         is(
           Services.prefs.getIntPref(NCBP_PREF),
-          Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-          `${NCBP_PREF} has been set to ${Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN}`
+          Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+          `${NCBP_PREF} has been set to ${Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN}`
         );
         break;
       case "3pcd":
@@ -972,8 +972,8 @@ add_task(async function testContentBlockingCustomCategory() {
     case Ci.nsICookieService.BEHAVIOR_ACCEPT:
       nonDefaultNCB = Ci.nsICookieService.BEHAVIOR_REJECT;
       break;
-    case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
-    case Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN:
+    case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
+    case Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN:
       nonDefaultNCB = Ci.nsICookieService.BEHAVIOR_ACCEPT;
       break;
     default:
@@ -1005,8 +1005,8 @@ add_task(async function testContentBlockingCustomCategory() {
     case Ci.nsICookieService.BEHAVIOR_ACCEPT:
       nonDefaultNCBP = Ci.nsICookieService.BEHAVIOR_REJECT;
       break;
-    case Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER:
-    case Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN:
+    case Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER:
+    case Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN:
       nonDefaultNCBP = Ci.nsICookieService.BEHAVIOR_ACCEPT;
       break;
     default:

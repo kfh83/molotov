@@ -89,16 +89,16 @@ add_task(async function runTests() {
   // BEHAVIOR_REJECT_TRACKER and the private cookieBehavior is
   // BEHAVIOR_PARTITION_FOREIGN
   await testCookieBlockingInfoStandard(
-    Ci.nsICookieService.BEHAVIOR_REJECT_TRACKER,
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+    Ci.nsICookieService153.BEHAVIOR_REJECT_TRACKER,
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
     true
   );
 
   // Test if the cookie blocking info is hidden in standard mode if both
   // cookieBehaviors are the same.
   await testCookieBlockingInfoStandard(
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
-    Ci.nsICookieService.BEHAVIOR_PARTITION_FOREIGN,
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
+    Ci.nsICookieService153.BEHAVIOR_PARTITION_FOREIGN,
     false
   );
 

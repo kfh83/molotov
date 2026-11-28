@@ -114,7 +114,7 @@ add_task(async function test_tabs_create_request_domainType() {
           "resource://testing-common/TestUtils.sys.mjs"
         );
         TestUtils.topicObserved("http-on-stop-request", s => {
-          const chan = s.QueryInterface(Ci.nsIHttpChannel);
+          const chan = s.QueryInterface(Ci.nsIHttpChannel153);
           return chan.URI.spec === url;
         }).then(([chan]) => {
             if (!chan.QueryInterface(Ci.nsIChannel153).canceled) {

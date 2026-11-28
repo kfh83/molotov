@@ -6302,7 +6302,7 @@ nsIPrincipal* nsGlobalWindowInner::GetTopLevelAntiTrackingPrincipal() {
 
   bool stopAtOurLevel =
       mDoc && mDoc->CookieJarSettings()->GetCookieBehavior() ==
-                  nsICookieService::BEHAVIOR_REJECT_TRACKER;
+                  nsICookieService153::BEHAVIOR_REJECT_TRACKER;
 
   if (stopAtOurLevel && topLevelOuterWindow == outerWindow) {
     return nullptr;

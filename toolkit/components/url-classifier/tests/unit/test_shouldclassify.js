@@ -116,7 +116,7 @@ function setupChannel(params) {
   channel.requestMethod = "GET";
   channel.loadFlags |= params.loadFlags;
   channel
-    .QueryInterface(Ci.nsIHttpChannelInternal)
+    .QueryInterface(Ci.nsIHttpChannelInternal153)
     .setTopWindowURIIfUnknown(defaultTopWindowURI);
   channel.QueryInterface(Ci.nsIHttpChannelInternal).beConservative =
     params.beConservative;

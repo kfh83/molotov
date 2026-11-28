@@ -62,7 +62,6 @@ function openWebSocketChannelPromise(chan, url, msg) {
     chan.asyncOpen(
       uri,
       url,
-      {},
       0,
       new WebSocketListener(finish, chan, msg),
       null

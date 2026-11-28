@@ -74,7 +74,8 @@ nsresult ScriptResponseHeaderProcessor::EnsureExpectedModuleType(
 
 nsresult ScriptResponseHeaderProcessor::ProcessCrossOriginEmbedderPolicyHeader(
     nsIRequest* aRequest) {
-  nsCOMPtr<nsIHttpChannelInternal> httpChannel = do_QueryInterface(aRequest);
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannel =
+      do_QueryInterface(aRequest);
 
   MOZ_ASSERT(mWorkerRef);
   // NOTE: the spec doesn't say what to do with non-HTTP workers.

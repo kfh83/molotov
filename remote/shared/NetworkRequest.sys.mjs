@@ -254,7 +254,9 @@ export class NetworkRequest {
    *     The URL to redirect to.
    */
   redirectTo(url) {
-    this.#channel.transparentRedirectTo(Services.io.newURI(url));
+    this.#channel
+      .QueryInterface(Ci.nsIHttpChannelInternal153)
+      .transparentRedirectTo(Services.io.newURI(url));
   }
 
   /**
@@ -266,7 +268,8 @@ export class NetworkRequest {
   setRequestBody(body) {
     // Update the requestObserversCalled flag to allow modifying the request,
     // and reset once done.
-    this.#channel.requestObserversCalled = false;
+    this.#channel.QueryInterface(Ci.nsIHttpChannel153).requestObserversCalled =
+      false;
 
     try {
       this.#channel.QueryInterface(Ci.nsIUploadChannel2);
@@ -283,7 +286,9 @@ export class NetworkRequest {
       );
     } finally {
       // Make sure to reset the flag once the modification was attempted.
-      this.#channel.requestObserversCalled = true;
+      this.#channel.QueryInterface(
+        Ci.nsIHttpChannel153
+      ).requestObserversCalled = true;
       this.#updatePostData();
     }
   }
@@ -314,13 +319,16 @@ export class NetworkRequest {
   setRequestMethod(method) {
     // Update the requestObserversCalled flag to allow modifying the request,
     // and reset once done.
-    this.#channel.requestObserversCalled = false;
+    this.#channel.QueryInterface(Ci.nsIHttpChannel153).requestObserversCalled =
+      false;
 
     try {
       this.#channel.requestMethod = method;
     } finally {
       // Make sure to reset the flag once the modification was attempted.
-      this.#channel.requestObserversCalled = true;
+      this.#channel.QueryInterface(
+        Ci.nsIHttpChannel153
+      ).requestObserversCalled = true;
     }
   }
 
@@ -333,7 +341,7 @@ export class NetworkRequest {
    */
   setResponseOverride(replacedHttpResponse) {
     this.wrappedChannel.channel
-      .QueryInterface(Ci.nsIHttpChannelInternal)
+      .QueryInterface(Ci.nsIHttpChannelInternal153)
       .setResponseOverride(replacedHttpResponse);
 
     const rawHeaders = [];
@@ -508,7 +516,7 @@ export class NetworkRequest {
   }
 
   #getNavigationId() {
-    if (!this.#channel.isDocument) {
+    if (!this.#channel.QueryInterface(Ci.nsIChannel153).isDocument) {
       return null;
     }
 
@@ -533,7 +541,7 @@ export class NetworkRequest {
   }
 
   #isTopLevelDocumentLoad() {
-    if (!this.#channel.isDocument) {
+    if (!this.#channel.QueryInterface(Ci.nsIChannel153).isDocument) {
       return false;
     }
 

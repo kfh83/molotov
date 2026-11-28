@@ -7,10 +7,10 @@
 var { ExtensionError } = ExtensionUtils;
 
 const SAME_SITE_STATUSES = new Map([
-  [Ci.nsICookie.SAMESITE_NONE, "no_restriction"],
-  [Ci.nsICookie.SAMESITE_LAX, "lax"],
-  [Ci.nsICookie.SAMESITE_STRICT, "strict"],
-  [Ci.nsICookie.SAMESITE_UNSET, "unspecified"],
+  [Ci.nsICookie153.SAMESITE_NONE, "no_restriction"],
+  [Ci.nsICookie153.SAMESITE_LAX, "lax"],
+  [Ci.nsICookie153.SAMESITE_STRICT, "strict"],
+  [Ci.nsICookie153.SAMESITE_UNSET, "unspecified"],
 ]);
 
 const isIPv4 = host => {
@@ -140,7 +140,7 @@ const convertCookie = ({ cookie, isPrivate }) => {
   };
 
   if (!cookie.isSession) {
-    result.expirationDate = cookie.expiry / 1000;
+    result.expirationDate = cookie.expiry153 / 1000;
   }
 
   if (cookie.originAttributes.userContextId) {
@@ -547,7 +547,7 @@ this.cookies = class extends ExtensionAPIPersistent {
     onChanged({ fire }) {
       let observer = (subject, topic) => {
         let notify = (removed, cookie, cause) => {
-          cookie.QueryInterface(Ci.nsICookie);
+          cookie.QueryInterface(Ci.nsICookie153);
 
           if (this.extension.allowedOrigins.matchesCookie(cookie)) {
             fire.async({
@@ -588,8 +588,8 @@ this.cookies = class extends ExtensionAPIPersistent {
               Ci.nsIArray
             );
             for (let i = 0; i < cookieArray.length; i++) {
-              let cookie = cookieArray.queryElementAt(i, Ci.nsICookie);
-              if (!cookie.isSession && cookie.expiry <= Date.now()) {
+              let cookie = cookieArray.queryElementAt(i, Ci.nsICookie153);
+              if (!cookie.isSession && cookie.expiry153 <= Date.now()) {
                 notify(true, cookie, "expired");
               } else {
                 notify(true, cookie, "evicted");
@@ -698,7 +698,7 @@ this.cookies = class extends ExtensionAPIPersistent {
             });
           }
 
-          let sameSite = Ci.nsICookie.SAMESITE_UNSET;
+          let sameSite = Ci.nsICookie153.SAMESITE_UNSET;
           for (const [k, v] of SAME_SITE_STATUSES) {
             // details.sameSite is always set and one of the values,
             // enforced by "sameSite" in schemas/cookies.json
@@ -708,13 +708,13 @@ this.cookies = class extends ExtensionAPIPersistent {
             }
           }
 
-          let schemeType = Ci.nsICookie.SCHEME_UNSET;
+          let schemeType = Ci.nsICookie153.SCHEME_UNSET;
           if (uri.scheme === "https") {
-            schemeType = Ci.nsICookie.SCHEME_HTTPS;
+            schemeType = Ci.nsICookie153.SCHEME_HTTPS;
           } else if (uri.scheme === "http") {
-            schemeType = Ci.nsICookie.SCHEME_HTTP;
+            schemeType = Ci.nsICookie153.SCHEME_HTTP;
           } else if (uri.scheme === "file") {
-            schemeType = Ci.nsICookie.SCHEME_FILE;
+            schemeType = Ci.nsICookie153.SCHEME_FILE;
           }
 
           let isPartitioned = originAttributes.partitionKey?.length > 0;
@@ -757,7 +757,7 @@ this.cookies = class extends ExtensionAPIPersistent {
 
           let allowed = ["url", "name"];
           for (let { cookie, storeId } of query(details, allowed, context)) {
-            Services.cookies.remove(
+            Services.cookies.remove153(
               cookie.host,
               cookie.name,
               cookie.path,

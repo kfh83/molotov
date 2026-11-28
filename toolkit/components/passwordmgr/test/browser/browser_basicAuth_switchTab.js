@@ -13,7 +13,7 @@ add_task(async function test_auth_switchtab() {
   isnot(tab, gBrowser.selectedTab, "New tab shouldn't be selected");
 
   let authPromptShown = PromptTestUtils.waitForPrompt(tab.linkedBrowser, {
-    modalType: Ci.nsIPrompt.MODAL_TYPE_TAB,
+    modalType: Ci.nsIPrompt153.MODAL_TYPE_TAB,
     promptType: "promptUserAndPass",
   });
 

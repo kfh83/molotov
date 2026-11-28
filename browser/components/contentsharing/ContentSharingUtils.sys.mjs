@@ -635,7 +635,7 @@ class ContentSharingUtilsClass {
       cookie =>
         cookie.host == hostname &&
         cookie.name == "auth" &&
-        cookie.expiry > Date.now()
+        cookie.expiry153 > Date.now()
     );
     return authCookie?.value;
   }

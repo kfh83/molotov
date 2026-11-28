@@ -9,9 +9,17 @@ export function WellKnownOpportunisticUtils() {
 }
 
 WellKnownOpportunisticUtils.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIWellKnownOpportunisticUtils"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIWellKnownOpportunisticUtils",
+    "nsIWellKnownOpportunisticUtils153",
+  ]),
 
+  // nsIWellKnownOpportunisticUtils (52): the alternate port is not checked.
   verify(aJSON, aOrigin) {
+    this.verify153(aJSON, aOrigin);
+  },
+
+  verify153(aJSON, aOrigin) {
     try {
       let arr = JSON.parse(aJSON.toLowerCase());
       if (!arr.includes(aOrigin.toLowerCase())) {

@@ -60,7 +60,7 @@ interface nsICookieBannerRule : nsISupports {
                    in boolean     aIsHttpOnly,
                    in boolean     aIsSession,
                    in int32_t     aSameSite,
-                   in nsICookie_schemeType aSchemeMap);
+                   in nsICookie153_schemeType aSchemeMap);
 
     // The clicking rule that associates with this rule. The banner auto
     // clicking will use this rule to detect and click the banner.

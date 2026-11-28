@@ -10,7 +10,7 @@
 #include "nsHttp.h"
 #include "nsString.h"
 
-class nsISocketTransport;
+class nsISocketTransport153;
 
 namespace mozilla {
 namespace net {
@@ -33,7 +33,7 @@ class ASpdySession : public nsAHttpTransaction {
   virtual enum SpdyVersion SpdyVersion() = 0;
 
   static ASpdySession* NewSpdySession(net::SpdyVersion version,
-                                      nsISocketTransport*, bool);
+                                      nsISocketTransport153*, bool);
 
   virtual bool TestJoinConnection(const nsACString& hostname, int32_t port) = 0;
   virtual bool JoinConnection(const nsACString& hostname, int32_t port) = 0;

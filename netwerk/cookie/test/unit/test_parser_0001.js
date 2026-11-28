@@ -24,9 +24,9 @@ function run_test() {
   });
 
   let set = "foo=bar";
-  Services.cookies.setCookieStringFromHttp(uri, set, channel);
+  Services.cookies.setCookieStringFromHttp153(uri, set, channel);
 
   let expected = "foo=bar";
-  let actual = Services.cookies.getCookieStringFromHttp(uri, channel);
+  let actual = Services.cookies.getCookieStringFromHttp153(uri, channel);
   Assert.equal(actual, expected);
 }

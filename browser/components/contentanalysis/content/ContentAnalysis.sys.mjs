@@ -453,7 +453,7 @@ export const ContentAnalysis = {
     if (this._SHOW_DIALOGS) {
       Services.prompt.asyncAlert(
         aBrowsingContext,
-        Ci.nsIPrompt.MODAL_TYPE_WINDOW,
+        Ci.nsIPrompt153.MODAL_TYPE_WINDOW,
         this.l10n.formatValueSync("contentanalysis-alert-title"),
         aMessage
       );

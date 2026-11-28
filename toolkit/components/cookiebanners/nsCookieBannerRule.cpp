@@ -31,7 +31,7 @@ nsCookieBannerRule::AddCookie(bool aIsOptOut, const nsACString& aName,
                               const nsACString& aUnsetValue, bool aIsSecure,
                               bool aIsHttpOnly, bool aIsSession,
                               int32_t aSameSite,
-                              nsICookie::schemeType aSchemeMap) {
+                              nsICookie153::schemeType aSchemeMap) {
   LogRule(gCookieRuleLog, "AddCookie:", this, LogLevel::Debug);
   MOZ_LOG(
       gCookieRuleLog, LogLevel::Debug,

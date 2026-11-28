@@ -28,16 +28,19 @@ class WebSocketChannelChild final : public BaseWebSocketChannel,
 
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  // nsIWebSocketChannel methods BaseWebSocketChannel didn't implement for us
+  // nsIWebSocketChannel153 methods BaseWebSocketChannel didn't implement for us
   //
+  using BaseWebSocketChannel::AsyncOpen;
+  using BaseWebSocketChannel::GetSecurityInfo;
   NS_IMETHOD AsyncOpen(nsIURI* aURI, const nsACString& aOrigin,
                        JS::Handle<JS::Value> aOriginAttributes,
-                       uint64_t aInnerWindowID, nsIWebSocketListener* aListener,
+                       uint64_t aInnerWindowID,
+                       nsIWebSocketListener153* aListener,
                        nsISupports* aContext, JSContext* aCx) override;
   NS_IMETHOD AsyncOpenNative(nsIURI* aURI, const nsACString& aOrigin,
                              const OriginAttributes& aOriginAttributes,
                              uint64_t aInnerWindowID,
-                             nsIWebSocketListener* aListener,
+                             nsIWebSocketListener153* aListener,
                              nsISupports* aContext) override;
   NS_IMETHOD Close(uint16_t code, const nsACString& reason) override;
   NS_IMETHOD SendMsg(const nsACString& aMsg) override;

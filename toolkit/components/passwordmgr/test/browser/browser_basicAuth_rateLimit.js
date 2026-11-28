@@ -8,7 +8,7 @@
 function promiseAuthWindowShown() {
   return PromptTestUtils.handleNextPrompt(
     window,
-    { modalType: Ci.nsIPrompt.MODAL_TYPE_TAB, promptType: "promptUserAndPass" },
+    { modalType: Ci.nsIPrompt153.MODAL_TYPE_TAB, promptType: "promptUserAndPass" },
     { buttonNumClick: 1 }
   );
 }

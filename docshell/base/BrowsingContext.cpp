@@ -3677,7 +3677,7 @@ void BrowsingContext::DidSet(FieldIndex<IDX_UserAgentOverride>) {
     }
 
     if (nsCOMPtr<Document> doc = aContext->GetExtantDocument()) {
-      if (nsCOMPtr<nsIHttpChannel> httpChannel =
+      if (nsCOMPtr<nsIHttpChannel153> httpChannel =
               do_QueryInterface(doc->GetChannel())) {
         (void)httpChannel->SetIsUserAgentHeaderOutdated(true);
       }

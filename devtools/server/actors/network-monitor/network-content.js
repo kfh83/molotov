@@ -109,7 +109,7 @@ class NetworkContentActor extends Actor {
             // The referer header and referrerInfo object should always match. So
             // if we want to set the header from privileged context, we should set
             // referrerInfo. The referrer header will get set internally.
-            channel.setNewReferrerInfo(
+            channel.QueryInterface(Ci.nsIHttpChannel153).setNewReferrerInfo(
               value,
               Ci.nsIReferrerInfo.UNSAFE_URL,
               true
@@ -133,7 +133,9 @@ class NetworkContentActor extends Actor {
       // so that there is a higher possibilty that the request get into the
       // redux store beforehand (but this does not gurantee that).
       lazy.NetUtil.asyncFetch(channel, () =>
-        resolve({ channelId: channel.channelId })
+        resolve({
+          channelId: channel.QueryInterface(Ci.nsIIdentChannel).channelId153,
+        })
       );
     });
   }

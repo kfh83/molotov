@@ -4236,7 +4236,9 @@ bool PeerConnectionImpl::ShouldForceProxy() const {
   // Ok, we're supposed to be proxy_only, but only if a proxy is configured.
   // Let's just see if the document was loaded via a proxy.
 
-  nsCOMPtr<nsIHttpChannelInternal> httpChannelInternal = GetChannel();
+  nsCOMPtr<nsIHttpChannelInternal> channel = GetChannel();
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannelInternal =
+      do_QueryInterface(channel);
   if (!httpChannelInternal) {
     return false;
   }

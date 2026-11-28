@@ -187,7 +187,8 @@ class FaviconLoad {
       } else {
         referrerInfo.initWithElement(iconInfo.node);
       }
-      this.channel.referrerInfo = referrerInfo;
+      this.channel.QueryInterface(Ci.nsIHttpChannel153).referrerInfo =
+        referrerInfo;
     }
     this.channel.loadFlags |=
       Ci.nsIRequest.LOAD_BACKGROUND |

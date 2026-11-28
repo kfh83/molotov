@@ -27,6 +27,7 @@ class WebrtcTCPSocketCallback;
 class WebrtcTCPData;
 
 class WebrtcTCPSocket : public nsIHttpUpgradeListener,
+                        public nsIHttpUpgradeListener153,
                         public nsIStreamListener153,
                         public nsIStreamListener,
                         public nsIInputStreamCallback,
@@ -36,6 +37,7 @@ class WebrtcTCPSocket : public nsIHttpUpgradeListener,
                         public nsIProtocolProxyCallback {
  public:
   NS_DECL_NSIHTTPUPGRADELISTENER
+  NS_DECL_NSIHTTPUPGRADELISTENER153
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIOUTPUTSTREAMCALLBACK
