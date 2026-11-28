@@ -12,6 +12,7 @@
 #include "nsILoadGroup.h"
 #include "nsINode.h"
 #include "nsIInterfaceRequestor.h"
+#include "nsIProtocolProxyCallback.h"
 #include "nsProxyRelease.h"
 #include "nsStandardURL.h"
 #include "LoadInfo.h"
@@ -291,13 +292,17 @@ namespace {
 
 // The 153 view of a listener that only implements nsIWebSocketListener; 52
 // listeners have no onError, connection errors reach them through onStop.
-class WebSocketListener153Wrapper final : public nsIWebSocketListener153 {
+// WebSocketChannel QIs its listener to nsIProtocolProxyCallback to report the
+// proxy it chose, so the wrapper answers that only when the listener does.
+class WebSocketListener153Wrapper final : public nsIWebSocketListener153,
+                                          public nsIProtocolProxyCallback {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_FORWARD_NSIWEBSOCKETLISTENER(mListener->)
+  NS_FORWARD_NSIPROTOCOLPROXYCALLBACK(mProxyCallback->)
 
   explicit WebSocketListener153Wrapper(nsIWebSocketListener* aListener)
-      : mListener(aListener) {}
+      : mListener(aListener), mProxyCallback(do_QueryInterface(aListener)) {}
 
   NS_IMETHOD OnError() override { return NS_OK; }
 
@@ -305,12 +310,22 @@ class WebSocketListener153Wrapper final : public nsIWebSocketListener153 {
   ~WebSocketListener153Wrapper() {
     NS_ReleaseOnMainThread("WebSocketListener153Wrapper::mListener",
                            mListener.forget());
+    NS_ReleaseOnMainThread("WebSocketListener153Wrapper::mProxyCallback",
+                           mProxyCallback.forget());
   }
 
   nsCOMPtr<nsIWebSocketListener> mListener;
+  nsCOMPtr<nsIProtocolProxyCallback> mProxyCallback;
 };
 
-NS_IMPL_ISUPPORTS(WebSocketListener153Wrapper, nsIWebSocketListener153)
+NS_IMPL_ADDREF(WebSocketListener153Wrapper)
+NS_IMPL_RELEASE(WebSocketListener153Wrapper)
+
+NS_INTERFACE_MAP_BEGIN(WebSocketListener153Wrapper)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebSocketListener153)
+  NS_INTERFACE_MAP_ENTRY(nsIWebSocketListener153)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIProtocolProxyCallback, mProxyCallback)
+NS_INTERFACE_MAP_END
 
 }  // namespace
 
