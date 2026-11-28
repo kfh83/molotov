@@ -56,8 +56,8 @@ function isRoughly(actual, expected, message) {
 }
 
 function testHtmlSerializer_1 () {
-  const de = SpecialPowers.Ci.nsIDocumentEncoder;
-  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html");
+  const de = SpecialPowers.Ci.nsIDocumentEncoder153;
+  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
 
   var doc = $("testframe").contentDocument;
   var out, expected;
@@ -67,20 +67,20 @@ function testHtmlSerializer_1 () {
   // can pass on all platform
 
   //------------ no flags
-  encoder.init(doc, "text/html", de.OutputLFLineBreak);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak);
   encoder.setCharset("UTF-8");
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_ipv6_out.html");
   isRoughly(out, expected, "test no flags");
   //------------ OutputAbsoluteLinks
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputAbsoluteLinks);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputAbsoluteLinks);
   encoder.setCharset("UTF-8");
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_ipv6_out.html");
   isRoughly(out, expected, "test OutputAbsoluteLinks");
   //------------ serializing a selection
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputAbsoluteLinks);
-  encoder.setNode(doc.links[0]);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputAbsoluteLinks);
+  encoder.setNode153(doc.links[0]);
   out = encoder.encodeToString();
   expected = "<a href=\"http://[2001:4860:a003::68]/\">Test</a>";
   isRoughly(out, expected, "test selection");

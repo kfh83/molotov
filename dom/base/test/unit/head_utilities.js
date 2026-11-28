@@ -33,7 +33,7 @@ var { NetUtil } = ChromeUtils.importESModule(
   "resource://gre/modules/NetUtil.sys.mjs"
 );
 
-const nsIDocumentEncoder = Ci.nsIDocumentEncoder;
+const nsIDocumentEncoder = Ci.nsIDocumentEncoder153;
 const replacementChar =
   Ci.nsIConverterInputStream.DEFAULT_REPLACEMENT_CHARACTER;
 

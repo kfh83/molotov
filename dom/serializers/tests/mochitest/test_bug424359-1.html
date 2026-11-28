@@ -58,8 +58,8 @@ function isRoughly(actual, expected, message) {
 }
 
 function testHtmlSerializer_1 () {
-  const de = SpecialPowers.Ci.nsIDocumentEncoder;
-  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html");
+  const de = SpecialPowers.Ci.nsIDocumentEncoder153;
+  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
 
   var doc = $("testframe").contentDocument;
   var out, expected;
@@ -69,7 +69,7 @@ function testHtmlSerializer_1 () {
   // can pass on all platform
 
   //------------ no flags
-  encoder.init(doc, "text/html", de.OutputLFLineBreak);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak);
   encoder.setCharset("UTF-8");
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_noflag.html");
@@ -78,43 +78,43 @@ function testHtmlSerializer_1 () {
   //------------- unsupported flags
   // since the following flags are not supported, we should
   // have a result like the one without flag
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputPreformatted);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputPreformatted);
   out = encoder.encodeToString();
   isRoughly(out, expected, "test OutputPreformatted");
 
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputFormatFlowed);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputFormatFlowed);
   out = encoder.encodeToString();
   isRoughly(out, expected, "test OutputFormatFlowed");
 
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputNoScriptContent);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputNoScriptContent);
   out = encoder.encodeToString();
   isRoughly(out, expected, "test OutputNoScriptContent");
 
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputNoFramesContent);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputNoFramesContent);
   out = encoder.encodeToString();
   isRoughly(out, expected, "test OutputNoFramesContent");
 
 
   //------------ OutputWrap
-  encoder.init(doc, "text/html", de.OutputLFLineBreak |de.OutputWrap);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak |de.OutputWrap);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_wrap.html");
   isRoughly(out, expected, "test OutputWrap");
 
   //------------ OutputFormatted
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputFormatted);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputFormatted);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_format.html");
   isRoughly(out, expected, "test OutputFormatted");
 
   //------------ OutputRaw
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputRaw);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputRaw);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_raw.html");
   isRoughly(out, expected, "test OutputRaw");
 
   //------------ OutputBodyOnly
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputBodyOnly);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputBodyOnly);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_bodyonly.html");
   isRoughly(out, expected, "test OutputBodyOnly");
@@ -122,31 +122,31 @@ function testHtmlSerializer_1 () {
 
 
   //------------ OutputAbsoluteLinks
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputAbsoluteLinks);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputAbsoluteLinks);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_links.html").trim('\n');
   isRoughly(out, expected, "test OutputAbsoluteLinks");
 
   //------------ OutputLFLineBreak
-  encoder.init(doc, "text/html",de.OutputLFLineBreak);
+  encoder.init153(doc, "text/html",de.OutputLFLineBreak);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_linebreak.html");
   isRoughly(out, expected, "test OutputLFLineBreak");
 
   //------------ OutputCRLineBreak
-  encoder.init(doc, "text/html",de.OutputCRLineBreak);
+  encoder.init153(doc, "text/html",de.OutputCRLineBreak);
   out = encoder.encodeToString();
   expected = expected.replace(/\n/mg, "\r");
   isRoughly(out, expected, "test OutputCRLineBreak");
 
   //------------ OutputLFLineBreak + OutputCRLineBreak
-  encoder.init(doc, "text/html",de.OutputLFLineBreak | de.OutputCRLineBreak);
+  encoder.init153(doc, "text/html",de.OutputLFLineBreak | de.OutputCRLineBreak);
   out = encoder.encodeToString();
   expected = expected.replace(/\r/mg, "\r\n");
   isRoughly(out, expected, "test OutputLFLineBreak + OutputCRLineBreak");
 
   //------------ OutputNoFormattingInPre
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputNoFormattingInPre);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputNoFormattingInPre);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_noformatpre.html");
   isRoughly(out, expected, "test OutputNoFormattingInPre");
@@ -161,7 +161,7 @@ function testHtmlSerializer_1 () {
 
   is(doc.getElementsByTagName('body').length, 2); // to be sure we have two body elements
 
-  encoder.init(doc, "text/html", de.OutputLFLineBreak);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak);
   encoder.setCharset("UTF-8");
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_nested_body.html");
@@ -171,13 +171,13 @@ function testHtmlSerializer_1 () {
   body.parentNode.insertBefore(body2, body);
 
   is(doc.getElementsByTagName('body').length, 2); // to be sure we have two body elements
-  encoder.init(doc, "text/html", de.OutputLFLineBreak);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak);
   encoder.setCharset("UTF-8");
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_sibling_body.html");
   isRoughly(out, expected, "test with two body elements");
 
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputBodyOnly);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputBodyOnly);
   encoder.setCharset("UTF-8");
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_sibling_body_only_body.html");
@@ -187,7 +187,7 @@ function testHtmlSerializer_1 () {
   doc.documentElement.removeChild(body);
   doc.documentElement.removeChild(body2);
 
-  encoder.init(doc, "text/html", de.OutputLFLineBreak);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak);
   encoder.setCharset("UTF-8");
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_1_no_body.html");

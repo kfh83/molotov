@@ -17,7 +17,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=270145
 <script class="testbody" type="text/javascript">
 //<![CDATA[
 function testHtmlCopyEncoder () {
-  var encoder = SpecialPowers.Cu.createHTMLCopyEncoder();
+  var encoder = SpecialPowers.Cu.createHTMLCopyEncoder().QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
   var out, expected;
   
   var node = document.getElementById('draggable');
@@ -30,8 +30,8 @@ function testHtmlCopyEncoder () {
   range.setStart(node, 0);
   range.setEnd(node, "a text to copy".length);
   select.addRange(range);
-  encoder.init(document, "text/html", 0);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", 0);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = "a text to copy";
   is(out, expected, "test xhtml copy");

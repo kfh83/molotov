@@ -57,8 +57,8 @@ function isRoughly(actual, expected, message) {
 }
 
 function testHtmlSerializer_1 () {
-  const de = SpecialPowers.Ci.nsIDocumentEncoder;
-  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html");
+  const de = SpecialPowers.Ci.nsIDocumentEncoder153;
+  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
 
   var doc = $("testframe").contentDocument;
   var out, expected;
@@ -68,7 +68,7 @@ function testHtmlSerializer_1 () {
   // can pass on all platform
 
   //------------ OutputEncodeBasicEntities
-  encoder.init(doc, "text/html", de.OutputLFLineBreak | de.OutputEncodeBasicEntities);
+  encoder.init153(doc, "text/html", de.OutputLFLineBreak | de.OutputEncodeBasicEntities);
   out = encoder.encodeToString();
   expected = loadFileContent("file_htmlserializer_2_basic.html");
   isRoughly(out, expected, "test OutputEncodeBasicEntities");
@@ -80,21 +80,21 @@ function testHtmlSerializer_1 () {
   var select = window.getSelection();
   select.selectAllChildren(node);
 
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = 'This is a <em>draggable</em> bit of text.';
   is(out, expected, "test selection");
 
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(null);
-  encoder.setContainerNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(null);
+  encoder.setContainerNode153(node);
   out = encoder.encodeToString();
   expected = 'This is a <em>draggable</em> bit of text.';
   is(out, expected, "test container node");
 
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = "<div id=\"draggable\" ondragstart=\"doDragStartSelection(event)\">This is a <em>draggable</em> bit of text.</div>";
   is(out, expected, "test node");
@@ -104,21 +104,21 @@ function testHtmlSerializer_1 () {
   select = window.getSelection();
   select.selectAllChildren(node);
 
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = '\n   <li>Lorem ipsum dolor</li>\n  <li>sit amet, <strong>consectetuer</strong> </li>\n  <li>adipiscing elit</li>\n  <li>Nam eu sapien. Sed viverra lacus. Donec quis ipsum. Nunc cursus aliquet lectus. Nunc vitae eros. Class</li>\n  <li>aptent taciti</li>\n';
   is(out, expected, "test list selection");
 
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(null);
-  encoder.setContainerNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(null);
+  encoder.setContainerNode153(node);
   out = encoder.encodeToString();
   expected = '\n   <li>Lorem ipsum dolor</li>\n  <li>sit amet, <strong>consectetuer</strong> </li>\n  <li>adipiscing elit</li>\n  <li>Nam eu sapien. Sed viverra lacus. Donec quis ipsum. Nunc cursus aliquet lectus. Nunc vitae eros. Class</li>\n  <li>aptent taciti</li>\n';
   is(out, expected, "test list container node");
 
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = "<ol id=\"aList\">\n   <li>Lorem ipsum dolor</li>\n  <li>sit amet, <strong>consectetuer</strong> </li>\n  <li>adipiscing elit</li>\n  <li>Nam eu sapien. Sed viverra lacus. Donec quis ipsum. Nunc cursus aliquet lectus. Nunc vitae eros. Class</li>\n  <li>aptent taciti</li>\n</ol>";
   is(out, expected, "test list node");
@@ -131,8 +131,8 @@ function testHtmlSerializer_1 () {
   range.setEnd(node.parentNode, 2);
   select.removeAllRanges();
   select.addRange(range);
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = '<ol id="aList"><li>Lorem ipsum dolor</li>\n  <li>sit amet, <strong>consectetuer</strong> </li>\n  <li>adipiscing elit</li>\n  <li>Nam eu sapien. Sed viverra lacus. Donec quis ipsum. Nunc cursus aliquet lectus. Nunc vitae eros. Class</li>\n  <li>aptent taciti</li>\n</ol>';
   is(out, expected, "test list selection with range: selection start at the first child of the ol, and end after the element ol");
@@ -140,8 +140,8 @@ function testHtmlSerializer_1 () {
   // selection start at the third child of the ol, and end after the element ol
   range.setStart(node, 3);
   range.setEnd(node.parentNode, 2);
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = '<ol id="aList"><li>sit amet, <strong>consectetuer</strong> </li>\n  <li>adipiscing elit</li>\n  <li>Nam eu sapien. Sed viverra lacus. Donec quis ipsum. Nunc cursus aliquet lectus. Nunc vitae eros. Class</li>\n  <li>aptent taciti</li>\n</ol>';
   is(out, expected, "test list selection with range: selection start at the third child of the ol, and end after the element ol");
@@ -151,8 +151,8 @@ function testHtmlSerializer_1 () {
   range.setStart(node, 3);
   range.setEnd(node.parentNode, 2);
   node.setAttribute("start","5");
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = '<ol id="aList" start="5"><li>sit amet, <strong>consectetuer</strong> </li>\n  <li>adipiscing elit</li>\n  <li>Nam eu sapien. Sed viverra lacus. Donec quis ipsum. Nunc cursus aliquet lectus. Nunc vitae eros. Class</li>\n  <li>aptent taciti</li>\n</ol>';
   is(out, expected, "test list selection with range: selection start at the third child of the ol, and end after the element ol + ol start at the value 5");
@@ -162,16 +162,16 @@ function testHtmlSerializer_1 () {
   node.removeAttribute("start");
   range.setStart(node, 3);
   range.setEnd(node, 5);
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = '<li>sit amet, <strong>consectetuer</strong> </li>\n  ';
   is(out, expected, "test list selection with range: selection contains only some child of the ol");
 
   // selection contains only some child of the ol  + ol start at the value 5
   node.setAttribute("start","5");
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = '<li>sit amet, <strong>consectetuer</strong> </li>\n  ';
   is(out, expected, "test list selection with range: selection contains only some child of the ol + ol start at the value 5");
@@ -179,8 +179,8 @@ function testHtmlSerializer_1 () {
   // selection contains only some child of the ol  + a value is set on the first li
   node.removeAttribute("start");
   liList[0].setAttribute("value","8");
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
-  encoder.setSelection(select);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly);
+  encoder.setSelection153(select);
   out = encoder.encodeToString();
   expected = '<li>sit amet, <strong>consectetuer</strong> </li>\n  ';
   is(out, expected, "test list selection with range: selection contains only some child of the ol + ol start at the value 5");
@@ -189,58 +189,58 @@ function testHtmlSerializer_1 () {
 
   // test on short attributes
   node = document.getElementById('shortattr1');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<input id="shortattr1" checked="checked" value="" disabled="disabled" ismap="ismap" readonly="readonly" foo="">';
   is(out, expected, "test short attr #1");
 
   node = document.getElementById('shortattr2');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<ol id="shortattr2" compact="compact"><li></li></ol>';
   is(out, expected, "test short attr #2");
 
   node = document.getElementById('shortattr3');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<object id="shortattr3" declare="declare"></object>';
   is(out, expected, "test short attr #3");
 
   node = document.getElementById('shortattr4');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<script id="shortattr4" defer="defer"><\/script>';
   is(out, expected, "test short attr #4");
 
   node = document.getElementById('shortattr5');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<select id="shortattr5" multiple="multiple"><option selected="selected">aaa</option></select>';
   is(out, expected, "test short attr #5");
 
   node = document.getElementById('shortattr6');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<hr noshade="noshade" id="shortattr6">';
   is(out, expected, "test short attr #6");
 
   node = document.getElementById('shortattr7');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<div id="shortattr7"><foo checked="" value="" disabled="" ismap="" readonly=""></foo></div>';
   is(out, expected, "test short attr #7");
 
   // test on _moz and -moz attr
   node = document.getElementById('mozattr');
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<div id="mozattr" __moz_b="b"> lorem ipsum</div>';
   is(out, expected, "test -moz/_moz attr");
@@ -249,8 +249,8 @@ function testHtmlSerializer_1 () {
   node.setAttribute('_-moz_d','bard');
   node.setAttribute('__moz_e','bare');
 
-  encoder.init(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
-  encoder.setNode(node);
+  encoder.init153(document, "text/html", de.OutputLFLineBreak | de.OutputSelectionOnly | de.OutputRaw);
+  encoder.setNode153(node);
   out = encoder.encodeToString();
   expected = '<div id="mozattr" __moz_b="b" _-moz_d="bard" __moz_e="bare"> lorem ipsum</div>';
   is(out, expected, "test -moz/_moz attr #2");

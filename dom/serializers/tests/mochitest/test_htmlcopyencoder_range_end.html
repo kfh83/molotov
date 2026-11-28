@@ -40,8 +40,8 @@
 
 /* global describe, it, beforeEach */
 
-const de = SpecialPowers.Ci.nsIDocumentEncoder;
-const encoder = SpecialPowers.Cu.createHTMLCopyEncoder();
+const de = SpecialPowers.Ci.nsIDocumentEncoder153;
+const encoder = SpecialPowers.Cu.createHTMLCopyEncoder().QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
 
 function testSelectAndSerialize(aDescription, aGetRangeFun, aExpectedTextResult,
                                 aExpectedHTMLResult) {
@@ -54,14 +54,14 @@ function testSelectAndSerialize(aDescription, aGetRangeFun, aExpectedTextResult,
 
     info("Initialize encoder for text/plain");
     // Force LF line breaks; otherwise, on Windows we would get CRLF.
-    encoder.init(document, "text/plain", de.OutputLFLineBreak | de.AllowCrossShadowBoundary);
-    encoder.setSelection(selection);
+    encoder.init153(document, "text/plain", de.OutputLFLineBreak | de.AllowCrossShadowBoundary);
+    encoder.setSelection153(selection);
     is(encoder.encodeToString(), aExpectedTextResult, "check text/plain result");
 
     info("Initialize encoder for text/html");
     // Force LF line breaks; otherwise, on Windows we would get CRLF.
-    encoder.init(document, "text/html", de.OutputLFLineBreak | de.AllowCrossShadowBoundary);
-    encoder.setSelection(selection);
+    encoder.init153(document, "text/html", de.OutputLFLineBreak | de.AllowCrossShadowBoundary);
+    encoder.setSelection153(selection);
 
     const htmlContext = { value: '' };
     const htmlInfo = { value: '' };

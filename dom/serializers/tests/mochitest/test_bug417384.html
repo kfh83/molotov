@@ -31,8 +31,8 @@ function testSerializer() {
   span.appendChild(doc.createElement("head"));
   span.appendChild(doc.createTextNode("\nafter inner head"));
 
-  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html");
-  encoder.init(doc, "text/plain", 0);
+  var encoder = SpecialPowers.Cu.createDocumentEncoder("text/html").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
+  encoder.init153(doc, "text/plain", 0);
   encoder.setCharset("UTF-8");
   var out = encoder.encodeToString();
   ok(out == expectedSerialization, "Wrong serialization!");

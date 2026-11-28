@@ -12,6 +12,9 @@
 const { XPCShellContentUtils } = ChromeUtils.importESModule(
   "resource://testing-common/XPCShellContentUtils.sys.mjs"
 );
+const { TestUtils } = ChromeUtils.importESModule(
+  "resource://testing-common/TestUtils.sys.mjs"
+);
 
 XPCShellContentUtils.init(this);
 
@@ -130,7 +133,13 @@ add_task(async function test_52_history() {
   }
   Assert.deepEqual(specs, ["http://example.com/?a", "http://example.com/?b"]);
 
+  // A 52 listener cancels going back. 153 history navigation is reachable
+  // from script only through the browsing context (52's nsSHistory also
+  // implemented nsIWebNavigation; 153's doesn't), and the request reaches the
+  // parent's history after a round trip through the content process.
   calls.length = 0;
+  page.browsingContext.goBack();
+  await TestUtils.waitForCondition(() => calls.length, "52 listener called");
   Assert.deepEqual(calls, [["back", "http://example.com/?a"]]);
   Assert.equal(sh.index, 1);
 

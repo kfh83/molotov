@@ -247,7 +247,8 @@ function setURLBarFocus(focus) {
 function getSelectedText() {
   return gURLBar.inputField.editor.selection.toStringWithFormat(
     "text/plain",
-    Ci.nsIDocumentEncoder.OutputPreformatted | Ci.nsIDocumentEncoder.OutputRaw,
+    Ci.nsIDocumentEncoder153.OutputPreformatted |
+      Ci.nsIDocumentEncoder153.OutputRaw,
     0
   );
 }

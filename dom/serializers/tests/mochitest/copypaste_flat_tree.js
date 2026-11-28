@@ -44,8 +44,8 @@ function testClipboardValue(suppressHTMLCheck, mime, expected) {
 
 function testSelectionToString(expected) {
   const flags =
-    SpecialPowers.Ci.nsIDocumentEncoder.SkipInvisibleContent |
-    SpecialPowers.Ci.nsIDocumentEncoder.AllowCrossShadowBoundary;
+    SpecialPowers.Ci.nsIDocumentEncoder153.SkipInvisibleContent |
+    SpecialPowers.Ci.nsIDocumentEncoder153.AllowCrossShadowBoundary;
   is(
     SpecialPowers.wrap(window)
       .getSelection()

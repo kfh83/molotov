@@ -1,30 +1,38 @@
 const encoders = {
   xml: doc => {
-    let enc = Cu.createDocumentEncoder("text/xml");
-    enc.init(doc, "text/xml", Ci.nsIDocumentEncoder.OutputLFLineBreak);
+    let enc = Cu.createDocumentEncoder("text/xml").QueryInterface(
+      Ci.nsIDocumentEncoder153
+    );
+    enc.init153(doc, "text/xml", Ci.nsIDocumentEncoder153.OutputLFLineBreak);
     return enc;
   },
   html: doc => {
-    let enc = Cu.createDocumentEncoder("text/html");
-    enc.init(doc, "text/html", Ci.nsIDocumentEncoder.OutputLFLineBreak);
+    let enc = Cu.createDocumentEncoder("text/html").QueryInterface(
+      Ci.nsIDocumentEncoder153
+    );
+    enc.init153(doc, "text/html", Ci.nsIDocumentEncoder153.OutputLFLineBreak);
     return enc;
   },
   htmlBasic: doc => {
-    let enc = Cu.createDocumentEncoder("text/html");
-    enc.init(
+    let enc = Cu.createDocumentEncoder("text/html").QueryInterface(
+      Ci.nsIDocumentEncoder153
+    );
+    enc.init153(
       doc,
       "text/html",
-      Ci.nsIDocumentEncoder.OutputEncodeBasicEntities |
-        Ci.nsIDocumentEncoder.OutputLFLineBreak
+      Ci.nsIDocumentEncoder153.OutputEncodeBasicEntities |
+        Ci.nsIDocumentEncoder153.OutputLFLineBreak
     );
     return enc;
   },
   xhtml: doc => {
-    let enc = Cu.createDocumentEncoder("application/xhtml+xml");
-    enc.init(
+    let enc = Cu.createDocumentEncoder("application/xhtml+xml").QueryInterface(
+      Ci.nsIDocumentEncoder153
+    );
+    enc.init153(
       doc,
       "application/xhtml+xml",
-      Ci.nsIDocumentEncoder.OutputLFLineBreak
+      Ci.nsIDocumentEncoder153.OutputLFLineBreak
     );
     return enc;
   },

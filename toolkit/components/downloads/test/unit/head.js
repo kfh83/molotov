@@ -413,12 +413,9 @@ function promiseStartExternalHelperAppServiceDownload(aSourceUrl) {
 
           onStartRequest153(aRequest) {
             let requestChannel = aRequest.QueryInterface(Ci.nsIChannel);
-            this.contentListener = gExternalHelperAppService.doContent(
-              requestChannel.contentType,
-              aRequest,
-              null,
-              true
-            ).QueryInterface(Ci.nsIStreamListener153);
+            this.contentListener = gExternalHelperAppService
+              .doContent153(requestChannel.contentType, aRequest, null, true)
+              .QueryInterface(Ci.nsIStreamListener153);
             this.contentListener.onStartRequest153(aRequest);
           },
 

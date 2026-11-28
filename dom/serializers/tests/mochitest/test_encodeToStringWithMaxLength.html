@@ -11,8 +11,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=995321
   <script type="application/javascript">
   function getEncoder() {
     // Create a plaintext encoder without flags.
-    var encoder = SpecialPowers.Cu.createDocumentEncoder("text/plain");
-    encoder.init(document, "text/plain", 0);
+    var encoder = SpecialPowers.Cu.createDocumentEncoder("text/plain").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
+    encoder.init153(document, "text/plain", 0);
     return encoder;
   }
 

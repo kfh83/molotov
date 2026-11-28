@@ -99,25 +99,25 @@ function startTest() {
   div.appendChild(extendedButton);
   is(div.innerHTML, '<button is="x-extended-button"></button>', "'is value' should be serialized.");
 
-  const de = SpecialPowers.Ci.nsIDocumentEncoder;
-  var htmlencoder = SpecialPowers.Cu.createDocumentEncoder("text/html");
-  htmlencoder.init(document, "text/html", de.OutputLFLineBreak);
+  const de = SpecialPowers.Ci.nsIDocumentEncoder153;
+  var htmlencoder = SpecialPowers.Cu.createDocumentEncoder("text/html").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
+  htmlencoder.init153(document, "text/html", de.OutputLFLineBreak);
   htmlencoder.setCharset("UTF-8");
-  htmlencoder.setContainerNode(div);
+  htmlencoder.setContainerNode153(div);
   is(htmlencoder.encodeToString(), '<button is="x-extended-button"></button>',
      "'is value' should be serialized (html).");
 
-  var xhtmlencoder = SpecialPowers.Cu.createDocumentEncoder("application/xhtml+xml");
-  xhtmlencoder.init(document, "application/xhtml+xml", de.OutputLFLineBreak);
+  var xhtmlencoder = SpecialPowers.Cu.createDocumentEncoder("application/xhtml+xml").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
+  xhtmlencoder.init153(document, "application/xhtml+xml", de.OutputLFLineBreak);
   xhtmlencoder.setCharset("UTF-8");
-  xhtmlencoder.setContainerNode(div);
+  xhtmlencoder.setContainerNode153(div);
   is(xhtmlencoder.encodeToString(), '<button is="x-extended-button" xmlns="http://www.w3.org/1999/xhtml"></button>',
      "'is value' should be serialized (xhtml).");
 
-  var xmlencoder = SpecialPowers.Cu.createDocumentEncoder("text/xml");
-  xmlencoder.init(document, "text/xml", de.OutputLFLineBreak);
+  var xmlencoder = SpecialPowers.Cu.createDocumentEncoder("text/xml").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
+  xmlencoder.init153(document, "text/xml", de.OutputLFLineBreak);
   xmlencoder.setCharset("UTF-8");
-  xmlencoder.setContainerNode(div);
+  xmlencoder.setContainerNode153(div);
   is(xmlencoder.encodeToString(), '<button is="x-extended-button" xmlns="http://www.w3.org/1999/xhtml"></button>',
      "'is value' should be serialized (xml).");
 }

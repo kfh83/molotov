@@ -12,15 +12,17 @@ async function xmlEncode(aFile, aFlags, aCharset) {
 
   var doc = await do_parse_document(aFile, "text/xml");
 
-  var encoder = Cu.createDocumentEncoder("text/xml");
+  var encoder = Cu.createDocumentEncoder("text/xml").QueryInterface(
+    Ci.nsIDocumentEncoder153
+  );
   encoder.setCharset(aCharset);
-  encoder.init(doc, "text/xml", aFlags);
+  encoder.init153(doc, "text/xml", aFlags);
   return encoder.encodeToString();
 }
 
 add_task(async function test_encoding() {
   var result, expected;
-  const de = Ci.nsIDocumentEncoder;
+  const de = Ci.nsIDocumentEncoder153;
 
   result = await xmlEncode("1_original.xml", de.OutputLFLineBreak);
   expected = loadContentFile("1_result.xml");
@@ -79,32 +81,34 @@ add_task(async function test_encoding() {
   // tests on namespaces
   var doc = await do_parse_document("4_original.xml", "text/xml");
 
-  var encoder = Cu.createDocumentEncoder("text/xml");
+  var encoder = Cu.createDocumentEncoder("text/xml").QueryInterface(
+    Ci.nsIDocumentEncoder153
+  );
   encoder.setCharset("UTF-8");
-  encoder.init(doc, "text/xml", de.OutputLFLineBreak);
+  encoder.init153(doc, "text/xml", de.OutputLFLineBreak);
 
   result = encoder.encodeToString();
   expected = loadContentFile("4_result_1.xml");
   Assert.equal(expected, result);
 
-  encoder.setNode(doc.documentElement.childNodes[9]);
+  encoder.setNode153(doc.documentElement.childNodes[9]);
   result = encoder.encodeToString();
   expected = loadContentFile("4_result_2.xml");
   Assert.equal(expected, result);
 
-  encoder.setNode(doc.documentElement.childNodes[7].childNodes[1]);
+  encoder.setNode153(doc.documentElement.childNodes[7].childNodes[1]);
   result = encoder.encodeToString();
   expected = loadContentFile("4_result_3.xml");
   Assert.equal(expected, result);
 
-  encoder.setNode(doc.documentElement.childNodes[11].childNodes[1]);
+  encoder.setNode153(doc.documentElement.childNodes[11].childNodes[1]);
   result = encoder.encodeToString();
   expected = loadContentFile("4_result_4.xml");
   Assert.equal(expected, result);
 
   encoder.setCharset("UTF-8");
   // it doesn't support this flags
-  encoder.init(
+  encoder.init153(
     doc,
     "text/xml",
     de.OutputLFLineBreak | de.OutputFormatted | de.OutputWrap
@@ -114,7 +118,7 @@ add_task(async function test_encoding() {
   expected = loadContentFile("4_result_5.xml");
   Assert.equal(expected, result);
 
-  encoder.init(doc, "text/xml", de.OutputLFLineBreak | de.OutputWrap);
+  encoder.init153(doc, "text/xml", de.OutputLFLineBreak | de.OutputWrap);
   encoder.setWrapColumn(40);
   result = encoder.encodeToString();
   expected = loadContentFile("4_result_6.xml");
@@ -126,7 +130,7 @@ add_task(async function test_encoding() {
 // was fed in.
 add_task(async function test_outputRaw() {
   let result, expected;
-  const de = Ci.nsIDocumentEncoder;
+  const de = Ci.nsIDocumentEncoder153;
 
   expected = loadContentFile("2_original.xml");
   result = await xmlEncode(
@@ -156,9 +160,11 @@ add_task(async function test_outputRaw() {
 
   expected = loadContentFile("4_original.xml");
   let doc = await do_parse_document("4_original.xml", "text/xml");
-  let encoder = Cu.createDocumentEncoder("text/xml");
+  let encoder = Cu.createDocumentEncoder("text/xml").QueryInterface(
+    Ci.nsIDocumentEncoder153
+  );
   encoder.setCharset("UTF-8");
-  encoder.init(
+  encoder.init153(
     doc,
     "text/xml",
     de.OutputRaw | de.OutputLFLineBreak | de.OutputWrap
@@ -167,7 +173,7 @@ add_task(async function test_outputRaw() {
   result = encoder.encodeToString();
   Assert.equal(expected, result);
 
-  encoder.init(
+  encoder.init153(
     doc,
     "text/xml",
     de.OutputRaw | de.OutputLFLineBreak | de.OutputFormatted | de.OutputWrap

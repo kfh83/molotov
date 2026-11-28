@@ -95,8 +95,8 @@ const TESTS = [
   }
 ];
 
-const de = SpecialPowers.Ci.nsIDocumentEncoder;
-const encoder = SpecialPowers.Cu.createHTMLCopyEncoder();
+const de = SpecialPowers.Ci.nsIDocumentEncoder153;
+const encoder = SpecialPowers.Cu.createHTMLCopyEncoder().QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
 
 TESTS.forEach(testCase => {
   it(`Selector: ${testCase.selector}`, () => {
@@ -111,8 +111,8 @@ TESTS.forEach(testCase => {
     range.selectNode(target);
 
     info("Initialize encoder");
-    encoder.init(document, "text/html", 0);
-    encoder.setSelection(selection);
+    encoder.init153(document, "text/html", 0);
+    encoder.setSelection153(selection);
 
     info("Check result");
     let htmlContext = { value: '' };

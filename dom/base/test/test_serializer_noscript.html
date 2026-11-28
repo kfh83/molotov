@@ -11,14 +11,14 @@ SimpleTest.waitForExplicitFinish();
 
 function checkDoc(aDoc, aScriptState) {
   const root = aDoc.documentElement;
-  let enc = Cu.createDocumentEncoder("text/html");
-  enc.init(
+  let enc = Cu.createDocumentEncoder("text/html").QueryInterface(Ci.nsIDocumentEncoder153);
+  enc.init153(
     aDoc,
     "text/html",
-    Ci.nsIDocumentEncoder.OutputEncodeBasicEntities |
-      Ci.nsIDocumentEncoder.OutputLFLineBreak |
-      Ci.nsIDocumentEncoder.OutputBodyOnly |
-      Ci.nsIDocumentEncoder.OutputRaw
+    Ci.nsIDocumentEncoder153.OutputEncodeBasicEntities |
+      Ci.nsIDocumentEncoder153.OutputLFLineBreak |
+      Ci.nsIDocumentEncoder153.OutputBodyOnly |
+      Ci.nsIDocumentEncoder153.OutputRaw
   );
 
   let str = enc.encodeToString();

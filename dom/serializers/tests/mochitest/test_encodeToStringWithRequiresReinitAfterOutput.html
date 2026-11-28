@@ -11,8 +11,8 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1352882
   <script type="application/javascript">
   function getEncoder() {
     // Create a plaintext encoder without flags.
-    var encoder = SpecialPowers.Cu.createDocumentEncoder("text/plain");
-    encoder.init(document, "text/plain", encoder.RequiresReinitAfterOutput);
+    var encoder = SpecialPowers.Cu.createDocumentEncoder("text/plain").QueryInterface(SpecialPowers.Ci.nsIDocumentEncoder153);
+    encoder.init153(document, "text/plain", encoder.RequiresReinitAfterOutput);
     return encoder;
   }
 
@@ -26,7 +26,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1352882
       encoder.encodeToString();
     }, 'encodeToString should throw exception if it has RequiresReinitAfterOutput and it is called twice');
 
-    encoder.init(document, "text/plain", encoder.RequiresReinitAfterOutput);
+    encoder.init153(document, "text/plain", encoder.RequiresReinitAfterOutput);
     str = encoder.encodeToString();
     ok(str, "encodingToString should be successful after calling init again");
 
@@ -39,7 +39,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1352882
       encoder.encodeToStringWithMaxLength(1000);
     }, 'encodeToStringWithMaxLength should throw exception if it has RequiresReinitAfterOutput and it is called twice');
 
-    encoder.init(document, "text/plain", encoder.RequiresReinitAfterOutput);
+    encoder.init153(document, "text/plain", encoder.RequiresReinitAfterOutput);
     str = encoder.encodeToStringWithMaxLength(1000);
     ok(str, "encodingToStringWithMaxLength should be successful after calling init again");
 
@@ -58,7 +58,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1352882
       encoder.encodeToStream(stream);
     }, 'encodeToStream should throw exception if it has RequiresReinitAfterOutput and it is called twice');
 
-    encoder.init(document, "text/plain", encoder.RequiresReinitAfterOutput);
+    encoder.init153(document, "text/plain", encoder.RequiresReinitAfterOutput);
     encoder.encodeToStream(stream);
     ok(true, "encodingToStream should be successful after calling init again");
 

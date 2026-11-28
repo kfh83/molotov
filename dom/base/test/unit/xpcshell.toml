@@ -98,3 +98,33 @@ head = "head_xml.js"
 head = "head_xml.js"
 
 ["test_xmlserializer.js"]
+
+["test_nsIBrowser_52.js"]
+
+["test_nsIContentPermissionRequest_52.js"]
+
+["test_nsIFocusManager_52.js"]
+
+["test_nsIContentPolicy_52.js"]
+
+["test_nsIScriptChannel_52.js"]
+
+["test_nsISlowScriptDebugRemoteCallback_52.js"]
+
+["test_nsIDOMWindowUtils_52.js"]
+
+["test_nsITextInputProcessor_52.js"]
+
+["test_nsIDocumentEncoder_52.js"]
+
+["test_nsIWebBrowserPersist_52.js"]
+
+["test_nsIDroppedLinkHandler_52.js"]
+
+["test_nsIImageLoadingContent_52.js"]
+
+["test_nsIMessageManager_52.js"]
+
+["test_nsISelectionController_52.js"]
+
+["test_nsISelectionListener_52.js"]

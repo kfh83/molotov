@@ -25,11 +25,13 @@ add_task(async function testAttrsOutsideBodyWithRawBodyOnly() {
 
   // Verify that the combination of raw output and body-only does not allow
   // attributes from header elements to creep into the output string
-  const encoder = Cu.createDocumentEncoder("text/html");
-  encoder.init(
+  const encoder = Cu.createDocumentEncoder("text/html").QueryInterface(
+    Ci.nsIDocumentEncoder153
+  );
+  encoder.init153(
     doc,
     "text/html",
-    Ci.nsIDocumentEncoder.OutputRaw | Ci.nsIDocumentEncoder.OutputBodyOnly
+    Ci.nsIDocumentEncoder153.OutputRaw | Ci.nsIDocumentEncoder153.OutputBodyOnly
   );
 
   const result = encoder.encodeToString();
@@ -54,11 +56,13 @@ add_task(async function testAttrsInsideBodyWithRawBodyOnly() {
 
   // Verify that the combination of raw output and body-only does not strip
   // tag attributes inside the body
-  const encoder = Cu.createDocumentEncoder("text/html");
-  encoder.init(
+  const encoder = Cu.createDocumentEncoder("text/html").QueryInterface(
+    Ci.nsIDocumentEncoder153
+  );
+  encoder.init153(
     doc,
     "text/html",
-    Ci.nsIDocumentEncoder.OutputRaw | Ci.nsIDocumentEncoder.OutputBodyOnly
+    Ci.nsIDocumentEncoder153.OutputRaw | Ci.nsIDocumentEncoder153.OutputBodyOnly
   );
 
   const result = encoder.encodeToString();
