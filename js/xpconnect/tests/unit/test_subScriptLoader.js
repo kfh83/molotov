@@ -21,11 +21,18 @@ add_task(function test_disallowed_scheme() {
     "data:text/javascript,1",
     "blob:https://example.org/aa99b0a0-25cd-44b2-840d-641c5c55f0fd",
     "moz-extension://9a310967-e580-48bf-b3e8-4eafebbc122d/foo.js",
-    "jar:file:///tmp/foo.js!/",
-     scriptUrl,
   ]
 
   for (let url of URLs) {
     Assert.throws(() => Services.scriptloader.loadSubScript(url, {}), /Trying to load untrusted URI/);
   }
+})
+
+add_task(function test_local_file_allowed() {
+  // Firefox 52 loaded subscripts from any local file, plain or inside a jar.
+  Services.scriptloader.loadSubScript(scriptUrl, {});
+  Assert.throws(
+    () => Services.scriptloader.loadSubScript("jar:file:///tmp/foo.js!/", {}),
+    /Error opening input stream/
+  );
 })

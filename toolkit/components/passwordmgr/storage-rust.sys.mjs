@@ -37,7 +37,7 @@ import {
 
 const LoginInfo = Components.Constructor(
   "@mozilla.org/login-manager/loginInfo;1",
-  "nsILoginInfo",
+  "nsILoginInfo153",
   "init"
 );
 
@@ -88,7 +88,7 @@ const loginToLoginInfo = login => {
   );
 
   // add meta information
-  loginInfo.QueryInterface(Ci.nsILoginMetaInfo);
+  loginInfo.QueryInterface(Ci.nsILoginMetaInfo153);
   // Rust Login ids are guids
   loginInfo.guid = login.id;
   loginInfo.timeCreated = login.timeCreated;

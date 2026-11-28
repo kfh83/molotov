@@ -1083,6 +1083,46 @@ void Promise::MaybeRejectBrokenly(const nsAString& aArg) {
   MaybeSomething(aArg, &Promise::MaybeReject);
 }
 
+namespace {
+
+// XPConnect reflects an nsISupports through its wrapper cache when it has
+// one; this one reflects as the promise's own JS object, so script receives
+// the promise itself rather than an XPCOM wrapper.
+class PromiseSupports52 final : public nsISupports, public nsWrapperCache {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit PromiseSupports52(Promise* aPromise) : mPromise(aPromise) {}
+
+  JSObject* WrapObject(JSContext* aCx,
+                       JS::Handle<JSObject*> aGivenProto) override {
+    return mPromise->PromiseObj();
+  }
+
+ private:
+  ~PromiseSupports52() = default;
+
+  RefPtr<Promise> mPromise;
+};
+
+NS_IMPL_ADDREF(PromiseSupports52)
+NS_IMPL_RELEASE(PromiseSupports52)
+NS_INTERFACE_MAP_BEGIN(PromiseSupports52)
+  NS_WRAPPERCACHE_INTERFACE_MAP_ENTRY
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
+
+}  // namespace
+
+nsresult Promise::ToSupports52(nsISupports** aResult) {
+  if (NS_WARN_IF(!PromiseObj())) {
+    return NS_ERROR_FAILURE;
+  }
+  RefPtr<PromiseSupports52> supports = new PromiseSupports52(this);
+  supports.forget(aResult);
+  return NS_OK;
+}
+
 Promise::PromiseState Promise::State() const {
   JS::Rooted<JSObject*> p(RootingCx(), PromiseObj());
   const JS::PromiseState state = JS::GetPromiseState(p);

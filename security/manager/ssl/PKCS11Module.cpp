@@ -80,6 +80,29 @@ PKCS11Module::GetSlots(nsTArray<RefPtr<nsIPKCS11Slot153>>& slots) {
   return NS_OK;
 }
 
+// 52 configured NSS so the internal slots carried the localized names PSM
+// reports; NSS now keeps its defaults and PKCS11Slot localizes them, so the
+// 52 lookup also matches the names and token names the slots report.
+static mozilla::UniquePK11SlotInfo FindSlotByReportedName(
+    SECMODModule* aModule, const nsACString& aName) {
+  mozilla::AutoSECMODListReadLock lock;
+  for (int i = 0; i < aModule->slotCount; i++) {
+    PK11SlotInfo* rawSlot = aModule->slots[i];
+    if (!rawSlot) {
+      continue;
+    }
+    RefPtr<PKCS11Slot> slot = new PKCS11Slot(rawSlot);
+    nsAutoCString slotName;
+    nsAutoCString tokenName;
+    if ((NS_SUCCEEDED(slot->GetName(slotName)) && slotName.Equals(aName)) ||
+        (NS_SUCCEEDED(slot->GetTokenName(tokenName)) &&
+         tokenName.Equals(aName))) {
+      return mozilla::UniquePK11SlotInfo(PK11_ReferenceSlot(rawSlot));
+    }
+  }
+  return nullptr;
+}
+
 NS_IMETHODIMP
 PKCS11Module::FindSlotByName(const nsACString& name,
                              /*out*/ nsIPKCS11Slot** _retval) {
@@ -97,6 +120,9 @@ PKCS11Module::FindSlotByName(const nsACString& name,
   }
   if (slotList && slotList->head && slotList->head->slot) {
     slotInfo.reset(PK11_ReferenceSlot(slotList->head->slot));
+  }
+  if (!slotInfo) {
+    slotInfo = FindSlotByReportedName(mModule.get(), flatName);
   }
   if (!slotInfo) {
     // workaround - the builtin module has no name

@@ -107,7 +107,8 @@ static nsresult VerifyContentSignatureInternal(
     const nsACString& aCertChain, const nsACString& aHostname,
     AppTrustedRoot aTrustedRoot,
     /* out */ nsACString& aErrorLabel,
-    /* out */ nsACString& aCertFingerprint, /* out */ uint32_t& aErrorValue);
+    /* out */ nsACString& aCertFingerprint, /* out */ uint32_t& aErrorValue,
+    bool aContextOnly = false);
 static nsresult ParseContentSignatureHeader(
     const nsACString& aContentSignatureHeader,
     /* out */ nsCString& aSignature);
@@ -210,7 +211,7 @@ static nsresult VerifyContentSignatureInternal(
     AppTrustedRoot aTrustedRoot,
     /* out */ nsACString& aErrorLabel,
     /* out */ nsACString& aCertFingerprint,
-    /* out */ uint32_t& aErrorValue) {
+    /* out */ uint32_t& aErrorValue, bool aContextOnly) {
   nsTArray<nsTArray<uint8_t>> certList;
   nsresult rv = ReadChainIntoCertList(aCertChain, certList);
   if (NS_FAILED(rv)) {
@@ -388,6 +389,11 @@ static nsresult VerifyContentSignatureInternal(
     aErrorValue = 1;
     return NS_ERROR_INVALID_SIGNATURE;
   }
+  // The 52 createContext reported every failure up to here; only the data
+  // remained to be checked.
+  if (aContextOnly) {
+    return NS_OK;
+  }
   if (VFY_Update(cx.get(),
                  reinterpret_cast<const unsigned char*>(aData.BeginReading()),
                  aData.Length()) != SECSuccess) {
@@ -499,6 +505,18 @@ ContentSignatureVerifier::CreateContext(const nsACString& aData,
     return NS_ERROR_ALREADY_INITIALIZED;
   }
   mHasContext = true;
+  // As in 52, a bad chain, host name or signature header fails here rather
+  // than at end().
+  nsAutoCString errorLabel;
+  nsAutoCString certFingerprint;
+  uint32_t errorValue = 3;
+  nsresult rv = VerifyContentSignatureInternal(
+      aData, aCSHeader, aCertChain, aName,
+      nsIContentSignatureVerifier::ContentSignatureProdRoot, errorLabel,
+      certFingerprint, errorValue, /* aContextOnly */ true);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
   mData = aData;
   mCSHeader = aCSHeader;
   mCertChain = aCertChain;

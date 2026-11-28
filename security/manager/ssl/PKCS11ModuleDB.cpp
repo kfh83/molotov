@@ -679,20 +679,31 @@ PKCS11ModuleDB::ListModules(nsISimpleEnumerator** _retval) {
   return NS_NewArrayEnumerator(_retval, modules, NS_GET_IID(nsIPKCS11Module));
 }
 
+// In 52, obtaining the module DB initialized NSS; the 52 FIPS members keep
+// that guarantee instead of failing with NS_ERROR_NOT_AVAILABLE.
 NS_IMETHODIMP
 PKCS11ModuleDB::GetCanToggleFIPS(bool* aCanToggleFIPS) {
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
   RefPtr<FIPSUtils> fipsUtils = new FIPSUtils();
   return fipsUtils->GetCanToggleFIPS(aCanToggleFIPS);
 }
 
 NS_IMETHODIMP
 PKCS11ModuleDB::ToggleFIPSMode() {
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
   RefPtr<FIPSUtils> fipsUtils = new FIPSUtils();
   return fipsUtils->ToggleFIPSMode();
 }
 
 NS_IMETHODIMP
 PKCS11ModuleDB::GetIsFIPSEnabled(bool* aIsFIPSEnabled) {
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
   RefPtr<FIPSUtils> fipsUtils = new FIPSUtils();
   return fipsUtils->GetIsFIPSEnabled(aIsFIPSEnabled);
 }

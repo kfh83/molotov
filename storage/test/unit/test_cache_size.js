@@ -70,7 +70,9 @@ function run_test() {
       kExpectedCacheSize
     );
     check_size(
-      Services.storage.openUnsharedDatabase,
+      // Bound: the storage service has class info (for its 52 twin), so its
+      // methods live on the shared prototype and need their `this`.
+      file => Services.storage.openUnsharedDatabase(file),
       new_file("unshared" + pageSize),
       pageSize,
       kExpectedCacheSize

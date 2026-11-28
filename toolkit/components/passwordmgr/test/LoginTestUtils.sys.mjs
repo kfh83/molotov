@@ -21,7 +21,7 @@ import { FileTestUtils } from "resource://testing-common/FileTestUtils.sys.mjs";
 
 const LoginInfo = Components.Constructor(
   "@mozilla.org/login-manager/loginInfo;1",
-  "nsILoginInfo",
+  "nsILoginInfo153",
   "init"
 );
 
@@ -170,7 +170,7 @@ LoginTestUtils.testData = {
       "form_field_username",
       "form_field_password"
     );
-    loginInfo.QueryInterface(Ci.nsILoginMetaInfo);
+    loginInfo.QueryInterface(Ci.nsILoginMetaInfo153);
     if (modifications) {
       for (let [name, value] of Object.entries(modifications)) {
         if (name == "httpRealm" && value !== null) {
@@ -197,7 +197,7 @@ LoginTestUtils.testData = {
       "the username",
       "the password"
     );
-    loginInfo.QueryInterface(Ci.nsILoginMetaInfo);
+    loginInfo.QueryInterface(Ci.nsILoginMetaInfo153);
     if (modifications) {
       for (let [name, value] of Object.entries(modifications)) {
         if (name == "formActionOrigin" && value !== null) {

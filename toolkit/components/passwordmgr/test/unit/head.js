@@ -37,7 +37,7 @@ ChromeUtils.defineESModuleGetters(this, {
 
 const LoginInfo = Components.Constructor(
   "@mozilla.org/login-manager/loginInfo;1",
-  "nsILoginInfo",
+  "nsILoginInfo153",
   "init"
 );
 

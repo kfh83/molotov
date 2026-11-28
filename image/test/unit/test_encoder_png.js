@@ -129,7 +129,7 @@ function run_test_for(input) {
 function encodeImage(input) {
   var encoder =
     Cc["@mozilla.org/image/encoder;2?type=image/png"].createInstance();
-  encoder.QueryInterface(Ci.imgIEncoder);
+  encoder.QueryInterface(Ci.imgIEncoder153);
 
   var options = "";
   if (input.transparency) {

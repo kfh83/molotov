@@ -25,7 +25,7 @@ ChromeUtils.defineLazyGetter(lazy, "l10n", () => {
 
 const LoginInfo = Components.Constructor(
   "@mozilla.org/login-manager/loginInfo;1",
-  "nsILoginInfo",
+  "nsILoginInfo153",
   "init"
 );
 
@@ -927,7 +927,7 @@ export class LoginManagerPrompter {
       lazy.log.debug(`Updating password for origin: ${aNewLogin.origin}.`);
       const newLoginWithUsername = Cc[
         "@mozilla.org/login-manager/loginInfo;1"
-      ].createInstance(Ci.nsILoginInfo);
+      ].createInstance(Ci.nsILoginInfo153);
       newLoginWithUsername.init(
         aNewLogin.origin,
         aNewLogin.formActionOrigin,

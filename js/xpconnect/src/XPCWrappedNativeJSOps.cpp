@@ -7,6 +7,7 @@
 #include "jsapi.h"
 #include "xpcprivate.h"
 #include "xpc_make_class.h"
+#include "XPCMaps.h"
 #include "mozilla/dom/BindingUtils.h"
 #include "mozilla/Maybe.h"
 #include "mozilla/Preferences.h"
@@ -956,11 +957,33 @@ bool XPC_WN_NewEnumerate(JSContext* cx, HandleObject obj,
 //
 // This hack is mainly useful for the NoHelper JSClass. We also fix up
 // Components.utils because it implements nsIXPCScriptable (giving it a custom
-// JSClass) but not nsIClassInfo (which would put the methods on a prototype).
+// JSClass). Its class info (it answers both nsIXPCComponents_Utils twins) puts
+// its methods on a prototype, which is mapped back to the Components.utils
+// wrapper.
 
 #define IS_NOHELPER_CLASS(clasp) (clasp == &XPC_WN_NoHelper_JSClass)
 #define IS_CU_CLASS(clasp) \
   (clasp->name[0] == 'n' && !strcmp(clasp->name, "nsXPCComponents_Utils"))
+
+// The Components.utils wrapper whose methods live on aProtoObj, if any. Its
+// class info is the object itself.
+static JSObject* ComponentsUtilsForProto(JSObject* aProtoObj) {
+  XPCWrappedNativeProto* proto = XPCWrappedNativeProto::Get(aProtoObj);
+  if (!proto || !proto->GetClassInfo()) {
+    return nullptr;
+  }
+  nsCOMPtr<nsISupports> identity = do_QueryInterface(proto->GetClassInfo());
+  XPCWrappedNative* wrapper =
+      proto->GetScope()->GetWrappedNativeMap()->Find(identity);
+  if (!wrapper || !wrapper->IsValid()) {
+    return nullptr;
+  }
+  JSObject* flat = wrapper->GetFlatJSObject();
+  if (!flat || !IS_CU_CLASS(JS::GetClass(flat))) {
+    return nullptr;
+  }
+  return flat;
+}
 
 MOZ_ALWAYS_INLINE JSObject* FixUpThisIfBroken(JSObject* obj, JSObject* funobj) {
   if (funobj) {
@@ -972,6 +995,17 @@ MOZ_ALWAYS_INLINE JSObject* FixUpThisIfBroken(JSObject* obj, JSObject* funobj) {
             (IS_NOHELPER_CLASS(parentClass) || IS_CU_CLASS(parentClass)) &&
             (JS::GetClass(obj) != parentClass))) {
       return parentObj;
+    }
+    if (parentClass == &XPC_WN_Proto_JSClass) {
+      XPCWrappedNative* wn =
+          IsWrappedNativeReflector(obj) ? XPCWrappedNative::Get(obj) : nullptr;
+      if (MOZ_UNLIKELY(!wn || !wn->HasProto() ||
+                       wn->GetProto()->GetJSProtoObjectPreserveColor() !=
+                           parentObj)) {
+        if (JSObject* cu = ComponentsUtilsForProto(parentObj)) {
+          return cu;
+        }
+      }
     }
   }
   return obj;

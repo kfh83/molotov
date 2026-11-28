@@ -20,7 +20,7 @@ const gLooksLikeUUIDRegex = /^\{\w{8}-\w{4}-\w{4}-\w{4}-\w{12}\}$/;
 async function retrieveOriginMatching(origin) {
   let logins = await Services.logins.searchLoginsAsync({ origin });
   Assert.equal(logins.length, 1);
-  return logins[0].QueryInterface(Ci.nsILoginMetaInfo);
+  return logins[0].QueryInterface(Ci.nsILoginMetaInfo153);
 }
 
 /**
@@ -107,7 +107,9 @@ add_task(async function test_addLogin_metainfo() {
   Assert.equal(gLoginMetaInfo1.timesUsed, 1);
 
   // Add a login without metadata to the database.
-  let originalLogin = gLoginInfo2.clone().QueryInterface(Ci.nsILoginMetaInfo);
+  let originalLogin = gLoginInfo2
+    .clone()
+    .QueryInterface(Ci.nsILoginMetaInfo153);
   await Services.logins.addLoginAsync(gLoginInfo2);
 
   // The object provided to addLogin should not have been modified.
@@ -145,7 +147,9 @@ add_task(async function test_addLogin_metainfo_duplicate() {
  * with an nsILoginInfo argument.
  */
 add_task(async function test_modifyLogin_nsILoginInfo_metainfo_ignored() {
-  let newLoginInfo = gLoginInfo1.clone().QueryInterface(Ci.nsILoginMetaInfo);
+  let newLoginInfo = gLoginInfo1
+    .clone()
+    .QueryInterface(Ci.nsILoginMetaInfo153);
   newLoginInfo.guid = Services.uuid.generateUUID().toString();
   newLoginInfo.timeCreated = Date.now();
   newLoginInfo.timeLastUsed = Date.now();
@@ -185,7 +189,9 @@ add_task(async function test_modifyLogin_nsIProperyBag_metainfo() {
   Assert.equal(gLoginMetaInfo1.timesUsed, 2);
 
   // Check that timePasswordChanged is updated when changing the password.
-  let originalLogin = gLoginInfo2.clone().QueryInterface(Ci.nsILoginMetaInfo);
+  let originalLogin = gLoginInfo2
+    .clone()
+    .QueryInterface(Ci.nsILoginMetaInfo153);
   await Services.logins.modifyLoginAsync(
     gLoginInfo2,
     newPropertyBag({
@@ -257,7 +263,7 @@ add_task(async function test_searchLogins_metainfo() {
     guid: gLoginMetaInfo1.guid,
   });
   Assert.equal(logins.length, 1);
-  let foundLogin = logins[0].QueryInterface(Ci.nsILoginMetaInfo);
+  let foundLogin = logins[0].QueryInterface(Ci.nsILoginMetaInfo153);
   assertMetaInfoEqual(foundLogin, gLoginMetaInfo1);
 
   // Find by timestamp.
@@ -265,7 +271,7 @@ add_task(async function test_searchLogins_metainfo() {
     timePasswordChanged: gLoginMetaInfo2.timePasswordChanged,
   });
   Assert.equal(logins.length, 1);
-  foundLogin = logins[0].QueryInterface(Ci.nsILoginMetaInfo);
+  foundLogin = logins[0].QueryInterface(Ci.nsILoginMetaInfo153);
   assertMetaInfoEqual(foundLogin, gLoginMetaInfo2);
 
   // Find using two properties at the same time.
@@ -274,7 +280,7 @@ add_task(async function test_searchLogins_metainfo() {
     timePasswordChanged: gLoginMetaInfo3.timePasswordChanged,
   });
   Assert.equal(logins.length, 1);
-  foundLogin = logins[0].QueryInterface(Ci.nsILoginMetaInfo);
+  foundLogin = logins[0].QueryInterface(Ci.nsILoginMetaInfo153);
   assertMetaInfoEqual(foundLogin, gLoginMetaInfo3);
 });
 

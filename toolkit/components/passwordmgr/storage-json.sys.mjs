@@ -648,7 +648,7 @@ export class LoginManagerStorage_json {
       if (this.#matchLogin(loginItem, matchData, aOptions)) {
         // Create the new nsLoginInfo object, push to array
         let login = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(
-          Ci.nsILoginInfo
+          Ci.nsILoginInfo153
         );
         login.init(
           loginItem.hostname,
@@ -660,7 +660,7 @@ export class LoginManagerStorage_json {
           loginItem.passwordField
         );
         // set nsILoginMetaInfo values
-        login.QueryInterface(Ci.nsILoginMetaInfo);
+        login.QueryInterface(Ci.nsILoginMetaInfo153);
         login.guid = loginItem.guid;
         login.timeCreated = loginItem.timeCreated;
         login.timeLastUsed = loginItem.timeLastUsed;
@@ -732,7 +732,7 @@ export class LoginManagerStorage_json {
         // Create the nsLoginInfo object which to emit
         const loginInfo = Cc[
           "@mozilla.org/login-manager/loginInfo;1"
-        ].createInstance(Ci.nsILoginInfo);
+        ].createInstance(Ci.nsILoginInfo153);
         loginInfo.init(
           login.hostname,
           login.formSubmitURL,
@@ -743,7 +743,7 @@ export class LoginManagerStorage_json {
           login.passwordField
         );
         // set nsILoginMetaInfo values
-        loginInfo.QueryInterface(Ci.nsILoginMetaInfo);
+        loginInfo.QueryInterface(Ci.nsILoginMetaInfo153);
         loginInfo.guid = login.guid;
         loginInfo.timeCreated = login.timeCreated;
         loginInfo.timeLastUsed = login.timeLastUsed;

@@ -76,7 +76,8 @@ function setup_chan(path, isPrivate, callback) {
   requests.push(
     loader.loadImageWithChannelXPCOM(chan, outer, null, outlistener)
   );
-  channelListener.outputListener = outlistener.value.QueryInterface(Ci.nsIStreamListener153);
+  // A cache hit cancels the channel and hands back no listener (as in 52).
+  channelListener.outputListener = outlistener.value?.QueryInterface(Ci.nsIStreamListener153);
   listener.synchronous = false;
 }
 
@@ -131,7 +132,7 @@ function run_loadImage_tests() {
   }
 
   for (let loader of [gPublicLoader, gPrivateLoader]) {
-    loader.QueryInterface(Ci.imgICache).clearCache(); // no parameter=all
+    loader.QueryInterface(Ci.imgICache153).clearCache153(); // no parameter=all
   }
   Services.obs.addObserver(observer, "cacheservice:empty-cache");
   let cs = Services.cache2;

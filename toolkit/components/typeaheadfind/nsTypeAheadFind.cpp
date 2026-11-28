@@ -596,7 +596,9 @@ nsresult nsTypeAheadFind::FindItNow(uint32_t aMode, bool aIsLinksOnly,
       it = docShells.begin();
       it_end = docShells.end();
       hasTriedFirstDoc = true;
-    } while (it != it_end);  // ==== end second inner while  ===
+      // As in 52, loop back even when the refreshed list is empty, so a tree
+      // without content docshells fails above instead of searching forever.
+    } while (true);  // ==== end second inner while  ===
 
     bool continueLoop = false;
     if (currentDocShell != startingDocShell)

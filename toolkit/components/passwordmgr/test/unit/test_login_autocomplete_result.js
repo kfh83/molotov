@@ -3,7 +3,7 @@ const { LoginAutoCompleteResult } = ChromeUtils.importESModule(
 );
 let nsLoginInfo = Components.Constructor(
   "@mozilla.org/login-manager/loginInfo;1",
-  Ci.nsILoginInfo,
+  Ci.nsILoginInfo153,
   "init"
 );
 

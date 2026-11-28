@@ -127,10 +127,13 @@ class ImportRowProcessor {
           // Use a property bag rather than an nsILoginInfo so we don't clobber
           // properties that the import source doesn't provide.
           let propBag = LoginHelper.newPropertyBag(loginData);
-          this.addLoginToSummary({ ...existingLogin }, "modified", propBag);
+          // The row keeps the stored login itself: modifyLoginAsync needs a
+          // real login, and a property copy of a class-info login has none of
+          // its members bound to it.
+          this.addLoginToSummary(existingLogin, "modified", propBag);
           return true;
         }
-        this.addLoginToSummary({ ...existingLogin }, "no_change");
+        this.addLoginToSummary(existingLogin, "no_change");
         return true;
       }
     }
@@ -213,7 +216,7 @@ class ImportRowProcessor {
           );
           propBag.setProperty("password", login.password);
           propBag.setProperty("timePasswordChanged", login.timePasswordChanged);
-          this.addLoginToSummary({ ...existingLogin }, "modified", propBag);
+          this.addLoginToSummary(existingLogin, "modified", propBag);
           return true;
         }
       }
@@ -258,7 +261,7 @@ class ImportRowProcessor {
    */
   createNewLogin(loginData) {
     let login = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(
-      Ci.nsILoginInfo
+      Ci.nsILoginInfo153
     );
     login.init(
       loginData.origin,
@@ -270,7 +273,7 @@ class ImportRowProcessor {
       loginData.passwordElement || ""
     );
 
-    login.QueryInterface(Ci.nsILoginMetaInfo);
+    login.QueryInterface(Ci.nsILoginMetaInfo153);
     login.timeCreated = loginData.timeCreated;
     login.timeLastUsed = loginData.timeLastUsed || loginData.timeCreated;
     login.timePasswordChanged =
@@ -1487,7 +1490,7 @@ export const LoginHelper = {
    */
   vanillaObjectToLogin(login) {
     let formLogin = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(
-      Ci.nsILoginInfo
+      Ci.nsILoginInfo153
     );
     formLogin.init(
       login.origin,
@@ -1499,7 +1502,7 @@ export const LoginHelper = {
       login.passwordField
     );
 
-    formLogin.QueryInterface(Ci.nsILoginMetaInfo);
+    formLogin.QueryInterface(Ci.nsILoginMetaInfo153);
     for (let prop of [
       "guid",
       "timeCreated",

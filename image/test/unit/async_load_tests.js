@@ -168,7 +168,8 @@ function checkSecondChannelLoad() {
     ),
     locked: false,
   });
-  channellistener.outputListener = outlistener.value.QueryInterface(Ci.nsIStreamListener153);
+  // A cache hit cancels the channel and hands back no listener (as in 52).
+  channellistener.outputListener = outlistener.value?.QueryInterface(Ci.nsIStreamListener153);
 
   listener.synchronous = false;
 }
@@ -201,7 +202,7 @@ function run_loadImageWithChannel_tests() {
     ),
     locked: false,
   });
-  channellistener.outputListener = outlistener.value.QueryInterface(Ci.nsIStreamListener153);
+  channellistener.outputListener = outlistener.value?.QueryInterface(Ci.nsIStreamListener153);
 
   listener.synchronous = false;
 }

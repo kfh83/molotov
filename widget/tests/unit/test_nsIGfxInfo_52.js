@@ -57,6 +57,12 @@ add_task(function test_52_members() {
   );
 
   let info153 = gfxInfo.QueryInterface(Ci.nsIGfxInfo153);
+
+  // xpcshell never starts gfxPlatform, so there is no log forwarder to read
+  // failures from; 52's getFailures returned NS_ERROR_UNEXPECTED then too.
+  Assert.throws(() => gfxInfo.getFailures({}, {}), /NS_ERROR_UNEXPECTED/);
+  Assert.throws(() => info153.getFailures153({}), /NS_ERROR_UNEXPECTED/);
+
   Assert.equal(typeof info153.adapterRAM153, "number");
   Assert.equal(gfxInfo.adapterRAM, String(info153.adapterRAM153));
   Assert.equal(typeof info153.getFeatureStatusStr("OPENGL_LAYERS"), "string");

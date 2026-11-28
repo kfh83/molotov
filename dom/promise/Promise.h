@@ -373,6 +373,10 @@ class Promise : public SupportsWeakPtr, public JSHolderBase {
   // is dead.
   JSObject* PromiseObj() const { return mPromiseObj; }
 
+  // Firefox 52 handed DOM promises to XPCOM as nsISupports. The object this
+  // returns reaches script as this promise.
+  nsresult ToSupports52(nsISupports** aResult);
+
   void AppendNativeHandler(PromiseNativeHandler* aRunnable);
 
   nsIGlobalObject* GetGlobalObject() const { return mGlobal; }
