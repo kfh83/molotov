@@ -41,7 +41,7 @@ static bool GetWindowTitleFromWindow(const nsCOMPtr<nsPIDOMWindowOuter>& window,
   if (docShell) {
     nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner;
     docShell->GetTreeOwner(getter_AddRefs(parentTreeOwner));
-    nsCOMPtr<nsIBaseWindow> baseWindow(do_QueryInterface(parentTreeOwner));
+    nsCOMPtr<nsIBaseWindow153> baseWindow(do_QueryInterface(parentTreeOwner));
     baseWindow->GetTitle(title);
     return true;
   }

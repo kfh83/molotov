@@ -346,8 +346,11 @@ already_AddRefed<nsIScreen> MouseEvent::GetScreen() {
   if (!screenMgr) {
     return nullptr;
   }
-  return screenMgr->ScreenForRect(
-      DesktopIntRect(ScreenPointDesktopPix(), DesktopIntSize(1, 1)));
+  const DesktopIntRect rect(ScreenPointDesktopPix(), DesktopIntSize(1, 1));
+  nsCOMPtr<nsIScreen> screen;
+  screenMgr->ScreenForRect(rect.x, rect.y, rect.width, rect.height,
+                           getter_AddRefs(screen));
+  return screen.forget();
 }
 
 CSSDoublePoint MouseEvent::PagePoint() const {

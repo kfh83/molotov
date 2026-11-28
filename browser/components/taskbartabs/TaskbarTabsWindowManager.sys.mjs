@@ -16,7 +16,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 XPCOMUtils.defineLazyServiceGetters(lazy, {
-  WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils],
+  WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils153],
   WinTaskbar: ["@mozilla.org/windows-taskbar;1", Ci.nsIWinTaskbar],
 });
 
@@ -325,9 +325,9 @@ export class TaskbarTabsWindowManager {
   }
 
   /**
-   * Utility function to mock `nsIWindowsUIUtils`.
+   * Utility function to mock `nsIWindowsUIUtils153`.
    *
-   * @param {nsIWindowsUIUtils} mock - A mock of nsIWindowsUIUtils.
+   * @param {nsIWindowsUIUtils153} mock - A mock of nsIWindowsUIUtils153.
    */
   testOnlyMockUIUtils(mock) {
     if (!Cu.isInAutomation) {
@@ -340,7 +340,7 @@ export class TaskbarTabsWindowManager {
           return mock;
         }
         return Cc["@mozilla.org/windows-ui-utils;1"].getService(
-          Ci.nsIWindowsUIUtils
+          Ci.nsIWindowsUIUtils153
         );
       },
     });

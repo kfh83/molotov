@@ -256,7 +256,7 @@ void PresShellWidgetListener::SafeAreaInsetsChanged(
 
   LayoutDeviceIntMargin windowSafeAreaInsets;
   const LayoutDeviceIntRect windowRect = mWindow->GetScreenBounds();
-  if (nsCOMPtr<nsIScreen> screen = mWindow->GetWidgetScreen()) {
+  if (nsCOMPtr<nsIScreen153> screen = mWindow->GetWidgetScreen()) {
     windowSafeAreaInsets = nsContentUtils::GetWindowSafeAreaInsets(
         screen, aSafeAreaInsets, windowRect);
   }

@@ -9,7 +9,7 @@ Services.scriptloader.loadSubScript(
 );
 
 const PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-  Ci.nsIPrintSettingsService
+  Ci.nsIPrintSettingsService153
 );
 
 let mockCA = makeMockContentAnalysis();
@@ -41,19 +41,19 @@ async function printToDestination(aBrowsingContext, aDestination) {
   settings.outputFormat = Ci.nsIPrintSettings.kOutputFormatPDF;
   settings.outputDestination = aDestination;
 
-  settings.headerStrCenter = "";
-  settings.headerStrLeft = "";
-  settings.headerStrRight = "";
-  settings.footerStrCenter = "";
-  settings.footerStrLeft = "";
-  settings.footerStrRight = "";
+  settings.headerStrCenter153 = "";
+  settings.headerStrLeft153 = "";
+  settings.headerStrRight153 = "";
+  settings.footerStrCenter153 = "";
+  settings.footerStrLeft153 = "";
+  settings.footerStrRight153 = "";
 
   settings.unwriteableMarginTop = 1; /* Just to ensure settings are respected on both */
   let outStream = null;
-  if (aDestination == Ci.nsIPrintSettings.kOutputDestinationFile) {
-    settings.toFileName = PathUtils.join(tmpDir.path, fileName);
+  if (aDestination == Ci.nsIPrintSettings153.kOutputDestinationFile) {
+    settings.toFileName153 = PathUtils.join(tmpDir.path, fileName);
   } else {
-    is(aDestination, Ci.nsIPrintSettings.kOutputDestinationStream);
+    is(aDestination, Ci.nsIPrintSettings153.kOutputDestinationStream);
     outStream = Cc["@mozilla.org/network/file-output-stream;1"].createInstance(
       Ci.nsIFileOutputStream
     );
@@ -129,7 +129,7 @@ add_task(
 
         let filePath = await printToDestination(
           frameBrowsingContext,
-          Ci.nsIPrintSettings.kOutputDestinationFile
+          Ci.nsIPrintSettings153.kOutputDestinationFile
         );
 
         is(

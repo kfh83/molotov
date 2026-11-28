@@ -15,7 +15,7 @@ async function run_test() {
     return;
   }
 
-  gfxInfo.QueryInterface(Ci.nsIGfxInfoDebug);
+  gfxInfo.QueryInterface(Ci.nsIGfxInfoDebug153);
 
   // Set the vendor/device ID, etc, to match the test file.
   gfxInfo.spoofDriverVersion("50.52.322.2201");

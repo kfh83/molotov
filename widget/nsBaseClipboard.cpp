@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsBaseClipboard.h"
+#include "nsIClassInfoImpl.h"
 
 #include "ContentAnalysis.h"
 #include "mozilla/AutoRestore.h"
@@ -22,6 +23,7 @@
 #include "nsContentUtils.h"
 #include "nsFocusManager.h"
 #include "nsIClipboardOwner.h"
+#include "nsClipboard52.h"
 #include "nsIPromptService.h"
 #include "nsISupportsPrimitives.h"
 #include "nsError.h"
@@ -56,7 +58,7 @@ class UserConfirmationRequest final
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS(UserConfirmationRequest)
 
-  UserConfirmationRequest(nsIClipboard::ClipboardType aClipboardType,
+  UserConfirmationRequest(nsIClipboard153::ClipboardType aClipboardType,
                           Document* aRequestingChromeDocument,
                           nsIPrincipal* aRequestingPrincipal,
                           nsBaseClipboard* aClipboard,
@@ -67,7 +69,7 @@ class UserConfirmationRequest final
         mClipboard(aClipboard),
         mRequestingWindowContext(aRequestingWindowContext) {
     MOZ_ASSERT(
-        mClipboard->nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+        mClipboard->nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
   }
 
   void ResolvedCallback(JSContext* aCx, JS::Handle<JS::Value> aValue,
@@ -76,7 +78,7 @@ class UserConfirmationRequest final
   void RejectedCallback(JSContext* aCx, JS::Handle<JS::Value> aValue,
                         mozilla::ErrorResult& aRv) override;
 
-  bool IsEqual(nsIClipboard::ClipboardType aClipboardType,
+  bool IsEqual(nsIClipboard153::ClipboardType aClipboardType,
                Document* aRequestingChromeDocument,
                nsIPrincipal* aRequestingPrincipal,
                mozilla::dom::WindowContext* aRequestingWindowContext) const {
@@ -101,7 +103,7 @@ class UserConfirmationRequest final
     return mRequestingWindowContext->Id() == aRequestingWindowContext->Id();
   }
 
-  nsIClipboard::ClipboardType ClipboardType() const { return mClipboardType; }
+  nsIClipboard153::ClipboardType ClipboardType() const { return mClipboardType; }
 
   Document* RequestingChromeDocument() const {
     return mRequestingChromeDocument;
@@ -146,7 +148,7 @@ class UserConfirmationRequest final
  private:
   ~UserConfirmationRequest() = default;
 
-  const nsIClipboard::ClipboardType mClipboardType;
+  const nsIClipboard153::ClipboardType mClipboardType;
   RefPtr<Document> mRequestingChromeDocument;
   const nsCOMPtr<nsIPrincipal> mRequestingPrincipal;
   const RefPtr<nsBaseClipboard> mClipboard;
@@ -210,7 +212,7 @@ NS_IMPL_ISUPPORTS(nsBaseClipboard::AsyncSetClipboardData,
                   nsIAsyncSetClipboardData)
 
 nsBaseClipboard::AsyncSetClipboardData::AsyncSetClipboardData(
-    nsIClipboard::ClipboardType aClipboardType, nsBaseClipboard* aClipboard,
+    nsIClipboard153::ClipboardType aClipboardType, nsBaseClipboard* aClipboard,
     mozilla::dom::WindowContext* aSettingWindowContext,
     nsIAsyncClipboardRequestCallback* aCallback)
     : mClipboardType(aClipboardType),
@@ -219,11 +221,11 @@ nsBaseClipboard::AsyncSetClipboardData::AsyncSetClipboardData(
       mCallback(aCallback) {
   MOZ_ASSERT(mClipboard);
   MOZ_ASSERT(
-      mClipboard->nsIClipboard::IsClipboardTypeSupported(mClipboardType));
+      mClipboard->nsIClipboard153::IsClipboardTypeSupported(mClipboardType));
 }
 
 NS_IMETHODIMP
-nsBaseClipboard::AsyncSetClipboardData::SetData(nsITransferable* aTransferable,
+nsBaseClipboard::AsyncSetClipboardData::SetData(nsITransferable153* aTransferable,
                                                 nsIClipboardOwner* aOwner) {
   MOZ_CLIPBOARD_LOG("AsyncSetClipboardData::SetData (%p): clipboard=%d", this,
                     mClipboardType);
@@ -243,7 +245,7 @@ nsBaseClipboard::AsyncSetClipboardData::SetData(nsITransferable* aTransferable,
 
   MOZ_ASSERT(mClipboard);
   MOZ_ASSERT(
-      mClipboard->nsIClipboard::IsClipboardTypeSupported(mClipboardType));
+      mClipboard->nsIClipboard153::IsClipboardTypeSupported(mClipboardType));
   RefPtr<AsyncSetClipboardData> selfPin(this);
 
   if (mClipboard->mPendingWriteRequests[mClipboardType] != this) {
@@ -288,7 +290,7 @@ void nsBaseClipboard::AsyncSetClipboardData::MaybeNotifyCallback(
 
 void nsBaseClipboard::RejectPendingAsyncSetDataRequestIfAny(
     ClipboardType aClipboardType) {
-  MOZ_ASSERT(nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+  MOZ_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
   auto& request = mPendingWriteRequests[aClipboardType];
   if (request) {
     request->Abort(NS_ERROR_ABORT);
@@ -304,7 +306,7 @@ NS_IMETHODIMP nsBaseClipboard::AsyncSetData(
   MOZ_CLIPBOARD_LOG("%s: clipboard=%d", __FUNCTION__, aWhichClipboard);
 
   *_retval = nullptr;
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_DOM_NOT_SUPPORTED_ERR;
@@ -347,21 +349,38 @@ nsBaseClipboard::~nsBaseClipboard() {
   }
 }
 
-NS_IMPL_ISUPPORTS(nsBaseClipboard, nsIClipboard)
+#define NS_BASECLIPBOARD_CLASSINFO_CID               \
+  {0xba346dac,                                       \
+   0x3987,                                           \
+   0x4ac4,                                           \
+   {0x9d, 0x9e, 0x40, 0xa2, 0x7e, 0xa5, 0x28, 0x8c}}
+// Class info lists nsIClipboard153 first: its setData, getData and
+// emptyClipboard take every 52 call plus the optional window context.
+NS_IMPL_CLASSINFO(nsBaseClipboard, nullptr, nsIClassInfo::SINGLETON,
+                  NS_BASECLIPBOARD_CLASSINFO_CID)
+NS_IMPL_ADDREF(nsBaseClipboard)
+NS_IMPL_RELEASE(nsBaseClipboard)
+NS_INTERFACE_MAP_BEGIN(nsBaseClipboard)
+  NS_INTERFACE_MAP_ENTRY(nsIClipboard153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIClipboard, new nsClipboard52(this))
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIClipboard153)
+  NS_IMPL_QUERY_CLASSINFO(nsBaseClipboard)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsBaseClipboard, nsIClipboard153, nsIClipboard)
 
 /**
  * Sets the transferable object
  *
  */
 NS_IMETHODIMP nsBaseClipboard::SetData(
-    nsITransferable* aTransferable, nsIClipboardOwner* aOwner,
+    nsITransferable153* aTransferable, nsIClipboardOwner* aOwner,
     ClipboardType aWhichClipboard,
     mozilla::dom::WindowContext* aWindowContext) {
   NS_ASSERTION(aTransferable, "clipboard given a null transferable");
 
   MOZ_CLIPBOARD_LOG("%s: clipboard=%d", __FUNCTION__, aWhichClipboard);
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -431,7 +450,7 @@ NS_IMETHODIMP nsBaseClipboard::SetData(
 }
 
 nsresult nsBaseClipboard::GetDataFromClipboardCache(
-    nsITransferable* aTransferable, ClipboardType aClipboardType) {
+    nsITransferable153* aTransferable, ClipboardType aClipboardType) {
   MOZ_ASSERT(aTransferable);
   MOZ_ASSERT(mozilla::StaticPrefs::widget_clipboard_use_cached_data_enabled());
 
@@ -446,7 +465,7 @@ nsresult nsBaseClipboard::GetDataFromClipboardCache(
  * Gets the transferable object from system clipboard.
  */
 NS_IMETHODIMP nsBaseClipboard::GetData(
-    nsITransferable* aTransferable, ClipboardType aWhichClipboard,
+    nsITransferable153* aTransferable, ClipboardType aWhichClipboard,
     mozilla::dom::WindowContext* aWindowContext) {
   MOZ_CLIPBOARD_LOG("%s: clipboard=%d", __FUNCTION__, aWhichClipboard);
 
@@ -455,7 +474,7 @@ NS_IMETHODIMP nsBaseClipboard::GetData(
 }
 
 NS_IMETHODIMP nsBaseClipboard::GetDataIfSmallerThan(
-    nsITransferable* aTransferable, uint64_t aThreshold,
+    nsITransferable153* aTransferable, uint64_t aThreshold,
     ClipboardType aWhichClipboard, mozilla::dom::WindowContext* aWindowContext,
     JSContext* aJSContext, mozilla::dom::Promise** aPromise) {
   nsIGlobalObject* global = xpc::CurrentNativeGlobal(aJSContext);
@@ -487,7 +506,7 @@ NS_IMETHODIMP nsBaseClipboard::GetDataIfSmallerThan(
 }
 
 NS_IMETHODIMP nsBaseClipboard::GetDataIfSmallerThanNative(
-    nsITransferable* aTransferable, uint64_t aThreshold,
+    nsITransferable153* aTransferable, uint64_t aThreshold,
     ClipboardType aWhichClipboard,
     mozilla::dom::WindowContext* aWindowContext) {
   MOZ_CLIPBOARD_LOG("%s: clipboard=%d", __FUNCTION__, aWhichClipboard);
@@ -497,7 +516,7 @@ NS_IMETHODIMP nsBaseClipboard::GetDataIfSmallerThanNative(
     return NS_ERROR_FAILURE;
   }
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -648,7 +667,7 @@ NS_IMETHODIMP nsBaseClipboard::GetDataSnapshot(
     return NS_ERROR_INVALID_ARG;
   }
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -668,7 +687,7 @@ NS_IMETHODIMP nsBaseClipboard::GetDataSnapshot(
   // If cache data is valid, we are the last ones to put something on the native
   // clipboard, then check if the data is from the same-origin page,
   if (auto* clipboardCache = GetClipboardCacheIfValid(aWhichClipboard)) {
-    nsCOMPtr<nsITransferable> trans = clipboardCache->GetTransferable();
+    nsCOMPtr<nsITransferable153> trans = clipboardCache->GetTransferable();
     MOZ_ASSERT(trans);
 
     if (nsCOMPtr<nsIPrincipal> principal = trans->GetDataPrincipal()) {
@@ -692,7 +711,7 @@ already_AddRefed<nsIClipboardDataSnapshot>
 nsBaseClipboard::MaybeCreateGetRequestFromClipboardCache(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aClipboardType,
     mozilla::dom::WindowContext* aRequestingWindowContext) {
-  MOZ_DIAGNOSTIC_ASSERT(nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+  MOZ_DIAGNOSTIC_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
 
   if (!mozilla::StaticPrefs::widget_clipboard_use_cached_data_enabled()) {
     return nullptr;
@@ -706,7 +725,7 @@ nsBaseClipboard::MaybeCreateGetRequestFromClipboardCache(
     return nullptr;
   }
 
-  nsITransferable* cachedTransferable = clipboardCache->GetTransferable();
+  nsITransferable153* cachedTransferable = clipboardCache->GetTransferable();
   MOZ_ASSERT(cachedTransferable);
 
   nsTArray<nsCString> transferableFlavors;
@@ -740,7 +759,7 @@ void nsBaseClipboard::GetDataSnapshotInternal(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aClipboardType,
     mozilla::dom::WindowContext* aRequestingWindowContext,
     nsIClipboardGetDataSnapshotCallback* aCallback) {
-  MOZ_ASSERT(nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+  MOZ_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
 
   if (nsCOMPtr<nsIClipboardDataSnapshot> clipboardDataSnapshot =
           MaybeCreateGetRequestFromClipboardCache(aFlavorList, aClipboardType,
@@ -768,7 +787,7 @@ NS_IMETHODIMP nsBaseClipboard::GetDataSnapshotSync(
     return NS_ERROR_INVALID_ARG;
   }
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -811,7 +830,7 @@ NS_IMETHODIMP nsBaseClipboard::GetDataSnapshotSync(
 NS_IMETHODIMP nsBaseClipboard::EmptyClipboard(ClipboardType aWhichClipboard) {
   MOZ_CLIPBOARD_LOG("%s: clipboard=%d", __FUNCTION__, aWhichClipboard);
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -849,14 +868,14 @@ NS_IMETHODIMP nsBaseClipboard::EmptyClipboard(ClipboardType aWhichClipboard) {
 mozilla::Result<nsTArray<nsCString>, nsresult>
 nsBaseClipboard::GetFlavorsFromClipboardCache(ClipboardType aClipboardType) {
   MOZ_ASSERT(mozilla::StaticPrefs::widget_clipboard_use_cached_data_enabled());
-  MOZ_ASSERT(nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+  MOZ_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
 
   const auto* clipboardCache = GetClipboardCacheIfValid(aClipboardType);
   if (!clipboardCache) {
     return mozilla::Err(NS_ERROR_FAILURE);
   }
 
-  nsITransferable* cachedTransferable = clipboardCache->GetTransferable();
+  nsITransferable153* cachedTransferable = clipboardCache->GetTransferable();
   MOZ_ASSERT(cachedTransferable);
 
   nsTArray<nsCString> flavors;
@@ -882,7 +901,7 @@ nsBaseClipboard::HasDataMatchingFlavors(const nsTArray<nsCString>& aFlavorList,
                                         bool* aOutResult) {
   MOZ_CLIPBOARD_LOG("%s: clipboard=%d", __FUNCTION__, aWhichClipboard);
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -955,7 +974,7 @@ void nsBaseClipboard::AsyncHasNativeClipboardDataMatchingFlavors(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aWhichClipboard,
     HasMatchingFlavorsCallback&& aCallback) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   MOZ_CLIPBOARD_LOG(
       "nsBaseClipboard::AsyncHasNativeClipboardDataMatchingFlavors: "
@@ -980,7 +999,7 @@ void nsBaseClipboard::AsyncGetNativeClipboardData(
 }
 
 void nsBaseClipboard::ClearClipboardCache(ClipboardType aClipboardType) {
-  MOZ_ASSERT(nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+  MOZ_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
   const mozilla::UniquePtr<ClipboardCache>& cache = mCaches[aClipboardType];
   MOZ_ASSERT(cache);
   cache->Clear();
@@ -991,7 +1010,7 @@ void nsBaseClipboard::RequestUserConfirmation(
     mozilla::dom::WindowContext* aWindowContext,
     nsIPrincipal* aRequestingPrincipal,
     nsIClipboardGetDataSnapshotCallback* aCallback) {
-  MOZ_ASSERT(nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+  MOZ_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
   MOZ_ASSERT(aCallback);
 
   if (!aWindowContext) {
@@ -1058,7 +1077,7 @@ void nsBaseClipboard::RequestUserConfirmation(
 }
 
 /* static */
-nsresult nsBaseClipboard::SanitizeForClipboard(nsITransferable* aTransferable) {
+nsresult nsBaseClipboard::SanitizeForClipboard(nsITransferable153* aTransferable) {
   NS_ENSURE_ARG(aTransferable);
 
   nsTArray<nsCString> flavors;
@@ -1097,7 +1116,7 @@ NS_IMPL_ISUPPORTS(nsBaseClipboard::ClipboardDataSnapshot,
                   nsIClipboardDataSnapshot)
 
 nsBaseClipboard::ClipboardDataSnapshot::ClipboardDataSnapshot(
-    nsIClipboard::ClipboardType aClipboardType, int32_t aSequenceNumber,
+    nsIClipboard153::ClipboardType aClipboardType, int32_t aSequenceNumber,
     nsTArray<nsCString>&& aFlavors, bool aFromCache,
     nsBaseClipboard* aClipboard,
     mozilla::dom::WindowContext* aRequestingWindowContext)
@@ -1109,7 +1128,7 @@ nsBaseClipboard::ClipboardDataSnapshot::ClipboardDataSnapshot(
       mRequestingWindowContext(aRequestingWindowContext) {
   MOZ_ASSERT(mClipboard);
   MOZ_ASSERT(
-      mClipboard->nsIClipboard::IsClipboardTypeSupported(mClipboardType));
+      mClipboard->nsIClipboard153::IsClipboardTypeSupported(mClipboardType));
 }
 
 NS_IMETHODIMP nsBaseClipboard::ClipboardDataSnapshot::GetValid(
@@ -1125,7 +1144,7 @@ NS_IMETHODIMP nsBaseClipboard::ClipboardDataSnapshot::GetFlavorList(
 }
 
 NS_IMETHODIMP nsBaseClipboard::ClipboardDataSnapshot::GetData(
-    nsITransferable* aTransferable,
+    nsITransferable153* aTransferable,
     nsIAsyncClipboardRequestCallback* aCallback) {
   MOZ_CLIPBOARD_LOG("ClipboardDataSnapshot::GetData: %p", this);
 
@@ -1220,7 +1239,7 @@ NS_IMETHODIMP nsBaseClipboard::ClipboardDataSnapshot::GetData(
 }
 
 NS_IMETHODIMP nsBaseClipboard::ClipboardDataSnapshot::GetDataSync(
-    nsITransferable* aTransferable) {
+    nsITransferable153* aTransferable) {
   MOZ_CLIPBOARD_LOG("ClipboardDataSnapshot::GetDataSync: %p", this);
 
   if (!aTransferable) {
@@ -1334,7 +1353,7 @@ bool nsBaseClipboard::ClipboardDataSnapshot::IsValid() {
 
 void nsBaseClipboard::ClipboardDataSnapshot::GetDataInternal(
     nsTArray<nsCString>&& aTypes, nsTArray<nsCString>::index_type aIndex,
-    nsITransferable* aTransferable, GetDataInternalCallback&& aCallback) {
+    nsITransferable153* aTransferable, GetDataInternalCallback&& aCallback) {
   MOZ_ASSERT(aIndex < aTypes.Length());
 
   // Since this is an async operation, we need to check if the data is still
@@ -1376,7 +1395,7 @@ NS_IMPL_ISUPPORTS(nsBaseClipboard::ClipboardPopulatedDataSnapshot,
                   nsIClipboardDataSnapshot)
 
 nsBaseClipboard::ClipboardPopulatedDataSnapshot::ClipboardPopulatedDataSnapshot(
-    nsITransferable* aTransferable)
+    nsITransferable153* aTransferable)
     : mTransferable(aTransferable) {
   MOZ_ASSERT(mTransferable);
   aTransferable->FlavorsTransferableCanExport(mFlavors);
@@ -1397,7 +1416,7 @@ NS_IMETHODIMP nsBaseClipboard::ClipboardPopulatedDataSnapshot::GetFlavorList(
 }
 
 NS_IMETHODIMP nsBaseClipboard::ClipboardPopulatedDataSnapshot::GetData(
-    nsITransferable* aTransferable,
+    nsITransferable153* aTransferable,
     nsIAsyncClipboardRequestCallback* aCallback) {
   if (!aTransferable || !aCallback) {
     return NS_ERROR_INVALID_ARG;
@@ -1415,7 +1434,7 @@ NS_IMETHODIMP nsBaseClipboard::ClipboardPopulatedDataSnapshot::GetData(
 }
 
 NS_IMETHODIMP nsBaseClipboard::ClipboardPopulatedDataSnapshot::GetDataSync(
-    nsITransferable* aTransferable) {
+    nsITransferable153* aTransferable) {
   MOZ_CLIPBOARD_LOG("ClipboardPopulatedDataSnapshot::GetDataSync: %p", this);
 
   if (!aTransferable) {
@@ -1462,7 +1481,7 @@ mozilla::Maybe<uint64_t> nsBaseClipboard::GetClipboardCacheInnerWindowId(
 
 nsBaseClipboard::ClipboardCache* nsBaseClipboard::GetClipboardCacheIfValid(
     ClipboardType aClipboardType) {
-  MOZ_ASSERT(nsIClipboard::IsClipboardTypeSupported(aClipboardType));
+  MOZ_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aClipboardType));
 
   const mozilla::UniquePtr<ClipboardCache>& cache = mCaches[aClipboardType];
   MOZ_ASSERT(cache);
@@ -1488,7 +1507,8 @@ nsBaseClipboard::ClipboardCache* nsBaseClipboard::GetClipboardCacheIfValid(
 
 void nsBaseClipboard::ClipboardCache::Clear() {
   if (mClipboardOwner) {
-    mClipboardOwner->LosingOwnership(mTransferable);
+    nsCOMPtr<nsITransferable> transferable = do_QueryInterface(mTransferable);
+    mClipboardOwner->LosingOwnership(transferable);
     mClipboardOwner = nullptr;
   }
   mTransferable = nullptr;
@@ -1496,7 +1516,7 @@ void nsBaseClipboard::ClipboardCache::Clear() {
 }
 
 nsresult nsBaseClipboard::ClipboardCache::GetData(
-    nsITransferable* aTransferable) const {
+    nsITransferable153* aTransferable) const {
   MOZ_ASSERT(aTransferable);
   MOZ_ASSERT(mozilla::StaticPrefs::widget_clipboard_use_cached_data_enabled());
 

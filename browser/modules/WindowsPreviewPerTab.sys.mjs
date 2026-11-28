@@ -163,7 +163,10 @@ function PreviewController(win, tab) {
 }
 
 PreviewController.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsITaskbarPreviewController"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsITaskbarPreviewController",
+    "nsITaskbarPreviewController153",
+  ]),
 
   destroy() {
     this.tab.removeEventListener("TabAttrModified", this);

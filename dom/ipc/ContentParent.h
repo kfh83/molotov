@@ -245,7 +245,7 @@ class ContentParent final : public PContentParent,
   /**
    * Create an nsITransferable with the specified data flavor types.
    */
-  static mozilla::Result<nsCOMPtr<nsITransferable>, nsresult>
+  static mozilla::Result<nsCOMPtr<nsITransferable153>, nsresult>
   CreateClipboardTransferable(const nsTArray<nsCString>& aTypes);
 
   /**
@@ -959,52 +959,52 @@ class ContentParent final : public PContentParent,
 
   mozilla::ipc::IPCResult RecvSetClipboard(
       const IPCTransferable& aTransferable,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const MaybeDiscarded<WindowContext>& aRequestingWindowContext);
 
   template <typename GetClipboardDataFunction>
   nsresult GetClipboardDataInternal(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
       IPCTransferableDataOrError* aResult,
       GetClipboardDataFunction&& aFunction);
 
   mozilla::ipc::IPCResult RecvGetClipboard(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
       IPCTransferableDataOrError* aTransferableDataOrError);
 
   mozilla::ipc::IPCResult RecvGetClipboardDataIfSmallerThan(
       nsTArray<nsCString>&& aTypes, uint64_t aThreshold,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
       GetClipboardDataIfSmallerThanResolver&& aResolver);
 
   mozilla::ipc::IPCResult RecvEmptyClipboard(
-      const nsIClipboard::ClipboardType& aWhichClipboard);
+      const nsIClipboard153::ClipboardType& aWhichClipboard);
 
   mozilla::ipc::IPCResult RecvClipboardHasType(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard, bool* aHasType);
+      const nsIClipboard153::ClipboardType& aWhichClipboard, bool* aHasType);
 
   mozilla::ipc::IPCResult RecvGetClipboardDataSnapshot(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
       mozilla::NotNull<nsIPrincipal*> aRequestingPrincipal,
       GetClipboardDataSnapshotResolver&& aResolver);
 
   mozilla::ipc::IPCResult RecvGetClipboardDataSnapshotSync(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
       ClipboardReadRequestOrError* aRequestOrError);
 
   already_AddRefed<PClipboardWriteRequestParent>
   AllocPClipboardWriteRequestParent(
-      const nsIClipboard::ClipboardType& aClipboardType,
+      const nsIClipboard153::ClipboardType& aClipboardType,
       const MaybeDiscarded<WindowContext>& aSettingWindowContext);
 
   mozilla::ipc::IPCResult RecvGetIconForExtension(const nsACString& aFileExt,

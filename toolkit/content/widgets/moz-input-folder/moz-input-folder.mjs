@@ -128,7 +128,7 @@ export default class MozInputFolder extends MozInputText {
       Ci.nsIFilePicker
     );
     let mode = Ci.nsIFilePicker.modeGetFolder;
-    folderPicker.init(window.browsingContext, this.dialogTitle, mode);
+    folderPicker.init153(window.browsingContext, this.dialogTitle, mode);
     folderPicker.appendFilters(Ci.nsIFilePicker.filterAll);
 
     if (this.#folder && (await IOUtils.exists(this.#folder.path))) {

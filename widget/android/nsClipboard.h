@@ -16,7 +16,7 @@ class nsClipboard final : public nsBaseClipboard {
 
   NS_DECL_ISUPPORTS_INHERITED
 
-  static nsresult GetTextFromTransferable(nsITransferable* aTransferable,
+  static nsresult GetTextFromTransferable(nsITransferable153* aTransferable,
                                           nsString& aText, nsString& aHTML);
 
   mozilla::Result<int32_t, nsresult> GetNativeClipboardSequenceNumber(
@@ -24,7 +24,7 @@ class nsClipboard final : public nsBaseClipboard {
 
  protected:
   // Implement the native clipboard behavior.
-  NS_IMETHOD SetNativeClipboardData(nsITransferable* aTransferable,
+  NS_IMETHOD SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) override;
   virtual mozilla::Result<nsCOMPtr<nsISupports>, nsresult>
   GetNativeClipboardData(const nsACString& aFlavor,

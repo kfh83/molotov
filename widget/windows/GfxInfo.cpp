@@ -37,7 +37,8 @@ using namespace mozilla::gfx;
 using namespace mozilla::widget;
 
 #ifdef DEBUG
-NS_IMPL_ISUPPORTS_INHERITED(GfxInfo, GfxInfoBase, nsIGfxInfoDebug)
+NS_IMPL_ISUPPORTS_INHERITED(GfxInfo, GfxInfoBase, nsIGfxInfoDebug,
+                            nsIGfxInfoDebug153)
 #endif
 
 static void AssertNotWin32kLockdown() {

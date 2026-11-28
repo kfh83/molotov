@@ -47,7 +47,7 @@
 
 class nsDocShell;
 class nsIArray;
-class nsIBaseWindow;
+class nsIBaseWindow153;
 class nsIContent;
 class nsICSSDeclaration;
 class nsIDocShellTreeOwner153;
@@ -811,7 +811,7 @@ class nsGlobalWindowOuter final : public mozilla::dom::EventTarget,
   //
   // FIXME(emilio): Seems like updating the pres context dpi sync shouldn't be
   // all that much work and should avoid some hackiness?
-  mozilla::CSSToLayoutDeviceScale CSSToDevScaleForBaseWindow(nsIBaseWindow*);
+  mozilla::CSSToLayoutDeviceScale CSSToDevScaleForBaseWindow(nsIBaseWindow153*);
 
   void SetFocusedElement(mozilla::dom::Element* aElement,
                          uint32_t aFocusMethod = 0,

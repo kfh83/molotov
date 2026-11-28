@@ -23,7 +23,7 @@ async function getPNGFromClipboard(clipboard) {
     SpecialPowers.wrap(window).browsingContext.currentWindowContext
   );
   let obj = SpecialPowers.createBlankObject();
-  trans.getTransferData("image/png", obj);
+  trans.getTransferData153("image/png", obj);
   let rawStream = obj.value.QueryInterface(Ci.nsIInputStream);
 
   let stream = Cc["@mozilla.org/binaryinputstream;1"].createInstance();
@@ -69,7 +69,7 @@ add_task(async function test_copy_canvas_image() {
 
     await TestUtils.waitForCondition(() => {
       try {
-        return Services.clipboard.hasDataMatchingFlavors(
+        return Services.clipboard.hasDataMatchingFlavors153(
           ["application/x-moz-nativeimage", "image/png"],
           Services.clipboard.kGlobalClipboard
         );

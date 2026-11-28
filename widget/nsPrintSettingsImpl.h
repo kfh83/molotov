@@ -55,7 +55,16 @@ struct PrintSettingsInitializer {
 class nsPrintSettings : public nsIPrintSettings {
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSIPRINTSETTINGS52
   NS_DECL_NSIPRINTSETTINGS
+  using nsIPrintSettings::GetDuplex;
+  using nsIPrintSettings::GetOutputFormat;
+  using nsIPrintSettings::GetPrintBGColors;
+  using nsIPrintSettings::GetPrintBGImages;
+  using nsIPrintSettings::GetPrintInColor;
+  using nsIPrintSettings::GetPrintPageDelay;
+  using nsIPrintSettings::GetResolution;
+  using nsIPrintSettings::GetShrinkToFit;
   using PrintSettingsInitializer = mozilla::PrintSettingsInitializer;
 
   nsPrintSettings();
@@ -127,6 +136,18 @@ class nsPrintSettings : public nsIPrintSettings {
   nsString mToFileName;
   nsCOMPtr<nsIOutputStream> mOutputStream;
   bool mIsInitedFromPrinter = false;
+
+  // 52 members that later versions dropped.
+  int32_t mPrintOptions = kPrintOddPages | kPrintEvenPages;
+  int16_t mPrintRange = kRangeAllPages;
+  int32_t mStartPageRange = 1;
+  int32_t mEndPageRange = 1;
+  int16_t mHowToEnableFrameUI = kFrameEnableNone;
+  int16_t mPrintFrameTypeUsage = kUseInternalDefault;
+  int16_t mPrintFrameType = kFramesAsIs;
+  int16_t mPaperData = 0;
+  bool mIsCancelled = false;
+  bool mShowPrintProgress = true;
   bool mIsInitedFromPrefs = false;
 };
 

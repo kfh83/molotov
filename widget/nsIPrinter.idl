@@ -16,7 +16,7 @@ interface nsIPrinterInfo : nsISupports
   /**
    * nsIPrintSettings object containing the default settings for a printer.
    */
-  readonly attribute nsIPrintSettings defaultSettings;
+  readonly attribute nsIPrintSettings153 defaultSettings;
 };
 
 [scriptable, uuid(c8b2f4a6-3d91-4e7b-a052-9f1d8e6b4c27)]
@@ -60,7 +60,7 @@ interface nsIPrinter : nsISupports
    * values.
    */
   [implicit_jscontext]
-  Promise copyFromWithValidation(in nsIPrintSettings aSettingsToCopyFrom);
+  Promise copyFromWithValidation(in nsIPrintSettings153 aSettingsToCopyFrom);
 
   /**
    * Returns a Promise that resolves to true or false to indicate whether this

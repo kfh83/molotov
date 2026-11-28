@@ -10,7 +10,7 @@
 namespace mozilla {
 namespace widget {
 
-class HeadlessSound : public nsISound {
+class HeadlessSound : public nsISound, public nsISound153 {
  public:
   HeadlessSound();
 

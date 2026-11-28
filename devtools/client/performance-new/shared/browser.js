@@ -145,7 +145,7 @@ function openFilePickerForObjdir(window, pickerTitle, objdirs, changeObjdirs) {
   const FilePicker = Cc["@mozilla.org/filepicker;1"].createInstance(
     Ci.nsIFilePicker
   );
-  FilePicker.init(
+  FilePicker.init153(
     window.browsingContext,
     pickerTitle,
     FilePicker.modeGetFolder

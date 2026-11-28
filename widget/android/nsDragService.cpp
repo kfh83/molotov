@@ -35,7 +35,7 @@ already_AddRefed<nsDragService> nsDragService::GetInstance() {
   return service.forget();
 }
 
-already_AddRefed<nsIDragSession> nsDragService::CreateDragSession() {
+already_AddRefed<nsIDragSession153> nsDragService::CreateDragSession() {
   auto session = MakeRefPtr<nsDragSession>();
   return session.forget();
 }
@@ -68,7 +68,7 @@ nsresult nsDragSession::InvokeDragSessionImpl(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsITransferable> transferable =
+  nsCOMPtr<nsITransferable153> transferable =
       do_QueryElementAt(aTransferableArray, 0);
 
   nsAutoString html;
@@ -94,7 +94,7 @@ nsresult nsDragSession::InvokeDragSessionImpl(
 }
 
 NS_IMETHODIMP
-nsDragSession::GetData(nsITransferable* aTransferable, uint32_t aItem) {
+nsDragSession::GetData(nsITransferable153* aTransferable, uint32_t aItem) {
   if (!aTransferable) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -214,7 +214,7 @@ java::sdk::Bitmap::LocalRef nsDragSession::CreateDragImage(
   return bitmap;
 }
 
-void nsDragSession::SetData(nsITransferable* aTransferable) {
+void nsDragSession::SetData(nsITransferable153* aTransferable) {
   mTransferable = aTransferable;
   // Reset DataTransfer
   mDataTransfer = nullptr;
@@ -250,7 +250,7 @@ void nsDragSession::SetDropData(
     SetData(nullptr);
     return;
   }
-  nsCOMPtr<nsITransferable> transferable =
+  nsCOMPtr<nsITransferable153> transferable =
       do_CreateInstance("@mozilla.org/widget/transferable;1");
   transferable->Init(nullptr);
   transferable->SetTransferData(mime.get(), wrapper);

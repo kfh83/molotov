@@ -241,7 +241,7 @@ const DEFAULT_ACTIONS = {
       // should not do. Refactor to launch the print preview with
       // custom settings.
       Cc["@mozilla.org/gfx/printsettings-service;1"]
-        .getService(Ci.nsIPrintSettingsService)
+        .getService(Ci.nsIPrintSettingsService153)
         .maybeSaveLastUsedPrinterNameToPrefs(
           controller.browserWindow.PrintUtils.SAVE_TO_PDF_PRINTER
         );

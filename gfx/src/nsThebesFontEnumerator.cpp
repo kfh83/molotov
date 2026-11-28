@@ -16,12 +16,22 @@
 #include "nsString.h"  // for nsAutoCString, nsAutoString, etc
 #include "nsTArray.h"  // for nsTArray, nsTArray_Impl, etc
 #include "nscore.h"    // for char16_t, NS_IMETHODIMP
+#include "nsIClassInfoImpl.h"
 
 using mozilla::MakeUnique;
 using mozilla::Runnable;
 using mozilla::UniquePtr;
 
-NS_IMPL_ISUPPORTS(nsThebesFontEnumerator, nsIFontEnumerator)
+// Script sees both declarations of nsIFontEnumerator.
+#define NS_THEBESFONTENUMERATOR_CLASSINFO_CID      \
+  {0x61dd0852,                                     \
+   0xf21f,                                         \
+   0x4b55,                                         \
+   {0xbf, 0x38, 0x87, 0x76, 0x0c, 0xf1, 0x04, 0x89}}
+NS_IMPL_CLASSINFO(nsThebesFontEnumerator, nullptr, 0,
+                  NS_THEBESFONTENUMERATOR_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(nsThebesFontEnumerator, nsIFontEnumerator,
+                     nsIFontEnumerator153)
 
 nsThebesFontEnumerator::nsThebesFontEnumerator() = default;
 
@@ -50,6 +60,44 @@ nsThebesFontEnumerator::EnumerateFonts(const char* aLangGroup,
 
   return gfxPlatform::GetPlatform()->GetFontList(langGroupAtom, generic,
                                                  aResult);
+}
+
+NS_IMETHODIMP
+nsThebesFontEnumerator::EnumerateAllFonts(uint32_t* aCount,
+                                          char16_t*** aResult) {
+  return EnumerateFonts(nullptr, nullptr, aCount, aResult);
+}
+
+NS_IMETHODIMP
+nsThebesFontEnumerator::EnumerateFonts(const char* aLangGroup,
+                                       const char* aGeneric, uint32_t* aCount,
+                                       char16_t*** aResult) {
+  NS_ENSURE_ARG_POINTER(aCount);
+  NS_ENSURE_ARG_POINTER(aResult);
+
+  nsTArray<nsString> fontList;
+  if (NS_FAILED(EnumerateFonts(aLangGroup, aGeneric, fontList))) {
+    *aCount = 0;
+    *aResult = nullptr;
+    return NS_OK;
+  }
+
+  char16_t** fs = static_cast<char16_t**>(
+      moz_xmalloc(fontList.Length() * sizeof(char16_t*)));
+  for (uint32_t i = 0; i < fontList.Length(); i++) {
+    fs[i] = ToNewUnicode(fontList[i]);
+  }
+
+  *aResult = fs;
+  *aCount = fontList.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsThebesFontEnumerator::UpdateFontList(bool* aResult) {
+  gfxPlatform::GetPlatform()->UpdateFontList();
+  *aResult = false;  // always return false for now
+  return NS_OK;
 }
 
 struct EnumerateFontsPromise final {

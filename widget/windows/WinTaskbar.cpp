@@ -7,6 +7,7 @@
 #include "WinTaskbar.h"
 #include "TaskbarPreview.h"
 #include "nsITaskbarPreviewController.h"
+#include "nsIClassInfoImpl.h"
 
 #include "mozilla/RefPtr.h"
 #include "mozilla/widget/JumpListBuilder.h"
@@ -36,7 +37,7 @@
 namespace {
 
 HWND GetHWNDFromDocShell(nsIDocShell153* aShell) {
-  nsCOMPtr<nsIBaseWindow> baseWindow(do_QueryInterface(ToSupports(aShell)));
+  nsCOMPtr<nsIBaseWindow153> baseWindow(do_QueryInterface(ToSupports(aShell)));
   if (!baseWindow) {
     return nullptr;
   }
@@ -88,7 +89,8 @@ nsresult SetWindowAppUserModelProp(mozIDOMWindow* aParent,
 ///////////////////////////////////////////////////////////////////////////////
 // default nsITaskbarPreviewController
 
-class DefaultController final : public nsITaskbarPreviewController {
+class DefaultController final : public nsITaskbarPreviewController,
+                                public nsITaskbarPreviewController153 {
   ~DefaultController() {}
   HWND mWnd;
 
@@ -126,6 +128,21 @@ DefaultController::GetThumbnailAspectRatio(float* aThumbnailAspectRatio) {
   return NS_OK;
 }
 
+// deprecated
+NS_IMETHODIMP
+DefaultController::DrawPreview(nsISupports* ctx, bool* rDrawFrame) {
+  *rDrawFrame = true;
+  return NS_ERROR_UNEXPECTED;
+}
+
+// deprecated
+NS_IMETHODIMP
+DefaultController::DrawThumbnail(nsISupports* ctx, uint32_t width,
+                                 uint32_t height, bool* rDrawFrame) {
+  *rDrawFrame = false;
+  return NS_ERROR_UNEXPECTED;
+}
+
 NS_IMETHODIMP
 DefaultController::RequestThumbnail(nsITaskbarPreviewCallback* aCallback,
                                     uint32_t width, uint32_t height) {
@@ -157,7 +174,32 @@ DefaultController::OnActivate(bool* rAcceptActivation) {
 NS_IMETHODIMP
 DefaultController::OnClick(nsITaskbarPreviewButton* button) { return NS_OK; }
 
-NS_IMPL_ISUPPORTS(DefaultController, nsITaskbarPreviewController)
+NS_IMPL_ISUPPORTS(DefaultController, nsITaskbarPreviewController,
+                  nsITaskbarPreviewController153)
+
+// Native previews hold the 52 controller type; this wraps a controller that
+// only implements nsITaskbarPreviewController153.
+class Controller153Wrapper final : public nsITaskbarPreviewController {
+  ~Controller153Wrapper() {}
+  nsCOMPtr<nsITaskbarPreviewController153> mController;
+
+ public:
+  explicit Controller153Wrapper(nsITaskbarPreviewController153* aController)
+      : mController(aController) {}
+
+  NS_DECL_ISUPPORTS
+  NS_FORWARD_NSITASKBARPREVIEWCONTROLLER153(mController->)
+
+  NS_IMETHOD DrawPreview(nsISupports* ctx, bool* _retval) override {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  NS_IMETHOD DrawThumbnail(nsISupports* ctx, uint32_t width, uint32_t height,
+                           bool* _retval) override {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+};
+
+NS_IMPL_ISUPPORTS(Controller153Wrapper, nsITaskbarPreviewController)
 }  // namespace
 
 namespace mozilla {
@@ -166,7 +208,15 @@ namespace widget {
 ///////////////////////////////////////////////////////////////////////////////
 // nsIWinTaskbar
 
-NS_IMPL_ISUPPORTS(WinTaskbar, nsIWinTaskbar)
+// Class info lists nsIWinTaskbar first: script reaches the 52
+// createTaskbarTabPreview, which takes 52 controllers.
+#define NS_WINTASKBAR_CLASSINFO_CID                  \
+  {0x2ef892f0,                                       \
+   0x6efa,                                           \
+   0x404f,                                           \
+   {0x97, 0x10, 0x8c, 0x6a, 0x50, 0xc5, 0xf2, 0x7e}}
+NS_IMPL_CLASSINFO(WinTaskbar, nullptr, 0, NS_WINTASKBAR_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(WinTaskbar, nsIWinTaskbar, nsIWinTaskbar153)
 
 bool WinTaskbar::Initialize() {
   if (mTaskbar) return true;
@@ -313,10 +363,9 @@ WinTaskbar::GetAvailable(bool* aAvailable) {
   return NS_OK;
 }
 
-NS_IMETHODIMP
-WinTaskbar::CreateTaskbarTabPreview(nsIDocShell153* shell,
-                                    nsITaskbarPreviewController* controller,
-                                    nsITaskbarTabPreview** _retval) {
+nsresult WinTaskbar::DoCreateTaskbarTabPreview(
+    nsIDocShell153* shell, nsITaskbarPreviewController* controller,
+    nsITaskbarTabPreview** _retval) {
   if (!Initialize()) return NS_ERROR_NOT_AVAILABLE;
 
   NS_ENSURE_ARG_POINTER(shell);
@@ -338,6 +387,26 @@ WinTaskbar::CreateTaskbarTabPreview(nsIDocShell153* shell,
   preview.forget(_retval);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+WinTaskbar::CreateTaskbarTabPreview(nsIDocShell153* shell,
+                                    nsITaskbarPreviewController153* controller,
+                                    nsITaskbarTabPreview** _retval) {
+  nsCOMPtr<nsITaskbarPreviewController> controller52 =
+      do_QueryInterface(controller);
+  if (!controller52 && controller) {
+    controller52 = new Controller153Wrapper(controller);
+  }
+  return DoCreateTaskbarTabPreview(shell, controller52, _retval);
+}
+
+NS_IMETHODIMP
+WinTaskbar::CreateTaskbarTabPreview(nsIDocShell* shell,
+                                    nsITaskbarPreviewController* controller,
+                                    nsITaskbarTabPreview** _retval) {
+  nsCOMPtr<nsIDocShell153> shell153 = do_QueryInterface(shell);
+  return DoCreateTaskbarTabPreview(shell153, controller, _retval);
 }
 
 NS_IMETHODIMP
@@ -391,7 +460,7 @@ WinTaskbar::GetTaskbarProgress(nsIDocShell153* shell,
 
 NS_IMETHODIMP
 WinTaskbar::GetOverlayIconController(
-    nsIDocShell153* shell, nsITaskbarOverlayIconController** _retval) {
+    nsIDocShell153* shell, nsITaskbarOverlayIconController153** _retval) {
   nsCOMPtr<nsITaskbarWindowPreview> preview;
   nsresult rv = GetTaskbarWindowPreview(shell, getter_AddRefs(preview));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -400,17 +469,56 @@ WinTaskbar::GetOverlayIconController(
 }
 
 NS_IMETHODIMP
+WinTaskbar::GetTaskbarWindowPreview(nsIDocShell* shell,
+                                    nsITaskbarWindowPreview** _retval) {
+  nsCOMPtr<nsIDocShell153> shell153 = do_QueryInterface(shell);
+  return GetTaskbarWindowPreview(shell153, _retval);
+}
+
+NS_IMETHODIMP
+WinTaskbar::GetTaskbarProgress(nsIDocShell* shell,
+                               nsITaskbarProgress** _retval) {
+  nsCOMPtr<nsIDocShell153> shell153 = do_QueryInterface(shell);
+  return GetTaskbarProgress(shell153, _retval);
+}
+
+NS_IMETHODIMP
+WinTaskbar::GetOverlayIconController(
+    nsIDocShell* shell, nsITaskbarOverlayIconController** _retval) {
+  nsCOMPtr<nsIDocShell153> shell153 = do_QueryInterface(shell);
+  nsCOMPtr<nsITaskbarWindowPreview> preview;
+  nsresult rv = GetTaskbarWindowPreview(shell153, getter_AddRefs(preview));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  return CallQueryInterface(preview, _retval);
+}
+
+NS_IMETHODIMP
 WinTaskbar::CreateJumpListBuilder(bool aPrivateBrowsing,
-                                  nsIJumpListBuilder** aJumpListBuilder) {
+                                  nsIJumpListBuilder153** aJumpListBuilder) {
   nsAutoString aumid;
   GenerateAppUserModelID(aumid, aPrivateBrowsing);
 
-  nsCOMPtr<nsIJumpListBuilder> builder = new JumpListBuilder(aumid);
+  nsCOMPtr<nsIJumpListBuilder153> builder = new JumpListBuilder(aumid);
   if (!builder) {
     return NS_ERROR_UNEXPECTED;
   }
 
   NS_IF_ADDREF(*aJumpListBuilder = builder);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WinTaskbar::CreateJumpListBuilder(nsIJumpListBuilder** aJumpListBuilder) {
+  if (JumpListBuilder::sBuildingList) {
+    return NS_ERROR_ALREADY_INITIALIZED;
+  }
+
+  nsAutoString aumid;
+  GenerateAppUserModelID(aumid);
+
+  RefPtr<JumpListBuilder> builder = new JumpListBuilder(aumid);
+  builder.forget(aJumpListBuilder);
   return NS_OK;
 }
 
@@ -461,6 +569,21 @@ WinTaskbar::PrepareFullScreen(void* aHWND, bool aFullScreen) {
   }
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+WinTaskbar::PrepareFullScreen(mozIDOMWindow* aWindow, bool aFullScreen) {
+  NS_ENSURE_ARG_POINTER(aWindow);
+
+  HWND toplevelHWND = ::GetAncestor(GetHWNDFromDOMWindow(aWindow), GA_ROOT);
+  if (!toplevelHWND) return NS_ERROR_INVALID_ARG;
+
+  return PrepareFullScreenHWND(toplevelHWND, aFullScreen);
+}
+
+NS_IMETHODIMP
+WinTaskbar::PrepareFullScreenHWND(void* aHWND, bool aFullScreen) {
+  return PrepareFullScreen(aHWND, aFullScreen);
 }
 
 }  // namespace widget

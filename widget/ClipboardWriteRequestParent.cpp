@@ -27,9 +27,9 @@ ClipboardWriteRequestParent::ClipboardWriteRequestParent(
 ClipboardWriteRequestParent::~ClipboardWriteRequestParent() = default;
 
 nsresult ClipboardWriteRequestParent::Init(
-    const nsIClipboard::ClipboardType aClipboardType,
+    const nsIClipboard153::ClipboardType aClipboardType,
     mozilla::dom::WindowContext* aSettingWindowContext) {
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID));
   if (!clipboard) {
     (void)PClipboardWriteRequestParent::Send__delete__(this, NS_ERROR_FAILURE);
     return NS_ERROR_FAILURE;
@@ -69,7 +69,7 @@ IPCResult ClipboardWriteRequestParent::RecvSetData(
   }
 
   nsresult rv = NS_ERROR_FAILURE;
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   if (NS_FAILED(rv)) {
     mAsyncSetClipboardData->Abort(rv);

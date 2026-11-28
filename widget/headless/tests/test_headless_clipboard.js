@@ -14,7 +14,7 @@ function getString(clipboard) {
 
   try {
     var data = {};
-    trans.getTransferData("text/plain", data);
+    trans.getTransferData153("text/plain", data);
 
     if (data) {
       data = data.value.QueryInterface(Ci.nsISupportsString);

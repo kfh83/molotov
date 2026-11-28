@@ -7,7 +7,7 @@
 
 webidl BrowsingContext;
 
-interface nsIDragService;
+interface nsIDragService153;
 
 /**
  * A driver for MockDragService, so that tests can mock system DND behavior.
@@ -34,7 +34,7 @@ interface nsIMockDragServiceController : nsISupports
    * drag events to it.  This can be done with MockRegistrar or by calling
    * the nsComponentManager directly.
    */
-  readonly attribute nsIDragService mockDragService;
+  readonly attribute nsIDragService153 mockDragService;
 
   /**
    * Issue the given event from our mock drag service, as if that type

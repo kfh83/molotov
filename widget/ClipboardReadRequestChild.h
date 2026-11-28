@@ -7,7 +7,7 @@
 
 #include "mozilla/PClipboardReadRequestChild.h"
 
-class nsITransferable;
+class nsITransferable153;
 
 namespace mozilla {
 

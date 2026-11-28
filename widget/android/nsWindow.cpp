@@ -2131,7 +2131,7 @@ void GeckoViewSupport::CreatePdf(
   auto stream = java::GeckoInputStream::New(nullptr);
   auto streamListener = MakeRefPtr<GeckoViewOutputStream>(stream);
 
-  nsCOMPtr<nsIPrintSettingsService> printSettingsService =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsService =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (!printSettingsService) {
     aGeckoResult->CompleteExceptionally(
@@ -2455,7 +2455,7 @@ RefPtr<MozPromise<bool, bool, false>> nsWindow::OnLoadRequest(
 float nsWindow::GetDPI() {
   float dpi = 160.0f;
 
-  nsCOMPtr<nsIScreen> screen = GetWidgetScreen();
+  nsCOMPtr<nsIScreen153> screen = GetWidgetScreen();
   if (screen) {
     screen->GetDpi(&dpi);
   }
@@ -2853,7 +2853,7 @@ void nsWindow::OnDragEvent(int32_t aAction, float aX, float aY,
         break;
     }
 
-    dragSession->SetDragAction(nsIDragService::DRAGDROP_ACTION_MOVE);
+    dragSession->SetDragAction(nsIDragService153::DRAGDROP_ACTION_MOVE);
   }
 
   WidgetDragEvent geckoEvent = aInput.ToWidgetEvent<WidgetDragEvent>(this);

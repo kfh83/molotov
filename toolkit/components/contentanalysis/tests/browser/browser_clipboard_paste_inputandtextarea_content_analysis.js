@@ -116,7 +116,7 @@ function setClipboardData(clipboardString) {
     Ci.nsISupportsString
   );
   str.data = clipboardString;
-  trans.setTransferData("text/plain", str);
+  trans.setTransferData153("text/plain", str);
 
   // Write to clipboard.
   Services.clipboard.setData(trans, null, Ci.nsIClipboard.kGlobalClipboard);

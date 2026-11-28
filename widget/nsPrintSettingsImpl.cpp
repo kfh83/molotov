@@ -7,6 +7,7 @@
 #include "prenv.h"
 #include "nsCoord.h"
 #include "nsPaper.h"
+#include "nsIPrintSession.h"
 #include "nsReadableUtils.h"
 #include "mozilla/DebugOnly.h"
 #include "mozilla/RefPtr.h"
@@ -15,7 +16,7 @@ using namespace mozilla;
 
 #define DEFAULT_MARGIN_WIDTH 0.5
 
-NS_IMPL_ISUPPORTS(nsPrintSettings, nsIPrintSettings)
+NS_IMPL_ISUPPORTS(nsPrintSettings, nsIPrintSettings, nsIPrintSettings52)
 
 nsPrintSettings::nsPrintSettings() {
   /* member initializers and constructor code */
@@ -680,7 +681,7 @@ int32_t nsPrintSettings::GetSheetOrientation() {
 }
 
 NS_IMETHODIMP
-nsPrintSettings::SetPageRanges(const nsTArray<int32_t>& aPages) {
+nsPrintSettings::SetPageRanges153(const nsTArray<int32_t>& aPages) {
   // Needs to be a set of (start, end) pairs.
   if (aPages.Length() % 2 != 0) {
     return NS_ERROR_FAILURE;
@@ -690,9 +691,14 @@ nsPrintSettings::SetPageRanges(const nsTArray<int32_t>& aPages) {
 }
 
 NS_IMETHODIMP
-nsPrintSettings::GetPageRanges(nsTArray<int32_t>& aPages) {
+nsPrintSettings::GetPageRanges153(nsTArray<int32_t>& aPages) {
   aPages = mPageRanges.Clone();
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrintSettings::GetPageRanges(nsTArray<int32_t>& aPages) {
+  return GetPageRanges153(aPages);
 }
 
 bool nsIPrintSettings::IsPageSkipped(int32_t aPageNum,
@@ -910,6 +916,16 @@ nsPrintSettings& nsPrintSettings::operator=(const nsPrintSettings& rhs) {
   mIsInitedFromPrinter = rhs.mIsInitedFromPrinter;
   mIsInitedFromPrefs = rhs.mIsInitedFromPrefs;
   mPrintPageDelay = rhs.mPrintPageDelay;
+  mPrintOptions = rhs.mPrintOptions;
+  mPrintRange = rhs.mPrintRange;
+  mStartPageRange = rhs.mStartPageRange;
+  mEndPageRange = rhs.mEndPageRange;
+  mHowToEnableFrameUI = rhs.mHowToEnableFrameUI;
+  mPrintFrameTypeUsage = rhs.mPrintFrameTypeUsage;
+  mPrintFrameType = rhs.mPrintFrameType;
+  mPaperData = rhs.mPaperData;
+  mIsCancelled = rhs.mIsCancelled;
+  mShowPrintProgress = rhs.mShowPrintProgress;
 
   for (int32_t i = 0; i < NUM_HEAD_FOOT; i++) {
     mHeaderStrs[i] = rhs.mHeaderStrs[i];
@@ -938,3 +954,257 @@ void nsPrintSettings::SetDefaultFileName() {
     SetToFileName(filename);
   }
 }
+
+// 52 members, adapted to the later ones.
+
+NS_IMETHODIMP nsPrintSettings::SetPrintOptions(int32_t aType, bool aTurnOnOff) {
+  if (aTurnOnOff) {
+    mPrintOptions |= aType;
+  } else {
+    mPrintOptions &= ~aType;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPrintOptions(int32_t aType, bool* aTurnOnOff) {
+  NS_ENSURE_ARG_POINTER(aTurnOnOff);
+  *aTurnOnOff = mPrintOptions & aType ? true : false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPrintOptionsBits(int32_t* aBits) {
+  NS_ENSURE_ARG_POINTER(aBits);
+  *aBits = mPrintOptions;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPrintOptionsBits(int32_t aBits) {
+  mPrintOptions = aBits;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::Clone(nsIPrintSettings52** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsCOMPtr<nsIPrintSettings> clone;
+  nsresult rv = Clone(getter_AddRefs(clone));
+  NS_ENSURE_SUCCESS(rv, rv);
+  clone.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::Assign(nsIPrintSettings52* aPS) {
+  nsCOMPtr<nsIPrintSettings> ps = do_QueryInterface(aPS);
+  NS_ENSURE_ARG(ps);
+  return Assign(ps.get());
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPrintSession(nsIPrintSession** aPrintSession) {
+  NS_ENSURE_ARG_POINTER(aPrintSession);
+  nsCOMPtr<nsIPrintSession> session = do_QueryReferent(mSession);
+  session.forget(aPrintSession);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPrintSession(nsIPrintSession* aPrintSession) {
+  mSession = do_GetWeakReference(aPrintSession);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetStartPageRange(int32_t* aStartPageRange) {
+  NS_ENSURE_ARG_POINTER(aStartPageRange);
+  nsTArray<int32_t> ranges;
+  GetPageRanges153(ranges);
+  *aStartPageRange = ranges.IsEmpty() ? mStartPageRange : ranges[0];
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetStartPageRange(int32_t aStartPageRange) {
+  mStartPageRange = aStartPageRange;
+  nsTArray<int32_t> ranges;
+  GetPageRanges153(ranges);
+  if (!ranges.IsEmpty()) {
+    return SetPageRanges153({mStartPageRange, mEndPageRange});
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetEndPageRange(int32_t* aEndPageRange) {
+  NS_ENSURE_ARG_POINTER(aEndPageRange);
+  nsTArray<int32_t> ranges;
+  GetPageRanges153(ranges);
+  *aEndPageRange = ranges.IsEmpty() ? mEndPageRange : ranges.LastElement();
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetEndPageRange(int32_t aEndPageRange) {
+  mEndPageRange = aEndPageRange;
+  nsTArray<int32_t> ranges;
+  GetPageRanges153(ranges);
+  if (!ranges.IsEmpty()) {
+    return SetPageRanges153({mStartPageRange, mEndPageRange});
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPrintRange(int16_t* aPrintRange) {
+  NS_ENSURE_ARG_POINTER(aPrintRange);
+  nsTArray<int32_t> ranges;
+  GetPageRanges153(ranges);
+  if (GetPrintSelectionOnly()) {
+    *aPrintRange = kRangeSelection;
+  } else if (!ranges.IsEmpty()) {
+    *aPrintRange = kRangeSpecifiedPageRange;
+  } else if (mPrintRange == kRangeFocusFrame) {
+    *aPrintRange = kRangeFocusFrame;
+  } else {
+    *aPrintRange = kRangeAllPages;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPrintRange(int16_t aPrintRange) {
+  mPrintRange = aPrintRange;
+  SetPrintSelectionOnly(aPrintRange == kRangeSelection);
+  if (aPrintRange == kRangeSpecifiedPageRange) {
+    return SetPageRanges153({mStartPageRange, mEndPageRange});
+  }
+  return SetPageRanges153(nsTArray<int32_t>());
+}
+
+#define PRINTSETTINGS_WSTRING_ADAPTER(_name)                         \
+  NS_IMETHODIMP nsPrintSettings::Get##_name(char16_t** aValue) {     \
+    NS_ENSURE_ARG_POINTER(aValue);                                   \
+    nsAutoString value;                                              \
+    nsresult rv = Get##_name(value);                                 \
+    NS_ENSURE_SUCCESS(rv, rv);                                       \
+    *aValue = ToNewUnicode(value);                                   \
+    return NS_OK;                                                    \
+  }                                                                  \
+  NS_IMETHODIMP nsPrintSettings::Set##_name(const char16_t* aValue) { \
+    return Set##_name(nsDependentString(aValue ? aValue : u""));     \
+  }
+
+PRINTSETTINGS_WSTRING_ADAPTER(Title)
+PRINTSETTINGS_WSTRING_ADAPTER(DocURL)
+PRINTSETTINGS_WSTRING_ADAPTER(HeaderStrLeft)
+PRINTSETTINGS_WSTRING_ADAPTER(HeaderStrCenter)
+PRINTSETTINGS_WSTRING_ADAPTER(HeaderStrRight)
+PRINTSETTINGS_WSTRING_ADAPTER(FooterStrLeft)
+PRINTSETTINGS_WSTRING_ADAPTER(FooterStrCenter)
+PRINTSETTINGS_WSTRING_ADAPTER(FooterStrRight)
+PRINTSETTINGS_WSTRING_ADAPTER(PrinterName)
+PRINTSETTINGS_WSTRING_ADAPTER(ToFileName)
+
+#undef PRINTSETTINGS_WSTRING_ADAPTER
+
+NS_IMETHODIMP nsPrintSettings::GetPaperName(char16_t** aPaperName) {
+  NS_ENSURE_ARG_POINTER(aPaperName);
+  nsAutoString paperId;
+  nsresult rv = GetPaperId(paperId);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aPaperName = ToNewUnicode(paperId);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPaperName(const char16_t* aPaperName) {
+  return SetPaperId(nsDependentString(aPaperName ? aPaperName : u""));
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPaperData(int16_t* aPaperData) {
+  NS_ENSURE_ARG_POINTER(aPaperData);
+  *aPaperData = mPaperData;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPaperData(int16_t aPaperData) {
+  mPaperData = aPaperData;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetHowToEnableFrameUI(
+    int16_t* aHowToEnableFrameUI) {
+  NS_ENSURE_ARG_POINTER(aHowToEnableFrameUI);
+  *aHowToEnableFrameUI = mHowToEnableFrameUI;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetHowToEnableFrameUI(
+    int16_t aHowToEnableFrameUI) {
+  mHowToEnableFrameUI = aHowToEnableFrameUI;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetIsCancelled(bool* aIsCancelled) {
+  NS_ENSURE_ARG_POINTER(aIsCancelled);
+  *aIsCancelled = mIsCancelled;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetIsCancelled(bool aIsCancelled) {
+  mIsCancelled = aIsCancelled;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPrintFrameTypeUsage(
+    int16_t* aPrintFrameTypeUsage) {
+  NS_ENSURE_ARG_POINTER(aPrintFrameTypeUsage);
+  *aPrintFrameTypeUsage = mPrintFrameTypeUsage;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPrintFrameTypeUsage(
+    int16_t aPrintFrameTypeUsage) {
+  mPrintFrameTypeUsage = aPrintFrameTypeUsage;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPrintFrameType(int16_t* aPrintFrameType) {
+  NS_ENSURE_ARG_POINTER(aPrintFrameType);
+  *aPrintFrameType = mPrintFrameType;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPrintFrameType(int16_t aPrintFrameType) {
+  mPrintFrameType = aPrintFrameType;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetShowPrintProgress(bool* aShowPrintProgress) {
+  NS_ENSURE_ARG_POINTER(aShowPrintProgress);
+  *aShowPrintProgress = mShowPrintProgress;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetShowPrintProgress(bool aShowPrintProgress) {
+  mShowPrintProgress = aShowPrintProgress;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetPrintToFile(bool* aPrintToFile) {
+  NS_ENSURE_ARG_POINTER(aPrintToFile);
+  *aPrintToFile = GetOutputDestination() == kOutputDestinationFile;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetPrintToFile(bool aPrintToFile) {
+  return SetOutputDestination(aPrintToFile ? kOutputDestinationFile
+                                           : kOutputDestinationPrinter);
+}
+
+NS_IMETHODIMP nsPrintSettings::GetMarginInTwips(nsIntMargin& aMargin) {
+  aMargin = GetMarginInTwips();
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetEdgeInTwips(nsIntMargin& aEdge) {
+  aEdge = GetEdgeInTwips();
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::GetUnwriteableMarginInTwips(
+    nsIntMargin& aUnwriteableMargin) {
+  aUnwriteableMargin = GetUnwriteableMarginInTwips();
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettings::SetupSilentPrinting() { return NS_OK; }

@@ -31,9 +31,9 @@ native nscolor(nscolor);
 
 interface nsIArray;
 interface nsICycleCollectorListener;
-interface nsIDragSession;
+interface nsIDragSession153;
 interface nsIPreloadedStyleSheet;
-interface nsITransferable;
+interface nsITransferable153;
 interface nsIQueryContentEventResult;
 interface nsIDOMWindow;
 interface nsIFile;
@@ -1152,7 +1152,7 @@ interface nsIDOMWindowUtils153 : nsISupports {
    */
   [binaryname(SendContentCommandEvent)]
   void sendContentCommandEvent153(in AString aType,
-                               [optional] in nsITransferable aTransferable,
+                               [optional] in nsITransferable153 aTransferable,
                                [optional] in AString aString,
                                [optional] in uint32_t aOffset,
                                [optional] in AString aReplaceSrcString,
@@ -2247,7 +2247,7 @@ interface nsIDOMWindowUtils153 : nsISupports {
   Element getWheelScrollTarget();
 
   // The current drag session on this widget of this window (if any).
-  readonly attribute nsIDragSession dragSession;
+  readonly attribute nsIDragSession153 dragSession;
 
   // Get/Set microtask level. If you don't know how microtasks work both in the
   // specification and Gecko, please don't use this.

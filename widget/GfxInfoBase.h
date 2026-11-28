@@ -31,7 +31,7 @@ class GfxInfoBase : public nsIGfxInfo,
                     public nsSupportsWeakReference
 #ifdef DEBUG
     ,
-                    public nsIGfxInfoDebug
+                    public nsIGfxInfoDebug153
 #endif
 {
  public:

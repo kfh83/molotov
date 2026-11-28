@@ -208,15 +208,15 @@ void nsNativeDragTarget::ProcessDrag(EventMessage aEventMessage,
   currSession->GetDragAction(&geckoAction);
 
   int32_t childDragAction = currSession->TakeChildProcessDragAction();
-  if (childDragAction != nsIDragService::DRAGDROP_ACTION_UNINITIALIZED) {
+  if (childDragAction != nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED) {
     geckoAction = childDragAction;
   }
 
-  if (nsIDragService::DRAGDROP_ACTION_LINK & geckoAction) {
+  if (nsIDragService153::DRAGDROP_ACTION_LINK & geckoAction) {
     *pdwEffect = DROPEFFECT_LINK;
-  } else if (nsIDragService::DRAGDROP_ACTION_COPY & geckoAction) {
+  } else if (nsIDragService153::DRAGDROP_ACTION_COPY & geckoAction) {
     *pdwEffect = DROPEFFECT_COPY;
-  } else if (nsIDragService::DRAGDROP_ACTION_MOVE & geckoAction) {
+  } else if (nsIDragService153::DRAGDROP_ACTION_MOVE & geckoAction) {
     *pdwEffect = DROPEFFECT_MOVE;
   } else {
     *pdwEffect = DROPEFFECT_NONE;
@@ -392,7 +392,7 @@ nsNativeDragTarget::DragLeave() {
   LOGI("[%p] %s | dispatching dragexit event", this, __FUNCTION__);
   DispatchDragDropEvent(eDragExit, gDragLastPoint);
 
-  nsCOMPtr<nsIDragSession> currentDragSession =
+  nsCOMPtr<nsIDragSession153> currentDragSession =
       mDragService->GetCurrentSession(mWidget);
 
   if (currentDragSession) {
@@ -431,7 +431,7 @@ void nsNativeDragTarget::DragCancel() {
     }
     if (mDragService) {
       ModifierKeyState modifierKeyState;
-      RefPtr<nsIDragSession> session = mDragService->GetCurrentSession(mWidget);
+      RefPtr<nsIDragSession153> session = mDragService->GetCurrentSession(mWidget);
       if (session) {
         LOGI("[%p] %s | modifier-keys: %u | ending canceled drag session", this,
              __FUNCTION__, modifierKeyState.GetModifiers());

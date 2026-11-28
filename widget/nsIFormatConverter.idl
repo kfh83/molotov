@@ -3,25 +3,26 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsISupports.idl"
+#include "nsIArray.idl"
 
 [scriptable, uuid(948A0023-E3A7-11d2-96CF-0060B0FB9956)]
 interface nsIFormatConverter : nsISupports
-{
+{  
   /**
     * Get the list of the "input" data flavors (mime types as nsISupportsCString),
-    * in otherwords, the flavors that this converter can convert "from" (the
+    * in otherwords, the flavors that this converter can convert "from" (the 
     * incoming data to the converter).
     */
-  Array<ACString> getInputDataFlavors ( ) ;
+  nsIArray getInputDataFlavors ( ) ;
 
   /**
     * Get the list of the "output" data flavors (mime types as nsISupportsCString),
-    * in otherwords, the flavors that this converter can convert "to" (the
+    * in otherwords, the flavors that this converter can convert "to" (the 
     * outgoing data to the converter).
     *
     * @param  aDataFlavorList fills list with supported flavors
     */
-  Array<ACString> getOutputDataFlavors ( ) ;
+  nsIArray getOutputDataFlavors ( ) ;
 
   /**
     * Determines whether a conversion from one flavor to another is supported
@@ -38,7 +39,52 @@ interface nsIFormatConverter : nsISupports
     * @param  aFromFormatConverter flavor to convert to (destination own the memory)
     * @returns returns NS_OK if it was converted
     */
-  void convert ( in string aFromDataFlavor, in nsISupports aFromData,
+  void convert ( in string aFromDataFlavor, in nsISupports aFromData, in unsigned long aDataLen,
+                   in string aToDataFlavor, out nsISupports aToData, out unsigned long aDataToLen ) ; 
+
+};
+
+/**
+ * nsIFormatConverter as later versions declare it, with flavor arrays and no data lengths.
+ */
+[scriptable, uuid(f9c834b6-45d1-48d9-b7d3-8d0491fc0935)]
+interface nsIFormatConverter153 : nsISupports
+{
+  /**
+    * Get the list of the "input" data flavors (mime types as nsISupportsCString),
+    * in otherwords, the flavors that this converter can convert "from" (the
+    * incoming data to the converter).
+    */
+  [binaryname(GetInputDataFlavors)]
+  Array<ACString> getInputDataFlavors153 ( ) ;
+
+  /**
+    * Get the list of the "output" data flavors (mime types as nsISupportsCString),
+    * in otherwords, the flavors that this converter can convert "to" (the
+    * outgoing data to the converter).
+    *
+    * @param  aDataFlavorList fills list with supported flavors
+    */
+  [binaryname(GetOutputDataFlavors)]
+  Array<ACString> getOutputDataFlavors153 ( ) ;
+
+  /**
+    * Determines whether a conversion from one flavor to another is supported
+    *
+    * @param  aFromFormatConverter flavor to convert from
+    * @param  aFromFormatConverter flavor to convert to
+    */
+  boolean canConvert ( in string aFromDataFlavor, in string aToDataFlavor ) ;
+
+  /**
+    * Converts from one flavor to another.
+    *
+    * @param  aFromFormatConverter flavor to convert from
+    * @param  aFromFormatConverter flavor to convert to (destination own the memory)
+    * @returns returns NS_OK if it was converted
+    */
+  [binaryname(Convert)]
+  void convert153 ( in string aFromDataFlavor, in nsISupports aFromData,
                    in string aToDataFlavor, out nsISupports aToData ) ;
 
 };

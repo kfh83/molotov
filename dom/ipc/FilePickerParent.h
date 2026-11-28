@@ -19,12 +19,12 @@ namespace mozilla::dom {
 
 class FilePickerParent : public PFilePickerParent {
  public:
-  FilePickerParent(const nsString& aTitle, const nsIFilePicker::Mode& aMode,
+  FilePickerParent(const nsString& aTitle, const nsIFilePicker153::Mode& aMode,
                    BrowsingContext* aBrowsingContext)
       : mTitle(aTitle),
         mMode(aMode),
         mBrowsingContext(aBrowsingContext),
-        mResult(nsIFilePicker::returnOK) {}
+        mResult(nsIFilePicker153::returnOK) {}
 
  private:
   virtual ~FilePickerParent();
@@ -32,7 +32,7 @@ class FilePickerParent : public PFilePickerParent {
  public:
   NS_INLINE_DECL_REFCOUNTING(FilePickerParent, final)
 
-  void Done(nsIFilePicker::ResultCode aResult);
+  void Done(nsIFilePicker153::ResultCode aResult);
 
   struct BlobImplOrString {
     RefPtr<BlobImpl> mBlobImpl;
@@ -51,17 +51,17 @@ class FilePickerParent : public PFilePickerParent {
       nsTArray<nsString>&& aFilters, nsTArray<nsString>&& aFilterNames,
       nsTArray<nsString>&& aRawFilters, const nsString& aDisplayDirectory,
       const nsString& aDisplaySpecialDirectory, const nsString& aOkButtonLabel,
-      const nsIFilePicker::CaptureTarget& aCapture);
+      const nsIFilePicker153::CaptureTarget& aCapture);
 
   virtual void ActorDestroy(ActorDestroyReason aWhy) override;
 
-  class FilePickerShownCallback : public nsIFilePickerShownCallback {
+  class FilePickerShownCallback : public nsIFilePickerShownCallback153 {
    public:
     explicit FilePickerShownCallback(FilePickerParent* aFilePickerParent)
         : mFilePickerParent(aFilePickerParent) {}
 
     NS_DECL_ISUPPORTS
-    NS_DECL_NSIFILEPICKERSHOWNCALLBACK
+    NS_DECL_NSIFILEPICKERSHOWNCALLBACK153
 
     void Destroy();
 
@@ -95,12 +95,12 @@ class FilePickerParent : public PFilePickerParent {
 
   RefPtr<IORunnable> mRunnable;
   RefPtr<FilePickerShownCallback> mCallback;
-  nsCOMPtr<nsIFilePicker> mFilePicker;
+  nsCOMPtr<nsIFilePicker153> mFilePicker;
 
   nsString mTitle;
-  nsIFilePicker::Mode mMode;
+  nsIFilePicker153::Mode mMode;
   RefPtr<mozilla::dom::BrowsingContext> mBrowsingContext;
-  nsIFilePicker::ResultCode mResult;
+  nsIFilePicker153::ResultCode mResult;
 };
 
 }  // namespace mozilla::dom

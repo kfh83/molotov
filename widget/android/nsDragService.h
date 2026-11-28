@@ -10,7 +10,7 @@
 #include "AndroidGraphics.h"
 #include "mozilla/java/GeckoDragAndDropNatives.h"
 
-class nsITransferable;
+class nsITransferable153;
 
 /**
  * Android native nsIDragSession implementation
@@ -18,14 +18,14 @@ class nsITransferable;
 class nsDragSession : public nsBaseDragSession {
  public:
   // nsIDragSession
-  NS_IMETHOD GetData(nsITransferable* aTransferable, uint32_t anItem) override;
+  NS_IMETHOD GetData(nsITransferable153* aTransferable, uint32_t anItem) override;
   NS_IMETHOD GetNumDropItems(uint32_t* aNumItems) override;
   NS_IMETHOD IsDataFlavorSupported(const char* aDataFlavor,
                                    bool* _retval) override;
   NS_IMETHOD
   UpdateDragImage(nsINode* aImage, int32_t aImageX, int32_t aImageY) override;
 
-  void SetData(nsITransferable* aTransferable);
+  void SetData(nsITransferable153* aTransferable);
 
   void SetDropData(mozilla::java::GeckoDragAndDrop::DropData::Param aDropData);
 
@@ -47,7 +47,7 @@ class nsDragSession : public nsBaseDragSession {
       nsINode* aNode, const mozilla::Maybe<mozilla::CSSIntRegion>& aRegion);
 
   // our source data items
-  nsCOMPtr<nsITransferable> mTransferable;
+  nsCOMPtr<nsITransferable153> mTransferable;
 };
 
 /**
@@ -58,7 +58,7 @@ class nsDragService final : public nsBaseDragService {
   static already_AddRefed<nsDragService> GetInstance();
 
  protected:
-  already_AddRefed<nsIDragSession> CreateDragSession() override;
+  already_AddRefed<nsIDragSession153> CreateDragSession() override;
 };
 
 #endif  // nsDragService_h_

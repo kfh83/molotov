@@ -13,14 +13,14 @@ function setClipboard(path) {
   );
   trans.init(null);
   trans.addDataFlavor("application/x-moz-file");
-  trans.setTransferData("application/x-moz-file", file);
+  trans.setTransferData153("application/x-moz-file", file);
 
   trans.addDataFlavor("text/plain");
   const str = Cc["@mozilla.org/supports-string;1"].createInstance(
     Ci.nsISupportsString
   );
   str.data = "Alternate";
-  trans.setTransferData("text/plain", str);
+  trans.setTransferData153("text/plain", str);
 
   // Write to clipboard.
   Services.clipboard.setData(trans, null, Ci.nsIClipboard.kGlobalClipboard);

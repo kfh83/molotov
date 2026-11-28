@@ -35,6 +35,88 @@ interface nsITaskbarPreviewController : nsISupports
 {
   /**
    * The width of the preview image. This value is allowed to change at any
+   * time. See drawPreview for more information.
+   */
+  readonly attribute unsigned long width;
+
+  /**
+   * The height of the preview image. This value is allowed to change at any
+   * time.  See drawPreview for more information.
+   */
+  readonly attribute unsigned long height;
+
+  /**
+   * The aspect ratio of the thumbnail - this does not need to match the ratio
+   * of the preview. This value is allowed to change at any time. See
+   * drawThumbnail for more information.
+   */
+  readonly attribute float thumbnailAspectRatio;
+
+  [deprecated]
+  boolean drawPreview(in nsISupports ctx);
+
+  [deprecated]
+  boolean drawThumbnail(in nsISupports ctx, in unsigned long width, in unsigned long height);
+
+  /**
+   * Invoked by nsITaskbarPreview when it needs to render the preview.
+   *
+   * @param aCallback Async callback the controller should invoke once
+   * the thumbnail is rendered. aCallback receives as its only parameter
+   * a canvas containing the preview image.
+   */
+  void requestPreview(in nsITaskbarPreviewCallback aCallback);
+
+  /**
+   * An asynchronous version of drawPreview and drawThumbnail apis
+   * implemented in nsITaskbarPreviewController.
+   *
+   * Note: it is guaranteed that width/height == thumbnailAspectRatio
+   * (modulo rounding errors)
+   *
+   * Also note that the context is not attached to a canvas element.
+   *
+   * @param aCallback Async callback the controller should invoke once
+   * the thumbnail is rendered. aCallback receives as its only parameter
+   * a canvas containing the thumbnail image. Canvas dimensions should
+   * match the requested width or height otherwise setting the thumbnail
+   * will fail.
+   * @param width The width of the requested thumbnail
+   * @param height The height of the requested thumbnail
+   */
+  void requestThumbnail(in nsITaskbarPreviewCallback aCallback,
+                        in unsigned long width, in unsigned long height);
+
+  /**
+   * Invoked when the user presses the close button on the tab preview.
+   */
+  void onClose();
+
+  /**
+   * Invoked when the user clicks on the tab preview.
+   *
+   * @return true if the top level window corresponding to the preview should
+   *         be activated, false if activation is not accepted.
+   */
+  boolean onActivate();
+
+  /**
+   * Invoked when one of the buttons on the window preview's toolbar is pressed.
+   *
+   * @param button The button that was pressed. This can be compared with the
+   *               buttons returned by nsITaskbarWindowPreview.getButton.
+   */
+  void onClick(in nsITaskbarPreviewButton button);
+};
+
+/**
+ * nsITaskbarPreviewController as later versions declare it.
+ */
+[scriptable, uuid(5f6fa94c-2e97-4514-b04b-dbe5b7da80b5)]
+interface nsITaskbarPreviewController153 : nsISupports
+{
+  /**
+   * The width of the preview image. This value is allowed to change at any
    * time. See requestPreview for more information.
    */
   readonly attribute unsigned long width;

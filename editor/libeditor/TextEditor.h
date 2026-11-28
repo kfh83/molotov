@@ -23,7 +23,7 @@ class nsIDocumentEncoder;
 class nsIOutputStream;
 class nsIPrincipal;
 class nsISelectionController153;
-class nsITransferable;
+class nsITransferable153;
 
 namespace mozilla {
 namespace dom {
@@ -134,9 +134,9 @@ class TextEditor final : public EditorBase,
   // Overrides of EditorBase
   bool IsEmpty() const final;
 
-  bool CanPaste(nsIClipboard::ClipboardType aClipboardType) const final;
+  bool CanPaste(nsIClipboard153::ClipboardType aClipboardType) const final;
 
-  bool CanPasteTransferable(nsITransferable* aTransferable) final;
+  bool CanPasteTransferable(nsITransferable153* aTransferable) final;
 
   MOZ_CAN_RUN_SCRIPT nsresult
   HandleKeyPressEvent(WidgetKeyboardEvent* aKeyboardEvent) final;
@@ -566,21 +566,21 @@ class TextEditor final : public EditorBase,
 
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
   HandlePaste(AutoEditActionDataSetter& aEditActionData,
-              nsIClipboard::ClipboardType aClipboardType,
+              nsIClipboard153::ClipboardType aClipboardType,
               DataTransfer* aDataTransfer) final;
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
   HandlePasteAsQuotation(AutoEditActionDataSetter& aEditActionData,
-                         nsIClipboard::ClipboardType aClipboardType,
+                         nsIClipboard153::ClipboardType aClipboardType,
                          DataTransfer* aDataTransfer) final;
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
   HandlePasteTransferable(AutoEditActionDataSetter& aEditActionData,
-                          nsITransferable& aTransferable) final;
+                          nsITransferable153& aTransferable) final;
 
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
   InsertWithQuotationsAsSubAction(const nsAString& aQuotedText) final;
 
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
-  InsertTextFromTransferable(nsITransferable* transferable);
+  InsertTextFromTransferable(nsITransferable153* transferable);
 
   bool IsCopyToClipboardAllowedInternal() const final;
 

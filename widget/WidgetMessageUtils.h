@@ -115,10 +115,10 @@ DEFINE_IPC_SERIALIZER_WITH_FIELDS(mozilla::DimensionRequest, mDimensionKind, mX,
                                   mY, mWidth, mHeight);
 
 template <>
-struct ParamTraits<nsIClipboard::ClipboardType>
+struct ParamTraits<nsIClipboard153::ClipboardType>
     : public ContiguousEnumSerializerInclusive<
-          nsIClipboard::ClipboardType, nsIClipboard::kSelectionClipboard,
-          nsIClipboard::kSelectionCache> {};
+          nsIClipboard153::ClipboardType, nsIClipboard153::kSelectionClipboard,
+          nsIClipboard153::kSelectionCache> {};
 
 template <>
 struct ParamTraits<mozilla::NativeKeyBindingsType>

@@ -12,7 +12,9 @@
 #include "nsCOMPtr.h"
 #include "nsString.h"
 #include "nsTArray.h"
+#include "nsIClassInfoImpl.h"
 
+class mozIDOMWindowProxy;
 class nsISimpleEnumerator;
 class nsIWidget;
 class nsIGlobalObject;
@@ -21,20 +23,58 @@ namespace mozilla::dom {
 class BrowsingContext;
 }
 
-class nsBaseFilePicker : public nsIFilePicker {
+class nsBaseFilePicker : public nsIFilePicker, public nsIFilePicker153 {
  public:
   nsBaseFilePicker();
 
+  NS_IMETHOD QueryInterface(REFNSIID aIID, void** aInstancePtr) override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) AddRef() override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) Release() override = 0;
+
+  using nsIFilePicker153::modeOpen;
+  using nsIFilePicker153::modeSave;
+  using nsIFilePicker153::modeGetFolder;
+  using nsIFilePicker153::modeOpenMultiple;
+  using nsIFilePicker153::returnOK;
+  using nsIFilePicker153::returnCancel;
+  using nsIFilePicker153::returnReplace;
+  using nsIFilePicker153::filterAll;
+  using nsIFilePicker153::filterHTML;
+  using nsIFilePicker153::filterText;
+  using nsIFilePicker153::filterImages;
+  using nsIFilePicker153::filterXML;
+  using nsIFilePicker153::filterXUL;
+  using nsIFilePicker153::filterApps;
+  using nsIFilePicker153::filterAllowURLs;
+  using nsIFilePicker153::filterAudio;
+  using nsIFilePicker153::filterVideo;
+
+  // Declared identically by both twins and implemented by subclasses.
+  using nsIFilePicker153::AppendFilter;
+  using nsIFilePicker153::GetDefaultString;
+  using nsIFilePicker153::SetDefaultString;
+  using nsIFilePicker153::GetDefaultExtension;
+  using nsIFilePicker153::SetDefaultExtension;
+  using nsIFilePicker153::GetFile;
+  using nsIFilePicker153::GetFileURL;
+
   // nsIFilePicker
+  NS_IMETHOD Init(mozIDOMWindowProxy* aParent, const nsAString& aTitle,
+                  int16_t aMode) override;
+  NS_IMETHOD Show(int16_t* aReturn) override;
+  NS_IMETHOD Open(nsIFilePickerShownCallback* aCallback) override;
+  NS_IMETHOD GetMode(int16_t* aMode) override;
+
+  // nsIFilePicker153
   NS_IMETHOD Init(mozilla::dom::BrowsingContext* aBrowsingContext,
-                  const nsAString& aTitle, nsIFilePicker::Mode aMode,
+                  const nsAString& aTitle, nsIFilePicker153::Mode aMode,
                   nsISupports* aGlobal) override;
-  NS_IMETHOD IsModeSupported(nsIFilePicker::Mode aMode, JSContext* aCx,
+  NS_IMETHOD IsModeSupported(nsIFilePicker153::Mode aMode, JSContext* aCx,
                              mozilla::dom::Promise** aPromise) override;
   NS_IMETHOD AppendFilters(int32_t filterMask) override;
   NS_IMETHOD AppendRawFilter(const nsAString& aFilter) override;
-  NS_IMETHOD GetCapture(nsIFilePicker::CaptureTarget* aCapture) override;
-  NS_IMETHOD SetCapture(nsIFilePicker::CaptureTarget aCapture) override;
+  NS_IMETHOD GetCapture(nsIFilePicker153::CaptureTarget* aCapture) override;
+  NS_IMETHOD SetCapture(nsIFilePicker153::CaptureTarget aCapture) override;
   NS_IMETHOD GetFilterIndex(int32_t* aFilterIndex) override;
   NS_IMETHOD SetFilterIndex(int32_t aFilterIndex) override;
   NS_IMETHOD GetFiles(nsISimpleEnumerator** aFiles) override;
@@ -45,7 +85,7 @@ class nsBaseFilePicker : public nsIFilePicker {
       const nsAString& aDisplayDirectory) override;
   NS_IMETHOD GetAddToRecentDocs(bool* aFlag) override;
   NS_IMETHOD SetAddToRecentDocs(bool aFlag) override;
-  NS_IMETHOD GetMode(nsIFilePicker::Mode* aMode) override;
+  NS_IMETHOD GetMode(nsIFilePicker153::Mode* aMode) override;
   NS_IMETHOD SetOkButtonLabel(const nsAString& aLabel) override;
   NS_IMETHOD GetOkButtonLabel(nsAString& aLabel) override;
 
@@ -73,7 +113,7 @@ class nsBaseFilePicker : public nsIFilePicker {
   virtual void InitNative(nsIWidget* aParent, const nsAString& aTitle) = 0;
 
   virtual nsresult ResolveSpecialDirectory(const nsAString& aSpecialDirectory);
-  bool MaybeBlockFilePicker(nsIFilePickerShownCallback* aCallback);
+  bool MaybeBlockFilePicker(nsIFilePickerShownCallback153* aCallback);
 
   // Records the time the native picker was shown to the user. Platform
   // subclasses call this just before showing the picker.
@@ -99,7 +139,7 @@ class nsBaseFilePicker : public nsIFilePicker {
 
   RefPtr<mozilla::dom::BrowsingContext> mBrowsingContext;
   nsCOMPtr<nsIGlobalObject> mGlobal;
-  nsIFilePicker::Mode mMode = nsIFilePicker::modeOpen;
+  nsIFilePicker153::Mode mMode = nsIFilePicker153::modeOpen;
   nsString mOkButtonLabel;
   nsTArray<nsString> mRawFilters;
   mozilla::TimeStamp mShowTime;

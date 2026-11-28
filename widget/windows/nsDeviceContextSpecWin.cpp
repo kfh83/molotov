@@ -68,7 +68,7 @@ nsDeviceContextSpecWin::~nsDeviceContextSpecWin() {
     mTempFile->Remove(/* recursive = */ false);
   }
 
-  if (nsCOMPtr<nsIPrintSettingsWin> ps = do_QueryInterface(mPrintSettings)) {
+  if (nsCOMPtr<nsIPrintSettingsWin153> ps = do_QueryInterface(mPrintSettings)) {
     ps->SetDeviceName(u""_ns);
     ps->SetDriverName(u""_ns);
     ps->SetDevMode(nullptr);
@@ -176,7 +176,7 @@ NS_IMETHODIMP nsDeviceContextSpecWin::Init(nsIPrintSettings* aPrintSettings,
       return NS_OK;
     }
 
-    nsCOMPtr<nsIPrintSettingsWin> psWin(do_QueryInterface(aPrintSettings));
+    nsCOMPtr<nsIPrintSettingsWin153> psWin(do_QueryInterface(aPrintSettings));
     if (psWin) {
       nsAutoString deviceName;
       nsAutoString driverName;

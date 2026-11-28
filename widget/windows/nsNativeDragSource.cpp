@@ -68,10 +68,10 @@ nsNativeDragSource::QueryContinueDrag(BOOL fEsc, DWORD grfKeyState) {
        __FUNCTION__, mozilla::TrueOrFalse(fEsc), grfKeyState,
        mozilla::TrueOrFalse((grfKeyState & MK_LBUTTON) ||
                             (grfKeyState & MK_RBUTTON)));
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (dragService) {
-    nsCOMPtr<nsIDragSession> session;
+    nsCOMPtr<nsIDragSession153> session;
     dragService->GetCurrentSession(nullptr, getter_AddRefs(session));
     if (session) {
       DWORD pos = ::GetMessagePos();

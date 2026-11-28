@@ -23,7 +23,7 @@ var gWbp;
 function printpreview() {
   gWbp = frameElts[1].contentWindow.docShell.initOrReusePrintPreviewViewer();
   let settings = Cc["@mozilla.org/gfx/printsettings-service;1"]
-                       .getService(Ci.nsIPrintSettingsService).createNewPrintSettings();
+                       .getService(Ci.nsIPrintSettingsService153).createNewPrintSettings();
   gWbp.printPreview(settings, frameElts[0].contentWindow);
 }
 
@@ -40,7 +40,7 @@ function run()
 {
 /** Test for Bug 396024 */
   var printService = Cc["@mozilla.org/gfx/printsettings-service;1"]
-                       .getService(Ci.nsIPrintSettingsService);
+                       .getService(Ci.nsIPrintSettingsService153);
 
   if (printService.lastUsedPrinterName != '') {
     printpreview();

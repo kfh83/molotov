@@ -10,23 +10,23 @@
 
 namespace IPC {
 template <>
-struct ParamTraits<nsIFilePicker::Mode>
+struct ParamTraits<nsIFilePicker153::Mode>
     : public ContiguousEnumSerializerInclusive<
-          nsIFilePicker::Mode, nsIFilePicker::Mode::modeOpen,
-          nsIFilePicker::Mode::modeOpenMultiple> {};
+          nsIFilePicker153::Mode, nsIFilePicker153::Mode::modeOpen,
+          nsIFilePicker153::Mode::modeOpenMultiple> {};
 
 template <>
-struct ParamTraits<nsIFilePicker::CaptureTarget>
+struct ParamTraits<nsIFilePicker153::CaptureTarget>
     : public ContiguousEnumSerializerInclusive<
-          nsIFilePicker::CaptureTarget,
-          nsIFilePicker::CaptureTarget::captureNone,
-          nsIFilePicker::CaptureTarget::captureEnv> {};
+          nsIFilePicker153::CaptureTarget,
+          nsIFilePicker153::CaptureTarget::captureNone,
+          nsIFilePicker153::CaptureTarget::captureEnv> {};
 
 template <>
-struct ParamTraits<nsIFilePicker::ResultCode>
+struct ParamTraits<nsIFilePicker153::ResultCode>
     : public ContiguousEnumSerializerInclusive<
-          nsIFilePicker::ResultCode, nsIFilePicker::ResultCode::returnOK,
-          nsIFilePicker::ResultCode::returnReplace> {};
+          nsIFilePicker153::ResultCode, nsIFilePicker153::ResultCode::returnOK,
+          nsIFilePicker153::ResultCode::returnReplace> {};
 }  // namespace IPC
 
 #endif  // mozilla_dom_filepicker_message_utils_h_

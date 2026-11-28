@@ -235,7 +235,7 @@ export let StartupOSIntegration = {
       Ci.nsIWindowsShellService
     );
     let winTaskbar = Cc["@mozilla.org/windows-taskbar;1"].getService(
-      Ci.nsIWinTaskbar
+      Ci.nsIWinTaskbar153
     );
 
     if (

@@ -619,6 +619,7 @@ NS_IMPL_CI_INTERFACE_GETTER(nsDocShell, nsIDocShell, nsIDocShell153,
                             nsIRefreshURI153, nsIRefreshURI,
                             nsIWebPageDescriptor153, nsIWebPageDescriptor,
                             nsIWebProgress153, nsIWebProgressListener153,
+                            nsIBaseWindow, nsIBaseWindow153,
                             nsIInterfaceRequestor)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
@@ -626,6 +627,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocShell)
   NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem153)
   NS_INTERFACE_MAP_ENTRY(nsIWebNavigation153)
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
+  NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIRefreshURI153)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
@@ -4531,7 +4533,7 @@ double nsDocShell::GetWidgetCSSToDeviceScale() {
   if (mParentWidget) {
     return mParentWidget->GetDefaultScale().scale;
   }
-  if (nsCOMPtr<nsIBaseWindow> ownerWindow = do_QueryInterface(mTreeOwner)) {
+  if (nsCOMPtr<nsIBaseWindow153> ownerWindow = do_QueryInterface(mTreeOwner)) {
     return ownerWindow->GetWidgetCSSToDeviceScale();
   }
   return 1.0;
@@ -4544,7 +4546,7 @@ nsDocShell::GetDevicePixelsPerDesktopPixel(double* aScale) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIBaseWindow> ownerWindow(do_QueryInterface(mTreeOwner));
+  nsCOMPtr<nsIBaseWindow153> ownerWindow(do_QueryInterface(mTreeOwner));
   if (ownerWindow) {
     return ownerWindow->GetDevicePixelsPerDesktopPixel(aScale);
   }
@@ -4566,7 +4568,7 @@ nsDocShell::SetPosition(int32_t aX, int32_t aY) {
 
 NS_IMETHODIMP
 nsDocShell::SetPositionDesktopPix(int32_t aX, int32_t aY) {
-  nsCOMPtr<nsIBaseWindow> ownerWindow(do_QueryInterface(mTreeOwner));
+  nsCOMPtr<nsIBaseWindow153> ownerWindow(do_QueryInterface(mTreeOwner));
   if (ownerWindow) {
     return ownerWindow->SetPositionDesktopPix(aX, aY);
   }
@@ -4710,7 +4712,7 @@ nsDocShell::GetVisibility(bool* aVisibility) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin(do_QueryInterface(mTreeOwner));
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin(do_QueryInterface(mTreeOwner));
   if (!treeOwnerAsWin) {
     *aVisibility = true;
     return NS_OK;
@@ -4860,7 +4862,7 @@ nsDocShell::SetTitle(const nsAString& aTitle) {
   // When title is set on the top object it should then be passed to the
   // tree owner.
   if (mBrowsingContext->IsTop()) {
-    nsCOMPtr<nsIBaseWindow> treeOwnerAsWin(do_QueryInterface(mTreeOwner));
+    nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin(do_QueryInterface(mTreeOwner));
     if (treeOwnerAsWin) {
       treeOwnerAsWin->SetTitle(aTitle);
     }
@@ -4877,6 +4879,45 @@ nsDocShell::SetTitle(const nsAString& aTitle) {
 
   return NS_OK;
 }
+
+NS_IMETHODIMP
+nsDocShell::InitWindow(nativeWindow aParentNativeWindow,
+                       nsIWidget* aParentWidget, int32_t aX, int32_t aY,
+                       int32_t aWidth, int32_t aHeight) {
+  SetParentWidget(aParentWidget);
+  SetPositionAndSize(aX, aY, aWidth, aHeight, 0);
+  return NS_OK;
+}
+
+// 153 docshells are created in nsDocShell::Create(BrowsingContext*).
+NS_IMETHODIMP
+nsDocShell::Create() { return NS_OK; }
+
+NS_IMETHODIMP
+nsDocShell::Repaint(bool aForce) {
+  RefPtr<PresShell> presShell = GetPresShell();
+  NS_ENSURE_TRUE(presShell, NS_ERROR_FAILURE);
+  nsIFrame* rootFrame = presShell->GetRootFrame();
+  NS_ENSURE_TRUE(rootFrame, NS_ERROR_FAILURE);
+  rootFrame->InvalidateFrameSubtree();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDocShell::GetParentNativeWindow(nativeWindow* aParentNativeWindow) {
+  NS_ENSURE_ARG_POINTER(aParentNativeWindow);
+  *aParentNativeWindow =
+      mParentWidget ? mParentWidget->GetNativeData(NS_NATIVE_WIDGET) : nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDocShell::SetParentNativeWindow(nativeWindow aParentNativeWindow) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsDocShell::SetFocus() { return NS_OK; }
 
 void nsDocShell::SetTitleOnHistoryEntry(bool aUpdateEntryInSessionHistory) {
   if (mActiveEntry && mBrowsingContext) {

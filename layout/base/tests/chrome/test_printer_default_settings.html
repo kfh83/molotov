@@ -25,10 +25,10 @@ async function run() {
 
       const printerInfo = await printer.printerInfo;
       const settings = printerInfo.defaultSettings;
-      settings.QueryInterface(Ci.nsIPrintSettings);
+      settings.QueryInterface(Ci.nsIPrintSettings153);
 
-      is(typeof settings.printerName, "string", "Printer name should be a string.");
-      is(settings.printerName, printer.name, "Print settings' printer should match the printer that created them.");
+      is(typeof settings.printerName153, "string", "Printer name should be a string.");
+      is(settings.printerName153, printer.name, "Print settings' printer should match the printer that created them.");
 
       is(typeof settings.paperId, "string", "Paper ID should never be null.");
       is(typeof settings.paperWidth, "number", "Paper width should never be null.");

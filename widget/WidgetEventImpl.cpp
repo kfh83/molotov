@@ -1151,27 +1151,27 @@ void WidgetDragEvent::InitDropEffectForTests() {
   MOZ_ASSERT(mFlags.mIsSynthesizedForTests);
   MOZ_ASSERT(mWidget);
 
-  nsCOMPtr<nsIDragSession> session = nsContentUtils::GetDragSession(mWidget);
+  nsCOMPtr<nsIDragSession153> session = nsContentUtils::GetDragSession(mWidget);
   if (NS_WARN_IF(!session)) {
     return;
   }
 
   uint32_t effectAllowed = session->GetEffectAllowedForTests();
-  uint32_t desiredDropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
+  uint32_t desiredDropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
 #ifdef XP_MACOSX
   if (IsAlt()) {
-    desiredDropEffect = IsMeta() ? nsIDragService::DRAGDROP_ACTION_LINK
-                                 : nsIDragService::DRAGDROP_ACTION_COPY;
+    desiredDropEffect = IsMeta() ? nsIDragService153::DRAGDROP_ACTION_LINK
+                                 : nsIDragService153::DRAGDROP_ACTION_COPY;
   }
 #else
   // On Linux, we know user's intention from API, but we should use
   // same modifiers as Windows for tests because GNOME on Ubuntu use
   // them and that makes each test simpler.
   if (IsControl()) {
-    desiredDropEffect = IsShift() ? nsIDragService::DRAGDROP_ACTION_LINK
-                                  : nsIDragService::DRAGDROP_ACTION_COPY;
+    desiredDropEffect = IsShift() ? nsIDragService153::DRAGDROP_ACTION_LINK
+                                  : nsIDragService153::DRAGDROP_ACTION_COPY;
   } else if (IsShift()) {
-    desiredDropEffect = nsIDragService::DRAGDROP_ACTION_MOVE;
+    desiredDropEffect = nsIDragService153::DRAGDROP_ACTION_MOVE;
   }
 #endif  // #ifdef XP_MACOSX #else
   // First, use modifier state for preferring action which is explicitly
@@ -1180,14 +1180,14 @@ void WidgetDragEvent::InitDropEffectForTests() {
     // Otherwise, use an action which is allowed at starting the session.
     desiredDropEffect = effectAllowed;
   }
-  if (desiredDropEffect & nsIDragService::DRAGDROP_ACTION_MOVE) {
-    session->SetDragAction(nsIDragService::DRAGDROP_ACTION_MOVE);
-  } else if (desiredDropEffect & nsIDragService::DRAGDROP_ACTION_COPY) {
-    session->SetDragAction(nsIDragService::DRAGDROP_ACTION_COPY);
-  } else if (desiredDropEffect & nsIDragService::DRAGDROP_ACTION_LINK) {
-    session->SetDragAction(nsIDragService::DRAGDROP_ACTION_LINK);
+  if (desiredDropEffect & nsIDragService153::DRAGDROP_ACTION_MOVE) {
+    session->SetDragAction(nsIDragService153::DRAGDROP_ACTION_MOVE);
+  } else if (desiredDropEffect & nsIDragService153::DRAGDROP_ACTION_COPY) {
+    session->SetDragAction(nsIDragService153::DRAGDROP_ACTION_COPY);
+  } else if (desiredDropEffect & nsIDragService153::DRAGDROP_ACTION_LINK) {
+    session->SetDragAction(nsIDragService153::DRAGDROP_ACTION_LINK);
   } else {
-    session->SetDragAction(nsIDragService::DRAGDROP_ACTION_NONE);
+    session->SetDragAction(nsIDragService153::DRAGDROP_ACTION_NONE);
   }
 }
 

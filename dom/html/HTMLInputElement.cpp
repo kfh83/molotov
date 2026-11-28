@@ -176,9 +176,9 @@ static constexpr const nsAttrValue::EnumTableEntry* kInputDefaultType =
     &kInputTypeTable[std::size(kInputTypeTable) - 1];
 
 static constexpr nsAttrValue::EnumTableEntry kCaptureTable[] = {
-    {"user", nsIFilePicker::captureUser},
-    {"environment", nsIFilePicker::captureEnv},
-    {"", nsIFilePicker::captureDefault},
+    {"user", nsIFilePicker153::captureUser},
+    {"environment", nsIFilePicker153::captureEnv},
+    {"", nsIFilePicker153::captureDefault},
 };
 
 static constexpr const nsAttrValue::EnumTableEntry* kCaptureDefault =
@@ -328,7 +328,7 @@ struct HTMLInputElement::FileData {
 };
 
 HTMLInputElement::nsFilePickerShownCallback::nsFilePickerShownCallback(
-    HTMLInputElement* aInput, nsIFilePicker* aFilePicker)
+    HTMLInputElement* aInput, nsIFilePicker153* aFilePicker)
     : mFilePicker(aFilePicker), mInput(aInput) {}
 
 NS_IMPL_ISUPPORTS(UploadLastDir::ContentPrefCallback, nsIContentPrefCallback2)
@@ -449,10 +449,10 @@ void GetDOMFileOrDirectoryPath(const OwningFileOrDirectory& aData,
 
 NS_IMETHODIMP
 HTMLInputElement::nsFilePickerShownCallback::Done(
-    nsIFilePicker::ResultCode aResult) {
+    nsIFilePicker153::ResultCode aResult) {
   mInput->PickerClosed();
 
-  if (aResult == nsIFilePicker::returnCancel) {
+  if (aResult == nsIFilePicker153::returnCancel) {
     RefPtr<HTMLInputElement> inputElement(mInput);
     return nsContentUtils::DispatchTrustedEvent(
         inputElement->OwnerDoc(), inputElement, u"cancel"_ns, CanBubble::eYes,
@@ -461,12 +461,12 @@ HTMLInputElement::nsFilePickerShownCallback::Done(
 
   mInput->OwnerDoc()->NotifyUserGestureActivation();
 
-  nsIFilePicker::Mode mode;
+  nsIFilePicker153::Mode mode;
   mFilePicker->GetMode(&mode);
 
   // Collect new selected filenames
   nsTArray<OwningFileOrDirectory> newFilesOrDirectories;
-  if (mode == nsIFilePicker::modeOpenMultiple) {
+  if (mode == nsIFilePicker153::modeOpenMultiple) {
     nsCOMPtr<nsISimpleEnumerator> iter;
     nsresult rv =
         mFilePicker->GetDomFileOrDirectoryEnumerator(getter_AddRefs(iter));
@@ -492,8 +492,8 @@ HTMLInputElement::nsFilePickerShownCallback::Done(
       element->SetAsFile() = domBlob->ToFile();
     }
   } else {
-    MOZ_ASSERT(mode == nsIFilePicker::modeOpen ||
-               mode == nsIFilePicker::modeGetFolder);
+    MOZ_ASSERT(mode == nsIFilePicker153::modeOpen ||
+               mode == nsIFilePicker153::modeGetFolder);
     nsCOMPtr<nsISupports> tmp;
     nsresult rv = mFilePicker->GetDomFileOrDirectory(getter_AddRefs(tmp));
     NS_ENSURE_SUCCESS(rv, rv);
@@ -505,7 +505,7 @@ HTMLInputElement::nsFilePickerShownCallback::Done(
     // Show a prompt to get user confirmation before allowing folder access.
     // This is to prevent sites from tricking the user into uploading files.
     // See Bug 1338637.
-    if (mode == nsIFilePicker::modeGetFolder) {
+    if (mode == nsIFilePicker153::modeGetFolder) {
       nsCOMPtr<nsIPromptCollection> prompter =
           do_GetService("@mozilla.org/embedcomp/prompt-collection;1");
       if (!prompter) {
@@ -617,14 +617,14 @@ HTMLInputElement::nsFilePickerShownCallback::Done(
 }
 
 NS_IMPL_ISUPPORTS(HTMLInputElement::nsFilePickerShownCallback,
-                  nsIFilePickerShownCallback)
+                  nsIFilePickerShownCallback153)
 
 class nsColorPickerShownCallback final : public nsIColorPickerShownCallback {
   ~nsColorPickerShownCallback() = default;
 
  public:
   nsColorPickerShownCallback(HTMLInputElement* aInput,
-                             nsIColorPicker* aColorPicker)
+                             nsIColorPicker153* aColorPicker)
       : mInput(aInput), mColorPicker(aColorPicker), mValueChanged(false) {}
 
   NS_DECL_ISUPPORTS
@@ -644,7 +644,7 @@ class nsColorPickerShownCallback final : public nsIColorPickerShownCallback {
   nsresult UpdateInternal(const nsAString& aColor, bool aTrustedUpdate);
 
   RefPtr<HTMLInputElement> mInput;
-  nsCOMPtr<nsIColorPicker> mColorPicker;
+  nsCOMPtr<nsIColorPicker153> mColorPicker;
   bool mValueChanged;
 };
 
@@ -889,7 +889,7 @@ nsresult HTMLInputElement::InitColorPicker() {
   nsContentUtils::GetLocalizedString(PropertiesFile::FORMS_PROPERTIES,
                                      "ColorPicker", title);
 
-  nsCOMPtr<nsIColorPicker> colorPicker =
+  nsCOMPtr<nsIColorPicker153> colorPicker =
       do_CreateInstance("@mozilla.org/colorpicker;1");
   if (!colorPicker) {
     return NS_ERROR_FAILURE;
@@ -948,18 +948,18 @@ nsresult HTMLInputElement::InitFilePicker(FilePickerType aType) {
                                             "FileUpload", doc, title);
   }
 
-  nsCOMPtr<nsIFilePicker> filePicker =
+  nsCOMPtr<nsIFilePicker153> filePicker =
       do_CreateInstance("@mozilla.org/filepicker;1");
   if (!filePicker) return NS_ERROR_FAILURE;
 
-  nsIFilePicker::Mode mode;
+  nsIFilePicker153::Mode mode;
 
   if (aType == FILE_PICKER_DIRECTORY) {
-    mode = nsIFilePicker::modeGetFolder;
+    mode = nsIFilePicker153::modeGetFolder;
   } else if (HasAttr(nsGkAtoms::multiple)) {
-    mode = nsIFilePicker::modeOpenMultiple;
+    mode = nsIFilePicker153::modeOpenMultiple;
   } else {
-    mode = nsIFilePicker::modeOpen;
+    mode = nsIFilePicker153::modeOpen;
   }
 
   nsresult rv = filePicker->Init(bc, title, mode, GetRelevantGlobal());
@@ -976,12 +976,12 @@ nsresult HTMLInputElement::InitFilePicker(FilePickerType aType) {
 
     if (StaticPrefs::dom_capture_enabled()) {
       if (const nsAttrValue* captureVal = GetParsedAttr(nsGkAtoms::capture)) {
-        filePicker->SetCapture(static_cast<nsIFilePicker::CaptureTarget>(
+        filePicker->SetCapture(static_cast<nsIFilePicker153::CaptureTarget>(
             captureVal->GetEnumValue()));
       }
     }
   } else {
-    filePicker->AppendFilters(nsIFilePicker::filterAll);
+    filePicker->AppendFilters(nsIFilePicker153::filterAll);
   }
 
   // Set default directory and filename
@@ -990,7 +990,7 @@ nsresult HTMLInputElement::InitFilePicker(FilePickerType aType) {
   const nsTArray<OwningFileOrDirectory>& oldFiles =
       GetFilesOrDirectoriesInternal();
 
-  nsCOMPtr<nsIFilePickerShownCallback> callback =
+  nsCOMPtr<nsIFilePickerShownCallback153> callback =
       new HTMLInputElement::nsFilePickerShownCallback(this, filePicker);
 
   nsCOMPtr<nsIObserverService> obs = services::GetObserverService();
@@ -1055,8 +1055,8 @@ void HTMLInputElement::InitUploadLastDir() {
 void HTMLInputElement::DestroyUploadLastDir() { NS_IF_RELEASE(gUploadLastDir); }
 
 nsresult UploadLastDir::FetchDirectoryAndDisplayPicker(
-    Document* aDoc, nsIFilePicker* aFilePicker,
-    nsIFilePickerShownCallback* aFpCallback) {
+    Document* aDoc, nsIFilePicker153* aFilePicker,
+    nsIFilePickerShownCallback153* aFpCallback) {
   MOZ_ASSERT(aDoc, "aDoc is null");
   MOZ_ASSERT(aFilePicker, "aFilePicker is null");
   MOZ_ASSERT(aFpCallback, "aFpCallback is null");
@@ -7267,9 +7267,9 @@ void HTMLInputElement::FieldSetDisabledChanged(bool aNotify) {
 }
 
 void HTMLInputElement::SetFilePickerFiltersFromAccept(
-    nsIFilePicker* filePicker) {
+    nsIFilePicker153* filePicker) {
   // We always add |filterAll|
-  filePicker->AppendFilters(nsIFilePicker::filterAll);
+  filePicker->AppendFilters(nsIFilePicker153::filterAll);
 
   NS_ASSERTION(HasAttr(nsGkAtoms::accept),
                "You should not call SetFilePickerFiltersFromAccept if the"
@@ -7316,13 +7316,13 @@ void HTMLInputElement::SetFilePickerFiltersFromAccept(
 
     // First, check for image/audio/video filters...
     if (token.EqualsLiteral("image/*")) {
-      filterMask = nsIFilePicker::filterImages;
+      filterMask = nsIFilePicker153::filterImages;
       filterBundle->GetStringFromName("imageFilter", extensionListStr);
     } else if (token.EqualsLiteral("audio/*")) {
-      filterMask = nsIFilePicker::filterAudio;
+      filterMask = nsIFilePicker153::filterAudio;
       filterBundle->GetStringFromName("audioFilter", extensionListStr);
     } else if (token.EqualsLiteral("video/*")) {
-      filterMask = nsIFilePicker::filterVideo;
+      filterMask = nsIFilePicker153::filterVideo;
       filterBundle->GetStringFromName("videoFilter", extensionListStr);
     } else if (token.First() == '.') {
       if (token.Contains(';') || token.Contains('*')) {

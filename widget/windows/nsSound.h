@@ -8,16 +8,24 @@
 
 #include "mozilla/StaticPtr.h"
 #include "nsISound.h"
+#include "nsIStreamLoader.h"
 
-class nsSound final : public nsISound {
+class nsSound final : public nsISound,
+                      public nsISound153,
+                      public nsIStreamLoaderObserver {
  public:
   static already_AddRefed<nsISound> GetInstance();
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSISOUND
+  NS_DECL_NSISTREAMLOADEROBSERVER
 
  private:
-  ~nsSound() = default;
+  ~nsSound();
+  void PurgeLastSound();
+
+  // The sound data play() handed to PlaySoundW, kept until it stops.
+  uint8_t* mLastSound = nullptr;
 
   static mozilla::StaticRefPtr<nsISound> sInstance;
 };

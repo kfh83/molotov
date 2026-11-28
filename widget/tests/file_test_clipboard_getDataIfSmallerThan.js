@@ -32,7 +32,7 @@ async function _doTest({ threshold, expected }) {
     is(result, true, "The returned value should be true");
 
     const data = SpecialPowers.createBlankObject();
-    transferable.getTransferData("text/plain", data);
+    transferable.getTransferData153("text/plain", data);
 
     is(
       data.value.QueryInterface(Ci.nsISupportsString).data,
@@ -44,7 +44,7 @@ async function _doTest({ threshold, expected }) {
 
     try {
       const data = SpecialPowers.createBlankObject();
-      transferable.getTransferData("text/plain", data);
+      transferable.getTransferData153("text/plain", data);
 
       ok(false, "getTransferData() should be failed");
     } catch (e) {
@@ -73,7 +73,7 @@ async function doAllTests({ isContentanalysisEnabled }) {
     Ci.nsISupportsString
   );
   supportsString.data = TEST_CONTENT;
-  transferable.setTransferData("text/plain", supportsString);
+  transferable.setTransferData153("text/plain", supportsString);
   clipboard.setData(transferable, null, clipboard.kGlobalClipboard);
 
   info("Test threshold larger than the data length");

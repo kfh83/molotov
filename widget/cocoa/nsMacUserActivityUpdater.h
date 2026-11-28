@@ -17,7 +17,7 @@ class nsMacUserActivityUpdater : public nsIMacUserActivityUpdater {
 
  protected:
   virtual ~nsMacUserActivityUpdater() {}
-  BaseWindow* GetCocoaWindow(nsIBaseWindow* aWindow);
+  BaseWindow* GetCocoaWindow(nsIBaseWindow153* aWindow);
 };
 
 #endif  // nsMacUserActivityUpdater_h_

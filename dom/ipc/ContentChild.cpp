@@ -1366,7 +1366,7 @@ void ContentChild::InitXPCOM(
     mPolicy->ApplyClone(&aXPCOMInit.domainPolicy());
   }
 
-  nsCOMPtr<nsIClipboard> clipboard(
+  nsCOMPtr<nsIClipboard153> clipboard(
       do_GetService("@mozilla.org/widget/clipboard;1"));
   if (nsCOMPtr<nsIClipboardProxy> clipboardProxy =
           do_QueryInterface(clipboard)) {

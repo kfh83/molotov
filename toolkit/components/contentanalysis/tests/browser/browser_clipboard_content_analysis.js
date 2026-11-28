@@ -26,7 +26,7 @@ function setClipboardHTMLData(htmlString) {
     Ci.nsISupportsString
   );
   str.data = htmlString;
-  trans.setTransferData("text/html", str);
+  trans.setTransferData153("text/html", str);
 
   // Write to clipboard.
   Services.clipboard.setData(trans, null, Ci.nsIClipboard.kGlobalClipboard);

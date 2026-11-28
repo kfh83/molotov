@@ -16,7 +16,7 @@ interface nsITouchBarUpdater : nsISupports
   /**
    * Updates an array of nsITouchBarInputs in the specified window.
    */
-  void updateTouchBarInputs(in nsIBaseWindow aWindow, in Array<nsITouchBarInput> aInputs);
+  void updateTouchBarInputs(in nsIBaseWindow153 aWindow, in Array<nsITouchBarInput> aInputs);
 
   /**
    * Enter the native Touch Bar customization window.
@@ -38,5 +38,5 @@ interface nsITouchBarUpdater : nsISupports
   /**
    * If aShowing is true, aPopover is shown. Otherwise, it is hidden.
    */
-  void showPopover(in nsIBaseWindow aWindow, in nsITouchBarInput aPopover, in boolean aShowing);
+  void showPopover(in nsIBaseWindow153 aWindow, in nsITouchBarInput aPopover, in boolean aShowing);
 };

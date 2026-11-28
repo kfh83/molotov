@@ -139,7 +139,7 @@ export function showFilePicker(
     fp.defaultString = suggestedFilename;
   }
 
-  fp.init(parentWindow.browsingContext, getString(key + ".title"), mode);
+  fp.init153(parentWindow.browsingContext, getString(key + ".title"), mode);
   fp.appendFilter(getString(key + ".filter"), "*.css");
   fp.appendFilters(fp.filterAll);
   fp.open(fpCallback);

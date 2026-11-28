@@ -3696,7 +3696,7 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
 - (BOOL)isDragInProgress {
   if (!mDragService) return NO;
 
-  nsCOMPtr<nsIDragSession> dragSession =
+  nsCOMPtr<nsIDragSession153> dragSession =
       mDragService->GetCurrentSession(mGeckoChild);
   return dragSession != nullptr;
 }
@@ -3786,11 +3786,11 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
 #define kDragServiceContractID "@mozilla.org/widget/dragservice;1"
 
 - (NSDragOperation)dragOperationFromDragAction:(int32_t)aDragAction {
-  if (nsIDragService::DRAGDROP_ACTION_LINK & aDragAction)
+  if (nsIDragService153::DRAGDROP_ACTION_LINK & aDragAction)
     return NSDragOperationLink;
-  if (nsIDragService::DRAGDROP_ACTION_COPY & aDragAction)
+  if (nsIDragService153::DRAGDROP_ACTION_COPY & aDragAction)
     return NSDragOperationCopy;
-  if (nsIDragService::DRAGDROP_ACTION_MOVE & aDragAction)
+  if (nsIDragService153::DRAGDROP_ACTION_MOVE & aDragAction)
     return NSDragOperationGeneric;
   return NSDragOperationNone;
 }
@@ -3829,7 +3829,7 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
     if (!mDragService) return NSDragOperationNone;
   }
 
-  nsCOMPtr<nsIDragSession> dragSession;
+  nsCOMPtr<nsIDragSession153> dragSession;
   if (aMessage == eDragEnter) {
     nsIWidget* widget = mGeckoChild;
     dragSession = mDragService->StartDragSession(widget);
@@ -3862,13 +3862,13 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
     }
 
     unsigned int modifierFlags = [[NSApp currentEvent] modifierFlags];
-    uint32_t action = nsIDragService::DRAGDROP_ACTION_MOVE;
+    uint32_t action = nsIDragService153::DRAGDROP_ACTION_MOVE;
     // force copy = option, alias = cmd-option, default is move
     if (modifierFlags & NSEventModifierFlagOption) {
       if (modifierFlags & NSEventModifierFlagCommand)
-        action = nsIDragService::DRAGDROP_ACTION_LINK;
+        action = nsIDragService153::DRAGDROP_ACTION_LINK;
       else
-        action = nsIDragService::DRAGDROP_ACTION_COPY;
+        action = nsIDragService153::DRAGDROP_ACTION_COPY;
     }
     dragSession->SetDragAction(action);
   }
@@ -3900,7 +3900,7 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
         // process. In this case, use the last event's action instead.
         nsDragSession* ds = static_cast<nsDragSession*>(dragSession.get());
         int32_t childDragAction = ds->TakeChildProcessDragAction();
-        if (childDragAction != nsIDragService::DRAGDROP_ACTION_UNINITIALIZED) {
+        if (childDragAction != nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED) {
           dragAction = childDragAction;
         }
 
@@ -4008,7 +4008,7 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
     NS_ASSERTION(mDragService, "Couldn't get a drag service - big problem!");
   }
 
-  nsCOMPtr<nsIDragSession> session =
+  nsCOMPtr<nsIDragSession153> session =
       mDragService->GetCurrentSession(mGeckoChild);
   if (session) {
     // Set the dragend point from the current mouse location
@@ -4032,7 +4032,7 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
     // All that said, NSDragOperationNone is still reliable.
     if (aOperation == NSDragOperationNone) {
       if (RefPtr dataTransfer = session->GetDataTransfer()) {
-        dataTransfer->SetDropEffectInt(nsIDragService::DRAGDROP_ACTION_NONE);
+        dataTransfer->SetDropEffectInt(nsIDragService153::DRAGDROP_ACTION_NONE);
       }
     }
 
@@ -4057,12 +4057,12 @@ static gfx::IntPoint GetIntegerDeltaForEvent(NSEvent* aEvent) {
            movedToPoint:(NSPoint)aPoint {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
 
-  nsCOMPtr<nsIDragService> dragService = mDragService;
+  nsCOMPtr<nsIDragService153> dragService = mDragService;
   if (!dragService) {
     dragService = do_GetService(kDragServiceContractID);
   }
   if (dragService) {
-    RefPtr<nsIDragSession> dragSession;
+    RefPtr<nsIDragSession153> dragSession;
     nsIWidget* widget = mGeckoChild;
     dragService->GetCurrentSession(widget, getter_AddRefs(dragSession));
     if (dragSession) {
@@ -4137,7 +4137,7 @@ static NSURL* GetPasteLocation(NSPasteboard* aPasteboard, bool aUseFallback) {
   gDraggedTransferables->GetLength(&count);
 
   for (uint32_t j = 0; j < count; j++) {
-    nsCOMPtr<nsITransferable> currentTransferable =
+    nsCOMPtr<nsITransferable153> currentTransferable =
         do_QueryElementAt(gDraggedTransferables, j);
     if (!currentTransferable) {
       return;
@@ -4224,7 +4224,7 @@ static NSURL* GetPasteLocation(NSPasteboard* aPasteboard, bool aUseFallback) {
       }
 
       for (uint32_t i = 0; i < transferableCount; i++) {
-        nsCOMPtr<nsITransferable> item =
+        nsCOMPtr<nsITransferable153> item =
             do_QueryElementAt(gDraggedTransferables, i);
         if (!item) {
           NS_ERROR("no transferable");
@@ -4477,7 +4477,7 @@ static NSURL* GetPasteLocation(NSPasteboard* aPasteboard, bool aUseFallback) {
 // Called if the service wants us to replace the current selection.
 - (BOOL)readSelectionFromPasteboard:(NSPasteboard*)pboard {
   nsresult rv = NS_OK;
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   if (NS_FAILED(rv)) {
     return NO;
@@ -5871,10 +5871,10 @@ void nsCocoaWindow::ConstrainPosition(DesktopIntPoint& aPoint) {
   width = std::max<int32_t>(frame.size.width, 1);
   height = std::max<int32_t>(frame.size.height, 1);
 
-  nsCOMPtr<nsIScreenManager> screenMgr =
+  nsCOMPtr<nsIScreenManager153> screenMgr =
       do_GetService("@mozilla.org/gfx/screenmanager;1");
   if (screenMgr) {
-    nsCOMPtr<nsIScreen> screen;
+    nsCOMPtr<nsIScreen153> screen;
     screenMgr->ScreenForRect(aPoint.x, aPoint.y, width, height,
                              getter_AddRefs(screen));
 

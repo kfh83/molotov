@@ -23,7 +23,7 @@ function setClipboardData(clipboardString) {
     Ci.nsISupportsString
   );
   str.data = clipboardString;
-  trans.setTransferData("text/plain", str);
+  trans.setTransferData153("text/plain", str);
 
   // Write to clipboard.
   Services.clipboard.setData(trans, null, Ci.nsIClipboard.kGlobalClipboard);
@@ -141,7 +141,7 @@ add_task(async function testClipboardPasteWithRedirectFocus() {
     "@mozilla.org/supports-string;1"
   ].createInstance(SpecialPowers.Ci.nsISupportsString);
   supportString.data = "plain text";
-  transferable.setTransferData("text/plain", supportString);
+  transferable.setTransferData153("text/plain", supportString);
 
   let tab = await BrowserTestUtils.openNewForegroundTab(gBrowser, PAGE_URL);
   let browser = tab.linkedBrowser;

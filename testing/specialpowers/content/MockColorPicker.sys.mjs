@@ -69,8 +69,16 @@ function MockColorPickerInstance(window) {
   this.showCallbackWrapped = null;
 }
 MockColorPickerInstance.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIColorPicker"]),
-  init(aBrowsingContext, aTitle, aInitialColor, aDefaultColors) {
+  QueryInterface: ChromeUtils.generateQI([
+    "nsIColorPicker",
+    "nsIColorPicker153",
+  ]),
+  init(aParent, aTitle, aInitialColor) {
+    this.browsingContext = aParent?.browsingContext ?? null;
+    this.initialColor = aInitialColor;
+    this.defaultColors = [];
+  },
+  init153(aBrowsingContext, aTitle, aInitialColor, aDefaultColors) {
     this.browsingContext = aBrowsingContext;
     this.initialColor = aInitialColor;
     this.defaultColors = aDefaultColors;

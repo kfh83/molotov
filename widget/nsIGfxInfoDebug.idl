@@ -9,13 +9,18 @@
 [scriptable, uuid(ca7b0bc7-c67c-4b79-8270-ed7ba002af08)]
 interface nsIGfxInfoDebug : nsISupports
 {
-  void spoofVendorID(in AString aVendorID);
-  void spoofDeviceID(in AString aDeviceID);
-
-  void spoofDriverVersion(in AString aDriverVersion);
+  void spoofVendorID(in DOMString aVendorID);
+  void spoofDeviceID(in DOMString aDeviceID);
+  
+  void spoofDriverVersion(in DOMString aDriverVersion);
 
   void spoofOSVersion(in unsigned long aVersion);
+};
 
+/** The later (Firefox 153) declaration of nsIGfxInfoDebug. */
+[scriptable, uuid(8e628ffe-f076-4b24-bc14-1e734b96dfd7)]
+interface nsIGfxInfoDebug153 : nsIGfxInfoDebug
+{
   void spoofOSVersionEx(in unsigned long aMajor,
                         in unsigned long aMinor,
                         in unsigned long aBuild,

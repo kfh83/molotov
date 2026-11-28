@@ -346,7 +346,7 @@ ContentAnalysisRequest::GetSourceWindowGlobal(
 }
 
 NS_IMETHODIMP
-ContentAnalysisRequest::GetTransferable(nsITransferable** aTransferable) {
+ContentAnalysisRequest::GetTransferable(nsITransferable153** aTransferable) {
   NS_IF_ADDREF(*aTransferable = mTransferable);
   return NS_OK;
 }
@@ -498,7 +498,7 @@ ContentAnalysisRequest::ContentAnalysisRequest(
 }
 
 ContentAnalysisRequest::ContentAnalysisRequest(
-    AnalysisType aAnalysisType, Reason aReason, nsITransferable* aTransferable,
+    AnalysisType aAnalysisType, Reason aReason, nsITransferable153* aTransferable,
     dom::WindowGlobalParent* aWindowGlobalParent,
     dom::WindowGlobalParent* aSourceWindowGlobal)
     : mAnalysisType(aAnalysisType),
@@ -647,7 +647,7 @@ static bool IsRequestReadyForAgent(nsIContentAnalysisRequest* aRequest) {
   NS_ENSURE_TRUE(!dataTransfer, false);
 
   // Any nsITransferable should have been expanded into individual requests.
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   NS_ENSURE_SUCCESS(aRequest->GetTransferable(getter_AddRefs(transferable)),
                     false);
   NS_ENSURE_TRUE(!transferable, false);
@@ -2506,7 +2506,7 @@ void AddCARForUpload(nsString&& filePath,
 }
 
 static nsresult AddClipboardCARForCustomData(
-    mozilla::dom::WindowGlobalParent* aWindowGlobal, nsITransferable* aTrans,
+    mozilla::dom::WindowGlobalParent* aWindowGlobal, nsITransferable153* aTrans,
     nsIURI* aURI, mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
     nsCString&& aUserActionId,
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
@@ -2547,7 +2547,7 @@ static nsresult AddClipboardCARForCustomData(
 
 static nsresult AddClipboardCARForText(
     mozilla::dom::WindowGlobalParent* aWindowGlobal,
-    nsITransferable* aTextTrans, const char* aFlavor, nsIURI* aURI,
+    nsITransferable153* aTextTrans, const char* aFlavor, nsIURI* aURI,
     mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
     nsCString&& aUserActionId,
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
@@ -2583,7 +2583,7 @@ static nsresult AddClipboardCARForText(
 
 static nsresult AddClipboardCARForFile(
     mozilla::dom::WindowGlobalParent* aWindowGlobal,
-    nsITransferable* aFileTrans, nsIURI* aURI,
+    nsITransferable153* aFileTrans, nsIURI* aURI,
     mozilla::dom::WindowGlobalParent* aSourceWindowGlobal,
     nsCString&& aUserActionId,
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aRequests) {
@@ -2613,7 +2613,7 @@ static Result<bool, nsresult> AddRequestsFromTransferableIfAny(
     nsTArray<RefPtr<nsIContentAnalysisRequest>>* aNewRequests) {
   NS_ENSURE_TRUE(aNewRequests, Err(NS_ERROR_INVALID_ARG));
 
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   NS_ENSURE_SUCCESS(
       aOriginalRequest->GetTransferable(getter_AddRefs(transferable)),
       Err(NS_ERROR_FAILURE));
@@ -3838,7 +3838,7 @@ ContentAnalysis::PrintToPDFToDetermineIfPrintAllowed(
 
 static nsresult CheckClipboard(
     ContentAnalysisCallback* aCallback, Maybe<int32_t> aClipboardSequenceNumber,
-    bool aStoreInCache, nsITransferable* aTransferable,
+    bool aStoreInCache, nsITransferable153* aTransferable,
     mozilla::dom::WindowGlobalParent* aWindowGlobal,
     mozilla::dom::WindowGlobalParent* aSourceWindowGlobal) {
   NoContentAnalysisResult caResult =
@@ -3922,7 +3922,7 @@ static nsresult CheckClipboard(
 // here we should add it to ContentAnalysis::kKnownClipboardTypes.
 void ContentAnalysis::CheckClipboardContentAnalysis(
     nsBaseClipboard* aClipboard, mozilla::dom::WindowGlobalParent* aWindow,
-    nsITransferable* aTransferable, nsIClipboard::ClipboardType aClipboardType,
+    nsITransferable153* aTransferable, nsIClipboard153::ClipboardType aClipboardType,
     ContentAnalysisCallback* aResolver, bool aForFullClipboard) {
   // Make sure we call aResolver on error.  Use the current value of
   // noCAResult.
@@ -3971,8 +3971,8 @@ void ContentAnalysis::CheckClipboardContentAnalysis(
 
 bool ContentAnalysis::CheckClipboardContentAnalysisSync(
     nsBaseClipboard* aClipboard, mozilla::dom::WindowGlobalParent* aWindow,
-    const nsCOMPtr<nsITransferable>& trans,
-    nsIClipboard::ClipboardType aClipboardType) {
+    const nsCOMPtr<nsITransferable153>& trans,
+    nsIClipboard153::ClipboardType aClipboardType) {
   bool requestDone = false;
   bool result;
   auto callback = MakeRefPtr<ContentAnalysisCallback>(

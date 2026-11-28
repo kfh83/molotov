@@ -1267,7 +1267,7 @@ class WidgetQueryContentEvent final : public WidgetGUIEvent {
     // mozilla::WritingMode value at the end (focus) of the selection
     mozilla::WritingMode mWritingMode;
     // Used by eQuerySelectionAsTransferable
-    nsCOMPtr<nsITransferable> mTransferable;
+    nsCOMPtr<nsITransferable153> mTransferable;
     // Used by eQueryTextContent with font ranges requested
     CopyableAutoTArray<mozilla::FontRange, 1> mFontRanges;
     // Used by eQueryTextRectArray

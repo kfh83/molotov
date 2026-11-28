@@ -9,7 +9,7 @@
 
 #include <gtk/gtk.h>
 
-class nsSound : public nsISound {
+class nsSound : public nsISound, public nsISound153 {
  public:
   nsSound();
 

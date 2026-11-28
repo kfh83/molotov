@@ -23,7 +23,7 @@ add_task(async function testPDFPrinterSettings() {
 
     Assert.equal(
       settings.outputDestination,
-      Ci.nsIPrintSettings.kOutputDestinationFile,
+      Ci.nsIPrintSettings153.kOutputDestinationFile,
       "Check the current settings have file destination"
     );
     ok(

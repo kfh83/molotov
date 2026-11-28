@@ -23,7 +23,8 @@ using namespace mozilla;
 using namespace mozilla::widget;
 
 #ifdef DEBUG
-NS_IMPL_ISUPPORTS_INHERITED(GfxInfo, GfxInfoBase, nsIGfxInfoDebug)
+NS_IMPL_ISUPPORTS_INHERITED(GfxInfo, GfxInfoBase, nsIGfxInfoDebug,
+                            nsIGfxInfoDebug153)
 #endif
 
 GfxInfo::GfxInfo() : mNumGPUsDetected(0), mMacOSVersion{0} {

@@ -114,7 +114,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1123480
       Suppstr.data = Ipsum;
       Transfer.init(Loadctx);
       Transfer.addDataFlavor("text/plain");
-      Transfer.setTransferData("text/plain", Suppstr);
+      Transfer.setTransferData153("text/plain", Suppstr);
 
       // Enabled private browsing mode should not cache any selection to disk; disabled should
       if (private) {
@@ -134,7 +134,7 @@ https://bugzilla.mozilla.org/show_bug.cgi?id=1123480
       // Sanitize the environment.
       Suppstr = nsSupportsString();
       Suppstr.data = SHORT_STRING_NO_CACHE;
-      Transfer.setTransferData("text/plain", Suppstr);
+      Transfer.setTransferData153("text/plain", Suppstr);
       await new Promise(resolve => setTimeout(resolve, 0));
       is(getClipboardCacheFDCount(), initialFdCount, "should drop the cache file, if any.");
 

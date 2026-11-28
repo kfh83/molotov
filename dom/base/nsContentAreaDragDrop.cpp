@@ -121,7 +121,19 @@ nsresult nsContentAreaDragDrop::GetDragData(
                           aPolicyContainer, aCookieJarSettings);
 }
 
-NS_IMPL_ISUPPORTS(nsContentAreaDragDropDataProvider, nsIFlavorDataProvider)
+NS_IMPL_ISUPPORTS(nsContentAreaDragDropDataProvider, nsIFlavorDataProvider153,
+                  nsIFlavorDataProvider)
+
+NS_IMETHODIMP
+nsContentAreaDragDropDataProvider::GetFlavorData(nsITransferable* aTransferable,
+                                                 const char* aFlavor,
+                                                 nsISupports** aData,
+                                                 uint32_t* aDataLen) {
+  NS_ENSURE_ARG_POINTER(aDataLen);
+  *aDataLen = 0;
+  nsCOMPtr<nsITransferable153> transferable = do_QueryInterface(aTransferable);
+  return GetFlavorData(transferable, aFlavor, aData);
+}
 
 // SaveURIToFile
 // used on platforms where it's possible to drag items (e.g. images)
@@ -171,7 +183,7 @@ nsresult nsContentAreaDragDropDataProvider::SaveURIToFile(
 //    OS-specific drag information.
 //
 NS_IMETHODIMP
-nsContentAreaDragDropDataProvider::GetFlavorData(nsITransferable* aTransferable,
+nsContentAreaDragDropDataProvider::GetFlavorData(nsITransferable153* aTransferable,
                                                  const char* aFlavor,
                                                  nsISupports** aData) {
   NS_ENSURE_ARG_POINTER(aData);
@@ -255,11 +267,11 @@ nsContentAreaDragDropDataProvider::GetFlavorData(nsITransferable* aTransferable,
 
     file->Append(targetFilename);
 
-    bool isPrivate = aTransferable->GetIsPrivateData();
+    bool isPrivate = aTransferable->GetIsPrivateData153();
 
     nsCOMPtr<nsIPrincipal> principal = aTransferable->GetDataPrincipal();
     nsContentPolicyType contentPolicyType =
-        aTransferable->GetContentPolicyType();
+        aTransferable->GetContentPolicyType153();
     nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
         aTransferable->GetCookieJarSettings();
     rv = SaveURIToFile(sourceURI, principal, cookieJarSettings, file,
@@ -629,7 +641,7 @@ nsresult DragDataProducer::Produce(DataTransfer* aDataTransfer, bool* aCanDrag,
     }
 
     // if we have selected text, use it in preference to the node
-    nsCOMPtr<nsITransferable> transferable;
+    nsCOMPtr<nsITransferable153> transferable;
     if (*aSelection) {
       rv = nsCopySupport::GetTransferableForSelection(
           *aSelection, doc, getter_AddRefs(transferable));
@@ -761,7 +773,7 @@ nsresult DragDataProducer::AddStringsToDataTransfer(
     // register ourselves as a nsIFlavorDataProvider, and will use the
     // GetFlavorData callback to save the image to disk.
 
-    nsCOMPtr<nsIFlavorDataProvider> dataProvider =
+    nsCOMPtr<nsIFlavorDataProvider153> dataProvider =
         new nsContentAreaDragDropDataProvider();
     if (dataProvider) {
       RefPtr<nsVariantCC> variant = new nsVariantCC();

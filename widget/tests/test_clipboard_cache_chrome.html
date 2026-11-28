@@ -117,14 +117,14 @@ function runClipboardCacheTests(aIsSupportGetFromCachedTransferable) {
 
       info(`Write text/plain data to clipboard ${type}`);
       clipboard.setData(trans, null, type);
-      ok(clipboard.hasDataMatchingFlavors(["text/plain"], type),
+      ok(clipboard.hasDataMatchingFlavors153(["text/plain"], type),
          `Check if there is text/plain flavor on clipboard ${type}`);
-      ok(!clipboard.hasDataMatchingFlavors(["text/foo"], type),
+      ok(!clipboard.hasDataMatchingFlavors153(["text/foo"], type),
          `Check if there is text/foo flavor on clipboard ${type}`);
 
       info(`Add text/foo data to transferable`);
       addStringToTransferable("text/foo", generateRandomString(), trans);
-      ok(clipboard.hasDataMatchingFlavors(["text/plain"], type),
+      ok(clipboard.hasDataMatchingFlavors153(["text/plain"], type),
          `Check if there is text/plain flavor on clipboard ${type}`);
       // XXX macOS caches the transferable to implement kSelectionCache type, too,
       // so it behaves differently than other types.
@@ -134,11 +134,11 @@ function runClipboardCacheTests(aIsSupportGetFromCachedTransferable) {
         !aIsSupportGetFromCachedTransferable &&
         !SpecialPowers.isHeadless
       ) {
-        todo_is(clipboard.hasDataMatchingFlavors(["text/foo"], type),
+        todo_is(clipboard.hasDataMatchingFlavors153(["text/foo"], type),
                 aIsSupportGetFromCachedTransferable,
                 `Check if there is text/foo flavor on clipboard ${type}`);
       } else {
-        is(clipboard.hasDataMatchingFlavors(["text/foo"], type),
+        is(clipboard.hasDataMatchingFlavors153(["text/foo"], type),
            aIsSupportGetFromCachedTransferable,
            `Check if there is text/foo flavor on clipboard ${type}`);
       }
@@ -147,9 +147,9 @@ function runClipboardCacheTests(aIsSupportGetFromCachedTransferable) {
       clipboardTypes.forEach(function(otherType) {
         if (otherType != type &&
             clipboard.isClipboardTypeSupported(otherType)) {
-          ok(!clipboard.hasDataMatchingFlavors(["text/plain"], otherType),
+          ok(!clipboard.hasDataMatchingFlavors153(["text/plain"], otherType),
              `Check if there is text/plain flavor on clipboard ${otherType}`);
-          ok(!clipboard.hasDataMatchingFlavors(["text/foo"], otherType),
+          ok(!clipboard.hasDataMatchingFlavors153(["text/foo"], otherType),
              `Check if there is text/foo flavor on clipboard ${otherType}`);
 
           info(`Write text/plain data to clipboard ${otherType}`);
@@ -158,7 +158,7 @@ function runClipboardCacheTests(aIsSupportGetFromCachedTransferable) {
       });
 
       // Check again.
-      ok(clipboard.hasDataMatchingFlavors(["text/plain"], type),
+      ok(clipboard.hasDataMatchingFlavors153(["text/plain"], type),
          `Check if there is text/plain flavor on clipboard ${type}`);
       // XXX macOS caches the transferable to implement kSelectionCache type, too,
       // so it behaves differently than other types.
@@ -168,20 +168,20 @@ function runClipboardCacheTests(aIsSupportGetFromCachedTransferable) {
         !aIsSupportGetFromCachedTransferable &&
         !SpecialPowers.isHeadless
       ) {
-        todo_is(clipboard.hasDataMatchingFlavors(["text/foo"], type),
+        todo_is(clipboard.hasDataMatchingFlavors153(["text/foo"], type),
                 aIsSupportGetFromCachedTransferable,
                 `Check if there is text/foo flavor on clipboard ${type}`);
       } else {
-        is(clipboard.hasDataMatchingFlavors(["text/foo"], type),
+        is(clipboard.hasDataMatchingFlavors153(["text/foo"], type),
            aIsSupportGetFromCachedTransferable,
            `Check if there is text/foo flavor on clipboard ${type}`);
       }
 
       info(`Write text/plain data to clipboard ${type} again`);
       writeRandomStringToClipboard("text/plain", type);
-      ok(clipboard.hasDataMatchingFlavors(["text/plain"], type),
+      ok(clipboard.hasDataMatchingFlavors153(["text/plain"], type),
          `Check if there is text/plain flavor on clipboard ${type}`);
-      ok(!clipboard.hasDataMatchingFlavors(["text/foo"], type),
+      ok(!clipboard.hasDataMatchingFlavors153(["text/foo"], type),
          `Check if there is text/foo flavor on clipboard ${type}`);
 
       // Clean clipboard data.
@@ -243,7 +243,7 @@ function runClipboardCacheTests(aIsSupportGetFromCachedTransferable) {
       clipboard.setData(trans, null, type);
 
       // Read with reverse order.
-      let flavors = trans.flavorsTransferableCanExport().reverse();
+      let flavors = trans.flavorsTransferableCanExport153().reverse();
       let request = await getClipboardDataSnapshot(type, flavors);
       // XXX Not all clipboard type supports html format, e.g. kFindClipboard
       // on macOS only support writing text/plain.

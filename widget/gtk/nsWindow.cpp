@@ -439,7 +439,7 @@ nsWindow::nsWindow()
     // so we need to init our clipboard hooks before we create window
     // and get focus.
     if (GdkIsWaylandDisplay()) {
-      nsCOMPtr<nsIClipboard> clipboard =
+      nsCOMPtr<nsIClipboard153> clipboard =
           do_GetService("@mozilla.org/widget/clipboard;1");
       NS_ASSERTION(clipboard, "Failed to init clipboard!");
     }
@@ -649,7 +649,7 @@ void nsWindow::Destroy() {
 
 float nsWindow::GetDPI() {
   float dpi = 96.0f;
-  nsCOMPtr<nsIScreen> screen = GetWidgetScreen();
+  nsCOMPtr<nsIScreen153> screen = GetWidgetScreen();
   if (screen) {
     screen->GetDpi(&dpi);
   }
@@ -781,12 +781,12 @@ void nsWindow::ConstrainPosition(DesktopIntPoint& aPoint) {
 
   /* get our playing field. use the current screen, or failing that
     for any reason, use device caps for the default screen. */
-  nsCOMPtr<nsIScreenManager> screenmgr =
+  nsCOMPtr<nsIScreenManager153> screenmgr =
       do_GetService("@mozilla.org/gfx/screenmanager;1");
   if (!screenmgr) {
     return;
   }
-  nsCOMPtr<nsIScreen> screen;
+  nsCOMPtr<nsIScreen153> screen;
   screenmgr->ScreenForRect(aPoint.x, aPoint.y, logWidth, logHeight,
                            getter_AddRefs(screen));
   // We don't have any screen so leave the coordinates as is
@@ -3220,9 +3220,9 @@ void nsWindow::OnContainerFocusOutEvent(GdkEventFocus* aEvent) {
     // This check is because drags grab the keyboard and cause a focus out on
     // versions of GTK before 2.18.
     const bool shouldRollupMenus = [&] {
-      nsCOMPtr<nsIDragService> dragService =
+      nsCOMPtr<nsIDragService153> dragService =
           do_GetService("@mozilla.org/widget/dragservice;1");
-      nsCOMPtr<nsIDragSession> dragSession =
+      nsCOMPtr<nsIDragSession153> dragSession =
           dragService->GetCurrentSession(this);
       if (!dragSession) {
         return true;
@@ -5488,13 +5488,13 @@ bool nsWindow::CheckForRollup(gdouble aMouseX, gdouble aMouseY, bool aIsWheel,
 }
 
 bool nsWindow::DragInProgress() {
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (!dragService) {
     return false;
   }
 
-  nsCOMPtr<nsIDragSession> currentDragSession =
+  nsCOMPtr<nsIDragSession153> currentDragSession =
       dragService->GetCurrentSession(this);
   return !!currentDragSession;
 }

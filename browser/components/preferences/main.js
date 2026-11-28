@@ -2477,7 +2477,11 @@ let AppFileHandler = (function () {
 
         // Prompt the user to pick an app.  If they pick one, and it's a valid
         // selection, then add it to the list of possible handlers.
-        fp.init(window.browsingContext, winTitle, Ci.nsIFilePicker.modeOpen);
+        fp.init153(
+          window.browsingContext,
+          winTitle,
+          Ci.nsIFilePicker.modeOpen
+        );
         fp.appendFilters(Ci.nsIFilePicker.filterApps);
         fp.open(fpCallback);
       }

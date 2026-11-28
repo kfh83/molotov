@@ -25,7 +25,7 @@ class HeadlessClipboard final : public nsBaseClipboard {
   ~HeadlessClipboard() = default;
 
   // Implement the native clipboard behavior.
-  NS_IMETHOD SetNativeClipboardData(nsITransferable* aTransferable,
+  NS_IMETHOD SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) override;
   mozilla::Result<nsCOMPtr<nsISupports>, nsresult> GetNativeClipboardData(
       const nsACString& aFlavor, ClipboardType aWhichClipboard,
@@ -37,7 +37,7 @@ class HeadlessClipboard final : public nsBaseClipboard {
 
  private:
   UniquePtr<HeadlessClipboardData>
-      mClipboards[nsIClipboard::kClipboardTypeCount];
+      mClipboards[nsIClipboard153::kClipboardTypeCount];
 };
 
 }  // namespace widget

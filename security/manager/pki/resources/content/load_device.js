@@ -20,7 +20,7 @@ async function onBrowseBtnPress() {
   let [loadPK11ModuleFilePickerTitle] = await document.l10n.formatValues([
     { id: "load-pk11-module-file-picker-title" },
   ]);
-  fp.init(
+  fp.init153(
     window.browsingContext,
     loadPK11ModuleFilePickerTitle,
     Ci.nsIFilePicker.modeOpen

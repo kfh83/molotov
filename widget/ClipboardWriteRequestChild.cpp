@@ -16,7 +16,7 @@ namespace mozilla {
 NS_IMPL_ISUPPORTS(ClipboardWriteRequestChild, nsIAsyncSetClipboardData)
 
 NS_IMETHODIMP
-ClipboardWriteRequestChild::SetData(nsITransferable* aTransferable,
+ClipboardWriteRequestChild::SetData(nsITransferable153* aTransferable,
                                     nsIClipboardOwner* aOwner) {
   MOZ_ASSERT(aTransferable);
   // Callback should be notified if actor is destroyed.

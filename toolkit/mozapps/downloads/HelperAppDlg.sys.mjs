@@ -387,7 +387,11 @@ export class nsUnknownContentTypeDialog {
       var picker =
         Cc["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
       var windowTitle = bundle.GetStringFromName("saveDialogTitle");
-      picker.init(parent.browsingContext, windowTitle, nsIFilePicker.modeSave);
+      picker.init153(
+        parent.browsingContext,
+        windowTitle,
+        nsIFilePicker.modeSave
+      );
       if (aDefaultFileName) {
         picker.defaultString = this.getFinalLeafName(aDefaultFileName);
       }
@@ -1394,7 +1398,7 @@ export class nsUnknownContentTypeDialog {
     } else {
       var nsIFilePicker = Ci.nsIFilePicker;
       var fp = Cc["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
-      fp.init(
+      fp.init153(
         this.mDialog.browsingContext,
         this.dialogElement("strings").getString("chooseAppFilePickerTitle"),
         nsIFilePicker.modeOpen

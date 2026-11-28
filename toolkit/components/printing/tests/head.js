@@ -261,7 +261,7 @@ class PrintHelper {
       sortAfterLocal = false,
     } = opts;
     let PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-      Ci.nsIPrintSettingsService
+      Ci.nsIPrintSettingsService153
     );
     // Use the fallbackPaperList as the default for mock printers
     if (!paperList) {
@@ -272,11 +272,11 @@ class PrintHelper {
     }
 
     let defaultSettings = PSSVC.createNewPrintSettings();
-    defaultSettings.printerName = name;
-    defaultSettings.toFileName = "";
+    defaultSettings.printerName153 = name;
+    defaultSettings.toFileName153 = "";
     defaultSettings.outputFormat = Ci.nsIPrintSettings.kOutputFormatNative;
     defaultSettings.outputDestination =
-      Ci.nsIPrintSettings.kOutputDestinationPrinter;
+      Ci.nsIPrintSettings153.kOutputDestinationPrinter;
     defaultSettings.paperSizeUnit = paperSizeUnit;
     if (paperId) {
       defaultSettings.paperId = paperId;

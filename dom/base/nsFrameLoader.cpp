@@ -1101,7 +1101,7 @@ bool nsFrameLoader::ShowRemoteFrame(nsSubDocumentFrame* aFrame) {
     }
 
     nsCOMPtr<nsISupports> container = mOwnerContent->OwnerDoc()->GetContainer();
-    nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(container);
+    nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(container);
     nsCOMPtr<nsIWidget> mainWidget;
     baseWindow->GetMainWidget(getter_AddRefs(mainWidget));
     nsSizeMode sizeMode =
@@ -2413,7 +2413,7 @@ nsresult nsFrameLoader::GetWindowDimensions(LayoutDeviceIntRect& aRect) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin(do_GetInterface(parentOwner));
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin(do_GetInterface(parentOwner));
   aRect.MoveTo(treeOwnerAsWin->GetPosition());
   aRect.SizeTo(treeOwnerAsWin->GetSize());
   return NS_OK;
@@ -2437,7 +2437,7 @@ nsresult nsFrameLoader::UpdatePositionAndSize(nsSubDocumentFrame* aFrame) {
     }
     return NS_OK;
   }
-  nsCOMPtr<nsIBaseWindow> baseWindow = GetDocShell(IgnoreErrors());
+  nsCOMPtr<nsIBaseWindow153> baseWindow = GetDocShell(IgnoreErrors());
   if (!baseWindow) {
     return NS_OK;
   }
@@ -2840,7 +2840,7 @@ nsresult nsFrameLoader::DoRemoteStaticClone(nsFrameLoader* aStaticCloneOf,
   }
   BrowsingContext* bc = GetBrowsingContext();
   MOZ_DIAGNOSTIC_ASSERT(bc);
-  nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (NS_WARN_IF(!printSettingsSvc)) {
     return NS_ERROR_UNEXPECTED;
@@ -3298,7 +3298,7 @@ already_AddRefed<Promise> nsFrameLoader::PrintPreview(
   };
 
   if (auto* browserParent = GetBrowserParent()) {
-    nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+    nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
         do_GetService("@mozilla.org/gfx/printsettings-service;1");
     if (!printSettingsSvc) {
       promise->MaybeRejectWithNotSupportedError("No nsIPrintSettingsService");

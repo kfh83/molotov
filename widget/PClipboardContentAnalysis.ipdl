@@ -7,7 +7,7 @@ include protocol PContent;
 
 include "mozilla/widget/WidgetMessageUtils.h";
 
-using nsIClipboard::ClipboardType from "nsIClipboard.h";
+using nsIClipboard153::ClipboardType from "nsIClipboard.h";
 
 namespace mozilla {
 

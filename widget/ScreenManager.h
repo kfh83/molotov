@@ -21,7 +21,8 @@ class ScreenDetails;
 
 namespace mozilla::widget {
 
-class ScreenManager final : public nsIScreenManager {
+class ScreenManager final : public nsIScreenManager,
+                            public nsIScreenManager153 {
  public:
   class Helper {
    public:
@@ -31,6 +32,7 @@ class ScreenManager final : public nsIScreenManager {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSISCREENMANAGER
+  NS_DECL_NSISCREENMANAGER153
 
   static ScreenManager& GetSingleton();
   static already_AddRefed<ScreenManager> GetAddRefedSingleton();

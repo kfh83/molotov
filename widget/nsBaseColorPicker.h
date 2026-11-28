@@ -8,6 +8,7 @@
 #include "nsCOMPtr.h"
 #include "nsIColorPicker.h"
 #include "nsString.h"
+#include "nsIClassInfoImpl.h"
 
 class mozIDOMWindowProxy;
 
@@ -15,9 +16,17 @@ namespace mozilla::dom {
 class BrowsingContext;
 }  // namespace mozilla::dom
 
-class nsBaseColorPicker : public nsIColorPicker {
+class nsBaseColorPicker : public nsIColorPicker, public nsIColorPicker153 {
  public:
+  NS_IMETHOD QueryInterface(REFNSIID aIID, void** aInstancePtr) override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) AddRef() override = 0;
+  NS_IMETHOD_(MozExternalRefCountType) Release() override = 0;
+
   // nsIColorPicker
+  NS_IMETHOD Init(mozIDOMWindowProxy* aParent, const nsAString& aTitle,
+                  const nsAString& aInitialColor) override final;
+
+  // nsIColorPicker153
   NS_IMETHOD Init(mozilla::dom::BrowsingContext* aBrowsingContext,
                   const nsAString& aTitle, const nsAString& aInitialColor,
                   const nsTArray<nsString>& aDefaultColors) override final;

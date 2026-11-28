@@ -2183,7 +2183,7 @@ void nsGlobalWindowInner::GetEventTargetParent(EventChainPreVisitor& aVisitor) {
       if (aVisitor.mEvent->IsTrusted()) {
         sMouseDown = false;
         if (sDragServiceDisabled) {
-          nsCOMPtr<nsIDragService> ds =
+          nsCOMPtr<nsIDragService153> ds =
               do_GetService("@mozilla.org/widget/dragservice;1");
           if (ds) {
             sDragServiceDisabled = false;
@@ -7944,7 +7944,7 @@ void nsGlobalWindowInner::SetCurrentPasteDataTransfer(
     DataTransfer* aDataTransfer) {
   MOZ_ASSERT_IF(aDataTransfer, aDataTransfer->GetEventMessage() == ePaste);
   MOZ_ASSERT_IF(aDataTransfer, aDataTransfer->ClipboardType() ==
-                                   Some(nsIClipboard::kGlobalClipboard));
+                                   Some(nsIClipboard153::kGlobalClipboard));
   MOZ_ASSERT_IF(aDataTransfer, aDataTransfer->GetClipboardDataSnapshot());
   mCurrentPasteDataTransfer = aDataTransfer;
 }

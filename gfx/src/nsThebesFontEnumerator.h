@@ -8,7 +8,8 @@
 #include "nsIFontEnumerator.h"  // for NS_DECL_NSIFONTENUMERATOR, etc
 #include "nsISupports.h"        // for NS_DECL_ISUPPORTS
 
-class nsThebesFontEnumerator final : public nsIFontEnumerator {
+class nsThebesFontEnumerator final : public nsIFontEnumerator,
+                                     public nsIFontEnumerator153 {
   ~nsThebesFontEnumerator() = default;
 
  public:
@@ -16,7 +17,11 @@ class nsThebesFontEnumerator final : public nsIFontEnumerator {
 
   NS_DECL_ISUPPORTS
 
-  NS_DECL_NSIFONTENUMERATOR
+  NS_DECL_NSIFONTENUMERATOR153
+  NS_IMETHOD EnumerateAllFonts(uint32_t* aCount, char16_t*** aResult) override;
+  NS_IMETHOD EnumerateFonts(const char* aLangGroup, const char* aGeneric,
+                            uint32_t* aCount, char16_t*** aResult) override;
+  NS_IMETHOD UpdateFontList(bool* aResult) override;
 };
 
 #endif /* NSTHEBESFONTENUMERATOR_H_ */

@@ -3457,7 +3457,7 @@ void nsGlobalWindowOuter::SetNameOuter(const nsAString& aName,
 // zoom. See the declaration of this function for context about why this is
 // needed.
 CSSToLayoutDeviceScale nsGlobalWindowOuter::CSSToDevScaleForBaseWindow(
-    nsIBaseWindow* aWindow) {
+    nsIBaseWindow153* aWindow) {
   MOZ_ASSERT(aWindow);
   auto scale = aWindow->UnscaledDevicePixelsPerCSSPixel();
   if (mBrowsingContext) {
@@ -3558,7 +3558,7 @@ CSSIntSize nsGlobalWindowOuter::GetOuterSize(CallerType aCallerType,
     }
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     aError.Throw(NS_ERROR_FAILURE);
     return {};
@@ -3604,7 +3604,7 @@ CSSIntPoint nsGlobalWindowOuter::GetScreenXY(CallerType aCallerType,
     return CSSIntPoint(0, 0);
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     aError.Throw(NS_ERROR_FAILURE);
     return CSSIntPoint(0, 0);
@@ -3770,7 +3770,7 @@ void nsGlobalWindowOuter::CheckSecurityLeftAndTop(int32_t* aLeft, int32_t* aTop,
       rootWindow->FlushPendingNotifications(FlushType::Layout);
     }
 
-    nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+    nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
 
     RefPtr<nsScreen> screen = GetScreen();
 
@@ -3904,7 +3904,7 @@ bool nsGlobalWindowOuter::WindowExists(const nsAString& aName,
 }
 
 already_AddRefed<nsIWidget> nsGlobalWindowOuter::GetMainWidget() {
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
 
   nsCOMPtr<nsIWidget> widget;
 
@@ -4211,7 +4211,7 @@ nsresult nsGlobalWindowOuter::ProcessWidgetFullscreenRequest(
 
   // Prevent chrome documents which are still loading from resizing
   // the window after we set fullscreen mode.
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   nsCOMPtr<nsIAppWindow> appWin(do_GetInterface(treeOwnerAsWin));
   if (aFullscreen && appWin) {
     appWin->SetIntrinsicallySized(false);
@@ -4692,7 +4692,7 @@ bool nsGlobalWindowOuter::CanMoveResizeWindows(CallerType aCallerType,
 
   if (nsGlobalWindowInner::sMouseDown &&
       !nsGlobalWindowInner::sDragServiceDisabled) {
-    nsCOMPtr<nsIDragService> ds =
+    nsCOMPtr<nsIDragService153> ds =
         do_GetService("@mozilla.org/widget/dragservice;1");
     if (ds) {
       nsGlobalWindowInner::sDragServiceDisabled = true;
@@ -4903,7 +4903,7 @@ void nsGlobalWindowOuter::FocusOuter(CallerType aCallerType,
     canFocus = true;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (treeOwnerAsWin && (canFocus || isActive)) {
     bool isEnabled = true;
     if (NS_SUCCEEDED(treeOwnerAsWin->GetEnabled(&isEnabled)) && !isEnabled) {
@@ -5060,7 +5060,7 @@ Nullable<WindowProxyHolder> nsGlobalWindowOuter::Print(
     PrintPreviewResolver&& aPrintPreviewCallback,
     RefPtr<BrowsingContext>* aCachedBrowsingContext, ErrorResult& aError) {
 #ifdef NS_PRINTING
-  nsCOMPtr<nsIPrintSettingsService> printSettingsService =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsService =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (!printSettingsService) {
     // we currently return here in headless mode - should we?
@@ -5315,7 +5315,7 @@ void nsGlobalWindowOuter::MoveToOuter(int32_t aXPos, int32_t aYPos,
     return;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     aError.Throw(NS_ERROR_FAILURE);
     return;
@@ -5337,7 +5337,7 @@ void nsGlobalWindowOuter::MoveByOuter(int32_t aXDif, int32_t aYDif,
     return;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     aError.Throw(NS_ERROR_FAILURE);
     return;
@@ -5386,7 +5386,7 @@ void nsGlobalWindowOuter::ResizeToOuter(int32_t aWidth, int32_t aHeight,
     return;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     aError.Throw(NS_ERROR_FAILURE);
     return;
@@ -5428,7 +5428,7 @@ void nsGlobalWindowOuter::ResizeByOuter(int32_t aWidthDif, int32_t aHeightDif,
     return;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     aError.Throw(NS_ERROR_FAILURE);
     return;
@@ -5479,7 +5479,7 @@ void nsGlobalWindowOuter::MoveResizeOuter(int32_t aX, int32_t aY,
   if (!CanMoveResizeWindows(aCallerType, /* aIsMove = */ true, aError)) {
     return;
   }
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     aError.Throw(NS_ERROR_FAILURE);
     return;
@@ -6185,7 +6185,7 @@ void nsGlobalWindowOuter::ReallyCloseWindow() {
   // Make sure we never reenter this method.
   mHavePendingClose = true;
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = GetTreeOwnerWindow();
   if (!treeOwnerAsWin) {
     return;
   }
@@ -6265,12 +6265,12 @@ nsGlobalWindowOuter* nsGlobalWindowOuter::EnterModalState() {
   }
 
   // If there are any drag and drop operations in flight, try to end them.
-  nsCOMPtr<nsIDragService> ds =
+  nsCOMPtr<nsIDragService153> ds =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (ds && topWin->GetDocShell()) {
     if (PresShell* presShell = topWin->GetDocShell()->GetPresShell()) {
       if (RefPtr<nsIWidget> widget = presShell->GetRootWidget()) {
-        if (nsCOMPtr<nsIDragSession> session = ds->GetCurrentSession(widget)) {
+        if (nsCOMPtr<nsIDragSession153> session = ds->GetCurrentSession(widget)) {
           session->EndDragSession(true, 0);
         }
       }
@@ -7099,7 +7099,7 @@ already_AddRefed<nsIDocShellTreeOwner153> nsPIDOMWindowOuter::GetTreeOwner() {
   return treeOwner.forget();
 }
 
-already_AddRefed<nsIBaseWindow> nsPIDOMWindowOuter::GetTreeOwnerWindow() {
+already_AddRefed<nsIBaseWindow153> nsPIDOMWindowOuter::GetTreeOwnerWindow() {
   nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
 
   // If there's no mDocShell, this window must have been closed,
@@ -7109,7 +7109,7 @@ already_AddRefed<nsIBaseWindow> nsPIDOMWindowOuter::GetTreeOwnerWindow() {
     mDocShell->GetTreeOwner(getter_AddRefs(treeOwner));
   }
 
-  nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(treeOwner);
+  nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(treeOwner);
   return baseWindow.forget();
 }
 

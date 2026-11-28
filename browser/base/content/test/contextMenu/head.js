@@ -39,6 +39,6 @@ function getHTMLClipboard() {
   xferable.addDataFlavor("text/html");
   Services.clipboard.getData(xferable, Ci.nsIClipboard.kGlobalClipboard);
   let data = {};
-  xferable.getTransferData("text/html", data);
+  xferable.getTransferData153("text/html", data);
   return data.value?.QueryInterface(Ci.nsISupportsString)?.data ?? "";
 }

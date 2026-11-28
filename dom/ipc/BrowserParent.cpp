@@ -1102,13 +1102,13 @@ mozilla::ipc::IPCResult BrowserParent::RecvSetDimensions(
   NS_ENSURE_TRUE(docShell, IPC_OK());
   nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   docShell->GetTreeOwner(getter_AddRefs(treeOwner));
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = do_QueryInterface(treeOwner);
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = do_QueryInterface(treeOwner);
   NS_ENSURE_TRUE(treeOwnerAsWin, IPC_OK());
 
-  if (nsCOMPtr<nsIDragService> dragService =
+  if (nsCOMPtr<nsIDragService153> dragService =
           do_GetService("@mozilla.org/widget/dragservice;1")) {
     RefPtr<nsIWidget> widget = GetTopLevelWidget();
-    if (RefPtr<nsIDragSession> session =
+    if (RefPtr<nsIDragSession153> session =
             dragService->GetCurrentSession(widget)) {
       session->EndDragSession(false, 0);
     }
@@ -1401,7 +1401,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvPDocAccessibleConstructor(
 #endif
 
 already_AddRefed<PFilePickerParent> BrowserParent::AllocPFilePickerParent(
-    const nsString& aTitle, const nsIFilePicker::Mode& aMode,
+    const nsString& aTitle, const nsIFilePicker153::Mode& aMode,
     const MaybeDiscarded<BrowsingContext>& aBrowsingContext) {
   RefPtr<CanonicalBrowsingContext> browsingContext =
       [&]() -> CanonicalBrowsingContext* {
@@ -1727,7 +1727,7 @@ bool BrowserParent::QueryDropLinksForVerification() {
   // Before sending the dragEvent, we query the links being dragged and
   // store them on the parent, to make sure the child can not modify links.
   RefPtr<nsIWidget> widget = GetTopLevelWidget();
-  nsCOMPtr<nsIDragSession> dragSession = nsContentUtils::GetDragSession(widget);
+  nsCOMPtr<nsIDragSession153> dragSession = nsContentUtils::GetDragSession(widget);
   if (!dragSession) {
     NS_WARNING("No dragSession to query links for verification");
     return false;
@@ -4061,7 +4061,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvInvokeDragSession(
     const CookieJarSettingsArgs& aCookieJarSettingsArgs,
     const MaybeDiscarded<WindowContext>& aSourceWindowContext,
     const MaybeDiscarded<WindowContext>& aSourceTopWindowContext) {
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   nsPresContext* presContext = mFrameElement->OwnerDoc()->GetPresContext();
   const bool isValidRemoteDrag = [&]() {
@@ -4085,7 +4085,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvInvokeDragSession(
 
   if (!isValidRemoteDrag) {
     (void)SendEndDragSession(true, true, LayoutDeviceIntPoint(), 0,
-                             nsIDragService::DRAGDROP_ACTION_NONE);
+                             nsIDragService153::DRAGDROP_ACTION_NONE);
     // Continue sending input events with input priority when stopping the dnd
     // session.
     Manager()->SetInputPriorityEventEnabled(true);
@@ -4133,7 +4133,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvInvokeDragSession(
 }
 
 void BrowserParent::GetIPCTransferableData(
-    nsIDragSession* aSession,
+    nsIDragSession153* aSession,
     nsTArray<IPCTransferableData>& aIPCTransferables) {
   MOZ_ASSERT(aSession);
   RefPtr<DataTransfer> transfer = aSession->GetDataTransfer();
@@ -4162,14 +4162,14 @@ void BrowserParent::MaybeInvokeDragSession(EventMessage aMessage) {
   // priority when there is an active dnd session.
   Manager()->SetInputPriorityEventEnabled(false);
 
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   RefPtr<nsIWidget> widget = GetTopLevelWidget();
   if (!dragService || !widget || !GetBrowsingContext()) {
     return;
   }
 
-  RefPtr<nsIDragSession> session = dragService->GetCurrentSession(widget);
+  RefPtr<nsIDragSession153> session = dragService->GetCurrentSession(widget);
   if (dragService->MaybeAddBrowser(this)) {
     if (session) {
       // We need to send transferable data to child process.
@@ -4204,7 +4204,7 @@ void BrowserParent::MaybeInvokeDragSession(EventMessage aMessage) {
 
 mozilla::ipc::IPCResult BrowserParent::RecvUpdateDropEffect(
     const uint32_t& aDragAction, const uint32_t& aDropEffect) {
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (!dragService) {
     return IPC_OK();
@@ -4212,7 +4212,7 @@ mozilla::ipc::IPCResult BrowserParent::RecvUpdateDropEffect(
 
   RefPtr<nsIWidget> widget = GetTopLevelWidget();
   NS_ENSURE_TRUE(widget, IPC_OK());
-  RefPtr<nsIDragSession> dragSession = dragService->GetCurrentSession(widget);
+  RefPtr<nsIDragSession153> dragSession = dragService->GetCurrentSession(widget);
   NS_ENSURE_TRUE(dragSession, IPC_OK());
   dragSession->SetDragAction(aDragAction);
   RefPtr<DataTransfer> dt = dragSession->GetDataTransfer();

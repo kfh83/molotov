@@ -61,6 +61,7 @@ class nsWebBrowser final : public nsIWebBrowser,
                            public nsIWebNavigation153,
                            public nsIDocShellTreeItem153,
                            public nsIBaseWindow,
+                           public nsIBaseWindow153,
                            public nsIInterfaceRequestor,
                            public nsIWebBrowserPersist,
                            public nsIWebBrowserPersist153,
@@ -72,7 +73,8 @@ class nsWebBrowser final : public nsIWebBrowser,
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsWebBrowser, nsIWebBrowser)
 
-  NS_DECL_NSIBASEWINDOW
+  NS_DECL_NSIBASEWINDOW153
+  NS_DECL_NSIBASEWINDOW_52_ADAPTER
   NS_DECL_NSIDOCSHELLTREEITEM153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBBROWSER

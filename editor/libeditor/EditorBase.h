@@ -53,7 +53,7 @@ class nsIEditActionListener;
 class nsINode;
 class nsIPrincipal;
 class nsISupports;
-class nsITransferable;
+class nsITransferable153;
 class nsITransaction;
 class nsIWidget;
 class nsRange;
@@ -229,7 +229,7 @@ class EditorBase : public nsIEditor,
    */
   already_AddRefed<DataTransfer> CreateDataTransferForPaste(
       EventMessage aEventMessage,
-      nsIClipboard::ClipboardType aClipboardType) const;
+      nsIClipboard153::ClipboardType aClipboardType) const;
 
   /**
    * Fast non-refcounting editor root element accessor
@@ -644,7 +644,7 @@ class EditorBase : public nsIEditor,
   /**
    * CanPaste() returns true if user can paste something at current selection.
    */
-  virtual bool CanPaste(nsIClipboard::ClipboardType aClipboardType) const = 0;
+  virtual bool CanPaste(nsIClipboard153::ClipboardType aClipboardType) const = 0;
 
   /**
    * Do "undo" or "redo".
@@ -758,7 +758,7 @@ class EditorBase : public nsIEditor,
    * nsITransferable then? True if the doc is modifiable, and, if
    * |aTransfeable| is non-null, we have pasteable data in |aTransfeable|.
    */
-  virtual bool CanPasteTransferable(nsITransferable* aTransferable) = 0;
+  virtual bool CanPasteTransferable(nsITransferable153* aTransferable) = 0;
 
   /**
    * PasteAsAction() pastes clipboard content to Selection.  This method
@@ -778,7 +778,7 @@ class EditorBase : public nsIEditor,
    */
   enum class DispatchPasteEvent { No, Yes };
   MOZ_CAN_RUN_SCRIPT nsresult
-  PasteAsAction(nsIClipboard::ClipboardType aClipboardType,
+  PasteAsAction(nsIClipboard153::ClipboardType aClipboardType,
                 DispatchPasteEvent aDispatchPasteEvent,
                 DataTransfer* aDataTransfer = nullptr,
                 nsIPrincipal* aPrincipal = nullptr);
@@ -794,7 +794,7 @@ class EditorBase : public nsIEditor,
    *                            called by system.
    */
   MOZ_CAN_RUN_SCRIPT nsresult PasteTransferableAsAction(
-      nsITransferable* aTransferable, DispatchPasteEvent aDispatchPasteEvent,
+      nsITransferable153* aTransferable, DispatchPasteEvent aDispatchPasteEvent,
       nsIPrincipal* aPrincipal = nullptr);
 
   /**
@@ -816,7 +816,7 @@ class EditorBase : public nsIEditor,
    *                            called by system.
    */
   MOZ_CAN_RUN_SCRIPT nsresult
-  PasteAsQuotationAsAction(nsIClipboard::ClipboardType aClipboardType,
+  PasteAsQuotationAsAction(nsIClipboard153::ClipboardType aClipboardType,
                            DispatchPasteEvent aDispatchPasteEvent,
                            DataTransfer* aDataTransfer = nullptr,
                            nsIPrincipal* aPrincipal = nullptr);
@@ -1192,7 +1192,7 @@ class EditorBase : public nsIEditor,
      * instance, initializes it with aTransferable and sets mDataTransfer to
      * it.
      */
-    void InitializeDataTransfer(nsITransferable* aTransferable);
+    void InitializeDataTransfer(nsITransferable153* aTransferable);
     /**
      * InitializeDataTransfer(const nsAString&) creates new DataTransfer
      * instance, initializes it with aString and sets mDataTransfer to it.
@@ -1204,7 +1204,7 @@ class EditorBase : public nsIEditor,
      */
     void InitializeDataTransferWithClipboard(
         SettingDataTransfer aSettingDataTransfer, DataTransfer* aDataTransfer,
-        nsIClipboard::ClipboardType aClipboardType);
+        nsIClipboard153::ClipboardType aClipboardType);
     DataTransfer* GetDataTransfer() const { return mDataTransfer; }
 
     /**
@@ -1600,8 +1600,8 @@ class EditorBase : public nsIEditor,
   }
 
   nsresult GetDataFromDataTransferOrClipboard(
-      DataTransfer* aDataTransfer, nsITransferable* aTransferable,
-      nsIClipboard::ClipboardType aClipboardType) const;
+      DataTransfer* aDataTransfer, nsITransferable153* aTransferable,
+      nsIClipboard153::ClipboardType aClipboardType) const;
 
   /**
    * SelectionRef() returns cached normal Selection.  This is pretty faster than
@@ -2864,7 +2864,7 @@ class EditorBase : public nsIEditor,
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT Result<ClipboardEventResult, nsresult>
   DispatchClipboardEventAndUpdateClipboard(
       EventMessage aEventMessage,
-      mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType,
+      mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType,
       DataTransfer* aDataTransfer = nullptr);
 
   /**
@@ -2873,7 +2873,7 @@ class EditorBase : public nsIEditor,
    */
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT virtual nsresult HandlePaste(
       AutoEditActionDataSetter& aEditActionData,
-      nsIClipboard::ClipboardType aClipboardType,
+      nsIClipboard153::ClipboardType aClipboardType,
       DataTransfer* aDataTransfer) = 0;
 
   /**
@@ -2882,7 +2882,7 @@ class EditorBase : public nsIEditor,
    */
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT virtual nsresult HandlePasteAsQuotation(
       AutoEditActionDataSetter& aEditActionData,
-      nsIClipboard::ClipboardType aClipboardType,
+      nsIClipboard153::ClipboardType aClipboardType,
       DataTransfer* aDataTransfer) = 0;
 
   /**
@@ -2891,7 +2891,7 @@ class EditorBase : public nsIEditor,
    */
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT virtual nsresult HandlePasteTransferable(
       AutoEditActionDataSetter& aEditActionData,
-      nsITransferable& aTransferable) = 0;
+      nsITransferable153& aTransferable) = 0;
 
  private:
   nsCOMPtr<nsISelectionController153> mSelectionController;

@@ -383,7 +383,7 @@ HRESULT nsDataObj::CreateStream(IStream** outStream) {
   // The referrer is optional.
   nsCOMPtr<nsIReferrerInfo> referrerInfo = mTransferable->GetReferrerInfo();
 
-  nsContentPolicyType contentPolicyType = mTransferable->GetContentPolicyType();
+  nsContentPolicyType contentPolicyType = mTransferable->GetContentPolicyType153();
   rv = pStream->Init(sourceURI, contentPolicyType, requestingPrincipal,
                      cookieJarSettings, referrerInfo);
   if (NS_FAILED(rv)) {
@@ -2025,7 +2025,7 @@ void nsDataObj::AddDataFlavor(const char* aDataFlavor, LPFORMATETC aFE) {
 //-----------------------------------------------------
 // Sets the transferable object
 //-----------------------------------------------------
-void nsDataObj::SetTransferable(nsITransferable* aTransferable) {
+void nsDataObj::SetTransferable(nsITransferable153* aTransferable) {
   mTransferable = aTransferable;
 }
 

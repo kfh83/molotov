@@ -78,8 +78,8 @@ class UploadLastDir final : public nsIObserver, public nsSupportsWeakReference {
    * @param aFpCallback   the callback object to be run when the file is shown.
    */
   nsresult FetchDirectoryAndDisplayPicker(
-      Document* aDoc, nsIFilePicker* aFilePicker,
-      nsIFilePickerShownCallback* aFpCallback);
+      Document* aDoc, nsIFilePicker153* aFilePicker,
+      nsIFilePickerShownCallback153* aFpCallback);
 
   /**
    * Store the last used directory for this location using the
@@ -93,15 +93,15 @@ class UploadLastDir final : public nsIObserver, public nsSupportsWeakReference {
     virtual ~ContentPrefCallback() = default;
 
    public:
-    ContentPrefCallback(nsIFilePicker* aFilePicker,
-                        nsIFilePickerShownCallback* aFpCallback)
+    ContentPrefCallback(nsIFilePicker153* aFilePicker,
+                        nsIFilePickerShownCallback153* aFpCallback)
         : mFilePicker(aFilePicker), mFpCallback(aFpCallback) {}
 
     NS_DECL_ISUPPORTS
     NS_DECL_NSICONTENTPREFCALLBACK2
 
-    nsCOMPtr<nsIFilePicker> mFilePicker;
-    nsCOMPtr<nsIFilePickerShownCallback> mFpCallback;
+    nsCOMPtr<nsIFilePicker153> mFilePicker;
+    nsCOMPtr<nsIFilePickerShownCallback153> mFpCallback;
     nsCOMPtr<nsIContentPref> mResult;
   };
 };
@@ -390,7 +390,7 @@ class HTMLInputElement final : public TextControlElement,
    * likely those are fallback for the unusual mime type we haven't been able
    * to resolve; so it's better to select author specified filters in that case.
    */
-  void SetFilePickerFiltersFromAccept(nsIFilePicker* filePicker);
+  void SetFilePickerFiltersFromAccept(nsIFilePicker153* filePicker);
 
   void SetUserInteracted(bool) final;
 
@@ -1691,18 +1691,18 @@ class HTMLInputElement final : public TextControlElement,
     nsString mFilter;
   };
 
-  class nsFilePickerShownCallback : public nsIFilePickerShownCallback {
+  class nsFilePickerShownCallback : public nsIFilePickerShownCallback153 {
     virtual ~nsFilePickerShownCallback() = default;
 
    public:
     nsFilePickerShownCallback(HTMLInputElement* aInput,
-                              nsIFilePicker* aFilePicker);
+                              nsIFilePicker153* aFilePicker);
     NS_DECL_ISUPPORTS
 
-    NS_IMETHOD Done(nsIFilePicker::ResultCode aResult) override;
+    NS_IMETHOD Done(nsIFilePicker153::ResultCode aResult) override;
 
    private:
-    nsCOMPtr<nsIFilePicker> mFilePicker;
+    nsCOMPtr<nsIFilePicker153> mFilePicker;
     const RefPtr<HTMLInputElement> mInput;
   };
 };

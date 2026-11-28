@@ -20,6 +20,7 @@ class TaskbarWindowPreview : public TaskbarPreview,
                              public nsITaskbarWindowPreview,
                              public nsITaskbarProgress,
                              public nsITaskbarOverlayIconController,
+                             public nsITaskbarOverlayIconController153,
                              public nsSupportsWeakReference {
   virtual ~TaskbarWindowPreview();
 
@@ -33,6 +34,7 @@ class TaskbarWindowPreview : public TaskbarPreview,
   NS_DECL_NSITASKBARWINDOWPREVIEW
   NS_DECL_NSITASKBARPROGRESS
   NS_DECL_NSITASKBAROVERLAYICONCONTROLLER
+  NS_DECL_NSITASKBAROVERLAYICONCONTROLLER153
   NS_FORWARD_NSITASKBARPREVIEW(TaskbarPreview::)
 
   virtual LRESULT WndProc(UINT nMsg, WPARAM wParam, LPARAM lParam) override;

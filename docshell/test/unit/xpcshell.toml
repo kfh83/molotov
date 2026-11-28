@@ -32,6 +32,8 @@ support-files = [
 
 ["test_browsing_context_structured_clone.js"]
 
+["test_nsIBaseWindow_52.js"]
+
 ["test_nsIDocShell_52.js"]
 
 ["test_nsISHEntry_52.js"]

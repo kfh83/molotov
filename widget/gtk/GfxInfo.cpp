@@ -53,7 +53,8 @@
 namespace mozilla::widget {
 
 #ifdef DEBUG
-NS_IMPL_ISUPPORTS_INHERITED(GfxInfo, GfxInfoBase, nsIGfxInfoDebug)
+NS_IMPL_ISUPPORTS_INHERITED(GfxInfo, GfxInfoBase, nsIGfxInfoDebug,
+                            nsIGfxInfoDebug153)
 #endif
 
 int GfxInfo::sGLXTestPipe = -1;

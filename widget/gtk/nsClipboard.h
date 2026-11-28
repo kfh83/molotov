@@ -106,7 +106,7 @@ class nsClipboard final : public nsBaseClipboard, public nsIObserver {
 
  protected:
   // Implement the native clipboard behavior.
-  NS_IMETHOD SetNativeClipboardData(nsITransferable* aTransferable,
+  NS_IMETHOD SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) override;
   Result<nsCOMPtr<nsISupports>, nsresult> GetNativeClipboardData(
       const nsACString& aFlavor, ClipboardType aWhichClipboard,
@@ -127,7 +127,7 @@ class nsClipboard final : public nsBaseClipboard, public nsIObserver {
 
   // Get our hands on the correct transferable, given a specific
   // clipboard
-  nsITransferable* GetTransferable(int32_t aWhichClipboard);
+  nsITransferable153* GetTransferable(int32_t aWhichClipboard);
 
   void ClearTransferable(int32_t aWhichClipboard);
   void ClearCachedTargets(int32_t aWhichClipboard);
@@ -135,8 +135,8 @@ class nsClipboard final : public nsBaseClipboard, public nsIObserver {
   bool HasSuitableData(int32_t aWhichClipboard, const nsACString& aFlavor);
 
   // Hang on to our transferables so we can transfer data when asked.
-  nsCOMPtr<nsITransferable> mSelectionTransferable;
-  nsCOMPtr<nsITransferable> mGlobalTransferable;
+  nsCOMPtr<nsITransferable153> mSelectionTransferable;
+  nsCOMPtr<nsITransferable153> mGlobalTransferable;
   RefPtr<RetrievalContext> mContext;
 
   void IncrementSequenceNumber(int32_t aWhichClipboard) {
@@ -175,7 +175,7 @@ extern const int kClipboardTimeout;
 extern const int kClipboardFastIterationNum;
 
 GdkAtom GetSelectionAtom(int32_t aWhichClipboard);
-Maybe<nsIClipboard::ClipboardType> GetGeckoClipboardType(
+Maybe<nsIClipboard153::ClipboardType> GetGeckoClipboardType(
     GtkClipboard* aGtkClipboard);
 
 };  // namespace mozilla

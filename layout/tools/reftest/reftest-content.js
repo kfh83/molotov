@@ -205,7 +205,7 @@ function doPrintMode(contentRootElement) {
 
 function setupPrintMode(contentRootElement) {
   var PSSVC = Cc[PRINTSETTINGS_CONTRACTID].getService(
-    Ci.nsIPrintSettingsService
+    Ci.nsIPrintSettingsService153
   );
   var ps = PSSVC.createNewPrintSettings();
   ps.paperWidth = 5;
@@ -217,12 +217,12 @@ function setupPrintMode(contentRootElement) {
   ps.unwriteableMarginBottom = 0;
   ps.unwriteableMarginRight = 0;
 
-  ps.headerStrLeft = "";
-  ps.headerStrCenter = "";
-  ps.headerStrRight = "";
-  ps.footerStrLeft = "";
-  ps.footerStrCenter = "";
-  ps.footerStrRight = "";
+  ps.headerStrLeft153 = "";
+  ps.headerStrCenter153 = "";
+  ps.headerStrRight153 = "";
+  ps.footerStrLeft153 = "";
+  ps.footerStrCenter153 = "";
+  ps.footerStrRight153 = "";
 
   const printBackgrounds = (() => {
     const attr = contentRootElement.getAttribute("reftest-paged-backgrounds");

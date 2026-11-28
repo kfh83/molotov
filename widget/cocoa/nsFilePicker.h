@@ -21,12 +21,12 @@ class nsFilePicker final : public nsBaseFilePicker {
 
  public:
   nsFilePicker();
-  using nsIFilePicker::ResultCode;
+  using nsIFilePicker153::ResultCode;
 
   NS_DECL_ISUPPORTS
 
-  // nsIFilePicker (less what's in nsBaseFilePicker)
-  NS_IMETHOD Open(nsIFilePickerShownCallback* aCallback) override;
+  // nsIFilePicker153 (less what's in nsBaseFilePicker)
+  NS_IMETHOD Open(nsIFilePickerShownCallback153* aCallback) override;
   NS_IMETHOD GetDefaultString(nsAString& aDefaultString) override;
   NS_IMETHOD SetDefaultString(const nsAString& aDefaultString) override;
   NS_IMETHOD GetDefaultExtension(nsAString& aDefaultExtension) override;
@@ -61,9 +61,9 @@ class nsFilePicker final : public nsBaseFilePicker {
   // available, or modelessly otherwise. Each method invokes aCallback->Done on
   // the main thread when the user dismisses the panel.
   void PresentOpenPanel(bool aAllowMultiple,
-                        nsIFilePickerShownCallback* aCallback);
-  void PresentFolderPanel(nsIFilePickerShownCallback* aCallback);
-  void PresentSavePanel(nsIFilePickerShownCallback* aCallback);
+                        nsIFilePickerShownCallback153* aCallback);
+  void PresentFolderPanel(nsIFilePickerShownCallback153* aCallback);
+  void PresentSavePanel(nsIFilePickerShownCallback153* aCallback);
 
   // Presents aPanel asynchronously using the best available AppKit API: as a
   // sheet attached to the parent widget's NSWindow when one exists, otherwise

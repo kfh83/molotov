@@ -81,7 +81,7 @@ NS_IMETHODIMP ClipboardItem::ItemEntry::OnComplete(nsresult aResult) {
   MOZ_ASSERT(mIsLoadingData);
 
   mIsLoadingData = false;
-  nsCOMPtr<nsITransferable> trans = std::move(mTransferable);
+  nsCOMPtr<nsITransferable153> trans = std::move(mTransferable);
 
   if (NS_FAILED(aResult)) {
     RejectPendingPromises(aResult);

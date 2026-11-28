@@ -173,12 +173,12 @@ void nsWindowWayland::WaylandDragWorkaround(GdkEventButton* aEvent) {
     return;
   }
 
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (!dragService) {
     return;
   }
-  nsCOMPtr<nsIDragSession> currentDragSession =
+  nsCOMPtr<nsIDragSession153> currentDragSession =
       dragService->GetCurrentSession(this);
   if (!currentDragSession ||
       static_cast<nsDragSession*>(currentDragSession.get())->IsActive()) {

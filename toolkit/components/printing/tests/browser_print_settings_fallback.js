@@ -12,7 +12,7 @@ async function setupPrinters(helper) {
   });
 
   let badPrinterInfo = await badPrinter.printerInfo;
-  badPrinterInfo.defaultSettings.printerName = "";
+  badPrinterInfo.defaultSettings.printerName153 = "";
 
   helper.addMockPrinter(otherPrinterName);
 

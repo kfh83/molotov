@@ -11,6 +11,7 @@
 #include "nsWindowGfx.h"
 #include "imgLoader.h"
 #include "nsISVGPaintContext.h"
+#include "nsIClassInfoImpl.h"
 
 namespace mozilla {
 namespace widget {
@@ -25,9 +26,26 @@ bool WindowHookProc(void* aContext, HWND hWnd, UINT nMsg, WPARAM wParam,
 }
 }  // namespace
 
-NS_IMPL_ISUPPORTS(TaskbarWindowPreview, nsITaskbarWindowPreview,
-                  nsITaskbarProgress, nsITaskbarOverlayIconController,
-                  nsISupportsWeakReference)
+// Class info lists nsITaskbarOverlayIconController153 first so that script
+// reaches its setOverlayIcon (optional paint context) before the 52 one.
+#define NS_TASKBARWINDOWPREVIEW_CLASSINFO_CID        \
+  {0x93956952,                                       \
+   0x314a,                                           \
+   0x4d4a,                                           \
+   {0xac, 0x17, 0x44, 0x8f, 0x31, 0x5d, 0xc6, 0x61}}
+NS_IMPL_CLASSINFO(TaskbarWindowPreview, nullptr, 0,
+                  NS_TASKBARWINDOWPREVIEW_CLASSINFO_CID)
+NS_IMPL_ADDREF(TaskbarWindowPreview)
+NS_IMPL_RELEASE(TaskbarWindowPreview)
+NS_IMPL_QUERY_INTERFACE_CI(TaskbarWindowPreview, nsITaskbarWindowPreview,
+                           nsITaskbarProgress,
+                           nsITaskbarOverlayIconController153,
+                           nsITaskbarOverlayIconController,
+                           nsISupportsWeakReference)
+NS_IMPL_CI_INTERFACE_GETTER(TaskbarWindowPreview, nsITaskbarWindowPreview,
+                            nsITaskbarProgress,
+                            nsITaskbarOverlayIconController153,
+                            nsITaskbarOverlayIconController)
 
 /**
  * These correspond directly to the states defined in nsITaskbarProgress.idl, so
@@ -216,6 +234,16 @@ TaskbarWindowPreview::SetOverlayIcon(imgIContainer* aStatusIcon,
 
   // Only update if we can
   return CanMakeTaskbarCalls() ? UpdateOverlayIcon() : NS_OK;
+}
+
+NS_IMETHODIMP
+TaskbarWindowPreview::SetOverlayIcon(imgIContainer52* aStatusIcon,
+                                     const nsAString& aStatusDescription) {
+  nsCOMPtr<imgIContainer> statusIcon = do_QueryInterface(aStatusIcon);
+  if (aStatusIcon && !statusIcon) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetOverlayIcon(statusIcon, aStatusDescription, nullptr);
 }
 
 nsresult TaskbarWindowPreview::UpdateTaskbarProperties() {

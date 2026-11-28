@@ -681,7 +681,7 @@ add_task(async function testCopyToClipboard() {
         let data = {};
         let type = {};
         try {
-          xferable.getAnyTransferData(type, data);
+          xferable.getAnyTransferData153(type, data);
           data = data.value.QueryInterface(Ci.nsISupportsString).data;
         } catch {
           data = "";

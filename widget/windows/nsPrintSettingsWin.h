@@ -13,12 +13,18 @@
 //*****************************************************************************
 //***    nsPrintSettingsWin
 //*****************************************************************************
-class nsPrintSettingsWin : public nsPrintSettings, public nsIPrintSettingsWin {
+class nsPrintSettingsWin : public nsPrintSettings,
+                           public nsIPrintSettingsWin,
+                           public nsIPrintSettingsWin153 {
   virtual ~nsPrintSettingsWin();
 
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIPRINTSETTINGSWIN
+  NS_IMETHOD GetDeviceName(nsAString& aDeviceName) override;
+  NS_IMETHOD SetDeviceName(const nsAString& aDeviceName) override;
+  NS_IMETHOD GetDriverName(nsAString& aDriverName) override;
+  NS_IMETHOD SetDriverName(const nsAString& aDriverName) override;
 
   nsPrintSettingsWin();
   nsPrintSettingsWin(const nsPrintSettingsWin& aPS);
@@ -56,6 +62,8 @@ class nsPrintSettingsWin : public nsPrintSettings, public nsIPrintSettingsWin {
   nsString mDeviceName;
   nsString mDriverName;
   LPDEVMODEW mDevMode;
+  double mPrintableWidthInInches = 0.0;
+  double mPrintableHeightInInches = 0.0;
 };
 
 #endif /* nsPrintSettingsWin_h_ */

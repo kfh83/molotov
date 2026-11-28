@@ -16,7 +16,7 @@
 #include "mozilla/Attributes.h"
 #include "mozilla/EventForwards.h"
 
-class nsIDragService;
+class nsIDragService153;
 class nsIWidget;
 
 /*
@@ -88,7 +88,7 @@ class nsNativeDragTarget final : public IDropTarget {
 
   // Gecko Stuff
   nsIWidget* mWidget;
-  nsCOMPtr<nsIDragService> mDragService;
+  nsCOMPtr<nsIDragService153> mDragService;
   // Drag target helper
   IDropTargetHelper* GetDropTargetHelper();
 

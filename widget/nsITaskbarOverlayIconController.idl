@@ -6,6 +6,7 @@
 #include "nsISupports.idl"
 
 interface imgIContainer;
+interface imgIContainer153;
 interface nsIURI;
 interface nsISVGPaintContext;
 
@@ -15,6 +16,35 @@ interface nsISVGPaintContext;
  */
 [scriptable, uuid(b1858889-a698-428a-a14b-b5d60cff6de2)]
 interface nsITaskbarOverlayIconController : nsISupports
+{
+  /**
+   * Sets the overlay icon and its corresponding alt text.
+   *
+   * @param statusIcon The handle to the overlay icon. The icon will be scaled
+   *                   to the small icon size (16x16 at 96 dpi). Can be null, in
+   *                   which case if the taskbar button represents a single window
+   *                   the icon is removed.
+   * @param statusDescription The alt text version of the information
+   *                          conveyed by the overlay, for accessibility
+   *                          purposes.
+   *
+   * @note The behavior for window groups is managed by Windows.
+   * - If an overlay icon is set for any window in a window group and another
+   *   overlay icon is already applied to the corresponding taskbar button, that
+   *   existing overlay is replaced.
+   * - If null is passed in to replace the overlay currently being displayed,
+   *   and if a previous overlay set for a different window in the group is
+   *   still available, then that previous overlay is displayed.
+   */
+  void setOverlayIcon(in imgIContainer statusIcon,
+                      in AString statusDescription);
+};
+
+/**
+ * nsITaskbarOverlayIconController as later versions declare it.
+ */
+[scriptable, uuid(c73b93fd-a146-4ba0-abb2-1f00e50e0f53)]
+interface nsITaskbarOverlayIconController153 : nsISupports
 {
   /**
    * Sets the overlay icon and its corresponding alt text.
@@ -39,7 +69,7 @@ interface nsITaskbarOverlayIconController : nsISupports
    *   and if a previous overlay set for a different window in the group is
    *   still available, then that previous overlay is displayed.
    */
-  void setOverlayIcon(in imgIContainer statusIcon,
+  void setOverlayIcon(in imgIContainer153 statusIcon,
                       in AString statusDescription,
                       [optional] in nsISVGPaintContext paintContext);
 };

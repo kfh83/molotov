@@ -30,7 +30,7 @@ var clipboard = Services.clipboard;
     var transferable = Cc["@mozilla.org/widget/transferable;1"]
                          .createInstance(Ci.nsITransferable);
     transferable.init(getLoadContext());
-    transferable.setTransferData("application/x-moz-file", file);
+    transferable.setTransferData153("application/x-moz-file", file);
     return transferable;
   }
 
@@ -45,12 +45,12 @@ var clipboard = Services.clipboard;
     transferable.addDataFlavor(mime);
     clipboard.getData(transferable, 1, SpecialPowers.wrap(window).browsingContext.currentWindowContext);
     var data = {};
-    transferable.getTransferData(mime, data);
+    transferable.getTransferData153(mime, data);
     return data;
   }
 
 setClipboardData(getTransferableFile(dir1));
-is(clipboard.hasDataMatchingFlavors(["application/x-moz-file"], 1), true);
+is(clipboard.hasDataMatchingFlavors153(["application/x-moz-file"], 1), true);
 var data = getClipboardData("application/x-moz-file");
 var file = data.value.QueryInterface(Ci.nsIFile);
 ok(file.isDirectory(), true);

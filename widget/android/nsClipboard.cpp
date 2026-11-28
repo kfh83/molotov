@@ -37,7 +37,7 @@ nsClipboard::~nsClipboard() {
 }
 
 // static
-nsresult nsClipboard::GetTextFromTransferable(nsITransferable* aTransferable,
+nsresult nsClipboard::GetTextFromTransferable(nsITransferable153* aTransferable,
                                               nsString& aText,
                                               nsString& aHTML) {
   nsTArray<nsCString> flavors;
@@ -75,11 +75,11 @@ nsresult nsClipboard::GetTextFromTransferable(nsITransferable* aTransferable,
 }
 
 NS_IMETHODIMP
-nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
+nsClipboard::SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(aTransferable);
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (!jni::IsAvailable()) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -92,7 +92,7 @@ nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
     return rv;
   }
 
-  bool isPrivate = aTransferable->GetIsPrivateData();
+  bool isPrivate = aTransferable->GetIsPrivateData153();
 
   if (!html.IsEmpty() &&
       java::Clipboard::SetHTML(java::GeckoAppShell::GetApplicationContext(),
@@ -113,7 +113,7 @@ nsClipboard::GetNativeClipboardData(const nsACString& aFlavor,
                                     ClipboardType aWhichClipboard,
                                     uint64_t aThreshold) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (!jni::IsAvailable()) {
     return Err(NS_ERROR_NOT_AVAILABLE);
@@ -163,7 +163,7 @@ nsClipboard::GetNativeClipboardData(const nsACString& aFlavor,
 
 nsresult nsClipboard::EmptyNativeClipboardData(ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (!jni::IsAvailable()) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -177,7 +177,7 @@ nsresult nsClipboard::EmptyNativeClipboardData(ClipboardType aWhichClipboard) {
 mozilla::Result<int32_t, nsresult>
 nsClipboard::GetNativeClipboardSequenceNumber(ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (!jni::IsAvailable()) {
     return Err(NS_ERROR_NOT_AVAILABLE);
@@ -191,7 +191,7 @@ mozilla::Result<bool, nsresult>
 nsClipboard::HasNativeClipboardDataMatchingFlavors(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (!jni::IsAvailable()) {
     return Err(NS_ERROR_NOT_AVAILABLE);

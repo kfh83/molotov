@@ -20,8 +20,8 @@
 // next thread event for at most this many ticks:
 #define THREAD_EVENT_STARVATION_LIMIT PR_MillisecondsToInterval(10)
 
-NS_IMPL_ISUPPORTS(nsBaseAppShell, nsIAppShell, nsIThreadObserver,
-                  nsIThreadObserver153, nsIObserver)
+NS_IMPL_ISUPPORTS(nsBaseAppShell, nsIAppShell, nsIAppShell153,
+                  nsIThreadObserver, nsIThreadObserver153, nsIObserver)
 
 nsBaseAppShell::nsBaseAppShell()
     : mSuspendNativeCount(0),
@@ -170,6 +170,17 @@ NS_IMETHODIMP
 nsBaseAppShell::GeckoTaskBurst() {
   if (mGeckoTaskBurstStartTime == 0) {
     mGeckoTaskBurstStartTime = PR_IntervalNow();
+  }
+  return NS_OK;
+}
+
+// 153 has no starvation delay: favoring performance starts a Gecko task
+// burst, the end of a hint does nothing.
+NS_IMETHODIMP
+nsBaseAppShell::FavorPerformanceHint(bool aFavorPerfOverStarvation,
+                                     uint32_t aStarvationDelay) {
+  if (aFavorPerfOverStarvation) {
+    return GeckoTaskBurst();
   }
   return NS_OK;
 }

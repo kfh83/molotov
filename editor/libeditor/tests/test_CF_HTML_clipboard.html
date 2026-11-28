@@ -43,7 +43,7 @@ function copyCF_HTML(cfhtml, success, failure) {
     }
 
     var flavors = [CF_HTML];
-    if (!cb.hasDataMatchingFlavors(flavors, cb.kGlobalClipboard)) {
+    if (!cb.hasDataMatchingFlavors153(flavors, cb.kGlobalClipboard)) {
       setTimeout(function() { copyCF_HTML_worker(successFn, failureFn); }, 100);
       return;
     }
@@ -55,7 +55,7 @@ function copyCF_HTML(cfhtml, success, failure) {
     cb.getData(trans, cb.kGlobalClipboard, SpecialPowers.wrap(window).browsingContext.currentWindowContext);
     var data = SpecialPowers.createBlankObject();
     try {
-      trans.getTransferData(CF_HTML, data);
+      trans.getTransferData153(CF_HTML, data);
       data = SpecialPowers.wrap(data).value.QueryInterface(Ci.nsISupportsCString).data;
     } catch (e) {
       setTimeout(function() { copyCF_HTML_worker(successFn, failureFn); }, 100);
@@ -71,7 +71,7 @@ function copyCF_HTML(cfhtml, success, failure) {
   var data = Cc["@mozilla.org/supports-cstring;1"].
              createInstance(Ci.nsISupportsCString);
   data.data = cfhtml;
-  trans.setTransferData(CF_HTML, data);
+  trans.setTransferData153(CF_HTML, data);
   cb.setData(trans, null, cb.kGlobalClipboard);
   copyCF_HTML_worker(success, failure);
 }

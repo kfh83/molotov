@@ -48,7 +48,7 @@ nsIWidget* ChromeObserver::GetWindowWidget() {
   // only top level chrome documents can set the titlebar color
   if (mDocument && mDocument->IsRootDisplayDocument()) {
     nsCOMPtr<nsISupports> container = mDocument->GetContainer();
-    if (nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(container)) {
+    if (nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(container)) {
       nsCOMPtr<nsIWidget> mainWidget = baseWindow->GetMainWidget();
       return mainWidget;
     }

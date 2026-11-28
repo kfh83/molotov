@@ -42,7 +42,7 @@ extern bool gUserCancelledDrag;
 // file destination callback.
 mozilla::StaticRefPtr<nsIArray> gDraggedTransferables;
 
-already_AddRefed<nsIDragSession> nsDragService::CreateDragSession() {
+already_AddRefed<nsIDragSession153> nsDragService::CreateDragSession() {
   auto sess = MakeRefPtr<nsDragSession>();
   return sess.forget();
 }
@@ -204,7 +204,7 @@ nsresult nsDragSession::InvokeDragSessionImpl(
     uint32_t count = 0;
     aTransferableArray->GetLength(&count);
     for (uint32_t j = 0; j < count; j++) {
-      nsCOMPtr<nsITransferable> currentTransferable =
+      nsCOMPtr<nsITransferable153> currentTransferable =
           do_QueryElementAt(aTransferableArray, j);
       if (!currentTransferable) {
         return NS_ERROR_FAILURE;
@@ -266,7 +266,7 @@ nsresult nsDragSession::InvokeDragSessionImpl(
 }
 
 NS_IMETHODIMP
-nsDragSession::GetData(nsITransferable* aTransferable, uint32_t aItemIndex) {
+nsDragSession::GetData(nsITransferable153* aTransferable, uint32_t aItemIndex) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   if (!aTransferable) {
@@ -284,7 +284,7 @@ nsDragSession::GetData(nsITransferable* aTransferable, uint32_t aItemIndex) {
   // if this drag originated within Mozilla we should just use the cached data
   // from when the drag started if possible
   if (mDataItems) {
-    nsCOMPtr<nsITransferable> currentTransferable =
+    nsCOMPtr<nsITransferable153> currentTransferable =
         do_QueryElementAt(mDataItems, aItemIndex);
     if (currentTransferable) {
       for (uint32_t i = 0; i < flavors.Length(); i++) {
@@ -342,7 +342,7 @@ nsDragSession::IsDataFlavorSupported(const char* aDataFlavor, bool* _retval) {
     uint32_t dataItemsCount;
     mDataItems->GetLength(&dataItemsCount);
     for (unsigned int i = 0; i < dataItemsCount; i++) {
-      nsCOMPtr<nsITransferable> currentTransferable =
+      nsCOMPtr<nsITransferable153> currentTransferable =
           do_QueryElementAt(mDataItems, i);
       if (!currentTransferable) continue;
 

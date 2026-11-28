@@ -6,10 +6,23 @@
 #include "nsColorPickerProxy.h"
 
 #include "mozilla/dom/BrowserChild.h"
+#include "nsIClassInfoImpl.h"
+#include "nsPIDOMWindow.h"
 
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(nsColorPickerProxy, nsIColorPicker)
+NS_IMPL_CLASSINFO(nsColorPickerProxy, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsColorPickerProxy, nsIColorPicker, nsIColorPicker153)
+
+NS_IMETHODIMP
+nsColorPickerProxy::Init(mozIDOMWindowProxy* aParent, const nsAString& aTitle,
+                         const nsAString& aInitialColor) {
+  NS_ENSURE_ARG_POINTER(aParent);
+  RefPtr<BrowsingContext> browsingContext =
+      nsPIDOMWindowOuter::From(aParent)->GetBrowsingContext();
+  NS_ENSURE_TRUE(browsingContext, NS_ERROR_FAILURE);
+  return Init(browsingContext, aTitle, aInitialColor, nsTArray<nsString>());
+}
 
 NS_IMETHODIMP
 nsColorPickerProxy::Init(BrowsingContext* aBrowsingContext,

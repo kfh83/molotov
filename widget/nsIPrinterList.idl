@@ -17,7 +17,7 @@ interface nsIPrinterList : nsISupports
    *   Number of Copies
    */
   void initPrintSettingsFromPrinter(in AString aPrinterName,
-                                    in nsIPrintSettings aPrintSettings);
+                                    in nsIPrintSettings153 aPrintSettings);
 
   /**
    * The system default printer name. This is not necessarily gecko's

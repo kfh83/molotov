@@ -721,8 +721,8 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
           aReason,
       const Maybe<CanvasFingerprintingEvent>& aCanvasFingerprintingEvent);
 
-  already_AddRefed<nsIDragSession> GetDragSession();
-  void SetDragSession(nsIDragSession* aSession);
+  already_AddRefed<nsIDragSession153> GetDragSession();
+  void SetDragSession(nsIDragSession153* aSession);
 
   mozilla::ipc::IPCResult RecvInvokeChildDragSession(
       const MaybeDiscarded<WindowContext>& aSourceWindowContext,
@@ -864,7 +864,7 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   nsCOMPtr<nsIURI> mLastURI;
   RefPtr<ContentChild> mManager;
   RefPtr<BrowsingContext> mBrowsingContext;
-  RefPtr<nsIDragSession> mDragSession;
+  RefPtr<nsIDragSession153> mDragSession;
 
   // Tracks the keydown event currently being dispatched.
   // This allows us to detect whether the event loop is being spun during

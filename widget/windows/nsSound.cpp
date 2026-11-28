@@ -11,7 +11,13 @@
 #include "gfxPlatform.h"
 #include "mozilla/Atomics.h"
 #include "mozilla/ClearOnShutdown.h"
+#include "nsContentUtils.h"
+#include "nsIContentPolicy.h"
+#include "nsILoadInfo.h"
+#include "nsIURL.h"
+#include "nsNetUtil.h"
 #include "nsSound.h"
+#include "nsString.h"
 
 // Hackaround for bug 1644240
 // When we call PlaySound for the first time in the process, winmm.dll creates
@@ -72,6 +78,16 @@ static void CALLBACK PlayEventSoundCallback(PTP_CALLBACK_INSTANCE,
   sPlaying = false;
 }
 
+static void CALLBACK PlaySystemSoundCallback(PTP_CALLBACK_INSTANCE,
+                                             void* aAlias) {
+  if (!ShouldSuppressPlaySound()) {
+    ::PlaySoundW(static_cast<const wchar_t*>(aAlias), nullptr,
+                 SND_NODEFAULT | SND_ALIAS | SND_ASYNC);
+  }
+  free(aAlias);
+  sPlaying = false;
+}
+
 mozilla::StaticRefPtr<nsISound> nsSound::sInstance;
 
 /* static */
@@ -89,7 +105,20 @@ already_AddRefed<nsISound> nsSound::GetInstance() {
   return service.forget();
 }
 
-NS_IMPL_ISUPPORTS(nsSound, nsISound)
+NS_IMPL_ISUPPORTS(nsSound, nsISound, nsISound153, nsIStreamLoaderObserver)
+
+nsSound::~nsSound() { PurgeLastSound(); }
+
+void nsSound::PurgeLastSound() {
+  if (mLastSound) {
+    // Halt any currently playing sound.
+    ::PlaySoundW(nullptr, nullptr, SND_PURGE);
+
+    // Now delete the buffer.
+    free(mLastSound);
+    mLastSound = nullptr;
+  }
+}
 
 NS_IMETHODIMP nsSound::Beep() {
   ::MessageBeep(0);
@@ -99,7 +128,84 @@ NS_IMETHODIMP nsSound::Beep() {
 
 NS_IMETHODIMP nsSound::Init() { return NS_OK; }
 
+NS_IMETHODIMP nsSound::OnStreamComplete(nsIStreamLoader* aLoader,
+                                        nsISupports* aContext,
+                                        nsresult aStatus, uint32_t aDataLen,
+                                        const uint8_t* aData) {
+  if (NS_FAILED(aStatus)) {
+    return aStatus;
+  }
+
+  PurgeLastSound();
+
+  if (aData && aDataLen > 0 && !ShouldSuppressPlaySound()) {
+    DWORD flags = SND_MEMORY | SND_NODEFAULT;
+    // We try to make a copy so we can play it async.
+    mLastSound = static_cast<uint8_t*>(malloc(aDataLen));
+    if (mLastSound) {
+      memcpy(mLastSound, aData, aDataLen);
+      aData = mLastSound;
+      flags |= SND_ASYNC;
+    }
+    ::PlaySoundW(reinterpret_cast<LPCWSTR>(aData), nullptr, flags);
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsSound::Play(nsIURL* aURL) {
+  nsCOMPtr<nsIStreamLoader153> loader;
+  return NS_NewStreamLoader(
+      getter_AddRefs(loader), aURL, this, nsContentUtils::GetSystemPrincipal(),
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsIContentPolicy::TYPE_OTHER);
+}
+
+NS_IMETHODIMP nsSound::PlaySystemSound(const nsAString& aSoundAlias) {
+  PurgeLastSound();
+
+  if (!StringBeginsWith(aSoundAlias, u"_moz_"_ns)) {
+    if (aSoundAlias.IsEmpty()) {
+      return NS_OK;
+    }
+    if (sPlaying.exchange(true)) {
+      return NS_OK;
+    }
+    char16_t* alias = ToNewUnicode(aSoundAlias);
+    if (!::TrySubmitThreadpoolCallback(PlaySystemSoundCallback, alias,
+                                       nullptr)) {
+      free(alias);
+      sPlaying = false;
+      return NS_ERROR_FAILURE;
+    }
+    return NS_OK;
+  }
+
+  NS_WARNING(
+      "nsISound::playSystemSound is called with \"_moz_\" events, they are "
+      "obsolete, use nsISound::playEventSound instead");
+
+  uint32_t eventId;
+  if (aSoundAlias.EqualsLiteral("_moz_mailbeep")) {
+    eventId = nsISound::EVENT_NEW_MAIL_RECEIVED;
+  } else if (aSoundAlias.EqualsLiteral("_moz_confirmdialog")) {
+    eventId = nsISound::EVENT_CONFIRM_DIALOG_OPEN;
+  } else if (aSoundAlias.EqualsLiteral("_moz_alertdialog")) {
+    eventId = nsISound::EVENT_ALERT_DIALOG_OPEN;
+  } else if (aSoundAlias.EqualsLiteral("_moz_menucommand")) {
+    eventId = nsISound::EVENT_MENU_EXECUTE;
+  } else if (aSoundAlias.EqualsLiteral("_moz_menupopup")) {
+    eventId = nsISound::EVENT_MENU_POPUP;
+  } else {
+    return NS_OK;
+  }
+
+  return PlayEventSound(eventId);
+}
+
 NS_IMETHODIMP nsSound::PlayEventSound(uint32_t aEventId) {
+  PurgeLastSound();
+
   if (!GetEventSoundAlias(aEventId)) {
     return NS_OK;
   }

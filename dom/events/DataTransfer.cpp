@@ -130,7 +130,7 @@ static DataTransfer::Mode ModeForEvent(EventMessage aEventMessage) {
 
 DataTransfer::DataTransfer(
     nsISupports* aParent, EventMessage aEventMessage, bool aIsExternal,
-    mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType)
+    mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType)
     : mParent(aParent),
       mEventMessage(aEventMessage),
       mMode(ModeForEvent(aEventMessage)),
@@ -153,7 +153,7 @@ DataTransfer::DataTransfer(
 }
 
 DataTransfer::DataTransfer(nsISupports* aParent, EventMessage aEventMessage,
-                           nsITransferable* aTransferable)
+                           nsITransferable153* aTransferable)
     : mParent(aParent),
       mTransferable(aTransferable),
       mEventMessage(aEventMessage),
@@ -197,7 +197,7 @@ DataTransfer::DataTransfer(nsISupports* aParent, EventMessage aEventMessage,
 }
 
 DataTransfer::DataTransfer(nsISupports* aParent,
-                           nsIClipboard::ClipboardType aClipboardType,
+                           nsIClipboard153::ClipboardType aClipboardType,
                            nsIClipboardDataSnapshot* aClipboardDataSnapshot)
     : mParent(aParent),
       mEventMessage(ePaste),
@@ -230,7 +230,7 @@ DataTransfer::DataTransfer(
     nsISupports* aParent, EventMessage aEventMessage,
     const uint32_t aEffectAllowed, bool aCursorState, bool aIsExternal,
     bool aUserCancelled, bool aIsCrossDomainSubFrameDrop,
-    mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType,
+    mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType,
     nsCOMPtr<nsIClipboardDataSnapshot> aClipboardDataSnapshot,
     DataTransferItemList* aItems, Element* aDragImage, uint32_t aDragImageX,
     uint32_t aDragImageY, bool aShowFailAnimation)
@@ -271,7 +271,7 @@ already_AddRefed<DataTransfer> DataTransfer::Constructor(
   RefPtr<DataTransfer> transfer =
       new DataTransfer(aGlobal.GetAsSupports(), eCopy, /* is external */ false,
                        /* clipboard type */ Nothing());
-  transfer->mEffectAllowed = nsIDragService::DRAGDROP_ACTION_NONE;
+  transfer->mEffectAllowed = nsIDragService153::DRAGDROP_ACTION_NONE;
   return transfer.forget();
 }
 
@@ -286,7 +286,7 @@ class ClipboardGetDataSnapshotCallback final
     : public nsIClipboardGetDataSnapshotCallback {
  public:
   ClipboardGetDataSnapshotCallback(nsIGlobalObject* aGlobal,
-                                   nsIClipboard::ClipboardType aClipboardType)
+                                   nsIClipboard153::ClipboardType aClipboardType)
       : mGlobal(aGlobal), mClipboardType(aClipboardType) {}
 
   // This object will never be held by a cycle-collected object, so it doesn't
@@ -323,7 +323,7 @@ class ClipboardGetDataSnapshotCallback final
 
   nsCOMPtr<nsIGlobalObject> mGlobal;
   RefPtr<DataTransfer> mDataTransfer;
-  nsIClipboard::ClipboardType mClipboardType;
+  nsIClipboard153::ClipboardType mClipboardType;
   bool mComplete = false;
 };
 
@@ -339,7 +339,7 @@ DataTransfer::WaitForClipboardDataSnapshotAndCreate(
   MOZ_ASSERT(aWindow);
   MOZ_ASSERT(aSubjectPrincipal);
 
-  nsCOMPtr<nsIClipboard> clipboardService =
+  nsCOMPtr<nsIClipboard153> clipboardService =
       do_GetService("@mozilla.org/widget/clipboard;1");
   if (!clipboardService) {
     return nullptr;
@@ -362,14 +362,14 @@ DataTransfer::WaitForClipboardDataSnapshotAndCreate(
 
   RefPtr<ClipboardGetDataSnapshotCallback> callback =
       MakeRefPtr<ClipboardGetDataSnapshotCallback>(
-          doc->GetScopeObject(), nsIClipboard::kGlobalClipboard);
+          doc->GetScopeObject(), nsIClipboard153::kGlobalClipboard);
 
   AutoTArray<nsCString, std::size(kNonPlainTextExternalFormats)> types;
   types.AppendElements(
       Span<const nsLiteralCString>(kNonPlainTextExternalFormats));
 
   nsresult rv = clipboardService->GetDataSnapshot(
-      types, nsIClipboard::kGlobalClipboard, wc, aSubjectPrincipal, callback);
+      types, nsIClipboard153::kGlobalClipboard, wc, aSubjectPrincipal, callback);
   if (NS_FAILED(rv)) {
     return nullptr;
   }
@@ -386,11 +386,11 @@ DataTransfer::WaitForClipboardDataSnapshotAndCreate(
 
 void DataTransfer::SetDropEffect(const nsAString& aDropEffect) {
   // the drop effect can only be 'none', 'copy', 'move' or 'link'.
-  for (uint32_t e = 0; e <= nsIDragService::DRAGDROP_ACTION_LINK; e++) {
+  for (uint32_t e = 0; e <= nsIDragService153::DRAGDROP_ACTION_LINK; e++) {
     if (aDropEffect.EqualsASCII(sEffects[e])) {
       // don't allow copyMove
-      if (e != (nsIDragService::DRAGDROP_ACTION_COPY |
-                nsIDragService::DRAGDROP_ACTION_MOVE)) {
+      if (e != (nsIDragService153::DRAGDROP_ACTION_COPY |
+                nsIDragService153::DRAGDROP_ACTION_MOVE)) {
         mDropEffect = e;
       }
       break;
@@ -400,17 +400,17 @@ void DataTransfer::SetDropEffect(const nsAString& aDropEffect) {
 
 void DataTransfer::SetEffectAllowed(const nsAString& aEffectAllowed) {
   if (aEffectAllowed.EqualsLiteral("uninitialized")) {
-    mEffectAllowed = nsIDragService::DRAGDROP_ACTION_UNINITIALIZED;
+    mEffectAllowed = nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED;
     return;
   }
 
-  static_assert(nsIDragService::DRAGDROP_ACTION_NONE == 0,
+  static_assert(nsIDragService153::DRAGDROP_ACTION_NONE == 0,
                 "DRAGDROP_ACTION_NONE constant is wrong");
-  static_assert(nsIDragService::DRAGDROP_ACTION_COPY == 1,
+  static_assert(nsIDragService153::DRAGDROP_ACTION_COPY == 1,
                 "DRAGDROP_ACTION_COPY constant is wrong");
-  static_assert(nsIDragService::DRAGDROP_ACTION_MOVE == 2,
+  static_assert(nsIDragService153::DRAGDROP_ACTION_MOVE == 2,
                 "DRAGDROP_ACTION_MOVE constant is wrong");
-  static_assert(nsIDragService::DRAGDROP_ACTION_LINK == 4,
+  static_assert(nsIDragService153::DRAGDROP_ACTION_LINK == 4,
                 "DRAGDROP_ACTION_LINK constant is wrong");
 
   for (uint32_t e = 0; e < std::size(sEffects); e++) {
@@ -756,13 +756,13 @@ already_AddRefed<DataTransfer> DataTransfer::MozCloneForEvent(
 namespace {
 nsresult GetClipboardDataSnapshotWithContentAnalysisSync(
     const nsTArray<nsCString>& aFormats,
-    const nsIClipboard::ClipboardType& aClipboardType,
+    const nsIClipboard153::ClipboardType& aClipboardType,
     WindowContext* aWindowContext,
     nsIClipboardDataSnapshot** aClipboardDataSnapshot) {
   MOZ_ASSERT(aWindowContext);
   MOZ_ASSERT(nsIContentAnalysis::MightBeActive());
   nsresult rv;
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   NS_ENSURE_SUCCESS(rv, rv);
   trans->Init(nullptr);
@@ -821,7 +821,7 @@ void DataTransfer::GetExternalClipboardFormats(const bool& aPlainTextOnly,
     return;
   }
 
-  nsCOMPtr<nsIClipboard> clipboard =
+  nsCOMPtr<nsIClipboard153> clipboard =
       do_GetService("@mozilla.org/widget/clipboard;1");
   if (!clipboard) {
     return;
@@ -889,7 +889,7 @@ void DataTransfer::GetExternalClipboardFormats(const bool& aPlainTextOnly,
 
 /* static */
 void DataTransfer::GetExternalTransferableFormats(
-    nsITransferable* aTransferable, bool aPlainTextOnly,
+    nsITransferable153* aTransferable, bool aPlainTextOnly,
     nsTArray<nsCString>* aResult) {
   MOZ_ASSERT(aTransferable);
   MOZ_ASSERT(aResult);
@@ -1083,7 +1083,7 @@ already_AddRefed<nsIArray> DataTransfer::GetTransferables(
 
   uint32_t count = MozItemCount();
   for (uint32_t i = 0; i < count; i++) {
-    nsCOMPtr<nsITransferable> transferable = GetTransferable(i, aLoadContext);
+    nsCOMPtr<nsITransferable153> transferable = GetTransferable(i, aLoadContext);
     if (transferable) {
       transArray->AppendElement(transferable, false);
     }
@@ -1092,7 +1092,7 @@ already_AddRefed<nsIArray> DataTransfer::GetTransferables(
   return transArray.forget();
 }
 
-already_AddRefed<nsITransferable> DataTransfer::GetTransferable(
+already_AddRefed<nsITransferable153> DataTransfer::GetTransferable(
     uint32_t aIndex, nsILoadContext153* aLoadContext) {
   if (aIndex >= MozItemCount()) {
     return nullptr;
@@ -1104,7 +1104,7 @@ already_AddRefed<nsITransferable> DataTransfer::GetTransferable(
     return nullptr;
   }
 
-  nsCOMPtr<nsITransferable> transferable =
+  nsCOMPtr<nsITransferable153> transferable =
       do_CreateInstance("@mozilla.org/widget/transferable;1");
   if (!transferable) {
     return nullptr;
@@ -1323,7 +1323,7 @@ already_AddRefed<nsITransferable> DataTransfer::GetTransferable(
 
         // If a converter is set for a format, set the converter for the
         // transferable and don't add the item
-        nsCOMPtr<nsIFormatConverter> converter =
+        nsCOMPtr<nsIFormatConverter153> converter =
             do_QueryInterface(convertedData);
         if (converter) {
           transferable->AddDataFlavor(format.get());
@@ -1369,7 +1369,7 @@ bool DataTransfer::ConvertFromVariant(nsIVariant* aVariant,
     }
 
     // For flavour data providers, use 0 as the length.
-    if (nsCOMPtr<nsIFlavorDataProvider> fdp = do_QueryInterface(data)) {
+    if (nsCOMPtr<nsIFlavorDataProvider153> fdp = do_QueryInterface(data)) {
       fdp.forget(aSupports);
       *aLength = 0;
       return true;
@@ -1770,9 +1770,9 @@ nsIWidget* DataTransfer::GetOwnerWidget() {
   return pc->GetRootWidget();
 }
 
-nsIDragSession* DataTransfer::GetOwnerDragSession() {
+nsIDragSession153* DataTransfer::GetOwnerDragSession() {
   auto* widget = GetOwnerWidget();
-  nsCOMPtr<nsIDragSession> dragSession = nsContentUtils::GetDragSession(widget);
+  nsCOMPtr<nsIDragSession153> dragSession = nsContentUtils::GetDragSession(widget);
   return dragSession;
 }
 

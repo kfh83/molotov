@@ -126,7 +126,7 @@ static ca_context* ca_context_get_default() {
   return ctx;
 }
 
-NS_IMPL_ISUPPORTS(nsSound, nsISound)
+NS_IMPL_ISUPPORTS(nsSound, nsISound, nsISound153)
 
 ////////////////////////////////////////////////////////////////////////
 nsSound::nsSound() { mInited = false; }
@@ -218,6 +218,30 @@ NS_IMETHODIMP nsSound::Beep() {
   return NS_OK;
 }
 
+NS_IMETHODIMP nsSound::Play(nsIURL* aURL) { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP nsSound::PlaySystemSound(const nsAString& aSoundAlias) {
+  if (!StringBeginsWith(aSoundAlias, u"_moz_"_ns)) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+
+  uint32_t eventId;
+  if (aSoundAlias.EqualsLiteral("_moz_alertdialog")) {
+    eventId = nsISound::EVENT_ALERT_DIALOG_OPEN;
+  } else if (aSoundAlias.EqualsLiteral("_moz_confirmdialog")) {
+    eventId = nsISound::EVENT_CONFIRM_DIALOG_OPEN;
+  } else if (aSoundAlias.EqualsLiteral("_moz_mailbeep")) {
+    eventId = nsISound::EVENT_NEW_MAIL_RECEIVED;
+  } else if (aSoundAlias.EqualsLiteral("_moz_menucommand")) {
+    eventId = nsISound::EVENT_MENU_EXECUTE;
+  } else if (aSoundAlias.EqualsLiteral("_moz_menupopup")) {
+    eventId = nsISound::EVENT_MENU_POPUP;
+  } else {
+    return NS_OK;
+  }
+  return PlayEventSound(eventId);
+}
+
 NS_IMETHODIMP nsSound::PlayEventSound(uint32_t aEventId) {
   if (!mInited) Init();
 
@@ -242,19 +266,19 @@ NS_IMETHODIMP nsSound::PlayEventSound(uint32_t aEventId) {
   }
 
   switch (aEventId) {
-    case EVENT_ALERT_DIALOG_OPEN:
+    case nsISound::EVENT_ALERT_DIALOG_OPEN:
       ca_context_play(ctx, 0, "event.id", "dialog-warning", nullptr);
       break;
-    case EVENT_CONFIRM_DIALOG_OPEN:
+    case nsISound::EVENT_CONFIRM_DIALOG_OPEN:
       ca_context_play(ctx, 0, "event.id", "dialog-question", nullptr);
       break;
-    case EVENT_NEW_MAIL_RECEIVED:
+    case nsISound::EVENT_NEW_MAIL_RECEIVED:
       ca_context_play(ctx, 0, "event.id", "message-new-email", nullptr);
       break;
-    case EVENT_MENU_EXECUTE:
+    case nsISound::EVENT_MENU_EXECUTE:
       ca_context_play(ctx, 0, "event.id", "menu-click", nullptr);
       break;
-    case EVENT_MENU_POPUP:
+    case nsISound::EVENT_MENU_POPUP:
       ca_context_play(ctx, 0, "event.id", "menu-popup", nullptr);
       break;
   }

@@ -7,7 +7,7 @@
 interface nsIDocShell;
 interface nsIDocShell153;
 interface nsISHEntry;
-interface nsIPrintSettings;
+interface nsIPrintSettings153;
 webidl Document;
 webidl Node;
 
@@ -194,13 +194,13 @@ interface nsIDocumentViewer : nsISupports
    * dynamic and editable (like Galley layout).
    */
   void setPageModeForTesting(in boolean aPageMode,
-                             in nsIPrintSettings aPrintSettings);
+                             in nsIPrintSettings153 aPrintSettings);
 
   /**
    * Sets the print settings for print / print-previewing a subdocument.
    */
   [can_run_script, noscript]
-  void setPrintSettingsForSubdocument(in nsIPrintSettings aPrintSettings,
+  void setPrintSettingsForSubdocument(in nsIPrintSettings153 aPrintSettings,
                                       in RemotePrintJobChildPtr aRemotePrintJob);
 
   /**

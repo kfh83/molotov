@@ -191,7 +191,7 @@ nsresult EditorCommand::DoCommand(const nsACString& aCommandName,
   }
 
   if (Any(paramType & EditorCommandParamType::Transferable)) {
-    nsCOMPtr<nsITransferable> transferable;
+    nsCOMPtr<nsITransferable153> transferable;
     if (params) {
       nsCOMPtr<nsISupports> supports = params->GetISupports("transferable");
       transferable = do_QueryInterface(supports);
@@ -431,7 +431,7 @@ bool PasteCommand::IsCommandEnabled(Command aCommand,
     return false;
   }
   return aEditorBase->IsSelectionEditable() &&
-         aEditorBase->CanPaste(nsIClipboard::kGlobalClipboard);
+         aEditorBase->CanPaste(nsIClipboard153::kGlobalClipboard);
 }
 
 nsresult PasteCommand::DoCommand(Command aCommand, EditorBase& aEditorBase,
@@ -462,7 +462,7 @@ nsresult PasteCommand::DoCommand(Command aCommand, EditorBase& aEditorBase,
     }
   }
 
-  nsresult rv = aEditorBase.PasteAsAction(nsIClipboard::kGlobalClipboard,
+  nsresult rv = aEditorBase.PasteAsAction(nsIClipboard153::kGlobalClipboard,
                                           EditorBase::DispatchPasteEvent::Yes,
                                           dataTransfer, aPrincipal);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
@@ -500,7 +500,7 @@ nsresult PasteTransferableCommand::DoCommand(Command aCommand,
 }
 
 nsresult PasteTransferableCommand::DoCommandParam(
-    Command aCommand, nsITransferable* aTransferableParam,
+    Command aCommand, nsITransferable153* aTransferableParam,
     EditorBase& aEditorBase, nsIPrincipal* aPrincipal) const {
   if (NS_WARN_IF(!aTransferableParam)) {
     return NS_ERROR_INVALID_ARG;
@@ -525,7 +525,7 @@ nsresult PasteTransferableCommand::GetCommandStateParams(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsITransferable> trans;
+  nsCOMPtr<nsITransferable153> trans;
   trans = do_QueryInterface(supports);
   if (NS_WARN_IF(!trans)) {
     return NS_ERROR_FAILURE;
@@ -955,14 +955,14 @@ bool PasteQuotationCommand::IsCommandEnabled(Command aCommand,
     return false;
   }
   return !aEditorBase->IsSingleLineEditor() &&
-         aEditorBase->CanPaste(nsIClipboard::kGlobalClipboard);
+         aEditorBase->CanPaste(nsIClipboard153::kGlobalClipboard);
 }
 
 nsresult PasteQuotationCommand::DoCommand(Command aCommand,
                                           EditorBase& aEditorBase,
                                           nsIPrincipal* aPrincipal) const {
   nsresult rv = aEditorBase.PasteAsQuotationAsAction(
-      nsIClipboard::kGlobalClipboard, EditorBase::DispatchPasteEvent::Yes,
+      nsIClipboard153::kGlobalClipboard, EditorBase::DispatchPasteEvent::Yes,
       nullptr, aPrincipal);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "EditorBase::PasteAsQuotationAsAction(nsIClipboard::"
@@ -977,7 +977,7 @@ nsresult PasteQuotationCommand::GetCommandStateParams(
     return NS_OK;
   }
   aParams.SetBool(STATE_ENABLED,
-                  aEditorBase->CanPaste(nsIClipboard::kGlobalClipboard));
+                  aEditorBase->CanPaste(nsIClipboard153::kGlobalClipboard));
   return NS_OK;
 }
 

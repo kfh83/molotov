@@ -8,7 +8,7 @@
 #include "Units.h"
 #include "mozilla/Maybe.h"
 
-class nsIBaseWindow;
+class nsIBaseWindow153;
 class nsIDocShellTreeOwner153;
 
 namespace mozilla {
@@ -48,7 +48,7 @@ struct DimensionRequest {
    *
    * @param aSource  The source for the missing dimensions.
    */
-  nsresult SupplementFrom(nsIBaseWindow* aSource);
+  nsresult SupplementFrom(nsIBaseWindow153* aSource);
 
   /**
    * Changes the outer size and or position of `aTarget`. Only outer dimensions
@@ -56,7 +56,7 @@ struct DimensionRequest {
    *
    * @param aTarget  The target whose size or position we want to change.
    */
-  nsresult ApplyOuterTo(nsIBaseWindow* aTarget);
+  nsresult ApplyOuterTo(nsIBaseWindow153* aTarget);
 
   /**
    * Changes the inner size of `aTarget`. Only inner dimensions are supported.

@@ -94,13 +94,13 @@
     var clipboard = SpecialPowers.Cc["@mozilla.org/widget/clipboard;1"]
                                  .getService(SpecialPowers.Ci.nsIClipboard);
     // does the clipboard contain text/plain data ?
-    ok(clipboard.hasDataMatchingFlavors(["text/plain"], clipboard.kGlobalClipboard),
+    ok(clipboard.hasDataMatchingFlavors153(["text/plain"], clipboard.kGlobalClipboard),
        "clipboard contains unicode text");
     // does the clipboard contain text/html data ?
-    ok(clipboard.hasDataMatchingFlavors(["text/html"], clipboard.kGlobalClipboard),
+    ok(clipboard.hasDataMatchingFlavors153(["text/html"], clipboard.kGlobalClipboard),
        "clipboard contains html text");
     // does the clipboard contain image data ?
-    ok(clipboard.hasDataMatchingFlavors(["image/png"], clipboard.kGlobalClipboard),
+    ok(clipboard.hasDataMatchingFlavors153(["image/png"], clipboard.kGlobalClipboard),
        "clipboard contains image");
 
     let promise = new Promise(resolve => {

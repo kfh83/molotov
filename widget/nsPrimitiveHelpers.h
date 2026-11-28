@@ -9,7 +9,9 @@
 #include "nsError.h"
 #include "nscore.h"
 #include "nsString.h"
+#include "nsTArray.h"
 
+class nsIArray;
 class nsISupports;
 
 class nsPrimitiveHelpers {
@@ -33,6 +35,14 @@ class nsPrimitiveHelpers {
   static void CreateDataFromPrimitive(const nsACString& aFlavor,
                                       nsISupports* aPrimitive, void** aDataBuff,
                                       uint32_t* aDataLen);
+
+  // Firefox 52's "text/unicode" flavor is "text/plain" (UTF-16) here; these
+  // translate flavor names and data lengths for the 52 interfaces.
+  static const char* FlavorFrom52(const char* aFlavor);
+  static void FlavorTo52(nsACString& aFlavor);
+  static nsresult FlavorListTo52(const nsTArray<nsCString>& aFlavors,
+                                 nsIArray** aArray);
+  static uint32_t DataLengthFor52(nsISupports* aData);
 
 };  // class nsPrimitiveHelpers
 

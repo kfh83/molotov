@@ -55,7 +55,7 @@ XPCOMUtils.defineLazyServiceGetter(
   lazy,
   "_taskbarService",
   "@mozilla.org/windows-taskbar;1",
-  Ci.nsIWinTaskbar
+  Ci.nsIWinTaskbar153
 );
 
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -174,7 +174,7 @@ var Builder = class {
    *   the tasks or sending them to the builder thread failed.
    */
   async buildList() {
-    if (!(this._builder instanceof Ci.nsIJumpListBuilder)) {
+    if (!(this._builder instanceof Ci.nsIJumpListBuilder153)) {
       console.error(
         "Expected nsIJumpListBuilder. The builder is of the wrong type."
       );
@@ -426,8 +426,8 @@ export var WinTaskbarJumpList = {
     let builder;
     let pbBuilder;
 
-    builder = lazy._taskbarService.createJumpListBuilder(false);
-    pbBuilder = lazy._taskbarService.createJumpListBuilder(true);
+    builder = lazy._taskbarService.createJumpListBuilder153(false);
+    pbBuilder = lazy._taskbarService.createJumpListBuilder153(true);
     if (!builder || !pbBuilder) {
       return false;
     }

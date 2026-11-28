@@ -244,7 +244,7 @@ function setClipboardData() {
       Ci.nsISupportsString
     );
     str.data = CLIPBOARD_TEXT_STRING;
-    trans.setTransferData("text/plain", str);
+    trans.setTransferData153("text/plain", str);
   }
   {
     trans.addDataFlavor("text/html");
@@ -252,7 +252,7 @@ function setClipboardData() {
       Ci.nsISupportsString
     );
     str.data = CLIPBOARD_HTML_STRING;
-    trans.setTransferData("text/html", str);
+    trans.setTransferData153("text/html", str);
   }
 
   // Write to clipboard.

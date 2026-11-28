@@ -6,6 +6,7 @@
 #ifndef nsPrintSettingsService_h
 #define nsPrintSettingsService_h
 
+#include "nsCOMPtr.h"
 #include "nsIPrintSettings.h"
 #include "nsIPrintSettingsService.h"
 #include "nsString.h"
@@ -14,10 +15,12 @@
  * Class nsPrintSettingsService.  Base class for the platform specific widget
  * subclasses to inherit from.
  */
-class nsPrintSettingsService : public nsIPrintSettingsService {
+class nsPrintSettingsService : public nsIPrintSettingsService,
+                               public nsIPrintSettingsService153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIPRINTSETTINGSSERVICE
+  NS_DECL_NSIPRINTSETTINGSSERVICE153
 
   nsPrintSettingsService() = default;
 
@@ -79,6 +82,8 @@ class nsPrintSettingsService : public nsIPrintSettingsService {
 
   // Members
   nsCString mPrefName;
+  // 52 globalPrintSettings.
+  nsCOMPtr<nsIPrintSettings> mGlobalPrintSettings;
 };
 
 #endif  // nsPrintSettingsService_h

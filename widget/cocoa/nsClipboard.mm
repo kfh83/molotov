@@ -25,7 +25,7 @@
 using mozilla::gfx::DataSourceSurface;
 using mozilla::gfx::SourceSurface;
 
-mozilla::StaticRefPtr<nsITransferable> nsClipboard::sSelectionCache;
+mozilla::StaticRefPtr<nsITransferable153> nsClipboard::sSelectionCache;
 int32_t nsClipboard::sSelectionCacheChangeCount = 0;
 
 nsClipboard::nsClipboard()
@@ -59,11 +59,11 @@ static NSData* GetNSDataFromPasteboard(NSPasteboard* aPasteboard,
 }
 
 static NSPasteboard* GetPasteboard(
-    nsIClipboard::ClipboardType aWhichClipboard) {
+    nsIClipboard153::ClipboardType aWhichClipboard) {
   switch (aWhichClipboard) {
-    case nsIClipboard::kGlobalClipboard:
+    case nsIClipboard153::kGlobalClipboard:
       return [NSPasteboard generalPasteboard];
-    case nsIClipboard::kFindClipboard:
+    case nsIClipboard153::kFindClipboard:
       return [NSPasteboard pasteboardWithName:NSPasteboardNameFind];
     default:
       return nil;
@@ -72,7 +72,7 @@ static NSPasteboard* GetPasteboard(
 
 }  // namespace
 
-void nsClipboard::SetSelectionCache(nsITransferable* aTransferable) {
+void nsClipboard::SetSelectionCache(nsITransferable153* aTransferable) {
   sSelectionCacheChangeCount++;
   sSelectionCache = aTransferable;
 }
@@ -80,12 +80,12 @@ void nsClipboard::SetSelectionCache(nsITransferable* aTransferable) {
 void nsClipboard::ClearSelectionCache() { SetSelectionCache(nullptr); }
 
 NS_IMETHODIMP
-nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
+nsClipboard::SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   MOZ_ASSERT(aTransferable);
-  MOZ_ASSERT(nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+  MOZ_ASSERT(nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (aWhichClipboard == kSelectionCache) {
     SetSelectionCache(aTransferable);
@@ -430,7 +430,7 @@ nsClipboard::GetNativeClipboardData(const nsACString& aFlavor,
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (kSelectionCache == aWhichClipboard) {
     if (!sSelectionCache) {
@@ -465,7 +465,7 @@ nsClipboard::HasNativeClipboardDataMatchingFlavors(
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (kSelectionCache == aWhichClipboard) {
     nsTArray<nsCString> transferableFlavors;
@@ -599,7 +599,7 @@ mozilla::Maybe<uint32_t> nsClipboard::FindIndexOfImageFlavor(
 // This function converts anything that other applications might understand into
 // the system format and puts it into a dictionary which it returns. static
 NSDictionary* nsClipboard::PasteboardDictFromTransferable(
-    nsITransferable* aTransferable) {
+    nsITransferable153* aTransferable) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   if (!aTransferable) {
@@ -658,7 +658,7 @@ NSDictionary* nsClipboard::PasteboardDictFromTransferable(
         [pasteboardOutputDict setObject:nativeString forKey:pboardType];
       }
 
-      if (aTransferable->GetIsPrivateData()) {
+      if (aTransferable->GetIsPrivateData153()) {
         // In the case of password strings, we want to include the key for
         // concealed type. These will be flagged as private data.
         [pasteboardOutputDict
@@ -918,7 +918,7 @@ nsresult nsClipboard::EmptyNativeClipboardData(ClipboardType aWhichClipboard) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (kSelectionCache == aWhichClipboard) {
     ClearSelectionCache();
@@ -939,7 +939,7 @@ nsClipboard::GetNativeClipboardSequenceNumber(ClipboardType aWhichClipboard) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
 
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   if (kSelectionCache == aWhichClipboard) {
     return sSelectionCacheChangeCount;

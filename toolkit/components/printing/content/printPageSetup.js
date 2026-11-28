@@ -57,7 +57,7 @@ function initDialog() {
 function isListOfPrinterFeaturesAvailable() {
   return Services.prefs.getBoolPref(
     "print.tmp.printerfeatures." +
-      gPrintSettings.printerName +
+      gPrintSettings.printerName153 +
       ".has_special_printerfeatures",
     false
   );
@@ -238,13 +238,13 @@ async function lastUsedPrinterNameOrDefault() {
 }
 
 async function setPrinterDefaultsForSelectedPrinter() {
-  if (gPrintSettings.printerName == "") {
-    gPrintSettings.printerName = await lastUsedPrinterNameOrDefault();
+  if (gPrintSettings.printerName153 == "") {
+    gPrintSettings.printerName153 = await lastUsedPrinterNameOrDefault();
   }
 
   // First get any defaults from the printer
-  gPrintService.initPrintSettingsFromPrinter(
-    gPrintSettings.printerName,
+  gPrintService.initPrintSettingsFromPrinter153(
+    gPrintSettings.printerName153,
     gPrintSettings
   );
 
@@ -258,7 +258,7 @@ async function setPrinterDefaultsForSelectedPrinter() {
   if (gDoDebug) {
     dump(
       "pagesetup/setPrinterDefaultsForSelectedPrinter: printerName='" +
-        gPrintSettings.printerName +
+        gPrintSettings.printerName153 +
         "', orientation='" +
         gPrintSettings.orientation +
         "'\n"
@@ -280,7 +280,7 @@ async function loadDialog() {
       gPrintService = gPrintService.getService();
       if (gPrintService) {
         gPrintService = gPrintService.QueryInterface(
-          Ci.nsIPrintSettingsService
+          Ci.nsIPrintSettingsService153
         );
       }
     }
@@ -363,13 +363,13 @@ async function loadDialog() {
   gDialog.rightInput.value = print_margin_right.toFixed(1);
   changeMargins();
 
-  setHeaderFooter(gDialog.hLeftOption, gPrintSettings.headerStrLeft);
-  setHeaderFooter(gDialog.hCenterOption, gPrintSettings.headerStrCenter);
-  setHeaderFooter(gDialog.hRightOption, gPrintSettings.headerStrRight);
+  setHeaderFooter(gDialog.hLeftOption, gPrintSettings.headerStrLeft153);
+  setHeaderFooter(gDialog.hCenterOption, gPrintSettings.headerStrCenter153);
+  setHeaderFooter(gDialog.hRightOption, gPrintSettings.headerStrRight153);
 
-  setHeaderFooter(gDialog.fLeftOption, gPrintSettings.footerStrLeft);
-  setHeaderFooter(gDialog.fCenterOption, gPrintSettings.footerStrCenter);
-  setHeaderFooter(gDialog.fRightOption, gPrintSettings.footerStrRight);
+  setHeaderFooter(gDialog.fLeftOption, gPrintSettings.footerStrLeft153);
+  setHeaderFooter(gDialog.fCenterOption, gPrintSettings.footerStrCenter153);
+  setHeaderFooter(gDialog.fRightOption, gPrintSettings.footerStrRight153);
 
   gDialog.scalingInput.value = (gPrintSettings.scaling * 100).toFixed(0);
 
@@ -379,7 +379,7 @@ async function loadDialog() {
     if (
       Services.prefs.getBoolPref(
         "print.tmp.printerfeatures." +
-          gPrintSettings.printerName +
+          gPrintSettings.printerName153 +
           ".can_change_orientation"
       )
     ) {
@@ -402,7 +402,7 @@ function onLoad() {
   initDialog();
 
   if (window.arguments[0] != null) {
-    gPrintSettings = window.arguments[0].QueryInterface(Ci.nsIPrintSettings);
+    gPrintSettings = window.arguments[0].QueryInterface(Ci.nsIPrintSettings153);
     paramBlock = window.arguments[1].QueryInterface(Ci.nsIDialogParamBlock);
   } else if (gDoDebug) {
     alert("window.arguments[0] == null!");
@@ -460,13 +460,13 @@ function onAccept() {
       gDoingMetric
     );
 
-    gPrintSettings.headerStrLeft = hfIdToValue(gDialog.hLeftOption);
-    gPrintSettings.headerStrCenter = hfIdToValue(gDialog.hCenterOption);
-    gPrintSettings.headerStrRight = hfIdToValue(gDialog.hRightOption);
+    gPrintSettings.headerStrLeft153 = hfIdToValue(gDialog.hLeftOption);
+    gPrintSettings.headerStrCenter153 = hfIdToValue(gDialog.hCenterOption);
+    gPrintSettings.headerStrRight153 = hfIdToValue(gDialog.hRightOption);
 
-    gPrintSettings.footerStrLeft = hfIdToValue(gDialog.fLeftOption);
-    gPrintSettings.footerStrCenter = hfIdToValue(gDialog.fCenterOption);
-    gPrintSettings.footerStrRight = hfIdToValue(gDialog.fRightOption);
+    gPrintSettings.footerStrLeft153 = hfIdToValue(gDialog.fLeftOption);
+    gPrintSettings.footerStrCenter153 = hfIdToValue(gDialog.fCenterOption);
+    gPrintSettings.footerStrRight153 = hfIdToValue(gDialog.fRightOption);
 
     gPrintSettings.printBGColors = gDialog.printBG.checked;
     gPrintSettings.printBGImages = gDialog.printBG.checked;

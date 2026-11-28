@@ -27,10 +27,10 @@ SimpleTest.waitForFocus(() => {
   var clipboard = SpecialPowers.Cc["@mozilla.org/widget/clipboard;1"]
                                .getService(SpecialPowers.Ci.nsIClipboard);
   // does the clipboard contain text/plain data ?
-  ok(clipboard.hasDataMatchingFlavors(["text/plain"], clipboard.kGlobalClipboard),
+  ok(clipboard.hasDataMatchingFlavors153(["text/plain"], clipboard.kGlobalClipboard),
      "clipboard contains unicode text");
   // does the clipboard contain text/html data ?
-  ok(clipboard.hasDataMatchingFlavors(["text/html"], clipboard.kGlobalClipboard),
+  ok(clipboard.hasDataMatchingFlavors153(["text/html"], clipboard.kGlobalClipboard),
      "clipboard contains html text");
 
   window.addEventListener("paste", (e) => {

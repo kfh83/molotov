@@ -50,7 +50,7 @@ class DragData final {
   // Try to convert text/uri-list MIME to application/x-moz-file MIME type.
   RefPtr<DragData> ConvertToFile() const;
 
-  bool Export(nsITransferable* aTransferable, uint32_t aItemIndex);
+  bool Export(nsITransferable153* aTransferable, uint32_t aItemIndex);
 
   bool IsImageFlavor() const;
   bool IsFileFlavor() const;
@@ -105,7 +105,7 @@ class nsDragSession : public nsBaseDragSession, public nsIObserver {
   // Spins event loop, called from JS.
   // Can lead to another round of drag_motion events.
   NS_IMETHOD GetNumDropItems(uint32_t* aNumItems) override;
-  NS_IMETHOD GetData(nsITransferable* aTransferable,
+  NS_IMETHOD GetData(nsITransferable153* aTransferable,
                      uint32_t aItemIndex) override;
   NS_IMETHOD IsDataFlavorSupported(const char* aDataFlavor,
                                    bool* _retval) override;
@@ -305,18 +305,18 @@ class nsDragSession : public nsBaseDragSession, public nsIObserver {
   void SourceEndDragSession(GdkDragContext* aContext, gint aResult);
   void SourceDataGet(GtkWidget* widget, GdkDragContext* context,
                      GtkSelectionData* selection_data, guint32 aTime);
-  bool SourceDataGetText(nsITransferable* aItem, const nsACString& aMIMEType,
+  bool SourceDataGetText(nsITransferable153* aItem, const nsACString& aMIMEType,
                          bool aNeedToDoConversionToPlainText,
                          GtkSelectionData* aSelectionData);
-  bool SourceDataGetImage(nsITransferable* aItem,
+  bool SourceDataGetImage(nsITransferable153* aItem,
                           GtkSelectionData* aSelectionData);
-  bool SourceDataGetXDND(nsITransferable* aItem, GdkDragContext* aContext,
+  bool SourceDataGetXDND(nsITransferable153* aItem, GdkDragContext* aContext,
                          GtkSelectionData* aSelectionData);
   void SourceDataGetUriList(GdkDragContext* aContext,
                             GtkSelectionData* aSelectionData,
                             uint32_t aDragItems);
-  bool SourceDataAppendURLFileItem(nsACString& aURI, nsITransferable* aItem);
-  bool SourceDataAppendURLItem(nsITransferable* aItem, bool aExternalDrop,
+  bool SourceDataAppendURLFileItem(nsACString& aURI, nsITransferable153* aItem);
+  bool SourceDataAppendURLItem(nsITransferable153* aItem, bool aExternalDrop,
                                nsACString& aURI);
   void SourceBeginDrag(GdkDragContext* aContext);
 
@@ -366,7 +366,7 @@ class nsDragSession : public nsBaseDragSession, public nsIObserver {
   // get a list of the sources in gtk's format
   GtkTargetList* GetSourceList(void);
 
-  nsresult CreateTempFile(nsITransferable* aItem, nsACString& aURI);
+  nsresult CreateTempFile(nsITransferable153* aItem, nsACString& aURI);
 };
 
 /**
@@ -377,10 +377,10 @@ class nsDragService : public nsBaseDragService {
   nsDragService();
 
   static already_AddRefed<nsDragService> GetInstance();
-  nsIDragSession* StartDragSession(nsISupports* aWidgetProvider) override;
+  nsIDragSession153* StartDragSession(nsISupports* aWidgetProvider) override;
 
  protected:
-  already_AddRefed<nsIDragSession> CreateDragSession() override;
+  already_AddRefed<nsIDragSession153> CreateDragSession() override;
 #ifdef MOZ_WAYLAND
   RefPtr<mozilla::RetrievalContext> mContext;
 #endif

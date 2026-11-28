@@ -12,7 +12,7 @@
 #include "nsIClipboard.h"
 #include "nsWrapperCache.h"
 
-class nsITransferable;
+class nsITransferable153;
 
 namespace mozilla::dom {
 
@@ -86,7 +86,7 @@ class ClipboardItem final : public nsWrapperCache {
 
     // Indicates if the data is still being loaded.
     bool mIsLoadingData = false;
-    nsCOMPtr<nsITransferable> mTransferable;
+    nsCOMPtr<nsITransferable153> mTransferable;
 
     // Pending promises for data retrieval requests.
     nsTArray<MozPromiseHolder<GetDataPromise>> mPendingGetDataRequests;

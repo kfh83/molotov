@@ -422,10 +422,10 @@ nsresult nsWindowWatcher::CreateChromeWindow(nsIWebBrowserChrome* aParentChrome,
   bool cancel = false;
   if (aChromeFlags & nsIWebBrowserChrome::CHROME_OPENAS_DIALOG) {
     // If there are any drag and drop operations in flight, try to end them.
-    nsCOMPtr<nsIDragService> ds =
+    nsCOMPtr<nsIDragService153> ds =
         do_GetService("@mozilla.org/widget/dragservice;1");
     if (ds) {
-      nsCOMPtr<nsIDragSession> session;
+      nsCOMPtr<nsIDragSession153> session;
       ds->GetCurrentSession(nullptr, getter_AddRefs(session));
       if (session) {
         session->EndDragSession(true, 0);
@@ -537,7 +537,7 @@ nsWindowWatcher::OpenWindowWithRemoteTab(
 
   // get various interfaces for aDocShellItem, used throughout this method
   CSSToDesktopScale cssToDesktopScale(1.0f);
-  if (nsCOMPtr<nsIBaseWindow> win = do_QueryInterface(parentTreeOwner)) {
+  if (nsCOMPtr<nsIBaseWindow153> win = do_QueryInterface(parentTreeOwner)) {
     cssToDesktopScale = win->GetUnscaledCSSToDesktopScale();
   }
   SizeSpec sizeSpec = CalcSizeSpec(aFeatures, false, cssToDesktopScale);
@@ -789,7 +789,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
   // no extant window? make a new one.
 
   CSSToDesktopScale cssToDesktopScale(1.0);
-  if (nsCOMPtr<nsIBaseWindow> win = do_QueryInterface(parentDocShell)) {
+  if (nsCOMPtr<nsIBaseWindow153> win = do_QueryInterface(parentDocShell)) {
     cssToDesktopScale = win->GetUnscaledCSSToDesktopScale();
   }
   SizeSpec sizeSpec =
@@ -1060,7 +1060,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
     // someone tries to do this, throw.
     if (!hasChromeParent && (chromeFlags & nsIWebBrowserChrome::CHROME_MODAL)) {
       nsCOMPtr<nsIWidget> parentWidget;
-      if (nsCOMPtr<nsIBaseWindow> parentWindow =
+      if (nsCOMPtr<nsIBaseWindow153> parentWindow =
               do_GetInterface(parentTreeOwner)) {
         parentWidget = parentWindow->GetMainWidget();
       }
@@ -1487,7 +1487,7 @@ nsresult nsWindowWatcher::OpenWindowInternal(
     }
 
     bool isAppModal = false;
-    nsCOMPtr<nsIBaseWindow> parentWindow(do_GetInterface(newTreeOwner));
+    nsCOMPtr<nsIBaseWindow153> parentWindow(do_GetInterface(newTreeOwner));
     nsCOMPtr<nsIWidget> parentWidget;
     if (parentWindow) {
       if ((parentWidget = parentWindow->GetMainWidget())) {
@@ -2302,7 +2302,7 @@ static void SizeOpenedWindow(nsIDocShellTreeOwner153* aTreeOwner,
   MOZ_ASSERT(XRE_IsParentProcess());
 
   // get various interfaces for aDocShellItem, used throughout this method
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin(do_QueryInterface(aTreeOwner));
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin(do_QueryInterface(aTreeOwner));
   if (!treeOwnerAsWin) {  // we'll need this to actually size the docshell
     return;
   }
@@ -2396,8 +2396,8 @@ static void SizeOpenedWindow(nsIDocShellTreeOwner153* aTreeOwner,
     int32_t oldTop = top, oldLeft = left;
 
     // We'll also need the screen dimensions
-    nsCOMPtr<nsIScreen> screen;
-    nsCOMPtr<nsIScreenManager> screenMgr(
+    nsCOMPtr<nsIScreen153> screen;
+    nsCOMPtr<nsIScreenManager153> screenMgr(
         do_GetService("@mozilla.org/gfx/screenmanager;1"));
     if (screenMgr) {
       // XXX width, height are in CSS rather than desktop pixels here.

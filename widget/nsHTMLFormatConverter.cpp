@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsHTMLFormatConverter.h"
+#include "nsIClassInfoImpl.h"
 
 #include "nsArray.h"
 #include "nsCRT.h"
@@ -21,7 +22,23 @@ nsHTMLFormatConverter::nsHTMLFormatConverter() = default;
 
 nsHTMLFormatConverter::~nsHTMLFormatConverter() = default;
 
-NS_IMPL_ISUPPORTS(nsHTMLFormatConverter, nsIFormatConverter)
+#define NS_HTMLFORMATCONVERTER_CLASSINFO_CID         \
+  {0x30a65134,                                       \
+   0xb720,                                           \
+   0x405b,                                           \
+   {0xb8, 0xa6, 0xf6, 0xa5, 0x3d, 0xfb, 0x64, 0xf8}}
+NS_IMPL_CLASSINFO(nsHTMLFormatConverter, nullptr, 0,
+                  NS_HTMLFORMATCONVERTER_CLASSINFO_CID)
+NS_IMPL_ADDREF(nsHTMLFormatConverter)
+NS_IMPL_RELEASE(nsHTMLFormatConverter)
+NS_INTERFACE_MAP_BEGIN(nsHTMLFormatConverter)
+  NS_INTERFACE_MAP_ENTRY(nsIFormatConverter153)
+  NS_INTERFACE_MAP_ENTRY(nsIFormatConverter)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIFormatConverter153)
+  NS_IMPL_QUERY_CLASSINFO(nsHTMLFormatConverter)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsHTMLFormatConverter, nsIFormatConverter,
+                            nsIFormatConverter153)
 
 //
 // GetInputDataFlavors
@@ -59,6 +76,8 @@ NS_IMETHODIMP
 nsHTMLFormatConverter::CanConvert(const char* aFromDataFlavor,
                                   const char* aToDataFlavor, bool* _retval) {
   if (!_retval) return NS_ERROR_INVALID_ARG;
+  aFromDataFlavor = nsPrimitiveHelpers::FlavorFrom52(aFromDataFlavor);
+  aToDataFlavor = nsPrimitiveHelpers::FlavorFrom52(aToDataFlavor);
 
   *_retval = false;
   if (!nsCRT::strcmp(aFromDataFlavor, kHTMLMime)) {
@@ -162,5 +181,37 @@ nsHTMLFormatConverter::ConvertFromHTMLToAOLMail(const nsAutoString& aFromStr,
   aToStr.Append(aFromStr);
   aToStr.AppendLiteral("</HTML>");
 
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsHTMLFormatConverter::GetInputDataFlavors(nsIArray** aRetval) {
+  nsTArray<nsCString> flavors;
+  GetInputDataFlavors(flavors);
+  return nsPrimitiveHelpers::FlavorListTo52(flavors, aRetval);
+}
+
+NS_IMETHODIMP
+nsHTMLFormatConverter::GetOutputDataFlavors(nsIArray** aRetval) {
+  nsTArray<nsCString> flavors;
+  GetOutputDataFlavors(flavors);
+  return nsPrimitiveHelpers::FlavorListTo52(flavors, aRetval);
+}
+
+NS_IMETHODIMP
+nsHTMLFormatConverter::Convert(const char* aFromDataFlavor,
+                               nsISupports* aFromData, uint32_t aDataLen,
+                               const char* aToDataFlavor,
+                               nsISupports** aToData, uint32_t* aDataToLen) {
+  if (!aToData || !aDataToLen) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  *aDataToLen = 0;
+  nsresult rv = Convert(nsPrimitiveHelpers::FlavorFrom52(aFromDataFlavor),
+                        aFromData,
+                        nsPrimitiveHelpers::FlavorFrom52(aToDataFlavor),
+                        aToData);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aDataToLen = nsPrimitiveHelpers::DataLengthFor52(*aToData);
   return NS_OK;
 }

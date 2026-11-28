@@ -495,7 +495,7 @@ OSReauthenticator::AsyncReauthenticateUser(const nsAString& aMessageText,
     nsPIDOMWindowInner* win = nsPIDOMWindowInner::From(aParentWindow);
     nsIDocShell153* docShell = win->GetDocShell();
     if (docShell) {
-      nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(docShell);
+      nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(docShell);
       if (baseWindow) {
         nsCOMPtr<nsIWidget> widget;
         baseWindow->GetMainWidget(getter_AddRefs(widget));

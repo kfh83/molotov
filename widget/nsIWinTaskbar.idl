@@ -9,11 +9,14 @@
 interface nsIDocShell;
 interface nsIDocShell153;
 interface nsIJumpListBuilder;
+interface nsIJumpListBuilder153;
 interface nsITaskbarTabPreview;
 interface nsITaskbarWindowPreview;
 interface nsITaskbarPreviewController;
+interface nsITaskbarPreviewController153;
 interface nsITaskbarProgress;
 interface nsITaskbarOverlayIconController;
+interface nsITaskbarOverlayIconController153;
 interface mozIDOMWindow;
 
 /*
@@ -66,6 +69,137 @@ interface nsIWinTaskbar : nsISupports
   readonly attribute AString defaultGroupId;
 
   /**
+   * Taskbar window and tab preview management
+   */
+
+  /**
+   * Creates a taskbar preview. The docshell should be a toplevel docshell and
+   * is used to find the toplevel window. See the documentation for
+   * nsITaskbarTabPreview for more information.
+   */
+  nsITaskbarTabPreview createTaskbarTabPreview(in nsIDocShell shell,
+                                               in nsITaskbarPreviewController controller);
+
+  /**
+   * Gets the taskbar preview for a window. The docshell is used to find the
+   * toplevel window. See the documentation for nsITaskbarTabPreview for more
+   * information.
+   *
+   * Note: to implement custom drawing or buttons, a controller is required.
+   */
+  nsITaskbarWindowPreview getTaskbarWindowPreview(in nsIDocShell shell);
+
+  /**
+   * Taskbar icon progress indicator
+   */
+
+  /**
+   * Gets the taskbar progress for a window. The docshell is used to find the
+   * toplevel window. See the documentation for nsITaskbarProgress for more
+   * information.
+   */
+  nsITaskbarProgress getTaskbarProgress(in nsIDocShell shell);
+
+  /**
+   * Taskbar icon overlay
+   */
+
+  /**
+   * Gets the taskbar icon overlay controller for a window. The docshell is used
+   * to find the toplevel window. See the documentation in
+   * nsITaskbarOverlayIconController for more details.
+   */
+  nsITaskbarOverlayIconController getOverlayIconController(in nsIDocShell shell);
+
+  /**
+   * Taskbar and start menu jump list management
+   */
+
+  /**
+   * Retrieve a taskbar jump list builder
+   *
+   * Fails if a jump list build operation has already been initiated, developers
+   * should make use of a single instance of nsIJumpListBuilder for building lists
+   * within an application.
+   *
+   * @throw NS_ERROR_ALREADY_INITIALIZED if an nsIJumpListBuilder instance is
+   * currently building a list.
+   */
+  nsIJumpListBuilder createJumpListBuilder();
+
+  /**
+   * Application window taskbar group settings
+   */
+
+  /**
+   * Set the grouping id for a window.
+   *
+   * The runtime sets a default, global grouping id for all windows on startup.
+   * setGroupIdForWindow allows individual windows to be grouped independently
+   * on the taskbar. Ids should be unique to the app and window to insure
+   * conflicts with other pinned applications do no arise.
+   *
+   * The default group id is based on application.ini vendor, application, and
+   * version values, with a format of 'vendor.app.version'. The default can be
+   * retrieved via defaultGroupId.
+   *
+   * Note, when a window changes taskbar window stacks, it is placed at the
+   * bottom of the new stack.
+   *
+   * @throw NS_ERROR_INVALID_ARG if the window is not a valid top level window
+   * associated with a widget.
+   * @throw NS_ERROR_FAILURE if the property on the window could not be set.
+   * @throw NS_ERROR_UNEXPECTED for general failures.
+   */
+  void setGroupIdForWindow(in mozIDOMWindow aParent, in AString aIdentifier);
+
+  /**
+   * Notify the taskbar that a window is about to enter full screen mode.
+   *
+   * A Windows autohide taskbar will not behave correctly in all cases if
+   * it is not notified when full screen operations start and end.
+   *
+   * @throw NS_ERROR_INVALID_ARG if the window is not a valid top level window
+   * @throw NS_ERROR_UNEXPECTED for general failures.
+   * @throw NS_ERROR_NOT_AVAILABLE if the taskbar cannot be obtained.
+   */
+  void prepareFullScreen(in mozIDOMWindow aWindow, in boolean aFullScreen);
+
+  /**
+   * Notify the taskbar that a window identified by its HWND is about to enter
+   * full screen mode.
+   *
+   * A Windows autohide taskbar will not behave correctly in all cases if
+   * it is not notified when full screen operations start and end.
+   *
+   * @throw NS_ERROR_INVALID_ARG if the window is not a valid top level window
+   * @throw NS_ERROR_UNEXPECTED for general failures.
+   * @throw NS_ERROR_NOT_AVAILABLE if the taskbar cannot be obtained.
+   */
+  [noscript] void prepareFullScreenHWND(in voidPtr aWindow, in boolean aFullScreen);
+};
+
+/**
+ * nsIWinTaskbar as later versions declare it.
+ */
+[scriptable, uuid(fd801713-392a-4744-8009-65a30aa4d3fd)]
+interface nsIWinTaskbar153 : nsISupports
+{
+  /**
+   * Returns true if the operating system supports Win7+ taskbar features.
+   * This property acts as a replacement for in-place os version checking.
+   */
+  readonly attribute boolean available;
+
+  /**
+   * Returns the default application user model identity the application
+   * registers with the system. This id is used by the taskbar in grouping
+   * windows and in associating pinned shortcuts with running instances and
+   * jump lists.
+   */
+  readonly attribute AString defaultGroupId;
+
+  /**
    * Same as above, but a different value so that Private Browsing windows
    * can be separated in the Taskbar.
    */
@@ -81,7 +215,7 @@ interface nsIWinTaskbar : nsISupports
    * nsITaskbarTabPreview for more information.
    */
   nsITaskbarTabPreview createTaskbarTabPreview(in nsIDocShell153 shell,
-                                               in nsITaskbarPreviewController controller);
+                                               in nsITaskbarPreviewController153 controller);
 
   /**
    * Gets the taskbar preview for a window. The docshell is used to find the
@@ -112,7 +246,7 @@ interface nsIWinTaskbar : nsISupports
    * to find the toplevel window. See the documentation in
    * nsITaskbarOverlayIconController for more details.
    */
-  nsITaskbarOverlayIconController getOverlayIconController(in nsIDocShell153 shell);
+  nsITaskbarOverlayIconController153 getOverlayIconController(in nsIDocShell153 shell);
 
   /**
    * Taskbar and start menu jump list management
@@ -124,7 +258,8 @@ interface nsIWinTaskbar : nsISupports
    *
    * @throws NS_ERROR_UNEXPECTED if the builder failed to be created.
    */
-  nsIJumpListBuilder createJumpListBuilder(in boolean aPrivateBrowsing);
+  [binaryname(CreateJumpListBuilder)]
+  nsIJumpListBuilder153 createJumpListBuilder153(in boolean aPrivateBrowsing);
 
   /**
    * Application window taskbar group settings

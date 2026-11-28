@@ -17,7 +17,7 @@ class nsTouchBarUpdater : public nsITouchBarUpdater {
 
  protected:
   virtual ~nsTouchBarUpdater() {}
-  BaseWindow* GetCocoaWindow(nsIBaseWindow* aWindow);
+  BaseWindow* GetCocoaWindow(nsIBaseWindow153* aWindow);
 };
 
 #endif  // nsTouchBarUpdater_h_

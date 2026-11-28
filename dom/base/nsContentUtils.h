@@ -83,7 +83,7 @@ class nsIContent;
 class nsIDocShell153;
 class nsIDocShellTreeItem153;
 class nsIDocumentLoaderFactory153;
-class nsIDragSession;
+class nsIDragSession153;
 class nsIFile;
 class nsIFragmentContentSink;
 class nsIFrame;
@@ -98,14 +98,14 @@ class nsIPrincipal;
 class nsIReferrerInfo;
 class nsIRequest;
 class nsIRunnable;
-class nsIScreen;
+class nsIScreen153;
 class nsIScriptContext;
 class nsIScriptSecurityManager;
 class nsISerialEventTarget;
 class nsIStringBundle;
 class nsIStringBundleService;
 class nsISupports;
-class nsITransferable;
+class nsITransferable153;
 class nsIURI;
 class nsIWidget;
 class nsIWritableVariant;
@@ -2285,9 +2285,9 @@ class nsContentUtils {
   /**
    * Retrieve the current drag session, or null if no drag is currently occuring
    */
-  static already_AddRefed<nsIDragSession> GetDragSession(nsIWidget* aWidget);
+  static already_AddRefed<nsIDragSession153> GetDragSession(nsIWidget* aWidget);
 
-  static already_AddRefed<nsIDragSession> GetDragSession(nsPresContext* aPC);
+  static already_AddRefed<nsIDragSession153> GetDragSession(nsPresContext* aPC);
 
   /*
    * Initialize and set the dataTransfer field of an WidgetDragEvent.
@@ -2302,7 +2302,7 @@ class nsContentUtils {
    * Return true if the target of a drop event is a content document that is
    * an ancestor of the document for the source of the drag.
    */
-  static bool CheckForSubFrameDrop(nsIDragSession* aDragSession,
+  static bool CheckForSubFrameDrop(nsIDragSession153* aDragSession,
                                    mozilla::WidgetDragEvent* aDropEvent);
 
   /**
@@ -3072,12 +3072,12 @@ class nsContentUtils {
 
   static nsresult IPCTransferableDataToTransferable(
       const mozilla::dom::IPCTransferableData& aTransferableData,
-      bool aAddDataFlavor, nsITransferable* aTransferable,
+      bool aAddDataFlavor, nsITransferable153* aTransferable,
       const bool aFilterUnknownFlavors);
 
   static nsresult IPCTransferableToTransferable(
       const mozilla::dom::IPCTransferable& aIPCTransferable,
-      bool aAddDataFlavor, nsITransferable* aTransferable,
+      bool aAddDataFlavor, nsITransferable153* aTransferable,
       const bool aFilterUnknownFlavors);
 
   static nsresult IPCTransferableDataItemToVariant(
@@ -3090,12 +3090,12 @@ class nsContentUtils {
       mozilla::dom::ContentParent* aParent);
 
   static void TransferableToIPCTransferableData(
-      nsITransferable* aTransferable,
+      nsITransferable153* aTransferable,
       mozilla::dom::IPCTransferableData* aTransferableData, bool aInSyncMessage,
       mozilla::dom::ContentParent* aParent);
 
   static void TransferableToIPCTransferable(
-      nsITransferable* aTransferable,
+      nsITransferable153* aTransferable,
       mozilla::dom::IPCTransferable* aIPCTransferable, bool aInSyncMessage,
       mozilla::dom::ContentParent* aParent);
 
@@ -3566,7 +3566,8 @@ class nsContentUtils {
    * https://drafts.csswg.org/css-env-1/#safe-area-insets.
    */
   static mozilla::LayoutDeviceIntMargin GetWindowSafeAreaInsets(
-      nsIScreen* aScreen, const mozilla::LayoutDeviceIntMargin& aSafeareaInsets,
+      nsIScreen153* aScreen,
+      const mozilla::LayoutDeviceIntMargin& aSafeareaInsets,
       const mozilla::LayoutDeviceIntRect& aWindowRect);
 
   struct SubresourceCacheValidationInfo {

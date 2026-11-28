@@ -9957,7 +9957,7 @@ void Document::DoNotifyPossibleTitleChange() {
     nsCOMPtr<nsISupports> container =
         presShell->GetPresContext()->GetContainerWeak();
     if (container) {
-      if (nsCOMPtr<nsIBaseWindow> docShellWin = do_QueryInterface(container)) {
+      if (nsCOMPtr<nsIBaseWindow153> docShellWin = do_QueryInterface(container)) {
         docShellWin->SetTitle(title);
       }
     }

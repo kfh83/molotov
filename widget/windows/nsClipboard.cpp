@@ -212,7 +212,7 @@ bool nsClipboard::IsValidDropFilesData(HGLOBAL aHGlobal) {
 //-------------------------------------------------------------------------
 // static
 nsresult nsClipboard::CreateNativeDataObject(
-    nsITransferable* aTransferable, IDataObject** aDataObj, nsIURI* aUri,
+    nsITransferable153* aTransferable, IDataObject** aDataObj, nsIURI* aUri,
     MightNeedToFlush* aMightNeedToFlush) {
   MOZ_ASSERT(aTransferable);
   if (!aTransferable) {
@@ -255,7 +255,7 @@ static nsresult StoreValueInDataObject(nsDataObj* aObj,
 
 //-------------------------------------------------------------------------
 nsresult nsClipboard::SetupNativeDataObject(
-    nsITransferable* aTransferable, IDataObject* aDataObj,
+    nsITransferable153* aTransferable, IDataObject* aDataObj,
     MightNeedToFlush* aMightNeedToFlush) {
   MOZ_ASSERT(aTransferable);
   MOZ_ASSERT(aDataObj);
@@ -400,7 +400,7 @@ nsresult nsClipboard::SetupNativeDataObject(
     // Let Clipboard know that data is sensitive and must not be copied to
     // the Cloud Clipboard, Clipboard History and similar.
     // https://docs.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats#cloud-clipboard-and-clipboard-history-formats
-    if (aTransferable->GetIsPrivateData()) {
+    if (aTransferable->GetIsPrivateData153()) {
       nsresult rv =
           StoreValueInDataObject(dObj, TEXT("CanUploadToCloudClipboard"), 0);
       NS_ENSURE_SUCCESS(rv, rv);
@@ -599,7 +599,7 @@ static void RepeatedlyTryOleSetClipboard(IDataObject* aDataObj) {
 
 //-------------------------------------------------------------------------
 NS_IMETHODIMP nsClipboard::SetNativeClipboardData(
-    nsITransferable* aTransferable, ClipboardType aWhichClipboard) {
+    nsITransferable153* aTransferable, ClipboardType aWhichClipboard) {
   MOZ_CLIPBOARD_LOG("%s", __FUNCTION__);
 
   if (aWhichClipboard != kGlobalClipboard) {
@@ -1183,7 +1183,7 @@ nsClipboard::GetDataFromDataObject(IDataObject* aDataObject, UINT anIndex,
 
 nsresult nsClipboard::GetDataFromDataObject(IDataObject* aDataObject,
                                             UINT anIndex, nsIWidget* aWindow,
-                                            nsITransferable* aTransferable,
+                                            nsITransferable153* aTransferable,
                                             uint64_t aThreshold) {
   MOZ_CLIPBOARD_LOG("%s", __FUNCTION__);
 
@@ -1492,7 +1492,7 @@ nsClipboard::GetNativeClipboardData(const nsACString& aFlavor,
                                     ClipboardType aWhichClipboard,
                                     uint64_t aThreshold) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   MOZ_CLIPBOARD_LOG("%s aWhichClipboard=%i", __FUNCTION__, aWhichClipboard);
 
@@ -1528,7 +1528,7 @@ nsClipboard::GetNativeClipboardData(const nsACString& aFlavor,
 
 nsresult nsClipboard::EmptyNativeClipboardData(ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
   // Some programs such as ZoneAlarm monitor clipboard usage and then open the
   // clipboard to scan it.  If we i) empty and then ii) set data, then the
   // 'set data' can sometimes fail with access denied becacuse another program
@@ -1549,7 +1549,7 @@ mozilla::Result<bool, nsresult>
 nsClipboard::HasNativeClipboardDataMatchingFlavors(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
   for (const auto& flavor : aFlavorList) {
     UINT format = GetFormat(flavor.get());
     if (IsClipboardFormatAvailable(format)) {

@@ -44,7 +44,7 @@ add_task(async function testShowAndHidePaperSizeSectionWithPageSize() {
     await helper.setupMockPrint();
 
     helper.assertSettingsMatch({
-      printerName: pdfPrinterName,
+      printerName153: pdfPrinterName,
       usePageRuleSizeAsPaperSize: true,
     });
 
@@ -60,7 +60,7 @@ add_task(async function testShowAndHidePaperSizeSectionWithPageSize() {
     await helper.awaitAnimationFrame();
 
     helper.assertSettingsMatch({
-      printerName: someOtherPrinter,
+      printerName153: someOtherPrinter,
       usePageRuleSizeAsPaperSize: false,
     });
 
@@ -82,7 +82,7 @@ add_task(async function testShowPaperSizeSectionWithoutPageSize() {
     await helper.setupMockPrint();
 
     helper.assertSettingsMatch({
-      printerName: pdfPrinterName,
+      printerName153: pdfPrinterName,
       usePageRuleSizeAsPaperSize: true,
     });
 
@@ -98,7 +98,7 @@ add_task(async function testShowPaperSizeSectionWithoutPageSize() {
     await helper.awaitAnimationFrame();
 
     helper.assertSettingsMatch({
-      printerName: someOtherPrinter,
+      printerName153: someOtherPrinter,
       usePageRuleSizeAsPaperSize: false,
     });
 
@@ -149,7 +149,7 @@ add_task(async function testNamedPageSizePassedToPrinter() {
     await helper.setupMockPrint();
 
     helper.assertSettingsMatch({
-      printerName: pdfPrinterName,
+      printerName153: pdfPrinterName,
       usePageRuleSizeAsPaperSize: true,
     });
 
@@ -189,7 +189,7 @@ add_task(async function testLandscapePageSizePassedToPrinter() {
     await helper.setupMockPrint();
 
     helper.assertSettingsMatch({
-      printerName: pdfPrinterName,
+      printerName153: pdfPrinterName,
       usePageRuleSizeAsPaperSize: true,
     });
 
@@ -265,7 +265,7 @@ add_task(async function testDefaultSizePassedToPrinter() {
     await helper.setupMockPrint();
 
     helper.assertSettingsMatch({
-      printerName: pdfPrinterName,
+      printerName153: pdfPrinterName,
       usePageRuleSizeAsPaperSize: true,
     });
 

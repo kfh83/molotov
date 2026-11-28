@@ -17,7 +17,7 @@ const INCHES_PER_POINT = 1 / 72;
 const INCHES_PER_MM = 1 / 25.4;
 const ourBrowser = window.docShell.chromeEventHandler;
 const PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-  Ci.nsIPrintSettingsService
+  Ci.nsIPrintSettingsService153
 );
 
 var logger = (function () {
@@ -291,13 +291,13 @@ var PrintEventHandler = {
       // pseudo-printer.  We need to pass it a settings object from any
       // system recognized printer.
       let settings =
-        this.settings.printerName == PrintUtils.SAVE_TO_PDF_PRINTER
+        this.settings.printerName153 == PrintUtils.SAVE_TO_PDF_PRINTER
           ? PrintUtils.getPrintSettings(this.viewSettings.defaultSystemPrinter)
           : this.settings.clone();
       // We set the title so that if the user chooses save-to-PDF from the
       // system dialog the title will be used to generate the prepopulated
       // filename in the file picker.
-      settings.title = this.activeTitle;
+      settings.title153 = this.activeTitle;
       Glean.printing.dialogOpenedViaPreviewTm.add(1);
       const doPrint = await this._showPrintDialog(
         window,
@@ -394,9 +394,9 @@ var PrintEventHandler = {
 
     let settings = systemDialogSettings || this.settings;
 
-    if (settings.printerName == PrintUtils.SAVE_TO_PDF_PRINTER) {
+    if (settings.printerName153 == PrintUtils.SAVE_TO_PDF_PRINTER) {
       try {
-        settings.toFileName = await pickFileName(
+        settings.toFileName153 = await pickFileName(
           this.activeTitle,
           this.activeURI
         );
@@ -408,12 +408,12 @@ var PrintEventHandler = {
     await window._initialized;
 
     // This seems like it should be handled automatically but it isn't.
-    PSSVC.maybeSaveLastUsedPrinterNameToPrefs(settings.printerName);
+    PSSVC.maybeSaveLastUsedPrinterNameToPrefs(settings.printerName153);
 
     try {
       // We'll provide our own progress indicator.
       let l10nId =
-        settings.printerName == PrintUtils.SAVE_TO_PDF_PRINTER
+        settings.printerName153 == PrintUtils.SAVE_TO_PDF_PRINTER
           ? "printui-print-progress-indicator-saving"
           : "printui-print-progress-indicator";
       document.l10n.setAttributes(this.printProgressIndicator, l10nId);
@@ -424,12 +424,12 @@ var PrintEventHandler = {
       console.error(e);
     }
 
-    if (settings.printerName == PrintUtils.SAVE_TO_PDF_PRINTER) {
+    if (settings.printerName153 == PrintUtils.SAVE_TO_PDF_PRINTER) {
       // Clear the file name from the preference value since it may potentially
       // contain sensitive information from the page title (Bug 1675965)
       let prefName =
         "print.printer_" +
-        settings.printerName.replace(/ /g, "_") +
+        settings.printerName153.replace(/ /g, "_") +
         ".print_to_filename";
       Services.prefs.clearUserPref(prefName);
     }
@@ -831,7 +831,7 @@ var PrintEventHandler = {
       let sourceURI = this.activeURI;
       // The printing backend can't generate a title for the selection document
       // since it is only a fragment of the page, give it the active title.
-      settings.title =
+      settings.title153 =
         this.viewSettings.sourceVersion == "selection" ? this.activeTitle : "";
       this._lastPrintPreviewSettings = settings;
       ({
@@ -1219,19 +1219,19 @@ var PrintSettingsViewProxy = {
         throw e;
       }
       basePrinterInfo.QueryInterface(Ci.nsIPrinterInfo);
-      basePrinterInfo.defaultSettings.QueryInterface(Ci.nsIPrintSettings);
+      basePrinterInfo.defaultSettings.QueryInterface(Ci.nsIPrintSettings153);
 
       printerInfo.paperList = basePrinterInfo.paperList;
       printerInfo.defaultSettings = basePrinterInfo.defaultSettings;
     } else if (printerName == PrintUtils.SAVE_TO_PDF_PRINTER) {
       // The Mozilla PDF pseudo-printer has no actual nsIPrinter implementation
       printerInfo.defaultSettings = PSSVC.createNewPrintSettings();
-      printerInfo.defaultSettings.printerName = printerName;
-      printerInfo.defaultSettings.toFileName = "";
+      printerInfo.defaultSettings.printerName153 = printerName;
+      printerInfo.defaultSettings.toFileName153 = "";
       printerInfo.defaultSettings.outputFormat =
         Ci.nsIPrintSettings.kOutputFormatPDF;
       printerInfo.defaultSettings.outputDestination =
-        Ci.nsIPrintSettings.kOutputDestinationFile;
+        Ci.nsIPrintSettings153.kOutputDestinationFile;
       printerInfo.defaultSettings.usePageRuleSizeAsPaperSize =
         Services.prefs.getBoolPref(
           "print.save_as_pdf.use_page_rule_size_as_paper_size.enabled",
@@ -1245,8 +1245,8 @@ var PrintSettingsViewProxy = {
     // the PDF printer.
     printerInfo.settings.outputDestination =
       printerName == PrintUtils.SAVE_TO_PDF_PRINTER
-        ? Ci.nsIPrintSettings.kOutputDestinationFile
-        : Ci.nsIPrintSettings.kOutputDestinationPrinter;
+        ? Ci.nsIPrintSettings153.kOutputDestinationFile
+        : Ci.nsIPrintSettings153.kOutputDestinationPrinter;
     let flags =
       printerInfo.settings.kInitSaveAll ^
       printerInfo.settings.kInitSavePrintToFile;
@@ -1256,7 +1256,7 @@ var PrintSettingsViewProxy = {
     // platform code that the settings object is complete.
     printerInfo.settings.isInitializedFromPrinter = true;
 
-    printerInfo.settings.toFileName = "";
+    printerInfo.settings.toFileName153 = "";
 
     // prepare the available paper sizes for this printer
     if (!printerInfo.paperList?.length) {
@@ -1298,6 +1298,24 @@ var PrintSettingsViewProxy = {
     printerInfo._resolved = true;
     logger.debug("Resolved printerInfo:", printerInfo);
     return printerInfo;
+  },
+
+  // View names of settings whose string members carry a 153 suffix.
+  xpcomName(name) {
+    return [
+      "title",
+      "docURL",
+      "headerStrLeft",
+      "headerStrCenter",
+      "headerStrRight",
+      "footerStrLeft",
+      "footerStrCenter",
+      "footerStrRight",
+      "printerName",
+      "toFileName",
+    ].includes(name)
+      ? name + "153"
+      : name;
   },
 
   get(target, name) {
@@ -1399,15 +1417,15 @@ var PrintSettingsViewProxy = {
           });
 
       case "supportsDuplex":
-        return this.availablePrinters[target.printerName].supportsDuplex;
+        return this.availablePrinters[target.printerName153].supportsDuplex;
 
       case "printDuplex":
         switch (target.duplex) {
-          case Ci.nsIPrintSettings.kDuplexNone:
+          case Ci.nsIPrintSettings153.kDuplexNone:
             break;
-          case Ci.nsIPrintSettings.kDuplexFlipOnLongEdge:
+          case Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge:
             return "long-edge";
-          case Ci.nsIPrintSettings.kDuplexFlipOnShortEdge:
+          case Ci.nsIPrintSettings153.kDuplexFlipOnShortEdge:
             return "short-edge";
           default:
             logger.warn("Unexpected duplex value: ", target.duplex);
@@ -1420,19 +1438,19 @@ var PrintSettingsViewProxy = {
         // if any of the footer and headers settings have a non-empty string value
         // we consider that "enabled"
         return Object.keys(this.headerFooterSettingsPrefs).some(
-          name => !!target[name]
+          name => !!target[this.xpcomName(name)]
         );
 
       case "supportsColor":
-        return this.availablePrinters[target.printerName].supportsColor;
+        return this.availablePrinters[target.printerName153].supportsColor;
 
       case "willSaveToFile":
         return (
           target.outputFormat == Ci.nsIPrintSettings.kOutputFormatPDF ||
-          this.knownSaveToFilePrinters.has(target.printerName)
+          this.knownSaveToFilePrinters.has(target.printerName153)
         );
       case "supportsMonochrome":
-        return this.availablePrinters[target.printerName].supportsMonochrome;
+        return this.availablePrinters[target.printerName153].supportsMonochrome;
       case "defaultSystemPrinter":
         return (
           this.defaultSystemPrinter?.value ||
@@ -1446,7 +1464,7 @@ var PrintSettingsViewProxy = {
       case "sourceVersion":
         return this._sourceVersion;
     }
-    return target[name];
+    return target[this.xpcomName(name)];
   },
 
   set(target, name, value) {
@@ -1510,13 +1528,13 @@ var PrintSettingsViewProxy = {
             case "off":
               break;
             case "long-edge":
-              return Ci.nsIPrintSettings.kDuplexFlipOnLongEdge;
+              return Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge;
             case "short-edge":
-              return Ci.nsIPrintSettings.kDuplexFlipOnShortEdge;
+              return Ci.nsIPrintSettings153.kDuplexFlipOnShortEdge;
             default:
               logger.warn("Unexpected duplex name: ", value);
           }
-          return Ci.nsIPrintSettings.kDuplexNone;
+          return Ci.nsIPrintSettings153.kDuplexNone;
         })();
 
         target.duplex = duplex;
@@ -1529,7 +1547,7 @@ var PrintSettingsViewProxy = {
         for (let [settingName, defaultValue] of Object.entries(
           this.defaultHeadersAndFooterValues
         )) {
-          target[settingName] = value ? defaultValue : "";
+          target[this.xpcomName(settingName)] = value ? defaultValue : "";
         }
         break;
 
@@ -1566,7 +1584,7 @@ var PrintSettingsViewProxy = {
         break;
 
       default:
-        target[name] = value;
+        target[this.xpcomName(name)] = value;
     }
   },
 };
@@ -2714,8 +2732,8 @@ class PageCount extends PrintUIControlMixin(HTMLElement) {
     // When printing to a printer (not to a file) update
     // the sheet count to account for duplex printing.
     if (
-      this.outputDestination == Ci.nsIPrintSettings.kOutputDestinationPrinter &&
-      this.duplex != Ci.nsIPrintSettings.kDuplexNone
+      this.outputDestination == Ci.nsIPrintSettings153.kOutputDestinationPrinter &&
+      this.duplex != Ci.nsIPrintSettings153.kDuplexNone
     ) {
       sheetCount = Math.ceil(sheetCount / 2);
     }
@@ -2805,7 +2823,7 @@ async function pickFileName(contentTitle, currentURI) {
   }
   filename = DownloadPaths.sanitize(filename);
 
-  picker.init(
+  picker.init153(
     window.docShell.chromeEventHandler.documentGlobal.browsingContext,
     title,
     Ci.nsIFilePicker.modeSave

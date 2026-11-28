@@ -13,11 +13,11 @@ const { PlacesTestUtils } = ChromeUtils.importESModule(
 Assert.equal(AppConstants.platform, "win", "Is running under Windows");
 
 const TASKBAR_SERVICE = Cc["@mozilla.org/windows-taskbar;1"].getService(
-  Ci.nsIWinTaskbar
+  Ci.nsIWinTaskbar153
 );
 Assert.ok(TASKBAR_SERVICE, "Got nsIWinTaskBar");
 
-const JUMP_LIST_BUILDER = TASKBAR_SERVICE.createJumpListBuilder(
+const JUMP_LIST_BUILDER = TASKBAR_SERVICE.createJumpListBuilder153(
   false /* aPrivateBrowsing */
 );
 Assert.ok(JUMP_LIST_BUILDER, "Got an nsIJumpListBuilder");

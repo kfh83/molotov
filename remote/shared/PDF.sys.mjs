@@ -104,7 +104,7 @@ print.addDefaultSettings = function (settings) {
 
 print.getPrintSettings = function (settings) {
   const psService = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-    Ci.nsIPrintSettingsService
+    Ci.nsIPrintSettingsService153
   );
 
   let cmToInches = cm => cm / 2.54;
@@ -112,7 +112,7 @@ print.getPrintSettings = function (settings) {
   printSettings.isInitializedFromPrinter = true;
   printSettings.isInitializedFromPrefs = true;
   printSettings.outputFormat = Ci.nsIPrintSettings.kOutputFormatPDF;
-  printSettings.printerName = "marionette";
+  printSettings.printerName153 = "marionette";
   printSettings.printSilent = true;
 
   // Setting the paperSizeUnit to kPaperSizeMillimeters doesn't work on mac
@@ -131,12 +131,12 @@ print.getPrintSettings = function (settings) {
   printSettings.scaling = settings.scale;
   printSettings.shrinkToFit = settings.shrinkToFit;
 
-  printSettings.headerStrCenter = "";
-  printSettings.headerStrLeft = "";
-  printSettings.headerStrRight = "";
-  printSettings.footerStrCenter = "";
-  printSettings.footerStrLeft = "";
-  printSettings.footerStrRight = "";
+  printSettings.headerStrCenter153 = "";
+  printSettings.headerStrLeft153 = "";
+  printSettings.headerStrRight153 = "";
+  printSettings.footerStrCenter153 = "";
+  printSettings.footerStrLeft153 = "";
+  printSettings.footerStrRight153 = "";
 
   // Override any os-specific unwriteable margins
   printSettings.unwriteableMarginTop = 0;
@@ -249,7 +249,7 @@ print.printToBinaryString = async function (browsingContext, printSettings) {
   stream.init(4096, 0xffffffff);
 
   printSettings.outputDestination =
-    Ci.nsIPrintSettings.kOutputDestinationStream;
+    Ci.nsIPrintSettings153.kOutputDestinationStream;
   printSettings.outputStream = stream.getOutputStream(0);
 
   await browsingContext.print(printSettings);

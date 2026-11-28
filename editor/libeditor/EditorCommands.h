@@ -21,7 +21,7 @@ class nsAtom;
 class nsCommandParams;
 class nsICommandParams;
 class nsIEditingSession;
-class nsITransferable;
+class nsITransferable153;
 class nsStaticAtom;
 
 namespace mozilla {
@@ -398,7 +398,7 @@ class EditorCommand : public ControllerCommand {
    * nullptr.
    */
   MOZ_CAN_RUN_SCRIPT virtual nsresult DoCommandParam(
-      Command aCommand, nsITransferable* aTransferableParam,
+      Command aCommand, nsITransferable153* aTransferableParam,
       EditorBase& aEditorBase, nsIPrincipal* aPrincipal) const {
     MOZ_ASSERT_UNREACHABLE("Wrong overload is called");
     return NS_ERROR_NOT_IMPLEMENTED;
@@ -453,7 +453,7 @@ class EditorCommand : public ControllerCommand {
 #define NS_DECL_DO_COMMAND_PARAM_FOR_TRANSFERABLE_PARAM      \
  public:                                                     \
   MOZ_CAN_RUN_SCRIPT nsresult DoCommandParam(                \
-      Command aCommand, nsITransferable* aTransferableParam, \
+      Command aCommand, nsITransferable153* aTransferableParam, \
       EditorBase& aEditorBase, nsIPrincipal* aPrincipal) const final;
 
 #define NS_INLINE_DECL_EDITOR_COMMAND_MAKE_SINGLETON(_cmd) \

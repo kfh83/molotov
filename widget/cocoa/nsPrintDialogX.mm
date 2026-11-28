@@ -318,7 +318,7 @@ nsPrintDialogServiceX::ShowPageSetupDialog(mozIDOMWindowProxy* aParent,
         // here.
         settingsXRef->SetFromPrintInfo(printInfo,
                                        /* aAdoptPrintInfo = */ false);
-        nsCOMPtr<nsIPrintSettingsService> printSettingsService =
+        nsCOMPtr<nsIPrintSettingsService153> printSettingsService =
             do_GetService("@mozilla.org/gfx/printsettings-service;1");
         if (printSettingsService &&
             Preferences::GetBool("print.save_print_settings", false)) {

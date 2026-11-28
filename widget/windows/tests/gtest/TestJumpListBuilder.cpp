@@ -360,7 +360,7 @@ TEST(JumpListBuilder, Construction)
     return S_OK;
   });
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -391,7 +391,7 @@ TEST(JumpListBuilder, CheckForRemovals)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -506,7 +506,7 @@ TEST(JumpListBuilder, CheckForRemovalsLongURL)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -616,7 +616,7 @@ TEST(JumpListBuilder, PopulateJumpListEmpty)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -672,7 +672,7 @@ TEST(JumpListBuilder, PopulateJumpListOnlyTasks)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -733,7 +733,7 @@ TEST(JumpListBuilder, PopulateJumpListOnlyCustomItems)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -799,7 +799,7 @@ TEST(JumpListBuilder, PopulateJumpList)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -868,7 +868,7 @@ TEST(JumpListBuilder, PopulateJumpListNoOpenedItems)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -931,7 +931,7 @@ TEST(JumpListBuilder, ClearJumpList)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 
@@ -972,7 +972,7 @@ TEST(JumpListBuilder, TruncateDescription)
   // after construction of the JumpListBuilder via the background thread.
   EXPECT_CALL(*testBackend, SetAppID(_)).Times(1);
 
-  nsCOMPtr<nsIJumpListBuilder> builder =
+  nsCOMPtr<nsIJumpListBuilder153> builder =
       new JumpListBuilder(aumid, testBackend);
   ASSERT_TRUE(builder);
 

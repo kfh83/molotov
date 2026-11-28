@@ -8,7 +8,7 @@
 #include "mozilla/PClipboardWriteRequestChild.h"
 #include "nsIClipboard.h"
 
-class nsITransferable;
+class nsITransferable153;
 
 namespace mozilla {
 

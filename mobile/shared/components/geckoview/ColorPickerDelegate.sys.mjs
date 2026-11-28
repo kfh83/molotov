@@ -13,8 +13,12 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const { debug, warn } = GeckoViewUtils.initLogging("ColorPickerDelegate");
 
 export class ColorPickerDelegate {
+  init(aParent, aTitle, aInitialColor) {
+    this.init153(aParent.browsingContext, aTitle, aInitialColor, []);
+  }
+
   // TODO(bug 1805397): Implement default colors
-  init(aBrowsingContext, aTitle, aInitialColor, aDefaultColors) {
+  init153(aBrowsingContext, aTitle, aInitialColor, aDefaultColors) {
     this._browsingContext = aBrowsingContext;
     this._prompt = new lazy.GeckoViewPrompter(aBrowsingContext);
     this._msg = {
@@ -43,4 +47,5 @@ export class ColorPickerDelegate {
 
 ColorPickerDelegate.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIColorPicker",
+  "nsIColorPicker153",
 ]);

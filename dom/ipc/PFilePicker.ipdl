@@ -9,8 +9,8 @@ include IPCBlob;
 include "mozilla/dom/FilePickerMessageUtils.h";
 
 using struct mozilla::void_t from "mozilla/ipc/IPCCore.h";
-using nsIFilePicker::CaptureTarget from "nsIFilePicker.h";
-using nsIFilePicker::ResultCode from "nsIFilePicker.h";
+using nsIFilePicker153::CaptureTarget from "nsIFilePicker.h";
+using nsIFilePicker153::ResultCode from "nsIFilePicker.h";
 
 namespace mozilla {
 namespace dom {

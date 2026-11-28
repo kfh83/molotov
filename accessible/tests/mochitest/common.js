@@ -858,7 +858,7 @@ function getTextFromClipboard() {
   );
 
   var str = {};
-  trans.getTransferData("text/plain", str);
+  trans.getTransferData153("text/plain", str);
 
   if (str) {
     str = str.value.QueryInterface(Ci.nsISupportsString);

@@ -325,7 +325,7 @@ nsresult NativeShowPrintDialog(HWND aHWnd, bool aHaveSelection,
     aPrintSettings->SetToFileName(u""_ns);
   }
 
-  nsCOMPtr<nsIPrintSettingsWin> psWin(do_QueryInterface(aPrintSettings));
+  nsCOMPtr<nsIPrintSettingsWin153> psWin(do_QueryInterface(aPrintSettings));
   MOZ_RELEASE_ASSERT(psWin);
 
   // Setup local Data members
@@ -345,7 +345,7 @@ nsresult NativeShowPrintDialog(HWND aHWnd, bool aHaveSelection,
       pageRanges.AppendElement(range.nToPage);
     }
   }
-  aPrintSettings->SetPageRanges(pageRanges);
+  aPrintSettings->SetPageRanges153(pageRanges);
 
   // Unlock DeviceNames
   ::GlobalUnlock(prntdlg.hDevNames);

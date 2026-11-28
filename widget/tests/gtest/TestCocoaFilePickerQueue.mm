@@ -27,11 +27,11 @@ namespace {
 
 NSMutableArray* sPresentedPanels;
 
-class PickerCallback final : public nsIFilePickerShownCallback {
+class PickerCallback final : public nsIFilePickerShownCallback153 {
  public:
   NS_DECL_ISUPPORTS
 
-  NS_IMETHOD Done(nsIFilePicker::ResultCode aResult) override {
+  NS_IMETHOD Done(nsIFilePicker153::ResultCode aResult) override {
     ++mCalls;
     mResult = aResult;
     if (mOnDone) {
@@ -43,13 +43,13 @@ class PickerCallback final : public nsIFilePickerShownCallback {
 
   nsCOMPtr<nsIRunnable> mOnDone;
   uint32_t mCalls = 0;
-  nsIFilePicker::ResultCode mResult = nsIFilePicker::returnCancel;
+  nsIFilePicker153::ResultCode mResult = nsIFilePicker153::returnCancel;
 
  private:
   ~PickerCallback() = default;
 };
 
-NS_IMPL_ISUPPORTS(PickerCallback, nsIFilePickerShownCallback)
+NS_IMPL_ISUPPORTS(PickerCallback, nsIFilePickerShownCallback153)
 
 }  // namespace
 
@@ -139,7 +139,7 @@ class FilePickerTest : public testing::Test {
                                            const nsAString& aFilename) {
     RefPtr<nsFilePicker> picker = MakeRefPtr<nsFilePicker>();
     picker->mParentWidget = aParent;
-    picker->mMode = nsIFilePicker::modeSave;
+    picker->mMode = nsIFilePicker153::modeSave;
     picker->mDefaultFilename = aFilename;
     picker->mBrowsingContext = BrowsingContext::CreateDetached(
         nullptr, nullptr, nullptr, EmptyString(), BrowsingContext::Type::Chrome,
@@ -148,9 +148,9 @@ class FilePickerTest : public testing::Test {
   }
 
   MOZ_CAN_RUN_SCRIPT_BOUNDARY static nsresult Open(
-      nsFilePicker* aPicker, nsIFilePickerShownCallback* aCallback) {
+      nsFilePicker* aPicker, nsIFilePickerShownCallback153* aCallback) {
     RefPtr<nsFilePicker> picker = aPicker;
-    nsCOMPtr<nsIFilePickerShownCallback> callback = aCallback;
+    nsCOMPtr<nsIFilePickerShownCallback153> callback = aCallback;
     return picker->Open(callback);
   }
 
@@ -205,7 +205,7 @@ TEST_F(FilePickerTest, QueuesConcurrentSaveRequests) {
   Complete(0, NSModalResponseOK);
   ASSERT_EQ(1u, sPresentedPanels.count);
   EXPECT_EQ(1u, firstCallback->mCalls);
-  EXPECT_EQ(nsIFilePicker::returnOK, firstCallback->mResult);
+  EXPECT_EQ(nsIFilePicker153::returnOK, firstCallback->mResult);
   EXPECT_TRUE(
       [PresentedName() isEqualToString:@"file-picker-queue-second.txt"]);
   nsCOMPtr<nsIFile> file;
@@ -218,7 +218,7 @@ TEST_F(FilePickerTest, QueuesConcurrentSaveRequests) {
   Complete(0, NSModalResponseCancel);
   ASSERT_EQ(1u, sPresentedPanels.count);
   EXPECT_EQ(1u, secondCallback->mCalls);
-  EXPECT_EQ(nsIFilePicker::returnCancel, secondCallback->mResult);
+  EXPECT_EQ(nsIFilePicker153::returnCancel, secondCallback->mResult);
   EXPECT_TRUE([PresentedName() isEqualToString:@"file-picker-queue-third.txt"]);
 
   Complete(0, NSModalResponseOK);
@@ -226,7 +226,7 @@ TEST_F(FilePickerTest, QueuesConcurrentSaveRequests) {
   EXPECT_EQ(1u, firstCallback->mCalls);
   EXPECT_EQ(1u, secondCallback->mCalls);
   EXPECT_EQ(1u, thirdCallback->mCalls);
-  EXPECT_EQ(nsIFilePicker::returnOK, thirdCallback->mResult);
+  EXPECT_EQ(nsIFilePicker153::returnOK, thirdCallback->mResult);
   window->Destroy();
 }
 
@@ -324,7 +324,7 @@ TEST_F(FilePickerTest, CancelsQueuedRequestsAfterParentIsDestroyed) {
   EXPECT_EQ(0u, sPresentedPanels.count);
   EXPECT_EQ(1u, firstCallback->mCalls);
   EXPECT_EQ(1u, secondCallback->mCalls);
-  EXPECT_EQ(nsIFilePicker::returnCancel, secondCallback->mResult);
+  EXPECT_EQ(nsIFilePicker153::returnCancel, secondCallback->mResult);
 }
 
 TEST_F(FilePickerTest, CancelsQueuedRequestsWhenPickersAreDisabled) {
@@ -356,7 +356,7 @@ TEST_F(FilePickerTest, CancelsQueuedRequestsWhenPickersAreDisabled) {
   EXPECT_EQ(0u, sPresentedPanels.count);
   EXPECT_EQ(1u, firstCallback->mCalls);
   EXPECT_EQ(1u, secondCallback->mCalls);
-  EXPECT_EQ(nsIFilePicker::returnCancel, secondCallback->mResult);
+  EXPECT_EQ(nsIFilePicker153::returnCancel, secondCallback->mResult);
   window->Destroy();
 }
 
@@ -500,7 +500,7 @@ TEST_F(FilePickerTest, QueuesRealSavePanels) {
     << "Missing callback for " << filenames[i];
     ASSERT_EQ(i + 1, completed.Length());
     EXPECT_EQ(i, completed[i]);
-    EXPECT_EQ(nsIFilePicker::returnCancel, callbacks[i]->mResult);
+    EXPECT_EQ(nsIFilePicker153::returnCancel, callbacks[i]->mResult);
   }
   ProcessEvents();
   for (const auto& callback : callbacks) {

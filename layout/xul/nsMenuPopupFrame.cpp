@@ -281,7 +281,7 @@ already_AddRefed<nsIWidget> nsMenuPopupFrame::ComputeParentWidget() const {
       return nullptr;
     }
 
-    if (nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(treeOwner)) {
+    if (nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(treeOwner)) {
       parentWidget = baseWindow->GetMainWidget();
     }
   }
@@ -1886,7 +1886,7 @@ Maybe<nsRect> nsMenuPopupFrame::GetConstraintRect(
     desktopRect.width = std::max(1, desktopRect.width);
     desktopRect.height = std::max(1, desktopRect.height);
 
-    RefPtr<nsIScreen> screen =
+    RefPtr<nsIScreen153> screen =
         widget::ScreenManager::GetSingleton().ScreenForRect(desktopRect);
     MOZ_ASSERT(screen, "We always fall back to the primary screen");
     // Non-top-level popups (which will always be panels) should never overlap

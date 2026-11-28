@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIBaseWindow;
+interface nsIBaseWindow153;
 
 /**
   * Updates macOS widget code with the current URI and page title. Widget code
@@ -20,5 +20,5 @@ interface nsIMacUserActivityUpdater : nsISupports
    */
   void updateLocation(in AString pageUrl,
                       in AString pageTitle,
-                      in nsIBaseWindow window);
+                      in nsIBaseWindow153 window);
 };

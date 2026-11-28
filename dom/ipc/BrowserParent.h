@@ -607,7 +607,7 @@ class BrowserParent final : public PBrowserParent,
       const Maybe<DoubleTapToZoomMetrics>& aDoubleTapToZoomMetrics);
 
   already_AddRefed<PFilePickerParent> AllocPFilePickerParent(
-      const nsString& aTitle, const nsIFilePicker::Mode& aMode,
+      const nsString& aTitle, const nsIFilePicker153::Mode& aMode,
       const MaybeDiscarded<BrowsingContext>& aBrowsingContext);
 
   bool GetGlobalJSObject(JSContext* cx, JSObject** globalp);
@@ -782,7 +782,7 @@ class BrowserParent final : public PBrowserParent,
 
   mozilla::ipc::IPCResult RecvShowDynamicToolbar();
 
-  void GetIPCTransferableData(nsIDragSession* aSession,
+  void GetIPCTransferableData(nsIDragSession153* aSession,
                               nsTArray<IPCTransferableData>& aIPCTransferables);
 
  private:

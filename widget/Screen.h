@@ -17,10 +17,15 @@ class ScreenDetails;
 
 namespace widget {
 
-class Screen final : public nsIScreen {
+class Screen final : public nsIScreen, public nsIScreen153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISCREEN
+  NS_DECL_NSISCREEN153
+  NS_IMETHOD GetId(uint32_t* aId) override;
+  NS_IMETHOD LockMinimumBrightness(uint32_t aBrightness) override;
+  NS_IMETHOD UnlockMinimumBrightness(uint32_t aBrightness) override;
+  NS_IMETHOD GetRotation(uint32_t* aRotation) override;
+  NS_IMETHOD SetRotation(uint32_t aRotation) override;
 
   using OrientationAngle = uint16_t;
   enum class IsPseudoDisplay : bool { No, Yes };
@@ -51,6 +56,11 @@ class Screen final : public nsIScreen {
   hal::ScreenOrientation GetDefaultOrientationType() const;
 
   float GetDPI() const { return mDPI; }
+
+  // The 52 nsIScreen id; ScreenManager carries it over to the screen that
+  // replaces this one on refresh.
+  uint32_t Id() const { return mId; }
+  void SetId(uint32_t aId) { mId = aId; }
 
   const LayoutDeviceIntRect& GetRect() const { return mRect; }
   const LayoutDeviceIntRect& GetAvailRect() const { return mAvailRect; }
@@ -84,6 +94,7 @@ class Screen final : public nsIScreen {
   const bool mIsHDR;
   const float mSDRContentBrightness;
   const float mHDRPeakBrightness;
+  uint32_t mId;
 };
 
 }  // namespace widget

@@ -834,7 +834,7 @@ void HyperTextAccessible::PasteText(int32_t aPosition) {
       SetSelectionBoundsAt(TextLeafRange::kRemoveAllExistingSelectedRanges,
                            aPosition, aPosition);
     }
-    editorBase->PasteAsAction(nsIClipboard::kGlobalClipboard,
+    editorBase->PasteAsAction(nsIClipboard153::kGlobalClipboard,
                               EditorBase::DispatchPasteEvent::Yes);
   }
 }

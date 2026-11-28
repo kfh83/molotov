@@ -58,13 +58,35 @@ struct DataStruct {
  * XP Transferable wrapper
  */
 
-class nsTransferable : public nsITransferable {
+class nsTransferable : public nsITransferable153, public nsITransferable {
  public:
   nsTransferable();
 
   // nsISupports
   NS_DECL_ISUPPORTS
-  NS_DECL_NSITRANSFERABLE
+  NS_DECL_NSITRANSFERABLE153
+
+  // nsITransferable (52); AddDataFlavor and RemoveDataFlavor are shared.
+  NS_IMETHOD Init(nsILoadContext* aContext) override;
+  NS_IMETHOD FlavorsTransferableCanExport(nsIArray** aRetval) override;
+  NS_IMETHOD GetTransferData(const char* aFlavor, nsISupports** aData,
+                             uint32_t* aDataLen) override;
+  NS_IMETHOD GetAnyTransferData(nsACString& aFlavor, nsISupports** aData,
+                                uint32_t* aDataLen) override;
+  NS_IMETHOD IsLargeDataSet(bool* aRetval) override;
+  NS_IMETHOD FlavorsTransferableCanImport(nsIArray** aRetval) override;
+  NS_IMETHOD SetTransferData(const char* aFlavor, nsISupports* aData,
+                             uint32_t aDataLen) override;
+  NS_IMETHOD GetConverter(nsIFormatConverter** aConverter) override;
+  NS_IMETHOD SetConverter(nsIFormatConverter* aConverter) override;
+  NS_IMETHOD GetIsPrivateData(bool* aIsPrivateData) override;
+  NS_IMETHOD SetIsPrivateData(bool aIsPrivateData) override;
+  NS_IMETHOD GetRequestingPrincipal(nsIPrincipal52** aPrincipal) override;
+  NS_IMETHOD SetRequestingPrincipal(nsIPrincipal52* aPrincipal) override;
+  NS_IMETHOD GetContentPolicyType(
+      nsContentPolicyType* aContentPolicyType) override;
+  NS_IMETHOD SetContentPolicyType(
+      nsContentPolicyType aContentPolicyType) override;
 
  protected:
   virtual ~nsTransferable();
@@ -76,7 +98,7 @@ class nsTransferable : public nsITransferable {
   mozilla::Maybe<size_t> FindDataFlavor(const char* aFlavor);
 
   nsTArray<DataStruct> mDataArray;
-  nsCOMPtr<nsIFormatConverter> mFormatConv;
+  nsCOMPtr<nsIFormatConverter153> mFormatConv;
   bool mPrivateData;
   nsCOMPtr<nsIPrincipal> mDataPrincipal;
   nsContentPolicyType mContentPolicyType;

@@ -961,12 +961,12 @@ export class SidebarBookmarks extends SidebarPage {
       return s;
     }
     xferable.addDataFlavor(lazy.PlacesUtils.TYPE_X_MOZ_PLACE);
-    xferable.setTransferData(
+    xferable.setTransferData153(
       lazy.PlacesUtils.TYPE_X_MOZ_PLACE,
       toISupports(data)
     );
     xferable.addDataFlavor(lazy.PlacesUtils.TYPE_X_MOZ_PLACE_ACTION);
-    xferable.setTransferData(
+    xferable.setTransferData153(
       lazy.PlacesUtils.TYPE_X_MOZ_PLACE_ACTION,
       toISupports(action + "," + Services.appinfo.name)
     );
@@ -978,7 +978,7 @@ export class SidebarBookmarks extends SidebarPage {
   }
 
   #hasClipboardData() {
-    return Services.clipboard.hasDataMatchingFlavors(
+    return Services.clipboard.hasDataMatchingFlavors153(
       [
         lazy.PlacesUtils.TYPE_X_MOZ_PLACE,
         lazy.PlacesUtils.TYPE_X_MOZ_URL,
@@ -1008,7 +1008,7 @@ export class SidebarBookmarks extends SidebarPage {
     let data = {};
     let type = {};
     try {
-      xferable.getAnyTransferData(type, data);
+      xferable.getAnyTransferData153(type, data);
     } catch (e) {
       return;
     }
@@ -1024,7 +1024,7 @@ export class SidebarBookmarks extends SidebarPage {
         Ci.nsIClipboard.kGlobalClipboard
       );
       let actionValue = {};
-      actionXferable.getTransferData(
+      actionXferable.getTransferData153(
         lazy.PlacesUtils.TYPE_X_MOZ_PLACE_ACTION,
         actionValue
       );

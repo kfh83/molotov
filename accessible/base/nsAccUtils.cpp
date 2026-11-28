@@ -347,7 +347,7 @@ LayoutDeviceIntPoint nsAccUtils::GetScreenCoordsForWindow(
   treeItem->GetTreeOwner(getter_AddRefs(treeOwner));
   if (!treeOwner) return coords;
 
-  nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(treeOwner);
+  nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(treeOwner);
   if (baseWindow) {
     baseWindow->GetPosition(&coords.x.value,
                             &coords.y.value);  // in device pixels

@@ -614,7 +614,7 @@ DownloadsPlacesView.prototype = {
         return true;
       case "cmd_paste":
         // We check later whether content is valid for pasting, or ignore it.
-        return Services.clipboard.hasDataMatchingFlavors(
+        return Services.clipboard.hasDataMatchingFlavors153(
           CLIPBOARD_URL_FLAVORS,
           Ci.nsIClipboard.kGlobalClipboard
         );
@@ -652,7 +652,7 @@ DownloadsPlacesView.prototype = {
     // Getting the data or creating the nsIURI might fail.
     try {
       let data = {};
-      trans.getAnyTransferData({}, data);
+      trans.getAnyTransferData153({}, data);
       let [url, name] = data.value
         .QueryInterface(Ci.nsISupportsString)
         .data.split("\n");

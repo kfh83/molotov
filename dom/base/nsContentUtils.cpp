@@ -7402,10 +7402,10 @@ void nsContentUtils::HidePopupsInDocument(Document* aDocument) {
 }
 
 /* static */
-already_AddRefed<nsIDragSession> nsContentUtils::GetDragSession(
+already_AddRefed<nsIDragSession153> nsContentUtils::GetDragSession(
     nsIWidget* aWidget) {
-  nsCOMPtr<nsIDragSession> dragSession;
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragSession153> dragSession;
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (dragService) {
     dragSession = dragService->GetCurrentSession(aWidget);
@@ -7414,7 +7414,7 @@ already_AddRefed<nsIDragSession> nsContentUtils::GetDragSession(
 }
 
 /* static */
-already_AddRefed<nsIDragSession> nsContentUtils::GetDragSession(
+already_AddRefed<nsIDragSession153> nsContentUtils::GetDragSession(
     nsPresContext* aPC) {
   NS_ENSURE_TRUE(aPC, nullptr);
   auto* widget = aPC->GetRootWidget();
@@ -7436,7 +7436,7 @@ nsresult nsContentUtils::SetDataTransferInEvent(WidgetDragEvent* aDragEvent) {
   NS_ASSERTION(aDragEvent->mMessage != eDragStart,
                "draggesture event created without a dataTransfer");
 
-  nsCOMPtr<nsIDragSession> dragSession = GetDragSession(aDragEvent->mWidget);
+  nsCOMPtr<nsIDragSession153> dragSession = GetDragSession(aDragEvent->mWidget);
   NS_ENSURE_TRUE(dragSession, NS_OK);  // no drag in progress
 
   RefPtr<DataTransfer> initialDataTransfer = dragSession->GetDataTransfer();
@@ -7495,12 +7495,12 @@ uint32_t nsContentUtils::FilterDropEffect(uint32_t aAction,
   // be including one. If multiple actions were set, we just consider them in
   //  the following order:
   //   copy, link, move
-  if (aAction & nsIDragService::DRAGDROP_ACTION_COPY)
-    aAction = nsIDragService::DRAGDROP_ACTION_COPY;
-  else if (aAction & nsIDragService::DRAGDROP_ACTION_LINK)
-    aAction = nsIDragService::DRAGDROP_ACTION_LINK;
-  else if (aAction & nsIDragService::DRAGDROP_ACTION_MOVE)
-    aAction = nsIDragService::DRAGDROP_ACTION_MOVE;
+  if (aAction & nsIDragService153::DRAGDROP_ACTION_COPY)
+    aAction = nsIDragService153::DRAGDROP_ACTION_COPY;
+  else if (aAction & nsIDragService153::DRAGDROP_ACTION_LINK)
+    aAction = nsIDragService153::DRAGDROP_ACTION_LINK;
+  else if (aAction & nsIDragService153::DRAGDROP_ACTION_MOVE)
+    aAction = nsIDragService153::DRAGDROP_ACTION_MOVE;
 
   // Filter the action based on the effectAllowed. If the effectAllowed
   // doesn't include the action, then that action cannot be done, so adjust
@@ -7508,19 +7508,19 @@ uint32_t nsContentUtils::FilterDropEffect(uint32_t aAction,
   // link. For a move, adjust to copy or link. For a link, adjust to move or
   // link. Otherwise, use none.
   if (aAction & aEffectAllowed ||
-      aEffectAllowed == nsIDragService::DRAGDROP_ACTION_UNINITIALIZED)
+      aEffectAllowed == nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED)
     return aAction;
-  if (aEffectAllowed & nsIDragService::DRAGDROP_ACTION_MOVE)
-    return nsIDragService::DRAGDROP_ACTION_MOVE;
-  if (aEffectAllowed & nsIDragService::DRAGDROP_ACTION_COPY)
-    return nsIDragService::DRAGDROP_ACTION_COPY;
-  if (aEffectAllowed & nsIDragService::DRAGDROP_ACTION_LINK)
-    return nsIDragService::DRAGDROP_ACTION_LINK;
-  return nsIDragService::DRAGDROP_ACTION_NONE;
+  if (aEffectAllowed & nsIDragService153::DRAGDROP_ACTION_MOVE)
+    return nsIDragService153::DRAGDROP_ACTION_MOVE;
+  if (aEffectAllowed & nsIDragService153::DRAGDROP_ACTION_COPY)
+    return nsIDragService153::DRAGDROP_ACTION_COPY;
+  if (aEffectAllowed & nsIDragService153::DRAGDROP_ACTION_LINK)
+    return nsIDragService153::DRAGDROP_ACTION_LINK;
+  return nsIDragService153::DRAGDROP_ACTION_NONE;
 }
 
 /* static */
-bool nsContentUtils::CheckForSubFrameDrop(nsIDragSession* aDragSession,
+bool nsContentUtils::CheckForSubFrameDrop(nsIDragSession153* aDragSession,
                                           WidgetDragEvent* aDropEvent) {
   nsCOMPtr<nsIContent> target =
       nsIContent::FromEventTargetOrNull(aDropEvent->mOriginalTarget);
@@ -9249,7 +9249,7 @@ bool nsContentUtils::IPCTransferableDataItemHasKnownFlavor(
 
 nsresult nsContentUtils::IPCTransferableDataToTransferable(
     const IPCTransferableData& aTransferableData, bool aAddDataFlavor,
-    nsITransferable* aTransferable, const bool aFilterUnknownFlavors) {
+    nsITransferable153* aTransferable, const bool aFilterUnknownFlavors) {
   nsresult rv;
   const nsTArray<IPCTransferableDataItem>& items = aTransferableData.items();
   for (const auto& item : items) {
@@ -9349,10 +9349,10 @@ nsresult nsContentUtils::IPCTransferableDataToTransferable(
 
 nsresult nsContentUtils::IPCTransferableToTransferable(
     const IPCTransferable& aIPCTransferable, bool aAddDataFlavor,
-    nsITransferable* aTransferable, const bool aFilterUnknownFlavors) {
+    nsITransferable153* aTransferable, const bool aFilterUnknownFlavors) {
   // Note that we need to set privacy status of transferable before adding any
   // data into it.
-  aTransferable->SetIsPrivateData(aIPCTransferable.isPrivateData());
+  aTransferable->SetIsPrivateData153(aIPCTransferable.isPrivateData());
 
   nsresult rv =
       IPCTransferableDataToTransferable(aIPCTransferable.data(), aAddDataFlavor,
@@ -9368,7 +9368,7 @@ nsresult nsContentUtils::IPCTransferableToTransferable(
   }
   aTransferable->SetReferrerInfo(aIPCTransferable.referrerInfo());
   aTransferable->SetDataPrincipal(aIPCTransferable.dataPrincipal());
-  aTransferable->SetContentPolicyType(aIPCTransferable.contentPolicyType());
+  aTransferable->SetContentPolicyType153(aIPCTransferable.contentPolicyType());
 
   return NS_OK;
 }
@@ -9429,7 +9429,7 @@ void nsContentUtils::TransferablesToIPCTransferableDatas(
     aTransferables->GetLength(&transferableCount);
     for (uint32_t i = 0; i < transferableCount; ++i) {
       IPCTransferableData* dt = aIPC.AppendElement();
-      nsCOMPtr<nsITransferable> transferable =
+      nsCOMPtr<nsITransferable153> transferable =
           do_QueryElementAt(aTransferables, i);
       TransferableToIPCTransferableData(transferable, dt, aInSyncMessage,
                                         aParent);
@@ -9508,7 +9508,7 @@ static IPCTransferableDataCString AsIPCTransferableDataCString(
 }
 
 void nsContentUtils::TransferableToIPCTransferableData(
-    nsITransferable* aTransferable, IPCTransferableData* aTransferableData,
+    nsITransferable153* aTransferable, IPCTransferableData* aTransferableData,
     bool aInSyncMessage, mozilla::dom::ContentParent* aParent) {
   MOZ_ASSERT_IF(XRE_IsParentProcess(), aParent);
 
@@ -9683,7 +9683,7 @@ void nsContentUtils::TransferableToIPCTransferableData(
 }
 
 void nsContentUtils::TransferableToIPCTransferable(
-    nsITransferable* aTransferable, IPCTransferable* aIPCTransferable,
+    nsITransferable153* aTransferable, IPCTransferable* aIPCTransferable,
     bool aInSyncMessage, mozilla::dom::ContentParent* aParent) {
   IPCTransferableData ipcTransferableData;
   TransferableToIPCTransferableData(aTransferable, &ipcTransferableData,
@@ -9698,10 +9698,10 @@ void nsContentUtils::TransferableToIPCTransferable(
   }
 
   aIPCTransferable->data() = std::move(ipcTransferableData);
-  aIPCTransferable->isPrivateData() = aTransferable->GetIsPrivateData();
+  aIPCTransferable->isPrivateData() = aTransferable->GetIsPrivateData153();
   aIPCTransferable->dataPrincipal() = aTransferable->GetDataPrincipal();
   aIPCTransferable->cookieJarSettings() = std::move(cookieJarSettingsArgs);
-  aIPCTransferable->contentPolicyType() = aTransferable->GetContentPolicyType();
+  aIPCTransferable->contentPolicyType() = aTransferable->GetContentPolicyType153();
   aIPCTransferable->referrerInfo() = aTransferable->GetReferrerInfo();
 }
 
@@ -12838,7 +12838,7 @@ bool nsContentUtils::IsURIInList(nsIURI* aURI, const nsCString& aList) {
 
 /* static */
 LayoutDeviceIntMargin nsContentUtils::GetWindowSafeAreaInsets(
-    nsIScreen* aScreen, const LayoutDeviceIntMargin& aSafeAreaInsets,
+    nsIScreen153* aScreen, const LayoutDeviceIntMargin& aSafeAreaInsets,
     const LayoutDeviceIntRect& aWindowRect) {
   // This calculates safe area insets of window from screen rectangle, window
   // rectangle and safe area insets of screen.
@@ -13034,7 +13034,7 @@ nsresult nsContentUtils::AnonymizeId(nsAString& aId,
 }
 
 void nsContentUtils::RequestGeckoTaskBurst() {
-  nsCOMPtr<nsIAppShell> appShell = do_GetService(NS_APPSHELL_CID);
+  nsCOMPtr<nsIAppShell153> appShell = do_GetService(NS_APPSHELL_CID);
   if (appShell) {
     appShell->GeckoTaskBurst();
   }

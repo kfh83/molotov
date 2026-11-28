@@ -868,7 +868,7 @@ export function GetClipboardSearchString(aLoadContext) {
     Services.clipboard.getData(trans, Ci.nsIClipboard.kFindClipboard);
 
     let data = {};
-    trans.getTransferData("text/plain", data);
+    trans.getTransferData153("text/plain", data);
     if (data.value) {
       data = data.value.QueryInterface(Ci.nsISupportsString);
       searchString = data.toString();

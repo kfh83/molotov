@@ -549,7 +549,7 @@ function forceToStringOrNull(aValue) {
 function getGfxAdapter(aSuffix = "") {
   // Note that gfxInfo, and so getGfxField, might return "Unknown" for the RAM on failures,
   // not null.
-  let memoryMB = parseInt(getGfxField("adapterRAM" + aSuffix, null), 10);
+  let memoryMB = parseInt(getGfxField("adapterRAM" + aSuffix + "153", null), 10);
   if (Number.isNaN(memoryMB)) {
     memoryMB = null;
   }

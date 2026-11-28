@@ -9,6 +9,7 @@
 #include "nsIClipboardOwner.idl"
 
 interface nsIArray;
+interface nsIPrincipal153;
 
 webidl WindowContext;
 
@@ -22,7 +23,7 @@ interface nsIAsyncSetClipboardData : nsISupports {
    * @param  aOwner [optional]
    *         The owner of the transferable.
    */
-  void setData(in nsITransferable aTransferable, [optional] in nsIClipboardOwner aOwner);
+  void setData(in nsITransferable153 aTransferable, [optional] in nsIClipboardOwner aOwner);
 
   /**
    * Abort the request to set data.
@@ -74,7 +75,7 @@ interface nsIClipboardDataSnapshot : nsISupports {
    *         request is either successfully completed or rejected.
    * @result NS_OK if no errors
    */
-  void getData(in nsITransferable aTransferable,
+  void getData(in nsITransferable153 aTransferable,
                in nsIAsyncClipboardRequestCallback aCallback);
 
   /**
@@ -88,7 +89,7 @@ interface nsIClipboardDataSnapshot : nsISupports {
    *         The transferable which contains the flavors to be read.
    * @result NS_OK if no errors
    */
-  void getDataSync(in nsITransferable aTransferable);
+  void getDataSync(in nsITransferable153 aTransferable);
 };
 
 [scriptable, uuid(ce23c1c4-58fd-4c33-8579-fa0796d9652c)]
@@ -108,8 +109,86 @@ interface nsIClipboardGetDataSnapshotCallback : nsISupports
   void onError(in nsresult aResult);
 };
 
-[scriptable, builtinclass, uuid(ceaa0047-647f-4b8e-ad1c-aff9fa62aa51)]
+[scriptable, uuid(ceaa0047-647f-4b8e-ad1c-aff9fa62aa51)]
 interface nsIClipboard : nsISupports
+{
+    const long kSelectionClipboard = 0;
+    const long kGlobalClipboard = 1;
+    const long kFindClipboard = 2;
+    // Used to cache current selection on (nsClipboard) for macOS service menu.
+    const long kSelectionCache = 3;
+    
+   /**
+    * Given a transferable, set the data on the native clipboard
+    *
+    * @param  aTransferable The transferable
+    * @param  anOwner The owner of the transferable
+    * @param  aWhichClipboard Specifies the clipboard to which this operation applies.
+    * @result NS_Ok if no errors
+    */
+  
+    void setData ( in nsITransferable aTransferable, in nsIClipboardOwner anOwner, 
+                    in long aWhichClipboard ) ;
+
+   /**
+    * Given a transferable, get the clipboard data.
+    *
+    * @param  aTransferable The transferable
+    * @param  aWhichClipboard Specifies the clipboard to which this operation applies.
+    * @result NS_Ok if no errors
+    */
+  
+    void getData ( in nsITransferable aTransferable, in long aWhichClipboard ) ;
+
+   /**
+    * This empties the clipboard and notifies the clipboard owner.
+    * This empties the "logical" clipboard. It does not clear the native clipboard.
+    *
+    * @param  aWhichClipboard Specifies the clipboard to which this operation applies.
+    * @result NS_OK if successful.
+    */
+  
+    void emptyClipboard ( in long aWhichClipboard ) ;
+
+   /**
+    * This provides a way to give correct UI feedback about, for instance, a paste 
+    * should be allowed. It does _NOT_ actually retreive the data and should be a very
+    * inexpensive call. All it does is check if there is data on the clipboard matching
+    * any of the flavors in the given list.
+    *
+    * @param  aFlavorList     An array of ASCII strings.
+    * @param  aLength         The length of the aFlavorList.
+    * @param  aWhichClipboard Specifies the clipboard to which this operation applies.
+    * @outResult - if data is present matching one of 
+    * @result NS_OK if successful.
+    */
+    boolean hasDataMatchingFlavors ( [array, size_is(aLength)] in string aFlavorList,
+                                     in unsigned long aLength,
+                                     in long aWhichClipboard ) ;
+
+   /**
+    * Allows clients to determine if the implementation supports the concept of a 
+    * separate clipboard for selection.
+    * 
+    * @outResult - true if 
+    * @result NS_OK if successful.
+    */
+    boolean supportsSelectionClipboard ( ) ;
+
+    /**
+    * Allows clients to determine if the implementation supports the concept of a
+    * separate clipboard for find search strings.
+    *
+    * @result NS_OK if successful.
+    */
+    boolean supportsFindClipboard ( ) ;
+};
+
+/**
+ * nsIClipboard as later versions declare it.
+ */
+[scriptable, builtinclass, uuid(ddae20af-81d6-4a4b-ac4e-ea886df2c957)]
+interface nsIClipboard153 : nsISupports
 {
   cenum ClipboardType : 32 {
     kSelectionClipboard = 0,
@@ -136,8 +215,8 @@ interface nsIClipboard : nsISupports
     * @result NS_OK if no errors
     */
 
-    void setData (in nsITransferable aTransferable, in nsIClipboardOwner anOwner,
-                  in nsIClipboard_ClipboardType aWhichClipboard, [optional] in WindowContext aSettingWindowContext);
+    void setData (in nsITransferable153 aTransferable, in nsIClipboardOwner anOwner,
+                  in nsIClipboard153_ClipboardType aWhichClipboard, [optional] in WindowContext aSettingWindowContext);
 
     /**
      * Requests setting data to the native clipboard. The actual set occurs
@@ -157,7 +236,7 @@ interface nsIClipboard : nsISupports
      *         The write request object. The actual write will occur when the
      *         data is provided by calling nsIAsyncSetClipboardData::setData().
      */
-    nsIAsyncSetClipboardData asyncSetData(in nsIClipboard_ClipboardType aWhichClipboard,
+    nsIAsyncSetClipboardData asyncSetData(in nsIClipboard153_ClipboardType aWhichClipboard,
                                           [optional] in WindowContext aSettingWindowContext,
                                           [optional] in nsIAsyncClipboardRequestCallback aCallback);
 
@@ -177,7 +256,7 @@ interface nsIClipboard : nsISupports
     * @result NS_OK if no errors
     */
 
-    void getData ( in nsITransferable aTransferable, in nsIClipboard_ClipboardType aWhichClipboard, [optional] in WindowContext aRequestingWindowContext) ;
+    void getData ( in nsITransferable153 aTransferable, in nsIClipboard153_ClipboardType aWhichClipboard, [optional] in WindowContext aRequestingWindowContext) ;
 
   /**
    * Retrieves clipboard data for the given transferable only if the data
@@ -203,9 +282,9 @@ interface nsIClipboard : nsISupports
    * @result Promise
    */
   [implicit_jscontext]
-  Promise getDataIfSmallerThan(in nsITransferable aTransferable,
+  Promise getDataIfSmallerThan(in nsITransferable153 aTransferable,
                                in unsigned long long aThreshold,
-                               in nsIClipboard_ClipboardType aWhichClipboard,
+                               in nsIClipboard153_ClipboardType aWhichClipboard,
                                [optional] in WindowContext aRequestingWindowContext);
 
     /**
@@ -225,9 +304,9 @@ interface nsIClipboard : nsISupports
      * @result NS_OK if no errors
      */
     void getDataSnapshot(in Array<ACString> aFlavorList,
-                         in nsIClipboard_ClipboardType aWhichClipboard,
+                         in nsIClipboard153_ClipboardType aWhichClipboard,
                          in WindowContext aRequestingWindowContext,
-                         in nsIPrincipal aRequestingPrincipal,
+                         in nsIPrincipal153 aRequestingPrincipal,
                          in nsIClipboardGetDataSnapshotCallback aCallback);
 
     /**
@@ -252,7 +331,7 @@ interface nsIClipboard : nsISupports
      * @throws if the request can not be made.
      */
     nsIClipboardDataSnapshot getDataSnapshotSync(in Array<ACString> aFlavorList,
-                                                 in nsIClipboard_ClipboardType aWhichClipboard,
+                                                 in nsIClipboard153_ClipboardType aWhichClipboard,
                                                  [optional] in WindowContext aRequestingWindowContext);
 
    /**
@@ -263,7 +342,7 @@ interface nsIClipboard : nsISupports
     * @result NS_OK if successful.
     */
 
-    void emptyClipboard ( in nsIClipboard_ClipboardType aWhichClipboard ) ;
+    void emptyClipboard ( in nsIClipboard153_ClipboardType aWhichClipboard ) ;
 
    /**
     * This provides a way to give correct UI feedback about, for instance, a paste
@@ -276,8 +355,9 @@ interface nsIClipboard : nsISupports
     * @outResult - if data is present matching one of
     * @result NS_OK if successful.
     */
-    boolean hasDataMatchingFlavors ( in Array<ACString> aFlavorList,
-                                     in nsIClipboard_ClipboardType aWhichClipboard ) ;
+    [binaryname(HasDataMatchingFlavors)]
+    boolean hasDataMatchingFlavors153 ( in Array<ACString> aFlavorList,
+                                        in nsIClipboard153_ClipboardType aWhichClipboard ) ;
 
     /**
      * Allows clients to determine if the implementation supports the concept of a
@@ -288,7 +368,7 @@ interface nsIClipboard : nsISupports
      * @result  NS_OK if successful.
      */
     [infallible]
-    boolean isClipboardTypeSupported(in nsIClipboard_ClipboardType aWhichClipboard);
+    boolean isClipboardTypeSupported(in nsIClipboard153_ClipboardType aWhichClipboard);
 
   /**
    * C++ only helper to retrieves clipboard data for the given transferable only
@@ -307,8 +387,8 @@ interface nsIClipboard : nsISupports
    * @result Promise
    */
   [noscript]
-  void getDataIfSmallerThanNative(in nsITransferable aTransferable,
+  void getDataIfSmallerThanNative(in nsITransferable153 aTransferable,
                                   in unsigned long long aThreshold,
-                                  in nsIClipboard_ClipboardType aWhichClipboard,
+                                  in nsIClipboard153_ClipboardType aWhichClipboard,
                                   [optional] in WindowContext aRequestingWindowContext);
 };

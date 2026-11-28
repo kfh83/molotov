@@ -108,7 +108,7 @@ let DebugUI = {
         let fp = Cc["@mozilla.org/filepicker;1"].createInstance(
           Ci.nsIFilePicker
         );
-        fp.init(
+        fp.init153(
           window.browsingContext,
           "Choose a staging folder",
           Ci.nsIFilePicker.modeGetFolder
@@ -148,7 +148,7 @@ let DebugUI = {
         let fp = Cc["@mozilla.org/filepicker;1"].createInstance(
           Ci.nsIFilePicker
         );
-        fp.init(
+        fp.init153(
           window.browsingContext,
           "Choose an archive file",
           Ci.nsIFilePicker.modeOpen
@@ -191,7 +191,7 @@ let DebugUI = {
         let fp = Cc["@mozilla.org/filepicker;1"].createInstance(
           Ci.nsIFilePicker
         );
-        fp.init(
+        fp.init153(
           window.browsingContext,
           "Choose an archive file",
           Ci.nsIFilePicker.modeOpen

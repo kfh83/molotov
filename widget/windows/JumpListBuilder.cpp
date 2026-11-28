@@ -13,9 +13,11 @@
 #include "mozilla/dom/Promise.h"
 #include "mozilla/dom/WindowsJumpListShortcutDescriptionBinding.h"
 #include "mozilla/mscom/EnsureMTA.h"
+#include "nsIArray.h"
 #include "nsIFile.h"
 #include "nsIObserverService.h"
 #include "nsServiceManagerUtils.h"
+#include "WinTaskbar.h"
 #include "WinUtils.h"
 
 using mozilla::dom::Promise;
@@ -24,7 +26,10 @@ using mozilla::dom::WindowsJumpListShortcutDescription;
 namespace mozilla {
 namespace widget {
 
-NS_IMPL_ISUPPORTS(JumpListBuilder, nsIJumpListBuilder, nsIObserver)
+NS_IMPL_ISUPPORTS(JumpListBuilder, nsIJumpListBuilder153, nsIJumpListBuilder,
+                  nsIObserver)
+
+bool JumpListBuilder::sBuildingList = false;
 
 #define TOPIC_PROFILE_BEFORE_CHANGE "profile-before-change"
 #define TOPIC_CLEAR_PRIVATE_DATA "clear-private-data"
@@ -185,6 +190,220 @@ JumpListBuilder::JumpListBuilder(const nsAString& aAppUserModelId,
 
 JumpListBuilder::~JumpListBuilder() {
   Preferences::RemoveObserver(this, kPrefTaskbarEnabled);
+
+  if (mJumpListMgrCreated) {
+    auto release = [mgr = std::move(mJumpListMgr),
+                    coInitialized = mCoInitialized]() mutable {
+      mgr = nullptr;
+      if (coInitialized) {
+        ::CoUninitialize();
+      }
+    };
+    if (NS_IsMainThread()) {
+      release();
+    } else {
+      NS_DispatchToMainThread(NS_NewRunnableFunction(
+          "JumpListBuilder::~JumpListBuilder", std::move(release)));
+    }
+  }
+}
+
+ICustomDestinationList* JumpListBuilder::JumpListMgr52() {
+  MOZ_ASSERT(NS_IsMainThread());
+
+  if (!mJumpListMgrCreated) {
+    mJumpListMgrCreated = true;
+    mCoInitialized = SUCCEEDED(::CoInitialize(nullptr));
+    ::CoCreateInstance(CLSID_DestinationList, nullptr, CLSCTX_INPROC_SERVER,
+                       IID_ICustomDestinationList,
+                       getter_AddRefs(mJumpListMgr));
+  }
+  return mJumpListMgr;
+}
+
+NS_IMETHODIMP JumpListBuilder::GetAvailable(int16_t* aAvailable) {
+  *aAvailable = false;
+
+  if (JumpListMgr52()) *aAvailable = true;
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP JumpListBuilder::GetIsListCommitted(bool* aCommit) {
+  *aCommit = mHasCommit;
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP JumpListBuilder::GetMaxListItems(int16_t* aMaxItems) {
+  ICustomDestinationList* jumpListMgr = JumpListMgr52();
+  if (!jumpListMgr) return NS_ERROR_NOT_AVAILABLE;
+
+  *aMaxItems = 0;
+
+  if (sBuildingList) {
+    *aMaxItems = mMaxItems;
+    return NS_OK;
+  }
+
+  RefPtr<IObjectArray> objArray;
+  if (SUCCEEDED(jumpListMgr->BeginList(
+          &mMaxItems, IID_PPV_ARGS(static_cast<IObjectArray**>(
+                          getter_AddRefs(objArray)))))) {
+    *aMaxItems = mMaxItems;
+
+    jumpListMgr->AbortList();
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP JumpListBuilder::InitListBuild(nsIMutableArray* removedItems,
+                                             bool* _retval) {
+  NS_ENSURE_ARG_POINTER(removedItems);
+
+  *_retval = false;
+
+  ICustomDestinationList* jumpListMgr = JumpListMgr52();
+  if (!jumpListMgr) return NS_ERROR_NOT_AVAILABLE;
+
+  if (sBuildingList) AbortListBuild();
+
+  // 52 returned the items the user removed as nsIJumpListShortcut and
+  // nsIJumpListLink objects; without those interfaces removedItems stays
+  // empty.
+  RefPtr<IObjectArray> objArray;
+  if (SUCCEEDED(jumpListMgr->BeginList(
+          &mMaxItems, IID_PPV_ARGS(static_cast<IObjectArray**>(
+                          getter_AddRefs(objArray)))))) {
+    sBuildingList = true;
+    *_retval = true;
+  }
+
+  return NS_OK;
+}
+
+// 52 converted nsIJumpListItem objects (shortcuts, links, separators) into
+// shell links and items. Those interfaces are not available, so only lists
+// without items can be built.
+nsresult JumpListBuilder::ItemsToObjectArray52(
+    nsIArray* aItems, RefPtr<IObjectArray>& aObjArray) {
+  uint32_t length = 0;
+  aItems->GetLength(&length);
+  if (length) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+
+  RefPtr<IObjectCollection> collection;
+  HRESULT hr = CoCreateInstance(CLSID_EnumerableObjectCollection, nullptr,
+                                CLSCTX_INPROC_SERVER, IID_IObjectCollection,
+                                getter_AddRefs(collection));
+  if (FAILED(hr)) return NS_ERROR_UNEXPECTED;
+
+  hr = collection->QueryInterface(IID_IObjectArray, getter_AddRefs(aObjArray));
+  if (FAILED(hr)) return NS_ERROR_UNEXPECTED;
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP JumpListBuilder::AddListToBuild(int16_t aCatType,
+                                              nsIArray* items,
+                                              const nsAString& catName,
+                                              bool* _retval) {
+  nsresult rv;
+
+  *_retval = false;
+
+  ICustomDestinationList* jumpListMgr = JumpListMgr52();
+  if (!jumpListMgr) return NS_ERROR_NOT_AVAILABLE;
+
+  switch (aCatType) {
+    case nsIJumpListBuilder::JUMPLIST_CATEGORY_TASKS: {
+      NS_ENSURE_ARG_POINTER(items);
+
+      RefPtr<IObjectArray> pArray;
+      rv = ItemsToObjectArray52(items, pArray);
+      if (NS_FAILED(rv)) return rv;
+
+      // Add the tasks
+      if (SUCCEEDED(jumpListMgr->AddUserTasks(pArray))) *_retval = true;
+      return NS_OK;
+    }
+    case nsIJumpListBuilder::JUMPLIST_CATEGORY_RECENT: {
+      if (SUCCEEDED(jumpListMgr->AppendKnownCategory(KDC_RECENT)))
+        *_retval = true;
+      return NS_OK;
+    }
+    case nsIJumpListBuilder::JUMPLIST_CATEGORY_FREQUENT: {
+      if (SUCCEEDED(jumpListMgr->AppendKnownCategory(KDC_FREQUENT)))
+        *_retval = true;
+      return NS_OK;
+    }
+    case nsIJumpListBuilder::JUMPLIST_CATEGORY_CUSTOMLIST: {
+      NS_ENSURE_ARG_POINTER(items);
+
+      if (catName.IsEmpty()) return NS_ERROR_INVALID_ARG;
+
+      RefPtr<IObjectArray> pArray;
+      rv = ItemsToObjectArray52(items, pArray);
+      if (NS_FAILED(rv)) return rv;
+
+      nsString title(catName);
+      if (SUCCEEDED(jumpListMgr->AppendCategory(title.get(), pArray)))
+        *_retval = true;
+
+      // Get rid of the old icons
+      nsCOMPtr<nsIRunnable> event =
+          new mozilla::widget::AsyncDeleteAllFaviconsFromDisk(true);
+      mIOThread->Dispatch(event, NS_DISPATCH_NORMAL);
+
+      return NS_OK;
+    }
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP JumpListBuilder::AbortListBuild() {
+  ICustomDestinationList* jumpListMgr = JumpListMgr52();
+  if (!jumpListMgr) return NS_ERROR_NOT_AVAILABLE;
+
+  jumpListMgr->AbortList();
+  sBuildingList = false;
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP JumpListBuilder::CommitListBuild(bool* _retval) {
+  *_retval = false;
+
+  ICustomDestinationList* jumpListMgr = JumpListMgr52();
+  if (!jumpListMgr) return NS_ERROR_NOT_AVAILABLE;
+
+  HRESULT hr = jumpListMgr->CommitList();
+  sBuildingList = false;
+
+  if (SUCCEEDED(hr)) {
+    *_retval = true;
+    mHasCommit = true;
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP JumpListBuilder::DeleteActiveList(bool* _retval) {
+  *_retval = false;
+
+  ICustomDestinationList* jumpListMgr = JumpListMgr52();
+  if (!jumpListMgr) return NS_ERROR_NOT_AVAILABLE;
+
+  if (sBuildingList) AbortListBuild();
+
+  nsAutoString uid;
+  if (!WinTaskbar::GetAppUserModelID(uid)) return NS_OK;
+
+  if (SUCCEEDED(jumpListMgr->DeleteList(uid.get()))) *_retval = true;
+
+  return NS_OK;
 }
 
 void JumpListBuilder::DoSetupTestingBackend(

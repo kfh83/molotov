@@ -2092,7 +2092,7 @@ function RecvStartPrint(isPrintSelection, printRange) {
   file.append(fileName);
 
   let PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-    Ci.nsIPrintSettingsService
+    Ci.nsIPrintSettingsService153
   );
   let ps = PSSVC.createNewPrintSettings();
   ps.printSilent = true;
@@ -2102,8 +2102,8 @@ function RecvStartPrint(isPrintSelection, printRange) {
   ps.unwriteableMarginRight = 0;
   ps.unwriteableMarginLeft = 0;
   ps.unwriteableMarginBottom = 0;
-  ps.outputDestination = Ci.nsIPrintSettings.kOutputDestinationFile;
-  ps.toFileName = file.path;
+  ps.outputDestination = Ci.nsIPrintSettings153.kOutputDestinationFile;
+  ps.toFileName153 = file.path;
   ps.outputFormat = Ci.nsIPrintSettings.kOutputFormatPDF;
   ps.printSelectionOnly = isPrintSelection;
   if (printRange && !isPrintSelection) {

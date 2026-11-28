@@ -22,6 +22,8 @@
 #include "mozilla/dom/CanonicalBrowsingContext.h"
 #include "mozilla/dom/WindowGlobalParent.h"
 #include "mozilla/BasePrincipal.h"
+#include "mozilla/Maybe.h"
+#include "mozilla/SpinEventLoopUntil.h"
 #include "mozilla/Components.h"
 #include "mozilla/StaticPrefs_security.h"
 #include "mozilla/StaticPrefs_widget.h"
@@ -77,7 +79,7 @@ class nsBaseFilePickerEnumerator : public nsSimpleEnumerator {
  public:
   nsBaseFilePickerEnumerator(nsIGlobalObject* aGlobal,
                              nsISimpleEnumerator* iterator,
-                             nsIFilePicker::Mode aMode)
+                             nsIFilePicker153::Mode aMode)
       : mIterator(iterator), mGlobal(aGlobal), mMode(aMode) {}
 
   const nsID& DefaultInterface() override { return NS_GET_IID(nsIFile); }
@@ -102,7 +104,7 @@ class nsBaseFilePickerEnumerator : public nsSimpleEnumerator {
     }
 
     return LocalFileToDirectoryOrBlob(
-        mGlobal, mMode == nsIFilePicker::modeGetFolder, localFile, aResult);
+        mGlobal, mMode == nsIFilePicker153::modeGetFolder, localFile, aResult);
   }
 
   NS_IMETHOD
@@ -113,16 +115,105 @@ class nsBaseFilePickerEnumerator : public nsSimpleEnumerator {
  private:
   nsCOMPtr<nsISimpleEnumerator> mIterator;
   nsCOMPtr<nsIGlobalObject> mGlobal;
-  nsIFilePicker::Mode mMode;
+  nsIFilePicker153::Mode mMode;
 };
+
+namespace {
+
+// Collects the result of the 153 Open() for the modal 52 Show().
+class FilePickerShowCallback final : public nsIFilePickerShownCallback153 {
+ public:
+  NS_DECL_ISUPPORTS
+
+  NS_IMETHOD Done(nsIFilePicker153::ResultCode aResult) override {
+    mResult = mozilla::Some(aResult);
+    return NS_OK;
+  }
+
+  mozilla::Maybe<nsIFilePicker153::ResultCode> mResult;
+
+ private:
+  ~FilePickerShowCallback() = default;
+};
+
+NS_IMPL_ISUPPORTS(FilePickerShowCallback, nsIFilePickerShownCallback153)
+
+// Passes the 153 result to a 52 callback, which may be null.
+class FilePickerShownCallback52 final : public nsIFilePickerShownCallback153 {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit FilePickerShownCallback52(nsIFilePickerShownCallback* aCallback)
+      : mCallback(aCallback) {}
+
+  NS_IMETHOD Done(nsIFilePicker153::ResultCode aResult) override {
+    if (!mCallback) {
+      return NS_OK;
+    }
+    return mCallback->Done(static_cast<int16_t>(aResult));
+  }
+
+ private:
+  ~FilePickerShownCallback52() = default;
+
+  nsCOMPtr<nsIFilePickerShownCallback> mCallback;
+};
+
+NS_IMPL_ISUPPORTS(FilePickerShownCallback52, nsIFilePickerShownCallback153)
+
+}  // anonymous namespace
 
 nsBaseFilePicker::nsBaseFilePicker() = default;
 
 nsBaseFilePicker::~nsBaseFilePicker() = default;
 
+NS_IMETHODIMP nsBaseFilePicker::Init(mozIDOMWindowProxy* aParent,
+                                     const nsAString& aTitle, int16_t aMode) {
+  NS_ENSURE_ARG_POINTER(aParent);
+  if (aMode < modeOpen || aMode > modeOpenMultiple) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  RefPtr<BrowsingContext> browsingContext =
+      nsPIDOMWindowOuter::From(aParent)->GetBrowsingContext();
+  NS_ENSURE_TRUE(browsingContext, NS_ERROR_FAILURE);
+
+  return static_cast<nsIFilePicker153*>(this)->Init(
+      browsingContext, aTitle, static_cast<nsIFilePicker153::Mode>(aMode),
+      nullptr);
+}
+
+NS_IMETHODIMP nsBaseFilePicker::Show(int16_t* aReturn) {
+  NS_ENSURE_ARG_POINTER(aReturn);
+
+  RefPtr<FilePickerShowCallback> callback = new FilePickerShowCallback();
+  nsresult rv = static_cast<nsIFilePicker153*>(this)->Open(callback);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  if (!mozilla::SpinEventLoopUntil("nsBaseFilePicker::Show"_ns, [&]() {
+        return callback->mResult.isSome();
+      })) {
+    return NS_ERROR_FAILURE;
+  }
+
+  *aReturn = static_cast<int16_t>(*callback->mResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsBaseFilePicker::Open(nsIFilePickerShownCallback* aCallback) {
+  RefPtr<FilePickerShownCallback52> callback =
+      new FilePickerShownCallback52(aCallback);
+  return static_cast<nsIFilePicker153*>(this)->Open(callback);
+}
+
+NS_IMETHODIMP nsBaseFilePicker::GetMode(int16_t* aMode) {
+  *aMode = static_cast<int16_t>(mMode);
+  return NS_OK;
+}
+
 NS_IMETHODIMP nsBaseFilePicker::Init(BrowsingContext* aBrowsingContext,
                                      const nsAString& aTitle,
-                                     nsIFilePicker::Mode aMode,
+                                     nsIFilePicker153::Mode aMode,
                                      nsISupports* aGlobal) {
   MOZ_ASSERT(XRE_IsParentProcess());
   NS_ENSURE_ARG_POINTER(aBrowsingContext);
@@ -140,7 +231,7 @@ NS_IMETHODIMP nsBaseFilePicker::Init(BrowsingContext* aBrowsingContext,
 }
 
 NS_IMETHODIMP
-nsBaseFilePicker::IsModeSupported(nsIFilePicker::Mode aMode, JSContext* aCx,
+nsBaseFilePicker::IsModeSupported(nsIFilePicker153::Mode aMode, JSContext* aCx,
                                   Promise** aPromise) {
   MOZ_ASSERT(aCx);
   MOZ_ASSERT(aPromise);
@@ -247,13 +338,13 @@ NS_IMETHODIMP nsBaseFilePicker::AppendRawFilter(const nsAString& aFilter) {
 }
 
 NS_IMETHODIMP nsBaseFilePicker::GetCapture(
-    nsIFilePicker::CaptureTarget* aCapture) {
-  *aCapture = nsIFilePicker::CaptureTarget::captureNone;
+    nsIFilePicker153::CaptureTarget* aCapture) {
+  *aCapture = nsIFilePicker153::CaptureTarget::captureNone;
   return NS_OK;
 }
 
 NS_IMETHODIMP nsBaseFilePicker::SetCapture(
-    nsIFilePicker::CaptureTarget aCapture) {
+    nsIFilePicker153::CaptureTarget aCapture) {
   return NS_OK;
 }
 
@@ -352,7 +443,7 @@ NS_IMETHODIMP nsBaseFilePicker::SetDisplaySpecialDirectory(
 }
 
 bool nsBaseFilePicker::MaybeBlockFilePicker(
-    nsIFilePickerShownCallback* aCallback) {
+    nsIFilePickerShownCallback153* aCallback) {
   MOZ_ASSERT(mBrowsingContext);
   MOZ_ASSERT(XRE_IsParentProcess());
 
@@ -360,9 +451,10 @@ bool nsBaseFilePicker::MaybeBlockFilePicker(
     if (aCallback) {
       // File pickers are disabled, so we answer the callback with returnCancel.
       NS_DispatchToCurrentThread(
-          mozilla::NewRunnableMethod<nsIFilePicker::ResultCode>(
+          mozilla::NewRunnableMethod<nsIFilePicker153::ResultCode>(
               "nsBaseFilePicker::CallbackWithCancelResult", aCallback,
-              &nsIFilePickerShownCallback::Done, nsIFilePicker::returnCancel));
+              &nsIFilePickerShownCallback153::Done,
+              nsIFilePicker153::returnCancel));
     }
 
     RefPtr<Element> topFrameElement = mBrowsingContext->GetTopFrameElement();
@@ -384,9 +476,10 @@ bool nsBaseFilePicker::MaybeBlockFilePicker(
     // File pickers are not allowed to open, so we respond to the callback with
     // returnCancel.
     NS_DispatchToCurrentThread(
-        mozilla::NewRunnableMethod<nsIFilePicker::ResultCode>(
+        mozilla::NewRunnableMethod<nsIFilePicker153::ResultCode>(
             "nsBaseFilePicker::CallbackWithCancelResult", aCallback,
-            &nsIFilePickerShownCallback::Done, nsIFilePicker::returnCancel));
+            &nsIFilePickerShownCallback153::Done,
+            nsIFilePicker153::returnCancel));
   }
 
   return true;
@@ -491,7 +584,7 @@ nsBaseFilePicker::SetAddToRecentDocs(bool aFlag) {
 }
 
 NS_IMETHODIMP
-nsBaseFilePicker::GetMode(nsIFilePicker::Mode* aMode) {
+nsBaseFilePicker::GetMode(nsIFilePicker153::Mode* aMode) {
   *aMode = mMode;
   return NS_OK;
 }
@@ -541,7 +634,7 @@ nsBaseFilePicker::GetDomFileOrDirectory(nsISupports** aValue) {
   }
 
   return LocalFileToDirectoryOrBlob(
-      innerParent, mMode == nsIFilePicker::modeGetFolder, localFile, aValue);
+      innerParent, mMode == nsIFilePicker153::modeGetFolder, localFile, aValue);
 }
 
 NS_IMETHODIMP

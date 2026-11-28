@@ -505,7 +505,7 @@ void PointerLockManager::SetLockedRemoteTarget(BrowserParent* aBrowserParent,
     return;
   }
 
-  if (nsCOMPtr<nsIDragService> dragService =
+  if (nsCOMPtr<nsIDragService153> dragService =
           do_GetService("@mozilla.org/widget/dragservice;1")) {
     dragService->Suppress();
   }
@@ -525,7 +525,7 @@ void PointerLockManager::ReleaseLockedRemoteTarget(
                         sLockedRemoteTarget);
     sLockedRemoteTarget = nullptr;
 
-    if (nsCOMPtr<nsIDragService> dragService =
+    if (nsCOMPtr<nsIDragService153> dragService =
             do_GetService("@mozilla.org/widget/dragservice;1")) {
       dragService->Unsuppress();
     }

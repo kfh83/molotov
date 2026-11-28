@@ -12,7 +12,7 @@
 #include <ole2.h>
 #include <windows.h>
 
-class nsITransferable;
+class nsITransferable153;
 class nsIWidget;
 class nsIFile;
 struct IDataObject;
@@ -34,10 +34,10 @@ class nsClipboard final : public nsBaseClipboard, public nsIObserver {
 
   // Internal Native Routines
   enum class MightNeedToFlush : bool { No, Yes };
-  static nsresult CreateNativeDataObject(nsITransferable* aTransferable,
+  static nsresult CreateNativeDataObject(nsITransferable153* aTransferable,
                                          IDataObject** aDataObj, nsIURI* aUri,
                                          MightNeedToFlush* = nullptr);
-  static nsresult SetupNativeDataObject(nsITransferable* aTransferable,
+  static nsresult SetupNativeDataObject(nsITransferable153* aTransferable,
                                         IDataObject* aDataObj,
                                         MightNeedToFlush* = nullptr);
   static mozilla::Result<nsCOMPtr<nsISupports>, nsresult> GetDataFromDataObject(
@@ -45,7 +45,7 @@ class nsClipboard final : public nsBaseClipboard, public nsIObserver {
       const nsCString& aFlavor, uint64_t aThreshold = 0);
   static nsresult GetDataFromDataObject(IDataObject* aDataObject, UINT anIndex,
                                         nsIWidget* aWindow,
-                                        nsITransferable* aTransferable,
+                                        nsITransferable153* aTransferable,
                                         uint64_t aThreshold = 0);
   static nsresult GetNativeDataOffClipboard(nsIWidget* aWindow, UINT aIndex,
                                             UINT aFormat, void** aData,
@@ -84,7 +84,7 @@ class nsClipboard final : public nsBaseClipboard, public nsIObserver {
                                LPFORMATETC pFE, LPSTGMEDIUM pSTM, DWORD aTymed);
 
   // Implement the native clipboard behavior.
-  NS_IMETHOD SetNativeClipboardData(nsITransferable* aTransferable,
+  NS_IMETHOD SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) override;
   mozilla::Result<nsCOMPtr<nsISupports>, nsresult> GetNativeClipboardData(
       const nsACString& aFlavor, ClipboardType aWhichClipboard,

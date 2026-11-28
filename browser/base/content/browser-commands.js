@@ -335,7 +335,7 @@ var BrowserCommands = {
         }
       };
 
-      fp.init(
+      fp.init153(
         window.browsingContext,
         gNavigatorBundle.getString("openFile"),
         nsIFilePicker.modeOpen
@@ -346,7 +346,7 @@ var BrowserCommands = {
           nsIFilePicker.filterImages |
           nsIFilePicker.filterXML |
           nsIFilePicker.filterHTML |
-          nsIFilePicker.filterPDF
+          Ci.nsIFilePicker153.filterPDF
       );
       fp.displayDirectory = gLastOpenDirectory.path;
       fp.open(fpCallback);

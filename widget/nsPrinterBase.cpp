@@ -42,7 +42,7 @@ class nsPrinterInfo : public nsIPrinterInfo {
     }
 
     // Update the printer's default settings with the global settings.
-    nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+    nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
         do_GetService("@mozilla.org/gfx/printsettings-service;1");
     if (printSettingsSvc) {
       // Passing false as the second parameter means we don't get the printer

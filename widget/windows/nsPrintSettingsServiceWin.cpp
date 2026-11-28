@@ -23,7 +23,7 @@ nsPrintSettingsServiceWin::SerializeToPrintData(nsIPrintSettings* aSettings,
   nsresult rv = nsPrintSettingsService::SerializeToPrintData(aSettings, data);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIPrintSettingsWin> psWin = do_QueryInterface(aSettings);
+  nsCOMPtr<nsIPrintSettingsWin153> psWin = do_QueryInterface(aSettings);
   if (!psWin) {
     return NS_ERROR_FAILURE;
   }
@@ -78,7 +78,7 @@ nsPrintSettingsServiceWin::DeserializeToPrintSettings(
       nsPrintSettingsService::DeserializeToPrintSettings(data, settings);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIPrintSettingsWin> psWin = do_QueryInterface(settings);
+  nsCOMPtr<nsIPrintSettingsWin153> psWin = do_QueryInterface(settings);
   if (!settings) {
     return NS_ERROR_FAILURE;
   }

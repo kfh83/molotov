@@ -101,11 +101,12 @@ class AutoWidgetPickerState {
 
 nsFilePicker::nsFilePicker() = default;
 
-NS_IMPL_ISUPPORTS(nsFilePicker, nsIFilePicker)
+NS_IMPL_CLASSINFO(nsFilePicker, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsFilePicker, nsIFilePicker, nsIFilePicker153)
 
 NS_IMETHODIMP nsFilePicker::Init(
     mozilla::dom::BrowsingContext* aBrowsingContext, const nsAString& aTitle,
-    nsIFilePicker::Mode aMode, nsISupports* aGlobal) {
+    nsIFilePicker153::Mode aMode, nsISupports* aGlobal) {
   // Don't attempt to open a real file-picker in headless mode.
   if (gfxPlatform::IsHeadless()) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -751,7 +752,7 @@ nsFilePicker::CheckContentAnalysisService() {
 ///////////////////////////////////////////////////////////////////////////////
 // nsIFilePicker impl.
 
-nsresult nsFilePicker::Open(nsIFilePickerShownCallback* aCallback) {
+nsresult nsFilePicker::Open(nsIFilePickerShownCallback153* aCallback) {
   NS_ENSURE_ARG_POINTER(aCallback);
 
   if (MaybeBlockFilePicker(aCallback)) {
@@ -791,7 +792,7 @@ nsresult nsFilePicker::Open(nsIFilePickerShownCallback* aCallback) {
 
         self->RememberLastUsedDirectory();
 
-        nsIFilePicker::ResultCode retValue = ResultCode::returnOK;
+        nsIFilePicker153::ResultCode retValue = ResultCode::returnOK;
 
         if (self->mMode == modeSave) {
           // Windows does not return resultReplace; we must check whether the

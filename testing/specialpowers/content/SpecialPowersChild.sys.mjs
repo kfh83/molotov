@@ -1728,7 +1728,7 @@ export class SpecialPowersChild extends JSWindowActorChild {
     );
     var data = {};
     try {
-      xferable.getTransferData(flavor, data);
+      xferable.getTransferData153(flavor, data);
     } catch (e) {}
     data = data.value || null;
     if (data == null) {

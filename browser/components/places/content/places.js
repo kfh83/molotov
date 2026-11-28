@@ -575,7 +575,7 @@ var PlacesOrganizer = {
       }
     };
 
-    fp.init(
+    fp.init153(
       window.browsingContext,
       PlacesUIUtils.promptLocalization.formatValueSync(
         "places-bookmarks-import"
@@ -600,7 +600,7 @@ var PlacesOrganizer = {
       }
     };
 
-    fp.init(
+    fp.init153(
       window.browsingContext,
       PlacesUIUtils.promptLocalization.formatValueSync(
         "places-bookmarks-export"
@@ -711,7 +711,7 @@ var PlacesOrganizer = {
         "places-bookmarks-restore-title",
         "places-bookmarks-restore-filter-name",
       ]);
-    fp.init(window.browsingContext, title, Ci.nsIFilePicker.modeOpen);
+    fp.init153(window.browsingContext, title, Ci.nsIFilePicker.modeOpen);
     fp.appendFilter(filterName, RESTORE_FILEPICKER_FILTER_EXT);
     fp.appendFilters(Ci.nsIFilePicker.filterAll);
     fp.displayDirectory = backupsDir;
@@ -784,7 +784,7 @@ var PlacesOrganizer = {
         "places-bookmarks-backup-title",
         "places-bookmarks-restore-filter-name",
       ]);
-    fp.init(window.browsingContext, title, Ci.nsIFilePicker.modeSave);
+    fp.init153(window.browsingContext, title, Ci.nsIFilePicker.modeSave);
     fp.appendFilter(filterName, RESTORE_FILEPICKER_FILTER_EXT);
     fp.defaultString = PlacesBackups.getFilenameForDate();
     fp.defaultExtension = "json";

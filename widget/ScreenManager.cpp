@@ -9,15 +9,27 @@
 #include "mozilla/dom/DOMTypes.h"
 #include "mozilla/Logging.h"
 #include "mozilla/StaticPtr.h"
+#include "nsIClassInfoImpl.h"
 #ifdef MOZ_WAYLAND
 #  include "mozilla/WidgetUtilsGtk.h"
 #endif /* MOZ_WAYLAND */
+#ifdef XP_WIN
+#  include "WinUtils.h"
+#endif
 
 static mozilla::LazyLogModule sScreenLog("WidgetScreen");
 
 namespace mozilla::widget {
 
-NS_IMPL_ISUPPORTS(ScreenManager, nsIScreenManager)
+// Script sees both declarations of nsIScreenManager.
+#define NS_SCREENMANAGER_CLASSINFO_CID             \
+  {0xf047dd74,                                     \
+   0x4428,                                         \
+   0x4d19,                                         \
+   {0xbe, 0x33, 0x15, 0x6f, 0xca, 0x39, 0x00, 0x58}}
+NS_IMPL_CLASSINFO(ScreenManager, nullptr, nsIClassInfo::SINGLETON,
+                  NS_SCREENMANAGER_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(ScreenManager, nsIScreenManager, nsIScreenManager153)
 
 ScreenManager::ScreenManager() = default;
 
@@ -64,6 +76,15 @@ void ScreenManager::Refresh(nsTArray<mozilla::dom::ScreenDetails>&& aScreens) {
 }
 
 void ScreenManager::RefreshInternal(nsTArray<RefPtr<Screen>>&& aScreens) {
+  // A screen keeps its 52 nsIScreen id across refreshes.
+  for (auto& screen : aScreens) {
+    for (auto& old : mScreenList) {
+      if (old->GetRect() == screen->GetRect()) {
+        screen->SetId(old->Id());
+        break;
+      }
+    }
+  }
   mScreenList = std::move(aScreens);
 
   CopyScreensToAllRemotesIfIsParent();
@@ -117,6 +138,15 @@ ScreenManager::ScreenForRect(int32_t aX, int32_t aY, int32_t aWidth,
                              int32_t aHeight, nsIScreen** aOutScreen) {
   DesktopIntRect rect(aX, aY, aWidth, aHeight);
   nsCOMPtr<nsIScreen> screen = ScreenForRect(rect);
+  screen.forget(aOutScreen);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ScreenManager::ScreenForRect(int32_t aX, int32_t aY, int32_t aWidth,
+                             int32_t aHeight, nsIScreen153** aOutScreen) {
+  nsCOMPtr<nsIScreen153> screen =
+      ScreenForRect(DesktopIntRect(aX, aY, aWidth, aHeight));
   screen.forget(aOutScreen);
   return NS_OK;
 }
@@ -233,6 +263,69 @@ ScreenManager::GetPrimaryScreen(nsIScreen** aPrimaryScreen) {
   nsCOMPtr<nsIScreen> screen = GetPrimaryScreen();
   screen.forget(aPrimaryScreen);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+ScreenManager::GetPrimaryScreen(nsIScreen153** aPrimaryScreen) {
+  nsCOMPtr<nsIScreen153> screen = GetPrimaryScreen();
+  screen.forget(aPrimaryScreen);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ScreenManager::ScreenForId(uint32_t aId, nsIScreen** aOutScreen) {
+  *aOutScreen = nullptr;
+  for (auto& screen : mScreenList) {
+    if (screen->Id() == aId) {
+      nsCOMPtr<nsIScreen> ret = screen.get();
+      ret.forget(aOutScreen);
+      return NS_OK;
+    }
+  }
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+ScreenManager::GetNumberOfScreens(uint32_t* aNumberOfScreens) {
+  *aNumberOfScreens = mScreenList.Length();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ScreenManager::GetSystemDefaultScale(float* aDefaultScale) {
+#ifdef XP_WIN
+  HMONITOR primary = WinUtils::GetPrimaryMonitor();
+  *aDefaultScale = float(WinUtils::LogToPhysFactor(primary));
+#else
+  *aDefaultScale = 1.0f;
+#endif
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ScreenManager::ScreenForNativeWidget(void* aWidget, nsIScreen** aOutScreen) {
+#ifdef XP_WIN
+  HMONITOR mon =
+      ::MonitorFromWindow(static_cast<HWND>(aWidget), MONITOR_DEFAULTTOPRIMARY);
+  MONITORINFO info = {sizeof(MONITORINFO)};
+  if (mon && ::GetMonitorInfoW(mon, &info)) {
+    LayoutDeviceIntRect rect(info.rcMonitor.left, info.rcMonitor.top,
+                             info.rcMonitor.right - info.rcMonitor.left,
+                             info.rcMonitor.bottom - info.rcMonitor.top);
+    for (auto& screen : mScreenList) {
+      if (screen->GetRect() == rect) {
+        nsCOMPtr<nsIScreen> ret = screen.get();
+        ret.forget(aOutScreen);
+        return NS_OK;
+      }
+    }
+  }
+  nsCOMPtr<nsIScreen> screen = GetPrimaryScreen();
+  screen.forget(aOutScreen);
+  return NS_OK;
+#else
+  return NS_ERROR_NOT_IMPLEMENTED;
+#endif
 }
 
 NS_IMETHODIMP

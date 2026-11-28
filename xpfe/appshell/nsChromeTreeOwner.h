@@ -23,6 +23,7 @@ class AppWindow;
 
 class nsChromeTreeOwner : public nsIDocShellTreeOwner153,
                           public nsIBaseWindow,
+                          public nsIBaseWindow153,
                           public nsIInterfaceRequestor,
                           public nsIWebProgressListener153,
                           public nsSupportsWeakReference {
@@ -32,7 +33,8 @@ class nsChromeTreeOwner : public nsIDocShellTreeOwner153,
   NS_DECL_ISUPPORTS
 
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSIBASEWINDOW
+  NS_DECL_NSIBASEWINDOW153
+  NS_DECL_NSIBASEWINDOW_52_ADAPTER
   NS_DECL_NSIDOCSHELLTREEOWNER153
   NS_DECL_NSIWEBPROGRESSLISTENER
   NS_DECL_NSIWEBPROGRESSLISTENER153

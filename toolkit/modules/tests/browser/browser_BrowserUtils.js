@@ -92,7 +92,7 @@ add_task(async function test_copyLinks_html() {
   xferable.addDataFlavor("text/html");
   Services.clipboard.getData(xferable, Ci.nsIClipboard.kGlobalClipboard);
   let data = {};
-  xferable.getTransferData("text/html", data);
+  xferable.getTransferData153("text/html", data);
   let html = data.value.QueryInterface(Ci.nsISupportsString).data;
 
   Assert.stringContains(

@@ -2058,7 +2058,7 @@ bool nsXULPopupManager::MayShowPopup(nsMenuPopupFrame* aPopup) {
 
   nsCOMPtr<nsIDocShell153> docShell = aPopup->PresContext()->GetDocShell();
 
-  nsCOMPtr<nsIBaseWindow> baseWin = do_QueryInterface(docShell);
+  nsCOMPtr<nsIBaseWindow153> baseWin = do_QueryInterface(docShell);
   if (!baseWin) {
     return false;
   }

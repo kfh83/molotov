@@ -1799,7 +1799,7 @@ function copyRawDataToClipboard(button) {
       ].createInstance(Ci.nsITransferable);
       transferable.init(getLoadContext());
       transferable.addDataFlavor("text/plain");
-      transferable.setTransferData("text/plain", str);
+      transferable.setTransferData153("text/plain", str);
       Services.clipboard.setData(
         transferable,
         null,
@@ -1840,12 +1840,12 @@ async function copyContentsToClipboard() {
   // Add the HTML flavor.
   transferable.addDataFlavor("text/html");
   ssHtml.data = dataHtml;
-  transferable.setTransferData("text/html", ssHtml);
+  transferable.setTransferData153("text/html", ssHtml);
 
   // Add the plain text flavor.
   transferable.addDataFlavor("text/plain");
   ssText.data = dataText;
-  transferable.setTransferData("text/plain", ssText);
+  transferable.setTransferData153("text/plain", ssText);
 
   // Store the data into the clipboard.
   Services.clipboard.setData(

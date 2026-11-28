@@ -741,7 +741,7 @@ function promiseTargetFile(
 
     let fp = makeFilePicker();
     let titleKey = aFpP.fpTitleKey || "SaveLinkTitle";
-    fp.init(
+    fp.init153(
       window.browsingContext,
       ContentAreaUtils.stringBundle.GetStringFromName(titleKey),
       Ci.nsIFilePicker.modeSave

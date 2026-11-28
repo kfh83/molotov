@@ -22,7 +22,7 @@ class nsDOMCSSDeclaration;
 class nsGlobalWindowInner;
 class nsGlobalWindowOuter;
 class nsIArray;
-class nsIBaseWindow;
+class nsIBaseWindow153;
 class nsIChannel;
 class nsIContent;
 class nsIContentSecurityPolicy;
@@ -1107,7 +1107,7 @@ class nsPIDOMWindowOuter : public mozIDOMWindowProxy {
   mozilla::dom::DocGroup* GetDocGroup() const;
 
   already_AddRefed<nsIDocShellTreeOwner153> GetTreeOwner();
-  already_AddRefed<nsIBaseWindow> GetTreeOwnerWindow();
+  already_AddRefed<nsIBaseWindow153> GetTreeOwnerWindow();
   already_AddRefed<nsIWebBrowserChrome> GetWebBrowserChrome();
 
   virtual void UpdateParentTarget() = 0;

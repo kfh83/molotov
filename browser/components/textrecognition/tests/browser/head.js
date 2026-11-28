@@ -27,7 +27,7 @@ function getTextFromClipboard() {
   );
 
   const results = {};
-  transferable.getTransferData("text/plain", results);
+  transferable.getTransferData153("text/plain", results);
   return results.value.QueryInterface(Ci.nsISupportsString)?.data ?? "";
 }
 

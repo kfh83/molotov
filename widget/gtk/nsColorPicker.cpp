@@ -23,7 +23,8 @@
 
 using mozilla::dom::HTMLInputElement;
 
-NS_IMPL_ISUPPORTS(nsColorPicker, nsIColorPicker)
+NS_IMPL_CLASSINFO(nsColorPicker, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsColorPicker, nsIColorPicker, nsIColorPicker153)
 
 #if defined(ACTIVATE_GTK3_COLOR_PICKER)
 int nsColorPicker::convertGdkRgbaComponent(gdouble color_component) {

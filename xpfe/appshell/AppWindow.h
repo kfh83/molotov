@@ -67,6 +67,7 @@ class nsContentShellInfo;
 namespace mozilla {
 
 class AppWindow final : public nsIBaseWindow,
+                        public nsIBaseWindow153,
                         public nsIInterfaceRequestor,
                         public nsIAppWindow,
                         public nsSupportsWeakReference,
@@ -118,7 +119,8 @@ class AppWindow final : public nsIBaseWindow,
 
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIAPPWINDOW
-  NS_DECL_NSIBASEWINDOW
+  NS_DECL_NSIBASEWINDOW153
+  NS_DECL_NSIBASEWINDOW_52_ADAPTER
 
   NS_INLINE_DECL_STATIC_IID(NS_APPWINDOW_IMPL_CID)
 
@@ -127,8 +129,8 @@ class AppWindow final : public nsIBaseWindow,
   void IgnoreXULSizeMode(bool aEnable) { mIgnoreXULSizeMode = aEnable; }
   void WasRegistered() { mRegistered = true; }
 
-  using nsIBaseWindow::GetPositionAndSize;
-  using nsIBaseWindow::GetSize;
+  using nsIBaseWindow153::GetPositionAndSize;
+  using nsIBaseWindow153::GetSize;
 
   // AppWindow methods...
   nsresult Initialize(nsIAppWindow* aParent, nsIAppWindow* aOpener,

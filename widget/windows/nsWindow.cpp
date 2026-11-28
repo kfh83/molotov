@@ -2357,12 +2357,12 @@ void nsWindow::ConstrainPosition(DesktopIntPoint& aPoint) {
   for any reason, use device caps for the default screen. */
   DesktopIntRect screenRect;
 
-  nsCOMPtr<nsIScreenManager> screenmgr =
+  nsCOMPtr<nsIScreenManager153> screenmgr =
       do_GetService(sScreenManagerContractID);
   if (!screenmgr) {
     return;
   }
-  nsCOMPtr<nsIScreen> screen;
+  nsCOMPtr<nsIScreen153> screen;
 
   screenmgr->ScreenForRect(aPoint.x, aPoint.y, logWidth, logHeight,
                            getter_AddRefs(screen));
@@ -3269,7 +3269,7 @@ NS_IMPL_ISUPPORTS0(FullscreenTransitionData)
 /* virtual */
 bool nsWindow::PrepareForFullscreenTransition(nsISupports** aData) {
   FullscreenTransitionInitData initData;
-  nsCOMPtr<nsIScreen> screen = GetWidgetScreen();
+  nsCOMPtr<nsIScreen153> screen = GetWidgetScreen();
   const DesktopIntRect rect = screen->GetRectDisplayPix();
   initData.mBounds =
       LayoutDeviceIntRect::Round(rect * GetDesktopToDeviceScale());
@@ -5768,10 +5768,10 @@ bool nsWindow::ProcessMessageInternal(UINT msg, WPARAM& wParam, LPARAM& lParam,
       break;
 
     case WM_DESTROYCLIPBOARD: {
-      nsIClipboard* clipboard;
+      nsIClipboard153* clipboard;
       nsresult rv = CallGetService(kCClipboardCID, &clipboard);
       if (NS_SUCCEEDED(rv)) {
-        clipboard->EmptyClipboard(nsIClipboard::kGlobalClipboard);
+        clipboard->EmptyClipboard(nsIClipboard153::kGlobalClipboard);
         NS_RELEASE(clipboard);
       }
     } break;
@@ -6542,13 +6542,13 @@ void nsWindow::OnWindowPosChanging(WINDOWPOS* info) {
   // smaller than the full screen, see bug 1482920.
   if (mFrameState->GetSizeMode() == nsSizeMode_Fullscreen &&
       !(info->flags & SWP_NOMOVE) && !(info->flags & SWP_NOSIZE)) {
-    nsCOMPtr<nsIScreenManager> screenmgr =
+    nsCOMPtr<nsIScreenManager153> screenmgr =
         do_GetService(sScreenManagerContractID);
     if (screenmgr) {
       LayoutDeviceIntRect bounds(info->x, info->y, info->cx, info->cy);
       DesktopIntRect deskBounds =
           RoundedToInt(bounds / GetDesktopToDeviceScale());
-      nsCOMPtr<nsIScreen> screen;
+      nsCOMPtr<nsIScreen153> screen;
       screenmgr->ScreenForRect(deskBounds.X(), deskBounds.Y(),
                                deskBounds.Width(), deskBounds.Height(),
                                getter_AddRefs(screen));

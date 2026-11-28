@@ -140,7 +140,7 @@ function chooseProfileFolder() {
   var dirChooser = C["@mozilla.org/filepicker;1"].createInstance(
     I.nsIFilePicker
   );
-  dirChooser.init(
+  dirChooser.init153(
     window.browsingContext,
     gProfileManagerBundle.getString("chooseFolder"),
     I.nsIFilePicker.modeGetFolder

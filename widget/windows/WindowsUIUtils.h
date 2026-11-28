@@ -22,10 +22,12 @@ namespace mozilla {
 enum class ColorScheme : uint8_t;
 }
 
-class WindowsUIUtils final : public nsIWindowsUIUtils {
+class WindowsUIUtils final : public nsIWindowsUIUtils,
+                             public nsIWindowsUIUtils153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIWINDOWSUIUTILS
+  NS_DECL_NSIWINDOWSUIUTILS153
 
   WindowsUIUtils();
 

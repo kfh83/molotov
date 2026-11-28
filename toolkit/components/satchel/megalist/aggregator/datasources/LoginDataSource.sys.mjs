@@ -476,7 +476,7 @@ export class LoginDataSource extends DataSourceBase {
   ) {
     return new Promise(resolve => {
       let fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
-      fp.init(browsingContext, title, Ci.nsIFilePicker.modeOpen);
+      fp.init153(browsingContext, title, Ci.nsIFilePicker.modeOpen);
       for (const appendFilter of appendFilters) {
         fp.appendFilter(appendFilter.title, appendFilter.extensionPattern);
       }
@@ -602,7 +602,7 @@ export class LoginDataSource extends DataSourceBase {
         });
       }
     };
-    fp.init(
+    fp.init153(
       browsingContext,
       this.#exportPasswordsStrings.ExportFilePickerTitle,
       Ci.nsIFilePicker.modeSave

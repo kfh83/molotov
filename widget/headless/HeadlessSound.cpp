@@ -7,7 +7,7 @@
 namespace mozilla {
 namespace widget {
 
-NS_IMPL_ISUPPORTS(HeadlessSound, nsISound)
+NS_IMPL_ISUPPORTS(HeadlessSound, nsISound, nsISound153)
 
 HeadlessSound::HeadlessSound() = default;
 
@@ -19,6 +19,12 @@ HeadlessSound::Init() { return NS_OK; }
 NS_IMETHODIMP HeadlessSound::Beep() { return NS_OK; }
 
 NS_IMETHODIMP HeadlessSound::PlayEventSound(uint32_t aEventId) { return NS_OK; }
+
+NS_IMETHODIMP HeadlessSound::Play(nsIURL* aURL) { return NS_OK; }
+
+NS_IMETHODIMP HeadlessSound::PlaySystemSound(const nsAString& aSoundAlias) {
+  return NS_OK;
+}
 
 }  // namespace widget
 }  // namespace mozilla

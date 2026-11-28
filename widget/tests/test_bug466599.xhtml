@@ -43,7 +43,7 @@ function copyToClipboard(txt)
     Cc['@mozilla.org/supports-string;1'].createInstance(Ci.nsISupportsString);
   var copytext = txt;
   str.data = copytext;
-  trans.setTransferData("text/html",str);
+  trans.setTransferData153("text/html",str);
   if (!clip)
     return false;
   clip.setData(trans,null,clipid.kGlobalClipboard);
@@ -65,7 +65,7 @@ function readFromClipboard()
   trans.addDataFlavor('text/html');
   clip.getData(trans, clipid.kGlobalClipboard, SpecialPowers.wrap(window).browsingContext.currentWindowContext);
   var str = {};
-  trans.getTransferData("text/html",str);
+  trans.getTransferData153("text/html",str);
   if (str)
     str = str.value.QueryInterface(Ci.nsISupportsString);
   return str?.data;

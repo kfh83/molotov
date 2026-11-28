@@ -199,7 +199,7 @@ NS_IMETHODIMP nsPrintSettingsGTK::GetOutputFormat(int16_t* aOutputFormat) {
  */
 
 NS_IMETHODIMP
-nsPrintSettingsGTK::SetPageRanges(const nsTArray<int32_t>& aRanges) {
+nsPrintSettingsGTK::SetPageRanges153(const nsTArray<int32_t>& aRanges) {
   if (aRanges.Length() % 2 != 0) {
     return NS_ERROR_FAILURE;
   }
@@ -589,7 +589,7 @@ nsPrintSettingsGTK::GetEffectivePageSize(double* aWidth, double* aHeight) {
 }
 
 NS_IMETHODIMP
-nsPrintSettingsGTK::GetPageRanges(nsTArray<int32_t>& aPages) {
+nsPrintSettingsGTK::GetPageRanges153(nsTArray<int32_t>& aPages) {
   GtkPrintPages gtkRange = gtk_print_settings_get_print_pages(mPrintSettings);
   if (gtkRange != GTK_PRINT_PAGES_RANGES) {
     aPages.Clear();

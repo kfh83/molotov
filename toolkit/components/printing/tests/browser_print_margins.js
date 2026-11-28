@@ -928,7 +928,7 @@ add_task(async function testCustomMarginUnits() {
     });
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       DEFAULT_PRINTER_NAME,
       "The PDF (inch-unit) printer is current"
     );
@@ -983,7 +983,7 @@ add_task(async function testCustomMarginUnits() {
     await helper.waitForSettingsEvent();
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       mockPrinterName,
       "The metric printer is current"
     );

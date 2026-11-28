@@ -105,7 +105,7 @@ nsNativeAppSupportCocoa::ReOpen() {
     while (more) {
       nsCOMPtr<nsISupports> nextWindow = nullptr;
       windowList->GetNext(getter_AddRefs(nextWindow));
-      nsCOMPtr<nsIBaseWindow> baseWindow(do_QueryInterface(nextWindow));
+      nsCOMPtr<nsIBaseWindow153> baseWindow(do_QueryInterface(nextWindow));
       if (!baseWindow) {
         windowList->HasMoreElements(&more);
         continue;

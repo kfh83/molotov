@@ -1035,7 +1035,8 @@ nsDOMWindowUtils::DispatchEventToChromeOnly(nsIDOMEventTarget* aTarget,
 NS_IMETHODIMP
 nsDOMWindowUtils::SendContentCommandEvent(const nsAString& aType,
                                           nsITransferable* aTransferable) {
-  return SendContentCommandEvent(aType, aTransferable, u""_ns, 0, u""_ns, 0);
+  nsCOMPtr<nsITransferable153> transferable = do_QueryInterface(aTransferable);
+  return SendContentCommandEvent(aType, transferable, u""_ns, 0, u""_ns, 0);
 }
 
 NS_IMETHODIMP

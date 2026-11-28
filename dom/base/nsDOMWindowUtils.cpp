@@ -2418,7 +2418,7 @@ nsDOMWindowUtils::SendSelectionSetEvent(uint32_t aOffset, uint32_t aLength,
 
 NS_IMETHODIMP
 nsDOMWindowUtils::SendContentCommandEvent(const nsAString& aType,
-                                          nsITransferable* aTransferable,
+                                          nsITransferable153* aTransferable,
                                           const nsAString& aString,
                                           uint32_t aOffset,
                                           const nsAString& aReplaceSrcString,
@@ -3796,7 +3796,7 @@ nsDOMWindowUtils::GetIsParentWindowMainWidgetVisible(bool* aIsVisible) {
   if (docShell) {
     nsCOMPtr<nsIDocShellTreeOwner153> parentTreeOwner;
     docShell->GetTreeOwner(getter_AddRefs(parentTreeOwner));
-    nsCOMPtr<nsIBaseWindow> parentWindow(do_GetInterface(parentTreeOwner));
+    nsCOMPtr<nsIBaseWindow153> parentWindow(do_GetInterface(parentTreeOwner));
     if (parentWindow) {
       parentWidget = parentWindow->GetMainWidget();
     }
@@ -4061,7 +4061,7 @@ NS_IMETHODIMP
 nsDOMWindowUtils::SetCustomTitlebar(bool aCustomTitlebar) {
   // TODO(emilio): Can't we use nsDOMWindowUtils::GetWidget()?
   if (nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow)) {
-    if (nsCOMPtr<nsIBaseWindow> baseWindow =
+    if (nsCOMPtr<nsIBaseWindow153> baseWindow =
             do_QueryInterface(window->GetDocShell())) {
       if (nsCOMPtr<nsIWidget> widget = baseWindow->GetMainWidget()) {
         widget->SetCustomTitlebar(aCustomTitlebar);
@@ -4075,7 +4075,7 @@ NS_IMETHODIMP
 nsDOMWindowUtils::SetResizeMargin(int32_t aResizeMargin) {
   // TODO(emilio): Can't we use nsDOMWindowUtils::GetWidget()?
   if (nsCOMPtr<nsPIDOMWindowOuter> window = do_QueryReferent(mWindow)) {
-    if (nsCOMPtr<nsIBaseWindow> baseWindow =
+    if (nsCOMPtr<nsIBaseWindow153> baseWindow =
             do_QueryInterface(window->GetDocShell())) {
       if (nsCOMPtr<nsIWidget> widget = baseWindow->GetMainWidget()) {
         CSSToLayoutDeviceScale scaleFactor = widget->GetDefaultScale();
@@ -4762,8 +4762,8 @@ nsDOMWindowUtils::RestoreHiDPIMode() {
 }
 
 NS_IMETHODIMP
-nsDOMWindowUtils::GetDragSession(nsIDragSession** aSession) {
-  RefPtr<nsIDragSession> session = nsContentUtils::GetDragSession(GetWidget());
+nsDOMWindowUtils::GetDragSession(nsIDragSession153** aSession) {
+  RefPtr<nsIDragSession153> session = nsContentUtils::GetDragSession(GetWidget());
   session.forget(aSession);
   return NS_OK;
 }

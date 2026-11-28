@@ -198,10 +198,10 @@ export class BackupUIParent extends JSWindowActorParent {
       let mode = filter
         ? Ci.nsIFilePicker.modeOpen
         : Ci.nsIFilePicker.modeGetFolder;
-      fp.init(win || this.browsingContext, "", mode);
+      fp.init153(win || this.browsingContext, "", mode);
 
       if (filter) {
-        fp.appendFilters(Ci.nsIFilePicker[filter]);
+        fp.appendFilters(Ci.nsIFilePicker153[filter]);
       }
 
       if (existingBackupPath) {

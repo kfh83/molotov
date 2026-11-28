@@ -90,7 +90,7 @@ class ContentAnalysisRequest final : public nsIContentAnalysisRequest {
                          nsCString&& aUserActionId = nsCString());
 
   ContentAnalysisRequest(AnalysisType aAnalysisType, Reason aReason,
-                         nsITransferable* aTransferable,
+                         nsITransferable153* aTransferable,
                          dom::WindowGlobalParent* aWindowGlobal,
                          dom::WindowGlobalParent* aSourceWindowGlobal);
 
@@ -118,7 +118,7 @@ class ContentAnalysisRequest final : public nsIContentAnalysisRequest {
   // See nsIContentAnalysisRequest for values
   Reason mReason = Reason::eUnknown;
 
-  RefPtr<nsITransferable> mTransferable;
+  RefPtr<nsITransferable153> mTransferable;
   RefPtr<dom::DataTransfer> mDataTransfer;
 
   // Text content to analyze.  Only one of textContent or filePath is defined.
@@ -243,12 +243,12 @@ class ContentAnalysis final : public nsIContentAnalysis,
       dom::CanonicalBrowsingContext* aBrowsingContext);
   static bool CheckClipboardContentAnalysisSync(
       nsBaseClipboard* aClipboard, mozilla::dom::WindowGlobalParent* aWindow,
-      const nsCOMPtr<nsITransferable>& trans,
-      nsIClipboard::ClipboardType aClipboardType);
+      const nsCOMPtr<nsITransferable153>& trans,
+      nsIClipboard153::ClipboardType aClipboardType);
   static void CheckClipboardContentAnalysis(
       nsBaseClipboard* aClipboard, mozilla::dom::WindowGlobalParent* aWindow,
-      nsITransferable* aTransferable,
-      nsIClipboard::ClipboardType aClipboardType,
+      nsITransferable153* aTransferable,
+      nsIClipboard153::ClipboardType aClipboardType,
       ContentAnalysisCallback* aResolver, bool aForFullClipboard = false);
 
   using FilesAllowedPromise = MozPromise<nsCOMArray<nsIFile>, nsresult, true>;

@@ -68,7 +68,7 @@ static TabletModeState sInTabletModeState = TabletModeState::Unknown;
 WindowsUIUtils::WindowsUIUtils() = default;
 WindowsUIUtils::~WindowsUIUtils() = default;
 
-NS_IMPL_ISUPPORTS(WindowsUIUtils, nsIWindowsUIUtils)
+NS_IMPL_ISUPPORTS(WindowsUIUtils, nsIWindowsUIUtils, nsIWindowsUIUtils153)
 
 NS_IMETHODIMP
 WindowsUIUtils::GetSystemSmallIconSize(int32_t* aSize) {
@@ -199,6 +199,19 @@ WindowsUIUtils::GetInWin10TabletMode(bool* aResult) {
 NS_IMETHODIMP
 WindowsUIUtils::GetInWin11TabletMode(bool* aResult) {
   *aResult = GetInWin11TabletMode();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WindowsUIUtils::GetInTabletMode(bool* aResult) {
+  *aResult = GetInWin10TabletMode() || GetInWin11TabletMode();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WindowsUIUtils::UpdateTabletModeState() {
+  UpdateInWin10TabletMode();
+  UpdateInWin11TabletMode();
   return NS_OK;
 }
 

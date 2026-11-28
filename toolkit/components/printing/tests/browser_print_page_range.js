@@ -372,8 +372,8 @@ add_task(async function testPageCountChangeNoRangeNoRerender() {
     await helper.startPrint();
 
     await helper.assertSettingsChanged(
-      { printerName: "Mozilla Save to PDF" },
-      { printerName: customPrinter },
+      { printerName153: "Mozilla Save to PDF" },
+      { printerName153: customPrinter },
       async () => {
         let destinationPicker = helper.get("printer-picker");
         destinationPicker.focus();
@@ -431,8 +431,8 @@ add_task(async function testPageCountChangeRangeNoRerender() {
     await helper.startPrint();
 
     await helper.assertSettingsChanged(
-      { printerName: "Mozilla Save to PDF", pageRanges: [] },
-      { printerName: customPrinter, pageRanges: [1, 1] },
+      { printerName153: "Mozilla Save to PDF", pageRanges: [] },
+      { printerName153: customPrinter, pageRanges: [1, 1] },
       async () => {
         let destinationPicker = helper.get("printer-picker");
         destinationPicker.focus();
@@ -488,8 +488,8 @@ add_task(async function testPageCountChangeRangeRerender() {
     await helper.startPrint();
 
     await helper.assertSettingsChanged(
-      { printerName: "Mozilla Save to PDF", pageRanges: [] },
-      { printerName: customPrinter, pageRanges: [1, 1] },
+      { printerName153: "Mozilla Save to PDF", pageRanges: [] },
+      { printerName153: customPrinter, pageRanges: [1, 1] },
       async () => {
         let destinationPicker = helper.get("printer-picker");
         destinationPicker.focus();

@@ -58,7 +58,7 @@ add_task(async function() {
       Ci.nsITransferable
     );
     trans.init(null);
-    trans.setTransferData(test.mimeType, stringStream);
+    trans.setTransferData153(test.mimeType, stringStream);
 
     let evt = new Promise(resolve =>
       edit.addEventListener("input", resolve, {once: true}));

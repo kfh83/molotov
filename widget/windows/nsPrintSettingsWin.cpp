@@ -4,6 +4,7 @@
 #include "nsPrintSettingsWin.h"
 
 #include "nsCRT.h"
+#include "nsReadableUtils.h"
 #include "nsDeviceContextSpecWin.h"
 #include "nsPrintSettingsImpl.h"
 #include "WinUtils.h"
@@ -140,7 +141,7 @@ const short kPaperSizeUnits[] = {
 };
 
 NS_IMPL_ISUPPORTS_INHERITED(nsPrintSettingsWin, nsPrintSettings,
-                            nsIPrintSettingsWin)
+                            nsIPrintSettingsWin, nsIPrintSettingsWin153)
 
 /** ---------------------------------------------------
  *  See documentation in nsPrintSettingsWin.h
@@ -231,6 +232,50 @@ NS_IMETHODIMP nsPrintSettingsWin::SetDriverName(const nsAString& aDriverName) {
 }
 NS_IMETHODIMP nsPrintSettingsWin::GetDriverName(nsAString& aDriverName) {
   aDriverName = mDriverName;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettingsWin::SetDeviceName(const char16_t* aDeviceName) {
+  mDeviceName.Assign(aDeviceName ? aDeviceName : u"");
+  return NS_OK;
+}
+NS_IMETHODIMP nsPrintSettingsWin::GetDeviceName(char16_t** aDeviceName) {
+  NS_ENSURE_ARG_POINTER(aDeviceName);
+  *aDeviceName = ToNewUnicode(mDeviceName);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettingsWin::SetDriverName(const char16_t* aDriverName) {
+  mDriverName.Assign(aDriverName ? aDriverName : u"");
+  return NS_OK;
+}
+NS_IMETHODIMP nsPrintSettingsWin::GetDriverName(char16_t** aDriverName) {
+  NS_ENSURE_ARG_POINTER(aDriverName);
+  *aDriverName = ToNewUnicode(mDriverName);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettingsWin::GetPrintableWidthInInches(
+    double* aPrintableWidthInInches) {
+  NS_ENSURE_ARG_POINTER(aPrintableWidthInInches);
+  *aPrintableWidthInInches = mPrintableWidthInInches;
+  return NS_OK;
+}
+NS_IMETHODIMP nsPrintSettingsWin::SetPrintableWidthInInches(
+    double aPrintableWidthInInches) {
+  mPrintableWidthInInches = aPrintableWidthInInches;
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsPrintSettingsWin::GetPrintableHeightInInches(
+    double* aPrintableHeightInInches) {
+  NS_ENSURE_ARG_POINTER(aPrintableHeightInInches);
+  *aPrintableHeightInInches = mPrintableHeightInInches;
+  return NS_OK;
+}
+NS_IMETHODIMP nsPrintSettingsWin::SetPrintableHeightInInches(
+    double aPrintableHeightInInches) {
+  mPrintableHeightInInches = aPrintableHeightInInches;
   return NS_OK;
 }
 
@@ -457,6 +502,8 @@ nsPrintSettingsWin& nsPrintSettingsWin::operator=(
 
   mDeviceName = rhs.mDeviceName;
   mDriverName = rhs.mDriverName;
+  mPrintableWidthInInches = rhs.mPrintableWidthInInches;
+  mPrintableHeightInInches = rhs.mPrintableHeightInInches;
 
   if (rhs.mDevMode) {
     CopyDevMode(rhs.mDevMode, mDevMode);

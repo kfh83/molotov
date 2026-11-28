@@ -11,13 +11,21 @@
 
 class nsIMutableArray;
 
-class nsHTMLFormatConverter : public nsIFormatConverter {
+class nsHTMLFormatConverter : public nsIFormatConverter153,
+                              public nsIFormatConverter {
  public:
   nsHTMLFormatConverter();
 
   // nsISupports
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIFORMATCONVERTER
+  NS_DECL_NSIFORMATCONVERTER153
+
+  // nsIFormatConverter (52); CanConvert is shared.
+  NS_IMETHOD GetInputDataFlavors(nsIArray** aRetval) override;
+  NS_IMETHOD GetOutputDataFlavors(nsIArray** aRetval) override;
+  NS_IMETHOD Convert(const char* aFromDataFlavor, nsISupports* aFromData,
+                     uint32_t aDataLen, const char* aToDataFlavor,
+                     nsISupports** aToData, uint32_t* aDataToLen) override;
 
  protected:
   virtual ~nsHTMLFormatConverter();

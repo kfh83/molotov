@@ -20,7 +20,7 @@ extern mozilla::LazyLogModule gWidgetClipboardLog;
 #define MOZ_CLIPBOARD_LOG_ENABLED() \
   MOZ_LOG_TEST(gWidgetClipboardLog, mozilla::LogLevel::Debug)
 
-class nsITransferable;
+class nsITransferable153;
 class nsIClipboardOwner;
 class nsIPrincipal;
 class nsIWidget;
@@ -33,7 +33,7 @@ class WindowContext;
  * A base clipboard class for all platform, so that they can share the same
  * implementation.
  */
-class nsBaseClipboard : public nsIClipboard {
+class nsBaseClipboard : public nsIClipboard153 {
  public:
   explicit nsBaseClipboard(
       const mozilla::dom::ClipboardCapabilities& aClipboardCaps);
@@ -43,7 +43,7 @@ class nsBaseClipboard : public nsIClipboard {
 
   // nsIClipboard
   NS_IMETHOD SetData(
-      nsITransferable* aTransferable, nsIClipboardOwner* aOwner,
+      nsITransferable153* aTransferable, nsIClipboardOwner* aOwner,
       ClipboardType aWhichClipboard,
       mozilla::dom::WindowContext* aWindowContext) override final;
   NS_IMETHOD AsyncSetData(ClipboardType aWhichClipboard,
@@ -51,17 +51,17 @@ class nsBaseClipboard : public nsIClipboard {
                           nsIAsyncClipboardRequestCallback* aCallback,
                           nsIAsyncSetClipboardData** _retval) override final;
   NS_IMETHOD GetData(
-      nsITransferable* aTransferable, ClipboardType aWhichClipboard,
+      nsITransferable153* aTransferable, ClipboardType aWhichClipboard,
       mozilla::dom::WindowContext* aWindowContext) override final;
   NS_IMETHOD GetDataIfSmallerThan(
-      nsITransferable* aTransferable, uint64_t aThreshold,
+      nsITransferable153* aTransferable, uint64_t aThreshold,
       ClipboardType aWhichClipboard,
       mozilla::dom::WindowContext* aWindowContext, JSContext* aJSContext,
       mozilla::dom::Promise** aPromise) override final;
   // If the clipboard data could not be taken by threshold,
   // returns NS_ERROR_CLIPBOARD_TOO_BIG.
   NS_IMETHOD GetDataIfSmallerThanNative(
-      nsITransferable* aTransferable, uint64_t aThreshold,
+      nsITransferable153* aTransferable, uint64_t aThreshold,
       ClipboardType aWhichClipboard,
       mozilla::dom::WindowContext* aWindowContext) override final;
   NS_IMETHOD GetDataSnapshot(
@@ -82,7 +82,7 @@ class nsBaseClipboard : public nsIClipboard {
 
   void GetDataSnapshotInternal(
       const nsTArray<nsCString>& aFlavorList,
-      nsIClipboard::ClipboardType aClipboardType,
+      nsIClipboard153::ClipboardType aClipboardType,
       mozilla::dom::WindowContext* aRequestingWindowContext,
       nsIClipboardGetDataSnapshotCallback* aCallback);
 
@@ -98,13 +98,13 @@ class nsBaseClipboard : public nsIClipboard {
 
   class ClipboardPopulatedDataSnapshot final : public nsIClipboardDataSnapshot {
    public:
-    explicit ClipboardPopulatedDataSnapshot(nsITransferable* aTransferable);
+    explicit ClipboardPopulatedDataSnapshot(nsITransferable153* aTransferable);
 
     NS_DECL_ISUPPORTS
     NS_DECL_NSICLIPBOARDDATASNAPSHOT
    private:
     virtual ~ClipboardPopulatedDataSnapshot() = default;
-    nsCOMPtr<nsITransferable> mTransferable;
+    nsCOMPtr<nsITransferable153> mTransferable;
     // List of available data types for clipboard content.
     nsTArray<nsCString> mFlavors;
   };
@@ -113,7 +113,7 @@ class nsBaseClipboard : public nsIClipboard {
   virtual ~nsBaseClipboard();
 
   // Implement the native clipboard behavior.
-  NS_IMETHOD SetNativeClipboardData(nsITransferable* aTransferable,
+  NS_IMETHOD SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) = 0;
   virtual mozilla::Result<nsCOMPtr<nsISupports>, nsresult>
   GetNativeClipboardData(const nsACString& aFlavor,
@@ -140,7 +140,7 @@ class nsBaseClipboard : public nsIClipboard {
     NS_DECL_ISUPPORTS
     NS_DECL_NSIASYNCSETCLIPBOARDDATA
 
-    AsyncSetClipboardData(nsIClipboard::ClipboardType aClipboardType,
+    AsyncSetClipboardData(nsIClipboard153::ClipboardType aClipboardType,
                           nsBaseClipboard* aClipboard,
                           mozilla::dom::WindowContext* aRequestingWindowContext,
                           nsIAsyncClipboardRequestCallback* aCallback);
@@ -155,7 +155,7 @@ class nsBaseClipboard : public nsIClipboard {
     void MaybeNotifyCallback(nsresult aResult);
 
     // The clipboard type defined in nsIClipboard.
-    nsIClipboard::ClipboardType mClipboardType;
+    nsIClipboard153::ClipboardType mClipboardType;
     // It is safe to use a raw pointer as it will be nullified (by calling
     // NotifyCallback()) once nsBaseClipboard stops tracking us. This is
     // also used to indicate whether this request is valid.
@@ -169,7 +169,7 @@ class nsBaseClipboard : public nsIClipboard {
   class ClipboardDataSnapshot final : public nsIClipboardDataSnapshot {
    public:
     ClipboardDataSnapshot(
-        nsIClipboard::ClipboardType aClipboardType, int32_t aSequenceNumber,
+        nsIClipboard153::ClipboardType aClipboardType, int32_t aSequenceNumber,
         nsTArray<nsCString>&& aFlavors, bool aFromCache,
         nsBaseClipboard* aClipboard,
         mozilla::dom::WindowContext* aRequestingWindowContext);
@@ -184,11 +184,11 @@ class nsBaseClipboard : public nsIClipboard {
     using GetDataInternalCallback = mozilla::MoveOnlyFunction<void(nsresult)>;
     void GetDataInternal(nsTArray<nsCString>&& aTypes,
                          nsTArray<nsCString>::index_type aIndex,
-                         nsITransferable* aTransferable,
+                         nsITransferable153* aTransferable,
                          GetDataInternalCallback&& aCallback);
 
     // The clipboard type defined in nsIClipboard.
-    const nsIClipboard::ClipboardType mClipboardType;
+    const nsIClipboard153::ClipboardType mClipboardType;
     // The sequence number associated with the clipboard content for this
     // request. If it doesn't match with the current sequence number in system
     // clipboard, this request targets stale data and is deemed invalid.
@@ -215,7 +215,7 @@ class nsBaseClipboard : public nsIClipboard {
      * that it has lost ownership.
      */
     void Clear();
-    void Update(nsITransferable* aTransferable,
+    void Update(nsITransferable153* aTransferable,
                 nsIClipboardOwner* aClipboardOwner, int32_t aSequenceNumber,
                 mozilla::Maybe<uint64_t> aInnerWindowId) {
       // Clear first to notify the old clipboard owner.
@@ -225,14 +225,14 @@ class nsBaseClipboard : public nsIClipboard {
       mSequenceNumber = aSequenceNumber;
       mInnerWindowId = std::move(aInnerWindowId);
     }
-    nsITransferable* GetTransferable() const { return mTransferable; }
+    nsITransferable153* GetTransferable() const { return mTransferable; }
     nsIClipboardOwner* GetClipboardOwner() const { return mClipboardOwner; }
     int32_t GetSequenceNumber() const { return mSequenceNumber; }
     mozilla::Maybe<uint64_t> GetInnerWindowId() const { return mInnerWindowId; }
-    nsresult GetData(nsITransferable* aTransferable) const;
+    nsresult GetData(nsITransferable153* aTransferable) const;
 
    private:
-    nsCOMPtr<nsITransferable> mTransferable;
+    nsCOMPtr<nsITransferable153> mTransferable;
     nsCOMPtr<nsIClipboardOwner> mClipboardOwner;
     int32_t mSequenceNumber = -1;
     mozilla::Maybe<uint64_t> mInnerWindowId;
@@ -240,7 +240,7 @@ class nsBaseClipboard : public nsIClipboard {
 
   void MaybeRetryGetAvailableFlavors(
       const nsTArray<nsCString>& aFlavorList,
-      nsIClipboard::ClipboardType aWhichClipboard,
+      nsIClipboard153::ClipboardType aWhichClipboard,
       nsIClipboardGetDataSnapshotCallback* aCallback, int32_t aRetryCount,
       mozilla::dom::WindowContext* aRequestingWindowContext);
 
@@ -250,7 +250,7 @@ class nsBaseClipboard : public nsIClipboard {
 
   mozilla::Result<nsTArray<nsCString>, nsresult> GetFlavorsFromClipboardCache(
       ClipboardType aClipboardType);
-  nsresult GetDataFromClipboardCache(nsITransferable* aTransferable,
+  nsresult GetDataFromClipboardCache(nsITransferable153* aTransferable,
                                      ClipboardType aClipboardType);
   void RequestUserConfirmation(ClipboardType aClipboardType,
                                const nsTArray<nsCString>& aFlavorList,
@@ -265,17 +265,17 @@ class nsBaseClipboard : public nsIClipboard {
 
   // Clean up data in transferable for posting to clipboard or dragging.  This
   // guarantees that text data does not include NUL characters.
-  static nsresult SanitizeForClipboard(nsITransferable* aTransferable);
+  static nsresult SanitizeForClipboard(nsITransferable153* aTransferable);
 
   // Track the pending request for each clipboard type separately. And only need
   // to track the latest request for each clipboard type as the prior pending
   // request will be canceled when a new request is made.
   mozilla::Array<RefPtr<AsyncSetClipboardData>,
-                 nsIClipboard::kClipboardTypeCount>
+                 nsIClipboard153::kClipboardTypeCount>
       mPendingWriteRequests;
 
   mozilla::Array<mozilla::UniquePtr<ClipboardCache>,
-                 nsIClipboard::kClipboardTypeCount>
+                 nsIClipboard153::kClipboardTypeCount>
       mCaches;
   const mozilla::dom::ClipboardCapabilities mClipboardCaps;
   bool mIgnoreEmptyNotification = false;

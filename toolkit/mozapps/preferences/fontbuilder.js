@@ -9,7 +9,7 @@ var FontBuilder = {
   get enumerator() {
     if (!this._enumerator) {
       this._enumerator = Cc["@mozilla.org/gfx/fontenumerator;1"].createInstance(
-        Ci.nsIFontEnumerator
+        Ci.nsIFontEnumerator153
       );
     }
     return this._enumerator;

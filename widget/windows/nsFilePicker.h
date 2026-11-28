@@ -70,7 +70,7 @@ class nsFilePicker final : public nsBaseWinFilePicker {
   nsFilePicker();
 
   NS_IMETHOD Init(mozilla::dom::BrowsingContext* aBrowsingContext,
-                  const nsAString& aTitle, nsIFilePicker::Mode aMode,
+                  const nsAString& aTitle, nsIFilePicker153::Mode aMode,
                   nsISupports* aGlobal) override;
 
   NS_DECL_ISUPPORTS
@@ -89,7 +89,7 @@ class nsFilePicker final : public nsBaseWinFilePicker {
   virtual void InitNative(nsIWidget* aParent, const nsAString& aTitle) override;
   void GetFilterListArray(nsString& aFilterList);
 
-  NS_IMETHOD Open(nsIFilePickerShownCallback* aCallback) override;
+  NS_IMETHOD Open(nsIFilePickerShownCallback153* aCallback) override;
 
  private:
   using Unit = mozilla::Ok;

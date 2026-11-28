@@ -229,7 +229,7 @@ class ClipboardGetCallbackForReadText final
  protected:
   ~ClipboardGetCallbackForReadText() = default;
 
-  nsCOMPtr<nsITransferable> mTransferable;
+  nsCOMPtr<nsITransferable153> mTransferable;
 };
 
 NS_IMPL_ISUPPORTS(ClipboardGetCallbackForReadText,
@@ -275,7 +275,7 @@ void Clipboard::RequestRead(Promise* aPromise, ReadRequestType aType,
   nsCOMPtr<nsPIDOMWindowInner> owner(aOwner);
 
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboardService(
+  nsCOMPtr<nsIClipboard153> clipboardService(
       do_GetService("@mozilla.org/widget/clipboard;1", &rv));
   if (NS_FAILED(rv)) {
     p->MaybeReject(NS_ERROR_UNEXPECTED);
@@ -296,7 +296,7 @@ void Clipboard::RequestRead(Promise* aPromise, ReadRequestType aType,
 
       callback = MakeRefPtr<ClipboardGetCallbackForRead>(global, std::move(p));
       rv = clipboardService->GetDataSnapshot(
-          types, nsIClipboard::kGlobalClipboard, owner->GetWindowContext(),
+          types, nsIClipboard153::kGlobalClipboard, owner->GetWindowContext(),
           &aPrincipal, callback);
       break;
     }
@@ -304,7 +304,7 @@ void Clipboard::RequestRead(Promise* aPromise, ReadRequestType aType,
       callback = MakeRefPtr<ClipboardGetCallbackForReadText>(std::move(p));
       rv = clipboardService->GetDataSnapshot(
           AutoTArray<nsCString, 1>{nsLiteralCString(kTextMime)},
-          nsIClipboard::kGlobalClipboard, owner->GetWindowContext(),
+          nsIClipboard153::kGlobalClipboard, owner->GetWindowContext(),
           &aPrincipal, callback);
       break;
     }
@@ -700,7 +700,7 @@ already_AddRefed<Promise> Clipboard::Write(
   }
 
   // Get the clipboard service
-  nsCOMPtr<nsIClipboard> clipboard(
+  nsCOMPtr<nsIClipboard153> clipboard(
       do_GetService("@mozilla.org/widget/clipboard;1"));
   if (!clipboard) {
     p->MaybeRejectWithUndefined();
@@ -729,7 +729,7 @@ already_AddRefed<Promise> Clipboard::Write(
   nsCOMPtr<nsIAsyncSetClipboardData> request;
   RefPtr<ClipboardWriteCallback> callback =
       MakeRefPtr<ClipboardWriteCallback>(p, aData[0]);
-  nsresult rv = clipboard->AsyncSetData(nsIClipboard::kGlobalClipboard,
+  nsresult rv = clipboard->AsyncSetData(nsIClipboard153::kGlobalClipboard,
                                         owner->GetWindowContext(), callback,
                                         getter_AddRefs(request));
   if (NS_FAILED(rv)) {
@@ -760,7 +760,7 @@ already_AddRefed<Promise> Clipboard::Write(
         }
 
         // Get the transferable
-        RefPtr<nsITransferable> transferable =
+        RefPtr<nsITransferable153> transferable =
             dataTransfer->GetTransferable(0, context);
         if (!transferable) {
           request->Abort(NS_ERROR_FAILURE);

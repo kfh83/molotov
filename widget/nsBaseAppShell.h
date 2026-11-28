@@ -19,12 +19,15 @@
  * to enable platform-specific event queue support.
  */
 class nsBaseAppShell : public nsIAppShell,
+                       public nsIAppShell153,
                        public nsIThreadObserver,
                        public nsIThreadObserver153,
                        public nsIObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIAPPSHELL
+  NS_DECL_NSIAPPSHELL153
+  NS_IMETHOD FavorPerformanceHint(bool aFavorPerfOverStarvation,
+                                  uint32_t aStarvationDelay) override;
 
   NS_DECL_NSITHREADOBSERVER153
   NS_DECL_NSITHREADOBSERVER52_ADAPTERS

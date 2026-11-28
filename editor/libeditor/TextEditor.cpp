@@ -666,9 +666,9 @@ bool TextEditor::IsCopyToClipboardAllowedInternal() const {
 
 nsresult TextEditor::HandlePasteAsQuotation(
     AutoEditActionDataSetter& aEditActionData,
-    nsIClipboard::ClipboardType aClipboardType, DataTransfer* aDataTransfer) {
-  MOZ_ASSERT(aClipboardType == nsIClipboard::kGlobalClipboard ||
-             aClipboardType == nsIClipboard::kSelectionClipboard);
+    nsIClipboard153::ClipboardType aClipboardType, DataTransfer* aDataTransfer) {
+  MOZ_ASSERT(aClipboardType == nsIClipboard153::kGlobalClipboard ||
+             aClipboardType == nsIClipboard153::kSelectionClipboard);
   if (NS_WARN_IF(!GetDocument())) {
     return NS_OK;
   }
@@ -676,13 +676,13 @@ nsresult TextEditor::HandlePasteAsQuotation(
   // XXX Why don't we dispatch ePaste event here?
 
   // Get the nsITransferable interface for getting the data from the clipboard
-  Result<nsCOMPtr<nsITransferable>, nsresult> maybeTransferable =
+  Result<nsCOMPtr<nsITransferable153>, nsresult> maybeTransferable =
       EditorUtils::CreateTransferableForPlainText(*GetDocument());
   if (maybeTransferable.isErr()) {
     NS_WARNING("EditorUtils::CreateTransferableForPlainText() failed");
     return maybeTransferable.unwrapErr();
   }
-  nsCOMPtr<nsITransferable> trans(maybeTransferable.unwrap());
+  nsCOMPtr<nsITransferable153> trans(maybeTransferable.unwrap());
   if (!trans) {
     NS_WARNING(
         "EditorUtils::CreateTransferableForPlainText() returned nullptr, but "

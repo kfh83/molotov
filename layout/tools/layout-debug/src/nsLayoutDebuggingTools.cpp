@@ -97,7 +97,7 @@ nsLayoutDebuggingTools::SetReflowCounts(bool aShow) {
 
 NS_IMETHODIMP
 nsLayoutDebuggingTools::SetPagedMode(bool aPagedMode) {
-  nsCOMPtr<nsIPrintSettingsService> printSettingsService =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsService =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   nsCOMPtr<nsIPrintSettings> printSettings;
 

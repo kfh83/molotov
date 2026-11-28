@@ -21,7 +21,7 @@ function readClipboardText() {
   xferable.addDataFlavor("text/plain");
   Services.clipboard.getData(xferable, Ci.nsIClipboard.kGlobalClipboard);
   let data = {};
-  xferable.getTransferData("text/plain", data);
+  xferable.getTransferData153("text/plain", data);
   return data.value?.QueryInterface(Ci.nsISupportsString)?.data ?? "";
 }
 

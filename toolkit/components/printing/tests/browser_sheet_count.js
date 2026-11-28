@@ -59,7 +59,7 @@ add_task(async function testSheetCount() {
     mockPrinterInfo.settings = pdfPrinterInfo.settings.clone();
     mockPrinterInfo.settings.outputFormat =
       Ci.nsIPrintSettings.kOutputFormatNative;
-    mockPrinterInfo.settings.printerName = realPrinterName;
+    mockPrinterInfo.settings.printerName153 = realPrinterName;
 
     helper.win.PrintSettingsViewProxy.availablePrinters[realPrinterName] =
       mockPrinterInfo;
@@ -71,7 +71,7 @@ add_task(async function testSheetCount() {
     let { settings, viewSettings } = helper;
 
     is(
-      settings.printerName,
+      settings.printerName153,
       realPrinterName,
       "Sanity check the current settings have the new printerName"
     );
@@ -140,7 +140,7 @@ add_task(async function testSheetCountDuplex() {
       helper.dispatchSettingsChange({
         shrinkToFit: false,
         scaling: 4,
-        duplex: Ci.nsIPrintSettings.kDuplexNone,
+        duplex: Ci.nsIPrintSettings153.kDuplexNone,
       })
     );
     await BrowserTestUtils.waitForCondition(
@@ -153,7 +153,7 @@ add_task(async function testSheetCountDuplex() {
     // Turn on long-edge duplex printing and ensure the sheet count is halved.
     await helper.waitForSettingsEvent(() =>
       helper.dispatchSettingsChange({
-        duplex: Ci.nsIPrintSettings.kDuplexFlipOnLongEdge,
+        duplex: Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge,
       })
     );
     await BrowserTestUtils.waitForCondition(
@@ -170,7 +170,7 @@ add_task(async function testSheetCountDuplex() {
     // Turn off duplex printing
     await helper.waitForSettingsEvent(() =>
       helper.dispatchSettingsChange({
-        duplex: Ci.nsIPrintSettings.kDuplexNone,
+        duplex: Ci.nsIPrintSettings153.kDuplexNone,
       })
     );
     await BrowserTestUtils.waitForCondition(
@@ -182,7 +182,7 @@ add_task(async function testSheetCountDuplex() {
     // sheet count matches the long-edge duplex sheet count.
     await helper.waitForSettingsEvent(() =>
       helper.dispatchSettingsChange({
-        duplex: Ci.nsIPrintSettings.kDuplexFlipOnShortEdge,
+        duplex: Ci.nsIPrintSettings153.kDuplexFlipOnShortEdge,
       })
     );
     await BrowserTestUtils.waitForCondition(
@@ -224,7 +224,7 @@ async function TestDuplexNumCopiesAtScale(scale) {
       helper.dispatchSettingsChange({
         shrinkToFit: false,
         scaling: scale,
-        duplex: Ci.nsIPrintSettings.kDuplexNone,
+        duplex: Ci.nsIPrintSettings153.kDuplexNone,
       })
     );
     await BrowserTestUtils.waitForCondition(
@@ -248,7 +248,7 @@ async function TestDuplexNumCopiesAtScale(scale) {
     // Turn on duplex printing.
     await helper.waitForSettingsEvent(() =>
       helper.dispatchSettingsChange({
-        duplex: Ci.nsIPrintSettings.kDuplexFlipOnLongEdge,
+        duplex: Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge,
       })
     );
     await BrowserTestUtils.waitForCondition(

@@ -27,7 +27,7 @@ function getClipboardAsString() {
     SpecialPowers.wrap(window).browsingContext.currentWindowContext
   );
   let data = {};
-  trans.getTransferData("text/plain", data);
+  trans.getTransferData153("text/plain", data);
   data = data.value.QueryInterface(Ci.nsISupportsString);
   return data.toString();
 }

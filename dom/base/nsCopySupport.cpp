@@ -68,16 +68,16 @@ static NS_DEFINE_CID(kCTransferableCID, NS_TRANSFERABLE_CID);
 static NS_DEFINE_CID(kHTMLConverterCID, NS_HTMLFORMATCONVERTER_CID);
 
 // copy string data onto the transferable
-static nsresult AppendString(nsITransferable* aTransferable,
+static nsresult AppendString(nsITransferable153* aTransferable,
                              const nsAString& aString, const char* aFlavor);
 
 // copy HTML node data
-static nsresult AppendDOMNode(nsITransferable* aTransferable,
+static nsresult AppendDOMNode(nsITransferable153* aTransferable,
                               nsINode* aDOMNode);
 
 #ifdef XP_WIN
 // copy image as file promise onto the transferable
-static nsresult AppendImagePromise(nsITransferable* aTransferable,
+static nsresult AppendImagePromise(nsITransferable153* aTransferable,
                                    imgIRequest* aImgRequest,
                                    nsINode* aImageNode);
 #endif
@@ -240,7 +240,7 @@ static nsresult EncodeDocumentWithContext(
 
 static nsresult CreateTransferable(
     const EncodedDocumentWithContext& aEncodedDocumentWithContext,
-    Document& aDocument, nsCOMPtr<nsITransferable>& aTransferable) {
+    Document& aDocument, nsCOMPtr<nsITransferable153>& aTransferable) {
   nsresult rv = NS_OK;
 
   aTransferable = do_CreateInstance(kCTransferableCID);
@@ -254,7 +254,7 @@ static nsresult CreateTransferable(
     // text/plain is not available.
     // Set up a format converter so that clipboard flavor queries work.
     // This converter isn't really used for conversions.
-    nsCOMPtr<nsIFormatConverter> htmlConverter =
+    nsCOMPtr<nsIFormatConverter153> htmlConverter =
         do_CreateInstance(kHTMLConverterCID);
     aTransferable->SetConverter(htmlConverter);
 
@@ -326,7 +326,7 @@ nsString nsCopySupport::GetDocumentSourceURL(
   return NS_ConvertUTF8toUTF16(origin);
 }
 
-nsresult nsCopySupport::AppendSourceURL(nsITransferable& aTransferable,
+nsresult nsCopySupport::AppendSourceURL(nsITransferable153& aTransferable,
                                         const nsAString& aSourceURL) {
   if (aSourceURL.IsEmpty()) {
     return NS_OK;
@@ -345,13 +345,13 @@ nsresult nsCopySupport::AppendSourceURL(nsITransferable& aTransferable,
 
 static nsresult PutToClipboard(
     const EncodedDocumentWithContext& aEncodedDocumentWithContext,
-    nsIClipboard::ClipboardType aClipboardID, Document& aDocument) {
+    nsIClipboard153::ClipboardType aClipboardID, Document& aDocument) {
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard = do_GetService(kCClipboardCID, &rv);
+  nsCOMPtr<nsIClipboard153> clipboard = do_GetService(kCClipboardCID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
   NS_ENSURE_TRUE(clipboard, NS_ERROR_NULL_POINTER);
 
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   rv = CreateTransferable(aEncodedDocumentWithContext, aDocument, transferable);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -363,7 +363,7 @@ static nsresult PutToClipboard(
 }
 
 nsresult nsCopySupport::EncodeDocumentWithContextAndPutToClipboard(
-    Selection* aSel, Document* aDoc, nsIClipboard::ClipboardType aClipboardID,
+    Selection* aSel, Document* aDoc, nsIClipboard153::ClipboardType aClipboardID,
     bool aWithRubyAnnotation, UpdateClipboard aUpdateClipboard /* = Yes */) {
   NS_ENSURE_TRUE(aDoc, NS_ERROR_NULL_POINTER);
 
@@ -389,8 +389,8 @@ nsresult nsCopySupport::EncodeDocumentWithContextAndPutToClipboard(
 
 nsresult nsCopySupport::ClearSelectionCache() {
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard = do_GetService(kCClipboardCID, &rv);
-  clipboard->EmptyClipboard(nsIClipboard::kSelectionCache);
+  nsCOMPtr<nsIClipboard153> clipboard = do_GetService(kCClipboardCID, &rv);
+  clipboard->EmptyClipboard(nsIClipboard153::kSelectionCache);
   return rv;
 }
 
@@ -400,7 +400,7 @@ nsresult nsCopySupport::ClearSelectionCache() {
  */
 static nsresult EncodeDocumentWithContextAndCreateTransferable(
     Document& aDocument, Selection* aSelection,
-    uint32_t aAdditionalEncoderFlags, nsITransferable** aTransferable) {
+    uint32_t aAdditionalEncoderFlags, nsITransferable153** aTransferable) {
   NS_ENSURE_TRUE(aTransferable, NS_ERROR_NULL_POINTER);
 
   // Clear the output parameter for the transferable.
@@ -412,7 +412,7 @@ static nsresult EncodeDocumentWithContextAndCreateTransferable(
                                 encodedDocumentWithContext);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   rv = CreateTransferable(encodedDocumentWithContext, aDocument, transferable);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -421,7 +421,7 @@ static nsresult EncodeDocumentWithContextAndCreateTransferable(
 }
 
 nsresult nsCopySupport::GetTransferableForSelection(
-    Selection* aSel, Document* aDoc, nsITransferable** aTransferable) {
+    Selection* aSel, Document* aDoc, nsITransferable153** aTransferable) {
   NS_ENSURE_TRUE(aDoc, NS_ERROR_NULL_POINTER);
   NS_ENSURE_TRUE(aTransferable, NS_ERROR_NULL_POINTER);
 
@@ -433,7 +433,7 @@ nsresult nsCopySupport::GetTransferableForSelection(
 }
 
 nsresult nsCopySupport::GetTransferableForNode(
-    nsINode* aNode, Document* aDoc, nsITransferable** aTransferable) {
+    nsINode* aNode, Document* aDoc, nsITransferable153** aTransferable) {
   NS_ENSURE_TRUE(aNode, NS_ERROR_NULL_POINTER);
   NS_ENSURE_TRUE(aDoc, NS_ERROR_NULL_POINTER);
   NS_ENSURE_TRUE(aTransferable, NS_ERROR_NULL_POINTER);
@@ -494,7 +494,7 @@ nsresult nsCopySupport::ImageCopy(
   NS_ENSURE_SUCCESS(rv, rv);
 
   // create a transferable for putting data on the Clipboard
-  nsCOMPtr<nsITransferable> trans(do_CreateInstance(kCTransferableCID, &rv));
+  nsCOMPtr<nsITransferable153> trans(do_CreateInstance(kCTransferableCID, &rv));
   NS_ENSURE_SUCCESS(rv, rv);
   trans->Init(aLoadContext);
   trans->SetDataPrincipal(imageNode->NodePrincipal());
@@ -551,22 +551,22 @@ nsresult nsCopySupport::ImageCopy(
   }
 
   // get clipboard
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID, &rv));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID, &rv));
   NS_ENSURE_SUCCESS(rv, rv);
 
   // check whether the system supports the selection clipboard or not.
-  if (clipboard->IsClipboardTypeSupported(nsIClipboard::kSelectionClipboard)) {
+  if (clipboard->IsClipboardTypeSupported(nsIClipboard153::kSelectionClipboard)) {
     // put the transferable on the clipboard
-    rv = clipboard->SetData(trans, nullptr, nsIClipboard::kSelectionClipboard,
+    rv = clipboard->SetData(trans, nullptr, nsIClipboard153::kSelectionClipboard,
                             aSettingWindowContext);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
-  return clipboard->SetData(trans, nullptr, nsIClipboard::kGlobalClipboard,
+  return clipboard->SetData(trans, nullptr, nsIClipboard153::kGlobalClipboard,
                             aSettingWindowContext);
 }
 
-static nsresult AppendString(nsITransferable* aTransferable,
+static nsresult AppendString(nsITransferable153* aTransferable,
                              const nsAString& aString, const char* aFlavor) {
   nsresult rv;
 
@@ -583,7 +583,7 @@ static nsresult AppendString(nsITransferable* aTransferable,
   return aTransferable->SetTransferData(aFlavor, data);
 }
 
-static nsresult AppendDOMNode(nsITransferable* aTransferable,
+static nsresult AppendDOMNode(nsITransferable153* aTransferable,
                               nsINode* aDOMNode) {
   nsresult rv;
 
@@ -628,7 +628,7 @@ static nsresult AppendDOMNode(nsITransferable* aTransferable,
 }
 
 #ifdef XP_WIN
-static nsresult AppendImagePromise(nsITransferable* aTransferable,
+static nsresult AppendImagePromise(nsITransferable153* aTransferable,
                                    imgIRequest* aImgRequest,
                                    nsINode* aImageNode) {
   nsresult rv;
@@ -681,7 +681,7 @@ static nsresult AppendImagePromise(nsITransferable* aTransferable,
 
   aTransferable->SetCookieJarSettings(
       aImageNode->OwnerDoc()->CookieJarSettings());
-  aTransferable->SetContentPolicyType(nsIContentPolicy::TYPE_INTERNAL_IMAGE);
+  aTransferable->SetContentPolicyType153(nsIContentPolicy::TYPE_INTERNAL_IMAGE);
 
   // add the dataless file promise flavor
   return aTransferable->AddDataFlavor(kFilePromiseMime);
@@ -755,10 +755,10 @@ class MOZ_RAII AutoHandlingPasteEvent final {
   explicit AutoHandlingPasteEvent(
       nsGlobalWindowInner* aWindow, DataTransfer* aDataTransfer,
       const EventMessage& aEventMessage,
-      const mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType) {
+      const mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType) {
     MOZ_ASSERT(aDataTransfer);
     if (aWindow && aEventMessage == ePaste &&
-        aClipboardType == Some(nsIClipboard::kGlobalClipboard)) {
+        aClipboardType == Some(nsIClipboard153::kGlobalClipboard)) {
       aWindow->SetCurrentPasteDataTransfer(aDataTransfer);
       mInnerWindow = aWindow;
     }
@@ -776,7 +776,7 @@ class MOZ_RAII AutoHandlingPasteEvent final {
 
 bool nsCopySupport::FireClipboardEvent(
     EventMessage aEventMessage,
-    mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType,
+    mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType,
     PresShell* aPresShell, Selection* aSelection, DataTransfer* aDataTransfer,
     bool* aActionTaken) {
   if (aActionTaken) {
@@ -962,11 +962,11 @@ bool nsCopySupport::FireClipboardEvent(
     // check to see if any data was put on the data transfer.
     count = clipboardData->MozItemCount();
     if (count) {
-      nsCOMPtr<nsIClipboard> clipboard(
+      nsCOMPtr<nsIClipboard153> clipboard(
           do_GetService("@mozilla.org/widget/clipboard;1"));
       NS_ENSURE_TRUE(clipboard, false);
 
-      nsCOMPtr<nsITransferable> transferable =
+      nsCOMPtr<nsITransferable153> transferable =
           clipboardData->GetTransferable(0, doc->GetLoadContext());
 
       NS_ENSURE_TRUE(transferable, false);

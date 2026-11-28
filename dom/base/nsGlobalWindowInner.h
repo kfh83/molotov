@@ -46,7 +46,7 @@
 
 class nsIArray;
 class nsIBrowserDOMWindow153;
-class nsIBaseWindow;
+class nsIBaseWindow153;
 class nsIContent;
 class nsICookieJarSettings;
 class nsIDocShellTreeOwner153;

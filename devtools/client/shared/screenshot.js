@@ -302,7 +302,7 @@ function saveToClipboard(base64URI) {
     ].createInstance(Ci.nsITransferable);
     transferable.init(null);
     transferable.addDataFlavor("image/png");
-    transferable.setTransferData("image/png", img);
+    transferable.setTransferData153("image/png", img);
 
     Services.clipboard.setData(
       transferable,

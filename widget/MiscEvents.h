@@ -54,7 +54,7 @@ class WidgetContentCommandEvent final : public WidgetGUIEvent {
   mozilla::Maybe<nsString> mString;  // [in]
 
   // eContentCommandPasteTransferable
-  nsCOMPtr<nsITransferable> mTransferable;  // [in]
+  nsCOMPtr<nsITransferable153> mTransferable;  // [in]
 
   // eContentCommandScroll
   // for mScroll.mUnit

@@ -253,7 +253,7 @@ const FontHelpers = {
   get enumerator() {
     if (!this._enumerator) {
       this._enumerator = Cc["@mozilla.org/gfx/fontenumerator;1"].createInstance(
-        Ci.nsIFontEnumerator
+        Ci.nsIFontEnumerator153
       );
     }
     return this._enumerator;
@@ -290,19 +290,19 @@ const FontHelpers = {
   },
 
   buildFontOptions(langGroup, fontType) {
-    let fonts = this.enumerator.EnumerateFonts(langGroup, fontType);
+    let fonts = this.enumerator.EnumerateFonts153(langGroup, fontType);
     let defaultFont = null;
     if (fonts.length) {
       defaultFont = this.enumerator.getDefaultFont(langGroup, fontType);
     } else {
-      fonts = this.enumerator.EnumerateFonts(langGroup, "");
+      fonts = this.enumerator.EnumerateFonts153(langGroup, "");
       if (fonts.length) {
         defaultFont = this.enumerator.getDefaultFont(langGroup, "");
       }
     }
 
     if (!this._allFonts) {
-      this._allFonts = this.enumerator.EnumerateAllFonts();
+      this._allFonts = this.enumerator.EnumerateAllFonts153();
     }
 
     const options = [];

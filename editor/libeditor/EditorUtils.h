@@ -25,7 +25,7 @@
 #include "nsRange.h"         // for nsRange
 #include "nsString.h"        // for nsAString, nsString, etc
 
-class nsITransferable;
+class nsITransferable153;
 
 namespace mozilla {
 
@@ -525,7 +525,7 @@ class EditorUtils final {
    * Create an nsITransferable instance which has kTextMime and
    * kMozTextInternal flavors.
    */
-  static Result<nsCOMPtr<nsITransferable>, nsresult>
+  static Result<nsCOMPtr<nsITransferable153>, nsresult>
   CreateTransferableForPlainText(const dom::Document& aDocument);
 };
 

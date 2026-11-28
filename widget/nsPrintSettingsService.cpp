@@ -28,7 +28,8 @@ using namespace mozilla::embedding;
 
 typedef mozilla::layout::RemotePrintJobChild RemotePrintJobChild;
 
-NS_IMPL_ISUPPORTS(nsPrintSettingsService, nsIPrintSettingsService)
+NS_IMPL_ISUPPORTS(nsPrintSettingsService, nsIPrintSettingsService,
+                  nsIPrintSettingsService153)
 
 // Pref Constants
 static const char kMarginTop[] = "print_margin_top";
@@ -175,7 +176,7 @@ nsPrintSettingsService::SerializeToPrintData(nsIPrintSettings* aSettings,
 NS_IMETHODIMP
 nsPrintSettingsService::DeserializeToPrintSettings(const PrintData& data,
                                                    nsIPrintSettings* settings) {
-  settings->SetPageRanges(data.pageRanges());
+  settings->SetPageRanges153(data.pageRanges());
 
   settings->SetEdgeTop(data.edgeTop());
   settings->SetEdgeLeft(data.edgeLeft());
@@ -976,6 +977,115 @@ nsresult nsPrintSettingsService::MaybeSaveLastUsedPrinterNameToPrefs(
     Preferences::SetString(kPrinterName, aPrinterName);
   }
   return NS_OK;
+}
+
+// 52 members, adapted to the later ones.
+
+NS_IMETHODIMP
+nsPrintSettingsService::GetGlobalPrintSettings(
+    nsIPrintSettings52** aGlobalPrintSettings) {
+  NS_ENSURE_ARG_POINTER(aGlobalPrintSettings);
+  if (!mGlobalPrintSettings) {
+    nsresult rv = _CreatePrintSettings(getter_AddRefs(mGlobalPrintSettings));
+    NS_ENSURE_SUCCESS(rv, rv);
+  }
+  nsCOMPtr<nsIPrintSettings52> settings = mGlobalPrintSettings.get();
+  settings.forget(aGlobalPrintSettings);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrintSettingsService::GetNewPrintSettings(
+    nsIPrintSettings52** aNewPrintSettings) {
+  NS_ENSURE_ARG_POINTER(aNewPrintSettings);
+  nsCOMPtr<nsIPrintSettings> settings;
+  nsresult rv = CreateNewPrintSettings(getter_AddRefs(settings));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIPrintSettings52> settings52 = settings.get();
+  settings52.forget(aNewPrintSettings);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrintSettingsService::GetDefaultPrinterName(char16_t** aDefaultPrinterName) {
+  NS_ENSURE_ARG_POINTER(aDefaultPrinterName);
+  nsAutoString name;
+  if (XRE_IsParentProcess()) {
+    GetLastUsedPrinterName(name);
+    if (name.IsEmpty()) {
+      nsCOMPtr<nsIPrinterList> printerList =
+          do_GetService(NS_PRINTER_LIST_CONTRACTID);
+      if (printerList) {
+        printerList->GetSystemDefaultPrinterName(name);
+      }
+    }
+  }
+  *aDefaultPrinterName = ToNewUnicode(name);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsPrintSettingsService::InitPrintSettingsFromPrinter(
+    const char16_t* aPrinterName, nsIPrintSettings52* aPrintSettings) {
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aPrintSettings);
+  NS_ENSURE_ARG(settings);
+  nsAutoString printerName;
+  if (aPrinterName) {
+    printerName.Assign(aPrinterName);
+  } else {
+    nsString defaultName;
+    GetDefaultPrinterName(getter_Copies(defaultName));
+    printerName = defaultName;
+  }
+  return InitPrintSettingsFromPrinter(printerName, settings.get());
+}
+
+NS_IMETHODIMP
+nsPrintSettingsService::InitPrintSettingsFromPrefs(
+    nsIPrintSettings52* aPrintSettings, bool aUsePrinterNamePrefix,
+    uint32_t aFlags) {
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aPrintSettings);
+  NS_ENSURE_ARG(settings);
+  return InitPrintSettingsFromPrefs(settings.get(), aUsePrinterNamePrefix,
+                                    aFlags);
+}
+
+NS_IMETHODIMP
+nsPrintSettingsService::SavePrintSettingsToPrefs(
+    nsIPrintSettings52* aPrintSettings, bool aUsePrinterNamePrefix,
+    uint32_t aFlags) {
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aPrintSettings);
+  NS_ENSURE_ARG(settings);
+  if (aFlags & nsIPrintSettings::kInitSavePrinterName) {
+    nsAutoString printerName;
+    settings->GetPrinterName(printerName);
+    if (!printerName.IsEmpty()) {
+      Preferences::SetString(kPrinterName, printerName);
+    }
+    aFlags &= ~nsIPrintSettings::kInitSavePrinterName;
+  }
+  nsAutoString prtName;
+  nsresult rv =
+      GetAdjustedPrinterName(settings, aUsePrinterNamePrefix, prtName);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return WritePrefs(settings, prtName, aFlags);
+}
+
+NS_IMETHODIMP
+nsPrintSettingsService::SerializeToPrintData(
+    nsIPrintSettings52* aPrintSettings, nsIWebBrowserPrint52* aWebBrowserPrint,
+    PrintData* data) {
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aPrintSettings);
+  NS_ENSURE_ARG(settings);
+  return SerializeToPrintData(settings.get(), data);
+}
+
+NS_IMETHODIMP
+nsPrintSettingsService::DeserializeToPrintSettings(
+    const PrintData& data, nsIPrintSettings52* aPrintSettings) {
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aPrintSettings);
+  NS_ENSURE_ARG(settings);
+  return DeserializeToPrintSettings(data, settings.get());
 }
 
 //-----------------------------------------------------

@@ -42,10 +42,10 @@ class ClipboardGetDataCallback final : public nsIAsyncClipboardRequestCallback {
 
 NS_IMPL_ISUPPORTS(ClipboardGetDataCallback, nsIAsyncClipboardRequestCallback)
 
-static Result<nsCOMPtr<nsITransferable>, nsresult> CreateTransferable(
+static Result<nsCOMPtr<nsITransferable153>, nsresult> CreateTransferable(
     const nsTArray<nsCString>& aTypes) {
   nsresult rv;
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   if (NS_FAILED(rv)) {
     return Err(rv);
@@ -57,7 +57,7 @@ static Result<nsCOMPtr<nsITransferable>, nsresult> CreateTransferable(
   // The flag is set because we are not sure whether the clipboard data is used
   // in a private browsing context. The transferable is only used in this scope,
   // so the cache would not reduce memory consumption anyway.
-  trans->SetIsPrivateData(true);
+  trans->SetIsPrivateData153(true);
   // Fill out flavors for transferable
   for (uint32_t t = 0; t < aTypes.Length(); t++) {
     MOZ_TRY(trans->AddDataFlavor(aTypes[t].get()));
@@ -84,7 +84,7 @@ IPCResult ClipboardReadRequestParent::RecvGetData(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsITransferable> trans = result.unwrap();
+  nsCOMPtr<nsITransferable153> trans = result.unwrap();
   RefPtr<ClipboardGetDataCallback> callback =
       MakeRefPtr<ClipboardGetDataCallback>([self = RefPtr{this},
                                             resolver = std::move(aResolver),
@@ -140,7 +140,7 @@ IPCResult ClipboardReadRequestParent::RecvGetDataSync(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsITransferable> trans = result.unwrap();
+  nsCOMPtr<nsITransferable153> trans = result.unwrap();
   nsresult rv = mClipboardDataSnapshot->GetDataSync(trans);
   if (NS_FAILED(rv)) {
     *aTransferableDataOrError = rv;

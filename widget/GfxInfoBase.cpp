@@ -5,8 +5,10 @@
 
 #include "GfxInfoBase.h"
 
-#include <mutex>  // std::call_once
+#include <iterator>  // std::size
+#include <mutex>     // std::call_once
 
+#include "nsIClassInfoImpl.h"
 #include "GfxDriverInfo.h"
 #include "js/Array.h"               // JS::GetArrayLength, JS::NewArrayObject
 #include "js/PropertyAndElement.h"  // JS_SetElement, JS_SetProperty
@@ -129,8 +131,7 @@ using namespace mozilla::widget;
 using namespace mozilla::gfx;
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(GfxInfoBase, nsIGfxInfo, nsIObserver,
-                  nsISupportsWeakReference)
+namespace {
 
 #define BLOCKLIST_PREF_BRANCH "gfx.blacklist."
 #define SUGGESTED_VERSION_PREF BLOCKLIST_PREF_BRANCH "suggested-driver-version"

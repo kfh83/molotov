@@ -327,7 +327,7 @@ export async function installAddonsFromFilePicker() {
   ]);
   const nsIFilePicker = Ci.nsIFilePicker;
   var fp = Cc["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
-  fp.init(
+  fp.init153(
     window.browsingContext,
     dialogTitle.value,
     nsIFilePicker.modeOpenMultiple

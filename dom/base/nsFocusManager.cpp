@@ -771,7 +771,7 @@ void nsFocusManager::WindowRaised(mozIDOMWindowProxy* aWindow,
   // ensure that the window is enabled and visible
   nsCOMPtr<nsIDocShellTreeOwner153> treeOwner;
   docShellAsItem->GetTreeOwner(getter_AddRefs(treeOwner));
-  if (nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(treeOwner)) {
+  if (nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(treeOwner)) {
     bool isEnabled = true;
     if (NS_SUCCEEDED(baseWindow->GetEnabled(&isEnabled)) && !isEnabled) {
       return;
@@ -2310,7 +2310,7 @@ bool nsFocusManager::IsWindowVisible(nsPIDOMWindowOuter* aWindow) {
   }
 
   nsCOMPtr<nsIDocShell153> docShell = aWindow->GetDocShell();
-  nsCOMPtr<nsIBaseWindow> baseWin(do_QueryInterface(docShell));
+  nsCOMPtr<nsIBaseWindow153> baseWin(do_QueryInterface(docShell));
   if (!baseWin) {
     return false;
   }
@@ -3229,7 +3229,7 @@ void nsFocusManager::RaiseWindow(nsPIDOMWindowOuter* aWindow,
     }
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin =
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin =
       do_QueryInterface(aWindow->GetDocShell());
   if (treeOwnerAsWin) {
     nsCOMPtr<nsIWidget> widget;

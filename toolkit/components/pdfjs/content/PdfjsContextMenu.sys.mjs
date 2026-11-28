@@ -96,7 +96,7 @@ export class PdfjsContextMenu {
       hasSelectedEditor,
     } = this.#pdfStates;
 
-    const hasEmptyClipboard = !Services.clipboard.hasDataMatchingFlavors(
+    const hasEmptyClipboard = !Services.clipboard.hasDataMatchingFlavors153(
       ["application/pdfjs"],
       Ci.nsIClipboard.kGlobalClipboard
     );

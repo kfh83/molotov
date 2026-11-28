@@ -645,7 +645,7 @@ var dataProviders = {
         adapterVendorID: null,
         adapterDeviceID: null,
         adapterSubsysID: null,
-        adapterRAM: null,
+        adapterRAM153: "adapterRAM",
         adapterDriver: "adapterDrivers",
         adapterDriverVendor: "driverVendor",
         adapterDriverVersion: "driverVersion",
@@ -655,7 +655,7 @@ var dataProviders = {
         adapterVendorID2: null,
         adapterDeviceID2: null,
         adapterSubsysID2: null,
-        adapterRAM2: null,
+        adapterRAM2153: "adapterRAM2",
         adapterDriver2: "adapterDrivers2",
         adapterDriverVendor2: "driverVendor2",
         adapterDriverVersion2: "driverVersion2",
@@ -754,7 +754,7 @@ var dataProviders = {
 
       let failureIndices = {};
 
-      let failures = gfxInfo.getFailures(failureIndices);
+      let failures = gfxInfo.getFailures153(failureIndices);
       if (failures.length) {
         data.failures = failures;
         if (failureIndices.value.length == failures.length) {

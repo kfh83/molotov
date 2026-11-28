@@ -39,12 +39,12 @@ class AutoCopyListener final {
  private:
 #ifdef XP_MACOSX
   // On macOS, cache the current selection to send to service menu of macOS.
-  static const nsIClipboard::ClipboardType sClipboardID =
-      nsIClipboard::kSelectionCache;
+  static const nsIClipboard153::ClipboardType sClipboardID =
+      nsIClipboard153::kSelectionCache;
 #else
   // Make the normal Selection notifies auto-copy listener of its changes.
-  static const nsIClipboard::ClipboardType sClipboardID =
-      nsIClipboard::kSelectionClipboard;
+  static const nsIClipboard153::ClipboardType sClipboardID =
+      nsIClipboard153::kSelectionClipboard;
 #endif
 };
 

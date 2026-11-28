@@ -18,8 +18,8 @@
 using namespace mozilla;
 using namespace mozilla::widget;
 
-NS_IMPL_COMPONENT_FACTORY(nsIClipboard) {
-  nsCOMPtr<nsIClipboard> inst = new HeadlessClipboard();
+NS_IMPL_COMPONENT_FACTORY(nsIClipboard153) {
+  nsCOMPtr<nsIClipboard153> inst = new HeadlessClipboard();
 
   return inst.forget();
 }

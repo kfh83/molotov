@@ -35,7 +35,7 @@
 class nsDocumentFragment;
 class nsFrameSelection;
 class nsHTMLDocument;
-class nsITransferable;
+class nsITransferable153;
 class nsRange;
 class nsStaticAtom;
 class nsStyledElement;
@@ -172,7 +172,7 @@ class HTMLEditor final : public EditorBase,
 
   dom::EditContext* GetEditContext() const final;
 
-  bool CanPaste(nsIClipboard::ClipboardType aClipboardType) const final;
+  bool CanPaste(nsIClipboard153::ClipboardType aClipboardType) const final;
   using EditorBase::CanPaste;
 
   MOZ_CAN_RUN_SCRIPT NS_IMETHOD DeleteNode(nsINode* aNode,
@@ -275,12 +275,12 @@ class HTMLEditor final : public EditorBase,
    *                            called by system.
    */
   MOZ_CAN_RUN_SCRIPT nsresult
-  PasteNoFormattingAsAction(nsIClipboard::ClipboardType aClipboardType,
+  PasteNoFormattingAsAction(nsIClipboard153::ClipboardType aClipboardType,
                             DispatchPasteEvent aDispatchPasteEvent,
                             DataTransfer* aDataTransfer = nullptr,
                             nsIPrincipal* aPrincipal = nullptr);
 
-  bool CanPasteTransferable(nsITransferable* aTransferable) final;
+  bool CanPasteTransferable(nsITransferable153* aTransferable) final;
 
   MOZ_CAN_RUN_SCRIPT nsresult
   InsertLineBreakAsAction(nsIPrincipal* aPrincipal = nullptr) final;
@@ -3305,15 +3305,15 @@ class HTMLEditor final : public EditorBase,
 
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
   HandlePaste(AutoEditActionDataSetter& aEditActionData,
-              nsIClipboard::ClipboardType aClipboardType,
+              nsIClipboard153::ClipboardType aClipboardType,
               DataTransfer* aDataTransfer) final;
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
   HandlePasteAsQuotation(AutoEditActionDataSetter& aEditActionData,
-                         nsIClipboard::ClipboardType aClipboardType,
+                         nsIClipboard153::ClipboardType aClipboardType,
                          DataTransfer* aDataTransfer) final;
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
   HandlePasteTransferable(AutoEditActionDataSetter& aEditActionData,
-                          nsITransferable& aTransferable) final;
+                          nsITransferable153& aTransferable) final;
 
   /**
    * PasteInternal() pasts text with replacing selected content.
@@ -3325,7 +3325,7 @@ class HTMLEditor final : public EditorBase,
    * @param aEditingHost        The editing host.
    */
   MOZ_CAN_RUN_SCRIPT nsresult
-  PasteInternal(nsIClipboard::ClipboardType aClipboardType,
+  PasteInternal(nsIClipboard153::ClipboardType aClipboardType,
                 DataTransfer* aDataTransfer, const Element& aEditingHost);
 
   [[nodiscard]] MOZ_CAN_RUN_SCRIPT nsresult
@@ -3957,7 +3957,7 @@ class HTMLEditor final : public EditorBase,
 
   // Methods for handling plaintext quotations
   MOZ_CAN_RUN_SCRIPT nsresult PasteAsPlaintextQuotation(
-      nsIClipboard::ClipboardType aSelectionType, DataTransfer* aDataTransfer,
+      nsIClipboard153::ClipboardType aSelectionType, DataTransfer* aDataTransfer,
       const Element& aEditingHost);
 
   enum class AddCites { No, Yes };
@@ -3988,12 +3988,12 @@ class HTMLEditor final : public EditorBase,
       const Element& aEditingHost);
 
   class HTMLTransferablePreparer;
-  nsresult PrepareHTMLTransferable(nsITransferable** aTransferable,
+  nsresult PrepareHTMLTransferable(nsITransferable153** aTransferable,
                                    const Element* aEditingHost) const;
 
   enum class HavePrivateHTMLFlavor { No, Yes };
   MOZ_CAN_RUN_SCRIPT nsresult InsertFromTransferableAtSelection(
-      nsITransferable* aTransferable, const nsAString& aContextStr,
+      nsITransferable153* aTransferable, const nsAString& aContextStr,
       const nsAString& aInfoStr, HavePrivateHTMLFlavor aHavePrivateHTMLFlavor,
       const Element& aEditingHost);
 
@@ -4014,7 +4014,7 @@ class HTMLEditor final : public EditorBase,
       DeleteSelectedContent aDeleteSelectedContent);
 
   static HavePrivateHTMLFlavor DataTransferOrClipboardHasPrivateHTMLFlavor(
-      DataTransfer* aDataTransfer, nsIClipboard* clipboard);
+      DataTransfer* aDataTransfer, nsIClipboard153* clipboard);
 
   /**
    * CF_HTML:

@@ -19,7 +19,12 @@ export class FilePickerDelegate {
   _filesInWebKitDirectory = [];
 
   /* ----------  nsIFilePicker  ---------- */
-  init(aBrowsingContext, aTitle, aMode) {
+  init(aParent, aTitle, aMode) {
+    this.init153(aParent.browsingContext, aTitle, aMode);
+  }
+
+  /* ----------  nsIFilePicker153  ---------- */
+  init153(aBrowsingContext, aTitle, aMode) {
     let mode;
     switch (aMode) {
       case Ci.nsIFilePicker.modeOpen:
@@ -47,6 +52,10 @@ export class FilePickerDelegate {
   }
 
   get mode() {
+    return this._mode;
+  }
+
+  get mode153() {
     return this._mode;
   }
 
@@ -289,4 +298,5 @@ FilePickerDelegate.prototype.classID = Components.ID(
 );
 FilePickerDelegate.prototype.QueryInterface = ChromeUtils.generateQI([
   "nsIFilePicker",
+  "nsIFilePicker153",
 ]);

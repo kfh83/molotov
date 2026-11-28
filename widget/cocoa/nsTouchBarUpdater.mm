@@ -18,7 +18,7 @@ NS_IMPL_ISUPPORTS(nsTouchBarUpdater, nsITouchBarUpdater);
 
 NS_IMETHODIMP
 nsTouchBarUpdater::UpdateTouchBarInputs(
-    nsIBaseWindow* aWindow, const nsTArray<RefPtr<nsITouchBarInput>>& aInputs) {
+    nsIBaseWindow153* aWindow, const nsTArray<RefPtr<nsITouchBarInput>>& aInputs) {
   if (!sTouchBarIsInitialized || !aWindow) {
     return NS_OK;
   }
@@ -58,7 +58,7 @@ nsTouchBarUpdater::UpdateTouchBarInputs(
 }
 
 NS_IMETHODIMP
-nsTouchBarUpdater::ShowPopover(nsIBaseWindow* aWindow,
+nsTouchBarUpdater::ShowPopover(nsIBaseWindow153* aWindow,
                                nsITouchBarInput* aPopover, bool aShowing) {
   if (!sTouchBarIsInitialized || !aPopover || !aWindow) {
     return NS_OK;
@@ -96,7 +96,7 @@ nsTouchBarUpdater::IsTouchBarInitialized(bool* aResult) {
   return NS_OK;
 }
 
-BaseWindow* nsTouchBarUpdater::GetCocoaWindow(nsIBaseWindow* aWindow) {
+BaseWindow* nsTouchBarUpdater::GetCocoaWindow(nsIBaseWindow153* aWindow) {
   nsCOMPtr<nsIWidget> widget = aWindow->GetMainWidget();
   if (!widget) {
     return nil;

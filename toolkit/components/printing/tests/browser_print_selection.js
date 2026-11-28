@@ -227,7 +227,7 @@ add_task(async function open_system_print_with_selection_and_pdf() {
       // Ensure that the PDF printer is selected since the way settings are
       // cloned is different in this case.
       is(
-        helper.settings.printerName,
+        helper.settings.printerName153,
         "Mozilla Save to PDF",
         "Mozilla Save to PDF is the current printer."
       );

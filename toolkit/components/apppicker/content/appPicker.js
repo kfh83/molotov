@@ -196,7 +196,7 @@ AppPicker.prototype = {
     var nsIFilePicker = Ci.nsIFilePicker;
     var fp = Cc["@mozilla.org/filepicker;1"].createInstance(nsIFilePicker);
 
-    fp.init(
+    fp.init153(
       window.browsingContext,
       this._incomingParams.title,
       nsIFilePicker.modeOpen

@@ -69,7 +69,7 @@ DataTransfer* ClipboardEvent::GetClipboardData() {
     } else {
       event->mClipboardData = new DataTransfer(
           ToSupports(this), event->mMessage, event->mMessage == ePaste,
-          Some(nsIClipboard::kGlobalClipboard));
+          Some(nsIClipboard153::kGlobalClipboard));
     }
   }
 

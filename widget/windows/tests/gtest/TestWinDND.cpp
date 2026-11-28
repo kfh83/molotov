@@ -168,7 +168,7 @@ nsresult CheckValidUNICODETwo(STGMEDIUM* pSTG) {
   return NS_OK;
 }
 
-nsresult GetTransferableFile(nsCOMPtr<nsITransferable>& pTransferable) {
+nsresult GetTransferableFile(nsCOMPtr<nsITransferable153>& pTransferable) {
   nsresult rv;
 
   nsCOMPtr<nsISupports> genericWrapper = do_QueryInterface(xferFile);
@@ -179,7 +179,7 @@ nsresult GetTransferableFile(nsCOMPtr<nsITransferable>& pTransferable) {
   return rv;
 }
 
-nsresult GetTransferableText(nsCOMPtr<nsITransferable>& pTransferable) {
+nsresult GetTransferableText(nsCOMPtr<nsITransferable153>& pTransferable) {
   nsresult rv;
   constexpr auto mozString = u"Mozilla can drag and drop"_ns;
   nsCOMPtr<nsISupportsString> xferString =
@@ -195,7 +195,7 @@ nsresult GetTransferableText(nsCOMPtr<nsITransferable>& pTransferable) {
   return rv;
 }
 
-nsresult GetTransferableTextTwo(nsCOMPtr<nsITransferable>& pTransferable) {
+nsresult GetTransferableTextTwo(nsCOMPtr<nsITransferable153>& pTransferable) {
   nsresult rv;
   constexpr auto mozString = u" twice over"_ns;
   nsCOMPtr<nsISupportsString> xferString =
@@ -211,7 +211,7 @@ nsresult GetTransferableTextTwo(nsCOMPtr<nsITransferable>& pTransferable) {
   return rv;
 }
 
-nsresult GetTransferableURI(nsCOMPtr<nsITransferable>& pTransferable) {
+nsresult GetTransferableURI(nsCOMPtr<nsITransferable153>& pTransferable) {
   nsresult rv;
 
   nsCOMPtr<nsIURI> xferURI;
@@ -246,7 +246,7 @@ nsresult MakeDataObject(nsIArray* transferableArray,
     if (!dataObjCollection) return NS_ERROR_OUT_OF_MEMORY;
     itemToDrag = dataObjCollection;
     for (uint32_t i = 0; i < itemCount; ++i) {
-      nsCOMPtr<nsITransferable> trans = do_QueryElementAt(transferableArray, i);
+      nsCOMPtr<nsITransferable153> trans = do_QueryElementAt(transferableArray, i);
       if (trans) {
         RefPtr<IDataObject> dataObj;
         rv = nsClipboard::CreateNativeDataObject(trans, getter_AddRefs(dataObj),
@@ -261,7 +261,7 @@ nsresult MakeDataObject(nsIArray* transferableArray,
     }
   }  // if dragging multiple items
   else {
-    nsCOMPtr<nsITransferable> trans = do_QueryElementAt(transferableArray, 0);
+    nsCOMPtr<nsITransferable153> trans = do_QueryElementAt(transferableArray, 0);
     if (trans) {
       rv = nsClipboard::CreateNativeDataObject(trans,
                                                getter_AddRefs(itemToDrag), uri);
@@ -273,7 +273,7 @@ nsresult MakeDataObject(nsIArray* transferableArray,
 
 nsresult Do_CheckOneFile() {
   nsresult rv;
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   nsCOMPtr<nsIMutableArray> transferableArray = nsArray::Create();
   nsCOMPtr<nsISupports> genericWrapper;
   RefPtr<IDataObject> dataObj;
@@ -323,7 +323,7 @@ nsresult Do_CheckOneFile() {
 
 nsresult Do_CheckTwoFiles() {
   nsresult rv;
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   nsCOMPtr<nsIMutableArray> transferableArray = nsArray::Create();
   nsCOMPtr<nsISupports> genericWrapper;
   RefPtr<IDataObject> dataObj;
@@ -385,7 +385,7 @@ nsresult Do_CheckTwoFiles() {
 
 nsresult Do_CheckOneString() {
   nsresult rv;
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   nsCOMPtr<nsIMutableArray> transferableArray = nsArray::Create();
   nsCOMPtr<nsISupports> genericWrapper;
   RefPtr<IDataObject> dataObj;
@@ -452,7 +452,7 @@ nsresult Do_CheckOneString() {
 
 nsresult Do_CheckTwoStrings() {
   nsresult rv;
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   nsCOMPtr<nsIMutableArray> transferableArray = nsArray::Create();
   nsCOMPtr<nsISupports> genericWrapper;
   RefPtr<IDataObject> dataObj;
@@ -531,7 +531,7 @@ nsresult Do_CheckTwoStrings() {
 
 nsresult Do_CheckSetArbitraryData(bool aMultiple) {
   nsresult rv;
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   nsCOMPtr<nsIMutableArray> transferableArray = nsArray::Create();
   nsCOMPtr<nsISupports> genericWrapper;
   RefPtr<IDataObject> dataObj;

@@ -23,7 +23,7 @@ SimpleTest.waitForFocus(async () => {
   const supportString =
     SpecialPowers.Cc["@mozilla.org/supports-string;1"].createInstance(SpecialPowers.Ci.nsISupportsString);
   supportString.data = "plain text";
-  transferable.setTransferData("text/plain", supportString);
+  transferable.setTransferData153("text/plain", supportString);
 
   function getValue(aElement) {
     if (aElement.tagName.toLowerCase() == "input" ||

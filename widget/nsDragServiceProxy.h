@@ -44,12 +44,12 @@ class nsDragServiceProxy : public nsBaseDragService {
   NS_INLINE_DECL_REFCOUNTING_INHERITED(nsDragServiceProxy, nsBaseDragService)
   nsDragServiceProxy();
 
-  already_AddRefed<nsIDragSession> CreateDragSession() override;
+  already_AddRefed<nsIDragSession153> CreateDragSession() override;
 
-  nsIDragSession* StartDragSession(nsISupports* aWidgetProvider) override;
+  nsIDragSession153* StartDragSession(nsISupports* aWidgetProvider) override;
 
   NS_IMETHOD GetCurrentSession(nsISupports* aWidgetProvider,
-                               nsIDragSession** aSession) override;
+                               nsIDragSession153** aSession) override;
 
  private:
   virtual ~nsDragServiceProxy();

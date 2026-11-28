@@ -54,10 +54,10 @@ class MockDragServiceController;
 /**
  * Platform-agnostic base for nsIDragSession.
  */
-class nsBaseDragSession : public nsIDragSession {
+class nsBaseDragSession : public nsIDragSession153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIDRAGSESSION
+  NS_DECL_NSIDRAGSESSION153
 
   int32_t TakeChildProcessDragAction();
 
@@ -100,6 +100,9 @@ class nsBaseDragSession : public nsIDragSession {
       mozilla::dom::DataTransfer* aDataTransfer, bool aIsSynthesizedForTests);
 
  protected:
+  friend class nsDragService52;
+  friend class nsDragSession52;
+
   nsBaseDragSession();
   virtual ~nsBaseDragSession();
 
@@ -257,14 +260,14 @@ class nsBaseDragSession : public nsIDragSession {
   // session
   nsContentPolicyType mContentPolicyType = nsIContentPolicy::TYPE_OTHER;
 
-  uint32_t mDragAction = nsIDragService::DRAGDROP_ACTION_NONE;
+  uint32_t mDragAction = nsIDragService153::DRAGDROP_ACTION_NONE;
   uint32_t mDragActionFromChildProcess =
-      nsIDragService::DRAGDROP_ACTION_UNINITIALIZED;
+      nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED;
 
   // mEffectAllowedForTests stores allowed effects at invoking the drag
   // for tests.
   uint32_t mEffectAllowedForTests =
-      nsIDragService::DRAGDROP_ACTION_UNINITIALIZED;
+      nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED;
 
   // The input source of the drag event. Possible values are from MouseEvent.
   uint16_t mInputSource = mozilla::dom::MouseEvent_Binding::MOZ_SOURCE_MOUSE;
@@ -287,21 +290,24 @@ class nsBaseDragSession : public nsIDragSession {
   bool mEndingSession = false;
   // true if mImage should be used to set a drag image
   bool mHasImage = false;
+
+  // Firefox 52's nsIDragSession.targetSize; nothing reads it here.
+  nsSize mTargetSize;
 };
 
 /**
  * Platform-agnostic base for nsIDragService.
  */
-class nsBaseDragService : public nsIDragService {
+class nsBaseDragService : public nsIDragService153 {
  public:
   nsBaseDragService();
 
   // nsISupports
   NS_DECL_ISUPPORTS
 
-  NS_DECL_NSIDRAGSERVICE
+  NS_DECL_NSIDRAGSERVICE153
 
-  using nsIDragService::GetCurrentSession;
+  using nsIDragService153::GetCurrentSession;
 
   uint32_t GetSuppressLevel() { return mSuppressLevel; };
 
@@ -312,14 +318,16 @@ class nsBaseDragService : public nsIDragService {
   static nsIWidget* GetWidgetFromWidgetProvider(nsISupports* aWidgetProvider);
 
  protected:
+  friend class nsDragService52;
+
   virtual ~nsBaseDragService();
 
-  virtual already_AddRefed<nsIDragSession> CreateDragSession() = 0;
+  virtual already_AddRefed<nsIDragSession153> CreateDragSession() = 0;
 
   // The drag session representing the user's current actions, if any.
   // This value is only valid in the parent process.  For child
   // process drag sessions, see BrowserChild and PuppetWidget.
-  RefPtr<nsIDragSession> mCurrentParentDragSession;
+  RefPtr<nsIDragSession153> mCurrentParentDragSession;
 
   // Sub-region for tree-selections.
   mozilla::Maybe<mozilla::CSSIntRegion> mRegion;

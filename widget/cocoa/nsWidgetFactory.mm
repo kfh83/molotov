@@ -42,8 +42,8 @@
 using namespace mozilla;
 using namespace mozilla::widget;
 
-NS_IMPL_COMPONENT_FACTORY(nsIClipboard) {
-  nsCOMPtr<nsIClipboard> inst;
+NS_IMPL_COMPONENT_FACTORY(nsIClipboard153) {
+  nsCOMPtr<nsIClipboard153> inst;
   if (gfxPlatform::IsHeadless()) {
     inst = new HeadlessClipboard();
   } else {
@@ -74,16 +74,18 @@ NS_IMPL_COMPONENT_FACTORY(nsIClipboard) {
 MAKE_GENERIC_CTOR(nsFilePicker, nsIFilePicker)
 MAKE_GENERIC_CTOR(nsColorPicker, nsIColorPicker)
 MAKE_GENERIC_CTOR(nsSound, nsISound)
-MAKE_GENERIC_CTOR(nsTransferable, nsITransferable)
-MAKE_GENERIC_CTOR(nsHTMLFormatConverter, nsIFormatConverter)
-MAKE_GENERIC_CTOR(nsClipboardHelper, nsIClipboardHelper)
-MAKE_GENERIC_CTOR(nsDragService, nsIDragService)
+MAKE_GENERIC_CTOR(nsTransferable, nsITransferable153)
+MAKE_GENERIC_CTOR(nsHTMLFormatConverter, nsIFormatConverter153)
+MAKE_GENERIC_CTOR(nsClipboardHelper, nsIClipboardHelper153)
+MAKE_GENERIC_CTOR(nsDragService, nsIDragService153)
 MAKE_GENERIC_CTOR(nsDeviceContextSpecX, nsIDeviceContextSpec)
 MAKE_GENERIC_CTOR(nsPrinterListCUPS, nsIPrinterList)
 MAKE_GENERIC_CTOR_INIT(nsPrintSettingsServiceX, nsIPrintSettingsService, Init)
 MAKE_GENERIC_CTOR_INIT(nsPrintDialogServiceX, nsIPrintDialogService, Init)
 MAKE_GENERIC_SINGLETON_CTOR(nsUserIdleServiceX, nsUserIdleServiceX::GetInstance)
-MAKE_GENERIC_SINGLETON_CTOR(ScreenManager, ScreenManager::GetAddRefedSingleton)
+NS_IMPL_COMPONENT_FACTORY(ScreenManager) {
+  return ScreenManager::GetAddRefedSingleton().downcast<nsIScreenManager>();
+}
 MAKE_GENERIC_CTOR_INIT(MacOSNotificationCenter, nsIAlertsService, Init)
 
 #include "nsMacDockSupport.h"

@@ -37,6 +37,7 @@ class ChromeTooltipListener;
 
 class nsDocShellTreeOwner final : public nsIDocShellTreeOwner153,
                                   public nsIBaseWindow,
+                                  public nsIBaseWindow153,
                                   public nsIInterfaceRequestor,
                                   public nsIWebProgressListener153,
                                   public nsIDOMEventListener153,
@@ -46,7 +47,8 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner153,
  public:
   NS_DECL_ISUPPORTS
 
-  NS_DECL_NSIBASEWINDOW
+  NS_DECL_NSIBASEWINDOW153
+  NS_DECL_NSIBASEWINDOW_52_ADAPTER
   NS_DECL_NSIDOCSHELLTREEOWNER153
   NS_DECL_NSIDOMEVENTLISTENER153
   NS_DECL_NSIINTERFACEREQUESTOR
@@ -80,7 +82,7 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner153,
   // that object.  Otherwise, they return an addrefed pointer.  If the
   // WebBrowserChrome object doesn't exist, they return nullptr.
   already_AddRefed<nsIWebBrowserChrome> GetWebBrowserChrome();
-  already_AddRefed<nsIBaseWindow> GetOwnerWin();
+  already_AddRefed<nsIBaseWindow153> GetOwnerWin();
   already_AddRefed<nsIInterfaceRequestor> GetOwnerRequestor();
 
  protected:
@@ -90,7 +92,7 @@ class nsDocShellTreeOwner final : public nsIDocShellTreeOwner153,
   nsIDocShellTreeItem153* mPrimaryContentShell;
 
   nsIWebBrowserChrome* mWebBrowserChrome;
-  nsIBaseWindow* mOwnerWin;
+  nsIBaseWindow153* mOwnerWin;
   nsIInterfaceRequestor* mOwnerRequestor;
 
   nsWeakPtr mWebBrowserChromeWeak;  // nsIWebBrowserChrome

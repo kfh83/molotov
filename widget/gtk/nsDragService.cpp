@@ -270,7 +270,7 @@ int DragData::GetURIsNum() const {
   return urlNum;
 }
 
-bool DragData::Export(nsITransferable* aTransferable, uint32_t aItemIndex) {
+bool DragData::Export(nsITransferable153* aTransferable, uint32_t aItemIndex) {
   GUniquePtr<gchar> flavorName(gdk_atom_name(mDataFlavor));
 
   LOGDRAG("DragData::Export() MIME %s index %d", flavorName.get(), aItemIndex);
@@ -658,7 +658,7 @@ nsDragService::nsDragService() {
 #endif
 }
 
-already_AddRefed<nsIDragSession> nsDragService::CreateDragSession() {
+already_AddRefed<nsIDragSession153> nsDragService::CreateDragSession() {
 #ifdef MOZ_WAYLAND
   if (StaticPrefs::widget_wayland_native_data_session_AtStartup() &&
       widget::GdkIsWaylandDisplay()) {
@@ -733,7 +733,7 @@ static void OnSourceGrabEventAfter(GtkWidget* widget, GdkEvent* event,
     // Update the cursor position.  The last of these recorded gets used for
     // the eDragEnd event.
     nsDragService* dragService = static_cast<nsDragService*>(user_data);
-    nsCOMPtr<nsIDragSession> session;
+    nsCOMPtr<nsIDragSession153> session;
     dragService->GetCurrentSession(nullptr, getter_AddRefs(session));
     if (session) {
       gint scale = mozilla::widget::ScreenHelperGTK::GetGTKMonitorScaleFactor();
@@ -849,11 +849,11 @@ nsresult nsDragSession::InvokeDragSessionImpl(
   // save our action type
   GdkDragAction action = GDK_ACTION_DEFAULT;
 
-  if (aActionType & nsIDragService::DRAGDROP_ACTION_COPY)
+  if (aActionType & nsIDragService153::DRAGDROP_ACTION_COPY)
     action = (GdkDragAction)(action | GDK_ACTION_COPY);
-  if (aActionType & nsIDragService::DRAGDROP_ACTION_MOVE)
+  if (aActionType & nsIDragService153::DRAGDROP_ACTION_MOVE)
     action = (GdkDragAction)(action | GDK_ACTION_MOVE);
-  if (aActionType & nsIDragService::DRAGDROP_ACTION_LINK)
+  if (aActionType & nsIDragService153::DRAGDROP_ACTION_LINK)
     action = (GdkDragAction)(action | GDK_ACTION_LINK);
 
   GdkEvent* existingEvent = widget::GetLastPointerDownEvent();
@@ -918,7 +918,7 @@ nsresult nsDragSession::InvokeDragSessionImpl(
   return rv;
 }
 
-nsIDragSession* nsDragService::StartDragSession(nsISupports* aWidgetProvider) {
+nsIDragSession153* nsDragService::StartDragSession(nsISupports* aWidgetProvider) {
   return nsBaseDragService::StartDragSession(aWidgetProvider);
 }
 
@@ -982,7 +982,7 @@ nsresult nsDragSession::EndDragSessionImpl(bool aDoneDrag,
   }
 
   // unset our drag action
-  SetDragAction(nsIDragService::DRAGDROP_ACTION_NONE);
+  SetDragAction(nsIDragService153::DRAGDROP_ACTION_NONE);
 
   // start timer to remove temporary files
   if (mTemporaryFiles.Count() > 0 && !mTempFileTimerID) {
@@ -1092,7 +1092,7 @@ nsDragSession::GetNumDropItems(uint32_t* aNumItems) {
 // Spins event loop, called from JS.
 // Can lead to another round of drag_motion events.
 NS_IMETHODIMP
-nsDragSession::GetData(nsITransferable* aTransferable, uint32_t aItemIndex) {
+nsDragSession::GetData(nsITransferable153* aTransferable, uint32_t aItemIndex) {
   LOGDRAGSERVICE("nsDragSession::GetData(), index %d", aItemIndex);
 
   // make sure that we have a transferable
@@ -1125,7 +1125,7 @@ nsDragSession::GetData(nsITransferable* aTransferable, uint32_t aItemIndex) {
       nsCString& flavorStr = flavors[i];
       LOGDRAGSERVICE("  [%d] flavor is %s\n", i, flavorStr.get());
       // get the item with the right index
-      nsCOMPtr<nsITransferable> item =
+      nsCOMPtr<nsITransferable153> item =
           do_QueryElementAt(mSourceDataItems, aItemIndex);
       if (!item) continue;
 
@@ -1273,7 +1273,7 @@ nsDragSession::IsDataFlavorSupported(const char* aDataFlavor, bool* _retval) {
     mSourceDataItems->GetLength(&numDragItems);
     LOGDRAGSERVICE("  drag items %d", numDragItems);
     for (uint32_t itemIndex = 0; itemIndex < numDragItems; ++itemIndex) {
-      nsCOMPtr<nsITransferable> currItem =
+      nsCOMPtr<nsITransferable153> currItem =
           do_QueryElementAt(mSourceDataItems, itemIndex);
       if (currItem) {
         nsTArray<nsCString> flavors;
@@ -1448,7 +1448,7 @@ GtkTargetList* nsDragSession::GetSourceList(void) {
 
     // check what flavours are supported so we can decide what other
     // targets to advertise.
-    nsCOMPtr<nsITransferable> currItem = do_QueryElementAt(mSourceDataItems, 0);
+    nsCOMPtr<nsITransferable153> currItem = do_QueryElementAt(mSourceDataItems, 0);
 
     if (currItem) {
       nsTArray<nsCString> flavors;
@@ -1464,7 +1464,7 @@ GtkTargetList* nsDragSession::GetSourceList(void) {
       }
     }  // if item is a transferable
   } else if (numDragItems == 1) {
-    nsCOMPtr<nsITransferable> currItem = do_QueryElementAt(mSourceDataItems, 0);
+    nsCOMPtr<nsITransferable153> currItem = do_QueryElementAt(mSourceDataItems, 0);
     if (currItem) {
       nsTArray<nsCString> flavors;
       currItem->FlavorsTransferableCanExport(flavors);
@@ -1625,23 +1625,23 @@ void nsDragSession::SourceEndDragSession(GdkDragContext* aContext,
     // unusual action combinations as NONE.
     if (!action) {
       LOGDRAGSERVICE("  drop action is none");
-      dropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
+      dropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
     } else if (action & GDK_ACTION_COPY) {
       LOGDRAGSERVICE("  drop action is copy");
-      dropEffect = nsIDragService::DRAGDROP_ACTION_COPY;
+      dropEffect = nsIDragService153::DRAGDROP_ACTION_COPY;
     } else if (action & GDK_ACTION_LINK) {
       LOGDRAGSERVICE("  drop action is link");
-      dropEffect = nsIDragService::DRAGDROP_ACTION_LINK;
+      dropEffect = nsIDragService153::DRAGDROP_ACTION_LINK;
     } else if (action & GDK_ACTION_MOVE) {
       LOGDRAGSERVICE("  drop action is move");
-      dropEffect = nsIDragService::DRAGDROP_ACTION_MOVE;
+      dropEffect = nsIDragService153::DRAGDROP_ACTION_MOVE;
     } else {
       LOGDRAGSERVICE("  drop action is copy");
-      dropEffect = nsIDragService::DRAGDROP_ACTION_COPY;
+      dropEffect = nsIDragService153::DRAGDROP_ACTION_COPY;
     }
   } else {
     LOGDRAGSERVICE("  drop action is none");
-    dropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
+    dropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
     if (aResult != GTK_DRAG_RESULT_NO_TARGET) {
       LOGDRAGSERVICE("  drop is user chancelled\n");
       mUserCancelled = true;
@@ -1663,7 +1663,7 @@ void nsDragSession::SourceEndDragSession(GdkDragContext* aContext,
                         &nsDragSession::EndDragSessionMainThread));
 }
 
-static nsresult GetDownloadDetails(nsITransferable* aTransferable,
+static nsresult GetDownloadDetails(nsITransferable153* aTransferable,
                                    nsIURI** aSourceURI, nsAString& aFilename) {
   *aSourceURI = nullptr;
   MOZ_ASSERT(aTransferable != nullptr, "aTransferable must not be null");
@@ -1719,7 +1719,7 @@ static nsresult GetDownloadDetails(nsITransferable* aTransferable,
 }
 
 // See nsContentAreaDragDropDataProvider::GetFlavorData() for reference.
-nsresult nsDragSession::CreateTempFile(nsITransferable* aItem,
+nsresult nsDragSession::CreateTempFile(nsITransferable153* aItem,
                                        nsACString& aURI) {
   LOGDRAGSERVICE("nsDragSession::CreateTempFile()");
 
@@ -1761,7 +1761,7 @@ nsresult nsDragSession::CreateTempFile(nsITransferable* aItem,
 
   // create and open channel for source uri
   nsCOMPtr<nsIPrincipal> principal = aItem->GetDataPrincipal();
-  nsContentPolicyType contentPolicyType = aItem->GetContentPolicyType();
+  nsContentPolicyType contentPolicyType = aItem->GetContentPolicyType153();
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
       aItem->GetCookieJarSettings();
   rv = NS_NewChannel(getter_AddRefs(channel), sourceURI, principal,
@@ -1853,7 +1853,7 @@ nsresult nsDragSession::CreateTempFile(nsITransferable* aItem,
 }
 
 bool nsDragSession::SourceDataAppendURLFileItem(nsACString& aURI,
-                                                nsITransferable* aItem) {
+                                                nsITransferable153* aItem) {
   // If there is a file available, create a URI from the file.
   nsCOMPtr<nsISupports> data;
   nsresult rv = aItem->GetTransferData(kFileMime, getter_AddRefs(data));
@@ -1869,7 +1869,7 @@ bool nsDragSession::SourceDataAppendURLFileItem(nsACString& aURI,
   return false;
 }
 
-bool nsDragSession::SourceDataAppendURLItem(nsITransferable* aItem,
+bool nsDragSession::SourceDataAppendURLItem(nsITransferable153* aItem,
                                             bool aExternalDrop,
                                             nsACString& aURI) {
   nsCOMPtr<nsISupports> data;
@@ -1936,7 +1936,7 @@ void nsDragSession::SourceDataGetUriList(GdkDragContext* aContext,
 
   nsAutoCString uriList;
   for (uint32_t i = 0; i < aDragItems; i++) {
-    nsCOMPtr<nsITransferable> item = do_QueryElementAt(mSourceDataItems, i);
+    nsCOMPtr<nsITransferable153> item = do_QueryElementAt(mSourceDataItems, i);
     if (!item) {
       continue;
     }
@@ -1960,7 +1960,7 @@ void nsDragSession::SourceDataGetUriList(GdkDragContext* aContext,
                          uriList.Length());
 }
 
-bool nsDragSession::SourceDataGetImage(nsITransferable* aItem,
+bool nsDragSession::SourceDataGetImage(nsITransferable153* aItem,
                                        GtkSelectionData* aSelectionData) {
   LOGDRAGSERVICE("nsDragSession::SourceDataGetImage()");
 
@@ -1985,7 +1985,7 @@ bool nsDragSession::SourceDataGetImage(nsITransferable* aItem,
   return true;
 }
 
-bool nsDragSession::SourceDataGetXDND(nsITransferable* aItem,
+bool nsDragSession::SourceDataGetXDND(nsITransferable153* aItem,
                                       GdkDragContext* aContext,
                                       GtkSelectionData* aSelectionData) {
   LOGDRAGSERVICE("nsDragSession::SourceDataGetXDND");
@@ -2079,7 +2079,7 @@ bool nsDragSession::SourceDataGetXDND(nsITransferable* aItem,
   return true;
 }
 
-bool nsDragSession::SourceDataGetText(nsITransferable* aItem,
+bool nsDragSession::SourceDataGetText(nsITransferable153* aItem,
                                       const nsACString& aMIMEType,
                                       bool aNeedToDoConversionToPlainText,
                                       GtkSelectionData* aSelectionData) {
@@ -2158,7 +2158,7 @@ void nsDragSession::SourceDataGet(GtkWidget* aWidget, GdkDragContext* aContext,
   }
 #endif
 
-  nsCOMPtr<nsITransferable> item = do_QueryElementAt(mSourceDataItems, 0);
+  nsCOMPtr<nsITransferable153> item = do_QueryElementAt(mSourceDataItems, 0);
   if (!item) {
     LOGDRAGSERVICE("  Failed to get SourceDataItems!");
     return;
@@ -2243,7 +2243,7 @@ void nsDragSession::SourceDataGet(GtkWidget* aWidget, GdkDragContext* aContext,
 void nsDragSession::SourceBeginDrag(GdkDragContext* aContext) {
   LOGDRAGSERVICE("nsDragSession::SourceBeginDrag(%p)\n", aContext);
 
-  nsCOMPtr<nsITransferable> transferable =
+  nsCOMPtr<nsITransferable153> transferable =
       do_QueryElementAt(mSourceDataItems, 0);
   if (!transferable) {
     LOGDRAGSERVICE("  missing transferable!");
@@ -2710,25 +2710,25 @@ void nsDragSession::SetDragActionGtk(GdkDragAction aGdkAction) {
   LOGDRAGSERVICE("nsDragSession::SetDragActionGtk() action [%d]", aGdkAction);
 
   // default is to do nothing
-  int action = nsIDragService::DRAGDROP_ACTION_NONE;
+  int action = nsIDragService153::DRAGDROP_ACTION_NONE;
 
   // set the default just in case nothing matches below
   if (aGdkAction & GDK_ACTION_DEFAULT) {
     LOGDRAGSERVICE("nsDragSession::UpdateDragActionGtk(): set default move");
-    action = nsIDragService::DRAGDROP_ACTION_MOVE;
+    action = nsIDragService153::DRAGDROP_ACTION_MOVE;
   }
   // first check to see if move is set
   if (aGdkAction & GDK_ACTION_MOVE) {
     LOGDRAGSERVICE("nsDragSession::UpdateDragActionGtk(): set explicit move");
-    action = nsIDragService::DRAGDROP_ACTION_MOVE;
+    action = nsIDragService153::DRAGDROP_ACTION_MOVE;
   } else if (aGdkAction & GDK_ACTION_LINK) {
     // then fall to the others
     LOGDRAGSERVICE("nsDragSession::UpdateDragActionGtk(): set explicit link");
-    action = nsIDragService::DRAGDROP_ACTION_LINK;
+    action = nsIDragService153::DRAGDROP_ACTION_LINK;
   } else if (aGdkAction & GDK_ACTION_COPY) {
     // copy is ctrl
     LOGDRAGSERVICE("nsDragSession::UpdateDragActionGtk(): set explicit copy");
-    action = nsIDragService::DRAGDROP_ACTION_COPY;
+    action = nsIDragService153::DRAGDROP_ACTION_COPY;
   }
 
   // update the drag information
@@ -2740,14 +2740,14 @@ GdkDragAction nsDragSession::GetDragActionGtk() {
   if (mCanDrop) {
     // notify the dragger if we can drop
     switch (mDragAction) {
-      case nsIDragService::DRAGDROP_ACTION_COPY:
+      case nsIDragService153::DRAGDROP_ACTION_COPY:
         action = GDK_ACTION_COPY;
         break;
-      case nsIDragService::DRAGDROP_ACTION_LINK:
+      case nsIDragService153::DRAGDROP_ACTION_LINK:
         action = GDK_ACTION_LINK;
         break;
       // if mCanDrop we switch DRAGDROP_ACTION_NONE to default.
-      case nsIDragService::DRAGDROP_ACTION_NONE:
+      case nsIDragService153::DRAGDROP_ACTION_NONE:
       default:
         action = GDK_ACTION_MOVE;
         break;

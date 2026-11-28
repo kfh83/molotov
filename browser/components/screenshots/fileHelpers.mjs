@@ -304,7 +304,7 @@ function promiseTargetFile(aFpP, win) {
 
     let fp = makeFilePicker();
     let titleKey = aFpP.fpTitleKey;
-    fp.init(
+    fp.init153(
       win.browsingContext,
       ContentAreaUtils.stringBundle.GetStringFromName(titleKey),
       Ci.nsIFilePicker.modeSave

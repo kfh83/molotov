@@ -58,14 +58,14 @@ const Ci = SpecialPowers.Ci;
 function hasExpectedFlavors() {
   var cb = SpecialPowers.Services.clipboard;
 
-  ok(cb.hasDataMatchingFlavors(["text/plain"], cb.kGlobalClipboard),
+  ok(cb.hasDataMatchingFlavors153(["text/plain"], cb.kGlobalClipboard),
      "The clipboard has text/plain");
 
-  ok(cb.hasDataMatchingFlavors(["text/html"], cb.kGlobalClipboard),
+  ok(cb.hasDataMatchingFlavors153(["text/html"], cb.kGlobalClipboard),
      "The clipboard has text/html");
 
   if (navigator.appVersion.includes("Win")) {
-    ok(cb.hasDataMatchingFlavors(["application/x-moz-nativehtml"], cb.kGlobalClipboard),
+    ok(cb.hasDataMatchingFlavors153(["application/x-moz-nativehtml"], cb.kGlobalClipboard),
        "The clipboard has application/x-moz-nativehtml");
   }
 }

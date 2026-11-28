@@ -1816,7 +1816,7 @@ async function getImageSizeFromClipboard() {
     SpecialPowers.wrap(window).browsingContext.currentWindowContext
   );
   const data = {};
-  trans.getTransferData(flavor, data);
+  trans.getTransferData153(flavor, data);
 
   ok(data.value, "screenshot exists");
 

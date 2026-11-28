@@ -83,12 +83,16 @@ class FilePickerHandlerClass {
       createInstance(aOuter, iid) {
         const filePickerProxy = {
           init() {},
+          init153() {},
           open: openCallback => {
             openCallback.done(Ci.nsIFilePicker.returnCancel);
           },
           displayDirectory: null,
           file: null,
-          QueryInterface: ChromeUtils.generateQI(["nsIFilePicker"]),
+          QueryInterface: ChromeUtils.generateQI([
+            "nsIFilePicker",
+            "nsIFilePicker153",
+          ]),
         };
         return filePickerProxy.QueryInterface(iid);
       },

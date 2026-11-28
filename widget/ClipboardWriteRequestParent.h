@@ -26,7 +26,7 @@ class ClipboardWriteRequestParent final
 
   explicit ClipboardWriteRequestParent(ContentParent* aManager);
 
-  nsresult Init(const nsIClipboard::ClipboardType aClipboardType,
+  nsresult Init(const nsIClipboard153::ClipboardType aClipboardType,
                 mozilla::dom::WindowContext* aSettingWindowContext);
 
   IPCResult RecvSetData(const IPCTransferable& aTransferable);

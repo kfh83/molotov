@@ -22,7 +22,9 @@ ChromeUtils.defineLazyGetter(
   lazy,
   "gCanGetPermissionsOnPlatformPromise",
   () => {
-    let fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+    let fp = Cc["@mozilla.org/filepicker;1"].createInstance(
+      Ci.nsIFilePicker153
+    );
     return fp.isModeSupported(Ci.nsIFilePicker.modeGetFolder);
   }
 );

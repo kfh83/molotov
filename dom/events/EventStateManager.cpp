@@ -1079,7 +1079,7 @@ nsresult EventStateManager::PreHandleEvent(nsPresContext* aPresContext,
   }
 
   static constexpr auto const allowSynthesisForTests = []() -> bool {
-    nsCOMPtr<nsIDragService> dragService =
+    nsCOMPtr<nsIDragService153> dragService =
         do_GetService("@mozilla.org/widget/dragservice;1");
     return dragService &&
            !dragService->GetNeverAllowSessionIsSynthesizedForTests();
@@ -2295,10 +2295,10 @@ void EventStateManager::DispatchCrossProcessEvent(WidgetEvent* aEvent,
       browserParent->MaybeInvokeDragSession(aEvent->mMessage);
 
       RefPtr<nsIWidget> widget = browserParent->GetTopLevelWidget();
-      nsCOMPtr<nsIDragSession> dragSession =
+      nsCOMPtr<nsIDragSession153> dragSession =
           nsContentUtils::GetDragSession(widget);
-      uint32_t dropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
-      uint32_t action = nsIDragService::DRAGDROP_ACTION_NONE;
+      uint32_t dropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
+      uint32_t action = nsIDragService153::DRAGDROP_ACTION_NONE;
       nsCOMPtr<nsIPrincipal> principal;
       nsCOMPtr<nsIPolicyContainer> policyContainer;
 
@@ -2689,12 +2689,12 @@ void EventStateManager::StopTrackingDragGesture(bool aClearInChildProcesses) {
   mGestureDownTopLevelRemoteTarget = nullptr;
 
   // Only notify if there is NOT a drag session active in the parent.
-  RefPtr<nsIDragSession> dragSession =
+  RefPtr<nsIDragSession153> dragSession =
       nsContentUtils::GetDragSession(mPresContext);
   if (dragSession) {
     return;
   }
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (!dragService) {
     return;
@@ -3107,7 +3107,7 @@ bool EventStateManager::DoDefaultDragStart(
     RemoteDragStartData* aDragStartData, nsIPrincipal* aPrincipal,
     nsIPolicyContainer* aPolicyContainer,
     nsICookieJarSettings* aCookieJarSettings) {
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   if (!dragService) return false;
 
@@ -3123,7 +3123,7 @@ bool EventStateManager::DoDefaultDragStart(
   if (MOZ_UNLIKELY(!mPresContext)) {
     return true;
   }
-  nsCOMPtr<nsIDragSession> dragSession =
+  nsCOMPtr<nsIDragSession153> dragSession =
       dragService->GetCurrentSession(mPresContext->GetRootWidget());
   if (dragSession && !dragSession->IsSynthesizedForTests()) {
     return true;
@@ -3154,10 +3154,10 @@ bool EventStateManager::DoDefaultDragStart(
   // check which drag effect should initially be used. If the effect was not
   // set, just use all actions, otherwise Windows won't allow a drop.
   uint32_t action = aDataTransfer->EffectAllowedInt();
-  if (action == nsIDragService::DRAGDROP_ACTION_UNINITIALIZED) {
-    action = nsIDragService::DRAGDROP_ACTION_COPY |
-             nsIDragService::DRAGDROP_ACTION_MOVE |
-             nsIDragService::DRAGDROP_ACTION_LINK;
+  if (action == nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED) {
+    action = nsIDragService153::DRAGDROP_ACTION_COPY |
+             nsIDragService153::DRAGDROP_ACTION_MOVE |
+             nsIDragService153::DRAGDROP_ACTION_LINK;
   }
 
   // get any custom drag image that was set
@@ -4579,7 +4579,7 @@ nsresult EventStateManager::PostHandleEvent(nsPresContext* aPresContext,
         }
       }
 
-      nsCOMPtr<nsIDragSession> dragSession =
+      nsCOMPtr<nsIDragSession153> dragSession =
           nsContentUtils::GetDragSession(mPresContext);
       if (!dragSession) break;
 
@@ -4610,8 +4610,8 @@ nsresult EventStateManager::PostHandleEvent(nsPresContext* aPresContext,
       // don't cancel the event or set the effectAllowed or dropEffect to
       // "none". This way, if the event is just ignored, no drop will be
       // allowed.
-      uint32_t dropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
-      uint32_t action = nsIDragService::DRAGDROP_ACTION_NONE;
+      uint32_t dropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
+      uint32_t action = nsIDragService153::DRAGDROP_ACTION_NONE;
       if (nsEventStatus_eConsumeNoDefault == *aStatus) {
         // If the event has initialized its mDataTransfer, use it.
         // Or the event has not been initialized its mDataTransfer, but
@@ -4639,13 +4639,13 @@ nsresult EventStateManager::PostHandleEvent(nsPresContext* aPresContext,
           // filter the drop effect based on the action. Use UNINITIALIZED as
           // any effect is allowed.
           dropEffect = nsContentUtils::FilterDropEffect(
-              action, nsIDragService::DRAGDROP_ACTION_UNINITIALIZED);
+              action, nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED);
         }
 
         // At this point, if the dataTransfer is null, it means that the
         // drag was originally started by directly calling the drag service.
         // Just assume that all effects are allowed.
-        uint32_t effectAllowed = nsIDragService::DRAGDROP_ACTION_UNINITIALIZED;
+        uint32_t effectAllowed = nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED;
         if (dataTransfer) {
           effectAllowed = dataTransfer->EffectAllowedInt();
         }
@@ -4656,16 +4656,16 @@ nsresult EventStateManager::PostHandleEvent(nsPresContext* aPresContext,
         // effectAllowed state doesn't include that type of action. If the
         // dropEffect is "none", then the action will be 'none' so a drop will
         // not be allowed.
-        if (effectAllowed == nsIDragService::DRAGDROP_ACTION_UNINITIALIZED ||
+        if (effectAllowed == nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED ||
             dropEffect & effectAllowed)
           action = dropEffect;
 
-        if (action == nsIDragService::DRAGDROP_ACTION_NONE)
-          dropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
+        if (action == nsIDragService153::DRAGDROP_ACTION_NONE)
+          dropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
 
         // inform the drag session that a drop is allowed on this node.
         dragSession->SetDragAction(action);
-        dragSession->SetCanDrop(action != nsIDragService::DRAGDROP_ACTION_NONE);
+        dragSession->SetCanDrop(action != nsIDragService153::DRAGDROP_ACTION_NONE);
 
         // For now, do this only for dragover.
         // XXXsmaug dragenter needs some more work.
@@ -4695,9 +4695,9 @@ nsresult EventStateManager::PostHandleEvent(nsPresContext* aPresContext,
 
     case eDrop: {
       if (aEvent->mFlags.mIsSynthesizedForTests) {
-        nsCOMPtr<nsIDragService> dragService =
+        nsCOMPtr<nsIDragService153> dragService =
             do_GetService("@mozilla.org/widget/dragservice;1");
-        nsCOMPtr<nsIDragSession> dragSession =
+        nsCOMPtr<nsIDragSession153> dragSession =
             nsContentUtils::GetDragSession(mPresContext);
         if (dragSession && dragService &&
             !dragService->GetNeverAllowSessionIsSynthesizedForTests()) {
@@ -4733,8 +4733,8 @@ nsresult EventStateManager::PostHandleEvent(nsPresContext* aPresContext,
       if (auto* bc = BrowserChild::GetFrom(presContext->GetDocShell())) {
         // SendUpdateDropEffect to prevent nsIDragService from waiting for
         // response of forwarded dragexit event.
-        bc->SendUpdateDropEffect(nsIDragService::DRAGDROP_ACTION_NONE,
-                                 nsIDragService::DRAGDROP_ACTION_NONE);
+        bc->SendUpdateDropEffect(nsIDragService153::DRAGDROP_ACTION_NONE,
+                                 nsIDragService153::DRAGDROP_ACTION_NONE);
       }
       break;
     }
@@ -5987,7 +5987,7 @@ void EventStateManager::SetPointerLock(nsIWidget* aWidget,
   WheelTransaction::EndTransaction();
 
   // Deal with DnD events
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
 
   if (PointerLockManager::IsLocked()) {
@@ -6195,7 +6195,7 @@ void EventStateManager::UpdateDragDataTransfer(WidgetDragEvent* dragEvent) {
     return;
   }
 
-  nsCOMPtr<nsIDragSession> dragSession =
+  nsCOMPtr<nsIDragSession153> dragSession =
       nsContentUtils::GetDragSession(mPresContext);
 
   if (dragSession) {
@@ -6530,12 +6530,12 @@ nsresult EventStateManager::HandleMiddleClickPaste(
   // Don't modify selection here because we've already set caret to the point
   // at "mousedown" event.
 
-  nsIClipboard::ClipboardType clipboardType = nsIClipboard::kGlobalClipboard;
-  nsCOMPtr<nsIClipboard> clipboardService =
+  nsIClipboard153::ClipboardType clipboardType = nsIClipboard153::kGlobalClipboard;
+  nsCOMPtr<nsIClipboard153> clipboardService =
       do_GetService("@mozilla.org/widget/clipboard;1");
   if (clipboardService && clipboardService->IsClipboardTypeSupported(
-                              nsIClipboard::kSelectionClipboard)) {
-    clipboardType = nsIClipboard::kSelectionClipboard;
+                              nsIClipboard153::kSelectionClipboard)) {
+    clipboardType = nsIClipboard153::kSelectionClipboard;
   }
 
   RefPtr<DataTransfer> dataTransfer;
@@ -7082,7 +7082,7 @@ Element* EventStateManager::GetFocusedElement() {
 bool EventStateManager::IsShellVisible(nsIDocShell153* aShell) {
   NS_ASSERTION(aShell, "docshell is null");
 
-  nsCOMPtr<nsIBaseWindow> basewin = do_QueryInterface(aShell);
+  nsCOMPtr<nsIBaseWindow153> basewin = do_QueryInterface(aShell);
   if (!basewin) return true;
 
   bool isVisible = true;

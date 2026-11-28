@@ -2690,7 +2690,7 @@ function saveReportsToFile() {
   };
 
   try {
-    fp.init(
+    fp.init153(
       window.browsingContext,
       "Save Memory Reports",
       Ci.nsIFilePicker.modeSave

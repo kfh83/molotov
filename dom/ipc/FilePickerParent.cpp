@@ -21,11 +21,11 @@
 using namespace mozilla::dom;
 
 NS_IMPL_ISUPPORTS(FilePickerParent::FilePickerShownCallback,
-                  nsIFilePickerShownCallback);
+                  nsIFilePickerShownCallback153);
 
 NS_IMETHODIMP
 FilePickerParent::FilePickerShownCallback::Done(
-    nsIFilePicker::ResultCode aResult) {
+    nsIFilePicker153::ResultCode aResult) {
   if (mFilePickerParent) {
     mFilePickerParent->Done(aResult);
   }
@@ -132,7 +132,7 @@ void FilePickerParent::SendFilesOrDirectories(
     const nsTArray<RefPtr<BlobImpl>>& aFilesInWebKitDirectory) {
   ContentParent* parent = BrowserParent::GetFrom(Manager())->Manager();
 
-  if (mMode == nsIFilePicker::modeGetFolder) {
+  if (mMode == nsIFilePicker153::modeGetFolder) {
     MOZ_ASSERT(aData.Length() <= 1);
     if (aData.IsEmpty()) {
       (void)Send__delete__(this, void_t(), mResult);
@@ -185,16 +185,16 @@ void FilePickerParent::SendFilesOrDirectories(
   (void)Send__delete__(this, inblobs, mResult);
 }
 
-void FilePickerParent::Done(nsIFilePicker::ResultCode aResult) {
+void FilePickerParent::Done(nsIFilePicker153::ResultCode aResult) {
   mResult = aResult;
 
-  if (mResult != nsIFilePicker::returnOK) {
+  if (mResult != nsIFilePicker153::returnOK) {
     (void)Send__delete__(this, void_t(), mResult);
     return;
   }
 
   nsTArray<nsCOMPtr<nsIFile>> files;
-  if (mMode == nsIFilePicker::modeOpenMultiple) {
+  if (mMode == nsIFilePicker153::modeOpenMultiple) {
     nsCOMPtr<nsISimpleEnumerator> iter;
     NS_ENSURE_SUCCESS_VOID(mFilePicker->GetFiles(getter_AddRefs(iter)));
 
@@ -224,7 +224,7 @@ void FilePickerParent::Done(nsIFilePicker::ResultCode aResult) {
   nsTArray<RefPtr<BlobImpl>> blobsInWebKitDirectory;
 
 #ifdef MOZ_WIDGET_ANDROID
-  if (mMode == nsIFilePicker::modeGetFolder) {
+  if (mMode == nsIFilePicker153::modeGetFolder) {
     nsCOMPtr<nsISimpleEnumerator> iter;
     if (NS_SUCCEEDED(
             mFilePicker->GetDomFilesInWebKitDirectory(getter_AddRefs(iter)))) {
@@ -246,11 +246,11 @@ void FilePickerParent::Done(nsIFilePicker::ResultCode aResult) {
   MOZ_ASSERT(!mRunnable);
   mRunnable =
       new IORunnable(this, std::move(files), std::move(blobsInWebKitDirectory),
-                     mMode == nsIFilePicker::modeGetFolder);
+                     mMode == nsIFilePicker153::modeGetFolder);
 
   // Dispatch to background thread to do I/O:
   if (!mRunnable->Dispatch()) {
-    (void)Send__delete__(this, void_t(), nsIFilePicker::returnCancel);
+    (void)Send__delete__(this, void_t(), nsIFilePicker153::returnCancel);
   }
 }
 
@@ -275,9 +275,9 @@ mozilla::ipc::IPCResult FilePickerParent::RecvOpen(
     nsTArray<nsString>&& aFilters, nsTArray<nsString>&& aFilterNames,
     nsTArray<nsString>&& aRawFilters, const nsString& aDisplayDirectory,
     const nsString& aDisplaySpecialDirectory, const nsString& aOkButtonLabel,
-    const nsIFilePicker::CaptureTarget& aCapture) {
+    const nsIFilePicker153::CaptureTarget& aCapture) {
   if (!CreateFilePicker()) {
-    (void)Send__delete__(this, void_t(), nsIFilePicker::returnCancel);
+    (void)Send__delete__(this, void_t(), nsIFilePicker153::returnCancel);
     return IPC_OK();
   }
 

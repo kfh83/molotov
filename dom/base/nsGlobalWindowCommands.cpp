@@ -520,7 +520,7 @@ nsresult nsClipboardCommand::DoCommand(const nsACString& aCommandName,
 
   bool actionTaken = false;
   nsCopySupport::FireClipboardEvent(
-      eventMessage, Some(nsIClipboard::kGlobalClipboard), presShell, nullptr,
+      eventMessage, Some(nsIClipboard153::kGlobalClipboard), presShell, nullptr,
       dataTransfer, &actionTaken);
 
   return actionTaken ? NS_OK : NS_SUCCESS_DOM_NO_OPERATION;

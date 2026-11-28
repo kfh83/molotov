@@ -267,7 +267,7 @@ add_task(async function test_library_text() {
     Services.clipboard.getData(xferable, Ci.nsIClipboard.kGlobalClipboard);
     let data = {};
     let type = {};
-    xferable.getAnyTransferData(type, data);
+    xferable.getAnyTransferData153(type, data);
     data = data.value.QueryInterface(Ci.nsISupportsString).data;
     type = type.value;
     Assert.equal(type, testCase.flavor);

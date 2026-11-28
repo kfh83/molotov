@@ -37,14 +37,14 @@ class nsFilePickerProxy : public nsBaseFilePicker,
 
   NS_DECL_ISUPPORTS
 
-  // nsIFilePicker (less what's in nsBaseFilePicker)
+  // nsIFilePicker153 (less what's in nsBaseFilePicker)
   NS_IMETHOD Init(mozilla::dom::BrowsingContext* aBrowsingContext,
-                  const nsAString& aTitle, nsIFilePicker::Mode aMode,
+                  const nsAString& aTitle, nsIFilePicker153::Mode aMode,
                   nsISupports* aGlobal) override;
   NS_IMETHOD AppendFilter(const nsAString& aTitle,
                           const nsAString& aFilter) override;
-  NS_IMETHOD GetCapture(nsIFilePicker::CaptureTarget* aCapture) override;
-  NS_IMETHOD SetCapture(nsIFilePicker::CaptureTarget aCapture) override;
+  NS_IMETHOD GetCapture(nsIFilePicker153::CaptureTarget* aCapture) override;
+  NS_IMETHOD SetCapture(nsIFilePicker153::CaptureTarget aCapture) override;
   NS_IMETHOD GetDefaultString(nsAString& aDefaultString) override;
   NS_IMETHOD SetDefaultString(const nsAString& aDefaultString) override;
   NS_IMETHOD GetDefaultExtension(nsAString& aDefaultExtension) override;
@@ -61,12 +61,12 @@ class nsFilePickerProxy : public nsBaseFilePicker,
   NS_IMETHOD GetDomFilesInWebKitDirectory(
       nsISimpleEnumerator** aValue) override;
 
-  NS_IMETHOD Open(nsIFilePickerShownCallback* aCallback) override;
+  NS_IMETHOD Open(nsIFilePickerShownCallback153* aCallback) override;
 
   // PFilePickerChild
   virtual mozilla::ipc::IPCResult Recv__delete__(
       const MaybeInputData& aData,
-      const nsIFilePicker::ResultCode& aResult) override;
+      const nsIFilePicker153::ResultCode& aResult) override;
 
  private:
   ~nsFilePickerProxy();
@@ -76,14 +76,14 @@ class nsFilePickerProxy : public nsBaseFilePicker,
   void ActorDestroy(ActorDestroyReason aWhy) override;
 
   nsTArray<mozilla::dom::OwningFileOrDirectory> mFilesOrDirectories;
-  nsCOMPtr<nsIFilePickerShownCallback> mCallback;
+  nsCOMPtr<nsIFilePickerShownCallback153> mCallback;
   nsTArray<mozilla::dom::OwningFileOrDirectory> mFilesInWebKitDirectory;
 
   int16_t mSelectedType;
   nsString mFile;
   nsString mDefault;
   nsString mDefaultExtension;
-  nsIFilePicker::CaptureTarget mCapture;
+  nsIFilePicker153::CaptureTarget mCapture;
 
   bool mIPCActive;
 

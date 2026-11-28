@@ -62,12 +62,12 @@ function printpreview(options = {}) {
     }
   }
   var settings = Cc["@mozilla.org/gfx/printsettings-service;1"]
-                       .getService(Ci.nsIPrintSettingsService).createNewPrintSettings();
+                       .getService(Ci.nsIPrintSettingsService153).createNewPrintSettings();
   settings.printBGColors = true;
-  settings.headerStrLeft = "";
-  settings.headerStrRight = "";
-  settings.footerStrLeft = "";
-  settings.footerStrRight = "";
+  settings.headerStrLeft153 = "";
+  settings.headerStrRight153 = "";
+  settings.footerStrLeft153 = "";
+  settings.footerStrRight153 = "";
   settings.unwriteableMarginTop = 0;
   settings.unwriteableMarginRight = 0;
   settings.unwriteableMarginLeft = 0;
@@ -1250,10 +1250,10 @@ async function runTest41() {
         unwriteableMarginRight: 2,
         unwriteableMarginTop: 2,
         unwriteableMarginBottom: 2,
-        headerStrLeft: "|",
-        headerStrRight: "||",
-        footerStrLeft: "|||",
-        footerStrRight: "||||",
+        headerStrLeft153: "|",
+        headerStrRight153: "||",
+        footerStrLeft153: "|||",
+        footerStrRight153: "||||",
       },
     },
     ref: {
@@ -1393,10 +1393,10 @@ async function runTest47() {
         unwriteableMarginRight: 0,
         unwriteableMarginTop: 0,
         unwriteableMarginBottom: 0,
-        headerStrLeft: "||||",
-        headerStrRight: "||||",
-        footerStrLeft: "||||",
-        footerStrRight: "||||",
+        headerStrLeft153: "||||",
+        headerStrRight153: "||||",
+        footerStrLeft153: "||||",
+        footerStrRight153: "||||",
       },
     },
     ref: {

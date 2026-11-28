@@ -24,7 +24,7 @@ add_task(async function testSanityCheckPaperList() {
     await helper.waitForSettingsEvent();
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       mockPrinterName,
       "The Fake Printer is current printer"
     );
@@ -65,7 +65,7 @@ add_task(async function testEmptyPaperListGetsFallbackPaperSizes() {
     await helper.waitForSettingsEvent();
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       mockPrinterName,
       "The Fake Printer is current printer"
     );

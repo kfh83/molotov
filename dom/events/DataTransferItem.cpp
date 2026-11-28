@@ -153,7 +153,7 @@ void DataTransferItem::FillInExternalData() {
     format = kURLDataMime;
   }
 
-  nsCOMPtr<nsITransferable> trans = mDataTransfer->GetTransferable();
+  nsCOMPtr<nsITransferable153> trans = mDataTransfer->GetTransferable();
   if (!trans) {
     trans = do_CreateInstance("@mozilla.org/widget/transferable;1");
     if (NS_WARN_IF(!trans)) {
@@ -185,7 +185,7 @@ void DataTransferItem::FillInExternalData() {
         return;
       }
     } else {
-      nsCOMPtr<nsIDragSession> dragSession =
+      nsCOMPtr<nsIDragSession153> dragSession =
           mDataTransfer->GetOwnerDragSession();
       if (!dragSession) {
         return;

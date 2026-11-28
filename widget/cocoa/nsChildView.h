@@ -148,7 +148,7 @@ class WidgetRenderingContext;
   // the mouse exits or there is a drop. This prevents us from having to
   // re-establish the connection to the service manager many times per second
   // when handling |draggingUpdated:| messages.
-  nsIDragService* mDragService;
+  nsIDragService153* mDragService;
 
   // Gestures support
   //

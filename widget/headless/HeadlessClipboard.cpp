@@ -23,11 +23,11 @@ HeadlessClipboard::HeadlessClipboard()
 }
 
 NS_IMETHODIMP
-HeadlessClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
+HeadlessClipboard::SetNativeClipboardData(nsITransferable153* aTransferable,
                                           ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(aTransferable);
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   // Clear out the clipboard in order to set the new data.
   EmptyNativeClipboardData(aWhichClipboard);
@@ -71,7 +71,7 @@ HeadlessClipboard::GetNativeClipboardData(const nsACString& aFlavor,
                                           ClipboardType aWhichClipboard,
                                           uint64_t aThreshold) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   auto& clipboard = mClipboards[aWhichClipboard];
   MOZ_ASSERT(clipboard);
@@ -104,7 +104,7 @@ HeadlessClipboard::GetNativeClipboardData(const nsACString& aFlavor,
 nsresult HeadlessClipboard::EmptyNativeClipboardData(
     ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
   auto& clipboard = mClipboards[aWhichClipboard];
   MOZ_ASSERT(clipboard);
   clipboard->Clear();
@@ -115,7 +115,7 @@ mozilla::Result<int32_t, nsresult>
 HeadlessClipboard::GetNativeClipboardSequenceNumber(
     ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
   auto& clipboard = mClipboards[aWhichClipboard];
   MOZ_ASSERT(clipboard);
   return clipboard->GetChangeCount();
@@ -126,7 +126,7 @@ mozilla::Result<bool, nsresult>
 HeadlessClipboard::HasNativeClipboardDataMatchingFlavors(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   auto& clipboard = mClipboards[aWhichClipboard];
   MOZ_ASSERT(clipboard);

@@ -19,7 +19,7 @@ SharingUtils.testOnlyMockUIUtils({
   shareUrl(url, title) {
     shareUrlSpy(url, title);
   },
-  QueryInterface: ChromeUtils.generateQI([Ci.nsIWindowsUIUtils]),
+  QueryInterface: ChromeUtils.generateQI([Ci.nsIWindowsUIUtils153]),
 });
 
 registerCleanupFunction(function () {

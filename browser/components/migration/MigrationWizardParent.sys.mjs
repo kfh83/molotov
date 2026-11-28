@@ -222,7 +222,7 @@ export class MigrationWizardParent extends JSWindowActorParent {
 
     let { result, path } = await new Promise(resolve => {
       let fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
-      fp.init(
+      fp.init153(
         window.browsingContext,
         filePickerConfig.title,
         Ci.nsIFilePicker.modeOpen
@@ -307,7 +307,7 @@ export class MigrationWizardParent extends JSWindowActorParent {
 
     let { result, path } = await new Promise(resolve => {
       let fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
-      fp.init(
+      fp.init153(
         window.browsingContext,
         filePickerConfig.title,
         Ci.nsIFilePicker.modeOpen

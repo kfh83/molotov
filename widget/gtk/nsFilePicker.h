@@ -21,9 +21,9 @@ class nsFilePicker final : public nsBaseFilePicker {
 
   NS_DECL_ISUPPORTS
 
-  // nsIFilePicker (less what's in nsBaseFilePicker)
-  NS_IMETHOD Open(nsIFilePickerShownCallback* aCallback) override;
-  NS_IMETHOD IsModeSupported(nsIFilePicker::Mode, JSContext*,
+  // nsIFilePicker153 (less what's in nsBaseFilePicker)
+  NS_IMETHOD Open(nsIFilePickerShownCallback153* aCallback) override;
+  NS_IMETHOD IsModeSupported(nsIFilePicker153::Mode, JSContext*,
                              mozilla::dom::Promise**) override;
   NS_IMETHOD AppendFilters(int32_t aFilterMask) override;
   NS_IMETHOD AppendFilter(const nsAString& aTitle,
@@ -65,10 +65,10 @@ class nsFilePicker final : public nsBaseFilePicker {
   void ClearPortalState();
 #endif
 
-  void DoneCommon(ResultCode, nsCOMPtr<nsIFilePickerShownCallback>);
+  void DoneCommon(ResultCode, nsCOMPtr<nsIFilePickerShownCallback153>);
 
   RefPtr<nsWindow> mParentWidget;
-  nsCOMPtr<nsIFilePickerShownCallback> mCallback;
+  nsCOMPtr<nsIFilePickerShownCallback153> mCallback;
   nsCOMArray<nsIFile> mFiles;
 
   int32_t mSelectedType = 0;

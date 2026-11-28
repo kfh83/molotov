@@ -47,7 +47,7 @@ class ColorPickerParent : public PColorPickerParent {
 
   RefPtr<BrowsingContext> mBrowsingContext;
   RefPtr<ColorPickerShownCallback> mCallback;
-  nsCOMPtr<nsIColorPicker> mPicker;
+  nsCOMPtr<nsIColorPicker153> mPicker;
 
   nsString mTitle;
   nsString mInitialColor;

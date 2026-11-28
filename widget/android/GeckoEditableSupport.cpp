@@ -1698,7 +1698,7 @@ void GeckoEditableSupport::OnImeInsertImage(jni::ByteArray::Param aData,
     return;
   }
 
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1");
   if (NS_WARN_IF(!trans)) {
     return;

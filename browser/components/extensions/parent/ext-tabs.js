@@ -1433,7 +1433,7 @@ this.tabs = class extends ExtensionAPIPersistent {
           }
           filename = DownloadPaths.sanitize(filename);
 
-          picker.init(
+          picker.init153(
             activeTab.documentGlobal.browsingContext,
             title,
             Ci.nsIFilePicker.modeSave
@@ -1462,16 +1462,16 @@ this.tabs = class extends ExtensionAPIPersistent {
 
                 let psService = Cc[
                   "@mozilla.org/gfx/printsettings-service;1"
-                ].getService(Ci.nsIPrintSettingsService);
+                ].getService(Ci.nsIPrintSettingsService153);
                 let printSettings = psService.createNewPrintSettings();
 
-                printSettings.printerName = "";
+                printSettings.printerName153 = "";
                 printSettings.isInitializedFromPrinter = true;
                 printSettings.isInitializedFromPrefs = true;
 
                 printSettings.outputDestination =
-                  Ci.nsIPrintSettings.kOutputDestinationFile;
-                printSettings.toFileName = picker.file.path;
+                  Ci.nsIPrintSettings153.kOutputDestinationFile;
+                printSettings.toFileName153 = picker.file.path;
 
                 printSettings.printSilent = true;
 
@@ -1529,22 +1529,22 @@ this.tabs = class extends ExtensionAPIPersistent {
                   printSettings.marginBottom = pageSettings.marginBottom;
                 }
                 if (pageSettings.headerLeft !== null) {
-                  printSettings.headerStrLeft = pageSettings.headerLeft;
+                  printSettings.headerStrLeft153 = pageSettings.headerLeft;
                 }
                 if (pageSettings.headerCenter !== null) {
-                  printSettings.headerStrCenter = pageSettings.headerCenter;
+                  printSettings.headerStrCenter153 = pageSettings.headerCenter;
                 }
                 if (pageSettings.headerRight !== null) {
-                  printSettings.headerStrRight = pageSettings.headerRight;
+                  printSettings.headerStrRight153 = pageSettings.headerRight;
                 }
                 if (pageSettings.footerLeft !== null) {
-                  printSettings.footerStrLeft = pageSettings.footerLeft;
+                  printSettings.footerStrLeft153 = pageSettings.footerLeft;
                 }
                 if (pageSettings.footerCenter !== null) {
-                  printSettings.footerStrCenter = pageSettings.footerCenter;
+                  printSettings.footerStrCenter153 = pageSettings.footerCenter;
                 }
                 if (pageSettings.footerRight !== null) {
-                  printSettings.footerStrRight = pageSettings.footerRight;
+                  printSettings.footerStrRight153 = pageSettings.footerRight;
                 }
 
                 activeTab.linkedBrowser.browsingContext

@@ -96,8 +96,8 @@ class nsPrintSettingsGTK : public nsPrintSettings {
 
   NS_IMETHOD GetEffectivePageSize(double* aWidth, double* aHeight) override;
 
-  NS_IMETHOD SetPageRanges(const nsTArray<int32_t>&) override;
-  NS_IMETHOD GetPageRanges(nsTArray<int32_t>&) override;
+  NS_IMETHOD SetPageRanges153(const nsTArray<int32_t>&) override;
+  NS_IMETHOD GetPageRanges153(nsTArray<int32_t>&) override;
 
   NS_IMETHOD GetResolution(int32_t* aResolution) override;
   NS_IMETHOD SetResolution(int32_t aResolution) override;

@@ -12,7 +12,7 @@
   {0xa64c82da, 0x7326, 0x4681, {0xa0, 0x95, 0x81, 0x2c, 0xc9, 0x86, 0xe6, 0xde}}
 
 // Hack for ContentChild to be able to know that we're an nsClipboardProxy.
-class nsIClipboardProxy : public nsIClipboard {
+class nsIClipboardProxy : public nsIClipboard153 {
  protected:
   typedef mozilla::dom::ClipboardCapabilities ClipboardCapabilities;
 
@@ -25,7 +25,7 @@ class nsIClipboardProxy : public nsIClipboard {
 class nsClipboardProxy final : public nsIClipboardProxy {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICLIPBOARD
+  NS_DECL_NSICLIPBOARD153
 
   nsClipboardProxy();
 

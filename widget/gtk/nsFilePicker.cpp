@@ -65,20 +65,21 @@ static RefPtr<widget::DBusProxyPromise> CreatePickerPortalPromise() {
 }
 #endif
 
-static GtkFileChooserAction GetGtkFileChooserAction(nsIFilePicker::Mode aMode) {
+static GtkFileChooserAction GetGtkFileChooserAction(
+    nsIFilePicker153::Mode aMode) {
   GtkFileChooserAction action;
 
   switch (aMode) {
-    case nsIFilePicker::modeSave:
+    case nsIFilePicker153::modeSave:
       action = GTK_FILE_CHOOSER_ACTION_SAVE;
       break;
 
-    case nsIFilePicker::modeGetFolder:
+    case nsIFilePicker153::modeGetFolder:
       action = GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER;
       break;
 
-    case nsIFilePicker::modeOpen:
-    case nsIFilePicker::modeOpenMultiple:
+    case nsIFilePicker153::modeOpen:
+    case nsIFilePicker153::modeOpenMultiple:
       action = GTK_FILE_CHOOSER_ACTION_OPEN;
       break;
 
@@ -180,7 +181,8 @@ static nsAutoCString MakeCaseInsensitiveShellGlob(const char* aPattern) {
   return result;
 }
 
-NS_IMPL_ISUPPORTS(nsFilePicker, nsIFilePicker)
+NS_IMPL_CLASSINFO(nsFilePicker, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsFilePicker, nsIFilePicker, nsIFilePicker153)
 
 nsFilePicker::nsFilePicker()
 #ifdef MOZ_ENABLE_DBUS
@@ -208,7 +210,7 @@ void nsFilePicker::ReadValuesFromNonPortalFileChooser(
     GtkFileChooser* file_chooser) {
   mFiles.Clear();
 
-  if (mMode == nsIFilePicker::modeOpenMultiple) {
+  if (mMode == nsIFilePicker153::modeOpenMultiple) {
     mFileURL.Truncate();
 
     GSList* list = gtk_file_chooser_get_filenames(file_chooser);
@@ -242,10 +244,10 @@ void nsFilePicker::InitNative(nsIWidget* aParent, const nsAString& aTitle) {
 }
 
 NS_IMETHODIMP
-nsFilePicker::IsModeSupported(nsIFilePicker::Mode aMode, JSContext* aCx,
+nsFilePicker::IsModeSupported(nsIFilePicker153::Mode aMode, JSContext* aCx,
                               Promise** aRetPromise) {
 #ifdef MOZ_ENABLE_DBUS
-  if (!mPreferPortal || aMode != nsIFilePicker::modeGetFolder) {
+  if (!mPreferPortal || aMode != nsIFilePicker153::modeGetFolder) {
     return nsBaseFilePicker::IsModeSupported(aMode, aCx, aRetPromise);
   }
 
@@ -390,7 +392,7 @@ NS_IMETHODIMP
 nsFilePicker::GetFiles(nsISimpleEnumerator** aFiles) {
   NS_ENSURE_ARG_POINTER(aFiles);
 
-  if (mMode == nsIFilePicker::modeOpenMultiple) {
+  if (mMode == nsIFilePicker153::modeOpenMultiple) {
     return NS_NewArrayEnumerator(aFiles, mFiles, NS_GET_IID(nsIFile));
   }
 
@@ -398,7 +400,7 @@ nsFilePicker::GetFiles(nsISimpleEnumerator** aFiles) {
 }
 
 NS_IMETHODIMP
-nsFilePicker::Open(nsIFilePickerShownCallback* aCallback) {
+nsFilePicker::Open(nsIFilePickerShownCallback153* aCallback) {
   // Can't show two dialogs concurrently with the same filepicker
   if (mIsOpen) {
     return NS_ERROR_NOT_AVAILABLE;
@@ -487,11 +489,11 @@ void nsFilePicker::FinishOpeningPortalWithParent(const nsCString& aHandle) {
   LOG("FinishOpeningPortalWithParent(%s)\n", aHandle.get());
   const char* method = [&] {
     switch (mMode) {
-      case nsIFilePicker::modeOpen:
-      case nsIFilePicker::modeOpenMultiple:
-      case nsIFilePicker::modeGetFolder:
+      case nsIFilePicker153::modeOpen:
+      case nsIFilePicker153::modeOpenMultiple:
+      case nsIFilePicker153::modeGetFolder:
         break;
-      case nsIFilePicker::modeSave:
+      case nsIFilePicker153::modeSave:
         return "SaveFile";
     }
     return "OpenFile";
@@ -507,10 +509,10 @@ void nsFilePicker::FinishOpeningPortalWithParent(const nsCString& aHandle) {
 
   g_variant_builder_add(
       &opt_builder, "{sv}", "multiple",
-      g_variant_new_boolean(mMode == nsIFilePicker::modeOpenMultiple));
+      g_variant_new_boolean(mMode == nsIFilePicker153::modeOpenMultiple));
   g_variant_builder_add(
       &opt_builder, "{sv}", "directory",
-      g_variant_new_boolean(mMode == nsIFilePicker::modeGetFolder));
+      g_variant_new_boolean(mMode == nsIFilePicker153::modeGetFolder));
   if (!mOkButtonLabel.IsEmpty()) {
     g_variant_builder_add(
         &opt_builder, "{sv}", "accept_label",
@@ -548,13 +550,13 @@ void nsFilePicker::FinishOpeningPortalWithParent(const nsCString& aHandle) {
   }
 
   NS_ConvertUTF16toUTF8 defaultName(mDefault);
-  if (!defaultName.IsEmpty() && mMode == nsIFilePicker::modeSave) {
+  if (!defaultName.IsEmpty() && mMode == nsIFilePicker153::modeSave) {
     g_variant_builder_add(&opt_builder, "{sv}", "current_name",
                           g_variant_new_string(defaultName.get()));
   }
 
   if (nsCOMPtr<nsIFile> defaultPath = GetDefaultPath()) {
-    if (!defaultName.IsEmpty() && mMode != nsIFilePicker::modeSave) {
+    if (!defaultName.IsEmpty() && mMode != nsIFilePicker153::modeSave) {
       // Try to select the intended file. Even if it doesn't exist, GTK still
       // switches directories.
       defaultPath->AppendNative(defaultName);
@@ -718,10 +720,10 @@ void nsFilePicker::OpenNonPortal() {
 
   NS_ConvertUTF16toUTF8 defaultName(mDefault);
   switch (mMode) {
-    case nsIFilePicker::modeOpenMultiple:
+    case nsIFilePicker153::modeOpenMultiple:
       gtk_file_chooser_set_select_multiple(file_chooser, TRUE);
       break;
-    case nsIFilePicker::modeSave:
+    case nsIFilePicker153::modeSave:
       gtk_file_chooser_set_current_name(file_chooser, defaultName.get());
       break;
 
@@ -731,7 +733,7 @@ void nsFilePicker::OpenNonPortal() {
   }
 
   if (nsCOMPtr<nsIFile> defaultPath = GetDefaultPath()) {
-    if (!defaultName.IsEmpty() && mMode != nsIFilePicker::modeSave) {
+    if (!defaultName.IsEmpty() && mMode != nsIFilePicker153::modeSave) {
       // Try to select the intended file. Even if it doesn't exist, GTK still
       // switches directories.
       defaultPath->AppendNative(defaultName);
@@ -887,30 +889,30 @@ void nsFilePicker::DoneNonPortal(GtkWidget* file_chooser, gint response) {
   }
 
   // A null callback means a re-entrant call; the outer one owns the teardown.
-  nsCOMPtr<nsIFilePickerShownCallback> callback = std::move(mCallback);
+  nsCOMPtr<nsIFilePickerShownCallback153> callback = std::move(mCallback);
   if (!callback) {
     return;
   }
 
   mFileChooser = nullptr;
 
-  nsIFilePicker::ResultCode result;
+  nsIFilePicker153::ResultCode result;
   switch (response) {
     case GTK_RESPONSE_OK:
     case GTK_RESPONSE_ACCEPT:
       ReadValuesFromNonPortalFileChooser(GTK_FILE_CHOOSER(file_chooser));
-      result = nsIFilePicker::returnOK;
+      result = nsIFilePicker153::returnOK;
       break;
 
     case GTK_RESPONSE_CANCEL:
     case GTK_RESPONSE_CLOSE:
     case GTK_RESPONSE_DELETE_EVENT:
-      result = nsIFilePicker::returnCancel;
+      result = nsIFilePicker153::returnCancel;
       break;
 
     default:
       NS_WARNING("Unexpected response");
-      result = nsIFilePicker::returnCancel;
+      result = nsIFilePicker153::returnCancel;
       break;
   }
 
@@ -946,21 +948,21 @@ void nsFilePicker::DoneNonPortal(GtkWidget* file_chooser, gint response) {
 }
 
 void nsFilePicker::DoneCommon(ResultCode aResult,
-                              nsCOMPtr<nsIFilePickerShownCallback> aCallback) {
+                              nsCOMPtr<nsIFilePickerShownCallback153> aCallback) {
   if (aResult == ResultCode::returnOK) {
-    if (mMode == nsIFilePicker::modeSave) {
+    if (mMode == nsIFilePicker153::modeSave) {
       nsCOMPtr<nsIFile> file;
       GetFile(getter_AddRefs(file));
       if (file) {
         bool exists = false;
         file->Exists(&exists);
         if (exists) {
-          aResult = nsIFilePicker::returnReplace;
+          aResult = nsIFilePicker153::returnReplace;
         }
       }
-    } else if (mMode == nsIFilePicker::modeOpen) {
+    } else if (mMode == nsIFilePicker153::modeOpen) {
       if (WarnForNonReadableFile()) {
-        aResult = nsIFilePicker::returnCancel;
+        aResult = nsIFilePicker153::returnCancel;
       }
     }
   }

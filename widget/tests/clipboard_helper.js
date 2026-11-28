@@ -69,7 +69,7 @@ function generateNewTransferable(aFlavor, aStr) {
     Ci.nsISupportsString
   );
   supportsStr.data = aStr;
-  trans.setTransferData(aFlavor, supportsStr);
+  trans.setTransferData153(aFlavor, supportsStr);
 
   return trans;
 }
@@ -81,7 +81,7 @@ function addStringToTransferable(aFlavor, aStr, aTrans) {
     Ci.nsISupportsString
   );
   supportsStr.data = aStr;
-  aTrans.setTransferData(aFlavor, supportsStr);
+  aTrans.setTransferData153(aFlavor, supportsStr);
 }
 
 function updateStringToTransferable(aFlavor, aStr, aTrans) {
@@ -89,7 +89,7 @@ function updateStringToTransferable(aFlavor, aStr, aTrans) {
     Ci.nsISupportsString
   );
   supportsStr.data = aStr;
-  aTrans.setTransferData(aFlavor, supportsStr);
+  aTrans.setTransferData153(aFlavor, supportsStr);
 }
 
 function writeStringToClipboard(
@@ -109,7 +109,7 @@ function writeStringToClipboard(
     Ci.nsISupportsString
   );
   supportsStr.data = aStr;
-  trans.setTransferData(aFlavor, supportsStr);
+  trans.setTransferData153(aFlavor, supportsStr);
 
   if (aAsync) {
     let request = clipboard.asyncSetData(aClipboardType);
@@ -168,7 +168,7 @@ function getClipboardData(aFlavor, aClipboardType) {
 
   try {
     var data = SpecialPowers.createBlankObject();
-    trans.getTransferData(aFlavor, data);
+    trans.getTransferData153(aFlavor, data);
     return data.value.QueryInterface(SpecialPowers.Ci.nsISupportsString).data;
   } catch (ex) {
     // If the clipboard is empty getTransferData will throw.
@@ -232,7 +232,7 @@ function asyncClipboardRequestGetData(aRequest, aFlavor, aThrows = false) {
 
         try {
           var data = SpecialPowers.createBlankObject();
-          trans.getTransferData(aFlavor, data);
+          trans.getTransferData153(aFlavor, data);
           resolve(data.value.QueryInterface(Ci.nsISupportsString).data);
         } catch (ex) {
           // XXX: should widget set empty string to transferable when there no
@@ -269,7 +269,7 @@ function syncClipboardRequestGetData(aRequest, aFlavor, aResult = Cr.NS_OK) {
     aRequest.getDataSync(trans);
     try {
       var data = SpecialPowers.createBlankObject();
-      trans.getTransferData(aFlavor, data);
+      trans.getTransferData153(aFlavor, data);
       return data.value.QueryInterface(Ci.nsISupportsString).data;
     } catch (ex) {
       // should widget set empty string to transferable when there no

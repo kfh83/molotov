@@ -105,12 +105,12 @@ add_task(async function test_contenteditable() {
   );
   xferable.init(null);
   xferable.addDataFlavor("text/html");
-  xferable.setTransferData(
+  xferable.setTransferData153(
     "text/html",
     PlacesUtils.toISupportsString("<strong>Bold text</strong>")
   );
   xferable.addDataFlavor("text/plain");
-  xferable.setTransferData(
+  xferable.setTransferData153(
     "text/plain",
     PlacesUtils.toISupportsString("Bold text")
   );

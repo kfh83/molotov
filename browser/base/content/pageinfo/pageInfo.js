@@ -809,7 +809,7 @@ async function selectSaveFolder(aCallback) {
     }
   };
 
-  fp.init(window.browsingContext, titleText, nsIFilePicker.modeGetFolder);
+  fp.init153(window.browsingContext, titleText, nsIFilePicker.modeGetFolder);
   fp.appendFilters(nsIFilePicker.filterAll);
   try {
     let initialDir = Services.prefs.getComplexValue(

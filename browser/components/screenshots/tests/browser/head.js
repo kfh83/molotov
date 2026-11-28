@@ -1017,7 +1017,7 @@ function getRawClipboardData(flavor) {
   let data = {};
   try {
     // xferable.getTransferData(flavor, data);
-    xferable.getAnyTransferData({}, data);
+    xferable.getAnyTransferData153({}, data);
     info(JSON.stringify(data, null, 2));
   } catch (e) {
     info(e);

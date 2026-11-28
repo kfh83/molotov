@@ -1491,21 +1491,21 @@ nsresult HTMLEditor::HTMLWithContextInserter::FragmentFromPasteCreator::
 class MOZ_STACK_CLASS HTMLEditor::HTMLTransferablePreparer {
  public:
   HTMLTransferablePreparer(const HTMLEditor& aHTMLEditor,
-                           nsITransferable** aTransferable,
+                           nsITransferable153** aTransferable,
                            const Element* aEditingHost);
 
   nsresult Run();
 
  private:
-  void AddDataFlavorsInBestOrder(nsITransferable& aTransferable) const;
+  void AddDataFlavorsInBestOrder(nsITransferable153& aTransferable) const;
 
   const HTMLEditor& mHTMLEditor;
   const Element* const mEditingHost;
-  nsITransferable** mTransferable;
+  nsITransferable153** mTransferable;
 };
 
 HTMLEditor::HTMLTransferablePreparer::HTMLTransferablePreparer(
-    const HTMLEditor& aHTMLEditor, nsITransferable** aTransferable,
+    const HTMLEditor& aHTMLEditor, nsITransferable153** aTransferable,
     const Element* aEditingHost)
     : mHTMLEditor{aHTMLEditor},
       mEditingHost(aEditingHost),
@@ -1515,7 +1515,7 @@ HTMLEditor::HTMLTransferablePreparer::HTMLTransferablePreparer(
 }
 
 nsresult HTMLEditor::PrepareHTMLTransferable(
-    nsITransferable** aTransferable, const Element* aEditingHost) const {
+    nsITransferable153** aTransferable, const Element* aEditingHost) const {
   HTMLTransferablePreparer htmlTransferablePreparer{*this, aTransferable,
                                                     aEditingHost};
   return htmlTransferablePreparer.Run();
@@ -1524,7 +1524,7 @@ nsresult HTMLEditor::PrepareHTMLTransferable(
 nsresult HTMLEditor::HTMLTransferablePreparer::Run() {
   // Create generic Transferable for getting the data
   nsresult rv;
-  RefPtr<nsITransferable> transferable =
+  RefPtr<nsITransferable153> transferable =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("do_CreateInstance() failed to create nsITransferable instance");
@@ -1552,7 +1552,7 @@ nsresult HTMLEditor::HTMLTransferablePreparer::Run() {
 }
 
 void HTMLEditor::HTMLTransferablePreparer::AddDataFlavorsInBestOrder(
-    nsITransferable& aTransferable) const {
+    nsITransferable153& aTransferable) const {
   // Create the desired DataFlavor for the type of data
   // we want to get out of the transferable
   // This should only happen in html editors, not plaintext
@@ -2141,7 +2141,7 @@ static bool GetCString(nsISupports* aData, nsACString& aText) {
 }
 
 nsresult HTMLEditor::InsertFromTransferableAtSelection(
-    nsITransferable* aTransferable, const nsAString& aContextStr,
+    nsITransferable153* aTransferable, const nsAString& aContextStr,
     const nsAString& aInfoStr, HavePrivateHTMLFlavor aHavePrivateHTMLFlavor,
     const Element& aEditingHost) {
   nsAutoCString bestFlavor;
@@ -2591,7 +2591,7 @@ nsresult HTMLEditor::InsertURLAsLinkInternal(
 // static
 HTMLEditor::HavePrivateHTMLFlavor
 HTMLEditor::DataTransferOrClipboardHasPrivateHTMLFlavor(
-    DataTransfer* aDataTransfer, nsIClipboard* aClipboard) {
+    DataTransfer* aDataTransfer, nsIClipboard153* aClipboard) {
   nsresult rv;
   if (aDataTransfer) {
     return aDataTransfer->HasPrivateHTMLFlavor() ? HavePrivateHTMLFlavor::Yes
@@ -2607,7 +2607,7 @@ HTMLEditor::DataTransferOrClipboardHasPrivateHTMLFlavor(
   bool hasPrivateHTMLFlavor = false;
   AutoTArray<nsCString, 1> flavArray = {nsDependentCString(kHTMLContext)};
   rv = aClipboard->HasDataMatchingFlavors(
-      flavArray, nsIClipboard::kGlobalClipboard, &hasPrivateHTMLFlavor);
+      flavArray, nsIClipboard153::kGlobalClipboard, &hasPrivateHTMLFlavor);
   NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                        "nsIClipboard::HasDataMatchingFlavors(nsIClipboard::"
                        "kGlobalClipboard) failed");
@@ -2616,7 +2616,7 @@ HTMLEditor::DataTransferOrClipboardHasPrivateHTMLFlavor(
 }
 
 nsresult HTMLEditor::HandlePaste(AutoEditActionDataSetter& aEditActionData,
-                                 nsIClipboard::ClipboardType aClipboardType,
+                                 nsIClipboard153::ClipboardType aClipboardType,
                                  DataTransfer* aDataTransfer) {
   aEditActionData.InitializeDataTransferWithClipboard(
       SettingDataTransfer::eWithFormat, aDataTransfer, aClipboardType);
@@ -2636,7 +2636,7 @@ nsresult HTMLEditor::HandlePaste(AutoEditActionDataSetter& aEditActionData,
   return rv;
 }
 
-nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
+nsresult HTMLEditor::PasteInternal(nsIClipboard153::ClipboardType aClipboardType,
                                    DataTransfer* aDataTransfer,
                                    const Element& aEditingHost) {
   MOZ_ASSERT(IsEditActionDataAvailable());
@@ -2647,7 +2647,7 @@ nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
 
   // Get Clipboard Service
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIClipboard> clipboard =
+  nsCOMPtr<nsIClipboard153> clipboard =
       do_GetService("@mozilla.org/widget/clipboard;1", &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("Failed to get nsIClipboard service");
@@ -2655,7 +2655,7 @@ nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
   }
 
   // Get the nsITransferable interface for getting the data from the clipboard
-  nsCOMPtr<nsITransferable> transferable;
+  nsCOMPtr<nsITransferable153> transferable;
   rv = PrepareHTMLTransferable(getter_AddRefs(transferable), &aEditingHost);
   if (NS_FAILED(rv)) {
     NS_WARNING("HTMLEditor::PrepareHTMLTransferable() failed");
@@ -2681,7 +2681,7 @@ nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
   const HavePrivateHTMLFlavor clipboardHasPrivateHTMLFlavor =
       DataTransferOrClipboardHasPrivateHTMLFlavor(aDataTransfer, clipboard);
   if (clipboardHasPrivateHTMLFlavor == HavePrivateHTMLFlavor::Yes) {
-    nsCOMPtr<nsITransferable> contextTransferable =
+    nsCOMPtr<nsITransferable153> contextTransferable =
         do_CreateInstance("@mozilla.org/widget/transferable;1");
     if (!contextTransferable) {
       NS_WARNING(
@@ -2691,7 +2691,7 @@ nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
     DebugOnly<nsresult> rvIgnored = contextTransferable->Init(nullptr);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rvIgnored),
                          "nsITransferable::Init() failed, but ignored");
-    contextTransferable->SetIsPrivateData(transferable->GetIsPrivateData());
+    contextTransferable->SetIsPrivateData153(transferable->GetIsPrivateData153());
     rvIgnored = contextTransferable->AddDataFlavor(kHTMLContext);
     NS_WARNING_ASSERTION(
         NS_SUCCEEDED(rvIgnored),
@@ -2710,7 +2710,7 @@ nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
       }
     }
 
-    nsCOMPtr<nsITransferable> infoTransferable =
+    nsCOMPtr<nsITransferable153> infoTransferable =
         do_CreateInstance("@mozilla.org/widget/transferable;1");
     if (!infoTransferable) {
       NS_WARNING(
@@ -2720,7 +2720,7 @@ nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
     rvIgnored = infoTransferable->Init(nullptr);
     NS_WARNING_ASSERTION(NS_SUCCEEDED(rv),
                          "nsITransferable::Init() failed, but ignored");
-    contextTransferable->SetIsPrivateData(transferable->GetIsPrivateData());
+    contextTransferable->SetIsPrivateData153(transferable->GetIsPrivateData153());
     rvIgnored = infoTransferable->AddDataFlavor(kHTMLInfo);
     NS_WARNING_ASSERTION(
         NS_SUCCEEDED(rvIgnored),
@@ -2751,7 +2751,7 @@ nsresult HTMLEditor::PasteInternal(nsIClipboard::ClipboardType aClipboardType,
 }
 
 nsresult HTMLEditor::HandlePasteTransferable(
-    AutoEditActionDataSetter& aEditActionData, nsITransferable& aTransferable) {
+    AutoEditActionDataSetter& aEditActionData, nsITransferable153& aTransferable) {
   // InitializeDataTransfer may fetch input stream in aTransferable, so it
   // may be invalid after calling this.
   aEditActionData.InitializeDataTransfer(&aTransferable);
@@ -2794,7 +2794,7 @@ nsresult HTMLEditor::HandlePasteTransferable(
 }
 
 nsresult HTMLEditor::PasteNoFormattingAsAction(
-    nsIClipboard::ClipboardType aClipboardType,
+    nsIClipboard153::ClipboardType aClipboardType,
     DispatchPasteEvent aDispatchPasteEvent,
     DataTransfer* aDataTransfer /* = nullptr */,
     nsIPrincipal* aPrincipal /* = nullptr */) {
@@ -2922,13 +2922,13 @@ nsresult HTMLEditor::PasteNoFormattingAsAction(
     return NS_OK;
   }
 
-  Result<nsCOMPtr<nsITransferable>, nsresult> maybeTransferable =
+  Result<nsCOMPtr<nsITransferable153>, nsresult> maybeTransferable =
       EditorUtils::CreateTransferableForPlainText(*GetDocument());
   if (maybeTransferable.isErr()) {
     NS_WARNING("EditorUtils::CreateTransferableForPlainText() failed");
     return EditorBase::ToGenericNSResult(maybeTransferable.unwrapErr());
   }
-  nsCOMPtr<nsITransferable> transferable(maybeTransferable.unwrap());
+  nsCOMPtr<nsITransferable153> transferable(maybeTransferable.unwrap());
   if (!transferable) {
     NS_WARNING(
         "EditorUtils::CreateTransferableForPlainText() returned nullptr, but "
@@ -2958,7 +2958,7 @@ static const char* textHtmlEditorFlavors[] = {
     kURLDataMime,  kTextMime,     kHTMLMime,    kJPEGImageMime,
     kJPGImageMime, kPNGImageMime, kGIFImageMime};
 
-bool HTMLEditor::CanPaste(nsIClipboard::ClipboardType aClipboardType) const {
+bool HTMLEditor::CanPaste(nsIClipboard153::ClipboardType aClipboardType) const {
   if (AreClipboardCommandsUnconditionallyEnabled()) {
     return true;
   }
@@ -2975,7 +2975,7 @@ bool HTMLEditor::CanPaste(nsIClipboard::ClipboardType aClipboardType) const {
   }
 
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard(
+  nsCOMPtr<nsIClipboard153> clipboard(
       do_GetService("@mozilla.org/widget/clipboard;1", &rv));
   if (NS_FAILED(rv)) {
     NS_WARNING("Failed to get nsIClipboard service");
@@ -3004,7 +3004,7 @@ bool HTMLEditor::CanPaste(nsIClipboard::ClipboardType aClipboardType) const {
   return NS_SUCCEEDED(rv) && haveFlavors;
 }
 
-bool HTMLEditor::CanPasteTransferable(nsITransferable* aTransferable) {
+bool HTMLEditor::CanPasteTransferable(nsITransferable153* aTransferable) {
   // can't paste if readonly
   if (!IsModifiable()) {
     return false;
@@ -3049,9 +3049,9 @@ bool HTMLEditor::CanPasteTransferable(nsITransferable* aTransferable) {
 
 nsresult HTMLEditor::HandlePasteAsQuotation(
     AutoEditActionDataSetter& aEditActionData,
-    nsIClipboard::ClipboardType aClipboardType, DataTransfer* aDataTransfer) {
-  MOZ_ASSERT(aClipboardType == nsIClipboard::kGlobalClipboard ||
-             aClipboardType == nsIClipboard::kSelectionClipboard);
+    nsIClipboard153::ClipboardType aClipboardType, DataTransfer* aDataTransfer) {
+  MOZ_ASSERT(aClipboardType == nsIClipboard153::kGlobalClipboard ||
+             aClipboardType == nsIClipboard153::kSelectionClipboard);
   aEditActionData.InitializeDataTransferWithClipboard(
       SettingDataTransfer::eWithFormat, aDataTransfer, aClipboardType);
   if (NS_WARN_IF(!aEditActionData.CanHandle())) {
@@ -3181,11 +3181,11 @@ nsresult HTMLEditor::HandlePasteAsQuotation(
 }
 
 nsresult HTMLEditor::PasteAsPlaintextQuotation(
-    nsIClipboard::ClipboardType aSelectionType, DataTransfer* aDataTransfer,
+    nsIClipboard153::ClipboardType aSelectionType, DataTransfer* aDataTransfer,
     const Element& aEditingHost) {
   nsresult rv;
   // Create generic Transferable for getting the data
-  nsCOMPtr<nsITransferable> transferable =
+  nsCOMPtr<nsITransferable153> transferable =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("do_CreateInstance() failed to create nsITransferable instance");

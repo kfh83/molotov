@@ -186,7 +186,7 @@ void nsPrintJob::BuildNestedPrintObjects(
     nsCOMPtr<nsIDocShell153> docShell = bc->GetDocShell();
     if (!docShell) {
       if (auto* cc = dom::ContentChild::GetSingleton()) {
-        nsCOMPtr<nsIPrintSettingsService> printSettingsService =
+        nsCOMPtr<nsIPrintSettingsService153> printSettingsService =
             do_GetService(sPrintSettingsServiceContractID);
         embedding::PrintData printData;
         printSettingsService->SerializeToPrintData(mPrintSettings, &printData);
@@ -219,7 +219,7 @@ static nsresult GetDefaultPrintSettings(nsIPrintSettings** aSettings) {
   *aSettings = nullptr;
 
   nsresult rv = NS_ERROR_FAILURE;
-  nsCOMPtr<nsIPrintSettingsService> printSettingsService =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsService =
       do_GetService(sPrintSettingsServiceContractID, &rv);
   NS_ENSURE_SUCCESS(rv, rv);
 

@@ -27,6 +27,7 @@
 #include "nsITransferable.h"
 #include "nsLinebreakConverter.h"
 #include "nsReadableUtils.h"
+#include "nsArray.h"
 
 //
 // CreatePrimitiveForData
@@ -146,6 +147,48 @@ void nsPrimitiveHelpers::CreateDataFromPrimitive(const nsACString& aFlavor,
       *aDataLen = data.Length() * sizeof(char16_t);
     }
   }
+}
+
+const char* nsPrimitiveHelpers::FlavorFrom52(const char* aFlavor) {
+  return aFlavor && !strcmp(aFlavor, kUnicodeMime) ? kTextMime : aFlavor;
+}
+
+void nsPrimitiveHelpers::FlavorTo52(nsACString& aFlavor) {
+  if (aFlavor.EqualsLiteral(kTextMime)) {
+    aFlavor.AssignLiteral(kUnicodeMime);
+  }
+}
+
+nsresult nsPrimitiveHelpers::FlavorListTo52(const nsTArray<nsCString>& aFlavors,
+                                            nsIArray** aArray) {
+  nsCOMPtr<nsIMutableArray> array = nsArray::Create();
+  for (const nsCString& flavor : aFlavors) {
+    nsCOMPtr<nsISupportsCString> str =
+        do_CreateInstance(NS_SUPPORTS_CSTRING_CONTRACTID);
+    if (!str) {
+      return NS_ERROR_OUT_OF_MEMORY;
+    }
+    nsAutoCString flavor52(flavor);
+    FlavorTo52(flavor52);
+    str->SetData(flavor52);
+    array->AppendElement(str, false);
+  }
+  array.forget(aArray);
+  return NS_OK;
+}
+
+uint32_t nsPrimitiveHelpers::DataLengthFor52(nsISupports* aData) {
+  if (nsCOMPtr<nsISupportsString> str = do_QueryInterface(aData)) {
+    nsAutoString data;
+    str->GetData(data);
+    return data.Length() * sizeof(char16_t);
+  }
+  if (nsCOMPtr<nsISupportsCString> str = do_QueryInterface(aData)) {
+    nsAutoCString data;
+    str->GetData(data);
+    return data.Length();
+  }
+  return 0;
 }
 
 //

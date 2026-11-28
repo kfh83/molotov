@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsClipboardProxy.h"
+#include "nsIClassInfoImpl.h"
 
 #if defined(ACCESSIBILITY) && defined(XP_WIN)
 #  include "mozilla/a11y/Compatibility.h"
@@ -17,6 +18,7 @@
 #include "mozilla/SpinEventLoopUntil.h"
 #include "nsArrayUtils.h"
 #include "nsBaseClipboard.h"
+#include "nsClipboard52.h"
 #include "nsIContentAnalysis.h"
 #include "nsISupportsPrimitives.h"
 #include "nsCOMPtr.h"
@@ -29,14 +31,31 @@ using mozilla::ipc::ResponseRejectReason;
 using namespace mozilla;
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(nsClipboardProxy, nsIClipboard, nsIClipboardProxy)
+#define NS_CLIPBOARDPROXY_CLASSINFO_CID              \
+  {0xb4e1ac85,                                       \
+   0x0d76,                                           \
+   0x469c,                                           \
+   {0xb6, 0xaa, 0x30, 0x14, 0x27, 0xd8, 0xd6, 0x07}}
+// Class info lists nsIClipboard153 first, as for nsBaseClipboard.
+NS_IMPL_CLASSINFO(nsClipboardProxy, nullptr, nsIClassInfo::SINGLETON,
+                  NS_CLIPBOARDPROXY_CLASSINFO_CID)
+NS_IMPL_ADDREF(nsClipboardProxy)
+NS_IMPL_RELEASE(nsClipboardProxy)
+NS_INTERFACE_MAP_BEGIN(nsClipboardProxy)
+  NS_INTERFACE_MAP_ENTRY(nsIClipboard153)
+  NS_INTERFACE_MAP_ENTRY(nsIClipboardProxy)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIClipboard, new nsClipboard52(this))
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIClipboard153)
+  NS_IMPL_QUERY_CLASSINFO(nsClipboardProxy)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsClipboardProxy, nsIClipboard153, nsIClipboard)
 
 nsClipboardProxy::nsClipboardProxy() : mClipboardCaps(false, false, false) {}
 
 NS_IMETHODIMP
-nsClipboardProxy::SetData(nsITransferable* aTransferable,
+nsClipboardProxy::SetData(nsITransferable153* aTransferable,
                           nsIClipboardOwner* anOwner,
-                          nsIClipboard::ClipboardType aWhichClipboard,
+                          nsIClipboard153::ClipboardType aWhichClipboard,
                           mozilla::dom::WindowContext* aWindowContext) {
 #if defined(ACCESSIBILITY) && defined(XP_WIN)
   a11y::Compatibility::SuppressA11yForClipboardCopy();
@@ -52,7 +71,7 @@ nsClipboardProxy::SetData(nsITransferable* aTransferable,
 }
 
 NS_IMETHODIMP nsClipboardProxy::AsyncSetData(
-    nsIClipboard::ClipboardType aWhichClipboard,
+    nsIClipboard153::ClipboardType aWhichClipboard,
     mozilla::dom::WindowContext* aSettingWindowContext,
     nsIAsyncClipboardRequestCallback* aCallback,
     nsIAsyncSetClipboardData** _retval) {
@@ -65,8 +84,8 @@ NS_IMETHODIMP nsClipboardProxy::AsyncSetData(
 }
 
 NS_IMETHODIMP
-nsClipboardProxy::GetData(nsITransferable* aTransferable,
-                          nsIClipboard::ClipboardType aWhichClipboard,
+nsClipboardProxy::GetData(nsITransferable153* aTransferable,
+                          nsIClipboard153::ClipboardType aWhichClipboard,
                           mozilla::dom::WindowContext* aWindowContext) {
   MOZ_DIAGNOSTIC_ASSERT(aWindowContext && aWindowContext->IsInProcess(),
                         "content clipboard reads must be associated with an "
@@ -108,8 +127,8 @@ nsClipboardProxy::GetData(nsITransferable* aTransferable,
 
 NS_IMETHODIMP
 nsClipboardProxy::GetDataIfSmallerThan(
-    nsITransferable* aTransferable, uint64_t aThreshold,
-    nsIClipboard::ClipboardType aWhichClipboard, WindowContext* aWindowContext,
+    nsITransferable153* aTransferable, uint64_t aThreshold,
+    nsIClipboard153::ClipboardType aWhichClipboard, WindowContext* aWindowContext,
     JSContext* aJSContext, Promise** aPromise) {
   MOZ_DIAGNOSTIC_ASSERT(aWindowContext && aWindowContext->IsInProcess());
 
@@ -129,7 +148,7 @@ nsClipboardProxy::GetDataIfSmallerThan(
 
   auto guard = MakeScopeExit([&]() { promise.forget(aPromise); });
 
-  nsCOMPtr<nsITransferable> transferable = aTransferable;
+  nsCOMPtr<nsITransferable153> transferable = aTransferable;
   auto resolver = [promise,
                    transferable](const IPCTransferableDataOrError& result) {
     if (result.type() == IPCTransferableDataOrError::Tnsresult) {
@@ -182,7 +201,7 @@ nsClipboardProxy::GetDataIfSmallerThan(
 
 NS_IMETHODIMP
 nsClipboardProxy::GetDataIfSmallerThanNative(
-    nsITransferable* aTransferable, uint64_t aThreshold,
+    nsITransferable153* aTransferable, uint64_t aThreshold,
     ClipboardType aWhichClipboard,
     mozilla::dom::WindowContext* aWindowContext) {
   MOZ_ASSERT_UNREACHABLE(
@@ -229,7 +248,7 @@ NS_IMETHODIMP ClipboardDataSnapshotProxy::GetFlavorList(
 }
 
 NS_IMETHODIMP ClipboardDataSnapshotProxy::GetData(
-    nsITransferable* aTransferable,
+    nsITransferable153* aTransferable,
     nsIAsyncClipboardRequestCallback* aCallback) {
   if (!aTransferable || !aCallback) {
     return NS_ERROR_INVALID_ARG;
@@ -289,7 +308,7 @@ NS_IMETHODIMP ClipboardDataSnapshotProxy::GetData(
 }
 
 NS_IMETHODIMP ClipboardDataSnapshotProxy::GetDataSync(
-    nsITransferable* aTransferable) {
+    nsITransferable153* aTransferable) {
   if (!aTransferable) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -360,7 +379,7 @@ CreateClipboardDataSnapshotProxy(
 
 NS_IMETHODIMP nsClipboardProxy::GetDataSnapshot(
     const nsTArray<nsCString>& aFlavorList,
-    nsIClipboard::ClipboardType aWhichClipboard,
+    nsIClipboard153::ClipboardType aWhichClipboard,
     mozilla::dom::WindowContext* aRequestingWindowContext,
     nsIPrincipal* aRequestingPrincipal,
     nsIClipboardGetDataSnapshotCallback* aCallback) {
@@ -368,7 +387,7 @@ NS_IMETHODIMP nsClipboardProxy::GetDataSnapshot(
     return NS_ERROR_INVALID_ARG;
   }
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -401,7 +420,7 @@ NS_IMETHODIMP nsClipboardProxy::GetDataSnapshot(
 
 NS_IMETHODIMP nsClipboardProxy::GetDataSnapshotSync(
     const nsTArray<nsCString>& aFlavorList,
-    nsIClipboard::ClipboardType aWhichClipboard,
+    nsIClipboard153::ClipboardType aWhichClipboard,
     mozilla::dom::WindowContext* aRequestingWindowContext,
     nsIClipboardDataSnapshot** _retval) {
   *_retval = nullptr;
@@ -410,7 +429,7 @@ NS_IMETHODIMP nsClipboardProxy::GetDataSnapshotSync(
     return NS_ERROR_INVALID_ARG;
   }
 
-  if (!nsIClipboard::IsClipboardTypeSupported(aWhichClipboard)) {
+  if (!nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard)) {
     MOZ_CLIPBOARD_LOG("%s: clipboard %d is not supported.", __FUNCTION__,
                       aWhichClipboard);
     return NS_ERROR_FAILURE;
@@ -432,7 +451,7 @@ NS_IMETHODIMP nsClipboardProxy::GetDataSnapshotSync(
       return ipcTransferableDataOrError.get_nsresult();
     }
     nsresult rv;
-    nsCOMPtr<nsITransferable> trans =
+    nsCOMPtr<nsITransferable153> trans =
         do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
     NS_ENSURE_SUCCESS(rv, rv);
     trans->Init(nullptr);
@@ -460,7 +479,7 @@ NS_IMETHODIMP nsClipboardProxy::GetDataSnapshotSync(
 }
 
 NS_IMETHODIMP
-nsClipboardProxy::EmptyClipboard(nsIClipboard::ClipboardType aWhichClipboard) {
+nsClipboardProxy::EmptyClipboard(nsIClipboard153::ClipboardType aWhichClipboard) {
   ContentChild::GetSingleton()->SendEmptyClipboard(aWhichClipboard);
   return NS_OK;
 }
@@ -468,7 +487,7 @@ nsClipboardProxy::EmptyClipboard(nsIClipboard::ClipboardType aWhichClipboard) {
 NS_IMETHODIMP
 nsClipboardProxy::HasDataMatchingFlavors(
     const nsTArray<nsCString>& aFlavorList,
-    nsIClipboard::ClipboardType aWhichClipboard, bool* aHasType) {
+    nsIClipboard153::ClipboardType aWhichClipboard, bool* aHasType) {
   *aHasType = false;
 
   ContentChild::GetSingleton()->SendClipboardHasType(aFlavorList,
@@ -479,7 +498,7 @@ nsClipboardProxy::HasDataMatchingFlavors(
 
 NS_IMETHODIMP
 nsClipboardProxy::IsClipboardTypeSupported(
-    nsIClipboard::ClipboardType aWhichClipboard, bool* aIsSupported) {
+    nsIClipboard153::ClipboardType aWhichClipboard, bool* aIsSupported) {
   switch (aWhichClipboard) {
     case kGlobalClipboard:
       // We always support the global clipboard.

@@ -5,7 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIFile;
-interface nsITransferable;
+interface nsITransferable153;
 interface nsIURI;
 webidl BrowsingContext;
 webidl DataTransfer;
@@ -199,7 +199,7 @@ interface nsIContentAnalysisRequest : nsISupports
   // contain multiple items that require analysis, or none.
   // Only one of dataTransfer, transferable, textContent or filePath may be
   // defined.
-  readonly attribute nsITransferable transferable;
+  readonly attribute nsITransferable153 transferable;
 
   // Text content to analyze.
   // Only one of dataTransfer, transferable, textContent or filePath may be

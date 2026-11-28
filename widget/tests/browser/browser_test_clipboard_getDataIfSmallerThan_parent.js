@@ -15,7 +15,7 @@ add_task(async function test_text() {
     Ci.nsISupportsString
   );
   supportsString.data = TEST_CONTENT;
-  transferable.setTransferData("text/plain", supportsString);
+  transferable.setTransferData153("text/plain", supportsString);
   Services.clipboard.setData(
     transferable,
     null,
@@ -61,7 +61,7 @@ async function doTest({ threshold, expected }) {
     Assert.equal(result, true, "The returned value should be true");
 
     const data = {};
-    transferable.getTransferData("text/plain", data);
+    transferable.getTransferData153("text/plain", data);
 
     Assert.equal(
       data.value.QueryInterface(Ci.nsISupportsString).data,
@@ -73,7 +73,7 @@ async function doTest({ threshold, expected }) {
 
     try {
       const data = {};
-      transferable.getTransferData("text/plain", data);
+      transferable.getTransferData153("text/plain", data);
       Assert.ok(false, "getTransferData() should be failed");
     } catch (e) {
       Assert.ok(true, "getTransferData() should be failed");

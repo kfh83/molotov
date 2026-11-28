@@ -49,7 +49,7 @@ class MockDragSession : public nsBaseDragSession {
     // Note that, like in non-mocked DND, we do this regardless of whether
     // the source and target were the same widget -- in that case,
     // EndDragSession is just called twice.
-    mDragAction = nsIDragService::DRAGDROP_ACTION_MOVE;
+    mDragAction = nsIDragService153::DRAGDROP_ACTION_MOVE;
     return NS_OK;
   }
 };
@@ -65,14 +65,14 @@ class MockDragService : public nsBaseDragService {
   uint32_t mLastModifierKeyState = 0;
 
  protected:
-  already_AddRefed<nsIDragSession> CreateDragSession() override {
+  already_AddRefed<nsIDragSession153> CreateDragSession() override {
     auto session = MakeRefPtr<MockDragSession>();
     return session.forget();
   }
 };
 
 static void SetDragEndPointFromScreenPoint(
-    nsIDragSession* aSession, nsPresContext* aPc,
+    nsIDragSession153* aSession, nsPresContext* aPc,
     const LayoutDeviceIntPoint& aScreenPt) {
   // aScreenPt is screen-relative, and we want to be
   // top-level-widget-relative.
@@ -125,8 +125,8 @@ MockDragServiceController::MockDragServiceController()
 MockDragServiceController::~MockDragServiceController() = default;
 
 NS_IMETHODIMP
-MockDragServiceController::GetMockDragService(nsIDragService** aService) {
-  RefPtr<nsIDragService> ds = mDragService;
+MockDragServiceController::GetMockDragService(nsIDragService153** aService) {
+  RefPtr<nsIDragService153> ds = mDragService;
   ds.forget(aService);
   return NS_OK;
 }
@@ -170,7 +170,7 @@ MockDragServiceController::SendEvent(
     ds->StartDragSession(widget);
   }
 
-  nsCOMPtr<nsIDragSession> currentDragSession = ds->GetCurrentSession(widget);
+  nsCOMPtr<nsIDragSession153> currentDragSession = ds->GetCurrentSession(widget);
 
   nsresult rv;
   switch (aEventType) {
@@ -181,12 +181,12 @@ MockDragServiceController::SendEvent(
       break;
     case EventType::eDragEnter:
       NS_ENSURE_TRUE(currentDragSession, NS_ERROR_UNEXPECTED);
-      currentDragSession->SetDragAction(nsIDragService::DRAGDROP_ACTION_MOVE);
+      currentDragSession->SetDragAction(nsIDragService153::DRAGDROP_ACTION_MOVE);
       widget->DispatchInputEvent(widgetEvent.get());
       break;
     case EventType::eDragExit: {
       NS_ENSURE_TRUE(currentDragSession, NS_ERROR_UNEXPECTED);
-      currentDragSession->SetDragAction(nsIDragService::DRAGDROP_ACTION_MOVE);
+      currentDragSession->SetDragAction(nsIDragService153::DRAGDROP_ACTION_MOVE);
       widget->DispatchInputEvent(widgetEvent.get());
       SetDragEndPointFromScreenPoint(currentDragSession, presCxt,
                                      LayoutDeviceIntPoint(aScreenX, aScreenY));
@@ -204,12 +204,12 @@ MockDragServiceController::SendEvent(
       rv = currentDragSession->FireDragEventAtSource(EventMessage::eDrag,
                                                      aKeyModifiers);
       NS_ENSURE_SUCCESS(rv, rv);
-      currentDragSession->SetDragAction(nsIDragService::DRAGDROP_ACTION_MOVE);
+      currentDragSession->SetDragAction(nsIDragService153::DRAGDROP_ACTION_MOVE);
       widget->DispatchInputEvent(widgetEvent.get());
       break;
     case EventType::eDrop: {
       NS_ENSURE_TRUE(currentDragSession, NS_ERROR_UNEXPECTED);
-      currentDragSession->SetDragAction(nsIDragService::DRAGDROP_ACTION_MOVE);
+      currentDragSession->SetDragAction(nsIDragService153::DRAGDROP_ACTION_MOVE);
       widget->DispatchInputEvent(widgetEvent.get());
       SetDragEndPointFromScreenPoint(currentDragSession, presCxt,
                                      LayoutDeviceIntPoint(aScreenX, aScreenY));
@@ -227,7 +227,7 @@ MockDragServiceController::SendEvent(
 NS_IMETHODIMP
 MockDragServiceController::CancelDrag(uint32_t aKeyModifiers = 0) {
   RefPtr<MockDragService> ds = mDragService;
-  nsCOMPtr<nsIDragSession> currentDragSession;
+  nsCOMPtr<nsIDragSession153> currentDragSession;
   ds->GetCurrentSession(nullptr, getter_AddRefs(currentDragSession));
   MOZ_ASSERT(currentDragSession);
   return currentDragSession->EndDragSession(false /* doneDrag */,

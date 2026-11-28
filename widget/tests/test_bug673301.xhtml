@@ -22,11 +22,11 @@ var transferable = Cc['@mozilla.org/widget/transferable;1']
 transferable.init(getLoadContext());
 
 transferable.addDataFlavor("text/plain");
-transferable.setTransferData("text/plain", document);
+transferable.setTransferData153("text/plain", document);
 
 Services.clipboard.setData(transferable, null, Ci.nsIClipboard.kGlobalClipboard);
 
-transferable.setTransferData("text/plain", null);
+transferable.setTransferData153("text/plain", null);
 
 SimpleTest.ok(true, "Didn't crash setting non-text data for text/plain type");
 </script>

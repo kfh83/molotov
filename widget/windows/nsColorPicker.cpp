@@ -185,7 +185,8 @@ nsColorPicker::nsColorPicker() {}
 
 nsColorPicker::~nsColorPicker() {}
 
-NS_IMPL_ISUPPORTS(nsColorPicker, nsIColorPicker)
+NS_IMPL_CLASSINFO(nsColorPicker, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsColorPicker, nsIColorPicker, nsIColorPicker153)
 
 nsresult nsColorPicker::InitNative(const nsTArray<nsString>& aDefaultColors) {
   mParentWidget =

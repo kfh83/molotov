@@ -149,7 +149,7 @@ nsWindowInfo* nsWindowMediator::GetInfoFor(nsIWidget* aWindow) {
 
   nsCOMPtr<nsIWidget> scanWidget;
   while (info != listEnd) {
-    if (nsCOMPtr<nsIBaseWindow> base = do_QueryInterface(info->mWindow)) {
+    if (nsCOMPtr<nsIBaseWindow153> base = do_QueryInterface(info->mWindow)) {
       scanWidget = base->GetMainWidget();
     }
     if (aWindow == scanWidget.get()) return info;

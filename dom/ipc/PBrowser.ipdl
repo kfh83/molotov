@@ -115,7 +115,7 @@ using mozilla::AspectRatio from "mozilla/AspectRatio.h";
 using mozilla::NativeKeyBindingsType from "mozilla/widget/WidgetMessageUtils.h";
 using mozilla::StyleImageRendering from "mozilla/ServoStyleConsts.h";
 [MoveOnly] using class mozilla::ipc::BigBuffer from "mozilla/ipc/BigBuffer.h";
-using nsIFilePicker::Mode from "nsIFilePicker.h";
+using nsIFilePicker153::Mode from "nsIFilePicker.h";
 
 namespace mozilla {
 namespace dom {

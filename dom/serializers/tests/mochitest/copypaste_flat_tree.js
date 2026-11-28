@@ -23,7 +23,7 @@ function getClipboardData(mime) {
     SpecialPowers.wrap(window).browsingContext.currentWindowContext
   );
   var data = SpecialPowers.createBlankObject();
-  transferable.getTransferData(mime, data);
+  transferable.getTransferData153(mime, data);
   return data;
 }
 
@@ -83,8 +83,8 @@ async function copySelectionToClipboard() {
       documentViewer.copySelection();
     }
   );
-  ok(clipboard.hasDataMatchingFlavors(["text/plain"], 1), "check text/plain");
-  ok(clipboard.hasDataMatchingFlavors(["text/html"], 1), "check text/html");
+  ok(clipboard.hasDataMatchingFlavors153(["text/plain"], 1), "check text/plain");
+  ok(clipboard.hasDataMatchingFlavors153(["text/html"], 1), "check text/html");
 }
 
 async function testCopyPasteShadowDOM() {

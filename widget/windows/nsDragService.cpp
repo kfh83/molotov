@@ -53,7 +53,7 @@ using namespace mozilla::widget;
 
 nsDragSession::~nsDragSession() { NS_IF_RELEASE(mDataObject); }
 
-already_AddRefed<nsIDragSession> nsDragService::CreateDragSession() {
+already_AddRefed<nsIDragSession153> nsDragService::CreateDragSession() {
   auto session = MakeRefPtr<nsDragSession>();
   return session.forget();
 }
@@ -187,7 +187,7 @@ nsresult nsDragSession::InvokeDragSessionImpl(
     if (!dataObjCollection) return NS_ERROR_OUT_OF_MEMORY;
     itemToDrag = dataObjCollection;
     for (uint32_t i = 0; i < numItemsToDrag; ++i) {
-      nsCOMPtr<nsITransferable> trans =
+      nsCOMPtr<nsITransferable153> trans =
           do_QueryElementAt(anArrayTransferables, i);
       if (trans) {
         RefPtr<IDataObject> dataObj;
@@ -205,7 +205,7 @@ nsresult nsDragSession::InvokeDragSessionImpl(
          __FUNCTION__, dataObjCollection->GetNumDataObjects());
   }  // if dragging multiple items
   else {
-    nsCOMPtr<nsITransferable> trans =
+    nsCOMPtr<nsITransferable153> trans =
         do_QueryElementAt(anArrayTransferables, 0);
     if (trans) {
       rv = nsClipboard::CreateNativeDataObject(trans,
@@ -267,13 +267,13 @@ nsresult nsDragSession::StartInvokingDragSession(nsIWidget* aWidget,
   // Now figure out what the native drag effect should be
   DWORD winDropRes;
   DWORD effects = DROPEFFECT_SCROLL;
-  if (aActionType & nsIDragService::DRAGDROP_ACTION_COPY) {
+  if (aActionType & nsIDragService153::DRAGDROP_ACTION_COPY) {
     effects |= DROPEFFECT_COPY;
   }
-  if (aActionType & nsIDragService::DRAGDROP_ACTION_MOVE) {
+  if (aActionType & nsIDragService153::DRAGDROP_ACTION_MOVE) {
     effects |= DROPEFFECT_MOVE;
   }
-  if (aActionType & nsIDragService::DRAGDROP_ACTION_LINK) {
+  if (aActionType & nsIDragService153::DRAGDROP_ACTION_LINK) {
     effects |= DROPEFFECT_LINK;
   }
 
@@ -307,13 +307,13 @@ nsresult nsDragSession::StartInvokingDragSession(nsIWidget* aWidget,
     uint32_t dropResult;
     // Order is important, since multiple flags can be returned.
     if (winDropRes & DROPEFFECT_COPY)
-      dropResult = nsIDragService::DRAGDROP_ACTION_COPY;
+      dropResult = nsIDragService153::DRAGDROP_ACTION_COPY;
     else if (winDropRes & DROPEFFECT_LINK)
-      dropResult = nsIDragService::DRAGDROP_ACTION_LINK;
+      dropResult = nsIDragService153::DRAGDROP_ACTION_LINK;
     else if (winDropRes & DROPEFFECT_MOVE)
-      dropResult = nsIDragService::DRAGDROP_ACTION_MOVE;
+      dropResult = nsIDragService153::DRAGDROP_ACTION_MOVE;
     else
-      dropResult = nsIDragService::DRAGDROP_ACTION_NONE;
+      dropResult = nsIDragService153::DRAGDROP_ACTION_NONE;
 
     if (mDataTransfer) {
       if (!mozilla::StaticPrefs::widget_windows_allow_external_tab_drag()) {
@@ -321,14 +321,14 @@ nsresult nsDragSession::StartInvokingDragSession(nsIWidget* aWidget,
         // application, assume that application is lying if they say they're
         // prepared to handle it. (This is sadly common. See bug 1598915.)
         if (mDataTransfer->HasType(u"application/x-moz-tabbrowser-tab"_ns)) {
-          dropResult = nsIDragService::DRAGDROP_ACTION_NONE;
+          dropResult = nsIDragService153::DRAGDROP_ACTION_NONE;
         }
       }
 
       if (res == DRAGDROP_S_DROP)  // Success
         mDataTransfer->SetDropEffectInt(dropResult);
       else
-        mDataTransfer->SetDropEffectInt(nsIDragService::DRAGDROP_ACTION_NONE);
+        mDataTransfer->SetDropEffectInt(nsIDragService153::DRAGDROP_ACTION_NONE);
     }
   }
 
@@ -448,7 +448,7 @@ nsDragSession::GetNumDropItems(uint32_t* aNumItems) {
 
 //-------------------------------------------------------------------------
 NS_IMETHODIMP
-nsDragSession::GetData(nsITransferable* aTransferable, uint32_t anItem) {
+nsDragSession::GetData(nsITransferable153* aTransferable, uint32_t anItem) {
   // This typcially happens on a drop, the target would be asking
   // for it's transferable to be filled in
   // Use a static clipboard utility method for this

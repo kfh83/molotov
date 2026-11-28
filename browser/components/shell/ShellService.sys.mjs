@@ -715,7 +715,7 @@ let ShellServiceInternal = {
       this.shellService.canPinToTaskbar();
 
       let winTaskbar = Cc["@mozilla.org/windows-taskbar;1"].getService(
-        Ci.nsIWinTaskbar
+        Ci.nsIWinTaskbar153
       );
 
       // Then check if we're already pinned.

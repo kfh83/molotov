@@ -61,12 +61,12 @@ export class AboutPDFParent extends JSWindowActorParent {
 
     let browsingContext = this.browsingContext.top;
     let fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
-    fp.init(
+    fp.init153(
       this.browsingContext,
       await lazy.l10n.formatValue("about-pdf-file-picker-title"),
       Ci.nsIFilePicker.modeOpen
     );
-    fp.appendFilters(Ci.nsIFilePicker.filterPDF);
+    fp.appendFilters(Ci.nsIFilePicker153.filterPDF);
     fp.appendFilters(Ci.nsIFilePicker.filterAll);
 
     let result;

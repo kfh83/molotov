@@ -165,7 +165,7 @@ PlacesController.prototype = {
         // Of course later paste() should ignore any invalid data.
         return (
           canInsert &&
-          Services.clipboard.hasDataMatchingFlavors(
+          Services.clipboard.hasDataMatchingFlavors153(
             [
               ...PlacesUIUtils.PLACES_FLAVORS,
               PlacesUtils.TYPE_X_MOZ_URL,
@@ -1094,7 +1094,7 @@ PlacesController.prototype = {
       xferable.init(null);
       xferable.addDataFlavor(PlacesUtils.TYPE_X_MOZ_PLACE_ACTION);
       Services.clipboard.getData(xferable, Ci.nsIClipboard.kGlobalClipboard);
-      xferable.getTransferData(PlacesUtils.TYPE_X_MOZ_PLACE_ACTION, action);
+      xferable.getTransferData153(PlacesUtils.TYPE_X_MOZ_PLACE_ACTION, action);
       [action, actionOwner] = action.value
         .QueryInterface(Ci.nsISupportsString)
         .data.split(",");
@@ -1128,7 +1128,7 @@ PlacesController.prototype = {
     // Empty transferables may cause crashes, so just add an unknown type.
     const TYPE = "text/x-moz-place-empty";
     xferable.addDataFlavor(TYPE);
-    xferable.setTransferData(TYPE, PlacesUtils.toISupportsString(""));
+    xferable.setTransferData153(TYPE, PlacesUtils.toISupportsString(""));
     Services.clipboard.setData(
       xferable,
       null,
@@ -1164,7 +1164,7 @@ PlacesController.prototype = {
 
     function addData(type, data) {
       xferable.addDataFlavor(type);
-      xferable.setTransferData(type, PlacesUtils.toISupportsString(data));
+      xferable.setTransferData153(type, PlacesUtils.toISupportsString(data));
     }
 
     let xferable = Cc["@mozilla.org/widget/transferable;1"].createInstance(
@@ -1287,7 +1287,7 @@ PlacesController.prototype = {
     try {
       let data = {},
         type = {};
-      xferable.getAnyTransferData(type, data);
+      xferable.getAnyTransferData153(type, data);
       ({ validNodes, invalidNodes } = PlacesUtils.unwrapNodes(
         data.value.QueryInterface(Ci.nsISupportsString).data,
         type.value

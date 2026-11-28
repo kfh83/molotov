@@ -14,7 +14,7 @@
 
 #import <Cocoa/Cocoa.h>
 
-class nsITransferable;
+class nsITransferable153;
 
 class nsClipboard final : public nsBaseClipboard {
  public:
@@ -25,12 +25,12 @@ class nsClipboard final : public nsBaseClipboard {
   // On macOS, cache the transferable of the current selection (chrome/content)
   // in the parent process. This is needed for the services menu which
   // requires synchronous access to the current selection.
-  static mozilla::StaticRefPtr<nsITransferable> sSelectionCache;
+  static mozilla::StaticRefPtr<nsITransferable153> sSelectionCache;
   static int32_t sSelectionCacheChangeCount;
 
   // Helper methods, used also by nsDragService
   static NSDictionary* PasteboardDictFromTransferable(
-      nsITransferable* aTransferable);
+      nsITransferable153* aTransferable);
   // aPasteboardType is being retained and needs to be released by the caller.
   static bool IsStringType(const nsACString& aMIMEType,
                            NSString** aPasteboardType);
@@ -44,7 +44,7 @@ class nsClipboard final : public nsBaseClipboard {
 
  protected:
   // Implement the native clipboard behavior.
-  NS_IMETHOD SetNativeClipboardData(nsITransferable* aTransferable,
+  NS_IMETHOD SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) override;
   mozilla::Result<nsCOMPtr<nsISupports>, nsresult> GetNativeClipboardData(
       const nsACString& aFlavor, ClipboardType aWhichClipboard,
@@ -55,7 +55,7 @@ class nsClipboard final : public nsBaseClipboard {
       ClipboardType aWhichClipboard) override;
 
   void ClearSelectionCache();
-  void SetSelectionCache(nsITransferable* aTransferable);
+  void SetSelectionCache(nsITransferable153* aTransferable);
 
  private:
   virtual ~nsClipboard();

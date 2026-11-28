@@ -15,7 +15,7 @@ NS_IMPL_ISUPPORTS(nsMacUserActivityUpdater, nsIMacUserActivityUpdater)
 NS_IMETHODIMP
 nsMacUserActivityUpdater::UpdateLocation(const nsAString& aPageUrl,
                                          const nsAString& aPageTitle,
-                                         nsIBaseWindow* aWindow) {
+                                         nsIBaseWindow153* aWindow) {
   NS_OBJC_BEGIN_TRY_BLOCK_RETURN;
   if (gfxPlatform::IsHeadless()) {
     // In headless mode, Handoff will fail since there is no Cocoa window.
@@ -51,7 +51,7 @@ nsMacUserActivityUpdater::UpdateLocation(const nsAString& aPageUrl,
   NS_OBJC_END_TRY_BLOCK_RETURN(NS_ERROR_FAILURE);
 }
 
-BaseWindow* nsMacUserActivityUpdater::GetCocoaWindow(nsIBaseWindow* aWindow) {
+BaseWindow* nsMacUserActivityUpdater::GetCocoaWindow(nsIBaseWindow153* aWindow) {
   nsCOMPtr<nsIWidget> widget = aWindow->GetMainWidget();
   if (!widget) {
     return nil;

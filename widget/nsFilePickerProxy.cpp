@@ -20,7 +20,8 @@
 
 using namespace mozilla::dom;
 
-NS_IMPL_ISUPPORTS(nsFilePickerProxy, nsIFilePicker)
+NS_IMPL_CLASSINFO(nsFilePickerProxy, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsFilePickerProxy, nsIFilePicker, nsIFilePicker153)
 
 nsFilePickerProxy::nsFilePickerProxy()
     : mSelectedType(0), mCapture(captureNone), mIPCActive(false) {}
@@ -29,7 +30,7 @@ nsFilePickerProxy::~nsFilePickerProxy() = default;
 
 NS_IMETHODIMP
 nsFilePickerProxy::Init(BrowsingContext* aBrowsingContext,
-                        const nsAString& aTitle, nsIFilePicker::Mode aMode,
+                        const nsAString& aTitle, nsIFilePicker153::Mode aMode,
                         nsISupports* aGlobal) {
   BrowserChild* browserChild =
       BrowserChild::GetFrom(aBrowsingContext->GetDocShell());
@@ -60,13 +61,13 @@ nsFilePickerProxy::AppendFilter(const nsAString& aTitle,
 }
 
 NS_IMETHODIMP
-nsFilePickerProxy::GetCapture(nsIFilePicker::CaptureTarget* aCapture) {
+nsFilePickerProxy::GetCapture(nsIFilePicker153::CaptureTarget* aCapture) {
   *aCapture = mCapture;
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsFilePickerProxy::SetCapture(nsIFilePicker::CaptureTarget aCapture) {
+nsFilePickerProxy::SetCapture(nsIFilePicker153::CaptureTarget aCapture) {
   mCapture = aCapture;
   return NS_OK;
 }
@@ -127,7 +128,7 @@ nsFilePickerProxy::GetFiles(nsISimpleEnumerator** aFiles) {
 }
 
 NS_IMETHODIMP
-nsFilePickerProxy::Open(nsIFilePickerShownCallback* aCallback) {
+nsFilePickerProxy::Open(nsIFilePickerShownCallback153* aCallback) {
   mCallback = aCallback;
 
   nsString displayDirectory;
@@ -147,7 +148,7 @@ nsFilePickerProxy::Open(nsIFilePickerShownCallback* aCallback) {
 }
 
 mozilla::ipc::IPCResult nsFilePickerProxy::Recv__delete__(
-    const MaybeInputData& aData, const nsIFilePicker::ResultCode& aResult) {
+    const MaybeInputData& aData, const nsIFilePicker153::ResultCode& aResult) {
   auto* global = GetRelevantGlobal();
   if (NS_WARN_IF(!global)) {
     return IPC_OK();
@@ -205,7 +206,8 @@ mozilla::ipc::IPCResult nsFilePickerProxy::Recv__delete__(
     }
   }
 
-  if (nsCOMPtr<nsIFilePickerShownCallback> callback = std::move(mCallback)) {
+  if (nsCOMPtr<nsIFilePickerShownCallback153> callback =
+          std::move(mCallback)) {
     callback->Done(aResult);
   }
 
@@ -285,8 +287,9 @@ nsFilePickerProxy::GetDomFileOrDirectoryEnumerator(
 void nsFilePickerProxy::ActorDestroy(ActorDestroyReason aWhy) {
   mIPCActive = false;
 
-  if (nsCOMPtr<nsIFilePickerShownCallback> callback = std::move(mCallback)) {
-    callback->Done(nsIFilePicker::returnCancel);
+  if (nsCOMPtr<nsIFilePickerShownCallback153> callback =
+          std::move(mCallback)) {
+    callback->Done(nsIFilePicker153::returnCancel);
   }
 }
 

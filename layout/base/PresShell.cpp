@@ -6021,7 +6021,7 @@ void PresShell::ProcessSynthMouseMoveEvent(bool aFromScroll) {
   if (!widget) {
     return;
   }
-  nsCOMPtr<nsIDragSession> dragSession = nsContentUtils::GetDragSession(widget);
+  nsCOMPtr<nsIDragSession153> dragSession = nsContentUtils::GetDragSession(widget);
   if (dragSession) {
     // Don't forget it.  We need to synthesize a mouse move when the drag
     // session ends.
@@ -9453,7 +9453,7 @@ bool PresShell::EventHandler::PrepareToDispatchEvent(
       return true;
     }
     case eDrop: {
-      nsCOMPtr<nsIDragSession> session =
+      nsCOMPtr<nsIDragSession153> session =
           nsContentUtils::GetDragSession(GetPresContext());
       if (session) {
         bool onlyChromeDrop = false;
@@ -12585,7 +12585,7 @@ bool PresShell::DetermineFontSizeInflationState() {
 
 static nsIWidget* GetPresContextContainerWidget(nsPresContext* aPresContext) {
   nsCOMPtr<nsISupports> container = aPresContext->Document()->GetContainer();
-  nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(container);
+  nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(container);
   if (!baseWindow) {
     return nullptr;
   }

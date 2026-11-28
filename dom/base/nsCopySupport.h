@@ -17,7 +17,7 @@
 
 class nsINode;
 class nsIImageLoadingContent;
-class nsITransferable;
+class nsITransferable153;
 class nsILoadContext153;
 
 namespace mozilla {
@@ -41,7 +41,7 @@ class nsCopySupport {
    */
   static nsresult EncodeDocumentWithContextAndPutToClipboard(
       mozilla::dom::Selection* aSel, mozilla::dom::Document* aDoc,
-      nsIClipboard::ClipboardType aClipboardID, bool aWithRubyAnnotation,
+      nsIClipboard153::ClipboardType aClipboardID, bool aWithRubyAnnotation,
       UpdateClipboard = UpdateClipboard::Yes);
 
   // Get the selection, or entire document, in the format specified by the mime
@@ -61,7 +61,7 @@ class nsCopySupport {
   // @param aTransferable Needs to be not nullptr.
   static nsresult GetTransferableForSelection(
       mozilla::dom::Selection* aSelection, mozilla::dom::Document* aDocument,
-      nsITransferable** aTransferable);
+      nsITransferable153** aTransferable);
 
   // Get the document's source URL that will be added to the tranferable used
   // for copying. The source URL might be empty for chrome pages or censored in
@@ -71,7 +71,7 @@ class nsCopySupport {
   /**
    * Adds a browser-owned source URL to the transferable.
    */
-  static nsresult AppendSourceURL(nsITransferable& aTransferable,
+  static nsresult AppendSourceURL(nsITransferable153& aTransferable,
                                   const nsAString& aSourceURL);
 
   // Same as GetTransferableForSelection, but doesn't skip invisible content.
@@ -81,7 +81,7 @@ class nsCopySupport {
   MOZ_CAN_RUN_SCRIPT_BOUNDARY
   static nsresult GetTransferableForNode(nsINode* aNode,
                                          mozilla::dom::Document* aDoc,
-                                         nsITransferable** aTransferable);
+                                         nsITransferable153** aTransferable);
   /**
    * Retrieve the selection for the given document. If the current focus
    * within the document has its own selection, aSelection will be set to it
@@ -130,7 +130,7 @@ class nsCopySupport {
   MOZ_CAN_RUN_SCRIPT_BOUNDARY
   static bool FireClipboardEvent(
       mozilla::EventMessage aEventMessage,
-      mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType,
+      mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType,
       mozilla::PresShell* aPresShell, mozilla::dom::Selection* aSelection,
       mozilla::dom::DataTransfer* aDataTransfer, bool* aActionTaken = nullptr);
 };

@@ -87,7 +87,8 @@ const char kShowHiddenFilesPref[] = "filepicker.showHiddenFiles";
 }
 @end
 
-NS_IMPL_ISUPPORTS(nsFilePicker, nsIFilePicker)
+NS_IMPL_CLASSINFO(nsFilePicker, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsFilePicker, nsIFilePicker, nsIFilePicker153)
 
 static void SetShowHiddenFileState(NSSavePanel* panel) {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
@@ -106,11 +107,12 @@ static void SetShowHiddenFileState(NSSavePanel* panel) {
 // tearing down, which hangs (bug 2053177). Deferring to a fresh main-thread
 // turn lets the modal finish unwinding before the callback runs.
 static void InvokeFilePickerCallbackDeferred(
-    nsIFilePickerShownCallback* aCallback, nsIFilePicker::ResultCode aResult) {
+    nsIFilePickerShownCallback153* aCallback,
+    nsIFilePicker153::ResultCode aResult) {
   if (!aCallback) {
     return;
   }
-  nsCOMPtr<nsIFilePickerShownCallback> callback = aCallback;
+  nsCOMPtr<nsIFilePickerShownCallback153> callback = aCallback;
   NS_DispatchToMainThread(NS_NewRunnableFunction(
       "nsFilePicker::InvokeCallback",
       [callback, aResult]() { callback->Done(aResult); }));
@@ -118,21 +120,21 @@ static void InvokeFilePickerCallbackDeferred(
 
 namespace {
 
-class FilePickerCallback final : public nsIFilePickerShownCallback {
+class FilePickerCallback final : public nsIFilePickerShownCallback153 {
  public:
   NS_DECL_ISUPPORTS
 
   FilePickerCallback(nsIWidget* aParentWidget,
-                     nsIFilePickerShownCallback* aCallback)
+                     nsIFilePickerShownCallback153* aCallback)
       : mParentWidget(aParentWidget), mCallback(aCallback) {}
 
-  NS_IMETHOD Done(nsIFilePicker::ResultCode aResult) override;
+  NS_IMETHOD Done(nsIFilePicker153::ResultCode aResult) override;
 
  private:
   ~FilePickerCallback() = default;
 
   nsIWidget* mParentWidget;
-  nsCOMPtr<nsIFilePickerShownCallback> mCallback;
+  nsCOMPtr<nsIFilePickerShownCallback153> mCallback;
 };
 
 struct PendingFilePicker {
@@ -157,18 +159,18 @@ void ShowNextFilePicker(nsIWidget* aParentWidget) {
       RefPtr<FilePickerCallback> callback = request.mCallback;
       nsresult rv = NS_DispatchToMainThread(request.mRunnable.forget());
       if (NS_FAILED(rv)) {
-        callback->Done(nsIFilePicker::returnCancel);
+        callback->Done(nsIFilePicker153::returnCancel);
       }
     }
     return;
   }
 }
 
-NS_IMPL_ISUPPORTS(FilePickerCallback, nsIFilePickerShownCallback)
+NS_IMPL_ISUPPORTS(FilePickerCallback, nsIFilePickerShownCallback153)
 
-NS_IMETHODIMP FilePickerCallback::Done(nsIFilePicker::ResultCode aResult) {
+NS_IMETHODIMP FilePickerCallback::Done(nsIFilePicker153::ResultCode aResult) {
   if (mCallback) {
-    nsCOMPtr<nsIFilePickerShownCallback> callback = mCallback.forget();
+    nsCOMPtr<nsIFilePickerShownCallback153> callback = mCallback.forget();
     callback->Done(aResult);
   }
   if (sPendingFilePickers) {
@@ -294,7 +296,7 @@ NSView* nsFilePicker::GetAccessoryView() {
 }
 
 NS_IMETHODIMP
-nsFilePicker::Open(nsIFilePickerShownCallback* aCallback) {
+nsFilePicker::Open(nsIFilePickerShownCallback153* aCallback) {
   if (MaybeBlockFilePicker(aCallback)) {
     return NS_OK;
   }
@@ -310,7 +312,7 @@ nsFilePicker::Open(nsIFilePickerShownCallback* aCallback) {
   nsCOMPtr<nsIRunnable> runnable = NS_NewRunnableFunction(
       "nsFilePicker::Open", [self, callback]() MOZ_CAN_RUN_SCRIPT_BOUNDARY {
         if (self->mParentWidget && self->mParentWidget->Destroyed()) {
-          callback->Done(nsIFilePicker::returnCancel);
+          callback->Done(nsIFilePicker153::returnCancel);
           return;
         }
         if (self->MaybeBlockFilePicker(callback)) {
@@ -331,7 +333,7 @@ nsFilePicker::Open(nsIFilePickerShownCallback* aCallback) {
             break;
           default:
             NS_ERROR("Unknown file picker mode");
-            callback->Done(nsIFilePicker::returnCancel);
+            callback->Done(nsIFilePicker153::returnCancel);
             break;
         }
       });
@@ -447,7 +449,7 @@ static void UpdatePanelFileTypes(NSOpenPanel* aPanel, NSArray* aFilters) {
 @end
 
 void nsFilePicker::PresentOpenPanel(bool aAllowMultiple,
-                                    nsIFilePickerShownCallback* aCallback) {
+                                    nsIFilePickerShownCallback153* aCallback) {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -510,7 +512,7 @@ void nsFilePicker::PresentOpenPanel(bool aAllowMultiple,
   }
 
   RefPtr<nsFilePicker> self = this;
-  nsCOMPtr<nsIFilePickerShownCallback> callback = aCallback;
+  nsCOMPtr<nsIFilePickerShownCallback153> callback = aCallback;
 
   BeginPanelAsync(thePanel, ^(NSModalResponse result) {
     NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
@@ -542,7 +544,8 @@ void nsFilePicker::PresentOpenPanel(bool aAllowMultiple,
   NS_OBJC_END_TRY_IGNORE_BLOCK;
 }
 
-void nsFilePicker::PresentFolderPanel(nsIFilePickerShownCallback* aCallback) {
+void nsFilePicker::PresentFolderPanel(
+    nsIFilePickerShownCallback153* aCallback) {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -571,7 +574,7 @@ void nsFilePicker::PresentFolderPanel(nsIFilePickerShownCallback* aCallback) {
   }
 
   RefPtr<nsFilePicker> self = this;
-  nsCOMPtr<nsIFilePickerShownCallback> callback = aCallback;
+  nsCOMPtr<nsIFilePickerShownCallback153> callback = aCallback;
 
   BeginPanelAsync(thePanel, ^(NSModalResponse result) {
     NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
@@ -599,7 +602,7 @@ void nsFilePicker::PresentFolderPanel(nsIFilePickerShownCallback* aCallback) {
   NS_OBJC_END_TRY_IGNORE_BLOCK;
 }
 
-void nsFilePicker::PresentSavePanel(nsIFilePickerShownCallback* aCallback) {
+void nsFilePicker::PresentSavePanel(nsIFilePickerShownCallback153* aCallback) {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -681,7 +684,7 @@ void nsFilePicker::PresentSavePanel(nsIFilePickerShownCallback* aCallback) {
   [thePanel setNameFieldStringValue:defaultFilename];
 
   RefPtr<nsFilePicker> self = this;
-  nsCOMPtr<nsIFilePickerShownCallback> callback = aCallback;
+  nsCOMPtr<nsIFilePickerShownCallback153> callback = aCallback;
 
   BeginPanelAsync(thePanel, ^(NSModalResponse result) {
     NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;

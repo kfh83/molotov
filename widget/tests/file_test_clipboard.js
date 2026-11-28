@@ -23,7 +23,7 @@ function paste(clipboard) {
   );
   let str = SpecialPowers.createBlankObject();
   try {
-    trans.getTransferData("text/plain", str);
+    trans.getTransferData153("text/plain", str);
   } catch (e) {
     str = "";
   }
@@ -82,7 +82,7 @@ clipboardTypes.forEach(function (clipboardType) {
       // Test hasDataMatchingFlavors
       try {
         ok(
-          clipboard.hasDataMatchingFlavors(["text/plain"], clipboardType),
+          clipboard.hasDataMatchingFlavors153(["text/plain"], clipboardType),
           `Test hasDataMatchingFlavors for clipboard type ${clipboardType}`
         );
       } catch (e) {
@@ -120,7 +120,7 @@ clipboardTypes.forEach(function (clipboardType) {
           `Should get null data on clipboard type ${clipboardType}`
         );
         ok(
-          !clipboard.hasDataMatchingFlavors(["text/plain"], clipboardType),
+          !clipboard.hasDataMatchingFlavors153(["text/plain"], clipboardType),
           `Should not have text/plain flavor on clipboard ${clipboardType}`
         );
       }
@@ -144,13 +144,13 @@ clipboardTypes.forEach(function (clipboardType) {
       // XXX android doesn't support setting empty text data to clipboard, bug 1841058.
       if (navigator.userAgent.includes("Android")) {
         todo_is(
-          clipboard.hasDataMatchingFlavors(["text/plain"], clipboardType),
+          clipboard.hasDataMatchingFlavors153(["text/plain"], clipboardType),
           true,
           `Should have text/plain flavor on clipboard ${clipboardType}`
         );
       } else {
         ok(
-          clipboard.hasDataMatchingFlavors(["text/plain"], clipboardType),
+          clipboard.hasDataMatchingFlavors153(["text/plain"], clipboardType),
           `Should have text/plain flavor on clipboard ${clipboardType}`
         );
       }

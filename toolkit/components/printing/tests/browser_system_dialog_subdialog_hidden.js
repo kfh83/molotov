@@ -38,7 +38,7 @@ add_task(async function testModalPrintDialog() {
 
     helper.assertDialogOpen();
 
-    helper.assertSettingsMatch({ printerName: "A printer" });
+    helper.assertSettingsMatch({ printerName153: "A printer" });
     await helper.setupMockPrint();
 
     helper.click(helper.get("open-dialog-link"));
@@ -65,7 +65,7 @@ add_task(async function testModalPrintDialogCancelled() {
 
     helper.assertDialogOpen();
 
-    helper.assertSettingsMatch({ printerName: "A printer" });
+    helper.assertSettingsMatch({ printerName153: "A printer" });
     await helper.setupMockPrint();
 
     helper.click(helper.get("open-dialog-link"));

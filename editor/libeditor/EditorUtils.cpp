@@ -160,11 +160,11 @@ bool EditorUtils::IsOnlyNewLinePreformatted(const nsIContent& aContent) {
 }
 
 // static
-Result<nsCOMPtr<nsITransferable>, nsresult>
+Result<nsCOMPtr<nsITransferable153>, nsresult>
 EditorUtils::CreateTransferableForPlainText(const Document& aDocument) {
   // Create generic Transferable for getting the data
   nsresult rv;
-  nsCOMPtr<nsITransferable> transferable =
+  nsCOMPtr<nsITransferable153> transferable =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("do_CreateInstance() failed to create nsITransferable instance");
@@ -173,7 +173,7 @@ EditorUtils::CreateTransferableForPlainText(const Document& aDocument) {
 
   if (!transferable) {
     NS_WARNING("do_CreateInstance() returned nullptr, but ignored");
-    return nsCOMPtr<nsITransferable>();
+    return nsCOMPtr<nsITransferable153>();
   }
 
   DebugOnly<nsresult> rvIgnored =

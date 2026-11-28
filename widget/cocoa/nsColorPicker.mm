@@ -105,7 +105,8 @@ static unsigned int HexStrToInt(NSString* str) {
 }
 @end
 
-NS_IMPL_ISUPPORTS(nsColorPicker, nsIColorPicker)
+NS_IMPL_CLASSINFO(nsColorPicker, nullptr, 0, {0})
+NS_IMPL_ISUPPORTS_CI(nsColorPicker, nsIColorPicker, nsIColorPicker153)
 
 nsColorPicker::~nsColorPicker() {
   if (mColorPanelWrapper) {

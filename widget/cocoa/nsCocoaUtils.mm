@@ -265,7 +265,7 @@ nsIWidget* nsCocoaUtils::GetHiddenWindowWidget() {
     return nullptr;
   }
 
-  nsCOMPtr<nsIBaseWindow> baseHiddenWindow;
+  nsCOMPtr<nsIBaseWindow153> baseHiddenWindow;
   baseHiddenWindow = do_GetInterface(hiddenWindow);
   if (!baseHiddenWindow) {
     NS_WARNING("Couldn't get nsIBaseWindow from hidden window (nsIAppWindow)");
@@ -1827,7 +1827,7 @@ already_AddRefed<nsISupports> nsCocoaUtils::GetDataFromPasteboardItem(
 }
 
 void nsCocoaUtils::SetTransferDataForTypeFromPasteboardItem(
-    nsITransferable* aTransferable, const nsCString& aFlavor,
+    nsITransferable153* aTransferable, const nsCString& aFlavor,
     NSPasteboardItem* aItem) {
   NS_OBJC_BEGIN_TRY_IGNORE_BLOCK;
 

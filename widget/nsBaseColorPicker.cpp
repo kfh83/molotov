@@ -6,7 +6,18 @@
 
 #include "mozilla/dom/BrowsingContext.h"
 #include "mozilla/dom/CanonicalBrowsingContext.h"
+#include "nsPIDOMWindow.h"
 #include "nsThreadUtils.h"
+
+NS_IMETHODIMP
+nsBaseColorPicker::Init(mozIDOMWindowProxy* aParent, const nsAString& aTitle,
+                        const nsAString& aInitialColor) {
+  NS_ENSURE_ARG_POINTER(aParent);
+  RefPtr<mozilla::dom::BrowsingContext> browsingContext =
+      nsPIDOMWindowOuter::From(aParent)->GetBrowsingContext();
+  NS_ENSURE_TRUE(browsingContext, NS_ERROR_FAILURE);
+  return Init(browsingContext, aTitle, aInitialColor, nsTArray<nsString>());
+}
 
 NS_IMETHODIMP
 nsBaseColorPicker::Init(mozilla::dom::BrowsingContext* aBrowsingContext,

@@ -22,7 +22,7 @@
 
 class nsIClipboardDataSnapshot;
 class nsINode;
-class nsITransferable;
+class nsITransferable153;
 class nsILoadContext153;
 
 namespace mozilla {
@@ -77,7 +77,7 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
                const uint32_t aEffectAllowed, bool aCursorState,
                bool aIsExternal, bool aUserCancelled,
                bool aIsCrossDomainSubFrameDrop,
-               mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType,
+               mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType,
                nsCOMPtr<nsIClipboardDataSnapshot> aClipboardDataSnapshot,
                DataTransferItemList* aItems, Element* aDragImage,
                uint32_t aDragImageX, uint32_t aDragImageY,
@@ -100,12 +100,12 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
   // should not be allowed.
   DataTransfer(nsISupports* aParent, EventMessage aEventMessage,
                bool aIsExternal,
-               mozilla::Maybe<nsIClipboard::ClipboardType> aClipboardType);
+               mozilla::Maybe<nsIClipboard153::ClipboardType> aClipboardType);
   DataTransfer(nsISupports* aParent, EventMessage aEventMessage,
-               nsITransferable* aTransferable);
+               nsITransferable153* aTransferable);
   DataTransfer(nsISupports* aParent, EventMessage aEventMessage,
                const nsAString& aString);
-  DataTransfer(nsISupports* aParent, nsIClipboard::ClipboardType aClipboardType,
+  DataTransfer(nsISupports* aParent, nsIClipboard153::ClipboardType aClipboardType,
                nsIClipboardDataSnapshot* aClipboardDataSnapshot);
 
   virtual JSObject* WrapObject(JSContext* aCx,
@@ -186,7 +186,7 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
    * Assigning any other value has no effect and retains the old value.
    */
   void GetEffectAllowed(nsAString& aEffectAllowed) {
-    if (mEffectAllowed == nsIDragService::DRAGDROP_ACTION_UNINITIALIZED) {
+    if (mEffectAllowed == nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED) {
       aEffectAllowed.AssignLiteral("uninitialized");
     } else {
       aEffectAllowed.AssignASCII(sEffects[mEffectAllowed]);
@@ -309,8 +309,8 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
   // that DataTransfer type information may be read, but data may not be.
   bool IsProtected() const { return mMode == Mode::Protected; }
 
-  nsITransferable* GetTransferable() const { return mTransferable; }
-  mozilla::Maybe<nsIClipboard::ClipboardType> ClipboardType() const {
+  nsITransferable153* GetTransferable() const { return mTransferable; }
+  mozilla::Maybe<nsIClipboard153::ClipboardType> ClipboardType() const {
     return mClipboardType;
   }
   EventMessage GetEventMessage() const { return mEventMessage; }
@@ -324,7 +324,7 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
 
   // converts the data for a single item at aIndex into an nsITransferable
   // object.
-  already_AddRefed<nsITransferable> GetTransferable(
+  already_AddRefed<nsITransferable153> GetTransferable(
       uint32_t aIndex, nsILoadContext153* aLoadContext);
 
   // converts the data in the variant to an nsISupportString if possible or
@@ -403,7 +403,7 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
   //
   // If kFileMime is supported, then it will be placed either at
   // index 0 or at index 1 in aResult
-  static void GetExternalTransferableFormats(nsITransferable* aTransferable,
+  static void GetExternalTransferableFormats(nsITransferable153* aTransferable,
                                              bool aPlainTextOnly,
                                              nsTArray<nsCString>* aResult);
 
@@ -438,7 +438,7 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
   nsIClipboardDataSnapshot* GetClipboardDataSnapshot() const;
 
   // The drag session on the widget of the owner, if any.
-  nsIDragSession* GetOwnerDragSession();
+  nsIDragSession153* GetOwnerDragSession();
 
   // format is first element, data is second
   using ParseExternalCustomTypesStringData = std::pair<nsString&&, nsString&&>;
@@ -511,11 +511,11 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
   // If DataTransfer is initialized with an instance of nsITransferable, it's
   // grabbed with this member **until** the constructor fills all data of all
   // items.
-  nsCOMPtr<nsITransferable> mTransferable;
+  nsCOMPtr<nsITransferable153> mTransferable;
 
   // the drop effect and effect allowed
-  uint32_t mDropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
-  uint32_t mEffectAllowed = nsIDragService::DRAGDROP_ACTION_UNINITIALIZED;
+  uint32_t mDropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
+  uint32_t mEffectAllowed = nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED;
 
   // the event message this data transfer is for. This will correspond to an
   // event->mMessage value.
@@ -540,7 +540,7 @@ class DataTransfer final : public nsISupports, public nsWrapperCache {
 
   // Indicates which clipboard type to use for clipboard operations. Ignored for
   // drag and drop.
-  mozilla::Maybe<nsIClipboard::ClipboardType> mClipboardType;
+  mozilla::Maybe<nsIClipboard153::ClipboardType> mClipboardType;
 
   // The nsIClipboardDataSnapshot that is used for getting clipboard formats and
   // data.

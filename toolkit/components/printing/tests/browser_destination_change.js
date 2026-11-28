@@ -81,8 +81,8 @@ add_task(async function testSlowDestinationChange() {
 
     info("Changing to fast printer should change settings");
     await helper.assertSettingsChanged(
-      { printerName: pdfPrinterName, orientation: 0 },
-      { printerName: fastPrinterName, orientation: 0 },
+      { printerName153: pdfPrinterName, orientation: 0 },
+      { printerName153: fastPrinterName, orientation: 0 },
       async () => {
         await changeDestination(helper, 1);
         is(destinationPicker.value, fastPrinterName, "Fast printer selected");
@@ -94,7 +94,7 @@ add_task(async function testSlowDestinationChange() {
 
     info("Changing to slow printer should not change settings yet");
     await helper.assertSettingsNotChanged(
-      { printerName: fastPrinterName, orientation: 0 },
+      { printerName153: fastPrinterName, orientation: 0 },
       async () => {
         await changeDestination(helper, 2);
         is(destinationPicker.value, slowPrinterName, "Slow printer selected");
@@ -106,8 +106,8 @@ add_task(async function testSlowDestinationChange() {
     );
 
     await helper.assertSettingsChanged(
-      { printerName: fastPrinterName, orientation: 0 },
-      { printerName: slowPrinterName, orientation: 1 },
+      { printerName153: fastPrinterName, orientation: 0 },
+      { printerName153: slowPrinterName, orientation: 1 },
       async () => {
         resolvePrinterInfo();
         await helper.waitForSettingsEvent();
@@ -146,7 +146,7 @@ add_task(async function testSwitchAwayFromSlowDestination() {
       await changeDestination(helper, 1);
     });
     helper.assertSettingsMatch({
-      printerName: fastPrinterName,
+      printerName153: fastPrinterName,
       orientation: 0,
     });
 
@@ -158,7 +158,7 @@ add_task(async function testSwitchAwayFromSlowDestination() {
     // Wait so the settings event can trigger, if this case isn't handled.
     await helper.awaitAnimationFrame();
     helper.assertSettingsMatch({
-      printerName: fastPrinterName,
+      printerName153: fastPrinterName,
       orientation: 0,
     });
     assertFormEnabled(printForm);

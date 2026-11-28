@@ -10,10 +10,15 @@
 #include "mozilla/dom/PColorPickerChild.h"
 
 class nsColorPickerProxy final : public nsIColorPicker,
+                                 public nsIColorPicker153,
                                  public mozilla::dom::PColorPickerChild {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICOLORPICKER
+  NS_DECL_NSICOLORPICKER153
+
+  // nsIColorPicker
+  NS_IMETHOD Init(mozIDOMWindowProxy* aParent, const nsAString& aTitle,
+                  const nsAString& aInitialColor) override;
 
   nsColorPickerProxy() = default;
 

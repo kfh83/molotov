@@ -258,7 +258,7 @@ add_task(async function paste_from_different_instance() {
   data = JSON.stringify(data);
 
   xferable.addDataFlavor(PlacesUtils.TYPE_X_MOZ_PLACE);
-  xferable.setTransferData(
+  xferable.setTransferData153(
     PlacesUtils.TYPE_X_MOZ_PLACE,
     PlacesUtils.toISupportsString(data)
   );
@@ -307,7 +307,7 @@ add_task(async function paste_separator_from_different_instance() {
   data = JSON.stringify(data);
 
   xferable.addDataFlavor(PlacesUtils.TYPE_X_MOZ_PLACE);
-  xferable.setTransferData(
+  xferable.setTransferData153(
     PlacesUtils.TYPE_X_MOZ_PLACE,
     PlacesUtils.toISupportsString(data)
   );
@@ -451,7 +451,7 @@ add_task(async function paste_invalid_uri() {
   ${TEST_URL1}`;
 
   xferable.addDataFlavor(PlacesUtils.TYPE_PLAINTEXT);
-  xferable.setTransferData(
+  xferable.setTransferData153(
     PlacesUtils.TYPE_PLAINTEXT,
     PlacesUtils.toISupportsString(data)
   );

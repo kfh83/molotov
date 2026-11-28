@@ -8,7 +8,7 @@
 
 using namespace mozilla;
 
-CSSToLayoutDeviceScale nsIBaseWindow::UnscaledDevicePixelsPerCSSPixel() {
+CSSToLayoutDeviceScale nsIBaseWindow153::UnscaledDevicePixelsPerCSSPixel() {
   CSSToLayoutDeviceScale widgetScale(GetWidgetCSSToDeviceScale());
   int32_t apd =
       nsDeviceContext::ComputeAppUnitsPerDevPixelForWidgetScale(widgetScale);

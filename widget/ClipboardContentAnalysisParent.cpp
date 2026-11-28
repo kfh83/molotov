@@ -21,7 +21,7 @@ using ClipboardResultPromise =
 
 static RefPtr<ClipboardResultPromise> GetClipboardImpl(
     const nsTArray<nsCString>& aTypes,
-    nsIClipboard::ClipboardType aWhichClipboard,
+    nsIClipboard153::ClipboardType aWhichClipboard,
     uint64_t aRequestingWindowContextId, bool aCheckAllContent,
     dom::ThreadsafeContentParentHandle* aRequestingContentParent) {
   AssertIsOnMainThread();
@@ -52,7 +52,7 @@ static RefPtr<ClipboardResultPromise> GetClipboardImpl(
   }
 
   // Retrieve clipboard
-  nsCOMPtr<nsIClipboard> clipboard =
+  nsCOMPtr<nsIClipboard153> clipboard =
       do_GetService("@mozilla.org/widget/clipboard;1");
   if (!clipboard) {
     return ClipboardResultPromise::CreateAndReject(NS_ERROR_FAILURE, __func__);
@@ -64,7 +64,7 @@ static RefPtr<ClipboardResultPromise> GetClipboardImpl(
     return ClipboardResultPromise::CreateAndReject(
         transferableToCheck.unwrapErr(), __func__);
   }
-  nsCOMPtr<nsITransferable> transferable = transferableToCheck.unwrap();
+  nsCOMPtr<nsITransferable153> transferable = transferableToCheck.unwrap();
   if (aCheckAllContent) {
     for (const auto& type : aTypes) {
       AutoTArray<nsCString, 1> singleTypeArray{type};
@@ -144,7 +144,7 @@ static RefPtr<ClipboardResultPromise> GetClipboardImpl(
 
 static RefPtr<ClipboardResultPromise> GetClipboardDataIfSmallerThanImpl(
     const nsTArray<nsCString>& aTypes, uint64_t aThreshold,
-    const nsIClipboard::ClipboardType aWhichClipboard,
+    const nsIClipboard153::ClipboardType aWhichClipboard,
     const uint64_t aRequestingWindowContextId,
     dom::ThreadsafeContentParentHandle* aRequestingContentParent) {
   AssertIsOnMainThread();
@@ -168,7 +168,7 @@ static RefPtr<ClipboardResultPromise> GetClipboardDataIfSmallerThanImpl(
     return ClipboardResultPromise::CreateAndReject(NS_ERROR_FAILURE, __func__);
   }
 
-  nsCOMPtr<nsIClipboard> clipboard =
+  nsCOMPtr<nsIClipboard153> clipboard =
       do_GetService("@mozilla.org/widget/clipboard;1");
   if (!clipboard) {
     return ClipboardResultPromise::CreateAndReject(NS_ERROR_FAILURE, __func__);
@@ -180,7 +180,7 @@ static RefPtr<ClipboardResultPromise> GetClipboardDataIfSmallerThanImpl(
     return ClipboardResultPromise::CreateAndReject(
         transferableToCheck.unwrapErr(), __func__);
   }
-  nsCOMPtr<nsITransferable> transferable = transferableToCheck.unwrap();
+  nsCOMPtr<nsITransferable153> transferable = transferableToCheck.unwrap();
 
   nsresult rv = clipboard->GetDataIfSmallerThanNative(transferable, aThreshold,
                                                       aWhichClipboard, window);
@@ -199,7 +199,7 @@ static RefPtr<ClipboardResultPromise> GetClipboardDataIfSmallerThanImpl(
 
 ipc::IPCResult ClipboardContentAnalysisParent::GetSomeClipboardData(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const uint64_t& aRequestingWindowContextId, bool aCheckAllContent,
     IPCTransferableDataOrError* aTransferableDataOrError) {
   Monitor mon("ClipboardContentAnalysisParent::GetSomeClipboardData");
@@ -264,7 +264,7 @@ ipc::IPCResult ClipboardContentAnalysisParent::GetSomeClipboardData(
 
 ipc::IPCResult ClipboardContentAnalysisParent::RecvGetClipboard(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const uint64_t& aRequestingWindowContextId,
     IPCTransferableDataOrError* aTransferableDataOrError) {
   // The whole point of having this actor is that it runs on a background thread
@@ -279,7 +279,7 @@ ipc::IPCResult ClipboardContentAnalysisParent::RecvGetClipboard(
 
 ipc::IPCResult ClipboardContentAnalysisParent::RecvGetAllClipboardDataSync(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const uint64_t& aRequestingWindowContextId,
     IPCTransferableDataOrError* aTransferableDataOrError) {
   MOZ_ASSERT(!NS_IsMainThread());
@@ -292,7 +292,7 @@ ipc::IPCResult ClipboardContentAnalysisParent::RecvGetAllClipboardDataSync(
 ipc::IPCResult
 ClipboardContentAnalysisParent::RecvGetClipboardDataIfSmallerThan(
     nsTArray<nsCString>&& aTypes, uint64_t aThreshold,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const uint64_t& aRequestingWindowContextId,
     GetClipboardDataIfSmallerThanResolver&& aResolver) {
   MOZ_ASSERT(!NS_IsMainThread());

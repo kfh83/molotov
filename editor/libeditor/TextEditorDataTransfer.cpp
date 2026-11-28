@@ -41,7 +41,7 @@ namespace mozilla {
 using namespace dom;
 
 nsresult TextEditor::InsertTextFromTransferable(
-    nsITransferable* aTransferable) {
+    nsITransferable153* aTransferable) {
   MOZ_ASSERT(IsEditActionDataAvailable());
   MOZ_ASSERT(IsTextEditor());
 
@@ -161,7 +161,7 @@ nsresult TextEditor::InsertDroppedDataTransferAsAction(
 }
 
 nsresult TextEditor::HandlePaste(AutoEditActionDataSetter& aEditActionData,
-                                 nsIClipboard::ClipboardType aClipboardType,
+                                 nsIClipboard153::ClipboardType aClipboardType,
                                  DataTransfer* aDataTransfer) {
   if (NS_WARN_IF(!GetDocument())) {
     return NS_OK;
@@ -172,7 +172,7 @@ nsresult TextEditor::HandlePaste(AutoEditActionDataSetter& aEditActionData,
 
   // Get Clipboard Service
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard =
+  nsCOMPtr<nsIClipboard153> clipboard =
       do_GetService("@mozilla.org/widget/clipboard;1", &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("Failed to get nsIClipboard service");
@@ -180,13 +180,13 @@ nsresult TextEditor::HandlePaste(AutoEditActionDataSetter& aEditActionData,
   }
 
   // Get the nsITransferable interface for getting the data from the clipboard
-  Result<nsCOMPtr<nsITransferable>, nsresult> maybeTransferable =
+  Result<nsCOMPtr<nsITransferable153>, nsresult> maybeTransferable =
       EditorUtils::CreateTransferableForPlainText(*GetDocument());
   if (maybeTransferable.isErr()) {
     NS_WARNING("EditorUtils::CreateTransferableForPlainText() failed");
     return maybeTransferable.unwrapErr();
   }
-  nsCOMPtr<nsITransferable> transferable(maybeTransferable.unwrap());
+  nsCOMPtr<nsITransferable153> transferable(maybeTransferable.unwrap());
   if (NS_WARN_IF(!transferable)) {
     NS_WARNING(
         "EditorUtils::CreateTransferableForPlainText() returned nullptr, but "
@@ -212,7 +212,7 @@ nsresult TextEditor::HandlePaste(AutoEditActionDataSetter& aEditActionData,
 }
 
 nsresult TextEditor::HandlePasteTransferable(
-    AutoEditActionDataSetter& aEditActionData, nsITransferable& aTransferable) {
+    AutoEditActionDataSetter& aEditActionData, nsITransferable153& aTransferable) {
   if (!IsModifiable()) {
     return NS_OK;
   }
@@ -226,7 +226,7 @@ nsresult TextEditor::HandlePasteTransferable(
   return rv;
 }
 
-bool TextEditor::CanPaste(nsIClipboard::ClipboardType aClipboardType) const {
+bool TextEditor::CanPaste(nsIClipboard153::ClipboardType aClipboardType) const {
   if (AreClipboardCommandsUnconditionallyEnabled()) {
     return true;
   }
@@ -237,7 +237,7 @@ bool TextEditor::CanPaste(nsIClipboard::ClipboardType aClipboardType) const {
   }
 
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard(
+  nsCOMPtr<nsIClipboard153> clipboard(
       do_GetService("@mozilla.org/widget/clipboard;1", &rv));
   if (NS_FAILED(rv)) {
     NS_WARNING("Failed to get nsIClipboard service");
@@ -256,7 +256,7 @@ bool TextEditor::CanPaste(nsIClipboard::ClipboardType aClipboardType) const {
   return NS_SUCCEEDED(rv) && haveFlavors;
 }
 
-bool TextEditor::CanPasteTransferable(nsITransferable* aTransferable) {
+bool TextEditor::CanPasteTransferable(nsITransferable153* aTransferable) {
   // can't paste if readonly
   if (!IsModifiable()) {
     return false;

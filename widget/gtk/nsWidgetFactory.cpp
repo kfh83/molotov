@@ -34,8 +34,8 @@
 using namespace mozilla;
 using namespace mozilla::widget;
 
-NS_IMPL_COMPONENT_FACTORY(nsIClipboard) {
-  nsCOMPtr<nsIClipboard> inst;
+NS_IMPL_COMPONENT_FACTORY(nsIClipboard153) {
+  nsCOMPtr<nsIClipboard153> inst;
   if (gfxPlatform::IsHeadless()) {
     inst = new HeadlessClipboard();
   } else {

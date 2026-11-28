@@ -45,20 +45,33 @@ class JumpListBackend {
 
 /**
  * JumpListBuilder is a component that can be used to manage the Windows
- * Jump List off of the main thread.
+ * Jump List off of the main thread (nsIJumpListBuilder153), and on the main
+ * thread through the synchronous 52 API (nsIJumpListBuilder).
  */
-class JumpListBuilder : public nsIJumpListBuilder, public nsIObserver {
+class JumpListBuilder : public nsIJumpListBuilder153,
+                        public nsIJumpListBuilder,
+                        public nsIObserver {
   virtual ~JumpListBuilder();
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSIJUMPLISTBUILDER153
   NS_DECL_NSIJUMPLISTBUILDER
   NS_DECL_NSIOBSERVER
 
   explicit JumpListBuilder(const nsAString& aAppUserModelId,
                            RefPtr<JumpListBackend> aTestingBackend = nullptr);
 
+ protected:
+  // Whether a 52 list build is in progress (nsIJumpListBuilder).
+  static bool sBuildingList;
+
  private:
+  // The 52 API's destination list, created on the main thread on first use.
+  ICustomDestinationList* JumpListMgr52();
+  nsresult ItemsToObjectArray52(nsIArray* aItems,
+                                RefPtr<IObjectArray>& aObjArray);
+
   // These all run on the lazy helper thread.
   void DoSetupBackend();
   void DoSetupTestingBackend(RefPtr<JumpListBackend> aTestingBackend);
@@ -93,6 +106,15 @@ class JumpListBuilder : public nsIJumpListBuilder, public nsIObserver {
 
   // This is only accessed by the main thread.
   RefPtr<LazyIdleThread> mIOThread;
+
+  // These are only accessed by the main thread (nsIJumpListBuilder).
+  RefPtr<ICustomDestinationList> mJumpListMgr;
+  uint32_t mMaxItems = 0;
+  bool mHasCommit = false;
+  bool mJumpListMgrCreated = false;
+  bool mCoInitialized = false;
+
+  friend class WinTaskbar;
 };
 
 }  // namespace widget

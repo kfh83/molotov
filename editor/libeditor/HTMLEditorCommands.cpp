@@ -116,7 +116,7 @@ bool PasteNoFormattingCommand::IsCommandEnabled(Command aCommand,
   if (!htmlEditor) {
     return false;
   }
-  return htmlEditor->CanPaste(nsIClipboard::kGlobalClipboard);
+  return htmlEditor->CanPaste(nsIClipboard153::kGlobalClipboard);
 }
 
 nsresult PasteNoFormattingCommand::DoCommand(Command aCommand,
@@ -129,7 +129,7 @@ nsresult PasteNoFormattingCommand::DoCommand(Command aCommand,
   // Known live because we hold a ref above in "editor"
   nsresult rv =
       MOZ_KnownLive(htmlEditor)
-          ->PasteNoFormattingAsAction(nsIClipboard::kGlobalClipboard,
+          ->PasteNoFormattingAsAction(nsIClipboard153::kGlobalClipboard,
                                       EditorBase::DispatchPasteEvent::Yes,
                                       nullptr, aPrincipal);
   NS_WARNING_ASSERTION(

@@ -14,14 +14,29 @@
 namespace mozilla {
 namespace widget {
 
-class WinTaskbar final : public nsIWinTaskbar {
+class WinTaskbar final : public nsIWinTaskbar, public nsIWinTaskbar153 {
   ~WinTaskbar();
 
  public:
   WinTaskbar();
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIWINTASKBAR
+  NS_DECL_NSIWINTASKBAR153
+
+  // nsIWinTaskbar (52) members whose signatures differ from nsIWinTaskbar153.
+  NS_IMETHOD CreateTaskbarTabPreview(nsIDocShell* shell,
+                                     nsITaskbarPreviewController* controller,
+                                     nsITaskbarTabPreview** _retval) override;
+  NS_IMETHOD GetTaskbarWindowPreview(nsIDocShell* shell,
+                                     nsITaskbarWindowPreview** _retval) override;
+  NS_IMETHOD GetTaskbarProgress(nsIDocShell* shell,
+                                nsITaskbarProgress** _retval) override;
+  NS_IMETHOD GetOverlayIconController(
+      nsIDocShell* shell, nsITaskbarOverlayIconController** _retval) override;
+  NS_IMETHOD CreateJumpListBuilder(nsIJumpListBuilder** _retval) override;
+  NS_IMETHOD PrepareFullScreen(mozIDOMWindow* aWindow,
+                               bool aFullScreen) override;
+  NS_IMETHOD PrepareFullScreenHWND(void* aWindow, bool aFullScreen) override;
 
   static bool GenerateAppUserModelID(nsAString& aAppUserModelId,
                                      bool aPrivateBrowsing = false);
@@ -33,6 +48,9 @@ class WinTaskbar final : public nsIWinTaskbar {
 
  private:
   bool Initialize();
+  nsresult DoCreateTaskbarTabPreview(nsIDocShell153* shell,
+                                     nsITaskbarPreviewController* controller,
+                                     nsITaskbarTabPreview** _retval);
 
   ITaskbarList4* mTaskbar;
 };

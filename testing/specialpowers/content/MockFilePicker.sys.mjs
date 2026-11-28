@@ -148,11 +148,32 @@ function MockFilePickerInstance() {
   this._domWebKitDirs = [];
 }
 MockFilePickerInstance.prototype = {
-  QueryInterface: ChromeUtils.generateQI(["nsIFilePicker"]),
-  init(aBrowsingContext, aTitle, aMode, aRelevantGlobal) {
+  QueryInterface: ChromeUtils.generateQI(["nsIFilePicker", "nsIFilePicker153"]),
+  init(aParent, aTitle, aMode) {
+    this.mode = aMode;
+    this.filterIndex = MockFilePicker.filterIndex;
+    this.window = aParent || globalThis;
+  },
+  init153(aBrowsingContext, aTitle, aMode, aRelevantGlobal) {
     this.mode = aMode;
     this.filterIndex = MockFilePicker.filterIndex;
     this.window = aRelevantGlobal || aBrowsingContext?.window || globalThis;
+  },
+  get mode153() {
+    return this.mode;
+  },
+  show() {
+    let result;
+    this.open({
+      done(aResult) {
+        result = aResult;
+      },
+    });
+    Services.tm.spinEventLoopUntil(
+      "MockFilePicker.show",
+      () => result !== undefined
+    );
+    return result;
   },
   appendFilter(aTitle, aFilter) {
     if (typeof MockFilePicker.appendFilterCallback == "function") {

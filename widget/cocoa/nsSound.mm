@@ -5,10 +5,11 @@
 
 #include "nsSound.h"
 #include "nsObjCExceptions.h"
+#include "nsString.h"
 
 #import <Cocoa/Cocoa.h>
 
-NS_IMPL_ISUPPORTS(nsSound, nsISound)
+NS_IMPL_ISUPPORTS(nsSound, nsISound, nsISound153)
 
 nsSound::nsSound() {}
 
@@ -31,4 +32,15 @@ NS_IMETHODIMP
 nsSound::PlayEventSound(uint32_t aEventId) {
   // Mac doesn't have system sound settings for each user actions.
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSound::Play(nsIURL* aURL) { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+nsSound::PlaySystemSound(const nsAString& aSoundAlias) {
+  if (StringBeginsWith(aSoundAlias, u"_moz_"_ns)) {
+    return NS_OK;
+  }
+  return NS_ERROR_NOT_IMPLEMENTED;
 }

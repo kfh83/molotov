@@ -1062,7 +1062,7 @@ export var PlacesUtils = {
     for (let contentType of contentTypes) {
       xferable.addDataFlavor(contentType);
       let data = this.wrapNode(node, contentType);
-      xferable.setTransferData(contentType, this.toISupportsString(data));
+      xferable.setTransferData153(contentType, this.toISupportsString(data));
     }
 
     Services.clipboard.setData(

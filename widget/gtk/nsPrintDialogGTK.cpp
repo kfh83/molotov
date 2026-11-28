@@ -624,7 +624,7 @@ nsPrintDialogServiceGTK::ShowPageSetupDialog(mozIDOMWindowProxy* aParent,
 
   // We need to init the prefs here because aNSSettings in its current form is a
   // dummy in both uses of the word
-  nsCOMPtr<nsIPrintSettingsService> psService =
+  nsCOMPtr<nsIPrintSettingsService153> psService =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (psService) {
     nsString printName;

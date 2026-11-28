@@ -30,7 +30,7 @@ already_AddRefed<nsIWidget> WidgetUtils::DOMWindowToWidget(
   nsCOMPtr<nsPIDOMWindowOuter> window = aDOMWindow;
 
   if (window) {
-    nsCOMPtr<nsIBaseWindow> baseWin(do_QueryInterface(window->GetDocShell()));
+    nsCOMPtr<nsIBaseWindow153> baseWin(do_QueryInterface(window->GetDocShell()));
 
     while (!widget && baseWin) {
       baseWin->GetParentWidget(getter_AddRefs(widget));

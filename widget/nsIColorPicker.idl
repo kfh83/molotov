@@ -5,6 +5,7 @@
 
 #include "nsISupports.idl"
 
+interface mozIDOMWindowProxy;
 webidl BrowsingContext;
 
 /**
@@ -54,6 +55,38 @@ interface nsIColorPicker : nsISupports
   * one used by the underlying backend or an arbitrary one. The backend could
   * also assert.
   *
+  * @param      parent       nsIDOMWindow parent. This dialog will be dependent
+  *                          on this parent. parent must be non-null.
+  * @param      title        The title for the color picker widget.
+  * @param      initialColor The color to show when the widget is opened. The
+  *                          parameter has to follow the format specified on top
+  *                          of this file.
+  */
+  void init(in mozIDOMWindowProxy parent, in AString title, in AString initialColor);
+
+ /**
+  * Opens the color dialog asynchrounously.
+  * The results are provided via the callback object.
+  */
+  void open(in nsIColorPickerShownCallback aColorPickerShownCallback);
+};
+
+/**
+ * nsIColorPicker as later versions declare it, with a browsing context parent.
+ */
+[scriptable, uuid(9c701000-c797-43c9-a741-1c672e21e885)]
+interface nsIColorPicker153 : nsISupports
+{
+ /**
+  * Initialize the color picker widget. The color picker will not be shown until
+  * open() is called.
+  * If the backend doesn't support setting a title to the native color picker
+  * widget, the title parameter might be ignored.
+  * If the initialColor parameter does not follow the format specified on top of
+  * this file, the behavior will be unspecified. The initialColor could be the
+  * one used by the underlying backend or an arbitrary one. The backend could
+  * also assert.
+  *
   * @param      browsingContext   The context in which the color picker is being
   *                               shown, must be non-null.
   * @param      title             The title for the color picker widget.
@@ -61,8 +94,9 @@ interface nsIColorPicker : nsISupports
   *                               parameter has to follow the format specified on
   *                               top of this file.
   */
-  void init(in BrowsingContext browsingContext, in AString title,
-            in AString initialColor, in Array<AString> defaultColors);
+  [binaryname(Init)]
+  void init153(in BrowsingContext browsingContext, in AString title,
+               in AString initialColor, in Array<AString> defaultColors);
 
  /**
   * Opens the color dialog asynchrounously.

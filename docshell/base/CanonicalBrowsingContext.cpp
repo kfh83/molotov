@@ -1070,7 +1070,7 @@ RefPtr<PrintPromise> CanonicalBrowsingContext::PrintWithNoContentAnalysis(
     return promise;
   }
 
-  nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (NS_WARN_IF(!printSettingsSvc)) {
     promise->Reject(NS_ERROR_FAILURE, __func__);

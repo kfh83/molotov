@@ -41,7 +41,7 @@ extern NSString* const kMozFileUrlsPboardType;
 + (NSString*)stringFromPboardType:(NSString*)aType;
 @end
 
-class nsITransferable;
+class nsITransferable153;
 class nsIWidget;
 
 namespace mozilla {
@@ -515,7 +515,7 @@ class nsCocoaUtils {
    * Set data for specific type from NSPasteboardItem to Transferable.
    */
   static void SetTransferDataForTypeFromPasteboardItem(
-      nsITransferable* aTransferable, const nsCString& aFlavor,
+      nsITransferable153* aTransferable, const nsCString& aFlavor,
       NSPasteboardItem* aItem);
 
   /**

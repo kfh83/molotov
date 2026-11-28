@@ -950,7 +950,7 @@ this.downloads = class extends ExtensionAPIPersistent {
             // We cannot use the extension context's browsingContext, because
             // its canOpenModalPicker may be false for non-foreground tabs,
             // which would cause the modal to be blocked.
-            picker.init(
+            picker.init153(
               context.browsingContext.topChromeWindow.browsingContext,
               null,
               Ci.nsIFilePicker.modeSave

@@ -257,7 +257,7 @@ WebBrowserChrome2Stub::GetDimensions(DimensionKind aDimensionKind, int32_t* aX,
 
 NS_IMETHODIMP
 WebBrowserChrome2Stub::SetDimensions(DimensionRequest&& aRequest) {
-  nsCOMPtr<nsIBaseWindow> window(do_QueryInterface(mBrowser));
+  nsCOMPtr<nsIBaseWindow153> window(do_QueryInterface(mBrowser));
   NS_ENSURE_STATE(window);
   // Inner and outer dimensions are equal.
   aRequest.mDimensionKind = DimensionKind::Outer;
@@ -276,7 +276,7 @@ class BrowserDestroyer final : public Runnable {
         mContainer(aContainer) {}
 
   static nsresult Destroy(nsIWebBrowser* aBrowser) {
-    nsCOMPtr<nsIBaseWindow> window(do_QueryInterface(aBrowser));
+    nsCOMPtr<nsIBaseWindow153> window(do_QueryInterface(aBrowser));
     return window->Destroy();
   }
 
@@ -495,7 +495,7 @@ nsresult nsAppShellService::JustCreateTopWindow(
   // If the parent is currently fullscreen, tell the child to ignore persisted
   // full screen states. This way new browser windows open on top of fullscreen
   // windows normally.
-  if (nsCOMPtr<nsIBaseWindow> baseWin = do_QueryInterface(aParent)) {
+  if (nsCOMPtr<nsIBaseWindow153> baseWin = do_QueryInterface(aParent)) {
     nsCOMPtr<nsIWidget> widget = baseWin->GetMainWidget();
     if (widget && widget->SizeMode() == nsSizeMode_Fullscreen) {
       window->IgnoreXULSizeMode(true);

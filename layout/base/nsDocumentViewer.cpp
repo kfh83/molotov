@@ -662,7 +662,7 @@ nsresult nsDocumentViewer::InitPresentationStuff(bool aDoInitialReflow) {
     // Set initial safe area insets
     LayoutDeviceIntMargin windowSafeAreaInsets;
     LayoutDeviceIntRect windowRect = mWindow->GetScreenBounds();
-    if (nsCOMPtr<nsIScreen> screen = mWindow->GetWidgetScreen()) {
+    if (nsCOMPtr<nsIScreen153> screen = mWindow->GetWidgetScreen()) {
       windowSafeAreaInsets = nsContentUtils::GetWindowSafeAreaInsets(
           screen, mWindow->GetSafeAreaInsets(), windowRect);
     }
@@ -1722,7 +1722,7 @@ nsDocumentViewer::Show() {
 
     NS_ASSERTION(!mWindow, "Window already created but no presshell?");
 
-    nsCOMPtr<nsIBaseWindow> base_win(mContainer);
+    nsCOMPtr<nsIBaseWindow153> base_win(mContainer);
     if (base_win) {
       base_win->GetParentWidget(&mParentWidget);
       if (mParentWidget) {
@@ -1994,7 +1994,7 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsDocumentViewer::SelectAll() {
 
 NS_IMETHODIMP nsDocumentViewer::CopySelection() {
   RefPtr<PresShell> presShell = mPresShell;
-  nsCopySupport::FireClipboardEvent(eCopy, Some(nsIClipboard::kGlobalClipboard),
+  nsCopySupport::FireClipboardEvent(eCopy, Some(nsIClipboard153::kGlobalClipboard),
                                     presShell, nullptr, nullptr);
   return NS_OK;
 }
@@ -2015,7 +2015,7 @@ NS_IMETHODIMP nsDocumentViewer::CopyLinkLocation() {
   }
 
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIClipboardHelper> clipboard(
+  nsCOMPtr<nsIClipboardHelper153> clipboard(
       do_GetService("@mozilla.org/widget/clipboardhelper;1", &rv));
   NS_ENSURE_SUCCESS(rv, rv);
 

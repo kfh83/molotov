@@ -38,7 +38,7 @@ add_task(async function testPDFPrinterIsNonDuplex() {
     await helper.openMoreSettings();
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       "Mozilla Save to PDF",
       "Mozilla Save to PDF is the current printer."
     );
@@ -49,7 +49,7 @@ add_task(async function testPDFPrinterIsNonDuplex() {
       "The two-sided printing section should be hidden when the printer does not support duplex."
     );
 
-    helper.assertSettingsMatch({ duplex: Ci.nsIPrintSettings.kDuplexNone });
+    helper.assertSettingsMatch({ duplex: Ci.nsIPrintSettings153.kDuplexNone });
 
     await helper.closeDialog();
   });
@@ -67,7 +67,7 @@ add_task(async function testToggleDuplexWithPortraitOrientation() {
     await helper.openMoreSettings();
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       mockPrinterName,
       "The Fake Printer is current printer"
     );
@@ -80,25 +80,25 @@ add_task(async function testToggleDuplexWithPortraitOrientation() {
 
     helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexNone,
+      duplex: Ci.nsIPrintSettings153.kDuplexNone,
     });
 
     await changeToOption(helper, 1);
     helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexFlipOnLongEdge,
+      duplex: Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge,
     });
 
     await changeToOption(helper, 2);
     helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexFlipOnShortEdge,
+      duplex: Ci.nsIPrintSettings153.kDuplexFlipOnShortEdge,
     });
 
     await changeToOption(helper, 0);
     helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexNone,
+      duplex: Ci.nsIPrintSettings153.kDuplexNone,
     });
 
     await helper.closeDialog();
@@ -117,7 +117,7 @@ add_task(async function testToggleDuplexWithLandscapeOrientation() {
     await helper.openMoreSettings();
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       mockPrinterName,
       "The Fake Printer is current printer"
     );
@@ -130,32 +130,32 @@ add_task(async function testToggleDuplexWithLandscapeOrientation() {
 
     await helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexNone,
+      duplex: Ci.nsIPrintSettings153.kDuplexNone,
     });
 
     await helper.dispatchSettingsChange({ orientation: 1 });
     await helper.awaitAnimationFrame();
     await helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kLandscapeOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexNone,
+      duplex: Ci.nsIPrintSettings153.kDuplexNone,
     });
 
     await changeToOption(helper, 1);
     helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kLandscapeOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexFlipOnLongEdge,
+      duplex: Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge,
     });
 
     await changeToOption(helper, 2);
     helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kLandscapeOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexFlipOnShortEdge,
+      duplex: Ci.nsIPrintSettings153.kDuplexFlipOnShortEdge,
     });
 
     await changeToOption(helper, 0);
     helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kLandscapeOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexNone,
+      duplex: Ci.nsIPrintSettings153.kDuplexNone,
     });
 
     await helper.closeDialog();
@@ -174,7 +174,7 @@ add_task(async function testSwitchOrientationWithDuplexEnabled() {
     await helper.openMoreSettings();
 
     is(
-      helper.settings.printerName,
+      helper.settings.printerName153,
       mockPrinterName,
       "The Fake Printer is current printer"
     );
@@ -187,28 +187,28 @@ add_task(async function testSwitchOrientationWithDuplexEnabled() {
 
     await helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexNone,
+      duplex: Ci.nsIPrintSettings153.kDuplexNone,
     });
 
     await changeToOption(helper, 1);
 
     await helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexFlipOnLongEdge,
+      duplex: Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge,
     });
 
     await helper.dispatchSettingsChange({ orientation: 1 });
     await helper.awaitAnimationFrame();
     await helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kLandscapeOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexFlipOnLongEdge,
+      duplex: Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge,
     });
 
     await helper.dispatchSettingsChange({ orientation: 0 });
     await helper.awaitAnimationFrame();
     await helper.assertSettingsMatch({
       orientation: Ci.nsIPrintSettings.kPortraitOrientation,
-      duplex: Ci.nsIPrintSettings.kDuplexFlipOnLongEdge,
+      duplex: Ci.nsIPrintSettings153.kDuplexFlipOnLongEdge,
     });
 
     await helper.closeDialog();

@@ -45,7 +45,7 @@ function runImageClipboardTests(aCBSvc, aImageType)
 {
   // Verify that hasDataMatchingFlavors() is working correctly.
   var typeArray = [ aImageType ];
-  var hasImage = aCBSvc.hasDataMatchingFlavors(typeArray,
+  var hasImage = aCBSvc.hasDataMatchingFlavors153(typeArray,
                                                knsIClipboard.kGlobalClipboard);
   ok(hasImage, aImageType + " - hasDataMatchingFlavors()");
 
@@ -57,7 +57,7 @@ function runImageClipboardTests(aCBSvc, aImageType)
   aCBSvc.getData(xfer, knsIClipboard.kGlobalClipboard, SpecialPowers.wrap(window).browsingContext.currentWindowContext);
 
   var typeObj = {}, dataObj = {};
-  xfer.getAnyTransferData(typeObj, dataObj);
+  xfer.getAnyTransferData153(typeObj, dataObj);
   var gotValue = (null != dataObj.value);
   ok(gotValue, aImageType + " - getData() returned a value");
   if (gotValue)

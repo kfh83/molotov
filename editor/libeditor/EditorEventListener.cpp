@@ -796,7 +796,7 @@ void EditorEventListener::RefuseToDropAndHideCaret(DragEvent* aDragEvent) {
   aDragEvent->StopImmediatePropagation();
   DataTransfer* dataTransfer = aDragEvent->GetDataTransfer();
   if (dataTransfer) {
-    dataTransfer->SetDropEffectInt(nsIDragService::DRAGDROP_ACTION_NONE);
+    dataTransfer->SetDropEffectInt(nsIDragService153::DRAGDROP_ACTION_NONE);
   }
   if (mCaret) {
     mCaret->SetVisible(false);
@@ -904,13 +904,13 @@ nsresult EditorEventListener::DragOverOrDrop(DragEvent* aDragEvent) {
   // whether the content is movable or not.
   DataTransfer* dataTransfer = aDragEvent->GetDataTransfer();
   if (dataTransfer &&
-      dataTransfer->DropEffectInt() == nsIDragService::DRAGDROP_ACTION_MOVE) {
+      dataTransfer->DropEffectInt() == nsIDragService153::DRAGDROP_ACTION_MOVE) {
     nsCOMPtr<nsINode> dragSource = dataTransfer->GetMozSourceNode();
     if (dragSource && !dragSource->IsEditable()) {
       // In this case, we shouldn't allow "move" because the drag source
       // isn't editable.
       dataTransfer->SetDropEffectInt(
-          nsContentUtils::FilterDropEffect(nsIDragService::DRAGDROP_ACTION_COPY,
+          nsContentUtils::FilterDropEffect(nsIDragService153::DRAGDROP_ACTION_COPY,
                                            dataTransfer->EffectAllowedInt()));
     }
   }

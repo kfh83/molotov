@@ -106,6 +106,7 @@ class nsDocShell final : public nsDocLoader,
                          public nsIDocShell153,
                          public nsIWebNavigation153,
                          public nsIBaseWindow,
+                         public nsIBaseWindow153,
                          public nsIRefreshURI153,
                          public nsIWebProgressListener153,
                          public nsIWebPageDescriptor153,
@@ -164,7 +165,8 @@ class nsDocShell final : public nsDocLoader,
   NS_DECL_NSIDOCSHELL153
   NS_DECL_NSIDOCSHELLTREEITEM153
   NS_DECL_NSIWEBNAVIGATION153
-  NS_DECL_NSIBASEWINDOW
+  NS_DECL_NSIBASEWINDOW153
+  NS_DECL_NSIBASEWINDOW_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBPROGRESSLISTENER
   NS_DECL_NSIWEBPROGRESSLISTENER153
@@ -174,7 +176,7 @@ class nsDocShell final : public nsDocLoader,
   NS_DECL_NSINETWORKINTERCEPTCONTROLLER153
   NS_DECL_NSINETWORKINTERCEPTCONTROLLER_52_ADAPTER
 
-  using nsIBaseWindow::GetMainWidget;
+  using nsIBaseWindow153::GetMainWidget;
 
   // Create a new nsDocShell object.
   static already_AddRefed<nsDocShell> Create(

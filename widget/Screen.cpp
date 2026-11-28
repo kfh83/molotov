@@ -7,12 +7,23 @@
 #include "mozilla/dom/DOMTypes.h"
 #include "mozilla/dom/ScreenBinding.h"
 #include "mozilla/Hal.h"
+#include "mozilla/Atomics.h"
 #include "mozilla/LookAndFeel.h"
 #include "mozilla/StaticPrefs_layout.h"
+#include "nsIClassInfoImpl.h"
 
 namespace mozilla::widget {
 
-NS_IMPL_ISUPPORTS(Screen, nsIScreen)
+// Script sees both declarations of nsIScreen.
+#define NS_SCREEN_CLASSINFO_CID                    \
+  {0x3401d5cf,                                     \
+   0x4979,                                         \
+   0x4c45,                                         \
+   {0x86, 0x56, 0x98, 0x13, 0xc3, 0xd9, 0xf8, 0xe4}}
+NS_IMPL_CLASSINFO(Screen, nullptr, 0, NS_SCREEN_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(Screen, nsIScreen, nsIScreen153)
+
+static Atomic<uint32_t> sScreenId(0);
 
 static hal::ScreenOrientation EffectiveOrientation(
     hal::ScreenOrientation aOrientation, const LayoutDeviceIntRect& aRect) {
@@ -47,7 +58,8 @@ Screen::Screen(LayoutDeviceIntRect aRect, LayoutDeviceIntRect aAvailRect,
       mIsPseudoDisplay(aIsPseudoDisplay == IsPseudoDisplay::Yes),
       mIsHDR(aIsHDR == IsHDR::Yes),
       mSDRContentBrightness(aSDRContentBrightness),
-      mHDRPeakBrightness(aHDRPeakBrightness) {}
+      mHDRPeakBrightness(aHDRPeakBrightness),
+      mId(++sScreenId) {}
 
 Screen::Screen(const dom::ScreenDetails& aScreen)
     : mRect(aScreen.rect()),
@@ -65,7 +77,8 @@ Screen::Screen(const dom::ScreenDetails& aScreen)
       mIsPseudoDisplay(aScreen.isPseudoDisplay()),
       mIsHDR(aScreen.isHDR()),
       mSDRContentBrightness(aScreen.sdrContentBrightness()),
-      mHDRPeakBrightness(aScreen.hdrPeakBrightness()) {}
+      mHDRPeakBrightness(aScreen.hdrPeakBrightness()),
+      mId(++sScreenId) {}
 
 Screen::Screen(const Screen& aOther)
     : mRect(aOther.mRect),
@@ -83,7 +96,8 @@ Screen::Screen(const Screen& aOther)
       mIsPseudoDisplay(aOther.mIsPseudoDisplay),
       mIsHDR(aOther.mIsHDR),
       mSDRContentBrightness(aOther.mSDRContentBrightness),
-      mHDRPeakBrightness(aOther.mHDRPeakBrightness) {}
+      mHDRPeakBrightness(aOther.mHDRPeakBrightness),
+      mId(aOther.mId) {}
 
 dom::ScreenDetails Screen::ToScreenDetails() const {
   return dom::ScreenDetails(
@@ -182,6 +196,35 @@ Screen::GetIsPseudoDisplay(bool* aIsPseudoDisplay) {
   *aIsPseudoDisplay = mIsPseudoDisplay;
   return NS_OK;
 }
+
+NS_IMETHODIMP
+Screen::GetId(uint32_t* aId) {
+  *aId = mId;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Screen::LockMinimumBrightness(uint32_t aBrightness) {
+  MOZ_ASSERT(aBrightness < nsIScreen::BRIGHTNESS_LEVELS,
+             "Invalid brightness level to lock");
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Screen::UnlockMinimumBrightness(uint32_t aBrightness) {
+  MOZ_ASSERT(aBrightness < nsIScreen::BRIGHTNESS_LEVELS,
+             "Invalid brightness level to lock");
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Screen::GetRotation(uint32_t* aRotation) {
+  *aRotation = nsIScreen::ROTATION_0_DEG;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Screen::SetRotation(uint32_t aRotation) { return NS_ERROR_NOT_AVAILABLE; }
 
 hal::ScreenOrientation Screen::GetDefaultOrientationType() const {
   if (mRect.Width() >= mRect.Height()) {

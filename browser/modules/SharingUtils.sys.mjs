@@ -16,7 +16,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 XPCOMUtils.defineLazyServiceGetters(lazy, {
-  WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils],
+  WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils153],
 });
 
 // Use a non-caching getter so tests can swap out the service via MockRegistrar.
@@ -412,7 +412,7 @@ class SharingUtilsCls {
           return mock;
         }
         return Cc["@mozilla.org/windows-ui-utils;1"].getService(
-          Ci.nsIWindowsUIUtils
+          Ci.nsIWindowsUIUtils153
         );
       },
     });

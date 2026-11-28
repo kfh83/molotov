@@ -103,11 +103,11 @@ var PrintUtils = {
     // printer name. For the reasons outlined at that hack, we want that set
     // here too.
     let PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-      Ci.nsIPrintSettingsService
+      Ci.nsIPrintSettingsService153
     );
     if (!PSSVC.lastUsedPrinterName) {
-      if (printSettings.printerName) {
-        PSSVC.maybeSaveLastUsedPrinterNameToPrefs(printSettings.printerName);
+      if (printSettings.printerName153) {
+        PSSVC.maybeSaveLastUsedPrinterNameToPrefs(printSettings.printerName153);
         PSSVC.maybeSavePrintSettingsToPrefs(
           printSettings,
           Ci.nsIPrintSettings.kInitSaveAll
@@ -286,8 +286,8 @@ var PrintUtils = {
       settings.printSelectionOnly = printSelectionOnly;
       if (
         settings.outputDestination ==
-          Ci.nsIPrintSettings.kOutputDestinationFile &&
-        !settings.toFileName
+          Ci.nsIPrintSettings153.kOutputDestinationFile &&
+        !settings.toFileName153
       ) {
         // TODO(bug 1748004): We should consider generating the file name
         // from the document's title as we do in print.js's pickFileName
@@ -301,7 +301,7 @@ var PrintUtils = {
         if (!dest) {
           dest = Services.dirsvc.get("Home", Ci.nsIFile).path;
         }
-        settings.toFileName = PathUtils.join(dest, "mozilla.pdf");
+        settings.toFileName153 = PathUtils.join(dest, "mozilla.pdf");
       }
 
       if (useSystemDialog) {
@@ -486,7 +486,7 @@ var PrintUtils = {
     var printSettings;
     try {
       var PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-        Ci.nsIPrintSettingsService
+        Ci.nsIPrintSettingsService153
       );
 
       function isValidPrinterName(aPrinterName) {
@@ -512,13 +512,13 @@ var PrintUtils = {
       })();
 
       printSettings = PSSVC.createNewPrintSettings();
-      printSettings.printerName = printerName;
+      printSettings.printerName153 = printerName;
 
       // First get any defaults from the printer. We want to skip this for Save
       // to PDF since it isn't a real printer and will throw.
-      if (printSettings.printerName != this.SAVE_TO_PDF_PRINTER) {
-        PSSVC.initPrintSettingsFromPrinter(
-          printSettings.printerName,
+      if (printSettings.printerName153 != this.SAVE_TO_PDF_PRINTER) {
+        PSSVC.initPrintSettingsFromPrinter153(
+          printSettings.printerName153,
           printSettings
         );
       }
@@ -556,12 +556,12 @@ var PrintUtils = {
 
     // Update the saved last used printer name and print settings:
     var PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(
-      Ci.nsIPrintSettingsService
+      Ci.nsIPrintSettingsService153
     );
-    PSSVC.maybeSaveLastUsedPrinterNameToPrefs(aSettings.printerName);
+    PSSVC.maybeSaveLastUsedPrinterNameToPrefs(aSettings.printerName153);
     PSSVC.maybeSavePrintSettingsToPrefs(
       aSettings,
-      Ci.nsIPrintSettings.kPrintDialogPersistSettings
+      Ci.nsIPrintSettings153.kPrintDialogPersistSettings
     );
     return true;
   },
@@ -697,7 +697,7 @@ class PrintPreview extends MozElements.BaseControl {
         : this.sourceBrowser;
     }
 
-    settings.docURL = sourceURI;
+    settings.docURL153 = sourceURI;
 
     if (previewBrowser) {
       this.lastPreviewBrowser = previewBrowser;

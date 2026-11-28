@@ -848,7 +848,7 @@ void nsIWidget::InfallibleMakeFullScreen(bool aFullScreen) {
     // save current position
     mSavedBounds->windowRect = GetScreenBounds() / GetDesktopToDeviceScale();
 
-    nsCOMPtr<nsIScreen> screen = GetWidgetScreen();
+    nsCOMPtr<nsIScreen153> screen = GetWidgetScreen();
     if (!screen) {
       return;
     }
@@ -1903,7 +1903,7 @@ void nsIWidget::NotifyWindowDestroyed() {
   if (!mWidgetListener) return;
 
   nsCOMPtr<nsIAppWindow> window = mWidgetListener->GetAppWindow();
-  nsCOMPtr<nsIBaseWindow> appWindow(do_QueryInterface(window));
+  nsCOMPtr<nsIBaseWindow153> appWindow(do_QueryInterface(window));
   if (appWindow) {
     appWindow->Destroy();
   }

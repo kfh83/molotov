@@ -23,7 +23,7 @@ async function getPNGFromClipboard(clipboard) {
     SpecialPowers.wrap(window).browsingContext.currentWindowContext
   );
   let obj = SpecialPowers.createBlankObject();
-  trans.getTransferData("image/png", obj);
+  trans.getTransferData153("image/png", obj);
   let rawStream = obj.value.QueryInterface(Ci.nsIInputStream);
 
   let stream = Cc["@mozilla.org/binaryinputstream;1"].createInstance();

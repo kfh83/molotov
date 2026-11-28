@@ -26,7 +26,7 @@ class nsICookieJarSettings;
 class nsIPrincipal;
 class nsIReferrerInfo;
 class nsIThread153;
-class nsITransferable;
+class nsITransferable153;
 class CEnumFormatEtc;
 
 /*
@@ -50,7 +50,7 @@ class nsDataObj : public IDataObject, public IDataObjectAsyncCapability {
 
   // support for clipboard
   virtual void AddDataFlavor(const char* aDataFlavor, LPFORMATETC aFE);
-  void SetTransferable(nsITransferable* aTransferable);
+  void SetTransferable(nsITransferable153* aTransferable);
 
  public:  // IDataObject methods - these are general comments. see CfDragDrop
           // for overriding behavior
@@ -169,7 +169,7 @@ class nsDataObj : public IDataObject, public IDataObjectAsyncCapability {
   nsTArray<nsCString> mDataFlavors;
 
   // the nsITransferable knows nothing about the nsDataObj
-  RefPtr<nsITransferable> mTransferable;
+  RefPtr<nsITransferable153> mTransferable;
 
  protected:
   CEnumFormatEtc* m_enumFE;  // Ownership Rules:

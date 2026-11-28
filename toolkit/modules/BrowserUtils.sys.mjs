@@ -245,7 +245,7 @@ export var BrowserUtils = {
       );
       str.data = data;
       xferable.addDataFlavor(type);
-      xferable.setTransferData(type, str);
+      xferable.setTransferData153(type, str);
     }
 
     Services.clipboard.setData(
@@ -291,7 +291,7 @@ export var BrowserUtils = {
     // This forces nsClipboard::GetNativeClipboardData to fall back to
     // the native clipboard, and return the image as a nsITransferable.
     transferable.addDataFlavor("application/x-moz-nativeimage");
-    transferable.setTransferData("application/x-moz-nativeimage", imgDecoded);
+    transferable.setTransferData153("application/x-moz-nativeimage", imgDecoded);
 
     Services.clipboard.setData(
       transferable,

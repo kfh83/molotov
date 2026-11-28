@@ -45,7 +45,7 @@ interface nsIPrintDialogService : nsISupports
   [implicit_jscontext]
   Promise showPrintDialog(in mozIDOMWindowProxy aParent,
                           in boolean aHaveSelection,
-                          in nsIPrintSettings aPrintSettings);
+                          in nsIPrintSettings153 aPrintSettings);
 
   /**
    * Show the page setup dialog asynchronously.
@@ -60,5 +60,5 @@ interface nsIPrintDialogService : nsISupports
    */
   [implicit_jscontext]
   Promise showPageSetupDialog(in mozIDOMWindowProxy aParent,
-                              in nsIPrintSettings aPrintSettings);
+                              in nsIPrintSettings153 aPrintSettings);
 };

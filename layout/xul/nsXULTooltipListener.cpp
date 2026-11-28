@@ -263,14 +263,14 @@ nsXULTooltipListener::HandleEvent(Event* aEvent) {
 
   // Note that mousemove, mouseover and mouseout might be
   // fired even during dragging due to widget's bug.
-  nsCOMPtr<nsIDragService> dragService =
+  nsCOMPtr<nsIDragService153> dragService =
       do_GetService("@mozilla.org/widget/dragservice;1");
   NS_ENSURE_TRUE(dragService, NS_OK);
   auto* widgetGuiEvent = aEvent->WidgetEventPtr()->AsGUIEvent();
   if (!widgetGuiEvent) {
     return NS_OK;
   }
-  nsCOMPtr<nsIDragSession> dragSession =
+  nsCOMPtr<nsIDragSession153> dragSession =
       dragService->GetCurrentSession(widgetGuiEvent->mWidget);
   if (dragSession) {
     return NS_OK;

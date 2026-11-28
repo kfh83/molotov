@@ -24,7 +24,7 @@ HWND hwndForDOMWindow(mozIDOMWindowProxy* window) {
   }
   nsCOMPtr<nsPIDOMWindowOuter> pidomwindow = nsPIDOMWindowOuter::From(window);
 
-  nsCOMPtr<nsIBaseWindow> ppBaseWindow =
+  nsCOMPtr<nsIBaseWindow153> ppBaseWindow =
       do_QueryInterface(pidomwindow->GetDocShell());
   if (!ppBaseWindow) {
     return 0;

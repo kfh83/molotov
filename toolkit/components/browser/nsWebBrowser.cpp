@@ -170,6 +170,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsWebBrowser)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
                                  new nsWebNavigation52(this))
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
+  NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeItem153)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeItem,
                                  new nsDocShellTreeItem52(this))
@@ -1042,6 +1043,51 @@ nsWebBrowser::SetTitle(const nsAString& aTitle) {
   NS_ENSURE_SUCCESS(mDocShell->SetTitle(aTitle), NS_ERROR_FAILURE);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWebBrowser::InitWindow(nativeWindow aParentNativeWindow,
+                         nsIWidget* aParentWidget, int32_t aX, int32_t aY,
+                         int32_t aCX, int32_t aCY) {
+  NS_ENSURE_ARG(aParentNativeWindow || aParentWidget);
+  if (aParentWidget) {
+    NS_ENSURE_SUCCESS(SetParentWidget(aParentWidget), NS_ERROR_FAILURE);
+  } else {
+    NS_ENSURE_SUCCESS(SetParentNativeWindow(aParentNativeWindow),
+                      NS_ERROR_FAILURE);
+  }
+  return SetPositionAndSize(aX, aY, aCX, aCY, 0);
+}
+
+// 153 web browsers are created in nsWebBrowser::Create(...).
+NS_IMETHODIMP
+nsWebBrowser::Create() { return mDocShell ? NS_OK : NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+nsWebBrowser::Repaint(bool aForce) {
+  NS_ENSURE_STATE(mDocShell);
+  return mDocShell->Repaint(aForce);
+}
+
+NS_IMETHODIMP
+nsWebBrowser::GetParentNativeWindow(nativeWindow* aParentNativeWindow) {
+  NS_ENSURE_ARG_POINTER(aParentNativeWindow);
+  *aParentNativeWindow =
+      mParentWidget ? mParentWidget->GetNativeData(NS_NATIVE_WIDGET) : nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWebBrowser::SetParentNativeWindow(nativeWindow aParentNativeWindow) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsWebBrowser::SetFocus() {
+  nsCOMPtr<nsPIDOMWindowOuter> window = GetWindow();
+  NS_ENSURE_TRUE(window, NS_ERROR_FAILURE);
+  RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager();
+  return fm ? fm->SetFocusedWindow(window) : NS_OK;
 }
 
 //*****************************************************************************

@@ -21,10 +21,10 @@ add_task(async function () {
     string.data = "blablabla";
 
     trans.addDataFlavor("text/unknown");
-    trans.setTransferData("text/unknown", string);
+    trans.setTransferData153("text/unknown", string);
 
     trans.addDataFlavor("text/plain");
-    trans.setTransferData("text/plain", string);
+    trans.setTransferData153("text/plain", string);
 
     // Write to clipboard.
     Services.clipboard.setData(trans, null, Ci.nsIClipboard.kGlobalClipboard);
@@ -33,7 +33,7 @@ add_task(async function () {
   // Wait for known.
   for (var i = 0; i < 20; i++) {
     if (
-      Services.clipboard.hasDataMatchingFlavors(
+      Services.clipboard.hasDataMatchingFlavors153(
         ["text/plain"],
         Services.clipboard.kGlobalClipboard
       )
@@ -55,12 +55,12 @@ add_task(async function () {
     );
 
     let data = {};
-    trans.getTransferData(flavor, data);
+    trans.getTransferData153(flavor, data);
     return data.value.QueryInterface(Ci.nsISupportsString).data;
   }
 
   ok(
-    Services.clipboard.hasDataMatchingFlavors(
+    Services.clipboard.hasDataMatchingFlavors153(
       ["text/plain"],
       Services.clipboard.kGlobalClipboard
     ),
@@ -74,7 +74,7 @@ add_task(async function () {
   );
 
   ok(
-    !Services.clipboard.hasDataMatchingFlavors(
+    !Services.clipboard.hasDataMatchingFlavors153(
       ["text/unknown"],
       Services.clipboard.kGlobalClipboard
     ),

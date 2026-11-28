@@ -3356,7 +3356,7 @@ static nsresult MaybeUpdateSelectionCacheOnRepaintSelection(Selection* aSel) {
 
   if (aDoc && aSel && !aSel->IsCollapsed()) {
     return nsCopySupport::EncodeDocumentWithContextAndPutToClipboard(
-        aSel, aDoc, nsIClipboard::kSelectionCache, false,
+        aSel, aDoc, nsIClipboard153::kSelectionCache, false,
 #  ifdef XP_MACOSX
         // Update the selection cache on macOS
         nsCopySupport::UpdateClipboard::Yes
@@ -3420,7 +3420,7 @@ void AutoCopyListener::OnSelectionChange(Document* aDocument,
     return;
   }
 
-  if (sClipboardID == nsIClipboard::kSelectionCache) {
+  if (sClipboardID == nsIClipboard153::kSelectionCache) {
     // Do nothing if this isn't in the active window and,
     // in the case of Web content, in the frontmost tab.
     if (!aDocument || !IsInActiveTab(aDocument)) {
@@ -3441,7 +3441,7 @@ void AutoCopyListener::OnSelectionChange(Document* aDocument,
 #ifdef DEBUG_CLIPBOARD
     fprintf(stderr, "CLIPBOARD: no selection/collapsed selection\n");
 #endif
-    if (sClipboardID != nsIClipboard::kSelectionCache) {
+    if (sClipboardID != nsIClipboard153::kSelectionCache) {
       // XXX Should we clear X clipboard?
       return;
     }

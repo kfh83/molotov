@@ -20,7 +20,7 @@ class nsDragSession : public nsBaseDragSession {
   virtual ~nsDragSession();
 
   // nsIDragSession
-  NS_IMETHOD GetData(nsITransferable* aTransferable, uint32_t anItem) override;
+  NS_IMETHOD GetData(nsITransferable153* aTransferable, uint32_t anItem) override;
   NS_IMETHOD GetNumDropItems(uint32_t* aNumItems) override;
   NS_IMETHOD IsDataFlavorSupported(const char* aDataFlavor,
                                    bool* _retval) override;
@@ -64,7 +64,7 @@ class nsDragSession : public nsBaseDragSession {
  */
 class nsDragService final : public nsBaseDragService {
  public:
-  already_AddRefed<nsIDragSession> CreateDragSession() override;
+  already_AddRefed<nsIDragSession153> CreateDragSession() override;
 };
 
 #endif  // nsDragService_h_

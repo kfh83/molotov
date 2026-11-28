@@ -71,7 +71,7 @@ this.clipboard = class extends ExtensionAPI {
           // are read from the clipboard (on all platforms, not just macOS).
           // This forces nsClipboard::GetNativeClipboardData to fall back to
           // the native clipboard, and return the image as a nsITransferable.
-          transferable.setTransferData(kNativeImageMime, img);
+          transferable.setTransferData153(kNativeImageMime, img);
 
           Services.clipboard.setData(
             transferable,

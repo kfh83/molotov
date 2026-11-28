@@ -10,7 +10,7 @@
 
 namespace mozilla {
 
-nsresult DimensionRequest::SupplementFrom(nsIBaseWindow* aSource) {
+nsresult DimensionRequest::SupplementFrom(nsIBaseWindow153* aSource) {
   NS_ENSURE_ARG_POINTER(aSource);
   int32_t x = 0, y = 0, width = 0, height = 0;
 
@@ -48,7 +48,7 @@ nsresult DimensionRequest::SupplementFrom(nsIBaseWindow* aSource) {
   return NS_OK;
 }
 
-nsresult DimensionRequest::ApplyOuterTo(nsIBaseWindow* aTarget) {
+nsresult DimensionRequest::ApplyOuterTo(nsIBaseWindow153* aTarget) {
   NS_ENSURE_ARG_POINTER(aTarget);
   MOZ_ASSERT(mX.isSome() == mY.isSome(),
              "Missing dimensions should have been completed.");

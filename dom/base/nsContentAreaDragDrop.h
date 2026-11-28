@@ -11,7 +11,7 @@
 class nsIPolicyContainer;
 class nsICookieJarSettings;
 class nsPIDOMWindowOuter;
-class nsITransferable;
+class nsITransferable153;
 class nsIContent;
 class nsIFile;
 
@@ -61,11 +61,13 @@ class nsContentAreaDragDrop {
 // this is used to save images to disk lazily when the image data is asked for
 // during the drop instead of when it is added to the drag data transfer. This
 // ensures that the image data is only created when an image drop is allowed.
-class nsContentAreaDragDropDataProvider : public nsIFlavorDataProvider {
+class nsContentAreaDragDropDataProvider : public nsIFlavorDataProvider153,
+                                          public nsIFlavorDataProvider {
   virtual ~nsContentAreaDragDropDataProvider() = default;
 
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSIFLAVORDATAPROVIDER153
   NS_DECL_NSIFLAVORDATAPROVIDER
 
   nsresult SaveURIToFile(nsIURI* inSourceURI,

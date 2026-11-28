@@ -5705,8 +5705,8 @@ ${
       Services.clipboard.kSelectionClipboard,
       null,
       this.isPrivate
-        ? Ci.nsIClipboardHelper.Sensitive
-        : Ci.nsIClipboardHelper.NotSensitive
+        ? Ci.nsIClipboardHelper153.Sensitive
+        : Ci.nsIClipboardHelper153.NotSensitive
     );
   }
 
@@ -6463,8 +6463,8 @@ class CopyCutController {
       val,
       null,
       urlbar.isPrivate
-        ? Ci.nsIClipboardHelper.Sensitive
-        : Ci.nsIClipboardHelper.NotSensitive
+        ? Ci.nsIClipboardHelper153.Sensitive
+        : Ci.nsIClipboardHelper153.NotSensitive
     );
   }
 

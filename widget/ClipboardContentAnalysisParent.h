@@ -26,24 +26,24 @@ class ClipboardContentAnalysisParent final
   RefPtr<dom::ThreadsafeContentParentHandle> mThreadsafeContentParentHandle;
   ipc::IPCResult GetSomeClipboardData(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const uint64_t& aRequestingWindowContextId, bool aCheckAllContent,
       IPCTransferableDataOrError* aTransferableDataOrError);
 
  public:
   ipc::IPCResult RecvGetClipboard(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const uint64_t& aRequestingWindowContextId,
       IPCTransferableDataOrError* aTransferableDataOrError);
   ipc::IPCResult RecvGetAllClipboardDataSync(
       nsTArray<nsCString>&& aTypes,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const uint64_t& aRequestingWindowContextId,
       IPCTransferableDataOrError* aTransferableDataOrError);
   ipc::IPCResult RecvGetClipboardDataIfSmallerThan(
       nsTArray<nsCString>&& aTypes, uint64_t aThreshold,
-      const nsIClipboard::ClipboardType& aWhichClipboard,
+      const nsIClipboard153::ClipboardType& aWhichClipboard,
       const uint64_t& aRequestingWindowContextId,
       GetClipboardDataIfSmallerThanResolver&& aResolver);
 };

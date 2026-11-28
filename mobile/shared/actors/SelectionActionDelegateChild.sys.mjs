@@ -61,13 +61,13 @@ export class SelectionActionDelegateChild extends GeckoViewActorChild {
       id: "org.mozilla.geckoview.PASTE",
       predicate: e =>
         (this._isContentHtmlEditable(e) &&
-          Services.clipboard.hasDataMatchingFlavors(
+          Services.clipboard.hasDataMatchingFlavors153(
             /* The following image types are considered by editor */
             ["image/gif", "image/jpeg", "image/png"],
             Ci.nsIClipboard.kGlobalClipboard
           )) ||
         (e.selectionEditable &&
-          Services.clipboard.hasDataMatchingFlavors(
+          Services.clipboard.hasDataMatchingFlavors153(
             ["text/plain"],
             Ci.nsIClipboard.kGlobalClipboard
           )),
@@ -77,7 +77,7 @@ export class SelectionActionDelegateChild extends GeckoViewActorChild {
       id: "org.mozilla.geckoview.PASTE_AS_PLAIN_TEXT",
       predicate: e =>
         this._isContentHtmlEditable(e) &&
-        Services.clipboard.hasDataMatchingFlavors(
+        Services.clipboard.hasDataMatchingFlavors153(
           ["text/html"],
           Ci.nsIClipboard.kGlobalClipboard
         ),

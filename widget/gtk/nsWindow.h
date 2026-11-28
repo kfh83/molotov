@@ -379,7 +379,7 @@ class nsWindow : public nsIWidget {
   void DispatchDragEvent(mozilla::EventMessage aMsg,
                          const LayoutDeviceIntPoint& aRefPoint, guint aTime);
   static void UpdateDragStatus(GdkDragContext* aDragContext,
-                               nsIDragService* aDragService);
+                               nsIDragService153* aDragService);
   void SetDragSource(GdkDragContext* aSourceDragContext);
 
   WidgetEventTime GetWidgetEventTime(guint32 aEventTime);

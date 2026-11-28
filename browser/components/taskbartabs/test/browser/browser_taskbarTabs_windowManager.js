@@ -12,7 +12,7 @@ ChromeUtils.defineESModuleGetters(this, {
 });
 
 XPCOMUtils.defineLazyServiceGetters(this, {
-  WinTaskbar: ["@mozilla.org/windows-taskbar;1", Ci.nsIWinTaskbar],
+  WinTaskbar: ["@mozilla.org/windows-taskbar;1", Ci.nsIWinTaskbar153],
 });
 
 const registry = new TaskbarTabsRegistry();
@@ -300,7 +300,7 @@ add_task(async function testWindowIconSet() {
   const wm = new TaskbarTabsWindowManager();
 
   let mockWindowsUIUtils = {
-    QueryInterface: ChromeUtils.generateQI(["nsIWindowsUIUtils"]),
+    QueryInterface: ChromeUtils.generateQI(["nsIWindowsUIUtils153"]),
     setWindowIcon: sinon.spy(),
   };
   wm.testOnlyMockUIUtils(mockWindowsUIUtils);

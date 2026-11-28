@@ -787,7 +787,7 @@ void BrowserChild::DestroyWindow() {
     data.reset();
   }
 
-  nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(WebNavigation());
+  nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(WebNavigation());
   if (baseWindow) baseWindow->Destroy();
 
   if (mPuppetWidget) {
@@ -956,7 +956,7 @@ nsresult BrowserChild::CloneDocumentTreeIntoSelf(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (NS_WARN_IF(!printSettingsSvc)) {
     return NS_ERROR_FAILURE;
@@ -1024,7 +1024,7 @@ nsresult BrowserChild::UpdateRemotePrintSettings(
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (NS_WARN_IF(!printSettingsSvc)) {
     return NS_ERROR_FAILURE;
@@ -1114,7 +1114,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvShow(
 
   mPuppetWidget->SetSizeMode(aOwnerInfo.sizeMode());
   if (!mDidFakeShow) {
-    nsCOMPtr<nsIBaseWindow> baseWindow = do_QueryInterface(WebNavigation());
+    nsCOMPtr<nsIBaseWindow153> baseWindow = do_QueryInterface(WebNavigation());
     if (!baseWindow) {
       NS_ERROR("WebNavigation() doesn't QI to nsIBaseWindow");
       return IPC_FAIL_NO_REASON(this);
@@ -1203,7 +1203,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvUpdateDimensions(
   // MobileViewportManager needs the content viewer size to be updated before
   // the reflow, otherwise it gets a stale size when it computes a new CSS
   // viewport.
-  nsCOMPtr<nsIBaseWindow> baseWin = do_QueryInterface(WebNavigation());
+  nsCOMPtr<nsIBaseWindow153> baseWin = do_QueryInterface(WebNavigation());
   baseWin->SetPositionAndSize(0, 0, innerSize.width, innerSize.height,
                               nsIBaseWindow::eRepaint);
 
@@ -2193,7 +2193,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvRealDragEvent(
   WidgetDragEvent localEvent(aEvent);
   localEvent.mWidget = mPuppetWidget;
 
-  nsCOMPtr<nsIDragSession> dragSession = GetDragSession();
+  nsCOMPtr<nsIDragSession153> dragSession = GetDragSession();
   DRAGSERVICE_LOGD(
       "[%p] %s | aEvent.mMessage: %s | aDragAction: %u | aDropEffect: %u | "
       "widgetRelativePt: (%d,%d) | dragSession: %p",
@@ -2285,11 +2285,11 @@ mozilla::ipc::IPCResult BrowserChild::RecvInvokeChildDragSession(
     const MaybeDiscarded<WindowContext>& aSourceTopWindowContext,
     nsIPrincipal* aPrincipal, nsTArray<IPCTransferableData>&& aTransferables,
     const uint32_t& aAction) {
-  if (nsCOMPtr<nsIDragService> dragService =
+  if (nsCOMPtr<nsIDragService153> dragService =
           do_GetService("@mozilla.org/widget/dragservice;1")) {
     nsIWidget* widget = WebWidget();
     dragService->StartDragSession(widget);
-    if (RefPtr<nsIDragSession> session = GetDragSession()) {
+    if (RefPtr<nsIDragSession153> session = GetDragSession()) {
       session->SetSourceWindowContext(aSourceWindowContext.GetMaybeDiscarded());
       session->SetSourceTopWindowContext(
           aSourceTopWindowContext.GetMaybeDiscarded());
@@ -2310,7 +2310,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvInvokeChildDragSession(
 mozilla::ipc::IPCResult BrowserChild::RecvUpdateDragSession(
     nsIPrincipal* aPrincipal, nsTArray<IPCTransferableData>&& aTransferables,
     EventMessage aEventMessage) {
-  if (RefPtr<nsIDragSession> session = GetDragSession()) {
+  if (RefPtr<nsIDragSession153> session = GetDragSession()) {
     nsCOMPtr<DataTransfer> dataTransfer = ConvertToDataTransfer(
         aPrincipal, std::move(aTransferables), aEventMessage);
     session->SetDataTransfer(dataTransfer);
@@ -2327,7 +2327,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvEndDragSession(
     const bool& aDoneDrag, const bool& aUserCancelled,
     const LayoutDeviceIntPoint& aDragEndPoint, const uint32_t& aKeyModifiers,
     const uint32_t& aDropEffect) {
-  RefPtr<nsIDragSession> dragSession = GetDragSession();
+  RefPtr<nsIDragSession153> dragSession = GetDragSession();
   if (dragSession) {
     DRAGSERVICE_LOGD(
         "[%p] %s | dragSession: %p | aDoneDrag: %s | aUserCancelled: %s | "
@@ -2354,7 +2354,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvStoreDropTargetAndDelayEndDragSession(
     const LayoutDeviceIntPoint& aPt, uint32_t aDropEffect, uint32_t aDragAction,
     nsIPrincipal* aPrincipal, nsIPolicyContainer* aPolicyContainer) {
   // cf. RecvRealDragEvent
-  nsCOMPtr<nsIDragSession> dragSession = GetDragSession();
+  nsCOMPtr<nsIDragSession153> dragSession = GetDragSession();
   MOZ_ASSERT(dragSession);
   DRAGSERVICE_LOGD(
       "[%p] %s | dragSession: %p aPt: (%d, %d) | aDropEffect: %u | "
@@ -2399,7 +2399,7 @@ BrowserChild::RecvDispatchToDropTargetAndResumeEndDragSession(
     bool aShouldDrop, nsTHashSet<nsString>&& aAllowedFilesPaths) {
   DRAGSERVICE_LOGD("[%p] %s | aShouldDrop: %s", this, __FUNCTION__,
                    TrueOrFalse(aShouldDrop));
-  nsCOMPtr<nsIDragSession> dragSession = GetDragSession();
+  nsCOMPtr<nsIDragSession153> dragSession = GetDragSession();
   MOZ_ASSERT(dragSession);
   RefPtr<nsIWidget> widget = mPuppetWidget;
   nsTHashSet<nsString> allowedPaths =
@@ -2739,7 +2739,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvNormalPriorityReplaceText(
 mozilla::ipc::IPCResult BrowserChild::RecvPasteTransferable(
     const IPCTransferable& aTransferable) {
   nsresult rv;
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   NS_ENSURE_SUCCESS(rv, IPC_OK());
   trans->Init(nullptr);
@@ -2948,7 +2948,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvPrintPreview(
   }
 
   RefPtr<nsIPrintSettings> printSettings;
-  nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (NS_WARN_IF(!printSettingsSvc)) {
     return IPC_OK();
@@ -3002,7 +3002,7 @@ mozilla::ipc::IPCResult BrowserChild::CommonPrint(
     return IPC_OK();
   }
 
-  nsCOMPtr<nsIPrintSettingsService> printSettingsSvc =
+  nsCOMPtr<nsIPrintSettingsService153> printSettingsSvc =
       do_GetService("@mozilla.org/gfx/printsettings-service;1");
   if (NS_WARN_IF(!printSettingsSvc)) {
     return IPC_OK();
@@ -3735,7 +3735,7 @@ mozilla::ipc::IPCResult BrowserChild::RecvUIResolutionChanged(
   const LayoutDeviceIntSize innerSize = GetInnerSize();
   if (mHasValidInnerSize && oldInnerSize != innerSize) {
     // See RecvUpdateDimensions for the order of these operations.
-    nsCOMPtr<nsIBaseWindow> baseWin = do_QueryInterface(WebNavigation());
+    nsCOMPtr<nsIBaseWindow153> baseWin = do_QueryInterface(WebNavigation());
     baseWin->SetPositionAndSize(0, 0, innerSize.width, innerSize.height,
                                 nsIBaseWindow::eRepaint);
 
@@ -4252,11 +4252,11 @@ BrowserChild::ContentTransformsReceived(JSContext* aCx,
   return rv.StealNSResult();
 }
 
-already_AddRefed<nsIDragSession> BrowserChild::GetDragSession() {
+already_AddRefed<nsIDragSession153> BrowserChild::GetDragSession() {
   return RefPtr(mDragSession).forget();
 }
 
-void BrowserChild::SetDragSession(nsIDragSession* aSession) {
+void BrowserChild::SetDragSession(nsIDragSession153* aSession) {
   mDragSession = aSession;
 }
 

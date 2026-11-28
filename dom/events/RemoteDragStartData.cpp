@@ -58,7 +58,7 @@ void RemoteDragStartData::AddInitialDnDDataTo(
       // Special case kFilePromiseMime so that we get the right
       // nsIFlavorDataProvider for it.
       if (item.flavor().EqualsLiteral(kFilePromiseMime)) {
-        RefPtr<nsISupports> flavorDataProvider =
+        nsCOMPtr<nsIFlavorDataProvider153> flavorDataProvider =
             new nsContentAreaDragDropDataProvider();
         variant->SetAsISupports(flavorDataProvider);
       } else {

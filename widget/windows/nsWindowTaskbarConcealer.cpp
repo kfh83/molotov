@@ -45,7 +45,7 @@ struct TaskbarConcealerImpl {
   }
 
  private:
-  nsCOMPtr<nsIWinTaskbar> mTaskbarInfo;
+  nsCOMPtr<nsIWinTaskbar153> mTaskbarInfo;
 
   // local cache
   MarkingMethod const mMarkingMethod = GetMarkingMethod();

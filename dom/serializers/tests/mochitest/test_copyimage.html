@@ -32,7 +32,7 @@ function testCopyImage () {
     transferable.addDataFlavor(mime);
     clipboard.getData(transferable, 1, SpecialPowers.wrap(window).browsingContext.currentWindowContext);
     var data = SpecialPowers.createBlankObject();
-    transferable.getTransferData(mime, data);
+    transferable.getTransferData153(mime, data);
     return data;
   }
 
@@ -58,11 +58,11 @@ function testCopyImage () {
   //--------- Let's check the content of the clipboard now.
 
   // Does the clipboard contain text/plain data ?
-  ok(clipboard.hasDataMatchingFlavors(["text/plain"], clipboard.kGlobalClipboard), "clipboard contains unicode text");
+  ok(clipboard.hasDataMatchingFlavors153(["text/plain"], clipboard.kGlobalClipboard), "clipboard contains unicode text");
   // Does the clipboard contain text/html data ?
-  ok(clipboard.hasDataMatchingFlavors(["text/html"], clipboard.kGlobalClipboard), "clipboard contains html text");
+  ok(clipboard.hasDataMatchingFlavors153(["text/html"], clipboard.kGlobalClipboard), "clipboard contains html text");
   // Does the clipboard contain image data ?
-  ok(clipboard.hasDataMatchingFlavors(["image/png"], clipboard.kGlobalClipboard), "clipboard contains image");
+  ok(clipboard.hasDataMatchingFlavors153(["image/png"], clipboard.kGlobalClipboard), "clipboard contains image");
 
   const imgUrl = new URL('image.png', document.baseURI).href;
 

@@ -42,7 +42,7 @@ nsDragSessionProxy::~nsDragSessionProxy() {
   LOGD("[%p] %s", this, __FUNCTION__);
 }
 
-already_AddRefed<nsIDragSession> nsDragServiceProxy::CreateDragSession() {
+already_AddRefed<nsIDragSession153> nsDragServiceProxy::CreateDragSession() {
   auto session = mozilla::MakeRefPtr<nsDragSessionProxy>();
   return session.forget();
 }
@@ -57,7 +57,7 @@ nsresult nsDragSessionProxy::InvokeDragSession(
        __FUNCTION__, aWidget, sourceBrowser,
        sourceBrowser ? RefPtr(sourceBrowser->GetDragSession()).get() : nullptr);
   NS_ENSURE_TRUE(sourceBrowser, NS_ERROR_INVALID_ARG);
-  [[maybe_unused]] RefPtr<nsIDragSession> sourceSession =
+  [[maybe_unused]] RefPtr<nsIDragSession153> sourceSession =
       sourceBrowser->GetDragSession();
   MOZ_ASSERT(!sourceSession);
   MOZ_ALWAYS_SUCCEEDS(
@@ -142,13 +142,13 @@ nsresult nsDragSessionProxy::InvokeDragSessionImpl(
   return NS_OK;
 }
 
-nsIDragSession* nsDragServiceProxy::StartDragSession(
+nsIDragSession153* nsDragServiceProxy::StartDragSession(
     nsISupports* aWidgetProvider) {
   nsIWidget* widget = GetWidgetFromWidgetProvider(aWidgetProvider);
   NS_ENSURE_TRUE(widget, nullptr);
   BrowserChild* targetBrowser = widget->GetOwningBrowserChild();
   NS_ENSURE_TRUE(targetBrowser, nullptr);
-  RefPtr<nsIDragSession> session = targetBrowser->GetDragSession();
+  RefPtr<nsIDragSession153> session = targetBrowser->GetDragSession();
   if (session) {
     // session already exists on the browser
     return session;
@@ -167,7 +167,7 @@ nsIDragSession* nsDragServiceProxy::StartDragSession(
 
 NS_IMETHODIMP
 nsDragServiceProxy::GetCurrentSession(nsISupports* aWidgetProvider,
-                                      nsIDragSession** aSession) {
+                                      nsIDragSession153** aSession) {
   if (!aSession) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -177,7 +177,7 @@ nsDragServiceProxy::GetCurrentSession(nsISupports* aWidgetProvider,
   NS_ENSURE_TRUE(widget, NS_ERROR_INVALID_ARG);
   BrowserChild* browser = widget->GetOwningBrowserChild();
   NS_ENSURE_TRUE(browser, NS_ERROR_INVALID_ARG);
-  RefPtr<nsIDragSession> session = browser->GetDragSession();
+  RefPtr<nsIDragSession153> session = browser->GetDragSession();
 
   if (!mSuppressLevel && session) {
     session.forget(aSession);
@@ -198,7 +198,7 @@ void nsDragSessionProxy::SetDragTarget(BrowserChild* aTarget) {
     }
     return;
   }
-  [[maybe_unused]] RefPtr<nsIDragSession> session = aTarget->GetDragSession();
+  [[maybe_unused]] RefPtr<nsIDragSession153> session = aTarget->GetDragSession();
   MOZ_ASSERT(!session);
   MOZ_ALWAYS_SUCCEEDS(
       aTarget->GetWeakReference(getter_AddRefs(mTargetBrowser)));
@@ -213,7 +213,7 @@ nsresult nsDragSessionProxy::EndDragSessionImpl(bool aDoneDrag,
   if (mSourceBrowser) {
     nsCOMPtr<BrowserChild> sourceBC = do_QueryReferent(mSourceBrowser);
     MOZ_ASSERT(sourceBC);
-    [[maybe_unused]] RefPtr<nsIDragSession> session =
+    [[maybe_unused]] RefPtr<nsIDragSession153> session =
         sourceBC->GetDragSession();
     MOZ_ASSERT(session == this);
     sourceBC->SetDragSession(nullptr);

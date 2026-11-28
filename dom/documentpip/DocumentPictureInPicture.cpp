@@ -166,7 +166,7 @@ Maybe<CSSIntRect> DocumentPictureInPicture::GetScreenRect(
 
   nsGlobalWindowOuter* outerWindow = nsGlobalWindowOuter::Cast(aWindow);
   NS_ENSURE_TRUE(outerWindow, Nothing());
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin = outerWindow->GetTreeOwnerWindow();
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin = outerWindow->GetTreeOwnerWindow();
   NS_ENSURE_TRUE(treeOwnerAsWin, Nothing());
   auto scale = outerWindow->CSSToDevScaleForBaseWindow(treeOwnerAsWin);
 

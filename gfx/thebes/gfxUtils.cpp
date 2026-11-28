@@ -1192,7 +1192,7 @@ nsresult gfxUtils::EncodeSourceSurface(SourceSurface* aSurface,
 #endif
     fprintf(aFile, "%s", flatURI.get());
   } else if (!aStrOut) {
-    nsCOMPtr<nsIClipboardHelper> clipboard(
+    nsCOMPtr<nsIClipboardHelper153> clipboard(
         do_GetService("@mozilla.org/widget/clipboardhelper;1", &rv));
     if (clipboard) {
       clipboard->CopyString(NS_ConvertASCIItoUTF16(dataURI), nullptr);

@@ -956,7 +956,7 @@ class OptionsPanel extends EventEmitter {
     const FilePicker = Cc["@mozilla.org/filepicker;1"].createInstance(
       Ci.nsIFilePicker
     );
-    FilePicker.init(
+    FilePicker.init153(
       this.panelWin.browsingContext,
       l10n.formatValueSync("options-local-mode-choose-folder-picker-title", {
         url: "https://" + origin,

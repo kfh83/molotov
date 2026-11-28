@@ -24,12 +24,12 @@
   function assignTextToTransferable(transferable, string) {
     var Suppstr = nsSupportsString();
     Suppstr.data = string;
-    transferable.setTransferData("text/plain", Suppstr);
+    transferable.setTransferData153("text/plain", Suppstr);
   }
 
   function checkTransferableText(transferable, expectedString, description) {
     var data = {};
-    transferable.getTransferData("text/plain", data);
+    transferable.getTransferData153("text/plain", data);
     var actualValue = data.value.QueryInterface(Ci.nsISupportsString).data;
     // Use ok + shortenString instead of is(...) to avoid dumping millions of characters in the output.
     ok(actualValue === expectedString, description + ": text should match. " +

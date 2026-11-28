@@ -305,7 +305,7 @@ void PopulateScreenProperties() {
     return;
   }
 
-  nsCOMPtr<nsIBaseWindow> treeOwnerAsWin(do_QueryInterface(treeOwner));
+  nsCOMPtr<nsIBaseWindow153> treeOwnerAsWin(do_QueryInterface(treeOwner));
   if (!treeOwnerAsWin) {
     return;
   }

@@ -132,13 +132,13 @@ ClipboardTargets ClipboardData::ExtractTargets() {
 }
 
 GdkAtom mozilla::GetSelectionAtom(int32_t aWhichClipboard) {
-  if (aWhichClipboard == nsIClipboard::kGlobalClipboard)
+  if (aWhichClipboard == nsIClipboard153::kGlobalClipboard)
     return GDK_SELECTION_CLIPBOARD;
 
   return GDK_SELECTION_PRIMARY;
 }
 
-Maybe<nsIClipboard::ClipboardType> mozilla::GetGeckoClipboardType(
+Maybe<nsIClipboard153::ClipboardType> mozilla::GetGeckoClipboardType(
     GtkClipboard* aGtkClipboard) {
   if (aGtkClipboard == gtk_clipboard_get(GDK_SELECTION_PRIMARY)) {
     return Some(nsClipboard::kSelectionClipboard);
@@ -211,11 +211,11 @@ nsClipboard::Observe(nsISupports* aSubject, const char* aTopic,
 }
 
 NS_IMETHODIMP
-nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
+nsClipboard::SetNativeClipboardData(nsITransferable153* aTransferable,
                                     ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(aTransferable);
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   // See if we can short cut
   if ((aWhichClipboard == kGlobalClipboard &&
@@ -279,7 +279,7 @@ nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
 
   // Try to exclude private data from clipboard history.
   if (!StaticPrefs::clipboard_copyPrivateDataToClipboardCloudOrHistory() &&
-      aTransferable->GetIsPrivateData()) {
+      aTransferable->GetIsPrivateData153()) {
     GdkAtom atom = gdk_atom_intern(kKDEPasswordManagerHintMime, FALSE);
     gtk_target_list_add(list, atom, 0, 0);
   }
@@ -337,7 +337,7 @@ nsClipboard::SetNativeClipboardData(nsITransferable* aTransferable,
 mozilla::Result<int32_t, nsresult>
 nsClipboard::GetNativeClipboardSequenceNumber(ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
   return aWhichClipboard == kSelectionClipboard ? mSelectionSequenceNumber
                                                 : mGlobalSequenceNumber;
 }
@@ -431,7 +431,7 @@ nsClipboard::GetNativeClipboardData(const nsACString& aFlavor,
                                     ClipboardType aWhichClipboard,
                                     uint64_t aThreshold) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   MOZ_CLIPBOARD_LOG(
       "nsClipboard::GetNativeClipboardData (%s) for %s sequence num %d",
@@ -740,7 +740,7 @@ void nsClipboard::AsyncGetNativeClipboardData(
     const nsACString& aFlavor, ClipboardType aWhichClipboard,
     GetNativeDataCallback&& aCallback) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   MOZ_CLIPBOARD_LOG("nsClipboard::AsyncGetNativeClipboardData (%s) for %s",
                     aWhichClipboard == nsClipboard::kSelectionClipboard
@@ -780,7 +780,7 @@ void nsClipboard::AsyncGetNativeClipboardData(
 
 nsresult nsClipboard::EmptyNativeClipboardData(ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   MOZ_CLIPBOARD_LOG(
       "nsClipboard::EmptyNativeClipboardData (%s)\n",
@@ -839,7 +839,7 @@ mozilla::Result<bool, nsresult>
 nsClipboard::HasNativeClipboardDataMatchingFlavors(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aWhichClipboard) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   MOZ_CLIPBOARD_LOG(
       "nsClipboard::HasNativeClipboardDataMatchingFlavors (%s)\n",
@@ -921,7 +921,7 @@ void nsClipboard::AsyncHasNativeClipboardDataMatchingFlavors(
     const nsTArray<nsCString>& aFlavorList, ClipboardType aWhichClipboard,
     nsBaseClipboard::HasMatchingFlavorsCallback&& aCallback) {
   MOZ_DIAGNOSTIC_ASSERT(
-      nsIClipboard::IsClipboardTypeSupported(aWhichClipboard));
+      nsIClipboard153::IsClipboardTypeSupported(aWhichClipboard));
 
   MOZ_CLIPBOARD_LOG(
       "nsClipboard::AsyncHasNativeClipboardDataMatchingFlavors (%s)",
@@ -1008,8 +1008,8 @@ void nsClipboard::AsyncHasNativeClipboardDataMatchingFlavors(
       new TragetCallbackHandler(aFlavorList, std::move(aCallback)));
 }
 
-nsITransferable* nsClipboard::GetTransferable(int32_t aWhichClipboard) {
-  nsITransferable* retval;
+nsITransferable153* nsClipboard::GetTransferable(int32_t aWhichClipboard) {
+  nsITransferable153* retval;
 
   if (aWhichClipboard == kSelectionClipboard)
     retval = mSelectionTransferable.get();
@@ -1040,7 +1040,7 @@ void nsClipboard::SelectionGetEvent(GtkClipboard* aClipboard,
       "nsClipboard::SelectionGetEvent (%s)\n",
       whichClipboard == kSelectionClipboard ? "primary" : "clipboard");
 
-  nsCOMPtr<nsITransferable> trans = GetTransferable(whichClipboard);
+  nsCOMPtr<nsITransferable153> trans = GetTransferable(whichClipboard);
   if (!trans) {
     // We have nothing to serve
     MOZ_CLIPBOARD_LOG(
@@ -1203,7 +1203,7 @@ void nsClipboard::SelectionGetEvent(GtkClipboard* aClipboard,
 
   if (!StaticPrefs::clipboard_copyPrivateDataToClipboardCloudOrHistory() &&
       selectionTarget == gdk_atom_intern(kKDEPasswordManagerHintMime, FALSE)) {
-    if (!trans->GetIsPrivateData()) {
+    if (!trans->GetIsPrivateData153()) {
       MOZ_CLIPBOARD_LOG(
           "  requested %s, but the data isn't actually private!\n",
           kKDEPasswordManagerHintMime);

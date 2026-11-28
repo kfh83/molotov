@@ -316,7 +316,7 @@ XPCOMUtils.defineLazyServiceGetters(this, {
     Ci.nsIURIClassifier,
   ],
   Favicons: ["@mozilla.org/browser/favicon-service;1", Ci.nsIFaviconService],
-  WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils],
+  WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils153],
   BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler],
 });
 
@@ -1417,7 +1417,7 @@ function readFromClipboard() {
     }
 
     var data = {};
-    trans.getTransferData("text/plain", data);
+    trans.getTransferData153("text/plain", data);
 
     if (data) {
       data = data.value.QueryInterface(Ci.nsISupportsString);
