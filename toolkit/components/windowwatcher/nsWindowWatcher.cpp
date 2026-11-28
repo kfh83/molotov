@@ -4,6 +4,7 @@
 
 #include "nsWindowWatcher.h"
 #include "nsAutoWindowStateHelper.h"
+#include "nsIClassInfoImpl.h"
 
 #include "nsCRT.h"
 #include "nsDebug.h"
@@ -221,8 +222,14 @@ void nsWatcherWindowEnumerator::WindowRemoved(nsWatcherWindowEntry* aInfo) {
 
 NS_IMPL_ADDREF(nsWindowWatcher)
 NS_IMPL_RELEASE(nsWindowWatcher)
-NS_IMPL_QUERY_INTERFACE(nsWindowWatcher, nsIWindowWatcher, nsIPromptFactory,
-                        nsPIWindowWatcher)
+NS_IMPL_CLASSINFO(nsWindowWatcher, nullptr, nsIClassInfo::SINGLETON,
+                  NS_WINDOWWATCHER_CID)
+NS_IMPL_QUERY_INTERFACE_CI(nsWindowWatcher, nsIWindowWatcher,
+                           nsIWindowWatcher52, nsIPromptFactory,
+                           nsPIWindowWatcher, nsPIWindowWatcher52)
+// 52's writable activeWindow wins over 153's readonly one in script.
+NS_IMPL_CI_INTERFACE_GETTER(nsWindowWatcher, nsIWindowWatcher52,
+                            nsIWindowWatcher, nsIPromptFactory)
 
 nsWindowWatcher::nsWindowWatcher()
     : mOldestWindow(nullptr), mListLock("nsWindowWatcher.mListLock") {}
@@ -1805,6 +1812,248 @@ nsWindowWatcher::GetWindowByName(const nsAString& aTargetName,
     }
   }
 
+  return NS_OK;
+}
+
+// A 52 window creator behind the 153 interface.
+class WindowCreator52 final : public nsIWindowCreator {
+ public:
+  explicit WindowCreator52(nsIWindowCreator52* aCreator)
+      : mCreator(aCreator) {}
+
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIWINDOWCREATOR
+
+ private:
+  ~WindowCreator52() = default;
+
+  nsCOMPtr<nsIWindowCreator52> mCreator;
+};
+
+NS_IMPL_ISUPPORTS(WindowCreator52, nsIWindowCreator)
+
+NS_IMETHODIMP
+WindowCreator52::CreateChromeWindow(nsIWebBrowserChrome* aParent,
+                                    uint32_t aChromeFlags,
+                                    nsIOpenWindowInfo* aOpenWindowInfo,
+                                    bool* aCancel,
+                                    nsIWebBrowserChrome** aResult) {
+  *aCancel = false;
+  *aResult = nullptr;
+  nsCOMPtr<nsIWebBrowserChrome52> parent = do_QueryInterface(aParent);
+  nsCOMPtr<nsIWebBrowserChrome52> chrome;
+  MOZ_TRY(mCreator->CreateChromeWindow(parent, aChromeFlags,
+                                       getter_AddRefs(chrome)));
+  nsCOMPtr<nsIWebBrowserChrome> result = do_QueryInterface(chrome);
+  result.forget(aResult);
+  return NS_OK;
+}
+
+// 52's `string` arguments: null is a void string.
+static nsCString CStringFrom52(const char* aString) {
+  nsCString string;
+  if (aString) {
+    string.Assign(aString);
+  } else {
+    string.SetIsVoid(true);
+  }
+  return string;
+}
+
+static nsString NameFrom52(const char* aName) {
+  nsString name;
+  if (aName) {
+    CopyUTF8toUTF16(MakeStringSpan(aName), name);
+  }
+  return name;
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::OpenWindow(mozIDOMWindowProxy* aParent, const char* aUrl,
+                            const char* aName, const char* aFeatures,
+                            nsISupports* aArguments,
+                            mozIDOMWindowProxy** aResult) {
+  return OpenWindow(aParent, CStringFrom52(aUrl), NameFrom52(aName),
+                    CStringFrom52(aFeatures), aArguments, aResult);
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::SetWindowCreator(nsIWindowCreator52* aCreator) {
+  nsCOMPtr<nsIWindowCreator> creator = do_QueryInterface(aCreator);
+  if (aCreator && !creator) {
+    creator = new WindowCreator52(aCreator);
+  }
+  return SetWindowCreator(creator);
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::GetChromeForWindow(mozIDOMWindowProxy* aWindow,
+                                    nsIWebBrowserChrome52** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  nsCOMPtr<nsIWebBrowserChrome> chrome;
+  MOZ_TRY(GetChromeForWindow(aWindow, getter_AddRefs(chrome)));
+  nsCOMPtr<nsIWebBrowserChrome52> chrome52 = do_QueryInterface(chrome);
+  chrome52.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::GetWindowByName(const nsAString& aTargetName,
+                                 mozIDOMWindowProxy* aCurrentWindow,
+                                 mozIDOMWindowProxy** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+
+  // 52 searched from aCurrentWindow's tree first and resolved the special
+  // names relative to it.
+  if (aCurrentWindow) {
+    nsCOMPtr<nsPIDOMWindowOuter> current =
+        nsPIDOMWindowOuter::From(aCurrentWindow);
+    RefPtr<BrowsingContext> bc = current->GetBrowsingContext();
+    if (bc) {
+      RefPtr<BrowsingContext> found;
+      if (aTargetName.LowerCaseEqualsLiteral("_self")) {
+        found = bc;
+      } else if (aTargetName.LowerCaseEqualsLiteral("_top")) {
+        found = bc->Top();
+      } else if (aTargetName.LowerCaseEqualsLiteral("_parent")) {
+        found = bc->GetParent() ? bc->GetParent() : bc.get();
+      } else if (!aTargetName.IsEmpty() &&
+                 !nsContentUtils::IsSpecialName(aTargetName)) {
+        found = bc->Top()->FindWithNameInSubtree(aTargetName, nullptr);
+      }
+      if (found) {
+        *aResult = do_AddRef(found->GetDOMWindow()).take();
+        return NS_OK;
+      }
+    }
+  }
+
+  return GetWindowByName(aTargetName, aResult);
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::SetActiveWindow(mozIDOMWindowProxy* aActiveWindow) {
+  RefPtr<nsFocusManager> fm = nsFocusManager::GetFocusManager();
+  return fm ? fm->SetActiveWindow(aActiveWindow) : NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::AddWindow(mozIDOMWindowProxy* aWindow,
+                           nsIWebBrowserChrome52* aChrome) {
+  nsCOMPtr<nsIWebBrowserChrome> chrome = do_QueryInterface(aChrome);
+  if (aChrome && !chrome) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return AddWindow(aWindow, chrome);
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::OpenWindow2(mozIDOMWindowProxy* aParent, const char* aUrl,
+                             const char* aName, const char* aFeatures,
+                             bool aCalledFromScript, bool aDialog,
+                             bool aNavigate, nsISupports* aArgs,
+                             bool aIsPopupSpam, bool aForceNoOpener,
+                             nsIDocShellLoadInfo* aLoadInfo,
+                             mozIDOMWindowProxy** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+
+  nsCOMPtr<nsIArray> argv = ConvertArgsToArray(aArgs);
+  uint32_t argc = 0;
+  if (argv) {
+    argv->GetLength(&argc);
+  }
+  bool dialog = aCalledFromScript ? aDialog : argc > 0;
+
+  // 153 navigates with its own load state; 52's load info is not used.
+  RefPtr<BrowsingContext> bc;
+  MOZ_TRY(OpenWindowInternal(
+      aParent, CStringFrom52(aUrl), NameFrom52(aName),
+      CStringFrom52(aFeatures), UserActivation::Modifiers::None(),
+      aCalledFromScript, dialog, aNavigate, argv, aIsPopupSpam,
+      aForceNoOpener, /* aForceNoReferrer = */ false, PRINT_NONE,
+      /* aLoadState = */ nullptr, getter_AddRefs(bc)));
+  if (bc) {
+    nsCOMPtr<mozIDOMWindowProxy> win(bc->GetDOMWindow());
+    win.forget(aResult);
+  }
+  return NS_OK;
+}
+
+// 153 opens windows for remote tabs only with the opening tab's window
+// information.
+NS_IMETHODIMP
+nsWindowWatcher::OpenWindowWithoutParent(nsITabParent** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::OpenWindowWithTabParent(nsITabParent* aOpeningTab,
+                                         const nsACString& aFeatures,
+                                         bool aCalledFromJS,
+                                         float aOpenerFullZoom,
+                                         nsITabParent** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsWindowWatcher::FindItemWithName(const nsAString& aName,
+                                  nsIDocShellTreeItem* aRequestor,
+                                  nsIDocShellTreeItem* aOriginalRequestor,
+                                  nsIDocShellTreeItem** aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = nullptr;
+  nsCOMPtr<mozIDOMWindowProxy> window;
+  MOZ_TRY(GetWindowByName(aName, getter_AddRefs(window)));
+  if (window) {
+    nsCOMPtr<nsIDocShellTreeItem> item =
+        do_QueryInterface(nsPIDOMWindowOuter::From(window)->GetDocShell());
+    item.forget(aResult);
+  }
+  return NS_OK;
+}
+
+/* static */
+nsresult nsWindowWatcher::ProvideWindow52(
+    nsIWindowProvider* aProvider, mozIDOMWindowProxy* aParent,
+    uint32_t aChromeFlags, bool aCalledFromJS, nsIURI* aURI,
+    const nsAString& aName, const nsACString& aFeatures, bool aForceNoOpener,
+    bool* aWindowIsNew, mozIDOMWindowProxy** aReturn) {
+  NS_ENSURE_ARG_POINTER(aReturn);
+  *aReturn = nullptr;
+  NS_ENSURE_ARG(aParent);
+
+  nsCOMPtr<nsPIDOMWindowOuter> parent = nsPIDOMWindowOuter::From(aParent);
+  RefPtr<BrowsingContext> parentBC = parent->GetBrowsingContext();
+  NS_ENSURE_STATE(parentBC);
+
+  RefPtr<nsOpenWindowInfo> openWindowInfo = new nsOpenWindowInfo();
+  openWindowInfo->mParent = parentBC;
+  openWindowInfo->mForceNoOpener = aForceNoOpener;
+  openWindowInfo->mIsRemote = XRE_IsContentProcess();
+  if (Document* doc = parent->GetExtantDoc()) {
+    openWindowInfo->mPrincipalToInheritForAboutBlank = doc->NodePrincipal();
+  } else {
+    openWindowInfo->mPrincipalToInheritForAboutBlank =
+        NullPrincipal::CreateWithoutOriginAttributes();
+  }
+
+  RefPtr<BrowsingContext> bc;
+  MOZ_TRY(aProvider->ProvideWindow(
+      openWindowInfo, NS_ChromeFlagsFrom52(aChromeFlags), aCalledFromJS, aURI,
+      aName, aFeatures, UserActivation::Modifiers::None(), aForceNoOpener,
+      /* aForceNoReferrer = */ false, /* aIsPopupRequested = */ false,
+      /* aLoadState = */ nullptr, aWindowIsNew, getter_AddRefs(bc)));
+  if (bc) {
+    nsCOMPtr<mozIDOMWindowProxy> win(bc->GetDOMWindow());
+    win.forget(aReturn);
+  }
   return NS_OK;
 }
 

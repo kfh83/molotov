@@ -66,7 +66,7 @@ add_task(async function test_override_postupdate_page() {
 function getPostUpdatePage() {
   Services.prefs.setCharPref(PREF_MSTONE, "PreviousMilestone");
   return Cc["@mozilla.org/browser/clh;1"]
-    .getService(Ci.nsIBrowserHandler)
+    .getService(Ci.nsIBrowserHandler153)
     .getFirstWindowArgs();
 }
 

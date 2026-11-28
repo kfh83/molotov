@@ -38,11 +38,11 @@ const DISALLOWED = {
   //   checked manually, since its default value will
   //   depend on whether or not e10s is enabled by default.
   alwaysOnTop: {
-    flag: Ci.nsIWebBrowserChrome.CHROME_ALWAYS_ON_TOP,
+    flag: Ci.nsIWebBrowserChrome153.CHROME_ALWAYS_ON_TOP,
     defaults_to: false,
   },
   suppressanimation: {
-    flag: Ci.nsIWebBrowserChrome.CHROME_SUPPRESS_ANIMATION,
+    flag: Ci.nsIWebBrowserChrome153.CHROME_SUPPRESS_ANIMATION,
     defaults_to: false,
   },
   extrachrome: {
@@ -199,8 +199,8 @@ add_task(async function test_disallowed_flags() {
       );
 
       Assert.equal(
-        parentChromeFlags & Ci.nsIWebBrowserChrome.CHROME_FISSION_WINDOW,
-        contentChromeFlags & Ci.nsIWebBrowserChrome.CHROME_FISSION_WINDOW,
+        parentChromeFlags & Ci.nsIWebBrowserChrome153.CHROME_FISSION_WINDOW,
+        contentChromeFlags & Ci.nsIWebBrowserChrome153.CHROME_FISSION_WINDOW,
         "Should have matching fission value in parent and content"
       );
 

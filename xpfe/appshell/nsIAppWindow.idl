@@ -21,7 +21,7 @@ interface nsIDocShell;
 interface nsIDocShell153;
 interface nsIDocShellTreeItem;
 interface nsIDocShellTreeItem153;
-interface nsIXULBrowserWindow;
+interface nsIXULBrowserWindow153;
 interface nsIRemoteTab;
 interface mozIDOMWindowProxy;
 interface nsIOpenWindowInfo;
@@ -122,7 +122,7 @@ interface nsIAppWindow : nsISupports
   nsIAppWindow createNewWindow(in int32_t aChromeFlags,
                                in nsIOpenWindowInfo aOpenWindowInfo);
 
-  attribute nsIXULBrowserWindow XULBrowserWindow;
+  attribute nsIXULBrowserWindow153 XULBrowserWindow;
 
   /**
    * Back-door method to make sure some stuff is done when the document is

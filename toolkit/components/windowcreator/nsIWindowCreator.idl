@@ -18,10 +18,35 @@ interface nsIOpenWindowInfo;
 interface nsIRemoteTab;
 interface nsIURI;
 interface nsIWebBrowserChrome;
+interface nsIWebBrowserChrome153;
 interface mozIDOMWindowProxy;
 
 [scriptable, uuid(30465632-A777-44cc-90F9-8145475EF999)]
+
 interface nsIWindowCreator : nsISupports {
+
+  /** Create a new window. Gecko will/may call this method, if made
+      available to it, to create new windows.
+      @param parent parent window, if any. null if not. the newly created
+                    window should be made a child/dependent window of
+                    the parent, if any (and if the concept applies
+                    to the underlying OS).
+      @param chromeFlags chrome features from nsIWebBrowserChrome
+      @return the new window
+  */
+  nsIWebBrowserChrome createChromeWindow(in nsIWebBrowserChrome parent,
+                                         in uint32_t chromeFlags);
+};
+
+%{C++
+// {30465632-A777-44cc-90F9-8145475EF999}
+#define NS_WINDOWCREATOR_IID \
+ {0x30465632, 0xa777, 0x44cc, {0x90, 0xf9, 0x81, 0x45, 0x47, 0x5e, 0xf9, 0x99}}
+%}
+
+/** The later (Firefox 153) declaration of nsIWindowCreator. */
+[scriptable, uuid(8a4cc828-d988-416a-8479-c375eb6210df)]
+interface nsIWindowCreator153 : nsISupports {
 
   /** Create a new window. Gecko will/may call this method, if made
       available to it, to create new windows.
@@ -38,8 +63,9 @@ interface nsIWindowCreator : nsISupports {
                     to any possible backup scheme for creating the window.
       @return the new window. Will be null if canceled or an error occurred.
   */
-  nsIWebBrowserChrome createChromeWindow(in nsIWebBrowserChrome parent,
-                                         in uint32_t chromeFlags,
-                                         in nsIOpenWindowInfo aOpenWindowInfo,
-                                         out boolean cancel);
+  [binaryname(CreateChromeWindow)]
+  nsIWebBrowserChrome153 createChromeWindow153(in nsIWebBrowserChrome153 parent,
+                                               in uint32_t chromeFlags,
+                                               in nsIOpenWindowInfo aOpenWindowInfo,
+                                               out boolean cancel);
 };

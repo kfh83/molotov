@@ -30,6 +30,7 @@ class Selection;
 //*****************************************************************************
 
 class nsWebBrowserFind : public nsIWebBrowserFind,
+                         public nsIWebBrowserFind52,
                          public nsIWebBrowserFindInFrames {
  public:
   nsWebBrowserFind();
@@ -39,6 +40,9 @@ class nsWebBrowserFind : public nsIWebBrowserFind,
 
   // nsIWebBrowserFind
   NS_DECL_NSIWEBBROWSERFIND
+  // nsIWebBrowserFind52: the other members serve both twins.
+  NS_IMETHOD GetSearchString(char16_t** aSearchString) override;
+  NS_IMETHOD SetSearchString(const char16_t* aSearchString) override;
 
   // nsIWebBrowserFindInFrames
   NS_DECL_NSIWEBBROWSERFINDINFRAMES

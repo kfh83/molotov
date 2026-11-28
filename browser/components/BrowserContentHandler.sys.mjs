@@ -479,6 +479,7 @@ nsBrowserContentHandler.prototype = {
   /* nsISupports */
   QueryInterface: ChromeUtils.generateQI([
     "nsICommandLineHandler",
+    "nsIBrowserHandler153",
     "nsIBrowserHandler",
     "nsIContentHandler",
     "nsICommandLineValidator",

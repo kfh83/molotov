@@ -17,11 +17,33 @@
 #define NS_APPSHELLSERVICE_CID \
   {0x99907d, 0x123c, 0x4853, {0xa4, 0x6a, 0x43, 0x9, 0x8b, 0x5f, 0xb6, 0x8c}}
 
-class nsAppShellService final : public nsIAppShellService, public nsIObserver {
+class nsAppShellService final : public nsIAppShellService,
+                                public nsIAppShellService52,
+                                public nsIObserver {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIAPPSHELLSERVICE
   NS_DECL_NSIOBSERVER
+
+  // nsIAppShellService52 members that differ from the 153 ones.
+  NS_IMETHOD CreateTopLevelWindow(nsIXULWindow* aParent, nsIURI* aUrl,
+                                  uint32_t aChromeMask, int32_t aInitialWidth,
+                                  int32_t aInitialHeight,
+                                  nsITabParent* aOpeningTab,
+                                  mozIDOMWindowProxy* aOpenerWindow,
+                                  nsIXULWindow** aResult) override;
+  NS_IMETHOD CreateWindowlessBrowser(bool aIsChrome,
+                                     nsIWindowlessBrowser52** aResult) override;
+  NS_IMETHOD GetHiddenWindow(nsIXULWindow** aHiddenWindow) override;
+  NS_IMETHOD GetHiddenPrivateWindow(nsIXULWindow** aHiddenWindow) override;
+  NS_IMETHOD GetHiddenPrivateDOMWindow(
+      mozIDOMWindowProxy** aHiddenDOMWindow) override;
+  NS_IMETHOD GetApplicationProvidedHiddenWindow(bool* aResult) override;
+  NS_IMETHOD RegisterTopLevelWindow(nsIXULWindow* aWindow) override;
+  NS_IMETHOD UnregisterTopLevelWindow(nsIXULWindow* aWindow) override;
+  NS_IMETHOD GetHasHiddenPrivateWindow(bool* aResult) override;
+  NS_IMETHOD StartEventLoopLagTracking(bool* aResult) override;
+  NS_IMETHOD StopEventLoopLagTracking() override;
 
   nsAppShellService();
 

@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsWebBrowserFind.h"
+#include "nsIClassInfoImpl.h"
 
 // Only need this for NS_FIND_CONTRACTID,
 // else we could use nsRange.h and nsIFind.h.
@@ -54,8 +55,14 @@ nsWebBrowserFind::nsWebBrowserFind()
 
 nsWebBrowserFind::~nsWebBrowserFind() = default;
 
-NS_IMPL_ISUPPORTS(nsWebBrowserFind, nsIWebBrowserFind,
-                  nsIWebBrowserFindInFrames)
+// The 153 searchString (AString) accepts every 52 value, so the class info
+// lists nsIWebBrowserFind153 first and script keeps its form.
+#define NS_WEBBROWSERFIND_CLASSINFO_CID \
+  {0xf1d9f565, 0x3e15, 0x46de, {0x90, 0xe5, 0x62, 0x8d, 0x2c, 0xb5, 0xbc, 0x6b}}
+NS_IMPL_CLASSINFO(nsWebBrowserFind, nullptr, 0,
+                  NS_WEBBROWSERFIND_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(nsWebBrowserFind, nsIWebBrowserFind, nsIWebBrowserFind52,
+                     nsIWebBrowserFindInFrames)
 
 NS_IMETHODIMP
 nsWebBrowserFind::FindNext(bool* aResult) {
@@ -230,6 +237,19 @@ nsWebBrowserFind::GetSearchString(nsAString& aSearchString) {
 NS_IMETHODIMP
 nsWebBrowserFind::SetSearchString(const nsAString& aSearchString) {
   mSearchString = aSearchString;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWebBrowserFind::GetSearchString(char16_t** aSearchString) {
+  NS_ENSURE_ARG_POINTER(aSearchString);
+  *aSearchString = ToNewUnicode(mSearchString);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWebBrowserFind::SetSearchString(const char16_t* aSearchString) {
+  mSearchString.Assign(aSearchString);
   return NS_OK;
 }
 

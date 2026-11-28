@@ -173,7 +173,7 @@ let ShellServiceInternal = {
       this._checkedThisSession = true;
     }
     if (this.shellService) {
-      return this.shellService.isDefaultBrowser(forAllTypes);
+      return this.shellService.isDefaultBrowser153(forAllTypes);
     }
     return false;
   },
@@ -188,7 +188,7 @@ let ShellServiceInternal = {
    */
   _userChoiceImpossibleTelemetryResult() {
     let winShellService = this.shellService.QueryInterface(
-      Ci.nsIWindowsShellService
+      Ci.nsIWindowsShellService153
     );
     if (!winShellService.checkAllProgIDsExist()) {
       return "ErrProgID";
@@ -409,7 +409,7 @@ let ShellServiceInternal = {
       }
     }
 
-    this.shellService.setDefaultBrowser(forAllUsers);
+    this.shellService.setDefaultBrowser153(forAllUsers);
     this._maybeShowSetDefaultGuidanceNotification();
   },
 
@@ -522,8 +522,8 @@ let ShellServiceInternal = {
 
       try {
         const flags = this._isWindows11()
-          ? Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER
-          : Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER_WIN10;
+          ? Ci.nsIWindowsShellService153.OPEN_WITH_SET_HANDLER
+          : Ci.nsIWindowsShellService153.OPEN_WITH_SET_HANDLER_WIN10;
         this.shellService.launchSetDefaultAppPicker(openWithArg, flags);
         success = true;
       } catch (e) {
@@ -614,9 +614,9 @@ let ShellServiceInternal = {
     let success = false;
     const flags =
       (this._isWindows11()
-        ? Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER
-        : Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER_WIN10) |
-      Ci.nsIWindowsShellService.OPEN_WITH_PROTOCOL_MESSAGING;
+        ? Ci.nsIWindowsShellService153.OPEN_WITH_SET_HANDLER
+        : Ci.nsIWindowsShellService153.OPEN_WITH_SET_HANDLER_WIN10) |
+      Ci.nsIWindowsShellService153.OPEN_WITH_PROTOCOL_MESSAGING;
     try {
       this.shellService.launchSetDefaultAppPicker(url, flags);
       success = true;
@@ -1170,7 +1170,7 @@ let ShellServiceInternal = {
 let shellInterface;
 switch (AppConstants.platform) {
   case "win":
-    shellInterface = Ci.nsIWindowsShellService;
+    shellInterface = Ci.nsIWindowsShellService153;
     break;
   case "macosx":
     shellInterface = Ci.nsIMacShellService;
@@ -1182,7 +1182,7 @@ switch (AppConstants.platform) {
     lazy.log.warn(
       `No platform native shell service interface for ${AppConstants.platform} queried, add for new platforms.`
     );
-    shellInterface = Ci.nsIShellService;
+    shellInterface = Ci.nsIShellService153;
 }
 
 XPCOMUtils.defineLazyServiceGetters(ShellServiceInternal, {

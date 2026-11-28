@@ -9,7 +9,7 @@ ChromeUtils.defineESModuleGetters(this, {
 });
 
 const confusedFoxPath = ShellService.getBundledPdfFile("confused_fox.pdf").path;
-const SET_HANDLER_WIN11 = Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER;
+const SET_HANDLER_WIN11 = Ci.nsIWindowsShellService153.OPEN_WITH_SET_HANDLER;
 
 const setDefaultBrowserUserChoiceStub = sinon.stub();
 const setDefaultExtensionHandlersUserChoiceStub = sinon

@@ -4,10 +4,22 @@
 
 #include "nsISupports.idl"
 
+interface nsIXULWindow;
 interface nsIAppWindow;
 
 [scriptable, uuid(2F276982-0D60-4377-A595-D350BA516395)]
 interface nsIWindowMediatorListener : nsISupports
+{
+    void onWindowTitleChange(in nsIXULWindow window,
+                             in wstring newTitle);
+
+    void onOpenWindow(in nsIXULWindow window);
+    void onCloseWindow(in nsIXULWindow window);
+};
+
+/** The later (Firefox 153) declaration of nsIWindowMediatorListener. */
+[scriptable, uuid(11c5d292-6f13-41bb-bbf7-d0a1660b1fa6)]
+interface nsIWindowMediatorListener153 : nsISupports
 {
     void onOpenWindow(in nsIAppWindow window);
     void onCloseWindow(in nsIAppWindow window);

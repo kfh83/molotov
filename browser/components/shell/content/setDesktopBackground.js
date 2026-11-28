@@ -15,7 +15,7 @@ var gSetBackground = {
 
   get _shell() {
     return Cc["@mozilla.org/browser/shell-service;1"].getService(
-      Ci.nsIShellService
+      Ci.nsIShellService153
     );
   },
 
@@ -141,9 +141,9 @@ var gSetBackground = {
         "set-desktop-background-downloading"
       );
     }
-    this._shell.setDesktopBackground(
+    this._shell.setDesktopBackground153(
       this._image,
-      Ci.nsIShellService["BACKGROUND_" + this._position],
+      Ci.nsIShellService153["BACKGROUND_" + this._position],
       this._imageName
     );
   },

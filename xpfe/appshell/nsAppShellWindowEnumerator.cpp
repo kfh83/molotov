@@ -274,6 +274,37 @@ nsWindowInfo* nsASAppWindowEarlyToLateEnumerator::FindNext() {
   return nullptr;
 }
 
+// Next window of type aType below (front to back) or above (back to front)
+// aCurrent in the mediator's z-order list.
+static nsWindowInfo* NextLowerWindow(nsWindowInfo* aCurrent,
+                                     nsWindowInfo* aTopmost,
+                                     const nsString& aType) {
+  if (!aCurrent) return nullptr;
+
+  bool allWindows = aType.IsEmpty();
+  nsWindowInfo* info = aCurrent->mLower;
+  while (info != aTopmost) {
+    if (allWindows || info->TypeEquals(aType)) return info;
+    info = info->mLower;
+  }
+  return nullptr;
+}
+
+static nsWindowInfo* NextHigherWindow(nsWindowInfo* aCurrent,
+                                      nsWindowInfo* aTopmost,
+                                      const nsString& aType) {
+  if (!aCurrent) return nullptr;
+
+  bool allWindows = aType.IsEmpty();
+  nsWindowInfo* info = aCurrent->mHigher;
+  nsWindowInfo* listEnd = aTopmost ? aTopmost->mHigher : nullptr;
+  while (info != listEnd) {
+    if (allWindows || info->TypeEquals(aType)) return info;
+    info = info->mHigher;
+  }
+  return nullptr;
+}
+
 //
 // nsASAppWindowFrontToBackEnumerator
 //
@@ -289,21 +320,8 @@ nsASAppWindowFrontToBackEnumerator::~nsASAppWindowFrontToBackEnumerator() =
     default;
 
 nsWindowInfo* nsASAppWindowFrontToBackEnumerator::FindNext() {
-  nsWindowInfo *info, *listEnd;
-  bool allWindows = mType.IsEmpty();
-
-  // see AppWindowEarlyToLateEnumerator::FindNext
-  if (!mCurrentPosition) return nullptr;
-
-  info = mCurrentPosition->mLower;
-  listEnd = mWindowMediator->mTopmostWindow;
-
-  while (info != listEnd) {
-    if (allWindows || info->TypeEquals(mType)) return info;
-    info = info->mLower;
-  }
-
-  return nullptr;
+  return NextLowerWindow(mCurrentPosition, mWindowMediator->mTopmostWindow,
+                         mType);
 }
 
 //
@@ -322,20 +340,45 @@ nsASAppWindowBackToFrontEnumerator::~nsASAppWindowBackToFrontEnumerator() =
     default;
 
 nsWindowInfo* nsASAppWindowBackToFrontEnumerator::FindNext() {
-  nsWindowInfo *info, *listEnd;
-  bool allWindows = mType.IsEmpty();
+  return NextHigherWindow(mCurrentPosition, mWindowMediator->mTopmostWindow,
+                          mType);
+}
 
-  // see AppWindowEarlyToLateEnumerator::FindNext
-  if (!mCurrentPosition) return nullptr;
+//
+// nsASDOMWindowFrontToBackEnumerator
+//
 
-  info = mCurrentPosition->mHigher;
-  listEnd = mWindowMediator->mTopmostWindow;
-  if (listEnd) listEnd = listEnd->mHigher;
+nsASDOMWindowFrontToBackEnumerator::nsASDOMWindowFrontToBackEnumerator(
+    const char16_t* aTypeString, nsWindowMediator& aMediator)
+    : nsASDOMWindowEnumerator(aTypeString, aMediator) {
+  mCurrentPosition = aMediator.mTopmostWindow;
+  AdjustInitialPosition();
+}
 
-  while (info != listEnd) {
-    if (allWindows || info->TypeEquals(mType)) return info;
-    info = info->mHigher;
-  }
+nsASDOMWindowFrontToBackEnumerator::~nsASDOMWindowFrontToBackEnumerator() =
+    default;
 
-  return nullptr;
+nsWindowInfo* nsASDOMWindowFrontToBackEnumerator::FindNext() {
+  return NextLowerWindow(mCurrentPosition, mWindowMediator->mTopmostWindow,
+                         mType);
+}
+
+//
+// nsASDOMWindowBackToFrontEnumerator
+//
+
+nsASDOMWindowBackToFrontEnumerator::nsASDOMWindowBackToFrontEnumerator(
+    const char16_t* aTypeString, nsWindowMediator& aMediator)
+    : nsASDOMWindowEnumerator(aTypeString, aMediator) {
+  mCurrentPosition =
+      aMediator.mTopmostWindow ? aMediator.mTopmostWindow->mHigher : nullptr;
+  AdjustInitialPosition();
+}
+
+nsASDOMWindowBackToFrontEnumerator::~nsASDOMWindowBackToFrontEnumerator() =
+    default;
+
+nsWindowInfo* nsASDOMWindowBackToFrontEnumerator::FindNext() {
+  return NextHigherWindow(mCurrentPosition, mWindowMediator->mTopmostWindow,
+                          mType);
 }

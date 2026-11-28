@@ -80,7 +80,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 XPCOMUtils.defineLazyServiceGetters(lazy, {
-  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler],
+  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler153],
   PushService: ["@mozilla.org/push/Service;1", Ci.nsIPushService],
 });
 

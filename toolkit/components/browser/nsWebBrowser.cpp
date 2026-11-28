@@ -26,6 +26,8 @@
 #include "nsIWebProgress.h"
 #include "nsIWebProgressListener.h"
 #include "nsIURI.h"
+#include "nsIURIContentListener.h"
+#include "nsIWeakReferenceUtils.h"
 #include "nsIWebBrowserPersist.h"
 #include "nsFocusManager.h"
 #include "nsILoadContext.h"
@@ -166,6 +168,7 @@ NS_IMPL_CYCLE_COLLECTION_WEAK(nsWebBrowser, mDocShell)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsWebBrowser)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebBrowser)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowser)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowser52)
   NS_INTERFACE_MAP_ENTRY(nsIWebNavigation153)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
                                  new nsWebNavigation52(this))
@@ -197,19 +200,17 @@ nsWebBrowser::GetInterface(const nsIID& aIID, void** aSink) {
 
   if (mDocShell) {
 #ifdef NS_PRINTING
-    if (aIID.Equals(NS_GET_IID(nsIWebBrowserPrint))) {
+    if (aIID.Equals(NS_GET_IID(nsIWebBrowserPrint)) ||
+        aIID.Equals(NS_GET_IID(nsIWebBrowserPrint52))) {
       nsCOMPtr<nsIDocumentViewer> viewer;
       mDocShell->GetDocViewer(getter_AddRefs(viewer));
       if (!viewer) {
         return NS_NOINTERFACE;
       }
 
-      nsCOMPtr<nsIWebBrowserPrint> webBrowserPrint(do_QueryInterface(viewer));
-      nsIWebBrowserPrint* print = (nsIWebBrowserPrint*)webBrowserPrint.get();
-      NS_ASSERTION(print, "This MUST support this interface!");
-      NS_ADDREF(print);
-      *aSink = print;
-      return NS_OK;
+      nsresult rv = viewer->QueryInterface(aIID, aSink);
+      NS_ASSERTION(NS_SUCCEEDED(rv), "This MUST support this interface!");
+      return rv;
     }
 #endif
     return mDocShell->GetInterface(aIID, aSink);
@@ -255,6 +256,121 @@ nsWebBrowser::GetContentDOMWindow(mozIDOMWindowProxy** aResult) {
 
 void nsWebBrowser::SetOriginAttributes(const OriginAttributes& aAttrs) {
   mOriginAttributes = aAttrs;
+}
+
+//*****************************************************************************
+// nsWebBrowser::nsIWebBrowser52
+//*****************************************************************************
+
+NS_IMETHODIMP
+nsWebBrowser::AddWebBrowserListener(nsIWeakReference* aListener,
+                                    const nsIID& aIID) {
+  NS_ENSURE_ARG_POINTER(aListener);
+  // 153 creates the docshell with the browser, so there is nothing to queue.
+  NS_ENSURE_STATE(mDocShell);
+  nsCOMPtr<nsISupports> supports(do_QueryReferent(aListener));
+  if (!supports) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  if (!aIID.Equals(NS_GET_IID(nsIWebProgressListener))) {
+    // 52 also took nsISHistoryListener, which 153 keeps on the parent side.
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  nsresult rv;
+  nsCOMPtr<nsIWebProgressListener> listener = do_QueryInterface(supports, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return mDocShell->AddProgressListener(listener, nsIWebProgress::NOTIFY_ALL);
+}
+
+NS_IMETHODIMP
+nsWebBrowser::RemoveWebBrowserListener(nsIWeakReference* aListener,
+                                       const nsIID& aIID) {
+  NS_ENSURE_ARG_POINTER(aListener);
+  NS_ENSURE_STATE(mDocShell);
+  nsCOMPtr<nsISupports> supports(do_QueryReferent(aListener));
+  if (!supports) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  if (!aIID.Equals(NS_GET_IID(nsIWebProgressListener))) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  nsresult rv;
+  nsCOMPtr<nsIWebProgressListener> listener = do_QueryInterface(supports, &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return mDocShell->RemoveProgressListener(listener);
+}
+
+NS_IMETHODIMP
+nsWebBrowser::GetContainerWindow(nsIWebBrowserChrome52** aTopWindow) {
+  NS_ENSURE_ARG_POINTER(aTopWindow);
+  *aTopWindow = nullptr;
+  nsCOMPtr<nsIWebBrowserChrome> top;
+  GetContainerWindow(getter_AddRefs(top));
+  if (top) {
+    CallQueryInterface(top, aTopWindow);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWebBrowser::SetContainerWindow(nsIWebBrowserChrome52* aTopWindow) {
+  // The tree owner talks to the 153 chrome; a 52-only chrome can't host us.
+  nsCOMPtr<nsIWebBrowserChrome> top = do_QueryInterface(aTopWindow);
+  if (aTopWindow && !top) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  return SetContainerWindow(top);
+}
+
+NS_IMETHODIMP
+nsWebBrowser::GetParentURIContentListener(
+    nsIURIContentListener** aParentContentListener) {
+  NS_ENSURE_ARG_POINTER(aParentContentListener);
+  *aParentContentListener = nullptr;
+
+  // get the interface from the docshell
+  nsCOMPtr<nsIURIContentListener> listener(
+      do_GetInterface(static_cast<nsIDocShell153*>(mDocShell.get())));
+
+  if (listener) {
+    return listener->GetParentContentListener(aParentContentListener);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWebBrowser::SetParentURIContentListener(
+    nsIURIContentListener* aParentContentListener) {
+  // get the interface from the docshell
+  nsCOMPtr<nsIURIContentListener> listener(
+      do_GetInterface(static_cast<nsIDocShell153*>(mDocShell.get())));
+
+  if (listener) {
+    return listener->SetParentContentListener(aParentContentListener);
+  }
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsWebBrowser::GetIsActive(bool* aIsActive) {
+  NS_ENSURE_STATE(mDocShell);
+  nsCOMPtr<nsIDocShell> docShell52;
+  mDocShell->QueryInterface(NS_GET_IID(nsIDocShell),
+                            getter_AddRefs(docShell52));
+  NS_ENSURE_STATE(docShell52);
+  return docShell52->GetIsActive(aIsActive);
+}
+
+NS_IMETHODIMP
+nsWebBrowser::SetIsActive(bool aIsActive) {
+  if (!mDocShell) {
+    return NS_OK;
+  }
+  nsCOMPtr<nsIDocShell> docShell52;
+  mDocShell->QueryInterface(NS_GET_IID(nsIDocShell),
+                            getter_AddRefs(docShell52));
+  NS_ENSURE_STATE(docShell52);
+  return docShell52->SetIsActive(aIsActive);
 }
 
 //*****************************************************************************

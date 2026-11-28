@@ -191,7 +191,7 @@ export class GeckoViewNavigation extends GeckoViewModule {
 
         let triggeringPrincipal, referrerInfo, policyContainer;
         if (referrerSessionId) {
-          const referrerWindow = Services.ww.getWindowByName(referrerSessionId);
+          const referrerWindow = Services.ww.getWindowByName153(referrerSessionId);
           triggeringPrincipal = referrerWindow.browser.contentPrincipal;
           policyContainer = referrerWindow.browser.policyContainer;
 

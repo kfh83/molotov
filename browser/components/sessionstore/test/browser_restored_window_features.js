@@ -154,7 +154,7 @@ add_task(async function testRestoredWindowFeatures() {
       // Use |>>> 0| to force unsigned.
       (chromeFlags |
         Ci.nsIWebBrowserChrome.CHROME_OPENAS_CHROME |
-        Ci.nsIWebBrowserChrome.CHROME_SUPPRESS_ANIMATION) >>>
+        Ci.nsIWebBrowserChrome153.CHROME_SUPPRESS_ANIMATION) >>>
         0,
       "unexpected chromeFlags"
     );

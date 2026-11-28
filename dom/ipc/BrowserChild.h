@@ -129,8 +129,10 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
                            public ipc::MessageManagerCallback,
                            public PBrowserChild,
                            public nsIWebBrowserChrome,
+                           public nsIWebBrowserChrome52,
                            public nsIInterfaceRequestor,
                            public nsIWindowProvider,
+                           public nsIWindowProvider52,
                            public nsSupportsWeakReference,
                            public nsIBrowserChild,
                            public nsIObserver,
@@ -189,6 +191,14 @@ class BrowserChild final : public nsMessageManagerScriptExecutor,
   NS_DECL_NSIWEBBROWSERCHROME
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWINDOWPROVIDER
+  NS_DECL_NSIWINDOWPROVIDER52
+  // nsIWebBrowserChrome52 members that differ from the 153 ones.
+  NS_IMETHOD SetStatus(uint32_t aStatusType, const char16_t* aStatus) override;
+  NS_IMETHOD GetWebBrowser(nsIWebBrowser52** aWebBrowser) override;
+  NS_IMETHOD SetWebBrowser(nsIWebBrowser52* aWebBrowser) override;
+  NS_IMETHOD DestroyBrowserWindow() override;
+  NS_IMETHOD SizeBrowserTo(int32_t aCX, int32_t aCY) override;
+  NS_IMETHOD ExitModalEventLoop(nsresult aStatus) override;
   NS_DECL_NSIBROWSERCHILD
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIWEBPROGRESSLISTENER

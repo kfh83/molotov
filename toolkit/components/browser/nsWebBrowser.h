@@ -58,6 +58,7 @@ class WindowGlobalChild;
 }  // namespace mozilla
 
 class nsWebBrowser final : public nsIWebBrowser,
+                           public nsIWebBrowser52,
                            public nsIWebNavigation153,
                            public nsIDocShellTreeItem153,
                            public nsIBaseWindow,
@@ -78,6 +79,19 @@ class nsWebBrowser final : public nsIWebBrowser,
   NS_DECL_NSIDOCSHELLTREEITEM153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWEBBROWSER
+  // nsIWebBrowser52 members that differ from the 153 ones.
+  NS_IMETHOD AddWebBrowserListener(nsIWeakReference* aListener,
+                                   const nsIID& aIID) override;
+  NS_IMETHOD RemoveWebBrowserListener(nsIWeakReference* aListener,
+                                      const nsIID& aIID) override;
+  NS_IMETHOD GetContainerWindow(nsIWebBrowserChrome52** aTopWindow) override;
+  NS_IMETHOD SetContainerWindow(nsIWebBrowserChrome52* aTopWindow) override;
+  NS_IMETHOD GetParentURIContentListener(
+      nsIURIContentListener** aParentContentListener) override;
+  NS_IMETHOD SetParentURIContentListener(
+      nsIURIContentListener* aParentContentListener) override;
+  NS_IMETHOD GetIsActive(bool* aIsActive) override;
+  NS_IMETHOD SetIsActive(bool aIsActive) override;
   NS_DECL_NSIWEBNAVIGATION153
   NS_DECL_NSIWEBBROWSERPERSIST153
   // nsIWebBrowserPersist; the other members serve both twins.

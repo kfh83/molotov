@@ -13,6 +13,7 @@
 #include "nsPIWindowWatcher.h"
 #include "nsPIDOMWindow.h"
 #include "AppWindow.h"
+#include "nsIXULWindow.h"
 #include "nsOpenWindowInfo.h"
 
 #include "mozilla/widget/InitData.h"
@@ -71,7 +72,10 @@ nsAppShellService::~nsAppShellService() = default;
 /*
  * Implement the nsISupports methods...
  */
-NS_IMPL_ISUPPORTS(nsAppShellService, nsIAppShellService, nsIObserver)
+NS_IMPL_CLASSINFO(nsAppShellService, nullptr, nsIClassInfo::SINGLETON,
+                  NS_APPSHELLSERVICE_CID)
+NS_IMPL_ISUPPORTS_CI(nsAppShellService, nsIAppShellService,
+                     nsIAppShellService52, nsIObserver)
 
 NS_IMETHODIMP
 nsAppShellService::SetScreenId(uint32_t aScreenId) {
@@ -177,6 +181,7 @@ nsAppShellService::CreateTopLevelWindow(nsIAppWindow* aParent, nsIURI* aUrl,
  * by nsAppShellService::CreateWindowlessBrowser
  */
 class WebBrowserChrome2Stub final : public nsIWebBrowserChrome,
+                                    public nsIWebBrowserChrome52,
                                     public nsIInterfaceRequestor,
                                     public nsSupportsWeakReference {
  protected:
@@ -188,12 +193,19 @@ class WebBrowserChrome2Stub final : public nsIWebBrowserChrome,
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIWEBBROWSERCHROME
+  NS_IMETHOD SetStatus(uint32_t aStatusType, const char16_t* aStatus) override;
+  NS_IMETHOD GetWebBrowser(nsIWebBrowser52** aWebBrowser) override;
+  NS_IMETHOD SetWebBrowser(nsIWebBrowser52* aWebBrowser) override;
+  NS_IMETHOD DestroyBrowserWindow() override;
+  NS_IMETHOD SizeBrowserTo(int32_t aCX, int32_t aCY) override;
+  NS_IMETHOD ExitModalEventLoop(nsresult aStatus) override;
   NS_DECL_NSIINTERFACEREQUESTOR
 };
 
 NS_INTERFACE_MAP_BEGIN(WebBrowserChrome2Stub)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWebBrowserChrome)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome52)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
@@ -268,6 +280,47 @@ WebBrowserChrome2Stub::SetDimensions(DimensionRequest&& aRequest) {
 NS_IMETHODIMP
 WebBrowserChrome2Stub::Blur() { return NS_ERROR_NOT_IMPLEMENTED; }
 
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SetStatus(uint32_t aStatusType,
+                                 const char16_t* aStatus) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::GetWebBrowser(nsIWebBrowser52** aWebBrowser) {
+  MOZ_ASSERT_UNREACHABLE(
+      "WebBrowserChrome2Stub::GetWebBrowser is not supported");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SetWebBrowser(nsIWebBrowser52* aWebBrowser) {
+  MOZ_ASSERT_UNREACHABLE(
+      "WebBrowserChrome2Stub::SetWebBrowser is not supported");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::DestroyBrowserWindow() {
+  MOZ_ASSERT_UNREACHABLE(
+      "WebBrowserChrome2Stub::DestroyBrowserWindow is not supported");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::SizeBrowserTo(int32_t aCX, int32_t aCY) {
+  MOZ_ASSERT_UNREACHABLE(
+      "WebBrowserChrome2Stub::SizeBrowserTo is not supported");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+WebBrowserChrome2Stub::ExitModalEventLoop(nsresult aStatus) {
+  MOZ_ASSERT_UNREACHABLE(
+      "WebBrowserChrome2Stub::ExitModalEventLoop is not supported");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
 class BrowserDestroyer final : public Runnable {
  public:
   BrowserDestroyer(nsIWebBrowser* aBrowser, nsISupports* aContainer)
@@ -340,6 +393,38 @@ class WindowlessBrowser final : public nsIWindowlessBrowser,
 NS_IMPL_ADDREF(WindowlessBrowser)
 NS_IMPL_RELEASE(WindowlessBrowser)
 
+// 52's nsIWindowlessBrowser derives from 52's nsIWebNavigation, which the
+// windowless browser answers through a tear-off.
+class WindowlessBrowser52 final : public nsIWindowlessBrowser52 {
+ public:
+  explicit WindowlessBrowser52(WindowlessBrowser* aOwner)
+      : mOwner(aOwner), mNavigation(new nsWebNavigation52(aOwner)) {}
+
+  NS_DECL_ISUPPORTS
+  NS_FORWARD_NSIWEBNAVIGATION(mNavigation->)
+  NS_IMETHOD Close() override { return mOwner->Close(); }
+
+ private:
+  ~WindowlessBrowser52() = default;
+
+  RefPtr<WindowlessBrowser> mOwner;
+  RefPtr<nsWebNavigation52> mNavigation;
+};
+
+NS_IMPL_ADDREF(WindowlessBrowser52)
+NS_IMPL_RELEASE(WindowlessBrowser52)
+
+NS_IMETHODIMP
+WindowlessBrowser52::QueryInterface(REFNSIID aIID, void** aResult) {
+  if (aIID.Equals(NS_GET_IID(nsIWindowlessBrowser52)) ||
+      aIID.Equals(NS_GET_IID(nsIWebNavigation))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIWindowlessBrowser52*>(this);
+    return NS_OK;
+  }
+  return mOwner->QueryInterface(aIID, aResult);
+}
+
 // Class info lets script reach 52's nsIWebNavigation members (`document`)
 // through the tear-off, as 52's nsIWindowlessBrowser inherited them.
 #define WINDOWLESSBROWSER_CLASSINFO_CID \
@@ -347,12 +432,14 @@ NS_IMPL_RELEASE(WindowlessBrowser)
 NS_IMPL_CLASSINFO(WindowlessBrowser, nullptr, 0,
                   WINDOWLESSBROWSER_CLASSINFO_CID)
 NS_IMPL_CI_INTERFACE_GETTER(WindowlessBrowser, nsIWindowlessBrowser,
-                            nsIWebNavigation153, nsIWebNavigation,
-                            nsIInterfaceRequestor)
+                            nsIWindowlessBrowser52, nsIWebNavigation153,
+                            nsIWebNavigation, nsIInterfaceRequestor)
 
 NS_INTERFACE_MAP_BEGIN(WindowlessBrowser)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIWindowlessBrowser)
   NS_INTERFACE_MAP_ENTRY(nsIWindowlessBrowser)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWindowlessBrowser52,
+                                 new WindowlessBrowser52(this))
   NS_INTERFACE_MAP_ENTRY(nsIWebNavigation153)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIWebNavigation,
                                  new nsWebNavigation52(this))
@@ -826,6 +913,94 @@ nsAppShellService::UnregisterTopLevelWindow(nsIAppWindow* aWindow) {
 
   return NS_OK;
 }
+
+NS_IMETHODIMP
+nsAppShellService::CreateTopLevelWindow(
+    nsIXULWindow* aParent, nsIURI* aUrl, uint32_t aChromeMask,
+    int32_t aInitialWidth, int32_t aInitialHeight, nsITabParent* aOpeningTab,
+    mozIDOMWindowProxy* aOpenerWindow, nsIXULWindow** aResult) {
+  nsCOMPtr<nsIAppWindow> parent = do_QueryInterface(aParent);
+  nsCOMPtr<nsIAppWindow> window;
+  MOZ_TRY(CreateTopLevelWindow(parent, aUrl, NS_ChromeFlagsFrom52(aChromeMask),
+                               aInitialWidth, aInitialHeight,
+                               getter_AddRefs(window)));
+  return CallQueryInterface(window.get(), aResult);
+}
+
+NS_IMETHODIMP
+nsAppShellService::CreateWindowlessBrowser(bool aIsChrome,
+                                           nsIWindowlessBrowser52** aResult) {
+  nsCOMPtr<nsIWindowlessBrowser> browser;
+  MOZ_TRY(CreateWindowlessBrowser(aIsChrome, 0, getter_AddRefs(browser)));
+  return CallQueryInterface(browser.get(), aResult);
+}
+
+NS_IMETHODIMP
+nsAppShellService::GetHiddenWindow(nsIXULWindow** aHiddenWindow) {
+  NS_ENSURE_ARG_POINTER(aHiddenWindow);
+  *aHiddenWindow = nullptr;
+  NS_ENSURE_TRUE(mHiddenWindow, NS_ERROR_FAILURE);
+  return CallQueryInterface(static_cast<nsIAppWindow*>(mHiddenWindow.get()),
+                            aHiddenWindow);
+}
+
+// 153 keeps no hidden private window.
+NS_IMETHODIMP
+nsAppShellService::GetHiddenPrivateWindow(nsIXULWindow** aHiddenWindow) {
+  NS_ENSURE_ARG_POINTER(aHiddenWindow);
+  *aHiddenWindow = nullptr;
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsAppShellService::GetHiddenPrivateDOMWindow(
+    mozIDOMWindowProxy** aHiddenDOMWindow) {
+  NS_ENSURE_ARG_POINTER(aHiddenDOMWindow);
+  *aHiddenDOMWindow = nullptr;
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsAppShellService::GetHasHiddenPrivateWindow(bool* aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsAppShellService::GetApplicationProvidedHiddenWindow(bool* aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  nsAutoCString prefVal;
+  *aResult = NS_SUCCEEDED(Preferences::GetCString(
+                 "browser.hiddenWindowChromeURL", prefVal)) &&
+             !prefVal.IsEmpty();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsAppShellService::RegisterTopLevelWindow(nsIXULWindow* aWindow) {
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  NS_ENSURE_ARG_POINTER(window);
+  return RegisterTopLevelWindow(window);
+}
+
+NS_IMETHODIMP
+nsAppShellService::UnregisterTopLevelWindow(nsIXULWindow* aWindow) {
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  NS_ENSURE_ARG_POINTER(window);
+  return UnregisterTopLevelWindow(window);
+}
+
+// 153 has no event loop lag tracer; 52 builds without one behaved the same.
+NS_IMETHODIMP
+nsAppShellService::StartEventLoopLagTracking(bool* aResult) {
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aResult = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsAppShellService::StopEventLoopLagTracking() { return NS_OK; }
 
 NS_IMETHODIMP
 nsAppShellService::Observe(nsISupports* aSubject, const char* aTopic,

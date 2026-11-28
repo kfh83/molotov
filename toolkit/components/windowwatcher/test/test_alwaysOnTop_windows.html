@@ -25,7 +25,7 @@ Tests the alwaysOnTop window feature for the Windows OS.
                               .QueryInterface(Ci.nsIInterfaceRequestor)
                               .getInterface(Ci.nsIAppWindow)
                               .chromeFlags;
-    let hasFlag = !!(chromeFlags & Ci.nsIWebBrowserChrome.CHROME_ALWAYS_ON_TOP);
+    let hasFlag = !!(chromeFlags & Ci.nsIWebBrowserChrome153.CHROME_ALWAYS_ON_TOP);
     is(hasFlag, expected, "Window should have CHROME_ALWAYS_ON_TOP flag.");
 
     const hWND = Number(win.docShell.treeOwner.nsIBaseWindow.nativeHandle);

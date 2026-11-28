@@ -108,7 +108,7 @@ add_task(async function context_invalid() {
 
       info("Click on the menuitem");
       let promptPromise = PromptTestUtils.waitForPrompt(tab.linkedBrowser, {
-        modalType: Ci.nsIPromptService.MODAL_TYPE_CONTENT,
+        modalType: Ci.nsIPromptService153.MODAL_TYPE_CONTENT,
         promptType: "alert",
       });
 

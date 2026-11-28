@@ -15,7 +15,8 @@
 #include <ole2.h>
 
 class nsWindowsShellService : public nsToolkitShellService,
-                              public nsIWindowsShellService {
+                              public nsIWindowsShellService,
+                              public nsIWindowsShellService52 {
   virtual ~nsWindowsShellService();
 
  public:
@@ -24,6 +25,18 @@ class nsWindowsShellService : public nsToolkitShellService,
   NS_DECL_ISUPPORTS
   NS_DECL_NSISHELLSERVICE
   NS_DECL_NSIWINDOWSSHELLSERVICE
+  // nsIShellService52 members that differ from the 153 ones
+  // (desktopBackgroundColor serves both twins).
+  NS_IMETHOD IsDefaultBrowser(bool aStartupCheck, bool aForAllTypes,
+                              bool* aIsDefaultBrowser) override;
+  NS_IMETHOD SetDefaultBrowser(bool aClaimAllTypes, bool aForAllUsers) override;
+  NS_IMETHOD SetDesktopBackground(nsIDOMElement* aElement,
+                                  int32_t aPosition) override;
+  NS_IMETHOD OpenApplication(int32_t aApplication) override;
+  NS_IMETHOD OpenApplicationWithURI(nsIFile* aApplication,
+                                    const nsACString& aURI) override;
+  NS_IMETHOD GetDefaultFeedReader(nsIFile** aDefaultFeedReader) override;
+  NS_DECL_NSIWINDOWSSHELLSERVICE52
 
  protected:
   nsresult LaunchControlPanelDefaultsSelectionUI();

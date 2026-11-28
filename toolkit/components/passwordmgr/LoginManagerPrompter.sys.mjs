@@ -839,7 +839,7 @@ export class LoginManagerPrompter {
 
     // If user selects ok, outparam.value is set to the index
     // of the selected username.
-    const ok = Services.prompt.select(
+    const ok = Services.prompt.select153(
       browser.documentGlobal,
       dialogTitle,
       dialogText,

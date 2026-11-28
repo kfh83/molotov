@@ -15,8 +15,22 @@ webidl BrowsingContext;
  * A strong reference to this object must be held until the window is
  * ready to be destroyed.
  */
-[scriptable, builtinclass, uuid(abb46f48-abfc-41bf-aa9a-7feccefcf977)]
-interface nsIWindowlessBrowser : nsIWebNavigation153
+[scriptable, uuid(abb46f48-abfc-41bf-aa9a-7feccefcf977)]
+interface nsIWindowlessBrowser : nsIWebNavigation
+{
+  /**
+   * "Closes" the windowless browser and destroys its associated nsIWebBrowser
+   * and docshell.
+   *
+   * This method *must* be called for every windowless browser before its last
+   * reference is released.
+   */
+  void close();
+};
+
+/** The later (Firefox 153) declaration of nsIWindowlessBrowser. */
+[scriptable, builtinclass, uuid(327f1850-5b00-4e97-af9c-5b3ac95a05d0)]
+interface nsIWindowlessBrowser153 : nsIWebNavigation153
 {
   /**
    * "Closes" the windowless browser and destroys its associated nsIWebBrowser

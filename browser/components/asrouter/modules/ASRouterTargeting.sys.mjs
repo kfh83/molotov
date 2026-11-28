@@ -218,7 +218,7 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
     "@mozilla.org/updates/update-service;1",
     Ci.nsIApplicationUpdateService,
   ],
-  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler],
+  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler153],
   ScreenManager: ["@mozilla.org/gfx/screenmanager;1", Ci.nsIScreenManager],
   TrackingDBService: [
     "@mozilla.org/tracking-db-service;1",

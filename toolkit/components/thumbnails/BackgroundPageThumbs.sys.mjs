@@ -220,7 +220,7 @@ export const BackgroundPageThumbs = {
     // (privileged) document in it.
     const flags = this.useFissionBrowser
       ? Ci.nsIWebBrowserChrome.CHROME_REMOTE_WINDOW |
-        Ci.nsIWebBrowserChrome.CHROME_FISSION_WINDOW
+        Ci.nsIWebBrowserChrome153.CHROME_FISSION_WINDOW
       : 0;
     let wlBrowser = Services.appShell.createWindowlessBrowser(true, flags);
     wlBrowser.QueryInterface(Ci.nsIInterfaceRequestor);

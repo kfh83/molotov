@@ -9,9 +9,12 @@
 interface nsIBrowser;
 interface nsIRequest;
 interface nsIInputStream;
+interface nsIDOMElement;
+interface nsIDOMNode;
 interface nsIDocShell;
+interface nsITabParent;
 interface nsIRemoteTab;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface mozIDOMWindowProxy;
 interface nsIReferrerInfo;
 
@@ -21,10 +24,73 @@ webidl Node;
 /**
  * The nsIXULBrowserWindow supplies the methods that may be called from the
  * internals of the browser area to tell the containing xul window to update
- * its ui.
+ * its ui. 
  */
 [scriptable, uuid(a8675fa9-c8b4-4350-9803-c38f344a9e38)]
 interface nsIXULBrowserWindow : nsISupports
+{
+  /**
+   * Sets the status according to JS' version of status.
+   */
+  void setJSStatus(in AString status);
+
+  /**
+   * Tells the object implementing this function what link we are currently
+   * over.
+   */
+  void setOverLink(in AString link, in nsIDOMElement element);
+
+  /**
+   * Determines the appropriate target for a link.
+   */
+  AString onBeforeLinkTraversal(in AString originalTarget,
+                                in nsIURI linkURI,
+                                in nsIDOMNode linkNode,
+                                in boolean isAppTab);
+
+  /**
+   * Find the initial browser of the window and set its remote attribute.
+   * This can be used to ensure that there is a remote browser in a new
+   * window when it first spawns.
+   *
+   */
+  nsITabParent forceInitialBrowserRemote();
+  void forceInitialBrowserNonRemote(in mozIDOMWindowProxy openerWindow);
+
+  /**
+   * Determines whether a load should continue.
+   *
+   * @param aDocShell
+   *        The docshell performing the load.
+   * @param aURI
+   *        The URI being loaded.
+   * @param aReferrer
+   *        The referrer of the load.
+   */
+  bool shouldLoadURI(in nsIDocShell    aDocShell,
+                     in nsIURI         aURI,
+                     in nsIURI         aReferrer);
+  /**
+   * Show/hide a tooltip (when the user mouses over a link, say).
+   */
+  void showTooltip(in long x, in long y, in AString tooltip, in AString direction);
+  void hideTooltip();
+
+  /**
+   * Return the number of tabs in this window.
+   */
+  uint32_t getTabCount();
+};
+
+/**
+ * The nsIXULBrowserWindow supplies the methods that may be called from the
+ * internals of the browser area to tell the containing xul window to update
+ * its ui.
+ *
+ * The later (Firefox 153) declaration of nsIXULBrowserWindow.
+ */
+[scriptable, uuid(683da951-149d-458a-9561-d9b48567df47)]
+interface nsIXULBrowserWindow153 : nsISupports
 {
   /**
    * Tells the object implementing this function what link we are currently

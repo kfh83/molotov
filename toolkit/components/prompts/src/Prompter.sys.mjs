@@ -32,6 +32,7 @@ Prompter.prototype = {
   classID: Components.ID("{1c978d25-b37f-43a8-a2d6-0c7a239ead87}"),
   QueryInterface: ChromeUtils.generateQI([
     "nsIPromptFactory",
+    "nsIPromptService153",
     "nsIPromptService",
   ]),
 
@@ -460,9 +461,34 @@ Prompter.prototype = {
    *        value. Otherwise, the parameter's value is unmodified.
    * @returns {boolean} true for OK, false for Cancel.
    */
-  promptUsernameAndPassword(domWin, title, text, user, pass) {
+  promptUsernameAndPassword153(domWin, title, text, user, pass) {
     let p = this.pickPrompter({ domWin });
     return p.nsIPrompt_promptUsernameAndPassword(null, title, text, user, pass);
+  },
+
+  /**
+   * Firefox 52's nsIPromptService.promptUsernameAndPassword, with a
+   * checkbox.
+   */
+  promptUsernameAndPassword(
+    domWin,
+    title,
+    text,
+    user,
+    pass,
+    checkLabel,
+    checkValue
+  ) {
+    let p = this.pickPrompter({ domWin });
+    return p.nsIPrompt_promptUsernameAndPassword(
+      null,
+      title,
+      text,
+      user,
+      pass,
+      checkLabel,
+      checkValue
+    );
   },
 
   /**
@@ -521,13 +547,28 @@ Prompter.prototype = {
    *        value. Otherwise, the parameter's value is unmodified.
    * @returns {boolean} true for OK, false for Cancel.
    */
-  promptPassword(domWin, title, text, pass) {
+  promptPassword153(domWin, title, text, pass) {
     let p = this.pickPrompter({ domWin });
     return p.nsIPrompt_promptPassword(
       null, // no channel.
       title,
       text,
       pass
+    );
+  },
+
+  /**
+   * Firefox 52's nsIPromptService.promptPassword, with a checkbox.
+   */
+  promptPassword(domWin, title, text, pass, checkLabel, checkValue) {
+    let p = this.pickPrompter({ domWin });
+    return p.nsIPrompt_promptPassword(
+      null, // no channel.
+      title,
+      text,
+      pass,
+      checkLabel,
+      checkValue
     );
   },
 
@@ -581,7 +622,15 @@ Prompter.prototype = {
    *        list when this method returns true.
    * @returns {boolean} true for OK, false for Cancel.
    */
-  select(domWin, title, text, list, selected) {
+  select153(domWin, title, text, list, selected) {
+    let p = this.pickPrompter({ domWin });
+    return p.select153(title, text, list, selected);
+  },
+
+  /**
+   * Firefox 52's nsIPromptService.select, with an explicit count.
+   */
+  select(domWin, title, text, count, list, selected) {
     let p = this.pickPrompter({ domWin });
     return p.select153(title, text, list, selected);
   },
@@ -719,8 +768,8 @@ var InternalPromptUtils = {
     // Sanity check: If the flags indicate there should be no button0 then flags
     // must contain BUTTON_NONE (notably, it must include BUTTON_NONE_ENABLE_BIT).
     let allowNoButtons =
-      (flags & Ci.nsIPromptService.BUTTON_NONE) ==
-      Ci.nsIPromptService.BUTTON_NONE;
+      (flags & Ci.nsIPromptService153.BUTTON_NONE) ==
+      Ci.nsIPromptService153.BUTTON_NONE;
     const NO_BUTTON0 =
       Ci.nsIPrompt.BUTTON_POS_0 * Ci.nsIPrompt.BUTTON_TITLE_IS_STRING;
     if (!allowNoButtons && !button0 && (flags & NO_BUTTON0) == NO_BUTTON0) {

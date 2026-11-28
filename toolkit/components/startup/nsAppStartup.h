@@ -23,6 +23,7 @@
 
 class nsAppStartup final : public nsIAppStartup,
                            public nsIWindowCreator,
+                           public nsIWindowCreator52,
                            public nsIObserver,
                            public nsSupportsWeakReference,
                            public mozilla::BackgroundHangAnnotator {
@@ -30,6 +31,7 @@ class nsAppStartup final : public nsIAppStartup,
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIAPPSTARTUP
   NS_DECL_NSIWINDOWCREATOR
+  NS_DECL_NSIWINDOWCREATOR52
   NS_DECL_NSIOBSERVER
 
   nsAppStartup();

@@ -783,7 +783,7 @@ async function runTests(util) {
 
   promptDone = handlePrompt(state, action);
 
-  flags = Ci.nsIPromptService.BUTTON_NONE | Ci.nsIPromptService.SHOW_SPINNER;
+  flags = Ci.nsIPromptService153.BUTTON_NONE | Ci.nsIPromptService153.SHOW_SPINNER;
   promptArgs = [
     "TestTitle",
     "This is the confirmEx text.",
@@ -1128,7 +1128,7 @@ async function runTests(util) {
         Ci.nsIPromptService.BUTTON_POS_1 +
       Ci.nsIPromptService.BUTTON_TITLE_IS_STRING *
         Ci.nsIPromptService.BUTTON_POS_2) |
-    Ci.nsIPromptService.BUTTON_POS_1_IS_SECONDARY;
+    Ci.nsIPromptService153.BUTTON_POS_1_IS_SECONDARY;
 
   promptArgs = [
     "TestTitle",

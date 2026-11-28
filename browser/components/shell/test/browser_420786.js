@@ -41,7 +41,7 @@ add_task(async function () {
       }
 
       var shell = Cc["@mozilla.org/browser/shell-service;1"]
-        .getService(Ci.nsIShellService)
+        .getService(Ci.nsIShellService153)
         .QueryInterface(Ci.nsIGNOMEShellService);
 
       // For simplicity, we're going to reach in and access the image on the
@@ -63,7 +63,7 @@ add_task(async function () {
         );
 
         checkWallpaper = function (position, expectedGSettingsPosition) {
-          shell.setDesktopBackground(image, position, "");
+          shell.setDesktopBackground153(image, position, "");
           ok(wpFile.exists(), "Wallpaper was written to disk");
           is(
             shell.getGSettingsString(GS_BG_SCHEMA, GS_IMAGE_KEY),
@@ -83,12 +83,12 @@ add_task(async function () {
         };
       } catch (e) {}
 
-      checkWallpaper(Ci.nsIShellService.BACKGROUND_TILE, "wallpaper");
-      checkWallpaper(Ci.nsIShellService.BACKGROUND_STRETCH, "stretched");
-      checkWallpaper(Ci.nsIShellService.BACKGROUND_CENTER, "centered");
-      checkWallpaper(Ci.nsIShellService.BACKGROUND_FILL, "zoom");
-      checkWallpaper(Ci.nsIShellService.BACKGROUND_FIT, "scaled");
-      checkWallpaper(Ci.nsIShellService.BACKGROUND_SPAN, "spanned");
+      checkWallpaper(Ci.nsIShellService153.BACKGROUND_TILE, "wallpaper");
+      checkWallpaper(Ci.nsIShellService153.BACKGROUND_STRETCH, "stretched");
+      checkWallpaper(Ci.nsIShellService153.BACKGROUND_CENTER, "centered");
+      checkWallpaper(Ci.nsIShellService153.BACKGROUND_FILL, "zoom");
+      checkWallpaper(Ci.nsIShellService153.BACKGROUND_FIT, "scaled");
+      checkWallpaper(Ci.nsIShellService153.BACKGROUND_SPAN, "spanned");
 
       restoreSettings();
 

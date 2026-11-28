@@ -94,7 +94,7 @@ export class HiddenFrame {
     ensureCleanupRegistered();
     let chromeFlags = Ci.nsIWebBrowserChrome.CHROME_REMOTE_WINDOW;
     if (Services.appinfo.fissionAutostart) {
-      chromeFlags |= Ci.nsIWebBrowserChrome.CHROME_FISSION_WINDOW;
+      chromeFlags |= Ci.nsIWebBrowserChrome153.CHROME_FISSION_WINDOW;
     }
     this.#browser = Services.appShell.createWindowlessBrowser(
       true,

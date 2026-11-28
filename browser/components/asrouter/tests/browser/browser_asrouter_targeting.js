@@ -1576,7 +1576,7 @@ add_task(async function check_is_major_upgrade() {
   let message = {
     id: "check_is_major_upgrade",
     targeting: `isMajorUpgrade != undefined && isMajorUpgrade == ${
-      Cc["@mozilla.org/browser/clh;1"].getService(Ci.nsIBrowserHandler)
+      Cc["@mozilla.org/browser/clh;1"].getService(Ci.nsIBrowserHandler153)
         .majorUpgrade
     }`,
   };

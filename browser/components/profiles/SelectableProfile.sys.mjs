@@ -581,7 +581,7 @@ export class SelectableProfile {
       return null;
     }
     return Cc["@mozilla.org/browser/shell-service;1"].getService(
-      Ci.nsIWindowsShellService
+      Ci.nsIWindowsShellService153
     );
   }
 

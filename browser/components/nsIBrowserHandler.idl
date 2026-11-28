@@ -11,6 +11,20 @@ interface nsIBrowserHandler : nsISupports
 {
   attribute AUTF8String startPage;
   attribute AUTF8String defaultArgs;
+
+  /**
+   * Extract the width and height specified on the command line, if present.
+   * @return A feature string with a prepended comma, e.g. ",width=500,height=400"
+   */
+  AUTF8String getFeatures(in nsICommandLine aCmdLine);
+};
+
+/** The later (Firefox 153) declaration of nsIBrowserHandler. */
+[scriptable, uuid(216d8dad-284b-43c6-be44-a0a8b6297bc0)]
+interface nsIBrowserHandler153 : nsISupports
+{
+  attribute AUTF8String startPage;
+  attribute AUTF8String defaultArgs;
   AUTF8String getFirstWindowArgs();
   attribute boolean kiosk;
   attribute boolean majorUpgrade;

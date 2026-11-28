@@ -278,7 +278,8 @@ class nsDocumentViewer final : public nsIDocumentViewer,
                                public nsIDocumentViewerPrint
 #ifdef NS_PRINTING
     ,
-                               public nsIWebBrowserPrint
+                               public nsIWebBrowserPrint,
+                               public nsIWebBrowserPrint52
 #endif
 
 {
@@ -301,6 +302,27 @@ class nsDocumentViewer final : public nsIDocumentViewer,
 #ifdef NS_PRINTING
   // nsIWebBrowserPrint
   NS_DECL_NSIWEBBROWSERPRINT
+  // nsIWebBrowserPrint52 members that differ from the 153 ones.
+  NS_IMETHOD GetGlobalPrintSettings(
+      nsIPrintSettings52** aGlobalPrintSettings) override;
+  NS_IMETHOD GetCurrentPrintSettings(
+      nsIPrintSettings52** aCurrentPrintSettings) override;
+  NS_IMETHOD GetCurrentChildDOMWindow(
+      mozIDOMWindowProxy** aCurrentChildDOMWindow) override;
+  NS_IMETHOD GetIsFramesetDocument(bool* aIsFramesetDocument) override;
+  NS_IMETHOD GetIsFramesetFrameSelected(
+      bool* aIsFramesetFrameSelected) override;
+  NS_IMETHOD GetIsIFrameSelected(bool* aIsIFrameSelected) override;
+  NS_IMETHOD GetIsRangeSelection(bool* aIsRangeSelection) override;
+  NS_IMETHOD Print(nsIPrintSettings52* aThePrintSettings,
+                   nsIWebProgressListener* aWPListener) override;
+  NS_IMETHOD PrintPreview(nsIPrintSettings52* aThePrintSettings,
+                          mozIDOMWindowProxy* aChildDOMWin,
+                          nsIWebProgressListener* aWPListener) override;
+  NS_IMETHOD PrintPreviewNavigate(int16_t aNavType, int32_t aPageNum) override;
+  NS_IMETHOD Cancel() override;
+  NS_IMETHOD EnumerateDocumentNames(uint32_t* aCount,
+                                    char16_t*** aResult) override;
 #endif
 
   // nsIDocumentViewerPrint Printing Methods
@@ -407,6 +429,8 @@ class nsDocumentViewer final : public nsIDocumentViewer,
   unsigned mCloseWindowAfterPrint : 1;
 
   RefPtr<nsPrintJob> mPrintJob;
+  // The settings last passed to 52's print or printPreview.
+  nsCOMPtr<nsIPrintSettings52> mPrintSettings52;
 #endif  // NS_PRINTING
 
   /* character set member data */
@@ -506,6 +530,7 @@ NS_INTERFACE_MAP_BEGIN(nsDocumentViewer)
   else
 #ifdef NS_PRINTING
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPrint)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserPrint52)
 #endif
 NS_INTERFACE_MAP_END
 
@@ -2735,6 +2760,139 @@ nsDocumentViewer::GetPrintPreviewNumPages(int32_t* aPrintPreviewNumPages) {
   NS_ENSURE_TRUE(mPrintJob, NS_ERROR_FAILURE);
   *aPrintPreviewNumPages = mPrintJob->GetPrintPreviewNumSheets();
   return *aPrintPreviewNumPages > 0 ? NS_OK : NS_ERROR_FAILURE;
+}
+
+//----------------------------------------------------------------------------------
+// Firefox 52's nsIWebBrowserPrint
+//----------------------------------------------------------------------------------
+
+NS_IMETHODIMP
+nsDocumentViewer::GetGlobalPrintSettings(
+    nsIPrintSettings52** aGlobalPrintSettings) {
+  NS_ENSURE_ARG_POINTER(aGlobalPrintSettings);
+  *aGlobalPrintSettings = nullptr;
+  nsresult rv;
+  nsCOMPtr<nsIPrintSettingsService> printSettingsService =
+      do_GetService("@mozilla.org/gfx/printsettings-service;1", &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return printSettingsService->GetGlobalPrintSettings(aGlobalPrintSettings);
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::GetCurrentPrintSettings(
+    nsIPrintSettings52** aCurrentPrintSettings) {
+  NS_ENSURE_ARG_POINTER(aCurrentPrintSettings);
+  *aCurrentPrintSettings = nullptr;
+  NS_ENSURE_TRUE(mPrintJob, NS_ERROR_FAILURE);
+  if (mPrintSettings52) {
+    NS_ADDREF(*aCurrentPrintSettings = mPrintSettings52);
+    return NS_OK;
+  }
+  return GetGlobalPrintSettings(aCurrentPrintSettings);
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::GetCurrentChildDOMWindow(
+    mozIDOMWindowProxy** aCurrentChildDOMWindow) {
+  NS_ENSURE_ARG_POINTER(aCurrentChildDOMWindow);
+  *aCurrentChildDOMWindow = nullptr;
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::GetIsFramesetDocument(bool* aIsFramesetDocument) {
+  NS_ENSURE_ARG_POINTER(aIsFramesetDocument);
+  *aIsFramesetDocument = false;
+  NS_ENSURE_STATE(mDocument);
+  nsGenericHTMLElement* body = mDocument->GetBody();
+  *aIsFramesetDocument = body && body->IsHTMLElement(nsGkAtoms::frameset);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::GetIsFramesetFrameSelected(bool* aIsFramesetFrameSelected) {
+  // 153 prints framesets as laid out; there is no "selected frame" mode.
+  NS_ENSURE_ARG_POINTER(aIsFramesetFrameSelected);
+  *aIsFramesetFrameSelected = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::GetIsIFrameSelected(bool* aIsIFrameSelected) {
+  // 153 has no "print the selected iframe" mode.
+  NS_ENSURE_ARG_POINTER(aIsIFrameSelected);
+  *aIsIFrameSelected = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::GetIsRangeSelection(bool* aIsRangeSelection) {
+  NS_ENSURE_ARG_POINTER(aIsRangeSelection);
+  mozilla::dom::Selection* selection = GetDocumentSelection();
+  *aIsRangeSelection = selection && !selection->IsCollapsed();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::Print(nsIPrintSettings52* aThePrintSettings,
+                        nsIWebProgressListener* aWPListener) {
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aThePrintSettings);
+  if (aThePrintSettings && !settings) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  mPrintSettings52 = aThePrintSettings;
+  return Print(settings, nullptr, aWPListener);
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::PrintPreview(nsIPrintSettings52* aThePrintSettings,
+                               mozIDOMWindowProxy* aChildDOMWin,
+                               nsIWebProgressListener* aWPListener) {
+  // 153 previews the whole document, so aChildDOMWin is not used.
+  nsCOMPtr<nsIPrintSettings> settings = do_QueryInterface(aThePrintSettings);
+  if (aThePrintSettings && !settings) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  mPrintSettings52 = aThePrintSettings;
+  return PrintPreview(settings, aWPListener,
+                      [](const mozilla::dom::PrintPreviewResultInfo&) {});
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::PrintPreviewNavigate(int16_t aNavType, int32_t aPageNum) {
+  return PrintPreviewScrollToPage(aNavType, aPageNum);
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::Cancel() {
+  NS_ENSURE_TRUE(mPrintJob, NS_ERROR_FAILURE);
+  return mPrintJob->Cancel();
+}
+
+NS_IMETHODIMP
+nsDocumentViewer::EnumerateDocumentNames(uint32_t* aCount,
+                                         char16_t*** aResult) {
+  // 153 prints one document; its title (or URL) is the only name.
+  NS_ENSURE_ARG(aCount);
+  NS_ENSURE_ARG_POINTER(aResult);
+  *aCount = 0;
+  *aResult = nullptr;
+  NS_ENSURE_TRUE(mPrintJob, NS_ERROR_FAILURE);
+  NS_ENSURE_STATE(mDocument);
+
+  nsAutoString name;
+  mDocument->GetTitle(name);
+  if (name.IsEmpty() && mDocument->GetDocumentURI()) {
+    nsAutoCString spec;
+    mDocument->GetDocumentURI()->GetSpec(spec);
+    CopyUTF8toUTF16(spec, name);
+  }
+
+  char16_t** array = static_cast<char16_t**>(moz_xmalloc(sizeof(char16_t*)));
+  array[0] = ToNewUnicode(name);
+  *aCount = 1;
+  *aResult = array;
+  return NS_OK;
 }
 
 //----------------------------------------------------------------------------------

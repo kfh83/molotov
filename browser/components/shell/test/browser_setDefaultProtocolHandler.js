@@ -17,11 +17,11 @@ Assert.equal(AppConstants.platform, "win", "Platform is Windows");
 // Protocol defaults carry OPEN_WITH_PROTOCOL_MESSAGING on top of the
 // set-handler flag, unlike the file-type flags in browser_setDefaultPDFHandler.
 const SET_PROTOCOL_WIN11 =
-  Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER |
-  Ci.nsIWindowsShellService.OPEN_WITH_PROTOCOL_MESSAGING;
+  Ci.nsIWindowsShellService153.OPEN_WITH_SET_HANDLER |
+  Ci.nsIWindowsShellService153.OPEN_WITH_PROTOCOL_MESSAGING;
 const SET_PROTOCOL_WIN10 =
-  Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER_WIN10 |
-  Ci.nsIWindowsShellService.OPEN_WITH_PROTOCOL_MESSAGING;
+  Ci.nsIWindowsShellService153.OPEN_WITH_SET_HANDLER_WIN10 |
+  Ci.nsIWindowsShellService153.OPEN_WITH_PROTOCOL_MESSAGING;
 
 const launchSetDefaultAppPickerStub = sinon.stub();
 const launchModernSettingsDialogDefaultAppsStub = sinon.stub();

@@ -7,8 +7,19 @@
 
 interface nsIFile;
 
-[scriptable, uuid(fb9b59db-5a91-4e67-92b6-35e7d6e6d3fd)]
+[scriptable, uuid(f8a26b94-49e5-4441-8fbc-315e0b4f22ef)]
 interface nsIWindowsShellService : nsIShellService
+{
+    /**
+     * Provides the shell service an opportunity to do some Win7+ shortcut
+     * maintenance needed on initial startup of the browser.
+     */
+    void shortcutMaintenance();
+};
+
+/** The later (Firefox 153) declaration of nsIWindowsShellService. */
+[scriptable, uuid(d6d3a9ea-6caf-42fc-ad69-494c5586b8bf)]
+interface nsIWindowsShellService153 : nsIShellService153
 {
   /*
    * Bit flags for launchSetDefaultAppPicker's aFlags argument. They map 1:1

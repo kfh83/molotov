@@ -19,7 +19,7 @@ export async function openWindow(uri, aOpenWindowInfo) {
   }
 
   if (info.isOpen) {
-    const bc = Services.ww.getWindowByName(info.sessionId)?.browser
+    const bc = Services.ww.getWindowByName153(info.sessionId)?.browser
       ?.browsingContext;
     if (bc) {
       return bc;

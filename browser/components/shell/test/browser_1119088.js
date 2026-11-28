@@ -112,7 +112,7 @@ add_task(async function () {
       );
       let uuidGenerator = Services.uuid;
       let shellSvc = Cc["@mozilla.org/browser/shell-service;1"].getService(
-        Ci.nsIShellService
+        Ci.nsIShellService153
       );
 
       // Ensure we are starting with the default background. Log a
@@ -149,7 +149,7 @@ add_task(async function () {
       info(`Setting/saving desktop background to ${backgroundImage.path}`);
 
       // Saves the file in ~/Pictures
-      shellSvc.setDesktopBackground(image, 0, backgroundImage.leafName);
+      shellSvc.setDesktopBackground153(image, 0, backgroundImage.leafName);
 
       await BrowserTestUtils.waitForCondition(() => backgroundImage.exists());
       info(`${backgroundImage.path} downloaded`);

@@ -128,4 +128,26 @@ class nsASAppWindowBackToFrontEnumerator : public nsASAppWindowEnumerator {
   virtual nsWindowInfo* FindNext() override;
 };
 
+class nsASDOMWindowFrontToBackEnumerator : public nsASDOMWindowEnumerator {
+ public:
+  nsASDOMWindowFrontToBackEnumerator(const char16_t* aTypeString,
+                                     nsWindowMediator& inMediator);
+
+  virtual ~nsASDOMWindowFrontToBackEnumerator();
+
+ protected:
+  virtual nsWindowInfo* FindNext() override;
+};
+
+class nsASDOMWindowBackToFrontEnumerator : public nsASDOMWindowEnumerator {
+ public:
+  nsASDOMWindowBackToFrontEnumerator(const char16_t* aTypeString,
+                                     nsWindowMediator& inMediator);
+
+  virtual ~nsASDOMWindowBackToFrontEnumerator();
+
+ protected:
+  virtual nsWindowInfo* FindNext() override;
+};
+
 #endif

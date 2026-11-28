@@ -294,7 +294,7 @@ WebProtocolHandlerRegistrar.prototype = {
   _isOsDefault(protocol) {
     let shellService = Cc[
       "@mozilla.org/browser/shell-service;1"
-    ].createInstance(Ci.nsIWindowsShellService);
+    ].createInstance(Ci.nsIWindowsShellService153);
 
     if (shellService.isDefaultHandlerFor(protocol)) {
       lazy.log.debug("_isOsDefault returns true.");

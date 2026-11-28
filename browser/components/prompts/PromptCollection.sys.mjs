@@ -45,8 +45,8 @@ export class PromptCollection {
 
     let docViewer = browsingContext?.docShell?.docViewer;
     let modalType = docViewer?.isTabModalPromptAllowed
-      ? Ci.nsIPromptService.MODAL_TYPE_CONTENT
-      : Ci.nsIPromptService.MODAL_TYPE_WINDOW;
+      ? Ci.nsIPromptService153.MODAL_TYPE_CONTENT
+      : Ci.nsIPromptService153.MODAL_TYPE_WINDOW;
     let buttonFlags =
       (Ci.nsIPromptService.BUTTON_TITLE_IS_STRING *
         Ci.nsIPromptService.BUTTON_POS_0) |

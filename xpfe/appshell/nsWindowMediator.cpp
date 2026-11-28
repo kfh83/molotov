@@ -23,6 +23,8 @@
 #include "nsIInterfaceRequestor.h"
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIAppWindow.h"
+#include "nsIXULWindow.h"
+#include "nsIClassInfoImpl.h"
 
 using namespace mozilla;
 
@@ -79,7 +81,12 @@ NS_IMETHODIMP nsWindowMediator::RegisterWindow(nsIAppWindow* inWindow) {
   nsWindowInfo* windowInfo = new nsWindowInfo(inWindow, mTimeStamp);
 
   for (const auto& listener : mListeners.ForwardRange()) {
-    listener->OnOpenWindow(inWindow);
+    if (listener.m153) {
+      listener.m153->OnOpenWindow(inWindow);
+    } else {
+      nsCOMPtr<nsIXULWindow> window = do_QueryInterface(inWindow);
+      listener.m52->OnOpenWindow(window);
+    }
   }
 
   if (mOldestWindow)
@@ -110,7 +117,12 @@ nsresult nsWindowMediator::UnregisterWindow(nsWindowInfo* inInfo) {
 
   nsIAppWindow* window = inInfo->mWindow.get();
   for (const auto& listener : mListeners.ForwardRange()) {
-    listener->OnCloseWindow(window);
+    if (listener.m153) {
+      listener.m153->OnCloseWindow(window);
+    } else {
+      nsCOMPtr<nsIXULWindow> xulWindow = do_QueryInterface(window);
+      listener.m52->OnCloseWindow(xulWindow);
+    }
   }
 
   // Remove from the lists and free up
@@ -416,14 +428,18 @@ nsWindowMediator::UpdateWindowTimeStamp(nsIAppWindow* inWindow) {
   return NS_ERROR_FAILURE;
 }
 
-NS_IMPL_ISUPPORTS(nsWindowMediator, nsIWindowMediator, nsIObserver,
-                  nsISupportsWeakReference)
+NS_IMPL_CLASSINFO(nsWindowMediator, nullptr, nsIClassInfo::SINGLETON,
+                  NS_WINDOWMEDIATOR_CID)
+NS_IMPL_ISUPPORTS_CI(nsWindowMediator, nsIWindowMediator52, nsIWindowMediator,
+                     nsIObserver, nsISupportsWeakReference)
 
 NS_IMETHODIMP
 nsWindowMediator::AddListener(nsIWindowMediatorListener* aListener) {
   NS_ENSURE_ARG_POINTER(aListener);
 
-  mListeners.AppendElement(aListener);
+  nsCOMPtr<nsIWindowMediatorListener52> listener52 =
+      do_QueryInterface(aListener);
+  mListeners.AppendElement(ListenerEntry{aListener, listener52});
 
   return NS_OK;
 }
@@ -432,9 +448,221 @@ NS_IMETHODIMP
 nsWindowMediator::RemoveListener(nsIWindowMediatorListener* aListener) {
   NS_ENSURE_ARG_POINTER(aListener);
 
-  mListeners.RemoveElement(aListener);
+  RemoveListenerEntry(aListener);
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowMediator::AddListener(nsIWindowMediatorListener52* aListener) {
+  NS_ENSURE_ARG_POINTER(aListener);
+
+  nsCOMPtr<nsIWindowMediatorListener> listener = do_QueryInterface(aListener);
+  mListeners.AppendElement(ListenerEntry{listener, aListener});
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowMediator::RemoveListener(nsIWindowMediatorListener52* aListener) {
+  NS_ENSURE_ARG_POINTER(aListener);
+
+  RemoveListenerEntry(aListener);
+
+  return NS_OK;
+}
+
+void nsWindowMediator::RemoveListenerEntry(nsISupports* aListener) {
+  for (size_t i = 0; i < mListeners.Length(); ++i) {
+    const ListenerEntry& entry = mListeners.ElementAt(i);
+    nsISupports* added =
+        entry.m153 ? static_cast<nsISupports*>(entry.m153.get())
+                   : static_cast<nsISupports*>(entry.m52.get());
+    if (SameCOMIdentity(added, aListener)) {
+      mListeners.RemoveElementAt(i);
+      return;
+    }
+  }
+}
+
+NS_IMETHODIMP
+nsWindowMediator::GetXULWindowEnumerator(const char16_t* aWindowType,
+                                         nsISimpleEnumerator** aResult) {
+  return GetAppWindowEnumerator(aWindowType, aResult);
+}
+
+NS_IMETHODIMP
+nsWindowMediator::GetZOrderDOMWindowEnumerator(const char16_t* aWindowType,
+                                               bool aFrontToBack,
+                                               nsISimpleEnumerator** aResult) {
+  MOZ_RELEASE_ASSERT(NS_IsMainThread());
+  NS_ENSURE_ARG_POINTER(aResult);
+  if (!mReady) {
+    return NS_NewEmptyEnumerator(aResult);
+  }
+  RefPtr<nsAppShellWindowEnumerator> enumerator;
+  if (aFrontToBack) {
+    enumerator = new nsASDOMWindowFrontToBackEnumerator(aWindowType, *this);
+  } else {
+    enumerator = new nsASDOMWindowBackToFrontEnumerator(aWindowType, *this);
+  }
+  enumerator.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowMediator::GetZOrderXULWindowEnumerator(const char16_t* aWindowType,
+                                               bool aFrontToBack,
+                                               nsISimpleEnumerator** aResult) {
+  return GetZOrderAppWindowEnumerator(aWindowType, aFrontToBack, aResult);
+}
+
+NS_IMETHODIMP
+nsWindowMediator::RegisterWindow(nsIXULWindow* aWindow) {
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  NS_ENSURE_ARG_POINTER(window);
+  return RegisterWindow(window);
+}
+
+NS_IMETHODIMP
+nsWindowMediator::UnregisterWindow(nsIXULWindow* aWindow) {
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  NS_ENSURE_ARG_POINTER(window);
+  return UnregisterWindow(window);
+}
+
+NS_IMETHODIMP
+nsWindowMediator::UpdateWindowTimeStamp(nsIXULWindow* aWindow) {
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  NS_ENSURE_ARG_POINTER(window);
+  return UpdateWindowTimeStamp(window);
+}
+
+NS_IMETHODIMP
+nsWindowMediator::UpdateWindowTitle(nsIXULWindow* aWindow,
+                                    const char16_t* aTitle) {
+  MOZ_RELEASE_ASSERT(NS_IsMainThread());
+  NS_ENSURE_STATE(mReady);
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  if (GetInfoFor(window)) {
+    for (const auto& listener : mListeners.ForwardRange()) {
+      if (listener.m52) {
+        listener.m52->OnWindowTitleChange(aWindow, aTitle);
+      }
+    }
+  }
+  return NS_OK;
+}
+
+// 153 keeps no z levels: every window is at 52's normal level, for which
+// 52 never constrained a requested position.
+static const uint32_t kNormalZLevel52 = 5;
+
+NS_IMETHODIMP
+nsWindowMediator::CalculateZPosition(nsIXULWindow* aWindow, uint32_t aPosition,
+                                     nsIWidget* aBelow, uint32_t* aOutPosition,
+                                     nsIWidget** aOutBelow, bool* aAltered) {
+  MOZ_RELEASE_ASSERT(NS_IsMainThread());
+  NS_ENSURE_ARG_POINTER(aOutBelow);
+  NS_ENSURE_STATE(mReady);
+
+  *aOutBelow = nullptr;
+
+  if (!aWindow || !aOutPosition || !aAltered) {
+    return NS_ERROR_NULL_POINTER;
+  }
+
+  if (aPosition != nsIWindowMediator52::zLevelTop &&
+      aPosition != nsIWindowMediator52::zLevelBottom &&
+      aPosition != nsIWindowMediator52::zLevelBelow) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  *aOutPosition = aPosition;
+  *aAltered = false;
+
+  if (aPosition == nsIWindowMediator52::zLevelBelow) {
+    nsWindowInfo* info = GetInfoFor(aBelow);
+    if (info && !(info->mYounger != info && info->mLower == info)) {
+      if (nsCOMPtr<nsIBaseWindow153> base = do_QueryInterface(info->mWindow)) {
+        nsCOMPtr<nsIWidget> widget = base->GetMainWidget();
+        widget.forget(aOutBelow);
+      } else {
+        return NS_ERROR_NO_INTERFACE;
+      }
+    }
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowMediator::SetZPosition(nsIXULWindow* aWindow, uint32_t aPosition,
+                               nsIXULWindow* aBelow) {
+  MOZ_RELEASE_ASSERT(NS_IsMainThread());
+
+  if ((aPosition != nsIWindowMediator52::zLevelTop &&
+       aPosition != nsIWindowMediator52::zLevelBottom &&
+       aPosition != nsIWindowMediator52::zLevelBelow) ||
+      !aWindow) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  NS_ENSURE_STATE(mReady);
+
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  nsWindowInfo* inInfo = GetInfoFor(window);
+  if (!inInfo) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  nsWindowInfo* belowInfo = nullptr;
+  if (aPosition == nsIWindowMediator52::zLevelBelow) {
+    nsCOMPtr<nsIAppWindow> below = do_QueryInterface(aBelow);
+    belowInfo = GetInfoFor(below);
+    if (belowInfo && belowInfo->mYounger != belowInfo &&
+        belowInfo->mLower == belowInfo) {
+      belowInfo = nullptr;
+    }
+    if (!belowInfo) {
+      if (aBelow) {
+        return NS_ERROR_INVALID_ARG;
+      }
+      aPosition = nsIWindowMediator52::zLevelTop;
+    }
+  }
+  if (aPosition == nsIWindowMediator52::zLevelTop ||
+      aPosition == nsIWindowMediator52::zLevelBottom) {
+    belowInfo = mTopmostWindow ? mTopmostWindow->mHigher : nullptr;
+  }
+
+  if (inInfo != belowInfo) {
+    inInfo->Unlink(false, true);
+    inInfo->InsertAfter(nullptr, belowInfo);
+  }
+  if (aPosition == nsIWindowMediator52::zLevelTop) {
+    mTopmostWindow = inInfo;
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowMediator::GetZLevel(nsIXULWindow* aWindow, uint32_t* aZLevel) {
+  NS_ENSURE_ARG_POINTER(aZLevel);
+  *aZLevel = kNormalZLevel52;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowMediator::SetZLevel(nsIXULWindow* aWindow, uint32_t aZLevel) {
+  MOZ_RELEASE_ASSERT(NS_IsMainThread());
+  NS_ENSURE_STATE(mReady);
+  nsCOMPtr<nsIAppWindow> window = do_QueryInterface(aWindow);
+  if (!GetInfoFor(window)) {
+    return NS_ERROR_FAILURE;
+  }
+  return aZLevel == kNormalZLevel52 ? NS_OK : NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP

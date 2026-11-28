@@ -91,7 +91,7 @@ add_task(async function test_invalidEngine() {
   Assert.ok(true, "Last item should be the invalid entry");
 
   let promptPromise = PromptTestUtils.waitForPrompt(tab.linkedBrowser, {
-    modalType: Ci.nsIPromptService.MODAL_TYPE_CONTENT,
+    modalType: Ci.nsIPromptService153.MODAL_TYPE_CONTENT,
     promptType: "alert",
   });
 

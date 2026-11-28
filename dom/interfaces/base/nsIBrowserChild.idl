@@ -10,7 +10,7 @@
 #include "mozilla/dom/BindingDeclarations.h"
 %}
 
-interface nsIWebBrowserChrome;
+interface nsIWebBrowserChrome153;
 
 webidl ContentFrameMessageManager;
 

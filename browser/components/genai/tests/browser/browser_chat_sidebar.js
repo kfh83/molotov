@@ -477,7 +477,7 @@ add_task(async function test_tab_modal_prompt_in_chat_sidebar() {
   const promptPromise = Services.prompt
     .asyncConfirmEx(
       chatbotBrowser.browsingContext,
-      Ci.nsIPromptService.MODAL_TYPE_TAB,
+      Ci.nsIPromptService153.MODAL_TYPE_TAB,
       "Scan in progress",
       "Reviewing what you pasted",
       Ci.nsIPromptService.BUTTON_POS_0 *

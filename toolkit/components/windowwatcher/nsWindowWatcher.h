@@ -23,6 +23,7 @@
 #include "mozilla/dom/WindowFeatures.h"  // mozilla::dom::WindowFeatures
 
 class nsIURI;
+class nsIWindowProvider;
 class nsIDocShellTreeItem153;
 class nsIDocShellTreeOwner153;
 class nsPIDOMWindowOuter;
@@ -31,7 +32,9 @@ class nsPromptService;
 struct nsWatcherWindowEntry;
 
 class nsWindowWatcher : public nsIWindowWatcher,
+                        public nsIWindowWatcher52,
                         public nsPIWindowWatcher,
+                        public nsPIWindowWatcher52,
                         public nsIPromptFactory {
   friend class nsWatcherWindowEnumerator;
 
@@ -45,6 +48,46 @@ class nsWindowWatcher : public nsIWindowWatcher,
   NS_DECL_NSIWINDOWWATCHER
   NS_DECL_NSPIWINDOWWATCHER
   NS_DECL_NSIPROMPTFACTORY
+
+  // nsIWindowWatcher52 and nsPIWindowWatcher52 members that differ from the
+  // 153 ones.
+  NS_IMETHOD OpenWindow(mozIDOMWindowProxy* aParent, const char* aUrl,
+                        const char* aName, const char* aFeatures,
+                        nsISupports* aArguments,
+                        mozIDOMWindowProxy** aResult) override;
+  NS_IMETHOD SetWindowCreator(nsIWindowCreator52* aCreator) override;
+  NS_IMETHOD GetChromeForWindow(mozIDOMWindowProxy* aWindow,
+                                nsIWebBrowserChrome52** aResult) override;
+  NS_IMETHOD GetWindowByName(const nsAString& aTargetName,
+                             mozIDOMWindowProxy* aCurrentWindow,
+                             mozIDOMWindowProxy** aResult) override;
+  NS_IMETHOD SetActiveWindow(mozIDOMWindowProxy* aActiveWindow) override;
+  NS_IMETHOD AddWindow(mozIDOMWindowProxy* aWindow,
+                       nsIWebBrowserChrome52* aChrome) override;
+  NS_IMETHOD OpenWindow2(mozIDOMWindowProxy* aParent, const char* aUrl,
+                         const char* aName, const char* aFeatures,
+                         bool aCalledFromScript, bool aDialog, bool aNavigate,
+                         nsISupports* aArgs, bool aIsPopupSpam,
+                         bool aForceNoOpener, nsIDocShellLoadInfo* aLoadInfo,
+                         mozIDOMWindowProxy** aResult) override;
+  NS_IMETHOD OpenWindowWithoutParent(nsITabParent** aResult) override;
+  NS_IMETHOD OpenWindowWithTabParent(nsITabParent* aOpeningTab,
+                                     const nsACString& aFeatures,
+                                     bool aCalledFromJS, float aOpenerFullZoom,
+                                     nsITabParent** aResult) override;
+  NS_IMETHOD FindItemWithName(const nsAString& aName,
+                              nsIDocShellTreeItem* aRequestor,
+                              nsIDocShellTreeItem* aOriginalRequestor,
+                              nsIDocShellTreeItem** aResult) override;
+
+  // 52's nsIWindowProvider.provideWindow on a 153 provider.
+  static nsresult ProvideWindow52(nsIWindowProvider* aProvider,
+                                  mozIDOMWindowProxy* aParent,
+                                  uint32_t aChromeFlags, bool aCalledFromJS,
+                                  nsIURI* aURI, const nsAString& aName,
+                                  const nsACString& aFeatures,
+                                  bool aForceNoOpener, bool* aWindowIsNew,
+                                  mozIDOMWindowProxy** aReturn);
 
   static bool IsWindowOpenLocationModified(
       const mozilla::dom::UserActivation::Modifiers& aModifiers,

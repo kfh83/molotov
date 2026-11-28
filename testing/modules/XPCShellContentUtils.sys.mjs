@@ -128,7 +128,7 @@ export class ContentPage {
       chromeFlags |= Ci.nsIWebBrowserChrome.CHROME_REMOTE_WINDOW;
     }
     if (this.remoteSubframes) {
-      chromeFlags |= Ci.nsIWebBrowserChrome.CHROME_FISSION_WINDOW;
+      chromeFlags |= Ci.nsIWebBrowserChrome153.CHROME_FISSION_WINDOW;
     }
     if (this.privateBrowsing) {
       chromeFlags |= Ci.nsIWebBrowserChrome.CHROME_PRIVATE_WINDOW;

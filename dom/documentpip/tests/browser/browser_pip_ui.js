@@ -44,7 +44,7 @@ add_task(async function pip_alwaysontop_chromeFlag() {
     .QueryInterface(Ci.nsIInterfaceRequestor)
     .getInterface(Ci.nsIAppWindow).chromeFlags;
   ok(
-    chromeFlags & Ci.nsIWebBrowserChrome.CHROME_ALWAYS_ON_TOP,
+    chromeFlags & Ci.nsIWebBrowserChrome153.CHROME_ALWAYS_ON_TOP,
     "PiP has alwaysontop chrome flag"
   );
 });

@@ -5,3 +5,5 @@ skip-if = [
 ]
 
 ["test_startup_crash.js"]
+
+["test_windowembed_52.js"]

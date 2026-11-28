@@ -1229,8 +1229,8 @@ EnvironmentCache.prototype = {
       let shellService = Cc["@mozilla.org/browser/shell-service;1"].getService(
         Ci.nsIShellService
       );
-      // This uses the same set of flags used by the pref pane.
-      return isDefault(shellService, true);
+      // Firefox 52's isDefaultBrowser(startupCheck, forAllTypes).
+      return isDefault(shellService, false, true);
     } catch (ex) {
       this._log.error("_isDefaultBrowser - Could not obtain shell service", ex);
       return null;

@@ -117,6 +117,6 @@ function isWindowAlwaysOnTop(window) {
     window.docShell.treeOwner
       .QueryInterface(Ci.nsIInterfaceRequestor)
       .getInterface(Ci.nsIAppWindow).chromeFlags &
-    Ci.nsIWebBrowserChrome.CHROME_ALWAYS_ON_TOP
+    Ci.nsIWebBrowserChrome153.CHROME_ALWAYS_ON_TOP
   );
 }

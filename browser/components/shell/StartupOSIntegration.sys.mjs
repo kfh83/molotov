@@ -15,7 +15,7 @@ const PREF_PRIVATE_BROWSING_SHORTCUT_CREATED =
 const lazy = {};
 
 XPCOMUtils.defineLazyServiceGetters(lazy, {
-  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler],
+  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler153],
   profileService: [
     "@mozilla.org/toolkit/profile-service;1",
     Ci.nsIToolkitProfileService,
@@ -232,7 +232,7 @@ export let StartupOSIntegration = {
     }
 
     let shellService = Cc["@mozilla.org/browser/shell-service;1"].getService(
-      Ci.nsIWindowsShellService
+      Ci.nsIWindowsShellService153
     );
     let winTaskbar = Cc["@mozilla.org/windows-taskbar;1"].getService(
       Ci.nsIWinTaskbar153

@@ -33,6 +33,9 @@
 #include "nsIFile.h"
 #include "nsIFileStreams.h"
 #include "nsIImageLoadingContent.h"
+#include "nsIDOMElement.h"
+#include "nsIProcess.h"
+#include "nsIWinTaskbar.h"
 #include "nsIMIMEService.h"
 #include "nsINIParser.h"
 #include "nsIOutputStream.h"
@@ -108,7 +111,8 @@ struct SysFreeStringDeleter {
 using BStrPtr = mozilla::UniquePtr<OLECHAR, SysFreeStringDeleter>;
 
 NS_IMPL_ISUPPORTS(nsWindowsShellService, nsIToolkitShellService,
-                  nsIShellService, nsIWindowsShellService)
+                  nsIShellService, nsIWindowsShellService, nsIShellService52,
+                  nsIWindowsShellService52)
 
 /* Enable logging by setting MOZ_LOG to "nsWindowsShellService:5" for debugging
  * purposes. */
@@ -747,27 +751,27 @@ nsWindowsShellService::SetDesktopBackground(dom::Element* aElement,
     nsAutoString tile;
     nsAutoString style;
     switch (aPosition) {
-      case BACKGROUND_TILE:
+      case nsIShellService::BACKGROUND_TILE:
         style.Assign('0');
         tile.Assign('1');
         break;
-      case BACKGROUND_CENTER:
+      case nsIShellService::BACKGROUND_CENTER:
         style.Assign('0');
         tile.Assign('0');
         break;
-      case BACKGROUND_STRETCH:
+      case nsIShellService::BACKGROUND_STRETCH:
         style.Assign('2');
         tile.Assign('0');
         break;
-      case BACKGROUND_FILL:
+      case nsIShellService::BACKGROUND_FILL:
         style.AssignLiteral("10");
         tile.Assign('0');
         break;
-      case BACKGROUND_FIT:
+      case nsIShellService::BACKGROUND_FIT:
         style.Assign('6');
         tile.Assign('0');
         break;
-      case BACKGROUND_SPAN:
+      case nsIShellService::BACKGROUND_SPAN:
         style.AssignLiteral("22");
         tile.Assign('0');
         break;
@@ -2779,3 +2783,246 @@ nsWindowsShellService::ClassifyShortcut(const nsAString& aPath,
 nsWindowsShellService::nsWindowsShellService() {}
 
 nsWindowsShellService::~nsWindowsShellService() {}
+
+//*****************************************************************************
+// Firefox 52's nsIShellService and nsIWindowsShellService
+//*****************************************************************************
+
+NS_IMETHODIMP
+nsWindowsShellService::IsDefaultBrowser(bool aStartupCheck, bool aForAllTypes,
+                                        bool* aIsDefaultBrowser) {
+  // 153 dropped the startup-check bookkeeping 52 did here.
+  return IsDefaultBrowser(aForAllTypes, aIsDefaultBrowser);
+}
+
+NS_IMETHODIMP
+nsWindowsShellService::SetDefaultBrowser(bool aClaimAllTypes,
+                                         bool aForAllUsers) {
+  // 153 always claims every type it handles.
+  return SetDefaultBrowser(aForAllUsers);
+}
+
+NS_IMETHODIMP
+nsWindowsShellService::SetDesktopBackground(nsIDOMElement* aElement,
+                                            int32_t aPosition) {
+  nsCOMPtr<dom::Element> element = do_QueryInterface(aElement);
+  if (aElement && !element) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetDesktopBackground(element, aPosition, EmptyCString());
+}
+
+NS_IMETHODIMP
+nsWindowsShellService::OpenApplication(int32_t aApplication) {
+  nsAutoString application;
+  switch (aApplication) {
+    case nsIShellService52::APPLICATION_MAIL:
+      application.AssignLiteral("Mail");
+      break;
+    case nsIShellService52::APPLICATION_NEWS:
+      application.AssignLiteral("News");
+      break;
+  }
+
+  // The Default Client section of the Windows Registry looks like this:
+  //
+  // Clients\aClient
+  //  e.g. aClient = "Mail"...
+  //        \Mail\(default) = Client Subkey Name
+  //             \Client Subkey Name
+  //             \Client Subkey Name\shell\open\command
+  //             \Client Subkey Name\shell\open\command\(default) = path to exe
+  //
+
+  // Find the default application for this class.
+  HKEY theKey;
+  nsresult rv = OpenKeyForReading(HKEY_CLASSES_ROOT, application, &theKey);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  wchar_t buf[MAX_BUF];
+  DWORD type, len = sizeof buf;
+  DWORD res =
+      ::RegQueryValueExW(theKey, L"", 0, &type, (LPBYTE)&buf, &len);
+
+  if (REG_FAILED(res) || !*buf) {
+    return NS_OK;
+  }
+
+  // Close the key we opened.
+  ::RegCloseKey(theKey);
+
+  // Find the "open" command
+  application.Append('\\');
+  application.Append(buf);
+  application.AppendLiteral("\\shell\\open\\command");
+
+  rv = OpenKeyForReading(HKEY_CLASSES_ROOT, application, &theKey);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  ::ZeroMemory(buf, sizeof(buf));
+  len = sizeof buf;
+  res = ::RegQueryValueExW(theKey, L"", 0, &type, (LPBYTE)&buf, &len);
+  if (REG_FAILED(res) || !*buf) {
+    return NS_ERROR_FAILURE;
+  }
+
+  // Close the key we opened.
+  ::RegCloseKey(theKey);
+
+  // Look for any embedded environment variables and substitute their
+  // values, as |::CreateProcessW| is unable to do this.
+  nsAutoString path(buf);
+  int32_t end = path.Length();
+  int32_t cursor = 0, temp = 0;
+  ::ZeroMemory(buf, sizeof(buf));
+  do {
+    cursor = path.FindChar('%', cursor);
+    if (cursor < 0) {
+      break;
+    }
+
+    temp = path.FindChar('%', cursor + 1);
+    ++cursor;
+
+    ::ZeroMemory(&buf, sizeof(buf));
+
+    ::GetEnvironmentVariableW(
+        nsAutoString(Substring(path, cursor, temp - cursor)).get(), buf,
+        sizeof(buf));
+
+    // "+ 2" is to subtract the extra characters used to delimit the
+    // environment variable ('%').
+    path.Replace((cursor - 1), temp - cursor + 2, nsDependentString(buf));
+
+    ++cursor;
+  } while (cursor < end);
+
+  STARTUPINFOW si;
+  PROCESS_INFORMATION pi;
+
+  ::ZeroMemory(&si, sizeof(STARTUPINFOW));
+  ::ZeroMemory(&pi, sizeof(PROCESS_INFORMATION));
+
+  BOOL success = ::CreateProcessW(nullptr, (LPWSTR)path.get(), nullptr, nullptr,
+                                  FALSE, 0, nullptr, nullptr, &si, &pi);
+  if (!success) {
+    return NS_ERROR_FAILURE;
+  }
+
+  ::CloseHandle(pi.hProcess);
+  ::CloseHandle(pi.hThread);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowsShellService::OpenApplicationWithURI(nsIFile* aApplication,
+                                              const nsACString& aURI) {
+  nsresult rv;
+  nsCOMPtr<nsIProcess> process =
+      do_CreateInstance("@mozilla.org/process/util;1", &rv);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  rv = process->Init(aApplication);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  const nsCString spec(aURI);
+  const char* specStr = spec.get();
+  return process->Run(false, &specStr, 1);
+}
+
+NS_IMETHODIMP
+nsWindowsShellService::GetDefaultFeedReader(nsIFile** _retval) {
+  *_retval = nullptr;
+
+  nsresult rv;
+  nsCOMPtr<nsIWindowsRegKey> regKey =
+      do_CreateInstance("@mozilla.org/windows-registry-key;1", &rv);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  rv = regKey->Open(nsIWindowsRegKey::ROOT_KEY_CLASSES_ROOT,
+                    u"feed\\shell\\open\\command"_ns,
+                    nsIWindowsRegKey::ACCESS_READ);
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  nsAutoString path;
+  rv = regKey->ReadStringValue(u""_ns, path);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (path.IsEmpty()) {
+    return NS_ERROR_FAILURE;
+  }
+
+  if (path.First() == '"') {
+    // Everything inside the quotes
+    path = Substring(path, 1, path.FindChar('"', 1) - 1);
+  } else {
+    // Everything up to the first space
+    path = Substring(path, 0, path.FindChar(' '));
+  }
+
+  nsCOMPtr<nsIFile> defaultReader;
+  rv = NS_NewLocalFile(path, getter_AddRefs(defaultReader));
+  NS_ENSURE_SUCCESS(rv, rv);
+
+  bool exists;
+  rv = defaultReader->Exists(&exists);
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!exists) {
+    return NS_ERROR_FAILURE;
+  }
+
+  defaultReader.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsWindowsShellService::ShortcutMaintenance() {
+  // Launch helper.exe so it can update the application user model ids on
+  // shortcuts in the user's taskbar and start menu. This keeps older pinned
+  // shortcuts grouped correctly after major updates.
+  nsCOMPtr<nsIWinTaskbar> taskbarInfo =
+      do_GetService("@mozilla.org/windows-taskbar;1");
+  if (!taskbarInfo) {
+    return NS_OK;
+  }
+
+  bool isSupported = false;
+  taskbarInfo->GetAvailable(&isSupported);
+  if (!isSupported) {
+    return NS_OK;
+  }
+
+  nsAutoString appId;
+  if (NS_FAILED(taskbarInfo->GetDefaultGroupId(appId))) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  constexpr auto prefName = "browser.taskbar.lastgroupid"_ns;
+  nsAutoString version;
+  if (NS_SUCCEEDED(Preferences::GetString(prefName.get(), version)) &&
+      !version.IsEmpty() && version.Equals(appId)) {
+    // We're all good, get out of here.
+    return NS_OK;
+  }
+  // Update the version in prefs
+  if (NS_FAILED(Preferences::SetString(prefName.get(), appId))) {
+    NS_WARNING("Couldn't set last user model id!");
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  nsAutoString appHelperPath;
+  if (NS_FAILED(GetHelperPath(appHelperPath))) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  appHelperPath.AppendLiteral(" /UpdateShortcutAppUserModelIds");
+
+  return LaunchHelper(appHelperPath);
+}

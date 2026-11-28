@@ -581,8 +581,10 @@ NS_IMPL_CYCLE_COLLECTION_TRACE_END
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(BrowserChild)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(BrowserChild)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome52)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWindowProvider)
+  NS_INTERFACE_MAP_ENTRY(nsIWindowProvider52)
   NS_INTERFACE_MAP_ENTRY(nsIBrowserChild)
   // Firefox 52's nsITabChild, member-less for now like nsIDOMNode: the
   // nsIBrowserChild pointer (its later rename) serves it.
@@ -710,6 +712,67 @@ BrowserChild::GetDimensions(DimensionKind aDimensionKind, int32_t* aX,
 
 NS_IMETHODIMP
 BrowserChild::Blur() { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+BrowserChild::SetStatus(uint32_t aStatusType, const char16_t* aStatus) {
+  // 153 dropped window.status, so only link status reaches the parent.
+  if (aStatusType != nsIWebBrowserChrome52::STATUS_LINK) {
+    return NS_OK;
+  }
+  nsAutoString status;
+  if (aStatus) {
+    status.Assign(aStatus);
+  }
+  return SetLinkStatus(status);
+}
+
+NS_IMETHODIMP
+BrowserChild::GetWebBrowser(nsIWebBrowser52** aWebBrowser) {
+  NS_WARNING("BrowserChild::GetWebBrowser not supported in BrowserChild");
+
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+BrowserChild::SetWebBrowser(nsIWebBrowser52* aWebBrowser) {
+  NS_WARNING("BrowserChild::SetWebBrowser not supported in BrowserChild");
+
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+BrowserChild::DestroyBrowserWindow() {
+  NS_WARNING("BrowserChild::DestroyBrowserWindow not supported in BrowserChild");
+
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+BrowserChild::SizeBrowserTo(int32_t aWidth, int32_t aHeight) {
+  NS_WARNING("BrowserChild::SizeBrowserTo not supported in BrowserChild");
+
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+BrowserChild::ExitModalEventLoop(nsresult aStatus) {
+  NS_WARNING("BrowserChild::ExitModalEventLoop not supported in BrowserChild");
+
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+BrowserChild::ProvideWindow(mozIDOMWindowProxy* aParent, uint32_t aChromeFlags,
+                            bool aCalledFromJS, bool aPositionSpecified,
+                            bool aSizeSpecified, nsIURI* aURI,
+                            const nsAString& aName, const nsACString& aFeatures,
+                            bool aForceNoOpener, bool* aWindowIsNew,
+                            mozIDOMWindowProxy** aReturn) {
+  return nsWindowWatcher::ProvideWindow52(
+      static_cast<nsIWindowProvider*>(this), aParent, aChromeFlags,
+      aCalledFromJS, aURI, aName, aFeatures, aForceNoOpener, aWindowIsNew,
+      aReturn);
+}
 
 NS_IMETHODIMP
 BrowserChild::GetInterface(const nsIID& aIID, void** aSink) {

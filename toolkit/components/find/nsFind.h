@@ -18,11 +18,15 @@
 #define NS_FIND_CID \
   {0x471f4944, 0x1dd2, 0x11b2, {0x87, 0xac, 0x90, 0xbe, 0x0a, 0x51, 0xd6, 0x09}}
 
-class nsFind : public nsIFind {
+class nsFind : public nsIFind, public nsIFind52 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_NSIFIND
-  NS_DECL_CYCLE_COLLECTION_CLASS(nsFind)
+  // nsIFind52: the attributes serve both twins.
+  NS_IMETHOD Find(const char16_t* aPatText, nsIDOMRange* aSearchRange,
+                  nsIDOMRange* aStartPoint, nsIDOMRange* aEndPoint,
+                  nsIDOMRange** aRangeRet) override;
+  NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsFind, nsIFind)
 
   // The IDL interface allows to toggle the "find entire words" search mode
   // by calling `SetEntireWord()`.

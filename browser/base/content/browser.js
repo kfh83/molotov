@@ -317,7 +317,7 @@ XPCOMUtils.defineLazyServiceGetters(this, {
   ],
   Favicons: ["@mozilla.org/browser/favicon-service;1", Ci.nsIFaviconService],
   WindowsUIUtils: ["@mozilla.org/windows-ui-utils;1", Ci.nsIWindowsUIUtils153],
-  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler],
+  BrowserHandler: ["@mozilla.org/browser/clh;1", Ci.nsIBrowserHandler153],
 });
 
 if (AppConstants.ENABLE_WEBDRIVER) {
@@ -1912,6 +1912,7 @@ var XULBrowserWindow = {
     "nsIWebProgressListener2",
     "nsISupportsWeakReference",
     "nsIXULBrowserWindow",
+    "nsIXULBrowserWindow153",
   ]),
 
   get stopCommand() {

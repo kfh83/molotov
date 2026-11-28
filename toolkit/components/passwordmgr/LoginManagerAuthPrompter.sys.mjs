@@ -445,7 +445,7 @@ LoginManagerAuthPrompter.prototype = {
     }
 
     let autofilled = !!aPassword.value;
-    var ok = Services.prompt.promptUsernameAndPassword(
+    var ok = Services.prompt.promptUsernameAndPassword153(
       this._chromeWindow,
       aDialogTitle,
       aText,
@@ -574,7 +574,7 @@ LoginManagerAuthPrompter.prototype = {
       }
     }
 
-    var ok = Services.prompt.promptPassword(
+    var ok = Services.prompt.promptPassword153(
       this._chromeWindow,
       aDialogTitle,
       aText,

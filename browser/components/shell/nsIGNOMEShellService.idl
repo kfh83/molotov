@@ -8,7 +8,7 @@ interface nsIINIParserWriter;
 interface mozIDOMWindowProxy;
 
 [scriptable, uuid(2ce5c803-edcd-443d-98eb-ceba86d02d13)]
-interface nsIGNOMEShellService : nsIShellService
+interface nsIGNOMEShellService : nsIShellService153
 {
   /**
    * Used to determine whether or not to offer "Set as desktop background"

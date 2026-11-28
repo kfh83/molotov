@@ -29,6 +29,7 @@ const platformSpecificInterfaces = new Map([
   ["nsIWindowsRegKey", "windows"],
   ["nsIWindowsPackageManager", "windows"],
   ["nsIWindowsShellService", "windows"],
+  ["nsIWindowsShellService153", "windows"],
   ["nsIWindowsTestDebug", "windows"],
   ["nsIWindowsUIUtils", "windows"],
   ["nsIWindowsUIUtils153", "windows"],

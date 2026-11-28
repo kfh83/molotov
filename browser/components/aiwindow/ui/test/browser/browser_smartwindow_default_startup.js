@@ -123,7 +123,7 @@ add_task(
 
     Assert.equal(
       Cc["@mozilla.org/browser/clh;1"]
-        .getService(Ci.nsIBrowserHandler)
+        .getService(Ci.nsIBrowserHandler153)
         .getFirstWindowArgs(),
       AIWINDOW_URL,
       "Substitutes about:home with AIWINDOW_URL when Smart Window is default"
@@ -146,7 +146,7 @@ add_task(
 
     Assert.equal(
       Cc["@mozilla.org/browser/clh;1"]
-        .getService(Ci.nsIBrowserHandler)
+        .getService(Ci.nsIBrowserHandler153)
         .getFirstWindowArgs(),
       FIRSTRUN_URL,
       "Substitutes about:home with FIRSTRUN_URL when firstrun is incomplete"
@@ -168,7 +168,7 @@ add_task(async function test_getFirstWindowArgs_respects_custom_homepage() {
 
   Assert.equal(
     Cc["@mozilla.org/browser/clh;1"]
-      .getService(Ci.nsIBrowserHandler)
+      .getService(Ci.nsIBrowserHandler153)
       .getFirstWindowArgs(),
     "https://example.com/",
     "Does NOT substitute when user has a custom homepage"
@@ -189,7 +189,7 @@ add_task(
 
     Assert.equal(
       Cc["@mozilla.org/browser/clh;1"]
-        .getService(Ci.nsIBrowserHandler)
+        .getService(Ci.nsIBrowserHandler153)
         .getFirstWindowArgs(),
       "about:home",
       "Does NOT substitute when user has never signed in"
@@ -212,7 +212,7 @@ add_task(
 
     Assert.equal(
       Cc["@mozilla.org/browser/clh;1"]
-        .getService(Ci.nsIBrowserHandler)
+        .getService(Ci.nsIBrowserHandler153)
         .getFirstWindowArgs(),
       "about:home",
       "Does NOT substitute when Smart Window is not default"

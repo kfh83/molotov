@@ -791,13 +791,13 @@ export const ContentAnalysis = {
     // it is closed, at which point the next one will display, etc.
     let promise = Services.prompt.asyncConfirmEx(
       aBrowsingContext,
-      Ci.nsIPromptService.MODAL_TYPE_TAB,
+      Ci.nsIPromptService153.MODAL_TYPE_TAB,
       this.l10n.formatValueSync("contentanalysis-slow-agent-dialog-header"),
       aBodyMessage,
       Ci.nsIPromptService.BUTTON_POS_0 *
         Ci.nsIPromptService.BUTTON_TITLE_CANCEL +
         Ci.nsIPromptService.BUTTON_POS_1_DEFAULT +
-        Ci.nsIPromptService.SHOW_SPINNER,
+        Ci.nsIPromptService153.SHOW_SPINNER,
       null,
       null,
       null,
@@ -882,7 +882,7 @@ export const ContentAnalysis = {
           this.warnDialogRequestTokens.add(aRequestToken);
           const result = await Services.prompt.asyncConfirmEx(
             aBrowsingContext,
-            Ci.nsIPromptService.MODAL_TYPE_TAB,
+            Ci.nsIPromptService153.MODAL_TYPE_TAB,
             await this.l10n.formatValue("contentanalysis-warndialogtitle"),
             await this._warnDialogText(aResourceNameOrOperationType),
             Ci.nsIPromptService.BUTTON_POS_0 *
@@ -1001,7 +1001,7 @@ export const ContentAnalysis = {
         }
         await Services.prompt.asyncAlert(
           alertBrowsingContext,
-          Ci.nsIPromptService.MODAL_TYPE_TAB,
+          Ci.nsIPromptService153.MODAL_TYPE_TAB,
           this.l10n.formatValueSync(titleId),
           body
         );

@@ -720,6 +720,24 @@ nsAppStartup::GetShowedPreXULSkeletonUI(bool* aResult) {
 //
 
 NS_IMETHODIMP
+nsAppStartup::CreateChromeWindow(nsIWebBrowserChrome52* aParent,
+                                 uint32_t aChromeFlags,
+                                 nsIWebBrowserChrome52** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = nullptr;
+  nsCOMPtr<nsIWebBrowserChrome> parent = do_QueryInterface(aParent);
+  bool cancel = false;
+  nsCOMPtr<nsIWebBrowserChrome> newWindow;
+  nsresult rv = CreateChromeWindow(parent, NS_ChromeFlagsFrom52(aChromeFlags),
+                                   nullptr, &cancel, getter_AddRefs(newWindow));
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!newWindow) {
+    return NS_ERROR_FAILURE;
+  }
+  return CallQueryInterface(newWindow, _retval);
+}
+
+NS_IMETHODIMP
 nsAppStartup::CreateChromeWindow(nsIWebBrowserChrome* aParent,
                                  uint32_t aChromeFlags,
                                  nsIOpenWindowInfo* aOpenWindowInfo,

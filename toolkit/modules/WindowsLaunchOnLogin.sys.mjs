@@ -139,7 +139,7 @@ export var WindowsLaunchOnLogin = {
       );
     }
     let shellService = Cc["@mozilla.org/browser/shell-service;1"].getService(
-      Ci.nsIWindowsShellService
+      Ci.nsIWindowsShellService153
     );
     return shellService.enableLaunchOnLoginMSIX(LAUNCH_ON_LOGIN_TASKID);
   },
@@ -160,7 +160,7 @@ export var WindowsLaunchOnLogin = {
       );
     }
     let shellService = Cc["@mozilla.org/browser/shell-service;1"].getService(
-      Ci.nsIWindowsShellService
+      Ci.nsIWindowsShellService153
     );
     return shellService.disableLaunchOnLoginMSIX(LAUNCH_ON_LOGIN_TASKID);
   },
@@ -172,7 +172,7 @@ export var WindowsLaunchOnLogin = {
    */
   getLaunchOnLoginShortcutList() {
     let shellService = Cc["@mozilla.org/browser/shell-service;1"].getService(
-      Ci.nsIWindowsShellService
+      Ci.nsIWindowsShellService153
     );
     return shellService.getLaunchOnLoginShortcuts();
   },
@@ -240,7 +240,7 @@ export var WindowsLaunchOnLogin = {
   async getLaunchOnLoginEnablementDetails() {
     if (Services.sysinfo.getProperty("hasWinPackageId")) {
       let shellService = Cc["@mozilla.org/browser/shell-service;1"].getService(
-        Ci.nsIWindowsShellService
+        Ci.nsIWindowsShellService153
       );
       let state = await shellService.getLaunchOnLoginEnabledMSIX(
         LAUNCH_ON_LOGIN_TASKID

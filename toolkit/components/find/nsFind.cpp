@@ -17,6 +17,8 @@
 #include "nsUnicodeProperties.h"
 #include "nsCRT.h"
 #include "nsRange.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMRange.h"
 #include "nsReadableUtils.h"
 #include "nsContentUtils.h"
 #include "mozilla/TextEditor.h"
@@ -44,15 +46,51 @@ using namespace mozilla::unicode;
 // This works correctly if and only if CH_SHY <= 255
 static_assert(CH_SHY <= 255, "CH_SHY is not an ascii character");
 
+// The 153 Find accepts every 52 call (script passes the same Range objects),
+// so the class info lists nsIFind153 first and script keeps its form.
+NS_IMPL_CLASSINFO(nsFind, nullptr, 0, NS_FIND_CID)
+NS_IMPL_CI_INTERFACE_GETTER(nsFind, nsIFind, nsIFind52)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsFind)
   NS_INTERFACE_MAP_ENTRY(nsIFind)
-  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_INTERFACE_MAP_ENTRY(nsIFind52)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIFind)
+  NS_IMPL_QUERY_CLASSINFO(nsFind)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsFind)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(nsFind)
 
 NS_IMPL_CYCLE_COLLECTION(nsFind)
+
+// 52's nsIDOMRange is served by nsRange (see nsRange's QueryInterface).
+static nsRange* RangeFromDOMRange(nsIDOMRange* aRange) {
+  if (!aRange) {
+    return nullptr;
+  }
+  AbstractRange* range =
+      static_cast<AbstractRange*>(static_cast<nsISupports*>(aRange));
+  return range->IsDynamicRange() ? range->AsDynamicRange() : nullptr;
+}
+
+NS_IMETHODIMP
+nsFind::Find(const char16_t* aPatText, nsIDOMRange* aSearchRange,
+             nsIDOMRange* aStartPoint, nsIDOMRange* aEndPoint,
+             nsIDOMRange** aRangeRet) {
+  NS_ENSURE_ARG_POINTER(aRangeRet);
+  *aRangeRet = nullptr;
+  RefPtr<nsRange> found;
+  nsresult rv = Find(nsDependentString(aPatText ? aPatText : u""),
+                     RangeFromDOMRange(aSearchRange),
+                     RangeFromDOMRange(aStartPoint),
+                     RangeFromDOMRange(aEndPoint), getter_AddRefs(found));
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!found) {
+    return NS_OK;
+  }
+  return found->QueryInterface(NS_GET_IID(nsIDOMRange),
+                               reinterpret_cast<void**>(aRangeRet));
+}
 
 #ifdef DEBUG_FIND
 #  define DEBUG_FIND_PRINTF(...) printf(__VA_ARGS__)
