@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 
 /**
  * A push subscription, passed as an argument to a subscription callback.
@@ -172,7 +173,7 @@ interface nsIPushService153 : nsISupports
    * |scope|. Servers may drop subscriptions at any time, so callers should
    * recreate subscriptions if desired.
    */
-  void subscribe(in AString scope, in nsIPrincipal principal,
+  void subscribe(in AString scope, in nsIPrincipal153 principal,
                  in nsIPushSubscriptionCallback callback);
 
   /**
@@ -181,14 +182,14 @@ interface nsIPushService153 : nsISupports
    * message delivery requests, as described in draft-thomson-webpush-vapid.
    */
   [binaryname(SubscribeWithKey)]
-  void subscribeWithKey153(in AString scope, in nsIPrincipal principal,
+  void subscribeWithKey153(in AString scope, in nsIPrincipal153 principal,
                            in Array<uint8_t> key,
                            in nsIPushSubscriptionCallback callback);
 
   /**
    * Removes a push subscription for the given |scope|.
    */
-  void unsubscribe(in AString scope, in nsIPrincipal principal,
+  void unsubscribe(in AString scope, in nsIPrincipal153 principal,
                    in nsIUnsubscribeResultCallback callback);
 
   /**
@@ -196,7 +197,7 @@ interface nsIPushService153 : nsISupports
    * |(scope, principal)| pair. If the subscription does not exist, the
    * callback will receive |null| as the second argument.
    */
-  void getSubscription(in AString scope, in nsIPrincipal principal,
+  void getSubscription(in AString scope, in nsIPrincipal153 principal,
                        in nsIPushSubscriptionCallback callback);
 
   /**
@@ -212,7 +213,7 @@ interface nsIPushService153 : nsISupports
   /**
    * Drops every subscription for the given |principal|.
    */
-  void clearForPrincipal(in nsIPrincipal principal,
+  void clearForPrincipal(in nsIPrincipal153 principal,
                       in nsIPushClearResultCallback callback);
 };
 

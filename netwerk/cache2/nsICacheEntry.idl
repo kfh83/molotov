@@ -10,7 +10,7 @@ interface nsICacheEntryMetaDataVisitor;
 interface nsIInputStream;
 interface nsILoadContextInfo;
 interface nsIOutputStream;
-interface nsITransportSecurityInfo;
+interface nsITransportSecurityInfo153;
 
 %{C++
 namespace mozilla::net {
@@ -450,7 +450,7 @@ interface nsICacheEntry153 : nsISupports
   /**
    * Get/set security info on the cache entry for this descriptor.
    */
-  [binaryname(SecurityInfo)] attribute nsITransportSecurityInfo securityInfo153;
+  [binaryname(SecurityInfo)] attribute nsITransportSecurityInfo153 securityInfo153;
 
   /**
    * Get the size of the cache entry data, as stored. This may differ

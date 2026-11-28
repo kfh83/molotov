@@ -99,12 +99,12 @@ class QuotaManagerService final : public nsIQuotaManagerService,
 
   // nsIQuotaManagerService adapters for the members whose shape differs from
   // nsIQuotaManagerService153 (getUsage is shared).
-  NS_IMETHOD GetUsageForPrincipal(nsIPrincipal* aPrincipal,
+  NS_IMETHOD GetUsageForPrincipal(nsIPrincipal52* aPrincipal,
                                   nsIQuotaUsageCallback* aCallback,
                                   bool aGetGroupUsage,
                                   nsIQuotaUsageRequest** _retval) override;
   NS_IMETHOD Clear(nsIQuotaRequest** _retval) override;
-  NS_IMETHOD ClearStoragesForPrincipal(nsIPrincipal* aPrincipal,
+  NS_IMETHOD ClearStoragesForPrincipal(nsIPrincipal52* aPrincipal,
                                        const nsACString& aPersistenceType,
                                        bool aClearAll,
                                        nsIQuotaRequest** _retval) override;

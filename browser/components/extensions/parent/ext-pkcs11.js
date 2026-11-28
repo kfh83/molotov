@@ -13,13 +13,13 @@ XPCOMUtils.defineLazyServiceGetter(
   this,
   "pkcs11db",
   "@mozilla.org/security/pkcs11moduledb;1",
-  Ci.nsIPKCS11ModuleDB
+  Ci.nsIPKCS11ModuleDB153
 );
 
 var { DefaultMap } = ExtensionUtils;
 
 const findModuleByPath = async function (path) {
-  for (let module of await pkcs11db.listModules()) {
+  for (let module of await pkcs11db.listModules153()) {
     if (module && module.libName === path) {
       return module;
     }
@@ -164,7 +164,7 @@ this.pkcs11 = class extends ExtensionAPI {
           }
           let rv = [];
           for (let slot of module.slots) {
-            let token = slot.getToken();
+            let token = slot.getToken153();
             let slotobj = {
               name: slot.name,
               token: null,

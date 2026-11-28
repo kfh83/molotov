@@ -7,7 +7,7 @@
 
 interface nsIUDPSocketInternal;
 interface nsIInputStream;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIEventTarget;
 
 /*

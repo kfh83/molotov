@@ -34,31 +34,31 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_CA_CERT_INVALID,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 
   // Test of active distrust. No usage should pass.
@@ -67,31 +67,31 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_CA_CERT_INVALID,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 
   // Trust set to T  -  trusted CA to issue client certs, where client cert is
@@ -101,7 +101,7 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 
   // XXX(Bug 982340)
@@ -109,27 +109,27 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
 
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_CA_CERT_INVALID,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA
   );
 
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 
   // Now tests on the SSL trust bit
@@ -138,7 +138,7 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 
   // XXX(Bug 982340)
@@ -146,25 +146,25 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_CA_CERT_INVALID,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 
   // Inherited trust SSL
@@ -173,32 +173,32 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   // XXX(Bug 982340)
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_CA_CERT_INVALID,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 
   // Now tests on the EMAIL trust bit
@@ -207,31 +207,31 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_CA_CERT_INVALID,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 
   // inherited EMAIL Trust
@@ -240,31 +240,31 @@ async function test_ca_distrust(ee_cert, cert_to_modify_trust, isRootCA) {
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     SEC_ERROR_CA_CERT_INVALID,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     isRootCA ? SEC_ERROR_UNKNOWN_ISSUER : PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 }
 
@@ -300,24 +300,24 @@ add_task(async function () {
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certdb,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 });

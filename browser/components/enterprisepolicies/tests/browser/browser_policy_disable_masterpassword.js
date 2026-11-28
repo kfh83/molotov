@@ -24,7 +24,7 @@ async function checkDeviceManager({ buttonIsDisabled }) {
     tree.view.selection.select(i);
 
     try {
-      let selected_token = deviceManagerWindow.selected_slot.getToken();
+      let selected_token = deviceManagerWindow.selected_slot.getToken153();
       if (selected_token.isInternalKeyToken) {
         break;
       }

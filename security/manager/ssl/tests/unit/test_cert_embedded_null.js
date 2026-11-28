@@ -29,7 +29,7 @@ async function do_testcase(certname, checkCommonName) {
     certdb,
     cert,
     SSL_ERROR_BAD_CERT_DOMAIN,
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     undefined,
     "www.bank1.com"
   );
@@ -37,7 +37,7 @@ async function do_testcase(certname, checkCommonName) {
     certdb,
     cert,
     SSL_ERROR_BAD_CERT_DOMAIN,
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     undefined,
     "www.bad-guy.com"
   );

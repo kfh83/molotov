@@ -11,7 +11,7 @@ const GOOD_MAX_AGE = `max-age=${GOOD_MAX_AGE_SECONDS};`;
 
 do_get_profile(); // must be done before instantiating nsIX509CertDB
 
-let sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
+let sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService153);
 let host = "a.pinning.example.com";
 let uri = Services.io.newURI("https://" + host);
 
@@ -21,13 +21,13 @@ function doTest(originAttributes1, originAttributes2, shouldShare) {
   sss.clearAll();
   let header = GOOD_MAX_AGE;
   // Set HSTS for originAttributes1.
-  sss.processHeader(uri, header, originAttributes1);
+  sss.processHeader153(uri, header, originAttributes1);
   ok(
-    sss.isSecureURI(uri, originAttributes1),
+    sss.isSecureURI153(uri, originAttributes1),
     "URI should be secure given original origin attributes"
   );
   equal(
-    sss.isSecureURI(uri, originAttributes2),
+    sss.isSecureURI153(uri, originAttributes2),
     shouldShare,
     "URI should be secure given different origin attributes if and " +
       "only if shouldShare is true"
@@ -37,7 +37,7 @@ function doTest(originAttributes1, originAttributes2, shouldShare) {
     // Remove originAttributes2 from the storage.
     sss.resetState(uri, originAttributes2);
     ok(
-      sss.isSecureURI(uri, originAttributes1),
+      sss.isSecureURI153(uri, originAttributes1),
       "URI should still be secure given original origin attributes"
     );
   }
@@ -45,7 +45,7 @@ function doTest(originAttributes1, originAttributes2, shouldShare) {
   // Remove originAttributes1 from the storage.
   sss.resetState(uri, originAttributes1);
   ok(
-    !sss.isSecureURI(uri, originAttributes1),
+    !sss.isSecureURI153(uri, originAttributes1),
     "URI should not be secure after removeState"
   );
 
@@ -56,8 +56,8 @@ function testInvalidOriginAttributes(originAttributes) {
   let header = GOOD_MAX_AGE;
 
   let callbacks = [
-    () => sss.processHeader(uri, header, originAttributes),
-    () => sss.isSecureURI(uri, originAttributes),
+    () => sss.processHeader153(uri, header, originAttributes),
+    () => sss.isSecureURI153(uri, originAttributes),
     () => sss.resetState(uri, originAttributes),
   ];
 

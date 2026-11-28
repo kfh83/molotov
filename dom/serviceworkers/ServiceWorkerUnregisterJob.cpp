@@ -97,7 +97,7 @@ ServiceWorkerUnregisterJob::ClearNotifications() {
 already_AddRefed<GenericPromise>
 ServiceWorkerUnregisterJob::ClearPushSubscriptions() {
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIPushService> pushService =
+  nsCOMPtr<nsIPushService153> pushService =
       do_GetService("@mozilla.org/push/Service;1", &rv);
   if (NS_FAILED(rv)) {
     return GenericPromise::CreateAndReject(rv, __func__).forget();

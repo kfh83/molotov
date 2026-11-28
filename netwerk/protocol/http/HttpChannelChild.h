@@ -79,7 +79,7 @@ class HttpChannelChild final : public PHttpChannelChild,
     return NS_ERROR_NOT_IMPLEMENTED;
   }
   NS_IMETHOD RemoveCorsPreflightCacheEntry(
-      nsIURI* aURI, nsIPrincipal* aRequestingPrincipal) override;
+      nsIURI* aURI, nsIPrincipal52* aRequestingPrincipal) override;
 
   HttpChannelChild();
 

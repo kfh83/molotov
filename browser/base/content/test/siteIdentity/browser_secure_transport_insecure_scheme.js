@@ -139,13 +139,11 @@ add_task(async function () {
   let cert = getTestServerCertificate();
   // Start the proxy and configure Firefox to trust its certificate.
   let server = startServer(cert);
-  certOverrideService.rememberValidityOverride(
-    "localhost",
-    server.port,
-    {},
-    cert,
-    true
-  );
+  certOverrideService.rememberValidityOverride153("localhost",
+  server.port,
+  {},
+  cert,
+  true);
   // Configure Firefox to use the proxy.
   let systemProxySettings = {
     QueryInterface: ChromeUtils.generateQI([
@@ -172,7 +170,7 @@ add_task(async function () {
   );
   // Register cleanup to undo the configuration changes we've made.
   registerCleanupFunction(() => {
-    certOverrideService.clearValidityOverride("localhost", server.port, {});
+    certOverrideService.clearValidityOverride153("localhost", server.port, {});
     Services.prefs.setIntPref("network.proxy.type", oldProxyType);
     MockRegistrar.unregister(mockProxy);
     server.close();

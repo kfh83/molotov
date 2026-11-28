@@ -12,7 +12,7 @@ add_task(async function test_pkcs11_remote_process() {
   ok(libraryFile.exists(), "The pkcs11testmodule file should exist");
 
   let moduleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
 
   await moduleDB.addModule("PKCS11 Test Module", libraryFile.path, 0, 0);
@@ -59,7 +59,7 @@ add_task(async function test_pkcs11_remote_process() {
   );
 
   throws(
-    () => testSlot.getToken(),
+    () => testSlot.getToken153(),
     /NS_ERROR_NOT_AVAILABLE/,
     "getting the token of a remote slot is not yet implemented"
   );
@@ -84,7 +84,7 @@ add_task(async function test_pkcs11_remote_process() {
     "Software Security Device"
   );
   notEqual(internalKeySlot, null, "internal key slot should be present");
-  let internalKeyToken = internalKeySlot.getToken();
+  let internalKeyToken = internalKeySlot.getToken153();
   notEqual(internalKeyToken, null, "should be able to get internal key token");
   ok(
     internalKeyToken.isInternalKeyToken,

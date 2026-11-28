@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsISDBCloseCallback;
 interface nsISDBRequest;
 
@@ -12,7 +12,7 @@ interface nsISDBRequest;
 interface nsISDBConnection : nsISupports
 {
   [must_use] void
-  init(in nsIPrincipal aPrincipal, [optional] in ACString aPersistenceType);
+  init(in nsIPrincipal153 aPrincipal, [optional] in ACString aPersistenceType);
 
   [must_use] nsISDBRequest
   open(in AString aName);

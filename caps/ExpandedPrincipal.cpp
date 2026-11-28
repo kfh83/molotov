@@ -17,10 +17,23 @@
 using namespace mozilla;
 
 NS_IMPL_CLASSINFO(ExpandedPrincipal, nullptr, 0, NS_EXPANDEDPRINCIPAL_CID)
-NS_IMPL_QUERY_INTERFACE_CI(ExpandedPrincipal, nsIPrincipal,
-                           nsIExpandedPrincipal)
-NS_IMPL_CI_INTERFACE_GETTER(ExpandedPrincipal, nsIPrincipal,
+NS_INTERFACE_MAP_BEGIN(ExpandedPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsIPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsIExpandedPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsIExpandedPrincipal52)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPrincipal)
+  NS_IMPL_QUERY_CLASSINFO(ExpandedPrincipal)
+  NS_INTERFACE_MAP_ENTRY_PRINCIPAL52(true)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(ExpandedPrincipal, nsIPrincipal52, nsIPrincipal,
+                            nsISerializable, nsIExpandedPrincipal52,
                             nsIExpandedPrincipal)
+
+NS_IMETHODIMP
+ExpandedPrincipal::GetWhiteList(nsTArray<nsCOMPtr<nsIPrincipal>>** aWhiteList) {
+  *aWhiteList = const_cast<nsTArray<nsCOMPtr<nsIPrincipal>>*>(&mPrincipals);
+  return NS_OK;
+}
 
 ExpandedPrincipal::ExpandedPrincipal(
     nsTArray<nsCOMPtr<nsIPrincipal>>&& aPrincipals,

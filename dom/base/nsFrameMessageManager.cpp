@@ -369,7 +369,7 @@ NS_IMETHODIMP
 nsFrameMessageManager::SendAsyncMessage(const nsAString& aMessageName,
                                         JS::Handle<JS::Value> aObj,
                                         JS::Handle<JS::Value> aObjects,
-                                        nsIPrincipal* aPrincipal,
+                                        nsIPrincipal52* aPrincipal,
                                         JS::Handle<JS::Value> aTransfers,
                                         JSContext* aCx, uint8_t aArgc) {
   // 153 has no CPOWs and no per-message principal: |objects| and |principal|

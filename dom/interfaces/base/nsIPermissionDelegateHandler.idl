@@ -8,7 +8,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 [scriptable, builtinclass, uuid(07611dc6-bf4d-4d8a-a64b-f3a5904dddc7)]
 interface nsIPermissionDelegateHandler : nsISupports

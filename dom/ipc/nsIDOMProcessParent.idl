@@ -15,7 +15,7 @@ class JSActorManager;
 [ptr] native ContentParentPtr(mozilla::dom::ContentParent);
 [ptr] native JSActorManagerPtr(mozilla::dom::JSActorManager);
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 webidl JSProcessActorParent;
 
@@ -55,7 +55,7 @@ interface nsIDOMProcessParent: nsISupports {
    * Called when we are about to load an origin within a content process.
    * e.g. due to loading a document or remote worker.
    */
-  void aboutToLoadOrigin(in nsIPrincipal principal);
+  void aboutToLoadOrigin(in nsIPrincipal153 principal);
 
   /**
    * Remote type of the process.
@@ -65,7 +65,7 @@ interface nsIDOMProcessParent: nsISupports {
   /*
    * Validates the given principal based on its remote type.
    */
-  [binaryname(ValidatePrincipalXPCOM)] boolean validatePrincipal(in nsIPrincipal principal);
+  [binaryname(ValidatePrincipalXPCOM)] boolean validatePrincipal(in nsIPrincipal153 principal);
 };
 
 /**

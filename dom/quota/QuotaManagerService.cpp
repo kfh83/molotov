@@ -1205,24 +1205,25 @@ QuotaManagerService::GetUsageForPrincipal(nsIPrincipal* aPrincipal,
 }
 
 NS_IMETHODIMP
-QuotaManagerService::GetUsageForPrincipal(nsIPrincipal* aPrincipal,
+QuotaManagerService::GetUsageForPrincipal(nsIPrincipal52* aPrincipal,
                                           nsIQuotaUsageCallback* aCallback,
                                           bool aGetGroupUsage,
                                           nsIQuotaUsageRequest** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
-  MOZ_ASSERT(aPrincipal);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  MOZ_ASSERT(principal);
   MOZ_ASSERT(aCallback);
 
   if (!aGetGroupUsage) {
-    return InitiateOriginUsageRequest(aPrincipal, aCallback,
+    return InitiateOriginUsageRequest(principal, aCallback,
                                       /* aLegacyResult */ true, _retval);
   }
 
   // The group usage and limit are what estimate() computes.
-  RefPtr<UsageRequest> usageRequest = new UsageRequest(aPrincipal, aCallback);
+  RefPtr<UsageRequest> usageRequest = new UsageRequest(principal, aCallback);
 
   nsCOMPtr<nsIQuotaRequest153> request;
-  QM_TRY(MOZ_TO_RESULT(Estimate(aPrincipal, getter_AddRefs(request))));
+  QM_TRY(MOZ_TO_RESULT(Estimate(principal, getter_AddRefs(request))));
 
   auto callback = MakeRefPtr<GroupUsageCallback>(usageRequest);
   QM_TRY(MOZ_TO_RESULT(request->SetCallback(callback)));
@@ -1421,24 +1422,25 @@ QuotaManagerService::ClearStoragesForPrincipal(
 
 NS_IMETHODIMP
 QuotaManagerService::ClearStoragesForPrincipal(
-    nsIPrincipal* aPrincipal, const nsACString& aPersistenceType,
+    nsIPrincipal52* aPrincipal, const nsACString& aPersistenceType,
     bool aClearAll, nsIQuotaRequest** _retval) {
   MOZ_ASSERT(NS_IsMainThread());
-  MOZ_ASSERT(aPrincipal);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  MOZ_ASSERT(principal);
 
   nsCOMPtr<nsIQuotaRequest153> request;
 
   if (aClearAll) {
     // The originAttributes should be default originAttributes when the
     // aClearAll flag is set.
-    QM_TRY(OkIf(aPrincipal->OriginAttributesRef() == OriginAttributes()),
+    QM_TRY(OkIf(principal->OriginAttributesRef() == OriginAttributes()),
            NS_ERROR_INVALID_ARG);
 
     QM_TRY(MOZ_TO_RESULT(ClearStoragesForOriginPrefix(
-        aPrincipal, aPersistenceType, getter_AddRefs(request))));
+        principal, aPersistenceType, getter_AddRefs(request))));
   } else {
     QM_TRY(MOZ_TO_RESULT(ClearStoragesForPrincipal(
-        aPrincipal, aPersistenceType, getter_AddRefs(request))));
+        principal, aPersistenceType, getter_AddRefs(request))));
   }
 
   return CallQueryInterface(request.get(), _retval);

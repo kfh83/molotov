@@ -39,7 +39,7 @@ native RequestMode(mozilla::dom::RequestMode);
 interface nsIAsyncInputStream;
 interface nsIAsyncOutputStream;
 interface nsIEarlyHintObserver;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIProxyInfo;
 interface nsISecurityConsoleMessage;
 interface nsISocketTransport;

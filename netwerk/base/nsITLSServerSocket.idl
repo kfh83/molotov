@@ -5,6 +5,7 @@
 #include "nsIServerSocket.idl"
 
 interface nsIX509Cert;
+interface nsIX509Cert153;
 interface nsITLSServerSecurityObserver;
 interface nsISocketTransport;
 
@@ -96,7 +97,7 @@ interface nsITLSServerSocket153 : nsIServerSocket153
    * The server's certificate that is presented to the client during the TLS
    * handshake.  This is required to be set before calling |asyncListen|.
    */
-  attribute nsIX509Cert serverCert;
+  attribute nsIX509Cert153 serverCert;
 
   /**
    * setSessionTickets
@@ -164,7 +165,7 @@ interface nsITLSClientStatus : nsISupports
    * The client's certificate, if one was requested via |requestCertificate|
    * above and supplied by the client.
    */
-  readonly attribute nsIX509Cert peerCert;
+  readonly attribute nsIX509Cert153 peerCert;
 
   /**
    * Values for tlsVersionUsed, as defined by TLS

@@ -75,7 +75,7 @@ interface nsIConsoleAPIStorage153 : nsISupports
    *        The principal of the listener - used to determine if we need to
    *        clone the message before forwarding it.
    */
-  void addLogEventListener(in jsval aListener, in nsIPrincipal aPrincipal);
+  void addLogEventListener(in jsval aListener, in nsIPrincipal153 aPrincipal);
 
   /**
    * Removes a listener added with `addLogEventListener`.

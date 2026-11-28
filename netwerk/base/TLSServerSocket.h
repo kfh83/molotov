@@ -26,6 +26,8 @@ class TLSServerSocket final : public nsServerSocket,
   NS_IMETHOD SetSessionCache(bool aSessionCache) override;
   NS_IMETHOD SetCipherSuites(uint16_t* aCipherSuites,
                              uint32_t aLength) override;
+  NS_IMETHOD GetServerCert(nsIX509Cert52** aServerCert) override;
+  NS_IMETHOD SetServerCert(nsIX509Cert52* aServerCert) override;
 
   // Override methods from nsServerSocket
   virtual void CreateClientTransport(PRFileDesc* clientFD,

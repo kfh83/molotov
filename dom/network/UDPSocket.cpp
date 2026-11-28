@@ -381,6 +381,10 @@ nsresult UDPSocket::InitLocal(const nsAString& aLocalAddress,
   if (NS_FAILED(rv)) {
     return rv;
   }
+  nsCOMPtr<nsIUDPSocket153> sock153 = do_QueryInterface(sock);
+  if (!sock153) {
+    return NS_ERROR_FAILURE;
+  }
 
   nsCOMPtr<nsIGlobalObject> global = GetRelevantGlobal();
   if (!global) {
@@ -393,8 +397,8 @@ nsresult UDPSocket::InitLocal(const nsAString& aLocalAddress,
   }
 
   if (aLocalAddress.IsEmpty()) {
-    rv = sock->Init(aLocalPort, /* loopback = */ false, principal,
-                    mAddressReuse, /* optionalArgc = */ 1);
+    rv = sock153->Init(aLocalPort, /* loopback = */ false, principal,
+                       mAddressReuse, /* optionalArgc = */ 1);
   } else {
     PRNetAddr prAddr;
     PR_InitializeNetAddr(PR_IpAddrAny, aLocalPort, &prAddr);
@@ -403,8 +407,8 @@ nsresult UDPSocket::InitLocal(const nsAString& aLocalAddress,
                    NS_ConvertUTF16toUTF8(aLocalAddress).get(), aLocalPort));
 
     mozilla::net::NetAddr addr(&prAddr);
-    rv = sock->InitWithAddress(&addr, principal, mAddressReuse,
-                               /* optionalArgc = */ 1);
+    rv = sock153->InitWithAddress(&addr, principal, mAddressReuse,
+                                  /* optionalArgc = */ 1);
   }
   if (NS_FAILED(rv)) {
     return rv;

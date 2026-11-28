@@ -7,22 +7,47 @@
 #include "nsITreeView.idl"
 
 interface nsIX509Cert;
+interface nsIX509Cert153;
+interface nsIX509CertList;
 
 [scriptable, uuid(d0180863-606e-49e6-8324-cf45ed4dd891)]
 interface nsICertTreeItem : nsISupports {
-  [must_use]
   readonly attribute nsIX509Cert cert;
+  readonly attribute AString hostPort;
 };
 
 [scriptable, uuid(55d5ad6b-5572-47fe-941c-f01fe723659e)]
 interface nsICertTree : nsITreeView {
+  void loadCerts(in unsigned long type);
+  void loadCertsFromCache(in nsIX509CertList cache, in unsigned long type);
+
+  nsIX509Cert getCert(in unsigned long index);
+  nsICertTreeItem getTreeItem(in unsigned long index);
+
+  void deleteEntryObject(in unsigned long index);
+};
+
+/**
+ * nsICertTreeItem as later versions declare it, without hostPort.
+ */
+[scriptable, uuid(3e72826f-82ab-49b3-a6bf-4324257fdff1)]
+interface nsICertTreeItem153 : nsISupports {
   [must_use]
-  void loadCertsFromCache(in Array<nsIX509Cert> cache, in unsigned long type);
+  readonly attribute nsIX509Cert153 cert;
+};
+
+/**
+ * nsICertTree as later versions declare it, loading certificates from an array.
+ */
+[scriptable, uuid(82e3a53a-d456-4573-a268-0e8c0b7dea12)]
+interface nsICertTree153 : nsITreeView153 {
+  [must_use, binaryname(LoadCertsFromCache)]
+  void loadCertsFromCache153(in Array<nsIX509Cert153> cache, in unsigned long type);
 
   [must_use]
-  nsIX509Cert getCert(in unsigned long index);
+  nsIX509Cert153 getCert(in unsigned long index);
   [must_use]
-  nsICertTreeItem getTreeItem(in unsigned long index);
+  nsICertTreeItem153 getTreeItem(in unsigned long index);
 
   [must_use]
   void deleteEntryObject(in unsigned long index);

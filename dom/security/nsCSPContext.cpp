@@ -359,16 +359,17 @@ nsCSPContext::LogViolationDetails(uint16_t aViolationType,
 
 NS_IMETHODIMP
 nsCSPContext::SetRequestContext(nsIDOMDocument* aDocument,
-                                nsIPrincipal* aPrincipal) {
-  NS_ENSURE_ARG(aDocument || aPrincipal);
+                                nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(aDocument || principal);
   if (aDocument) {
     nsCOMPtr<Document> doc = do_QueryInterface(aDocument);
     NS_ENSURE_ARG(doc);
     return SetRequestContextWithDocument(doc);
   }
   nsCOMPtr<nsIURI> selfURI;
-  BasePrincipal::Cast(aPrincipal)->GetURI(getter_AddRefs(selfURI));
-  return SetRequestContextWithPrincipal(aPrincipal, selfURI, ""_ns, 0);
+  BasePrincipal::Cast(principal)->GetURI(getter_AddRefs(selfURI));
+  return SetRequestContextWithPrincipal(principal, selfURI, ""_ns, 0);
 }
 
 NS_IMETHODIMP

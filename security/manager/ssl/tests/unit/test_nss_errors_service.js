@@ -9,7 +9,7 @@ Cc["@mozilla.org/psm;1"].getService(Ci.nsISupports);
 
 function run_test() {
   let nssErrorsService = Cc["@mozilla.org/nss_errors_service;1"].getService(
-    Ci.nsINSSErrorsService
+    Ci.nsINSSErrorsService153
   );
 
   let xpcom = nssErrorsService.getXPCOMFromNSSError(SEC_ERROR_UNTRUSTED_CERT);

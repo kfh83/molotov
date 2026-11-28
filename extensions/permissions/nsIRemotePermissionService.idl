@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 /**
  * Service to import default permissions from Remote Settings. Will be

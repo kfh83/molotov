@@ -1778,12 +1778,13 @@ nsContentSecurityManager::PerformSecurityCheck(
 
 NS_IMETHODIMP
 nsContentSecurityManager::IsOriginPotentiallyTrustworthy(
-    nsIPrincipal* aPrincipal, bool* aIsTrustWorthy) {
+    nsIPrincipal52* aPrincipal, bool* aIsTrustWorthy) {
   MOZ_ASSERT(NS_IsMainThread());
-  NS_ENSURE_ARG_POINTER(aPrincipal);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG_POINTER(principal);
   NS_ENSURE_ARG_POINTER(aIsTrustWorthy);
 
-  *aIsTrustWorthy = aPrincipal->GetIsOriginPotentiallyTrustworthy();
+  *aIsTrustWorthy = principal->GetIsOriginPotentiallyTrustworthy();
   return NS_OK;
 }
 

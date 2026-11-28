@@ -57,7 +57,7 @@ function add_resume_non_ev_with_override_test() {
       );
       equal(
         transportSecurityInfo.overridableErrorCategory,
-        Ci.nsITransportSecurityInfo.ERROR_TIME,
+        Ci.nsITransportSecurityInfo153.ERROR_TIME,
         "expired.example.com should have time overridable error category"
       );
       ok(
@@ -68,11 +68,9 @@ function add_resume_non_ev_with_override_test() {
       let certOverrideService = Cc[
         "@mozilla.org/security/certoverride;1"
       ].getService(Ci.nsICertOverrideService);
-      certOverrideService.clearValidityOverride(
-        "expired.example.com",
-        8443,
-        {}
-      );
+      certOverrideService.clearValidityOverride153("expired.example.com",
+      8443,
+      {});
     }
   );
 }
@@ -111,7 +109,7 @@ function add_one_ev_test(resumed) {
       );
       equal(
         transportSecurityInfo.overridableErrorCategory,
-        Ci.nsITransportSecurityInfo.ERROR_UNSET,
+        Ci.nsITransportSecurityInfo153.ERROR_UNSET,
         "ev-test.example.com should not have an overridable error category"
       );
       ok(

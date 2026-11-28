@@ -12,6 +12,7 @@ interface nsIDOMDocument;
 interface nsIEventTarget;
 interface nsILoadInfo;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsICSPEventListener;
 
 webidl Element;
@@ -566,7 +567,7 @@ interface nsIContentSecurityPolicy153 : nsISerializable
    *  * aPrincipal, aSelfURI, aReferrer, aInnerWindowId explicitly.
    */
   [must_use] void setRequestContextWithDocument(in Document aDocument);
-  [must_use] void setRequestContextWithPrincipal(in nsIPrincipal aRequestPrincipal,
+  [must_use] void setRequestContextWithPrincipal(in nsIPrincipal153 aRequestPrincipal,
                                                  in nsIURI aSelfURI,
                                                  in ACString aReferrer,
                                                  in unsigned long long aInnerWindowId);
@@ -574,7 +575,7 @@ interface nsIContentSecurityPolicy153 : nsISerializable
   /**
    * Get the various arguments needed to create a new request context for a CSP.
    */
-  [noscript, notxpcom, nostdcall] readonly attribute nsIPrincipal requestPrincipal;
+  [noscript, notxpcom, nostdcall] readonly attribute nsIPrincipal153 requestPrincipal;
   [noscript, notxpcom, nostdcall] readonly attribute nsIURI selfURI;
   [noscript] readonly attribute ACString referrer;
   [noscript, notxpcom, nostdcall] readonly attribute unsigned long long innerWindowID;

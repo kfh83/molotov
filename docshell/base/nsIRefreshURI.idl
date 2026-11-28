@@ -7,6 +7,7 @@
 
 interface nsIChannel;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 
 [scriptable, uuid(a5e61a3c-51bd-45be-ac0c-e87b71860656)]
@@ -104,7 +105,7 @@ interface nsIRefreshURI153 : nsISupports {
       * @param aMillis The number of milliseconds to wait.
       */
     [binaryname(RefreshURI)]
-    void refreshURI153(in nsIURI aURI, in nsIPrincipal aPrincipal,
+    void refreshURI153(in nsIURI aURI, in nsIPrincipal153 aPrincipal,
                     in unsigned long aMillis);
 
     /**
@@ -118,7 +119,7 @@ interface nsIRefreshURI153 : nsISupports {
       *                be delayed if it were not being forced.
       */
     [binaryname(ForceRefreshURI)]
-    void forceRefreshURI153(in nsIURI aURI, in nsIPrincipal aPrincipal,
+    void forceRefreshURI153(in nsIURI aURI, in nsIPrincipal153 aPrincipal,
                          in unsigned long aMillis);
 
     /**

@@ -129,19 +129,19 @@ var security = {
     } catch (e) {}
 
     switch (version) {
-      case Ci.nsITransportSecurityInfo.SSL_VERSION_3:
+      case Ci.nsITransportSecurityInfo153.SSL_VERSION_3:
         retval.version = "SSL 3";
         break;
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1:
         retval.version = "TLS 1.0";
         break;
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_1:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_1:
         retval.version = "TLS 1.1";
         break;
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_2:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_2:
         retval.version = "TLS 1.2";
         break;
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_3:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_3:
         retval.version = "TLS 1.3";
         break;
     }
@@ -151,15 +151,13 @@ var security = {
     // we must not complain on policy discompliance (it might be viewed
     // as a security issue by the user).
     switch (secInfo.certificateTransparencyStatus) {
-      case Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_NOT_APPLICABLE:
-      case Ci.nsITransportSecurityInfo
-        .CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS:
+      case Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_NOT_APPLICABLE:
+      case Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS:
       case Ci.nsITransportSecurityInfo
         .CERTIFICATE_TRANSPARENCY_POLICY_NOT_DIVERSE_SCTS:
         retval.certificateTransparency = null;
         break;
-      case Ci.nsITransportSecurityInfo
-        .CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT:
+      case Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT:
         retval.certificateTransparency = "Compliant";
         break;
     }

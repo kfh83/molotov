@@ -461,7 +461,7 @@ add_task(async function test_override_ui_with_mixed_content() {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.clearValidityOverride("expired.example.com", 443, {});
+    certOverrideService.clearValidityOverride153("expired.example.com", 443, {});
   });
 
   let url =

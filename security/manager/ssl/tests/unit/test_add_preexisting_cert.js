@@ -28,18 +28,18 @@ add_task(async function () {
     certDB,
     ee,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   // Change the already existing intermediate certificate's trust using
   // addCertFromBase64().
   notEqual(int_cert, null, "Intermediate cert should be in the cert DB");
   let base64_cert = int_cert.getBase64DERString();
-  let returnedEE = certDB.addCertFromBase64(base64_cert, "p,p,p");
+  let returnedEE = certDB.addCertFromBase64153(base64_cert, "p,p,p");
   notEqual(returnedEE, null, "addCertFromBase64 should return a certificate");
   await checkCertErrorGeneric(
     certDB,
     ee,
     SEC_ERROR_UNTRUSTED_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 });

@@ -5,7 +5,7 @@
 
 #include "domstubs.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 webidl Element;
 webidl WindowGlobalParent;
 webidl BrowsingContext;
@@ -78,8 +78,8 @@ interface nsIRemoteTab : nsISupports
    * @param aPartitionedPrincipal the partitioned principal to use for the new
    *        document.
    */
-  void createAboutBlankDocumentViewer(in nsIPrincipal aPrincipal,
-                                     in nsIPrincipal aPartitionedPrincipal);
+  void createAboutBlankDocumentViewer(in nsIPrincipal153 aPrincipal,
+                                     in nsIPrincipal153 aPartitionedPrincipal);
 
   cenum NavigationType : 8 {
     NAVIGATE_BACK = 0,

@@ -15,6 +15,7 @@
 #include "mozilla/dom/PContent.h"
 #include "mozilla/dom/ToJSValue.h"
 #include "nsCOMArray.h"
+#include "nsIPublicKeyPinningService.h"
 #include "nsIScriptSecurityManager.h"
 #include "nsISocketProvider.h"
 #include "nsIURI.h"
@@ -172,7 +173,8 @@ nsSiteSecurityService::nsSiteSecurityService() : mDafsa(kDafsa) {}
 
 nsSiteSecurityService::~nsSiteSecurityService() = default;
 
-NS_IMPL_ISUPPORTS(nsSiteSecurityService, nsISiteSecurityService)
+NS_IMPL_ISUPPORTS(nsSiteSecurityService, nsISiteSecurityService,
+                  nsISiteSecurityService153)
 
 nsresult nsSiteSecurityService::Init() {
   nsCOMPtr<nsIDataStorageManager> dataStorageManager(
@@ -374,7 +376,7 @@ nsresult nsSiteSecurityService::MarkHostAsNotHSTS(
 NS_IMETHODIMP
 nsSiteSecurityService::ResetState(nsIURI* aURI,
                                   JS::Handle<JS::Value> aOriginAttributes,
-                                  nsISiteSecurityService::ResetStateBy aScope,
+                                  nsISiteSecurityService153::ResetStateBy aScope,
                                   JSContext* aCx, uint8_t aArgc) {
   if (!aURI) {
     return NS_ERROR_INVALID_ARG;
@@ -388,8 +390,8 @@ nsSiteSecurityService::ResetState(nsIURI* aURI,
       return NS_ERROR_INVALID_ARG;
     }
   }
-  nsISiteSecurityService::ResetStateBy scope =
-      nsISiteSecurityService::ResetStateBy::ExactDomain;
+  nsISiteSecurityService153::ResetStateBy scope =
+      nsISiteSecurityService153::ResetStateBy::ExactDomain;
   if (aArgc > 1) {
     // ResetStateBy scope was passed in
     scope = aScope;
@@ -406,7 +408,7 @@ nsSiteSecurityService::ResetState(nsIURI* aURI,
 // for that host).
 nsresult nsSiteSecurityService::ResetStateInternal(
     nsIURI* aURI, const OriginAttributes& aOriginAttributes,
-    nsISiteSecurityService::ResetStateBy aScope) {
+    nsISiteSecurityService153::ResetStateBy aScope) {
   if (!aURI) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -972,3 +974,134 @@ nsresult nsSiteSecurityService::HostMatchesHSTSEntry(
 
 NS_IMETHODIMP
 nsSiteSecurityService::ClearAll() { return mSiteStateStorage->Clear(); }
+
+// The 52 members take nsISocketProvider flags; NO_PERMANENT_STORAGE selects
+// private browsing storage.
+static OriginAttributes OriginAttributesFromFlags(uint32_t aFlags) {
+  OriginAttributes originAttributes;
+  if (aFlags & nsISocketProvider::NO_PERMANENT_STORAGE) {
+    originAttributes.SyncAttributesWithPrivateBrowsing(true);
+  }
+  return originAttributes;
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::ProcessHeader(uint32_t aType, nsIURI* aSourceURI,
+                                     const char* aHeader,
+                                     nsISSLStatus* aSSLStatus, uint32_t aFlags,
+                                     uint64_t* aMaxAge,
+                                     bool* aIncludeSubdomains,
+                                     uint32_t* aFailureResult) {
+  if (aFailureResult) {
+    *aFailureResult = nsISiteSecurityService::ERROR_UNKNOWN;
+  }
+  NS_ENSURE_ARG(aSSLStatus);
+  return UnsafeProcessHeader(aType, aSourceURI, aHeader, aFlags, aMaxAge,
+                             aIncludeSubdomains, aFailureResult);
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::UnsafeProcessHeader(uint32_t aType, nsIURI* aSourceURI,
+                                           const char* aHeader, uint32_t aFlags,
+                                           uint64_t* aMaxAge,
+                                           bool* aIncludeSubdomains,
+                                           uint32_t* aFailureResult) {
+  if (aFailureResult) {
+    *aFailureResult = nsISiteSecurityService::ERROR_UNKNOWN;
+  }
+  if (aType != nsISiteSecurityService::HEADER_HSTS) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  NS_ENSURE_ARG(aHeader);
+  return ProcessHeader(aSourceURI, nsDependentCString(aHeader),
+                       OriginAttributesFromFlags(aFlags), aMaxAge,
+                       aIncludeSubdomains, aFailureResult);
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::RemoveState(uint32_t aType, nsIURI* aURI,
+                                   uint32_t aFlags) {
+  if (aType == nsISiteSecurityService::HEADER_HPKP) {
+    return NS_OK;
+  }
+  if (aType != nsISiteSecurityService::HEADER_HSTS) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  nsAutoCString hostname;
+  nsresult rv = GetHost(aURI, hostname);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return MarkHostAsNotHSTS(hostname, OriginAttributesFromFlags(aFlags));
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::IsSecureHost(uint32_t aType, const char* aHost,
+                                    uint32_t aFlags, bool* aCached,
+                                    bool* _retval) {
+  NS_ENSURE_ARG(aHost);
+  nsCOMPtr<nsIURI> uri;
+  nsresult rv =
+      NS_NewURI(getter_AddRefs(uri), "https://"_ns + nsDependentCString(aHost));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return IsSecureURI(aType, uri, aFlags, aCached, _retval);
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::IsSecureURI(uint32_t aType, nsIURI* aURI,
+                                   uint32_t aFlags, bool* aCached,
+                                   bool* _retval) {
+  NS_ENSURE_ARG(aURI);
+  NS_ENSURE_ARG(_retval);
+  *_retval = false;
+  if (aCached) {
+    *aCached = false;
+  }
+
+  if (aType == nsISiteSecurityService::HEADER_HPKP) {
+    nsCOMPtr<nsIPublicKeyPinningService> pkps =
+        do_GetService(NS_PKPSERVICE_CONTRACTID);
+    if (!pkps) {
+      return NS_ERROR_FAILURE;
+    }
+    return pkps->HostHasPins(aURI, _retval);
+  }
+  if (aType != nsISiteSecurityService::HEADER_HSTS) {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+
+  nsresult rv = IsSecureURI(aURI, OriginAttributesFromFlags(aFlags), _retval);
+  if (NS_SUCCEEDED(rv) && aCached) {
+    *aCached = *_retval;
+  }
+  return rv;
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::ClearPreloads() { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+nsSiteSecurityService::GetKeyPinsForHostname(const char* aHostname,
+                                             mozilla::pkix::Time& evalTime,
+                                             nsTArray<nsCString>& aPinArray,
+                                             bool* aIncludeSubdomains,
+                                             bool* _retval) {
+  NS_ENSURE_ARG(aIncludeSubdomains);
+  NS_ENSURE_ARG(_retval);
+  aPinArray.Clear();
+  *aIncludeSubdomains = false;
+  *_retval = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::SetKeyPins(const char* aHost, bool aIncludeSubdomains,
+                                  int64_t aExpires, uint32_t aPinCount,
+                                  const char** aSha256Pins, bool aIsPreload,
+                                  bool* _retval) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsSiteSecurityService::CacheNegativeHSTSResult(nsIURI* aURI,
+                                               uint64_t aMaxAge) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}

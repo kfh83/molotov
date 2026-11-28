@@ -5025,7 +5025,7 @@ HttpBaseChannel::CloneReplacementChannelConfig(bool aPreserveMethod,
     }
   }
 
-  nsCOMPtr<nsITimedChannel> oldTimedChannel(
+  nsCOMPtr<nsITimedChannel153> oldTimedChannel(
       do_QueryInterface(static_cast<nsIHttpChannel*>(this)));
   if (oldTimedChannel) {
     config.timedChannelInfo = Some(dom::TimedChannelInfo());

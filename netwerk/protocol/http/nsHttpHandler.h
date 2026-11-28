@@ -49,7 +49,7 @@ class nsICookieService153;
 class nsIIOService;
 class nsIRequestContextService153;
 class nsISiteIntegrityService;
-class nsISiteSecurityService;
+class nsISiteSecurityService153;
 class nsIStreamConverterService;
 
 namespace mozilla::net {
@@ -359,7 +359,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   [[nodiscard]] nsresult GetIOService(nsIIOService** result);
   nsICookieService153* GetCookieService();  // not addrefed
   nsISiteIntegrityService* GetSiteIntegrityService();
-  nsISiteSecurityService* GetSSService();
+  nsISiteSecurityService153* GetSSService();
 
   // Called by the channel synchronously during asyncOpen
   void OnFailedOpeningRequest(nsIHttpChannel* chan) {
@@ -576,7 +576,7 @@ class nsHttpHandler final : public nsIHttpProtocolHandler,
   nsMainThreadPtrHandle<nsIIOService> mIOService;
   nsMainThreadPtrHandle<nsICookieService153> mCookieService;
   nsMainThreadPtrHandle<nsISiteIntegrityService> mSiteIntegrityService;
-  nsMainThreadPtrHandle<nsISiteSecurityService> mSSService;
+  nsMainThreadPtrHandle<nsISiteSecurityService153> mSSService;
 
   // the authentication credentials cache
   RefPtr<nsHttpAuthCache> mAuthCache;

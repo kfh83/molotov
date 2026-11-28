@@ -6,6 +6,7 @@
 
 interface nsIChannel;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIStreamListener;
 interface nsIURI;
 

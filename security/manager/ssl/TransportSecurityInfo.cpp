@@ -10,10 +10,14 @@
 #include "mozilla/Base64.h"
 #include "mozpkix/pkixtypes.h"
 #include "nsBase64Encoder.h"
+#include "nsIClassInfoImpl.h"
+#include "NSSErrorsService.h"
+#include "nsINSSErrorsService.h"
 #include "nsIObjectInputStream.h"
 #include "nsIObjectOutputStream.h"
 #include "nsIWebProgressListener.h"
 #include "nsNSSCertHelper.h"
+#include "nsNSSCertificate.h"
 #include "nsNSSComponent.h"
 #include "nsNSSHelper.h"
 #include "nsReadableUtils.h"
@@ -70,8 +74,6 @@ TransportSecurityInfo::TransportSecurityInfo(
       mIsBuiltCertChainRootBuiltInRoot(aIsBuiltCertChainRootBuiltInRoot),
       mPeerId(aPeerId) {}
 
-NS_IMPL_ISUPPORTS(TransportSecurityInfo, nsITransportSecurityInfo)
-
 NS_IMETHODIMP
 TransportSecurityInfo::GetSecurityState(uint32_t* state) {
   *state = mSecurityState;
@@ -99,6 +101,49 @@ TransportSecurityInfo::GetErrorCodeString(nsAString& aErrorString) {
 #define TRANSPORTSECURITYINFO_CID \
   {0x16786594, 0x0296, 0x4471, {0x80, 0x96, 0x8f, 0x84, 0x49, 0x7c, 0xa4, 0x28}}
 static NS_DEFINE_CID(kTransportSecurityInfoCID, TRANSPORTSECURITYINFO_CID);
+
+NS_IMPL_CLASSINFO(TransportSecurityInfo, nullptr, nsIClassInfo::THREADSAFE,
+                  TRANSPORTSECURITYINFO_CID)
+NS_IMPL_ISUPPORTS_CI(TransportSecurityInfo, nsITransportSecurityInfo52,
+                     nsITransportSecurityInfo)
+
+NS_IMETHODIMP
+TransportSecurityInfo::GetErrorMessage(char16_t** aErrorMessage) {
+  NS_ENSURE_ARG_POINTER(aErrorMessage);
+  *aErrorMessage = nullptr;
+
+  if (!NS_IsMainThread()) {
+    return NS_ERROR_NOT_SAME_THREAD;
+  }
+
+  // 52 prefixed the host and port; 153 keeps neither, so this is the
+  // description of the error alone.
+  nsAutoString message;
+  if (mErrorCode != 0) {
+    nsCOMPtr<nsINSSErrorsService> nssErrors =
+        do_GetService("@mozilla.org/nss_errors_service;1");
+    if (nssErrors) {
+      (void)nssErrors->GetErrorMessage(GetXPCOMFromNSSError(mErrorCode),
+                                       message);
+    }
+  }
+  *aErrorMessage = ToNewUnicode(message);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TransportSecurityInfo::GetFailedCertChain(nsIX509CertList** aFailedCertChain) {
+  NS_ENSURE_ARG_POINTER(aFailedCertChain);
+  *aFailedCertChain = nullptr;
+  if (mErrorCode == 0 || !mSucceededCertChain.IsEmpty() ||
+      mHandshakeCertificates.IsEmpty()) {
+    return NS_OK;
+  }
+  nsCOMPtr<nsIX509CertList> chain =
+      new nsNSSCertList(mHandshakeCertificates.Clone());
+  chain.forget(aFailedCertChain);
+  return NS_OK;
+}
 
 // This is a new magic value. However, it re-uses the first 4 bytes
 // of the previous value. This is so when older versions attempt to

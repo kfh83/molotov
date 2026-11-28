@@ -36,7 +36,10 @@ const gCertificateDialogs = {
     ok(false, "getPKCS12FilePassword() should not have been called");
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsICertificateDialogs"]),
+  QueryInterface: ChromeUtils.generateQI([
+    "nsICertificateDialogs",
+    "nsICertificateDialogs153",
+  ]),
 };
 
 var gMockPrompter = {
@@ -88,7 +91,7 @@ function getCertAsByteArray(certPath) {
 }
 
 function findCertByCommonName(commonName) {
-  for (let cert of gCertDB.getCerts()) {
+  for (let cert of gCertDB.getCerts153()) {
     if (cert.commonName == commonName) {
       return cert;
     }

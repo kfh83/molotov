@@ -14,6 +14,7 @@
 #include "mozilla/dom/ToJSValue.h"
 #include "nsAppDirectoryServiceDefs.h"
 #include "nsCRT.h"
+#include "nsIClassInfoImpl.h"
 #include "nsILineInputStream.h"
 #ifdef ENABLE_WEBDRIVER
 #  include "nsIMarionette.h"
@@ -125,8 +126,11 @@ nsCertOverride::GetOriginAttributes(
   return NS_ERROR_FAILURE;
 }
 
-NS_IMPL_ISUPPORTS(nsCertOverrideService, nsICertOverrideService, nsIObserver,
-                  nsISupportsWeakReference, nsIAsyncShutdownBlocker)
+NS_IMPL_CLASSINFO(nsCertOverrideService, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_CERTOVERRIDE_CID)
+NS_IMPL_ISUPPORTS_CI(nsCertOverrideService, nsICertOverrideService52,
+                     nsICertOverrideService, nsIObserver,
+                     nsISupportsWeakReference, nsIAsyncShutdownBlocker)
 
 nsCertOverrideService::nsCertOverrideService()
     : mMutex("nsCertOverrideService.mutex"),
@@ -786,4 +790,127 @@ void nsCertOverrideService::RemoveShutdownBlocker() {
     nsresult rv = GetShutdownBarrier()->RemoveBlocker(this);
     MOZ_RELEASE_ASSERT(NS_SUCCEEDED(rv));
   }
+}
+
+// The 52 override bits: 153 overrides every overridable error.
+static const uint32_t kAllOverrideBits52 =
+    nsICertOverrideService52::ERROR_UNTRUSTED |
+    nsICertOverrideService52::ERROR_MISMATCH |
+    nsICertOverrideService52::ERROR_TIME;
+
+NS_IMETHODIMP
+nsCertOverrideService::RememberValidityOverride(const nsACString& aHostName,
+                                                int32_t aPort,
+                                                nsIX509Cert52* aCert,
+                                                uint32_t aOverrideBits,
+                                                bool aTemporary) {
+  nsCOMPtr<nsIX509Cert> cert = do_QueryInterface(aCert);
+  if (!cert) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return RememberValidityOverride(aHostName, aPort, OriginAttributes(), cert,
+                                  aTemporary);
+}
+
+NS_IMETHODIMP
+nsCertOverrideService::RememberTemporaryValidityOverrideUsingFingerprint(
+    const nsACString& aHostName, int32_t aPort,
+    const nsACString& aCertFingerprint, uint32_t aOverrideBits) {
+  if (aCertFingerprint.IsEmpty() || aHostName.IsEmpty() ||
+      !IsAscii(aCertFingerprint) || !IsAscii(aHostName) || (aPort < -1)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  if (!NS_IsMainThread()) {
+    return NS_ERROR_NOT_SAME_THREAD;
+  }
+
+  MutexAutoLock lock(mMutex);
+  return AddEntryToList(aHostName, aPort, OriginAttributes(),
+                        true /* aIsTemporary */, aCertFingerprint, lock);
+}
+
+NS_IMETHODIMP
+nsCertOverrideService::HasMatchingOverride(const nsACString& aHostName,
+                                           int32_t aPort, nsIX509Cert52* aCert,
+                                           uint32_t* aOverrideBits,
+                                           bool* aIsTemporary,
+                                           bool* _retval) {
+  NS_ENSURE_ARG_POINTER(aOverrideBits);
+  nsCOMPtr<nsIX509Cert> cert = do_QueryInterface(aCert);
+  if (!cert) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  *aOverrideBits = 0;
+  nsresult rv = HasMatchingOverride(aHostName, aPort, OriginAttributes(), cert,
+                                    aIsTemporary, _retval);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  RefPtr<nsCertOverride> settings(
+      GetOverrideFor(aHostName, aPort, OriginAttributes()));
+  if (*_retval || settings) {
+    *aOverrideBits = kAllOverrideBits52;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertOverrideService::GetValidityOverride(
+    const nsACString& aHostName, int32_t aPort, nsACString& aHashAlg,
+    nsACString& aFingerprint, uint32_t* aOverrideBits, bool* aIsTemporary,
+    bool* _retval) {
+  NS_ENSURE_ARG_POINTER(aOverrideBits);
+  NS_ENSURE_ARG_POINTER(aIsTemporary);
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = false;
+  *aOverrideBits = 0;
+
+  RefPtr<nsCertOverride> settings(
+      GetOverrideFor(aHostName, aPort, OriginAttributes()));
+  if (!settings) {
+    return NS_OK;
+  }
+  *_retval = true;
+  *aOverrideBits = kAllOverrideBits52;
+  *aIsTemporary = settings->mIsTemporary;
+  aFingerprint = settings->mFingerprint;
+  aHashAlg.AssignLiteral(sSHA256OIDString);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertOverrideService::ClearValidityOverride(const nsACString& aHostName,
+                                             int32_t aPort) {
+  return ClearValidityOverride(aHostName, aPort, OriginAttributes());
+}
+
+NS_IMETHODIMP
+nsCertOverrideService::IsCertUsedForOverrides(nsIX509Cert52* aCert,
+                                              bool aCheckTemporaries,
+                                              bool aCheckPermanents,
+                                              uint32_t* _retval) {
+  NS_ENSURE_ARG(aCert);
+  NS_ENSURE_ARG(_retval);
+  *_retval = 0;
+
+  nsCOMPtr<nsIX509Cert> cert = do_QueryInterface(aCert);
+  if (!cert) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  nsAutoCString fpStr;
+  nsresult rv = GetCertSha256Fingerprint(cert, fpStr);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  MutexAutoLock lock(mMutex);
+  for (auto iter = mSettingsTable.Iter(); !iter.Done(); iter.Next()) {
+    const RefPtr<nsCertOverride>& settings = iter.Get()->mSettings;
+    if (((settings->mIsTemporary && aCheckTemporaries) ||
+         (!settings->mIsTemporary && aCheckPermanents)) &&
+        settings->mFingerprint.Equals(fpStr)) {
+      ++*_retval;
+    }
+  }
+  return NS_OK;
 }

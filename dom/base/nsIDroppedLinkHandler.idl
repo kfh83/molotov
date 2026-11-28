@@ -141,7 +141,7 @@ interface nsIDroppedLinkHandler153 : nsISupports
    * Given a drop event aEvent, determines the triggering principal for the
    * event and returns it.
    */
-  nsIPrincipal getTriggeringPrincipal(in DragEvent aEvent);
+  nsIPrincipal153 getTriggeringPrincipal(in DragEvent aEvent);
 
   /**
    * Given a drop event aEvent, determines the policyContainer for the event and returns it.

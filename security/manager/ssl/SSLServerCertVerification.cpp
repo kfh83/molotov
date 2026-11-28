@@ -325,7 +325,8 @@ static nsresult OverrideAllowedForHost(
   // certificate is bad, don't allow overrides (RFC 6797 section 12.1).
   bool strictTransportSecurityEnabled = false;
   bool isStaticallyPinned = false;
-  nsCOMPtr<nsISiteSecurityService> sss(do_GetService(NS_SSSERVICE_CONTRACTID));
+  nsCOMPtr<nsISiteSecurityService153> sss(
+      do_GetService(NS_SSSERVICE_CONTRACTID));
   if (!sss) {
     MOZ_LOG(
         gPIPNSSLog, LogLevel::Debug,

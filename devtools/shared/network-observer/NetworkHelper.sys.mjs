@@ -693,7 +693,7 @@ export var NetworkHelper = {
       // HSTS and HPKP if available.
       if (httpActivity.hostname) {
         const sss = Cc["@mozilla.org/ssservice;1"].getService(
-          Ci.nsISiteSecurityService
+          Ci.nsISiteSecurityService153
         );
         const pkps = Cc[
           "@mozilla.org/security/publickeypinningservice;1"
@@ -705,7 +705,7 @@ export var NetworkHelper = {
           uri = Services.io.newURI("https://" + host);
         }
 
-        info.hsts = sss.isSecureURI(uri, originAttributes);
+        info.hsts = sss.isSecureURI153(uri, originAttributes);
         info.hpkp = pkps.hostHasPins(uri);
       } else {
         lazy.DevToolsInfaillibleUtils.reportException(
@@ -825,13 +825,13 @@ export var NetworkHelper = {
    */
   formatSecurityProtocol(version) {
     switch (version) {
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1:
         return "TLSv1";
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_1:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_1:
         return "TLSv1.1";
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_2:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_2:
         return "TLSv1.2";
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_3:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_3:
         return "TLSv1.3";
       default:
         lazy.DevToolsInfaillibleUtils.reportException(

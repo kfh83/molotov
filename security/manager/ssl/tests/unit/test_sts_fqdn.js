@@ -6,25 +6,25 @@
 
 function run_test() {
   let SSService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   let uri = Services.io.newURI("https://example.com");
   let uri1 = Services.io.newURI("https://example.com.");
   let uri2 = Services.io.newURI("https://example.com..");
-  ok(!SSService.isSecureURI(uri));
-  ok(!SSService.isSecureURI(uri1));
+  ok(!SSService.isSecureURI153(uri));
+  ok(!SSService.isSecureURI153(uri1));
   // These cases are only relevant as long as bug 1118522 hasn't been fixed.
-  ok(!SSService.isSecureURI(uri2));
+  ok(!SSService.isSecureURI153(uri2));
 
-  SSService.processHeader(uri, "max-age=1000;includeSubdomains");
-  ok(SSService.isSecureURI(uri));
-  ok(SSService.isSecureURI(uri1));
-  ok(SSService.isSecureURI(uri2));
+  SSService.processHeader153(uri, "max-age=1000;includeSubdomains");
+  ok(SSService.isSecureURI153(uri));
+  ok(SSService.isSecureURI153(uri1));
+  ok(SSService.isSecureURI153(uri2));
 
   SSService.resetState(uri);
-  ok(!SSService.isSecureURI(uri));
-  ok(!SSService.isSecureURI(uri1));
-  ok(!SSService.isSecureURI(uri2));
+  ok(!SSService.isSecureURI153(uri));
+  ok(!SSService.isSecureURI153(uri1));
+  ok(!SSService.isSecureURI153(uri2));
 
   // Somehow creating this malformed URI succeeds - we need to handle it
   // gracefully.
@@ -32,7 +32,7 @@ function run_test() {
   equal(uri.host, "..");
   throws(
     () => {
-      SSService.isSecureURI(uri);
+      SSService.isSecureURI153(uri);
     },
     /NS_ERROR_UNEXPECTED/,
     "Malformed URI should be rejected"

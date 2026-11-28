@@ -477,9 +477,17 @@ class SessionHistoryEntry : public nsISHEntry153,
                     nsIInputStream* aInputStream,
                     nsILayoutHistoryState* aLayoutHistoryState,
                     nsISupports* aCacheKey, const nsACString& aContentType,
-                    nsIPrincipal* aTriggeringPrincipal,
-                    nsIPrincipal* aPrincipalToInherit, uint64_t aDocshellID,
+                    nsIPrincipal52* aTriggeringPrincipal,
+                    nsIPrincipal52* aPrincipalToInherit, uint64_t aDocshellID,
                     bool aDynamicCreation) override;
+  NS_IMETHOD GetTriggeringPrincipal(
+      nsIPrincipal52** aTriggeringPrincipal) override;
+  NS_IMETHOD SetTriggeringPrincipal(
+      nsIPrincipal52* aTriggeringPrincipal) override;
+  NS_IMETHOD GetPrincipalToInherit(
+      nsIPrincipal52** aPrincipalToInherit) override;
+  NS_IMETHOD SetPrincipalToInherit(
+      nsIPrincipal52* aPrincipalToInherit) override;
   NS_IMETHOD Clone(nsISHEntry** aEntry) override;
   NS_IMETHOD GetAnyContentViewer(nsISHEntry** aOwnerEntry,
                                  nsIContentViewer** aResult) override;

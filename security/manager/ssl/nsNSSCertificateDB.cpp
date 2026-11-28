@@ -21,6 +21,7 @@
 #include "nsArrayUtils.h"
 #include "nsCOMPtr.h"
 #include "nsComponentManagerUtils.h"
+#include "nsIClassInfoImpl.h"
 #include "nsICertificateDialogs.h"
 #include "nsIFile.h"
 #include "nsIMutableArray.h"
@@ -55,7 +56,9 @@ using namespace mozilla::psm;
 
 extern LazyLogModule gPIPNSSLog;
 
-NS_IMPL_ISUPPORTS(nsNSSCertificateDB, nsIX509CertDB)
+NS_IMPL_CLASSINFO(nsNSSCertificateDB, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_X509CERTDB_CID)
+NS_IMPL_ISUPPORTS_CI(nsNSSCertificateDB, nsIX509CertDB52, nsIX509CertDB)
 
 NS_IMETHODIMP
 nsNSSCertificateDB::FindCertByDBKey(const nsACString& aDBKey,
@@ -1381,4 +1384,508 @@ nsNSSCertificateDB::GetAndroidCertificateFromAlias(
   certificate.forget(aResult);
   return NS_OK;
 #endif  // MOZ_WIDGET_ANDROID
+}
+
+static already_AddRefed<nsIX509Cert> Cert153(nsIX509Cert52* aCert) {
+  nsCOMPtr<nsIX509Cert> cert = do_QueryInterface(aCert);
+  return cert.forget();
+}
+
+static nsresult ReturnCert52(nsIX509Cert* aCert, nsIX509Cert52** aResult) {
+  *aResult = nullptr;
+  if (!aCert) {
+    return NS_OK;
+  }
+  nsCOMPtr<nsIX509Cert52> cert = do_QueryInterface(aCert);
+  if (!cert) {
+    return NS_ERROR_FAILURE;
+  }
+  cert.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::FindCertByNickname(const nsAString& aNickname,
+                                       nsIX509Cert52** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = nullptr;
+
+  nsresult rv = BlockUntilLoadableCertsLoaded();
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+
+  NS_ConvertUTF16toUTF8 nickname(aNickname);
+  UniqueCERTCertificate cert(PK11_FindCertFromNickname(nickname.get(), nullptr));
+  if (!cert) {
+    cert.reset(CERT_FindCertByNickname(CERT_GetDefaultCertDB(), nickname.get()));
+  }
+  if (!cert) {
+    return NS_ERROR_FAILURE;
+  }
+  nsCOMPtr<nsIX509Cert52> nssCert = new nsNSSCertificate(cert.get());
+  nssCert.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::FindCertByDBKey(const char* aDBkey,
+                                    nsIX509Cert52** _retval) {
+  NS_ENSURE_ARG_POINTER(aDBkey);
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsCOMPtr<nsIX509Cert> cert;
+  nsresult rv =
+      FindCertByDBKey(nsDependentCString(aDBkey), getter_AddRefs(cert));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return ReturnCert52(cert, _retval);
+}
+
+static nsresult FindUserCertByUsage(const nsAString& aNickname,
+                                    SECCertUsage aUsage,
+                                    nsIX509Cert52** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = nullptr;
+
+  if (aNickname.IsEmpty()) {
+    return NS_OK;
+  }
+
+  RefPtr<PipUIContext> ctx = new PipUIContext();
+  NS_ConvertUTF16toUTF8 nickname(aNickname);
+  /* Find a good cert in the user's database */
+  UniqueCERTCertificate cert(CERT_FindUserCertByUsage(
+      CERT_GetDefaultCertDB(), nickname.get(), aUsage, true, ctx));
+  if (!cert) {
+    return NS_OK;
+  }
+  nsCOMPtr<nsIX509Cert52> nssCert = new nsNSSCertificate(cert.get());
+  nssCert.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::FindEmailEncryptionCert(const nsAString& aNickname,
+                                            nsIX509Cert52** _retval) {
+  return FindUserCertByUsage(aNickname, certUsageEmailRecipient, _retval);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::FindEmailSigningCert(const nsAString& aNickname,
+                                         nsIX509Cert52** _retval) {
+  return FindUserCertByUsage(aNickname, certUsageEmailSigner, _retval);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::FindCertByEmailAddress(const char* aEmailAddress,
+                                           nsIX509Cert52** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = nullptr;
+
+  RefPtr<SharedCertVerifier> certVerifier(GetDefaultCertVerifier());
+  NS_ENSURE_TRUE(certVerifier, NS_ERROR_UNEXPECTED);
+
+  UniqueCERTCertList certlist(
+      PK11_FindCertsFromEmailAddress(aEmailAddress, nullptr));
+  if (!certlist) {
+    return NS_ERROR_FAILURE;
+  }
+
+  // certlist now contains certificates with the right email address,
+  // but they might not have the correct usage or might even be invalid
+  for (CERTCertListNode* node = CERT_LIST_HEAD(certlist);
+       !CERT_LIST_END(node, certlist); node = CERT_LIST_NEXT(node)) {
+    nsTArray<uint8_t> certBytes;
+    certBytes.AppendElements(node->cert->derCert.data,
+                             node->cert->derCert.len);
+    nsTArray<nsTArray<uint8_t>> unusedCertChain;
+    mozilla::pkix::Result result = certVerifier->VerifyCert(
+        certBytes, mozilla::psm::VerifyUsage::EmailRecipient,
+        mozilla::pkix::Now(),
+        nullptr /*XXX pinarg*/, nullptr /*hostname*/, unusedCertChain);
+    if (result == mozilla::pkix::Success) {
+      // node now contains the first valid certificate with correct usage
+      nsCOMPtr<nsIX509Cert52> nssCert = new nsNSSCertificate(node->cert);
+      nssCert.forget(_retval);
+      return NS_OK;
+    }
+  }
+
+  // no valid cert found
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::DeleteCertificate(nsIX509Cert52* aCert) {
+  nsCOMPtr<nsIX509Cert> cert = Cert153(aCert);
+  NS_ENSURE_ARG_POINTER(cert);
+  return DeleteCertificate(cert);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::SetCertTrust(nsIX509Cert52* cert, uint32_t type,
+                                 uint32_t trust) {
+  nsCOMPtr<nsIX509Cert> cert153 = Cert153(cert);
+  NS_ENSURE_ARG_POINTER(cert153);
+  return SetCertTrust(cert153, type, trust);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::SetCertTrustFromString(nsIX509Cert52* cert,
+                                           const nsACString& trustString) {
+  nsCOMPtr<nsIX509Cert> cert153 = Cert153(cert);
+  NS_ENSURE_ARG(cert153);
+  return SetCertTrustFromString(cert153, trustString);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::IsCertTrusted(nsIX509Cert52* cert, uint32_t certType,
+                                  uint32_t trustType, bool* _retval) {
+  nsCOMPtr<nsIX509Cert> cert153 = Cert153(cert);
+  NS_ENSURE_ARG_POINTER(cert153);
+  return IsCertTrusted(cert153, certType, trustType, _retval);
+}
+
+static nsresult GetCertificateDialogs(nsICertificateDialogs** aDialogs) {
+  return ::getNSSDialogs(reinterpret_cast<void**>(aDialogs),
+                         NS_GET_IID(nsICertificateDialogs),
+                         NS_CERTIFICATEDIALOGS_CONTRACTID);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::ImportPKCS12File(nsISupports* aToken, nsIFile* aFile) {
+  NS_ENSURE_ARG(aFile);
+  nsCOMPtr<nsICertificateDialogs> dialogs;
+  nsresult rv = GetCertificateDialogs(getter_AddRefs(dialogs));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  RefPtr<PipUIContext> ctx = new PipUIContext();
+  // 52 asked for the password and asked again while it was wrong.
+  for (;;) {
+    nsAutoString password;
+    bool ok = false;
+    rv = dialogs->GetPKCS12FilePassword(ctx, password, &ok);
+    if (NS_FAILED(rv) || !ok) {
+      return rv;
+    }
+    uint32_t error = nsIX509CertDB::Success;
+    rv = ImportPKCS12File(aFile, password, &error);
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+    if (error == nsIX509CertDB::Success) {
+      return NS_OK;
+    }
+    if (error != nsIX509CertDB::ERROR_BAD_PASSWORD) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::ExportPKCS12File(nsISupports* aToken, nsIFile* aFile,
+                                     uint32_t count, nsIX509Cert52** aCerts) {
+  NS_ENSURE_ARG(aFile);
+  if (count == 0) {
+    return NS_OK;
+  }
+  nsTArray<RefPtr<nsIX509Cert>> certs;
+  for (uint32_t i = 0; i < count; ++i) {
+    nsCOMPtr<nsIX509Cert> cert = Cert153(aCerts[i]);
+    NS_ENSURE_ARG(cert);
+    certs.AppendElement(cert.get());
+  }
+  nsCOMPtr<nsICertificateDialogs> dialogs;
+  nsresult rv = GetCertificateDialogs(getter_AddRefs(dialogs));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  RefPtr<PipUIContext> ctx = new PipUIContext();
+  nsAutoString password;
+  bool ok = false;
+  rv = dialogs->SetPKCS12FilePassword(ctx, password, &ok);
+  if (NS_FAILED(rv) || !ok) {
+    return rv;
+  }
+  uint32_t error = nsIX509CertDB::Success;
+  rv = ExportPKCS12File(aFile, certs, password, &error);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return error == nsIX509CertDB::Success ? NS_OK : NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::ConstructX509FromBase64(const nsACString& base64,
+                                            nsIX509Cert52** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsCOMPtr<nsIX509Cert> cert;
+  nsresult rv = ConstructX509FromBase64(base64, getter_AddRefs(cert));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return ReturnCert52(cert, _retval);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::ConstructX509(const char* certDER, uint32_t length,
+                                  nsIX509Cert52** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsCOMPtr<nsIX509Cert> cert;
+  nsresult rv = ConstructX509FromSpan(
+      Span(reinterpret_cast<const uint8_t*>(certDER), length),
+      getter_AddRefs(cert));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return ReturnCert52(cert, _retval);
+}
+
+namespace {
+
+// Hands the result of a 153 signed-app check to a 52 callback, which takes
+// the certificate of the (first) signature.
+class OpenSignedAppFileCallback52 final : public nsIOpenSignedAppFileCallback {
+ public:
+  NS_DECL_THREADSAFE_ISUPPORTS
+
+  explicit OpenSignedAppFileCallback52(
+      nsIOpenSignedAppFileCallback52* aCallback)
+      : mCallback(aCallback) {}
+
+  NS_IMETHOD OpenSignedAppFileFinished(
+      nsresult aRv, nsIZipReader* aZipReader,
+      const nsTArray<RefPtr<nsIAppSignatureInfo>>& aSignatureInfos) override {
+    nsCOMPtr<nsIX509Cert52> signerCert;
+    if (!aSignatureInfos.IsEmpty()) {
+      nsCOMPtr<nsIX509Cert> cert;
+      if (NS_SUCCEEDED(
+              aSignatureInfos[0]->GetSignerCert(getter_AddRefs(cert)))) {
+        signerCert = do_QueryInterface(cert);
+      }
+    }
+    return mCallback->OpenSignedAppFileFinished(aRv, aZipReader, signerCert);
+  }
+
+ private:
+  ~OpenSignedAppFileCallback52() = default;
+
+  nsCOMPtr<nsIOpenSignedAppFileCallback52> mCallback;
+};
+
+NS_IMPL_ISUPPORTS(OpenSignedAppFileCallback52, nsIOpenSignedAppFileCallback)
+
+// Hands a 153 verification result to a 52 callback, which takes the verified
+// chain as an nsIX509CertList.
+class CertVerificationCallback52 final : public nsICertVerificationCallback {
+ public:
+  NS_DECL_THREADSAFE_ISUPPORTS
+
+  explicit CertVerificationCallback52(nsICertVerificationCallback52* aCallback)
+      : mCallback(aCallback) {}
+
+  NS_IMETHOD VerifyCertFinished(
+      int32_t aPRErrorCode, const nsTArray<RefPtr<nsIX509Cert>>& aVerifiedChain,
+      bool aHasEVPolicy) override {
+    nsCOMPtr<nsIX509CertList> chain;
+    if (aPRErrorCode == 0) {
+      chain = new nsNSSCertList(aVerifiedChain.Clone());
+    }
+    return mCallback->VerifyCertFinished(aPRErrorCode, chain, aHasEVPolicy);
+  }
+
+ private:
+  ~CertVerificationCallback52() = default;
+
+  nsCOMPtr<nsICertVerificationCallback52> mCallback;
+};
+
+NS_IMPL_ISUPPORTS(CertVerificationCallback52, nsICertVerificationCallback)
+
+// 52 took an NSS SECCertificateUsage; 153 its own usage enum.
+Maybe<nsIX509CertDB::VerifyUsage> MapSECCertificateUsage(int64_t aUsage) {
+  switch (aUsage) {
+    case certificateUsageSSLServer:
+      return Some(nsIX509CertDB::verifyUsageTLSServer);
+    case certificateUsageSSLClient:
+      return Some(nsIX509CertDB::verifyUsageTLSClient);
+    case certificateUsageSSLCA:
+      return Some(nsIX509CertDB::verifyUsageTLSServerCA);
+    case certificateUsageEmailSigner:
+      return Some(nsIX509CertDB::verifyUsageEmailSigner);
+    case certificateUsageEmailRecipient:
+      return Some(nsIX509CertDB::verifyUsageEmailRecipient);
+  }
+  return Nothing();
+}
+
+nsCString Hostname52(const char* aHostname) {
+  nsCString hostname;
+  if (aHostname) {
+    hostname.Assign(aHostname);
+  } else {
+    hostname.SetIsVoid(true);
+  }
+  return hostname;
+}
+
+nsresult VerifyCert52(nsIX509Cert52* aCert, int64_t aUsage, uint32_t aFlags,
+                      const char* aHostname, mozilla::pkix::Time aTime,
+                      nsIX509CertList** aVerifiedChain, bool* aHasEVPolicy,
+                      int32_t* _retval) {
+  NS_ENSURE_ARG_POINTER(aVerifiedChain);
+  NS_ENSURE_ARG_POINTER(aHasEVPolicy);
+  NS_ENSURE_ARG_POINTER(_retval);
+  *aVerifiedChain = nullptr;
+  *aHasEVPolicy = false;
+
+  nsCOMPtr<nsIX509Cert> cert = Cert153(aCert);
+  NS_ENSURE_ARG_POINTER(cert);
+
+  Maybe<nsIX509CertDB::VerifyUsage> usage = MapSECCertificateUsage(aUsage);
+  if (!usage) {
+    *_retval = SEC_ERROR_INVALID_ARGS;
+    return NS_OK;
+  }
+
+  nsTArray<RefPtr<nsIX509Cert>> chain;
+  nsresult rv = ::VerifyCertAtTime(cert, *usage, aFlags, Hostname52(aHostname),
+                                   aTime, Nothing(), chain, aHasEVPolicy,
+                                   _retval);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  if (*_retval == 0) {
+    nsCOMPtr<nsIX509CertList> list = new nsNSSCertList(std::move(chain));
+    list.forget(aVerifiedChain);
+  }
+  return NS_OK;
+}
+
+}  // namespace
+
+NS_IMETHODIMP
+nsNSSCertificateDB::OpenSignedAppFileAsync(
+    AppTrustedRoot trustedRoot, nsIFile* aJarFile,
+    nsIOpenSignedAppFileCallback52* callback) {
+  NS_ENSURE_ARG_POINTER(callback);
+  RefPtr<OpenSignedAppFileCallback52> wrapper =
+      new OpenSignedAppFileCallback52(callback);
+  return OpenSignedAppFileAsync(trustedRoot, aJarFile, wrapper);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::VerifySignedDirectoryAsync(
+    AppTrustedRoot trustedRoot, nsIFile* aUnpackedDir,
+    nsIVerifySignedDirectoryCallback* callback) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::VerifySignedManifestAsync(
+    AppTrustedRoot trustedRoot, nsIInputStream* aManifestStream,
+    nsIInputStream* aSignatureStream,
+    nsIVerifySignedManifestCallback* callback) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::AddCert(const nsACString& certDER,
+                            const nsACString& aTrust,
+                            const nsACString& aName) {
+  nsCOMPtr<nsIX509Cert> unused;
+  return AddCert(certDER, aTrust, getter_AddRefs(unused));
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::VerifyCertAtTime(nsIX509Cert52* aCert, int64_t aUsage,
+                                     uint32_t aFlags, const char* aHostname,
+                                     uint64_t aTime,
+                                     nsIX509CertList** aVerifiedChain,
+                                     bool* aHasEVPolicy, int32_t* _retval) {
+  return VerifyCert52(aCert, aUsage, aFlags, aHostname,
+                      mozilla::pkix::TimeFromEpochInSeconds(aTime),
+                      aVerifiedChain, aHasEVPolicy, _retval);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::VerifyCertNow(nsIX509Cert52* aCert, int64_t aUsage,
+                                  uint32_t aFlags, const char* aHostname,
+                                  nsIX509CertList** aVerifiedChain,
+                                  bool* aHasEVPolicy, int32_t* _retval) {
+  return VerifyCert52(aCert, aUsage, aFlags, aHostname, mozilla::pkix::Now(),
+                      aVerifiedChain, aHasEVPolicy, _retval);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::AsyncVerifyCertAtTime(
+    nsIX509Cert52* aCert, int64_t aUsage, uint32_t aFlags,
+    const char* aHostname, uint64_t aTime,
+    nsICertVerificationCallback52* aCallback) {
+  NS_ENSURE_ARG_POINTER(aCallback);
+  nsCOMPtr<nsIX509Cert> cert = Cert153(aCert);
+  NS_ENSURE_ARG_POINTER(cert);
+  Maybe<nsIX509CertDB::VerifyUsage> usage = MapSECCertificateUsage(aUsage);
+  if (!usage) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  RefPtr<CertVerificationCallback52> wrapper =
+      new CertVerificationCallback52(aCallback);
+  return AsyncVerifyCertAtTime(cert, *usage, aFlags, Hostname52(aHostname),
+                               aTime, nsTArray<uint8_t>(), wrapper);
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::AddCertFromBase64(const nsACString& base64,
+                                      const nsACString& aTrust,
+                                      const nsACString& aName) {
+  nsCOMPtr<nsIX509Cert> unused;
+  return AddCertFromBase64(base64, aTrust, getter_AddRefs(unused));
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::GetCerts(nsIX509CertList** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsTArray<RefPtr<nsIX509Cert>> certs;
+  nsresult rv = GetCerts(certs);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsCOMPtr<nsIX509CertList> list = new nsNSSCertList(std::move(certs));
+  list.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsNSSCertificateDB::GetEnterpriseRoots(nsIX509CertList** _retval) {
+  MOZ_ASSERT(NS_IsMainThread());
+  if (!NS_IsMainThread()) {
+    return NS_ERROR_NOT_SAME_THREAD;
+  }
+
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = nullptr;
+
+#ifdef XP_WIN
+  nsCOMPtr<nsINSSComponent> psm(do_GetService(PSM_COMPONENT_CONTRACTID));
+  if (!psm) {
+    return NS_ERROR_FAILURE;
+  }
+  nsTArray<nsTArray<uint8_t>> roots;
+  nsresult rv = psm->GetEnterpriseRoots(roots);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsTArray<RefPtr<nsIX509Cert>> certs;
+  for (auto& root : roots) {
+    certs.AppendElement(new nsNSSCertificate(std::move(root)));
+  }
+  nsCOMPtr<nsIX509CertList> list = new nsNSSCertList(std::move(certs));
+  list.forget(_retval);
+  return NS_OK;
+#else
+  return NS_ERROR_NOT_IMPLEMENTED;
+#endif
 }

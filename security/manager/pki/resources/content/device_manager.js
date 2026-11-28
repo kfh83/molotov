@@ -22,7 +22,7 @@ var skip_enable_buttons = false;
 /* Do the initial load of all PKCS# modules and list them. */
 async function LoadModules() {
   secmoddb = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   await RefreshDeviceList();
 
@@ -72,7 +72,7 @@ async function doConfirm(l10n_id) {
 }
 
 async function RefreshDeviceList() {
-  for (let module of await secmoddb.listModules()) {
+  for (let module of await secmoddb.listModules153()) {
     AddModule(module, module.slots);
   }
 
@@ -165,7 +165,7 @@ function enableButtons() {
     unload_toggle = false;
     showModuleInfo();
   } else if (selected_slot) {
-    var selected_token = selected_slot.getToken();
+    var selected_token = selected_slot.getToken153();
     if (selected_token != null) {
       if (selected_token.canHavePassword) {
         pw_toggle = false;
@@ -331,7 +331,7 @@ function AddInfoRow(l10nID, col2, cell_id) {
 function doLogin() {
   getSelectedItem();
   // here's the workaround - login functions are with token
-  var selected_token = selected_slot.getToken();
+  var selected_token = selected_slot.getToken153();
   try {
     selected_token.login();
     var tok_status = document.getElementById("tok_status");
@@ -349,7 +349,7 @@ function doLogin() {
 // log out of a slot
 function doLogout() {
   getSelectedItem();
-  var selected_token = selected_slot.getToken();
+  var selected_token = selected_slot.getToken153();
   try {
     selected_token.logout();
     // clear any TLS state that may have been derived from secrets on the token
@@ -404,7 +404,7 @@ function changePassword() {
     Ci.nsIDialogParamBlock
   );
   let objects = Cc["@mozilla.org/array;1"].createInstance(Ci.nsIMutableArray);
-  objects.appendElement(selected_slot.getToken(), false);
+  objects.appendElement(selected_slot.getToken153(), false);
   params.objects = objects;
   window.browsingContext.topChromeWindow.openDialog(
     "chrome://pippki/content/changepassword.xhtml",
@@ -419,7 +419,7 @@ function changePassword() {
 // -------------------------------------   Old code
 
 function showTokenInfo() {
-  var selected_token = selected_slot.getToken();
+  var selected_token = selected_slot.getToken153();
   AddInfoRow("devinfo-label", { label: selected_token.tokenName }, "tok_label");
   AddInfoRow(
     "devinfo-man-id",

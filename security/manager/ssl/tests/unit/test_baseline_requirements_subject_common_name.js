@@ -28,7 +28,7 @@ function checkCertOn25August2016(cert, expectedResult) {
     gCertDB,
     cert,
     expectedResult,
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     VALIDATION_TIME,
     false,
     "example.com"

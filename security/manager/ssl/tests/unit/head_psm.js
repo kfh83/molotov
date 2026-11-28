@@ -120,11 +120,11 @@ const MOZILLA_PKIX_ERROR_ISSUER_NO_LONGER_TRUSTED =
 // Useful for printing debugging information and for enumerating all supported
 // usages.
 const verifyUsages = new Map([
-  ["verifyUsageTLSClient", Ci.nsIX509CertDB.verifyUsageTLSClient],
-  ["verifyUsageTLSServer", Ci.nsIX509CertDB.verifyUsageTLSServer],
-  ["verifyUsageTLSServerCA", Ci.nsIX509CertDB.verifyUsageTLSServerCA],
-  ["verifyUsageEmailSigner", Ci.nsIX509CertDB.verifyUsageEmailSigner],
-  ["verifyUsageEmailRecipient", Ci.nsIX509CertDB.verifyUsageEmailRecipient],
+  ["verifyUsageTLSClient", Ci.nsIX509CertDB153.verifyUsageTLSClient],
+  ["verifyUsageTLSServer", Ci.nsIX509CertDB153.verifyUsageTLSServer],
+  ["verifyUsageTLSServerCA", Ci.nsIX509CertDB153.verifyUsageTLSServerCA],
+  ["verifyUsageEmailSigner", Ci.nsIX509CertDB153.verifyUsageEmailSigner],
+  ["verifyUsageEmailRecipient", Ci.nsIX509CertDB153.verifyUsageEmailRecipient],
 ]);
 
 const NO_FLAGS = 0;
@@ -180,8 +180,8 @@ function build_cert_chain(certNames, testDirectory = "bad_certs") {
 }
 
 function areCertsEqual(certA, certB) {
-  let derA = certA.getRawDER();
-  let derB = certB.getRawDER();
+  let derA = certA.getRawDER153();
+  let derB = certB.getRawDER153();
   if (derA.length != derB.length) {
     return false;
   }
@@ -235,10 +235,10 @@ function addCertFromFile(certdb, filename, trustString) {
   let certFile = do_get_file(filename, false);
   let certBytes = readFile(certFile);
   try {
-    return certdb.addCert(certBytes, trustString);
+    return certdb.addCert153(certBytes, trustString);
   } catch (e) {}
   // It might be PEM instead of DER.
-  return certdb.addCertFromBase64(pemToBase64(certBytes), trustString);
+  return certdb.addCertFromBase64153(pemToBase64(certBytes), trustString);
 }
 
 function constructCertFromFile(filename) {
@@ -248,7 +248,7 @@ function constructCertFromFile(filename) {
     Ci.nsIX509CertDB
   );
   try {
-    return certdb.constructX509(stringToArray(certBytes));
+    return certdb.constructX509153(stringToArray(certBytes));
   } catch (e) {}
   // It might be PEM instead of DER.
   return certdb.constructX509FromBase64(pemToBase64(certBytes));
@@ -315,15 +315,13 @@ function checkCertErrorGenericAtTime(
       isEVExpected,
       resolve
     );
-    certdb.asyncVerifyCertAtTime(
-      cert,
-      usage,
-      flags,
-      hostname,
-      time,
-      sctsFromTls,
-      result
-    );
+    certdb.asyncVerifyCertAtTime153(cert,
+    usage,
+    flags,
+    hostname,
+    time,
+    sctsFromTls,
+    result);
   });
 }
 
@@ -387,15 +385,13 @@ function checkRootOfBuiltChain(
       rootSha256SpkiDigest,
       resolve
     );
-    certdb.asyncVerifyCertAtTime(
-      cert,
-      Ci.nsIX509CertDB.verifyUsageTLSServer,
-      flags,
-      hostname,
-      time,
-      [],
-      result
-    );
+    certdb.asyncVerifyCertAtTime153(cert,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
+    flags,
+    hostname,
+    time,
+    [],
+    result);
   });
 }
 
@@ -988,7 +984,7 @@ function add_cert_override(aHost, aSecurityInfo) {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.rememberValidityOverride(aHost, 8443, {}, cert, true);
+  certOverrideService.rememberValidityOverride153(aHost, 8443, {}, cert, true);
 }
 
 // Given a host and an expected error code, tests that an initial connection to
@@ -1020,7 +1016,7 @@ function attempt_adding_cert_override(aHost, aSecurityInfo) {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.rememberValidityOverride(aHost, 8443, {}, cert, true);
+    certOverrideService.rememberValidityOverride153(aHost, 8443, {}, cert, true);
   }
 }
 
@@ -1099,7 +1095,7 @@ function asyncTestCertificateUsages(certdb, cert, expectedUsages) {
         resolve
       );
       let flags = Ci.nsIX509CertDB.FLAG_LOCAL_ONLY;
-      certdb.asyncVerifyCertAtTime(cert, usage, flags, null, now, [], result);
+      certdb.asyncVerifyCertAtTime153(cert, usage, flags, null, now, [], result);
     });
     promises.push(promise);
   });
@@ -1130,7 +1126,7 @@ async function loadPKCS11Module(
   ok(libraryFile.exists(), "The PKCS11 module file should exist");
 
   let pkcs11ModuleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   registerCleanupFunction(async () => {
     try {
@@ -1185,9 +1181,9 @@ async function checkPKCS11ModuleNotPresent(
   libraryName = "undefined"
 ) {
   let moduleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
-  let modules = await moduleDB.listModules();
+  let modules = await moduleDB.listModules153();
   Assert.greater(
     modules.length,
     1,
@@ -1222,9 +1218,9 @@ async function checkPKCS11ModuleNotPresent(
  */
 async function checkPKCS11ModuleExists(moduleName, libraryName = "undefined") {
   let moduleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
-  let modules = await moduleDB.listModules();
+  let modules = await moduleDB.listModules153();
   Assert.greater(
     modules.length,
     1,
@@ -1256,7 +1252,7 @@ async function checkPKCS11ModuleExists(moduleName, libraryName = "undefined") {
 // Given an nsIX509Cert, return the bytes of its subject DN (as a JS string) and
 // the sha-256 hash of its subject public key info, base64-encoded.
 function getSubjectAndSPKIHash(nsCert) {
-  let certBytes = nsCert.getRawDER();
+  let certBytes = nsCert.getRawDER153();
   let cert = new X509.Certificate();
   cert.parse(certBytes);
   let subject = cert.tbsCertificate.subject._der._bytes;
@@ -1394,7 +1390,7 @@ function findSlotByName(module, name) {
 }
 
 async function findModuleByName(moduleDB, name) {
-  for (let module of await moduleDB.listModules()) {
+  for (let module of await moduleDB.listModules153()) {
     if (module.name == name) {
       return module;
     }

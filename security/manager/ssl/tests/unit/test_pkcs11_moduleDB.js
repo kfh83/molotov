@@ -14,7 +14,7 @@ add_task(async function run_test() {
   ok(libraryFile.exists(), "The pkcs11testmodule file should exist");
 
   let moduleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   // NB: These throw before the promise is created.
   throws(
@@ -33,7 +33,7 @@ add_task(async function run_test() {
   );
   let rootsModuleName = bundle.GetStringFromName("RootCertModuleName");
   let foundRootsModule = false;
-  for (let module of await moduleDB.listModules()) {
+  for (let module of await moduleDB.listModules153()) {
     if (module.name == rootsModuleName) {
       foundRootsModule = true;
       break;

@@ -18,7 +18,7 @@ function test() {
   let testURI = "about:blank";
   let uri;
   let gSSService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
 
   function originAttributes(aIsPrivateMode) {
@@ -30,13 +30,11 @@ function test() {
       wantLoad: testURI,
     }).then(() => {
       uri = aWindow.Services.io.newURI("https://localhost/img.png");
-      gSSService.processHeader(
-        uri,
-        "max-age=1000",
-        originAttributes(aIsPrivateMode)
-      );
+      gSSService.processHeader153(uri,
+      "max-age=1000",
+      originAttributes(aIsPrivateMode));
       ok(
-        gSSService.isSecureURI(uri, originAttributes(aIsPrivateMode)),
+        gSSService.isSecureURI153(uri, originAttributes(aIsPrivateMode)),
         "checking sts host"
       );
 

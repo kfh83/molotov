@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 interface nsIInterfaceRequestor;
 
@@ -78,7 +79,7 @@ interface nsISpeculativeConnect153 : nsISupports
      */
     [binaryname(SpeculativeConnect)]
     void speculativeConnect153(in nsIURI aURI,
-                            in nsIPrincipal aPrincipal,
+                            in nsIPrincipal153 aPrincipal,
                             in nsIInterfaceRequestor aCallbacks,
                             in boolean aAnonymous);
 
@@ -173,13 +174,13 @@ nsresult SpeculativeConnect52(nsISpeculativeConnect153* aSelf, nsIURI* aURI,
 #define NS_DECL_NSISPECULATIVECONNECT_52ADAPTERS                          \
   NS_IMETHOD SpeculativeConnect(nsIURI* aURI,                             \
                                 nsIInterfaceRequestor* aCallbacks) override; \
-  NS_IMETHOD SpeculativeConnect2(nsIURI* aURI, nsIPrincipal* aPrincipal,  \
+  NS_IMETHOD SpeculativeConnect2(nsIURI* aURI, nsIPrincipal52* aPrincipal,\
                                  nsIInterfaceRequestor* aCallbacks)       \
       override;                                                           \
   NS_IMETHOD SpeculativeAnonymousConnect(                                 \
       nsIURI* aURI, nsIInterfaceRequestor* aCallbacks) override;          \
   NS_IMETHOD SpeculativeAnonymousConnect2(nsIURI* aURI,                   \
-                                          nsIPrincipal* aPrincipal,       \
+                                          nsIPrincipal52* aPrincipal,     \
                                           nsIInterfaceRequestor* aCallbacks) \
       override;
 
@@ -190,9 +191,10 @@ nsresult SpeculativeConnect52(nsISpeculativeConnect153* aSelf, nsIURI* aURI,
                                               aCallbacks, false);          \
   }                                                                        \
   NS_IMETHODIMP _class::SpeculativeConnect2(                               \
-      nsIURI* aURI, nsIPrincipal* aPrincipal,                              \
+      nsIURI* aURI, nsIPrincipal52* aPrincipal,                            \
       nsIInterfaceRequestor* aCallbacks) {                                 \
-    return mozilla::net::SpeculativeConnect52(this, aURI, aPrincipal,      \
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);      \
+    return mozilla::net::SpeculativeConnect52(this, aURI, principal,       \
                                               aCallbacks, false);          \
   }                                                                        \
   NS_IMETHODIMP _class::SpeculativeAnonymousConnect(                       \
@@ -201,9 +203,10 @@ nsresult SpeculativeConnect52(nsISpeculativeConnect153* aSelf, nsIURI* aURI,
                                               aCallbacks, true);           \
   }                                                                        \
   NS_IMETHODIMP _class::SpeculativeAnonymousConnect2(                      \
-      nsIURI* aURI, nsIPrincipal* aPrincipal,                              \
+      nsIURI* aURI, nsIPrincipal52* aPrincipal,                            \
       nsIInterfaceRequestor* aCallbacks) {                                 \
-    return mozilla::net::SpeculativeConnect52(this, aURI, aPrincipal,      \
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);      \
+    return mozilla::net::SpeculativeConnect52(this, aURI, principal,       \
                                               aCallbacks, true);           \
   }
 %}

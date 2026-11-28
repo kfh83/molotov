@@ -14,6 +14,7 @@
 interface nsIChannel;
 interface nsISerialEventTarget;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 interface nsIUrlClassifierFeatureCallback;
 
@@ -126,7 +127,7 @@ interface nsIURIClassifier153 : nsISupports
    *         callback will be called.
    */
   [binaryname(Classify)]
-  boolean classify153(in nsIPrincipal aPrincipal,
+  boolean classify153(in nsIPrincipal153 aPrincipal,
                       in nsIURIClassifierCallback153 aCallback);
 
   /**

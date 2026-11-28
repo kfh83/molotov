@@ -40,7 +40,7 @@ function run_test() {
   writeLinesAndClose(lines, outputStream);
 
   let siteSecurityService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   notEqual(siteSecurityService, null);
 
@@ -50,7 +50,7 @@ function run_test() {
   ];
   for (let host of HSTS_HOSTS) {
     ok(
-      siteSecurityService.isSecureURI(Services.io.newURI(host)),
+      siteSecurityService.isSecureURI153(Services.io.newURI(host)),
       `${host} should be HSTS enabled`
     );
   }
@@ -70,7 +70,7 @@ function run_test() {
   ];
   for (let host of NOT_HSTS_HOSTS) {
     ok(
-      !siteSecurityService.isSecureURI(Services.io.newURI(host)),
+      !siteSecurityService.isSecureURI153(Services.io.newURI(host)),
       `${host} should not be HSTS enabled`
     );
   }

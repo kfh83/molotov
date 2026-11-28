@@ -152,7 +152,7 @@ class UnsubscribeRunnable final : public Runnable {
     RefPtr<WorkerUnsubscribeResultCallback> callback =
         new WorkerUnsubscribeResultCallback(mProxy);
 
-    nsCOMPtr<nsIPushService> service =
+    nsCOMPtr<nsIPushService153> service =
         do_GetService("@mozilla.org/push/Service;1");
     if (NS_WARN_IF(!service)) {
       callback->OnUnsubscribe(NS_ERROR_FAILURE, false);
@@ -267,7 +267,7 @@ already_AddRefed<Promise> PushSubscription::Unsubscribe(ErrorResult& aRv) {
 
   MOZ_ASSERT(mGlobal);
 
-  nsCOMPtr<nsIPushService> service =
+  nsCOMPtr<nsIPushService153> service =
       do_GetService("@mozilla.org/push/Service;1");
   if (NS_WARN_IF(!service)) {
     aRv.Throw(NS_ERROR_FAILURE);

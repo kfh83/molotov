@@ -1214,7 +1214,7 @@ export class SpecialPowersParent extends JSWindowActorParent {
           let origin = aMessage.data.origin;
           let uri = Services.io.newURI(origin);
           let sss = Cc["@mozilla.org/ssservice;1"].getService(
-            Ci.nsISiteSecurityService
+            Ci.nsISiteSecurityService153
           );
           sss.resetState(uri);
           return undefined;

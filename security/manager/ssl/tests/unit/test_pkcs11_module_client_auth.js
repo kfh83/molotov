@@ -118,7 +118,7 @@ add_task(async function run_test() {
   // reproduced outside of this test infrastructure, this works around it for
   // the time being by authenticating to all tokens on the main thread so that
   // the socket thread doesn't have to.
-  gCertDB.getCerts();
+  gCertDB.getCerts153();
 
   await asyncStartTLSTestServer("BadCertAndPinningServer", "bad_certs");
   gClientAuthDialogService.certificateNameToUse = "CN=client cert rsa";

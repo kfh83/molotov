@@ -477,7 +477,7 @@ function getTestServerCertificate() {
   const certDB = Cc["@mozilla.org/security/x509certdb;1"].getService(
     Ci.nsIX509CertDB
   );
-  for (const cert of certDB.getCerts()) {
+  for (const cert of certDB.getCerts153()) {
     if (cert.commonName == "Mochitest client") {
       return cert;
     }

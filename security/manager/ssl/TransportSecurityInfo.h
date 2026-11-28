@@ -27,7 +27,8 @@ namespace psm {
 // constant - once created, it cannot be modified.  It should probably not be
 // instantiated directly, but rather accessed via
 // nsITLSSocketControl.securityInfo.
-class TransportSecurityInfo : public nsITransportSecurityInfo {
+class TransportSecurityInfo : public nsITransportSecurityInfo52,
+                              public nsITransportSecurityInfo {
  public:
   TransportSecurityInfo(
       uint32_t aSecurityState, PRErrorCode aErrorCode,
@@ -45,6 +46,8 @@ class TransportSecurityInfo : public nsITransportSecurityInfo {
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORTSECURITYINFO
+  NS_IMETHOD GetErrorMessage(char16_t** aErrorMessage) override;
+  NS_IMETHOD GetFailedCertChain(nsIX509CertList** aFailedCertChain) override;
 
   static bool DeserializeFromIPC(IPC::MessageReader* aReader,
                                  RefPtr<nsITransportSecurityInfo>* aResult);

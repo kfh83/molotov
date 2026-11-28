@@ -12,6 +12,7 @@ interface nsIArray;
 interface nsIDocument;
 interface nsIInterceptedChannel;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIPushSubscription;
 interface nsIRunnable;
 interface nsIURI;
@@ -178,7 +179,7 @@ interface nsIServiceWorkerRegistrationInfo153 : nsISupports
   const unsigned short UPDATE_VIA_CACHE_ALL = 1;
   const unsigned short UPDATE_VIA_CACHE_NONE = 2;
 
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
   readonly attribute boolean unregistered;
 
   readonly attribute AString scope;
@@ -432,7 +433,7 @@ interface nsIServiceWorkerManager153 : nsISupports
    * to "imports").
    */
   [implicit_jscontext]
-  Promise registerForTest(in nsIPrincipal aPrincipal,
+  Promise registerForTest(in nsIPrincipal153 aPrincipal,
                           in AString aScope,
                           in AString aScriptURL);
 
@@ -443,14 +444,14 @@ interface nsIServiceWorkerManager153 : nsISupports
    * already registered).
    */
   [implicit_jscontext]
-  Promise registerForAddonPrincipal(in nsIPrincipal aPrincipal);
+  Promise registerForAddonPrincipal(in nsIPrincipal153 aPrincipal);
 
   /**
    * Get an extension background service worker registration for a
    * given extension principal, return an nsIServiceWorkerRegistrationInfo
    * if one exists (or null if no registration has been found).
    */
-  void getRegistrationForAddonPrincipal(in nsIPrincipal aPrincipal,
+  void getRegistrationForAddonPrincipal(in nsIPrincipal153 aPrincipal,
                                         [optional, retval] out nsIServiceWorkerRegistrationInfo regInfo);
 
   /**
@@ -474,18 +475,18 @@ interface nsIServiceWorkerManager153 : nsISupports
    * Unregister an existing ServiceWorker registration for `aScope`.
    * It keeps aCallback alive until the operation is concluded.
    */
-  void unregister(in nsIPrincipal aPrincipal,
+  void unregister(in nsIPrincipal153 aPrincipal,
                   in nsIServiceWorkerUnregisterCallback aCallback,
                   in AString aScope);
 
-  nsIServiceWorkerRegistrationInfo getRegistrationByPrincipal(in nsIPrincipal aPrincipal,
+  nsIServiceWorkerRegistrationInfo getRegistrationByPrincipal(in nsIPrincipal153 aPrincipal,
                                                               in AString aScope);
 
   [notxpcom, nostdcall] boolean StartControlling(in const_ClientInfoRef aClientInfo,
                                                  in const_ServiceWorkerDescriptorRef aServiceWorker);
 
   // Testing
-  AString getScopeForUrl(in nsIPrincipal aPrincipal, in AString aPath);
+  AString getScopeForUrl(in nsIPrincipal153 aPrincipal, in AString aPath);
 
   // It returns an array of nsIServiceWorkerRegistrationInfos.
   nsIArray getAllRegistrations();
@@ -497,7 +498,7 @@ interface nsIServiceWorkerManager153 : nsISupports
 
   // It calls unregister() in each child process. The callback is used to
   // inform when unregister() is completed on the current process.
-  void propagateUnregister(in nsIPrincipal aPrincipal,
+  void propagateUnregister(in nsIPrincipal153 aPrincipal,
                            in nsIServiceWorkerUnregisterCallback aCallback,
                            in AString aScope);
 

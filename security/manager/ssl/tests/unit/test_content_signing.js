@@ -139,7 +139,7 @@ add_task(async function run_test() {
       GOOD_SIGNATURE,
       chain1,
       ONECRL_NAME,
-      Ci.nsIContentSignatureVerifier.ContentSignatureProdRoot
+      Ci.nsIContentSignatureVerifier153.ContentSignatureProdRoot
     )),
     "using the wrong root, signatures should fail to verify but not throw."
   );

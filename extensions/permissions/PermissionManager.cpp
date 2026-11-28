@@ -2373,9 +2373,10 @@ PermissionManager::RemovePermission(nsIPermission* aPerm) {
   if (!aPerm) {
     return NS_OK;
   }
-  nsCOMPtr<nsIPrincipal> principal;
-  nsresult rv = aPerm->GetPrincipal(getter_AddRefs(principal));
+  nsCOMPtr<nsIPrincipal52> principal52;
+  nsresult rv = aPerm->GetPrincipal(getter_AddRefs(principal52));
   NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(principal52);
 
   nsAutoCString type;
   rv = aPerm->GetType(type);
@@ -3071,11 +3072,12 @@ static nsresult NewPermissionEnumerator(
 NS_IMETHODIMP
 PermissionManager::Add(nsIURI* aURI, const char* aType, uint32_t aPermission,
                        uint32_t aExpireType, int64_t aExpireTime) {
+  NS_ENSURE_ARG_POINTER(aType);
   nsCOMPtr<nsIPrincipal> principal;
   nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
   NS_ENSURE_SUCCESS(rv, rv);
-  return AddFromPrincipal(principal, aType, aPermission, aExpireType,
-                          aExpireTime);
+  return AddFromPrincipal(principal, nsDependentCString(aType), aPermission,
+                          aExpireType, aExpireTime);
 }
 
 NS_IMETHODIMP
@@ -3090,45 +3092,51 @@ PermissionManager::GetAllForURI(nsIURI* aURI, nsISimpleEnumerator** aEnum) {
 }
 
 NS_IMETHODIMP
-PermissionManager::AddFromPrincipal(nsIPrincipal* aPrincipal,
+PermissionManager::AddFromPrincipal(nsIPrincipal52* aPrincipal,
                                     const char* aType, uint32_t aPermission,
                                     uint32_t aExpireType,
                                     int64_t aExpireTime) {
   NS_ENSURE_ARG_POINTER(aType);
-  return AddFromPrincipal(aPrincipal, nsDependentCString(aType), aPermission,
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return AddFromPrincipal(principal, nsDependentCString(aType), aPermission,
                           aExpireType, aExpireTime);
 }
 
 NS_IMETHODIMP
 PermissionManager::Remove(nsIURI* aURI, const char* aType) {
+  NS_ENSURE_ARG_POINTER(aType);
   nsCOMPtr<nsIPrincipal> principal;
   nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
   NS_ENSURE_SUCCESS(rv, rv);
-  return RemoveFromPrincipal(principal, aType);
+  return RemoveFromPrincipal(principal, nsDependentCString(aType));
 }
 
 NS_IMETHODIMP
-PermissionManager::RemoveFromPrincipal(nsIPrincipal* aPrincipal,
+PermissionManager::RemoveFromPrincipal(nsIPrincipal52* aPrincipal,
                                        const char* aType) {
   NS_ENSURE_ARG_POINTER(aType);
-  return RemoveFromPrincipal(aPrincipal, nsDependentCString(aType));
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return RemoveFromPrincipal(principal, nsDependentCString(aType));
 }
 
 NS_IMETHODIMP
 PermissionManager::TestPermission(nsIURI* aURI, const char* aType,
                                   uint32_t* aPermission) {
+  NS_ENSURE_ARG_POINTER(aType);
   nsCOMPtr<nsIPrincipal> principal;
   nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
   NS_ENSURE_SUCCESS(rv, rv);
-  return TestPermissionFromPrincipal(principal, aType, aPermission);
+  return TestPermissionFromPrincipal(principal, nsDependentCString(aType),
+                                     aPermission);
 }
 
 NS_IMETHODIMP
-PermissionManager::TestPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+PermissionManager::TestPermissionFromPrincipal(nsIPrincipal52* aPrincipal,
                                                const char* aType,
                                                uint32_t* aPermission) {
   NS_ENSURE_ARG_POINTER(aType);
-  return TestPermissionFromPrincipal(aPrincipal, nsDependentCString(aType),
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return TestPermissionFromPrincipal(principal, nsDependentCString(aType),
                                      aPermission);
 }
 
@@ -3137,6 +3145,7 @@ PermissionManager::TestPermissionFromWindow(mozIDOMWindow* aWindow,
                                             const char* aType,
                                             uint32_t* aPermission) {
   NS_ENSURE_ARG(aWindow);
+  NS_ENSURE_ARG_POINTER(aType);
   nsCOMPtr<nsPIDOMWindowInner> window = nsPIDOMWindowInner::From(aWindow);
 
   // Get the document for security check
@@ -3144,43 +3153,49 @@ PermissionManager::TestPermissionFromWindow(mozIDOMWindow* aWindow,
   NS_ENSURE_TRUE(document, NS_NOINTERFACE);
 
   nsCOMPtr<nsIPrincipal> principal = document->NodePrincipal();
-  return TestPermissionFromPrincipal(principal, aType, aPermission);
+  return TestPermissionFromPrincipal(principal, nsDependentCString(aType),
+                                     aPermission);
 }
 
 NS_IMETHODIMP
 PermissionManager::TestExactPermission(nsIURI* aURI, const char* aType,
                                        uint32_t* aPermission) {
+  NS_ENSURE_ARG_POINTER(aType);
   nsCOMPtr<nsIPrincipal> principal;
   nsresult rv = PrincipalForPermissionURI(aURI, getter_AddRefs(principal));
   NS_ENSURE_SUCCESS(rv, rv);
-  return TestExactPermissionFromPrincipal(principal, aType, aPermission);
+  return TestExactPermissionFromPrincipal(principal, nsDependentCString(aType),
+                                          aPermission);
 }
 
 NS_IMETHODIMP
-PermissionManager::TestExactPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+PermissionManager::TestExactPermissionFromPrincipal(nsIPrincipal52* aPrincipal,
                                                     const char* aType,
                                                     uint32_t* aPermission) {
   NS_ENSURE_ARG_POINTER(aType);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
   return TestExactPermissionFromPrincipal(
-      aPrincipal, nsDependentCString(aType), aPermission);
+      principal, nsDependentCString(aType), aPermission);
 }
 
 NS_IMETHODIMP
-PermissionManager::TestExactPermanentPermission(nsIPrincipal* aPrincipal,
+PermissionManager::TestExactPermanentPermission(nsIPrincipal52* aPrincipal,
                                                 const char* aType,
                                                 uint32_t* aPermission) {
   NS_ENSURE_ARG_POINTER(aType);
-  return TestExactPermanentPermission(aPrincipal, nsDependentCString(aType),
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return TestExactPermanentPermission(principal, nsDependentCString(aType),
                                       aPermission);
 }
 
 NS_IMETHODIMP
-PermissionManager::GetPermissionObject(nsIPrincipal* aPrincipal,
+PermissionManager::GetPermissionObject(nsIPrincipal52* aPrincipal,
                                        const char* aType,
                                        bool aExactHostMatch,
                                        nsIPermission** aResult) {
   NS_ENSURE_ARG_POINTER(aType);
-  return GetPermissionObject(aPrincipal, nsDependentCString(aType),
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return GetPermissionObject(principal, nsDependentCString(aType),
                              aExactHostMatch, aResult);
 }
 
@@ -3199,11 +3214,12 @@ PermissionManager::RemovePermissionsWithAttributes(const nsAString& aPattern) {
 }
 
 NS_IMETHODIMP
-PermissionManager::UpdateExpireTime(nsIPrincipal* aPrincipal,
+PermissionManager::UpdateExpireTime(nsIPrincipal52* aPrincipal,
                                     const char* aType, bool aExactHostMatch,
                                     uint64_t aSessionExpireTime,
                                     uint64_t aPersistentExpireTime) {
-  NS_ENSURE_ARG_POINTER(aPrincipal);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG_POINTER(principal);
   NS_ENSURE_ARG_POINTER(aType);
 
   uint64_t nowms = PR_Now() / 1000;
@@ -3211,12 +3227,12 @@ PermissionManager::UpdateExpireTime(nsIPrincipal* aPrincipal,
     return NS_ERROR_INVALID_ARG;
   }
 
-  if (aPrincipal->IsSystemPrincipal()) {
+  if (principal->IsSystemPrincipal()) {
     return NS_OK;
   }
 
   // Setting the expire time of an nsEP is non-sensical.
-  if (IsExpandedPrincipal(aPrincipal)) {
+  if (IsExpandedPrincipal(principal)) {
     return NS_ERROR_INVALID_ARG;
   }
 
@@ -3231,7 +3247,7 @@ PermissionManager::UpdateExpireTime(nsIPrincipal* aPrincipal,
   }
 
   PermissionHashKey* entry =
-      GetPermissionHashKey(aPrincipal, typeIndex, aExactHostMatch);
+      GetPermissionHashKey(principal, typeIndex, aExactHostMatch);
   if (!entry) {
     return NS_OK;
   }
@@ -4663,8 +4679,9 @@ void PermissionManager::NotifyBrowserObservers(
   }
 
   if (XRE_IsParentProcess()) {
-    nsCOMPtr<nsIPrincipal> principal;
-    aPermission->GetPrincipal(getter_AddRefs(principal));
+    nsCOMPtr<nsIPrincipal52> principal52;
+    aPermission->GetPrincipal(getter_AddRefs(principal52));
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(principal52);
     if (NS_WARN_IF(!principal)) {
       return;
     }
@@ -4729,8 +4746,9 @@ void PermissionManager::TransmitBrowserPermissionsForPrincipal(
 
   for (const auto& perm : perms) {
     nsAutoCString origin;
-    nsCOMPtr<nsIPrincipal> permPrincipal;
-    perm->GetPrincipal(getter_AddRefs(permPrincipal));
+    nsCOMPtr<nsIPrincipal52> principal52;
+    perm->GetPrincipal(getter_AddRefs(principal52));
+    nsCOMPtr<nsIPrincipal> permPrincipal = do_QueryInterface(principal52);
     if (!permPrincipal || NS_FAILED(permPrincipal->GetOrigin(origin))) {
       continue;
     }

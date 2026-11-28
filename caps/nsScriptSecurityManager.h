@@ -35,7 +35,8 @@ enum class CompilationType;
 #define NS_SCRIPTSECURITYMANAGER_CID \
   {0x7ee2a4c0, 0x4b93, 0x17d3, {0xba, 0x18, 0x00, 0x60, 0xb0, 0xf1, 0x99, 0xa2}}
 
-class nsScriptSecurityManager final : public nsIScriptSecurityManager {
+class nsScriptSecurityManager final : public nsIScriptSecurityManager,
+                                      public nsIScriptSecurityManager52 {
  public:
   static void Shutdown();
 
@@ -43,6 +44,47 @@ class nsScriptSecurityManager final : public nsIScriptSecurityManager {
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSISCRIPTSECURITYMANAGER
+
+  // nsIScriptSecurityManager52 members that differ from the 153 ones.
+  NS_IMETHOD CheckLoadURIWithPrincipal(nsIPrincipal52* aPrincipal, nsIURI* uri,
+                                       uint32_t flags) override;
+  NS_IMETHOD CheckLoadURIStrWithPrincipal(nsIPrincipal52* aPrincipal,
+                                          const nsACString& uri,
+                                          uint32_t flags) override;
+  NS_IMETHOD GetSystemPrincipal(nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetAppCodebasePrincipal(nsIURI* uri, uint32_t appId,
+                                     bool inMozBrowser,
+                                     nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetLoadContextCodebasePrincipal(nsIURI* uri,
+                                             nsILoadContext* loadContext,
+                                             nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetDocShellCodebasePrincipal(nsIURI* uri, nsIDocShell* docShell,
+                                          nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetNoAppCodebasePrincipal(nsIURI* uri,
+                                       nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetCodebasePrincipal(nsIURI* uri,
+                                  nsIPrincipal52** _retval) override;
+  NS_IMETHOD CreateCodebasePrincipal(nsIURI* uri,
+                                     JS::Handle<JS::Value> originAttributes,
+                                     JSContext* cx,
+                                     nsIPrincipal52** _retval) override;
+  NS_IMETHOD CreateCodebasePrincipalFromOrigin(
+      const nsACString& origin, nsIPrincipal52** _retval) override;
+  NS_IMETHOD CreateNullPrincipal(JS::Handle<JS::Value> originAttributes,
+                                 JSContext* cx,
+                                 nsIPrincipal52** _retval) override;
+  NS_IMETHOD CheckSameOriginURI(nsIURI* aSourceURI, nsIURI* aTargetURI,
+                                bool reportError) override;
+  NS_IMETHOD GetChannelResultPrincipal(nsIChannel* aChannel,
+                                       nsIPrincipal52** _retval) override;
+  virtual nsresult GetChannelResultPrincipalIfNotSandboxed(
+      nsIChannel* aChannel, nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetChannelURIPrincipal(nsIChannel* aChannel,
+                                    nsIPrincipal52** _retval) override;
+  NS_IMETHOD IsSystemPrincipal(nsIPrincipal52* aPrincipal,
+                               bool* _retval) override;
+  NS_IMETHOD ActivateDomainPolicy(nsIDomainPolicy52** _retval) override;
+  NS_IMETHOD ActivateDomainPolicyInternal(nsIDomainPolicy52** _retval) override;
 
   static nsScriptSecurityManager* GetScriptSecurityManager();
 

@@ -27,7 +27,7 @@ function getOAWithPartitionKey(
 
 // These are not actual server and client certs. The ClientAuthRememberService
 // does not care which certs we store decisions for, as long as they're valid.
-let [clientCert] = certDB.getCerts();
+let [clientCert] = certDB.getCerts153();
 
 function addSecurityInfo({ host, topLevelBaseDomain, originAttributes = {} }) {
   let attrs = getOAWithPartitionKey({ topLevelBaseDomain }, originAttributes);

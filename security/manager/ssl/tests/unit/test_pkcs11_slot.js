@@ -37,7 +37,7 @@ add_task(async function run_test() {
   await loadPKCS11Module(libraryFile, "PKCS11 Test Module", false);
 
   let moduleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   let testModule = await findModuleByName(moduleDB, "PKCS11 Test Module");
   notEqual(testModule, null, "should be able to find test module");
@@ -80,7 +80,7 @@ add_task(async function run_test() {
     "Actual and expected token name should match"
   );
 
-  let testToken = testSlot.getToken();
+  let testToken = testSlot.getToken153();
   notEqual(testToken, null, "getToken() should succeed");
   equal(
     testToken.tokenName,

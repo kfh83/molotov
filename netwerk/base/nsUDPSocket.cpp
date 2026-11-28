@@ -592,6 +592,28 @@ nsUDPSocket::Init2(const nsACString& aAddr, int32_t aPort,
 }
 
 NS_IMETHODIMP
+nsUDPSocket::Init(int32_t aPort, bool aLoopbackOnly, nsIPrincipal52* aPrincipal,
+                  bool aAddressReuse, uint8_t aOptionalArgc) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return Init(aPort, aLoopbackOnly, principal, aAddressReuse, aOptionalArgc);
+}
+
+NS_IMETHODIMP
+nsUDPSocket::Init2(const nsACString& aAddr, int32_t aPort,
+                   nsIPrincipal52* aPrincipal, bool aAddressReuse,
+                   uint8_t aOptionalArgc) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return Init2(aAddr, aPort, principal, aAddressReuse, aOptionalArgc);
+}
+
+NS_IMETHODIMP
+nsUDPSocket::InitWithAddress(const NetAddr* aAddr, nsIPrincipal52* aPrincipal,
+                             bool aAddressReuse, uint8_t aOptionalArgc) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return InitWithAddress(aAddr, principal, aAddressReuse, aOptionalArgc);
+}
+
+NS_IMETHODIMP
 nsUDPSocket::InitWithAddress(const NetAddr* aAddr, nsIPrincipal* aPrincipal,
                              bool aAddressReuse, uint8_t aOptionalArgc) {
   NS_ENSURE_TRUE(mFD == nullptr, NS_ERROR_ALREADY_INITIALIZED);

@@ -9,7 +9,7 @@
 "use strict";
 
 let gSSService = Cc["@mozilla.org/ssservice;1"].getService(
-  Ci.nsISiteSecurityService
+  Ci.nsISiteSecurityService153
 );
 
 let cars = Cc["@mozilla.org/security/clientAuthRememberService;1"].getService(
@@ -22,14 +22,14 @@ let certDB = Cc["@mozilla.org/security/x509certdb;1"].getService(
 
 // These are not actual server and client certs. The ClientAuthRememberService
 // does not care which certs we store decisions for, as long as they're valid.
-let [clientCert] = certDB.getCerts();
+let [clientCert] = certDB.getCerts153();
 
 function addSecurityInfo({ host, topLevelBaseDomain, originAttributes = {} }) {
   let attrs = getOAWithPartitionKey({ topLevelBaseDomain }, originAttributes);
 
   let uri = Services.io.newURI(`https://${host}`);
 
-  gSSService.processHeader(uri, "max-age=1000;", attrs);
+  gSSService.processHeader153(uri, "max-age=1000;", attrs);
 
   cars.rememberDecisionScriptable(
     host,
@@ -80,7 +80,7 @@ function testSecurityInfo({
   }
 
   let uri = Services.io.newURI(`https://${host}`);
-  let isSecure = gSSService.isSecureURI(uri, attrs);
+  let isSecure = gSSService.isSecureURI153(uri, attrs);
   Assert.equal(
     isSecure,
     expectedHSTS,

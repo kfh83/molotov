@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface mozIDOMWindow;
 interface nsIDOMElement;
 interface nsIArray;
@@ -157,12 +158,12 @@ interface nsIContentPermissionRequest153 : nsISupports {
   /*
    *  The principal of the permission request.
    */
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
 
   /*
    *  The principal of the top-level page the permission request comes from.
    */
-  readonly attribute nsIPrincipal topLevelPrincipal;
+  readonly attribute nsIPrincipal153 topLevelPrincipal;
 
   /**
    *  The window or element that the permission request was
@@ -193,7 +194,7 @@ interface nsIContentPermissionRequest153 : nsISupports {
    *
    * @param aType the permission type to get
    */
-  nsIPrincipal getDelegatePrincipal(in ACString aType);
+  nsIPrincipal153 getDelegatePrincipal(in ACString aType);
 
   /**
    * Notify that the permission prompt has been shown to the user.

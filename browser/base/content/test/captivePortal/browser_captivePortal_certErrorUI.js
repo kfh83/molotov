@@ -199,7 +199,7 @@ add_task(async function testCaptivePortalAdvancedPanel() {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride("expired.example.com", -1, {});
+  certOverrideService.clearValidityOverride153("expired.example.com", -1, {});
 
   info("After clearing cert override, asking for reload...");
   const waitForErrorPage = BrowserTestUtils.waitForErrorPage(browser);

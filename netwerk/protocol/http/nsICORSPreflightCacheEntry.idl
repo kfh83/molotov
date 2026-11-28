@@ -5,7 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIURI;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 [ref] native const_OriginAttributes(const mozilla::OriginAttributes);
 
@@ -42,7 +42,7 @@ interface nsICORSPreflightCacheEntry : nsISupports
   /**
    * Principal used to generate the key serialization
    */
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
 
   /**
    * Whether this cache entry is associated with private browsing.

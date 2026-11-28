@@ -27,7 +27,7 @@ function checkEndEntity(cert, expectedResult) {
     certdb,
     cert,
     expectedResult,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 
@@ -38,7 +38,7 @@ function checkCertOn25August2016(cert, expectedResult) {
     certdb,
     cert,
     expectedResult,
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     VALIDATION_TIME
   );
 }

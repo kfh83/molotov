@@ -46,7 +46,7 @@ function run_test() {
 
     var equal;
     try {
-      Services.scriptSecurityManager.checkSameOriginURI(
+      Services.scriptSecurityManager.checkSameOriginURI153(
         uri1,
         uri2,
         false,

@@ -26,7 +26,7 @@ add_task(async function () {
   info("Running PDF verification service test with empty input");
   let pkcs7 = new Uint8Array();
   let data = [new Uint8Array(0x10)];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
 
@@ -48,7 +48,7 @@ add_task(async function () {
   info("Running PDF verification service test with empty input");
   let pkcs7 = new Uint8Array(0x10);
   let data = [new Uint8Array()];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
 
@@ -70,7 +70,7 @@ add_task(async function () {
   info("Running PDF verification service test with unsupported signature type");
   let pkcs7 = new Uint8Array(0x10);
   let data = [new Uint8Array(0x10)];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_SHA1;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_SHA1;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
 
@@ -126,7 +126,7 @@ add_task(async function () {
   info("Running PDF verification service test with a correct signature");
   let pkcs7 = pkcs7FromFile("cert_correct");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   let firstSignatureResult = result[0];
@@ -153,7 +153,7 @@ add_task(async function () {
   // each dataPortion here is an Uint8Array
   let dataPortion = readBinFromFile("data_correct");
   let data = [dataPortion, dataPortion];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
 
@@ -177,7 +177,7 @@ add_task(async function () {
   info("Running PDF verification service test with a incorrect signature");
   let pkcs7 = pkcs7FromFile("cert_with_incorrect_signature");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   equal(result.length, 1);
@@ -199,7 +199,7 @@ add_task(async function () {
   info("Running PDF verification service test with a md5 signature");
   let pkcs7 = pkcs7FromFile("md5_signer_info");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   equal(result.length, 1);
@@ -223,7 +223,7 @@ add_task(async function () {
   );
   let pkcs7 = pkcs7FromFile("two_correct_signatures");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   // 2 SignerInfo results into 2 signature results
@@ -260,7 +260,7 @@ add_task(async function () {
   );
   let pkcs7 = pkcs7FromFile("one_correct_one_incorrect_hash");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   equal(result.length, 2);
@@ -295,7 +295,7 @@ add_task(async function () {
   );
   let pkcs7 = pkcs7FromFile("one_correct_one_incorrect_signature");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   let firstSignatureResult = result[0];
@@ -327,7 +327,7 @@ add_task(async function () {
   info("Running PDF verification service test with no SignerInfo");
   let pkcs7 = pkcs7FromFile("no_signer_info");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   equal(result.length, 1);
@@ -349,7 +349,7 @@ add_task(async function () {
   info("Running PDF verification service test with an empty certificate list");
   let pkcs7 = pkcs7FromFile("no_certificate");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   equal(result.length, 1);
@@ -369,7 +369,7 @@ add_task(async function () {
   info("Running PDF verification service test with the Poppler TV");
   let pkcs7 = pkcs7FromFile("poppler_signature");
   let data = [readBinFromFile("poppler_data")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   equal(result.length, 1);
@@ -402,7 +402,7 @@ add_task(async function () {
   info("Running PDF verification service test with a correct signature");
   let pkcs7 = pkcs7FromFile("cert_correct");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   equal(result.length, 1);
@@ -438,7 +438,7 @@ add_task(async function () {
   );
   let pkcs7 = pkcs7FromFile("correct_with_ca");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   let firstSignatureResult = result[0];
@@ -462,7 +462,7 @@ add_task(async function () {
   );
   let pkcs7 = pkcs7FromFile("ca_expired");
   let data = [readBinFromFile("data_correct")];
-  let signatureType = Ci.nsIX509CertDB.ADBE_PKCS7_DETACHED;
+  let signatureType = Ci.nsIX509CertDB153.ADBE_PKCS7_DETACHED;
 
   let result = await certdb.asyncVerifyPKCS7Object(pkcs7, data, signatureType);
   let firstSignatureResult = result[0];

@@ -42,8 +42,14 @@
 using namespace mozilla;
 
 NS_IMPL_CLASSINFO(ContentPrincipal, nullptr, 0, NS_PRINCIPAL_CID)
-NS_IMPL_QUERY_INTERFACE_CI(ContentPrincipal, nsIPrincipal)
-NS_IMPL_CI_INTERFACE_GETTER(ContentPrincipal, nsIPrincipal)
+NS_INTERFACE_MAP_BEGIN(ContentPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsIPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+  NS_IMPL_QUERY_CLASSINFO(ContentPrincipal)
+  NS_INTERFACE_MAP_ENTRY_PRINCIPAL52(true)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(ContentPrincipal, nsIPrincipal52, nsIPrincipal,
+                            nsISerializable)
 
 ContentPrincipal::ContentPrincipal(nsIURI* aURI,
                                    const OriginAttributes& aOriginAttributes,

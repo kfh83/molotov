@@ -16,7 +16,7 @@ const CERT_COMMON_NAME = "test_cert_from_windows";
 const TEST_CERT_PASSWORD = "黒い";
 
 function findCertByCommonName(commonName) {
-  for (let cert of gCertDB.getCerts()) {
+  for (let cert of gCertDB.getCerts153()) {
     if (cert.commonName == commonName) {
       return cert;
     }
@@ -30,8 +30,8 @@ function run_test() {
   equal(cert, null, "cert should not be found before import");
   let certFile = do_get_file(PKCS12_FILE);
   ok(certFile, `${PKCS12_FILE} should exist`);
-  let errorCode = gCertDB.importPKCS12File(certFile, TEST_CERT_PASSWORD);
-  equal(errorCode, Ci.nsIX509CertDB.Success, "cert should be imported");
+  let errorCode = gCertDB.importPKCS12File153(certFile, TEST_CERT_PASSWORD);
+  equal(errorCode, Ci.nsIX509CertDB153.Success, "cert should be imported");
   cert = findCertByCommonName(CERT_COMMON_NAME);
   notEqual(cert, null, "cert should be found now");
 
@@ -39,13 +39,13 @@ function run_test() {
   let output = do_get_tempdir();
   output.append("output.p12");
   ok(!output.exists(), "output shouldn't exist before exporting PKCS12 file");
-  errorCode = gCertDB.exportPKCS12File(output, [cert], TEST_CERT_PASSWORD);
-  equal(errorCode, Ci.nsIX509CertDB.Success, "cert should be exported");
+  errorCode = gCertDB.exportPKCS12File153(output, [cert], TEST_CERT_PASSWORD);
+  equal(errorCode, Ci.nsIX509CertDB153.Success, "cert should be exported");
   ok(output.exists(), "output should exist after exporting PKCS12 file");
 
   // We should be able to import the exported blob again using the new password.
-  errorCode = gCertDB.importPKCS12File(output, TEST_CERT_PASSWORD);
-  equal(errorCode, Ci.nsIX509CertDB.Success, "cert should be imported");
+  errorCode = gCertDB.importPKCS12File153(output, TEST_CERT_PASSWORD);
+  equal(errorCode, Ci.nsIX509CertDB153.Success, "cert should be imported");
   output.remove(false /* not a directory; recursive doesn't apply */);
 
   // Ideally there would be some way to confirm that this actually did anything.

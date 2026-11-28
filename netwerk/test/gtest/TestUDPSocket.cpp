@@ -256,7 +256,8 @@ TEST(TestUDPSocket, TestUDPSocketMain)
   nsCOMPtr<nsIPrincipal> systemPrincipal = nsContentUtils::GetSystemPrincipal();
 
   // Bind server socket to 0.0.0.0
-  rv = server->Init(0, false, systemPrincipal, true, 0);
+  nsCOMPtr<nsIUDPSocket153> server153 = do_QueryInterface(server);
+  rv = server153->Init(0, false, systemPrincipal, true, 0);
   ASSERT_NS_SUCCEEDED(rv);
   int32_t serverPort;
   server->GetPort(&serverPort);
@@ -264,7 +265,8 @@ TEST(TestUDPSocket, TestUDPSocketMain)
 
   // Bind clinet on arbitrary port
   RefPtr<UDPClientListener> clientListener = new UDPClientListener(waiter);
-  client->Init(0, false, systemPrincipal, true, 0);
+  nsCOMPtr<nsIUDPSocket153> client153 = do_QueryInterface(client);
+  client153->Init(0, false, systemPrincipal, true, 0);
   client->AsyncListen(clientListener);
 
   // Write data to server

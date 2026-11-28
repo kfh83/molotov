@@ -5,6 +5,7 @@
 
 #include "SecretDecoderRing.h"
 
+#include "PKCS11Token.h"
 #include "ScopedNSSTypes.h"
 #include "mozilla/Base64.h"
 #include "mozilla/Casting.h"
@@ -13,11 +14,15 @@
 #include "mozilla/StaticPrefs_security.h"
 #include "mozilla/ErrorResult.h"
 #include "mozilla/dom/Promise.h"
+#include "nsArray.h"
 #include "nsCOMPtr.h"
+#include "nsComponentManagerUtils.h"
+#include "nsIDialogParamBlock.h"
 #include "nsIInterfaceRequestor.h"
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIObserverService.h"
 #include "nsNSSComponent.h"
+#include "nsNSSDialogHelper.h"
 #include "nsNSSHelper.h"
 #include "nsNetCID.h"
 #include "pk11func.h"
@@ -28,7 +33,8 @@ static mozilla::LazyLogModule gSDRLog("sdrlog");
 using namespace mozilla;
 using dom::Promise;
 
-NS_IMPL_ISUPPORTS(SecretDecoderRing, nsISecretDecoderRing)
+NS_IMPL_ISUPPORTS(SecretDecoderRing, nsISecretDecoderRing,
+                  nsISecretDecoderRing153)
 
 void BackgroundSdrEncryptStrings(const nsTArray<nsCString>& plaintexts,
                                  RefPtr<Promise>& aPromise) {
@@ -308,6 +314,32 @@ SecretDecoderRing::Login(const nsACString& password, bool* success) {
     *success = true;
   }
   return NS_OK;
+}
+
+NS_IMETHODIMP
+SecretDecoderRing::ChangePassword() {
+  UniquePK11SlotInfo slot(PK11_GetInternalKeySlot());
+  if (!slot) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  nsCOMPtr<nsIPKCS11Token> token = new PKCS11Token(slot.get());
+  nsCOMPtr<nsIMutableArray> objects = nsArray::Create();
+  nsresult rv = objects->AppendElement(token, false);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsCOMPtr<nsIDialogParamBlock> params =
+      do_CreateInstance(NS_DIALOGPARAMBLOCK_CONTRACTID, &rv);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  rv = params->SetObjects(objects);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return nsNSSDialogHelper::openDialog(
+      nullptr, "chrome://pippki/content/changepassword.xhtml", params);
 }
 
 NS_IMETHODIMP

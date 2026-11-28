@@ -194,10 +194,10 @@ GMPInstallManager.prototype = {
     // Note: we are matching by prefix without the full domain nor slash, to
     // enable us to move to a different host name in the future if desired.
     if (url.startsWith("https://aus")) {
-      return Ci.nsIContentSignatureVerifier.ContentSignatureProdRoot;
+      return Ci.nsIContentSignatureVerifier153.ContentSignatureProdRoot;
     }
     if (url.startsWith("https://stage.")) {
-      return Ci.nsIContentSignatureVerifier.ContentSignatureStageRoot;
+      return Ci.nsIContentSignatureVerifier153.ContentSignatureStageRoot;
     }
     if (Services.env.exists("XPCSHELL_TEST_PROFILE_DIR")) {
       return Ci.nsIX509CertDB.AppXPCShellRoot;
@@ -210,7 +210,7 @@ GMPInstallManager.prototype = {
     // Note: other verifiers ultimately fall back to ContentSignatureLocalRoot,
     // to support local development. Here we use ContentSignatureProdRoot to
     // minimize risk (and the unclear demand for "local" development).
-    return Ci.nsIContentSignatureVerifier.ContentSignatureProdRoot;
+    return Ci.nsIContentSignatureVerifier153.ContentSignatureProdRoot;
   },
 
   /**

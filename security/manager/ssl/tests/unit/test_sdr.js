@@ -34,7 +34,7 @@ add_task(function setup() {
 
 add_task(function testEncryptString() {
   let sdr = Cc["@mozilla.org/security/sdr;1"].getService(
-    Ci.nsISecretDecoderRing
+    Ci.nsISecretDecoderRing153
   );
 
   // Test valid inputs for encryptString() and decryptString().
@@ -86,7 +86,7 @@ add_task(function testEncryptString() {
 
 add_task(async function testAsyncEncryptStrings() {
   let sdr = Cc["@mozilla.org/security/sdr;1"].getService(
-    Ci.nsISecretDecoderRing
+    Ci.nsISecretDecoderRing153
   );
 
   // Test valid inputs for encryptString() and decryptString().
@@ -132,7 +132,7 @@ add_task(async function testAsyncEncryptStrings() {
 
 add_task(async function testAsyncDecryptStrings() {
   let sdr = Cc["@mozilla.org/security/sdr;1"].getService(
-    Ci.nsISecretDecoderRing
+    Ci.nsISecretDecoderRing153
   );
 
   // Test valid inputs for encryptString() and decryptString().
@@ -176,7 +176,7 @@ add_task(async function testAsyncDecryptStrings() {
 
 add_task(async function testAsyncDecryptInvalidStrings() {
   let sdr = Cc["@mozilla.org/security/sdr;1"].getService(
-    Ci.nsISecretDecoderRing
+    Ci.nsISecretDecoderRing153
   );
 
   // Test invalid inputs for sdr.asyncDecryptStrings
@@ -218,7 +218,7 @@ add_task(async function testAsyncDecryptLoggedOut() {
   token.logout();
 
   let sdr = Cc["@mozilla.org/security/sdr;1"].getService(
-    Ci.nsISecretDecoderRing
+    Ci.nsISecretDecoderRing153
   );
 
   await Assert.rejects(

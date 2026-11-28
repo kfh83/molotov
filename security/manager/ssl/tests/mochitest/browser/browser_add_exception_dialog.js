@@ -20,7 +20,7 @@ registerCleanupFunction(() => {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride(INVALID_CERT_DOMAIN, -1, {});
+  certOverrideService.clearValidityOverride153(INVALID_CERT_DOMAIN, -1, {});
 });
 
 async function onCertExceptionUI(win) {
@@ -89,7 +89,7 @@ add_task(async function test_with_subdialog() {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride(INVALID_CERT_DOMAIN, -1, {});
+  certOverrideService.clearValidityOverride153(INVALID_CERT_DOMAIN, -1, {});
 });
 
 add_task(async function test_with_dialog() {
@@ -120,5 +120,5 @@ add_task(async function test_with_dialog() {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride(INVALID_CERT_DOMAIN, -1, {});
+  certOverrideService.clearValidityOverride153(INVALID_CERT_DOMAIN, -1, {});
 });

@@ -176,6 +176,14 @@ ServiceWorkerRegistrationInfo::GetPrincipal(nsIPrincipal** aPrincipal) {
   return NS_OK;
 }
 
+NS_IMETHODIMP
+ServiceWorkerRegistrationInfo::GetPrincipal(nsIPrincipal52** aPrincipal) {
+  MOZ_ASSERT(NS_IsMainThread());
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mPrincipal);
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
 NS_IMETHODIMP ServiceWorkerRegistrationInfo::GetUnregistered(
     bool* aUnregistered) {
   MOZ_ASSERT(NS_IsMainThread());

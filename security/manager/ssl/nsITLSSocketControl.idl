@@ -7,8 +7,8 @@
 
 interface nsIInterfaceRequestor;
 interface nsITlsHandshakeCallbackListener;
-interface nsITransportSecurityInfo;
-interface nsIX509Cert;
+interface nsITransportSecurityInfo153;
+interface nsIX509Cert153;
 
 %{C++
 #include "nsStringFwd.h"
@@ -181,7 +181,7 @@ interface nsITLSSocketControl : nsISupports {
     /**
      * The securityInfo of the TLS handshake.
      */
-    readonly attribute nsITransportSecurityInfo securityInfo;
+    readonly attribute nsITransportSecurityInfo153 securityInfo;
 
     /**
      * Asynchronously obtain the securityInfo of the TLS handshake. Resolves

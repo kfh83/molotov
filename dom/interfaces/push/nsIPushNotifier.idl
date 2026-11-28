@@ -15,6 +15,7 @@
 %}
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIPushSubscription153;
 
 /**
@@ -73,7 +74,7 @@ interface nsIPushNotifier153 : nsISupports
    * the service worker registered for the |scope|. |messageId| is an opaque ID
    * used to report errors if the worker fails to handle the message.
    */
-  void notifyPush(in ACString scope, in nsIPrincipal principal,
+  void notifyPush(in ACString scope, in nsIPrincipal153 principal,
                   in AString messageId);
 
   /**
@@ -82,7 +83,7 @@ interface nsIPushNotifier153 : nsISupports
    * workers can access the |data| via the `PushMessageData` WebIDL interface.
    */
   [binaryname(NotifyPushWithData)]
-  void notifyPushWithData153(in ACString scope, in nsIPrincipal principal,
+  void notifyPushWithData153(in ACString scope, in nsIPrincipal153 principal,
                              in AString messageId,
                              in Array<uint8_t> data);
 
@@ -92,7 +93,7 @@ interface nsIPushNotifier153 : nsISupports
    * |scope|.
    */
   [binaryname(NotifySubscriptionChange)]
-  void notifySubscriptionChange153(in ACString scope, in nsIPrincipal principal,
+  void notifySubscriptionChange153(in ACString scope, in nsIPrincipal153 principal,
                                    [optional] in nsIPushSubscription153 oldSubscription);
 
   /**
@@ -104,9 +105,9 @@ interface nsIPushNotifier153 : nsISupports
    * when subscriptions are created or dropped. Other callers should listen for
    * `push-subscription-change` and resubscribe instead.
    */
-  void notifySubscriptionModified(in ACString scope, in nsIPrincipal principal);
+  void notifySubscriptionModified(in ACString scope, in nsIPrincipal153 principal);
 
-  void notifyError(in ACString scope, in nsIPrincipal principal,
+  void notifyError(in ACString scope, in nsIPrincipal153 principal,
                    in AString message, in uint32_t flags);
 };
 
@@ -149,6 +150,6 @@ interface nsIPushData153 : nsISupports
 [scriptable, builtinclass, uuid(b9d063ca-0e3f-4fee-be4b-ea9103263433)]
 interface nsIPushMessage : nsISupports
 {
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
   readonly attribute nsIPushData data;
 };

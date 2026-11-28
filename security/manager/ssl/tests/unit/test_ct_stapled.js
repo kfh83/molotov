@@ -18,13 +18,13 @@ function add_tests_in_mode(mode) {
 
   add_ct_test(
     "ct-via-ocsp.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
     true
   );
 
   add_ct_test(
     "ct-via-tls.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
     true
   );
 
@@ -32,7 +32,7 @@ function add_tests_in_mode(mode) {
   // overall there are not enough SCTs to be compliant with the policy.
   add_ct_test(
     "ct-tampered.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
 }

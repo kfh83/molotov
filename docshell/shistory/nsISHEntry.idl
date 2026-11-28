@@ -21,6 +21,7 @@ interface nsIDocShellTreeItem;
 interface nsIStructuredCloneContainer;
 interface nsIBFCacheEntry;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsISHistory153;
 interface nsIReferrerInfo;
 
@@ -461,19 +462,19 @@ interface nsISHEntry153 : nsISupports
      * that the document that was loaded to create this history entry
      * came from.
      */
-    [infallible] attribute nsIPrincipal triggeringPrincipal;
+    [infallible] attribute nsIPrincipal153 triggeringPrincipal;
 
     /**
      * Get the principal, if any, that is used when the inherit flag
      * is set.
      */
-    [infallible] attribute nsIPrincipal principalToInherit;
+    [infallible] attribute nsIPrincipal153 principalToInherit;
 
     /**
      * Get the storage principal, if any, that is used when the inherit flag is
      * set.
      */
-    [infallible] attribute nsIPrincipal partitionedPrincipalToInherit;
+    [infallible] attribute nsIPrincipal153 partitionedPrincipalToInherit;
 
     /**
      * Get the policyContainer, if any, that was used for this document load. That
@@ -582,9 +583,9 @@ interface nsISHEntry153 : nsISupports
                            in nsIInputStream inputStream,
                            in unsigned long cacheKey,
                            in ACString contentType,
-                           in nsIPrincipal triggeringPrincipal,
-                           in nsIPrincipal principalToInherit,
-                           in nsIPrincipal partitionedPrincipalToInherit,
+                           in nsIPrincipal153 triggeringPrincipal,
+                           in nsIPrincipal153 principalToInherit,
+                           in nsIPrincipal153 partitionedPrincipalToInherit,
                            in nsIPolicyContainer policyContainer,
                            in nsIDRef docshellID,
                            in boolean dynamicCreation,

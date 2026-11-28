@@ -4,12 +4,12 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 [scriptable, builtinclass, uuid(e6862533-8844-4207-a6ab-04748a29d859)]
 interface mozIExtensionServiceWorkerInfo : nsISupports
 {
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
   readonly attribute AString scriptURL;
   readonly attribute AString clientInfoId;
   readonly attribute unsigned long long descriptorId;

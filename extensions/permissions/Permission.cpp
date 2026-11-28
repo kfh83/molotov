@@ -72,6 +72,13 @@ Permission::GetPrincipal(nsIPrincipal** aPrincipal) {
 }
 
 NS_IMETHODIMP
+Permission::GetPrincipal(nsIPrincipal52** aPrincipal) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mPrincipal);
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 Permission::GetType(nsACString& aType) {
   aType = mType;
   return NS_OK;
@@ -113,6 +120,13 @@ Permission::Matches(nsIPrincipal* aPrincipal, bool aExactHost, bool* aMatches) {
   NS_ENSURE_ARG_POINTER(aMatches);
 
   return mPrincipal->EqualsForPermission(aPrincipal, aExactHost, aMatches);
+}
+
+NS_IMETHODIMP
+Permission::Matches(nsIPrincipal52* aPrincipal, bool aExactHost,
+                    bool* aMatches) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return Matches(principal, aExactHost, aMatches);
 }
 
 NS_IMETHODIMP

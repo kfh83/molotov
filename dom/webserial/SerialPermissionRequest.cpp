@@ -203,6 +203,13 @@ SerialPermissionRequest::GetPrincipal(nsIPrincipal** aPrincipal) {
 }
 
 NS_IMETHODIMP
+SerialPermissionRequest::GetPrincipal(nsIPrincipal52** aPrincipal) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(Principal());
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 SerialPermissionRequest::GetTopLevelPrincipal(nsIPrincipal** aPrincipal) {
   NS_IF_ADDREF(*aPrincipal = mWindowGlobalParent->TopWindowContext()
                                  ->DocumentPrincipal());

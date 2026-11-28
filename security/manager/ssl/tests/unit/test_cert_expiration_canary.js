@@ -49,7 +49,7 @@ add_task(async function () {
     certDB,
     ee,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     threeWeeksFromNowInSeconds,
     false,
     "test.example.com"

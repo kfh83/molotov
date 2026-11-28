@@ -966,7 +966,7 @@ nsresult nsHttpChannel::OnBeforeConnect() {
   }
 
   // Check if we already know about the HSTS status of the host
-  nsISiteSecurityService* sss = gHttpHandler->GetSSService();
+  nsISiteSecurityService153* sss = gHttpHandler->GetSSService();
   NS_ENSURE_TRUE(sss, NS_ERROR_OUT_OF_MEMORY);
   bool isSecureURI;
   OriginAttributes originAttributes;
@@ -2815,7 +2815,7 @@ nsresult nsHttpChannel::ProcessHSTSHeader(nsITransportSecurityInfo* aSecInfo) {
     return NS_ERROR_FAILURE;
   }
 
-  nsISiteSecurityService* sss = gHttpHandler->GetSSService();
+  nsISiteSecurityService153* sss = gHttpHandler->GetSSService();
   NS_ENSURE_TRUE(sss, NS_ERROR_OUT_OF_MEMORY);
 
   OriginAttributes originAttributes;

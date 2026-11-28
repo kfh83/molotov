@@ -6,7 +6,7 @@
 
 interface nsIURI;
 interface nsIDOMNode;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 // Firefox 52's `typedef unsigned long nsContentPolicyType;` gives way to
 // 153's typedef of the nsIContentPolicy153 cenum: the TYPE_* constants below

@@ -77,15 +77,15 @@ class nsIOService final : public nsIIOService,
                                 nsIProtocolHandler** _retval) override;
   NS_IMETHOD GetProtocolFlags(const char* aScheme, uint32_t* _retval) override;
   NS_IMETHOD NewChannelFromURI2(nsIURI* aURI, nsIDOMNode* aLoadingNode,
-                                nsIPrincipal* aLoadingPrincipal,
-                                nsIPrincipal* aTriggeringPrincipal,
+                                nsIPrincipal52* aLoadingPrincipal,
+                                nsIPrincipal52* aTriggeringPrincipal,
                                 uint32_t aSecurityFlags,
                                 uint32_t aContentPolicyType,
                                 nsIChannel** _retval) override;
   NS_IMETHOD NewChannel2(const nsACString& aSpec, const char* aOriginCharset,
                          nsIURI* aBaseURI, nsIDOMNode* aLoadingNode,
-                         nsIPrincipal* aLoadingPrincipal,
-                         nsIPrincipal* aTriggeringPrincipal,
+                         nsIPrincipal52* aLoadingPrincipal,
+                         nsIPrincipal52* aTriggeringPrincipal,
                          uint32_t aSecurityFlags, uint32_t aContentPolicyType,
                          nsIChannel** _retval) override;
   NS_IMETHOD NewChannelFromURI(nsIURI* aURI, nsIChannel** _retval) override;

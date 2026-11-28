@@ -80,7 +80,8 @@ class nsCertOverrideEntry final : public PLDHashEntryHdr {
   nsCString mKeyString;
 };
 
-class nsCertOverrideService final : public nsICertOverrideService,
+class nsCertOverrideService final : public nsICertOverrideService52,
+                                    public nsICertOverrideService,
                                     public nsIObserver,
                                     public nsSupportsWeakReference,
                                     public nsIAsyncShutdownBlocker {
@@ -89,6 +90,28 @@ class nsCertOverrideService final : public nsICertOverrideService,
   NS_DECL_NSICERTOVERRIDESERVICE
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIASYNCSHUTDOWNBLOCKER
+
+  NS_IMETHOD RememberValidityOverride(const nsACString& aHostName,
+                                      int32_t aPort, nsIX509Cert52* aCert,
+                                      uint32_t aOverrideBits,
+                                      bool aTemporary) override;
+  NS_IMETHOD RememberTemporaryValidityOverrideUsingFingerprint(
+      const nsACString& aHostName, int32_t aPort,
+      const nsACString& aCertFingerprint, uint32_t aOverrideBits) override;
+  NS_IMETHOD HasMatchingOverride(const nsACString& aHostName, int32_t aPort,
+                                 nsIX509Cert52* aCert, uint32_t* aOverrideBits,
+                                 bool* aIsTemporary, bool* _retval) override;
+  NS_IMETHOD GetValidityOverride(const nsACString& aHostName, int32_t aPort,
+                                 nsACString& aHashAlg,
+                                 nsACString& aFingerprint,
+                                 uint32_t* aOverrideBits, bool* aIsTemporary,
+                                 bool* _retval) override;
+  NS_IMETHOD ClearValidityOverride(const nsACString& aHostName,
+                                   int32_t aPort) override;
+  NS_IMETHOD IsCertUsedForOverrides(nsIX509Cert52* aCert,
+                                    bool aCheckTemporaries,
+                                    bool aCheckPermanents,
+                                    uint32_t* _retval) override;
 
   nsCertOverrideService();
 

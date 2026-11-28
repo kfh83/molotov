@@ -581,7 +581,7 @@ const CertCleaner = {
       Ci.nsICertOverrideService
     );
 
-    overrideService.clearValidityOverride(aHost, -1, aOriginAttributes);
+    overrideService.clearValidityOverride153(aHost, -1, aOriginAttributes);
   },
 
   deleteByPrincipal(aPrincipal) {
@@ -602,7 +602,7 @@ const CertCleaner = {
         )
       )
       .forEach(({ asciiHost, port }) =>
-        overrideService.clearValidityOverride(asciiHost, port, {})
+        overrideService.clearValidityOverride153(asciiHost, port, {})
       );
   },
 
@@ -1685,7 +1685,7 @@ const PreferencesCleaner = {
       // / normal mode.
       let isPrivateBrowsing =
         aOriginAttributesPattern.privateBrowsingId !=
-        Ci.nsIScriptSecurityManager.DEFAULT_PRIVATE_BROWSING_ID;
+        Ci.nsIScriptSecurityManager153.DEFAULT_PRIVATE_BROWSING_ID;
       loadContext = isPrivateBrowsing
         ? Cu.createPrivateLoadContext()
         : Cu.createLoadContext();
@@ -1840,13 +1840,13 @@ const ClientAuthRememberCleaner = {
 const HSTSCleaner = {
   async deleteByHost(aHost, aOriginAttributes) {
     let sss = Cc["@mozilla.org/ssservice;1"].getService(
-      Ci.nsISiteSecurityService
+      Ci.nsISiteSecurityService153
     );
     let uri = Services.io.newURI("https://" + aHost);
     sss.resetState(
       uri,
       aOriginAttributes,
-      Ci.nsISiteSecurityService.RootDomain
+      Ci.nsISiteSecurityService153.RootDomain
     );
   },
 
@@ -1857,19 +1857,19 @@ const HSTSCleaner = {
   async deleteBySite(aSchemelessSite, _aOriginAttributesPattern) {
     // TODO: aOriginAttributesPattern.
     let sss = Cc["@mozilla.org/ssservice;1"].getService(
-      Ci.nsISiteSecurityService
+      Ci.nsISiteSecurityService153
     );
 
     // Add brackets to IPv6 sites to ensure URI creation succeeds.
     let uri = Services.io.newURI("https://" + aSchemelessSite);
-    sss.resetState(uri, {}, Ci.nsISiteSecurityService.BaseDomain);
+    sss.resetState(uri, {}, Ci.nsISiteSecurityService153.BaseDomain);
   },
 
   async deleteAll() {
     // Clear site security settings - no support for ranges in this
     // interface either, so we clearAll().
     let sss = Cc["@mozilla.org/ssservice;1"].getService(
-      Ci.nsISiteSecurityService
+      Ci.nsISiteSecurityService153
     );
     sss.clearAll();
   },

@@ -39,10 +39,10 @@ add_task(async function test_add_module() {
 
   await moduleLoadedPromise;
   let pkcs11ModuleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   ok(
-    (await pkcs11ModuleDB.listModules())
+    (await pkcs11ModuleDB.listModules153())
       .map(module => module.name)
       .includes("TestModule"),
     "Should have loaded 'TestModule'"
@@ -69,10 +69,10 @@ add_task(async function test_delete_module() {
 
   await moduleUnloadedPromise;
   let pkcs11ModuleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   ok(
-    !(await pkcs11ModuleDB.listModules())
+    !(await pkcs11ModuleDB.listModules153())
       .map(module => module.name)
       .includes("TestModule"),
     "Should have unloaded 'TestModule'"

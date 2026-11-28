@@ -145,13 +145,11 @@ var IdentityHandler = {
       aBrowser.securityUI.secInfo.serverCert.getBase64DERString();
 
     try {
-      result.securityException = lazy.OverrideService.hasMatchingOverride(
-        uri.host,
-        uri.port,
-        {},
-        cert,
-        {}
-      );
+      result.securityException = lazy.OverrideService.hasMatchingOverride153(uri.host,
+      uri.port,
+      {},
+      cert,
+      {});
 
       // If an override exists, the connection is being allowed but should not
       // be considered secure.

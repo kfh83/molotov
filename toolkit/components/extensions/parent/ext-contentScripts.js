@@ -15,7 +15,7 @@ function getOriginAttributesPatternForCookieStoreId(cookieStoreId) {
     return {
       userContextId: Ci.nsIScriptSecurityManager.DEFAULT_USER_CONTEXT_ID,
       privateBrowsingId:
-        Ci.nsIScriptSecurityManager.DEFAULT_PRIVATE_BROWSING_ID,
+        Ci.nsIScriptSecurityManager153.DEFAULT_PRIVATE_BROWSING_ID,
     };
   }
   if (isPrivateCookieStoreId(cookieStoreId)) {

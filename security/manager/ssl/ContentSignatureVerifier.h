@@ -14,13 +14,22 @@
 #define NS_CONTENTSIGNATUREVERIFIER_CONTRACTID \
   "@mozilla.org/security/contentsignatureverifier;1"
 
-class ContentSignatureVerifier final : public nsIContentSignatureVerifier {
+class ContentSignatureVerifier final : public nsIContentSignatureVerifier52,
+                                       public nsIContentSignatureVerifier {
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSICONTENTSIGNATUREVERIFIER52
   NS_DECL_NSICONTENTSIGNATUREVERIFIER
 
  private:
   ~ContentSignatureVerifier() = default;
+
+  // The context of the 52 streaming verification.
+  bool mHasContext = false;
+  nsCString mData;
+  nsCString mCSHeader;
+  nsCString mCertChain;
+  nsCString mName;
 };
 
 #endif  // ContentSignatureVerifier_h

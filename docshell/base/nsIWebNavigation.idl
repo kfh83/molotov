@@ -7,7 +7,7 @@
 interface nsIInputStream;
 interface nsISHistory;
 interface nsIURI;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIChildSHistory;
 webidl Document;
 

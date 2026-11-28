@@ -266,7 +266,7 @@ StorageObserver::Observe(nsISupports* aSubject, const char* aTopic,
   // while in session-only mode
   if (!strcmp(aTopic, "perm-changed")) {
     // Check for cookie permission change
-    nsCOMPtr<nsIPermission> perm(do_QueryInterface(aSubject));
+    nsCOMPtr<nsIPermission153> perm(do_QueryInterface(aSubject));
     if (!perm) {
       return NS_OK;
     }

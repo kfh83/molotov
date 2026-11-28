@@ -63,7 +63,7 @@ function contents_is_as_expected() {
 
 function process_headers() {
   let SSService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
 
   let uris = [
@@ -80,7 +80,7 @@ function process_headers() {
     let maxAge = "max-age=" + (i + 31536000);
     // have every other URI set includeSubdomains
     let includeSubdomains = uriIndex % 2 == 1 ? "; includeSubdomains" : "";
-    SSService.processHeader(uris[uriIndex], maxAge + includeSubdomains);
+    SSService.processHeader153(uris[uriIndex], maxAge + includeSubdomains);
   }
 }
 

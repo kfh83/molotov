@@ -149,22 +149,18 @@ function run_port_equivalency_test(inPort, outPort) {
   ].getService(Ci.nsICertOverrideService);
   let cert = constructCertFromFile("bad_certs/default-ee.pem");
   let expectedTemporary = true;
-  certOverrideService.rememberValidityOverride(
-    "example.com",
-    inPort,
-    {},
-    cert,
-    expectedTemporary
-  );
+  certOverrideService.rememberValidityOverride153("example.com",
+  inPort,
+  {},
+  cert,
+  expectedTemporary);
   let actualTemporary = {};
   Assert.ok(
-    certOverrideService.hasMatchingOverride(
-      "example.com",
-      outPort,
-      {},
-      cert,
-      actualTemporary
-    ),
+    certOverrideService.hasMatchingOverride153("example.com",
+    outPort,
+    {},
+    cert,
+    actualTemporary),
     `override set on port ${inPort} should match port ${outPort}`
   );
   equal(
@@ -173,18 +169,16 @@ function run_port_equivalency_test(inPort, outPort) {
     "input override temporary value should match output temporary value"
   );
   Assert.ok(
-    !certOverrideService.hasMatchingOverride("example.com", 563, {}, cert, {}),
+    !certOverrideService.hasMatchingOverride153("example.com", 563, {}, cert, {}),
     `override set on port ${inPort} should not match port 563`
   );
-  certOverrideService.clearValidityOverride("example.com", inPort, {});
+  certOverrideService.clearValidityOverride153("example.com", inPort, {});
   Assert.ok(
-    !certOverrideService.hasMatchingOverride(
-      "example.com",
-      outPort,
-      {},
-      cert,
-      {}
-    ),
+    !certOverrideService.hasMatchingOverride153("example.com",
+    outPort,
+    {},
+    cert,
+    {}),
     `override cleared on port ${inPort} should match port ${outPort}`
   );
 }
@@ -283,7 +277,7 @@ function add_simple_tests() {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.clearValidityOverride("mitm.example.com", 8443, {});
+    certOverrideService.clearValidityOverride153("mitm.example.com", 8443, {});
     run_next_test();
   });
   add_cert_override_test("mitm.example.com", MOZILLA_PKIX_ERROR_MITM_DETECTED);
@@ -295,7 +289,7 @@ function add_simple_tests() {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.clearValidityOverride("mitm.example.com", 8443, {});
+    certOverrideService.clearValidityOverride153("mitm.example.com", 8443, {});
     run_next_test();
   });
   // If the canary issuer doesn't match the one we see, we exepct and unknown
@@ -311,7 +305,7 @@ function add_simple_tests() {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.clearValidityOverride("mitm.example.com", 8443, {});
+    certOverrideService.clearValidityOverride153("mitm.example.com", 8443, {});
     run_next_test();
   });
   add_cert_override_test("mitm.example.com", SEC_ERROR_UNKNOWN_ISSUER);
@@ -363,11 +357,9 @@ function add_simple_tests() {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.clearValidityOverride(
-      "end-entity-issued-by-v1-cert.example.com",
-      8443,
-      {}
-    );
+    certOverrideService.clearValidityOverride153("end-entity-issued-by-v1-cert.example.com",
+    8443,
+    {});
     let v1Cert = constructCertFromFile("bad_certs/v1Cert.pem");
     setCertTrust(v1Cert, "CTu,,");
     clearSessionCache();
@@ -449,24 +441,20 @@ function add_simple_tests() {
     );
     let cert = constructCertFromFile("bad_certs/idn-certificate.pem");
     Assert.ok(
-      certOverrideService.hasMatchingOverride(
-        uri.asciiHost,
-        8443,
-        {},
-        cert,
-        {}
-      ),
+      certOverrideService.hasMatchingOverride153(uri.asciiHost,
+      8443,
+      {},
+      cert,
+      {}),
       "IDN certificate should have matching override using ascii host"
     );
     Assert.throws(
       () =>
-        !certOverrideService.hasMatchingOverride(
-          uri.displayHost,
-          8443,
-          {},
-          cert,
-          {}
-        ),
+        !certOverrideService.hasMatchingOverride153(uri.displayHost,
+        8443,
+        {},
+        cert,
+        {}),
       /NS_ERROR_ILLEGAL_VALUE/,
       "IDN certificate should not have matching override using (non-ascii) host"
     );
@@ -475,13 +463,11 @@ function add_simple_tests() {
     );
     Assert.throws(
       () =>
-        !certOverrideService.hasMatchingOverride(
-          invalidHost,
-          8443,
-          {},
-          cert,
-          {}
-        ),
+        !certOverrideService.hasMatchingOverride153(invalidHost,
+        8443,
+        {},
+        cert,
+        {}),
       /NS_ERROR_ILLEGAL_VALUE/,
       "hasMatchingOverride should not truncate high-bytes"
     );
@@ -494,149 +480,121 @@ function add_simple_tests() {
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
     let cert = constructCertFromFile("bad_certs/default-ee.pem");
-    certOverrideService.rememberValidityOverride(
-      "example.com",
-      443,
-      {},
-      cert,
-      false
-    );
+    certOverrideService.rememberValidityOverride153("example.com",
+    443,
+    {},
+    cert,
+    false);
     Assert.ok(
-      certOverrideService.hasMatchingOverride("example.com", 443, {}, cert, {}),
+      certOverrideService.hasMatchingOverride153("example.com", 443, {}, cert, {}),
       "Should have added override for example.com:443"
     );
-    certOverrideService.rememberValidityOverride(
-      "example.com",
-      80,
-      {},
-      cert,
-      false
-    );
-    certOverrideService.rememberValidityOverride("::1", 80, {}, cert, false);
+    certOverrideService.rememberValidityOverride153("example.com",
+    80,
+    {},
+    cert,
+    false);
+    certOverrideService.rememberValidityOverride153("::1", 80, {}, cert, false);
     Assert.ok(
-      certOverrideService.hasMatchingOverride("example.com", 80, {}, cert, {}),
+      certOverrideService.hasMatchingOverride153("example.com", 80, {}, cert, {}),
       "Should have added override for example.com:80"
     );
-    certOverrideService.rememberValidityOverride(
-      "example.org",
-      443,
-      {},
-      cert,
-      false
-    );
+    certOverrideService.rememberValidityOverride153("example.org",
+    443,
+    {},
+    cert,
+    false);
     Assert.ok(
-      certOverrideService.hasMatchingOverride("example.org", 443, {}, cert, {}),
+      certOverrideService.hasMatchingOverride153("example.org", 443, {}, cert, {}),
       "Should have added override for example.org:443"
     );
     Assert.ok(
-      certOverrideService.hasMatchingOverride("::1", 80, {}, cert, {}),
+      certOverrideService.hasMatchingOverride153("::1", 80, {}, cert, {}),
       "Should have added override for [::1]:80"
     );
     // When in a private browsing context, overrides added in non-private
     // contexts should match (but not vice-versa).
     Assert.ok(
-      certOverrideService.hasMatchingOverride(
-        "example.org",
-        443,
-        { privateBrowsingId: 1 },
-        cert,
-        {}
-      ),
-      "Should have override for example.org:443 with privateBrowsingId 1"
-    );
-    Assert.ok(
-      certOverrideService.hasMatchingOverride(
-        "example.org",
-        443,
-        { privateBrowsingId: 2 },
-        cert,
-        {}
-      ),
-      "Should have override for example.org:443 with privateBrowsingId 2"
-    );
-    Assert.ok(
-      certOverrideService.hasMatchingOverride(
-        "example.org",
-        443,
-        { firstPartyDomain: "example.org", userContextId: 1 },
-        cert,
-        {}
-      ),
-      "Should ignore firstPartyDomain and userContextId when checking overrides"
-    );
-    certOverrideService.rememberValidityOverride(
-      "example.org",
-      80,
-      {},
-      cert,
-      true
-    );
-    Assert.ok(
-      certOverrideService.hasMatchingOverride("example.org", 80, {}, cert, {}),
-      "Should have added override for example.org:80"
-    );
-    certOverrideService.rememberValidityOverride(
-      "test.example.org",
-      443,
-      { firstPartyDomain: "example.org", userContextId: 1 },
-      cert,
-      false
-    );
-    Assert.ok(
-      certOverrideService.hasMatchingOverride(
-        "test.example.org",
-        443,
-        {},
-        cert,
-        {}
-      ),
-      "Should ignore firstPartyDomain and userContextId when adding overrides"
-    );
-    Assert.ok(
-      certOverrideService.hasMatchingOverride(
-        "test.example.org",
-        443,
-        { firstPartyDomain: "example.com", userContextId: 2 },
-        cert,
-        {}
-      ),
-      "Should ignore firstPartyDomain and userContextId when checking overrides"
-    );
-    certOverrideService.rememberValidityOverride(
-      "example.test",
+      certOverrideService.hasMatchingOverride153("example.org",
       443,
       { privateBrowsingId: 1 },
       cert,
-      false
+      {}),
+      "Should have override for example.org:443 with privateBrowsingId 1"
     );
     Assert.ok(
-      certOverrideService.hasMatchingOverride(
-        "example.test",
-        443,
-        { privateBrowsingId: 1 },
-        cert,
-        {}
-      ),
+      certOverrideService.hasMatchingOverride153("example.org",
+      443,
+      { privateBrowsingId: 2 },
+      cert,
+      {}),
+      "Should have override for example.org:443 with privateBrowsingId 2"
+    );
+    Assert.ok(
+      certOverrideService.hasMatchingOverride153("example.org",
+      443,
+      { firstPartyDomain: "example.org", userContextId: 1 },
+      cert,
+      {}),
+      "Should ignore firstPartyDomain and userContextId when checking overrides"
+    );
+    certOverrideService.rememberValidityOverride153("example.org",
+    80,
+    {},
+    cert,
+    true);
+    Assert.ok(
+      certOverrideService.hasMatchingOverride153("example.org", 80, {}, cert, {}),
+      "Should have added override for example.org:80"
+    );
+    certOverrideService.rememberValidityOverride153("test.example.org",
+    443,
+    { firstPartyDomain: "example.org", userContextId: 1 },
+    cert,
+    false);
+    Assert.ok(
+      certOverrideService.hasMatchingOverride153("test.example.org",
+      443,
+      {},
+      cert,
+      {}),
+      "Should ignore firstPartyDomain and userContextId when adding overrides"
+    );
+    Assert.ok(
+      certOverrideService.hasMatchingOverride153("test.example.org",
+      443,
+      { firstPartyDomain: "example.com", userContextId: 2 },
+      cert,
+      {}),
+      "Should ignore firstPartyDomain and userContextId when checking overrides"
+    );
+    certOverrideService.rememberValidityOverride153("example.test",
+    443,
+    { privateBrowsingId: 1 },
+    cert,
+    false);
+    Assert.ok(
+      certOverrideService.hasMatchingOverride153("example.test",
+      443,
+      { privateBrowsingId: 1 },
+      cert,
+      {}),
       "Should have added override for example.test:443 with privateBrowsingId 1"
     );
     Assert.ok(
-      !certOverrideService.hasMatchingOverride(
-        "example.test",
-        443,
-        { privateBrowsingId: 2 },
-        cert,
-        {}
-      ),
+      !certOverrideService.hasMatchingOverride153("example.test",
+      443,
+      { privateBrowsingId: 2 },
+      cert,
+      {}),
       "Should not have override for example.test:443 with privateBrowsingId 2"
     );
     Assert.ok(
-      !certOverrideService.hasMatchingOverride(
-        "example.test",
-        443,
-        {},
-        cert,
-        {}
-      ),
+      !certOverrideService.hasMatchingOverride153("example.test",
+      443,
+      {},
+      cert,
+      {}),
       "Should not have override for example.test:443 with non-private OriginAttributes"
     );
     // Clear them all...
@@ -644,41 +602,35 @@ function add_simple_tests() {
 
     // And ensure they're all gone.
     Assert.ok(
-      !certOverrideService.hasMatchingOverride(
-        "example.com",
-        443,
-        {},
-        cert,
-        {}
-      ),
+      !certOverrideService.hasMatchingOverride153("example.com",
+      443,
+      {},
+      cert,
+      {}),
       "Should have removed override for example.com:443"
     );
     Assert.ok(
-      !certOverrideService.hasMatchingOverride("example.com", 80, {}, cert, {}),
+      !certOverrideService.hasMatchingOverride153("example.com", 80, {}, cert, {}),
       "Should have removed override for example.com:80"
     );
     Assert.ok(
-      !certOverrideService.hasMatchingOverride(
-        "example.org",
-        443,
-        {},
-        cert,
-        {}
-      ),
+      !certOverrideService.hasMatchingOverride153("example.org",
+      443,
+      {},
+      cert,
+      {}),
       "Should have removed override for example.org:443"
     );
     Assert.ok(
-      !certOverrideService.hasMatchingOverride("example.org", 80, {}, cert, {}),
+      !certOverrideService.hasMatchingOverride153("example.org", 80, {}, cert, {}),
       "Should have removed override for example.org:80"
     );
     Assert.ok(
-      !certOverrideService.hasMatchingOverride(
-        "example.org",
-        443,
-        { privateBrowsingId: 1 },
-        cert,
-        {}
-      ),
+      !certOverrideService.hasMatchingOverride153("example.org",
+      443,
+      { privateBrowsingId: 1 },
+      cert,
+      {}),
       "Should have removed override for example.org:443 with privateBrowsingId 1"
     );
 

@@ -599,7 +599,7 @@ add_task(async function checkViewSource_feltPrivacyToFalse() {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride("expired.example.com", -1, {});
+  certOverrideService.clearValidityOverride153("expired.example.com", -1, {});
 
   loaded = BrowserTestUtils.waitForErrorPage(browser);
   BrowserCommands.reloadSkipCache();
@@ -1082,7 +1082,7 @@ async function assertViewSourceNetErrorPage({
   const certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride(expectedHostname, -1, {});
+  certOverrideService.clearValidityOverride153(expectedHostname, -1, {});
 
   // To ensure the state is reset, reload and wait for the error page to return.
   info("Reloading to ensure the certificate override was cleared.");

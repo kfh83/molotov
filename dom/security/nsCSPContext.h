@@ -56,7 +56,7 @@ class nsCSPContext : public nsIContentSecurityPolicy,
                                  int32_t aLineNum, const nsAString& aNonce,
                                  const nsAString& aContent) override;
   NS_IMETHOD SetRequestContext(nsIDOMDocument* aDocument,
-                               nsIPrincipal* aPrincipal) override;
+                               nsIPrincipal52* aPrincipal) override;
   NS_IMETHOD RequireSRIForType(nsContentPolicyType aContentType,
                                bool* aRequiresSRI) override;
   NS_IMETHOD PermitsAncestry(nsIDocShell* aDocShell,

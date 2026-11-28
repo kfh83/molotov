@@ -12,6 +12,7 @@ interface nsIURI;
 interface nsIFile;
 interface nsIDOMNode;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsILoadInfo;
 interface nsIWebTransport;
 interface nsISuspendableChannelWrapper;
@@ -294,16 +295,16 @@ interface nsIIOService153 : nsISupports
     [binaryname(NewChannelFromURI)]
     nsIChannel newChannelFromURI153(in nsIURI aURI,
                                  in Node aLoadingNode,
-                                 in nsIPrincipal aLoadingPrincipal,
-                                 in nsIPrincipal aTriggeringPrincipal,
+                                 in nsIPrincipal153 aLoadingPrincipal,
+                                 in nsIPrincipal153 aTriggeringPrincipal,
                                  in unsigned long aSecurityFlags,
                                  in nsContentPolicyType aContentPolicyType);
 
     [noscript, nostdcall, notxpcom]
     nsresult NewChannelFromURIWithClientAndController(in nsIURI aURI,
                                                       in Node aLoadingNode,
-                                                      in nsIPrincipal aLoadingPrincipal,
-                                                      in nsIPrincipal aTriggeringPrincipal,
+                                                      in nsIPrincipal153 aLoadingPrincipal,
+                                                      in nsIPrincipal153 aTriggeringPrincipal,
                                                       in const_MaybeClientInfoRef aLoadingClientInfo,
                                                       in const_MaybeServiceWorkerDescriptorRef aController,
                                                       in unsigned long aSecurityFlags,
@@ -325,8 +326,8 @@ interface nsIIOService153 : nsISupports
                           in string aOriginCharset,
                           in nsIURI aBaseURI,
                           in Node aLoadingNode,
-                          in nsIPrincipal aLoadingPrincipal,
-                          in nsIPrincipal aTriggeringPrincipal,
+                          in nsIPrincipal153 aLoadingPrincipal,
+                          in nsIPrincipal153 aTriggeringPrincipal,
                           in unsigned long aSecurityFlags,
                           in nsContentPolicyType aContentPolicyType);
 
@@ -476,8 +477,8 @@ interface nsIIOService153 : nsISupports
                                                in nsIURI aProxyURI,
                                                in unsigned long aProxyFlags,
                                                in Node aLoadingNode,
-                                               in nsIPrincipal aLoadingPrincipal,
-                                               in nsIPrincipal aTriggeringPrincipal,
+                                               in nsIPrincipal153 aLoadingPrincipal,
+                                               in nsIPrincipal153 aTriggeringPrincipal,
                                                in unsigned long aSecurityFlags,
                                                in nsContentPolicyType aContentPolicyType);
 

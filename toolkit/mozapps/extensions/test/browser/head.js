@@ -516,13 +516,11 @@ function addCertOverride(host) {
           let cos = Cc["@mozilla.org/security/certoverride;1"].getService(
             Ci.nsICertOverrideService
           );
-          cos.rememberValidityOverride(
-            host,
-            -1,
-            {},
-            securityInfo.serverCert,
-            false
-          );
+          cos.rememberValidityOverride153(host,
+          -1,
+          {},
+          securityInfo.serverCert,
+          false);
           resolve();
           return;
         }

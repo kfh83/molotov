@@ -149,11 +149,9 @@ var serverRichList = {
     );
 
     if (retVals.deleteConfirmed) {
-      overrideService.clearValidityOverride(
-        selectedItem.attributes.host.value,
-        selectedItem.attributes.port.value,
-        JSON.parse(selectedItem.attributes.originAttributes.value)
-      );
+      overrideService.clearValidityOverride153(selectedItem.attributes.host.value,
+      selectedItem.attributes.port.value,
+      JSON.parse(selectedItem.attributes.originAttributes.value));
       this.buildRichList();
     }
   },
@@ -319,24 +317,24 @@ function LoadCerts() {
   certdb = Cc["@mozilla.org/security/x509certdb;1"].getService(
     Ci.nsIX509CertDB
   );
-  var certcache = certdb.getCerts();
+  var certcache = certdb.getCerts153();
 
   caTreeView = Cc["@mozilla.org/security/nsCertTree;1"].createInstance(
     Ci.nsICertTree
   );
-  caTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.CA_CERT);
+  caTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.CA_CERT);
   document.getElementById("ca-tree").view = caTreeView;
 
   emailTreeView = Cc["@mozilla.org/security/nsCertTree;1"].createInstance(
     Ci.nsICertTree
   );
-  emailTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.EMAIL_CERT);
+  emailTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.EMAIL_CERT);
   document.getElementById("email-tree").view = emailTreeView;
 
   userTreeView = Cc["@mozilla.org/security/nsCertTree;1"].createInstance(
     Ci.nsICertTree
   );
-  userTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.USER_CERT);
+  userTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.USER_CERT);
   document.getElementById("user-tree").view = userTreeView;
 
   clientAuthRememberService = Cc[
@@ -573,26 +571,26 @@ function nothingOrContainerSelected(certTree) {
 }
 
 async function promptError(aErrorCode) {
-  if (aErrorCode != Ci.nsIX509CertDB.Success) {
+  if (aErrorCode != Ci.nsIX509CertDB153.Success) {
     let msgName = "pkcs12-unknown-err";
     switch (aErrorCode) {
-      case Ci.nsIX509CertDB.ERROR_PKCS12_NOSMARTCARD_EXPORT:
+      case Ci.nsIX509CertDB153.ERROR_PKCS12_NOSMARTCARD_EXPORT:
         msgName = "pkcs12-info-no-smartcard-backup";
         break;
-      case Ci.nsIX509CertDB.ERROR_PKCS12_RESTORE_FAILED:
+      case Ci.nsIX509CertDB153.ERROR_PKCS12_RESTORE_FAILED:
         msgName = "pkcs12-unknown-err-restore";
         break;
-      case Ci.nsIX509CertDB.ERROR_PKCS12_BACKUP_FAILED:
+      case Ci.nsIX509CertDB153.ERROR_PKCS12_BACKUP_FAILED:
         msgName = "pkcs12-unknown-err-backup";
         break;
-      case Ci.nsIX509CertDB.ERROR_PKCS12_CERT_COLLISION:
-      case Ci.nsIX509CertDB.ERROR_PKCS12_DUPLICATE_DATA:
+      case Ci.nsIX509CertDB153.ERROR_PKCS12_CERT_COLLISION:
+      case Ci.nsIX509CertDB153.ERROR_PKCS12_DUPLICATE_DATA:
         msgName = "pkcs12-dup-data";
         break;
-      case Ci.nsIX509CertDB.ERROR_BAD_PASSWORD:
+      case Ci.nsIX509CertDB153.ERROR_BAD_PASSWORD:
         msgName = "pk11-bad-password";
         break;
-      case Ci.nsIX509CertDB.ERROR_DECODE_ERROR:
+      case Ci.nsIX509CertDB153.ERROR_DECODE_ERROR:
         msgName = "pkcs12-decode-err";
         break;
       default:
@@ -663,11 +661,7 @@ async function backupCerts() {
     ) {
       let password = {};
       if (certdialogs.setPKCS12FilePassword(window, password)) {
-        let errorCode = certdb.exportPKCS12File(
-          fp.file,
-          selected_certs,
-          password.value
-        );
+        let errorCode = certdb.exportPKCS12File153(fp.file, selected_certs, password.value);
         promptError(errorCode);
       }
     }
@@ -749,27 +743,27 @@ async function restoreCerts() {
     } else {
       // Otherwise, assume it's a PKCS12 file and import it that way.
       let password = {};
-      let errorCode = Ci.nsIX509CertDB.ERROR_BAD_PASSWORD;
+      let errorCode = Ci.nsIX509CertDB153.ERROR_BAD_PASSWORD;
       while (
-        errorCode == Ci.nsIX509CertDB.ERROR_BAD_PASSWORD &&
+        errorCode == Ci.nsIX509CertDB153.ERROR_BAD_PASSWORD &&
         certdialogs.getPKCS12FilePassword(window, password)
       ) {
-        errorCode = certdb.importPKCS12File(fp.file, password.value);
+        errorCode = certdb.importPKCS12File153(fp.file, password.value);
         if (
-          errorCode == Ci.nsIX509CertDB.ERROR_BAD_PASSWORD &&
+          errorCode == Ci.nsIX509CertDB153.ERROR_BAD_PASSWORD &&
           !password.value.length
         ) {
           // It didn't like empty string password, try no password.
-          errorCode = certdb.importPKCS12File(fp.file, null);
+          errorCode = certdb.importPKCS12File153(fp.file, null);
         }
         promptError(errorCode);
       }
     }
 
-    var certcache = certdb.getCerts();
-    userTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.USER_CERT);
+    var certcache = certdb.getCerts153();
+    userTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.USER_CERT);
     userTreeView.selection.clearSelection();
-    caTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.CA_CERT);
+    caTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.CA_CERT);
     caTreeView.selection.clearSelection();
     enableBackupAllButton();
   });
@@ -853,8 +847,8 @@ async function addCACerts() {
   fp.open(rv => {
     if (rv == Ci.nsIFilePicker.returnOK) {
       certdb.importCertsFromFile(fp.file, Ci.nsIX509Cert.CA_CERT);
-      let certcache = certdb.getCerts();
-      caTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.CA_CERT);
+      let certcache = certdb.getCerts153();
+      caTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.CA_CERT);
       caTreeView.selection.clearSelection();
     }
   });
@@ -872,10 +866,10 @@ async function addEmailCert() {
   fp.open(rv => {
     if (rv == Ci.nsIFilePicker.returnOK) {
       certdb.importCertsFromFile(fp.file, Ci.nsIX509Cert.EMAIL_CERT);
-      var certcache = certdb.getCerts();
-      emailTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.EMAIL_CERT);
+      var certcache = certdb.getCerts153();
+      emailTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.EMAIL_CERT);
       emailTreeView.selection.clearSelection();
-      caTreeView.loadCertsFromCache(certcache, Ci.nsIX509Cert.CA_CERT);
+      caTreeView.loadCertsFromCache153(certcache, Ci.nsIX509Cert.CA_CERT);
       caTreeView.selection.clearSelection();
     }
   });

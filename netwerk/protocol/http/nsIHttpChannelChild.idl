@@ -22,6 +22,7 @@ using OptionalCorsPreflightArgs = Maybe<net::CorsPreflightArgs>;
 [ref] native const_OriginAttributes(const mozilla::OriginAttributes);
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 
 [uuid(d02b96ed-2789-4f42-a25c-7abe63de7c18)]
@@ -65,6 +66,6 @@ interface nsIHttpChannelChild153 : nsISupports
   // This method is called by nsCORSListenerProxy if we need to remove
   // an entry from the CORS preflight cache in the parent process.
   [must_use]
-  void removeCorsPreflightCacheEntry(in nsIURI aURI, in nsIPrincipal aRequestingPrincipal,
+  void removeCorsPreflightCacheEntry(in nsIURI aURI, in nsIPrincipal153 aRequestingPrincipal,
                                      in const_OriginAttributes aOriginAttributes);
 };

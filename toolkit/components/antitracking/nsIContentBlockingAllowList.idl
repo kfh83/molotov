@@ -16,5 +16,5 @@ interface nsIContentBlockingAllowList : nsISupports {
    * @param aPrincipal the content principal for which the contentBlockingAllowList principal is computed.
    * @return a contentBlockingAllowList principal.
    */
-  nsIPrincipal computeContentBlockingAllowListPrincipal(in nsIPrincipal aPrincipal);
+  nsIPrincipal153 computeContentBlockingAllowListPrincipal(in nsIPrincipal153 aPrincipal);
 };

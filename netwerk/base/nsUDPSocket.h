@@ -32,6 +32,15 @@ class nsUDPSocket final : public nsASocketHandler,
                   uint32_t* _retval) override;
   NS_IMETHOD SendWithAddr(nsINetAddr* aAddr, const uint8_t* aData,
                           uint32_t aDataLength, uint32_t* _retval) override;
+  NS_IMETHOD Init(int32_t aPort, bool aLoopbackOnly,
+                  nsIPrincipal52* aPrincipal, bool aAddressReuse,
+                  uint8_t aOptionalArgc) override;
+  NS_IMETHOD Init2(const nsACString& aAddr, int32_t aPort,
+                   nsIPrincipal52* aPrincipal, bool aAddressReuse,
+                   uint8_t aOptionalArgc) override;
+  NS_IMETHOD InitWithAddress(const mozilla::net::NetAddr* aAddr,
+                             nsIPrincipal52* aPrincipal, bool aAddressReuse,
+                             uint8_t aOptionalArgc) override;
 
   // nsASocketHandler methods:
   virtual void OnSocketReady(PRFileDesc* fd, int16_t outFlags) override;

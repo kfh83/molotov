@@ -35,6 +35,7 @@
 #include "nsIProtocolProxyService2.h"
 #include "MainThreadUtils.h"
 #include "nsINode.h"
+#include "nsITimedChannel.h"
 #include "nsIWebTransport.h"
 #include "nsIWidget.h"
 #include "nsThreadUtils.h"
@@ -231,6 +232,12 @@ nsresult SpeculativeConnect52(nsISpeculativeConnect153* aSelf, nsIURI* aURI,
     principal = nsContentUtils::GetSystemPrincipal();
   }
   return aSelf->SpeculativeConnect(aURI, principal, aCallbacks, aAnonymous);
+}
+
+nsresult TimingAllowCheck52(nsITimedChannel153* aSelf, nsIPrincipal52* aOrigin,
+                            bool* aResult) {
+  nsCOMPtr<nsIPrincipal> origin = do_QueryInterface(aOrigin);
+  return aSelf->TimingAllowCheck(origin, aResult);
 }
 
 #define NS_PROTOCOLHANDLER52WRAPPER_IID \
@@ -1548,8 +1555,8 @@ nsIOService::NewChannel(const nsACString& aSpec, const char* aCharset,
 
 NS_IMETHODIMP
 nsIOService::NewChannelFromURI2(nsIURI* aURI, nsIDOMNode* aLoadingNode,
-                                nsIPrincipal* aLoadingPrincipal,
-                                nsIPrincipal* aTriggeringPrincipal,
+                                nsIPrincipal52* aLoadingPrincipal,
+                                nsIPrincipal52* aTriggeringPrincipal,
                                 uint32_t aSecurityFlags,
                                 uint32_t aContentPolicyType,
                                 nsIChannel** result) {
@@ -1558,8 +1565,11 @@ nsIOService::NewChannelFromURI2(nsIURI* aURI, nsIDOMNode* aLoadingNode,
   if (aLoadingNode && !loadingNode) {
     return NS_ERROR_INVALID_ARG;
   }
-  return NewChannelFromURI(aURI, loadingNode, aLoadingPrincipal,
-                           aTriggeringPrincipal, aSecurityFlags,
+  nsCOMPtr<nsIPrincipal> loadingPrincipal = do_QueryInterface(aLoadingPrincipal);
+  nsCOMPtr<nsIPrincipal> triggeringPrincipal =
+      do_QueryInterface(aTriggeringPrincipal);
+  return NewChannelFromURI(aURI, loadingNode, loadingPrincipal,
+                           triggeringPrincipal, aSecurityFlags,
                            static_cast<nsContentPolicyType>(aContentPolicyType),
                            result);
 }
@@ -1567,8 +1577,8 @@ nsIOService::NewChannelFromURI2(nsIURI* aURI, nsIDOMNode* aLoadingNode,
 NS_IMETHODIMP
 nsIOService::NewChannel2(const nsACString& aSpec, const char* aCharset,
                          nsIURI* aBaseURI, nsIDOMNode* aLoadingNode,
-                         nsIPrincipal* aLoadingPrincipal,
-                         nsIPrincipal* aTriggeringPrincipal,
+                         nsIPrincipal52* aLoadingPrincipal,
+                         nsIPrincipal52* aTriggeringPrincipal,
                          uint32_t aSecurityFlags, uint32_t aContentPolicyType,
                          nsIChannel** result) {
   nsCOMPtr<nsIURI> uri;

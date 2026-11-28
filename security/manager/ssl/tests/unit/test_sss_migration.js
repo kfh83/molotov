@@ -30,34 +30,32 @@ function run_test() {
   }
   writeLinesAndClose(lines, outputStream);
   let sss = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   notEqual(sss, null);
 
   // nsISiteSecurityService.isSecureURI will block until the backing file is read.
   ok(
-    sss.isSecureURI(
-      Services.io.newURI("https://no-origin-attributes.example.com")
-    )
+    sss.isSecureURI153(Services.io.newURI("https://no-origin-attributes.example.com"))
   );
-  ok(!sss.isSecureURI(Services.io.newURI("https://not-hsts.example.com")));
+  ok(!sss.isSecureURI153(Services.io.newURI("https://not-hsts.example.com")));
   ok(
-    sss.isSecureURI(Services.io.newURI("https://with-port.example.com"), {
+    sss.isSecureURI153(Services.io.newURI("https://with-port.example.com"), {
       partitionKey: "(http,example.com,8443)",
     })
   );
   ok(
-    sss.isSecureURI(Services.io.newURI("https://with-port.example.com"), {
+    sss.isSecureURI153(Services.io.newURI("https://with-port.example.com"), {
       partitionKey: "(http,example.com)",
     })
   );
   ok(
-    sss.isSecureURI(Services.io.newURI("https://with-port.example.com"), {
+    sss.isSecureURI153(Services.io.newURI("https://with-port.example.com"), {
       partitionKey: "(http,example.com,8000)",
     })
   );
   ok(
-    sss.isSecureURI(Services.io.newURI("https://with-port.example.com"), {
+    sss.isSecureURI153(Services.io.newURI("https://with-port.example.com"), {
       partitionKey: "(https,example.com)",
     })
   );

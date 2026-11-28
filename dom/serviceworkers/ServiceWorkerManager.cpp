@@ -3649,7 +3649,7 @@ ETPPermissionObserver::~ETPPermissionObserver() { UnregisterObserverEvents(); }
 NS_IMETHODIMP ETPPermissionObserver::Observe(nsISupports* aSubject,
                                              const char* aTopic,
                                              const char16_t* aSomeData) {
-  nsCOMPtr<nsIPermission> perm = nullptr;
+  nsCOMPtr<nsIPermission153> perm = nullptr;
   perm = do_QueryInterface(aSubject);
   if (!perm) {
     return NS_OK;
@@ -3720,6 +3720,41 @@ NS_IMPL_ISUPPORTS(ETPPermissionObserver, nsIObserver, nsISupports)
 /////////////////////////////////////////////////
 // nsIServiceWorkerManager (52) adapters        //
 /////////////////////////////////////////////////
+
+NS_IMETHODIMP
+ServiceWorkerManager::Unregister(nsIPrincipal52* aPrincipal,
+                                 nsIServiceWorkerUnregisterCallback* aCallback,
+                                 const nsAString& aScope) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(principal);
+  return Unregister(principal, aCallback, aScope);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetRegistrationByPrincipal(
+    nsIPrincipal52* aPrincipal, const nsAString& aScope,
+    nsIServiceWorkerRegistrationInfo** aInfo) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(principal);
+  return GetRegistrationByPrincipal(principal, aScope, aInfo);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::GetScopeForUrl(nsIPrincipal52* aPrincipal,
+                                     const nsAString& aUrl, nsAString& aScope) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(principal);
+  return GetScopeForUrl(principal, aUrl, aScope);
+}
+
+NS_IMETHODIMP
+ServiceWorkerManager::PropagateUnregister(
+    nsIPrincipal52* aPrincipal, nsIServiceWorkerUnregisterCallback* aCallback,
+    const nsAString& aScope) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(principal);
+  return PropagateUnregister(principal, aCallback, aScope);
+}
 
 namespace {
 

@@ -204,19 +204,19 @@ function updateCertStatus() {
       var utl = "add-exception-unverified-or-bad-signature-long";
       if (
         gSecInfo.overridableErrorCategory ==
-        Ci.nsITransportSecurityInfo.ERROR_TRUST
+        Ci.nsITransportSecurityInfo153.ERROR_TRUST
       ) {
         shortDesc = uts;
         longDesc = utl;
       } else if (
         gSecInfo.overridableErrorCategory ==
-        Ci.nsITransportSecurityInfo.ERROR_DOMAIN
+        Ci.nsITransportSecurityInfo153.ERROR_DOMAIN
       ) {
         shortDesc = mms;
         longDesc = mml;
       } else if (
         gSecInfo.overridableErrorCategory ==
-        Ci.nsITransportSecurityInfo.ERROR_TIME
+        Ci.nsITransportSecurityInfo153.ERROR_TIME
       ) {
         shortDesc = exs;
         longDesc = exl;
@@ -305,13 +305,11 @@ function addException() {
   var shouldStorePermanently =
     permanentCheckbox.checked && !inPrivateBrowsingMode();
   var uri = getURI();
-  overrideService.rememberValidityOverride(
-    uri.asciiHost,
-    uri.port,
-    {},
-    gCert,
-    !shouldStorePermanently
-  );
+  overrideService.rememberValidityOverride153(uri.asciiHost,
+  uri.port,
+  {},
+  gCert,
+  !shouldStorePermanently);
 
   let args = window.arguments;
   if (args && args[0]) {

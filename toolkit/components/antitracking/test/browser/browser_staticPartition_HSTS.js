@@ -28,7 +28,7 @@ var unsecureNoCertSubEmptyURL =
 function cleanupHSTS(aUseSite) {
   // Ensure to remove example.com from the HSTS list.
   let sss = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
 
   for (let origin of ["example.com", "example.org"]) {

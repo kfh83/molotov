@@ -163,7 +163,7 @@ export async function exportToFile(parent, document, cert) {
       // IOUtils.write requires a typed array.
       // nsIX509Cert.getRawDER() returns an array (not a typed array), so we
       // convert it here.
-      content = Uint8Array.from(cert.getRawDER());
+      content = Uint8Array.from(cert.getRawDER153());
       break;
     case 3:
       // getPKCS7Array returns a typed array already, so no conversion is
@@ -200,11 +200,11 @@ const PRErrorCodeSuccess = 0;
 // Useful for printing debugging information and for enumerating all supported
 // usages.
 const verifyUsages = new Map([
-  ["verifyUsageTLSClient", Ci.nsIX509CertDB.verifyUsageTLSClient],
-  ["verifyUsageTLSServer", Ci.nsIX509CertDB.verifyUsageTLSServer],
-  ["verifyUsageTLSServerCA", Ci.nsIX509CertDB.verifyUsageTLSServerCA],
-  ["verifyUsageEmailSigner", Ci.nsIX509CertDB.verifyUsageEmailSigner],
-  ["verifyUsageEmailRecipient", Ci.nsIX509CertDB.verifyUsageEmailRecipient],
+  ["verifyUsageTLSClient", Ci.nsIX509CertDB153.verifyUsageTLSClient],
+  ["verifyUsageTLSServer", Ci.nsIX509CertDB153.verifyUsageTLSServer],
+  ["verifyUsageTLSServerCA", Ci.nsIX509CertDB153.verifyUsageTLSServerCA],
+  ["verifyUsageEmailSigner", Ci.nsIX509CertDB153.verifyUsageEmailSigner],
+  ["verifyUsageEmailRecipient", Ci.nsIX509CertDB153.verifyUsageEmailRecipient],
 ]);
 
 /**
@@ -226,21 +226,19 @@ export function asyncDetermineUsages(cert) {
     promises.push(
       new Promise(resolve => {
         let usage = verifyUsages.get(usageString);
-        certdb.asyncVerifyCertAtTime(
-          cert,
-          usage,
-          0,
-          null,
-          now,
-          [],
-          (aPRErrorCode, aVerifiedChain) => {
-            resolve({
-              usageString,
-              errorCode: aPRErrorCode,
-              chain: aVerifiedChain,
-            });
-          }
-        );
+        certdb.asyncVerifyCertAtTime153(cert,
+        usage,
+        0,
+        null,
+        now,
+        [],
+        (aPRErrorCode, aVerifiedChain) => {
+          resolve({
+            usageString,
+            errorCode: aPRErrorCode,
+            chain: aVerifiedChain,
+          });
+        });
       })
     );
   });
@@ -261,11 +259,11 @@ export function asyncDetermineUsages(cert) {
  */
 export function getBestChain(results) {
   let usages = [
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
-    Ci.nsIX509CertDB.verifyUsageTLSClient,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient,
-    Ci.nsIX509CertDB.verifyUsageTLSServerCA,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSClient,
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner,
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient,
+    Ci.nsIX509CertDB153.verifyUsageTLSServerCA,
   ];
   for (let usage of usages) {
     let chain = getChainForUsage(results, usage);

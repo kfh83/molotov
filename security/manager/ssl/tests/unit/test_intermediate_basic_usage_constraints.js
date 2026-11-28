@@ -29,15 +29,15 @@ function test_cert_for_usages(certChainNicks, expected_usages) {
 
 add_task(async function () {
   let ee_usages = [
-    Ci.nsIX509CertDB.verifyUsageTLSClient,
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient,
+    Ci.nsIX509CertDB153.verifyUsageTLSClient,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner,
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient,
   ];
-  let ca_usages = [Ci.nsIX509CertDB.verifyUsageTLSServerCA];
+  let ca_usages = [Ci.nsIX509CertDB153.verifyUsageTLSServerCA];
   let eku_usages = [
-    Ci.nsIX509CertDB.verifyUsageTLSClient,
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSClient,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
   ];
 
   // Load the ca into mem

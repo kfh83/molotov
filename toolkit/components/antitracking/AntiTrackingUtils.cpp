@@ -240,9 +240,13 @@ Maybe<size_t> AntiTrackingUtils::CountSitesAllowStorageAccess(
       continue;
     }
 
-    nsCOMPtr<nsIPrincipal> principal;
-    rv = perm->GetPrincipal(getter_AddRefs(principal));
+    nsCOMPtr<nsIPrincipal52> principal52;
+    rv = perm->GetPrincipal(getter_AddRefs(principal52));
     if (NS_WARN_IF(NS_FAILED(rv))) {
+      return Nothing();
+    }
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(principal52);
+    if (NS_WARN_IF(!principal)) {
       return Nothing();
     }
 

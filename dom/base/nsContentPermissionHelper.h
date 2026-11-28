@@ -145,6 +145,7 @@ class ContentPermissionRequestBase : public nsIContentPermissionRequest,
   // with the 153 twin.
   NS_IMETHOD GetElement(nsIDOMElement** aElement) override;
   NS_IMETHOD GetRequester(nsIContentPermissionRequester** aRequester) override;
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aPrincipal) override;
 
   NS_IMETHOD GetTypes(nsIArray** aTypes) override;
   NS_IMETHOD GetPrincipal(nsIPrincipal** aPrincipal) override;
@@ -227,6 +228,7 @@ class nsContentPermissionRequestProxy : public nsIContentPermissionRequest,
   // nsIContentPermissionRequest (Firefox 52)
   NS_IMETHOD GetElement(nsIDOMElement** aElement) override;
   NS_IMETHOD GetRequester(nsIContentPermissionRequester** aRequester) override;
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aPrincipal) override;
 
   explicit nsContentPermissionRequestProxy(
       ContentPermissionRequestParent* parent);

@@ -48,14 +48,14 @@ async function check_some_enterprise_roots_imported(nssComponent, certDB) {
   let foundNonBuiltIn = false;
   let savedDBKey = null;
   for (let certDer of enterpriseRoots) {
-    let cert = certDB.constructX509(certDer);
+    let cert = certDB.constructX509153(certDer);
     notEqual(cert, null, "should be able to decode cert from DER");
     if (!savedDBKey) {
       foundNonBuiltIn = true;
       savedDBKey = cert.dbKey;
       info("saving dbKey from " + cert.commonName);
       await asyncTestCertificateUsages(certDB, cert, [
-        Ci.nsIX509CertDB.verifyUsageTLSServerCA,
+        Ci.nsIX509CertDB153.verifyUsageTLSServerCA,
       ]);
       break;
     }

@@ -305,7 +305,7 @@ function addCertFromFile(certdb, filename, trustString) {
     .replace(/-----BEGIN CERTIFICATE-----/, "")
     .replace(/-----END CERTIFICATE-----/, "")
     .replace(/[\r\n]/g, "");
-  certdb.addCertFromBase64(pem, trustString);
+  certdb.addCertFromBase64153(pem, trustString);
 }
 
 // Helper code to test nsISerializable
@@ -577,8 +577,8 @@ function getTestServerCertificate() {
     Ci.nsIX509CertDB
   );
   const certFile = do_get_file("client-cert.p12");
-  certDB.importPKCS12File(certFile, "password");
-  for (const cert of certDB.getCerts()) {
+  certDB.importPKCS12File153(certFile, "password");
+  for (const cert of certDB.getCerts153()) {
     if (cert.commonName == "Test End-entity") {
       return cert;
     }

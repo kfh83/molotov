@@ -6,14 +6,30 @@
 #include "nsISupports.idl"
 
 interface nsIPKCS11Slot;
+interface nsIPKCS11Slot153;
+interface nsISimpleEnumerator;
 
 [scriptable, uuid(8a44bdf9-d1a5-4734-bd5a-34ed7fe564c2)]
 interface nsIPKCS11Module : nsISupports
+{
+  readonly attribute AUTF8String name;
+  readonly attribute AUTF8String libName;
+
+  nsIPKCS11Slot findSlotByName(in AUTF8String name);
+
+  nsISimpleEnumerator listSlots();
+};
+
+/**
+ * nsIPKCS11Module as later versions declare it, with the slots array.
+ */
+[scriptable, uuid(19470224-bb40-4cd9-ac5e-85538407f8c4)]
+interface nsIPKCS11Module153 : nsISupports
 {
   [must_use]
   readonly attribute AUTF8String name;
   [must_use]
   readonly attribute AUTF8String libName;
   [must_use]
-  readonly attribute Array<nsIPKCS11Slot> slots;
+  readonly attribute Array<nsIPKCS11Slot153> slots;
 };

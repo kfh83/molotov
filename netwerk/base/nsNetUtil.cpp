@@ -3123,7 +3123,7 @@ nsresult NS_ShouldSecureUpgrade(
   MOZ_ASSERT(!aURI->SchemeIs("https"));
 
   // enforce Strict-Transport-Security
-  nsISiteSecurityService* sss = gHttpHandler->GetSSService();
+  nsISiteSecurityService153* sss = gHttpHandler->GetSSService();
   NS_ENSURE_TRUE(sss, NS_ERROR_OUT_OF_MEMORY);
 
   bool isStsHost = false;
@@ -3150,7 +3150,7 @@ nsresult NS_ShouldSecureUpgrade(
       bool shouldUpgrade = ShouldSecureUpgradeNoHSTS(uri, loadInfo);
       resultCallback(shouldUpgrade, aStatus);
     };
-    nsCOMPtr<nsISiteSecurityService> service = sss;
+    nsCOMPtr<nsISiteSecurityService153> service = sss;
     nsresult rv = gSocketTransportService->Dispatch(
         NS_NewRunnableFunction(
             "net::NS_ShouldSecureUpgrade",

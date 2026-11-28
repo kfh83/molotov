@@ -3119,10 +3119,11 @@ NS_IMETHODIMP HttpChannelChild::GetHttpProxyResponseHeader(
 
 NS_IMETHODIMP
 HttpChannelChild::RemoveCorsPreflightCacheEntry(
-    nsIURI* aURI, nsIPrincipal* aRequestingPrincipal) {
-  NS_ENSURE_ARG(aRequestingPrincipal);
-  return RemoveCorsPreflightCacheEntry(
-      aURI, aRequestingPrincipal, aRequestingPrincipal->OriginAttributesRef());
+    nsIURI* aURI, nsIPrincipal52* aRequestingPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aRequestingPrincipal);
+  NS_ENSURE_ARG(principal);
+  return RemoveCorsPreflightCacheEntry(aURI, principal,
+                                       principal->OriginAttributesRef());
 }
 
 NS_IMETHODIMP HttpChannelChild::AddCookiesToRequest() {

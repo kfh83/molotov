@@ -460,6 +460,11 @@ class LoadInfo final : public nsILoadInfo153 {
   nsCOMPtr<nsIPrincipal> mTriggeringPrincipal;
   nsCOMPtr<nsIPrincipal> mPrincipalToInherit;
   nsCOMPtr<nsIPrincipal> mTopLevelPrincipal;
+  // 52 tear-offs handed out by the notxpcom 52 getters, which return raw
+  // pointers; each is replaced when its 153 principal changes.
+  nsCOMPtr<nsIPrincipal52> mLoadingPrincipal52;
+  nsCOMPtr<nsIPrincipal52> mTriggeringPrincipal52;
+  nsCOMPtr<nsIPrincipal52> mPrincipalToInherit52;
   nsCOMPtr<nsIURI> mResultPrincipalURI;
   nsCOMPtr<nsIURI> mChannelCreationOriginalURI;
   nsCOMPtr<nsICSPEventListener> mCSPEventListener;

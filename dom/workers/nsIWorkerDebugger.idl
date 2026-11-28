@@ -6,6 +6,7 @@
 
 interface mozIDOMWindow;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 
 [scriptable, uuid(9cf3b48e-361d-486a-8917-55cf8d00bb41)]
 interface nsIWorkerDebuggerListener : nsISupports
@@ -98,7 +99,7 @@ interface nsIWorkerDebugger153 : nsISupports
 
   readonly attribute Array<uint64_t> windowIDs;
 
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
 
   readonly attribute unsigned long serviceWorkerID;
 

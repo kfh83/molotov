@@ -136,17 +136,15 @@ add_setup(async function setup() {
   ok(!!cert, "Got self-signed cert");
   server = startServer(cert);
 
-  certOverrideService.rememberValidityOverride(
-    "localhost",
-    server.port,
-    {},
-    cert,
-    true
-  );
+  certOverrideService.rememberValidityOverride153("localhost",
+  server.port,
+  {},
+  cert,
+  true);
 
   registerCleanupFunction(async function () {
     MockRegistrar.unregister(clientAuthDialogServiceCID);
-    certOverrideService.clearValidityOverride("localhost", server.port, {});
+    certOverrideService.clearValidityOverride153("localhost", server.port, {});
     server.close();
   });
 });

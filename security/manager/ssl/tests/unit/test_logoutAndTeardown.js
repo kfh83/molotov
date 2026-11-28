@@ -15,8 +15,8 @@ function getTestServerCertificate() {
     Ci.nsIX509CertDB
   );
   const certFile = do_get_file("test_certDB_import/encrypted_with_aes.p12");
-  certDB.importPKCS12File(certFile, "password");
-  for (const cert of certDB.getCerts()) {
+  certDB.importPKCS12File153(certFile, "password");
+  for (const cert of certDB.getCerts153()) {
     if (cert.commonName == "John Doe") {
       return cert;
     }
@@ -156,7 +156,7 @@ function storeCertOverride(port, cert) {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.rememberValidityOverride(hostname, port, {}, cert, true);
+  certOverrideService.rememberValidityOverride153(hostname, port, {}, cert, true);
 }
 
 function startClient(port) {

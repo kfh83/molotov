@@ -23,7 +23,7 @@ const { MockRegistrar } = ChromeUtils.importESModule(
 );
 
 function findCertByCommonName(commonName) {
-  for (let cert of certDB.getCerts()) {
+  for (let cert of certDB.getCerts153()) {
     if (cert.commonName == commonName) {
       return cert;
     }

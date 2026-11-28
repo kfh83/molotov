@@ -42,6 +42,9 @@ class RequestBase : public nsIQuotaRequestBase153 {
   NS_DECL_NSIQUOTAREQUESTBASE153
   NS_DECL_CYCLE_COLLECTION_CLASS(RequestBase)
 
+  // nsIQuotaRequestBase (52) principal getter for the subclasses.
+  nsresult GetPrincipal(nsIPrincipal52** aPrincipal);
+
  protected:
   RequestBase();
 
@@ -106,6 +109,9 @@ class Request final : public RequestBase,
   NS_DECL_ISUPPORTS_INHERITED
   NS_FORWARD_NSIQUOTAREQUESTBASE153(RequestBase::)
   NS_DECL_NSIQUOTAREQUEST153
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aPrincipal) override {
+    return RequestBase::GetPrincipal(aPrincipal);
+  }
   NS_DECL_CYCLE_COLLECTION_CLASS_INHERITED(Request, RequestBase)
 
  private:

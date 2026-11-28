@@ -52,7 +52,7 @@ function readCertificate(filename, trustString) {
         Ci.nsIX509CertDB
       );
       let base64 = pemToBase64(pem);
-      certdb.addCertFromBase64(base64, trustString);
+      certdb.addCertFromBase64153(base64, trustString);
       let cert = certdb.constructX509FromBase64(base64);
       gImportedCerts.push(cert);
       return cert;

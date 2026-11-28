@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 [scriptable, uuid(55051271-52a2-48c6-9a47-2aff6baf1d7b)]
 interface nsINotificationHandler : nsISupports
@@ -27,7 +27,7 @@ interface nsINotificationHandler : nsISupports
    *        notification from the DB.
    */
   Promise respondOnClick(
-    in nsIPrincipal aPrincipal,
+    in nsIPrincipal153 aPrincipal,
     in AString aNotificationId,
     in AString aActionName,
     in boolean aAutoClosed

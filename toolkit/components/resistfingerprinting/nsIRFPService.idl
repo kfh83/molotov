@@ -6,7 +6,7 @@
 #include "nsIFingerprintingWebCompatService.idl"
 #include "nsIRFPTargetSetIDL.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIChannel;
 
 /**
@@ -58,7 +58,7 @@ interface nsIRFPService : nsISupports
   /**
    * Clean the fingerprinting randomization key by the given principal.
    */
-  void cleanRandomKeyByPrincipal(in nsIPrincipal aPrincipal);
+  void cleanRandomKeyByPrincipal(in nsIPrincipal153 aPrincipal);
 
   /**
    * Clean the fingerprinting randomization key by the given domain.

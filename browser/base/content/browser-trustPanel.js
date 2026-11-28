@@ -614,11 +614,9 @@ class TrustPanel {
     let overrideService = Cc["@mozilla.org/security/certoverride;1"].getService(
       Ci.nsICertOverrideService
     );
-    overrideService.clearValidityOverride(
-      this.#uri.host,
-      this.#uri.port > 0 ? this.#uri.port : 443,
-      gBrowser.contentPrincipal.originAttributes
-    );
+    overrideService.clearValidityOverride153(this.#uri.host,
+    this.#uri.port > 0 ? this.#uri.port : 443,
+    gBrowser.contentPrincipal.originAttributes);
     BrowserCommands.reloadSkipCache();
     PanelMultiView.hidePopup(this.#popup);
   }

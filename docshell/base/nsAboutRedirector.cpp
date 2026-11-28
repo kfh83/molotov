@@ -269,11 +269,11 @@ nsAboutRedirector::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
       || path.EqualsASCII("crashcontentjava")
 #endif
   ) {
+    auto* loadInfo = static_cast<nsILoadInfo153*>(aLoadInfo);
     bool isExternal;
-    static_cast<nsILoadInfo153*>(aLoadInfo)->GetLoadTriggeredFromExternal(
-        &isExternal);
-    if (isExternal || !aLoadInfo->TriggeringPrincipal() ||
-        !aLoadInfo->TriggeringPrincipal()->IsSystemPrincipal()) {
+    loadInfo->GetLoadTriggeredFromExternal(&isExternal);
+    if (isExternal || !loadInfo->TriggeringPrincipal() ||
+        !loadInfo->TriggeringPrincipal()->IsSystemPrincipal()) {
       return NS_ERROR_NOT_AVAILABLE;
     }
 

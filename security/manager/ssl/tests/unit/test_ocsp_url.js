@@ -35,7 +35,7 @@ function check_cert_err(cert_name, expected_error) {
     certdb,
     cert,
     expected_error,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 

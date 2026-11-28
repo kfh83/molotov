@@ -43,15 +43,21 @@ namespace {
 class PermissionComparator {
  public:
   static bool Equals(nsIPermission* aA, nsIPermission* aB) {
-    nsCOMPtr<nsIPrincipal> principalA;
-    nsresult rv = aA->GetPrincipal(getter_AddRefs(principalA));
+    nsCOMPtr<nsIPrincipal52> principalA52;
+    nsresult rv = aA->GetPrincipal(getter_AddRefs(principalA52));
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return false;
     }
 
-    nsCOMPtr<nsIPrincipal> principalB;
-    rv = aB->GetPrincipal(getter_AddRefs(principalB));
+    nsCOMPtr<nsIPrincipal52> principalB52;
+    rv = aB->GetPrincipal(getter_AddRefs(principalB52));
     if (NS_WARN_IF(NS_FAILED(rv))) {
+      return false;
+    }
+
+    nsCOMPtr<nsIPrincipal> principalA = do_QueryInterface(principalA52);
+    nsCOMPtr<nsIPrincipal> principalB = do_QueryInterface(principalB52);
+    if (NS_WARN_IF(!principalA)) {
       return false;
     }
 
@@ -344,10 +350,11 @@ CookieJarSettings::CookiePermission(nsIPrincipal* aPrincipal,
   nsresult rv;
 
   // Let's see if we know this permission.
+  nsCOMPtr<nsIPrincipal52> principal52 = do_QueryInterface(aPrincipal);
   for (const RefPtr<nsIPermission>& permission :
        GetCookiePermissionsListRef()) {
     bool match = false;
-    rv = permission->Matches(aPrincipal, false, &match);
+    rv = permission->Matches(principal52, false, &match);
     if (NS_WARN_IF(NS_FAILED(rv)) || !match) {
       continue;
     }
@@ -418,8 +425,9 @@ void CookieJarSettings::Serialize(CookieJarSettingsArgs& aData) {
 
   for (const RefPtr<nsIPermission>& permission :
        GetCookiePermissionsListRef()) {
-    nsCOMPtr<nsIPrincipal> principal;
-    nsresult rv = permission->GetPrincipal(getter_AddRefs(principal));
+    nsCOMPtr<nsIPrincipal52> principal52;
+    nsresult rv = permission->GetPrincipal(getter_AddRefs(principal52));
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(principal52);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       continue;
     }
@@ -747,8 +755,9 @@ CookieJarSettings::Write(nsIObjectOutputStream* aStream) {
   }
 
   for (const RefPtr<nsIPermission>& permission : cookiePermissions) {
-    nsCOMPtr<nsIPrincipal> principal;
-    nsresult rv = permission->GetPrincipal(getter_AddRefs(principal));
+    nsCOMPtr<nsIPrincipal52> principal52;
+    nsresult rv = permission->GetPrincipal(getter_AddRefs(principal52));
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(principal52);
     if (NS_WARN_IF(NS_FAILED(rv))) {
       continue;
     }

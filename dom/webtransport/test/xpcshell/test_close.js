@@ -31,7 +31,7 @@ function addCertFromFile(certdb, filename, trustString) {
     .replace(/-----BEGIN CERTIFICATE-----/, "")
     .replace(/-----END CERTIFICATE-----/, "")
     .replace(/[\r\n]/g, "");
-  certdb.addCertFromBase64(pem, trustString);
+  certdb.addCertFromBase64153(pem, trustString);
 }
 
 add_task(async function setup() {

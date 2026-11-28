@@ -207,6 +207,16 @@ RemoteWorkerDebuggerParent::GetPrincipal(nsIPrincipal** aResult) {
 }
 
 NS_IMETHODIMP
+RemoteWorkerDebuggerParent::GetPrincipal(nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = GetPrincipal(getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIPrincipal52> principal52 = do_QueryInterface(principal);
+  principal52.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 RemoteWorkerDebuggerParent::GetServiceWorkerID(uint32_t* aResult) {
   AssertIsOnMainThread();
   MOZ_ASSERT_DEBUG_OR_FUZZING(aResult);

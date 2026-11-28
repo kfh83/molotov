@@ -69,7 +69,7 @@ function run_test() {
   key4DBFile.copyTo(profile, "key4.db");
 
   let sdr = Cc["@mozilla.org/security/sdr;1"].getService(
-    Ci.nsISecretDecoderRing
+    Ci.nsISecretDecoderRing153
   );
 
   let testcases = [

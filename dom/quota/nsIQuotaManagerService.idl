@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIQuotaRequest;
 interface nsIQuotaRequest153;
 interface nsIQuotaCallback;
@@ -137,7 +138,7 @@ interface nsIQuotaManagerService153 : nsISupports
    * a no-op.
    */
   [must_use] nsIQuotaRequest153
-  temporaryGroupInitialized(in nsIPrincipal aPrincipal);
+  temporaryGroupInitialized(in nsIPrincipal153 aPrincipal);
 
   /**
    * Check if persistent origin is initialized.
@@ -149,7 +150,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        A principal for the persistent origin whose state is to be checked.
    */
   [must_use] nsIQuotaRequest153
-  persistentOriginInitialized(in nsIPrincipal aPrincipal);
+  persistentOriginInitialized(in nsIPrincipal153 aPrincipal);
 
   /**
    * Check if temporary origin is initialized.
@@ -165,7 +166,7 @@ interface nsIQuotaManagerService153 : nsISupports
    */
   [must_use] nsIQuotaRequest153
   temporaryOriginInitialized(in ACString aPersistenceType,
-                             in nsIPrincipal aPrincipal);
+                             in nsIPrincipal153 aPrincipal);
 
   /**
    * Initializes storage directory. This can be used in tests to verify
@@ -222,7 +223,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        initialized.
    */
   [must_use] nsIQuotaRequest153
-  initializeTemporaryGroup(in nsIPrincipal aPrincipal);
+  initializeTemporaryGroup(in nsIPrincipal153 aPrincipal);
 
   /**
    * Initializes persistent origin directory for the given origin. This can be
@@ -235,7 +236,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        A principal for the origin whose directory is to be initialized.
    */
   [must_use] nsIQuotaRequest153
-  initializePersistentOrigin(in nsIPrincipal aPrincipal);
+  initializePersistentOrigin(in nsIPrincipal153 aPrincipal);
 
   /**
    * Initializes temporary origin directory for the given origin. This can be
@@ -257,7 +258,7 @@ interface nsIQuotaManagerService153 : nsISupports
    */
   [must_use] nsIQuotaRequest153
   initializeTemporaryOrigin(in ACString aPersistenceType,
-                            in nsIPrincipal aPrincipal,
+                            in nsIPrincipal153 aPrincipal,
                             [optional] in boolean aCreateIfNonExistent);
 
   /**
@@ -274,7 +275,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        A string that tells what client type will be initialized.
    */
   [must_use] nsIQuotaRequest153
-  initializePersistentClient(in nsIPrincipal aPrincipal,
+  initializePersistentClient(in nsIPrincipal153 aPrincipal,
                              in AString aClientType);
 
   /**
@@ -298,7 +299,7 @@ interface nsIQuotaManagerService153 : nsISupports
    */
   [must_use] nsIQuotaRequest153
   initializeTemporaryClient(in ACString aPersistenceType,
-                            in nsIPrincipal aPrincipal,
+                            in nsIPrincipal153 aPrincipal,
                             in AString aClientType,
                             [optional] in boolean aCreateIfNonExistent);
 
@@ -318,7 +319,7 @@ interface nsIQuotaManagerService153 : nsISupports
    */
   [must_use] nsIQuotaRequest153
   getFullOriginMetadata(in ACString aPersistenceType,
-                        in nsIPrincipal aPrincipal);
+                        in nsIPrincipal153 aPrincipal);
 
   /**
    * Schedules an asynchronous callback that will inspect all origins and
@@ -346,7 +347,7 @@ interface nsIQuotaManagerService153 : nsISupports
    * Note:  Origin usage here represents total usage of an origin.
    */
   [must_use, binaryname(GetUsageForPrincipal)] nsIQuotaUsageRequest
-  getUsageForPrincipal153(in nsIPrincipal aPrincipal,
+  getUsageForPrincipal153(in nsIPrincipal153 aPrincipal,
                           in nsIQuotaUsageCallback aCallback);
 
   /**
@@ -361,7 +362,7 @@ interface nsIQuotaManagerService153 : nsISupports
    * Note:  Origin usage here represents only non-persistent usage of an origin.
    */
   [must_use] nsIQuotaRequest153
-  getCachedUsageForPrincipal(in nsIPrincipal aPrincipal);
+  getCachedUsageForPrincipal(in nsIPrincipal153 aPrincipal);
 
   /**
    * Asynchronously lists all origins and returns them as plain strings.
@@ -431,7 +432,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        In general, null is the right thing to pass here.
    */
   [must_use, binaryname(ClearStoragesForPrincipal)] nsIQuotaRequest153
-  clearStoragesForPrincipal153(in nsIPrincipal aPrincipal,
+  clearStoragesForPrincipal153(in nsIPrincipal153 aPrincipal,
                                [optional] in ACString aPersistenceType);
 
   /**
@@ -453,7 +454,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        more info.  In general, null is the right thing to pass here.
    */
   [must_use] nsIQuotaRequest153
-  clearStoragesForClient(in nsIPrincipal aPrincipal,
+  clearStoragesForClient(in nsIPrincipal153 aPrincipal,
                          in AString aClientType,
                          [optional] in ACString aPersistenceType);
 
@@ -479,7 +480,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        In general, null is the right thing to pass here.
    */
   [must_use] nsIQuotaRequest153
-  clearStoragesForOriginPrefix(in nsIPrincipal aPrincipal,
+  clearStoragesForOriginPrefix(in nsIPrincipal153 aPrincipal,
                             [optional] in ACString aPersistenceType);
 
   /**
@@ -513,7 +514,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        In general, null is the right thing to pass here.
    */
   [must_use] nsIQuotaRequest153
-  resetStoragesForPrincipal(in nsIPrincipal aPrincipal,
+  resetStoragesForPrincipal(in nsIPrincipal153 aPrincipal,
                             [optional] in ACString aPersistenceType);
 
   /**
@@ -537,7 +538,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        more info.  In general, null is the right thing to pass here.
    */
   [must_use] nsIQuotaRequest153
-  resetStoragesForClient(in nsIPrincipal aPrincipal,
+  resetStoragesForClient(in nsIPrincipal153 aPrincipal,
                          in AString aClientType,
                          [optional] in ACString aPersistenceType);
 
@@ -548,7 +549,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        A principal for the origin which we want to check.
    */
   [must_use] nsIQuotaRequest153
-  persisted(in nsIPrincipal aPrincipal);
+  persisted(in nsIPrincipal153 aPrincipal);
 
   /**
    * Persist given origin.
@@ -557,7 +558,7 @@ interface nsIQuotaManagerService153 : nsISupports
    *        A principal for the origin which we want to persist.
    */
   [must_use] nsIQuotaRequest153
-  persist(in nsIPrincipal aPrincipal);
+  persist(in nsIPrincipal153 aPrincipal);
 
   /**
    * Given an origin, asynchronously calculate its group quota usage and quota
@@ -576,5 +577,5 @@ interface nsIQuotaManagerService153 : nsISupports
    *        A principal for the origin (group) which we want to estimate.
    */
   [must_use] nsIQuotaRequest153
-  estimate(in nsIPrincipal aPrincipal);
+  estimate(in nsIPrincipal153 aPrincipal);
 };

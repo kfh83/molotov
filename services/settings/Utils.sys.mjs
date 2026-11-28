@@ -131,15 +131,15 @@ export var Utils = {
         /^https?:\/\/(remote-settings\.localhost|127\.0\.0\.1|localhost)(:\d+)?\/v1/
       )
     ) {
-      return Ci.nsIContentSignatureVerifier.ContentSignatureLocalRoot;
+      return Ci.nsIContentSignatureVerifier153.ContentSignatureLocalRoot;
     }
     if (this.SERVER_URL.includes("allizom.")) {
-      return Ci.nsIContentSignatureVerifier.ContentSignatureStageRoot;
+      return Ci.nsIContentSignatureVerifier153.ContentSignatureStageRoot;
     }
     if (this.SERVER_URL.includes("dev.")) {
-      return Ci.nsIContentSignatureVerifier.ContentSignatureDevRoot;
+      return Ci.nsIContentSignatureVerifier153.ContentSignatureDevRoot;
     }
-    return Ci.nsIContentSignatureVerifier.ContentSignatureProdRoot;
+    return Ci.nsIContentSignatureVerifier153.ContentSignatureProdRoot;
   },
 
   get LOAD_DUMPS() {

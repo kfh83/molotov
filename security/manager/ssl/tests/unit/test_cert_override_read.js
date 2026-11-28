@@ -160,13 +160,11 @@ function run_test() {
   for (let override of OVERRIDES) {
     let temp = {};
     ok(
-      overrideService.hasMatchingOverride(
-        override.host,
-        override.port,
-        override.attributes,
-        override.cert,
-        temp
-      ),
+      overrideService.hasMatchingOverride153(override.host,
+      override.port,
+      override.attributes,
+      override.cert,
+      temp),
       `${JSON.stringify(override)} should have an override`
     );
     equal(temp.value, false);
@@ -175,13 +173,11 @@ function run_test() {
   for (let override of BAD_OVERRIDES) {
     let temp = {};
     ok(
-      !overrideService.hasMatchingOverride(
-        override.host,
-        override.port,
-        override.attributes,
-        override.cert,
-        temp
-      ),
+      !overrideService.hasMatchingOverride153(override.host,
+      override.port,
+      override.attributes,
+      override.cert,
+      temp),
       `${override} should not have an override`
     );
   }

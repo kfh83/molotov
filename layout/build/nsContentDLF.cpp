@@ -282,11 +282,12 @@ nsContentDLF::CreateInstanceForDocument(nsISupports* aContainer,
 
 NS_IMETHODIMP
 nsContentDLF::CreateBlankDocument(nsILoadGroup* aLoadGroup,
-                                  nsIPrincipal* aPrincipal,
+                                  nsIPrincipal52* aPrincipal,
                                   Document** aDocument) {
   NS_ENSURE_ARG_POINTER(aDocument);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
   RefPtr<Document> doc =
-      CreateBlankDocument(aLoadGroup, aPrincipal, aPrincipal, nullptr);
+      CreateBlankDocument(aLoadGroup, principal, principal, nullptr);
   doc.forget(aDocument);
   return *aDocument ? NS_OK : NS_ERROR_FAILURE;
 }

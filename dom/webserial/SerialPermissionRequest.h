@@ -44,6 +44,7 @@ class SerialPermissionRequest final : public nsIContentPermissionRequest,
   // nsIContentPermissionRequest (Firefox 52)
   NS_IMETHOD GetElement(nsIDOMElement** aElement) override;
   NS_IMETHOD GetRequester(nsIContentPermissionRequester** aRequester) override;
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aPrincipal) override;
 
   // Begin the request: runs sitepermsaddon checks, then either auto-resolves
   // or invokes nsContentPermissionUtils::AskPermission to show the chooser.

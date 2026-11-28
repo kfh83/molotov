@@ -128,8 +128,11 @@ bool PermissionStatusSink::MaybeUpdatedByOnMainThread(
     return false;
   }
 
+  nsCOMPtr<nsIPermission153> permission = do_QueryInterface(aPermission);
   nsCOMPtr<nsIPrincipal> permissionPrincipal;
-  aPermission->GetPrincipal(getter_AddRefs(permissionPrincipal));
+  if (permission) {
+    permission->GetPrincipal(getter_AddRefs(permissionPrincipal));
+  }
   if (!permissionPrincipal) {
     return false;
   }

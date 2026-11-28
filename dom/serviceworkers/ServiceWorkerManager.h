@@ -136,10 +136,9 @@ class ServiceWorkerManager final : public nsIServiceWorkerManager,
   NS_DECL_NSISERVICEWORKERMANAGER153
   NS_DECL_NSIOBSERVER
 
-  // nsIServiceWorkerManager (52) members the 153 twin lacks; the shared ones
-  // (unregister, getRegistrationByPrincipal, getScopeForUrl,
-  // getAllRegistrations, propagateUnregister, addListener, removeListener)
-  // serve both vtables.
+  // nsIServiceWorkerManager (52) members the 153 twin lacks or types with
+  // the 52 principal; the shared ones (getAllRegistrations, addListener,
+  // removeListener) serve both vtables.
   NS_IMETHOD Register(mozIDOMWindow* aWindow, nsIURI* aScope,
                       nsIURI* aScriptURI, nsISupports** _retval) override;
   NS_IMETHOD GetRegistrations(mozIDOMWindow* aWindow,
@@ -185,6 +184,17 @@ class ServiceWorkerManager final : public nsIServiceWorkerManager,
   NS_IMETHOD ShouldReportToWindow(mozIDOMWindowProxy* aWindow,
                                   const nsACString& aScope,
                                   bool* _retval) override;
+  NS_IMETHOD Unregister(nsIPrincipal52* aPrincipal,
+                        nsIServiceWorkerUnregisterCallback* aCallback,
+                        const nsAString& aScope) override;
+  NS_IMETHOD GetRegistrationByPrincipal(
+      nsIPrincipal52* aPrincipal, const nsAString& aScope,
+      nsIServiceWorkerRegistrationInfo** _retval) override;
+  NS_IMETHOD GetScopeForUrl(nsIPrincipal52* aPrincipal, const nsAString& aPath,
+                            nsAString& _retval) override;
+  NS_IMETHOD PropagateUnregister(nsIPrincipal52* aPrincipal,
+                                 nsIServiceWorkerUnregisterCallback* aCallback,
+                                 const nsAString& aScope) override;
 
   // Determine the correct lifetime extension to use for a given client.  This
   // will work for ServiceWorker clients, but ideally you should have a

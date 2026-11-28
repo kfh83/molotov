@@ -11,7 +11,7 @@ interface nsIEventTarget;
 interface nsICacheStorageConsumptionObserver;
 interface nsICacheStorage153;
 interface nsICacheStorageVisitor153;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 
 /**
@@ -158,7 +158,7 @@ interface nsICacheStorageService153 : nsISupports
    * @param aPrincipal
    *   The principal to compare the entries with.
    */
-  void clearOriginsByPrincipal(in nsIPrincipal aPrincipal);
+  void clearOriginsByPrincipal(in nsIPrincipal153 aPrincipal);
 
   /**
    * Evict any cache entry which belongs to a base domain. This includes entries

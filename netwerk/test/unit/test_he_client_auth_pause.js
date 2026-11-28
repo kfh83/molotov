@@ -44,7 +44,7 @@ const ctypes = ChromeUtils.importESModule(
 async function loadPKCS11Module(libraryFile, moduleName) {
   Assert.ok(libraryFile.exists(), "PKCS11 module file should exist");
   let pkcs11ModuleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   registerCleanupFunction(async () => {
     try {
@@ -145,8 +145,7 @@ add_setup(async function setup() {
   libraryFile.append(ctypes.libraryName("pkcs11testmodule"));
   await loadPKCS11Module(libraryFile, "PKCS11 Test Module");
   Cc["@mozilla.org/security/x509certdb;1"]
-    .getService(Ci.nsIX509CertDB)
-    .getCerts();
+    .getService(Ci.nsIX509CertDB).getCerts153();
 
   gServer = new NodeHTTPSServer();
   gServer.setRequestClientCert(true);

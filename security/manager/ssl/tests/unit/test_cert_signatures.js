@@ -39,7 +39,7 @@ function readAndTamperWithNthByte(certificatePath, n) {
 const BYTE_IN_SIGNATURE = -8;
 function addSignatureTamperedCertificate(certificatePath) {
   let base64 = readAndTamperWithNthByte(certificatePath, BYTE_IN_SIGNATURE);
-  certdb.addCertFromBase64(base64, ",,");
+  certdb.addCertFromBase64153(base64, ",,");
 }
 
 function ensureSignatureVerificationFailure(certificatePath) {
@@ -48,7 +48,7 @@ function ensureSignatureVerificationFailure(certificatePath) {
     certdb,
     cert,
     SEC_ERROR_BAD_SIGNATURE,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 
@@ -59,7 +59,7 @@ function tamperWithSignatureAndEnsureVerificationFailure(certificatePath) {
     certdb,
     cert,
     SEC_ERROR_BAD_SIGNATURE,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 
@@ -81,7 +81,7 @@ function tamperWithSignatureAndEnsureVerificationFailure(certificatePath) {
 const BYTE_IN_SERIAL_NUMBER = 17;
 function addSerialNumberTamperedCertificate(certificatePath) {
   let base64 = readAndTamperWithNthByte(certificatePath, BYTE_IN_SERIAL_NUMBER);
-  certdb.addCertFromBase64(base64, ",,");
+  certdb.addCertFromBase64153(base64, ",,");
 }
 
 function tamperWithSerialNumberAndEnsureVerificationFailure(certificatePath) {
@@ -91,7 +91,7 @@ function tamperWithSerialNumberAndEnsureVerificationFailure(certificatePath) {
     certdb,
     cert,
     SEC_ERROR_BAD_SIGNATURE,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 

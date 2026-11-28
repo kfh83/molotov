@@ -4,12 +4,14 @@
 
 #include "X509CertValidity.h"
 
+#include "mozilla/intl/AppDateTimeFormat.h"
 #include "mozpkix/pkixder.h"
 #include "mozpkix/pkixutil.h"
 #include "nsComponentManagerUtils.h"
 #include "secder.h"
 
-NS_IMPL_ISUPPORTS(X509CertValidity, nsIX509CertValidity)
+NS_IMPL_ISUPPORTS(X509CertValidity, nsIX509CertValidity52,
+                  nsIX509CertValidity)
 
 using namespace mozilla;
 using namespace mozilla::pkix;
@@ -93,4 +95,53 @@ X509CertValidity::GetNotAfter(PRTime* aNotAfter) {
 
   *aNotAfter = mNotAfter;
   return NS_OK;
+}
+
+nsresult X509CertValidity::FormatTime(PRTime aTime, PRTimeParamFn aParamFn,
+                                      bool aWithTime, nsAString& aFormatted) {
+  if (!mTimesInitialized) {
+    return NS_ERROR_FAILURE;
+  }
+  PRExplodedTime explodedTime;
+  PR_ExplodeTime(aTime, aParamFn, &explodedTime);
+  intl::DateTimeFormat::StyleBag style;
+  style.date = Some(intl::DateTimeFormat::Style::Long);
+  if (aWithTime) {
+    style.time = Some(intl::DateTimeFormat::Style::Medium);
+  }
+  return intl::AppDateTimeFormat::Format(style, &explodedTime, aFormatted);
+}
+
+NS_IMETHODIMP
+X509CertValidity::GetNotBeforeLocalTime(nsAString& aNotBeforeLocalTime) {
+  return FormatTime(mNotBefore, PR_LocalTimeParameters, true,
+                    aNotBeforeLocalTime);
+}
+
+NS_IMETHODIMP
+X509CertValidity::GetNotBeforeLocalDay(nsAString& aNotBeforeLocalDay) {
+  return FormatTime(mNotBefore, PR_LocalTimeParameters, false,
+                    aNotBeforeLocalDay);
+}
+
+NS_IMETHODIMP
+X509CertValidity::GetNotBeforeGMT(nsAString& aNotBeforeGMT) {
+  return FormatTime(mNotBefore, PR_GMTParameters, true, aNotBeforeGMT);
+}
+
+NS_IMETHODIMP
+X509CertValidity::GetNotAfterLocalTime(nsAString& aNotAfterLocalTime) {
+  return FormatTime(mNotAfter, PR_LocalTimeParameters, true,
+                    aNotAfterLocalTime);
+}
+
+NS_IMETHODIMP
+X509CertValidity::GetNotAfterLocalDay(nsAString& aNotAfterLocalDay) {
+  return FormatTime(mNotAfter, PR_LocalTimeParameters, false,
+                    aNotAfterLocalDay);
+}
+
+NS_IMETHODIMP
+X509CertValidity::GetNotAfterGMT(nsAString& aNotAfterGMT) {
+  return FormatTime(mNotAfter, PR_GMTParameters, true, aNotAfterGMT);
 }

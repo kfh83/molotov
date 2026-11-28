@@ -11,7 +11,7 @@
 #define NS_CLIENTAUTHREMEMBERSERVICE_CONTRACTID "@mozilla.org/security/clientAuthRememberService;1"
 %}
 
-interface nsIX509Cert;
+interface nsIX509Cert153;
 
 [ref] native const_OriginAttributesRef(const mozilla::OriginAttributes);
 
@@ -49,13 +49,13 @@ interface nsIClientAuthRememberService : nsISupports
   [must_use, noscript]
   void rememberDecision(in ACString aHostName,
                         in const_OriginAttributesRef aOriginAttributes,
-                        in nsIX509Cert aClientCert,
+                        in nsIX509Cert153 aClientCert,
                         in nsIClientAuthRememberService_Duration aDuration);
 
   [implicit_jscontext]
   void rememberDecisionScriptable(in ACString aHostName,
                                   in jsval originAttributes,
-                                  in nsIX509Cert aClientCert,
+                                  in nsIX509Cert153 aClientCert,
                                   in nsIClientAuthRememberService_Duration aDuration);
 
   [must_use, noscript]

@@ -136,7 +136,7 @@ async function setDetails() {
     "client-auth-cert-details-key-usages",
     { keyUsages: keyUsagesJoined }
   );
-  let emailAddresses = cert.getEmailAddresses();
+  let emailAddresses = cert.getEmailAddresses153();
   let emailAddressesJoined = emailAddresses.length
     ? emailAddresses.join(", ")
     : "";

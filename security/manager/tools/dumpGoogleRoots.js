@@ -70,7 +70,7 @@ function gatherKnownNicknames() {
     Ci.nsIX509CertDB
   );
   let nicknames = {};
-  for (let cert of certDB.getCerts()) {
+  for (let cert of certDB.getCerts153()) {
     nicknames[cert.displayName] = true;
   }
   return nicknames;

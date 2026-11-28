@@ -251,7 +251,7 @@ export class ContextMenuChild extends JSWindowActorChild {
             if (this.contentWindow.HTMLCanvasElement.isInstance(target)) {
               canvas = target;
             } else {
-              Services.scriptSecurityManager.checkLoadURIWithPrincipal(
+              Services.scriptSecurityManager.checkLoadURIWithPrincipal153(
                 target.ownerDocument.nodePrincipal,
                 target.currentURI
               );
@@ -1223,7 +1223,7 @@ export class ContextMenuChild extends JSWindowActorChild {
           try {
             if (elem.download) {
               // Ignore download attribute on cross-origin links
-              context.target.ownerDocument.nodePrincipal.checkMayLoad(
+              context.target.ownerDocument.nodePrincipal.checkMayLoad153(
                 context.linkURI,
                 true
               );

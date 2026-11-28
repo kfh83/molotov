@@ -82,7 +82,7 @@ interface nsIPaymentOptions : nsISupports
 interface nsIPaymentRequest : nsISupports
 {
   readonly attribute uint64_t topOuterWindowId;
-  readonly attribute nsIPrincipal topLevelPrincipal;
+  readonly attribute nsIPrincipal153 topLevelPrincipal;
   readonly attribute AString requestId;
   readonly attribute AString completeStatus;
   readonly attribute nsIArray paymentMethods;

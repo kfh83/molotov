@@ -50,15 +50,16 @@ PushNotifier::NotifyPushWithData(const nsACString& aScope,
 
 NS_IMETHODIMP
 PushNotifier::NotifyPushWithData(const nsACString& aScope,
-                                 nsIPrincipal* aPrincipal,
+                                 nsIPrincipal52* aPrincipal,
                                  const nsAString& aMessageId,
                                  uint32_t aDataLen, uint8_t* aData) {
-  NS_ENSURE_ARG(aPrincipal);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(principal);
   nsTArray<uint8_t> data;
   if (!data.AppendElements(aData, aDataLen, fallible)) {
     return NS_ERROR_OUT_OF_MEMORY;
   }
-  return NotifyPushWithData(aScope, aPrincipal, aMessageId, data);
+  return NotifyPushWithData(aScope, principal, aMessageId, data);
 }
 
 NS_IMETHODIMP
@@ -83,8 +84,9 @@ PushNotifier::NotifySubscriptionChange(
 
 NS_IMETHODIMP
 PushNotifier::NotifySubscriptionChange(const nsACString& aScope,
-                                       nsIPrincipal* aPrincipal) {
-  return NotifySubscriptionChange(aScope, aPrincipal, nullptr);
+                                       nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return NotifySubscriptionChange(aScope, principal, nullptr);
 }
 
 NS_IMETHODIMP
@@ -101,6 +103,27 @@ PushNotifier::NotifyError(const nsACString& aScope, nsIPrincipal* aPrincipal,
   NS_ENSURE_ARG(aPrincipal);
   PushErrorDispatcher dispatcher(aScope, aPrincipal, aMessage, aFlags);
   return Dispatch(dispatcher);
+}
+
+NS_IMETHODIMP
+PushNotifier::NotifyPush(const nsACString& aScope, nsIPrincipal52* aPrincipal,
+                         const nsAString& aMessageId) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return NotifyPush(aScope, principal, aMessageId);
+}
+
+NS_IMETHODIMP
+PushNotifier::NotifySubscriptionModified(const nsACString& aScope,
+                                         nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return NotifySubscriptionModified(aScope, principal);
+}
+
+NS_IMETHODIMP
+PushNotifier::NotifyError(const nsACString& aScope, nsIPrincipal52* aPrincipal,
+                          const nsAString& aMessage, uint32_t aFlags) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return NotifyError(aScope, principal, aMessage, aFlags);
 }
 
 nsresult PushNotifier::Dispatch(PushDispatcher& aDispatcher) {

@@ -33,7 +33,16 @@ AddonContentPolicy::AddonContentPolicy() = default;
 
 AddonContentPolicy::~AddonContentPolicy() = default;
 
-NS_IMPL_ISUPPORTS(AddonContentPolicy, nsIAddonContentPolicy)
+NS_IMPL_ISUPPORTS(AddonContentPolicy, nsIAddonContentPolicy,
+                  nsIAddonContentPolicy52)
+
+// Firefox 52 add-ons are manifest v2, which allows any policy.
+NS_IMETHODIMP
+AddonContentPolicy::ValidateAddonCSP(const nsAString& aPolicyString,
+                                     nsAString& aResult) {
+  return ValidateAddonCSP(aPolicyString, nsIAddonContentPolicy::CSP_ALLOW_ANY,
+                          aResult);
+}
 
 // CSP Validation:
 

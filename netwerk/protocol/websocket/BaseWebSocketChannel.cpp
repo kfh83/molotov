@@ -340,8 +340,8 @@ BaseWebSocketChannel::GetSecurityInfo(nsISupports** aSecurityInfo) {
 
 NS_IMETHODIMP
 BaseWebSocketChannel::InitLoadInfo(nsIDOMNode* aLoadingNode,
-                                   nsIPrincipal* aLoadingPrincipal,
-                                   nsIPrincipal* aTriggeringPrincipal,
+                                   nsIPrincipal52* aLoadingPrincipal,
+                                   nsIPrincipal52* aTriggeringPrincipal,
                                    uint32_t aSecurityFlags,
                                    uint32_t aContentPolicyType) {
   // DOM nodes answer nsIDOMNode with their nsINode pointer.
@@ -349,8 +349,11 @@ BaseWebSocketChannel::InitLoadInfo(nsIDOMNode* aLoadingNode,
   if (aLoadingNode && !loadingNode) {
     return NS_ERROR_INVALID_ARG;
   }
-  return InitLoadInfo(loadingNode.get(), aLoadingPrincipal,
-                      aTriggeringPrincipal, aSecurityFlags,
+  nsCOMPtr<nsIPrincipal> loadingPrincipal = do_QueryInterface(aLoadingPrincipal);
+  nsCOMPtr<nsIPrincipal> triggeringPrincipal =
+      do_QueryInterface(aTriggeringPrincipal);
+  return InitLoadInfo(loadingNode.get(), loadingPrincipal, triggeringPrincipal,
+                      aSecurityFlags,
                       static_cast<nsContentPolicyType>(aContentPolicyType));
 }
 

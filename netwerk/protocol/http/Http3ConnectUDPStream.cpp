@@ -152,6 +152,25 @@ NS_IMETHODIMP Http3ConnectUDPStream::InitWithAddress(
   return NS_OK;
 }
 
+NS_IMETHODIMP Http3ConnectUDPStream::Init(int32_t aPort, bool aLoopbackOnly,
+                                          nsIPrincipal52* aPrincipal,
+                                          bool aAddressReuse, uint8_t _argc) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP Http3ConnectUDPStream::Init2(const nsACString& aAddr,
+                                           int32_t aPort,
+                                           nsIPrincipal52* aPrincipal,
+                                           bool aAddressReuse, uint8_t _argc) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP Http3ConnectUDPStream::InitWithAddress(
+    const mozilla::net::NetAddr* aAddr, nsIPrincipal52* aPrincipal,
+    bool aAddressReuse, uint8_t _argc) {
+  return NS_OK;
+}
+
 NS_IMETHODIMP Http3ConnectUDPStream::Close() {
   Close(NS_ERROR_ABORT);
   return NS_OK;

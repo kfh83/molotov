@@ -8,6 +8,8 @@
 #include "nsCOMPtr.h"
 #include "nsICertTree.h"
 #include "nsITreeSelection.h"
+#include "nsIX509CertList.h"
+#include "TreeViewAdapters.h"
 #include "nsIMutableArray.h"
 #include "nsNSSComponent.h"
 #include "nsTArray.h"
@@ -41,7 +43,7 @@ struct CompareCacheEntry {
   nsString mCrit[max_criterions];
 };
 
-class nsCertTreeDispInfo : public nsICertTreeItem {
+class nsCertTreeDispInfo : public nsICertTreeItem52, public nsICertTreeItem {
  protected:
   virtual ~nsCertTreeDispInfo();
 
@@ -50,15 +52,36 @@ class nsCertTreeDispInfo : public nsICertTreeItem {
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSICERTTREEITEM
+  NS_IMETHOD GetCert(nsIX509Cert52** aCert) override;
+  NS_IMETHOD GetHostPort(nsAString& aHostPort) override;
 
   nsCOMPtr<nsIX509Cert> mCert;
 };
 
-class nsCertTree final : public nsICertTree {
+class nsCertTree final : public nsICertTree52, public nsICertTree {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSICERTTREE
-  NS_DECL_NSITREEVIEW
+  NS_DECL_NSITREEVIEW153
+  NS_DECL_NSITREEVIEW52_ADAPTERS
+
+  // 52 members of nsITreeView and nsICertTree.
+  NS_IMETHOD GetSelection(nsITreeSelection** aSelection) override;
+  NS_IMETHOD SetSelection(nsITreeSelection* aSelection) override;
+  NS_IMETHOD GetProgressMode(int32_t row, nsITreeColumn* col,
+                             int32_t* _retval) override;
+  NS_IMETHOD IsSelectable(int32_t row, nsITreeColumn* col,
+                          bool* _retval) override;
+  NS_IMETHOD PerformAction(const char16_t* action) override;
+  NS_IMETHOD PerformActionOnRow(const char16_t* action, int32_t row) override;
+  NS_IMETHOD PerformActionOnCell(const char16_t* action, int32_t row,
+                                 nsITreeColumn* col) override;
+  NS_IMETHOD LoadCerts(uint32_t aType) override;
+  NS_IMETHOD LoadCertsFromCache(nsIX509CertList* aCache,
+                                uint32_t aType) override;
+  NS_IMETHOD GetCert(uint32_t aIndex, nsIX509Cert52** _cert) override;
+  NS_IMETHOD GetTreeItem(uint32_t aIndex,
+                         nsICertTreeItem52** _treeitem) override;
 
   nsCertTree();
 
@@ -105,7 +128,7 @@ class nsCertTree final : public nsICertTree {
 
   nsTArray<RefPtr<nsCertTreeDispInfo>> mDispInfo;
   RefPtr<mozilla::dom::XULTreeElement> mTree;
-  nsCOMPtr<nsITreeSelection> mSelection;
+  nsCOMPtr<nsITreeSelection153> mSelection;
   treeArrayEl* mTreeArray;
   int32_t mNumOrgs;
   int32_t mNumRows;

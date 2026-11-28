@@ -105,7 +105,7 @@ function verify_cert(file, expectedError) {
     certDB,
     ee,
     expectedError,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 
@@ -116,19 +116,19 @@ async function verify_non_tls_usage_succeeds(file) {
     certDB,
     ee,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSClient
+    Ci.nsIX509CertDB153.verifyUsageTLSClient
   );
   await checkCertErrorGeneric(
     certDB,
     ee,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailSigner
+    Ci.nsIX509CertDB153.verifyUsageEmailSigner
   );
   await checkCertErrorGeneric(
     certDB,
     ee,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageEmailRecipient
+    Ci.nsIX509CertDB153.verifyUsageEmailRecipient
   );
 }
 

@@ -135,7 +135,7 @@ add_task(async function checkCertPEMChainExportWorks() {
 });
 
 add_task(async function checkCertDERExportWorks() {
-  let expectedContents = Uint8Array.from(expectedCert.getRawDER());
+  let expectedContents = Uint8Array.from(expectedCert.getRawDER153());
   await checkCertExportWorks(2, /* 2 = DER */ "", expectedContents);
 });
 

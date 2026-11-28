@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 /**
  * nsIHttpAuthManager
@@ -63,7 +63,7 @@ interface nsIHttpAuthManager : nsISupports
                                     out AString aUserName,
                                     out AString aUserPassword,
                                     [optional] in boolean aIsPrivate,
-                                    [optional] in nsIPrincipal aPrincipal);
+                                    [optional] in nsIPrincipal153 aPrincipal);
 
     /**
      * Store auth identity.
@@ -105,7 +105,7 @@ interface nsIHttpAuthManager : nsISupports
                                     in AString  aUserName,
                                     in AString  aUserPassword,
                                     [optional] in boolean aIsPrivate,
-                                    [optional] in nsIPrincipal aPrincipal);
+                                    [optional] in nsIPrincipal153 aPrincipal);
 
     /**
      * Clear all auth cache.

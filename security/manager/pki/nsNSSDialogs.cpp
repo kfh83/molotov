@@ -33,7 +33,27 @@ nsNSSDialogs::nsNSSDialogs() = default;
 
 nsNSSDialogs::~nsNSSDialogs() = default;
 
-NS_IMPL_ISUPPORTS(nsNSSDialogs, nsICertificateDialogs)
+NS_IMPL_ISUPPORTS(nsNSSDialogs, nsICertificateDialogs52, nsICertificateDialogs)
+
+NS_IMETHODIMP
+nsNSSDialogs::ConfirmDownloadCACert(nsIInterfaceRequestor* ctx,
+                                    nsIX509Cert52* cert, uint32_t* trust,
+                                    bool* importConfirmed) {
+  nsCOMPtr<nsIX509Cert> cert153 = do_QueryInterface(cert);
+  NS_ENSURE_ARG(cert153);
+  return ConfirmDownloadCACert(ctx, cert153, trust, importConfirmed);
+}
+
+NS_IMETHODIMP
+nsNSSDialogs::ViewCert(nsIInterfaceRequestor* ctx, nsIX509Cert52* cert) {
+  // |ctx| is allowed to be null.
+  NS_ENSURE_ARG(cert);
+
+  // Get the parent window for the dialog
+  nsCOMPtr<mozIDOMWindowProxy> parent = do_GetInterface(ctx);
+  return nsNSSDialogHelper::openDialog(
+      parent, "chrome://pippki/content/certViewer.xul", cert, false /*modal*/);
+}
 
 nsresult nsNSSDialogs::Init() {
   nsresult rv;

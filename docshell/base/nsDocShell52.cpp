@@ -739,8 +739,8 @@ nsDocShell52::LoadStream(nsIInputStream* aStream, nsIURI* aURI,
 NS_IMETHODIMP
 nsDocShell52::InternalLoad(
     nsIURI* aURI, nsIURI* aOriginalURI, bool aLoadReplace, nsIURI* aReferrer,
-    uint32_t aReferrerPolicy, nsIPrincipal* aTriggeringPrincipal,
-    nsIPrincipal* aPrincipalToInherit, uint32_t aFlags,
+    uint32_t aReferrerPolicy, nsIPrincipal52* aTriggeringPrincipal,
+    nsIPrincipal52* aPrincipalToInherit, uint32_t aFlags,
     const nsAString& aWindowTarget, const char* aTypeHint,
     const nsAString& aFileName, nsIInputStream* aPostDataStream,
     nsIInputStream* aHeadersStream, uint32_t aLoadFlags, nsISHEntry* aSHEntry,
@@ -1000,7 +1000,7 @@ nsDocShell52::GetLoadedTransIndex(int32_t* aLoadedTransIndex) {
 }
 
 NS_IMETHODIMP
-nsDocShell52::GetSessionStorageForPrincipal(nsIPrincipal* aPrincipal,
+nsDocShell52::GetSessionStorageForPrincipal(nsIPrincipal52* aPrincipal,
                                             const nsAString& aDocumentURI,
                                             bool aCreate,
                                             nsIDOMStorage** aStorage) {
@@ -1010,7 +1010,7 @@ nsDocShell52::GetSessionStorageForPrincipal(nsIPrincipal* aPrincipal,
 }
 
 NS_IMETHODIMP
-nsDocShell52::AddSessionStorage(nsIPrincipal* aPrincipal,
+nsDocShell52::AddSessionStorage(nsIPrincipal52* aPrincipal,
                                 nsIDOMStorage* aStorage) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
@@ -1188,8 +1188,9 @@ nsDocShell52::SetIsAppTab(bool aIsAppTab) {
 }
 
 NS_IMETHODIMP
-nsDocShell52::CreateAboutBlankContentViewer(nsIPrincipal* aPrincipal) {
-  return mDocShell->CreateAboutBlankDocumentViewer(aPrincipal, aPrincipal,
+nsDocShell52::CreateAboutBlankContentViewer(nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return mDocShell->CreateAboutBlankDocumentViewer(principal, principal,
                                                    nullptr);
 }
 
@@ -1224,18 +1225,21 @@ nsDocShell52::SetForcedCharset(const nsACString& aForcedCharset) {
 
 void nsDocShell52::SetParentCharset(const nsACString& aParentCharset,
                                     int32_t aParentCharsetSource,
-                                    nsIPrincipal* aParentCharsetPrincipal) {
+                                    nsIPrincipal52* aParentCharsetPrincipal) {
   const Encoding* encoding = Encoding::ForLabel(aParentCharset);
-  mDocShell->SetParentCharset(encoding, aParentCharsetSource,
-                              aParentCharsetPrincipal);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aParentCharsetPrincipal);
+  mDocShell->SetParentCharset(encoding, aParentCharsetSource, principal);
 }
 
 void nsDocShell52::GetParentCharset(nsACString& aParentCharset,
                                     int32_t* aParentCharsetSource,
-                                    nsIPrincipal** aParentCharsetPrincipal) {
+                                    nsIPrincipal52** aParentCharsetPrincipal) {
   const Encoding* encoding = nullptr;
+  nsCOMPtr<nsIPrincipal> principal;
   mDocShell->GetParentCharset(encoding, aParentCharsetSource,
-                              aParentCharsetPrincipal);
+                              getter_AddRefs(principal));
+  nsCOMPtr<nsIPrincipal52> principal52 = do_QueryInterface(principal);
+  principal52.forget(aParentCharsetPrincipal);
   if (encoding) {
     encoding->Name(aParentCharset);
   } else {
@@ -1671,16 +1675,18 @@ NS_IMPL_DOCSHELLTREEITEM_52(nsDocShell52,
 
 NS_IMETHODIMP
 nsDocShell52::RefreshURI(nsIURI* aURI, int32_t aMillis, bool aRepeat,
-                         bool aMetaRefresh, nsIPrincipal* aPrincipal) {
+                         bool aMetaRefresh, nsIPrincipal52* aPrincipal) {
   // 153 refreshes once; 52's repeating refresh is not supported.
-  return mDocShell->RefreshURI(aURI, aPrincipal,
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return mDocShell->RefreshURI(aURI, principal,
                                aMillis > 0 ? uint32_t(aMillis) : 0);
 }
 
 NS_IMETHODIMP
 nsDocShell52::ForceRefreshURI(nsIURI* aURI, int32_t aMillis,
-                              bool aMetaRefresh, nsIPrincipal* aPrincipal) {
-  return mDocShell->ForceRefreshURI(aURI, aPrincipal,
+                              bool aMetaRefresh, nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return mDocShell->ForceRefreshURI(aURI, principal,
                                     aMillis > 0 ? uint32_t(aMillis) : 0);
 }
 
@@ -1702,7 +1708,7 @@ nsDocShell52::SetupRefreshURI(nsIChannel* aChannel) {
 
 NS_IMETHODIMP
 nsDocShell52::SetupRefreshURIFromHeader(nsIURI* aBaseURI,
-                                        nsIPrincipal* aPrincipal,
+                                        nsIPrincipal52* aPrincipal,
                                         const nsACString& aHeader) {
   // 153 resolves the refresh URI against the current document and uses its
   // principal, which is what 52's callers passed.

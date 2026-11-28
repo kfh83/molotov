@@ -132,12 +132,14 @@ nsresult NS_CP_Check52Policy(nsIContentPolicy* aPolicy, bool aShouldLoad,
   _class::ShouldLoad(nsContentPolicyType aContentType,                        \
                      nsIURI* aContentLocation, nsIURI* aRequestOrigin,        \
                      nsISupports* aContext, const nsACString& aMimeTypeGuess, \
-                     nsISupports* aExtra, nsIPrincipal* aRequestPrincipal,    \
+                     nsISupports* aExtra, nsIPrincipal52* aRequestPrincipal,  \
                      int16_t* aDecision) {                                    \
+    nsCOMPtr<nsIPrincipal> requestPrincipal =                                 \
+        do_QueryInterface(aRequestPrincipal);                                 \
     nsCOMPtr<nsILoadInfo> loadInfo;                                           \
     nsresult rv =                                                             \
         NS_CP_LoadInfoFrom52(aContentType, aContentLocation, aContext,        \
-                             aRequestPrincipal, getter_AddRefs(loadInfo));    \
+                             requestPrincipal, getter_AddRefs(loadInfo));     \
     NS_ENSURE_SUCCESS(rv, rv);                                                \
     return static_cast<nsIContentPolicy153*>(this)->ShouldLoad(               \
         aContentLocation, loadInfo, aDecision);                               \
@@ -147,12 +149,15 @@ nsresult NS_CP_Check52Policy(nsIContentPolicy* aPolicy, bool aShouldLoad,
   _class::ShouldProcess(nsContentPolicyType aContentType,                     \
                         nsIURI* aContentLocation, nsIURI* aRequestOrigin,     \
                         nsISupports* aContext, const nsACString& aMimeType,   \
-                        nsISupports* aExtra, nsIPrincipal* aRequestPrincipal, \
+                        nsISupports* aExtra,                                  \
+                        nsIPrincipal52* aRequestPrincipal,                    \
                         int16_t* aDecision) {                                 \
+    nsCOMPtr<nsIPrincipal> requestPrincipal =                                 \
+        do_QueryInterface(aRequestPrincipal);                                 \
     nsCOMPtr<nsILoadInfo> loadInfo;                                           \
     nsresult rv =                                                             \
         NS_CP_LoadInfoFrom52(aContentType, aContentLocation, aContext,        \
-                             aRequestPrincipal, getter_AddRefs(loadInfo));    \
+                             requestPrincipal, getter_AddRefs(loadInfo));     \
     NS_ENSURE_SUCCESS(rv, rv);                                                \
     return static_cast<nsIContentPolicy153*>(this)->ShouldProcess(            \
         aContentLocation, loadInfo, aDecision);                               \

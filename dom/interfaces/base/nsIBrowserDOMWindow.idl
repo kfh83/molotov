@@ -128,7 +128,7 @@ interface nsIBrowserDOMWindow : nsISupports
 };
 
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIPolicyContainer;
 interface nsIReferrerInfo;
 interface nsIOpenWindowInfo;
@@ -143,7 +143,7 @@ interface nsIOpenURIInFrameParams153 : nsISupports
 
   attribute nsIReferrerInfo referrerInfo;
   readonly attribute boolean isPrivate;
-  attribute nsIPrincipal triggeringPrincipal;
+  attribute nsIPrincipal153 triggeringPrincipal;
   attribute nsIPolicyContainer policyContainer;
 
   // The browser or frame element in the parent process which holds the
@@ -262,7 +262,7 @@ interface nsIBrowserDOMWindow153 : nsISupports
   BrowsingContext
   createContentWindow(in nsIURI aURI, in nsIOpenWindowInfo aOpenWindowInfo,
                       in short aWhere, in long aFlags,
-                      in nsIPrincipal aTriggeringPrincipal,
+                      in nsIPrincipal153 aTriggeringPrincipal,
                       [optional] in nsIPolicyContainer aPolicyContainer);
 
   /**
@@ -294,7 +294,7 @@ interface nsIBrowserDOMWindow153 : nsISupports
   [binaryname(OpenURI)]
   BrowsingContext
   openURI153(in nsIURI aURI, in nsIOpenWindowInfo aOpenWindowInfo,
-             in short aWhere, in long aFlags, in nsIPrincipal aTriggeringPrincipal,
+             in short aWhere, in long aFlags, in nsIPrincipal153 aTriggeringPrincipal,
              [optional] in nsIPolicyContainer aPolicyContainer);
 
   /**

@@ -894,7 +894,7 @@ add_task(async function test_checkForAddons_get_verifier_url() {
   Preferences.set(GMPPrefs.KEY_URL_OVERRIDE, defaultUrl);
   Assert.equal(
     await rootForUrl(),
-    Ci.nsIContentSignatureVerifier.ContentSignatureProdRoot,
+    Ci.nsIContentSignatureVerifier153.ContentSignatureProdRoot,
     "Production cert should be used for the default Balrog URL: " + defaultUrl
   );
 
@@ -904,7 +904,7 @@ add_task(async function test_checkForAddons_get_verifier_url() {
   Preferences.set(GMPPrefs.KEY_URL_OVERRIDE, potentialProdUrl);
   Assert.equal(
     await rootForUrl(),
-    Ci.nsIContentSignatureVerifier.ContentSignatureProdRoot,
+    Ci.nsIContentSignatureVerifier153.ContentSignatureProdRoot,
     "Production cert should be used for: " + potentialProdUrl
   );
 
@@ -913,7 +913,7 @@ add_task(async function test_checkForAddons_get_verifier_url() {
   Preferences.set(GMPPrefs.KEY_URL_OVERRIDE, stageUrl);
   Assert.equal(
     await rootForUrl(),
-    Ci.nsIContentSignatureVerifier.ContentSignatureStageRoot,
+    Ci.nsIContentSignatureVerifier153.ContentSignatureStageRoot,
     "Stage cert should be used with the stage URL: " + stageUrl
   );
 

@@ -19,6 +19,9 @@ class Permission : public nsIPermission, public nsIPermission153 {
   NS_DECL_ISUPPORTS
   // Also implements every nsIPermission member.
   NS_DECL_NSIPERMISSION153
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aPrincipal) override;
+  NS_IMETHOD Matches(nsIPrincipal52* aPrincipal, bool aExactHost,
+                     bool* aMatches) override;
 
   static already_AddRefed<Permission> Create(
       nsIPrincipal* aPrincipal, const nsACString& aType, uint32_t aCapability,

@@ -15,7 +15,7 @@ const lazy = XPCOMUtils.declareLazy({
   StartupCache: "resource://gre/modules/ExtensionParent.sys.mjs",
   contentPolicyService: {
     service: "@mozilla.org/addons/content-policy;1",
-    iid: Ci.nsIAddonContentPolicy,
+    iid: Ci.nsIAddonContentPolicy153,
   },
   treatWarningsAsErrors: {
     pref: "extensions.webextensions.warnings-as-errors",
@@ -1281,17 +1281,17 @@ const FORMATS = {
 
     let flags =
       context.manifestVersion < 3
-        ? Ci.nsIAddonContentPolicy.CSP_ALLOW_ANY
-        : Ci.nsIAddonContentPolicy.CSP_ALLOW_WASM;
+        ? Ci.nsIAddonContentPolicy153.CSP_ALLOW_ANY
+        : Ci.nsIAddonContentPolicy153.CSP_ALLOW_WASM;
 
-    let error = lazy.contentPolicyService.validateAddonCSP(string, flags);
+    let error = lazy.contentPolicyService.validateAddonCSP153(string, flags);
 
     if (
       error &&
       context.manifestVersion === 3 &&
-      !lazy.contentPolicyService.validateAddonCSP(
+      !lazy.contentPolicyService.validateAddonCSP153(
         string,
-        flags | Ci.nsIAddonContentPolicy.CSP_ALLOW_LOCALHOST
+        flags | Ci.nsIAddonContentPolicy153.CSP_ALLOW_LOCALHOST
       )
     ) {
       error =

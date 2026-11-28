@@ -42,6 +42,15 @@ class Http3ConnectUDPStream final : public Http3TunnelStreamBase,
                   uint32_t dataLength, uint32_t* _retval) override;
   NS_IMETHOD SendWithAddr(nsINetAddr* addr, const uint8_t* data,
                           uint32_t dataLength, uint32_t* _retval) override;
+  NS_IMETHOD Init(int32_t aPort, bool aLoopbackOnly,
+                  nsIPrincipal52* aPrincipal, bool aAddressReuse,
+                  uint8_t _argc) override;
+  NS_IMETHOD Init2(const nsACString& aAddr, int32_t aPort,
+                   nsIPrincipal52* aPrincipal, bool aAddressReuse,
+                   uint8_t _argc) override;
+  NS_IMETHOD InitWithAddress(const mozilla::net::NetAddr* aAddr,
+                             nsIPrincipal52* aPrincipal, bool aAddressReuse,
+                             uint8_t _argc) override;
 
   explicit Http3ConnectUDPStream(nsAHttpTransaction* aTrans,
                                  Http3SessionBase* aSession,

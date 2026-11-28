@@ -156,7 +156,7 @@ add_task(async function test_preload_empty() {
     certDB,
     ee_cert,
     SEC_ERROR_UNKNOWN_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 });
 
@@ -209,7 +209,7 @@ add_task(async function test_preload_invalid_hash() {
     certDB,
     ee_cert,
     SEC_ERROR_UNKNOWN_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 });
 
@@ -244,7 +244,7 @@ add_task(async function test_preload_invalid_length() {
     certDB,
     ee_cert,
     SEC_ERROR_UNKNOWN_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 });
 
@@ -274,13 +274,13 @@ add_task(async function test_preload_basic() {
     certDB,
     ee_cert,
     SEC_ERROR_UNKNOWN_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await checkCertErrorGeneric(
     certDB,
     ee_cert_2,
     SEC_ERROR_UNKNOWN_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 
   let intermediateBytes = readFile(
@@ -323,7 +323,7 @@ add_task(async function test_preload_basic() {
     certDB,
     ee_cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 
   let localDB = await IntermediatePreloadsClient.client.db;
@@ -345,7 +345,7 @@ add_task(async function test_preload_basic() {
     certDB,
     ee_cert_2,
     SEC_ERROR_UNKNOWN_ISSUER,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 });
 

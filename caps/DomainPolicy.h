@@ -27,10 +27,11 @@ enum DomainSetType {
   SUPER_ALLOWLIST
 };
 
-class DomainSet final : public nsIDomainSet {
+class DomainSet final : public nsIDomainSet, public nsIDomainSet52 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIDOMAINSET
+  NS_IMETHOD GetType(uint32_t* aType) override;
 
   explicit DomainSet(DomainSetType aType) : mType(aType) {}
 
@@ -42,10 +43,15 @@ class DomainSet final : public nsIDomainSet {
   DomainSetType mType;
 };
 
-class DomainPolicy final : public nsIDomainPolicy {
+class DomainPolicy final : public nsIDomainPolicy, public nsIDomainPolicy52 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIDOMAINPOLICY
+  NS_IMETHOD GetBlacklist(nsIDomainSet52** aSet) override;
+  NS_IMETHOD GetSuperBlacklist(nsIDomainSet52** aSet) override;
+  NS_IMETHOD GetWhitelist(nsIDomainSet52** aSet) override;
+  NS_IMETHOD GetSuperWhitelist(nsIDomainSet52** aSet) override;
+  NS_IMETHOD_(void) ApplyClone(mozilla::dom::DomainPolicyClone* aClone) override;
   DomainPolicy();
 
  private:

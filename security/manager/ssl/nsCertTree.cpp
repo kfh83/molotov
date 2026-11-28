@@ -14,6 +14,7 @@
 #include "nsISupportsPrimitives.h"
 #include "nsIX509CertDB.h"
 #include "nsIX509Cert.h"
+#include "nsISimpleEnumerator.h"
 #include "nsIX509CertValidity.h"
 #include "nsNSSCertHelper.h"
 #include "nsNSSCertificate.h"
@@ -51,7 +52,7 @@ CompareCacheEntry::CompareCacheEntry() : mCritInit() {
   }
 }
 
-NS_IMPL_ISUPPORTS(nsCertTreeDispInfo, nsICertTreeItem)
+NS_IMPL_ISUPPORTS(nsCertTreeDispInfo, nsICertTreeItem52, nsICertTreeItem)
 
 nsCertTreeDispInfo::~nsCertTreeDispInfo() = default;
 
@@ -63,7 +64,29 @@ nsCertTreeDispInfo::GetCert(nsIX509Cert** aCert) {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(nsCertTree, nsICertTree, nsITreeView)
+NS_IMETHODIMP
+nsCertTreeDispInfo::GetCert(nsIX509Cert52** aCert) {
+  NS_ENSURE_ARG(aCert);
+  nsCOMPtr<nsIX509Cert52> cert = do_QueryInterface(mCert);
+  cert.forget(aCert);
+  return NS_OK;
+}
+
+// 52 listed certificate overrides as host:port entries; 153 lists only
+// certificates, which have none.
+NS_IMETHODIMP
+nsCertTreeDispInfo::GetHostPort(nsAString& aHostPort) {
+  aHostPort.Truncate();
+  return NS_OK;
+}
+
+#define NS_CERTTREE_CID \
+  {0x4ea60761, 0x31d6, 0x491d, {0x9e, 0x34, 0x4b, 0x53, 0xa2, 0x6c, 0x41, 0x6c}}
+
+NS_IMPL_CLASSINFO(nsCertTree, nullptr, 0, NS_CERTTREE_CID)
+NS_IMPL_ISUPPORTS_CI(nsCertTree, nsICertTree52, nsICertTree, nsITreeView,
+                     nsITreeView153)
+NS_IMPL_NSITREEVIEW52_ADAPTERS(nsCertTree)
 
 nsCertTree::nsCertTree()
     : mTreeArray(nullptr),
@@ -260,6 +283,46 @@ nsCertTree::LoadCertsFromCache(const nsTArray<RefPtr<nsIX509Cert>>& aCache,
   return UpdateUIContents();
 }
 
+NS_IMETHODIMP
+nsCertTree::LoadCerts(uint32_t aType) {
+  nsCOMPtr<nsIX509CertDB> certdb =
+      do_GetService("@mozilla.org/security/x509certdb;1");
+  if (!certdb) {
+    return NS_ERROR_FAILURE;
+  }
+  nsTArray<RefPtr<nsIX509Cert>> certs;
+  nsresult rv = certdb->GetCerts(certs);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return LoadCertsFromCache(certs, aType);
+}
+
+NS_IMETHODIMP
+nsCertTree::LoadCertsFromCache(nsIX509CertList* aCache, uint32_t aType) {
+  NS_ENSURE_ARG(aCache);
+  nsCOMPtr<nsISimpleEnumerator> enumerator;
+  nsresult rv = aCache->GetEnumerator(getter_AddRefs(enumerator));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsTArray<RefPtr<nsIX509Cert>> certs;
+  bool hasMore = false;
+  while (NS_SUCCEEDED(enumerator->HasMoreElements(&hasMore)) && hasMore) {
+    nsCOMPtr<nsISupports> supports;
+    rv = enumerator->GetNext(getter_AddRefs(supports));
+    if (NS_FAILED(rv)) {
+      return rv;
+    }
+    nsCOMPtr<nsIX509Cert> cert = do_QueryInterface(supports);
+    if (!cert) {
+      return NS_ERROR_FAILURE;
+    }
+    certs.AppendElement(cert.get());
+  }
+  return LoadCertsFromCache(certs, aType);
+}
+
 nsresult nsCertTree::UpdateUIContents() {
   uint32_t count = mDispInfo.Length();
   mNumOrgs = CountOrganizations();
@@ -371,6 +434,27 @@ nsCertTree::GetTreeItem(uint32_t aIndex, nsICertTreeItem** _treeitem) {
 }
 
 NS_IMETHODIMP
+nsCertTree::GetCert(uint32_t aIndex, nsIX509Cert52** _cert) {
+  NS_ENSURE_ARG(_cert);
+  nsCOMPtr<nsIX509Cert> cert = GetCertAtIndex(aIndex);
+  nsCOMPtr<nsIX509Cert52> cert52 = do_QueryInterface(cert);
+  cert52.forget(_cert);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertTree::GetTreeItem(uint32_t aIndex, nsICertTreeItem52** _treeitem) {
+  NS_ENSURE_ARG(_treeitem);
+
+  RefPtr<nsCertTreeDispInfo> certdi(GetDispInfoAtIndex(aIndex));
+  if (!certdi) return NS_ERROR_FAILURE;
+
+  nsCOMPtr<nsICertTreeItem52> item = certdi.get();
+  item.forget(_treeitem);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsCertTree::GetRowCount(int32_t* aRowCount) {
   if (!mTreeArray) return NS_ERROR_NOT_INITIALIZED;
   uint32_t count = 0;
@@ -385,15 +469,57 @@ nsCertTree::GetRowCount(int32_t* aRowCount) {
 }
 
 NS_IMETHODIMP
-nsCertTree::GetSelection(nsITreeSelection** aSelection) {
+nsCertTree::GetSelection(nsITreeSelection153** aSelection) {
   *aSelection = mSelection;
   NS_IF_ADDREF(*aSelection);
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsCertTree::SetSelection(nsITreeSelection* aSelection) {
+nsCertTree::SetSelection(nsITreeSelection153* aSelection) {
   mSelection = aSelection;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertTree::GetSelection(nsITreeSelection** aSelection) {
+  nsCOMPtr<nsITreeSelection> selection = do_QueryInterface(mSelection);
+  selection.forget(aSelection);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertTree::SetSelection(nsITreeSelection* aSelection) {
+  mSelection = do_QueryInterface(aSelection);
+  if (aSelection && !mSelection) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertTree::GetProgressMode(int32_t row, nsITreeColumn* col,
+                            int32_t* _retval) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertTree::IsSelectable(int32_t row, nsITreeColumn* col, bool* _retval) {
+  *_retval = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertTree::PerformAction(const char16_t* action) { return NS_OK; }
+
+NS_IMETHODIMP
+nsCertTree::PerformActionOnRow(const char16_t* action, int32_t row) {
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsCertTree::PerformActionOnCell(const char16_t* action, int32_t row,
+                                nsITreeColumn* col) {
   return NS_OK;
 }
 

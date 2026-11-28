@@ -603,7 +603,7 @@ export var Policies = {
               }
               let cert;
               try {
-                cert = lazy.gCertDB.constructX509(certFileArray);
+                cert = lazy.gCertDB.constructX509153(certFileArray);
               } catch (e) {
                 lazy.log.debug(
                   `constructX509 failed with error '${e}' - trying constructX509FromBase64.`
@@ -632,14 +632,11 @@ export var Policies = {
                   return;
                 }
                 try {
-                  lazy.gCertDB.addCert(certFile, "CT,CT,");
+                  lazy.gCertDB.addCert153(certFile, "CT,CT,");
                 } catch (e) {
                   try {
                     // It might be PEM instead of DER.
-                    lazy.gCertDB.addCertFromBase64(
-                      pemToBase64(certFile),
-                      "CT,CT,"
-                    );
+                    lazy.gCertDB.addCertFromBase64153(pemToBase64(certFile), "CT,CT,");
                   } catch (ex) {
                     lazy.reportFailure(
                       "Certificates",
@@ -3206,7 +3203,7 @@ export var Policies = {
   SecurityDevices: {
     async _onProfileAfterChangeImpl(manager, param) {
       let pkcs11db = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-        Ci.nsIPKCS11ModuleDB
+        Ci.nsIPKCS11ModuleDB153
       );
       let securityDevices;
       if (param.Add || param.Delete) {
@@ -3232,7 +3229,7 @@ export var Policies = {
       }
       for (let deviceName in securityDevices) {
         let foundModule = false;
-        for (let module of await pkcs11db.listModules()) {
+        for (let module of await pkcs11db.listModules153()) {
           if (module && module.libName === securityDevices[deviceName]) {
             foundModule = true;
             break;

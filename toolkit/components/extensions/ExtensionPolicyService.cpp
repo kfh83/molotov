@@ -21,6 +21,7 @@
 #include "mozilla/dom/Promise.h"
 #include "mozilla/dom/Promise-inl.h"
 #include "mozIExtensionProcessScript.h"
+#include "nsIClassInfoImpl.h"
 #include "nsEscape.h"
 #include "nsGkAtoms.h"
 #include "nsHashKeys.h"
@@ -794,12 +795,63 @@ nsresult ExtensionPolicyService::ExtensionURIToAddonId(nsIURI* aURI,
 
 NS_IMPL_CYCLE_COLLECTION(ExtensionPolicyService, mExtensions, mObservers)
 
+#define EXTENSIONPOLICYSERVICE_CLASSINFO_CID       \
+  {0xdea6a8b0,                                     \
+   0x4b32,                                         \
+   0x4b8d,                                         \
+   {0xbf, 0x28, 0x5c, 0x67, 0x9a, 0x26, 0x9b, 0x65}}
+NS_IMPL_CLASSINFO(ExtensionPolicyService, nullptr,
+                  nsIClassInfo::SINGLETON | nsIClassInfo::MAIN_THREAD_ONLY,
+                  EXTENSIONPOLICYSERVICE_CLASSINFO_CID)
+// The 52 interface comes first so script resolves shared names to it.
+NS_IMPL_CI_INTERFACE_GETTER(ExtensionPolicyService, nsIAddonPolicyService52,
+                            nsIAddonPolicyService, nsIObserver,
+                            nsIMemoryReporter)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(ExtensionPolicyService)
   NS_INTERFACE_MAP_ENTRY(nsIAddonPolicyService)
+  NS_INTERFACE_MAP_ENTRY(nsIAddonPolicyService52)
   NS_INTERFACE_MAP_ENTRY(nsIObserver)
   NS_INTERFACE_MAP_ENTRY(nsIMemoryReporter)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIAddonPolicyService)
+  NS_IMPL_QUERY_CLASSINFO(ExtensionPolicyService)
 NS_INTERFACE_MAP_END
+
+/*****************************************************************************
+ * nsIAddonPolicyService52
+ *****************************************************************************/
+
+nsresult ExtensionPolicyService::GetBaseCSP(nsAString& aBaseCSP) {
+  if (NS_FAILED(Preferences::GetString(
+          "extensions.webextensions.base-content-security-policy",
+          aBaseCSP))) {
+    aBaseCSP.AssignLiteral(
+        "script-src 'self' https://* http://localhost:* http://127.0.0.1:* "
+        "moz-extension: blob: filesystem: 'unsafe-eval' 'wasm-unsafe-eval' "
+        "'unsafe-inline';");
+  }
+  return NS_OK;
+}
+
+nsresult ExtensionPolicyService::GetAddonCSP(const nsAString& aAddonId,
+                                             nsAString& aResult) {
+  return GetExtensionPageCSP(aAddonId, aResult);
+}
+
+nsresult ExtensionPolicyService::AddonMayLoadURI(const nsAString& aAddonId,
+                                                 nsIURI* aURI, bool* aResult) {
+  return AddonMayLoadURI(aAddonId, aURI, false, aResult);
+}
+
+nsresult ExtensionPolicyService::ExtensionURILoadableByAnyone(nsIURI* aURI,
+                                                              bool* aResult) {
+  URLInfo url(aURI);
+  if (WebExtensionPolicy* policy = GetByURL(url)) {
+    *aResult = policy->IsWebAccessiblePath(url.FilePath());
+    return NS_OK;
+  }
+  return NS_ERROR_INVALID_ARG;
+}
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(ExtensionPolicyService)
 NS_IMPL_CYCLE_COLLECTING_RELEASE(ExtensionPolicyService)

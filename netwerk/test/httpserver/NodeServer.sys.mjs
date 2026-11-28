@@ -451,7 +451,7 @@ export class BaseNodeServer {
         .replace(/-----BEGIN CERTIFICATE-----/, "")
         .replace(/-----END CERTIFICATE-----/, "")
         .replace(/[\r\n]/g, "");
-      certdb.addCertFromBase64(pem, "CTu,u,u");
+      certdb.addCertFromBase64153(pem, "CTu,u,u");
     } catch (e) {
       let errStr = e.toString();
       console.log(`Error installing cert ${errStr} path:${certFile.path}`);

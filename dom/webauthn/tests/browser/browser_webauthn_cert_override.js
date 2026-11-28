@@ -114,7 +114,7 @@ async function test_webauthn_with_cert_override({
     ok(true, "Calling navigator.credentials.get() results in a security error");
   }
 
-  certOverrideService.clearValidityOverride(aTestDomain, -1, {});
+  certOverrideService.clearValidityOverride153(aTestDomain, -1, {});
 
   loaded = BrowserTestUtils.waitForErrorPage(tab.linkedBrowser);
   BrowserCommands.reloadSkipCache();

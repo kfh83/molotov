@@ -33,10 +33,11 @@ class WorkerDebugger : public nsIWorkerDebugger, public nsIWorkerDebugger153 {
 
   NS_DECL_ISUPPORTS
   // Firefox 52's nsIWorkerDebugger shares every member with
-  // nsIWorkerDebugger153 except its listener type.
+  // nsIWorkerDebugger153 except its listener and principal types.
   NS_DECL_NSIWORKERDEBUGGER153
   NS_IMETHOD AddListener(nsIWorkerDebuggerListener* aListener) override;
   NS_IMETHOD RemoveListener(nsIWorkerDebuggerListener* aListener) override;
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aResult) override;
 
   void AssertIsOnParentThread();
 

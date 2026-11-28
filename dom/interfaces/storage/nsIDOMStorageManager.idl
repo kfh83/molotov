@@ -6,6 +6,7 @@
 
 interface nsIDOMStorage;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface mozIDOMWindow;
 
 webidl Storage;
@@ -134,8 +135,8 @@ interface nsIDOMStorageManager153 : nsISupports
    * call to createStorage was made due to a request by the page.)
    */
   [binaryname(PrecacheStorage)]
-  Storage precacheStorage153(in nsIPrincipal aPrincipal,
-                             in nsIPrincipal aStoragePrincipal);
+  Storage precacheStorage153(in nsIPrincipal153 aPrincipal,
+                             in nsIPrincipal153 aStoragePrincipal);
 
   /**
    * Returns instance of DOM storage object for given principal.
@@ -155,8 +156,8 @@ interface nsIDOMStorageManager153 : nsISupports
    */
   [binaryname(CreateStorage)]
   Storage createStorage153(in mozIDOMWindow aWindow,
-                           in nsIPrincipal aPrincipal,
-                           in nsIPrincipal aStoragePrincipal,
+                           in nsIPrincipal153 aPrincipal,
+                           in nsIPrincipal153 aStoragePrincipal,
                            in AString aDocumentURI,
                            [optional] in boolean aPrivate);
   /**
@@ -181,8 +182,8 @@ interface nsIDOMStorageManager153 : nsISupports
    */
   [binaryname(GetStorage)]
   Storage getStorage153(in mozIDOMWindow aWindow,
-                        in nsIPrincipal aPrincipal,
-                        in nsIPrincipal aStoragePrincipal,
+                        in nsIPrincipal153 aPrincipal,
+                        in nsIPrincipal153 aStoragePrincipal,
                         [optional] in boolean aPrivate);
 
   /**
@@ -212,7 +213,7 @@ interface nsIDOMStorageManager153 : nsISupports
    *    false otherwise
    */
   [binaryname(CheckStorage)]
-  boolean checkStorage153(in nsIPrincipal aPrincipal,
+  boolean checkStorage153(in nsIPrincipal153 aPrincipal,
                           in Storage aStorage);
 };
 
@@ -224,31 +225,33 @@ interface nsIDOMStorageManager153 : nsISupports
 // and nsIDOMStorage is the Storage object's nsISupports (Storage answers it).
 // The defining file includes mozilla/dom/Storage.h.
 #define NS_DECL_NSIDOMSTORAGEMANAGER_52_ADAPTER                               \
-  NS_IMETHOD PrecacheStorage(nsIPrincipal* aPrincipal) override;              \
-  NS_IMETHOD CreateStorage(mozIDOMWindow* aWindow, nsIPrincipal* aPrincipal,  \
+  NS_IMETHOD PrecacheStorage(nsIPrincipal52* aPrincipal) override;            \
+  NS_IMETHOD CreateStorage(mozIDOMWindow* aWindow, nsIPrincipal52* aPrincipal,\
                            const nsAString& aDocumentURI, bool aPrivate,      \
                            nsIDOMStorage** _retval) override;                 \
-  NS_IMETHOD GetStorage(mozIDOMWindow* aWindow, nsIPrincipal* aPrincipal,     \
+  NS_IMETHOD GetStorage(mozIDOMWindow* aWindow, nsIPrincipal52* aPrincipal,   \
                         bool aPrivate, nsIDOMStorage** _retval) override;     \
   NS_IMETHOD CloneStorage(nsIDOMStorage* aStorageToCloneFrom) override;       \
-  NS_IMETHOD CheckStorage(nsIPrincipal* aPrincipal, nsIDOMStorage* aStorage,  \
+  NS_IMETHOD CheckStorage(nsIPrincipal52* aPrincipal, nsIDOMStorage* aStorage,\
                           bool* _retval) override;                            \
-  NS_IMETHOD GetLocalStorageForPrincipal(nsIPrincipal* aPrincipal,            \
+  NS_IMETHOD GetLocalStorageForPrincipal(nsIPrincipal52* aPrincipal,          \
                                          const nsAString& aDocumentURI,       \
                                          bool aPrivate,                       \
                                          nsIDOMStorage** _retval) override;
 
 #define NS_IMPL_NSIDOMSTORAGEMANAGER_52_ADAPTER(_class)                        \
-  NS_IMETHODIMP _class::PrecacheStorage(nsIPrincipal* aPrincipal) {           \
+  NS_IMETHODIMP _class::PrecacheStorage(nsIPrincipal52* aPrincipal) {         \
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);         \
     RefPtr<mozilla::dom::Storage> storage;                                    \
-    return PrecacheStorage(aPrincipal, aPrincipal, getter_AddRefs(storage));  \
+    return PrecacheStorage(principal, principal, getter_AddRefs(storage));    \
   }                                                                           \
   NS_IMETHODIMP _class::CreateStorage(                                        \
-      mozIDOMWindow* aWindow, nsIPrincipal* aPrincipal,                       \
+      mozIDOMWindow* aWindow, nsIPrincipal52* aPrincipal,                     \
       const nsAString& aDocumentURI, bool aPrivate, nsIDOMStorage** _retval) { \
     *_retval = nullptr;                                                       \
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);         \
     RefPtr<mozilla::dom::Storage> storage;                                    \
-    nsresult rv = CreateStorage(aWindow, aPrincipal, aPrincipal,              \
+    nsresult rv = CreateStorage(aWindow, principal, principal,                \
                                 aDocumentURI, aPrivate,                       \
                                 getter_AddRefs(storage));                     \
     if (NS_FAILED(rv) || !storage) {                                          \
@@ -258,11 +261,12 @@ interface nsIDOMStorageManager153 : nsISupports
                               _retval);                                       \
   }                                                                           \
   NS_IMETHODIMP _class::GetStorage(mozIDOMWindow* aWindow,                    \
-                                   nsIPrincipal* aPrincipal, bool aPrivate,   \
+                                   nsIPrincipal52* aPrincipal, bool aPrivate, \
                                    nsIDOMStorage** _retval) {                 \
     *_retval = nullptr;                                                       \
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);         \
     RefPtr<mozilla::dom::Storage> storage;                                    \
-    nsresult rv = GetStorage(aWindow, aPrincipal, aPrincipal, aPrivate,       \
+    nsresult rv = GetStorage(aWindow, principal, principal, aPrivate,         \
                              getter_AddRefs(storage));                        \
     if (NS_FAILED(rv) || !storage) {                                          \
       return rv;                                                              \
@@ -275,18 +279,19 @@ interface nsIDOMStorageManager153 : nsISupports
     return CloneStorage(static_cast<mozilla::dom::Storage*>(                  \
         static_cast<nsISupports*>(aStorageToCloneFrom)));                     \
   }                                                                           \
-  NS_IMETHODIMP _class::CheckStorage(nsIPrincipal* aPrincipal,                \
+  NS_IMETHODIMP _class::CheckStorage(nsIPrincipal52* aPrincipal,              \
                                      nsIDOMStorage* aStorage,                 \
                                      bool* _retval) {                         \
     NS_ENSURE_ARG(aStorage);                                                  \
-    return CheckStorage(aPrincipal,                                           \
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);         \
+    return CheckStorage(principal,                                            \
                         static_cast<mozilla::dom::Storage*>(                  \
                             static_cast<nsISupports*>(aStorage)),             \
                         _retval);                                             \
   }                                                                           \
   NS_IMETHODIMP _class::GetLocalStorageForPrincipal(                          \
-      nsIPrincipal* aPrincipal, const nsAString& aDocumentURI, bool aPrivate, \
-      nsIDOMStorage** _retval) {                                              \
+      nsIPrincipal52* aPrincipal, const nsAString& aDocumentURI,              \
+      bool aPrivate, nsIDOMStorage** _retval) {                               \
     return CreateStorage(nullptr, aPrincipal, aDocumentURI, aPrivate,         \
                          _retval);                                            \
   }
@@ -303,6 +308,6 @@ interface nsIDOMSessionStorageManager : nsIDOMStorageManager153 {
    *    StoragePrincipal to bound storage to.
    */
    [noscript]
-   SessionStorageCacheAddRefed getSessionStorageCache(in nsIPrincipal aPrincipal,
-                                                      in nsIPrincipal aStoragePrincipal);
+   SessionStorageCacheAddRefed getSessionStorageCache(in nsIPrincipal153 aPrincipal,
+                                                      in nsIPrincipal153 aStoragePrincipal);
 };

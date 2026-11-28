@@ -8,6 +8,7 @@
 interface nsIURI;
 interface nsIDOMNode;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 
 /**
  * Interface for content policy mechanism.  Implementations of this

@@ -84,10 +84,37 @@ class SiteHSTSState {
 
 struct nsSTSPreload;
 
-class nsSiteSecurityService : public nsISiteSecurityService {
+class nsSiteSecurityService : public nsISiteSecurityService,
+                              public nsISiteSecurityService153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISITESECURITYSERVICE
+  NS_DECL_NSISITESECURITYSERVICE153
+  NS_IMETHOD ProcessHeader(uint32_t aType, nsIURI* aSourceURI,
+                           const char* aHeader, nsISSLStatus* aSSLStatus,
+                           uint32_t aFlags, uint64_t* aMaxAge,
+                           bool* aIncludeSubdomains,
+                           uint32_t* aFailureResult) override;
+  NS_IMETHOD UnsafeProcessHeader(uint32_t aType, nsIURI* aSourceURI,
+                                 const char* aHeader, uint32_t aFlags,
+                                 uint64_t* aMaxAge, bool* aIncludeSubdomains,
+                                 uint32_t* aFailureResult) override;
+  NS_IMETHOD RemoveState(uint32_t aType, nsIURI* aURI,
+                         uint32_t aFlags) override;
+  NS_IMETHOD IsSecureHost(uint32_t aType, const char* aHost, uint32_t aFlags,
+                          bool* aCached, bool* _retval) override;
+  NS_IMETHOD IsSecureURI(uint32_t aType, nsIURI* aURI, uint32_t aFlags,
+                         bool* aCached, bool* _retval) override;
+  NS_IMETHOD ClearPreloads() override;
+  NS_IMETHOD GetKeyPinsForHostname(const char* aHostname,
+                                   mozilla::pkix::Time& evalTime,
+                                   nsTArray<nsCString>& aPinArray,
+                                   bool* aIncludeSubdomains,
+                                   bool* _retval) override;
+  NS_IMETHOD SetKeyPins(const char* aHost, bool aIncludeSubdomains,
+                        int64_t aExpires, uint32_t aPinCount,
+                        const char** aSha256Pins, bool aIsPreload,
+                        bool* _retval) override;
+  NS_IMETHOD CacheNegativeHSTSResult(nsIURI* aURI, uint64_t aMaxAge) override;
 
   nsSiteSecurityService();
   nsresult Init();
@@ -115,7 +142,7 @@ class nsSiteSecurityService : public nsISiteSecurityService {
                              const OriginAttributes& aOriginAttributes);
   nsresult ResetStateInternal(nsIURI* aURI,
                               const OriginAttributes& aOriginAttributes,
-                              nsISiteSecurityService::ResetStateBy aScope);
+                              nsISiteSecurityService153::ResetStateBy aScope);
   void ResetStateForExactDomain(const nsCString& aHostname,
                                 const OriginAttributes& aOriginAttributes);
   nsresult HostMatchesHSTSEntry(const nsAutoCString& aHost,

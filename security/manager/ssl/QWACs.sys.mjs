@@ -337,7 +337,7 @@ export var QWACs = {
     let chain = params.certificates.slice(1);
     if (
       !(await lazy.CertDB.asyncVerifyQWAC(
-        Ci.nsIX509CertDB.TwoQWAC,
+        Ci.nsIX509CertDB153.TwoQWAC,
         signingCertificate,
         hostname,
         chain
@@ -392,7 +392,7 @@ export var QWACs = {
     let serverCertificateHash = await crypto.subtle.digest(
       params.hashAlg,
       stringToArrayBuffer(
-        QWACs.toBase64URLEncoding(arrayToString(serverCertificate.getRawDER()))
+        QWACs.toBase64URLEncoding(arrayToString(serverCertificate.getRawDER153()))
       )
     );
     if (
@@ -465,7 +465,7 @@ export var QWACs = {
     }
 
     let is1qwac = await lazy.CertDB.asyncVerifyQWAC(
-      Ci.nsIX509CertDB.OneQWAC,
+      Ci.nsIX509CertDB153.OneQWAC,
       secInfo.serverCert,
       hostname,
       secInfo.handshakeCertificates.concat(secInfo.succeededCertChain)

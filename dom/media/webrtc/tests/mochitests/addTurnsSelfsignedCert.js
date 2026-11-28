@@ -18,13 +18,11 @@ addMessageListener("add-turns-certs", certs => {
   var port = 5349;
   certs.forEach(certDescription => {
     var cert = gCertMaker.constructX509FromBase64(certDescription.cert);
-    gCertOverrides.rememberValidityOverride(
-      certDescription.hostname,
-      port,
-      {},
-      cert,
-      false
-    );
+    gCertOverrides.rememberValidityOverride153(certDescription.hostname,
+    port,
+    {},
+    cert,
+    false);
   });
   sendAsyncMessage("certs-added");
 });

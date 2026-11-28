@@ -12,6 +12,7 @@ interface nsISocketTransport;
 interface nsIOutputStream;
 interface nsIInputStream;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 
 %{ C++
 #include "mozilla/OriginAttributes.h"
@@ -311,12 +312,12 @@ interface nsIUDPSocket153 : nsISupports
      */
     [optional_argc] void init(in long aPort,
                               in boolean aLoopbackOnly,
-                              in nsIPrincipal aPrincipal,
+                              in nsIPrincipal153 aPrincipal,
                               [optional] in boolean aAddressReuse);
 
     [optional_argc] void init2(in AUTF8String aAddr,
                                in long aPort,
-                               in nsIPrincipal aPrincipal,
+                               in nsIPrincipal153 aPrincipal,
                                [optional] in boolean aAddressReuse);
 
     /**
@@ -334,7 +335,7 @@ interface nsIUDPSocket153 : nsISupports
      *        already in use. Default is true.
      */
     [noscript, optional_argc] void initWithAddress([const] in NetAddrPtr aAddr,
-                                                   in nsIPrincipal aPrincipal,
+                                                   in nsIPrincipal153 aPrincipal,
                                                    [optional] in boolean aAddressReuse);
 
     /**

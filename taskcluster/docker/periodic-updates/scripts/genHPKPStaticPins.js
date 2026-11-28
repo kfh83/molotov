@@ -398,7 +398,7 @@ function downloadAndParseChromePins(
 // Returns a pair of maps [certNameToSKD, certSKDToName] between cert
 // nicknames and digests of the SPKInfo for the mozilla trust store
 function loadNSSCertinfo(extraCertificates) {
-  let allCerts = gCertDB.getCerts();
+  let allCerts = gCertDB.getCerts153();
   let certNameToSKD = {};
   let certSKDToName = {};
   for (let cert of allCerts) {

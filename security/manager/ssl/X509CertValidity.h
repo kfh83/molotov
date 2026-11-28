@@ -9,10 +9,17 @@
 #include "nsIX509CertValidity.h"
 #include "prtime.h"
 
-class X509CertValidity : public nsIX509CertValidity {
+class X509CertValidity : public nsIX509CertValidity52,
+                         public nsIX509CertValidity {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIX509CERTVALIDITY
+  NS_IMETHOD GetNotBeforeLocalTime(nsAString& aNotBeforeLocalTime) override;
+  NS_IMETHOD GetNotBeforeLocalDay(nsAString& aNotBeforeLocalDay) override;
+  NS_IMETHOD GetNotBeforeGMT(nsAString& aNotBeforeGMT) override;
+  NS_IMETHOD GetNotAfterLocalTime(nsAString& aNotAfterLocalTime) override;
+  NS_IMETHOD GetNotAfterLocalDay(nsAString& aNotAfterLocalDay) override;
+  NS_IMETHOD GetNotAfterGMT(nsAString& aNotAfterGMT) override;
 
   explicit X509CertValidity(mozilla::pkix::Input certDER);
 
@@ -23,6 +30,9 @@ class X509CertValidity : public nsIX509CertValidity {
   virtual ~X509CertValidity() = default;
 
  private:
+  nsresult FormatTime(PRTime aTime, PRTimeParamFn aParamFn, bool aWithTime,
+                      nsAString& aFormatted);
+
   PRTime mNotBefore;
   PRTime mNotAfter;
   bool mTimesInitialized;

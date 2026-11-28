@@ -18,24 +18,20 @@ function run_test() {
   append_line_to_data_storage_file(outputStream, 4, 1000, key, value);
   outputStream.close();
   let siteSecurityService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   notEqual(siteSecurityService, null);
   // isSecureURI blocks until the backing data is read.
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://frequentlyused.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://frequentlyused.example.com"))
   );
   // The storage limit is currently 2048, so this should cause evictions.
   for (let i = 0; i < 3000; i++) {
     let uri = Services.io.newURI("http://bad" + i + ".example.com");
-    siteSecurityService.processHeader(uri, "max-age=1000");
+    siteSecurityService.processHeader153(uri, "max-age=1000");
   }
   // The frequently used entry should not be evicted.
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://frequentlyused.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://frequentlyused.example.com"))
   );
 }

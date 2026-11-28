@@ -15,12 +15,64 @@
 
 class nsIArray;
 
-class nsNSSCertificateDB final : public nsIX509CertDB
-
-{
+class nsNSSCertificateDB final : public nsIX509CertDB52, public nsIX509CertDB {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIX509CERTDB
+
+  NS_IMETHOD FindCertByNickname(const nsAString& aNickname,
+                                nsIX509Cert52** _retval) override;
+  NS_IMETHOD FindCertByDBKey(const char* aDBkey,
+                             nsIX509Cert52** _retval) override;
+  NS_IMETHOD FindEmailEncryptionCert(const nsAString& aNickname,
+                                     nsIX509Cert52** _retval) override;
+  NS_IMETHOD FindEmailSigningCert(const nsAString& aNickname,
+                                  nsIX509Cert52** _retval) override;
+  NS_IMETHOD FindCertByEmailAddress(const char* aEmailAddress,
+                                    nsIX509Cert52** _retval) override;
+  NS_IMETHOD DeleteCertificate(nsIX509Cert52* aCert) override;
+  NS_IMETHOD SetCertTrust(nsIX509Cert52* cert, uint32_t type,
+                          uint32_t trust) override;
+  NS_IMETHOD SetCertTrustFromString(nsIX509Cert52* cert,
+                                    const nsACString& trustString) override;
+  NS_IMETHOD IsCertTrusted(nsIX509Cert52* cert, uint32_t certType,
+                           uint32_t trustType, bool* _retval) override;
+  NS_IMETHOD ImportPKCS12File(nsISupports* aToken, nsIFile* aFile) override;
+  NS_IMETHOD ExportPKCS12File(nsISupports* aToken, nsIFile* aFile,
+                              uint32_t count, nsIX509Cert52** aCerts) override;
+  NS_IMETHOD ConstructX509FromBase64(const nsACString& base64,
+                                     nsIX509Cert52** _retval) override;
+  NS_IMETHOD ConstructX509(const char* certDER, uint32_t length,
+                           nsIX509Cert52** _retval) override;
+  NS_IMETHOD OpenSignedAppFileAsync(
+      AppTrustedRoot trustedRoot, nsIFile* aJarFile,
+      nsIOpenSignedAppFileCallback52* callback) override;
+  NS_IMETHOD VerifySignedDirectoryAsync(
+      AppTrustedRoot trustedRoot, nsIFile* aUnpackedDir,
+      nsIVerifySignedDirectoryCallback* callback) override;
+  NS_IMETHOD VerifySignedManifestAsync(
+      AppTrustedRoot trustedRoot, nsIInputStream* aManifestStream,
+      nsIInputStream* aSignatureStream,
+      nsIVerifySignedManifestCallback* callback) override;
+  NS_IMETHOD AddCert(const nsACString& certDER, const nsACString& aTrust,
+                     const nsACString& aName) override;
+  NS_IMETHOD VerifyCertAtTime(nsIX509Cert52* aCert, int64_t aUsage,
+                              uint32_t aFlags, const char* aHostname,
+                              uint64_t aTime, nsIX509CertList** aVerifiedChain,
+                              bool* aHasEVPolicy, int32_t* _retval) override;
+  NS_IMETHOD VerifyCertNow(nsIX509Cert52* aCert, int64_t aUsage,
+                           uint32_t aFlags, const char* aHostname,
+                           nsIX509CertList** aVerifiedChain,
+                           bool* aHasEVPolicy, int32_t* _retval) override;
+  NS_IMETHOD AsyncVerifyCertAtTime(
+      nsIX509Cert52* aCert, int64_t aUsage, uint32_t aFlags,
+      const char* aHostname, uint64_t aTime,
+      nsICertVerificationCallback52* aCallback) override;
+  NS_IMETHOD AddCertFromBase64(const nsACString& base64,
+                               const nsACString& aTrust,
+                               const nsACString& aName) override;
+  NS_IMETHOD GetCerts(nsIX509CertList** _retval) override;
+  NS_IMETHOD GetEnterpriseRoots(nsIX509CertList** _retval) override;
 
   // This is a separate static method so nsNSSComponent can use it during NSS
   // initialization. Other code should probably not use it.

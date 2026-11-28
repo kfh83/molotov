@@ -208,7 +208,8 @@ nsresult NS_CP_Check52Policy(nsIContentPolicy* aPolicy, bool aShouldLoad,
     requestOrigin = loadingPrincipal->GetURI();
   }
   nsCOMPtr<nsISupports> context = aLoadInfo->GetLoadingContext();
-  nsIPrincipal* requestPrincipal = aLoadInfo->TriggeringPrincipal();
+  nsCOMPtr<nsIPrincipal52> requestPrincipal =
+      do_QueryInterface(aLoadInfo->TriggeringPrincipal());
   if (aShouldLoad) {
     return aPolicy->ShouldLoad(type, aContentLocation, requestOrigin, context,
                                EmptyCString(), nullptr, requestPrincipal,

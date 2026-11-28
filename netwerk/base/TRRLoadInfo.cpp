@@ -47,7 +47,12 @@ TRRLoadInfo::GetLoadingPrincipal(nsIPrincipal** aLoadingPrincipal) {
 
 nsIPrincipal* TRRLoadInfo::VirtualGetLoadingPrincipal() { return nullptr; }
 
-nsIPrincipal* TRRLoadInfo::LoadingPrincipal() { return nullptr; }
+NS_IMETHODIMP
+TRRLoadInfo::GetLoadingPrincipal(nsIPrincipal52** aLoadingPrincipal) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+nsIPrincipal52* TRRLoadInfo::LoadingPrincipal52() { return nullptr; }
 
 NS_IMETHODIMP
 TRRLoadInfo::GetTriggeringPrincipal(nsIPrincipal** aTriggeringPrincipal) {
@@ -61,6 +66,25 @@ TRRLoadInfo::SetTriggeringPrincipalForTesting(
 }
 
 nsIPrincipal* TRRLoadInfo::TriggeringPrincipal() { return nullptr; }
+
+NS_IMETHODIMP
+TRRLoadInfo::GetTriggeringPrincipal(nsIPrincipal52** aTriggeringPrincipal) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+nsIPrincipal52* TRRLoadInfo::TriggeringPrincipal52() { return nullptr; }
+
+NS_IMETHODIMP
+TRRLoadInfo::GetPrincipalToInherit(nsIPrincipal52** aPrincipalToInherit) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::SetPrincipalToInherit(nsIPrincipal52* aPrincipalToInherit) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+nsIPrincipal52* TRRLoadInfo::PrincipalToInherit52() { return nullptr; }
 
 NS_IMETHODIMP
 TRRLoadInfo::GetPrincipalToInherit(nsIPrincipal** aPrincipalToInherit) {
@@ -398,7 +422,7 @@ TRRLoadInfo::AppendRedirectHistoryEntry(nsIChannel* aChannelToDeriveFrom,
 }
 
 NS_IMETHODIMP
-TRRLoadInfo::AppendRedirectedPrincipal(nsIPrincipal* aPrincipal,
+TRRLoadInfo::AppendRedirectedPrincipal(nsIPrincipal52* aPrincipal,
                                        bool aIsInternalRedirect) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }

@@ -80,13 +80,11 @@ add_task(async function test_cert_manager_server_tab() {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.rememberValidityOverride(
-    "example.com",
-    443,
-    {},
-    cert,
-    false
-  );
+  certOverrideService.rememberValidityOverride153("example.com",
+  443,
+  {},
+  cert,
+  false);
 
   win = await openCertManager();
 

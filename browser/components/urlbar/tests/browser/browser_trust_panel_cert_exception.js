@@ -55,11 +55,9 @@ add_task(async () => {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.clearValidityOverride(
-      "self-signed.example.com",
-      -1,
-      {}
-    );
+    certOverrideService.clearValidityOverride153("self-signed.example.com",
+    -1,
+    {});
   });
   await loadBadCertPage("https://self-signed.example.com");
 

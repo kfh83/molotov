@@ -339,9 +339,10 @@ nsresult ContentBlockingAllowListCache::EnsureInit() {
     }
 
     // Permission is suitable, extract base domain from permission principal.
-    nsCOMPtr<nsIPrincipal> principal;
-    rv = permission->GetPrincipal(getter_AddRefs(principal));
+    nsCOMPtr<nsIPrincipal52> principal52;
+    rv = permission->GetPrincipal(getter_AddRefs(principal52));
     NS_ENSURE_SUCCESS(rv, rv);
+    nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(principal52);
     MOZ_ASSERT(principal);
 
     nsAutoCString baseDomain;

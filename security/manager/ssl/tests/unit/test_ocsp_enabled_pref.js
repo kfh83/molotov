@@ -45,7 +45,7 @@ async function testOff() {
   await checkEVStatus(
     gCertDB,
     certFromFile("test-oid-path-ee"),
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     gEVExpected
   );
   await stopOCSPResponder(ocspResponder);
@@ -57,7 +57,7 @@ async function testOff() {
     gCertDB,
     certFromFile("non-ev-root-path-ee"),
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await stopOCSPResponder(ocspResponder);
 }
@@ -73,7 +73,7 @@ async function testOn() {
   await checkEVStatus(
     gCertDB,
     certFromFile("test-oid-path-ee"),
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     gEVExpected
   );
   await stopOCSPResponder(ocspResponder);
@@ -86,7 +86,7 @@ async function testOn() {
     gCertDB,
     certFromFile("non-ev-root-path-ee"),
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await stopOCSPResponder(ocspResponder);
 }
@@ -109,7 +109,7 @@ async function testCRLiteEnforced() {
     gCertDB,
     certFromFile("non-ev-root-path-ee"),
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await stopOCSPResponder(ocspResponder);
 
@@ -139,7 +139,7 @@ async function testCRLiteEnforced() {
     gCertDB,
     certFromFile("non-ev-root-path-ee"),
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await stopOCSPResponder(ocspResponder);
 
@@ -161,7 +161,7 @@ async function testCRLiteEnforced() {
   await checkEVStatus(
     gCertDB,
     certFromFile("test-oid-path-ee"),
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     gEVExpected
   );
   await stopOCSPResponder(ocspResponder);
@@ -176,7 +176,7 @@ async function testCRLiteEnforced() {
     gCertDB,
     certFromFile("non-ev-root-path-ee"),
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await stopOCSPResponder(ocspResponder);
 
@@ -197,7 +197,7 @@ async function testCRLiteEnforced() {
   await checkEVStatus(
     gCertDB,
     certFromFile("test-oid-path-ee"),
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     gEVExpected
   );
   await stopOCSPResponder(ocspResponder);
@@ -217,7 +217,7 @@ async function testEVOnly() {
   await checkEVStatus(
     gCertDB,
     certFromFile("test-oid-path-ee"),
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     gEVExpected
   );
   await stopOCSPResponder(ocspResponder);
@@ -229,7 +229,7 @@ async function testEVOnly() {
     gCertDB,
     certFromFile("non-ev-root-path-ee"),
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
   await stopOCSPResponder(ocspResponder);
 }

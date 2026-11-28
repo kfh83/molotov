@@ -6,14 +6,14 @@
 
 // STS parser tests
 
-let sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
+let sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService153);
 
 function test_valid_header(header, expectedMaxAge, expectedIncludeSubdomains) {
   let dummyUri = Services.io.newURI("https://foo.com/bar.html");
   let maxAge = {};
   let includeSubdomains = {};
 
-  sss.processHeader(dummyUri, header, {}, maxAge, includeSubdomains);
+  sss.processHeader153(dummyUri, header, {}, maxAge, includeSubdomains);
 
   equal(maxAge.value, expectedMaxAge, "Correctly parsed maxAge");
   equal(
@@ -30,7 +30,7 @@ function test_invalid_header(header) {
 
   throws(
     () => {
-      sss.processHeader(dummyUri, header, {}, maxAge, includeSubdomains);
+      sss.processHeader153(dummyUri, header, {}, maxAge, includeSubdomains);
     },
     /NS_ERROR_FAILURE/,
     "Correctly rejected invalid header: " + header

@@ -14,7 +14,20 @@ FuzzySecurityInfo::FuzzySecurityInfo() {}
 
 FuzzySecurityInfo::~FuzzySecurityInfo() {}
 
-NS_IMPL_ISUPPORTS(FuzzySecurityInfo, nsITransportSecurityInfo)
+NS_IMPL_ISUPPORTS(FuzzySecurityInfo, nsITransportSecurityInfo52,
+                  nsITransportSecurityInfo)
+
+NS_IMETHODIMP
+FuzzySecurityInfo::GetErrorMessage(char16_t** aErrorMessage) {
+  MOZ_CRASH("Unused");
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+FuzzySecurityInfo::GetFailedCertChain(nsIX509CertList** aFailedCertChain) {
+  MOZ_CRASH("Unused");
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 FuzzySecurityInfo::GetSecurityState(uint32_t* state) {

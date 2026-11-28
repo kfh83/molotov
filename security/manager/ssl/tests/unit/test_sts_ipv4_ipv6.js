@@ -15,19 +15,17 @@ function check_ip(s, v, ip) {
   str += "/";
 
   let uri = Services.io.newURI(str);
-  ok(!s.isSecureURI(uri));
+  ok(!s.isSecureURI153(uri));
 
   let parsedMaxAge = {};
   let parsedIncludeSubdomains = {};
-  s.processHeader(
-    uri,
-    "max-age=1000;includeSubdomains",
-    {},
-    parsedMaxAge,
-    parsedIncludeSubdomains
-  );
+  s.processHeader153(uri,
+  "max-age=1000;includeSubdomains",
+  {},
+  parsedMaxAge,
+  parsedIncludeSubdomains);
   ok(
-    !s.isSecureURI(uri),
+    !s.isSecureURI153(uri),
     "URI should not be secure if it contains an IP address"
   );
 
@@ -44,7 +42,7 @@ function check_ip(s, v, ip) {
 
 function run_test() {
   let SSService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
 
   check_ip(SSService, 4, "127.0.0.1");

@@ -5,7 +5,7 @@
 #include "nsISupports.idl"
 #include "nsISerializable.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 
 /**
@@ -67,7 +67,7 @@ interface nsICookieJarSettings : nsISerializable
    * principal. It returns the same cookiePermission also in case it changes
    * during the life-time of the top document.
    */
-  unsigned long cookiePermission(in nsIPrincipal aPrincipal);
+  unsigned long cookiePermission(in nsIPrincipal153 aPrincipal);
 
   /**
    * Initiate the cookieJarSettings with a URI. The aURI will be used to build

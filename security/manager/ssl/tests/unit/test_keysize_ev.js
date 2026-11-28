@@ -61,7 +61,7 @@ async function keySizeTestForEV(
   await checkEVStatus(
     certDB,
     constructCertFromFile(`test_keysize_ev/${endEntityCertFileName}.pem`),
-    Ci.nsIX509CertDB.verifyUsageTLSServer,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
     expectedResult
   );
 

@@ -6,6 +6,7 @@
 #include "nsISupports.idl"
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 
 [scriptable, uuid(bb409a51-2371-4fea-9dc9-b7286a458b8c)]
@@ -85,7 +86,7 @@ interface nsIPermission153 : nsISupports
     /**
      * The principal for which this permission applies.
      */
-    readonly attribute nsIPrincipal principal;
+    readonly attribute nsIPrincipal153 principal;
 
     /**
      * a case-sensitive ASCII string, indicating the type of permission
@@ -135,7 +136,7 @@ interface nsIPermission153 : nsISupports
      *                   If false, subdomains will also be searched,
      *                   @see nsIPermissionManager::testPermission.
      */
-    boolean matches(in nsIPrincipal principal,
+    boolean matches(in nsIPrincipal153 principal,
                     in boolean exactHost);
 
     /**

@@ -130,10 +130,14 @@ nsresult UDPSocketParent::BindInternal(const nsCString& aHost,
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
+  nsCOMPtr<nsIUDPSocket153> sock153 = do_QueryInterface(sock);
+  if (NS_WARN_IF(!sock153)) {
+    return NS_ERROR_FAILURE;
+  }
 
   if (aHost.IsEmpty()) {
-    rv = sock->Init(aPort, false, mPrincipal, aAddressReuse,
-                    /* optional_argc = */ 1);
+    rv = sock153->Init(aPort, false, mPrincipal, aAddressReuse,
+                       /* optional_argc = */ 1);
   } else {
     PRNetAddr prAddr;
     PR_InitializeNetAddr(PR_IpAddrAny, aPort, &prAddr);
@@ -143,8 +147,8 @@ nsresult UDPSocketParent::BindInternal(const nsCString& aHost,
     }
 
     mozilla::net::NetAddr addr(&prAddr);
-    rv = sock->InitWithAddress(&addr, mPrincipal, aAddressReuse,
-                               /* optional_argc = */ 1);
+    rv = sock153->InitWithAddress(&addr, mPrincipal, aAddressReuse,
+                                  /* optional_argc = */ 1);
   }
 
   if (NS_WARN_IF(NS_FAILED(rv))) {

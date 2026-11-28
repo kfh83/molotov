@@ -101,15 +101,13 @@ function asyncTestEV(
       resolve,
       ocspResponder
     );
-    certdb.asyncVerifyCertAtTime(
-      cert,
-      Ci.nsIX509CertDB.verifyUsageTLSServer,
-      0,
-      "ev-test.example.com",
-      now,
-      [],
-      result
-    );
+    certdb.asyncVerifyCertAtTime153(cert,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
+    0,
+    "ev-test.example.com",
+    now,
+    [],
+    result);
   });
 }
 
@@ -167,15 +165,13 @@ function ensureVerifiesAsEVWithFLAG_LOCAL_ONLY(testcase) {
     );
     let flags =
       Ci.nsIX509CertDB.FLAG_LOCAL_ONLY | Ci.nsIX509CertDB.FLAG_MUST_BE_EV;
-    certdb.asyncVerifyCertAtTime(
-      cert,
-      Ci.nsIX509CertDB.verifyUsageTLSServer,
-      flags,
-      "ev-test.example.com",
-      now,
-      [],
-      result
-    );
+    certdb.asyncVerifyCertAtTime153(cert,
+    Ci.nsIX509CertDB153.verifyUsageTLSServer,
+    flags,
+    "ev-test.example.com",
+    now,
+    [],
+    result);
   });
 }
 

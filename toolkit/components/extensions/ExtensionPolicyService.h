@@ -41,6 +41,7 @@ using extensions::DocInfo;
 using extensions::WebExtensionPolicy;
 
 class ExtensionPolicyService final : public nsIAddonPolicyService,
+                                     public nsIAddonPolicyService52,
                                      public nsIObserver,
                                      public nsIMemoryReporter {
  public:
@@ -48,6 +49,13 @@ class ExtensionPolicyService final : public nsIAddonPolicyService,
                                            nsIAddonPolicyService)
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_NSIADDONPOLICYSERVICE
+  NS_IMETHOD GetBaseCSP(nsAString& aBaseCSP) override;
+  NS_IMETHOD GetAddonCSP(const nsAString& aAddonId,
+                         nsAString& aResult) override;
+  NS_IMETHOD AddonMayLoadURI(const nsAString& aAddonId, nsIURI* aURI,
+                             bool* aResult) override;
+  NS_IMETHOD ExtensionURILoadableByAnyone(nsIURI* aURI,
+                                          bool* aResult) override;
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIMEMORYREPORTER
 

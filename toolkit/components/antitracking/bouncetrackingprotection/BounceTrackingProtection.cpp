@@ -1398,12 +1398,13 @@ nsresult BounceTrackingProtection::MaybeMigrateUserInteractionPermissions() {
               __FUNCTION__, userActivationPermissions.Length());
 
   for (const auto& perm : userActivationPermissions) {
-    nsCOMPtr<nsIPrincipal> permPrincipal;
+    nsCOMPtr<nsIPrincipal52> permPrincipal52;
 
-    rv = perm->GetPrincipal(getter_AddRefs(permPrincipal));
+    rv = perm->GetPrincipal(getter_AddRefs(permPrincipal52));
     if (NS_WARN_IF(NS_FAILED(rv))) {
       continue;
     }
+    nsCOMPtr<nsIPrincipal> permPrincipal = do_QueryInterface(permPrincipal52);
     MOZ_ASSERT(permPrincipal);
 
     // The time the permission was last modified is the time of last user

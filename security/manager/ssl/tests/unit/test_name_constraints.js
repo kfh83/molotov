@@ -41,7 +41,7 @@ function checkCertNotInNameSpace(cert) {
     certdb,
     cert,
     SEC_ERROR_CERT_NOT_IN_NAME_SPACE,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 
@@ -50,7 +50,7 @@ function checkCertInNameSpace(cert) {
     certdb,
     cert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 }
 

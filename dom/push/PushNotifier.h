@@ -64,12 +64,18 @@ class PushNotifier final : public nsIPushNotifier, public nsIPushNotifier153 {
   NS_DECL_NSIPUSHNOTIFIER153
 
   // nsIPushNotifier members whose shape differs from nsIPushNotifier153.
+  NS_IMETHOD NotifyPush(const nsACString& aScope, nsIPrincipal52* aPrincipal,
+                        const nsAString& aMessageId) override;
   NS_IMETHOD NotifyPushWithData(const nsACString& aScope,
-                                nsIPrincipal* aPrincipal,
+                                nsIPrincipal52* aPrincipal,
                                 const nsAString& aMessageId, uint32_t aDataLen,
                                 uint8_t* aData) override;
   NS_IMETHOD NotifySubscriptionChange(const nsACString& aScope,
-                                      nsIPrincipal* aPrincipal) override;
+                                      nsIPrincipal52* aPrincipal) override;
+  NS_IMETHOD NotifySubscriptionModified(const nsACString& aScope,
+                                        nsIPrincipal52* aPrincipal) override;
+  NS_IMETHOD NotifyError(const nsACString& aScope, nsIPrincipal52* aPrincipal,
+                         const nsAString& aMessage, uint32_t aFlags) override;
 
  private:
   ~PushNotifier() = default;

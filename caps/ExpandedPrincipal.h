@@ -19,6 +19,7 @@ class JSONWriter;
 }  // namespace mozilla
 
 class ExpandedPrincipal : public nsIExpandedPrincipal,
+                          public nsIExpandedPrincipal52,
                           public mozilla::BasePrincipal {
  public:
   static already_AddRefed<ExpandedPrincipal> Create(
@@ -28,6 +29,7 @@ class ExpandedPrincipal : public nsIExpandedPrincipal,
   static PrincipalKind Kind() { return eExpandedPrincipal; }
 
   NS_DECL_NSIEXPANDEDPRINCIPAL
+  NS_DECL_NSIEXPANDEDPRINCIPAL52
 
   NS_IMETHOD_(MozExternalRefCountType) AddRef() override {
     return nsJSPrincipals::AddRef();

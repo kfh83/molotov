@@ -30,43 +30,29 @@ function run_test() {
   writeLinesAndClose(lines, outputStream);
 
   let siteSecurityService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   notEqual(siteSecurityService, null);
 
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://example0.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://example0.example.com"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://example423.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://example423.example.com"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://example1023.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://example1023.example.com"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://example1024.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://example1024.example.com"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://example1025.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://example1025.example.com"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://example9000.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://example9000.example.com"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://example99999.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://example99999.example.com"))
   );
 }

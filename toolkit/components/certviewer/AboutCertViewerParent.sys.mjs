@@ -18,7 +18,7 @@ export class AboutCertViewerParent extends JSWindowActorParent {
     let certdb = Cc["@mozilla.org/security/x509certdb;1"].getService(
       Ci.nsIX509CertDB
     );
-    let certcache = certdb.getCerts();
+    let certcache = certdb.getCerts153();
     for (let cert of certcache) {
       for (let certType of Object.keys(certs).map(Number)) {
         if (certType & cert.certType) {

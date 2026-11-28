@@ -7,13 +7,32 @@
 #include "mozilla/ipc/URIUtils.h"
 #include "nsIURIMutator.h"
 #include "nsScriptSecurityManager.h"
+#include "nsIClassInfoImpl.h"
 
 namespace mozilla {
 
 using namespace ipc;
 using namespace dom;
 
-NS_IMPL_ISUPPORTS(DomainPolicy, nsIDomainPolicy)
+#define DOMAINPOLICY_CID                           \
+  {0x1a74f2fe,                                     \
+   0x5148,                                         \
+   0x4833,                                         \
+   {0xad, 0x50, 0x0b, 0x4b, 0x6b, 0x1d, 0x98, 0x77}}
+#define DOMAINSET_CID                              \
+  {0xe5abf34a,                                     \
+   0x5f34,                                         \
+   0x44c6,                                         \
+   {0x8a, 0xa3, 0x88, 0xf2, 0xdf, 0x99, 0xb7, 0x1c}}
+
+// Class info lists both twins so script reaches every member whichever twin
+// handed it the object; the 52 one comes first.
+NS_IMPL_CLASSINFO(DomainPolicy, nullptr, nsIClassInfo::MAIN_THREAD_ONLY,
+                  DOMAINPOLICY_CID)
+NS_IMPL_ADDREF(DomainPolicy)
+NS_IMPL_RELEASE(DomainPolicy)
+NS_IMPL_QUERY_INTERFACE_CI(DomainPolicy, nsIDomainPolicy, nsIDomainPolicy52)
+NS_IMPL_CI_INTERFACE_GETTER(DomainPolicy, nsIDomainPolicy52, nsIDomainPolicy)
 
 static nsresult BroadcastDomainSetChange(DomainSetType aSetType,
                                          DomainSetChangeType aChangeType,
@@ -79,6 +98,30 @@ DomainPolicy::GetSuperAllowlist(nsIDomainSet** aSet) {
 }
 
 NS_IMETHODIMP
+DomainPolicy::GetBlacklist(nsIDomainSet52** aSet) {
+  NS_IF_ADDREF(*aSet = mBlocklist);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+DomainPolicy::GetSuperBlacklist(nsIDomainSet52** aSet) {
+  NS_IF_ADDREF(*aSet = mSuperBlocklist);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+DomainPolicy::GetWhitelist(nsIDomainSet52** aSet) {
+  NS_IF_ADDREF(*aSet = mAllowlist);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+DomainPolicy::GetSuperWhitelist(nsIDomainSet52** aSet) {
+  NS_IF_ADDREF(*aSet = mSuperAllowlist);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 DomainPolicy::Deactivate() {
   // Clear the hashtables first to free up memory, since script might
   // hold the doomed sets alive indefinitely.
@@ -130,6 +173,10 @@ void DomainPolicy::ApplyClone(const DomainPolicyClone* aClone) {
   CopyURIs(aClone->superAllowlist(), mSuperAllowlist);
 }
 
+void DomainPolicy::ApplyClone(DomainPolicyClone* aClone) {
+  ApplyClone(const_cast<const DomainPolicyClone*>(aClone));
+}
+
 static already_AddRefed<nsIURI> GetCanonicalClone(nsIURI* aURI) {
   nsCOMPtr<nsIURI> clone;
   nsresult rv =
@@ -139,7 +186,18 @@ static already_AddRefed<nsIURI> GetCanonicalClone(nsIURI* aURI) {
   return clone.forget();
 }
 
-NS_IMPL_ISUPPORTS(DomainSet, nsIDomainSet)
+NS_IMPL_CLASSINFO(DomainSet, nullptr, nsIClassInfo::MAIN_THREAD_ONLY,
+                  DOMAINSET_CID)
+NS_IMPL_ADDREF(DomainSet)
+NS_IMPL_RELEASE(DomainSet)
+NS_IMPL_QUERY_INTERFACE_CI(DomainSet, nsIDomainSet, nsIDomainSet52)
+NS_IMPL_CI_INTERFACE_GETTER(DomainSet, nsIDomainSet52, nsIDomainSet)
+
+NS_IMETHODIMP
+DomainSet::GetType(uint32_t* aType) {
+  *aType = mType;
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 DomainSet::Add(nsIURI* aDomain) {

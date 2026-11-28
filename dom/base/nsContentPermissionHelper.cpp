@@ -463,6 +463,13 @@ ContentPermissionRequestBase::GetPrincipal(
 }
 
 NS_IMETHODIMP
+ContentPermissionRequestBase::GetPrincipal(nsIPrincipal52** aPrincipal) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mPrincipal);
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 ContentPermissionRequestBase::GetDelegatePrincipal(
     const nsACString& aType, nsIPrincipal** aRequestingPrincipal) {
   return PermissionDelegateHandler::GetDelegatePrincipal(aType, this,
@@ -924,6 +931,16 @@ nsContentPermissionRequestProxy::GetPrincipal(
   }
 
   NS_IF_ADDREF(*aRequestingPrincipal = mParent->mPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsContentPermissionRequestProxy::GetPrincipal(nsIPrincipal52** aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = GetPrincipal(getter_AddRefs(principal));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIPrincipal52> principal52 = do_QueryInterface(principal);
+  principal52.forget(aPrincipal);
   return NS_OK;
 }
 

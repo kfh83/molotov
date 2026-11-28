@@ -156,19 +156,19 @@ export const SecurityInfo = {
 
     if (
       securityInfo.overridableErrorCategory ==
-      Ci.nsITransportSecurityInfo.ERROR_TRUST
+      Ci.nsITransportSecurityInfo153.ERROR_TRUST
     ) {
       info.overridableErrorCategory = "trust_error";
       info.isUntrusted = true;
     } else if (
       securityInfo.overridableErrorCategory ==
-      Ci.nsITransportSecurityInfo.ERROR_DOMAIN
+      Ci.nsITransportSecurityInfo153.ERROR_DOMAIN
     ) {
       info.overridableErrorCategory = "domain_mismatch";
       info.isDomainMismatch = true;
     } else if (
       securityInfo.overridableErrorCategory ==
-      Ci.nsITransportSecurityInfo.ERROR_TIME
+      Ci.nsITransportSecurityInfo153.ERROR_TIME
     ) {
       info.overridableErrorCategory = "expired_or_not_yet_valid";
       info.isNotValidAtThisTime = true;
@@ -284,7 +284,7 @@ export const SecurityInfo = {
       },
     };
     if (options.rawDER) {
-      certData.rawDER = cert.getRawDER();
+      certData.rawDER = cert.getRawDER153();
     }
     return certData;
   },
@@ -292,13 +292,11 @@ export const SecurityInfo = {
   // Bug 1355903 Transparency is currently disabled using security.pki.certificate_transparency.mode
   getTransparencyStatus(status) {
     switch (status) {
-      case Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_NOT_APPLICABLE:
+      case Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_NOT_APPLICABLE:
         return "not_applicable";
-      case Ci.nsITransportSecurityInfo
-        .CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT:
+      case Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT:
         return "policy_compliant";
-      case Ci.nsITransportSecurityInfo
-        .CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS:
+      case Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS:
         return "policy_not_enough_scts";
       case Ci.nsITransportSecurityInfo
         .CERTIFICATE_TRANSPARENCY_POLICY_NOT_DIVERSE_SCTS:
@@ -319,13 +317,13 @@ export const SecurityInfo = {
    */
   formatSecurityProtocol(version) {
     switch (version) {
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1:
         return "TLSv1";
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_1:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_1:
         return "TLSv1.1";
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_2:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_2:
         return "TLSv1.2";
-      case Ci.nsITransportSecurityInfo.TLS_VERSION_1_3:
+      case Ci.nsITransportSecurityInfo153.TLS_VERSION_1_3:
         return "TLSv1.3";
     }
     return "unknown";

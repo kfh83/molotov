@@ -71,7 +71,7 @@ add_task(async function test_pkcs11_module() {
   );
 
   let testClientCertificate = null;
-  for (const cert of gCertDB.getCerts()) {
+  for (const cert of gCertDB.getCerts153()) {
     if (cert.subjectName == "CN=client cert rsa") {
       testClientCertificate = cert;
     }
@@ -94,7 +94,7 @@ add_task(async function test_pkcs11_module() {
 
   // Check that deleting the test module makes it disappear from the module list.
   let pkcs11ModuleDB = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(
-    Ci.nsIPKCS11ModuleDB
+    Ci.nsIPKCS11ModuleDB153
   );
   await pkcs11ModuleDB.deleteModule("PKCS11 Test Module");
   equal(

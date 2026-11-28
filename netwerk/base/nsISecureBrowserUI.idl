@@ -7,7 +7,7 @@
 
 interface mozIDOMWindowProxy;
 interface nsIDocShell;
-interface nsITransportSecurityInfo;
+interface nsITransportSecurityInfo153;
 
 [scriptable, uuid(718c662a-f810-4a80-a6c9-0b1810ecade2)]
 interface nsISecureBrowserUI : nsISupports
@@ -27,5 +27,5 @@ interface nsISecureBrowserUI153 : nsISupports
 {
     readonly attribute unsigned long state;
     readonly attribute boolean isSecureContext;
-    readonly attribute nsITransportSecurityInfo secInfo;
+    readonly attribute nsITransportSecurityInfo153 secInfo;
 };

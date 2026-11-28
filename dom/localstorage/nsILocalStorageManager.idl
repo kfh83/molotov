@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 /**
  * Methods specific to LocalStorage, see nsIDOMStorageManager for methods shared
@@ -26,11 +26,11 @@ interface nsILocalStorageManager : nsISupports
    * one does not already exist for the principal.
    */
   [implicit_jscontext]
-  Promise preload(in nsIPrincipal aPrincipal);
+  Promise preload(in nsIPrincipal153 aPrincipal);
 
   [implicit_jscontext]
-  Promise isPreloaded(in nsIPrincipal aPrincipal);
+  Promise isPreloaded(in nsIPrincipal153 aPrincipal);
 
   [implicit_jscontext]
-  Promise getState(in nsIPrincipal aPrincipal);
+  Promise getState(in nsIPrincipal153 aPrincipal);
 };

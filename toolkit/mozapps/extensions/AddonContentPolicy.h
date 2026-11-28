@@ -7,7 +7,8 @@
 
 #include "nsIAddonPolicyService.h"
 
-class AddonContentPolicy : public nsIAddonContentPolicy {
+class AddonContentPolicy : public nsIAddonContentPolicy,
+                           public nsIAddonContentPolicy52 {
  protected:
   virtual ~AddonContentPolicy();
 
@@ -16,6 +17,7 @@ class AddonContentPolicy : public nsIAddonContentPolicy {
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIADDONCONTENTPOLICY
+  NS_DECL_NSIADDONCONTENTPOLICY52
 };
 
 #endif  // TOOLKIT_MOZAPPS_EXTENSIONS_ADDONCONTENTPOLICY_H_

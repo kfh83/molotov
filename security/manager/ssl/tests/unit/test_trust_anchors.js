@@ -73,7 +73,7 @@ add_task(async function test_distrust_after() {
     gCertDb,
     gEEPreDistrustCert,
     PRErrorCodeSuccess,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 
   // A certificate with a notBefore after the distrustAfter date
@@ -82,7 +82,7 @@ add_task(async function test_distrust_after() {
     gCertDb,
     ee_post_distrust_cert,
     MOZILLA_PKIX_ERROR_ISSUER_NO_LONGER_TRUSTED,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 });
 
@@ -100,7 +100,7 @@ add_task(
       gCertDb,
       gEEPreDistrustCert,
       MOZILLA_PKIX_ERROR_INSUFFICIENT_CERTIFICATE_TRANSPARENCY,
-      Ci.nsIX509CertDB.verifyUsageTLSServer
+      Ci.nsIX509CertDB153.verifyUsageTLSServer
     );
   }
 );

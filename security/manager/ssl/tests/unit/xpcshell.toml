@@ -248,6 +248,24 @@ run-sequentially = ["true"] # hardcoded ports
 ["test_nsCertType.js"]
 run-sequentially = ["true"] # hardcoded ports
 
+["test_nsICertOverrideService_52.js"]
+
+["test_nsICryptoHash_52.js"]
+
+["test_nsINSSErrorsService_52.js"]
+
+["test_nsIPKCS11ModuleDB_52.js"]
+
+["test_nsISecretDecoderRing_52.js"]
+
+["test_nsISecurityUITelemetry_52.js"]
+
+["test_nsISiteSecurityService_52.js"]
+
+["test_nsITransportSecurityInfo_52.js"]
+
+["test_nsIX509Cert_52.js"]
+
 ["test_nsIX509CertValidity.js"]
 
 ["test_nsIX509Cert_utf8.js"]

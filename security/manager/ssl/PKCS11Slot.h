@@ -15,10 +15,13 @@
 #  include "mozilla/psm/PPKCS11Module.h"
 #endif  // NIGHTLY_BUILD && !MOZ_NO_SMART_CARDS
 
-class PKCS11Slot : public nsIPKCS11Slot {
+class nsIPK11Token;
+
+class PKCS11Slot : public nsIPKCS11Slot, public nsIPKCS11Slot153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPKCS11SLOT
+  NS_DECL_NSIPKCS11SLOT153
+  NS_IMETHOD GetToken(nsIPK11Token** _retval) override;
 
   explicit PKCS11Slot(PK11SlotInfo* slot);
 
@@ -47,10 +50,11 @@ class PKCS11Slot : public nsIPKCS11Slot {
 };
 
 #if defined(NIGHTLY_BUILD) && !defined(MOZ_NO_SMART_CARDS)
-class RemotePKCS11Slot : public nsIPKCS11Slot {
+class RemotePKCS11Slot : public nsIPKCS11Slot, public nsIPKCS11Slot153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPKCS11SLOT
+  NS_DECL_NSIPKCS11SLOT153
+  NS_IMETHOD GetToken(nsIPK11Token** _retval) override;
 
   explicit RemotePKCS11Slot(const mozilla::psm::SlotInfo& slotInfo);
 

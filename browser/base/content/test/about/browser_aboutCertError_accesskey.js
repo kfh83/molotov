@@ -131,8 +131,7 @@ add_task(async function test_proceedButton_accesskey() {
   // Clear any cert exception that may have been added when the exception button
   // access key was activated.
   Cc["@mozilla.org/security/certoverride;1"]
-    .getService(Ci.nsICertOverrideService)
-    .clearValidityOverride("self-signed.example.com", -1, {});
+    .getService(Ci.nsICertOverrideService).clearValidityOverride153("self-signed.example.com", -1, {});
 });
 
 add_task(async function test_tryAgainButton_accesskey() {

@@ -14,7 +14,7 @@ add_setup(async function register_cleanup() {
 
   registerCleanupFunction(() => {
     let sss = Cc["@mozilla.org/ssservice;1"].getService(
-      Ci.nsISiteSecurityService
+      Ci.nsISiteSecurityService153
     );
     sss.clearAll();
   });
@@ -163,7 +163,7 @@ add_task(async function test_iframe_upgrade() {
 // Clear state.
 add_task(async function clear_hsts_state() {
   let sss = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   sss.clearAll();
 });
@@ -242,7 +242,7 @@ add_task(async function test_no_upgrade_for_third_party_header() {
 // Clear state again.
 add_task(async function clear_hsts_state_again() {
   let sss = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   sss.clearAll();
 });

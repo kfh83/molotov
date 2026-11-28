@@ -11,6 +11,7 @@ interface nsIStreamListener;
 interface nsIDocShell;
 interface nsILoadGroup;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 
 webidl Document;
 interface nsIContentViewer;

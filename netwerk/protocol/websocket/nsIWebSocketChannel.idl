@@ -9,8 +9,9 @@ interface nsIInterfaceRequestor;
 interface nsILoadGroup;
 interface nsILoadInfo;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsITransportProvider;
-interface nsITransportSecurityInfo;
+interface nsITransportSecurityInfo153;
 interface nsIURI;
 interface nsIWebSocketListener;
 interface nsIWebSocketListener153;
@@ -257,7 +258,7 @@ interface nsIWebSocketChannel153 : nsISupports
      * Transport-level security information (if any)
      */
     [must_use, binaryname(SecurityInfo)]
-    readonly attribute nsITransportSecurityInfo securityInfo153;
+    readonly attribute nsITransportSecurityInfo153 securityInfo153;
 
     /**
      * The load group of of the websocket
@@ -305,8 +306,8 @@ interface nsIWebSocketChannel153 : nsISupports
      * But less error prone is to just supply a loadingNode.
      */
      [notxpcom] nsresult initLoadInfoNative(in Node aLoadingNode,
-                                            in nsIPrincipal aLoadingPrincipal,
-                                            in nsIPrincipal aTriggeringPrincipal,
+                                            in nsIPrincipal153 aLoadingPrincipal,
+                                            in nsIPrincipal153 aTriggeringPrincipal,
                                             in nsICookieJarSettings aCookieJarSettings,
                                             in unsigned long aSecurityFlags,
                                             in nsContentPolicyType aContentPolicyType,
@@ -318,8 +319,8 @@ interface nsIWebSocketChannel153 : nsISupports
       */
      [must_use, binaryname(InitLoadInfo)]
      void initLoadInfo153(in Node aLoadingNode,
-                          in nsIPrincipal aLoadingPrincipal,
-                          in nsIPrincipal aTriggeringPrincipal,
+                          in nsIPrincipal153 aLoadingPrincipal,
+                          in nsIPrincipal153 aTriggeringPrincipal,
                           in unsigned long aSecurityFlags,
                           in nsContentPolicyType aContentPolicyType);
 

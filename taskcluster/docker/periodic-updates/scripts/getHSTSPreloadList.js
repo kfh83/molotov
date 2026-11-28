@@ -12,7 +12,7 @@
 //       working directory.
 
 var gSSService = Cc["@mozilla.org/ssservice;1"].getService(
-  Ci.nsISiteSecurityService
+  Ci.nsISiteSecurityService153
 );
 
 const { FileUtils } = ChromeUtils.importESModule(
@@ -143,11 +143,11 @@ function processStsHeader(host, header, status, securityInfo, nsresult = 0) {
     header != null &&
     securityInfo != null &&
     securityInfo.overridableErrorCategory ==
-      Ci.nsITransportSecurityInfo.ERROR_UNSET
+      Ci.nsITransportSecurityInfo153.ERROR_UNSET
   ) {
     try {
       let uri = Services.io.newURI("https://" + host.name);
-      gSSService.processHeader(uri, header, {}, maxAge, includeSubdomains);
+      gSSService.processHeader153(uri, header, {}, maxAge, includeSubdomains);
     } catch (e) {
       logger.error(
         `could not process header '${header}' from ${host.name}: ${e}`

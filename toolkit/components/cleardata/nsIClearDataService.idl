@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIClearDataCallback;
 
 /**
@@ -106,7 +106,7 @@ interface nsIClearDataService : nsISupports
    * @param aCallback ths callback will be executed when the operation is
    *                  completed.
    */
-  void deleteDataFromPrincipal(in nsIPrincipal aPrincipal,
+  void deleteDataFromPrincipal(in nsIPrincipal153 aPrincipal,
                                in boolean aIsUserRequest,
                                in uint32_t aFlags,
                                in nsIClearDataCallback aCallback);
@@ -161,7 +161,7 @@ interface nsIClearDataService : nsISupports
    * @param aCallback the optional callback will be executed when the operation
    *                  is completed.
    */
-  void deleteUserInteractionForClearingHistory(in Array<nsIPrincipal> aPrincipalsWithStorage,
+  void deleteUserInteractionForClearingHistory(in Array<nsIPrincipal153> aPrincipalsWithStorage,
                                                [optional] in PRTime aFrom,
                                                [optional] in nsIClearDataCallback aCallback);
 

@@ -127,17 +127,15 @@ add_task(async function () {
   let cert = getTestServerCertificate();
   // Start a server and trust its certificate.
   let server = startServer(cert);
-  certOverrideService.rememberValidityOverride(
-    "localhost",
-    server.port,
-    {},
-    cert,
-    true
-  );
+  certOverrideService.rememberValidityOverride153("localhost",
+  server.port,
+  {},
+  cert,
+  true);
 
   // Un-do configuration changes we've made when the test is done.
   registerCleanupFunction(() => {
-    certOverrideService.clearValidityOverride("localhost", server.port, {});
+    certOverrideService.clearValidityOverride153("localhost", server.port, {});
     server.close();
   });
 

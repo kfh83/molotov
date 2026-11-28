@@ -8,7 +8,7 @@
 
 interface nsIInputStream;
 interface nsIOutputStream;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIRemoteTab;
 interface nsIWebBrowserPersistResourceVisitor;
 interface nsIWebBrowserPersistWriteCompletion;
@@ -152,7 +152,7 @@ interface nsIWebBrowserPersistDocument153 : nsISupports
   readonly attribute nsICookieJarSettings cookieJarSettings;
   readonly attribute AString contentDisposition;
   readonly attribute nsIInputStream postData;
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
 
   /**
    * The cache key.  Unlike in nsISHEntry, where it's wrapped in an

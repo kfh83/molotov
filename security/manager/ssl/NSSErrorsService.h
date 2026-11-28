@@ -17,9 +17,10 @@ class nsIStringBundle;
 namespace mozilla {
 namespace psm {
 
-class NSSErrorsService final : public nsINSSErrorsService {
+class NSSErrorsService final : public nsINSSErrorsService,
+                               public nsINSSErrorsService153 {
   NS_DECL_ISUPPORTS
-  NS_DECL_NSINSSERRORSSERVICE
+  NS_DECL_NSINSSERRORSSERVICE153
 
  public:
   nsresult Init();

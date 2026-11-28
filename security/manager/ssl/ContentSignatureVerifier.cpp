@@ -15,6 +15,7 @@
 #include "mozilla/dom/Promise.h"
 #include "mozilla/glean/SecurityManagerSslMetrics.h"
 #include "nsCOMPtr.h"
+#include "nsIClassInfoImpl.h"
 #include "nsPromiseFlatString.h"
 #include "nsSecurityHeaderParser.h"
 #include "nsWhitespaceTokenizer.h"
@@ -24,7 +25,10 @@
 #include "secerr.h"
 #include "ssl.h"
 
-NS_IMPL_ISUPPORTS(ContentSignatureVerifier, nsIContentSignatureVerifier)
+NS_IMPL_CLASSINFO(ContentSignatureVerifier, nullptr, 0,
+                  NS_CONTENTSIGNATUREVERIFIER_CID)
+NS_IMPL_ISUPPORTS_CI(ContentSignatureVerifier, nsIContentSignatureVerifier52,
+                     nsIContentSignatureVerifier)
 
 using namespace mozilla;
 using namespace mozilla::pkix;
@@ -451,4 +455,78 @@ static nsresult ParseContentSignatureHeader(
   aSignature.ReplaceChar('_', '/');
 
   return NS_OK;
+}
+
+// 52 verified synchronously against the production root.
+static nsresult VerifyContentSignature52(const nsACString& aData,
+                                         const nsACString& aCSHeader,
+                                         const nsACString& aCertChain,
+                                         const nsACString& aName,
+                                         bool* _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  *_retval = false;
+  nsAutoCString errorLabel;
+  nsAutoCString certFingerprint;
+  uint32_t errorValue = 3;
+  nsresult rv = VerifyContentSignatureInternal(
+      aData, aCSHeader, aCertChain, aName,
+      nsIContentSignatureVerifier::ContentSignatureProdRoot, errorLabel,
+      certFingerprint, errorValue);
+  if (rv == NS_ERROR_INVALID_SIGNATURE) {
+    return NS_OK;
+  }
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  *_retval = true;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ContentSignatureVerifier::VerifyContentSignature(
+    const nsACString& aData, const nsACString& aCSHeader,
+    const nsACString& aCertChain, const nsACString& aName, bool* _retval) {
+  return VerifyContentSignature52(aData, aCSHeader, aCertChain, aName,
+                                  _retval);
+}
+
+NS_IMETHODIMP
+ContentSignatureVerifier::CreateContext(const nsACString& aData,
+                                        const nsACString& aCSHeader,
+                                        const nsACString& aCertChain,
+                                        const nsACString& aName) {
+  if (mHasContext) {
+    return NS_ERROR_ALREADY_INITIALIZED;
+  }
+  mHasContext = true;
+  mData = aData;
+  mCSHeader = aCSHeader;
+  mCertChain = aCertChain;
+  mName = aName;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ContentSignatureVerifier::CreateContextWithoutCertChain(
+    nsIContentSignatureReceiverCallback* aCallback,
+    const nsACString& aContentSignatureHeader, const nsACString& aName) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+ContentSignatureVerifier::Update(const nsACString& aData) {
+  if (!mHasContext) {
+    return NS_ERROR_FAILURE;
+  }
+  mData.Append(aData);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ContentSignatureVerifier::End(bool* _retval) {
+  if (!mHasContext) {
+    return NS_ERROR_FAILURE;
+  }
+  return VerifyContentSignature52(mData, mCSHeader, mCertChain, mName,
+                                  _retval);
 }

@@ -8,7 +8,7 @@
 
 webidl BrowsingContext;
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIPolicyContainer;
 interface nsIURI;
 
@@ -88,13 +88,13 @@ interface nsIOpenWindowInfo : nsISupports {
    * The principal to inherit into the initial about:blank.
    */
   [notxpcom, nostdcall, binaryname(PrincipalToInheritForAboutBlank)]
-  nsIPrincipal binaryGetPrincipalToInheritForAboutBlank();
+  nsIPrincipal153 binaryGetPrincipalToInheritForAboutBlank();
 
   /**
    * The partitioned principal to inherit into the initial about:blank.
    */
   [notxpcom, nostdcall, binaryname(PartitionedPrincipalToInheritForAboutBlank)]
-  nsIPrincipal binaryGetPartitionedPrincipalToInheritForAboutBlank();
+  nsIPrincipal153 binaryGetPartitionedPrincipalToInheritForAboutBlank();
 
   /**
    * The base URI to inherit into the initial about:blank.
@@ -139,5 +139,5 @@ interface nsIOpenWindowInfo : nsISupports {
    * Clone this open window info and update the princpals to be inherited by the
    * initial about:blank document.
    */
-  nsIOpenWindowInfo cloneWithPrincipals(in nsIPrincipal aPrincipal, in nsIPrincipal aPartitionedPrincipal);
+  nsIOpenWindowInfo cloneWithPrincipals(in nsIPrincipal153 aPrincipal, in nsIPrincipal153 aPartitionedPrincipal);
 };

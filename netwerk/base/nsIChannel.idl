@@ -9,7 +9,7 @@ interface nsIInputStream;
 interface nsIInterfaceRequestor;
 interface nsIStreamListener;
 interface nsIStreamListener153;
-interface nsITransportSecurityInfo;
+interface nsITransportSecurityInfo153;
 interface nsIURI;
 
 %{C++
@@ -437,7 +437,7 @@ interface nsIChannel153 : nsIRequest153
      * document.open() doesn't do this?
      */
     [binaryname(SecurityInfo)]
-    readonly attribute nsITransportSecurityInfo securityInfo153;
+    readonly attribute nsITransportSecurityInfo153 securityInfo153;
 
     /**
      * The MIME type of the channel's content if available.

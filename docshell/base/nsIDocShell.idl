@@ -54,6 +54,7 @@ interface nsIScriptGlobalObject;
 interface nsIStructuredCloneContainer;
 interface nsIDOMStorage;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIPrivacyTransitionObserver;
 interface nsIReflowObserver;
 interface nsIScrollObserver;
@@ -1572,8 +1573,8 @@ interface nsIDocShell153 : nsIDocShellTreeItem153
    * @param aPolicyContainer the policyContainer to use for the new document.
    */
   [can_run_script] void createAboutBlankDocumentViewer(
-    in nsIPrincipal aPrincipal,
-    in nsIPrincipal aPartitionedPrincipal,
+    in nsIPrincipal153 aPrincipal,
+    in nsIPrincipal153 aPartitionedPrincipal,
     [optional] in nsIPolicyContainer aPolicyContainer);
 
   /**
@@ -1590,11 +1591,11 @@ interface nsIDocShell153 : nsIDocShellTreeItem153
   [noscript, notxpcom, nostdcall] void setParentCharset(
     in Encoding parentCharset,
     in int32_t parentCharsetSource,
-    in nsIPrincipal parentCharsetPrincipal);
+    in nsIPrincipal153 parentCharsetPrincipal);
   [noscript, notxpcom, nostdcall] void getParentCharset(
     out Encoding parentCharset,
     out int32_t parentCharsetSource,
-    out nsIPrincipal parentCharsetPrincipal);
+    out nsIPrincipal153 parentCharsetPrincipal);
 
   /**
    * Return a DOMHighResTimeStamp representing the number of

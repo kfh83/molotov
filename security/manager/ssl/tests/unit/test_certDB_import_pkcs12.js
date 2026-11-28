@@ -24,7 +24,7 @@ let gTestcases = [
     filename: PKCS12_FILE,
     passwordToUse: "this is the wrong password",
     successExpected: false,
-    errorCode: Ci.nsIX509CertDB.ERROR_BAD_PASSWORD,
+    errorCode: Ci.nsIX509CertDB153.ERROR_BAD_PASSWORD,
     checkCertExist: true,
     certCommonName: CERT_COMMON_NAME,
   },
@@ -34,7 +34,7 @@ let gTestcases = [
     filename: "test_certDB_import_pkcs12.js",
     passwordToUse: TEST_CERT_PASSWORD,
     successExpected: false,
-    errorCode: Ci.nsIX509CertDB.ERROR_DECODE_ERROR,
+    errorCode: Ci.nsIX509CertDB153.ERROR_DECODE_ERROR,
     checkCertExist: true,
     certCommonName: CERT_COMMON_NAME,
   },
@@ -47,7 +47,7 @@ let gTestcases = [
     filename: PKCS12_FILE,
     passwordToUse: TEST_CERT_PASSWORD,
     successExpected: true,
-    errorCode: Ci.nsIX509CertDB.Success,
+    errorCode: Ci.nsIX509CertDB153.Success,
     checkCertExist: true,
     certCommonName: CERT_COMMON_NAME,
   },
@@ -57,7 +57,7 @@ let gTestcases = [
     filename: PKCS12_FILE_EMPTY_PASS,
     passwordToUse: "",
     successExpected: true,
-    errorCode: Ci.nsIX509CertDB.Success,
+    errorCode: Ci.nsIX509CertDB153.Success,
     checkCertExist: false,
     certCommonName: CERT_COMMON_NAME,
   },
@@ -67,7 +67,7 @@ let gTestcases = [
     filename: PKCS12_FILE_NO_PASS,
     passwordToUse: null,
     successExpected: true,
-    errorCode: Ci.nsIX509CertDB.Success,
+    errorCode: Ci.nsIX509CertDB153.Success,
     checkCertExist: false,
     certCommonName: CERT_COMMON_NAME,
   },
@@ -77,14 +77,14 @@ let gTestcases = [
     filename: "test_certDB_import/encrypted_with_aes.p12",
     passwordToUse: "password",
     successExpected: true,
-    errorCode: Ci.nsIX509CertDB.Success,
+    errorCode: Ci.nsIX509CertDB153.Success,
     checkCertExist: true,
     certCommonName: "John Doe",
   },
 ];
 
 function doesCertExist(commonName) {
-  let allCerts = gCertDB.getCerts();
+  let allCerts = gCertDB.getCerts153();
   for (let cert of allCerts) {
     if (cert.commonName == commonName) {
       return true;
@@ -106,7 +106,7 @@ function runOneTestcase(testcase) {
   // Import and check for failure.
   let certFile = do_get_file(testcase.filename);
   ok(certFile, `${testcase.filename} should exist`);
-  let errorCode = gCertDB.importPKCS12File(certFile, testcase.passwordToUse);
+  let errorCode = gCertDB.importPKCS12File153(certFile, testcase.passwordToUse);
   equal(errorCode, testcase.errorCode, `verifying error code`);
   equal(
     doesCertExist(testcase.certCommonName),

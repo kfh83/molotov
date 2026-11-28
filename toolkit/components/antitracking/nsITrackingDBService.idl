@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIAsyncInputStream;
 
 [scriptable, uuid(650934db-1939-4424-be26-6ffb0375424d)]

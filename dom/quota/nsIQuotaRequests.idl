@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIQuotaCallback;
 interface nsIQuotaUsageCallback;
 interface nsIVariant;
@@ -41,7 +42,7 @@ interface nsIQuotaRequest : nsIQuotaRequestBase
 [scriptable, uuid(58a1b915-94e4-4ffd-9384-d4eb66523356)]
 interface nsIQuotaRequestBase153 : nsISupports
 {
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
 
   [must_use] readonly attribute nsresult resultCode;
 

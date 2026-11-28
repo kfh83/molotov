@@ -71,6 +71,15 @@ RequestBase::GetPrincipal(nsIPrincipal** aPrincipal) {
   return NS_OK;
 }
 
+nsresult RequestBase::GetPrincipal(nsIPrincipal52** aPrincipal) {
+  AssertIsOnOwningThread();
+  MOZ_ASSERT(aPrincipal);
+
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mPrincipal);
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
 NS_IMETHODIMP
 RequestBase::GetResultCode(nsresult* aResultCode) {
   AssertIsOnOwningThread();

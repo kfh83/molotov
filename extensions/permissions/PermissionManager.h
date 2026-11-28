@@ -180,15 +180,15 @@ class PermissionManager final : public nsIPermissionManager,
   NS_IMETHOD Add(nsIURI* aURI, const char* aType, uint32_t aPermission,
                  uint32_t aExpireType, int64_t aExpireTime) override;
   NS_IMETHOD GetAllForURI(nsIURI* aURI, nsISimpleEnumerator** aEnum) override;
-  NS_IMETHOD AddFromPrincipal(nsIPrincipal* aPrincipal, const char* aType,
+  NS_IMETHOD AddFromPrincipal(nsIPrincipal52* aPrincipal, const char* aType,
                               uint32_t aPermission, uint32_t aExpireType,
                               int64_t aExpireTime) override;
   NS_IMETHOD Remove(nsIURI* aURI, const char* aType) override;
-  NS_IMETHOD RemoveFromPrincipal(nsIPrincipal* aPrincipal,
+  NS_IMETHOD RemoveFromPrincipal(nsIPrincipal52* aPrincipal,
                                  const char* aType) override;
   NS_IMETHOD TestPermission(nsIURI* aURI, const char* aType,
                             uint32_t* aPermission) override;
-  NS_IMETHOD TestPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+  NS_IMETHOD TestPermissionFromPrincipal(nsIPrincipal52* aPrincipal,
                                          const char* aType,
                                          uint32_t* aPermission) override;
   NS_IMETHOD TestPermissionFromWindow(mozIDOMWindow* aWindow,
@@ -196,19 +196,19 @@ class PermissionManager final : public nsIPermissionManager,
                                       uint32_t* aPermission) override;
   NS_IMETHOD TestExactPermission(nsIURI* aURI, const char* aType,
                                  uint32_t* aPermission) override;
-  NS_IMETHOD TestExactPermissionFromPrincipal(nsIPrincipal* aPrincipal,
+  NS_IMETHOD TestExactPermissionFromPrincipal(nsIPrincipal52* aPrincipal,
                                               const char* aType,
                                               uint32_t* aPermission) override;
-  NS_IMETHOD TestExactPermanentPermission(nsIPrincipal* aPrincipal,
+  NS_IMETHOD TestExactPermanentPermission(nsIPrincipal52* aPrincipal,
                                           const char* aType,
                                           uint32_t* aPermission) override;
-  NS_IMETHOD GetPermissionObject(nsIPrincipal* aPrincipal, const char* aType,
+  NS_IMETHOD GetPermissionObject(nsIPrincipal52* aPrincipal, const char* aType,
                                  bool aExactHostMatch,
                                  nsIPermission** aResult) override;
   NS_IMETHOD GetEnumerator(nsISimpleEnumerator** aEnum) override;
   NS_IMETHOD RemovePermissionsWithAttributes(
       const nsAString& aPattern) override;
-  NS_IMETHOD UpdateExpireTime(nsIPrincipal* aPrincipal, const char* aType,
+  NS_IMETHOD UpdateExpireTime(nsIPrincipal52* aPrincipal, const char* aType,
                               bool aExactHostMatch,
                               uint64_t aSessionExpireTime,
                               uint64_t aPersistentExpireTime) override;

@@ -21,7 +21,7 @@ LoginManagerCrypto_SDR.prototype = {
   get _decoderRing() {
     if (!this.__decoderRing) {
       this.__decoderRing = Cc["@mozilla.org/security/sdr;1"].getService(
-        Ci.nsISecretDecoderRing
+        Ci.nsISecretDecoderRing153
       );
     }
     return this.__decoderRing;

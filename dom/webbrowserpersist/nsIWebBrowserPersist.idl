@@ -12,7 +12,7 @@ interface nsIWebProgressListener;
 interface nsIFile;
 interface nsIChannel;
 interface nsILoadContext;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIReferrerInfo;
 interface nsICookieJarSettings;
 
@@ -414,7 +414,7 @@ interface nsIWebBrowserPersist153 : nsICancelable
    */
   [binaryname(SaveURI)]
   void saveURI153(in nsIURI aURI,
-      in nsIPrincipal aTriggeringPrincipal, in unsigned long aCacheKey,
+      in nsIPrincipal153 aTriggeringPrincipal, in unsigned long aCacheKey,
       in nsIReferrerInfo aReferrerInfo,
       in nsICookieJarSettings aCookieJarSettings,
       in nsIInputStream aPostData,

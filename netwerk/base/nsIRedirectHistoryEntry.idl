@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 
 /**
@@ -18,7 +18,7 @@ interface nsIRedirectHistoryEntry : nsISupports
   /**
    * The principal of this redirect entry
    */
-  readonly attribute nsIPrincipal principal;
+  readonly attribute nsIPrincipal153 principal;
 
   /**
    * The referring URI of this redirect entry.  This may be null.

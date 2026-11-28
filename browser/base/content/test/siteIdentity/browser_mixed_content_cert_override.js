@@ -74,11 +74,9 @@ async function checkMixedContentCertOverride(feltPrivacyV1) {
     let certOverrideService = Cc[
       "@mozilla.org/security/certoverride;1"
     ].getService(Ci.nsICertOverrideService);
-    certOverrideService.clearValidityOverride(
-      "self-signed.example.com",
-      -1,
-      {}
-    );
+    certOverrideService.clearValidityOverride153("self-signed.example.com",
+    -1,
+    {});
     if (tab) {
       BrowserTestUtils.removeTab(tab);
     }

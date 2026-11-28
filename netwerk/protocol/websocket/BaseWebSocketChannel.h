@@ -80,8 +80,8 @@ class BaseWebSocketChannel : public nsIWebSocketChannel,
   // nsIWebSocketChannel members whose signature differs from 153's.
   NS_IMETHOD GetSecurityInfo(nsISupports** aSecurityInfo) override;
   NS_IMETHOD InitLoadInfo(nsIDOMNode* aLoadingNode,
-                          nsIPrincipal* aLoadingPrincipal,
-                          nsIPrincipal* aTriggeringPrincipal,
+                          nsIPrincipal52* aLoadingPrincipal,
+                          nsIPrincipal52* aTriggeringPrincipal,
                           uint32_t aSecurityFlags,
                           uint32_t aContentPolicyType) override;
   NS_IMETHOD AsyncOpen(nsIURI* aURI, const nsACString& aOrigin,

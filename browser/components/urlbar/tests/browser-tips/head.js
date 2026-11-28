@@ -682,7 +682,7 @@ async function withDNSRedirect(domain, path, callback) {
   Services.prefs.clearUserPref("network.stricttransportsecurity.preloadlist");
   Services.prefs.clearUserPref("security.cert_pinning.enforcement_level");
   const sss = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   sss.clearAll();
 }

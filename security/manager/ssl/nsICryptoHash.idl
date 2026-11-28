@@ -11,22 +11,21 @@ interface nsIInputStream;
  * This interface provides crytographic hashing algorithms.
  */
 
-[builtinclass, scriptable, uuid(1e5b7c43-4688-45ce-92e1-77ed931e3bbe)]
+[scriptable, uuid(1e5b7c43-4688-45ce-92e1-77ed931e3bbe)]
 interface nsICryptoHash : nsISupports
 {
     /**
      * Hashing Algorithms.  These values are to be used by the
      * |init| method to indicate which hashing function to
-     * use.  These values must be identical to the values defined
-     * in security/nss/lib/util/hasht.h in type HASH_HashType.
-     * This allows us to use NSS mapping functions like
-     * HASH_GetHashOidTagByHashType with these values.
+     * use.  These values map directly onto the values defined
+     * in mozilla/security/nss/lib/cryptohi/hasht.h.
      */
-    const unsigned long MD5    = 2;  /* String value: "md5"    */
-    const unsigned long SHA1   = 3;  /* String value: "sha1"   */
-    const unsigned long SHA256 = 4;  /* String value: "sha256" */
-    const unsigned long SHA384 = 5;  /* String value: "sha384" */
-    const unsigned long SHA512 = 6;  /* String value: "sha512" */
+    const short MD2    = 1;  /* String value: "md2"    */
+    const short MD5    = 2;  /* String value: "md5"    */
+    const short SHA1   = 3;  /* String value: "sha1"   */
+    const short SHA256 = 4;  /* String value: "sha256" */
+    const short SHA384 = 5;  /* String value: "sha384" */
+    const short SHA512 = 6;  /* String value: "sha512" */
 
     /**
      * Initialize the hashing object. This method may be
@@ -56,15 +55,15 @@ interface nsICryptoHash : nsISupports
      * NOTE: This method or init must be called before any
      *       other method on this interface is called.
      */
-    [must_use]
     void initWithString(in ACString aAlgorithm);
-
+  
     /**
      * @param aData a buffer to calculate the hash over
      *
      * @param aLen the length of the buffer |aData|
      *
-     * @throws NS_ERROR_NOT_INITIALIZED If |init| has not been called.
+     * @throws NS_ERROR_NOT_INITIALIZED if |init| has not been 
+     *         called.
      */
     void update([const, array, size_is(aLen)] in octet aData, in unsigned long aLen);
 
@@ -73,34 +72,60 @@ interface nsICryptoHash : nsISupports
      *
      * @param aStream an input stream to read from.
      *
-     * @param aLen How much to read from the given |aStream|. Passing UINT32_MAX
-     *        indicates that all data available will be used to update the hash.
+     * @param aLen how much to read from the given |aStream|.  Passing
+     *        UINT32_MAX indicates that all data available will be used 
+     *        to update the hash. 
      *
-     * @throws NS_ERROR_NOT_INITIALIZED If |init| has not been called.
+     * @throws NS_ERROR_NOT_INITIALIZED if |init| has not been 
+     *         called.
      *
-     * @throws NS_ERROR_NOT_AVAILABLE If the requested amount of
+     * @throws NS_ERROR_NOT_AVAILABLE if the requested amount of 
      *         data to be calculated into the hash is not available.
      *
      */
-    [must_use]
     void updateFromStream(in nsIInputStream aStream, in unsigned long aLen);
-
+    
     /**
      * Completes this hash object and produces the actual hash data.
      *
-     * @param aASCII If true then the returned value is a base64 encoded string.
-     *        If false, then the returned value is binary data.
+     * @param aASCII if true then the returned value is a base-64 
+     *        encoded string.  if false, then the returned value is
+     *        binary data.  
      *
      * @return a hash of the data that was read by this object.  This can
      *         be either binary data or base 64 encoded.
      *
-     * @throws NS_ERROR_NOT_INITIALIZED If |init| has not been called.
+     * @throws NS_ERROR_NOT_INITIALIZED if |init| has not been 
+     *         called.
      *
      * NOTE: This method may be called any time after |init|
      *       is called.  This call resets the object to its
      *       pre-init state.
      */
     ACString finish(in boolean aASCII);
+};
+
+/**
+ * nsICryptoHash as later versions declare it: builtinclass, unsigned long
+ * algorithm constants and no MD2. Derives from the 52 interface, whose methods
+ * are unchanged, so the one Rust implementation answers both.
+ */
+[builtinclass, scriptable, uuid(50b6a44a-7a1f-4ca4-bb90-2c66a6197fc3)]
+interface nsICryptoHash153 : nsICryptoHash
+{
+    /**
+     * Hashing Algorithms.  These values are to be used by the
+     * |init| method to indicate which hashing function to
+     * use.  These values must be identical to the values defined
+     * in security/nss/lib/util/hasht.h in type HASH_HashType.
+     * This allows us to use NSS mapping functions like
+     * HASH_GetHashOidTagByHashType with these values.
+     */
+    const unsigned long MD5    = 2;  /* String value: "md5"    */
+    const unsigned long SHA1   = 3;  /* String value: "sha1"   */
+    const unsigned long SHA256 = 4;  /* String value: "sha256" */
+    const unsigned long SHA384 = 5;  /* String value: "sha384" */
+    const unsigned long SHA512 = 6;  /* String value: "sha512" */
 };
 
 %{C++

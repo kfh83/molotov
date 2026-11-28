@@ -44,7 +44,7 @@ interface nsIWebTransport : nsISupports {
   void asyncConnect(in nsIURI aURI,
                     in boolean aDedicated,
                     in Array<nsIWebTransportHash> aServerCertHashes,
-                    in nsIPrincipal aLoadingPrincipal,
+                    in nsIPrincipal153 aLoadingPrincipal,
                     in unsigned long aSecurityFlags,
                     in WebTransportSessionEventListener aListener,
                     [optional] in nsIWebTransport_HTTPVersion aVersion);
@@ -53,7 +53,7 @@ interface nsIWebTransport : nsISupports {
   void asyncConnectWithClient(in nsIURI aURI,
                     in boolean aDedicated,
                     in Array<nsIWebTransportHash> aServerCertHashes,
-                    in nsIPrincipal aLoadingPrincipal,
+                    in nsIPrincipal153 aLoadingPrincipal,
                     in uint64_t aBrowsingContextID,
                     in unsigned long aSecurityFlags,
                     in WebTransportSessionEventListener aListener,

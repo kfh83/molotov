@@ -25,10 +25,10 @@ Cc["@mozilla.org/serviceworkers/manager;1"].getService(
 add_task(async function run_test() {
   do_get_profile();
   let SSService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   let header = "max-age=50000";
-  SSService.processHeader(Services.io.newURI("https://example.com"), header);
+  SSService.processHeader153(Services.io.newURI("https://example.com"), header);
   await TestUtils.waitForCondition(() => {
     let stateFileContents = get_data_storage_contents(SSS_STATE_FILE_NAME);
     return stateFileContents

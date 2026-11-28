@@ -21,16 +21,16 @@ const eeList = [
   "ee-keyCertSign-and-keyEncipherment",
 ];
 
-const caUsage = [Ci.nsIX509CertDB.verifyUsageTLSServerCA];
+const caUsage = [Ci.nsIX509CertDB153.verifyUsageTLSServerCA];
 const allEEUsages = [
-  Ci.nsIX509CertDB.verifyUsageTLSClient,
-  Ci.nsIX509CertDB.verifyUsageTLSServer,
-  Ci.nsIX509CertDB.verifyUsageEmailSigner,
-  Ci.nsIX509CertDB.verifyUsageEmailRecipient,
+  Ci.nsIX509CertDB153.verifyUsageTLSClient,
+  Ci.nsIX509CertDB153.verifyUsageTLSServer,
+  Ci.nsIX509CertDB153.verifyUsageEmailSigner,
+  Ci.nsIX509CertDB153.verifyUsageEmailRecipient,
 ];
 const serverEEUsages = [
-  Ci.nsIX509CertDB.verifyUsageTLSServer,
-  Ci.nsIX509CertDB.verifyUsageEmailRecipient,
+  Ci.nsIX509CertDB153.verifyUsageTLSServer,
+  Ci.nsIX509CertDB153.verifyUsageEmailRecipient,
 ];
 
 const expectedUsagesMap = {

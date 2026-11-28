@@ -44,98 +44,64 @@ function run_test() {
   );
   outputStream.close();
   let siteSecurityService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   notEqual(siteSecurityService, null);
 
   // The backing data storage will block until the background task that reads
   // the backing file has finished.
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://expired.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://expired.example.com"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://notexpired.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://notexpired.example.com"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://includesubdomains.preloaded.test")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://includesubdomains.preloaded.test"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://sub.includesubdomains.preloaded.test")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://sub.includesubdomains.preloaded.test"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://incsubdomain.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://incsubdomain.example.com"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://sub.incsubdomain.example.com")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://sub.incsubdomain.example.com"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://includesubdomains2.preloaded.test")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://includesubdomains2.preloaded.test"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://sub.includesubdomains2.preloaded.test")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://sub.includesubdomains2.preloaded.test"))
   );
 
   // Clearing the data should make everything go back to default.
   siteSecurityService.clearAll();
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://expired.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://expired.example.com"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://notexpired.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://notexpired.example.com"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://includesubdomains.preloaded.test")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://includesubdomains.preloaded.test"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://sub.includesubdomains.preloaded.test")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://sub.includesubdomains.preloaded.test"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://incsubdomain.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://incsubdomain.example.com"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://sub.incsubdomain.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://sub.incsubdomain.example.com"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://includesubdomains2.preloaded.test")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://includesubdomains2.preloaded.test"))
   );
   ok(
-    siteSecurityService.isSecureURI(
-      Services.io.newURI("https://sub.includesubdomains2.preloaded.test")
-    )
+    siteSecurityService.isSecureURI153(Services.io.newURI("https://sub.includesubdomains2.preloaded.test"))
   );
   ok(
-    !siteSecurityService.isSecureURI(
-      Services.io.newURI("https://badchecksum.example.com")
-    )
+    !siteSecurityService.isSecureURI153(Services.io.newURI("https://badchecksum.example.com"))
   );
 }

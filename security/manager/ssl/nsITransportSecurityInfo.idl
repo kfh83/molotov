@@ -6,7 +6,8 @@
 #include "nsISupports.idl"
 
 interface nsIObjectOutputStream;
-interface nsIX509Cert;
+interface nsIX509Cert153;
+interface nsIX509CertList;
 
 %{ C++
 namespace IPC {
@@ -16,8 +17,25 @@ class MessageWriter;
 
 [ptr] native IpcMessageWriterPtr(IPC::MessageWriter);
 
-[builtinclass, scriptable, uuid(216112d3-28bc-4671-b057-f98cc09ba1ea)]
+[scriptable, uuid(216112d3-28bc-4671-b057-f98cc09ba1ea)]
 interface nsITransportSecurityInfo : nsISupports {
+    readonly attribute unsigned long    securityState;
+    readonly attribute wstring          errorMessage;
+    readonly attribute long             errorCode; // PRErrorCode
+
+    /**
+     * If certificate verification failed, this will be the peer certificate
+     * chain provided in the handshake, so it can be used for error reporting.
+     * If verification succeeded, this will be null.
+     */
+    readonly attribute nsIX509CertList failedCertChain;
+};
+
+/**
+ * nsITransportSecurityInfo as later versions declare it, with connection details and serialization.
+ */
+[builtinclass, scriptable, uuid(086f19c9-54bc-4471-a44a-02835eae3b81)]
+interface nsITransportSecurityInfo153 : nsISupports {
     cenum OverridableErrorCategory : 32 {
       ERROR_UNSET,
       ERROR_TRUST,
@@ -39,18 +57,18 @@ interface nsITransportSecurityInfo : nsISupports {
      * The list of certificates provided by the server during the TLS
      * handshake.
      */
-    readonly attribute Array<nsIX509Cert> handshakeCertificates;
+    readonly attribute Array<nsIX509Cert153> handshakeCertificates;
 
     /**
      * The server certificate (also called "end-entity certificate").
      */
-    readonly attribute nsIX509Cert serverCert;
+    readonly attribute nsIX509Cert153 serverCert;
 
     /**
      * If the server certificate verified successfully, this will consist of
      * the verified path from the end-entity to the trust-anchor.
      */
-    readonly attribute Array<nsIX509Cert> succeededCertChain;
+    readonly attribute Array<nsIX509Cert153> succeededCertChain;
 
     [must_use]
     readonly attribute ACString cipherName;
@@ -83,7 +101,7 @@ interface nsITransportSecurityInfo : nsISupports {
     [must_use]
     readonly attribute boolean isDelegatedCredential;
     [must_use]
-    readonly attribute nsITransportSecurityInfo_OverridableErrorCategory overridableErrorCategory;
+    readonly attribute nsITransportSecurityInfo153_OverridableErrorCategory overridableErrorCategory;
 
     /**
      * True if OCSP requests were made to query the status of certificates

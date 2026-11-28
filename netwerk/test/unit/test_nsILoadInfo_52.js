@@ -181,6 +181,10 @@ add_task(function test_load_info_153() {
   // The 52 members stay reachable through the derived twin.
   Assert.ok(loadInfo153.loadingPrincipal.isSystemPrincipal);
   Assert.equal(loadInfo153.cookiePolicy, Ci.nsILoadInfo.SEC_COOKIES_INCLUDE);
+  // The twin's principal members, typed with the 153 principal.
+  Assert.equal(loadInfo153.loadingPrincipal153, loadInfo.loadingPrincipal);
+  Assert.equal(loadInfo153.triggeringPrincipal153, loadInfo.triggeringPrincipal);
+  Assert.equal(loadInfo153.principalToInherit153, loadInfo.principalToInherit);
 });
 
 add_task(function test_reset_principals_to_null_principal() {

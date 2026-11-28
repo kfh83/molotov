@@ -101,7 +101,7 @@ add_task(async function wait_longer_for_hsts_page() {
 
   // Disable HSTS again!
   const sss = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   sss.clearAll();
 });

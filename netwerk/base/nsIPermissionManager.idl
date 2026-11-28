@@ -32,6 +32,7 @@
 interface nsIURI;
 interface nsIObserver;
 interface nsIPrincipal;
+interface nsIPrincipal153;
 interface mozIDOMWindow;
 interface nsIPermission;
 interface nsISimpleEnumerator;
@@ -320,7 +321,7 @@ interface nsIPermissionManager153 : nsISupports
    *
    * @param principal  the URI to get all permissions for
    */
-  Array<nsIPermission> getAllForPrincipal(in nsIPrincipal principal);
+  Array<nsIPermission> getAllForPrincipal(in nsIPrincipal153 principal);
 
   /**
    * Get all custom permissions of a specific type, specified with a prefix
@@ -361,7 +362,7 @@ interface nsIPermissionManager153 : nsISupports
    * Passing a system principal will be a no-op because they will always be
    * granted permissions.
    */
-  void addFromPrincipal(in nsIPrincipal principal, in ACString type,
+  void addFromPrincipal(in nsIPrincipal153 principal, in ACString type,
                         in uint32_t permission,
                         [optional] in uint32_t expireType,
                         [optional] in int64_t expireTime);
@@ -369,7 +370,7 @@ interface nsIPermissionManager153 : nsISupports
   /**
    * Test method to add a permission for a given principal with custom modification time.
    */
-  void testAddFromPrincipalByTime(in nsIPrincipal principal, in ACString type,
+  void testAddFromPrincipalByTime(in nsIPrincipal153 principal, in ACString type,
     in uint32_t permission,
     in int64_t modificationTime
   );
@@ -387,7 +388,7 @@ interface nsIPermissionManager153 : nsISupports
    * you are unsure, |addFromPrincipal| is very likely what you want to use
    * instead.
    */
-  void addFromPrincipalAndPersistInPrivateBrowsing(in nsIPrincipal principal,
+  void addFromPrincipalAndPersistInPrivateBrowsing(in nsIPrincipal153 principal,
                                                    in ACString type,
                                                    in uint32_t permission);
 
@@ -401,7 +402,7 @@ interface nsIPermissionManager153 : nsISupports
    * is only expected to be called by the RemotePermissionService.sys.mjs for
    * the purpose of importing default permissions from remote settings.
    */
-  void addDefaultFromPrincipal(in nsIPrincipal principal,
+  void addDefaultFromPrincipal(in nsIPrincipal153 principal,
                                in ACString type,
                                in uint32_t permission);
 
@@ -411,7 +412,7 @@ interface nsIPermissionManager153 : nsISupports
    * Passing system principal will be a no-op because we never add them to the
    * database.
    */
-  void removeFromPrincipal(in nsIPrincipal principal, in ACString type);
+  void removeFromPrincipal(in nsIPrincipal153 principal, in ACString type);
 
   /**
    * Remove the given permission from the permission manager.
@@ -463,7 +464,7 @@ interface nsIPermissionManager153 : nsISupports
    * This function will perform a pref lookup to permissions.default.<type>
    * if the specific permission type is part of the whitelist for that functionality.
    */
-  uint32_t testPermissionFromPrincipal(in nsIPrincipal principal,
+  uint32_t testPermissionFromPrincipal(in nsIPrincipal153 principal,
                                        in ACString type);
 
   /**
@@ -474,7 +475,7 @@ interface nsIPermissionManager153 : nsISupports
    * This function will perform a pref lookup to permissions.default.<type>
    * if the specific permission type is part of the whitelist for that functionality.
    */
-  uint32_t testExactPermissionFromPrincipal(in nsIPrincipal principal,
+  uint32_t testExactPermissionFromPrincipal(in nsIPrincipal153 principal,
                                             in ACString type);
 
   /**
@@ -489,7 +490,7 @@ interface nsIPermissionManager153 : nsISupports
    * @param return    see add(), param permission. returns UNKNOWN_ACTION when
    *                  there is no stored permission for this uri and / or type.
    */
-  uint32_t testExactPermanentPermission(in nsIPrincipal principal,
+  uint32_t testExactPermanentPermission(in nsIPrincipal153 principal,
                                         in ACString type);
 
   /**
@@ -505,7 +506,7 @@ interface nsIPermissionManager153 : nsISupports
    *       need to know the specific stored details.
    * @note This method will always return null for the system principal.
    */
-  nsIPermission getPermissionObject(in nsIPrincipal principal,
+  nsIPermission getPermissionObject(in nsIPrincipal153 principal,
                                     in ACString type,
                                     in boolean exactHost);
 
@@ -530,7 +531,7 @@ interface nsIPermissionManager153 : nsISupports
    *
    * @param principal The principal representing the site the user interacted with.
    */
-  void updateLastInteractionForPrincipal(in nsIPrincipal principal);
+  void updateLastInteractionForPrincipal(in nsIPrincipal153 principal);
 
   /**
    * Remove interaction records from the moz_origin_interactions table
@@ -561,7 +562,7 @@ interface nsIPermissionManager153 : nsISupports
    * expireTimeMS is milliseconds from now until expiry (not absolute timestamp).
    */
   void addFromPrincipalForBrowser(
-      in nsIPrincipal principal,
+      in nsIPrincipal153 principal,
       in ACString type,
       in uint32_t permission,
       in uint64_t browserId,
@@ -576,7 +577,7 @@ interface nsIPermissionManager153 : nsISupports
    * @param browserId   The id of the browser (tab).
    */
   void removeFromPrincipalForBrowser(
-      in nsIPrincipal principal,
+      in nsIPrincipal153 principal,
       in ACString type,
       in uint64_t browserId);
 
@@ -608,7 +609,7 @@ interface nsIPermissionManager153 : nsISupports
    * @param browserId   The id of the browser (tab).
    */
   uint32_t testForBrowser(
-      in nsIPrincipal principal,
+      in nsIPrincipal153 principal,
       in ACString type,
       in uint64_t browserId);
 
@@ -622,7 +623,7 @@ interface nsIPermissionManager153 : nsISupports
    * @param browserId   The id of the browser (tab).
    */
   nsIPermission getForBrowser(
-      in nsIPrincipal principal,
+      in nsIPrincipal153 principal,
       in ACString type,
       in uint64_t browserId);
 
@@ -634,7 +635,7 @@ interface nsIPermissionManager153 : nsISupports
    * @param browserId   The id of the browser (tab).
    */
   Array<nsIPermission> getAllForBrowser(
-      in nsIPrincipal principal,
+      in nsIPrincipal153 principal,
       in uint64_t browserId);
 
   /**

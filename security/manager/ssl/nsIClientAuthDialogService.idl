@@ -7,12 +7,12 @@
 
 interface nsILoadContext;
 interface nsILoadContext153;
-interface nsIX509Cert;
+interface nsIX509Cert153;
 
 [scriptable, function, uuid(6b00d96d-fb8a-4c9f-9632-c9e1235befce)]
 interface nsIClientAuthDialogCallback : nsISupports
 {
-  void certificateChosen(in nsIX509Cert cert, in nsIClientAuthRememberService_Duration rememberDuration);
+  void certificateChosen(in nsIX509Cert153 cert, in nsIClientAuthRememberService_Duration rememberDuration);
 };
 
 /**
@@ -41,7 +41,7 @@ interface nsIClientAuthDialogService : nsISupports
    */
   [must_use]
   void chooseCertificate(in AUTF8String hostname,
-                         in Array<nsIX509Cert> certArray,
+                         in Array<nsIX509Cert153> certArray,
                          in nsILoadContext153 loadContext,
                          in Array<Array<octet> > caNames,
                          in nsIClientAuthDialogCallback callback);

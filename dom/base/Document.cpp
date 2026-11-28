@@ -1895,7 +1895,7 @@ void Document::GetFailedCertSecurityInfo(FailedCertSecurityInfo& aInfo,
     MOZ_ASSERT(cc);
     cc->SendIsSecureURI(aURI, attrs, &aInfo.mHasHSTS);
   } else {
-    nsCOMPtr<nsISiteSecurityService> sss =
+    nsCOMPtr<nsISiteSecurityService153> sss =
         do_GetService(NS_SSSERVICE_CONTRACTID);
     if (NS_WARN_IF(!sss)) {
       return;

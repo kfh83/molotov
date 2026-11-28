@@ -15,18 +15,18 @@ let indexPromise = null;
 function getChainRootIdentifier() {
   const normandy_url = Services.prefs.getCharPref("app.normandy.api_url");
   if (normandy_url == "https://normandy.cdn.mozilla.net/api/v1") {
-    return Ci.nsIContentSignatureVerifier.ContentSignatureProdRoot;
+    return Ci.nsIContentSignatureVerifier153.ContentSignatureProdRoot;
   }
   if (normandy_url.includes("stage.")) {
-    return Ci.nsIContentSignatureVerifier.ContentSignatureStageRoot;
+    return Ci.nsIContentSignatureVerifier153.ContentSignatureStageRoot;
   }
   if (normandy_url.includes("dev.")) {
-    return Ci.nsIContentSignatureVerifier.ContentSignatureDevRoot;
+    return Ci.nsIContentSignatureVerifier153.ContentSignatureDevRoot;
   }
   if (Services.env.exists("XPCSHELL_TEST_PROFILE_DIR")) {
     return Ci.nsIX509CertDB.AppXPCShellRoot;
   }
-  return Ci.nsIContentSignatureVerifier.ContentSignatureLocalRoot;
+  return Ci.nsIContentSignatureVerifier153.ContentSignatureLocalRoot;
 }
 
 export var NormandyApi = {

@@ -364,7 +364,7 @@ XPIPackage = class XPIPackage extends Package {
       // test code can pass through objects that XPConnect would reject.
       callback.wrappedJSObject = callback;
 
-      lazy.gCertDB.openSignedAppFileAsync(root, this.file, callback);
+      lazy.gCertDB.openSignedAppFileAsync153(root, this.file, callback);
     });
   }
 

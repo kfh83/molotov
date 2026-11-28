@@ -884,11 +884,11 @@ nsISiteIntegrityService* nsHttpHandler::GetSiteIntegrityService() {
   return mSiteIntegrityService;
 }
 
-nsISiteSecurityService* nsHttpHandler::GetSSService() {
+nsISiteSecurityService153* nsHttpHandler::GetSSService() {
   if (!mSSService) {
-    nsCOMPtr<nsISiteSecurityService> service;
+    nsCOMPtr<nsISiteSecurityService153> service;
     service = mozilla::components::SiteSecurity::Service();
-    mSSService = new nsMainThreadPtrHolder<nsISiteSecurityService>(
+    mSSService = new nsMainThreadPtrHolder<nsISiteSecurityService153>(
         "nsHttpHandler::mSSService", service);
   }
   return mSSService;
@@ -2511,7 +2511,7 @@ nsresult nsHttpHandler::SpeculativeConnectInternal(
 
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsISiteSecurityService* sss = gHttpHandler->GetSSService();
+  nsISiteSecurityService153* sss = gHttpHandler->GetSSService();
   bool isStsHost = false;
   if (!sss) return NS_OK;
 

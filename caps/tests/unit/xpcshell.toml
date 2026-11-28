@@ -3,6 +3,8 @@ head = ""
 
 ["test_ipv6_host_literal.js"]
 
+["test_nsIPrincipal_52.js"]
+
 ["test_oa_partitionKey_pattern.js"]
 
 ["test_origin.js"]

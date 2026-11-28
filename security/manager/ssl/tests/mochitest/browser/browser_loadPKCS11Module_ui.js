@@ -47,11 +47,11 @@ const gMockPKCS11ModuleDB = {
     throw new Error("not expecting deleteModule() to be called");
   },
 
-  async listModules() {
-    throw new Error("not expecting listModules() to be called");
+  async listModules153() {
+    throw new Error("not expecting listModules153() to be called");
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIPKCS11ModuleDB"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIPKCS11ModuleDB153"]),
 };
 
 const gMockPromptService = {

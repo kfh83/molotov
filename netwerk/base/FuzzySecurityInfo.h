@@ -11,12 +11,15 @@
 namespace mozilla {
 namespace net {
 
-class FuzzySecurityInfo final : public nsITransportSecurityInfo {
+class FuzzySecurityInfo final : public nsITransportSecurityInfo52,
+                                public nsITransportSecurityInfo {
  public:
   FuzzySecurityInfo();
 
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSITRANSPORTSECURITYINFO
+  NS_IMETHOD GetErrorMessage(char16_t** aErrorMessage) override;
+  NS_IMETHOD GetFailedCertChain(nsIX509CertList** aFailedCertChain) override;
 
  protected:
   virtual ~FuzzySecurityInfo();

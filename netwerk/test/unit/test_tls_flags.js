@@ -157,7 +157,7 @@ function storeCertOverride(port, cert) {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.rememberValidityOverride(hostname, port, {}, cert, true);
+  certOverrideService.rememberValidityOverride153(hostname, port, {}, cert, true);
 }
 
 function startClient(port, tlsFlags, expectSuccess) {

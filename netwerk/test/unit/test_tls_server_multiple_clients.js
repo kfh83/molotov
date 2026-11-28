@@ -59,13 +59,11 @@ function startServer(cert) {
 }
 
 function storeCertOverride(port, cert) {
-  certOverrideService.rememberValidityOverride(
-    "127.0.0.1",
-    port,
-    {},
-    cert,
-    true
-  );
+  certOverrideService.rememberValidityOverride153("127.0.0.1",
+  port,
+  {},
+  cert,
+  true);
 }
 
 function startClient(port) {

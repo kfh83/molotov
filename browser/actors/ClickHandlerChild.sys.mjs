@@ -128,7 +128,7 @@ export class ClickHandlerChild extends JSWindowActorChild {
       }
 
       try {
-        Services.scriptSecurityManager.checkLoadURIStrWithPrincipal(
+        Services.scriptSecurityManager.checkLoadURIStrWithPrincipal153(
           principal,
           href
         );

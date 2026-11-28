@@ -16,7 +16,7 @@ const { QWACs } = ChromeUtils.importESModule(
 async function verify_1_qwacs(filename, expectSuccess, extraCertNames = []) {
   let cert = constructCertFromFile(filename);
   let result = await certdb.asyncVerifyQWAC(
-    Ci.nsIX509CertDB.OneQWAC,
+    Ci.nsIX509CertDB153.OneQWAC,
     cert,
     "example.com",
     extraCertNames.map(filename => constructCertFromFile(filename))
@@ -67,7 +67,7 @@ async function verify_2_qwacs(
 ) {
   let cert = constructCertFromFile(filename);
   let result = await certdb.asyncVerifyQWAC(
-    Ci.nsIX509CertDB.TwoQWAC,
+    Ci.nsIX509CertDB153.TwoQWAC,
     cert,
     hostname,
     []
@@ -101,7 +101,7 @@ async function certificateHash(certificate, hashAlg) {
     hashAlg.replace("S", "SHA-"),
     new Uint8Array(
       stringToArray(
-        QWACs.toBase64URLEncoding(arrayToString(certificate.getRawDER()))
+        QWACs.toBase64URLEncoding(arrayToString(certificate.getRawDER153()))
       )
     )
   );
@@ -133,7 +133,7 @@ async function makeBindingHeader(
 ) {
   let header = structuredClone(kTLSCertificateBindingHeader);
   header.alg = signingAlg;
-  header.x5c = certificateChain.map(c => btoa(arrayToString(c.getRawDER())));
+  header.x5c = certificateChain.map(c => btoa(arrayToString(c.getRawDER153())));
   header.sigD.hashM = hashAlg;
   for (let toBind of certificatesToBind) {
     header.sigD.pars.push("");
@@ -241,7 +241,7 @@ add_task(async function test_validate_tls_certificate_binding_header() {
   let headerWithX5tS256Match = structuredClone(testHeader);
   let signingCertificateHash = await crypto.subtle.digest(
     "SHA-256",
-    new Uint8Array(kTLSCertificateBindingEE.getRawDER())
+    new Uint8Array(kTLSCertificateBindingEE.getRawDER153())
   );
   headerWithX5tS256Match["x5t#S256"] = QWACs.toBase64URLEncoding(
     arrayToString(new Uint8Array(signingCertificateHash))

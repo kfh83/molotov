@@ -170,9 +170,9 @@ add_task(async function test_signature() {
   const certDB = Cc["@mozilla.org/security/x509certdb;1"].getService(
     Ci.nsIX509CertDB
   );
-  let signer = certDB.constructX509(certs[0]);
-  let issuer = certDB.constructX509(certs[1]);
-  let root = certDB.constructX509(certs[2]);
+  let signer = certDB.constructX509153(certs[0]);
+  let issuer = certDB.constructX509153(certs[1]);
+  let root = certDB.constructX509153(certs[2]);
 
   let organization = "Microsoft Corporation";
   Assert.equal("Microsoft Corporation", signer.commonName);

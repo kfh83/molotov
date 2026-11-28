@@ -18,8 +18,15 @@ using namespace mozilla;
 
 NS_IMPL_CLASSINFO(SystemPrincipal, nullptr, nsIClassInfo::SINGLETON,
                   NS_SYSTEMPRINCIPAL_CID)
-NS_IMPL_QUERY_INTERFACE_CI(SystemPrincipal, nsIPrincipal, nsISerializable)
-NS_IMPL_CI_INTERFACE_GETTER(SystemPrincipal, nsIPrincipal, nsISerializable)
+NS_INTERFACE_MAP_BEGIN(SystemPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsIPrincipal)
+  NS_INTERFACE_MAP_ENTRY(nsISerializable)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIPrincipal)
+  NS_IMPL_QUERY_CLASSINFO(SystemPrincipal)
+  NS_INTERFACE_MAP_ENTRY_PRINCIPAL52(false)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(SystemPrincipal, nsIPrincipal52, nsIPrincipal,
+                            nsISerializable)
 
 static constexpr nsLiteralCString kSystemPrincipalSpec =
     "[System Principal]"_ns;
@@ -107,9 +114,6 @@ SystemPrincipal::Read(nsIObjectInputStream* aStream) {
   return NS_OK;
 }
 
+// As in 52, the class ID alone identifies the singleton.
 NS_IMETHODIMP
-SystemPrincipal::Write(nsIObjectOutputStream* aStream) {
-  // Read is used still for legacy principals
-  MOZ_RELEASE_ASSERT(false, "Old style serialization is removed");
-  return NS_OK;
-}
+SystemPrincipal::Write(nsIObjectOutputStream* aStream) { return NS_OK; }

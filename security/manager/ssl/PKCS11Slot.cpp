@@ -8,11 +8,12 @@
 
 #include "nsComponentManagerUtils.h"
 #include "nsNSSCertHelper.h"
+#include "nsIPK11Token.h"
 #include "PKCS11Token.h"
 
 using namespace mozilla::psm;
 
-NS_IMPL_ISUPPORTS(PKCS11Slot, nsIPKCS11Slot)
+NS_IMPL_ISUPPORTS(PKCS11Slot, nsIPKCS11Slot, nsIPKCS11Slot153)
 
 PKCS11Slot::PKCS11Slot(PK11SlotInfo* slot) {
   MOZ_ASSERT(slot);
@@ -141,6 +142,17 @@ PKCS11Slot::GetToken(nsIPKCS11Token** _retval) {
 }
 
 NS_IMETHODIMP
+PKCS11Slot::GetToken(nsIPK11Token** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  nsCOMPtr<nsIPKCS11Token> token;
+  nsresult rv = GetToken(getter_AddRefs(token));
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  return CallQueryInterface(token, _retval);
+}
+
+NS_IMETHODIMP
 PKCS11Slot::GetTokenName(/*out*/ nsACString& tokenName) {
   if (!PK11_IsPresent(mSlot.get())) {
     tokenName.SetIsVoid(true);
@@ -172,18 +184,18 @@ NS_IMETHODIMP
 PKCS11Slot::GetStatus(uint32_t* _retval) {
   NS_ENSURE_ARG_POINTER(_retval);
   if (PK11_IsDisabled(mSlot.get())) {
-    *_retval = SLOT_DISABLED;
+    *_retval = nsIPKCS11Slot153::SLOT_DISABLED;
   } else if (!PK11_IsPresent(mSlot.get())) {
-    *_retval = SLOT_NOT_PRESENT;
+    *_retval = nsIPKCS11Slot153::SLOT_NOT_PRESENT;
   } else if (PK11_NeedLogin(mSlot.get()) && PK11_NeedUserInit(mSlot.get())) {
-    *_retval = SLOT_UNINITIALIZED;
+    *_retval = nsIPKCS11Slot153::SLOT_UNINITIALIZED;
   } else if (PK11_NeedLogin(mSlot.get()) &&
              !PK11_IsLoggedIn(mSlot.get(), nullptr)) {
-    *_retval = SLOT_NOT_LOGGED_IN;
+    *_retval = nsIPKCS11Slot153::SLOT_NOT_LOGGED_IN;
   } else if (PK11_NeedLogin(mSlot.get())) {
-    *_retval = SLOT_LOGGED_IN;
+    *_retval = nsIPKCS11Slot153::SLOT_LOGGED_IN;
   } else {
-    *_retval = SLOT_READY;
+    *_retval = nsIPKCS11Slot153::SLOT_READY;
   }
   return NS_OK;
 }
@@ -221,7 +233,7 @@ nsresult PKCS11Slot::GetSlotInfo(SlotInfo& slotInfo) {
   return NS_OK;
 }
 
-NS_IMPL_ISUPPORTS(RemotePKCS11Slot, nsIPKCS11Slot)
+NS_IMPL_ISUPPORTS(RemotePKCS11Slot, nsIPKCS11Slot, nsIPKCS11Slot153)
 
 RemotePKCS11Slot::RemotePKCS11Slot(const SlotInfo& slotInfo)
     : mSlotInfo(slotInfo) {}
@@ -258,6 +270,11 @@ RemotePKCS11Slot::GetFWVersion(/*out*/ nsACString& fwVersion) {
 
 NS_IMETHODIMP
 RemotePKCS11Slot::GetToken(nsIPKCS11Token** _retval) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+RemotePKCS11Slot::GetToken(nsIPK11Token** _retval) {
   return NS_ERROR_NOT_AVAILABLE;
 }
 

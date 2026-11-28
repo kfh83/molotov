@@ -905,6 +905,38 @@ SessionHistoryEntry::SetPrincipalToInherit(nsIPrincipal* aPrincipalToInherit) {
 }
 
 NS_IMETHODIMP
+SessionHistoryEntry::GetTriggeringPrincipal(
+    nsIPrincipal52** aTriggeringPrincipal) {
+  nsCOMPtr<nsIPrincipal52> triggeringPrincipal =
+      do_QueryInterface(SharedInfo()->mTriggeringPrincipal);
+  triggeringPrincipal.forget(aTriggeringPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetTriggeringPrincipal(
+    nsIPrincipal52* aTriggeringPrincipal) {
+  SharedInfo()->mTriggeringPrincipal = do_QueryInterface(aTriggeringPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::GetPrincipalToInherit(
+    nsIPrincipal52** aPrincipalToInherit) {
+  nsCOMPtr<nsIPrincipal52> principalToInherit =
+      do_QueryInterface(SharedInfo()->mPrincipalToInherit);
+  principalToInherit.forget(aPrincipalToInherit);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SessionHistoryEntry::SetPrincipalToInherit(
+    nsIPrincipal52* aPrincipalToInherit) {
+  SharedInfo()->mPrincipalToInherit = do_QueryInterface(aPrincipalToInherit);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 SessionHistoryEntry::GetPartitionedPrincipalToInherit(
     nsIPrincipal** aPartitionedPrincipalToInherit) {
   nsCOMPtr<nsIPrincipal> partitionedPrincipalToInherit =
@@ -1766,8 +1798,8 @@ SessionHistoryEntry::Create(nsIURI* aURI, const nsAString& aTitle,
                             nsILayoutHistoryState* aLayoutHistoryState,
                             nsISupports* aCacheKey,
                             const nsACString& aContentType,
-                            nsIPrincipal* aTriggeringPrincipal,
-                            nsIPrincipal* aPrincipalToInherit,
+                            nsIPrincipal52* aTriggeringPrincipal,
+                            nsIPrincipal52* aPrincipalToInherit,
                             uint64_t aDocshellID, bool aDynamicCreation) {
   mInfo->mURI = aURI;
   mInfo->mTitle = aTitle;
@@ -1778,8 +1810,8 @@ SessionHistoryEntry::Create(nsIURI* aURI, const nsAString& aTitle,
   NS_ENSURE_SUCCESS(rv, rv);
   SHEntrySharedParentState* shared = SharedInfo();
   shared->mContentType = aContentType;
-  shared->mTriggeringPrincipal = aTriggeringPrincipal;
-  shared->mPrincipalToInherit = aPrincipalToInherit;
+  shared->mTriggeringPrincipal = do_QueryInterface(aTriggeringPrincipal);
+  shared->mPrincipalToInherit = do_QueryInterface(aPrincipalToInherit);
   SetDocshellID(aDocshellID);
   shared->mDynamicallyCreated = aDynamicCreation;
   shared->mIsFrameNavigation = false;

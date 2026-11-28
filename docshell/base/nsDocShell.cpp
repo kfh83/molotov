@@ -3458,7 +3458,7 @@ nsDocShell::DisplayLoadError(nsresult aError, nsIURI* aURI,
       }
 
       if (XRE_IsParentProcess()) {
-        nsCOMPtr<nsISiteSecurityService> sss =
+        nsCOMPtr<nsISiteSecurityService153> sss =
             do_GetService(NS_SSSERVICE_CONTRACTID, &rv);
         NS_ENSURE_SUCCESS(rv, rv);
         rv = sss->IsSecureURI(aURI, attrsForHSTS, &isStsHost);

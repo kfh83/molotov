@@ -947,7 +947,29 @@ nsIPrincipal* LoadInfo::VirtualGetLoadingPrincipal() {
   return mLoadingPrincipal;
 }
 
-nsIPrincipal* LoadInfo::LoadingPrincipal() { return mLoadingPrincipal; }
+NS_IMETHODIMP
+LoadInfo::GetLoadingPrincipal(nsIPrincipal52** aLoadingPrincipal) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mLoadingPrincipal);
+  principal.forget(aLoadingPrincipal);
+  return NS_OK;
+}
+
+// The cached 52 tear-off of aPrincipal, replaced when aPrincipal changed.
+static nsIPrincipal52* CachedPrincipal52(nsIPrincipal* aPrincipal,
+                                         nsCOMPtr<nsIPrincipal52>& aCache) {
+  if (aCache) {
+    nsCOMPtr<nsIPrincipal> cached = do_QueryInterface(aCache);
+    if (cached == aPrincipal) {
+      return aCache;
+    }
+  }
+  aCache = do_QueryInterface(aPrincipal);
+  return aCache;
+}
+
+nsIPrincipal52* LoadInfo::LoadingPrincipal52() {
+  return CachedPrincipal52(mLoadingPrincipal, mLoadingPrincipal52);
+}
 
 NS_IMETHODIMP
 LoadInfo::GetTriggeringPrincipal(nsIPrincipal** aTriggeringPrincipal) {
@@ -964,6 +986,17 @@ LoadInfo::SetTriggeringPrincipalForTesting(nsIPrincipal* aTriggeringPrincipal) {
 nsIPrincipal* LoadInfo::TriggeringPrincipal() { return mTriggeringPrincipal; }
 
 NS_IMETHODIMP
+LoadInfo::GetTriggeringPrincipal(nsIPrincipal52** aTriggeringPrincipal) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mTriggeringPrincipal);
+  principal.forget(aTriggeringPrincipal);
+  return NS_OK;
+}
+
+nsIPrincipal52* LoadInfo::TriggeringPrincipal52() {
+  return CachedPrincipal52(mTriggeringPrincipal, mTriggeringPrincipal52);
+}
+
+NS_IMETHODIMP
 LoadInfo::GetPrincipalToInherit(nsIPrincipal** aPrincipalToInherit) {
   *aPrincipalToInherit = do_AddRef(mPrincipalToInherit).take();
   return NS_OK;
@@ -978,6 +1011,23 @@ LoadInfo::SetPrincipalToInherit(nsIPrincipal* aPrincipalToInherit) {
 }
 
 nsIPrincipal* LoadInfo::PrincipalToInherit() { return mPrincipalToInherit; }
+
+NS_IMETHODIMP
+LoadInfo::GetPrincipalToInherit(nsIPrincipal52** aPrincipalToInherit) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(mPrincipalToInherit);
+  principal.forget(aPrincipalToInherit);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+LoadInfo::SetPrincipalToInherit(nsIPrincipal52* aPrincipalToInherit) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipalToInherit);
+  return SetPrincipalToInherit(principal);
+}
+
+nsIPrincipal52* LoadInfo::PrincipalToInherit52() {
+  return CachedPrincipal52(mPrincipalToInherit, mPrincipalToInherit52);
+}
 
 nsIPrincipal* LoadInfo::FindPrincipalToInherit(nsIChannel* aChannel) {
   if (mPrincipalToInherit) {
@@ -1720,13 +1770,14 @@ LoadInfo::AppendRedirectHistoryEntry(nsIChannel* aChannel,
 }
 
 NS_IMETHODIMP
-LoadInfo::AppendRedirectedPrincipal(nsIPrincipal* aPrincipal,
+LoadInfo::AppendRedirectedPrincipal(nsIPrincipal52* aPrincipal,
                                     bool aIsInternalRedirect) {
-  NS_ENSURE_ARG(aPrincipal);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  NS_ENSURE_ARG(principal);
   MOZ_ASSERT(NS_IsMainThread());
 
   nsCOMPtr<nsIRedirectHistoryEntry> entry =
-      new nsRedirectHistoryEntry(aPrincipal, nullptr, ""_ns);
+      new nsRedirectHistoryEntry(principal, nullptr, ""_ns);
 
   mRedirectChainIncludingInternalRedirects.AppendElement(entry);
   if (!aIsInternalRedirect) {

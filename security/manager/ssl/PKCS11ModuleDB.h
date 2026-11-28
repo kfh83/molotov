@@ -20,12 +20,13 @@ namespace psm {
 #define NS_PKCS11MODULEDB_CID \
   {0xff9fbcd7, 0x9517, 0x4334, {0xb9, 0x7a, 0xce, 0xed, 0x78, 0x90, 0x99, 0x74}}
 
-class PKCS11ModuleDB : public nsIPKCS11ModuleDB {
+class PKCS11ModuleDB : public nsIPKCS11ModuleDB, public nsIPKCS11ModuleDB153 {
  public:
   PKCS11ModuleDB();
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIPKCS11MODULEDB
+  NS_DECL_NSIPKCS11MODULEDB153
 
   static already_AddRefed<PKCS11ModuleDB> GetSingleton();
 
@@ -43,7 +44,7 @@ class PKCS11ModuleDB : public nsIPKCS11ModuleDB {
 
  private:
   using ListModulesPromise =
-      MozPromise<nsTArray<RefPtr<nsIPKCS11Module>>, nsresult, true>;
+      MozPromise<nsTArray<RefPtr<nsIPKCS11Module153>>, nsresult, true>;
   RefPtr<ListModulesPromise> ListMainProcessModules();
 
 #if defined(NIGHTLY_BUILD) && !defined(MOZ_NO_SMART_CARDS)

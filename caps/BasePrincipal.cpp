@@ -19,6 +19,7 @@
 #include "mozilla/ExtensionPolicyService.h"
 #include "mozilla/NullPrincipal.h"
 #include "mozilla/dom/BlobURLProtocolHandler.h"
+#include "mozilla/dom/CSPDictionariesBinding.h"
 #include "mozilla/dom/ChromeUtils.h"
 #include "mozilla/dom/ReferrerInfo.h"
 #include "mozilla/dom/ToJSValue.h"
@@ -1635,3 +1636,296 @@ uint32_t nsIPrincipal::GetHashValue() const {
   return mozilla::HashGeneric(bp->GetOriginNoSuffixHash(),
                               bp->GetOriginSuffixHash());
 }
+
+namespace mozilla {
+
+NS_IMPL_ADDREF(Principal52)
+NS_IMPL_RELEASE(Principal52)
+
+NS_INTERFACE_MAP_BEGIN(Principal52)
+  NS_INTERFACE_MAP_ENTRY(nsIPrincipal52)
+  NS_INTERFACE_MAP_ENTRY(nsISerializable)
+NS_INTERFACE_MAP_END_AGGREGATED(mPrincipal)
+
+/* static */
+bool Principal52::Query(BasePrincipal* aPrincipal, REFNSIID aIID,
+                        bool aSerializable, void** aResult) {
+  if (aIID.Equals(NS_GET_IID(nsIPrincipal52))) {
+    *aResult = static_cast<nsIPrincipal52*>(
+        do_AddRef(new Principal52(aPrincipal)).take());
+    return true;
+  }
+  if (aSerializable && aIID.Equals(NS_GET_IID(nsISerializable))) {
+    *aResult = static_cast<nsISerializable*>(
+        do_AddRef(new Principal52(aPrincipal)).take());
+    return true;
+  }
+  return false;
+}
+
+static already_AddRefed<nsIPrincipal> ToPrincipal(nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return principal.forget();
+}
+
+NS_IMETHODIMP
+Principal52::Read(nsIObjectInputStream* aStream) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+// The legacy format the principals' Deserializer::Read implementations read.
+NS_IMETHODIMP
+Principal52::Write(nsIObjectOutputStream* aStream) {
+  nsAutoCString suffix;
+  mPrincipal->OriginAttributesRef().CreateSuffix(suffix);
+  nsresult rv;
+  switch (mPrincipal->Kind()) {
+    case BasePrincipal::eSystemPrincipal:
+      return NS_OK;
+    case BasePrincipal::eNullPrincipal: {
+      nsCOMPtr<nsIURI> uri;
+      rv = mPrincipal->GetURI(getter_AddRefs(uri));
+      NS_ENSURE_SUCCESS(rv, rv);
+      nsAutoCString spec;
+      rv = uri->GetSpec(spec);
+      NS_ENSURE_SUCCESS(rv, rv);
+      rv = aStream->WriteStringZ(spec.get());
+      NS_ENSURE_SUCCESS(rv, rv);
+      return aStream->WriteStringZ(suffix.get());
+    }
+    case BasePrincipal::eContentPrincipal: {
+      nsCOMPtr<nsIURI> uri;
+      rv = mPrincipal->GetURI(getter_AddRefs(uri));
+      NS_ENSURE_SUCCESS(rv, rv);
+      nsCOMPtr<nsIURI> domain;
+      rv = mPrincipal->GetDomain(getter_AddRefs(domain));
+      NS_ENSURE_SUCCESS(rv, rv);
+      rv = NS_WriteOptionalCompoundObject(aStream, uri, NS_GET_IID(nsIURI),
+                                          true);
+      NS_ENSURE_SUCCESS(rv, rv);
+      rv = NS_WriteOptionalCompoundObject(aStream, domain, NS_GET_IID(nsIURI),
+                                          true);
+      NS_ENSURE_SUCCESS(rv, rv);
+      rv = aStream->WriteStringZ(suffix.get());
+      NS_ENSURE_SUCCESS(rv, rv);
+      return NS_WriteOptionalCompoundObject(
+          aStream, nullptr, NS_GET_IID(nsIContentSecurityPolicy), true);
+    }
+    case BasePrincipal::eExpandedPrincipal: {
+      const nsTArray<nsCOMPtr<nsIPrincipal>>& principals =
+          mPrincipal->As<ExpandedPrincipal>()->AllowList();
+      rv = aStream->Write32(1);
+      NS_ENSURE_SUCCESS(rv, rv);
+      rv = aStream->Write32(principals.Length());
+      NS_ENSURE_SUCCESS(rv, rv);
+      for (const auto& principal : principals) {
+        rv = aStream->WriteCompoundObject(principal,
+                                          NS_GET_IID(nsIPrincipal52), true);
+        NS_ENSURE_SUCCESS(rv, rv);
+      }
+      return NS_OK;
+    }
+  }
+  return NS_ERROR_UNEXPECTED;
+}
+
+NS_IMETHODIMP
+Principal52::Equals(nsIPrincipal52* aOther, bool* aResult) {
+  nsCOMPtr<nsIPrincipal> other = ToPrincipal(aOther);
+  NS_ENSURE_ARG(other);
+  return mPrincipal->Equals(other, aResult);
+}
+
+NS_IMETHODIMP
+Principal52::EqualsConsideringDomain(nsIPrincipal52* aOther, bool* aResult) {
+  nsCOMPtr<nsIPrincipal> other = ToPrincipal(aOther);
+  NS_ENSURE_ARG(other);
+  return mPrincipal->EqualsConsideringDomain(other, aResult);
+}
+
+NS_IMETHODIMP
+Principal52::GetHashValue(uint32_t* aHashValue) {
+  *aHashValue = mPrincipal->GetHashValue();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Principal52::GetURI(nsIURI** aURI) { return mPrincipal->GetURI(aURI); }
+
+NS_IMETHODIMP
+Principal52::GetDomain(nsIURI** aDomain) {
+  return mPrincipal->GetDomain(aDomain);
+}
+
+NS_IMETHODIMP
+Principal52::SetDomain(nsIURI* aDomain) {
+  return mPrincipal->SetDomain(aDomain);
+}
+
+NS_IMETHODIMP
+Principal52::Subsumes(nsIPrincipal52* aOther, bool* aResult) {
+  nsCOMPtr<nsIPrincipal> other = ToPrincipal(aOther);
+  NS_ENSURE_ARG(other);
+  return mPrincipal->Subsumes(other, aResult);
+}
+
+NS_IMETHODIMP
+Principal52::SubsumesConsideringDomain(nsIPrincipal52* aOther,
+                                       bool* aResult) {
+  nsCOMPtr<nsIPrincipal> other = ToPrincipal(aOther);
+  NS_ENSURE_ARG(other);
+  return mPrincipal->SubsumesConsideringDomain(other, aResult);
+}
+
+NS_IMETHODIMP
+Principal52::CheckMayLoad(nsIURI* aURI, bool aReport,
+                          bool aAllowIfInheritsPrincipal) {
+  if (aReport) {
+    return mPrincipal->CheckMayLoadWithReporting(
+        aURI, aAllowIfInheritsPrincipal, 0);
+  }
+  return mPrincipal->CheckMayLoad(aURI, aAllowIfInheritsPrincipal);
+}
+
+// 153 keeps a CSP only on expanded principals; documents and policy
+// containers hold the others.
+NS_IMETHODIMP
+Principal52::GetCsp(nsIContentSecurityPolicy** aCsp) {
+  *aCsp = nullptr;
+  if (mPrincipal->Is<ExpandedPrincipal>()) {
+    return mPrincipal->As<ExpandedPrincipal>()->GetCsp(aCsp);
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Principal52::SetCsp(nsIContentSecurityPolicy* aCsp) {
+  if (mPrincipal->Is<ExpandedPrincipal>()) {
+    mPrincipal->As<ExpandedPrincipal>()->SetCsp(aCsp);
+    return NS_OK;
+  }
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+Principal52::EnsureCSP(nsIDOMDocument* aDocument,
+                       nsIContentSecurityPolicy** aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+Principal52::GetPreloadCsp(nsIContentSecurityPolicy** aPreloadCsp) {
+  *aPreloadCsp = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Principal52::EnsurePreloadCSP(nsIDOMDocument* aDocument,
+                              nsIContentSecurityPolicy** aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+Principal52::GetCspJSON(nsAString& aCspJSON) {
+  aCspJSON.Truncate();
+  nsCOMPtr<nsIContentSecurityPolicy> csp;
+  GetCsp(getter_AddRefs(csp));
+  if (!csp) {
+    dom::CSPPolicies jsonPolicies;
+    jsonPolicies.ToJSON(aCspJSON);
+    return NS_OK;
+  }
+  return csp->ToJSON(aCspJSON);
+}
+
+NS_IMETHODIMP
+Principal52::GetOriginAttributes(JSContext* aCx,
+                                 JS::MutableHandle<JS::Value> aVal) {
+  return mPrincipal->GetOriginAttributes(aCx, aVal);
+}
+
+NS_IMETHODIMP
+Principal52::GetOrigin(nsACString& aOrigin) {
+  return mPrincipal->GetOrigin(aOrigin);
+}
+
+NS_IMETHODIMP
+Principal52::GetOriginNoSuffix(nsACString& aOrigin) {
+  return mPrincipal->GetOriginNoSuffix(aOrigin);
+}
+
+NS_IMETHODIMP
+Principal52::GetOriginSuffix(nsACString& aOriginSuffix) {
+  return mPrincipal->GetOriginSuffix(aOriginSuffix);
+}
+
+NS_IMETHODIMP
+Principal52::GetBaseDomain(nsACString& aBaseDomain) {
+  return mPrincipal->GetBaseDomain(aBaseDomain);
+}
+
+// 153 has no app ids or isolated mozbrowser frames: every principal is
+// outside an app.
+NS_IMETHODIMP
+Principal52::GetAppStatus(uint16_t* aAppStatus) {
+  *aAppStatus = nsIPrincipal52::APP_STATUS_NOT_INSTALLED;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Principal52::GetAppId(uint32_t* aAppId) {
+  *aAppId = nsIScriptSecurityManager52::NO_APP_ID;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Principal52::GetAddonId(nsAString& aAddonId) {
+  return mPrincipal->GetAddonId(aAddonId);
+}
+
+NS_IMETHODIMP
+Principal52::GetUserContextId(uint32_t* aUserContextId) {
+  return mPrincipal->GetUserContextId(aUserContextId);
+}
+
+NS_IMETHODIMP
+Principal52::GetPrivateBrowsingId(uint32_t* aPrivateBrowsingId) {
+  return mPrincipal->GetPrivateBrowsingId(aPrivateBrowsingId);
+}
+
+NS_IMETHODIMP
+Principal52::GetIsInIsolatedMozBrowserElement(bool* aResult) {
+  *aResult = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Principal52::GetUnknownAppId(bool* aResult) {
+  *aResult = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+Principal52::GetIsNullPrincipal(bool* aResult) {
+  return mPrincipal->GetIsNullPrincipal(aResult);
+}
+
+NS_IMETHODIMP
+Principal52::GetIsCodebasePrincipal(bool* aResult) {
+  return mPrincipal->GetIsContentPrincipal(aResult);
+}
+
+NS_IMETHODIMP
+Principal52::GetIsExpandedPrincipal(bool* aResult) {
+  return mPrincipal->GetIsExpandedPrincipal(aResult);
+}
+
+NS_IMETHODIMP
+Principal52::GetIsSystemPrincipal(bool* aResult) {
+  return mPrincipal->GetIsSystemPrincipal(aResult);
+}
+
+// 153 removed the CSS unprefixing service.
+bool Principal52::IsOnCSSUnprefixingWhitelist() { return false; }
+
+}  // namespace mozilla

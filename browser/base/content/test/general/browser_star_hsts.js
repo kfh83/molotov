@@ -13,7 +13,7 @@ add_task(async function test_star_redirect() {
   registerCleanupFunction(async () => {
     // Ensure to remove example.com from the HSTS list.
     let sss = Cc["@mozilla.org/ssservice;1"].getService(
-      Ci.nsISiteSecurityService
+      Ci.nsISiteSecurityService153
     );
     sss.resetState(
       // eslint-disable-next-line sdl/no-insecure-url

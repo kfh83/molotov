@@ -65,10 +65,10 @@ function testUTF8InField(field, replacementPrefix, certificateBytesToAlter) {
     "should have enough ASCII replacements to make a unique issuer DN"
   );
   gUniqueIssuerCounter++;
-  let cert = gCertDB.constructX509(stringToArray(bytes));
+  let cert = gCertDB.constructX509153(stringToArray(bytes));
   notEqual(cert[field], null, `accessing nsIX509Cert.${field} shouldn't fail`);
   notEqual(
-    cert.getEmailAddresses(),
+    cert.getEmailAddresses153(),
     null,
     "calling nsIX509Cert.getEmailAddresses() shouldn't assert"
   );

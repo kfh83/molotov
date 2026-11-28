@@ -14,10 +14,12 @@
 #define NS_SECRETDECODERRING_CID \
   {0x0c4f1ddc, 0x1dd2, 0x11b2, {0x9d, 0x95, 0xf2, 0xfd, 0xf1, 0x13, 0x04, 0x4b}}
 
-class SecretDecoderRing : public nsISecretDecoderRing {
+class SecretDecoderRing : public nsISecretDecoderRing,
+                          public nsISecretDecoderRing153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISECRETDECODERRING
+  NS_DECL_NSISECRETDECODERRING153
+  NS_IMETHOD ChangePassword() override;
 
   SecretDecoderRing() = default;
 

@@ -5,18 +5,23 @@
 #include "PKCS11ModuleDB.h"
 
 #include "CertVerifier.h"
+#include "FIPSUtils.h"
 #include "PKCS11Module.h"
+#include "PKCS11Slot.h"
 #include "ScopedNSSTypes.h"
 #include "mozilla/ClearOnShutdown.h"
 #include "mozilla/ErrorResult.h"
 #include "mozilla/StaticPrefs_security.h"
 #include "mozilla/dom/Promise.h"
 #include "mozilla/glean/SecurityManagerSslMetrics.h"
+#include "nsArrayEnumerator.h"
+#include "nsCOMArray.h"
 #include "nsComponentManagerUtils.h"
 #include "nsNSSCertHelper.h"
 #include "nsNSSComponent.h"
 #include "nsNativeCharsetUtils.h"
 #include "nsServiceManagerUtils.h"
+#include "nsPromiseFlatString.h"
 #include "nsThreadUtils.h"
 #include "nss.h"
 #include "pk11pub.h"
@@ -33,7 +38,7 @@ using mozilla::dom::Promise;
 namespace mozilla {
 namespace psm {
 
-NS_IMPL_ISUPPORTS(PKCS11ModuleDB, nsIPKCS11ModuleDB)
+NS_IMPL_ISUPPORTS(PKCS11ModuleDB, nsIPKCS11ModuleDB, nsIPKCS11ModuleDB153)
 
 PKCS11ModuleDB::PKCS11ModuleDB() {
   MOZ_ASSERT(NS_IsMainThread());
@@ -484,7 +489,7 @@ PKCS11ModuleDB::ListMainProcessModules() {
       ->Then(
           mainThread, __func__,
           [](nsTArray<UniqueSECMODModule> rawModules) {
-            nsTArray<RefPtr<nsIPKCS11Module>> modules;
+            nsTArray<RefPtr<nsIPKCS11Module153>> modules;
             for (const auto& rawModule : rawModules) {
               modules.AppendElement(new PKCS11Module(rawModule.get()));
             }
@@ -507,7 +512,7 @@ PKCS11ModuleDB::ListRemoteProcessModulesGivenParent(
         if (NS_FAILED(std::get<0>(rv))) {
           return ListModulesPromise::CreateAndReject(std::get<0>(rv), __func__);
         }
-        nsTArray<RefPtr<nsIPKCS11Module>> modules;
+        nsTArray<RefPtr<nsIPKCS11Module153>> modules;
         for (const auto& moduleInfo : std::get<1>(rv)) {
           modules.AppendElement(new RemotePKCS11Module(moduleInfo));
         }
@@ -566,8 +571,9 @@ PKCS11ModuleDB::ListModules(JSContext* aCx, Promise** aPromise) {
       ->Then(
           GetCurrentSerialEventTarget(), __func__,
           [promiseHolder](
-              const nsTArray<nsTArray<RefPtr<nsIPKCS11Module>>>& moduleLists) {
-            nsTArray<RefPtr<nsIPKCS11Module>> modules;
+              const nsTArray<nsTArray<RefPtr<nsIPKCS11Module153>>>&
+                  moduleLists) {
+            nsTArray<RefPtr<nsIPKCS11Module153>> modules;
             for (const auto& moduleList : moduleLists) {
               modules.AppendElements(moduleList);
             }
@@ -579,6 +585,116 @@ PKCS11ModuleDB::ListModules(JSContext* aCx, Promise** aPromise) {
 
   promise.forget(aPromise);
   return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::GetInternal(nsIPKCS11Module** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  UniqueSECMODModule nssMod(SECMOD_CreateModule(nullptr, SECMOD_INT_NAME,
+                                                nullptr, SECMOD_INT_FLAGS));
+  if (!nssMod) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<nsIPKCS11Module> module = new PKCS11Module(nssMod.get());
+  module.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::GetInternalFIPS(nsIPKCS11Module** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  UniqueSECMODModule nssMod(SECMOD_CreateModule(nullptr, SECMOD_FIPS_NAME,
+                                                nullptr, SECMOD_FIPS_FLAGS));
+  if (!nssMod) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<nsIPKCS11Module> module = new PKCS11Module(nssMod.get());
+  module.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::FindModuleByName(const nsACString& name,
+                                 /*out*/ nsIPKCS11Module** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  UniqueSECMODModule mod(SECMOD_FindModule(PromiseFlatCString(name).get()));
+  if (!mod) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<nsIPKCS11Module> module = new PKCS11Module(mod.get());
+  module.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::FindSlotByName(const nsACString& name,
+                               /*out*/ nsIPKCS11Slot** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  UniquePK11SlotInfo slotInfo(
+      PK11_FindSlotByName(PromiseFlatCString(name).get()));
+  if (!slotInfo) {
+    return NS_ERROR_FAILURE;
+  }
+
+  nsCOMPtr<nsIPKCS11Slot> slot = new PKCS11Slot(slotInfo.get());
+  slot.forget(_retval);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::ListModules(nsISimpleEnumerator** _retval) {
+  NS_ENSURE_ARG_POINTER(_retval);
+  if (!EnsureNSSInitializedChromeOrContent()) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  nsTArray<UniqueSECMODModule> rawModules;
+  nsresult rv = CollectModules(rawModules);
+  if (NS_FAILED(rv)) {
+    return rv;
+  }
+  nsCOMArray<nsIPKCS11Module> modules;
+  for (const auto& rawModule : rawModules) {
+    modules.AppendObject(new PKCS11Module(rawModule.get()));
+  }
+  return NS_NewArrayEnumerator(_retval, modules, NS_GET_IID(nsIPKCS11Module));
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::GetCanToggleFIPS(bool* aCanToggleFIPS) {
+  RefPtr<FIPSUtils> fipsUtils = new FIPSUtils();
+  return fipsUtils->GetCanToggleFIPS(aCanToggleFIPS);
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::ToggleFIPSMode() {
+  RefPtr<FIPSUtils> fipsUtils = new FIPSUtils();
+  return fipsUtils->ToggleFIPSMode();
+}
+
+NS_IMETHODIMP
+PKCS11ModuleDB::GetIsFIPSEnabled(bool* aIsFIPSEnabled) {
+  RefPtr<FIPSUtils> fipsUtils = new FIPSUtils();
+  return fipsUtils->GetIsFIPSEnabled(aIsFIPSEnabled);
 }
 
 const nsLiteralCString kBuiltInModuleNames[] = {

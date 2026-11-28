@@ -696,21 +696,19 @@ export var AddonTestUtils = {
 
       openSignedAppFileAsync(root, file, callback) {
         // First try calling the real cert DB
-        this._genuine.openSignedAppFileAsync(
-          root,
-          file,
-          (result, zipReader, signatureInfos) => {
-            verifyCert(file.clone(), result, signatureInfos, callback).then(
-              ([callback, result, signatureInfos]) => {
-                callback.openSignedAppFileFinished(
-                  result,
-                  zipReader,
-                  signatureInfos
-                );
-              }
-            );
-          }
-        );
+        this._genuine.openSignedAppFileAsync153(root,
+        file,
+        (result, zipReader, signatureInfos) => {
+          verifyCert(file.clone(), result, signatureInfos, callback).then(
+            ([callback, result, signatureInfos]) => {
+              callback.openSignedAppFileFinished(
+                result,
+                zipReader,
+                signatureInfos
+              );
+            }
+          );
+        });
       },
 
       QueryInterface: ChromeUtils.generateQI(["nsIX509CertDB"]),

@@ -21,8 +21,8 @@ const socketTransportService = Cc[
 const prefs = Services.prefs;
 
 function areCertsEqual(certA, certB) {
-  let derA = certA.getRawDER();
-  let derB = certB.getRawDER();
+  let derA = certA.getRawDER153();
+  let derB = certB.getRawDER153();
   if (derA.length != derB.length) {
     return false;
   }
@@ -113,13 +113,11 @@ function startServer(
 }
 
 function storeCertOverride(port, cert) {
-  certOverrideService.rememberValidityOverride(
-    "127.0.0.1",
-    port,
-    {},
-    cert,
-    true
-  );
+  certOverrideService.rememberValidityOverride153("127.0.0.1",
+  port,
+  {},
+  cert,
+  true);
 }
 
 function startClient(port, sendClientCert, expectingAlert, tlsVersion) {

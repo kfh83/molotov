@@ -31,7 +31,7 @@ static bool IsPSMError(PRErrorCode error) {
           error < mozilla::pkix::ERROR_LIMIT);
 }
 
-NS_IMPL_ISUPPORTS(NSSErrorsService, nsINSSErrorsService)
+NS_IMPL_ISUPPORTS(NSSErrorsService, nsINSSErrorsService, nsINSSErrorsService153)
 
 NSSErrorsService::~NSSErrorsService() = default;
 
@@ -126,7 +126,7 @@ NSSErrorsService::GetErrorClass(nsresult aXPCOMErrorCode,
 
   // All overridable errors are certificate errors.
   if (mozilla::psm::ErrorIsOverridable(aNSPRCode)) {
-    *aErrorClass = ERROR_CLASS_BAD_CERT;
+    *aErrorClass = nsINSSErrorsService::ERROR_CLASS_BAD_CERT;
     return NS_OK;
   }
   // Some non-overridable errors are certificate errors.
@@ -150,14 +150,14 @@ NSSErrorsService::GetErrorClass(nsresult aXPCOMErrorCode,
     case mozilla::pkix::MOZILLA_PKIX_ERROR_ISSUER_NO_LONGER_TRUSTED:
     case mozilla::pkix::MOZILLA_PKIX_ERROR_KEY_PINNING_FAILURE:
     case mozilla::pkix::MOZILLA_PKIX_ERROR_SIGNATURE_ALGORITHM_MISMATCH:
-      *aErrorClass = ERROR_CLASS_BAD_CERT;
+      *aErrorClass = nsINSSErrorsService::ERROR_CLASS_BAD_CERT;
       return NS_OK;
     default:
       break;
   }
 
   // Otherwise, this must be a TLS error.
-  *aErrorClass = ERROR_CLASS_SSL_PROTOCOL;
+  *aErrorClass = nsINSSErrorsService::ERROR_CLASS_SSL_PROTOCOL;
   return NS_OK;
 }
 

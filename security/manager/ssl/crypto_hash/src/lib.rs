@@ -20,7 +20,7 @@ use nserror::{
     NS_ERROR_NOT_INITIALIZED, NS_OK,
 };
 use nsstring::{nsACString, nsCString};
-use xpcom::interfaces::{nsICryptoHash, nsIInputStream};
+use xpcom::interfaces::{nsICryptoHash153, nsIInputStream};
 use xpcom::xpcom_method;
 
 use std::borrow::Borrow;
@@ -39,11 +39,11 @@ impl TryFrom<u32> for Algorithm {
 
     fn try_from(value: u32) -> Result<Self, Self::Error> {
         match value {
-            nsICryptoHash::MD5 => Ok(Algorithm::Md5),
-            nsICryptoHash::SHA1 => Ok(Algorithm::Sha1),
-            nsICryptoHash::SHA256 => Ok(Algorithm::Sha256),
-            nsICryptoHash::SHA384 => Ok(Algorithm::Sha384),
-            nsICryptoHash::SHA512 => Ok(Algorithm::Sha512),
+            nsICryptoHash153::MD5 => Ok(Algorithm::Md5),
+            nsICryptoHash153::SHA1 => Ok(Algorithm::Sha1),
+            nsICryptoHash153::SHA256 => Ok(Algorithm::Sha256),
+            nsICryptoHash153::SHA384 => Ok(Algorithm::Sha384),
+            nsICryptoHash153::SHA512 => Ok(Algorithm::Sha512),
             _ => Err(NS_ERROR_INVALID_ARG),
         }
     }
@@ -64,7 +64,7 @@ impl TryFrom<&nsACString> for Algorithm {
     }
 }
 
-#[xpcom(implement(nsICryptoHash), atomic)]
+#[xpcom(implement(nsICryptoHash153), atomic)]
 struct CryptoHash {
     digest: Mutex<Option<Box<dyn DynDigest>>>,
 }

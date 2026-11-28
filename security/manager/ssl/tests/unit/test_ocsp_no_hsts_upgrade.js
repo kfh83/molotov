@@ -43,12 +43,12 @@ function run_test() {
   });
 
   let SSService = Cc["@mozilla.org/ssservice;1"].getService(
-    Ci.nsISiteSecurityService
+    Ci.nsISiteSecurityService153
   );
   let uri = Services.io.newURI("http://localhost");
-  SSService.processHeader(uri, "max-age=10000");
+  SSService.processHeader153(uri, "max-age=10000");
   ok(
-    SSService.isSecureURI(uri),
+    SSService.isSecureURI153(uri),
     "Domain for the OCSP AIA URI should be considered a HSTS host, otherwise" +
       " we wouldn't be testing what we think we're testing"
   );

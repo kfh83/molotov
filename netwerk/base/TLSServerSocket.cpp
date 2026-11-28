@@ -155,6 +155,25 @@ TLSServerSocket::SetServerCert(nsIX509Cert* aCert) {
 }
 
 NS_IMETHODIMP
+TLSServerSocket::GetServerCert(nsIX509Cert52** aCert) {
+  if (NS_WARN_IF(!aCert)) {
+    return NS_ERROR_INVALID_POINTER;
+  }
+  nsCOMPtr<nsIX509Cert52> cert = do_QueryInterface(mServerCert);
+  cert.forget(aCert);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TLSServerSocket::SetServerCert(nsIX509Cert52* aCert) {
+  nsCOMPtr<nsIX509Cert> cert = do_QueryInterface(aCert);
+  if (aCert && !cert) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return SetServerCert(cert);
+}
+
+NS_IMETHODIMP
 TLSServerSocket::SetSessionTickets(bool aEnabled) {
   // If AsyncListen was already called (and set mListener), it's too late to set
   // this.

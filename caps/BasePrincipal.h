@@ -471,6 +471,31 @@ inline bool BasePrincipal::IsSystemPrincipal() const {
   return Kind() == eSystemPrincipal;
 }
 
+// Answers the restored 52 nsIPrincipal (and its parent nsISerializable) for a
+// principal.
+class Principal52 final : public nsIPrincipal52 {
+ public:
+  NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSISERIALIZABLE
+  NS_DECL_NSIPRINCIPAL52
+
+  // QueryInterface hook for principals: answers the 52 nsIPrincipal, and
+  // nsISerializable when aSerializable is true.
+  static bool Query(BasePrincipal* aPrincipal, REFNSIID aIID,
+                    bool aSerializable, void** aResult);
+
+ private:
+  explicit Principal52(BasePrincipal* aPrincipal) : mPrincipal(aPrincipal) {}
+  ~Principal52() = default;
+
+  const RefPtr<BasePrincipal> mPrincipal;
+};
+
+#define NS_INTERFACE_MAP_ENTRY_PRINCIPAL52(aSerializable)                     \
+  if (mozilla::Principal52::Query(this, aIID, aSerializable, aInstancePtr)) { \
+    return NS_OK;                                                            \
+  } else
+
 }  // namespace mozilla
 
 inline bool nsIPrincipal::IsSystemPrincipal() const {

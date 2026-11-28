@@ -27,7 +27,7 @@ function add_tests_in_mode(mode) {
   // by roots that are not built-in.
   add_ct_test(
     "ct-unknown-log.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_NOT_APPLICABLE,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_NOT_APPLICABLE,
     true
   );
 
@@ -47,26 +47,26 @@ function add_tests_in_mode(mode) {
   // validity period greater than 180 days.
   add_ct_test(
     "ct-valid.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
     true
   );
   // This certificate has an embedded SCT from a tiled log.
   add_ct_test(
     "ct-tiled-valid.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_COMPLIANT,
     true
   );
   // This certificate has only 2 embedded SCTs, and so is not policy-compliant.
   add_ct_test(
     "ct-insufficient-scts.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
 
   // Test that SCTs with timestamps from the future are not valid.
   add_ct_test(
     "ct-future-timestamp.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
 
@@ -83,13 +83,13 @@ function add_tests_in_mode(mode) {
   // requirements.
   add_ct_test(
     "ct-unknown-log.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
 
   add_ct_test(
     "no-ct.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
   add_test(function set_disable_ct_for_hosts_pref() {
@@ -107,27 +107,27 @@ function add_tests_in_mode(mode) {
   });
   add_ct_test(
     "ct-unknown-log.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     true
   );
   add_ct_test(
     "sub.ct-unknown-log.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
   add_ct_test(
     "no-ct.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     true
   );
   add_ct_test(
     "sub.no-ct.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     true
   );
   add_ct_test(
     "ct-insufficient-scts.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
   add_test(function reset_disable_ct_for_hosts_pref() {
@@ -150,7 +150,7 @@ function add_tests_in_mode(mode) {
   });
   add_ct_test(
     "ct-insufficient-scts.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
   add_test(function set_disable_ct_for_spki_hashes_pref() {
@@ -165,7 +165,7 @@ function add_tests_in_mode(mode) {
   });
   add_ct_test(
     "ct-insufficient-scts.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     true
   );
   add_test(function set_disable_ct_for_spki_hashes_pref_alternate() {
@@ -179,7 +179,7 @@ function add_tests_in_mode(mode) {
   });
   add_ct_test(
     "no-ct.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     true
   );
   add_test(function reset_disable_ct_for_spki_hashes_pref() {
@@ -204,7 +204,7 @@ function add_tests_in_mode(mode) {
   });
   add_ct_test(
     "ct-valid.example.com",
-    Ci.nsITransportSecurityInfo.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
+    Ci.nsITransportSecurityInfo153.CERTIFICATE_TRANSPARENCY_POLICY_NOT_ENOUGH_SCTS,
     mode == CT_MODE_COLLECT_TELEMETRY
   );
 

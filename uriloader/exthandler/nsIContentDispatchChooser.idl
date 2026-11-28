@@ -6,7 +6,7 @@
 
 interface nsIHandlerInfo;
 interface nsIHelperAppLauncher;
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIURI;
 interface nsIInterfaceRequestor;
 webidl BrowsingContext;
@@ -69,7 +69,7 @@ interface nsIContentDispatchChooser153 : nsISupports {
   */
   void handleURI(in nsIHandlerInfo aHandler,
            in nsIURI aURI,
-           in nsIPrincipal aTriggeringPrincipal,
+           in nsIPrincipal153 aTriggeringPrincipal,
            in BrowsingContext aBrowsingContext,
            [optional] in boolean aWasTriggeredExternally);
 };

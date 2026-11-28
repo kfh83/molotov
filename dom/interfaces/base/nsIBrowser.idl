@@ -47,8 +47,8 @@ interface nsIBrowser : nsISupports
 
 interface nsIContentSecurityPolicy;
 interface nsIPolicyContainer;
-interface nsIPrincipal;
-interface nsITransportSecurityInfo;
+interface nsIPrincipal153;
+interface nsITransportSecurityInfo153;
 interface nsIURI;
 interface nsIWebProgress;
 interface nsIReferrerInfo;
@@ -68,7 +68,7 @@ interface nsIBrowser153 : nsISupports
    */
   [binaryname(DropLinks)]
   void dropLinks153(in Array<AString> links,
-                    in nsIPrincipal triggeringPrincipal);
+                    in nsIPrincipal153 triggeringPrincipal);
 
   /**
    * Swapping of frameloaders are usually initiated from a frameloader owner
@@ -102,8 +102,8 @@ interface nsIBrowser153 : nsISupports
    */
   readonly attribute jsval permanentKey;
 
-  readonly attribute nsIPrincipal contentPrincipal;
-  readonly attribute nsIPrincipal contentPartitionedPrincipal;
+  readonly attribute nsIPrincipal153 contentPrincipal;
+  readonly attribute nsIPrincipal153 contentPartitionedPrincipal;
   readonly attribute nsIPolicyContainer policyContainer;
   readonly attribute nsIReferrerInfo referrerInfo;
 
@@ -169,8 +169,8 @@ interface nsIBrowser153 : nsISupports
                                in boolean aMayEnableCharacterEncodingMenu,
                                in nsIURI aDocumentURI,
                                in AString aTitle,
-                               in nsIPrincipal aContentPrincipal,
-                               in nsIPrincipal aContentPartitionedPrincipal,
+                               in nsIPrincipal153 aContentPrincipal,
+                               in nsIPrincipal153 aContentPartitionedPrincipal,
                                in nsIPolicyContainer aPolicyContainer,
                                in nsIReferrerInfo aReferrerInfo,
                                in boolean aIsSynthetic,

@@ -76,9 +76,8 @@ class ServiceWorkerRegistrationInfo final
 
  public:
   NS_DECL_ISUPPORTS
-  // Every nsIServiceWorkerRegistrationInfo (52) member shares the 153
-  // signature.
   NS_DECL_NSISERVICEWORKERREGISTRATIONINFO153
+  NS_IMETHOD GetPrincipal(nsIPrincipal52** aPrincipal) override;
 
   using TryToActivateCallback = std::function<void()>;
 

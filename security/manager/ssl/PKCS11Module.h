@@ -14,10 +14,13 @@
 #  include "mozilla/psm/PPKCS11Module.h"
 #endif  // NIGHTLY_BUILD && !MOZ_NO_SMART_CARDS
 
-class PKCS11Module : public nsIPKCS11Module {
+class PKCS11Module : public nsIPKCS11Module, public nsIPKCS11Module153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPKCS11MODULE
+  NS_DECL_NSIPKCS11MODULE153
+  NS_IMETHOD FindSlotByName(const nsACString& name,
+                            nsIPKCS11Slot** _retval) override;
+  NS_IMETHOD ListSlots(nsISimpleEnumerator** _retval) override;
 
   explicit PKCS11Module(SECMODModule* module);
 
@@ -33,10 +36,13 @@ class PKCS11Module : public nsIPKCS11Module {
 };
 
 #if defined(NIGHTLY_BUILD) && !defined(MOZ_NO_SMART_CARDS)
-class RemotePKCS11Module : public nsIPKCS11Module {
+class RemotePKCS11Module : public nsIPKCS11Module, public nsIPKCS11Module153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPKCS11MODULE
+  NS_DECL_NSIPKCS11MODULE153
+  NS_IMETHOD FindSlotByName(const nsACString& name,
+                            nsIPKCS11Slot** _retval) override;
+  NS_IMETHOD ListSlots(nsISimpleEnumerator** _retval) override;
 
   explicit RemotePKCS11Module(const mozilla::psm::ModuleInfo& moduleInfo);
 

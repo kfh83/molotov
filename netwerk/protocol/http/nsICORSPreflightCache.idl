@@ -20,7 +20,7 @@ interface nsICORSPreflightCache: nsISupports
   /**
    * Retrieves all cache entries that match the specified parameters.
    */
-  Array<nsICORSPreflightCacheEntry> getEntries(in nsIPrincipal principal);
+  Array<nsICORSPreflightCacheEntry> getEntries(in nsIPrincipal153 principal);
 
   /**
    * Clears a specified cache entry from the preflight cache.

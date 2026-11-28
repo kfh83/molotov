@@ -5,7 +5,7 @@
 #include "nsISupports.idl"
 #include "nsIContentPolicy.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 interface nsIRedirectHistoryEntry;
 
 %{C++
@@ -26,10 +26,10 @@ interface nsIInterceptionInfo : nsISupports
    * InterceptedHttpChannel's triggering principal
    */
   [noscript, notxpcom, nostdcall, binaryname(TriggeringPrincipal)]
-  nsIPrincipal binaryTriggeringPrincipal();
+  nsIPrincipal153 binaryTriggeringPrincipal();
 
   [noscript, notxpcom, nostdcall, binaryname(SetTriggeringPrincipal)]
-  void binarySetTriggeringPrincipal(in nsIPrincipal aPrincipal);
+  void binarySetTriggeringPrincipal(in nsIPrincipal153 aPrincipal);
 
   /**
    * InterceptedHttpChannel's content policy type

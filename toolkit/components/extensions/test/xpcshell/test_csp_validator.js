@@ -1,18 +1,18 @@
 "use strict";
 
 const cps = Cc["@mozilla.org/addons/content-policy;1"].getService(
-  Ci.nsIAddonContentPolicy
+  Ci.nsIAddonContentPolicy153
 );
 
 add_task(async function test_csp_validator_flags() {
   let checkPolicy = (policy, flags, expectedResult) => {
     info(`Checking policy: ${policy}`);
 
-    let result = cps.validateAddonCSP(policy, flags);
+    let result = cps.validateAddonCSP153(policy, flags);
     equal(result, expectedResult);
   };
 
-  let flags = Ci.nsIAddonContentPolicy;
+  let flags = Ci.nsIAddonContentPolicy153;
 
   checkPolicy(
     "default-src 'self'; script-src 'self' http://localhost",
@@ -77,9 +77,9 @@ add_task(async function test_csp_validator() {
   let checkPolicy = (policy, expectedResult) => {
     info(`Checking policy: ${policy}`);
 
-    let result = cps.validateAddonCSP(
+    let result = cps.validateAddonCSP153(
       policy,
-      Ci.nsIAddonContentPolicy.CSP_ALLOW_ANY
+      Ci.nsIAddonContentPolicy153.CSP_ALLOW_ANY
     );
     equal(result, expectedResult);
   };
@@ -200,10 +200,10 @@ add_task(async function test_csp_validator_extension_pages() {
   let checkPolicy = (policy, expectedResult) => {
     info(`Checking policy: ${policy}`);
 
-    // While Schemas.sys.mjs uses Ci.nsIAddonContentPolicy.CSP_ALLOW_WASM, we
+    // While Schemas.sys.mjs uses Ci.nsIAddonContentPolicy153.CSP_ALLOW_WASM, we
     // don't pass that here because we are only verifying that remote scripts are
     // blocked here.
-    let result = cps.validateAddonCSP(policy, 0);
+    let result = cps.validateAddonCSP153(policy, 0);
     equal(result, expectedResult);
   };
 
@@ -287,9 +287,9 @@ add_task(async function test_csp_validator_extension_pages() {
     );
 
     equal(
-      cps.validateAddonCSP(
+      cps.validateAddonCSP153(
         `script-src 'self' ${src}`,
-        Ci.nsIAddonContentPolicy.CSP_ALLOW_LOCALHOST
+        Ci.nsIAddonContentPolicy153.CSP_ALLOW_LOCALHOST
       ),
       null,
       `Localhost source should be allowed by CSP_ALLOW_LOCALHOST: ${src}`

@@ -2109,12 +2109,13 @@ nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
 }
 
 NS_IMETHODIMP
-nsUrlClassifierDBService::Classify(nsIPrincipal* aPrincipal,
+nsUrlClassifierDBService::Classify(nsIPrincipal52* aPrincipal,
                                    bool aTrackingProtectionEnabled,
                                    nsIURIClassifierCallback* c, bool* aResult) {
   NS_ENSURE_ARG(c);
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
   RefPtr<nsURIClassifierCallback52> callback = new nsURIClassifierCallback52(c);
-  return ClassifyInternal(aPrincipal, aTrackingProtectionEnabled, callback,
+  return ClassifyInternal(principal, aTrackingProtectionEnabled, callback,
                           aResult);
 }
 

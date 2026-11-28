@@ -1001,7 +1001,7 @@ void nsMixedContentBlocker::AccumulateMixedContentHSTS(
 
   bool hsts;
   nsresult rv;
-  nsCOMPtr<nsISiteSecurityService> sss =
+  nsCOMPtr<nsISiteSecurityService153> sss =
       do_GetService(NS_SSSERVICE_CONTRACTID, &rv);
   if (NS_FAILED(rv)) {
     return;

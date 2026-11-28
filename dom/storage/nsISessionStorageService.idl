@@ -4,7 +4,7 @@
 
 #include "nsISupports.idl"
 
-interface nsIPrincipal;
+interface nsIPrincipal153;
 
 [scriptable, builtinclass, uuid(3b95dd6c-0293-4e06-baeb-2affaefc9e74)]
 interface nsISessionStorageService : nsISupports
@@ -15,5 +15,5 @@ interface nsISessionStorageService : nsISupports
    * @param aPrincipal
    *        A principal for the origin whose storages are to be cleared.
    */
-  void clearStoragesForOrigin(in nsIPrincipal aPrincipal);
+  void clearStoragesForOrigin(in nsIPrincipal153 aPrincipal);
 };

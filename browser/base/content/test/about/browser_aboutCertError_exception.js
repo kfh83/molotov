@@ -38,7 +38,7 @@ add_task(async function checkExceptionDialogButton_feltPrivacyToFalse() {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride("expired.example.com", -1, {});
+  certOverrideService.clearValidityOverride153("expired.example.com", -1, {});
   BrowserTestUtils.removeTab(gBrowser.selectedTab);
   await SpecialPowers.popPrefEnv();
 });
@@ -65,7 +65,7 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToFalse() {
         let doc = content.document;
         let exceptionButton = doc.getElementById("exceptionDialogButton");
         exceptionButton.click();
-        return content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.serverCert.getRawDER();
+        return content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.serverCert.getRawDER153();
       }
     );
 
@@ -88,14 +88,12 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToFalse() {
     let certdb = Cc["@mozilla.org/security/x509certdb;1"].getService(
       Ci.nsIX509CertDB
     );
-    let cert = certdb.constructX509(serverCertBytes);
-    let hasException = certOverrideService.hasMatchingOverride(
-      "expired.example.com",
-      -1,
-      {},
-      cert,
-      isTemporary
-    );
+    let cert = certdb.constructX509153(serverCertBytes);
+    let hasException = certOverrideService.hasMatchingOverride153("expired.example.com",
+    -1,
+    {},
+    cert,
+    isTemporary);
     ok(hasException, "Has stored an exception for the page.");
     is(
       isTemporary.value,
@@ -105,7 +103,7 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToFalse() {
       } exception for the page.`
     );
 
-    certOverrideService.clearValidityOverride("expired.example.com", -1, {});
+    certOverrideService.clearValidityOverride153("expired.example.com", -1, {});
     BrowserTestUtils.removeTab(gBrowser.selectedTab);
   }
 
@@ -290,7 +288,7 @@ add_task(async function checkExceptionDialogButton_feltPrivacyToTrue() {
   let certOverrideService = Cc[
     "@mozilla.org/security/certoverride;1"
   ].getService(Ci.nsICertOverrideService);
-  certOverrideService.clearValidityOverride("expired.example.com", -1, {});
+  certOverrideService.clearValidityOverride153("expired.example.com", -1, {});
   BrowserTestUtils.removeTab(gBrowser.selectedTab);
   await SpecialPowers.popPrefEnv();
 });
@@ -341,7 +339,7 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToTrue() {
           {},
           content
         );
-        return content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.serverCert.getRawDER();
+        return content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.serverCert.getRawDER153();
       }
     );
 
@@ -364,14 +362,12 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToTrue() {
     let certdb = Cc["@mozilla.org/security/x509certdb;1"].getService(
       Ci.nsIX509CertDB
     );
-    let cert = certdb.constructX509(serverCertBytes);
-    let hasException = certOverrideService.hasMatchingOverride(
-      "expired.example.com",
-      -1,
-      {},
-      cert,
-      isTemporary
-    );
+    let cert = certdb.constructX509153(serverCertBytes);
+    let hasException = certOverrideService.hasMatchingOverride153("expired.example.com",
+    -1,
+    {},
+    cert,
+    isTemporary);
     Assert.ok(hasException, "Has stored an exception for the page.");
     Assert.equal(
       isTemporary.value,
@@ -381,7 +377,7 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToTrue() {
       } exception for the page.`
     );
 
-    certOverrideService.clearValidityOverride("expired.example.com", -1, {});
+    certOverrideService.clearValidityOverride153("expired.example.com", -1, {});
     BrowserTestUtils.removeTab(gBrowser.selectedTab);
   }
   await SpecialPowers.flushPrefEnv();

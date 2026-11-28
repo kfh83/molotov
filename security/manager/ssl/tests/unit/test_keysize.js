@@ -64,7 +64,7 @@ async function checkChain(
     certdb,
     eeCert,
     eeExpectedError,
-    Ci.nsIX509CertDB.verifyUsageTLSServer
+    Ci.nsIX509CertDB153.verifyUsageTLSServer
   );
 
   if (makeRootBuiltIn) {
