@@ -366,6 +366,7 @@ bool XPCVariant::VariantDataToJS(JSContext* cx, nsIVariant* variant,
   // Get the type early because we might need to spoof it below.
   uint16_t type = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(variant->GetDataType(&type));
+  type = NS_VariantDataTypeFrom52(type);
 
   RootedValue realVal(cx);
   nsresult rv = variant->GetAsJSVal(&realVal);
@@ -666,7 +667,7 @@ bool XPCVariant::VariantDataToJS(JSContext* cx, nsIVariant* variant,
 uint16_t XPCVariant::GetDataType() { return mData.GetType(); }
 
 NS_IMETHODIMP XPCVariant::GetDataType(uint16_t* aDataType) {
-  *aDataType = GetDataType();
+  *aDataType = NS_VariantDataTypeTo52(GetDataType());
   return NS_OK;
 }
 

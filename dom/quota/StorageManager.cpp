@@ -460,6 +460,7 @@ nsresult RequestResolver::GetStorageEstimate(nsIVariant* aResult) {
 #ifdef DEBUG
   uint16_t dataType = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(aResult->GetDataType(&dataType));
+  dataType = NS_VariantDataTypeFrom52(dataType);
   MOZ_ASSERT(dataType == nsIDataType::VTYPE_INTERFACE_IS);
 #endif
 
@@ -491,6 +492,7 @@ nsresult RequestResolver::GetPersisted(nsIVariant* aResult) {
 #ifdef DEBUG
   uint16_t dataType = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(aResult->GetDataType(&dataType));
+  dataType = NS_VariantDataTypeFrom52(dataType);
 #endif
 
   if (mType == Type::Persist) {

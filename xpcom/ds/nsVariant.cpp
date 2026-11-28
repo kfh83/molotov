@@ -1133,6 +1133,7 @@ nsresult nsDiscriminatedUnion::SetFromVariant(nsIVariant* aValue) {
   if (NS_FAILED(rv)) {
     return rv;
   }
+  type = NS_VariantDataTypeFrom52(type);
 
   switch (type) {
     CASE__SET_FROM_VARIANT_VTYPE_CAST(VTYPE_INT8, (uint8_t*), mInt8Value, Int8)
@@ -1465,7 +1466,7 @@ uint16_t nsVariantBase::GetDataType() { return mData.GetType(); }
 
 NS_IMETHODIMP
 nsVariantBase::GetDataType(uint16_t* aDataType) {
-  *aDataType = GetDataType();
+  *aDataType = NS_VariantDataTypeTo52(GetDataType());
   return NS_OK;
 }
 

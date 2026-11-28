@@ -20,6 +20,7 @@ int variantToSQLiteT(T aObj, nsIVariant* aValue) {
 
   uint16_t valueType = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(aValue->GetDataType(&valueType));
+  valueType = NS_VariantDataTypeFrom52(valueType);
   switch (valueType) {
     case nsIDataType::VTYPE_INT8:
     case nsIDataType::VTYPE_INT16:

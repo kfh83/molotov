@@ -1356,6 +1356,7 @@ bool DataTransfer::ConvertFromVariant(nsIVariant* aVariant,
 
   uint16_t type = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(aVariant->GetDataType(&type));
+  type = NS_VariantDataTypeFrom52(type);
   if (type == nsIDataType::VTYPE_INTERFACE ||
       type == nsIDataType::VTYPE_INTERFACE_IS) {
     nsCOMPtr<nsISupports> data;

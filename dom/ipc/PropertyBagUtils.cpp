@@ -24,6 +24,7 @@ void ParamTraits<nsIVariant*>::Write(MessageWriter* aWriter,
 
   uint16_t type = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(aParam->GetDataType(&type));
+  type = NS_VariantDataTypeFrom52(type);
   variant.type() = type;
 
   switch (variant.type()) {

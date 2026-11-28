@@ -184,6 +184,7 @@ already_AddRefed<Variant_base> convertVariantToStorageVariant(
 
   uint16_t dataType = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(aVariant->GetDataType(&dataType));
+  dataType = NS_VariantDataTypeFrom52(dataType);
 
   switch (dataType) {
     case nsIDataType::VTYPE_BOOL:

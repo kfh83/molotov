@@ -18,7 +18,7 @@ using namespace mozilla::storage;
 uint16_t NS_GetDataType(nsIVariant* aVariant) {
   uint16_t dataType = nsIDataType::VTYPE_EMPTY;
   MOZ_ALWAYS_SUCCEEDS(aVariant->GetDataType(&dataType));
-  return dataType;
+  return NS_VariantDataTypeFrom52(dataType);
 }
 
 // Convenience functions to create Storage variants from Rust.

@@ -32,7 +32,7 @@ inline NS_IMPL_ADDREF(Variant_base) inline NS_IMPL_RELEASE(
 }
 
 inline NS_IMETHODIMP Variant_base::GetDataType(uint16_t* aDataType) {
-  *aDataType = GetDataType();
+  *aDataType = NS_VariantDataTypeTo52(GetDataType());
   return NS_OK;
 }
 
