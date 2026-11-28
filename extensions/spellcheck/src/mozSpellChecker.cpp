@@ -26,6 +26,147 @@ using mozilla::dom::ContentChild;
 
 static mozilla::LazyLogModule sSpellChecker("SpellChecker");
 
+namespace {
+
+// 52's NS_FREE_XPCOM_ALLOCATED_POINTER_ARRAY: frees each element, then the
+// array, all allocated by the XPCOM allocator.
+void FreeXPCOMPointerArray(uint32_t aCount, char16_t** aArray) {
+  for (uint32_t i = aCount; i > 0; --i) {
+    free(aArray[i - 1]);
+  }
+  free(aArray);
+}
+
+// Serves a 52 mozISpellCheckingEngine registered in the "spell-check-engine"
+// category through the later interface; 52 engines hold one dictionary.
+class SpellCheckingEngine52 final : public mozISpellCheckingEngine153 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_MOZISPELLCHECKINGENGINE153
+
+  explicit SpellCheckingEngine52(mozISpellCheckingEngine* aEngine)
+      : mEngine(aEngine) {}
+
+ private:
+  ~SpellCheckingEngine52() = default;
+
+  nsCOMPtr<mozISpellCheckingEngine> mEngine;
+};
+
+NS_IMPL_ISUPPORTS(SpellCheckingEngine52, mozISpellCheckingEngine153)
+
+NS_IMETHODIMP
+SpellCheckingEngine52::GetDictionaries(nsTArray<nsCString>& aDictionaries) {
+  nsString dictionary;
+  nsresult rv = mEngine->GetDictionary(getter_Copies(dictionary));
+  NS_ENSURE_SUCCESS(rv, rv);
+  if (!dictionary.IsEmpty()) {
+    aDictionaries.AppendElement(NS_ConvertUTF16toUTF8(dictionary));
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::SetDictionaries(
+    const nsTArray<nsCString>& aDictionaries) {
+  if (aDictionaries.IsEmpty()) {
+    return mEngine->SetDictionary(u"");
+  }
+  return mEngine->SetDictionary(
+      NS_ConvertUTF8toUTF16(aDictionaries[0]).get());
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::GetPersonalDictionary(
+    mozIPersonalDictionary** aPersonalDictionary) {
+  return mEngine->GetPersonalDictionary(aPersonalDictionary);
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::SetPersonalDictionary(
+    mozIPersonalDictionary* aPersonalDictionary) {
+  return mEngine->SetPersonalDictionary(aPersonalDictionary);
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::GetDictionaryList(nsTArray<nsCString>& aDictionaries) {
+  char16_t** dictionaries = nullptr;
+  uint32_t count = 0;
+  nsresult rv = mEngine->GetDictionaryList(&dictionaries, &count);
+  NS_ENSURE_SUCCESS(rv, rv);
+  for (uint32_t i = 0; i < count; ++i) {
+    aDictionaries.AppendElement(NS_ConvertUTF16toUTF8(dictionaries[i]));
+  }
+  FreeXPCOMPointerArray(count, dictionaries);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::Check(const nsAString& aWord, bool* aResult) {
+  return mEngine->Check(PromiseFlatString(aWord).get(), aResult);
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::Suggest(const nsAString& aWord,
+                               nsTArray<nsString>& aSuggestions) {
+  char16_t** suggestions = nullptr;
+  uint32_t count = 0;
+  nsresult rv =
+      mEngine->Suggest(PromiseFlatString(aWord).get(), &suggestions, &count);
+  NS_ENSURE_SUCCESS(rv, rv);
+  for (uint32_t i = 0; i < count; ++i) {
+    aSuggestions.AppendElement(nsDependentString(suggestions[i]));
+  }
+  FreeXPCOMPointerArray(count, suggestions);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::LoadDictionariesFromDir(nsIFile* aDir) {
+  return mEngine->LoadDictionariesFromDir(aDir);
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::AddDirectory(nsIFile* aDir) {
+  return mEngine->AddDirectory(aDir);
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::RemoveDirectory(nsIFile* aDir) {
+  return mEngine->RemoveDirectory(aDir);
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::AddDictionary(const nsAString& aLang, nsIURI* aFile) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+SpellCheckingEngine52::RemoveDictionary(const nsAString& aLang, nsIURI* aFile,
+                                        bool* aRetVal) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+already_AddRefed<mozISpellCheckingEngine153> GetSpellCheckingEngine(
+    const char* aContractId, nsresult* aRv) {
+  nsCOMPtr<nsISupports> service = do_GetService(aContractId, aRv);
+  if (NS_FAILED(*aRv)) {
+    return nullptr;
+  }
+  nsCOMPtr<mozISpellCheckingEngine153> engine = do_QueryInterface(service);
+  if (!engine) {
+    nsCOMPtr<mozISpellCheckingEngine> engine52 =
+        do_QueryInterface(service, aRv);
+    if (NS_FAILED(*aRv)) {
+      return nullptr;
+    }
+    engine = new SpellCheckingEngine52(engine52);
+  }
+  return engine.forget();
+}
+
+}  // namespace
+
 NS_IMPL_CYCLE_COLLECTION(mozSpellChecker, mTextServicesDocument,
                          mPersonalDictionary, mConverter)
 

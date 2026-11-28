@@ -227,7 +227,8 @@ class BrokenImageIcon final : public imgINotificationObserver {
 
 StaticRefPtr<BrokenImageIcon> BrokenImageIcon::gSingleton;
 
-NS_IMPL_ISUPPORTS(BrokenImageIcon, imgINotificationObserver)
+NS_IMPL_ISUPPORTS(BrokenImageIcon, imgINotificationObserver,
+                  imgINotificationObserver52)
 
 BrokenImageIcon::BrokenImageIcon(const nsImageFrame& aFrame) {
   constexpr auto brokenSrc = u"resource://gre-resources/broken-image.png"_ns;
@@ -2630,7 +2631,7 @@ already_AddRefed<imgIRequest> nsImageFrame::GetCurrentRequest() const {
   nsCOMPtr<imgIRequest> request;
   nsCOMPtr<nsIImageLoadingContent> imageLoader = do_QueryInterface(mContent);
   MOZ_ASSERT(imageLoader);
-  imageLoader->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
+  nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(imageLoader))->GetRequest(nsIImageLoadingContent::CURRENT_REQUEST,
                           getter_AddRefs(request));
   return request.forget();
 }
@@ -3011,7 +3012,8 @@ LogicalSides nsImageFrame::GetLogicalSkipSides() const {
   }
   return skip;
 }
-NS_IMPL_ISUPPORTS(nsImageListener, imgINotificationObserver)
+NS_IMPL_ISUPPORTS(nsImageListener, imgINotificationObserver,
+                  imgINotificationObserver52)
 
 nsImageListener::nsImageListener(nsImageFrame* aFrame) : mFrame(aFrame) {}
 

@@ -25,16 +25,20 @@ class AppWindow;
 
 class nsContentTreeOwner final : public nsIDocShellTreeOwner153,
                                  public nsIBaseWindow,
+                                 public nsIBaseWindow153,
                                  public nsIInterfaceRequestor,
                                  public nsIWebBrowserChrome,
+                                 public nsIWebBrowserChrome52,
                                  public nsIWindowProvider,
+                                 public nsIWindowProvider52,
                                  public nsSupportsWeakReference {
   friend class mozilla::AppWindow;
 
  public:
   NS_DECL_ISUPPORTS
 
-  NS_DECL_NSIBASEWINDOW
+  NS_DECL_NSIBASEWINDOW153
+  NS_DECL_NSIBASEWINDOW_52_ADAPTER
   NS_DECL_NSIDOCSHELLTREEOWNER153
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIWINDOWPROVIDER
@@ -46,6 +50,16 @@ class nsContentTreeOwner final : public nsIDocShellTreeOwner153,
   NS_IMETHOD ShowAsModal() override;
   NS_IMETHOD IsWindowModal(bool* _retval) override;
   NS_IMETHOD Blur() override;
+
+  // nsIWebBrowserChrome52 members that differ from the 153 ones.
+  NS_IMETHOD SetStatus(uint32_t aStatusType, const char16_t* aStatus) override;
+  NS_IMETHOD GetWebBrowser(nsIWebBrowser52** aWebBrowser) override;
+  NS_IMETHOD SetWebBrowser(nsIWebBrowser52* aWebBrowser) override;
+  NS_IMETHOD DestroyBrowserWindow() override;
+  NS_IMETHOD SizeBrowserTo(int32_t aCX, int32_t aCY) override;
+  NS_IMETHOD ExitModalEventLoop(nsresult aStatus) override;
+
+  NS_DECL_NSIWINDOWPROVIDER52
 
  protected:
   explicit nsContentTreeOwner(bool fPrimary);

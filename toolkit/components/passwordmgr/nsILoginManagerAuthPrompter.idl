@@ -10,7 +10,7 @@ interface nsIDOMWindow;
 
 webidl Element;
 
-[scriptable, uuid(425f73b9-b2db-4e8a-88c5-9ac2512934ce)]
+[scriptable, uuid(2b7dc544-83ff-4590-ad9b-e370990259eb)]
 interface nsILoginManagerAuthPrompter : nsISupports {
   /**
    * Initialize the prompter. Must be called before using other interfaces.

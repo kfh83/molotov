@@ -251,7 +251,8 @@ void nsAppStartup::AnnotateHang(BackgroundHangAnnotations& aAnnotations) {
 // nsAppStartup->nsISupports
 //
 
-NS_IMPL_ISUPPORTS(nsAppStartup, nsIAppStartup, nsIWindowCreator, nsIObserver,
+NS_IMPL_ISUPPORTS(nsAppStartup, nsIAppStartup, nsIAppStartup153,
+                  nsIWindowCreator, nsIWindowCreator52, nsIObserver,
                   nsISupportsWeakReference)
 
 //

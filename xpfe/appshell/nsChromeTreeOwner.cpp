@@ -55,6 +55,7 @@ NS_INTERFACE_MAP_BEGIN(nsChromeTreeOwner)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeOwner,
                                  new nsDocShellTreeOwner52(this))
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
+  NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
@@ -76,7 +77,8 @@ NS_IMETHODIMP nsChromeTreeOwner::GetInterface(const nsIID& aIID, void** aSink) {
     NS_ENSURE_STATE(mAppWindow);
     return mAppWindow->GetInterface(aIID, aSink);
   }
-  if (aIID.Equals(NS_GET_IID(nsIWebBrowserChrome))) {
+  if (aIID.Equals(NS_GET_IID(nsIWebBrowserChrome)) ||
+      aIID.Equals(NS_GET_IID(nsIWebBrowserChrome52))) {
     NS_ENSURE_STATE(mAppWindow);
     return mAppWindow->GetInterface(aIID, aSink);
   }
@@ -367,6 +369,42 @@ NS_IMETHODIMP nsChromeTreeOwner::GetTitle(nsAString& aTitle) {
 NS_IMETHODIMP nsChromeTreeOwner::SetTitle(const nsAString& aTitle) {
   NS_ENSURE_STATE(mAppWindow);
   return mAppWindow->SetTitle(aTitle);
+}
+
+NS_IMETHODIMP nsChromeTreeOwner::InitWindow(nativeWindow aParentNativeWindow,
+                                            nsIWidget* parentWidget, int32_t x,
+                                            int32_t y, int32_t cx, int32_t cy) {
+  // Ignore widget parents for now.  Don't think those are a vaild thing to
+  // call.
+  NS_ENSURE_SUCCESS(SetPositionAndSize(x, y, cx, cy, 0), NS_ERROR_FAILURE);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsChromeTreeOwner::Create() {
+  NS_ASSERTION(false, "You can't call this");
+  return NS_ERROR_UNEXPECTED;
+}
+
+NS_IMETHODIMP nsChromeTreeOwner::Repaint(bool aForce) {
+  NS_ENSURE_STATE(mAppWindow);
+  return mAppWindow->Repaint(aForce);
+}
+
+NS_IMETHODIMP nsChromeTreeOwner::GetParentNativeWindow(
+    nativeWindow* aParentNativeWindow) {
+  NS_ENSURE_STATE(mAppWindow);
+  return mAppWindow->GetParentNativeWindow(aParentNativeWindow);
+}
+
+NS_IMETHODIMP nsChromeTreeOwner::SetParentNativeWindow(
+    nativeWindow aParentNativeWindow) {
+  NS_ASSERTION(false, "You can't call this");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP nsChromeTreeOwner::SetFocus() {
+  NS_ENSURE_STATE(mAppWindow);
+  return mAppWindow->SetFocus();
 }
 
 //*****************************************************************************

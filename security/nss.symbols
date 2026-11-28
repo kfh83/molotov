@@ -199,6 +199,7 @@ NSS_CMSMessage_CreateFromDER
 NSS_CMSMessage_Destroy
 NSS_CMSMessage_GetContentInfo
 NSS_CMSMessage_IsSigned
+NSS_CMSSignedData_AddCertList
 NSS_CMSSignedData_AddCertificate
 NSS_CMSSignedData_CreateCertsOnly
 NSS_CMSSignedData_Destroy

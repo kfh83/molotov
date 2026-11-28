@@ -7,6 +7,7 @@ DIRS += ["abridged_certs", "pdf_trust_anchors", "qwac_trust_anchors"]
 TEST_DIRS += ["tests"]
 
 XPIDL_SOURCES += [
+    "nsIASN1Object.idl",
     "nsICertificateDialogs.idl",
     "nsICertOverrideService.idl",
     "nsICertStorage.idl",
@@ -22,6 +23,7 @@ XPIDL_SOURCES += [
     "nsINSSVersion.idl",
     "nsIOSKeyStore.idl",
     "nsIOSReauthenticator.idl",
+    "nsIPK11Token.idl",
     "nsIPKCS11Module.idl",
     "nsIPKCS11ModuleDB.idl",
     "nsIPKCS11Slot.idl",
@@ -31,10 +33,12 @@ XPIDL_SOURCES += [
     "nsISecurityUITelemetry.idl",
     "nsISiteIntegrityService.idl",
     "nsISiteSecurityService.idl",
+    "nsISSLStatus.idl",
     "nsITLSSocketControl.idl",
     "nsITransportSecurityInfo.idl",
     "nsIX509Cert.idl",
     "nsIX509CertDB.idl",
+    "nsIX509CertList.idl",
     "nsIX509CertValidity.idl",
 ]
 
@@ -243,6 +247,7 @@ LOCAL_INCLUDES += [
     "/dom/crypto",
     "/netwerk/base",
     "/security/certverifier",
+    "/security/manager/pki",
     "/third_party/rust/cose-c/include",
     "/xpcom/base",
     "/xpcom/build",

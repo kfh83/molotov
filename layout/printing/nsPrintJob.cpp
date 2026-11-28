@@ -239,6 +239,13 @@ nsPrintJob::~nsPrintJob() {
 
 bool nsPrintJob::CheckBeforeDestroy() const { return mPreparingForPrint; }
 
+nsresult nsPrintJob::Cancel() {
+  if (mPrintSettings) {
+    return mPrintSettings->SetIsCancelled(true);
+  }
+  return NS_ERROR_FAILURE;
+}
+
 //-------------------------------------------------------
 void nsPrintJob::Destroy() {
   if (mIsDestroying) {

@@ -26,11 +26,13 @@
 #include "nsIBrowserChild.h"
 #include "nsIContentViewer.h"
 #include "nsIDOMDocument.h"
+#include "nsIEditor.h"
 #include "nsIDOMElement.h"
 #include "nsIDOMEventTarget.h"
 #include "nsIDOMStorage.h"
 #include "nsIDocShellLoadInfo.h"
 #include "nsIDocumentViewer.h"
+#include "nsIEditingSession.h"
 #include "nsIHttpChannel.h"
 #include "nsIInterfaceRequestorUtils.h"
 #include "nsIRemoteTab.h"
@@ -571,13 +573,18 @@ nsDocShell52::GetMayEnableCharacterEncodingMenu(bool *aMayEnableCharacterEncodin
 }
 
 NS_IMETHODIMP
-nsDocShell52::GetEditor(nsIEditor **aEditor) {
-  return mDocShell->GetEditor(aEditor);
+nsDocShell52::GetEditor(nsIEditor52** aEditor) {
+  *aEditor = nullptr;
+  nsCOMPtr<nsIEditor> editor;
+  nsresult rv = mDocShell->GetEditor(getter_AddRefs(editor));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return editor ? CallQueryInterface(editor, aEditor) : NS_OK;
 }
 
 NS_IMETHODIMP
-nsDocShell52::SetEditor(nsIEditor *aEditor) {
-  return mDocShell->SetEditor(aEditor);
+nsDocShell52::SetEditor(nsIEditor52* aEditor) {
+  nsCOMPtr<nsIEditor> editor = do_QueryInterface(aEditor);
+  return mDocShell->SetEditor(editor);
 }
 
 NS_IMETHODIMP
@@ -661,8 +668,13 @@ nsDocShell52::SetOriginAttributes(JS::Handle<JS::Value> aAttrs, JSContext* cx) {
 }
 
 NS_IMETHODIMP
-nsDocShell52::GetEditingSession(nsIEditingSession **aEditingSession) {
-  return mDocShell->GetEditingSession(aEditingSession);
+nsDocShell52::GetEditingSession(nsIEditingSession52 **aEditingSession) {
+  *aEditingSession = nullptr;
+  nsCOMPtr<nsIEditingSession> editingSession;
+  nsresult rv = mDocShell->GetEditingSession(getter_AddRefs(editingSession));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return editingSession ? CallQueryInterface(editingSession, aEditingSession)
+                        : NS_OK;
 }
 
 NS_IMETHODIMP
@@ -1113,13 +1125,13 @@ nsDocShell52::SetIsOffScreenBrowser(bool aIsOffScreenBrowser) {
 }
 
 NS_IMETHODIMP
-nsDocShell52::GetPrintPreview(nsIWebBrowserPrint** aPrintPreview) {
+nsDocShell52::GetPrintPreview(nsIWebBrowserPrint52** aPrintPreview) {
   NS_ENSURE_ARG_POINTER(aPrintPreview);
   *aPrintPreview = nullptr;
 #ifdef NS_PRINTING
   nsCOMPtr<nsIDocumentViewer> viewer;
   mDocShell->GetDocViewer(getter_AddRefs(viewer));
-  nsCOMPtr<nsIWebBrowserPrint> print = do_QueryInterface(viewer);
+  nsCOMPtr<nsIWebBrowserPrint52> print = do_QueryInterface(viewer);
   print.forget(aPrintPreview);
   return NS_OK;
 #else

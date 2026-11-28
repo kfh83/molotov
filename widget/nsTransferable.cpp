@@ -12,6 +12,7 @@ Notes to self:
 */
 
 #include "nsTransferable.h"
+#include "nsIClassInfoImpl.h"
 #include "nsAnonymousTemporaryFile.h"
 #include "nsArray.h"
 #include "nsArrayUtils.h"
@@ -35,7 +36,51 @@ Notes to self:
 
 using namespace mozilla;
 
-NS_IMPL_ISUPPORTS(nsTransferable, nsITransferable)
+#define NS_TRANSFERABLE_CLASSINFO_CID                \
+  {0xf20c999f,                                       \
+   0x8634,                                           \
+   0x4efa,                                           \
+   {0x9b, 0xa2, 0x5a, 0x74, 0x5a, 0x99, 0x89, 0x1e}}
+NS_IMPL_CLASSINFO(nsTransferable, nullptr, 0, NS_TRANSFERABLE_CLASSINFO_CID)
+NS_IMPL_ADDREF(nsTransferable)
+NS_IMPL_RELEASE(nsTransferable)
+NS_INTERFACE_MAP_BEGIN(nsTransferable)
+  NS_INTERFACE_MAP_ENTRY(nsITransferable153)
+  NS_INTERFACE_MAP_ENTRY(nsITransferable)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsITransferable153)
+  NS_IMPL_QUERY_CLASSINFO(nsTransferable)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsTransferable, nsITransferable, nsITransferable153)
+
+namespace {
+
+// Serves a 52 nsIFlavorDataProvider (script) through nsIFlavorDataProvider153.
+class FlavorDataProvider52 final : public nsIFlavorDataProvider153 {
+ public:
+  NS_DECL_ISUPPORTS
+
+  explicit FlavorDataProvider52(nsIFlavorDataProvider* aProvider)
+      : mProvider(aProvider) {}
+
+  NS_IMETHOD GetFlavorData(nsITransferable153* aTransferable,
+                           const char* aFlavor, nsISupports** aData) override {
+    nsCOMPtr<nsITransferable> transferable = do_QueryInterface(aTransferable);
+    nsAutoCString flavor(aFlavor);
+    nsPrimitiveHelpers::FlavorTo52(flavor);
+    uint32_t dataLen = 0;
+    return mProvider->GetFlavorData(transferable, flavor.get(), aData,
+                                    &dataLen);
+  }
+
+ private:
+  ~FlavorDataProvider52() = default;
+
+  nsCOMPtr<nsIFlavorDataProvider> mProvider;
+};
+
+NS_IMPL_ISUPPORTS(FlavorDataProvider52, nsIFlavorDataProvider153)
+
+}  // namespace
 
 DataStruct::DataStruct(DataStruct&& aRHS)
     : mData(aRHS.mData.forget()),
@@ -262,7 +307,7 @@ nsTransferable::GetTransferData(const char* aFlavor, nsISupports** aData) {
     mDataArray[index.value()].GetData(getter_AddRefs(dataBytes));
 
     // Do we have a (lazy) data provider?
-    if (nsCOMPtr<nsIFlavorDataProvider> dataProvider =
+    if (nsCOMPtr<nsIFlavorDataProvider153> dataProvider =
             do_QueryInterface(dataBytes)) {
       rv =
           dataProvider->GetFlavorData(this, aFlavor, getter_AddRefs(dataBytes));
@@ -291,7 +336,7 @@ nsTransferable::GetTransferData(const char* aFlavor, nsISupports** aData) {
         data.GetData(getter_AddRefs(dataBytes));
 
         // Do we have a (lazy) data provider?
-        if (nsCOMPtr<nsIFlavorDataProvider> dataProvider =
+        if (nsCOMPtr<nsIFlavorDataProvider153> dataProvider =
                 do_QueryInterface(dataBytes)) {
           rv = dataProvider->GetFlavorData(this, aFlavor,
                                            getter_AddRefs(dataBytes));
@@ -390,6 +435,7 @@ nsTransferable::ClearAllData() {
 NS_IMETHODIMP
 nsTransferable::AddDataFlavor(const char* aDataFlavor) {
   MOZ_ASSERT(mInitialized);
+  aDataFlavor = nsPrimitiveHelpers::FlavorFrom52(aDataFlavor);
 
   if (FindDataFlavor(aDataFlavor).isSome()) {
     return NS_ERROR_FAILURE;
@@ -409,6 +455,7 @@ nsTransferable::AddDataFlavor(const char* aDataFlavor) {
 NS_IMETHODIMP
 nsTransferable::RemoveDataFlavor(const char* aDataFlavor) {
   MOZ_ASSERT(mInitialized);
+  aDataFlavor = nsPrimitiveHelpers::FlavorFrom52(aDataFlavor);
 
   if (Maybe<size_t> index = FindDataFlavor(aDataFlavor)) {
     mDataArray.RemoveElementAt(index.value());
@@ -419,7 +466,7 @@ nsTransferable::RemoveDataFlavor(const char* aDataFlavor) {
 }
 
 NS_IMETHODIMP
-nsTransferable::SetConverter(nsIFormatConverter* aConverter) {
+nsTransferable::SetConverter(nsIFormatConverter153* aConverter) {
   MOZ_ASSERT(mInitialized);
 
   mFormatConv = aConverter;
@@ -427,10 +474,10 @@ nsTransferable::SetConverter(nsIFormatConverter* aConverter) {
 }
 
 NS_IMETHODIMP
-nsTransferable::GetConverter(nsIFormatConverter** aConverter) {
+nsTransferable::GetConverter(nsIFormatConverter153** aConverter) {
   MOZ_ASSERT(mInitialized);
 
-  nsCOMPtr<nsIFormatConverter> converter = mFormatConv;
+  nsCOMPtr<nsIFormatConverter153> converter = mFormatConv;
   converter.forget(aConverter);
   return NS_OK;
 }
@@ -499,13 +546,13 @@ nsTransferable::FlavorsTransferableCanExport(nsTArray<nsCString>& aFlavors) {
   return NS_OK;
 }
 
-bool nsTransferable::GetIsPrivateData() {
+bool nsTransferable::GetIsPrivateData153() {
   MOZ_ASSERT(mInitialized);
 
   return mPrivateData;
 }
 
-void nsTransferable::SetIsPrivateData(bool aIsPrivateData) {
+void nsTransferable::SetIsPrivateData153(bool aIsPrivateData) {
   MOZ_ASSERT(mInitialized);
 
   mPrivateData = aIsPrivateData;
@@ -523,13 +570,13 @@ void nsTransferable::SetDataPrincipal(nsIPrincipal* aDataPrincipal) {
   mDataPrincipal = aDataPrincipal;
 }
 
-nsContentPolicyType nsTransferable::GetContentPolicyType() {
+nsContentPolicyType nsTransferable::GetContentPolicyType153() {
   MOZ_ASSERT(mInitialized);
 
   return mContentPolicyType;
 }
 
-void nsTransferable::SetContentPolicyType(
+void nsTransferable::SetContentPolicyType153(
     nsContentPolicyType aContentPolicyType) {
   MOZ_ASSERT(mInitialized);
 
@@ -557,4 +604,119 @@ nsIReferrerInfo* nsTransferable::GetReferrerInfo() {
 void nsTransferable::SetReferrerInfo(nsIReferrerInfo* aReferrerInfo) {
   MOZ_ASSERT(mInitialized);
   mReferrerInfo = aReferrerInfo;
+}
+
+NS_IMETHODIMP
+nsTransferable::Init(nsILoadContext* aContext) {
+  nsCOMPtr<nsILoadContext153> context = do_QueryInterface(aContext);
+  return Init(context.get());
+}
+
+NS_IMETHODIMP
+nsTransferable::FlavorsTransferableCanExport(nsIArray** aRetval) {
+  nsTArray<nsCString> flavors;
+  nsresult rv = FlavorsTransferableCanExport(flavors);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return nsPrimitiveHelpers::FlavorListTo52(flavors, aRetval);
+}
+
+NS_IMETHODIMP
+nsTransferable::GetTransferData(const char* aFlavor, nsISupports** aData,
+                                uint32_t* aDataLen) {
+  nsresult rv =
+      GetTransferData(nsPrimitiveHelpers::FlavorFrom52(aFlavor), aData);
+  *aDataLen = NS_SUCCEEDED(rv) ? nsPrimitiveHelpers::DataLengthFor52(*aData)
+                               : 0;
+  return rv;
+}
+
+NS_IMETHODIMP
+nsTransferable::GetAnyTransferData(nsACString& aFlavor, nsISupports** aData,
+                                   uint32_t* aDataLen) {
+  nsresult rv = GetAnyTransferData(aFlavor, aData);
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsPrimitiveHelpers::FlavorTo52(aFlavor);
+  *aDataLen = nsPrimitiveHelpers::DataLengthFor52(*aData);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::IsLargeDataSet(bool* aRetval) {
+  *aRetval = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::FlavorsTransferableCanImport(nsIArray** aRetval) {
+  nsTArray<nsCString> flavors;
+  nsresult rv = FlavorsTransferableCanImport(flavors);
+  NS_ENSURE_SUCCESS(rv, rv);
+  return nsPrimitiveHelpers::FlavorListTo52(flavors, aRetval);
+}
+
+NS_IMETHODIMP
+nsTransferable::SetTransferData(const char* aFlavor, nsISupports* aData,
+                                uint32_t aDataLen) {
+  nsCOMPtr<nsISupports> data = aData;
+  nsCOMPtr<nsIFlavorDataProvider> provider52 = do_QueryInterface(aData);
+  nsCOMPtr<nsIFlavorDataProvider153> provider = do_QueryInterface(aData);
+  if (provider52 && !provider) {
+    data = static_cast<nsIFlavorDataProvider153*>(
+        new FlavorDataProvider52(provider52));
+  }
+  return SetTransferData(nsPrimitiveHelpers::FlavorFrom52(aFlavor), data);
+}
+
+NS_IMETHODIMP
+nsTransferable::GetConverter(nsIFormatConverter** aConverter) {
+  nsCOMPtr<nsIFormatConverter> converter = do_QueryInterface(mFormatConv);
+  converter.forget(aConverter);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::SetConverter(nsIFormatConverter* aConverter) {
+  nsCOMPtr<nsIFormatConverter153> converter = do_QueryInterface(aConverter);
+  if (aConverter && !converter) {
+    return NS_ERROR_NO_INTERFACE;
+  }
+  return SetConverter(converter.get());
+}
+
+NS_IMETHODIMP
+nsTransferable::GetIsPrivateData(bool* aIsPrivateData) {
+  *aIsPrivateData = GetIsPrivateData153();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::SetIsPrivateData(bool aIsPrivateData) {
+  SetIsPrivateData153(aIsPrivateData);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::GetRequestingPrincipal(nsIPrincipal52** aPrincipal) {
+  nsCOMPtr<nsIPrincipal52> principal = do_QueryInterface(GetDataPrincipal());
+  principal.forget(aPrincipal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::SetRequestingPrincipal(nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  SetDataPrincipal(principal);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::GetContentPolicyType(nsContentPolicyType* aContentPolicyType) {
+  *aContentPolicyType = GetContentPolicyType153();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsTransferable::SetContentPolicyType(nsContentPolicyType aContentPolicyType) {
+  SetContentPolicyType153(aContentPolicyType);
+  return NS_OK;
 }

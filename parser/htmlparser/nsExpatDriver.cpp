@@ -909,7 +909,7 @@ nsresult nsExpatDriver::OpenInputStreamFromExternalDTD(const char16_t* aFPIStr,
     NS_ENSURE_SUCCESS(rv, rv);
   } else {
     NS_ASSERTION(
-        mSink == nsCOMPtr<nsIExpatSink>(do_QueryInterface(mOriginalSink)),
+        mSink == nsCOMPtr<nsIExpatSink153>(do_QueryInterface(mOriginalSink)),
         "In nsExpatDriver::OpenInputStreamFromExternalDTD: "
         "mOriginalSink not the same object as mSink?");
     nsContentPolicyType policyType = nsIContentPolicy153::TYPE_INTERNAL_DTD;

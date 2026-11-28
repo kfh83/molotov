@@ -22,6 +22,7 @@
 #include "mozilla/ContentPrincipal.h"
 #include "ExpandedPrincipal.h"
 #include "SystemPrincipal.h"
+#include "nsIClassInfoImpl.h"
 #include "DomainPolicy.h"
 #include "nsString.h"
 #include "nsCRT.h"
@@ -447,7 +448,190 @@ nsScriptSecurityManager::GetChannelURIPrincipal(nsIChannel* aChannel,
 ////////////////////////////////////
 // Methods implementing ISupports //
 ////////////////////////////////////
-NS_IMPL_ISUPPORTS(nsScriptSecurityManager, nsIScriptSecurityManager)
+NS_IMPL_CLASSINFO(nsScriptSecurityManager, nullptr,
+                  nsIClassInfo::SINGLETON | nsIClassInfo::MAIN_THREAD_ONLY,
+                  NS_SCRIPTSECURITYMANAGER_CID)
+NS_IMPL_ADDREF(nsScriptSecurityManager)
+NS_IMPL_RELEASE(nsScriptSecurityManager)
+NS_IMPL_QUERY_INTERFACE_CI(nsScriptSecurityManager, nsIScriptSecurityManager,
+                           nsIScriptSecurityManager52)
+// The 52 interface comes first so script resolves shared names to it.
+NS_IMPL_CI_INTERFACE_GETTER(nsScriptSecurityManager,
+                            nsIScriptSecurityManager52,
+                            nsIScriptSecurityManager)
+
+////////////////////////////////////////////////////
+// Methods implementing nsIScriptSecurityManager52 //
+////////////////////////////////////////////////////
+
+static nsresult ReturnPrincipal52(nsresult aRv, nsIPrincipal* aPrincipal,
+                                  nsIPrincipal52** aResult) {
+  *aResult = nullptr;
+  NS_ENSURE_SUCCESS(aRv, aRv);
+  if (!aPrincipal) {
+    return NS_OK;
+  }
+  return CallQueryInterface(aPrincipal, aResult);
+}
+
+static already_AddRefed<nsIPrincipal> ToPrincipal(nsIPrincipal52* aPrincipal) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aPrincipal);
+  return principal.forget();
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::CheckLoadURIWithPrincipal(nsIPrincipal52* aPrincipal,
+                                                   nsIURI* aURI,
+                                                   uint32_t aFlags) {
+  nsCOMPtr<nsIPrincipal> principal = ToPrincipal(aPrincipal);
+  NS_ENSURE_ARG(principal);
+  return CheckLoadURIWithPrincipal(principal, aURI, aFlags, 0);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::CheckLoadURIStrWithPrincipal(
+    nsIPrincipal52* aPrincipal, const nsACString& aURI, uint32_t aFlags) {
+  nsCOMPtr<nsIPrincipal> principal = ToPrincipal(aPrincipal);
+  NS_ENSURE_ARG(principal);
+  return CheckLoadURIStrWithPrincipal(principal, aURI, aFlags);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::GetSystemPrincipal(nsIPrincipal52** aResult) {
+  return ReturnPrincipal52(NS_OK, mSystemPrincipal, aResult);
+}
+
+// 153 has no app ids or mozbrowser isolation; the principal gets default
+// origin attributes.
+NS_IMETHODIMP
+nsScriptSecurityManager::GetAppCodebasePrincipal(nsIURI* aURI, uint32_t aAppId,
+                                                 bool aInMozBrowser,
+                                                 nsIPrincipal52** aResult) {
+  NS_ENSURE_TRUE(aAppId != nsIScriptSecurityManager52::UNKNOWN_APP_ID,
+                 NS_ERROR_INVALID_ARG);
+  return GetCodebasePrincipal(aURI, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::GetLoadContextCodebasePrincipal(
+    nsIURI* aURI, nsILoadContext* aLoadContext, nsIPrincipal52** aResult) {
+  nsCOMPtr<nsILoadContext153> loadContext = do_QueryInterface(aLoadContext);
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = GetLoadContextContentPrincipal(aURI, loadContext,
+                                               getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::GetDocShellCodebasePrincipal(
+    nsIURI* aURI, nsIDocShell* aDocShell, nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIDocShell153> docShell = do_QueryInterface(aDocShell);
+  NS_ENSURE_ARG(docShell);
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv =
+      GetDocShellContentPrincipal(aURI, docShell, getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::GetNoAppCodebasePrincipal(nsIURI* aURI,
+                                                   nsIPrincipal52** aResult) {
+  return GetCodebasePrincipal(aURI, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::GetCodebasePrincipal(nsIURI* aURI,
+                                              nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal =
+      BasePrincipal::CreateContentPrincipal(aURI, OriginAttributes());
+  return ReturnPrincipal52(principal ? NS_OK : NS_ERROR_FAILURE, principal,
+                           aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::CreateCodebasePrincipal(
+    nsIURI* aURI, JS::Handle<JS::Value> aOriginAttributes, JSContext* aCx,
+    nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = CreateContentPrincipal(aURI, aOriginAttributes, aCx,
+                                       getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::CreateCodebasePrincipalFromOrigin(
+    const nsACString& aOrigin, nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv =
+      CreateContentPrincipalFromOrigin(aOrigin, getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::CreateNullPrincipal(
+    JS::Handle<JS::Value> aOriginAttributes, JSContext* aCx,
+    nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv =
+      CreateNullPrincipal(aOriginAttributes, aCx, getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::CheckSameOriginURI(nsIURI* aSourceURI,
+                                            nsIURI* aTargetURI,
+                                            bool aReportError) {
+  return CheckSameOriginURI(aSourceURI, aTargetURI, aReportError, false);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::GetChannelResultPrincipal(nsIChannel* aChannel,
+                                                   nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = GetChannelResultPrincipal(aChannel, getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+nsresult nsScriptSecurityManager::GetChannelResultPrincipalIfNotSandboxed(
+    nsIChannel* aChannel, nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = GetChannelResultPrincipalIfNotSandboxed(
+      aChannel, getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::GetChannelURIPrincipal(nsIChannel* aChannel,
+                                                nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> principal;
+  nsresult rv = GetChannelURIPrincipal(aChannel, getter_AddRefs(principal));
+  return ReturnPrincipal52(rv, principal, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::IsSystemPrincipal(nsIPrincipal52* aPrincipal,
+                                           bool* aResult) {
+  nsCOMPtr<nsIPrincipal> principal = ToPrincipal(aPrincipal);
+  *aResult = principal && principal->IsSystemPrincipal();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::ActivateDomainPolicy(nsIDomainPolicy52** aResult) {
+  nsCOMPtr<nsIDomainPolicy> policy;
+  nsresult rv = ActivateDomainPolicy(getter_AddRefs(policy));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(policy, aResult);
+}
+
+NS_IMETHODIMP
+nsScriptSecurityManager::ActivateDomainPolicyInternal(
+    nsIDomainPolicy52** aResult) {
+  nsCOMPtr<nsIDomainPolicy> policy;
+  nsresult rv = ActivateDomainPolicyInternal(getter_AddRefs(policy));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return CallQueryInterface(policy, aResult);
+}
 
 ///////////////////////////////////////////////////
 // Methods implementing nsIScriptSecurityManager //

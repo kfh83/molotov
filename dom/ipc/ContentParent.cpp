@@ -2814,21 +2814,21 @@ bool ContentParent::InitInternal(ProcessPriority aInitialPriority) {
   L10nRegistry::GetParentProcessFileSourceDescriptors(
       xpcomInit.l10nFileSources());
 
-  nsCOMPtr<nsIClipboard> clipboard(
+  nsCOMPtr<nsIClipboard153> clipboard(
       do_GetService("@mozilla.org/widget/clipboard;1"));
   MOZ_ASSERT(clipboard, "No clipboard?");
   MOZ_ASSERT(
-      clipboard->IsClipboardTypeSupported(nsIClipboard::kGlobalClipboard),
+      clipboard->IsClipboardTypeSupported(nsIClipboard153::kGlobalClipboard),
       "We should always support the global clipboard.");
 
   xpcomInit.clipboardCaps().supportsSelectionClipboard() =
-      clipboard->IsClipboardTypeSupported(nsIClipboard::kSelectionClipboard);
+      clipboard->IsClipboardTypeSupported(nsIClipboard153::kSelectionClipboard);
 
   xpcomInit.clipboardCaps().supportsFindClipboard() =
-      clipboard->IsClipboardTypeSupported(nsIClipboard::kFindClipboard);
+      clipboard->IsClipboardTypeSupported(nsIClipboard153::kFindClipboard);
 
   xpcomInit.clipboardCaps().supportsSelectionCache() =
-      clipboard->IsClipboardTypeSupported(nsIClipboard::kSelectionCache);
+      clipboard->IsClipboardTypeSupported(nsIClipboard153::kSelectionCache);
 
   // Let's copy the domain policy from the parent to the child (if it's active).
   auto initialData = MakeNotNull<RefPtr<StructuredCloneData>>(
@@ -3231,7 +3231,7 @@ void ContentParent::OnVarChanged(const nsTArray<GfxVarUpdate>& aVar) {
 
 mozilla::ipc::IPCResult ContentParent::RecvSetClipboard(
     const IPCTransferable& aTransferable,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const MaybeDiscarded<WindowContext>& aRequestingWindowContext) {
   // aRequestingPrincipal is allowed to be nullptr here.
 
@@ -3242,10 +3242,10 @@ mozilla::ipc::IPCResult ContentParent::RecvSetClipboard(
   }
 
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID, &rv));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID, &rv));
   NS_ENSURE_SUCCESS(rv, IPC_OK());
 
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   NS_ENSURE_SUCCESS(rv, IPC_OK());
   trans->Init(nullptr);
@@ -3264,10 +3264,10 @@ mozilla::ipc::IPCResult ContentParent::RecvSetClipboard(
   return IPC_OK();
 }
 
-/* static */ Result<nsCOMPtr<nsITransferable>, nsresult>
+/* static */ Result<nsCOMPtr<nsITransferable153>, nsresult>
 ContentParent::CreateClipboardTransferable(const nsTArray<nsCString>& aTypes) {
   nsresult rv;
-  nsCOMPtr<nsITransferable> trans =
+  nsCOMPtr<nsITransferable153> trans =
       do_CreateInstance("@mozilla.org/widget/transferable;1", &rv);
   if (NS_FAILED(rv)) {
     return Err(rv);
@@ -3279,7 +3279,7 @@ ContentParent::CreateClipboardTransferable(const nsTArray<nsCString>& aTypes) {
   // The flag is set because we are not sure whether the clipboard data is used
   // in a private browsing context. The transferable is only used in this scope,
   // so the cache would not reduce memory consumption anyway.
-  trans->SetIsPrivateData(true);
+  trans->SetIsPrivateData153(true);
   // Fill out flavors for transferable
   for (uint32_t t = 0; t < aTypes.Length(); t++) {
     MOZ_TRY(trans->AddDataFlavor(aTypes[t].get()));
@@ -3291,7 +3291,7 @@ ContentParent::CreateClipboardTransferable(const nsTArray<nsCString>& aTypes) {
 template <typename GetClipboardDataFunction>
 nsresult ContentParent::GetClipboardDataInternal(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
     IPCTransferableDataOrError* aResult, GetClipboardDataFunction&& aFunction) {
   // We expect content processes to always pass a non-null window so Content
@@ -3313,7 +3313,7 @@ nsresult ContentParent::GetClipboardDataInternal(
   }
 
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID, &rv));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID, &rv));
   if (NS_FAILED(rv)) {
     *aResult = rv;
     return NS_OK;
@@ -3325,7 +3325,7 @@ nsresult ContentParent::GetClipboardDataInternal(
     return NS_OK;
   }
 
-  nsCOMPtr<nsITransferable> transferable = result.unwrap();
+  nsCOMPtr<nsITransferable153> transferable = result.unwrap();
 
   rv = aFunction(clipboard, transferable, aWhichClipboard, window);
   if (NS_FAILED(rv)) {
@@ -3343,13 +3343,13 @@ nsresult ContentParent::GetClipboardDataInternal(
 
 mozilla::ipc::IPCResult ContentParent::RecvGetClipboard(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
     IPCTransferableDataOrError* aTransferableDataOrError) {
   nsresult rv = GetClipboardDataInternal(
       std::move(aTypes), aWhichClipboard, aRequestingWindowContext,
       aTransferableDataOrError,
-      [](nsIClipboard* clipboard, nsITransferable* trans, ClipboardType type,
+      [](nsIClipboard153* clipboard, nsITransferable153* trans, ClipboardType type,
          WindowGlobalParent* window) {
         return clipboard->GetData(trans, type, window);
       });
@@ -3368,14 +3368,14 @@ mozilla::ipc::IPCResult ContentParent::RecvGetClipboard(
 
 mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataIfSmallerThan(
     nsTArray<nsCString>&& aTypes, uint64_t aThreshold,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
     GetClipboardDataIfSmallerThanResolver&& aResolver) {
   IPCTransferableDataOrError result;
 
   nsresult rv = GetClipboardDataInternal(
       std::move(aTypes), aWhichClipboard, aRequestingWindowContext, &result,
-      [aThreshold](nsIClipboard* clipboard, nsITransferable* trans,
+      [aThreshold](nsIClipboard153* clipboard, nsITransferable153* trans,
                    ClipboardType type, WindowGlobalParent* window) {
         return clipboard->GetDataIfSmallerThanNative(trans, aThreshold, type,
                                                      window);
@@ -3396,9 +3396,9 @@ mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataIfSmallerThan(
 }
 
 mozilla::ipc::IPCResult ContentParent::RecvEmptyClipboard(
-    const nsIClipboard::ClipboardType& aWhichClipboard) {
+    const nsIClipboard153::ClipboardType& aWhichClipboard) {
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID, &rv));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID, &rv));
   NS_ENSURE_SUCCESS(rv, IPC_OK());
 
   clipboard->EmptyClipboard(aWhichClipboard);
@@ -3408,9 +3408,9 @@ mozilla::ipc::IPCResult ContentParent::RecvEmptyClipboard(
 
 mozilla::ipc::IPCResult ContentParent::RecvClipboardHasType(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard, bool* aHasType) {
+    const nsIClipboard153::ClipboardType& aWhichClipboard, bool* aHasType) {
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID, &rv));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID, &rv));
   NS_ENSURE_SUCCESS(rv, IPC_OK());
 
   clipboard->HasDataMatchingFlavors(aTypes, aWhichClipboard, aHasType);
@@ -3486,7 +3486,7 @@ NS_IMPL_ISUPPORTS(ClipboardGetCallback, nsIClipboardGetDataSnapshotCallback)
 
 mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataSnapshot(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
     mozilla::NotNull<nsIPrincipal*> aRequestingPrincipal,
     GetClipboardDataSnapshotResolver&& aResolver) {
@@ -3510,7 +3510,7 @@ mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataSnapshot(
 
   nsresult rv;
   // Retrieve clipboard
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID, &rv));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID, &rv));
   if (NS_FAILED(rv)) {
     aResolver(rv);
     return IPC_OK();
@@ -3529,7 +3529,7 @@ mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataSnapshot(
 
 mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataSnapshotSync(
     nsTArray<nsCString>&& aTypes,
-    const nsIClipboard::ClipboardType& aWhichClipboard,
+    const nsIClipboard153::ClipboardType& aWhichClipboard,
     const MaybeDiscarded<WindowContext>& aRequestingWindowContext,
     ClipboardReadRequestOrError* aRequestOrError) {
   // If the requesting context has been discarded, cancel the paste.
@@ -3545,7 +3545,7 @@ mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataSnapshotSync(
         this, "attempt to paste into WindowContext loaded in another process");
   }
 
-  nsCOMPtr<nsIClipboard> clipboard(do_GetService(kCClipboardCID));
+  nsCOMPtr<nsIClipboard153> clipboard(do_GetService(kCClipboardCID));
   if (!clipboard) {
     *aRequestOrError = NS_ERROR_FAILURE;
     return IPC_OK();
@@ -3572,7 +3572,7 @@ mozilla::ipc::IPCResult ContentParent::RecvGetClipboardDataSnapshotSync(
 
 already_AddRefed<PClipboardWriteRequestParent>
 ContentParent::AllocPClipboardWriteRequestParent(
-    const nsIClipboard::ClipboardType& aClipboardType,
+    const nsIClipboard153::ClipboardType& aClipboardType,
     const MaybeDiscarded<WindowContext>& aSettingWindowContext) {
   WindowContext* settingWindowContext = nullptr;
   if (!aSettingWindowContext.IsDiscarded()) {
@@ -3820,7 +3820,9 @@ ContentParent::GetState(nsIPropertyBag** aResult) {
 static void InitShutdownClients() {
   if (!sXPCOMShutdownClient) {
     nsresult rv;
-    nsCOMPtr<nsIAsyncShutdownService> svc = services::GetAsyncShutdownService();
+    nsCOMPtr<nsIAsyncShutdownService> svc52 =
+        services::GetAsyncShutdownService();
+    nsCOMPtr<nsIAsyncShutdownService153> svc = do_QueryInterface(svc52);
     if (!svc) {
       return;
     }
@@ -4775,7 +4777,8 @@ mozilla::ipc::IPCResult ContentParent::RecvSetURITitle(nsIURI* uri,
 mozilla::ipc::IPCResult ContentParent::RecvIsSecureURI(
     nsIURI* aURI, const OriginAttributes& aOriginAttributes,
     bool* aIsSecureURI) {
-  nsCOMPtr<nsISiteSecurityService> sss(do_GetService(NS_SSSERVICE_CONTRACTID));
+  nsCOMPtr<nsISiteSecurityService153> sss(
+      do_GetService(NS_SSSERVICE_CONTRACTID));
   if (!sss) {
     return IPC_FAIL(this, "Failed to get nsISiteSecurityService.");
   }

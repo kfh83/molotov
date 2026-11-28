@@ -29,7 +29,8 @@ function run_test() {
   const dirsvc = Cc["@mozilla.org/file/directory_service;1"].getService(
     Ci.nsIProperties
   );
-  Assert.ok(!("getKeys153" in dirsvc));
+  // Services.dirsvc lists both twins, so the shared wrapper shows both.
+  Assert.equal(typeof dirsvc.getKeys153, "function");
   Assert.throws(
     () => dirsvc.getKeys({}),
     e => e.result == Cr.NS_ERROR_NOT_IMPLEMENTED

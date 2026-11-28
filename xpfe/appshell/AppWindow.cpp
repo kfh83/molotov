@@ -8,6 +8,8 @@
 // Local includes
 #include "AppWindow.h"
 #include <algorithm>
+#include "nsIXULWindow.h"
+#include "nsIClassInfoImpl.h"
 
 // Helper classes
 #include "nsPrintfCString.h"
@@ -146,15 +148,27 @@ AppWindow::~AppWindow() {
 NS_IMPL_ADDREF(AppWindow)
 NS_IMPL_RELEASE(AppWindow)
 
+// Script reaches a window passed as 52's nsIXULWindow (window mediator
+// listeners, app shell service) with its nsIAppWindow members.
+#define APPWINDOW_CLASSINFO_CID \
+  {0x73bde159, 0x8bd6, 0x4512, {0xa8, 0xeb, 0xee, 0x44, 0xc9, 0xd7, 0x47, 0x0b}}
+NS_IMPL_CLASSINFO(AppWindow, nullptr, 0, APPWINDOW_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(AppWindow, nsIAppWindow, nsIXULWindow)
+
 NS_INTERFACE_MAP_BEGIN(AppWindow)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIAppWindow)
   NS_INTERFACE_MAP_ENTRY(nsIAppWindow)
+  if (aIID.Equals(NS_GET_IID(nsIXULWindow)))
+    foundInterface = static_cast<nsISupports*>(static_cast<nsIAppWindow*>(this));
+  else
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
+  NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(AppWindow)
+  NS_IMPL_QUERY_CLASSINFO(AppWindow)
 NS_INTERFACE_MAP_END
 
 nsresult AppWindow::Initialize(nsIAppWindow* aParent, nsIAppWindow* aOpener,
@@ -168,7 +182,7 @@ nsresult AppWindow::Initialize(nsIAppWindow* aParent, nsIAppWindow* aOpener,
   mIsHiddenWindow = aIsHiddenWindow;
 
   DesktopIntPoint initialPos;
-  nsCOMPtr<nsIBaseWindow> base(do_QueryInterface(aOpener));
+  nsCOMPtr<nsIBaseWindow153> base(do_QueryInterface(aOpener));
   if (base) {
     LayoutDeviceIntRect rect = base->GetPositionAndSize();
     mOpenerScreenRect =
@@ -205,7 +219,7 @@ nsresult AppWindow::Initialize(nsIAppWindow* aParent, nsIAppWindow* aOpener,
      to be closed. This would mimic the behaviour of OSes that support
      top-level child windows in OSes that do not. Later.
   */
-  if (nsCOMPtr<nsIBaseWindow> parent = do_QueryInterface(aParent)) {
+  if (nsCOMPtr<nsIBaseWindow153> parent = do_QueryInterface(aParent)) {
     parentWidget = parent->GetMainWidget();
     mParentWindow = do_GetWeakReference(aParent);
   }
@@ -280,7 +294,8 @@ NS_IMETHODIMP AppWindow::GetInterface(const nsIID& aIID, void** aSink) {
     domWindow.forget(aSink);
     return rv;
   }
-  if (aIID.Equals(NS_GET_IID(nsIWebBrowserChrome)) &&
+  if ((aIID.Equals(NS_GET_IID(nsIWebBrowserChrome)) ||
+       aIID.Equals(NS_GET_IID(nsIWebBrowserChrome52))) &&
       NS_SUCCEEDED(EnsureContentTreeOwner()) &&
       NS_SUCCEEDED(mContentTreeOwner->QueryInterface(aIID, aSink))) {
     return NS_OK;
@@ -545,7 +560,7 @@ NS_IMETHODIMP AppWindow::Destroy() {
   // Windows gets the z-order and focus wrong otherwise for nested modal
   // windows, see bug 1977581.
 #ifdef XP_WIN
-  if (nsCOMPtr<nsIBaseWindow> parent = do_QueryReferent(mParentWindow)) {
+  if (nsCOMPtr<nsIBaseWindow153> parent = do_QueryReferent(mParentWindow)) {
     if (nsCOMPtr<nsIWidget> parentWidget = parent->GetMainWidget();
         parentWidget && parentWidget->IsVisible()) {
       parentWidget->SetFocus(nsIWidget::Raise::Yes, dom::CallerType::System);
@@ -761,16 +776,16 @@ nsresult AppWindow::CenterImpl(nsIAppWindow* aRelative, bool aScreen,
     return NS_ERROR_INVALID_ARG;
   }
 
-  nsCOMPtr<nsIScreenManager> screenmgr =
+  nsCOMPtr<nsIScreenManager153> screenmgr =
       do_GetService("@mozilla.org/gfx/screenmanager;1", &result);
   if (NS_FAILED(result)) {
     return result;
   }
 
-  nsCOMPtr<nsIScreen> screen;
+  nsCOMPtr<nsIScreen153> screen;
 
   if (aRelative) {
-    nsCOMPtr<nsIBaseWindow> base(do_QueryInterface(aRelative));
+    nsCOMPtr<nsIBaseWindow153> base(do_QueryInterface(aRelative));
     if (base) {
       rect = RoundedToInt(base->GetPositionAndSize() /
                           base->DevicePixelsPerDesktopPixel());
@@ -958,6 +973,64 @@ NS_IMETHODIMP AppWindow::SetTitle(const nsAString& aTitle) {
   mTitle.Assign(aTitle);
   mTitle.StripCRLF();
   NS_ENSURE_SUCCESS(mWindow->SetTitle(mTitle), NS_ERROR_FAILURE);
+
+  // 52 window mediator listeners get title changes.
+  nsCOMPtr<nsIWindowMediator52> windowMediator(
+      do_GetService(NS_WINDOWMEDIATOR_CONTRACTID));
+  nsCOMPtr<nsIXULWindow> window =
+      do_QueryInterface(static_cast<nsIAppWindow*>(this));
+  if (windowMediator && window) {
+    windowMediator->UpdateWindowTitle(window, mTitle.get());
+  }
+  return NS_OK;
+}
+
+NS_IMETHODIMP AppWindow::InitWindow(nativeWindow aParentNativeWindow,
+                                    nsIWidget* parentWidget, int32_t x,
+                                    int32_t y, int32_t cx, int32_t cy) {
+  // XXX First Check In
+  NS_ASSERTION(false, "Not Yet Implemented");
+  return NS_OK;
+}
+
+NS_IMETHODIMP AppWindow::Create() {
+  // XXX First Check In
+  NS_ASSERTION(false, "Not Yet Implemented");
+  return NS_OK;
+}
+
+NS_IMETHODIMP AppWindow::Repaint(bool aForce) {
+  // XXX First Check In
+  NS_ASSERTION(false, "Not Yet Implemented");
+  return NS_OK;
+}
+
+NS_IMETHODIMP AppWindow::GetParentNativeWindow(
+    nativeWindow* aParentNativeWindow) {
+  NS_ENSURE_ARG_POINTER(aParentNativeWindow);
+  *aParentNativeWindow = nullptr;
+
+  nsCOMPtr<nsIWidget> parentWidget;
+  NS_ENSURE_SUCCESS(GetParentWidget(getter_AddRefs(parentWidget)),
+                    NS_ERROR_FAILURE);
+
+  if (parentWidget) {
+    *aParentNativeWindow = parentWidget->GetNativeData(NS_NATIVE_WIDGET);
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP AppWindow::SetParentNativeWindow(
+    nativeWindow aParentNativeWindow) {
+  // XXX First Check In
+  NS_ASSERTION(false, "Not Yet Implemented");
+  return NS_OK;
+}
+
+NS_IMETHODIMP AppWindow::SetFocus() {
+  // XXX First Check In
+  NS_ASSERTION(false, "Not Yet Implemented");
   return NS_OK;
 }
 
@@ -1198,7 +1271,7 @@ bool AppWindow::LoadPositionFromXUL(int32_t aSpecWidth, int32_t aSpecHeight) {
 
   if (gotPosition) {
     // Our position will be relative to our parent, if any
-    nsCOMPtr<nsIBaseWindow> parent(do_QueryReferent(mParentWindow));
+    nsCOMPtr<nsIBaseWindow153> parent(do_QueryReferent(mParentWindow));
     if (parent) {
       const DesktopIntPoint parentPos = RoundedToInt(
           parent->GetPosition() / parent->DevicePixelsPerDesktopPixel());
@@ -1389,10 +1462,10 @@ void AppWindow::StaggerPosition(int32_t& aRequestedX, int32_t& aRequestedY,
   bool gotScreen = false;
 
   {  // fetch screen coordinates
-    nsCOMPtr<nsIScreenManager> screenMgr(
+    nsCOMPtr<nsIScreenManager153> screenMgr(
         do_GetService("@mozilla.org/gfx/screenmanager;1"));
     if (screenMgr) {
-      nsCOMPtr<nsIScreen> ourScreen;
+      nsCOMPtr<nsIScreen153> ourScreen;
       // The coordinates here are already display pixels
       // XXX aSpecWidth and aSpecHeight are CSS pixels!
       screenMgr->ScreenForRect(aRequestedX, aRequestedY, aSpecWidth,
@@ -1434,7 +1507,7 @@ void AppWindow::StaggerPosition(int32_t& aRequestedX, int32_t& aRequestedY,
       nsCOMPtr<nsIAppWindow> listAppWindow(do_QueryInterface(supportsWindow));
       if (listAppWindow != ourAppWindow) {
         int32_t listX, listY;
-        nsCOMPtr<nsIBaseWindow> listBaseWindow(
+        nsCOMPtr<nsIBaseWindow153> listBaseWindow(
             do_QueryInterface(supportsWindow));
         listBaseWindow->GetPosition(&listX, &listY);
         double scale;
@@ -1823,7 +1896,7 @@ nsresult AppWindow::MaybeSaveEarlyWindowPersistentValues(
   bool const autoTouchModePref =
       Preferences::GetBool("browser.touchmode.auto", false);
   if (autoTouchModePref) {
-    nsCOMPtr<nsIWindowsUIUtils> uiUtils(
+    nsCOMPtr<nsIWindowsUIUtils153> uiUtils(
         do_GetService("@mozilla.org/windows-ui-utils;1"));
     if (!NS_WARN_IF(!uiUtils)) {
       // We switch to the touch-optimized layout in both Win10 and Win11 tablet-
@@ -1920,7 +1993,7 @@ void AppWindow::MaybeSavePersistentPositionAndSize(
   DesktopToLayoutDeviceScale posScale = DevicePixelsPerDesktopPixel();
 
   // make our position relative to our parent, if any
-  nsCOMPtr<nsIBaseWindow> parent(do_QueryReferent(mParentWindow));
+  nsCOMPtr<nsIBaseWindow153> parent(do_QueryReferent(mParentWindow));
   if (parent) {
     int32_t parentX, parentY;
     if (NS_SUCCEEDED(parent->GetPosition(&parentX, &parentY))) {
@@ -2107,7 +2180,7 @@ nsresult AppWindow::GetPrimaryContentShellSize(int32_t* aWidth,
                                                int32_t* aHeight) {
   NS_ENSURE_STATE(mPrimaryContentShell);
 
-  nsCOMPtr<nsIBaseWindow> shellWindow(do_QueryInterface(mPrimaryContentShell));
+  nsCOMPtr<nsIBaseWindow153> shellWindow(do_QueryInterface(mPrimaryContentShell));
   NS_ENSURE_STATE(shellWindow);
 
   LayoutDeviceIntSize sizeDev = shellWindow->GetSize();
@@ -2162,7 +2235,7 @@ NS_IMETHODIMP AppWindow::SizeShellTo(nsIDocShellTreeItem153* aShellItem,
   // shell.  For now we are hacking and doing delta sizing.  This is bad
   // because it assumes all size we add will go to the shell which probably
   // won't happen.
-  nsCOMPtr<nsIBaseWindow> shellAsWin(do_QueryInterface(aShellItem));
+  nsCOMPtr<nsIBaseWindow153> shellAsWin(do_QueryInterface(aShellItem));
   NS_ENSURE_TRUE(shellAsWin, NS_ERROR_FAILURE);
 
   int32_t width = 0;
@@ -2291,7 +2364,7 @@ NS_IMETHODIMP AppWindow::GetHasPrimaryContent(bool* aResult) {
 }
 
 void AppWindow::EnableParent(bool aEnable) {
-  if (nsCOMPtr<nsIBaseWindow> parentWindow = do_QueryReferent(mParentWindow)) {
+  if (nsCOMPtr<nsIBaseWindow153> parentWindow = do_QueryReferent(mParentWindow)) {
     if (nsCOMPtr<nsIWidget> parentWidget = parentWindow->GetMainWidget()) {
       parentWidget->Enable(aEnable);
     }
@@ -3204,10 +3277,11 @@ void AppWindow::ConstrainToOpenerScreen(int32_t* aX, int32_t* aY) {
 
   int32_t left, top, width, height;
   // Constrain initial positions to the same screen as opener
-  nsCOMPtr<nsIScreenManager> screenmgr =
+  nsCOMPtr<nsIScreenManager153> screenmgr =
       do_GetService("@mozilla.org/gfx/screenmanager;1");
   if (screenmgr) {
-    nsCOMPtr<nsIScreen> screen = screenmgr->ScreenForRect(mOpenerScreenRect);
+    nsCOMPtr<nsIScreen153> screen =
+        screenmgr->ScreenForRect(mOpenerScreenRect);
     if (screen) {
       screen->GetAvailRectDisplayPix(&left, &top, &width, &height);
       if (*aX < left || *aX > left + width) {

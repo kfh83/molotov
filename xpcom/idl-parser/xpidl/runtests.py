@@ -18,7 +18,7 @@ import unittest
 
 import mozunit
 
-from xpidl import header, jsonxpt, rust, typescript, xpidl
+from xpidl import header, jsonxpt, rust, rust_macros, typescript, xpidl
 
 
 class TestParser(unittest.TestCase):
@@ -398,6 +398,143 @@ attribute long bar;
         with self.assertRaises(xpidl.IDLError) as e:
             i.resolve([], self.p, {})
         self.assertIn("must fit within uint8_t", e.exception.args[0])
+
+    def testCxxRenamedInterfaces(self):
+        # A restored 52 interface listed in CXX_RENAMED_INTERFACES is C++/Rust
+        # nsIFoo52 and its 153 twin is C++/Rust nsIFoo; the typelib keeps the
+        # IDL names.
+        self.assertIn("nsIPrincipal", xpidl.CXX_RENAMED_INTERFACES)
+        i = self.p.parse(
+            """
+        [scriptable, uuid(00000000-0000-0000-c000-000000000046)]
+        interface nsISupports {};
+        interface nsIPrincipal153;
+        [scriptable, uuid(3da7b133-f1a0-4de9-a2bc-5c49014c1077)]
+        interface nsIPrincipal : nsISupports {
+          boolean equals(in nsIPrincipal other);
+          %{C++
+          inline bool Equals(nsIPrincipal* aOther) { return !!aOther; }
+          %}
+        };
+        [scriptable, uuid(f75f502d-79fd-48be-a079-e5a7b8f80c8b)]
+        interface nsIPrincipal153 : nsISupports {
+          cenum kind : 8 { A = 1 };
+          boolean equals(in nsIPrincipal153 other);
+          nsIPrincipal153_kind getKind();
+        };
+        [scriptable, uuid(5b0c3c2e-8f61-4d55-9e0b-2a4e1f6d7c80)]
+        interface user : nsIPrincipal153 {
+          void take(in nsIPrincipal153 a, in nsIPrincipal b);
+        };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+
+        class FdMock:
+            def __init__(self):
+                self.data = ""
+
+            def write(self, s):
+                self.data += s
+
+        fd = FdMock()
+        header.print_header(i, fd, filename="f", relpath="f")
+        h = fd.data
+        self.assertIn("class nsIPrincipal; /* forward declaration */", h)
+        self.assertIn("#define NS_IPRINCIPAL52_IID", h)
+        self.assertIn("class nsIPrincipal52 : public nsISupports", h)
+        self.assertIn("#define NS_DECL_NSIPRINCIPAL52 ", h)
+        self.assertIn("#define NS_FORWARD_NSIPRINCIPAL52(_to) ", h)
+        self.assertIn("Equals(nsIPrincipal52 *other, bool *_retval)", h)
+        self.assertIn(
+            "#define nsIPrincipal nsIPrincipal52\nclass nsIPrincipal52", h
+        )
+        self.assertIn("#undef nsIPrincipal\n", h)
+        self.assertIn("#define NS_IPRINCIPAL_IID", h)
+        self.assertIn("class NS_NO_VTABLE nsIPrincipal : public nsISupports", h)
+        self.assertIn("#define NS_DECL_NSIPRINCIPAL ", h)
+        self.assertIn("Equals(nsIPrincipal *other, bool *_retval)", h)
+        self.assertIn("GetKind(nsIPrincipal::kind *_retval)", h)
+        self.assertIn("class NS_NO_VTABLE user : public nsIPrincipal", h)
+        self.assertIn("Take(nsIPrincipal *a, nsIPrincipal52 *b)", h)
+
+        typelib = {t["name"]: t for t in jsonxpt.build_typelib(i)}
+        self.assertEqual(
+            typelib["nsIPrincipal"]["uuid"], "3da7b133-f1a0-4de9-a2bc-5c49014c1077"
+        )
+        self.assertEqual(
+            typelib["nsIPrincipal153"]["uuid"], "f75f502d-79fd-48be-a079-e5a7b8f80c8b"
+        )
+        self.assertEqual(typelib["user"]["parent"], "nsIPrincipal153")
+        take = typelib["user"]["methods"][0]
+        self.assertEqual(
+            [p["type"]["name"] for p in take["params"]],
+            ["nsIPrincipal153", "nsIPrincipal"],
+        )
+
+        fd = FdMock()
+        rust.print_rust_bindings(i, fd, "f")
+        r = fd.data
+        self.assertIn("pub struct nsIPrincipal52 {", r)
+        self.assertIn("pub struct nsIPrincipal52VTable {", r)
+        self.assertIn("pub struct nsIPrincipal {", r)
+        self.assertIn("pub __base: nsIPrincipalVTable,", r)
+        self.assertIn("this: *const user, a: *const nsIPrincipal, b: *const nsIPrincipal52", r)
+        self.assertNotIn("nsIPrincipal153 {", r)
+
+        fd = FdMock()
+        rust_macros.print_rust_macros_bindings(i, fd, "f")
+        self.assertIn('name: "nsIPrincipal52",', fd.data)
+        self.assertIn('base: Some("nsIPrincipal"),', fd.data)
+
+    def testCxxRenamedMembersAndTwinCData(self):
+        # A 52 block's method listed in CXX_RENAMED_MEMBERS gets another C++
+        # name; the %{C++ code of a 52 block whose 153 twin is declared in the
+        # same file sees the mapped 52 interface names.
+        i = self.p.parse(
+            """
+        [scriptable, uuid(00000000-0000-0000-c000-000000000046)]
+        interface nsISupports {};
+        interface nsIPrincipal;
+        interface nsIPrincipal153;
+        [scriptable, uuid(6e5f2c4a-7a46-4c1b-9a2b-6f3c5a7d8e91)]
+        interface nsILoadInfo : nsISupports {
+          [noscript, notxpcom, nostdcall, binaryname(TriggeringPrincipal)]
+          nsIPrincipal binaryTriggeringPrincipal();
+          %{C++
+          inline bool Has(nsIPrincipal* aP) { return !!aP; }
+          %}
+        };
+        [scriptable, uuid(7a6f3d5b-8b57-4d2c-8b3c-7a4d6b8e9fa2)]
+        interface nsILoadInfo153 : nsILoadInfo {
+          [noscript, notxpcom, nostdcall, binaryname(TriggeringPrincipal)]
+          nsIPrincipal153 binaryTriggeringPrincipal153();
+        };
+        """,
+            filename="f",
+        )
+        i.resolve([], self.p, {})
+
+        class FdMock:
+            def __init__(self):
+                self.data = ""
+
+            def write(self, s):
+                self.data += s
+
+        fd = FdMock()
+        header.print_header(i, fd, filename="f", relpath="f")
+        h = fd.data
+        self.assertIn("virtual nsIPrincipal52 * TriggeringPrincipal52(void) = 0;", h)
+        self.assertIn("virtual nsIPrincipal * TriggeringPrincipal(void) = 0;", h)
+        self.assertIn("#define nsIPrincipal nsIPrincipal52\nclass nsILoadInfo", h)
+        self.assertEqual(h.count("#define nsIPrincipal nsIPrincipal52\n"), 1)
+
+        typelib = {t["name"]: t for t in jsonxpt.build_typelib(i)}
+        self.assertEqual(
+            typelib["nsILoadInfo"]["methods"][0]["name"], "binaryTriggeringPrincipal"
+        )
 
 
 class TestTypescript(unittest.TestCase):

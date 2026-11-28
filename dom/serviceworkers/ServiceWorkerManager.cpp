@@ -3804,19 +3804,11 @@ nsresult PrepareWindowPromise(mozIDOMWindow* aWindow,
   return rv.StealNSResult();
 }
 
-// 52 returned DOM promises as nsISupports. A 153 Promise is not an
-// nsISupports, so hand out an XPCOM wrapper of its JS object; XPConnect
-// unwraps it back to the promise when it reaches JS.
+// 52 returned DOM promises as nsISupports, which script received as the
+// promise itself.
 nsresult PromiseToSupports(nsIGlobalObject* aGlobal, Promise* aPromise,
                            nsISupports** aResult) {
-  AutoJSAPI jsapi;
-  if (NS_WARN_IF(!jsapi.Init(aGlobal))) {
-    return NS_ERROR_FAILURE;
-  }
-  JS::Rooted<JSObject*> promiseObj(jsapi.cx(), aPromise->PromiseObj());
-  return nsContentUtils::XPConnect()->WrapJS(
-      jsapi.cx(), promiseObj, NS_GET_IID(nsISupports),
-      reinterpret_cast<void**>(aResult));
+  return aPromise->ToSupports52(aResult);
 }
 
 }  // namespace

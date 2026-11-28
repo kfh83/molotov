@@ -133,6 +133,264 @@ using namespace mozilla;
 
 namespace {
 
+// 52's nsIGfxInfo for a GfxInfoBase (nsIGfxInfo153). A tear-off: 52 and 153
+// both declare FEATURE_* constants, so one class can't inherit both twins.
+class GfxInfo52 final : public nsIGfxInfo52 {
+ public:
+  explicit GfxInfo52(GfxInfoBase* aBase) : mBase(aBase) {}
+
+  NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSIGFXINFO52
+
+ private:
+  ~GfxInfo52() = default;
+
+  nsIGfxInfo* Base() { return static_cast<nsIGfxInfo*>(mBase.get()); }
+
+  RefPtr<GfxInfoBase> mBase;
+};
+
+// 52's FEATURE_* numbers (index) as 153 FeatureType values.
+const int32_t kFeatures52[] = {
+    nsIGfxInfo::FEATURE_INVALID,
+    // 153 has no Direct2D blocklist feature; D2D needs D3D11 layers.
+    nsIGfxInfo::FEATURE_DIRECT3D_11_LAYERS,
+    nsIGfxInfo::FEATURE_DIRECT3D_9_LAYERS,
+    nsIGfxInfo::FEATURE_DIRECT3D_10_LAYERS,
+    nsIGfxInfo::FEATURE_DIRECT3D_10_1_LAYERS,
+    nsIGfxInfo::FEATURE_OPENGL_LAYERS,
+    nsIGfxInfo::FEATURE_WEBGL_OPENGL,
+    nsIGfxInfo::FEATURE_WEBGL_ANGLE,
+    nsIGfxInfo::FEATURE_WEBGL_MSAA,
+    nsIGfxInfo::FEATURE_STAGEFRIGHT,
+    nsIGfxInfo::FEATURE_WEBRTC_HW_ACCELERATION_H264,
+    nsIGfxInfo::FEATURE_DIRECT3D_11_LAYERS,
+    nsIGfxInfo::FEATURE_HARDWARE_VIDEO_DECODING,
+    nsIGfxInfo::FEATURE_DIRECT3D_11_ANGLE,
+    nsIGfxInfo::FEATURE_WEBRTC_HW_ACCELERATION_ENCODE,
+    nsIGfxInfo::FEATURE_WEBRTC_HW_ACCELERATION_DECODE,
+    nsIGfxInfo::FEATURE_CANVAS2D_ACCELERATION,
+    nsIGfxInfo::FEATURE_VP8_HW_DECODE,
+    nsIGfxInfo::FEATURE_VP9_HW_DECODE,
+    nsIGfxInfo::FEATURE_DX_INTEROP2,
+};
+
+bool Feature52To153(int32_t aFeature52, int32_t* aFeature) {
+  if (aFeature52 <= 0 ||
+      aFeature52 >= int32_t(std::size(kFeatures52))) {
+    return false;
+  }
+  *aFeature = kFeatures52[aFeature52];
+  return true;
+}
+
+// 153 statuses 1-7 have 52's numbers; the later ones map to the nearest.
+int32_t Status153To52(int32_t aStatus) {
+  switch (aStatus) {
+    case nsIGfxInfo::FEATURE_STATUS_OK:
+    case nsIGfxInfo::FEATURE_STATUS_UNKNOWN:
+    case nsIGfxInfo::FEATURE_BLOCKED_DRIVER_VERSION:
+    case nsIGfxInfo::FEATURE_BLOCKED_DEVICE:
+    case nsIGfxInfo::FEATURE_DISCOURAGED:
+    case nsIGfxInfo::FEATURE_BLOCKED_OS_VERSION:
+    case nsIGfxInfo::FEATURE_BLOCKED_MISMATCHED_VERSION:
+      return aStatus;
+    case nsIGfxInfo::FEATURE_ALLOW_ALWAYS:
+    case nsIGfxInfo::FEATURE_ALLOW_QUALIFIED:
+      return nsIGfxInfo52::FEATURE_STATUS_OK;
+    case nsIGfxInfo::FEATURE_DENIED:
+    case nsIGfxInfo::FEATURE_BLOCKED_PLATFORM_TEST:
+      return nsIGfxInfo52::FEATURE_BLOCKED_DEVICE;
+    default:
+      return nsIGfxInfo52::FEATURE_STATUS_UNKNOWN;
+  }
+}
+
+}  // namespace
+
+NS_IMPL_ADDREF(GfxInfo52)
+NS_IMPL_RELEASE(GfxInfo52)
+
+NS_IMETHODIMP
+GfxInfo52::QueryInterface(REFNSIID aIID, void** aResult) {
+  if (aIID.Equals(NS_GET_IID(nsIGfxInfo52))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIGfxInfo52*>(this);
+    return NS_OK;
+  }
+  return mBase->QueryInterface(aIID, aResult);
+}
+
+#define GFXINFO52_FORWARD(_getter, _type) \
+  NS_IMETHODIMP GfxInfo52::_getter(_type aValue) {  \
+    return Base()->_getter(aValue);                 \
+  }
+GFXINFO52_FORWARD(GetDWriteEnabled, bool*)
+GFXINFO52_FORWARD(GetDWriteVersion, nsAString&)
+GFXINFO52_FORWARD(GetCleartypeParameters, nsAString&)
+GFXINFO52_FORWARD(GetContentBackend, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDescription, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDescription2, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDriver, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDriver2, nsAString&)
+GFXINFO52_FORWARD(GetAdapterVendorID, nsAString&)
+GFXINFO52_FORWARD(GetAdapterVendorID2, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDeviceID, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDeviceID2, nsAString&)
+GFXINFO52_FORWARD(GetAdapterSubsysID, nsAString&)
+GFXINFO52_FORWARD(GetAdapterSubsysID2, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDriverVersion, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDriverVersion2, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDriverDate, nsAString&)
+GFXINFO52_FORWARD(GetAdapterDriverDate2, nsAString&)
+GFXINFO52_FORWARD(GetIsGPU2Active, bool*)
+#undef GFXINFO52_FORWARD
+
+#define GFXINFO52_FORWARD_JS(_method)                             \
+  NS_IMETHODIMP GfxInfo52::_method(JSContext* aCx,                \
+                                   JS::MutableHandle<JS::Value> aRv) { \
+    return Base()->_method(aCx, aRv);                             \
+  }
+GFXINFO52_FORWARD_JS(GetMonitors)
+GFXINFO52_FORWARD_JS(GetInfo)
+GFXINFO52_FORWARD_JS(GetFeatureLog)
+GFXINFO52_FORWARD_JS(GetFeatures)
+GFXINFO52_FORWARD_JS(GetActiveCrashGuards)
+#undef GFXINFO52_FORWARD_JS
+
+// 153 removed Direct2D.
+NS_IMETHODIMP
+GfxInfo52::GetD2DEnabled(bool* aEnabled) {
+  *aEnabled = false;
+  return NS_OK;
+}
+
+static void AdapterRAM52(uint32_t aRAM, nsAString& aOut) {
+  aOut.Truncate();
+  aOut.AppendInt(aRAM);
+}
+
+// The getter runs before |ram| is read: argument evaluation order is
+// unspecified (MSVC-ABI builds go right to left).
+NS_IMETHODIMP
+GfxInfo52::GetAdapterRAM(nsAString& aRAM) {
+  uint32_t ram = 0;
+  nsresult rv = Base()->GetAdapterRAM(&ram);
+  NS_ENSURE_SUCCESS(rv, rv);
+  AdapterRAM52(ram, aRAM);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+GfxInfo52::GetAdapterRAM2(nsAString& aRAM) {
+  uint32_t ram = 0;
+  nsresult rv = Base()->GetAdapterRAM2(&ram);
+  NS_ENSURE_SUCCESS(rv, rv);
+  AdapterRAM52(ram, aRAM);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+GfxInfo52::GetFailures(uint32_t* aFailureCount, int32_t** aIndices,
+                       char*** aFailures) {
+  NS_ENSURE_ARG_POINTER(aFailureCount);
+  NS_ENSURE_ARG_POINTER(aFailures);
+  *aFailureCount = 0;
+  *aFailures = nullptr;
+  if (aIndices) {
+    *aIndices = nullptr;
+  }
+  nsTArray<int32_t> indices;
+  nsTArray<nsCString> failures;
+  nsresult rv = Base()->GetFailures(indices, failures);
+  NS_ENSURE_SUCCESS(rv, rv);
+  uint32_t count = failures.Length();
+  if (!count) {
+    return NS_OK;
+  }
+  *aFailures = static_cast<char**>(moz_xmalloc(count * sizeof(char*)));
+  for (uint32_t i = 0; i < count; ++i) {
+    (*aFailures)[i] = moz_xstrdup(failures[i].get());
+  }
+  if (aIndices) {
+    *aIndices = static_cast<int32_t*>(moz_xmalloc(count * sizeof(int32_t)));
+    for (uint32_t i = 0; i < count; ++i) {
+      (*aIndices)[i] = i < indices.Length() ? indices[i] : -1;
+    }
+  }
+  *aFailureCount = count;
+  return NS_OK;
+}
+
+NS_IMETHODIMP_(void)
+GfxInfo52::LogFailure(const nsACString& aFailure) {
+  Base()->LogFailure(aFailure);
+}
+
+NS_IMETHODIMP
+GfxInfo52::GetFeatureStatus(int32_t aFeature, nsACString& aFailureId,
+                            int32_t* aStatus) {
+  int32_t feature;
+  if (!Feature52To153(aFeature, &feature)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  int32_t status = 0;
+  nsresult rv = Base()->GetFeatureStatus(feature, aFailureId, &status);
+  NS_ENSURE_SUCCESS(rv, rv);
+  *aStatus = Status153To52(status);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+GfxInfo52::GetFeatureSuggestedDriverVersion(int32_t aFeature,
+                                            nsAString& aVersion) {
+  int32_t feature;
+  if (!Feature52To153(aFeature, &feature)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  return Base()->GetFeatureSuggestedDriverVersion(feature, aVersion);
+}
+
+// 52 created a WebGL context here; 153 has no equivalent.
+NS_IMETHODIMP
+GfxInfo52::GetWebGLParameter(const nsAString& aParam, nsAString& aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP_(void)
+GfxInfo52::GetData() { Base()->GetData(); }
+
+// Script sees both declarations; 52's nsIGfxInfo is a tear-off (GfxInfo52).
+#define NS_GFXINFOBASE_CLASSINFO_CID                 \
+  {0x983c9a6a,                                       \
+   0x0407,                                           \
+   0x477f,                                           \
+   {0x9c, 0x38, 0xb6, 0xa3, 0xb3, 0xb5, 0x71, 0xf8}}
+NS_IMPL_CLASSINFO(GfxInfoBase, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_GFXINFOBASE_CLASSINFO_CID)
+#ifdef DEBUG
+NS_IMPL_CI_INTERFACE_GETTER(GfxInfoBase, nsIGfxInfo52, nsIGfxInfo,
+                            nsIGfxInfoDebug, nsIGfxInfoDebug153, nsIObserver,
+                            nsISupportsWeakReference)
+#else
+NS_IMPL_CI_INTERFACE_GETTER(GfxInfoBase, nsIGfxInfo52, nsIGfxInfo, nsIObserver,
+                            nsISupportsWeakReference)
+#endif
+
+NS_IMPL_ADDREF(GfxInfoBase)
+NS_IMPL_RELEASE(GfxInfoBase)
+
+NS_INTERFACE_MAP_BEGIN(GfxInfoBase)
+  NS_INTERFACE_MAP_ENTRY(nsIGfxInfo)
+  NS_INTERFACE_MAP_ENTRY(nsIObserver)
+  NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
+  if (aIID.Equals(NS_GET_IID(nsIGfxInfo52))) {
+    foundInterface = static_cast<nsIGfxInfo52*>(new GfxInfo52(this));
+  } else
+  NS_IMPL_QUERY_CLASSINFO(GfxInfoBase)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIGfxInfo)
+NS_INTERFACE_MAP_END
+
 #define BLOCKLIST_PREF_BRANCH "gfx.blacklist."
 #define SUGGESTED_VERSION_PREF BLOCKLIST_PREF_BRANCH "suggested-driver-version"
 

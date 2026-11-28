@@ -8,11 +8,50 @@ ChromeUtils.defineESModuleGetters(lazy, {
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
 });
 
+// Logins reach script as XPConnect wrappers. Without class info a wrapper
+// exposes only the interfaces it was queried for in that scope (often just the
+// 52 nsILoginInfo a method returned), so 153 members such as `origin` would be
+// missing. With class info every wrapper exposes all of them. nsILoginInfo153
+// comes first so its optional-argument `init` wins the shared name.
+const LOGIN_INFO_INTERFACES = [
+  Ci.nsILoginInfo153,
+  Ci.nsILoginInfo,
+  Ci.nsILoginMetaInfo153,
+  Ci.nsILoginMetaInfo,
+];
+
+// One class info object for all logins, so XPConnect shares their prototype.
+const loginInfoClassInfo = {
+  QueryInterface: ChromeUtils.generateQI(["nsIClassInfo"]),
+  getInterfaces(count) {
+    count.value = LOGIN_INFO_INTERFACES.length;
+    return LOGIN_INFO_INTERFACES;
+  },
+  getScriptableHelper() {
+    return null;
+  },
+  contractID: "@mozilla.org/login-manager/loginInfo;1",
+  classDescription: "LoginInfo",
+  classID: Components.ID("{0f2f347c-1e4f-40cc-8efd-792dea70a85e}"),
+  flags: 0,
+};
+
 export function nsLoginInfo() {}
 
 nsLoginInfo.prototype = {
   classID: Components.ID("{0f2f347c-1e4f-40cc-8efd-792dea70a85e}"),
-  QueryInterface: ChromeUtils.generateQI(["nsILoginInfo", "nsILoginMetaInfo"]),
+  QueryInterface(iid) {
+    if (iid.equals(Ci.nsIClassInfo)) {
+      return loginInfoClassInfo;
+    }
+    if (
+      iid.equals(Ci.nsISupports) ||
+      LOGIN_INFO_INTERFACES.some(iface => iid.equals(iface))
+    ) {
+      return this;
+    }
+    throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
+  },
 
   //
   // nsILoginInfo interfaces...
@@ -55,11 +94,19 @@ nsLoginInfo.prototype = {
     return this.origin;
   },
 
+  set hostname(aHostname) {
+    this.origin = aHostname;
+  },
+
   /**
    * @deprecated Use `formActionOrigin` instead.
    */
   get formSubmitURL() {
     return this.formActionOrigin;
+  },
+
+  set formSubmitURL(aFormSubmitURL) {
+    this.formActionOrigin = aFormSubmitURL;
   },
 
   init(
@@ -104,7 +151,7 @@ nsLoginInfo.prototype = {
 
   clone() {
     let clone = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(
-      Ci.nsILoginInfo
+      Ci.nsILoginInfo153
     );
     clone.init(
       this.origin,
@@ -117,7 +164,7 @@ nsLoginInfo.prototype = {
     );
 
     // Copy nsILoginMetaInfo props
-    clone.QueryInterface(Ci.nsILoginMetaInfo);
+    clone.QueryInterface(Ci.nsILoginMetaInfo153);
     clone.guid = this.guid;
     clone.timeCreated = this.timeCreated;
     clone.timeLastUsed = this.timeLastUsed;

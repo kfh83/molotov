@@ -840,6 +840,121 @@ nsProfiler::GetBufferInfo(uint32_t* aCurrentPosition, uint32_t* aTotalSize,
   return NS_OK;
 }
 
+NS_IMETHODIMP
+nsProfiler::CanProfile(bool* aCanProfile) {
+  *aCanProfile = true;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::StartProfiler(uint32_t aEntries, double aInterval,
+                          const char** aFeatures, uint32_t aFeatureCount,
+                          const char** aThreadNameFilters,
+                          uint32_t aFilterCount) {
+  ResetGathering(NS_ERROR_DOM_ABORT_ERR);
+  uint32_t features = ParseFeaturesFromStringArray(aFeatures, aFeatureCount);
+  profiler_start(PowerOfTwo32(aEntries), aInterval, features,
+                 aThreadNameFilters, aFilterCount, 0, Nothing());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::StopProfiler() {
+  ResetGathering(NS_ERROR_DOM_ABORT_ERR);
+  profiler_stop();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::PauseSampling() {
+  profiler_pause();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::ResumeSampling() {
+  profiler_resume();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::AddMarker(const char* aMarker) {
+  PROFILER_MARKER_UNTYPED(ProfilerString8View::WrapNullTerminatedString(aMarker),
+                          OTHER);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::GetProfileDataAsync(double aSinceTime, JSContext* aCx,
+                                nsISupports** aResult) {
+  RefPtr<Promise> promise;
+  nsresult rv = GetProfileDataAsync(aSinceTime, aCx, getter_AddRefs(promise));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return promise->ToSupports52(aResult);
+}
+
+NS_IMETHODIMP
+nsProfiler::GetFeatures(uint32_t* aCount, char*** aFeatures) {
+  nsTArray<nsCString> features;
+  GetFeatures(features);
+  uint32_t len = features.Length();
+  *aCount = len;
+  if (!len) {
+    *aFeatures = nullptr;
+    return NS_OK;
+  }
+  char** featureList = static_cast<char**>(moz_xmalloc(len * sizeof(char*)));
+  for (uint32_t i = 0; i < len; ++i) {
+    featureList[i] = moz_xstrdup(features[i].get());
+  }
+  *aFeatures = featureList;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::GetStartParams(nsIProfilerStartParams** aStartParams) {
+  *aStartParams = nullptr;
+  if (!profiler_is_active()) {
+    return NS_OK;
+  }
+  int entries = 0;
+  Maybe<double> duration;
+  double interval = 0;
+  uint32_t features = 0;
+  uint64_t activeTabID = 0;
+  Vector<const char*, 0, MallocAllocPolicy> filters;
+  profiler_get_start_params(&entries, &duration, &interval, &features,
+                            &filters, &activeTabID);
+  nsTArray<nsCString> filterArray;
+  for (const char* filter : filters) {
+    filterArray.AppendElement(filter);
+  }
+  nsCOMPtr<nsIProfilerStartParams> params =
+      new nsProfilerStartParams(entries, duration, interval, features,
+                                std::move(filterArray), activeTabID);
+  params.forget(aStartParams);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::GetProfileGatherer(nsISupports** aProfileGatherer) {
+  *aProfileGatherer = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsProfiler::GetSharedLibraryInformation(nsAString& aResult) {
+  JSONStringWriteFunc<nsCString> buffer;
+  JSONWriter w(buffer, JSONWriter::SingleLineStyle);
+  w.StartArrayElement();
+  SharedLibraryInfo sharedLibraryInfo = SharedLibraryInfo::GetInfoForSelf();
+  sharedLibraryInfo.SortByAddress();
+  AppendSharedLibraries(w, sharedLibraryInfo);
+  w.EndArray();
+  CopyUTF8toUTF16(buffer.StringCRef(), aResult);
+  return NS_OK;
+}
+
 bool nsProfiler::SendProgressRequest(PendingProfile& aPendingProfile) {
   RefPtr<ProfilerParent::SingleProcessProgressPromise> progressPromise =
       ProfilerParent::RequestGatherProfileProgress(aPendingProfile.childPid);

@@ -273,5 +273,48 @@ void ImageResource::NotifyDrawingObservers() {
 }
 #endif
 
+// The 52 imgIContainer members the later interface lacks.
+
+NS_IMETHODIMP
+Image::GetIntrinsicSize(nsSize* aIntrinsicSize) {
+  return GetIntrinsicSizeInAppUnits(aIntrinsicSize);
+}
+
+// 52 reported the ratio as a size: the image's pixel size where it has one.
+NS_IMETHODIMP
+Image::GetIntrinsicRatio(nsSize* aIntrinsicRatio) {
+  AspectRatio ratio = GetIntrinsicRatio();
+  if (!ratio) {
+    return NS_ERROR_FAILURE;
+  }
+  int32_t width = 0;
+  int32_t height = 0;
+  if (NS_SUCCEEDED(GetWidth(&width)) && NS_SUCCEEDED(GetHeight(&height)) &&
+      width > 0 && height > 0) {
+    *aIntrinsicRatio = nsSize(width, height);
+    return NS_OK;
+  }
+  const nscoord unit = AppUnitsPerCSSPixel();
+  *aIntrinsicRatio = nsSize(NSToCoordRound(ratio.ApplyToFloat(float(unit))),
+                            unit);
+  return NS_OK;
+}
+
+// Images render through WebRender image providers; there are no layer image
+// containers to hand out.
+NS_IMETHODIMP_(already_AddRefed<layers::ImageContainer>)
+Image::GetImageContainer(WindowRenderer* aManager, uint32_t aFlags) {
+  return nullptr;
+}
+
+NS_IMETHODIMP_(ImgDrawResult)
+Image::Draw(gfxContext* aContext, const nsIntSize& aSize,
+            const ImageRegion& aRegion, uint32_t aWhichFrame,
+            gfx::SamplingFilter aSamplingFilter,
+            const Maybe<SVGImageContext>& aSVGContext, uint32_t aFlags) {
+  return Draw(aContext, aSize, aRegion, aWhichFrame, aSamplingFilter,
+              aSVGContext ? *aSVGContext : SVGImageContext(), aFlags, 1.0f);
+}
+
 }  // namespace image
 }  // namespace mozilla

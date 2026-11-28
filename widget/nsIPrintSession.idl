@@ -1,0 +1,11 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#include "nsISupports.idl"
+
+// Interim declaration with the 52 IID; the members come with the removed-interface restore.
+[uuid(424ae4bb-10ca-4f35-b84e-eab893322df4)]
+interface nsIPrintSession : nsISupports
+{
+};

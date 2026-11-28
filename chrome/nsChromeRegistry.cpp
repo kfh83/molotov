@@ -35,6 +35,7 @@
 #include "nsIWebNavigation.h"
 #include "nsIWindowMediator.h"
 #include "nsPIDOMWindow.h"
+#include "nsPIDOMWindowInlines.h"
 
 nsChromeRegistry* nsChromeRegistry::gChromeRegistry;
 

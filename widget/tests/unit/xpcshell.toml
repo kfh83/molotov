@@ -17,3 +17,25 @@ run-if = [
 run-if = [
   "os == 'mac'",
 ]
+
+["test_nsIFilePicker_52.js"]
+run-if = [
+  "os == 'win'",
+]
+
+["test_nsIGfxInfo_52.js"]
+run-if = [
+  "os == 'win'",
+]
+
+["test_nsIPrintSettings_52.js"]
+
+["test_nsIScreen_52.js"]
+
+["test_nsITransferable_52.js"]
+headless = true
+
+["test_nsIWinTaskbar_52.js"]
+run-if = [
+  "os == 'win'",
+]

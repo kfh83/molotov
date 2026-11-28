@@ -138,6 +138,7 @@ XPIDL_SOURCES += [
     "nsIPaperMargin.idl",
     "nsIPrinter.idl",
     "nsIPrinterList.idl",
+    "nsIPrintSession.idl",
     "nsIPrintSettings.idl",
     "nsIPrintSettingsService.idl",
     "nsIScreen.idl",
@@ -259,6 +260,7 @@ UNIFIED_SOURCES += [
     "nsAutoRollup.cpp",
     "nsBaseAppShell.cpp",
     "nsBaseClipboard.cpp",
+    "nsClipboard52.cpp",
     "nsClipboardHelper.cpp",
     "nsClipboardProxy.cpp",
     "nsColorPickerProxy.cpp",
@@ -325,6 +327,7 @@ if CONFIG["NS_PRINTING"]:
 # nsBaseDragService.cpp moved out of UNIFIED to fix xgill crash (bug 1259850) after moving widget/ContentHelper -> apz/util/TouchActionHelper
 SOURCES += [
     "nsBaseDragService.cpp",
+    "nsDragService52.cpp",
     "nsIWidget.cpp",
     "ScreenManager.cpp",
 ]

@@ -6,18 +6,23 @@ DIRS += [
     "libeditor",
     "spellchecker",
     "txmgr",
+    "txtsvc",
     "composer",
 ]
 
 XPIDL_SOURCES += [
+    "nsIContentFilter.idl",
     "nsIDocumentStateListener.idl",
     "nsIEditActionListener.idl",
     "nsIEditor.idl",
     "nsIEditorMailSupport.idl",
+    "nsIEditorObserver.idl",
     "nsIEditorSpellCheck.idl",
     "nsIHTMLAbsPosEditor.idl",
     "nsIHTMLEditor.idl",
+    "nsIHTMLEditor153.idl",
     "nsIHTMLInlineTableEditor.idl",
+    "nsIHTMLObjectResizeListener.idl",
     "nsIHTMLObjectResizer.idl",
     "nsITableEditor.idl",
 ]

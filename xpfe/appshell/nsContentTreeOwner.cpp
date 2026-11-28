@@ -62,9 +62,12 @@ NS_INTERFACE_MAP_BEGIN(nsContentTreeOwner)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocShellTreeOwner153)
   NS_INTERFACE_MAP_ENTRY(nsIDocShellTreeOwner153)
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
+  NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome)
+  NS_INTERFACE_MAP_ENTRY(nsIWebBrowserChrome52)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWindowProvider)
+  NS_INTERFACE_MAP_ENTRY(nsIWindowProvider52)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
 NS_INTERFACE_MAP_END
 
@@ -330,6 +333,46 @@ NS_IMETHODIMP nsContentTreeOwner::IsWindowModal(bool* _retval) {
   return NS_OK;
 }
 
+NS_IMETHODIMP nsContentTreeOwner::SetStatus(uint32_t aStatusType,
+                                            const char16_t* aStatus) {
+  // 153 dropped window.status, so only link status reaches the window.
+  if (aStatusType != nsIWebBrowserChrome52::STATUS_LINK) {
+    return NS_OK;
+  }
+  nsAutoString status;
+  if (aStatus) {
+    status.Assign(aStatus);
+  }
+  return SetLinkStatus(status);
+}
+
+NS_IMETHODIMP nsContentTreeOwner::SetWebBrowser(nsIWebBrowser52* aWebBrowser) {
+  NS_ERROR("Haven't Implemented this yet");
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::GetWebBrowser(nsIWebBrowser52** aWebBrowser) {
+  // xpfe windows have docshells, not webbrowsers.
+  NS_ENSURE_ARG_POINTER(aWebBrowser);
+  *aWebBrowser = nullptr;
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::DestroyBrowserWindow() {
+  NS_ERROR("Haven't Implemented this yet");
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::SizeBrowserTo(int32_t aCX, int32_t aCY) {
+  NS_ERROR("Haven't Implemented this yet");
+  return NS_ERROR_FAILURE;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::ExitModalEventLoop(nsresult aStatus) {
+  NS_ENSURE_STATE(mAppWindow);
+  return mAppWindow->ExitModalLoop(aStatus);
+}
+
 //*****************************************************************************
 // nsContentTreeOwner::nsIBaseWindow
 //*****************************************************************************
@@ -469,6 +512,43 @@ NS_IMETHODIMP nsContentTreeOwner::SetTitle(const nsAString& aTitle) {
   return NS_OK;
 }
 
+NS_IMETHODIMP nsContentTreeOwner::InitWindow(nativeWindow aParentNativeWindow,
+                                             nsIWidget* parentWidget, int32_t x,
+                                             int32_t y, int32_t cx,
+                                             int32_t cy) {
+  // Ignore widget parents for now.  Don't think those are a vaild thing to
+  // call.
+  NS_ENSURE_SUCCESS(SetPositionAndSize(x, y, cx, cy, 0), NS_ERROR_FAILURE);
+  return NS_OK;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::Create() {
+  NS_ASSERTION(false, "You can't call this");
+  return NS_ERROR_UNEXPECTED;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::Repaint(bool aForce) {
+  NS_ENSURE_STATE(mAppWindow);
+  return mAppWindow->Repaint(aForce);
+}
+
+NS_IMETHODIMP nsContentTreeOwner::GetParentNativeWindow(
+    nativeWindow* aParentNativeWindow) {
+  NS_ENSURE_STATE(mAppWindow);
+  return mAppWindow->GetParentNativeWindow(aParentNativeWindow);
+}
+
+NS_IMETHODIMP nsContentTreeOwner::SetParentNativeWindow(
+    nativeWindow aParentNativeWindow) {
+  NS_ASSERTION(false, "You can't call this");
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP nsContentTreeOwner::SetFocus() {
+  NS_ENSURE_STATE(mAppWindow);
+  return mAppWindow->SetFocus();
+}
+
 //*****************************************************************************
 // nsContentTreeOwner: nsIWindowProvider
 //*****************************************************************************
@@ -552,6 +632,20 @@ nsContentTreeOwner::ProvideWindow(
                                               openLocation, flags,
                                               nullPrincipal, nullptr, aReturn);
   }
+}
+
+NS_IMETHODIMP
+nsContentTreeOwner::ProvideWindow(mozIDOMWindowProxy* aParent,
+                                  uint32_t aChromeFlags, bool aCalledFromJS,
+                                  bool aPositionSpecified, bool aSizeSpecified,
+                                  nsIURI* aURI, const nsAString& aName,
+                                  const nsACString& aFeatures,
+                                  bool aForceNoOpener, bool* aWindowIsNew,
+                                  mozIDOMWindowProxy** aReturn) {
+  return nsWindowWatcher::ProvideWindow52(
+      static_cast<nsIWindowProvider*>(this), aParent, aChromeFlags,
+      aCalledFromJS, aURI, aName, aFeatures, aForceNoOpener, aWindowIsNew,
+      aReturn);
 }
 
 //*****************************************************************************

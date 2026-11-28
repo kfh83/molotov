@@ -201,7 +201,10 @@ add_task(function test_native_caller_uses_52_prompt_password() {
     "@mozilla.org/embedcomp/window-watcher;1",
     {
       getNewPrompter: () => prompter,
-      QueryInterface: ChromeUtils.generateQI(["nsIWindowWatcher"]),
+      QueryInterface: ChromeUtils.generateQI([
+        "nsIWindowWatcher",
+        "nsIWindowWatcher153",
+      ]),
     }
   );
   registerCleanupFunction(() => MockRegistrar.unregister(watcherCID));

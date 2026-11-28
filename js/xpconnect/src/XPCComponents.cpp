@@ -54,12 +54,31 @@
 #include "nsCommandParams.h"
 #include "nsPersistentProperties.h"
 #include "nsIDocumentEncoder.h"
+#include "nsIComponentRegistrar.h"
+#include "nsIPrincipal.h"
+#include "nsISimpleEnumerator.h"
+#include "nsISupportsPrimitives.h"
+#include "js/ContextOptions.h"
 
 using namespace mozilla;
 using namespace JS;
 using namespace js;
 using namespace xpc;
 using mozilla::dom::Exception;
+
+// QueryInterface for the Components helper objects: their interface, the
+// scriptable helper (and the 52 one through a tear-off) and class info.
+#define XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(_class, _iface) \
+  NS_IMPL_ADDREF(_class)                                    \
+  NS_IMPL_RELEASE(_class)                                   \
+  NS_INTERFACE_MAP_BEGIN(_class)                            \
+    NS_INTERFACE_MAP_ENTRY(_iface)                          \
+    NS_INTERFACE_MAP_ENTRY(nsIXPCScriptable)                \
+    NS_INTERFACE_MAP_ENTRY_XPCSCRIPTABLE52                  \
+    NS_INTERFACE_MAP_ENTRY(nsIClassInfo)                    \
+    NS_INTERFACE_MAP_ENTRY(nsIClassInfo153)                 \
+    NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, _iface)   \
+  NS_INTERFACE_MAP_END
 
 /***************************************************************************/
 // stuff used by all
@@ -157,8 +176,8 @@ nsXPCComponents_Interfaces::nsXPCComponents_Interfaces() = default;
 
 nsXPCComponents_Interfaces::~nsXPCComponents_Interfaces() = default;
 
-NS_IMPL_ISUPPORTS(nsXPCComponents_Interfaces, nsIXPCComponents_Interfaces,
-                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153);
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_Interfaces,
+                                     nsIXPCComponents_Interfaces)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Interfaces
@@ -246,6 +265,155 @@ nsXPCComponents_Interfaces::Resolve(nsIXPConnectWrappedNative* wrapper,
 /***************************************************************************/
 /***************************************************************************/
 
+class nsXPCComponents_InterfacesByID final
+    : public nsIXPCComponents_InterfacesByID,
+      public nsIXPCScriptable,
+      public nsIClassInfo,
+      public nsIClassInfo153 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIXPCCOMPONENTS_INTERFACESBYID
+  NS_DECL_NSIXPCSCRIPTABLE
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
+
+  nsXPCComponents_InterfacesByID() = default;
+
+ private:
+  ~nsXPCComponents_InterfacesByID() = default;
+};
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::GetInterfaces(nsTArray<nsIID>& aArray) {
+  aArray = nsTArray<nsIID>{NS_GET_IID(nsIXPCComponents_InterfacesByID),
+                           NS_GET_IID(nsIXPCScriptable)};
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::GetScriptableHelper(nsIXPCScriptable** retval) {
+  *retval = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::GetContractID(nsACString& aContractID) {
+  aContractID.SetIsVoid(true);
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::GetClassDescription(
+    nsACString& aClassDescription) {
+  aClassDescription.AssignLiteral("XPCComponents_InterfacesByID");
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::GetClassID(nsCID** aClassID) {
+  *aClassID = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::GetFlags(uint32_t* aFlags) {
+  *aFlags = 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::GetClassIDNoAlloc(nsCID* aClassIDNoAlloc) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_InterfacesByID,
+                                     nsIXPCComponents_InterfacesByID)
+
+#define XPC_MAP_CLASSNAME nsXPCComponents_InterfacesByID
+#define XPC_MAP_QUOTED_CLASSNAME "nsXPCComponents_InterfacesByID"
+#define XPC_MAP_FLAGS                                               \
+  (XPC_SCRIPTABLE_WANT_RESOLVE | XPC_SCRIPTABLE_WANT_NEWENUMERATE | \
+   XPC_SCRIPTABLE_ALLOW_PROP_MODS_DURING_RESOLVE)
+#include "xpc_map_end.h" /* This will #undef the above */
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::NewEnumerate(
+    nsIXPConnectWrappedNative* wrapper, JSContext* cx, JSObject* obj,
+    JS::MutableHandleIdVector properties, bool enumerableOnly, bool* _retval) {
+  if (!properties.reserve(nsXPTInterfaceInfo::InterfaceCount())) {
+    *_retval = false;
+    return NS_OK;
+  }
+
+  for (uint32_t index = 0; index < nsXPTInterfaceInfo::InterfaceCount();
+       index++) {
+    const nsXPTInterfaceInfo* interface = nsXPTInterfaceInfo::ByIndex(index);
+    if (!interface || !interface->IsScriptable()) {
+      continue;
+    }
+
+    char idstr[NSID_LENGTH];
+    interface->IID().ToProvidedString(idstr);
+    RootedString jsstr(cx, JS_NewStringCopyZ(cx, idstr));
+    if (!jsstr) {
+      *_retval = false;
+      return NS_OK;
+    }
+
+    RootedId id(cx);
+    if (!JS_StringToId(cx, jsstr, &id)) {
+      *_retval = false;
+      return NS_OK;
+    }
+
+    properties.infallibleAppend(id);
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_InterfacesByID::Resolve(nsIXPConnectWrappedNative* wrapper,
+                                        JSContext* cx, JSObject* objArg,
+                                        jsid idArg, bool* resolvedp,
+                                        bool* _retval) {
+  RootedObject obj(cx, objArg);
+  RootedId id(cx, idArg);
+
+  if (!id.isString()) {
+    return NS_OK;
+  }
+
+  RootedString str(cx, id.toString());
+  if (JS_GetStringLength(str) != NSID_LENGTH - 1) {
+    return NS_OK;
+  }
+
+  JS::UniqueChars name = JS_EncodeStringToLatin1(cx, str);
+  nsID iid;
+  if (!name || !iid.Parse(name.get())) {
+    return NS_OK;
+  }
+
+  const nsXPTInterfaceInfo* info = nsXPTInterfaceInfo::ByIID(iid);
+  if (!info || !info->IsScriptable()) {
+    return NS_OK;
+  }
+
+  RootedValue iidv(cx);
+  if (xpc::IfaceID2JSValue(cx, *info, &iidv)) {
+    *resolvedp = true;
+    *_retval = JS_DefinePropertyById(cx, obj, id, iidv,
+                                     JSPROP_ENUMERATE | JSPROP_READONLY |
+                                         JSPROP_PERMANENT | JSPROP_RESOLVING);
+  }
+  return NS_OK;
+}
+
+/***************************************************************************/
+/***************************************************************************/
+/***************************************************************************/
+
 class nsXPCComponents_Classes final : public nsIXPCComponents_Classes,
                                       public nsIXPCScriptable,
                                       public nsIClassInfo,
@@ -312,8 +480,8 @@ nsXPCComponents_Classes::nsXPCComponents_Classes() = default;
 
 nsXPCComponents_Classes::~nsXPCComponents_Classes() = default;
 
-NS_IMPL_ISUPPORTS(nsXPCComponents_Classes, nsIXPCComponents_Classes,
-                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_Classes,
+                                     nsIXPCComponents_Classes)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Classes
@@ -376,6 +544,169 @@ nsXPCComponents_Classes::Resolve(nsIXPConnectWrappedNative* wrapper,
 
   RootedValue cidv(cx);
   if (id.isString() && xpc::ContractID2JSValue(cx, id.toString(), &cidv)) {
+    *resolvedp = true;
+    *_retval = JS_DefinePropertyById(cx, obj, id, cidv,
+                                     JSPROP_ENUMERATE | JSPROP_READONLY |
+                                         JSPROP_PERMANENT | JSPROP_RESOLVING);
+  }
+  return NS_OK;
+}
+
+/***************************************************************************/
+/***************************************************************************/
+/***************************************************************************/
+
+class nsXPCComponents_ClassesByID final : public nsIXPCComponents_ClassesByID,
+                                          public nsIXPCScriptable,
+                                          public nsIClassInfo,
+                                          public nsIClassInfo153 {
+ public:
+  NS_DECL_ISUPPORTS
+  NS_DECL_NSIXPCCOMPONENTS_CLASSESBYID
+  NS_DECL_NSIXPCSCRIPTABLE
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
+
+  nsXPCComponents_ClassesByID() = default;
+
+ private:
+  ~nsXPCComponents_ClassesByID() = default;
+};
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::GetInterfaces(nsTArray<nsIID>& aArray) {
+  aArray = nsTArray<nsIID>{NS_GET_IID(nsIXPCComponents_ClassesByID),
+                           NS_GET_IID(nsIXPCScriptable)};
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::GetScriptableHelper(nsIXPCScriptable** retval) {
+  *retval = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::GetContractID(nsACString& aContractID) {
+  aContractID.SetIsVoid(true);
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::GetClassDescription(
+    nsACString& aClassDescription) {
+  aClassDescription.AssignLiteral("XPCComponents_ClassesByID");
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::GetClassID(nsCID** aClassID) {
+  *aClassID = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::GetFlags(uint32_t* aFlags) {
+  *aFlags = 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::GetClassIDNoAlloc(nsCID* aClassIDNoAlloc) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_ClassesByID,
+                                     nsIXPCComponents_ClassesByID)
+
+#define XPC_MAP_CLASSNAME nsXPCComponents_ClassesByID
+#define XPC_MAP_QUOTED_CLASSNAME "nsXPCComponents_ClassesByID"
+#define XPC_MAP_FLAGS                                               \
+  (XPC_SCRIPTABLE_WANT_RESOLVE | XPC_SCRIPTABLE_WANT_NEWENUMERATE | \
+   XPC_SCRIPTABLE_ALLOW_PROP_MODS_DURING_RESOLVE)
+#include "xpc_map_end.h" /* This will #undef the above */
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::NewEnumerate(nsIXPConnectWrappedNative* wrapper,
+                                          JSContext* cx, JSObject* obj,
+                                          JS::MutableHandleIdVector properties,
+                                          bool enumerableOnly, bool* _retval) {
+  nsCOMPtr<nsIComponentRegistrar> compMgr;
+  if (NS_FAILED(NS_GetComponentRegistrar(getter_AddRefs(compMgr))) ||
+      !compMgr) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  nsCOMPtr<nsISimpleEnumerator> e;
+  if (NS_FAILED(compMgr->EnumerateCIDs(getter_AddRefs(e))) || !e) {
+    return NS_ERROR_UNEXPECTED;
+  }
+
+  bool hasMore;
+  nsCOMPtr<nsISupports> isup;
+  while (NS_SUCCEEDED(e->HasMoreElements(&hasMore)) && hasMore &&
+         NS_SUCCEEDED(e->GetNext(getter_AddRefs(isup))) && isup) {
+    nsCOMPtr<nsISupportsID> holder(do_QueryInterface(isup));
+    if (!holder) {
+      continue;
+    }
+
+    nsCString name;
+    if (NS_FAILED(holder->ToString(getter_Copies(name))) || name.IsVoid()) {
+      continue;
+    }
+
+    RootedString idstr(cx, JS_NewStringCopyN(cx, name.get(), name.Length()));
+    if (!idstr) {
+      *_retval = false;
+      return NS_OK;
+    }
+
+    RootedId id(cx);
+    if (!JS_StringToId(cx, idstr, &id)) {
+      *_retval = false;
+      return NS_OK;
+    }
+
+    if (!properties.append(id)) {
+      *_retval = false;
+      return NS_OK;
+    }
+  }
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_ClassesByID::Resolve(nsIXPConnectWrappedNative* wrapper,
+                                     JSContext* cx, JSObject* objArg,
+                                     jsid idArg, bool* resolvedp,
+                                     bool* _retval) {
+  RootedObject obj(cx, objArg);
+  RootedId id(cx, idArg);
+
+  if (!id.isString()) {
+    return NS_OK;
+  }
+
+  // Only canonical class IDs of registered classes, as in Firefox 52.
+  RootedString str(cx, id.toString());
+  JS::UniqueChars name = JS_EncodeStringToLatin1(cx, str);
+  nsID cid;
+  if (!name || name[0] != '{' || !cid.Parse(name.get())) {
+    return NS_OK;
+  }
+
+  nsCOMPtr<nsIComponentRegistrar> compMgr;
+  bool registered = false;
+  if (NS_FAILED(NS_GetComponentRegistrar(getter_AddRefs(compMgr))) ||
+      !compMgr || NS_FAILED(compMgr->IsCIDRegistered(cid, &registered)) ||
+      !registered) {
+    return NS_OK;
+  }
+
+  RootedValue cidv(cx);
+  if (xpc::ClassID2JSValue(cx, cid, &cidv)) {
     *resolvedp = true;
     *_retval = JS_DefinePropertyById(cx, obj, id, cidv,
                                      JSPROP_ENUMERATE | JSPROP_READONLY |
@@ -457,8 +788,8 @@ nsXPCComponents_Results::nsXPCComponents_Results() = default;
 
 nsXPCComponents_Results::~nsXPCComponents_Results() = default;
 
-NS_IMPL_ISUPPORTS(nsXPCComponents_Results, nsIXPCComponents_Results,
-                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_Results,
+                                     nsIXPCComponents_Results)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Results
@@ -598,8 +929,7 @@ nsXPCComponents_ID::nsXPCComponents_ID() = default;
 
 nsXPCComponents_ID::~nsXPCComponents_ID() = default;
 
-NS_IMPL_ISUPPORTS(nsXPCComponents_ID, nsIXPCComponents_ID, nsIXPCScriptable,
-                  nsIClassInfo, nsIClassInfo153)
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_ID, nsIXPCComponents_ID)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_ID
@@ -749,8 +1079,8 @@ nsXPCComponents_Exception::nsXPCComponents_Exception() = default;
 
 nsXPCComponents_Exception::~nsXPCComponents_Exception() = default;
 
-NS_IMPL_ISUPPORTS(nsXPCComponents_Exception, nsIXPCComponents_Exception,
-                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_Exception,
+                                     nsIXPCComponents_Exception)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Exception
@@ -1043,8 +1373,8 @@ nsXPCComponents_Constructor::nsXPCComponents_Constructor() = default;
 
 nsXPCComponents_Constructor::~nsXPCComponents_Constructor() = default;
 
-NS_IMPL_ISUPPORTS(nsXPCComponents_Constructor, nsIXPCComponents_Constructor,
-                  nsIXPCScriptable, nsIClassInfo, nsIClassInfo153)
+XPC_IMPL_COMPONENTS_HELPER_ISUPPORTS(nsXPCComponents_Constructor,
+                                     nsIXPCComponents_Constructor)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Constructor
@@ -1277,12 +1607,65 @@ nsXPCComponents_Constructor::HasInstance(nsIXPConnectWrappedNative* wrapper,
 }
 
 class nsXPCComponents_Utils final : public nsIXPCComponents_Utils,
-                                    public nsIXPCScriptable {
+                                    public nsIXPCComponents_Utils153,
+                                    public nsIXPCScriptable,
+                                    public nsIClassInfo,
+                                    public nsIClassInfo153 {
  public:
   // all the interface method declarations...
   NS_DECL_ISUPPORTS
   NS_DECL_NSIXPCSCRIPTABLE
-  NS_DECL_NSIXPCCOMPONENTS_UTILS
+  NS_DECL_NSIXPCCOMPONENTS_UTILS153
+  NS_DECL_NSICLASSINFO153
+  NS_DECL_NSICLASSINFO_52_ADAPTERS
+
+  // The 52 nsIXPCComponents_Utils members whose C++ signature differs from
+  // nsIXPCComponents_Utils153, or that it lacks.
+  NS_IMETHOD ReportError(JS::HandleValue error, JSContext* cx) override;
+  NS_IMETHOD EvalInSandbox(const nsAString& source, JS::HandleValue sandbox,
+                           JS::HandleValue version,
+                           const nsACString& filename, int32_t lineNo,
+                           JSContext* cx, uint8_t _argc,
+                           JS::MutableHandleValue _retval) override;
+  NS_IMETHOD GetSandboxAddonId(JS::HandleValue sandbox, JSContext* cx,
+                               JS::MutableHandleValue _retval) override;
+  NS_IMETHOD ForceGC() override;
+  NS_IMETHOD ForceShrinkingGC() override;
+  NS_IMETHOD IsCrossProcessWrapper(JS::HandleValue obj, bool* _retval) override;
+  NS_IMETHOD GetCrossProcessWrapperTag(JS::HandleValue obj,
+                                       nsACString& _retval) override;
+  NS_IMETHOD PermitCPOWsInScope(JS::HandleValue obj) override;
+  NS_IMETHOD ForcePermissiveCOWs(JSContext* cx) override;
+  NS_IMETHOD ForcePrivilegedComponentsForScope(JS::HandleValue vscope,
+                                               JSContext* cx) override;
+  NS_IMETHOD GetComponentsForScope(JS::HandleValue vscope, JSContext* cx,
+                                   JS::MutableHandleValue _retval) override;
+  NS_IMETHOD GetStrict(JSContext* cx, bool* aStrict) override;
+  NS_IMETHOD SetStrict(JSContext* cx, bool aStrict) override;
+  NS_IMETHOD GetWerror(JSContext* cx, bool* aWerror) override;
+  NS_IMETHOD SetWerror(JSContext* cx, bool aWerror) override;
+  NS_IMETHOD GetStrict_mode(JSContext* cx, bool* aStrict_mode) override;
+  NS_IMETHOD SetStrict_mode(JSContext* cx, bool aStrict_mode) override;
+  NS_IMETHOD GetIon(JSContext* cx, bool* aIon) override;
+  NS_IMETHOD SetIon(JSContext* cx, bool aIon) override;
+  NS_IMETHOD GetDOMClassInfo(const nsAString& aClassName,
+                             nsIClassInfo** _retval) override;
+  NS_IMETHOD GenerateXPCWrappedJS(JS::HandleValue obj, JS::HandleValue scope,
+                                  JSContext* cx,
+                                  nsISupports** _retval) override;
+  NS_IMETHOD GetWebIDLCallerPrincipal(nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetObjectPrincipal(JS::HandleValue obj, JSContext* cx,
+                                nsIPrincipal52** _retval) override;
+  NS_IMETHOD GetCompartmentLocation(JS::HandleValue obj, JSContext* cx,
+                                    nsACString& _retval) override;
+  NS_IMETHOD SetAddonInterposition(const nsACString& addonId,
+                                   nsIAddonInterposition* interposition,
+                                   JSContext* cx) override;
+  NS_IMETHOD SetAddonCallInterposition(JS::HandleValue target,
+                                       JSContext* cx) override;
+  NS_IMETHOD AllowCPOWsInAddon(const nsACString& addonId, bool allow,
+                               JSContext* cx) override;
+  NS_IMETHOD Now(double* _retval) override;
 
  public:
   nsXPCComponents_Utils() = default;
@@ -1292,8 +1675,61 @@ class nsXPCComponents_Utils final : public nsIXPCComponents_Utils,
   nsCOMPtr<nsIXPCComponents_utils_Sandbox> mSandbox;
 };
 
-NS_IMPL_ISUPPORTS(nsXPCComponents_Utils, nsIXPCComponents_Utils,
-                  nsIXPCScriptable)
+NS_IMPL_ADDREF(nsXPCComponents_Utils)
+NS_IMPL_RELEASE(nsXPCComponents_Utils)
+NS_INTERFACE_MAP_BEGIN(nsXPCComponents_Utils)
+  NS_INTERFACE_MAP_ENTRY(nsIXPCComponents_Utils)
+  NS_INTERFACE_MAP_ENTRY(nsIXPCComponents_Utils153)
+  NS_INTERFACE_MAP_ENTRY(nsIXPCScriptable)
+  NS_INTERFACE_MAP_ENTRY_XPCSCRIPTABLE52
+  NS_INTERFACE_MAP_ENTRY(nsIClassInfo)
+  NS_INTERFACE_MAP_ENTRY(nsIClassInfo153)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIXPCComponents_Utils)
+NS_INTERFACE_MAP_END
+
+// Class info lists the later interface first, so script reaches the later
+// reportError and evalInSandbox, which also accept every 52 call.
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetInterfaces(nsTArray<nsIID>& aArray) {
+  aArray = nsTArray<nsIID>{NS_GET_IID(nsIXPCComponents_Utils153),
+                           NS_GET_IID(nsIXPCComponents_Utils)};
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetScriptableHelper(nsIXPCScriptable** retval) {
+  *retval = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetContractID(nsACString& aContractID) {
+  aContractID.SetIsVoid(true);
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetClassDescription(nsACString& aClassDescription) {
+  aClassDescription.AssignLiteral("XPCComponents_Utils");
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetClassID(nsCID** aClassID) {
+  *aClassID = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetFlags(uint32_t* aFlags) {
+  *aFlags = 0;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetClassIDNoAlloc(nsCID* aClassIDNoAlloc) {
+  return NS_ERROR_NOT_AVAILABLE;
+}
 
 // The nsIXPCScriptable map declaration that will generate stubs for us...
 #define XPC_MAP_CLASSNAME nsXPCComponents_Utils
@@ -2409,7 +2845,8 @@ nsXPCComponents_Utils::CreateCommandLine(const nsTArray<nsCString>& aArgs,
   NS_ENSURE_ARG_MAX(aState, nsICommandLine::STATE_REMOTE_EXPLICIT);
   NS_ENSURE_ARG_POINTER(aCommandLine);
 
-  nsCOMPtr<nsISupports> commandLine = new nsCommandLine();
+  nsCOMPtr<nsISupports> commandLine =
+      NS_ISUPPORTS_CAST(nsICommandLineRunner*, new nsCommandLine());
   nsCOMPtr<nsICommandLineRunner> runner = do_QueryInterface(commandLine);
 
   nsTArray<const char*> fakeArgv(aArgs.Length() + 2);
@@ -2503,6 +2940,249 @@ nsXPCComponents_Utils::GetModuleImportStack(const nsACString& aLocation,
   return rv;
 }
 
+/* The 52 nsIXPCComponents_Utils members. */
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::ReportError(HandleValue error, JSContext* cx) {
+  return ReportError(error, JS::UndefinedHandleValue, cx);
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::EvalInSandbox(const nsAString& source,
+                                     HandleValue sandbox, HandleValue version,
+                                     const nsACString& filename, int32_t lineNo,
+                                     JSContext* cx, uint8_t optionalArgc,
+                                     MutableHandleValue retval) {
+  return EvalInSandbox(source, sandbox, version, filename, lineNo,
+                       /* enforceFilenameRestrictions = */ true, cx,
+                       optionalArgc, retval);
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetSandboxAddonId(HandleValue sandboxVal, JSContext* cx,
+                                         MutableHandleValue rval) {
+  if (!sandboxVal.isObject()) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  RootedObject sandbox(cx, &sandboxVal.toObject());
+  sandbox = js::CheckedUnwrapStatic(sandbox);
+  if (!sandbox || !xpc::IsSandbox(sandbox)) {
+    return NS_ERROR_INVALID_ARG;
+  }
+
+  // Sandboxes no longer carry an add-on ID.
+  rval.setUndefined();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::ForceGC() {
+  return ForceGC(XPCJSContext::Get()->Context());
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::ForceShrinkingGC() {
+  return ForceShrinkingGC(XPCJSContext::Get()->Context());
+}
+
+// There are no cross-process object wrappers any more.
+NS_IMETHODIMP
+nsXPCComponents_Utils::IsCrossProcessWrapper(HandleValue obj, bool* out) {
+  *out = false;
+  return obj.isPrimitive() ? NS_ERROR_INVALID_ARG : NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetCrossProcessWrapperTag(HandleValue obj,
+                                                 nsACString& out) {
+  return NS_ERROR_INVALID_ARG;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::PermitCPOWsInScope(HandleValue obj) {
+  return obj.isObject() ? NS_OK : NS_ERROR_INVALID_ARG;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::AllowCPOWsInAddon(const nsACString& addonIdStr,
+                                         bool allow, JSContext* cx) {
+  return NS_OK;
+}
+
+// Chrome objects are no longer exposed to content through permissive
+// chrome object wrappers.
+NS_IMETHODIMP
+nsXPCComponents_Utils::ForcePermissiveCOWs(JSContext* cx) {
+  xpc::CrashIfNotInAutomation();
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+// Every Components object is the privileged one.
+NS_IMETHODIMP
+nsXPCComponents_Utils::ForcePrivilegedComponentsForScope(HandleValue vscope,
+                                                         JSContext* cx) {
+  if (!vscope.isObject()) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  xpc::CrashIfNotInAutomation();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetComponentsForScope(HandleValue vscope, JSContext* cx,
+                                             MutableHandleValue rval) {
+  if (!vscope.isObject()) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  RootedObject scopeObj(cx, js::UncheckedUnwrap(&vscope.toObject()));
+  // Only system scopes have a Components object now.
+  if (!AccessCheck::isChrome(scopeObj)) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+
+  RootedObject components(cx);
+  {
+    JSAutoRealm ar(cx, scopeObj);
+    if (!ObjectScope(scopeObj)->GetComponentsJSObject(cx, &components)) {
+      return NS_ERROR_FAILURE;
+    }
+  }
+  if (!JS_WrapObject(cx, &components)) {
+    return NS_ERROR_FAILURE;
+  }
+  rval.setObject(*components);
+  return NS_OK;
+}
+
+// The JSContext options 52 exposed for testing no longer exist; they read as
+// off and can't be turned on.
+#define XPC_IMPL_REMOVED_CONTEXT_OPTION(_attr)                            \
+  NS_IMETHODIMP                                                           \
+  nsXPCComponents_Utils::Get##_attr(JSContext* cx, bool* aValue) {        \
+    *aValue = false;                                                      \
+    return NS_OK;                                                         \
+  }                                                                       \
+  NS_IMETHODIMP                                                           \
+  nsXPCComponents_Utils::Set##_attr(JSContext* cx, bool aValue) {         \
+    return aValue ? NS_ERROR_NOT_IMPLEMENTED : NS_OK;                     \
+  }
+
+XPC_IMPL_REMOVED_CONTEXT_OPTION(Strict)
+XPC_IMPL_REMOVED_CONTEXT_OPTION(Werror)
+XPC_IMPL_REMOVED_CONTEXT_OPTION(Strict_mode)
+
+#undef XPC_IMPL_REMOVED_CONTEXT_OPTION
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetIon(JSContext* cx, bool* aValue) {
+  uint32_t enabled = 0;
+  if (!JS_GetGlobalJitCompilerOption(cx, JSJITCOMPILER_ION_ENABLE, &enabled)) {
+    return NS_ERROR_FAILURE;
+  }
+  *aValue = enabled && !JS::ContextOptionsRef(cx).disableIon();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::SetIon(JSContext* cx, bool aValue) {
+  JS_SetGlobalJitCompilerOption(cx, JSJITCOMPILER_ION_ENABLE, aValue ? 1 : 0);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetDOMClassInfo(const nsAString& aClassName,
+                                       nsIClassInfo** aClassInfo) {
+  *aClassInfo = nullptr;
+  return NS_ERROR_NOT_AVAILABLE;
+}
+
+/*
+ * An opaque holder that keeps an XPCWrappedJS alive, so that tests can set up
+ * wrapper map conditions without handing a wrapped JS object to script.
+ */
+class WrappedJSHolder final : public nsISupports {
+ public:
+  NS_DECL_ISUPPORTS
+  WrappedJSHolder() = default;
+
+  RefPtr<nsXPCWrappedJS> mWrappedJS;
+
+ private:
+  ~WrappedJSHolder() = default;
+};
+NS_IMPL_ISUPPORTS0(WrappedJSHolder)
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GenerateXPCWrappedJS(HandleValue aObj,
+                                            HandleValue aScope, JSContext* aCx,
+                                            nsISupports** aOut) {
+  if (!aObj.isObject()) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  RootedObject obj(aCx, &aObj.toObject());
+  RootedObject scope(aCx, aScope.isObject()
+                              ? js::UncheckedUnwrap(&aScope.toObject())
+                              : CurrentGlobalOrNull(aCx));
+  JSAutoRealm ar(aCx, scope);
+  if (!JS_WrapObject(aCx, &obj)) {
+    return NS_ERROR_FAILURE;
+  }
+
+  RefPtr<WrappedJSHolder> holder = new WrappedJSHolder();
+  nsresult rv = nsXPCWrappedJS::GetNewOrUsed(
+      aCx, obj, NS_GET_IID(nsISupports), getter_AddRefs(holder->mWrappedJS));
+  holder.forget(aOut);
+  return rv;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetWebIDLCallerPrincipal(nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> prin;
+  nsresult rv = GetWebIDLCallerPrincipal(getter_AddRefs(prin));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIPrincipal52> prin52 = do_QueryInterface(prin);
+  prin52.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetObjectPrincipal(HandleValue val, JSContext* cx,
+                                          nsIPrincipal52** aResult) {
+  nsCOMPtr<nsIPrincipal> prin;
+  nsresult rv = GetObjectPrincipal(val, cx, getter_AddRefs(prin));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsIPrincipal52> prin52 = do_QueryInterface(prin);
+  prin52.forget(aResult);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::GetCompartmentLocation(HandleValue val, JSContext* cx,
+                                              nsACString& result) {
+  return GetRealmLocation(val, cx, result);
+}
+
+// Add-on interpositions no longer exist.
+NS_IMETHODIMP
+nsXPCComponents_Utils::SetAddonInterposition(
+    const nsACString& addonIdStr, nsIAddonInterposition* interposition,
+    JSContext* cx) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::SetAddonCallInterposition(HandleValue target,
+                                                 JSContext* cx) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+nsXPCComponents_Utils::Now(double* aRetval) {
+  *aRetval = (TimeStamp::Now() - TimeStamp::ProcessCreation()).ToMilliseconds();
+  return NS_OK;
+}
+
 /***************************************************************************/
 /***************************************************************************/
 /***************************************************************************/
@@ -2522,6 +3202,8 @@ void nsXPCComponents::ClearMembers() {
   mException = nullptr;
   mConstructor = nullptr;
   mUtils = nullptr;
+  mInterfacesByID = nullptr;
+  mClassesByID = nullptr;
 }
 
 /*******************************************/
@@ -2541,9 +3223,33 @@ XPC_IMPL_GET_OBJ_METHOD(nsXPCComponents, ID)
 XPC_IMPL_GET_OBJ_METHOD(nsXPCComponents, Exception)
 XPC_IMPL_GET_OBJ_METHOD(nsXPCComponents, Constructor)
 XPC_IMPL_GET_OBJ_METHOD(nsXPCComponents, Utils)
+XPC_IMPL_GET_OBJ_METHOD(nsXPCComponents, InterfacesByID)
+XPC_IMPL_GET_OBJ_METHOD(nsXPCComponents, ClassesByID)
 
 #undef XPC_IMPL_GET_OBJ_METHOD
 /*******************************************/
+
+NS_IMETHODIMP
+nsXPCComponents::GetUtils(nsIXPCComponents_Utils153** aUtils) {
+  NS_ENSURE_ARG_POINTER(aUtils);
+  if (!mUtils) {
+    mUtils = new nsXPCComponents_Utils();
+  }
+  RefPtr<nsXPCComponents_Utils> ret = mUtils;
+  ret.forget(aUtils);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsXPCComponents::ReportError(HandleValue error, JSContext* cx) {
+  NS_WARNING(
+      "Components.reportError deprecated, use Components.utils.reportError");
+
+  nsCOMPtr<nsIXPCComponents_Utils> utils;
+  nsresult rv = GetUtils(getter_AddRefs(utils));
+  NS_ENSURE_SUCCESS(rv, rv);
+  return utils->ReportError(error, cx);
+}
 
 NS_IMETHODIMP
 nsXPCComponents::IsSuccessCode(nsresult result, bool* out) {
@@ -2610,13 +3316,19 @@ NS_IMETHODIMP_(MozExternalRefCountType) ComponentsSH::Release(void) {
   return 1;
 }
 
-NS_IMPL_QUERY_INTERFACE(ComponentsSH, nsIXPCScriptable)
+NS_INTERFACE_MAP_BEGIN(ComponentsSH)
+  NS_INTERFACE_MAP_ENTRY(nsIXPCScriptable)
+  NS_INTERFACE_MAP_ENTRY_XPCSCRIPTABLE52
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
 
 #define NSXPCCOMPONENTS_CID \
   {0x3649f405, 0xf0ec, 0x4c28, {0xae, 0xb0, 0xaf, 0x9a, 0x51, 0xe4, 0x4c, 0x81}}
 
 NS_IMPL_CLASSINFO(nsXPCComponents, &ComponentsSH::Get, 0, NSXPCCOMPONENTS_CID)
-NS_IMPL_ISUPPORTS_CI(nsXPCComponents, nsIXPCComponents)
+// Class info lists the 52 interfaces first; the later one adds no member.
+NS_IMPL_ISUPPORTS_CI(nsXPCComponents, nsIXPCComponents, nsIXPCComponentsBase,
+                     nsIXPCComponents153)
 
 // The nsIXPCScriptable map declaration that will generate stubs for us
 #define XPC_MAP_CLASSNAME ComponentsSH
@@ -2627,7 +3339,8 @@ NS_IMPL_ISUPPORTS_CI(nsXPCComponents, nsIXPCComponents)
 NS_IMETHODIMP
 ComponentsSH::PreCreate(nsISupports* nativeObj, JSContext* cx,
                         JSObject* globalObj, JSObject** parentObj) {
-  nsXPCComponents* self = static_cast<nsXPCComponents*>(nativeObj);
+  nsXPCComponents* self =
+      static_cast<nsXPCComponents*>(static_cast<nsIXPCComponents*>(nativeObj));
   // this should never happen
   if (!self->GetScope()) {
     NS_WARNING(

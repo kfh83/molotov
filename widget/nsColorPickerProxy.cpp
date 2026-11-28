@@ -8,6 +8,7 @@
 #include "mozilla/dom/BrowserChild.h"
 #include "nsIClassInfoImpl.h"
 #include "nsPIDOMWindow.h"
+#include "nsPIDOMWindowInlines.h"
 
 using namespace mozilla::dom;
 

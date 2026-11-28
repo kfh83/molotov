@@ -99,6 +99,7 @@ NS_INTERFACE_MAP_BEGIN(nsDocShellTreeOwner)
   NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDocShellTreeOwner,
                                  new nsDocShellTreeOwner52(this))
   NS_INTERFACE_MAP_ENTRY(nsIBaseWindow)
+  NS_INTERFACE_MAP_ENTRY(nsIBaseWindow153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgressListener153)
@@ -453,7 +454,7 @@ nsDocShellTreeOwner::SizeShellTo(nsIDocShellTreeItem153* aShellItem, int32_t aCX
       // The XUL window to resize is in the parent process, but there we
       // won't be able to get the size of aShellItem. We can ask the parent
       // process to change our size instead.
-      nsCOMPtr<nsIBaseWindow> shellAsWin(do_QueryInterface(aShellItem));
+      nsCOMPtr<nsIBaseWindow153> shellAsWin(do_QueryInterface(aShellItem));
       NS_ENSURE_TRUE(shellAsWin, NS_ERROR_FAILURE);
 
       LayoutDeviceIntSize shellSize;
@@ -574,7 +575,7 @@ nsDocShellTreeOwner::GetPositionAndSize(int32_t* aX, int32_t* aY, int32_t* aCX,
 
 NS_IMETHODIMP
 nsDocShellTreeOwner::SetDimensions(DimensionRequest&& aRequest) {
-  nsCOMPtr<nsIBaseWindow> ownerWin = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow153> ownerWin = GetOwnerWin();
   if (ownerWin) {
     return ownerWin->SetDimensions(std::move(aRequest));
   }
@@ -587,7 +588,7 @@ nsDocShellTreeOwner::SetDimensions(DimensionRequest&& aRequest) {
 NS_IMETHODIMP
 nsDocShellTreeOwner::GetDimensions(DimensionKind aDimensionKind, int32_t* aX,
                                    int32_t* aY, int32_t* aCX, int32_t* aCY) {
-  nsCOMPtr<nsIBaseWindow> ownerWin = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow153> ownerWin = GetOwnerWin();
   if (ownerWin) {
     return ownerWin->GetDimensions(aDimensionKind, aX, aY, aCX, aCY);
   }
@@ -615,7 +616,7 @@ nsDocShellTreeOwner::GetNativeHandle(nsAString& aNativeHandle) {
 
 NS_IMETHODIMP
 nsDocShellTreeOwner::GetVisibility(bool* aVisibility) {
-  nsCOMPtr<nsIBaseWindow> ownerWin = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow153> ownerWin = GetOwnerWin();
   if (ownerWin) {
     return ownerWin->GetVisibility(aVisibility);
   }
@@ -625,7 +626,7 @@ nsDocShellTreeOwner::GetVisibility(bool* aVisibility) {
 
 NS_IMETHODIMP
 nsDocShellTreeOwner::SetVisibility(bool aVisibility) {
-  nsCOMPtr<nsIBaseWindow> ownerWin = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow153> ownerWin = GetOwnerWin();
   if (ownerWin) {
     return ownerWin->SetVisibility(aVisibility);
   }
@@ -651,7 +652,7 @@ nsDocShellTreeOwner::GetMainWidget(nsIWidget** aMainWidget) {
 
 NS_IMETHODIMP
 nsDocShellTreeOwner::GetTitle(nsAString& aTitle) {
-  nsCOMPtr<nsIBaseWindow> ownerWin = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow153> ownerWin = GetOwnerWin();
   if (ownerWin) {
     return ownerWin->GetTitle(aTitle);
   }
@@ -660,9 +661,54 @@ nsDocShellTreeOwner::GetTitle(nsAString& aTitle) {
 
 NS_IMETHODIMP
 nsDocShellTreeOwner::SetTitle(const nsAString& aTitle) {
-  nsCOMPtr<nsIBaseWindow> ownerWin = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow153> ownerWin = GetOwnerWin();
   if (ownerWin) {
     return ownerWin->SetTitle(aTitle);
+  }
+  return NS_ERROR_NULL_POINTER;
+}
+
+NS_IMETHODIMP
+nsDocShellTreeOwner::InitWindow(nativeWindow aParentNativeWindow,
+                                nsIWidget* aParentWidget, int32_t aX,
+                                int32_t aY, int32_t aCX, int32_t aCY) {
+  return NS_ERROR_NULL_POINTER;
+}
+
+NS_IMETHODIMP
+nsDocShellTreeOwner::Create() { return NS_ERROR_NULL_POINTER; }
+
+NS_IMETHODIMP
+nsDocShellTreeOwner::Repaint(bool aForce) {
+  nsCOMPtr<nsIBaseWindow153> owner = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow> ownerWin = do_QueryInterface(owner);
+  if (ownerWin) {
+    return ownerWin->Repaint(aForce);
+  }
+  return NS_ERROR_NULL_POINTER;
+}
+
+NS_IMETHODIMP
+nsDocShellTreeOwner::GetParentNativeWindow(nativeWindow* aParentNativeWindow) {
+  nsCOMPtr<nsIBaseWindow153> owner = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow> ownerWin = do_QueryInterface(owner);
+  if (ownerWin) {
+    return ownerWin->GetParentNativeWindow(aParentNativeWindow);
+  }
+  return NS_ERROR_NULL_POINTER;
+}
+
+NS_IMETHODIMP
+nsDocShellTreeOwner::SetParentNativeWindow(nativeWindow aParentNativeWindow) {
+  return NS_ERROR_NULL_POINTER;
+}
+
+NS_IMETHODIMP
+nsDocShellTreeOwner::SetFocus() {
+  nsCOMPtr<nsIBaseWindow153> owner = GetOwnerWin();
+  nsCOMPtr<nsIBaseWindow> ownerWin = do_QueryInterface(owner);
+  if (ownerWin) {
+    return ownerWin->SetFocus();
   }
   return NS_ERROR_NULL_POINTER;
 }
@@ -782,7 +828,7 @@ nsDocShellTreeOwner::SetWebBrowserChrome(
     if (supportsweak) {
       supportsweak->GetWeakReference(getter_AddRefs(mWebBrowserChromeWeak));
     } else {
-      nsCOMPtr<nsIBaseWindow> ownerWin(do_QueryInterface(aWebBrowserChrome));
+      nsCOMPtr<nsIBaseWindow153> ownerWin(do_QueryInterface(aWebBrowserChrome));
       nsCOMPtr<nsIInterfaceRequestor> requestor(
           do_QueryInterface(aWebBrowserChrome));
 
@@ -958,8 +1004,8 @@ nsDocShellTreeOwner::GetWebBrowserChrome() {
   return chrome.forget();
 }
 
-already_AddRefed<nsIBaseWindow> nsDocShellTreeOwner::GetOwnerWin() {
-  nsCOMPtr<nsIBaseWindow> win;
+already_AddRefed<nsIBaseWindow153> nsDocShellTreeOwner::GetOwnerWin() {
+  nsCOMPtr<nsIBaseWindow153> win;
   if (mWebBrowserChromeWeak) {
     win = do_QueryReferent(mWebBrowserChromeWeak);
   } else if (mOwnerWin) {

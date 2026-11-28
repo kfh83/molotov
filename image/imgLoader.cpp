@@ -9,6 +9,8 @@
 #undef LoadImage
 
 #include "imgLoader.h"
+#include "nsIClassInfoImpl.h"
+#include "nsIDOMDocument.h"
 
 #include <algorithm>
 #include <utility>
@@ -1252,8 +1254,17 @@ double imgLoader::sCacheTimeWeight;
 uint32_t imgLoader::sCacheMaxSize;
 imgMemoryReporter* imgLoader::sMemReporter;
 
-NS_IMPL_ISUPPORTS(imgLoader, imgILoader, nsIContentSniffer, imgICache,
-                  nsISupportsWeakReference, nsIObserver)
+// Class info lets script wrappers see both imgILoader and imgICache twins.
+#define IMGLOADER_CLASSINFO_CID                      \
+  {0x6e478c1c,                                       \
+   0xd795,                                           \
+   0x46e9,                                           \
+   {0xb5, 0xad, 0xba, 0xa6, 0x85, 0xe4, 0xa1, 0x19}}
+
+NS_IMPL_CLASSINFO(imgLoader, nullptr, 0, IMGLOADER_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(imgLoader, imgILoader, imgILoader153, nsIContentSniffer,
+                     imgICache, imgICache153, nsISupportsWeakReference,
+                     nsIObserver)
 
 static imgLoader* gNormalLoader = nullptr;
 static imgLoader* gPrivateBrowsingLoader = nullptr;
@@ -1394,6 +1405,11 @@ imgLoader::Observe(nsISupports* aSubject, const char* aTopic,
   }
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+imgLoader::ClearCache(bool aChrome) {
+  return ClearCache(aChrome ? JS::TrueHandleValue : JS::FalseHandleValue);
 }
 
 NS_IMETHODIMP
@@ -1594,6 +1610,13 @@ imgLoader::RemoveEntry(nsIURI* aURI, Document* aDoc) {
     RemoveFromCache(key);
   }
   return NS_OK;
+}
+
+NS_IMETHODIMP
+imgLoader::FindEntryProperties(nsIURI* aURI, nsIDOMDocument* aDOMDoc,
+                               nsIProperties** _retval) {
+  nsCOMPtr<Document> doc = do_QueryInterface(aDOMDoc);
+  return FindEntryProperties(aURI, doc.get(), _retval);
 }
 
 NS_IMETHODIMP
@@ -2248,6 +2271,40 @@ void imgLoader::RemoveFromUncachedImages(imgRequest* aRequest) {
   (nsIRequest::VALIDATE_ALWAYS | nsIRequest::VALIDATE_NEVER | \
    nsIRequest::VALIDATE_ONCE_PER_SESSION)
 
+// The 52 form: a referrer URI and policy string, an nsISupports context.
+NS_IMETHODIMP
+imgLoader::LoadImageXPCOM(nsIURI* aURI, nsIURI* aInitialDocumentURI,
+                          nsIURI* aReferrerURI,
+                          const nsAString& aReferrerPolicy,
+                          nsIPrincipal52* aLoadingPrincipal,
+                          nsILoadGroup* aLoadGroup,
+                          imgINotificationObserver52* aObserver,
+                          nsISupports* aCX, nsLoadFlags aLoadFlags,
+                          nsISupports* aCacheKey,
+                          nsContentPolicyType aContentPolicyType,
+                          imgIRequest52** _retval) {
+  nsCOMPtr<nsIPrincipal> principal = do_QueryInterface(aLoadingPrincipal);
+  nsCOMPtr<imgINotificationObserver> observer = do_QueryInterface(aObserver);
+  if (aObserver && !observer) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  nsCOMPtr<Document> doc = do_QueryInterface(aCX);
+  nsCOMPtr<nsIReferrerInfo> referrerInfo;
+  if (aReferrerURI) {
+    referrerInfo = new mozilla::dom::ReferrerInfo(
+        aReferrerURI,
+        mozilla::dom::ReferrerInfo::ReferrerPolicyFromMetaString(
+            aReferrerPolicy));
+  }
+  nsCOMPtr<imgIRequest> request;
+  nsresult rv = LoadImageXPCOM(aURI, aInitialDocumentURI, referrerInfo,
+                               principal, aLoadGroup, observer, doc,
+                               aLoadFlags, aCacheKey, aContentPolicyType,
+                               getter_AddRefs(request));
+  request.forget(_retval);
+  return rv;
+}
+
 NS_IMETHODIMP
 imgLoader::LoadImageXPCOM(
     nsIURI* aURI, nsIURI* aInitialDocumentURI, nsIReferrerInfo* aReferrerInfo,
@@ -2665,6 +2722,24 @@ nsresult imgLoader::LoadImage(
   NS_ASSERTION(*_retval, "imgLoader::LoadImage -- no return value");
 
   return NS_OK;
+}
+
+NS_IMETHODIMP
+imgLoader::LoadImageWithChannelXPCOM(nsIChannel* aChannel,
+                                     imgINotificationObserver52* aObserver,
+                                     nsISupports* aCX,
+                                     nsIStreamListener** aListener,
+                                     imgIRequest52** _retval) {
+  nsCOMPtr<imgINotificationObserver> observer = do_QueryInterface(aObserver);
+  if (aObserver && !observer) {
+    return NS_ERROR_INVALID_ARG;
+  }
+  nsCOMPtr<Document> doc = do_QueryInterface(aCX);
+  nsCOMPtr<imgIRequest> request;
+  nsresult rv = LoadImageWithChannelXPCOM(aChannel, observer, doc, aListener,
+                                          getter_AddRefs(request));
+  request.forget(_retval);
+  return rv;
 }
 
 NS_IMETHODIMP

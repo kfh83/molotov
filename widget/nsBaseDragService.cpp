@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsBaseDragService.h"
+#include "nsIClassInfoImpl.h"
 #include "nsITransferable.h"
 
 #include "nsArrayUtils.h"
@@ -50,6 +51,7 @@
 #include "gfxPlatform.h"
 #include "nscore.h"
 #include "MockDragServiceController.h"
+#include "nsDragService52.h"
 
 #include <algorithm>
 
@@ -70,7 +72,7 @@ mozilla::LazyLogModule sWidgetDragServiceLog("WidgetDragService");
 // TODO: Temporary hack to share drag session suppression level.
 // Removed later in this patch series.
 uint32_t GetSuppressLevel() {
-  nsCOMPtr<nsIDragService> svc =
+  nsCOMPtr<nsIDragService153> svc =
       do_GetService("@mozilla.org/widget/dragservice;1");
   NS_ENSURE_TRUE(svc, 0);
   return static_cast<nsBaseDragService*>(svc.get())->GetSuppressLevel();
@@ -85,8 +87,45 @@ nsBaseDragSession::nsBaseDragSession() {
 }
 nsBaseDragSession::~nsBaseDragSession() { LOGD("[%p] %s", this, __FUNCTION__); }
 
-NS_IMPL_ISUPPORTS(nsBaseDragService, nsIDragService)
-NS_IMPL_ISUPPORTS(nsBaseDragSession, nsIDragSession)
+#define NS_BASEDRAGSERVICE_CLASSINFO_CID             \
+  {0x9a15a966,                                       \
+   0xfcd0,                                           \
+   0x411f,                                           \
+   {0x9c, 0x98, 0xae, 0xef, 0xde, 0x44, 0x44, 0xa9}}
+#define NS_BASEDRAGSESSION_CLASSINFO_CID             \
+  {0xe61e80ed,                                       \
+   0x0763,                                           \
+   0x4bc9,                                           \
+   {0xab, 0x8b, 0x48, 0x61, 0x0a, 0x7c, 0x8e, 0x78}}
+// The service's class info lists nsIDragService153 first: getCurrentSession
+// takes the optional widget provider. The session's lists nsIDragSession
+// first: its isDataFlavorSupported takes 52's flavor names, and sourceNode,
+// dataTransfer and getData reach the same objects through either interface.
+NS_IMPL_CLASSINFO(nsBaseDragService, nullptr, nsIClassInfo::SINGLETON,
+                  NS_BASEDRAGSERVICE_CLASSINFO_CID)
+NS_IMPL_ADDREF(nsBaseDragService)
+NS_IMPL_RELEASE(nsBaseDragService)
+NS_INTERFACE_MAP_BEGIN(nsBaseDragService)
+  NS_INTERFACE_MAP_ENTRY(nsIDragService153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDragService, new nsDragService52(this))
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDragService153)
+  NS_IMPL_QUERY_CLASSINFO(nsBaseDragService)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsBaseDragService, nsIDragService153,
+                            nsIDragService)
+
+NS_IMPL_CLASSINFO(nsBaseDragSession, nullptr, 0,
+                  NS_BASEDRAGSESSION_CLASSINFO_CID)
+NS_IMPL_ADDREF(nsBaseDragSession)
+NS_IMPL_RELEASE(nsBaseDragSession)
+NS_INTERFACE_MAP_BEGIN(nsBaseDragSession)
+  NS_INTERFACE_MAP_ENTRY(nsIDragSession153)
+  NS_INTERFACE_MAP_ENTRY_TEAROFF(nsIDragSession, new nsDragSession52(this))
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDragSession153)
+  NS_IMPL_QUERY_CLASSINFO(nsBaseDragSession)
+NS_INTERFACE_MAP_END
+NS_IMPL_CI_INTERFACE_GETTER(nsBaseDragSession, nsIDragSession,
+                            nsIDragSession153)
 
 NS_IMETHODIMP nsBaseDragService::GetIsMockService(bool* aRet) {
   *aRet = false;
@@ -226,7 +265,7 @@ nsBaseDragSession::SetPolicyContainer(nsIPolicyContainer* aPolicyContainer) {
 //-------------------------------------------------------------------------
 
 NS_IMETHODIMP
-nsBaseDragSession::GetData(nsITransferable* aTransferable,
+nsBaseDragSession::GetData(nsITransferable153* aTransferable,
                            uint32_t aItemIndex) {
   return NS_ERROR_FAILURE;
 }
@@ -338,7 +377,7 @@ nsresult nsBaseDragSession::InvokeDragSession(
     //
     // The best way to avoid this is to use the mock service in tests.  See
     // synthesizeMockDragAndDrop.
-    nsCOMPtr<nsIDragService> dragService =
+    nsCOMPtr<nsIDragService153> dragService =
         do_GetService("@mozilla.org/widget/dragservice;1");
     MOZ_ASSERT(dragService);
     MOZ_ASSERT(
@@ -355,22 +394,22 @@ nsresult nsBaseDragSession::InvokeDragSession(
     if (mutableArray) {
       // In order to be able trigger dnd, we need to have some transferable
       // object.
-      nsCOMPtr<nsITransferable> trans =
+      nsCOMPtr<nsITransferable153> trans =
           do_CreateInstance("@mozilla.org/widget/transferable;1");
       trans->Init(nullptr);
       trans->SetDataPrincipal(mTriggeringPrincipal);
-      trans->SetContentPolicyType(mContentPolicyType);
+      trans->SetContentPolicyType153(mContentPolicyType);
       trans->SetCookieJarSettings(aCookieJarSettings);
       mutableArray->AppendElement(trans, false);
     }
   } else {
     for (uint32_t i = 0; i < length; ++i) {
-      nsCOMPtr<nsITransferable> trans =
+      nsCOMPtr<nsITransferable153> trans =
           do_QueryElementAt(aTransferableArray, i);
       if (trans) {
         // Set the dataPrincipal on the transferable.
         trans->SetDataPrincipal(mTriggeringPrincipal);
-        trans->SetContentPolicyType(mContentPolicyType);
+        trans->SetContentPolicyType153(mContentPolicyType);
         trans->SetCookieJarSettings(aCookieJarSettings);
       }
     }
@@ -384,7 +423,7 @@ nsresult nsBaseDragSession::InvokeDragSession(
     for (uint32_t i = 0; i < len; ++i) {
       LOGD("    nsITransferable %d:", i);
 
-      if (nsCOMPtr<nsITransferable> trans =
+      if (nsCOMPtr<nsITransferable153> trans =
               do_QueryElementAt(aTransferableArray, i)) {
         nsTArray<nsCString> flavors;
         trans->FlavorsTransferableCanExport(flavors);
@@ -618,14 +657,14 @@ nsresult nsBaseDragSession::InitWithSelection(
 //-------------------------------------------------------------------------
 NS_IMETHODIMP
 nsBaseDragService::GetCurrentSession(nsISupports* aWidgetProvider,
-                                     nsIDragSession** aSession) {
+                                     nsIDragSession153** aSession) {
   MOZ_ASSERT(XRE_IsParentProcess());
   if (!aSession) {
     return NS_ERROR_INVALID_ARG;
   }
 
   if (!mSuppressLevel && mCurrentParentDragSession) {
-    RefPtr<nsIDragSession> session = mCurrentParentDragSession;
+    RefPtr<nsIDragSession153> session = mCurrentParentDragSession;
     session.forget(aSession);
   } else {
     *aSession = nullptr;
@@ -635,7 +674,7 @@ nsBaseDragService::GetCurrentSession(nsISupports* aWidgetProvider,
 }
 
 //-------------------------------------------------------------------------
-nsIDragSession* nsBaseDragService::StartDragSession(
+nsIDragSession153* nsBaseDragService::StartDragSession(
     nsISupports* aWidgetProvider) {
   MOZ_ASSERT(XRE_IsParentProcess());
   if (!aWidgetProvider) {
@@ -649,7 +688,7 @@ nsIDragSession* nsBaseDragService::StartDragSession(
     return mCurrentParentDragSession;
   }
 
-  RefPtr<nsIDragSession> session = CreateDragSession();
+  RefPtr<nsIDragSession153> session = CreateDragSession();
   LOGD("[%p] %s | created drag session %p", this, __FUNCTION__,
        mCurrentParentDragSession.get());
   mCurrentParentDragSession = session;
@@ -669,7 +708,7 @@ NS_IMETHODIMP nsBaseDragService::StartDragSessionForTests(
   // This method must set mSessionIsSynthesizedForTests
   MOZ_ASSERT(!mNeverAllowSessionIsSynthesizedForTests);
 
-  RefPtr<nsIDragSession> session = StartDragSession(aWidgetProvider);
+  RefPtr<nsIDragSession153> session = StartDragSession(aWidgetProvider);
   MOZ_ASSERT(session);
   session->InitForTests(aAllowedEffect);
   return NS_OK;
@@ -692,10 +731,10 @@ int32_t nsBaseDragSession::TakeChildProcessDragAction() {
   // If the last event was dispatched to the child process, use the drag action
   // assigned from it instead and return it. DRAGDROP_ACTION_UNINITIALIZED is
   // returned otherwise.
-  int32_t retval = nsIDragService::DRAGDROP_ACTION_UNINITIALIZED;
+  int32_t retval = nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED;
   if (TakeDragEventDispatchedToChildProcess() &&
       mDragActionFromChildProcess !=
-          nsIDragService::DRAGDROP_ACTION_UNINITIALIZED) {
+          nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED) {
     LOGD(
         "[%p] %s | mDragActionFromChildProcess: %u | using drag action from "
         "child process",
@@ -747,7 +786,7 @@ nsresult nsBaseDragSession::EndDragSessionImpl(bool aDoneDrag,
     }
   }
 
-  uint32_t dropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
+  uint32_t dropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
   if (mDataTransfer) {
     dropEffect = mDataTransfer->DropEffectInt();
   }
@@ -770,7 +809,7 @@ nsresult nsBaseDragSession::EndDragSessionImpl(bool aDoneDrag,
   // CC to reclaim the memory.
   if (XRE_IsParentProcess()) {
     DiscardInternalTransferData();
-    nsCOMPtr<nsIDragService> svc =
+    nsCOMPtr<nsIDragService153> svc =
         do_GetService("@mozilla.org/widget/dragservice;1");
     if (svc) {
       static_cast<nsBaseDragService*>(svc.get())
@@ -780,7 +819,7 @@ nsresult nsBaseDragSession::EndDragSessionImpl(bool aDoneDrag,
 
   mDoingDrag = false;
   mSessionIsSynthesizedForTests = false;
-  mEffectAllowedForTests = nsIDragService::DRAGDROP_ACTION_UNINITIALIZED;
+  mEffectAllowedForTests = nsIDragService153::DRAGDROP_ACTION_UNINITIALIZED;
   mEndingSession = false;
   mCanDrop = false;
 
@@ -1071,7 +1110,7 @@ nsresult nsBaseDragSession::DrawDragForImage(
   nsCOMPtr<imgIContainer> imgContainer;
   if (aImageLoader) {
     nsCOMPtr<imgIRequest> imgRequest;
-    nsresult rv = aImageLoader->GetRequest(
+    nsresult rv = nsCOMPtr<nsIImageLoadingContent153>(do_QueryInterface(aImageLoader))->GetRequest(
         nsIImageLoadingContent::CURRENT_REQUEST, getter_AddRefs(imgRequest));
     NS_ENSURE_SUCCESS(rv, rv);
     if (!imgRequest) return NS_ERROR_NOT_AVAILABLE;
@@ -1130,7 +1169,7 @@ nsresult nsBaseDragSession::DrawDragForImage(
 
 NS_IMETHODIMP
 nsBaseDragService::Suppress() {
-  RefPtr<nsIDragSession> session = mCurrentParentDragSession;
+  RefPtr<nsIDragSession153> session = mCurrentParentDragSession;
   LOGI(
       "[%p] %s | session: %p | mSuppressLevel (before increment): %u | "
       "Suppressing drags and ending any existing drag session",
@@ -1208,7 +1247,7 @@ static bool RemoveAllBrowsers(nsTArray<nsWeakPtr>& aBrowsers) {
     LOGD("%s | removing PBrowser %p from drag session", __FUNCTION__,
          browser.get());
     (void)browser->SendEndDragSession(true, false, LayoutDeviceIntPoint(), 0,
-                                      nsIDragService::DRAGDROP_ACTION_NONE);
+                                      nsIDragService153::DRAGDROP_ACTION_NONE);
   }
 
   aBrowsers.Clear();
@@ -1216,7 +1255,7 @@ static bool RemoveAllBrowsers(nsTArray<nsWeakPtr>& aBrowsers) {
 }
 
 bool nsBaseDragService::MaybeAddBrowser(BrowserParent* aBP) {
-  nsCOMPtr<nsIDragSession> session;
+  nsCOMPtr<nsIDragSession153> session;
   GetCurrentSession(nullptr, getter_AddRefs(session));
   if (session) {
     return session->MaybeAddBrowser(aBP);
@@ -1225,7 +1264,7 @@ bool nsBaseDragService::MaybeAddBrowser(BrowserParent* aBP) {
 }
 
 bool nsBaseDragService::RemoveAllBrowsers() {
-  nsCOMPtr<nsIDragSession> session;
+  nsCOMPtr<nsIDragSession153> session;
   GetCurrentSession(nullptr, getter_AddRefs(session));
   if (session) {
     return session->RemoveAllBrowsers();
@@ -1307,7 +1346,7 @@ nsBaseDragSession::SetDragEndPoint(int32_t aScreenX, int32_t aScreenY) {
 }
 
 void nsBaseDragSession::TakeSessionBrowserListFromService() {
-  nsCOMPtr<nsIDragService> svc =
+  nsCOMPtr<nsIDragService153> svc =
       do_GetService("@mozilla.org/widget/dragservice;1");
   NS_ENSURE_TRUE_VOID(svc);
   mBrowsers =
@@ -1350,7 +1389,7 @@ nsBaseDragSession::SendStoreDropTargetAndDelayEndDragSession(
   LOGI("[%p] %s | mDelayedDropBrowserParent: %p", this, __FUNCTION__,
        mDelayedDropBrowserParent.get());
   NS_ENSURE_TRUE(mDelayedDropBrowserParent, NS_ERROR_FAILURE);
-  uint32_t dropEffect = nsIDragService::DRAGDROP_ACTION_NONE;
+  uint32_t dropEffect = nsIDragService153::DRAGDROP_ACTION_NONE;
   if (mDataTransfer) {
     dropEffect = mDataTransfer->DropEffectInt();
   }

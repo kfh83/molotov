@@ -57,7 +57,7 @@ function checkServerTimingContent(headers) {
 }
 
 function readServerContent(request) {
-  let channel = request.QueryInterface(Ci.nsITimedChannel);
+  let channel = request.QueryInterface(Ci.nsITimedChannel153);
   let headers = channel.serverTiming.QueryInterface(Ci.nsIArray);
   checkServerTimingContent(headers);
   do_test_finished();

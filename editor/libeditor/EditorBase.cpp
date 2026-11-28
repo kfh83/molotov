@@ -103,6 +103,7 @@
 #include "nsFrameSelection.h"          // for nsFrameSelection
 #include "nsGenericHTMLElement.h"      // for nsGenericHTMLElement
 #include "nsGkAtoms.h"                 // for nsGkAtoms, nsGkAtoms::dir
+#include "nsIClassInfoImpl.h"          // for NS_IMPL_CLASSINFO
 #include "nsIClipboard.h"              // for nsIClipboard
 #include "nsIContent.h"                // for nsIContent
 #include "nsIContentInlines.h"         // for nsINode::IsInDesignMode()
@@ -136,7 +137,7 @@
 #include "prtime.h"                    // for PR_Now
 
 class nsIOutputStream;
-class nsITransferable;
+class nsITransferable153;
 
 namespace mozilla {
 
@@ -336,6 +337,7 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN(EditorBase)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mTransactionManager)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mActionListeners)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mDocStateListeners)
+  NS_IMPL_CYCLE_COLLECTION_UNLINK(mDocStateListeners52)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mEventTarget)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mPlaceholderTransaction)
   NS_IMPL_CYCLE_COLLECTION_UNLINK(mCachedDocumentEncoder)
@@ -359,17 +361,30 @@ NS_IMPL_CYCLE_COLLECTION_TRAVERSE_BEGIN(EditorBase)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mTransactionManager)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mActionListeners)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mDocStateListeners)
+  NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mDocStateListeners52)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mEventTarget)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mEventListener)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mPlaceholderTransaction)
   NS_IMPL_CYCLE_COLLECTION_TRAVERSE(mCachedDocumentEncoder)
 NS_IMPL_CYCLE_COLLECTION_TRAVERSE_END
 
+// Class info lists the 52 nsIEditor before the 153 twin, so script sees the
+// 52 members on every editor wrapper.
+#define EDITORBASE_CLASSINFO_CID                     \
+  {0xf10338d9,                                       \
+   0x95c2,                                           \
+   0x47bf,                                           \
+   {0xa8, 0x2a, 0x95, 0xf1, 0x37, 0x33, 0xe8, 0xe4}}
+NS_IMPL_CLASSINFO(EditorBase, nullptr, 0, EDITORBASE_CLASSINFO_CID)
+NS_IMPL_CI_INTERFACE_GETTER(EditorBase, nsIEditor52, nsIEditor)
+
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(EditorBase)
   NS_INTERFACE_MAP_ENTRY(nsISelectionListener153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIEditor)
+  NS_INTERFACE_MAP_ENTRY(nsIEditor52)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIEditor)
+  NS_IMPL_QUERY_CLASSINFO(EditorBase)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(EditorBase)
@@ -732,6 +747,7 @@ void EditorBase::PreDestroyInternal() {
   HideCaret(false);
   mActionListeners.Clear();
   mDocStateListeners.Clear();
+  mDocStateListeners52.Clear();
   mInlineSpellChecker = nullptr;
   mTextServicesDocument = nullptr;
   mTextInputListener = nullptr;
@@ -1000,7 +1016,7 @@ nsresult EditorBase::DoTransactionInternal(nsITransaction* aTransaction) {
       if (nsCOMPtr<nsITransaction> topTransaction =
               mTransactionManager->PeekUndoStack()) {
         if (RefPtr<EditTransactionBase> topTransactionBase =
-                topTransaction->GetAsEditTransactionBase()) {
+                ToEditTransactionBase(topTransaction)) {
           if (PlaceholderTransaction* topPlaceholderTransaction =
                   topTransactionBase->GetAsPlaceholderTransaction()) {
             // there is a placeholder transaction on top of the undo stack.  It
@@ -1717,7 +1733,7 @@ bool EditorBase::CheckForClipboardCommandListener(
 
 already_AddRefed<DataTransfer> EditorBase::CreateDataTransferForPaste(
     EventMessage aEventMessage,
-    nsIClipboard::ClipboardType aClipboardType) const {
+    nsIClipboard153::ClipboardType aClipboardType) const {
   nsIGlobalObject* scopeObject = nullptr;
   if (PresShell* presShell = GetPresShell()) {
     if (Document* doc = presShell->GetDocument()) {
@@ -1733,7 +1749,7 @@ already_AddRefed<DataTransfer> EditorBase::CreateDataTransferForPaste(
 Result<EditorBase::ClipboardEventResult, nsresult>
 EditorBase::DispatchClipboardEventAndUpdateClipboard(
     EventMessage aEventMessage,
-    Maybe<nsIClipboard::ClipboardType> aClipboardType,
+    Maybe<nsIClipboard153::ClipboardType> aClipboardType,
     DataTransfer* aDataTransfer /* = nullptr */) {
   MOZ_ASSERT(IsEditActionDataAvailable());
 
@@ -1845,7 +1861,7 @@ nsresult EditorBase::CutAsAction(nsIPrincipal* aPrincipal) {
 
     Result<ClipboardEventResult, nsresult> ret =
         DispatchClipboardEventAndUpdateClipboard(
-            eCut, Some(nsIClipboard::kGlobalClipboard));
+            eCut, Some(nsIClipboard153::kGlobalClipboard));
     if (MOZ_UNLIKELY(ret.isErr())) {
       NS_WARNING(
           "EditorBase::DispatchClipboardEventAndUpdateClipboard(eCut, "
@@ -1935,7 +1951,7 @@ NS_IMETHODIMP EditorBase::Copy() {
 
   Result<ClipboardEventResult, nsresult> ret =
       DispatchClipboardEventAndUpdateClipboard(
-          eCopy, Some(nsIClipboard::kGlobalClipboard));
+          eCopy, Some(nsIClipboard153::kGlobalClipboard));
   if (MOZ_UNLIKELY(ret.isErr())) {
     NS_WARNING(
         "EditorBase::DispatchClipboardEventAndUpdateClipboard(eCopy, "
@@ -1976,8 +1992,8 @@ bool EditorBase::IsCopyCommandEnabled() const {
   return CheckForClipboardCommandListener(nsGkAtoms::oncopy, eCopy);
 }
 
-NS_IMETHODIMP EditorBase::Paste(nsIClipboard::ClipboardType aClipboardType) {
-  if (uint32_t(aClipboardType) >= nsIClipboard::kClipboardTypeCount) {
+NS_IMETHODIMP EditorBase::Paste(nsIClipboard153::ClipboardType aClipboardType) {
+  if (uint32_t(aClipboardType) >= nsIClipboard153::kClipboardTypeCount) {
     return NS_ERROR_INVALID_ARG;
   }
   const nsresult rv = PasteAsAction(aClipboardType, DispatchPasteEvent::Yes);
@@ -1987,7 +2003,7 @@ NS_IMETHODIMP EditorBase::Paste(nsIClipboard::ClipboardType aClipboardType) {
   return rv;
 }
 
-nsresult EditorBase::PasteAsAction(nsIClipboard::ClipboardType aClipboardType,
+nsresult EditorBase::PasteAsAction(nsIClipboard153::ClipboardType aClipboardType,
                                    DispatchPasteEvent aDispatchPasteEvent,
                                    DataTransfer* aDataTransfer /* = nullptr */,
                                    nsIPrincipal* aPrincipal /* = nullptr */) {
@@ -2084,12 +2100,12 @@ nsresult EditorBase::PasteAsAction(nsIClipboard::ClipboardType aClipboardType,
 }
 
 nsresult EditorBase::PasteAsQuotationAsAction(
-    nsIClipboard::ClipboardType aClipboardType,
+    nsIClipboard153::ClipboardType aClipboardType,
     DispatchPasteEvent aDispatchPasteEvent,
     DataTransfer* aDataTransfer /* = nullptr */,
     nsIPrincipal* aPrincipal /* = nullptr */) {
-  MOZ_ASSERT(aClipboardType == nsIClipboard::kGlobalClipboard ||
-             aClipboardType == nsIClipboard::kSelectionClipboard);
+  MOZ_ASSERT(aClipboardType == nsIClipboard153::kGlobalClipboard ||
+             aClipboardType == nsIClipboard153::kSelectionClipboard);
 
   if (IsHTMLEditor() && IsReadonly()) {
     return NS_OK;
@@ -2192,7 +2208,7 @@ nsresult EditorBase::PasteAsQuotationAsAction(
 }
 
 nsresult EditorBase::PasteTransferableAsAction(
-    nsITransferable* aTransferable, DispatchPasteEvent aDispatchPasteEvent,
+    nsITransferable153* aTransferable, DispatchPasteEvent aDispatchPasteEvent,
     nsIPrincipal* aPrincipal /* = nullptr */) {
   // FIXME: This may be called as a call of nsIEditor::PasteTransferable.
   // In this case, we should keep handling the paste even in the readonly mode.
@@ -2219,7 +2235,7 @@ nsresult EditorBase::PasteTransferableAsAction(
     Result<ClipboardEventResult, nsresult> ret =
         DispatchClipboardEventAndUpdateClipboard(
             ePaste,
-            IsTextEditor() ? Nothing() : Some(nsIClipboard::kGlobalClipboard));
+            IsTextEditor() ? Nothing() : Some(nsIClipboard153::kGlobalClipboard));
     if (MOZ_UNLIKELY(ret.isErr())) {
       NS_WARNING(
           "EditorBase::DispatchClipboardEventAndUpdateClipboard(ePaste) "
@@ -2348,7 +2364,7 @@ EditorBase::SafeToInsertData EditorBase::IsSafeToInsertData(
   return isSafe ? SafeToInsertData::Yes : SafeToInsertData::No;
 }
 
-NS_IMETHODIMP EditorBase::PasteTransferable(nsITransferable* aTransferable) {
+NS_IMETHODIMP EditorBase::PasteTransferable(nsITransferable153* aTransferable) {
   nsresult rv =
       PasteTransferableAsAction(aTransferable, DispatchPasteEvent::Yes);
   NS_WARNING_ASSERTION(
@@ -2357,9 +2373,9 @@ NS_IMETHODIMP EditorBase::PasteTransferable(nsITransferable* aTransferable) {
   return rv;
 }
 
-NS_IMETHODIMP EditorBase::CanPaste(nsIClipboard::ClipboardType aClipboardType,
+NS_IMETHODIMP EditorBase::CanPaste(nsIClipboard153::ClipboardType aClipboardType,
                                    bool* aCanPaste) {
-  if (uint32_t(aClipboardType) >= nsIClipboard::kClipboardTypeCount) {
+  if (uint32_t(aClipboardType) >= nsIClipboard153::kClipboardTypeCount) {
     return NS_ERROR_INVALID_ARG;
   }
   if (NS_WARN_IF(!aCanPaste)) {
@@ -2477,7 +2493,7 @@ NS_IMETHODIMP EditorBase::GetInlineSpellChecker(
   }
 
   if (mInlineSpellChecker) {
-    nsresult rv = mInlineSpellChecker->Init(this);
+    nsresult rv = mInlineSpellChecker->Init(static_cast<nsIEditor*>(this));
     if (NS_FAILED(rv)) {
       NS_WARNING("mozInlineSpellChecker::Init() failed");
       mInlineSpellChecker = nullptr;
@@ -2489,10 +2505,10 @@ NS_IMETHODIMP EditorBase::GetInlineSpellChecker(
   return NS_OK;
 }
 
-void EditorBase::SyncRealTimeSpell() {
+NS_IMETHODIMP EditorBase::SyncRealTimeSpell() {
   AutoEditActionDataSetter editActionData(*this, EditAction::eNotEditing);
   if (NS_WARN_IF(!editActionData.CanHandle())) {
-    return;
+    return NS_ERROR_NOT_INITIALIZED;
   }
 
   bool enable = GetDesiredSpellCheckState();
@@ -2524,6 +2540,7 @@ void EditorBase::SyncRealTimeSpell() {
         NS_SUCCEEDED(rvIgnored),
         "mozInlineSpellChecker::SetEnableRealTimeSpell() failed, but ignored");
   }
+  return NS_OK;
 }
 
 NS_IMETHODIMP EditorBase::SetSpellcheckUserOverride(bool enable) {
@@ -3085,7 +3102,7 @@ NS_IMETHODIMP EditorBase::RemoveEditActionListener(
 }
 
 NS_IMETHODIMP EditorBase::AddDocumentStateListener(
-    nsIDocumentStateListener* aListener) {
+    nsIDocumentStateListener153* aListener) {
   if (NS_WARN_IF(!aListener)) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -3098,7 +3115,7 @@ NS_IMETHODIMP EditorBase::AddDocumentStateListener(
 }
 
 NS_IMETHODIMP EditorBase::RemoveDocumentStateListener(
-    nsIDocumentStateListener* aListener) {
+    nsIDocumentStateListener153* aListener) {
   if (NS_WARN_IF(!aListener)) {
     return NS_ERROR_INVALID_ARG;
   }
@@ -3776,26 +3793,39 @@ EditorBase::InsertTextIntoTextNodeWithTransaction(
 nsresult EditorBase::NotifyDocumentListeners(
     TDocumentListenerNotification aNotificationType) {
   switch (aNotificationType) {
-    case eDocumentCreated:
-      if (IsTextEditor()) {
-        return NS_OK;
+    case eDocumentCreated: {
+      // 153 dropped NotifyDocumentCreated(); 52 listeners still get it.
+      const AutoTArray<OwningNonNull<nsIDocumentStateListener>, 0>
+          listeners52(mDocStateListeners52.Clone());
+      if (IsHTMLEditor()) {
+        if (RefPtr<ComposerCommandsUpdater> composerCommandsUpdate =
+                AsHTMLEditor()->mComposerCommandsUpdater) {
+          composerCommandsUpdate->OnHTMLEditorCreated();
+        }
       }
-      if (RefPtr<ComposerCommandsUpdater> composerCommandsUpdate =
-              AsHTMLEditor()->mComposerCommandsUpdater) {
-        composerCommandsUpdate->OnHTMLEditorCreated();
+      for (auto& listener : listeners52) {
+        nsresult rv = MOZ_KnownLive(listener)->NotifyDocumentCreated();
+        if (NS_FAILED(rv)) {
+          NS_WARNING("nsIDocumentStateListener::NotifyDocumentCreated() failed");
+          return rv;
+        }
       }
       return NS_OK;
+    }
 
     case eDocumentToBeDestroyed: {
       RefPtr<ComposerCommandsUpdater> composerCommandsUpdate =
           IsHTMLEditor() ? AsHTMLEditor()->mComposerCommandsUpdater : nullptr;
-      if (!mDocStateListeners.Length() && !composerCommandsUpdate) {
+      if (!mDocStateListeners.Length() && !mDocStateListeners52.Length() &&
+          !composerCommandsUpdate) {
         return NS_OK;
       }
       // Needs to store all listeners before notifying ComposerCommandsUpdate
       // since notifying it might change mDocStateListeners.
       const AutoDocumentStateListenerArray listeners(
           mDocStateListeners.Clone());
+      const AutoTArray<OwningNonNull<nsIDocumentStateListener>, 0>
+          listeners52(mDocStateListeners52.Clone());
       if (composerCommandsUpdate) {
         composerCommandsUpdate->OnBeforeHTMLEditorDestroyed();
       }
@@ -3805,6 +3835,15 @@ nsresult EditorBase::NotifyDocumentListeners(
         //
         // This can go away once
         // https://bugzilla.mozilla.org/show_bug.cgi?id=1620312 is fixed.
+        nsresult rv = MOZ_KnownLive(listener)->NotifyDocumentWillBeDestroyed();
+        if (NS_FAILED(rv)) {
+          NS_WARNING(
+              "nsIDocumentStateListener::NotifyDocumentWillBeDestroyed() "
+              "failed");
+          return rv;
+        }
+      }
+      for (auto& listener : listeners52) {
         nsresult rv = MOZ_KnownLive(listener)->NotifyDocumentWillBeDestroyed();
         if (NS_FAILED(rv)) {
           NS_WARNING(
@@ -3831,13 +3870,16 @@ nsresult EditorBase::NotifyDocumentListeners(
 
       RefPtr<ComposerCommandsUpdater> composerCommandsUpdate =
           IsHTMLEditor() ? AsHTMLEditor()->mComposerCommandsUpdater : nullptr;
-      if (!mDocStateListeners.Length() && !composerCommandsUpdate) {
+      if (!mDocStateListeners.Length() && !mDocStateListeners52.Length() &&
+          !composerCommandsUpdate) {
         return NS_OK;
       }
       // Needs to store all listeners before notifying ComposerCommandsUpdate
       // since notifying it might change mDocStateListeners.
       const AutoDocumentStateListenerArray listeners(
           mDocStateListeners.Clone());
+      const AutoTArray<OwningNonNull<nsIDocumentStateListener>, 0>
+          listeners52(mDocStateListeners52.Clone());
       if (composerCommandsUpdate) {
         composerCommandsUpdate->OnHTMLEditorDirtyStateChanged(mDocDirtyState);
       }
@@ -3847,6 +3889,15 @@ nsresult EditorBase::NotifyDocumentListeners(
         //
         // This can go away once
         // https://bugzilla.mozilla.org/show_bug.cgi?id=1620312 is fixed.
+        nsresult rv =
+            MOZ_KnownLive(listener)->NotifyDocumentStateChanged(mDocDirtyState);
+        if (NS_FAILED(rv)) {
+          NS_WARNING(
+              "nsIDocumentStateListener::NotifyDocumentStateChanged() failed");
+          return rv;
+        }
+      }
+      for (auto& listener : listeners52) {
         nsresult rv =
             MOZ_KnownLive(listener)->NotifyDocumentStateChanged(mDocDirtyState);
         if (NS_FAILED(rv)) {
@@ -4442,7 +4493,7 @@ void EditorBase::OnCompositionEnd(
       return nullptr;
     }
     const RefPtr<EditTransactionBase> transactionBase =
-        transaction->GetAsEditTransactionBase();
+        ToEditTransactionBase(transaction);
     if (MOZ_UNLIKELY(!transactionBase)) {
       return nullptr;
     }
@@ -5182,7 +5233,7 @@ nsresult EditorBase::HandleDropEvent(DragEvent* aDropEvent) {
   }
 
   RefPtr<nsIWidget> widget = GetWidget();
-  nsCOMPtr<nsIDragSession> dragSession = nsContentUtils::GetDragSession(widget);
+  nsCOMPtr<nsIDragSession153> dragSession = nsContentUtils::GetDragSession(widget);
   if (NS_WARN_IF(!dragSession)) {
     return NS_ERROR_FAILURE;
   }
@@ -5260,9 +5311,9 @@ nsresult EditorBase::HandleDropEvent(DragEvent* aDropEvent) {
   RefPtr<EditorBase> editorToDeleteSelection;
   if (sourceNode && sourceNode->IsEditable() && srcdoc == document) {
     if ((dataTransfer->DropEffectInt() &
-         nsIDragService::DRAGDROP_ACTION_MOVE) &&
+         nsIDragService153::DRAGDROP_ACTION_MOVE) &&
         !(dataTransfer->DropEffectInt() &
-          nsIDragService::DRAGDROP_ACTION_COPY)) {
+          nsIDragService153::DRAGDROP_ACTION_COPY)) {
       // If the source node is in native anonymous tree, it must be in
       // <input> or <textarea> element.  If so, its TextEditor can remove it.
       if (sourceNode->IsInNativeAnonymousSubtree()) {
@@ -5491,7 +5542,7 @@ nsresult EditorBase::DeleteSelectionByDragAsAction(bool aDispatchInputEvent) {
   // https://source.chromium.org/chromium/chromium/src/+/main:third_party/blink/renderer/core/page/drag_controller.cc;l=724;drc=d9ba13b8cd8ac0faed7afc3d1f7e4b67ebac2a0b
   if (editingHost) {
     RefPtr<nsIWidget> widget = GetWidget();
-    if (nsCOMPtr<nsIDragSession> dragSession =
+    if (nsCOMPtr<nsIDragSession153> dragSession =
             nsContentUtils::GetDragSession(widget)) {
       dragSession->MaybeEditorDeletedSourceNode(editingHost);
     }
@@ -6149,7 +6200,7 @@ nsresult EditorBase::InitializeSelection(
   return NS_OK;
 }
 
-nsresult EditorBase::FinalizeSelection() {
+NS_IMETHODIMP EditorBase::FinalizeSelection() {
   nsCOMPtr<nsISelectionController153> selectionController =
       GetSelectionController();
   if (NS_WARN_IF(!selectionController)) {
@@ -7129,7 +7180,7 @@ void EditorBase::AutoEditActionDataSetter::InitializeDataTransfer(
 }
 
 void EditorBase::AutoEditActionDataSetter::InitializeDataTransfer(
-    nsITransferable* aTransferable) {
+    nsITransferable153* aTransferable) {
   MOZ_ASSERT(aTransferable);
   MOZ_ASSERT(!HasTriedToDispatchBeforeInputEvent(),
              "It's too late to set dataTransfer since this may have already "
@@ -7154,7 +7205,7 @@ void EditorBase::AutoEditActionDataSetter::InitializeDataTransfer(
 
 void EditorBase::AutoEditActionDataSetter::InitializeDataTransferWithClipboard(
     SettingDataTransfer aSettingDataTransfer, DataTransfer* aDataTransfer,
-    nsIClipboard::ClipboardType aClipboardType) {
+    nsIClipboard153::ClipboardType aClipboardType) {
   MOZ_ASSERT(!HasTriedToDispatchBeforeInputEvent(),
              "It's too late to set dataTransfer since this may have already "
              "dispatched a beforeinput event");
@@ -7795,8 +7846,8 @@ void EditorBase::StopPreservingSelection() {
 }
 
 nsresult EditorBase::GetDataFromDataTransferOrClipboard(
-    DataTransfer* aDataTransfer, nsITransferable* aTransferable,
-    nsIClipboard::ClipboardType aClipboardType) const {
+    DataTransfer* aDataTransfer, nsITransferable153* aTransferable,
+    nsIClipboard153::ClipboardType aClipboardType) const {
   MOZ_ASSERT(aTransferable);
   if (aDataTransfer) {
     MOZ_ASSERT(aDataTransfer->ClipboardType() == Some(aClipboardType));
@@ -7853,7 +7904,7 @@ nsresult EditorBase::GetDataFromDataTransferOrClipboard(
             NS_WARNING("Failed to CreateClipboardTransferable()");
             return singleTransferableToCheck.unwrapErr();
           }
-          nsCOMPtr<nsITransferable> singleTransferable =
+          nsCOMPtr<nsITransferable153> singleTransferable =
               singleTransferableToCheck.unwrap();
           rv = snapshot->GetDataSync(singleTransferable);
           if (NS_FAILED(rv)) {
@@ -7892,7 +7943,7 @@ nsresult EditorBase::GetDataFromDataTransferOrClipboard(
 
   // Get Clipboard Service
   nsresult rv;
-  nsCOMPtr<nsIClipboard> clipboard =
+  nsCOMPtr<nsIClipboard153> clipboard =
       do_GetService("@mozilla.org/widget/clipboard;1", &rv);
   if (NS_FAILED(rv)) {
     NS_WARNING("Failed to get nsIClipboard service");
