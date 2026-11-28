@@ -124,7 +124,7 @@ export class NetErrorParent extends EscapablePageParent {
         return;
       }
 
-      let secInfo = request.channel.securityInfo;
+      let secInfo = request.channel.QueryInterface(Ci.nsIChannel153).securityInfo153;
       if (secInfo.errorCodeString != "SEC_ERROR_UNKNOWN_ISSUER") {
         return;
       }

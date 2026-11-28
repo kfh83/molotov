@@ -27,6 +27,7 @@
 #include "mozilla/net/NeckoCommon.h"
 #include "mozilla/net/NeckoChild.h"
 #include "mozilla/StaticPrefs_network.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 namespace mozilla {
 namespace net {
@@ -88,7 +89,8 @@ nsLoadGroup::~nsLoadGroup() {
 ////////////////////////////////////////////////////////////////////////////////
 // nsISupports methods:
 
-NS_IMPL_ISUPPORTS(nsLoadGroup, nsILoadGroup, nsILoadGroupChild, nsIRequest,
+NS_IMPL_ISUPPORTS(nsLoadGroup, nsILoadGroup, nsILoadGroup153,
+                  nsILoadGroupChild, nsIRequest, nsIRequest153,
                   nsISupportsPriority, nsISupportsWeakReference, nsIObserver)
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -179,7 +181,7 @@ nsLoadGroup::Cancel(nsresult status) {
     }
 
     // Cancel the request...
-    rv = request->CancelWithReason(status, mCanceledReason);
+    rv = NS_CancelWithReason(request, status, mCanceledReason);
 
     // Remember the first failure and return it...
     if (NS_FAILED(rv) && NS_SUCCEEDED(firstError)) firstError = rv;
@@ -223,7 +225,7 @@ nsresult nsLoadGroup::CancelRequest(nsIRequest* aRequest,
   mStatus = aStatus;
   mIsCanceling = true;
   MOZ_ASSERT(mRequests.Contains(aRequest));
-  nsresult result = aRequest->CancelWithReason(aStatus, aReason);
+  nsresult result = NS_CancelWithReason(aRequest, aStatus, aReason);
   if (NS_SUCCEEDED(RemoveRequestFromHashtable(aRequest, aStatus))) {
     (void)NotifyRemovalObservers(aRequest, aStatus);
   }
@@ -315,12 +317,12 @@ nsLoadGroup::SetLoadFlags(uint32_t aLoadFlags) {
 }
 
 NS_IMETHODIMP
-nsLoadGroup::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsLoadGroup::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsLoadGroup::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsLoadGroup::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -360,7 +362,7 @@ nsLoadGroup::SetDefaultLoadRequest(nsIRequest* aRequest) {
     // Mask off any bits that are not part of the nsIRequest flags.
     // in particular, nsIChannel::LOAD_DOCUMENT_URI...
     //
-    mLoadFlags &= nsIRequest::LOAD_INHERIT_MASK;
+    mLoadFlags &= nsIRequest153::LOAD_INHERIT_MASK;
 
     nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(aRequest);
     mDefaultLoadIsTimed = timedChannel != nullptr;
@@ -430,7 +432,7 @@ nsLoadGroup::AddRequest(nsIRequest* request, nsISupports* ctxt) {
     // If the notification fails then DO NOT add the request to
     // the load group.
     //
-    nsCOMPtr<nsIRequestObserver> observer = do_QueryReferent(mObserver);
+    nsCOMPtr<nsIRequestObserver153> observer = GetObserver153();
     RefPtr<nsLoadGroup> self{this};
     if (observer) {
       LOG(
@@ -585,7 +587,7 @@ nsresult nsLoadGroup::NotifyRemovalObservers(nsIRequest* request,
 
   if (foreground || mNotifyObserverAboutBackgroundRequests) {
     // Fire the OnStopRequest out to the observer...
-    nsCOMPtr<nsIRequestObserver> observer = do_QueryReferent(mObserver);
+    nsCOMPtr<nsIRequestObserver153> observer = GetObserver153();
     RefPtr<nsLoadGroup> self{this};
     if (observer) {
       LOG(
@@ -635,22 +637,60 @@ nsLoadGroup::SetTotalKeepAliveBytes(uint64_t aTotalKeepAliveBytes) {
   return NS_OK;
 }
 
+already_AddRefed<nsIRequestObserver153> nsLoadGroup::GetObserver153() {
+  if (!mObserverIs52) {
+    nsCOMPtr<nsIRequestObserver153> observer = do_QueryReferent(mObserver);
+    return observer.forget();
+  }
+  nsCOMPtr<nsIRequestObserver> observer = do_QueryReferent(mObserver);
+  if (!observer) {
+    return nullptr;
+  }
+  return NS_RequestObserver153(observer);
+}
+
 NS_IMETHODIMP
-nsLoadGroup::SetGroupObserver(nsIRequestObserver* aObserver) {
+nsLoadGroup::SetGroupObserver(nsIRequestObserver153* aObserver) {
   SetGroupObserver(aObserver, false);
   return NS_OK;
 }
 
-void nsLoadGroup::SetGroupObserver(nsIRequestObserver* aObserver,
+void nsLoadGroup::SetGroupObserver(nsIRequestObserver153* aObserver,
                                    bool aIncludeBackgroundRequests) {
   mObserver = do_GetWeakReference(aObserver);
+  mObserverIs52 = false;
   mNotifyObserverAboutBackgroundRequests = aIncludeBackgroundRequests;
 }
 
 NS_IMETHODIMP
+nsLoadGroup::GetGroupObserver(nsIRequestObserver153** aResult) {
+  *aResult = GetObserver153().take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLoadGroup::SetGroupObserver(nsIRequestObserver* aObserver) {
+  // Keep the 52 observer weakly, as 52 did; it is seen through the 153
+  // interface (wrapped if needed) when notified.
+  if (nsCOMPtr<nsIRequestObserver153> observer = do_QueryInterface(aObserver)) {
+    SetGroupObserver(observer, false);
+    return NS_OK;
+  }
+  mObserver = do_GetWeakReference(aObserver);
+  mObserverIs52 = !!aObserver;
+  mNotifyObserverAboutBackgroundRequests = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
 nsLoadGroup::GetGroupObserver(nsIRequestObserver** aResult) {
-  nsCOMPtr<nsIRequestObserver> observer = do_QueryReferent(mObserver);
-  observer.forget(aResult);
+  if (mObserverIs52) {
+    nsCOMPtr<nsIRequestObserver> observer = do_QueryReferent(mObserver);
+    observer.forget(aResult);
+    return NS_OK;
+  }
+  nsCOMPtr<nsIRequestObserver153> observer = do_QueryReferent(mObserver);
+  *aResult = observer ? NS_RequestObserver52(observer).take() : nullptr;
   return NS_OK;
 }
 
@@ -680,6 +720,28 @@ nsLoadGroup::GetRequestContextID(uint64_t* aRCID) {
     return NS_ERROR_NOT_AVAILABLE;
   }
   *aRCID = mRequestContext->GetID();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLoadGroup::GetRequestContextID(nsID* aRCID) {
+  if (!mRequestContext) {
+    return NS_ERROR_NOT_AVAILABLE;
+  }
+  *aRCID = NS_RequestContextID52(mRequestContext->GetID());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLoadGroup::GetUserAgentOverrideCache(nsACString& aUserAgentOverrideCache) {
+  aUserAgentOverrideCache = mUserAgentOverrideCache;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+nsLoadGroup::SetUserAgentOverrideCache(
+    const nsACString& aUserAgentOverrideCache) {
+  mUserAgentOverrideCache = aUserAgentOverrideCache;
   return NS_OK;
 }
 

@@ -78,7 +78,7 @@ function run_test() {
     // Try a non-resumable URL (responds with 200)
     var chan = make_channel(URL);
     chan.nsIResumableChannel.resumeAt(1, entityID);
-    chan.asyncOpen(new ChannelListener(try_resume, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(try_resume, null, CL_EXPECT_FAILURE));
   }
 
   function try_resume(request) {
@@ -88,7 +88,7 @@ function run_test() {
     // Try a successful resume
     var chan = make_channel(URL + "/range");
     chan.nsIResumableChannel.resumeAt(1, entityID);
-    chan.asyncOpen(new ChannelListener(try_resume_zero, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(try_resume_zero, null));
   }
 
   function try_resume_zero(request, data) {
@@ -100,7 +100,7 @@ function run_test() {
     var chan = make_channel(URL + "/acceptranges");
     chan.nsIResumableChannel.resumeAt(0, entityID);
     chan.nsIHttpChannel.setRequestHeader("X-Range-Type", "none", false);
-    chan.asyncOpen(new ChannelListener(try_no_range, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(try_no_range, null, CL_EXPECT_FAILURE));
   }
 
   function try_no_range(request) {
@@ -112,7 +112,7 @@ function run_test() {
     var chan = make_channel(URL + "/acceptranges");
     chan.nsIResumableChannel.resumeAt(0, entityID);
     chan.nsIHttpChannel.setRequestHeader("X-Range-Type", "bytes", false);
-    chan.asyncOpen(new ChannelListener(try_bytes_range, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(try_bytes_range, null));
   }
 
   function try_bytes_range(request, data) {
@@ -124,7 +124,7 @@ function run_test() {
     var chan = make_channel(URL + "/acceptranges");
     chan.nsIResumableChannel.resumeAt(0, entityID);
     chan.nsIHttpChannel.setRequestHeader("X-Range-Type", "foo, bar", false);
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(try_foo_bar_range, null, CL_EXPECT_FAILURE)
     );
   }
@@ -138,7 +138,7 @@ function run_test() {
     var chan = make_channel(URL + "/acceptranges");
     chan.nsIResumableChannel.resumeAt(0, entityID);
     chan.nsIHttpChannel.setRequestHeader("X-Range-Type", "foobar", false);
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(try_foobar_range, null, CL_EXPECT_FAILURE)
     );
   }
@@ -156,7 +156,7 @@ function run_test() {
       "bytes, foobar",
       false
     );
-    chan.asyncOpen(new ChannelListener(try_bytes_foobar_range, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(try_bytes_foobar_range, null));
   }
 
   function try_bytes_foobar_range(request, data) {
@@ -172,7 +172,7 @@ function run_test() {
       "bytesfoo, bar",
       false
     );
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(try_bytesfoo_bar_range, null, CL_EXPECT_FAILURE)
     );
   }
@@ -185,7 +185,7 @@ function run_test() {
     // Try a server which doesn't send Accept-Ranges header at all
     var chan = make_channel(URL + "/acceptranges");
     chan.nsIResumableChannel.resumeAt(0, entityID);
-    chan.asyncOpen(new ChannelListener(try_no_accept_ranges, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(try_no_accept_ranges, null));
   }
 
   function try_no_accept_ranges(request, data) {
@@ -196,7 +196,7 @@ function run_test() {
     // Try a successful suspend/resume from 0
     var chan = make_channel(URL + "/range");
     chan.nsIResumableChannel.resumeAt(0, entityID);
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         try_suspend_resume,
         null,
@@ -213,7 +213,7 @@ function run_test() {
     // Try a successful resume from 0
     var chan = make_channel(URL + "/range");
     chan.nsIResumableChannel.resumeAt(0, entityID);
-    chan.asyncOpen(new ChannelListener(success, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(success, null));
   }
 
   function success(request, data) {
@@ -226,7 +226,7 @@ function run_test() {
     var chan = make_channel(URL + "/range");
     chan.nsIResumableChannel.resumeAt(1, entityID);
     chan.nsIHttpChannel.setRequestHeader("X-Need-Auth", "true", false);
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(test_auth_nopw, null, CL_EXPECT_FAILURE)
     );
   }
@@ -244,7 +244,7 @@ function run_test() {
     );
     chan.nsIResumableChannel.resumeAt(1, entityID);
     chan.notificationCallbacks = new Requestor();
-    chan.asyncOpen(new ChannelListener(test_auth, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(test_auth, null, CL_EXPECT_FAILURE));
   }
   function test_auth(request) {
     dump("*** test_auth()\n");
@@ -260,7 +260,7 @@ function run_test() {
     chan.nsIResumableChannel.resumeAt(1, entityID);
     chan.notificationCallbacks = new Requestor();
     chan.nsIHttpChannel.setRequestHeader("X-Need-Auth", "true", false);
-    chan.asyncOpen(new ChannelListener(test_auth_resume, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(test_auth_resume, null));
   }
 
   function test_auth_resume(request, data) {
@@ -272,7 +272,7 @@ function run_test() {
     var chan = make_channel(URL + "/range");
     chan.nsIResumableChannel.resumeAt(1, entityID);
     chan.nsIHttpChannel.setRequestHeader("X-Want-404", "true", false);
-    chan.asyncOpen(new ChannelListener(test_404, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(test_404, null, CL_EXPECT_FAILURE));
   }
 
   function test_404(request) {
@@ -283,7 +283,7 @@ function run_test() {
     // 416 Requested Range Not Satisfiable
     var chan = make_channel(URL + "/range");
     chan.nsIResumableChannel.resumeAt(1000, entityID);
-    chan.asyncOpen(new ChannelListener(test_416, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(test_416, null, CL_EXPECT_FAILURE));
   }
 
   function test_416(request) {
@@ -295,7 +295,7 @@ function run_test() {
     var chan = make_channel(URL + "/redir");
     chan.nsIHttpChannel.setRequestHeader("X-Redir-To", URL + "/range", false);
     chan.nsIResumableChannel.resumeAt(1, entityID);
-    chan.asyncOpen(new ChannelListener(test_redir_resume, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(test_redir_resume, null));
   }
 
   function test_redir_resume(request, data) {
@@ -308,7 +308,7 @@ function run_test() {
     var chan = make_channel(URL + "/redir");
     chan.nsIHttpChannel.setRequestHeader("X-Redir-To", URL + "/", false);
     chan.nsIResumableChannel.resumeAt(1, entityID);
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(test_redir_noresume, null, CL_EXPECT_FAILURE)
     );
   }
@@ -322,7 +322,7 @@ function run_test() {
 
   httpserver.start(-1);
   var chan = make_channel(URL + "/range");
-  chan.asyncOpen(new ChannelListener(get_entity_id, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(get_entity_id, null));
   do_test_pending();
 }
 

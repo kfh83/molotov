@@ -57,7 +57,7 @@ export class LinkPreviewChild extends JSWindowActorChild {
     const channel = lazy.NetUtil.newChannel({
       contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
       loadingPrincipal: principal,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
       triggeringPrincipal: principal,
       uri,
     }).QueryInterface(Ci.nsIHttpChannel);
@@ -72,8 +72,8 @@ export class LinkPreviewChild extends JSWindowActorChild {
     let charset = null;
     const byteChunks = [];
     let totalLength = 0;
-    channel.asyncOpen({
-      onDataAvailable: (request, stream, offset, count) => {
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onDataAvailable153: (request, stream, offset, count) => {
         totalLength += count;
         if (totalLength > MAX_CONTENT_LENGTH) {
           request.cancel(Cr.NS_ERROR_FILE_TOO_BIG);
@@ -81,7 +81,7 @@ export class LinkPreviewChild extends JSWindowActorChild {
           byteChunks.push(lazy.NetUtil.readInputStream(stream, count));
         }
       },
-      onStartRequest: request => {
+      onStartRequest153: request => {
         const http = request.QueryInterface(Ci.nsIHttpChannel);
 
         // Enforce text/html if provided by server
@@ -106,7 +106,7 @@ export class LinkPreviewChild extends JSWindowActorChild {
           }
         } catch (ex) {}
       },
-      onStopRequest: (_request, status) => {
+      onStopRequest153: (_request, status) => {
         if (Components.isSuccessCode(status)) {
           const bytes = new Uint8Array(totalLength);
           let offset = 0;

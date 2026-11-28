@@ -60,9 +60,8 @@ ContentClassifierRequest::ContentClassifierRequest(nsIChannel* aChannel)
   rv = eTLDService->GetSchemelessSiteFromHost(host, mSchemelessSite);
   if (NS_FAILED(rv)) return;
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
-  rv = aChannel->GetLoadInfo(getter_AddRefs(loadInfo));
-  if (NS_FAILED(rv)) return;
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
+  if (!loadInfo) return;
 
   nsCOMPtr<nsIPrincipal> loadingPrincipal = loadInfo->GetLoadingPrincipal();
   if (loadingPrincipal) {

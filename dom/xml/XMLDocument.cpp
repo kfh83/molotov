@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/XMLDocument.h"
 
 #include "mozilla/BasicEvents.h"
@@ -230,7 +231,7 @@ void XMLDocument::ResetToURI(nsIURI* aURI, nsILoadGroup* aLoadGroup,
                              nsIPrincipal* aPartitionedPrincipal) {
   if (mChannelIsPending) {
     StopDocumentLoad();
-    mChannel->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                "XMLDocument::ResetToURI"_ns);
     mChannelIsPending = false;
   }

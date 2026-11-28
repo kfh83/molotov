@@ -1286,12 +1286,12 @@ export class NetworkObserver {
     newListener.sink = sink;
 
     const tee = Cc["@mozilla.org/network/stream-listener-tee;1"].createInstance(
-      Ci.nsIStreamListenerTee
+      Ci.nsIStreamListenerTee153
     );
 
-    const originalListener = channel.setNewListener(tee);
+    const originalListener = channel.QueryInterface(Ci.nsITraceableChannel153).setNewListener153(tee);
 
-    tee.init(originalListener, sink.outputStream, newListener);
+    tee.init153(originalListener, sink.outputStream, newListener);
   }
 
   /**

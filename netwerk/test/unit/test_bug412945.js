@@ -8,9 +8,9 @@ var httpserv;
 
 function TestListener() {}
 
-TestListener.prototype.onStartRequest = function () {};
+TestListener.prototype.onStartRequest153 = function () {};
 
-TestListener.prototype.onStopRequest = function () {
+TestListener.prototype.onStopRequest153 = function () {
   httpserv.stop(do_test_finished);
 };
 
@@ -29,7 +29,7 @@ function run_test() {
 
   channel.QueryInterface(Ci.nsIHttpChannel);
   channel.requestMethod = "POST";
-  channel.asyncOpen(new TestListener(), null);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new TestListener());
 
   do_test_pending();
 }

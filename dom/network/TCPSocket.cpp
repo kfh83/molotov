@@ -131,6 +131,8 @@ NS_IMPL_RELEASE_INHERITED(TCPSocket, DOMEventTargetHelper)
 
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(TCPSocket)
   NS_INTERFACE_MAP_ENTRY(nsITransportEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
   NS_INTERFACE_MAP_ENTRY(nsIInputStreamCallback)
@@ -319,19 +321,21 @@ void TCPSocket::UpgradeToSecure(mozilla::ErrorResult& aRv) {
 }
 
 namespace {
-class CopierCallbacks final : public nsIRequestObserver {
+class CopierCallbacks final : public nsIRequestObserver153,
+                              public nsIRequestObserver {
   RefPtr<TCPSocket> mOwner;
 
  public:
   explicit CopierCallbacks(TCPSocket* aSocket) : mOwner(aSocket) {}
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
  private:
   ~CopierCallbacks() = default;
 };
 
-NS_IMPL_ISUPPORTS(CopierCallbacks, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(CopierCallbacks, nsIRequestObserver153, nsIRequestObserver)
 
 NS_IMETHODIMP
 CopierCallbacks::OnStartRequest(nsIRequest* aRequest) { return NS_OK; }
@@ -969,7 +973,7 @@ nsresult TCPSocket::ResolveProxy() {
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), uri,
                      nsContentUtils::GetSystemPrincipal(),
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_OTHER);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;

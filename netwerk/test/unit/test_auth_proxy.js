@@ -167,7 +167,7 @@ Requestor.prototype = {
 var listener = {
   expectedCode: -1, // uninitialized
 
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     try {
       // Proxy auth cancellation return failures to avoid spoofing
       if (
@@ -197,11 +197,11 @@ var listener = {
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR(request, status) {
+  onStopRequest153: function test_onStopR(request, status) {
     Assert.equal(status, Cr.NS_ERROR_ABORT);
 
     if (current_test < tests.length - 1) {
@@ -275,7 +275,7 @@ function test_proxy_returnfalse() {
   var chan = makeChan();
   chan.notificationCallbacks = new Requestor(FLAG_RETURN_FALSE, 0);
   listener.expectedCode = 407; // Proxy Unauthorized
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -285,7 +285,7 @@ function test_proxy_wrongpw() {
   var chan = makeChan();
   chan.notificationCallbacks = new Requestor(FLAG_WRONG_PASSWORD, 0);
   listener.expectedCode = 200; // Eventually OK
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 
@@ -294,7 +294,7 @@ function test_all_ok() {
   var chan = makeChan();
   chan.notificationCallbacks = new Requestor(0, 0);
   listener.expectedCode = 200; // OK
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 
@@ -303,7 +303,7 @@ function test_proxy_407_cookie() {
   chan.notificationCallbacks = new Requestor(FLAG_RETURN_FALSE, 0);
   chan.setRequestHeader("X-Set-407-Cookie", "1", false);
   listener.expectedCode = 407; // Proxy Unauthorized
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -313,7 +313,7 @@ function test_proxy_200_cookie() {
   chan.notificationCallbacks = new Requestor(0, 0);
   chan.setRequestHeader("X-Set-407-Cookie", "1", false);
   listener.expectedCode = 200; // OK
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 
@@ -322,7 +322,7 @@ function test_host_returnfalse() {
   var chan = makeChan();
   chan.notificationCallbacks = new Requestor(0, FLAG_RETURN_FALSE);
   listener.expectedCode = 401; // Host Unauthorized
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -332,7 +332,7 @@ function test_host_wrongpw() {
   var chan = makeChan();
   chan.notificationCallbacks = new Requestor(0, FLAG_WRONG_PASSWORD);
   listener.expectedCode = 200; // Eventually OK
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 
@@ -344,7 +344,7 @@ function test_proxy_wrongpw_host_wrongpw() {
     FLAG_WRONG_PASSWORD
   );
   listener.expectedCode = 200; // OK
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 
@@ -356,7 +356,7 @@ function test_proxy_wrongpw_host_returnfalse() {
     FLAG_RETURN_FALSE
   );
   listener.expectedCode = 401; // Host Unauthorized
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 

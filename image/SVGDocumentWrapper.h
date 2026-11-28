@@ -29,14 +29,16 @@ namespace image {
 class AutoRestoreSVGState;
 
 class SVGDocumentWrapper final : public nsIStreamListener,
+                                 public nsIStreamListener153,
                                  public nsIObserver,
                                  public nsSupportsWeakReference {
  public:
   SVGDocumentWrapper();
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIOBSERVER
 
   enum Dimension { eWidth, eHeight };
@@ -132,7 +134,7 @@ class SVGDocumentWrapper final : public nsIStreamListener,
 
   nsCOMPtr<nsIDocumentViewer> mViewer;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   bool mIgnoreInvalidation;
   bool mRegisteredForXPCOMShutdown;
   bool mIsDrawing;

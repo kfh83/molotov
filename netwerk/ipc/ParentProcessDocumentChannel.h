@@ -30,7 +30,7 @@ class ParentProcessDocumentChannel : public DocumentChannel,
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
   NS_DECL_NSIOBSERVER
 
-  NS_IMETHOD AsyncOpen(nsIStreamListener* aListener) override;
+  NS_IMETHOD AsyncOpen(nsIStreamListener153* aListener) override;
   NS_IMETHOD Cancel(nsresult aStatusCode) override;
   NS_IMETHOD CancelWithReason(nsresult aStatusCode,
                               const nsACString& aReason) override;

@@ -460,7 +460,7 @@ function downloadFile(url, options = { httpsOnlyNoUpgrade: false }) {
     try {
       sr.open("GET", url);
       if (options.httpsOnlyNoUpgrade) {
-        sr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo.HTTPS_ONLY_EXEMPT;
+        sr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo153.HTTPS_ONLY_EXEMPT;
       }
       // Allow deprecated HTTP request from SystemPrincipal
       sr.channel.loadInfo.allowDeprecatedSystemRequests = true;

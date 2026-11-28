@@ -182,8 +182,10 @@ class XMLHttpRequestDoneNotifier;
 // nsXMLHttpRequestXPCOMifier.
 class XMLHttpRequestMainThread final : public XMLHttpRequest,
                                        public SupportsWeakPtr,
+                                       public nsIStreamListener153,
                                        public nsIStreamListener,
                                        public nsIChannelEventSink,
+                                       public nsIProgressEventSink153,
                                        public nsIProgressEventSink,
                                        public nsIInterfaceRequestor,
                                        public nsITimerCallback,
@@ -231,16 +233,18 @@ class XMLHttpRequestMainThread final : public XMLHttpRequest,
   NS_DECL_ISUPPORTS_INHERITED
 
   // nsIStreamListener
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSISTREAMLISTENER153
 
   // nsIRequestObserver
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   // nsIChannelEventSink
   NS_DECL_NSICHANNELEVENTSINK
 
   // nsIProgressEventSink
-  NS_DECL_NSIPROGRESSEVENTSINK
+  NS_DECL_NSIPROGRESSEVENTSINK153
+  NS_DECL_NSIPROGRESSEVENTSINK_52_ADAPTER
 
   // nsIInterfaceRequestor
   NS_DECL_NSIINTERFACEREQUESTOR
@@ -512,7 +516,7 @@ class XMLHttpRequestMainThread final : public XMLHttpRequest,
   nsCOMPtr<nsIURI> mRequestURL;
   RefPtr<Document> mResponseXML;
 
-  nsCOMPtr<nsIStreamListener> mXMLParserStreamListener;
+  nsCOMPtr<nsIStreamListener153> mXMLParserStreamListener;
 
   nsCOMPtr<nsICookieJarSettings> mCookieJarSettings;
 
@@ -631,7 +635,7 @@ class XMLHttpRequestMainThread final : public XMLHttpRequest,
    * asked for the relevant interface.
    */
   nsCOMPtr<nsIChannelEventSink> mChannelEventSink;
-  nsCOMPtr<nsIProgressEventSink> mProgressEventSink;
+  nsCOMPtr<nsIProgressEventSink153> mProgressEventSink;
 
   nsCOMPtr<nsIURI> mBaseURI;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
@@ -788,16 +792,18 @@ class MOZ_STACK_CLASS AutoDontWarnAboutSyncXHR {
 
 // A shim class designed to expose the non-DOM interfaces of
 // XMLHttpRequest via XPCOM stuff.
-class nsXMLHttpRequestXPCOMifier final : public nsIStreamListener,
+class nsXMLHttpRequestXPCOMifier final : public nsIStreamListener153,
+                                         public nsIStreamListener,
                                          public nsIChannelEventSink,
                                          public nsIAsyncVerifyRedirectCallback,
+                                         public nsIProgressEventSink153,
                                          public nsIProgressEventSink,
                                          public nsIInterfaceRequestor,
                                          public nsITimerCallback,
                                          public nsINamed {
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
   NS_DECL_CYCLE_COLLECTION_CLASS_AMBIGUOUS(nsXMLHttpRequestXPCOMifier,
-                                           nsIStreamListener)
+                                           nsIStreamListener153)
 
   explicit nsXMLHttpRequestXPCOMifier(XMLHttpRequestMainThread* aXHR)
       : mXHR(aXHR) {}
@@ -810,11 +816,13 @@ class nsXMLHttpRequestXPCOMifier final : public nsIStreamListener,
   }
 
  public:
-  NS_FORWARD_NSISTREAMLISTENER(mXHR->)
-  NS_FORWARD_NSIREQUESTOBSERVER(mXHR->)
+  NS_FORWARD_NSISTREAMLISTENER153(mXHR->)
+  NS_FORWARD_NSIREQUESTOBSERVER153(mXHR->)
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_FORWARD_NSICHANNELEVENTSINK(mXHR->)
   NS_FORWARD_NSIASYNCVERIFYREDIRECTCALLBACK(mXHR->)
-  NS_FORWARD_NSIPROGRESSEVENTSINK(mXHR->)
+  NS_FORWARD_NSIPROGRESSEVENTSINK153(mXHR->)
+  NS_DECL_NSIPROGRESSEVENTSINK_52_ADAPTER
   NS_FORWARD_NSITIMERCALLBACK(mXHR->)
   NS_FORWARD_NSINAMED(mXHR->)
 

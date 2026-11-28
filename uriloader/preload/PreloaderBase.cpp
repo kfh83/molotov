@@ -6,6 +6,7 @@
 
 #include "mozilla/dom/Document.h"
 #include "mozilla/glean/NetwerkMetrics.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsContentUtils.h"
 #include "nsIAsyncVerifyRedirectCallback.h"
 #include "nsIHttpChannel.h"
@@ -26,14 +27,17 @@ PreloaderBase::UsageTimer::UsageTimer(PreloaderBase* aPreload,
 
 class PreloaderBase::RedirectSink final : public nsIInterfaceRequestor,
                                           public nsIChannelEventSink,
-                                          public nsIRedirectResultListener {
+                                          public nsIChannelEventSink153,
+                                          public nsIRedirectResultListener,
+                                          public nsIRedirectResultListener153 {
   virtual ~RedirectSink();
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK
-  NS_DECL_NSIREDIRECTRESULTLISTENER
+  NS_DECL_NSIREDIRECTRESULTLISTENER153
+  NS_DECL_NSIREDIRECTRESULTLISTENER_52_ADAPTER
 
   RedirectSink(PreloaderBase* aPreloader, nsIInterfaceRequestor* aCallbacks);
   RedirectSink() = delete;
@@ -51,7 +55,8 @@ PreloaderBase::RedirectSink::RedirectSink(PreloaderBase* aPreloader,
 PreloaderBase::RedirectSink::~RedirectSink() = default;
 
 NS_IMPL_ISUPPORTS(PreloaderBase::RedirectSink, nsIInterfaceRequestor,
-                  nsIChannelEventSink, nsIRedirectResultListener)
+                  nsIChannelEventSink, nsIChannelEventSink153,
+                  nsIRedirectResultListener, nsIRedirectResultListener153)
 
 NS_IMETHODIMP PreloaderBase::RedirectSink::AsyncOnChannelRedirect(
     nsIChannel* aOldChannel, nsIChannel* aNewChannel, uint32_t aFlags,
@@ -88,9 +93,13 @@ NS_IMETHODIMP PreloaderBase::RedirectSink::OnRedirectResult(nsresult status) {
   }
 
   if (mCallbacks) {
-    nsCOMPtr<nsIRedirectResultListener> sink(do_GetInterface(mCallbacks));
-    if (sink) {
+    if (nsCOMPtr<nsIRedirectResultListener153> sink =
+            do_GetInterface(mCallbacks)) {
       return sink->OnRedirectResult(status);
+    }
+    if (nsCOMPtr<nsIRedirectResultListener> sink =
+            do_GetInterface(mCallbacks)) {
+      return sink->OnRedirectResult(NS_SUCCEEDED(status));
     }
   }
 
@@ -102,7 +111,9 @@ NS_IMETHODIMP PreloaderBase::RedirectSink::GetInterface(const nsIID& aIID,
   NS_ENSURE_ARG_POINTER(aResult);
 
   if (aIID.Equals(NS_GET_IID(nsIChannelEventSink)) ||
-      aIID.Equals(NS_GET_IID(nsIRedirectResultListener))) {
+      aIID.Equals(NS_GET_IID(nsIChannelEventSink153)) ||
+      aIID.Equals(NS_GET_IID(nsIRedirectResultListener)) ||
+      aIID.Equals(NS_GET_IID(nsIRedirectResultListener153))) {
     return QueryInterface(aIID, aResult);
   }
 
@@ -287,8 +298,8 @@ void PreloaderBase::RemoveLinkPreloadNode(nsINode* aNode) {
     RemoveSelf(aNode->OwnerDoc());
 
     if (mChannel) {
-      mChannel->CancelWithReason(NS_BINDING_ABORTED,
-                                 "PreloaderBase::RemoveLinkPreloadNode"_ns);
+      NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
+                          "PreloaderBase::RemoveLinkPreloadNode"_ns);
     }
   }
 }
@@ -326,7 +337,7 @@ void PreloaderBase::ReportUsageTelemetry() {
   glean::network::rel_preload_miss_ratio.EnumGet(label).Add();
 }
 
-nsresult PreloaderBase::AsyncConsume(nsIStreamListener* aListener) {
+nsresult PreloaderBase::AsyncConsume(nsIStreamListener153* aListener) {
   // We want to return an error so that consumers can't ever use a preload to
   // consume data unless it's properly implemented.
   return NS_ERROR_NOT_IMPLEMENTED;

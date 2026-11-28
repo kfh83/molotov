@@ -9,21 +9,23 @@
 #include "nsCOMPtr.h"
 #include "nsIStreamListener.h"
 
-class nsILoadInfo;
+class nsILoadInfo153;
 
 /**
  * This event listener gets registered for requests that have been upgraded
  * using the HTTPS-only mode to log failed upgrades to the console.
  */
-class nsHTTPSOnlyStreamListener : public nsIStreamListener {
+class nsHTTPSOnlyStreamListener : public nsIStreamListener153,
+                                  public nsIStreamListener {
  public:
   // nsISupports methods
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
-  explicit nsHTTPSOnlyStreamListener(nsIStreamListener* aListener,
-                                     nsILoadInfo* aLoadInfo);
+  explicit nsHTTPSOnlyStreamListener(nsIStreamListener153* aListener,
+                                     nsILoadInfo153* aLoadInfo);
 
  private:
   virtual ~nsHTTPSOnlyStreamListener() = default;
@@ -41,7 +43,7 @@ class nsHTTPSOnlyStreamListener : public nsIStreamListener {
    */
   void LogUpgradeFailure(nsIRequest* request, nsresult aStatus);
 
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   mozilla::TimeStamp mCreationStart;
 };
 

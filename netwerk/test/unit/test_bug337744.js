@@ -33,13 +33,13 @@ function get_channel(spec) {
   var channel = NetUtil.newChannel({
     uri: NetUtil.newURI(spec),
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
 
   Assert.throws(
     () => {
-      channel.asyncOpen(null);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(null);
     },
     /NS_ERROR_DOM_BAD_URI/,
     `asyncOpen() of uri: ${spec} should throw`

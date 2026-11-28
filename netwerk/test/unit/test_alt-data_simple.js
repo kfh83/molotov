@@ -94,24 +94,24 @@ function run_test() {
 function asyncOpen() {
   var chan = make_channel(URL);
 
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType(
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153(
     altContentType,
     "",
-    Ci.nsICacheInfoChannel.ASYNC
+    Ci.nsICacheInfoChannel153.ASYNC
   );
 
-  chan.asyncOpen(new ChannelListener(readServerContent, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(readServerContent, null));
 }
 
 function readServerContent(request, buffer) {
-  var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(buffer, responseContent);
   Assert.equal(cc.alternativeDataType, "");
   check_has_alt_data_in_index(false, () => {
     executeSoon(() => {
-      var os = cc.openAlternativeOutputStream(
+      var os = cc.openAlternativeOutputStream153(
         altContentType,
         altContent.length
       );
@@ -148,24 +148,24 @@ function flushAndOpenAltChannel() {
 
 function openAltChannel() {
   var chan = make_channel(URL);
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType(
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153(
     "dummy1",
     "text/javascript",
-    Ci.nsICacheInfoChannel.ASYNC
+    Ci.nsICacheInfoChannel153.ASYNC
   );
-  cc.preferAlternativeDataType(
+  cc.preferAlternativeDataType153(
     altContentType,
     "text/plain",
-    Ci.nsICacheInfoChannel.ASYNC
+    Ci.nsICacheInfoChannel153.ASYNC
   );
-  cc.preferAlternativeDataType("dummy2", "", Ci.nsICacheInfoChannel.ASYNC);
+  cc.preferAlternativeDataType153("dummy2", "", Ci.nsICacheInfoChannel153.ASYNC);
 
-  chan.asyncOpen(new ChannelListener(readAltContent, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(readAltContent, null));
 }
 
 function readAltContent(request, buffer) {
-  var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(servedNotModified, true);
   Assert.equal(cc.alternativeDataType, altContentType);
@@ -195,17 +195,17 @@ function readOriginalInputStream(aInputStream) {
 function requestAgain() {
   shouldPassRevalidation = false;
   var chan = make_channel(URL);
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType(
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153(
     altContentType,
     "",
-    Ci.nsICacheInfoChannel.ASYNC
+    Ci.nsICacheInfoChannel153.ASYNC
   );
-  chan.asyncOpen(new ChannelListener(readEmptyAltContent, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(readEmptyAltContent, null));
 }
 
 function readEmptyAltContent(request, buffer) {
-  var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   // the cache is overwrite and the alt-data is reset
   Assert.equal(cc.alternativeDataType, "");

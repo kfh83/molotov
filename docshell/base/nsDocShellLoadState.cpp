@@ -432,7 +432,7 @@ nsDocShellLoadState::nsDocShellLoadState(nsIURI* aURI, uint64_t aLoadIdentifier)
       mTriggeringRemoteType(XRE_IsContentProcess()
                                 ? ContentChild::GetSingleton()->GetRemoteType()
                                 : NOT_REMOTE_TYPE),
-      mSchemelessInput(nsILoadInfo::SchemelessInputTypeUnset),
+      mSchemelessInput(nsILoadInfo153::SchemelessInputTypeUnset),
       mIsInitialAboutBlankHandlingProhibited(false) {
   MOZ_ASSERT(aURI, "Cannot create a LoadState with a null URI!");
 
@@ -443,9 +443,9 @@ nsDocShellLoadState::nsDocShellLoadState(nsIURI* aURI, uint64_t aLoadIdentifier)
   // to set the flag here.
   nsCOMPtr<nsIURI> innerURI = NS_GetInnermostURI(aURI);
   if (NS_URISchemeIs(innerURI, "https") || NS_URISchemeIs(innerURI, "about")) {
-    mHttpsUpgradeTelemetry = nsILoadInfo::ALREADY_HTTPS;
+    mHttpsUpgradeTelemetry = nsILoadInfo153::ALREADY_HTTPS;
   } else {
-    mHttpsUpgradeTelemetry = nsILoadInfo::NO_UPGRADE;
+    mHttpsUpgradeTelemetry = nsILoadInfo153::NO_UPGRADE;
   }
 }
 
@@ -483,7 +483,7 @@ nsresult nsDocShellLoadState::CreateFromPendingChannel(
   }
   loadState->SetOriginalURI(originalUri);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aPendingChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aPendingChannel);
   loadState->SetTriggeringPrincipal(loadInfo->TriggeringPrincipal());
 
   // Return the newly created loadState.
@@ -695,7 +695,7 @@ nsresult nsDocShellLoadState::CreateFromLoadURIOptions(
         aLoadURIOptions.mRemoteTypeOverride.Value());
   }
 
-  loadState->SetSchemelessInput(static_cast<nsILoadInfo::SchemelessInputType>(
+  loadState->SetSchemelessInput(static_cast<nsILoadInfo153::SchemelessInputType>(
       aLoadURIOptions.mSchemelessInput));
 
   loadState->SetForceMediaDocument(aLoadURIOptions.mForceMediaDocument);
@@ -1460,7 +1460,7 @@ nsLoadFlags nsDocShellLoadState::CalculateChannelLoadFlags(
 
   if (nsDocShell::SandboxFlagsImplyCookies(
           aBrowsingContext->GetSandboxFlags())) {
-    loadFlags |= nsIRequest::LOAD_DOCUMENT_NEEDS_COOKIE;
+    loadFlags |= nsIRequest153::LOAD_DOCUMENT_NEEDS_COOKIE;
   }
 
   // Load attributes depend on load type...
@@ -1520,7 +1520,7 @@ nsLoadFlags nsDocShellLoadState::CalculateChannelLoadFlags(
   }
 
   if (HasInternalLoadFlags(nsDocShell::INTERNAL_LOAD_FLAGS_BYPASS_CLASSIFIER)) {
-    loadFlags |= nsIChannel::LOAD_BYPASS_URL_CLASSIFIER;
+    loadFlags |= nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER;
   }
 
   // If the user pressed shift-reload, then do not allow ServiceWorker

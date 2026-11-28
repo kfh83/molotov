@@ -27,23 +27,23 @@ server.registerPathHandler("/dummy-2", (request, response) => {
 
 function onStopListener(channel) {
   return new Promise(resolve => {
-    let orig = channel.QueryInterface(Ci.nsITraceableChannel).setNewListener({
+    let orig = channel.QueryInterface(Ci.nsITraceableChannel153).setNewListener153({
       QueryInterface: ChromeUtils.generateQI([
-        "nsIRequestObserver",
-        "nsIStreamListener",
+        "nsIRequestObserver153",
+        "nsIStreamListener153",
       ]),
       getFinalURI(request) {
         let { loadInfo } = request;
         return (loadInfo && loadInfo.resultPrincipalURI) || request.originalURI;
       },
-      onDataAvailable(...args) {
-        orig.onDataAvailable(...args);
+      onDataAvailable153(...args) {
+        orig.onDataAvailable153(...args);
       },
-      onStartRequest(request) {
-        orig.onStartRequest(request);
+      onStartRequest153(request) {
+        orig.onStartRequest153(request);
       },
-      onStopRequest(request, statusCode) {
-        orig.onStopRequest(request, statusCode);
+      onStopRequest153(request, statusCode) {
+        orig.onStopRequest153(request, statusCode);
         let URI = this.getFinalURI(request.QueryInterface(Ci.nsIChannel));
         resolve(URI && URI.spec);
       },

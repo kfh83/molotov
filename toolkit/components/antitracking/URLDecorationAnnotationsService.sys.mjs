@@ -23,7 +23,7 @@ URLDecorationAnnotationsService.prototype = {
   _initialized: false,
   _prefBranch: null,
 
-  onDataAvailable(entries) {
+  onDataAvailable153(entries) {
     // Use this technique in order to ensure the pref cannot be changed by the
     // user e.g. through about:config.  This preferences is only intended as a
     // mechanism for reflecting this data to content processes.
@@ -57,13 +57,13 @@ URLDecorationAnnotationsService.prototype = {
       let {
         data: { current },
       } = event;
-      this.onDataAvailable(current);
+      this.onDataAvailable153(current);
     });
 
     // Now trigger an update from the server if necessary to get a fresh copy
     // of the data
     return client.get({}).then(entries => {
-      this.onDataAvailable(entries);
+      this.onDataAvailable153(entries);
       return undefined;
     });
   },

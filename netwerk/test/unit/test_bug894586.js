@@ -67,7 +67,7 @@ ProtocolHandler.prototype = {
       loadUsingSystemPrincipal: true,
     }).open();
   },
-  asyncOpen() {
+  asyncOpen153() {
     throw Components.Exception("Not implemented", Cr.NS_ERROR_NOT_IMPLEMENTED);
   },
   contentDisposition: Ci.nsIChannel.DISPOSITION_INLINE,
@@ -98,6 +98,8 @@ ProtocolHandler.prototype = {
     "nsIProtocolHandler",
     "nsIRequest",
     "nsIChannel",
+    "nsIRequest153",
+    "nsIChannel153",
   ]),
 };
 

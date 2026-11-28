@@ -160,10 +160,10 @@ export class ObliviousHTTP {
         _buffer: [],
         _headers: null,
         QueryInterface: ChromeUtils.generateQI([
-          "nsIStreamListener",
-          "nsIRequestObserver",
+          "nsIStreamListener153",
+          "nsIRequestObserver153",
         ]),
-        onStartRequest(request) {
+        onStartRequest153(request) {
           this._headers = new Headers();
           try {
             request
@@ -175,10 +175,10 @@ export class ObliviousHTTP {
             this._headers = null;
           }
         },
-        onDataAvailable(request, stream, offset, count) {
+        onDataAvailable153(request, stream, offset, count) {
           this._buffer.push(readFromStream(stream, count));
         },
-        onStopRequest(request, requestStatus) {
+        onStopRequest153(request, requestStatus) {
           signal.removeEventListener("abort", abortHandler);
           let result = this._buffer;
           try {
@@ -220,7 +220,7 @@ export class ObliviousHTTP {
           }
         },
       };
-      obliviousHttpChannel.asyncOpen(listener);
+      obliviousHttpChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
   }
 }

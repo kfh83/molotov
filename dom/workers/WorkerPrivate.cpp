@@ -1558,7 +1558,7 @@ void WorkerPrivate::StorePolicyContainerArgsOnClient() {
   }
 
   policyContainerArgs.ipAddressSpace() =
-      static_cast<nsILoadInfo::IPAddressSpace>(mLoadInfo.mIPAddressSpace);
+      static_cast<nsILoadInfo153::IPAddressSpace>(mLoadInfo.mIPAddressSpace);
   // TODO(Bug 2017654): Check if integrity policy args need to be propagated
   // to workers as well. Currently not set explicitly here.
 
@@ -2838,7 +2838,7 @@ WorkerPrivate::WorkerPrivate(
     enum WorkerType aWorkerType, const nsAString& aWorkerName,
     const nsACString& aServiceWorkerScope, WorkerLoadInfo& aLoadInfo,
     nsString&& aId, const nsID& aAgentClusterId,
-    const nsILoadInfo::CrossOriginOpenerPolicy aAgentClusterOpenerPolicy,
+    const nsILoadInfo153::CrossOriginOpenerPolicy aAgentClusterOpenerPolicy,
     CancellationCallback&& aCancellationCallback,
     TerminationCallback&& aTerminationCallback,
     mozilla::ipc::Endpoint<PRemoteWorkerNonLifeCycleOpControllerChild>&&
@@ -3079,8 +3079,8 @@ WorkerPrivate::ComputeAgentClusterIdAndCoop(WorkerPrivate* aParent,
                                             WorkerKind aWorkerKind,
                                             WorkerLoadInfo* aLoadInfo,
                                             bool aIsChromeWorker) {
-  nsILoadInfo::CrossOriginOpenerPolicy agentClusterCoop =
-      nsILoadInfo::OPENER_POLICY_UNSAFE_NONE;
+  nsILoadInfo153::CrossOriginOpenerPolicy agentClusterCoop =
+      nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE;
 
   if (aParent) {
     MOZ_ASSERT(aWorkerKind == WorkerKind::WorkerKindDedicated);
@@ -3119,7 +3119,7 @@ WorkerPrivate::ComputeAgentClusterIdAndCoop(WorkerPrivate* aParent,
           [] { return nsID::GenerateUUID(); });
       return {
           agentClusterId,
-          nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP};
+          nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP};
     }
   }
 
@@ -3722,10 +3722,10 @@ nsresult WorkerPrivate::GetLoadInfo(
     // a window. The worker is created as the same origin of the window. So, the
     // worker is supposed to have the same storage permission as the window as
     // well as the hasStoragePermission flag.
-    nsCOMPtr<nsILoadInfo> channelLoadInfo = loadInfo.mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> channelLoadInfo = NS_ChannelLoadInfo(loadInfo.mChannel);
     rv = channelLoadInfo->SetStoragePermission(
-        loadInfo.mUsingStorageAccess ? nsILoadInfo::HasStoragePermission
-                                     : nsILoadInfo::NoStoragePermission);
+        loadInfo.mUsingStorageAccess ? nsILoadInfo153::HasStoragePermission
+                                     : nsILoadInfo153::NoStoragePermission);
     NS_ENSURE_SUCCESS(rv, rv);
 
     rv = loadInfo.SetPrincipalsAndCSPFromChannel(loadInfo.mChannel);
@@ -6727,20 +6727,20 @@ bool WorkerPrivate::CrossOriginIsolated() const {
   }
 
   return mAgentClusterOpenerPolicy ==
-         nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
+         nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
 }
 
-nsILoadInfo::CrossOriginEmbedderPolicy WorkerPrivate::GetEmbedderPolicy()
+nsILoadInfo153::CrossOriginEmbedderPolicy WorkerPrivate::GetEmbedderPolicy()
     const {
   if (!StaticPrefs::browser_tabs_remote_useCrossOriginEmbedderPolicy()) {
-    return nsILoadInfo::EMBEDDER_POLICY_NULL;
+    return nsILoadInfo153::EMBEDDER_POLICY_NULL;
   }
 
-  return mEmbedderPolicy.valueOr(nsILoadInfo::EMBEDDER_POLICY_NULL);
+  return mEmbedderPolicy.valueOr(nsILoadInfo153::EMBEDDER_POLICY_NULL);
 }
 
 Result<Ok, nsresult> WorkerPrivate::SetEmbedderPolicy(
-    nsILoadInfo::CrossOriginEmbedderPolicy aPolicy) {
+    nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(mEmbedderPolicy.isNothing());
 
@@ -6752,8 +6752,8 @@ Result<Ok, nsresult> WorkerPrivate::SetEmbedderPolicy(
   // If ownerPolicy's value is not compatible with cross-origin isolation or
   // policy's value is compatible with cross-origin isolation, then return true.
   EnsureOwnerEmbedderPolicy();
-  nsILoadInfo::CrossOriginEmbedderPolicy ownerPolicy =
-      mOwnerEmbedderPolicy.valueOr(nsILoadInfo::EMBEDDER_POLICY_NULL);
+  nsILoadInfo153::CrossOriginEmbedderPolicy ownerPolicy =
+      mOwnerEmbedderPolicy.valueOr(nsILoadInfo153::EMBEDDER_POLICY_NULL);
   if (nsContentSecurityManager::IsCompatibleWithCrossOriginIsolation(
           ownerPolicy) &&
       !nsContentSecurityManager::IsCompatibleWithCrossOriginIsolation(
@@ -6788,11 +6788,11 @@ void WorkerPrivate::InheritOwnerEmbedderPolicyOrNull(nsIRequest* aRequest) {
   }
 
   mEmbedderPolicy.emplace(
-      mOwnerEmbedderPolicy.valueOr(nsILoadInfo::EMBEDDER_POLICY_NULL));
+      mOwnerEmbedderPolicy.valueOr(nsILoadInfo153::EMBEDDER_POLICY_NULL));
 }
 
 bool WorkerPrivate::MatchEmbedderPolicy(
-    nsILoadInfo::CrossOriginEmbedderPolicy aPolicy) const {
+    nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy) const {
   MOZ_ASSERT(NS_IsMainThread());
 
   if (!StaticPrefs::browser_tabs_remote_useCrossOriginEmbedderPolicy()) {
@@ -6802,13 +6802,13 @@ bool WorkerPrivate::MatchEmbedderPolicy(
   return mEmbedderPolicy.value() == aPolicy;
 }
 
-nsILoadInfo::CrossOriginEmbedderPolicy WorkerPrivate::GetOwnerEmbedderPolicy()
+nsILoadInfo153::CrossOriginEmbedderPolicy WorkerPrivate::GetOwnerEmbedderPolicy()
     const {
   if (!StaticPrefs::browser_tabs_remote_useCrossOriginEmbedderPolicy()) {
-    return nsILoadInfo::EMBEDDER_POLICY_NULL;
+    return nsILoadInfo153::EMBEDDER_POLICY_NULL;
   }
 
-  return mOwnerEmbedderPolicy.valueOr(nsILoadInfo::EMBEDDER_POLICY_NULL);
+  return mOwnerEmbedderPolicy.valueOr(nsILoadInfo153::EMBEDDER_POLICY_NULL);
 }
 
 void WorkerPrivate::EnsureOwnerEmbedderPolicy() {

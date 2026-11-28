@@ -177,7 +177,7 @@ function promiseCopyToSaver(aSourceString, aSaverOutputStream, aCloseWhenDone) {
     copier.asyncCopy(
       {
         onStartRequest() {},
-        onStopRequest(aRequest, aStatusCode) {
+        onStopRequest(aRequest, aContext, aStatusCode) {
           if (Components.isSuccessCode(aStatusCode)) {
             resolve();
           } else {

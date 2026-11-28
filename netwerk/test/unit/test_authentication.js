@@ -261,7 +261,7 @@ var listener = {
   expectedCode: -1, // Uninitialized
   nextTest: undefined,
   expectRequestFail: false,
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     try {
       if (
         !this.expectRequestFail &&
@@ -298,11 +298,11 @@ var listener = {
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR(request, status) {
+  onStopRequest153: function test_onStopR(request, status) {
     Assert.equal(status, Cr.NS_ERROR_ABORT);
     initialChannelId = -1;
     this.nextTest();
@@ -360,7 +360,7 @@ let ChannelEventSink1 = {
 function makeChan(
   url,
   loadingUrl,
-  securityFlags = Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+  securityFlags = Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
   contentPolicyType = Ci.nsIContentPolicy.TYPE_OTHER
 ) {
   var principal = Services.scriptSecurityManager.createContentPrincipal(
@@ -425,7 +425,7 @@ setup();
 async function openAndListen(chan) {
   await new Promise(resolve => {
     listener.nextTest = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
   Cc["@mozilla.org/network/http-auth-manager;1"]
     .getService(Ci.nsIHttpAuthManager)
@@ -643,7 +643,7 @@ async function test_corp_coep() {
   var chan = makeChan(
     URL + "/corp-coep",
     URL,
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     Ci.nsIContentPolicy.TYPE_DOCUMENT
   );
 

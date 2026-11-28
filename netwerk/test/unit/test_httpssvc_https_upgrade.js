@@ -102,7 +102,7 @@ function channelOpenPromise(chan, flags, observer) {
       let topic = "http-on-modify-request";
       Services.obs.addObserver(observer, topic);
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -349,7 +349,7 @@ add_task(async function testHTTPSRRUpgradeWithOriginHeader() {
       null,
       createPrincipal(originURL),
       createPrincipal(url),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       Ci.nsIContentPolicy.TYPE_DOCUMENT
     )
     .QueryInterface(Ci.nsIHttpChannel);

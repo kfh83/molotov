@@ -45,6 +45,6 @@ function run_test() {
 
   var chan = make_channel(randomURI);
   chan.notificationCallbacks = new ChannelEventSink(ES_ABORT_REDIRECT);
-  chan.asyncOpen(new ChannelListener(finish_test, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null));
   do_test_pending();
 }

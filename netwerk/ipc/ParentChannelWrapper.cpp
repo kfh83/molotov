@@ -14,8 +14,9 @@
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(ParentChannelWrapper, nsIParentChannel, nsIStreamListener,
-                  nsIRequestObserver);
+NS_IMPL_ISUPPORTS(ParentChannelWrapper, nsIParentChannel, nsIParentChannel153,
+                  nsIStreamListener, nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153);
 
 void ParentChannelWrapper::Register(uint64_t aRegistrarId,
                                     uint64_t aContentParentId) {
@@ -32,7 +33,8 @@ void ParentChannelWrapper::Register(uint64_t aRegistrarId,
 #ifdef DEBUG
   // The channel registered with the RedirectChannelRegistrar will be the inner
   // channel when dealing with view-source loads.
-  if (nsCOMPtr<nsIViewSourceChannel> viewSource = do_QueryInterface(mChannel)) {
+  if (nsCOMPtr<nsIViewSourceChannel153> viewSource =
+          do_QueryInterface(mChannel)) {
     MOZ_ASSERT(dummy == viewSource->GetInnerChannel());
   } else {
     MOZ_ASSERT(dummy == mChannel);

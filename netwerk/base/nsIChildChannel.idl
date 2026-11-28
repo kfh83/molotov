@@ -5,6 +5,7 @@
 #include "nsISupports.idl"
 
 interface nsIStreamListener;
+interface nsIStreamListener153;
 
 /**
  * Implemented by content side of IPC protocols.
@@ -30,5 +31,47 @@ interface nsIChildChannel : nsISupports
    * we have to inform the child side of the protocol of that fact by a special
    * method.
    */
-  void completeRedirectSetup(in nsIStreamListener aListener);
+  void completeRedirectSetup(in nsIStreamListener aListener,
+                             in nsISupports aContext);
 };
+
+/**
+ * nsIChildChannel as later versions declare it, without the context argument.
+ */
+[scriptable, uuid(7d3cf251-93ed-466d-bda5-0272ef6bf62d)]
+interface nsIChildChannel153 : nsISupports
+{
+  /**
+   * Create the chrome side of the IPC protocol and join an existing 'real'
+   * channel on the parent process.  The id is provided by
+   * nsIRedirectChannelRegistrar on the chrome process and pushed to the child
+   * protocol as an argument to event starting a redirect.
+   *
+   * Primarilly used in HttpChannelChild::Redirect1Begin on a newly created
+   * child channel, where the new channel is intended to be created on the
+   * child process.
+   */
+  void connectParent(in uint32_t registrarId);
+
+  /**
+   * As AsyncOpen is called on the chrome process for redirect target channels,
+   * we have to inform the child side of the protocol of that fact by a special
+   * method.
+   */
+  [binaryname(CompleteRedirectSetup)]
+  void completeRedirectSetup153(in nsIStreamListener153 aListener);
+};
+
+%{C++
+// The 52 completeRedirectSetup of a class that implements nsIChildChannel153.
+nsresult NS_ChildChannelCompleteRedirectSetup52(nsIChildChannel153* aChannel,
+                                                nsIStreamListener* aListener,
+                                                nsISupports* aContext);
+
+#define NS_DECL_NSICHILDCHANNEL_52_ADAPTER                                 \
+  NS_IMETHOD CompleteRedirectSetup(nsIStreamListener* aListener,           \
+                                   nsISupports* aContext) override {       \
+    return NS_ChildChannelCompleteRedirectSetup52(                         \
+        static_cast<nsIChildChannel153*>(this), aListener, aContext);      \
+  }
+%}

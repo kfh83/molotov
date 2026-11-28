@@ -296,7 +296,8 @@ bool SVGDrawingCallback::operator()(gfxContext* aContext,
 
 // Implement VectorImage's nsISupports-inherited methods
 NS_IMPL_ISUPPORTS(VectorImage, imgIContainer, nsIStreamListener,
-                  nsIRequestObserver)
+                  nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153)
 
 //------------------------------------------------------------------------------
 // Constructor / Destructor

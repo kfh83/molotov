@@ -44,7 +44,7 @@ async function test_cert_failure(server_or_proxy, server_cert) {
   });
   let chan = makeChan(`https://alt1.example.com:${server.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
   equal(req.status, 0x805a1ff3); // SEC_ERROR_UNKNOWN_ISSUER
   let secinfo = req.securityInfo;

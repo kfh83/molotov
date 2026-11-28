@@ -100,20 +100,20 @@ function channelOpenPromise(chan, flags, delay) {
       // eslint-disable-next-line mozilla/no-arbitrary-setTimeout
       await new Promise(r => setTimeout(r, delay));
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
 let CheckOnlyHttp2Listener = function () {};
 
 CheckOnlyHttp2Listener.prototype = {
-  onStartRequest: function testOnStartRequest() {},
+  onStartRequest153: function testOnStartRequest() {},
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     Assert.equal(status, Cr.NS_OK);
     let httpVersion = "";
     try {

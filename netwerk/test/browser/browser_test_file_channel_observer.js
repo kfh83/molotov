@@ -70,7 +70,7 @@ async function waitForFileChannelNotification(
             );
 
             is(
-              channel.isDocument,
+              channel.QueryInterface(Ci.nsIChannel153).isDocument,
               isDocument,
               "File channel has the expected isDocument flag"
             );

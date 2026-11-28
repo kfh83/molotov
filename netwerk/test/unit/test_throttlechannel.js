@@ -36,7 +36,7 @@ function run_test() {
   let tic = channel.QueryInterface(Ci.nsIThrottledInputChannel);
   tic.throttleQueue = tq;
 
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(() => {
       Assert.greater(
         tq.bytesProcessed(),

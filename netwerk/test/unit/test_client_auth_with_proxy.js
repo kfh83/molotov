@@ -40,7 +40,7 @@ function channelOpenPromise(chan, flags) {
     function finish(req, buffer) {
       resolve([req, buffer]);
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -177,7 +177,7 @@ add_task(async function test_client_auth_with_proxy() {
     equal(req.status, Cr.NS_OK);
     equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
     equal(buff, "OK");
-    req.QueryInterface(Ci.nsIProxiedChannel);
+    req.QueryInterface(Ci.nsIProxiedChannel153);
     ok(!!req.proxyInfo);
     notEqual(req.proxyInfo.type, "direct");
     await proxy.stop();

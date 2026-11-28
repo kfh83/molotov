@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/DOMParser.h"
 
 #include "MainThreadUtils.h"
@@ -200,7 +201,7 @@ already_AddRefed<Document> DOMParser::ParseFromStream(nsIInputStream* aStream,
   nsCOMPtr<nsIChannel> parserChannel;
   NS_NewInputStreamChannel(getter_AddRefs(parserChannel), mDocumentURI,
                            nullptr,  // aStream
-                           mPrincipal, nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL,
+                           mPrincipal, nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL,
                            nsIContentPolicy::TYPE_OTHER, GetEnumString(aType));
   if (NS_WARN_IF(!parserChannel)) {
     aRv.Throw(NS_ERROR_UNEXPECTED);
@@ -212,7 +213,8 @@ already_AddRefed<Document> DOMParser::ParseFromStream(nsIInputStream* aStream,
   }
 
   // Tell the document to start loading
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener> listener52;
+  nsCOMPtr<nsIStreamListener153> listener;
 
   // Keep the XULXBL state in sync with the HTML case
   if (mForceEnableXULXBL) {
@@ -228,7 +230,10 @@ already_AddRefed<Document> DOMParser::ParseFromStream(nsIInputStream* aStream,
   // than this call?
   nsresult rv =
       document->StartDocumentLoad(kLoadAsData, parserChannel, nullptr, nullptr,
-                                  getter_AddRefs(listener), false);
+                                  getter_AddRefs(listener52), false);
+  if (listener52) {
+    listener = NS_StreamListener153(listener52);
+  }
 
   if (NS_FAILED(rv) || !listener) {
     aRv.Throw(NS_ERROR_FAILURE);

@@ -132,7 +132,7 @@ void LoadImage(const char* aData, imgIContainer** aImage) {
   nsCOMPtr<nsIPrincipal> principal = SystemPrincipal::Get();
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), uri, principal,
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsContentPolicyType::TYPE_IMAGE);
 
   auto listener = MakeRefPtr<ImageLoadListener>();

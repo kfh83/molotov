@@ -58,7 +58,7 @@ Notification.prototype = {
         let channel = ToolkitModules.NetUtil.newChannel({
           uri,
           securityFlags:
-            Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+            Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
           contentPolicyType: Ci.nsIContentPolicy.TYPE_IMAGE,
           loadingPrincipal: context.principal,
         });

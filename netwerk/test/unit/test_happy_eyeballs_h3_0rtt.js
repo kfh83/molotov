@@ -70,7 +70,7 @@ function openChan(uri) {
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
     chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         req => {
           let httpChan = req.QueryInterface(Ci.nsIHttpChannel);
@@ -99,15 +99,15 @@ function openChanMayFail(uri) {
   }).QueryInterface(Ci.nsIHttpChannel);
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
   const promise = new Promise(resolve => {
-    chan.asyncOpen({
-      onStartRequest() {},
-      onDataAvailable(_req, stream, _offset, count) {
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153() {},
+      onDataAvailable153(_req, stream, _offset, count) {
         read_stream(stream, count);
       },
-      onStopRequest(_req, status) {
+      onStopRequest153(_req, status) {
         resolve(status);
       },
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
     });
   });
   return { chan, promise };

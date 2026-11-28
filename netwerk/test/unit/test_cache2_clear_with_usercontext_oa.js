@@ -37,7 +37,7 @@ async function test(oaLoad, oaClear, shouldExist) {
   let chan = makeHTTPChannel(url);
   chan.loadInfo.originAttributes = oaLoad;
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
 
   let cache_storage = getCacheStorage(

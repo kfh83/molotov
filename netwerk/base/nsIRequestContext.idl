@@ -8,6 +8,17 @@ interface nsILoadGroup;
 interface nsIChannel;
 interface nsIStreamListener;
 
+%{C++
+// Forward-declare mozilla::net::SpdyPushCache
+namespace mozilla {
+namespace net {
+class SpdyPushCache;
+}
+}
+%}
+
+[ptr] native SpdyPushCachePtr(mozilla::net::SpdyPushCache);
+
 /**
  * Requests capable of tail-blocking must implement this
  * interfaces (typically channels).
@@ -36,8 +47,52 @@ interface nsIRequestTailUnblockCallback : nsISupports
  *
  * This used to be known as nsILoadGroupConnectionInfo and nsISchedulingContext.
  */
-[uuid(658e3e6e-8633-4b1a-8d66-fa9f72293e63)]
+[scriptable, uuid(658e3e6e-8633-4b1a-8d66-fa9f72293e63)]
 interface nsIRequestContext : nsISupports
+{
+  /**
+   * A unique identifier for this request context
+   */
+  [noscript] readonly attribute nsID ID;
+
+  /**
+   * Number of active blocking transactions associated with this context
+   */
+  readonly attribute unsigned long blockingTransactionCount;
+
+  /**
+   * Increase the number of active blocking transactions associated
+   * with this context by one.
+   */
+  void addBlockingTransaction();
+
+  /**
+   * Decrease the number of active blocking transactions associated
+   * with this context by one. The return value is the number of remaining
+   * blockers.
+   */
+  unsigned long removeBlockingTransaction();
+
+  /**
+   * This gives out a weak pointer to the push cache.
+   * The nsIRequestContext implementation owns the cache
+   * and will destroy it when overwritten or when the context
+   * ends.
+   */
+  [noscript] attribute SpdyPushCachePtr spdyPushCache;
+
+  /**
+   * This holds a cached value of the user agent override.
+   */
+  [noscript] attribute ACString userAgentOverride;
+};
+
+/**
+ * nsIRequestContext as later versions declare it: a 64-bit id, document load
+ * notifications and tail blocking; no push cache or user agent override.
+ */
+[uuid(f9f3c15b-0a8b-4937-a5d9-4f2acb4200d2)]
+interface nsIRequestContext153 : nsISupports
 {
   /**
    * A unique identifier for this request context
@@ -120,19 +175,57 @@ interface nsIRequestContextService : nsISupports
   /**
    * Get an existing request context from its ID
    */
-  nsIRequestContext getRequestContext(in unsigned long long id);
+  nsIRequestContext getRequestContext(in nsIDRef id);
+
+  /**
+   * Create a new request context identifier
+   */
+  nsID newRequestContextID();
+
+  /**
+   * Remove an existing request context from its ID
+   */
+  void removeRequestContext(in nsIDRef id);
+};
+
+/**
+ * nsIRequestContextService as later versions declare it, with 64-bit ids.
+ */
+[uuid(9eb7656c-d71e-4379-bfc0-1cb039fd5dbb)]
+interface nsIRequestContextService153 : nsISupports
+{
+  /**
+   * Get an existing request context from its ID
+   */
+  nsIRequestContext153 getRequestContext(in unsigned long long id);
   /**
    * Shorthand to get request context from a load group
    */
-  nsIRequestContext getRequestContextFromLoadGroup(in nsILoadGroup lg);
+  nsIRequestContext153 getRequestContextFromLoadGroup(in nsILoadGroup lg);
 
   /**
    * Create a new request context
    */
-  nsIRequestContext newRequestContext();
+  nsIRequestContext153 newRequestContext();
 
   /**
    * Remove an existing request context from its ID
    */
   void removeRequestContext(in unsigned long long id);
 };
+
+%{C++
+// The 52 request context ids are nsIDs; they carry the 64-bit id in their
+// first fields, with the rest zero.
+inline nsID NS_RequestContextID52(uint64_t aId) {
+  return nsID{static_cast<uint32_t>(aId >> 32),
+              static_cast<uint16_t>(aId >> 16),
+              static_cast<uint16_t>(aId),
+              {0, 0, 0, 0, 0, 0, 0, 0}};
+}
+
+inline uint64_t NS_RequestContextID153(const nsID& aId) {
+  return (static_cast<uint64_t>(aId.m0) << 32) |
+         (static_cast<uint64_t>(aId.m1) << 16) | aId.m2;
+}
+%}

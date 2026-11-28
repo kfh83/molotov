@@ -16,8 +16,8 @@ function streamListener(aExpectedContentType) {
   this.done = Promise.withResolvers();
 }
 streamListener.prototype = {
-  onStartRequest() {},
-  onStopRequest(aRequest) {
+  onStartRequest153() {},
+  onStopRequest153(aRequest) {
     let channel = aRequest.QueryInterface(Ci.nsIChannel);
     Assert.equal(
       channel.contentType,
@@ -26,7 +26,7 @@ streamListener.prototype = {
     );
     this.done.resolve();
   },
-  onDataAvailable(aRequest) {
+  onDataAvailable153(aRequest) {
     aRequest.cancel(Cr.NS_ERROR_ABORT);
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
@@ -50,7 +50,7 @@ add_task(async function () {
   let listener = new streamListener(
     PlacesUtils.favicons.defaultFaviconMimeType
   );
-  channel.asyncOpen(listener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   await listener.done.promise;
 });
 
@@ -66,7 +66,7 @@ add_task(async function () {
   let listener = new streamListener(
     PlacesUtils.favicons.defaultFaviconMimeType
   );
-  channel.asyncOpen(listener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   await listener.done.promise;
 });
 
@@ -87,7 +87,7 @@ add_task(async function () {
     contentPolicyType: Ci.nsIContentPolicy.TYPE_INTERNAL_IMAGE_FAVICON,
   });
   let listener = new streamListener("image/png");
-  channel.asyncOpen(listener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   await listener.done.promise;
 
   await PlacesUtils.history.clear();
@@ -138,7 +138,7 @@ add_task(async function test_userpass() {
         contentPolicyType: Ci.nsIContentPolicy.TYPE_INTERNAL_IMAGE_FAVICON,
       });
       let listener = new streamListener("image/png");
-      channel.asyncOpen(listener);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
       await listener.done.promise;
       await PlacesUtils.history.clear();
     }

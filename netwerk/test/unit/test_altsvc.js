@@ -83,7 +83,7 @@ var waitFor = 0;
 
 var Listener = function () {};
 Listener.prototype = {
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
 
     if (expectPass) {
@@ -98,11 +98,11 @@ Listener.prototype = {
     }
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     var routed = "";
     try {
       routed = request.getRequestHeader("Alt-Used");
@@ -168,7 +168,7 @@ function doTest() {
       Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
   }
   loadWithoutClearingMappings = false;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 // xaltsvc is overloaded to do two things..

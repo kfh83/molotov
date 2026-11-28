@@ -65,7 +65,7 @@ export var NetUtil = {
     if (aCallback) {
       observer = {
         onStartRequest() {},
-        onStopRequest(aRequest, aStatusCode) {
+        onStopRequest(aRequest, aContext, aStatusCode) {
           aCallback(aStatusCode);
         },
       };
@@ -117,7 +117,7 @@ export var NetUtil = {
     ].createInstance(Ci.nsISimpleStreamListener);
     listener.init(pipe.outputStream, {
       onStartRequest() {},
-      onStopRequest(aRequest, aStatusCode) {
+      onStopRequest(aRequest, aContext, aStatusCode) {
         pipe.outputStream.close();
         aCallback(pipe.inputStream, aStatusCode, aRequest);
       },
@@ -139,7 +139,7 @@ export var NetUtil = {
     }
 
     try {
-      channel.asyncOpen(listener);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     } catch (e) {
       let exception = new Components.Exception(
         "Failed to open input source '" + channel.originalURI.spec + "'",
@@ -281,7 +281,7 @@ export var NetUtil = {
           Components.stack.caller
         );
       }
-      securityFlags = Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+      securityFlags = Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
     }
 
     if (contentPolicyType === undefined) {

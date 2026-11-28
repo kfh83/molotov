@@ -22,7 +22,7 @@
 #define NS_CSPCONTEXT_CID \
   {0x09d9ed1a, 0xe5d4, 0x4004, {0xbf, 0xe0, 0x27, 0xce, 0xb9, 0x23, 0xd9, 0xac}}
 
-class nsINetworkInterceptController;
+class nsINetworkInterceptController153;
 class nsIEventTarget;
 struct ConsoleMsgQueueElem;
 
@@ -187,7 +187,7 @@ class nsCSPContext : public nsIContentSecurityPolicy {
   bool permitsInternal(CSPDirective aDir,
                        mozilla::dom::Element* aTriggeringElement,
                        nsICSPEventListener* aCSPEventListener,
-                       nsILoadInfo* aLoadInfo, nsIURI* aContentLocation,
+                       nsILoadInfo153* aLoadInfo, nsIURI* aContentLocation,
                        nsIURI* aOriginalURIIfRedirect, bool aSpecific,
                        bool aSendViolationReports,
                        bool aSendContentLocationInViolationReports);
@@ -250,10 +250,12 @@ class nsCSPContext : public nsIContentSecurityPolicy {
 };
 
 // Class that listens to violation report transmission and logs errors.
-class CSPViolationReportListener : public nsIStreamListener {
+class CSPViolationReportListener : public nsIStreamListener153,
+                                   public nsIStreamListener {
  public:
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_ISUPPORTS
 
  public:
@@ -277,13 +279,13 @@ class CSPReportRedirectSink final : public nsIChannelEventSink,
   CSPReportRedirectSink();
 
   void SetInterceptController(
-      nsINetworkInterceptController* aInterceptController);
+      nsINetworkInterceptController153* aInterceptController);
 
  protected:
   virtual ~CSPReportRedirectSink();
 
  private:
-  nsCOMPtr<nsINetworkInterceptController> mInterceptController;
+  nsCOMPtr<nsINetworkInterceptController153> mInterceptController;
 };
 
 #endif /* nsCSPContext_h_ */

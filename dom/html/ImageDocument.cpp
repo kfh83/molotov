@@ -11,6 +11,7 @@
 #include "imgIContainer.h"
 #include "imgINotificationObserver.h"
 #include "imgIRequest.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/AutoRestore.h"
 #include "mozilla/ComputedStyle.h"
 #include "mozilla/LoadInfo.h"
@@ -52,6 +53,7 @@ class ImageListener : public MediaDocumentStreamListener {
  public:
   // NS_DECL_NSIREQUESTOBSERVER
   // We only implement OnStartRequest; OnStopRequest is
+  using MediaDocumentStreamListener::OnStartRequest;
   // implemented by MediaDocumentStreamListener
   NS_IMETHOD OnStartRequest(nsIRequest* aRequest) override;
 
@@ -99,8 +101,12 @@ ImageListener::OnStartRequest(nsIRequest* request) {
     // If script adopted the image into another document, its adopting steps
     // queued its own load there, so the channel isn't needed.
     if (imgDoc->mImageContent->OwnerDoc() == imgDoc) {
+      nsCOMPtr<nsIStreamListener> nextStream52;
       imgDoc->mImageContent->LoadImageWithChannel(channel,
-                                                  getter_AddRefs(mNextStream));
+                                                  getter_AddRefs(nextStream52));
+      if (nextStream52) {
+        mNextStream = NS_StreamListener153(nextStream52);
+      }
     }
   }
 

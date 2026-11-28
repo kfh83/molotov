@@ -11,8 +11,10 @@ namespace mozilla {
 namespace net {
 
 NS_IMPL_ISUPPORTS(nsStreamListenerWrapper, nsIStreamListener,
-                  nsIRequestObserver, nsIMultiPartChannelListener,
-                  nsIThreadRetargetableStreamListener)
+                  nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153, nsIMultiPartChannelListener,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153)
 
 NS_IMETHODIMP
 nsStreamListenerWrapper::OnAfterLastPart(nsresult aStatus) {
@@ -33,7 +35,7 @@ NS_IMETHODIMP
 nsStreamListenerWrapper::CheckListenerChain() {
   NS_ASSERTION(NS_IsMainThread(), "Should be on main thread!");
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener, &rv);
   if (retargetableListener) {
     rv = retargetableListener->CheckListenerChain();
@@ -43,7 +45,7 @@ nsStreamListenerWrapper::CheckListenerChain() {
 
 NS_IMETHODIMP
 nsStreamListenerWrapper::OnDataFinished(nsresult aStatus) {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener);
   if (retargetableListener) {
     return retargetableListener->OnDataFinished(aStatus);

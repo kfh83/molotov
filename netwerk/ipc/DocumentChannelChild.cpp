@@ -11,6 +11,7 @@
 #include "mozilla/ipc/Endpoint.h"
 #include "mozilla/net/HttpBaseChannel.h"
 #include "mozilla/net/NeckoChild.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/ScopeExit.h"
 #include "mozilla/StaticPrefs_fission.h"
 #include "nsHashPropertyBag.h"
@@ -60,10 +61,10 @@ DocumentChannelChild::~DocumentChannelChild() {
 }
 
 NS_IMETHODIMP
-DocumentChannelChild::AsyncOpen(nsIStreamListener* aListener) {
+DocumentChannelChild::AsyncOpen(nsIStreamListener153* aListener) {
   nsresult rv = NS_OK;
 
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
 
   NS_ENSURE_TRUE(gNeckoChild, NS_ERROR_FAILURE);
   NS_ENSURE_ARG_POINTER(listener);
@@ -242,7 +243,7 @@ IPCResult DocumentChannelChild::RecvRedirectToRealChannel(
     nsWeakPtr ctx = nsCSPContext::Cast(csp.get())->GetLoadingContext();
     cspToInheritLoadingDocument = do_QueryReferent(ctx);
   }
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   MOZ_ALWAYS_SUCCEEDS(LoadInfoArgsToLoadInfo(aArgs.loadInfo(), NOT_REMOTE_TYPE,
                                              cspToInheritLoadingDocument,
                                              getter_AddRefs(loadInfo)));
@@ -283,7 +284,7 @@ IPCResult DocumentChannelChild::RecvRedirectToRealChannel(
     return IPC_OK();
   }
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(newChannel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(newChannel)) {
     rv = httpChannel->SetChannelId(aArgs.channelId());
     if (aArgs.referrerInfo()) {
       rv = httpChannel->SetReferrerInfo(aArgs.referrerInfo());
@@ -344,7 +345,10 @@ IPCResult DocumentChannelChild::RecvRedirectToRealChannel(
 
   // Track the provided parent-process channel handle on our channel.
   if (aArgs.channelHandle()) {
-    rv = newChannel->SetParentProcessChannelHandle(aArgs.channelHandle());
+    nsCOMPtr<nsIChannel153> newChannel153 = do_QueryInterface(newChannel);
+    rv = newChannel153
+             ? newChannel153->SetParentProcessChannelHandle(aArgs.channelHandle())
+             : NS_ERROR_NO_INTERFACE;
     if (NS_FAILED(rv)) {
       return IPC_OK();
     }
@@ -377,7 +381,7 @@ IPCResult DocumentChannelChild::RecvRedirectToRealChannel(
 IPCResult DocumentChannelChild::RecvUpgradeObjectLoad(
     UpgradeObjectLoadResolver&& aResolve) {
   // We're doing a load for an <object> or <embed> element if we got here.
-  MOZ_ASSERT(mLoadFlags & nsIRequest::LOAD_HTML_OBJECT_DATA,
+  MOZ_ASSERT(mLoadFlags & nsIRequest153::LOAD_HTML_OBJECT_DATA,
              "Should have LOAD_HTML_OBJECT_DATA set");
   MOZ_ASSERT(!(mLoadFlags & nsIChannel::LOAD_DOCUMENT_URI),
              "Shouldn't be a LOAD_DOCUMENT_URI load yet");
@@ -435,11 +439,11 @@ DocumentChannelChild::OnRedirectVerifyCallback(nsresult aStatusCode) {
 
   nsresult rv = aStatusCode;
   if (NS_SUCCEEDED(rv)) {
-    if (nsCOMPtr<nsIChildChannel> childChannel =
+    if (nsCOMPtr<nsIChildChannel153> childChannel =
             do_QueryInterface(redirectChannel)) {
       rv = childChannel->CompleteRedirectSetup(mListener);
     } else {
-      rv = redirectChannel->AsyncOpen(mListener);
+      rv = NS_AsyncOpen153(redirectChannel, mListener);
     }
   } else {
     redirectChannel->SetNotificationCallbacks(nullptr);

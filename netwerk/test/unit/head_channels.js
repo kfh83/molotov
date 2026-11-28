@@ -73,11 +73,11 @@ ChannelListener.prototype = {
   _lastEvent: 0,
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     try {
       if (this._got_onstartrequest) {
         do_throw("Got second onStartRequest event!");
@@ -153,7 +153,7 @@ ChannelListener.prototype = {
     }
   },
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     try {
       let current = Date.now();
 
@@ -195,7 +195,7 @@ ChannelListener.prototype = {
     }
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     try {
       var success = Components.isSuccessCode(status);
       if (!this._got_onstartrequest) {
@@ -460,7 +460,7 @@ function _getBinaryUtil(binaryUtilName) {
 
 function promiseAsyncOpen(chan) {
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((req, buf, ctx, isCache, cacheId) => {
         resolve({ req, buf, ctx, isCache, cacheId });
       })
@@ -503,7 +503,7 @@ function check_http_info(request, expected_httpVersion, expected_proxy) {
     httpVersion = request.QueryInterface(Ci.nsIHttpChannel).protocolVersion;
   } catch (e) {}
 
-  request.QueryInterface(Ci.nsIProxiedChannel);
+  request.QueryInterface(Ci.nsIProxiedChannel153);
   var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
 
   Assert.equal(expected_httpVersion, httpVersion);
@@ -533,7 +533,7 @@ function makeHTTPChannel(url, with_proxy) {
         null,
         createPrincipal(url),
         createPrincipal(url),
-        Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+        Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
         Ci.nsIContentPolicy.TYPE_OTHER
       )
       .QueryInterface(Ci.nsIHttpChannel);
@@ -552,16 +552,16 @@ class SimpleChannelListener {
     this._buffer = "";
   }
   get QueryInterface() {
-    return ChromeUtils.generateQI(["nsIStreamListener", "nsIRequestObserver"]);
+    return ChromeUtils.generateQI(["nsIStreamListener153", "nsIRequestObserver153"]);
   }
 
-  onStartRequest() {}
+  onStartRequest153() {}
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     this._buffer = this._buffer.concat(read_stream(stream, count));
   }
 
-  onStopRequest(request) {
+  onStopRequest153(request) {
     if (this._onStopCallback) {
       this._onStopCallback(request, this._buffer);
     }
@@ -597,7 +597,7 @@ function makeChan(url) {
 
 function channelOpenPromise(chan, flags) {
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((req, buffer) => resolve([req, buffer]), null, flags)
     );
   });

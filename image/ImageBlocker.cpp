@@ -14,8 +14,9 @@ using namespace mozilla::image;
 NS_IMPL_ISUPPORTS(ImageBlocker, nsIContentPolicy)
 
 NS_IMETHODIMP
-ImageBlocker::ShouldLoad(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+ImageBlocker::ShouldLoad(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo52,
                          int16_t* aShouldLoad) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   *aShouldLoad = nsIContentPolicy::ACCEPT;
 
   if (!aContentLocation) {
@@ -31,7 +32,8 @@ ImageBlocker::ShouldLoad(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
 
   if (ImageBlocker::ShouldBlock(aContentLocation)) {
     NS_SetRequestBlockingReason(
-        aLoadInfo, nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_CONTENT_BLOCKED);
+        aLoadInfo,
+        nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_CONTENT_BLOCKED);
     *aShouldLoad = nsIContentPolicy::REJECT_TYPE;
   }
 

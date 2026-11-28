@@ -152,7 +152,7 @@ bool IsSameOrigin(nsIHttpChannel* aHTTPChannel) {
   nsCOMPtr<nsIURI> channelURI;
   NS_GetFinalChannelURI(aHTTPChannel, getter_AddRefs(channelURI));
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aHTTPChannel);
 
   if (mozilla::BasePrincipal::Cast(loadInfo->TriggeringPrincipal())
           ->AddonPolicy()) {
@@ -201,7 +201,7 @@ bool IsSameSite(nsIChannel* aHTTPChannel) {
   }
 
   nsAutoCString hostDomain;
-  nsCOMPtr<nsILoadInfo> loadInfo = aHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aHTTPChannel);
   nsresult rv = loadInfo->TriggeringPrincipal()->GetBaseDomain(hostDomain);
   (void)NS_WARN_IF(NS_FAILED(rv));
 
@@ -249,7 +249,7 @@ bool IsUserTriggeredForSecFetchSite(nsIHttpChannel* aHTTPChannel) {
    * submissions, etc.), and those that are not (e.g. user interaction with a
    * user agent’s address bar, bookmarks, etc).
    */
-  nsCOMPtr<nsILoadInfo> loadInfo = aHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aHTTPChannel);
   ExtContentPolicyType contentType = loadInfo->GetExternalContentPolicyType();
 
   // A request issued by the browser is always user initiated.
@@ -297,7 +297,7 @@ bool IsUserTriggeredForSecFetchSite(nsIHttpChannel* aHTTPChannel) {
 }
 
 void mozilla::dom::SecFetch::AddSecFetchDest(nsIHttpChannel* aHTTPChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aHTTPChannel);
   nsContentPolicyType contentType = loadInfo->InternalContentPolicyType();
   nsCString dest = MapInternalContentPolicyTypeToDest(contentType);
 
@@ -307,7 +307,7 @@ void mozilla::dom::SecFetch::AddSecFetchDest(nsIHttpChannel* aHTTPChannel) {
 }
 
 void mozilla::dom::SecFetch::AddSecFetchMode(nsIHttpChannel* aHTTPChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aHTTPChannel);
   uint32_t securityMode = loadInfo->GetSecurityMode();
   ExtContentPolicyType externalType = loadInfo->GetExternalContentPolicyType();
 
@@ -351,7 +351,7 @@ void mozilla::dom::SecFetch::AddSecFetchSite(nsIHttpChannel* aHTTPChannel) {
 }
 
 void mozilla::dom::SecFetch::AddSecFetchUser(nsIHttpChannel* aHTTPChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aHTTPChannel);
   ExtContentPolicyType externalType = loadInfo->GetExternalContentPolicyType();
 
   // sec-fetch-user only applies to loads of type document or subdocument
@@ -388,7 +388,7 @@ void mozilla::dom::SecFetch::AddSecFetchHeader(nsIHttpChannel* aHTTPChannel) {
 
   // If we're dealing with a system XMLHttpRequest or fetch, don't add
   // Sec- headers.
-  nsCOMPtr<nsILoadInfo> loadInfo = aHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aHTTPChannel);
   if (loadInfo->TriggeringPrincipal()->IsSystemPrincipal()) {
     ExtContentPolicy extType = loadInfo->GetExternalContentPolicyType();
     if (extType == ExtContentPolicy::TYPE_FETCH ||

@@ -54,6 +54,6 @@ function run_test() {
   }
 
   var chan = make_channel(randomURI);
-  chan.asyncOpen(new ChannelListener(finish_test, null, CL_EXPECT_FAILURE));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null, CL_EXPECT_FAILURE));
   do_test_pending();
 }

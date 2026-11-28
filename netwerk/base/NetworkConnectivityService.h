@@ -19,14 +19,16 @@ namespace net {
 class NetworkConnectivityService : public nsINetworkConnectivityService,
                                    public nsIObserver,
                                    public nsIDNSListener,
-                                   public nsIStreamListener {
+                                   public nsIStreamListener,
+                                   public nsIStreamListener153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSINETWORKCONNECTIVITYSERVICE
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIDNSLISTENER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   already_AddRefed<AddrInfo> MapNAT64IPs(AddrInfo* aNewRRSet);
 

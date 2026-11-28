@@ -510,8 +510,8 @@ function addCertOverride(host) {
     req.open("GET", "https://" + host + "/");
     req.onload = reject;
     req.onerror = () => {
-      if (req.channel && req.channel.securityInfo) {
-        let securityInfo = req.channel.securityInfo;
+      if (req.channel && req.channel.QueryInterface(Ci.nsIChannel153).securityInfo153) {
+        let securityInfo = req.channel.QueryInterface(Ci.nsIChannel153).securityInfo153;
         if (securityInfo.serverCert) {
           let cos = Cc["@mozilla.org/security/certoverride;1"].getService(
             Ci.nsICertOverrideService

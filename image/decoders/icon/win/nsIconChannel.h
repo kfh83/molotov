@@ -23,16 +23,21 @@ namespace mozilla::ipc {
 class ByteBuf;
 }
 
-class nsIconChannel final : public nsIChannel, public nsIStreamListener {
+class nsIconChannel final : public nsIChannel,
+                            public nsIChannel153,
+                            public nsIStreamListener,
+                            public nsIStreamListener153 {
  public:
   using ByteBufPromise =
       mozilla::MozPromise<mozilla::ipc::ByteBuf, nsresult, true>;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   nsIconChannel();
 
@@ -52,11 +57,11 @@ class nsIconChannel final : public nsIChannel, public nsIStreamListener {
   nsCOMPtr<nsILoadGroup> mLoadGroup;
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
   nsCOMPtr<nsISupports> mOwner;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   RefPtr<mozilla::dom::ParentProcessChannelHandle> mParentProcessChannelHandle;
 
   nsCOMPtr<nsIInputStreamPump> mPump;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
 
   bool mCanceled = false;
 };

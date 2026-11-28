@@ -76,7 +76,7 @@ function triggerNextTest() {
   if (test.flags) {
     channel.loadFlags = test.flags;
   }
-  channel.asyncOpen(new ChannelListener(checkValueAndTrigger, null));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkValueAndTrigger, null));
 }
 
 function checkValueAndTrigger(request, data) {

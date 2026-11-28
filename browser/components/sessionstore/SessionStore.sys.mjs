@@ -8333,7 +8333,7 @@ var SessionStoreInternal = {
           stateFlags & Ci.nsIWebProgressListener.STATE_START
         ) {
           this.unregister();
-          callbacks.onStartRequest();
+          callbacks.onStartRequest153();
         }
       },
 
@@ -8394,7 +8394,7 @@ var SessionStoreInternal = {
           // Some foreign code, like an extension, loaded a new URI on the
           // browser. We no longer want to restore saved tab data, but may
           // still have browser state that needs to be restored.
-          onStartRequest: () => {
+          onStartRequest153: () => {
             this._tabStateToRestore.delete(browser.permanentKey);
             this._restoreTabContent(browser);
           },

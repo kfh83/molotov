@@ -22,7 +22,7 @@ var gotOnStartRequest = false;
 function TracingListener() {}
 
 TracingListener.prototype = {
-  onStartRequest(request) {
+  onStartRequest153(request) {
     dump("*** tracing listener onStartRequest\n");
 
     gotOnStartRequest = true;
@@ -40,7 +40,7 @@ TracingListener.prototype = {
     request.QueryInterface(Ci.nsITraceableChannel);
     try {
       var newListener = new TracingListener();
-      newListener.listener = request.setNewListener(newListener);
+      newListener.listener = request.QueryInterface(Ci.nsITraceableChannel153).setNewListener153(newListener);
     } catch (e) {
       dump("TracingListener.onStartRequest swallowing exception: " + e + "\n");
       return; // OK
@@ -48,7 +48,7 @@ TracingListener.prototype = {
     do_throw("replaced channel's listener during onStartRequest.");
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     dump("*** tracing listener onStopRequest\n");
 
     Assert.equal(gotOnStartRequest, true);
@@ -74,7 +74,7 @@ TracingListener.prototype = {
     }
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver153"]),
 
   listener: null,
 };
@@ -94,15 +94,15 @@ HttpResponseExaminer.prototype = {
       subject.QueryInterface(Ci.nsITraceableChannel);
 
       var tee = Cc["@mozilla.org/network/stream-listener-tee;1"].createInstance(
-        Ci.nsIStreamListenerTee
+        Ci.nsIStreamListenerTee153
       );
       var newListener = new TracingListener();
       pipe = Cc["@mozilla.org/pipe;1"].createInstance(Ci.nsIPipe);
       pipe.init(false, false, 0, 0xffffffff, null);
       streamSink = pipe.outputStream;
 
-      var originalListener = subject.setNewListener(tee);
-      tee.init(originalListener, streamSink, newListener);
+      var originalListener = subject.QueryInterface(Ci.nsITraceableChannel153).setNewListener153(tee);
+      tee.init153(originalListener, streamSink, newListener);
     } catch (e) {
       do_throw("can't replace listener " + e);
     }
@@ -140,6 +140,6 @@ function run_test() {
   httpserver.registerPathHandler("/testdir", test_handler);
 
   var channel = make_channel("http://localhost:" + PORT + "/testdir");
-  channel.asyncOpen(new ChannelListener(channel_finished));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(channel_finished));
   do_test_pending();
 }

@@ -9,21 +9,32 @@
 #include "nsContentUtils.h"
 #include "nsIRedirectHistoryEntry.h"
 #include "LoadInfo.h"
+#include "nsIClassInfoImpl.h"
 
 using namespace mozilla::dom;
 
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(TRRLoadInfo, nsILoadInfo)
+// Class info lists nsILoadInfo153 first so that script wrappers flatten both
+// load info twins and resolve the 153 members first.
+#define NS_TRRLOADINFO_CLASSINFO_CID                 \
+  {0x9556233e,                                       \
+   0xfe59,                                           \
+   0x4da7,                                           \
+   {0x83, 0xa5, 0xc8, 0x54, 0xcc, 0x22, 0xec, 0x9c}}
+
+NS_IMPL_CLASSINFO(TRRLoadInfo, nullptr, nsIClassInfo::THREADSAFE,
+                  NS_TRRLOADINFO_CLASSINFO_CID)
+NS_IMPL_ISUPPORTS_CI(TRRLoadInfo, nsILoadInfo153, nsILoadInfo)
 
 TRRLoadInfo::TRRLoadInfo(nsIURI* aResultPrincipalURI,
                          nsContentPolicyType aContentPolicyType)
     : mResultPrincipalURI(aResultPrincipalURI),
       mInternalContentPolicyType(aContentPolicyType) {}
 
-already_AddRefed<nsILoadInfo> TRRLoadInfo::Clone() const {
-  nsCOMPtr<nsILoadInfo> loadInfo =
+already_AddRefed<nsILoadInfo153> TRRLoadInfo::Clone() const {
+  nsCOMPtr<nsILoadInfo153> loadInfo =
       new TRRLoadInfo(mResultPrincipalURI, mInternalContentPolicyType);
 
   return loadInfo.forget();
@@ -35,6 +46,8 @@ TRRLoadInfo::GetLoadingPrincipal(nsIPrincipal** aLoadingPrincipal) {
 }
 
 nsIPrincipal* TRRLoadInfo::VirtualGetLoadingPrincipal() { return nullptr; }
+
+nsIPrincipal* TRRLoadInfo::LoadingPrincipal() { return nullptr; }
 
 NS_IMETHODIMP
 TRRLoadInfo::GetTriggeringPrincipal(nsIPrincipal** aTriggeringPrincipal) {
@@ -102,6 +115,11 @@ TRRLoadInfo::SetTriggeringRemoteType(const nsACString& aTriggeringRemoteType) {
 
 NS_IMETHODIMP
 TRRLoadInfo::GetLoadingDocument(Document** aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetLoadingDocument(nsIDOMDocument** aResult) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -226,7 +244,7 @@ TRRLoadInfo::GetExternalContentPolicyType(nsContentPolicyType* aResult) {
   return NS_OK;
 }
 
-nsContentPolicyType TRRLoadInfo::InternalContentPolicyType() {
+NS_IMETHODIMP_(nsContentPolicyType) TRRLoadInfo::InternalContentPolicyType() {
   return mInternalContentPolicyType;
 }
 
@@ -282,6 +300,70 @@ TRRLoadInfo::ResetPrincipalToInheritToNullPrincipal() {
 }
 
 NS_IMETHODIMP
+TRRLoadInfo::ResetPrincipalsToNullPrincipal() {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetVerifySignedContent(bool* aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::SetVerifySignedContent(bool aVerifySignedContent) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetEnforceSRI(bool* aResult) { return NS_ERROR_NOT_IMPLEMENTED; }
+
+NS_IMETHODIMP
+TRRLoadInfo::SetEnforceSRI(bool aEnforceSRI) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetEnforceSecurity(bool* aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::SetEnforceSecurity(bool aEnforceSecurity) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetOuterWindowID(uint64_t* aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetParentOuterWindowID(uint64_t* aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetFrameOuterWindowID(uint64_t* aResult) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetForceHSTSPriming(bool* aResult) {
+  *aResult = false;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+TRRLoadInfo::GetMixedContentWouldBlock(bool* aResult) {
+  *aResult = false;
+  return NS_OK;
+}
+
+void TRRLoadInfo::SetHSTSPriming(bool aMixedContentWouldBlock) {}
+
+void TRRLoadInfo::ClearHSTSPriming() {}
+
+NS_IMETHODIMP
 TRRLoadInfo::SetScriptableOriginAttributes(
     JSContext* aCx, JS::Handle<JS::Value> aOriginAttributes) {
   return NS_ERROR_NOT_IMPLEMENTED;
@@ -316,14 +398,25 @@ TRRLoadInfo::AppendRedirectHistoryEntry(nsIChannel* aChannelToDeriveFrom,
 }
 
 NS_IMETHODIMP
+TRRLoadInfo::AppendRedirectedPrincipal(nsIPrincipal* aPrincipal,
+                                       bool aIsInternalRedirect) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
 TRRLoadInfo::GetRedirectChainIncludingInternalRedirects(
     JSContext* aCx, JS::MutableHandle<JS::Value> aChain) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 const nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>&
-TRRLoadInfo::RedirectChainIncludingInternalRedirects() {
+TRRLoadInfo::RedirectChainIncludingInternalRedirects153() {
   return mEmptyRedirectChain;
+}
+
+const nsTArray<nsCOMPtr<nsIPrincipal>>&
+TRRLoadInfo::RedirectChainIncludingInternalRedirects() {
+  return mEmptyPrincipals;
 }
 
 NS_IMETHODIMP
@@ -333,8 +426,12 @@ TRRLoadInfo::GetRedirectChain(JSContext* aCx,
 }
 
 const nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>&
-TRRLoadInfo::RedirectChain() {
+TRRLoadInfo::RedirectChain153() {
   return mEmptyRedirectChain;
+}
+
+const nsTArray<nsCOMPtr<nsIPrincipal>>& TRRLoadInfo::RedirectChain() {
+  return mEmptyPrincipals;
 }
 
 const nsTArray<nsCOMPtr<nsIPrincipal>>& TRRLoadInfo::AncestorPrincipals() {
@@ -539,14 +636,14 @@ void TRRLoadInfo::SetInterceptionInfo(nsIInterceptionInfo* aPrincipla) {}
 
 NS_IMETHODIMP
 TRRLoadInfo::GetSchemelessInput(
-    nsILoadInfo::SchemelessInputType* aSchemelessInput) {
-  *aSchemelessInput = nsILoadInfo::SchemelessInputTypeUnset;
+    nsILoadInfo153::SchemelessInputType* aSchemelessInput) {
+  *aSchemelessInput = nsILoadInfo153::SchemelessInputTypeUnset;
   return NS_OK;
 }
 
 NS_IMETHODIMP
 TRRLoadInfo::SetSchemelessInput(
-    nsILoadInfo::SchemelessInputType aSchemelessInput) {
+    nsILoadInfo153::SchemelessInputType aSchemelessInput) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

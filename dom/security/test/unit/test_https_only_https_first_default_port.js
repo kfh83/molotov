@@ -49,13 +49,13 @@ const TESTS = [
 function ChannelListener() {}
 
 ChannelListener.prototype = {
-  onStartRequest() {
+  onStartRequest153() {
     // dummy implementation
   },
-  onDataAvailable() {
+  onDataAvailable153() {
     do_throw("Should not get any data!");
   },
-  onStopRequest(request) {
+  onStopRequest153(request) {
     var chan = request.QueryInterface(Ci.nsIChannel);
     let requestURL = chan.URI;
     Assert.equal(
@@ -80,7 +80,7 @@ function setUpChannel() {
     uri: curTest.url + TEST_PATH,
     loadingPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
   });
   chan.QueryInterface(Ci.nsIHttpChannel);
   chan.requestMethod = "GET";
@@ -109,7 +109,7 @@ function run_next_test() {
   }
 
   channel = setUpChannel();
-  channel.asyncOpen(new ChannelListener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener());
 }
 
 function run_test() {

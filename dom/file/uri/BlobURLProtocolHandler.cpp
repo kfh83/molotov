@@ -931,8 +931,9 @@ NS_IMPL_ISUPPORTS(BlobURLProtocolHandler, nsIProtocolHandler,
 }
 
 NS_IMETHODIMP
-BlobURLProtocolHandler::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+BlobURLProtocolHandler::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo52,
                                    nsIChannel** aResult) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   auto channel = MakeRefPtr<BlobURLChannel>(aURI, aLoadInfo);
   channel.forget(aResult);
   return NS_OK;

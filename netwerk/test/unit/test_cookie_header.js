@@ -33,7 +33,7 @@ function check_request_header(chan, name, value) {
 var cookieVal = "C1=V1";
 
 var listener = {
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     try {
       var chan = request.QueryInterface(Ci.nsIHttpChannel);
       check_request_header(chan, "Cookie", cookieVal);
@@ -44,11 +44,11 @@ var listener = {
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     throw Components.Exception("", Cr.NS_ERROR_UNEXPECTED);
   },
 
-  onStopRequest: async function test_onStopR() {
+  onStopRequest153: async function test_onStopR() {
     if (this._iteration == 1) {
       await run_test_continued();
     } else {
@@ -87,7 +87,7 @@ function run_test() {
 
   chan.setRequestHeader("Cookie", cookieVal, false);
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -106,7 +106,7 @@ async function run_test_continued() {
   cookieVal = cookie2 + "; " + cookieVal;
 
   listener._iteration++;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }

@@ -149,12 +149,12 @@ function fetchNoThrow(url) {
   chan.loadFlags =
     Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI | Ci.nsIRequest.LOAD_BYPASS_CACHE;
   const promise = new Promise(resolve => {
-    chan.asyncOpen({
-      onStartRequest() {},
-      onDataAvailable(_req, stream, _offset, count) {
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153() {},
+      onDataAvailable153(_req, stream, _offset, count) {
         read_stream(stream, count);
       },
-      onStopRequest(req, status) {
+      onStopRequest153(req, status) {
         if (Components.isSuccessCode(status)) {
           resolve({
             ok: true,
@@ -164,7 +164,7 @@ function fetchNoThrow(url) {
           resolve({ ok: false, status: 0, error: status });
         }
       },
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
     });
   });
   return { chan, promise };

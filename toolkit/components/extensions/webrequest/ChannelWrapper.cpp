@@ -37,6 +37,7 @@
 #include "nsIProxiedChannel.h"
 #include "nsIProxyInfo.h"
 #include "nsITraceableChannel.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIWritablePropertyBag.h"
 #include "nsIWritablePropertyBag2.h"
 #include "nsNetUtil.h"
@@ -228,7 +229,7 @@ void ChannelWrapper::Cancel(uint32_t aResult, uint32_t aReason,
                             ErrorResult& aRv) {
   nsresult rv = NS_ERROR_UNEXPECTED;
   if (nsCOMPtr<nsIChannel> chan = MaybeChannel()) {
-    nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo();
     if (aReason > 0 && loadInfo) {
       loadInfo->SetRequestBlockingReason(aReason);
     }
@@ -459,7 +460,7 @@ already_AddRefed<nsILoadContext> ChannelWrapper::GetLoadContext() const {
     // nsILoadInfo.workerAssociatedBrowsingContext. So we can not use
     // NS_QueryNotificationCallbacks to get LoadContext of the channel.
     RefPtr<BrowsingContext> bc;
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     loadInfo->GetAssociatedBrowsingContext(getter_AddRefs(bc));
     if (bc) {
       ctxt = bc.forget();
@@ -488,10 +489,10 @@ bool ChannelWrapper::IsServiceWorkerScript() const {
 
 // static
 bool ChannelWrapper::IsServiceWorkerScript(const nsCOMPtr<nsIChannel>& chan) {
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
 
   if (chan) {
-    chan->GetLoadInfo(getter_AddRefs(loadInfo));
+    loadInfo = NS_ChannelLoadInfo(chan);
   }
 
   if (loadInfo) {
@@ -529,7 +530,7 @@ bool ChannelWrapper::CanModify() const {
     return false;
   }
 
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     if (nsIPrincipal* prin = loadInfo->GetLoadingPrincipal()) {
       if (prin->IsSystemPrincipal()) {
         return false;
@@ -546,7 +547,7 @@ bool ChannelWrapper::CanModify() const {
 
 already_AddRefed<nsIURI> ChannelWrapper::GetOriginURI() const {
   nsCOMPtr<nsIURI> uri;
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     if (nsIPrincipal* prin = loadInfo->TriggeringPrincipal()) {
       if (prin->GetIsContentPrincipal()) {
         auto* basePrin = BasePrincipal::Cast(prin);
@@ -559,7 +560,7 @@ already_AddRefed<nsIURI> ChannelWrapper::GetOriginURI() const {
 
 already_AddRefed<nsIURI> ChannelWrapper::GetDocumentURI() const {
   nsCOMPtr<nsIURI> uri;
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     if (nsIPrincipal* prin = loadInfo->GetLoadingPrincipal()) {
       if (prin->GetIsContentPrincipal()) {
         auto* basePrin = BasePrincipal::Cast(prin);
@@ -643,7 +644,7 @@ bool ChannelWrapper::Matches(
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo();
   bool isPrivate =
       loadInfo && loadInfo->GetOriginAttributes().IsPrivateBrowsing();
   if (!aFilter.mIncognito.IsNull() && aFilter.mIncognito.Value() != isPrivate) {
@@ -689,7 +690,7 @@ bool ChannelWrapper::Matches(
   return true;
 }
 
-int64_t NormalizeFrameID(nsILoadInfo* aLoadInfo, uint64_t bcID) {
+int64_t NormalizeFrameID(nsILoadInfo153* aLoadInfo, uint64_t bcID) {
   RefPtr<BrowsingContext> bc = aLoadInfo->GetAssociatedBrowsingContext();
   if (!bc) {
     bc = aLoadInfo->GetBrowsingContext();
@@ -701,7 +702,7 @@ int64_t NormalizeFrameID(nsILoadInfo* aLoadInfo, uint64_t bcID) {
   return bcID;
 }
 
-uint64_t ChannelWrapper::BrowsingContextId(nsILoadInfo* aLoadInfo) const {
+uint64_t ChannelWrapper::BrowsingContextId(nsILoadInfo153* aLoadInfo) const {
   auto frameID = aLoadInfo->GetFrameBrowsingContextID();
   if (!frameID) {
     frameID = aLoadInfo->GetAssociatedBrowsingContextID();
@@ -713,14 +714,14 @@ uint64_t ChannelWrapper::BrowsingContextId(nsILoadInfo* aLoadInfo) const {
 }
 
 int64_t ChannelWrapper::FrameId() const {
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     return NormalizeFrameID(loadInfo, BrowsingContextId(loadInfo));
   }
   return 0;
 }
 
 int64_t ChannelWrapper::ParentFrameId() const {
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     RefPtr<BrowsingContext> bc = loadInfo->GetAssociatedBrowsingContext();
     if (!bc) {
       bc = loadInfo->GetBrowsingContext();
@@ -743,7 +744,7 @@ int64_t ChannelWrapper::ParentFrameId() const {
 }
 
 uint64_t ChannelWrapper::DocumentInnerWindowId() const {
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     auto type = loadInfo->GetExternalContentPolicyType();
     // Exclude document requests: innerWindowId is used to compute documentId,
     // which reflects the document for which the request is made. When a
@@ -762,7 +763,7 @@ uint64_t ChannelWrapper::DocumentInnerWindowId() const {
 }
 
 uint64_t ChannelWrapper::ParentDocumentInnerWindowId() const {
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     RefPtr<BrowsingContext> parentBC;
     if (loadInfo->GetFrameBrowsingContextID()) {
       parentBC = loadInfo->GetBrowsingContext();
@@ -785,7 +786,7 @@ uint64_t ChannelWrapper::ParentDocumentInnerWindowId() const {
 void ChannelWrapper::GetFrameAncestors(
     dom::Nullable<nsTArray<dom::MozFrameAncestorInfo>>& aFrameAncestors,
     ErrorResult& aRv) const {
-  nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo();
   if (!loadInfo || BrowsingContextId(loadInfo) == 0) {
     aFrameAncestors.SetNull();
     return;
@@ -798,7 +799,7 @@ void ChannelWrapper::GetFrameAncestors(
 }
 
 nsresult ChannelWrapper::GetFrameAncestors(
-    nsILoadInfo* aLoadInfo,
+    nsILoadInfo153* aLoadInfo,
     nsTArray<dom::MozFrameAncestorInfo>& aFrameAncestors) const {
   const nsTArray<nsCOMPtr<nsIPrincipal>>& ancestorPrincipals =
       aLoadInfo->AncestorPrincipals();
@@ -974,7 +975,7 @@ MozContentPolicyType GetContentPolicyType(ExtContentPolicyType aType) {
 }
 
 MozContentPolicyType ChannelWrapper::Type() const {
-  if (nsCOMPtr<nsILoadInfo> loadInfo = GetLoadInfo()) {
+  if (nsCOMPtr<nsILoadInfo153> loadInfo = GetLoadInfo()) {
     return GetContentPolicyType(loadInfo->GetExternalContentPolicyType());
   }
   return MozContentPolicyType::Other;
@@ -1161,7 +1162,9 @@ bool ChannelWrapper::ThirdParty() const {
 void ChannelWrapper::GetErrorString(nsString& aRetVal) const {
   if (nsCOMPtr<nsIChannel> chan = MaybeChannel()) {
     nsCOMPtr<nsITransportSecurityInfo> securityInfo;
-    (void)chan->GetSecurityInfo(getter_AddRefs(securityInfo));
+    if (nsCOMPtr<nsIChannel153> chan153 = do_QueryInterface(chan)) {
+      (void)chan153->GetSecurityInfo(getter_AddRefs(securityInfo));
+    }
     if (securityInfo) {
       int32_t errorCode = 0;
       securityInfo->GetErrorCode(&errorCode);
@@ -1247,8 +1250,10 @@ void ChannelWrapper::ActivityErrorFallbackCheck() {
  *****************************************************************************/
 
 NS_IMPL_ISUPPORTS(ChannelWrapper::RequestListener, nsIStreamListener,
-                  nsIMultiPartChannelListener, nsIRequestObserver,
-                  nsIThreadRetargetableStreamListener)
+                  nsIStreamListener153, nsIMultiPartChannelListener,
+                  nsIRequestObserver, nsIRequestObserver153,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153)
 
 ChannelWrapper::RequestListener::~RequestListener() {
   NS_ReleaseOnMainThread("RequestListener::mChannelWrapper",
@@ -1256,7 +1261,8 @@ ChannelWrapper::RequestListener::~RequestListener() {
 }
 
 nsresult ChannelWrapper::RequestListener::Init() {
-  if (nsCOMPtr<nsITraceableChannel> chan = mChannelWrapper->QueryChannel()) {
+  if (nsCOMPtr<nsITraceableChannel153> chan =
+          mChannelWrapper->QueryChannel()) {
     return chan->SetNewListener(this, false,
                                 getter_AddRefs(mOrigStreamListener));
   }
@@ -1272,7 +1278,7 @@ ChannelWrapper::RequestListener::OnStartRequest(nsIRequest* request) {
   mChannelWrapper->ErrorCheck();
   mChannelWrapper->FireEvent(u"start"_ns);
 
-  nsCOMPtr<nsIStreamListener> origStreamListener = mOrigStreamListener;
+  nsCOMPtr<nsIStreamListener153> origStreamListener = mOrigStreamListener;
   return origStreamListener->OnStartRequest(request);
 }
 
@@ -1286,7 +1292,7 @@ ChannelWrapper::RequestListener::OnStopRequest(nsIRequest* request,
   mChannelWrapper->ActivityErrorFallbackCheck();
   mChannelWrapper->FireEvent(u"stop"_ns);
 
-  nsCOMPtr<nsIStreamListener> origStreamListener = mOrigStreamListener;
+  nsCOMPtr<nsIStreamListener153> origStreamListener = mOrigStreamListener;
   return origStreamListener->OnStopRequest(request, aStatus);
 }
 
@@ -1296,7 +1302,7 @@ ChannelWrapper::RequestListener::OnDataAvailable(nsIRequest* request,
                                                  uint64_t sourceOffset,
                                                  uint32_t count) {
   MOZ_ASSERT(mOrigStreamListener, "Should have mOrigStreamListener");
-  nsCOMPtr<nsIStreamListener> origStreamListener = mOrigStreamListener;
+  nsCOMPtr<nsIStreamListener153> origStreamListener = mOrigStreamListener;
   return origStreamListener->OnDataAvailable(request, inStr, sourceOffset,
                                              count);
 }
@@ -1315,7 +1321,7 @@ NS_IMETHODIMP
 ChannelWrapper::RequestListener::CheckListenerChain() {
   MOZ_ASSERT(NS_IsMainThread(), "Should be on main thread!");
   nsresult rv;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mOrigStreamListener, &rv);
   if (retargetableListener) {
     return retargetableListener->CheckListenerChain();
@@ -1326,7 +1332,7 @@ ChannelWrapper::RequestListener::CheckListenerChain() {
 NS_IMETHODIMP
 ChannelWrapper::RequestListener::OnDataFinished(nsresult aStatus) {
   MOZ_ASSERT(mOrigStreamListener, "Should have mOrigStreamListener");
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mOrigStreamListener);
   if (retargetableListener) {
     return retargetableListener->OnDataFinished(aStatus);

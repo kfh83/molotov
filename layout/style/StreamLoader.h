@@ -17,16 +17,19 @@ class nsIInputStream;
 
 namespace mozilla::css {
 
-class StreamLoader : public nsIThreadRetargetableStreamListener,
+class StreamLoader : public nsIStreamListener,
+                     public nsIThreadRetargetableStreamListener,
+                     public nsIThreadRetargetableStreamListener153,
                      public nsIChannelEventSink,
                      public nsIInterfaceRequestor {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   explicit StreamLoader(SheetLoadData&);
 

@@ -24,7 +24,7 @@ function OpenChannelPromise(aChannel, aClosure) {
       aClosure(request.QueryInterface(Ci.nsIHttpChannel), buffer, context);
       resolve();
     }
-    aChannel.asyncOpen(new ChannelListener(processResponse, null));
+    aChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(processResponse, null));
   });
 }
 

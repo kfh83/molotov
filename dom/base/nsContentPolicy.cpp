@@ -61,7 +61,7 @@ nsContentPolicy::~nsContentPolicy() = default;
 
 inline nsresult nsContentPolicy::CheckPolicy(CPMethod policyMethod,
                                              nsIURI* contentLocation,
-                                             nsILoadInfo* loadInfo,
+                                             nsILoadInfo153* loadInfo,
                                              int16_t* decision) {
   nsCOMPtr<nsISupports> requestingContext = loadInfo->GetLoadingContext();
   // sanity-check passed-through parameters
@@ -138,8 +138,9 @@ inline nsresult nsContentPolicy::CheckPolicy(CPMethod policyMethod,
   PR_END_MACRO
 
 NS_IMETHODIMP
-nsContentPolicy::ShouldLoad(nsIURI* contentLocation, nsILoadInfo* loadInfo,
+nsContentPolicy::ShouldLoad(nsIURI* contentLocation, nsILoadInfo* loadInfo52,
                             int16_t* decision) {
+  nsILoadInfo153* loadInfo = static_cast<nsILoadInfo153*>(loadInfo52);
   // ShouldProcess does not need a content location, but we do
   MOZ_ASSERT(contentLocation, "Must provide request location");
   nsresult rv = CheckPolicy(&nsIContentPolicy::ShouldLoad, contentLocation,
@@ -150,8 +151,9 @@ nsContentPolicy::ShouldLoad(nsIURI* contentLocation, nsILoadInfo* loadInfo,
 }
 
 NS_IMETHODIMP
-nsContentPolicy::ShouldProcess(nsIURI* contentLocation, nsILoadInfo* loadInfo,
+nsContentPolicy::ShouldProcess(nsIURI* contentLocation, nsILoadInfo* loadInfo52,
                                int16_t* decision) {
+  nsILoadInfo153* loadInfo = static_cast<nsILoadInfo153*>(loadInfo52);
   nsresult rv = CheckPolicy(&nsIContentPolicy::ShouldProcess, contentLocation,
                             loadInfo, decision);
   LOG_CHECK("ShouldProcess");

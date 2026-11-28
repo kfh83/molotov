@@ -4,7 +4,7 @@
 
 using class mozilla::TimeStamp from "mozilla/TimeStamp.h";
 using DOMHighResTimeStamp from "nsDOMNavigationTiming.h";
-using nsITimedChannel::BodyInfoAccess from "mozilla/dom/PerformanceTimingIPCUtils.h";
+using nsITimedChannel153::BodyInfoAccess from "mozilla/dom/PerformanceTimingIPCUtils.h";
 
 namespace mozilla {
 namespace dom {

@@ -6,6 +6,7 @@
 
 interface nsIAsyncOutputStream;
 interface nsIInputStream;
+interface nsIOutputStream;
 
 %{C++
 #include "nsTArray.h"
@@ -41,8 +42,89 @@ interface nsICacheEntryWriteHandle : nsISupports
   nsIAsyncOutputStream openAlternativeOutputStream(in ACString type, in long long predictedSize);
 };
 
-[scriptable, builtinclass, uuid(72c34415-c6eb-48af-851f-772fa9ee5972)]
+[scriptable, uuid(72c34415-c6eb-48af-851f-772fa9ee5972)]
 interface nsICacheInfoChannel : nsISupports
+{
+  /**
+   * Get expiration time from cache token. This attribute is equivalent to
+   * nsICachingChannel.cacheToken.expirationTime.
+   */
+  readonly attribute uint32_t cacheTokenExpirationTime;
+
+  /**
+   * Set/get charset of cache entry. Accessing this attribute is equivalent to
+   * calling nsICachingChannel.cacheToken.getMetaDataElement("charset") and
+   * nsICachingChannel.cacheToken.setMetaDataElement("charset").
+   */
+  attribute ACString cacheTokenCachedCharset;
+
+  /**
+   * TRUE if this channel's data is being loaded from the cache.  This value
+   * is undefined before the channel fires its OnStartRequest notification
+   * and after the channel fires its OnStopRequest notification.
+   */
+  boolean isFromCache();
+
+  /**
+   * Set/get the cache key... uniquely identifies the data in the cache
+   * for this channel.  Holding a reference to this key does NOT prevent
+   * the cached data from being removed.
+   *
+   * A cache key retrieved from a particular instance of nsICacheInfoChannel
+   * could be set on another instance of nsICacheInfoChannel provided the
+   * underlying implementations are compatible and provided the new 
+   * channel instance was created with the same URI.  The implementation of
+   * nsICacheInfoChannel would be expected to use the cache entry identified
+   * by the cache token.  Depending on the value of nsIRequest::loadFlags,
+   * the cache entry may be validated, overwritten, or simply read.
+   *
+   * The cache key may be NULL indicating that the URI of the channel is
+   * sufficient to locate the same cache entry.  Setting a NULL cache key
+   * is likewise valid.
+   */
+  attribute nsISupports cacheKey;
+
+  /**
+   * Tells the channel to behave as if the LOAD_FROM_CACHE flag has been set,
+   * but without affecting the loads for the entire loadGroup in case of this
+   * channel being the default load group's channel.
+   */
+  attribute boolean allowStaleCacheContent;
+
+  /**
+   * Calling this method instructs the channel to serve the alternative data
+   * if that was previously saved in the cache, otherwise it will serve the
+   * real data.
+   * Must be called before AsyncOpen.
+   */
+  void preferAlternativeDataType(in ACString type);
+
+  /**
+   * Holds the type of the alternative data representation that the channel
+   * is returning.
+   * Is empty string if no alternative data representation was requested, or
+   * if the requested representation wasn't found in the cache.
+   * Can only be called during or after OnStartRequest.
+   */
+  readonly attribute ACString alternativeDataType;
+
+  /**
+   * Opens and returns an output stream that a consumer may use to save an
+   * alternate representation of the data.
+   * Must be called after the OnStopRequest that delivered the real data.
+   * The consumer may choose to replace the saved alt representation.
+   * Opening the output stream will fail if there are any open input streams
+   * reading the already saved alt representation.
+   */
+  nsIOutputStream openAlternativeOutputStream(in ACString type);
+};
+
+/**
+ * nsICacheInfoChannel as later versions declare it: an integer cache key,
+ * typed alternative data delivery, cache entry ids and dispositions.
+ */
+[scriptable, builtinclass, uuid(a2f1a546-b0a7-4866-a1ab-70af559734fc)]
+interface nsICacheInfoChannel153 : nsISupports
 {
   /**
    * Get the number of times the cache entry has been opened. This attribute is
@@ -100,7 +182,8 @@ interface nsICacheInfoChannel : nsISupports
    * sufficient to locate the same cache entry.  Setting a 0 cache key
    * is likewise valid.
    */
-  attribute unsigned long cacheKey;
+  [binaryname(CacheKey)]
+  attribute unsigned long cacheKey153;
 
   /**
    * Tells the channel to behave as if the LOAD_FROM_CACHE flag has been set,
@@ -165,8 +248,9 @@ interface nsICacheInfoChannel : nsISupports
    *
    * Must be called before AsyncOpen.
    */
-  void preferAlternativeDataType(in ACString type, in ACString contentType,
-                                 in nsICacheInfoChannel_PreferredAlternativeDataDeliveryType deliverAltData);
+  [binaryname(PreferAlternativeDataType)]
+  void preferAlternativeDataType153(in ACString type, in ACString contentType,
+                                    in nsICacheInfoChannel153_PreferredAlternativeDataDeliveryType deliverAltData);
 
   /**
    * Get the preferred alternative data type set by preferAlternativeDataType().
@@ -223,20 +307,63 @@ interface nsICacheInfoChannel : nsISupports
    *        an error is thrown. If the size isn't known in advance, -1 should be
    *        passed.
    */
-  nsIAsyncOutputStream openAlternativeOutputStream(in ACString type, in long long predictedSize);
+  [binaryname(OpenAlternativeOutputStream)]
+  nsIAsyncOutputStream openAlternativeOutputStream153(in ACString type, in long long predictedSize);
 
   /**
    * Returns the cache disposition for this channel.
    */
-  nsICacheInfoChannel_CacheDisposition getCacheDisposition();
+  nsICacheInfoChannel153_CacheDisposition getCacheDisposition();
 };
 
 %{ C++
 namespace mozilla {
 namespace net {
 
-using PreferredAlternativeDataDeliveryTypeIPC = nsICacheInfoChannel::PreferredAlternativeDataDeliveryType;
+using PreferredAlternativeDataDeliveryTypeIPC = nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType;
 
 }
 } // namespace mozilla
+%}
+
+%{C++
+// The 52 nsICacheInfoChannel members of a class that implements
+// nsICacheInfoChannel153. The cache entry charset is gone; the cache key is
+// handed out as an nsISupportsPRUint32, as 52's http channels did.
+nsresult NS_CacheInfoChannelGetCacheKey52(nsICacheInfoChannel153* aChannel,
+                                          nsISupports** aCacheKey);
+nsresult NS_CacheInfoChannelSetCacheKey52(nsICacheInfoChannel153* aChannel,
+                                          nsISupports* aCacheKey);
+nsresult NS_CacheInfoChannelOpenAlternativeOutputStream52(
+    nsICacheInfoChannel153* aChannel, const nsACString& aType,
+    nsIOutputStream** aStream);
+
+#define NS_DECL_NSICACHEINFOCHANNEL_52_ADAPTER                               \
+  NS_IMETHOD GetCacheTokenCachedCharset(nsACString&) override {              \
+    return NS_ERROR_NOT_AVAILABLE;                                           \
+  }                                                                          \
+  NS_IMETHOD SetCacheTokenCachedCharset(const nsACString&) override {        \
+    return NS_ERROR_NOT_AVAILABLE;                                           \
+  }                                                                          \
+  NS_IMETHOD GetCacheKey(nsISupports** aCacheKey) override {                 \
+    return NS_CacheInfoChannelGetCacheKey52(                                 \
+        static_cast<nsICacheInfoChannel153*>(this), aCacheKey);              \
+  }                                                                          \
+  NS_IMETHOD SetCacheKey(nsISupports* aCacheKey) override {                  \
+    return NS_CacheInfoChannelSetCacheKey52(                                 \
+        static_cast<nsICacheInfoChannel153*>(this), aCacheKey);              \
+  }                                                                          \
+  NS_IMETHOD PreferAlternativeDataType(const nsACString& aType) override {   \
+    return static_cast<nsICacheInfoChannel153*>(this)                        \
+        ->PreferAlternativeDataType(                                         \
+            aType, ""_ns,                                                    \
+            nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::   \
+                ASYNC);                                                      \
+  }                                                                          \
+  NS_IMETHOD OpenAlternativeOutputStream(const nsACString& aType,            \
+                                         nsIOutputStream** aStream)          \
+      override {                                                             \
+    return NS_CacheInfoChannelOpenAlternativeOutputStream52(                 \
+        static_cast<nsICacheInfoChannel153*>(this), aType, aStream);         \
+  }
 %}

@@ -442,7 +442,8 @@ class ExternalResourceMap {
   void ShowViewers();
 
  protected:
-  class PendingLoad : public ExternalResourceLoad, public nsIStreamListener {
+  class PendingLoad : public ExternalResourceLoad, public nsIStreamListener153,
+                      public nsIStreamListener {
     ~PendingLoad() = default;
 
    public:
@@ -450,8 +451,9 @@ class ExternalResourceMap {
         : mDisplayDocument(aDisplayDocument) {}
 
     NS_DECL_ISUPPORTS
-    NS_DECL_NSISTREAMLISTENER
-    NS_DECL_NSIREQUESTOBSERVER
+    NS_DECL_NSISTREAMLISTENER153
+    NS_DECL_NSIREQUESTOBSERVER153
+    NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
     /**
      * Start aURI loading.  This will perform the necessary security checks and
@@ -468,7 +470,7 @@ class ExternalResourceMap {
 
    private:
     RefPtr<Document> mDisplayDocument;
-    nsCOMPtr<nsIStreamListener> mTargetListener;
+    nsCOMPtr<nsIStreamListener153> mTargetListener;
     nsCOMPtr<nsIURI> mURI;
   };
   friend class PendingLoad;
@@ -668,7 +670,7 @@ class Document : public nsINode,
     }
   };
 
-  void ApplyCspFromLoadInfo(nsILoadInfo* aLoadInfo);
+  void ApplyCspFromLoadInfo(nsILoadInfo153* aLoadInfo);
 
   /**
    * Let the document know that we're starting to load data into it.
@@ -1161,12 +1163,12 @@ class Document : public nsINode,
    */
   uint32_t GetSandboxFlags() const { return mSandboxFlags; }
 
-  Maybe<nsILoadInfo::CrossOriginEmbedderPolicy> GetEmbedderPolicy() const {
+  Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy> GetEmbedderPolicy() const {
     return mEmbedderPolicy;
   }
 
   void SetEmbedderPolicy(
-      const Maybe<nsILoadInfo::CrossOriginEmbedderPolicy>& aCOEP) {
+      const Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy>& aCOEP) {
     mEmbedderPolicy = aCOEP;
   }
 
@@ -5420,7 +5422,7 @@ class Document : public nsINode,
 
   // The embedder policy obtained from parsing the HTTP response header or from
   // our opener if this is the initial about:blank document.
-  Maybe<nsILoadInfo::CrossOriginEmbedderPolicy> mEmbedderPolicy;
+  Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy> mEmbedderPolicy;
 
   RefPtr<nsAtom> mContentLanguage;
 

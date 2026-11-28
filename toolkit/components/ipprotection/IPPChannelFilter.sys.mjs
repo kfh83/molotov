@@ -299,7 +299,7 @@ export class IPPChannelFilter {
     // Exclude system channels essential to starting the proxy until the proxy is ready.
     if (
       !this.proxyInfo &&
-      !channel.isDocument &&
+      !channel.QueryInterface(Ci.nsIChannel153).isDocument &&
       channel.loadInfo?.triggeringPrincipal?.isSystemPrincipal
     ) {
       return false;

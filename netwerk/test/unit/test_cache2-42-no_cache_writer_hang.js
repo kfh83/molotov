@@ -93,10 +93,10 @@ add_task(async function test_no_cache_writer_hang() {
   const writerStranded = new Promise(resolveStranded => {
     const listener = {
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
-      onStartRequest() {
+      onStartRequest153() {
         writer.suspend();
         // Cancel on a fresh microtask, after the synchronous response
         // processing (which opens the cache output stream) has unwound.
@@ -105,7 +105,7 @@ add_task(async function test_no_cache_writer_hang() {
           resolveStranded();
         });
       },
-      onDataAvailable(request, stream, offset, count) {
+      onDataAvailable153(request, stream, offset, count) {
         // Not expected while suspended, but drain defensively.
         const bis = Cc["@mozilla.org/binaryinputstream;1"].createInstance(
           Ci.nsIBinaryInputStream
@@ -113,11 +113,11 @@ add_task(async function test_no_cache_writer_hang() {
         bis.setInputStream(stream);
         bis.readByteArray(count);
       },
-      onStopRequest() {
+      onStopRequest153() {
         resolveWriterDone();
       },
     };
-    writer.asyncOpen(listener);
+    writer.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
   await writerStranded;
 
@@ -128,7 +128,7 @@ add_task(async function test_no_cache_writer_hang() {
     const consumer = makeChannel(baseUrl);
     consumerData = await withTimeout(
       new Promise(resolve => {
-        consumer.asyncOpen(
+        consumer.QueryInterface(Ci.nsIChannel153).asyncOpen153(
           new ChannelListener(
             (request, data) => resolve(data),
             null,

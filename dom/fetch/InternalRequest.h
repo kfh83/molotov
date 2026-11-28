@@ -391,11 +391,11 @@ class InternalRequest final : public AtomicSafeRefCounted<InternalRequest> {
 
   InternalRequest(const InternalRequest& aOther) = delete;
 
-  void SetEmbedderPolicy(nsILoadInfo::CrossOriginEmbedderPolicy aPolicy) {
+  void SetEmbedderPolicy(nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy) {
     mEmbedderPolicy = aPolicy;
   }
 
-  nsILoadInfo::CrossOriginEmbedderPolicy GetEmbedderPolicy() const {
+  nsILoadInfo153::CrossOriginEmbedderPolicy GetEmbedderPolicy() const {
     return mEmbedderPolicy;
   }
 
@@ -523,8 +523,8 @@ class InternalRequest final : public AtomicSafeRefCounted<InternalRequest> {
   // It is illegal to pass such a Request object to a fetch() method unless
   // if the caller has chrome privileges.
   bool mContentPolicyTypeOverridden = false;
-  nsILoadInfo::CrossOriginEmbedderPolicy mEmbedderPolicy =
-      nsILoadInfo::EMBEDDER_POLICY_NULL;
+  nsILoadInfo153::CrossOriginEmbedderPolicy mEmbedderPolicy =
+      nsILoadInfo153::EMBEDDER_POLICY_NULL;
 
   UniquePtr<mozilla::ipc::PrincipalInfo> mPrincipalInfo;
 

@@ -113,7 +113,7 @@ function makeChan(loadingUrl, url, contentPolicy) {
   return NetUtil.newChannel({
     uri: url,
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: contentPolicy,
   }).QueryInterface(Ci.nsIHttpChannel);
 }
@@ -139,7 +139,7 @@ Test.prototype = {
   _contentPolicy: Ci.nsIContentPolicy.TYPE_OTHER,
   _expectedCode: 200,
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     try {
       if (!Components.isSuccessCode(request.status)) {
         do_throw("Channel should have a success code!");
@@ -159,11 +159,11 @@ Test.prototype = {
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
 
-  onDataAvailable() {
+  onDataAvailable153() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, Cr.NS_ERROR_ABORT);
 
     // Clear the auth cache.
@@ -191,7 +191,7 @@ Test.prototype = {
     );
     let chan = makeChan(this._loadingUri, this._uri, this._contentPolicy);
     chan.notificationCallbacks = new Requestor(this._expectedCode == 200);
-    chan.asyncOpen(this);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(this);
   },
 };
 

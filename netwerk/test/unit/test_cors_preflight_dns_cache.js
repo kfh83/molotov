@@ -21,7 +21,7 @@ function channelOpenPromise(chan, flags) {
     function finish(req, buffer) {
       resolve([req, buffer]);
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -94,7 +94,7 @@ function createCORSRequest(corsURI) {
   let channel = NetUtil.newChannel({
     uri,
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).QueryInterface(Ci.nsIHttpChannel);
   channel.requestMethod = "PUT";

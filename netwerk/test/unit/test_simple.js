@@ -31,7 +31,7 @@ function setup_test() {
   httpserver.start(-1);
   var channel = setupChannel(testpath);
   // ChannelListener defined in head_channels.js
-  channel.asyncOpen(new ChannelListener(checkRequest, channel));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkRequest, channel));
   if (dbg) {
     print("============== setup_test: out");
   }

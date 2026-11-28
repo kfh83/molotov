@@ -104,7 +104,7 @@ nsresult VideoDocument::CreateVideoElement() {
       NS_NewHTMLVideoElement(nodeInfo.forget(), NOT_FROM_PARSER));
 
   // Do not autoplay when forcing this as a media document, e.g., for page info.
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   element->SetAutoplay(
       loadInfo->GetForceMediaDocument() == ForceMediaDocument::None,
       IgnoreErrors());

@@ -7,6 +7,7 @@
 #include "mozilla/AsyncEventDispatcher.h"
 #include "mozilla/CORSMode.h"
 #include "mozilla/Components.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/ClientInfo.h"
 #include "mozilla/dom/HTMLLinkElement.h"
 #include "mozilla/dom/ServiceWorkerDescriptor.h"
@@ -105,11 +106,11 @@ nsresult nsPrefetchNode::OpenChannel() {
 
   uint32_t securityFlags;
   if (corsMode == CORS_NONE) {
-    securityFlags = nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+    securityFlags = nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
   } else {
-    securityFlags = nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+    securityFlags = nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
     if (corsMode == CORS_USE_CREDENTIALS) {
-      securityFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+      securityFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
     }
   }
   nsresult rv = NS_NewChannelInternal(
@@ -157,7 +158,7 @@ nsresult nsPrefetchNode::OpenChannel() {
     priorityChannel->AdjustPriority(nsISupportsPriority::PRIORITY_LOWEST);
   }
 
-  rv = mChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(mChannel, this);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     // Drop the ref to the channel, because we don't want to end up with
     // cycles through it.
@@ -177,9 +178,11 @@ nsresult nsPrefetchNode::CancelChannel(nsresult error) {
 // nsPrefetchNode::nsISupports
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(nsPrefetchNode, nsIRequestObserver, nsIStreamListener,
+NS_IMPL_ISUPPORTS(nsPrefetchNode, nsIRequestObserver, nsIRequestObserver153,
+                  nsIStreamListener, nsIStreamListener153,
                   nsIInterfaceRequestor, nsIChannelEventSink,
-                  nsIRedirectResultListener)
+                  nsIChannelEventSink153, nsIRedirectResultListener,
+                  nsIRedirectResultListener153)
 
 //-----------------------------------------------------------------------------
 // nsPrefetchNode::nsIStreamListener
@@ -276,9 +279,21 @@ nsPrefetchNode::GetInterface(const nsIID& aIID, void** aResult) {
     return NS_OK;
   }
 
+  if (aIID.Equals(NS_GET_IID(nsIChannelEventSink153))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIChannelEventSink153*>(this);
+    return NS_OK;
+  }
+
   if (aIID.Equals(NS_GET_IID(nsIRedirectResultListener))) {
     NS_ADDREF_THIS();
     *aResult = static_cast<nsIRedirectResultListener*>(this);
+    return NS_OK;
+  }
+
+  if (aIID.Equals(NS_GET_IID(nsIRedirectResultListener153))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIRedirectResultListener153*>(this);
     return NS_OK;
   }
 

@@ -51,7 +51,7 @@ var expectConditional = false;
 
 var Listener = function () {};
 Listener.prototype = {
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
 
     if (expectPass) {
@@ -66,11 +66,11 @@ Listener.prototype = {
     }
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request) {
+  onStopRequest153: function testOnStopRequest(request) {
     if (expectConditional) {
       Assert.equal(request.getResponseHeader("x-conditional"), "true");
     } else {
@@ -97,7 +97,7 @@ function doTest1() {
   var chan = makeChan("/immutable-test-without-attribute");
   var listener = new Listener();
   nextTest = doTest2;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest2() {
@@ -108,7 +108,7 @@ function doTest2() {
   var listener = new Listener();
   nextTest = doTest3;
   chan.loadFlags = Ci.nsIRequest.VALIDATE_ALWAYS;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest3() {
@@ -119,7 +119,7 @@ function doTest3() {
   var listener = new Listener();
   nextTest = doTest4;
   chan.loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest4() {
@@ -129,7 +129,7 @@ function doTest4() {
   var chan = makeChan("/immutable-test-with-attribute");
   var listener = new Listener();
   nextTest = doTest5;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest5() {
@@ -140,7 +140,7 @@ function doTest5() {
   var listener = new Listener();
   nextTest = doTest6;
   chan.loadFlags = Ci.nsIRequest.VALIDATE_ALWAYS;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest6() {
@@ -151,7 +151,7 @@ function doTest6() {
   var listener = new Listener();
   nextTest = doTest7;
   chan.loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest7() {
@@ -161,7 +161,7 @@ function doTest7() {
   var chan = makeChan("/immutable-test-expired-with-Expires-header");
   var listener = new Listener();
   nextTest = doTest8;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest8() {
@@ -172,7 +172,7 @@ function doTest8() {
   var listener = new Listener();
   nextTest = doTest9;
   chan.loadFlags = Ci.nsIRequest.VALIDATE_ALWAYS;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest9() {
@@ -184,7 +184,7 @@ function doTest9() {
   var chan = makeChan("/immutable-test-expired-with-last-modified-header");
   var listener = new Listener();
   nextTest = doTest10;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function doTest10() {
@@ -197,5 +197,5 @@ function doTest10() {
   var listener = new Listener();
   nextTest = testsDone;
   chan.loadFlags = Ci.nsIRequest.VALIDATE_ALWAYS;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }

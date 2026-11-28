@@ -54,7 +54,7 @@ function commonHttpRequest(id) {
   var listner = new HttpResponseListener(id);
   chan.setRequestHeader("X-ID", id, false);
   chan.setRequestHeader("Cache-control", "no-store", false);
-  chan.asyncOpen(listner);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listner);
   log("Create common http request id=" + id);
 }
 
@@ -66,7 +66,7 @@ function urgentStartHttpRequest(id) {
   cos.addClassFlags(Ci.nsIClassOfService.UrgentStart);
   chan.setRequestHeader("X-ID", id, false);
   chan.setRequestHeader("Cache-control", "no-store", false);
-  chan.asyncOpen(listner);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listner);
   log("Create urgent-start http request id=" + id);
 }
 
@@ -90,11 +90,11 @@ function HttpResponseListener(id) {
 }
 
 HttpResponseListener.prototype = {
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable() {},
+  onDataAvailable153() {},
 
-  onStopRequest() {
+  onStopRequest153() {
     log("STOP id=" + this.id);
     do_test_finished();
   },

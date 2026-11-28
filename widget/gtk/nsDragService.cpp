@@ -1765,7 +1765,7 @@ nsresult nsDragSession::CreateTempFile(nsITransferable* aItem,
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
       aItem->GetCookieJarSettings();
   rv = NS_NewChannel(getter_AddRefs(channel), sourceURI, principal,
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      contentPolicyType, cookieJarSettings);
   if (NS_FAILED(rv)) {
     LOGDRAGSERVICE("  Failed to create new channel for source uri");

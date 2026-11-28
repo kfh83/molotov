@@ -1793,7 +1793,7 @@ class ContentHandler {
     // that gets loaded into an iframe, which then tells the container of
     // the iframe to change the location of the page.
     if (
-      wrappedChannel.channel.isDocument &&
+      wrappedChannel.channel.QueryInterface(Ci.nsIChannel153).isDocument &&
       (wrappedChannel.channel.loadInfo.isTopLevelLoad ||
         info.nonAdsLinkRegexps.some(r => r.test(url)))
     ) {

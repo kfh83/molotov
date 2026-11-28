@@ -198,7 +198,7 @@ nsContentDLF::CreateInstance(const char* aCommand, nsIChannel* aChannel,
     contentType = TEXT_PLAIN;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   CreateDocumentKind kind = CreateDocumentKind::None;
   // SVGDocumentWrapper::SetupViewer needs to be able to create a proper SVG
   // document internally even when creating an ImageDocument.

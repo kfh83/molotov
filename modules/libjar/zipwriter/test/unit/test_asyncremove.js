@@ -8,7 +8,7 @@ var TESTS = ["test.txt", "test.png"];
 var observer = {
   onStartRequest() {},
 
-  onStopRequest(request, status) {
+  onStopRequest(request, context, status) {
     Assert.equal(status, Cr.NS_OK);
 
     zipW.close();

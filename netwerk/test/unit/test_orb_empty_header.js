@@ -20,7 +20,7 @@ function makeChan(uri) {
   let chan = NetUtil.newChannel({
     uri,
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).QueryInterface(Ci.nsIHttpChannel);
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
@@ -67,7 +67,7 @@ async function test_empty_header(server, doSniff) {
     chan = makeChan(`${server.origin()}/nosniff`);
   }
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
   equal(req.status, Cr.NS_BINDING_ABORTED);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 500);

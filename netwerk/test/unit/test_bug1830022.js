@@ -80,7 +80,7 @@ add_task(async function idempotency_key_addition_for_post() {
   let chan = makeChannel(URL + "/test_bug1830022");
   chan.requestMethod = "POST";
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
   validateAutomaticallyAddedHeaderVal(chan);
 });
@@ -90,7 +90,7 @@ add_task(async function idempotency_key_addition_for_patch() {
   let chan = makeChannel(URL + "/test_bug1830022");
   chan.requestMethod = "PATCH";
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
   validateAutomaticallyAddedHeaderVal(chan);
 });
@@ -100,13 +100,13 @@ add_task(async function idempotency_key_uniqueness() {
   let chan = makeChannel(URL + "/test_bug1830022");
   chan.requestMethod = "POST";
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
 
   let chan2 = makeChannel(URL + "/test_bug1830022");
   chan2.requestMethod = "POST";
   await new Promise(resolve => {
-    chan2.asyncOpen(new ChannelListener(resolve));
+    chan2.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
 
   Assert.notEqual(
@@ -118,16 +118,16 @@ add_task(async function idempotency_key_uniqueness() {
   let chan3 = makeChannel(URL + "/test_bug1830022");
   chan3.requestMethod = "POST";
   await new Promise(resolve => {
-    chan3.asyncOpen(new ChannelListener(resolve));
+    chan3.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
 
-  let cachekey = chan3.QueryInterface(Ci.nsICacheInfoChannel).cacheKey;
+  let cachekey = chan3.QueryInterface(Ci.nsICacheInfoChannel153).cacheKey153;
 
   let chan4 = makeChannel(URL + "/test_bug1830022");
   chan4.requestMethod = "POST";
-  chan4.QueryInterface(Ci.nsICacheInfoChannel).cacheKey = cachekey;
+  chan4.QueryInterface(Ci.nsICacheInfoChannel153).cacheKey153 = cachekey;
   await new Promise(resolve => {
-    chan4.asyncOpen(new ChannelListener(resolve));
+    chan4.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
 
   Assert.equal(
@@ -143,7 +143,7 @@ add_task(async function idempotency_key_addition_for_post() {
   chan.setRequestHeader("Idempotency-Key", "U-V-W-X-Y-Z", false);
   chan.requestMethod = "POST";
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
   Assert.equal(chan.getRequestHeader("Idempotency-Key"), "U-V-W-X-Y-Z");
   Assert.equal(chan.getResponseHeader("Idempotency-Key"), "U-V-W-X-Y-Z");

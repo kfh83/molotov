@@ -26,6 +26,7 @@
 #include "nsIChannel.h"
 #include "nsIClassifiedChannel.h"
 #include "nsIStreamLoader.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIURI.h"
 #include "nsIWritablePropertyBag2.h"
 #include "nsNetUtil.h"
@@ -1253,10 +1254,10 @@ class FilterListLoader final : public nsIStreamLoaderObserver {
     NS_ENSURE_SUCCESS(rv, GenericPromise::CreateAndReject(rv, __func__));
 
     nsCOMPtr<nsIChannel> channel;
-    uint32_t loadFlags = nsIChannel::LOAD_BYPASS_URL_CLASSIFIER;
+    uint32_t loadFlags = nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER;
     rv = NS_NewChannel(getter_AddRefs(channel), uri,
                        nsContentUtils::GetSystemPrincipal(),
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_OTHER,
                        nullptr,  // nsICookieJarSettings
                        nullptr,  // aPerformanceStorage
@@ -1269,7 +1270,7 @@ class FilterListLoader final : public nsIStreamLoaderObserver {
     rv = NS_NewStreamLoader(getter_AddRefs(loader), this);
     NS_ENSURE_SUCCESS(rv, GenericPromise::CreateAndReject(rv, __func__));
 
-    rv = channel->AsyncOpen(loader);
+    rv = NS_AsyncOpen153(channel, loader);
     NS_ENSURE_SUCCESS(rv, GenericPromise::CreateAndReject(rv, __func__));
 
     return mPromiseHolder.Ensure(__func__);

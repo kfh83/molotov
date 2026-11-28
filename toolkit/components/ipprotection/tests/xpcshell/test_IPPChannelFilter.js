@@ -879,7 +879,7 @@ add_task(async function test_shouldExclude_system_principal() {
   const contentChannel = NetUtil.newChannel({
     uri: "http://cdn.example.com/file.bin",
     loadingPrincipal: contentPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
   Assert.ok(
@@ -913,7 +913,7 @@ add_task(async function test_shouldExclude_ipp_exception() {
   const excludedChannel = NetUtil.newChannel({
     uri: "http://cdn.example.com/file.bin",
     loadingPrincipal: excludedPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
   Assert.ok(
@@ -925,7 +925,7 @@ add_task(async function test_shouldExclude_ipp_exception() {
   const allowedChannel = NetUtil.newChannel({
     uri: "http://cdn.example.com/file.bin",
     loadingPrincipal: allowedPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
   Assert.ok(
@@ -971,7 +971,7 @@ add_task(async function test_shouldExclude_ipp_exception() {
   const afterRemovalChannel = NetUtil.newChannel({
     uri: "http://cdn.example.com/file.bin",
     loadingPrincipal: excludedPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
   Assert.ok(

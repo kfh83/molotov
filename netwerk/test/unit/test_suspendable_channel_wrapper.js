@@ -120,16 +120,16 @@ add_task(async function test_no_asyncOpen_inner() {
   let suspendedChannel = Services.io.newSuspendableChannelWrapper(innerChannel);
 
   let sandbox = sinon.createSandbox();
-  sandbox.stub(innerChannel, "asyncOpen");
+  sandbox.stub(innerChannel, "asyncOpen153");
 
   suspendedChannel.suspend();
 
   let fakeStreamListener = new FakeStreamListener();
   suspendedChannel.asyncOpen(fakeStreamListener);
-  Assert.ok(innerChannel.asyncOpen.notCalled, "asyncOpen not called on inner");
+  Assert.ok(innerChannel.asyncOpen153.notCalled, "asyncOpen not called on inner");
   Assert.ok(suspendedChannel.isPending(), "suspended channel is pending");
   suspendedChannel.resume();
-  Assert.ok(innerChannel.asyncOpen.calledOnce, "asyncOpen called on inner");
+  Assert.ok(innerChannel.asyncOpen153.calledOnce, "asyncOpen called on inner");
 
   sandbox.restore();
 });
@@ -144,7 +144,7 @@ add_task(async function test_forwarding() {
   let suspendedChannel = Services.io.newSuspendableChannelWrapper(innerChannel);
 
   let sandbox = sinon.createSandbox();
-  sandbox.stub(innerChannel, "asyncOpen");
+  sandbox.stub(innerChannel, "asyncOpen153");
 
   let nameSpy = sandbox.spy(innerChannel, "name", ["get"]);
   suspendedChannel.name;
@@ -181,7 +181,7 @@ add_task(async function test_forwarding() {
   Assert.ok(URISpy.get.calledOnce, "URI was retreived from inner");
 
   Assert.ok(
-    innerChannel.asyncOpen.notCalled,
+    innerChannel.asyncOpen153.notCalled,
     "asyncOpen never called on the inner channel"
   );
 
@@ -210,16 +210,16 @@ add_task(async function test_no_asyncOpen_on_resume() {
   suspendedChannel.suspend();
 
   let sandbox = sinon.createSandbox();
-  sandbox.stub(innerChannel, "asyncOpen");
+  sandbox.stub(innerChannel, "asyncOpen153");
 
-  Assert.ok(innerChannel.asyncOpen.notCalled, "asyncOpen not called on inner");
+  Assert.ok(innerChannel.asyncOpen153.notCalled, "asyncOpen not called on inner");
   Assert.ok(suspendedChannel.isPending(), "suspended channel is pending");
   suspendedChannel.resume();
-  Assert.ok(innerChannel.asyncOpen.notCalled, "asyncOpen not called on inner");
+  Assert.ok(innerChannel.asyncOpen153.notCalled, "asyncOpen not called on inner");
 
   let fakeStreamListener = new FakeStreamListener();
   suspendedChannel.asyncOpen(fakeStreamListener);
-  Assert.ok(innerChannel.asyncOpen.calledOnce, "asyncOpen called on inner");
+  Assert.ok(innerChannel.asyncOpen153.calledOnce, "asyncOpen called on inner");
 
   sandbox.restore();
 });

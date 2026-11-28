@@ -18,7 +18,7 @@ function makeChan(url) {
 
 function channelOpenPromise(chan) {
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (req, buffer) => resolve([req, buffer]),
         null,
@@ -30,7 +30,7 @@ function channelOpenPromise(chan) {
 
 function channelOpenPromiseExpectError(chan) {
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new SimpleChannelListener(
         (req, buffer) => resolve([req, buffer]),
         null,

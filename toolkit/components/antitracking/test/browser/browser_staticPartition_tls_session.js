@@ -41,7 +41,7 @@ async function waitForLoad(url) {
 
       Services.obs.removeObserver(observer, TOPIC);
 
-      resolve(subject.securityInfo.peerId);
+      resolve(subject.QueryInterface(Ci.nsIChannel153).securityInfo153.peerId);
     }
     Services.obs.addObserver(observer, TOPIC);
   });

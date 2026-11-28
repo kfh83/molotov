@@ -36,8 +36,10 @@ MediaDocumentStreamListener::~MediaDocumentStreamListener() {
   }
 }
 
-NS_IMPL_ISUPPORTS(MediaDocumentStreamListener, nsIRequestObserver,
-                  nsIStreamListener, nsIThreadRetargetableStreamListener)
+NS_IMPL_ISUPPORTS(MediaDocumentStreamListener, nsIRequestObserver153,
+                  nsIStreamListener153, nsIThreadRetargetableStreamListener153,
+                  nsIRequestObserver, nsIStreamListener,
+                  nsIThreadRetargetableStreamListener)
 
 NS_IMETHODIMP
 MediaDocumentStreamListener::OnStartRequest(nsIRequest* request) {
@@ -46,7 +48,7 @@ MediaDocumentStreamListener::OnStartRequest(nsIRequest* request) {
 
   document->StartLayout();
 
-  if (nsCOMPtr<nsIStreamListener> nextStream = mNextStream) {
+  if (nsCOMPtr<nsIStreamListener153> nextStream = mNextStream) {
     return nextStream->OnStartRequest(request);
   }
 
@@ -57,7 +59,7 @@ NS_IMETHODIMP
 MediaDocumentStreamListener::OnStopRequest(nsIRequest* request,
                                            nsresult status) {
   nsresult rv = NS_OK;
-  if (nsCOMPtr<nsIStreamListener> nextStream = mNextStream) {
+  if (nsCOMPtr<nsIStreamListener153> nextStream = mNextStream) {
     rv = nextStream->OnStopRequest(request, status);
   }
 
@@ -80,7 +82,7 @@ MediaDocumentStreamListener::OnDataAvailable(nsIRequest* request,
                                              nsIInputStream* inStr,
                                              uint64_t sourceOffset,
                                              uint32_t count) {
-  if (nsCOMPtr<nsIStreamListener> nextStream = mNextStream) {
+  if (nsCOMPtr<nsIStreamListener153> nextStream = mNextStream) {
     return nextStream->OnDataAvailable(request, inStr, sourceOffset, count);
   }
 
@@ -92,7 +94,7 @@ MediaDocumentStreamListener::OnDataFinished(nsresult aStatus) {
   if (!mNextStream) {
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetable =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetable =
       do_QueryInterface(mNextStream);
   if (retargetable) {
     return retargetable->OnDataFinished(aStatus);
@@ -103,7 +105,7 @@ MediaDocumentStreamListener::OnDataFinished(nsresult aStatus) {
 
 NS_IMETHODIMP
 MediaDocumentStreamListener::CheckListenerChain() {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetable =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetable =
       do_QueryInterface(mNextStream);
   if (retargetable) {
     return retargetable->CheckListenerChain();

@@ -43,10 +43,10 @@ add_task(async function test_cancelledInOnStop() {
   );
 
   let loadListener = {
-    onStartRequest: () => {
+    onStartRequest153: () => {
       info("onStartRequest");
     },
-    onStopRequest: (aRequest, aStatusCode) => {
+    onStopRequest153: (aRequest, aStatusCode) => {
       equal(
         aStatusCode,
         Cr.NS_ERROR_ABORT,
@@ -59,11 +59,11 @@ add_task(async function test_cancelledInOnStop() {
       );
     },
     QueryInterface: ChromeUtils.generateQI([
-      "nsIRequestObserver",
+      "nsIRequestObserver153",
       "nsISupportsWeakReference",
     ]),
   };
-  loadGroup.groupObserver = loadListener;
+  loadGroup.QueryInterface(Ci.nsILoadGroup153).groupObserver153 = loadListener;
 
   let chan1 = makeChan(`http://localhost:${port}/test1`);
   chan1.loadGroup = loadGroup;
@@ -76,13 +76,13 @@ add_task(async function test_cancelledInOnStop() {
 
   let promises = [
     new Promise(resolve => {
-      chan1.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+      chan1.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
     }),
     new Promise(resolve => {
-      chan2.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+      chan2.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
     }),
     new Promise(resolve => {
-      chan3.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+      chan3.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
     }),
   ];
 

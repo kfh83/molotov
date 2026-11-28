@@ -38,7 +38,7 @@ function getParameters(bitFlags) {
   };
 
   if (bitFlags & PARAM_TRIGGERING_PRINCIPAL_SYSTEM) {
-    params.loadFlags = Ci.nsIChannel.LOAD_BYPASS_URL_CLASSIFIER;
+    params.loadFlags = Ci.nsIChannel153.LOAD_BYPASS_URL_CLASSIFIER;
   }
 
   if (bitFlags & PARAM_CONTENT_POLICY_TYPE_DOCUMENT) {
@@ -57,7 +57,7 @@ function getParameters(bitFlags) {
 }
 
 function getExpectedResult(params) {
-  if (params.loadFlags & Ci.nsIChannel.LOAD_BYPASS_URL_CLASSIFIER) {
+  if (params.loadFlags & Ci.nsIChannel153.LOAD_BYPASS_URL_CLASSIFIER) {
     return false;
   }
   if (params.beConservative) {
@@ -107,7 +107,7 @@ function setupChannel(params) {
     channel = NetUtil.newChannel({
       uri: trackingOrigin + "/evil.js",
       loadingPrincipal: principal,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       contentPolicyType: params.contentType,
     });
   }
@@ -141,8 +141,8 @@ add_task(async function testShouldClassify() {
     let channel = setupChannel(params);
 
     await new Promise(resolve => {
-      channel.asyncOpen({
-        onStartRequest: request => {
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+        onStartRequest153: request => {
           Assert.equal(
             !!(
               request.QueryInterface(Ci.nsIClassifiedChannel)
@@ -155,8 +155,8 @@ add_task(async function testShouldClassify() {
           resolve();
         },
 
-        onDataAvailable: () => {},
-        onStopRequest: () => {},
+        onDataAvailable153: () => {},
+        onStopRequest153: () => {},
       });
     });
   }

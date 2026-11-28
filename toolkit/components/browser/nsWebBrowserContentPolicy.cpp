@@ -16,8 +16,9 @@ NS_IMPL_ISUPPORTS(nsWebBrowserContentPolicy, nsIContentPolicy)
 
 NS_IMETHODIMP
 nsWebBrowserContentPolicy::ShouldLoad(nsIURI* aContentLocation,
-                                      nsILoadInfo* aLoadInfo,
+                                      nsILoadInfo* aLoadInfo52,
                                       int16_t* aShouldLoad) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   MOZ_ASSERT(aShouldLoad, "Null out param");
 
   ExtContentPolicyType contentType = aLoadInfo->GetExternalContentPolicyType();
@@ -48,7 +49,7 @@ nsWebBrowserContentPolicy::ShouldLoad(nsIURI* aContentLocation,
 
   if (NS_SUCCEEDED(rv) && !allowed) {
     NS_SetRequestBlockingReason(
-        aLoadInfo, nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_WEB_BROWSER);
+        aLoadInfo, nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_WEB_BROWSER);
     *aShouldLoad = nsIContentPolicy::REJECT_TYPE;
   }
   return rv;

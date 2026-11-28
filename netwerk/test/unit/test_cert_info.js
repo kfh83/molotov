@@ -58,7 +58,7 @@ async function test_cert_failure(server_creator, https_proxy) {
   }
   let chan = makeChan(url);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);

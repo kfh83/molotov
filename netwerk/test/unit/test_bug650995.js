@@ -126,7 +126,7 @@ function InitializeCacheDevices(memDevice, diskDevice) {
       }
     }
     var channel = setupChannel("/bug650995", "Initial value");
-    channel.asyncOpen(new ChannelListener(nextTest, null));
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(nextTest, null));
   };
 }
 
@@ -149,13 +149,13 @@ function TestCacheEntrySize(
   this.start = function () {
     setSizeFunc();
     var channel = setupChannel("/bug650995", firstRequest);
-    channel.asyncOpen(new ChannelListener(this.initialLoad, this));
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(this.initialLoad, this));
   };
   this.initialLoad = function (request, data, ctx) {
     Assert.equal(firstRequest, data);
     var channel = setupChannel("/bug650995", secondRequest);
     executeSoon(function () {
-      channel.asyncOpen(new ChannelListener(ctx.testAndTriggerNext, ctx));
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(ctx.testAndTriggerNext, ctx));
     });
   };
   this.testAndTriggerNext = function (request, data) {

@@ -11,7 +11,7 @@ async function testHeader(domain, expectHeader, isHttps) {
       uri: URL,
       loadUsingSystemPrincipal: true,
     });
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         req1 => resolve({ req: req1 }),
         null,

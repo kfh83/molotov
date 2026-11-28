@@ -1170,7 +1170,7 @@ void DocumentObserver::NotifyMatch(MozDocumentMatcher& aMatcher,
 }
 
 void DocumentObserver::NotifyMatch(MozDocumentMatcher& aMatcher,
-                                   nsILoadInfo* aLoadInfo) {
+                                   nsILoadInfo153* aLoadInfo) {
   IgnoredErrorResult rv;
   mCallbacks->OnPreloadDocument(aMatcher, aLoadInfo, rv);
 }
@@ -1195,7 +1195,7 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(DocumentObserver)
  * DocInfo
  *****************************************************************************/
 
-DocInfo::DocInfo(const URLInfo& aURL, nsILoadInfo* aLoadInfo)
+DocInfo::DocInfo(const URLInfo& aURL, nsILoadInfo153* aLoadInfo)
     : mURL(aURL), mObj(AsVariant(aLoadInfo)) {}
 
 DocInfo::DocInfo(nsPIDOMWindowOuter* aWindow)

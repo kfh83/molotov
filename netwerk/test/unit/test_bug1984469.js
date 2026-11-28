@@ -20,7 +20,7 @@ function makeChan(uri, loadingUrl) {
   return NetUtil.newChannel({
     uri,
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
 }
@@ -98,7 +98,7 @@ add_task(async function test_http2_auth_retry_twice() {
   chan.notificationCallbacks = new AuthRequestor(() => new AuthPrompt());
 
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);

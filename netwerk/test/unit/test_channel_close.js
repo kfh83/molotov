@@ -31,10 +31,10 @@ add_task(async function test() {
 
   // Opened channel that has no remaining references on shutdown
   let local_channel = setupChannel(testpath);
-  local_channel.asyncOpen(new SimpleChannelListener());
+  local_channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new SimpleChannelListener());
 
   // Opened channel that has no remaining references after being opened
-  setupChannel(testpath).asyncOpen(new SimpleChannelListener());
+  setupChannel(testpath).QueryInterface(Ci.nsIChannel153).asyncOpen153(new SimpleChannelListener());
 
   // Unopened channel that has remaining references on shutdown
   live_channels.push(setupChannel(testpath));
@@ -42,7 +42,7 @@ add_task(async function test() {
   // Opened channel that has remaining references on shutdown
   live_channels.push(setupChannel(testpath));
   await new Promise(resolve => {
-    live_channels[1].asyncOpen(
+    live_channels[1].QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new SimpleChannelListener((req, data) => {
         Assert.equal(data, httpbody);
         resolve();

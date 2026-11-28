@@ -27,6 +27,7 @@ class WebrtcTCPSocketCallback;
 class WebrtcTCPData;
 
 class WebrtcTCPSocket : public nsIHttpUpgradeListener,
+                        public nsIStreamListener153,
                         public nsIStreamListener,
                         public nsIInputStreamCallback,
                         public nsIOutputStreamCallback,
@@ -38,8 +39,9 @@ class WebrtcTCPSocket : public nsIHttpUpgradeListener,
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIOUTPUTSTREAMCALLBACK
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_FORWARD_SAFE_NSIAUTHPROMPTPROVIDER(mAuthProvider)
   NS_DECL_NSIPROTOCOLPROXYCALLBACK

@@ -7,19 +7,19 @@ function run_test() {
 
   StreamListener.prototype = {
     QueryInterface: ChromeUtils.generateQI([
-      "nsIStreamListener",
-      "nsIRequestObserver",
+      "nsIStreamListener153",
+      "nsIRequestObserver153",
     ]),
 
-    onStartRequest() {},
+    onStartRequest153() {},
 
-    onStopRequest(aRequest, aStatusCode) {
+    onStopRequest153(aRequest, aStatusCode) {
       // Make sure we can catch the error NS_ERROR_FILE_NOT_FOUND here.
       Assert.equal(aStatusCode, Cr.NS_ERROR_FILE_NOT_FOUND);
       do_test_finished();
     },
 
-    onDataAvailable() {
+    onDataAvailable153() {
       do_throw("The channel must not call onDataAvailable().");
     },
   };
@@ -33,5 +33,5 @@ function run_test() {
     uri: Services.io.newFileURI(file),
     loadUsingSystemPrincipal: true,
   });
-  channel.asyncOpen(listener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }

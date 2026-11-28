@@ -84,7 +84,7 @@ function check_response(
 
       // Do the request again and check the server handler is called appropriately
       var chan = make_channel(path);
-      chan.asyncOpen(
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
         new ChannelListener(function (request1, buffer1) {
           Assert.equal(buffer1, responseBody);
 
@@ -107,7 +107,7 @@ function check_response(
 
 function run_test_no_store() {
   var chan = make_channel(randomURI1);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(function (request, buffer) {
       // Cache-control: no-store response should only be found in the memory cache.
       check_response(randomURI1, request, buffer, false, run_test_expires_past);
@@ -117,7 +117,7 @@ function run_test_no_store() {
 
 function run_test_expires_past() {
   var chan = make_channel(randomURI2);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(function (request, buffer) {
       // Expires: -1 response should not be found in any cache.
       check_response(randomURI2, request, buffer, true, finish_test);

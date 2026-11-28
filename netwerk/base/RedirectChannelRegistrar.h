@@ -16,9 +16,11 @@
 namespace mozilla {
 namespace net {
 
-class RedirectChannelRegistrar final : public nsIRedirectChannelRegistrar {
+class RedirectChannelRegistrar final : public nsIRedirectChannelRegistrar,
+                                       public nsIRedirectChannelRegistrar153 {
   NS_DECL_ISUPPORTS
   NS_DECL_NSIREDIRECTCHANNELREGISTRAR
+  NS_DECL_NSIREDIRECTCHANNELREGISTRAR153
 
   RedirectChannelRegistrar();
 
@@ -42,6 +44,14 @@ class RedirectChannelRegistrar final : public nsIRedirectChannelRegistrar {
   // linkChannels refuses to pair a real channel with a parent actor coming
   // from any other process.
   nsTHashMap<nsUint64HashKey, uint64_t> mChannelOwners MOZ_GUARDED_BY(mLock);
+
+  // The 52 registrar allocates its own 32-bit ids; they live in maps of their
+  // own so that they never collide with the 64-bit ids of the 153 callers.
+  nsInterfaceHashtable<nsUint32HashKey, nsIChannel> mRealChannels52
+      MOZ_GUARDED_BY(mLock);
+  nsInterfaceHashtable<nsUint32HashKey, nsIParentChannel> mParentChannels52
+      MOZ_GUARDED_BY(mLock);
+  uint32_t mNextId52 MOZ_GUARDED_BY(mLock) = 1;
 
   Mutex mLock;
 

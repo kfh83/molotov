@@ -48,7 +48,7 @@ bool ShouldCheckRedirectHeuristicETP(nsIChannel* aOldChannel, nsIURI* aOldURI,
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> oldLoadInfo = aOldChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> oldLoadInfo = NS_ChannelLoadInfo(aOldChannel);
   MOZ_ASSERT(oldLoadInfo);
 
   bool allowedByPreviousRedirect =
@@ -114,7 +114,7 @@ bool ShouldRedirectHeuristicApplyETP(nsIChannel* aNewChannel, nsIURI* aNewURI) {
 }
 
 bool ShouldRedirectHeuristicApply(nsIChannel* aNewChannel, nsIURI* aNewURI) {
-  nsCOMPtr<nsILoadInfo> newLoadInfo = aNewChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(aNewChannel);
   MOZ_ASSERT(newLoadInfo);
 
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
@@ -139,7 +139,7 @@ bool ShouldRedirectHeuristicApply(nsIChannel* aNewChannel, nsIURI* aNewURI) {
 
 bool ShouldCheckRedirectHeuristic(nsIChannel* aOldChannel, nsIURI* aOldURI,
                                   nsIPrincipal* aOldPrincipal) {
-  nsCOMPtr<nsILoadInfo> oldLoadInfo = aOldChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> oldLoadInfo = NS_ChannelLoadInfo(aOldChannel);
   MOZ_ASSERT(oldLoadInfo);
 
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
@@ -198,10 +198,10 @@ void PrepareForAntiTrackingRedirectHeuristic(nsIChannel* aOldChannel,
              _spec2),
             aOldURI, aNewURI);
 
-  nsCOMPtr<nsILoadInfo> oldLoadInfo = aOldChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> oldLoadInfo = NS_ChannelLoadInfo(aOldChannel);
   MOZ_ASSERT(oldLoadInfo);
 
-  nsCOMPtr<nsILoadInfo> newLoadInfo = aNewChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(aNewChannel);
   MOZ_ASSERT(newLoadInfo);
 
   // We need to clear the flag first because the new loadInfo was cloned from
@@ -229,10 +229,12 @@ void PrepareForAntiTrackingRedirectHeuristic(nsIChannel* aOldChannel,
   MOZ_ASSERT(behavior == nsICookieService::BEHAVIOR_REJECT_TRACKER ||
              behavior == nsICookieService::BEHAVIOR_PARTITION_FOREIGN);
 
+  bool oldIsDocument = false;
+  NS_GetIsDocumentChannel(aOldChannel, &oldIsDocument);
   ExtContentPolicyType contentType =
       oldLoadInfo->GetExternalContentPolicyType();
   if (contentType != ExtContentPolicy::TYPE_DOCUMENT ||
-      !aOldChannel->IsDocument()) {
+      !oldIsDocument) {
     LOG_SPEC(("Ignoring redirect for %s because it's not a document", _spec),
              aOldURI);
     // We care about document redirects only.
@@ -250,7 +252,7 @@ void PrepareForAntiTrackingRedirectHeuristic(nsIChannel* aOldChannel,
   nsCOMPtr<nsIPrincipal> oldPrincipal;
 
   const nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>& chain =
-      oldLoadInfo->RedirectChain();
+      oldLoadInfo->RedirectChain153();
 
   if (oldLoadInfo->GetAllowListFutureDocumentsCreatedFromThisRedirectChain() &&
       !chain.IsEmpty()) {
@@ -312,7 +314,7 @@ void FinishAntiTrackingRedirectHeuristic(nsIChannel* aNewChannel,
   MOZ_ASSERT(ssm);
 
   const nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>& chain =
-      newLoadInfo->RedirectChain();
+      newLoadInfo->RedirectChain153();
 
   if (chain.IsEmpty()) {
     LOG(("Can't obtain the redirect chain"));

@@ -11,11 +11,14 @@ interface nsIRemoteTab;
 namespace mozilla {
 namespace net {
 class ParentChannelListener;
+// 52's name for ParentChannelListener.
+using HttpChannelParentListener = ParentChannelListener;
 }
 }
 %}
 
 [ptr] native ParentChannelListener(mozilla::net::ParentChannelListener);
+[ptr] native HttpChannelParentListener(mozilla::net::HttpChannelParentListener);
 
 /**
  * Implemented by chrome side of IPC protocols.
@@ -23,6 +26,30 @@ class ParentChannelListener;
 
 [scriptable, uuid(e0fc4801-6030-4653-a59f-1fb282bd1a04)]
 interface nsIParentChannel : nsIStreamListener
+{
+  /**
+   * Called to set the HttpChannelParentListener object (optional).
+   */
+  [noscript] void setParentListener(in HttpChannelParentListener listener);
+
+  /**
+   * Called to notify the HttpChannelChild that tracking protection was
+   * disabled for this load.
+   */
+  [noscript] void notifyTrackingProtectionDisabled();
+
+  /**
+   * Called to invoke deletion of the IPC protocol.
+   */
+  void delete();
+};
+
+/**
+ * nsIParentChannel as later versions declare it, with the classifier
+ * notifications and the remote type.
+ */
+[scriptable, uuid(e00ea5a0-64d1-414b-9282-d148655f3783)]
+interface nsIParentChannel153 : nsIStreamListener153
 {
   /**
    * Called to set the ParentChannelListener object (optional).
@@ -74,3 +101,11 @@ interface nsIParentChannel : nsIStreamListener
    */
   readonly attribute AUTF8String remoteType;
 };
+
+%{C++
+// The 52-only nsIParentChannel member of a class that implements
+// nsIParentChannel153; tracking protection state reaches the child through
+// the classification flags instead.
+#define NS_DECL_NSIPARENTCHANNEL_52_ADAPTER                                \
+  NS_IMETHOD NotifyTrackingProtectionDisabled() override { return NS_OK; }
+%}

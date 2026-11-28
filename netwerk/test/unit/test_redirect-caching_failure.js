@@ -48,7 +48,7 @@ function firstTimeThrough(request) {
   const nextHop = () => {
     var chan = make_channel(randomURI);
     chan.loadFlags |= Ci.nsIRequest.LOAD_FROM_CACHE;
-    chan.asyncOpen(new ChannelListener(finish_test, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null, CL_EXPECT_FAILURE));
   };
 
   if (inChildProcess()) {
@@ -74,7 +74,7 @@ function run_test() {
   httpServer.start(-1);
 
   var chan = make_channel(randomURI);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(firstTimeThrough, null, CL_EXPECT_FAILURE)
   );
   do_test_pending();

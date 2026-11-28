@@ -39,7 +39,7 @@ function test_first_response() {
     uri: uri + "/test",
     loadUsingSystemPrincipal: true,
   });
-  chan.asyncOpen(new ChannelListener(check_first_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(check_first_response, null));
 }
 
 // Checks that we got the appropriate response
@@ -75,7 +75,7 @@ function test_inhibit_caching() {
     loadUsingSystemPrincipal: true,
   });
   chan.QueryInterface(Ci.nsIRequest).loadFlags |= Ci.nsIRequest.INHIBIT_CACHING;
-  chan.asyncOpen(new ChannelListener(check_second_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(check_second_response, null));
 }
 
 // Checks that we got a different response from the first request

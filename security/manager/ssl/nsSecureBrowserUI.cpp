@@ -91,11 +91,11 @@ void nsSecureBrowserUI::RecomputeSecurityFlags() {
   if (win) {
     // Check if top-level load has been upgraded
     uint32_t httpsOnlyStatus = win->HttpsOnlyStatus();
-    if (!(httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UNINITIALIZED) &&
-        !(httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT)) {
+    if (!(httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED) &&
+        !(httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT)) {
       mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED;
     }
-    if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
+    if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
       if (win->GetDocumentURI()->SchemeIs("https")) {
         mState |= nsIWebProgressListener::STATE_HTTPS_ONLY_MODE_UPGRADED_FIRST;
       } else {

@@ -20,8 +20,9 @@ NS_IMPL_ISUPPORTS(nsNoDataProtocolContentPolicy, nsIContentPolicy)
 
 NS_IMETHODIMP
 nsNoDataProtocolContentPolicy::ShouldLoad(nsIURI* aContentLocation,
-                                          nsILoadInfo* aLoadInfo,
+                                          nsILoadInfo* aLoadInfo52,
                                           int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   ExtContentPolicyType contentType = aLoadInfo->GetExternalContentPolicyType();
 
   *aDecision = nsIContentPolicy::ACCEPT;
@@ -46,7 +47,7 @@ nsNoDataProtocolContentPolicy::ShouldLoad(nsIURI* aContentLocation,
     if (nsContentUtils::IsExternalProtocol(aContentLocation)) {
       NS_SetRequestBlockingReason(
           aLoadInfo,
-          nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_NO_DATA_PROTOCOL);
+          nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_NO_DATA_PROTOCOL);
       *aDecision = nsIContentPolicy::REJECT_REQUEST;
     }
   }
@@ -56,7 +57,8 @@ nsNoDataProtocolContentPolicy::ShouldLoad(nsIURI* aContentLocation,
 
 NS_IMETHODIMP
 nsNoDataProtocolContentPolicy::ShouldProcess(nsIURI* aContentLocation,
-                                             nsILoadInfo* aLoadInfo,
+                                             nsILoadInfo* aLoadInfo52,
                                              int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   return ShouldLoad(aContentLocation, aLoadInfo, aDecision);
 }

@@ -31,7 +31,7 @@ using FetchDecodedImagePromise =
 RefPtr<FetchDecodedImagePromise> FetchDecodedImage(
     nsIURI* aURI, gfx::IntSize aSize, nsIPrincipal* aLoadingPrincipal,
     nsSecurityFlags aSecurityFlags =
-        nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     nsContentPolicyType aContentPolicyType =
         nsIContentPolicy::TYPE_INTERNAL_IMAGE);
 

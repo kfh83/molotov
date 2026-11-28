@@ -38,26 +38,26 @@ function make_channel(url, body, cb) {
   chan.notificationCallbacks = {
     numChecks: 0,
     QueryInterface: ChromeUtils.generateQI([
-      "nsINetworkInterceptController",
+      "nsINetworkInterceptController153",
       "nsIInterfaceRequestor",
-      "nsIProgressEventSink",
+      "nsIProgressEventSink153",
     ]),
     getInterface(iid) {
       return this.QueryInterface(iid);
     },
-    onProgress() {
+    onProgress153() {
       gotOnProgress = true;
     },
-    onStatus() {
+    onStatus153() {
       gotOnStatus = true;
     },
-    shouldPrepareForIntercept() {
+    shouldPrepareForIntercept153() {
       Assert.equal(this.numChecks, 0);
       this.numChecks++;
       return true;
     },
-    channelIntercepted(channel) {
-      channel.QueryInterface(Ci.nsIInterceptedChannel);
+    channelIntercepted153(channel) {
+      channel.QueryInterface(Ci.nsIInterceptedChannel153);
       if (body) {
         var synthesized = Cc[
           "@mozilla.org/io/string-input-stream;1"
@@ -65,7 +65,7 @@ function make_channel(url, body, cb) {
         synthesized.setByteStringData(body);
 
         channel.startSynthesizedResponse(synthesized, null, null, "", false);
-        channel.finishSynthesizedResponse();
+        channel.finishSynthesizedResponse153();
       }
       if (cb) {
         cb(channel);
@@ -119,15 +119,15 @@ function handle_remote_response(request, buffer) {
 // hit the network instead of synthesizing
 add_test(function () {
   var chan = make_channel(URL + "/body", null, function (channel) {
-    channel.resetInterception(false);
+    channel.resetInterception153(false);
   });
-  chan.asyncOpen(new ChannelListener(handle_remote_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(handle_remote_response, null));
 });
 
 // synthesize a response
 add_test(function () {
   var chan = make_channel(URL + "/body", NON_REMOTE_BODY);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(handle_synthesized_response, null, CL_ALLOW_UNKNOWN_CL)
   );
 });
@@ -136,15 +136,15 @@ add_test(function () {
 // cache entry is used.
 add_test(function () {
   var chan = make_channel(URL + "/body", null, function (channel) {
-    channel.resetInterception(false);
+    channel.resetInterception153(false);
   });
-  chan.asyncOpen(new ChannelListener(handle_remote_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(handle_remote_response, null));
 });
 
 // synthesize a different response to ensure no previous response is cached
 add_test(function () {
   var chan = make_channel(URL + "/body", NON_REMOTE_BODY_2);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(
       handle_synthesized_response_2,
       null,
@@ -163,20 +163,20 @@ add_test(function () {
       synthesized.setByteStringData(NON_REMOTE_BODY);
       channel.synthesizeHeader("Content-Length", NON_REMOTE_BODY.length);
       channel.startSynthesizedResponse(synthesized, null, null, "", false);
-      channel.finishSynthesizedResponse();
+      channel.finishSynthesizedResponse153();
     });
   });
-  chan.asyncOpen(new ChannelListener(handle_synthesized_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(handle_synthesized_response, null));
 });
 
 // ensure that the channel waits for a decision
 add_test(function () {
   var chan = make_channel(URL + "/body", null, function (channel) {
     do_timeout(100, function () {
-      channel.resetInterception(false);
+      channel.resetInterception153(false);
     });
   });
-  chan.asyncOpen(new ChannelListener(handle_remote_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(handle_remote_response, null));
 });
 
 // ensure that the intercepted channel supports suspend/resume
@@ -191,9 +191,9 @@ add_test(function () {
     // and cause the test to fail
     intercepted.synthesizeHeader("Content-Type", "text/plain");
     intercepted.startSynthesizedResponse(synthesized, null, null, "", false);
-    intercepted.finishSynthesizedResponse();
+    intercepted.finishSynthesizedResponse153();
   });
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(
       handle_synthesized_response,
       null,
@@ -207,13 +207,13 @@ add_test(function () {
   var chan = make_channel(URL + "/body", null, function (intercepted) {
     intercepted.cancelInterception(Cr.NS_BINDING_ABORTED);
   });
-  chan.asyncOpen(new ChannelListener(run_next_test, null, CL_EXPECT_FAILURE));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(run_next_test, null, CL_EXPECT_FAILURE));
 });
 
 // ensure that the channel can't be cancelled via nsIInterceptedChannel after making a decision
 add_test(function () {
   var chan = make_channel(URL + "/body", null, function (channel) {
-    channel.resetInterception(false);
+    channel.resetInterception153(false);
     do_timeout(0, function () {
       var gotexception = false;
       try {
@@ -224,7 +224,7 @@ add_test(function () {
       Assert.ok(gotexception);
     });
   });
-  chan.asyncOpen(new ChannelListener(handle_remote_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(handle_remote_response, null));
 });
 
 // ensure that the intercepted channel can be canceled during the response
@@ -237,10 +237,10 @@ add_test(function () {
 
     let channel = intercepted.channel;
     intercepted.startSynthesizedResponse(synthesized, null, null, "", false);
-    intercepted.finishSynthesizedResponse();
+    intercepted.finishSynthesizedResponse153();
     channel.cancel(Cr.NS_BINDING_ABORTED);
   });
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(
       run_next_test,
       null,
@@ -262,9 +262,9 @@ add_test(function () {
     // This should not throw, but result in the channel firing callbacks
     // with an error status.
     intercepted.startSynthesizedResponse(synthesized, null, null, "", false);
-    intercepted.finishSynthesizedResponse();
+    intercepted.finishSynthesizedResponse153();
   });
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(
       run_next_test,
       null,
@@ -280,7 +280,7 @@ add_test(function () {
   var chan = make_channel(URL + "/body", null, function () {
     throw new Error("boom");
   });
-  chan.asyncOpen(new ChannelListener(handle_remote_response, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(handle_remote_response, null));
 });
 
 add_test(function () {

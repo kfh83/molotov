@@ -14,11 +14,12 @@
  * It asks Android for an icon, and creates a new channel for
  * that file to which all calls will be proxied.
  */
-class nsIconChannel final : public nsIChannel {
+class nsIconChannel final : public nsIChannel, public nsIChannel153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_FORWARD_NSIREQUEST(mRealChannel->)
-  NS_FORWARD_NSICHANNEL(mRealChannel->)
+  NS_FORWARD_NSIREQUEST153(mRealChannel153->)
+  NS_FORWARD_NSICHANNEL153(mRealChannel153->)
+  NS_DECL_NSICHANNEL_52_ADAPTER
 
   nsIconChannel() {}
 
@@ -37,6 +38,7 @@ class nsIconChannel final : public nsIChannel {
    * Will always be non-null after a successful Init.
    */
   nsCOMPtr<nsIChannel> mRealChannel;
+  nsCOMPtr<nsIChannel153> mRealChannel153;
 };
 
 #endif  // mozilla_image_decoders_icon_android_nsIconChannel_h

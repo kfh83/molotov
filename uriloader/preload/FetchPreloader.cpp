@@ -11,6 +11,7 @@
 #include "mozilla/dom/Document.h"
 #include "mozilla/LoadInfo.h"
 #include "mozilla/ScopeExit.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/ReferrerInfo.h"
 #include "nsContentPolicyUtils.h"
 #include "nsContentSecurityManager.h"
@@ -28,7 +29,8 @@
 
 namespace mozilla {
 
-NS_IMPL_ISUPPORTS(FetchPreloader, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(FetchPreloader, nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver)
 
 FetchPreloader::FetchPreloader()
     : FetchPreloader(nsIContentPolicy::TYPE_INTERNAL_FETCH_PRELOAD) {}
@@ -91,7 +93,7 @@ nsresult FetchPreloader::OpenChannel(const PreloadHashKey& aKey, nsIURI* aURI,
     rv = channelInternal->SetEarlyHintPreloaderId(aEarlyHintPreloaderId);
     NS_ENSURE_SUCCESS(rv, rv);
   }
-  return mAsyncConsumeResult = rv = channel->AsyncOpen(this);
+  return mAsyncConsumeResult = rv = NS_AsyncOpen153(channel, this);
 }
 
 nsresult FetchPreloader::CreateChannel(
@@ -151,9 +153,9 @@ nsresult FetchPreloader::CheckContentPolicy(nsIURI* aURI,
     return NS_OK;
   }
 
-  nsCOMPtr<nsILoadInfo> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
+  nsCOMPtr<nsILoadInfo153> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
       aDocument->NodePrincipal(), aDocument->NodePrincipal(), aDocument,
-      nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, mContentPolicyType));
+      nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, mContentPolicyType));
 
   int16_t shouldLoad = nsIContentPolicy::ACCEPT;
   nsresult rv = NS_CheckContentLoadPolicy(aURI, secCheckLoadInfo, &shouldLoad,
@@ -167,7 +169,7 @@ nsresult FetchPreloader::CheckContentPolicy(nsIURI* aURI,
 
 // PreloaderBase
 
-nsresult FetchPreloader::AsyncConsume(nsIStreamListener* aListener) {
+nsresult FetchPreloader::AsyncConsume(nsIStreamListener153* aListener) {
   if (NS_FAILED(mAsyncConsumeResult)) {
     // Already being consumed or failed to open.
     return mAsyncConsumeResult;
@@ -206,20 +208,20 @@ NS_IMETHODIMP FetchPreloader::OnStartRequest(nsIRequest* request) {
     mConsumeListener = new Cache();
   }
 
-  nsCOMPtr<nsIStreamListener> consumeListener = mConsumeListener;
+  nsCOMPtr<nsIStreamListener153> consumeListener = mConsumeListener;
   return consumeListener->OnStartRequest(request);
 }
 
 NS_IMETHODIMP FetchPreloader::OnDataAvailable(nsIRequest* request,
                                               nsIInputStream* input,
                                               uint64_t offset, uint32_t count) {
-  nsCOMPtr<nsIStreamListener> consumeListener = mConsumeListener;
+  nsCOMPtr<nsIStreamListener153> consumeListener = mConsumeListener;
   return consumeListener->OnDataAvailable(request, input, offset, count);
 }
 
 NS_IMETHODIMP FetchPreloader::OnStopRequest(nsIRequest* request,
                                             nsresult status) {
-  nsCOMPtr<nsIStreamListener> consumeListener = mConsumeListener;
+  nsCOMPtr<nsIStreamListener153> consumeListener = mConsumeListener;
   consumeListener->OnStopRequest(request, status);
 
   // We want 404 or other types of server responses to be treated as 'error'.
@@ -241,12 +243,13 @@ NS_IMETHODIMP FetchPreloader::OnStopRequest(nsIRequest* request,
 
 // FetchPreloader::Cache
 
-NS_IMPL_ISUPPORTS(FetchPreloader::Cache, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(FetchPreloader::Cache, nsIStreamListener153,
+                  nsIStreamListener, nsIRequestObserver153, nsIRequestObserver)
 
 NS_IMETHODIMP FetchPreloader::Cache::OnStartRequest(nsIRequest* request) {
   mRequest = request;
 
-  if (nsCOMPtr<nsIStreamListener> finalListener = mFinalListener) {
+  if (nsCOMPtr<nsIStreamListener153> finalListener = mFinalListener) {
     return finalListener->OnStartRequest(mRequest);
   }
 
@@ -258,7 +261,7 @@ NS_IMETHODIMP FetchPreloader::Cache::OnDataAvailable(nsIRequest* request,
                                                      nsIInputStream* input,
                                                      uint64_t offset,
                                                      uint32_t count) {
-  if (nsCOMPtr<nsIStreamListener> finalListener = mFinalListener) {
+  if (nsCOMPtr<nsIStreamListener153> finalListener = mFinalListener) {
     return finalListener->OnDataAvailable(mRequest, input, offset, count);
   }
 
@@ -279,7 +282,7 @@ NS_IMETHODIMP FetchPreloader::Cache::OnDataAvailable(nsIRequest* request,
 
 NS_IMETHODIMP FetchPreloader::Cache::OnStopRequest(nsIRequest* request,
                                                    nsresult status) {
-  if (nsCOMPtr<nsIStreamListener> finalListener = mFinalListener) {
+  if (nsCOMPtr<nsIStreamListener153> finalListener = mFinalListener) {
     return finalListener->OnStopRequest(mRequest, status);
   }
 
@@ -287,7 +290,7 @@ NS_IMETHODIMP FetchPreloader::Cache::OnStopRequest(nsIRequest* request,
   return NS_OK;
 }
 
-void FetchPreloader::Cache::AsyncConsume(nsIStreamListener* aListener) {
+void FetchPreloader::Cache::AsyncConsume(nsIStreamListener153* aListener) {
   // Must dispatch for two reasons:
   // 1. This is called directly from FetchLoader::AsyncConsume, which must
   // behave the same way as nsIChannel::AsyncOpen.
@@ -297,26 +300,26 @@ void FetchPreloader::Cache::AsyncConsume(nsIStreamListener* aListener) {
   // * The `Cache` object is fully main thread only for now, doesn't support
   // retargeting, but it can be improved to allow it.
 
-  nsCOMPtr<nsIStreamListener> listener(aListener);
-  NS_DispatchToMainThread(NewRunnableMethod<nsCOMPtr<nsIStreamListener>>(
+  nsCOMPtr<nsIStreamListener153> listener(aListener);
+  NS_DispatchToMainThread(NewRunnableMethod<nsCOMPtr<nsIStreamListener153>>(
       "FetchPreloader::Cache::Consume", this, &FetchPreloader::Cache::Consume,
       listener));
 }
 
-void FetchPreloader::Cache::Consume(nsCOMPtr<nsIStreamListener> aListener) {
+void FetchPreloader::Cache::Consume(nsCOMPtr<nsIStreamListener153> aListener) {
   MOZ_ASSERT(!mFinalListener, "Duplicate call");
 
   mFinalListener = std::move(aListener);
 
   // Status of the channel read after each call.
   nsresult status = NS_OK;
-  nsCOMPtr<nsIChannel> channel(do_QueryInterface(mRequest));
+  nsCOMPtr<nsIChannel153> channel(do_QueryInterface(mRequest));
 
   RefPtr<Cache> self(this);
   for (auto& call : mCalls) {
     nsresult rv = call.match(
         [&](const StartRequest& startRequest) mutable {
-          nsCOMPtr<nsIStreamListener> finalListener = self->mFinalListener;
+          nsCOMPtr<nsIStreamListener153> finalListener = self->mFinalListener;
           return finalListener->OnStartRequest(self->mRequest);
         },
         [&](const DataAvailable& dataAvailable) mutable {
@@ -332,7 +335,7 @@ void FetchPreloader::Cache::Consume(nsCOMPtr<nsIStreamListener> aListener) {
             return rv;
           }
 
-          nsCOMPtr<nsIStreamListener> finalListener = self->mFinalListener;
+          nsCOMPtr<nsIStreamListener153> finalListener = self->mFinalListener;
           return finalListener->OnDataAvailable(self->mRequest, input, 0,
                                                 dataAvailable.mData.Length());
         },
@@ -340,7 +343,7 @@ void FetchPreloader::Cache::Consume(nsCOMPtr<nsIStreamListener> aListener) {
           // First cancellation overrides mStatus in nsHttpChannel.
           nsresult stopStatus =
               NS_FAILED(status) ? status : stopRequest.mStatus;
-          nsCOMPtr<nsIStreamListener> finalListener = self->mFinalListener;
+          nsCOMPtr<nsIStreamListener153> finalListener = self->mFinalListener;
           finalListener->OnStopRequest(self->mRequest, stopStatus);
           self->mFinalListener = nullptr;
           self->mRequest = nullptr;
@@ -353,7 +356,7 @@ void FetchPreloader::Cache::Consume(nsCOMPtr<nsIStreamListener> aListener) {
     }
 
     bool isCancelled = false;
-    (void)channel->GetCanceled(&isCancelled);
+    (void)(channel && NS_SUCCEEDED(channel->GetCanceled(&isCancelled)));
     if (isCancelled) {
       mRequest->GetStatus(&status);
     } else if (NS_FAILED(rv)) {

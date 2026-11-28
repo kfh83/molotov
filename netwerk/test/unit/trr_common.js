@@ -263,10 +263,10 @@ async function test_trr_retry() {
 
   let chan = makeChan(
     `https://foo.example.com:${h2Port}/reset-doh-request-count`,
-    Ci.nsIRequest.TRR_DISABLED_MODE
+    Ci.nsIRequest153.TRR_DISABLED_MODE
   );
   await new Promise(resolve =>
-    chan.asyncOpen(new ChannelListener(resolve, null))
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null))
   );
 
   setModeAndURI(2, "doh?responseIP=2.2.2.2&retryOnDecodeFailure=true");
@@ -1045,24 +1045,24 @@ async function test_no_retry_without_doh() {
 
     // Requests to 0.0.0.0 are usually directed to localhost, so let's use a port
     // we know isn't being used - 666 (Doom)
-    let chan = makeChan(url, Ci.nsIRequest.TRR_DEFAULT_MODE);
+    let chan = makeChan(url, Ci.nsIRequest153.TRR_DEFAULT_MODE);
     let statusCounter = {
       statusCount: {},
       QueryInterface: ChromeUtils.generateQI([
         "nsIInterfaceRequestor",
-        "nsIProgressEventSink",
+        "nsIProgressEventSink153",
       ]),
       getInterface(iid) {
         return this.QueryInterface(iid);
       },
-      onProgress() {},
-      onStatus(request, status) {
+      onProgress153() {},
+      onStatus153(request, status) {
         this.statusCount[status] = 1 + (this.statusCount[status] || 0);
       },
     };
     chan.notificationCallbacks = statusCounter;
     await new Promise(resolve =>
-      chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE))
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE))
     );
     equal(
       statusCounter.statusCount[0x4b000b],

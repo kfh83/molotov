@@ -17,11 +17,11 @@ for (let i = 0; i < 10000; i++) {
 }
 
 var listener = {
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable() {},
+  onDataAvailable153() {},
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, Cr.NS_OK);
     server.stop(do_test_finished);
   },
@@ -39,6 +39,6 @@ function run_test() {
     uri: baseURL,
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }

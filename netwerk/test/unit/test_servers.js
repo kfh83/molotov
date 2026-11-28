@@ -42,7 +42,7 @@ function channelOpenPromise(chan, flags) {
     function finish(req, buffer) {
       resolve([req, buffer]);
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -108,14 +108,14 @@ add_task(async function test_http() {
   });
   let chan = makeChan(`http://localhost:${server.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 404);
   await registerSimplePathHandler(server, "/test");
   chan = makeChan(`http://localhost:${server.port()}/test`);
   req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
@@ -133,14 +133,14 @@ add_task(async function test_https() {
   });
   let chan = makeChan(`https://localhost:${server.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 404);
   await registerSimplePathHandler(server, "/test");
   chan = makeChan(`https://localhost:${server.port()}/test`);
   req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
@@ -159,14 +159,14 @@ add_task(async function test_http2() {
   });
   let chan = makeChan(`https://localhost:${server.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 404);
   await registerSimplePathHandler(server, "/test");
   chan = makeChan(`https://localhost:${server.port()}/test`);
   req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
@@ -203,7 +203,7 @@ add_task(async function test_http2_custom_domain() {
   await registerSimplePathHandler(server, "/test");
   let chan = makeChan(`${server.origin()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
@@ -221,7 +221,7 @@ add_task(async function test_http1_proxy() {
 
   let chan = makeChan(`http://localhost:${proxy.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 405);
@@ -261,7 +261,7 @@ add_task(async function test_https_proxy() {
 
   let chan = makeChan(`https://localhost:${proxy.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 405);
@@ -296,7 +296,7 @@ add_task(async function test_http2_proxy() {
 
   let chan = makeChan(`https://localhost:${proxy.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 405);
@@ -357,7 +357,7 @@ add_task(async function test_proxy_with_redirects() {
         equal(req.status, Cr.NS_OK);
         equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
         equal(buff, server.constructor.name);
-        req.QueryInterface(Ci.nsIProxiedChannel);
+        req.QueryInterface(Ci.nsIProxiedChannel153);
         ok(!!req.proxyInfo);
         notEqual(req.proxyInfo.type, "direct");
       }

@@ -177,7 +177,7 @@ class PerformanceResourceTiming : public PerformanceEntry {
   void GetContentType(nsAString& aContentType,
                       nsIPrincipal& aSubjectPrincipal) const {
     if (BodyInfoAccessAllowedForCaller(aSubjectPrincipal) ==
-        nsITimedChannel::BodyInfoAccess::ALLOW_ALL) {
+        nsITimedChannel153::BodyInfoAccess::ALLOW_ALL) {
       aContentType = mTimingData->ContentType();
     }
   }
@@ -195,7 +195,7 @@ class PerformanceResourceTiming : public PerformanceEntry {
       mozilla::MallocSizeOf aMallocSizeOf) const override;
 
   // Check if caller has access to the bodyInfo of the request, per Fetch spec.
-  nsITimedChannel::BodyInfoAccess BodyInfoAccessAllowedForCaller(
+  nsITimedChannel153::BodyInfoAccess BodyInfoAccessAllowedForCaller(
       nsIPrincipal& aCaller) const;
 
   // Check if caller has access to cross-origin timings, either by the rules

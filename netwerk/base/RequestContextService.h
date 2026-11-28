@@ -14,13 +14,15 @@ namespace mozilla {
 namespace net {
 
 class RequestContextService final : public nsIRequestContextService,
+                                    public nsIRequestContextService153,
                                     public nsIObserver {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIREQUESTCONTEXTSERVICE
+  NS_DECL_NSIREQUESTCONTEXTSERVICE153
   NS_DECL_NSIOBSERVER
 
-  static already_AddRefed<nsIRequestContextService> GetOrCreate();
+  static already_AddRefed<nsIRequestContextService153> GetOrCreate();
 
  private:
   RequestContextService();
@@ -31,7 +33,7 @@ class RequestContextService final : public nsIRequestContextService,
 
   static RequestContextService* sSelf;
 
-  nsInterfaceHashtable<nsUint64HashKey, nsIRequestContext> mTable;
+  nsInterfaceHashtable<nsUint64HashKey, nsIRequestContext153> mTable;
   uint32_t mRCIDNamespace{0};
   uint32_t mNextRCID{1};
 };

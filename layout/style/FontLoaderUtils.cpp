@@ -42,7 +42,7 @@ namespace mozilla {
   // contentaccessible)
   aSecurityFlags = nsContentSecurityManager::ComputeSecurityFlags(
                        CORSMode::CORS_NONE, aCorsMapping) |
-                   nsILoadInfo::SEC_ALLOW_CHROME;
+                   nsILoadInfo153::SEC_ALLOW_CHROME;
 
   aContentPolicyType = aIsPreload ? nsIContentPolicy::TYPE_INTERNAL_FONT_PRELOAD
                                   : nsIContentPolicy::TYPE_FONT;
@@ -86,7 +86,7 @@ namespace mozilla {
   }
   nsCOMPtr<nsIClassOfService> cos(do_QueryInterface(aChannel));
   if (cos) {
-    cos->AddClassFlags(nsIClassOfService::TailForbidden);
+    cos->AddClassFlags(nsIClassOfService153::TailForbidden);
   }
 
   return NS_OK;

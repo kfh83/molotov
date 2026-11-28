@@ -42,7 +42,7 @@ async function load_get_principal(url, oa) {
   let chan = makeHTTPChannel(url);
   chan.loadInfo.originAttributes = oa;
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   return chan.loadInfo.loadingPrincipal;
 }

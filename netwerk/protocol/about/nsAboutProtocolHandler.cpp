@@ -175,7 +175,7 @@ nsAboutProtocolHandler::NewChannel(nsIURI* uri, nsILoadInfo* aLoadInfo,
   // set the LoadInfo on the newly created channel yet, as
   // an interim solution we set the LoadInfo here if not
   // available on the channel. Bug 1087720
-  nsCOMPtr<nsILoadInfo> loadInfo = (*result)->LoadInfo();
+  nsCOMPtr<nsILoadInfo> loadInfo = NS_ChannelLoadInfo(*result);
   if (aLoadInfo != loadInfo) {
     NS_ASSERTION(false,
                  "nsIAboutModule->newChannel(aURI, aLoadInfo) needs to "

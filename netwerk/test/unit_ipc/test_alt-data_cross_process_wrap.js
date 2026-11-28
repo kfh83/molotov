@@ -36,9 +36,9 @@ function load_channel(channelUrl) {
   ok(channelUrl);
   url = channelUrl; // save this to open the alt data channel later
   var chan = make_channel(channelUrl);
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType("text/binary", "", Ci.nsICacheInfoChannel.ASYNC);
-  chan.asyncOpen(new ChannelListener(readTextData, null));
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153("text/binary", "", Ci.nsICacheInfoChannel153.ASYNC);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(readTextData, null));
 }
 
 function make_channel(channelUrl) {
@@ -49,7 +49,7 @@ function make_channel(channelUrl) {
 }
 
 function readTextData(request, buffer) {
-  var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
   // Since we are in a different process from what that generated the alt-data,
   // we should receive the original data, not processed content.
   Assert.equal(cc.alternativeDataType, "");
@@ -58,7 +58,7 @@ function readTextData(request, buffer) {
   // Now let's generate some alt-data in the parent, and make sure we can get it
   var altContent = "altContentParentGenerated";
   executeSoon(() => {
-    var os = cc.openAlternativeOutputStream(
+    var os = cc.openAlternativeOutputStream153(
       "text/parent-binary",
       altContent.length
     );
@@ -75,17 +75,17 @@ function readTextData(request, buffer) {
 
 function openAltChannel() {
   var chan = make_channel(url);
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType(
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153(
     "text/parent-binary",
     "",
-    Ci.nsICacheInfoChannel.ASYNC
+    Ci.nsICacheInfoChannel153.ASYNC
   );
-  chan.asyncOpen(new ChannelListener(readAltData, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(readAltData, null));
 }
 
 function readAltData(request, buffer) {
-  var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   // This was generated in the parent, so it's OK to get it.
   Assert.equal(buffer, "altContentParentGenerated");

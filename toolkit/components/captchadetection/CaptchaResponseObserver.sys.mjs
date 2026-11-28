@@ -59,21 +59,21 @@ export class CaptchaResponseObserver {
     pipe.init(false, false, 0, 0xffffffff, null);
 
     const tee = Cc["@mozilla.org/network/stream-listener-tee;1"].createInstance(
-      Ci.nsIStreamListenerTee
+      Ci.nsIStreamListenerTee153
     );
-    const originalListener = channel.setNewListener(tee);
-    tee.init(originalListener, pipe.outputStream, this);
+    const originalListener = channel.QueryInterface(Ci.nsITraceableChannel153).setNewListener153(tee);
+    tee.init153(originalListener, pipe.outputStream, this);
 
     this.requestToTeePipe.set(channel, pipe);
   }
 
-  onStartRequest() {}
+  onStartRequest153() {}
 
   /**
    * @param {nsIHttpChannel} channel - The channel.
    * @param {nsIXPCComponents_Values} statusCode - The status code, not to be confused with the HTTP status code.
    */
-  async onStopRequest(channel, statusCode) {
+  async onStopRequest153(channel, statusCode) {
     const pipe = this.requestToTeePipe.get(channel);
 
     pipe.outputStream.close();
@@ -119,7 +119,7 @@ export class CaptchaResponseObserver {
 
   QueryInterface = ChromeUtils.generateQI([
     Ci.nsIObserver,
-    Ci.nsIRequestObserver,
+    Ci.nsIRequestObserver153,
   ]);
 }
 

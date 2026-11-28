@@ -35,27 +35,27 @@ add_task(async function test_cancel_with_reason() {
       loadingPrincipal:
         ssm.createContentPrincipalFromOrigin("http://localhost"),
       contentPolicyType: Ci.nsIContentPolicy.TYPE_XMLHTTPREQUEST,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     });
 
-    channel.asyncOpen({
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
 
-      onStartRequest() {},
+      onStartRequest153() {},
 
-      onStopRequest(request) {
+      onStopRequest153(request) {
         let properties = request.QueryInterface(Ci.nsIPropertyBag);
         let id = properties.getProperty("cancelledByExtension");
         let reason = request.loadInfo.requestBlockingReason;
         resolve({ reason, id });
       },
 
-      onDataAvailable() {},
+      onDataAvailable153() {},
     });
   });
 
   Assert.equal(
-    Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST,
+    Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST,
     data.reason,
     "extension cancelled request"
   );

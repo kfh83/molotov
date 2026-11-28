@@ -8,6 +8,7 @@
 interface nsIInputStream;
 interface nsIInterfaceRequestor;
 interface nsIStreamListener;
+interface nsIStreamListener153;
 interface nsITransportSecurityInfo;
 interface nsIURI;
 
@@ -37,6 +38,339 @@ class ParentProcessChannelHandle;
  */
 [scriptable, uuid(2c389865-23db-4aa7-9fe5-60cc7b00697e)]
 interface nsIChannel : nsIRequest
+{
+    /**
+     * The original URI used to construct the channel. This is used in
+     * the case of a redirect or URI "resolution" (e.g. resolving a
+     * resource: URI to a file: URI) so that the original pre-redirect
+     * URI can still be obtained.  This is never null.  Attempts to
+     * set it to null must throw.
+     *
+     * NOTE: this is distinctly different from the http Referer (referring URI),
+     * which is typically the page that contained the original URI (accessible
+     * from nsIHttpChannel).
+     */
+    attribute nsIURI originalURI;
+
+    /**
+     * The URI corresponding to the channel.  Its value is immutable.
+     */
+    readonly attribute nsIURI URI;
+
+    /**
+     * The owner, corresponding to the entity that is responsible for this
+     * channel.  Used by the security manager to grant or deny privileges to
+     * mobile code loaded from this channel.
+     *
+     * NOTE: this is a strong reference to the owner, so if the owner is also
+     * holding a strong reference to the channel, care must be taken to 
+     * explicitly drop its reference to the channel.
+     */
+    attribute nsISupports owner;
+
+    /**
+     * The notification callbacks for the channel.  This is set by clients, who
+     * wish to provide a means to receive progress, status and protocol-specific 
+     * notifications.  If this value is NULL, the channel implementation may use
+     * the notification callbacks from its load group.  The channel may also
+     * query the notification callbacks from its load group if its notification
+     * callbacks do not supply the requested interface.
+     * 
+     * Interfaces commonly requested include: nsIProgressEventSink, nsIPrompt,
+     * and nsIAuthPrompt/nsIAuthPrompt2.
+     *
+     * When the channel is done, it must not continue holding references to
+     * this object.
+     *
+     * NOTE: A channel implementation should take care when "caching" an
+     * interface pointer queried from its notification callbacks.  If the
+     * notification callbacks are changed, then a cached interface pointer may
+     * become invalid and may therefore need to be re-queried.
+     */
+    attribute nsIInterfaceRequestor notificationCallbacks;
+
+    /**
+     * Transport-level security information (if any) corresponding to the
+     * channel.
+     *
+     * NOTE: In some circumstances TLS information is propagated onto
+     * non-nsIHttpChannel objects to indicate that their contents were likely
+     * delivered over TLS all the same.  For example, document.open() may
+     * create an nsWyciwygChannel to store the data that will be written to the
+     * document.  In that case, if the caller has TLS information, we propagate
+     * that info onto the nsWyciwygChannel given that it is likely that the
+     * caller will be writing data that was delivered over TLS to the document.
+     */
+    readonly attribute nsISupports securityInfo;
+
+    /**
+     * The MIME type of the channel's content if available. 
+     * 
+     * NOTE: the content type can often be wrongly specified (e.g., wrong file
+     * extension, wrong MIME type, wrong document type stored on a server, etc.),
+     * and the caller most likely wants to verify with the actual data.
+     *
+     * Setting contentType before the channel has been opened provides a hint
+     * to the channel as to what the MIME type is.  The channel may ignore this
+     * hint in deciding on the actual MIME type that it will report.
+     *
+     * Setting contentType after onStartRequest has been fired or after open()
+     * is called will override the type determined by the channel.
+     *
+     * Setting contentType between the time that asyncOpen() is called and the
+     * time when onStartRequest is fired has undefined behavior at this time.
+     *
+     * The value of the contentType attribute is a lowercase string.  A value
+     * assigned to this attribute will be parsed and normalized as follows:
+     *  1- any parameters (delimited with a ';') will be stripped.
+     *  2- if a charset parameter is given, then its value will replace the
+     *     the contentCharset attribute of the channel.
+     *  3- the stripped contentType will be lowercased.
+     * Any implementation of nsIChannel must follow these rules.
+     */
+    attribute ACString contentType;
+
+    /**
+     * The character set of the channel's content if available and if applicable.
+     * This attribute only applies to textual data.
+     *
+     * The value of the contentCharset attribute is a mixedcase string.
+     */
+    attribute ACString contentCharset;
+
+    /**
+     * The length of the data associated with the channel if available.  A value
+     * of -1 indicates that the content length is unknown. Note that this is a
+     * 64-bit value and obsoletes the "content-length" property used on some
+     * channels.
+     */
+    attribute int64_t contentLength;
+
+    /**
+     * Synchronously open the channel.
+     *
+     * @return blocking input stream to the channel's data.
+     *
+     * NOTE: nsIChannel implementations are not required to implement this
+     * method.  Moreover, since this method may block the calling thread, it
+     * should not be called on a thread that processes UI events.  Like any
+     * other nsIChannel method it must not be called on any thread other
+     * than the XPCOM main thread.
+     *
+     * NOTE: Implementations should throw NS_ERROR_IN_PROGRESS if the channel
+     * is reopened.
+     */
+    nsIInputStream open();
+
+    /**
+     * Performs content security check and calls open()
+     */
+    nsIInputStream open2();
+
+    /**
+     * Asynchronously open this channel.  Data is fed to the specified stream
+     * listener as it becomes available.  The stream listener's methods are
+     * called on the thread that calls asyncOpen and are not called until
+     * after asyncOpen returns.  If asyncOpen returns successfully, the
+     * channel promises to call at least onStartRequest and onStopRequest.
+     *
+     * If the nsIRequest object passed to the stream listener's methods is not
+     * this channel, an appropriate onChannelRedirect notification needs to be
+     * sent to the notification callbacks before onStartRequest is called.
+     * Once onStartRequest is called, all following method calls on aListener
+     * will get the request that was passed to onStartRequest.
+     *
+     * If the channel's and loadgroup's notification callbacks do not provide
+     * an nsIChannelEventSink when onChannelRedirect would be called, that's
+     * equivalent to having called onChannelRedirect.
+     *
+     * If asyncOpen returns successfully, the channel is responsible for
+     * keeping itself alive until it has called onStopRequest on aListener or
+     * called onChannelRedirect.
+     *
+     * Implementations are allowed to synchronously add themselves to the
+     * associated load group (if any).
+     *
+     * NOTE: Implementations should throw NS_ERROR_ALREADY_OPENED if the
+     * channel is reopened.
+     *
+     * @param aListener the nsIStreamListener implementation
+     * @param aContext an opaque parameter forwarded to aListener's methods
+     * @see nsIChannelEventSink for onChannelRedirect
+     */
+    void asyncOpen(in nsIStreamListener aListener, in nsISupports aContext);
+
+    /**
+     * Performs content security check and calls asyncOpen().
+     */
+    void asyncOpen2(in nsIStreamListener aListener);
+
+    /**************************************************************************
+     * Channel specific load flags:
+     *
+     * Bits 26-31 are reserved for future use by this interface or one of its
+     * derivatives (e.g., see nsICachingChannel).
+     */
+
+    /**
+     * Set (e.g., by the docshell) to indicate whether or not the channel
+     * corresponds to a document URI.
+     */
+    const unsigned long LOAD_DOCUMENT_URI = 1 << 16;
+
+    /** 
+     * If the end consumer for this load has been retargeted after discovering 
+     * its content, this flag will be set:
+     */
+    const unsigned long LOAD_RETARGETED_DOCUMENT_URI = 1 << 17;
+
+    /**
+     * This flag is set to indicate that this channel is replacing another
+     * channel.  This means that:
+     *
+     * 1) the stream listener this channel will be notifying was initially
+     *    passed to the asyncOpen method of some other channel
+     *
+     *   and
+     *
+     * 2) this channel's URI is a better identifier of the resource being
+     *    accessed than this channel's originalURI.
+     *
+     * This flag can be set, for example, for redirects or for cases when a
+     * single channel has multiple parts to it (and thus can follow
+     * onStopRequest with another onStartRequest/onStopRequest pair, each pair
+     * for a different request).
+     */
+    const unsigned long LOAD_REPLACE = 1 << 18;
+
+    /**
+     * Set (e.g., by the docshell) to indicate whether or not the channel
+     * corresponds to an initial document URI load (e.g., link click).
+     */
+    const unsigned long LOAD_INITIAL_DOCUMENT_URI = 1 << 19;
+
+    /**
+     * Set (e.g., by the URILoader) to indicate whether or not the end consumer
+     * for this load has been determined.
+     */
+    const unsigned long LOAD_TARGETED = 1 << 20;
+
+    /**
+     * If this flag is set, the channel should call the content sniffers as
+     * described in nsNetCID.h about NS_CONTENT_SNIFFER_CATEGORY.
+     *
+     * Note: Channels may ignore this flag; however, new channel implementations
+     * should only do so with good reason.
+     */
+    const unsigned long LOAD_CALL_CONTENT_SNIFFERS = 1 << 21;
+
+    /**
+     * This flag tells the channel to use URI classifier service to check
+     * the URI when opening the channel.
+     */
+    const unsigned long LOAD_CLASSIFY_URI = 1 << 22;
+
+    /**
+     * If this flag is set, the media-type content sniffer will be allowed
+     * to override any server-set content-type. Otherwise it will only
+     * be allowed to override "no content type" and application/octet-stream.
+     */
+    const unsigned long LOAD_MEDIA_SNIFFER_OVERRIDES_CONTENT_TYPE = 1 << 23;
+
+    /**
+     * Set to let explicitely provided credentials be used over credentials
+     * we have cached previously. In some situations like form login using HTTP
+     * auth via XMLHttpRequest we need to let consumers override the cached
+     * credentials explicitely. For form login 403 response instead of 401 is
+     * usually used to prevent an auth dialog. But any code other then 401/7
+     * will leave original credentials in the cache and there is then no way
+     * to override them for the same user name.
+     */
+    const unsigned long LOAD_EXPLICIT_CREDENTIALS = 1 << 24;
+
+    /**
+     * Set to force bypass of any service worker interception of the channel.
+     */
+    const unsigned long LOAD_BYPASS_SERVICE_WORKER = 1 << 25;
+
+    // nsICachingChannel load flags begin at bit 26.
+
+    /**
+     * Access to the type implied or stated by the Content-Disposition header
+     * if available and if applicable. This allows determining inline versus
+     * attachment.
+     *
+     * Setting contentDisposition provides a hint to the channel about the
+     * disposition.  If a normal Content-Disposition header is present its
+     * value will always be used.  If it is missing the hinted value will
+     * be used if set.
+     *
+     * Implementations should throw NS_ERROR_NOT_AVAILABLE if the header either
+     * doesn't exist for this type of channel or is empty, and return
+     * DISPOSITION_ATTACHMENT if an invalid/noncompliant value is present.
+     */
+    attribute unsigned long contentDisposition;
+    const unsigned long DISPOSITION_INLINE = 0;
+    const unsigned long DISPOSITION_ATTACHMENT = 1;
+
+    /**
+     * Access to the filename portion of the Content-Disposition header if
+     * available and if applicable. This allows getting the preferred filename
+     * without having to parse it out yourself.
+     *
+     * Setting contentDispositionFilename provides a hint to the channel about
+     * the disposition.  If a normal Content-Disposition header is present its
+     * value will always be used.  If it is missing the hinted value will be
+     * used if set.
+     *
+     * Implementations should throw NS_ERROR_NOT_AVAILABLE if the header doesn't
+     * exist for this type of channel, if the header is empty, if the header
+     * doesn't contain a filename portion, or the value of the filename
+     * attribute is empty/missing.
+     */
+    attribute AString contentDispositionFilename;
+
+    /**
+     * Access to the raw Content-Disposition header if available and applicable.
+     *
+     * Implementations should throw NS_ERROR_NOT_AVAILABLE if the header either
+     * doesn't exist for this type of channel or is empty.
+     *
+     * @deprecated Use contentDisposition/contentDispositionFilename instead.
+     */
+    readonly attribute ACString contentDispositionHeader;
+
+    /**
+     * The LoadInfo object contains information about a network load, why it
+     * was started, and how we plan on using the resulting response.
+     * If a network request is redirected, the new channel will receive a new
+     * LoadInfo object. The new object will contain mostly the same
+     * information as the pre-redirect one, but updated as appropriate.
+     * For detailed information about what parts of LoadInfo are updated on
+     * redirect, see documentation on individual properties.
+     */
+    attribute nsILoadInfo loadInfo;
+
+%{ C++
+  inline already_AddRefed<nsILoadInfo> GetLoadInfo()
+  {
+    nsCOMPtr<nsILoadInfo> result;
+    mozilla::DebugOnly<nsresult> rv = GetLoadInfo(getter_AddRefs(result));
+    MOZ_ASSERT(NS_SUCCEEDED(rv) || !result);
+    return result.forget();
+  }
+%}
+
+};
+
+/**
+ * nsIChannel as later versions declare it: asyncOpen without a context and
+ * without open2/asyncOpen2, a typed securityInfo, canceled, isDocument and
+ * parentProcessChannelHandle. The load flags and disposition values both
+ * declarations share are only declared on nsIChannel.
+ */
+[scriptable, uuid(6184f297-225a-48ad-831d-c5b3a33a9cba)]
+interface nsIChannel153 : nsIRequest153
 {
     /**
      * The original URI used to construct the channel. This is used in
@@ -102,7 +436,8 @@ interface nsIChannel : nsIRequest
      * FIXME(bz, bug 1528449) is that still true now that
      * document.open() doesn't do this?
      */
-    readonly attribute nsITransportSecurityInfo securityInfo;
+    [binaryname(SecurityInfo)]
+    readonly attribute nsITransportSecurityInfo securityInfo153;
 
     /**
      * The MIME type of the channel's content if available.
@@ -195,105 +530,19 @@ interface nsIChannel : nsIRequest
      * @param aListener the nsIStreamListener implementation
      * @see nsIChannelEventSink for onChannelRedirect
      */
-    void asyncOpen(in nsIStreamListener aListener);
+    [binaryname(AsyncOpen)]
+    void asyncOpen153(in nsIStreamListener153 aListener);
 
     /**
      * True if the channel has been canceled.
      */
     [must_use] readonly attribute boolean canceled;
 
-    /**************************************************************************
-     * Channel specific load flags:
-     *
-     * Bits 16-31 are reserved for future use by this interface or one of its
-     * derivatives (e.g., see nsICachingChannel).
-     */
-
-    /**
-     * Set (e.g., by the docshell) to indicate whether or not the channel
-     * corresponds to a document URI.
-     * While setting this flag is sufficient to mark a channel as a document
-     * load, _checking_ whether the channel is a document load requires the use
-     * of the new channel.isDocument
-     */
-    const unsigned long LOAD_DOCUMENT_URI = 1 << 16;
-
-    /**
-     * If the end consumer for this load has been retargeted after discovering
-     * its content, this flag will be set:
-     */
-    const unsigned long LOAD_RETARGETED_DOCUMENT_URI = 1 << 17;
-
-    /**
-     * This flag is set to indicate that this channel is replacing another
-     * channel.  This means that:
-     *
-     * 1) the stream listener this channel will be notifying was initially
-     *    passed to the asyncOpen method of some other channel
-     *
-     *   and
-     *
-     * 2) this channel's URI is a better identifier of the resource being
-     *    accessed than this channel's originalURI.
-     *
-     * This flag can be set, for example, for redirects or for cases when a
-     * single channel has multiple parts to it (and thus can follow
-     * onStopRequest with another onStartRequest/onStopRequest pair, each pair
-     * for a different request).
-     */
-    const unsigned long LOAD_REPLACE = 1 << 18;
-
-    /**
-     * Set (e.g., by the docshell) to indicate whether or not the channel
-     * corresponds to an initial document URI load (e.g., link click).
-     */
-    const unsigned long LOAD_INITIAL_DOCUMENT_URI = 1 << 19;
-
-    /**
-     * Set (e.g., by the URILoader) to indicate whether or not the end consumer
-     * for this load has been determined.
-     */
-    const unsigned long LOAD_TARGETED = 1 << 20;
-
-    /**
-     * If this flag is set, the channel should call the content sniffers as
-     * described in nsNetCID.h about NS_CONTENT_SNIFFER_CATEGORY.
-     *
-     * Note: Channels may ignore this flag; however, new channel implementations
-     * should only do so with good reason.
-     */
-    const unsigned long LOAD_CALL_CONTENT_SNIFFERS = 1 << 21;
-
     /**
      * This flag tells the channel to bypass URL classifier service check
      * when opening the channel.
      */
     const unsigned long LOAD_BYPASS_URL_CLASSIFIER = 1 << 22;
-
-    /**
-     * If this flag is set, the media-type content sniffer will be allowed
-     * to override any server-set content-type. Otherwise it will only
-     * be allowed to override "no content type" and application/octet-stream.
-     */
-    const unsigned long LOAD_MEDIA_SNIFFER_OVERRIDES_CONTENT_TYPE = 1 << 23;
-
-    /**
-     * Set to let explicitely provided credentials be used over credentials
-     * we have cached previously. In some situations like form login using HTTP
-     * auth via XMLHttpRequest we need to let consumers override the cached
-     * credentials explicitely. For form login 403 response instead of 401 is
-     * usually used to prevent an auth dialog. But any code other then 401/7
-     * will leave original credentials in the cache and there is then no way
-     * to override them for the same user name.
-     */
-    const unsigned long LOAD_EXPLICIT_CREDENTIALS = 1 << 24;
-
-    /**
-     * Set to force bypass of any service worker interception of the channel.
-     */
-    const unsigned long LOAD_BYPASS_SERVICE_WORKER = 1 << 25;
-
-    // nsICachingChannel load flags begin at bit 26.
 
     /**
      * Access to the type implied or stated by the Content-Disposition header
@@ -314,8 +563,6 @@ interface nsIChannel : nsIRequest
      * DISPOSITION_ATTACHMENT if an invalid/noncompliant value is present.
      */
     attribute unsigned long contentDisposition;
-    const unsigned long DISPOSITION_INLINE = 0;
-    const unsigned long DISPOSITION_ATTACHMENT = 1;
     const unsigned long DISPOSITION_FORCE_INLINE = 2;
 
     /**
@@ -354,7 +601,8 @@ interface nsIChannel : nsIRequest
      * For detailed information about what parts of LoadInfo are updated on
      * redirect, see documentation on individual properties.
      */
-    attribute nsILoadInfo loadInfo;
+    [binaryname(LoadInfo)]
+    attribute nsILoadInfo153 loadInfo153;
 
     /**
      * Returns true if the channel is used to create a document.
@@ -376,9 +624,9 @@ interface nsIChannel : nsIRequest
     return false;
   }
 
-  inline already_AddRefed<nsILoadInfo> LoadInfo()
+  inline already_AddRefed<nsILoadInfo153> LoadInfo()
   {
-    nsCOMPtr<nsILoadInfo> result;
+    nsCOMPtr<nsILoadInfo153> result;
     mozilla::DebugOnly<nsresult> rv = GetLoadInfo(getter_AddRefs(result));
     MOZ_ASSERT(NS_SUCCEEDED(rv) && result);
     return result.forget();
@@ -396,15 +644,77 @@ interface nsIChannel : nsIRequest
 
 };
 
+%{C++
+// 153's LoadInfo() for a channel held through the 52 nsIChannel. Every load
+// info is a native LoadInfo, which implements nsILoadInfo153 as a derived
+// twin of nsILoadInfo, so the 52 pointer converts without a QI.
+inline already_AddRefed<nsILoadInfo153> NS_ChannelLoadInfo(nsIChannel* aChannel)
+{
+  nsCOMPtr<nsILoadInfo> loadInfo;
+  mozilla::DebugOnly<nsresult> rv = aChannel->GetLoadInfo(getter_AddRefs(loadInfo));
+  MOZ_ASSERT(NS_SUCCEEDED(rv) && loadInfo);
+  return do_AddRef(static_cast<nsILoadInfo153*>(loadInfo.get()));
+}
+
+// Out-of-line bodies of the 52 nsIChannel members a class implementing
+// nsIChannel153 gains through NS_DECL_NSICHANNEL_52_ADAPTER. 52 open2 and
+// asyncOpen2 map onto open/asyncOpen, which perform the content security
+// checks themselves.
+nsresult NS_ChannelAsyncOpen52(nsIChannel153* aChannel,
+                               nsIStreamListener* aListener,
+                               nsISupports* aContext);
+nsresult NS_ChannelGetSecurityInfo52(nsIChannel153* aChannel,
+                                     nsISupports** aSecurityInfo);
+nsresult NS_ChannelSetLoadInfo52(nsIChannel153* aChannel,
+                                 nsILoadInfo* aLoadInfo);
+// 52's open2/asyncOpen2 mark the load info so redirects keep the checks.
+void NS_ChannelEnforceSecurity52(nsIChannel153* aChannel);
+
+#define NS_DECL_NSICHANNEL_52_ADAPTER                                        \
+  NS_IMETHOD GetSecurityInfo(nsISupports** aSecurityInfo) override {         \
+    return NS_ChannelGetSecurityInfo52(static_cast<nsIChannel153*>(this),    \
+                                       aSecurityInfo);                       \
+  }                                                                          \
+  NS_IMETHOD GetLoadInfo(nsILoadInfo** aLoadInfo) override {                 \
+    NS_ENSURE_ARG_POINTER(aLoadInfo);                                        \
+    nsCOMPtr<nsILoadInfo153> loadInfo;                                       \
+    nsresult rv = static_cast<nsIChannel153*>(this)->GetLoadInfo(            \
+        getter_AddRefs(loadInfo));                                           \
+    *aLoadInfo = loadInfo.forget().take();                                   \
+    return rv;                                                               \
+  }                                                                          \
+  NS_IMETHOD SetLoadInfo(nsILoadInfo* aLoadInfo) override {                  \
+    return NS_ChannelSetLoadInfo52(static_cast<nsIChannel153*>(this),        \
+                                   aLoadInfo);                               \
+  }                                                                          \
+  NS_IMETHOD Open2(nsIInputStream** aStream) override {                      \
+    NS_ChannelEnforceSecurity52(static_cast<nsIChannel153*>(this));          \
+    return static_cast<nsIChannel153*>(this)->Open(aStream);                 \
+  }                                                                          \
+  NS_IMETHOD AsyncOpen(nsIStreamListener* aListener, nsISupports* aContext)  \
+      override {                                                             \
+    return NS_ChannelAsyncOpen52(static_cast<nsIChannel153*>(this),          \
+                                 aListener, aContext);                       \
+  }                                                                          \
+  NS_IMETHOD AsyncOpen2(nsIStreamListener* aListener) override {             \
+    NS_ChannelEnforceSecurity52(static_cast<nsIChannel153*>(this));          \
+    return NS_ChannelAsyncOpen52(static_cast<nsIChannel153*>(this),          \
+                                 aListener, nullptr);                        \
+  }
+%}
+
 [builtinclass, scriptable, uuid(1ebbff64-d742-4f4a-aad5-4df2d1eb937a)]
-interface nsIIdentChannel : nsIChannel
+interface nsIIdentChannel : nsIChannel153
 {
     /**
      * Unique ID of the channel, shared between parent and child. Needed if
      * the channel activity needs to be monitored across process boundaries,
      * like in devtools net monitor. See bug 1274556.
+     *
+     * Named channelId153 for script, since the 52 nsIHttpChannel.channelId
+     * is a string.
      */
-    [must_use] attribute uint64_t channelId;
+    [must_use, binaryname(ChannelId)] attribute uint64_t channelId153;
 
 %{ C++
   inline uint64_t ChannelId()

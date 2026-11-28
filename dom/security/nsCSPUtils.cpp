@@ -1154,7 +1154,7 @@ nsCSPDirective::~nsCSPDirective() {
 }
 
 // https://w3c.github.io/webappsec-csp/#match-nonce-to-source-list
-static bool DoesNonceMatchSourceList(nsILoadInfo* aLoadInfo,
+static bool DoesNonceMatchSourceList(nsILoadInfo153* aLoadInfo,
                                      const nsTArray<nsCSPBaseSrc*>& aSrcs) {
   // Step 1. Assert: source list is not null. (implicit)
 
@@ -1223,7 +1223,7 @@ static nsTArray<SRIMetadata> ParseSRIMetadata(const nsAString& aMetadata) {
   return result;
 }
 
-bool nsCSPDirective::permits(CSPDirective aDirective, nsILoadInfo* aLoadInfo,
+bool nsCSPDirective::permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo,
                              nsIURI* aUri, bool aWasRedirected,
                              bool aReportOnly, bool aUpgradeInsecure) const {
   MOZ_ASSERT(equals(aDirective) || isDefaultDirective());
@@ -1801,7 +1801,7 @@ nsCSPPolicy::~nsCSPPolicy() {
   }
 }
 
-bool nsCSPPolicy::permits(CSPDirective aDir, nsILoadInfo* aLoadInfo,
+bool nsCSPPolicy::permits(CSPDirective aDir, nsILoadInfo153* aLoadInfo,
                           nsIURI* aUri, bool aWasRedirected, bool aSpecific,
                           nsAString& outViolatedDirective,
                           nsAString& outViolatedDirectiveString) const {

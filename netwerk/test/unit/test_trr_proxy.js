@@ -94,7 +94,7 @@ async function do_test_pac_dnsResolve() {
     uri: `http://example.org:${httpserv.identity.primaryPort}/`,
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
-  await new Promise(resolve => chan.asyncOpen(new ChannelListener(resolve)));
+  await new Promise(resolve => chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve)));
   await consolePromise;
 
   let trrServer = new TRRServer();
@@ -122,7 +122,7 @@ async function do_test_pac_dnsResolve() {
       uri: `http://${DOMAIN}:${httpserv.identity.primaryPort}/`,
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
-    await new Promise(resolve => chan.asyncOpen(new ChannelListener(resolve)));
+    await new Promise(resolve => chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve)));
 
     await override.clearHostOverride(DOMAIN);
   }

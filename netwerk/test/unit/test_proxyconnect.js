@@ -71,13 +71,13 @@ var proxiedChannel;
 var listener = {
   expectedCode: -1, // uninitialized
 
-  onStartRequest: function test_onStartR() {},
+  onStartRequest153: function test_onStartR() {},
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR(request, status) {
+  onStopRequest153: function test_onStopR(request, status) {
     if (state === STATE_COMPLETED) {
       Assert.equal(transportAvailable, false, "transport available not called");
       Assert.equal(status, 0x80004005, "error code matches");
@@ -216,7 +216,7 @@ function makeChan(url) {
   }
 
   var flags =
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
     Ci.nsILoadInfo.SEC_DONT_FOLLOW_REDIRECTS |
     Ci.nsILoadInfo.SEC_COOKIES_OMIT;
 
@@ -295,8 +295,8 @@ function test_connectonly() {
   Services.prefs.setIntPref("network.proxy.type", 1);
 
   var chan = makeChan();
-  proxiedChannel = chan.QueryInterface(Ci.nsIProxiedChannel);
-  chan.asyncOpen(listener);
+  proxiedChannel = chan.QueryInterface(Ci.nsIProxiedChannel153);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -304,7 +304,7 @@ function test_connectonly() {
 function test_connectonly_noproxy() {
   clearPrefs();
   var chan = makeChan();
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -318,7 +318,7 @@ function test_connectonly_nonhttp() {
   Services.prefs.setIntPref("network.proxy.type", 1);
 
   var chan = makeChan();
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -331,7 +331,7 @@ function test_httpupgrade_rejects_header_injection() {
     uri: "https://localhost:" + socketserver_port + "/",
     loadUsingSystemPrincipal: true,
     securityFlags:
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
       Ci.nsILoadInfo.SEC_DONT_FOLLOW_REDIRECTS |
       Ci.nsILoadInfo.SEC_COOKIES_OMIT,
   }).QueryInterface(Ci.nsIHttpChannelInternal);

@@ -143,7 +143,7 @@ export class ServiceRequest extends XMLHttpRequest {
 
   get isProxied() {
     let { channel } = this;
-    return !!(channel instanceof Ci.nsIProxiedChannel && channel.proxyInfo);
+    return !!(channel instanceof Ci.nsIProxiedChannel153 && channel.proxyInfo);
   }
 
   get bypassProxyEnabled() {

@@ -10,7 +10,7 @@
 
 function make_and_open_channel(url, callback) {
   let chan = NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true });
-  chan.asyncOpen(new ChannelListener(callback, null, CL_ALLOW_UNKNOWN_CL));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(callback, null, CL_ALLOW_UNKNOWN_CL));
 }
 
 var responseServerTiming = [

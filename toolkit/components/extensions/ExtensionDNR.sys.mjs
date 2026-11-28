@@ -2116,7 +2116,7 @@ const NetworkIntegration = {
     // TODO bug 1802259: Consider a DNR-specific reason.
     channel.cancel(
       Cr.NS_ERROR_ABORT,
-      Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST
+      Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST
     );
     const addonId = matchedRule.ruleManager.extension.id;
     let properties = channel.channel.QueryInterface(Ci.nsIWritablePropertyBag);

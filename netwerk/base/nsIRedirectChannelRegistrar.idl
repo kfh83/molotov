@@ -15,8 +15,68 @@ interface nsIParentChannel;
  * See also nsIChildChannel and nsIParentChannel.
  */
 
-[scriptable, uuid (1f2c5e0a-9b3d-4d8e-8c4a-6d7e0b1a2c3d)]
+[scriptable, uuid (efa36ea2-5b07-46fc-9534-a5acb8b77b72)]
 interface nsIRedirectChannelRegistrar : nsISupports
+{
+  /**
+   * Register the redirect target channel and obtain a unique ID for that
+   * channel.
+   *
+   * Primarily used in HttpChannelParentListener::AsyncOnChannelRedirect to get
+   * a channel id sent to the HttpChannelChild being redirected.
+   */
+  uint32_t registerChannel(in nsIChannel channel);
+
+  /**
+   * First, search for the channel registered under the id.  If found return
+   * it.  Then, register under the same id the parent side of IPC protocol
+   * to let it be later grabbed back by the originator of the redirect and
+   * notifications from the real channel could be forwarded to this parent
+   * channel.
+   *
+   * Primarily used in parent side of an IPC protocol implementation
+   * in reaction to nsIChildChannel.connectParent(id) called from the child
+   * process.
+   */
+  nsIChannel linkChannels(in uint32_t id, in nsIParentChannel channel);
+
+  /**
+   * Returns back the channel previously registered under the ID with
+   * registerChannel method.
+   *
+   * Primarilly used in chrome IPC side of protocols when attaching a redirect
+   * target channel to an existing 'real' channel implementation.
+   */
+  nsIChannel getRegisteredChannel(in uint32_t id);
+
+  /**
+   * Returns the stream listener that shall be attached to the redirect target
+   * channel, all notification from the redirect target channel will be
+   * forwarded to this stream listener.
+   *
+   * Primarilly used in HttpChannelParentListener::OnRedirectResult callback
+   * to grab the created parent side of the channel and forward notifications
+   * to it.
+   */
+  nsIParentChannel getParentChannel(in uint32_t id);
+
+  /**
+   * To not force all channel implementations to support weak reference
+   * consumers of this service must ensure release of registered channels them
+   * self.  This releases both the real and parent channel registered under
+   * the id.
+   *
+   * Primarilly used in HttpChannelParentListener::OnRedirectResult callback.
+   */
+  void deregisterChannels(in uint32_t id);
+};
+
+/**
+ * nsIRedirectChannelRegistrar as later versions declare it: callers supply
+ * 64-bit ids and the content process the redirect is destined for.
+ */
+[scriptable, uuid(2e01b339-4182-4e45-89d1-109137732768)]
+interface nsIRedirectChannelRegistrar153 : nsISupports
 {
   /**
    * Register the redirect target channel. The passed id needs to be a
@@ -28,8 +88,9 @@ interface nsIRedirectChannelRegistrar : nsISupports
    * Primarily used in ParentChannelListener::AsyncOnChannelRedirect to get
    * a channel id sent to the HttpChannelChild being redirected.
    */
-  void registerChannel(in nsIChannel channel, in uint64_t id,
-                       in uint64_t aContentParentId);
+  [binaryname(RegisterChannel)]
+  void registerChannel153(in nsIChannel channel, in uint64_t id,
+                          in uint64_t aContentParentId);
 
   /**
    * First, search for the channel registered under the id.  If found, and the
@@ -44,8 +105,9 @@ interface nsIRedirectChannelRegistrar : nsISupports
    * in reaction to nsIChildChannel.connectParent(id) called from the child
    * process. aContentParentId is the process that made that request.
    */
-  nsIChannel linkChannels(in uint64_t id, in uint64_t aContentParentId,
-                          in nsIParentChannel channel);
+  [binaryname(LinkChannels)]
+  nsIChannel linkChannels153(in uint64_t id, in uint64_t aContentParentId,
+                             in nsIParentChannel channel);
 
   /**
    * Returns back the channel previously registered under the ID with
@@ -54,7 +116,8 @@ interface nsIRedirectChannelRegistrar : nsISupports
    * Primarilly used in chrome IPC side of protocols when attaching a redirect
    * target channel to an existing 'real' channel implementation.
    */
-  nsIChannel getRegisteredChannel(in uint64_t id);
+  [binaryname(GetRegisteredChannel)]
+  nsIChannel getRegisteredChannel153(in uint64_t id);
 
   /**
    * Returns the stream listener that shall be attached to the redirect target
@@ -64,7 +127,8 @@ interface nsIRedirectChannelRegistrar : nsISupports
    * Primarilly used in HttpChannelParent::OnRedirectResult callback to grab
    * the created parent side of the channel and forward notifications to it.
    */
-  nsIParentChannel getParentChannel(in uint64_t id);
+  [binaryname(GetParentChannel)]
+  nsIParentChannel getParentChannel153(in uint64_t id);
 
   /**
    * To not force all channel implementations to support weak reference
@@ -74,5 +138,6 @@ interface nsIRedirectChannelRegistrar : nsISupports
    *
    * Primarilly used in HttpChannelParent::OnRedirectResult callback.
    */
-  void deregisterChannels(in uint64_t id);
+  [binaryname(DeregisterChannels)]
+  void deregisterChannels153(in uint64_t id);
 };

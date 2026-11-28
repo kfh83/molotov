@@ -29,15 +29,15 @@ function setupChannel(path) {
 // Verify that Content-Location-URI has been loaded once, load post_target
 function InitialListener() {}
 InitialListener.prototype = {
-  onStartRequest() {},
-  onStopRequest() {
+  onStartRequest153() {},
+  onStopRequest153() {
     Assert.equal(1, numberOfCLHandlerCalls);
     executeSoon(function () {
       var channel = setupChannel(
         "http://localhost:" + httpserv.identity.primaryPort + "/post"
       );
       channel.requestMethod = "POST";
-      channel.asyncOpen(new RedirectingListener());
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new RedirectingListener());
     });
   },
 };
@@ -45,15 +45,15 @@ InitialListener.prototype = {
 // Verify that Location-URI has been loaded once, reload post_target
 function RedirectingListener() {}
 RedirectingListener.prototype = {
-  onStartRequest() {},
-  onStopRequest() {
+  onStartRequest153() {},
+  onStopRequest153() {
     Assert.equal(1, numberOfHandlerCalls);
     executeSoon(function () {
       var channel = setupChannel(
         "http://localhost:" + httpserv.identity.primaryPort + "/post"
       );
       channel.requestMethod = "POST";
-      channel.asyncOpen(new VerifyingListener());
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new VerifyingListener());
     });
   },
 };
@@ -62,13 +62,13 @@ RedirectingListener.prototype = {
 // reload Content-Location-URI
 function VerifyingListener() {}
 VerifyingListener.prototype = {
-  onStartRequest() {},
-  onStopRequest() {
+  onStartRequest153() {},
+  onStopRequest153() {
     Assert.equal(2, numberOfHandlerCalls);
     var channel = setupChannel(
       "http://localhost:" + httpserv.identity.primaryPort + "/cl"
     );
-    channel.asyncOpen(new FinalListener());
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new FinalListener());
   },
 };
 
@@ -76,8 +76,8 @@ VerifyingListener.prototype = {
 // stop test
 function FinalListener() {}
 FinalListener.prototype = {
-  onStartRequest() {},
-  onStopRequest() {
+  onStartRequest153() {},
+  onStopRequest153() {
     Assert.equal(2, numberOfCLHandlerCalls);
     httpserv.stop(do_test_finished);
   },
@@ -97,7 +97,7 @@ function run_test() {
   var channel = setupChannel(
     "http://localhost:" + httpserv.identity.primaryPort + "/cl"
   );
-  channel.asyncOpen(new InitialListener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new InitialListener());
 
   do_test_pending();
 }

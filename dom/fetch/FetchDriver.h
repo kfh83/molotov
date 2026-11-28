@@ -94,17 +94,22 @@ class AlternativeDataStreamListener;
 
 class FetchDriver final : public nsIChannelEventSink,
                           public nsIInterfaceRequestor,
+                          public nsINetworkInterceptController153,
                           public nsINetworkInterceptController,
+                          public nsIThreadRetargetableStreamListener153,
+                          public nsIStreamListener,
                           public nsIThreadRetargetableStreamListener,
                           public AbortFollower {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSINETWORKINTERCEPTCONTROLLER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER153
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   FetchDriver(SafeRefPtr<InternalRequest> aRequest, nsIPrincipal* aPrincipal,
               nsILoadGroup* aLoadGroup, nsIEventTarget* aMainThreadEventTarget,
@@ -214,7 +219,7 @@ class FetchDriver final : public nsIChannelEventSink,
   bool mResponseAvailableCalled;
   bool mFetchCalled;
 #endif
-  nsCOMPtr<nsINetworkInterceptController> mInterceptController;
+  nsCOMPtr<nsINetworkInterceptController153> mInterceptController;
 
   uint64_t mAssociatedBrowsingContextID{0};
 

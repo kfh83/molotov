@@ -74,22 +74,22 @@ function NS_FAILED(val) {
 }
 
 function ChannelListener() {
-  this.onStartRequest = function onStartRequest(aRequest) {
+  this.onStartRequest153 = function onStartRequest153(aRequest) {
     if (this.outputListener) {
-      this.outputListener.onStartRequest(aRequest);
+      this.outputListener.onStartRequest153(aRequest);
     }
 
     this.requestStatus |= START_REQUEST;
   };
 
-  this.onDataAvailable = function onDataAvailable(
+  this.onDataAvailable153 = function onDataAvailable153(
     aRequest,
     aInputStream,
     aOffset,
     aCount
   ) {
     if (this.outputListener) {
-      this.outputListener.onDataAvailable(
+      this.outputListener.onDataAvailable153(
         aRequest,
         aInputStream,
         aOffset,
@@ -100,9 +100,9 @@ function ChannelListener() {
     this.requestStatus |= DATA_AVAILABLE;
   };
 
-  this.onStopRequest = function onStopRequest(aRequest, aStatusCode) {
+  this.onStopRequest153 = function onStopRequest153(aRequest, aStatusCode) {
     if (this.outputListener) {
-      this.outputListener.onStopRequest(aRequest, aStatusCode);
+      this.outputListener.onStopRequest153(aRequest, aStatusCode);
     }
 
     // If we failed (or were canceled - failure is implied if canceled),

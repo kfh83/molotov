@@ -65,7 +65,7 @@ function createHttpRequest(requestId, priority, isBlocking, callback) {
     var cos = chan.QueryInterface(Ci.nsIClassOfService);
     cos.addClassFlags(Ci.nsIClassOfService.Leader);
   }
-  chan.asyncOpen(listner);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listner);
   log("Create http request id=" + requestId);
 }
 
@@ -134,11 +134,11 @@ function HttpResponseListener(id, onStopCallback) {
 }
 
 HttpResponseListener.prototype = {
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable() {},
+  onDataAvailable153() {},
 
-  onStopRequest() {
+  onStopRequest153() {
     log("STOP id=" + this.id);
     do_test_finished();
     if (this.stopCallback) {

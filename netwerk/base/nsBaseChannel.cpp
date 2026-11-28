@@ -23,6 +23,7 @@
 #include "mozilla/AntiTrackingUtils.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/dom/ParentProcessChannelHandle.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 using namespace mozilla;
 
@@ -71,9 +72,9 @@ nsresult nsBaseChannel::Redirect(nsIChannel* newChannel, uint32_t redirectFlags,
 
   // make a copy of the loadinfo, append to the redirectchain
   // and set it on the new channel
-  nsSecurityFlags secFlags =
-      mLoadInfo->GetSecurityFlags() & ~nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
-  nsCOMPtr<nsILoadInfo> newLoadInfo =
+  nsSecurityFlags secFlags = mLoadInfo->GetSecurityFlags() &
+                             ~nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
+  nsCOMPtr<nsILoadInfo153> newLoadInfo =
       static_cast<net::LoadInfo*>(mLoadInfo.get())
           ->CloneWithNewSecFlags(secFlags);
 
@@ -94,7 +95,7 @@ nsresult nsBaseChannel::Redirect(nsIChannel* newChannel, uint32_t redirectFlags,
   // the result principal URI on the load info null.
   nsCOMPtr<nsIURI> resultPrincipalURI;
 
-  nsCOMPtr<nsILoadInfo> existingLoadInfo = newChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> existingLoadInfo = NS_ChannelLoadInfo(newChannel);
   if (existingLoadInfo) {
     existingLoadInfo->GetResultPrincipalURI(getter_AddRefs(resultPrincipalURI));
   }
@@ -148,7 +149,7 @@ nsresult nsBaseChannel::ContinueRedirect() {
 
   if (mOpenRedirectChannel) {
     nsresult rv = NS_OK;
-    rv = mRedirectChannel->AsyncOpen(mListener);
+    rv = NS_AsyncOpen153(mRedirectChannel, mListener);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
@@ -266,7 +267,7 @@ void nsBaseChannel::ContinueHandleAsyncRedirect(nsresult result) {
 
   if (NS_FAILED(result) && mListener) {
     // Notify our consumer ourselves
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     listener->OnStartRequest(this);
     listener->OnStopRequest(this, mStatus);
     ChannelDone();
@@ -300,14 +301,20 @@ NS_IMPL_RELEASE(nsBaseChannel)
 
 NS_INTERFACE_MAP_BEGIN(nsBaseChannel)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIBaseChannel)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsITransportEventSink)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncVerifyRedirectCallback)
   NS_INTERFACE_MAP_ENTRY(nsIPrivateBrowsingChannel)
 NS_INTERFACE_MAP_END_INHERITING(nsHashPropertyBag)
@@ -401,12 +408,12 @@ nsBaseChannel::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-nsBaseChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsBaseChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsBaseChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsBaseChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -467,7 +474,7 @@ nsBaseChannel::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-nsBaseChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+nsBaseChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
   mLoadInfo = aLoadInfo;
 
@@ -477,8 +484,8 @@ nsBaseChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
 }
 
 NS_IMETHODIMP
-nsBaseChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
-  nsCOMPtr<nsILoadInfo> loadInfo(mLoadInfo);
+nsBaseChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
+  nsCOMPtr<nsILoadInfo153> loadInfo(mLoadInfo);
   loadInfo.forget(aLoadInfo);
   return NS_OK;
 }
@@ -530,8 +537,8 @@ nsBaseChannel::SetContentType(const nsACString& aContentType) {
 NS_IMETHODIMP
 nsBaseChannel::GetContentCharset(nsACString& aContentCharset) {
   aContentCharset = mContentCharset;
-  if (mContentCharset.IsEmpty() && (mOriginalURI->SchemeIs("chrome") ||
-                                    mOriginalURI->SchemeIs("resource"))) {
+  if (mContentCharset.IsEmpty() && (NS_URISchemeIs(mOriginalURI, "chrome") ||
+                                    NS_URISchemeIs(mOriginalURI, "resource"))) {
     aContentCharset.AssignLiteral("UTF-8");
   }
   return NS_OK;
@@ -605,7 +612,7 @@ nsBaseChannel::SetContentLength(int64_t aContentLength) {
 
 NS_IMETHODIMP
 nsBaseChannel::Open(nsIInputStream** aStream) {
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -634,8 +641,8 @@ nsBaseChannel::Open(nsIInputStream** aStream) {
 }
 
 NS_IMETHODIMP
-nsBaseChannel::AsyncOpen(nsIStreamListener* aListener) {
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+nsBaseChannel::AsyncOpen(nsIStreamListener153* aListener) {
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
 
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
@@ -648,7 +655,7 @@ nsBaseChannel::AsyncOpen(nsIStreamListener* aListener) {
       mLoadInfo->GetSecurityMode() == 0 ||
           mLoadInfo->GetInitialSecurityCheckDone() ||
           (mLoadInfo->GetSecurityMode() ==
-               nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+               nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
            mLoadInfo->GetLoadingPrincipal() &&
            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
       "security flags in loadInfo but doContentSecurityCheck() not called");
@@ -748,6 +755,13 @@ nsBaseChannel::OnTransportStatus(nsITransport* transport, nsresult status,
       return NS_OK;
     }
     GetCallback(mProgressSink);
+    if (!mProgressSink) {
+      nsCOMPtr<nsIProgressEventSink> sink52;
+      GetCallback(sink52);
+      if (sink52) {
+        mProgressSink = NS_ProgressEventSink153(sink52);
+      }
+    }
     mQueriedProgressSink = true;
     if (!mProgressSink) {
       return NS_OK;
@@ -825,7 +839,7 @@ nsBaseChannel::OnStartRequest(nsIRequest* request) {
   SUSPEND_PUMP_FOR_SCOPE();
 
   // null in case of redirect
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     return listener->OnStartRequest(this);
   }
   return NS_OK;
@@ -844,7 +858,7 @@ nsBaseChannel::OnStopRequest(nsIRequest* request, nsresult status) {
   mPumpingData = false;
 
   // null in case of redirect
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     listener->OnStopRequest(this, mStatus);
   }
   ChannelDone();
@@ -869,7 +883,7 @@ nsBaseChannel::OnDataAvailable(nsIRequest* request, nsIInputStream* stream,
                                uint64_t offset, uint32_t count) {
   SUSPEND_PUMP_FOR_SCOPE();
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   nsresult rv = listener->OnDataAvailable(this, stream, offset, count);
   if (mSynthProgressEvents && NS_SUCCEEDED(rv)) {
     int64_t prog = offset + count;
@@ -926,7 +940,7 @@ nsBaseChannel::RetargetDeliveryTo(nsISerialEventTarget* aEventTarget) {
     return NS_ERROR_NOT_INITIALIZED;
   }
 
-  nsCOMPtr<nsIThreadRetargetableRequest> req;
+  nsCOMPtr<nsIThreadRetargetableRequest153> req;
   if (mAllowThreadRetargeting) {
     req = do_QueryInterface(mRequest);
   }
@@ -942,7 +956,7 @@ nsBaseChannel::GetDeliveryTarget(nsISerialEventTarget** aEventTarget) {
 
   NS_ENSURE_TRUE(mRequest, NS_ERROR_NOT_INITIALIZED);
 
-  nsCOMPtr<nsIThreadRetargetableRequest> req;
+  nsCOMPtr<nsIThreadRetargetableRequest153> req;
   req = do_QueryInterface(mRequest);
 
   NS_ENSURE_TRUE(req, NS_ERROR_NOT_IMPLEMENTED);
@@ -957,7 +971,7 @@ nsBaseChannel::CheckListenerChain() {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
 
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mListener);
   if (!listener) {
     return NS_ERROR_NO_INTERFACE;
@@ -976,7 +990,7 @@ nsBaseChannel::OnDataFinished(nsresult aStatus) {
     return NS_ERROR_NOT_IMPLEMENTED;
   }
 
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mListener);
   if (listener) {
     return listener->OnDataFinished(aStatus);

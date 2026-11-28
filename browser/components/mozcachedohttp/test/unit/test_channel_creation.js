@@ -59,10 +59,10 @@ add_task(async function test_channel_cancellation() {
   // Try to open cancelled channel
   Assert.throws(
     () => {
-      channel.asyncOpen({
-        onStartRequest() {},
-        onDataAvailable() {},
-        onStopRequest() {},
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+        onStartRequest153() {},
+        onDataAvailable153() {},
+        onStopRequest153() {},
       });
     },
     /Channel was cancelled/,

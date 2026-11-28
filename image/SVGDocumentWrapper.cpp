@@ -24,6 +24,7 @@
 #include "nsIParser.h"
 #include "nsIRequest.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIXMLContentSink.h"
 #include "nsNetCID.h"
 #include "nsComponentManagerUtils.h"
@@ -37,7 +38,8 @@ using namespace gfx;
 
 namespace image {
 
-NS_IMPL_ISUPPORTS(SVGDocumentWrapper, nsIStreamListener, nsIRequestObserver,
+NS_IMPL_ISUPPORTS(SVGDocumentWrapper, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153,
                   nsIObserver, nsISupportsWeakReference)
 
 SVGDocumentWrapper::SVGDocumentWrapper()
@@ -211,7 +213,7 @@ void SVGDocumentWrapper::TickRefreshDriver() {
 NS_IMETHODIMP
 SVGDocumentWrapper::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* inStr,
                                     uint64_t sourceOffset, uint32_t count) {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(aRequest, inStr, sourceOffset, count);
 }
 
@@ -222,7 +224,7 @@ SVGDocumentWrapper::OnStartRequest(nsIRequest* aRequest) {
   nsresult rv = SetupViewer(aRequest, getter_AddRefs(mViewer),
                             getter_AddRefs(mLoadGroup));
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   if (NS_SUCCEEDED(rv) && NS_SUCCEEDED(listener->OnStartRequest(aRequest))) {
     mViewer->GetDocument()->SetIsBeingUsedAsImage();
     StopAnimation();  // otherwise animations start automatically in helper doc
@@ -237,7 +239,7 @@ SVGDocumentWrapper::OnStartRequest(nsIRequest* aRequest) {
 
 NS_IMETHODIMP
 SVGDocumentWrapper::OnStopRequest(nsIRequest* aRequest, nsresult status) {
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     listener->OnStopRequest(aRequest, status);
     mListener = nullptr;
   }
@@ -339,7 +341,7 @@ nsresult SVGDocumentWrapper::SetupViewer(nsIRequest* aRequest,
   nsCOMPtr<nsIContentSink> sink = parser->GetContentSink();
   NS_ENSURE_TRUE(sink, NS_ERROR_UNEXPECTED);
 
-  listener.swap(mListener);
+  mListener = NS_StreamListener153(listener);
   viewer.forget(aViewer);
   newLoadGroup.forget(aLoadGroup);
 

@@ -166,7 +166,7 @@ RefPtr<MediaMetadataBasePromise> MediaMetadata::FetchArtwork(
   nsCOMPtr<nsIChannel> channel;
   if (NS_FAILED(
           NS_NewChannel(getter_AddRefs(channel), uri, aDoc,
-                        nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                        nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                         nsIContentPolicy::TYPE_INTERNAL_IMAGE))) {
     return FetchArtwork(aMetadata, aDoc, aIndex + 1);
   }

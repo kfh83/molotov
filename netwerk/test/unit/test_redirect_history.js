@@ -70,6 +70,6 @@ function run_test() {
   var uri = NetUtil.newURI("http://test.com");
   var httpChan = chan.QueryInterface(Ci.nsIHttpChannel);
   httpChan.referrerInfo = new ReferrerInfo(Ci.nsIReferrerInfo.EMPTY, true, uri);
-  chan.asyncOpen(new ChannelListener(finish_test, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null));
   do_test_pending();
 }

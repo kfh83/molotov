@@ -16,6 +16,40 @@ interface nsIRequestObserver : nsISupports
      * Called to signify the beginning of an asynchronous request.
      *
      * @param aRequest request being observed
+     * @param aContext user defined context
+     *
+     * An exception thrown from onStartRequest has the side-effect of
+     * causing the request to be canceled.
+     */
+    void onStartRequest(in nsIRequest aRequest,
+                        in nsISupports aContext);
+
+    /**
+     * Called to signify the end of an asynchronous request.  This
+     * call is always preceded by a call to onStartRequest.
+     *
+     * @param aRequest request being observed
+     * @param aContext user defined context
+     * @param aStatusCode reason for stopping (NS_OK if completed successfully)
+     *
+     * An exception thrown from onStopRequest is generally ignored.
+     */
+    void onStopRequest(in nsIRequest aRequest,
+                       in nsISupports aContext,
+                       in nsresult aStatusCode);
+};
+
+/**
+ * nsIRequestObserver as later versions declare it, without the context
+ * argument.
+ */
+[scriptable, uuid(96dff887-8db1-4101-88c9-8d97a9845740)]
+interface nsIRequestObserver153 : nsISupports
+{
+    /**
+     * Called to signify the beginning of an asynchronous request.
+     *
+     * @param aRequest request being observed
      *
      * An exception thrown from onStartRequest has the side-effect of
      * causing the request to be canceled.
@@ -23,7 +57,8 @@ interface nsIRequestObserver : nsISupports
      * Note: if this request is an nsIMultiPartChannelListener then
      * OnStartRequest may be called multiple times.
      */
-    void onStartRequest(in nsIRequest aRequest);
+    [binaryname(OnStartRequest)]
+    void onStartRequest153(in nsIRequest aRequest);
 
     /**
      * Called to signify the end of an asynchronous request.  This
@@ -37,6 +72,23 @@ interface nsIRequestObserver : nsISupports
      * Note: if this request is an nsIMultiPartChannelListener then
      * OnStopRequest may be called multiple times.
      */
-    void onStopRequest(in nsIRequest aRequest,
-                       in nsresult aStatusCode);
+    [binaryname(OnStopRequest)]
+    void onStopRequest153(in nsIRequest aRequest,
+                          in nsresult aStatusCode);
 };
+
+%{C++
+// The 52 nsIRequestObserver methods of a class that implements
+// nsIRequestObserver153; the context argument is dropped.
+#define NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER                            \
+  NS_IMETHOD OnStartRequest(nsIRequest* aRequest, nsISupports*)          \
+      override {                                                         \
+    return static_cast<nsIRequestObserver153*>(this)->OnStartRequest(    \
+        aRequest);                                                       \
+  }                                                                      \
+  NS_IMETHOD OnStopRequest(nsIRequest* aRequest, nsISupports*,           \
+                           nsresult aStatusCode) override {              \
+    return static_cast<nsIRequestObserver153*>(this)->OnStopRequest(     \
+        aRequest, aStatusCode);                                          \
+  }
+%}

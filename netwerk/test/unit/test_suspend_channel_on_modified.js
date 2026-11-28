@@ -45,7 +45,7 @@ function startChannelRequest(uri, flags, expectedResponse = null) {
     uri,
     loadUsingSystemPrincipal: true,
   });
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(
       (request, data) => {
         if (expectedResponse) {

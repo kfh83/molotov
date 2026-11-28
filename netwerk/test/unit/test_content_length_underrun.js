@@ -52,7 +52,7 @@ function run_test_number(num) {
 
   var channel = setupChannel(testPath);
   let flags = test_flags[num]; // OK if flags undefined for test
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     // eslint-disable-next-line no-eval
     new ChannelListener(eval("completeTest" + num), channel, flags)
   );
@@ -69,25 +69,25 @@ function run_gzip_test(num) {
 
   StreamListener.prototype = {
     QueryInterface: ChromeUtils.generateQI([
-      "nsIStreamListener",
-      "nsIRequestObserver",
+      "nsIStreamListener153",
+      "nsIRequestObserver153",
     ]),
 
-    onStartRequest() {},
+    onStartRequest153() {},
 
-    onStopRequest(aRequest, aStatusCode) {
+    onStopRequest153(aRequest, aStatusCode) {
       // Make sure we catch the error NS_ERROR_NET_PARTIAL_TRANSFER here.
       Assert.equal(aStatusCode, Cr.NS_ERROR_NET_PARTIAL_TRANSFER);
       //  do_test_finished();
       endTests();
     },
 
-    onDataAvailable() {},
+    onDataAvailable153() {},
   };
 
   let listener = new StreamListener();
 
-  channel.asyncOpen(listener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function setupChannel(url) {

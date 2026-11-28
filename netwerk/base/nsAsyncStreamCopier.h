@@ -11,15 +11,16 @@
 #include "nsStreamUtils.h"
 #include "nsCOMPtr.h"
 
-class nsIRequestObserver;
+class nsIRequestObserver153;
 
 //-----------------------------------------------------------------------------
 
 class nsAsyncStreamCopier final : public nsIAsyncStreamCopier,
-                                  nsIAsyncStreamCopier2 {
+                                  nsIAsyncStreamCopier2,
+                                  public nsIRequest153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
   NS_DECL_NSIASYNCSTREAMCOPIER
 
   // nsIAsyncStreamCopier2
@@ -53,7 +54,7 @@ class nsAsyncStreamCopier final : public nsIAsyncStreamCopier,
   nsCOMPtr<nsIInputStream> mSource;
   nsCOMPtr<nsIOutputStream> mSink;
 
-  nsCOMPtr<nsIRequestObserver> mObserver;
+  nsCOMPtr<nsIRequestObserver153> mObserver;
 
   nsCOMPtr<nsIEventTarget> mTarget;
 

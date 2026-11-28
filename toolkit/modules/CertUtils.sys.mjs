@@ -20,7 +20,7 @@ function checkCert(aChannel, aAllowNonBuiltInCerts) {
     return;
   }
 
-  let secInfo = aChannel.securityInfo;
+  let secInfo = aChannel.QueryInterface(Ci.nsIChannel153).securityInfo153;
   if (!secInfo.serverCert) {
     const noCertErr = "No server certificate.";
     throw new Components.Exception(noCertErr, Cr.NS_ERROR_ABORT);

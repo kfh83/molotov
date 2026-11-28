@@ -45,11 +45,11 @@ var tests = [
 function ChannelListener() {}
 
 ChannelListener.prototype = {
-  onStartRequest() {},
-  onDataAvailable() {
+  onStartRequest153() {},
+  onDataAvailable153() {
     do_throw("Should not get any data!");
   },
-  onStopRequest(request) {
+  onStopRequest153(request) {
     var upgrade_insecure_header = false;
     try {
       if (request.getRequestHeader("Upgrade-Insecure-Requests")) {
@@ -87,7 +87,7 @@ function run_next_test() {
     return;
   }
   channel = setupChannel(curTest.contentType);
-  channel.asyncOpen(new ChannelListener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener());
 }
 
 function run_test() {

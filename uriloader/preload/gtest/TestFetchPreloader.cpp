@@ -21,14 +21,15 @@ auto const ERROR_CANCEL = NS_ERROR_ABORT;
 auto const ERROR_ONSTOP = NS_ERROR_NET_INTERRUPT;
 auto const ERROR_THROW = NS_ERROR_FAILURE;
 
-class FakeChannel : public nsIChannel {
+class FakeChannel : public nsIChannel, public nsIChannel153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICHANNEL
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
 
   nsresult Start() {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     return listener->OnStartRequest(this);
   }
   nsresult Data(const nsACString& aData) {
@@ -37,14 +38,14 @@ class FakeChannel : public nsIChannel {
     }
     nsCOMPtr<nsIInputStream> is;
     NS_NewCStringInputStream(getter_AddRefs(is), aData);
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     return listener->OnDataAvailable(this, is, 0, aData.Length());
   }
   nsresult Stop(nsresult status) {
     if (NS_SUCCEEDED(mStatus)) {
       mStatus = status;
     }
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     listener->OnStopRequest(this, mStatus);
     mListener = nullptr;
     return mStatus;
@@ -55,10 +56,11 @@ class FakeChannel : public nsIChannel {
   bool mIsPending = false;
   bool mCanceled = false;
   nsresult mStatus = NS_OK;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
 };
 
-NS_IMPL_ISUPPORTS(FakeChannel, nsIChannel, nsIRequest)
+NS_IMPL_ISUPPORTS(FakeChannel, nsIChannel, nsIRequest, nsIChannel153,
+                  nsIRequest153)
 
 NS_IMETHODIMP FakeChannel::GetName(nsACString& result) { return NS_OK; }
 NS_IMETHODIMP FakeChannel::IsPending(bool* result) {
@@ -95,10 +97,10 @@ NS_IMETHODIMP FakeChannel::GetLoadFlags(nsLoadFlags* aLoadFlags) {
 NS_IMETHODIMP FakeChannel::SetLoadFlags(nsLoadFlags aLoadFlags) {
   return NS_OK;
 }
-NS_IMETHODIMP FakeChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+NS_IMETHODIMP FakeChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
-NS_IMETHODIMP FakeChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+NS_IMETHODIMP FakeChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 NS_IMETHODIMP FakeChannel::GetLoadGroup(nsILoadGroup** aLoadGroup) {
@@ -112,8 +114,10 @@ NS_IMETHODIMP FakeChannel::SetOriginalURI(nsIURI* aURI) { return NS_OK; }
 NS_IMETHODIMP FakeChannel::GetURI(nsIURI** aURI) { return NS_OK; }
 NS_IMETHODIMP FakeChannel::GetOwner(nsISupports** aOwner) { return NS_OK; }
 NS_IMETHODIMP FakeChannel::SetOwner(nsISupports* aOwner) { return NS_OK; }
-NS_IMETHODIMP FakeChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) { return NS_OK; }
-NS_IMETHODIMP FakeChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+NS_IMETHODIMP FakeChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
+  return NS_OK;
+}
+NS_IMETHODIMP FakeChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   return NS_OK;
 }
 NS_IMETHODIMP FakeChannel::GetParentProcessChannelHandle(
@@ -186,7 +190,7 @@ NS_IMETHODIMP FakeChannel::Open(nsIInputStream** aStream) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 NS_IMETHODIMP
-FakeChannel::AsyncOpen(nsIStreamListener* aListener) {
+FakeChannel::AsyncOpen(nsIStreamListener153* aListener) {
   mIsPending = true;
   mListener = aListener;
   return NS_OK;
@@ -210,10 +214,11 @@ class FakePreloader : public mozilla::FetchPreloader {
   }
 };
 
-class FakeListener : public nsIStreamListener {
+class FakeListener : public nsIStreamListener153, public nsIStreamListener {
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   enum { Never, OnStart, OnData, OnStop } mCancelIn = Never;
 
@@ -229,7 +234,8 @@ class FakeListener : public nsIStreamListener {
   virtual ~FakeListener() = default;
 };
 
-NS_IMPL_ISUPPORTS(FakeListener, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(FakeListener, nsIStreamListener153, nsIStreamListener,
+                  nsIRequestObserver153, nsIRequestObserver)
 
 NS_IMETHODIMP FakeListener::OnStartRequest(nsIRequest* request) {
   EXPECT_FALSE(mOnStart);

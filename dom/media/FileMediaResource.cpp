@@ -54,7 +54,7 @@ nsresult FileMediaResource::GetCachedRanges(MediaByteRangeSet& aRanges) {
   return NS_OK;
 }
 
-nsresult FileMediaResource::Open(nsIStreamListener** aStreamListener) {
+nsresult FileMediaResource::Open(nsIStreamListener153** aStreamListener) {
   NS_ASSERTION(NS_IsMainThread(), "Only call on main thread");
   MOZ_ASSERT(aStreamListener);
 
@@ -125,7 +125,7 @@ already_AddRefed<nsIPrincipal> FileMediaResource::GetCurrentPrincipal() {
 bool FileMediaResource::HadCrossOriginRedirects() {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(mChannel);
   if (!timedChannel) {
     return false;
   }

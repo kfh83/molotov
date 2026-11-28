@@ -14,6 +14,7 @@
 #include "nsIChannel.h"
 #include "nsIInputStream.h"
 #include "nsITraceableChannel.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsProxyRelease.h"
 #include "nsQueryObject.h"
 #include "nsSocketTransportService2.h"
@@ -185,7 +186,7 @@ void StreamFilterParent::Bind(ParentEndpoint&& aEndpoint) {
 void StreamFilterParent::Init(nsIChannel* aChannel) {
   mChannel = aChannel;
 
-  nsCOMPtr<nsITraceableChannel> traceable = do_QueryInterface(aChannel);
+  nsCOMPtr<nsITraceableChannel153> traceable = do_QueryInterface(aChannel);
   if (MOZ_UNLIKELY(!traceable)) {
     // nsViewSourceChannel is not nsITraceableChannel, but wraps one. Unwrap it.
     nsCOMPtr<nsIViewSourceChannel> vsc = do_QueryInterface(aChannel);
@@ -214,7 +215,7 @@ NS_IMETHODIMP
 StreamFilterParent::CheckListenerChain() {
   AssertIsMainThread();
 
-  nsCOMPtr<nsIThreadRetargetableStreamListener> trsl =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> trsl =
       do_QueryInterface(mOrigListener);
   if (trsl) {
     return trsl->CheckListenerChain();
@@ -235,7 +236,7 @@ StreamFilterParent::OnDataFinished(nsresult aStatus) {
     return NS_OK;
   }
 
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mOrigListener);
 
   if (listener) {
@@ -461,7 +462,7 @@ nsresult StreamFilterParent::Write(Data& aData) {
       NS_ASSIGNMENT_DEPEND);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsIStreamListener> origListener = mOrigListener;
+  nsCOMPtr<nsIStreamListener153> origListener = mOrigListener;
   rv = origListener->OnDataAvailable(mChannel, stream, mOffset, aData.Length());
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -563,12 +564,12 @@ StreamFilterParent::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-StreamFilterParent::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+StreamFilterParent::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-StreamFilterParent::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+StreamFilterParent::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -589,11 +590,12 @@ StreamFilterParent::OnStartRequest(nsIRequest* aRequest) {
   mBeforeOnStartRequest = false;
   if (aRequest != mChannel) {
     nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest);
-    nsCOMPtr<nsILoadInfo> loadInfo = channel ? channel->LoadInfo() : nullptr;
+    nsCOMPtr<nsILoadInfo153> loadInfo =
+        channel ? NS_ChannelLoadInfo(channel) : nullptr;
     mChannel = std::move(channel);
 
     if (!(loadInfo &&
-          loadInfo->RedirectChainIncludingInternalRedirects().IsEmpty())) {
+          loadInfo->RedirectChainIncludingInternalRedirects153().IsEmpty())) {
       mDisconnected = true;
       mDisconnectedByOnStartRequest = true;
 
@@ -633,7 +635,7 @@ StreamFilterParent::OnStartRequest(nsIRequest* aRequest) {
     }
   }
 
-  nsCOMPtr<nsIStreamListener> origListener = mOrigListener;
+  nsCOMPtr<nsIStreamListener153> origListener = mOrigListener;
   nsresult rv = origListener->OnStartRequest(aRequest);
 
   // Important: Do this only *after* running the next listener in the chain, so
@@ -701,7 +703,7 @@ nsresult StreamFilterParent::EmitStopRequest(nsresult aStatusCode) {
   MOZ_ASSERT(!mSentStop);
 
   mSentStop = true;
-  nsCOMPtr<nsIStreamListener> origListener = mOrigListener;
+  nsCOMPtr<nsIStreamListener153> origListener = mOrigListener;
   nsresult rv = origListener->OnStopRequest(mChannel, aStatusCode);
 
   if (mLoadGroup && !mDisconnected) {
@@ -793,7 +795,7 @@ StreamFilterParent::OnDataAvailable(nsIRequest* aRequest,
     }
 
     mOffset += aCount;
-    nsCOMPtr<nsIStreamListener> origListener = mOrigListener;
+    nsCOMPtr<nsIStreamListener153> origListener = mOrigListener;
     return origListener->OnDataAvailable(aRequest, aInputStream,
                                          mOffset - aCount, aCount);
   }
@@ -943,9 +945,13 @@ void StreamFilterParent::ActorDestroy(ActorDestroyReason aWhy) {
 
 NS_INTERFACE_MAP_BEGIN(StreamFilterParent)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStreamListener)
 NS_INTERFACE_MAP_END
 

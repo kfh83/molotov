@@ -36,21 +36,21 @@ add_task(async function test_redirect_property() {
       loadingPrincipal:
         ssm.createContentPrincipalFromOrigin("http://localhost"),
       contentPolicyType: Ci.nsIContentPolicy.TYPE_XMLHTTPREQUEST,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     });
 
-    channel.asyncOpen({
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
 
-      onStartRequest() {},
+      onStartRequest153() {},
 
-      onStopRequest(request) {
+      onStopRequest153(request) {
         let properties = request.QueryInterface(Ci.nsIPropertyBag);
         let id = properties.getProperty("redirectedByExtension");
         resolve({ id, url: request.QueryInterface(Ci.nsIChannel).URI.spec });
       },
 
-      onDataAvailable() {},
+      onDataAvailable153() {},
     });
   });
 

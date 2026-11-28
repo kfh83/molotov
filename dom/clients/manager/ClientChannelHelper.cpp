@@ -57,7 +57,7 @@ class ClientChannelHelper : public nsIInterfaceRequestor,
     return NS_ERROR_NO_INTERFACE;
   }
 
-  virtual void CreateClient(nsILoadInfo* aLoadInfo, nsIPrincipal* aPrincipal) {
+  virtual void CreateClient(nsILoadInfo153* aLoadInfo, nsIPrincipal* aPrincipal) {
     CreateClientForPrincipal(aLoadInfo, aPrincipal, mEventTarget);
   }
 
@@ -72,8 +72,8 @@ class ClientChannelHelper : public nsIInterfaceRequestor,
       return rv;
     }
 
-    nsCOMPtr<nsILoadInfo> oldLoadInfo = aOldChannel->LoadInfo();
-    nsCOMPtr<nsILoadInfo> newLoadInfo = aNewChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> oldLoadInfo = NS_ChannelLoadInfo(aOldChannel);
+    nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(aNewChannel);
 
     UniquePtr<ClientSource> reservedClient =
         oldLoadInfo->TakeReservedClientSource();
@@ -192,7 +192,7 @@ class ClientChannelHelper : public nsIInterfaceRequestor,
 
   NS_DECL_ISUPPORTS
 
-  virtual void CreateClientForPrincipal(nsILoadInfo* aLoadInfo,
+  virtual void CreateClientForPrincipal(nsILoadInfo153* aLoadInfo,
                                         nsIPrincipal* aPrincipal,
                                         nsISerialEventTarget* aEventTarget) {
     // Create the new ClientSource.  This should only happen for window
@@ -218,7 +218,7 @@ class ClientChannelHelperParent final : public ClientChannelHelper {
     SetFutureSourceInfo(Nothing());
   }
 
-  void CreateClient(nsILoadInfo* aLoadInfo, nsIPrincipal* aPrincipal) override {
+  void CreateClient(nsILoadInfo153* aLoadInfo, nsIPrincipal* aPrincipal) override {
     CreateClientForPrincipal(aLoadInfo, aPrincipal, mEventTarget);
   }
 
@@ -242,7 +242,7 @@ class ClientChannelHelperParent final : public ClientChannelHelper {
   Maybe<ClientInfo> mRecentFutureSourceInfo;
 
  public:
-  void CreateClientForPrincipal(nsILoadInfo* aLoadInfo,
+  void CreateClientForPrincipal(nsILoadInfo153* aLoadInfo,
                                 nsIPrincipal* aPrincipal,
                                 nsISerialEventTarget* aEventTarget) override {
     // If we're managing redirects in the parent, then we don't want
@@ -306,7 +306,7 @@ nsresult AddClientChannelHelperInternal(nsIChannel* aChannel,
   MOZ_DIAGNOSTIC_ASSERT(reservedClientInfo.isNothing() ||
                         initialClientInfo.isNothing());
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   nsCOMPtr<nsIPrincipal> channelForeignPartitionedPrincipal;
   nsresult rv = StoragePrincipalHelper::GetPrincipal(
@@ -415,7 +415,7 @@ nsresult AddClientChannelHelperInChild(nsIChannel* aChannel,
 
 void CreateReservedSourceIfNeeded(nsIChannel* aChannel,
                                   nsISerialEventTarget* aEventTarget) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   const Maybe<ClientInfo>& reservedClientInfo =
       loadInfo->GetReservedClientInfo();
 

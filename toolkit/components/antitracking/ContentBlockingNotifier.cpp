@@ -220,7 +220,7 @@ void ReportBlockingToConsole(nsIChannel* aChannel, nsIURI* aURI,
   uint64_t windowID = nsContentUtils::GetInnerWindowID(aChannel);
   // Get the window ID from the target BrowsingContext, if appropriate, since
   // we're blocking the navigation.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (RefPtr targetBrowsingContext = loadInfo->GetTargetBrowsingContext()) {
     if (auto* windowContext =
             targetBrowsingContext->GetCurrentWindowContext()) {
@@ -375,7 +375,7 @@ void NotifyEventInParent(
     const Maybe<CanvasFingerprintingEvent>& aCanvasFingerprintingEvent) {
   MOZ_ASSERT(XRE_IsParentProcess());
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aTrackingChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aTrackingChannel);
   RefPtr<dom::BrowsingContext> bc;
   loadInfo->GetBrowsingContext(getter_AddRefs(bc));
 

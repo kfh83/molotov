@@ -314,6 +314,7 @@ ThirdPartyUtil::IsThirdPartyChannel(nsIChannel* aChannel, nsIURI* aURI,
 
   BasePrincipal* loadingPrincipal = nullptr;
   nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   if (!doForce) {
     parentIsThird = loadInfo->GetIsInThirdPartyContext();

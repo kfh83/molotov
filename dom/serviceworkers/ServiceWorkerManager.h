@@ -156,7 +156,7 @@ class ServiceWorkerManager final : public nsIServiceWorkerManager,
   bool IsAvailable(nsIPrincipal* aPrincipal, nsIURI* aURI,
                    nsIChannel* aChannel);
 
-  void DispatchFetchEvent(nsIInterceptedChannel* aChannel, ErrorResult& aRv);
+  void DispatchFetchEvent(nsIInterceptedChannel153* aChannel, ErrorResult& aRv);
 
   void Update(const ClientInfo& aClientInfo, nsIPrincipal* aPrincipal,
               const nsACString& aScope, nsCString aNewestWorkerScriptUrl,

@@ -748,7 +748,8 @@ SelectClientAuthCertificate::Run() {
       if (channel) {
         nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
         uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-        httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
+        httpsOnlyStatus |=
+            nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
         loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
       }
     }

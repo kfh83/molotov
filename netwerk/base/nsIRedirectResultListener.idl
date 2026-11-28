@@ -17,5 +17,35 @@ interface nsIRedirectResultListener : nsISupports
    *         Indicated whether the redirect will be proceeding, or not (i.e.
    *         has been canceled, or failed).
    */
-  void onRedirectResult(in nsresult status);
+  void onRedirectResult(in boolean proceeding);
 };
+
+/**
+ * nsIRedirectResultListener as later versions declare it, with the redirect
+ * status instead of a flag.
+ */
+[scriptable, uuid(79510103-b24b-48bd-b710-7c3a1f0ca7d0)]
+interface nsIRedirectResultListener153 : nsISupports
+{
+  /**
+   *  When an HTTP redirect has been processed (either successfully or not)
+   *  nsIHttpChannel will call this function if its callbacks implement this
+   *  interface.
+   *
+   *  @param proceeding
+   *         Indicated whether the redirect will be proceeding, or not (i.e.
+   *         has been canceled, or failed).
+   */
+  [binaryname(OnRedirectResult)]
+  void onRedirectResult153(in nsresult status);
+};
+
+%{C++
+// The 52 onRedirectResult of a class that implements
+// nsIRedirectResultListener153.
+#define NS_DECL_NSIREDIRECTRESULTLISTENER_52_ADAPTER                         \
+  NS_IMETHOD OnRedirectResult(bool aProceeding) override {                   \
+    return static_cast<nsIRedirectResultListener153*>(this)->OnRedirectResult( \
+        aProceeding ? NS_OK : NS_BINDING_ABORTED);                           \
+  }
+%}

@@ -52,17 +52,36 @@ class InterceptedHttpChannel final
       public HttpAsyncAborter<InterceptedHttpChannel>,
       public nsIInterceptedChannel,
       public nsICacheInfoChannel,
+      public nsICacheInfoChannel153,
       public nsIAsyncVerifyRedirectCallback,
       public nsIThreadRetargetableRequest,
       public nsIThreadRetargetableStreamListener {
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIINTERCEPTEDCHANNEL
   NS_DECL_NSICACHEINFOCHANNEL
+  NS_DECL_NSICACHEINFOCHANNEL_52_ADAPTER
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
   NS_DECL_NSIREQUESTOBSERVER
   NS_DECL_NSISTREAMLISTENER
   NS_DECL_NSITHREADRETARGETABLEREQUEST
   NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+
+  NS_IMETHOD GetResponseSynthesized(bool* aResponseSynthesized) override {
+    NS_ENSURE_ARG_POINTER(aResponseSynthesized);
+    *aResponseSynthesized = !!mSynthesizedResponseHead;
+    return NS_OK;
+  }
+
+  // The 52 nsIInterceptedChannel tear-off writes the synthesized body into
+  // this pipe.
+  nsresult GetResponseBody52(nsIOutputStream** aResponseBody);
+  nsresult FinishSynthesizedResponse52(const nsACString& aFinalURLSpec);
+
+ private:
+  class InterceptedChannel52;
+
+  nsCOMPtr<nsIAsyncInputStream> mResponseBody52Input;
+  nsCOMPtr<nsIAsyncOutputStream> mResponseBody52Output;
 
  private:
   friend class HttpAsyncAborter<InterceptedHttpChannel>;

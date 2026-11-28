@@ -57,7 +57,7 @@ function Listener(tlsFlags) {
 
 let gTestsRun = 0;
 Listener.prototype = {
-  onStartRequest(request) {
+  onStartRequest153(request) {
     request
       .QueryInterface(Ci.nsIHttpChannel)
       .QueryInterface(Ci.nsIHttpChannelInternal);
@@ -80,10 +80,10 @@ Listener.prototype = {
       previousHashKeys[this.tlsFlags] = hashKey;
     }
   },
-  onDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
-  onStopRequest() {
+  onStopRequest153() {
     gTestsRun++;
     if (gTestsRun == randomFlagValues.length) {
       gTestsRun = 0;
@@ -103,7 +103,7 @@ function doTest() {
   for (let tlsFlags of randomFlagValues) {
     let chan = makeChan(URL, tlsFlags);
     let listener = new Listener(tlsFlags);
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   }
 }
 

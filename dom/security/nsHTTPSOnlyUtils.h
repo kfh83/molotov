@@ -30,8 +30,8 @@ class nsHTTPSOnlyUtils {
    */
   static UpgradeMode GetUpgradeMode(
       bool aFromPrivateWindow,
-      nsILoadInfo::SchemelessInputType aSchemelessInputType =
-          nsILoadInfo::SchemelessInputTypeUnset);
+      nsILoadInfo153::SchemelessInputType aSchemelessInputType =
+          nsILoadInfo153::SchemelessInputTypeUnset);
 
   /**
    * Returns the upgrade mode which should be used for a given load, based on
@@ -39,7 +39,7 @@ class nsHTTPSOnlyUtils {
    * @param aLoadInfo Load info for the load in question.
    * @return          Upgrade mode as an enum.
    */
-  static UpgradeMode GetUpgradeMode(nsILoadInfo* aLoadInfo);
+  static UpgradeMode GetUpgradeMode(nsILoadInfo153* aLoadInfo);
 
   /**
    * Potentially fires an http request for a top-level load (provided by
@@ -59,7 +59,7 @@ class nsHTTPSOnlyUtils {
    * @param  aLoadInfo nsILoadInfo of request
    * @return           true if request should get upgraded
    */
-  static bool ShouldUpgradeRequest(nsIURI* aURI, nsILoadInfo* aLoadInfo);
+  static bool ShouldUpgradeRequest(nsIURI* aURI, nsILoadInfo153* aLoadInfo);
 
   /**
    * Determines if a request should get upgraded because of the HTTPS-Only mode.
@@ -68,7 +68,7 @@ class nsHTTPSOnlyUtils {
    * @param  aLoadInfo nsILoadInfo of request
    * @return           true if request should get upgraded
    */
-  static bool ShouldUpgradeWebSocket(nsIURI* aURI, nsILoadInfo* aLoadInfo);
+  static bool ShouldUpgradeWebSocket(nsIURI* aURI, nsILoadInfo153* aLoadInfo);
 
   /**
    * Determines if we might get stuck in an upgrade-downgrade-endless loop
@@ -91,7 +91,7 @@ class nsHTTPSOnlyUtils {
     EnforceForHTTPSRR,
   };
   static bool IsUpgradeDowngradeEndlessLoop(
-      nsIURI* aOldURI, nsIURI* aNewURI, nsILoadInfo* aLoadInfo,
+      nsIURI* aOldURI, nsIURI* aNewURI, nsILoadInfo153* aLoadInfo,
       const mozilla::EnumSet<UpgradeDowngradeEndlessLoopOptions>& aOptions =
           {});
 
@@ -104,7 +104,7 @@ class nsHTTPSOnlyUtils {
    * @return           true if request should get upgraded
    */
   static bool ShouldUpgradeHttpsFirstRequest(nsIURI* aURI,
-                                             nsILoadInfo* aLoadInfo);
+                                             nsILoadInfo153* aLoadInfo);
 
   /**
    * Determines if the request was previously upgraded with HTTPS-First, creates
@@ -137,7 +137,7 @@ class nsHTTPSOnlyUtils {
    */
   static void LogLocalizedString(const char* aName,
                                  const nsTArray<nsString>& aParams,
-                                 uint32_t aFlags, nsILoadInfo* aLoadInfo,
+                                 uint32_t aFlags, nsILoadInfo153* aLoadInfo,
                                  nsIURI* aURI = nullptr,
                                  bool aUseHttpsFirst = false);
 
@@ -166,7 +166,7 @@ class nsHTTPSOnlyUtils {
    * @param  aLoadInfo nsILoadInfo of request
    * @return           true if it's safe to accept
    */
-  static bool IsSafeToAcceptCORSOrMixedContent(nsILoadInfo* aLoadInfo);
+  static bool IsSafeToAcceptCORSOrMixedContent(nsILoadInfo153* aLoadInfo);
 
   /**
    * Checks if two URIs are same origin modulo the difference that
@@ -186,7 +186,7 @@ class nsHTTPSOnlyUtils {
    *                  be added (needs to match aURI)
    */
   static nsresult AddHTTPSFirstException(nsCOMPtr<nsIURI> aURI,
-                                         nsILoadInfo* const aLoadInfo);
+                                         nsILoadInfo153* const aLoadInfo);
 
   /**
    * Determines which HTTPS-Only status flags should get propagated to
@@ -222,7 +222,7 @@ class nsHTTPSOnlyUtils {
    *    recorded to telemetry.
    */
   static void SubmitHTTPSFirstTelemetry(
-      nsCOMPtr<nsILoadInfo> const& aLoadInfo,
+      nsCOMPtr<nsILoadInfo153> const& aLoadInfo,
       RefPtr<HTTPSFirstDowngradeData> const& aHttpsFirstDowngradeData);
 
  private:
@@ -242,7 +242,7 @@ class nsHTTPSOnlyUtils {
    * @param [aUseHttpsFirst] Optional: Log using HTTPS-First (vs. HTTPS-Only)
    */
   static void LogMessage(const nsAString& aMessage, uint32_t aFlags,
-                         nsILoadInfo* aLoadInfo, nsIURI* aURI = nullptr,
+                         nsILoadInfo153* aLoadInfo, nsIURI* aURI = nullptr,
                          bool aUseHttpsFirst = false);
 
   /**
@@ -274,7 +274,7 @@ class nsHTTPSOnlyUtils {
    * @param aLoadInfo The loadinfo of the request
    * @return          true if the request is exempt
    */
-  static bool IsExemptedExtensionRequest(nsIURI* aURI, nsILoadInfo* aLoadInfo);
+  static bool IsExemptedExtensionRequest(nsIURI* aURI, nsILoadInfo153* aLoadInfo);
 };
 
 /**
@@ -286,6 +286,7 @@ class nsHTTPSOnlyUtils {
  * the exception page.
  */
 class TestHTTPAnswerRunnable final : public mozilla::Runnable,
+                                     public nsIStreamListener153,
                                      public nsIStreamListener,
                                      public nsIInterfaceRequestor,
                                      public nsITimerCallback {
@@ -295,8 +296,9 @@ class TestHTTPAnswerRunnable final : public mozilla::Runnable,
   // really only care about ::OnStartRequest.
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIRUNNABLE
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSITIMERCALLBACK
 

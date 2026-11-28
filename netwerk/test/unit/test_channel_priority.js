@@ -41,7 +41,7 @@ function makeRequest(uri) {
   });
   requestChannel.QueryInterface(Ci.nsISupportsPriority);
   requestChannel.priority = Ci.nsISupportsPriority.PRIORITY_HIGHEST;
-  requestChannel.asyncOpen(new ChannelListener(checkResponse, requestChannel));
+  requestChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkResponse, requestChannel));
 }
 
 function checkResponse(request, buffer, requestChannel) {

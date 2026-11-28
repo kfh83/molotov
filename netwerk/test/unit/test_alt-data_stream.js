@@ -60,14 +60,14 @@ function run_test() {
 
   var chan = make_channel(URL);
 
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType(
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153(
     altContentType,
     "",
-    Ci.nsICacheInfoChannel.ASYNC
+    Ci.nsICacheInfoChannel153.ASYNC
   );
 
-  chan.asyncOpen(new ChannelListener(readServerContent, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(readServerContent, null));
   do_test_pending();
 }
 
@@ -75,13 +75,13 @@ function run_test() {
 var os;
 
 function readServerContent(request, buffer) {
-  var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(buffer, responseContent);
   Assert.equal(cc.alternativeDataType, "");
 
   executeSoon(() => {
-    os = cc.openAlternativeOutputStream(altContentType, altContent.length);
+    os = cc.openAlternativeOutputStream153(altContentType, altContent.length);
     // Write a quarter of the alt data content
     os.write(altContent, firstChunkSize);
 
@@ -91,20 +91,20 @@ function readServerContent(request, buffer) {
 
 function openAltChannel() {
   var chan = make_channel(URL);
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType(
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153(
     altContentType,
     "",
-    Ci.nsICacheInfoChannel.ASYNC
+    Ci.nsICacheInfoChannel153.ASYNC
   );
 
-  chan.asyncOpen(altDataListener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(altDataListener);
 }
 
 var altDataListener = {
   buffer: "",
-  onStartRequest() {},
-  onDataAvailable(request, stream, offset, count) {
+  onStartRequest153() {},
+  onDataAvailable153(request, stream, offset, count) {
     let string = NetUtil.readInputStreamToString(stream, count);
     this.buffer += string;
 
@@ -120,8 +120,8 @@ var altDataListener = {
       os.close();
     }
   },
-  onStopRequest(request) {
-    var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  onStopRequest153(request) {
+    var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
     Assert.equal(cc.alternativeDataType, altContentType);
     Assert.equal(this.buffer.length, altContent.length);
     Assert.equal(this.buffer, altContent);
@@ -131,25 +131,25 @@ var altDataListener = {
 
 function openAltChannelWithOriginalContent() {
   var chan = make_channel(URL);
-  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-  cc.preferAlternativeDataType(
+  var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+  cc.preferAlternativeDataType153(
     altContentType,
     "",
-    Ci.nsICacheInfoChannel.SERIALIZE
+    Ci.nsICacheInfoChannel153.SERIALIZE
   );
 
-  chan.asyncOpen(originalListener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(originalListener);
 }
 
 var originalListener = {
   buffer: "",
-  onStartRequest() {},
-  onDataAvailable(request, stream, offset, count) {
+  onStartRequest153() {},
+  onDataAvailable153(request, stream, offset, count) {
     let string = NetUtil.readInputStreamToString(stream, count);
     this.buffer += string;
   },
-  onStopRequest(request) {
-    var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  onStopRequest153(request) {
+    var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
     Assert.equal(cc.alternativeDataType, altContentType);
     Assert.equal(this.buffer.length, responseContent.length);
     Assert.equal(this.buffer, responseContent);

@@ -107,18 +107,18 @@ Http3CheckListener.prototype = {
   onDataAvailableFired: false,
   expectedRoute: "",
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
     Assert.equal(request.status, Cr.NS_OK);
     Assert.equal(request.responseStatus, 200);
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     dump("status is " + status + "\n");
     // Assert.equal(status, Cr.NS_OK);
     let routed = "NA";
@@ -145,7 +145,7 @@ WaitForHttp3Listener.prototype = new Http3CheckListener();
 WaitForHttp3Listener.prototype.uri = "";
 WaitForHttp3Listener.prototype.h3AltSvc = "";
 
-WaitForHttp3Listener.prototype.onStopRequest = function testOnStopRequest(
+WaitForHttp3Listener.prototype.onStopRequest153 = function testOnStopRequest(
   request,
   status
 ) {
@@ -186,7 +186,7 @@ function doTest(uri, expectedRoute, altSvc) {
   listener.expectedRoute = expectedRoute;
   listener.h3AltSvc = altSvc;
   chan.setRequestHeader("x-altsvc", altSvc, false);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 // Test Alt-Svc for http3.
@@ -205,21 +205,21 @@ PerfHttp3Listener.prototype.amount = 0;
 PerfHttp3Listener.prototype.bytesRead = 0;
 PerfHttp3Listener.prototype.startTime = 0;
 
-PerfHttp3Listener.prototype.onStartRequest = function testOnStartRequest(
+PerfHttp3Listener.prototype.onStartRequest153 = function testOnStartRequest(
   request
 ) {
   this.startTime = performance.now();
-  Http3CheckListener.prototype.onStartRequest.call(this, request);
+  Http3CheckListener.prototype.onStartRequest153.call(this, request);
 };
 
-PerfHttp3Listener.prototype.onDataAvailable = function testOnStopRequest(
+PerfHttp3Listener.prototype.onDataAvailable153 = function testOnStopRequest(
   request,
   stream,
   off,
   cnt
 ) {
   this.bytesRead += cnt;
-  Http3CheckListener.prototype.onDataAvailable.call(
+  Http3CheckListener.prototype.onDataAvailable153.call(
     this,
     request,
     stream,
@@ -228,12 +228,12 @@ PerfHttp3Listener.prototype.onDataAvailable = function testOnStopRequest(
   );
 };
 
-PerfHttp3Listener.prototype.onStopRequest = function testOnStopRequest(
+PerfHttp3Listener.prototype.onStopRequest153 = function testOnStopRequest(
   request,
   status
 ) {
   let stopTime = performance.now();
-  Http3CheckListener.prototype.onStopRequest.call(this, request, status);
+  Http3CheckListener.prototype.onStopRequest153.call(this, request, status);
   if (this.bytesRead != this.amount) {
     dump("Wrong number of bytes...");
   } else {
@@ -251,7 +251,7 @@ function test_download() {
   listener.expectedRoute = h3Route;
   listener.amount = 1024 * 1024;
   let chan = makeChan(httpsOrigin + listener.amount.toString());
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 

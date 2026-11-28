@@ -29,13 +29,15 @@ class PrincipalInfo;
  * Online implementation of the nsISpeechRecognitionService interface
  */
 class OnlineSpeechRecognitionService : public nsISpeechRecognitionService,
+                                       public nsIStreamListener153,
                                        public nsIStreamListener {
  public:
   // Add XPCOM glue code
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSISPEECHRECOGNITIONSERVICE
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   /**
    * Listener responsible for handling the events raised by the TrackEncoder

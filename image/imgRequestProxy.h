@@ -44,7 +44,9 @@ class imgRequestProxy : public mozilla::PreloaderBase,
                         public imgIRequest,
                         public mozilla::image::IProgressObserver,
                         public nsISupportsPriority,
-                        public nsITimedChannel {
+                        public nsITimedChannel,
+                        public nsITimedChannel153,
+                        public nsIRequest153 {
  protected:
   virtual ~imgRequestProxy();
 
@@ -57,7 +59,7 @@ class imgRequestProxy : public mozilla::PreloaderBase,
   MOZ_DECLARE_REFCOUNTED_TYPENAME(imgRequestProxy)
   NS_DECL_ISUPPORTS
   NS_DECL_IMGIREQUEST
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
   NS_DECL_NSISUPPORTSPRIORITY
   // nsITimedChannel declared below
 
@@ -190,7 +192,7 @@ class imgRequestProxy : public mozilla::PreloaderBase,
   //   (b) whether mOwner has instantiated its image yet
   already_AddRefed<ProgressTracker> GetProgressTracker() const;
 
-  nsITimedChannel* TimedChannel();
+  nsITimedChannel153* TimedChannel();
 
   already_AddRefed<Image> GetImage() const;
   bool HasImage() const;
@@ -203,7 +205,8 @@ class imgRequestProxy : public mozilla::PreloaderBase,
   virtual already_AddRefed<imgRequestProxy> NewClonedProxy();
 
  public:
-  NS_FORWARD_SAFE_NSITIMEDCHANNEL(TimedChannel())
+  NS_FORWARD_SAFE_NSITIMEDCHANNEL153(TimedChannel())
+  NS_DECL_NSITIMEDCHANNEL_52_ADAPTER
 
  protected:
   mozilla::UniquePtr<ProxyBehaviour> mBehaviour;

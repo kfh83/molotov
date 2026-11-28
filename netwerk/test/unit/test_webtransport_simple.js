@@ -45,7 +45,7 @@ function channelOpenPromise(chan, flags) {
     function finish(req, buffer) {
       resolve([req, buffer]);
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -74,7 +74,7 @@ add_task(async function test_wt_datagram() {
     true,
     [],
     Services.scriptSecurityManager.getSystemPrincipal(),
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     listener
   );
 
@@ -132,7 +132,7 @@ add_task(async function test_connect_wt() {
       true,
       [],
       Services.scriptSecurityManager.getSystemPrincipal(),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       listener
     );
   });
@@ -155,7 +155,7 @@ add_task(async function test_redirect_wt() {
       true,
       [],
       Services.scriptSecurityManager.getSystemPrincipal(),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       listener
     );
   });
@@ -175,7 +175,7 @@ add_task(async function test_reject() {
       true,
       [],
       Services.scriptSecurityManager.getSystemPrincipal(),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       listener
     );
   });
@@ -199,7 +199,7 @@ async function test_closed(path) {
     true,
     [],
     Services.scriptSecurityManager.getSystemPrincipal(),
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     listener
   );
 
@@ -231,7 +231,7 @@ add_task(async function test_wt_stream_create() {
       true,
       [],
       Services.scriptSecurityManager.getSystemPrincipal(),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       listener
     );
   });
@@ -258,7 +258,7 @@ add_task(async function test_wt_stream_send_and_stats() {
       true,
       [],
       Services.scriptSecurityManager.getSystemPrincipal(),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       listener
     );
   });
@@ -299,7 +299,7 @@ add_task(async function test_wt_receive_stream_and_stats() {
     true,
     [],
     Services.scriptSecurityManager.getSystemPrincipal(),
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     listener
   );
 
@@ -342,7 +342,7 @@ add_task(async function test_wt_outgoing_bidi_stream() {
       true,
       [],
       Services.scriptSecurityManager.getSystemPrincipal(),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       listener
     );
   });
@@ -394,7 +394,7 @@ add_task(async function test_wt_incoming_bidi_stream() {
     true,
     [],
     Services.scriptSecurityManager.getSystemPrincipal(),
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     listener
   );
 
@@ -441,7 +441,7 @@ async function createWebTransportAndConnect() {
       true,
       [],
       Services.scriptSecurityManager.getSystemPrincipal(),
-      Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       listener
     );
   });

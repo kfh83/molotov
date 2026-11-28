@@ -30,6 +30,7 @@
 #include "nsStreamUtils.h"
 #include "nsThreadUtils.h"
 #include "nsJARProtocolHandler.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 using namespace mozilla;
 using namespace mozilla::net;
@@ -178,9 +179,14 @@ nsJARChannel::~nsJARChannel() {
 }
 
 NS_IMPL_ISUPPORTS_INHERITED(nsJARChannel, nsHashPropertyBag, nsIRequest,
-                            nsIChannel, nsIStreamListener, nsIRequestObserver,
+                            nsIRequest153, nsIChannel, nsIChannel153,
+                            nsIStreamListener, nsIStreamListener153,
+                            nsIRequestObserver, nsIRequestObserver153,
                             nsIThreadRetargetableRequest,
-                            nsIThreadRetargetableStreamListener, nsIJARChannel)
+                            nsIThreadRetargetableRequest153,
+                            nsIThreadRetargetableStreamListener,
+                            nsIThreadRetargetableStreamListener153,
+                            nsIJARChannel)
 
 nsresult nsJARChannel::Init(nsIURI* uri) {
   LOG(("nsJARChannel::Init [this=%p]\n", this));
@@ -622,12 +628,12 @@ nsJARChannel::SetLoadFlags(nsLoadFlags aLoadFlags) {
 }
 
 NS_IMETHODIMP
-nsJARChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsJARChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsJARChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsJARChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -689,13 +695,13 @@ nsJARChannel::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-nsJARChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+nsJARChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   NS_IF_ADDREF(*aLoadInfo = mLoadInfo);
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsJARChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+nsJARChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
   mLoadInfo = aLoadInfo;
   return NS_OK;
@@ -854,7 +860,7 @@ nsJARChannel::SetContentLength(int64_t aContentLength) {
 static void RecordZeroLengthEvent(bool aIsSync, const nsCString& aSpec,
                                   nsresult aStatus, bool aCanceled,
                                   const nsCString& aCanceledReason,
-                                  nsILoadInfo* aLoadInfo) {
+                                  nsILoadInfo153* aLoadInfo) {
   if (!StaticPrefs::network_jar_record_failure_reason()) {
     return;
   }
@@ -1101,7 +1107,7 @@ static void RecordZeroLengthEvent(bool aIsSync, const nsCString& aSpec,
 NS_IMETHODIMP
 nsJARChannel::Open(nsIInputStream** aStream) {
   LOG(("nsJARChannel::Open [this=%p]\n", this));
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -1155,9 +1161,9 @@ void nsJARChannel::SetOpened() {
 }
 
 NS_IMETHODIMP
-nsJARChannel::AsyncOpen(nsIStreamListener* aListener) {
+nsJARChannel::AsyncOpen(nsIStreamListener153* aListener) {
   LOG(("nsJARChannel::AsyncOpen [this=%p]\n", this));
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   if (NS_FAILED(rv)) {
@@ -1173,7 +1179,7 @@ nsJARChannel::AsyncOpen(nsIStreamListener* aListener) {
       mLoadInfo->GetSecurityMode() == 0 ||
           mLoadInfo->GetInitialSecurityCheckDone() ||
           (mLoadInfo->GetSecurityMode() ==
-               nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+               nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
            mLoadInfo->GetLoadingPrincipal() &&
            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
       "security flags in loadInfo but doContentSecurityCheck() not called");
@@ -1185,7 +1191,11 @@ nsJARChannel::AsyncOpen(nsIStreamListener* aListener) {
   mJarFile = nullptr;
 
   // Initialize mProgressSink
-  NS_QueryNotificationCallbacks(mCallbacks, mLoadGroup, mProgressSink);
+  nsCOMPtr<nsIProgressEventSink> progressSink;
+  NS_QueryNotificationCallbacks(mCallbacks, mLoadGroup, progressSink);
+  if (progressSink) {
+    mProgressSink = NS_ProgressEventSink153(progressSink);
+  }
 
   mListener = std::move(listener);
   mIsPending = true;
@@ -1299,7 +1309,7 @@ nsJARChannel::OnStartRequest(nsIRequest* req) {
   LOG(("nsJARChannel::OnStartRequest [this=%p %s]\n", this, mSpec.get()));
 
   mRequest = req;
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   nsresult rv = listener->OnStartRequest(this);
   if (NS_FAILED(rv)) {
     return rv;
@@ -1334,7 +1344,7 @@ nsJARChannel::OnStopRequest(nsIRequest* req, nsresult status) {
 
   if (NS_SUCCEEDED(mStatus)) mStatus = status;
 
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     if (!mOnDataCalled || NS_FAILED(status)) {
       RecordZeroLengthEvent(false, mSpec, status, mCanceled, mCanceledReason,
                             mLoadInfo);
@@ -1376,7 +1386,7 @@ nsJARChannel::OnDataAvailable(nsIRequest* req, nsIInputStream* stream,
   }
 
   mOnDataCalled = true;
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   rv = listener->OnDataAvailable(this, stream, offset, count);
 
   // simply report progress here instead of hooking ourselves up as a
@@ -1399,7 +1409,8 @@ NS_IMETHODIMP
 nsJARChannel::RetargetDeliveryTo(nsISerialEventTarget* aEventTarget) {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIThreadRetargetableRequest> request = do_QueryInterface(mRequest);
+  nsCOMPtr<nsIThreadRetargetableRequest153> request =
+      do_QueryInterface(mRequest);
   if (!request) {
     return NS_ERROR_NO_INTERFACE;
   }
@@ -1411,7 +1422,8 @@ NS_IMETHODIMP
 nsJARChannel::GetDeliveryTarget(nsISerialEventTarget** aEventTarget) {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIThreadRetargetableRequest> request = do_QueryInterface(mRequest);
+  nsCOMPtr<nsIThreadRetargetableRequest153> request =
+      do_QueryInterface(mRequest);
   if (!request) {
     return NS_ERROR_NO_INTERFACE;
   }
@@ -1423,7 +1435,7 @@ NS_IMETHODIMP
 nsJARChannel::CheckListenerChain() {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mListener);
   if (!listener) {
     return NS_ERROR_NO_INTERFACE;
@@ -1434,7 +1446,7 @@ nsJARChannel::CheckListenerChain() {
 
 NS_IMETHODIMP
 nsJARChannel::OnDataFinished(nsresult aStatus) {
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mListener);
   if (listener) {
     return listener->OnDataFinished(aStatus);

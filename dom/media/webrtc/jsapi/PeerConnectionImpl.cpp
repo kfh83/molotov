@@ -4809,7 +4809,7 @@ std::unique_ptr<NrSocketProxyConfig> PeerConnectionImpl::GetProxyConfig()
   TabId id = browserChild->GetTabId();
   Result<RefPtr<net::LoadInfo>, nsresult> maybeLoadInfo = net::LoadInfo::Create(
       doc->NodePrincipal(), doc->NodePrincipal(), doc,
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA);
   if (NS_WARN_IF(maybeLoadInfo.isErr())) {
     return nullptr;

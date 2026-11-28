@@ -47,7 +47,7 @@ add_task(async function test_cookie_ipv6() {
     loadUsingSystemPrincipal: true,
   });
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
   equal(Services.cookies.cookies.length, 1);
 });

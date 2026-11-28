@@ -18,7 +18,7 @@
 class nsIChannel;
 class nsINode;
 class nsIRequest;
-class nsIStreamListener;
+class nsIStreamListener153;
 
 namespace mozilla {
 
@@ -87,7 +87,7 @@ class PreloaderBase : public SupportsWeakPtr, public nsISupports {
   // argument will be the channel that loaded/loads the resource.
   // This method must keep to the nsIChannel.AsyncOpen contract.  A loader is
   // not obligated to re-implement this method when not necessarily needed.
-  virtual nsresult AsyncConsume(nsIStreamListener* aListener);
+  virtual nsresult AsyncConsume(nsIStreamListener153* aListener);
 
   // Accessor to the resource loading channel.
   nsIChannel* Channel() const { return mChannel; }

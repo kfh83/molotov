@@ -10,12 +10,14 @@
 namespace mozilla::dom {
 
 class ServiceWorkerInterceptController final
-    : public nsINetworkInterceptController {
+    : public nsINetworkInterceptController153,
+      public nsINetworkInterceptController {
   ~ServiceWorkerInterceptController() = default;
 
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSINETWORKINTERCEPTCONTROLLER
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER153
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER_52_ADAPTER
 };
 
 }  // namespace mozilla::dom

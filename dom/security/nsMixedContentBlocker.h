@@ -27,7 +27,7 @@ enum MixedContentTypes {
 
 using mozilla::OriginAttributes;
 
-class nsILoadInfo;  // forward declaration
+class nsILoadInfo153;  // forward declaration
 namespace mozilla::net {
 class nsProtocolProxyService;  // forward declaration
 }  // namespace mozilla::net
@@ -71,7 +71,7 @@ class nsMixedContentBlocker : public nsIContentPolicy,
    * Remaining parameters are from nsIContentPolicy::ShouldLoad().
    */
   static nsresult ShouldLoad(bool aHadInsecureImageRedirect,
-                             nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+                             nsIURI* aContentLocation, nsILoadInfo153* aLoadInfo,
                              bool aReportError, int16_t* aDecision);
   static void AccumulateMixedContentHSTS(
       nsIURI* aURI, bool aActive, const OriginAttributes& aOriginAttributes);

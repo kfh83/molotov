@@ -20,7 +20,8 @@
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS_INHERITED(SimpleChannel, nsBaseChannel, nsIChildChannel)
+NS_IMPL_ISUPPORTS_INHERITED(SimpleChannel, nsBaseChannel, nsIChildChannel,
+                            nsIChildChannel153)
 
 SimpleChannel::SimpleChannel(UniquePtr<SimpleChannelCallbacks>&& aCallbacks)
     : mCallbacks(std::move(aCallbacks)) {
@@ -43,7 +44,7 @@ nsresult SimpleChannel::OpenContentStream(bool async,
   return NS_OK;
 }
 
-nsresult SimpleChannel::BeginAsyncRead(nsIStreamListener* listener,
+nsresult SimpleChannel::BeginAsyncRead(nsIStreamListener153* listener,
                                        nsIRequest** request,
                                        nsICancelable** cancelableRequest) {
   NS_ENSURE_TRUE(mCallbacks, NS_ERROR_UNEXPECTED);
@@ -90,7 +91,7 @@ SimpleChannel::ConnectParent(uint32_t aId) {
 }
 
 NS_IMETHODIMP
-SimpleChannel::CompleteRedirectSetup(nsIStreamListener* aListener) {
+SimpleChannel::CompleteRedirectSetup(nsIStreamListener153* aListener) {
   return AsyncOpen(aListener);
 }
 

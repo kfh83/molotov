@@ -76,7 +76,7 @@ function makeChan(uri) {
   let chan = NetUtil.newChannel({
     uri,
     loadingPrincipal: createPrincipal(uri),
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   }).QueryInterface(Ci.nsIHttpChannel);
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
@@ -94,17 +94,17 @@ WaitForHttp3Listener.prototype = {
   onDataAvailableFired: false,
   expectedRoute: "",
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
     Assert.equal(request.responseStatus, 200);
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request) {
+  onStopRequest153: function testOnStopRequest(request) {
     let routed = "NA";
     try {
       routed = request.getRequestHeader("Alt-Used");
@@ -152,7 +152,7 @@ function doTest(uri, expectedRoute, altSvc, expectedH3Version, retries = 0) {
   listener.expectedRoute = expectedRoute;
   listener.h3AltSvc = altSvc;
   chan.setRequestHeader("x-altsvc", altSvc, false);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 // Test Alt-Svc for http3.

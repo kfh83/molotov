@@ -212,16 +212,18 @@ void DynamicFpiRedirectHeuristic(nsIChannel* aOldChannel, nsIURI* aOldURI,
 
   LOG_SPEC(("Checking dfpi redirect-heuristic for %s", _spec), aOldURI);
 
-  nsCOMPtr<nsILoadInfo> oldLoadInfo = aOldChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> oldLoadInfo = NS_ChannelLoadInfo(aOldChannel);
   MOZ_ASSERT(oldLoadInfo);
 
-  nsCOMPtr<nsILoadInfo> newLoadInfo = aNewChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> newLoadInfo = NS_ChannelLoadInfo(aNewChannel);
   MOZ_ASSERT(newLoadInfo);
 
+  bool oldIsDocument = false;
+  NS_GetIsDocumentChannel(aOldChannel, &oldIsDocument);
   ExtContentPolicyType contentType =
       oldLoadInfo->GetExternalContentPolicyType();
   if (contentType != ExtContentPolicy::TYPE_DOCUMENT ||
-      !aOldChannel->IsDocument()) {
+      !oldIsDocument) {
     LOG_SPEC(("Ignoring redirect for %s because it's not a document", _spec),
              aOldURI);
     // We care about document redirects only.
@@ -250,7 +252,7 @@ void DynamicFpiRedirectHeuristic(nsIChannel* aOldChannel, nsIURI* aOldURI,
 
   nsCOMPtr<nsIPrincipal> oldPrincipal;
   const nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>& chain =
-      oldLoadInfo->RedirectChain();
+      oldLoadInfo->RedirectChain153();
   if (!chain.IsEmpty()) {
     rv = chain[0]->GetPrincipal(getter_AddRefs(oldPrincipal));
     if (NS_WARN_IF(NS_FAILED(rv))) {

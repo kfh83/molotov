@@ -80,7 +80,7 @@ function run_test() {
   httpServer.start(-1);
 
   var chan = make_channel(URL + "/content");
-  chan.asyncOpen(new ChannelListener(firstTimeThrough, null, CL_IGNORE_CL));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(firstTimeThrough, null, CL_IGNORE_CL));
   do_test_pending();
 }
 
@@ -89,7 +89,7 @@ function firstTimeThrough() {
   Services.prefs.setIntPref("browser.cache.disk.max_entry_size", 1);
 
   var chan = make_channel(URL + "/content");
-  chan.asyncOpen(new ChannelListener(finish_test, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null));
 }
 
 function finish_test(request, buffer) {

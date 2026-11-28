@@ -985,7 +985,7 @@ nsresult CheckCSPFrameAncestorPolicy(nsIChannel* aChannel,
                                      nsIContentSecurityPolicy** aOutCSP) {
   MOZ_ASSERT(aChannel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType contentType = loadInfo->GetExternalContentPolicyType();
   // frame-ancestor check only makes sense for subdocument and object loads,
   // if this is not a load of such type, there is nothing to do here.
@@ -1118,7 +1118,7 @@ void EnforceXFrameOptionsCheck(nsIChannel* aChannel,
 
   if (isFrameOptionsIgnored) {
     // log warning to console that xfo is ignored because of CSP
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     uint64_t innerWindowID = loadInfo->GetInnerWindowID();
     bool privateWindow = loadInfo->GetOriginAttributes().IsPrivateBrowsing();
     AutoTArray<nsString, 2> params = {u"x-frame-options"_ns,
@@ -2215,7 +2215,7 @@ void nsContentSecurityUtils::LogMessageToConsole(nsIHttpChannel* aChannel,
     return;
   }
   if (!windowID) {
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     loadInfo->GetInnerWindowID(&windowID);
   }
 
@@ -2238,7 +2238,7 @@ void nsContentSecurityUtils::LogMessageToConsole(nsIHttpChannel* aChannel,
 long nsContentSecurityUtils::ClassifyDownload(nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel, "IsDownloadAllowed without channel?");
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if ((loadInfo->GetTriggeringSandboxFlags() & SANDBOXED_DOWNLOADS) ||
       (loadInfo->GetSandboxFlags() & SANDBOXED_DOWNLOADS)) {
     if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel)) {
@@ -2257,7 +2257,7 @@ long nsContentSecurityUtils::ClassifyDownload(nsIChannel* aChannel) {
   // Creating a fake Loadinfo that is just used for the MCB check.
   Result<RefPtr<net::LoadInfo>, nsresult> maybeLoadInfo = net::LoadInfo::Create(
       loadingPrincipal, loadInfo->TriggeringPrincipal(), nullptr,
-      nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+      nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
       nsIContentPolicy::TYPE_FETCH);
   if (maybeLoadInfo.isErr()) {
     return nsITransfer::DOWNLOAD_FORBIDDEN;
@@ -2266,7 +2266,7 @@ long nsContentSecurityUtils::ClassifyDownload(nsIChannel* aChannel) {
   // Disable HTTPS-Only checks for that loadinfo. This is required because
   // otherwise nsMixedContentBlocker::ShouldLoad would assume that the request
   // is safe, because HTTPS-Only is handling it.
-  secCheckLoadInfo->SetHttpsOnlyStatus(nsILoadInfo::HTTPS_ONLY_EXEMPT);
+  secCheckLoadInfo->SetHttpsOnlyStatus(nsILoadInfo153::HTTPS_ONLY_EXEMPT);
 
   int16_t decission = nsIContentPolicy::ACCEPT;
   nsMixedContentBlocker::ShouldLoad(false,  //  aHadInsecureImageRedirect

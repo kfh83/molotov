@@ -14,6 +14,7 @@
 #include "nsIRequestObserver.h"
 #include "mozilla/Components.h"
 #include "mozilla/Logging.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 using namespace mozilla;
 using namespace mozilla::net;
@@ -88,7 +89,7 @@ void nsAsyncStreamCopier::Complete(nsresult status) {
   LOG(("nsAsyncStreamCopier::Complete [this=%p status=%" PRIx32 "]\n", this,
        static_cast<uint32_t>(status)));
 
-  nsCOMPtr<nsIRequestObserver> observer;
+  nsCOMPtr<nsIRequestObserver153> observer;
   nsCOMPtr<nsISupports> ctx;
   {
     MutexAutoLock lock(mLock);
@@ -131,6 +132,7 @@ NS_INTERFACE_TABLE_HEAD(nsAsyncStreamCopier)
     NS_INTERFACE_TABLE_ENTRY(nsAsyncStreamCopier, nsIAsyncStreamCopier2)
     NS_INTERFACE_TABLE_ENTRY_AMBIGUOUS(nsAsyncStreamCopier, nsIRequest,
                                        nsIAsyncStreamCopier)
+    NS_INTERFACE_TABLE_ENTRY(nsAsyncStreamCopier, nsIRequest153)
     NS_INTERFACE_TABLE_ENTRY_AMBIGUOUS(nsAsyncStreamCopier, nsISupports,
                                        nsIAsyncStreamCopier)
   NS_INTERFACE_TABLE_END
@@ -159,16 +161,16 @@ nsAsyncStreamCopier::GetStatus(nsresult* status) {
 
 NS_IMETHODIMP nsAsyncStreamCopier::SetCanceledReason(
     const nsACString& aReason) {
-  return nsIAsyncStreamCopier::SetCanceledReasonImpl(aReason);
+  return nsIRequest153::SetCanceledReasonImpl(aReason);
 }
 
 NS_IMETHODIMP nsAsyncStreamCopier::GetCanceledReason(nsACString& aReason) {
-  return nsIAsyncStreamCopier::GetCanceledReasonImpl(aReason);
+  return nsIRequest153::GetCanceledReasonImpl(aReason);
 }
 
 NS_IMETHODIMP nsAsyncStreamCopier::CancelWithReason(nsresult aStatus,
                                                     const nsACString& aReason) {
-  return nsIAsyncStreamCopier::CancelWithReasonImpl(aStatus, aReason);
+  return nsIRequest153::CancelWithReasonImpl(aStatus, aReason);
 }
 
 NS_IMETHODIMP
@@ -214,13 +216,13 @@ NS_IMETHODIMP
 nsAsyncStreamCopier::SetLoadFlags(nsLoadFlags aLoadFlags) { return NS_OK; }
 
 NS_IMETHODIMP
-nsAsyncStreamCopier::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
-  return nsIAsyncStreamCopier::GetTRRModeImpl(aTRRMode);
+nsAsyncStreamCopier::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
+  return nsIRequest153::GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsAsyncStreamCopier::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
-  return nsIAsyncStreamCopier::SetTRRModeImpl(aTRRMode);
+nsAsyncStreamCopier::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
+  return nsIRequest153::SetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
@@ -339,8 +341,12 @@ nsAsyncStreamCopier::AsyncCopy(nsIRequestObserver* observer, nsISupports* ctx) {
   nsresult rv;
 
   if (observer) {
-    // build proxy for observer events
-    rv = NS_NewRequestObserverProxy(getter_AddRefs(mObserver), observer, ctx);
+    // The 52 observer receives ctx with its notifications; build a proxy
+    // for the observer events.
+    nsCOMPtr<nsIRequestObserver153> observer153 =
+        NS_RequestObserver153(observer, ctx);
+    rv = NS_NewRequestObserverProxy(getter_AddRefs(mObserver), observer153,
+                                    ctx);
     if (NS_FAILED(rv)) return rv;
   }
 
@@ -351,7 +357,7 @@ nsAsyncStreamCopier::AsyncCopy(nsIRequestObserver* observer, nsISupports* ctx) {
     mIsPending = true;
   }
 
-  if (nsCOMPtr<nsIRequestObserver> observer = mObserver) {
+  if (nsCOMPtr<nsIRequestObserver153> observer = mObserver) {
     rv = observer->OnStartRequest(AsRequest());
     if (NS_FAILED(rv)) Cancel(rv);
   }

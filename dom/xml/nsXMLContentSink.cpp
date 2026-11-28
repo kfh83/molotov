@@ -738,11 +738,11 @@ nsresult nsXMLContentSink::MaybeProcessXSLTLink(
                                          mDocument->InnerWindowID());
   NS_ENSURE_SUCCESS(rv, NS_OK);
 
-  nsCOMPtr<nsILoadInfo> secCheckLoadInfo = MOZ_TRY(
+  nsCOMPtr<nsILoadInfo153> secCheckLoadInfo = MOZ_TRY(
       net::LoadInfo::Create(mDocument->NodePrincipal(),  // loading principal
                             mDocument->NodePrincipal(),  // triggering principal
                             aProcessingInstruction,
-                            nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+                            nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
                             nsIContentPolicy::TYPE_XSLT));
 
   // Do content policy check

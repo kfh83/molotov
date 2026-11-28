@@ -56,7 +56,7 @@ void URIUtils::ResetWithSource(Document* aNewDoc, nsINode* aSourceNode) {
     // Need to synthesize one
     nsresult rv = NS_NewChannel(
         getter_AddRefs(channel), sourceDoc->GetDocumentURI(), sourceDoc,
-        nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL, nsIContentPolicy::TYPE_OTHER,
+        nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL, nsIContentPolicy::TYPE_OTHER,
         nullptr,  // aPerformanceStorage
         loadGroup,
         nullptr,  // aCallbacks

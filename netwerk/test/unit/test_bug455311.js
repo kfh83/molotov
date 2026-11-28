@@ -44,20 +44,20 @@ function RequestObserver(origURI, newURI, nextTest) {
 }
 RequestObserver.prototype = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIRequestObserver",
-    "nsIStreamListener",
+    "nsIRequestObserver153",
+    "nsIStreamListener153",
   ]),
-  onStartRequest(req) {
+  onStartRequest153(req) {
     var chan = req.QueryInterface(Ci.nsIChannel);
     Assert.equal(chan.URI.spec, this._origURI.spec);
     Assert.equal(chan.URI, this._origURI);
     Assert.equal(chan.originalURI.spec, this._origURI.spec);
     Assert.equal(chan.originalURI, this._origURI);
   },
-  onDataAvailable() {
+  onDataAvailable153() {
     do_throw("Unexpected call to onDataAvailable");
   },
-  onStopRequest(req, status) {
+  onStopRequest153(req, status) {
     var chan = req.QueryInterface(Ci.nsIChannel);
     try {
       Assert.equal(chan.URI.spec, this._origURI.spec);
@@ -78,7 +78,7 @@ function test_cancel(linkURI, newURI) {
   });
   Assert.equal(chan.URI, linkURI);
   Assert.equal(chan.originalURI, linkURI);
-  chan.asyncOpen(new RequestObserver(linkURI, newURI, do_test_finished));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new RequestObserver(linkURI, newURI, do_test_finished));
   Assert.ok(chan.isPending());
   chan.cancel(Cr.NS_ERROR_ABORT);
   Assert.ok(chan.isPending());
@@ -92,7 +92,7 @@ function test_channel(linkURI, newURI) {
   Assert.equal(chan.URI, linkURI);
   Assert.equal(chan.originalURI, linkURI);
   chan.notificationCallbacks = new NotificationCallbacks(linkURI, newURI);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new RequestObserver(linkURI, newURI, () => test_cancel(linkURI, newURI))
   );
   Assert.ok(chan.isPending());

@@ -76,7 +76,7 @@ function makeChan(url, mode) {
   }).QueryInterface(Ci.nsIHttpChannel);
   chan.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE;
   chan.loadFlags |= Ci.nsIRequest.INHIBIT_CACHING;
-  chan.setTRRMode(mode);
+  chan.QueryInterface(Ci.nsIRequest153).setTRRMode(mode);
   return chan;
 }
 
@@ -111,25 +111,25 @@ add_task(async function test_trr_flags() {
   for (let mode of [0, 1, 2, 3, 4, 5]) {
     setModeAndURI(mode, "doh?responseIP=127.0.0.1");
     for (let flag of [
-      Ci.nsIRequest.TRR_DEFAULT_MODE,
-      Ci.nsIRequest.TRR_DISABLED_MODE,
-      Ci.nsIRequest.TRR_FIRST_MODE,
-      Ci.nsIRequest.TRR_ONLY_MODE,
+      Ci.nsIRequest153.TRR_DEFAULT_MODE,
+      Ci.nsIRequest153.TRR_DISABLED_MODE,
+      Ci.nsIRequest153.TRR_FIRST_MODE,
+      Ci.nsIRequest153.TRR_ONLY_MODE,
     ]) {
       Services.dns.clearCache(true);
       let chan = makeChan(URL, flag);
       let expectTRR =
-        ([2, 3].includes(mode) && flag != Ci.nsIRequest.TRR_DISABLED_MODE) ||
+        ([2, 3].includes(mode) && flag != Ci.nsIRequest153.TRR_DISABLED_MODE) ||
         (mode == 0 &&
-          [Ci.nsIRequest.TRR_FIRST_MODE, Ci.nsIRequest.TRR_ONLY_MODE].includes(
+          [Ci.nsIRequest153.TRR_FIRST_MODE, Ci.nsIRequest153.TRR_ONLY_MODE].includes(
             flag
           ));
 
       await new Promise(resolve =>
-        chan.asyncOpen(new ChannelListener(resolve))
+        chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve))
       );
 
-      equal(chan.getTRRMode(), flag);
+      equal(chan.QueryInterface(Ci.nsIRequest153).getTRRMode(), flag);
       equal(
         expectTRR,
         chan.QueryInterface(Ci.nsIHttpChannelInternal).isResolvedByTRR

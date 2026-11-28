@@ -88,12 +88,11 @@ class SharedWorkerInterfaceRequestor final : public nsIInterfaceRequestor {
     MOZ_ASSERT(NS_IsMainThread());
 
     if (mSWController &&
-        aIID.Equals(NS_GET_IID(nsINetworkInterceptController))) {
+        (aIID.Equals(NS_GET_IID(nsINetworkInterceptController153)) ||
+         aIID.Equals(NS_GET_IID(nsINetworkInterceptController)))) {
       // If asked for the network intercept controller, ask the outer requestor,
       // which could be the docshell.
-      RefPtr<ServiceWorkerInterceptController> swController = mSWController;
-      swController.forget(aSink);
-      return NS_OK;
+      return mSWController->QueryInterface(aIID, aSink);
     }
 
     return NS_NOINTERFACE;
@@ -433,7 +432,7 @@ nsresult RemoteWorkerChild::ExecWorkerOnMainThread(
       return rv;
     }
 
-    nsCOMPtr<nsILoadInfo> loadInfo = info.mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(info.mChannel);
 
     auto* cspEventListener = new RemoteWorkerCSPEventListener(this);
     rv = loadInfo->SetCspEventListener(cspEventListener);

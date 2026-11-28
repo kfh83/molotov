@@ -28,7 +28,7 @@ class CacheablePerformanceTimingData {
  public:
   CacheablePerformanceTimingData() = default;
 
-  CacheablePerformanceTimingData(nsITimedChannel* aChannel,
+  CacheablePerformanceTimingData(nsITimedChannel153* aChannel,
                                  nsIHttpChannel* aHttpChannel);
 
   size_t SizeOfIncludingThis(MallocSizeOf aMallocSizeOf) const {
@@ -74,7 +74,7 @@ class CacheablePerformanceTimingData {
   bool AllRedirectsSameOrigin() const { return mAllRedirectsSameOrigin; }
 
   // Cached result of CheckBodyInfoAccessAllowedForOrigin.
-  nsITimedChannel::BodyInfoAccess BodyInfoAccessAllowed() const {
+  nsITimedChannel153::BodyInfoAccess BodyInfoAccessAllowed() const {
     return mBodyInfoAccessAllowed;
   }
 
@@ -86,19 +86,19 @@ class CacheablePerformanceTimingData {
 
  protected:
   void SetCacheablePropertiesFromHttpChannel(nsIHttpChannel* aHttpChannel,
-                                             nsITimedChannel* aChannel);
+                                             nsITimedChannel153* aChannel);
 
  private:
   // Checks if the bodyInfo for Resource and Navigation Timing should be
   // kept opaque or exposed, per Fetch spec.
-  nsITimedChannel::BodyInfoAccess CheckBodyInfoAccessAllowedForOrigin(
-      nsIHttpChannel* aResourceChannel, nsITimedChannel* aChannel);
+  nsITimedChannel153::BodyInfoAccess CheckBodyInfoAccessAllowedForOrigin(
+      nsIHttpChannel* aResourceChannel, nsITimedChannel153* aChannel);
 
   // Checks if the resource is either same origin as the page that started
   // the load, or if the response contains the Timing-Allow-Origin header
   // with a value of * or matching the domain of the loading Principal
   bool CheckTimingAllowedForOrigin(nsIHttpChannel* aResourceChannel,
-                                   nsITimedChannel* aChannel);
+                                   nsITimedChannel153* aChannel);
 
  protected:
   uint64_t mEncodedBodySize = 0;
@@ -108,8 +108,8 @@ class CacheablePerformanceTimingData {
 
   uint8_t mRedirectCount = 0;
 
-  nsITimedChannel::BodyInfoAccess mBodyInfoAccessAllowed =
-      nsITimedChannel::BodyInfoAccess::DISALLOWED;
+  nsITimedChannel153::BodyInfoAccess mBodyInfoAccessAllowed =
+      nsITimedChannel153::BodyInfoAccess::DISALLOWED;
 
   bool mAllRedirectsSameOrigin = false;
 

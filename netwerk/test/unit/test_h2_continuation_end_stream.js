@@ -68,7 +68,7 @@ function openChan(path) {
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (req, buffer) => resolve({ req, buffer }),
         null,

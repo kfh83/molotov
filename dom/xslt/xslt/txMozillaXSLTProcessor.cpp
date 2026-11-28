@@ -588,12 +588,13 @@ already_AddRefed<Document> txMozillaXSLTProcessor::TransformToDocument(
   return doc.forget();
 }
 
-class XSLTProcessRequest final : public nsIRequest {
+class XSLTProcessRequest final : public nsIRequest,
+                                 public nsIRequest153 {
  public:
   explicit XSLTProcessRequest(txExecutionState* aState) : mState(aState) {}
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
 
   void Done() { mState = nullptr; }
 
@@ -601,7 +602,7 @@ class XSLTProcessRequest final : public nsIRequest {
   ~XSLTProcessRequest() = default;
   txExecutionState* mState;
 };
-NS_IMPL_ISUPPORTS(XSLTProcessRequest, nsIRequest)
+NS_IMPL_ISUPPORTS(XSLTProcessRequest, nsIRequest, nsIRequest153)
 
 NS_IMETHODIMP
 XSLTProcessRequest::GetName(nsACString& aResult) {
@@ -665,12 +666,12 @@ NS_IMETHODIMP
 XSLTProcessRequest::SetLoadFlags(nsLoadFlags aLoadFlags) { return NS_OK; }
 
 NS_IMETHODIMP
-XSLTProcessRequest::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+XSLTProcessRequest::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-XSLTProcessRequest::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+XSLTProcessRequest::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 

@@ -17,7 +17,7 @@ using namespace mozilla::dom;
 
 NS_IMPL_ISUPPORTS_INHERITED(BlobURLChannel, nsBaseChannel, BlobURLChannel)
 
-BlobURLChannel::BlobURLChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo)
+BlobURLChannel::BlobURLChannel(nsIURI* aURI, nsILoadInfo153* aLoadInfo)
     : mContentStreamOpened(false) {
   SetURI(aURI);
   SetOriginalURI(aURI);
@@ -104,7 +104,7 @@ nsresult BlobURLChannel::OpenContentStream(bool aAsync,
 
   if (blobURL->Revoked()) {
 #ifdef MOZ_WIDGET_ANDROID
-    nsCOMPtr<nsILoadInfo> loadInfo;
+    nsCOMPtr<nsILoadInfo153> loadInfo;
     GetLoadInfo(getter_AddRefs(loadInfo));
     // if the channel was not triggered by the system principal,
     // then we return here because the URL had been revoked

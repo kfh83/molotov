@@ -24,7 +24,7 @@ function channelOpenPromise(chan) {
     function finish(req, buffer) {
       resolve([req, buffer]);
     }
-    chan.asyncOpen(new ChannelListener(finish));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish));
   });
 }
 

@@ -83,14 +83,14 @@ class PolicyContainer : public nsIPolicyContainer {
   // https://wicg.github.io/local-network-access/#integration-with-html to allow
   // worker contexts (which have no browsing context) to perform Local Network
   // Access checks against their parent document's address space.
-  nsILoadInfo::IPAddressSpace GetIPAddressSpace() const;
-  void SetIPAddressSpace(nsILoadInfo::IPAddressSpace aIPAddressSpace);
+  nsILoadInfo153::IPAddressSpace GetIPAddressSpace() const;
+  void SetIPAddressSpace(nsILoadInfo153::IPAddressSpace aIPAddressSpace);
 
  private:
   nsCOMPtr<nsIContentSecurityPolicy> mCSP;
   nsCOMPtr<nsIIntegrityPolicy> mIntegrityPolicy;
   RefPtr<mozilla::dom::IntegrityPolicyWAICT> mIntegrityPolicyWAICT;
-  nsILoadInfo::IPAddressSpace mIPAddressSpace = nsILoadInfo::Unknown;
+  nsILoadInfo153::IPAddressSpace mIPAddressSpace = nsILoadInfo153::Unknown;
 
  protected:
   virtual ~PolicyContainer();

@@ -87,13 +87,13 @@ function make_channel(url) {
 
 function get_response(channel, flags = CL_ALLOW_UNKNOWN_CL) {
   return new Promise(resolve => {
-    channel.asyncOpen(
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (request, data) => {
           request.QueryInterface(Ci.nsIHttpChannel);
           const status = request.status;
           const http_code = status ? undefined : request.responseStatus;
-          request.QueryInterface(Ci.nsIProxiedChannel);
+          request.QueryInterface(Ci.nsIProxiedChannel153);
           const proxy_connect_response_code =
             request.httpProxyConnectResponseCode;
           resolve({ status, http_code, data, proxy_connect_response_code });

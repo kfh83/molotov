@@ -56,8 +56,8 @@ add_task(async function test() {
   let chan = make_channel(Services.io.newURI(URL));
   chan.requestMethod = "HEAD";
   await new Promise(resolve => {
-    chan.asyncOpen({
-      onStopRequest(req, status) {
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStopRequest153(req, status) {
         equal(status, Cr.NS_OK);
         equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
         equal(
@@ -66,16 +66,16 @@ add_task(async function test() {
         );
         resolve();
       },
-      onStartRequest() {},
-      onDataAvailable() {},
+      onStartRequest153() {},
+      onDataAvailable153() {},
     });
   });
 
   chan = make_channel(Services.io.newURI(URL));
   chan.requestMethod = "HEAD";
   await new Promise(resolve => {
-    chan.asyncOpen({
-      onStopRequest(req, status) {
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStopRequest153(req, status) {
         equal(status, Cr.NS_OK);
         equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
         equal(
@@ -84,8 +84,8 @@ add_task(async function test() {
         );
         resolve();
       },
-      onStartRequest() {},
-      onDataAvailable() {},
+      onStartRequest153() {},
+      onDataAvailable153() {},
     });
   });
 });

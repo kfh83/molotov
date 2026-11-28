@@ -51,19 +51,19 @@ function Canceler(continueFn) {
 }
 Canceler.prototype = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     // Read stream so we don't assert for not reading from the stream
     // if cancelling the channel is slow.
     read_stream(stream, count);
 
     request.QueryInterface(Ci.nsIChannel).cancel(Cr.NS_BINDING_ABORTED);
   },
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, Cr.NS_BINDING_ABORTED);
     this.continueFn(request, null);
   },
@@ -75,17 +75,17 @@ function MyListener(continueFn) {
 }
 MyListener.prototype = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
-  onStartRequest() {
+  onStartRequest153() {
     this._buffer = "";
   },
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     this._buffer = this._buffer.concat(read_stream(stream, count));
   },
-  onStopRequest(request) {
+  onStopRequest153(request) {
     this.continueFn(request, this._buffer);
   },
 };
@@ -96,16 +96,16 @@ function FailedChannelListener(continueFn) {
 }
 FailedChannelListener.prototype = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     read_stream(stream, count);
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     if (case_8_range_request) {
       Assert.equal(status, Cr.NS_ERROR_CORRUPTED_CONTENT);
     }
@@ -134,7 +134,7 @@ function handler_2(metadata, response) {
 function received_partial_2(request, data) {
   Assert.equal(data, undefined);
   var chan = make_channel("http://localhost:" + port + "/test_2");
-  chan.asyncOpen(new ChannelListener(received_cleartext, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(received_cleartext, null));
 }
 
 var case_3_request_no = 0;
@@ -162,7 +162,7 @@ function handler_3(metadata, response) {
 function received_partial_3(request, data) {
   Assert.equal(partial_data_length, data.length);
   var chan = make_channel("http://localhost:" + port + "/test_3");
-  chan.asyncOpen(new ChannelListener(received_cleartext, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(received_cleartext, null));
 }
 
 var case_4_request_no = 0;
@@ -196,7 +196,7 @@ function received_partial_4() {
   // checking length does not work with encoded data
   //  do_check_eq(partial_data_length, data.length);
   var chan = make_channel("http://localhost:" + port + "/test_4");
-  chan.asyncOpen(new MyListener(received_cleartext));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_cleartext));
 }
 
 var case_5_request_no = 0;
@@ -224,7 +224,7 @@ function received_partial_5(request, data) {
   Assert.equal(partial_data_length, data.length);
   var chan = make_channel("http://localhost:" + port + "/test_5");
   chan.setRequestHeader("If-Match", "Some eTag", false);
-  chan.asyncOpen(new ChannelListener(received_cleartext, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(received_cleartext, null));
 }
 
 var case_6_request_no = 0;
@@ -254,7 +254,7 @@ function received_partial_6(request, data) {
   // would like to verify that the response does not have Accept-Ranges
   Assert.equal(partial_data_length, data.length);
   var chan = make_channel("http://localhost:" + port + "/test_6");
-  chan.asyncOpen(new ChannelListener(received_cleartext, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(received_cleartext, null));
 }
 
 const simpleBody = "0123456789";
@@ -302,7 +302,7 @@ function received_partial_7(request, data) {
   Assert.equal(4, data.length);
   // do it again to get the rest
   var chan = make_channel("http://localhost:" + port + "/test_7");
-  chan.asyncOpen(new ChannelListener(received_simple, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(received_simple, null));
 }
 
 var case_8_request_no = 0;
@@ -341,7 +341,7 @@ function received_partial_8(request, data) {
   Assert.equal(4, data.length);
   // do it again to get the rest
   var chan = make_channel("http://localhost:" + port + "/test_8");
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new FailedChannelListener(testFinished, null, CL_EXPECT_LATE_FAILURE)
   );
 }
@@ -379,7 +379,7 @@ function handler_9(metadata, response) {
 function received_partial_9(request, data) {
   Assert.equal(partial_data_length, data.length);
   var chan = make_channel("http://localhost:" + port + "/test_9");
-  chan.asyncOpen(new ChannelListener(received_simple, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(received_simple, null));
 }
 
 // Simple mechanism to keep track of tests and stop the server
@@ -409,35 +409,35 @@ function run_test() {
 
   // Case 2: zero-length partial entry must not trigger range-request
   let chan = make_channel("http://localhost:" + port + "/test_2");
-  chan.asyncOpen(new Canceler(received_partial_2));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new Canceler(received_partial_2));
 
   // Case 3: no-store response must not trigger range-request
   chan = make_channel("http://localhost:" + port + "/test_3");
-  chan.asyncOpen(new MyListener(received_partial_3));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_partial_3));
 
   // Case 4: response with content-encoding must not trigger range-request
   chan = make_channel("http://localhost:" + port + "/test_4");
-  chan.asyncOpen(new MyListener(received_partial_4));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_partial_4));
 
   // Case 5: conditional request-header set by client
   chan = make_channel("http://localhost:" + port + "/test_5");
-  chan.asyncOpen(new MyListener(received_partial_5));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_partial_5));
 
   // Case 6: response is not resumable (drop the Accept-Ranges header)
   chan = make_channel("http://localhost:" + port + "/test_6");
-  chan.asyncOpen(new MyListener(received_partial_6));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_partial_6));
 
   // Case 7: a basic positive test
   chan = make_channel("http://localhost:" + port + "/test_7");
-  chan.asyncOpen(new MyListener(received_partial_7));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_partial_7));
 
   // Case 8: check that mismatched 206 and 200 sizes throw error
   chan = make_channel("http://localhost:" + port + "/test_8");
-  chan.asyncOpen(new MyListener(received_partial_8));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_partial_8));
 
   // Case 9: check that weak etag is not used for a range request
   chan = make_channel("http://localhost:" + port + "/test_9");
-  chan.asyncOpen(new MyListener(received_partial_9));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new MyListener(received_partial_9));
 
   do_test_pending();
 }

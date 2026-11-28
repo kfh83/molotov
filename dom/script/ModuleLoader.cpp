@@ -117,7 +117,7 @@ nsresult ModuleLoader::StartFetch(ModuleLoadRequest* aRequest) {
       nsContentSecurityManager::ComputeSecurityFlags(aRequest->CORSMode(),
                                                      corsMapping);
 
-  securityFlags |= nsILoadInfo::SEC_ALLOW_CHROME;
+  securityFlags |= nsILoadInfo153::SEC_ALLOW_CHROME;
 
   // Delegate Shared Behavior to base ScriptLoader
   //

@@ -77,7 +77,7 @@ add_task(async function test_cancel_after_asyncOpen() {
 
         let chan = makeChan(`${server.origin()}/test`);
         let openPromise = new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(
               (req, buff) => resolve({ req, buff }),
               null,
@@ -141,15 +141,15 @@ add_task(async function test_cancel_after_connect_http2proxy() {
       chan.notificationCallbacks = {
         QueryInterface: ChromeUtils.generateQI([
           "nsIInterfaceRequestor",
-          "nsIProgressEventSink",
+          "nsIProgressEventSink153",
         ]),
 
         getInterface(iid) {
           return this.QueryInterface(iid);
         },
 
-        onProgress() {},
-        onStatus(request, status) {
+        onProgress153() {},
+        onStatus153(request, status) {
           info(`status = ${status}`);
           // XXX(valentin): Is this the best status to be cancelling?
           if (status == NS_NET_STATUS_WAITING_FOR) {
@@ -159,7 +159,7 @@ add_task(async function test_cancel_after_connect_http2proxy() {
         },
       };
       let openPromise = new Promise(resolve => {
-        chan.asyncOpen(
+        chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
           new ChannelListener(
             (req, buff) => resolve({ req, buff }),
             null,
@@ -183,7 +183,7 @@ add_task(async function test_cancel_after_connect_http2proxy() {
 
       chan = makeChan(`${server.origin()}/test`);
       await new Promise(resolve => {
-        chan.asyncOpen(
+        chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
           new ChannelListener(
             // eslint-disable-next-line no-shadow
             (req, buff) => resolve({ req, buff }),
@@ -253,14 +253,14 @@ add_task(async function test_cancel_after_sending_request() {
         // that we then cancel before it has the chance to complete.
         let chan = makeChan(`${server.origin()}/instant`);
         await new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL)
           );
         });
 
         chan = makeChan(`${server.origin()}/test`);
         let openPromise = new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(
               (req, buff) => resolve({ req, buff }),
               null,
@@ -288,7 +288,7 @@ add_task(async function test_cancel_after_sending_request() {
 
         chan = makeChan(`${server.origin()}/instant`);
         await new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(
               // eslint-disable-next-line no-shadow
               (req, buff) => resolve({ req, buff }),
@@ -360,19 +360,19 @@ add_task(async function test_cancel_during_response() {
         chan.notificationCallbacks = {
           QueryInterface: ChromeUtils.generateQI([
             "nsIInterfaceRequestor",
-            "nsIProgressEventSink",
+            "nsIProgressEventSink153",
           ]),
 
           getInterface(iid) {
             return this.QueryInterface(iid);
           },
 
-          onProgress(request, progress, progressMax) {
+          onProgress153(request, progress, progressMax) {
             info(`progress: ${progress}/${progressMax}`);
             // Check that we never get more than 1000 bytes.
             Assert.equal(progress, 1000);
           },
-          onStatus(request, status) {
+          onStatus153(request, status) {
             if (status == NS_NET_STATUS_RECEIVING_FROM) {
               info("cancelling when receiving request");
               chan.cancel(Cr.NS_ERROR_ABORT);
@@ -381,7 +381,7 @@ add_task(async function test_cancel_during_response() {
         };
 
         let openPromise = new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(
               (req, buff) => resolve({ req, buff }),
               null,
@@ -403,7 +403,7 @@ add_task(async function test_cancel_during_response() {
 
         chan = makeChan(`${server.origin()}/instant`);
         await new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(
               // eslint-disable-next-line no-shadow
               (req, buff) => resolve({ req, buff }),

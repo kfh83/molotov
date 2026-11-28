@@ -838,7 +838,7 @@ void Notification::LoadImageAndShow(NotNull<Promise*> aPromise,
         nsresult rv = NS_NewChannel(
             getter_AddRefs(channel), uri, contextInfo.mPrincipal,
             clientInfo.ref(), Maybe<dom::ServiceWorkerDescriptor>(),
-            nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+            nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
             nsIContentPolicy::TYPE_INTERNAL_IMAGE_NOTIFICATION);
         if (NS_FAILED(rv)) {
           return image::FetchDecodedImagePromise::CreateAndReject(rv, __func__);

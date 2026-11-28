@@ -106,7 +106,7 @@ async function makeProxiedConnectionAndCheckSecurityInfo() {
     Assert.equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
     Assert.equal(buffer, "hello from the server", "got the server's response");
     Assert.equal(
-      req.QueryInterface(Ci.nsIProxiedChannel).httpProxyConnectResponseCode,
+      req.QueryInterface(Ci.nsIProxiedChannel153).httpProxyConnectResponseCode,
       200,
       "the tunnel was established"
     );

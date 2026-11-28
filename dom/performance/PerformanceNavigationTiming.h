@@ -21,7 +21,7 @@
 
 class JSObject;
 class nsIHttpChannel;
-class nsITimedChannel;
+class nsITimedChannel153;
 struct JSContext;
 
 namespace mozilla::dom {
@@ -76,7 +76,7 @@ class PerformanceNavigationTiming final : public PerformanceResourceTiming {
   uint16_t RedirectCount() const;
 
   void UpdatePropertiesFromHttpChannel(nsIHttpChannel* aHttpChannel,
-                                       nsITimedChannel* aChannel);
+                                       nsITimedChannel153* aChannel);
 
   /*
    * For use with the WebIDL Func attribute to determine whether

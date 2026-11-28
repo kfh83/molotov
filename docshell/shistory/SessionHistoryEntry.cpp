@@ -68,7 +68,8 @@ SessionHistoryInfo::SessionHistoryInfo(nsDocShellLoadState* aLoadState,
 
   // Pull the upload stream off of the channel instead of the load state, as
   // ownership has already been transferred from the load state to the channel.
-  if (nsCOMPtr<nsIUploadChannel2> postChannel = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsIUploadChannel2153> postChannel =
+          do_QueryInterface(aChannel)) {
     int64_t contentLength;
     MOZ_ALWAYS_SUCCEEDS(postChannel->CloneUploadStream(
         &contentLength, getter_AddRefs(mPostData)));
@@ -114,8 +115,7 @@ SessionHistoryInfo::SessionHistoryInfo(
   MOZ_DIAGNOSTIC_ASSERT(!mURI->SchemeIs("javascript"));
   mLoadType = aLoadType;
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
-  aChannel->GetLoadInfo(getter_AddRefs(loadInfo));
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   loadInfo->GetResultPrincipalURI(getter_AddRefs(mResultPrincipalURI));
   loadInfo->GetUnstrippedURI(getter_AddRefs(mUnstrippedURI));

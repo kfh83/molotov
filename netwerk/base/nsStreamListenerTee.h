@@ -17,13 +17,17 @@ namespace mozilla {
 namespace net {
 
 class nsStreamListenerTee : public nsIStreamListenerTee,
+                            public nsIStreamListenerTee153,
+                            public nsIThreadRetargetableStreamListener,
                             public nsIMultiPartChannelListener {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
   NS_DECL_NSISTREAMLISTENERTEE
+  NS_DECL_NSISTREAMLISTENERTEE153
   NS_DECL_NSIMULTIPARTCHANNELLISTENER
 
   nsStreamListenerTee() = default;
@@ -33,8 +37,8 @@ class nsStreamListenerTee : public nsIStreamListenerTee,
 
   nsCOMPtr<nsIInputStreamTee> mInputTee;
   nsCOMPtr<nsIOutputStream> mSink;
-  nsCOMPtr<nsIStreamListener> mListener;
-  nsCOMPtr<nsIRequestObserver> mObserver;
+  nsCOMPtr<nsIStreamListener153> mListener;
+  nsCOMPtr<nsIRequestObserver153> mObserver;
   nsCOMPtr<nsIEventTarget> mEventTarget;
   bool mIsMultiPart = false;
 };

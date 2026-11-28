@@ -87,7 +87,7 @@ function setup_test() {
   Assert.equal(setOK, "http://foo2.invalid:90/");
 
   // ChannelListener defined in head_channels.js
-  channel.asyncOpen(new ChannelListener(checkRequestResponse, channel));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkRequestResponse, channel));
 
   if (dbg) {
     print("============== setup_test: out");

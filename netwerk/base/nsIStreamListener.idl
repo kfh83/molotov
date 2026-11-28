@@ -8,16 +8,49 @@ interface nsIInputStream;
 
 /**
  * nsIStreamListener
- *
- * Extends nsIRequestObserver to asynchronously receive and process data from a network request.
- * After successfully calling nsIRequest.asyncOpen the nsIRequestObserver.onStartRequest
- * must be called exactly once. That can be followed by 0 or more calls to onDataAvailable.
- * After all onDataAvailable calls have been made, nsIRequestObserver.onStopRequest must
- * be called exactly once to signal the request is complete.
- *
  */
 [scriptable, uuid(3b4c8a77-76ba-4610-b316-678c73a3b88c)]
 interface nsIStreamListener : nsIRequestObserver
+{
+    /**
+     * Called when the next chunk of data (corresponding to the request) may
+     * be read without blocking the calling thread.  The onDataAvailable impl
+     * must read exactly |aCount| bytes of data before returning.
+     *
+     * @param aRequest request corresponding to the source of the data
+     * @param aContext user defined context
+     * @param aInputStream input stream containing the data chunk
+     * @param aOffset
+     *        Number of bytes that were sent in previous onDataAvailable calls
+     *        for this request. In other words, the sum of all previous count
+     *        parameters.
+     * @param aCount number of bytes available in the stream
+     *
+     * NOTE: The aInputStream parameter must implement readSegments.
+     *
+     * An exception thrown from onDataAvailable has the side-effect of
+     * causing the request to be canceled.
+     */
+    void onDataAvailable(in nsIRequest aRequest,
+                         in nsISupports aContext, 
+                         in nsIInputStream aInputStream,
+                         in unsigned long long aOffset,
+                         in unsigned long aCount);
+};
+
+/**
+ * nsIStreamListener as later versions declare it, without the context
+ * argument.
+ *
+ * Extends nsIRequestObserver153 to asynchronously receive and process data
+ * from a network request. After successfully calling asyncOpen the
+ * onStartRequest must be called exactly once. That can be followed by 0 or
+ * more calls to onDataAvailable. After all onDataAvailable calls have been
+ * made, onStopRequest must be called exactly once to signal the request is
+ * complete.
+ */
+[scriptable, uuid(bfc822e7-0932-4447-8e65-32162fade806)]
+interface nsIStreamListener153 : nsIRequestObserver153
 {
     /**
      * Called when the next chunk of data (corresponding to the request) may
@@ -38,8 +71,23 @@ interface nsIStreamListener : nsIRequestObserver
      * An exception thrown from onDataAvailable has the side-effect of
      * causing the request to be canceled.
      */
-    void onDataAvailable(in nsIRequest aRequest,
-                         in nsIInputStream aInputStream,
-                         in unsigned long long aOffset,
-                         in unsigned long aCount);
+    [binaryname(OnDataAvailable)]
+    void onDataAvailable153(in nsIRequest aRequest,
+                            in nsIInputStream aInputStream,
+                            in unsigned long long aOffset,
+                            in unsigned long aCount);
 };
+
+%{C++
+// The 52 nsIStreamListener methods (including the nsIRequestObserver ones)
+// of a class that implements nsIStreamListener153; the context argument is
+// dropped.
+#define NS_DECL_NSISTREAMLISTENER_52_ADAPTER                              \
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER                                   \
+  NS_IMETHOD OnDataAvailable(nsIRequest* aRequest, nsISupports*,          \
+                             nsIInputStream* aInputStream,                \
+                             uint64_t aOffset, uint32_t aCount) override { \
+    return static_cast<nsIStreamListener153*>(this)->OnDataAvailable(     \
+        aRequest, aInputStream, aOffset, aCount);                         \
+  }
+%}

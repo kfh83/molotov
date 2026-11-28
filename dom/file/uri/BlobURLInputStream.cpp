@@ -369,7 +369,7 @@ void BlobURLInputStream::RetrieveBlobData(const MutexAutoLock& aProofOfLock) {
     NotifyWaitTargets(aProofOfLock);
   });
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   nsCOMPtr<nsIPrincipal> triggeringPrincipal;
   nsCOMPtr<nsIPrincipal> loadingPrincipal;
   if (NS_WARN_IF(NS_FAILED(loadInfo->GetTriggeringPrincipal(

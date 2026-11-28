@@ -47,7 +47,8 @@
 using namespace mozilla;
 using mozilla::ipc::ByteBuf;
 
-NS_IMPL_ISUPPORTS(nsIconChannel, nsIRequest, nsIChannel)
+NS_IMPL_ISUPPORTS(nsIconChannel, nsIRequest, nsIRequest153, nsIChannel,
+                  nsIChannel153)
 
 static bool IsValidRGBAPixbuf(GdkPixbuf* aPixbuf) {
   return gdk_pixbuf_get_colorspace(aPixbuf) == GDK_COLORSPACE_RGB &&
@@ -377,9 +378,12 @@ nsresult nsIconChannel::Init(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
-  return NS_NewInputStreamChannelInternal(
+  nsresult rv = NS_NewInputStreamChannelInternal(
       getter_AddRefs(mRealChannel), aURI, stream.forget(),
       nsLiteralCString(IMAGE_ICON_MS), /* aContentCharset */ ""_ns, aLoadInfo);
+  NS_ENSURE_SUCCESS(rv, rv);
+  mRealChannel153 = do_QueryInterface(mRealChannel, &rv);
+  return rv;
 }
 
 void nsIconChannel::Shutdown() {}

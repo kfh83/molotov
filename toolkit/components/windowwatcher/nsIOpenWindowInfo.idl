@@ -22,7 +22,7 @@ class BrowserParent;
 %}
 [ref] native const_OriginAttributes(const mozilla::OriginAttributes);
 [ptr] native BrowserParent(mozilla::dom::BrowserParent);
-[ref] native MaybeCOEPRef(const mozilla::Maybe<nsILoadInfo::CrossOriginEmbedderPolicy>);
+[ref] native MaybeCOEPRef(const mozilla::Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy>);
 
 /*
  * nsIBrowsingContextReadyCallback.browsingContextReady() is called within

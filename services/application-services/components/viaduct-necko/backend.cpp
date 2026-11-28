@@ -542,8 +542,8 @@ void viaduct_necko_backend_send_request(const ViaductRequest* request,
 
         // Create the channel
         nsSecurityFlags secFlags =
-            nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
-            nsILoadInfo::SEC_COOKIES_OMIT;
+            nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
+            nsILoadInfo153::SEC_COOKIES_OMIT;
 
         nsCOMPtr<nsIChannel> channel;
         rv = NS_NewChannel(getter_AddRefs(channel), uri,

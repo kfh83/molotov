@@ -197,7 +197,7 @@ export class NetErrorChild extends RemotePageChild {
     if (!channel) {
       return false;
     }
-    return channel.effectiveTRRMode == Ci.nsIRequest.TRR_ONLY_MODE;
+    return channel.effectiveTRRMode == Ci.nsIRequest153.TRR_ONLY_MODE;
   }
 
   RPMIsFirefox() {
@@ -238,7 +238,7 @@ export class NetErrorChild extends RemotePageChild {
 
   RPMSetTRRDisabledLoadFlags() {
     this.contentWindow.docShell.browsingContext.defaultLoadFlags |=
-      Ci.nsIRequest.LOAD_TRR_DISABLED_MODE;
+      Ci.nsIRequest153.LOAD_TRR_DISABLED_MODE;
   }
 
   RPMShowOSXLocalNetworkPermissionWarning() {

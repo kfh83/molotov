@@ -29,6 +29,7 @@ PrototypeDocumentParser::~PrototypeDocumentParser() = default;
 
 NS_INTERFACE_TABLE_HEAD(PrototypeDocumentParser)
   NS_INTERFACE_TABLE(PrototypeDocumentParser, nsIParser, nsIStreamListener,
+                     nsIStreamListener153, nsIRequestObserver153,
                      nsIRequestObserver)
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(PrototypeDocumentParser)
 NS_INTERFACE_MAP_END
@@ -94,7 +95,7 @@ PrototypeDocumentParser::Parse(nsIURI* aURL) {
         PrepareToLoadPrototype(mDocumentURI, principal, getter_AddRefs(parser));
     if (NS_FAILED(rv)) return rv;
 
-    nsCOMPtr<nsIStreamListener> listener = do_QueryInterface(parser, &rv);
+    nsCOMPtr<nsIStreamListener153> listener = do_QueryInterface(parser, &rv);
     NS_ASSERTION(NS_SUCCEEDED(rv), "parser doesn't support nsIStreamListener");
     if (NS_FAILED(rv)) return rv;
 
@@ -120,7 +121,7 @@ PrototypeDocumentParser::Parse(nsIURI* aURL) {
 
 NS_IMETHODIMP
 PrototypeDocumentParser::OnStartRequest(nsIRequest* request) {
-  if (nsCOMPtr<nsIStreamListener> streamListener = mStreamListener) {
+  if (nsCOMPtr<nsIStreamListener153> streamListener = mStreamListener) {
     return streamListener->OnStartRequest(request);
   }
   // There's already a prototype cached, so return cached here so the original
@@ -132,7 +133,7 @@ PrototypeDocumentParser::OnStartRequest(nsIRequest* request) {
 
 NS_IMETHODIMP
 PrototypeDocumentParser::OnStopRequest(nsIRequest* request, nsresult aStatus) {
-  if (nsCOMPtr<nsIStreamListener> streamListener = mStreamListener) {
+  if (nsCOMPtr<nsIStreamListener153> streamListener = mStreamListener) {
     return streamListener->OnStopRequest(request, aStatus);
   }
   if (mPrototypeAlreadyLoaded) {
@@ -147,7 +148,7 @@ PrototypeDocumentParser::OnDataAvailable(nsIRequest* request,
                                          nsIInputStream* aInStr,
                                          uint64_t aSourceOffset,
                                          uint32_t aCount) {
-  if (nsCOMPtr<nsIStreamListener> streamListener = mStreamListener) {
+  if (nsCOMPtr<nsIStreamListener153> streamListener = mStreamListener) {
     return streamListener->OnDataAvailable(request, aInStr, aSourceOffset,
                                            aCount);
   }

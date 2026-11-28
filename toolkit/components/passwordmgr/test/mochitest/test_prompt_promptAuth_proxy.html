@@ -86,10 +86,10 @@ let chromeScript = runInParent(() => {
   }
 
   class ProxyChannelListener {
-    onStartRequest(_request) {
+    onStartRequest153(_request) {
       sendAsyncMessage("initDone");
     }
-    onStopRequest(_request, _status) {}
+    onStopRequest153(_request, _status) {}
   }
 
   async function initLogins(pi) {

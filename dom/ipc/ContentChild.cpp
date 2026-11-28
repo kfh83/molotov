@@ -3506,7 +3506,7 @@ mozilla::ipc::IPCResult ContentChild::RecvCrossProcessRedirect(
     RedirectToRealChannelArgs&& aArgs,
     nsTArray<Endpoint<extensions::PStreamFilterParent>>&& aEndpoints,
     CrossProcessRedirectResolver&& aResolve) {
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = mozilla::ipc::LoadInfoArgsToLoadInfo(
       aArgs.loadInfo(), NOT_REMOTE_TYPE, getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {
@@ -3605,7 +3605,11 @@ mozilla::ipc::IPCResult ContentChild::RecvCrossProcessRedirect(
 
   // Track the provided parent-process channel handle on our channel.
   if (aArgs.channelHandle()) {
-    rv = newChannel->SetParentProcessChannelHandle(aArgs.channelHandle());
+    nsCOMPtr<nsIChannel153> newChannel153 = do_QueryInterface(newChannel);
+    rv = newChannel153
+             ? newChannel153->SetParentProcessChannelHandle(
+                   aArgs.channelHandle())
+             : NS_ERROR_NO_INTERFACE;
     if (NS_WARN_IF(NS_FAILED(rv))) {
       return IPC_OK();
     }
@@ -4309,7 +4313,7 @@ mozilla::ipc::IPCResult ContentChild::RecvReportFrameTimingData(
     return IPC_FAIL(this, "aData should not be null");
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = mozilla::ipc::LoadInfoArgsToLoadInfo(
       loadInfoArgs, NOT_REMOTE_TYPE, getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {

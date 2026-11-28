@@ -92,7 +92,7 @@ class nsIIOService;
 class nsIImageLoadingContent;
 class nsIInterfaceRequestor;
 class nsILoadGroup;
-class nsILoadInfo;
+class nsILoadInfo153;
 class nsIObserver;
 class nsIPrincipal;
 class nsIReferrerInfo;
@@ -440,7 +440,7 @@ class nsContentUtils {
       nsICookieJarSettings* aCookieJarSettings, bool aIsPBM);
 
   static bool ETPSaysShouldNotResistFingerprinting(nsIChannel* aChannel,
-                                                   nsILoadInfo* aLoadInfo);
+                                                   nsILoadInfo153* aLoadInfo);
 
   // A helper function to calculate the rounded window size for fingerprinting
   // resistance. The rounded size is based on the chrome UI size and available

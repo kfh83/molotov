@@ -23,7 +23,7 @@ class PerformanceMainThread final : public Performance,
  public:
   PerformanceMainThread(nsPIDOMWindowInner* aWindow,
                         nsDOMNavigationTiming* aDOMTiming,
-                        nsITimedChannel* aChannel);
+                        nsITimedChannel153* aChannel);
 
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_INHERITED(PerformanceMainThread,
@@ -36,7 +36,7 @@ class PerformanceMainThread final : public Performance,
   virtual PerformanceNavigation* Navigation() override;
 
   virtual void AddEntry(nsIHttpChannel* channel,
-                        nsITimedChannel* timedChannel) override;
+                        nsITimedChannel153* timedChannel) override;
 
   // aData must be non-null.
   virtual void AddEntry(const nsString& entryName,
@@ -76,7 +76,7 @@ class PerformanceMainThread final : public Performance,
     return GetDOMTiming()->GetRandomTimelineSeed();
   }
 
-  virtual nsITimedChannel* GetChannel() const override { return mChannel; }
+  virtual nsITimedChannel153* GetChannel() const override { return mChannel; }
 
   // The GetEntries* methods need to be overriden in order to add the
   // the document entry of type navigation.
@@ -184,7 +184,7 @@ class PerformanceMainThread final : public Performance,
 
   RefPtr<PerformanceNavigationTiming> mDocEntry;
   RefPtr<nsDOMNavigationTiming> mDOMTiming;
-  nsCOMPtr<nsITimedChannel> mChannel;
+  nsCOMPtr<nsITimedChannel153> mChannel;
   RefPtr<PerformanceTiming> mTiming;
   RefPtr<PerformanceNavigation> mNavigation;
   RefPtr<PerformancePaintTiming> mFCPTiming;

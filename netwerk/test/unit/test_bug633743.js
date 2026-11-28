@@ -35,17 +35,17 @@ Test.prototype = {
   _cacheHdr: null,
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     this._buffer = this._buffer.concat(read_stream(stream, count));
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     Assert.equal(this._buffer, this._expectVal);
     do_timeout(0, run_next_test);
   },
@@ -59,7 +59,7 @@ Test.prototype = {
       channel.setRequestHeader(CACHECTRL_HDR_NAME, this._cacheHdr, false);
     }
 
-    channel.asyncOpen(this);
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(this);
   },
 };
 

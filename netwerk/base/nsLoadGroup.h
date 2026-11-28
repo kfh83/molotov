@@ -14,14 +14,17 @@
 #include "nsTHashSet.h"
 #include "mozilla/TimeStamp.h"
 
-class nsIRequestContext;
-class nsIRequestContextService;
+class nsIRequestContext153;
+class nsIRequestContextService153;
+class nsIRequestObserver;
+class nsIRequestObserver153;
 class nsITimedChannel;
 
 namespace mozilla {
 namespace net {
 
 class nsLoadGroup : public nsILoadGroup,
+                    public nsILoadGroup153,
                     public nsILoadGroupChild,
                     public nsIObserver,
                     public nsISupportsPriority,
@@ -31,11 +34,20 @@ class nsLoadGroup : public nsILoadGroup,
 
   ////////////////////////////////////////////////////////////////////////////
   // nsIRequest methods:
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
 
   ////////////////////////////////////////////////////////////////////////////
   // nsILoadGroup methods:
-  NS_DECL_NSILOADGROUP
+  NS_DECL_NSILOADGROUP153
+
+  // The nsILoadGroup members that differ from nsILoadGroup153.
+  NS_IMETHOD GetGroupObserver(nsIRequestObserver** aGroupObserver) override;
+  NS_IMETHOD SetGroupObserver(nsIRequestObserver* aGroupObserver) override;
+  NS_IMETHOD GetRequestContextID(nsID* aRequestContextID) override;
+  NS_IMETHOD GetUserAgentOverrideCache(
+      nsACString& aUserAgentOverrideCache) override;
+  NS_IMETHOD SetUserAgentOverrideCache(
+      const nsACString& aUserAgentOverrideCache) override;
 
   ////////////////////////////////////////////////////////////////////////////
   // nsILoadGroupChild methods:
@@ -57,7 +69,7 @@ class nsLoadGroup : public nsILoadGroup,
   nsresult Init();
   nsresult InitWithRequestContextId(const uint64_t& aRequestContextId);
 
-  void SetGroupObserver(nsIRequestObserver* aObserver,
+  void SetGroupObserver(nsIRequestObserver153* aObserver,
                         bool aIncludeBackgroundRequests);
 
   /**
@@ -86,6 +98,9 @@ class nsLoadGroup : public nsILoadGroup,
   nsresult RemoveRequestFromHashtable(nsIRequest* aRequest, nsresult aStatus);
   nsresult NotifyRemovalObservers(nsIRequest* aRequest, nsresult aStatus);
 
+  // The group observer through the 153 interface; a 52 observer is wrapped.
+  already_AddRefed<nsIRequestObserver153> GetObserver153();
+
  protected:
   uint32_t mForegroundCount{0};
   uint32_t mLoadFlags{LOAD_NORMAL};
@@ -94,14 +109,19 @@ class nsLoadGroup : public nsILoadGroup,
 
   nsCOMPtr<nsILoadGroup> mLoadGroup;  // load groups can contain load groups
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
-  nsCOMPtr<nsIRequestContext> mRequestContext;
-  nsCOMPtr<nsIRequestContextService> mRequestContextService;
+  nsCOMPtr<nsIRequestContext153> mRequestContext;
+  nsCOMPtr<nsIRequestContextService153> mRequestContextService;
 
   nsCOMPtr<nsIRequest> mDefaultLoadRequest;
   nsTHashSet<RefPtr<nsIRequest>> mRequests;
 
+  // Weak reference to the group observer; mObserverIs52 when it was set
+  // through the 52 nsILoadGroup and only implements nsIRequestObserver.
   nsWeakPtr mObserver;
+  bool mObserverIs52{false};
   nsWeakPtr mParentLoadGroup;
+
+  nsCString mUserAgentOverrideCache;
 
   nsresult mStatus{NS_OK};
   nsresult mDefaultStatus{NS_OK};

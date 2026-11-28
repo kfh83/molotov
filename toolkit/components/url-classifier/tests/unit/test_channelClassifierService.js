@@ -29,7 +29,7 @@ function setupChannel(uri, topUri = TOP_LEVEL_DOMAIN) {
       NetUtil.newURI(topUri),
       {}
     ),
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
 
@@ -92,10 +92,10 @@ add_task(async function test_block_channel() {
   );
 
   let openPromise = new Promise(resolve => {
-    channel.asyncOpen({
-      onStartRequest: () => {},
-      onDataAvailable: () => {},
-      onStopRequest: (request, status) => {
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153: () => {},
+      onDataAvailable153: () => {},
+      onStopRequest153: (request, status) => {
         dump("status = " + status + "\n");
         if (status == 200) {
           Assert.ok(false, "Should not successfully open the channel");
@@ -142,10 +142,10 @@ add_task(async function test_unblock_channel() {
   );
 
   let openPromise = new Promise(resolve => {
-    channel.asyncOpen({
-      onStartRequest: () => {},
-      onDataAvailable: () => {},
-      onStopRequest: (request, status) => {
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153: () => {},
+      onDataAvailable153: () => {},
+      onStopRequest153: (request, status) => {
         if (status == Cr.NS_ERROR_SOCIALTRACKING_URI) {
           Assert.ok(false, "Classifier should not cancel this channel");
         } else {
@@ -193,10 +193,10 @@ add_task(async function test_allow_channel() {
   );
 
   let openPromise = new Promise(resolve => {
-    channel.asyncOpen({
-      onStartRequest: () => {},
-      onDataAvailable: () => {},
-      onStopRequest: (request, status) => {
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153: () => {},
+      onDataAvailable153: () => {},
+      onStopRequest153: (request, status) => {
         if (status == Cr.NS_ERROR_SOCIALTRACKING_URI) {
           Assert.ok(false, "Classifier should not cancel this channel");
         } else {

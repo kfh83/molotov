@@ -64,18 +64,18 @@ Http3Listener.prototype = {
   routed: "",
   httpVersion: "",
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
     Assert.equal(request.status, Cr.NS_OK);
     Assert.equal(request.responseStatus, 200);
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     this.buffer = this.buffer.concat(read_stream(stream, cnt));
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     Assert.equal(status, Cr.NS_OK);
     Assert.equal(this.onDataAvailableFired, true);
     this.routed = "NA";
@@ -98,11 +98,11 @@ WaitForHttp3Listener.prototype = new Http3Listener();
 
 WaitForHttp3Listener.prototype.uri = "";
 
-WaitForHttp3Listener.prototype.onStopRequest = function testOnStopRequest(
+WaitForHttp3Listener.prototype.onStopRequest153 = function testOnStopRequest(
   request,
   status
 ) {
-  Http3Listener.prototype.onStopRequest.call(this, request, status);
+  Http3Listener.prototype.onStopRequest153.call(this, request, status);
 
   if (this.routed == h3Route) {
     Assert.equal(this.httpVersion, "h3");
@@ -126,7 +126,7 @@ function doTest(uri) {
   let listener = new WaitForHttp3Listener();
   listener.uri = uri;
   chan.setRequestHeader("x-altsvc", h3AltSvc, false);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 // Test Alt-Svc for http3.
@@ -142,11 +142,11 @@ let Resp421Listener = function () {};
 
 Resp421Listener.prototype = new Http3Listener();
 
-Resp421Listener.prototype.onStopRequest = function testOnStopRequest(
+Resp421Listener.prototype.onStopRequest153 = function testOnStopRequest(
   request,
   status
 ) {
-  Http3Listener.prototype.onStopRequest.call(this, request, status);
+  Http3Listener.prototype.onStopRequest153.call(this, request, status);
 
   Assert.equal(this.routed, "0");
   Assert.equal(this.httpVersion, "h2");
@@ -161,7 +161,7 @@ function test_response_421() {
 
   let listener = new Resp421Listener();
   let chan = makeChan(httpsOrigin + "Response421");
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }
 

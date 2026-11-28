@@ -36,7 +36,7 @@ NS_IMPL_CYCLE_COLLECTION_INHERITED(LNAPermissionRequest,
                                    mBrowsingContext)
 
 LNAPermissionRequest::LNAPermissionRequest(PermissionPromptCallback&& aCallback,
-                                           nsILoadInfo* aLoadInfo,
+                                           nsILoadInfo153* aLoadInfo,
                                            const nsACString& aType)
     : dom::ContentPermissionRequestBase(
           aLoadInfo->GetLoadingPrincipal(), nullptr,

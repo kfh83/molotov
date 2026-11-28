@@ -4,6 +4,7 @@
 
 #include "nsHTTPSOnlyUtils.h"
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/ClearOnShutdown.h"
 #include "mozilla/Components.h"
@@ -32,7 +33,7 @@
 /* static */
 nsHTTPSOnlyUtils::UpgradeMode nsHTTPSOnlyUtils::GetUpgradeMode(
     bool aFromPrivateWindow,
-    nsILoadInfo::SchemelessInputType aSchemelessInputType) {
+    nsILoadInfo153::SchemelessInputType aSchemelessInputType) {
   if (mozilla::StaticPrefs::dom_security_https_only_mode() ||
       (aFromPrivateWindow &&
        mozilla::StaticPrefs::dom_security_https_only_mode_pbm())) {
@@ -46,7 +47,7 @@ nsHTTPSOnlyUtils::UpgradeMode nsHTTPSOnlyUtils::GetUpgradeMode(
   }
 
   if (mozilla::StaticPrefs::dom_security_https_first_schemeless() &&
-      aSchemelessInputType == nsILoadInfo::SchemelessInputTypeSchemeless) {
+      aSchemelessInputType == nsILoadInfo153::SchemelessInputTypeSchemeless) {
     return nsHTTPSOnlyUtils::SCHEMELESS_HTTPS_FIRST_MODE;
   }
 
@@ -55,7 +56,7 @@ nsHTTPSOnlyUtils::UpgradeMode nsHTTPSOnlyUtils::GetUpgradeMode(
 
 /* static */
 nsHTTPSOnlyUtils::UpgradeMode nsHTTPSOnlyUtils::GetUpgradeMode(
-    nsILoadInfo* aLoadInfo) {
+    nsILoadInfo153* aLoadInfo) {
   bool isPrivateWin = aLoadInfo->GetOriginAttributes().IsPrivateBrowsing();
   return GetUpgradeMode(isPrivateWin, aLoadInfo->GetSchemelessInput());
 }
@@ -75,7 +76,7 @@ void nsHTTPSOnlyUtils::PotentiallyFireHttpRequestToShortenTimout(
     return;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   UpgradeMode upgradeMode = GetUpgradeMode(loadInfo);
 
   // if neither HTTPS-Only nor HTTPS-First mode is enabled, then there is
@@ -93,7 +94,7 @@ void nsHTTPSOnlyUtils::PotentiallyFireHttpRequestToShortenTimout(
 
   // if the load is exempt, then there is nothing to do here.
   uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-  if (httpsOnlyStatus & nsILoadInfo::nsILoadInfo::HTTPS_ONLY_EXEMPT) {
+  if (httpsOnlyStatus & nsILoadInfo153::nsILoadInfo153::HTTPS_ONLY_EXEMPT) {
     return;
   }
 
@@ -145,7 +146,7 @@ void nsHTTPSOnlyUtils::PotentiallyFireHttpRequestToShortenTimout(
 
 /* static */
 bool nsHTTPSOnlyUtils::ShouldUpgradeRequest(nsIURI* aURI,
-                                            nsILoadInfo* aLoadInfo) {
+                                            nsILoadInfo153* aLoadInfo) {
   // 1. Check if the HTTPS-Only Mode is even enabled, before we do anything else
   if (GetUpgradeMode(aLoadInfo) != HTTPS_ONLY_MODE) {
     return false;
@@ -158,7 +159,7 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeRequest(nsIURI* aURI,
 
   // 3. Check if NoUpgrade-flag is set in LoadInfo
   uint32_t httpsOnlyStatus = aLoadInfo->GetHttpsOnlyStatus();
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT) {
     AutoTArray<nsString, 1> params = {
         NS_ConvertUTF8toUTF16(aURI->GetSpecOrDefault())};
     nsHTTPSOnlyUtils::LogLocalizedString("HTTPSOnlyNoUpgradeException", params,
@@ -212,9 +213,9 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeRequest(nsIURI* aURI,
 
   // If the status was not determined before, we now indicate that the request
   // will get upgraded, but no event-listener has been registered yet.
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UNINITIALIZED) {
-    httpsOnlyStatus ^= nsILoadInfo::HTTPS_ONLY_UNINITIALIZED;
-    httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED;
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED) {
+    httpsOnlyStatus ^= nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED;
+    httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED;
     aLoadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
   }
   return true;
@@ -222,7 +223,7 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeRequest(nsIURI* aURI,
 
 /* static */
 bool nsHTTPSOnlyUtils::ShouldUpgradeWebSocket(nsIURI* aURI,
-                                              nsILoadInfo* aLoadInfo) {
+                                              nsILoadInfo153* aLoadInfo) {
   // 1. Check if the HTTPS-Only Mode is even enabled, before we do anything else
   if (GetUpgradeMode(aLoadInfo) != HTTPS_ONLY_MODE) {
     return false;
@@ -235,7 +236,7 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeWebSocket(nsIURI* aURI,
 
   // 3. Check if NoUpgrade-flag is set in LoadInfo
   uint32_t httpsOnlyStatus = aLoadInfo->GetHttpsOnlyStatus();
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT) {
     // Let's log to the console, that we didn't upgrade this request
     AutoTArray<nsString, 1> params = {
         NS_ConvertUTF8toUTF16(aURI->GetSpecOrDefault())};
@@ -269,7 +270,7 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeWebSocket(nsIURI* aURI,
 
 /* static */
 bool nsHTTPSOnlyUtils::IsUpgradeDowngradeEndlessLoop(
-    nsIURI* aOldURI, nsIURI* aNewURI, nsILoadInfo* aLoadInfo,
+    nsIURI* aOldURI, nsIURI* aNewURI, nsILoadInfo153* aLoadInfo,
     const mozilla::EnumSet<UpgradeDowngradeEndlessLoopOptions>& aOptions) {
   // 1. Check if the HTTPS-Only/HTTPS-First is even enabled, before doing
   // anything else
@@ -305,7 +306,7 @@ bool nsHTTPSOnlyUtils::IsUpgradeDowngradeEndlessLoop(
 
   // 4. If the load is exempt, then it's defintely not related to https-only
   uint32_t httpsOnlyStatus = aLoadInfo->GetHttpsOnlyStatus();
-  if ((httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT) &&
+  if ((httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT) &&
       !enforceForHTTPSRR) {
     return false;
   }
@@ -351,7 +352,7 @@ bool nsHTTPSOnlyUtils::IsUpgradeDowngradeEndlessLoop(
 
 /* static */
 bool nsHTTPSOnlyUtils::ShouldUpgradeHttpsFirstRequest(nsIURI* aURI,
-                                                      nsILoadInfo* aLoadInfo) {
+                                                      nsILoadInfo153* aLoadInfo) {
   MOZ_ASSERT(aURI->SchemeIs("http"), "how come the request is not 'http'?");
 
   // 1. Check if HTTPS-First Mode is enabled
@@ -378,13 +379,13 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeHttpsFirstRequest(nsIURI* aURI,
 
   // 4. Don't upgrade if upgraded previously or exempt from upgrades
   uint32_t httpsOnlyStatus = aLoadInfo->GetHttpsOnlyStatus();
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT) {
     return false;
   }
 
   // 5. Don't upgrade if the user explicitly provided a scheme
   if (aLoadInfo->GetSchemelessInput() ==
-          nsILoadInfo::SchemelessInputTypeSchemeful &&
+          nsILoadInfo153::SchemelessInputTypeSchemeful &&
       aLoadInfo->GetExternalContentPolicyType() !=
           ExtContentPolicy::TYPE_SPECULATIVE &&
       NS_URISchemeIs(aURI, "http")) {
@@ -438,7 +439,7 @@ bool nsHTTPSOnlyUtils::ShouldUpgradeHttpsFirstRequest(nsIURI* aURI,
   }
 
   // Set flag so we know that we upgraded the request
-  httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST;
+  httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST;
   aLoadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
   return true;
 }
@@ -449,16 +450,16 @@ nsHTTPSOnlyUtils::PotentiallyDowngradeHttpsFirstRequest(
     mozilla::net::DocumentLoadListener* aDocumentLoadListener,
     nsresult aStatus) {
   nsCOMPtr<nsIChannel> channel = aDocumentLoadListener->GetChannel();
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
   // Only downgrade if we this request was upgraded using HTTPS-First Mode
-  if (!(httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST)) {
+  if (!(httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST)) {
     return nullptr;
   }
   // Once loading is in progress we set that flag so that timeout counter
   // measures do not kick in.
   loadInfo->SetHttpsOnlyStatus(
-      httpsOnlyStatus | nsILoadInfo::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS);
+      httpsOnlyStatus | nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS);
 
   nsresult status = aStatus;
   // Since 4xx and 5xx errors return NS_OK instead of NS_ERROR_*, we need
@@ -594,14 +595,14 @@ void nsHTTPSOnlyUtils::UpdateLoadStateAfterHTTPSFirstDowngrade(
   // propagated all the way to nsHttpChannel::OnStopRequest() where we collect
   // the telemetry.
   nsCOMPtr<nsIChannel> channel = aDocumentLoadListener->GetChannel();
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   if (loadInfo->GetSchemelessInput() ==
-      nsILoadInfo::SchemelessInputTypeSchemeless) {
+      nsILoadInfo153::SchemelessInputTypeSchemeless) {
     aLoadState->SetHttpsUpgradeTelemetry(
-        nsILoadInfo::HTTPS_FIRST_SCHEMELESS_UPGRADE_DOWNGRADE);
+        nsILoadInfo153::HTTPS_FIRST_SCHEMELESS_UPGRADE_DOWNGRADE);
   } else {
     aLoadState->SetHttpsUpgradeTelemetry(
-        nsILoadInfo::HTTPS_FIRST_UPGRADE_DOWNGRADE);
+        nsILoadInfo153::HTTPS_FIRST_UPGRADE_DOWNGRADE);
   }
 
   // Add downgrade data for later telemetry usage to load state
@@ -626,7 +627,7 @@ void nsHTTPSOnlyUtils::UpdateLoadStateAfterHTTPSFirstDowngrade(
 }
 
 void nsHTTPSOnlyUtils::SubmitHTTPSFirstTelemetry(
-    nsCOMPtr<nsILoadInfo> const& aLoadInfo,
+    nsCOMPtr<nsILoadInfo153> const& aLoadInfo,
     RefPtr<HTTPSFirstDowngradeData> const& aHttpsFirstDowngradeData) {
   using namespace mozilla::glean::httpsfirst;
   if (aHttpsFirstDowngradeData) {
@@ -649,7 +650,7 @@ void nsHTTPSOnlyUtils::SubmitHTTPSFirstTelemetry(
     downgradeTimeMetric.AccumulateRawDuration(
         aHttpsFirstDowngradeData->downgradeTime);
   } else if (aLoadInfo->GetHttpsOnlyStatus() &
-             nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
+             nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) {
     // Successfully upgraded load
 
     if (GetUpgradeMode(aLoadInfo) == SCHEMELESS_HTTPS_FIRST_MODE) {
@@ -669,7 +670,7 @@ bool nsHTTPSOnlyUtils::CouldBeHttpsOnlyError(nsIChannel* aChannel,
   }
 
   // If HTTPS-Only Mode is not enabled, then there is nothing to do here.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (GetUpgradeMode(loadInfo) != HTTPS_ONLY_MODE) {
     return false;
   }
@@ -677,8 +678,8 @@ bool nsHTTPSOnlyUtils::CouldBeHttpsOnlyError(nsIChannel* aChannel,
   // If the load is exempt or did not get upgraded,
   // then there is nothing to do here.
   uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT ||
-      httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_UNINITIALIZED) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT ||
+      httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED) {
     return false;
   }
 
@@ -713,7 +714,7 @@ bool nsHTTPSOnlyUtils::TestIfPrincipalIsExempt(nsIPrincipal* aPrincipal,
 
 /* static */
 bool nsHTTPSOnlyUtils::IsExemptedExtensionRequest(nsIURI* aURI,
-                                                  nsILoadInfo* aLoadInfo) {
+                                                  nsILoadInfo153* aLoadInfo) {
   nsCOMPtr<nsIPrincipal> triggeringPrincipal = aLoadInfo->TriggeringPrincipal();
   if (!triggeringPrincipal) {
     return false;
@@ -742,7 +743,7 @@ void nsHTTPSOnlyUtils::TestSitePermissionAndPotentiallyAddExemption(
 
   // If HTTPS-Only or HTTPS-First Mode is not enabled, then there is nothing to
   // do here.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   UpgradeMode upgradeMode = GetUpgradeMode(loadInfo);
 
   if (upgradeMode == NO_UPGRADE_MODE) {
@@ -769,31 +770,31 @@ void nsHTTPSOnlyUtils::TestSitePermissionAndPotentiallyAddExemption(
   uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
   bool isPrincipalExempt = TestIfPrincipalIsExempt(principal, upgradeMode);
   if (isPrincipalExempt) {
-    httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_EXEMPT;
+    httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_EXEMPT;
   }
   loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
 
   // For the telemetry we do not want downgrade values to be overwritten
   // in the loadinfo. We only want e.g. a reload() or a back() click
   // to carry the upgrade exception.
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_EXEMPT) {
-    nsILoadInfo::HTTPSUpgradeTelemetryType httpsTelemetry =
-        nsILoadInfo::NOT_INITIALIZED;
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_EXEMPT) {
+    nsILoadInfo153::HTTPSUpgradeTelemetryType httpsTelemetry =
+        nsILoadInfo153::NOT_INITIALIZED;
     loadInfo->GetHttpsUpgradeTelemetry(&httpsTelemetry);
-    if (httpsTelemetry != nsILoadInfo::HTTPS_ONLY_UPGRADE_DOWNGRADE &&
-        httpsTelemetry != nsILoadInfo::HTTPS_FIRST_UPGRADE_DOWNGRADE &&
+    if (httpsTelemetry != nsILoadInfo153::HTTPS_ONLY_UPGRADE_DOWNGRADE &&
+        httpsTelemetry != nsILoadInfo153::HTTPS_FIRST_UPGRADE_DOWNGRADE &&
         httpsTelemetry !=
-            nsILoadInfo::HTTPS_FIRST_SCHEMELESS_UPGRADE_DOWNGRADE) {
-      loadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo::UPGRADE_EXCEPTION);
+            nsILoadInfo153::HTTPS_FIRST_SCHEMELESS_UPGRADE_DOWNGRADE) {
+      loadInfo->SetHttpsUpgradeTelemetry(nsILoadInfo153::UPGRADE_EXCEPTION);
     }
   }
 }
 
 /* static */
 bool nsHTTPSOnlyUtils::IsSafeToAcceptCORSOrMixedContent(
-    nsILoadInfo* aLoadInfo) {
+    nsILoadInfo153* aLoadInfo) {
   // Check if the request is exempt from upgrades
-  if ((aLoadInfo->GetHttpsOnlyStatus() & nsILoadInfo::HTTPS_ONLY_EXEMPT)) {
+  if ((aLoadInfo->GetHttpsOnlyStatus() & nsILoadInfo153::HTTPS_ONLY_EXEMPT)) {
     return false;
   }
   // Check if HTTPS-Only Mode is enabled for this request
@@ -819,7 +820,7 @@ bool nsHTTPSOnlyUtils::HttpsUpgradeUnrelatedErrorCode(nsresult aError) {
 void nsHTTPSOnlyUtils::LogLocalizedString(const char* aName,
                                           const nsTArray<nsString>& aParams,
                                           uint32_t aFlags,
-                                          nsILoadInfo* aLoadInfo, nsIURI* aURI,
+                                          nsILoadInfo153* aLoadInfo, nsIURI* aURI,
                                           bool aUseHttpsFirst) {
   nsAutoString logMsg;
   nsContentUtils::FormatLocalizedString(PropertiesFile::SECURITY_PROPERTIES,
@@ -829,11 +830,11 @@ void nsHTTPSOnlyUtils::LogLocalizedString(const char* aName,
 
 /* static */
 void nsHTTPSOnlyUtils::LogMessage(const nsAString& aMessage, uint32_t aFlags,
-                                  nsILoadInfo* aLoadInfo, nsIURI* aURI,
+                                  nsILoadInfo153* aLoadInfo, nsIURI* aURI,
                                   bool aUseHttpsFirst) {
   // do not log to the console if the loadinfo says we should not!
   uint32_t httpsOnlyStatus = aLoadInfo->GetHttpsOnlyStatus();
-  if (httpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_DO_NOT_LOG_TO_CONSOLE) {
+  if (httpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_DO_NOT_LOG_TO_CONSOLE) {
     return;
   }
 
@@ -963,7 +964,7 @@ bool nsHTTPSOnlyUtils::IsHttpDowngrade(nsIURI* aFromURI, nsIURI* aToURI) {
 
 /* static */
 nsresult nsHTTPSOnlyUtils::AddHTTPSFirstException(
-    nsCOMPtr<nsIURI> aURI, nsILoadInfo* const aLoadInfo) {
+    nsCOMPtr<nsIURI> aURI, nsILoadInfo153* const aLoadInfo) {
   // We need to reconstruct a principal instead of taking one from the loadinfo,
   // as the permission needs a http scheme, while the passed URL or principals
   // on the loadinfo may have a https scheme.
@@ -1001,15 +1002,16 @@ nsresult nsHTTPSOnlyUtils::AddHTTPSFirstException(
 /* static */
 uint32_t nsHTTPSOnlyUtils::GetStatusForSubresourceLoad(
     uint32_t aHttpsOnlyStatus) {
-  return aHttpsOnlyStatus & ~nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST;
+  return aHttpsOnlyStatus & ~nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST;
 }
 
 /////////////////////////////////////////////////////////////////////
 // Implementation of TestHTTPAnswerRunnable
 
 NS_IMPL_ISUPPORTS_INHERITED(TestHTTPAnswerRunnable, mozilla::Runnable,
-                            nsIStreamListener, nsIInterfaceRequestor,
-                            nsITimerCallback)
+                            nsIStreamListener153, nsIInterfaceRequestor,
+                            nsITimerCallback, nsIRequestObserver153,
+                            nsIStreamListener, nsIRequestObserver)
 
 TestHTTPAnswerRunnable::TestHTTPAnswerRunnable(
     nsIURI* aURI, mozilla::net::DocumentLoadListener* aDocumentLoadListener)
@@ -1026,7 +1028,7 @@ bool TestHTTPAnswerRunnable::IsBackgroundRequestRedirected(
     return false;
   }
   // If the request was not redirected, then there is nothing to do here.
-  nsCOMPtr<nsILoadInfo> loadinfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadinfo = NS_ChannelLoadInfo(aChannel);
   if (loadinfo->RedirectChain().IsEmpty()) {
     return false;
   }
@@ -1078,10 +1080,10 @@ TestHTTPAnswerRunnable::OnStartRequest(nsIRequest* aRequest) {
   nsCOMPtr<nsIChannel> docChannel = mDocumentLoadListener->GetChannel();
   nsCOMPtr<nsIHttpChannel> httpsOnlyChannel = do_QueryInterface(docChannel);
   if (httpsOnlyChannel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = httpsOnlyChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(httpsOnlyChannel);
     uint32_t topLevelLoadInProgress =
         loadInfo->GetHttpsOnlyStatus() &
-        nsILoadInfo::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
+        nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
 
     nsCOMPtr<nsIHttpChannelInternal> httpChannelInternal =
         do_QueryInterface(httpsOnlyChannel);
@@ -1148,8 +1150,10 @@ TestHTTPAnswerRunnable::Run() {
     mozilla::OriginAttributes originAttributes;
     mozilla::StoragePrincipalHelper::GetOriginAttributesForHTTPSRR(
         origChannel, originAttributes);
+    nsCOMPtr<nsIRequest153> origRequest153 = do_QueryInterface(origChannel);
     RefPtr<nsDNSPrefetch> resolver =
-        new nsDNSPrefetch(mURI, originAttributes, origChannel->GetTRRMode());
+        new nsDNSPrefetch(mURI, originAttributes, origRequest153 ? origRequest153->GetTRRMode()
+                       : nsIRequest153::TRR_DEFAULT_MODE);
     nsCOMPtr<nsIHttpChannelInternal> internalChannel =
         do_QueryInterface(origChannel);
     // If the channel will be proxied and the proxy is responsible for DNS
@@ -1191,20 +1195,20 @@ TestHTTPAnswerRunnable::Notify(nsITimer* aTimer) {
   // If the original channel has already started loading at this point
   // then there is no need to do the dance.
   nsCOMPtr<nsIChannel> origChannel = mDocumentLoadListener->GetChannel();
-  nsCOMPtr<nsILoadInfo> origLoadInfo = origChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> origLoadInfo = NS_ChannelLoadInfo(origChannel);
   uint32_t origHttpsOnlyStatus = origLoadInfo->GetHttpsOnlyStatus();
   uint32_t topLevelLoadInProgress =
-      origHttpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
+      origHttpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
   uint32_t downloadInProgress =
-      origHttpsOnlyStatus & nsILoadInfo::HTTPS_ONLY_DOWNLOAD_IN_PROGRESS;
+      origHttpsOnlyStatus & nsILoadInfo153::HTTPS_ONLY_DOWNLOAD_IN_PROGRESS;
 
   // If the upgrade is caused by HSTS or HTTPS RR we do not allow downgrades
   // so we do not need to start a racing request.
   bool isClientRequestedUpgrade =
       origHttpsOnlyStatus &
-          (nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED |
-           nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED |
-           nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) &&
+          (nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED |
+           nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED |
+           nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST) &&
       !mHasHTTPSRR;
 
   if (topLevelLoadInProgress || downloadInProgress ||
@@ -1237,7 +1241,7 @@ TestHTTPAnswerRunnable::Notify(nsITimer* aTimer) {
   nsCOMPtr<nsIChannel> testHTTPChannel;
   rv = NS_NewChannel(getter_AddRefs(testHTTPChannel), backgroundChannelURI,
                      nullPrincipal,
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_OTHER, nullptr, nullptr, nullptr,
                      nullptr, loadFlags);
 
@@ -1248,14 +1252,14 @@ TestHTTPAnswerRunnable::Notify(nsITimer* aTimer) {
   // We have exempt that load from HTTPS-Only to avoid getting upgraded
   // to https as well. Additonally let's not log that request to the console
   // because it might confuse end users.
-  nsCOMPtr<nsILoadInfo> loadInfo = testHTTPChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(testHTTPChannel);
   uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-  httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_EXEMPT |
-                     nsILoadInfo::HTTPS_ONLY_DO_NOT_LOG_TO_CONSOLE |
-                     nsILoadInfo::HTTPS_ONLY_BYPASS_ORB;
+  httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_EXEMPT |
+                     nsILoadInfo153::HTTPS_ONLY_DO_NOT_LOG_TO_CONSOLE |
+                     nsILoadInfo153::HTTPS_ONLY_BYPASS_ORB;
   loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
 
   testHTTPChannel->SetNotificationCallbacks(this);
-  testHTTPChannel->AsyncOpen(this);
+  NS_AsyncOpen153(testHTTPChannel, this);
   return NS_OK;
 }

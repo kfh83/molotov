@@ -26,11 +26,11 @@ var listener = {
   _test: 0,
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     switch (this._test) {
       case 0:
         request.suspend();
@@ -58,13 +58,13 @@ var listener = {
     this._done_onStart = true;
   },
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     Assert.ok(this._done_onStart);
     read_stream(stream, count);
     this._done_onData = true;
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     Assert.ok(this._done_onData);
     this._reset();
     if (this._test <= MAX_TESTS) {
@@ -91,7 +91,7 @@ function makeChan(url) {
 function next_test() {
   var chan = makeChan(URL + testpath);
   chan.QueryInterface(Ci.nsIRequest);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function run_test() {

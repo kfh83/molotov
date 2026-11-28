@@ -45,7 +45,7 @@ add_task(async function test_malformed_uri_rejection() {
     const loadInfo = NetUtil.newChannel({
       uri: httpURI,
       loadingPrincipal: principal,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
       contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
     }).loadInfo;
 
@@ -61,7 +61,7 @@ add_task(async function test_malformed_uri_rejection() {
           resolve();
         });
 
-        channel.asyncOpen(listener);
+        channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
       });
 
       Assert.ok(errorOccurred, `Should reject malformed URI: ${uriString}`);
@@ -106,7 +106,7 @@ add_task(async function test_valid_url_acceptance() {
           resolve();
         });
 
-        channel.asyncOpen(listener);
+        channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
       });
 
       Assert.ok(success, `Should successfully load valid URI: ${uriString}`);

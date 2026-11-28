@@ -12,7 +12,7 @@
 #include "mozilla/dom/ServiceWorkerOpArgs.h"
 #include "nsCOMPtr.h"
 
-class nsIInterceptedChannel;
+class nsIInterceptedChannel153;
 
 namespace mozilla::dom {
 
@@ -30,7 +30,7 @@ class FetchEventOpChild final : public PFetchEventOpChild {
   static RefPtr<GenericPromise> SendFetchEvent(
       PRemoteWorkerControllerChild* aManager,
       ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-      nsCOMPtr<nsIInterceptedChannel> aInterceptedChannel,
+      nsCOMPtr<nsIInterceptedChannel153> aInterceptedChannel,
       RefPtr<ServiceWorkerRegistrationInfo> aRegistrationInfo,
       RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises,
       RefPtr<KeepAliveToken>&& aKeepAliveToken);
@@ -40,7 +40,7 @@ class FetchEventOpChild final : public PFetchEventOpChild {
  private:
   FetchEventOpChild(
       ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-      nsCOMPtr<nsIInterceptedChannel>&& aInterceptedChannel,
+      nsCOMPtr<nsIInterceptedChannel153>&& aInterceptedChannel,
       RefPtr<ServiceWorkerRegistrationInfo>&& aRegistrationInfo,
       RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises,
       RefPtr<KeepAliveToken>&& aKeepAliveToken);
@@ -71,7 +71,7 @@ class FetchEventOpChild final : public PFetchEventOpChild {
   void MaybeScheduleRegistrationUpdate() const;
 
   ParentToParentServiceWorkerFetchEventOpArgs mArgs;
-  nsCOMPtr<nsIInterceptedChannel> mInterceptedChannel;
+  nsCOMPtr<nsIInterceptedChannel153> mInterceptedChannel;
   RefPtr<ServiceWorkerRegistrationInfo> mRegistration;
   RefPtr<KeepAliveToken> mKeepAliveToken;
   bool mInterceptedChannelHandled = false;

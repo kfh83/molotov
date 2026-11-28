@@ -1929,7 +1929,7 @@ nsresult nsGlobalWindowInner::EnsureClientSource() {
   // We also do an additional check here so that we only treat about:blank
   // and about:srcdoc as local URLs.  Other internal firefox about: URLs should
   // not be treated this way.
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsCOMPtr<nsIChannel> channel = mDoc->GetChannel();
   if (channel) {
     nsCOMPtr<nsIURI> uri;
@@ -1946,7 +1946,7 @@ nsresult nsGlobalWindowInner::EnsureClientSource() {
     }
 
     if (!ignoreLoadInfo) {
-      loadInfo = channel->LoadInfo();
+      loadInfo = NS_ChannelLoadInfo(channel);
     }
   }
 
@@ -2716,7 +2716,7 @@ void nsPIDOMWindowInner::CreatePerformanceObjectIfNeeded() {
     return;
   }
   RefPtr<nsDOMNavigationTiming> timing = mDoc->GetNavigationTiming();
-  nsCOMPtr<nsITimedChannel> timedChannel(do_QueryInterface(mDoc->GetChannel()));
+  nsCOMPtr<nsITimedChannel153> timedChannel(do_QueryInterface(mDoc->GetChannel()));
   if (timing) {
     mPerformance = Performance::CreateForMainThread(this, mDoc->NodePrincipal(),
                                                     timing, timedChannel);

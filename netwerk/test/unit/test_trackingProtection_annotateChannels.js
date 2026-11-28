@@ -37,7 +37,7 @@ function listener(tracking, priority, throttleable, nextTest) {
   this._nextTest = nextTest;
 }
 listener.prototype = {
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.equal(
       request
         .QueryInterface(Ci.nsIClassifiedChannel)
@@ -63,8 +63,8 @@ listener.prototype = {
     request.cancel(Cr.NS_ERROR_ABORT);
     this._nextTest();
   },
-  onDataAvailable: () => {},
-  onStopRequest: () => {},
+  onDataAvailable153: () => {},
+  onStopRequest153: () => {},
 };
 
 var httpServer;
@@ -136,7 +136,7 @@ function doPriorityTest() {
     currentTest.loadingPrincipal,
     currentTest.topWindowURI
   );
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new listener(
       currentTest.expectedTracking,
       currentTest.expectedPriority,
@@ -153,7 +153,7 @@ function makeChannel(path, loadingPrincipal, topWindowURI) {
     chan = NetUtil.newChannel({
       uri: path,
       loadingPrincipal,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
     });
   } else {

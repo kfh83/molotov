@@ -173,12 +173,12 @@ add_test(function test_non_safebrowsing_cookie() {
   function setNonSafeBrowsingCookie() {
     var channel = setupChannel(setCookiePath, originAttributes);
     channel.setRequestHeader("set-cookie", cookieName, false);
-    channel.asyncOpen(new ChannelListener(checkNonSafeBrowsingCookie, null));
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkNonSafeBrowsingCookie, null));
   }
 
   function checkNonSafeBrowsingCookie() {
     var channel = setupChannel(checkCookiePath, originAttributes);
-    channel.asyncOpen(
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(completeCheckNonSafeBrowsingCookie, null)
     );
   }
@@ -204,12 +204,12 @@ add_test(function test_safebrowsing_cookie() {
   function setSafeBrowsingCookie() {
     var channel = setupChannel(setCookiePath, originAttributes);
     channel.setRequestHeader("set-cookie", cookieName, false);
-    channel.asyncOpen(new ChannelListener(checkSafeBrowsingCookie, null));
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkSafeBrowsingCookie, null));
   }
 
   function checkSafeBrowsingCookie() {
     var channel = setupChannel(checkCookiePath, originAttributes);
-    channel.asyncOpen(
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(completeCheckSafeBrowsingCookie, null)
     );
   }

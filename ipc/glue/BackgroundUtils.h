@@ -11,7 +11,7 @@
 #include "nscore.h"
 
 class nsIContentSecurityPolicy;
-class nsILoadInfo;
+class nsILoadInfo153;
 class nsINode;
 class nsIPrincipal;
 class nsIRedirectHistoryEntry;
@@ -132,7 +132,7 @@ nsresult RHEntryToRHEntryInfo(
 /**
  * Convert a LoadInfo to LoadInfoArgs struct.
  */
-nsresult LoadInfoToLoadInfoArgs(nsILoadInfo* aLoadInfo,
+nsresult LoadInfoToLoadInfoArgs(nsILoadInfo153* aLoadInfo,
                                 mozilla::net::LoadInfoArgs* outLoadInfoArgs);
 
 /**
@@ -140,11 +140,11 @@ nsresult LoadInfoToLoadInfoArgs(nsILoadInfo* aLoadInfo,
  */
 nsresult LoadInfoArgsToLoadInfo(const mozilla::net::LoadInfoArgs& aLoadInfoArgs,
                                 const nsACString& aOriginRemoteType,
-                                nsILoadInfo** outLoadInfo);
+                                nsILoadInfo153** outLoadInfo);
 nsresult LoadInfoArgsToLoadInfo(const mozilla::net::LoadInfoArgs& aLoadInfoArgs,
                                 const nsACString& aOriginRemoteType,
                                 nsINode* aCspToInheritLoadingContext,
-                                nsILoadInfo** outLoadInfo);
+                                nsILoadInfo153** outLoadInfo);
 nsresult LoadInfoArgsToLoadInfo(const net::LoadInfoArgs& aLoadInfoArgs,
                                 const nsACString& aOriginRemoteType,
                                 mozilla::net::LoadInfo** outLoadInfo);
@@ -158,7 +158,7 @@ nsresult LoadInfoArgsToLoadInfo(const net::LoadInfoArgs& aLoadInfoArgs,
  * processes.
  */
 void LoadInfoToParentLoadInfoForwarder(
-    nsILoadInfo* aLoadInfo,
+    nsILoadInfo153* aLoadInfo,
     mozilla::net::ParentLoadInfoForwarderArgs* aForwarderArgsOut);
 
 /**
@@ -167,14 +167,14 @@ void LoadInfoToParentLoadInfoForwarder(
  */
 nsresult MergeParentLoadInfoForwarder(
     mozilla::net::ParentLoadInfoForwarderArgs const& aForwarderArgs,
-    nsILoadInfo* aLoadInfo);
+    nsILoadInfo153* aLoadInfo);
 
 /**
  * Fills ChildLoadInfoForwarderArgs with properties we want to carry to the
  * parent process after the initial channel creation.
  */
 void LoadInfoToChildLoadInfoForwarder(
-    nsILoadInfo* aLoadInfo,
+    nsILoadInfo153* aLoadInfo,
     mozilla::net::ChildLoadInfoForwarderArgs* aForwarderArgsOut);
 
 /**
@@ -183,7 +183,7 @@ void LoadInfoToChildLoadInfoForwarder(
  */
 nsresult MergeChildLoadInfoForwarder(
     const mozilla::net::ChildLoadInfoForwarderArgs& aForwardArgs,
-    nsILoadInfo* aLoadInfo);
+    nsILoadInfo153* aLoadInfo);
 
 }  // namespace ipc
 }  // namespace mozilla

@@ -128,8 +128,11 @@ class WebTransportSessionProxy final
       public WebTransportSessionEventListenerInternal,
       public WebTransportConnectionSettings,
       public nsIStreamListener,
+      public nsIStreamListener153,
       public nsIChannelEventSink,
+      public nsIChannelEventSink153,
       public nsIRedirectResultListener,
+      public nsIRedirectResultListener153,
       public nsIInterfaceRequestor {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
@@ -137,10 +140,12 @@ class WebTransportSessionProxy final
   NS_DECL_WEBTRANSPORTSESSIONEVENTLISTENER
   NS_DECL_WEBTRANSPORTSESSIONEVENTLISTENERINTERNAL
   NS_DECL_WEBTRANSPORTCONNECTIONSETTINGS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSICHANNELEVENTSINK
-  NS_DECL_NSIREDIRECTRESULTLISTENER
+  NS_DECL_NSIREDIRECTRESULTLISTENER153
+  NS_DECL_NSIREDIRECTRESULTLISTENER_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
 
   WebTransportSessionProxy();

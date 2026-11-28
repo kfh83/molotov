@@ -149,7 +149,7 @@ var tests = [
   // Test 1: 200 (cacheable)
   function () {
     var ch = makeChan();
-    ch.asyncOpen(
+    ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         function (req, body) {
           Assert.equal(body, "Response body 1");
@@ -164,7 +164,7 @@ var tests = [
   // Test 2: 401 and 200 + new content
   function () {
     var ch = makeChan();
-    ch.asyncOpen(
+    ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         function (req, body) {
           Assert.equal(body, "Response body 2");
@@ -179,7 +179,7 @@ var tests = [
   // Test 3: 401 and 304
   function () {
     var ch = makeChan();
-    ch.asyncOpen(
+    ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         function (req, body) {
           Assert.equal(body, "Response body 2");
@@ -194,7 +194,7 @@ var tests = [
   // Test 4: 407 and 200 + new content
   function () {
     var ch = makeChan();
-    ch.asyncOpen(
+    ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         function (req, body) {
           Assert.equal(body, "Response body 3");
@@ -209,7 +209,7 @@ var tests = [
   // Test 5: 407 and 304
   function () {
     var ch = makeChan();
-    ch.asyncOpen(
+    ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         function (req, body) {
           Assert.equal(body, "Response body 3");

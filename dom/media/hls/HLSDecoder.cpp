@@ -16,6 +16,7 @@
 #include "MediaFormatReader.h"
 #include "MediaShutdownManager.h"
 #include "base/process_util.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/ErrorNames.h"
 #include "mozilla/NullPrincipal.h"
@@ -228,10 +229,10 @@ void HLSResourceCallbacksSupport::DoOpenChannel(
                                            getter_AddRefs(triggeringPrincipal));
   nsSecurityFlags secFlags =
       element->ShouldCheckAllowOrigin()
-          ? nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
-          : nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+          ? nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
+          : nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
   if (element->GetCORSMode() == CORS_USE_CREDENTIALS) {
-    secFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+    secFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
   }
   const auto contentType = element->IsHTMLElement(nsGkAtoms::audio)
                                ? nsIContentPolicy::TYPE_INTERNAL_AUDIO
@@ -266,7 +267,7 @@ void HLSResourceCallbacksSupport::DoOpenChannel(
 
   auto listener = MakeRefPtr<GeckoHttpChannelListener>(aResult);
   newChannel->SetNotificationCallbacks(listener);
-  rv = newChannel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(newChannel, listener);
   if (NS_FAILED(rv)) {
     HLS_DEBUG("HLSResourceCallbacksSupport", "FAIL: cannot open, error=%s",
               format_as(rv).get());
@@ -478,10 +479,10 @@ already_AddRefed<nsIPrincipal> HLSDecoder::GetContentPrincipal(
   RefPtr<dom::HTMLMediaElement> element = GetOwner()->GetMediaElement();
   nsSecurityFlags securityFlags =
       element->ShouldCheckAllowOrigin()
-          ? nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
-          : nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+          ? nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
+          : nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
   if (element->GetCORSMode() == CORS_USE_CREDENTIALS) {
-    securityFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+    securityFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
   }
   nsCOMPtr<nsIPrincipal> principal = NullPrincipal::Create(OriginAttributes());
   nsCOMPtr<nsIChannel> channel;

@@ -42,7 +42,7 @@ function makeChannel(url, triggeringPrincipalURI = null) {
     uri: url,
     loadingPrincipal: principal,
     triggeringPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).QueryInterface(Ci.nsIHttpChannel);
 }
@@ -172,105 +172,105 @@ add_setup(async () => {
 add_task(async function lna_blocking_tests_localhost_prompt() {
   const localHostTestCases = [
     // [allowAction, parentIpAddressSpace, urlSuffix, expectedStatus]
-    [true, Ci.nsILoadInfo.Public, "/test_lna", Cr.NS_OK, H1_URL],
-    [true, Ci.nsILoadInfo.Private, "/test_lna", Cr.NS_OK, H1_URL],
-    [false, Ci.nsILoadInfo.Local, "/test_lna", Cr.NS_OK, H1_URL],
+    [true, Ci.nsILoadInfo153.Public, "/test_lna", Cr.NS_OK, H1_URL],
+    [true, Ci.nsILoadInfo153.Private, "/test_lna", Cr.NS_OK, H1_URL],
+    [false, Ci.nsILoadInfo153.Local, "/test_lna", Cr.NS_OK, H1_URL],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
     ],
-    [true, Ci.nsILoadInfo.Public, "/test_lna", Cr.NS_OK, H2_URL],
-    [true, Ci.nsILoadInfo.Private, "/test_lna", Cr.NS_OK, H2_URL],
-    [true, Ci.nsILoadInfo.Local, "/test_lna", Cr.NS_OK, H2_URL],
+    [true, Ci.nsILoadInfo153.Public, "/test_lna", Cr.NS_OK, H2_URL],
+    [true, Ci.nsILoadInfo153.Private, "/test_lna", Cr.NS_OK, H2_URL],
+    [true, Ci.nsILoadInfo153.Local, "/test_lna", Cr.NS_OK, H2_URL],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
-    [true, Ci.nsILoadInfo.Local, "/test_lna", Cr.NS_OK, H2_URL],
+    [true, Ci.nsILoadInfo153.Local, "/test_lna", Cr.NS_OK, H2_URL],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
-    [false, Ci.nsILoadInfo.Local, "/test_lna", Cr.NS_OK, H2_URL],
+    [false, Ci.nsILoadInfo153.Local, "/test_lna", Cr.NS_OK, H2_URL],
     // Test cases for local network access from trackers
     // NO LNA then request should not be blocked
-    [false, Ci.nsILoadInfo.Local, "/test_lna_basic_tracker", Cr.NS_OK, H2_URL],
-    [false, Ci.nsILoadInfo.Local, "/test_lna_social_tracker", Cr.NS_OK, H2_URL],
+    [false, Ci.nsILoadInfo153.Local, "/test_lna_basic_tracker", Cr.NS_OK, H2_URL],
+    [false, Ci.nsILoadInfo153.Local, "/test_lna_social_tracker", Cr.NS_OK, H2_URL],
     [
       false,
-      Ci.nsILoadInfo.Local,
+      Ci.nsILoadInfo153.Local,
       "/test_lna_content_tracker",
       Cr.NS_OK,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna_basic_tracker",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna_social_tracker",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
     [
       true,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna_content_tracker",
       Cr.NS_OK,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna_basic_tracker",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna_social_tracker",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna_content_tracker",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
@@ -291,7 +291,7 @@ add_task(async function lna_blocking_tests_localhost_prompt() {
     let expectFailure = expectedStatus !== Cr.NS_OK ? CL_EXPECT_FAILURE : 0;
 
     await new Promise(resolve => {
-      chan.asyncOpen(new ChannelListener(resolve, null, expectFailure));
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, expectFailure));
     });
 
     Assert.equal(chan.status, expectedStatus);
@@ -325,23 +325,23 @@ add_task(async function lna_blocking_tests_local_network() {
 
   const localNetworkTestCases = [
     // [allowAction, parentIpAddressSpace, urlSuffix, expectedStatus]
-    [true, Ci.nsILoadInfo.Public, "/test_lna", Cr.NS_OK, H1_URL],
-    [false, Ci.nsILoadInfo.Private, "/test_lna", Cr.NS_OK, H1_URL],
-    [false, Ci.nsILoadInfo.Local, "/test_lna", Cr.NS_OK, H1_URL],
+    [true, Ci.nsILoadInfo153.Public, "/test_lna", Cr.NS_OK, H1_URL],
+    [false, Ci.nsILoadInfo153.Private, "/test_lna", Cr.NS_OK, H1_URL],
+    [false, Ci.nsILoadInfo153.Local, "/test_lna", Cr.NS_OK, H1_URL],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
     ],
-    [false, Ci.nsILoadInfo.Private, "/test_lna", Cr.NS_OK, H1_URL],
-    [true, Ci.nsILoadInfo.Public, "/test_lna", Cr.NS_OK, H2_URL],
-    [false, Ci.nsILoadInfo.Private, "/test_lna", Cr.NS_OK, H2_URL],
-    [false, Ci.nsILoadInfo.Local, "/test_lna", Cr.NS_OK, H2_URL],
+    [false, Ci.nsILoadInfo153.Private, "/test_lna", Cr.NS_OK, H1_URL],
+    [true, Ci.nsILoadInfo153.Public, "/test_lna", Cr.NS_OK, H2_URL],
+    [false, Ci.nsILoadInfo153.Private, "/test_lna", Cr.NS_OK, H2_URL],
+    [false, Ci.nsILoadInfo153.Local, "/test_lna", Cr.NS_OK, H2_URL],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
@@ -368,7 +368,7 @@ add_task(async function lna_blocking_tests_local_network() {
     let expectFailure = expectedStatus !== Cr.NS_OK ? CL_EXPECT_FAILURE : 0;
 
     await new Promise(resolve => {
-      chan.asyncOpen(new ChannelListener(resolve, null, expectFailure));
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, expectFailure));
     });
 
     Assert.equal(chan.status, expectedStatus);
@@ -417,21 +417,21 @@ add_task(async function lna_domain_skip_tests() {
     // Exact domain match
     [
       "localhost",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_URL,
       "exact domain match - localhost",
     ],
     [
       "localhost",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H2_URL,
       "exact domain match - localhost H2",
     ],
     [
       "example.com",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_EXAMPLE_URL,
       "exact domain match - example.com",
@@ -440,28 +440,28 @@ add_task(async function lna_domain_skip_tests() {
     // Wildcard domain match
     [
       "*.localhost",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_URL,
       "wildcard domain match - *.localhost matches localhost",
     ],
     [
       "*.example.com",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_TEST_EXAMPLE_URL,
       "wildcard domain match - *.example.com matches test.example.com",
     ],
     [
       "*.example.com",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_EXAMPLE_URL,
       "wildcard domain match - *.example.com matches example.com",
     ],
     [
       "*.test.com",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_EXAMPLE_URL,
       "wildcard no match - *.test.com doesn't match example.com",
@@ -470,21 +470,21 @@ add_task(async function lna_domain_skip_tests() {
     // Multiple domains (comma-separated)
     [
       "example.com,localhost,test.org",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_URL,
       "multiple domains - localhost match",
     ],
     [
       "example.com,localhost,test.org",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_EXAMPLE_URL,
       "multiple domains - example.com match",
     ],
     [
       "foo.com,test.org",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_EXAMPLE_URL,
       "multiple domains no match - example.com not in list",
@@ -493,7 +493,7 @@ add_task(async function lna_domain_skip_tests() {
     // Empty skip domains (should apply normal LNA rules)
     [
       "",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
       "empty skip domains - should block",
@@ -502,35 +502,35 @@ add_task(async function lna_domain_skip_tests() {
     // .local domain tests
     [
       "*.local",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_SERVER_LOCAL_URL,
       "wildcard .local - *.local matches server.local",
     ],
     [
       "*.local",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_API_DEV_LOCAL_URL,
       "wildcard .local - *.local matches api.dev.local",
     ],
     [
       "*.dev.local",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_API_DEV_LOCAL_URL,
       "wildcard subdomain .local - *.dev.local matches api.dev.local",
     ],
     [
       "server.local",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_SERVER_LOCAL_URL,
       "exact match .local - server.local matches server.local",
     ],
     [
       "*.local",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
       "wildcard .local - *.local doesn't match localhost",
@@ -539,14 +539,14 @@ add_task(async function lna_domain_skip_tests() {
     // localhost variations
     [
       "localhost,*.local,*.internal",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_URL,
       "combined patterns - localhost matches localhost",
     ],
     [
       "localhost,*.local,*.internal",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_SERVER_LOCAL_URL,
       "combined patterns - *.local matches server.local",
@@ -555,28 +555,28 @@ add_task(async function lna_domain_skip_tests() {
     // Plain "*" wildcard matches all domains
     [
       "*",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_URL,
       "wildcard all - * matches localhost",
     ],
     [
       "*",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_EXAMPLE_URL,
       "wildcard all - * matches example.com",
     ],
     [
       "*",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_SERVER_LOCAL_URL,
       "wildcard all - * matches server.local",
     ],
     [
       "*",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       H1_TEST_EXAMPLE_URL,
       "wildcard all - * matches test.example.com",
@@ -607,7 +607,7 @@ add_task(async function lna_domain_skip_tests() {
     let expectFailure = expectedStatus !== Cr.NS_OK ? CL_EXPECT_FAILURE : 0;
 
     await new Promise(resolve => {
-      chan.asyncOpen(new ChannelListener(resolve, null, expectFailure));
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, expectFailure));
     });
 
     Assert.equal(
@@ -633,46 +633,46 @@ add_task(async function lna_local_network_to_localhost_skip_checks() {
     // Skip pref disabled (false) - existing behavior should be preserved
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
     ],
     [
       false,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
     ],
 
     // Skip pref enabled (true) - new behavior: Private->Local allowed, Public->Local still blocked
-    [true, Ci.nsILoadInfo.Private, "/test_lna", Cr.NS_OK, H1_URL], // Private->Local now allowed
-    [true, Ci.nsILoadInfo.Private, "/test_lna", Cr.NS_OK, H2_URL], // Private->Local now allowed
+    [true, Ci.nsILoadInfo153.Private, "/test_lna", Cr.NS_OK, H1_URL], // Private->Local now allowed
+    [true, Ci.nsILoadInfo153.Private, "/test_lna", Cr.NS_OK, H2_URL], // Private->Local now allowed
     [
       true,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H1_URL,
     ], // Public->Local still blocked
     [
       true,
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       "/test_lna",
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       H2_URL,
@@ -709,7 +709,7 @@ add_task(async function lna_local_network_to_localhost_skip_checks() {
     let expectFailure = expectedStatus !== Cr.NS_OK ? CL_EXPECT_FAILURE : 0;
 
     await new Promise(resolve => {
-      chan.asyncOpen(new ChannelListener(resolve, null, expectFailure));
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, expectFailure));
     });
 
     Assert.equal(chan.status, expectedStatus);
@@ -738,28 +738,28 @@ add_task(async function lna_same_origin_skip_checks() {
     [
       H1_URL,
       H1_URL + "/test_lna",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       "same origin localhost to localhost from Public should be allowed",
     ],
     [
       H1_URL,
       H1_URL + "/test_lna",
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       Cr.NS_OK,
       "same origin localhost to localhost from Private should be allowed",
     ],
     [
       H2_URL,
       H2_URL + "/test_lna",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_OK,
       "same origin localhost to localhost (H2) from Public should be allowed",
     ],
     [
       H2_URL,
       H2_URL + "/test_lna",
-      Ci.nsILoadInfo.Private,
+      Ci.nsILoadInfo153.Private,
       Cr.NS_OK,
       "same origin localhost to localhost (H2) from Private should be allowed",
     ],
@@ -769,7 +769,7 @@ add_task(async function lna_same_origin_skip_checks() {
     [
       null,
       H1_URL + "/test_lna",
-      Ci.nsILoadInfo.Public,
+      Ci.nsILoadInfo153.Public,
       Cr.NS_ERROR_LOCAL_NETWORK_ACCESS_DENIED,
       "cross origin to localhost from Public should be blocked",
     ],
@@ -780,7 +780,7 @@ add_task(async function lna_same_origin_skip_checks() {
     [
       H1_URL,
       H1_URL + "/test_lna",
-      Ci.nsILoadInfo.Local,
+      Ci.nsILoadInfo153.Local,
       Cr.NS_OK,
       "same origin localhost to localhost from Local should be allowed",
     ],
@@ -808,7 +808,7 @@ add_task(async function lna_same_origin_skip_checks() {
     let expectFailure = expectedStatus !== Cr.NS_OK ? CL_EXPECT_FAILURE : 0;
 
     await new Promise(resolve => {
-      chan.asyncOpen(new ChannelListener(resolve, null, expectFailure));
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, expectFailure));
     });
 
     Assert.equal(

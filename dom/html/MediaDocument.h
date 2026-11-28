@@ -93,7 +93,9 @@ class MediaDocument : public nsHTMLDocument {
   bool mDidInitialDocumentSetup;
 };
 
-class MediaDocumentStreamListener : public nsIThreadRetargetableStreamListener {
+class MediaDocumentStreamListener : public nsIThreadRetargetableStreamListener153,
+                                    public nsIStreamListener,
+                                    public nsIThreadRetargetableStreamListener {
  protected:
   virtual ~MediaDocumentStreamListener();
 
@@ -102,16 +104,17 @@ class MediaDocumentStreamListener : public nsIThreadRetargetableStreamListener {
 
   NS_DECL_THREADSAFE_ISUPPORTS
 
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
 
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSISTREAMLISTENER153
 
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   void DropDocumentRef() { mDocument = nullptr; }
 
   RefPtr<MediaDocument> mDocument;
-  nsCOMPtr<nsIStreamListener> mNextStream;
+  nsCOMPtr<nsIStreamListener153> mNextStream;
 };
 
 }  // namespace mozilla::dom

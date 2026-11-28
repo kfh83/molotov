@@ -8,7 +8,7 @@ add_task(async function test_long_domain_fails() {
       uri: domain,
       loadUsingSystemPrincipal: true,
     });
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
   Assert.equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST, "Request should fail");
 });

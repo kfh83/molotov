@@ -341,7 +341,7 @@ RESTRequest.prototype = {
 
     // Blast off!
     try {
-      channel.asyncOpen(this);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(this);
     } catch (ex) {
       // asyncOpen can throw in a bunch of cases -- e.g., a forbidden port.
       this._log.warn("Caught an error in asyncOpen", ex);
@@ -380,7 +380,7 @@ RESTRequest.prototype = {
 
   /** nsIStreamListener */
 
-  onStartRequest(channel) {
+  onStartRequest153(channel) {
     if (this.status == this.ABORTED) {
       this._log.trace(
         "Not proceeding with onStartRequest, request was aborted."
@@ -414,7 +414,7 @@ RESTRequest.prototype = {
     this.delayTimeout();
   },
 
-  onStopRequest(channel, statusCode) {
+  onStopRequest153(channel, statusCode) {
     if (this.timeoutTimer) {
       // Clear the abort timer now that the channel is done.
       this.timeoutTimer.clear();
@@ -496,7 +496,7 @@ RESTRequest.prototype = {
     this._deferred.resolve(this.response);
   },
 
-  onDataAvailable(channel, stream, off, count) {
+  onDataAvailable153(channel, stream, off, count) {
     // We get an nsIRequest, which doesn't have contentCharset.
     try {
       channel.QueryInterface(Ci.nsIHttpChannel);

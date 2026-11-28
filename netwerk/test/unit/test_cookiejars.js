@@ -77,7 +77,7 @@ function setupChannel(path) {
 function setCookie() {
   var channel = setupChannel(cookieSetPath);
   channel.setRequestHeader("foo-set-cookie", tests[i].cookieName, false);
-  channel.asyncOpen(new ChannelListener(setNextCookie, null));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(setNextCookie, null));
 }
 
 function setNextCookie() {
@@ -95,7 +95,7 @@ function setNextCookie() {
 // server, corresponding to it's namespace
 function checkCookie() {
   var channel = setupChannel(cookieCheckPath);
-  channel.asyncOpen(new ChannelListener(completeCheckCookie, null));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(completeCheckCookie, null));
 }
 
 function completeCheckCookie(request) {

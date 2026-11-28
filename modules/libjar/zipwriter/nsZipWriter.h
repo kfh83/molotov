@@ -32,11 +32,14 @@ struct nsZipQueueItem {
   uint32_t mPermissions;
 };
 
-class nsZipWriter final : public nsIZipWriter, public nsIRequestObserver {
+class nsZipWriter final : public nsIZipWriter,
+                          public nsIRequestObserver,
+                          public nsIRequestObserver153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIZIPWRITER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
 
   nsZipWriter();
   nsresult EntryCompleteCallback(nsZipHeader* aHeader, nsresult aStatus);
@@ -49,7 +52,7 @@ class nsZipWriter final : public nsIZipWriter, public nsIRequestObserver {
   bool mInQueue;
 
   nsCOMPtr<nsIFile> mFile;
-  nsCOMPtr<nsIRequestObserver> mProcessObserver;
+  nsCOMPtr<nsIRequestObserver153> mProcessObserver;
   nsCOMPtr<nsISupports> mProcessContext;
   nsCOMPtr<nsIOutputStream> mStream;
   nsCOMArray<nsZipHeader> mHeaders;

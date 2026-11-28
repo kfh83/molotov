@@ -56,7 +56,7 @@ add_task(async function test_no_cache_no_store() {
     });
 
     let buffer = await new Promise(resolve => {
-      channel.asyncOpen(
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
         new ChannelListener(
           (request, buffer) => resolve(buffer),
           null,

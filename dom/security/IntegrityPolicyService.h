@@ -22,16 +22,16 @@ class IntegrityPolicyService : public nsIContentPolicy {
 
   IntegrityPolicyService() = default;
 
-  bool ShouldRequestBeBlocked(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo);
+  bool ShouldRequestBeBlocked(nsIURI* aContentLocation, nsILoadInfo153* aLoadInfo);
 
  protected:
   virtual ~IntegrityPolicyService();
 
-  void ReportToConsole(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+  void ReportToConsole(nsIURI* aContentLocation, nsILoadInfo153* aLoadInfo,
                        IntegrityPolicy::DestinationType aDestination,
                        bool aEnforce, bool aReportOnly) const;
 
-  void ReportViolation(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+  void ReportViolation(nsIURI* aContentLocation, nsILoadInfo153* aLoadInfo,
                        IntegrityPolicy::DestinationType aDestination,
                        const IntegrityPolicy* aPolicy, bool aEnforce,
                        bool aReportOnly) const;

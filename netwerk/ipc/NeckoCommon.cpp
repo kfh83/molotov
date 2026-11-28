@@ -12,7 +12,7 @@
 namespace mozilla::net {
 
 nsresult ForwardStreamListenerFunctions(nsTArray<StreamListenerFunction> aCalls,
-                                        nsIStreamListener* aParent) {
+                                        nsIStreamListener153* aParent) {
   nsresult rv = NS_OK;
   for (auto& variant : aCalls) {
     variant.match(

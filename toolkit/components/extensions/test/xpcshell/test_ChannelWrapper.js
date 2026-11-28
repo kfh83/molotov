@@ -408,11 +408,11 @@ add_task(async function getRegisteredChannel_after_open() {
     null,
     "registerTraceableChannel before channel open is ignored"
   );
-  channel.asyncOpen({
-    QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
-    onStartRequest() {},
-    onStopRequest() {},
-    onDataAvailable() {},
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+    QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
+    onStartRequest153() {},
+    onStopRequest153() {},
+    onDataAvailable153() {},
   });
   channelWrapper.registerTraceableChannel(dummyPolicy);
   Assert.equal(

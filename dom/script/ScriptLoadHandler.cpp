@@ -382,7 +382,7 @@ nsresult ScriptLoadHandler::EnsureKnownDataType(nsIChannel* aChannel) {
     return NS_OK;
   }
 
-  if (nsCOMPtr<nsICacheInfoChannel> cic = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsICacheInfoChannel153> cic = do_QueryInterface(aChannel)) {
     nsAutoCString altDataType;
     cic->GetAlternativeDataType(altDataType);
     if (altDataType.Equals(ScriptLoader::BytecodeMimeTypeFor(mRequest))) {

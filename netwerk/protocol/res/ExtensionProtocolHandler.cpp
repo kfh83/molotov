@@ -47,6 +47,7 @@
 #include "nsURLHelper.h"
 #include "prio.h"
 #include "SimpleChannel.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 #if defined(XP_WIN)
 #  include "nsILocalFileWin.h"
@@ -140,7 +141,8 @@ class ExtensionStreamGetter final : public nsICancelable {
   }
 
   // Get an input stream or file descriptor from the parent asynchronously.
-  RequestOrReason GetAsync(nsIStreamListener* aListener, nsIChannel* aChannel);
+  RequestOrReason GetAsync(nsIStreamListener153* aListener,
+                           nsIChannel* aChannel);
 
   // Handle an input stream being returned from the parent
   void OnStream(already_AddRefed<nsIInputStream> aStream);
@@ -148,7 +150,8 @@ class ExtensionStreamGetter final : public nsICancelable {
   // Handle file descriptor being returned from the parent
   void OnFD(const FileDescriptor& aFD);
 
-  static void CancelRequest(nsIStreamListener* aListener, nsIChannel* aChannel,
+  static void CancelRequest(nsIStreamListener153* aListener,
+                            nsIChannel* aChannel,
                             nsresult aResult);
 
  private:
@@ -159,7 +162,7 @@ class ExtensionStreamGetter final : public nsICancelable {
   nsCOMPtr<nsIJARChannel> mJarChannel;
   nsCOMPtr<nsIInputStreamPump> mPump;
   nsCOMPtr<nsIFile> mJarFile;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsISerialEventTarget> mMainThreadEventTarget;
   bool mIsJarChannel;
@@ -234,8 +237,8 @@ NS_IMPL_ISUPPORTS(ExtensionJARFileOpener, nsISupports)
 #define DEFAULT_THREAD_TIMEOUT_MS 30000
 
 // Request an FD or input stream from the parent.
-RequestOrReason ExtensionStreamGetter::GetAsync(nsIStreamListener* aListener,
-                                                nsIChannel* aChannel) {
+RequestOrReason ExtensionStreamGetter::GetAsync(
+    nsIStreamListener153* aListener, nsIChannel* aChannel) {
   MOZ_ASSERT(IsNeckoChild());
   MOZ_ASSERT(mMainThreadEventTarget);
 
@@ -284,14 +287,15 @@ ExtensionStreamGetter::Cancel(nsresult aStatus) {
   }
 
   if (mIsJarChannel && mJarChannel) {
-    mJarChannel->CancelWithReason(aStatus, "ExtensionStreamGetter::Cancel"_ns);
+    NS_CancelWithReason(mJarChannel, aStatus,
+                        "ExtensionStreamGetter::Cancel"_ns);
   }
 
   return NS_OK;
 }
 
 // static
-void ExtensionStreamGetter::CancelRequest(nsIStreamListener* aListener,
+void ExtensionStreamGetter::CancelRequest(nsIStreamListener153* aListener,
                                           nsIChannel* aChannel,
                                           nsresult aResult) {
   MOZ_ASSERT(aListener);
@@ -299,8 +303,8 @@ void ExtensionStreamGetter::CancelRequest(nsIStreamListener* aListener,
 
   aListener->OnStartRequest(aChannel);
   aListener->OnStopRequest(aChannel, aResult);
-  aChannel->CancelWithReason(NS_BINDING_ABORTED,
-                             "ExtensionStreamGetter::CancelRequest"_ns);
+  NS_CancelWithReason(aChannel, NS_BINDING_ABORTED,
+                      "ExtensionStreamGetter::CancelRequest"_ns);
 }
 
 // Handle an input stream sent from the parent.
@@ -315,7 +319,7 @@ void ExtensionStreamGetter::OnStream(already_AddRefed<nsIInputStream> aStream) {
 
   // We must keep an owning reference to the listener
   // until we pass it on to AsyncRead.
-  nsCOMPtr<nsIStreamListener> listener = std::move(mListener);
+  nsCOMPtr<nsIStreamListener153> listener = std::move(mListener);
 
   if (mCanceled) {
     // The channel that has created this stream getter has been canceled.
@@ -356,7 +360,7 @@ void ExtensionStreamGetter::OnFD(const FileDescriptor& aFD) {
 
   // We must keep an owning reference to the listener
   // until we pass it on to AsyncOpen.
-  nsCOMPtr<nsIStreamListener> listener = std::move(mListener);
+  nsCOMPtr<nsIStreamListener153> listener = std::move(mListener);
 
   if (mCanceled) {
     // The channel that has created this stream getter has been canceled.
@@ -372,7 +376,7 @@ void ExtensionStreamGetter::OnFD(const FileDescriptor& aFD) {
 
   RefPtr<FileDescriptorFile> fdFile = new FileDescriptorFile(aFD, mJarFile);
   mJarChannel->SetJarFile(fdFile);
-  nsresult rv = mJarChannel->AsyncOpen(listener);
+  nsresult rv = NS_AsyncOpen153(mJarChannel, listener);
   if (NS_FAILED(rv)) {
     CancelRequest(listener, channel, rv);
   }
@@ -482,15 +486,16 @@ Result<Ok, nsresult> ExtensionProtocolHandler::SubstituteRemoteChannel(
 }
 
 void OpenWhenReady(
-    Promise* aPromise, nsIStreamListener* aListener, nsIChannel* aChannel,
-    const std::function<nsresult(nsIStreamListener*, nsIChannel*)>& aCallback) {
-  nsCOMPtr<nsIStreamListener> listener(aListener);
+    Promise* aPromise, nsIStreamListener153* aListener, nsIChannel* aChannel,
+    const std::function<nsresult(nsIStreamListener153*, nsIChannel*)>&
+        aCallback) {
+  nsCOMPtr<nsIStreamListener153> listener(aListener);
   nsCOMPtr<nsIChannel> channel(aChannel);
 
   (void)aPromise->ThenWithCycleCollectedArgs(
       [channel, aCallback](
           JSContext* aCx, JS::Handle<JS::Value> aValue, ErrorResult& aRv,
-          nsIStreamListener* aListener) -> already_AddRefed<Promise> {
+          nsIStreamListener153* aListener) -> already_AddRefed<Promise> {
         nsresult rv = aCallback(aListener, channel);
         if (NS_FAILED(rv)) {
           ExtensionStreamGetter::CancelRequest(aListener, channel, rv);
@@ -523,7 +528,7 @@ nsresult ExtensionProtocolHandler::SubstituteChannel(nsIURI* aURI,
   nsCOMPtr<nsIChannel> channel;
   if (ext.EqualsLiteral("css")) {
     // Filter CSS files to replace locale message tokens with localized strings.
-    static const auto convert = [](nsIStreamListener* listener,
+    static const auto convert = [](nsIStreamListener153* listener,
                                    nsIChannel* channel,
                                    nsIChannel* origChannel) -> nsresult {
       nsresult rv;
@@ -541,18 +546,18 @@ nsresult ExtensionProtocolHandler::SubstituteChannel(nsIURI* aURI,
       MOZ_TRY(convService->AsyncConvertData(kFromType, kToType, listener, uri,
                                             getter_AddRefs(converter)));
 
-      return origChannel->AsyncOpen(converter);
+      return NS_AsyncOpen153(origChannel, converter);
     };
 
     channel = NS_NewSimpleChannel(
         aURI, aLoadInfo, *result,
-        [readyPromise](nsIStreamListener* listener, nsIChannel* channel,
+        [readyPromise](nsIStreamListener153* listener, nsIChannel* channel,
                        nsIChannel* origChannel) -> RequestOrReason {
           if (readyPromise) {
             nsCOMPtr<nsIChannel> chan(channel);
             OpenWhenReady(
                 readyPromise, listener, origChannel,
-                [chan](nsIStreamListener* aListener, nsIChannel* aChannel) {
+                [chan](nsIStreamListener153* aListener, nsIChannel* aChannel) {
                   return convert(aListener, chan, aChannel);
                 });
           } else {
@@ -577,11 +582,12 @@ nsresult ExtensionProtocolHandler::SubstituteChannel(nsIURI* aURI,
 
     channel = NS_NewSimpleChannel(
         aURI, aLoadInfo, *result,
-        [readyPromise](nsIStreamListener* listener, nsIChannel* channel,
+        [readyPromise](nsIStreamListener153* listener, nsIChannel* channel,
                        nsIChannel* origChannel) -> RequestOrReason {
           OpenWhenReady(readyPromise, listener, origChannel,
-                        [](nsIStreamListener* aListener, nsIChannel* aChannel) {
-                          return aChannel->AsyncOpen(aListener);
+                        [](nsIStreamListener153* aListener,
+                           nsIChannel* aChannel) {
+                          return NS_AsyncOpen153(aChannel, aListener);
                         });
 
           nsCOMPtr<nsIRequest> request(origChannel);
@@ -914,7 +920,7 @@ void ExtensionProtocolHandler::NewSimpleChannel(
     nsIChannel** aRetVal) {
   nsCOMPtr<nsIChannel> channel = NS_NewSimpleChannel(
       aURI, aLoadinfo, aStreamGetter,
-      [](nsIStreamListener* listener, nsIChannel* simpleChannel,
+      [](nsIStreamListener153* listener, nsIChannel* simpleChannel,
          ExtensionStreamGetter* getter) -> RequestOrReason {
         return getter->GetAsync(listener, simpleChannel);
       });
@@ -932,9 +938,9 @@ void ExtensionProtocolHandler::NewSimpleChannel(nsIURI* aURI,
                                                 nsIChannel** aRetVal) {
   nsCOMPtr<nsIChannel> channel = NS_NewSimpleChannel(
       aURI, aLoadinfo, aChannel,
-      [](nsIStreamListener* listener, nsIChannel* simpleChannel,
+      [](nsIStreamListener153* listener, nsIChannel* simpleChannel,
          nsIChannel* origChannel) -> RequestOrReason {
-        nsresult rv = origChannel->AsyncOpen(listener);
+        nsresult rv = NS_AsyncOpen153(origChannel, listener);
         if (NS_FAILED(rv)) {
           simpleChannel->Cancel(NS_BINDING_ABORTED);
           return Err(rv);

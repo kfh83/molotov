@@ -72,7 +72,7 @@ class NetworkThrottler {
   #ignoreChannelFunction = channel => {
     // Ignore chrome-privileged or DevTools-initiated requests
     if (
-      channel.loadInfo?.loadingDocument === null &&
+      channel.loadInfo?.loadingDocument153 === null &&
       (channel.loadInfo.loadingPrincipal ===
         Services.scriptSecurityManager.getSystemPrincipal() ||
         channel.loadInfo.isInDevToolsContext)

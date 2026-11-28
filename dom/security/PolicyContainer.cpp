@@ -64,7 +64,7 @@ PolicyContainer::Read(nsIObjectInputStream* aStream) {
   if (version >= 2) {
     uint16_t ipAS = 0;
     MOZ_TRY(aStream->Read16(&ipAS));
-    mIPAddressSpace = static_cast<nsILoadInfo::IPAddressSpace>(ipAS);
+    mIPAddressSpace = static_cast<nsILoadInfo153::IPAddressSpace>(ipAS);
   }
 
   return NS_OK;
@@ -242,12 +242,12 @@ IntegrityPolicyWAICT* PolicyContainer::GetIntegrityPolicyWAICT(
 }
 
 // == IP Address Space ==
-nsILoadInfo::IPAddressSpace PolicyContainer::GetIPAddressSpace() const {
+nsILoadInfo153::IPAddressSpace PolicyContainer::GetIPAddressSpace() const {
   return mIPAddressSpace;
 }
 
 void PolicyContainer::SetIPAddressSpace(
-    nsILoadInfo::IPAddressSpace aIPAddressSpace) {
+    nsILoadInfo153::IPAddressSpace aIPAddressSpace) {
   mIPAddressSpace = aIPAddressSpace;
 }
 

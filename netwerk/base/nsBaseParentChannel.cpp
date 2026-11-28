@@ -4,8 +4,9 @@
 
 #include "nsBaseParentChannel.h"
 
-NS_IMPL_ISUPPORTS(nsBaseParentChannel, nsIParentChannel, nsIStreamListener,
-                  nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsBaseParentChannel, nsIParentChannel, nsIParentChannel153,
+                  nsIStreamListener, nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153)
 
 NS_IMETHODIMP
 nsBaseParentChannel::SetParentListener(

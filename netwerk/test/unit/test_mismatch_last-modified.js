@@ -28,19 +28,19 @@ var listener_3 = {
   // the cache invalidation. it expects to see the 'right data'
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest: function test_onStartR() {},
+  onStartRequest153: function test_onStartR() {},
 
-  onDataAvailable: function test_ODA(request, inputStream, offset, count) {
+  onDataAvailable153: function test_ODA(request, inputStream, offset, count) {
     var data = new BinaryInputStream(inputStream).readByteArray(count);
 
     Assert.equal(data[0], "B".charCodeAt(0));
   },
 
-  onStopRequest: function test_onStopR() {
+  onStopRequest153: function test_onStopR() {
     httpserver.stop(do_test_finished);
   },
 };
@@ -51,13 +51,13 @@ ChromeUtils.defineLazyGetter(this, "listener_2", function () {
     // corrupted cache entry. its revalidation prompts it to be cleaned
 
     QueryInterface: ChromeUtils.generateQI([
-      "nsIStreamListener",
-      "nsIRequestObserver",
+      "nsIStreamListener153",
+      "nsIRequestObserver153",
     ]),
 
-    onStartRequest: function test_onStartR() {},
+    onStartRequest153: function test_onStartR() {},
 
-    onDataAvailable: function test_ODA(request, inputStream, offset, count) {
+    onDataAvailable153: function test_ODA(request, inputStream, offset, count) {
       var data = new BinaryInputStream(inputStream).readByteArray(count);
 
       // This is 'A' from a cache revalidation, but that reval will clean the cache
@@ -66,13 +66,13 @@ ChromeUtils.defineLazyGetter(this, "listener_2", function () {
       Assert.equal(data[0], "A".charCodeAt(0));
     },
 
-    onStopRequest: function test_onStopR(request) {
+    onStopRequest153: function test_onStopR(request) {
       request.QueryInterface(Ci.nsIHttpChannel);
       var chan = NetUtil.newChannel({
         uri: "http://localhost:" + httpserver.identity.primaryPort + "/test1",
         loadUsingSystemPrincipal: true,
       });
-      chan.asyncOpen(listener_3);
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener_3);
     },
   };
 });
@@ -83,24 +83,24 @@ ChromeUtils.defineLazyGetter(this, "listener_1", function () {
     // the server responds with the wrong data ('A')
 
     QueryInterface: ChromeUtils.generateQI([
-      "nsIStreamListener",
-      "nsIRequestObserver",
+      "nsIStreamListener153",
+      "nsIRequestObserver153",
     ]),
 
-    onStartRequest: function test_onStartR() {},
+    onStartRequest153: function test_onStartR() {},
 
-    onDataAvailable: function test_ODA(request, inputStream, offset, count) {
+    onDataAvailable153: function test_ODA(request, inputStream, offset, count) {
       var data = new BinaryInputStream(inputStream).readByteArray(count);
       Assert.equal(data[0], "A".charCodeAt(0));
     },
 
-    onStopRequest: function test_onStopR(request) {
+    onStopRequest153: function test_onStopR(request) {
       request.QueryInterface(Ci.nsIHttpChannel);
       var chan = NetUtil.newChannel({
         uri: "http://localhost:" + httpserver.identity.primaryPort + "/test1",
         loadUsingSystemPrincipal: true,
       });
-      chan.asyncOpen(listener_2);
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener_2);
     },
   };
 });
@@ -118,7 +118,7 @@ function run_test() {
     uri: "http://localhost:" + port + "/test1",
     loadUsingSystemPrincipal: true,
   });
-  chan.asyncOpen(listener_1);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener_1);
 
   do_test_pending();
 }

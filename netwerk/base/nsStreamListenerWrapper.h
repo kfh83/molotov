@@ -18,17 +18,20 @@ namespace net {
 // from JavaScript possible. It is workaround for bug 433711 and 682305.
 class nsStreamListenerWrapper final
     : public nsIMultiPartChannelListener,
-      public nsIThreadRetargetableStreamListener {
+      public nsIThreadRetargetableStreamListener153,
+      public nsIThreadRetargetableStreamListener,
+      public nsIStreamListener {
  public:
-  explicit nsStreamListenerWrapper(nsIStreamListener* listener)
+  explicit nsStreamListenerWrapper(nsIStreamListener153* listener)
       : mListener(listener) {
     MOZ_ASSERT(mListener, "no stream listener specified");
   }
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_FORWARD_SAFE_NSISTREAMLISTENER(mListener)
+  NS_FORWARD_SAFE_NSISTREAMLISTENER153(mListener)
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIMULTIPARTCHANNELLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   //  Don't use NS_FORWARD_NSIREQUESTOBSERVER(mListener->) here, because we need
   //  to release mListener in OnStopRequest, and IDL-generated function doesn't.
@@ -55,7 +58,7 @@ class nsStreamListenerWrapper final
  private:
   bool mIsMulti{false};
   ~nsStreamListenerWrapper() = default;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
 };
 
 }  // namespace net

@@ -23,7 +23,7 @@
 namespace mozilla::dom {
 
 namespace {
-bool IsWithinObjectOrEmbed(const nsCOMPtr<nsILoadInfo>& loadInfo) {
+bool IsWithinObjectOrEmbed(const nsCOMPtr<nsILoadInfo153>& loadInfo) {
   RefPtr<BrowsingContext> browsingContext;
   loadInfo->GetTargetBrowsingContext(getter_AddRefs(browsingContext));
 
@@ -39,6 +39,7 @@ bool IsWithinObjectOrEmbed(const nsCOMPtr<nsILoadInfo>& loadInfo) {
 }  // namespace
 
 NS_IMPL_ISUPPORTS(ServiceWorkerInterceptController,
+                  nsINetworkInterceptController153,
                   nsINetworkInterceptController)
 
 NS_IMETHODIMP
@@ -46,7 +47,7 @@ ServiceWorkerInterceptController::ShouldPrepareForIntercept(
     nsIURI* aURI, nsIChannel* aChannel, bool* aShouldIntercept) {
   *aShouldIntercept = false;
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   // Block interception if the request's destination is within an object or
   // embed element.
@@ -152,7 +153,7 @@ ServiceWorkerInterceptController::ShouldPrepareForIntercept(
 
 NS_IMETHODIMP
 ServiceWorkerInterceptController::ChannelIntercepted(
-    nsIInterceptedChannel* aChannel) {
+    nsIInterceptedChannel153* aChannel) {
   // Note, do not cancel the interception here.  The caller will try to
   // ResetInterception() on error.
 

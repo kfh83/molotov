@@ -71,7 +71,7 @@ function channelMaybePartitioned(uri, partition) {
   let channel = NetUtil.newChannel({
     uri,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     loadingPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
   });
   if (partition) {

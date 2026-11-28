@@ -176,7 +176,7 @@ inline const char* NS_CP_ContentTypeName(ExtContentPolicyType contentType) {
  * origin URI will be passed).
  */
 inline nsresult NS_CheckContentLoadPolicy(
-    nsIURI* contentLocation, nsILoadInfo* loadInfo, int16_t* decision,
+    nsIURI* contentLocation, nsILoadInfo153* loadInfo, int16_t* decision,
     nsIContentPolicy* policyService = nullptr) {
   nsIPrincipal* loadingPrincipal = loadInfo->GetLoadingPrincipal();
   nsCOMPtr<nsISupports> context = loadInfo->GetLoadingContext();
@@ -192,7 +192,7 @@ inline nsresult NS_CheckContentLoadPolicy(
  * Alias for calling ShouldProcess on the content policy service.
  */
 inline nsresult NS_CheckContentProcessPolicy(
-    nsIURI* contentLocation, nsILoadInfo* loadInfo, int16_t* decision,
+    nsIURI* contentLocation, nsILoadInfo153* loadInfo, int16_t* decision,
     nsIContentPolicy* policyService = nullptr) {
   nsIPrincipal* loadingPrincipal = loadInfo->GetLoadingPrincipal();
   nsCOMPtr<nsISupports> context = loadInfo->GetLoadingContext();

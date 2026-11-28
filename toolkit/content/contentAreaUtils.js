@@ -1233,18 +1233,18 @@ function openURL(aURL) {
     var appstartup = Services.startup;
 
     var loadListener = {
-      onStartRequest: function ll_start() {
+      onStartRequest153: function ll_start() {
         appstartup.enterLastWindowClosingSurvivalArea();
       },
-      onStopRequest: function ll_stop() {
+      onStopRequest153: function ll_stop() {
         appstartup.exitLastWindowClosingSurvivalArea();
       },
       QueryInterface: ChromeUtils.generateQI([
-        "nsIRequestObserver",
+        "nsIRequestObserver153",
         "nsISupportsWeakReference",
       ]),
     };
-    loadgroup.groupObserver = loadListener;
+    loadgroup.QueryInterface(Ci.nsILoadGroup153).groupObserver153 = loadListener;
 
     var uriListener = {
       doContent() {

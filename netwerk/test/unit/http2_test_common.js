@@ -52,7 +52,7 @@ Http2CheckListener.prototype = {
   expected: -1,
   shouldSucceed: true,
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     this.onStartRequestFired = true;
     if (this.shouldSucceed && !Components.isSuccessCode(request.status)) {
       do_throw("Channel should have a success code! (" + request.status + ")");
@@ -78,14 +78,14 @@ Http2CheckListener.prototype = {
     }
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     this.isHttp2Connection = checkIsHttp2(request);
     this.accum += cnt;
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     Assert.ok(this.onStartRequestFired);
     if (this.expected != -1) {
       Assert.equal(this.accum, this.expected);
@@ -98,7 +98,7 @@ Http2CheckListener.prototype = {
     } else {
       Assert.ok(!Components.isSuccessCode(status));
     }
-    request.QueryInterface(Ci.nsIProxiedChannel);
+    request.QueryInterface(Ci.nsIProxiedChannel153);
     var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
     this.finish({ httpProxyConnectResponseCode });
   },
@@ -118,7 +118,7 @@ Http2MultiplexListener.prototype = new Http2CheckListener();
 Http2MultiplexListener.prototype.streamID = 0;
 Http2MultiplexListener.prototype.buffer = "";
 
-Http2MultiplexListener.prototype.onDataAvailable = function (
+Http2MultiplexListener.prototype.onDataAvailable153 = function (
   request,
   stream,
   off,
@@ -131,13 +131,13 @@ Http2MultiplexListener.prototype.onDataAvailable = function (
   this.buffer = this.buffer.concat(data);
 };
 
-Http2MultiplexListener.prototype.onStopRequest = function (request) {
+Http2MultiplexListener.prototype.onStopRequest153 = function (request) {
   Assert.ok(this.onStartRequestFired);
   Assert.ok(this.onDataAvailableFired);
   Assert.ok(this.isHttp2Connection);
   Assert.equal(this.buffer, multiplexContent);
 
-  request.QueryInterface(Ci.nsIProxiedChannel);
+  request.QueryInterface(Ci.nsIProxiedChannel153);
   // This is what does most of the hard work for us
   var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
   var streamID = this.streamID;
@@ -153,7 +153,7 @@ var Http2HeaderListener = function (name, callback) {
 Http2HeaderListener.prototype = new Http2CheckListener();
 Http2HeaderListener.prototype.value = "";
 
-Http2HeaderListener.prototype.onDataAvailable = function (
+Http2HeaderListener.prototype.onDataAvailable153 = function (
   request,
   stream,
   off,
@@ -183,7 +183,7 @@ var Http2BigListener = function () {};
 Http2BigListener.prototype = new Http2CheckListener();
 Http2BigListener.prototype.buffer = "";
 
-Http2BigListener.prototype.onDataAvailable = function (
+Http2BigListener.prototype.onDataAvailable153 = function (
   request,
   stream,
   off,
@@ -197,7 +197,7 @@ Http2BigListener.prototype.onDataAvailable = function (
   Assert.equal(bigListenerMD5, request.getResponseHeader("X-Expected-MD5"));
 };
 
-Http2BigListener.prototype.onStopRequest = function (request) {
+Http2BigListener.prototype.onStopRequest153 = function (request) {
   Assert.ok(this.onStartRequestFired);
   Assert.ok(this.onDataAvailableFired);
   Assert.ok(this.isHttp2Connection);
@@ -205,7 +205,7 @@ Http2BigListener.prototype.onStopRequest = function (request) {
   // Don't want to flood output, so don't use do_check_eq
   Assert.equal(this.buffer, bigListenerData);
 
-  request.QueryInterface(Ci.nsIProxiedChannel);
+  request.QueryInterface(Ci.nsIProxiedChannel153);
   var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
   this.finish({ httpProxyConnectResponseCode });
 };
@@ -215,7 +215,7 @@ var Http2HugeSuspendedListener = function () {};
 Http2HugeSuspendedListener.prototype = new Http2CheckListener();
 Http2HugeSuspendedListener.prototype.count = 0;
 
-Http2HugeSuspendedListener.prototype.onDataAvailable = function (
+Http2HugeSuspendedListener.prototype.onDataAvailable153 = function (
   request,
   stream,
   off,
@@ -227,12 +227,12 @@ Http2HugeSuspendedListener.prototype.onDataAvailable = function (
   read_stream(stream, cnt);
 };
 
-Http2HugeSuspendedListener.prototype.onStopRequest = function (request) {
+Http2HugeSuspendedListener.prototype.onStopRequest153 = function (request) {
   Assert.ok(this.onStartRequestFired);
   Assert.ok(this.onDataAvailableFired);
   Assert.ok(this.isHttp2Connection);
   Assert.equal(this.count, 1024 * 1024 * 1); // 1mb of data expected
-  request.QueryInterface(Ci.nsIProxiedChannel);
+  request.QueryInterface(Ci.nsIProxiedChannel153);
   var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
   this.finish({ httpProxyConnectResponseCode });
 };
@@ -245,7 +245,7 @@ var Http2PostListener = function (expected_md5) {
 Http2PostListener.prototype = new Http2CheckListener();
 Http2PostListener.prototype.expected_md5 = "";
 
-Http2PostListener.prototype.onDataAvailable = function (
+Http2PostListener.prototype.onDataAvailable153 = function (
   request,
   stream,
   off,
@@ -269,7 +269,7 @@ ResumeStalledChannelListener.prototype = {
   shouldBeHttp2: true,
   resumable: null,
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     this.onStartRequestFired = true;
     if (!Components.isSuccessCode(request.status)) {
       do_throw("Channel should have a success code! (" + request.status + ")");
@@ -280,13 +280,13 @@ ResumeStalledChannelListener.prototype = {
     Assert.equal(request.requestSucceeded, true);
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     this.isHttp2Connection = checkIsHttp2(request);
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     Assert.ok(this.onStartRequestFired);
     Assert.ok(Components.isSuccessCode(status));
     Assert.ok(this.onDataAvailableFired);
@@ -306,7 +306,7 @@ async function test_http2_blocking_download(serverPort) {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
     listener.expected = 3 * 1024 * 1024;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     chan.suspend();
   });
   // wait 5 seconds so that stream flow control kicks in and then see if we
@@ -316,7 +316,7 @@ async function test_http2_blocking_download(serverPort) {
     var simpleChannel = makeHTTPChannel(`https://localhost:${serverPort}/`);
     var sl = new ResumeStalledChannelListener();
     sl.resumable = chan;
-    simpleChannel.asyncOpen(sl);
+    simpleChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(sl);
   });
   return p;
 }
@@ -327,7 +327,7 @@ async function test_http2_basic(serverPort, origin = "localhost") {
   var p = new Promise(resolve => {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
   return p;
 }
@@ -344,7 +344,7 @@ async function test_http2_basic_unblocked_dep(
   return new Promise(resolve => {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -357,7 +357,7 @@ async function test_http2_nospdy(serverPort, origin = "localhost") {
     var internalChannel = chan.QueryInterface(Ci.nsIHttpChannelInternal);
     internalChannel.allowSpdy = false;
     listener.shouldBeHttp2 = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -392,7 +392,7 @@ Http2ConcurrentListener.prototype.target = 0;
 Http2ConcurrentListener.prototype.reset = 0;
 Http2ConcurrentListener.prototype.recvdHdr = 0;
 
-Http2ConcurrentListener.prototype.onStopRequest = function (request) {
+Http2ConcurrentListener.prototype.onStopRequest153 = function (request) {
   this.count++;
   Assert.ok(this.isHttp2Connection);
   if (this.recvdHdr > 0) {
@@ -406,7 +406,7 @@ Http2ConcurrentListener.prototype.onStopRequest = function (request) {
         this.reset
       );
     }
-    request.QueryInterface(Ci.nsIProxiedChannel);
+    request.QueryInterface(Ci.nsIProxiedChannel153);
     var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
     this.finish({ httpProxyConnectResponseCode });
   }
@@ -431,7 +431,7 @@ async function test_http2_concurrent(
         `https://${origin}:${serverPort}/750ms`
       );
       concurrent_channels[i].loadFlags = Ci.nsIRequest.LOAD_BYPASS_CACHE;
-      concurrent_channels[i].asyncOpen(concurrent_listener);
+      concurrent_channels[i].QueryInterface(Ci.nsIChannel153).asyncOpen153(concurrent_listener);
     }
   });
   return p;
@@ -464,7 +464,7 @@ async function test_http2_concurrent_post(
       var uchan = concurrent_channels[i].QueryInterface(Ci.nsIUploadChannel);
       uchan.setUploadStream(stream, "text/plain", stream.available());
       concurrent_channels[i].requestMethod = "POST";
-      concurrent_channels[i].asyncOpen(concurrent_listener);
+      concurrent_channels[i].QueryInterface(Ci.nsIChannel153).asyncOpen153(concurrent_listener);
     }
   });
 }
@@ -486,8 +486,8 @@ async function test_http2_multiplex(serverPort) {
   });
   promises.push(p2);
 
-  chan1.asyncOpen(listener1);
-  chan2.asyncOpen(listener2);
+  chan1.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener1);
+  chan2.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener2);
   return Promise.all(promises);
 }
 
@@ -503,7 +503,7 @@ async function test_http2_header(serverPort, origin = "localhost") {
       Assert.equal(received_hvalue, hvalue);
     });
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -520,7 +520,7 @@ async function test_http2_invalid_response_header(
     var chan = makeHTTPChannel(
       `https://${origin}:${serverPort}/invalid_response_header/${invalid_kind}`
     );
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -549,7 +549,7 @@ async function test_http2_cookie_crumbling(serverPort, origin = "localhost") {
       });
     });
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -560,7 +560,7 @@ async function test_http2_doubleheader(serverPort, origin = "localhost") {
   return new Promise(resolve => {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -570,7 +570,7 @@ async function test_http2_big(serverPort, origin = "localhost") {
   return new Promise(resolve => {
     var listener = new Http2BigListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -579,7 +579,7 @@ async function test_http2_huge_suspended(serverPort, origin = "localhost") {
   return new Promise(resolve => {
     var listener = new Http2HugeSuspendedListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     chan.suspend();
     do_timeout(500, chan.resume);
   });
@@ -597,7 +597,7 @@ function do_post(content, chan, listener, method) {
 
   chan.requestMethod = method;
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 // Make sure we can do a simple POST
@@ -645,13 +645,13 @@ var WrongSuiteListener = function () {};
 
 WrongSuiteListener.prototype = new Http2CheckListener();
 WrongSuiteListener.prototype.shouldBeHttp2 = false;
-WrongSuiteListener.prototype.onStopRequest = function (request, status) {
+WrongSuiteListener.prototype.onStopRequest153 = function (request, status) {
   Services.prefs.setBoolPref(
     "security.ssl3.ecdhe_rsa_aes_128_gcm_sha256",
     true
   );
   Services.prefs.clearUserPref("security.tls.version.max");
-  Http2CheckListener.prototype.onStopRequest.call(this, request, status);
+  Http2CheckListener.prototype.onStopRequest153.call(this, request, status);
 };
 
 // test that we use h1 without the mandatory cipher suite available when
@@ -669,7 +669,7 @@ async function test_http2_wrongsuite_tls12(serverPort, origin = "localhost") {
   return new Promise(resolve => {
     var listener = new WrongSuiteListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -688,7 +688,7 @@ async function test_http2_wrongsuite_tls13(serverPort, origin = "localhost") {
     var listener = new WrongSuiteListener();
     listener.finish = resolve;
     listener.shouldBeHttp2 = true;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -700,7 +700,7 @@ async function test_http2_h11required_stream(serverPort, origin = "localhost") {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
     listener.shouldBeHttp2 = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -708,7 +708,7 @@ function H11RequiredSessionListener() {}
 
 H11RequiredSessionListener.prototype = new Http2CheckListener();
 
-H11RequiredSessionListener.prototype.onStopRequest = function (request) {
+H11RequiredSessionListener.prototype.onStopRequest153 = function (request) {
   var streamReused = request.getResponseHeader("X-H11Required-Stream-Ok");
   Assert.equal(streamReused, "yes");
 
@@ -716,7 +716,7 @@ H11RequiredSessionListener.prototype.onStopRequest = function (request) {
   Assert.ok(this.onDataAvailableFired);
   Assert.equal(this.isHttp2Connection, this.shouldBeHttp2);
 
-  request.QueryInterface(Ci.nsIProxiedChannel);
+  request.QueryInterface(Ci.nsIProxiedChannel153);
   var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
   this.finish({ httpProxyConnectResponseCode });
 };
@@ -732,7 +732,7 @@ async function test_http2_h11required_session(
     var listener = new H11RequiredSessionListener();
     listener.finish = resolve;
     listener.shouldBeHttp2 = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -741,7 +741,7 @@ async function test_http2_retry_rst(serverPort, origin = "localhost") {
   return new Promise(resolve => {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -753,7 +753,7 @@ async function test_http2_unknown_rst(serverPort, origin = "localhost") {
   return new Promise(resolve => {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -771,7 +771,7 @@ async function test_http2_continuations_over_max_response_limit(
     listener.finish = resolve;
     listener.shouldSucceed = false;
     listener.noResponseStatus = true;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -780,7 +780,7 @@ function Http2IllegalHpackValidationListener() {}
 Http2IllegalHpackValidationListener.prototype = new Http2CheckListener();
 Http2IllegalHpackValidationListener.prototype.shouldGoAway = false;
 
-Http2IllegalHpackValidationListener.prototype.onStopRequest = function (
+Http2IllegalHpackValidationListener.prototype.onStopRequest153 = function (
   request
 ) {
   var wentAway = request.getResponseHeader("X-Did-Goaway") === "yes";
@@ -790,7 +790,7 @@ Http2IllegalHpackValidationListener.prototype.onStopRequest = function (
   Assert.ok(this.onDataAvailableFired);
   Assert.equal(this.isHttp2Connection, this.shouldBeHttp2);
 
-  request.QueryInterface(Ci.nsIProxiedChannel);
+  request.QueryInterface(Ci.nsIProxiedChannel153);
   var httpProxyConnectResponseCode = request.httpProxyConnectResponseCode;
   this.finish({ httpProxyConnectResponseCode });
 };
@@ -799,14 +799,14 @@ function Http2IllegalHpackListener() {}
 Http2IllegalHpackListener.prototype = new Http2CheckListener();
 Http2IllegalHpackListener.prototype.shouldGoAway = false;
 
-Http2IllegalHpackListener.prototype.onStopRequest = function () {
+Http2IllegalHpackListener.prototype.onStopRequest153 = function () {
   var chan = makeHTTPChannel(
     `https://${this.origin}:${this.serverPort}/illegalhpack_validate`
   );
   var listener = new Http2IllegalHpackValidationListener();
   listener.finish = this.finish;
   listener.shouldGoAway = this.shouldGoAway;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 };
 
 async function test_http2_illegalhpacksoft(serverPort, origin = "localhost") {
@@ -820,7 +820,7 @@ async function test_http2_illegalhpacksoft(serverPort, origin = "localhost") {
     listener.origin = origin;
     listener.shouldGoAway = false;
     listener.shouldSucceed = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -835,7 +835,7 @@ async function test_http2_illegalhpackhard(serverPort, origin = "localhost") {
     listener.origin = origin;
     listener.shouldGoAway = true;
     listener.shouldSucceed = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -850,7 +850,7 @@ async function test_http2_folded_header(
     var listener = new Http2CheckListener();
     listener.finish = resolve;
     listener.shouldSucceed = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -859,7 +859,7 @@ async function test_http2_empty_data(serverPort, origin = "localhost") {
   return new Promise(resolve => {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -874,7 +874,7 @@ async function test_http2_continuation_stream_zero(
     var listener = new Http2CheckListener();
     listener.finish = resolve;
     listener.shouldSucceed = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -884,7 +884,7 @@ async function test_http2_status_phrase(serverPort, origin = "localhost") {
     var listener = new Http2CheckListener();
     listener.finish = resolve;
     listener.shouldSucceed = false;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -892,19 +892,19 @@ var PulledDiskCacheListener = function () {};
 PulledDiskCacheListener.prototype = new Http2CheckListener();
 PulledDiskCacheListener.prototype.EXPECTED_DATA = "this was pulled via h2";
 PulledDiskCacheListener.prototype.readData = "";
-PulledDiskCacheListener.prototype.onDataAvailable =
+PulledDiskCacheListener.prototype.onDataAvailable153 =
   function testOnDataAvailable(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     this.isHttp2Connection = checkIsHttp2(request);
     this.accum += cnt;
     this.readData += read_stream(stream, cnt);
   };
-PulledDiskCacheListener.prototype.onStopRequest = function testOnStopRequest(
+PulledDiskCacheListener.prototype.onStopRequest153 = function testOnStopRequest(
   request,
   status
 ) {
   Assert.equal(this.EXPECTED_DATA, this.readData);
-  Http2CheckListener.prorotype.onStopRequest.call(this, request, status);
+  Http2CheckListener.prorotype.onStopRequest153.call(this, request, status);
 };
 
 const DISK_CACHE_DATA = "this is from disk cache";
@@ -919,7 +919,7 @@ FromDiskCacheListener.prototype = {
   onDataAvailableFired: false,
   readData: "",
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     this.onStartRequestFired = true;
     if (!Components.isSuccessCode(request.status)) {
       do_throw("Channel should have a success code! (" + request.status + ")");
@@ -930,12 +930,12 @@ FromDiskCacheListener.prototype = {
     Assert.equal(request.responseStatus, 200);
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     this.readData += read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     Assert.ok(this.onStartRequestFired);
     Assert.ok(Components.isSuccessCode(status));
     Assert.ok(this.onDataAvailableFired);
@@ -952,7 +952,7 @@ FromDiskCacheListener.prototype = {
       var listener = new PulledDiskCacheListener();
       listener.finish = this.finish;
       chan.loadGroup = this.loadGroup;
-      chan.asyncOpen(listener);
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
   },
 };

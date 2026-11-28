@@ -5,6 +5,7 @@
 #include "WorkerLoadInfo.h"
 
 #include "WorkerPrivate.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/LoadContext.h"
 #include "mozilla/StorageAccess.h"
@@ -49,7 +50,7 @@ class MainThreadReleaseRunnable final : public Runnable {
   NS_IMETHOD
   Run() override {
     if (mLoadGroupToCancel) {
-      mLoadGroupToCancel->CancelWithReason(
+      NS_CancelWithReason(mLoadGroupToCancel, 
           NS_BINDING_ABORTED, "WorkerLoadInfo::MainThreadReleaseRunnable"_ns);
       mLoadGroupToCancel = nullptr;
     }
@@ -237,7 +238,7 @@ nsresult WorkerLoadInfo::SetPrincipalsAndCSPFromChannel(nsIChannel* aChannel) {
   // however inherit the CSP of the document that spawned the worker.
   nsCOMPtr<nsIContentSecurityPolicy> csp;
   if (CSP_ShouldResponseInheritCSP(aChannel)) {
-    nsCOMPtr<nsILoadInfo> loadinfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadinfo = NS_ChannelLoadInfo(aChannel);
     nsCOMPtr<nsIPolicyContainer> policyContainer =
         loadinfo->GetPolicyContainer();
     csp = PolicyContainer::GetCSP(policyContainer);
@@ -424,7 +425,8 @@ WorkerLoadInfo::InterfaceRequestor::GetInterface(const nsIID& aIID,
     return NS_OK;
   }
 
-  if (aIID.Equals(NS_GET_IID(nsINetworkInterceptController)) &&
+  if ((aIID.Equals(NS_GET_IID(nsINetworkInterceptController153)) ||
+       aIID.Equals(NS_GET_IID(nsINetworkInterceptController))) &&
       mOuterRequestor) {
     // If asked for the network intercept controller, ask the outer requestor,
     // which could be the docshell.

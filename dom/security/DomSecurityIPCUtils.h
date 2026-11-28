@@ -13,18 +13,18 @@ namespace IPC {
 
 // nsILoadInfo::HTTPSUpgradeTelemetryType over IPC.
 template <>
-struct ParamTraits<nsILoadInfo::HTTPSUpgradeTelemetryType>
+struct ParamTraits<nsILoadInfo153::HTTPSUpgradeTelemetryType>
     : public ContiguousEnumSerializerInclusive<
-          nsILoadInfo::HTTPSUpgradeTelemetryType,
-          nsILoadInfo::HTTPSUpgradeTelemetryType::NOT_INITIALIZED,
-          nsILoadInfo::HTTPSUpgradeTelemetryType::SKIP_HTTPS_UPGRADE> {};
+          nsILoadInfo153::HTTPSUpgradeTelemetryType,
+          nsILoadInfo153::HTTPSUpgradeTelemetryType::NOT_INITIALIZED,
+          nsILoadInfo153::HTTPSUpgradeTelemetryType::SKIP_HTTPS_UPGRADE> {};
 
 template <>
-struct ParamTraits<nsILoadInfo::SchemelessInputType>
+struct ParamTraits<nsILoadInfo153::SchemelessInputType>
     : public ContiguousEnumSerializerInclusive<
-          nsILoadInfo::SchemelessInputType,
-          nsILoadInfo::SchemelessInputType::SchemelessInputTypeUnset,
-          nsILoadInfo::SchemelessInputType::SchemelessInputTypeSchemeless> {};
+          nsILoadInfo153::SchemelessInputType,
+          nsILoadInfo153::SchemelessInputType::SchemelessInputTypeUnset,
+          nsILoadInfo153::SchemelessInputType::SchemelessInputTypeSchemeless> {};
 
 template <>
 struct ParamTraits<

@@ -57,9 +57,9 @@ function run_test() {
 
   httpProtocolHandler.EnsureHSTSDataReady().then(function () {
     var chan1 = make_channel(URL + "/content");
-    chan1.asyncOpen(new ChannelListener(firstTimeThrough, null));
+    chan1.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(firstTimeThrough, null));
     var chan2 = make_channel(URL + "/content");
-    chan2.asyncOpen(new ChannelListener(secondTimeThrough, null));
+    chan2.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(secondTimeThrough, null));
   });
 
   do_test_pending();

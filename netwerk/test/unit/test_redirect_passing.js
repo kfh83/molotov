@@ -35,7 +35,7 @@ function contentHandler(metadata, response) {
 function firstTimeThrough(request, buffer) {
   Assert.equal(buffer, responseBody);
   var chan = make_channel(randomURI);
-  chan.asyncOpen(new ChannelListener(finish_test, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null));
 }
 
 function finish_test(request, buffer) {
@@ -50,6 +50,6 @@ function run_test() {
   httpServer.start(-1);
 
   var chan = make_channel(randomURI);
-  chan.asyncOpen(new ChannelListener(firstTimeThrough, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(firstTimeThrough, null));
   do_test_pending();
 }

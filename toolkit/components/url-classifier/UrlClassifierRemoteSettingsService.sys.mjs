@@ -116,8 +116,8 @@ UrlClassifierRemoteSettingsService.prototype = {
 
       if (downloadError) {
         try {
-          aListener.onStartRequest(null);
-          aListener.onStopRequest(null, Cr.NS_ERROR_FAILURE);
+          aListener.onStartRequest(null, null);
+          aListener.onStopRequest(null, null, Cr.NS_ERROR_FAILURE);
         } catch (e) {}
         return;
       }
@@ -130,9 +130,9 @@ UrlClassifierRemoteSettingsService.prototype = {
     stream.setByteStringData(payload);
 
     try {
-      aListener.onStartRequest(null);
-      aListener.onDataAvailable(null, stream, 0, payload.length);
-      aListener.onStopRequest(null, Cr.NS_OK);
+      aListener.onStartRequest(null, null);
+      aListener.onDataAvailable(null, null, stream, 0, payload.length);
+      aListener.onStopRequest(null, null, Cr.NS_OK);
     } catch (e) {}
   },
 

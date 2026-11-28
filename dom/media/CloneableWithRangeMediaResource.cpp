@@ -146,7 +146,7 @@ nsresult CloneableWithRangeMediaResource::GetCachedRanges(
 }
 
 nsresult CloneableWithRangeMediaResource::Open(
-    nsIStreamListener** aStreamListener) {
+    nsIStreamListener153** aStreamListener) {
   MOZ_ASSERT(NS_IsMainThread());
   MOZ_ASSERT(aStreamListener);
 
@@ -175,7 +175,7 @@ CloneableWithRangeMediaResource::GetCurrentPrincipal() {
 bool CloneableWithRangeMediaResource::HadCrossOriginRedirects() {
   MOZ_ASSERT(NS_IsMainThread());
 
-  nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(mChannel);
   if (!timedChannel) {
     return false;
   }

@@ -462,8 +462,8 @@ static already_AddRefed<BasePrincipal> GetAboutReaderURLPrincipal(
  */
 static bool ShouldCrossOriginIsolate(nsIChannel* aChannel,
                                      WindowGlobalParent* aParentWindow) {
-  nsILoadInfo::CrossOriginOpenerPolicy coop =
-      nsILoadInfo::OPENER_POLICY_UNSAFE_NONE;
+  nsILoadInfo153::CrossOriginOpenerPolicy coop =
+      nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE;
   if (aParentWindow) {
     coop = aParentWindow->BrowsingContext()->Top()->GetOpenerPolicy();
   } else if (nsCOMPtr<nsIHttpChannelInternal> httpChannel =
@@ -471,7 +471,7 @@ static bool ShouldCrossOriginIsolate(nsIChannel* aChannel,
     MOZ_ALWAYS_SUCCEEDS(httpChannel->GetCrossOriginOpenerPolicy(&coop));
   }
   return coop ==
-         nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
+         nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
 }
 
 /**
@@ -671,7 +671,7 @@ Result<NavigationIsolationOptions, nsresult> IsolationOptionsForNavigation(
     isNullPrincipalPrecursor = true;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   // Get the remote type which is responsible for triggering this navigation.
   nsCString triggeringRemoteType;

@@ -761,7 +761,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvGetPageThumbStream(
     return IPC_FAIL(this, "Wrong process type");
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = mozilla::ipc::LoadInfoArgsToLoadInfo(
       aLoadInfoArgs, PRIVILEGEDABOUT_REMOTE_TYPE, getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {
@@ -813,7 +813,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvGetMozNewTabWallpaperStream(
     return IPC_FAIL(this, "Wrong process type");
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = mozilla::ipc::LoadInfoArgsToLoadInfo(
       aLoadInfoArgs, PRIVILEGEDABOUT_REMOTE_TYPE, getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {
@@ -869,7 +869,7 @@ mozilla::ipc::IPCResult NeckoParent::RecvGetPageIconStream(
     return IPC_FAIL(this, "Wrong process type");
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = mozilla::ipc::LoadInfoArgsToLoadInfo(aLoadInfoArgs, remoteType,
                                                      getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {
@@ -943,7 +943,7 @@ RefPtr<RemoteStreamPromise> NeckoParent::CreateRemoteStreamForResolvedURI(
   nsCOMPtr<nsIPrincipal> nullPrincipal =
       NullPrincipal::CreateWithoutOriginAttributes();
   rv = NS_NewChannel(getter_AddRefs(channel), resolvedURI, nullPrincipal,
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_IMAGE);
   if (NS_FAILED(rv)) {
     return RemoteStreamPromise::CreateAndReject(rv, __func__);

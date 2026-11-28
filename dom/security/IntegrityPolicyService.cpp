@@ -35,7 +35,8 @@ IntegrityPolicyService::~IntegrityPolicyService() = default;
 /* nsIContentPolicy implementation */
 NS_IMETHODIMP
 IntegrityPolicyService::ShouldLoad(nsIURI* aContentLocation,
-                                   nsILoadInfo* aLoadInfo, int16_t* aDecision) {
+                                   nsILoadInfo* aLoadInfo52, int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   LOG("ShouldLoad: [{}] Entered ShouldLoad", static_cast<void*>(aLoadInfo));
 
   *aDecision = nsIContentPolicy::ACCEPT;
@@ -58,15 +59,16 @@ IntegrityPolicyService::ShouldLoad(nsIURI* aContentLocation,
 }
 
 NS_IMETHODIMP IntegrityPolicyService::ShouldProcess(nsIURI* aContentLocation,
-                                                    nsILoadInfo* aLoadInfo,
+                                                    nsILoadInfo* aLoadInfo52,
                                                     int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   *aDecision = nsIContentPolicy::ACCEPT;
   return NS_OK;
 }
 
 // https://w3c.github.io/webappsec-subresource-integrity/#should-request-be-blocked-by-integrity-policy-section
 bool IntegrityPolicyService::ShouldRequestBeBlocked(nsIURI* aContentLocation,
-                                                    nsILoadInfo* aLoadInfo) {
+                                                    nsILoadInfo153* aLoadInfo) {
   // Efficiency check: if we don't care about this type, we can skip.
   auto destination = IntegrityPolicy::ContentTypeToDestinationType(
       aLoadInfo->InternalContentPolicyType());
@@ -98,7 +100,7 @@ bool IntegrityPolicyService::ShouldRequestBeBlocked(nsIURI* aContentLocation,
     // nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK loadInfo. In those
     // cases, we have to set the requestMode explicitly.
     MOZ_ASSERT(aLoadInfo->GetSecurityFlags() !=
-               nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK);
+               nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK);
 
     maybeRequestMode = Some(nsContentSecurityManager::SecurityModeToRequestMode(
         aLoadInfo->GetSecurityMode()));
@@ -205,7 +207,7 @@ const char* GetReportMessageKey(bool aEnforcing,
 }
 
 void IntegrityPolicyService::ReportToConsole(
-    nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+    nsIURI* aContentLocation, nsILoadInfo153* aLoadInfo,
     IntegrityPolicy::DestinationType aDestination, bool aEnforce,
     bool aReportOnly) const {
   if (nsContentUtils::IsPreloadType(aLoadInfo->InternalContentPolicyType())) {
@@ -234,7 +236,7 @@ void IntegrityPolicyService::ReportToConsole(
 
 // https://w3c.github.io/webappsec-subresource-integrity/#report-violation
 void dom::IntegrityPolicyService::ReportViolation(
-    nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+    nsIURI* aContentLocation, nsILoadInfo153* aLoadInfo,
     IntegrityPolicy::DestinationType aDestination,
     const IntegrityPolicy* aPolicy, bool aEnforce, bool aReportOnly) const {
   // 1. Assert: request’s client is not null.

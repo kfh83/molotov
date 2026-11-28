@@ -28,7 +28,7 @@ function setupChannel(url) {
 
 function startIter() {
   var channel = setupChannel(tests[index].url);
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(completeIter, channel, tests[index].flags)
   );
 }

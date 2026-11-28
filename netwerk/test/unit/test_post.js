@@ -40,23 +40,23 @@ const BUFFERSIZE = 4096;
 var correctOnProgress = false;
 
 var listenerCallback = {
-  QueryInterface: ChromeUtils.generateQI(["nsIProgressEventSink"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIProgressEventSink153"]),
 
   getInterface(iid) {
-    if (iid.equals(Ci.nsIProgressEventSink)) {
+    if (iid.equals(Ci.nsIProgressEventSink153)) {
       return this;
     }
     throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
   },
 
-  onProgress(request, progress, progressMax) {
+  onProgress153(request, progress, progressMax) {
     // this works because the response is 0 bytes and does not trigger onprogress
     if (progress === progressMax) {
       correctOnProgress = true;
     }
   },
 
-  onStatus() {},
+  onStatus153() {},
 };
 
 function run_test() {
@@ -103,7 +103,7 @@ function run_test() {
     .setUploadStream(mime, "", mime.available());
   channel.requestMethod = "POST";
   channel.notificationCallbacks = listenerCallback;
-  channel.asyncOpen(new ChannelListener(checkRequest, channel));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkRequest, channel));
   do_test_pending();
 }
 

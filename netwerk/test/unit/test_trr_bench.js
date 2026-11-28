@@ -98,7 +98,7 @@ async function bench(extraRequestCount, iterGen) {
         function finish(req, buffer) {
           resolve([req, buffer]);
         }
-        req.asyncOpen(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
+        req.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
       })
     );
   }

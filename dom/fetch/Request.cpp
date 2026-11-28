@@ -267,8 +267,8 @@ SafeRefPtr<Request> Request::Constructor(
   }
 
   UniquePtr<mozilla::ipc::PrincipalInfo> principalInfo;
-  nsILoadInfo::CrossOriginEmbedderPolicy coep =
-      nsILoadInfo::EMBEDDER_POLICY_NULL;
+  nsILoadInfo153::CrossOriginEmbedderPolicy coep =
+      nsILoadInfo153::EMBEDDER_POLICY_NULL;
 
   if (NS_IsMainThread()) {
     nsCOMPtr<nsPIDOMWindowInner> window = do_QueryInterface(aGlobal);
@@ -299,7 +299,7 @@ SafeRefPtr<Request> Request::Constructor(
           MakeUnique<mozilla::ipc::PrincipalInfo>(worker->GetPrincipalInfo());
       coep = worker->GetEmbedderPolicy();
       // For dedicated worker, the response must respect the owner's COEP.
-      if (coep == nsILoadInfo::EMBEDDER_POLICY_NULL &&
+      if (coep == nsILoadInfo153::EMBEDDER_POLICY_NULL &&
           worker->IsDedicatedWorker()) {
         coep = worker->GetOwnerEmbedderPolicy();
       }

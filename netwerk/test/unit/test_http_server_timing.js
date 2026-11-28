@@ -52,7 +52,7 @@ add_task(async function test_localhost_origin() {
     loadUsingSystemPrincipal: true,
   });
   await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(request => {
         let channel = request.QueryInterface(Ci.nsITimedChannel);
         let headers = channel.serverTiming.QueryInterface(Ci.nsIArray);
@@ -85,7 +85,7 @@ add_task(async function test_http_non_localhost() {
     loadUsingSystemPrincipal: true,
   });
   await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(request => {
         let channel = request.QueryInterface(Ci.nsITimedChannel);
         let headers = channel.serverTiming.QueryInterface(Ci.nsIArray);

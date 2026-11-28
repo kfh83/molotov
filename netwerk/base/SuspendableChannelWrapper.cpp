@@ -8,7 +8,8 @@
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(BaseSuspendableChannelWrapper, nsISuspendableChannelWrapper)
+NS_IMPL_ISUPPORTS(BaseSuspendableChannelWrapper, nsISuspendableChannelWrapper,
+                  nsIChannel, nsIChannel153, nsIRequest, nsIRequest153)
 
 NS_IMPL_ADDREF_INHERITED(SuspendableChannelWrapper,
                          BaseSuspendableChannelWrapper)
@@ -17,7 +18,9 @@ NS_IMPL_RELEASE_INHERITED(SuspendableChannelWrapper,
 NS_INTERFACE_MAP_BEGIN(SuspendableChannelWrapper)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIChannel)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsISuspendableChannelWrapper)
 NS_INTERFACE_MAP_END_AGGREGATED(mInnerChannel)
 
@@ -58,7 +61,7 @@ SuspendableChannelWrapper::IsPending(bool* _retval) {
 }
 
 NS_IMETHODIMP
-SuspendableChannelWrapper::AsyncOpen(nsIStreamListener* aListener) {
+SuspendableChannelWrapper::AsyncOpen(nsIStreamListener153* aListener) {
   if (mOuterOpened) {
     return NS_ERROR_ALREADY_OPENED;
   }

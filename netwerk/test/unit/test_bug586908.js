@@ -58,7 +58,7 @@ function run_test() {
   var chan = makeChan(
     "http://localhost:" + httpserv.identity.primaryPort + "/target"
   );
-  chan.asyncOpen(new ChannelListener(checkValue, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkValue, null));
 
   do_test_pending();
 }

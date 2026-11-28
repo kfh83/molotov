@@ -75,7 +75,7 @@ function run_test() {
   httpServer.start(-1);
 
   var chan = make_channel(URL + "/content");
-  chan.asyncOpen(new ChannelListener(firstTimeThrough, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(firstTimeThrough, null));
 
   do_test_pending();
 }
@@ -84,7 +84,7 @@ function firstTimeThrough(request, buffer) {
   Assert.equal(buffer, responseBody);
 
   var chan = make_channel(URL + "/content");
-  chan.asyncOpen(new ChannelListener(secondTimeThrough, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(secondTimeThrough, null));
 }
 
 function secondTimeThrough(request, buffer) {

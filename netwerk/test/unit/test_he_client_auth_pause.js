@@ -103,7 +103,7 @@ function makeChan(uri, browserId) {
 
 function channelOpenPromise(chan, flags) {
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((req, buffer) => resolve([req, buffer]), null, flags)
     );
   });

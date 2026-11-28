@@ -183,7 +183,7 @@ bool ChannelEventQueue::MaybeSuspendIfEventsAreSuppressed() {
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   // Figure out if this is for an Async XHR, if we haven't done so already.
   // We don't want to suspend Sync XHRs, as they'll always suspend event
   // handling on the document, but we still need to process events for them.

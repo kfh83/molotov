@@ -70,7 +70,7 @@ function run_test_content1a() {
   var chan = make_channel(URL + "/content1");
   let caching = chan.QueryInterface(Ci.nsICachingChannel);
   caching.cacheOnlyMetadata = true;
-  chan.asyncOpen(new ChannelListener(contentListener1a, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(contentListener1a, null));
 }
 
 function contentListener1a(request, buffer) {
@@ -91,7 +91,7 @@ function cacheCheck1(status, entry) {
   var chan = make_channel(URL + "/content1");
   let caching = chan.QueryInterface(Ci.nsICachingChannel);
   caching.cacheOnlyMetadata = true;
-  chan.asyncOpen(new ChannelListener(contentListener1b, null, CL_IGNORE_CL));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(contentListener1b, null, CL_IGNORE_CL));
 }
 
 function contentListener1b(request, buffer) {
@@ -110,7 +110,7 @@ function run_test_content2a() {
   var chan = make_channel(URL + "/content2");
   let caching = chan.QueryInterface(Ci.nsICachingChannel);
   caching.cacheOnlyMetadata = true;
-  chan.asyncOpen(new ChannelListener(contentListener2a, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(contentListener2a, null));
 }
 
 function contentListener2a(request, buffer) {
@@ -134,7 +134,7 @@ function cacheCheck2(status, entry) {
   var chan = make_channel(URL + "/content2");
   let caching = chan.QueryInterface(Ci.nsICachingChannel);
   caching.cacheOnlyMetadata = true;
-  chan.asyncOpen(new ChannelListener(contentListener2b, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(contentListener2b, null));
 }
 
 function contentListener2b(request, buffer) {

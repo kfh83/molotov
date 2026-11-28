@@ -4,6 +4,7 @@
 
 #include "nsISupports.idl"
 
+interface nsIEventTarget;
 interface nsISerialEventTarget;
 
 /**
@@ -29,6 +30,30 @@ interface nsIThreadRetargetableRequest : nsISupports
    * should be ready to deal with OnDataAvailable on either the main thread or
    * the new target thread.
    */
+  void retargetDeliveryTo(in nsIEventTarget aNewTarget);
+};
+
+/**
+ * nsIThreadRetargetableRequest as later versions declare it, with serial
+ * event targets and deliveryTarget.
+ */
+[uuid(0cc12d5a-4591-41ae-9f6e-b4860adc5994)]
+interface nsIThreadRetargetableRequest153 : nsISupports
+{
+  /**
+   * Called to retarget delivery of OnDataAvailable to another thread. Should
+   * only be called before AsyncOpen for nsIWebsocketChannels, or during
+   * OnStartRequest for nsIChannels.
+   * Note: For nsIChannels, OnStartRequest and OnStopRequest will still be
+   * delivered on the main thread.
+   *
+   * @param aNewTarget New event target, e.g. thread or threadpool.
+   *
+   * Note: no return value is given. If the retargeting cannot be handled,
+   * normal delivery to the main thread will continue. As such, listeners
+   * should be ready to deal with OnDataAvailable on either the main thread or
+   * the new target thread.
+   */
   void retargetDeliveryTo(in nsISerialEventTarget aNewTarget);
 
   /**
@@ -39,3 +64,16 @@ interface nsIThreadRetargetableRequest : nsISupports
    */
   readonly attribute nsISerialEventTarget deliveryTarget;
 };
+
+%{C++
+// The 52 retargetDeliveryTo of a class that implements
+// nsIThreadRetargetableRequest153; only serial targets can take the delivery.
+nsresult NS_RetargetDeliveryTo52(nsIThreadRetargetableRequest153* aRequest,
+                                 nsIEventTarget* aNewTarget);
+
+#define NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER                      \
+  NS_IMETHOD RetargetDeliveryTo(nsIEventTarget* aNewTarget) override {       \
+    return NS_RetargetDeliveryTo52(                                          \
+        static_cast<nsIThreadRetargetableRequest153*>(this), aNewTarget);    \
+  }
+%}

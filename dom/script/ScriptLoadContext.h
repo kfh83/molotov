@@ -31,7 +31,7 @@
 #include "nsIClassifiedChannel.h"
 #include "nsIScriptElement.h"
 
-class nsICacheInfoChannel;
+class nsICacheInfoChannel153;
 struct JSContext;
 
 namespace mozilla::dom {

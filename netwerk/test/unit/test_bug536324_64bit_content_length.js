@@ -14,16 +14,16 @@ const CONTENT_LENGTH = "1152921504606846975";
 var httpServer = null;
 
 var listener = {
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable(req) {
+  onDataAvailable153(req) {
     Assert.equal(req.getResponseHeader("Content-Length"), CONTENT_LENGTH);
 
     // We're done here, cancel the channel
     req.cancel(Cr.NS_BINDING_ABORTED);
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     httpServer.stop(do_test_finished);
   },
 };
@@ -53,7 +53,7 @@ function test_hugeContentLength() {
     uri: "http://localhost:" + httpServer.identity.primaryPort + "/",
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 add_test(test_hugeContentLength);

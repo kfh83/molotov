@@ -40,7 +40,7 @@ function CustomChannel(aURI, aLoadInfo) {
 
   this._uploadStream = null;
 
-  var interfaces = [Ci.nsIRequest, Ci.nsIChannel];
+  var interfaces = [Ci.nsIRequest, Ci.nsIChannel, Ci.nsIRequest153, Ci.nsIChannel153];
   if (this.uri.spec == POST_ACTION_URI) {
     interfaces.push(Ci.nsIFormPOSTActionChannel);
   } else if (this.uri.spec == UPLOAD_ACTION_URI) {
@@ -86,7 +86,7 @@ CustomChannel.prototype = {
   open() {
     throw Components.Exception("", Cr.NS_ERROR_NOT_IMPLEMENTED);
   },
-  asyncOpen(aListener) {
+  asyncOpen153(aListener) {
     var data = `
 <!DOCTYPE html>
 <html>
@@ -149,13 +149,13 @@ document.getElementById('form').submit();
     var runnable = {
       run: () => {
         try {
-          aListener.onStartRequest(this, null);
+          aListener.onStartRequest153(this);
         } catch (e) {}
         try {
-          aListener.onDataAvailable(this, stream, 0, stream.available());
+          aListener.onDataAvailable153(this, stream, 0, stream.available());
         } catch (e) {}
         try {
-          aListener.onStopRequest(this, null, Cr.NS_OK);
+          aListener.onStopRequest153(this, Cr.NS_OK);
         } catch (e) {}
       },
     };

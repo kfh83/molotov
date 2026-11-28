@@ -99,7 +99,7 @@ bool FramingChecker::CheckFrameOptions(nsIChannel* aChannel,
 
   // xfo check only makes sense for subdocument and object loads, if this is
   // not a load of such type, there is nothing to do here.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   ExtContentPolicyType contentType = loadInfo->GetExternalContentPolicyType();
   if (contentType != ExtContentPolicy::TYPE_SUBDOCUMENT &&
       contentType != ExtContentPolicy::TYPE_OBJECT) {

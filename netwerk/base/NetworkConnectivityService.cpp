@@ -18,6 +18,7 @@
 #include "nsIHttpChannelInternal.h"
 #include "nsINetworkLinkService.h"
 #include "mozilla/StaticPrefs_network.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 static mozilla::LazyLogModule gNCSLog("NetworkConnectivityService");
 #undef LOG
@@ -27,7 +28,9 @@ namespace mozilla {
 namespace net {
 
 NS_IMPL_ISUPPORTS(NetworkConnectivityService, nsIDNSListener, nsIObserver,
-                  nsINetworkConnectivityService, nsIStreamListener)
+                  nsINetworkConnectivityService, nsIStreamListener,
+                  nsIRequestObserver, nsIStreamListener153,
+                  nsIRequestObserver153)
 
 static StaticRefPtr<NetworkConnectivityService> gConnService;
 
@@ -483,7 +486,7 @@ already_AddRefed<nsIChannel> NetworkConnectivityService::SetupIPCheckChannel(
   } else {
     rv = NS_NewChannel(
         getter_AddRefs(channel), uri, nsContentUtils::GetSystemPrincipal(),
-        nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
         nsIContentPolicy::TYPE_OTHER,
         nullptr,  // nsICookieJarSettings
         nullptr,  // aPerformanceStorage
@@ -496,9 +499,9 @@ already_AddRefed<nsIChannel> NetworkConnectivityService::SetupIPCheckChannel(
 
     {
       // Prevent HTTPS-Only Mode from upgrading the OCSP request.
-      nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
       uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-      httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_EXEMPT;
+      httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_EXEMPT;
       loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
 
       // allow deprecated HTTP request from SystemPrincipal
@@ -506,7 +509,9 @@ already_AddRefed<nsIChannel> NetworkConnectivityService::SetupIPCheckChannel(
     }
   }
 
-  rv = channel->SetTRRMode(nsIRequest::TRR_DISABLED_MODE);
+  nsCOMPtr<nsIRequest153> request153 = do_QueryInterface(channel);
+  NS_ENSURE_TRUE(request153, nullptr);
+  rv = request153->SetTRRMode(nsIRequest153::TRR_DISABLED_MODE);
   NS_ENSURE_SUCCESS(rv, nullptr);
 
   if (nsCOMPtr<nsIHttpChannelInternal> internalChan =
@@ -555,13 +560,13 @@ NetworkConnectivityService::RecheckIPConnectivity() {
   mCheckedNetworkId = false;
   mIPv4Channel = SetupIPCheckChannel(/* ipv4 = */ true);
   if (mIPv4Channel) {
-    rv = mIPv4Channel->AsyncOpen(this);
+    rv = NS_AsyncOpen153(mIPv4Channel, this);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   mIPv6Channel = SetupIPCheckChannel(/* ipv4 = */ false);
   if (mIPv6Channel) {
-    rv = mIPv6Channel->AsyncOpen(this);
+    rv = NS_AsyncOpen153(mIPv6Channel, this);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 

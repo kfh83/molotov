@@ -184,8 +184,8 @@ function loadEngineXML(sourceURI, lastModified, originAttributes = null) {
 
   // we collect https telemetry for all top-level (document) loads.
   chan.loadInfo.httpsUpgradeTelemetry = sourceURI.schemeIs("https")
-    ? Ci.nsILoadInfo.ALREADY_HTTPS
-    : Ci.nsILoadInfo.NO_UPGRADE;
+    ? Ci.nsILoadInfo153.ALREADY_HTTPS
+    : Ci.nsILoadInfo153.NO_UPGRADE;
 
   if (lastModified && chan instanceof Ci.nsIHttpChannel) {
     chan.setRequestHeader("If-Modified-Since", lastModified, false);
@@ -206,7 +206,7 @@ function loadEngineXML(sourceURI, lastModified, originAttributes = null) {
     loadHandler
   );
   chan.notificationCallbacks = listener;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   return loadPromise.promise;
 }

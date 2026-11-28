@@ -17,12 +17,15 @@
 // soon as `OnStartRequest` is received. The implementations of
 // `nsIRequestObserver` and `nsIStreamListener` can be overridden to change this
 // behaviour.
-class nsBaseParentChannel : public nsIParentChannel {
+class nsBaseParentChannel : public nsIParentChannel,
+                            public nsIParentChannel153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPARENTCHANNEL
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIPARENTCHANNEL153
+  NS_DECL_NSIPARENTCHANNEL_52_ADAPTER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   explicit nsBaseParentChannel(const nsACString& aRemoteType)
       : mRemoteType(aRemoteType) {}

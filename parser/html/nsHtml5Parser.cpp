@@ -21,7 +21,8 @@ using namespace mozilla;
 
 NS_INTERFACE_TABLE_HEAD(nsHtml5Parser)
   NS_INTERFACE_TABLE(nsHtml5Parser, nsIParser, nsISupportsWeakReference,
-                     nsIStreamListener)
+                     nsIStreamListener, nsIStreamListener153,
+                     nsIRequestObserver, nsIRequestObserver153)
   NS_INTERFACE_TABLE_TO_MAP_SEGUE_CYCLE_COLLECTION(nsHtml5Parser)
 NS_INTERFACE_MAP_END
 

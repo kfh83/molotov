@@ -75,8 +75,9 @@ nsChromeProtocolHandler::AllowPort(int32_t port, const char* scheme,
 }
 
 NS_IMETHODIMP
-nsChromeProtocolHandler::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+nsChromeProtocolHandler::NewChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo52,
                                     nsIChannel** aResult) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   nsresult rv;
 
   NS_ENSURE_ARG_POINTER(aURI);

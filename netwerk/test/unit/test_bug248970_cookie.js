@@ -23,7 +23,7 @@ function makeChan(path) {
 function setup_chan(path, isPrivate, callback) {
   var chan = makeChan(path);
   chan.QueryInterface(Ci.nsIPrivateBrowsingChannel).setPrivate(isPrivate);
-  chan.asyncOpen(new ChannelListener(callback));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(callback));
 }
 
 function set_cookie(value, callback) {

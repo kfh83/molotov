@@ -20,6 +20,7 @@
 #include "nsIDocumentLoaderFactory.h"
 #include "nsIDocumentViewer.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsServiceManagerUtils.h"
 #include "nsNetUtil.h"
 #include "nsIInputStream.h"
@@ -387,7 +388,7 @@ nsresult gfxSVGGlyphsDocument::ParseDocument(const uint8_t* aBuffer,
   rv = NS_NewInputStreamChannel(
       getter_AddRefs(channel), uri,
       nullptr,  // aStream
-      principal, nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL,
+      principal, nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL,
       nsIContentPolicy::TYPE_OTHER, SVG_CONTENT_TYPE, UTF8_CHARSET);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -396,14 +397,16 @@ nsresult gfxSVGGlyphsDocument::ParseDocument(const uint8_t* aBuffer,
   document->SetIsSVGGlyphsDocument();
   document->SetReadyStateInternal(Document::READYSTATE_UNINITIALIZED);
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener> listener52;
   rv = document->StartDocumentLoad("external-resource", channel,
                                    nullptr,  // aLoadGroup
                                    nullptr,  // aContainer
-                                   getter_AddRefs(listener), true /* aReset */);
-  if (NS_FAILED(rv) || !listener) {
+                                   getter_AddRefs(listener52),
+                                   true /* aReset */);
+  if (NS_FAILED(rv) || !listener52) {
     return NS_ERROR_FAILURE;
   }
+  nsCOMPtr<nsIStreamListener153> listener = NS_StreamListener153(listener52);
 
   rv = listener->OnStartRequest(channel);
   if (NS_FAILED(rv)) {

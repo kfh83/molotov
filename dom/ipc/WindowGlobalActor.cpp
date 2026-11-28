@@ -102,11 +102,11 @@ WindowGlobalInit WindowGlobalActor::WindowInitializer(
   init.httpsOnlyStatus() = doc->HttpsOnlyStatus();
 
   if (nsIChannel* chan = doc->GetChannel()) {
-    (void)chan->GetParentProcessChannelHandle(
+    if (nsCOMPtr<nsIChannel153> chan153 = do_QueryInterface(chan)) (void)chan153->GetParentProcessChannelHandle(
         getter_AddRefs(init.documentChannelHandle()));
   }
   if (nsIChannel* chan = doc->GetFailedChannel()) {
-    (void)chan->GetParentProcessChannelHandle(
+    if (nsCOMPtr<nsIChannel153> chan153 = do_QueryInterface(chan)) (void)chan153->GetParentProcessChannelHandle(
         getter_AddRefs(init.failedChannelHandle()));
   }
 
@@ -150,15 +150,15 @@ WindowGlobalInit WindowGlobalActor::WindowInitializer(
       innerDocURI && NS_URISchemeIs(innerDocURI, "https");
 
   if (nsCOMPtr<nsIChannel> channel = doc->GetChannel()) {
-    nsCOMPtr<nsILoadInfo> loadInfo(channel->LoadInfo());
+    nsCOMPtr<nsILoadInfo153> loadInfo(NS_ChannelLoadInfo(channel));
     fields.Get<Indexes::IDX_IsOriginalFrameSource>() =
         loadInfo->GetOriginalFrameSrcLoad();
 
-    nsILoadInfo::StoragePermissionState storageAccess =
+    nsILoadInfo153::StoragePermissionState storageAccess =
         loadInfo->GetStoragePermission();
     fields.Get<Indexes::IDX_UsingStorageAccess>() =
-        storageAccess == nsILoadInfo::HasStoragePermission ||
-        storageAccess == nsILoadInfo::StoragePermissionAllowListed;
+        storageAccess == nsILoadInfo153::HasStoragePermission ||
+        storageAccess == nsILoadInfo153::StoragePermissionAllowListed;
   }
 
   fields.Get<Indexes::IDX_IsLocalIP>() =

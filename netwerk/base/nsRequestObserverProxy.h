@@ -17,22 +17,24 @@ namespace net {
 
 class nsARequestObserverEvent;
 
-class nsRequestObserverProxy final : public nsIRequestObserverProxy {
+class nsRequestObserverProxy final : public nsIRequestObserverProxy,
+                                     public nsIRequestObserver153 {
   ~nsRequestObserverProxy() = default;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
   NS_DECL_NSIREQUESTOBSERVERPROXY
 
   nsRequestObserverProxy() = default;
 
-  nsIRequestObserver* Observer() { return mObserver; }
+  nsIRequestObserver153* Observer() { return mObserver; }
 
   nsresult FireEvent(nsARequestObserverEvent*);
 
  protected:
-  nsMainThreadPtrHandle<nsIRequestObserver> mObserver;
+  nsMainThreadPtrHandle<nsIRequestObserver153> mObserver;
   nsMainThreadPtrHandle<nsISupports> mContext;
 
   friend class nsOnStartRequestEvent;

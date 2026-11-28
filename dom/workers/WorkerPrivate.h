@@ -1203,12 +1203,12 @@ class WorkerPrivate final
    * will, depending on the return type, return a value that will avoid
    * assertion failures or a value that won't block loads.
    */
-  nsILoadInfo::CrossOriginEmbedderPolicy GetEmbedderPolicy() const;
+  nsILoadInfo153::CrossOriginEmbedderPolicy GetEmbedderPolicy() const;
 
   // Fails if a policy has already been set or if `aPolicy` violates the owner's
   // policy, if an owner exists.
   mozilla::Result<Ok, nsresult> SetEmbedderPolicy(
-      nsILoadInfo::CrossOriginEmbedderPolicy aPolicy);
+      nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy);
 
   // `aRequest` is the request loading the worker and must be QI-able to
   // `nsIChannel*`. It's used to verify that the worker can indeed inherit its
@@ -1221,9 +1221,9 @@ class WorkerPrivate final
 
   // Requires a policy to already have been set.
   bool MatchEmbedderPolicy(
-      nsILoadInfo::CrossOriginEmbedderPolicy aPolicy) const;
+      nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy) const;
 
-  nsILoadInfo::CrossOriginEmbedderPolicy GetOwnerEmbedderPolicy() const;
+  nsILoadInfo153::CrossOriginEmbedderPolicy GetOwnerEmbedderPolicy() const;
 
   void SetCCCollectedAnything(bool collectedAnything);
   bool isLastCCCollectedAnything();
@@ -1303,7 +1303,7 @@ class WorkerPrivate final
       enum WorkerType aWorkerType, const nsAString& aWorkerName,
       const nsACString& aServiceWorkerScope, WorkerLoadInfo& aLoadInfo,
       nsString&& aId, const nsID& aAgentClusterId,
-      const nsILoadInfo::CrossOriginOpenerPolicy aAgentClusterOpenerPolicy,
+      const nsILoadInfo153::CrossOriginOpenerPolicy aAgentClusterOpenerPolicy,
       CancellationCallback&& aCancellationCallback,
       TerminationCallback&& aTerminationCallback,
       mozilla::ipc::Endpoint<PRemoteWorkerNonLifeCycleOpControllerChild>&&
@@ -1313,7 +1313,7 @@ class WorkerPrivate final
 
   struct AgentClusterIdAndCoop {
     nsID mId;
-    nsILoadInfo::CrossOriginOpenerPolicy mCoop;
+    nsILoadInfo153::CrossOriginOpenerPolicy mCoop;
   };
 
   static AgentClusterIdAndCoop ComputeAgentClusterIdAndCoop(
@@ -1732,7 +1732,7 @@ class WorkerPrivate final
 
   // This is used to check if it's allowed to share the memory across the agent
   // cluster.
-  const nsILoadInfo::CrossOriginOpenerPolicy mAgentClusterOpenerPolicy;
+  const nsILoadInfo153::CrossOriginOpenerPolicy mAgentClusterOpenerPolicy;
 
   // Member variable of this class rather than the worker global scope because
   // it's received on the main thread, but the global scope is thread-bound
@@ -1740,8 +1740,8 @@ class WorkerPrivate final
   // involve sacrificing the thread-bound-ness or using a WorkerRunnable, and
   // there isn't a strong reason to store it on the global scope other than
   // better consistency with the COEP spec.
-  Maybe<nsILoadInfo::CrossOriginEmbedderPolicy> mEmbedderPolicy;
-  Maybe<nsILoadInfo::CrossOriginEmbedderPolicy> mOwnerEmbedderPolicy;
+  Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy> mEmbedderPolicy;
+  Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy> mOwnerEmbedderPolicy;
 
   /* Privileged add-on flag extracted from the AddonPolicy on the nsIPrincipal
    * on the main thread when constructing a top-level worker. The flag is

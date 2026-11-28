@@ -35,7 +35,10 @@ void ChannelInfo::InitFromChannel(nsIChannel* aChannel) {
   MOZ_ASSERT(!mInited, "Cannot initialize the object twice");
 
   nsCOMPtr<nsITransportSecurityInfo> securityInfo;
-  aChannel->GetSecurityInfo(getter_AddRefs(securityInfo));
+  nsCOMPtr<nsIChannel153> aChannel153 = do_QueryInterface(aChannel);
+  if (aChannel153) {
+    aChannel153->GetSecurityInfo(getter_AddRefs(securityInfo));
+  }
   if (securityInfo) {
     SetSecurityInfo(securityInfo);
   }

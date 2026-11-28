@@ -17,15 +17,18 @@
 #include "nsIInputStream.h"
 #include "nsIObliviousHttp.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIUploadChannel2.h"
 #include "nsNetUtil.h"
 
 namespace mozilla::widget {
 
 class CallbackResponseListener : public nsIStreamListener,
+                                 public nsIStreamListener153,
                                  public nsIChannelEventSink {
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   CallbackResponseListener(
       nsIChannel* aChannel,
@@ -104,6 +107,8 @@ class CallbackResponseListener : public nsIStreamListener,
 };
 
 NS_IMPL_ISUPPORTS(CallbackResponseListener, nsIStreamListener,
+                  nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153,
                   nsIChannelEventSink);
 
 nsresult OhttpHelper::EnsurePrefsRead() {
@@ -191,7 +196,7 @@ nsresult OhttpHelper::FetchConfigAndFulfillRequests() {
         }
         sPendingRequests->Clear();
       });
-  rv = httpChannel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(httpChannel, listener);
   NS_ENSURE_SUCCESS(rv, rv);
 
   sInitializationBitset |= InitializationBit::CONFIG_FETCHING;
@@ -217,8 +222,8 @@ nsresult OhttpHelper::CreateConfigRequest(nsIChannel** outChannel) {
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), configURI,
                      nsContentUtils::GetSystemPrincipal(),
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
-                         nsILoadInfo::SEC_COOKIES_OMIT,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
+                         nsILoadInfo153::SEC_COOKIES_OMIT,
                      nsIContentPolicy::TYPE_OTHER);
   NS_ENSURE_SUCCESS(rv, rv);
 
@@ -226,7 +231,7 @@ nsresult OhttpHelper::CreateConfigRequest(nsIChannel** outChannel) {
   // https://searchfox.org/mozilla-central/rev/6fc1a107c44e011a585614cbbe8826f9e01ec802/netwerk/protocol/http/ObliviousHttpService.cpp#87-88
   rv = channel->SetLoadFlags(
       nsIRequest::LOAD_ANONYMOUS | nsIRequest::INHIBIT_CACHING |
-      nsIRequest::LOAD_BYPASS_CACHE | nsIChannel::LOAD_BYPASS_URL_CLASSIFIER);
+      nsIRequest::LOAD_BYPASS_CACHE | nsIChannel153::LOAD_BYPASS_URL_CLASSIFIER);
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(channel);

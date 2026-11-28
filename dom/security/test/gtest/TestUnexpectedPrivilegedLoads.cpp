@@ -176,7 +176,7 @@ TEST_F(TelemetryTestFixture, UnexpectedPrivilegedLoadsTelemetryTest) {
         nsContentUtils::GetSystemPrincipal(), 0, currentTest.contentType,
         getter_AddRefs(mockChannel));
     ASSERT_EQ(rv, NS_OK) << "Could not create a mock channel";
-    nsCOMPtr<nsILoadInfo> mockLoadInfo = mockChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> mockLoadInfo = NS_ChannelLoadInfo(mockChannel);
 
     // We're adding a redirect entry for one specific test
     if (currentTest.urlstring.EqualsASCII(

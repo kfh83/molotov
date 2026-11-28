@@ -135,15 +135,15 @@ let StatusCounter = function () {
 StatusCounter.prototype = {
   QueryInterface: ChromeUtils.generateQI([
     "nsIInterfaceRequestor",
-    "nsIProgressEventSink",
+    "nsIProgressEventSink153",
   ]),
 
   getInterface(iid) {
     return this.QueryInterface(iid);
   },
 
-  onProgress() {},
-  onStatus(request, status) {
+  onProgress153() {},
+  onStatus153(request, status) {
     this._statusCount[status] = 1 + (this._statusCount[status] || 0);
   },
 };
@@ -154,13 +154,13 @@ let HttpListener = function (finish, succeeded) {
 };
 
 HttpListener.prototype = {
-  onStartRequest: function testOnStartRequest() {},
+  onStartRequest153: function testOnStartRequest() {},
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     equal(this.succeeded, status == Cr.NS_OK);
     this.finish();
   },
@@ -184,7 +184,7 @@ async function make_request(uri, check_events, succeeded) {
   let statusCounter = new StatusCounter();
   chan.notificationCallbacks = statusCounter;
   await new Promise(resolve =>
-    chan.asyncOpen(new HttpListener(resolve, succeeded))
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new HttpListener(resolve, succeeded))
   );
 
   if (check_events) {

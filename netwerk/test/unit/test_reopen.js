@@ -59,21 +59,21 @@ function check_open_throws(error) {
 
 function check_async_open_throws(error) {
   check_throws(function () {
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   }, error);
 }
 
 var listener = {
-  onStartRequest: function test_onStartR() {
+  onStartRequest153: function test_onStartR() {
     check_async_open_throws(Cr.NS_ERROR_IN_PROGRESS);
   },
 
-  onDataAvailable: function test_ODA(request, inputStream, offset, count) {
+  onDataAvailable153: function test_ODA(request, inputStream, offset, count) {
     new BinaryInputStream(inputStream).readByteArray(count); // required by API
     check_async_open_throws(Cr.NS_ERROR_IN_PROGRESS);
   },
 
-  onStopRequest: function test_onStopR() {
+  onStopRequest153: function test_onStopR() {
     // Once onStopRequest is reached, the channel is marked as having been
     // opened
     check_async_open_throws(Cr.NS_ERROR_ALREADY_OPENED);
@@ -99,7 +99,7 @@ function test_channel(createChanClosure) {
 
   // Then, asynchronous one
   chan = createChanClosure();
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   check_open_throws(Cr.NS_ERROR_IN_PROGRESS);
   check_async_open_throws(Cr.NS_ERROR_IN_PROGRESS);
 }

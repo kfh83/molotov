@@ -54,7 +54,7 @@ function sendRequest(notification) {
 
   var uri = NetUtil.newURI(path);
   var securityFlags =
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL |
     Ci.nsILoadInfo.SEC_COOKIES_INCLUDE;
   var principal = Services.scriptSecurityManager.createContentPrincipal(uri, {
     privateBrowsingId: 1,
@@ -84,7 +84,7 @@ function sendRequest(notification) {
     Services.obs.notifyObservers(null, "last-pb-context-exited");
   }
 
-  chan.asyncOpen(channelListener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(channelListener);
 }
 
 function checkCookies(hasCookie) {

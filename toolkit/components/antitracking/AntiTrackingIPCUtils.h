@@ -45,13 +45,13 @@ struct ParamTraits<mozilla::StorageAccessAPIHelper::StorageAccessPromptChoices>
           mozilla::StorageAccessAPIHelper::StorageAccessPromptChoices::
               eAllowAutoGrant> {};
 
-// nsILoadInfo::StoragePermissionState over IPC.
+// nsILoadInfo153::StoragePermissionState over IPC.
 template <>
-struct ParamTraits<nsILoadInfo::StoragePermissionState>
+struct ParamTraits<nsILoadInfo153::StoragePermissionState>
     : public ContiguousEnumSerializerInclusive<
-          nsILoadInfo::StoragePermissionState,
-          nsILoadInfo::StoragePermissionState::NoStoragePermission,
-          nsILoadInfo::StoragePermissionState::InactiveStoragePermission> {};
+          nsILoadInfo153::StoragePermissionState,
+          nsILoadInfo153::StoragePermissionState::NoStoragePermission,
+          nsILoadInfo153::StoragePermissionState::InactiveStoragePermission> {};
 }  // namespace IPC
 
 #endif  // mozilla_antitrackingipcutils_h

@@ -98,8 +98,8 @@ function initExceptionDialog() {
  *        The load or error event.
  */
 function grabCert(req, evt) {
-  if (req.channel && req.channel.securityInfo) {
-    gSecInfo = req.channel.securityInfo;
+  if (req.channel && req.channel.QueryInterface(Ci.nsIChannel153).securityInfo153) {
+    gSecInfo = req.channel.QueryInterface(Ci.nsIChannel153).securityInfo153;
     gCert = gSecInfo ? gSecInfo.serverCert : null;
   }
   gBroken = evt.type == "error";

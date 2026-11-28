@@ -495,7 +495,7 @@ void ExtensionPolicyService::InjectContentScripts(
 // Checks a request for matching content scripts, and begins pre-loading them
 // if necessary.
 void ExtensionPolicyService::CheckRequest(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   auto loadType = loadInfo->GetExternalContentPolicyType();
   if (loadType != ExtContentPolicy::TYPE_DOCUMENT &&
       loadType != ExtContentPolicy::TYPE_SUBDOCUMENT) {

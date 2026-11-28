@@ -85,6 +85,6 @@ function run_test() {
       loadUsingSystemPrincipal: true,
     });
     chan.contentType = "foo/bar"; // should be ignored
-    chan.asyncOpen(new ChannelListener(on_read_complete, i));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(on_read_complete, i));
   }
 }

@@ -34,7 +34,7 @@ function channelOpenPromise(chan, flags) {
     function finish(req, buffer) {
       resolve([req, buffer]);
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -94,7 +94,7 @@ add_task(async function test_verify_traffic_for_http2() {
   let res = await new Promise(resolve => {
     // Create a request that takes 8s to finish.
     let chan = makeChan(`https://localhost:${server.port()}/longDelay`);
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
 
     // Send a network change event to trigger VerifyTraffic(). After this,
     // the connnection will be put in the pending list.
@@ -107,7 +107,7 @@ add_task(async function test_verify_traffic_for_http2() {
 
     // This request will use the new connection.
     let chan1 = makeChan(`https://localhost:${server.port()}/test`);
-    chan1.asyncOpen(new ChannelListener(() => {}, null, CL_ALLOW_UNKNOWN_CL));
+    chan1.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(() => {}, null, CL_ALLOW_UNKNOWN_CL));
   });
 
   // The connection in the pending list should be still working.
@@ -123,7 +123,7 @@ add_task(async function test_verify_traffic_for_http2() {
   res = await new Promise(resolve => {
     // Create a request that takes 8s to finish.
     let chan = makeChan(`https://localhost:${server.port()}/longDelay`);
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
 
     Services.obs.notifyObservers(
       null,

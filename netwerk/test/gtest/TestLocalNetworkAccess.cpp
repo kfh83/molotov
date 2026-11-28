@@ -34,49 +34,49 @@ TEST(TestNetAddrLNAUtil, IPAddressSpaceCategorization)
 
   struct TestCase {
     const char* mIp;
-    nsILoadInfo::IPAddressSpace mExpectedSpace;
+    nsILoadInfo153::IPAddressSpace mExpectedSpace;
   };
 
   std::vector<TestCase> testCases = {
       // Local IPv4
-      {"", nsILoadInfo::IPAddressSpace::Unknown},
-      {"127.0.0.1", nsILoadInfo::IPAddressSpace::Local},
+      {"", nsILoadInfo153::IPAddressSpace::Unknown},
+      {"127.0.0.1", nsILoadInfo153::IPAddressSpace::Local},
       {"198.18.0.0", StaticPrefs::network_lna_benchmarking_is_local()
-                         ? nsILoadInfo::IPAddressSpace::Local
-                         : nsILoadInfo::IPAddressSpace::Public},
+                         ? nsILoadInfo153::IPAddressSpace::Local
+                         : nsILoadInfo153::IPAddressSpace::Public},
       {"198.19.255.255", StaticPrefs::network_lna_benchmarking_is_local()
-                             ? nsILoadInfo::IPAddressSpace::Local
-                             : nsILoadInfo::IPAddressSpace::Public},
+                             ? nsILoadInfo153::IPAddressSpace::Local
+                             : nsILoadInfo153::IPAddressSpace::Public},
 
       // Private IPv4
-      {"10.0.0.1", nsILoadInfo::IPAddressSpace::Private},
-      {"100.64.0.1", nsILoadInfo::IPAddressSpace::Private},
-      {"100.127.255.254", nsILoadInfo::IPAddressSpace::Private},
-      {"172.16.0.1", nsILoadInfo::IPAddressSpace::Private},
-      {"172.31.255.255", nsILoadInfo::IPAddressSpace::Private},
-      {"192.168.1.1", nsILoadInfo::IPAddressSpace::Private},
-      {"169.254.0.1", nsILoadInfo::IPAddressSpace::Private},
-      {"169.254.255.254", nsILoadInfo::IPAddressSpace::Private},
+      {"10.0.0.1", nsILoadInfo153::IPAddressSpace::Private},
+      {"100.64.0.1", nsILoadInfo153::IPAddressSpace::Private},
+      {"100.127.255.254", nsILoadInfo153::IPAddressSpace::Private},
+      {"172.16.0.1", nsILoadInfo153::IPAddressSpace::Private},
+      {"172.31.255.255", nsILoadInfo153::IPAddressSpace::Private},
+      {"192.168.1.1", nsILoadInfo153::IPAddressSpace::Private},
+      {"169.254.0.1", nsILoadInfo153::IPAddressSpace::Private},
+      {"169.254.255.254", nsILoadInfo153::IPAddressSpace::Private},
 
       // IPv6 Local and Private
-      {"::1", nsILoadInfo::IPAddressSpace::Local},       // Loopback
-      {"fc00::", nsILoadInfo::IPAddressSpace::Private},  // Unique Local
+      {"::1", nsILoadInfo153::IPAddressSpace::Local},       // Loopback
+      {"fc00::", nsILoadInfo153::IPAddressSpace::Private},  // Unique Local
       {"fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
-       nsILoadInfo::IPAddressSpace::Private},
-      {"fe80::1", nsILoadInfo::IPAddressSpace::Private},  // Link-local
+       nsILoadInfo153::IPAddressSpace::Private},
+      {"fe80::1", nsILoadInfo153::IPAddressSpace::Private},  // Link-local
 
       // IPv4-mapped IPv6 (mapped IPv4, should fall back to IPv4 classification)
-      {"::ffff:127.0.0.1", nsILoadInfo::IPAddressSpace::Local},   // Loopback
-      {"::ffff:10.0.0.1", nsILoadInfo::IPAddressSpace::Private},  // Private
-      {"::ffff:1.1.1.1", nsILoadInfo::IPAddressSpace::Public},    // Public
+      {"::ffff:127.0.0.1", nsILoadInfo153::IPAddressSpace::Local},   // Loopback
+      {"::ffff:10.0.0.1", nsILoadInfo153::IPAddressSpace::Private},  // Private
+      {"::ffff:1.1.1.1", nsILoadInfo153::IPAddressSpace::Public},    // Public
 
       // Public IPv4
-      {"8.8.8.8", nsILoadInfo::IPAddressSpace::Public},
-      {"1.1.1.1", nsILoadInfo::IPAddressSpace::Public},
+      {"8.8.8.8", nsILoadInfo153::IPAddressSpace::Public},
+      {"1.1.1.1", nsILoadInfo153::IPAddressSpace::Public},
 
       // Public IPv6
-      {"2001:4860:4860::8888", nsILoadInfo::IPAddressSpace::Public},
-      {"2606:4700:4700::1111", nsILoadInfo::IPAddressSpace::Public}};
+      {"2001:4860:4860::8888", nsILoadInfo153::IPAddressSpace::Public},
+      {"2606:4700:4700::1111", nsILoadInfo153::IPAddressSpace::Public}};
 
   for (const auto& testCase : testCases) {
     NetAddr addr;
@@ -88,7 +88,7 @@ TEST(TestNetAddrLNAUtil, IPAddressSpaceCategorization)
       EXPECT_EQ(addr.GetIpAddressSpace(), testCase.mExpectedSpace)
           << "Failed for IP: " << testCase.mIp;
     } else {
-      EXPECT_EQ(addr.GetIpAddressSpace(), nsILoadInfo::IPAddressSpace::Unknown)
+      EXPECT_EQ(addr.GetIpAddressSpace(), nsILoadInfo153::IPAddressSpace::Unknown)
           << "Failed for IP: " << testCase.mIp;
     }
   }
@@ -98,7 +98,7 @@ TEST(TestNetAddrLNAUtil, DefaultAndOverrideTransitions)
 {
   using mozilla::Preferences;
   using mozilla::net::NetAddr;
-  using IPAddressSpace = nsILoadInfo::IPAddressSpace;
+  using IPAddressSpace = nsILoadInfo153::IPAddressSpace;
   struct TestCase {
     const char* ip;
     uint16_t port;

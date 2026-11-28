@@ -48,7 +48,7 @@ add_task(async function open_wss_when_h3_is_active() {
   // Make an active connection using HTTP/3
   let chanHttp1 = makeH2Chan(httpsUri);
   await new Promise(resolve => {
-    chanHttp1.asyncOpen(
+    chanHttp1.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(request => {
         let httpVersion = "";
         try {
@@ -69,7 +69,7 @@ add_task(async function open_wss_when_h3_is_active() {
     null, // aLoadingNode
     Services.scriptSecurityManager.getSystemPrincipal(),
     null, // aTriggeringPrincipal
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     Ci.nsIContentPolicy.TYPE_WEBSOCKET
   );
 
@@ -83,7 +83,7 @@ add_task(async function open_wss_when_h3_is_active() {
   // Try to use https protocol, it should sttill use HTTP/3
   let chanHttp2 = makeH2Chan(httpsUri);
   await new Promise(resolve => {
-    chanHttp2.asyncOpen(
+    chanHttp2.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(request => {
         let httpVersion = "";
         try {

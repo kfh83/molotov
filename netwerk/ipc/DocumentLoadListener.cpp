@@ -36,6 +36,7 @@
 #include "mozilla/net/CookieJarSettings.h"
 #include "mozilla/net/HttpChannelParent.h"
 #include "mozilla/net/RedirectChannelRegistrar.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsContentSecurityUtils.h"
 #include "nsContentSecurityManager.h"
 #include "nsDocShell.h"
@@ -118,10 +119,10 @@ static auto SecurityFlagsForLoadInfo(nsDocShellLoadState* aLoadState)
     -> nsSecurityFlags {
   // TODO: Block copied from nsDocShell::DoURILoad, refactor out somewhere
   nsSecurityFlags securityFlags =
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
 
   if (aLoadState->LoadType() == LOAD_ERROR_PAGE) {
-    securityFlags |= nsILoadInfo::SEC_LOAD_ERROR_PAGE;
+    securityFlags |= nsILoadInfo153::SEC_LOAD_ERROR_PAGE;
   }
 
   if (aLoadState->PrincipalToInherit()) {
@@ -134,7 +135,7 @@ static auto SecurityFlagsForLoadInfo(nsDocShellLoadState* aLoadState)
         isSrcdoc);
 
     if (inheritAttrs && !uri->SchemeIs("data")) {
-      securityFlags |= nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+      securityFlags |= nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
     }
   }
 
@@ -169,7 +170,7 @@ static auto CreateDocumentLoadInfo(CanonicalBrowsingContext* aBrowsingContext,
       nsHTTPSOnlyUtils::GetUpgradeMode(loadInfo) ==
           nsHTTPSOnlyUtils::HTTPS_FIRST_MODE) {
     uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-    httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_EXEMPT;
+    httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_EXEMPT;
     loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
   }
 
@@ -303,7 +304,7 @@ class ParentProcessDocumentOpenInfo final : public nsDocumentOpenInfo,
     }
 
     nsresult rv;
-    nsCOMPtr<nsIStreamConverterService> streamConvService;
+    nsCOMPtr<nsIStreamConverterService153> streamConvService;
     nsAutoCString str;
     streamConvService = mozilla::components::StreamConverter::Service(&rv);
     rv = streamConvService->ConvertedType(mContentType, aChannel, str);
@@ -322,12 +323,12 @@ class ParentProcessDocumentOpenInfo final : public nsDocumentOpenInfo,
 
   nsresult TryExternalHelperApp(nsIExternalHelperAppService* aHelperAppService,
                                 nsIChannel* aChannel) override {
-    RefPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener> listener;
     nsresult rv = aHelperAppService->CreateListener(
         mContentType, aChannel, mBrowsingContext, false, nullptr,
         getter_AddRefs(listener));
     if (NS_SUCCEEDED(rv)) {
-      m_targetStreamListener = listener;
+      m_targetStreamListener = NS_StreamListener153(listener);
     }
     return rv;
   }
@@ -396,10 +397,10 @@ class ParentProcessDocumentOpenInfo final : public nsDocumentOpenInfo,
       if (NS_FAILED(rv)) {
         LOG(("nsDocumentOpenInfo OnStartRequest Failed [this=%p, rv=%s]", this,
              GetStaticErrorName(rv)));
-        request->CancelWithReason(
-            rv, "nsDocumentOpenInfo::OnStartRequest failed"_ns);
+        NS_CancelWithReason(request, rv,
+                            "nsDocumentOpenInfo::OnStartRequest failed"_ns);
       }
-      nsCOMPtr<nsIStreamListener> listener = m_targetStreamListener;
+      nsCOMPtr<nsIStreamListener153> listener = m_targetStreamListener;
       return listener->OnStartRequest(request);
     }
     if (m_targetStreamListener != mListener) {
@@ -475,12 +476,17 @@ NS_INTERFACE_MAP_BEGIN(DocumentLoadListener)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIParentChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIParentChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIAsyncVerifyRedirectReadyCallback)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink153)
   NS_INTERFACE_MAP_ENTRY(nsIMultiPartChannelListener)
   NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink153)
   NS_INTERFACE_MAP_ENTRY(nsIEarlyHintObserver)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(DocumentLoadListener)
 NS_INTERFACE_MAP_END
@@ -528,7 +534,7 @@ void DocumentLoadListener::AddURIVisit(nsIChannel* aChannel,
   nsCOMPtr<nsIWidget> widget =
       browsingContext->GetParentProcessWidgetContaining();
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   // Check if the URI has a http scheme and if either HSTS is enabled for this
   // host, or if we were upgraded by HTTPS-Only/First. If this is the case, we
@@ -540,9 +546,9 @@ void DocumentLoadListener::AddURIVisit(nsIChannel* aChannel,
       uri->SchemeIs("http") &&
       (loadInfo->GetHstsStatus() ||
        (loadInfo->GetHttpsOnlyStatus() &
-        (nsILoadInfo::HTTPS_ONLY_UPGRADED_HTTPS_FIRST |
-         nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED |
-         nsILoadInfo::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED)));
+        (nsILoadInfo153::HTTPS_ONLY_UPGRADED_HTTPS_FIRST |
+         nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_NOT_REGISTERED |
+         nsILoadInfo153::HTTPS_ONLY_UPGRADED_LISTENER_REGISTERED)));
 
   nsDocShell::InternalAddURIVisit(uri, previousURI, previousFlags,
                                   responseStatus, browsingContext, widget,
@@ -918,7 +924,7 @@ auto DocumentLoadListener::Open(nsDocShellLoadState* aLoadState,
     timedChannel->SetAsyncOpen(aAsyncOpenTime);
   }
 
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel)) {
     (void)httpChannel->SetRequestContextID(
         loadingContext->GetRequestContextId());
 
@@ -984,7 +990,7 @@ auto DocumentLoadListener::Open(nsDocShellLoadState* aLoadState,
               self->DisconnectListeners(NS_ERROR_ABORT, NS_ERROR_ABORT);
               self->mParentChannelListener = nullptr;
             } else {
-              nsresult rv = self->mChannel->AsyncOpen(openInfo);
+              nsresult rv = NS_AsyncOpen153(self->mChannel, openInfo);
               if (NS_FAILED(rv)) {
                 self->DisconnectListeners(rv, rv);
                 self->mParentChannelListener = nullptr;
@@ -995,7 +1001,7 @@ auto DocumentLoadListener::Open(nsDocShellLoadState* aLoadState,
   } else
 #endif /* ANDROID */
   {
-    *aRv = mChannel->AsyncOpen(openInfo);
+    *aRv = NS_AsyncOpen153(mChannel, openInfo);
     if (NS_FAILED(*aRv)) {
       LOG(("DocumentLoadListener::Open failed AsyncOpen [this=%p rv=%" PRIx32
            "]",
@@ -1012,7 +1018,7 @@ auto DocumentLoadListener::Open(nsDocShellLoadState* aLoadState,
   // after opening the document channel we have to kick off countermeasures.
   nsHTTPSOnlyUtils::PotentiallyFireHttpRequestToShortenTimout(this);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   loadInfo->SetChannelCreationOriginalURI(aLoadState->URI());
 
   mContentParent = aContentParent;
@@ -1380,7 +1386,7 @@ void DocumentLoadListener::Cancel(const nsresult& aStatusCode,
     return;
   }
   if (mChannel) {
-    mChannel->CancelWithReason(aStatusCode, aReason);
+    NS_CancelWithReason(mChannel, aStatusCode, aReason);
   }
 
   DisconnectListeners(aStatusCode, aStatusCode);
@@ -1421,8 +1427,10 @@ void DocumentLoadListener::RedirectToRealChannelFinished(nsresult aRv) {
   }
 
   // Wait for background channel ready on target channel
-  nsCOMPtr<nsIRedirectChannelRegistrar> redirectReg =
+  nsCOMPtr<nsIRedirectChannelRegistrar> redirectReg52 =
       RedirectChannelRegistrar::GetOrCreate();
+  nsCOMPtr<nsIRedirectChannelRegistrar153> redirectReg =
+      do_QueryInterface(redirectReg52);
   if (!redirectReg) {
     // Shutdown is in progress.
     FinishReplacementChannelSetup(NS_ERROR_ABORT);
@@ -1437,7 +1445,7 @@ void DocumentLoadListener::RedirectToRealChannelFinished(nsresult aRv) {
     return;
   }
 
-  nsCOMPtr<nsIParentRedirectingChannel> redirectingParent =
+  nsCOMPtr<nsIParentRedirectingChannel153> redirectingParent =
       do_QueryInterface(redirectParentChannel);
   if (!redirectingParent) {
     // Continue verification procedure if redirecting to non-Http protocol
@@ -1469,16 +1477,20 @@ void DocumentLoadListener::FinishReplacementChannelSetup(nsresult aResult) {
   });
   mStreamFilterRequests.Clear();
 
-  nsCOMPtr<nsIRedirectChannelRegistrar> registrar =
+  nsCOMPtr<nsIRedirectChannelRegistrar> registrar52 =
       RedirectChannelRegistrar::GetOrCreate();
+  nsCOMPtr<nsIRedirectChannelRegistrar153> registrar =
+      do_QueryInterface(registrar52);
   if (!registrar) {
     // Shutdown is in progress.
     return;
   }
 
-  nsCOMPtr<nsIParentChannel> redirectChannel;
+  nsCOMPtr<nsIParentChannel> redirectChannel52;
   nsresult rv = registrar->GetParentChannel(mRedirectChannelId,
-                                            getter_AddRefs(redirectChannel));
+                                            getter_AddRefs(redirectChannel52));
+  nsCOMPtr<nsIParentChannel153> redirectChannel =
+      do_QueryInterface(redirectChannel52);
   if (NS_FAILED(rv) || !redirectChannel) {
     aResult = NS_ERROR_FAILURE;
   }
@@ -1496,8 +1508,8 @@ void DocumentLoadListener::FinishReplacementChannelSetup(nsresult aResult) {
     return;
   }
 
-  MOZ_ASSERT(
-      !SameCOMIdentity(redirectChannel, static_cast<nsIParentChannel*>(this)));
+  MOZ_ASSERT(!SameCOMIdentity(redirectChannel,
+                              static_cast<nsIParentChannel153*>(this)));
 
   redirectChannel->SetParentListener(mParentChannelListener);
 
@@ -1520,12 +1532,12 @@ void DocumentLoadListener::FinishReplacementChannelSetup(nsresult aResult) {
 }
 
 void DocumentLoadListener::ApplyPendingFunctions(
-    nsIParentChannel* aChannel) const {
+    nsIParentChannel153* aChannel) const {
   // We stored the values from all nsIParentChannel functions called since we
   // couldn't handle them. Copy them across to the real channel since it
   // should know what to do.
 
-  nsCOMPtr<nsIParentChannel> parentChannel = aChannel;
+  nsCOMPtr<nsIParentChannel153> parentChannel = aChannel;
   for (const auto& variant : mIParentChannelFunctions) {
     variant.match(
         [parentChannel](const ClassifierMatchedInfoParams& aParams) {
@@ -1569,7 +1581,7 @@ void DocumentLoadListener::ApplyPendingFunctions(
 }
 
 bool DocumentLoadListener::ResumeSuspendedChannel(
-    nsIStreamListener* aListener) {
+    nsIStreamListener153* aListener) {
   LOG(("DocumentLoadListener ResumeSuspendedChannel [this=%p]", this));
   RefPtr<nsHttpChannel> httpChannel = do_QueryObject(mChannel);
   if (httpChannel) {
@@ -1627,7 +1639,7 @@ void DocumentLoadListener::SerializeRedirectData(
   // clears the principal to inherit, which fails tests (probably because this
   // 'redirect' is usually just an implementation detail). It's also http
   // only, and mChannel can be anything that we redirected to.
-  nsCOMPtr<nsILoadInfo> channelLoadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> channelLoadInfo = NS_ChannelLoadInfo(mChannel);
   nsCOMPtr<nsIPrincipal> principalToInherit;
   channelLoadInfo->GetPrincipalToInherit(getter_AddRefs(principalToInherit));
 
@@ -1635,7 +1647,7 @@ void DocumentLoadListener::SerializeRedirectData(
 
   nsCOMPtr<nsILoadContext> loadContext;
   NS_QueryNotificationCallbacks(mChannel, loadContext);
-  nsCOMPtr<nsILoadInfo> redirectLoadInfo;
+  nsCOMPtr<nsILoadInfo153> redirectLoadInfo;
 
   // Only use CloneLoadInfoForRedirect if we have a load context,
   // since it internally tries to pull OriginAttributes from the
@@ -1722,7 +1734,7 @@ void DocumentLoadListener::SerializeRedirectData(
 
   // mChannel can be a nsHttpChannel as well as InterceptedHttpChannel so we
   // can't use baseChannel here.
-  if (nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel)) {
+  if (nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel)) {
     MOZ_ALWAYS_SUCCEEDS(httpChannel->GetChannelId(&aArgs.channelId()));
 
     // propagated the channel's referrerInfo back to child if the redirection
@@ -1786,7 +1798,7 @@ void DocumentLoadListener::SerializeRedirectData(
 }
 
 static bool IsFirstLoadInWindow(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   return loadInfo->GetIsNewWindowTarget();
 }
 
@@ -2150,7 +2162,8 @@ bool DocumentLoadListener::MaybeTriggerProcessSwitch(
             // At this point the element has stored the container feature policy
             // in the new browsing context, but we need to make sure that we
             // copy it over to the load info.
-            nsCOMPtr<nsILoadInfo> loadInfo = self->mChannel->LoadInfo();
+            nsCOMPtr<nsILoadInfo153> loadInfo =
+                NS_ChannelLoadInfo(self->mChannel);
             if (aBrowsingContext->GetContainerFeaturePolicy()) {
               loadInfo->SetContainerFeaturePolicyInfo(
                   *aBrowsingContext->GetContainerFeaturePolicy());
@@ -2278,8 +2291,10 @@ DocumentLoadListener::RedirectToRealChannel(
   }
 
   // Register the new channel and obtain id for it
-  nsCOMPtr<nsIRedirectChannelRegistrar> registrar =
+  nsCOMPtr<nsIRedirectChannelRegistrar> registrar52 =
       RedirectChannelRegistrar::GetOrCreate();
+  nsCOMPtr<nsIRedirectChannelRegistrar153> registrar =
+      do_QueryInterface(registrar52);
   if (!registrar) {
     // Shutdown is in progress.
     return PDocumentChannelParent::RedirectToRealChannelPromise::
@@ -2538,7 +2553,7 @@ void DocumentLoadListener::TriggerRedirectToRealChannel(
         unsandboxedPrincipal->GetIsOriginPotentiallyTrustworthy();
     bool hasOriginAgentCluster =
         StaticPrefs::dom_origin_agent_cluster_default() && isSecureContext;
-    if (nsCOMPtr<nsIHttpChannelInternal> httpChannel =
+    if (nsCOMPtr<nsIHttpChannelInternal153> httpChannel =
             do_QueryInterface(mChannel);
         httpChannel && isSecureContext &&
         StaticPrefs::dom_origin_agent_cluster_enabled()) {
@@ -2676,8 +2691,8 @@ bool DocumentLoadListener::MaybeHandleLoadErrorWithURIFixup(nsresult aStatus) {
   }
 
   nsCOMPtr<nsIInputStream> newPostData;
-  nsILoadInfo::SchemelessInputType schemelessInput =
-      nsILoadInfo::SchemelessInputTypeUnset;
+  nsILoadInfo153::SchemelessInputType schemelessInput =
+      nsILoadInfo153::SchemelessInputTypeUnset;
   nsCOMPtr<nsIURI> newURI = nsDocShell::AttemptURIFixup(
       mChannel, aStatus, mOriginalUriString, mLoadStateLoadType, bc->IsTop(),
       mLoadStateInternalLoadFlags &
@@ -2706,7 +2721,7 @@ bool DocumentLoadListener::MaybeHandleLoadErrorWithURIFixup(nsresult aStatus) {
   DisconnectListeners(NS_BINDING_ABORTED, NS_BINDING_ABORTED);
 
   RefPtr<nsDocShellLoadState> loadState = new nsDocShellLoadState(newURI);
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
 
   nsCOMPtr<nsIPolicyContainer> policyContainerToInherit =
       loadInfo->GetPolicyContainerToInherit();
@@ -2743,7 +2758,7 @@ bool DocumentLoadListener::MaybeHandleLoadErrorWithURIFixup(nsresult aStatus) {
   // (https://some-site.com). That would violate the policy
   // "no-referrer-when-downgrade". A recreation of the original referrer info
   // would ensure us that the referrer is set according to the referrer policy.
-  nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsIHttpChannel153> httpChannel = do_QueryInterface(mChannel);
   if (httpChannel) {
     nsCOMPtr<nsIReferrerInfo> referrerInfo = httpChannel->GetReferrerInfo();
     if (referrerInfo) {
@@ -2796,11 +2811,11 @@ nsresult DocumentLoadListener::DoOnStartRequest(nsIRequest* aRequest) {
   // is in progress we set that flag so that timeout counter measures
   // do not kick in.
   if (httpChannel) {
-    nsCOMPtr<nsILoadInfo> loadInfo = httpChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = httpChannel->LoadInfo();
     if (nsHTTPSOnlyUtils::GetUpgradeMode(loadInfo) ==
         nsHTTPSOnlyUtils::HTTPS_ONLY_MODE) {
       uint32_t httpsOnlyStatus = loadInfo->GetHttpsOnlyStatus();
-      httpsOnlyStatus |= nsILoadInfo::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
+      httpsOnlyStatus |= nsILoadInfo153::HTTPS_ONLY_TOP_LEVEL_LOAD_IN_PROGRESS;
       loadInfo->SetHttpsOnlyStatus(httpsOnlyStatus);
     }
 
@@ -2874,7 +2889,7 @@ nsresult DocumentLoadListener::DoOnStartRequest(nsIRequest* aRequest) {
     if (NS_SUCCEEDED(httpChannel->GetResponseStatus(&responseStatus)) &&
         responseStatus < 400) {
       nsHTTPSOnlyUtils::SubmitHTTPSFirstTelemetry(
-          mChannel->LoadInfo(), mHTTPSFirstDowngradeData.forget());
+          NS_ChannelLoadInfo(mChannel), mHTTPSFirstDowngradeData.forget());
     }
   }
 
@@ -3181,7 +3196,7 @@ DocumentLoadListener::AsyncOnChannelRedirect(
   // uri of the new channel with the original pre-redirect URI, so grab
   // a copy of it now and save it on the loadInfo corresponding to the
   // new channel.
-  nsCOMPtr<nsILoadInfo> loadInfoFromChannel = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfoFromChannel = NS_ChannelLoadInfo(mChannel);
   MOZ_ASSERT(loadInfoFromChannel);
   nsCOMPtr<nsIURI> uri;
   mChannel->GetOriginalURI(getter_AddRefs(uri));
@@ -3190,7 +3205,8 @@ DocumentLoadListener::AsyncOnChannelRedirect(
   // Since we're redirecting away from aOldChannel, we should check if it
   // had a COOP mismatch, since we want the final result for this to
   // include the state of all channels we redirected through.
-  nsCOMPtr<nsIHttpChannelInternal> httpChannel = do_QueryInterface(aOldChannel);
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannel =
+      do_QueryInterface(aOldChannel);
   if (httpChannel) {
     bool isCOOPMismatch = false;
     (void)NS_WARN_IF(NS_FAILED(
@@ -3291,7 +3307,7 @@ DocumentLoadListener::AsyncOnChannelRedirect(
 }
 
 nsIURI* DocumentLoadListener::GetChannelCreationURI() const {
-  nsCOMPtr<nsILoadInfo> channelLoadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> channelLoadInfo = NS_ChannelLoadInfo(mChannel);
 
   nsCOMPtr<nsIURI> uri;
   channelLoadInfo->GetChannelCreationOriginalURI(getter_AddRefs(uri));
@@ -3316,7 +3332,7 @@ bool DocumentLoadListener::HasCrossOriginOpenerPolicyMismatch() const {
     return true;
   }
 
-  nsCOMPtr<nsIHttpChannelInternal> httpChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsIHttpChannelInternal153> httpChannel = do_QueryInterface(mChannel);
   if (!httpChannel) {
     // Not an nsIHttpChannelInternal assume it's okay to switch.
     return false;

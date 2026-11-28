@@ -17,6 +17,7 @@ class nsIPrefBranch;
 
 class nsAutoConfig final : public nsITimerCallback,
                            public nsIStreamListener,
+                           public nsIStreamListener153,
                            public nsIObserver,
                            public nsSupportsWeakReference,
                            public nsINamed
@@ -24,8 +25,9 @@ class nsAutoConfig final : public nsITimerCallback,
 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIOBSERVER
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED

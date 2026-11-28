@@ -31,18 +31,25 @@ class nsInputStreamPump;
 //-----------------------------------------------------------------------------
 
 class nsJARChannel final : public nsIJARChannel,
+                           public nsIChannel153,
+                           public nsIStreamListener,
                            public nsIThreadRetargetableRequest,
+                           public nsIThreadRetargetableRequest153,
                            public nsIThreadRetargetableStreamListener,
+                           public nsIThreadRetargetableStreamListener153,
                            public nsHashPropertyBag {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
   NS_DECL_NSIJARCHANNEL
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   nsJARChannel();
 
@@ -76,11 +83,11 @@ class nsJARChannel final : public nsIJARChannel,
   nsCOMPtr<nsIJARURI> mJarURI;
   nsCOMPtr<nsIURI> mOriginalURI;
   nsCOMPtr<nsISupports> mOwner;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
-  nsCOMPtr<nsIProgressEventSink> mProgressSink;
+  nsCOMPtr<nsIProgressEventSink153> mProgressSink;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   RefPtr<mozilla::dom::ParentProcessChannelHandle> mParentProcessChannelHandle;
   nsCString mContentType;
   nsCString mContentCharset;

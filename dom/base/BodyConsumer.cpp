@@ -4,6 +4,7 @@
 
 #include "BodyConsumer.h"
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/ScopeExit.h"
 #include "mozilla/TaskQueue.h"
 #include "mozilla/dom/BlobBinding.h"
@@ -514,7 +515,7 @@ void BodyConsumer::BeginConsumeBodyMainThread(ThreadSafeWorkerRef* aWorkerRef) {
   RefPtr<ConsumeBodyDoneObserver> p =
       new ConsumeBodyDoneObserver(this, aWorkerRef);
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   if (mConsumeType == ConsumeType::Blob) {
     listener = new MutableBlobStreamListener(mBlobStorageType, mBodyMimeType, p,
                                              mMainThreadEventTarget);

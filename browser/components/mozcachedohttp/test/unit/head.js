@@ -50,7 +50,7 @@ function createTestChannel(uri) {
   const loadInfo = createLoadInfo(
     testURI,
     principal,
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     Ci.nsIContentPolicy.TYPE_OTHER
   );
 
@@ -92,9 +92,9 @@ function createDataCollectingListener(onComplete) {
   let receivedData = "";
 
   return {
-    onStartRequest() {},
+    onStartRequest153() {},
 
-    onDataAvailable(request, inputStream, offset, count) {
+    onDataAvailable153(request, inputStream, offset, count) {
       const binaryInputStream = Cc[
         "@mozilla.org/binaryinputstream;1"
       ].createInstance(Ci.nsIBinaryInputStream);
@@ -102,7 +102,7 @@ function createDataCollectingListener(onComplete) {
       receivedData += binaryInputStream.readBytes(count);
     },
 
-    onStopRequest(request, status) {
+    onStopRequest153(request, status) {
       const success = Components.isSuccessCode(status);
       onComplete(receivedData, success);
     },
@@ -121,13 +121,13 @@ function createCompletionListener(onComplete) {
   let receivedData = false;
 
   return {
-    onStartRequest() {},
+    onStartRequest153() {},
 
-    onDataAvailable() {
+    onDataAvailable153() {
       receivedData = true;
     },
 
-    onStopRequest(request, status) {
+    onStopRequest153(request, status) {
       const success = Components.isSuccessCode(status);
       onComplete(success, receivedData);
     },
@@ -194,7 +194,7 @@ const MockOHTTPService = {
       notificationCallbacks: null,
       loadGroup: null,
 
-      asyncOpen(listener) {
+      asyncOpen153(listener) {
         Services.tm.dispatchToMainThread(() => {
           this._simulateChannelResponse(listener, shouldSucceed);
         });
@@ -202,7 +202,7 @@ const MockOHTTPService = {
 
       _simulateChannelResponse(listener, success) {
         try {
-          listener.onStartRequest(this);
+          listener.onStartRequest153(this);
 
           if (success) {
             const data = new ArrayBuffer(1024);
@@ -210,15 +210,15 @@ const MockOHTTPService = {
               "@mozilla.org/io/arraybuffer-input-stream;1"
             ].createInstance(Ci.nsIArrayBufferInputStream);
             inputStream.setData(data, 0, data.byteLength);
-            listener.onDataAvailable(this, inputStream, 0, data.byteLength);
+            listener.onDataAvailable153(this, inputStream, 0, data.byteLength);
           }
 
-          listener.onStopRequest(
+          listener.onStopRequest153(
             this,
             success ? Cr.NS_OK : Cr.NS_ERROR_FAILURE
           );
         } catch (e) {
-          listener.onStopRequest(this, Cr.NS_ERROR_FAILURE);
+          listener.onStopRequest153(this, Cr.NS_ERROR_FAILURE);
         }
       },
 
@@ -228,7 +228,7 @@ const MockOHTTPService = {
         }
       },
 
-      QueryInterface: ChromeUtils.generateQI(["nsIChannel", "nsIRequest"]),
+      QueryInterface: ChromeUtils.generateQI(["nsIChannel", "nsIRequest", "nsIChannel153", "nsIRequest153"]),
     };
   },
 

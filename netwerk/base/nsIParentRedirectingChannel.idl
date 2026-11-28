@@ -26,8 +26,45 @@ interface nsIAsyncVerifyRedirectReadyCallback : nsISupports
  * Implemented by chrome side of IPC protocols that support redirect responses.
  */
 
-[uuid(3ed1d288-5324-46ee-8a98-33ac37d1080b)]
+[scriptable, uuid(3ed1d288-5324-46ee-8a98-33ac37d1080b)]
 interface nsIParentRedirectingChannel : nsIParentChannel
+{
+  /**
+   * Called when the channel got a response that redirects it to a different
+   * URI.  The implementation is responsible for calling the redirect observers
+   * on the child process and provide the decision result to the callback.
+   *
+   * @param newChannelId
+   *    id of the redirect channel obtained from nsIRedirectChannelRegistrar.
+   * @param newURI
+   *    the URI we redirect to
+   * @param callback
+   *    redirect result callback, usage is compatible with how
+   *    nsIChannelEventSink defines it
+   */
+  void startRedirect(in uint32_t newChannelId,
+                     in nsIChannel newChannel,
+                     in uint32_t redirectFlags,
+                     in nsIAsyncVerifyRedirectCallback callback);
+
+  /**
+   * Called after we are done with redirecting process and we know if to
+   * redirect or not.  Forward the redirect result to the child process.  From
+   * that moment the nsIParentChannel implementation expects it will be
+   * forwarded all notifications from the 'real' channel.
+   *
+   * Primarilly used by HttpChannelParentListener::OnRedirectResult and kept
+   * as mActiveChannel and mRedirectChannel in that class.
+   */
+  void completeRedirect(in boolean succeeded);
+};
+
+/**
+ * nsIParentRedirectingChannel as later versions declare it: the redirect
+ * channel id travels with the channel, and the result is an nsresult.
+ */
+[uuid(6f798cfd-edff-4360-b0fa-77fe4fd6f827)]
+interface nsIParentRedirectingChannel153 : nsIParentChannel153
 {
   /**
    * Called when the channel got a response that redirects it to a different
@@ -66,3 +103,21 @@ interface nsIParentRedirectingChannel : nsIParentChannel
    */
   void completeRedirect(in nsresult succeeded);
 };
+
+%{C++
+// The 52 nsIParentRedirectingChannel members of a class that implements
+// nsIParentRedirectingChannel153. The 153 redirect target carries its own
+// registrar id, so the 52 id is not needed.
+#define NS_DECL_NSIPARENTREDIRECTINGCHANNEL_52_ADAPTER                       \
+  NS_IMETHOD StartRedirect(uint32_t, nsIChannel* aNewChannel,                \
+                           uint32_t aRedirectFlags,                          \
+                           nsIAsyncVerifyRedirectCallback* aCallback)        \
+      override {                                                             \
+    return static_cast<nsIParentRedirectingChannel153*>(this)->StartRedirect( \
+        aNewChannel, aRedirectFlags, aCallback);                             \
+  }                                                                          \
+  NS_IMETHOD CompleteRedirect(bool aSucceeded) override {                    \
+    return static_cast<nsIParentRedirectingChannel153*>(this)                \
+        ->CompleteRedirect(aSucceeded ? NS_OK : NS_BINDING_ABORTED);         \
+  }
+%}

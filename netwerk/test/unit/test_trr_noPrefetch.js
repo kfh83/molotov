@@ -78,13 +78,13 @@ add_task(async function test_failure() {
       uri: `http://myfoo.test/`,
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
 
   equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST);
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
-    Ci.nsIRequest.TRR_ONLY_MODE
+    Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
@@ -96,13 +96,13 @@ add_task(async function test_failure() {
       uri: `http://myfoo2.test/`,
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
 
   equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST);
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
-    Ci.nsIRequest.TRR_ONLY_MODE
+    Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
@@ -114,13 +114,13 @@ add_task(async function test_failure() {
       uri: `http://myfoo3.test/`,
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
 
   equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST);
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
-    Ci.nsIRequest.TRR_ONLY_MODE
+    Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
@@ -144,13 +144,13 @@ add_task(async function test_success() {
       uri: `https://alt1.example.com:${httpServer.port()}/`,
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
 
   equal(req.status, Cr.NS_OK);
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
-    Ci.nsIRequest.TRR_ONLY_MODE
+    Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,
@@ -163,13 +163,13 @@ add_task(async function test_success() {
       uri: `https://alt1.example.com:${httpServer.port()}/second`,
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
 
   equal(req.status, Cr.NS_OK);
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).effectiveTRRMode,
-    Ci.nsIRequest.TRR_ONLY_MODE
+    Ci.nsIRequest153.TRR_ONLY_MODE
   );
   equal(
     req.QueryInterface(Ci.nsIHttpChannelInternal).trrSkipReason,

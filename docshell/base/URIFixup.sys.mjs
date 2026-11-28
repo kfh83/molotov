@@ -387,7 +387,7 @@ URIFixup.prototype = {
       if (uriWithProtocol) {
         info.fixedURI = uriWithProtocol;
         info.fixupChangedProtocol = true;
-        info.schemelessInput = Ci.nsILoadInfo.SchemelessInputTypeSchemeless;
+        info.schemelessInput = Ci.nsILoadInfo153.SchemelessInputTypeSchemeless;
         maybeSetAlternateFixedURI(info, fixupFlags);
         info.preferredURI = info.fixedURI;
         // Check if it's a forced visit. The user can enforce a visit by
@@ -688,7 +688,7 @@ URIFixupInfo.prototype = {
     this._schemelessInput = changed;
   },
   get schemelessInput() {
-    return this._schemelessInput ?? Ci.nsILoadInfo.SchemelessInputTypeUnset;
+    return this._schemelessInput ?? Ci.nsILoadInfo153.SchemelessInputTypeUnset;
   },
 
   set fixupChangedProtocol(changed) {

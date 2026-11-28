@@ -56,8 +56,8 @@ Listener.prototype = {
   gotStartRequest: false,
   available: -1,
   gotStopRequest: false,
-  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver"]),
-  onDataAvailable(request, stream, offset, count) {
+  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver153"]),
+  onDataAvailable153(request, stream, offset, count) {
     try {
       this.available = stream.available();
       Assert.equal(this.available, count);
@@ -67,10 +67,10 @@ Listener.prototype = {
       do_throw(ex);
     }
   },
-  onStartRequest() {
+  onStartRequest153() {
     this.gotStartRequest = true;
   },
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     this.gotStopRequest = true;
     Assert.equal(status, 0);
     if (this._callback) {
@@ -96,7 +96,7 @@ add_task(async function test_empty_jar_file_async() {
   Services.telemetry.clearEvents();
 
   await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new Listener(function () {
         Assert.equal(chan.contentLength, 0);
         resolve();

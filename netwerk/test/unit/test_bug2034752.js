@@ -91,7 +91,7 @@ add_task(async function test_https_401_with_hsts_and_cert_override() {
   let chan = NetUtil.newChannel({
     uri: `https://localhost:${server.port()}/auth`,
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).QueryInterface(Ci.nsIHttpChannel);
 
@@ -99,7 +99,7 @@ add_task(async function test_https_401_with_hsts_and_cert_override() {
   chan.notificationCallbacks = requestor;
 
   let [request, buffer] = await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (req, buff) => resolve([req, buff]),
         null,

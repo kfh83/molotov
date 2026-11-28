@@ -37,9 +37,11 @@ class WorkerScriptLoader;
  */
 
 class NetworkLoadHandler final : public nsIStreamLoaderObserver,
+                                 public nsIRequestObserver153,
                                  public nsIRequestObserver {
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
 
   NetworkLoadHandler(WorkerScriptLoader* aLoader,
                      ThreadSafeRequestHandle* aRequestHandle);

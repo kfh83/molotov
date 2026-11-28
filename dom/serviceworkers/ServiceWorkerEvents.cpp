@@ -52,7 +52,7 @@ using namespace mozilla::dom;
 
 namespace {
 
-void AsyncLog(nsIInterceptedChannel* aInterceptedChannel,
+void AsyncLog(nsIInterceptedChannel153* aInterceptedChannel,
               const nsACString& aRespondWithScriptSpec,
               uint32_t aRespondWithLineNumber,
               uint32_t aRespondWithColumnNumber, const nsACString& aMessageName,
@@ -70,7 +70,7 @@ void AsyncLog(nsIInterceptedChannel* aInterceptedChannel,
 }
 
 template <typename... Params>
-void AsyncLog(nsIInterceptedChannel* aInterceptedChannel,
+void AsyncLog(nsIInterceptedChannel153* aInterceptedChannel,
               const nsACString& aRespondWithScriptSpec,
               uint32_t aRespondWithLineNumber,
               uint32_t aRespondWithColumnNumber,
@@ -90,7 +90,7 @@ void AsyncLog(nsIInterceptedChannel* aInterceptedChannel,
 namespace mozilla::dom {
 
 CancelChannelRunnable::CancelChannelRunnable(
-    nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel,
+    nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel,
     nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo>& aRegistration,
     nsresult aStatus)
     : Runnable("dom::CancelChannelRunnable"),
@@ -113,7 +113,7 @@ FetchEvent::FetchEvent(EventTarget* aOwner)
 FetchEvent::~FetchEvent() = default;
 
 void FetchEvent::PostInit(
-    nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel,
+    nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel,
     nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo>& aRegistration,
     const nsACString& aScriptSpec) {
   mChannel = aChannel;
@@ -162,7 +162,7 @@ already_AddRefed<FetchEvent> FetchEvent::Constructor(
 namespace {
 
 struct RespondWithClosure {
-  nsMainThreadPtrHandle<nsIInterceptedChannel> mInterceptedChannel;
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> mInterceptedChannel;
   nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo> mRegistration;
   const nsString mRequestURL;
   const nsCString mRespondWithScriptSpec;
@@ -170,7 +170,7 @@ struct RespondWithClosure {
   const uint32_t mRespondWithColumnNumber;
 
   RespondWithClosure(
-      nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel,
+      nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel,
       nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo>& aRegistration,
       const nsAString& aRequestURL, const nsACString& aRespondWithScriptSpec,
       uint32_t aRespondWithLineNumber, uint32_t aRespondWithColumnNumber)
@@ -183,11 +183,11 @@ struct RespondWithClosure {
 };
 
 class FinishResponse final : public Runnable {
-  nsMainThreadPtrHandle<nsIInterceptedChannel> mChannel;
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> mChannel;
 
  public:
   explicit FinishResponse(
-      nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel)
+      nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel)
       : Runnable("dom::FinishResponse"), mChannel(aChannel) {}
 
   NS_IMETHOD
@@ -243,7 +243,7 @@ class BodyCopyHandle final : public nsIInterceptedBodyCallback {
 NS_IMPL_ISUPPORTS(BodyCopyHandle, nsIInterceptedBodyCallback)
 
 class StartResponse final : public Runnable {
-  nsMainThreadPtrHandle<nsIInterceptedChannel> mChannel;
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> mChannel;
   SafeRefPtr<InternalResponse> mInternalResponse;
   ChannelInfo mWorkerChannelInfo;
   const nsCString mScriptSpec;
@@ -251,7 +251,7 @@ class StartResponse final : public Runnable {
   UniquePtr<RespondWithClosure> mClosure;
 
  public:
-  StartResponse(nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel,
+  StartResponse(nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel,
                 SafeRefPtr<InternalResponse> aInternalResponse,
                 const ChannelInfo& aWorkerChannelInfo,
                 const nsACString& aScriptSpec,
@@ -273,7 +273,7 @@ class StartResponse final : public Runnable {
     nsresult rv = mChannel->GetChannel(getter_AddRefs(underlyingChannel));
     NS_ENSURE_SUCCESS(rv, rv);
     NS_ENSURE_TRUE(underlyingChannel, NS_ERROR_UNEXPECTED);
-    nsCOMPtr<nsILoadInfo> loadInfo = underlyingChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(underlyingChannel);
 
     if (!CSPPermitsResponse(loadInfo)) {
       mChannel->CancelInterception(NS_ERROR_CONTENT_BLOCKED);
@@ -314,7 +314,7 @@ class StartResponse final : public Runnable {
 
     // Get the preferred alternative data type of outter channel
     nsAutoCString preferredAltDataType(""_ns);
-    nsCOMPtr<nsICacheInfoChannel> outerChannel =
+    nsCOMPtr<nsICacheInfoChannel153> outerChannel =
         do_QueryInterface(underlyingChannel);
     if (outerChannel &&
         !outerChannel->PreferredAlternativeDataTypes().IsEmpty()) {
@@ -325,7 +325,7 @@ class StartResponse final : public Runnable {
 
     // Get the alternative data type saved in the InternalResponse
     nsAutoCString altDataType;
-    nsCOMPtr<nsICacheInfoChannel> cacheInfoChannel =
+    nsCOMPtr<nsICacheInfoChannel153> cacheInfoChannel =
         mInternalResponse->TakeCacheInfoChannel().get();
     if (cacheInfoChannel) {
       cacheInfoChannel->GetAlternativeDataType(altDataType);
@@ -342,7 +342,9 @@ class StartResponse final : public Runnable {
     RefPtr<BodyCopyHandle> copyHandle;
     copyHandle = new BodyCopyHandle(std::move(mClosure));
 
-    rv = mChannel->StartSynthesizedResponse(body, copyHandle, cacheInfoChannel,
+    nsCOMPtr<nsICacheInfoChannel> cacheInfoChannel52 =
+        do_QueryInterface(cacheInfoChannel);
+    rv = mChannel->StartSynthesizedResponse(body, copyHandle, cacheInfoChannel52,
                                             mResponseURLSpec,
                                             mInternalResponse->IsRedirected());
     if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -359,7 +361,7 @@ class StartResponse final : public Runnable {
     return rv;
   }
 
-  bool CSPPermitsResponse(nsILoadInfo* aLoadInfo) {
+  bool CSPPermitsResponse(nsILoadInfo153* aLoadInfo) {
     MOZ_ASSERT(NS_IsMainThread());
     MOZ_ASSERT(aLoadInfo);
     nsresult rv;
@@ -377,7 +379,7 @@ class StartResponse final : public Runnable {
 };
 
 class RespondWithHandler final : public PromiseNativeHandler {
-  nsMainThreadPtrHandle<nsIInterceptedChannel> mInterceptedChannel;
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> mInterceptedChannel;
   nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo> mRegistration;
   const RequestMode mRequestMode;
   const RequestRedirect mRequestRedirectMode;
@@ -396,7 +398,7 @@ class RespondWithHandler final : public PromiseNativeHandler {
   NS_DECL_ISUPPORTS
 
   RespondWithHandler(
-      nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel,
+      nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel,
       nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo>& aRegistration,
       RequestMode aRequestMode, bool aIsClientRequest,
       RequestRedirect aRedirectMode, const nsACString& aScriptSpec,

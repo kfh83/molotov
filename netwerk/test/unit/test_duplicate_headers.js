@@ -37,7 +37,7 @@ function run_test_number(num) {
 
   var channel = setupChannel(testPath);
   let flags = test_flags[num]; // OK if flags undefined for test
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(globalThis["completeTest" + num], channel, flags)
   );
 }

@@ -62,13 +62,13 @@ var requestListenerObserver = {
 };
 
 var listener = {
-  onStartRequest: function test_onStartR() {},
+  onStartRequest153: function test_onStartR() {},
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR() {
+  onStopRequest153: function test_onStopR() {
     executeSoon(run_next_test);
   },
 };
@@ -85,7 +85,7 @@ add_test(function testNoConnectChannelCanceledEarly() {
     uri: "http://localhost:" + serv.port,
     loadUsingSystemPrincipal: true,
   });
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   registerCleanupFunction(function () {
     serv.stop();

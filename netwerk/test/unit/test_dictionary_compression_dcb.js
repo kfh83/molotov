@@ -107,7 +107,7 @@ function channelOpenPromise(chan) {
     }
     // CL_EXPECT_GZIP is needed if we're transferring compressed data; else it asserts content-length
     // equals the data length.  (We could also not send content-length)
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         finish,
         null,

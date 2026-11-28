@@ -55,7 +55,7 @@ bool ChooseOriginAttributes(nsIChannel* aChannel, OriginAttributes& aAttrs,
                             bool aForcePartitionedPrincipal) {
   MOZ_ASSERT(aChannel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cjs;
   (void)loadInfo->GetCookieJarSettings(getter_AddRefs(cjs));
 
@@ -259,7 +259,7 @@ nsresult StoragePrincipalHelper::GetPrincipal(nsIChannel* aChannel,
   MOZ_ASSERT(aChannel);
   MOZ_ASSERT(aPrincipal);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cjs;
   (void)loadInfo->GetCookieJarSettings(getter_AddRefs(cjs));
 
@@ -444,7 +444,7 @@ bool StoragePrincipalHelper::ShouldUsePartitionPrincipalForServiceWorker(
 bool StoragePrincipalHelper::GetOriginAttributes(
     nsIChannel* aChannel, mozilla::OriginAttributes& aAttributes,
     StoragePrincipalHelper::PrincipalType aPrincipalType) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   loadInfo->GetOriginAttributes(&aAttributes);
 
   bool isPrivate = aAttributes.IsPrivateBrowsing();

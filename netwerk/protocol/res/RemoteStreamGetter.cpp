@@ -8,6 +8,7 @@
 #include "mozilla/RefPtr.h"
 #include "nsContentUtils.h"
 #include "nsIInputStreamPump.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 namespace mozilla {
 namespace net {
@@ -21,7 +22,7 @@ RemoteStreamGetter::RemoteStreamGetter(nsIURI* aURI, nsILoadInfo* aLoadInfo)
 }
 
 // Request an input stream from the parent.
-RequestOrReason RemoteStreamGetter::GetAsync(nsIStreamListener* aListener,
+RequestOrReason RemoteStreamGetter::GetAsync(nsIStreamListener153* aListener,
                                              nsIChannel* aChannel,
                                              Method aMethod) {
   MOZ_ASSERT(IsNeckoChild());
@@ -68,15 +69,15 @@ RemoteStreamGetter::Cancel(nsresult aStatus) {
 }
 
 // static
-void RemoteStreamGetter::CancelRequest(nsIStreamListener* aListener,
+void RemoteStreamGetter::CancelRequest(nsIStreamListener153* aListener,
                                        nsIChannel* aChannel, nsresult aResult) {
   MOZ_ASSERT(aListener);
   MOZ_ASSERT(aChannel);
 
   aListener->OnStartRequest(aChannel);
   aListener->OnStopRequest(aChannel, aResult);
-  aChannel->CancelWithReason(NS_BINDING_ABORTED,
-                             "RemoteStreamGetter::CancelRequest"_ns);
+  NS_CancelWithReason(aChannel, NS_BINDING_ABORTED,
+                      "RemoteStreamGetter::CancelRequest"_ns);
 }
 
 // Handle an input stream sent from the parent.
@@ -89,7 +90,7 @@ void RemoteStreamGetter::OnStream(const Maybe<RemoteStreamInfo>& aStreamInfo) {
 
   // We must keep an owning reference to the listener until we pass it on
   // to AsyncRead.
-  nsCOMPtr<nsIStreamListener> listener = mListener.forget();
+  nsCOMPtr<nsIStreamListener153> listener = mListener.forget();
 
   if (aStreamInfo.isNothing()) {
     // The parent didn't send us back a stream.

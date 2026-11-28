@@ -23,11 +23,11 @@ function make_channel(url) {
 
 var listener_proto = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.equal(
       request.QueryInterface(Ci.nsIChannel).contentType,
       this.contentType
@@ -35,11 +35,11 @@ var listener_proto = {
     request.cancel(Cr.NS_BINDING_ABORTED);
   },
 
-  onDataAvailable() {
+  onDataAvailable153() {
     do_throw("Unexpected onDataAvailable");
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, Cr.NS_BINDING_ABORTED);
     this.termination_func();
   },
@@ -58,7 +58,7 @@ function run_test() {
   httpserver.start(-1);
 
   var channel = make_channel(uri1);
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new listener("text/plain", function () {
       run_test2();
     })
@@ -69,7 +69,7 @@ function run_test() {
 
 function run_test2() {
   var channel = make_channel(uri2);
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new listener("text/html", function () {
       httpserver.stop(do_test_finished);
     })

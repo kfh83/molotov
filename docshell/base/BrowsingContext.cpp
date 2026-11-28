@@ -409,7 +409,7 @@ BrowsingContext::FieldValues BrowsingContext::ComputeInitialFields(
     // A brand-new toplevel BC in a potentially cross-origin isolated group
     // starts out with a strict opener policy.
     fields.Get<IDX_OpenerPolicy>() =
-        nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
+        nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
   }
 
   fields.Get<IDX_ExplicitActive>() = [&] {
@@ -507,15 +507,15 @@ already_AddRefed<BrowsingContext> BrowsingContext::CreateDetached(
     // must be in a potentially cross-origin isolated BCG.
     const bool isPotentiallyCrossOriginIsolated =
         fields.Get<IDX_OpenerPolicy>() ==
-        nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
+        nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP;
     MOZ_RELEASE_ASSERT(isPotentiallyCrossOriginIsolated ==
                        group->IsPotentiallyCrossOriginIsolated());
   } else if (aOpener) {
     // They are not same origin
     const auto topPolicy = aOpener->Top()->GetOpenerPolicy();
     MOZ_RELEASE_ASSERT(
-        topPolicy == nsILoadInfo::OPENER_POLICY_UNSAFE_NONE ||
-        topPolicy == nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS ||
+        topPolicy == nsILoadInfo153::OPENER_POLICY_UNSAFE_NONE ||
+        topPolicy == nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_ALLOW_POPUPS ||
         aOptions.isForPrinting);
     if (aOptions.isForPrinting) {
       // Ensure our opener policy is consistent for printing for our top.
@@ -548,10 +548,10 @@ already_AddRefed<BrowsingContext> BrowsingContext::CreateDetached(
     context->mOriginAttributes = inherit->mOriginAttributes;
   }
 
-  nsCOMPtr<nsIRequestContextService> rcsvc =
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
       net::RequestContextService::GetOrCreate();
   if (rcsvc) {
-    nsCOMPtr<nsIRequestContext> requestContext;
+    nsCOMPtr<nsIRequestContext153> requestContext;
     nsresult rv = rcsvc->NewRequestContext(getter_AddRefs(requestContext));
     if (NS_SUCCEEDED(rv) && requestContext) {
       context->mRequestContextId = requestContext->GetID();
@@ -931,7 +931,7 @@ const char* BrowsingContext::BrowsingContextCoherencyChecks(
 
   if (mGroup->IsPotentiallyCrossOriginIsolated() !=
       (Top()->GetOpenerPolicy() ==
-       nsILoadInfo::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP)) {
+       nsILoadInfo153::OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP)) {
     return "Invalid CrossOriginIsolated state";
   }
 
@@ -1131,7 +1131,7 @@ void BrowsingContext::Detach(bool aFromIPC) {
         }
       });
 
-  nsCOMPtr<nsIRequestContextService> rcsvc =
+  nsCOMPtr<nsIRequestContextService153> rcsvc =
       net::RequestContextService::GetOrCreate();
   if (rcsvc) {
     rcsvc->RemoveRequestContext(GetRequestContextId());
@@ -1702,7 +1702,7 @@ bool BrowsingContext::CrossOriginIsolated() {
   return StaticPrefs::
              dom_postMessage_sharedArrayBuffer_withCOOP_COEP_AtStartup() &&
          Top()->GetOpenerPolicy() ==
-             nsILoadInfo::
+             nsILoadInfo153::
                  OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP &&
          XRE_IsContentProcess() &&
          StringBeginsWith(ContentChild::GetSingleton()->GetRemoteType(),
@@ -2347,10 +2347,10 @@ nsresult BrowsingContext::LoadURI(nsDocShellLoadState* aLoadState,
   // TRR mode.
   if (aLoadState->HasLoadFlags(nsIWebNavigation::LOAD_FLAGS_DISABLE_TRR)) {
     (void)SetDefaultLoadFlags(GetDefaultLoadFlags() |
-                              nsIRequest::LOAD_TRR_DISABLED_MODE);
+                              nsIRequest153::LOAD_TRR_DISABLED_MODE);
   } else if (aLoadState->HasLoadFlags(nsIWebNavigation::LOAD_FLAGS_FORCE_TRR)) {
     (void)SetDefaultLoadFlags(GetDefaultLoadFlags() |
-                              nsIRequest::LOAD_TRR_ONLY_MODE);
+                              nsIRequest153::LOAD_TRR_ONLY_MODE);
   }
 
   if (mDocShell) {
@@ -3758,17 +3758,17 @@ void BrowsingContext::DidSet(FieldIndex<IDX_IsActiveBrowserWindowInternal>,
 }
 
 bool BrowsingContext::CanSet(FieldIndex<IDX_OpenerPolicy>,
-                             nsILoadInfo::CrossOriginOpenerPolicy aPolicy,
+                             nsILoadInfo153::CrossOriginOpenerPolicy aPolicy,
                              ContentParent* aSource) {
   // A potentially cross-origin isolated BC can't change opener policy, nor can
   // a BC become potentially cross-origin isolated. An unchanged policy is
   // always OK.
   return GetOpenerPolicy() == aPolicy ||
          (GetOpenerPolicy() !=
-              nsILoadInfo::
+              nsILoadInfo153::
                   OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP &&
           aPolicy !=
-              nsILoadInfo::
+              nsILoadInfo153::
                   OPENER_POLICY_SAME_ORIGIN_EMBEDDER_POLICY_REQUIRE_CORP);
 }
 

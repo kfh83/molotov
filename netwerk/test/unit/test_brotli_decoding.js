@@ -29,9 +29,9 @@ let channelListener = function (closure) {
 };
 
 channelListener.prototype = {
-  onStartRequest: function testOnStartRequest() {},
+  onStartRequest153: function testOnStartRequest() {},
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     let data = read_stream(stream, cnt);
     let current = Date.now();
     let elapsed = current - this._start;
@@ -42,7 +42,7 @@ channelListener.prototype = {
     }
   },
 
-  onStopRequest: function testOnStopRequest() {
+  onStopRequest153: function testOnStopRequest() {
     this._closure();
   },
 };
@@ -60,7 +60,7 @@ add_task(async function test_http2() {
   });
   let chan = makeChan(`https://localhost:${server.port()}/test`);
   let req = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   equal(req.status, Cr.NS_OK);
   equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 404);
@@ -120,7 +120,7 @@ add_task(async function test_http2() {
   });
   chan = makeChan(`https://localhost:${server.port()}/test`);
   await new Promise(resolve => {
-    chan.asyncOpen(new channelListener(() => resolve()));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new channelListener(() => resolve()));
   });
 
   equal(

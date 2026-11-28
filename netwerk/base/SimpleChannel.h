@@ -15,7 +15,7 @@ class nsIChannel;
 class nsIInputStream;
 class nsILoadInfo;
 class nsIRequest;
-class nsIStreamListener;
+class nsIStreamListener153;
 class nsIURI;
 
 //-----------------------------------------------------------------------------
@@ -35,7 +35,7 @@ class SimpleChannelCallbacks {
   virtual InputStreamOrReason OpenContentStream(bool async,
                                                 nsIChannel* channel) = 0;
 
-  virtual RequestOrReason StartAsyncRead(nsIStreamListener* stream,
+  virtual RequestOrReason StartAsyncRead(nsIStreamListener153* stream,
                                          nsIChannel* channel) = 0;
 
   virtual ~SimpleChannelCallbacks() = default;
@@ -57,7 +57,7 @@ class SimpleChannelCallbacksImpl final : public SimpleChannelCallbacks {
     return mOpenContentStream(async, channel, mContext);
   }
 
-  virtual RequestOrReason StartAsyncRead(nsIStreamListener* listener,
+  virtual RequestOrReason StartAsyncRead(nsIStreamListener153* listener,
                                          nsIChannel* channel) override {
     return mStartAsyncRead(listener, channel, mContext);
   }
@@ -68,10 +68,13 @@ class SimpleChannelCallbacksImpl final : public SimpleChannelCallbacks {
   RefPtr<T> mContext;
 };
 
-class SimpleChannel : public nsBaseChannel, public nsIChildChannel {
+class SimpleChannel : public nsBaseChannel,
+                      public nsIChildChannel,
+                      public nsIChildChannel153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSICHILDCHANNEL
+  NS_DECL_NSICHILDCHANNEL153
+  NS_DECL_NSICHILDCHANNEL_52_ADAPTER
 
   explicit SimpleChannel(UniquePtr<SimpleChannelCallbacks>&& aCallbacks);
 
@@ -81,7 +84,7 @@ class SimpleChannel : public nsBaseChannel, public nsIChildChannel {
   virtual nsresult OpenContentStream(bool async, nsIInputStream** streamOut,
                                      nsIChannel** channel) override;
 
-  virtual nsresult BeginAsyncRead(nsIStreamListener* listener,
+  virtual nsresult BeginAsyncRead(nsIStreamListener153* listener,
                                   nsIRequest** request,
                                   nsICancelable** cancelableRequest) override;
 

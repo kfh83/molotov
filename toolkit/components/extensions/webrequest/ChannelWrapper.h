@@ -178,10 +178,10 @@ class ChannelWrapper final : public DOMEventTargetHelper,
                const WebExtensionPolicy* aExtension,
                const dom::MozRequestMatchOptions& aOptions) const;
 
-  already_AddRefed<nsILoadInfo> GetLoadInfo() const {
+  already_AddRefed<nsILoadInfo153> GetLoadInfo() const {
     nsCOMPtr<nsIChannel> chan = MaybeChannel();
     if (chan) {
-      return chan->LoadInfo();
+      return NS_ChannelLoadInfo(chan);
     }
     return nullptr;
   }
@@ -272,10 +272,10 @@ class ChannelWrapper final : public DOMEventTargetHelper,
   const URLInfo& FinalURLInfo() const;
   const URLInfo* DocumentURLInfo() const;
 
-  uint64_t BrowsingContextId(nsILoadInfo* aLoadInfo) const;
+  uint64_t BrowsingContextId(nsILoadInfo153* aLoadInfo) const;
 
   nsresult GetFrameAncestors(
-      nsILoadInfo* aLoadInfo,
+      nsILoadInfo153* aLoadInfo,
       nsTArray<dom::MozFrameAncestorInfo>& aFrameAncestors) const;
 
   static uint64_t GetNextId() {
@@ -335,13 +335,16 @@ class ChannelWrapper final : public DOMEventTargetHelper,
   nsCString mSuspendedMarkerText = VoidCString();
 
   class RequestListener final : public nsIMultiPartChannelListener,
-                                public nsIThreadRetargetableStreamListener {
+                                public nsIStreamListener,
+                                public nsIThreadRetargetableStreamListener,
+                                public nsIThreadRetargetableStreamListener153 {
    public:
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIREQUESTOBSERVER
-    NS_DECL_NSISTREAMLISTENER
+    NS_DECL_NSIREQUESTOBSERVER153
+    NS_DECL_NSISTREAMLISTENER153
+    NS_DECL_NSISTREAMLISTENER_52_ADAPTER
     NS_DECL_NSIMULTIPARTCHANNELLISTENER
-    NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+    NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
     explicit RequestListener(ChannelWrapper* aWrapper)
         : mChannelWrapper(aWrapper) {}
@@ -353,7 +356,7 @@ class ChannelWrapper final : public DOMEventTargetHelper,
 
    private:
     RefPtr<ChannelWrapper> mChannelWrapper;
-    nsCOMPtr<nsIStreamListener> mOrigStreamListener;
+    nsCOMPtr<nsIStreamListener153> mOrigStreamListener;
   };
 };
 

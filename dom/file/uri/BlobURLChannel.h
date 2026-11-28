@@ -26,7 +26,7 @@ class BlobURLChannel final : public nsBaseChannel {
 
   NS_DECL_ISUPPORTS_INHERITED
 
-  BlobURLChannel(nsIURI* aURI, nsILoadInfo* aLoadInfo);
+  BlobURLChannel(nsIURI* aURI, nsILoadInfo153* aLoadInfo);
 
   // Unlike other non-http(s) channels, blob channels may specify a content
   // range which will be used to read a subset of the full blob. This method can

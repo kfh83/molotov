@@ -167,7 +167,7 @@ navigate.navigateTo = function (browsingContext, url) {
     // Fake user activation.
     hasValidUserGestureActivation: true,
     // Prevent HTTPS-First upgrades.
-    schemelessInput: Ci.nsILoadInfo.SchemelessInputTypeSchemeful,
+    schemelessInput: Ci.nsILoadInfo153.SchemelessInputTypeSchemeful,
     triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
   };
 

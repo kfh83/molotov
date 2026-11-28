@@ -80,9 +80,9 @@ class AntiTrackingUtils final {
   // meant to be called in the parent process. This only reflects the fact that
   // whether the channel has the storage permission. It doesn't take the window
   // hierarchy into account. i.e. this will return
-  // nsILoadInfo::HasStoragePermission even for a nested iframe that has storage
+  // nsILoadInfo153::HasStoragePermission even for a nested iframe that has storage
   // permission.
-  static nsILoadInfo::StoragePermissionState GetStoragePermissionStateInParent(
+  static nsILoadInfo153::StoragePermissionState GetStoragePermissionStateInParent(
       nsIChannel* aChannel);
 
   // Upgrades the storage permission state from inactive to active. Used in

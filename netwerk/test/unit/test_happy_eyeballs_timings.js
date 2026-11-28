@@ -94,7 +94,7 @@ async function openChannelAndGetTimings(uri) {
   activityDistributor.addObserver(observer);
 
   await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((_req, _buf) => resolve(), null, CL_ALLOW_UNKNOWN_CL)
     );
   });

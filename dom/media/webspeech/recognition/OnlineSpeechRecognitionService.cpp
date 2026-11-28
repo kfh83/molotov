@@ -13,6 +13,7 @@
 #include "SpeechRecognitionAlternative.h"
 #include "SpeechRecognitionResult.h"
 #include "SpeechRecognitionResultList.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/ScopeExit.h"
 #include "mozilla/dom/Document.h"
@@ -39,7 +40,8 @@ using namespace dom;
 #define MAX_LISTENING_TIME_MS 10000
 
 NS_IMPL_ISUPPORTS(OnlineSpeechRecognitionService, nsISpeechRecognitionService,
-                  nsIStreamListener)
+                  nsIStreamListener153, nsIRequestObserver153,
+                  nsIStreamListener, nsIRequestObserver)
 
 NS_IMETHODIMP
 OnlineSpeechRecognitionService::OnStartRequest(nsIRequest* aRequest) {
@@ -300,7 +302,7 @@ void OnlineSpeechRecognitionService::DoSTT() {
     return;
   }
 
-  nsSecurityFlags secFlags = nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+  nsSecurityFlags secFlags = nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
   nsLoadFlags loadFlags =
       nsIRequest::LOAD_NORMAL | nsIChannel::LOAD_BYPASS_SERVICE_WORKER;
   nsContentPolicyType contentPolicy = nsIContentPolicy::TYPE_OTHER;
@@ -394,7 +396,7 @@ void OnlineSpeechRecognitionService::DoSTT() {
     }
   }
 
-  rv = chan->AsyncOpen(this);
+  rv = NS_AsyncOpen153(chan, this);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     mRecognition->DispatchError(
         SpeechRecognition::EVENT_RECOGNITIONSERVICE_ERROR,

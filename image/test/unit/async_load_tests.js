@@ -149,7 +149,7 @@ function checkSecondChannelLoad() {
   do_test_pending();
   var channel = NetUtil.newChannel({ uri, loadUsingSystemPrincipal: true });
   var channellistener = new ChannelListener();
-  channel.asyncOpen(channellistener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(channellistener);
 
   var listener = new ImageListener(
     null,
@@ -168,7 +168,7 @@ function checkSecondChannelLoad() {
     ),
     locked: false,
   });
-  channellistener.outputListener = outlistener.value;
+  channellistener.outputListener = outlistener.value.QueryInterface(Ci.nsIStreamListener153);
 
   listener.synchronous = false;
 }
@@ -182,7 +182,7 @@ function run_loadImageWithChannel_tests() {
   do_test_pending();
   var channel = NetUtil.newChannel({ uri, loadUsingSystemPrincipal: true });
   var channellistener = new ChannelListener();
-  channel.asyncOpen(channellistener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(channellistener);
 
   var listener = new ImageListener(
     null,
@@ -201,7 +201,7 @@ function run_loadImageWithChannel_tests() {
     ),
     locked: false,
   });
-  channellistener.outputListener = outlistener.value;
+  channellistener.outputListener = outlistener.value.QueryInterface(Ci.nsIStreamListener153);
 
   listener.synchronous = false;
 }

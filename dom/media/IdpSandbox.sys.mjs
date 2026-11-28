@@ -39,18 +39,18 @@ ResourceLoader.load = function (uri, doc) {
     let ioChannel = NetUtil.newChannel({
       uri,
       loadingNode: doc,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       contentPolicyType: Ci.nsIContentPolicy.TYPE_INTERNAL_SCRIPT,
     });
 
     ioChannel.loadGroup = doc.documentLoadGroup.QueryInterface(Ci.nsILoadGroup);
     ioChannel.notificationCallbacks = new RedirectHttpsOnly();
-    ioChannel.asyncOpen(listener);
+    ioChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 };
 
 ResourceLoader.prototype = {
-  onDataAvailable(request, input, offset, count) {
+  onDataAvailable153(request, input, offset, count) {
     let stream = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
       Ci.nsIScriptableInputStream
     );
@@ -58,9 +58,9 @@ ResourceLoader.prototype = {
     this.data += stream.read(count);
   },
 
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     if (Components.isSuccessCode(status)) {
       var statusCode = request.QueryInterface(Ci.nsIHttpChannel).responseStatus;
       if (statusCode === 200) {
@@ -76,7 +76,7 @@ ResourceLoader.prototype = {
   getInterface(iid) {
     return this.QueryInterface(iid);
   },
-  QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
 };
 
 /**

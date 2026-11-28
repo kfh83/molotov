@@ -37,7 +37,7 @@ class nsOpenWindowInfo : public nsIOpenWindowInfo {
   nsCOMPtr<nsIPrincipal> mPartitionedPrincipalToInheritForAboutBlank;
   nsCOMPtr<nsIURI> mBaseUriToInheritForAboutBlank;
   nsCOMPtr<nsIPolicyContainer> mPolicyContainerToInheritForAboutBlank;
-  mozilla::Maybe<nsILoadInfo::CrossOriginEmbedderPolicy>
+  mozilla::Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy>
       mCoepToInheritForAboutBlank;
 
  private:

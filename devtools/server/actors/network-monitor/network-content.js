@@ -85,7 +85,7 @@ class NetworkContentActor extends Actor {
         loadingNode: doc,
         securityFlags:
           securityFlags ||
-          Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+          Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
         contentPolicyType,
       });
 

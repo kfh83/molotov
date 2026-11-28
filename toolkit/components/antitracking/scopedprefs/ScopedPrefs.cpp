@@ -45,7 +45,7 @@ nsresult ScopedPrefs::GetBoolPrefScopedInternal(
   NS_ENSURE_ARG_POINTER(aValue);
 
   // retrieve ScopedPref object for this channel
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   RefPtr<dom::BrowsingContext> bc;
   nsresult rv = loadInfo->GetBrowsingContext(getter_AddRefs(bc));
   if (NS_FAILED(rv)) {

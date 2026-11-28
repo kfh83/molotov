@@ -108,7 +108,7 @@ function startIter() {
     prefs.setCharPref("network.http.accept-encoding", "gzip, deflate, br");
   }
   var channel = setupChannel(tests[index].url);
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(completeIter, channel, tests[index].flags)
   );
 }

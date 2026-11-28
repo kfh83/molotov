@@ -120,7 +120,7 @@ static ipc::ReadOnlySharedMemoryHandle LoadFromURI(nsIURI* aURI,
   nsCOMPtr<nsIChannel> channel;
   if (NS_FAILED(NS_NewChannel(
           getter_AddRefs(channel), aURI, nsContentUtils::GetSystemPrincipal(),
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
           nsIContentPolicy::TYPE_OTHER))) {
     return nullptr;
   }

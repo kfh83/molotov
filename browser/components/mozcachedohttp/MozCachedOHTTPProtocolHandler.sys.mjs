@@ -395,6 +395,10 @@ export class MozCachedOHTTPChannel {
     return this.#securityInfo;
   }
 
+  get securityInfo153() {
+    return this.#securityInfo;
+  }
+
   /**
    * Gets or sets the notification callbacks for this channel.
    *
@@ -495,7 +499,7 @@ export class MozCachedOHTTPChannel {
    * @throws {Components.Exception}
    *   If the channel was already cancelled.
    */
-  asyncOpen(listener) {
+  asyncOpen153(listener) {
     if (this.#cancelled) {
       throw Components.Exception("Channel was cancelled", this.#status);
     }
@@ -700,18 +704,18 @@ export class MozCachedOHTTPChannel {
       onStartRequest: () => {
         this.#startedRequest = true;
         this.#pendingChannel = pump;
-        this.#listener.onStartRequest(this);
+        this.#listener.onStartRequest153(this);
       },
 
       onDataAvailable: (request, innerInputStream, offset, count) => {
-        this.#listener.onDataAvailable(this, innerInputStream, offset, count);
+        this.#listener.onDataAvailable153(this, innerInputStream, offset, count);
       },
 
       onStopRequest: (request, status) => {
         this.#pendingChannel = null;
         this.#safeCloseStream(inputStream);
 
-        this.#listener.onStopRequest(this, status);
+        this.#listener.onStopRequest153(this, status);
         resolve(Components.isSuccessCode(status));
       },
     };
@@ -868,7 +872,7 @@ export class MozCachedOHTTPChannel {
       );
 
       try {
-        ohttpChannel.asyncOpen(finalListener);
+        ohttpChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(finalListener);
       } catch (error) {
         this.#cleanupCacheOnError(
           cacheStreamUpdate.port1,
@@ -902,7 +906,7 @@ export class MozCachedOHTTPChannel {
     reject
   ) {
     return {
-      onStartRequest: request => {
+      onStartRequest153: request => {
         // Copy content type from the OHTTP response to our channel
         if (request instanceof Ci.nsIHttpChannel) {
           try {
@@ -918,23 +922,23 @@ export class MozCachedOHTTPChannel {
         }
 
         this.#startedRequest = true;
-        this.#listener.onStartRequest(this);
+        this.#listener.onStartRequest153(this);
         this.#processResponseHeaders(cacheStreamUpdatePort, request);
         this.#processCacheControl(cacheStreamUpdatePort, request);
       },
 
-      onDataAvailable: (request, inputStream, offset, count) => {
-        this.#listener.onDataAvailable(this, inputStream, offset, count);
+      onDataAvailable153: (request, inputStream, offset, count) => {
+        this.#listener.onDataAvailable153(this, inputStream, offset, count);
       },
 
-      onStopRequest: (request, status) => {
+      onStopRequest153: (request, status) => {
         this.#pendingChannel = null;
         this.#finalizeCacheEntry(
           cacheStreamUpdatePort,
           cachePipeOutputStream,
           status
         );
-        this.#listener.onStopRequest(this, status);
+        this.#listener.onStopRequest153(this, status);
 
         if (Components.isSuccessCode(status)) {
           resolve();
@@ -963,8 +967,8 @@ export class MozCachedOHTTPChannel {
     try {
       const tee = Cc[
         "@mozilla.org/network/stream-listener-tee;1"
-      ].createInstance(Ci.nsIStreamListenerTee);
-      tee.init(originalListener, cacheOutputStream, null);
+      ].createInstance(Ci.nsIStreamListenerTee153);
+      tee.init153(originalListener, cacheOutputStream, null);
       return tee;
     } catch (error) {
       console.warn(
@@ -1032,9 +1036,9 @@ export class MozCachedOHTTPChannel {
       // Depending on when the error occurred, we may have already started
       // the request - but if not, start it.
       if (!this.#startedRequest) {
-        this.#listener.onStartRequest(this);
+        this.#listener.onStartRequest153(this);
       }
-      this.#listener.onStopRequest(this, status);
+      this.#listener.onStopRequest153(this, status);
     }
   }
 
@@ -1133,5 +1137,5 @@ export class MozCachedOHTTPChannel {
     });
   }
 
-  QueryInterface = ChromeUtils.generateQI(["nsIChannel"]);
+  QueryInterface = ChromeUtils.generateQI(["nsIChannel", "nsIChannel153", "nsIRequest153"]);
 }

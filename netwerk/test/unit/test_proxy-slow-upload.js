@@ -97,7 +97,7 @@ add_task(async function test_slow_upload() {
         chan.requestMethod = "POST";
 
         let { req, buff } = await new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(
               (req1, buff1) => resolve({ req: req1, buff: buff1 }),
               null,
@@ -108,7 +108,7 @@ add_task(async function test_slow_upload() {
         equal(req.status, Cr.NS_OK);
         equal(req.QueryInterface(Ci.nsIHttpChannel).responseStatus, 200);
         Assert.equal(buff, CONTENT, "Content must match");
-        ok(!!req.QueryInterface(Ci.nsIProxiedChannel).proxyInfo);
+        ok(!!req.QueryInterface(Ci.nsIProxiedChannel153).proxyInfo);
         greater(
           await server.execute(`global.data_count`),
           1,

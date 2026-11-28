@@ -161,7 +161,9 @@ bool IsWebAuthnAllowedInContext(WindowGlobalParent* aContext) {
   while (windowContext) {
     if (nsCOMPtr<nsIChannel> chan = windowContext->GetDocumentChannel()) {
       nsCOMPtr<nsITransportSecurityInfo> securityInfo;
-      nsresult rv = chan->GetSecurityInfo(getter_AddRefs(securityInfo));
+      nsCOMPtr<nsIChannel153> chan153 = do_QueryInterface(chan);
+      nsresult rv = chan153 ? chan153->GetSecurityInfo(getter_AddRefs(securityInfo))
+                    : NS_ERROR_NO_INTERFACE;
       if (NS_SUCCEEDED(rv) && securityInfo &&
           !IsWebAuthnAllowedForTransportSecurityInfo(securityInfo)) {
         return false;

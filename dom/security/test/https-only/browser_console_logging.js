@@ -97,7 +97,7 @@ add_task(async function () {
   // 2. Make an exempt http:// request
   let xhr = new XMLHttpRequest();
   xhr.open("GET", kTestURIExempt, true);
-  xhr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo.HTTPS_ONLY_EXEMPT;
+  xhr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo153.HTTPS_ONLY_EXEMPT;
   xhr.send();
   // 3. Make Websocket request
   new WebSocket("ws://does.not.exist");

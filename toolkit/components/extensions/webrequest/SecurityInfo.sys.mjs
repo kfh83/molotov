@@ -92,7 +92,7 @@ export const SecurityInfo = {
      *      => state === "weak"
      */
 
-    let securityInfo = channel.securityInfo;
+    let securityInfo = channel.QueryInterface(Ci.nsIChannel153).securityInfo153;
 
     if (!securityInfo) {
       return info;

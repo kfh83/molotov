@@ -75,7 +75,7 @@ class BrowsingContextGroup;
   FIELD(UserActivationStateAndModifiers,                                       \
         UserActivation::StateAndModifiers::DataT,                              \
         {.mCanSet = CanSet::Unrestricted})                                     \
-  FIELD(EmbedderPolicy, nsILoadInfo::CrossOriginEmbedderPolicy,                \
+  FIELD(EmbedderPolicy, nsILoadInfo153::CrossOriginEmbedderPolicy,                \
         {.mCanSet = CanSet::Unrestricted})                                     \
   /* True if this document tree contained at least a HTMLMediaElement.         \
    * This should only be set on top level context. */                          \

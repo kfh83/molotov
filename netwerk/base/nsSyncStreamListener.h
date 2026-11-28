@@ -13,12 +13,14 @@
 //-----------------------------------------------------------------------------
 
 class nsSyncStreamListener final : public nsISyncStreamListener,
+                                   public nsIStreamListener153,
                                    public nsIInputStream,
                                    public nsIInputStream153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSISYNCSTREAMLISTENER
   NS_DECL_NSIINPUTSTREAM153
 

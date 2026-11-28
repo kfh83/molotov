@@ -212,7 +212,7 @@ nsMediaSniffer::GetMIMETypeFromContent(nsIRequest* aRequest,
   // Check if this is a toplevel document served as application/octet-stream
   // to disable sniffing and allow the file to download. See: Bug 1828441
   if (channel && XRE_IsParentProcess()) {
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     nsAutoCString mimeType;
     channel->GetContentType(mimeType);
     if (mimeType.EqualsLiteral(APPLICATION_OCTET_STREAM) &&

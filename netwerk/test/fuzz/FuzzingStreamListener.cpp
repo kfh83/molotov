@@ -4,7 +4,9 @@
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(FuzzingStreamListener, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(FuzzingStreamListener, nsIStreamListener,
+                  nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153)
 
 NS_IMETHODIMP
 FuzzingStreamListener::OnStartRequest(nsIRequest* aRequest) {

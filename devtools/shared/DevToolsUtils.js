@@ -570,7 +570,7 @@ function mainThreadFetch(
       ? channel.LOAD_FROM_CACHE
       : channel.LOAD_BYPASS_CACHE;
 
-    if (aOptions.loadFromCache && channel instanceof Ci.nsICacheInfoChannel) {
+    if (aOptions.loadFromCache && channel instanceof Ci.nsICacheInfoChannel153) {
       // If DevTools intents to load the content from the cache,
       // we make the LOAD_FROM_CACHE flag preferred over LOAD_BYPASS_CACHE.
       channel.preferCacheLoadOverBypass = true;
@@ -578,7 +578,7 @@ function mainThreadFetch(
       // When loading from cache, the cacheKey allows us to target a specific
       // SHEntry and offer ways to restore POST requests from cache.
       if (aOptions.cacheKey != 0) {
-        channel.cacheKey = aOptions.cacheKey;
+        channel.cacheKey153 = aOptions.cacheKey;
       }
     }
 
@@ -721,7 +721,7 @@ function mainThreadFetch(
  */
 function newChannelForURL(url, { policy, window, principal }) {
   const securityFlags =
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
 
   let uri;
   try {

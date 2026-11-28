@@ -38,7 +38,7 @@ class nsURILoader final : public nsIURILoader {
   [[nodiscard]] nsresult OpenChannel(nsIChannel* channel, uint32_t aFlags,
                                      nsIInterfaceRequestor* aWindowContext,
                                      bool aChannelOpen,
-                                     nsIStreamListener** aListener);
+                                     nsIStreamListener153** aListener);
 
   /**
    * we shouldn't need to have an owning ref count on registered
@@ -61,7 +61,9 @@ class nsURILoader final : public nsIURILoader {
  * Each instance remains alive until its target URL has been loaded
  * (or aborted).
  */
-class nsDocumentOpenInfo : public nsIThreadRetargetableStreamListener {
+class nsDocumentOpenInfo : public nsIThreadRetargetableStreamListener153,
+                           public nsIThreadRetargetableStreamListener,
+                           public nsIStreamListener {
  public:
   // Real constructor
   // aFlags is a combination of the flags on nsIURILoader
@@ -143,13 +145,14 @@ class nsDocumentOpenInfo : public nsIThreadRetargetableStreamListener {
   }
 
   // nsIRequestObserver methods:
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
 
   // nsIStreamListener methods:
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   // nsIThreadRetargetableStreamListener
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
  protected:
   virtual ~nsDocumentOpenInfo();
@@ -167,7 +170,7 @@ class nsDocumentOpenInfo : public nsIThreadRetargetableStreamListener {
    * The stream listener to forward nsIStreamListener notifications
    * to.  This is set once the load is dispatched.
    */
-  nsCOMPtr<nsIStreamListener> m_targetStreamListener;
+  nsCOMPtr<nsIStreamListener153> m_targetStreamListener;
 
   /**
    * A pointer to the entity that originated the load. We depend on getting

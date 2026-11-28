@@ -47,11 +47,14 @@ class BrowsingContext;
 
 class nsDocLoader : public nsIDocumentLoader,
                     public nsIRequestObserver,
+                    public nsIRequestObserver153,
                     public nsSupportsWeakReference,
                     public nsIProgressEventSink,
+                    public nsIProgressEventSink153,
                     public nsIWebProgress,
                     public nsIInterfaceRequestor,
                     public nsIChannelEventSink,
+                    public nsIChannelEventSink153,
                     public nsISupportsPriority {
  public:
   NS_INLINE_DECL_STATIC_IID(NS_THIS_DOCLOADER_IMPL_CID)
@@ -78,10 +81,12 @@ class nsDocLoader : public nsIDocumentLoader,
   NS_DECL_NSIDOCUMENTLOADER
 
   // nsIProgressEventSink
-  NS_DECL_NSIPROGRESSEVENTSINK
+  NS_DECL_NSIPROGRESSEVENTSINK153
+  NS_DECL_NSIPROGRESSEVENTSINK_52_ADAPTER
 
   // nsIRequestObserver methods: (for observing the load group)
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
   NS_DECL_NSIWEBPROGRESS
 
   NS_DECL_NSIINTERFACEREQUESTOR

@@ -32,8 +32,10 @@ MutableBlobStreamListener::~MutableBlobStreamListener() {
   MOZ_ASSERT(NS_IsMainThread());
 }
 
-NS_IMPL_ISUPPORTS(MutableBlobStreamListener, nsIStreamListener,
-                  nsIThreadRetargetableStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(MutableBlobStreamListener, nsIStreamListener153,
+                  nsIThreadRetargetableStreamListener153, nsIRequestObserver153,
+                  nsIStreamListener, nsIRequestObserver,
+                  nsIThreadRetargetableStreamListener)
 
 NS_IMETHODIMP
 MutableBlobStreamListener::OnStartRequest(nsIRequest* aRequest) {

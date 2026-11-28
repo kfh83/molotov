@@ -8,8 +8,8 @@ var server;
 const BUGID = "331825";
 
 function TestListener() {}
-TestListener.prototype.onStartRequest = function () {};
-TestListener.prototype.onStopRequest = function (request) {
+TestListener.prototype.onStartRequest153 = function () {};
+TestListener.prototype.onStopRequest153 = function (request) {
   var channel = request.QueryInterface(Ci.nsIHttpChannel);
   Assert.equal(channel.responseStatus, 304);
 
@@ -32,7 +32,7 @@ function run_test() {
 
   channel.QueryInterface(Ci.nsIHttpChannel);
   channel.setRequestHeader("If-None-Match", "foobar", false);
-  channel.asyncOpen(new TestListener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new TestListener());
 
   do_test_pending();
 }

@@ -67,7 +67,7 @@ add_task(async function test_invalid_context_rejection() {
   const loadInfo = NetUtil.newChannel({
     uri: httpURI,
     loadingPrincipal: webPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_IMAGE,
   }).loadInfo;
 

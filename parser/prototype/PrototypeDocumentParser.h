@@ -27,7 +27,8 @@ namespace parser {
 // version does not exist. Once the parser finishes loading the prototype it
 // will notify the content sink.
 class PrototypeDocumentParser final : public nsIParser,
-                                      public nsIStreamListener {
+                                      public nsIStreamListener,
+                                      public nsIStreamListener153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
 
@@ -36,8 +37,9 @@ class PrototypeDocumentParser final : public nsIParser,
   explicit PrototypeDocumentParser(nsIURI* aDocumentURI,
                                    dom::Document* aDocument);
 
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   // Start nsIParser
   // Ideally, this would just implement nsBaseParser since most of these are
@@ -111,7 +113,7 @@ class PrototypeDocumentParser final : public nsIParser,
 
   // The XML parser that data is forwarded to when the prototype does not exist
   // and must be parsed from disk.
-  nsCOMPtr<nsIStreamListener> mStreamListener;
+  nsCOMPtr<nsIStreamListener153> mStreamListener;
 
   // The current prototype that we are walking to construct the
   // content model.

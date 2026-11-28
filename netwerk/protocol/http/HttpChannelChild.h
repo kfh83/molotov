@@ -45,12 +45,18 @@ class HttpChannelChild final : public PHttpChannelChild,
                                public HttpBaseChannel,
                                public HttpAsyncAborter<HttpChannelChild>,
                                public nsICacheInfoChannel,
+                               public nsICacheInfoChannel153,
                                public nsIProxiedChannel,
+                               public nsIProxiedChannel153,
                                public nsIAsyncVerifyRedirectCallback,
                                public nsIChildChannel,
+                               public nsIChildChannel153,
                                public nsIHttpChannelChild,
+                               public nsIHttpChannelChild153,
                                public nsIMultiPartChannel,
+                               public nsIMultiPartChannel153,
                                public nsIThreadRetargetableRequest,
+                               public nsIThreadRetargetableRequest153,
                                public NeckoTargetHolder {
   virtual ~HttpChannelChild();
 
@@ -60,10 +66,19 @@ class HttpChannelChild final : public PHttpChannelChild,
   NS_DECL_NSIPROXIEDCHANNEL
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
   NS_DECL_NSICHILDCHANNEL
-  NS_DECL_NSIHTTPCHANNELCHILD
-  NS_DECL_NSIMULTIPARTCHANNEL
+  NS_DECL_NSICHILDCHANNEL_52_ADAPTER
+  NS_DECL_NSIHTTPCHANNELCHILD153
+  NS_DECL_NSIMULTIPARTCHANNEL153
   NS_DECL_NSITHREADRETARGETABLEREQUEST
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
   NS_INLINE_DECL_STATIC_IID(HTTP_CHANNEL_CHILD_IID)
+
+  // 52 nsIHttpChannelChild members.
+  NS_IMETHOD ForceIntercepted(bool, bool) override {
+    return NS_ERROR_NOT_IMPLEMENTED;
+  }
+  NS_IMETHOD RemoveCorsPreflightCacheEntry(
+      nsIURI* aURI, nsIPrincipal* aRequestingPrincipal) override;
 
   HttpChannelChild();
 

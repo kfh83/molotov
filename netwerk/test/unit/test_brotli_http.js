@@ -35,7 +35,7 @@ add_task(async function check_brotli() {
   async function test() {
     let chan = NetUtil.newChannel({ uri: URL, loadUsingSystemPrincipal: true });
     let [, buff] = await new Promise(resolve => {
-      chan.asyncOpen(
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
         new ChannelListener(
           (req, buff1) => {
             resolve([req, buff1]);
@@ -111,7 +111,7 @@ add_task(
         uri: `${server.origin()}/brotli`,
         loadUsingSystemPrincipal: true,
       });
-      chan.asyncOpen(
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
         new ChannelListener(
           (req1, buff1) => resolve({ req: req1, buff: buff1 }),
           null,

@@ -46,7 +46,7 @@ add_task(async function test_channel_loading_with_host_validation() {
         resolve();
       });
 
-      validChannel.asyncOpen(listener);
+      validChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
 
     Assert.ok(
@@ -74,7 +74,7 @@ add_task(async function test_channel_loading_with_host_validation() {
         resolve();
       });
 
-      invalidChannel.asyncOpen(listener);
+      invalidChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
 
     Assert.ok(invalidLoadFailed, "Should fail to load with invalid host");

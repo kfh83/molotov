@@ -10,7 +10,7 @@
 
 #include "mozilla/extensions/WebExtensionContentScript.h"
 
-class nsILoadInfo;
+class nsILoadInfo153;
 class nsPIDOMWindowOuter;
 
 namespace mozilla {
@@ -33,7 +33,7 @@ class DocumentObserver final : public nsISupports, public nsWrapperCache {
   }
 
   void NotifyMatch(MozDocumentMatcher& aMatcher, nsPIDOMWindowOuter* aWindow);
-  void NotifyMatch(MozDocumentMatcher& aMatcher, nsILoadInfo* aLoadInfo);
+  void NotifyMatch(MozDocumentMatcher& aMatcher, nsILoadInfo153* aLoadInfo);
 
   nsISupports* GetParentObject() const { return mParent; }
   JSObject* WrapObject(JSContext* aCx,

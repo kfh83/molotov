@@ -146,7 +146,7 @@ DOMHighResTimeStamp PerformanceNavigationTiming::RedirectEnd(
 }
 
 void PerformanceNavigationTiming::UpdatePropertiesFromHttpChannel(
-    nsIHttpChannel* aHttpChannel, nsITimedChannel* aChannel) {
+    nsIHttpChannel* aHttpChannel, nsITimedChannel153* aChannel) {
   mTimingData->SetPropertiesFromHttpChannel(aHttpChannel, aChannel);
 }
 

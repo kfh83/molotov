@@ -142,14 +142,14 @@ class FaviconLoad {
 
     let securityFlags;
     if (iconInfo.node.crossOrigin === "anonymous") {
-      securityFlags = Ci.nsILoadInfo.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+      securityFlags = Ci.nsILoadInfo153.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
     } else if (iconInfo.node.crossOrigin === "use-credentials") {
       securityFlags =
-        Ci.nsILoadInfo.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
+        Ci.nsILoadInfo153.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
         Ci.nsILoadInfo.SEC_COOKIES_INCLUDE;
     } else {
       securityFlags =
-        Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+        Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
     }
 
     let loadingNode = iconInfo.node;
@@ -208,7 +208,7 @@ class FaviconLoad {
       this.channel instanceof Ci.nsIClassOfService
     ) {
       this.channel.addClassFlags(
-        Ci.nsIClassOfService.Tail | Ci.nsIClassOfService.Throttleable
+        Ci.nsIClassOfService153.Tail | Ci.nsIClassOfService.Throttleable
       );
     }
   }
@@ -233,7 +233,7 @@ class FaviconLoad {
     );
 
     try {
-      this.channel.asyncOpen(this);
+      this.channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(this);
     } catch (e) {
       this._deferred.reject(e);
     }
@@ -249,9 +249,9 @@ class FaviconLoad {
     this.channel.cancel(Cr.NS_BINDING_ABORTED);
   }
 
-  onStartRequest() {}
+  onStartRequest153() {}
 
-  onDataAvailable(request, inputStream, offset, count) {
+  onDataAvailable153(request, inputStream, offset, count) {
     this.stream.writeFrom(inputStream, count);
   }
 
@@ -263,7 +263,7 @@ class FaviconLoad {
     callback.onRedirectVerifyCallback(Cr.NS_OK);
   }
 
-  async onStopRequest(request, statusCode) {
+  async onStopRequest153(request, statusCode) {
     if (request != this.channel) {
       // Indicates that a redirect has occurred. We don't care about the result
       // of the original channel.

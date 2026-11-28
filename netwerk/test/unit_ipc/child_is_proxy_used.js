@@ -17,7 +17,7 @@ add_task(async function check_proxy() {
 
 function channelOpenPromise(chan, flags) {
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((req, buff) => resolve({ req, buff }), null, flags)
     );
   });

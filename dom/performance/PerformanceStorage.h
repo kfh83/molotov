@@ -8,7 +8,7 @@
 #include "nsISupportsImpl.h"
 
 class nsIHttpChannel;
-class nsITimedChannel;
+class nsITimedChannel153;
 
 namespace mozilla::dom {
 
@@ -19,7 +19,7 @@ class PerformanceStorage {
   NS_INLINE_DECL_PURE_VIRTUAL_REFCOUNTING
 
   virtual void AddEntry(nsIHttpChannel* aChannel,
-                        nsITimedChannel* aTimedChannel) = 0;
+                        nsITimedChannel153* aTimedChannel) = 0;
   virtual void AddEntry(const nsString& entryName,
                         const nsString& initiatorType,
                         UniquePtr<PerformanceTimingData>&& aData) = 0;

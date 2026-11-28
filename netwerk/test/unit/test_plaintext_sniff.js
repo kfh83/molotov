@@ -93,7 +93,7 @@ function makeChan(headerIdx, bodyIdx) {
 
 function makeListener(headerIdx, bodyIdx) {
   var listener = {
-    onStartRequest: function test_onStartR(request) {
+    onStartRequest153: function test_onStartR(request) {
       try {
         var chan = request.QueryInterface(Ci.nsIChannel);
 
@@ -133,11 +133,11 @@ function makeListener(headerIdx, bodyIdx) {
       throw Components.Exception("", Cr.NS_ERROR_ABORT);
     },
 
-    onDataAvailable: function test_ODA() {
+    onDataAvailable153: function test_ODA() {
       do_throw("Should not get any data!");
     },
 
-    onStopRequest: function test_onStopR() {
+    onStopRequest153: function test_onStopR() {
       // Advance to next test
       ++headerIdx;
       if (headerIdx == contentTypeHeaderList.length) {
@@ -164,7 +164,7 @@ function doTest(headerIdx, bodyIdx) {
 
   var listener = makeListener(headerIdx, bodyIdx);
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }

@@ -24,7 +24,7 @@ using mozilla::dom::ResponseType from "mozilla/dom/ResponseBinding.h";
 using mozilla::void_t from "mozilla/ipc/IPCCore.h";
 using nsContentPolicyType from "nsIContentPolicy.h";
 using struct nsID from "nsID.h";
-using nsILoadInfo::CrossOriginEmbedderPolicy from "nsILoadInfo.h";
+using nsILoadInfo153::CrossOriginEmbedderPolicy from "nsILoadInfo.h";
 [RefCounted] using class nsITransportSecurityInfo from "nsITransportSecurityInfo.h";
 [RefCounted] using class nsIURI from "nsIURI.h";
 

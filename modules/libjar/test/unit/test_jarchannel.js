@@ -34,8 +34,8 @@ Listener.prototype = {
   gotStartRequest: false,
   available: -1,
   gotStopRequest: false,
-  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver"]),
-  onDataAvailable(request, stream, offset, count) {
+  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver153"]),
+  onDataAvailable153(request, stream, offset, count) {
     try {
       this.available = stream.available();
       Assert.equal(this.available, count);
@@ -45,10 +45,10 @@ Listener.prototype = {
       do_throw(ex);
     }
   },
-  onStartRequest() {
+  onStartRequest153() {
     this.gotStartRequest = true;
   },
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     this.gotStopRequest = true;
     Assert.equal(status, 0);
     if (this._callback) {
@@ -64,7 +64,7 @@ function testAsync() {
   var uri = jarBase + "/inner40.zip";
   var chan = NetUtil.newChannel({ uri, loadUsingSystemPrincipal: true });
   Assert.less(chan.contentLength, 0);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new Listener(function (l) {
       Assert.greater(chan.contentLength, 0);
       Assert.ok(l.gotStartRequest);
@@ -133,7 +133,7 @@ add_test(function testSyncNested() {
 add_test(function testAsyncNested() {
   var uri = "jar:" + jarBase + "/inner40.zip!/foo";
   var chan = NetUtil.newChannel({ uri, loadUsingSystemPrincipal: true });
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new Listener(function (l) {
       Assert.greater(chan.contentLength, 0);
       Assert.ok(l.gotStartRequest);
@@ -183,7 +183,7 @@ add_test(function testAsyncCloseUnlocks() {
   var uri = "jar:" + ios.newFileURI(copy).spec + "!/inner40.zip";
   var chan = NetUtil.newChannel({ uri, loadUsingSystemPrincipal: true });
 
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new Listener(function () {
       Assert.greater(chan.contentLength, 0);
 

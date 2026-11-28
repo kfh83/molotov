@@ -82,16 +82,21 @@ class nsPrefetchService final : public nsIPrefetchService,
 //-----------------------------------------------------------------------------
 
 class nsPrefetchNode final : public nsIStreamListener,
+                             public nsIStreamListener153,
                              public nsIInterfaceRequestor,
                              public nsIChannelEventSink,
-                             public nsIRedirectResultListener {
+                             public nsIChannelEventSink153,
+                             public nsIRedirectResultListener,
+                             public nsIRedirectResultListener153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICHANNELEVENTSINK
-  NS_DECL_NSIREDIRECTRESULTLISTENER
+  NS_DECL_NSIREDIRECTRESULTLISTENER153
+  NS_DECL_NSIREDIRECTRESULTLISTENER_52_ADAPTER
 
   nsPrefetchNode(nsPrefetchService* aPrefetchService, nsIURI* aURI,
                  nsIReferrerInfo* aReferrerInfo, nsINode* aSource,

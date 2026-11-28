@@ -11,12 +11,14 @@
 namespace mozilla::dom {
 
 class RemoteWebProgressRequest final : public nsIChannel,
+                                       public nsIChannel153,
                                        public nsIClassifiedChannel {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSICHANNEL
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
   NS_DECL_NSICLASSIFIEDCHANNEL
-  NS_DECL_NSIREQUEST
+  NS_DECL_NSIREQUEST153
 
   RemoteWebProgressRequest(nsIURI* aURI, nsIURI* aOriginalURI,
                            const nsACString& aMatchedList)

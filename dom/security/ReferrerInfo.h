@@ -25,7 +25,7 @@ class MessageWriter;
 class nsIHttpChannel;
 class nsIURI;
 class nsIChannel;
-class nsILoadInfo;
+class nsILoadInfo153;
 class nsINode;
 class nsIPrincipal;
 

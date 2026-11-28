@@ -41,7 +41,7 @@ function Listener(userContextId) {
 
 let gTestsRun = 0;
 Listener.prototype = {
-  onStartRequest(request) {
+  onStartRequest153(request) {
     request
       .QueryInterface(Ci.nsIHttpChannel)
       .QueryInterface(Ci.nsIHttpChannelInternal);
@@ -67,10 +67,10 @@ Listener.prototype = {
       previousHashKeys[this.userContextId] = hashKey;
     }
   },
-  onDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
-  onStopRequest() {
+  onStopRequest153() {
     gTestsRun++;
     if (gTestsRun == 3) {
       gTestsRun = 0;
@@ -90,7 +90,7 @@ function doTest() {
   for (let userContextId = 0; userContextId < 3; userContextId++) {
     let chan = makeChan(URL, userContextId);
     let listener = new Listener(userContextId);
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   }
 }
 

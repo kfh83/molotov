@@ -81,7 +81,7 @@ bool JOG::EnsureRuntimeMetricsRegistered(bool aForce) {
   nsCOMPtr<nsIChannel> channel;
   nsresult rv = NS_NewChannel(
       getter_AddRefs(channel), uri, nsContentUtils::GetSystemPrincipal(),
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_OTHER, nullptr, /* nsICookieJarSettings */
       nullptr,                               /* aPerformanceStorage */
       nullptr,                               /* aLoadGroup */

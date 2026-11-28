@@ -7,6 +7,7 @@
 
 #include "Geolocation.h"
 #include "base/basictypes.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/Components.h"
 #include "mozilla/ContentBlockingNotifier.h"
 #include "mozilla/MemoryReporting.h"
@@ -1170,7 +1171,8 @@ dom::Serial* Navigator::GetSerial(ErrorResult& aRv) {
   return mSerial;
 }
 
-class BeaconStreamListener final : public nsIStreamListener {
+class BeaconStreamListener final : public nsIStreamListener153,
+                                   public nsIStreamListener {
   ~BeaconStreamListener() = default;
 
  public:
@@ -1179,14 +1181,16 @@ class BeaconStreamListener final : public nsIStreamListener {
   void SetLoadGroup(nsILoadGroup* aLoadGroup) { mLoadGroup = aLoadGroup; }
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
  private:
   nsCOMPtr<nsILoadGroup> mLoadGroup;
 };
 
-NS_IMPL_ISUPPORTS(BeaconStreamListener, nsIStreamListener, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(BeaconStreamListener, nsIStreamListener153, nsIRequestObserver153,
+                  nsIStreamListener, nsIRequestObserver)
 
 NS_IMETHODIMP
 BeaconStreamListener::OnStartRequest(nsIRequest* aRequest) {
@@ -1299,15 +1303,15 @@ bool Navigator::SendBeaconInternal(const nsAString& aUrl,
     }
   }
 
-  nsSecurityFlags securityFlags = nsILoadInfo::SEC_COOKIES_INCLUDE;
+  nsSecurityFlags securityFlags = nsILoadInfo153::SEC_COOKIES_INCLUDE;
   // Ensure that only streams with content types that are safelisted ignore CORS
   // rules
   if (aBody && !contentTypeWithCharset.IsVoid() &&
       !nsContentUtils::IsCORSSafelistedRequestHeader("content-type"_ns,
                                                      contentTypeWithCharset)) {
-    securityFlags |= nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+    securityFlags |= nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
   } else {
-    securityFlags |= nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+    securityFlags |= nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
   }
 
   nsCOMPtr<nsIChannel> channel;
@@ -1363,7 +1367,7 @@ bool Navigator::SendBeaconInternal(const nsAString& aUrl,
   channel->SetLoadGroup(loadGroup);
 
   RefPtr<BeaconStreamListener> beaconListener = new BeaconStreamListener();
-  rv = channel->AsyncOpen(beaconListener);
+  rv = NS_AsyncOpen153(channel, beaconListener);
   // do not throw if security checks fail within asyncOpen
   NS_ENSURE_SUCCESS(rv, false);
 

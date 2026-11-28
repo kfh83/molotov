@@ -24,6 +24,7 @@ class nsITimer;
 
 class nsFontFaceLoader final : public nsIStreamLoaderObserver,
                                public nsIRequestObserver,
+                               public nsIRequestObserver153,
                                public nsIFontLoadCompleteCallback {
  public:
   nsFontFaceLoader(gfxUserFontEntry* aUserFontEntry, uint32_t aSrcIndex,
@@ -32,7 +33,8 @@ class nsFontFaceLoader final : public nsIStreamLoaderObserver,
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSISTREAMLOADEROBSERVER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
 
   // cancel the load and remove its reference to mFontFaceSet
   void Cancel();

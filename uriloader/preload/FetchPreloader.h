@@ -23,10 +23,13 @@ namespace dom {
 enum class ReferrerPolicy : uint8_t;
 }
 
-class FetchPreloader : public PreloaderBase, public nsIStreamListener {
+class FetchPreloader : public PreloaderBase,
+                       public nsIStreamListener153,
+                       public nsIStreamListener {
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   FetchPreloader();
 
@@ -38,7 +41,7 @@ class FetchPreloader : public PreloaderBase, public nsIStreamListener {
                        int32_t aSupportsPriorityValue);
 
   // PreloaderBase
-  nsresult AsyncConsume(nsIStreamListener* aListener) override;
+  nsresult AsyncConsume(nsIStreamListener153* aListener) override;
 
   static void PrioritizeAsPreload(nsIChannel* aChannel);
 
@@ -64,13 +67,14 @@ class FetchPreloader : public PreloaderBase, public nsIStreamListener {
 
   nsresult CheckContentPolicy(nsIURI* aURI, dom::Document* aDocument);
 
-  class Cache final : public nsIStreamListener {
+  class Cache final : public nsIStreamListener153, public nsIStreamListener {
     NS_DECL_ISUPPORTS
-    NS_DECL_NSIREQUESTOBSERVER
-    NS_DECL_NSISTREAMLISTENER
+    NS_DECL_NSIREQUESTOBSERVER153
+    NS_DECL_NSISTREAMLISTENER153
+    NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
-    void AsyncConsume(nsIStreamListener* aListener);
-    void Consume(nsCOMPtr<nsIStreamListener> aListener);
+    void AsyncConsume(nsIStreamListener153* aListener);
+    void Consume(nsCOMPtr<nsIStreamListener153> aListener);
 
    private:
     virtual ~Cache() = default;
@@ -85,13 +89,13 @@ class FetchPreloader : public PreloaderBase, public nsIStreamListener {
 
     typedef Variant<StartRequest, DataAvailable, StopRequest> Call;
     nsCOMPtr<nsIRequest> mRequest;
-    nsCOMPtr<nsIStreamListener> mFinalListener;
+    nsCOMPtr<nsIStreamListener153> mFinalListener;
     nsTArray<Call> mCalls;
   };
 
   // The listener passed to AsyncConsume in case we haven't started getting the
   // data from the channel yet.
-  nsCOMPtr<nsIStreamListener> mConsumeListener;
+  nsCOMPtr<nsIStreamListener153> mConsumeListener;
 
   // Returned by AsyncConsume when a failure.  This remembers the result of
   // opening the channel and prevents duplicate consumation.

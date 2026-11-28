@@ -28,9 +28,11 @@ namespace workerinternals::loader {
  *
  */
 
-class ScriptResponseHeaderProcessor final : public nsIRequestObserver {
+class ScriptResponseHeaderProcessor final : public nsIRequestObserver153,
+                                            public nsIRequestObserver {
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
 
   ScriptResponseHeaderProcessor(RefPtr<ThreadSafeWorkerRef>& aWorkerRef,
                                 bool aIsMainScript,
@@ -73,7 +75,7 @@ class ScriptResponseHeaderProcessor final : public nsIRequestObserver {
 
   static nsresult ProcessCrossOriginEmbedderPolicyHeader(
       WorkerPrivate* aWorkerPrivate,
-      nsILoadInfo::CrossOriginEmbedderPolicy aPolicy, bool aIsMainScript);
+      nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy, bool aIsMainScript);
 
  private:
   ~ScriptResponseHeaderProcessor() = default;

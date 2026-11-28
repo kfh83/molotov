@@ -20,7 +20,7 @@ function makeRequest(uri) {
     uri,
     loadUsingSystemPrincipal: true,
   });
-  requestChannel.asyncOpen(new ChannelListener(checkResponse, requestChannel));
+  requestChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkResponse, requestChannel));
   requestChannel.QueryInterface(Ci.nsIHttpChannel);
   dump(`Child opened request: ${uri}, channelId=${requestChannel.channelId}\n`);
 }

@@ -57,7 +57,7 @@ add_task(async function test_ipaddrany_allow() {
     loadUsingSystemPrincipal: true,
   });
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
   Assert.equal(chan.status, Cr.NS_OK);
 });
@@ -74,7 +74,7 @@ add_task(async function test_ipaddrany_deny() {
     loadUsingSystemPrincipal: true,
   });
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
   Assert.equal(chan.status, Cr.NS_ERROR_CONNECTION_REFUSED);
 });

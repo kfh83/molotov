@@ -16,11 +16,12 @@ namespace workerinternals {
 
 namespace loader {
 
-NS_IMPL_ISUPPORTS(ScriptResponseHeaderProcessor, nsIRequestObserver);
+NS_IMPL_ISUPPORTS(ScriptResponseHeaderProcessor, nsIRequestObserver153,
+                  nsIRequestObserver);
 
 nsresult ScriptResponseHeaderProcessor::ProcessCrossOriginEmbedderPolicyHeader(
     WorkerPrivate* aWorkerPrivate,
-    nsILoadInfo::CrossOriginEmbedderPolicy aPolicy, bool aIsMainScript) {
+    nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy, bool aIsMainScript) {
   MOZ_ASSERT(aWorkerPrivate);
 
   if (aIsMainScript) {
@@ -86,7 +87,7 @@ nsresult ScriptResponseHeaderProcessor::ProcessCrossOriginEmbedderPolicyHeader(
     return NS_OK;
   }
 
-  nsILoadInfo::CrossOriginEmbedderPolicy coep;
+  nsILoadInfo153::CrossOriginEmbedderPolicy coep;
   MOZ_TRY(httpChannel->GetResponseEmbedderPolicy(
       mWorkerRef->Private()->Trials().IsEnabled(
           OriginTrial::CoepCredentialless),

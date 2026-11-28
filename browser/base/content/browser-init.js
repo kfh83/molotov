@@ -924,7 +924,7 @@ var gBrowserInit = {
         let globalHistoryOptions = undefined;
         let triggeringRemoteType = undefined;
         let forceAllowDataURI = false;
-        let schemelessInput = Ci.nsILoadInfo.SchemelessInputTypeUnset;
+        let schemelessInput = Ci.nsILoadInfo153.SchemelessInputTypeUnset;
         if (window.arguments[1]) {
           if (!(window.arguments[1] instanceof Ci.nsIPropertyBag2)) {
             throw new Error(

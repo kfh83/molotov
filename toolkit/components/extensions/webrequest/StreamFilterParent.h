@@ -36,17 +36,21 @@ using namespace mozilla::dom;
 using mozilla::ipc::IPCResult;
 
 class StreamFilterParent final : public PStreamFilterParent,
+                                 public nsIStreamListener,
                                  public nsIThreadRetargetableStreamListener,
+                                 public nsIThreadRetargetableStreamListener153,
                                  public nsIRequest,
+                                 public nsIRequest153,
                                  public StreamFilterBase {
   friend class PStreamFilterParent;
 
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   StreamFilterParent();
 
@@ -165,7 +169,7 @@ class StreamFilterParent final : public PStreamFilterParent,
 
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsIStreamListener> mOrigListener;
+  nsCOMPtr<nsIStreamListener153> mOrigListener;
 
   nsCOMPtr<nsISerialEventTarget> mMainThread;
   nsCOMPtr<nsISerialEventTarget> mIOThread;

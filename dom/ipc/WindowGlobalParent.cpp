@@ -1653,7 +1653,9 @@ nsresult WindowGlobalParent::DoAddCertException(bool aTemporary) {
   NS_ENSURE_SUCCESS(rv, rv);
 
   nsCOMPtr<nsITransportSecurityInfo> failedSecurityInfo;
-  rv = failedChannel->GetSecurityInfo(getter_AddRefs(failedSecurityInfo));
+  nsCOMPtr<nsIChannel153> failedChannel153 = do_QueryInterface(failedChannel);
+  rv = failedChannel153 ? failedChannel153->GetSecurityInfo(getter_AddRefs(failedSecurityInfo))
+       : NS_ERROR_NO_INTERFACE;
   NS_ENSURE_SUCCESS(rv, rv);
   NS_ENSURE_TRUE(failedSecurityInfo, NS_ERROR_NOT_AVAILABLE);
 
@@ -1744,7 +1746,7 @@ mozilla::ipc::IPCResult WindowGlobalParent::RecvReloadWithHttpsOnlyException() {
   loadState->SetTriggeringPrincipal(nsContentUtils::GetSystemPrincipal());
   loadState->SetLoadType(LOAD_NORMAL_REPLACE);
   loadState->SetHttpsUpgradeTelemetry(
-      nsILoadInfo::HTTPS_ONLY_UPGRADE_DOWNGRADE);
+      nsILoadInfo153::HTTPS_ONLY_UPGRADE_DOWNGRADE);
 
   RefPtr<CanonicalBrowsingContext> topBC = BrowsingContext()->Top();
   topBC->LoadURI(loadState, /* setNavigating */ true);

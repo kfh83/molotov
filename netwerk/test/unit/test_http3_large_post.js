@@ -20,16 +20,16 @@ Http3Listener.prototype = {
   onProgressMaxNotificationCount: 0,
   onProgressNotificationCount: 0,
 
-  QueryInterface: ChromeUtils.generateQI(["nsIProgressEventSink"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIProgressEventSink153"]),
 
   getInterface(iid) {
-    if (iid.equals(Ci.nsIProgressEventSink)) {
+    if (iid.equals(Ci.nsIProgressEventSink153)) {
       return this;
     }
     throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
   },
 
-  onProgress(request, progress, progressMax) {
+  onProgress153(request, progress, progressMax) {
     // we will get notifications for the request and the response.
     if (progress === progressMax) {
       this.onProgressMaxNotificationCount += 1;
@@ -38,9 +38,9 @@ Http3Listener.prototype = {
     this.onProgressNotificationCount += 1;
   },
 
-  onStatus() {},
+  onStatus153() {},
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.equal(request.status, this.expectedStatus);
     if (Components.isSuccessCode(this.expectedStatus)) {
       Assert.equal(request.responseStatus, 200);
@@ -51,11 +51,11 @@ Http3Listener.prototype = {
     );
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request) {
+  onStopRequest153: function testOnStopRequest(request) {
     let httpVersion = "";
     try {
       httpVersion = request.protocolVersion;
@@ -78,7 +78,7 @@ function chanPromise(chan, listener) {
       resolve(result);
     }
     listener.finish = finish;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 

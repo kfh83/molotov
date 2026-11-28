@@ -55,7 +55,9 @@ NS_IMPL_RELEASE(DocumentChannel)
 
 NS_INTERFACE_MAP_BEGIN(DocumentChannel)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
   NS_INTERFACE_MAP_ENTRY(nsIIdentChannel)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(DocumentChannel)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIRequest)
@@ -82,7 +84,7 @@ DocumentChannel::DocumentChannel(nsDocShellLoadState* aLoadState,
 DocumentChannel::~DocumentChannel() = default;
 
 NS_IMETHODIMP
-DocumentChannel::AsyncOpen(nsIStreamListener* aListener) {
+DocumentChannel::AsyncOpen(nsIStreamListener153* aListener) {
   MOZ_CRASH("If we get here, something is broken");
   return NS_ERROR_NOT_IMPLEMENTED;
 }
@@ -92,7 +94,7 @@ void DocumentChannel::ShutdownListeners(nsresult aStatusCode) {
        static_cast<uint32_t>(aStatusCode)));
   mStatus = aStatusCode;
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   if (listener) {
     listener->OnStartRequest(this);
   }
@@ -299,12 +301,12 @@ NS_IMETHODIMP DocumentChannel::GetLoadFlags(nsLoadFlags* aLoadFlags) {
 }
 
 NS_IMETHODIMP
-DocumentChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+DocumentChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-DocumentChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+DocumentChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -374,7 +376,7 @@ NS_IMETHODIMP DocumentChannel::GetContentType(nsACString& aContentType) {
   // We may be trying to load HTML object data, and have determined that we're
   // going to be performing a document load. In that case, fake the "text/html"
   // content type for nsObjectLoadingContent.
-  if ((mLoadFlags & nsIRequest::LOAD_HTML_OBJECT_DATA) &&
+  if ((mLoadFlags & nsIRequest153::LOAD_HTML_OBJECT_DATA) &&
       (mLoadFlags & nsIChannel::LOAD_DOCUMENT_URI)) {
     aContentType = TEXT_HTML;
     return NS_OK;
@@ -445,13 +447,13 @@ NS_IMETHODIMP DocumentChannel::GetContentDispositionHeader(
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-NS_IMETHODIMP DocumentChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
-  nsCOMPtr<nsILoadInfo> loadInfo(mLoadInfo);
+NS_IMETHODIMP DocumentChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
+  nsCOMPtr<nsILoadInfo153> loadInfo(mLoadInfo);
   loadInfo.forget(aLoadInfo);
   return NS_OK;
 }
 
-NS_IMETHODIMP DocumentChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+NS_IMETHODIMP DocumentChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_CRASH("If we get here, something is broken");
   return NS_ERROR_NOT_IMPLEMENTED;
 }

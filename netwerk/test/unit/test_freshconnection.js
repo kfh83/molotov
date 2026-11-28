@@ -5,13 +5,13 @@
 "use strict";
 
 var listener = {
-  onStartRequest: function test_onStartR() {},
+  onStartRequest153: function test_onStartR() {},
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR() {
+  onStopRequest153: function test_onStopR() {
     do_test_finished();
   },
 };
@@ -25,6 +25,6 @@ function run_test() {
     Ci.nsIRequest.LOAD_FRESH_CONNECTION |
     Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
   chan.QueryInterface(Ci.nsIHttpChannel);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   do_test_pending();
 }

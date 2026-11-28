@@ -28,7 +28,7 @@ var test_nr;
 var copyObserver = {
   onStartRequest() {},
 
-  onStopRequest(request, statusCode) {
+  onStopRequest(request, context, statusCode) {
     // check status code
     Assert.equal(statusCode, test_result);
 

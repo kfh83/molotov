@@ -101,7 +101,7 @@ add_task(async function test_transparent_redirect() {
   chan.notificationCallbacks = listener;
 
   await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (req, resp) => {
           // Should hit /success for both.

@@ -779,7 +779,7 @@ export class StyleEditorUI extends EventEmitter {
           uri: lazy.NetUtil.newURI(selectedFile),
           loadingNode: this.#window.document,
           securityFlags:
-            Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+            Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
           contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
         },
         async (stream, status) => {

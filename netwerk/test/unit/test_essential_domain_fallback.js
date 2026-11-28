@@ -33,7 +33,7 @@ function openChannelPromise(url, options = { loadUsingSystemPrincipal: true }) {
     flags |= CL_EXPECT_FAILURE;
   }
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((req, buf) => resolve({ req, buf }), null, flags)
     );
   });
@@ -163,7 +163,7 @@ add_task(async function test_no_fallback_with_content_principal() {
       Services.io.newURI("https://aus5.mozilla.org"),
       {}
     ),
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
     expectFailure: true,
   });

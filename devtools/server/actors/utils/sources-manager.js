@@ -389,9 +389,9 @@ class SourcesManager extends EventEmitter {
       // Note that chrome:// URLs don't support this interface.
       if (
         loadFromCache &&
-        docShell.currentDocumentChannel instanceof Ci.nsICacheInfoChannel
+        docShell.currentDocumentChannel instanceof Ci.nsICacheInfoChannel153
       ) {
-        cacheKey = docShell.currentDocumentChannel.cacheKey;
+        cacheKey = docShell.currentDocumentChannel.cacheKey153;
       }
     }
 

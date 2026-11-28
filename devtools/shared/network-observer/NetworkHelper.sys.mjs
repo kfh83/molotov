@@ -259,7 +259,7 @@ export var NetworkHelper = {
       // so that we can't retrieve any nsILoadContext interface.
       // Fallback on nsILoadInfo to try to retrieve the request's window.
       // (this is covered by test_network_get.html and its CSS request)
-      return request.loadInfo.loadingDocument?.defaultView;
+      return request.loadInfo.loadingDocument153?.defaultView;
     }
   },
 

@@ -22,7 +22,7 @@
 #include "nsPIDOMWindowInlines.h"  // FIXME: Stop including inline definitions!
 #include "nsWrapperCache.h"
 
-class nsILoadInfo;
+class nsILoadInfo153;
 class nsPIDOMWindowOuter;
 
 namespace mozilla {
@@ -39,7 +39,7 @@ class WebExtensionPolicy;
 
 class MOZ_STACK_CLASS DocInfo final {
  public:
-  DocInfo(const URLInfo& aURL, nsILoadInfo* aLoadInfo);
+  DocInfo(const URLInfo& aURL, nsILoadInfo153* aLoadInfo);
 
   MOZ_IMPLICIT DocInfo(nsPIDOMWindowOuter* aWindow);
 
@@ -76,7 +76,7 @@ class MOZ_STACK_CLASS DocInfo final {
     return nullptr;
   }
 
-  nsILoadInfo* GetLoadInfo() const {
+  nsILoadInfo153* GetLoadInfo() const {
     if (mObj.is<LoadInfo>()) {
       return mObj.as<LoadInfo>();
     }
@@ -88,7 +88,7 @@ class MOZ_STACK_CLASS DocInfo final {
     if (nsPIDOMWindowOuter* window = GetWindow()) {
       nsIDocShell* docShell = window->GetDocShell();
       loadContext = do_QueryInterface(docShell);
-    } else if (nsILoadInfo* loadInfo = GetLoadInfo()) {
+    } else if (nsILoadInfo153* loadInfo = GetLoadInfo()) {
       nsCOMPtr<nsISupports> requestingContext = loadInfo->GetLoadingContext();
       loadContext = do_QueryInterface(requestingContext);
     }
@@ -109,7 +109,7 @@ class MOZ_STACK_CLASS DocInfo final {
   mutable Maybe<uint64_t> mFrameID;
 
   using Window = nsPIDOMWindowOuter*;
-  using LoadInfo = nsILoadInfo*;
+  using LoadInfo = nsILoadInfo153*;
 
   const Variant<LoadInfo, Window> mObj;
 };

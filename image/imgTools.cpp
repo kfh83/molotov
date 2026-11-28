@@ -24,6 +24,7 @@
 #include "nsContentUtils.h"
 #include "nsProxyRelease.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "ImageFactory.h"
 #include "Image.h"
 #include "IProgressObserver.h"
@@ -58,10 +59,12 @@ static nsresult sniff_mimetype_callback(nsIInputStream* in, void* data,
 }
 
 class ImageDecoderListener final : public nsIStreamListener,
+                                   public nsIStreamListener153,
                                    public IProgressObserver,
                                    public imgIContainer {
  public:
   NS_DECL_ISUPPORTS
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   ImageDecoderListener(nsIURI* aURI, imgIContainerCallback* aCallback,
                        imgINotificationObserver* aObserver)
@@ -157,7 +160,8 @@ class ImageDecoderListener final : public nsIStreamListener,
   nsCOMPtr<imgINotificationObserver> mObserver;
 };
 
-NS_IMPL_ISUPPORTS(ImageDecoderListener, nsIStreamListener, imgIContainer)
+NS_IMPL_ISUPPORTS(ImageDecoderListener, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153, imgIContainer)
 
 class ImageDecoderHelper final : public Runnable,
                                  public nsIInputStreamCallback {
@@ -368,7 +372,7 @@ imgTools::DecodeImageFromChannelAsync(nsIURI* aURI, nsIChannel* aChannel,
 
   auto listener = MakeRefPtr<ImageDecoderListener>(aURI, aCallback, aObserver);
 
-  return aChannel->AsyncOpen(listener);
+  return NS_AsyncOpen153(aChannel, listener);
 }
 
 NS_IMETHODIMP

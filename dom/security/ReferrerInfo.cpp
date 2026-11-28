@@ -215,7 +215,7 @@ ReferrerPolicy ReferrerInfo::GetDefaultReferrerPolicy(nsIHttpChannel* aChannel,
                                                       bool aPrivateBrowsing) {
   bool thirdPartyTrackerIsolated = false;
   if (aChannel && aURI) {
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     nsCOMPtr<nsICookieJarSettings> cjs;
     (void)loadInfo->GetCookieJarSettings(getter_AddRefs(cjs));
     if (!cjs) {
@@ -485,7 +485,7 @@ nsresult ReferrerInfo::HandleUserReferrerSendingPolicy(nsIHttpChannel* aChannel,
 
 /* static */
 bool ReferrerInfo::IsCrossOriginRequest(nsIHttpChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   if (!loadInfo->TriggeringPrincipal()->GetIsContentPrincipal()) {
     LOG(("no triggering URI via loadInfo, assuming load is cross-origin"));
@@ -510,7 +510,7 @@ bool ReferrerInfo::IsCrossOriginRequest(nsIHttpChannel* aChannel) {
 /* static */
 bool ReferrerInfo::IsReferrerCrossOrigin(nsIHttpChannel* aChannel,
                                          nsIURI* aReferrer) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   if (!loadInfo->TriggeringPrincipal()->GetIsContentPrincipal()) {
     LOG(("no triggering URI via loadInfo, assuming load is cross-site"));
@@ -528,7 +528,7 @@ bool ReferrerInfo::IsReferrerCrossOrigin(nsIHttpChannel* aChannel,
 
 /* static */
 bool ReferrerInfo::IsCrossSiteRequest(nsIHttpChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   if (!loadInfo->TriggeringPrincipal()->GetIsContentPrincipal()) {
     LOG(("no triggering URI via loadInfo, assuming load is cross-site"));
@@ -726,7 +726,7 @@ bool ReferrerInfo::ShouldIgnoreLessRestrictedPolicies(
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   bool isPrivate = NS_UsePrivateBrowsing(aChannel);
 
   // Return early if we don't want to ignore less restricted policies for the
@@ -1353,7 +1353,7 @@ nsresult ReferrerInfo::ComputeReferrer(nsIHttpChannel* aChannel) {
   // referrer.
   mComputedReferrer.emplace(""_ns);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsIPrincipal> triggeringPrincipal = loadInfo->TriggeringPrincipal();
 
   // Special treatment for resources injected by add-ons.

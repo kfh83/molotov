@@ -42,14 +42,14 @@ function test_asyncFetchBadCert() {
       });
       channel.notificationCallbacks = {
         QueryInterface: ChromeUtils.generateQI([
-          "nsIProgressEventSink",
+          "nsIProgressEventSink153",
           "nsIInterfaceRequestor",
         ]),
         getInterface(aIID) {
           return this.QueryInterface(aIID);
         },
-        onProgress() {},
-        onStatus() {},
+        onProgress153() {},
+        onStatus153() {},
       };
       NetUtil.asyncFetch(
         channel,

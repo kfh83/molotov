@@ -20,7 +20,7 @@
 
 #define NS_INTEGRITYPOLICY_CONTRACTID "@mozilla.org/integritypolicy;1"
 
-class nsILoadInfo;
+class nsILoadInfo153;
 
 namespace mozilla {
 namespace ipc {

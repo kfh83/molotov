@@ -39,7 +39,7 @@ function parse_priority_response_header(priority) {
 Http3Listener.prototype = {
   resumed: false,
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.equal(request.status, Cr.NS_OK);
     Assert.equal(request.responseStatus, 200);
 
@@ -60,11 +60,11 @@ Http3Listener.prototype = {
     Assert.equal(incremental, this._expected_incremental, this._context);
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request) {
+  onStopRequest153: function testOnStopRequest(request) {
     let httpVersion = "";
     try {
       httpVersion = request.protocolVersion;
@@ -109,7 +109,7 @@ async function test_flag_priority(
   }
 
   await new Promise(resolve =>
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new Http3Listener(
         resolve,
         expected_priority,

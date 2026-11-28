@@ -402,7 +402,7 @@ nsresult RHEntryToRHEntryInfo(nsIRedirectHistoryEntry* aRHEntry,
   return PrincipalToPrincipalInfo(principal, &aRHEntryInfo->principalInfo());
 }
 
-nsresult LoadInfoToLoadInfoArgs(nsILoadInfo* aLoadInfo,
+nsresult LoadInfoToLoadInfoArgs(nsILoadInfo153* aLoadInfo,
                                 LoadInfoArgs* outLoadInfoArgs) {
   nsresult rv = NS_OK;
   Maybe<PrincipalInfo> loadingPrincipalInfo;
@@ -445,7 +445,7 @@ nsresult LoadInfoToLoadInfoArgs(nsILoadInfo* aLoadInfo,
 
   nsTArray<RedirectHistoryEntryInfo> redirectChainIncludingInternalRedirects;
   for (const nsCOMPtr<nsIRedirectHistoryEntry>& redirectEntry :
-       aLoadInfo->RedirectChainIncludingInternalRedirects()) {
+       aLoadInfo->RedirectChainIncludingInternalRedirects153()) {
     RedirectHistoryEntryInfo* entry =
         redirectChainIncludingInternalRedirects.AppendElement();
     rv = RHEntryToRHEntryInfo(redirectEntry, entry);
@@ -454,7 +454,7 @@ nsresult LoadInfoToLoadInfoArgs(nsILoadInfo* aLoadInfo,
 
   nsTArray<RedirectHistoryEntryInfo> redirectChain;
   for (const nsCOMPtr<nsIRedirectHistoryEntry>& redirectEntry :
-       aLoadInfo->RedirectChain()) {
+       aLoadInfo->RedirectChain153()) {
     RedirectHistoryEntryInfo* entry = redirectChain.AppendElement();
     rv = RHEntryToRHEntryInfo(redirectEntry, entry);
     NS_ENSURE_SUCCESS(rv, rv);
@@ -618,14 +618,14 @@ nsresult LoadInfoToLoadInfoArgs(nsILoadInfo* aLoadInfo,
 
 nsresult LoadInfoArgsToLoadInfo(const LoadInfoArgs& aLoadInfoArgs,
                                 const nsACString& aOriginRemoteType,
-                                nsILoadInfo** outLoadInfo) {
+                                nsILoadInfo153** outLoadInfo) {
   return LoadInfoArgsToLoadInfo(aLoadInfoArgs, aOriginRemoteType, nullptr,
                                 outLoadInfo);
 }
 nsresult LoadInfoArgsToLoadInfo(const LoadInfoArgs& aLoadInfoArgs,
                                 const nsACString& aOriginRemoteType,
                                 nsINode* aCspToInheritLoadingContext,
-                                nsILoadInfo** outLoadInfo) {
+                                nsILoadInfo153** outLoadInfo) {
   RefPtr<LoadInfo> loadInfo;
   nsresult rv = LoadInfoArgsToLoadInfo(aLoadInfoArgs, aOriginRemoteType,
                                        aCspToInheritLoadingContext,
@@ -690,7 +690,7 @@ nsresult LoadInfoArgsToLoadInfo(const LoadInfoArgs& loadInfoArgs,
       }
       if (originalPrincipalToInherit &&
           (loadInfoArgs.securityFlags() &
-           nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL) &&
+           nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL) &&
           originalPrincipalToInherit->Equals(flattenedPrincipalToInherit)) {
         principalToInherit = originalPrincipalToInherit;
       }
@@ -903,14 +903,14 @@ nsresult LoadInfoArgsToLoadInfo(const LoadInfoArgs& loadInfoArgs,
 }
 
 void LoadInfoToParentLoadInfoForwarder(
-    nsILoadInfo* aLoadInfo, ParentLoadInfoForwarderArgs* aForwarderArgsOut) {
+    nsILoadInfo153* aLoadInfo, ParentLoadInfoForwarderArgs* aForwarderArgsOut) {
   Maybe<IPCServiceWorkerDescriptor> ipcController;
   Maybe<ServiceWorkerDescriptor> controller(aLoadInfo->GetController());
   if (controller.isSome()) {
     ipcController.emplace(controller.ref().ToIPC());
   }
 
-  uint32_t tainting = nsILoadInfo::TAINTING_BASIC;
+  uint32_t tainting = nsILoadInfo153::TAINTING_BASIC;
   (void)aLoadInfo->GetTainting(&tainting);
 
   Maybe<CookieJarSettingsArgs> cookieJarSettingsArgs;
@@ -971,7 +971,7 @@ void LoadInfoToParentLoadInfoForwarder(
 }
 
 nsresult MergeParentLoadInfoForwarder(
-    ParentLoadInfoForwarderArgs const& aForwarderArgs, nsILoadInfo* aLoadInfo) {
+    ParentLoadInfoForwarderArgs const& aForwarderArgs, nsILoadInfo153* aLoadInfo) {
   nsresult rv;
 
   rv = aLoadInfo->SetAllowInsecureRedirectToDataURI(
@@ -1105,7 +1105,7 @@ nsresult MergeParentLoadInfoForwarder(
 }
 
 void LoadInfoToChildLoadInfoForwarder(
-    nsILoadInfo* aLoadInfo, ChildLoadInfoForwarderArgs* aForwarderArgsOut) {
+    nsILoadInfo153* aLoadInfo, ChildLoadInfoForwarderArgs* aForwarderArgsOut) {
   Maybe<IPCClientInfo> ipcReserved;
   Maybe<ClientInfo> reserved(aLoadInfo->GetReservedClientInfo());
   if (reserved.isSome()) {
@@ -1130,7 +1130,7 @@ void LoadInfoToChildLoadInfoForwarder(
 }
 
 nsresult MergeChildLoadInfoForwarder(
-    const ChildLoadInfoForwarderArgs& aForwarderArgs, nsILoadInfo* aLoadInfo) {
+    const ChildLoadInfoForwarderArgs& aForwarderArgs, nsILoadInfo153* aLoadInfo) {
   Maybe<ClientInfo> reservedClientInfo;
   auto& ipcReserved = aForwarderArgs.reservedClientInfo();
   if (ipcReserved.isSome()) {

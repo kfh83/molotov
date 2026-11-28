@@ -562,7 +562,7 @@ already_AddRefed<DetailedPromise> MediaKeys::Init(ErrorResult& aRv) {
     MOZ_RELEASE_ASSERT(
         channel, "Should either have a channel or should have returned by now");
 
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     MOZ_RELEASE_ASSERT(loadInfo, "Channels should always have LoadInfo");
     mTopLevelPrincipal = loadInfo->GetTopLevelPrincipal();
     if (!mTopLevelPrincipal) {

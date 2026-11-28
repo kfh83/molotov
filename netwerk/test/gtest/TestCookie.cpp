@@ -57,7 +57,7 @@ void SetACookieInternal(nsICookieService* aCookieService, const char* aSpec,
 
   nsCOMPtr<nsIChannel> dummyChannel;
   NS_NewChannel(getter_AddRefs(dummyChannel), uri, specPrincipal,
-                nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+                nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
                 nsIContentPolicy::TYPE_OTHER);
 
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
@@ -68,7 +68,7 @@ void SetACookieInternal(nsICookieService* aCookieService, const char* aSpec,
                 /* shouldResistFingerprinting */ false);
   MOZ_RELEASE_ASSERT(cookieJarSettings);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = dummyChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(dummyChannel);
   loadInfo->SetCookieJarSettings(cookieJarSettings);
 
   for (const char* cookieString : aCookieStrings) {

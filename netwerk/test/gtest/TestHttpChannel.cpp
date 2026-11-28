@@ -7,6 +7,7 @@
 #include "nsNetUtil.h"
 #include "nsIChannel.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsThreadUtils.h"
 #include "nsStringStream.h"
 #include "nsIPrivateBrowsingChannel.h"
@@ -15,11 +16,14 @@
 
 using namespace mozilla;
 
-class FakeListener : public nsIStreamListener, public nsIInterfaceRequestor {
+class FakeListener : public nsIStreamListener,
+                     public nsIStreamListener153,
+                     public nsIInterfaceRequestor {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
 
   enum { Never, OnStart, OnData, OnStop } mCancelIn = Never;
@@ -36,7 +40,8 @@ class FakeListener : public nsIStreamListener, public nsIInterfaceRequestor {
   virtual ~FakeListener() = default;
 };
 
-NS_IMPL_ISUPPORTS(FakeListener, nsIStreamListener, nsIRequestObserver,
+NS_IMPL_ISUPPORTS(FakeListener, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153,
                   nsIInterfaceRequestor)
 
 NS_IMETHODIMP
@@ -96,7 +101,7 @@ TEST(TestHttpChannel, PBAsyncOpen)
   nsCOMPtr<nsIChannel> channel;
   nsresult rv = NS_NewChannel(
       getter_AddRefs(channel), uri, nsContentUtils::GetSystemPrincipal(),
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_OTHER);
   ASSERT_EQ(rv, NS_OK);
 
@@ -112,7 +117,7 @@ TEST(TestHttpChannel, PBAsyncOpen)
   ASSERT_EQ(rv, NS_OK);
   ASSERT_EQ(isPrivate, false);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   OriginAttributes attrs;
   attrs.mPrivateBrowsingId = 1;
   rv = loadInfo->SetOriginAttributes(attrs);
@@ -122,7 +127,7 @@ TEST(TestHttpChannel, PBAsyncOpen)
   ASSERT_EQ(rv, NS_OK);
   ASSERT_EQ(isPrivate, false);
 
-  rv = channel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(channel, listener);
   ASSERT_EQ(rv, NS_OK);
 
   rv = pbchannel->GetIsChannelPrivate(&isPrivate);

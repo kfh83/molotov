@@ -65,7 +65,7 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToFalse() {
         let doc = content.document;
         let exceptionButton = doc.getElementById("exceptionDialogButton");
         exceptionButton.click();
-        return content.docShell.failedChannel.securityInfo.serverCert.getRawDER();
+        return content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.serverCert.getRawDER();
       }
     );
 
@@ -341,7 +341,7 @@ add_task(async function checkPermanentExceptionPref_feltPrivacyToTrue() {
           {},
           content
         );
-        return content.docShell.failedChannel.securityInfo.serverCert.getRawDER();
+        return content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.serverCert.getRawDER();
       }
     );
 

@@ -47,44 +47,44 @@ ProgressCallback.prototype = {
   finish: null,
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIProgressEventSink",
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIProgressEventSink153",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
   getInterface(iid) {
     if (
-      iid.equals(Ci.nsIProgressEventSink) ||
-      iid.equals(Ci.nsIStreamListener) ||
-      iid.equals(Ci.nsIRequestObserver)
+      iid.equals(Ci.nsIProgressEventSink153) ||
+      iid.equals(Ci.nsIStreamListener153) ||
+      iid.equals(Ci.nsIRequestObserver153)
     ) {
       return this;
     }
     throw Components.Exception("", Cr.NS_ERROR_NO_INTERFACE);
   },
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.equal(this._last_callback_handled, TYPE_ONSTATUS);
     this._got_onstartrequest = true;
     this._last_callback_handled = TYPE_ONSTARTREQUEST;
 
     this._listener = new ChannelListener(checkRequest, request);
-    this._listener.onStartRequest(request);
+    this._listener.onStartRequest153(request);
   },
 
-  onDataAvailable(request, data, offset, count) {
+  onDataAvailable153(request, data, offset, count) {
     Assert.equal(this._last_callback_handled, TYPE_ONPROGRESS);
     this._last_callback_handled = TYPE_ONDATAAVAILABLE;
 
-    this._listener.onDataAvailable(request, data, offset, count);
+    this._listener.onDataAvailable153(request, data, offset, count);
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(this._last_callback_handled, TYPE_ONDATAAVAILABLE);
     Assert.ok(this._got_onstatus_after_onstartrequest);
     this._last_callback_handled = TYPE_ONSTOPREQUEST;
 
-    this._listener.onStopRequest(request, status);
+    this._listener.onStopRequest153(request, status);
     delete this._listener;
 
     check_http_info(request, this.expected_httpVersion, using_proxy);
@@ -92,7 +92,7 @@ ProgressCallback.prototype = {
     this.finish();
   },
 
-  onProgress(request, progress, progressMax) {
+  onProgress153(request, progress, progressMax) {
     Assert.equal(this._last_callback_handled, TYPE_ONSTATUS);
     this._last_callback_handled = TYPE_ONPROGRESS;
 
@@ -101,7 +101,7 @@ ProgressCallback.prototype = {
     max = progressMax;
   },
 
-  onStatus(request, status, statusArg) {
+  onStatus153(request, status, statusArg) {
     if (!this._got_onstartrequest) {
       // Ensure that all messages before onStartRequest are onStatus
       if (this._last_callback_handled) {
@@ -130,7 +130,7 @@ function chanPromise(uri, statusArg, version) {
     chan.notificationCallbacks = listener;
     listener.expected_httpVersion = version;
     listener.finish = resolve;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 

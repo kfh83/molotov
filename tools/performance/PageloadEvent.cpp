@@ -158,8 +158,8 @@ bool PageloadEventData::MaybeSetPublicRegistrableDomain(nsCOMPtr<nsIURI> aURI,
   }
 
   // Make sure the IP address range of the host is public.
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
-  if (loadInfo->GetIpAddressSpace() != nsILoadInfo::IPAddressSpace::Public) {
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
+  if (loadInfo->GetIpAddressSpace() != nsILoadInfo153::IPAddressSpace::Public) {
     return false;
   }
 

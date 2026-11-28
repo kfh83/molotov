@@ -23,7 +23,7 @@ class CSPService : public nsIContentPolicy, public nsIChannelEventSink {
 
   // helper function to avoid creating a new instance of the
   // cspservice everytime we call content policies.
-  static nsresult ConsultCSP(nsIURI* aContentLocation, nsILoadInfo* aLoadInfo,
+  static nsresult ConsultCSP(nsIURI* aContentLocation, nsILoadInfo153* aLoadInfo,
                              int16_t* aDecision);
 
   // Static helper to check CSP when doing a channel redirect.
@@ -31,7 +31,7 @@ class CSPService : public nsIContentPolicy, public nsIChannelEventSink {
   // AsyncOnChannelRedirect/nsIAsyncVerifyRedirectCallback. Optionally returns
   // an nsresult to Cancel the old channel with.
   static nsresult ConsultCSPForRedirect(nsIURI* aOriginalURI, nsIURI* aNewURI,
-                                        nsILoadInfo* aLoadInfo,
+                                        nsILoadInfo153* aLoadInfo,
                                         mozilla::Maybe<nsresult>& aCancelCode);
 
  protected:

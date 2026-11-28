@@ -266,16 +266,16 @@ const TESTS = [
 function ChannelListener() {}
 
 ChannelListener.prototype = {
-  onStartRequest(request) {
+  onStartRequest153(request) {
     var chan = request.QueryInterface(Ci.nsIChannel);
     var httpChan = chan.QueryInterface(Ci.nsIHttpChannel);
     var authHeader = httpChan.getRequestHeader("Authorization");
     Assert.equal(authHeader, "Basic user:pass", curTest.description);
   },
-  onDataAvailable() {
+  onDataAvailable153() {
     do_throw("Should not get any data!");
   },
-  onStopRequest(request) {
+  onStopRequest153(request) {
     var chan = request.QueryInterface(Ci.nsIChannel);
     let requestURL = chan.URI;
     Assert.equal(
@@ -323,7 +323,7 @@ function setUpChannel() {
     uri: HTTP_TEST_URL + TEST_PATH,
     loadingPrincipal: principal,
     contentPolicyType: curTest.contentType,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
   });
   chan.QueryInterface(Ci.nsIHttpChannel);
   chan.requestMethod = "GET";
@@ -358,7 +358,7 @@ function run_next_test() {
   setUpPrefs();
 
   channel = setUpChannel();
-  channel.asyncOpen(new ChannelListener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener());
 }
 
 function run_test() {

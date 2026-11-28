@@ -88,7 +88,7 @@ PerformanceStorageWorker::PerformanceStorageWorker()
 PerformanceStorageWorker::~PerformanceStorageWorker() = default;
 
 void PerformanceStorageWorker::AddEntry(nsIHttpChannel* aChannel,
-                                        nsITimedChannel* aTimedChannel) {
+                                        nsITimedChannel153* aTimedChannel) {
   MOZ_ASSERT(NS_IsMainThread());
 
   MutexAutoLock lock(mMutex);

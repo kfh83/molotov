@@ -49,23 +49,29 @@ class nsBaseChannel
     : public nsHashPropertyBag,
       public nsIBaseChannel,
       public nsIChannel,
+      public nsIChannel153,
       public nsIThreadRetargetableRequest,
+      public nsIThreadRetargetableRequest153,
       public nsIInterfaceRequestor,
       public nsITransportEventSink,
       public nsIAsyncVerifyRedirectCallback,
       public mozilla::net::PrivateBrowsingChannel<nsBaseChannel>,
       public mozilla::net::NeckoTargetHolder,
-      protected nsIThreadRetargetableStreamListener {
+      protected nsIThreadRetargetableStreamListener153,
+      protected nsIThreadRetargetableStreamListener,
+      protected nsIStreamListener {
  public:
   NS_DECL_ISUPPORTS_INHERITED
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
   NS_DECL_NSIBASECHANNEL
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSITRANSPORTEVENTSINK
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
-  NS_DECL_NSITHREADRETARGETABLEREQUEST
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLEREQUEST153
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   nsBaseChannel();
 
@@ -117,7 +123,7 @@ class nsBaseChannel
   // an underling stream pump (which would keep to be pumping data even after
   // the channel has been canceled and nothing is going to handle the data
   // available, e.g. see Bug 1706594).
-  virtual nsresult BeginAsyncRead(nsIStreamListener* listener,
+  virtual nsresult BeginAsyncRead(nsIStreamListener153* listener,
                                   nsIRequest** request,
                                   nsICancelable** cancelableRequest) {
     return NS_ERROR_NOT_IMPLEMENTED;
@@ -216,8 +222,10 @@ class nsBaseChannel
 
   // Some subclasses may wish to manually insert a stream listener between this
   // and the channel's listener.  The following methods make that possible.
-  void SetStreamListener(nsIStreamListener* listener) { mListener = listener; }
-  nsIStreamListener* StreamListener() { return mListener; }
+  void SetStreamListener(nsIStreamListener153* listener) {
+    mListener = listener;
+  }
+  nsIStreamListener153* StreamListener() { return mListener; }
 
  protected:
   void DisallowThreadRetargeting() { mAllowThreadRetargeting = false; }
@@ -225,8 +233,9 @@ class nsBaseChannel
   virtual void SetupNeckoTarget();
 
  private:
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   // Called to setup mPump and call AsyncRead on it.
   nsresult BeginPumpingData();
@@ -278,7 +287,7 @@ class nsBaseChannel
   RefPtr<nsIRequest> mRequest;
   nsCOMPtr<nsICancelable> mCancelableAsyncRequest;
   bool mPumpingData{false};
-  nsCOMPtr<nsIProgressEventSink> mProgressSink;
+  nsCOMPtr<nsIProgressEventSink153> mProgressSink;
   nsCOMPtr<nsIURI> mOriginalURI;
   nsCOMPtr<nsISupports> mOwner;
   nsCOMPtr<nsITransportSecurityInfo> mSecurityInfo;
@@ -298,9 +307,9 @@ class nsBaseChannel
   nsCString mContentCharset;
   nsCOMPtr<nsIURI> mURI;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   nsresult mStatus{NS_OK};
   uint32_t mContentDispositionHint{UINT32_MAX};
   mozilla::UniquePtr<nsString> mContentDispositionFilename;

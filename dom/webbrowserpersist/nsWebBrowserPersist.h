@@ -35,7 +35,10 @@ using ClosePromise = mozilla::MozPromise<nsresult, nsresult, true>;
 
 class nsWebBrowserPersist final : public nsIInterfaceRequestor,
                                   public nsIWebBrowserPersist,
+                                  public nsIThreadRetargetableStreamListener153,
+                                  public nsIStreamListener,
                                   public nsIThreadRetargetableStreamListener,
+                                  public nsIProgressEventSink153,
                                   public nsIProgressEventSink,
                                   public nsSupportsWeakReference {
   friend class nsEncoderNodeFixup;
@@ -48,10 +51,12 @@ class nsWebBrowserPersist final : public nsIInterfaceRequestor,
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSICANCELABLE
   NS_DECL_NSIWEBBROWSERPERSIST
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSIPROGRESSEVENTSINK
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSIPROGRESSEVENTSINK153
+  NS_DECL_NSIPROGRESSEVENTSINK_52_ADAPTER
 
   // Private members
  private:
@@ -153,7 +158,7 @@ class nsWebBrowserPersist final : public nsIInterfaceRequestor,
    * progress notification.
    */
   nsCOMPtr<nsIWebProgressListener2> mProgressListener2;
-  nsCOMPtr<nsIProgressEventSink> mEventSink;
+  nsCOMPtr<nsIProgressEventSink153> mEventSink;
   mozilla::Mutex mOutputMapMutex MOZ_UNANNOTATED;
   nsClassHashtable<nsISupportsHashKey, OutputData> mOutputMap;
   nsClassHashtable<nsISupportsHashKey, UploadData> mUploadList;

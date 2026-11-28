@@ -49,6 +49,7 @@
 #include "nsICSSLoaderObserver.h"
 #include "nsICachingChannel.h"
 #include "nsIClassOfService.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIClassifiedChannel.h"
 #include "nsIContent.h"
 #include "nsIContentInlines.h"
@@ -649,7 +650,7 @@ void SheetLoadData::OnStartRequest(nsIRequest* aRequest) {
     return;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   mTainting = loadInfo->GetTainting();
 
   nsCOMPtr<nsIURI> originalURI;
@@ -684,7 +685,7 @@ void SheetLoadData::OnStartRequest(nsIRequest* aRequest) {
     if (!mLoader->LoaderPrincipal()->Subsumes(mSheet->Principal())) {
       return false;
     }
-    if (nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(channel)) {
+    if (nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(channel)) {
       bool allRedirectsSameOrigin = false;
       bool hadCrossOriginRedirects =
           NS_SUCCEEDED(timedChannel->GetAllRedirectsSameOriginIgnoringInternal(
@@ -823,7 +824,7 @@ static nsSecurityFlags ComputeSecurityFlags(CORSMode aCORSMode) {
       nsContentSecurityManager::ComputeSecurityFlags(
           aCORSMode, nsContentSecurityManager::CORSSecurityMapping::
                          CORS_NONE_MAPS_TO_INHERITED_CONTEXT);
-  securityFlags |= nsILoadInfo::SEC_ALLOW_CHROME;
+  securityFlags |= nsILoadInfo153::SEC_ALLOW_CHROME;
   return securityFlags;
 }
 
@@ -847,9 +848,9 @@ nsresult Loader::CheckContentPolicy(
   nsContentPolicyType contentPolicyType =
       ComputeContentPolicyType(aPreloadKind);
 
-  nsCOMPtr<nsILoadInfo> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
+  nsCOMPtr<nsILoadInfo153> secCheckLoadInfo = MOZ_TRY(net::LoadInfo::Create(
       aLoadingPrincipal, aTriggeringPrincipal, aRequestingNode,
-      nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, contentPolicyType));
+      nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK, contentPolicyType));
   secCheckLoadInfo->SetCspNonce(aNonce);
 
   // Required for IntegrityPolicy checks.
@@ -875,10 +876,10 @@ nsresult Loader::CheckContentPolicy(
           nsCOMPtr<nsIChannel> channel;
           NS_NewChannel(
               getter_AddRefs(channel), targetURI, requestingNode,
-              nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+              nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
               contentPolicyType);
           NS_SetRequestBlockingReason(
-              channel, nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_GENERAL);
+              channel, nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_GENERAL);
           nsCOMPtr<nsIObserverService> obsService =
               services::GetObserverService();
           if (obsService) {
@@ -1148,7 +1149,7 @@ nsresult Loader::NewStyleSheetChannel(SheetLoadData& aLoadData,
                         securityFlags, contentPolicyType, cookieJarSettings,
                         /* aPerformanceStorage = */ nullptr, loadGroup));
 
-  nsCOMPtr<nsILoadInfo> loadInfo = (*aOutChannel)->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(*aOutChannel);
   loadInfo->SetTriggeringFirstPartyClassificationFlags(
       triggeringClassificationFlags.firstPartyFlags);
   loadInfo->SetTriggeringThirdPartyClassificationFlags(
@@ -1179,7 +1180,7 @@ nsresult Loader::LoadSheetSyncInternal(SheetLoadData& aLoadData,
     return rv;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   loadInfo->SetCspNonce(aLoadData.Nonce());
 
 #ifdef DEBUG
@@ -1371,7 +1372,7 @@ void Loader::AdjustPriority(const SheetLoadData& aLoadData,
   LogPriorityMapping(sCssLoaderLog, aLoadData.mFetchPriority, adjustedPriority);
 #endif
 
-  if (nsCOMPtr<nsIClassOfService> cos = do_QueryInterface(aChannel)) {
+  if (nsCOMPtr<nsIClassOfService153> cos = do_QueryInterface(aChannel)) {
     cos->SetFetchPriorityDOM(aLoadData.mFetchPriority);
   }
 }
@@ -1397,7 +1398,7 @@ nsresult Loader::LoadSheetAsyncInternal(SheetLoadData& aLoadData,
     return rv;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   loadInfo->SetCspNonce(aLoadData.Nonce());
   loadInfo->SetIntegrityMetadata(sriMetadata.GetIntegrityString());
 
@@ -1420,7 +1421,7 @@ nsresult Loader::LoadSheetAsyncInternal(SheetLoadData& aLoadData,
     }
 
     // Set the initiator type
-    if (nsCOMPtr<nsITimedChannel> timedChannel =
+    if (nsCOMPtr<nsITimedChannel153> timedChannel =
             do_QueryInterface(httpChannel)) {
       timedChannel->SetInitiatorType(aLoadData.InitiatorTypeString());
       if (aLoadData.mParentData &&
@@ -1470,7 +1471,7 @@ nsresult Loader::LoadSheetAsyncInternal(SheetLoadData& aLoadData,
     rv = channelInternal->SetEarlyHintPreloaderId(aEarlyHintPreloaderId);
     NS_ENSURE_SUCCESS(rv, rv);
   }
-  rv = channel->AsyncOpen(streamLoader);
+  rv = NS_AsyncOpen153(channel, streamLoader);
   if (NS_FAILED(rv)) {
     LOG_ERROR(("  Failed to create stream loader"));
     streamLoader->ChannelOpenFailed(rv);

@@ -69,7 +69,7 @@ add_task(async function test_connection_limit() {
       let chan = makeChan(`${server.origin()}/test`);
       promises.push(
         new Promise(resolve => {
-          chan.asyncOpen(
+          chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
             new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL)
           );
         })

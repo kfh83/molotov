@@ -1406,7 +1406,7 @@ this.AntiTracking = {
           {}
         ),
         securityFlags:
-          Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+          Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
         contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
       });
 
@@ -1416,12 +1416,12 @@ this.AntiTracking = {
 
       function Listener() {}
       Listener.prototype = {
-        onStartRequest() {},
-        onDataAvailable(request, stream, off, cnt) {
+        onStartRequest153() {},
+        onDataAvailable153(request, stream, off, cnt) {
           // Consume the data to prevent hitting the assertion.
           NetUtil.readInputStreamToString(stream, cnt);
         },
-        onStopRequest(request) {
+        onStopRequest153(request) {
           let status = request.QueryInterface(Ci.nsIHttpChannel).responseStatus;
           if (status == 200) {
             resolve();
@@ -1431,7 +1431,7 @@ this.AntiTracking = {
         },
       };
       let listener = new Listener();
-      channel.asyncOpen(listener);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
 
     return !!(

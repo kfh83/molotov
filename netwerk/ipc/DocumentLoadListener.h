@@ -89,10 +89,13 @@ class LoadInfo;
 class DocumentLoadListener : public nsIInterfaceRequestor,
                              public nsIAsyncVerifyRedirectReadyCallback,
                              public nsIParentChannel,
+                             public nsIParentChannel153,
                              public nsIChannelEventSink,
+                             public nsIChannelEventSink153,
                              public HttpChannelSecurityWarningReporter,
                              public nsIMultiPartChannelListener,
                              public nsIProgressEventSink,
+                             public nsIProgressEventSink153,
                              public nsIEarlyHintObserver {
  public:
   // See the comment on GetLoadingBrowsingContext for explanation of
@@ -197,14 +200,17 @@ class DocumentLoadListener : public nsIInterfaceRequestor,
   RefPtr<OpenPromise> ClaimParentLoad(Maybe<uint64_t> aChannelId);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIPARENTCHANNEL
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
+  NS_DECL_NSIPARENTCHANNEL153
+  NS_DECL_NSIPARENTCHANNEL_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIASYNCVERIFYREDIRECTREADYCALLBACK
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIMULTIPARTCHANNELLISTENER
-  NS_DECL_NSIPROGRESSEVENTSINK
+  NS_DECL_NSIPROGRESSEVENTSINK153
+  NS_DECL_NSIPROGRESSEVENTSINK_52_ADAPTER
   NS_DECL_NSIEARLYHINTOBSERVER
 
   // We suspend the underlying channel when replacing ourselves with
@@ -213,7 +219,7 @@ class DocumentLoadListener : public nsIInterfaceRequestor,
   // forwards any nsIStreamListener messages that arrived while we
   // were suspended (which might have failed).
   // Returns true if the channel was finished before we could resume it.
-  bool ResumeSuspendedChannel(nsIStreamListener* aListener);
+  bool ResumeSuspendedChannel(nsIStreamListener153* aListener);
 
   NS_INLINE_DECL_STATIC_IID(DOCUMENT_LOAD_LISTENER_IID)
 
@@ -412,7 +418,7 @@ class DocumentLoadListener : public nsIInterfaceRequestor,
 
   void AddURIVisit(nsIChannel* aChannel, uint32_t aLoadFlags);
   bool HasCrossOriginOpenerPolicyMismatch() const;
-  void ApplyPendingFunctions(nsIParentChannel* aChannel) const;
+  void ApplyPendingFunctions(nsIParentChannel153* aChannel) const;
 
   void Disconnect(bool aContinueNavigating);
 

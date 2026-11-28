@@ -392,7 +392,7 @@ void ServiceWorkerScopeAndScriptAreValid(const ClientInfo& aClientInfo,
             principal,  // loading principal
             principal,  // triggering principal
             maybeDoc,   // loading node
-            nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+            nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
             nsIContentPolicy::TYPE_INTERNAL_SERVICE_WORKER, Some(aClientInfo));
     if (NS_WARN_IF(maybeLoadInfo.isErr())) {
       aResult.ThrowSecurityError("Script URL is not allowed by policy.");

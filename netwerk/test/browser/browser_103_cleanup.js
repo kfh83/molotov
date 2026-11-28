@@ -38,7 +38,7 @@ add_task(async function test_103_cancel_parent_connect() {
 
   let [subject] = await observed;
   Assert.equal(
-    subject.QueryInterface(Ci.nsIChannel).canceledReason,
+    subject.QueryInterface(Ci.nsIChannel).QueryInterface(Ci.nsIRequest153).canceledReason,
     "parent-connect-timeout"
   );
   Assert.ok(!connectedBack, "the content process must not connect back");

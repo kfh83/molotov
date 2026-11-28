@@ -39,7 +39,7 @@ function new_file_channel(file) {
       uri,
       {}
     ),
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   });
 }
@@ -65,11 +65,11 @@ FileStreamListener.prototype = {
   },
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     if (this._got_onstartrequest) {
       do_throw("Got second onStartRequest event!");
     }
@@ -84,7 +84,7 @@ FileStreamListener.prototype = {
     }
   },
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     if (!this._got_onstartrequest) {
       do_throw("onDataAvailable without onStartRequest event!");
     }
@@ -98,7 +98,7 @@ FileStreamListener.prototype = {
     this._buffer = this._buffer.concat(read_stream(stream, count));
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     if (!this._got_onstartrequest) {
       do_throw("onStopRequest without onStartRequest event!");
     }
@@ -154,7 +154,7 @@ function test_read_file() {
   }
 
   chan.contentType = special_type;
-  chan.asyncOpen(new FileStreamListener(on_read_complete));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new FileStreamListener(on_read_complete));
 }
 
 function do_test_read_dir(set_type, expected_type) {
@@ -189,7 +189,7 @@ function do_test_read_dir(set_type, expected_type) {
   if (set_type) {
     chan.contentType = expected_type;
   }
-  chan.asyncOpen(new FileStreamListener(on_read_complete));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new FileStreamListener(on_read_complete));
 }
 
 function test_read_dir_1() {
@@ -256,7 +256,7 @@ function test_upload_file() {
   }
 
   chan.contentType = special_type;
-  chan.asyncOpen(new FileStreamListener(on_upload_complete));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new FileStreamListener(on_upload_complete));
 }
 
 function test_load_shelllink() {

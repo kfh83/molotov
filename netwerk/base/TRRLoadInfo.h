@@ -18,15 +18,16 @@ namespace net {
 // TRRLoadInfo is designed to be used by TRRServiceChannel only. Most of
 // nsILoadInfo functions are not implemented since TRRLoadInfo needs to
 // support off main thread.
-class TRRLoadInfo final : public nsILoadInfo {
+class TRRLoadInfo final : public nsILoadInfo153 {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
   NS_DECL_NSILOADINFO
+  NS_DECL_NSILOADINFO153
 
   TRRLoadInfo(nsIURI* aResultPrincipalURI,
               nsContentPolicyType aContentPolicyType);
 
-  already_AddRefed<nsILoadInfo> Clone() const;
+  already_AddRefed<nsILoadInfo153> Clone() const;
 
  private:
   virtual ~TRRLoadInfo() = default;

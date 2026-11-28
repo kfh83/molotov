@@ -904,7 +904,7 @@ nsresult nsExpatDriver::OpenInputStreamFromExternalDTD(const char16_t* aFPIStr,
     localURI.swap(uri);
     rv = NS_NewChannel(getter_AddRefs(channel), uri,
                        nsContentUtils::GetSystemPrincipal(),
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_DTD);
     NS_ENSURE_SUCCESS(rv, rv);
   } else {
@@ -922,8 +922,8 @@ nsresult nsExpatDriver::OpenInputStreamFromExternalDTD(const char16_t* aFPIStr,
         }
         rv = NS_NewChannel(
             getter_AddRefs(channel), uri, doc,
-            nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
-                nsILoadInfo::SEC_ALLOW_CHROME,
+            nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
+                nsILoadInfo153::SEC_ALLOW_CHROME,
             policyType);
         NS_ENSURE_SUCCESS(rv, rv);
       }
@@ -933,8 +933,8 @@ nsresult nsExpatDriver::OpenInputStreamFromExternalDTD(const char16_t* aFPIStr,
           mozilla::NullPrincipal::CreateWithoutOriginAttributes();
       rv = NS_NewChannel(
           getter_AddRefs(channel), uri, nullPrincipal,
-          nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
-              nsILoadInfo::SEC_ALLOW_CHROME,
+          nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
+              nsILoadInfo153::SEC_ALLOW_CHROME,
           policyType);
       NS_ENSURE_SUCCESS(rv, rv);
     }

@@ -23,7 +23,7 @@ using PermissionPromptCallback =
 class LNAPermissionRequest final : public dom::ContentPermissionRequestBase {
  public:
   LNAPermissionRequest(PermissionPromptCallback&& aCallback,
-                       nsILoadInfo* aLoadInfo, const nsACString& aType);
+                       nsILoadInfo153* aLoadInfo, const nsACString& aType);
 
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_CYCLE_COLLECTION_CLASS_INHERITED(LNAPermissionRequest,
@@ -40,7 +40,7 @@ class LNAPermissionRequest final : public dom::ContentPermissionRequestBase {
 
  private:
   ~LNAPermissionRequest() = default;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   RefPtr<mozilla::dom::BrowsingContext> mBrowsingContext;
   PermissionPromptCallback mPermissionPromptCallback;
   bool mPromptWasShown = false;

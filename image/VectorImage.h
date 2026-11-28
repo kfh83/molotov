@@ -24,11 +24,14 @@ class SVGRootRenderingObserver;
 class SVGLoadEventListener;
 class SVGParseCompleteListener;
 
-class VectorImage final : public ImageResource, public nsIStreamListener {
+class VectorImage final : public ImageResource,
+                          public nsIStreamListener,
+                          public nsIStreamListener153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_IMGICONTAINER
 
   // (no public constructor - use ImageFactory)

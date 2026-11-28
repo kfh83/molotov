@@ -21,6 +21,7 @@
 #include "nsCRT.h"
 #include "nsNetCID.h"
 #include "nsNetUtil.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nspr.h"
 #include <algorithm>
 
@@ -36,7 +37,8 @@ mozilla::LazyLogModule MCD("MCD");
 // nsISupports Implementation
 
 NS_IMPL_ISUPPORTS(nsAutoConfig, nsITimerCallback, nsIStreamListener,
-                  nsIObserver, nsIRequestObserver, nsISupportsWeakReference,
+                  nsIStreamListener153, nsIObserver, nsIRequestObserver,
+                  nsIRequestObserver153, nsISupportsWeakReference,
                   nsINamed)
 
 nsAutoConfig::nsAutoConfig() = default;
@@ -245,7 +247,7 @@ nsresult nsAutoConfig::downloadAutoConfig() {
   // open a channel for the url
   rv = NS_NewChannel(
       getter_AddRefs(channel), url, nsContentUtils::GetSystemPrincipal(),
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_OTHER,
       nullptr,  // nsICookieJarSettings
       nullptr,  // PerformanceStorage
@@ -255,7 +257,7 @@ nsresult nsAutoConfig::downloadAutoConfig() {
 
   if (NS_FAILED(rv)) return rv;
 
-  rv = channel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(channel, this);
   if (NS_FAILED(rv)) {
     readOfflineFile();
     return rv;

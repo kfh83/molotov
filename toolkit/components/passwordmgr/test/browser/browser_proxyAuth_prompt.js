@@ -15,10 +15,10 @@ function initProxy() {
 
       onProxyAvailable(_req, _uri, _pi, _status) {
         class ProxyChannelListener {
-          onStartRequest(_request) {
+          onStartRequest153(_request) {
             resolve(proxyChannel);
           }
-          onStopRequest(_request, _status) {}
+          onStopRequest153(_request, _status) {}
         }
         // I'm cheating a bit here... We should probably do some magic foo to get
         // something implementing nsIProxiedProtocolHandler and then call

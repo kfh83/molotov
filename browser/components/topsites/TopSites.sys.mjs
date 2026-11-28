@@ -1258,7 +1258,7 @@ export class FaviconProvider {
       uri: faviconURI,
       loadingPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
       securityFlags:
-        Ci.nsILoadInfo.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
+        Ci.nsILoadInfo153.SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
         Ci.nsILoadInfo.SEC_ALLOW_CHROME |
         Ci.nsILoadInfo.SEC_DISALLOW_SCRIPT,
       contentPolicyType: Ci.nsIContentPolicy.TYPE_INTERNAL_IMAGE_FAVICON,

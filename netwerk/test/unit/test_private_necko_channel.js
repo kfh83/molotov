@@ -28,7 +28,7 @@ function run_test() {
   channel.QueryInterface(Ci.nsIPrivateBrowsingChannel);
   channel.setPrivate(true);
 
-  channel.asyncOpen(new ChannelListener(checkRequest, channel));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkRequest, channel));
 
   do_test_pending();
 }

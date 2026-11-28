@@ -380,7 +380,7 @@ void IntegrityPolicyWAICT::FetchManifest() {
   nsCOMPtr<nsIStreamLoader> loader;
   rv = NS_NewStreamLoader(
       getter_AddRefs(loader), uri, this, mPrincipal,
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_OTHER, /* aLoadGroup */ nullptr,
       /* aCallbacks */ nullptr, /* aLoadFlags */ nsIRequest::LOAD_BACKGROUND);
   if (NS_FAILED(rv)) {

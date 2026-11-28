@@ -402,12 +402,12 @@ nsresult AntiTrackingUtils::TestStoragePermissionInParent(
 }
 
 /* static */
-nsILoadInfo::StoragePermissionState
+nsILoadInfo153::StoragePermissionState
 AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel);
   MOZ_DIAGNOSTIC_ASSERT(XRE_IsParentProcess());
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
 
   auto policyType = loadInfo->GetExternalContentPolicyType();
@@ -416,13 +416,13 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
   // window should always has 'hasStoragePermission' flag as false. So, we can
   // return here directly.
   if (policyType == ExtContentPolicy::TYPE_DOCUMENT) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   nsresult rv =
       loadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
   if (NS_WARN_IF(NS_FAILED(rv))) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   int32_t cookieBehavior = cookieJarSettings->GetCookieBehavior();
@@ -433,13 +433,13 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
   // update or check the storage permission if the cookie behavior is not
   // belongs to these three.
   if (!net::CookieJarSettings::IsRejectThirdPartyContexts(cookieBehavior)) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   RefPtr<BrowsingContext> bc;
   rv = loadInfo->GetTargetBrowsingContext(getter_AddRefs(bc));
   if (NS_WARN_IF(NS_FAILED(rv)) || !bc) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   uint64_t targetWindowId = GetTopLevelAntiTrackingWindowId(bc);
@@ -450,7 +450,7 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
         WindowGlobalParent::GetByInnerWindowId(targetWindowId);
 
     if (NS_WARN_IF(!wgp)) {
-      return nsILoadInfo::NoStoragePermission;
+      return nsILoadInfo153::NoStoragePermission;
     }
 
     targetPrincipal = wgp->DocumentPrincipal();
@@ -483,17 +483,17 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
 
   // Cannot get the target principal, bail out.
   if (NS_WARN_IF(!targetPrincipal)) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   if (targetPrincipal->IsSystemPrincipal()) {
-    return nsILoadInfo::HasStoragePermission;
+    return nsILoadInfo153::HasStoragePermission;
   }
 
   nsCOMPtr<nsIURI> trackingURI;
   rv = aChannel->GetURI(getter_AddRefs(trackingURI));
   if (NS_WARN_IF(NS_FAILED(rv))) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   nsCOMPtr<nsIPrincipal> trackingPrincipal =
@@ -506,18 +506,18 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
     nsAutoCString trackingOrigin;
     if (NS_FAILED(targetPrincipal->GetOriginNoSuffix(targetOrigin)) ||
         NS_FAILED(trackingPrincipal->GetOriginNoSuffix(trackingOrigin))) {
-      return nsILoadInfo::NoStoragePermission;
+      return nsILoadInfo153::NoStoragePermission;
     }
 
     // Check whether the third-party channel is on any allow lists. We check
     // the partitioning exception list and the content blocking allow list.
     if (PartitioningExceptionList::Check(targetOrigin, trackingOrigin)) {
-      return nsILoadInfo::StoragePermissionAllowListed;
+      return nsILoadInfo153::StoragePermissionAllowListed;
     }
 
     nsCOMPtr<nsIHttpChannel> httpChannel = do_QueryInterface(aChannel);
     if (httpChannel && ContentBlockingAllowList::Check(httpChannel)) {
-      return nsILoadInfo::StoragePermissionAllowListed;
+      return nsILoadInfo153::StoragePermissionAllowListed;
     }
   }
 
@@ -526,25 +526,25 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
 
   if (AntiTrackingUtils::CheckStoragePermission(
           targetPrincipal, type, NS_UsePrivateBrowsing(aChannel))) {
-    return nsILoadInfo::HasStoragePermission;
+    return nsILoadInfo153::HasStoragePermission;
   }
 
   WindowContext* wc = bc->GetCurrentWindowContext();
   if (!wc) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
   WindowGlobalParent* wgp = wc->Canonical();
   if (!wgp) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
   nsIPrincipal* framePrincipal = wgp->DocumentPrincipal();
   if (!framePrincipal) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   RefPtr<net::HttpBaseChannel> httpBaseChannel = do_QueryObject(aChannel);
   if (httpBaseChannel && httpBaseChannel->HasRedirectTaintedOrigin()) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   if (policyType == ExtContentPolicy::TYPE_SUBDOCUMENT) {
@@ -554,7 +554,7 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
     uint64_t triggeringWindowId;
     rv = loadInfo->GetTriggeringWindowId(&triggeringWindowId);
     if (NS_WARN_IF(NS_FAILED(rv))) {
-      return nsILoadInfo::NoStoragePermission;
+      return nsILoadInfo153::NoStoragePermission;
     }
 
     nsIScriptSecurityManager* ssm = nsContentUtils::GetSecurityManager();
@@ -562,7 +562,7 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
     rv = ssm->GetChannelResultPrincipal(aChannel,
                                         getter_AddRefs(channelResultPrincipal));
     if (NS_WARN_IF(NS_FAILED(rv))) {
-      return nsILoadInfo::NoStoragePermission;
+      return nsILoadInfo153::NoStoragePermission;
     }
     RefPtr<net::HttpBaseChannel> httpChannel = do_QueryObject(aChannel);
     bool crossSiteInitiated = false;
@@ -584,7 +584,7 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
     if (!crossSiteInitiated && triggeringWindowHasStorageAccess &&
         trackingPrincipal->Equals(framePrincipal) && httpChannel &&
         !httpChannel->HasRedirectTaintedOrigin()) {
-      return nsILoadInfo::HasStoragePermission;
+      return nsILoadInfo153::HasStoragePermission;
     }
   } else if (!bc->IsTop()) {
     // For subframe resources, check if the document has storage access
@@ -592,7 +592,7 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
     bool isThirdParty = true;
     nsresult rv = framePrincipal->IsThirdPartyURI(trackingURI, &isThirdParty);
     if (NS_SUCCEEDED(rv) && wc->GetUsingStorageAccess() && !isThirdParty) {
-      return nsILoadInfo::HasStoragePermission;
+      return nsILoadInfo153::HasStoragePermission;
     }
   }
 
@@ -601,7 +601,7 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
   // if instructed by the server via the "Activate-Storage-Access"-header.
   // Storage-Access headers are only sent in secure context
   if (!nsMixedContentBlocker::IsPotentiallyTrustworthyOrigin(trackingURI)) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
 
   // In case Storage-Access was granted to the origin prior with the
@@ -611,14 +611,14 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
   rv = AntiTrackingUtils::TestStoragePermissionInParent(
       targetPrincipal, trackingPrincipal, &result);
   if (NS_WARN_IF(NS_FAILED(rv))) {
-    return nsILoadInfo::NoStoragePermission;
+    return nsILoadInfo153::NoStoragePermission;
   }
   if (result == nsIPermissionManager::ALLOW_ACTION) {
     if (RefPtr<net::nsHttpChannel> httpChannel = do_QueryObject(aChannel)) {
       if (httpChannel->StorageAccessReloadedChannel()) {
-        return nsILoadInfo::HasStoragePermission;
+        return nsILoadInfo153::HasStoragePermission;
       } else {
-        return nsILoadInfo::InactiveStoragePermission;
+        return nsILoadInfo153::InactiveStoragePermission;
       }
     }
   }
@@ -631,30 +631,30 @@ AntiTrackingUtils::GetStoragePermissionStateInParent(nsIChannel* aChannel) {
       bool isAB = true;
       rv = targetPrincipal->IsThirdPartyURI(trackingURI, &isAB);
       if (NS_FAILED(rv)) {
-        return nsILoadInfo::NoStoragePermission;
+        return nsILoadInfo153::NoStoragePermission;
       }
       if (isAB) {
         // Third party resource, that could potentially have storage access
         // Sending "Sec-Fetch-Storage-Access: none"
-        return nsILoadInfo::DisabledStoragePermission;
+        return nsILoadInfo153::DisabledStoragePermission;
       } else {
         if (httpChannel->StorageAccessReloadedChannel()) {
           // The server sent a retry response after we sent the "inactive"
           // activate storage-access
           // Sending "Sec-Fetch-Storage-Access: active"
-          return nsILoadInfo::HasStoragePermission;
+          return nsILoadInfo153::HasStoragePermission;
         } else {
           // The site could has implicit storage-access due to ABA scenario.
           // Let the server know that replying with "retry" will lead to us
           // reloading the channel with storage-access enabled.
           // Sending "Sec-Fetch-Storage-Access: inactive"
-          return nsILoadInfo::InactiveStoragePermission;
+          return nsILoadInfo153::InactiveStoragePermission;
         }
       }
     }
   }
 
-  return nsILoadInfo::NoStoragePermission;
+  return nsILoadInfo153::NoStoragePermission;
 }
 
 // static
@@ -664,11 +664,11 @@ nsresult AntiTrackingUtils::ActivateStoragePermissionStateInParent(
   MOZ_DIAGNOSTIC_ASSERT(XRE_IsParentProcess());
 
   if (GetStoragePermissionStateInParent(aChannel) !=
-      nsILoadInfo::InactiveStoragePermission) {
+      nsILoadInfo153::InactiveStoragePermission) {
     return NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (NS_WARN_IF(!loadInfo)) {
     return NS_ERROR_FAILURE;
   }
@@ -676,13 +676,13 @@ nsresult AntiTrackingUtils::ActivateStoragePermissionStateInParent(
 #ifdef DEBUG
   // We are only allowed to transition from "Inactive" to "Has". Parent function
   // should check this condition, but check here again to make extra sure.
-  nsILoadInfo::StoragePermissionState currentStorageAccess =
+  nsILoadInfo153::StoragePermissionState currentStorageAccess =
       loadInfo->GetStoragePermission();
-  MOZ_ASSERT(currentStorageAccess == nsILoadInfo::InactiveStoragePermission);
+  MOZ_ASSERT(currentStorageAccess == nsILoadInfo153::InactiveStoragePermission);
 #endif
 
   // Allow accessing unpartitioned cookies
-  MOZ_TRY(loadInfo->SetStoragePermission(nsILoadInfo::HasStoragePermission));
+  MOZ_TRY(loadInfo->SetStoragePermission(nsILoadInfo153::HasStoragePermission));
   return NS_OK;
 }
 
@@ -712,21 +712,21 @@ nsresult AntiTrackingUtils::ProcessStorageAccessHeaders(nsIChannel* aChannel,
   MOZ_TRY(
       httpChannel->GetResponseHeader("Activate-Storage-Access"_ns, activate));
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
-  MOZ_TRY(aChannel->GetLoadInfo(getter_AddRefs(loadInfo)));
+  nsCOMPtr<nsILoadInfo153> loadInfo;
+  loadInfo = NS_ChannelLoadInfo(aChannel);
 
   // 1. If request's credentials mode is not "include", return failure.
   uint32_t cookiePolicy = 0;
   MOZ_TRY(loadInfo->GetCookiePolicy(&cookiePolicy));
-  if (cookiePolicy != nsILoadInfo::SEC_COOKIES_INCLUDE) {
+  if (cookiePolicy != nsILoadInfo153::SEC_COOKIES_INCLUDE) {
     return NS_ERROR_FAILURE;
   }
 
   // 2. If request's `eligible for storage-access` is "eligible", return
   // failure. When storage-access is already granted, no need to process further
-  nsILoadInfo::StoragePermissionState storageAccess =
+  nsILoadInfo153::StoragePermissionState storageAccess =
       AntiTrackingUtils::GetStoragePermissionStateInParent(aChannel);
-  if (storageAccess != nsILoadInfo::InactiveStoragePermission) {
+  if (storageAccess != nsILoadInfo153::InactiveStoragePermission) {
     return NS_ERROR_FAILURE;
   }
 
@@ -938,7 +938,7 @@ nsresult AntiTrackingUtils::IsThirdPartyToPartitionKeySite(
   NS_ENSURE_ARG(aChannel);
   NS_ENSURE_ARG(aURI);
   NS_ENSURE_ARG(aIsThirdParty);
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cjs;
   nsresult rv = loadInfo->GetCookieJarSettings(getter_AddRefs(cjs));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -973,7 +973,7 @@ void AntiTrackingUtils::ComputeIsThirdPartyToTopWindow(nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel);
   MOZ_ASSERT(XRE_IsParentProcess());
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   // When a top-level load is opened by window.open, BrowsingContext from
   // LoadInfo is its opener, which may make the third-party caculation code
@@ -1270,7 +1270,7 @@ void AntiTrackingUtils::UpdateAntiTrackingInfoForChannel(nsIChannel* aChannel) {
 
   AntiTrackingUtils::ComputeIsThirdPartyToTopWindow(aChannel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   (void)loadInfo->SetStoragePermission(
       AntiTrackingUtils::GetStoragePermissionStateInParent(aChannel));

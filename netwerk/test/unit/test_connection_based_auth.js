@@ -26,7 +26,7 @@ function channelOpenPromise(chan, flags) {
     function finish(req, buffer) {
       resolve([req, buffer]);
     }
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -87,7 +87,7 @@ add_task(async function test_connection_based_auth() {
   let chan = makeChan(`https://example.ntlm.com/test`);
   let [req] = await channelOpenPromise(chan, CL_EXPECT_FAILURE);
   Assert.equal(req.status, Cr.NS_ERROR_UNKNOWN_HOST);
-  req.QueryInterface(Ci.nsIProxiedChannel);
+  req.QueryInterface(Ci.nsIProxiedChannel153);
   Assert.equal(req.httpProxyConnectResponseCode, 404);
 
   await proxy.stop();

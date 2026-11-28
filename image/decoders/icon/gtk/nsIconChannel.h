@@ -22,11 +22,12 @@ class DataSourceSurface;
 /// GTK for the icon, translates the pixel data in-memory into
 /// nsIconDecoder format, and proxies the nsChannel interface to a new
 /// channel returning that image.
-class nsIconChannel final : public nsIChannel {
+class nsIconChannel final : public nsIChannel, public nsIChannel153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_FORWARD_NSIREQUEST(mRealChannel->)
-  NS_FORWARD_NSICHANNEL(mRealChannel->)
+  NS_FORWARD_NSIREQUEST153(mRealChannel153->)
+  NS_FORWARD_NSICHANNEL153(mRealChannel153->)
+  NS_DECL_NSICHANNEL_52_ADAPTER
 
   nsIconChannel() = default;
 
@@ -48,6 +49,7 @@ class nsIconChannel final : public nsIChannel {
   /// The input stream channel which will yield the image.
   /// Will always be non-null after a successful Init.
   nsCOMPtr<nsIChannel> mRealChannel;
+  nsCOMPtr<nsIChannel153> mRealChannel153;
 };
 
 #endif  // mozilla_image_decoders_icon_gtk_nsIconChannel_h

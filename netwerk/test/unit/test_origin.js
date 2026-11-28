@@ -126,7 +126,7 @@ function channelOpenPromise(chan, loadFlags = 0) {
       }
     }
 
-    chan.asyncOpen(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
   });
 }
 
@@ -144,7 +144,7 @@ function channelOpenExpectFailure(chan, loadFlags = 0) {
       }
     }
 
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL | CL_EXPECT_FAILURE)
     );
   });

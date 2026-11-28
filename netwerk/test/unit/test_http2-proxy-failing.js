@@ -55,7 +55,7 @@ function make_channel(url) {
     null,
     createPrincipal(url),
     createPrincipal(url),
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     Ci.nsIContentPolicy.TYPE_OTHER
   );
 }
@@ -67,7 +67,7 @@ function get_response(channel, flags = CL_ALLOW_UNKNOWN_CL, delay = 0) {
         request.QueryInterface(Ci.nsIHttpChannel);
         const status = request.status;
         const http_code = status ? undefined : request.responseStatus;
-        request.QueryInterface(Ci.nsIProxiedChannel);
+        request.QueryInterface(Ci.nsIProxiedChannel153);
         const proxy_connect_response_code =
           request.httpProxyConnectResponseCode;
         resolve({ status, http_code, data, proxy_connect_response_code });
@@ -77,10 +77,10 @@ function get_response(channel, flags = CL_ALLOW_UNKNOWN_CL, delay = 0) {
     );
     if (delay > 0) {
       do_timeout(delay, function () {
-        channel.asyncOpen(listener);
+        channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
       });
     } else {
-      channel.asyncOpen(listener);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     }
   });
 }

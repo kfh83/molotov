@@ -18,7 +18,7 @@ function run_test() {
 
   var exception = false;
   try {
-    channel.asyncOpen(null);
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(null);
   } catch (e) {
     exception = true;
   }

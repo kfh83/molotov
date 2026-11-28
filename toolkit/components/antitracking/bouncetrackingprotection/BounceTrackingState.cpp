@@ -414,9 +414,9 @@ nsresult BounceTrackingState::OnDocumentStartRequest(nsIChannel* aChannel) {
   MOZ_LOG_FMT(gBounceTrackingProtectionLog, LogLevel::Debug, "{}",
               __FUNCTION__);
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
-  nsresult rv = aChannel->GetLoadInfo(getter_AddRefs(loadInfo));
-  NS_ENSURE_SUCCESS(rv, rv);
+  nsCOMPtr<nsILoadInfo153> loadInfo;
+  loadInfo = NS_ChannelLoadInfo(aChannel);
+  nsresult rv = NS_OK;
 
   // Used to keep track of whether we added entries to the site list that are
   // not "null".
@@ -426,7 +426,7 @@ nsresult BounceTrackingState::OnDocumentStartRequest(nsIChannel* aChannel) {
   nsTArray<nsCString> siteList;
 
   for (const nsCOMPtr<nsIRedirectHistoryEntry>& redirectHistoryEntry :
-       loadInfo->RedirectChain()) {
+       loadInfo->RedirectChain153()) {
     nsCOMPtr<nsIPrincipal> principal;
     rv = redirectHistoryEntry->GetPrincipal(getter_AddRefs(principal));
     NS_ENSURE_SUCCESS(rv, rv);

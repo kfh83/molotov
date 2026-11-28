@@ -8,6 +8,7 @@
 #include "nsIURI.h"
 #include "nsIChannel.h"
 #include "nsNetUtil.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsThreadUtils.h"
 
 #include "jsapi.h"
@@ -361,18 +362,18 @@ nsresult AsyncScriptCompiler::Start(
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(
       getter_AddRefs(channel), uri, aPrincipal,
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_INTERNAL_CHROMEUTILS_COMPILED_SCRIPT);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // allow deprecated HTTP request from SystemPrincipal
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   loadInfo->SetAllowDeprecatedSystemRequests(true);
   nsCOMPtr<nsIIncrementalStreamLoader> loader;
   rv = NS_NewIncrementalStreamLoader(getter_AddRefs(loader), this);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  return channel->AsyncOpen(loader);
+  return NS_AsyncOpen153(channel, loader);
 }
 
 bool AsyncScriptCompiler::StartCompile(JSContext* aCx) {

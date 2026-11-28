@@ -47,7 +47,7 @@ using nsMediaReadyState = uint16_t;
 using SuspendTypes = uint32_t;
 using AudibleChangedReasons = uint32_t;
 
-class nsIStreamListener;
+class nsIStreamListener153;
 
 namespace mozilla {
 class AbstractThread;
@@ -204,7 +204,7 @@ class HTMLMediaElement : public nsGenericHTMLElement,
    * @param aListener returns a stream listener that should receive
    * notifications for the stream
    */
-  nsresult LoadWithChannel(nsIChannel* aChannel, nsIStreamListener** aListener);
+  nsresult LoadWithChannel(nsIChannel* aChannel, nsIStreamListener153** aListener);
 
   // nsISupports
   NS_DECL_ISUPPORTS_INHERITED
@@ -1095,7 +1095,7 @@ class HTMLMediaElement : public nsGenericHTMLElement,
    * mLoadingSrc must already be set.
    */
   nsresult InitializeDecoderForChannel(nsIChannel* aChannel,
-                                       nsIStreamListener** aListener);
+                                       nsIStreamListener153** aListener);
 
   /**
    * Finish setting up the decoder after Load() has been called on it.

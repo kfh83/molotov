@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "nsSimpleStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 namespace mozilla {
 namespace net {
@@ -13,7 +14,8 @@ namespace net {
 //----------------------------------------------------------------------------
 //
 NS_IMPL_ISUPPORTS(nsSimpleStreamListener, nsISimpleStreamListener,
-                  nsIStreamListener, nsIRequestObserver)
+                  nsIStreamListener, nsIRequestObserver, nsIStreamListener153,
+                  nsIRequestObserver153)
 
 //
 //----------------------------------------------------------------------------
@@ -22,13 +24,13 @@ NS_IMPL_ISUPPORTS(nsSimpleStreamListener, nsISimpleStreamListener,
 //
 NS_IMETHODIMP
 nsSimpleStreamListener::OnStartRequest(nsIRequest* aRequest) {
-  nsCOMPtr<nsIRequestObserver> observer = mObserver;
+  nsCOMPtr<nsIRequestObserver153> observer = mObserver;
   return observer ? observer->OnStartRequest(aRequest) : NS_OK;
 }
 
 NS_IMETHODIMP
 nsSimpleStreamListener::OnStopRequest(nsIRequest* request, nsresult aStatus) {
-  nsCOMPtr<nsIRequestObserver> observer = mObserver;
+  nsCOMPtr<nsIRequestObserver153> observer = mObserver;
   return observer ? observer->OnStopRequest(request, aStatus) : NS_OK;
 }
 
@@ -61,7 +63,10 @@ nsSimpleStreamListener::Init(nsIOutputStream* aSink,
   MOZ_ASSERT(aSink, "null output stream");
 
   mSink = aSink;
-  mObserver = aObserver;
+  mObserver = nullptr;
+  if (aObserver) {
+    mObserver = NS_RequestObserver153(aObserver);
+  }
 
   return NS_OK;
 }

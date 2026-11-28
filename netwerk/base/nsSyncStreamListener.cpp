@@ -36,7 +36,8 @@ nsresult nsSyncStreamListener::WaitForData() {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(nsSyncStreamListener, nsIStreamListener, nsIRequestObserver,
-                  nsIInputStream, nsIInputStream153, nsISyncStreamListener)
+                  nsIStreamListener153, nsIRequestObserver153, nsIInputStream,
+                  nsIInputStream153, nsISyncStreamListener)
 
 //-----------------------------------------------------------------------------
 // nsSyncStreamListener::nsISyncStreamListener

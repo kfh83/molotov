@@ -19,29 +19,35 @@ namespace net {
 #define PARENT_CHANNEL_LISTENER \
   {0xa4e2c10c, 0xceba, 0x457f, {0xa8, 0x0d, 0x78, 0x2b, 0x23, 0xba, 0xbd, 0x16}}
 
-class ParentChannelListener final : public nsIInterfaceRequestor,
-                                    public nsIMultiPartChannelListener,
-                                    public nsINetworkInterceptController,
-                                    public nsIThreadRetargetableStreamListener,
-                                    private nsIAuthPromptProvider {
+class ParentChannelListener final
+    : public nsIInterfaceRequestor,
+      public nsIMultiPartChannelListener,
+      public nsINetworkInterceptController,
+      public nsINetworkInterceptController153,
+      public nsIThreadRetargetableStreamListener153,
+      public nsIThreadRetargetableStreamListener,
+      public nsIStreamListener,
+      private nsIAuthPromptProvider {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIMULTIPARTCHANNELLISTENER
-  NS_DECL_NSINETWORKINTERCEPTCONTROLLER
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER153
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER_52_ADAPTER
   NS_DECL_NSIAUTHPROMPTPROVIDER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
 
   NS_INLINE_DECL_STATIC_IID(PARENT_CHANNEL_LISTENER)
 
   explicit ParentChannelListener(
-      nsIStreamListener* aListener,
+      nsIStreamListener153* aListener,
       dom::CanonicalBrowsingContext* aBrowsingContext);
 
   // Called to set a new listener which replaces the old one after a redirect.
-  void SetListenerAfterRedirect(nsIStreamListener* aListener);
+  void SetListenerAfterRedirect(nsIStreamListener153* aListener);
 
   dom::CanonicalBrowsingContext* GetBrowsingContext() const {
     return mBrowsingContext;
@@ -54,11 +60,11 @@ class ParentChannelListener final : public nsIInterfaceRequestor,
   // case), a different {HTTP|FTP}ChannelParent that we've been redirected to,
   // or some other listener that we have been diverted to via
   // nsIDivertableChannel.
-  nsCOMPtr<nsIStreamListener> mNextListener;
+  nsCOMPtr<nsIStreamListener153> mNextListener;
 
   // This will be populated with a real network controller if parent-side
   // interception is enabled.
-  nsCOMPtr<nsINetworkInterceptController> mInterceptController;
+  nsCOMPtr<nsINetworkInterceptController153> mInterceptController;
 
   RefPtr<dom::CanonicalBrowsingContext> mBrowsingContext;
 

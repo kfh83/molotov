@@ -50,7 +50,7 @@ const URGENT_CLASSES =
   Ci.nsIClassOfService.Leader |
   Ci.nsIClassOfService.Unblocked |
   Ci.nsIClassOfService.UrgentStart |
-  Ci.nsIClassOfService.TailForbidden;
+  Ci.nsIClassOfService153.TailForbidden;
 
 function runLater(job) {
   Services.tm.dispatchToMainThread(job);
@@ -521,7 +521,7 @@ class AuthRequestor {
     let uri = channel.URI;
     let proxyInfo;
     let isProxy = !!(authInfo.flags & authInfo.AUTH_PROXY);
-    if (isProxy && channel instanceof Ci.nsIProxiedChannel) {
+    if (isProxy && channel instanceof Ci.nsIProxiedChannel153) {
       proxyInfo = channel.proxyInfo;
     }
     let data = {
@@ -1036,7 +1036,7 @@ HttpObserverManager = {
           channel.resume();
           channel.cancel(
             Cr.NS_ERROR_ABORT,
-            Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST
+            Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST
           );
           ChromeUtils.addProfilerMarker(
             "Extension Canceled",

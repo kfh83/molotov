@@ -20,6 +20,7 @@
 #include "nsIChannel.h"
 #include "nsIFile.h"
 #include "prio.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 #define ZIP_EOCDR_HEADER_SIZE 22
 #define ZIP_EOCDR_HEADER_SIGNATURE 0x06054b50
@@ -45,7 +46,8 @@ using namespace mozilla;
  * [central directory]
  * [end of central directory record]
  */
-NS_IMPL_ISUPPORTS(nsZipWriter, nsIZipWriter, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsZipWriter, nsIZipWriter, nsIRequestObserver,
+                  nsIRequestObserver153)
 
 nsZipWriter::nsZipWriter() : mCDSOffset(0), mCDSDirty(false), mInQueue(false) {}
 
@@ -546,11 +548,11 @@ NS_IMETHODIMP nsZipWriter::ProcessQueue(nsIRequestObserver* aObserver,
   if (!mStream) return NS_ERROR_NOT_INITIALIZED;
   if (mInQueue) return NS_ERROR_IN_PROGRESS;
 
-  mProcessObserver = aObserver;
+  mProcessObserver = NS_RequestObserver153(aObserver, aContext);
   mProcessContext = aContext;
   mInQueue = true;
 
-  if (nsCOMPtr<nsIRequestObserver> processObserver = mProcessObserver) {
+  if (nsCOMPtr<nsIRequestObserver153> processObserver = mProcessObserver) {
     processObserver->OnStartRequest(nullptr);
   }
 
@@ -935,7 +937,7 @@ inline nsresult nsZipWriter::BeginProcessingAddition(nsZipQueueItem* aItem,
       rv = pump->AsyncRead(stream);
       NS_ENSURE_SUCCESS(rv, rv);
     } else {
-      rv = aItem->mChannel->AsyncOpen(stream);
+      rv = NS_AsyncOpen153(aItem->mChannel, stream);
       NS_ENSURE_SUCCESS(rv, rv);
     }
 
@@ -961,7 +963,7 @@ inline nsresult nsZipWriter::BeginProcessingRemoval(int32_t aPos) {
     inputStream->Close();
     return rv;
   }
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   rv = NS_NewSimpleStreamListener(getter_AddRefs(listener), mStream, this);
   if (NS_FAILED(rv)) {
     inputStream->Close();
@@ -1050,7 +1052,7 @@ void nsZipWriter::BeginProcessingNextItem() {
  * Ends processing with the given status.
  */
 void nsZipWriter::FinishQueue(nsresult aStatus) {
-  nsCOMPtr<nsIRequestObserver> observer = mProcessObserver;
+  nsCOMPtr<nsIRequestObserver153> observer = mProcessObserver;
   // Clean up everything first in case the observer decides to queue more
   // things
   mProcessObserver = nullptr;

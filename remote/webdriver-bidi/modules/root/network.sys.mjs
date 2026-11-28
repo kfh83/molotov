@@ -1378,7 +1378,7 @@ class NetworkModule extends RootBiDiModule {
     request.wrappedChannel.resume();
     request.wrappedChannel.cancel(
       Cr.NS_ERROR_ABORT,
-      Ci.nsILoadInfo.BLOCKING_REASON_WEBDRIVER_BIDI
+      Ci.nsILoadInfo153.BLOCKING_REASON_WEBDRIVER_BIDI
     );
 
     resolveBlockedEvent();
@@ -2759,7 +2759,7 @@ class NetworkModule extends RootBiDiModule {
     if (browsingContext.top?.forceOffline) {
       request.wrappedChannel.cancel(
         Cr.NS_ERROR_OFFLINE,
-        Ci.nsILoadInfo.BLOCKING_REASON_WEBDRIVER_BIDI
+        Ci.nsILoadInfo153.BLOCKING_REASON_WEBDRIVER_BIDI
       );
     }
   };

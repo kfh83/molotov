@@ -51,7 +51,7 @@ add_task(async function check_protocols() {
       responseProtocol = protocol;
       let channel = make_channel(URL);
       let p = new Promise(resolve1 =>
-        channel.asyncOpen(new ChannelListener(resolve1))
+        channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve1))
       );
       p.then(() => {
         Assert.equal(

@@ -26,7 +26,7 @@
 #define NOTIFICATION_CLICK_EVENT_NAME u"notificationclick"
 #define NOTIFICATION_CLOSE_EVENT_NAME u"notificationclose"
 
-class nsIInterceptedChannel;
+class nsIInterceptedChannel153;
 class nsIPushSubscription;
 class nsIWorkerDebugger;
 
@@ -121,7 +121,7 @@ class ServiceWorkerPrivate final : public RemoteWorkerObserver {
 
   nsresult SendNotificationCloseEvent(const IPCNotification& aNotification);
 
-  nsresult SendFetchEvent(nsCOMPtr<nsIInterceptedChannel> aChannel,
+  nsresult SendFetchEvent(nsCOMPtr<nsIInterceptedChannel153> aChannel,
                           nsILoadGroup* aLoadGroup, const nsAString& aClientId,
                           const nsAString& aResultingClientId);
 
@@ -254,13 +254,13 @@ class ServiceWorkerPrivate final : public RemoteWorkerObserver {
   // Setup the navigation preload by the intercepted channel and the
   // RegistrationInfo.
   RefPtr<FetchServicePromises> SetupNavigationPreload(
-      nsCOMPtr<nsIInterceptedChannel>& aChannel,
+      nsCOMPtr<nsIInterceptedChannel153>& aChannel,
       const RefPtr<ServiceWorkerRegistrationInfo>& aRegistration);
 
   nsresult SendFetchEventInternal(
       RefPtr<ServiceWorkerRegistrationInfo>&& aRegistration,
       ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-      nsCOMPtr<nsIInterceptedChannel>&& aChannel,
+      nsCOMPtr<nsIInterceptedChannel153>&& aChannel,
       RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises);
 
   void Shutdown(Maybe<RefPtr<Promise>>&& aMaybePromise = Nothing());
@@ -320,7 +320,7 @@ class ServiceWorkerPrivate final : public RemoteWorkerObserver {
         ServiceWorkerPrivate* aOwner,
         RefPtr<ServiceWorkerRegistrationInfo>&& aRegistration,
         ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-        nsCOMPtr<nsIInterceptedChannel>&& aChannel,
+        nsCOMPtr<nsIInterceptedChannel153>&& aChannel,
         RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises);
 
     nsresult Send() override;
@@ -329,7 +329,7 @@ class ServiceWorkerPrivate final : public RemoteWorkerObserver {
 
    private:
     ParentToParentServiceWorkerFetchEventOpArgs mArgs;
-    nsCOMPtr<nsIInterceptedChannel> mChannel;
+    nsCOMPtr<nsIInterceptedChannel153> mChannel;
     // The promises from FetchService. It indicates if the preload response is
     // ready or not. The promise's resolve/reject value should be handled in
     // FetchEventOpChild, such that the preload result can be propagated to the

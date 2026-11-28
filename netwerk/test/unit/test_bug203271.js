@@ -157,7 +157,7 @@ function setupChannel(suffix, value) {
 
 function triggerNextTest() {
   var channel = setupChannel(tests[index].url, tests[index].server);
-  channel.asyncOpen(new ChannelListener(checkValueAndTrigger, channel));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkValueAndTrigger, channel));
 }
 
 function checkValueAndTrigger(request, data, ctx) {

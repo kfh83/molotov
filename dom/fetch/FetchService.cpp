@@ -127,7 +127,7 @@ nsresult FetchService::FetchInstance::Initialize(FetchArgs&& aArgs) {
                mRequest.unsafeGetRawPtr(), channel));
 
     nsresult rv;
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     MOZ_ASSERT(loadInfo);
 
     nsCOMPtr<nsIURI> channelURI;

@@ -57,11 +57,11 @@ function run_test() {
 
   httpProtocolHandler.EnsureHSTSDataReady().then(function () {
     var chan1 = make_channel(URL + "/content");
-    chan1.asyncOpen(
+    chan1.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(firstTimeThrough, null, CL_ALLOW_UNKNOWN_CL)
     );
     var chan2 = make_channel(URL + "/content");
-    chan2.asyncOpen(
+    chan2.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(secondTimeThrough, null, CL_ALLOW_UNKNOWN_CL)
     );
   });

@@ -397,8 +397,8 @@ class HashCompleterRequestBase {
   }
 
   QueryInterface = ChromeUtils.generateQI([
-    "nsIRequestObserver",
-    "nsIStreamListener",
+    "nsIRequestObserver153",
+    "nsIStreamListener153",
     "nsIObserver",
     "nsITimerCallback",
   ]);
@@ -490,7 +490,7 @@ class HashCompleterRequestBase {
     let loadFlags =
       Ci.nsIChannel.INHIBIT_CACHING |
       Ci.nsIChannel.LOAD_BYPASS_CACHE |
-      Ci.nsIChannel.LOAD_BYPASS_URL_CLASSIFIER;
+      Ci.nsIChannel153.LOAD_BYPASS_URL_CLASSIFIER;
 
     this.request = {
       url: this.makeChannelURL(),
@@ -525,7 +525,7 @@ class HashCompleterRequestBase {
     // Ask the timer to use nsITimerCallback (.notify()) when ready
     let timeout = Services.prefs.getIntPref("urlclassifier.gethash.timeout_ms");
     this.timer_.initWithCallback(this, timeout, this.timer_.TYPE_ONE_SHOT);
-    channel.asyncOpen(this);
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(this);
     this.telemetryClockStart = Date.now();
   }
 
@@ -588,7 +588,7 @@ class HashCompleterRequestBase {
     }
   }
 
-  onDataAvailable(aRequest, aInputStream, aOffset, aCount) {
+  onDataAvailable153(aRequest, aInputStream, aOffset, aCount) {
     let sis = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
       Ci.nsIScriptableInputStream
     );
@@ -596,7 +596,7 @@ class HashCompleterRequestBase {
     this.response += sis.readBytes(aCount);
   }
 
-  onStartRequest() {
+  onStartRequest153() {
     // At this point no data is available for us and we have no reason to
     // terminate the connection, so we do nothing until |onStopRequest|.
     this.completer.setNextGethashTime(this.gethashUrl, 0);
@@ -609,7 +609,7 @@ class HashCompleterRequestBase {
     }
   }
 
-  onStopRequest(aRequest, aStatusCode) {
+  onStopRequest153(aRequest, aStatusCode) {
     Services.obs.removeObserver(this, "quit-application");
 
     if (this.timer_) {

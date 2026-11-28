@@ -37,7 +37,7 @@ function run_test_number(num) {
 
   var channel = setupChannel(testPath);
   var flags = test_flags[num]; // OK if flags undefined for test
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     // eslint-disable-next-line no-eval
     new ChannelListener(eval("completeTest" + num), channel, flags)
   );

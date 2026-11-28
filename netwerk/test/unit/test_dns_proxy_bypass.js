@@ -69,7 +69,7 @@ add_task(async function test_dns_websocket_channel() {
     null, // aLoadingNode
     Services.scriptSecurityManager.createContentPrincipal(uri, {}),
     null, // aTriggeringPrincipal
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     Ci.nsIContentPolicy.TYPE_WEBSOCKET
   );
 

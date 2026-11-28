@@ -29,7 +29,7 @@ var observer = {
 
   observe(subject) {
     subject = subject.QueryInterface(Ci.nsIRequest);
-    subject.cancelWithReason(Cr.NS_BINDING_ABORTED, reason);
+    subject.QueryInterface(Ci.nsIRequest153).cancelWithReason(Cr.NS_BINDING_ABORTED, reason);
 
     // ENSURE_CALLED_BEFORE_CONNECT: setting values should still work
     try {
@@ -49,11 +49,11 @@ var observer = {
 };
 
 let cancelDuringOnStartListener = {
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     Assert.equal(request.status, Cr.NS_BINDING_ABORTED);
     // We didn't sync the reason to child process.
     if (!inChildProcess()) {
-      Assert.equal(request.canceledReason, reason);
+      Assert.equal(request.QueryInterface(Ci.nsIRequest153).canceledReason, reason);
     }
 
     // ENSURE_CALLED_BEFORE_CONNECT: setting referrer should now fail
@@ -79,11 +79,11 @@ let cancelDuringOnStartListener = {
     }
   },
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR() {
+  onStopRequest153: function test_onStopR() {
     this.resolved();
   },
 };
@@ -92,11 +92,11 @@ var cancelDuringOnDataListener = {
   data: "",
   channel: null,
   receivedSomeData: null,
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     Assert.equal(request.status, Cr.NS_OK);
   },
 
-  onDataAvailable: function test_ODA(request, stream, offset, count) {
+  onDataAvailable153: function test_ODA(request, stream, offset, count) {
     let string = NetUtil.readInputStreamToString(stream, count);
     Assert.ok(!string.includes("b"));
     this.data += string;
@@ -106,7 +106,7 @@ var cancelDuringOnDataListener = {
     }
   },
 
-  onStopRequest: function test_onStopR(request) {
+  onStopRequest153: function test_onStopR(request) {
     Assert.ok(this.data.includes("a"), `data: ${this.data}`);
     Assert.equal(request.status, Cr.NS_BINDING_ABORTED);
     this.resolved();
@@ -153,7 +153,7 @@ add_task(async function test_cancel_during_onModifyRequest() {
 
   await new Promise(resolve => {
     cancelDuringOnStartListener.resolved = resolve;
-    chan.asyncOpen(cancelDuringOnStartListener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(cancelDuringOnStartListener);
   });
 
   if (!inChildProcess()) {
@@ -173,7 +173,7 @@ add_task(async function test_cancel_before_asyncOpen() {
 
   Assert.throws(
     () => {
-      chan.asyncOpen(cancelDuringOnStartListener);
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(cancelDuringOnStartListener);
     },
     /NS_BINDING_ABORTED/,
     "cannot open if already cancelled"
@@ -188,23 +188,23 @@ add_task(async function test_cancel_during_onData() {
   await new Promise(resolve => {
     cancelDuringOnDataListener.resolved = resolve;
     cancelDuringOnDataListener.channel = chan;
-    chan.asyncOpen(cancelDuringOnDataListener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(cancelDuringOnDataListener);
   });
 });
 
 var cancelAfterOnStopListener = {
   data: "",
   channel: null,
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     Assert.equal(request.status, Cr.NS_OK);
   },
 
-  onDataAvailable: function test_ODA(request, stream, offset, count) {
+  onDataAvailable153: function test_ODA(request, stream, offset, count) {
     let string = NetUtil.readInputStreamToString(stream, count);
     this.data += string;
   },
 
-  onStopRequest: function test_onStopR(request) {
+  onStopRequest153: function test_onStopR(request) {
     info("onStopRequest");
     Assert.equal(request.status, Cr.NS_OK);
     this.resolved();
@@ -219,7 +219,7 @@ add_task(async function test_cancel_after_onStop() {
   await new Promise(resolve => {
     cancelAfterOnStopListener.resolved = resolve;
     cancelAfterOnStopListener.channel = chan;
-    chan.asyncOpen(cancelAfterOnStopListener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(cancelAfterOnStopListener);
   });
   Assert.equal(chan.status, Cr.NS_OK);
 

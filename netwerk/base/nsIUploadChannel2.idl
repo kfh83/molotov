@@ -42,6 +42,68 @@ interface nsIUploadChannel2 : nsISupports
     /**
      * Value of aStreamHasHeaders from the last successful call to
      * explicitSetUploadStream.  TRUE indicates the attached upload stream
+     * contians request headers.
+     */
+    readonly attribute boolean uploadStreamHasHeaders;
+
+    /**
+     * Ensure the upload stream, if any, is cloneable.  This may involve
+     * async copying, so a callback runnable must be provided.  It will
+     * invoked on the current thread when the upload stream is ready
+     * for cloning.  If the stream is already cloneable, then the callback
+     * will be invoked synchronously.
+     */
+    [noscript]
+    void ensureUploadStreamIsCloneable(in nsIRunnable aCallback);
+
+    /**
+     * Clones the upload stream.  May return failure if the upload stream
+     * is not cloneable.  If this is not acceptable, use the
+     * ensureUploadStreamIsCloneable() method first.
+     */
+    [noscript]
+    nsIInputStream cloneUploadStream();
+};
+
+/**
+ * nsIUploadChannel2 as later versions declare it: upload streams are always
+ * cloneable and cloneUploadStream reports the length.
+ */
+[scriptable, uuid(fc1231ac-25cd-43d3-8266-d6de4347e573)]
+interface nsIUploadChannel2153 : nsISupports
+{
+    /**
+     * Sets a stream to be uploaded by this channel with the specified
+     * Content-Type and Content-Length header values.
+     *
+     * Most implementations of this interface require that the stream:
+     *   (1) implement threadsafe addRef and release
+     *   (2) implement nsIInputStream::readSegments
+     *   (3) implement nsISeekableStream::seek
+     *
+     * @param aStream
+     *        The stream to be uploaded by this channel.
+     * @param aContentType
+     *        This value will replace any existing Content-Type
+     *        header on the HTTP request, regardless of whether
+     *        or not its empty.
+     * @param aContentLength
+     *        A value of -1 indicates that the length of the stream should be
+     *        determined by calling the stream's |available| method.
+     * @param aMethod
+     *        The HTTP request method to set on the stream.
+     * @param aStreamHasHeaders
+     *        True if the stream already contains headers for the HTTP request.
+     */
+    void explicitSetUploadStream(in nsIInputStream aStream,
+                                 in ACString aContentType,
+                                 in long long aContentLength,
+                                 in ACString aMethod,
+                                 in boolean aStreamHasHeaders);
+
+    /**
+     * Value of aStreamHasHeaders from the last successful call to
+     * explicitSetUploadStream.  TRUE indicates the attached upload stream
      * contains request headers.
      */
     readonly attribute boolean uploadStreamHasHeaders;
@@ -54,3 +116,22 @@ interface nsIUploadChannel2 : nsISupports
     [noscript]
     nsIInputStream cloneUploadStream(out long long aContentLength);
 };
+
+%{C++
+#include "nsIRunnable.h"
+
+// The 52 nsIUploadChannel2 members of a class that implements
+// nsIUploadChannel2153. Upload streams are made cloneable when they are set,
+// so the callback runs synchronously.
+#define NS_DECL_NSIUPLOADCHANNEL2_52_ADAPTER                                 \
+  NS_IMETHOD EnsureUploadStreamIsCloneable(nsIRunnable* aCallback)           \
+      override {                                                             \
+    NS_ENSURE_ARG(aCallback);                                                \
+    return aCallback->Run();                                                 \
+  }                                                                          \
+  NS_IMETHOD CloneUploadStream(nsIInputStream** aStream) override {          \
+    int64_t length;                                                          \
+    return static_cast<nsIUploadChannel2153*>(this)->CloneUploadStream(      \
+        &length, aStream);                                                   \
+  }
+%}

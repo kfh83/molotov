@@ -23,7 +23,7 @@ NS_IMPL_CYCLE_COLLECTION_WRAPPERCACHE(PerformanceTiming, mPerformance)
 
 /* static */
 UniquePtr<PerformanceTimingData> PerformanceTimingData::Create(
-    nsITimedChannel* aTimedChannel, nsIHttpChannel* aChannel,
+    nsITimedChannel153* aTimedChannel, nsIHttpChannel* aChannel,
     DOMHighResTimeStamp aZeroTime, nsAString& aInitiatorType,
     nsAString& aEntryName) {
   MOZ_ASSERT(NS_IsMainThread());
@@ -91,7 +91,7 @@ UniquePtr<PerformanceTimingData> PerformanceTimingData::Create(
 }
 
 PerformanceTiming::PerformanceTiming(Performance* aPerformance,
-                                     nsITimedChannel* aChannel,
+                                     nsITimedChannel153* aChannel,
                                      nsIHttpChannel* aHttpChannel,
                                      DOMHighResTimeStamp aZeroTime)
     : mPerformance(aPerformance) {
@@ -115,7 +115,7 @@ PerformanceTiming::PerformanceTiming(Performance* aPerformance,
 }
 
 CacheablePerformanceTimingData::CacheablePerformanceTimingData(
-    nsITimedChannel* aChannel, nsIHttpChannel* aHttpChannel)
+    nsITimedChannel153* aChannel, nsIHttpChannel* aHttpChannel)
     : mEncodedBodySize(0),
       mDecodedBodySize(0),
       mResponseStatus(0),
@@ -159,7 +159,7 @@ CacheablePerformanceTimingData::CacheablePerformanceTimingData(
 
 // Copy the timing info from the channel so we don't need to keep the channel
 // alive just to get the timestamps.
-PerformanceTimingData::PerformanceTimingData(nsITimedChannel* aChannel,
+PerformanceTimingData::PerformanceTimingData(nsITimedChannel153* aChannel,
                                              nsIHttpChannel* aHttpChannel,
                                              DOMHighResTimeStamp aZeroTime)
     : CacheablePerformanceTimingData(aChannel, aHttpChannel),
@@ -356,7 +356,7 @@ IPCPerformanceTimingData PerformanceTimingData::ToIPC() {
 }
 
 void CacheablePerformanceTimingData::SetCacheablePropertiesFromHttpChannel(
-    nsIHttpChannel* aHttpChannel, nsITimedChannel* aChannel) {
+    nsIHttpChannel* aHttpChannel, nsITimedChannel153* aChannel) {
   MOZ_ASSERT(aHttpChannel);
 
   nsAutoCString protocol;
@@ -386,7 +386,7 @@ void CacheablePerformanceTimingData::SetCacheablePropertiesFromHttpChannel(
 }
 
 void PerformanceTimingData::SetPropertiesFromHttpChannel(
-    nsIHttpChannel* aHttpChannel, nsITimedChannel* aChannel) {
+    nsIHttpChannel* aHttpChannel, nsITimedChannel153* aChannel) {
   SetCacheablePropertiesFromHttpChannel(aHttpChannel, aChannel);
   SetTransferSizeFromHttpChannel(aHttpChannel);
 }
@@ -426,36 +426,36 @@ DOMTimeMilliSec PerformanceTiming::FetchStart() {
   return static_cast<int64_t>(mTimingData->FetchStartHighRes(mPerformance));
 }
 
-nsITimedChannel::BodyInfoAccess
+nsITimedChannel153::BodyInfoAccess
 CacheablePerformanceTimingData::CheckBodyInfoAccessAllowedForOrigin(
-    nsIHttpChannel* aResourceChannel, nsITimedChannel* aChannel) {
+    nsIHttpChannel* aResourceChannel, nsITimedChannel153* aChannel) {
   // Check if the resource is either same origin as the page that started
   // the load, or if the response contains an Access-Control-Allow-Origin
   // header with the domain of the page that started the load.
   MOZ_ASSERT(aChannel);
 
   if (!IsInitialized()) {
-    return nsITimedChannel::BodyInfoAccess::DISALLOWED;
+    return nsITimedChannel153::BodyInfoAccess::DISALLOWED;
   }
 
   // Check that the current document passes the check.
-  nsCOMPtr<nsILoadInfo> loadInfo = aResourceChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aResourceChannel);
 
   // TYPE_DOCUMENT loads have no loadingPrincipal.
   if (loadInfo->GetExternalContentPolicyType() ==
       ExtContentPolicy::TYPE_DOCUMENT) {
-    return nsITimedChannel::BodyInfoAccess::ALLOW_ALL;
+    return nsITimedChannel153::BodyInfoAccess::ALLOW_ALL;
   }
 
   nsCOMPtr<nsIPrincipal> principal = loadInfo->GetLoadingPrincipal();
   if (!principal) {
-    return nsITimedChannel::BodyInfoAccess::DISALLOWED;
+    return nsITimedChannel153::BodyInfoAccess::DISALLOWED;
   }
   return aChannel->BodyInfoAccessAllowedCheck(principal);
 }
 
 bool CacheablePerformanceTimingData::CheckTimingAllowedForOrigin(
-    nsIHttpChannel* aResourceChannel, nsITimedChannel* aChannel) {
+    nsIHttpChannel* aResourceChannel, nsITimedChannel153* aChannel) {
   // Check if the resource is either same origin as the page that started
   // the load, or if the response contains the proper Timing-Allow-Origin
   // header with the domain of the page that started the load.
@@ -466,7 +466,7 @@ bool CacheablePerformanceTimingData::CheckTimingAllowedForOrigin(
   }
 
   // Check that the current document passes the check.
-  nsCOMPtr<nsILoadInfo> loadInfo = aResourceChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aResourceChannel);
 
   // TYPE_DOCUMENT loads have no loadingPrincipal.
   if (loadInfo->GetExternalContentPolicyType() ==

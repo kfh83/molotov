@@ -62,7 +62,7 @@ function makeChan(url, loadingUrl) {
   return NetUtil.newChannel({
     uri: url,
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
 }
@@ -70,7 +70,7 @@ function makeChan(url, loadingUrl) {
 function TestListener(resolve) {
   this.resolve = resolve;
 }
-TestListener.prototype.onStartRequest = function (request) {
+TestListener.prototype.onStartRequest153 = function (request) {
   // Need to do the instanceof to allow request.responseStatus
   // to be read.
   if (!(request instanceof Ci.nsIHttpChannel)) {
@@ -79,7 +79,7 @@ TestListener.prototype.onStartRequest = function (request) {
 
   Assert.equal(expectedResponse, request.responseStatus, "HTTP Status code");
 };
-TestListener.prototype.onStopRequest = function () {
+TestListener.prototype.onStopRequest153 = function () {
   Assert.equal(expectedRequests, requestsMade, "Number of requests made ");
   Assert.equal(
     exptTypeOneCount,
@@ -323,7 +323,7 @@ function setupTest(path, handler, requests, response, clearCache) {
     var chan = makeChan(URL + path, URL);
     httpserver.registerPathHandler(path, handler);
     chan.notificationCallbacks = new Requestor();
-    chan.asyncOpen(new TestListener(resolve));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new TestListener(resolve));
   });
 }
 

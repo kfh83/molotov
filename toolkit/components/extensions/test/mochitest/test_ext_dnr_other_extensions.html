@@ -117,7 +117,7 @@ add_task(async function test_tabs_create_request_domainType() {
           const chan = s.QueryInterface(Ci.nsIHttpChannel);
           return chan.URI.spec === url;
         }).then(([chan]) => {
-            if (!chan.canceled) {
+            if (!chan.QueryInterface(Ci.nsIChannel153).canceled) {
               const { responseStatus } = chan;
               info(
                 `Got http-on-stop-request for ${msg}, responseStatus ${responseStatus}`
@@ -227,7 +227,7 @@ add_task(async function test_tabs_create_request_domainType() {
       result,
       {
         addonId: dnrExtension.id,
-        blockingReason: SpecialPowers.Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST,
+        blockingReason: SpecialPowers.Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST,
       },
       "Expect tabs.create originated from DNR extension to be blocked"
     );
@@ -250,7 +250,7 @@ add_task(async function test_tabs_create_request_domainType() {
       result,
       {
         addonId: dnrExtension.id,
-        blockingReason: SpecialPowers.Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST,
+        blockingReason: SpecialPowers.Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST,
       },
       "Expect tabs.create originated from other extension to be blocked"
     );
@@ -271,7 +271,7 @@ add_task(async function test_tabs_create_request_domainType() {
       result,
       {
         addonId: dnrExtension.id,
-        blockingReason: SpecialPowers.Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST,
+        blockingReason: SpecialPowers.Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST,
       },
       "Expect tab created by the user to be blocked"
     );

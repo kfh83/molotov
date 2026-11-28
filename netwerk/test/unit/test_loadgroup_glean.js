@@ -64,8 +64,8 @@ async function test_loadgroup_glean_http2(page, probes) {
   });
 
   let loadListener = {
-    onStartRequest: () => {},
-    onStopRequest: () => {
+    onStartRequest153: () => {},
+    onStopRequest153: () => {
       for (const { name, probe } of probes) {
         info(`testing ${name}`);
         const result = probe.testGetValue();
@@ -76,11 +76,11 @@ async function test_loadgroup_glean_http2(page, probes) {
       }
     },
     QueryInterface: ChromeUtils.generateQI([
-      "nsIRequestObserver",
+      "nsIRequestObserver153",
       "nsISupportsWeakReference",
     ]),
   };
-  loadGroup.groupObserver = loadListener;
+  loadGroup.QueryInterface(Ci.nsILoadGroup153).groupObserver153 = loadListener;
 
   await server.registerPathHandler("/", (req, resp) => {
     resp.writeHead(200);
@@ -108,7 +108,7 @@ async function test_loadgroup_glean_http2(page, probes) {
 
   loadGroup.addRequest(chan, null);
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_ALLOW_UNKNOWN_CL));
   });
   loadGroup.removeRequest(chan, null, Cr.NS_OK);
 

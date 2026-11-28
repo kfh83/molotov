@@ -40,13 +40,13 @@ class PerformanceTimingData final : public CacheablePerformanceTimingData {
  public:
   PerformanceTimingData() = default;  // For deserialization
   // This can return null.
-  static UniquePtr<PerformanceTimingData> Create(nsITimedChannel* aChannel,
+  static UniquePtr<PerformanceTimingData> Create(nsITimedChannel153* aChannel,
                                                  nsIHttpChannel* aHttpChannel,
                                                  DOMHighResTimeStamp aZeroTime,
                                                  nsAString& aInitiatorType,
                                                  nsAString& aEntryName);
 
-  PerformanceTimingData(nsITimedChannel* aChannel, nsIHttpChannel* aHttpChannel,
+  PerformanceTimingData(nsITimedChannel153* aChannel, nsIHttpChannel* aHttpChannel,
                         DOMHighResTimeStamp aZeroTime);
 
   static UniquePtr<PerformanceTimingData> Create(
@@ -66,7 +66,7 @@ class PerformanceTimingData final : public CacheablePerformanceTimingData {
   IPCPerformanceTimingData ToIPC();
 
   void SetPropertiesFromHttpChannel(nsIHttpChannel* aHttpChannel,
-                                    nsITimedChannel* aChannel);
+                                    nsITimedChannel153* aChannel);
 
  private:
   void SetTransferSizeFromHttpChannel(nsIHttpChannel* aHttpChannel);
@@ -231,7 +231,7 @@ class PerformanceTiming final : public nsWrapperCache {
    *          argument should be equal to performance.navigationStart for
    *          navigation timing and "0" for the resource timing.
    */
-  PerformanceTiming(Performance* aPerformance, nsITimedChannel* aChannel,
+  PerformanceTiming(Performance* aPerformance, nsITimedChannel153* aChannel,
                     nsIHttpChannel* aHttpChannel,
                     DOMHighResTimeStamp aZeroTime);
   NS_INLINE_DECL_CYCLE_COLLECTING_NATIVE_REFCOUNTING(PerformanceTiming)

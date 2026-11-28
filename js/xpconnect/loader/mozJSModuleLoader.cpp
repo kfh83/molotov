@@ -44,6 +44,7 @@
 #include "nsIJARURI.h"
 #include "nsIChannel.h"
 #include "nsIStreamListener.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsNetUtil.h"
 #include "nsJSUtils.h"
 #include "xpcprivate.h"
@@ -277,7 +278,7 @@ class MOZ_STACK_CLASS ModuleLoaderInfo {
     return NS_NewChannel(
         getter_AddRefs(mScriptChannel), mURI,
         nsContentUtils::GetSystemPrincipal(),
-        nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
         nsIContentPolicy::TYPE_SCRIPT,
         /* aCookieJarSettings = */ nullptr,
         /* aPerformanceStorage = */ nullptr,
@@ -681,7 +682,8 @@ void mozJSModuleLoader::InitSharedGlobal(JSContext* aCx) {
 // Read script file on the main thread and pass it back to worker.
 class ScriptReaderRunnable final : public nsIRunnable,
                                    public nsINamed,
-                                   public nsIStreamListener {
+                                   public nsIStreamListener,
+                                   public nsIStreamListener153 {
  public:
   ScriptReaderRunnable(RefPtr<dom::ThreadSafeWorkerRef>&& aWorkerRef,
                        nsIEventTarget* aSyncLoopTarget,
@@ -692,6 +694,7 @@ class ScriptReaderRunnable final : public nsIRunnable,
         mSyncLoopTarget(aSyncLoopTarget) {}
 
   NS_DECL_THREADSAFE_ISUPPORTS
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   nsCString& Data() { return mData; }
 
@@ -772,7 +775,7 @@ class ScriptReaderRunnable final : public nsIRunnable,
     nsresult rv = info.EnsureScriptChannel();
     NS_ENSURE_SUCCESS(rv, rv);
 
-    return info.ScriptChannel()->AsyncOpen(this);
+    return NS_AsyncOpen153(info.ScriptChannel(), this);
   }
 
  private:
@@ -786,7 +789,8 @@ class ScriptReaderRunnable final : public nsIRunnable,
 };
 
 NS_IMPL_ISUPPORTS(ScriptReaderRunnable, nsIRunnable, nsINamed,
-                  nsIStreamListener)
+                  nsIStreamListener, nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153)
 
 /* static */
 nsresult mozJSModuleLoader::ReadScriptOnMainThread(JSContext* aCx,

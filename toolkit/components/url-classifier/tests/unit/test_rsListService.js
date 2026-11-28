@@ -165,7 +165,7 @@ add_task(async function test_empty_update() {
   gListService.fetchList(buildPayload(TEST_TABLES), {
     // nsIStreamListener observer
     onStartRequest() {},
-    onDataAvailable(aRequest, aStream, aOffset, aCount) {
+    onDataAvailable(aRequest, aContext, aStream, aOffset, aCount) {
       let stream = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
         Ci.nsIScriptableInputStream
       );
@@ -206,7 +206,7 @@ add_task(async function test_update() {
     // observer
     // nsIStreamListener observer
     onStartRequest() {},
-    onDataAvailable(aRequest, aStream, aOffset, aCount) {
+    onDataAvailable(aRequest, aContext, aStream, aOffset, aCount) {
       let stream = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
         Ci.nsIScriptableInputStream
       );
@@ -250,7 +250,7 @@ add_task(async function test_no_update() {
   gListService.fetchList(buildPayload(TEST_TABLES), {
     // nsIStreamListener observer
     onStartRequest() {},
-    onDataAvailable(aRequest, aStream, aOffset, aCount) {
+    onDataAvailable(aRequest, aContext, aStream, aOffset, aCount) {
       let stream = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
         Ci.nsIScriptableInputStream
       );
@@ -402,7 +402,7 @@ add_task(async function test_update_large_file() {
     // observer
     // nsIStreamListener observer
     onStartRequest() {},
-    onDataAvailable(aRequest, aStream, aOffset, aCount) {
+    onDataAvailable(aRequest, aContext, aStream, aOffset, aCount) {
       let stream = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
         Ci.nsIScriptableInputStream
       );

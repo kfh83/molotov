@@ -100,7 +100,7 @@ function promiseHttpOnStopRequest(url, msg = `request ${url}`) {
     const chan = s.QueryInterface(Ci.nsIHttpChannel);
     return chan.URI.spec === url;
   }).then(([chan]) => {
-    if (!chan.canceled) {
+    if (!chan.QueryInterface(Ci.nsIChannel153).canceled) {
       const { responseStatus } = chan;
       info(
         `Got http-on-stop-request for ${msg}, responseStatus ${responseStatus}`
@@ -133,7 +133,7 @@ add_task(async function test_request_domain_type_xhr() {
     const promiseRequestStop = promiseHttpOnStopRequest(url, msg).then(
       result => {
         const blockingReason =
-          Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST;
+          Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST;
         const expectedResult = expectBlocked
           ? { addonId: extension.id, blockingReason }
           : { responseStatus: 200 };
@@ -214,7 +214,7 @@ add_task(async function test_request_domain_type_subresources() {
     const promiseRequestStop = promiseHttpOnStopRequest(targetUrl).then(
       result => {
         const blockingReason =
-          Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST;
+          Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST;
         const expectedResult = expectBlocked
           ? { addonId: extension.id, blockingReason }
           : { responseStatus: 200 };

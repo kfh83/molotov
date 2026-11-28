@@ -22,6 +22,21 @@ interface nsIProxiedChannel : nsISupports
    * The returned proxy info must not be modified.
    */
   readonly attribute nsIProxyInfo proxyInfo;
+};
+
+/**
+ * nsIProxiedChannel as later versions declare it, with the CONNECT response.
+ */
+[scriptable, uuid(b2468057-2c90-4932-b098-8ae24c3ab0bb)]
+interface nsIProxiedChannel153 : nsISupports
+{
+  /**
+   * Gets the proxy info the channel was constructed with. null or a
+   * proxyInfo with type "direct" mean no proxy.
+   *
+   * The returned proxy info must not be modified.
+   */
+  readonly attribute nsIProxyInfo proxyInfo;
 
   /**
    * The HTTP response code returned from the proxy to the CONNECT method.

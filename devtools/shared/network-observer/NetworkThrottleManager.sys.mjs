@@ -83,15 +83,15 @@ class NetworkThrottleListener {
   /**
    * @see nsIStreamListener.onStartRequest.
    */
-  onStartRequest(request) {
-    this.#originalListener.onStartRequest(request);
+  onStartRequest153(request) {
+    this.#originalListener.onStartRequest153(request);
     this.#queue.start(this);
   }
 
   /**
    * @see nsIStreamListener.onStopRequest.
    */
-  onStopRequest(request, statusCode) {
+  onStopRequest153(request, statusCode) {
     this.#pendingData.push({ request, statusCode });
     this.#queue.dataAvailable(this);
   }
@@ -99,7 +99,7 @@ class NetworkThrottleListener {
   /**
    * @see nsIStreamListener.onDataAvailable.
    */
-  onDataAvailable(request, inputStream, offset, count) {
+  onDataAvailable153(request, inputStream, offset, count) {
     if (this.#pendingException) {
       throw this.#pendingException;
     }
@@ -138,7 +138,7 @@ class NetworkThrottleListener {
 
     if (statusCode !== undefined) {
       this.#pendingData.shift();
-      this.#originalListener.onStopRequest(request, statusCode);
+      this.#originalListener.onStopRequest153(request, statusCode);
       return { length: 0, done: true };
     }
 
@@ -147,7 +147,7 @@ class NetworkThrottleListener {
     }
 
     try {
-      this.#originalListener.onDataAvailable(
+      this.#originalListener.onDataAvailable153(
         request,
         stream,
         this.#offset,
@@ -282,7 +282,7 @@ class NetworkThrottleListener {
   }
 
   QueryInterface = ChromeUtils.generateQI([
-    "nsIStreamListener",
+    "nsIStreamListener153",
     "nsIInterfaceRequestor",
   ]);
 }
@@ -502,7 +502,7 @@ export class NetworkThrottleManager {
   manage(channel) {
     if (this.#downloadQueue) {
       const listener = new NetworkThrottleListener(this.#downloadQueue);
-      const originalListener = channel.setNewListener(listener);
+      const originalListener = channel.QueryInterface(Ci.nsITraceableChannel153).setNewListener153(listener);
       listener.setOriginalListener(originalListener);
       return listener;
     }

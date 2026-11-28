@@ -23,6 +23,7 @@
 #include "mozilla/ScopeExit.h"
 #include "mozilla/StaticPrefs_network.h"
 #include "mozilla/LoadInfo.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 namespace mozilla::net {
 
@@ -31,8 +32,10 @@ LazyLogModule webTransportLog("nsWebTransport");
 NS_IMPL_ISUPPORTS(WebTransportSessionProxy, WebTransportSessionEventListener,
                   WebTransportSessionEventListenerInternal,
                   WebTransportConnectionSettings, nsIWebTransport,
-                  nsIRedirectResultListener, nsIStreamListener,
-                  nsIChannelEventSink, nsIInterfaceRequestor);
+                  nsIRedirectResultListener, nsIRedirectResultListener153,
+                  nsIStreamListener, nsIStreamListener153, nsIRequestObserver,
+                  nsIRequestObserver153, nsIChannelEventSink,
+                  nsIChannelEventSink153, nsIInterfaceRequestor);
 
 WebTransportSessionProxy::WebTransportSessionProxy()
     : mMutex("WebTransportSessionProxy::mMutex"),
@@ -103,7 +106,7 @@ nsresult WebTransportSessionProxy::AsyncConnectWithClient(
     self->ChangeState(WebTransportSessionProxyState::DONE);
   });
 
-  nsSecurityFlags flags = nsILoadInfo::SEC_COOKIES_OMIT | aSecurityFlags;
+  nsSecurityFlags flags = nsILoadInfo153::SEC_COOKIES_OMIT | aSecurityFlags;
   nsLoadFlags loadFlags = nsIRequest::LOAD_NORMAL |
                           nsIRequest::LOAD_BYPASS_CACHE |
                           nsIRequest::INHIBIT_CACHING;
@@ -178,7 +181,7 @@ nsresult WebTransportSessionProxy::AsyncConnectWithClient(
   }
   (void)internalChannel->SetWebTransportSessionEventListener(this);
 
-  rv = mChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(mChannel, this);
   if (NS_SUCCEEDED(rv)) {
     cleanup.release();
   }
@@ -192,7 +195,7 @@ nsresult WebTransportSessionProxy::AsyncConnectWithClient(
   // as part of the document and nsDocShell. It is also not yet determined which
   // ContentProcess this load belongs to.
   if (aBrowsingContextID != 0) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     static_cast<LoadInfo*>(loadInfo.get())
         ->UpdateBrowsingContextID(aBrowsingContextID);
   }
@@ -844,9 +847,21 @@ WebTransportSessionProxy::GetInterface(const nsIID& aIID, void** aResult) {
     return NS_OK;
   }
 
+  if (aIID.Equals(NS_GET_IID(nsIChannelEventSink153))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIChannelEventSink153*>(this);
+    return NS_OK;
+  }
+
   if (aIID.Equals(NS_GET_IID(nsIRedirectResultListener))) {
     NS_ADDREF_THIS();
     *aResult = static_cast<nsIRedirectResultListener*>(this);
+    return NS_OK;
+  }
+
+  if (aIID.Equals(NS_GET_IID(nsIRedirectResultListener153))) {
+    NS_ADDREF_THIS();
+    *aResult = static_cast<nsIRedirectResultListener153*>(this);
     return NS_OK;
   }
 

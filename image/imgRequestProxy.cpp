@@ -94,9 +94,12 @@ NS_INTERFACE_MAP_BEGIN(imgRequestProxy)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, PreloaderBase)
   NS_INTERFACE_MAP_ENTRY(imgIRequest)
   NS_INTERFACE_MAP_ENTRY(nsIRequest)
+  NS_INTERFACE_MAP_ENTRY(nsIRequest153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(imgRequestProxy)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsITimedChannel, TimedChannel() != nullptr)
+  NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsITimedChannel153,
+                                     TimedChannel() != nullptr)
 NS_INTERFACE_MAP_END
 
 imgRequestProxy::imgRequestProxy()
@@ -626,12 +629,12 @@ imgRequestProxy::SetLoadFlags(nsLoadFlags flags) {
 }
 
 NS_IMETHODIMP
-imgRequestProxy::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+imgRequestProxy::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-imgRequestProxy::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+imgRequestProxy::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 

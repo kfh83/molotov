@@ -34,11 +34,11 @@ function makeRequest(uri) {
     loadUsingSystemPrincipal: true,
   });
 
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener((request, data) => {
       try {
         request.QueryInterface(Ci.nsIHttpChannel);
-        request.QueryInterface(Ci.nsIProxiedChannel);
+        request.QueryInterface(Ci.nsIProxiedChannel153);
         resolve({ channel, data });
       } catch (e) {
         reject(e);

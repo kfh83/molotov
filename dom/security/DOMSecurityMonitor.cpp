@@ -105,7 +105,7 @@ void DOMSecurityMonitor::AuditParsingOfHTMLXMLFragments(
 
 /* static */
 void DOMSecurityMonitor::AuditUseOfJavaScriptURI(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsIPrincipal> loadingPrincipal = loadInfo->GetLoadingPrincipal();
 
   // We only ever have no loadingPrincipal in case of a new top-level load.

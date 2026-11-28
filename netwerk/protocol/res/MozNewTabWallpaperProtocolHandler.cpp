@@ -189,7 +189,7 @@ void MozNewTabWallpaperProtocolHandler::NewSimpleChannel(
     nsIChannel** aRetVal) {
   nsCOMPtr<nsIChannel> channel = NS_NewSimpleChannel(
       aURI, aLoadinfo, aStreamGetter,
-      [](nsIStreamListener* listener, nsIChannel* simpleChannel,
+      [](nsIStreamListener153* listener, nsIChannel* simpleChannel,
          RemoteStreamGetter* getter) -> RequestOrReason {
         return getter->GetAsync(listener, simpleChannel,
                                 &NeckoChild::SendGetMozNewTabWallpaperStream);

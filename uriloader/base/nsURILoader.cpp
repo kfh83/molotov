@@ -43,6 +43,7 @@
 #include "mozilla/IntegerPrintfMacros.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/Result.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/StaticPrefs_browser.h"
 #include "mozilla/StaticPrefs_dom.h"
 #include "mozilla/StaticPrefs_general.h"
@@ -62,8 +63,11 @@ NS_IMPL_RELEASE(nsDocumentOpenInfo)
 NS_INTERFACE_MAP_BEGIN(nsDocumentOpenInfo)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIRequestObserver)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
 NS_INTERFACE_MAP_END
 
 nsDocumentOpenInfo::nsDocumentOpenInfo(nsIInterfaceRequestor* aWindowContext,
@@ -188,7 +192,7 @@ NS_IMETHODIMP nsDocumentOpenInfo::OnStartRequest(nsIRequest* request) {
 
   NS_ENSURE_SUCCESS(rv, rv);
 
-  if (nsCOMPtr<nsIStreamListener> targetStreamListener =
+  if (nsCOMPtr<nsIStreamListener153> targetStreamListener =
           m_targetStreamListener) {
     rv = targetStreamListener->OnStartRequest(request);
   }
@@ -211,7 +215,7 @@ nsDocumentOpenInfo::CheckListenerChain() {
       ("[0x%p] nsDocumentOpenInfo::CheckListenerChain %s listener %p rv "
        "%" PRIx32,
        this, (NS_SUCCEEDED(rv) ? "success" : "failure"),
-       (nsIStreamListener*)m_targetStreamListener, static_cast<uint32_t>(rv)));
+       m_targetStreamListener.get(), static_cast<uint32_t>(rv)));
   return rv;
 }
 
@@ -224,7 +228,7 @@ nsDocumentOpenInfo::OnDataAvailable(nsIRequest* request, nsIInputStream* inStr,
   mReceivedData = true;
   nsresult rv = NS_OK;
 
-  if (nsCOMPtr<nsIStreamListener> targetStreamListener =
+  if (nsCOMPtr<nsIStreamListener153> targetStreamListener =
           m_targetStreamListener) {
     rv = targetStreamListener->OnDataAvailable(request, inStr, sourceOffset,
                                                count);
@@ -237,7 +241,7 @@ nsDocumentOpenInfo::OnDataFinished(nsresult aStatus) {
   if (!m_targetStreamListener) {
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(m_targetStreamListener);
   if (retargetableListener) {
     return retargetableListener->OnDataFinished(aStatus);
@@ -256,7 +260,7 @@ nsresult nsDocumentOpenInfo::CheckContentLengthDiscrepancy(
     return NS_OK;
   }
 
-  nsCOMPtr<nsIHttpChannel> httpChannel(do_QueryInterface(request));
+  nsCOMPtr<nsIHttpChannel153> httpChannel(do_QueryInterface(request));
   if (!httpChannel) {
     return NS_OK;
   }
@@ -305,7 +309,7 @@ NS_IMETHODIMP nsDocumentOpenInfo::OnStopRequest(nsIRequest* request,
   }
 
   if (m_targetStreamListener) {
-    nsCOMPtr<nsIStreamListener> listener(m_targetStreamListener);
+    nsCOMPtr<nsIStreamListener153> listener(m_targetStreamListener);
 
     // If this is a multipart stream, we could get another
     // OnStartRequest after this... reset state.
@@ -374,7 +378,7 @@ static mozilla::Result<bool, nsresult> ShouldHandleExternally(
 }
 
 static bool IsSandboxed(nsIChannel* aChannel) {
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   return loadInfo->GetSandboxFlags();
 }
 
@@ -569,7 +573,7 @@ nsresult nsDocumentOpenInfo::DispatchContent(nsIRequest* request) {
     }
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (mFlags & nsIURILoader::DONT_RETARGET ||
       loadInfo->GetForceMediaDocument() !=
           mozilla::dom::ForceMediaDocument::None) {
@@ -617,9 +621,12 @@ nsresult nsDocumentOpenInfo::DispatchContent(nsIRequest* request) {
 
 nsresult nsDocumentOpenInfo::TryExternalHelperApp(
     nsIExternalHelperAppService* aHelperAppService, nsIChannel* aChannel) {
-  return aHelperAppService->DoContent(mContentType, aChannel, m_originalContext,
-                                      false, nullptr,
-                                      getter_AddRefs(m_targetStreamListener));
+  nsCOMPtr<nsIStreamListener> listener;
+  nsresult rv = aHelperAppService->DoContent(mContentType, aChannel,
+                                             m_originalContext, false, nullptr,
+                                             getter_AddRefs(listener));
+  m_targetStreamListener = listener ? NS_StreamListener153(listener) : nullptr;
+  return rv;
 }
 
 nsresult nsDocumentOpenInfo::ConvertData(nsIRequest* request,
@@ -782,9 +789,13 @@ bool nsDocumentOpenInfo::TryContentListener(nsIURIContentListener* aListener,
 
   bool abort = false;
   bool isPreferred = (mFlags & nsIURILoader::IS_CONTENT_PREFERRED) != 0;
-  nsresult rv =
-      aListener->DoContent(mContentType, isPreferred, aChannel,
-                           getter_AddRefs(m_targetStreamListener), &abort);
+  nsCOMPtr<nsIStreamListener> contentStreamListener;
+  nsresult rv = aListener->DoContent(mContentType, isPreferred, aChannel,
+                                     getter_AddRefs(contentStreamListener),
+                                     &abort);
+  m_targetStreamListener = contentStreamListener
+                               ? NS_StreamListener153(contentStreamListener)
+                               : nullptr;
 
   if (NS_FAILED(rv)) {
     LOG_ERROR(("  DoContent failed"));
@@ -866,7 +877,7 @@ NS_IMETHODIMP nsURILoader::OpenURI(nsIChannel* channel, uint32_t aFlags,
     LOG(("nsURILoader::OpenURI for %s", spec.get()));
   }
 
-  nsCOMPtr<nsIStreamListener> loader;
+  nsCOMPtr<nsIStreamListener153> loader;
   nsresult rv = OpenChannel(channel, aFlags, aWindowContext, false,
                             getter_AddRefs(loader));
   if (NS_FAILED(rv)) {
@@ -882,7 +893,7 @@ NS_IMETHODIMP nsURILoader::OpenURI(nsIChannel* channel, uint32_t aFlags,
   // the preferred protocol handler.
 
   // But for now, I'm going to let necko do the work for us....
-  rv = channel->AsyncOpen(loader);
+  rv = NS_AsyncOpen153(channel, loader);
 
   // no content from this load - that's OK.
   if (rv == NS_ERROR_NO_CONTENT) {
@@ -895,7 +906,7 @@ NS_IMETHODIMP nsURILoader::OpenURI(nsIChannel* channel, uint32_t aFlags,
 nsresult nsURILoader::OpenChannel(nsIChannel* channel, uint32_t aFlags,
                                   nsIInterfaceRequestor* aWindowContext,
                                   bool aChannelIsOpen,
-                                  nsIStreamListener** aListener) {
+                                  nsIStreamListener153** aListener) {
   NS_ASSERTION(channel, "Trying to open a null channel!");
   NS_ASSERTION(aWindowContext, "Window context must not be null");
 
@@ -967,7 +978,13 @@ NS_IMETHODIMP nsURILoader::OpenChannel(nsIChannel* channel, uint32_t aFlags,
     pending = false;
   }
 
-  return OpenChannel(channel, aFlags, aWindowContext, pending, aListener);
+  nsCOMPtr<nsIStreamListener153> listener;
+  nsresult rv = OpenChannel(channel, aFlags, aWindowContext, pending,
+                            getter_AddRefs(listener));
+  if (NS_SUCCEEDED(rv)) {
+    *aListener = NS_StreamListener52(listener).take();
+  }
+  return rv;
 }
 
 NS_IMETHODIMP nsURILoader::Stop(nsISupports* aLoadCookie) {

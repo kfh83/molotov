@@ -53,14 +53,14 @@ add_task(async function test() {
 
   let chan1 = makeChan(`http://localhost:${port}/test1`);
   await new Promise(resolve => {
-    chan1.asyncOpen(new ChannelListener(resolve));
+    chan1.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
   equal(chan1.getResponseHeader("X-header-first"), "FIRSTVALUE");
   equal(chan1.getResponseHeader("X-header-second"), "1; second");
 
   let chan2 = makeChan(`http://localhost:${port}/test2`);
   await new Promise(resolve => {
-    chan2.asyncOpen(new ChannelListener(resolve));
+    chan2.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve));
   });
   equal(
     chan2.getResponseHeader("X-header-first"),

@@ -19,18 +19,18 @@ let Http3Listener = function () {};
 Http3Listener.prototype = {
   expectedKeaGroup: undefined,
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.equal(request.status, Cr.NS_OK);
     Assert.equal(request.responseStatus, 200);
 
     Assert.equal(request.securityInfo.keaGroupName, this.expectedKeaGroup);
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request) {
+  onStopRequest153: function testOnStopRequest(request) {
     let httpVersion = "";
     try {
       httpVersion = request.protocolVersion;
@@ -47,7 +47,7 @@ function chanPromise(chan, listener) {
       resolve(result);
     }
     listener.finish = finish;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 

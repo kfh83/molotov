@@ -31,7 +31,7 @@ function altsvcSetupPromise(chan, listener) {
       resolve(result);
     }
     listener.finish = finish;
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 }
 
@@ -77,13 +77,13 @@ add_task(async function test_fatal_stream_error() {
 let CheckOnlyHttp2Listener = function () {};
 
 CheckOnlyHttp2Listener.prototype = {
-  onStartRequest: function testOnStartRequest() {},
+  onStartRequest153: function testOnStartRequest() {},
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     Assert.equal(status, Cr.NS_OK);
     let httpVersion = "";
     try {

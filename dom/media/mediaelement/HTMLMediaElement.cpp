@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/HTMLMediaElement.h"
 
 #include <algorithm>
@@ -1437,16 +1438,19 @@ class HTMLMediaElement::MediaLoadListener final
     : public nsIChannelEventSink,
       public nsIInterfaceRequestor,
       public nsIObserver,
+      public nsIThreadRetargetableStreamListener153,
+      public nsIStreamListener,
       public nsIThreadRetargetableStreamListener {
   ~MediaLoadListener() = default;
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIOBSERVER
   NS_DECL_NSIINTERFACEREQUESTOR
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
  public:
   explicit MediaLoadListener(HTMLMediaElement* aElement)
@@ -1456,13 +1460,15 @@ class HTMLMediaElement::MediaLoadListener final
 
  private:
   RefPtr<HTMLMediaElement> mElement;
-  nsCOMPtr<nsIStreamListener> mNextListener;
+  nsCOMPtr<nsIStreamListener153> mNextListener;
   const uint32_t mLoadID;
 };
 
-NS_IMPL_ISUPPORTS(HTMLMediaElement::MediaLoadListener, nsIRequestObserver,
-                  nsIStreamListener, nsIChannelEventSink, nsIInterfaceRequestor,
-                  nsIObserver, nsIThreadRetargetableStreamListener)
+NS_IMPL_ISUPPORTS(HTMLMediaElement::MediaLoadListener, nsIRequestObserver153,
+                  nsIStreamListener153, nsIChannelEventSink, nsIInterfaceRequestor,
+                  nsIObserver, nsIThreadRetargetableStreamListener153,
+                  nsIRequestObserver, nsIStreamListener,
+                  nsIThreadRetargetableStreamListener)
 
 NS_IMETHODIMP
 HTMLMediaElement::MediaLoadListener::Observe(nsISupports* aSubject,
@@ -1543,7 +1549,7 @@ HTMLMediaElement::MediaLoadListener::OnStartRequest(nsIRequest* aRequest) {
       NS_SUCCEEDED(rv = element->InitializeDecoderForChannel(
                        channel, getter_AddRefs(mNextListener))) &&
       mNextListener) {
-    nsCOMPtr<nsIStreamListener> nextListener = mNextListener;
+    nsCOMPtr<nsIStreamListener153> nextListener = mNextListener;
     rv = nextListener->OnStartRequest(aRequest);
   } else {
     // If InitializeDecoderForChannel() returned an error, fire a network error.
@@ -1564,7 +1570,7 @@ HTMLMediaElement::MediaLoadListener::OnStartRequest(nsIRequest* aRequest) {
 NS_IMETHODIMP
 HTMLMediaElement::MediaLoadListener::OnStopRequest(nsIRequest* aRequest,
                                                    nsresult aStatus) {
-  if (nsCOMPtr<nsIStreamListener> nextListener = mNextListener) {
+  if (nsCOMPtr<nsIStreamListener153> nextListener = mNextListener) {
     return nextListener->OnStopRequest(aRequest, aStatus);
   }
   return NS_OK;
@@ -1581,7 +1587,7 @@ HTMLMediaElement::MediaLoadListener::OnDataAvailable(nsIRequest* aRequest,
         "canceled this request");
     return NS_BINDING_ABORTED;
   }
-  nsCOMPtr<nsIStreamListener> nextListener = mNextListener;
+  nsCOMPtr<nsIStreamListener153> nextListener = mNextListener;
   return nextListener->OnDataAvailable(aRequest, aStream, aOffset, aCount);
 }
 
@@ -1590,7 +1596,7 @@ HTMLMediaElement::MediaLoadListener::OnDataFinished(nsresult aStatus) {
   if (!mNextListener) {
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetable =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetable =
       do_QueryInterface(mNextListener);
   if (retargetable) {
     return retargetable->OnDataFinished(aStatus);
@@ -1618,7 +1624,7 @@ HTMLMediaElement::MediaLoadListener::AsyncOnChannelRedirect(
 NS_IMETHODIMP
 HTMLMediaElement::MediaLoadListener::CheckListenerChain() {
   MOZ_ASSERT(mNextListener);
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetable =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetable =
       do_QueryInterface(mNextListener);
   if (retargetable) {
     return retargetable->CheckListenerChain();
@@ -1916,14 +1922,14 @@ class HTMLMediaElement::ChannelLoader final {
     // determine what security checks need to be performed in AsyncOpen().
     nsSecurityFlags securityFlags =
         aElement->ShouldCheckAllowOrigin()
-            ? nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
-            : nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+            ? nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
+            : nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
 
     if (aElement->GetCORSMode() == CORS_USE_CREDENTIALS) {
-      securityFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+      securityFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
     }
 
-    securityFlags |= nsILoadInfo::SEC_ALLOW_CHROME;
+    securityFlags |= nsILoadInfo153::SEC_ALLOW_CHROME;
 
     MOZ_ASSERT(
         aElement->IsAnyOfHTMLElements(nsGkAtoms::audio, nsGkAtoms::video));
@@ -1962,7 +1968,7 @@ class HTMLMediaElement::ChannelLoader final {
       return;
     }
 
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     if (setAttrs) {
       // The function simply returns NS_OK, so we ignore the return value.
       (void)loadInfo->SetOriginAttributes(
@@ -1971,7 +1977,7 @@ class HTMLMediaElement::ChannelLoader final {
     loadInfo->SetIsMediaRequest(true);
     loadInfo->SetIsMediaInitialRequest(true);
 
-    if (nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(channel)) {
+    if (nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(channel)) {
       nsString initiatorType =
           aElement->IsHTMLElement(nsGkAtoms::audio) ? u"audio"_ns : u"video"_ns;
       timedChannel->SetInitiatorType(initiatorType);
@@ -1989,7 +1995,7 @@ class HTMLMediaElement::ChannelLoader final {
 
       // Unconditionally disable throttling since we want the media to fluently
       // play even when we switch the tab to background.
-      cos->AddClassFlags(nsIClassOfService::DontThrottle);
+      cos->AddClassFlags(nsIClassOfService153::DontThrottle);
     }
 
     // The listener holds a strong reference to us.  This creates a
@@ -2012,7 +2018,7 @@ class HTMLMediaElement::ChannelLoader final {
       aElement->SetRequestHeaders(hc);
     }
 
-    rv = channel->AsyncOpen(loadListener);
+    rv = NS_AsyncOpen153(channel, loadListener);
     if (NS_FAILED(rv)) {
       // Notify load error so the element will try next resource candidate.
       aElement->NotifyLoadError("Failed to open channel"_ns);
@@ -2041,7 +2047,7 @@ class HTMLMediaElement::ChannelLoader final {
   void Cancel() {
     mCancelled = true;
     if (mChannel) {
-      mChannel->CancelWithReason(NS_BINDING_ABORTED,
+      NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                  "HTMLMediaElement::ChannelLoader::Cancel"_ns);
       mChannel = nullptr;
     }
@@ -3432,7 +3438,7 @@ MediaResult HTMLMediaElement::LoadResource(
 }
 
 nsresult HTMLMediaElement::LoadWithChannel(nsIChannel* aChannel,
-                                           nsIStreamListener** aListener) {
+                                           nsIStreamListener153** aListener) {
   NS_ENSURE_ARG_POINTER(aChannel);
   NS_ENSURE_ARG_POINTER(aListener);
 
@@ -5744,7 +5750,7 @@ nsresult HTMLMediaElement::SetupDecoder(DecoderType* aDecoder,
 }
 
 nsresult HTMLMediaElement::InitializeDecoderForChannel(
-    nsIChannel* aChannel, nsIStreamListener** aListener) {
+    nsIChannel* aChannel, nsIStreamListener153** aListener) {
   NS_ASSERTION(mLoadingSrc, "mLoadingSrc must already be set");
   AssertReadyStateIsNothing();
 

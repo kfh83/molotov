@@ -9,7 +9,7 @@ using struct mozilla::void_t from "mozilla/ipc/IPCCore.h";
 using nsIContentSecurityPolicy::RequireTrustedTypesForDirectiveState from "nsIContentSecurityPolicy.h";
 using mozilla::dom::IntegrityPolicy::Sources from "mozilla/dom/IntegrityPolicy.h";
 using mozilla::dom::IntegrityPolicy::Destinations from "mozilla/dom/IntegrityPolicy.h";
-using nsILoadInfo::IPAddressSpace from "nsILoadInfo.h";
+using nsILoadInfo153::IPAddressSpace from "nsILoadInfo.h";
 
 namespace mozilla {
 namespace ipc {

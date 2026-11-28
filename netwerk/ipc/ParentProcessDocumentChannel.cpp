@@ -138,7 +138,7 @@ ParentProcessDocumentChannel::OnRedirectVerifyCallback(nsresult aResult) {
 }
 
 NS_IMETHODIMP ParentProcessDocumentChannel::AsyncOpen(
-    nsIStreamListener* aListener) {
+    nsIStreamListener153* aListener) {
   LOG(("ParentProcessDocumentChannel AsyncOpen [this=%p]", this));
   auto docShell = RefPtr<nsDocShell>(GetDocShell());
   MOZ_ASSERT(docShell);

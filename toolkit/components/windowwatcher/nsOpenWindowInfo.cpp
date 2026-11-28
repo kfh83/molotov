@@ -105,7 +105,7 @@ nsIPolicyContainer* nsOpenWindowInfo::PolicyContainerToInheritForAboutBlank() {
   return mPolicyContainerToInheritForAboutBlank;
 }
 
-const mozilla::Maybe<nsILoadInfo::CrossOriginEmbedderPolicy>&
+const mozilla::Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy>&
 nsOpenWindowInfo::CoepToInheritForAboutBlank() {
   return mCoepToInheritForAboutBlank;
 }

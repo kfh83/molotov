@@ -97,12 +97,12 @@ function fetchResult(url) {
     }).QueryInterface(Ci.nsIHttpChannel);
     chan.loadFlags =
       Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI | Ci.nsIRequest.LOAD_BYPASS_CACHE;
-    chan.asyncOpen({
-      onStartRequest() {},
-      onDataAvailable(_req, stream, _offset, count) {
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153() {},
+      onDataAvailable153(_req, stream, _offset, count) {
         read_stream(stream, count);
       },
-      onStopRequest(req, status) {
+      onStopRequest153(req, status) {
         let resumed = false;
         try {
           resumed = req.securityInfo.resumed;
@@ -115,7 +115,7 @@ function fetchResult(url) {
           resumed,
         });
       },
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
     });
   });
 }

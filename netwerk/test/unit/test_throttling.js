@@ -54,7 +54,7 @@ function run_test() {
   tic.throttleQueue = tq;
 
   let startTime = Date.now();
-  channel.asyncOpen(
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(() => {
       Assert.greater(
         Date.now() - startTime,

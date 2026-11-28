@@ -45,7 +45,7 @@ var eventsink = {
 var listener = {
   expectSinkCall: true,
 
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     try {
       // Commenting out this check pending resolution of bug 255119
       //if (Components.isSuccessCode(request.status))
@@ -80,11 +80,11 @@ var listener = {
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR() {
+  onStopRequest153: function test_onStopR() {
     if (this._iteration <= 2) {
       run_test_continued();
     } else {
@@ -120,7 +120,7 @@ function run_test() {
   var chan = makeChan(URL + "/redirect");
   chan.notificationCallbacks = eventsink;
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }
@@ -147,7 +147,7 @@ function run_test_continued() {
   }
 
   listener._iteration++;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }

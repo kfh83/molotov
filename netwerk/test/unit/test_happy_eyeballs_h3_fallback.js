@@ -102,7 +102,7 @@ async function openChan(uri) {
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
   let result = await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (r, b) => resolve({ req: r, buffer: b }),
         null,
@@ -233,7 +233,7 @@ async function do_test_all_attempts_fail(host) {
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
   await new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(() => resolve(), null, CL_EXPECT_FAILURE)
     );
   });
@@ -334,7 +334,7 @@ async function do_test_cancel_during_connection(host) {
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
   let openPromise = new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(() => resolve(), null, CL_EXPECT_FAILURE)
     );
   });

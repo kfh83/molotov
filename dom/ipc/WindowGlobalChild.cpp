@@ -108,9 +108,9 @@ already_AddRefed<WindowGlobalChild> WindowGlobalChild::Create(
   // have set the correct Opener policy so that it will be available in the
   // parent process through window global child.
   nsCOMPtr<nsIChannel> chan = aWindow->GetDocument()->GetChannel();
-  nsCOMPtr<nsILoadInfo> loadInfo = chan ? chan->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo = chan ? NS_ChannelLoadInfo(chan) : nullptr;
   nsCOMPtr<nsIHttpChannelInternal> httpChan = do_QueryInterface(chan);
-  nsILoadInfo::CrossOriginOpenerPolicy policy;
+  nsILoadInfo153::CrossOriginOpenerPolicy policy;
   if (httpChan &&
       loadInfo->GetExternalContentPolicyType() ==
           ExtContentPolicy::TYPE_DOCUMENT &&
@@ -211,12 +211,12 @@ void WindowGlobalChild::OnNewDocument(Document* aDocument) {
 
   RefPtr<ParentProcessChannelHandle> documentChannelHandle;
   if (nsIChannel* chan = aDocument->GetChannel()) {
-    (void)chan->GetParentProcessChannelHandle(
+    if (nsCOMPtr<nsIChannel153> chan153 = do_QueryInterface(chan)) (void)chan153->GetParentProcessChannelHandle(
         getter_AddRefs(documentChannelHandle));
   }
   RefPtr<ParentProcessChannelHandle> failedChannelHandle;
   if (nsIChannel* chan = aDocument->GetFailedChannel()) {
-    (void)chan->GetParentProcessChannelHandle(
+    if (nsCOMPtr<nsIChannel153> chan153 = do_QueryInterface(chan)) (void)chan153->GetParentProcessChannelHandle(
         getter_AddRefs(failedChannelHandle));
   }
   SendUpdateChannels(documentChannelHandle, failedChannelHandle);
@@ -257,14 +257,14 @@ void WindowGlobalChild::OnNewDocument(Document* aDocument) {
       aDocument->GetOverriddenFingerprintingSettings());
 
   if (nsCOMPtr<nsIChannel> channel = aDocument->GetChannel()) {
-    nsCOMPtr<nsILoadInfo> loadInfo(channel->LoadInfo());
+    nsCOMPtr<nsILoadInfo153> loadInfo(NS_ChannelLoadInfo(channel));
     txn.SetIsOriginalFrameSource(loadInfo->GetOriginalFrameSrcLoad());
 
-    nsILoadInfo::StoragePermissionState storageAccess =
+    nsILoadInfo153::StoragePermissionState storageAccess =
         loadInfo->GetStoragePermission();
     txn.SetUsingStorageAccess(
-        storageAccess == nsILoadInfo::HasStoragePermission ||
-        storageAccess == nsILoadInfo::StoragePermissionAllowListed);
+        storageAccess == nsILoadInfo153::HasStoragePermission ||
+        storageAccess == nsILoadInfo153::StoragePermissionAllowListed);
   } else {
     txn.SetIsOriginalFrameSource(false);
   }

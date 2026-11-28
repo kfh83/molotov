@@ -10,7 +10,7 @@
 #include "MediaResourceCallback.h"
 
 class nsIChannel;
-class nsIStreamListener;
+class nsIStreamListener153;
 
 namespace mozilla {
 
@@ -86,7 +86,7 @@ class ChannelMediaDecoder
   already_AddRefed<ChannelMediaDecoder> Clone(MediaDecoderInit& aInit);
 
   nsresult Load(nsIChannel* aChannel, bool aIsPrivateBrowsing,
-                nsIStreamListener** aStreamListener);
+                nsIStreamListener153** aStreamListener);
 
   void AddSizeOfResources(ResourceSizes* aSizes) override;
   already_AddRefed<nsIPrincipal> GetCurrentPrincipal() override;

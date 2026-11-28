@@ -395,13 +395,16 @@ nsresult nsFileChannel::OpenContentStream(bool async, nsIInputStream** result,
   rv = NS_GetFileProtocolHandler(getter_AddRefs(fileHandler));
   if (NS_FAILED(rv)) return rv;
 
+  nsCOMPtr<nsIFileProtocolHandler153> fileHandler153 =
+      do_QueryInterface(fileHandler);
   nsCOMPtr<nsIURI> newURI;
   if (NS_SUCCEEDED(fileHandler->ReadURLFile(file, getter_AddRefs(newURI))) ||
-      NS_SUCCEEDED(fileHandler->ReadShellLink(file, getter_AddRefs(newURI)))) {
+      (fileHandler153 && NS_SUCCEEDED(fileHandler153->ReadShellLink(
+                             file, getter_AddRefs(newURI))))) {
     nsCOMPtr<nsIChannel> newChannel;
     rv = NS_NewChannel(getter_AddRefs(newChannel), newURI,
                        nsContentUtils::GetSystemPrincipal(),
-                       nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                       nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                        nsIContentPolicy::TYPE_OTHER);
 
     if (NS_FAILED(rv)) return rv;
@@ -528,7 +531,8 @@ nsresult nsFileChannel::FixupContentLength(bool async) {
 // nsFileChannel::nsISupports
 
 NS_IMPL_ISUPPORTS_INHERITED(nsFileChannel, nsBaseChannel, nsIUploadChannel,
-                            nsIFileChannel, nsIIdentChannel, nsIChildChannel)
+                            nsIFileChannel, nsIIdentChannel, nsIChildChannel,
+                            nsIChildChannel153)
 
 //-----------------------------------------------------------------------------
 // nsFileChannel::nsIFileChannel
@@ -578,7 +582,7 @@ nsresult nsFileChannel::DoNotifyFileChannelOpened(
     return NS_OK;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = mozilla::ipc::LoadInfoArgsToLoadInfo(
       aFileChannelInfo.loadInfo(), aRemoteType, getter_AddRefs(loadInfo));
   NS_ENSURE_SUCCESS(rv, rv);
@@ -660,6 +664,6 @@ nsFileChannel::ConnectParent(uint32_t aId) {
 }
 
 NS_IMETHODIMP
-nsFileChannel::CompleteRedirectSetup(nsIStreamListener* aListener) {
+nsFileChannel::CompleteRedirectSetup(nsIStreamListener153* aListener) {
   return AsyncOpen(aListener);
 }

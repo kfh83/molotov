@@ -48,17 +48,17 @@ function Canceler(continueFn) {
 
 Canceler.prototype = {
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable(request) {
+  onDataAvailable153(request) {
     request.QueryInterface(Ci.nsIChannel).cancel(Cr.NS_BINDING_ABORTED);
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, Cr.NS_BINDING_ABORTED);
     this.continueFn();
   },
@@ -72,14 +72,14 @@ function start_cache_read() {
   var chan = make_channel(
     "http://localhost:" + httpserver.identity.primaryPort + "/cached/test.gz"
   );
-  chan.asyncOpen(new ChannelListener(finish_test, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null));
 }
 
 function start_canceler() {
   var chan = make_channel(
     "http://localhost:" + httpserver.identity.primaryPort + "/cached/test.gz"
   );
-  chan.asyncOpen(new Canceler(start_cache_read));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new Canceler(start_cache_read));
 }
 
 function run_test() {
@@ -90,6 +90,6 @@ function run_test() {
   var chan = make_channel(
     "http://localhost:" + httpserver.identity.primaryPort + "/cached/test.gz"
   );
-  chan.asyncOpen(new ChannelListener(start_canceler, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(start_canceler, null));
   do_test_pending();
 }

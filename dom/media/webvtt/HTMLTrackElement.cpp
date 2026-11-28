@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/HTMLTrackElement.h"
 
 #include "mozilla/LoadInfo.h"
@@ -225,7 +226,7 @@ void HTMLTrackElement::SetSrc(const nsAString& aSrc, ErrorResult& aError) {
   // Stop WebVTTListener.
   mListener = nullptr;
   if (mChannel) {
-    mChannel->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                "HTMLTrackElement::SetSrc"_ns);
     mChannel = nullptr;
   }
@@ -321,16 +322,16 @@ void HTMLTrackElement::LoadResource(RefPtr<WebVTTListener>&& aWebVTTListener) {
   nsSecurityFlags secFlags;
   if (CORS_NONE == corsMode) {
     // Same-origin is required for track element.
-    secFlags = nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT;
+    secFlags = nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT;
   } else {
-    secFlags = nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+    secFlags = nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
     if (CORS_ANONYMOUS == corsMode) {
-      secFlags |= nsILoadInfo::SEC_COOKIES_SAME_ORIGIN;
+      secFlags |= nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN;
     } else if (CORS_USE_CREDENTIALS == corsMode) {
-      secFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+      secFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
     } else {
       NS_WARNING("Unknown CORS mode.");
-      secFlags = nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT;
+      secFlags = nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT;
     }
   }
 
@@ -369,7 +370,7 @@ void HTMLTrackElement::LoadResource(RefPtr<WebVTTListener>&& aWebVTTListener) {
         channel->SetNotificationCallbacks(mListener);
 
         LOG("opening webvtt channel");
-        rv = channel->AsyncOpen(mListener);
+        rv = NS_AsyncOpen153(channel, mListener);
 
         if (NS_FAILED(rv)) {
           SetReadyState(TextTrackReadyState::FailedToLoad);
@@ -485,7 +486,7 @@ void HTMLTrackElement::CancelChannelAndListener(bool aCheckRFP) {
   }
 
   if (mChannel) {
-    mChannel->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                "HTMLTrackElement::CancelChannelAndListener"_ns);
     mChannel->SetNotificationCallbacks(nullptr);
     mChannel = nullptr;

@@ -18,6 +18,7 @@
 #include "nsContentPolicyUtils.h"
 #include "nsError.h"
 #include "nsIHttpChannel.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "nsIThreadRetargetableRequest.h"
 #include "nsNetCID.h"
 #include "nsPresContext.h"
@@ -203,7 +204,8 @@ void nsFontFaceLoader::LoadTimerCallback(nsITimer* aTimer, void* aClosure) {
   }
 }
 
-NS_IMPL_ISUPPORTS(nsFontFaceLoader, nsIStreamLoaderObserver, nsIRequestObserver)
+NS_IMPL_ISUPPORTS(nsFontFaceLoader, nsIStreamLoaderObserver, nsIRequestObserver,
+                  nsIRequestObserver153)
 
 // nsIStreamLoaderObserver
 NS_IMETHODIMP
@@ -356,8 +358,8 @@ void nsFontFaceLoader::Cancel() {
     mLoadTimer = nullptr;
   }
   if (nsCOMPtr<nsIChannel> channel = std::move(mChannel)) {
-    channel->CancelWithReason(NS_BINDING_ABORTED,
-                              "nsFontFaceLoader::OnStopRequest"_ns);
+    NS_CancelWithReason(channel, NS_BINDING_ABORTED,
+                        "nsFontFaceLoader::OnStopRequest"_ns);
   }
 }
 

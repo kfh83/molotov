@@ -35,7 +35,8 @@ class WindowProxyHolder;
 class XULFrameElement;
 }  // namespace mozilla::dom
 
-class nsObjectLoadingContent : public nsIStreamListener,
+class nsObjectLoadingContent : public nsIStreamListener153,
+                               public nsIStreamListener,
                                public nsFrameLoaderOwner,
                                public nsIObjectLoadingContent,
                                public nsIChannelEventSink {
@@ -56,8 +57,9 @@ class nsObjectLoadingContent : public nsIStreamListener,
   nsObjectLoadingContent();
   virtual ~nsObjectLoadingContent();
 
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIOBJECTLOADINGCONTENT
   NS_DECL_NSICHANNELEVENTSINK
 
@@ -409,7 +411,7 @@ class nsObjectLoadingContent : public nsIStreamListener,
       nsINode* aNode);
 
   // The final listener for mChannel (uriloader, pluginstreamlistener, etc.)
-  nsCOMPtr<nsIStreamListener> mFinalListener;
+  nsCOMPtr<nsIStreamListener153> mFinalListener;
 
   // The content type of our current load target, updated by
   // UpdateObjectParameters(). Takes the channel's type into account once

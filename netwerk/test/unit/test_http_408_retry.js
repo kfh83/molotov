@@ -15,7 +15,7 @@ async function loadURL(uri, flags) {
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((req, buff) => resolve({ req, buff }), null, flags)
     );
   });

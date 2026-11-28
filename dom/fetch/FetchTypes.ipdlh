@@ -22,7 +22,7 @@ using mozilla::dom::ResponseType from "mozilla/dom/ResponseBinding.h";
 using struct nsID from "nsID.h";
 using mozilla::dom::FetchDriverObserver::EndReason from "mozilla/dom/FetchDriver.h";
 using nsContentPolicyType from "nsIContentPolicy.h";
-using nsILoadInfo::CrossOriginEmbedderPolicy from "nsILoadInfo.h";
+using nsILoadInfo153::CrossOriginEmbedderPolicy from "nsILoadInfo.h";
 [RefCounted] using class mozilla::RemoteLazyInputStream from "mozilla/RemoteLazyInputStream.h";
 [RefCounted] using class nsITransportSecurityInfo from "nsITransportSecurityInfo.h";
 [RefCounted] using class nsIURI from "nsIURI.h";

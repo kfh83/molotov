@@ -51,13 +51,13 @@ export var PerfTestHelpers = {
           contentPolicyType: Ci.nsIContentPolicy.TYPE_FETCH,
         });
 
-        channel.asyncOpen({
-          onStartRequest(request) {
+        channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+          onStartRequest153(request) {
             resolve(Components.isSuccessCode(request.status));
             request.cancel(Cr.NS_BINDING_ABORTED);
           },
 
-          onStopRequest(request, status) {
+          onStopRequest153(request, status) {
             // We should have already resolved from `onStartRequest`, but
             // we resolve again here just as a failsafe.
             resolve(Components.isSuccessCode(status));

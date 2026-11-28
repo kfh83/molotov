@@ -43,7 +43,7 @@ namespace mozilla::dom {
 
 namespace {
 
-bool CSPPermitsResponse(nsILoadInfo* aLoadInfo,
+bool CSPPermitsResponse(nsILoadInfo153* aLoadInfo,
                         SafeRefPtr<InternalResponse> aResponse,
                         const nsACString& aWorkerScriptSpec) {
   AssertIsOnMainThread();
@@ -69,7 +69,7 @@ bool CSPPermitsResponse(nsILoadInfo* aLoadInfo,
   return decision == nsIContentPolicy::ACCEPT;
 }
 
-void AsyncLog(nsIInterceptedChannel* aChannel, const nsACString& aScriptSpec,
+void AsyncLog(nsIInterceptedChannel153* aChannel, const nsACString& aScriptSpec,
               uint32_t aLineNumber, uint32_t aColumnNumber,
               const nsACString& aMessageName, nsTArray<nsString>&& aParams) {
   AssertIsOnMainThread();
@@ -96,7 +96,7 @@ class SynthesizeResponseWatcher final : public nsIInterceptedBodyCallback {
   NS_DECL_THREADSAFE_ISUPPORTS
 
   SynthesizeResponseWatcher(
-      const nsMainThreadPtrHandle<nsIInterceptedChannel>& aInterceptedChannel,
+      const nsMainThreadPtrHandle<nsIInterceptedChannel153>& aInterceptedChannel,
       const nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo>& aRegistration,
       const bool aIsNonSubresourceRequest,
       FetchEventRespondWithClosure&& aClosure, nsAString&& aRequestURL)
@@ -162,7 +162,7 @@ class SynthesizeResponseWatcher final : public nsIInterceptedBodyCallback {
     }
   }
 
-  nsMainThreadPtrHandle<nsIInterceptedChannel> mInterceptedChannel;
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> mInterceptedChannel;
   nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo> mRegistration;
   const bool mIsNonSubresourceRequest;
   const FetchEventRespondWithClosure mClosure;
@@ -176,7 +176,7 @@ NS_IMPL_ISUPPORTS(SynthesizeResponseWatcher, nsIInterceptedBodyCallback)
 /* static */ RefPtr<GenericPromise> FetchEventOpChild::SendFetchEvent(
     PRemoteWorkerControllerChild* aManager,
     ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-    nsCOMPtr<nsIInterceptedChannel> aInterceptedChannel,
+    nsCOMPtr<nsIInterceptedChannel153> aInterceptedChannel,
     RefPtr<ServiceWorkerRegistrationInfo> aRegistration,
     RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises,
     RefPtr<KeepAliveToken>&& aKeepAliveToken) {
@@ -205,7 +205,7 @@ FetchEventOpChild::~FetchEventOpChild() {
 
 FetchEventOpChild::FetchEventOpChild(
     ParentToParentServiceWorkerFetchEventOpArgs&& aArgs,
-    nsCOMPtr<nsIInterceptedChannel>&& aInterceptedChannel,
+    nsCOMPtr<nsIInterceptedChannel153>&& aInterceptedChannel,
     RefPtr<ServiceWorkerRegistrationInfo>&& aRegistration,
     RefPtr<FetchServicePromises>&& aPreloadResponseReadyPromises,
     RefPtr<KeepAliveToken>&& aKeepAliveToken)
@@ -451,7 +451,7 @@ nsresult FetchEventOpChild::StartSynthesizedResponse(
     return NS_FAILED(rv) ? rv : NS_ERROR_FAILURE;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = underlyingChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(underlyingChannel);
   if (!CSPPermitsResponse(loadInfo, response.clonePtr(),
                           mArgs.common().workerScriptSpec())) {
     return NS_ERROR_CONTENT_BLOCKED;
@@ -481,7 +481,7 @@ nsresult FetchEventOpChild::StartSynthesizedResponse(
 
   // Get the preferred alternative data type of the outer channel
   nsAutoCString preferredAltDataType(""_ns);
-  nsCOMPtr<nsICacheInfoChannel> outerChannel =
+  nsCOMPtr<nsICacheInfoChannel153> outerChannel =
       do_QueryInterface(underlyingChannel);
   if (outerChannel &&
       !outerChannel->PreferredAlternativeDataTypes().IsEmpty()) {
@@ -521,9 +521,9 @@ nsresult FetchEventOpChild::StartSynthesizedResponse(
     }
   }
 
-  nsMainThreadPtrHandle<nsIInterceptedChannel> interceptedChannel(
-      new nsMainThreadPtrHolder<nsIInterceptedChannel>(
-          "nsIInterceptedChannel", mInterceptedChannel, false));
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> interceptedChannel(
+      new nsMainThreadPtrHolder<nsIInterceptedChannel153>(
+          "nsIInterceptedChannel153", mInterceptedChannel, false));
 
   nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo> registration(
       new nsMainThreadPtrHolder<ServiceWorkerRegistrationInfo>(

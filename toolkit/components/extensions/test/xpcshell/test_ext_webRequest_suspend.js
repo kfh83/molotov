@@ -192,13 +192,13 @@ add_task(async function test_set_responseHeaders() {
       loadingPrincipal:
         ssm.createContentPrincipalFromOrigin("http://example.com"),
       contentPolicyType: Ci.nsIContentPolicy.TYPE_XMLHTTPREQUEST,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     });
 
-    channel.asyncOpen({
-      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener"]),
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      QueryInterface: ChromeUtils.generateQI(["nsIStreamListener153"]),
 
-      onStartRequest(request) {
+      onStartRequest153(request) {
         request.QueryInterface(Ci.nsIHttpChannel);
 
         try {
@@ -209,9 +209,9 @@ add_task(async function test_set_responseHeaders() {
         request.cancel(Cr.NS_BINDING_ABORTED);
       },
 
-      onStopRequest() {},
+      onStopRequest153() {},
 
-      onDataAvailable() {
+      onDataAvailable153() {
         throw new Components.Exception("", Cr.NS_ERROR_FAILURE);
       },
     });

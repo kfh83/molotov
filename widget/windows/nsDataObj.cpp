@@ -87,7 +87,7 @@ nsresult nsDataObj::CStream::Init(nsIURI* pSourceURI,
   }
   nsresult rv;
   rv = NS_NewChannel(getter_AddRefs(mChannel), pSourceURI, aRequestingPrincipal,
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
                      aContentPolicyType, aCookieJarSettings,
                      nullptr,  // PerformanceStorage
                      nullptr,  // loadGroup
@@ -103,8 +103,8 @@ nsresult nsDataObj::CStream::Init(nsIURI* pSourceURI,
   // Do not HTTPS-Only/-First upgrade this request. If we reach this point, any
   // potential upgrades should have already happened, or the URI may have
   // already been exempt.
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
-  loadInfo->SetHttpsOnlyStatus(nsILoadInfo::HTTPS_ONLY_EXEMPT);
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
+  loadInfo->SetHttpsOnlyStatus(nsILoadInfo153::HTTPS_ONLY_EXEMPT);
 
   rv = mChannel->AsyncOpen(this);
   NS_ENSURE_SUCCESS(rv, rv);

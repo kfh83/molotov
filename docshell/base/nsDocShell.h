@@ -111,6 +111,7 @@ class nsDocShell final : public nsDocLoader,
                          public nsIAuthPromptProvider,
                          public nsILoadContext,
                          public nsINetworkInterceptController,
+                         public nsINetworkInterceptController153,
                          public mozilla::SupportsWeakPtr {
  public:
   enum InternalLoad : uint32_t {
@@ -168,7 +169,8 @@ class nsDocShell final : public nsDocLoader,
   NS_DECL_NSIREFRESHURI
   NS_DECL_NSIWEBPAGEDESCRIPTOR
   NS_DECL_NSIAUTHPROMPTPROVIDER
-  NS_DECL_NSINETWORKINTERCEPTCONTROLLER
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER153
+  NS_DECL_NSINETWORKINTERCEPTCONTROLLER_52_ADAPTER
 
   using nsIBaseWindow::GetMainWidget;
 
@@ -390,7 +392,7 @@ class nsDocShell final : public nsDocLoader,
   // (parent-process DocumentChannel), and by DocumentChannelChild/ContentChild
   // to transfer the resulting channel into the final process.
   static nsresult CreateRealChannelForDocument(
-      nsIChannel** aChannel, nsIURI* aURI, nsILoadInfo* aLoadInfo,
+      nsIChannel** aChannel, nsIURI* aURI, nsILoadInfo153* aLoadInfo,
       nsIInterfaceRequestor* aCallbacks, nsLoadFlags aLoadFlags,
       const nsAString& aSrcdoc, nsIURI* aBaseURI);
 
@@ -421,7 +423,7 @@ class nsDocShell final : public nsDocLoader,
       bool aIsTopFrame, bool aAllowKeywordFixup, bool aUsePrivateBrowsing,
       bool aNotifyKeywordSearchLoading = false,
       nsIInputStream** aNewPostData = nullptr,
-      nsILoadInfo::SchemelessInputType* outSchemelessInput = nullptr);
+      nsILoadInfo153::SchemelessInputType* outSchemelessInput = nullptr);
 
   static already_AddRefed<nsIURI> MaybeFixBadCertDomainErrorURI(
       nsIChannel* aChannel, nsIURI* aUrl);
@@ -555,7 +557,7 @@ class nsDocShell final : public nsDocLoader,
       nsIPrincipal* aPrincipal, nsIPrincipal* aPartitionedPrincipal,
       nsIPolicyContainer* aPolicyContainer, nsIURI* aBaseURI,
       bool aIsInitialDocument,
-      const mozilla::Maybe<nsILoadInfo::CrossOriginEmbedderPolicy>& aCOEP =
+      const mozilla::Maybe<nsILoadInfo153::CrossOriginEmbedderPolicy>& aCOEP =
           mozilla::Nothing(),
       bool aTryToSaveOldPresentation = true, bool aCheckPermitUnload = true,
       mozilla::dom::WindowGlobalChild* aActor = nullptr);
@@ -670,7 +672,7 @@ class nsDocShell final : public nsDocLoader,
       nsDocShellLoadState* aLoadState, nsGlobalWindowInner* aWindow) const;
 
   MOZ_CAN_RUN_SCRIPT nsresult CompleteInitialAboutBlankLoad(
-      nsDocShellLoadState* aLoadState, nsILoadInfo* aLoadInfo);
+      nsDocShellLoadState* aLoadState, nsILoadInfo153* aLoadInfo);
 
   static nsresult AddHeadersToChannel(nsIInputStream* aHeadersData,
                                       nsIChannel* aChannel);
@@ -1180,7 +1182,7 @@ class nsDocShell final : public nsDocLoader,
   nsTObserverArray<nsWeakPtr> mReflowObservers;
   nsTObserverArray<nsWeakPtr> mScrollObservers;
   mozilla::UniquePtr<mozilla::dom::ClientSource> mInitialClientSource;
-  nsCOMPtr<nsINetworkInterceptController> mInterceptController;
+  nsCOMPtr<nsINetworkInterceptController153> mInterceptController;
   RefPtr<nsDOMNavigationTiming> mTiming;
   RefPtr<nsDSURIContentListener> mContentListener;
   RefPtr<nsGlobalWindowOuter> mScriptGlobal;

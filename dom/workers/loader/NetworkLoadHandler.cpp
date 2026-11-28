@@ -33,7 +33,7 @@ namespace dom {
 namespace workerinternals::loader {
 
 NS_IMPL_ISUPPORTS(NetworkLoadHandler, nsIStreamLoaderObserver,
-                  nsIRequestObserver)
+                  nsIRequestObserver153, nsIRequestObserver)
 
 NetworkLoadHandler::NetworkLoadHandler(WorkerScriptLoader* aLoader,
                                        ThreadSafeRequestHandle* aRequestHandle)
@@ -299,7 +299,7 @@ nsresult NetworkLoadHandler::DataReceivedFromNetwork(nsIStreamLoader* aLoader,
       mWorkerRef->Private()->SetXHRParamsAllowed(parent->XHRParamsAllowed());
     }
 
-    nsCOMPtr<nsILoadInfo> chanLoadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> chanLoadInfo = NS_ChannelLoadInfo(channel);
     if (chanLoadInfo) {
       mLoader->SetController(chanLoadInfo->GetController());
     }

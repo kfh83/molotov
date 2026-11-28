@@ -12,11 +12,13 @@
 namespace mozilla {
 namespace net {
 
-class nsSimpleStreamListener : public nsISimpleStreamListener {
+class nsSimpleStreamListener : public nsISimpleStreamListener,
+                               public nsIStreamListener153 {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSISIMPLESTREAMLISTENER
 
   nsSimpleStreamListener() = default;
@@ -25,7 +27,7 @@ class nsSimpleStreamListener : public nsISimpleStreamListener {
   virtual ~nsSimpleStreamListener() = default;
 
   nsCOMPtr<nsIOutputStream> mSink;
-  nsCOMPtr<nsIRequestObserver> mObserver;
+  nsCOMPtr<nsIRequestObserver153> mObserver;
 };
 
 }  // namespace net

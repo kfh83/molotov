@@ -39,13 +39,15 @@ class RemoteStreamGetter final : public nsICancelable {
   RemoteStreamGetter(nsIURI* aURI, nsILoadInfo* aLoadInfo);
 
   // Get an input stream from the parent asynchronously.
-  RequestOrReason GetAsync(nsIStreamListener* aListener, nsIChannel* aChannel,
+  RequestOrReason GetAsync(nsIStreamListener153* aListener,
+                           nsIChannel* aChannel,
                            Method aMethod);
 
   // Handle an input stream being returned from the parent
   void OnStream(const Maybe<RemoteStreamInfo>& aStreamInfo);
 
-  static void CancelRequest(nsIStreamListener* aListener, nsIChannel* aChannel,
+  static void CancelRequest(nsIStreamListener153* aListener,
+                            nsIChannel* aChannel,
                             nsresult aResult);
 
  private:
@@ -53,7 +55,7 @@ class RemoteStreamGetter final : public nsICancelable {
 
   nsCOMPtr<nsIURI> mURI;
   nsCOMPtr<nsILoadInfo> mLoadInfo;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsIInputStreamPump> mPump;
   bool mCanceled{false};

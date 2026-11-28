@@ -70,7 +70,7 @@ class PrivateBrowsingChannel : public nsIPrivateBrowsingChannel {
       return;
     }
 
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = channel->LoadInfo();
     OriginAttributes attrs = loadInfo->GetOriginAttributes();
     mPrivateBrowsing = attrs.IsPrivateBrowsing();
   }

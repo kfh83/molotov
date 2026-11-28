@@ -21,7 +21,7 @@ class FileMediaResource : public BaseMediaResource {
   ~FileMediaResource() = default;
 
   // Main thread
-  nsresult Open(nsIStreamListener** aStreamListener) override;
+  nsresult Open(nsIStreamListener153** aStreamListener) override;
   RefPtr<GenericPromise> Close() override;
   void Suspend(bool aCloseImmediately) override {}
   void Resume() override {}

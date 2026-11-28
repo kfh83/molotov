@@ -21,11 +21,13 @@ class nsILoadGroup;
 class nsITimer;
 class nsIURI;
 
-class nsPingListener final : public nsIStreamListener {
+class nsPingListener final : public nsIStreamListener153,
+                             public nsIStreamListener {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   nsPingListener() = default;
 

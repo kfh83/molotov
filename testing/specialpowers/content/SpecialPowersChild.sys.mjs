@@ -2078,16 +2078,16 @@ export class SpecialPowersChild extends JSWindowActorChild {
       let listener = {
         httpStatus: 0,
 
-        onStartRequest(request) {
+        onStartRequest153(request) {
           request.QueryInterface(Ci.nsIHttpChannel);
           this.httpStatus = request.responseStatus;
         },
 
-        onDataAvailable(request, stream, offset, count) {
+        onDataAvailable153(request, stream, offset, count) {
           new BinaryInputStream(stream).readByteArray(count);
         },
 
-        onStopRequest(request, status) {
+        onStopRequest153(request, status) {
           /* testing here that the redirect was not followed. If it was followed
             we would see a http status of 200 and status of NS_OK */
 
@@ -2101,7 +2101,7 @@ export class SpecialPowersChild extends JSWindowActorChild {
       channel.loadFlags |= Ci.nsIChannel.LOAD_DOCUMENT_URI;
       channel.QueryInterface(Ci.nsIHttpChannelInternal);
       channel.documentURI = uri;
-      channel.asyncOpen(listener);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
   }
 

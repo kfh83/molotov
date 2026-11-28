@@ -67,7 +67,7 @@ static FILE* sMarkerFile = nullptr;
 /* static */
 already_AddRefed<Performance> Performance::CreateForMainThread(
     nsPIDOMWindowInner* aWindow, nsIPrincipal* aPrincipal,
-    nsDOMNavigationTiming* aDOMTiming, nsITimedChannel* aChannel) {
+    nsDOMNavigationTiming* aDOMTiming, nsITimedChannel153* aChannel) {
   MOZ_ASSERT(NS_IsMainThread());
 
   MOZ_ASSERT(aWindow->AsGlobal());

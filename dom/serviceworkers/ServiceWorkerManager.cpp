@@ -2125,13 +2125,13 @@ namespace {
 
 class ContinueDispatchFetchEventRunnable : public Runnable {
   RefPtr<ServiceWorkerPrivate> mServiceWorkerPrivate;
-  nsCOMPtr<nsIInterceptedChannel> mChannel;
+  nsCOMPtr<nsIInterceptedChannel153> mChannel;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
 
  public:
   ContinueDispatchFetchEventRunnable(
       ServiceWorkerPrivate* aServiceWorkerPrivate,
-      nsIInterceptedChannel* aChannel, nsILoadGroup* aLoadGroup)
+      nsIInterceptedChannel153* aChannel, nsILoadGroup* aLoadGroup)
       : Runnable(
             "dom::ServiceWorkerManager::ContinueDispatchFetchEventRunnable"),
         mServiceWorkerPrivate(aServiceWorkerPrivate),
@@ -2174,7 +2174,7 @@ class ContinueDispatchFetchEventRunnable : public Runnable {
 
     nsString clientId;
     nsString resultingClientId;
-    nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
     Maybe<ClientInfo> clientInfo = loadInfo->GetClientInfo();
     if (clientInfo.isSome()) {
       clientId = NSID_TrimBracketsUTF16(clientInfo->Id());
@@ -2210,7 +2210,7 @@ class ContinueDispatchFetchEventRunnable : public Runnable {
 
 }  // anonymous namespace
 
-void ServiceWorkerManager::DispatchFetchEvent(nsIInterceptedChannel* aChannel,
+void ServiceWorkerManager::DispatchFetchEvent(nsIInterceptedChannel153* aChannel,
                                               ErrorResult& aRv) {
   MOZ_ASSERT(aChannel);
   MOZ_ASSERT(NS_IsMainThread());
@@ -2228,7 +2228,7 @@ void ServiceWorkerManager::DispatchFetchEvent(nsIInterceptedChannel* aChannel,
     return;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = internalChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(internalChannel);
   RefPtr<ServiceWorkerInfo> serviceWorker;
 
   if (!nsContentUtils::IsNonSubresourceRequest(internalChannel)) {
@@ -2447,7 +2447,7 @@ bool ServiceWorkerManager::IsAvailable(nsIPrincipal* aPrincipal, nsIURI* aURI,
   if (!registration->GetActive()->HandlesFetch()) {
     // Checkin if the channel is not allowed for the service worker.
     auto storageAccess = StorageAllowedForChannel(aChannel);
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
     if (storageAccess <= StorageAccess::eDeny) {
       if (!StaticPrefs::privacy_partition_serviceWorkers()) {

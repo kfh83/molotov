@@ -67,8 +67,8 @@ nsresult nsAsyncRedirectVerifyHelper::Init(
 
   if (!(flags & (nsIChannelEventSink::REDIRECT_INTERNAL |
                  nsIChannelEventSink::REDIRECT_STS_UPGRADE |
-                 nsIChannelEventSink::REDIRECT_TRANSPARENT))) {
-    nsCOMPtr<nsILoadInfo> loadInfo = oldChan->LoadInfo();
+                 nsIChannelEventSink153::REDIRECT_TRANSPARENT))) {
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(oldChan);
     if (loadInfo->GetDontFollowRedirects()) {
       ExplicitCallback(NS_BINDING_ABORTED);
       return NS_OK;
@@ -244,7 +244,7 @@ nsAsyncRedirectVerifyHelper::Run() {
   }
 
   // If transparent, avoid notifying the observers.
-  if (mFlags & nsIChannelEventSink::REDIRECT_TRANSPARENT) {
+  if (mFlags & nsIChannelEventSink153::REDIRECT_TRANSPARENT) {
     ExplicitCallback(NS_OK);
     return NS_OK;
   }
@@ -277,8 +277,12 @@ bool nsAsyncRedirectVerifyHelper::IsOldChannelCanceled() {
   if (!mOldChan) {
     return false;
   }
+  nsCOMPtr<nsIChannel153> oldChan = do_QueryInterface(mOldChan);
+  if (!oldChan) {
+    return false;
+  }
   bool canceled;
-  nsresult rv = mOldChan->GetCanceled(&canceled);
+  nsresult rv = oldChan->GetCanceled(&canceled);
   return NS_SUCCEEDED(rv) && canceled;
 }
 

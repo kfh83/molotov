@@ -19,11 +19,11 @@ var listener = {
   _gotData: false,
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     this._lastEvent = Date.now();
     request.QueryInterface(Ci.nsIRequest);
 
@@ -39,7 +39,7 @@ var listener = {
     });
   },
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     Assert.greaterOrEqual(Date.now() - this._lastEvent, MIN_TIME_DIFFERENCE);
     read_stream(stream, count);
 
@@ -52,7 +52,7 @@ var listener = {
     this._gotData = true;
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     Assert.ok(this._gotData);
     httpserv.stop(do_test_finished);
   },
@@ -74,7 +74,7 @@ function run_test() {
 
   var chan = makeChan(URL + "/woo");
   chan.QueryInterface(Ci.nsIRequest);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }

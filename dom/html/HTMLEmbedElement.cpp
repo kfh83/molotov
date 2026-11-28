@@ -43,8 +43,8 @@ NS_IMPL_CYCLE_COLLECTION_UNLINK_BEGIN_INHERITED(HTMLEmbedElement,
 NS_IMPL_CYCLE_COLLECTION_UNLINK_END
 
 NS_IMPL_ISUPPORTS_CYCLE_COLLECTION_INHERITED(
-    HTMLEmbedElement, nsGenericHTMLElement, nsIRequestObserver,
-    nsIStreamListener, nsFrameLoaderOwner, nsIObjectLoadingContent,
+    HTMLEmbedElement, nsGenericHTMLElement, nsIRequestObserver153,
+    nsIStreamListener153, nsIRequestObserver, nsIStreamListener, nsFrameLoaderOwner, nsIObjectLoadingContent,
     nsIChannelEventSink)
 
 NS_IMPL_ELEMENT_CLONE(HTMLEmbedElement)

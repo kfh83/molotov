@@ -125,7 +125,7 @@ add_task(async function test_ohttp_populates_cache_and_cache_hit() {
         resolve();
       });
 
-      firstChannel.asyncOpen(listener);
+      firstChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
 
     // Verify OHTTP service was called for first request
@@ -163,7 +163,7 @@ add_task(async function test_ohttp_populates_cache_and_cache_hit() {
         resolve();
       });
 
-      secondChannel.asyncOpen(listener);
+      secondChannel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
 
     // Verify cache hit behavior
@@ -226,7 +226,7 @@ add_task(async function test_ohttp_fallback_on_cache_miss() {
         resolve();
       });
 
-      channel.asyncOpen(listener);
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
 
     // Verify that the mock OHTTP service was called

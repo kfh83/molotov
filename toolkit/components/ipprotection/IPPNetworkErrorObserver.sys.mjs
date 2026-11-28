@@ -65,7 +65,7 @@ export class IPPNetworkErrorObserver {
         // exist, no need to care.
         return;
       }
-      const proxiedChannel = chan.QueryInterface(Ci.nsIProxiedChannel);
+      const proxiedChannel = chan.QueryInterface(Ci.nsIProxiedChannel153);
       const proxycode = proxiedChannel.httpProxyConnectResponseCode;
       switch (proxycode) {
         case 0:
@@ -87,7 +87,7 @@ export class IPPNetworkErrorObserver {
    */
   getKey(channel) {
     try {
-      const proxiedChannel = channel.QueryInterface(Ci.nsIProxiedChannel);
+      const proxiedChannel = channel.QueryInterface(Ci.nsIProxiedChannel153);
       const proxyInfo = proxiedChannel.proxyInfo;
       if (!proxyInfo) {
         // No proxy info, nothing to do.

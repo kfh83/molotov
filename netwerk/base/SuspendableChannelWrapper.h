@@ -7,24 +7,28 @@
 
 #include "nsISuspendableChannelWrapper.h"
 
-class nsIStreamListener;
+class nsIStreamListener153;
 
 namespace mozilla {
 namespace net {
 
-class BaseSuspendableChannelWrapper : public nsISuspendableChannelWrapper {
+class BaseSuspendableChannelWrapper : public nsISuspendableChannelWrapper,
+                                      public nsIChannel153 {
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSISUSPENDABLECHANNELWRAPPER
-  NS_FORWARD_SAFE_NSIREQUEST(mInnerChannel)
-  NS_FORWARD_SAFE_NSICHANNEL(mInnerChannel)
+  NS_FORWARD_SAFE_NSIREQUEST153(mInnerChannel)
+  NS_FORWARD_SAFE_NSICHANNEL153(mInnerChannel)
+  NS_DECL_NSICHANNEL_52_ADAPTER
 
   explicit BaseSuspendableChannelWrapper(nsIChannel* aInnerChannel)
-      : mInnerChannel(aInnerChannel) {}
+      : mInnerChannel(do_QueryInterface(aInnerChannel)) {
+    MOZ_ASSERT(mInnerChannel, "inner channel must implement nsIChannel153");
+  }
 
  protected:
   virtual ~BaseSuspendableChannelWrapper() = default;
-  nsCOMPtr<nsIChannel> mInnerChannel;
+  nsCOMPtr<nsIChannel153> mInnerChannel;
 };
 
 class SuspendableChannelWrapper final : public BaseSuspendableChannelWrapper {
@@ -35,7 +39,7 @@ class SuspendableChannelWrapper final : public BaseSuspendableChannelWrapper {
   NS_IMETHOD Resume() override;
   NS_IMETHOD IsPending(bool*) override;
 
-  NS_IMETHOD AsyncOpen(nsIStreamListener* aListener) override;
+  NS_IMETHOD AsyncOpen(nsIStreamListener153* aListener) override;
   NS_IMETHOD Open(nsIInputStream** _retval) override;
 
   explicit SuspendableChannelWrapper(nsIChannel* aInnerChannel)
@@ -44,7 +48,7 @@ class SuspendableChannelWrapper final : public BaseSuspendableChannelWrapper {
  private:
   ~SuspendableChannelWrapper() override = default;
 
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   uint32_t mSuspendCount = 0;
   bool mOuterOpened = false;
   bool mInnerOpened = false;

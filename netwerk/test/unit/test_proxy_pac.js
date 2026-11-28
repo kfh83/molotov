@@ -51,7 +51,7 @@ async function configurePac(fn) {
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
   await new Promise(resolve =>
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE))
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE))
   );
 
   await TestUtils.waitForCondition(
@@ -115,7 +115,7 @@ add_task(async function test_bug1724345() {
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
   await new Promise(resolve =>
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE))
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE))
   );
   ok(
     !!consoleListener.messages.filter(e =>

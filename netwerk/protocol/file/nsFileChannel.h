@@ -18,15 +18,19 @@ class nsFileChannel : public nsBaseChannel,
                       public nsIFileChannel,
                       public nsIUploadChannel,
                       public nsIIdentChannel,
-                      public nsIChildChannel {
+                      public nsIChildChannel,
+                      public nsIChildChannel153 {
  public:
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_NSIFILECHANNEL
   NS_DECL_NSIUPLOADCHANNEL
-  NS_FORWARD_NSIREQUEST(nsBaseChannel::)
-  NS_FORWARD_NSICHANNEL(nsBaseChannel::)
+  NS_FORWARD_NSIREQUEST153(nsBaseChannel::)
+  NS_FORWARD_NSICHANNEL153(nsBaseChannel::)
+  using nsBaseChannel::GetLoadInfo;
+  using nsBaseChannel::SetLoadInfo;
   NS_DECL_NSIIDENTCHANNEL
-  NS_DECL_NSICHILDCHANNEL
+  NS_DECL_NSICHILDCHANNEL153
+  NS_DECL_NSICHILDCHANNEL_52_ADAPTER
 
   explicit nsFileChannel(nsIURI* uri);
 

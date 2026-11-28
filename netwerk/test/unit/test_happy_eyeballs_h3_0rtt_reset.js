@@ -95,7 +95,7 @@ function openChan(host, port) {
       loadUsingSystemPrincipal: true,
     }).QueryInterface(Ci.nsIHttpChannel);
     chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (req, buf) => {
           let resumed = false;

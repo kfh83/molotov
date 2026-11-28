@@ -33,7 +33,7 @@ function startChannelRequest(uri, flags, callback) {
     uri,
     loadUsingSystemPrincipal: true,
   });
-  chan.asyncOpen(new ChannelListener(callback, null, flags));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(callback, null, flags));
 }
 
 // We first make a request that we'll cancel asynchronously.  The response will

@@ -34,32 +34,32 @@ async function writeAltDataTask(url, altType, altContent) {
     NetUtil.newChannel({
       uri: url,
       loadingNode: content.document,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
       contentPolicyType: Ci.nsIContentPolicy.TYPE_SCRIPT,
-    }).asyncOpen({
+    }).QueryInterface(Ci.nsIChannel153).asyncOpen153({
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         const s = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
           Ci.nsIScriptableInputStream
         );
         s.init(stream);
         s.read(count);
       },
-      onStopRequest(request) {
+      onStopRequest153(request) {
         resolve(
           request
-            .QueryInterface(Ci.nsICacheInfoChannel)
+            .QueryInterface(Ci.nsICacheInfoChannel153)
             .getCacheEntryWriteHandle()
         );
       },
     });
   });
 
-  const os = handle.openAlternativeOutputStream(altType, altContent.length);
+  const os = handle.openAlternativeOutputStream153(altType, altContent.length);
   os.write(altContent, altContent.length);
   os.close();
 }
@@ -81,36 +81,36 @@ async function writeForgedAltDataTask(url, altType, altContent, forgedOrigin) {
     uri: url,
     loadingPrincipal: forged,
     triggeringPrincipal: forged,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_SCRIPT,
   });
   chan.loadInfo.cookieJarSettings = content.document.cookieJarSettings;
 
   const handle = await new Promise(resolve => {
-    chan.asyncOpen({
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         const s = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
           Ci.nsIScriptableInputStream
         );
         s.init(stream);
         s.read(count);
       },
-      onStopRequest(request) {
+      onStopRequest153(request) {
         resolve(
           request
-            .QueryInterface(Ci.nsICacheInfoChannel)
+            .QueryInterface(Ci.nsICacheInfoChannel153)
             .getCacheEntryWriteHandle()
         );
       },
     });
   });
 
-  const os = handle.openAlternativeOutputStream(altType, altContent.length);
+  const os = handle.openAlternativeOutputStream153(altType, altContent.length);
   os.write(altContent, altContent.length);
   os.close();
 }
@@ -125,24 +125,24 @@ async function readAltDataTask(url, altType) {
   const chan = NetUtil.newChannel({
     uri: url,
     loadingNode: content.document,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_SCRIPT,
   });
   chan
-    .QueryInterface(Ci.nsICacheInfoChannel)
-    .preferAlternativeDataType(altType, "", Ci.nsICacheInfoChannel.ASYNC);
+    .QueryInterface(Ci.nsICacheInfoChannel153)
+    .preferAlternativeDataType153(altType, "", Ci.nsICacheInfoChannel153.ASYNC);
   // Cache-only, so a miss fails rather than refetching (which has no alt-data).
   chan.loadFlags |= Ci.nsICachingChannel.LOAD_ONLY_FROM_CACHE;
 
   return new Promise(resolve => {
     let buffer = "";
-    chan.asyncOpen({
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         const bi = Cc["@mozilla.org/binaryinputstream;1"].createInstance(
           Ci.nsIBinaryInputStream
         );
@@ -153,9 +153,9 @@ async function readAltDataTask(url, altType) {
           count -= bytes.length;
         }
       },
-      onStopRequest(request, status) {
+      onStopRequest153(request, status) {
         resolve({
-          altType: request.QueryInterface(Ci.nsICacheInfoChannel)
+          altType: request.QueryInterface(Ci.nsICacheInfoChannel153)
             .alternativeDataType,
           buffer,
           status,

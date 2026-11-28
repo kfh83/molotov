@@ -2611,8 +2611,8 @@ var DownloadAddonInstall = class extends AddonInstall {
 
     let listener = Cc[
       "@mozilla.org/network/stream-listener-tee;1"
-    ].createInstance(Ci.nsIStreamListenerTee);
-    listener.init(this, this.stream);
+    ].createInstance(Ci.nsIStreamListenerTee153);
+    listener.init153(this, this.stream);
     try {
       this.badCertHandler = new lazy.CertUtils.BadCertHandler(
         !lazy.AddonSettings.INSTALL_REQUIREBUILTINCERTS
@@ -2621,7 +2621,7 @@ var DownloadAddonInstall = class extends AddonInstall {
       this.channel = lazy.NetUtil.newChannel({
         uri: this.sourceURI,
         securityFlags:
-          Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+          Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
         contentPolicyType: Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
         loadingPrincipal: this.loadingPrincipal,
       });
@@ -2633,7 +2633,7 @@ var DownloadAddonInstall = class extends AddonInstall {
       } else {
         this.channel.loadFlags |= Ci.nsIRequest.LOAD_ANONYMOUS;
       }
-      this.channel.asyncOpen(listener);
+      this.channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
       Services.obs.addObserver(this, TOPIC_GOING_OFFLINE);
       Services.obs.addObserver(this, TOPIC_QUIT_GRANTED);
@@ -2654,7 +2654,7 @@ var DownloadAddonInstall = class extends AddonInstall {
    *
    * @see nsIStreamListener
    */
-  onDataAvailable(aRequest, aInputstream, aOffset, aCount) {
+  onDataAvailable153(aRequest, aInputstream, aOffset, aCount) {
     this.crypto.updateFromStream(aInputstream, aCount);
     this.progress += aCount;
     if (!this._callInstallListeners("onDownloadProgress")) {
@@ -2705,7 +2705,7 @@ var DownloadAddonInstall = class extends AddonInstall {
    *
    * @see nsIStreamListener
    */
-  onStartRequest(aRequest) {
+  onStartRequest153(aRequest) {
     if (this.hash) {
       try {
         this.crypto = CryptoHash(this.hash.algorithm);
@@ -2749,7 +2749,7 @@ var DownloadAddonInstall = class extends AddonInstall {
    *
    * @see nsIStreamListener
    */
-  onStopRequest(aRequest, aStatus) {
+  onStopRequest153(aRequest, aStatus) {
     this.stream.close();
     this.channel = null;
     this.badCerthandler = null;

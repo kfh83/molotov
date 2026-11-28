@@ -153,12 +153,12 @@ add_task(async function test_cancel_claimed_transaction() {
   chanA.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
   let promiseA = new Promise(resolve => {
-    chanA.asyncOpen({
-      onStartRequest() {},
-      onDataAvailable(req, stream, offset, count) {
+    chanA.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153() {},
+      onDataAvailable153(req, stream, offset, count) {
         read_stream(stream, count);
       },
-      onStopRequest(req) {
+      onStopRequest153(req) {
         resolve(req.status);
       },
     });
@@ -178,12 +178,12 @@ add_task(async function test_cancel_claimed_transaction() {
   chanB.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
   let promiseB = new Promise(resolve => {
-    chanB.asyncOpen({
-      onStartRequest() {},
-      onDataAvailable(req, stream, offset, count) {
+    chanB.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153() {},
+      onDataAvailable153(req, stream, offset, count) {
         read_stream(stream, count);
       },
-      onStopRequest(req) {
+      onStopRequest153(req) {
         resolve({ status: req.status });
       },
     });

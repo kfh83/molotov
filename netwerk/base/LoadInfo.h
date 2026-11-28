@@ -154,7 +154,7 @@ nsresult LoadInfoArgsToLoadInfo(const mozilla::net::LoadInfoArgs& aLoadInfoArgs,
   SETTER(bool, SkipContentSniffing)                                            \
                                                                                \
   GETTER(uint32_t, HttpsOnlyStatus, httpsOnlyStatus,                           \
-         nsILoadInfo::HTTPS_ONLY_UNINITIALIZED)                                \
+         nsILoadInfo153::HTTPS_ONLY_UNINITIALIZED)                             \
   SETTER(uint32_t, HttpsOnlyStatus)                                            \
                                                                                \
   GETTER(bool, HstsStatus, httpsOnlyStatus, false)                             \
@@ -181,17 +181,17 @@ nsresult LoadInfoArgsToLoadInfo(const mozilla::net::LoadInfoArgs& aLoadInfoArgs,
   GETTER(Maybe<dom::RequestMode>, RequestMode, requestMode, Nothing())         \
   SETTER(Maybe<dom::RequestMode>, RequestMode)                                 \
                                                                                \
-  GETTER(nsILoadInfo::StoragePermissionState, StoragePermission,               \
-         storagePermission, nsILoadInfo::NoStoragePermission)                  \
-  SETTER(nsILoadInfo::StoragePermissionState, StoragePermission)               \
+  GETTER(nsILoadInfo153::StoragePermissionState, StoragePermission,            \
+         storagePermission, nsILoadInfo153::NoStoragePermission)               \
+  SETTER(nsILoadInfo153::StoragePermissionState, StoragePermission)            \
                                                                                \
-  GETTER(nsILoadInfo::IPAddressSpace, ParentIpAddressSpace,                    \
-         parentIPAddressSpace, nsILoadInfo::Unknown)                           \
-  SETTER(nsILoadInfo::IPAddressSpace, ParentIpAddressSpace)                    \
+  GETTER(nsILoadInfo153::IPAddressSpace, ParentIpAddressSpace,                 \
+         parentIPAddressSpace, nsILoadInfo153::Unknown)                        \
+  SETTER(nsILoadInfo153::IPAddressSpace, ParentIpAddressSpace)                 \
                                                                                \
-  GETTER(nsILoadInfo::IPAddressSpace, IpAddressSpace, ipAddressSpace,          \
-         nsILoadInfo::Unknown)                                                 \
-  SETTER(nsILoadInfo::IPAddressSpace, IpAddressSpace)                          \
+  GETTER(nsILoadInfo153::IPAddressSpace, IpAddressSpace, ipAddressSpace,       \
+         nsILoadInfo153::Unknown)                                              \
+  SETTER(nsILoadInfo153::IPAddressSpace, IpAddressSpace)                       \
                                                                                \
   GETTER(bool, IsMetaRefresh, isMetaRefresh, false)                            \
   SETTER(bool, IsMetaRefresh)                                                  \
@@ -205,9 +205,9 @@ nsresult LoadInfoArgsToLoadInfo(const mozilla::net::LoadInfoArgs& aLoadInfoArgs,
   GETTER(bool, IsMediaInitialRequest, isMediaInitialRequest, false)            \
   SETTER(bool, IsMediaInitialRequest)                                          \
                                                                                \
-  GETTER(nsILoadInfo::CrossOriginEmbedderPolicy, LoadingEmbedderPolicy,        \
-         loadingEmbedderPolicy, nsILoadInfo::EMBEDDER_POLICY_NULL)             \
-  SETTER(nsILoadInfo::CrossOriginEmbedderPolicy, LoadingEmbedderPolicy)        \
+  GETTER(nsILoadInfo153::CrossOriginEmbedderPolicy, LoadingEmbedderPolicy,     \
+         loadingEmbedderPolicy, nsILoadInfo153::EMBEDDER_POLICY_NULL)          \
+  SETTER(nsILoadInfo153::CrossOriginEmbedderPolicy, LoadingEmbedderPolicy)     \
                                                                                \
   GETTER(bool, IsOriginTrialCoepCredentiallessEnabledForTopLevel,              \
          originTrialCoepCredentiallessEnabledForTopLevel, false)               \
@@ -217,9 +217,9 @@ nsresult LoadInfoArgsToLoadInfo(const mozilla::net::LoadInfoArgs& aLoadInfoArgs,
          hasInjectedCookieForCookieBannerHandling, false)                      \
   SETTER(bool, HasInjectedCookieForCookieBannerHandling)                       \
                                                                                \
-  GETTER(nsILoadInfo::HTTPSUpgradeTelemetryType, HttpsUpgradeTelemetry,        \
-         httpsUpgradeTelemetry, nsILoadInfo::NOT_INITIALIZED)                  \
-  SETTER(nsILoadInfo::HTTPSUpgradeTelemetryType, HttpsUpgradeTelemetry)        \
+  GETTER(nsILoadInfo153::HTTPSUpgradeTelemetryType, HttpsUpgradeTelemetry,     \
+         httpsUpgradeTelemetry, nsILoadInfo153::NOT_INITIALIZED)               \
+  SETTER(nsILoadInfo153::HTTPSUpgradeTelemetryType, HttpsUpgradeTelemetry)     \
                                                                                \
   GETTER(bool, IsNewWindowTarget, isNewWindowTarget, false)                    \
   SETTER(bool, IsNewWindowTarget)
@@ -230,15 +230,17 @@ namespace net {
 using RedirectHistoryArray = nsTArray<nsCOMPtr<nsIRedirectHistoryEntry>>;
 
 /**
- * Class that provides an nsILoadInfo implementation.
+ * Class that provides an nsILoadInfo153 implementation (and through it the 52
+ * nsILoadInfo).
  */
-class LoadInfo final : public nsILoadInfo {
+class LoadInfo final : public nsILoadInfo153 {
   template <typename T, typename... Args>
   friend already_AddRefed<T> mozilla::MakeAndAddRef(Args&&... aArgs);
 
  public:
   NS_DECL_ISUPPORTS
   NS_DECL_NSILOADINFO
+  NS_DECL_NSILOADINFO153
 
   // Currently used for most load types, but prefer the specialized
   // factories below when possible. aLoadingPrincipal MUST NOT BE NULL.
@@ -324,23 +326,23 @@ class LoadInfo final : public nsILoadInfo {
       nsTArray<uint64_t>& aBrowsingContextIDs);
 
   // create an exact copy of the loadinfo
-  already_AddRefed<nsILoadInfo> Clone() const;
+  already_AddRefed<nsILoadInfo153> Clone() const;
 
   // hands off!!! don't use CloneWithNewSecFlags unless you know
   // exactly what you are doing - it should only be used within
   // nsBaseChannel::Redirect()
-  already_AddRefed<nsILoadInfo> CloneWithNewSecFlags(
+  already_AddRefed<nsILoadInfo153> CloneWithNewSecFlags(
       nsSecurityFlags aSecurityFlags) const;
   // creates a copy of the loadinfo which is appropriate to use for a
   // separate request. I.e. not for a redirect or an inner channel, but
   // when a separate request is made with the same security properties.
-  already_AddRefed<nsILoadInfo> CloneForNewRequest() const;
+  already_AddRefed<nsILoadInfo153> CloneForNewRequest() const;
 
-  // The `nsContentPolicyType GetExternalContentPolicyType()` version
+  // The `ExtContentPolicyType GetExternalContentPolicyType()` version
   // in the base class is hidden by the implementation of
   // `GetExternalContentPolicyType(nsContentPolicyType* aResult)` in
   // LoadInfo.cpp. Explicit mark it visible.
-  using nsILoadInfo::GetExternalContentPolicyType;
+  using nsILoadInfo153::GetExternalContentPolicyType;
 
   void SetIsPreflight();
   void SetUpgradeInsecureRequests(bool aValue);
@@ -408,7 +410,7 @@ class LoadInfo final : public nsILoadInfo {
            const Maybe<RFPTargetSet>& aOverriddenFingerprintingSettings,
            nsINode* aLoadingContext, nsIURI* aUnstrippedURI,
            nsIInterceptionInfo* aInterceptionInfo,
-           nsILoadInfo::SchemelessInputType aSchemelessInput,
+           nsILoadInfo153::SchemelessInputType aSchemelessInput,
            dom::UserNavigationInvolvement aUserNavigationInvolvement);
 
   LoadInfo(const LoadInfo& rhs);
@@ -499,6 +501,9 @@ class LoadInfo final : public nsILoadInfo {
   OriginAttributes mOriginAttributes;
   RedirectHistoryArray mRedirectChainIncludingInternalRedirects;
   RedirectHistoryArray mRedirectChain;
+  // The 52 principal views of the two arrays above, rebuilt on access.
+  nsTArray<nsCOMPtr<nsIPrincipal>> mRedirectChainIncludingInternalRedirects52;
+  nsTArray<nsCOMPtr<nsIPrincipal>> mRedirectChain52;
   nsTArray<nsCOMPtr<nsIPrincipal>> mAncestorPrincipals;
   nsTArray<uint64_t> mAncestorBrowsingContextIDs;
   nsTArray<nsCString> mCorsUnsafeHeaders;
@@ -519,13 +524,18 @@ class LoadInfo final : public nsILoadInfo {
 
   nsCOMPtr<nsIInterceptionInfo> mInterceptionInfo;
 
-  nsILoadInfo::SchemelessInputType mSchemelessInput =
-      nsILoadInfo::SchemelessInputTypeUnset;
+  nsILoadInfo153::SchemelessInputType mSchemelessInput =
+      nsILoadInfo153::SchemelessInputTypeUnset;
 
   dom::UserNavigationInvolvement mUserNavigationInvolvement =
       dom::UserNavigationInvolvement::None;
 
   bool mSkipHTTPSUpgrade = false;
+
+  // 52-only state.
+  bool mVerifySignedContent = false;
+  bool mEnforceSRI = false;
+  bool mEnforceSecurity = false;
 };
 // This is exposed solely for testing purposes and should not be used outside of
 // LoadInfo

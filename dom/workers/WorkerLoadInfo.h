@@ -74,7 +74,7 @@ struct WorkerLoadInfoData {
   // IP address space inherited from the parent document's policy container.
   // Stored as uint16_t to avoid including nsILoadInfo.h in this header.
   // Maps to nsILoadInfo::IPAddressSpace enum values.
-  uint16_t mIPAddressSpace = 0;  // nsILoadInfo::Unknown
+  uint16_t mIPAddressSpace = 0;  // nsILoadInfo153::Unknown
 
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsILoadGroup> mLoadGroup;

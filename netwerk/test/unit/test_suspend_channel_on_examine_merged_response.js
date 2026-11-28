@@ -39,15 +39,15 @@ var observer = {
 };
 
 var listener = {
-  onStartRequest() {
+  onStartRequest153() {
     buffer = "";
   },
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     buffer = buffer.concat(read_stream(stream, count));
   },
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, Cr.NS_OK);
     Assert.equal(buffer, "0123456789");
     Assert.equal(channelResumed, true);
@@ -139,7 +139,7 @@ function test_partial2(status, entry) {
   var chan = makeChan(
     "http://localhost:" + httpserv.identity.primaryPort + "/path/partial"
   );
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function test_cached() {
@@ -174,7 +174,7 @@ function test_cached2(status, entry) {
     "http://localhost:" + httpserv.identity.primaryPort + "/path/cached"
   );
   chan.loadFlags = Ci.nsIRequest.VALIDATE_ALWAYS;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 // PATHS

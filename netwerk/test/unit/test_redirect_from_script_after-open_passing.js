@@ -178,7 +178,7 @@ function makeAsyncTest(uri, headerValue, nextTask) {
   // Produce a function to run an asyncOpen test using the above verifier
   var test = function () {
     var chan = make_channel(uri);
-    chan.asyncOpen(new ChannelListener(verifier));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(verifier));
   };
   return test;
 }

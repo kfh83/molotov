@@ -42,7 +42,7 @@ add_task(async function doStuff() {
 
   let chan = make_channel(randomURI);
   let [req, buff] = await new Promise(resolve =>
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((aReq, aBuff) => resolve([aReq, aBuff]), null)
     )
   );

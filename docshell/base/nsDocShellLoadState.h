@@ -376,11 +376,11 @@ class nsDocShellLoadState final {
 
   void SetRemoteTypeOverride(const nsCString& aRemoteTypeOverride);
 
-  void SetSchemelessInput(nsILoadInfo::SchemelessInputType aSchemelessInput) {
+  void SetSchemelessInput(nsILoadInfo153::SchemelessInputType aSchemelessInput) {
     mSchemelessInput = aSchemelessInput;
   }
 
-  nsILoadInfo::SchemelessInputType GetSchemelessInput() {
+  nsILoadInfo153::SchemelessInputType GetSchemelessInput() {
     return mSchemelessInput;
   }
 
@@ -394,11 +394,11 @@ class nsDocShellLoadState final {
   }
 
   void SetHttpsUpgradeTelemetry(
-      nsILoadInfo::HTTPSUpgradeTelemetryType aHttpsUpgradeTelemetry) {
+      nsILoadInfo153::HTTPSUpgradeTelemetryType aHttpsUpgradeTelemetry) {
     mHttpsUpgradeTelemetry = aHttpsUpgradeTelemetry;
   }
 
-  nsILoadInfo::HTTPSUpgradeTelemetryType GetHttpsUpgradeTelemetry() {
+  nsILoadInfo153::HTTPSUpgradeTelemetryType GetHttpsUpgradeTelemetry() {
     return mHttpsUpgradeTelemetry;
   }
 
@@ -772,16 +772,16 @@ class nsDocShellLoadState final {
   nsCString mTriggeringRemoteType;
 
   // if the address had an intentional protocol
-  nsILoadInfo::SchemelessInputType mSchemelessInput =
-      nsILoadInfo::SchemelessInputTypeUnset;
+  nsILoadInfo153::SchemelessInputType mSchemelessInput =
+      nsILoadInfo153::SchemelessInputTypeUnset;
 
   // If not None, force the load to result in a specific media document kind.
   mozilla::dom::ForceMediaDocument mForceMediaDocument =
       mozilla::dom::ForceMediaDocument::None;
 
   // Solely for the use of collecting Telemetry for HTTPS upgrades.
-  nsILoadInfo::HTTPSUpgradeTelemetryType mHttpsUpgradeTelemetry =
-      nsILoadInfo::NOT_INITIALIZED;
+  nsILoadInfo153::HTTPSUpgradeTelemetryType mHttpsUpgradeTelemetry =
+      nsILoadInfo153::NOT_INITIALIZED;
 
   nsWeakPtr mSourceElement;
 

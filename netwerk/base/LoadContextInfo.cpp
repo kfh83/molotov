@@ -18,7 +18,17 @@ namespace net {
 
 // LoadContextInfo
 
-NS_IMPL_ISUPPORTS(LoadContextInfo, nsILoadContextInfo)
+NS_IMPL_ADDREF(LoadContextInfo)
+NS_IMPL_RELEASE(LoadContextInfo)
+NS_INTERFACE_MAP_BEGIN(LoadContextInfo)
+  NS_INTERFACE_MAP_ENTRY(nsILoadContextInfo)
+  // nsILoadContextInfo153 declares the same members in the same order, so the
+  // nsILoadContextInfo pointer answers for it.
+  if (aIID.Equals(NS_GET_IID(nsILoadContextInfo153))) {
+    foundInterface = static_cast<nsILoadContextInfo*>(this);
+  } else
+  NS_INTERFACE_MAP_ENTRY(nsISupports)
+NS_INTERFACE_MAP_END
 
 LoadContextInfo::LoadContextInfo(bool aIsAnonymous,
                                  OriginAttributes aOriginAttributes)

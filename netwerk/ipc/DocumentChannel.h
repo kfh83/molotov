@@ -31,11 +31,12 @@ uint64_t InnerWindowIDForExtantDoc(nsDocShell* docShell);
  * channel with the real one, otherwise the originating docshell will be removed
  * during the process switch.
  */
-class DocumentChannel : public nsIIdentChannel {
+class DocumentChannel : public nsIIdentChannel, public nsIChannel {
  public:
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUEST
-  NS_DECL_NSICHANNEL
+  NS_DECL_NSIREQUEST153
+  NS_DECL_NSICHANNEL153
+  NS_DECL_NSICHANNEL_52_ADAPTER
   NS_DECL_NSIIDENTCHANNEL
 
   NS_INLINE_DECL_STATIC_IID(DOCUMENT_CHANNEL_IID)
@@ -90,9 +91,9 @@ class DocumentChannel : public nsIIdentChannel {
   uint32_t mLoadFlags = LOAD_NORMAL;
   const nsCOMPtr<nsIURI> mURI;
   nsCOMPtr<nsILoadGroup> mLoadGroup;
-  nsCOMPtr<nsILoadInfo> mLoadInfo;
+  nsCOMPtr<nsILoadInfo153> mLoadInfo;
   nsCOMPtr<nsIInterfaceRequestor> mCallbacks;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   nsCOMPtr<nsISupports> mOwner;
   RefPtr<dom::ParentProcessChannelHandle> mParentProcessChannelHandle;
   RefPtr<nsDOMNavigationTiming> mTiming;

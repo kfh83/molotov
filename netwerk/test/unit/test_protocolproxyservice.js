@@ -931,22 +931,22 @@ function failed_script_callback(pi) {
   var chan = NetUtil.newChannel({
     uri,
     loadingPrincipal: ssm.createContentPrincipal(Services.io.newURI(uri), {}),
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_DOCUMENT,
   });
 
-  chan.asyncOpen(directFilterListener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(directFilterListener);
 }
 
 var directFilterListener = {
   onModifyRequestCalled: false,
 
-  onStartRequest: function test_onStart() {},
-  onDataAvailable: function test_OnData() {},
+  onStartRequest153: function test_onStart() {},
+  onDataAvailable153: function test_OnData() {},
 
-  onStopRequest: function test_onStop(request) {
+  onStopRequest153: function test_onStop(request) {
     // check on the PI from the channel itself
-    request.QueryInterface(Ci.nsIProxiedChannel);
+    request.QueryInterface(Ci.nsIProxiedChannel153);
     check_proxy(request.proxyInfo, "http", "127.0.0.1", 7246, 0, 0, false);
     pps.unregisterFilter(directFilter);
 
@@ -963,7 +963,7 @@ var directFilterListener = {
     if (
       topic === "http-on-modify-request" &&
       subject instanceof Ci.nsIHttpChannel &&
-      subject instanceof Ci.nsIProxiedChannel
+      subject instanceof Ci.nsIProxiedChannel153
     ) {
       info("check proxy in observe uri=" + subject.URI.spec);
       if (subject.URI.spec != TEST_URI) {

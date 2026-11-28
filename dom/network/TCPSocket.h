@@ -64,6 +64,7 @@ class LegacyMozTCPSocket : public nsISupports {
 };
 
 class TCPSocket final : public DOMEventTargetHelper,
+                        public nsIStreamListener153,
                         public nsIStreamListener,
                         public nsITransportEventSink,
                         public nsIInputStreamCallback,
@@ -78,8 +79,9 @@ class TCPSocket final : public DOMEventTargetHelper,
   NS_DECL_ISUPPORTS_INHERITED
   NS_DECL_CYCLE_COLLECTION_SCRIPT_HOLDER_CLASS_INHERITED(TCPSocket,
                                                          DOMEventTargetHelper)
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSITRANSPORTEVENTSINK
   NS_DECL_NSIINPUTSTREAMCALLBACK
   NS_DECL_NSIOBSERVER

@@ -6,6 +6,7 @@
 
 #include "mozilla/FontLoaderUtils.h"
 #include "mozilla/LoadInfo.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/WorkerPrivate.h"
 #include "mozilla/dom/WorkerRef.h"
 #include "mozilla/dom/WorkerRunnable.h"
@@ -280,7 +281,7 @@ nsresult FontFaceSetWorkerImpl::StartLoad(gfxUserFontEntry* aUserFontEntry,
   rv = NS_NewStreamLoader(getter_AddRefs(streamLoader), fontLoader, fontLoader);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = channel->AsyncOpen(streamLoader);
+  rv = NS_AsyncOpen153(channel, streamLoader);
   if (NS_FAILED(rv)) {
     fontLoader->DropChannel();  // explicitly need to break ref cycle
   }
@@ -320,7 +321,7 @@ bool FontFaceSetWorkerImpl::IsFontLoadAllowed(const gfxFontFaceSrc& aSrc) {
   Result<RefPtr<net::LoadInfo>, nsresult> maybeLoadInfo = net::LoadInfo::Create(
       mWorkerRef->Private()->GetLoadingPrincipal(),  // loading principal
       principal,                                     // triggering principal
-      nullptr, nsILoadInfo::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
+      nullptr, nsILoadInfo153::SEC_ONLY_FOR_EXPLICIT_CONTENTSEC_CHECK,
       nsIContentPolicy::TYPE_FONT);
   if (NS_WARN_IF(maybeLoadInfo.isErr())) {
     return false;
@@ -352,7 +353,7 @@ nsresult FontFaceSetWorkerImpl::CreateChannelForSyncLoadFontData(
       aOutChannel, aFontFaceSrc->mURI->get(),
       mWorkerRef->Private()->GetLoadingPrincipal(),
       principal ? principal->NodePrincipal() : nullptr,
-      nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+      nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
       aFontFaceSrc->mUseOriginPrincipal ? nsIContentPolicy::TYPE_UA_FONT
                                         : nsIContentPolicy::TYPE_FONT);
 }

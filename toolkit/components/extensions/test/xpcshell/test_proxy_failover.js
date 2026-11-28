@@ -38,7 +38,7 @@ nonProxiedServer.registerPathHandler("/", (request, response) => {
 const { primaryHost, primaryPort } = nonProxiedServer.identity;
 
 function getProxyData(channel) {
-  if (!(channel instanceof Ci.nsIProxiedChannel) || !channel.proxyInfo) {
+  if (!(channel instanceof Ci.nsIProxiedChannel153) || !channel.proxyInfo) {
     return;
   }
   let { type, host, port, sourceId } = channel.proxyInfo;

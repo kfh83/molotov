@@ -92,16 +92,16 @@ class SimpleChannelListener {
     this._buffer = "";
   }
   get QueryInterface() {
-    return ChromeUtils.generateQI(["nsIStreamListener", "nsIRequestObserver"]);
+    return ChromeUtils.generateQI(["nsIStreamListener153", "nsIRequestObserver153"]);
   }
 
-  onStartRequest() {}
+  onStartRequest153() {}
 
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     this._buffer = this._buffer.concat(read_stream(stream, count));
   }
 
-  onStopRequest(request) {
+  onStopRequest153(request) {
     if (this._onStopCallback) {
       this._onStopCallback(request, this._buffer);
     }
@@ -113,7 +113,7 @@ function openChannelPromise(url, options = { loadUsingSystemPrincipal: true }) {
   options.uri = uri;
   let chan = NetUtil.newChannel(options);
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new SimpleChannelListener((req, buf) => resolve({ req, buf }))
     );
   });

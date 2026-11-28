@@ -31,7 +31,7 @@ Result<Ok, nsresult> mozHunspellFileMgrHost::Open(
 
   MOZ_TRY(NS_NewChannel(
       getter_AddRefs(aChannel), uri, nsContentUtils::GetSystemPrincipal(),
-      nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+      nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
       nsIContentPolicy::TYPE_OTHER));
 
   MOZ_TRY(aChannel->Open(getter_AddRefs(aStream)));

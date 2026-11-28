@@ -32,7 +32,7 @@ class Http3CheckListener {
     this._reject = reject;
   }
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
     Assert.equal(request.status, this.expectedStatus);
     if (Components.isSuccessCode(this.expectedStatus)) {
@@ -40,12 +40,12 @@ class Http3CheckListener {
     }
   }
 
-  onDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     read_stream(stream, cnt);
   }
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, this.expectedStatus);
 
     let routed = "NA";
@@ -90,7 +90,7 @@ class WaitForHttp3Listener extends Http3CheckListener {
     this._delayMs = delayMs; // poll interval
   }
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, this.expectedStatus);
 
     let routed = "NA";
@@ -170,7 +170,7 @@ async function waitForHttp3Route(
         if (altSvc) {
           chan.setRequestHeader("x-altsvc", altSvc, false);
         }
-        chan.asyncOpen(listenerRef);
+        chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listenerRef);
       });
       return;
     }
@@ -179,7 +179,7 @@ async function waitForHttp3Route(
     if (altSvc) {
       chan.setRequestHeader("x-altsvc", altSvc, false);
     }
-    chan.asyncOpen(listenerRef);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listenerRef);
   };
 
   const { listener, promise } = createWaitForHttp3Listener({
@@ -223,7 +223,7 @@ class MultipleListener {
     this._reject = reject;
   }
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
 
     // Optional cancel behavior via header "CancelMe"
@@ -251,11 +251,11 @@ class MultipleListener {
     }
   }
 
-  onDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153(request, stream, off, cnt) {
     read_stream(stream, cnt);
   }
 
-  onStopRequest(request) {
+  onStopRequest153(request) {
     // Check Alt-Used routing matches expectation
     let routed = "";
     try {
@@ -327,7 +327,7 @@ async function do_test_multiple_requests(
 
   for (let i = 0; i < number_of_parallel_requests; i++) {
     const chan = makeChan(httpsOrigin + "20000");
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   }
 
   await promise;
@@ -342,7 +342,7 @@ async function do_test_request_cancelled_by_server(h3Route, httpsOrigin) {
   });
 
   const chan = makeChan(httpsOrigin + "RequestCancelled");
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   // Resolves at the point where run_next_test() used to be called
   await promise;
@@ -356,15 +356,15 @@ async function do_test_unknown_reset(httpsOrigin) {
   const chan = makeChan(httpsOrigin + "UnknownReset");
   const promise = new Promise(resolve => {
     const listener = {
-      onStartRequest(request) {
+      onStartRequest153(request) {
         Assert.ok(request instanceof Ci.nsIHttpChannel);
         Assert.equal(request.status, Cr.NS_OK);
         Assert.equal(request.responseStatus, 200);
       },
-      onDataAvailable(request, stream, off, cnt) {
+      onDataAvailable153(request, stream, off, cnt) {
         read_stream(stream, cnt);
       },
-      onStopRequest(request, status) {
+      onStopRequest153(request, status) {
         Assert.equal(status, Cr.NS_OK);
         let httpVersion = "";
         try {
@@ -374,7 +374,7 @@ async function do_test_unknown_reset(httpsOrigin) {
         resolve(request);
       },
     };
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   });
 
   await promise;
@@ -392,7 +392,7 @@ class CancelRequestListener extends Http3CheckListener {
     );
   }
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
     Assert.equal(Components.isSuccessCode(request.status), true);
     // Cancel the request immediately (simulate Necko cancelling)
@@ -419,7 +419,7 @@ async function do_test_stream_cancelled_by_necko(h3Route, httpsOrigin) {
   });
 
   const chan = makeChan(httpsOrigin + "20000");
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   // Resolves at the end of onStopRequest (where run_next_test() used to be)
   await promise;
@@ -445,7 +445,7 @@ async function do_test_multiple_request_one_is_cancelled(
       uri = httpsOrigin + "RequestCancelled";
     }
     const chan = makeChan(uri);
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   }
 
   // Resolves when all parallel requests complete and invariants are checked
@@ -471,7 +471,7 @@ async function do_test_multiple_request_one_is_cancelled_by_necko(
       // MultipleListener will cancel request with this header.
       chan.setRequestHeader("CancelMe", "true", false);
     }
-    chan.asyncOpen(listener);
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   }
 
   // Resolves when all parallel requests complete and invariants are checked
@@ -485,7 +485,7 @@ class PostListener extends Http3CheckListener {
   constructor(opts = {}, resolve, reject) {
     super(opts, resolve, reject);
   }
-  onDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     read_stream(stream, cnt);
   }
@@ -543,7 +543,7 @@ async function do_test_post(httpsOrigin, h3Route) {
     expectedRoute: h3Route,
   });
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   await promise; // resolves at end of onStopRequest in Http3CheckListener
 }
 
@@ -559,7 +559,7 @@ async function do_test_patch(httpsOrigin, h3Route) {
     expectedRoute: h3Route,
   });
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
   await promise;
 }
 
@@ -582,13 +582,13 @@ class SlowReceiverListener extends Http3CheckListener {
     this.expectedBytes = expectedBytes;
   }
 
-  onDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153(request, stream, off, cnt) {
     this.onDataAvailableFired = true;
     this.count += cnt;
     read_stream(stream, cnt);
   }
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, this.expectedStatus);
     Assert.equal(this.count, this.expectedBytes);
 
@@ -635,7 +635,7 @@ async function do_test_slow_receiver(httpsOrigin, h3Route) {
     expectedBytes: 10_000_000,
   });
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   // Suspend immediately, then resume after 1s (replaces do_test_pending/do_timeout)
   chan.suspend();
@@ -653,17 +653,17 @@ class CheckFallbackListener {
     this._reject = reject;
   }
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
     Assert.equal(request.status, Cr.NS_OK);
     Assert.equal(request.responseStatus, 200);
   }
 
-  onDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153(request, stream, off, cnt) {
     read_stream(stream, cnt);
   }
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     Assert.equal(status, Cr.NS_OK);
 
     let routed = "NA";
@@ -702,7 +702,7 @@ async function do_test_version_fallback(httpsOrigin) {
   const chan = makeChan(httpsOrigin + "VersionFallback");
   const { listener, promise } = createCheckFallbackListener();
 
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   await promise;
 }

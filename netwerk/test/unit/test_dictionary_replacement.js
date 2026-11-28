@@ -64,11 +64,11 @@ function channelOpenPromise(chan, intermittentFail = false) {
       resolve([req, buffer]);
     }
     if (intermittentFail) {
-      chan.asyncOpen(
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
         new SimpleChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL)
       );
     } else {
-      chan.asyncOpen(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
     }
   });
 }

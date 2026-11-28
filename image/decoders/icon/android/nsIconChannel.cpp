@@ -14,7 +14,8 @@
 #include "nsNetUtil.h"
 #include "nsComponentManagerUtils.h"
 
-NS_IMPL_ISUPPORTS(nsIconChannel, nsIRequest, nsIChannel)
+NS_IMPL_ISUPPORTS(nsIconChannel, nsIRequest, nsIRequest153, nsIChannel,
+                  nsIChannel153)
 
 using namespace mozilla;
 using mozilla::dom::ContentChild;
@@ -113,6 +114,10 @@ nsresult nsIconChannel::Init(nsIURI* aURI, nsILoadInfo* aLoadInfo) {
   nsAutoCString iconFileExt;
   iconURI->GetFileExtension(iconFileExt);
 
-  return moz_icon_to_channel(iconURI, aLoadInfo, iconFileExt, desiredImageSize,
-                             getter_AddRefs(mRealChannel));
+  nsresult rv = moz_icon_to_channel(iconURI, aLoadInfo, iconFileExt,
+                                    desiredImageSize,
+                                    getter_AddRefs(mRealChannel));
+  NS_ENSURE_SUCCESS(rv, rv);
+  mRealChannel153 = do_QueryInterface(mRealChannel, &rv);
+  return rv;
 }

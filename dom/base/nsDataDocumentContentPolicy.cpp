@@ -38,12 +38,13 @@ static bool HasFlags(nsIURI* aURI, uint32_t aURIFlags) {
 // nsContentPolicyUtils may not pass all the parameters to ShouldLoad.
 NS_IMETHODIMP
 nsDataDocumentContentPolicy::ShouldLoad(nsIURI* aContentLocation,
-                                        nsILoadInfo* aLoadInfo,
+                                        nsILoadInfo* aLoadInfo52,
                                         int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   auto setBlockingReason = mozilla::MakeScopeExit([&]() {
     if (NS_CP_REJECTED(*aDecision)) {
       NS_SetRequestBlockingReason(
-          aLoadInfo, nsILoadInfo::BLOCKING_REASON_CONTENT_POLICY_DATA_DOCUMENT);
+          aLoadInfo, nsILoadInfo153::BLOCKING_REASON_CONTENT_POLICY_DATA_DOCUMENT);
     }
   });
 
@@ -163,7 +164,8 @@ nsDataDocumentContentPolicy::ShouldLoad(nsIURI* aContentLocation,
 
 NS_IMETHODIMP
 nsDataDocumentContentPolicy::ShouldProcess(nsIURI* aContentLocation,
-                                           nsILoadInfo* aLoadInfo,
+                                           nsILoadInfo* aLoadInfo52,
                                            int16_t* aDecision) {
+  nsILoadInfo153* aLoadInfo = static_cast<nsILoadInfo153*>(aLoadInfo52);
   return ShouldLoad(aContentLocation, aLoadInfo, aDecision);
 }

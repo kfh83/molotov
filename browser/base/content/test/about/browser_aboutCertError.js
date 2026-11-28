@@ -268,7 +268,7 @@ add_task(async function checkAdvancedDetails_feltPrivacyToFalse() {
         "Debug information is visible"
       );
       let handshakeCertificates =
-        content.docShell.failedChannel.securityInfo.handshakeCertificates.map(
+        content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.handshakeCertificates.map(
           cert => cert.getBase64DERString()
         );
       return {
@@ -351,7 +351,7 @@ add_task(async function checkAdvancedDetailsForHSTS_feltPrivacyToFalse() {
       let div = doc.getElementById("certificateErrorDebugInformation");
       let text = doc.getElementById("certificateErrorText");
       let handshakeCertificates =
-        content.docShell.failedChannel.securityInfo.handshakeCertificates.map(
+        content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.handshakeCertificates.map(
           cert => cert.getBase64DERString()
         );
       return {
@@ -938,7 +938,7 @@ async function assertNetErrorPage({
 
         // Extract data needed by the parent process
         const failedCertChain =
-          content.docShell.failedChannel.securityInfo.handshakeCertificates.map(
+          content.docShell.failedChannel.QueryInterface(Ci.nsIChannel153).securityInfo153.handshakeCertificates.map(
             cert => cert.getBase64DERString()
           );
 

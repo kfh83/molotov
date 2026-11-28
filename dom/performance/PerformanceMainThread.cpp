@@ -39,7 +39,7 @@ extern mozilla::LazyLogModule gLCPLogging;
 
 namespace {
 
-void GetURLSpecFromChannel(nsITimedChannel* aChannel, nsAString& aSpec) {
+void GetURLSpecFromChannel(nsITimedChannel153* aChannel, nsAString& aSpec) {
   aSpec.AssignLiteral("document");
 
   nsCOMPtr<nsIChannel> channel = do_QueryInterface(aChannel);
@@ -103,7 +103,7 @@ NS_INTERFACE_MAP_END_INHERITING(Performance)
 
 PerformanceMainThread::PerformanceMainThread(nsPIDOMWindowInner* aWindow,
                                              nsDOMNavigationTiming* aDOMTiming,
-                                             nsITimedChannel* aChannel)
+                                             nsITimedChannel153* aChannel)
     : Performance(aWindow->AsGlobal()),
       mDOMTiming(aDOMTiming),
       mChannel(aChannel) {
@@ -196,7 +196,7 @@ PerformanceNavigation* PerformanceMainThread::Navigation() {
  * This method is not thread safe and can only be called on the main thread.
  */
 void PerformanceMainThread::AddEntry(nsIHttpChannel* channel,
-                                     nsITimedChannel* timedChannel) {
+                                     nsITimedChannel153* timedChannel) {
   MOZ_ASSERT(NS_IsMainThread());
 
   nsAutoString initiatorType;

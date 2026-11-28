@@ -50,7 +50,7 @@ add_task(async function test_303_with_max_age() {
   // First request
   let chan = make_channel(get_url("/redirect1"));
   let buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 1, "First request should hit server");
@@ -58,7 +58,7 @@ add_task(async function test_303_with_max_age() {
   // Second request - should use cached redirect
   chan = make_channel(get_url("/redirect1"));
   buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 1, "Second request should use cached redirect");
@@ -80,7 +80,7 @@ add_task(async function test_303_with_expires() {
   // First request
   let chan = make_channel(get_url("/redirect2"));
   let buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 1, "First request should hit server");
@@ -88,7 +88,7 @@ add_task(async function test_303_with_expires() {
   // Second request - should use cached redirect
   chan = make_channel(get_url("/redirect2"));
   buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 1, "Second request should use cached redirect");
@@ -107,7 +107,7 @@ add_task(async function test_303_without_cache_headers() {
   // First request
   let chan = make_channel(get_url("/redirect3"));
   let buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 1, "First request should hit server");
@@ -115,7 +115,7 @@ add_task(async function test_303_without_cache_headers() {
   // Second request - should hit server again (not cached)
   chan = make_channel(get_url("/redirect3"));
   buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(
@@ -138,7 +138,7 @@ add_task(async function test_303_with_no_store() {
   // First request
   let chan = make_channel(get_url("/redirect4"));
   let buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 1, "First request should hit server");
@@ -146,7 +146,7 @@ add_task(async function test_303_with_no_store() {
   // Second request - should hit server again due to no-store
   chan = make_channel(get_url("/redirect4"));
   buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 2, "Second request should hit server (no-store)");
@@ -165,7 +165,7 @@ add_task(async function test_303_with_no_cache() {
   // First request
   let chan = make_channel(get_url("/redirect5"));
   let buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 1, "First request should hit server");
@@ -173,7 +173,7 @@ add_task(async function test_303_with_no_cache() {
   // Second request - should revalidate due to no-cache
   chan = make_channel(get_url("/redirect5"));
   buffer = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener((request, buf) => resolve(buf), null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener((request, buf) => resolve(buf), null));
   });
   Assert.equal(buffer, responseBody);
   Assert.equal(requestCount, 2, "Second request should revalidate (no-cache)");

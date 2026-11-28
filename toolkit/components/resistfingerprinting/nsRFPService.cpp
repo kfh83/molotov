@@ -1400,7 +1400,7 @@ Maybe<nsTArray<uint8_t>> nsRFPService::GenerateKey(nsIChannel* aChannel) {
 #ifdef DEBUG
   // Ensure we only compute random key for top-level loads.
   {
-    nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
     MOZ_ASSERT(loadInfo->GetExternalContentPolicyType() ==
                ExtContentPolicy::TYPE_DOCUMENT);
   }
@@ -1415,7 +1415,7 @@ Maybe<nsTArray<uint8_t>> nsRFPService::GenerateKey(nsIChannel* aChannel) {
 
   RefPtr<nsRFPService> service = GetOrCreate();
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   OriginAttributes attrs = loadInfo->GetOriginAttributes();
 
   // Set the partitionKey using the top level URI to ensure that the key is
@@ -2841,7 +2841,7 @@ Maybe<RFPTargetSet> nsRFPService::GetOverriddenFingerprintingSettingsForChannel(
     return Nothing();
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   MOZ_ASSERT(loadInfo);
 
   RefPtr<dom::BrowsingContext> bc;

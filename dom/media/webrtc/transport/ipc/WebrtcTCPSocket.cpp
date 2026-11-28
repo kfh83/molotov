@@ -6,6 +6,7 @@
 
 #include "WebrtcTCPSocketCallback.h"
 #include "WebrtcTCPSocketLog.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/StaticPrefs_media.h"
 #include "mozilla/dom/BrowserParent.h"
 #include "mozilla/dom/ContentProcessManager.h"
@@ -44,6 +45,7 @@ class WebrtcTCPData {
 NS_IMPL_ISUPPORTS(WebrtcTCPSocket, nsIAuthPromptProvider,
                   nsIHttpUpgradeListener, nsIInputStreamCallback,
                   nsIInterfaceRequestor, nsIOutputStreamCallback,
+                  nsIRequestObserver153, nsIStreamListener153,
                   nsIRequestObserver, nsIStreamListener,
                   nsIProtocolProxyCallback)
 
@@ -220,7 +222,7 @@ nsresult WebrtcTCPSocket::DoProxyConfigLookup() {
   nsCOMPtr<nsIChannel> channel;
   rv = NS_NewChannel(getter_AddRefs(channel), mURI,
                      nsContentUtils::GetSystemPrincipal(),
-                     nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+                     nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
                      nsIContentPolicy::TYPE_OTHER);
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
@@ -400,7 +402,7 @@ nsresult WebrtcTCPSocket::OpenWithHttpProxy() {
     return rv;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
 
   // FIXME: We don't know the remote type of the process which provided these
   // LoadInfoArgs. Pass in `NOT_REMOTE_TYPE` as the origin process to blindly
@@ -429,7 +431,7 @@ nsresult WebrtcTCPSocket::OpenWithHttpProxy() {
       loadInfo->TriggeringPrincipal(),
       // We need this flag to allow loads from any origin since this channel
       // is being used to CONNECT to an HTTP proxy.
-      nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+      nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
       nsIContentPolicy::TYPE_PROXIED_WEBRTC_MEDIA,
       getter_AddRefs(localChannel));
   if (NS_FAILED(rv)) {
@@ -437,7 +439,7 @@ nsresult WebrtcTCPSocket::OpenWithHttpProxy() {
     return rv;
   }
 
-  nsCOMPtr<nsILoadInfo> channelLoadInfo = localChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> channelLoadInfo = NS_ChannelLoadInfo(localChannel);
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
   loadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
   channelLoadInfo->SetCookieJarSettings(cookieJarSettings);
@@ -465,7 +467,7 @@ nsresult WebrtcTCPSocket::OpenWithHttpProxy() {
   nsCOMPtr<nsIClassOfService> cos = do_QueryInterface(localChannel);
   if (cos) {
     cos->AddClassFlags(nsIClassOfService::Unblocked |
-                       nsIClassOfService::DontThrottle);
+                       nsIClassOfService153::DontThrottle);
   } else {
     LOG("WebrtcTCPSocket {}: could not set class of service\n", fmt::ptr(this));
     return NS_ERROR_FAILURE;
@@ -481,7 +483,7 @@ nsresult WebrtcTCPSocket::OpenWithHttpProxy() {
     return rv;
   }
 
-  rv = httpChannel->AsyncOpen(this);
+  rv = NS_AsyncOpen153(httpChannel, this);
 
   if (NS_FAILED(rv)) {
     LOG("WebrtcTCPSocket {}: cannot async open\n", fmt::ptr(this));

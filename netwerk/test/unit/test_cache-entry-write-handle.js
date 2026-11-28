@@ -27,7 +27,7 @@ async function testTask(port, path, responseContent, getHandleOnStopRequest) {
         uri: url,
         loadingNode: globalThis.content.document,
         securityFlags:
-          Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+          Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
         contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
       });
     }
@@ -41,11 +41,11 @@ async function testTask(port, path, responseContent, getHandleOnStopRequest) {
 
   const nonAltChan = makeChannel(FILE_URL);
   nonAltChan
-    .QueryInterface(Ci.nsICacheInfoChannel)
-    .preferAlternativeDataType(
+    .QueryInterface(Ci.nsICacheInfoChannel153)
+    .preferAlternativeDataType153(
       altContentType,
       "",
-      Ci.nsICacheInfoChannel.ASYNC
+      Ci.nsICacheInfoChannel153.ASYNC
     );
 
   function ChannelListener(callback) {
@@ -54,13 +54,13 @@ async function testTask(port, path, responseContent, getHandleOnStopRequest) {
   }
   ChannelListener.prototype = {
     QueryInterface: ChromeUtils.generateQI([
-      "nsIStreamListener",
-      "nsIRequestObserver",
+      "nsIStreamListener153",
+      "nsIRequestObserver153",
     ]),
 
-    onStartRequest(_request) {},
+    onStartRequest153(_request) {},
 
-    onDataAvailable(request, stream, offset, count) {
+    onDataAvailable153(request, stream, offset, count) {
       const bi = Cc["@mozilla.org/binaryinputstream;1"].createInstance(
         Ci.nsIBinaryInputStream
       );
@@ -72,7 +72,7 @@ async function testTask(port, path, responseContent, getHandleOnStopRequest) {
       }
     },
 
-    onStopRequest(request, _status) {
+    onStopRequest153(request, _status) {
       this._callback(request, this._buffer);
     },
   };
@@ -80,9 +80,9 @@ async function testTask(port, path, responseContent, getHandleOnStopRequest) {
   const { promise: handleOrCcPromise, resolve: handleOrCcResolve } =
     Promise.withResolvers();
 
-  nonAltChan.asyncOpen(
+  nonAltChan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener((request, buffer) => {
-      const cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+      const cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
       Assert.equal(buffer, responseContent);
       Assert.equal(cc.alternativeDataType, "");
@@ -114,19 +114,19 @@ async function testTask(port, path, responseContent, getHandleOnStopRequest) {
 
   const altChan = makeChannel(FILE_URL);
   altChan
-    .QueryInterface(Ci.nsICacheInfoChannel)
-    .preferAlternativeDataType(
+    .QueryInterface(Ci.nsICacheInfoChannel153)
+    .preferAlternativeDataType153(
       altContentType,
       "",
-      Ci.nsICacheInfoChannel.ASYNC
+      Ci.nsICacheInfoChannel153.ASYNC
     );
 
   const { promise: altDataPromise, resolve: altDataResolve } =
     Promise.withResolvers();
 
-  altChan.asyncOpen(
+  altChan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener((request, buffer) => {
-      const cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+      const cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
       Assert.equal(buffer, altContent);
       Assert.equal(cc.alternativeDataType, altContentType);

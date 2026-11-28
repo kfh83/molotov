@@ -34,7 +34,7 @@ function openChan(url) {
   }).QueryInterface(Ci.nsIHttpChannel);
   chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
   return new Promise(resolve => {
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(req => resolve(req), null, CL_ALLOW_UNKNOWN_CL)
     );
   });

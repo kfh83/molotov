@@ -475,23 +475,26 @@ class imgLoader final : public imgILoader,
 #include "nsIStreamListener.h"
 #include "nsIThreadRetargetableStreamListener.h"
 
-class ProxyListener : public nsIThreadRetargetableStreamListener {
+class ProxyListener : public nsIStreamListener,
+                      public nsIThreadRetargetableStreamListener,
+                      public nsIThreadRetargetableStreamListener153 {
  public:
-  explicit ProxyListener(nsIStreamListener* dest);
+  explicit ProxyListener(nsIStreamListener153* dest);
 #ifdef NIGHTLY_BUILD
-  explicit ProxyListener(nsIStreamListener* dest, bool aIsWAICTEnabled);
+  explicit ProxyListener(nsIStreamListener153* dest, bool aIsWAICTEnabled);
 #endif
 
   /* additional members */
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
  private:
   virtual ~ProxyListener();
 
-  nsCOMPtr<nsIStreamListener> mDestListener;
+  nsCOMPtr<nsIStreamListener153> mDestListener;
 #ifdef NIGHTLY_BUILD
   const bool mIsWAICTEnabled = false;
   mozilla::Mutex mHasherMutex{"ProxyListener::mHasherMutex"};
@@ -508,6 +511,7 @@ class ProxyListener : public nsIThreadRetargetableStreamListener {
  * and forwards everything else to the channel's notification callbacks.
  */
 class nsProgressNotificationProxy final : public nsIProgressEventSink,
+                                          public nsIProgressEventSink153,
                                           public nsIChannelEventSink,
                                           public nsIInterfaceRequestor {
  public:
@@ -517,7 +521,8 @@ class nsProgressNotificationProxy final : public nsIProgressEventSink,
   }
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPROGRESSEVENTSINK
+  NS_DECL_NSIPROGRESSEVENTSINK153
+  NS_DECL_NSIPROGRESSEVENTSINK_52_ADAPTER
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIINTERFACEREQUESTOR
  private:
@@ -533,7 +538,9 @@ class nsProgressNotificationProxy final : public nsIProgressEventSink,
 
 #include "nsCOMArray.h"
 
-class imgCacheValidator : public nsIThreadRetargetableStreamListener,
+class imgCacheValidator : public nsIStreamListener,
+                          public nsIThreadRetargetableStreamListener,
+                          public nsIThreadRetargetableStreamListener153,
                           public nsIChannelEventSink,
                           public nsIInterfaceRequestor,
                           public nsIAsyncVerifyRedirectCallback {
@@ -547,9 +554,10 @@ class imgCacheValidator : public nsIThreadRetargetableStreamListener,
   void RemoveProxy(imgRequestProxy* aProxy);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
@@ -558,7 +566,7 @@ class imgCacheValidator : public nsIThreadRetargetableStreamListener,
   void UpdateProxies(bool aCancelRequest, bool aSyncNotify);
   virtual ~imgCacheValidator();
 
-  nsCOMPtr<nsIStreamListener> mDestListener;
+  nsCOMPtr<nsIStreamListener153> mDestListener;
   RefPtr<nsProgressNotificationProxy> mProgressProxy;
   nsCOMPtr<nsIAsyncVerifyRedirectCallback> mRedirectCallback;
   nsCOMPtr<nsIChannel> mRedirectChannel;

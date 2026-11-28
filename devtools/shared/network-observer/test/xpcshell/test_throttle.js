@@ -14,15 +14,15 @@ class TestStreamListener {
   constructor() {
     this.state = "initial";
   }
-  onStartRequest() {
+  onStartRequest153() {
     this.setState("start");
   }
 
-  onStopRequest() {
+  onStopRequest153() {
     this.setState("stop");
   }
 
-  onDataAvailable(request, inputStream, offset, count) {
+  onDataAvailable153(request, inputStream, offset, count) {
     const sin = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
       nsIScriptableInputStream
     );
@@ -109,7 +109,7 @@ add_task(async function () {
   equal(testListener.state, "initial", "test listener in initial state");
 
   // This method must be passed through immediately.
-  listener.onStartRequest(null);
+  listener.onStartRequest153(null);
   equal(testListener.state, "start", "test listener started");
 
   const TEST_INPUT = "hi bob";
@@ -141,7 +141,7 @@ add_task(async function () {
   );
 
   // onDataAvailable is required to immediately read the data.
-  listener.onDataAvailable(null, testInputStream, 0, 6);
+  listener.onDataAvailable153(null, testInputStream, 0, 6);
   equal(testInputStream.available(), 0, "no more data should be available");
   equal(
     testListener.state,
@@ -156,7 +156,7 @@ add_task(async function () {
   equal(activitySeen, true, "activity has been distributed");
 
   const onChange = testListener.onStateChanged();
-  listener.onStopRequest(null, null);
+  listener.onStopRequest153(null, null);
   newState = await onChange;
   equal(newState, "stop", "onStateChanged reported");
 });

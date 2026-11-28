@@ -9,12 +9,12 @@ const { AppConstants } = ChromeUtils.importESModule(
 function openChannelRead(chan) {
   return new Promise((resolve, reject) => {
     let buffer = "";
-    chan.asyncOpen({
-      onStartRequest() {},
-      onDataAvailable(request, stream, offset, count) {
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153() {},
+      onDataAvailable153(request, stream, offset, count) {
         buffer += read_stream(stream, count);
       },
-      onStopRequest(request, status) {
+      onStopRequest153(request, status) {
         if (!Components.isSuccessCode(status)) {
           reject(new Error("Channel failed: 0x" + status.toString(16)));
           return;
@@ -22,8 +22,8 @@ function openChannelRead(chan) {
         resolve(buffer);
       },
       QueryInterface: ChromeUtils.generateQI([
-        "nsIStreamListener",
-        "nsIRequestObserver",
+        "nsIStreamListener153",
+        "nsIRequestObserver153",
       ]),
     });
   });

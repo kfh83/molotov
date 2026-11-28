@@ -223,8 +223,8 @@ void CacheOpParent::ProcessCrossOriginResourcePolicyHeader(
     return;
   }
   // Only checking for match/matchAll.
-  nsILoadInfo::CrossOriginEmbedderPolicy loadingCOEP =
-      nsILoadInfo::EMBEDDER_POLICY_NULL;
+  nsILoadInfo153::CrossOriginEmbedderPolicy loadingCOEP =
+      nsILoadInfo153::EMBEDDER_POLICY_NULL;
   Maybe<mozilla::ipc::PrincipalInfo> principalInfo;
   switch (mOpArgs.type()) {
     case CacheOpArgs::TCacheMatchArgs: {
@@ -277,7 +277,7 @@ void CacheOpParent::ProcessCrossOriginResourcePolicyHeader(
     // For fetch, if the response has no CORP header, "same-origin" checking
     // will be performed.
     if (corpHeaderIt == headers.cend() &&
-        loadingCOEP == nsILoadInfo::EMBEDDER_POLICY_REQUIRE_CORP) {
+        loadingCOEP == nsILoadInfo153::EMBEDDER_POLICY_REQUIRE_CORP) {
       aRv.ThrowTypeError("Response is expected with CORP header.");
       return;
     }
@@ -297,7 +297,7 @@ void CacheOpParent::ProcessCrossOriginResourcePolicyHeader(
         corpHeaderIt == headers.cend() ? EmptyCString() : corpHeaderIt->value();
 
     if (corp.IsEmpty()) {
-      if (loadingCOEP == nsILoadInfo::EMBEDDER_POLICY_CREDENTIALLESS) {
+      if (loadingCOEP == nsILoadInfo153::EMBEDDER_POLICY_CREDENTIALLESS) {
         // This means the request of this request doesn't have
         // credentials, so it's safe for us to return.
         if (credentials == RequestCredentials::Omit) {

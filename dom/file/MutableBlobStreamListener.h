@@ -15,12 +15,15 @@ class nsIEventTarget;
 namespace mozilla::dom {
 
 class MutableBlobStreamListener final
-    : public nsIThreadRetargetableStreamListener {
+    : public nsIThreadRetargetableStreamListener153,
+      public nsIStreamListener,
+      public nsIThreadRetargetableStreamListener {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   MutableBlobStreamListener(
       MutableBlobStorage::MutableBlobStorageType aStorageType,

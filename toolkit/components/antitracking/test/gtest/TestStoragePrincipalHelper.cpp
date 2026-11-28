@@ -43,7 +43,7 @@ nsresult CreateMockChannel(nsIPrincipal* aPrincipal, bool isThirdParty,
                                   getter_AddRefs(mockChannel));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsILoadInfo> mockLoadInfo = mockChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> mockLoadInfo = NS_ChannelLoadInfo(mockChannel);
   rv = mockLoadInfo->SetIsInThirdPartyContext(isThirdParty);
   NS_ENSURE_SUCCESS(rv, rv);
 

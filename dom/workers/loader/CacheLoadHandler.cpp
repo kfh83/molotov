@@ -418,7 +418,7 @@ void CacheLoadHandler::ResolvedCallback(JSContext* aCx,
   nsAutoCString coepHeader;
   headers->Get("cross-origin-embedder-policy"_ns, coepHeader, IgnoreErrors());
 
-  nsILoadInfo::CrossOriginEmbedderPolicy coep =
+  nsILoadInfo153::CrossOriginEmbedderPolicy coep =
       NS_GetCrossOriginEmbedderPolicyFromHeader(
           coepHeader, mWorkerRef->Private()->Trials().IsEnabled(
                           OriginTrial::CoepCredentialless));

@@ -5,12 +5,16 @@
 #include "nsStreamListenerTee.h"
 #include "nsProxyRelease.h"
 #include "nsIRequest.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 namespace mozilla {
 namespace net {
 
-NS_IMPL_ISUPPORTS(nsStreamListenerTee, nsIStreamListener, nsIRequestObserver,
-                  nsIStreamListenerTee, nsIThreadRetargetableStreamListener,
+NS_IMPL_ISUPPORTS(nsStreamListenerTee, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153,
+                  nsIStreamListenerTee, nsIStreamListenerTee153,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153,
                   nsIMultiPartChannelListener)
 
 NS_IMETHODIMP
@@ -22,10 +26,10 @@ nsStreamListenerTee::OnStartRequest(nsIRequest* request) {
     mIsMultiPart = true;
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   nsresult rv1 = listener->OnStartRequest(request);
   nsresult rv2 = NS_OK;
-  if (nsCOMPtr<nsIRequestObserver> observer = mObserver) {
+  if (nsCOMPtr<nsIRequestObserver153> observer = mObserver) {
     rv2 = observer->OnStartRequest(request);
   }
 
@@ -54,13 +58,13 @@ nsStreamListenerTee::OnStopRequest(nsIRequest* request, nsresult status) {
   }
 
   {
-    nsCOMPtr<nsIStreamListener> listener = mListener;
+    nsCOMPtr<nsIStreamListener153> listener = mListener;
     rv = listener->OnStopRequest(request, status);
     if (!mIsMultiPart) {
       mListener = nullptr;
     }
   }
-  if (nsCOMPtr<nsIRequestObserver> observer = mObserver) {
+  if (nsCOMPtr<nsIRequestObserver153> observer = mObserver) {
     observer->OnStopRequest(request, status);
     if (!mIsMultiPart) {
       mObserver = nullptr;
@@ -97,7 +101,7 @@ nsStreamListenerTee::OnDataAvailable(nsIRequest* request, nsIInputStream* input,
     tee = mInputTee;
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(request, tee, offset, count);
 }
 
@@ -129,7 +133,7 @@ NS_IMETHODIMP
 nsStreamListenerTee::CheckListenerChain() {
   NS_ASSERTION(NS_IsMainThread(), "Should be on main thread!");
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener, &rv);
   if (retargetableListener) {
     rv = retargetableListener->CheckListenerChain();
@@ -150,7 +154,7 @@ nsStreamListenerTee::CheckListenerChain() {
 NS_IMETHODIMP
 nsStreamListenerTee::OnDataFinished(nsresult aStatus) {
   nsresult rv = NS_OK;
-  nsCOMPtr<nsIThreadRetargetableStreamListener> retargetableListener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> retargetableListener =
       do_QueryInterface(mListener, &rv);
   if (retargetableListener) {
     rv = retargetableListener->OnDataFinished(aStatus);
@@ -169,8 +173,8 @@ nsStreamListenerTee::OnDataFinished(nsresult aStatus) {
 }
 
 NS_IMETHODIMP
-nsStreamListenerTee::Init(nsIStreamListener* listener, nsIOutputStream* sink,
-                          nsIRequestObserver* requestObserver) {
+nsStreamListenerTee::Init(nsIStreamListener153* listener, nsIOutputStream* sink,
+                          nsIRequestObserver153* requestObserver) {
   NS_ENSURE_ARG_POINTER(listener);
   NS_ENSURE_ARG_POINTER(sink);
   mListener = listener;
@@ -180,13 +184,39 @@ nsStreamListenerTee::Init(nsIStreamListener* listener, nsIOutputStream* sink,
 }
 
 NS_IMETHODIMP
+nsStreamListenerTee::InitAsync(nsIStreamListener153* listener,
+                               nsIEventTarget* eventTarget,
+                               nsIOutputStream* sink,
+                               nsIRequestObserver153* requestObserver) {
+  NS_ENSURE_ARG_POINTER(eventTarget);
+  mEventTarget = eventTarget;
+  return Init(listener, sink, requestObserver);
+}
+
+NS_IMETHODIMP
+nsStreamListenerTee::Init(nsIStreamListener* listener, nsIOutputStream* sink,
+                          nsIRequestObserver* requestObserver) {
+  NS_ENSURE_ARG_POINTER(listener);
+  nsCOMPtr<nsIStreamListener153> listener153 = NS_StreamListener153(listener);
+  nsCOMPtr<nsIRequestObserver153> observer153;
+  if (requestObserver) {
+    observer153 = NS_RequestObserver153(requestObserver);
+  }
+  return Init(listener153, sink, observer153);
+}
+
+NS_IMETHODIMP
 nsStreamListenerTee::InitAsync(nsIStreamListener* listener,
                                nsIEventTarget* eventTarget,
                                nsIOutputStream* sink,
                                nsIRequestObserver* requestObserver) {
-  NS_ENSURE_ARG_POINTER(eventTarget);
-  mEventTarget = eventTarget;
-  return Init(listener, sink, requestObserver);
+  NS_ENSURE_ARG_POINTER(listener);
+  nsCOMPtr<nsIStreamListener153> listener153 = NS_StreamListener153(listener);
+  nsCOMPtr<nsIRequestObserver153> observer153;
+  if (requestObserver) {
+    observer153 = NS_RequestObserver153(requestObserver);
+  }
+  return InitAsync(listener153, eventTarget, sink, observer153);
 }
 
 }  // namespace net

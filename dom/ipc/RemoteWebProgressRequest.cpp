@@ -8,8 +8,17 @@
 
 namespace mozilla::dom {
 
-NS_IMPL_ISUPPORTS(RemoteWebProgressRequest, nsIRequest, nsIChannel,
-                  nsIClassifiedChannel)
+NS_INTERFACE_MAP_BEGIN(RemoteWebProgressRequest)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIChannel)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIRequest, nsIChannel)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsIRequest153, nsIChannel153)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel)
+  NS_INTERFACE_MAP_ENTRY(nsIChannel153)
+  NS_INTERFACE_MAP_ENTRY(nsIClassifiedChannel)
+NS_INTERFACE_MAP_END
+
+NS_IMPL_ADDREF(RemoteWebProgressRequest)
+NS_IMPL_RELEASE(RemoteWebProgressRequest)
 
 // nsIChannel methods
 
@@ -87,7 +96,7 @@ NS_IMETHODIMP RemoteWebProgressRequest::Open(nsIInputStream** _retval) {
 }
 
 NS_IMETHODIMP RemoteWebProgressRequest::AsyncOpen(
-    nsIStreamListener* aListener) {
+    nsIStreamListener153* aListener) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -116,11 +125,11 @@ NS_IMETHODIMP RemoteWebProgressRequest::GetContentDispositionHeader(
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-NS_IMETHODIMP RemoteWebProgressRequest::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+NS_IMETHODIMP RemoteWebProgressRequest::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
-NS_IMETHODIMP RemoteWebProgressRequest::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+NS_IMETHODIMP RemoteWebProgressRequest::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
@@ -224,12 +233,12 @@ NS_IMETHODIMP RemoteWebProgressRequest::GetLoadFlags(nsLoadFlags* aLoadFlags) {
 }
 
 NS_IMETHODIMP RemoteWebProgressRequest::GetTRRMode(
-    nsIRequest::TRRMode* aTRRMode) {
+    nsIRequest153::TRRMode* aTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 
 NS_IMETHODIMP RemoteWebProgressRequest::SetTRRMode(
-    nsIRequest::TRRMode aTRRMode) {
+    nsIRequest153::TRRMode aTRRMode) {
   return NS_ERROR_NOT_IMPLEMENTED;
 }
 

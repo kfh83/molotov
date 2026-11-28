@@ -12,7 +12,7 @@
 #include "nsXULAppAPI.h"
 #include "prenv.h"
 
-class nsIStreamListener;
+class nsIStreamListener153;
 
 namespace mozilla {
 namespace dom {
@@ -133,7 +133,7 @@ using StreamListenerFunction =
                      OnStopRequestParams, OnAfterLastPartParams>;
 
 nsresult ForwardStreamListenerFunctions(nsTArray<StreamListenerFunction> aCalls,
-                                        nsIStreamListener* aParent);
+                                        nsIStreamListener153* aParent);
 
 }  // namespace net
 }  // namespace mozilla

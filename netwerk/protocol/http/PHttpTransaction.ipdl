@@ -19,7 +19,7 @@ using mozilla::net::ClassOfService from "mozilla/net/ClassOfService.h";
 [RefCounted] using class nsITransportSecurityInfo from "nsITransportSecurityInfo.h";
 using mozilla::net::TRRSkippedReason from "nsITRRSkipReason.h";
 using nsIRequest::TRRMode from "nsIRequest.h";
-using nsILoadInfo::IPAddressSpace from "nsILoadInfo.h";
+using nsILoadInfo153::IPAddressSpace from "nsILoadInfo.h";
 using struct mozilla::net::LNAPerms from "mozilla/net/HttpTransactionShell.h";
 using mozilla::net::HttpTrafficCategory from "mozilla/net/HttpTrafficAnalyzer.h";
 

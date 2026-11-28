@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "ReferrerInfo.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/Encoding.h"
 #include "mozilla/UniquePtr.h"
 #include "mozilla/dom/Document.h"
@@ -63,8 +64,9 @@ class txStylesheetSink final : public nsIXMLContentSink,
 
   NS_DECL_ISUPPORTS
   NS_DECL_NSIEXPATSINK
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSIINTERFACEREQUESTOR
 
   // nsIContentSink
@@ -80,7 +82,7 @@ class txStylesheetSink final : public nsIXMLContentSink,
 
  private:
   RefPtr<txStylesheetCompiler> mCompiler;
-  nsCOMPtr<nsIStreamListener> mListener;
+  nsCOMPtr<nsIStreamListener153> mListener;
   RefPtr<nsParser> mParser;
   bool mCheckedForXML;
 
@@ -94,13 +96,14 @@ class txStylesheetSink final : public nsIXMLContentSink,
 txStylesheetSink::txStylesheetSink(txStylesheetCompiler* aCompiler,
                                    nsParser* aParser)
     : mCompiler(aCompiler),
-      mListener(aParser),
+      mListener(NS_StreamListener153(aParser)),
       mParser(aParser),
       mCheckedForXML(false) {}
 
 NS_IMPL_ISUPPORTS(txStylesheetSink, nsIXMLContentSink, nsIContentSink,
-                  nsIExpatSink, nsIStreamListener, nsIRequestObserver,
-                  nsIInterfaceRequestor)
+                  nsIExpatSink, nsIStreamListener153, nsIRequestObserver153,
+                  nsIInterfaceRequestor, nsIStreamListener,
+                  nsIRequestObserver)
 
 NS_IMETHODIMP
 txStylesheetSink::HandleStartElement(const char16_t* aName,
@@ -208,7 +211,7 @@ txStylesheetSink::OnDataAvailable(nsIRequest* aRequest,
     }
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(aRequest, aInputStream, aOffset, aCount);
 }
 
@@ -264,7 +267,7 @@ txStylesheetSink::OnStartRequest(nsIRequest* aRequest) {
     }
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(aRequest);
 }
 
@@ -297,7 +300,7 @@ txStylesheetSink::OnStopRequest(nsIRequest* aRequest, nsresult aStatusCode) {
     mCompiler->cancel(result, nullptr, spec.get());
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   nsresult rv = listener->OnStopRequest(aRequest, aStatusCode);
   mListener = nullptr;
   mParser = nullptr;
@@ -402,7 +405,7 @@ nsresult txCompileObserver::startLoad(nsIURI* aUri,
   nsresult rv = NS_NewChannelWithTriggeringPrincipal(
       getter_AddRefs(channel), aUri, mLoaderDocument,
       aReferrerPrincipal,  // triggeringPrincipal
-      nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
+      nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT,
       nsIContentPolicy::TYPE_XSLT,
       nullptr,  // aPerformanceStorage
       loadGroup);
@@ -431,7 +434,7 @@ nsresult txCompileObserver::startLoad(nsIURI* aUri,
   parser->SetContentSink(sink);
   parser->Parse(aUri);
 
-  return channel->AsyncOpen(sink);
+  return NS_AsyncOpen153(channel, sink);
 }
 
 nsresult TX_LoadSheet(nsIURI* aUri, txMozillaXSLTProcessor* aProcessor,
@@ -555,7 +558,7 @@ nsresult txSyncCompileObserver::loadURI(const nsAString& aUri,
   rv = nsSyncLoadService::LoadDocument(
       uri, nsIContentPolicy::TYPE_XSLT, loaderDoc,
       /* aLoaderPrincipal */ nullptr,
-      nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT, nullptr, nullptr,
+      nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT, nullptr, nullptr,
       false, aReferrerPolicy, getter_AddRefs(document));
   NS_ENSURE_SUCCESS(rv, rv);
 

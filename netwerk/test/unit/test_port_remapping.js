@@ -34,7 +34,7 @@ add_task(async function check_protocols() {
     return new Promise(resolve => {
       const URL = `http://localhost:${REMAPPED_PORT}/content`;
       const channel = make_channel(URL);
-      channel.asyncOpen(
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
         new ChannelListener((request, data) => {
           resolve(data);
         })

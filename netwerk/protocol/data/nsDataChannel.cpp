@@ -23,7 +23,8 @@ using namespace mozilla;
 using namespace mozilla::net;
 
 NS_IMPL_ISUPPORTS_INHERITED(nsDataChannel, nsBaseChannel, nsIDataChannel,
-                            nsIIdentChannel, nsIChildChannel)
+                            nsIIdentChannel, nsIChildChannel,
+                            nsIChildChannel153)
 
 /**
  * Helper for performing a fallible unescape.
@@ -137,7 +138,7 @@ nsresult nsDataChannel::MaybeSendDataChannelOpenNotification() {
     return NS_OK;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   nsresult rv = GetLoadInfo(getter_AddRefs(loadInfo));
   if (NS_FAILED(rv)) {
     return rv;
@@ -198,6 +199,6 @@ nsDataChannel::ConnectParent(uint32_t aId) {
 }
 
 NS_IMETHODIMP
-nsDataChannel::CompleteRedirectSetup(nsIStreamListener* aListener) {
+nsDataChannel::CompleteRedirectSetup(nsIStreamListener153* aListener) {
   return AsyncOpen(aListener);
 }

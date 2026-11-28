@@ -12,7 +12,7 @@
 #include "nsDOMNavigationTiming.h"
 #include "nsTObserverArray.h"
 
-class nsITimedChannel;
+class nsITimedChannel153;
 
 namespace mozilla {
 
@@ -48,7 +48,7 @@ class Performance : public DOMEventTargetHelper {
 
   static already_AddRefed<Performance> CreateForMainThread(
       nsPIDOMWindowInner* aWindow, nsIPrincipal* aPrincipal,
-      nsDOMNavigationTiming* aDOMTiming, nsITimedChannel* aChannel);
+      nsDOMNavigationTiming* aDOMTiming, nsITimedChannel153* aChannel);
 
   static already_AddRefed<Performance> CreateForWorker(
       WorkerGlobalScope* aGlobalScope);
@@ -115,7 +115,7 @@ class Performance : public DOMEventTargetHelper {
 
   virtual nsDOMNavigationTiming* GetDOMTiming() const = 0;
 
-  virtual nsITimedChannel* GetChannel() const = 0;
+  virtual nsITimedChannel153* GetChannel() const = 0;
 
   virtual TimeStamp CreationTimeStamp() const = 0;
 

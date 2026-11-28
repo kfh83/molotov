@@ -11,9 +11,10 @@
 namespace mozilla {
 namespace net {
 
-class ParentChannelWrapper : public nsIParentChannel {
+class ParentChannelWrapper : public nsIParentChannel,
+                             public nsIParentChannel153 {
  public:
-  ParentChannelWrapper(nsIChannel* aChannel, nsIStreamListener* aListener)
+  ParentChannelWrapper(nsIChannel* aChannel, nsIStreamListener153* aListener)
       : mChannel(aChannel), mListener(aListener) {}
 
   // Registers this nsIParentChannel wrapper with the RedirectChannelRegistrar
@@ -22,14 +23,16 @@ class ParentChannelWrapper : public nsIParentChannel {
   void Register(uint64_t aRegistrarId, uint64_t aContentParentId);
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIPARENTCHANNEL
-  NS_FORWARD_NSISTREAMLISTENER(mListener->)
-  NS_FORWARD_NSIREQUESTOBSERVER(mListener->)
+  NS_DECL_NSIPARENTCHANNEL153
+  NS_DECL_NSIPARENTCHANNEL_52_ADAPTER
+  NS_FORWARD_NSISTREAMLISTENER153(mListener->)
+  NS_FORWARD_NSIREQUESTOBSERVER153(mListener->)
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
  private:
   virtual ~ParentChannelWrapper() = default;
   const nsCOMPtr<nsIChannel> mChannel;
-  const nsCOMPtr<nsIStreamListener> mListener;
+  const nsCOMPtr<nsIStreamListener153> mListener;
 };
 
 }  // namespace net

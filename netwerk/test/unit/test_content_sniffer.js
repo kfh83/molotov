@@ -33,7 +33,7 @@ var sniffer = {
 };
 
 var listener = {
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     try {
       var chan = request.QueryInterface(Ci.nsIChannel);
       if (chan.contentType == unknownType) {
@@ -68,11 +68,11 @@ var listener = {
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     throw Components.Exception("", Cr.NS_ERROR_UNEXPECTED);
   },
 
-  onStopRequest: function test_onStopR() {
+  onStopRequest153: function test_onStopR() {
     run_test_iteration(this._iteration);
     do_test_finished();
   },
@@ -151,7 +151,7 @@ function run_test_iteration(index) {
   var chan = makeChan(urls[index - 1]);
 
   listener._iteration++;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }

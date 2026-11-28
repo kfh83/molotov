@@ -79,7 +79,7 @@ class BaseMediaResource : public MediaResource,
    * Open the stream. This creates a stream listener and returns it in
    * aStreamListener; this listener needs to be notified of incoming data.
    */
-  virtual nsresult Open(nsIStreamListener** aStreamListener) = 0;
+  virtual nsresult Open(nsIStreamListener153** aStreamListener) = 0;
 
   // If this returns false, then we shouldn't try to clone this MediaResource
   // because its underlying resources are not suitable for reuse (e.g.

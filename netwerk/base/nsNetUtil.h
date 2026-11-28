@@ -50,8 +50,10 @@ class nsIPersistentProperties;
 class nsIProxyInfo;
 class nsIRandomAccessStream;
 class nsIRequestObserver;
+class nsIRequestObserver153;
 class nsISerialEventTarget;
 class nsIStreamListener;
+class nsIStreamListener153;
 class nsIStreamLoader;
 class nsIStreamLoaderObserver;
 class nsIIncrementalStreamLoader;
@@ -431,7 +433,7 @@ nsresult NS_NewInputStreamPump(
     uint32_t aSegsize = 0, uint32_t aSegcount = 0, bool aCloseWhenDone = false,
     nsISerialEventTarget* aMainThreadTarget = nullptr);
 
-nsresult NS_NewLoadGroup(nsILoadGroup** result, nsIRequestObserver* obs);
+nsresult NS_NewLoadGroup(nsILoadGroup** result, nsIRequestObserver153* obs);
 
 // Create a new nsILoadGroup that will match the given principal.
 nsresult NS_NewLoadGroup(nsILoadGroup** aResult, nsIPrincipal* aPrincipal);
@@ -495,13 +497,13 @@ nsresult NS_NewSyncStreamListener(nsIStreamListener** result,
  */
 nsresult NS_ImplementChannelOpen(nsIChannel* channel, nsIInputStream** result);
 
-nsresult NS_NewRequestObserverProxy(nsIRequestObserver** result,
-                                    nsIRequestObserver* observer,
+nsresult NS_NewRequestObserverProxy(nsIRequestObserver153** result,
+                                    nsIRequestObserver153* observer,
                                     nsISupports* context);
 
-nsresult NS_NewSimpleStreamListener(nsIStreamListener** result,
+nsresult NS_NewSimpleStreamListener(nsIStreamListener153** result,
                                     nsIOutputStream* sink,
-                                    nsIRequestObserver* observer = nullptr);
+                                    nsIRequestObserver153* observer = nullptr);
 
 nsresult NS_CheckPortSafety(int32_t port, const char* scheme,
                             nsIIOService* ioService = nullptr);
@@ -888,7 +890,7 @@ nsresult NS_LinkRedirectChannels(uint64_t channelId, uint64_t aContentParentId,
  *
  * See: https://mikewest.github.io/corpp/#parsing
  */
-nsILoadInfo::CrossOriginEmbedderPolicy
+nsILoadInfo153::CrossOriginEmbedderPolicy
 NS_GetCrossOriginEmbedderPolicyFromHeader(
     const nsACString& aHeader, bool aIsOriginTrialCoepCredentiallessEnabled);
 
@@ -1020,7 +1022,8 @@ constexpr bool NS_IsHTTPWhitespace(Char aChar) {
  * |aWillCallback| is false.
  */
 nsresult NS_ShouldSecureUpgrade(
-    nsIURI* aURI, nsILoadInfo* aLoadInfo, nsIPrincipal* aChannelResultPrincipal,
+    nsIURI* aURI, nsILoadInfo153* aLoadInfo,
+    nsIPrincipal* aChannelResultPrincipal,
     bool aAllowSTS, const mozilla::OriginAttributes& aOriginAttributes,
     bool& aShouldUpgrade, std::function<void(bool, nsresult)>&& aResultCallback,
     bool& aWillCallback);
@@ -1047,8 +1050,9 @@ bool NS_ShouldClassifyChannel(nsIChannel* aChannel, ClassifyType aType);
  * Helper to set the blocking reason on loadinfo of the channel.
  */
 nsresult NS_SetRequestBlockingReason(nsIChannel* channel, uint32_t reason);
-nsresult NS_SetRequestBlockingReason(nsILoadInfo* loadInfo, uint32_t reason);
-nsresult NS_SetRequestBlockingReasonIfNull(nsILoadInfo* loadInfo,
+nsresult NS_SetRequestBlockingReason(nsILoadInfo153* loadInfo,
+                                     uint32_t reason);
+nsresult NS_SetRequestBlockingReasonIfNull(nsILoadInfo153* loadInfo,
                                            uint32_t reason);
 
 namespace mozilla {
@@ -1195,16 +1199,17 @@ nsresult AddExtraHeaders(nsIHttpChannel* aHttpChannel,
 
 // Returns the IP address space the load is initiated from, which is what a
 // Local Network Access check compares the target address space against.
-nsILoadInfo::IPAddressSpace GetParentIPAddressSpace(nsILoadInfo* aLoadInfo);
+nsILoadInfo153::IPAddressSpace GetParentIPAddressSpace(nsILoadInfo153* aLoadInfo);
 
 bool IsLocalOrPrivateNetworkAccess(
-    nsILoadInfo::IPAddressSpace aParentIPAddressSpace,
-    nsILoadInfo::IPAddressSpace aTargetIPAddressSpace);
+    nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,
+    nsILoadInfo153::IPAddressSpace aTargetIPAddressSpace);
 bool IsPrivateNetworkAccess(
-    const nsILoadInfo::IPAddressSpace aParentIPAddressSpace,
-    const nsILoadInfo::IPAddressSpace aTargetIPAddressSpace);
-bool IsLocalHostAccess(const nsILoadInfo::IPAddressSpace aParentIPAddressSpace,
-                       const nsILoadInfo::IPAddressSpace aTargetIPAddressSpace);
+    const nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,
+    const nsILoadInfo153::IPAddressSpace aTargetIPAddressSpace);
+bool IsLocalHostAccess(
+    const nsILoadInfo153::IPAddressSpace aParentIPAddressSpace,
+    const nsILoadInfo153::IPAddressSpace aTargetIPAddressSpace);
 
 enum ActivateStorageAccessVariant {
   // The server's response instructs the user agent to activate storage access

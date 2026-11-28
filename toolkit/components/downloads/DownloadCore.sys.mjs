@@ -2393,7 +2393,7 @@ DownloadCopySaver.prototype = {
 
     // Create the object that will save the file in a background thread.
     let backgroundFileSaver = new BackgroundFileSaverStreamListener();
-    backgroundFileSaver.QueryInterface(Ci.nsIStreamListener);
+    backgroundFileSaver.QueryInterface(Ci.nsIStreamListener153);
 
     try {
       // When the operation completes, reflect the status in the promise
@@ -2427,8 +2427,8 @@ DownloadCopySaver.prototype = {
 
       const notificationCallbacks = {
         QueryInterface: ChromeUtils.generateQI(["nsIInterfaceRequestor"]),
-        getInterface: ChromeUtils.generateQI(["nsIProgressEventSink"]),
-        onProgress: function DCSE_onProgress(
+        getInterface: ChromeUtils.generateQI(["nsIProgressEventSink153"]),
+        onProgress153: function DCSE_onProgress(
           aRequest,
           aProgress,
           aProgressMax
@@ -2442,12 +2442,12 @@ DownloadCopySaver.prototype = {
             aProgress > 0 && partFilePath && keepPartialData
           );
         },
-        onStatus() {},
+        onStatus153() {},
       };
 
       const streamListener = {
-        onStartRequest: function (aRequest) {
-          backgroundFileSaver.onStartRequest(aRequest);
+        onStartRequest153: function (aRequest) {
+          backgroundFileSaver.onStartRequest153(aRequest);
 
           if (aRequest instanceof Ci.nsIHttpChannel) {
             // Check if the request's response has been blocked by Windows
@@ -2555,9 +2555,9 @@ DownloadCopySaver.prototype = {
           }
         }.bind(this),
 
-        onStopRequest(aRequest, aStatusCode) {
+        onStopRequest153(aRequest, aStatusCode) {
           try {
-            backgroundFileSaver.onStopRequest(aRequest, aStatusCode);
+            backgroundFileSaver.onStopRequest153(aRequest, aStatusCode);
           } finally {
             // If the data transfer completed successfully, indicate to the
             // background file saver that the operation can finish.  If the
@@ -2568,7 +2568,7 @@ DownloadCopySaver.prototype = {
           }
         },
 
-        onDataAvailable: (aRequest, aInputStream, aOffset, aCount) => {
+        onDataAvailable153: (aRequest, aInputStream, aOffset, aCount) => {
           // Check if the download have been canceled in the mean time,
           // and close the channel and return earlier, BackgroundFileSaver
           // methods shouldn't be called anymore after `finish` was called
@@ -2577,7 +2577,7 @@ DownloadCopySaver.prototype = {
             aRequest.cancel(Cr.NS_BINDING_ABORTED);
             return;
           }
-          backgroundFileSaver.onDataAvailable(
+          backgroundFileSaver.onDataAvailable153(
             aRequest,
             aInputStream,
             aOffset,
@@ -2608,7 +2608,7 @@ DownloadCopySaver.prototype = {
             triggeringPrincipal:
               Services.scriptSecurityManager.getSystemPrincipal(),
             securityFlags:
-              Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+              Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
           });
         } else {
           channel = lazy.NetUtil.newChannel({
@@ -2690,7 +2690,7 @@ DownloadCopySaver.prototype = {
         if (download.source.adjustChannel) {
           await download.source.adjustChannel(channel);
         }
-        channel.asyncOpen(streamListener);
+        channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(streamListener);
       };
 
       // Kick off the download, creating and opening the channel.

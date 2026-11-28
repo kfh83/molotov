@@ -58,7 +58,7 @@ Http3CheckListener.prototype = {
   expectedRoute: "",
   expectedStatus: Cr.NS_OK,
 
-  onStartRequest: function testOnStartRequest(request) {
+  onStartRequest153: function testOnStartRequest(request) {
     Assert.ok(request instanceof Ci.nsIHttpChannel);
     Assert.equal(request.status, this.expectedStatus);
     if (Components.isSuccessCode(this.expectedStatus)) {
@@ -66,11 +66,11 @@ Http3CheckListener.prototype = {
     }
   },
 
-  onDataAvailable: function testOnDataAvailable(request, stream, off, cnt) {
+  onDataAvailable153: function testOnDataAvailable(request, stream, off, cnt) {
     read_stream(stream, cnt);
   },
 
-  onStopRequest: function testOnStopRequest(request, status) {
+  onStopRequest153: function testOnStopRequest(request, status) {
     Assert.equal(status, this.expectedStatus);
     if (Components.isSuccessCode(this.expectedStatus)) {
       Assert.equal(request.responseStatus, 200);
@@ -109,7 +109,7 @@ function test_no_altsvc_pref() {
   let chan = makeChan(httpsOrigin + "http3-test");
   let listener = new Http3CheckListener();
   listener.expectedStatus = Cr.NS_ERROR_CONNECTION_REFUSED;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function test_altsvc_pref() {
@@ -124,7 +124,7 @@ function test_altsvc_pref() {
   let chan = makeChan(httpsOrigin + "http3-test");
   let listener = new Http3CheckListener();
   listener.expectedRoute = h3Route;
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function testsDone() {

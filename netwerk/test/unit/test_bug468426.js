@@ -55,7 +55,7 @@ function triggerNextTest() {
     tests[index].server,
     tests[index].cookie
   );
-  channel.asyncOpen(new ChannelListener(checkValueAndTrigger, null));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkValueAndTrigger, null));
 }
 
 function checkValueAndTrigger(request, data) {

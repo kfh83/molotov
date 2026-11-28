@@ -68,7 +68,7 @@ export class DataChannelListener {
         const channel = subject.QueryInterface(Ci.nsIDataChannel);
         channel.QueryInterface(Ci.nsIChannel);
 
-        if (channel.isDocument) {
+        if (channel.QueryInterface(Ci.nsIChannel153).isDocument) {
           // navigation data URIs are handled in the parent process, where we have
           // access to the navigation manager.
           return;

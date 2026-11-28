@@ -212,12 +212,12 @@ nsresult FetchUtil::SetRequestReferrer(nsIPrincipal* aPrincipal, Document* aDoc,
 }
 
 class StoreOptimizedEncodingRunnable final : public Runnable {
-  nsMainThreadPtrHandle<nsICacheInfoChannel> mCache;
+  nsMainThreadPtrHandle<nsICacheInfoChannel153> mCache;
   Vector<uint8_t> mBytes;
 
  public:
   StoreOptimizedEncodingRunnable(
-      nsMainThreadPtrHandle<nsICacheInfoChannel>&& aCache,
+      nsMainThreadPtrHandle<nsICacheInfoChannel153>&& aCache,
       Vector<uint8_t>&& aBytes)
       : Runnable("StoreOptimizedEncodingRunnable"),
         mCache(std::move(aCache)),
@@ -359,7 +359,7 @@ class JSStreamConsumer final : public nsIInputStreamCallback,
   RefPtr<WorkerStreamOwner> mWorkerStreamOwner;
   // All stream reads and the Close() happen on this serial target.
   const nsCOMPtr<nsISerialEventTarget> mStreamTarget;
-  nsMainThreadPtrHandle<nsICacheInfoChannel> mCache;
+  nsMainThreadPtrHandle<nsICacheInfoChannel153> mCache;
   const bool mOptimizedEncoding;
   z_stream mZStream;
   bool mZStreamInitialized;
@@ -370,7 +370,7 @@ class JSStreamConsumer final : public nsIInputStreamCallback,
   JSStreamConsumer(already_AddRefed<WindowStreamOwner> aWindowStreamOwner,
                    nsISerialEventTarget* aStreamTarget,
                    nsIGlobalObject* aGlobal, JS::StreamConsumer* aConsumer,
-                   nsMainThreadPtrHandle<nsICacheInfoChannel>&& aCache,
+                   nsMainThreadPtrHandle<nsICacheInfoChannel153>&& aCache,
                    bool aOptimizedEncoding)
       : mWindowStreamOwner(aWindowStreamOwner),
         mStreamTarget(aStreamTarget),
@@ -386,7 +386,7 @@ class JSStreamConsumer final : public nsIInputStreamCallback,
   JSStreamConsumer(RefPtr<WorkerStreamOwner> aWorkerStreamOwner,
                    nsISerialEventTarget* aStreamTarget,
                    nsIGlobalObject* aGlobal, JS::StreamConsumer* aConsumer,
-                   nsMainThreadPtrHandle<nsICacheInfoChannel>&& aCache,
+                   nsMainThreadPtrHandle<nsICacheInfoChannel153>&& aCache,
                    bool aOptimizedEncoding)
       : mWorkerStreamOwner(std::move(aWorkerStreamOwner)),
         mStreamTarget(aStreamTarget),
@@ -506,7 +506,7 @@ class JSStreamConsumer final : public nsIInputStreamCallback,
 
   static bool Start(nsCOMPtr<nsIInputStream> aStream, nsIGlobalObject* aGlobal,
                     WorkerPrivate* aMaybeWorker, JS::StreamConsumer* aConsumer,
-                    nsMainThreadPtrHandle<nsICacheInfoChannel>&& aCache,
+                    nsMainThreadPtrHandle<nsICacheInfoChannel153>&& aCache,
                     bool aOptimizedEncoding) {
     nsCOMPtr<nsIAsyncInputStream> asyncStream;
     nsresult rv = NS_MakeAsyncNonBlockingInputStream(
@@ -772,7 +772,7 @@ bool FetchUtil::StreamResponseToJS(JSContext* aCx, JS::Handle<JSObject*> aObj,
 
   nsCOMPtr<nsIInputStream> stream;
 
-  nsMainThreadPtrHandle<nsICacheInfoChannel> cache;
+  nsMainThreadPtrHandle<nsICacheInfoChannel153> cache;
   bool optimizedEncoding = false;
   if (ir->HasCacheInfoChannel()) {
     cache = ir->TakeCacheInfoChannel();

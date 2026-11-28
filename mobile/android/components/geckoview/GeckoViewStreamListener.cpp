@@ -25,7 +25,9 @@
 using namespace mozilla;
 
 NS_IMPL_ISUPPORTS(GeckoViewStreamListener, nsIStreamListener,
-                  nsIInterfaceRequestor, nsIChannelEventSink)
+                  nsIRequestObserver, nsIStreamListener153,
+                  nsIRequestObserver153, nsIInterfaceRequestor,
+                  nsIChannelEventSink)
 
 class HeaderVisitor final : public nsIHttpHeaderVisitor {
  public:
@@ -210,8 +212,8 @@ nsresult GeckoViewStreamListener::HandleWebResponse(nsIRequest* aRequest) {
   }
 
   // Redirected
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
-  builder->Redirected(!loadInfo->RedirectChain().IsEmpty());
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
+  builder->Redirected(!loadInfo->RedirectChain153().IsEmpty());
 
   // Secure status
   auto [certBytes, isSecure] = CertificateFromChannel(channel);
@@ -277,7 +279,9 @@ GeckoViewStreamListener::CertificateFromChannel(nsIChannel* aChannel) {
   MOZ_ASSERT(aChannel);
 
   nsCOMPtr<nsITransportSecurityInfo> securityInfo;
-  aChannel->GetSecurityInfo(getter_AddRefs(securityInfo));
+  if (nsCOMPtr<nsIChannel153> channel = do_QueryInterface(aChannel)) {
+    channel->GetSecurityInfo(getter_AddRefs(securityInfo));
+  }
   if (!securityInfo) {
     return std::make_tuple((jni::ByteArray::LocalRef) nullptr, false);
   }

@@ -25,7 +25,7 @@ class PerformanceStorageWorker final : public PerformanceStorage {
   void ShutdownOnWorker();
 
   void AddEntry(nsIHttpChannel* aChannel,
-                nsITimedChannel* aTimedChannel) override;
+                nsITimedChannel153* aTimedChannel) override;
   void AddEntry(const nsString& aEntryName, const nsString& aInitiatorType,
                 UniquePtr<PerformanceTimingData>&& aData) override;
   void AddEntryOnWorker(UniquePtr<PerformanceProxyData>&& aData);

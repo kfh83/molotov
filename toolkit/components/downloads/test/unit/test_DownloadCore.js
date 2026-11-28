@@ -284,7 +284,7 @@ add_task(async function test_cancel_interrupted_download() {
     .getMessageArray()
     .map(m => m.message)
     .filter(message => {
-      return message.includes("nsIStreamListener.onDataAvailable");
+      return message.includes("nsIStreamListener153.onDataAvailable153");
     });
   Assert.deepEqual(
     found,

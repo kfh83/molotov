@@ -221,7 +221,7 @@ function fetchstatus(host, method) {
           host,
           null,
           xhr.status,
-          xhr.channel && xhr.channel.securityInfo,
+          xhr.channel && xhr.channel.QueryInterface(Ci.nsIChannel153).securityInfo153,
           xhr.channel && xhr.channel.status
         )
       );
@@ -240,7 +240,7 @@ function fetchstatus(host, method) {
         host,
         header,
         xhr.status,
-        xhr.channel.securityInfo
+        xhr.channel.QueryInterface(Ci.nsIChannel153).securityInfo153
       );
       xhr.onerror = xhr.ontimeout = xhr.onabort = null;
       xhr.abort();

@@ -20,11 +20,12 @@
 #include "secerr.h"
 #include "sslerr.h"
 
-NS_IMPL_ISUPPORTS(nsHTTPSOnlyStreamListener, nsIStreamListener,
+NS_IMPL_ISUPPORTS(nsHTTPSOnlyStreamListener, nsIStreamListener153,
+                  nsIRequestObserver153, nsIStreamListener,
                   nsIRequestObserver)
 
 nsHTTPSOnlyStreamListener::nsHTTPSOnlyStreamListener(
-    nsIStreamListener* aListener, nsILoadInfo* aLoadInfo)
+    nsIStreamListener153* aListener, nsILoadInfo153* aLoadInfo)
     : mListener(aListener), mCreationStart(mozilla::TimeStamp::Now()) {
   RefPtr<mozilla::dom::WindowGlobalParent> wgp =
       mozilla::dom::WindowGlobalParent::GetByInnerWindowId(
@@ -41,13 +42,13 @@ NS_IMETHODIMP
 nsHTTPSOnlyStreamListener::OnDataAvailable(nsIRequest* aRequest,
                                            nsIInputStream* aInputStream,
                                            uint64_t aOffset, uint32_t aCount) {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnDataAvailable(aRequest, aInputStream, aOffset, aCount);
 }
 
 NS_IMETHODIMP
 nsHTTPSOnlyStreamListener::OnStartRequest(nsIRequest* request) {
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStartRequest(request);
 }
 
@@ -67,7 +68,7 @@ nsHTTPSOnlyStreamListener::OnStopRequest(nsIRequest* request,
     // window-context) we simply check in the UI code whether we landed on the
     // HTTPS-Only error page.
     if (NS_FAILED(aStatus)) {
-      nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
       RefPtr<mozilla::dom::WindowGlobalParent> wgp =
           mozilla::dom::WindowGlobalParent::GetByInnerWindowId(
               loadInfo->GetInnerWindowID());
@@ -79,7 +80,7 @@ nsHTTPSOnlyStreamListener::OnStopRequest(nsIRequest* request,
     }
   }
 
-  nsCOMPtr<nsIStreamListener> listener = mListener;
+  nsCOMPtr<nsIStreamListener153> listener = mListener;
   return listener->OnStopRequest(request, aStatus);
 }
 
@@ -97,7 +98,7 @@ void nsHTTPSOnlyStreamListener::RecordUpgradeTelemetry(nsIRequest* request,
   }
 
   nsAutoCString category;
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   nsContentPolicyType internalType = loadInfo->InternalContentPolicyType();
 
   if (internalType == nsIContentPolicy::TYPE_DOCUMENT) {
@@ -276,7 +277,7 @@ void nsHTTPSOnlyStreamListener::LogUpgradeFailure(nsIRequest* request,
                                             NS_ERROR_GET_MODULE(aStatus),
                                             NS_ERROR_GET_CODE(aStatus)))};
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   nsHTTPSOnlyUtils::LogLocalizedString("HTTPSOnlyFailedRequest", params,
                                        nsIScriptError::errorFlag, loadInfo,
                                        uri);

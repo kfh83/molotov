@@ -25,11 +25,11 @@ function TimeoutListener(expectResponse) {
 }
 
 TimeoutListener.prototype = {
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable() {},
+  onDataAvailable153() {},
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     if (this.expectResponse) {
       Assert.equal(status, Cr.NS_OK);
     } else {
@@ -57,7 +57,7 @@ function testTimeout(timeoutEnabled, expectResponse) {
     loadUsingSystemPrincipal: true,
   }).QueryInterface(Ci.nsIHttpChannel);
   var listener = new TimeoutListener(expectResponse);
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function testTimeoutEnabled() {

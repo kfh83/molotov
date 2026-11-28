@@ -54,7 +54,7 @@ function createHttpRequest(status) {
   var listner = new HttpResponseListener(++requestId, status);
   chan.setRequestHeader("X-ID", requestId, false);
   chan.setRequestHeader("Cache-control", "no-store", false);
-  chan.asyncOpen(listner);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listner);
   log("Create http request id=" + requestId);
 }
 
@@ -72,11 +72,11 @@ function HttpResponseListener(id, onStopRequestStatus) {
 }
 
 HttpResponseListener.prototype = {
-  onStartRequest() {},
+  onStartRequest153() {},
 
-  onDataAvailable() {},
+  onDataAvailable153() {},
 
-  onStopRequest(request, status) {
+  onStopRequest153(request, status) {
     log("STOP id=" + this.id + " status=" + status);
     Assert.equal(this.onStopRequestStatus, status);
     do_test_finished();

@@ -53,7 +53,7 @@ const tests = [
 
 // A basic listener that reads checks the if we sniffed properly.
 var listener = {
-  onStartRequest(request) {
+  onStartRequest153(request) {
     info("Sniffing " + tests[testRan].path);
     Assert.equal(
       request.QueryInterface(Ci.nsIChannel).contentType,
@@ -61,7 +61,7 @@ var listener = {
     );
   },
 
-  onDataAvailable(request, stream) {
+  onDataAvailable153(request, stream) {
     try {
       var bis = Cc["@mozilla.org/binaryinputstream;1"].createInstance(
         Ci.nsIBinaryInputStream
@@ -73,7 +73,7 @@ var listener = {
     }
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     testRan++;
     runNext();
   },
@@ -95,7 +95,7 @@ function runNext() {
     return;
   }
   var channel = setupChannel("/");
-  channel.asyncOpen(listener);
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 }
 
 function getFileContents(aFile) {

@@ -109,14 +109,14 @@ void PerformanceResourceTiming::GetServerTiming(
   }
 }
 
-nsITimedChannel::BodyInfoAccess
+nsITimedChannel153::BodyInfoAccess
 PerformanceResourceTiming::BodyInfoAccessAllowedForCaller(
     nsIPrincipal& aCaller) const {
   // If the addon has permission to access the cross-origin resource,
   // allow it full access to the bodyInfo.
   if (mOriginalURI &&
       BasePrincipal::Cast(&aCaller)->AddonAllowsLoad(mOriginalURI)) {
-    return nsITimedChannel::BodyInfoAccess::ALLOW_ALL;
+    return nsITimedChannel153::BodyInfoAccess::ALLOW_ALL;
   }
 
   return mTimingData->BodyInfoAccessAllowed();

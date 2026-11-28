@@ -35,7 +35,7 @@ namespace mozilla {
 namespace net {
 
 ParentChannelListener::ParentChannelListener(
-    nsIStreamListener* aListener,
+    nsIStreamListener153* aListener,
     dom::CanonicalBrowsingContext* aBrowsingContext)
     : mNextListener(aListener), mBrowsingContext(aBrowsingContext) {
   LOG(("ParentChannelListener::ParentChannelListener [this=%p, next=%p]", this,
@@ -57,10 +57,14 @@ NS_IMPL_RELEASE(ParentChannelListener)
 NS_INTERFACE_MAP_BEGIN(ParentChannelListener)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIStreamListener153)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIMultiPartChannelListener)
   NS_INTERFACE_MAP_ENTRY(nsINetworkInterceptController)
+  NS_INTERFACE_MAP_ENTRY(nsINetworkInterceptController153)
   NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener)
+  NS_INTERFACE_MAP_ENTRY(nsIThreadRetargetableStreamListener153)
   NS_INTERFACE_MAP_ENTRY_CONDITIONAL(nsIAuthPromptProvider, mBrowsingContext)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(ParentChannelListener)
@@ -83,7 +87,7 @@ ParentChannelListener::OnStartRequest(nsIRequest* aRequest) {
   }
 
   LOG(("ParentChannelListener::OnStartRequest [this=%p]\n", this));
-  nsCOMPtr<nsIStreamListener> nextListener = mNextListener;
+  nsCOMPtr<nsIStreamListener153> nextListener = mNextListener;
   return nextListener->OnStartRequest(aRequest);
 }
 
@@ -94,7 +98,7 @@ ParentChannelListener::OnStopRequest(nsIRequest* aRequest,
 
   LOG(("ParentChannelListener::OnStopRequest: [this=%p status=%" PRIu32 "]\n",
        this, static_cast<uint32_t>(aStatusCode)));
-  nsCOMPtr<nsIStreamListener> nextListener = mNextListener;
+  nsCOMPtr<nsIStreamListener153> nextListener = mNextListener;
   nsresult rv = nextListener->OnStopRequest(aRequest, aStatusCode);
 
   if (!mIsMultiPart) {
@@ -114,7 +118,7 @@ ParentChannelListener::OnDataAvailable(nsIRequest* aRequest,
   if (!mNextListener) return NS_ERROR_UNEXPECTED;
 
   LOG(("ParentChannelListener::OnDataAvailable [this=%p]\n", this));
-  nsCOMPtr<nsIStreamListener> nextListener = mNextListener;
+  nsCOMPtr<nsIStreamListener153> nextListener = mNextListener;
   return nextListener->OnDataAvailable(aRequest, aInputStream, aOffset, aCount);
 }
 
@@ -123,7 +127,7 @@ ParentChannelListener::OnDataFinished(nsresult aStatus) {
   if (!mNextListener) {
     return NS_ERROR_FAILURE;
   }
-  nsCOMPtr<nsIThreadRetargetableStreamListener> listener =
+  nsCOMPtr<nsIThreadRetargetableStreamListener153> listener =
       do_QueryInterface(mNextListener);
   if (listener) {
     return listener->OnDataFinished(aStatus);
@@ -154,7 +158,8 @@ ParentChannelListener::OnAfterLastPart(nsresult aStatus) {
 
 NS_IMETHODIMP
 ParentChannelListener::GetInterface(const nsIID& aIID, void** result) {
-  if (aIID.Equals(NS_GET_IID(nsINetworkInterceptController))) {
+  if (aIID.Equals(NS_GET_IID(nsINetworkInterceptController)) ||
+      aIID.Equals(NS_GET_IID(nsINetworkInterceptController153))) {
     return QueryInterface(aIID, result);
   }
 
@@ -204,7 +209,7 @@ ParentChannelListener::GetInterface(const nsIID& aIID, void** result) {
 }
 
 void ParentChannelListener::SetListenerAfterRedirect(
-    nsIStreamListener* aListener) {
+    nsIStreamListener153* aListener) {
   mNextListener = aListener;
 }
 
@@ -227,7 +232,7 @@ ParentChannelListener::ShouldPrepareForIntercept(nsIURI* aURI,
 }
 
 NS_IMETHODIMP
-ParentChannelListener::ChannelIntercepted(nsIInterceptedChannel* aChannel) {
+ParentChannelListener::ChannelIntercepted(nsIInterceptedChannel153* aChannel) {
   // If parent-side interception is enabled just forward to the real
   // network controler.
   if (mInterceptController) {

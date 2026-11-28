@@ -103,12 +103,12 @@ add_task(async function test_requeue_on_sibling_abandon() {
     chan.loadFlags = Ci.nsIChannel.LOAD_INITIAL_DOCUMENT_URI;
 
     let promise = new Promise(resolve => {
-      chan.asyncOpen({
-        onStartRequest() {},
-        onDataAvailable(req, stream, offset, count) {
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+        onStartRequest153() {},
+        onDataAvailable153(req, stream, offset, count) {
           read_stream(stream, count);
         },
-        onStopRequest(req) {
+        onStopRequest153(req) {
           let status = 0;
           try {
             status = req.QueryInterface(Ci.nsIHttpChannel).responseStatus;

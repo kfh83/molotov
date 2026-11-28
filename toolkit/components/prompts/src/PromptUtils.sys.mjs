@@ -51,7 +51,7 @@ export var PromptUtils = {
    */
   getAuthTarget(aChannel, aAuthInfo) {
     if (aAuthInfo.flags & Ci.nsIAuthInformation.AUTH_PROXY) {
-      if (!(aChannel instanceof Ci.nsIProxiedChannel)) {
+      if (!(aChannel instanceof Ci.nsIProxiedChannel153)) {
         throw new Error("proxy auth needs nsIProxiedChannel");
       }
       const info = aChannel.proxyInfo;

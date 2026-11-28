@@ -406,26 +406,26 @@ function promiseStartExternalHelperAppServiceDownload(aSourceUrl) {
         });
 
         // Start the actual download process.
-        channel.asyncOpen({
+        channel.QueryInterface(Ci.nsIChannel153).asyncOpen153({
           contentListener: null,
 
-          onStartRequest(aRequest) {
+          onStartRequest153(aRequest) {
             let requestChannel = aRequest.QueryInterface(Ci.nsIChannel);
             this.contentListener = gExternalHelperAppService.doContent(
               requestChannel.contentType,
               aRequest,
               null,
               true
-            );
-            this.contentListener.onStartRequest(aRequest);
+            ).QueryInterface(Ci.nsIStreamListener153);
+            this.contentListener.onStartRequest153(aRequest);
           },
 
-          onStopRequest(aRequest, aStatusCode) {
-            this.contentListener.onStopRequest(aRequest, aStatusCode);
+          onStopRequest153(aRequest, aStatusCode) {
+            this.contentListener.onStopRequest153(aRequest, aStatusCode);
           },
 
-          onDataAvailable(aRequest, aInputStream, aOffset, aCount) {
-            this.contentListener.onDataAvailable(
+          onDataAvailable153(aRequest, aInputStream, aOffset, aCount) {
+            this.contentListener.onDataAvailable153(
               aRequest,
               aInputStream,
               aOffset,

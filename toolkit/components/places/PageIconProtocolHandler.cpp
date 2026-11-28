@@ -22,6 +22,7 @@
 #include "nsIURIMutator.h"
 #include "nsNetUtil.h"
 #include "SimpleChannel.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/glean/PlacesMetrics.h"
 
 #define PAGE_ICON_SCHEME "page-icon"
@@ -91,7 +92,8 @@ StaticRefPtr<PageIconProtocolHandler> PageIconProtocolHandler::sSingleton;
 
 namespace {
 
-class DefaultFaviconObserver final : public nsIRequestObserver {
+class DefaultFaviconObserver final : public nsIRequestObserver,
+                                     public nsIRequestObserver153 {
  public:
   explicit DefaultFaviconObserver(nsIOutputStream* aOutputStream)
       : mOutputStream(aOutputStream) {
@@ -99,14 +101,16 @@ class DefaultFaviconObserver final : public nsIRequestObserver {
   }
 
   NS_DECL_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSIREQUESTOBSERVER_52_ADAPTER
  private:
   ~DefaultFaviconObserver() = default;
 
   nsCOMPtr<nsIOutputStream> mOutputStream;
 };
 
-NS_IMPL_ISUPPORTS(DefaultFaviconObserver, nsIRequestObserver);
+NS_IMPL_ISUPPORTS(DefaultFaviconObserver, nsIRequestObserver,
+                  nsIRequestObserver153);
 
 NS_IMETHODIMP DefaultFaviconObserver::OnStartRequest(nsIRequest*) {
   return NS_OK;
@@ -150,7 +154,7 @@ static nsresult StreamDefaultFavicon(nsIURI* aURI, nsILoadInfo* aLoadInfo,
 
   auto observer = MakeRefPtr<DefaultFaviconObserver>(aOutputStream);
 
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv = NS_NewSimpleStreamListener(getter_AddRefs(listener),
                                            aOutputStream, observer);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -160,7 +164,7 @@ static nsresult StreamDefaultFavicon(nsIURI* aURI, nsILoadInfo* aLoadInfo,
                                  getter_AddRefs(defaultIconChannel));
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = defaultIconChannel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(defaultIconChannel, listener);
   NS_ENSURE_SUCCESS(rv, rv);
 
   closeStreamOnError.release();
@@ -373,7 +377,7 @@ void PageIconProtocolHandler::NewSimpleChannel(
     nsIChannel** aRetVal) {
   nsCOMPtr<nsIChannel> channel = NS_NewSimpleChannel(
       aURI, aLoadInfo, aStreamGetter,
-      [](nsIStreamListener* listener, nsIChannel* simpleChannel,
+      [](nsIStreamListener153* listener, nsIChannel* simpleChannel,
          RemoteStreamGetter* getter) -> RequestOrReason {
         return getter->GetAsync(listener, simpleChannel,
                                 &NeckoChild::SendGetPageIconStream);

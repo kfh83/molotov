@@ -17,6 +17,7 @@
 #include "js/RootingAPI.h"  // JS::{{,Mutable}Handle,Rooted}
 #include "js/Value.h"       // JS::{,Undefined}Value
 #include "jsapi.h"          // JS_ClearPendingException
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/AppShutdown.h"
 #include "mozilla/BasePrincipal.h"
 #include "mozilla/CheckedInt.h"
@@ -887,7 +888,7 @@ bool XMLHttpRequestMainThread::IsCrossSiteCORSRequest() const {
     return false;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   return loadInfo->GetTainting() == LoadTainting::CORS;
 }
 
@@ -1057,7 +1058,7 @@ void XMLHttpRequestMainThread::CloseRequest(nsresult detail) {
   mErrorLoad = ErrorType::eTerminated;
   mErrorLoadDetail = detail;
   if (mChannel) {
-    mChannel->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                "XMLHttpRequestMainThread::CloseRequest"_ns);
   }
   CancelTimeoutTimer();
@@ -1701,7 +1702,7 @@ void XMLHttpRequestMainThread::SetOriginAttributes(
 
   OriginAttributes attrs(aAttrs);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   loadInfo->SetOriginAttributes(attrs);
 }
 
@@ -1775,7 +1776,7 @@ nsresult XMLHttpRequestMainThread::StreamReaderFunc(
 
     if (NS_SUCCEEDED(rv) && xmlHttpRequest->mXMLParserStreamListener) {
       NS_ASSERTION(copyStream, "NS_NewByteInputStream lied");
-      nsCOMPtr<nsIStreamListener> listener =
+      nsCOMPtr<nsIStreamListener153> listener =
           xmlHttpRequest->mXMLParserStreamListener;
       nsresult parsingResult = listener->OnDataAvailable(
           xmlHttpRequest->mChannel, copyStream, toOffset, count);
@@ -2213,7 +2214,7 @@ XMLHttpRequestMainThread::OnStartRequest(nsIRequest* request) {
       mResponseXML->SetSuppressParserErrorConsoleMessages(true);
     }
 
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     bool isCrossSite = false;
     isCrossSite = loadInfo->GetTainting() != LoadTainting::Basic;
 
@@ -2221,7 +2222,8 @@ XMLHttpRequestMainThread::OnStartRequest(nsIRequest* request) {
       mResponseXML->DisableCookieAccess();
     }
 
-    nsCOMPtr<nsIStreamListener> listener;
+    nsCOMPtr<nsIStreamListener> listener52;
+    nsCOMPtr<nsIStreamListener153> listener;
     nsCOMPtr<nsILoadGroup> loadGroup;
     channel->GetLoadGroup(getter_AddRefs(loadGroup));
 
@@ -2232,9 +2234,10 @@ XMLHttpRequestMainThread::OnStartRequest(nsIRequest* request) {
     }
 
     rv = mResponseXML->StartDocumentLoad(kLoadAsData, channel, loadGroup,
-                                         nullptr, getter_AddRefs(listener),
+                                         nullptr, getter_AddRefs(listener52),
                                          !isCrossSite);
     NS_ENSURE_SUCCESS(rv, rv);
+    listener = NS_StreamListener153(listener52);
 
     // the spec requires the response document.referrer to be the empty string
     nsCOMPtr<nsIReferrerInfo> referrerInfo =
@@ -2242,7 +2245,7 @@ XMLHttpRequestMainThread::OnStartRequest(nsIRequest* request) {
     mResponseXML->SetReferrerInfo(referrerInfo);
 
     mXMLParserStreamListener = listener;
-    nsCOMPtr<nsIStreamListener> parserListener = mXMLParserStreamListener;
+    nsCOMPtr<nsIStreamListener153> parserListener = mXMLParserStreamListener;
     rv = parserListener->OnStartRequest(request);
     NS_ENSURE_SUCCESS(rv, rv);
   }
@@ -2289,7 +2292,7 @@ XMLHttpRequestMainThread::OnStopRequest(nsIRequest* request, nsresult status) {
   // UNSENT is for abort calls.  See OnStartRequest above.
   if (mState == XMLHttpRequest_Binding::UNSENT || mFlagTimedOut) {
     if (mXMLParserStreamListener) {
-      nsCOMPtr<nsIStreamListener> parserListener = mXMLParserStreamListener;
+      nsCOMPtr<nsIStreamListener153> parserListener = mXMLParserStreamListener;
       (void)parserListener->OnStopRequest(request, status);
     }
     return NS_OK;
@@ -2297,7 +2300,7 @@ XMLHttpRequestMainThread::OnStopRequest(nsIRequest* request, nsresult status) {
 
   // Is this good enough here?
   if (mXMLParserStreamListener && mFlagParseBody) {
-    nsCOMPtr<nsIStreamListener> parserListener = mXMLParserStreamListener;
+    nsCOMPtr<nsIStreamListener153> parserListener = mXMLParserStreamListener;
     parserListener->OnStopRequest(request, status);
   }
 
@@ -2310,8 +2313,8 @@ XMLHttpRequestMainThread::OnStopRequest(nsIRequest* request, nsresult status) {
     mFlagParseBody = false;
 
     nsAutoCString cancelReason;
-    if (mChannel) {
-      mChannel->GetCanceledReason(cancelReason);
+    if (nsCOMPtr<nsIRequest153> channel153 = do_QueryInterface(mChannel)) {
+      channel153->GetCanceledReason(cancelReason);
     }
 
     if (cancelReason.EqualsLiteral("navigation")) {
@@ -2633,24 +2636,24 @@ nsresult XMLHttpRequestMainThread::CreateChannel() {
   if (mPrincipal->IsSystemPrincipal()) {
     // When chrome is loading we want to make sure to sandbox any potential
     // result document. We also want to allow cross-origin loads.
-    secFlags = nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+    secFlags = nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
     sandboxFlags = SANDBOXED_ORIGIN;
   } else if (IsSystemXHR()) {
     // For pages that have appropriate permissions, we want to still allow
     // cross-origin loads, but make sure that the any potential result
     // documents get the same principal as the loader.
-    secFlags = nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
-               nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+    secFlags = nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT |
+               nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
     loadFlags |= nsIChannel::LOAD_BYPASS_SERVICE_WORKER;
   } else {
     // Otherwise use CORS. Again, make sure that potential result documents
     // use the same principal as the loader.
-    secFlags = nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
-               nsILoadInfo::SEC_FORCE_INHERIT_PRINCIPAL;
+    secFlags = nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT |
+               nsILoadInfo153::SEC_FORCE_INHERIT_PRINCIPAL;
   }
 
   if (mIsAnon) {
-    secFlags |= nsILoadInfo::SEC_COOKIES_OMIT;
+    secFlags |= nsILoadInfo153::SEC_COOKIES_OMIT;
   }
 
   // Use the responsibleDocument if we have it, except for dedicated workers
@@ -2688,7 +2691,7 @@ nsresult XMLHttpRequestMainThread::CreateChannel() {
   NS_ENSURE_SUCCESS(rv, rv);
 
   if (mAssociatedBrowsingContextID) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     rv = loadInfo->SetAssociatedBrowsingContextID(mAssociatedBrowsingContextID);
     NS_ENSURE_SUCCESS(rv, rv);
   }
@@ -2696,14 +2699,14 @@ nsresult XMLHttpRequestMainThread::CreateChannel() {
   mAlreadyGotStopRequest = false;
 
   if (mCSPEventListener) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     rv = loadInfo->SetCspEventListener(mCSPEventListener);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   if (nsCOMPtr<Document> doc = GetDocumentIfCurrent()) {
     net::ClassificationFlags flags = doc->GetScriptTrackingFlags();
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
 
     loadInfo->SetTriggeringFirstPartyClassificationFlags(flags.firstPartyFlags);
     loadInfo->SetTriggeringThirdPartyClassificationFlags(flags.thirdPartyFlags);
@@ -2717,7 +2720,7 @@ nsresult XMLHttpRequestMainThread::CreateChannel() {
     httpChannel->SetSource(profiler_capture_backtrace());
 
     // Set the initiator type
-    nsCOMPtr<nsITimedChannel> timedChannel(do_QueryInterface(httpChannel));
+    nsCOMPtr<nsITimedChannel153> timedChannel(do_QueryInterface(httpChannel));
     if (timedChannel) {
       timedChannel->SetInitiatorType(u"xmlhttprequest"_ns);
     }
@@ -2749,8 +2752,8 @@ void XMLHttpRequestMainThread::MaybeLowerChannelPriority() {
       // Adding TailAllowed to overrule the Unblocked flag, but to preserve
       // the effect of Unblocked when tailing is off.
       cos->AddClassFlags(nsIClassOfService::Throttleable |
-                         nsIClassOfService::Tail |
-                         nsIClassOfService::TailAllowed);
+                         nsIClassOfService153::Tail |
+                         nsIClassOfService153::TailAllowed);
     }
   }
 
@@ -2780,7 +2783,7 @@ nsresult XMLHttpRequestMainThread::InitiateFetch(
       // because JS wouldn't be able to use it. So create a listener around
       // 'this'. Make sure to hold a strong reference so that we don't leak the
       // wrapper.
-      nsCOMPtr<nsIStreamListener> listener =
+      nsCOMPtr<nsIStreamListener153> listener =
           new net::nsStreamListenerWrapper(this);
       rv = preload->AsyncConsume(listener);
       if (NS_SUCCEEDED(rv)) {
@@ -2858,7 +2861,7 @@ nsresult XMLHttpRequestMainThread::InitiateFetch(
   // .withCredentials can be called after open() is called.
   // Not doing this for privileged system XHRs since those don't use CORS.
   if (!IsSystemXHR() && !mIsAnon && mFlagACwithCredentials) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     static_cast<net::LoadInfo*>(loadInfo.get())->SetIncludeCookiesSecFlag();
   }
 
@@ -2912,7 +2915,7 @@ nsresult XMLHttpRequestMainThread::InitiateFetch(
   if (!IsSystemXHR()) {
     nsTArray<nsCString> CORSUnsafeHeaders;
     mAuthorRequestHeaders.GetCORSUnsafeHeaders(CORSUnsafeHeaders);
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     loadInfo->SetCorsPreflightInfo(CORSUnsafeHeaders,
                                    mFlagHadUploadListenersOnSend);
   }
@@ -2930,7 +2933,7 @@ nsresult XMLHttpRequestMainThread::InitiateFetch(
   // Because of bug 682305, we can't let listener be the XHR object itself
   // because JS wouldn't be able to use it. So create a listener around 'this'.
   // Make sure to hold a strong reference so that we don't leak the wrapper.
-  nsCOMPtr<nsIStreamListener> listener = new net::nsStreamListenerWrapper(this);
+  nsCOMPtr<nsIStreamListener153> listener = new net::nsStreamListenerWrapper(this);
 
   // Check if this XHR is created from a tracking script.
   // If yes, lower the channel's priority.
@@ -2942,7 +2945,7 @@ nsresult XMLHttpRequestMainThread::InitiateFetch(
   NotifyNetworkMonitorAlternateStack(mChannel, std::move(mOriginStack));
 
   // Start reading from the channel
-  rv = mChannel->AsyncOpen(listener);
+  rv = NS_AsyncOpen153(mChannel, listener);
   listener = nullptr;
   if (NS_WARN_IF(NS_FAILED(rv))) {
     // Drop our ref to the channel to avoid cycles. Also drop channel's
@@ -3177,7 +3180,7 @@ void XMLHttpRequestMainThread::SendInternal(const BodyExtractorBase* aBody,
   // Exception: when responseType is "document", XHR needs the content type
   // to parse the response as HTML/XML, so allow sniffing as a fallback.
   if (mResponseType != XMLHttpRequestResponseType::Document) {
-    nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
     loadInfo->SetSkipContentSniffing(true);
   }
 
@@ -3734,10 +3737,18 @@ XMLHttpRequestMainThread::GetInterface(const nsIID& aIID, void** aResult) {
     mChannelEventSink = do_GetInterface(mNotificationCallbacks);
     *aResult = static_cast<nsIChannelEventSink*>(EnsureXPCOMifier().take());
     return NS_OK;
-  } else if (aIID.Equals(NS_GET_IID(nsIProgressEventSink))) {
+  } else if (aIID.Equals(NS_GET_IID(nsIProgressEventSink153)) ||
+             aIID.Equals(NS_GET_IID(nsIProgressEventSink))) {
     mProgressEventSink = do_GetInterface(mNotificationCallbacks);
-    *aResult = static_cast<nsIProgressEventSink*>(EnsureXPCOMifier().take());
-    return NS_OK;
+    if (!mProgressEventSink) {
+      nsCOMPtr<nsIProgressEventSink> sink52 =
+          do_GetInterface(mNotificationCallbacks);
+      if (sink52) {
+        mProgressEventSink = NS_ProgressEventSink153(sink52);
+      }
+    }
+    RefPtr<nsXMLHttpRequestXPCOMifier> xpcomifier = EnsureXPCOMifier();
+    return xpcomifier->QueryInterface(aIID, aResult);
   }
 
   // Now give mNotificationCallbacks (if non-null) a chance to return the
@@ -3768,13 +3779,12 @@ XMLHttpRequestMainThread::GetInterface(const nsIID& aIID, void** aResult) {
   // Now check for the various XHR non-DOM interfaces, except
   // nsIProgressEventSink and nsIChannelEventSink which we already
   // handled above.
-  if (aIID.Equals(NS_GET_IID(nsIStreamListener))) {
-    *aResult = static_cast<nsIStreamListener*>(EnsureXPCOMifier().take());
-    return NS_OK;
-  }
-  if (aIID.Equals(NS_GET_IID(nsIRequestObserver))) {
-    *aResult = static_cast<nsIRequestObserver*>(EnsureXPCOMifier().take());
-    return NS_OK;
+  if (aIID.Equals(NS_GET_IID(nsIStreamListener153)) ||
+      aIID.Equals(NS_GET_IID(nsIStreamListener)) ||
+      aIID.Equals(NS_GET_IID(nsIRequestObserver153)) ||
+      aIID.Equals(NS_GET_IID(nsIRequestObserver))) {
+    RefPtr<nsXMLHttpRequestXPCOMifier> xpcomifier = EnsureXPCOMifier();
+    return xpcomifier->QueryInterface(aIID, aResult);
   }
   if (aIID.Equals(NS_GET_IID(nsITimerCallback))) {
     *aResult = static_cast<nsITimerCallback*>(EnsureXPCOMifier().take());
@@ -4056,7 +4066,7 @@ NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsXMLHttpRequestXPCOMifier)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsITimerCallback)
   NS_INTERFACE_MAP_ENTRY(nsINamed)
-  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStreamListener)
+  NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIStreamListener153)
 NS_INTERFACE_MAP_END
 
 NS_IMPL_CYCLE_COLLECTING_ADDREF(nsXMLHttpRequestXPCOMifier)

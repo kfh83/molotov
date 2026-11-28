@@ -13,7 +13,8 @@ namespace net {
 
 StaticRefPtr<RedirectChannelRegistrar> RedirectChannelRegistrar::gSingleton;
 
-NS_IMPL_ISUPPORTS(RedirectChannelRegistrar, nsIRedirectChannelRegistrar)
+NS_IMPL_ISUPPORTS(RedirectChannelRegistrar, nsIRedirectChannelRegistrar,
+                  nsIRedirectChannelRegistrar153)
 
 RedirectChannelRegistrar::RedirectChannelRegistrar()
     : mRealChannels(32),
@@ -91,6 +92,61 @@ RedirectChannelRegistrar::DeregisterChannels(uint64_t id) {
   mRealChannels.Remove(id);
   mParentChannels.Remove(id);
   mChannelOwners.Remove(id);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RedirectChannelRegistrar::RegisterChannel(nsIChannel* channel,
+                                          uint32_t* _retval) {
+  MutexAutoLock lock(mLock);
+
+  uint32_t id;
+  do {
+    id = mNextId52++;
+  } while (!id || mRealChannels52.Contains(id));
+
+  mRealChannels52.InsertOrUpdate(id, channel);
+  *_retval = id;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RedirectChannelRegistrar::GetRegisteredChannel(uint32_t id,
+                                               nsIChannel** _retval) {
+  MutexAutoLock lock(mLock);
+
+  if (!mRealChannels52.Get(id, _retval)) return NS_ERROR_NOT_AVAILABLE;
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RedirectChannelRegistrar::LinkChannels(uint32_t id, nsIParentChannel* channel,
+                                       nsIChannel** _retval) {
+  MutexAutoLock lock(mLock);
+
+  if (!mRealChannels52.Get(id, _retval)) return NS_ERROR_NOT_AVAILABLE;
+
+  mParentChannels52.InsertOrUpdate(id, channel);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RedirectChannelRegistrar::GetParentChannel(uint32_t id,
+                                           nsIParentChannel** _retval) {
+  MutexAutoLock lock(mLock);
+
+  if (!mParentChannels52.Get(id, _retval)) return NS_ERROR_NOT_AVAILABLE;
+
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RedirectChannelRegistrar::DeregisterChannels(uint32_t id) {
+  MutexAutoLock lock(mLock);
+
+  mRealChannels52.Remove(id);
+  mParentChannels52.Remove(id);
   return NS_OK;
 }
 

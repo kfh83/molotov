@@ -795,7 +795,7 @@ nsresult PrototypeDocumentContentSink::LoadScript(
         getter_AddRefs(loader), aScriptProto->mSrcURI,
         this,       // aObserver
         mDocument,  // aRequestingContext
-        nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+        nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
         nsIContentPolicy::TYPE_INTERNAL_SCRIPT, group);
 
     if (NS_FAILED(rv)) {

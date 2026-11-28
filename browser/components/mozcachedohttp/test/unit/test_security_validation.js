@@ -17,7 +17,7 @@ add_task(async function test_privileged_about_content_only() {
   const aboutLoadInfo = NetUtil.newChannel({
     uri: testURI,
     loadingPrincipal: systemPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).loadInfo;
 
@@ -39,7 +39,7 @@ add_task(async function test_privileged_about_content_only() {
   const webLoadInfo = NetUtil.newChannel({
     uri: httpURI,
     loadingPrincipal: webPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).loadInfo;
 
@@ -60,7 +60,7 @@ add_task(async function test_privileged_about_content_only() {
   const mozLoadInfo = NetUtil.newChannel({
     uri: httpURI2,
     loadingPrincipal: mozPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).loadInfo;
 
@@ -94,7 +94,7 @@ add_task(async function test_security_context_preservation() {
   // Verify security flags are preserved
   Assert.equal(
     channel.loadInfo.securityFlags,
-    Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+    Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     "Security flags should be preserved"
   );
 

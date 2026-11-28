@@ -45,11 +45,11 @@ class LoadListener {
   _expectedContentType = null;
   _stream = null;
   QueryInterface = ChromeUtils.generateQI([
-    Ci.nsIRequestObserver,
-    Ci.nsIStreamListener,
+    Ci.nsIRequestObserver153,
+    Ci.nsIStreamListener153,
     Ci.nsIChannelEventSink,
     Ci.nsIInterfaceRequestor,
-    Ci.nsIProgressEventSink,
+    Ci.nsIProgressEventSink153,
   ]);
 
   /**
@@ -71,14 +71,14 @@ class LoadListener {
   }
 
   // nsIRequestObserver
-  onStartRequest(request) {
+  onStartRequest153(request) {
     lazy.logConsole.debug("loadListener: Starting request:", request.name);
     this._stream = Cc["@mozilla.org/binaryinputstream;1"].createInstance(
       Ci.nsIBinaryInputStream
     );
   }
 
-  onStopRequest(request, statusCode) {
+  onStopRequest153(request, statusCode) {
     lazy.logConsole.debug("loadListener: Stopping request:", request.name);
 
     var requestFailed = !Components.isSuccessCode(statusCode);
@@ -102,7 +102,7 @@ class LoadListener {
   }
 
   // nsIStreamListener
-  onDataAvailable(request, inputStream, offset, count) {
+  onDataAvailable153(request, inputStream, offset, count) {
     this._stream.setInputStream(inputStream);
 
     // Get a byte array of the data
@@ -128,8 +128,8 @@ class LoadListener {
   }
 
   // nsIProgressEventSink
-  onProgress() {}
-  onStatus() {}
+  onProgress153() {}
+  onStatus153() {}
 }
 
 /**
@@ -594,7 +594,7 @@ export var SearchUtils = {
         }
       );
       chan.notificationCallbacks = listener;
-      chan.asyncOpen(listener);
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
     });
   },
 

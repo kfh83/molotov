@@ -15,7 +15,7 @@ var gotOnStartRequest = false;
 function CheckGetHostListener() {}
 
 CheckGetHostListener.prototype = {
-  onStartRequest(request) {
+  onStartRequest153(request) {
     dump("*** listener onStartRequest\n");
 
     gotOnStartRequest = true;
@@ -32,14 +32,14 @@ CheckGetHostListener.prototype = {
     }
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     dump("*** listener onStopRequest\n");
 
     Assert.equal(gotOnStartRequest, true);
     httpserver.stop(do_test_finished);
   },
 
-  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver"]),
+  QueryInterface: ChromeUtils.generateQI(["nsIRequestObserver153"]),
 };
 
 function make_channel(url) {
@@ -60,6 +60,6 @@ function run_test() {
   httpserver.registerPathHandler("/testdir", test_handler);
 
   var channel = make_channel("http://localhost:" + PORT + "/testdir");
-  channel.asyncOpen(new CheckGetHostListener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new CheckGetHostListener());
   do_test_pending();
 }

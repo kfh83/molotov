@@ -237,7 +237,7 @@ export class UrlbarValueFormatter {
       url = trimmedProtocol + inputValue;
       trimmedLength = trimmedProtocol.length;
     } else if (
-      uriInfo?.schemelessInput == Ci.nsILoadInfo.SchemelessInputTypeSchemeless
+      uriInfo?.schemelessInput == Ci.nsILoadInfo153.SchemelessInputTypeSchemeless
     ) {
       // The original string didn't have a protocol, but it was identified as
       // a URL. It's not important which scheme we use for parsing, so we'll

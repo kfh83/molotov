@@ -40,6 +40,6 @@ function run_test() {
   var chan = make_channel(
     "http://localhost:" + httpServer.identity.primaryPort + "/content"
   );
-  chan.asyncOpen(new ChannelListener(finish_test, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish_test, null));
   do_test_pending();
 }

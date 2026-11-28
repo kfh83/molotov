@@ -147,7 +147,7 @@ class nsIOService final : public nsIIOService,
                          nsACString& aFallbackDomain);
 
   NS_IMETHODIMP GetOverridenIpAddressSpace(
-      nsILoadInfo::IPAddressSpace* aIpAddressSpace, const NetAddr& aAddr);
+      nsILoadInfo153::IPAddressSpace* aIpAddressSpace, const NetAddr& aAddr);
 
   bool ShouldSkipDomainForLNA(const nsACString& aDomain);
 

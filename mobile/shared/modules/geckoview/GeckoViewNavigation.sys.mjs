@@ -255,8 +255,8 @@ export class GeckoViewNavigation extends GeckoViewModule {
           schemelessInput =
             !originalInput.toLowerCase().startsWith("http://") &&
             uri.toLowerCase().startsWith("http://")
-              ? Ci.nsILoadInfo.SchemelessInputTypeSchemeless
-              : Ci.nsILoadInfo.SchemelessInputTypeSchemeful;
+              ? Ci.nsILoadInfo153.SchemelessInputTypeSchemeless
+              : Ci.nsILoadInfo153.SchemelessInputTypeSchemeful;
         }
 
         // For any navigation here, we should have an appropriate triggeringPrincipal:

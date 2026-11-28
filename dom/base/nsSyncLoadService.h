@@ -19,7 +19,7 @@
 class nsICookieJarSettings;
 class nsIInputStream;
 class nsILoadGroup;
-class nsIStreamListener;
+class nsIStreamListener153;
 class nsIURI;
 class nsIPrincipal;
 class nsIChannel;
@@ -62,7 +62,7 @@ class nsSyncLoadService {
    * @param aChannel The channel that aIn was opened from.
    */
   static nsresult PushSyncStreamToListener(already_AddRefed<nsIInputStream> aIn,
-                                           nsIStreamListener* aListener,
+                                           nsIStreamListener153* aListener,
                                            nsIChannel* aChannel);
 };
 

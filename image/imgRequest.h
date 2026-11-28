@@ -26,7 +26,7 @@ class imgRequestProxy;
 class imgCacheEntry;
 class nsIProperties;
 class nsIRequest;
-class nsITimedChannel;
+class nsITimedChannel153;
 class nsIURI;
 class nsIReferrerInfo;
 
@@ -40,7 +40,9 @@ class ProgressTracker;
 
 struct NewPartResult;
 
-class imgRequest final : public nsIThreadRetargetableStreamListener,
+class imgRequest final : public nsIStreamListener,
+                         public nsIThreadRetargetableStreamListener,
+                         public nsIThreadRetargetableStreamListener153,
                          public nsIChannelEventSink,
                          public nsIInterfaceRequestor,
                          public nsIAsyncVerifyRedirectCallback {
@@ -53,9 +55,10 @@ class imgRequest final : public nsIThreadRetargetableStreamListener,
   imgRequest(imgLoader* aLoader, const ImageCacheKey& aCacheKey);
 
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
@@ -163,7 +166,7 @@ class imgRequest final : public nsIThreadRetargetableStreamListener,
   /// Returns a weak pointer to the underlying request.
   nsIRequest* GetRequest() const { return mRequest; }
 
-  nsITimedChannel* GetTimedChannel() const { return mTimedChannel; }
+  nsITimedChannel153* GetTimedChannel() const { return mTimedChannel; }
 
   /// Returns true if any redirect in the chain that loaded this image was
   /// cross-origin.
@@ -250,7 +253,7 @@ class imgRequest final : public nsIThreadRetargetableStreamListener,
   nsCOMPtr<nsIChannel> mChannel;
   nsCOMPtr<nsIInterfaceRequestor> mPrevChannelSink;
 
-  nsCOMPtr<nsITimedChannel> mTimedChannel;
+  nsCOMPtr<nsITimedChannel153> mTimedChannel;
 
   nsCString mContentType;
   int64_t mContentLength = 0;

@@ -3579,7 +3579,7 @@ ${
       result.payload.url.startsWith("http://") &&
       this.userTypedValue &&
       this.#getSchemelessInput(this.userTypedValue) ==
-        Ci.nsILoadInfo.SchemelessInputTypeSchemeless;
+        Ci.nsILoadInfo153.SchemelessInputTypeSchemeless;
     if (!stripHttp) {
       return url;
     }
@@ -6189,8 +6189,8 @@ ${
     return ["http://", "https://", "file://"].every(
       scheme => !value.trim().startsWith(scheme)
     )
-      ? Ci.nsILoadInfo.SchemelessInputTypeSchemeless
-      : Ci.nsILoadInfo.SchemelessInputTypeSchemeful;
+      ? Ci.nsILoadInfo153.SchemelessInputTypeSchemeless
+      : Ci.nsILoadInfo153.SchemelessInputTypeSchemeful;
   }
 
   get #isOpenedPageInBlankTargetLoading() {

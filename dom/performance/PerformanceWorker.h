@@ -51,7 +51,7 @@ class PerformanceWorker final : public Performance {
 
   virtual uint64_t GetRandomTimelineSeed() override;
 
-  virtual nsITimedChannel* GetChannel() const override {
+  virtual nsITimedChannel153* GetChannel() const override {
     MOZ_CRASH("This should not be called on workers.");
     return nullptr;
   }

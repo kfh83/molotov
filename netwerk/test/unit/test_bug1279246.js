@@ -23,16 +23,16 @@ Listener.prototype = {
   _buffer: null,
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest(request) {
+  onStartRequest153(request) {
     Assert.equal(request.status, Cr.NS_OK);
     this._buffer = "";
   },
 
-  onDataAvailable(request, stream, offset, cnt) {
+  onDataAvailable153(request, stream, offset, cnt) {
     if (pass == 0) {
       this._buffer = this._buffer.concat(read_stream(stream, cnt));
     } else {
@@ -45,14 +45,14 @@ Listener.prototype = {
     }
   },
 
-  onStopRequest() {
+  onStopRequest153() {
     if (pass == 0) {
       Assert.equal(this._buffer.length, responseLen);
       pass++;
 
       var channel = setupChannel();
       channel.loadFlags = Ci.nsIRequest.VALIDATE_NEVER;
-      channel.asyncOpen(new Listener());
+      channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new Listener());
     } else {
       httpserver.stop(do_test_finished);
       prefs.setCharPref("network.http.accept-encoding", cePref);
@@ -73,7 +73,7 @@ function run_test() {
   httpserver.start(-1);
 
   var channel = setupChannel();
-  channel.asyncOpen(new Listener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new Listener());
 
   do_test_pending();
 }

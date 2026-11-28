@@ -366,7 +366,7 @@ StorageAccess StorageAllowedForChannel(nsIChannel* aChannel) {
       aChannel, getter_AddRefs(principal));
   NS_ENSURE_TRUE(principal, StorageAccess::eDeny);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
   nsresult rv =
       loadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
@@ -443,7 +443,7 @@ bool CookiesBehaviorRejectsThirdPartyContexts(Document* aDocument) {
   return aDocument->CookieJarSettings()->GetRejectThirdPartyContexts();
 }
 
-int32_t CookiesBehavior(nsILoadInfo* aLoadInfo, nsIURI* a3rdPartyURI) {
+int32_t CookiesBehavior(nsILoadInfo153* aLoadInfo, nsIURI* a3rdPartyURI) {
   MOZ_ASSERT(aLoadInfo);
   MOZ_ASSERT(a3rdPartyURI);
 
@@ -654,7 +654,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
       ("Computing whether channel %p has access to URI %s", aChannel, _spec),
       channelURI);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
   rv = loadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
   if (NS_WARN_IF(NS_FAILED(rv))) {
@@ -743,7 +743,7 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
 
   // The channel has been allowlisted. We can return from here.
   if (loadInfo->GetStoragePermission() ==
-      nsILoadInfo::StoragePermissionAllowListed) {
+      nsILoadInfo153::StoragePermissionAllowListed) {
     return true;
   }
 
@@ -835,10 +835,10 @@ bool ShouldAllowAccessFor(nsIChannel* aChannel, nsIURI* aURI,
     }
   }
 
-  nsILoadInfo::StoragePermissionState storageAccess =
+  nsILoadInfo153::StoragePermissionState storageAccess =
       loadInfo->GetStoragePermission();
-  bool allowed = storageAccess == nsILoadInfo::HasStoragePermission ||
-                 storageAccess == nsILoadInfo::StoragePermissionAllowListed;
+  bool allowed = storageAccess == nsILoadInfo153::HasStoragePermission ||
+                 storageAccess == nsILoadInfo153::StoragePermissionAllowListed;
   if (!allowed) {
     *aRejectedReason = blockedReason;
   }

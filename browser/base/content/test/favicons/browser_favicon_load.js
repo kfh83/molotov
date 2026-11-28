@@ -71,7 +71,7 @@ FaviconObserver.prototype = {
         return;
       }
 
-      let haveTailFlag = !!(cos.classFlags & Ci.nsIClassOfService.Tail);
+      let haveTailFlag = !!(cos.classFlags & Ci.nsIClassOfService153.Tail);
       info("classFlags=" + cos.classFlags);
       is(haveTailFlag, this._tailingEnabled, "Should have correct cos flag.");
     } else {

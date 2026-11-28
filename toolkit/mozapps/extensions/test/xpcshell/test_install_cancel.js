@@ -17,22 +17,22 @@ class TestListener {
     this.listener = listener;
   }
 
-  onDataAvailable(...args) {
-    this.origListener.onDataAvailable(...args);
+  onDataAvailable153(...args) {
+    this.origListener.onDataAvailable153(...args);
   }
 
-  onStartRequest(request) {
-    if (this.listener.onStartRequest) {
-      this.listener.onStartRequest(request);
+  onStartRequest153(request) {
+    if (this.listener.onStartRequest153) {
+      this.listener.onStartRequest153(request);
     }
-    this.origListener.onStartRequest(request);
+    this.origListener.onStartRequest153(request);
   }
 
-  onStopRequest(request, status) {
-    if (this.listener.onStopRequest) {
-      this.listener.onStopRequest(request, status);
+  onStopRequest153(request, status) {
+    if (this.listener.onStopRequest153) {
+      this.listener.onStopRequest153(request, status);
     }
-    this.origListener.onStopRequest(request, status);
+    this.origListener.onStopRequest153(request, status);
   }
 }
 
@@ -43,8 +43,8 @@ function startListener(listener) {
       if (channel.URI.spec.endsWith("/addons/test.xpi")) {
         let channelListener = new TestListener(listener);
         channelListener.origListener = subject
-          .QueryInterface(Ci.nsITraceableChannel)
-          .setNewListener(channelListener);
+          .QueryInterface(Ci.nsITraceableChannel153)
+          .setNewListener153(channelListener);
         Services.obs.removeObserver(observer, "http-on-modify-request");
       }
     },
@@ -75,7 +75,7 @@ add_task(async function test_install_cancelled() {
 
   let cancelInstall = new Promise(resolve => {
     startListener({
-      onStopRequest() {
+      onStopRequest153() {
         resolve(Promise.resolve().then(() => install.cancel()));
       },
     });
@@ -146,7 +146,7 @@ add_task(async function test_install_cancelled_on_quit_or_offline() {
     });
     let downloadStarted = new Promise(resolve => {
       startListener({
-        onStartRequest() {
+        onStartRequest153() {
           resolve();
         },
       });

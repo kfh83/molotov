@@ -148,8 +148,8 @@ FrameTransitionData WebNavigationContent::GetFrameTransitionData(
   }
 
   if (nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest)) {
-    nsCOMPtr<nsILoadInfo> loadInfo(channel->LoadInfo());
-    if (loadInfo->RedirectChain().Length()) {
+    nsCOMPtr<nsILoadInfo153> loadInfo(NS_ChannelLoadInfo(channel));
+    if (loadInfo->RedirectChain153().Length()) {
       result.serverRedirect() = true;
     }
     if (loadInfo->GetIsFormSubmission() &&

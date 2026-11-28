@@ -118,7 +118,7 @@ Requestor.prototype = {
 var listener = {
   expectedCode: -1, // Uninitialized
 
-  onStartRequest: function test_onStartR(request) {
+  onStartRequest153: function test_onStartR(request) {
     try {
       if (!Components.isSuccessCode(request.status)) {
         do_throw("Channel should have a success code!");
@@ -137,11 +137,11 @@ var listener = {
     throw Components.Exception("", Cr.NS_ERROR_ABORT);
   },
 
-  onDataAvailable: function test_ODA() {
+  onDataAvailable153: function test_ODA() {
     do_throw("Should not get any data!");
   },
 
-  onStopRequest: function test_onStopR(request, status) {
+  onStopRequest153: function test_onStopR(request, status) {
     Assert.equal(status, Cr.NS_ERROR_ABORT);
     if (requestObserver.suspendOnBeforeConnect) {
       Assert.ok(
@@ -169,7 +169,7 @@ function makeChan(url, loadingUrl) {
   return NetUtil.newChannel({
     uri: url,
     loadingPrincipal: principal,
-    securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+    securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   });
 }
@@ -219,7 +219,7 @@ function test_suspend_on_auth(suspendOnBeforeConnect, suspendOnModifyRequest) {
   );
   chan.notificationCallbacks = new Requestor();
   listener.expectedCode = 200; // OK
-  chan.asyncOpen(listener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(listener);
 
   do_test_pending();
 }

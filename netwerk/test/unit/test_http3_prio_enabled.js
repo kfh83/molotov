@@ -84,7 +84,7 @@ async function test_http3_prio_enabled(incremental) {
   );
   await test_flag_priority(
     "enabled (tail)",
-    Ci.nsIClassOfService.Tail,
+    Ci.nsIClassOfService153.Tail,
     "u=6",
     incremental,
     incremental

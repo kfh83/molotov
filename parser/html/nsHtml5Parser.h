@@ -24,7 +24,8 @@
 
 class nsHtml5Parser final : public nsIParser,
                             public nsSupportsWeakReference,
-                            public nsIStreamListener {
+                            public nsIStreamListener,
+                            public nsIStreamListener153 {
  public:
   NS_DECL_CYCLE_COLLECTING_ISUPPORTS
 
@@ -41,6 +42,8 @@ class nsHtml5Parser final : public nsIParser,
 
   // about:blank-only and exists only for interface compat.
   NS_IMETHOD OnStopRequest(nsIRequest* aRequest, nsresult aStatus) override;
+
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   /* Start nsIParser */
   /**

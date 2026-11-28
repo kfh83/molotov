@@ -59,7 +59,7 @@ function testFullLoop(request) {
   Assert.equal(request.status, Cr.NS_ERROR_REDIRECT_LOOP);
 
   var chan = make_channel(relativeLoopURI);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(testRelativeLoop, null, CL_EXPECT_FAILURE)
   );
 }
@@ -68,7 +68,7 @@ function testRelativeLoop(request) {
   Assert.equal(request.status, Cr.NS_ERROR_REDIRECT_LOOP);
 
   var chan = make_channel(emptyLoopURI);
-  chan.asyncOpen(new ChannelListener(testEmptyLoop, null, CL_EXPECT_FAILURE));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(testEmptyLoop, null, CL_EXPECT_FAILURE));
 }
 
 function testEmptyLoop(request) {
@@ -83,6 +83,6 @@ function run_test() {
   httpServer.registerPathHandler(emptyLoopPath, emptyLoopHandler);
 
   var chan = make_channel(fullLoopURI);
-  chan.asyncOpen(new ChannelListener(testFullLoop, null, CL_EXPECT_FAILURE));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(testFullLoop, null, CL_EXPECT_FAILURE));
   do_test_pending();
 }

@@ -273,7 +273,7 @@ class InternalResponse final : public AtomicSafeRefCounted<InternalResponse> {
   }
 
   void SetCacheInfoChannel(
-      const nsMainThreadPtrHandle<nsICacheInfoChannel>& aCacheInfoChannel) {
+      const nsMainThreadPtrHandle<nsICacheInfoChannel153>& aCacheInfoChannel) {
     if (mWrappedResponse) {
       return mWrappedResponse->SetCacheInfoChannel(aCacheInfoChannel);
     }
@@ -281,11 +281,11 @@ class InternalResponse final : public AtomicSafeRefCounted<InternalResponse> {
     mCacheInfoChannel = aCacheInfoChannel;
   }
 
-  nsMainThreadPtrHandle<nsICacheInfoChannel> TakeCacheInfoChannel() {
+  nsMainThreadPtrHandle<nsICacheInfoChannel153> TakeCacheInfoChannel() {
     if (mWrappedResponse) {
       return mWrappedResponse->TakeCacheInfoChannel();
     }
-    nsMainThreadPtrHandle<nsICacheInfoChannel> rtn = mCacheInfoChannel;
+    nsMainThreadPtrHandle<nsICacheInfoChannel153> rtn = mCacheInfoChannel;
     mCacheInfoChannel = nullptr;
     return rtn;
   }
@@ -376,7 +376,7 @@ class InternalResponse final : public AtomicSafeRefCounted<InternalResponse> {
   // For alternative data such as JS Bytecode cached in the HTTP cache.
   nsCString mAlternativeDataType;
   nsCOMPtr<nsIInputStream> mAlternativeBody;
-  nsMainThreadPtrHandle<nsICacheInfoChannel> mCacheInfoChannel;
+  nsMainThreadPtrHandle<nsICacheInfoChannel153> mCacheInfoChannel;
   bool mCloned;
   // boolean to indicate the body/alternativeBody will be serialized as a
   // RemoteLazyInputStream.

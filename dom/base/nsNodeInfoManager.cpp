@@ -364,7 +364,7 @@ bool nsNodeInfoManager::InternalSVGEnabled() {
   // If the svg.disabled pref. is true, convert all SVG nodes into
   // disabled SVG nodes by swapping the namespace.
   nsNameSpaceManager* nsmgr = nsNameSpaceManager::GetInstance();
-  nsCOMPtr<nsILoadInfo> loadInfo;
+  nsCOMPtr<nsILoadInfo153> loadInfo;
   bool SVGEnabled = false;
 
   if (nsmgr && !nsmgr->mSVGDisabled) {
@@ -373,7 +373,7 @@ bool nsNodeInfoManager::InternalSVGEnabled() {
     nsCOMPtr<nsIChannel> channel = mDocument->GetChannel();
     // We don't have a channel for SVGs constructed inside a SVG script
     if (channel) {
-      loadInfo = channel->LoadInfo();
+      loadInfo = NS_ChannelLoadInfo(channel);
     }
   }
 

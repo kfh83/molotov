@@ -27,14 +27,14 @@ let httpServer = null;
 function make_and_open_channel(url, altContentType, callback) {
   let chan = NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true });
   if (altContentType) {
-    let cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-    cc.preferAlternativeDataType(
+    let cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+    cc.preferAlternativeDataType153(
       altContentType,
       "",
-      Ci.nsICacheInfoChannel.ASYNC
+      Ci.nsICacheInfoChannel153.ASYNC
     );
   }
-  chan.asyncOpen(new ChannelListener(callback, null));
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(callback, null));
 }
 
 const responseContent = "response body";
@@ -76,13 +76,13 @@ function run_test() {
 }
 
 function readServerContent(request, buffer) {
-  let cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  let cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(buffer, responseContent);
   Assert.equal(cc.alternativeDataType, "");
 
   executeSoon(() => {
-    let os = cc.openAlternativeOutputStream(altContentType, altContent.length);
+    let os = cc.openAlternativeOutputStream153(altContentType, altContent.length);
     os.write(altContent, altContent.length);
     os.close();
 
@@ -111,7 +111,7 @@ let cacheFlushObserver = {
 
 function readAltContent(request, buffer, closure, fromCache) {
   Cu.forceShrinkingGC();
-  let cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  let cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(fromCache || servedNotModified, true);
   Assert.equal(cc.alternativeDataType, altContentType);
@@ -122,14 +122,14 @@ function readAltContent(request, buffer, closure, fromCache) {
 
 function readServerContent2(request, buffer, closure, fromCache) {
   Cu.forceShrinkingGC();
-  let cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  let cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(fromCache || servedNotModified, true);
   Assert.equal(buffer, responseContent);
   Assert.equal(cc.alternativeDataType, "");
 
   executeSoon(() => {
-    let os = cc.openAlternativeOutputStream(altContentType, altContent.length);
+    let os = cc.openAlternativeOutputStream153(altContentType, altContent.length);
     os.write(altContent, altContent.length);
     os.close();
 
@@ -158,7 +158,7 @@ let cacheFlushObserver2 = {
 
 function readAltContent2(request, buffer, closure, fromCache) {
   Cu.forceShrinkingGC();
-  let cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  let cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(servedNotModified || fromCache, true);
   Assert.equal(cc.alternativeDataType, altContentType);
@@ -167,7 +167,7 @@ function readAltContent2(request, buffer, closure, fromCache) {
   executeSoon(() => {
     Cu.forceShrinkingGC();
     info("writing other content\n");
-    let os = cc.openAlternativeOutputStream(
+    let os = cc.openAlternativeOutputStream153(
       altContentType2,
       altContent2.length
     );
@@ -199,7 +199,7 @@ let cacheFlushObserver3 = {
 };
 
 function readAltContent3(request, buffer, closure, fromCache) {
-  let cc = request.QueryInterface(Ci.nsICacheInfoChannel);
+  let cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(servedNotModified || fromCache, true);
   Assert.equal(cc.alternativeDataType, altContentType2);

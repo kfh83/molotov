@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/FetchDriver.h"
 
 #include "Fetch.h"
@@ -77,12 +78,15 @@ bool ShouldCheckSRI(const InternalRequest& aRequest,
 // AlternativeDataStreamListener
 //-----------------------------------------------------------------------------
 class AlternativeDataStreamListener final
-    : public nsIThreadRetargetableStreamListener {
+    : public nsIThreadRetargetableStreamListener153,
+      public nsIStreamListener,
+      public nsIThreadRetargetableStreamListener {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   // The status of AlternativeDataStreamListener
   // LOADING: is the initial status, loading the alternative data
@@ -118,7 +122,7 @@ class AlternativeDataStreamListener final
   void Cancel();
   uint64_t GetAlternativeDataCacheEntryId();
   const nsACString& GetAlternativeDataType() const;
-  already_AddRefed<nsICacheInfoChannel> GetCacheInfoChannel();
+  already_AddRefed<nsICacheInfoChannel153> GetCacheInfoChannel();
   already_AddRefed<nsIInputStream> GetAlternativeInputStream();
 
  private:
@@ -132,13 +136,15 @@ class AlternativeDataStreamListener final
   nsCOMPtr<nsIInputStream> mPipeAlternativeInputStream;
   nsCOMPtr<nsIOutputStream> mPipeAlternativeOutputStream;
   uint64_t mAlternativeDataCacheEntryId;
-  nsCOMPtr<nsICacheInfoChannel> mCacheInfoChannel;
+  nsCOMPtr<nsICacheInfoChannel153> mCacheInfoChannel;
   nsCOMPtr<nsIChannel> mChannel;
   Atomic<eStatus> mStatus;
 };
 
-NS_IMPL_ISUPPORTS(AlternativeDataStreamListener, nsIStreamListener,
-                  nsIThreadRetargetableStreamListener)
+NS_IMPL_ISUPPORTS(AlternativeDataStreamListener, nsIStreamListener153,
+                  nsIThreadRetargetableStreamListener153,
+                  nsIRequestObserver153, nsIStreamListener,
+                  nsIRequestObserver, nsIThreadRetargetableStreamListener)
 
 AlternativeDataStreamListener::AlternativeDataStreamListener(
     FetchDriver* aFetchDriver, nsIChannel* aChannel,
@@ -164,7 +170,7 @@ void AlternativeDataStreamListener::Cancel() {
   if (mChannel && mStatus != AlternativeDataStreamListener::FALLBACK) {
     // if mStatus is fallback, we need to keep channel to forward request back
     // to FetchDriver
-    mChannel->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                "AlternativeDataStreamListener::Cancel"_ns);
     mChannel = nullptr;
   }
@@ -186,9 +192,9 @@ AlternativeDataStreamListener::GetAlternativeInputStream() {
   return inputStream.forget();
 }
 
-already_AddRefed<nsICacheInfoChannel>
+already_AddRefed<nsICacheInfoChannel153>
 AlternativeDataStreamListener::GetCacheInfoChannel() {
-  nsCOMPtr<nsICacheInfoChannel> channel = mCacheInfoChannel;
+  nsCOMPtr<nsICacheInfoChannel153> channel = mCacheInfoChannel;
   return channel.forget();
 }
 
@@ -199,7 +205,7 @@ AlternativeDataStreamListener::OnStartRequest(nsIRequest* aRequest) {
   // Checking the alternative data type is the same between we asked and the
   // saved in the channel.
   nsAutoCString alternativeDataType;
-  nsCOMPtr<nsICacheInfoChannel> cic = do_QueryInterface(aRequest);
+  nsCOMPtr<nsICacheInfoChannel153> cic = do_QueryInterface(aRequest);
   mStatus = AlternativeDataStreamListener::LOADING;
   if (cic && NS_SUCCEEDED(cic->GetAlternativeDataType(alternativeDataType)) &&
       mAlternativeDataType.Equals(alternativeDataType) &&
@@ -309,8 +315,11 @@ AlternativeDataStreamListener::OnDataFinished(nsresult aStatus) {
 // FetchDriver
 //-----------------------------------------------------------------------------
 
-NS_IMPL_ISUPPORTS(FetchDriver, nsIStreamListener, nsIChannelEventSink,
-                  nsIInterfaceRequestor, nsIThreadRetargetableStreamListener,
+NS_IMPL_ISUPPORTS(FetchDriver, nsIStreamListener153, nsIChannelEventSink,
+                  nsIInterfaceRequestor, nsIThreadRetargetableStreamListener153,
+                  nsINetworkInterceptController153,
+                  nsIRequestObserver153, nsIStreamListener, nsIRequestObserver,
+                  nsIThreadRetargetableStreamListener,
                   nsINetworkInterceptController)
 
 FetchDriver::FetchDriver(SafeRefPtr<InternalRequest> aRequest,
@@ -575,31 +584,31 @@ nsresult FetchDriver::HttpFetch(
 
   nsSecurityFlags secFlags = 0;
   if (mRequest->Mode() == RequestMode::Cors) {
-    secFlags |= nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+    secFlags |= nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
   } else if (mRequest->Mode() == RequestMode::Same_origin ||
              mRequest->Mode() == RequestMode::Navigate) {
-    secFlags |= nsILoadInfo::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT;
+    secFlags |= nsILoadInfo153::SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT;
   } else if (mRequest->Mode() == RequestMode::No_cors) {
-    secFlags |= nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+    secFlags |= nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
   } else {
     MOZ_ASSERT_UNREACHABLE("Unexpected request mode!");
     return NS_ERROR_UNEXPECTED;
   }
 
   if (mRequest->GetRedirectMode() != RequestRedirect::Follow) {
-    secFlags |= nsILoadInfo::SEC_DONT_FOLLOW_REDIRECTS;
+    secFlags |= nsILoadInfo153::SEC_DONT_FOLLOW_REDIRECTS;
   }
 
   // This handles the use credentials flag in "HTTP
   // network or cache fetch" in the spec and decides whether to transmit
   // cookies and other identifying information.
   if (mRequest->GetCredentialsMode() == RequestCredentials::Include) {
-    secFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+    secFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
   } else if (mRequest->GetCredentialsMode() == RequestCredentials::Omit) {
-    secFlags |= nsILoadInfo::SEC_COOKIES_OMIT;
+    secFlags |= nsILoadInfo153::SEC_COOKIES_OMIT;
   } else if (mRequest->GetCredentialsMode() ==
              RequestCredentials::Same_origin) {
-    secFlags |= nsILoadInfo::SEC_COOKIES_SAME_ORIGIN;
+    secFlags |= nsILoadInfo153::SEC_COOKIES_SAME_ORIGIN;
   } else {
     MOZ_ASSERT_UNREACHABLE("Unexpected credentials mode!");
     return NS_ERROR_UNEXPECTED;
@@ -649,41 +658,41 @@ nsresult FetchDriver::HttpFetch(
   // MIME sniffing does not apply to fetch requests, only to browsing contexts.
   // no-cors requests may need sniffing for Opaque Response Blocking (ORB).
   if (mRequest->Mode() != RequestMode::No_cors) {
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     loadInfo->SetSkipContentSniffing(true);
   }
 
   if (mCSPEventListener) {
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     rv = loadInfo->SetCspEventListener(mCSPEventListener);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   {
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     rv = loadInfo->SetLoadingEmbedderPolicy(mRequest->GetEmbedderPolicy());
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   if (mAssociatedBrowsingContextID) {
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     rv = loadInfo->SetAssociatedBrowsingContextID(mAssociatedBrowsingContextID);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   if (mIsThirdPartyContext.isSome()) {
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     rv = loadInfo->SetIsInThirdPartyContext(mIsThirdPartyContext.ref());
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
   if (mIsOn3PCBExceptionList) {
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     rv = loadInfo->SetIsOn3PCBExceptionList(mIsOn3PCBExceptionList);
     NS_ENSURE_SUCCESS(rv, rv);
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
   rv = loadInfo->SetTriggeringFirstPartyClassificationFlags(
       mTrackingFlags.firstPartyFlags);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -710,7 +719,7 @@ nsresult FetchDriver::HttpFetch(
         }
       }
 
-      nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
       MOZ_ASSERT(loadInfo);
       loadInfo->SetInterceptionInfo(new mozilla::net::InterceptionInfo(
           principal, mRequest->InterceptionContentPolicyType(), redirectChain,
@@ -794,12 +803,12 @@ nsresult FetchDriver::HttpFetch(
     rv = internalChan->SetFetchCacheMode(
         static_cast<uint32_t>(mRequest->GetCacheMode()));
     MOZ_ASSERT(NS_SUCCEEDED(rv));
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     rv = loadInfo->SetIntegrityMetadata(mRequest->GetIntegrity());
     MOZ_ASSERT(NS_SUCCEEDED(rv));
 
     // Set the initiator type
-    nsCOMPtr<nsITimedChannel> timedChannel(do_QueryInterface(httpChan));
+    nsCOMPtr<nsITimedChannel153> timedChannel(do_QueryInterface(httpChan));
     if (timedChannel) {
       timedChannel->SetInitiatorType(u"fetch"_ns);
     }
@@ -850,13 +859,13 @@ nsresult FetchDriver::HttpFetch(
   if (mRequest->Mode() == RequestMode::Cors) {
     AutoTArray<nsCString, 5> unsafeHeaders;
     mRequest->Headers()->GetUnsafeHeaders(unsafeHeaders);
-    nsCOMPtr<nsILoadInfo> loadInfo = chan->LoadInfo();
+    nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(chan);
     loadInfo->SetCorsPreflightInfo(unsafeHeaders, false);
   }
 
   if (mIsTrackingFetch && StaticPrefs::network_http_tailing_enabled() && cos) {
     cos->AddClassFlags(nsIClassOfService::Throttleable |
-                       nsIClassOfService::Tail);
+                       nsIClassOfService153::Tail);
   }
 
   const auto fetchPriority = ToFetchPriority(mRequest->GetPriorityMode());
@@ -944,33 +953,33 @@ nsresult FetchDriver::HttpFetch(
   // the data type on the created channel and also create a
   // AlternativeDataStreamListener to be the stream listener of the channel.
   if (!aPreferredAlternativeDataType.IsEmpty()) {
-    nsCOMPtr<nsICacheInfoChannel> cic = do_QueryInterface(chan);
+    nsCOMPtr<nsICacheInfoChannel153> cic = do_QueryInterface(chan);
     if (cic) {
       cic->PreferAlternativeDataType(
           aPreferredAlternativeDataType, ""_ns,
-          nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::ASYNC);
+          nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::ASYNC);
       MOZ_ASSERT(!mAltDataListener);
       mAltDataListener = new AlternativeDataStreamListener(
           this, chan, aPreferredAlternativeDataType);
-      rv = chan->AsyncOpen(mAltDataListener);
+      rv = NS_AsyncOpen153(chan, mAltDataListener);
     } else {
-      rv = chan->AsyncOpen(this);
+      rv = NS_AsyncOpen153(chan, this);
     }
   } else {
     // Integrity check cannot be done on alt-data yet.
     if (mRequest->GetIntegrity().IsEmpty()) {
-      nsCOMPtr<nsICacheInfoChannel> cic = do_QueryInterface(chan);
+      nsCOMPtr<nsICacheInfoChannel153> cic = do_QueryInterface(chan);
       if (cic && StaticPrefs::javascript_options_wasm_caching() &&
           !mRequest->SkipWasmCaching()) {
         cic->PreferAlternativeDataType(
             FetchUtil::GetWasmAltDataType(),
             nsLiteralCString(WASM_CONTENT_TYPE),
-            nsICacheInfoChannel::PreferredAlternativeDataDeliveryType::
+            nsICacheInfoChannel153::PreferredAlternativeDataDeliveryType::
                 SERIALIZE);
       }
     }
 
-    rv = chan->AsyncOpen(this);
+    rv = NS_AsyncOpen153(chan, this);
   }
 
   if (NS_FAILED(rv)) {
@@ -1061,7 +1070,7 @@ FetchDriver::OnStartRequest(nsIRequest* aRequest) {
   // channel will call in with an errored OnStartRequest().
 
   if (mFromPreload && mAborted) {
-    aRequest->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(aRequest, NS_BINDING_ABORTED,
                                "FetchDriver::OnStartRequest aborted"_ns);
     return NS_BINDING_ABORTED;
   }
@@ -1206,7 +1215,7 @@ FetchDriver::OnStartRequest(nsIRequest* aRequest) {
     }
   }
 
-  nsCOMPtr<nsICacheInfoChannel> cic = do_QueryInterface(aRequest);
+  nsCOMPtr<nsICacheInfoChannel153> cic = do_QueryInterface(aRequest);
   if (cic) {
     if (mAltDataListener) {
       // Skip the case that mAltDataListener->Status() equals to FALLBACK, that
@@ -1226,15 +1235,15 @@ FetchDriver::OnStartRequest(nsIRequest* aRequest) {
           // AlternativeDataStreamListener::OnStartRequest had already been
           // called, the alternative data input stream and cacheInfo channel
           // must be created.
-          nsCOMPtr<nsICacheInfoChannel> cacheInfo =
+          nsCOMPtr<nsICacheInfoChannel153> cacheInfo =
               mAltDataListener->GetCacheInfoChannel();
           nsCOMPtr<nsIInputStream> altInputStream =
               mAltDataListener->GetAlternativeInputStream();
           MOZ_ASSERT(altInputStream && cacheInfo);
           response->SetAlternativeBody(altInputStream);
-          nsMainThreadPtrHandle<nsICacheInfoChannel> handle(
-              new nsMainThreadPtrHolder<nsICacheInfoChannel>(
-                  "nsICacheInfoChannel", cacheInfo, false));
+          nsMainThreadPtrHandle<nsICacheInfoChannel153> handle(
+              new nsMainThreadPtrHolder<nsICacheInfoChannel153>(
+                  "nsICacheInfoChannel153", cacheInfo, false));
           response->SetCacheInfoChannel(handle);
         }
       } else if (!mAltDataListener->GetAlternativeDataType().IsEmpty()) {
@@ -1242,9 +1251,9 @@ FetchDriver::OnStartRequest(nsIRequest* aRequest) {
         // mAltDataListener::mAlternativeDataType is not empty, that means the
         // data need to be saved into cache, setup the response's
         // nsICacheInfoChannel for caching the data after loading.
-        nsMainThreadPtrHandle<nsICacheInfoChannel> handle(
-            new nsMainThreadPtrHolder<nsICacheInfoChannel>(
-                "nsICacheInfoChannel", cic, false));
+        nsMainThreadPtrHandle<nsICacheInfoChannel153> handle(
+            new nsMainThreadPtrHolder<nsICacheInfoChannel153>(
+                "nsICacheInfoChannel153", cic, false));
         response->SetCacheInfoChannel(handle);
       }
     } else if (!cic->PreferredAlternativeDataTypes().IsEmpty()) {
@@ -1262,9 +1271,9 @@ FetchDriver::OnStartRequest(nsIRequest* aRequest) {
         // fetch to query its sources in JavaScript and transfer the Response
         // object to other function responsible for storing the alternate data
         // using the CacheInfoChannel.
-        nsMainThreadPtrHandle<nsICacheInfoChannel> handle(
-            new nsMainThreadPtrHolder<nsICacheInfoChannel>(
-                "nsICacheInfoChannel", cic, false));
+        nsMainThreadPtrHandle<nsICacheInfoChannel153> handle(
+            new nsMainThreadPtrHolder<nsICacheInfoChannel153>(
+                "nsICacheInfoChannel153", cic, false));
         response->SetCacheInfoChannel(handle);
       }
     }
@@ -1313,7 +1322,7 @@ FetchDriver::OnStartRequest(nsIRequest* aRequest) {
 
   response->InitChannelInfo(channel);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
   // Propagate any tainting from the channel back to our response here.  This
   // step is not reflected in the spec because the spec is written such that
   // FetchEvent.respondWith() just passes the already-tainted Response back to
@@ -1359,7 +1368,7 @@ FetchDriver::OnStartRequest(nsIRequest* aRequest) {
 
   // Only retarget if not already retargeted
   nsCOMPtr<nsISerialEventTarget> target;
-  nsCOMPtr<nsIThreadRetargetableRequest> req = do_QueryInterface(aRequest);
+  nsCOMPtr<nsIThreadRetargetableRequest153> req = do_QueryInterface(aRequest);
   if (req) {
     rv = req->GetDeliveryTarget(getter_AddRefs(target));
     if (NS_SUCCEEDED(rv) && target && !target->IsOnCurrentThread()) {
@@ -1650,9 +1659,9 @@ FetchDriver::ShouldPrepareForIntercept(nsIURI* aURI, nsIChannel* aChannel,
                                                            aShouldIntercept);
   }
 
-  nsCOMPtr<nsINetworkInterceptController> controller;
+  nsCOMPtr<nsINetworkInterceptController153> controller;
   NS_QueryNotificationCallbacks(nullptr, mLoadGroup,
-                                NS_GET_IID(nsINetworkInterceptController),
+                                NS_GET_IID(nsINetworkInterceptController153),
                                 getter_AddRefs(controller));
   if (controller) {
     return controller->ShouldPrepareForIntercept(aURI, aChannel,
@@ -1664,15 +1673,15 @@ FetchDriver::ShouldPrepareForIntercept(nsIURI* aURI, nsIChannel* aChannel,
 }
 
 NS_IMETHODIMP
-FetchDriver::ChannelIntercepted(nsIInterceptedChannel* aChannel) {
+FetchDriver::ChannelIntercepted(nsIInterceptedChannel153* aChannel) {
   if (mInterceptController) {
     MOZ_ASSERT(XRE_IsParentProcess());
     return mInterceptController->ChannelIntercepted(aChannel);
   }
 
-  nsCOMPtr<nsINetworkInterceptController> controller;
+  nsCOMPtr<nsINetworkInterceptController153> controller;
   NS_QueryNotificationCallbacks(nullptr, mLoadGroup,
-                                NS_GET_IID(nsINetworkInterceptController),
+                                NS_GET_IID(nsINetworkInterceptController153),
                                 getter_AddRefs(controller));
   if (controller) {
     return controller->ChannelIntercepted(aChannel);
@@ -1758,15 +1767,11 @@ FetchDriver::GetInterface(const nsIID& aIID, void** aResult) {
     NS_ADDREF_THIS();
     return NS_OK;
   }
-  if (aIID.Equals(NS_GET_IID(nsIStreamListener))) {
-    *aResult = static_cast<nsIStreamListener*>(this);
-    NS_ADDREF_THIS();
-    return NS_OK;
-  }
-  if (aIID.Equals(NS_GET_IID(nsIRequestObserver))) {
-    *aResult = static_cast<nsIRequestObserver*>(this);
-    NS_ADDREF_THIS();
-    return NS_OK;
+  if (aIID.Equals(NS_GET_IID(nsIStreamListener153)) ||
+      aIID.Equals(NS_GET_IID(nsIStreamListener)) ||
+      aIID.Equals(NS_GET_IID(nsIRequestObserver153)) ||
+      aIID.Equals(NS_GET_IID(nsIRequestObserver))) {
+    return QueryInterface(aIID, aResult);
   }
 
   return QueryInterface(aIID, aResult);
@@ -1801,7 +1806,7 @@ UniquePtr<PerformanceTimingData> FetchDriver::GetPerformanceTimingData(
     return nullptr;
   }
 
-  nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(mChannel);
+  nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(mChannel);
   if (!timedChannel) {
     return nullptr;
   }
@@ -1880,7 +1885,7 @@ void FetchDriver::FetchDriverAbortActions(AbortSignalImpl* aSignalImpl) {
   }
 
   if (mChannel) {
-    mChannel->CancelWithReason(NS_BINDING_ABORTED,
+    NS_CancelWithReason(mChannel, NS_BINDING_ABORTED,
                                "FetchDriver::RunAbortAlgorithm"_ns);
     mChannel = nullptr;
   }

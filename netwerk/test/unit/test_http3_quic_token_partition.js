@@ -35,12 +35,12 @@ function makeChan(uri, partitionKey) {
 
 function chanPromise(chan) {
   return new Promise(resolve => {
-    chan.asyncOpen({
-      onStartRequest(_request) {},
-      onDataAvailable(_request, stream, _offset, count) {
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153({
+      onStartRequest153(_request) {},
+      onDataAvailable153(_request, stream, _offset, count) {
         read_stream(stream, count);
       },
-      onStopRequest(request) {
+      onStopRequest153(request) {
         resolve(request);
       },
     });

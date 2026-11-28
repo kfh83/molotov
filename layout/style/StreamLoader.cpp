@@ -35,8 +35,10 @@ StreamLoader::~StreamLoader() {
 #endif
 }
 
-NS_IMPL_ISUPPORTS(StreamLoader, nsIStreamListener,
-                  nsIThreadRetargetableStreamListener, nsIChannelEventSink,
+NS_IMPL_ISUPPORTS(StreamLoader, nsIStreamListener, nsIStreamListener153,
+                  nsIRequestObserver, nsIRequestObserver153,
+                  nsIThreadRetargetableStreamListener,
+                  nsIThreadRetargetableStreamListener153, nsIChannelEventSink,
                   nsIInterfaceRequestor)
 
 /* nsIRequestObserver implementation */

@@ -1930,7 +1930,7 @@ export class nsContextMenu {
     saveAsListener.prototype = {
       extListener: null,
 
-      onStartRequest: function saveLinkAs_onStartRequest(aRequest) {
+      onStartRequest153: function saveLinkAs_onStartRequest(aRequest) {
         // if the timer fired, the error status will have been caused by that,
         // and we'll be restarting in onStopRequest, so no reason to notify
         // the user
@@ -1950,7 +1950,7 @@ export class nsContextMenu {
               const channel = aRequest.QueryInterface(Ci.nsIChannel);
               const reason = channel.loadInfo.requestBlockingReason;
               if (
-                reason == Ci.nsILoadInfo.BLOCKING_REASON_EXTENSION_WEBREQUEST
+                reason == Ci.nsILoadInfo153.BLOCKING_REASON_EXTENSION_WEBREQUEST
               ) {
                 try {
                   const properties = channel.QueryInterface(Ci.nsIPropertyBag);
@@ -1983,11 +1983,11 @@ export class nsContextMenu {
           null,
           true,
           this._window
-        );
-        this.extListener.onStartRequest(aRequest);
+        ).QueryInterface(Ci.nsIStreamListener153);
+        this.extListener.onStartRequest153(aRequest);
       },
 
-      onStopRequest: function saveLinkAs_onStopRequest(aRequest, aStatusCode) {
+      onStopRequest153: function saveLinkAs_onStopRequest(aRequest, aStatusCode) {
         if (aStatusCode == Cr.NS_ERROR_SAVE_LINK_AS_TIMEOUT) {
           // do it the old fashioned way, which will pick the best filename
           // it can without waiting.
@@ -2006,17 +2006,17 @@ export class nsContextMenu {
           );
         }
         if (this.extListener) {
-          this.extListener.onStopRequest(aRequest, aStatusCode);
+          this.extListener.onStopRequest153(aRequest, aStatusCode);
         }
       },
 
-      onDataAvailable: function saveLinkAs_onDataAvailable(
+      onDataAvailable153: function saveLinkAs_onDataAvailable(
         aRequest,
         aInputStream,
         aOffset,
         aCount
       ) {
-        this.extListener.onDataAvailable(
+        this.extListener.onDataAvailable153(
           aRequest,
           aInputStream,
           aOffset,
@@ -2056,7 +2056,7 @@ export class nsContextMenu {
       uri: this.window.makeURI(linkURL),
       loadingPrincipal: this.principal,
       contentPolicyType: Ci.nsIContentPolicy.TYPE_SAVEAS_DOWNLOAD,
-      securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
+      securityFlags: Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT,
     });
 
     if (linkDownload) {
@@ -2103,7 +2103,7 @@ export class nsContextMenu {
     );
 
     // kick off the channel with our proxy object as the listener
-    channel.asyncOpen(new saveAsListener(this.principal, this.window));
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new saveAsListener(this.principal, this.window));
   }
 
   // Save URL of clicked-on link.

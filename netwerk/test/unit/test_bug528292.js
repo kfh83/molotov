@@ -79,7 +79,7 @@ add_task(async () => {
 
   // Load the pre-redirect URI.
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null));
   });
 
   Assert.equal(receivedCookieVal, sentCookieVal);

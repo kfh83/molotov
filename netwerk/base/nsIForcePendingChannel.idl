@@ -9,8 +9,23 @@
  * behavior for the channel's IsPending(), forcing 'true' to be returned.
  */
 
-[uuid(2ac3e1ca-049f-44c3-a519-f0681f51e9b1)]
+[noscript, uuid(2ac3e1ca-049f-44c3-a519-f0681f51e9b1)]
 interface nsIForcePendingChannel : nsISupports
+{
+
+/**
+     * forcePending(true) overrides the normal behavior for the 
+     * channel's IsPending(), forcing 'true' to be returned. A call to
+     * forcePending(false) reverts IsPending() back to normal behavior.
+     */
+    void forcePending(in boolean aForcePending);
+};
+
+/**
+ * nsIForcePendingChannel as later versions declare it, visible to script.
+ */
+[uuid(00ee6ca0-ca21-410b-8a87-fdd9624c14ee)]
+interface nsIForcePendingChannel153 : nsISupports
 {
 
     /**

@@ -11,8 +11,8 @@
 #include "nsIContentSecurityManager.h"
 #include "nsILoadInfo.h"
 
-class nsILoadInfo;
-class nsIStreamListener;
+class nsILoadInfo153;
+class nsIStreamListener153;
 
 #define NS_CONTENTSECURITYMANAGER_CONTRACTID \
   "@mozilla.org/contentsecuritymanager;1"
@@ -30,13 +30,13 @@ class nsContentSecurityManager : public nsIContentSecurityManager,
   nsContentSecurityManager() = default;
 
   static nsresult doContentSecurityCheck(
-      nsIChannel* aChannel, nsCOMPtr<nsIStreamListener>& aInAndOutListener);
+      nsIChannel* aChannel, nsCOMPtr<nsIStreamListener153>& aInAndOutListener);
 
   static bool AllowTopLevelNavigationToDataURI(nsIChannel* aChannel);
-  static void ReportBlockedDataURI(nsIURI* aURI, nsILoadInfo* aLoadInfo,
+  static void ReportBlockedDataURI(nsIURI* aURI, nsILoadInfo153* aLoadInfo,
                                    bool aIsRedirect = false);
   static bool AllowInsecureRedirectToDataURI(nsIChannel* aNewChannel);
-  static void MeasureUnexpectedPrivilegedLoads(nsILoadInfo* aLoadInfo,
+  static void MeasureUnexpectedPrivilegedLoads(nsILoadInfo153* aLoadInfo,
                                                nsIURI* aFinalURI,
                                                const nsACString& aRemoteType);
 
@@ -74,11 +74,11 @@ class nsContentSecurityManager : public nsIContentSecurityManager,
 
   static void GetSerializedOrigin(nsIPrincipal* aOrigin,
                                   nsIPrincipal* aResourceOrigin,
-                                  nsACString& aResult, nsILoadInfo* aLoadInfo);
+                                  nsACString& aResult, nsILoadInfo153* aLoadInfo);
 
   // https://html.spec.whatwg.org/multipage/browsers.html#compatible-with-cross-origin-isolation
   static bool IsCompatibleWithCrossOriginIsolation(
-      nsILoadInfo::CrossOriginEmbedderPolicy aPolicy);
+      nsILoadInfo153::CrossOriginEmbedderPolicy aPolicy);
 
  private:
   static nsresult CheckChannel(nsIChannel* aChannel);

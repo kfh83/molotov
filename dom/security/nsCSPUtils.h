@@ -485,7 +485,7 @@ class nsCSPDirective {
   explicit nsCSPDirective(CSPDirective aDirective);
   virtual ~nsCSPDirective();
 
-  virtual bool permits(CSPDirective aDirective, nsILoadInfo* aLoadInfo,
+  virtual bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo,
                        nsIURI* aUri, bool aWasRedirected, bool aReportOnly,
                        bool aUpgradeInsecure) const;
   virtual bool allows(enum CSPKeyword aKeyword,
@@ -609,7 +609,7 @@ class nsBlockAllMixedContentDirective : public nsCSPDirective {
   explicit nsBlockAllMixedContentDirective(CSPDirective aDirective);
   ~nsBlockAllMixedContentDirective();
 
-  bool permits(CSPDirective aDirective, nsILoadInfo* aLoadInfo, nsIURI* aUri,
+  bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
                bool aWasRedirected, bool aReportOnly,
                bool aUpgradeInsecure) const override {
     return false;
@@ -667,7 +667,7 @@ class nsUpgradeInsecureDirective : public nsCSPDirective {
   explicit nsUpgradeInsecureDirective(CSPDirective aDirective);
   ~nsUpgradeInsecureDirective();
 
-  bool permits(CSPDirective aDirective, nsILoadInfo* aLoadInfo, nsIURI* aUri,
+  bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
                bool aWasRedirected, bool aReportOnly,
                bool aUpgradeInsecure) const override {
     return false;
@@ -696,7 +696,7 @@ class nsCSPPolicy {
   nsCSPPolicy();
   virtual ~nsCSPPolicy();
 
-  bool permits(CSPDirective aDirective, nsILoadInfo* aLoadInfo, nsIURI* aUri,
+  bool permits(CSPDirective aDirective, nsILoadInfo153* aLoadInfo, nsIURI* aUri,
                bool aWasRedirected, bool aSpecific,
                nsAString& outViolatedDirective,
                nsAString& outViolatedDirectiveString) const;

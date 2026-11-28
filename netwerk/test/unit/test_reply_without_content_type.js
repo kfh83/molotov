@@ -76,7 +76,7 @@ add_test(function test_plainText() {
   httpserver.start(-1);
   var channel = setupChannel(testpath);
   // ChannelListener defined in head_channels.js
-  channel.asyncOpen(new ChannelListener(checkRequest, channel));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkRequest, channel));
   do_test_pending();
   if (dbg) {
     print("============== test_plainText: out");
@@ -91,7 +91,7 @@ add_test(function test_GZip() {
   httpserver.start(-1);
   var channel = setupChannel(testpathGZip);
   // ChannelListener defined in head_channels.js
-  channel.asyncOpen(new ChannelListener(checkRequest, channel, CL_EXPECT_GZIP));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkRequest, channel, CL_EXPECT_GZIP));
   do_test_pending();
   if (dbg) {
     print("============== test_GZip: out");

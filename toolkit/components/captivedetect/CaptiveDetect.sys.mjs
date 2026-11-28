@@ -24,11 +24,11 @@ function URLFetcher(url, timeout) {
   // Prevent privacy leaks
   xhr.channel.loadFlags |= Ci.nsIRequest.LOAD_ANONYMOUS;
   // Use the system's resolver for this check
-  xhr.channel.setTRRMode(Ci.nsIRequest.TRR_DISABLED_MODE);
+  xhr.channel.QueryInterface(Ci.nsIRequest153).setTRRMode(Ci.nsIRequest153.TRR_DISABLED_MODE);
   // We except this from being classified
-  xhr.channel.loadFlags |= Ci.nsIChannel.LOAD_BYPASS_URL_CLASSIFIER;
+  xhr.channel.loadFlags |= Ci.nsIChannel153.LOAD_BYPASS_URL_CLASSIFIER;
   // Prevent HTTPS-Only Mode from upgrading the request.
-  xhr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo.HTTPS_ONLY_EXEMPT;
+  xhr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo153.HTTPS_ONLY_EXEMPT;
   // Allow deprecated HTTP request from SystemPrincipal
   xhr.channel.loadInfo.allowDeprecatedSystemRequests = true;
 

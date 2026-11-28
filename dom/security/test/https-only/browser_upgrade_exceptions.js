@@ -66,7 +66,7 @@ async function runTest(desc, url, startsWith, exempt = false) {
     xhr.timeout = 1200;
     xhr.open("GET", url);
     if (exempt) {
-      xhr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo.HTTPS_ONLY_EXEMPT;
+      xhr.channel.loadInfo.httpsOnlyStatus |= Ci.nsILoadInfo153.HTTPS_ONLY_EXEMPT;
     }
     xhr.onreadystatechange = () => {
       // We don't care about the result and it's possible that

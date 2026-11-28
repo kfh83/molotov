@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/dom/EventSource.h"
 
 #include "ReferrerInfo.h"
@@ -75,19 +76,22 @@ class EventSourceImpl final : public nsIChannelEventSink,
                               public nsISerialEventTarget,
                               public nsITimerCallback,
                               public nsINamed,
+                              public nsIThreadRetargetableStreamListener153,
+                              public nsIStreamListener,
                               public nsIThreadRetargetableStreamListener,
                               public GlobalTeardownObserver,
                               public GlobalFreezeObserver {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTOBSERVER
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSIREQUESTOBSERVER153
+  NS_DECL_NSISTREAMLISTENER153
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIINTERFACEREQUESTOR
   NS_DECL_NSIEVENTTARGET_FULL
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
-  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+  NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   EventSourceImpl(EventSource* aEventSource,
                   nsICookieJarSettings* aCookieJarSettings);
@@ -379,11 +383,12 @@ class EventSourceImpl final : public nsIChannelEventSink,
   }
 };
 
-NS_IMPL_ISUPPORTS(EventSourceImpl, nsIStreamListener, nsIRequestObserver,
+NS_IMPL_ISUPPORTS(EventSourceImpl, nsIStreamListener153, nsIRequestObserver153,
                   nsIChannelEventSink, nsIInterfaceRequestor,
                   nsISerialEventTarget, nsIEventTarget153, nsIEventTarget,
-                  nsIThreadRetargetableStreamListener, nsITimerCallback,
-                  nsINamed)
+                  nsIThreadRetargetableStreamListener153, nsITimerCallback,
+                  nsINamed, nsIStreamListener, nsIRequestObserver,
+                  nsIThreadRetargetableStreamListener)
 
 EventSourceImpl::EventSourceImpl(EventSource* aEventSource,
                                  nsICookieJarSettings* aCookieJarSettings)
@@ -1039,14 +1044,14 @@ nsresult EventSourceImpl::InitChannelAndRequestEventSource(
 
   nsCOMPtr<Document> doc;
   nsSecurityFlags securityFlags =
-      nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
+      nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT;
   {
     auto lock = mSharedData.Lock();
     doc = aEventTargetAccessAllowed ? lock->mEventSource->GetDocumentIfCurrent()
                                     : nullptr;
 
     if (lock->mEventSource->mWithCredentials) {
-      securityFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+      securityFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
     }
   }
 
@@ -1084,7 +1089,7 @@ nsresult EventSourceImpl::InitChannelAndRequestEventSource(
     auto workerRef = mWorkerRef.Lock();
 
     if (*workerRef) {
-      nsCOMPtr<nsILoadInfo> loadInfo = channel->LoadInfo();
+      nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
       loadInfo->SetIsInThirdPartyContext(
           (*workerRef)->Private()->IsThirdPartyContext());
     }

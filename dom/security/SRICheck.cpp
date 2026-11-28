@@ -314,7 +314,7 @@ nsresult SRICheckDataVerifier::Verify(const SRIMetadata& aMetadata,
                                       nsIChannel* aChannel,
                                       nsIConsoleReportCollector* aReporter) {
   MOZ_ASSERT(aChannel);
-  nsCOMPtr loadInfo = aChannel->LoadInfo();
+  nsCOMPtr loadInfo = NS_ChannelLoadInfo(aChannel);
   return Verify(aMetadata, aChannel, loadInfo->GetTainting(), aReporter);
 }
 

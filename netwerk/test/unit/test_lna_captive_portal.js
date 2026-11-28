@@ -69,7 +69,7 @@ function makeChannel(url, triggeringPrincipalURI = null) {
     uri: url,
     loadingPrincipal: principal,
     triggeringPrincipal,
-    securityFlags: Ci.nsILoadInfo.SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
+    securityFlags: Ci.nsILoadInfo153.SEC_REQUIRE_SAME_ORIGIN_INHERITS_SEC_CONTEXT,
     contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
   }).QueryInterface(Ci.nsIHttpChannel);
 }
@@ -151,10 +151,10 @@ add_task(async function test_localnetwork_blocked_without_captive_portal() {
   );
 
   let chan = makeChannel(LNA_URL);
-  chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo.Public;
+  chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo153.Public;
 
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
 
   Assert.equal(
@@ -198,10 +198,10 @@ add_task(async function test_localnetwork_allowed_with_captive_portal() {
   );
 
   let chan = makeChannel(LNA_URL);
-  chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo.Public;
+  chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo153.Public;
 
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, 0));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, 0));
   });
 
   Assert.equal(
@@ -258,10 +258,10 @@ add_task(async function test_localhost_blocked_during_captive_portal() {
     "http://localhost:" + localhostServer.identity.primaryPort + "/test";
 
   let chan = makeChannel(localhostURL);
-  chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo.Public;
+  chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo153.Public;
 
   await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
 
   Assert.equal(
@@ -301,10 +301,10 @@ add_task(
     Assert.equal(cps.state, Ci.nsICaptivePortalService.UNKNOWN);
 
     let chan = makeChannel(LNA_URL);
-    chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo.Public;
+    chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo153.Public;
 
     await new Promise(resolve => {
-      chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+      chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
     });
 
     Assert.equal(

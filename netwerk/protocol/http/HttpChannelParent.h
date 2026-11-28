@@ -41,11 +41,14 @@ class CacheEntryWriteHandleParent;
 class HttpChannelParent final : public nsIInterfaceRequestor,
                                 public PHttpChannelParent,
                                 public nsIParentRedirectingChannel,
+                                public nsIParentRedirectingChannel153,
+                                public nsIProgressEventSink,
                                 public nsIProgressEventSink,
                                 public HttpChannelSecurityWarningReporter,
                                 public nsIAsyncVerifyRedirectReadyCallback,
                                 public nsIChannelEventSink,
                                 public nsIRedirectResultListener,
+                                public nsIRedirectResultListener153,
                                 public nsIMultiPartChannelListener {
   virtual ~HttpChannelParent();
 
@@ -60,6 +63,7 @@ class HttpChannelParent final : public nsIInterfaceRequestor,
   NS_DECL_NSIASYNCVERIFYREDIRECTREADYCALLBACK
   NS_DECL_NSICHANNELEVENTSINK
   NS_DECL_NSIREDIRECTRESULTLISTENER
+  NS_DECL_NSIREDIRECTRESULTLISTENER_52_ADAPTER
   NS_DECL_NSIMULTIPARTCHANNELLISTENER
 
   NS_INLINE_DECL_STATIC_IID(HTTP_CHANNEL_PARENT_IID)

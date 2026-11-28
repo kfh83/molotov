@@ -79,7 +79,7 @@ function run_test() {
 function test_channel(userContextId, expected) {
   return new Promise(resolve => {
     var chan = makeChan(URL, userContextId);
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(doneFirstLoad.bind(null, resolve), expected)
     );
   });
@@ -89,7 +89,7 @@ function doneFirstLoad(resolve, req, buffer, expected) {
   // Load it again, make sure it hits the cache
   var oa = req.loadInfo.originAttributes;
   var chan = makeChan(URL, oa.userContextId);
-  chan.asyncOpen(
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(doneSecondLoad.bind(null, resolve), expected)
   );
 }

@@ -90,7 +90,7 @@ add_test(() => {
   response_time = "Thu, 1 Jan 2009 00:00:00 GMT";
 
   var ch = make_channel(resource_url);
-  ch.asyncOpen(
+  ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(function (aRequest) {
       syncWithCacheIOThread(() => {
         Assert.ok(hit_server);
@@ -116,7 +116,7 @@ add_test(() => {
   response_time = "Fri, 2 Jan 2009 00:00:00 GMT";
 
   var ch = make_channel(resource_url);
-  ch.asyncOpen(
+  ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(function (aRequest) {
       syncWithCacheIOThread(() => {
         Assert.ok(hit_server);
@@ -142,7 +142,7 @@ add_test(() => {
   response_time = "Fri, 2 Jan 2009 00:00:00 GMT";
 
   var ch = make_channel(resource_url);
-  ch.asyncOpen(
+  ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(function (aRequest, aData) {
       syncWithCacheIOThread(() => {
         Assert.ok(hit_server);
@@ -169,7 +169,7 @@ add_test(() => {
   request_time = "Fri, 2 Jan 2009 00:00:00 GMT";
   response_time = "Sat, 3 Jan 2009 00:00:00 GMT";
   var ch = make_channel(resource_url);
-  ch.asyncOpen(
+  ch.QueryInterface(Ci.nsIChannel153).asyncOpen153(
     new ChannelListener(function (aRequest) {
       syncWithCacheIOThread(() => {
         Assert.ok(hit_server);

@@ -6,6 +6,7 @@
 
 #include <limits>
 
+#include "mozilla/net/StreamListenerAdapters.h"
 #include "mozilla/Preferences.h"
 #include "mozilla/dom/HTMLMediaElement.h"
 #include "mozilla/net/OpaqueResponseUtils.h"
@@ -75,8 +76,10 @@ ChannelMediaResource::~ChannelMediaResource() {
 // disconnect the old listener from the ChannelMediaResource and hook up
 // a new listener, so notifications from the old channel are discarded
 // and don't confuse us.
-NS_IMPL_ISUPPORTS(ChannelMediaResource::Listener, nsIRequestObserver,
-                  nsIStreamListener, nsIChannelEventSink, nsIInterfaceRequestor,
+NS_IMPL_ISUPPORTS(ChannelMediaResource::Listener, nsIRequestObserver153,
+                  nsIStreamListener153, nsIChannelEventSink, nsIInterfaceRequestor,
+                  nsIThreadRetargetableStreamListener153,
+                  nsIRequestObserver, nsIStreamListener,
                   nsIThreadRetargetableStreamListener)
 
 nsresult ChannelMediaResource::Listener::OnStartRequest(nsIRequest* aRequest) {
@@ -569,7 +572,7 @@ int64_t ChannelMediaResource::CalculateStreamLength() const {
   return -1;
 }
 
-nsresult ChannelMediaResource::Open(nsIStreamListener** aStreamListener) {
+nsresult ChannelMediaResource::Open(nsIStreamListener153** aStreamListener) {
   NS_ASSERTION(NS_IsMainThread(), "Only call on main thread");
   MOZ_ASSERT(aStreamListener);
   MOZ_ASSERT(mChannel);
@@ -613,7 +616,7 @@ nsresult ChannelMediaResource::OpenChannel(int64_t aOffset) {
   rv = SetupChannelHeaders(aOffset);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  rv = mChannel->AsyncOpen(mListener);
+  rv = NS_AsyncOpen153(mChannel, mListener);
   NS_ENSURE_SUCCESS(rv, rv);
 
   // Tell the media element that we are fetching data from a channel.
@@ -793,11 +796,11 @@ nsresult ChannelMediaResource::RecreateChannel() {
 
   nsSecurityFlags securityFlags =
       element->ShouldCheckAllowOrigin()
-          ? nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
-          : nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
+          ? nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT
+          : nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT;
 
   if (element->GetCORSMode() == CORS_USE_CREDENTIALS) {
-    securityFlags |= nsILoadInfo::SEC_COOKIES_INCLUDE;
+    securityFlags |= nsILoadInfo153::SEC_COOKIES_INCLUDE;
   }
 
   MOZ_ASSERT(element->IsAnyOfHTMLElements(nsGkAtoms::audio, nsGkAtoms::video));
@@ -825,7 +828,7 @@ nsresult ChannelMediaResource::RecreateChannel() {
       loadFlags);
   NS_ENSURE_SUCCESS(rv, rv);
 
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   if (setAttrs) {
     // The function simply returns NS_OK, so we ignore the return value.
     (void)loadInfo->SetOriginAttributes(
@@ -834,7 +837,7 @@ nsresult ChannelMediaResource::RecreateChannel() {
 
   (void)loadInfo->SetIsMediaRequest(true);
 
-  if (nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(mChannel)) {
+  if (nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(mChannel)) {
     nsString initiatorType =
         element->IsHTMLElement(nsGkAtoms::audio) ? u"audio"_ns : u"video"_ns;
     timedChannel->SetInitiatorType(initiatorType);
@@ -844,7 +847,7 @@ nsresult ChannelMediaResource::RecreateChannel() {
   if (cos) {
     // Unconditionally disable throttling since we want the media to fluently
     // play even when we switch the tab to background.
-    cos->AddClassFlags(nsIClassOfService::DontThrottle);
+    cos->AddClassFlags(nsIClassOfService153::DontThrottle);
   }
 
   return rv;
@@ -902,14 +905,16 @@ void ChannelMediaResource::UpdatePrincipal() {
       return;
     }
   }
-  nsCOMPtr<nsILoadInfo> loadInfo = mChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(mChannel);
   auto mode = loadInfo->GetSecurityMode();
-  if (mode != nsILoadInfo::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
+  bool isDocumentChannel = false;
+  NS_GetIsDocumentChannel(mChannel, &isDocumentChannel);
+  if (mode != nsILoadInfo153::SEC_REQUIRE_CORS_INHERITS_SEC_CONTEXT) {
     MOZ_ASSERT(
-        mode == nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT ||
-            mode == nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
+        mode == nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_INHERITS_SEC_CONTEXT ||
+            mode == nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
         "no-cors request");
-    MOZ_ASSERT(!hadData || !mChannel->IsDocument(),
+    MOZ_ASSERT(!hadData || !isDocumentChannel,
                "Only the initial load may be a document load");
     bool finalResponseIsOpaque =
         // NS_GetFinalChannelURI() and GetChannelResultPrincipal() return the
@@ -928,7 +933,7 @@ void ChannelMediaResource::UpdatePrincipal() {
         //
         // CORS filtered Responses from ServiceWorker also cannot be mixed
         // with no-cors cross-origin responses.
-        (mChannel->IsDocument() ||
+        (isDocumentChannel ||
          loadInfo->GetTainting() == LoadTainting::Opaque) &&
         // Although intermediate cross-origin redirects back to URIs with
         // loadingPrincipal will have LoadTainting::Opaque and will taint the
@@ -953,7 +958,7 @@ void ChannelMediaResource::UpdatePrincipal() {
   // want to overwrite mHadCrossOriginRedirects because the new channel could
   // skip intermediate redirects.
   if (!mSharedInfo->mHadCrossOriginRedirects) {
-    nsCOMPtr<nsITimedChannel> timedChannel = do_QueryInterface(mChannel);
+    nsCOMPtr<nsITimedChannel153> timedChannel = do_QueryInterface(mChannel);
     if (timedChannel) {
       bool allRedirectsSameOrigin = false;
       mSharedInfo->mHadCrossOriginRedirects =

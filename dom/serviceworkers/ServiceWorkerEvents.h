@@ -18,7 +18,7 @@
 #include "nsContentUtils.h"
 #include "nsProxyRelease.h"
 
-class nsIInterceptedChannel;
+class nsIInterceptedChannel153;
 
 namespace mozilla::dom {
 
@@ -33,13 +33,13 @@ class ServiceWorker;
 class ServiceWorkerRegistrationInfo;
 
 class CancelChannelRunnable final : public Runnable {
-  nsMainThreadPtrHandle<nsIInterceptedChannel> mChannel;
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> mChannel;
   nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo> mRegistration;
   const nsresult mStatus;
 
  public:
   CancelChannelRunnable(
-      nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel,
+      nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel,
       nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo>& aRegistration,
       nsresult aStatus);
 
@@ -129,7 +129,7 @@ class ExtendableEvent : public Event {
 
 class FetchEvent final : public ExtendableEvent {
   RefPtr<FetchEventOp> mRespondWithHandler;
-  nsMainThreadPtrHandle<nsIInterceptedChannel> mChannel;
+  nsMainThreadPtrHandle<nsIInterceptedChannel153> mChannel;
   nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo> mRegistration;
   RefPtr<Request> mRequest;
   RefPtr<Promise> mHandled;
@@ -154,7 +154,7 @@ class FetchEvent final : public ExtendableEvent {
   }
 
   void PostInit(
-      nsMainThreadPtrHandle<nsIInterceptedChannel>& aChannel,
+      nsMainThreadPtrHandle<nsIInterceptedChannel153>& aChannel,
       nsMainThreadPtrHandle<ServiceWorkerRegistrationInfo>& aRegistration,
       const nsACString& aScriptSpec);
 

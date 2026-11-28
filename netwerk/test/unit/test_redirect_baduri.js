@@ -23,7 +23,7 @@ async function test_redirect(location) {
   const url = "http://localhost:" + httpServer.identity.primaryPort + PATH;
   const chan = NetUtil.newChannel({ uri: url, loadUsingSystemPrincipal: true });
   const request = await new Promise(resolve => {
-    chan.asyncOpen(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(resolve, null, CL_EXPECT_FAILURE));
   });
 
   Assert.equal(request.status, Cr.NS_ERROR_CORRUPTED_CONTENT);

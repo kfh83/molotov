@@ -9,10 +9,10 @@
 
 namespace IPC {
 template <>
-struct ParamTraits<nsITimedChannel::BodyInfoAccess>
+struct ParamTraits<nsITimedChannel153::BodyInfoAccess>
     : ContiguousEnumSerializerInclusive<
-          nsITimedChannel::BodyInfoAccess,
-          nsITimedChannel::BodyInfoAccess::DISALLOWED,
-          nsITimedChannel::BodyInfoAccess::ALLOW_ALL> {};
+          nsITimedChannel153::BodyInfoAccess,
+          nsITimedChannel153::BodyInfoAccess::DISALLOWED,
+          nsITimedChannel153::BodyInfoAccess::ALLOW_ALL> {};
 }  // namespace IPC
 #endif  // _mozilla_dom_PerformanceTimingIPCUtils_h

@@ -66,7 +66,7 @@ async function openChan(uri) {
     function finish(r, b) {
       resolve({ req: r, buffer: b });
     }
-    chan.asyncOpen(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, CL_ALLOW_UNKNOWN_CL));
   });
 
   return {

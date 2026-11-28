@@ -9,7 +9,7 @@ function make_channel(url) {
 
 async function get_response(channel, flags = 0) {
   return new Promise(resolve => {
-    channel.asyncOpen(
+    channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener(
         (request, buffer) => {
           request.QueryInterface(Ci.nsIHttpChannel);

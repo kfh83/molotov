@@ -37,7 +37,7 @@ function run_test() {
 
   var observer = {
     onStartRequest() {},
-    onStopRequest(aRequest, aStatusCode) {
+    onStopRequest(aRequest, aContext, aStatusCode) {
       Assert.equal(aStatusCode, 0);
       var sis = Cc["@mozilla.org/scriptableinputstream;1"].createInstance(
         Ci.nsIScriptableInputStream

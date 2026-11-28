@@ -35,14 +35,14 @@ function makeChan(url, expected) {
     expected.PublicToLocalHttps !== undefined ||
     expected.PublicToPublicHttp !== undefined
   ) {
-    chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo.Public;
+    chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo153.Public;
   } else if (
     expected.PrivateToLocalHttp !== undefined ||
     expected.PrivateToPrivateHttp !== undefined ||
     expected.PrivateToLocalHttps !== undefined ||
     expected.PrivateToPrivateHttps !== undefined
   ) {
-    chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo.Private;
+    chan.loadInfo.parentIpAddressSpace = Ci.nsILoadInfo153.Private;
   }
   return chan;
 }
@@ -58,7 +58,7 @@ function channelOpenPromise(chan, flags) {
     certOverrideService.setDisableAllSecurityChecksAndLetAttackersInterceptMyData(
       true
     );
-    chan.asyncOpen(new ChannelListener(finish, null, flags));
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(finish, null, flags));
   });
 }
 
@@ -170,9 +170,9 @@ async function do_test(ip, expected, srcPort, dstPort) {
   );
 
   if (expected.PublicToPrivateHttp) {
-    Assert.equal(chan.loadInfo.ipAddressSpace, Ci.nsILoadInfo.Private);
+    Assert.equal(chan.loadInfo.ipAddressSpace, Ci.nsILoadInfo153.Private);
   } else if (expected.PrivateToLocalHttp || expected.PrivateToLocalHttp) {
-    Assert.equal(chan.loadInfo.ipAddressSpace, Ci.nsILoadInfo.Local);
+    Assert.equal(chan.loadInfo.ipAddressSpace, Ci.nsILoadInfo153.Local);
   }
 
   verifyGleanValues(`test ip=${ip}`, expected);

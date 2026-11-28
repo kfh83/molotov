@@ -217,8 +217,8 @@ bool FragmentDirective::IsTextDirectiveAllowedToBeScrolledTo() {
   // Therefore, the following algorithm needs some adaptions to deal with
   // same-document navigations correctly.
 
-  nsCOMPtr<nsILoadInfo> loadInfo =
-      mDocument->GetChannel() ? mDocument->GetChannel()->LoadInfo() : nullptr;
+  nsCOMPtr<nsILoadInfo153> loadInfo =
+      mDocument->GetChannel() ? NS_ChannelLoadInfo(mDocument->GetChannel()) : nullptr;
   const bool isSameDocumentNavigation =
       loadInfo && loadInfo->GetIsSameDocumentNavigation();
 

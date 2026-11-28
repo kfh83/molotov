@@ -62,12 +62,17 @@ using DNSPromise = MozPromise<nsCOMPtr<nsIDNSRecord>, nsresult, false>;
 class nsHttpChannel final : public HttpBaseChannel,
                             public HttpAsyncAborter<nsHttpChannel>,
                             public nsICachingChannel,
-                            public nsICacheEntryOpenCallback,
+                            public nsICachingChannel153,
+                            public nsICacheEntryOpenCallback153,
                             public nsITransportEventSink,
                             public nsIProtocolProxyCallback,
                             public nsIHttpAuthenticableChannel,
+                            public nsIHttpAuthenticableChannel153,
                             public nsIAsyncVerifyRedirectCallback,
                             public nsIThreadRetargetableRequest,
+                            public nsIThreadRetargetableRequest153,
+                            public nsIThreadRetargetableStreamListener,
+                            public nsIStreamListener,
                             public nsIThreadRetargetableStreamListener,
                             public nsIDNSListener,
                             public nsSupportsWeakReference,
@@ -87,10 +92,13 @@ class nsHttpChannel final : public HttpBaseChannel,
   NS_DECL_NSIPROXIEDCHANNEL
   NS_DECL_NSIASYNCVERIFYREDIRECTCALLBACK
   NS_DECL_NSITHREADRETARGETABLEREQUEST
+  NS_DECL_NSITHREADRETARGETABLEREQUEST_52_ADAPTER
   NS_DECL_NSIDNSLISTENER
   NS_INLINE_DECL_STATIC_IID(NS_HTTPCHANNEL_IID)
   NS_DECL_NSIREQUESTTAILUNBLOCKCALLBACK
   NS_DECL_NSIEARLYHINTOBSERVER
+
+  mozilla::net::nsHttpChannel* QueryHttpChannelImpl() override { return this; }
 
   // nsIHttpAuthenticableChannel. We can't use
   // NS_DECL_NSIHTTPAUTHENTICABLECHANNEL because it duplicates cancel() and

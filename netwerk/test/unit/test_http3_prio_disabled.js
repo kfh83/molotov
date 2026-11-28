@@ -77,7 +77,7 @@ async function test_http3_prio_disabled(incremental) {
   );
   await test_flag_priority(
     "disabled (tail)",
-    Ci.nsIClassOfService.Tail,
+    Ci.nsIClassOfService153.Tail,
     null,
     incremental,
     null

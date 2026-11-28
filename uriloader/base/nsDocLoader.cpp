@@ -11,6 +11,7 @@
 #include "mozilla/Logging.h"
 #include "mozilla/IntegerPrintfMacros.h"
 #include "mozilla/PresShell.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 #include "nsDocLoader.h"
 #include "nsDocShell.h"
@@ -180,12 +181,15 @@ NS_IMPL_CYCLE_COLLECTING_RELEASE(nsDocLoader)
 NS_INTERFACE_MAP_BEGIN_CYCLE_COLLECTION(nsDocLoader)
   NS_INTERFACE_MAP_ENTRY_AMBIGUOUS(nsISupports, nsIDocumentLoader)
   NS_INTERFACE_MAP_ENTRY(nsIRequestObserver)
+  NS_INTERFACE_MAP_ENTRY(nsIRequestObserver153)
   NS_INTERFACE_MAP_ENTRY(nsIDocumentLoader)
   NS_INTERFACE_MAP_ENTRY(nsISupportsWeakReference)
   NS_INTERFACE_MAP_ENTRY(nsIWebProgress)
   NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIProgressEventSink153)
   NS_INTERFACE_MAP_ENTRY(nsIInterfaceRequestor)
   NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink)
+  NS_INTERFACE_MAP_ENTRY(nsIChannelEventSink153)
   NS_INTERFACE_MAP_ENTRY(nsISupportsPriority)
   NS_INTERFACE_MAP_ENTRY_CONCRETE(nsDocLoader)
 NS_INTERFACE_MAP_END
@@ -204,6 +208,9 @@ NS_IMETHODIMP nsDocLoader::GetInterface(const nsIID& aIID, void** aSink) {
     *aSink = mLoadGroup;
     NS_IF_ADDREF((nsISupports*)*aSink);
     rv = NS_OK;
+  } else if (aIID.Equals(NS_GET_IID(nsILoadGroup153))) {
+    rv = mLoadGroup ? mLoadGroup->QueryInterface(aIID, aSink)
+                    : NS_ERROR_NO_INTERFACE;
   } else {
     rv = QueryInterface(aIID, aSink);
   }
@@ -240,8 +247,8 @@ MOZ_CAN_RUN_SCRIPT_BOUNDARY NS_IMETHODIMP nsDocLoader::Stop() {
   NS_OBSERVER_ARRAY_NOTIFY_XPCOM_OBSERVERS(mChildList, Stop, ());
 
   if (mLoadGroup) {
-    rv = mLoadGroup->CancelWithReason(NS_BINDING_ABORTED,
-                                      "nsDocLoader::Stop"_ns);
+    rv = NS_CancelWithReason(mLoadGroup, NS_BINDING_ABORTED,
+                             "nsDocLoader::Stop"_ns);
   }
 
   // Don't report that we're flushing layout so IsBusy returns false after a
@@ -428,8 +435,7 @@ nsDocLoader::OnStartRequest(nsIRequest* request) {
           nsCOMPtr<nsIChannel> channel = do_QueryInterface(request);
           MOZ_ASSERT(channel, "How can the request not be a channel?");
 
-          nsCOMPtr<nsILoadInfo> loadInfo;
-          channel->GetLoadInfo(getter_AddRefs(loadInfo));
+          nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(channel);
           if (loadInfo && loadInfo->GetOriginalFrameSrcLoad()) {
             mIsLoadingJavascriptURI = true;
           }

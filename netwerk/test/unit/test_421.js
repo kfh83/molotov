@@ -24,7 +24,7 @@ function setup_test() {
 
   channel = setupChannel(testpath);
 
-  channel.asyncOpen(new ChannelListener(checkRequestResponse, channel));
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new ChannelListener(checkRequestResponse, channel));
 }
 
 function setupChannel(path) {

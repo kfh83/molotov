@@ -9,6 +9,7 @@
 #include "nsIRequest.h"
 #include "mozilla/Logging.h"
 #include "mozilla/IntegerPrintfMacros.h"
+#include "mozilla/net/StreamListenerAdapters.h"
 
 namespace mozilla {
 namespace net {
@@ -42,7 +43,7 @@ class nsOnStartRequestEvent : public nsARequestObserverEvent {
 
   NS_IMETHOD Run() override {
     LOG(("nsOnStartRequestEvent::HandleEvent [req=%p]\n", mRequest.get()));
-    nsMainThreadPtrHandle<nsIRequestObserver> observer = mProxy->mObserver;
+    nsMainThreadPtrHandle<nsIRequestObserver153> observer = mProxy->mObserver;
 
     if (!mProxy->mObserver) {
       MOZ_ASSERT_UNREACHABLE(
@@ -83,7 +84,7 @@ class nsOnStopRequestEvent : public nsARequestObserverEvent {
   NS_IMETHOD Run() override {
     LOG(("nsOnStopRequestEvent::HandleEvent [req=%p]\n", mRequest.get()));
 
-    nsMainThreadPtrHandle<nsIRequestObserver> observer = mProxy->mObserver;
+    nsMainThreadPtrHandle<nsIRequestObserver153> observer = mProxy->mObserver;
     if (!observer) {
       MOZ_ASSERT_UNREACHABLE(
           "already handled onStopRequest event "
@@ -112,7 +113,7 @@ class nsOnStopRequestEvent : public nsARequestObserverEvent {
 //-----------------------------------------------------------------------------
 
 NS_IMPL_ISUPPORTS(nsRequestObserverProxy, nsIRequestObserver,
-                  nsIRequestObserverProxy)
+                  nsIRequestObserver153, nsIRequestObserverProxy)
 
 //-----------------------------------------------------------------------------
 // nsRequestObserverProxy::nsIRequestObserver implementation...
@@ -154,8 +155,11 @@ NS_IMETHODIMP
 nsRequestObserverProxy::Init(nsIRequestObserver* observer,
                              nsISupports* context) {
   NS_ENSURE_ARG_POINTER(observer);
-  mObserver = new nsMainThreadPtrHolder<nsIRequestObserver>(
-      "nsRequestObserverProxy::mObserver", observer);
+  // The 52 observer receives the context with its notifications.
+  nsCOMPtr<nsIRequestObserver153> observer153 =
+      NS_RequestObserver153(observer, context);
+  mObserver = new nsMainThreadPtrHolder<nsIRequestObserver153>(
+      "nsRequestObserverProxy::mObserver", observer153);
   mContext = new nsMainThreadPtrHolder<nsISupports>(
       "nsRequestObserverProxy::mContext", context);
 

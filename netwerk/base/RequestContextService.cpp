@@ -39,13 +39,22 @@ static bool sShutdown = false;
 
 // nsIRequestContext
 class RequestContext final : public nsIRequestContext,
+                             public nsIRequestContext153,
                              public nsITimerCallback,
                              public nsINamed {
  public:
   NS_DECL_THREADSAFE_ISUPPORTS
-  NS_DECL_NSIREQUESTCONTEXT
+  NS_DECL_NSIREQUESTCONTEXT153
   NS_DECL_NSITIMERCALLBACK
   NS_DECL_NSINAMED
+
+  // The 52-only nsIRequestContext members.
+  NS_IMETHOD GetID(nsID* aID) override;
+  NS_IMETHOD GetSpdyPushCache(SpdyPushCache** aSpdyPushCache) override;
+  NS_IMETHOD SetSpdyPushCache(SpdyPushCache* aSpdyPushCache) override;
+  NS_IMETHOD GetUserAgentOverride(nsACString& aUserAgentOverride) override;
+  NS_IMETHOD SetUserAgentOverride(
+      const nsACString& aUserAgentOverride) override;
 
   explicit RequestContext(const uint64_t id);
 
@@ -88,9 +97,12 @@ class RequestContext final : public nsIRequestContext,
   // next document load beginning for this request context.
   // Top level request contexts are recycled.
   bool mAfterDOMContentLoaded;
+
+  nsCString mUserAgentOverride;
 };
 
-NS_IMPL_ISUPPORTS(RequestContext, nsIRequestContext, nsITimerCallback, nsINamed)
+NS_IMPL_ISUPPORTS(RequestContext, nsIRequestContext, nsIRequestContext153,
+                  nsITimerCallback, nsINamed)
 
 RequestContext::RequestContext(const uint64_t aID)
     : mID(aID),
@@ -179,6 +191,37 @@ RequestContext::RemoveBlockingTransaction(uint32_t* outval) {
 }
 
 uint64_t RequestContext::GetID() { return mID; }
+
+NS_IMETHODIMP
+RequestContext::GetID(nsID* aID) {
+  NS_ENSURE_ARG_POINTER(aID);
+  *aID = NS_RequestContextID52(mID);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RequestContext::GetSpdyPushCache(SpdyPushCache** aSpdyPushCache) {
+  // 153 has no SPDY push cache.
+  *aSpdyPushCache = nullptr;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RequestContext::SetSpdyPushCache(SpdyPushCache* aSpdyPushCache) {
+  return NS_ERROR_NOT_IMPLEMENTED;
+}
+
+NS_IMETHODIMP
+RequestContext::GetUserAgentOverride(nsACString& aUserAgentOverride) {
+  aUserAgentOverride = mUserAgentOverride;
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RequestContext::SetUserAgentOverride(const nsACString& aUserAgentOverride) {
+  mUserAgentOverride = aUserAgentOverride;
+  return NS_OK;
+}
 
 NS_IMETHODIMP
 RequestContext::AddNonTailRequest() {
@@ -425,7 +468,8 @@ RequestContext::CancelTailPendingRequests(nsresult aResult) {
 // nsIRequestContextService
 RequestContextService* RequestContextService::sSelf = nullptr;
 
-NS_IMPL_ISUPPORTS(RequestContextService, nsIRequestContextService, nsIObserver)
+NS_IMPL_ISUPPORTS(RequestContextService, nsIRequestContextService,
+                  nsIRequestContextService153, nsIObserver)
 
 RequestContextService::RequestContextService() {
   MOZ_ASSERT(!sSelf, "multiple rcs instances!");
@@ -475,7 +519,7 @@ void RequestContextService::Shutdown() {
 }
 
 /* static */
-already_AddRefed<nsIRequestContextService>
+already_AddRefed<nsIRequestContextService153>
 RequestContextService::GetOrCreate() {
   MOZ_ASSERT(NS_IsMainThread());
 
@@ -499,7 +543,7 @@ RequestContextService::GetOrCreate() {
 
 NS_IMETHODIMP
 RequestContextService::GetRequestContext(const uint64_t rcID,
-                                         nsIRequestContext** rc) {
+                                         nsIRequestContext153** rc) {
   MOZ_ASSERT(NS_IsMainThread());
   NS_ENSURE_ARG_POINTER(rc);
   *rc = nullptr;
@@ -513,7 +557,7 @@ RequestContextService::GetRequestContext(const uint64_t rcID,
   }
 
   *rc = do_AddRef(mTable.LookupOrInsertWith(rcID, [&] {
-          nsCOMPtr<nsIRequestContext> newSC = new RequestContext(rcID);
+          nsCOMPtr<nsIRequestContext153> newSC = new RequestContext(rcID);
           return newSC;
         })).take();
 
@@ -521,21 +565,51 @@ RequestContextService::GetRequestContext(const uint64_t rcID,
 }
 
 NS_IMETHODIMP
-RequestContextService::GetRequestContextFromLoadGroup(nsILoadGroup* aLoadGroup,
-                                                      nsIRequestContext** rc) {
+RequestContextService::GetRequestContextFromLoadGroup(
+    nsILoadGroup* aLoadGroup, nsIRequestContext153** rc) {
   nsresult rv;
 
-  uint64_t rcID;
+  nsID rcID;
   rv = aLoadGroup->GetRequestContextID(&rcID);
   if (NS_FAILED(rv)) {
     return rv;
   }
 
-  return GetRequestContext(rcID, rc);
+  return GetRequestContext(NS_RequestContextID153(rcID), rc);
 }
 
 NS_IMETHODIMP
-RequestContextService::NewRequestContext(nsIRequestContext** rc) {
+RequestContextService::GetRequestContext(const nsID& rcID,
+                                         nsIRequestContext** rc) {
+  NS_ENSURE_ARG_POINTER(rc);
+  *rc = nullptr;
+  nsCOMPtr<nsIRequestContext153> rc153;
+  nsresult rv =
+      GetRequestContext(NS_RequestContextID153(rcID), getter_AddRefs(rc153));
+  NS_ENSURE_SUCCESS(rv, rv);
+  // Every context in the table is a RequestContext.
+  *rc = do_AddRef(static_cast<RequestContext*>(rc153.get())).take();
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RequestContextService::NewRequestContextID(nsID* rcID) {
+  NS_ENSURE_ARG_POINTER(rcID);
+  // As in 52, the new context lives in the table until RemoveRequestContext.
+  nsCOMPtr<nsIRequestContext153> rc;
+  nsresult rv = NewRequestContext(getter_AddRefs(rc));
+  NS_ENSURE_SUCCESS(rv, rv);
+  *rcID = NS_RequestContextID52(rc->GetID());
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+RequestContextService::RemoveRequestContext(const nsID& rcID) {
+  return RemoveRequestContext(NS_RequestContextID153(rcID));
+}
+
+NS_IMETHODIMP
+RequestContextService::NewRequestContext(nsIRequestContext153** rc) {
   MOZ_ASSERT(NS_IsMainThread());
   NS_ENSURE_ARG_POINTER(rc);
   *rc = nullptr;
@@ -548,7 +622,7 @@ RequestContextService::NewRequestContext(nsIRequestContext** rc) {
       ((static_cast<uint64_t>(mRCIDNamespace) << 32) & 0xFFFFFFFF00000000LL) |
       mNextRCID++;
 
-  nsCOMPtr<nsIRequestContext> newSC = new RequestContext(rcID);
+  nsCOMPtr<nsIRequestContext153> newSC = new RequestContext(rcID);
   mTable.InsertOrUpdate(rcID, newSC);
   newSC.swap(*rc);
 
@@ -593,7 +667,7 @@ RequestContextService::Observe(nsISupports* subject, const char* topic,
     if (!lg) {
       return NS_OK;
     }
-    nsCOMPtr<nsIRequestContext> rc;
+    nsCOMPtr<nsIRequestContext153> rc;
     GetRequestContextFromLoadGroup(lg, getter_AddRefs(rc));
     if (rc) {
       rc->DOMContentLoaded();

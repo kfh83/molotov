@@ -18,7 +18,7 @@ function change_content_type() {
 }
 
 function TestListener() {}
-TestListener.prototype.onStartRequest = function (request) {
+TestListener.prototype.onStartRequest153 = function (request) {
   try {
     // request might be different from channel
     channel = request.QueryInterface(Ci.nsIChannel);
@@ -29,7 +29,7 @@ TestListener.prototype.onStartRequest = function (request) {
     throw ex;
   }
 };
-TestListener.prototype.onStopRequest = function () {
+TestListener.prototype.onStopRequest153 = function () {
   try {
     change_content_type();
   } catch (ex) {
@@ -62,7 +62,7 @@ function run_test() {
     loadUsingSystemPrincipal: true,
   });
   channel.QueryInterface(Ci.nsIHttpChannel);
-  channel.asyncOpen(new TestListener());
+  channel.QueryInterface(Ci.nsIChannel153).asyncOpen153(new TestListener());
 
   do_test_pending();
 }

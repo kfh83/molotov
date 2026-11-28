@@ -121,7 +121,7 @@ class ChannelMediaResource
   void ThrottleReadahead(bool bThrottle) override;
 
   // Main thread
-  nsresult Open(nsIStreamListener** aStreamListener) override;
+  nsresult Open(nsIStreamListener153** aStreamListener) override;
   RefPtr<GenericPromise> Close() override;
   void Suspend(bool aCloseImmediately) override;
   void Resume() override;
@@ -169,6 +169,8 @@ class ChannelMediaResource
 
   class Listener final : public nsIInterfaceRequestor,
                          public nsIChannelEventSink,
+                         public nsIThreadRetargetableStreamListener153,
+                         public nsIStreamListener,
                          public nsIThreadRetargetableStreamListener {
     ~Listener() = default;
 
@@ -180,11 +182,12 @@ class ChannelMediaResource
           mLoadID(aLoadID) {}
 
     NS_DECL_THREADSAFE_ISUPPORTS
-    NS_DECL_NSIREQUESTOBSERVER
-    NS_DECL_NSISTREAMLISTENER
+    NS_DECL_NSIREQUESTOBSERVER153
+    NS_DECL_NSISTREAMLISTENER153
     NS_DECL_NSICHANNELEVENTSINK
     NS_DECL_NSIINTERFACEREQUESTOR
-    NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER
+    NS_DECL_NSITHREADRETARGETABLESTREAMLISTENER153
+    NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
     void Revoke();
 

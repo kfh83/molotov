@@ -50,7 +50,7 @@ var gImgPath = "http://localhost:" + server.identity.primaryPort + "/image.png";
 
 function setup_chan(path, isPrivate, callback) {
   var uri = NetUtil.newURI(gImgPath);
-  var securityFlags = Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
+  var securityFlags = Ci.nsILoadInfo153.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL;
   var principal = Services.scriptSecurityManager.createContentPrincipal(uri, {
     privateBrowsingId: isPrivate ? 1 : 0,
   });
@@ -64,7 +64,7 @@ function setup_chan(path, isPrivate, callback) {
     ? privateLoadContext
     : nonPrivateLoadContext;
   var channelListener = new ChannelListener();
-  chan.asyncOpen(channelListener);
+  chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(channelListener);
 
   var listener = new ImageListener(null, callback);
   var outlistener = {};
@@ -76,7 +76,7 @@ function setup_chan(path, isPrivate, callback) {
   requests.push(
     loader.loadImageWithChannelXPCOM(chan, outer, null, outlistener)
   );
-  channelListener.outputListener = outlistener.value;
+  channelListener.outputListener = outlistener.value.QueryInterface(Ci.nsIStreamListener153);
   listener.synchronous = false;
 }
 

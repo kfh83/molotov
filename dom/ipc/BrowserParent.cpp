@@ -3240,7 +3240,9 @@ mozilla::ipc::IPCResult BrowserParent::RecvNotifyContentBlockingEvent(
   nsCOMPtr<nsIRequest> request = MakeAndAddRef<RemoteWebProgressRequest>(
       aRequestData.requestURI(), aRequestData.originalRequestURI(),
       aRequestData.matchedList());
-  request->SetCanceledReason(aRequestData.canceledReason());
+  if (nsCOMPtr<nsIRequest153> request153 = do_QueryInterface(request)) {
+    request153->SetCanceledReason(aRequestData.canceledReason());
+  }
 
   wgp->NotifyContentBlockingEvent(aEvent, request, aBlocked, aTrackingOrigin,
                                   aTrackingFullHashes, aReason,
@@ -3319,7 +3321,9 @@ bool BrowserParent::ReceiveProgressListenerData(
     request = MakeAndAddRef<RemoteWebProgressRequest>(
         aRequestData.requestURI(), aRequestData.originalRequestURI(),
         aRequestData.matchedList());
-    request->SetCanceledReason(aRequestData.canceledReason());
+    if (nsCOMPtr<nsIRequest153> request153 = do_QueryInterface(request)) {
+      request153->SetCanceledReason(aRequestData.canceledReason());
+    }
   }
 
   browsingContext.forget(aBrowsingContext);

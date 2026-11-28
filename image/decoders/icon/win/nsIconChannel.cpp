@@ -550,8 +550,9 @@ static nsresult WriteByteBufToOutputStream(const ByteBuf& aBuffer,
   return (written == aBuffer.mLen) ? NS_OK : NS_ERROR_UNEXPECTED;
 }
 
-NS_IMPL_ISUPPORTS(nsIconChannel, nsIChannel, nsIRequest, nsIRequestObserver,
-                  nsIStreamListener)
+NS_IMPL_ISUPPORTS(nsIconChannel, nsIChannel, nsIChannel153, nsIRequest,
+                  nsIRequest153, nsIRequestObserver, nsIRequestObserver153,
+                  nsIStreamListener, nsIStreamListener153)
 
 // nsIconChannel methods
 nsIconChannel::nsIconChannel() {}
@@ -569,7 +570,7 @@ nsresult nsIconChannel::Init(nsIURI* uri, nsILoadInfo* aLoadInfo) {
   NS_ASSERTION(uri, "no uri");
   mUrl = uri;
   mOriginalURI = uri;
-  mLoadInfo = aLoadInfo;
+  mLoadInfo = do_QueryInterface(aLoadInfo);
   nsresult rv;
   mPump = do_CreateInstance(NS_INPUTSTREAMPUMP_CONTRACTID, &rv);
   return rv;
@@ -641,12 +642,12 @@ nsIconChannel::SetLoadFlags(uint32_t aLoadAttributes) {
 }
 
 NS_IMETHODIMP
-nsIconChannel::GetTRRMode(nsIRequest::TRRMode* aTRRMode) {
+nsIconChannel::GetTRRMode(nsIRequest153::TRRMode* aTRRMode) {
   return GetTRRModeImpl(aTRRMode);
 }
 
 NS_IMETHODIMP
-nsIconChannel::SetTRRMode(nsIRequest::TRRMode aTRRMode) {
+nsIconChannel::SetTRRMode(nsIRequest153::TRRMode aTRRMode) {
   return SetTRRModeImpl(aTRRMode);
 }
 
@@ -695,7 +696,7 @@ RefPtr<nsIconChannel::ByteBufPromise> nsIconChannel::GetIconAsync(
 
 NS_IMETHODIMP
 nsIconChannel::Open(nsIInputStream** aStream) {
-  nsCOMPtr<nsIStreamListener> listener;
+  nsCOMPtr<nsIStreamListener153> listener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   NS_ENSURE_SUCCESS(rv, rv);
@@ -704,7 +705,7 @@ nsIconChannel::Open(nsIInputStream** aStream) {
       mLoadInfo->GetSecurityMode() == 0 ||
           mLoadInfo->GetInitialSecurityCheckDone() ||
           (mLoadInfo->GetSecurityMode() ==
-               nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+               nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
            mLoadInfo->GetLoadingPrincipal() &&
            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
       "security flags in loadInfo but doContentSecurityCheck() not called");
@@ -747,8 +748,8 @@ nsIconChannel::Open(nsIInputStream** aStream) {
 }
 
 NS_IMETHODIMP
-nsIconChannel::AsyncOpen(nsIStreamListener* aListener) {
-  nsCOMPtr<nsIStreamListener> listener = aListener;
+nsIconChannel::AsyncOpen(nsIStreamListener153* aListener) {
+  nsCOMPtr<nsIStreamListener153> listener = aListener;
   nsresult rv =
       nsContentSecurityManager::doContentSecurityCheck(this, listener);
   if (NS_FAILED(rv)) {
@@ -760,7 +761,7 @@ nsIconChannel::AsyncOpen(nsIStreamListener* aListener) {
       mLoadInfo->GetSecurityMode() == 0 ||
           mLoadInfo->GetInitialSecurityCheckDone() ||
           (mLoadInfo->GetSecurityMode() ==
-               nsILoadInfo::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
+               nsILoadInfo153::SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL &&
            mLoadInfo->GetLoadingPrincipal() &&
            mLoadInfo->GetLoadingPrincipal()->IsSystemPrincipal()),
       "security flags in loadInfo but doContentSecurityCheck() not called");
@@ -925,13 +926,13 @@ nsIconChannel::SetOwner(nsISupports* aOwner) {
 }
 
 NS_IMETHODIMP
-nsIconChannel::GetLoadInfo(nsILoadInfo** aLoadInfo) {
+nsIconChannel::GetLoadInfo(nsILoadInfo153** aLoadInfo) {
   NS_IF_ADDREF(*aLoadInfo = mLoadInfo);
   return NS_OK;
 }
 
 NS_IMETHODIMP
-nsIconChannel::SetLoadInfo(nsILoadInfo* aLoadInfo) {
+nsIconChannel::SetLoadInfo(nsILoadInfo153* aLoadInfo) {
   MOZ_RELEASE_ASSERT(aLoadInfo, "loadinfo can't be null");
   mLoadInfo = aLoadInfo;
   return NS_OK;
@@ -980,7 +981,7 @@ nsIconChannel::GetSecurityInfo(nsITransportSecurityInfo** aSecurityInfo) {
 
 // nsIRequestObserver methods
 NS_IMETHODIMP nsIconChannel::OnStartRequest(nsIRequest* aRequest) {
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     return listener->OnStartRequest(this);
   }
   return NS_OK;
@@ -988,7 +989,7 @@ NS_IMETHODIMP nsIconChannel::OnStartRequest(nsIRequest* aRequest) {
 
 NS_IMETHODIMP
 nsIconChannel::OnStopRequest(nsIRequest* aRequest, nsresult aStatus) {
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     listener->OnStopRequest(this, aStatus);
     mListener = nullptr;
   }
@@ -1008,7 +1009,7 @@ nsIconChannel::OnStopRequest(nsIRequest* aRequest, nsresult aStatus) {
 NS_IMETHODIMP
 nsIconChannel::OnDataAvailable(nsIRequest* aRequest, nsIInputStream* aStream,
                                uint64_t aOffset, uint32_t aCount) {
-  if (nsCOMPtr<nsIStreamListener> listener = mListener) {
+  if (nsCOMPtr<nsIStreamListener153> listener = mListener) {
     return listener->OnDataAvailable(this, aStream, aOffset, aCount);
   }
   return NS_OK;

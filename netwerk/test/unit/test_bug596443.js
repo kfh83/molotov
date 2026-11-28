@@ -35,17 +35,17 @@ Listener.prototype = {
   _buffer: null,
 
   QueryInterface: ChromeUtils.generateQI([
-    "nsIStreamListener",
-    "nsIRequestObserver",
+    "nsIStreamListener153",
+    "nsIRequestObserver153",
   ]),
 
-  onStartRequest() {
+  onStartRequest153() {
     this._buffer = "";
   },
-  onDataAvailable(request, stream, offset, count) {
+  onDataAvailable153(request, stream, offset, count) {
     this._buffer = this._buffer.concat(read_stream(stream, count));
   },
-  onStopRequest() {
+  onStopRequest153() {
     Assert.equal(this._buffer, this._response);
     if (--expectedOnStopRequests == 0) {
       do_timeout(10, function () {
@@ -71,17 +71,17 @@ function run_test() {
       "Response0",
       Ci.nsIRequest.LOAD_BYPASS_CACHE
     );
-    ch0.asyncOpen(new Listener("Response0"));
+    ch0.QueryInterface(Ci.nsIChannel153).asyncOpen153(new Listener("Response0"));
 
     var ch1 = setupChannel(
       "/bug596443",
       "Response1",
       Ci.nsIRequest.LOAD_BYPASS_CACHE
     );
-    ch1.asyncOpen(new Listener("Response1"));
+    ch1.QueryInterface(Ci.nsIChannel153).asyncOpen153(new Listener("Response1"));
 
     var ch2 = setupChannel("/bug596443", "Should not be used");
-    ch2.asyncOpen(new Listener("Response1")); // Note param: we expect this to come from cache
+    ch2.QueryInterface(Ci.nsIChannel153).asyncOpen153(new Listener("Response1")); // Note param: we expect this to come from cache
   });
 
   do_test_pending();

@@ -2588,7 +2588,7 @@ inline void LogDomainAndList(const char* urlType, nsAutoCString& list,
 }
 
 inline already_AddRefed<nsICookieJarSettings> GetCookieJarSettings(
-    nsILoadInfo* aLoadInfo) {
+    nsILoadInfo153* aLoadInfo) {
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings;
   nsresult rv =
       aLoadInfo->GetCookieJarSettings(getter_AddRefs(cookieJarSettings));
@@ -2627,7 +2627,7 @@ bool nsContentUtils::ETPSaysShouldNotResistFingerprinting(
 }
 
 bool nsContentUtils::ETPSaysShouldNotResistFingerprinting(
-    nsIChannel* aChannel, nsILoadInfo* aLoadInfo) {
+    nsIChannel* aChannel, nsILoadInfo153* aLoadInfo) {
   bool isPBM = NS_UsePrivateBrowsing(aChannel);
 
   nsCOMPtr<nsICookieJarSettings> cookieJarSettings =
@@ -2640,7 +2640,7 @@ bool nsContentUtils::ETPSaysShouldNotResistFingerprinting(
 }
 
 inline bool CookieJarSettingsSaysShouldResistFingerprinting(
-    nsILoadInfo* aLoadInfo) {
+    nsILoadInfo153* aLoadInfo) {
   // A positive return from this function should always be obeyed.
   // A negative return means we should keep checking things.
 
@@ -2789,7 +2789,7 @@ bool nsContentUtils::ShouldResistFingerprinting(nsIChannel* aChannel,
              channelSpec.get(), isPBM ? "Yes" : "No"));
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   if (!loadInfo) {
     MOZ_LOG(nsContentUtils::ResistFingerprintingLog(), LogLevel::Info,
             ("Called nsContentUtils::ShouldResistFingerprinting(nsIChannel* "
@@ -2950,7 +2950,7 @@ bool nsContentUtils::ShouldResistFingerprinting_dangerous(
     nsIPrincipal* aPrincipal, const char* aJustification, RFPTarget aTarget) {
   if (!aPrincipal) {
     MOZ_LOG(nsContentUtils::ResistFingerprintingLog(), LogLevel::Info,
-            ("Called nsContentUtils::ShouldResistFingerprinting(nsILoadInfo* "
+            ("Called nsContentUtils::ShouldResistFingerprinting(nsILoadInfo153* "
              "aChannel) but the loadinfo's loadingprincipal was NULL"));
     return ShouldResistFingerprinting("Null object", aTarget);
   }
@@ -9076,7 +9076,7 @@ uint64_t nsContentUtils::GetInnerWindowID(nsIRequest* aRequest) {
   }
 
   if (nsCOMPtr<nsIChannel> channel = do_QueryInterface(aRequest)) {
-    nsCOMPtr loadInfo = channel->LoadInfo();
+    nsCOMPtr loadInfo = NS_ChannelLoadInfo(channel);
     if (auto id = loadInfo->GetInnerWindowID()) {
       return id;
     }
@@ -10314,7 +10314,7 @@ bool nsContentUtils::IsNonSubresourceRequest(nsIChannel* aChannel) {
     return true;
   }
 
-  nsCOMPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  nsCOMPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
   nsContentPolicyType type = loadInfo->InternalContentPolicyType();
   return IsNonSubresourceInternalPolicyType(type);
 }
@@ -11432,7 +11432,7 @@ bool nsContentUtils::ComputeIsSecureContext(nsIChannel* aChannel) {
     return false;
   }
 
-  const RefPtr<nsILoadInfo> loadInfo = aChannel->LoadInfo();
+  const RefPtr<nsILoadInfo153> loadInfo = NS_ChannelLoadInfo(aChannel);
 
   if (principal->IsSystemPrincipal()) {
     // If the load would've been sandboxed, treat this load as an untrusted
@@ -12891,7 +12891,7 @@ nsContentUtils::SubresourceCacheValidationInfo
 nsContentUtils::GetSubresourceCacheValidationInfo(nsIRequest* aRequest,
                                                   nsIURI* aURI) {
   SubresourceCacheValidationInfo info;
-  if (nsCOMPtr<nsICacheInfoChannel> cache = do_QueryInterface(aRequest)) {
+  if (nsCOMPtr<nsICacheInfoChannel153> cache = do_QueryInterface(aRequest)) {
     uint32_t value = 0;
     if (NS_SUCCEEDED(cache->GetCacheTokenExpirationTime(&value))) {
       // NOTE: If the cache doesn't expire, the value should be

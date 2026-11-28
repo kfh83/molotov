@@ -136,7 +136,7 @@ struct EmbedderColorSchemes {
    * top BrowsingContext. */                                                   \
   FIELD(IsActiveBrowserWindowInternal, bool,                                   \
         {.mTopOnly = true, .mCanSet = CanSet::ParentOnly})                     \
-  FIELD(OpenerPolicy, nsILoadInfo::CrossOriginOpenerPolicy,                    \
+  FIELD(OpenerPolicy, nsILoadInfo153::CrossOriginOpenerPolicy,                    \
         {.mCanSet = CanSet::Custom})                                           \
   /* Current opener for the BrowsingContext. Weak reference */                 \
   FIELD(OpenerId, uint64_t, {.mCanSet = CanSet::Custom})                       \
@@ -344,7 +344,7 @@ struct EmbedderColorSchemes {
   FIELD(InnerSizeSpoofedForRFP, CSSIntSize,                                    \
         {.mTopOnly = true, .mCanSet = CanSet::Unrestricted})                   \
   /* Used to propagate document's IPAddressSpace  */                           \
-  FIELD(IPAddressSpace, nsILoadInfo::IPAddressSpace,                           \
+  FIELD(IPAddressSpace, nsILoadInfo153::IPAddressSpace,                           \
         {.mCanSet = CanSet::ParentOnly})                                       \
   /* This is true if we should redirect to an error page when inserting *      \
    * meta tags flagging adult content into our documents */                    \
@@ -741,11 +741,11 @@ class BrowsingContext : public nsILoadContext,
   bool IsActive() const;
   bool ForceOffline() const { return GetForceOffline(); }
 
-  nsILoadInfo::IPAddressSpace GetCurrentIPAddressSpace() const {
+  nsILoadInfo153::IPAddressSpace GetCurrentIPAddressSpace() const {
     return GetIPAddressSpace();
   }
 
-  void SetCurrentIPAddressSpace(nsILoadInfo::IPAddressSpace aIPAddressSpace) {
+  void SetCurrentIPAddressSpace(nsILoadInfo153::IPAddressSpace aIPAddressSpace) {
     (void)SetIPAddressSpace(aIPAddressSpace);
   }
 
@@ -1364,7 +1364,7 @@ class BrowsingContext : public nsILoadContext,
   }
 
   bool CanSet(FieldIndex<IDX_OpenerPolicy>,
-              nsILoadInfo::CrossOriginOpenerPolicy, ContentParent*);
+              nsILoadInfo153::CrossOriginOpenerPolicy, ContentParent*);
 
   void DidSet(FieldIndex<IDX_InRDMPane>, bool aOldValue);
   void DidSet(FieldIndex<IDX_HasOrientationOverride>, bool aOldValue);

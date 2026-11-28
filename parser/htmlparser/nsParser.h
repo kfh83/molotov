@@ -60,6 +60,7 @@ class nsIRunnable;
 
 class nsParser final : public nsIParser,
                        public nsIStreamListener,
+                       public nsIStreamListener153,
                        public nsSupportsWeakReference {
   /**
    * Destructor
@@ -187,10 +188,11 @@ class nsParser final : public nsIParser,
   // net lib to let us know about our inputstream.
   //*********************************************
   // nsIRequestObserver methods:
-  NS_DECL_NSIREQUESTOBSERVER
+  NS_DECL_NSIREQUESTOBSERVER153
 
   // nsIStreamListener methods:
-  NS_DECL_NSISTREAMLISTENER
+  NS_DECL_NSISTREAMLISTENER153
+  NS_DECL_NSISTREAMLISTENER_52_ADAPTER
 
   /**
    * Get the nsIStreamListener for this parser

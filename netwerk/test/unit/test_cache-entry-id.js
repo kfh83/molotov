@@ -69,15 +69,15 @@ function fetch(preferredDataType = null) {
     var chan = NetUtil.newChannel({ uri: URL, loadUsingSystemPrincipal: true });
 
     if (preferredDataType) {
-      var cc = chan.QueryInterface(Ci.nsICacheInfoChannel);
-      cc.preferAlternativeDataType(
+      var cc = chan.QueryInterface(Ci.nsICacheInfoChannel153);
+      cc.preferAlternativeDataType153(
         altContentType,
         "",
-        Ci.nsICacheInfoChannel.ASYNC
+        Ci.nsICacheInfoChannel153.ASYNC
       );
     }
 
-    chan.asyncOpen(
+    chan.QueryInterface(Ci.nsIChannel153).asyncOpen153(
       new ChannelListener((request, buffer, ctx, isFromCache, cacheEntryId) => {
         resolve({ request, buffer, isFromCache, cacheEntryId });
       }, null)
@@ -92,7 +92,7 @@ function check(
   isFromCache,
   cacheEntryIdChecker
 ) {
-  var cc = response.request.QueryInterface(Ci.nsICacheInfoChannel);
+  var cc = response.request.QueryInterface(Ci.nsICacheInfoChannel153);
 
   Assert.equal(response.buffer, content);
   Assert.equal(cc.alternativeDataType, preferredDataType);
@@ -103,8 +103,8 @@ function check(
 }
 
 function writeAltData(request) {
-  var cc = request.QueryInterface(Ci.nsICacheInfoChannel);
-  var os = cc.openAlternativeOutputStream(altContentType, altContent.length);
+  var cc = request.QueryInterface(Ci.nsICacheInfoChannel153);
+  var os = cc.openAlternativeOutputStream153(altContentType, altContent.length);
   os.write(altContent, altContent.length);
   os.close();
   gc(); // We need to do a GC pass to ensure the cache entry has been freed.

@@ -168,7 +168,7 @@ class NetworkEventContentWatcher {
     channel.QueryInterface(Ci.nsIIdentChannel);
     channel.QueryInterface(Ci.nsIChannel);
 
-    if (channel.isDocument) {
+    if (channel.QueryInterface(Ci.nsIChannel153).isDocument) {
       // Navigation data channels are available in the parent process and will
       // be monitored there.
       return;

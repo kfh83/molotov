@@ -126,10 +126,10 @@ struct ParamTraits<mozilla::net::NetAddr> {
 };
 
 template <>
-struct ParamTraits<nsIRequest::TRRMode>
-    : public ContiguousEnumSerializerInclusive<nsIRequest::TRRMode,
-                                               nsIRequest::TRR_DEFAULT_MODE,
-                                               nsIRequest::TRR_ONLY_MODE> {};
+struct ParamTraits<nsIRequest153::TRRMode>
+    : public ContiguousEnumSerializerInclusive<nsIRequest153::TRRMode,
+                                               nsIRequest153::TRR_DEFAULT_MODE,
+                                               nsIRequest153::TRR_ONLY_MODE> {};
 
 template <>
 struct ParamTraits<nsITRRSkipReason::value>
@@ -151,11 +151,11 @@ struct ParamTraits<nsIDNSService::ResolverMode>
           nsIDNSService::ResolverMode::MODE_TRROFF> {};
 
 template <>
-struct ParamTraits<nsIClassOfService::FetchPriority>
+struct ParamTraits<nsIClassOfService153::FetchPriority>
     : public ContiguousEnumSerializerInclusive<
-          nsIClassOfService::FetchPriority,
-          nsIClassOfService::FETCHPRIORITY_UNSET,
-          nsIClassOfService::FETCHPRIORITY_HIGH> {};
+          nsIClassOfService153::FetchPriority,
+          nsIClassOfService153::FETCHPRIORITY_UNSET,
+          nsIClassOfService153::FETCHPRIORITY_HIGH> {};
 
 template <>
 struct ParamTraits<mozilla::net::ClassOfService> {
@@ -210,11 +210,11 @@ struct MOZ_ENUM_SERIALIZER_ALLOW_SENTINEL_UPPER_BOUND
           mozilla::net::HttpTrafficCategory::eInvalid> {};
 
 template <>
-struct ParamTraits<nsICacheInfoChannel::CacheDisposition>
+struct ParamTraits<nsICacheInfoChannel153::CacheDisposition>
     : public ContiguousEnumSerializer<
-          nsICacheInfoChannel::CacheDisposition,
-          nsICacheInfoChannel::kCacheUnresolved,
-          nsICacheInfoChannel::kCacheDispositionEnd> {};
+          nsICacheInfoChannel153::CacheDisposition,
+          nsICacheInfoChannel153::kCacheUnresolved,
+          nsICacheInfoChannel153::kCacheDispositionEnd> {};
 
 }  // namespace IPC
 

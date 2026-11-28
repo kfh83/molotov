@@ -29,8 +29,8 @@ class ClassOfService {
   bool Incremental() const { return mIncremental; }
   void SetIncremental(bool incremental) { mIncremental = incremental; }
 
-  nsIClassOfService::FetchPriority FetchPriority() { return mFetchPriority; }
-  void SetFetchPriority(nsIClassOfService::FetchPriority aPriority) {
+  nsIClassOfService153::FetchPriority FetchPriority() { return mFetchPriority; }
+  void SetFetchPriority(nsIClassOfService153::FetchPriority aPriority) {
     mFetchPriority = aPriority;
   }
 
@@ -45,8 +45,8 @@ class ClassOfService {
  private:
   unsigned long mClassFlags = 0;
   bool mIncremental = false;
-  nsIClassOfService::FetchPriority mFetchPriority =
-      nsIClassOfService::FETCHPRIORITY_UNSET;
+  nsIClassOfService153::FetchPriority mFetchPriority =
+      nsIClassOfService153::FETCHPRIORITY_UNSET;
   friend IPC::ParamTraits<mozilla::net::ClassOfService>;
   friend bool operator==(const ClassOfService& lhs, const ClassOfService& rhs);
   friend bool operator!=(const ClassOfService& lhs, const ClassOfService& rhs);
